@@ -319,7 +319,8 @@ def doc_cai_dat():
 	thấy "Đang tắt" sai, bấm bật là ghi đè mức giảm, ngưỡng, OTP thật."""
 	from vagabond import khuyen_mai
 
-	khuyen_mai._kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", khuyen_mai._kiem_quyen)
 	try:
 		o = doc_o()
 	except Exception:

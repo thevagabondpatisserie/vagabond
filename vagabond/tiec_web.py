@@ -285,10 +285,15 @@ COT_KHACH = ["name", "ma_ve", "ten", "sdt", "so_ve", "trang_thai", "da_vao_cua",
 
 @frappe.whitelist()
 def ds_su_kien():
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("KSK", _kiem_quyen_sk)
+    return _doc_ds_su_kien(chi_doc=not bool(set(QUYEN_SK) & set(frappe.get_roles())))
+
+
+def _doc_ds_su_kien(chi_doc=False):
     """Các sự kiện đang bán hoặc mới diễn ra (14 ngày), kèm số đăng ký và số
     vé đã vào cửa. Đọc ĐỦ mọi đăng ký (không giới hạn trang): số vé ở cửa
     phải đúng thật."""
-    _kiem_quyen_sk()
     from datetime import date, timedelta
     from vagabond.noi_dung_web import _ban_cong_khai, LOAI_SU_KIEN
 
@@ -310,11 +315,22 @@ def ds_su_kien():
 
 @frappe.whitelist()
 def khach_su_kien(tiec_id):
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("KSK", _kiem_quyen_sk)
+    return _doc_khach_su_kien(tiec_id, chi_doc=not bool(set(QUYEN_SK) & set(frappe.get_roles())))
+
+
+def _doc_khach_su_kien(tiec_id, chi_doc=False):
     """Danh sách khách của một sự kiện, đọc đủ mọi đăng ký."""
-    _kiem_quyen_sk()
+    if chi_doc and str(tiec_id or "") not in {r["id"] for r in _doc_ds_su_kien(chi_doc=True)["su_kien"]}:
+        frappe.throw("Sự kiện không thuộc danh sách đang xem.", frappe.PermissionError)
     rows = frappe.get_all(DOCTYPE, filters={"tiec_id": str(tiec_id or "")}, fields=COT_KHACH,
                           order_by="creation asc", limit_page_length=0)
     ds = [dong_khach(r) for r in rows]
+    if chi_doc:
+        for r in ds:
+            r["sdt"] = "Đang ẩn. Chỉ Quầy, Bán hàng và Marketing xem được."
+            r["ghi_chu"] = ""
     return {"khach": ds, "tong": tong_khach(ds)}
 
 

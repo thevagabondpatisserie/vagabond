@@ -6,6 +6,20 @@ sửa những chỗ có liên quan, vì phần lớn các lỗi đó KHÔNG có 
 
 Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ngày nằm ngoài repo.
 
+## 28/12/2026 - B2b.3: cửa dùng chung phải phân loại chứng từ thật
+
+Xuất huỷ, nội bộ và phục vụ bàn cùng dùng Material Issue. Chỉ gác cửa theo
+màn chưa đủ: người có vai cũ còn gọi được cửa chi tiết cũ hoặc cửa ngoài
+ảnh chụp rồi đổi mã phiếu. Khi áp bảng, kiểm loại thật từ purpose và mục
+đích xuất, cùng công ty trước chi tiết. Cửa dùng chung nhận phạm vi loại,
+mã ô vẫn là hằng trong thân hàm. Ca phải thử cả ảnh chụp chỉ có một ô bị thu.
+
+Đường ghi trả lại bảng nhận bánh phải gọi lõi không whitelist, để thu ô
+đọc không làm hỏng thao tác quầy đã được phép. Ảnh trong dòng hàng cũng
+là tệp: ngoài quan hệ File với Item, kiểm món thuộc phiếu/kho đang xem.
+Ca cũ dò tên hàm và máy chủ giả giao diện phải đổi theo lõi/cửa thật;
+không xoá phép kiểm để bỏ qua lỗi do đổi cấu trúc.
+
 ## 28/12/2026 - Đột biến phải chạy đúng mô đun đã sửa trong bộ nhớ
 
 Ca giả lập dùng `patch.dict(sys.modules)` rồi nhập thêm mô đun đã khôi phục cả
@@ -3358,6 +3372,33 @@ phải gác ô; cửa dùng chung chỉ chặn khi tất cả ô liên quan `is 
 kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ điều này ở
 `thu_quyen_chi_mua.py` và `cong_cu/dot_bien_b2b1.py`.
 
+## 28/12/2026 - B2b.2 phần hai: kiểm kê phải quét tới mã và xác nhận đã công bố
+
+Gốc màn nằm trong danh sách ranh dừng làm bộ quét trả API rỗng và có thể
+vẫn khớp bản khai sai. Ca phải cấm gốc trùng ranh dừng, đòi API thực tế
+không rỗng và đối chiếu tập ô công bố với `O_THU_DUOC`. Khai `da_ra=true`
+không đủ để chứng minh đã gắn quyền trong sản phẩm.
+
+Ngữ cảnh VD phải đi qua thao tác gỡ ảnh, ký, điều chuyển và gọi xe tới
+lúc đọc lại phiếu. QR đã in không mang ngữ cảnh này nên giữ cửa cũ. Ca
+hành vi chạy app thật kiểm cả hai đường, không gác lõi dùng chung chỉ vì
+một ô bị thu. Tham số truy vấn công ty phải đặt trước lần gọi SQL đầu;
+ca lưu bản sao tham số ngay khi gọi để phát hiện việc bổ sung quá muộn.
+
+
+## 28/12/2026 - B2b.2 phần ba: che cả dấu suy ra và đường đọc lại
+
+Che số điện thoại trên dòng chưa đủ: `chong_nham.dau_khach` có thể đã
+sinh `sdt4`, bản in có địa chỉ và QR, ghi chú món có thông tin liên hệ.
+Ca chỉ đọc phải kiểm cả những trường suy ra, danh sách, chi tiết và bản
+in. Đột biến bỏ `_che_tq` phải bị ca danh sách bắt, không chỉ trông vào ca
+chi tiết. Bản in Đơn hàng dùng tập trường cho phép ở nhánh thêm ô.
+
+Đơn sự kiện mở từ Sắp tới phải truyền ngữ cảnh tới biểu mẫu sửa và lần
+mở lại sau lưu. Lõi trả kết quả sau thao tác không gọi lại cửa của ô khác.
+Menu chỉ đọc phải chặn cả tự lưu nháp và lối vào các bước sửa/xuất bản;
+ca hành vi nạp app thật để bắt cả hàm quyền chưa được định nghĩa.
+
 ## Gom đơn mua gộp hai kho vào một đơn, nhà cung cấp không biết giao đâu (28/12/2026, v1142)
 
 - Gom yêu cầu mua nhóm theo nhà cung cấp. Từng dòng đơn vẫn đúng kho, nhưng bản in chỉ có một khối Giao tới, nên giấy gửi đi sai địa chỉ cho phần hàng của kho kia. Không ca nào đỏ vì mọi ca kiểm chỉ dùng một kho.
@@ -3384,6 +3425,15 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 
 - Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
 - Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.
+
+
+## 28/12/2026 - Quyền ô không thay vai của cửa phụ
+
+Cửa phục vụ lập phiếu hoặc có vai xuất riêng phải gọi `kiem_doc_o` với
+hàm rỗng rồi luôn kiểm vai cũ. Không dùng vai đó làm hàm dự phòng của
+`kiem_doc_o`, vì người được thêm ô sẽ đi qua mà không được kiểm vai.
+Ca `thu_quyen_b2b3_po.cua_phu`, hành vi `quyen_b2b3_2.cjs` và bộ
+`dot_bien_b2b3.py` giữ cả cửa máy chủ và việc màn chỉ đọc không gọi cửa phụ.
 
 ## Ảnh gốc tải lên trang biên tập web giữ máy chủ tới một phút (29/12/2026, v1187)
 

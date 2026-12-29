@@ -115,7 +115,7 @@ def _xac_nhan():
 def _con_lai():
 	dong = [dict(ten=t, ma="SUA", qty=48, ordered_qty=0, cf=1000, uom="Hộp", dvt="ML", sl_duyet=48, nguoi_duyet="u") for t in ("a", "b")]
 	don = [_Dong(parent="PO", name="x", o=json.dumps([["a", "P1", 48000], ["b", "P2", 48000]]), stock_qty=60000, nhan=0)]
-	with um.patch.object(gm.frappe, "db", um.MagicMock(sql=lambda *a, **k: [])), um.patch.object(gd, "_dong_gop", lambda ma, da=False: don):
+	with um.patch.object(gm.frappe, "db", um.MagicMock(sql=lambda *a, **k: [])), um.patch.object(gd, "_dong_gop", lambda ma, da=False, cong_ty=None: don):
 		la("đơn gộp mới 60: phiếu sau còn 36", [(r["ten"], r["xin"]) for r in gm._gan_con_lai(dong)], [("b", 36000.0)])
 	with um.patch.object(gd, "phieu_cua_don", lambda d: [("PO", "SUA", "P1"), ("PO", "SUA", "P2")]), \
 			um.patch.object(dc.frappe, "get_all", lambda *a, **k: [("P1", "Pastry"), ("P2", "Baker")]), um.patch.object(dc.frappe, "db", um.MagicMock(sql=lambda *a, **k: [])):

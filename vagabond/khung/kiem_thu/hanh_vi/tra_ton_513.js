@@ -62,6 +62,7 @@ function dungMan(canh) {
   tai.body.children.push(khung);
   var goi = [];
   var that = {
+    S: {user: 'thu@example.invalid', roles: []},
     document: tai, console: console, Math: Math, JSON: JSON, Date: Date, String: String, Number: Number,
     Array: Array, Object: Object, RegExp: RegExp, Promise: Promise, setTimeout: setTimeout, clearTimeout: clearTimeout,
     frame: function (t, html) { khung.innerHTML = html; return khung; },
@@ -94,6 +95,7 @@ function dungMan(canh) {
     layHam(SRC, 'scrStock'), layHam(SRC, 'stkDoi'), layHam(SRC, 'stkChiTiet'), layHam(SRC, 'stkSheetHtml'),
   ].join('\n');
   require('./loc_gon_that.js')(that);
+  require('./quyen_o_that.cjs')(that);
   vm.runInNewContext(ma, that, { filename: '05-san-xuat.js#tra-ton' });
   return { g: that, tai: tai, khung: khung, goi: goi };
 }

@@ -159,11 +159,13 @@ def _gio_vn(v):
 	return tu_unix_vn(giay) if giay else ""
 
 
-def dong_man(khoang, ma=""):
+def dong_man(khoang, ma="", cong_ty=None):
 	"""(các dòng, câu lỗi) đơn Pancake không qua trang web. `ma`: đúng một đơn, mọi ngày. Pancake hỏng thì
 	màn vẫn có đơn web, kèm câu báo thiếu."""
 	from vagabond.van_don import _mon_tu_pancake
 
+	if cong_ty is not None:
+		return _dong_man_doc(khoang, ma, cong_ty)
 	c, k = _khoa()
 	try:
 		if ma:
@@ -238,3 +240,33 @@ def cho_hoa_don(pid, did, tong_nay=0):
 	r = frappe.db.get_value(DT, {"pancake_id": ["in", ma], thq.O_SO: [">", 0]}, F_DOC, as_dict=True)
 	return pt_hoa_don(r, tong_nay) if r else None
 
+
+
+def _dong_man_doc(khoang, ma, cong_ty):
+	"""Chỉ đọc bản đơn ERP đã có căn cứ công ty; không kéo hoặc ghi bù nguồn ngoài."""
+	from vagabond import cua_don
+	from vagabond.ngay_pancake import unix_tu_iso
+	from vagabond.van_don import _mon_tu_pancake
+	pids = [r[0] for r in frappe.db.sql("""select distinct i.custom_pancake_id from `tabSales Invoice` i
+		where i.company=%s and ifnull(i.custom_pancake_id,'')!='' and not exists
+		(select 1 from `tabSales Invoice` x where x.custom_pancake_id=i.custom_pancake_id and ifnull(x.company,'')!=i.company)""", (cong_ty,))]
+	if ma:
+		pids = [p for p in pids if p == ma]
+	web = frappe.get_all(thq.DT, or_filters={"pancake_id": ["in", pids or ["-"]], "pancake_display_id": ["in", pids or ["-"]]}, fields=["pancake_id", "pancake_display_id"], limit_page_length=0)
+	co_web = {str(r.get(k) or "") for r in web for k in ("pancake_id", "pancake_display_id")}
+	ra = []
+	for p in pids:
+		if p in co_web or not cua_don.la_ma(p):
+			continue
+		o = cua_don.doc(p)
+		if not o:
+			continue
+		if not ma:
+			cot, tu, den = _khoang(khoang)
+			luc = unix_tu_iso(o.get(cot))
+			if luc is None or not tu <= luc <= den:
+				continue
+		thu = frappe.db.get_value(DT, {"pancake_id": p}, F_DOC, as_dict=True) or {}
+		mon = _mon_tu_pancake(o)
+		ra.append(the_don(o, thu, _gio_vn(o.get("inserted_at")), _gio_vn(o.get("estimate_delivery_date")), mon))
+	return ra, "Chỉ gồm đơn đã lưu trong hệ thống và có chứng từ cùng công ty."

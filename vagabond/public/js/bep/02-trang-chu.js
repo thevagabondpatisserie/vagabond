@@ -2130,7 +2130,7 @@ function vclMo(x) {
   if (l === 'de_xuat_mon') return dxmMo(x.ma);
   if (l === 'gia_hd_si') return go(scrGiaHdCho);
   /* v1019: phần việc Thu mua, Kế toán, Marketing trên đơn event: mở thẳng đơn, khối Việc các bộ phận. */
-  if (l === 'don_event') return go(function () { return scrEvXem(x.ma); });
+  if (l === 'don_event') return go(function () { return scrEvXem(x.ma, 'viec'); });
   /* v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh: mở thẳng chi tiết máy. */
   if (l === 'bao_tri') return tbiMo(x.ma);
   /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */
@@ -2963,9 +2963,11 @@ function vgbGo(k) {
 
 /* B2a chỉ đổi cửa vào khi máy chủ báo đang hiệu lực. */
 function qvHieuLuc() { return TC_QUYEN.user === S.user && !!TC_QUYEN.hieu_luc; }
+/* Số điện thoại máy chủ đã che thì in chữ, không thành link gọi (Codex #1228). */
+function qvGoi(sdt, link) { return /^Đang ẩn/.test(sdt || '') ? h(sdt) : link; }
 function qvCo(ma, cu) { return qvHieuLuc() ? tcCo(ma) : cu; }
 function qvBaoChan(ten) {
-  var b = frame(ten, '<div class="card"><p>Bạn chưa được vào mục này.</p><button class="btn" data-qvhome="1" style="min-height:44px">Về trang chủ</button></div>');
+  var b = frame(ten, '<div class="card" style="padding:12px 14px"><p style="margin:0 0 12px">Bạn chưa được vào mục này.</p><button class="btn" data-qvhome="1" style="min-height:44px">Về trang chủ</button></div>');
   b.querySelector('[data-qvhome]').onclick = function () { go(scrHome); };
 }
 function qvChan(ma, ten) {

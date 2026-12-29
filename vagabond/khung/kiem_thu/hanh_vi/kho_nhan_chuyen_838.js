@@ -59,6 +59,7 @@ function mayChu() {
     if (m === 'vagabond.chuyen_nhanh.goi_y') return Promise.resolve({ yc_hom_nay: 2, yc_mai: 1, hay_chuyen: 2 });
     if (m === 'vagabond.xuat_kho.yeu_cau_cho_chuyen') return Promise.resolve([]);
     if (m === 'vagabond.xuat_kho.ds_phieu') return Promise.resolve([]);
+    if (m === 'vagabond.xuat_kho.ds_da_huy') return Promise.resolve([]);
     if (m === 'vagabond.chuyen_nhanh.dien_yeu_cau') {
       return Promise.resolve({ phieu: ['MR-GIA-1', 'MR-GIA-2'], ngay: a.ngay,
         dong: [{ ma: 'CROI', ten: 'Bánh Giả 1', dvt: 'Cái', anh: '', xin: 12, ton: 20, sl: 12, phieu: 'MR-GIA-1' }],

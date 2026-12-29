@@ -55,7 +55,7 @@ CHI_DANG_BAN = {
 	("goi_mon_ban.py", "_diem"): "gọi món tại bàn ở quầy đang bán",
 	("goi_mon_ban.py", "diem_in_qr"): "in mã QR gọi món cho quầy đang bán",
 	("may_in.py", "kho_theo_vai_tro"): "máy in của quầy đang bán",
-	("nhan_banh.py", "diem_nhan"): "kho nhận bánh của điểm đang bán lên đầu danh sách, kho khác vẫn có đủ",
+	("nhan_banh.py", "_doc_diem_nhan"): "kho nhận bánh của điểm đang bán lên đầu danh sách, kho khác vẫn có đủ",
 	("may_in.py", "tuyen_qz"): "máy in của quầy đang bán",
 }
 

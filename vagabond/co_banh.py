@@ -42,7 +42,9 @@ def lay(names):
 	"""Cờ của các vận đơn đã chọn, mỗi đơn một khối, theo đúng thứ tự gửi lên."""
 	from vagabond import cua_don, don_ve_erp, so_don
 	from vagabond.mua_vu import TIEN_TO_MA
+	from vagabond.quyen_vao import kiem_doc_o
 
+	kiem_doc_o("QLDT", so_don._kiem_quyen)
 	so_don._kiem_quyen()
 	names = json.loads(names) if isinstance(names, str) else names
 	names = [str(n) for n in names or [] if n]

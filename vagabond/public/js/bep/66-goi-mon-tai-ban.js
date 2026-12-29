@@ -581,6 +581,7 @@ function gmbMoTaDong(d) {
 }
 
 async function scrGmbInQr() {
+  if (qvChan('GMBQR')) return;
   frame('In QR tại bàn', '<div class="emp"><div class="e1">⏳</div><div>Đang tải các điểm bán...</div></div>');
   var conMan = vgbManNay(scrGmbInQr);
   var ds;
@@ -594,7 +595,7 @@ async function scrGmbInQr() {
 }
 
 function gmbDoiDiem(d) {
-  gqDiem = d.ma; gqTo = null; gqSua = !d.da_khai; gqDiaChi = d.dia_chi_qr || '';
+  gqDiem = d.ma; gqTo = null; gqSua = !d.chi_doc && !d.da_khai; gqDiaChi = d.dia_chi_qr || '';
   gqSoDo = (d.so_do || []).map(function (x) { return { khu: x.khu, tu: x.tu, den: x.den }; });
   if (!gqSoDo.length) gqSoDo = [{ khu: 'A', tu: 1, den: 10 }];
   gqChon = {};
@@ -623,7 +624,7 @@ function gmbVeInQr(ds) {
     }).join('') +
       (d.da_khai ? '' : '<div style="font-size:12.5px;color:#6b7280;margin-top:4px">Điểm này chưa khai sơ đồ nên đang dùng Bàn 1 tới 20.</div>') +
       '<div style="font-size:12.5px;color:#6b7280;margin-top:4px">Địa chỉ in dưới standee: ' + h(gqDiaChi || 'chưa có') + '</div>' +
-      '<button class="btn gh" id="gqSua" style="margin-top:10px">Sửa sơ đồ bàn</button>';
+      (d.chi_doc ? '' : '<button class="btn gh" id="gqSua" style="margin-top:10px">Sửa sơ đồ bàn</button>');
   } else {
     html += '<div style="display:grid;grid-template-columns:70px 1fr 1fr 44px;gap:6px;font-size:12px;color:#6b7280"><span>Khu</span><span>Từ số</span><span>Đến số</span><span></span></div>' +
       gqSoDo.map(function (r, i) {

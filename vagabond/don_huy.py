@@ -932,13 +932,22 @@ def tai_tep(ho_so=None, tep=None, co="lon"):
 	dung phieu chi cua no. Dua ma File cua phieu khac la bi tu choi, du ma
 	do co that trong he.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("PHHUY", _quyen_xem_phieu)
+	ct = _cong_ty_phieu()
+	return _doc_tai_tep(ho_so, tep, co, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_tai_tep(ho_so=None, tep=None, co="lon", cong_ty=None, chi_doc=False):
 	from vagabond.hoan_tien import DT as HT_DT
 	from vagabond.hoan_tien import PE as HT_PE
 	from vagabond.hoan_tien import ruot_tep_b64
 
-	from vagabond.hoan_tien import _kiem_cua_doc_chung
-	_kiem_cua_doc_chung()
-	_quyen_xem_phieu()
+	if not chi_doc:
+		_quyen_xem_phieu()
+	else:
+		from vagabond.hoan_tien import _kiem_ho_so_doc
+		_kiem_ho_so_doc((ho_so or "").strip(), cong_ty)
 	ho_so = (ho_so or "").strip()
 	tep = (tep or "").strip()
 	if not ho_so or not frappe.db.exists(HT_DT, ho_so):
@@ -947,7 +956,8 @@ def tai_tep(ho_so=None, tep=None, co="lon"):
 		frappe.throw("Chưa biết cần tải tệp nào.")
 
 	cho_phep = [{"attached_to_doctype": HT_DT, "attached_to_name": ho_so}]
-	ma_pc = frappe.db.get_value(HT_DT, ho_so, "phieu_chi")
+	# Chứng từ trên phiếu chi in số tài khoản của khách: người chỉ xem không mở được.
+	ma_pc = frappe.db.get_value(HT_DT, ho_so, "phieu_chi") if not chi_doc else None
 	if ma_pc:
 		cho_phep.append({"attached_to_doctype": HT_PE, "attached_to_name": ma_pc})
 
@@ -965,20 +975,18 @@ def tai_tep(ho_so=None, tep=None, co="lon"):
 	return ruot_tep_b64(f, co, "chung-tu")
 
 
+def _cong_ty_phieu():
+	if _vai_xem_phieu() & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
 @frappe.whitelist()
 def ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200):
-	from vagabond.hoan_tien import _kiem_cua_doc_chung
-	_kiem_cua_doc_chung()
-	_quyen_xem_phieu()
-	return _doc_ds_phieu(diem, loai, trang_thai, tim, so_dong)
-
-
-@frappe.whitelist()
-def ds_phieu_ht(diem="", loai="", trang_thai="", tim="", so_dong=200):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.hoan_tien import _cong_ty_doc
-	kiem_doc_o("HT", _quyen_xem_phieu)
-	ct = _cong_ty_doc()
+	kiem_doc_o("PHHUY", _quyen_xem_phieu)
+	ct = _cong_ty_phieu()
 	return _doc_ds_phieu(diem, loai, trang_thai, tim, so_dong, cong_ty=ct, chi_doc=ct is not None)
 
 
@@ -1005,7 +1013,7 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	"""
 	from vagabond.hoan_tien import DT as HT
 
-	from vagabond.hoan_tien import _ma_doc_cong_ty, _che_doc, _tep_doc
+	from vagabond.hoan_tien import _ma_doc_cong_ty, _che_doc
 	loc = {"name": ["in", _ma_doc_cong_ty(cong_ty) or [""]]} if chi_doc else {}
 	tt = tri_sach(trang_thai, TT_PHIEU)
 	if tt:
@@ -1013,7 +1021,7 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	# v583: tìm theo từng từ, bỏ dấu, bỏ dấu câu, một nguồn ở tim_kiem.py.
 	from vagabond import tim_kiem
 
-	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk")] if chi_doc else TRUONG_TIM_PHIEU)
+	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk", "sdt", "ma_gd")] if chi_doc else TRUONG_TIM_PHIEU)
 
 	truong = ["name", "loai_hoan", "hoa_don", "ma_don_pancake", "diem_ban",
 		"so_tien",
@@ -1107,8 +1115,9 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	if chi_doc:
 		for d in dong:
 			_che_doc(d)
-			_tep_doc(d, "unc")
-			_tep_doc(d, "bang_chung")
+			d["chi_doc"], d["so_unc"], d["unc"] = 1, len(d.get("unc") or []), []
+			for tep in d.get("bang_chung") or []:
+				tep["url"] = ""  # Màn lấy ruột qua tai_tep, không dùng URL riêng.
 	dm = str(diem or "").strip().upper()
 	lo = str(loai or "").strip()
 	hop = lambda r: khop_loc(dm, r["diem_ban"]) and khop_loc(lo, r["loai"])
@@ -1251,9 +1260,16 @@ def tim_don_de_hoan(diem="", tim="", so_dong=40):
 @frappe.whitelist()
 def xuat_excel_phieu(diem="", loai="", trang_thai="", tim=""):
 	"""Xuất đúng cái đang hiện trên màn: cùng ba họ chip, cùng ô tìm."""
-	_quyen_xem_phieu()
-	kq = ds_phieu(diem=diem, loai=loai, trang_thai=trang_thai, tim=tim,
-		so_dong=1000)
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("PHHUY", _quyen_xem_phieu)
+	ct = _cong_ty_phieu()
+	return _doc_xuat_excel_phieu(diem, loai, trang_thai, tim, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_xuat_excel_phieu(diem="", loai="", trang_thai="", tim="", cong_ty=None, chi_doc=False):
+	kq = _doc_ds_phieu(diem=diem, loai=loai, trang_thai=trang_thai, tim=tim,
+		so_dong=1000, cong_ty=cong_ty, chi_doc=chi_doc)
+
 	ten_diem = _ten_diem()
 	for d in kq["dong"]:
 		d["ten_diem_ban"] = ten_diem.get(d.get("diem_ban") or "", "(chua ro)")

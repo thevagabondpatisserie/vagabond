@@ -520,10 +520,10 @@ def ycsx_can_lam(ngay, gom_qua_han=1, cong_ty=None, so_ngay=None):
 	return ds
 
 
-def _phieu_cua_ngay(ngay):
+def _phieu_cua_ngay(ngay, cong_ty=None):
 	"""Phiếu kế hoạch còn hiệu lực của một ngày, nếu đã có."""
-	return frappe.db.get_value("Production Plan", {
-		"vgb_ngay_bep": getdate(ngay), "docstatus": ["<", 2]}, "name")
+	loc_doc = {"vgb_ngay_bep": getdate(ngay), **({"company": cong_ty} if cong_ty is not None else {}), "docstatus": ["<", 2]}
+	return frappe.db.get_value("Production Plan", loc_doc, "name")
 
 
 # ------------------------------------------------------------ lập phiếu
@@ -914,15 +914,16 @@ def _ton_kho_goc(cac_ma):
 	return _ton_hien_tai(cac_ma, [ksx.KHO_GOC])
 
 
-def _chang_cua(cac_ma):
+def _chang_cua(cac_ma, cong_ty=None):
 	"""Chặng đã gom của từng mã, đọc từ công thức đang chạy."""
 	if not cac_ma:
 		return {}
 	ra = {}
 	for i in range(0, len(cac_ma), 400):
-		for b in frappe.get_all("BOM", filters={
-			"item": ["in", cac_ma[i:i + 400]], "docstatus": 1, "is_active": 1,
-		}, fields=["item", "custom_chang", "is_default"], limit_page_length=0):
+		loc_doc = {
+			**({"company": cong_ty} if cong_ty is not None else {}), "item": ["in", cac_ma[i:i + 400]], "docstatus": 1, "is_active": 1,
+		}
+		for b in frappe.get_all("BOM", filters=loc_doc, fields=["item", "custom_chang", "is_default"], limit_page_length=0):
 			c = tc.chang_cua_nhan(b.get("custom_chang"))
 			if not c:
 				continue
@@ -1083,11 +1084,15 @@ def _bep_cua(ma, kho):
 @frappe.whitelist()
 def xem(ngay=None, ten=None):
 	"""Toàn bộ phiếu kế hoạch, đã dọn thành hình cho màn app. CHỈ ĐỌC."""
-	_chan()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KHSX", _chan)
+	cong_ty = _cong_ty_doc_them()
+	if ten and cong_ty is not None:
+		_kiem_cong_ty_doc("Production Plan", ten, cong_ty)
 	if ten:
 		ngay = frappe.db.get_value("Production Plan", ten, "vgb_ngay_bep")
 	ngay = getdate(ngay) if ngay else getdate(nowdate())
-	ten = ten or _phieu_cua_ngay(ngay)
+	ten = ten or (_phieu_cua_ngay(ngay) if cong_ty is None else _phieu_cua_ngay(ngay, cong_ty))
 	nen = {"ngay": str(ngay), "ten": ten or "",
 		"thu_tu_chang": list(tc.THU_TU), "ten_chang": dict(tc.TEN)}
 	if not ten:
@@ -1095,10 +1100,28 @@ def xem(ngay=None, ten=None):
 			"tom_tat": ("Ngày %s chưa có phiếu kế hoạch. Bấm Lập kế hoạch để "
 				"máy gom các phiếu yêu cầu sản xuất lại."
 				% ngay.strftime("%d/%m/%Y"))})
+		if cong_ty is not None:
+			nen["chi_doc"] = 1
+			nen["tom_tat"] = "Ngày này chưa có phiếu kế hoạch."
 		return nen
 
 	doc = frappe.get_doc("Production Plan", ten)
+	if cong_ty is not None:
+		for ma in {d.get("material_request") for d in (doc.material_requests or []) + (doc.po_items or []) if d.get("material_request")}:
+			_kiem_cong_ty_doc("Material Request", ma, cong_ty)
 	kho_bep = _kho_bep()
+	kho_doc = None
+	if cong_ty is not None:
+		kho_doc = set(frappe.get_all("Warehouse", filters={"company": cong_ty}, pluck="name", limit_page_length=0))
+		kho_bep = [k for k in kho_bep if k in kho_doc]
+
+	if cong_ty is not None:
+		for d in (doc.po_items or []) + (doc.sub_assembly_items or []) + (doc.mr_items or []):
+			if d.get("bom_no"):
+				_kiem_cong_ty_doc("BOM", d.get("bom_no"), cong_ty)
+			for o in ("warehouse", "fg_warehouse"):
+				if d.get(o) and d.get(o) not in kho_doc:
+					frappe.throw("Kho trên phiếu không thuộc công ty đang xem.", frappe.PermissionError)
 
 	tp = [dict(d.as_dict()) for d in (doc.po_items or [])]
 	btp = [dict(d.as_dict()) for d in (doc.sub_assembly_items or [])]
@@ -1115,7 +1138,7 @@ def xem(ngay=None, ten=None):
 		| {x.get("item_code") for x in nvl if x.get("item_code")}
 		| {d["ma"] for o in cong_thuc.values() for d in o["dong"]})
 	ho_so = _ho_so_cua(cac_ma)
-	anh = {m: o["anh"] for m, o in ho_so.items() if o["anh"]}
+	anh = {m: o["anh"] for m, o in ho_so.items() if o["anh"]} if cong_ty is None else {}
 	# Ten THAT trong danh muc, va co quan ton hay khong. Xem `_ho_so_cua`.
 	ten_that = {m: o["ten"] for m, o in ho_so.items() if o["ten"]}
 	khong_quan_ton = {m for m, o in ho_so.items() if not o["quan_ton"]}
@@ -1132,8 +1155,8 @@ def xem(ngay=None, ten=None):
 			bep_khai[cha] = bep_khai[con]
 	ton_nay = _ton_hien_tai(cac_ma, kho_bep)
 	ton_dau = _ton_dau_ngay(cac_ma, kho_bep, ngay)
-	ton_goc = _ton_kho_goc(cac_ma)
-	chang = _chang_cua(cac_ma)
+	ton_goc = _ton_kho_goc(cac_ma) if cong_ty is None else _ton_hien_tai(cac_ma, [ksx.KHO_GOC] if ksx.KHO_GOC in kho_doc else [])
+	chang = _chang_cua(cac_ma, cong_ty=cong_ty)
 
 	def _dong(ma, ten_mon, dvt, can, da_lenh, kho, khoa, them=None):
 		t_nay = flt(ton_nay.get(ma, 0))
@@ -1277,6 +1300,12 @@ def xem(ngay=None, ten=None):
 		"tom_tat": cau_tom_tat(len(ra_tp), len(ra_btp), len(ra_nvl),
 			len(doc.material_requests or []), so_thieu),
 	})
+	if cong_ty is not None:
+		for d in ra_tp + ra_btp:
+			if d.get("kho_dich") not in kho_doc:
+				d["kho_dich"] = ""
+		nen["chi_doc"] = 1
+		nen["cac_kho"] = [k for k in nen["cac_kho"] if k in kho_doc]
 	return nen
 
 
@@ -1789,7 +1818,8 @@ def tinh_hinh_giu_cho():
 	Đổi một công tắc cỡ đó phải là quyết định của anh Việt chứ không phải
 	của một màn hình bếp.
 	"""
-	_chan()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KHSX", _chan)
 	bat = cint(frappe.db.get_single_value("Stock Settings", "enable_stock_reservation"))
 	return {
 		"bat": bat,
@@ -1815,10 +1845,13 @@ def ton_dong(truoc_ngay=None, gioi_han=200):
 	Hàm này CHỈ ĐỌC và liệt kê ra. KHÔNG tự đóng phiếu nào: đó là dữ liệu
 	quá khứ, và quy tắc của tiệm là liệt kê cho anh Việt chứ không tự sửa.
 	"""
-	_chan()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KHSX", _chan)
+	cong_ty = _cong_ty_doc_them()
 	truoc = getdate(truoc_ngay) if truoc_ngay else add_days(
 		getdate(nowdate()), -SO_NGAY_QUA_HAN)
 	gioi_han = cint(gioi_han) or 200
+	tham_doc = {"truoc": truoc, "gioi_han": gioi_han, **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	ds = frappe.db.sql("""
 		select mr.name, mri.schedule_date, mri.item_code, mri.item_name,
 			mri.qty - ifnull(mri.ordered_qty, 0) as con_lai, mri.uom,
@@ -1828,10 +1861,10 @@ def ton_dong(truoc_ngay=None, gioi_han=200):
 		where mr.material_request_type = 'Manufacture' and mr.docstatus = 1
 			and mr.status not in ('Stopped', 'Cancelled')
 			and mri.qty > ifnull(mri.ordered_qty, 0)
-			and mri.schedule_date < %(truoc)s
+			and mri.schedule_date < %(truoc)s""" + (" and mr.company = %(cong_ty)s" if cong_ty is not None else "") + """
 		order by mri.schedule_date asc
 		limit %(gioi_han)s
-	""", {"truoc": truoc, "gioi_han": gioi_han}, as_dict=True)
+	""", tham_doc, as_dict=True)
 	phieu = sorted({d.name for d in ds})
 	som = str(ds[0].schedule_date) if ds else ""
 	return {
@@ -2124,12 +2157,15 @@ def tim_lenh(ma):
 @frappe.whitelist()
 def ds_phieu(so_ngay=14):
 	"""Vài phiếu gần đây, để bếp lật lại ngày hôm trước."""
-	_chan()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KHSX", _chan)
+	cong_ty = _cong_ty_doc_them()
 	so_ngay = cint(so_ngay) or 14
 	tu = add_days(nowdate(), -so_ngay)
-	ds = frappe.get_all("Production Plan", filters={
-		"vgb_ngay_bep": [">=", tu], "docstatus": ["<", 2],
-	}, fields=["name", "vgb_ngay_bep", "docstatus", "status", "total_planned_qty",
+	loc_doc = {
+		"vgb_ngay_bep": [">=", tu], **({"company": cong_ty} if cong_ty is not None else {}), "docstatus": ["<", 2],
+	}
+	ds = frappe.get_all("Production Plan", filters=loc_doc, fields=["name", "vgb_ngay_bep", "docstatus", "status", "total_planned_qty",
 		"vgb_tu_dong"], order_by="vgb_ngay_bep desc", limit_page_length=40)
 	return [{"ten": d.name, "ngay": str(d.vgb_ngay_bep),
 		"da_chot": 1 if d.docstatus == 1 else 0, "trang_thai": d.status,
@@ -2170,3 +2206,15 @@ def dung_mau_in():
 		# Khong bao gio duoc lam hong after_migrate.
 		frappe.log_error(frappe.get_traceback(), "ke_hoach_sx: dung mau in")
 		return 0
+
+
+def _cong_ty_doc_them():
+	if set(frappe.get_roles()) & set(QUYEN_XEM):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _kiem_cong_ty_doc(dt, ten, cong_ty):
+	if not frappe.db.exists(dt, {"name": ten, "company": cong_ty}):
+		frappe.throw("Phiếu không thuộc công ty đang xem.", frappe.PermissionError)
