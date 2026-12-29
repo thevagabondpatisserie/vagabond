@@ -13,6 +13,7 @@ from vagabond import nhac_sinh_nhat as N
 from vagabond import nhac_sinh_nhat_thuan as T
 from vagabond import thanh_vien as tv
 from vagabond import zalo_kich_ban as Z
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that import thu_so_don_erp_965 as E
 from vagabond.khung.kiem_that.nen import ca, dung, la
 
@@ -235,3 +236,42 @@ def _():
 		N.dam_bao()
 		c = Z._cau_hinh(N.MA)
 		la("đang tắt: bốn mốc, đối chứng 10", (N.cac_moc(c), c["doi_chung"]), ([14, 7, 3, 0], 10))
+
+
+@ca("v1220 bench: đo hiệu quả nhắc trên hoá đơn đã ghi sổ: trả hết hàng hay huỷ thì không tính là đã mua, trả một phần thì trừ đúng phần trả, hoá đơn ngoài dịp không tính")
+def _do_lai_ca():
+	nen._boc_rieng(_do_lai, ("Vagabond Settings", "Stock Settings"))()
+
+
+def _do_lai():
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+
+	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as H
+	from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
+	from vagabond.khung.kiem_that.thu_mua_vu_web_693 import _mon
+
+	ma, ct, khach = _mon("KT1220-" + frappe.generate_hash(length=6), "Bánh Thử 1220", 108000), _nen()[0], []
+	for i in range(4):
+		k = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách Giả 1220 %d" % i, "customer_type": "Individual"}).insert(ignore_permissions=True)
+		nen._DA_TAO.append((k.doctype, k.name))
+		khach.append(k.name)
+	hd = []
+	for k in khach:
+		d = H._hoa_don(ct, ma, 3)
+		d.customer = k
+		d.save()
+		d.submit()
+		hd.append(d.name)
+	for ten, sl in ((hd[1], 1), (hd[2], 3)):
+		r = make_sales_return(ten)
+		r.items[0].qty = -sl
+		r.flags.ignore_permissions = True
+		H._luu(r)
+		r.submit()
+	frappe.db.set_value("Sales Invoice", hd[3], "vgb_huy", 1, update_modified=False)
+	nay = getdate(nowdate())
+	with patch("vagabond.bon_so_lai.gia_von", lambda *a, **k: {ma: 40000}):
+		x = N._nhom([(k, nay) for k in khach])
+		la("4 khách, 2 có mua, lãi đã trừ phần trả", (x["khach"], x["dat"], round(x["lai"])), (4, 2, 300000))
+		la("dịp khác", N._nhom([(khach[0], add_days(nay, 90))])["dat"], 0)
+	la("không có ai", N._nhom([]), {"khach": 0, "dat": 0, "lai": 0.0})

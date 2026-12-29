@@ -219,16 +219,16 @@ def dam_bao():
 
 
 def _nhom(ds):
-	"""{khach, dat, lai} của các (khách, dịp): đặt bánh nhận trong dịp đó hay không, lãi gộp của các hoá đơn đó."""
-	from vagabond import bon_so_lai
+	"""{khach, dat, lai} của các (khách, dịp): có mua bánh trong dịp đó không, lãi gộp của các hoá đơn đó. Đã bù trả hàng, bỏ hoá đơn huỷ (lai_khach)."""
+	from vagabond import lai_khach
 
-	von, ra = (bon_so_lai.gia_von() or {}) if ds else {}, {"khach": len(ds), "dat": 0, "lai": 0.0}
+	ra, theo = {"khach": len(ds), "dat": 0, "lai": 0.0}, {}
+	for x in lai_khach.hoa_don({k for k, _d in ds}, min(d for _k, d in ds) - timedelta(days=T.TRUOC_DIP)) if ds else []:
+		theo.setdefault(x["khach"], []).append(x)
 	for kh, dip in ds:
-		rows = frappe.db.sql("""select i.item_code, i.base_net_amount, i.stock_qty from `tabSales Invoice` s join `tabSales Invoice Item` i on i.parent = s.name
-			where s.customer = %s and s.docstatus = 1 and s.is_return = 0 and s.posting_date between %s and %s""",
-			(kh, dip - timedelta(days=T.TRUOC_DIP), dip + timedelta(days=T.SAU_DIP)))
-		ra["dat"] += 1 if rows else 0
-		ra["lai"] += sum(flt(t) - flt(sl) * flt(von[ma]) for ma, t, sl in rows if flt(von.get(ma)) > 0)
+		hd = [x for x in theo.get(kh) or [] if dip - timedelta(days=T.TRUOC_DIP) <= getdate(x["ngay"]) <= dip + timedelta(days=T.SAU_DIP)]
+		ra["dat"] += 1 if hd else 0
+		ra["lai"] += sum(x["lai"] for x in hd)
 	return ra
 
 
