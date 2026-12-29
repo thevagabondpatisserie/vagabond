@@ -104,7 +104,7 @@ Chụp phiếu giao của nhà cung cấp, máy đọc số từng món và đi�
 4. Đếm từng món, sửa lại nếu khác. Dòng "Phiếu giao ghi" cho biết số trên giấy.
 
 **Lưu ý**
-- Máy chỉ điền khi đơn vị trên phiếu giao đúng đơn vị đã đặt. Khác đơn vị (thùng với hộp) và hàng cân thì chỉ hiện số để xem.
+- Máy chỉ điền khi đơn vị trên phiếu giao đúng đơn vị đã đặt, kể cả viết tiếng Anh như BAG là túi hoặc bao, TIN là lon. Khác đơn vị (thùng với hộp) và hàng cân thì chỉ hiện số để xem.
 - Món có trên phiếu giao mà không có trong đơn thì máy kể ra, báo Thu mua.
 - Máy đọc không được thì gõ tay như thường, ảnh vẫn lưu theo phiếu nhập. Tệp PDF thì chỉ lưu, máy không đọc.
 
