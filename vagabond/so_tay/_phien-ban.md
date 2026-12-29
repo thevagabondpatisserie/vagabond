@@ -22,6 +22,10 @@ Mới: Tạo cờ nhanh chọn bánh, màu, cỡ, số cờ bằng nút, thấy 
 Sửa: Nút In cờ chỉ lấy đơn chưa in, in được trên 60 đơn một lần. Lời chúc dài không còn sát hai mép lá cờ, nét chữ dày hơn cho dễ đọc. | In cờ cắm bánh, xếp sẵn trang A4
 Việc Sales / Quầy: Trước khi đóng bánh, bấm Chưa in cờ ở màn Đơn hàng để thấy đơn còn thiếu. Cờ làm tay thì mở đơn, bấm Đánh dấu đã có cờ. | Xem đơn nào chưa in cờ
 
+## v1210
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#

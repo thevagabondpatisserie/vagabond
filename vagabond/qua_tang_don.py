@@ -450,10 +450,29 @@ def khoi_cho_web(khoi):
 
 # ---------------------------------------------------------------- hoá đơn, đơn Pancake cũ
 
-def dong_hoa_don(o):
-	"""Dòng món quà cho hoá đơn và đơn đặt trước của đơn CŨ bên Pancake đang giữ lượt. Đơn ERP đã có sẵn dòng này trong đơn."""
+def tang_tay(o, cac_ma):
+	"""THUẦN. {mã quà: số Sales đã tự gõ vào đơn Pancake để tặng}. Tặng là dòng 0 đ, hoặc dòng có giá mà phần giảm cấp đơn đủ bù
+	(Sales gõ khăn 68.000 đ rồi giảm đơn 68.000 đ). Dòng có giá không được giảm bù là khách mua thêm, không tính."""
+	from vagabond.gia_pancake import dong_gia
+
+	co, giam = {}, flt((o or {}).get("total_discount"))
+	for x in (o or {}).get("items") or []:
+		vi = x.get("variation_info") or {}
+		ma, sl = str(vi.get("display_id") or "").strip(), flt(x.get("quantity"))
+		if ma not in cac_ma or sl <= 0:
+			continue
+		gia = 0 if x.get("is_bonus_product") else flt(dong_gia(flt(vi.get("retail_price")), x)["gia_ban"])
+		so = sl if gia <= 0 else min(sl, int(giam / gia + 0.0001))
+		giam -= so * gia
+		co[ma] = co.get(ma, 0) + so
+	return co
+
+
+def _qua_con_thieu(o):
+	"""[(mã, số lượng, món)] quà đơn CŨ bên Pancake đang giữ mà trong đơn chưa có. MỘT nguồn cho hoá đơn và vận đơn.
+	Đơn ERP đã có sẵn dòng quà trong đơn."""
 	don = str((o or {}).get("id") or "").strip()
-	if not don or (o or {}).get("so_don_erp"):
+	if not don or (o or {}).get("so_don_erp") or S.la_ma(don):
 		return []
 	giu = _dang_giu(don)
 	if not giu:
@@ -464,8 +483,28 @@ def dong_hoa_don(o):
 	qua = []
 	for km in (_doc_ctkm(x) for x in sorted(giu)):
 		qua += vua(km, qua_cua(km, mua, tien), _bo_dang_giu(km, giu[km["name"]], cint(o.get("status")) in DA_GIAO)).items()
-	sp = _san_pham([m for m, _sl in qua])
-	return [dict(DONG_TANG, item_code=m, qty=sl, price_list_rate=sp[m]["gia"]) for m, sl in qua if m in sp]
+	co, thieu = tang_tay(o, {m for m, _sl in qua}), []
+	for m, sl in qua:
+		bot = min(sl, co.get(m, 0))
+		co[m] = co.get(m, 0) - bot
+		if sl > bot:
+			thieu.append((m, sl - bot))
+	sp = _san_pham([m for m, _sl in thieu])
+	return [(m, sl, sp[m]) for m, sl in thieu if m in sp]
+
+
+def dong_hoa_don(o):
+	"""Dòng món quà cho hoá đơn và đơn đặt trước."""
+	return [dict(DONG_TANG, item_code=m, qty=sl, price_list_rate=x["gia"]) for m, sl, x in _qua_con_thieu(o)]
+
+
+def mon_van_don(o):
+	"""Dòng món quà cho bảng món của vận đơn, để người soạn hàng thấy đúng số. Hỏng thì vận đơn vẫn có đủ món khách mua."""
+	try:
+		return [{"ma_hang": m, "ten": x["ten"], "so_luong": flt(sl), "gia": flt(x["gia"]), "tang": 1, "ghi_chu": ""} for m, sl, x in _qua_con_thieu(o)]
+	except Exception:
+		frappe.log_error(title="Vagabond: chưa thêm được quà vào vận đơn", message=frappe.get_traceback())
+		return []
 
 
 def soat_don_cu(dons):
