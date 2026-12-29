@@ -198,17 +198,31 @@ def _duong_nop():
 		la("nộp đúng quyền, nối phiếu", (nhan, kq["name"], doc.trang_thai), ([tu_dong], "PKK-1", "Đã ghi sổ"))
 
 
-@ca("v1085: máy chỉ dùng tài khoản kế toán đã chọn; chỉ có mặc định công ty hay tài khoản tạm thì để phiếu chờ")
+@ca("v1191: máy ghi hàng thiếu vào 1381, hàng thừa vào 3381; thiếu hay đã khoá một trong hai tài khoản thì phiếu chờ kế toán")
 def _tai_khoan():
-	def thu(nguon, tk="632 - TV", loai="Cost of Goods Sold"):
-		db = NS(get_value=lambda dt, n, f: loai if dt == "Account" else "TV")
-		with um.patch.object(_fr, "db", db), um.patch.object(kk, "_tk_goi_y", lambda kho, dau_ky=0: {"tk": tk, "nguon": nguon}):
+	from vagabond import but_toan
+
+	def thu(co, khoa=()):
+		db = NS(get_value=lambda dt, n, f: (n in khoa) if dt == "Account" else "TV")
+		with um.patch.object(_fr, "db", db), um.patch.object(but_toan, "_tim_tk", lambda so, cty: {"name": so + " - TV"} if so in co else None):
 			try:
-				return kk._vao_tu_dong(KHO)["expense_account"]
+				v = kk._vao_tu_dong(KHO)
+				return v["expense_account"], v["tk_thua"]
 			except _fr.ValidationError as e:
-				return "chờ" if "Kế toán ghi sổ phiếu này một lần" in str(e) else str(e)
-	la("theo nguồn", [thu("lan_truoc_kho"), thu("lan_truoc"), thu("mac_dinh"), thu("mac_dinh", ""), thu("lan_truoc", loai="Temporary")],
-		["632 - TV", "632 - TV", "chờ", "chờ", "chờ"])
+				return str(e)[:22]
+	la("đủ hai tài khoản", thu(("1381", "3381")), ("1381 - TV", "3381 - TV"))
+	la("thiếu 1381", thu(("3381",)), "Chưa có tài khoản 1381")
+	la("3381 đã khoá", thu(("1381", "3381"), ("3381 - TV",)), "Chưa có tài khoản 3381")
+
+
+@ca("v1191: chia từng dòng theo giá trị trên sổ kho: thừa sang tài khoản hàng thừa, thiếu và bằng 0 giữ nguyên")
+def _chia_dong():
+	from vagabond import hach_toan_kiem_ke as hk
+
+	so = {"a": [{"stock_value_difference": -5}], "b": [{"stock_value_difference": 7}], "c": [{"stock_value_difference": 0}],
+		"lô bù trừ còn thiếu": [{"stock_value_difference": 3}, {"stock_value_difference": -4}]}
+	ra = hk.chia_dong([{"name": k, "expense_account": "T"} for k in list(so) + ["không có dòng sổ"]], so, "H")
+	la("tài khoản từng dòng", [d["expense_account"] for d in ra], ["T", "H", "T", "T", "T"])
 
 
 @ca("v1085: chốt phiếu thì lưu số đếm trước, ghi sổ ngay sau, không qua Chờ duyệt của ai")

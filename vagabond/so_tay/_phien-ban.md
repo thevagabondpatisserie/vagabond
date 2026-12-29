@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1198
+- Việc trên hệ thống trước khi Ra ca
+Mới: Quên bấm Ra ca thì phiếu lập sau giờ hết ca không còn trừ điểm. Điểm 0 oan từ 28/12 được gỡ. | Việc trên hệ thống trước khi Ra ca
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay ghi hàng thiếu vào Nợ 1381, hàng thừa vào Có 3381. Trước đây cả hai vào 3381. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Kế toán / Thu mua: Theo dõi hàng thiếu của Đếm hôm nay ở 1381. Phiếu đã ghi trước bản này giữ nguyên ở 3381. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
 ## v1197
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Mẫu tin Zalo gắn được hình đầu tin thay logo, dùng cho tin ưu đãi dịp lễ, Tết mà Zalo đòi có hình. | Xem, gửi thử và tạo mẫu tin Zalo

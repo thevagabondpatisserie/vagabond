@@ -393,7 +393,7 @@
   Đây là chính sách tự động anh đã duyệt theo cổng kế toán H10.5. Một nguồn: `kiem_ke.tu_ghi_so_duoc`, đường ghi sổ `kiem_ke._ghi_so`.
 - Kho tổng 307 chỉ bộ phận Kho, người được gắn giữ kho đó, hoặc quản lý kho đếm được (`kiem_ke.duoc_dem_kho`).
 - Chỉ phiếu mang dấu `vgb_may_chia` do máy chủ đặt khi bấm Đếm hôm nay. Gõ ghi chú giống, đổi kho, đổi ngày thì qua duyệt như phiếu lập tay.
-- Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
+- Giá vốn theo sổ kho tại lúc chốt. Hàng thiếu ghi Nợ 1381, hàng thừa ghi Có 3381, không bù trừ (anh Việt chọn 29/12/2026, v1198, `hach_toan_kiem_ke`). Chưa có một trong hai tài khoản thì phiếu chờ. Phiếu đã ghi trước đó giữ nguyên. Máy không bịa lý do lệch, để trống.
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Đang đếm phiếu này thì không ai thấy tồn sổ, kể cả người có vai quản lý kho (v1185, 29/12/2026: thủ kho có vai Stock Manager nên thấy sẵn số máy). Chốt xong mới hiện.
   Phiếu huỷ còn mở lại được nên cũng che. Chốt mà lệch thì chuông app giám đốc nêu món lệch, bất kể ai ghi sổ (`kiem_ke.bao_lech_khi_chot`). "Đã ghi sổ" chỉ `_ghi_so` đặt được, lưu thẳng thì chặn.

@@ -1489,6 +1489,7 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa. Không có nút Đã
 **Lưu ý**
 - Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
+- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca. Phiếu lập sau giờ đó không trừ điểm bạn.
 
 ## Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
 Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thống, còn sót, nhân viên khiếu nại
