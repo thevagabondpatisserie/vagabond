@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1210
+- Xem và trả lời đánh giá Google
+Mới: Ảnh khách chụp hiện ngay trong danh sách đánh giá Google. | Xem và trả lời đánh giá Google
+Mới: Câu soạn sẵn cho khách chấm 1 tới 3 sao mời khách nhắn Zalo The Vagabond để được hỗ trợ trực tiếp. | Xem và trả lời đánh giá Google
+Việc Marketing: Đánh giá 1 tới 3 sao đang có câu soạn sẵn cũ thì mở ra, bấm Soạn lại để có lời mời nhắn Zalo rồi gửi. | Xem và trả lời đánh giá Google
+Việc Sales / Quầy: Khách từ Google nhắn Zalo tới thì hỏi mã đơn hoặc bill, xử lý khiếu nại rồi nhờ quản lý cấp mã đền bù. Không xin khách sửa hay gỡ đánh giá. | Xem và trả lời đánh giá Google
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
