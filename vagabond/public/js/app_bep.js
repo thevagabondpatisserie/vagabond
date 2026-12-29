@@ -32945,7 +32945,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1209';
+var APPVER = '1213';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -82588,13 +82588,14 @@ function hngdVe() {
     hngdBaSo(d) +
     hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
     '<div id="hngdZalo">' + hzlKhoi() + '</div>' +
+    '<div id="hngdThu">' + hthKhoi() + '</div>' +
     hngdBonSo(kq.bon_so) +
     hngdTieuDe('Sức khoẻ hệ thống', 'Máy tự kiểm mỗi 15 phút. Hết lỗi thì tự đóng') + hngdSucKhoe(kq.suc_khoe) +
     '<div id="hngdBp">' + hngdTieuDe('Bộ phận', 'Số lấy từ đúng màn của bộ phận. Bấm một dòng để mở màn đó') + hngdBoPhan(kq.bo_phan) + '</div>' +
     hngdTieuDe('Chi phí AI hôm nay', 'Mỗi lần máy gọi AI đều ghi tốn bao nhiêu, cho việc gì') + hngdAi(kq.chi_phi_ai) + '</div>';
   var k = frame('Hôm nay của giám đốc', html);
   k.onclick = hngdBam;
-  k.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-phim]')) { e.preventDefault(); hngdBam(e); } };
+  k.onkeydown = function (e) { if (e.key === 'Enter' && e.target.id === 'hthQ') { e.preventDefault(); return hthTim(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-phim]')) { e.preventDefault(); hngdBam(e); } };
 }
 async function hngdLuuTran(bat) {
   var o = document.getElementById('hngdUsd'), a = (hngdKq || {}).chi_phi_ai || {};
@@ -82613,6 +82614,7 @@ function hngdBam(e) {
   if (t.closest('[data-hzlcai]')) return hzlCai();
   if (t.closest('[data-hzltai]')) return hzlTai();
   if (t.closest('[data-hzlhet]')) { hzlHet = 1; return hzlVe(); }
+  if (hthBam(t)) return;
   var v = t.closest('[data-hngdvcl]');
   if (v) return vclMo(((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]);
   var g = t.closest('[data-hngdgo]');
@@ -82627,9 +82629,119 @@ async function scrHomNayGd() {
   frame('Hôm nay của giám đốc', ccCho('Đang gom việc của anh...'));
   try { hngdKq = await api('vagabond.hom_nay_gd.tong_hop', {}); }
   catch (e) { var k0 = frame('Hôm nay của giám đốc', ccLoi(errMsg(e), 'data-hngdthu="1"')); k0.onclick = hngdBam; return; }
-  hngdZl = null; hzlHet = 0;
+  hngdZl = null; hzlHet = 0; hthDl = null; hthHet = 0;
   hngdVe();
   hzlTai();
+  hthTai();
+}
+
+/* ===== v1213 Thư của giám đốc (anh Việt 29/12/2026 "em cho anh chỗ nhập mật khẩu, em đọc luôn"). Khối của màn Hôm nay,
+   cạnh Tin Zalo, chỉ chủ hộp thư thấy. Máy chủ: vagabond.thu_gd (chỉ đọc, không gửi, không xoá, không lưu thư). ===== */
+var hthDl = null, hthHet = 0, HTH_DAU = 4;
+var HTH_CHIP = { xu_ly: ['Cần xử lý', 'r'], chua_ro: ['Chưa tóm tắt', 'y'], nen_doc: ['Nên đọc', 'b'] };
+async function hthTai() {
+  var con = vgbManNay();
+  try { hthDl = await api('vagabond.thu_gd.cho_man', {}); } catch (e) { hthDl = { hong: errMsg(e) }; }
+  if (con()) hthVe();
+}
+function hthVe() { var o = document.getElementById('hngdThu'); if (o) vgbVeGiuO(o, hthKhoi()); }
+function hthDong(x, attr, i) {
+  return '<div role="button" tabindex="0" data-phim="1" ' + attr + '="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+    '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten) + '</div>' + (HTH_CHIP[x.muc] ? ccChip(HTH_CHIP[x.muc][0], HTH_CHIP[x.muc][1]) : '') + '</div>' +
+    '<div style="font-size:14px;color:#344054;overflow-wrap:anywhere">' + h(x.tom_tat || x.tieu_de) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h([hzlLuc(x.luc), x.muc_thu || (x.spam ? 'Spam' : ''), x.tom_tat ? x.tieu_de : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
+}
+function hthKhoi() {
+  var z = hthDl;
+  if (!z) return '';
+  var the = function (t, mau) { return '<div style="font-size:14px;color:' + (mau || '#344054') + ';padding:10px 0">' + h(t) + '</div>'; };
+  var nut = function (attr, t) { return '<button type="button" class="btn gh" ' + attr + '="1" style="min-height:44px;margin:4px 0 12px!important">' + h(t) + '</button>'; };
+  var ds = z.ds || [], can = ds.filter(function (x) { return x.muc === 'xu_ly'; }).length;
+  var dau = hngdTieuDe(can ? 'Thư cần xử lý (' + can + ')' : 'Thư của giám đốc', 'Chỉ chủ hộp thư thấy phần này. Hệ thống chỉ đọc, không gửi, không xoá'), mo = dau + '<div class="card" style="padding:4px 16px">';
+  if (z.hong) return mo + the(z.hong, '#b42318') + nut('data-hthtai', 'Tải lại') + '</div>';
+  if (z.khai || !+z.bat) return mo + the('Nối hộp thư để hệ thống đọc thư mới mỗi sáng, tóm tắt thư cần xử lý và tìm thư cũ ngay tại đây.') + nut('data-hthcai', 'Nối hộp thư') + '</div>';
+  var con = ds.length - HTH_DAU;
+  var than = !z.luc ? (z.loi ? '' : the('Đang đọc và tóm tắt lần đầu, khoảng một phút.')) : ds.length ? ds.slice(0, hthHet ? ds.length : HTH_DAU).map(function (x, i) { return hthDong(x, 'data-hthmo', i); }).join('') +
+    (con > 0 && !hthHet ? nut('data-hthhet', 'Xem ' + con + ' thư nữa') : '') : the('Không có thư mới nào cần đọc.');
+  var phu = z.luc ? 'Thư từ ' + hzlLuc(z.tu) + ' tới ' + hzlLuc(z.luc) + (+z.de_biet ? '. Đã bỏ qua ' + z.de_biet + ' thư quảng cáo, thông báo tự động' : '') + (+z.bo ? '. Còn ' + z.bo + ' thư cũ hơn chưa tóm tắt' : '') : '';
+  return mo + (z.loi ? the(z.loi, '#b42318') : '') + '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 0"><input id="hthQ" type="text" data-tim-enter="1" enterkeyhint="search" maxlength="80" aria-label="Tìm trong hộp thư" placeholder="Tìm cả hộp thư, Spam" style="flex:1;min-width:0;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px;box-sizing:border-box">' +
+    '<button type="button" class="btn" data-hthtim="1" style="min-height:44px">Tìm</button></div>' + than +
+    '<div style="border-top:1px solid #f2f4f7;padding-top:8px"><div style="font-size:13px;color:var(--ui-text-2,#475467);padding-bottom:6px;overflow-wrap:anywhere">' + h(phu) + '</div><div style="display:flex;flex-direction:row;gap:8px">' + nut('data-hthlai', 'Đọc lại ngay') + nut('data-hthcai', 'Cài đặt') + '</div></div></div>';
+}
+async function hthGoi(ham, dl) {
+  busy(true);
+  try { return await api('vagabond.thu_gd.' + ham, dl); }
+  catch (e) { toast(errMsg(e), 6000); return null; }
+  finally { busy(false); }
+}
+/* Lượt tóm tắt chạy nền: hỏi lại vài lần cho tới khi có bản mới, rời màn thì thôi. */
+function hthCho(cu, lan) {
+  var con = vgbManNay();
+  setTimeout(async function () {
+    if (!con()) return;
+    var d;
+    try { d = await api('vagabond.thu_gd.cho_man', {}); } catch (e) { d = null; }
+    if (!con()) return;
+    if (d) { hthDl = d; hthVe(); }
+    if (lan > 1 && !(d && (d.luc !== cu || d.loi || !+d.bat))) hthCho(cu, lan - 1);
+  }, 20000);
+}
+async function hthTim() {
+  var o = document.getElementById('hthQ'), q = o ? String(o.value || '').trim() : '';
+  if (q.length < 2) return toast('Gõ ít nhất hai chữ cái để tìm');
+  var con = vgbManNay(), r = await hthGoi('tim', { q: q });
+  if (!r || !con()) return;
+  var ghi = r.ds.length ? (r.tong > r.ds.length ? r.ds.length + ' thư mới nhất trong ' + r.tong + ' thư có chữ này' : r.tong + ' thư có chữ này') : 'Không có thư nào có chữ này, đã tìm cả Spam và Thùng rác';
+  if (!+r.het) ghi = (r.ds.length ? ghi : 'Chưa thấy thư nào có chữ này') + '. Hộp thư lớn nên chưa tìm hết, gõ chữ khác cụ thể hơn';
+  hzlHop('Tìm: ' + r.q, '<div style="font-size:14px;color:#475467">' + h(ghi + '.') + '</div><div>' + r.ds.map(function (x, i) { return hthDong(x, 'data-hthkq', i); }).join('') + '</div>', '', function (e) {
+    var d = e.target.closest('[data-hthkq]');
+    if (d) return hthMo(r.ds[+d.dataset.hthkq]);
+  });
+}
+async function hthMo(x) {
+  if (!x) return;
+  var con = vgbManNay(), t = await hthGoi('xem', { tm: x.tm, uid: x.uid });
+  if (!t || !con()) return;
+  var phu = 'font-size:13px;color:#475467;overflow-wrap:anywhere';
+  hzlHop(t.tieu_de, '<div><div style="font-size:15px;font-weight:700;color:#101828;overflow-wrap:anywhere">' + h(t.ten) + '</div><div style="' + phu + '">' + h(t.dia_chi) + '</div><div style="' + phu + '">' + h([hzlLuc(t.luc), t.muc_thu].filter(Boolean).join(' · ')) + '</div></div>' +
+    (+t.spam ? '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px">Thư nằm ở mục Spam. Xem kỹ địa chỉ gửi trước khi làm theo.</div>' : '') +
+    '<div style="font-size:15px;line-height:1.5;color:#101828;white-space:pre-line;overflow-wrap:anywhere;border-top:1px solid #f2f4f7;padding-top:12px">' + h(t.chu || 'Thư không có chữ, chỉ có ảnh hoặc tệp.') + '</div>' +
+    ((t.tep || []).length ? '<div style="border-top:1px solid #f2f4f7;padding-top:10px;' + phu + '">' + h('Tệp đính kèm, mở ở ứng dụng thư: ' + t.tep.join(', ')) + '</div>' : ''), '', function () { });
+}
+function hthCai() {
+  var z = hthDl || {}, o = 'width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px', nhan = 'display:block;font-size:14px;font-weight:700;color:#344054;margin-bottom:6px';
+  var than = '<div><label for="hthDia" style="' + nhan + '">Địa chỉ hộp thư</label><input id="hthDia" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ten@tenmien.com" value="' + h(z.dia_chi || '') + '" style="' + o + '"></div>' +
+    '<div><label for="hthMk" style="' + nhan + '">Mật khẩu hộp thư</label><input id="hthMk" type="password" autocomplete="new-password" placeholder="' + (+z.bat ? 'Đã lưu, chỉ nhập khi đổi mật khẩu' : 'Nhập mật khẩu') + '" style="' + o + '"><div style="font-size:13px;color:#475467;margin-top:4px">Lưu xong không ai xem lại được.</div></div>' +
+    '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px">Khi bật, phần đầu của thư mới gửi cho AI để tóm tắt. Hệ thống không lưu thư, chỉ lưu bản tóm tắt gần nhất.</div>';
+  var ban = 0;
+  hzlHop('Nối hộp thư', than, (+z.bat ? '<button type="button" class="btn gh" data-hthtat="1">Tắt</button>' : '') + '<button type="button" class="btn" data-hthluu="1">Lưu và bật</button>', async function (e, s) {
+    var tat = e.target.closest('[data-hthtat]');
+    if (ban || (!tat && !e.target.closest('[data-hthluu]'))) return;
+    ban = 1;
+    try {
+      if (tat && !(await confirmSheet('Tắt đọc thư?', 'Hệ thống xoá mật khẩu và bản tóm tắt. Thư trong hộp thư giữ nguyên.', 'Tắt'))) return;
+      var m = await hthGoi(tat ? 'tat' : 'luu', tat ? {} : { dia_chi: document.getElementById('hthDia').value, mat_khau: document.getElementById('hthMk').value });
+      if (!m) return;
+      hthDl = m; hthVe(); s.dong();
+      toast(tat ? 'Đã tắt, đã xoá mật khẩu' : 'Đã nối hộp thư. Bản tóm tắt có sau khoảng một phút', 5000);
+      if (!tat) hthCho(m.luc, 6);
+    } finally { ban = 0; }
+  });
+}
+function hthBam(t) {
+  var x = t.closest('[data-hthmo]');
+  if (x) { hthMo(((hthDl || {}).ds || [])[+x.dataset.hthmo]); return true; }
+  if (t.closest('[data-hthtim]')) { hthTim(); return true; }
+  if (t.closest('[data-hthcai]')) { hthCai(); return true; }
+  if (t.closest('[data-hthtai]')) { hthTai(); return true; }
+  if (t.closest('[data-hthhet]')) { hthHet = 1; hthVe(); return true; }
+  if (t.closest('[data-hthlai]')) { hthLai(); return true; }
+  return false;
+}
+async function hthLai() {
+  var cu = (hthDl || {}).luc, r = await hthGoi('doc_lai', {});
+  if (r) { toast('Đang đọc lại, có sau khoảng một phút', 4000); hthCho(cu, 6); }
 }
 
 /* ===== v1192 Tin Zalo chờ giám đốc (anh Việt 29/12/2026). Khối của màn Hôm nay, chỉ chủ số Zalo thấy.
