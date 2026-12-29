@@ -230,7 +230,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 
 def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, nhom, rieng, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
+	tat, khong_ht, nhom, rieng, sonneto, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
@@ -241,6 +241,8 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 		return "nhom"  # v1082: nhóm chat không nhận tin tự động
 	if chat_rieng.chu_cua(ht) is not None:
 		return "rieng"  # v1144: máy không tự nhắn từ Zalo riêng của một người
+	if hop_thu.SO.la(frappe.db.get_value(hop_thu.DT_HT, ht, "kenh")):
+		return "sonneto"  # câu tự động soạn cho The Vagabond, không gửi từ Trang Sonneto
 	khoa = str(khoa)[:60]
 	if don:
 		from vagabond import hop_thu_don
