@@ -93,13 +93,21 @@ function BEP_TRUNG_TAM() {
 /* ---------- thành phần ---------- */
 export const ChanTrang = {
   name: 'ChanTrang',
-  props: {kho: Object, go: Function},
+  /* v1188: trang Bánh sỉ dùng đúng chân trang này (si = true): không có `go` thì link và nút mở trang đặt
+     bánh, dòng cam kết bỏ các câu chỉ đúng cho đơn lẻ (miễn phí giao, giá theo mùa). */
+  props: {kho: Object, go: Function, si: Boolean},
   data() { return {mo: {cua_hang: true, lien_he: false, mua: false, chinh_sach: false}}; },
   methods: {
     bat(k) { this.mo[k] = !this.mo[k]; },
     chonBanh() {
       const tab = this.kho && this.kho.S ? this.kho.S.tab : '';
       if (this.go) this.go(TAB_BANH.includes(tab) ? tab : 'today');
+      else globalThis.location.assign(this.linkMan('#/'));
+    },
+    /* Link tới một màn của trang đặt bánh; đứng ở trang khác trên tên miền thử thì thêm /banh trước dấu #. */
+    linkMan(h_) {
+      const sach = laMienSach(globalThis.location && globalThis.location.hostname);
+      return (!this.si || sach ? '' : '/banh') + hrefMan(sach, h_);
     },
     muc(k, ten, con, id) {
       const mo = !!this.mo[k];
@@ -124,12 +132,12 @@ export const ChanTrang = {
     const mua = lienKetMua(coMua, dsMuc('tiec').length > 0);
     const tien = n => (kho.T && kho.T.tienVN ? kho.T.tienVN(n) : String(n));
     const mienPhi = Number(S.mienPhiTu) || 0;
-    const camKet = mienPhi > 0
+    const camKet = this.si ? [{chu: t('ct630_gtgt', 'Giá đã gồm thuế GTGT')}] : mienPhi > 0
       ? [{chu: t('ct630_gtgt', 'Giá đã gồm thuế GTGT')}, {chu: (Number(S.mienPhiKm) || 0) > 0 ? t('ct675_mien_phi_km', 'Miễn phí giao cho đơn từ {tien} trong bán kính {km} km', {tien: tien(mienPhi), km: Number(S.mienPhiKm)}) : t('ct630_mien_phi', 'Miễn phí giao cho đơn từ {tien}', {tien: tien(mienPhi)}), id: 'fNotePhi'}]
       : [{chu: t('dat_banh_8b550092a', 'Giá đã gồm thuế GTGT, chưa gồm phí vận chuyển'), id: 'fNotePhi'}];
-    if (S.mienPhiHop) camKet.push({chu: kho.T.cauHop(S.mienPhiHop, t), id: 'fMpHop'});
+    if (S.mienPhiHop && !this.si) camKet.push({chu: kho.T.cauHop(S.mienPhiHop, t), id: 'fMpHop'});
     camKet.push({chu: t('ct630_hoa_don', 'Xuất hoá đơn điện tử theo yêu cầu')});
-    camKet.push({chu: t('dat_banh_4c203e5ec', 'Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu')});
+    if (!this.si) camKet.push({chu: t('dat_banh_4c203e5ec', 'Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu')});
     const chiDuong = t('cua_hang_chi_duong', 'Chỉ đường') + ' ›';
 
     const luoi = [
@@ -151,7 +159,7 @@ export const ChanTrang = {
         lien.email ? h('a', {href: 'mailto:' + lien.email}, lien.email) : null
       ])], 'ctrLienHe'),
       this.muc('mua', t('ct630_mua_banh', 'Mua bánh'), [h('nav', {class: 'ctr-ds', 'aria-label': t('ct630_mua_banh', 'Mua bánh')},
-        mua.map(m => h('a', {href: /^#\//.test(m.href) ? hrefMan(laMienSach(globalThis.location && globalThis.location.hostname), m.href) : m.href, 'data-tab': m.k || undefined,
+        mua.map(m => h('a', {href: /^#\//.test(m.href) ? this.linkMan(m.href) : m.href, 'data-tab': m.k || undefined,
           onClick: m.k && this.go ? e => { e.preventDefault(); this.go(m.k); } : undefined}, m.ten)))], 'ctrMua')
     ];
     const day = [

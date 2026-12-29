@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1194
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Mới: Quán đặt sỉ chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ, Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; chỗ nhận mã bỏ logo Zalo. Giá, công nợ, lịch giao không đổi. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
 ## v1193
 - Giám đốc duyệt đơn hàng tặng
 Mới: Màn duyệt đơn tặng có nút Duyệt ngay trên từng đơn, kèm lời đề xuất của hệ thống, chạm một lần là mở. | Giám đốc duyệt đơn hàng tặng

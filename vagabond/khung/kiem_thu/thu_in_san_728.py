@@ -210,7 +210,10 @@ def _chan_trang():
 	dung("các mục mua bánh là link đường sạch", all('<a href="%s"' % d in ft for d in ("/", "/dat-truoc", "/in-season", "/uu-dai", "/thanh-vien", "/banh-si", "/tuyen-dung")))
 	khong = s.chan_trang({}, s._chu({}), BAY)
 	dung("chưa có liên hệ, cửa hàng, cấu hình: không mạng xã hội, không mục mùa, câu chưa gồm phí vận chuyển", "ctr-mxh" not in khong and "/in-season" not in khong and "chưa gồm phí vận chuyển" in khong and "ctrChinhSach" not in khong)
-	dung("trang Bánh sỉ có chân trang riêng, không thêm", 'id="chanTrang"' not in s.html_trang("/banh-si", NGUON, BAY))
+	# v1188 (anh Việt 29/12/2026): trang Bánh sỉ dùng đúng chân trang này, bỏ các câu chỉ đúng cho đơn lẻ.
+	si = s.html_trang("/banh-si", NGUON, BAY)
+	dung("trang Bánh sỉ: một chân trang, không khối cuối trang, không hứa miễn phí giao, không dòng Về trang đặt bánh", si.count('id="chanTrang"') == 1 and 'data-vgb-vi-tri="cuoi_trang"' not in si
+		and "fNotePhi" not in si and "fMpHop" not in si and "thay đổi theo mùa" not in si and "Xuất hoá đơn điện tử theo yêu cầu" in si and "Về trang đặt bánh" not in si and "ctrChinhSach" in si)
 	la("giờ mở cửa cho Google", [web_vue.gio_mo_cua_ld(x) for x in ("7:00 - 22:00", "8h-21h30", "7g30 - 22g", "Thứ 2 tới CN 7-22", "22:00 - 7:00", "")], ["Mo-Su 07:00-22:00", "Mo-Su 08:00-21:30", "Mo-Su 07:30-22:00", "", "", ""])
 	ld = json.loads(web_vue.du_lieu_cau_truc("https://x.example", "https://x.example/a.jpg", (), ND))[0]
 	la("thông tin tiệm có sameAs (Facebook, Instagram, TikTok, chỉ đường) và giờ mở cửa", (ld["@type"], ld["sameAs"], ld["openingHours"]),
