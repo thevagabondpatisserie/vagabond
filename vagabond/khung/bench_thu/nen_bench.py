@@ -248,6 +248,8 @@ def dung():
 		{"fieldname": "vgb_huy_luc", "fieldtype": "Datetime", "label": "Huỷ lúc", "read_only": 1, "insert_after": "vgb_huy"},
 		{"fieldname": "vgb_huy_boi", "fieldtype": "Data", "label": "Người huỷ", "read_only": 1, "insert_after": "vgb_huy"},
 	])
+	# v1186: lý do xuất huỷ, ô Data khai tay trên Desk của site; thiếu thì bảng hàng huỷ và tỉ lệ huỷ nổ Unknown column.
+	_truong("Stock Entry", [{"fieldname": "vgb_ly_do_huy", "fieldtype": "Data", "label": "Lý do huỷ", "insert_after": "remarks"}])
 	# #476: phần huỷ mềm PE đã có trên site (bản schema đọc-only), nhưng
 	# bench tích hợp chạy trước staging nên phải có cùng các ô này từ đầu.
 	# Dùng nguồn schema chung, không sửa bộ lọc nghiệp vụ để che thiếu cột.

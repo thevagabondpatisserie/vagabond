@@ -1616,6 +1616,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
 # v964 Facebook, Instagram chọn nguồn Pancake: mỗi phút hỏi Pancake tin mới. Không kênh nào chọn Pancake thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
+# v1192 Zalo của giám đốc (Hôm nay của giám đốc): mỗi phút đọc, soạn sẵn câu trả lời, không tự gửi. Chưa bật thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.zalo_gd.quet")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.chuong_chat.quet")
 # v1074 Món trên Grab, ShopeeFood: món vừa hết hoặc có lại ở Kiểm bánh thì báo Sales đang trong ca tắt, mở trên từng sàn.

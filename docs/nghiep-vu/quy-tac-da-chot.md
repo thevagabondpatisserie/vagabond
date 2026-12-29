@@ -654,6 +654,22 @@
 - Nguyên văn: "Hiện tại không sử dụng lark để báo tiền chuyển khoản sepay nữa". Phần Sales anh chọn "Làm đi": khách trả đủ tiền đơn đặt trước thì điện thoại Sales trong ca báo, bấm mở đúng đơn.
 - Móc một nơi `cua_don.xong_tien`, báo ở `bao_du_tien.py`, mỗi đơn mỗi mức tiền một lần. Ngoài 7h tới 22h chỉ báo người còn trong ca. Không vào nhóm Zalo, không ghi tên khách. Ca chốt `thu_bao_du_tien_1184` (khung và bench).
 
+## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)
+- Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
+- Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
+- Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
+
+## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
+- Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
+- Đổi lại giám đốc nhận bảng hàng huỷ mỗi tuần, nằm trong Bản tin tiền tuần sáng thứ Hai, không thêm tin riêng. Số lấy từ `tai_chinh.dong_huy`, cùng nguồn với tỉ lệ bánh huỷ của tháng.
+- Phiếu nháp lập trước đó vẫn ghi qua `ghi_so_xuat_huy`: món đã kiểm kê sau lúc lập thì không trừ lần nữa.
+
+## Zalo của giám đốc: hệ thống đọc và soạn sẵn, giám đốc duyệt mới gửi (anh Việt chọn 29/12/2026, v1192)
+- Đọc qua Pancake mỗi phút để máy tính không phải mở. KHÔNG đưa vào Madeleine: hai nơi không được khai cùng một số.
+- Không có đường tự gửi. Muốn tự trả lời loại tin nào thì phải hỏi giám đốc trước, kèm loại tin và câu mẫu.
+- Chỉ chủ số Zalo đọc được. Nội dung mã hoá, xử lý xong hay tắt đọc thì xoá. Chuông, nhật ký lỗi không mang nội dung tin.
+- Tiền, lương, giá, nhân sự: AI chỉ soạn câu ghi nhận hoặc hỏi thêm, không tự hứa, không tự duyệt.
+
 ## Địa chỉ trang khách gọn, không còn /banh, /banh# (anh Việt 24/11 và nhắc lại 29/12/2026, v1196)
 - Nguyên văn: "Routing mấy này xấu thế nhỉ sao lại banh# mà bỏ luôn mấy cái /banh /banh# hết đi. Routing phải đẹp đẽ gọn gàng".
 - Trang đặt bánh ở thẳng thevagabondpatisserie.com, mỗi màn một địa chỉ chữ có nghĩa (/in-store, /dat-truoc, /in-season). Link cũ do `ten_mien.chuyen_ten_mien` chuyển 301; chữ người gõ do `link_gon.py` đổi.
