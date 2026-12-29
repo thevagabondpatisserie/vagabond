@@ -22,14 +22,14 @@ GIU_PHUT = 12 * 60     # máy đang tắt mạng thì giữ tin tới chừng n�
 
 # ------------------------------------------------------------------ THUẦN
 
-def nguoi_quan_ly(cd, bo_phan, diem):
-	"""THUẦN: tập tài khoản quản lý của một ca làm ở bộ phận và điểm này."""
+def nguoi_quan_ly(cd, bo_phan, diem, chuc="bang_cong"):
+	"""THUẦN: tập tài khoản quản lý của một ca làm ở bộ phận và điểm này. chuc: nút ở Quyền nhân sự."""
 	from vagabond.cham_cong import pham_vi_quyen
 
 	ra = set(((cd.get("bo_phan") or {}).get(bo_phan) or {}).get("phu_trach") or [])
 	ra |= {d.get("phu_trach") for d in cd.get("diem") or [] if diem and d.get("ma") == diem}
 	for u in cd.get("quyen") or {}:
-		pv = pham_vi_quyen(cd["quyen"], u, "bang_cong")
+		pv = pham_vi_quyen(cd["quyen"], u, chuc)
 		if isinstance(pv, set) and bo_phan in pv:
 			ra.add(u)
 	return {u for u in ra if u}
@@ -127,6 +127,32 @@ def _giam_doc():
 	from vagabond.giao_viec import _nguoi_theo_vai
 
 	return set(_nguoi_theo_vai(VAI_GIAM_DOC))
+
+
+def chuong_theo_nguoi(cd, dong, soan_nv, soan_ql, cua=None):
+	"""v1178: tin của từng người khi không nhóm Zalo nào nhận (kenh_zalo.bao chuong_rieng). dong: các dòng có
+	nhan_vien, bo_phan, diem. Nhân viên đọc phần của mình (soan_nv), quản lý xếp lịch của bộ phận hay điểm đọc
+	phần mình quản lý (soan_ql). cua(dòng): các mã nhân viên của dòng. Dòng nào không có quản lý thì tới giám đốc."""
+	cua = cua or (lambda r: [r.get("nhan_vien")])
+	nv = {n for r in dong for n in cua(r) if n}
+	tk = {e.name: e.user_id for e in frappe.get_all("Employee", filters={"name": ["in", sorted(nv) or [""]]},
+		fields=["name", "user_id"], limit_page_length=0) if e.user_id} if soan_nv else {}
+	minh, ql, gd = {}, {}, None
+	for r in dong:
+		for n in cua(r) if soan_nv else []:
+			if tk.get(n):
+				minh.setdefault(tk[n], []).append(r)
+		ai = nguoi_quan_ly(cd, r.get("bo_phan"), r.get("diem"), "xep_lich")
+		if not ai:
+			gd = _giam_doc() if gd is None else gd
+			ai = gd
+		for u in ai:
+			ql.setdefault(u, []).append(r)
+	con = set(frappe.get_all("User", filters={"name": ["in", sorted(set(minh) | set(ql)) or [""]], "enabled": 1}, pluck="name"))
+	# Quản lý cũng quên thì một tin, gồm cả dòng của chính mình.
+	ra = {u: soan_ql(rs + [r for r in minh.get(u) or [] if r not in rs]) for u, rs in ql.items() if u in con}
+	ra.update({u: soan_nv(rs) for u, rs in minh.items() if u in con and u not in ra})
+	return ra
 
 
 def _da_tat(u):

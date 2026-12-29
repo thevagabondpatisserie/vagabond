@@ -1548,7 +1548,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None, chuong_giu=1, vao_nhom=1):
+		tru_giu=None, chuong_giu=1, vao_nhom=1, chuong_rieng=None, vet=None):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1572,6 +1572,11 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	chuong_giu=0 (v940): nơi phát đã giao việc kèm chuông app thì người giữ chưa nối Zalo không bị rung lần hai.
 	Không bậc nào có người hợp lệ nhận Zalo thì gửi cả bộ phận như cũ.
 	vao_nhom=0 (v1071): không gửi vào nhóm Zalo nào, chỉ Zalo riêng và chuông app.
+	chuong_rieng (v1178): hàm trả {tài khoản: {"tieu_de", "dong", "noi_dung", "link"}}, chỉ gọi khi KHÔNG
+	nhóm Zalo nào nhận: tin vào chuông và thông báo điện thoại của đúng người đó. Tin không khai thì vào chuông của
+	bộ phận (chuong.py). Trước đây tin không nhóm nào nhận chỉ nằm ở Error Log, 29/12/2026 mạng Bếp đổi mà
+	không ai biết. vet: dict nơi gọi đưa vào, máy ghi vet["chuong"] = 1 khi tin đã có chỗ đọc trong app.
+	Giá trị trả về vẫn chỉ là các dòng GỬI ZALO.
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
@@ -1581,7 +1586,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
-			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom}
+			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom,
+			"chuong_rieng": chuong_rieng}
 		if not nguoi_giu and not mang and not chi_chat:
 			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
 			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
@@ -1596,6 +1602,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 				# v940: nơi phát đã tự giao việc kèm chuông (giao_viec) thì không rung lần hai.
 				tin["khong_chuong"] = 1
 		ten = _ghi_hop_thu(tin)
+		if vet is not None and tin.get("co_chuong"):
+			vet["chuong"] = 1
 		if ten:
 			frappe.db.after_commit.add(lambda: _xep(ten))
 		return ten
@@ -1618,8 +1626,10 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 	"""Như bao(), cho tin chỉ có MỘT dịp báo (hook lúc tạo phiếu, nhịp lịch): không
 	nhóm nào nhận thì để lại Error Log hành động được, nêu tên tin và chứng từ
 	(v597 Codex #481, v604). Trả tên các dòng như bao()."""
-	ten = bao(loai, chu_de, tieu_de, dong, **kw)
-	if not ten and not getattr(frappe.flags, "vagabond_kiem_that", False):
+	vet = {}
+	ten = bao(loai, chu_de, tieu_de, dong, vet=vet, **kw)
+	# v1178: không nhóm Zalo nào nhận nhưng tin đã vào chuông đúng người thì không phải lỗi.
+	if not ten and not vet.get("chuong") and not getattr(frappe.flags, "vagabond_kiem_that", False):
 		# v604: nhịp lặp (23:55, 2h, 8h25) gọi lại cùng khoá thì bao() trả rỗng vì tin
 		# đã nằm trong sổ, không phải vì thiếu nhóm. Chỉ ghi lỗi khi thật sự không có
 		# nhóm nào nhận; đọc cài đặt hỏng thì coi như chưa có nhóm (thà báo thừa).
@@ -1661,6 +1671,7 @@ def _ghi_hop_thu(tin):
 	chi = str(tin.get("chi_chat") or "").strip()
 	tat_ca = _cac_nhom()
 	nhan = chon_nhom(tat_ca, tin.get("loai"), tin.get("chu_de"), tin.get("ma_tin"))
+	chuong = []
 	if tin.get("bac") is not None:
 		# v930: đúng người giữ việc (nguoi_giu.chon). Người hợp lệ chưa nối Zalo nhận chuông
 		# app SAU commit: chứng từ rollback thì không ai bị gọi vì một việc không có thật.
@@ -1674,6 +1685,16 @@ def _ghi_hop_thu(tin):
 		nhan = [n for n in nhan if n.get("rieng")]
 	khoa = tin.get("khoa") or frappe.generate_hash(length=12)
 	trong_app = tin_gop.can_dong_trong_app(tin.get("ma_tin"), nhan)
+	if not trong_app and not nhan and not chuong and not chi and tin.get("ma_tin") in TIN:
+		# v1178: không ai nhận thì tin vào chuông trong app, không để mất.
+		rieng = tin["chuong_rieng"]() if tin.get("chuong_rieng") else None
+		if rieng:
+			_chuong_tung_nguoi(tin, rieng, khoa, link)
+			tin["co_chuong"] = 1
+		else:
+			trong_app = True
+	if chuong or trong_app:
+		tin["co_chuong"] = 1
 	if trong_app:
 		# v1071: tin đã rút khỏi nhóm vẫn hiện ở chuông. Dòng này không gửi đi đâu nên không
 		# nằm trong kết quả trả về (nơi gọi dùng kết quả để biết có ai nhận Zalo không).
@@ -1685,6 +1706,23 @@ def _ghi_hop_thu(tin):
 		if ten:
 			ra.append(ten)
 	return ra
+
+
+def _chuong_tung_nguoi(tin, rieng, khoa, link_chung):
+	"""v1178: mỗi người một dòng chuông của riêng họ (chuong.py lọc theo nguoi_giu), kèm thông báo điện thoại
+	SAU commit. Cùng khoá thì dòng đã có, không báo lần hai."""
+	from vagabond import lien_ket_app
+	from vagabond import nguoi_giu as ng
+
+	for u, x in sorted(rieng.items()):
+		link = lien_ket_app.doi_mot_link(x["link"]) if x.get("link") else link_chung
+		td = x.get("tieu_de") or tin.get("tieu_de")
+		nd = tin_soan_san(lien_ket_app.doi_tin(x.get("noi_dung"))) or soan_tin(tin.get("loai"), td, x.get("dong") or [],
+			link, tin.get("nguoi"), tin.get("han"))
+		if khong_duoc_tien(tin.get("ma_tin")):
+			nd, _bo = bo_dong_tien(nd)
+		if _them_dong(tin, nd, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP):
+			frappe.db.after_commit.add(lambda u=u, td=td, link=link: ng.bao_chuong([u], td, link, khoa))
 
 
 def _them_dong(tin, noi_dung, n, ten, trang_thai, an_chuong=False):

@@ -97,6 +97,8 @@ LOAI_CUA_MA = {
 	"kt_ds_thieu_thu": "v16", "bh_don_web_treo": "v16",
 	# #780 (gộp đợt #782): quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, cùng loại với kt_the_onepay.
 	"kt_tnq_phieu": "v16",
+	# v1178: phiếu sản xuất thiếu dòng hộp, đế, túi (bao_bi_sx.py).
+	"kt_sx_thieu_bao_bi": "v16",
 	# v890: giá hợp đồng sỉ thấp hơn mức sàn chờ Kế toán duyệt.
 	"kt_gia_hd_si_cho": "v16",
 	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17",
@@ -294,6 +296,7 @@ RUT_KHOI_NHOM = ("bh_ban_da_chuyen_khoan", "bh_dat_ban_xac_nhan", "bh_dat_ban_hu
 # Tin chỉ nhóm Kế toán nhận (nhóm đang nhận cả loại c1_kt):
 CHI_KE_TOAN = ("hd_ket_ghi_so", "hd_don_chua_ghi_so")
 # Không nhóm nào nhận thì tin vẫn vào chuông trong app cho đúng bộ phận:
+CHUONG_RIENG = "Chuông riêng"     # v1178: dòng chuông chỉ của một người (ô nguoi_giu)
 VAN_VAO_CHUONG = frozenset(RUT_KHOI_NHOM + ("bep_ycsx_moi",))
 
 

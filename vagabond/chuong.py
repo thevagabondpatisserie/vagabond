@@ -45,11 +45,18 @@ BO_PHAN_TIN = {
 	"Sales": ("Bán hàng, cửa hàng",),
 	"Thu ngân": ("Bán hàng, cửa hàng",),
 	"Pha chế": ("Bán hàng, cửa hàng",),
-	"Marketing": ("Bán hàng, cửa hàng",),
+	"Marketing": ("Marketing", "Bán hàng, cửa hàng"),
 	"Vận hành": ("Bán hàng, cửa hàng", "Kho"),
 	"Ban Giám đốc": TAT_CA,
 	"Ban giám đốc": TAT_CA,
 }
+# v1178: tin Nhân sự không thuộc phòng ban nào (tiệm bỏ phòng Nhân sự), nên theo đúng quyền của việc.
+# Bốn mã còn lại của Nhân sự nói về từng người, nơi phát chỉ đích danh (kenh_zalo.bao chuong_rieng).
+NS_THEO_QUYEN = {
+	"ns_khoa_ky": "ke_toan", "ns_gui_luong": "ke_toan", "ns_bien_dong": "ke_toan", "ns_ho_so_qua_han": "ke_toan",
+	"ns_ung_vien_moi": "tuyen_dung", "ns_ung_vien_qua_han": "tuyen_dung",
+}
+NS_TUNG_NGUOI = ("ns_diem_lech", "ns_quen_cham", "ns_viec_nhac", "ns_viec_khong", "ns_viec_danh_gia")
 VAI_XEM_HET = ("System Manager", "AP Giám đốc")
 RE_MO = re.compile(r"^Mở:\s*(\S+)\s*$", re.M)
 
@@ -77,6 +84,11 @@ def ma_tin_duoc_xem(bo_phan, danh_muc):
 	if bo_phan == TAT_CA:
 		return sorted(danh_muc or {})
 	return sorted(m for m, v in (danh_muc or {}).items() if v and v[0] in (bo_phan or ()))
+
+
+def ma_theo_quyen(quyen):
+	"""THUẦN: mã tin Nhân sự người này đọc được ở chuông. quyen: tập quyền đang có ("ke_toan", "tuyen_dung")."""
+	return sorted(m for m, q in NS_THEO_QUYEN.items() if q in (quyen or ()))
 
 
 def tach_tin(noi_dung):
@@ -114,6 +126,7 @@ import frappe
 from frappe.utils import add_days, now_datetime
 
 from vagabond import han_muc_bot
+from vagabond.tin_gop import CHUONG_RIENG
 
 
 def _phong_ban(user):
@@ -126,7 +139,13 @@ def _ma_tin_cua_toi():
 	from vagabond import kenh_zalo
 
 	bp = bo_phan_cua(_phong_ban(frappe.session.user), frappe.get_roles())
-	return bp, ma_tin_duoc_xem(bp, kenh_zalo.TIN)
+	ma = ma_tin_duoc_xem(bp, kenh_zalo.TIN)
+	if bp != TAT_CA:
+		from vagabond import cham_cong, tuyen_dung
+
+		quyen = {k for k, co in (("ke_toan", cham_cong.la_ke_toan_gd()), ("tuyen_dung", tuyen_dung.co_quyen())) if co}
+		ma = sorted(set(ma) | set(ma_theo_quyen(quyen)))
+	return bp, ma
 
 
 def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
@@ -135,10 +154,8 @@ def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
 	08:00 thì so theo lúc tạo sẽ thành đã đọc dù chưa từng hiện). Cả hai đường gửi đều ghi luc_gui.
 	sau: gửi SAU mốc (chưa đọc); den: gửi tới mốc (đã đọc); truoc: gửi trước mốc (trang cũ hơn).
 	gioi_han 0 là không cắt."""
-	if not ma:
-		return []
 	moc = str(add_days(now_datetime(), -SO_NGAY))
-	dk = [["ma_tin", "in", ma], ["luc_gui", ">=", moc], ["an_chuong", "!=", 1]]
+	dk = [["luc_gui", ">=", moc], ["an_chuong", "!=", 1]]
 	if sau:
 		dk.append(["luc_gui", ">", str(sau)])
 	if truoc:
@@ -147,9 +164,16 @@ def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
 		dk.append(["luc_gui", "<=", str(den)])
 	# v1005: tin Zalo từ chối vì bot hết hạn mức tháng thì chuông là nơi duy nhất còn đọc được.
 	hien = [["trang_thai", "in", list(DA_GUI)], ["loi", "like", han_muc_bot.LOI_HET + "%"]]
-	return frappe.get_all("Vagabond Tin Kenh", filters=dk, or_filters=hien,
-		fields=["name", "ma_tin", "noi_dung", "luc_gui as luc"], order_by="luc_gui desc",
-		limit_page_length=gioi_han)
+
+	def doc(them):
+		return frappe.get_all("Vagabond Tin Kenh", filters=dk + them, or_filters=hien,
+			fields=["name", "ma_tin", "noi_dung", "luc_gui as luc"], order_by="luc_gui desc", limit_page_length=gioi_han)
+
+	# v1178: tin riêng của một người chỉ người đó thấy, kể cả giám đốc cũng không thấy bản của người khác.
+	ds = doc([["nhom", "=", CHUONG_RIENG], ["nguoi_giu", "=", frappe.session.user]])
+	if ma:
+		ds = sorted(ds + doc([["nhom", "!=", CHUONG_RIENG], ["ma_tin", "in", ma]]), key=lambda x: str(x.get("luc") or ""), reverse=True)
+	return ds[:gioi_han] if gioi_han else ds
 
 
 def _da_xem():
@@ -218,7 +242,7 @@ def thong_bao(truoc=None):
 	cat = con
 	con = con or len(dong) >= gioi_han
 	moc_moi = max([x["luc"] for x in ds] or [""])
-	return {"ds": ds, "co_phong_ban": 1 if bp else 0, "so_ngay": SO_NGAY, "con_nua": 1 if con else 0,
+	return {"ds": ds, "co_phong_ban": 1 if bp or ma or ds else 0, "so_ngay": SO_NGAY, "con_nua": 1 if con else 0,
 		"moc_moi": moc_moi, "tiep": con_tro_tiep(ds, dong, cat)}
 
 

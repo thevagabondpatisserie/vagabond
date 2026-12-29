@@ -153,7 +153,9 @@ def _phieu_ton():
 	la("lưu lại không kéo đi", _chay(d, ton=ton)[1], PASTRY_NL)
 	d = _phieu(posting_date="2020-02-28", posting_time="10:00:00", set_posting_time=1)
 	luc = []
-	with _gia(), um.patch.object(B, "_doc_ton", lambda ma, kho, luc_=None, luc=luc: luc.append(luc_) or (lambda m, k: 9)), \
+	import datetime
+	from vagabond import lo_hang
+	with _gia(), um.patch.object(lo_hang, "get_datetime", datetime.datetime.fromisoformat), um.patch.object(B, "_doc_ton", lambda ma, kho, gio=None: luc.append(gio) or (lambda m, k: 9)), \
 			um.patch.object(frappe.db, "get_value", lambda dt, ten, cot, **k: {}, create=True):
 		B._dat_kho_phieu(Doi(d, work_order=None))
 	la("đọc tồn đúng giờ phiếu lùi ngày", str((luc[0] or {}).get("posting_date")), "2020-02-28")

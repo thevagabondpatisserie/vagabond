@@ -1562,6 +1562,8 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
+# v1178: mạng Wifi điểm làm vừa đổi thì báo trong vài phút, không đợi 08:15 hôm sau.
+scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cham_cong.bao_mang_doi")
 # v953: ca đang nhường sắp tới giờ mà chưa ai nhận thì báo người phụ trách (chỉ bộ phận bật tự lo lịch mới có).
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
 # v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.
