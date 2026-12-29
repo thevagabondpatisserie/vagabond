@@ -6,16 +6,17 @@ Anh Việt 29/12/2026 14:14, sau khi bỏ Lark: "cả sale và cả quầy chứ
 
   - Chỉ báo tiền VÀO có mã bill, hoặc vào tài khoản riêng của một điểm bán. Tiền thẻ Shinhan kết toán, khách sỉ trả nợ,
     tiền vào thẳng tài khoản công ty không mang hai dấu này nên không báo. Không ghi số dư.
-  - Đơn đặt trước (mã VGB) báo riêng khi đủ tiền, không báo ở đây.
+  - Đơn đặt trước (mã VGB) báo riêng khi đủ tiền, không báo ở đây. Ghi chung với mã một bill đang có ở quầy thì báo quầy đối soát tay.
   - Người nhận: người khai ở Cài đặt điểm bán đang trong ca; không ai trong ca thì mọi người của điểm. Điểm Sales Online là vai Sales.
     Ngoài giờ bán chỉ báo người còn trong ca.
-  - Gọi từ webhook SePay nên mỗi dòng tiền một lần; nạp bù sao kê cũ không báo. Chỉ báo, không chốt bill, không ghi sổ.
+  - Gọi từ webhook SePay, mỗi dòng tiền báo một lần dù SePay gửi lại. Sao kê đã được kéo về trước webhook thì webhook tới vẫn báo,
+    miễn giao dịch chưa quá GIU_PHUT phút; nạp bù sao kê cũ không báo. Chỉ báo, không chốt bill, không ghi sổ.
 """
 
 import frappe
 from frappe.utils import cint, flt
 
-from vagabond import ma_bill, so_don_erp_thuan as don
+from vagabond import chiem_sao_ke, ma_bill, so_don_erp_thuan as don
 
 BT = "Bank Transaction"
 SI = "Sales Invoice"
@@ -28,13 +29,18 @@ SAI_SO = 1
 # ------------------------------------------------------------------ THUẦN
 
 def ma_trong(mo_ta, ma_sepay=""):
-	"""THUẦN: mã bill trong nội dung chuyển khoản; None là tiền của đơn đặt trước, không báo ở đây.
+	"""THUẦN: (mã bill trong nội dung chuyển khoản, có mã đơn đặt trước không).
 	ma_sepay: mã của tài khoản ảo theo đơn, SePay gửi riêng khi nội dung không có."""
 	chu = ("%s %s" % (mo_ta or "", ma_sepay or "")).upper()
-	if don.RE_MA.search(chu):
-		return None
 	m = ma_bill.RE_MA.search(chu)
-	return m.group(0) if m else ""
+	return m.group(0) if m else "", bool(don.RE_MA.search(chu))
+
+
+def con_moi(gio_gd, nay):
+	"""THUẦN: giao dịch vừa xảy ra, còn đáng báo. Không biết giờ thì coi là cũ."""
+	if not gio_gd:
+		return False
+	return abs((nay - frappe.utils.get_datetime(gio_gd)).total_seconds()) <= GIU_PHUT * 60
 
 
 def diem_cua(ma, quay_bill, khoa_tk, ds_diem):
@@ -53,12 +59,14 @@ def diem_cua(ma, quay_bill, khoa_tk, ds_diem):
 	return theo_ma.get(khoa[6:].upper()) if khoa.startswith("@diem:") else None
 
 
-def chu(ma, tien, ten_diem, tong=None, da_nhan=0):
-	"""THUẦN: (tiêu đề, thân). tong: tổng bill đã lưu, None khi bill chưa lưu hoặc không cộng được (một lần chuyển ghi hai mã)."""
+def chu(ma, tien, ten_diem, tong=None, da_nhan=0, nhieu_ma=False):
+	"""THUẦN: (tiêu đề, thân). tong: phần bill phải chuyển khoản, None khi chưa biết. nhieu_ma: có lần chuyển ghi hai mã, không nói đủ hay thiếu."""
 	noi = (" tại %s" % ten_diem) if ten_diem else ""
 	if not ma:
 		return "Nhận %s" % don.vnd(tien), "Khách chuyển khoản%s, không ghi mã bill. Mở Bán tại quầy, bấm Dò tiền chuyển khoản." % noi
 	tieu_de = "%s %s" % (ma, don.vnd(tien))
+	if nhieu_ma:
+		return tieu_de, "Khách ghi hai mã trong một lần chuyển%s. Đối soát tay trước khi chốt bill." % noi
 	if tong is None:
 		return tieu_de, "Khách vừa chuyển khoản%s. Xem đủ tiền rồi chốt bill." % noi
 	if flt(da_nhan) < flt(tong) - SAI_SO:
@@ -78,18 +86,38 @@ def khi_co_giao_dich(ma_bt):
 		frappe.log_error(frappe.get_traceback(), "bao_tien_quay: xếp việc lỗi")
 
 
+def khi_gui_lai(ma_gd):
+	"""sepay._webhook gọi khi dòng tiền đã có sẵn: nhịp kéo lấy về trước, hoặc SePay gửi lại. Không ném lỗi."""
+	try:
+		g = frappe.db.get_value(BT, {"transaction_id": ma_gd}, ["name", "vgb_gio_gd"], as_dict=True)
+		if g and con_moi(g.vgb_gio_gd, frappe.utils.now_datetime()):
+			khi_co_giao_dich(g.name)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "bao_tien_quay: xếp việc lỗi")
+
+
+def _lan_dau(ma_gd):
+	"""Giành quyền báo cho giao dịch này (mã giao dịch SePay, không dùng tên dòng vì số lùi thì tên bị cấp lại); bộ nhớ đệm hỏng thì thà báo còn hơn im."""
+	try:
+		c = frappe.cache()
+		return bool(c.set(c.make_key("vgb:bao_tien_quay:%s" % ma_gd), 1, nx=True, ex=86400))
+	except Exception:
+		return True
+
+
 def _bill(ma):
 	r = frappe.get_all(SI, filters={"custom_pancake_display_id": ma, "docstatus": ["<", 2], "vgb_huy": 0},
 		fields=["name", "vgb_quay", "grand_total"], order_by="creation desc", limit_page_length=1) if ma else []
 	return r[0] if r else None
 
 
-def _da_nhan(ma):
-	"""Tổng đã nhận của bill; 0 khi chưa có hoặc có lần chuyển ghi nhiều mã, để không nói đủ hay thiếu."""
-	from vagabond import ban_hang, chiem_sao_ke
+def _da_nhan(ma, b):
+	"""(tổng đã nhận của bill, phần phải chuyển khoản, có lần chuyển ghi nhiều mã không).
+	Bill chia nhiều cách trả chỉ đòi phần chuyển khoản, cùng nguồn _can_ck với cửa ghi sổ."""
+	from vagabond import ban_hang
 
 	nhan, _gd, nhieu_ma = chiem_sao_ke.phan_ro(ban_hang._sepay_bill(ma))
-	return 0 if nhieu_ma else nhan
+	return nhan, ban_hang._can_ck(b), bool(nhieu_ma)
 
 
 def _nguoi(d):
@@ -112,18 +140,23 @@ def bao(ma_bt):
 	"""Việc nền. Trả số máy đã nhận."""
 	from vagabond import diem_ban, doi_soat_ck, thong_bao
 
-	g = frappe.db.get_value(BT, ma_bt, ["deposit", "description", "reference_number", "docstatus", "vgb_ma_sepay"], as_dict=True)
+	g = frappe.db.get_value(BT, ma_bt, ["deposit", "description", "reference_number", "docstatus", "vgb_ma_sepay", "transaction_id"], as_dict=True)
 	if not g or cint(g.docstatus) != 1 or flt(g.deposit) <= 0:
 		return 0
 	mo_ta = "%s %s" % (g.description or "", g.reference_number or "")
-	ma = ma_trong(mo_ta, g.vgb_ma_sepay)
-	if ma is None:
-		return 0
+	ma, co_don = ma_trong(mo_ta, g.vgb_ma_sepay)
 	b = _bill(ma)
+	if co_don and not b:
+		return 0
 	khoa = doi_soat_ck.thuoc_tk(mo_ta, doi_soat_ck.bang_dau_he())[0]
 	d = diem_cua(ma, b.vgb_quay if b else None, khoa, diem_ban.ds())
 	if not d:
 		return 0
-	nhan = _da_nhan(ma) if b else 0
-	tieu_de, than = chu(ma, g.deposit, d.get("ten_ngan") or d.get("ten") or d["ma"], b.grand_total if b and nhan else None, nhan)
-	return sum((thong_bao.gui(u, tieu_de, than, DUONG, "tien-quay-" + str(ma_bt), giu_phut=GIU_PHUT) or {}).get("gui") or 0 for u in _nguoi(d))
+	nguoi = _nguoi(d)
+	if not nguoi or not _lan_dau(g.transaction_id or ma_bt):
+		return 0
+	nhan, can, nhieu = _da_nhan(ma, b) if b else (0, 0, False)
+	du = can > 0 and nhan >= can - SAI_SO  # các khoản ghi một mã đã đủ thì khoản hai mã không còn đáng nhắc
+	nhieu = co_don or (not du and (nhieu or chiem_sao_ke.ghi_nhieu_ma(mo_ta)))
+	tieu_de, than = chu(ma, g.deposit, d.get("ten_ngan") or d.get("ten") or d["ma"], can if can > 0 and nhan else None, nhan, nhieu)
+	return sum((thong_bao.gui(u, tieu_de, than, DUONG, "tien-quay-" + str(ma_bt), giu_phut=GIU_PHUT) or {}).get("gui") or 0 for u in nguoi)

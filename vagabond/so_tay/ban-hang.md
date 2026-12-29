@@ -142,6 +142,7 @@ Khách chuyển khoản cho bill quầy thì điện thoại của người đ�
 2. Người đứng quầy bật một lần trên điện thoại của mình: Cài đặt, [[Thông báo trên điện thoại]].
 3. Khi có thông báo, chạm vào để mở Bán tại quầy. Đang làm bill thì bill đó giữ nguyên.
 4. Thông báo ghi "không ghi mã bill": bấm [[Dò tiền chuyển khoản]] để tìm đúng khoản rồi gắn vào hoá đơn.
+5. Thông báo ghi "hai mã trong một lần chuyển": cộng các bill khách trả, so với số tiền đã nhận rồi mới chốt.
 
 **Lưu ý**
 - Chỉ báo tiền khách chuyển khoản cho quầy. Tiền thẻ Shinhan kết toán và tiền vào tài khoản công ty không báo.

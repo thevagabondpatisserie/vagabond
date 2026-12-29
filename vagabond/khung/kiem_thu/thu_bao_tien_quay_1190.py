@@ -19,9 +19,9 @@ DS = [{"ma": "SALES", "quay": "", "ten_ngan": "Sales Online", "nhan_vien": []}, 
 
 @ca("v1190 đọc nội dung: mã bill ở đâu cũng ra; đơn đặt trước VGB để thông báo đơn đủ tiền lo; không mã thì rỗng")
 def _ma():
-	la("mã", [b.ma_trong(x) for x in ("QR chuyen tcvq4pfx FT1", "VGBQ4PFX", "THE SHINHAN KET TOAN", None)], [MA, "VGBQ4PFX", "", ""])
-	la("đơn đặt trước", [b.ma_trong("VGB2612E0042 ck"), b.ma_trong("khong ma", "VGB2612E0042")], [None, None])
-	la("mã SePay gửi riêng", b.ma_trong("khong ma", MA), MA)
+	la("mã", [b.ma_trong(x) for x in ("QR chuyen tcvq4pfx FT1", "VGBQ4PFX", "THE SHINHAN KET TOAN", None)], [(MA, False), ("VGBQ4PFX", False), ("", False), ("", False)])
+	la("đơn đặt trước", [b.ma_trong("VGB2612E0042 ck"), b.ma_trong("khong ma", "VGB2612E0042"), b.ma_trong("VGB2612E0042 " + MA)], [("", True), ("", True), (MA, True)])
+	la("mã SePay gửi riêng", b.ma_trong("khong ma", MA), (MA, False))
 
 
 @ca("v1190 của điểm nào: theo quầy của bill, rồi tiền tố mã, rồi tài khoản riêng; tiền công ty, công nợ sỉ thì không của điểm nào")
@@ -45,18 +45,22 @@ class _G(dict):
 	__getattr__ = dict.get
 
 
-def _luot(mo_ta=MA, gio=10, trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, **g):
+def _luot(mo_ta=MA, gio=10, cache=None, chia=(), trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, **g):
 	import vagabond
 	from vagabond import chuong_chat, diem_ban, doi_soat_ck, thong_bao
 
 	bh = types.ModuleType("vagabond.ban_hang")  # bản thật nạp requests ở đầu tệp, CI không có
 	dong = [{"ten": "BT-1", "mo_ta": sao_ke or mo_ta, "tien": nhan}]
 	bh._sepay_bill = lambda m: chiem_sao_ke.danh_dau_nhieu_ma(*chiem_sao_ke.cong_tien(dong, [m], ma_bill.RE_MA), dong).get(m) or {}
+	from vagabond import thanh_toan_nhieu as ttn
+	from vagabond.khung.kiem_thu.thu_su_co_290 import nap
+
+	bh._can_ck = nap("ban_hang.py", "_can_ck", {"flt": lambda x: float(x or 0)})
 	tin = []
 	gd = _G(dict({"deposit": 185000, "description": mo_ta, "docstatus": 1}, **g))
-	gia = NS(db=NS(get_value=lambda *a, **k: gd), utils=NS(now_datetime=lambda: NS(hour=gio)),
+	gia = NS(cache=lambda: cache, db=NS(get_value=lambda *a, **k: gd), utils=NS(now_datetime=lambda: NS(hour=gio)),
 		get_all=lambda dt, **k: ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
-	with patch.object(b, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
+	with patch.object(ttn, "dong_cua", lambda n: list(chia)), patch.object(b, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
 		patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(vagabond, "ban_hang", bh, create=True), patch.object(chuong_chat, "_sales", lambda: ["s1@vi-du.test"]), \
 		patch.object(chuong_chat, "_dang_lam", lambda n: set(trong_ca)), patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a) or {"gui": 1}):
 		return b.bao("BT-1"), tin
@@ -71,6 +75,9 @@ def _ai():
 	la("tài khoản đã khoá", ai(gio=11, trong_ca=()), ["q2@vi-du.test"])
 
 
+HAI = "Khách ghi hai mã trong một lần chuyển tại 9TCV. Đối soát tay trước khi chốt bill."
+
+
 @ca("v1190 không báo: tiền ra, dòng đã huỷ, tiền thẻ kết toán, khách sỉ, đơn đặt trước")
 def _khong():
 	la("không báo", [_luot(**k)[1] for k in ({"deposit": 0}, {"docstatus": 2}, {"mo_ta": "THE SHINHAN KET TOAN"}, {"mo_ta": "Q1GIA no thang 11", "khoa": "@phieu_cong_no"}, {"mo_ta": "VGB2612E0042 Q1GIA", "khoa": "@diem:TCV"})], [[]] * 5)
@@ -78,9 +85,40 @@ def _khong():
 		("Nhận 185.000 đ", b.chu("", 185000, "9TCV")[1], "/ban-tai-quay", "tien-quay-BT-1"))
 	la("bill đã lưu, còn thiếu", _luot(bill={"name": "SI", "vgb_quay": "TCV", "grand_total": 200000}, nhan=185000)[1][0][2], "Khách vừa chuyển khoản tại 9TCV, bill còn thiếu 15.000 đ.")
 	du = {"name": "SI", "vgb_quay": "TCV", "grand_total": 185000}
+	chia = lambda ck: [{"pt": p, "so_tien": n} for p, n in (("Tiền mặt", 200000 - ck), ("Chuyển khoản", ck)) if n]  # noqa: E731
+	nua = {"name": "SI", "vgb_quay": "TCV", "grand_total": 200000}
+	la("trả nửa tiền mặt: chỉ đòi phần chuyển khoản; bill không chia phần chuyển khoản nào thì không nói đủ", [_luot(bill=nua, nhan=n, chia=chia(ck))[1][0][2] for n, ck in ((150000, 150000), (100000, 150000), (150000, 0))],
+		["Khách đã chuyển khoản đủ tại 9TCV.", "Khách vừa chuyển khoản tại 9TCV, bill còn thiếu 50.000 đ.", "Khách vừa chuyển khoản tại 9TCV. Xem đủ tiền rồi chốt bill."])
 	for ten, k in (("lần này", {"mo_ta": MA + " TCVX5MNP"}), ("lần trước", {"sao_ke": MA + " VGBX5MNP"})):
-		la(ten + " ghi hai mã: không nói đủ hay thiếu", _luot(bill=du, nhan=185000, **k)[1][0][2], b.chu(MA, 1, "9TCV")[1])
+		la(ten + " ghi hai mã: không nói đủ hay thiếu", _luot(bill=du, nhan=185000, **k)[1][0][2], HAI)
+	la("bill ở quầy và đơn đặt trước: báo quầy đối soát tay", _luot(bill=du, nhan=185000, mo_ta=MA + " VGB2612E0042")[1][0][2], HAI)
+	la("mã đơn SePay gửi riêng", _luot(bill=du, nhan=185000, vgb_ma_sepay="VGB2612E0042")[1][0][2], HAI)
+	la("hai mã, bill chưa lưu", _luot(mo_ta=MA + " TCVX5MNP")[1][0][2], HAI)
 	la("một mã ghi hai lần vẫn là đủ", _luot(mo_ta=MA + " " + MA, bill=du, nhan=185000)[1][0][2], "Khách đã chuyển khoản đủ tại 9TCV.")
+
+
+@ca("v1190 mỗi dòng tiền báo một lần: SePay gửi lại thì thôi, bộ nhớ đệm hỏng thì vẫn báo; giao dịch cũ hay không rõ giờ thì không báo lại")
+def _mot_lan():
+	class Kho(dict):
+		def make_key(self, k):
+			return k
+
+		def set(self, k, v, nx=None, ex=None):
+			if nx and k in self:
+				return None
+			self[k] = (v, ex)
+			return True
+	kho = Kho()
+	la("theo mã giao dịch", (len(_luot(cache=kho, transaction_id="SEPAY-9")[1]), "vgb:bao_tien_quay:SEPAY-9" in kho), (1, True))
+	la("hai lượt", [len(_luot(cache=kho)[1]) for _ in range(2)], [1, 0])
+	la("hỏng bộ nhớ đệm", len(_luot(cache=object())[1]), 1)
+	kho2 = Kho()
+	la("không có người nhận thì chưa giành", (_luot(cache=kho2, gio=23, trong_ca=())[1], dict(kho2)), ([], {}))
+	import datetime as dt
+
+	nay = dt.datetime(2026, 12, 29, 0, 10)
+	with patch.object(b, "frappe", NS(utils=NS(get_datetime=lambda v: v))):
+		la("còn mới", [b.con_moi(nay - dt.timedelta(minutes=p), nay) for p in (0, 29, 30, 31, 60 * 24 * 30)] + [b.con_moi(None, nay)], [True, True, True, False, False, False])
 
 
 @ca("v1190 webhook: tiền vào xếp một việc sau khi lưu, tiền ra thì không, hỏng thì không ném ra SePay")

@@ -632,6 +632,7 @@
 ## Báo tiền chuyển khoản cho quầy (anh Việt 29/12/2026, v1190)
 - Nguyên văn: "cả sale và cả quầy chứ nhỉ. Còn tiền mà về shinhan như kiểu tiền cà thẻ thì đâu cần báo đúng không, chỉ là báo những cái có giao dịch do các bạn làm thôi, số dư các bạn cũng không được xem".
 - Chỉ báo tiền vào có mã bill quầy hoặc vào tài khoản riêng của một điểm bán. Tiền thẻ kết toán, khách sỉ trả nợ, tiền vào thẳng tài khoản công ty không báo. Không bao giờ ghi số dư.
+- Mỗi giao dịch báo một lần. Sao kê đã kéo về trước webhook thì webhook tới vẫn báo, nếu giao dịch chưa quá 30 phút; nạp bù sao kê cũ không báo.
 - Báo người khai ở Cài đặt điểm bán đang trong ca, một nơi `bao_tien_quay.py`. Chỉ báo, không chốt bill, không ghi sổ. Ca chốt `thu_bao_tien_quay_1190` (khung và bench).
 
 ## Một lần chuyển ghi hai mã bill thì máy không tự chốt (29/12/2026, v1190)
