@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1191: Zalo của giám đốc chạy THẬT trên Frappe và MariaDB: hai bảng mới, quyền, mã hoá, ô khoá, luồng đọc tới gửi.
+"""Bench v1192: Zalo của giám đốc chạy THẬT trên Frappe và MariaDB: hai bảng mới, quyền, mã hoá, ô khoá, luồng đọc tới gửi.
 Người dùng, trang, tin đều do ca tạo; Cài đặt đọc ghi ở bản riêng; Pancake và AI là giả, không gọi ra ngoài."""
 
 import json
@@ -14,7 +14,7 @@ from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
 
 
 def _nguoi(ten, *vai):
-	u = frappe.get_doc({"doctype": "User", "email": "kt1191-%s@example.test" % frappe.generate_hash(length=8), "first_name": ten, "enabled": 1,
+	u = frappe.get_doc({"doctype": "User", "email": "kt1192-%s@example.test" % frappe.generate_hash(length=8), "first_name": ten, "enabled": 1,
 		"send_welcome_email": 0, "roles": [{"role": v} for v in vai]}).insert(ignore_permissions=True)
 	_DA_TAO.append(("User", u.name))
 	return u.name
@@ -30,7 +30,7 @@ def _thu(ham):
 		return "%s: %s" % (type(e).__name__, str(e)[:160])
 
 
-@ca("1191 Zalo giám đốc: khai, đọc, soạn, gửi trên bảng thật; quản trị hệ thống không đọc được qua màn, Desk, API; bảng chỉ có bản mã")
+@ca("1192 Zalo giám đốc: khai, đọc, soạn, gửi trên bảng thật; quản trị hệ thống không đọc được qua màn, Desk, API; bảng chỉ có bản mã")
 def _():
 	bay = int(time.time())
 	trang, bi_mat = "pzl_7%d" % bay, "chuyen rieng gia %s" % frappe.generate_hash(length=8).translate(str.maketrans("0123456789", "ghijklmnop"))
@@ -42,7 +42,7 @@ def _():
 	gui, chuong = [], []
 
 	def goi(pt, duong, tok, params=None, than=None, phien="v1", tep=None):
-		la("mã truy cập mở đúng", tok, "ma-gia-1191")
+		la("mã truy cập mở đúng", tok, "ma-gia-1192")
 		if pt == "POST":
 			gui.append((frappe.db.get_value(Z.DT_TIN, ten, "trang_thai"), than["message"]))
 			return {"id": "x"}
@@ -61,10 +61,10 @@ def _():
 			la("Cài đặt của ca mang tên giả", Z._cd().name, ban_do[Z.DT])
 			frappe.set_user(chu)
 			la("mời khai", Z.cho_man(), {"khai": 1})
-			m = khong_nem("khai và bật", lambda: Z.luu(trang, "ma-gia-1191", 1)) or {}
-			la("màn sau khi khai, không có mã", (m.get("bat"), m.get("co_ma"), "ma-gia-1191" in json.dumps(m, default=str)), (1, 1, False))
+			m = khong_nem("khai và bật", lambda: Z.luu(trang, "ma-gia-1192", 1)) or {}
+			la("màn sau khi khai, không có mã", (m.get("bat"), m.get("co_ma"), "ma-gia-1192" in json.dumps(m, default=str)), (1, 1, False))
 			kin = frappe.get_doc(Z.DT).get_password("ma")
-			la("ô khoá là bản mã", (kin.startswith(R.DAU), "ma-gia-1191" in kin), (True, False))
+			la("ô khoá là bản mã", (kin.startswith(R.DAU), "ma-gia-1192" in kin), (True, False))
 			frappe.db.set_single_value(Z.DT, "tu", bay - 1000, update_modified=False)
 
 			frappe.set_user("Administrator")

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1191
+## v1192
 - Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
 Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
 Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi

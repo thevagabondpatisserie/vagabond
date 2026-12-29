@@ -1,4 +1,4 @@
-"""v1191 Zalo của giám đốc: luật khoá và mọi thao tác ở vagabond/zalo_gd.py. Không sửa tay."""
+"""v1192 Zalo của giám đốc: luật khoá và mọi thao tác ở vagabond/zalo_gd.py. Không sửa tay."""
 
 import frappe
 from frappe.model.document import Document

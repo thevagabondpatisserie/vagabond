@@ -1,6 +1,6 @@
-/* Ca kiểm HÀNH VI v1191: khối Tin Zalo của màn Hôm nay của giám đốc (phần v1191 trong 58-crm.js).
- * Nạp THẬT phần v1191 cùng hopKhung thật vào DOM giả; máy chủ giả trả đúng hình dạng của zalo_gd. Tên, tin là dữ liệu giả.
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/zalo_gd_1191.js */
+/* Ca kiểm HÀNH VI v1192: khối Tin Zalo của màn Hôm nay của giám đốc (phần v1192 trong 58-crm.js).
+ * Nạp THẬT phần v1192 cùng hopKhung thật vào DOM giả; máy chủ giả trả đúng hình dạng của zalo_gd. Tên, tin là dữ liệu giả.
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/zalo_gd_1192.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm'), dg = require('./dom_gia.js');
 var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');
@@ -14,7 +14,7 @@ function layHam(src, ten) {
 }
 var NEN = doc('00-nen.js'), CRM = doc('58-crm.js');
 var HAM = [layHam(NEN, 'h'), layHam(NEN, 'today'), layHam(NEN, 'dmy'), layHam(doc('07-hop-thoai.js'), 'hopKhung'), layHam(CRM, 'hngdTieuDe')].join('\n');
-var MAN = CRM.slice(CRM.indexOf('/* ===== v1191'), CRM.indexOf('/* ==================== v964 Mẫu tin Zalo'));
+var MAN = CRM.slice(CRM.indexOf('/* ===== v1192'), CRM.indexOf('/* ==================== v964 Mẫu tin Zalo'));
 function cuoc(i, them) { return Object.assign({ ma: 'M' + i, dau: 'd' + i, ten: 'Người ' + i, nhom: 0, muc: 'quyet', tt: 'Chờ duyệt', luc: '2026-12-29 15:00', tom_tat: 'Tóm ' + i, soan: 'Soạn ' + i, loi: '', tin: [{ ra: 0, ai: 'A', chu: 'Hỏi ' + i }] }, them || {}); }
 function man(ds, them) { return Object.assign({ bat: 1, trang: 'pzl_800000000000000009', co_ma: 1, tt: { luc: '2026-12-29 15:01', ok: 1 }, ds: ds, bo: [] }, them || {}); }
 function dungMoi(tra) {
@@ -24,7 +24,7 @@ function dungMoi(tra) {
     errMsg: function (e) { return e.message; }, toast: function (m) { toast.push(m); }, confirmSheet: function () { return Promise.resolve(true); },
     api: function (d, ts) { var t = d.replace('vagabond.zalo_gd.', ''); goi.push([t, ts]); var r = tra[t]; return r instanceof Error ? Promise.reject(r) : new Promise(function (x) { setImmediate(function () { x(JSON.parse(JSON.stringify(r))); }); }); } };
   g.window = g;
-  vm.runInNewContext(HAM + '\n' + MAN, g, { filename: '58-crm.js (v1191)' });
+  vm.runInNewContext(HAM + '\n' + MAN, g, { filename: '58-crm.js (v1192)' });
   return { g: g, tai: tai, khoi: khoi, goi: goi, toast: toast };
 }
 var dat = 0, hong = 0;

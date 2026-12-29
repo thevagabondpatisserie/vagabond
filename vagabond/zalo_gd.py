@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1191 Zalo của giám đốc qua Pancake: đọc mỗi phút, soạn sẵn câu trả lời, giám đốc duyệt mới gửi (phần chạm hệ).
+"""v1192 Zalo của giám đốc qua Pancake: đọc mỗi phút, soạn sẵn câu trả lời, giám đốc duyệt mới gửi (phần chạm hệ).
 
 Anh Việt 29/12/2026: nối Zalo cá nhân của giám đốc vào Pancake để máy tính không phải mở, KHÔNG đưa vào Madeleine. Vì vậy phần này
 không ghi gì vào Vagabond Hoi Thoai hay Vagabond Tin Nhan, chỉ mượn cửa gọi Pancake và phép đọc tin.

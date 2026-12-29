@@ -417,5 +417,5 @@ from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_loc_nhieu_1168  # noqa: F401,E402
 # v1172 nhập, xuất, điều chuyển kho: yêu cầu giao một phần, giao bù, gửi hai lần, hàng đã kiểm kê.
 from vagabond.khung.kiem_that import thu_kho_nen_1172  # noqa: F401,E402
-# v1191 Zalo của giám đốc: bảng thật, quyền, mã hoá, đọc tới gửi.
-from vagabond.khung.kiem_that import thu_zalo_gd_1191  # noqa: F401,E402
+# v1192 Zalo của giám đốc: bảng thật, quyền, mã hoá, đọc tới gửi.
+from vagabond.khung.kiem_that import thu_zalo_gd_1192  # noqa: F401,E402

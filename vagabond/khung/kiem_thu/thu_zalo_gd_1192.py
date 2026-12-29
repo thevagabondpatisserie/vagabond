@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1191 (anh Việt chọn 29/12/2026): hệ thống đọc Zalo của giám đốc qua Pancake, soạn sẵn, giám đốc bấm mới gửi, chỉ giám đốc thấy.
+"""v1192 (anh Việt chọn 29/12/2026): hệ thống đọc Zalo của giám đốc qua Pancake, soạn sẵn, giám đốc bấm mới gửi, chỉ giám đốc thấy.
 Ca khẳng định việc KHÔNG được xảy ra: tự gửi, gửi hai lần, người khác đọc được, nội dung nằm trần trong bảng hay nhật ký.
 Mã trang, tên, tin nhắn trong ca đều bịa."""
 
@@ -174,7 +174,7 @@ def _san_sang(**cd):
 	return kho, ten
 
 
-@ca("v1191 một lượt: đọc, xếp mức, soạn, báo đúng chủ; bảng và chuông không có nội dung; KHÔNG gửi gì đi")
+@ca("v1192 một lượt: đọc, xếp mức, soạn, báo đúng chủ; bảng và chuông không có nội dung; KHÔNG gửi gì đi")
 def _():
 	kho, ten = _san_sang()
 	with _gia(kho):
@@ -201,7 +201,7 @@ def _chi_gui_goi_post():
 	return set(co) == {"gui"}
 
 
-@ca("v1191 người khác: quản trị, giám đốc khác, quản trị đăng nhập hộ đều không thấy, không bấm được, không giành được")
+@ca("v1192 người khác: quản trị, giám đốc khác, quản trị đăng nhập hộ đều không thấy, không bấm được, không giành được")
 def _():
 	for nguoi, vai, ho in ((KHAC, ("System Manager",), None), (KHAC, ("Giám đốc",), None), (CHU, ("Giám đốc",), KHAC)):
 		kho, ten = _san_sang()
@@ -217,7 +217,7 @@ def _():
 		la("chủ thôi làm giám đốc: lịch dừng, màn trống", (Z.quet(), Z.cho_man(), "GET" in kho.viec), (0, None, False))
 
 
-@ca("v1191 gửi: đúng câu đang thấy, ghi Đang gửi và lưu trước khi gọi, bấm lại không đi lần hai, xong thì xoá nội dung")
+@ca("v1192 gửi: đúng câu đang thấy, ghi Đang gửi và lưu trước khi gọi, bấm lại không đi lần hai, xong thì xoá nội dung")
 def _():
 	kho, ten = _san_sang()
 	with _gia(kho):
@@ -238,7 +238,7 @@ def _():
 		la("mã là bộ lọc thay vì chữ", _thu(Z.gui, {"name": ten}, dau, "x")[0], "loi")
 
 
-@ca("v1191 gửi khi có tin mới hoặc chủ đã trả lời trên điện thoại: dừng, giữ câu đang soạn")
+@ca("v1192 gửi khi có tin mới hoặc chủ đã trả lời trên điện thoại: dừng, giữ câu đang soạn")
 def _():
 	for them in (_tin("m2", "khoan đã", 5), _tin("m2", "Anh trả lời rồi", 5, ra=1)):
 		kho, ten = _san_sang()
@@ -251,7 +251,7 @@ def _():
 			la("dấu cũ không gửi được", _thu(Z.gui, ten, "dau-cu", "x")[0], "loi")
 
 
-@ca("v1191 gửi mất phản hồi: ghi Chưa rõ, không cho gửi nữa; Pancake từ chối thì sửa gửi lại được; lượt gửi treo 5 phút thành Chưa rõ")
+@ca("v1192 gửi mất phản hồi: ghi Chưa rõ, không cho gửi nữa; Pancake từ chối thì sửa gửi lại được; lượt gửi treo 5 phút thành Chưa rõ")
 def _():
 	for loi, tt in ((PT.LoiMang("mất"), T.CHUA_RO), (PT.LoiPancakeTin("từ chối"), T.CHO_DUYET)):
 		kho, ten = _san_sang()
@@ -274,7 +274,7 @@ def _():
 	la("treo", kho.dong[ten]["trang_thai"], T.CHUA_RO)
 
 
-@ca("v1191 tin mới tới lúc máy đang soạn hay đang gửi: bỏ bản soạn cũ, không sót tin mới")
+@ca("v1192 tin mới tới lúc máy đang soạn hay đang gửi: bỏ bản soạn cũ, không sót tin mới")
 def _():
 	kho, ten = _san_sang()
 
@@ -304,7 +304,7 @@ def T_xong():
 	return {"trang_thai": T.XONG, "kin": "", "gui_luc": None}
 
 
-@ca("v1191 chọn tin: chủ đã trả lời, tin trước lúc bật, chỉ thả cảm xúc, nhắn chính mình đều không thành việc; tin chỉ để biết thì ẩn và xoá nội dung")
+@ca("v1192 chọn tin: chủ đã trả lời, tin trước lúc bật, chỉ thả cảm xúc, nhắn chính mình đều không thành việc; tin chỉ để biết thì ẩn và xoá nội dung")
 def _():
 	for ten_ca, tin in (("chủ trả lời sau cùng", [_tin("m1", "hỏi"), _tin("m2", "đáp", 100, ra=1)]), ("trước lúc bật", [_tin("m1", "cũ", 7200)]),
 			("thả cảm xúc", [_tin("m2", "đáp", 200, ra=1), _tin("m3", "", 100, attachments=[{"type": "reaction"}])])):
@@ -330,7 +330,7 @@ def _():
 		la("trả lời trên điện thoại thì tự hết", (Z.cho_man()["ds"], kho.dong[ten]["kin"]), ([], ""))
 
 
-@ca("v1191 không đọc cuộc này nữa: xoá nội dung, không hỏi Pancake, không gọi AI cho cuộc đó; mở lại được")
+@ca("v1192 không đọc cuộc này nữa: xoá nội dung, không hỏi Pancake, không gọi AI cho cuộc đó; mở lại được")
 def _():
 	kho, ten = _san_sang()
 	with _gia(kho):
@@ -349,7 +349,7 @@ def _():
 		la("đọc lại từ tin sau", len(Z.cho_man()["ds"]), 1)
 
 
-@ca("v1191 AI hỏng: thử lại ba lượt rồi vẫn hiện để tự viết, không mất tin; mọi cuộc đều tới lượt khi có hơn 5 cuộc")
+@ca("v1192 AI hỏng: thử lại ba lượt rồi vẫn hiện để tự viết, không mất tin; mọi cuộc đều tới lượt khi có hơn 5 cuộc")
 def _():
 	kho, ten = _san_sang()
 	kho.ai = []
@@ -369,7 +369,7 @@ def _():
 		la("đủ 13 cuộc", len(Z.cho_man()["ds"]), 13)
 
 
-@ca("v1191 nhật ký lỗi không có nội dung: lỗi lạ ở lịch chạy và ở cửa màn chỉ ghi loại lỗi")
+@ca("v1192 nhật ký lỗi không có nội dung: lỗi lạ ở lịch chạy và ở cửa màn chỉ ghi loại lỗi")
 def _():
 	kho, ten = _san_sang()
 
@@ -397,7 +397,7 @@ def _():
 		la("chủ cũ đã nghỉ: giám đốc mới được mời khai, không thấy tin cũ", Z.cho_man(), {"khai": 1})
 
 
-@ca("v1191 khai mã: mã truy cập mã hoá, màn không trả mã; số đang ở Madeleine bị từ chối; bật lại chỉ nhận tin từ lúc bật; đổi số xoá tin cũ")
+@ca("v1192 khai mã: mã truy cập mã hoá, màn không trả mã; số đang ở Madeleine bị từ chối; bật lại chỉ nhận tin từ lúc bật; đổi số xoá tin cũ")
 def _():
 	kho = Kho(bat=0, chu="", trang="", ma="", tu=0)
 	with _gia(kho):
@@ -422,7 +422,7 @@ def _():
 		la("đổi số: tin cũ xoá", kho.dong, {})
 
 
-@ca("v1191 số Zalo giám đốc không khai được ở Kết nối kênh của Madeleine; số khác vẫn khai như thường")
+@ca("v1192 số Zalo giám đốc không khai được ở Kết nối kênh của Madeleine; số khác vẫn khai như thường")
 def _():
 	def d(trang, truoc=""):
 		x = Doi({"pc_zcn_trang": trang})
@@ -433,7 +433,7 @@ def _():
 		la("chặn đúng số", (_thu(R.giu_cai_dat, d(TR))[0], _thu(R.giu_cai_dat, d("pzl_833333333333333333"))[0], _thu(R.giu_cai_dat, d(""))[0]), ("loi", "qua", "qua"))
 
 
-@ca("v1191 phần thuần: chờ ngừng nhắn, giờ báo, chữ trong tin không đóng được thẻ dữ liệu, mô hình trả lạ thì không tự ẩn")
+@ca("v1192 phần thuần: chờ ngừng nhắn, giờ báo, chữ trong tin không đóng được thẻ dữ liệu, mô hình trả lạ thì không tự ẩn")
 def _():
 	p = lambda g: NAY - dt.timedelta(seconds=g)  # noqa: E731
 	la("chờ ngừng", [T.toi_luot(p(a), p(b), NAY) for a, b in ((89, 89), (90, 90), (5, 599), (5, 600))], [False, True, False, True])
@@ -455,7 +455,7 @@ def _():
 	la("sáng rung một lần", len(kho.chuong), 1)
 
 
-@ca("v1191 hai bảng không cấp quyền cho vai nào, không ghi vào bảng của Madeleine, không ai tự gọi AI ngoài sổ chi phí")
+@ca("v1192 hai bảng không cấp quyền cho vai nào, không ghi vào bảng của Madeleine, không ai tự gọi AI ngoài sổ chi phí")
 def _():
 	for t in ("vagabond_zalo_giam_doc", "vagabond_zalo_giam_doc_tin"):
 		d = json.load(open(os.path.join(GOI, "vagabond", "doctype", t, t + ".json"), encoding="utf-8"))
@@ -465,7 +465,7 @@ def _():
 	dung("AI đi qua sổ chi phí", 'viec="zalo_giam_doc"' in s and "requests.post" not in s)
 
 
-@ca("v1191 màn thật: khối chỉ hiện cho chủ, bấm Gửi một lần đi một lời gọi, câu đang sửa không mất khi vẽ lại, chữ trong tin không thành HTML")
+@ca("v1192 màn thật: khối chỉ hiện cho chủ, bấm Gửi một lần đi một lời gọi, câu đang sửa không mất khi vẽ lại, chữ trong tin không thành HTML")
 def _():
-	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "zalo_gd_1191.js")], capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "zalo_gd_1192.js")], capture_output=True, text=True, timeout=60)
 	dung("node: " + (r.stdout + r.stderr)[-1500:], r.returncode == 0)

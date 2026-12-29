@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1191 Zalo của giám đốc: phần THUẦN (chọn tin, câu dặn mô hình, đọc câu trả lời, giờ báo).
+"""v1192 Zalo của giám đốc: phần THUẦN (chọn tin, câu dặn mô hình, đọc câu trả lời, giờ báo).
 
 Anh Việt chọn 29/12/2026: hệ thống đọc Zalo cá nhân của giám đốc qua Pancake mỗi phút, soạn sẵn câu trả lời, giám đốc duyệt
 mới gửi, không đưa vào Madeleine."""
