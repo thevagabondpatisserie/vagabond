@@ -16,6 +16,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
 Mới: Nhà cung cấp xuất hoá đơn thay thế thì máy tự huỷ bản nháp của hoá đơn cũ, trên hoá đơn có nút mở hoá đơn mới. | Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
 
+## v1179
+- Quà tặng máy tự thêm vào đơn đặt
+Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có ô Tổng số món quà. Tặng đủ số món là máy tự ngừng, không cần ngày kết thúc. | Quà tặng máy tự thêm vào đơn đặt
+Mới: Khăn hộp Tết tính theo hộp: mỗi hộp một khăn, 150 hộp đầu tiên. Đơn đã đặt trước được máy bù đủ khăn, tiền đơn không đổi. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Khách mua nhiều hộp Tết thì xem dòng khăn 0 đ trong đơn đã bằng số hộp chưa. Gần hết quà thì đơn cuối chỉ nhận phần còn lại. | Quà tặng máy tự thêm vào đơn đặt
+
 ## v1178
 - Chụp phiếu giao hàng, máy điền sẵn số
 Mới: Phiếu giao ghi đơn vị tiếng Anh như BAG, TIN, ROLL thì máy vẫn điền sẵn số cho món đặt theo Túi, Bao, Lon, Cuộn. | Chụp phiếu giao hàng, máy điền sẵn số

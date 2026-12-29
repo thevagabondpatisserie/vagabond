@@ -2245,7 +2245,7 @@ Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, bánh m�
 - Bánh mùa trước hệ thống tự kéo vào bảng không lên web cho tới khi nhập Bếp làm, Nhà in giao, Nhóm hoặc Loại Panettone, Bûche.
 
 ## Quà tặng máy tự thêm vào đơn đặt
-Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm đơn, khăn tặng, khăn bandana, 150 đơn đầu tiên, hết quà, hàng tặng
+Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm đơn, khăn tặng, khăn bandana, 150 hộp đầu tiên, tổng số món quà, hết quà, hàng tặng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2254,21 +2254,21 @@ Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm 
 
 **Khai chương trình**
 1. Màn Khuyến mãi, tạo chương trình, chọn cách thức Tặng món hoặc Mua X tặng Y.
-2. Thêm món Điều kiện (khách phải mua) và món Ưu đãi (được tặng). Tặng theo giá trị đơn thì điền hoá đơn tối thiểu.
+2. Thêm món Điều kiện (khách phải mua) và món Ưu đãi (được tặng). Theo giá trị đơn thì điền hoá đơn tối thiểu.
 3. Bật [[Máy tự thêm vào đơn đặt]].
-4. Điền ngày kết thúc và tổng số lượt, bật chương trình, bấm Lưu.
+4. Muốn giới hạn thì điền ngày kết thúc, tổng số lượt (đếm theo đơn) hoặc [[TỔNG SỐ MÓN QUÀ]]. Bật chương trình, bấm Lưu.
 
-**Khác nhau:** Tặng món cho mỗi đơn một phần. Mua X tặng Y đủ bao nhiêu bộ tặng bấy nhiêu.
+**Khác nhau:** Tặng món cho mỗi đơn một phần. Mua X tặng Y theo số bộ: 150 hộp đầu tiên mỗi hộp một khăn thì điền tổng số món quà 150. Còn 2 khăn mà khách mua 5 hộp thì đơn đó có 2 khăn.
 
 **Sales**
 - Chọn món khách mua, dưới mục Món tự hiện quà 0 đ và số lượt còn.
 - Không cần thêm món quà, không giảm giá tay. Lỡ thêm thì máy đổi món đó sang 0 đ. Thêm lần nữa là khách mua thêm, có tính tiền.
-- Quà vừa hết lượt lúc bấm Tạo đơn: món đã đổi trở lại dòng tính tiền, máy báo và chưa tạo đơn. Khách không mua thì bỏ món đó, rồi bấm Tạo đơn lại.
+- Quà vừa hết lúc bấm Tạo đơn: món trở lại dòng tính tiền, máy báo và chưa tạo đơn. Khách không mua thì bỏ món đó, bấm lại.
 - Sửa đơn đã lên mà thẻ báo đang tính tiền món quà: bấm Bỏ ra nếu khách không mua thêm.
 
 **Máy tự làm**
-- Đơn web và đơn Sales có quà ngay lúc lưu. Hết lượt, hết hạn thì ngừng.
-- Đơn huỷ hoặc bỏ món phải mua thì trả lượt. Đơn đã có quà giữ quà.
+- Đơn web và đơn Sales có quà ngay lúc lưu. Hết lượt, hết món quà, hết hạn thì ngừng.
+- Đơn đổi số hộp thì số quà đổi theo. Đơn huỷ thì trả lượt. Đơn đã có quà giữ quà.
 - Có điền chữ gọi quà trên web thì hết quà web tự bỏ câu đó.
 
 ## Quà tặng kèm đơn trên hoá đơn và sổ kho
