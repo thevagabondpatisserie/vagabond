@@ -6,13 +6,13 @@
  */
 'use strict';
 var K1114 = require('./kich_ban_1114_tam_tinh_diem.cjs')[0].du_lieu;
-var MON = [{ name: 'TPM-90001', item_name: 'Bánh mẫu dâu', rate: 180000 }, { name: 'TPM-90009', item_name: 'Madeleine mẫu', rate: 45000 }];
-var QUA = { message: { ma: 'QUAMAU01', ten: '1 Madeleine mẫu', mon: [{ item_code: 'TPM-90009', ten: 'Madeleine mẫu', qty: 1, rate: 45000 }] } };
+var MON = [{ name: 'TPM-90001', item_name: 'Bánh mẫu dâu', rate: 180000 }, { name: 'TPM-90009', item_name: 'Quà mẫu', rate: 45000 }];
+var QUA = { message: { ma: 'QUAMAU01', ten: '1 Quà mẫu', mon: [{ item_code: 'TPM-90009', ten: 'Quà mẫu', qty: 1, rate: 45000 }] } };
 var XEM = { message: { tong: 225000, tong_giam: 45000, tien_ctkm: 45000, tien_diem: 0, phai_thu: 180000, them_mon: [], bi_loai: [],
   ap: [{ ma: 'KM-MAU', ten: 'Le Petit Cadeau', loai: 'ctkm', giam: 45000, tien: 45000, voucher: 'QUAMAU01' }] } };
 var KM = { name: 'KM-MAU', ten: 'Le Petit Cadeau', cach_thuc: 'Tang mon', pham_vi: 'Ca hoa don', doi_tuong: 'Moi khach', cach_ma: 'Ma dung mot lan', cong_don: 1, uu_tien: 10, bat: 1,
   qr_che_do: 'Mo phong', qr_don_tu: 500000, qr_ngan_sach: 2000000, qr_quet_ngay: 30, qr_doi_chung: 10, vi_han_ngay: 30,
-  dong_mon: [{ vai_tro: 'Tang', ap_cho: 'Mon', item_code: 'TPM-90009', ten: 'Madeleine mẫu', so_luong: 1 }], dong_bac: [] };
+  dong_mon: [{ vai_tro: 'Tang', ap_cho: 'Mon', item_code: 'TPM-90009', ten: 'Quà mẫu', so_luong: 1 }], dong_bac: [] };
 var SO = { message: { cap: 120, nhan: 64, doi: 31, ngoai_le: 1, mo_phong: 0, von_mo_phong: 0, giu_ngan_sach: 840000, von_doi: 465000, ty_le_can_thiep: 0.8,
   cac_le: [{ don: 'VGB-MAU-1', hoa_don: 'HD-MAU-9', ly_do: 'Quà đã dùng nhưng đơn gốc bị huỷ' }], so_sanh: { du: 1, n_qua: 80, n_doi_chung: 40, tl_qua: 32.5, tl_doi_chung: 22.5, lai_them: 610000 } } };
 function kiem(t) {
@@ -43,11 +43,11 @@ async function phieu(t, che) {
 var Q = Object.assign({}, K1114, { 'vagabond.qua_qr.qua_cho_quay': QUA, 'vagabond.khuyen_mai.xem_truoc': XEM, 'vagabond.ban_hang.pos_mon': { message: MON } });
 var P = { 'vagabond.khuyen_mai.ds_ctkm': { message: { km: [KM] } }, 'vagabond.khuyen_mai.ds_combo': { message: { combo: [] } }, 'vagabond.khuyen_mai.xem_ctkm': { message: { km: KM } }, 'vagabond.qua_qr.so_lieu': SO };
 module.exports = [
-  { ten: '1218-1-quay', cho: '.gwrap', du_lieu: Q, mo: async function (t) { await quay(t); await t.evaluate(function () { var o = [].filter.call(document.querySelectorAll('*'), function (e) { return !e.children.length && /Madeleine mẫu/.test(e.textContent); })[0]; if (o) o.scrollIntoView({ block: 'center' }); }); }, kiem: kiem },
+  { ten: '1218-1-quay', cho: '.gwrap', du_lieu: Q, mo: async function (t) { await quay(t); await t.evaluate(function () { var o = [].filter.call(document.querySelectorAll('*'), function (e) { return !e.children.length && /Quà mẫu/.test(e.textContent); })[0]; if (o) o.scrollIntoView({ block: 'center' }); }); }, kiem: kiem },
   { ten: '1218-2-quay-km', cho: '.gwrap', du_lieu: Q, mo: async function (t) { await quay(t); await t.$eval('#posKmChon', function (o) { o.scrollIntoView({ block: 'center' }); }); }, kiem: kiem },
   { ten: '1218-3-phieu', cho: '.gwrap', du_lieu: P, mo: function (t) { return phieu(t, 'Tu chay'); }, kiem: kiem },
   { ten: '1218-4-so-lieu', cho: '.gwrap', du_lieu: P, mo: async function (t) { await phieu(t, 'Tu chay'); await t.$eval('#kmQrSo', function (o) { o.scrollIntoView({ block: 'center' }); }); }, kiem: kiem },
-  { ten: '1218-5-bill-in', cho: '.gwrap', du_lieu: Object.assign({}, Q, { 'vagabond.ban_hang.pos_link_xhd': { message: { url: 'https://vi-du.test/xhd/MAU', qua: { link: 'https://vi-du.test/thanh-vien?mo-qua=MAU', qua: '1 Madeleine mẫu', han: '20/12/2026' } } } }), mo: async function (t) {
+  { ten: '1218-5-bill-in', cho: '.gwrap', du_lieu: Object.assign({}, Q, { 'vagabond.ban_hang.pos_link_xhd': { message: { url: 'https://vi-du.test/xhd/MAU', qua: { link: 'https://vi-du.test/thanh-vien?mo-qua=MAU', qua: '1 Quà mẫu', han: '20/12/2026' } } } }), mo: async function (t) {
     await quay(t);
     await t.evaluate(async function () {
       var chu = '';
