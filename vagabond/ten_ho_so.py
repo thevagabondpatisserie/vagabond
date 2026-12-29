@@ -43,10 +43,16 @@ LOAI_THEO_O = {
 	("Purchase Invoice", ""): "hoa-don",
 	("MInvoice Invoice", ""): "hoa-don",
 	("Sales Invoice", ""): "chung-tu",
-	("Payment Entry", ""): "uy-nhiem-chi",
+	# v1211: chỉ các ô uỷ nhiệm chi mới là uỷ nhiệm chi. Bảng cũ gọi MỌI tệp trên phiếu chi là uỷ
+	# nhiệm chi, phiếu xuất kho đính lúc lập phiếu cũng thế, kế toán tưởng đã có UNC.
+	("Payment Entry", "vgb_chi_unc"): "uy-nhiem-chi",
+	("Payment Entry", "vgb_thu_unc"): "uy-nhiem-chi",
+	# Ô đính trên Desk: lúc tệp vừa tải lên thì chưa được gộp vào ô danh sách (thu_tien.gop_unc_desk).
+	("Payment Entry", "vgb_thu_unc_tep"): "uy-nhiem-chi",
+	("Payment Entry", ""): "chung-tu",
 	("Vagabond Ho So TT", ""): "chung-tu",
 	("Vagabond De Nghi Chi", ""): "bien-nhan",
-	("Vagabond Lo Chi", ""): "uy-nhiem-chi",
+	("Vagabond Lo Chi", ""): "chung-tu",
 	("Van Don", ""): "anh-giao-hang",
 	("Item", ""): "anh-mon",
 	("Vagabond De Xuat Cong Thuc", ""): "so-cong-thuc",
@@ -113,6 +119,13 @@ def loai_giay(doctype, o="", ten="", da_chon=""):
 	return k or ("anh" if duoi_cua(ten) in DUOI_ANH else "chung-tu")
 
 
+def ten_la_unc(ten):
+	"""Tên gốc của tệp có tự nói là uỷ nhiệm chi không. THUẦN. Dùng cho tệp kế toán đính trên Desk,
+	nơi không có ô nào để biết đó là giấy gì."""
+	s = re.sub(r"[^a-z0-9]+", " ", _bo_dau(ten).lower())
+	return bool(re.search(r"\bunc\b|\buy ?nhiem ?chi\b|\bpayment order\b", s))
+
+
 def stt_ke(cac_ten, ma, loai):
 	"""Số thứ tự kế tiếp trong cùng chứng từ, cùng loại giấy. Lấy số lớn nhất cộng một để gỡ
 	tệp ở giữa rồi thêm tệp mới không ra hai tệp trùng tên."""
@@ -170,6 +183,57 @@ def _doi_tac(doctype, ten):
 	return next((r[x] for x in o if r and r.get(x)), "")
 
 
+def la_unc(ds):
+	"""Trong các dòng File `ds` (name, file_name, file_url, attached_to_doctype, attached_to_name,
+	attached_to_field), tệp nào là uỷ nhiệm chi. Trả tập mã File. Đọc ở nơi tờ UNC được GHI NHẬN, không
+	đoán theo chứng từ mẹ: các ô UNC của phiếu (cả tệp tải thẳng vào ô, chưa kịp lưu phiếu), ô UNC của
+	hồ sơ thanh toán (phiếu chi của hồ sơ chép cùng đường dẫn), màn hoàn
+	tiền, ô UNC cả lô; còn lại thì theo tên gốc."""
+	import frappe
+
+	from vagabond.tep_dinh_kem import doc_ds
+	from vagabond.tra_tien_app import tach_ma
+
+	PE, HS, LO = "Payment Entry", "Vagabond Ho So TT", "Vagabond Lo Chi"
+	ds = [f for f in ds or [] if f.get("attached_to_doctype") in (PE, HS, LO)]
+	if not ds:
+		return set()
+	cua = lambda dt: list({f.get("attached_to_name") for f in ds if f.get("attached_to_doctype") == dt})  # noqa: E731
+	url = list({f.get("file_url") for f in ds if f.get("file_url") and f.get("attached_to_doctype") == PE})
+	o_phieu = {}
+	if cua(PE):
+		for p in frappe.get_all(PE, filters={"name": ["in", cua(PE)]}, fields=["name", "vgb_chi_unc", "vgb_thu_unc"], limit_page_length=0):
+			o_phieu[p.name] = set(doc_ds(p.get("vgb_chi_unc"))) | set(doc_ds(p.get("vgb_thu_unc")))
+	# Tệp của hồ sơ cùng đường dẫn với tệp trên phiếu chi.
+	cung = frappe.get_all("File", filters={"attached_to_doctype": HS, "file_url": ["in", url]},
+		fields=["name", "file_url", "attached_to_name"], limit_page_length=0) if url else []
+	hs = list(set(cua(HS)) | {f.attached_to_name for f in cung})
+	ma_hs = set()
+	for h in frappe.get_all(HS, filters={"name": ["in", hs]}, pluck="unc_tep", limit_page_length=0) if hs else []:
+		ma_hs |= set(tach_ma(h))
+	url_hs = {f.file_url for f in cung if f.name in ma_hs}
+	# Phiếu chi hoàn tiền khách: máy chép ảnh bằng chứng sang, còn lại là UNC kế toán đính ở màn hoàn tiền.
+	hoan = {h.phieu_chi: h.name for h in frappe.get_all("Vagabond Hoan Tien", filters={"phieu_chi": ["in", cua(PE)],
+		"nguoi_dinh_unc": ["is", "set"]}, fields=["name", "phieu_chi"], limit_page_length=0)} if cua(PE) else {}
+	bang_chung = {(f.attached_to_name, f.file_url) for f in frappe.get_all("File", filters={"attached_to_doctype": "Vagabond Hoan Tien",
+		"attached_to_name": ["in", list(hoan.values())]}, fields=["attached_to_name", "file_url"], limit_page_length=0)} if hoan else set()
+	ma_lo = set(frappe.get_all(LO, filters={"name": ["in", cua(LO)]}, pluck="unc_lo_tep", limit_page_length=0)) if cua(LO) else set()
+	ra = set()
+	for f in ds:
+		dt, goc = f.get("attached_to_doctype"), f.get("file_name") or f.get("file_url") or ""
+		if dt == HS:
+			dung = f["name"] in ma_hs
+		elif dt == LO:
+			dung = f["name"] in ma_lo or duoi_cua(goc) == "zip" or (duoi_cua(goc) != "xlsx" and ten_la_unc(goc))
+		else:
+			u, pe = f.get("file_url"), f.get("attached_to_name")
+			o_unc = LOAI_THEO_O.get((dt, f.get("attached_to_field") or "")) == "uy-nhiem-chi"
+			dung = o_unc or u in o_phieu.get(pe, ()) or u in url_hs or ten_la_unc(goc) or (pe in hoan and (hoan[pe], u) not in bang_chung)
+		if dung:
+			ra.add(f["name"])
+	return ra
+
+
 def dat_ten(tep, loai="", lai=False):
 	"""Đặt tên hồ sơ cho một dòng File đã gắn vào chứng từ. Trả tên, hoặc rỗng nếu không thuộc diện."""
 	import frappe
@@ -186,7 +250,7 @@ def dat_ten(tep, loai="", lai=False):
 	if frappe.get_meta(dt).issingle or not frappe.db.exists(dt, ma):
 		return ""
 	goc = f.file_name or f.file_url
-	k = loai_giay(dt, f.attached_to_field, goc, loai or f.get(O_LOAI) or "")
+	k = loai_giay(dt, f.attached_to_field, goc, loai or f.get(O_LOAI) or ("uy-nhiem-chi" if la_unc([f]) else ""))
 	cung = frappe.get_all("File", filters={"attached_to_doctype": dt, "attached_to_name": ma, "name": ["!=", f.name],
 		O_TEN: ["is", "set"]}, pluck=O_TEN, limit_page_length=0)
 	ten = ten_tep_chuan(ma, k, _doi_tac(dt, ma), stt_ke(cung, ma, k), duoi_cua(goc) or duoi_cua(f.file_url))
@@ -203,6 +267,31 @@ def dat_ten_em(tep, loai=""):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ten_ho_so: đặt tên %s" % tep)
 		return ""
+
+
+def doi_loai(tep, loai):
+	"""Tệp vừa được đính vào đúng ô của một loại giấy: tên phải theo loại đó, kể cả khi tệp đã mang
+	tên khác từ lúc nằm ở mục Chứng từ. Không bao giờ làm hỏng việc của người gọi."""
+	import frappe
+
+	try:
+		if cot() and frappe.db.get_value("File", tep, O_LOAI) != loai:
+			return dat_ten(tep, loai, lai=True)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ten_ho_so: đổi loại %s" % tep)
+	return ""
+
+
+def bo_ten(dk):
+	"""Tệp bị gỡ khỏi chứng từ thì bỏ tên hồ sơ: gắn sang chứng từ khác phải được đặt tên mới, không
+	mang theo mã phiếu cũ. dk: mã File hoặc bộ lọc như frappe.db.set_value."""
+	import frappe
+
+	try:
+		if cot():
+			frappe.db.set_value("File", dk, {O_TEN: "", O_LOAI: ""}, update_modified=False)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ten_ho_so: bỏ tên")
 
 
 def sau_them_tep(doc, method=None):

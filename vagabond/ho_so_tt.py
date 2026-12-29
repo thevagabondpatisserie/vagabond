@@ -1909,6 +1909,7 @@ def _doc_danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_
 		try:
 			from vagabond import tra_truoc as tt
 
+			phieu = []
 			for o in tt.gom_phieu(so_ngay=so_ngay, tu=tu, den=den, tu_khoa=tu_khoa, **({"cong_ty": cong_ty, "chi_doc": True} if chi_doc else {})):
 				if ncc and o.get("nha_cung_cap") != ncc:
 					continue
@@ -1917,7 +1918,9 @@ def _doc_danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_
 				o["nguoi_tao_ten"] = doi_ten(o.get("nguoi_tao"))
 				o["fin_ten"] = ""
 				o["gd_ten"] = ""
-				ra.append(o)
+				phieu.append(o)
+			ra.extend(phieu)
+			_dau_thu_tra_truoc(phieu)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "ho_so_tt: ghep phieu tra truoc loi")
 		ra.sort(key=lambda o: str(o.get("ngay") or ""), reverse=True)
@@ -2576,6 +2579,20 @@ def _ghi_vet(name, viec):
 # ------------------------------------------------------- SePay và clear công nợ
 
 
+def _dau_thu_tra_truoc(ds):
+	"""Dấu "đã báo NCC" và ngày trả cho dòng phiếu trả trước đã ghi sổ, như dòng hồ sơ (v1211)."""
+	from vagabond import thu_tra_truoc
+
+	xong = [o for o in ds if o.get("trang_thai") == TT_DA_TRA]
+	gui = thu_tra_truoc.da_gui([o["name"] for o in xong])
+	# Ngày trên dòng sao kê đã nối. Phiếu ghi sổ trước v1211 mang ngày lập nên không lấy ngày phiếu.
+	ngay = {r.name: r.clearance_date for r in frappe.get_all("Payment Entry", filters={"name": ["in", [o["name"] for o in xong]]},
+		fields=["name", "clearance_date"], limit_page_length=0)} if xong else {}
+	for o in xong:
+		o["email_da_gui"] = 1 if gui.get(o["name"]) else 0
+		o["ngay_thanh_toan"] = str(ngay.get(o["name"]) or "")
+
+
 def _sepay_theo_ma_app(ds_ma):
 	"""Giao dịch NGÂN HÀNG CHI RA có mã hồ sơ trong nội dung.
 
@@ -2600,12 +2617,14 @@ def _sepay_theo_ma_app(ds_ma):
 		for ten in ds:
 			if not (co_ma(g.get("description"), ten) or co_ma(g.get("reference_number"), ten)):
 				continue
-			o = ra.setdefault(ten, {"chi": 0.0, "so_gd": 0, "ma_gd": "", "ngay": None})
+			o = ra.setdefault(ten, {"chi": 0.0, "so_gd": 0, "ma_gd": "", "ngay": None, "ds_gd": []})
+			o["ds_gd"].append(g.get("name") or "")
 			o["chi"] += flt(g.get("withdrawal"))
 			o["so_gd"] += 1
 			if not o["ma_gd"]:
 				o["ma_gd"] = g.get("name") or ""
 				o["ngay"] = str(g.get("date") or "")
+			o["ngay_cuoi"] = max(o.get("ngay_cuoi") or "", str(g.get("date") or ""))
 	return ra
 
 
@@ -6378,9 +6397,9 @@ def phieu_tra_truoc_apptt(name):
 def tep_phieu_doc(name):
 	"""Tệp của phiếu trả trước cho người chỉ xem, tải qua cửa tep_tra_truoc_apptt."""
 	from urllib.parse import urlencode
-	return [{"file_name": f.file_name, "file_url": "/api/method/vagabond.ho_so_tt.tep_tra_truoc_apptt?" + urlencode({"name": name, "tep": f.name})}
+	return [{"file_name": ths.ten_hien(f), "file_url": "/api/method/vagabond.ho_so_tt.tep_tra_truoc_apptt?" + urlencode({"name": name, "tep": f.name})}
 		for f in frappe.get_all("File", filters={"attached_to_doctype": "Payment Entry", "attached_to_name": name},
-		fields=["name", "file_name"], limit_page_length=0)]
+		fields=["name", "file_name"] + ths.cot(), limit_page_length=0)]
 
 
 @frappe.whitelist()

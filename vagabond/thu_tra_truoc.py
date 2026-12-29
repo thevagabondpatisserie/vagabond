@@ -71,6 +71,12 @@ def cho_thu(ten):
 	pe = frappe.get_doc(PE, ten)
 	ma = dc._bt_cua(pe.get("vgb_chi_ma_gd")) if pe.get("vgb_chi_ma_gd") else ""
 	bt = (frappe.db.get_value("Bank Transaction", ma, ["date", "reference_number"], as_dict=True) if ma else None) or {}
+	# Khoản chuyển nhiều lần: thư ghi ngày lần cuối và đủ mã, cùng bộ dòng đã ghi sổ.
+	bo = dc._dong_mang_ma(ten) if ma else []
+	if len(bo) > 1 and ma in bo:
+		ds = sorted(frappe.get_all("Bank Transaction", filters={"name": ["in", bo]}, fields=["date", "reference_number"],
+			limit_page_length=0), key=lambda r: str(r.date or ""))
+		bt = {"date": ds[-1].date, "reference_number": ", ".join(r.reference_number for r in ds if r.reference_number)}
 	gui = da_gui([ten]).get(ten) or {}
 	d.update(nguoi_tao=pe.owner, ngay_thanh_toan=bt.get("date") or pe.reference_date or pe.posting_date,
 		ma_giao_dich=bt.get("reference_number") or "", phuong_thuc="Chuyển khoản", noi_dung_ck=_noi_dung_ck(d),

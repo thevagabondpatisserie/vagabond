@@ -2679,6 +2679,7 @@ def dinh_unc_lo(ma, tep=None, zip_ten=None):
 		if loi:
 			frappe.throw(loi)
 	frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
+	ths.doi_loai(f.name, "uy-nhiem-chi")
 	# Tờ lẻ tạm chỉ xoá khi đã đọc, đính xong: lỗi giữa chừng thì còn nguyên để thử lại.
 	for n in to_tam:
 		frappe.delete_doc("File", n, ignore_permissions=True)
@@ -2894,7 +2895,7 @@ def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
 	if ft and any((f.file_name or "").startswith(goc) for f in cu):
 		return False
 	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1,
-		"attached_to_doctype": loai_ct, "attached_to_name": ho_so})
+		"attached_to_doctype": loai_ct, "attached_to_name": ho_so, ths.O_LOAI: "uy-nhiem-chi"})
 	f.flags.ignore_permissions = True
 	# Tờ tách từ zip MB đã qua giới hạn riêng (mỗi tờ tới PDF_TOI_DA_BYTE):
 	# không chịu trần tải lên của site, như tệp zip gộp (bench #847).
