@@ -793,6 +793,8 @@ MIEN = {
 	"scrAtelierApps": "v900 ô App: app Vagabond Atelier của một người và bộ phận (mỗi người tối đa 20 app), có hai hàng chip có đếm và ô tìm riêng; không phải sổ chứng từ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
+# Màn tách phần đọc máy chủ và phần vẽ (v1185): thanh công cụ nằm ở hàm vẽ, màn phải gọi đúng hàm đó.
+VE_RIENG = {"scrDuyetTang": "dtgVe"}
 
 
 def _man_danh_sach():
@@ -816,6 +818,10 @@ def _man_danh_sach():
 				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
 					goi.append(b)
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
+				ve = VE_RIENG.get(m.group(1))
+				if ve and ve + "()" in than:
+					k = s.index("\nfunction %s(" % ve)
+					than += s[k:s.index("\n}\n", k)]
 				ra[m.group(1)] = (f, "dsCongCu(" in than)
 	return ra
 

@@ -1966,6 +1966,17 @@ def chi_tiet(name):
 	return _doc_chi_tiet(name, loc_doc=_pham_vi_dtq())
 
 
+def _gan_anh_mon(mon):
+	"""v1185: ảnh món cho phần chi tiết. Đọc ảnh hỏng thì vẫn hiện món, chỉ thiếu ảnh."""
+	from vagabond import phan_tich
+
+	try:
+		anh = phan_tich._anh_mon([m["item_code"] for m in mon if m.get("item_code")]) or {}
+	except Exception:
+		anh = {}
+	return [dict(m, anh=anh.get(m.get("item_code")) or "") for m in mon]
+
+
 def _doc_chi_tiet(name, loc_doc=None, chi_doc=False, cua_anh=""):
 	"""Từng dòng hàng của một đơn tặng, để giám đốc biết mình đang duyệt gì.
 
@@ -1992,7 +2003,7 @@ def _doc_chi_tiet(name, loc_doc=None, chi_doc=False, cua_anh=""):
 		order_by="idx asc", limit_page_length=0,
 	)
 	d = dict(d)
-	d["mon"] = mon
+	d["mon"] = _gan_anh_mon(mon)
 	d["anh"] = _anh_doc_tang(name, cua_anh) if chi_doc else _anh_cua_to(name)
 	d["can_anh"] = 1 if can_anh(d.get("vgb_tang_loai")) else 0
 	d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")

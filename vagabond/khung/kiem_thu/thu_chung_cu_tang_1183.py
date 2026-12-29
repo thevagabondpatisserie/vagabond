@@ -187,3 +187,22 @@ def _gan():
 def _man():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/duyet_tang_1183.cjs"], capture_output=True, text=True)
 	dung("ca node: " + (r.stderr or r.stdout)[-900:], r.returncode == 0)
+
+
+@ca("v1185 màn duyệt đơn tặng: nút Duyệt có sẵn trên thẻ, chạm một lần là mở, không tải lại danh sách, không kẹt ở câu đang đọc")
+def _man_1185():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/duyet_tang_1185.cjs"], capture_output=True, text=True)
+	dung("ca node: " + (r.stderr or r.stdout)[-900:], r.returncode == 0)
+
+
+@ca("v1185 ảnh món trong chi tiết đơn tặng: có ảnh thì kèm, đọc ảnh hỏng vẫn đủ món")
+def _anh_mon_1185():
+	from vagabond import phan_tich
+	mon = [{"item_code": "B1", "qty": 1}, {"item_code": "B2", "qty": 2}, {"item_code": None, "qty": 3}]
+	with patch.object(phan_tich, "_anh_mon", lambda ds: {"B1": "/files/a.jpg", "B2": None}):
+		la("ảnh", [m["anh"] for m in ht._gan_anh_mon(mon)], ["/files/a.jpg", "", ""])
+
+	def hong(ds):
+		raise RuntimeError("bịa")
+	with patch.object(phan_tich, "_anh_mon", hong):
+		la("vẫn đủ món", [(m["qty"], m["anh"]) for m in ht._gan_anh_mon(mon)], [(1, ""), (2, ""), (3, "")])

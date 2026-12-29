@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1185
+- Giám đốc duyệt đơn hàng tặng
+Mới: Màn duyệt đơn tặng có nút Duyệt ngay trên từng đơn, kèm lời đề xuất của hệ thống, chạm một lần là mở. | Giám đốc duyệt đơn hàng tặng
+
 ## v1183
 - Giám đốc duyệt đơn hàng tặng
 - Bán hàng tặng: lập đơn và chọn lý do tặng
