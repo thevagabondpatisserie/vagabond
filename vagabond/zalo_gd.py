@@ -9,7 +9,8 @@ KHOÁ RIÊNG TƯ (trong Zalo này có tin gia đình)
 2. Hai bảng không cấp quyền cho vai nào. Nội dung, tên người nhắn, mã cuộc chat lưu dạng MÃ HOÁ kèm tên chủ (chat_rieng.dong).
 3. Cuộc chat đã xong hay đã tắt đọc thì xoá nội dung ngay, chỉ giữ dấu băm.
 4. Nhật ký lỗi chỉ ghi loại lỗi. Chuông điện thoại chỉ ghi tên người nhắn, không ghi nội dung.
-5. KHÔNG có đường nào tự gửi: gui() chỉ chạy khi chính chủ bấm, kèm dấu của tin cuối đang thấy trên màn.
+5. KHÔNG tin nào đi khi chủ chưa duyệt: gui() chạy khi chính chủ bấm, kèm dấu của tin cuối đang thấy trên màn; tin hẹn giờ
+   (v1222, zalo_gd_hen.py) gửi đúng chữ, đúng khung chat chủ đã duyệt. _dang() là chỗ duy nhất gọi Pancake để gửi.
 Không chặn được: người giữ khoá site trên máy chủ, người có quyền trang này bên Pancake. Nội dung có gửi cho mô hình AI để soạn."""
 
 import functools
@@ -133,7 +134,9 @@ def _mot_luot():
 		_luu(x, {"trang_thai": T.CHUA_RO})
 	frappe.db.commit()
 	n = 0
-	for viec, ham in (("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("báo điện thoại", lambda: _bao(c))):
+	from vagabond import zalo_gd_hen as H
+
+	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("báo điện thoại", lambda: _bao(c)), ("báo tin hẹn", lambda: H.bao(c))):
 		try:
 			so = ham()
 			n += so if viec == "đọc tin" else 0
@@ -322,10 +325,12 @@ def _goi_man(c):
 		return {"khai": 1} if not _chu_con_dung(c.get("chu")) and _duoc_khai(chat_rieng.nguoi_xem()) else None
 	ds = frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", T.DANG_MO], "khong_doc": 0},
 		fields=["name", "tin_cuoi", "la_nhom", "muc", "trang_thai", "luc", "kin"], order_by="luc desc", limit_page_length=0)
+	from vagabond import zalo_gd_hen as H
+
 	ds.sort(key=lambda x: 0 if x.muc == T.QUYET else 1)
 	bo = frappe.get_all(DT_TIN, filters={"chu": c.chu, "khong_doc": 1}, fields=["name", "kin"], order_by="modified desc", limit_page_length=0)
 	return {"bat": cint(c.bat), "trang": c.trang or "", "co_ma": 1 if _tok(c) else 0, "tt": frappe.cache().get_value(KHOA_TT) or {},
-		"ds": [_mot(x, c.chu) for x in ds], "bo": [{"ma": x.name, "ten": _mo(x.kin, c.chu).get("ten") or "Người nhắn"} for x in bo]}
+		"hen": H.ds(c), "ds": [_mot(x, c.chu) for x in ds], "bo": [{"ma": x.name, "ten": _mo(x.kin, c.chu).get("ten") or "Người nhắn"} for x in bo]}
 
 
 @frappe.whitelist()
@@ -351,7 +356,10 @@ def luu(trang=None, ma=None, bat=None):
 	if doi:
 		# Số Zalo khác hay chủ khác: mã cũ và mốc cũ không còn đúng.
 		if d.trang or d.chu:
-			frappe.db.delete(DT_TIN, {"chu": d.chu or u})
+			# Người nhận, tin hẹn của số cũ cũng bỏ: gửi từ số khác là sai người gửi.
+			for bang in (DT_TIN, "Vagabond Zalo Giam Doc Hen"):
+				frappe.db.delete(bang, {"chu": d.chu or u})
+			d.danh_ba = ""
 		d.trang, d.ma, d.moc = "" if d.chu != u else d.trang, "", 0
 	if trang:
 		if not P.RE_TRANG_ZCN.match(trang):
@@ -417,6 +425,11 @@ def _con_dung(c, nd, dau):
 	return dau in {T.dau(cuoi.get("id"))} | {T.dau("%s#%d" % (cuoi.get("id"), i)) for i in range(len(cuoi.get("attachments") or []) + 1)}
 
 
+def _dang(c, ma_ht, cau):
+	"""Chỗ DUY NHẤT gửi tin đi. Người gọi đã ghi Đang gửi và lưu trước."""
+	PT._goi("POST", PT._duong_tin(c.trang, ma_ht), _tok(c), than={"action": "reply_inbox", "message": cau})
+
+
 @frappe.whitelist(methods=["POST"])
 @_kin
 def gui(ma=None, dau=None, chu=None):
@@ -439,7 +452,7 @@ def gui(ma=None, dau=None, chu=None):
 			raise PT.LoiPancakeTin("Pancake chưa trả lời nên tin chưa gửi. Thử lại sau ít phút.")
 		if not con:
 			raise PT.LoiPancakeTin("Cuộc chat này vừa có tin mới hoặc đã được trả lời trên Zalo. Chờ một phút rồi tải lại màn.")
-		PT._goi("POST", PT._duong_tin(c.trang, nd["ma"]), _tok(c), than={"action": "reply_inbox", "message": cau})
+		_dang(c, nd["ma"], cau)
 	except (PT.LoiMang, PT.LoiMayChu):
 		kq, bao = T.CHUA_RO, "Mất phản hồi từ Pancake nên chưa rõ tin đã tới chưa. Mở Zalo kiểm lại, đừng gửi lần nữa ngay."
 	except PT.LoiPancakeTin as e:

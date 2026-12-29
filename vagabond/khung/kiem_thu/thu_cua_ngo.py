@@ -1093,6 +1093,8 @@ CUA_NGO = {
 	"hom_nay_gd.py": ["tong_hop"],
 	# v1192 Zalo của giám đốc: chỉ chủ số Zalo gọi được, không cửa nào tự gửi tin.
 	"zalo_gd.py": ["cho_man", "luu", "thu", "gui", "bo_qua", "doc_lai"],
+	# v1222 tin hẹn: them, tinh_trang cho vai soạn; còn lại chỉ chủ số Zalo.
+	"zalo_gd_hen.py": ["them", "tinh_trang", "khung", "duyet", "bo"],
 	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
 	"suc_khoe.py": ["da_xem"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.

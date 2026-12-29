@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1222
+- Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+- Tin Zalo của giám đốc: hẹn giờ gửi
+Mới: Tin soạn sẵn gửi từ Zalo của giám đốc: giám đốc duyệt trên điện thoại, máy chủ tự gửi đúng giờ, không phải mở máy tính. | Tin Zalo của giám đốc: hẹn giờ gửi
+
 ## v1212
 - Nối tin Facebook, Instagram của Sonneto vào Madeleine
 - Madeleine: trả lời khách Sonneto

@@ -1462,7 +1462,7 @@ Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu tr�
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi. Tin ở đây không vào Madeleine.
+Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Giám đốc bấm mới gửi. Tin ở đây không vào Madeleine.
 
 **Nối lần đầu**
 1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
@@ -1486,6 +1486,32 @@ Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin 
 - Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
 - Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
 - Tin tới trước lúc bật không hiện.
+
+## Tin Zalo của giám đốc: hẹn giờ gửi
+Từ khoá: hẹn giờ gửi zalo, tin soạn sẵn, duyệt tin zalo, máy chủ tự gửi zalo, nhắn nhân viên từ zalo giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin hẹn gửi | [[Duyệt]], [[Duyệt cả ... tin]], [[Không gửi]] |
+
+Phần này chỉ hiện khi có tin soạn sẵn. Giám đốc duyệt trên điện thoại, tới giờ máy chủ tự gửi. Không phải mở máy tính.
+
+1. Bấm một tin để xem người nhận, giờ gửi, câu chữ. Sửa được cả ba.
+2. Bấm [[Duyệt]]. Nhiều tin đã đúng thì bấm [[Duyệt cả ... tin]].
+3. Đổi ý trước giờ gửi thì mở tin đó, bấm [[Không gửi]].
+
+| Chip | Nghĩa |
+|---|---|
+| Chờ duyệt | Chưa gửi cho tới khi giám đốc bấm duyệt |
+| Đã duyệt | Tới giờ máy chủ tự gửi, có thể trễ vài phút |
+| Đang gửi | Đang gửi dở, không rút lại được |
+| Chưa rõ | Mất phản hồi giữa chừng. Mở Zalo kiểm lại, thiếu đoạn nào thì gửi trên Zalo |
+
+**Lưu ý**
+- Mỗi đoạn cách nhau một dòng trống là một tin riêng.
+- Lần đầu gửi cho ai thì chọn đúng khung chat của người đó, lần sau hệ thống nhớ.
+- Quá giờ hẹn 3 tiếng mà chưa gửi được thì tin về lại Chờ duyệt.
+- Tài khoản máy soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ thêm được tin chờ duyệt, không đọc được tin Zalo.
 
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp

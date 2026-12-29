@@ -32945,7 +32945,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1212';
+var APPVER = '1222';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -82612,6 +82612,9 @@ function hngdBam(e) {
   if (z) return hzlMo(+z.dataset.hzlmo);
   if (t.closest('[data-hzlcai]')) return hzlCai();
   if (t.closest('[data-hzltai]')) return hzlTai();
+  var zh = t.closest('[data-hzhmo]');
+  if (zh) return hzhMo(zh.dataset.hzhmo);
+  if (t.closest('[data-hzhca]')) return hzhDuyetCa();
   if (t.closest('[data-hzlhet]')) { hzlHet = 1; return hzlVe(); }
   var v = t.closest('[data-hngdvcl]');
   if (v) return vclMo(((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]);
@@ -82641,7 +82644,7 @@ function hzlLuc(s) { s = String(s || ''); return s.slice(11, 16) + (s.slice(0, 1
 async function hzlTai() {
   var con = vgbManNay();
   try { hngdZl = await api('vagabond.zalo_gd.cho_man', {}); } catch (e) { hngdZl = { loi: errMsg(e) }; }
-  if (con()) hzlVe();
+  if (con()) { hzlVe(); hzhDo(con); }
 }
 function hzlVe() { var o = document.getElementById('hngdZalo'); if (o) o.innerHTML = hzlKhoi(); }
 function hzlDong(x, i) {
@@ -82664,7 +82667,7 @@ function hzlKhoi() {
   var than = ds.length ? ds.slice(0, hzlHet ? ds.length : HZL_DAU).map(hzlDong).join('') + (con > 0 && !hzlHet ? '<button type="button" class="btn gh" data-hzlhet="1" style="min-height:44px;margin:4px 0 12px!important">' + h('Xem ' + con + ' cuộc nữa') + '</button>' : '')
     : the(z.bat ? 'Không có tin nào đang chờ.' : 'Đang tắt, hệ thống không đọc tin Zalo.');
   return dau + '<div class="card" style="padding:4px 16px">' + hong + than + '<div style="border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:8px;padding-top:8px"><div style="flex:1;min-width:0;font-size:13px;color:var(--ui-text-2,#475467);padding-bottom:8px">' +
-    h(z.bat ? (z.tt && z.tt.luc ? 'Đọc lần cuối ' + hzlLuc(z.tt.luc) : 'Chờ lượt đọc đầu tiên, khoảng một phút') : '') + '</div>' + nut('Cài đặt') + '</div></div>';
+    h(z.bat ? (z.tt && z.tt.luc ? 'Đọc lần cuối ' + hzlLuc(z.tt.luc) : 'Chờ lượt đọc đầu tiên, khoảng một phút') : '') + '</div>' + nut('Cài đặt') + '</div></div>' + hzhKhoi(z);
 }
 function hzlHop(tua, than, chan, bam) {
   var s = hopKhung(tua, '<style>.hzl .btn{width:auto!important;margin:0!important;min-height:44px;flex:1}</style><div class="hzl" style="display:flex;flex-direction:column;gap:12px">' + than + '</div>' + (chan ? '<div class="hzl" style="display:flex;flex-direction:row;gap:8px;margin-top:14px">' + chan + '</div>' : ''), '');
@@ -82674,9 +82677,10 @@ function hzlHop(tua, than, chan, bam) {
 }
 /* Một lời gọi có đổi dữ liệu: khoá nút cho tới khi máy chủ trả lời, xong thì vẽ lại khối. */
 async function hzlGoi(s, ham, dl) {
+  var goc = ham.indexOf('.') < 0 ? 'vagabond.zalo_gd.' : 'vagabond.';
   if (s.ban) return null;
   s.ban = 1; s.box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-  try { return await api('vagabond.zalo_gd.' + ham, dl); }
+  try { return await api(goc + ham, dl); }
   catch (e) { toast(errMsg(e), 6000); return null; }
   finally { s.ban = 0; s.box.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); }
 }
@@ -82735,6 +82739,87 @@ function hzlCai() {
     var t = await hzlGoi(s, 'thu', {});
     if (t) { s.dong(); toast('Đã nối. Một ngày qua có ' + t.so + (+t.du ? ' cuộc chat trở lên' : ' cuộc chat'), 5000); }
   });
+}
+
+/* ===== v1222 Tin hẹn gửi (anh Việt 30/12/2026: "Đã nối là để không phải mở máy mà"). Tấm con của khối Tin Zalo ở trên.
+   Tin soạn sẵn, chủ duyệt đúng chữ, đúng người, đúng giờ đang thấy, máy chủ gửi. Máy chủ: vagabond.zalo_gd_hen. ===== */
+var HZH_CHIP = { 'Chờ duyệt': 'y', 'Đã duyệt': 'g', 'Đang gửi': 'b', 'Chưa rõ': 'r' };
+var hzhKhung = null;
+function hzhDs() { return (hngdZl || {}).hen || []; }
+function hzhSan() { return hzhDs().filter(function (x) { return x.tt === 'Chờ duyệt' && x.k && !x.loi; }); }
+function hzhGon(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function hzhKhoi(z) {
+  var ds = z.hen || [], san = hzhSan().length;
+  if (!ds.length) return '';
+  return hngdTieuDe('Tin hẹn gửi (' + ds.length + ')', 'Duyệt xong máy chủ tự gửi đúng giờ, không cần mở máy tính') + '<div class="card" style="padding:4px 16px">' +
+    (z.bat ? '' : '<div style="font-size:14px;color:#b42318;padding:10px 0">Phần Tin Zalo đang tắt nên không tin nào được gửi.</div>') +
+    ds.map(function (x, i) {
+      return '<div role="button" tabindex="0" data-phim="1" data-hzhmo="' + h(x.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+        '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten || x.nguoi) + '</div>' + ccChip(x.tt, HZH_CHIP[x.tt] || 'y') + '</div>' +
+        '<div style="font-size:14px;color:#344054;overflow-wrap:anywhere">' + h(x.chu.length > 90 ? x.chu.slice(0, 90) + '...' : x.chu) + '</div>' +
+        '<div style="font-size:13px;color:' + (x.loi || !x.k ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(x.loi || (x.k ? 'Gửi lúc ' + hzlLuc(x.hen) : 'Chưa chọn người nhận')) + '</div></div>' +
+        '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
+    }).join('') + (san > 1 && z.bat ? '<button type="button" class="btn" data-hzhca="1" style="min-height:44px;margin:4px 0 12px!important">' + h('Duyệt cả ' + san + ' tin') + '</button>' : '') + '</div>';
+}
+/* Tự chọn người nhận khi tên trùng ĐÚNG một khung chat. Trùng hai khung thì để chủ chọn. */
+async function hzhDo(con) {
+  if (!hzhDs().some(function (x) { return x.tt === 'Chờ duyệt' && !x.k; })) return;
+  try { hzhKhung = await api('vagabond.zalo_gd_hen.khung', {}); } catch (e) { return; }
+  if (!con()) return;
+  hzhDs().forEach(function (x) {
+    if (x.k || x.tt !== 'Chờ duyệt') return;
+    var t = hzhKhung.ds.filter(function (y) { return hzhGon(y.ten) === hzhGon(x.nguoi); });
+    if (t.length === 1 && +hzhKhung.du) { x.k = t[0].k; x.ten = t[0].ten; }
+  });
+  hzlVe();
+}
+function hzhGui(x) { return { ma: x.ma, k: x.k, chu: x.chu, hen: x.hen }; }
+async function hzhDuyetCa() {
+  var ds = hzhSan();
+  if (!ds.length || hzhDuyetCa.ban) return;
+  hzhDuyetCa.ban = 1;
+  try {
+    if (!(await confirmSheet('Duyệt ' + ds.length + ' tin?', ds.map(function (x) { return x.ten + ': ' + hzlLuc(x.hen); }).join('\n') + '\n\nTới giờ máy chủ tự gửi. Trước giờ đó vẫn rút lại được.', 'Duyệt cả ' + ds.length + ' tin'))) return;
+    hngdZl = await api('vagabond.zalo_gd_hen.duyet', { tin: JSON.stringify(ds.map(hzhGui)) }); hzlVe(); toast('Đã duyệt ' + ds.length + ' tin');
+  } catch (e) { toast(errMsg(e), 7000); }
+  finally { hzhDuyetCa.ban = 0; }
+}
+async function hzhChonNguoi(x) {
+  if (!hzhKhung || !hzhKhung.ds.length) {
+    toast('Đang đọc danh sách chat từ Pancake...', 3000);
+    try { hzhKhung = await api('vagabond.zalo_gd_hen.khung', { moi: 1 }); } catch (e) { toast(errMsg(e), 7000); return false; }
+  }
+  if (!hzhKhung.ds.length) { toast('Pancake chưa trả khung chat nào. Thử lại sau ít phút.', 5000); return false; }
+  var k = await hoiChon('Gửi cho ai?', +hzhKhung.du ? '' : 'Danh sách có thể thiếu vì Pancake trả chậm.', hzhKhung.ds.map(function (y) { return { k: y.k, nhan: y.ten, mo_ta: y.nhom ? 'Nhóm chat' : 'Chat riêng' }; }), x.k);
+  var y = k && hzhKhung.ds.filter(function (z) { return z.k === k; })[0];
+  if (!y) return false;
+  x.k = y.k; x.ten = y.ten;
+  return true;
+}
+function hzhMo(ma) {
+  var x = hzhDs().filter(function (y) { return y.ma === ma; })[0];
+  if (!x) return;
+  var sua = x.tt === 'Chờ duyệt' || x.tt === 'Đã duyệt', nhan = 'display:block;font-size:14px;font-weight:700;color:#344054;margin-bottom:6px', o = 'width:100%;box-sizing:border-box;font-size:16px;border:1px solid #d0d5dd;border-radius:12px;';
+  var than = (x.loi ? '<div style="font-size:14px;color:#b42318">' + h(x.loi) + '</div>' : '') + (x.tt === 'Đang gửi' ? '<div style="font-size:14px;color:#344054">Tin đang gửi. Tải lại màn sau một phút.</div>' : '') +
+    '<div><div style="' + nhan + '">Người nhận</div>' + (sua ? '<button type="button" class="btn gh" id="hzhAi" data-hzhai="1" style="width:100%!important;text-align:left">' + h(x.ten || 'Chọn khung chat của ' + x.nguoi) + '</button>' : '<div style="font-size:15px">' + h(x.ten || x.nguoi) + '</div>') + '</div>' +
+    (sua ? '<div><label for="hzhHen" style="' + nhan + '">Gửi lúc</label><input id="hzhHen" type="datetime-local" value="' + h(x.hen.replace(' ', 'T')) + '" style="' + o + 'min-height:44px;padding:0 12px"></div>' +
+      '<div><label for="hzhChu" style="' + nhan + '">Tin gửi, sửa được</label><textarea id="hzhChu" rows="10" style="' + o + 'line-height:1.45;padding:10px 12px">' + h(x.chu) + '</textarea><div style="font-size:13px;color:#475467;margin-top:4px">Cách nhau một dòng trống là thành một tin riêng</div></div>'
+      : '<div style="font-size:15px;color:#101828;white-space:pre-line;overflow-wrap:anywhere;background:#f2f4f7;border-radius:14px;padding:8px 12px">' + h(x.chu) + '</div>');
+  var chan = x.tt === 'Đang gửi' ? '' : '<button type="button" class="btn gh" data-hzhbo="1">' + (sua ? 'Không gửi' : 'Đã kiểm, bỏ tin này') + '</button>' + (sua ? '<button type="button" class="btn" data-hzhduyet="1">' + (x.tt === 'Đã duyệt' ? 'Lưu' : 'Duyệt') + '</button>' : '');
+  var s = hzlHop(x.tt === 'Đã duyệt' ? 'Tin đã duyệt' : 'Tin hẹn gửi', than, chan, async function (e, s) {
+    if (e.target.closest('[data-hzhai]')) {
+      if (await hzhChonNguoi(x)) { document.getElementById('hzhAi').textContent = x.ten; hzlVe(); }
+      return;
+    }
+    var bo = e.target.closest('[data-hzhbo]');
+    if (!bo && !e.target.closest('[data-hzhduyet]')) return;
+    if (!bo && !x.k) return toast('Chọn người nhận trước khi duyệt', 4000);
+    var m = await hzlGoi(s, bo ? 'zalo_gd_hen.bo' : 'zalo_gd_hen.duyet', bo ? { ma: x.ma } : { tin: JSON.stringify([hzhGui(x)]) });
+    if (m) { hngdZl = m; hzlVe(); s.dong(); toast(bo ? 'Đã bỏ tin này' : 'Đã duyệt, tới giờ máy chủ tự gửi'); }
+  });
+  var c = document.getElementById('hzhChu'), g = document.getElementById('hzhHen');
+  if (c) c.oninput = function () { x.chu = c.value; };
+  if (g) g.oninput = g.onchange = function () { x.hen = String(g.value || '').replace('T', ' '); };
 }
 
 /* ==================== v964 Mẫu tin Zalo ====================

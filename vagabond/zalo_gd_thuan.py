@@ -10,6 +10,10 @@ import re
 
 CHO_SOAN, CHO_DUYET, DANG_GUI, CHUA_RO, XONG = "Chờ soạn", "Chờ duyệt", "Đang gửi", "Chưa rõ", "Xong"
 DANG_MO = (CHO_DUYET, DANG_GUI, CHUA_RO)
+# v1222 tin hẹn gửi: thêm hai trạng thái, tin đã duyệt vẫn hiện để rút lại được.
+DA_DUYET, DA_BO = "Đã duyệt", "Đã bỏ"
+HEN_MO = (CHO_DUYET, DA_DUYET, DANG_GUI, CHUA_RO)
+TRAN_DOAN = 15
 # Mức của một cuộc chat: phải quyết (báo điện thoại), nên trả lời, chỉ để biết (không hiện).
 QUYET, TRA_LOI, DE_BIET = "quyet", "tra_loi", "de_biet"
 MUC = (QUYET, TRA_LOI, DE_BIET)
@@ -125,3 +129,25 @@ def kiem_gui(chu):
 	if len(s) > DAI_GUI:
 		return "", "Câu trả lời dài quá %d chữ cái. Rút gọn rồi gửi." % DAI_GUI
 	return s, ""
+
+
+def tach_doan(chu):
+	"""(các đoạn, câu lỗi). Mỗi đoạn cách nhau một dòng trống là một tin Zalo riêng."""
+	s = str(chu).replace("\r\n", "\n") if isinstance(chu, str) else ""
+	ds = [x.strip() for x in re.split(r"\n[ \t]*\n", s) if x.strip()]
+	if not ds:
+		return [], "Chưa có chữ để gửi."
+	if len(ds) > TRAN_DOAN:
+		return [], "Tin dài quá %d đoạn. Gộp bớt lại." % TRAN_DOAN
+	for x in ds:
+		if len(x) > DAI_GUI:
+			return [], "Có đoạn dài quá %d chữ cái. Tách ra bằng một dòng trống." % DAI_GUI
+	return ds, ""
+
+
+def ghep_doan(ds):
+	return "\n\n".join(ds)
+
+
+def gon_ten(s):
+	return re.sub(r"\s+", " ", str(s or "")).strip().lower()

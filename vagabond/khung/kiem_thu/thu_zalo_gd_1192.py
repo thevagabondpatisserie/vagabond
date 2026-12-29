@@ -192,14 +192,14 @@ def _():
 	with _gia(kho):
 		Z.quet()
 	la("lượt sau không báo lại, không gọi AI lại", (len(kho.chuong), kho.viec.count("ai")), (1, 2))
-	dung("mọi đường gửi đều nằm trong gui()", _chi_gui_goi_post())
+	dung("mọi đường gửi đều đi qua _dang()", _chi_gui_goi_post())
 
 
 def _chi_gui_goi_post():
 	cay = ast.parse(open(os.path.join(GOI, "zalo_gd.py"), encoding="utf-8").read())
 	co = [f.name for f in cay.body if isinstance(f, ast.FunctionDef) for n in ast.walk(f) if isinstance(n, ast.Constant) and n.value in ("POST", "reply_inbox")
 		and not any(n in ast.walk(d) for d in f.decorator_list)]
-	return set(co) == {"gui"}
+	return set(co) == {"_dang"}
 
 
 @ca("v1192 người khác: quản trị, giám đốc khác, quản trị đăng nhập hộ đều không thấy, không bấm được, không giành được")

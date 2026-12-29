@@ -1,0 +1,89 @@
+# -*- coding: utf-8 -*-
+"""Bench v1222: tin hẹn gửi từ Zalo của giám đốc chạy THẬT trên Frappe và MariaDB: bảng mới, quyền, mã hoá, duyệt, gửi đúng giờ một lần.
+Người dùng, trang, tin đều do ca tạo; Cài đặt đọc ghi ở bản riêng; Pancake là giả, không gọi ra ngoài."""
+
+import json
+import time
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_to_date, now_datetime
+
+from vagabond import zalo_gd as Z, zalo_gd_hen as H, zalo_gd_thuan as T
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
+
+
+def _nguoi(ten, *vai):
+	u = frappe.get_doc({"doctype": "User", "email": "kt1222-%s@example.test" % frappe.generate_hash(length=8), "first_name": ten, "enabled": 1,
+		"send_welcome_email": 0, "roles": [{"role": v} for v in vai]}).insert(ignore_permissions=True)
+	_DA_TAO.append(("User", u.name))
+	return u.name
+
+
+def _thu(ham):
+	try:
+		ham()
+		return "qua"
+	except frappe.PermissionError:
+		return "chan"
+	except Exception as e:  # noqa: BLE001
+		return "%s: %s" % (type(e).__name__, str(e)[:160])
+
+
+@ca("1222 tin hẹn Zalo giám đốc: vai soạn chỉ thêm bản chờ duyệt, chủ duyệt mới gửi, đúng giờ, đúng một lần; bảng chỉ có bản mã")
+def _():
+	bay = int(time.time())
+	trang, bi_mat = "pzl_6%d" % bay, "noi dung gia rieng"
+	chu, may, qt = _nguoi("Giám Đốc Giả", "Giám đốc"), _nguoi("Máy Soạn Giả", H.VAI_SOAN), _nguoi("Quản Trị Giả", "System Manager", "Giám đốc")
+	hoi = {"id": "pzl_u_%s_%d1" % (trang[4:], bay), "type": "INBOX", "updated_at": "2026-01-01T00:00:00", "customers": [],
+		"from": {"id": "pzl_u_%d1" % bay, "name": "Người Nhận Giả", "is_group": False}}
+	gui = []
+
+	def goi(pt, duong, tok, params=None, than=None, phien="v1", tep=None):
+		if pt == "POST":
+			gui.append((frappe.db.get_value(H.DT, ma, "trang_thai"), hoi["id"] in duong, than["message"]))
+			return {"id": "x"}
+		return {"conversations": [hoi]} if duong.endswith("/conversations") else {"messages": []}
+
+	with nen.singles_rieng(Z.DT) as ban_do, patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+			patch.object(Z.PT, "_goi", goi), patch.object(Z, "_khong_trung_chat_khach", lambda t: None), patch("vagabond.thong_bao.gui", lambda *a, **k: None):
+		try:
+			d = frappe.get_doc(Z.DT)
+			d.name = ban_do[Z.DT]
+			d.update_single(d.get_valid_dict())
+			frappe.set_user(chu)
+			khong_nem("khai và bật", lambda: Z.luu(trang, "ma-gia-1222", 1))
+			c = Z._cd()
+			frappe.set_user(may)
+			hen = str(add_to_date(now_datetime(), minutes=30))[:16]
+			ma = (khong_nem("máy soạn thêm", lambda: H.them("Người Nhận Giả", bi_mat + "\n\nđoạn hai", hen)) or {}).get("ma")
+			la("thêm lại không thành hai", (H.them("Người Nhận Giả", bi_mat + "\n\nđoạn hai", hen).get("ma"), frappe.db.count(H.DT, {"chu": chu})), (ma, 1))
+			for viec, ham in (("khung", H.khung), ("duyệt", lambda: H.duyet("[]")), ("bỏ", lambda: H.bo(ma)), ("đọc dòng", lambda: frappe.get_doc(H.DT, ma).check_permission("read"))):
+				la("máy soạn %s" % viec, _thu(ham), "chan")
+			frappe.set_user(qt)
+			for viec, ham in (("thêm", lambda: H.them("A", "b", hen)), ("duyệt", lambda: H.duyet("[]")), ("Desk", lambda: frappe.get_list(H.DT, limit_page_length=1))):
+				la("quản trị %s" % viec, _thu(ham), "chan")
+			tho = json.dumps(frappe.db.sql("select * from `tab%s` where name = %%s" % H.DT, ma, as_dict=True), ensure_ascii=False, default=str)
+			la("bảng không có chữ trần", (len(tho) > 100, bi_mat in tho, "Người Nhận" in tho), (True, False, False))
+
+			frappe.set_user("Administrator")
+			with patch.object(H, "now_datetime", lambda: add_to_date(now_datetime(), minutes=31)):
+				la("chưa duyệt thì không gửi", (H.gui_den_gio(c), gui), (0, []))
+			frappe.set_user(chu)
+			k = (khong_nem("khung chat", H.khung) or {}).get("ds") or [{}]
+			la("một khung", [x.get("ten") for x in k], ["Người Nhận Giả"])
+			m = khong_nem("duyệt", lambda: H.duyet(json.dumps([{"ma": ma, "k": k[0].get("k"), "chu": bi_mat + "\n\nđoạn sửa", "hen": hen.replace(" ", "T")}]))) or {}
+			la("đã duyệt", [(x["tt"], x["ten"], x["hen"]) for x in m.get("hen") or []], [(T.DA_DUYET, "Người Nhận Giả", hen)])
+			frappe.set_user("Administrator")
+			la("chưa tới giờ", (H.gui_den_gio(c), gui), (0, []))
+			with patch.object(H, "now_datetime", lambda: add_to_date(now_datetime(), minutes=31)):
+				la("tới giờ", H.gui_den_gio(c), 1)
+				la("lượt sau", H.gui_den_gio(c), 0)
+			la("đúng chữ đã duyệt, đúng khung, đã ghi Đang gửi, một lần", gui, [(T.DANG_GUI, True, bi_mat), (T.DANG_GUI, True, "đoạn sửa")])
+			la("xong thì xoá nội dung", tuple(frappe.db.get_value(H.DT, ma, ["trang_thai", "kin"])), (T.XONG, ""))
+			dung("nhớ người nhận, đã mã hoá", str(frappe.db.get_single_value(Z.DT, "danh_ba") or "").startswith("vgbmh1:"))
+		finally:
+			frappe.set_user("Administrator")
+			frappe.db.delete(H.DT, {"chu": chu})
+			frappe.db.sql("delete from `__Auth` where doctype = %s and name = %s and name != %s", (Z.DT, ban_do[Z.DT], Z.DT))
