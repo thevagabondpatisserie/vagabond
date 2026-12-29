@@ -762,7 +762,7 @@ var KB_LOC = (function () {
 		DANG_SUA = null;
 		if (truong === "so_btp" || truong === "so_decor") { luuBTP(ma, gt, truong); return; }
 		API("luu_o", { ngay: NGAY_CHON, ma_hang: ma, truong: truong, gia_tri: gt })
-			.then(function () { return taiLai(); })
+			.then(function (m) { return Promise.resolve(taiLai()).then(function () { if (m && m.dem_lai) bao("Mã " + ma + " có thêm bánh sau lúc đếm. Số đếm cũ đã bỏ, bấm Đếm bánh để đếm lại món này."); }); })
 			.catch(function (e) { bao(loiNguoiDoc(e.message), true); taiLai(); });
 	}
 
@@ -1949,7 +1949,7 @@ window.MON_SAN = (function () {
 		var gt = inp ? inp.value : "";
 		var s = DANG_SUA; DANG_SUA = null;
 		API("luu_o", { diem: DIEM_CHON, ngay: NGAY, ma_hang: s.ma, truong: s.truong, gia_tri: gt })
-			.then(function () { nhacMonSan(); return tai(); })
+			.then(function (m) { nhacMonSan(); return Promise.resolve(tai()).then(function () { if (m && m.dem_lai) bao("Mã " + s.ma + " có thêm bánh sau lúc đếm. Số đếm cũ đã bỏ, bấm Đếm bánh để đếm lại món này."); }); })
 			.catch(function (e) { bao(loiKK(e), true); tai(); });
 	}
 

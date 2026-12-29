@@ -59,6 +59,12 @@ def ban_sau_dem(ban_nay, ban_luc_dem):
 	return max(0, _i(ban_nay) - _i(ban_luc_dem))
 
 
+def dem_da_cu(tang, lech):
+	"""Bánh vào tủ vừa TĂNG (tang) sau lúc đếm mà số đếm thành thiếu (lech, tính theo số mới): lúc đếm chưa có số
+	bánh đó, số đếm cũ không dùng để chốt được nữa, phải đếm lại. Đang dư mà ghi bù cho đủ thì giữ số đếm."""
+	return _i(tang) > 0 and _i(lech) < 0
+
+
 # -------------------------------------------------------- đếm ở tủ Sales
 
 def don_cua_ngay(dons, ma_can, bo_qua):

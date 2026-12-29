@@ -1644,7 +1644,7 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 | Việc | Cách làm |
 |---|---|
 | Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
-| Nhận thêm bánh sau khi đếm | Đếm lại đúng món đó |
+| Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
 | Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó, báo dư là đúng |
 | Món không có trong danh sách | Bấm [[Thêm mã]] ở bảng rồi đếm |
 | Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |

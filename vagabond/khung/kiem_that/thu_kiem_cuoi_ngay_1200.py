@@ -82,6 +82,8 @@ def _quay():
 		dung("lý do lạ bị từ chối", _chan(K.luu_ly_do, q["ma"], ngay, b, "la la"))
 		dung("số sai bị từ chối", _chan(K.luu_dem, q["ma"], ngay, json.dumps([{"ma": a, "so": {"kiem_tay": "-1"}}])))
 		la("số cũ còn nguyên", cint(dong()[a].kiem_tay), 6)
+		kq = kiem_kho.luu_o(q["ma"], ngay, b, "nhap_2", 2)
+		la("v1206 quầy nhận thêm sau lúc đếm: bỏ số đếm cũ", (kq.get("dem_lai"), cint(dong()[b].da_kiem), cint(dong()[b].nhap_2)), (1, 0, 2))
 		kiem_kho.chot(q["ma"], ngay, dong_y_som=1)
 		la("tồn ngày mai", {r.ma_hang: cint(r.ton_dau) for r in frappe.get_doc(kiem_kho.DT, kiem_kho.ten_phieu(q["ma"], mai)).dong if r.ma_hang in (a, b)}.get(a), 3)
 		dung("đã chốt thì không đếm nữa", "đã chốt" in _chan(K.luu_dem, q["ma"], ngay, json.dumps([{"ma": a, "so": {"kiem_tay": 1}}])))
@@ -152,4 +154,9 @@ def _sales():
 		finally:
 			frappe.set_user(truoc)
 		la("số đếm còn nguyên", cint(frappe.db.get_value("Kiem Banh Dong", d.name, "dem_sx")), 5)
+		doc = frappe.get_doc("Kiem Banh Ngay", b.name)
+		doc.dong[0].sx = 9
+		doc.save(ignore_permissions=True)
+		x = frappe.get_doc("Kiem Banh Ngay", b.name).dong[0]
+		la("v1206 bếp làm thêm sau lúc đếm: bỏ số đếm cũ", (cint(x.sx), cint(x.da_dem), cint(x.dem_sx), x.dem_luc), (9, 0, 0, None))
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)

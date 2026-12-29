@@ -96,6 +96,41 @@ def _chuyen():
 	la("không bao giờ âm", [x[1] for x in kiem_banh.chuyen_ton(_dong(da_dem=1, dem_sx=0, da_dat=9), "2026-12-29", 9)], [0, 0, 0])
 
 
+@ca("v1206 bánh vào tủ sau lúc đếm: bỏ số đếm cũ để đếm lại; ghi bù cho món đang dư thì giữ số đếm")
+def _dem_cu():
+	from types import SimpleNamespace as N
+	from vagabond import kiem_cuoi_ngay as K
+
+	class D(dict):
+		__getattr__ = dict.get
+		__setattr__ = dict.__setitem__
+
+		def set(self, k, v):
+			self[k] = v
+
+	def sales(cu, moi, tt="Dang ban"):
+		goc = D(_dong(name="d1", da_dem=1, dem_roi=0, **cu))
+		d = D(goc, **moi)
+		K.bo_dem_cu_sales(D(dong=[d], tinh_trang=tt), N(dong=[goc]))
+		return d.da_dem, [x[1] for x in kiem_banh.chuyen_ton(d, "2026-12-29", 0)][2]
+	la("đếm 5, bếp làm thêm 3: đếm lại, mai 8 chứ không phải 5", sales({"sx": 5, "dem_sx": 5}, {"sx": 8}), (0, 8))
+	la("đếm 8 đang dư 3, ghi bù Bếp làm: giữ số đếm, khớp", sales({"sx": 5, "dem_sx": 8}, {"sx": 8}), (1, 8))
+	la("tồn hôm qua tăng sau lúc đếm cũng đếm lại", sales({"sx": 5, "dem_sx": 5}, {"ton_d1": 2})[0], 0)
+	la("không đổi số vào thì món thiếu vẫn giữ số đếm", sales({"sx": 5, "dem_sx": 4}, {"huy": 0}), (1, 4))
+	la("giảm số vào thì giữ số đếm", sales({"sx": 5, "dem_sx": 4}, {"sx": 3}), (1, 4))
+	la("bảng đã chốt thì để yên", sales({"sx": 5, "dem_sx": 5}, {"sx": 8}, "Da chot")[0], 1)
+
+	def quay(dem, them, **k):
+		r = D(dict({"da_kiem": 1, "kiem_tay": dem, "dem_luc": "x", "nhap_1": 5, "da_ban": 0, "ban_luc_dem": 0}, **k))
+		vao = r.nhap_1
+		r.nhap_2 = them
+		return K.bo_dem_cu_quay(r, vao), r.da_kiem
+	la("quầy: đếm 5, nhận thêm 3", quay(5, 3), (True, 0))
+	la("quầy: đếm 8, ghi bù đợt 3 cái", quay(8, 3), (False, 1))
+	la("quầy: đã bán 2 sau lúc đếm vẫn nhận ra", quay(5, 3, da_ban=2), (True, 0))
+	la("quầy: chưa đếm", quay(0, 3, da_kiem=0), (False, 0))
+
+
 @ca("v1200 các ô phải đếm: một ngày làm một ô, nhiều ngày làm mỗi ngày một ô; đếm 0 vẫn là dấu vết của dòng")
 def _lo():
 	chu = lambda v: str(v)[8:10] + "/" + str(v)[5:7]

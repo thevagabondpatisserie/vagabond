@@ -537,6 +537,7 @@ def luu_o(diem, ngay, ma_hang, truong, gia_tri):
 	doc = _lay_hoac_tao(diem, ngay)
 	if doc.tinh_trang == TT_CHOT:
 		frappe.throw("Ngày này đã chốt sổ, không sửa nữa.")
+	dem_lai = False
 	for r in doc.dong:
 		if r.ma_hang != ma_hang:
 			continue
@@ -552,7 +553,12 @@ def luu_o(diem, ngay, ma_hang, truong, gia_tri):
 		elif truong == "dieu_chinh":
 			r.dieu_chinh = cint(gia_tri)  # cot nay duoc am, do la nghia cua no
 		else:
+			vao = cint(r.ton_dau) + tong_nhap(r)
 			r.set(truong, max(0, cint(gia_tri)))
+			if truong != "hong":
+				from vagabond import kiem_cuoi_ngay
+
+				dem_lai = kiem_cuoi_ngay.bo_dem_cu_quay(r, vao)
 			if truong in O_NHAP and r.get("nguon_nhap"):
 				# Quầy tự sửa ô đang lấy từ Nhận bánh: theo số tay, máy thôi kéo lại.
 				r.nguon_nhap = json.dumps(kiem_cuoi_ngay_thuan.go_noi(
@@ -562,7 +568,7 @@ def luu_o(diem, ngay, ma_hang, truong, gia_tri):
 		_tinh_lai(doc)
 		doc.save(ignore_permissions=True)
 		frappe.db.commit()
-		return _ra_dong([x for x in doc.dong if x.ma_hang == ma_hang][0])
+		return dict(_ra_dong([x for x in doc.dong if x.ma_hang == ma_hang][0]), dem_lai=1 if dem_lai else 0)
 	frappe.throw("Không thấy mã %s trong bảng." % ma_hang)
 
 

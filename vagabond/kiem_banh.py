@@ -1244,6 +1244,7 @@ def luu_o(ngay, ma_hang, truong, gia_tri):
 				ghi_dem_tay(d, truong, so, frappe.session.user, now_datetime())
 			else:
 				d.set(truong, so)
+			da_dem = d.get("da_dem")
 			# Cửa này đã tự ghi nguồn; báo cho lớp doctype khỏi đánh dấu lại.
 			frappe.flags.vgb_ton_da_co_nguon = True
 			try:
@@ -1251,7 +1252,7 @@ def luu_o(ngay, ma_hang, truong, gia_tri):
 			finally:
 				frappe.flags.vgb_ton_da_co_nguon = False
 			frappe.db.commit()
-			return {"ok": 1, "co_the_ban": d.co_the_ban}
+			return {"ok": 1, "co_the_ban": d.co_the_ban, "dem_lai": 1 if da_dem and not d.get("da_dem") else 0}
 	frappe.throw("Khong thay ma hang %s" % ma_hang)
 
 

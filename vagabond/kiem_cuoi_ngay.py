@@ -214,6 +214,31 @@ def ghi_dem_sales(d, so, luc=None):
 	d.ly_do_lech = ""
 
 
+def bo_dem_cu_quay(r, vao_truoc):
+	"""Quầy nhập thêm bánh sau lúc đếm. vao_truoc: tồn đầu cộng các đợt trước lần sửa này. Trả True nếu đã bỏ lần đếm."""
+	from vagabond import kiem_kho
+
+	if not cint(r.get("da_kiem")):
+		return False
+	tang = cint(r.ton_dau) + kiem_kho.tong_nhap(r) - cint(vao_truoc)
+	may = kiem_kho.tinh_co_the_ban(r.ton_dau, kiem_kho.tong_nhap(r), r.da_ban, r.hong, r.dieu_chinh) + kiem_kho.sau_dem(r)
+	if not T.dem_da_cu(tang, cint(r.kiem_tay) - may):
+		return False
+	ghi_dem_quay(r, None)
+	return True
+
+
+def bo_dem_cu_sales(doc, truoc):
+	"""Như trên cho tủ Sales, gọi ở lớp doctype nên mọi đường sửa Bếp làm, ô tồn đều qua. Bảng đã chốt thì để yên."""
+	if getattr(doc, "tinh_trang", None) == "Da chot":
+		return
+	cu = {c.get("name"): c for c in getattr(truoc, "dong", None) or [] if c.get("name")}
+	for d in doc.dong:
+		c = cu.get(d.get("name"))
+		if c is not None and cint(d.get("da_dem")) and T.dem_da_cu(T.vao_tu(d) - T.vao_tu(c), T.lech_sales(d)):
+			ghi_dem_sales(d, None)
+
+
 def _doc_so(v, ma):
 	try:
 		return T.doc_so(v)
@@ -325,9 +350,11 @@ def noi_nhan(doc, nhan=None):
 		so, noi, _hoi = T.noi_dot(so_cu, cu, cua, kiem_kho.O_NHAP)
 		if so == so_cu and noi == cu:
 			continue
+		vao = cint(r.ton_dau) + kiem_kho.tong_nhap(r)
 		for k in kiem_kho.O_NHAP:
 			if so[k] != so_cu[k]:
 				r.set(k, so[k])
+		bo_dem_cu_quay(r, vao)
 		r.nguon_nhap = json.dumps(noi)
 		r.theo_doi, doi = 1, True
 	return doi

@@ -401,6 +401,11 @@ if (require.main === module) (async function () {
   i9.g.open = function () { return chan9 ? null : { document: { open: function () {}, write: function (x) { to9 += x; }, close: function () {} } }; };
   var ma9 = function () { return Object.keys(i9.g.sdd.chon.ds).map(function (k) { return k.split(':')[1]; }).sort().join(','); };
   la('v1200 chọn sẵn mọi đơn trừ đơn huỷ', ma9(), 'A1,A2,A3,B1,C1,D1,D2,E1,F1,S1');
+  var nut9 = function () { return i9.tl.getElementById('sddChot').textContent; }, o9 = i9.tl.getElementById('sddDsTim');
+  o9.value = 'A1'; o9.dispatchEvent(dg.suKien('input', {}, o9)); await nghi();
+  la('v1206 gõ ô tìm: chỉ chọn đơn đang thấy, nút đếm theo', [ma9(), /1 đơn/.test(nut9())], ['A1', true]);
+  o9.value = ''; o9.dispatchEvent(dg.suKien('input', {}, o9)); await nghi();
+  la('v1206 xoá ô tìm: chọn lại đủ', ma9(), 'A1,A2,A3,B1,C1,D1,D2,E1,F1,S1');
   await i9.g.sddXongChon();
   la('v1200 trình duyệt chặn cửa sổ in: báo, phần đã chọn còn nguyên', [/chặn cửa sổ in/.test(i9.toast.pop()), !!i9.g.sdd.chon], [true, true]);
   await i9.bam(i9.the('A1')); chan9 = false;

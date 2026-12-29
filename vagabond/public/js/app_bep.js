@@ -87478,11 +87478,13 @@ async function scrSoDonDatTruoc() {
   if (!kq.don_ve_erp) sdd.yc = '';
   var theoTt = locTt.filter(function (r) { return locKhop(sdd.tt, r.o || [r.nhom]); });
   var loc = theoTt.filter(function (r) { return locKhop(sdd.yc, sddYcKhoa(r)); });
-  /* In danh sách món: vào là chọn sẵn cả danh sách đang xem, đổi bộ lọc thì chọn lại theo. Người dùng đã tự bấm chọn thì giữ đúng ý họ. */
-  if (chonDe && chonDe.de === 'mon' && !chonDe.tay) {
+  /* In danh sách món: vào là chọn sẵn đúng các đơn đang thấy, đổi bộ lọc hay ô tìm thì chọn lại theo. Người dùng đã tự bấm chọn thì giữ đúng ý họ. */
+  var chonSan = function () {
+    if (!chonDe || sdd.chon !== chonDe || chonDe.de !== 'mon' || chonDe.tay) return;
     chonDe.ds = {};
-    sddChonDuoc(loc).forEach(function (r) { chonDe.ds[r.khoa] = 1; });
-  }
+    sddChonDuoc(loc.filter(function (r) { return sddKhop(r, sdd.tim); })).forEach(function (r) { chonDe.ds[r.khoa] = 1; });
+  };
+  chonSan();
   var demLen = { tat_ca: theoKhach.length };
   SDD_LEN.forEach(function (x) { demLen[x.k] = theoKhach.filter(function (r) { return sddTrongLen(r, x.k, homNay); }).length; });
   var demGio = dsDemTheo(theoNguoi, function (r) { return r.gio; });
@@ -87576,7 +87578,13 @@ async function scrSoDonDatTruoc() {
   if (cho && sddRong() && !cho.firstChild && sddConLam(locTt).length) {
     cho.innerHTML = '<div data-sddcho><div style="font-size:14px;color:#475467;line-height:1.5;margin-bottom:12px">Bấm một đơn bên trái để xem giao hàng, món và tiền ở đây.</div>' + sddBangMon(locTt) + '</div>';
   }
-  var veDs = function () { var d = document.getElementById('sddDs'); if (d) d.innerHTML = sddVeDs(loc, kq); sddTimXa(veDs); };
+  var veDs = function () {
+    var d = document.getElementById('sddDs'), n = document.getElementById('sddChot');
+    chonSan();
+    if (d) d.innerHTML = sddVeDs(loc, kq);
+    if (n && sdd.chon) n.textContent = sddNutChon();
+    sddTimXa(veDs);
+  };
   sddTimXa(veDs);
   than.addEventListener('click', async function (e) {
     if (e.target.closest('#sddCt')) return;
@@ -87597,14 +87605,13 @@ async function scrSoDonDatTruoc() {
     var tc = e.target.closest('[data-sddtatca]');
     if (tc && sdd.chon) {
       sddBamTatCa(loc.filter(function (x) { return sddKhop(x, sdd.tim); }), tc.getAttribute('data-sddtatca') === '1'); veDs();
-      var nt = document.getElementById('sddChot'); if (nt) nt.textContent = sddNutChon();
       return;
     }
     var t = e.target.closest('[data-sddthe]'), viec = e.target.closest('[data-sddviec]');
     if (t) {
       var r = (sdd.chon ? loc : goc).filter(function (x) { return x.khoa === t.getAttribute('data-sddthe'); })[0];
       if (!r) return;
-      if (sdd.chon) { sddBamChon(r); veDs(); var nc = document.getElementById('sddChot'); if (nc) nc.textContent = sddNutChon(); return; }
+      if (sdd.chon) { sddBamChon(r); veDs(); return; }
       if (viec) return sddLam(r, viec.getAttribute('data-sddviec'));
       if (!sddRong()) return sddXem(r, kq);
       if (sdd.mo === r.khoa && sdd.ov && sdd.ov.isConnected) return;
