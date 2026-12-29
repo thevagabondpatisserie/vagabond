@@ -295,10 +295,14 @@ def _thu_kho_dem_mu():
 	except frappe.ValidationError:
 		frappe.clear_messages()
 	la("chưa đổi gì", (frappe.db.get_value("Phieu Kiem Ke", p.name, "trang_thai"), _ton(m, kho)), ("Đang kiểm", 150))
-	# Bench không commit thật, nên chạy việc sau commit ngay lúc hook xếp.
-	with patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd-1185@vi-du.vn"}), patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)), \
-			patch.object(frappe.db.after_commit, "add", lambda f: f()):
+	# Bench không commit thật: chốt xong tự chạy đúng việc phiếu này vừa xếp sau commit, không đụng việc của ca khác.
+	cu = list(frappe.db.after_commit._functions)
+	with patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd-1185@vi-du.vn"}), patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)):
 		kq = khong_nem("chốt", lambda: _chot(p.name))
+		la("chưa commit thì chưa kêu", gui, [])
+		for f in [f for f in list(frappe.db.after_commit._functions) if f not in cu and f.__module__ == kiem_ke.__name__]:
+			frappe.db.after_commit._functions.remove(f)
+			f()
 	la("vào sổ theo số đếm", ((kq or {}).get("da_ghi"), _ton(m, kho), frappe.session.user), (1, 120, truoc))
 	la("một chuông", [x[:2] for x in gui], [("gd-1185@vi-du.vn", "Đếm lệch 1 món")])
 	dung("nêu số lệch: %s" % gui, bool(gui) and "máy 150, đếm 120, lệch -30" in gui[0][2])
