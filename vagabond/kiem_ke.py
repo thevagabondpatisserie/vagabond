@@ -901,6 +901,8 @@ def _ghi_so(name, phieu, tu_dong=False):
 		sr.set_posting_time = 1
 		sr.set_warehouse = doc.kho
 		sr.expense_account = vao.get("expense_account")
+		if tu_dong:
+			sr.vgb_tk_thua = vao.get("tk_thua")
 		sr.cost_center = vao.get("cost_center")
 		for r in dong:
 			g = gia.get(r.item_code) or {}
@@ -954,7 +956,7 @@ def _nop_dieu_chinh(sr, tu_dong):
 #
 # Anh Viet 26/12/2026: phieu kiem ke hang ngay khong cho ke toan duyet nua.
 # Duong ghi so DUNG CHUNG `_ghi_so` voi man Ghi so: cung moc bep chot, cung
-# luat gia von (gia_von_kiem_ke), cung tai khoan ke toan chon lan truoc. Chi
+# luat gia von (gia_von_kiem_ke). Tai khoan: hach_toan_kiem_ke. Chi
 # khi may KHONG ghi duoc (mon chua co gia von, chua khai tai khoan, so kho bi
 # khoa) phieu moi nam lai "Cho duyet" kem ly do cho ke toan xu.
 
@@ -964,16 +966,15 @@ SO_NGAY_THU_LAI = 2
 def _vao_tu_dong(kho):
 	"""Phần quản lý vẫn chọn trên màn Ghi sổ, máy điền thay. Giá vốn để trống
 	cho hook gia_von_kiem_ke.dien_gia tra theo đúng mốc."""
+	from vagabond import hach_toan_kiem_ke
+
 	cong_ty = frappe.db.get_value("Warehouse", kho, "company")
-	goi_y = _tk_goi_y(kho, 0)
-	tk = goi_y["tk"]
-	# Chi tai khoan KE TOAN da chon; mac dinh cua cong ty chua ai xac nhan cho
-	# kiem ke thi phieu cho ke toan chon mot lan (Codex #1058).
-	if not tk or goi_y["nguon"] == "mac_dinh" or frappe.db.get_value("Account", tk, "account_type") == "Temporary":
-		frappe.throw("Chưa có tài khoản chênh lệch kiểm kê cho kho này. Kế toán ghi sổ phiếu này một lần, lần sau máy tự dùng tài khoản đó.")
+	# Anh Viet 29/12/2026: hang thieu vao 1381, hang thua vao 3381, khong theo tai khoan nguoi ta chon lan truoc.
+	thieu, thua = hach_toan_kiem_ke.tai_khoan(cong_ty)
 	return {
 		"purpose": "Stock Reconciliation",
-		"expense_account": tk,
+		"expense_account": thieu,
+		"tk_thua": thua,
 		"cost_center": frappe.db.get_value("Company", cong_ty, "cost_center"),
 		"items": [],
 	}

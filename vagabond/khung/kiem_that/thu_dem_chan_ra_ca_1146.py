@@ -55,7 +55,7 @@ def _chan_ra():
 	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "_ip", lambda: ip), patch.object(cc, "toi", lambda: ho), \
 			patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())), patch.object(cv, "cai_dat", lambda: cvc), \
 			patch.object(viec_tu_dong, "bat", lambda ma: True), patch.object(kiem_ke, "kho_dem_ngay", lambda: [kho]), \
-			patch.object(kiem_ke, "la_kho_bep_dem", lambda t: t == kho), patch.object(kiem_ke, "_doc_nho", lambda: {"chung": tk}), \
+			patch.object(kiem_ke, "la_kho_bep_dem", lambda t: t == kho), patch("vagabond.hach_toan_kiem_ke.tai_khoan", lambda cty: (tk, tk)), \
 			patch.object(kiem_ke, "kho_dem_cua_phong", lambda p, ds: ds[0] if p == bp else None):
 		a = cc._xep_them(nay, "sang-kt", nv[0], "d-kt")["ma"]
 		nen._DA_TAO.append((cc.DT_LICH, a))

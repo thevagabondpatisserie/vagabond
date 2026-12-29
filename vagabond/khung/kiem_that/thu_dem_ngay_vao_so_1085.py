@@ -18,6 +18,7 @@ from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
 from vagabond.khung.kiem_that.tat_lo_545 import _phieu, _ton
 from vagabond.khung.kiem_that.thu_kho_dich_512 import _mon
+from vagabond.khung.kiem_that.thu_quy_tien_mat_628 import _tk
 
 
 def _nguoi_bep():
@@ -56,16 +57,28 @@ def _soi_loi():
 		yield
 
 
-def _tk_thu():
-	return frappe.db.get_value("Company", cong_ty(), "stock_adjustment_account")
+def _hai_tk():
+	"""(hàng thiếu, hàng thừa)."""
+	return _tk(cong_ty(), "1381", "Asset"), _tk(cong_ty(), "3381", "Liability")
 
 
-def _chot(ten, da_chon=True, **k):
+def _rong(phieu):
+	"""{tài khoản: Nợ trừ Có} của một phiếu điều chỉnh."""
+	ra = {}
+	for g in frappe.get_all("GL Entry", filters={"voucher_type": "Stock Reconciliation", "voucher_no": phieu, "is_cancelled": 0},
+			fields=["account", "debit", "credit"], limit_page_length=0):
+		ra[g.account] = round(ra.get(g.account, 0) + flt(g.debit) - flt(g.credit), 2)
+	return ra
+
+
+def _chot(ten, hai=None, co_tk=True, **k):
 	"""Người bếp bấm Chốt phiếu, quyền thật của vai. Kho thử mang tên của ca nên
-	khai là kho bếp trong lúc chạy. `da_chon`: kế toán đã từng chọn tài khoản."""
+	khai là kho bếp trong lúc chạy. `hai`: (1381, 3381) thử của ca;
+	`co_tk`: hệ thống tài khoản có hai tài khoản đó."""
 	truoc = frappe.session.user
-	nho = {"chung": _tk_thu()} if da_chon else {}
-	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True), patch.object(kiem_ke, "_doc_nho", lambda: nho), _soi_loi():
+	hai = dict(zip(("1381", "3381"), hai or _hai_tk())) if co_tk else {}
+	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True), \
+			patch("vagabond.but_toan._tim_tk", lambda so, cty=None: {"name": hai[so]} if so in hai else None), _soi_loi():
 		frappe.set_user(_nguoi_bep())
 		try:
 			kq = kiem_ke.chot_dem_hang_ngay(ten, **k)
@@ -99,7 +112,8 @@ def _vao_so_ngay():
 	p.items[3].so_luong, p.items[3].da_dem = 100, 1
 	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
 		p.save(ignore_permissions=True)
-	kq = khong_nem("chốt phiếu", lambda: _chot(p.name))
+	thieu_tk, thua_tk = hai = _hai_tk()
+	kq = khong_nem("chốt phiếu", lambda: _chot(p.name, hai))
 	if not kq or not kq.get("name"):
 		dung("vào sổ được: %s" % kq, False)
 		return
@@ -110,17 +124,21 @@ def _vao_so_ngay():
 	la("phiếu đã ghi sổ, nối phiếu điều chỉnh", (p.trang_thai, p.stock_reconciliation), ("Đã ghi sổ", kq.get("name")))
 	la("tồn theo số đếm, món khớp sổ giữ nguyên", [_ton(m, kho) for m in (thieu, thua, het, chua)], [90, 130, 0, 100])
 	la("đơn giá không bị kéo lệch", [flt(frappe.db.get_value("Bin", {"item_code": m, "warehouse": kho}, "valuation_rate")) for m in (thieu, thua)], [400, 200])
-	# Thiếu 10 x 400 + hết 100 x 100 - thừa 30 x 200 = thiếu ròng 8.000 đ
-	tk = _tk_thu()
-	gl = frappe.get_all("GL Entry", filters={"voucher_type": "Stock Reconciliation", "voucher_no": kq["name"], "is_cancelled": 0},
-		fields=["account", "debit", "credit"])
-	rong = {}
-	for g in gl:
-		rong[g.account] = rong.get(g.account, 0) + flt(g.debit) - flt(g.credit)
-	la("Nợ tài khoản chênh lệch 8.000", round(rong.pop(tk, 0)), 8000)
-	la("Có đúng một tài khoản kho 8.000", [round(v) for v in rong.values()], [-8000])
-	dung("đối ứng là tài khoản kho", all(frappe.db.get_value("Account", a, "account_type") == "Stock" for a in rong))
-	lai = _chot(p.name)
+	# Thiếu 10 x 400 + hết 100 x 100 = Nợ 1381 14.000 đ. Thừa 30 x 200 = Có 3381 6.000 đ. Không bù trừ vào nhau.
+
+	def soi(ten):
+		so = _rong(kq["name"])
+		la(ten + ": Nợ hàng thiếu 14.000, Có hàng thừa 6.000", (so.pop(thieu_tk, 0), so.pop(thua_tk, 0)), (14000, -6000))
+		la(ten + ": Có đúng một tài khoản kho 8.000", list(so.values()), [-8000])
+		dung(ten + ": đối ứng là tài khoản kho", all(frappe.db.get_value("Account", a, "account_type") == "Stock" for a in so))
+	soi("chốt")
+	# Tính lại bút toán như lúc lõi chạy repost giá vốn: vẫn chia đúng hai tài khoản.
+	from erpnext.accounts.utils import _delete_accounting_ledger_entries
+	sr = frappe.get_doc("Stock Reconciliation", kq["name"])
+	_delete_accounting_ledger_entries("Stock Reconciliation", sr.name)
+	sr.make_gl_entries(gl_entries=sr.get_gl_entries(), from_repost=True)
+	soi("tính lại giá vốn")
+	lai = _chot(p.name, hai)
 	la("bấm lại không sinh phiếu thứ hai", (lai.get("name"), frappe.db.count("Stock Reconciliation Item", {"item_code": thieu, "docstatus": 1})), (kq["name"], 1))
 
 
@@ -133,6 +151,7 @@ def _kho_tong():
 	m = _mon("NVLT-KT1085G")
 	khong_nem("nhập", lambda: _phieu(cty, kho, m, 100, "Material Receipt", 300))
 	time.sleep(1.2)
+	hai = dict(zip(("1381", "3381"), _hai_tk()))
 	nguoi, truoc = _nguoi_bep(), frappe.session.user
 	# Ô "kho phụ trách" là Custom Field tạo trên site thật, bench cài mới chưa có:
 	# có ô thì ghi và đọc ô thật, chưa có thì thay đúng hàm đọc ô đó.
@@ -146,7 +165,7 @@ def _kho_tong():
 
 	def lam(viec):
 		"""Kho thử đóng vai Kho tổng; quyền đọc thật từ hồ sơ người dùng thử."""
-		with patch.object(kho_san_xuat, "KHO_GOC", kho), patch.object(kiem_ke, "_doc_nho", lambda: {"chung": _tk_thu()}), \
+		with patch.object(kho_san_xuat, "KHO_GOC", kho), patch("vagabond.but_toan._tim_tk", lambda so, cty=None: {"name": hai[so]}), \
 				patch.object(viec_can_lam, "_kho_cua", doc_giu), _soi_loi():
 			frappe.set_user(nguoi)
 			try:
@@ -245,8 +264,8 @@ def _khong_ghi_duoc():
 		m.save(ignore_permissions=True)
 		la("dấu máy chia còn sau khi lưu", int(frappe.db.get_value("Phieu Kiem Ke", m.name, "vgb_may_chia") or 0), int(may_chia))
 	p = _phieu_dem(kho, [(co, 80, 1)])
-	kq = khong_nem("chốt khi kế toán chưa chọn tài khoản", lambda: _chot(p.name, da_chon=False))
-	la("chờ kế toán chọn tài khoản", ((kq or {}).get("da_ghi"), "tài khoản chênh lệch" in str((kq or {}).get("ly_do")), _ton(co, kho)), (0, True, 100))
+	kq = khong_nem("chốt khi chưa có tài khoản 1381", lambda: _chot(p.name, co_tk=False))
+	la("chờ kế toán", ((kq or {}).get("da_ghi"), "tài khoản 1381" in str((kq or {}).get("ly_do")), _ton(co, kho)), (0, True, 100))
 	# Lập tay, gõ ghi chú giống phiếu máy chia và gửi kèm dấu: máy chủ xoá dấu.
 	gia = _phieu_dem(kho, [(co, 80, 1)], may_chia=0)
 	gia.reload()
