@@ -7,7 +7,8 @@ const cho=async()=>{for(let i=0;i<6;i++)await new Promise(r=>setImmediate(r));};
 (async()=>{
  const cc=(du,xem)=>({du,can_xem:xem||[],muc:[]});
  const don=(n,o)=>Object.assign({name:n,grand_total:100000,chang:'cho_duyet',customer_name:'Khách '+n,vgb_tang_duyet:'Chờ duyệt'},o);
- let DS=[don('T1',{chung_cu:cc(1)}),don('T2',{chung_cu:cc(0,['Giá chưa xác minh','Người nhận đã được tặng'])}),don('T3',{chang:'chua_khai'}),
+ let DS=[don('T1',{chung_cu:cc(1)}),don('T2',{chung_cu:cc(0,['Giá chưa xác minh','Người nhận đã được tặng'])}),don('T3',{chang:'chua_khai',con_thieu:['ly_do']}),
+  don('T5',{chang:'chua_khai',con_thieu:[]}),
   don('T4',{chang:'hoan_tat',da_ghi_so:1,vgb_tang_duyet:'Đã duyệt'})];
  let goi=[],giuCt=null,duyetDuoc=1,hong=0;
  const CT={mon:[{item_code:'B1',item_name:'Bánh giả',qty:2,amount:100000,anh:'/files/gia.jpg'}],chung_cu:cc(1)};
@@ -27,6 +28,10 @@ const cho=async()=>{for(let i=0;i<6;i++)await new Promise(r=>setImmediate(r));};
  assert.strictEqual(nut('data-dtgok','T1').length,1,'nút Duyệt có sẵn khi chưa mở đơn');
  assert.strictEqual(nut('data-dtgtc','T2').length,1,'nút Từ chối có sẵn');
  assert.strictEqual(nut('data-dtgok','T3').length,0,'đơn chưa khai xong không có nút Duyệt');
+ assert.strictEqual(nut('data-dtgnhac','T3').length,1,'đơn thiếu lý do thì nhắc người lập');
+ // Đơn khai đủ, chỉ chưa chọn quản lý: máy chủ cho giám đốc duyệt nên thẻ thu gọn và thẻ mở phải cùng có nút Duyệt.
+ const t5=()=>[nut('data-dtgok','T5').length,nut('data-dtgnhac','T5').length,than().includes('chưa chọn quản lý')];
+ assert.deepStrictEqual(t5(),[1,0,true],'thu gọn');await bam(the('T5'));assert.deepStrictEqual(t5(),[1,0,true],'mở ra');await bam(the('T5'));goi=[['ds_',{}]];
  assert.strictEqual(nut('data-dtgok','T4').length+nut('data-dtgtc','T4').length,0,'đơn đã ghi sổ không có nút quyết');
  assert(than().includes('Đề xuất duyệt')&&than().includes('Đề xuất xem lại'));
 

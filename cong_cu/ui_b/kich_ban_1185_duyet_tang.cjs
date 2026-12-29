@@ -13,7 +13,8 @@ var DS = [
   don(3, { grand_total: 2450000, nhan_loai: 'Đền bù sự cố', vgb_tang_ly_do: 'Bánh hỏng, sai mẫu: Khách Giả 3', cho_lau: 1, cho_ngay: 3,
     chung_cu: { du: 0, muc: [], can_xem: ['Khách đã trả 200.000 đ cho đơn này', '2.450.000 đ, trên mức 2.000.000 đ một đơn', 'Đền bù mà chưa có ảnh chứng minh', 'Giá chưa xác minh: Bánh Thử'] } }),
   don(4, { chang: 'cho_quan_ly', vgb_tang_ql_ten: 'Quản lý Giả', vgb_tang_ql_tt: 'Chờ quản lý', chung_cu: { du: 0, muc: [], can_xem: ['Chưa có quản lý nào duyệt cho giao'] } }),
-  don(5, { chang: 'chua_khai', vgb_tang_ly_do: '', nhan_loai: '', chung_cu: { du: 0, muc: [], can_xem: ['Chưa ghi lý do tặng'] } }),
+  don(5, { chang: 'chua_khai', con_thieu: ['ly_do'], vgb_tang_ly_do: '', nhan_loai: '', chung_cu: { du: 0, muc: [], can_xem: ['Chưa ghi lý do tặng'] } }),
+  don(7, { chang: 'chua_khai', con_thieu: [], chung_cu: { du: 0, muc: [], can_xem: ['Chưa có quản lý nào duyệt cho giao'] } }),
   don(6, { chang: 'hoan_tat', vgb_tang_duyet: 'Đã duyệt', da_ghi_so: 1 })
 ];
 var DS_TRA = { message: { dong: DS, duyet_duoc: 1, tien_cho: 3930000, tien_cho_ql: 350000, tien_duyet: 0, tong_dong: 6,
@@ -37,5 +38,6 @@ module.exports = [
   { ten: 'tang-chon', cho: '.gwrap', du_lieu: du_lieu, mo: async function (t) { await mo(t); await t.click('[data-dtgtat]'); await t.waitForTimeout(200); await cuon(t, '[data-dtgtat]'); } },
   { ten: 'tang-dau', cho: '.gwrap', du_lieu: du_lieu, mo: mo },
   { ten: 'tang-can-xem', cho: '.gwrap', du_lieu: du_lieu, mo: async function (t) { await mo(t); await cuon(t, '[data-dtgm="HDB-GIA-002"]'); } },
+  { ten: 'tang-chua-khai', cho: '.gwrap', du_lieu: du_lieu, mo: async function (t) { await mo(t); await cuon(t, '[data-dtgm="HDB-GIA-005"]'); } },
   { ten: 'tang-mo-don', cho: '.gwrap', du_lieu: du_lieu, mo: async function (t) { await mo(t); await t.click('[data-dtgm="HDB-GIA-003"]'); await t.waitForTimeout(400); await cuon(t, '[data-dtgm="HDB-GIA-003"]'); } }
 ];

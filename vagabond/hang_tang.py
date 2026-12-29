@@ -752,9 +752,11 @@ def dem_anh(ten):
 
 
 def gan_chua_khai(dong):
-	"""Gắn `chua_khai` và `chang_tang` cho các dòng đơn tặng. MỘT nguồn cho màn duyệt, số chờ duyệt, việc cần
+	"""Gắn `chua_khai`, `con_thieu` và `chang_tang` cho các dòng đơn tặng. MỘT nguồn cho màn duyệt, số chờ duyệt, việc cần
 	làm, màn Đơn còn treo và tin 23:55. Dòng cần đủ các ô thieu_gi, chua_khai_xong đọc. Chỉ đếm ảnh của đơn
-	thuộc loại bắt buộc ảnh; đọc ảnh hỏng thì không báo oan là thiếu ảnh."""
+	thuộc loại bắt buộc ảnh; đọc ảnh hỏng thì không báo oan là thiếu ảnh.
+	`con_thieu` là các ô thiếu làm `duyet` từ chối: đơn chưa chọn quản lý vẫn là chua_khai nhưng con_thieu rỗng, Giám
+	đốc duyệt được (bench #1190: thẻ thu gọn lẫn hai điều này nên mất nút Duyệt)."""
 	can = [d.get("name") for d in dong if not _so(d.get("docstatus")) and can_anh(d.get("vgb_tang_loai"))]
 	try:
 		anh = dem_anh(can)
@@ -762,6 +764,7 @@ def gan_chua_khai(dong):
 		frappe.log_error(frappe.get_traceback(), "hang_tang: dem anh don tang")
 		anh = {}
 	for d in dong:
+		d["con_thieu"] = thieu_gi(d, so_anh=anh.get(d.get("name")))
 		d["chua_khai"] = 1 if chua_khai_xong(d, so_anh=anh.get(d.get("name"))) else 0
 		d["chang_tang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"), d["chua_khai"])
 	return dong

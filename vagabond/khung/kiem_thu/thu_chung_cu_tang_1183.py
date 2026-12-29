@@ -208,6 +208,21 @@ def _anh_mon_1185():
 		la("vẫn đủ món", [(m["qty"], m["anh"]) for m in ht._gan_anh_mon(mon)], [(1, ""), (2, ""), (3, "")])
 
 
+@ca("v1185 con_thieu khớp đúng điều kiện máy chủ từ chối duyệt; chưa chọn quản lý là chưa khai xong nhưng không thiếu ô nào")
+def _con_thieu_1185():
+	L = next(k for k in ht.NHAN_LOAI if not ht.can_anh(k))
+	A = next(iter(ht.LOAI_CAN_ANH))
+
+	def to(ten, **k):
+		return dict({"name": ten, "docstatus": 0, "vgb_tang_ly_do": "Tặng khách thử bánh", "vgb_tang_loai": L,
+			"vgb_tang_duyet": "Chờ duyệt", "vgb_tang_ql_tt": ht.QL_CHO, "vgb_tang_ql": "ql@vagabond.test"}, **k)
+	ds = [to("DU"), to("KHONG_QL", vgb_tang_ql=""), to("LY_DO", vgb_tang_ly_do=""), to("ANH", vgb_tang_loai=A), to("CO_ANH", vgb_tang_loai=A)]
+	with patch.object(ht, "dem_anh", lambda can: {t: (1 if t == "CO_ANH" else 0) for t in can}):
+		ht.gan_chua_khai(ds)
+	la("từng đơn", [(d["name"], d["chua_khai"], d["con_thieu"]) for d in ds],
+		[("DU", 0, []), ("KHONG_QL", 1, []), ("LY_DO", 1, ["ly_do"]), ("ANH", 1, ["anh"]), ("CO_ANH", 0, [])])
+
+
 @ca("v1185 ô số ở đầu màn: số đơn và số tiền cùng phạm vi, lọc một chặng không làm tiền chặng khác về 0, vẫn theo điểm và loại")
 def _o_so_1185():
 	def hang(ten, chang, tien, diem, loai):

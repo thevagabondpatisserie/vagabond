@@ -68460,7 +68460,7 @@ function dtgVe() {
       (mo ? dtgThan(r, kq) : '') +
       /* v1185 (anh Việt 29/12/2026: "sao cứ phải nhấn 2 lần thì nó mới ra cái chỗ để duyệt"): nút quyết nằm ngay trên
          thẻ, không phải mở đơn mới thấy. Mở đơn thì nút xuống cuối phần chi tiết (dtgThan), không vẽ hai lần. */
-      (mo ? '' : dtgNut(r, kq, r.chang === 'chua_khai' ? ['chua_khai'] : [])) +
+      (mo ? '' : dtgNut(r, kq, r.con_thieu || [])) +
       '<button type="button" data-dtgm="' + h(r.name) + '" aria-expanded="' + mo + '" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:4px 0 -8px;border:0;' +
       'background:transparent;font-family:inherit;font-size:15px;font-weight:600;color:var(--ui-robin-text,#0A7186);cursor:pointer">' + (mo ? 'Thu gọn' : 'Xem từng món') + '</button>' +
       '</div></div>';
@@ -68616,6 +68616,10 @@ function dtgNut(r, kq, thieu) {
   if (r.chang === 'cho_quan_ly' && kq.duyet_duoc) {
     s += '<div style="margin-top:10px;font-size:13px;line-height:1.45;color:#9C4A08">Đơn còn chờ ' + h(r.vgb_tang_ql_ten || 'quản lý') +
       ' duyệt tại quầy. Giám đốc duyệt đơn thì tính luôn bước quản lý.</div>';
+  }
+  if (r.chang === 'chua_khai' && kq.duyet_duoc && !thieu.length) {
+    s += '<div style="margin-top:10px;font-size:13px;line-height:1.45;color:#9C4A08">Người lập chưa chọn quản lý để xin duyệt. ' +
+      'Giám đốc duyệt đơn thì tính luôn bước quản lý.</div>';
   }
   if (r.chang === 'cho_quan_ly' && !kq.duyet_duoc) {
     /* v838: bậc quản lý. Người được xin thấy hai nút; người khác chỉ thấy đang chờ ai. */
