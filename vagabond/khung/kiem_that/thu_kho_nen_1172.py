@@ -234,7 +234,7 @@ def _huy_ngay():
 	co = next(k for k in gl if k != no)
 	la("Có đúng tài khoản loại kho, Nợ loại chi phí", (frappe.db.get_value("Account", co, "account_type"), frappe.db.get_value("Account", no, "root_type")), ("Stock", "Expense"))
 	from vagabond import tai_chinh
-	bang = [x for x in tai_chinh.dong_huy(nowdate(), nowdate()) if x["phieu"] == h["name"]]
+	bang = tai_chinh.dong_huy(nowdate(), nowdate(), phieu=[h["name"]])
 	la("bảng hàng huỷ", [(x["kho"], x["ma"], flt(x["sl"]), round(flt(x["tien"]), 2)) for x in bang], [(kho, ma, 4.0, round(-sle, 2))])
 
 

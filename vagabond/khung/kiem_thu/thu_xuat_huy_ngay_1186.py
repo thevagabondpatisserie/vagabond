@@ -113,6 +113,13 @@ def _mot_nguon():
 	ds = [_d("P1", "K1", "Khác", "A", 1, 100), _d("P2", "K1", "Khác", "B", 1, 50), _d("P2", "K2", "Khác", "B", 1, 7)]
 	with patch.object(tc, "dong_huy", lambda tu, den: ds), patch.object(fr.db, "sql", lambda *a, **k: [], create=True):
 		la("cộng theo kho", tc._hao_hut_so("2026-12-01", "2026-12-31")[2], {"K1": 150.0, "K2": 7.0})
+	cau = []
+	with patch.object(fr.db, "sql", lambda q, gt=None, **k: cau.append((q.count("%s"), "e.name in %s" in q, gt)) or [], create=True):
+		for p in (None, ["P1", "P2"], []):
+			tc.dong_huy("2026-12-01", "2026-12-31", phieu=p)
+	la("bản tin đọc mọi phiếu; ca bench lọc đúng phiếu ngay trong câu đọc, danh sách rỗng thì không đọc phiếu nào", cau, [
+		(2, False, ("2026-12-01", "2026-12-31")), (3, True, ("2026-12-01", "2026-12-31", ("P1", "P2"))),
+		(3, True, ("2026-12-01", "2026-12-31", ("",)))])
 
 
 @ca("v1186 màn Xuất huỷ: không còn phiếu chờ thì mở tab Đã ghi sổ; nút lưu hỏi lại kho, món trước khi trừ, không đồng ý thì không gửi")

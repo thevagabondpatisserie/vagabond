@@ -1023,13 +1023,16 @@ def lai_lo_thang(thang=""):
 		"ky": ky_lai_lo(t, hom), "ky_truoc": ky_lai_lo(tt, hom)}
 
 
-def dong_huy(tu, den):
-	"""Từng dòng hàng xuất huỷ đã ghi sổ trong kỳ. MỘT nguồn cho tỉ lệ bánh huỷ và bảng hàng huỷ tuần."""
+def dong_huy(tu, den, phieu=None):
+	"""Từng dòng hàng xuất huỷ đã ghi sổ trong kỳ. MỘT nguồn cho tỉ lệ bánh huỷ và bảng hàng huỷ tuần.
+
+	phieu: danh sách phiếu cần đọc; None là mọi phiếu (ca bench truyền phiếu của ca, #592)."""
 	return frappe.db.sql("""select e.name phieu, e.creation lap, e.vgb_ly_do_huy ly_do, d.s_warehouse kho,
 			d.item_code ma, d.item_name ten, d.transfer_qty sl, d.stock_uom dvt, d.basic_amount tien
 		from `tabStock Entry Detail` d join `tabStock Entry` e on e.name=d.parent
 		where e.docstatus=1 and e.posting_date between %s and %s and e.purpose='Material Issue'
-		and coalesce(e.vgb_ly_do_huy,'')!=''""", (str(tu), str(den)), as_dict=True)
+		and coalesce(e.vgb_ly_do_huy,'')!=''""" + (" and e.name in %s" if phieu is not None else ""),
+		(str(tu), str(den)) + ((tuple(phieu) or ("",),) if phieu is not None else ()), as_dict=True)
 
 
 def _hao_hut_so(tu, den):
