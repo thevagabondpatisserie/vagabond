@@ -16,7 +16,7 @@
   "sb_dt", "doi_tuong", "hang_khach", "cbdt", "nhom_khach", "dong_khach",
   "sb_ma", "cach_ma", "ma_co_dinh", "cbm", "han_ma",
   "sb_vi", "vi_phat", "vi_dip", "cbvi", "vi_so_lan", "vi_han_ngay",
-  "sb_cgl", "ht_cgl", "can_otp", "lan_moi_ngay", "lan_moi_ca", "cbc", "lan_moi_khach", "so_lan_toi_da", "da_dung",
+  "sb_cgl", "ht_cgl", "can_otp", "lan_moi_ngay", "lan_moi_ca", "cbc", "lan_moi_khach", "so_lan_toi_da", "so_qua_toi_da", "da_dung",
   "sb_tt", "tu_them", "cbtt", "ten_qua_web",
   "sb_web", "hien_web", "web_anh", "cbw", "web_mo_ta",
   "sb_gc", "ghi_chu", "nguoi_tao"
@@ -102,6 +102,7 @@
   {"fieldname": "cbc", "fieldtype": "Column Break"},
   {"fieldname": "lan_moi_khach", "fieldtype": "Int", "label": "Toi da moi so dien thoai khach"},
   {"fieldname": "so_lan_toi_da", "fieldtype": "Int", "label": "Toi da ca chuong trinh"},
+  {"fieldname": "so_qua_toi_da", "fieldtype": "Int", "label": "Tổng số món quà", "default": "0", "description": "Chỉ cho Tặng món và Mua X tặng Y. Tặng đủ số món này thì ngừng, 0 là không giới hạn."},
   {"fieldname": "da_dung", "fieldtype": "Int", "label": "Da dung", "read_only": 1, "in_list_view": 1},
 
   {"fieldname": "sb_tt", "fieldtype": "Section Break", "label": "Quà tặng kèm đơn đặt"},
@@ -118,7 +119,7 @@
   {"fieldname": "nguoi_tao", "fieldtype": "Data", "label": "Nguoi tao", "read_only": 1}
  ],
  "links": [],
- "modified": "2026-12-28 18:00:00.000000",
+ "modified": "2026-12-29 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond CTKM",

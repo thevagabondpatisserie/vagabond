@@ -157,7 +157,7 @@ def _kiem_lai():
 			um.patch.object(lc, "_dong_tep", lambda d: dict(tep, ho_so=d.name)), \
 			um.patch.object(lc, "_doc_dong", doc_dong), um.patch.object(lc, "giu_dau_dong", lambda c: {}):
 		lc._kiem_lai(lo)
-		# v1179: lô chuyển hai đợt từ hai tài khoản. Chỉ khi dòng sao kê của hồ sơ đúng tài
+		# v1180: lô chuyển hai đợt từ hai tài khoản. Chỉ khi dòng sao kê của hồ sơ đúng tài
 		# khoản chi của nó thì mới thôi so với tài khoản chung.
 		sau = {}
 		for ba in ("112-THAUCHI", "112-GIA-MB", None):

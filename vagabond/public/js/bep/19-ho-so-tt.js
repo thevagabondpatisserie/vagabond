@@ -4573,7 +4573,7 @@ async function lcGoi(phuong, ts, cauXong) {
         hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô');
     } else if (r && r.nap) {
       var n = r.nap, dongs = [], nham = n.bo_tep || [];
-      /* v1179 (anh Việt 29/12/2026): tải nhầm tệp thì cảnh báo ngay dòng đầu. */
+      /* v1180 (anh Việt 29/12/2026): tải nhầm tệp thì cảnh báo ngay dòng đầu. */
       nham.forEach(function (x) { dongs.push('✕ ' + x + (/lô khác/.test(x) ? ' Máy đã bỏ tệp này.' : '')); });
       (n.xep || []).forEach(function (x) { dongs.push('✓ Đã xếp về lô khác. ' + x); });
       if (n.co_bang) dongs.push(n.thanh_cong + '/' + n.so_dong + ' lệnh MB báo thành công, đã trừ tiền.');

@@ -240,7 +240,7 @@ function hop(a) {
     ['Ket qua giao dich.pdf', '99990001_FT2688000000001.pdf', '99990001_FT2688000000002.pdf']);
   la('Tải kết quả từ MB: gọi đọc với đủ 3 tệp', m.goi.filter(function (x) { return x.m === 'vagabond.lo_chi.nap_ket_qua_mb'; }).map(function (x) { return JSON.parse(x.ts.tep).length; }), [3]);
 
-  /* v1179: kết quả có tệp tải nhầm thì hộp thoại cảnh báo, không báo "Đã đọc" như thường. */
+  /* v1180: kết quả có tệp tải nhầm thì hộp thoại cảnh báo, không báo "Đã đọc" như thường. */
   for (var ca of [[{ bo_tep: ['Tệp nham.pdf là bảng kết quả của lô khác (LC-GIA-2).'], thanh_cong: 2 }, /Có tệp tải nhầm/, /nham\.pdf[\s\S]*Máy đã bỏ tệp này/],
     [{ bo_tep: [], thanh_cong: 0 }, /Chưa lệnh nào thành công/, /0\/2 lệnh/], [{ thanh_cong: 2 }, /Đã đọc kết quả MB/, /2\/2 lệnh/]]) {
     var w = napApp([new File([toGia(9)], 'kq.pdf', { type: 'application/pdf' })],

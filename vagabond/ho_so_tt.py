@@ -4012,7 +4012,7 @@ def chon_tk_chi(name, tk_chi):
 		lo = _lo_khac(doc.name)
 		if not lo:
 			return
-		# v1179 (29/12/2026): lô chuyển hai đợt từ hai tài khoản. Tiền đã ra thì sao
+		# v1180 (29/12/2026): lô chuyển hai đợt từ hai tài khoản. Tiền đã ra thì sao
 		# kê là căn cứ: chỉ nhận đúng tài khoản có tiền ra, hồ sơ vẫn ở trong lô.
 		ra = tk_da_ra(doc.name, _so_phai_chuyen(doc, _do_chinh_xac())["con"])
 		if not ra:
