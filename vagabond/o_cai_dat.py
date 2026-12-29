@@ -38,7 +38,7 @@ TRUONG_MOI = {
 		},
 		{
 			# v645: cài đặt ưu đãi đơn đầu tiên trên web (JSON), sửa ở app:
-			# Bán hàng, Khuyến mãi. Ẩn trên Desk vì là dữ liệu máy ghi.
+			# Đơn hàng và Sales, Khuyến mãi. Ẩn trên Desk vì là dữ liệu máy ghi.
 			"fieldname": "vgb_don_dau_web",
 			"insert_after": "vgb_hddt_xac_nhan_qua_han",
 			"label": "Ưu đãi đơn đầu tiên trên web",

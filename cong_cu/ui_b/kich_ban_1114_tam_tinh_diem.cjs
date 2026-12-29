@@ -21,7 +21,7 @@ function man(ten, hd, tt, them) {
   return { ten: ten, cho: '.gwrap', du_lieu: { 'vagabond.ca_quay.tinh_trang': { message: { dang_mo: null } }, 'vagabond.ban_hang.cau_hinh_ban_hang': CFG, 'vagabond.ban_hang.pos_ds_bill': DS,
     'frappe.client.get': hd, 'vagabond.diem_otp.tinh_trang': { message: tt }, 'vagabond.diem_otp.xin_ma': { message: { ok: 1, so_diem: 130000, so_tien: 130000, duoi_so: '3412', song_giay: 180, kenh: 'zalo' } } },
   mo: async function (t) {
-    await t.click('.gt[data-nhom="BH"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500);
+    await t.click('.gt[data-nhom="TN"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500);
     if (!(await t.$('#posSdt'))) await t.click('text=Trần Cao Vân');
     await t.waitForSelector('[data-tam]', { timeout: 8000 });
     if (them) await them(t);

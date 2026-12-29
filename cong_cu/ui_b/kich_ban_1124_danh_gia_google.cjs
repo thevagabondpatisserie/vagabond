@@ -8,8 +8,9 @@ function d(ma, sao, ten, chu, them) {
   return Object.assign({ name: ma, trang_thai: 'Chưa trả lời', mau: 'r', sao: sao, ten_khach: ten, ten_dia_diem: '9 Phố Mẫu', noi_dung: chu, ban_dich: '', anh: [], tao_luc: luc(3), sua_luc: luc(3), tra_loi: '', tra_loi_luc: '', ly_do_tu_choi: '',
     nhap: 'Kính chào Quý khách, The Vagabond xin lỗi vì Quý khách đã phải chờ lâu trong lần ghé vừa qua. Chúng tôi trân trọng góp ý này và sẽ xem lại cách phục vụ vào giờ đông khách. Rất mong được đón tiếp Quý khách trong lần tới. Trân trọng.', nhap_boi: 'AI', nguoi_gui: '', khach_sua: 0, link: 'https://vi-du.invalid/danh-gia' }, them || {});
 }
+var ANH = ['#e8c39e', '#9db98f', '#c98f8f', '#8fa9c9', '#b9a3d0', '#d9c26b'].map(function (m) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="120"><rect width="90" height="120" fill="' + m + '"/><circle cx="45" cy="60" r="26" fill="#fff"/></svg>'); });
 var DS = [d('DGG-1', 2, 'Khách Mẫu A', 'Bánh ngon nhưng mình đợi gần ba mươi phút mới có nước. Nhân viên dễ thương, quán đẹp.'),
-  d('DGG-2', 5, 'Khách Mẫu B có tên khá dài để thử', '', { nhap_boi: 'Câu mẫu', sua_luc: luc(20) }),
+  d('DGG-2', 5, 'Khách Mẫu B có tên khá dài để thử', '', { nhap_boi: 'Câu mẫu', sua_luc: luc(20), anh: ANH }),
   d('DGG-3', 4, 'Khách Mẫu C', 'Lovely croissant and calm space.', { ten_dia_diem: '12 Đường Thử', nhap: 'Dear guest, thank you.', nhap_boi: 'Quầy Mẫu', sua_luc: luc(50) }),
   d('DGG-4', 1, '', 'Gọi giao bánh mà trễ một tiếng.', { nhap: '', nhap_boi: '', sua_luc: '2025-11-02 18:20:00' })];
 function kq(them) {

@@ -19,10 +19,11 @@ CHI_SO = (
 	# ma, bo_phan, ten, mo, vang, do
 	("chat", "sales", "Chat khách chưa trả lời", "HTK", 1, 5),
 	("don_treo", "sales", "Đơn còn treo", "DTREO", 1, 5),
+	# v1214: người nhắn lại khách là Sales, trước nằm nhầm ở Marketing (anh Việt hỏi 29/12/2026).
+	("co_hoi", "sales", "Khách muốn mua chưa chốt", "HOMNAY", 1, 10),
 	("dat_ban", "sales", "Đặt bàn chờ xác nhận", "DATBAN", 1, 3),
 	("tru_kho", "bep", "Hoá đơn chưa trừ kho", "TRUKHO", 1, 20),
 	("hang_tang", "bep", "Hàng tặng chờ duyệt", "DUYETTANG", 1, 5),
-	("co_hoi", "marketing", "Khách muốn mua chưa chốt", "HOMNAY", 1, 10),
 	("hoan_tien", "ke_toan", "Phiếu hoàn chờ chi", "PHHUY", 1, 3),
 	("ung_vien", "nhan_su", "Ứng viên chưa ai gọi", "TD", 1, 5),
 )

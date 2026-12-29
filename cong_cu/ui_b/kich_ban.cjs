@@ -6,6 +6,7 @@ module.exports = [
   { ten: 'dang-nhap', cho: '#vgb .lgw', du_lieu: { 'frappe.auth.get_logged_user': { message: 'Guest' } } },
   { ten: 'tai-khoan', cho: '.gwrap', mo: async function (t) { await t.click('#vgbAcc'); await t.waitForSelector('#acOut'); } },
   { ten: 'nhom-ban-hang', cho: '.gwrap', mo: async function (t) { await t.click('.gt[data-nhom="BH"]'); await t.waitForSelector('#vgbBack'); } },
+  { ten: 'nhom-thu-ngan', cho: '.gwrap', mo: async function (t) { await t.click('.gt[data-nhom="TN"]'); await t.waitForSelector('#vgbBack'); } },
   { ten: 'hop-xac-nhan', cho: '.gwrap', mo: async function (t) { await t.click('#vgbAcc'); await t.waitForSelector('#acOut'); await t.click('#acOut'); await t.waitForSelector('.sh [data-y]'); } },
   { ten: 'nhom-khach-hang', cho: '.gwrap', mo: async function (t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('#vgbBack'); } },
   { ten: 'viec-can-lam', cho: '.gwrap', chua_chuyen: true, mo: async function (t) { await t.click('.gt.vcl'); await t.waitForSelector('#vgbBack'); await t.waitForTimeout(300); } },
@@ -17,7 +18,7 @@ module.exports = [
     await t.click('.gt[data-nhom="KHAC"]'); await t.waitForSelector('[data-go="CDTDH"]'); await t.click('[data-go="CDTDH"]'); await t.waitForSelector('#vgbTai'); await t.waitForTimeout(300); } },
   /* Màn thuộc PR 2, chưa chuyển: máy chụp vẫn mở để lấy đường chuẩn và bắt lỗi do nền chung gây ra. */
   { ten: 'tinh-tien-chon-quay', cho: '.gwrap', chua_chuyen: true, mo: async function (t) {
-    await t.click('.gt[data-nhom="BH"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500); } },
+    await t.click('.gt[data-nhom="TN"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500); } },
   { ten: 'nhom-ke-toan', cho: '.gwrap', mo: async function (t) { await t.click('.gt[data-nhom="KT"]'); await t.waitForSelector('#vgbBack'); } },
   /* Codex UI04, UI05 (21/11): hộp chọn ghim mở từ trang chủ chưa ghim gì. Kiểm cả bàn phím: hộp là
      dialog có tên, focus vào khung hộp, Escape đóng đúng hộp đó và trả focus về nút đã mở. */

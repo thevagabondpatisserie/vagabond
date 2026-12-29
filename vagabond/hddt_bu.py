@@ -316,7 +316,7 @@ def soan_bao_dong(ngay, gio, so, tien):
 		return None
 	return ("Máy chưa ghi sổ xong %d đơn đủ điều kiện ngày %s (lúc %s), %s đ" % (int(so), _dmy(ngay), gio, _tien_vn(tien)),
 		["Mở Cài đặt, mục Cuối ngày, bấm Chạy ngay; vẫn còn thì báo kỹ thuật.",
-			"Xem từng đơn ở Bán hàng, mục Đơn còn treo."])
+			"Xem từng đơn ở Thu ngân POS, mục Đơn còn treo."])
 
 
 def _dmy(ngay):

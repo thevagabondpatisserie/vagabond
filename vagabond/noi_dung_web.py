@@ -804,7 +804,7 @@ def xoa_muc(nd, id_muc, dau_cu=None):
             # Codex #461 vòng 2: ưu đãi chỉ đọc từ ERP, cả lối xoá cũng chặn
             # (luu_muc đã chặn tạo và sửa). Chặn ở hàm thuần này để bản công
             # khai và bản nháp cùng qua một cửa.
-            raise ValueError("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Bán hàng, Chương trình khuyến mãi, mục Website.")
+            raise ValueError("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Đơn hàng và Sales, Chương trình khuyến mãi, mục Website.")
         del nd["khoi"][i]
     return nd
 
@@ -1277,7 +1277,7 @@ def _tuyen_dung_erp_bien_tap():
 
 def _uu_dai_erp_bien_tap():
     """v589: thẻ Ưu đãi của trình biên tập chỉ đọc, lấy từ ERP. v645: kèm ưu
-    đãi đơn đầu tiên trên web (sửa ở app: Bán hàng, Khuyến mãi)."""
+    đãi đơn đầu tiên trên web (sửa ở app: Đơn hàng và Sales, Khuyến mãi)."""
     ra = _don_dau_rieng(lambda dd: [dd.dong_bien_tap(dd.cau_hinh())])
     try:
         from vagabond import khuyen_mai
@@ -1567,7 +1567,7 @@ def luu_muc(muc, dau_cu=""):
     muc = _doc_json(muc)
     if isinstance(muc, dict) and muc.get("loai") == "uu_dai":
         # v589: ưu đãi chỉ tạo và bật tắt trên ERP, web đồng bộ theo.
-        frappe.throw("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Bán hàng, Chương trình khuyến mãi, mục Website.")
+        frappe.throw("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Đơn hàng và Sales, Chương trình khuyến mãi, mục Website.")
     if isinstance(muc, dict) and muc.get("loai") == "tuyen_dung":
         # v622: vị trí tuyển dụng chỉ tạo và bật tắt trên app, web đồng bộ theo.
         frappe.throw("Vị trí tuyển dụng nay tạo, sửa và bật tắt trên app ERP: Nhân sự, Tuyển dụng.")
