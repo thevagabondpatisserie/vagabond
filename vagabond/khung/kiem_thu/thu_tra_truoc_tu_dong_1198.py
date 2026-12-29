@@ -81,3 +81,24 @@ def _chu():
 	may = dc.dong_tin_buoc(dc.TT_DA_GHI_SO, 1000, "N", "Giám đốc Mẫu", "BT-1", 1)
 	dung("máy ghi: %s" % may, "máy đã ghi sổ" in may[1] and "Giám đốc Mẫu đã chuyển tiền" not in may[1])
 	dung("người bấm", "Kế toán Mẫu đã chuyển tiền" in dc.dong_tin_buoc(dc.TT_DA_GHI_SO, 1000, "N", "Mẫu", "BT-1")[1])
+
+
+@ca("v1199 Codex #1218: giám đốc duyệt ở màn Lô chi cũng thử tự ghi, sau khi chữ ký đã lưu; ký hỏng thì không thử")
+def _duyet_o_lo():
+	for hong in (0, 1):
+		goi, buoc = [], {"PE-GIA-1": lo_chi.HS_CHO_GD}
+		lo = fr._dict(name="LC-GIA-1", ban=1, trang_thai=lo_chi.TT_DA_XUAT, dong=[fr._dict(ho_so="PE-GIA-1", ket_qua=lo_chi.DAT, ly_do="", loai_ct=lo_chi.DT_PE)])
+
+		def ky(ten):
+			goi.append("ky")
+			if hong:
+				raise fr.ValidationError("chưa ký được")
+		with um.patch.object(lo_chi, "_mo", lambda ma: lo), um.patch.object(lo_chi, "_chan", lambda *a: None), \
+				um.patch.object(lo_chi, "_kiem_ban", lambda *a: None), um.patch.object(lo_chi, "_tt_ho_so", lambda t, l: buoc[t]), \
+				um.patch.object(lo_chi, "_luu", lambda l: None), um.patch.object(lo_chi, "_vet", lambda *a: None), \
+				um.patch.object(lo_chi, "_cho_man", lambda l: {}), um.patch.object(tt, "gd_duyet", ky), \
+				um.patch.object(tg, "thu_sau_duyet", lambda t: goi.append("thu " + t)), um.patch.object(fr.db, "commit", lambda: goi.append("luu")), \
+				um.patch.object(fr.db, "rollback", lambda *a, **k: goi.append("lui")):
+			kq = lo_chi.gd_duyet("LC-GIA-1", 1)["ket_qua"]
+		la("kết quả", [x["ok"] for x in kq], [0 if hong else 1])
+		la("thứ tự", goi[1:4], ["ky", "lui", "luu"] if hong else ["ky", "luu", "thu PE-GIA-1"])

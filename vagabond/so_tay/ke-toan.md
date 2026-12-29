@@ -2139,7 +2139,7 @@ Phiếu trả trước gắn đơn mua đi chung lô với các hồ sơ khác, 
 
 **Các bước**
 1. Kế toán kiểm phiếu trả trước như cũ. Bấm [[Lập lô chi mới]], lọc chip Trả trước, tích phiếu cùng các hồ sơ khác, bấm [[Lập lô]].
-2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô.
+2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô. Phiếu đã có uỷ nhiệm chi và dòng sao kê riêng đúng số tiền thì máy ghi sổ luôn.
 3. Sao kê về, bấm [[Ghi nhận các dòng đã khớp]]: phiếu ghi sổ, Nợ 331, chờ hoá đơn về cấn trừ như cũ.
 4. Ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi. Nhà cung cấp chưa có email thì bấm lệnh, bấm [[Chia sẻ UNC]].
 

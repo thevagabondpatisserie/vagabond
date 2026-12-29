@@ -203,6 +203,28 @@ def _lo_gop():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
+@ca("v1199 giám đốc duyệt ở màn Lô chi: phiếu đủ uỷ nhiệm chi và dòng sao kê riêng thì máy ghi sổ đúng Nợ/Có một lần, có thư báo; phiếu thiếu thì chỉ có chữ ký")
+def _duyet_o_lo():
+	truoc = _dem_that()
+	with _workflow(), _hop_thu():
+		tk_ba = _ngan_hang_gia(cong_ty())
+		po, pe = _phieu(tk_ba, 1230000)
+		_co_email(po.supplier)
+		_po2, thieu = _phieu(tk_ba, 760000)
+		lo = _tao_lo([pe.name, thieu.name])
+		_dinh(pe.name)
+		_tien_ra(pe, tk_ba[1], 1230000)
+		la("duyệt cả lô: %s" % (_duyet(lo)["ket_qua"]), len(_so_cai(pe.name)) > 0, True)
+		pe.reload()
+		la("đã ghi sổ", (pe.docstatus, pe.workflow_state), (1, dc.TT_DA_GHI_SO))
+		_kiem_so_cai(po, pe, tk_ba[0], 1230000)
+		la("đủ hai thư", len(_thu(pe.name)), 2)
+		_chua_ghi(thieu.name)
+		so = len(_so_cai(pe.name))
+		la("duyệt lại không ghi thêm", (tg.thu_sau_duyet(pe.name).get("da_lam_roi"), len(_so_cai(pe.name))), (1, so))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
 @ca("v1198 thư của phiếu trả trước: xem trước và gửi thử được khi chưa trả, không tính là đã gửi")
 def _gui_thu():
 	truoc = _dem_that()

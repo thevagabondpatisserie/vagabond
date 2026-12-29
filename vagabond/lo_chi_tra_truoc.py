@@ -9,7 +9,7 @@ bằng đúng các luật đang có, không viết bộ luật thứ hai.
 
 CỔNG KẾ TOÁN (H10.5): tệp này không có đường ghi sổ mới.
 - Giám đốc duyệt lô: phiếu đi đúng nút "Duyệt chi" của workflow "Duyet phieu
-  chi APP" (chỉ ký, chưa ghi sổ).
+  chi APP" (chỉ ký); ký xong `lo_chi.gd_duyet` thử tự ghi như khi duyệt trên phiếu (v1199).
 - Kế toán bấm "Ghi nhận các dòng đã khớp": đi đúng thân của nút "Xác nhận đã
   chuyển tiền" (`duyet_chi.ghi_so_da_chuyen`), chỉ CHẶT hơn: đủ uỷ nhiệm chi,
   đúng một dòng tiền ra, đúng số tiền, không có đường ghi sổ sớm.

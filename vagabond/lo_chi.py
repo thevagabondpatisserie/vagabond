@@ -2378,10 +2378,12 @@ def gd_duyet(ma, ban):
 
 	Mỗi hồ sơ Chờ giám đốc đi qua đúng cửa `ho_so_tt.duyet(..., "gd")` (kể cả
 	tự ghi nhận v727 đã có); phiếu trả trước đi qua đúng nút "Duyệt chi" của
-	đường duyệt phiếu chi (chỉ ký, chưa ghi sổ). Dòng Bị chặn vì dữ liệu chi
+	đường duyệt phiếu chi, ký xong thử tự ghi như khi duyệt trên phiếu (v1199). Dòng Bị chặn vì dữ liệu chi
 	không duyệt; dòng chỉ vướng "tiền đã ra" vẫn duyệt được (chuyển trước, duyệt sau). Lô chỉ ghi
 	Giám đốc đã duyệt bản khi mọi dòng xong; còn dòng lỗi thì nút vẫn hiện để
 	bấm lại (Codex #721)."""
+	from vagabond import tu_ghi_nhan_app
+
 	hs = _hs()
 	_chan(hs.VAI_GD, "duyệt lô chi")
 	lo = _mo(ma)
@@ -2406,6 +2408,9 @@ def gd_duyet(ma, ban):
 		try:
 			if loai_ct == DT_PE:
 				_tt().gd_duyet(ten)
+				frappe.db.commit()
+				# v1199: cùng bước thử tự ghi với cú duyệt trên phiếu (Codex #1218). Không ném lỗi, chữ ký đã lưu ở trên.
+				tu_ghi_nhan_app.thu_sau_duyet(ten)
 				frappe.db.commit()
 			else:
 				hs.duyet(ten, "gd")
