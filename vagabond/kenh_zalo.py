@@ -560,6 +560,8 @@ DIEU_KIEN = {
 	"hstt_con_cho_gd": "vagabond.tin_ho_so_tt.con_ho_so_cho_gd",
 	"hstt_da_duyet": "vagabond.tin_ho_so_tt.con_da_duyet",
 	"hstt_tu_choi": "vagabond.tin_ho_so_tt.con_tu_choi",
+	# v1195: máy vừa ghi sổ ngay sau chữ ký giám đốc thì bỏ tin nhờ kế toán chuyển tiền.
+	"app_da_duyet": "vagabond.duyet_chi.con_cho_chuyen_tien",
 	"hstt_thu_chua_gui": "vagabond.tin_ho_so_tt.con_thu_chua_gui",
 }
 

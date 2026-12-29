@@ -98,5 +98,22 @@ module.exports = [
       await t.waitForSelector('#pvLuuCT', { timeout: 10000 }); await t.waitForTimeout(400);
     } },
   { ten: 'v837-tra-truoc-cho-gd-duyet', cho: '.gwrap', du_lieu: duLieu('Chờ giám đốc duyệt'), mo: moPhieu('Chờ giám đốc duyệt') },
+  /* v1195: giám đốc duyệt, máy ghi sổ luôn; khối thư báo nhà cung cấp trên phiếu đã trả. */
+  { ten: 'v1195-may-ghi-so', cho: '.gwrap', du_lieu: Object.assign(duLieu('Chờ giám đốc duyệt', '', { quyen: { lap: 0, fin: 0, gd: 1 } }), {
+      'vagabond.nhan_su.khoi_dong': { message: { kho: ['Kho Tổng - TV'], nhom: [], vai: ['AP Giám đốc', 'System Manager'], toi: { full_name: 'Giám đốc Mẫu', bo_phan: 'Ban giám đốc' }, quyen_nen: null } },
+      'vagabond.phieu_tra_truoc_app.duyet': { message: { ok: 1, buoc: 'Đã duyệt - Đã ghi sổ', tu_ghi_nhan: { ok: 1, but_toan: 'APP-261210-000999', thu: { gui: 1 } } } } }),
+    mo: async function (t) {
+      await moPhieu('Chờ giám đốc duyệt')(t);
+      await t.click('[data-hsv="pv|Duyệt chi"]'); await t.waitForTimeout(600);
+      await t.evaluate(function () { var b = Array.from(document.querySelectorAll('button')).filter(function (x) { return x.textContent.trim() === 'Duyệt chi' && x.offsetParent; }); b[b.length - 1].click(); });
+      await t.waitForTimeout(900);
+    } },
+  { ten: 'v1195-thu-bao', cho: '.gwrap', du_lieu: (function () {
+      var d = duLieu('Đã duyệt - Đã ghi sổ'), hs = d['vagabond.ho_so_tt.chi_tiet'].message.ho_so;
+      Object.assign(hs, { email_ncc: 'ke-toan@ncc.example.com', email_da_gui: 1, email_gui_luc: '2026-12-11 09:31', email_gui_toi: 'ke-toan@ncc.example.com',
+        thu_bang_chung: [{ loai: 'ncc', ma: 'q1', trang_thai: 'Sent', nguoi_nhan: [{ recipient: 'ke-toan@ncc.example.com', status: 'Sent' }], cc: '', tep: ['UNC-APP-261210-000999-1.pdf'] },
+          { loai: 'ke-toan', ma: 'q2', trang_thai: 'Sent', nguoi_nhan: [{ recipient: 'ban-sao@example.com', status: 'Sent' }], cc: '', tep: ['UNC-APP-261210-000999-1.pdf'] }] });
+      return d; })(),
+    mo: async function (t) { await moPhieu('Đã xử lý')(t); await t.evaluate(function () { document.querySelector('[data-hsv="guithu"]').scrollIntoView({ block: 'end' }); }); await t.waitForTimeout(500); } },
   { ten: 'v1187-da-duyet-chi', cho: '.gwrap', du_lieu: duLieu('Đã duyệt chi - chờ chuyển tiền'), mo: moPhieu('📄 Tôi lập') }
 ];

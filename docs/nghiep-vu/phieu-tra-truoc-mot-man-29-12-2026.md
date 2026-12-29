@@ -38,13 +38,13 @@ Màn mới: không. Bớt một màn.
 | Tạo nội dung chuyển khoản | chỉ đọc, dùng chung `_noi_dung_ck` và `tep_lo`. |
 | Xác nhận đã chuyển tiền | giữ nguyên `xac_nhan_da_chuyen`. |
 
-Không mở đường ghi sổ mới. Giám đốc duyệt chi khi đã có uỷ nhiệm chi và sao kê thì kế toán **vẫn bấm** Xác nhận đã chuyển tiền. Cho máy tự ghi như hồ sơ thanh toán (v727) là việc anh Việt chọn riêng.
+Không mở đường ghi sổ mới. Giám đốc duyệt chi khi đã có uỷ nhiệm chi và sao kê thì kế toán **vẫn bấm** Xác nhận đã chuyển tiền. Từ v1195 máy tự ghi như hồ sơ thanh toán (v727), anh Việt chọn 29/12/2026.
 
 Gõ tay tài khoản nhận: Payment Entry không có ô chữ, chỉ trỏ Bank Account, nên không bày nút Gõ tay. Nhà cung cấp chưa có tài khoản thì màn nói rõ phải khai ở đâu.
 
 ## Chưa nằm trong đợt này
 
-- Thư báo nhà cung cấp cho phiếu trả trước: gửi ra ngoài, chờ anh Việt chọn.
+- Thư báo nhà cung cấp cho phiếu trả trước: làm ở v1195, anh Việt chọn 29/12/2026.
 - Xuất bộ hồ sơ gộp một PDF: giữ Xem bản in đầy đủ.
 
 ## Codex phản biện và cách xử (29/12/2026)

@@ -456,10 +456,10 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
   const viec = (m, k) => m.tai.getElementById('vgbBody').querySelector('[data-hsv="' + k + '"]');
   const goi = (m, d) => m.may.goi.filter(x => x.duong === d);
 
-  await ca('v1187 cho giam doc duyet: ke toan co du Dinh uy nhiem chi, Chon tai khoan chi, Chon TK nhan, Tao noi dung; khong Go tay, khong thu bao', async () => {
+  await ca('v1187 cho giam doc duyet: ke toan co du Dinh uy nhiem chi, Chon tai khoan chi, Chon TK nhan, Tao noi dung; khong Go tay; thu bao chi xem truoc va gui thu', async () => {
     const m = dung(GOC);
     await moPhieu(m);
-    for (const k of ['dinhunc', 'chontkchi', 'chontk', 'noidungck', 'xemto']) assert(viec(m, k), 'thieu nut ' + k);
+    for (const k of ['dinhunc', 'chontkchi', 'chontk', 'noidungck', 'xemto', 'xemthu', 'guithuthu']) assert(viec(m, k), 'thieu nut ' + k);
     for (const k of ['suatk', 'guithu', 'xuatbo', 'noihds', 'datra']) assert(!viec(m, k), 'thua nut ' + k);
     const t = chu(m), vt = x => { const i = t.indexOf(x); assert(i >= 0, 'thieu khoi ' + x); return i; };
     const thuTu = ['Chuỗi duyệt', 'Tiền đi từ', 'Chuyển tiền tới', 'đơn mua, hoá đơn trong phiếu', 'Chưa có uỷ nhiệm chi'].map(vt);
@@ -506,6 +506,38 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert.deepEqual(goi(m, 'vagabond.phieu_tra_truoc_app.duyet').map(x => x.ts), [{ name: 'APP-GIA-1', nut: 'Duyệt chi', dau: 'DAU-GIA', ly_do: '' }]);
     assert(m.hoi.join('|').includes('0000111122'), m.hoi.join('|'));
     assert.equal(goi(m, 'frappe.model.workflow.apply_workflow').length, 0);
+  });
+
+  await ca('v1195 giam doc duyet: may ghi so luon thi noi ro da ghi so va thu; thieu dieu kien thi noi ly do, van la da ky', async () => {
+    for (const [tu, co, khong] of [
+      [{ ok: 1, but_toan: 'APP-GIA-1', thu: { gui: 1 } }, ['máy đã ghi sổ phiếu', 'đã xếp hàng gửi'], ['chờ kế toán']],
+      [{ ok: 1, but_toan: 'APP-GIA-1', thu: { gui: 0, vi_sao: 'Chưa có email NCC.' } }, ['máy đã ghi sổ phiếu', 'chưa gửi: Chưa có email NCC.'], ['đã xếp hàng']],
+      [{ ok: 0, vi_sao: 'Chưa đính uỷ nhiệm chi.' }, ['Đã duyệt và ký', 'chờ kế toán xác nhận đã chuyển tiền: Chưa đính uỷ nhiệm chi.'], ['đã ghi sổ']]]) {
+      const m = dung(Object.assign({}, GOC, { vai: ['AP Giám đốc'], lap: 0, dap: { 'vagabond.phieu_tra_truoc_app.duyet': { ok: 1, tu_ghi_nhan: tu } } }));
+      const tin = []; m.g.baoTin = t => { tin.push(t); };
+      await moPhieu(m);
+      const truoc = m.soVe();
+      bam(m.tai.querySelector('.vf').querySelector('[data-hsv="pv|Duyệt chi"]')); await cho(30);
+      const t = tin.join('|');
+      for (const x of co) assert(t.includes(x), 'thieu "' + x + '" trong ' + t);
+      for (const x of khong) assert(!t.includes(x), 'thua "' + x + '" trong ' + t);
+      assert(m.soVe() > truoc, 'man mo lai');
+    }
+  });
+
+  await ca('v1195 phieu da ghi so: co nut Gui thu bao, goi dung cua thu; da gui roi thi khong gui lai', async () => {
+    const DA_TRA = { docstatus: 1, workflow_state: 'Đã duyệt - Đã ghi sổ' };
+    const m = dung(Object.assign({}, GOC, { pe: DA_TRA, hs: { trang_thai: 'Da thanh toan', da_ghi_so: 1, email_ncc: 'a@ncc.example.com' }, dap: { 'vagabond.ho_so_tt.gui_email_ncc': { ok: 1 } } }));
+    m.g.hoiNhap = async () => 'a@ncc.example.com';
+    await moPhieu(m);
+    assert(viec(m, 'guithu').textContent.includes('Gửi thư báo'));
+    bam(viec(m, 'guithu')); await cho(30);
+    assert.deepEqual(goi(m, 'vagabond.ho_so_tt.gui_email_ncc').map(x => x.ts), [{ name: 'APP-GIA-1', email: 'a@ncc.example.com', gui_that: 1 }]);
+    const m2 = dung(Object.assign({}, GOC, { pe: DA_TRA, hs: { trang_thai: 'Da thanh toan', da_ghi_so: 1, email_da_gui: 1, email_gui_toi: 'a@ncc.example.com' } }));
+    await moPhieu(m2);
+    assert(chu(m2).includes('Đã ghi nhận yêu cầu gửi tới') && chu(m2).includes('a@ncc.example.com') && viec(m2, 'guithu').textContent.includes('Kiểm thư đã tạo'), chu(m2).slice(-600));
+    bam(viec(m2, 'guithu')); await cho(30);
+    assert.equal(goi(m2, 'vagabond.ho_so_tt.gui_email_ncc').length, 0);
   });
 
   await ca('v1187 da duyet chi, da co uy nhiem chi va tien ra: xac nhan mot lan, khong bat dinh lai', async () => {

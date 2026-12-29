@@ -157,8 +157,8 @@ def _doi_tk_nhan():
 		la("không có bút toán", _so_cai(pe.name), [])
 		_bam(pe.name, "Duyệt chi")
 		la("ký lại xong", gd(), 1)
-		dc.xac_nhan_da_chuyen(pe.name)
 		pe.reload()
+		la("v1195: ký lại khi đã đủ chứng từ và tiền thì máy ghi sổ luôn", pe.docstatus, 1)
 		_kiem_so_cai(po, pe, tk_ba[0], 1950000)
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 

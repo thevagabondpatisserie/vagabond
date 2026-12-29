@@ -10,8 +10,9 @@ và giữ thân của các cửa ghi; các cửa cũ của hồ sơ (`ho_so_tt.c
 `ho_so_tt.doi_tk_nhan`, `tra_tien_app.dinh_unc`...) gặp mã phiếu trả trước thì chuyển
 về đây, nên màn không phải biết hai bộ cửa.
 
-KHÔNG có đường ghi sổ nào ở đây. Phiếu chỉ vào sổ ở `duyet_chi.ghi_so_da_chuyen`,
-sau chữ ký giám đốc, có uỷ nhiệm chi và kế toán bấm xác nhận.
+Phiếu chỉ vào sổ ở `duyet_chi.ghi_so_da_chuyen`, sau chữ ký giám đốc và có uỷ nhiệm
+chi: kế toán bấm xác nhận, hoặc từ v1195 máy tự ghi (`tu_ghi_nhan_app`, anh Việt chọn
+29/12/2026) khi giám đốc duyệt hay kế toán đính uỷ nhiệm chi mà sao kê đã đủ tiền.
 """
 
 import hashlib
@@ -188,6 +189,13 @@ def doc_chi_tiet(name, cong_ty=None, chi_doc=False):
 		"dien_giai": "" if chi_doc else re.sub(r"<[^>]*>", "", str(pe.get("remarks") or "")),
 		"dau": dau_duyet(pe.paid_amount, pe.party, tk),
 	}
+	if not chi_doc:
+		from vagabond import thu_ncc, thu_tra_truoc
+
+		gui = thu_tra_truoc.da_gui([name]).get(name) or {}
+		hs.update(email_ncc=", ".join(thu_ncc.nguon_email_ncc(pe.party)), thu_bang_chung=thu_ncc.bang_chung(name, PE),
+			thu_mo_hang_doi=bool(frappe.has_permission("Email Queue", "read")), email_da_gui=1 if gui else 0,
+			email_gui_luc=str(gui.get("luc") or "")[:16], email_gui_toi=gui.get("toi") or "")
 	ra = {
 		"ho_so": hs, "dong": [], "hd_sau": [], "phu_hd_sau": {"can": 0, "da_noi": 0, "con_thieu": 0, "thua": 0, "du": True},
 		"unc": unc, "unc_go_duoc": 1 if cint(pe.docstatus) == 0 and (fin or gd) and not chi_doc else 0,
@@ -256,7 +264,10 @@ def dinh_unc(name, ma_tep):
 	them, _moi = them_unc(pe, [u for u in urls if u])
 	_dc()._ghi_vet(name, "Đính %d tờ uỷ nhiệm chi" % len(them))
 	frappe.db.commit()
-	return ds_unc(name)
+	from vagabond.tu_ghi_nhan_app import thu_sau_dinh_unc
+
+	tu = thu_sau_dinh_unc(name)
+	return dict(ds_unc(name), tu_ghi_nhan=tu) if tu else ds_unc(name)
 
 
 def go_unc(name, tep):
@@ -449,4 +460,11 @@ def duyet(name, nut, dau="", ly_do=""):
 			frappe.throw("Ghi lý do trả lại để người lập biết cần sửa gì.")
 		pe.add_comment("Comment", "Trả lại: " + frappe.utils.escape_html(ly_do))
 	apply_workflow(pe.as_json(), nut)
-	return {"ok": 1, "buoc": frappe.db.get_value(PE, name, "workflow_state") or ""}
+	tu = None
+	if nut == "Duyệt chi":
+		# Chữ ký giám đốc lưu TRƯỚC: máy ghi sổ không được thì chữ ký vẫn còn, kế toán bấm như cũ.
+		frappe.db.commit()
+		from vagabond.tu_ghi_nhan_app import thu_sau_duyet
+
+		tu = thu_sau_duyet(name)
+	return {"ok": 1, "buoc": frappe.db.get_value(PE, name, "workflow_state") or "", "tu_ghi_nhan": tu}
