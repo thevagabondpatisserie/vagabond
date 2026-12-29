@@ -74,3 +74,23 @@ def _():
 				patch.object(q, "_san_pham", lambda ds: {m: {"gia": 1} for m in ds}):
 			ra.append([(r["item_code"], r["qty"]) for r in q.dong_hoa_don(o)])
 	la("số khăn", ra, [[("KHAN", 1)], [("KHAN", 3)], [("KHAN", 1)], [("KHAN", 4)]])
+
+
+@ca("v1179 đơn Pancake đã rời tiệm (Codex #1180): soát lại và dựng hoá đơn đều giữ số quà đã đi, kể cả chương trình không giới hạn; đơn chưa giao vẫn được cấp thêm")
+def _():
+	import types
+
+	ra = []
+	for tran in (150, 0):
+		for tt in (1, 3):
+			o = {"id": "D1", "status": tt, "items": [{"quantity": 4, "variation_info": {"display_id": "HOP", "retail_price": 1}}]}
+			ghi = []
+			db = types.SimpleNamespace(set_value=lambda dt, n, c, v, **k: ghi.append(v),
+				sql=lambda c, *a, **k: ["KM1"] if k.get("pluck") else [types.SimpleNamespace(name="L1", ctkm="KM1", don="D1", so_qua=1)])
+			with _giu(L1=1), patch.object(q, "frappe", types.SimpleNamespace(db=db)), patch.object(K, "khoa_ctkm", lambda ds: None), \
+					patch.object(K, "_doc_ctkm", lambda m: _km(tran)), patch.object(q, "_dang_giu", lambda *a: {"KM1": "L1"}), \
+					patch.object(q, "_san_pham", lambda ds: {m: {"gia": 1} for m in ds}):
+				q.soat_don_cu([o])
+				ra.append((ghi, q.dong_hoa_don(o)[0]["qty"]))
+	# Đơn chưa giao, có trần: lượt vừa cấp thêm nằm ở sổ thật, bản giả sổ vẫn là 1 nên hoá đơn đọc 1.
+	la("số ghi, số trên hoá đơn", ra, [([4], 1), ([], 1), ([4], 4), ([], 1)])

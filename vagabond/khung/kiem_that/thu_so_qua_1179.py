@@ -64,6 +64,8 @@ def _():
 		hd = lambda m, n: [(r["item_code"], r["qty"]) for r in B._dong_hang(cu(m, n))[0]]  # noqa: E731
 		q.soat_don_cu([cu("KIEM1179A", 4, 6)])
 		la("A huỷ, B chưa soát lại: hoá đơn B vẫn đúng số đang giữ", (hd("KIEM1179B", 3), _so(km)), ([(hop, 3), (khan, 1)], {"KIEM1179B": 1}))
+		q.soat_don_cu([cu("KIEM1179B", 3, 3)])
+		la("B đã giao: không ghi thêm khăn vào đơn đã đi", (_so(km), hd("KIEM1179B", 3)), ({"KIEM1179B": 1}, [(hop, 3), (khan, 1)]))
 		q.soat_don_cu([cu("KIEM1179B", 3)])
 		la("soát lại thì B đủ, hoá đơn theo sổ", (_so(km), hd("KIEM1179B", 3)), ({"KIEM1179B": 3}, [(hop, 3), (khan, 3)]))
 
@@ -78,6 +80,14 @@ def _():
 		la("bill", (kq["tong_giam"], [x["so_qua"] for x in kq["ap"]]), (120000, [2]))
 		K.ghi_su_dung(kq)
 		la("đơn đặt còn 1", _hang(_dat((hop, 2))), [(hop, 2), (khan, 1)])
+		# Bill quầy ghi trước bản này: bản vá đọc lại số khăn từ món trên hoá đơn.
+		from vagabond.patches import v1179_dem_theo_so_qua as V
+
+		frappe.get_doc({"doctype": "Sales Invoice Item", "name": "KIEM1179-1", "parent": "HD-KIEM-1179-Q", "parenttype": "Sales Invoice", "parentfield": "items", "idx": 1, "item_code": hop, "qty": 2}).db_insert()
+		frappe.get_doc({"doctype": "Sales Invoice Item", "name": "KIEM1179-2", "parent": "HD-KIEM-1179-Q", "parenttype": "Sales Invoice", "parentfield": "items", "idx": 2, "item_code": khan, "qty": 2}).db_insert()
+		frappe.db.sql("update `tab%s` set so_qua = 0, hoa_don = 'HD-KIEM-1179-Q' where ctkm = %%s and ifnull(don, '') = ''" % q.LUOT, (km,))
+		V.dien_so_qua()
+		la("số khăn của bill cũ", _so(km).get(None, _so(km).get("")), 2)
 		la("bill sau báo hết", ["tặng hết" in x["ly_do"] for x in K.tinh(gio, ctkm=[km])["bo"]], [True])
 
 
