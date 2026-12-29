@@ -258,13 +258,12 @@ def _doc_o():
 	return cfg_o(TRUONG)
 
 
-def cai(ghi_loi=True):
+def cai():
 	"""Toan bo cau hinh: tai khoan mac dinh va cac tai khoan theo nguon."""
 	try:
 		tho = json.loads((_doc_o() or "").strip() or "{}")
 	except Exception:
-		if ghi_loi:
-			frappe.log_error(frappe.get_traceback(), "tai_khoan: cau hinh hong dinh dang")
+		frappe.log_error(frappe.get_traceback(), "tai_khoan: cau hinh hong dinh dang")
 		tho = {}
 	if not isinstance(tho, dict):
 		tho = {}
@@ -546,20 +545,3 @@ def _ghi_vet(viec):
 		).insert(ignore_permissions=True)
 	except Exception:
 		pass
-
-
-@frappe.whitelist()
-def danh_sach_cdtk():
-	"""Cửa đọc CDTK; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	from vagabond.ban_hang import _kiem_quyen
-	ma_o = 'CDTK'
-	kiem_doc_o(ma_o, lambda: _kiem_quyen())
-	from vagabond.ban_hang import QUYEN_BAN_HANG
-	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
-		c = cai(ghi_loi=False)
-		return {"chi_doc": 1, "dong": [{"ten": "Tài khoản mặc định", "phu": "Số tài khoản: đang ẩn", "tt": "Đã khai"}]
-		    + [{"ten": "Tài khoản theo nguồn", "phu": "Số tài khoản: đang ẩn", "tt": "Đang dùng" if r.get("dung") else "Ngừng dùng"}
-		       for r in c["theo_nguon"]],
-		    "an": "số tài khoản, chủ tài khoản và cấu hình nhận tiền. Chỉ người có quyền bán hàng xem được."}
-	return danh_sach()

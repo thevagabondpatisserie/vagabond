@@ -271,8 +271,6 @@ def _xem(loai='Áp dụng', lan='', ly_do=''):
 
 @frappe.whitelist()
 def xem_truoc(loai='Áp dụng', lan='', ly_do=''):
-    from vagabond.quyen_vao import kiem_doc_o
-    kiem_doc_o('NSCD', lambda: None)
     _quyen()
     value = _xem(loai,lan,ly_do)
     return _cho_man(value)
@@ -376,8 +374,6 @@ def tat(phien_ban, the_he, ma_xem, khoa_bam, ly_do=''):
 
 @frappe.whitelist()
 def trang_thai():
-    from vagabond.quyen_vao import kiem_doc_o
-    kiem_doc_o('NSCD', lambda: None)
     from vagabond import quyen_bo_phan as b
     b._quyen()
     state = doc_dau()
@@ -396,8 +392,6 @@ def trang_thai():
 
 @frappe.whitelist()
 def lich_su():
-    from vagabond.quyen_vao import kiem_doc_o
-    kiem_doc_o('NSCD', lambda: None)
     from vagabond import quyen_bo_phan as b
     b._quyen()
     rows = frappe.get_all(DT, fields=['name','loai','nguoi','luc','ly_do','the_he','ban_truoc','ban_dich'],

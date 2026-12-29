@@ -29,7 +29,6 @@ function dyLoc(dong, s, homNay, bo) {
 }
 
 async function scrNsDuyet() {
-  if (qvChan('NSDY', 'Cấp quản lý duyệt đơn')) return;
   frame('Cấp quản lý duyệt đơn', ccCho('Đang đọc yêu cầu...'));
   try { dyKq = await api('vagabond.yeu_cau_ns.ds_duyet', {}); }
   catch (e) { var k0 = frame('Cấp quản lý duyệt đơn', ccLoi(errMsg(e), 'data-dythu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-dythu]')) go(scrNsDuyet, true); }; return; }

@@ -378,22 +378,6 @@ def _tai_khoan_hop_le():
 
 @frappe.whitelist()
 def danh_sach_tai_khoan():
-	"""Cửa đọc NHAPSK; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	from vagabond.ban_hang import _kiem_quyen
-	ma_o = 'NHAPSK'
-	kiem_doc_o(ma_o, lambda: _kiem_quyen())
-	from vagabond.ban_hang import QUYEN_BAN_HANG
-	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
-		from vagabond.ncc import _cong_ty_doc
-		return {"chi_doc": 1, "dong": [{"ten": r.get("bank") or "Ngân hàng", "phu": "Số tài khoản: đang ẩn", "tt": "Đang dùng"}
-		    for r in frappe.get_all("Bank Account", filters={"company": _cong_ty_doc(), "is_company_account": 1, "disabled": 0},
-		                           fields=["bank"], limit_page_length=0)],
-		    "an": "số tài khoản và tệp sao kê. Chỉ người có quyền nhập sao kê được tải lên hoặc xem trước."}
-	return _doc_danh_sach_tai_khoan()
-
-
-def _doc_danh_sach_tai_khoan():
 	"""Tài khoản ngân hàng để Uyên chọn nhập vào đâu."""
 	from vagabond.ban_hang import _kiem_quyen
 
@@ -457,14 +441,6 @@ def tai_len(ten=None, noi_dung=None):
 
 @frappe.whitelist()
 def xem_truoc(file_url, tai_khoan):
-	"""Cửa đọc NHAPSK; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o
-	ma_o = 'NHAPSK'
-	kiem_doc_o(ma_o, lambda: _chan())
-	return _doc_xem_truoc(file_url, tai_khoan)
-
-
-def _doc_xem_truoc(file_url, tai_khoan):
 	"""Đọc tệp và nói TRƯỚC sẽ thêm gì, bỏ gì. KHÔNG ghi một dòng nào."""
 	_chan()
 	if tai_khoan not in _tai_khoan_hop_le():
@@ -507,7 +483,7 @@ def nap(file_url, tai_khoan):
 	một dòng tiền bịa vào thẳng sổ ngân hàng.
 	"""
 	_chan()
-	xt = _doc_xem_truoc(file_url, tai_khoan)
+	xt = xem_truoc(file_url, tai_khoan)
 	bang, _ = _doc_tep(file_url)
 	ds, _ = doc_bang(bang)
 	them, bo = _phan_loai(tai_khoan, ds)

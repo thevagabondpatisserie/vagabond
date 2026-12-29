@@ -364,7 +364,7 @@ def _thu_lai_ngay_hen():
 @ca("#266 vòng 6: API đóng băng ngày đã duyệt, worker không tự đổi sau nửa đêm")
 def _dong_bang_ngay_xu_ly():
 	h = _doc("vagabond", "hddt_cho_xuat.py")
-	i = h.find("def _doc_xu_ly_ngay_cu(")
+	i = h.find("def xu_ly_ngay_cu(")
 	api = h[i:h.find("\ndef ", i + 10)]
 	for moc in ("cua_phap_ly_con_mo", "han_ky_gui", "ngay_tham_chieu=str(hom_nay)",
 			"ngay_dich=str(ngay_dat)"):

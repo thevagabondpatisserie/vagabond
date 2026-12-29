@@ -168,13 +168,12 @@ def _chuan(d, i=0):
 	}
 
 
-def ds(chi_bat=False, ghi_loi=True):
+def ds(chi_bat=False):
 	"""Toan bo may in da khai."""
 	try:
 		tho = json.loads((cfg_o(TRUONG) or "").strip() or "[]")
 	except Exception:
-		if ghi_loi:
-			frappe.log_error(frappe.get_traceback(), "may_in: cau hinh hong dinh dang")
+		frappe.log_error(frappe.get_traceback(), "may_in: cau hinh hong dinh dang")
 		tho = []
 	if not isinstance(tho, list) or not tho:
 		tho = MAC_DINH
@@ -235,7 +234,7 @@ def luu_can_tem(ngang=0, doc=0, rong=0, cao=0, xoay=0):
 	frappe.db.commit()
 	frappe.clear_document_cache("Vagabond Settings", "Vagabond Settings")
 	_ghi_vet("Chỉnh căn tem: %s" % json.dumps(moi, ensure_ascii=False))
-	return _doc_danh_sach()
+	return danh_sach()
 
 
 def kho_theo_vai_tro(diem=""):
@@ -402,20 +401,6 @@ def _kiem(ra):
 
 @frappe.whitelist()
 def danh_sach():
-	"""Cửa đọc CDMI; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	from vagabond.ban_hang import _kiem_quyen
-	ma_o = 'CDMI'
-	kiem_doc_o(ma_o, lambda: _kiem_quyen())
-	from vagabond.ban_hang import QUYEN_BAN_HANG
-	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
-		return {"chi_doc": 1, "dong": [{"ten": r["ten"], "phu": next((k["ten"] for k in KHO_GIAY if k["k"] == r["kho"]), "Chưa khai khổ giấy"),
-		    "tt": "Đang bật" if r.get("bat") else "Đang tắt"} for r in ds(ghi_loi=False)],
-		    "an": "địa chỉ máy, số sê-ri và cấu hình kết nối. Chỉ người có quyền bán hàng xem được."}
-	return _doc_danh_sach()
-
-
-def _doc_danh_sach():
 	from vagabond import diem_ban
 	from vagabond.ban_hang import _kiem_quyen
 
@@ -449,7 +434,7 @@ def luu(may=None):
 		"Sửa danh sách máy in: %s"
 		% ", ".join("%s %s%s" % (d["ma"], d["model"] or d["ten"], "" if d["bat"] else " (tắt)") for d in ra)
 	)
-	return _doc_danh_sach()
+	return danh_sach()
 
 
 def _ghi_vet(viec):

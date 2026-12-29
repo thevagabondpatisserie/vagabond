@@ -44,8 +44,7 @@ def cac_cua():
             from vagabond.khung.kiem_that.thu_quyen_b2b1 import CUA as CUA_MOI
             from vagabond.khung.kiem_that.thu_quyen_b2b2 import CUA as CUA_B2B2
             from vagabond.khung.kiem_that.thu_quyen_b2b3 import _cua as cua_b2b3
-            from vagabond.khung.kiem_that.thu_quyen_b2b4 import _cua as cua_b2b4, _cua_cai_dat
-            la('đủ mọi ô được khai hỗ trợ', set(CUA) | set(CUA_MOI) | set(CUA_B2B2) | set(cua_b2b3()) | set(cua_b2b4()) | set(_cua_cai_dat()), set(q.O_THU_DUOC))
+            la('đủ mọi ô được khai hỗ trợ', set(CUA) | set(CUA_MOI) | set(CUA_B2B2) | set(cua_b2b3()), set(q.O_THU_DUOC))
             with chinh_sach_thu(cs):
                 for ma, ds in CUA.items():
                     for mod, name in ds:

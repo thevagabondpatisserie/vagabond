@@ -176,7 +176,7 @@ def _tai_khoan_chac():
 	dung("có đường đọc thẳng", "def _doc_o(" in s)
 	dung("đọc thẳng qua đường dùng chung", "return cfg_o(TRUONG)" in s)
 	dung("phép đọc cấu hình đi qua đường đó", "_doc_o() or" in s)
-	than = s[s.index("def cai("):s.index("def tk_cho(")]
+	than = s[s.index("def cai():"):s.index("def tk_cho(")]
 	dung("phép đọc cấu hình không đi qua danh sách trường", "cfg()" not in than)
 	dung("ghi xong đọc lại", "if (_doc_o() or \"\").strip() != chuoi.strip():" in s)
 	dung("ô chứa được khai bằng mã nguồn", "TRUONG_MOI = {" in s)

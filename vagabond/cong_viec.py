@@ -1236,11 +1236,8 @@ def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None, ngay_chon=None, tim=
 	"""Màn Công việc: việc trong khoảng ngày ca và phạm vi người xem, đếm theo trạng thái. Quản lý: phạm
 	vi quản lý (cộng việc của chính mình); nhân viên: việc của ca mình (#763). Lọc phạm vi, trạng thái,
 	tìm đều ở máy chủ TRƯỚC khi cắt trang; số đếm tính trên cùng phạm vi. Đã hoàn thành: mới nhất trước."""
-	from vagabond.quyen_vao import kiem_doc_o
 	cc = _cc()
 	pv, hs = _pham_vi_xem()
-	if pv is not None:
-		kiem_doc_o("NSCV", lambda: None)
 	bg = cc._bay_gio()
 	hn = bg.date()
 	k = ngay or "hom_nay"
@@ -1296,19 +1293,11 @@ def _ten_nguoi_dung(u):
 
 @frappe.whitelist()
 def chi_tiet(ma=None):
-	return _doc_chi_tiet(ma, gac_o=True)
-
-
-def _doc_chi_tiet(ma=None, gac_o=False):
 	"""Chi tiết một việc. Quản lý trong phạm vi: xem, chấm, xét. Nhân viên: chỉ xem việc của ca mình
 	(#763). Tách ba người: được giao, bấm Đã xong (hay báo Không làm được), chấm lại gần nhất."""
 	cc = _cc()
 	pv, hs = _pham_vi_xem()
 	v = frappe.db.get_value(DT, ma, F_VIEC, as_dict=True) if ma else None
-	if gac_o:
-		from vagabond.quyen_vao import kiem_doc_o, dang_ap
-		if dang_ap("NSCV") and not (v and _la_viec_cua_toi(v, hs)):
-			kiem_doc_o("NSCV", lambda: None)
 	ql = bool(v and pv is not None and _loc_pham_vi([v], pv))
 	if not v or not (ql or _la_viec_cua_toi(v, hs)):
 		frappe.throw("Không tìm thấy việc hoặc việc ngoài phạm vi của bạn.", frappe.PermissionError)
@@ -1343,15 +1332,11 @@ def _doc_chi_tiet(ma=None, gac_o=False):
 @frappe.whitelist()
 def xem_tep(ma=None):
 	"""Ảnh hoặc video bằng chứng: người trong nhóm của việc, quản lý trong phạm vi."""
-	from vagabond.quyen_vao import kiem_doc_o
 	v = frappe.db.get_value(DT, ma, F_VIEC, as_dict=True)
 	if not v or not v.tep:
 		frappe.throw("Việc này không có ảnh hay video.")
 	hs = _hs()
-	cua_toi = _la_viec_cua_toi(v, hs)
-	if not cua_toi:
-		kiem_doc_o("NSCV", lambda: None)
-	if not (cua_toi or (_cc().la_quan_ly() and _loc_pham_vi([v], _cc().quan_ly_cua()))):
+	if not (_la_viec_cua_toi(v, hs) or (_cc().la_quan_ly() and _loc_pham_vi([v], _cc().quan_ly_cua()))):
 		frappe.throw("Bạn không xem được tệp này.", frappe.PermissionError)
 	f = frappe.get_doc("File", {"file_url": v.tep})
 	import base64
@@ -1396,7 +1381,7 @@ def cham_diem(ma=None, diem=None, nhan_xet=None, xet=None):
 		doc.ban_luu = int(doc.ban_luu or 0) + 1
 		doc.flags.vgb_cv = True
 		doc.save(ignore_permissions=True)
-		return _doc_chi_tiet(v.name)
+		return chi_tiet(v.name)
 	finally:
 		_mo(k)
 
@@ -1431,8 +1416,6 @@ def lam_diem_thang(thang, bo_phan=None, pv=None, chi_lich=None, bay_gio=None):
 
 @frappe.whitelist()
 def diem_hoan_thanh(thang=None, bo_phan=None, ket_qua=None):
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSCV", lambda: None)
 	cc = _cc()
 	pv = _pham_vi()
 	hn = cc._hom_nay()
@@ -1458,8 +1441,6 @@ def diem_hoan_thanh(thang=None, bo_phan=None, ket_qua=None):
 
 @frappe.whitelist()
 def xuat_diem(thang=None, bo_phan=None):
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSCV", lambda: None)
 	cc = _cc()
 	pv = _pham_vi()
 	thang = thang if re.match(r"^\d{4}-\d{2}$", str(thang or "")) else str(cc._hom_nay())[:7]

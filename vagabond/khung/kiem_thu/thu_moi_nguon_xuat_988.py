@@ -102,7 +102,7 @@ def _luu():
 		"_kiem_quyen_ban": lambda: None, "QUYEN_SUA_NGAY": {"Q"}, "cint": int, "_gio_hop_le": lambda x: x,
 		"_diem_ban_hddt": lambda: [{"ma": "D1", "quay": "Q1", "nguon": ["Tại chỗ"]}, {"ma": "D2", "quay": "Q2", "nguon": ["Khác"]}],
 		"HDDT_QUAY_ONLINE": "@", "TRUONG_HDDT_QUAY": "vgb_hddt_quay", "hddt_cho_xuat": X,
-		"_ghi_vet_cai_dat": lambda *a: None, "_doc_cai_dat_cuoi_ngay": lambda: None}
+		"_ghi_vet_cai_dat": lambda *a: None, "cai_dat_cuoi_ngay": lambda: None}
 	_ham("luu_cai_dat_cuoi_ngay", g)(1, "23:00", ["D1"], ["D1"])
 	la("nguồn", ghi["nguon"].split("\n"), ["Tại chỗ", "QR tại bàn", "WEBORDER", "Web giao"])
 	la("quầy", ghi["vgb_hddt_quay"], "Q1")

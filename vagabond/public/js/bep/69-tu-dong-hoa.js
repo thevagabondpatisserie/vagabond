@@ -82,8 +82,7 @@ function tdhThe(x, sua) {
 }
 
 async function scrTuDongHoa(giu) {
-  if (qvChan('CDTDH', 'Cài đặt tự động hoá')) return;
-  if (!qvCo('CDTDH', coQuyenTdh())) {
+  if (!coQuyenTdh()) {
     frame('Cài đặt tự động hoá', '<div class="emp"><div class="e1">🔒</div><div class="e2">Bạn chưa được mở màn này. Nhờ quản trị cấp quyền.</div></div>');
     return;
   }
@@ -98,9 +97,7 @@ async function scrTuDongHoa(giu) {
     }
     if (!conMan()) return;
   }
-  var d = TDH.d;
-  if (d.chi_doc) return nsDsChiDoc('Cài đặt tự động hoá', d.dong, d.an);
-  var ds = d.viec || [];
+  var d = TDH.d, ds = d.viec || [];
   var dem = tdhDem(ds);
   var chips = [['', 'Tất cả', ds.length]].concat((d.bo_phan || []).map(function (b) {
     return [b, b, tdhLoc(ds, b).length];

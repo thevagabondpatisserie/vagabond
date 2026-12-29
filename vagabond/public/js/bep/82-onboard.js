@@ -1,4 +1,3 @@
-var obBp = null;
 /* ==================== v699 Onboard nhân viên mới (nhân sự đợt 1a, #632) ====
 
 Anh Việt 28/11/2026 (PR #628, tài liệu nhân sự mục 8): quản lý bấm Đề xuất
@@ -146,16 +145,15 @@ function obDocO(k) {
   return s;
 }
 
-async function scrObPhieu(ungVien, ma, tuNhanVien) {
-  if (tuNhanVien && qvChan('NSNV', 'Nhân viên')) return;
+async function scrObPhieu(ungVien, ma) {
   var tieuDe = 'Phiếu onboard';
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở phiếu onboard...</div></div>');
   var kq;
-  try { kq = await api(tuNhanVien ? 'vagabond.onboard.xem_nsnv' : 'vagabond.onboard.xem', ma ? { ma: ma } : { ung_vien: ungVien }); }
+  try { kq = await api('vagabond.onboard.xem', ma ? { ma: ma } : { ung_vien: ungVien }); }
   catch (e) {
     frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
       '<button type="button" class="btn gh" data-obthu="1" style="margin:16px auto 0;width:auto;padding:0 16px">Thử lại</button></div>')
-      .addEventListener('click', function (ev) { if (ev.target.closest('[data-obthu]')) go(function () { return scrObPhieu(ungVien, ma, tuNhanVien); }, true); });
+      .addEventListener('click', function (ev) { if (ev.target.closest('[data-obthu]')) go(function () { return scrObPhieu(ungVien, ma); }, true); });
     return;
   }
   obVe(kq);
@@ -375,8 +373,8 @@ function obVe(kq) {
     }
     if (e.target.closest('[data-obbp]')) {
       obDocO(k);
-      var bp = (obBp || []).map(function (x) { return { value: x.k, label: x.ten }; });
-      if (!bp.length) { try { obBp = await api('vagabond.tuyen_dung.bo_phan_onboard', {}); bp = (obBp || []).map(function (x) { return { value: x.k, label: x.ten }; }); } catch (e2) { toast(errMsg(e2), 4000); return; } }
+      var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });
+      if (!bp.length) { try { tdKq = await api('vagabond.tuyen_dung.tong_quan', {}); bp = (tdKq.bo_phan || []).map(function (x) { return { value: x.k, label: x.ten }; }); } catch (e2) { toast(errMsg(e2), 4000); return; } }
       sheet('Chọn bộ phận', bp, obTay.bo_phan, function (it) {
         var doiBp = obTay.bo_phan !== it.value;
         obTay.bo_phan = it.value; obTay.ten_bo_phan = it.label;

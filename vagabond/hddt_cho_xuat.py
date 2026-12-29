@@ -648,14 +648,6 @@ def _dem_theo_ngay(ngay_cu, hom_nay, gom_nhap=False):
 
 @frappe.whitelist()
 def xu_ly_ngay_cu(ngay, chay_thu=1, che_do="", xac_nhan_qua_han=0, ly_do="", pham_vi=None, phieu_chon=None):
-	"""Xem thử qua ô cài đặt; thực thi và lịch nền giữ cửa thao tác cũ."""
-	if cint(chay_thu):
-		from vagabond.quyen_vao import kiem_doc_o
-		kiem_doc_o("CDCN", lambda: None)
-	return _doc_xu_ly_ngay_cu(ngay, chay_thu, che_do, xac_nhan_qua_han, ly_do, pham_vi, phieu_chon)
-
-
-def _doc_xu_ly_ngay_cu(ngay, chay_thu=1, che_do="", xac_nhan_qua_han=0, ly_do="", pham_vi=None, phieu_chon=None):
 	"""Xử tờ đã ghi sổ của một ngày mà chưa có hoá đơn điện tử.
 
 	Hai cách, người chọn, máy đề xuất theo cửa m-invoice còn mở hay không:

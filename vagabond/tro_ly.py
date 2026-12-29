@@ -358,8 +358,6 @@ SO_NGAY_GOM = (7, 30, 90)
 @frappe.whitelist()
 def cau_thieu(so_ngay=30):
 	"""Câu trợ lý không có mục sổ tay, câu AI gợi ý, câu bị báo sai, để viết bổ sung sổ tay. CHỈ ĐỌC."""
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o('CDTL', lambda: _quyen_sua())
 	_quyen_sua()
 	so_ngay = cint(so_ngay)
 	if so_ngay not in SO_NGAY_GOM:
@@ -401,21 +399,6 @@ def _quyen_sua():
 
 @frappe.whitelist()
 def cai_dat():
-	"""Cửa đọc CDTL; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDTL'
-	kiem_doc_o(ma_o, lambda: _quyen_sua())
-	if dang_ap(ma_o) and not bool(VAI_SUA_TRO_LY & set(frappe.get_roles())):
-		c = cfg()
-		ngay, thang = _han_muc(c)
-		return {"chi_doc": 1, "dong": [{"ten": "Trợ lý", "tt": "Đang bật" if cint(c.get("tro_ly_bat")) else "Đang tắt"},
-		    {"ten": "Hạn mức mỗi ngày", "phu": str(ngay), "tt": "Đang áp dụng"},
-		    {"ten": "Hạn mức mỗi tháng", "phu": str(thang), "tt": "Đang áp dụng"}],
-		    "an": "khoá API, cấu hình kết nối và nhật ký. Chỉ Giám đốc và Quản trị xem được."}
-	return _doc_cai_dat()
-
-
-def _doc_cai_dat():
 	"""Cau hinh tro ly cho man Cai dat. KHONG BAO GIO tra khoa ra ngoai.
 
 	Chi tra ra la CO khoa hay chua. Khoa da khai roi thi khong ai doc lai
@@ -483,16 +466,6 @@ def _kiem_mo_hinh(m, khoa):
 
 @frappe.whitelist()
 def danh_sach_mo_hinh():
-	"""Cửa đọc CDTL; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDTL'
-	kiem_doc_o(ma_o, lambda: _quyen_sua())
-	if dang_ap(ma_o) and not bool(VAI_SUA_TRO_LY & set(frappe.get_roles())):
-		return {"chi_doc": 1, "ds": [], "loi": "Danh sách mô hình chỉ Giám đốc và Quản trị xem được."}
-	return _doc_danh_sach_mo_hinh()
-
-
-def _doc_danh_sach_mo_hinh():
 	"""v746: danh sach mo hinh con phuc vu, doc thang tu Anthropic, cho o chon."""
 	_quyen_sua()
 	c = cfg()
@@ -545,4 +518,4 @@ def luu_cai_dat(bat=None, khoa=None, mo_hinh=None, luot_ngay=None, luot_thang=No
 	d.flags.ignore_permissions = True
 	d.save()
 	frappe.db.commit()
-	return _doc_cai_dat()
+	return cai_dat()

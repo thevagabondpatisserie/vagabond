@@ -818,10 +818,7 @@ def _man_danh_sach():
 				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
 					goi.append(b)
 			# Cửa TDW mới vẫn đọc đúng danh sách thu hộ, không làm mất phạm vi ca cũ.
-			# Cửa riêng của một ô vẫn là cửa danh sách của màn đó.
-			rieng = {"thu_ho_quay.danh_sach_tdw": "thu_ho_quay.danh_sach",
-				"diem_ban.danh_sach_cddb": "diem_ban.danh_sach", "tai_khoan.danh_sach_cdtk": "tai_khoan.danh_sach"}
-			goi = [rieng.get(g, g) for g in goi]
+			goi = ["thu_ho_quay.danh_sach" if g == "thu_ho_quay.danh_sach_tdw" else g for g in goi]
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
 				ve = VE_RIENG.get(m.group(1))
 				if ve and ve + "()" in than:

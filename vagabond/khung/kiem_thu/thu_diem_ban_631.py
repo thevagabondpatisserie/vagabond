@@ -290,7 +290,7 @@ def _thu_tu_may_chu():
 
 @ca("v631 Codex PR #532: Bảng giá theo điểm trả ảnh món từ danh mục (món chưa có ảnh trả rỗng để màn hiện ô giữ chỗ)")
 def _bang_gia_anh():
-	from vagabond.khung.kiem_thu.thu_quyen_ncc_no import cua_ban_that
+	import sys
 	import types
 	import unittest.mock as um
 
@@ -307,8 +307,7 @@ def _bang_gia_anh():
 			{"name": "BANH", "item_name": "Bánh", "item_group": "Bánh", "standard_rate": 30000, "image": None}]
 
 	nvh = db._chuan(dict(db.MAC_DINH[2], bang_gia="Giá riêng NVHTN"))
-	with cua_ban_that(), um.patch.object(fr, "get_roles", return_value=["Sales User"]), \
-			um.patch("vagabond.quyen_vao.doc_chinh_sach_hieu_luc", return_value=None), \
+	with um.patch.dict(sys.modules, {"vagabond.ban_hang": types.SimpleNamespace(_kiem_quyen=lambda: None)}), \
 			um.patch.object(db, "_diem_co_bang", lambda ma: nvh), um.patch.object(db, "_sua_gia_duoc", lambda: True), \
 			um.patch.object(fr, "get_all", get_all, create=True), \
 			um.patch.object(fr, "db", types.SimpleNamespace(sql=lambda *a, **k: []), create=True):

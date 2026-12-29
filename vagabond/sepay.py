@@ -692,14 +692,6 @@ def _goi_userapi(tham_so):
 
 @frappe.whitelist()
 def nap_bu(so_tk="", tu_ngay="", den_ngay="", so_trang=40, that=0):
-	"""Xem thử qua ô cài đặt; thực thi và lịch nền giữ cửa thao tác cũ."""
-	if not cint(that):
-		from vagabond.quyen_vao import kiem_doc_o
-		kiem_doc_o("CDSE", lambda: None)
-	return _doc_nap_bu(so_tk, tu_ngay, den_ngay, so_trang, that)
-
-
-def _doc_nap_bu(so_tk="", tu_ngay="", den_ngay="", so_trang=40, that=0):
 	"""Di lay lai nhung giao dich con tro since_id da bo qua.
 
 	CHI THEM, khong sua va khong xoa dong nao: moi dong deu qua phep kiem
@@ -800,21 +792,10 @@ def _doc_nap_bu(so_tk="", tu_ngay="", den_ngay="", so_trang=40, that=0):
 
 @frappe.whitelist()
 def tinh_trang():
-	"""Cửa đọc CDSE; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDSE'
-	kiem_doc_o(ma_o, lambda: _quyen_xem_cai_dat())
-	if dang_ap(ma_o) and not bool({"System Manager", "Accounts Manager", "Accounts User"} & set(frappe.get_roles())):
-		c = cfg()
-		return {"chi_doc": 1, "dong": [{"ten": "Nhận giao dịch ngân hàng", "tt": "Đang bật" if cint(c.get("sepay_bat")) else "Đang tắt"}],
-		    "an": "khoá bảo mật, tài khoản và nhật ký giao dịch. Chỉ Kế toán xem được."}
-	return _doc_tinh_trang()
-
-
-def _doc_tinh_trang():
 	"""Man Cai dat: duong dan webhook, khoa, va so lieu tung tai khoan."""
 	# API chứa số tài khoản và chủ tài khoản; ẩn màn hình không giữ được dữ liệu.
-	_quyen_xem_cai_dat()
+	if not {"System Manager", "Accounts Manager", "Accounts User"} & set(frappe.get_roles()):
+		frappe.throw("Chỉ kế toán được xem cấu hình và tài khoản SePay.", frappe.PermissionError)
 	quan_ly = bool({"System Manager", "Accounts Manager"} & set(frappe.get_roles()))
 	c = cfg()
 	# frappe.utils.get_url() tra ve ten mien NOI BO cua Frappe Cloud
@@ -886,16 +867,6 @@ def dau_khoa(k):
 
 @frappe.whitelist()
 def soi_khoa():
-	"""Cửa đọc CDSE; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDSE'
-	kiem_doc_o(ma_o, lambda: _quyen_soi_khoa())
-	if dang_ap(ma_o) and not bool({"System Manager", "Accounts Manager"} & set(frappe.get_roles())):
-		return {"chi_doc": 1, "ghi_chu": "Khoá bảo mật đang ẩn. Chỉ kế toán trưởng và quản trị xem được."}
-	return _doc_soi_khoa()
-
-
-def _doc_soi_khoa():
 	"""Các ô khoá đang giữ gì, để đối chiếu với SePay mà không lộ khoá.
 
 	Sinh ra toi 20/08/2026: webhook "ERP Next" tra 401 lien tuc, anh Viet
@@ -906,7 +877,8 @@ def _doc_soi_khoa():
 
 	Man hinh bay bon van tay nay ra thi ba giay la biet dan dung o chua.
 	"""
-	_quyen_soi_khoa()
+	if not {"System Manager", "Accounts Manager"} & set(frappe.get_roles()):
+		frappe.throw("Chỉ quản lý hoặc kế toán mới soi được khoá bảo mật.")
 	c = cfg()
 	ra = {}
 	for o in ("sepay_khoa", "sepay_khoa_2", "sepay_hmac", "sepay_hmac_2", "sepay_hmac_3"):
@@ -1146,13 +1118,3 @@ def tim_gd_vao(so_tien=0, ngay="", tu_khoa="", so_ngay=30, ma_do=""):
 			"Phiếu này chưa có mã đơn nào để dò, nên hệ thống chỉ xếp được theo "
 			"số tiền và ngày. Vui lòng đọc nội dung rồi chọn."),
 	}
-
-
-def _quyen_xem_cai_dat():
-	if not {"System Manager", "Accounts Manager", "Accounts User"} & set(frappe.get_roles()):
-		frappe.throw("Chỉ kế toán được xem cấu hình và tài khoản SePay.", frappe.PermissionError)
-
-
-def _quyen_soi_khoa():
-	if not {"System Manager", "Accounts Manager"} & set(frappe.get_roles()):
-		frappe.throw("Chỉ quản lý hoặc kế toán mới soi được khoá bảo mật.")

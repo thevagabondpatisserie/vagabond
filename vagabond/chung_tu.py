@@ -443,21 +443,9 @@ def _kiem_quyen_khoa():
 
 @frappe.whitelist()
 def cai_dat_khoa_so():
-	"""Cửa đọc CDKS; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDKS'
-	kiem_doc_o(ma_o, lambda: _quyen_doc_khoa_so())
-	if dang_ap(ma_o) and not bool((QUYEN_HUY | QUYEN_KHOA_SO) & set(frappe.get_roles())):
-		c = cfg()
-		return {"chi_doc": 1, "dong": [{"ten": "Khoá sổ", "phu": "Số ngày: %s" % cint(c.get("khoa_so_ngay") or 0),
-		    "tt": "Đến ngày " + str(c.get("khoa_so_den")) if c.get("khoa_so_den") else "Theo số ngày"}],
-		    "an": "chứng từ mở khoá. Chỉ Kế toán và Giám đốc xem được."}
-	return _doc_cai_dat_khoa_so()
-
-
-def _doc_cai_dat_khoa_so():
 	"""Man Cai dat doc cau hinh khoa so."""
-	_quyen_doc_khoa_so()
+	if not (QUYEN_HUY | QUYEN_KHOA_SO) & set(frappe.get_roles()):
+		frappe.throw("Khoá sổ chỉ mở cho kế toán và giám đốc.")
 	c = cfg()
 	k = ngay_khoa()
 	dem = 0
@@ -508,7 +496,7 @@ def luu_khoa_so(so_ngay=None, den=None):
 		"Vagabond Settings",
 		"Đổi khoá sổ: sau %d ngày%s" % (n, (", mốc cứng %s" % moc) if moc else ""),
 	)
-	return _doc_cai_dat_khoa_so()
+	return cai_dat_khoa_so()
 
 
 @frappe.whitelist()
@@ -567,18 +555,9 @@ def khoa_cua_to(doctype, name):
 
 @frappe.whitelist()
 def ds_to_dang_mo():
-	"""Cửa đọc CDKS; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDKS'
-	kiem_doc_o(ma_o, lambda: _quyen_doc_khoa_so())
-	if dang_ap(ma_o) and not bool((QUYEN_HUY | QUYEN_KHOA_SO) & set(frappe.get_roles())):
-		return []
-	return _doc_ds_to_dang_mo()
-
-
-def _doc_ds_to_dang_mo():
 	"""Man Khoa so tren app: liet ke tung to dang mo khoa de dong lai."""
-	_quyen_doc_khoa_so()
+	if not (QUYEN_HUY | QUYEN_KHOA_SO) & set(frappe.get_roles()):
+		frappe.throw("Khoá sổ chỉ mở cho kế toán và giám đốc.")
 	ra = []
 	for dt in sorted(KHOA_XOA):
 		try:
@@ -755,8 +734,3 @@ def huy_ghi_so_hang_loat(ds=None, ngay=None, tao_truoc=None, ly_do=None, xoa_so_
 				kq["loi"].append("Đơn %s huỷ lỗi, xem Error Log." % r["name"])
 	frappe.db.commit()
 	return kq
-
-
-def _quyen_doc_khoa_so():
-	if not (QUYEN_HUY | QUYEN_KHOA_SO) & set(frappe.get_roles()):
-		frappe.throw("Khoá sổ chỉ mở cho kế toán và giám đốc.")

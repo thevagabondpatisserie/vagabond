@@ -93,7 +93,6 @@ def _the_gioi():
                     return fn(*args, **kwargs)
                 finally:
                     la('vai/profile giữ nguyên sau ' + fn.__name__, _vai_toan_bo(), truoc)
-            chay._vgb_goc = fn  # hàm thật đã khai whitelist, cho ca kiểm cửa
             return chay
         for name in ('xem', 'soan_de_xuat', 'xem_truoc', 'luu_bo_phan', 'xem_nguoi', 'luu_nguoi'):
             stack.enter_context(patch.object(q, name, giu_vai(getattr(q, name))))

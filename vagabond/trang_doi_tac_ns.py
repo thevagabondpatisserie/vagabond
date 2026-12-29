@@ -287,12 +287,6 @@ def _kiem_ke_toan():
 
 @frappe.whitelist()
 def quan_ly():
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSBC", lambda: None)
-	return _doc_quan_ly()
-
-
-def _doc_quan_ly():
 	"""Màn Trang nhân sự: đường link, người được cấp, tài khoản nhận lương chờ xác nhận, ai còn thiếu gì."""
 	_kiem_ke_toan()
 	from vagabond import bang_ns, cham_cong as cc, lich_su_ns
@@ -315,7 +309,7 @@ def hien_nguoi(ma=None, hien=1):
 	doc = hs_m._doc_khoa(ma)
 	doc.trang_ns = "Hiện" if str(hien) in ("1", "true", "True") else "Ẩn"
 	hs_m._luu(doc)
-	return _doc_quan_ly()
+	return quan_ly()
 
 
 @frappe.whitelist(methods=["POST"])
@@ -337,7 +331,7 @@ def cap(email=None, ten=None):
 		_luu(frappe.get_doc({"doctype": DT, "email": e, "ten": ten, "hoat_dong": 1, "nguoi_moi": frappe.session.user}), True)
 	except frappe.DuplicateEntryError:
 		frappe.throw("Email này đã được cấp rồi.")
-	return _doc_quan_ly()
+	return quan_ly()
 
 
 @frappe.whitelist(methods=["POST"])
@@ -351,7 +345,7 @@ def bat_tat(ma=None, hoat_dong=0):
 	_luu(doc)
 	if not doc.hoat_dong:
 		frappe.db.delete(DT_PHIEN, {"doi_tac": ma})
-	return _doc_quan_ly()
+	return quan_ly()
 
 
 def don_dep():

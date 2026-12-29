@@ -26,7 +26,6 @@
 var muData = null, muDiem = '', muBan = null, muSuaDuoc = 0;
 
 async function scrMauIn() {
-  if (qvChan('CDMU', 'Mẫu in ấn')) return;
   frame('Mẫu in ấn', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { muData = await api('vagabond.mau_in_quay.danh_sach', {}); }
   catch (e) {
@@ -34,7 +33,6 @@ async function scrMauIn() {
     return;
   }
   S.chuaLuu = '';
-  if (muData.chi_doc) return nsDsChiDoc('Mẫu in ấn', muData.dong, muData.an);
   muSuaDuoc = muData.sua_duoc ? 1 : 0;
   /* Mo ra la dung ngay o diem ban dang lam viec, khong bat nguoi dung tim.
      Chua chon quay nao thi dung ban chung. */

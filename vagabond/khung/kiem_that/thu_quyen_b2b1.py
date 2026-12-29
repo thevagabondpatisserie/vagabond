@@ -68,8 +68,6 @@ def _chi_mua_doc_rieng(tap):
             ten = [x for x in ten if x == cu]
         elif cu and cu[0] == 'in':
             ten = [x for x in ten if x in cu[1]]
-        elif cu and cu[0] == 'not in':
-            ten = [x for x in ten if x not in cu[1]]
         elif cu:
             raise AssertionError('Bộ lọc tên chưa được fixture hỗ trợ: ' + str(cu))
         loc['name'] = ['in', ten or ['KHONG-CO-BAN-GHI-THU']]
@@ -345,12 +343,9 @@ def cac_cua():
         before=_vai_toan_bo()
         with _policy(w):
             for cell,entries in CUA.items():
-                # Việc của mình xét người đứng tên trước rồi mới tới ô: ca B2b4 dựng
-                # đúng căn cứ đó và kiểm cả năm cửa NSCV.
-                if cell=='NSCV': continue
                 for mod,name,args in entries:
                     fn=getattr(importlib.import_module('vagabond.'+mod),name)
-                    frappe.is_whitelisted(getattr(fn,'_vgb_goc',fn))
+                    frappe.is_whitelisted(fn)
                     try: frappe.call(fn,**args)
                     except frappe.PermissionError as e:
                         nen.la(cell+'.'+name,str(e),'Bạn chưa được vào mục này.')

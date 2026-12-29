@@ -1038,18 +1038,6 @@ def _tinh_hinh(c):
 
 @frappe.whitelist()
 def ds():
-	"""Cửa đọc CDTDH; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	ma_o = 'CDTDH'
-	kiem_doc_o(ma_o, lambda: _chan(QUYEN_XEM))
-	if dang_ap(ma_o) and not _co_vai(QUYEN_XEM):
-		return {"chi_doc": 1, "dong": [{"ten": c["ten"], "phu": c.get("gio") or "", "bo_phan": c["bo_phan"],
-		    "tt": "Đang bật" if c.get("bat") else "Đang tắt"} for c in gop_cau_hinh(_doc_bang())],
-		    "an": "tình hình xử lý và người nhận tin. Chỉ quản lý bộ phận xem được."}
-	return _doc_ds()
-
-
-def _doc_ds():
 	"""Màn Cài đặt tự động hoá: mọi việc, cấu hình đang dùng, tình hình hôm nay."""
 	_chan(QUYEN_XEM)
 	ra = []

@@ -76,22 +76,6 @@ def _tran_erpnext():
 
 @frappe.whitelist()
 def danh_sach():
-	"""Cửa đọc CDKHO; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap
-	from vagabond.ban_hang import _kiem_quyen
-	ma_o = 'CDKHO'
-	kiem_doc_o(ma_o, lambda: _kiem_quyen())
-	from vagabond.ban_hang import QUYEN_BAN_HANG
-	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
-		c = doc()
-		return {"chi_doc": 1, "dong": [{"ten": ten, "phu": str(c[k]) + don_vi, "tt": "Đang áp dụng"}
-		    for k, ten, don_vi in (("dung_sai_thua", "Giao thừa", "%"), ("dung_sai_thieu", "Giao thiếu", "%"),
-		                          ("hsd_toi_thieu_chung", "Hạn dùng tối thiểu", " ngày"))],
-		    "an": "thao tác đổi ngưỡng. Chỉ quản lý kho hoặc kế toán được thay đổi."}
-	return _doc_danh_sach()
-
-
-def _doc_danh_sach():
 	"""Cho man Cai dat: nguong dang chay va danh sach ly do chenh lech."""
 	from vagabond.ban_hang import _kiem_quyen
 
@@ -149,4 +133,4 @@ def luu(dung_sai_thua=None, dung_sai_thieu=None, hsd_toi_thieu_chung=None):
 		}).insert(ignore_permissions=True)
 	except Exception:
 		pass
-	return _doc_danh_sach()
+	return danh_sach()

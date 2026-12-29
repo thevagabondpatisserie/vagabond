@@ -754,10 +754,9 @@ function tdBamHs(e, rows) {
 }
 
 async function scrTuyenDung() {
-  if (qvChan('TD', 'Tuyển dụng')) return;
   var tieuDe = 'Tuyển dụng';
   tdCt = '';
-  if (!qvCo('TD', coQuyenTuyenDung())) {
+  if (!coQuyenTuyenDung()) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Phân hệ Tuyển dụng chỉ mở cho quản lý các bộ phận và giám đốc.</div></div>');
     return;
   }
@@ -769,10 +768,6 @@ async function scrTuyenDung() {
     return;
   }
   tdKq = kq;
-  if (kq.chi_doc) {
-    nsDsChiDoc(tieuDe, (kq.rows || []).map(function (r) { return { ten: r.ho_ten, phu: r.ten_vi_tri, bo_phan: r.bo_phan, tt: r.trang_thai, ngay: r.creation }; }), 'liên hệ, CV, đánh giá và tiền công. Chỉ người có quyền Tuyển dụng xem được.');
-    return;
-  }
   /* Mở từ tin Zalo (/tuyen-dung?mo=...): vào thẳng trang chi tiết, một lần. */
   if (TD_MO) {
     var moNgay = TD_MO; TD_MO = '';
@@ -923,10 +918,9 @@ function tdNhatKy(r) {
   return String(r.nhat_ky || '').split('\n').map(function (x) { return x.trim().replace(/(-> |^|: )Dừng\b/g, '$1Đã loại'); }).filter(Boolean).reverse();
 }
 async function scrTdChiTiet(name) {
-  if (qvChan('TD', 'Hồ sơ ứng viên')) return;
   var tieuDe = 'Hồ sơ ứng viên';
   tdCt = name;
-  if (!qvCo('TD', coQuyenTuyenDung())) {
+  if (!coQuyenTuyenDung()) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Hồ sơ ứng viên chỉ mở cho quản lý các bộ phận và giám đốc.</div></div>');
     return;
   }
@@ -947,7 +941,6 @@ async function scrTdChiTiet(name) {
       .addEventListener('click', function (e) { if (e.target.closest('[data-tdvedanhsach]')) go(scrTuyenDung, true); });
     return;
   }
-  if (kq.chi_doc) return scrTuyenDung();
   var r = rows[i], tel = String(r.sdt || '').replace(/[^0-9]/g, '');
   var phu = [h(r.ten_vi_tri || r.vi_tri), h(r.nguon || ''), h(tdGioNgay(r.creation))].filter(Boolean).join(' · ');
   var canh = [];

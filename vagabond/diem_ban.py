@@ -167,7 +167,7 @@ def _chuan(d, i=0):
 	}
 
 
-def ds(chi_bat=False, ghi_loi=True):
+def ds(chi_bat=False):
 	"""Toan bo diem ban, da chuan hoa va sap theo thu tu.
 
 	chi_bat: chi lay diem dang bat. CHI dung cho man dang BAN hoac NHAN DON
@@ -182,8 +182,7 @@ def ds(chi_bat=False, ghi_loi=True):
 	try:
 		tho = json.loads((cfg_o(TRUONG) or "").strip() or "[]")
 	except Exception:
-		if ghi_loi:
-			frappe.log_error(frappe.get_traceback(), "diem_ban: cau hinh hong dinh dang")
+		frappe.log_error(frappe.get_traceback(), "diem_ban: cau hinh hong dinh dang")
 		tho = []
 	if not isinstance(tho, list) or not tho:
 		tho = MAC_DINH
@@ -912,18 +911,6 @@ def _diem_co_bang(ma):
 
 @frappe.whitelist()
 def bang_gia_diem(ma):
-	"""Cửa đọc BGDB; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap, o_vao
-	from vagabond.ban_hang import _kiem_quyen
-	ma_o = o_vao('BGDB', 'CDDB')
-	kiem_doc_o(ma_o, lambda: _kiem_quyen())
-	from vagabond.ban_hang import QUYEN_BAN_HANG
-	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
-		return _gia_diem_chi_doc(ma)
-	return _doc_bang_gia_diem(ma)
-
-
-def _doc_bang_gia_diem(ma):
 	"""Man Bang gia theo diem ban: moi mon ban, gia chung, gia rieng cua diem,
 	so da ban o diem trong 30 ngay."""
 	from vagabond.ban_hang import _kiem_quyen
@@ -1079,11 +1066,7 @@ def xuat_excel_gia(ma):
 	import base64
 	from frappe.utils.xlsxutils import make_xlsx
 
-	from vagabond.quyen_vao import kiem_doc_o, o_vao
-	from vagabond.ban_hang import _kiem_quyen
-	kiem_doc_o(o_vao("BGDB", "CDDB"), _kiem_quyen)
-	_kiem_quyen()
-	kq = _doc_bang_gia_diem(ma)
+	kq = bang_gia_diem(ma)
 	dong = [list(COT_EXCEL[:4]) + [COT_EXCEL[4] + " " + kq["diem"]["ten_ngan"]]]
 	for m in kq["mon"]:
 		dong.append([m["ma"], m["ten"], m["nhom"], m["gia_chung"] or None, m["gia_diem"] or None])
@@ -1100,8 +1083,6 @@ def nap_excel_gia(ma, b64=None):
 
 	from vagabond.ban_hang import _kiem_quyen
 
-	from vagabond.quyen_vao import kiem_doc_o, o_vao
-	kiem_doc_o(o_vao('BGDB', 'CDDB'), lambda: _kiem_quyen())
 	_kiem_quyen()
 	if not _sua_gia_duoc():
 		frappe.throw("Chỉ quản lý cửa hàng, Sales quản lý hoặc kế toán mới sửa được giá bán.")
@@ -1117,34 +1098,3 @@ def nap_excel_gia(ma, b64=None):
 		return {"thay_doi": doc_bang_excel(dong)}
 	except ValueError as e:
 		frappe.throw(str(e))
-
-
-@frappe.whitelist()
-def danh_sach_cddb():
-	"""Cửa đọc CDDB; quyền thao tác và các lối dùng chung giữ vai cũ."""
-	from vagabond.quyen_vao import kiem_doc_o, dang_ap, o_vao
-	from vagabond.ban_hang import _kiem_quyen
-	ma_o = o_vao('CDDB', 'BGDB')
-	kiem_doc_o(ma_o, lambda: _kiem_quyen())
-	from vagabond.ban_hang import QUYEN_BAN_HANG
-	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
-		return {"chi_doc": 1, "dong": [{"ten": d["ten"], "tt": "Đang bật" if d.get("bat") else "Đang tắt"}
-		    for d in ds(ghi_loi=False)], "an": "người phụ trách và cấu hình nội bộ. Chỉ người có quyền bán hàng xem được."}
-	return danh_sach()
-
-
-def _gia_diem_chi_doc(ma):
-	"""Chỉ món bán đang dùng như bảng giá cũ, không số bán hay đường ảnh."""
-	dong = []
-	for d in ds(ghi_loi=False):
-		if not d.get("bang_gia") or (ma and d["ma"] != ma):
-			continue
-		gia = gia_dang_ap(_dong_gia_diem(d["bang_gia"]), _hom_nay())
-		if not gia:
-			continue
-		for r in frappe.get_all("Item", filters={"name": ["in", list(gia)], "is_sales_item": 1, "disabled": 0, "has_variants": 0},
-				fields=["name", "item_name"], order_by="item_name asc", limit_page_length=0):
-			dong.append({"ten": r["item_name"], "phu": "{:,.0f} đ".format(gia[r["name"]]).replace(",", "."),
-				"bo_phan": d["ten"], "tt": "Giá đang áp dụng"})
-	return {"chi_doc": 1, "dong": dong,
-		"an": "số bán, ảnh và thao tác sửa giá. Chỉ người có quyền bán hàng xem được."}
