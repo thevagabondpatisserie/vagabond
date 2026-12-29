@@ -69,6 +69,11 @@ def _cai_dat():
 	r = frappe.db.sql("select field, value from `tabSingles` where doctype=%s and field in %s", (CAI_DAT, O_CAI_DAT))
 	cd = {k: None for k in O_CAI_DAT}
 	cd.update({f: v for f, v in r})
+	# v1214: hai ô số chỉ đọc, không màn nào cho điền. Frappe tự ghi 0 cho ô số trống mỗi lần lưu Cài đặt, nên 0 ở đây
+	# là "để trống" (4 giờ, 2 lần), không phải số ai đã chọn. Site 29/12: im 0 giờ đã tính, và ai cũng "chạm trần 0 lần".
+	for o in ("co_hoi_gio_im", "co_hoi_tran"):
+		if not cint(cd[o]):
+			cd[o] = None
 	return cd
 
 
@@ -193,6 +198,29 @@ def _cho_tien(ch, sau):
 	return _web_cung_sdt(T.chuan_sdt(ch.get("sdt")), sau, ["Cho doi soat", "Dang gui"])
 
 
+def _chat_da_xong(ch, bay_gio):
+	"""v1214: chat đã xong việc mua hay không còn nhắn được, dù khách im sau tin của tiệm. Trả (đã mua, chữ hết điều kiện)."""
+	from vagabond import hop_thu_thuan
+
+	if ch.get("quy_tac") != "m01_chat":
+		return False, ""
+	im = get_datetime(ch.get("su_kien_luc"))
+	tu, den = add_to_date(im, hours=-T.GIO_DOC_TIN), add_to_date(im, seconds=1)
+	if frappe.get_all("Vagabond Don Hop Thu", filters=[["hoi_thoai", "=", ch.get("doi_tuong")], ["trang_thai", "=", "Đã lên đơn"],
+			["huy_luc", "is", "not set"], ["gui_luc", ">=", tu]], pluck="name", limit_page_length=1, ignore_permissions=True):
+		return True, ""
+	if T.da_tra_tien(frappe.get_all("Vagabond Tin Nhan", filters=[["hoi_thoai", "=", ch.get("doi_tuong")], ["chieu", "=", "Ra"],
+			["luc", ">=", tu], ["luc", "<=", den]], fields=["chieu", "nguon", "noi_dung", "trang_thai"], order_by="luc asc, creation asc",
+			limit_page_length=0, ignore_permissions=True)):
+		return True, ""
+	ht = frappe.db.get_value(DT_HT, ch.get("doi_tuong"), ["kenh", "khach_nhan_cuoi"], as_dict=True) or {}
+	kn = get_datetime(ht.get("khach_nhan_cuoi")) if ht.get("khach_nhan_cuoi") else None
+	# Chưa rõ khách nhắn lúc nào thì giữ. Số giờ của từng kênh chỉ có MỘT nguồn: hop_thu_thuan.cua_so.
+	if kn and not hop_thu_thuan.cua_so(ht.get("kenh"), kn.timestamp(), bay_gio.timestamp()).get("mo"):
+		return False, "quá giờ kênh chat cho nhắn lại"
+	return False, ""
+
+
 def _nguon_doi(ch):
 	qt = ch.get("quy_tac")
 	if qt == "m01_chat":
@@ -201,6 +229,8 @@ def _nguon_doi(ch):
 	if qt == "m01_form":
 		tt = frappe.db.get_value(DT_FORM, ch.get("doi_tuong"), "trang_thai")
 		return "" if tt == "Chờ khách điền" else ("form đã " + (tt or "xoá").lower())
+	if qt == "m01_web" and (frappe.db.get_value(DT_WEB, ch.get("doi_tuong"), "ly_do") or "").strip() in T.MA_NGUOI_HUY:
+		return "đơn đã huỷ trên Pancake"
 	return ""
 
 
@@ -300,7 +330,7 @@ def _tao(qt, x, luc, bay_gio, cd):
 		return False
 	# Đã mua hay đang chờ tiền ngay từ đầu thì không mở việc.
 	sau = moi["su_kien_luc"]
-	if _da_mua(moi, sau) or _cho_tien(moi, sau):
+	if _da_mua(moi, sau) or _cho_tien(moi, sau) or any(_chat_da_xong(moi, bay_gio)):
 		return False
 	moi["hanh_dong"] = _xem_truoc(moi, cd, bay_gio)
 	moi["che_do"] = T.che_do(cd.get(T.O_CHE_DO[qt]))
@@ -329,6 +359,8 @@ def _dong_het(bay_gio, cd, gh):
 				th["cho_tien"] = _cho_tien(ch, sau)
 			if not (th["da_mua"] or th["cho_tien"]):
 				th["nguon_doi"] = _nguon_doi(ch)
+			if not any(th.values()):
+				th["da_mua"], th["nguon_doi"] = _chat_da_xong(ch, bay_gio)
 			kq = T.xet_dong(ch, th)
 			if kq and _doi_tt(ch["name"], kq[0], kq[1], bay_gio, "", chi_khi_mo=True):
 				so += 1

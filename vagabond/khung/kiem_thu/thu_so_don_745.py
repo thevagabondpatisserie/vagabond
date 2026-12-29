@@ -501,7 +501,7 @@ def _doi_chieu_ca_khuc():
 		hoi.append(filters.get("ngay_giao"))
 		return []
 
-	def doc(ids, khoa, *a):
+	def doc(ids, khoa, *a, **k):
 		hang.append(khoa)
 		return {"da_thu": 0}
 
