@@ -178,7 +178,7 @@ function dtgVe() {
     var laDu = du.indexOf(r) >= 0;
     var tich = laDu && !!dtgChon[r.name];
     html += '<div class="card" style="' + (tich ? 'border-color:var(--ui-robin-text,#0A7186);box-shadow:0 0 0 1px var(--ui-robin-text,#0A7186)' : '') + '">' +
-      '<div class="hub" data-dtgm="' + h(r.name) + '" role="button" aria-expanded="' + mo + '" style="align-items:flex-start;border-bottom:0;cursor:pointer' + (laDu ? ';padding-left:4px' : '') + '">' +
+      '<div class="hub" data-dtgm="' + h(r.name) + '" style="align-items:flex-start;border-bottom:0;cursor:pointer' + (laDu ? ';padding-left:4px' : '') + '">' +
       (laDu ? '<button type="button" data-dtgck="' + h(r.name) + '" role="checkbox" aria-checked="' + tich +
         '" aria-label="Chọn đơn ' + h(r.custom_pancake_display_id || r.name) + '" style="flex:0 0 44px;width:44px;height:44px;margin:-8px 0 0;border:0;background:transparent;' +
         'padding:0;font-size:22px;color:var(--ui-robin-text,#0A7186);cursor:pointer;display:flex;align-items:center;justify-content:center">' + (tich ? '☑' : '☐') + '</button>' : '') +
@@ -207,7 +207,7 @@ function dtgVe() {
       /* v1185 (anh Việt 29/12/2026: "sao cứ phải nhấn 2 lần thì nó mới ra cái chỗ để duyệt"): nút quyết nằm ngay trên
          thẻ, không phải mở đơn mới thấy. Mở đơn thì nút xuống cuối phần chi tiết (dtgThan), không vẽ hai lần. */
       (mo ? '' : dtgNut(r, kq, r.chang === 'chua_khai' ? ['chua_khai'] : [])) +
-      '<button type="button" data-dtgm="' + h(r.name) + '" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:4px 0 -8px;border:0;' +
+      '<button type="button" data-dtgm="' + h(r.name) + '" aria-expanded="' + mo + '" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:4px 0 -8px;border:0;' +
       'background:transparent;font-family:inherit;font-size:15px;font-weight:600;color:var(--ui-robin-text,#0A7186);cursor:pointer">' + (mo ? 'Thu gọn' : 'Xem từng món') + '</button>' +
       '</div></div>';
   };

@@ -812,14 +812,14 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 |---|---|---|
 | Giám đốc | Duyệt đơn hàng tặng (/duyet-don-hang-tang) | [[Duyệt đơn]], [[Từ chối]] |
 
-Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Hệ thống kiểm sẵn từng đơn, ghi Đề xuất duyệt hoặc Đề xuất xem lại, rồi chia hai mục: Đủ chứng cứ và Cần xem. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
+Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Hệ thống kiểm sẵn, ghi Đề xuất duyệt hoặc Đề xuất xem lại, chia hai mục Đủ chứng cứ và Cần xem. Đơn còn chờ quản lý tại quầy thì giám đốc duyệt là tính luôn bước quản lý; từ chối thì quầy thấy hộp đỏ.
 
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
-2. Duyệt một đơn: bấm [[Duyệt đơn]] hoặc [[Từ chối]] ngay trên đơn.
-3. Duyệt nhiều đơn ở mục Đủ chứng cứ: bấm ô vuông từng đơn hoặc [[Chọn tất cả]], rồi bấm nút Duyệt ở đáy màn, có ghi số đơn và tổng tiền.
-4. Muốn xem kỹ: chạm vào đơn hoặc bấm [[Xem từng món]] để thấy món, ảnh và mục Hệ thống đã kiểm.
-5. Bấm một ô số ở đầu màn (Chờ giám đốc, Chờ quản lý, Chờ ghi sổ) để lọc, bấm lại để bỏ lọc.
+2. Bấm [[Duyệt đơn]] hoặc [[Từ chối]] ngay trên đơn.
+3. Duyệt nhiều đơn ở mục Đủ chứng cứ: bấm ô vuông hoặc [[Chọn tất cả]], rồi bấm nút Duyệt ở đáy màn.
+4. Chạm vào đơn để xem món, ảnh, mục Hệ thống đã kiểm.
+5. Bấm ô số ở đầu màn để lọc, bấm lại để bỏ lọc.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -829,9 +829,9 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 
 **Lưu ý**
 - Người tặng và người duyệt không là một người.
-- Sửa món, số tiền, khách, lý do, ảnh sau khi duyệt thì đơn quay về chờ duyệt. Khách trả tiền sau khi duyệt cũng vậy.
+- Sửa món, tiền, khách, lý do, ảnh hoặc khách trả tiền sau khi duyệt thì đơn quay về chờ duyệt.
 - Đủ chứng cứ khi: lý do chọn sẵn và đủ người nhận; quản lý khác người xin đã duyệt; không thấy khách trả tiền; giá khớp bảng giá; đơn đền bù có ảnh và đơn mua trong 30 ngày; người nhận chưa được tặng 2 đơn khác trong 90 ngày; người xin dưới 15 đơn trong 90 ngày; đơn không quá 2.000.000 đ.
-- Hệ thống chỉ đề xuất, không tự duyệt.
+- Hệ thống không tự duyệt.
 
 ## Vì sao đơn còn treo, chưa ghi sổ được
 Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ được, chưa chốt, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, chuỗi cuối ngày, pending
