@@ -2,7 +2,7 @@
 
 Bản giả không biết ô vgb_to_thay_the có dựng được không, cửa huỷ nháp thật có từ chối tờ đã ghi
 sổ không, và sổ cái có giữ nguyên không. Mọi lượt quet() ở đây truyền đúng mã M-Invoice của ca,
-không đọc hay sửa tờ thật (luật #592). Chứng từ lùi về điểm lưu (nen.py)."""
+màn mở tờ thì chỉ đọc tờ Thay thế cùng mã số thuế giả của ca: không đọc hay sửa tờ thật (luật #592). Chứng từ lùi về điểm lưu (nen.py)."""
 
 from unittest.mock import patch
 
@@ -77,7 +77,19 @@ def _nhap():
 	except Exception as e:
 		chan = nen.cau_loi(e)
 	dung("tờ huỷ nháp không ghi sổ được: %s" % chan, bool(chan))
-	r = khong_nem("mở màn tờ gốc", lambda: doi_chieu_mua.xem(goc.name)) or {}
+	# Tờ của người bán khác đóng vai bản ghi ngoài ca: mở màn không được đọc tới, không được đổi.
+	ngoai = _mi("905", "Thay thế", "0499999999", "Cái", "KH C26KTT - So 900 - Ngay %s" % today())
+	truoc = frappe.db.get_value("MInvoice Invoice", ngoai.name, ["trang_thai", "modified"])
+	doc, that = [], hd_thay_the._to_thay_the
+
+	def ghi(*a, **k):
+		ra = that(*a, **k)
+		doc.extend(x["name"] for x in ra)
+		return ra
+	with patch.object(hd_thay_the, "_to_thay_the", ghi):
+		r = khong_nem("mở màn tờ gốc", lambda: doi_chieu_mua.xem(goc.name)) or {}
+	la("màn chỉ đọc tờ Thay thế của ca", doc, [t.name])
+	la("tờ ngoài ca giữ nguyên", frappe.db.get_value("MInvoice Invoice", ngoai.name, ["trang_thai", "modified"]), truoc)
 	la("màn trỏ sang tờ mới", ((r.get("thay_the") or {}).get("to") or {}).get("name"), moi.name)
 	r = khong_nem("mở màn tờ mới", lambda: doi_chieu_mua.xem(moi.name)) or {}
 	la("tờ mới vẫn mở được tờ cũ đã huỷ nháp", ((r.get("thay_the") or {}).get("to") or {}).get("name"), goc.name)

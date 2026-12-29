@@ -97,11 +97,15 @@ def _tim_goc(to):
 		fields=["name", "so_hd", "ky_hieu", "trang_thai", "mst_doi_tac"], limit_page_length=0))
 
 
-def _to_thay_the(ma=None):
-	"""Mọi tờ đầu vào loại Thay thế, không giới hạn ngày (cả năm khoảng hai chục tờ)."""
+def _to_thay_the(ma=None, mst=None):
+	"""Mọi tờ đầu vào loại Thay thế, không giới hạn ngày (cả năm khoảng hai chục tờ).
+
+	`mst`: chỉ đọc tờ của người bán có mã số thuế gốc này (màn mở một tờ, Codex #1193)."""
 	loc = {"loai": "Đầu vào", "trang_thai": TT_THAY}
 	if ma is not None:
 		loc["name"] = ["in", list(ma) or [""]]
+	if mst is not None:
+		loc["mst_doi_tac"] = ["like", mst + "%"]
 	return _frappe().get_all(DT_HD, filters=loc, fields=["name", "so_hd", "ky_hieu", "hd_goc", "mst_doi_tac"],
 		order_by="ngay_lap asc, name asc", limit_page_length=0)
 
@@ -209,8 +213,9 @@ def thong_tin(ten_pi, cong_ty=None):
 		return {"thay_cho": "%s/%s" % (goc["ky_hieu"], goc["so"]), "to": _pi_cu(g, cong_ty)}
 	if tt not in TT_KHOI_DUNG:
 		return {}
-	for to in _to_thay_the():
-		if _dc.mst_goc(to.get("mst_doi_tac")) != _dc.mst_goc(mi.get("mst_doi_tac")):
+	mst = _dc.mst_goc(mi.get("mst_doi_tac"))
+	for to in (_to_thay_the(mst=mst) if mst else []):
+		if _dc.mst_goc(to.get("mst_doi_tac")) != mst:
 			continue
 		g = _tim_goc(to)
 		if g and g["name"] == mi["name"]:

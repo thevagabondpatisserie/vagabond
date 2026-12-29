@@ -265,3 +265,24 @@ def _thong_tin():
 	r = he.chay(tt.thong_tin, "HD-100")
 	la("tờ cũ", (r["bi_thay"], r["to"]["name"]), ("Thay bởi hoá đơn C26THU/205", "HD-205"))
 	la("tờ thường", he.chay(tt.thong_tin, "HD-X1"), {})
+
+
+@ca("v1182 mở màn tờ cũ chỉ đọc tờ Thay thế của đúng người bán đó, không đọc của nhà cung cấp khác (Codex #1193)")
+def _doc_dung_nguoi_ban():
+	mi, pi = _du_lieu()
+	he = _He(mi + [_mi("T9", "905", "Thay thế", "KH C26THU - So 900 - Ngay 2026-10-01", mst="0300000009"),
+		_mi("TN", "906", "Thay thế", "KH C26THU - So 901 - Ngay 2026-10-01", mst=MST + "-001")], pi)
+	he.chay(tt.quet)
+	doc, that = [], he.get_all
+
+	def ghi(dt, filters=None, **k):
+		ra = that(dt, filters=filters, **k)
+		doc.extend(x["name"] for x in ra if dt == hdc.DT_HD)
+		return ra
+	he.fr.get_all = ghi
+	la("vẫn trỏ đúng tờ mới", he.chay(tt.thong_tin, "HD-100").get("bi_thay"), "Thay bởi hoá đơn C26THU/205")
+	la("không đọc tờ của người bán khác; chi nhánh cùng mã số thuế vẫn đọc", ("T9" in doc, "TN" in doc, "T" in doc), (False, True, True))
+	he.bang[hdc.DT_HD]["G"]["mst_doi_tac"] = ""
+	doc.clear()
+	he.chay(tt.thong_tin, "HD-100")
+	la("tờ không có mã số thuế thì không quét cả bảng", doc, [])
