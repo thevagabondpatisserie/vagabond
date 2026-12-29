@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1211
+- Việc trên hệ thống trước khi Ra ca
+Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
+Mới: Có phiếu nhập mà hàng chưa tới thì chọn Hàng chưa về: không trừ điểm, Thu mua được báo. Điểm 0 oan của việc này được gỡ. | Việc trên hệ thống trước khi Ra ca
+
 ## v1210
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
