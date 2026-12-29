@@ -259,7 +259,8 @@ def _():
 @ca("hợp đồng dữ liệu trả về đủ mọi khoá màn hình cần")
 def _():
 	_dat_po(_tap_po(10))
-	kq = khung_ds.dung(mua_hang.BANG_PO, {"so_ngay": 60})
+	with patch.object(mua_hang._dmhd, "doc", lambda ds: {}):
+		kq = khung_ds.dung(mua_hang.BANG_PO, {"so_ngay": 60})
 	for k in ["ma", "ten", "cot", "dong", "cong", "tom_tat", "chip", "loc",
 			"tong_dong", "bi_cat", "gioi_han", "sap", "bieu_do", "tu", "den"]:
 		dung("có khoá %s" % k, k in kq)
