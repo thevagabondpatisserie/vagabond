@@ -311,6 +311,17 @@ def _():
 	la("thư mới nhất có mặt, đứng đầu", (r["ds"][0]["uid"], [x["uid"] for x in r["ds"]], len(r["ds"]), r["tong"]), (1, list(range(1, 31)), 30, 35))
 
 
+@ca("v1213 (rà lượt 2) gộp nhiều thư mục: thư trong cùng một phút vẫn xếp đúng giây, thư Spam mới nhất không bị loại")
+def _():
+	kho = _noi_xong()
+	phut = int(time.time()) // 60 * 60 - 3600
+	tho = "From: a@noi-khac.test\nSubject: Hồ sơ\n\nx".encode()
+	kho.hop = {"INBOX": {i: (phut + i, tho) for i in range(1, 31)}, "INBOX.Spam": {99: (phut + 58, tho)}}
+	with _gia(kho):
+		r = G.tim("hồ sơ")
+	la("Spam đứng đầu, thư cũ nhất bị loại", ([x["uid"] for x in r["ds"]], r["tong"], len(r["ds"][0]["luc"])), ([99] + list(range(30, 1, -1)), 31, 16))
+
+
 @ca("v1213 (Codex) không mở được Hộp thư đến hay Spam: lượt sáng tính là hỏng, giữ mốc và bản cũ, giờ sau thử lại đủ thư")
 def _():
 	for dong in ("INBOX", "INBOX.Spam"):

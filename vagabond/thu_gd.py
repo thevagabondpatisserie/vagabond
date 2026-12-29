@@ -441,9 +441,10 @@ def _tim(m, chu):
 		tong += len(uids)
 		for u, luc, tho in ds:
 			d = T.tach_thu(tho)
-			ra.append({"tm": tm["ma"], "uid": u, "ten": d["ten"], "tieu_de": d["tieu_de"], "luc": str(luc or "")[:16], "muc_thu": tm["ten"], "spam": 1 if tm["loai"] == "spam" else 0})
+			ra.append({"tm": tm["ma"], "uid": u, "ten": d["ten"], "tieu_de": d["tieu_de"], "luc": luc, "muc_thu": tm["ten"], "spam": 1 if tm["loai"] == "spam" else 0})
+	# Xếp chung theo giờ đủ giây, chỉ rút gọn sau khi đã chọn.
 	ra.sort(key=lambda x: x["luc"], reverse=True)
-	return {"q": chu, "ds": ra[:T.SO_TIM], "tong": tong, "het": het}
+	return {"q": chu, "ds": [dict(x, luc=str(x["luc"])[:16]) for x in ra[:T.SO_TIM]], "tong": tong, "het": het}
 
 
 @frappe.whitelist(methods=["POST"])
