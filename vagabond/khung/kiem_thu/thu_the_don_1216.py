@@ -57,6 +57,15 @@ def _tay():
 		la("Codex #1233 lượt 3, lời dặn ra khỏi chữ: " + dau[:20], ([(b["chuc"], "".join(t["chu"] for t in b["thiep"])) for b in x["banh"]], x["con"]), ([mong], dan))
 	x = g.tach("Thiệp nhỏ: Gửi mẹ\nCông ty Giả\nMST 0100000000\n1 Đường Giả")
 	la("thiệp rồi hoá đơn nhiều dòng", (x["banh"][0]["thiep"][0]["chu"], x["hd"], x["con"]), ("Gửi mẹ", "Công ty Giả\nMST 0100000000\n1 Đường Giả", ""))
+	gon = lambda c: (lambda x: ([(b["chuc"], [t["chu"] for t in b["thiep"]]) for b in x["banh"]], x["hd"], x["con"]))(g.tach(c))
+	la("Codex #1233 lượt 4: số người nhận không phải mã số thuế", gon("Chúc mừng Công ty Giả 5 tuổi\nNgười nhận 0900000001"), ([("Chúc mừng Công ty Giả 5 tuổi", [])], "", "Người nhận 0900000001"))
+	la("chỉ có số điện thoại trơ sau câu chúc", gon("Chúc mừng Công ty Giả\n0900000001"), ([("Chúc mừng Công ty Giả", [])], "", "0900000001"))
+	la("câu chúc có tên công ty rồi hoá đơn thật", gon("Chúc mừng Công ty Giả\nCông ty Mẫu\n0100000000"), ([("Chúc mừng Công ty Giả", [])], "Công ty Mẫu\n0100000000", ""))
+	la("tên công ty rồi số gọi: không phải hoá đơn", gon("Công ty Giả\nGọi 0900000001")[1:], ("", "Gọi 0900000001"))
+	la("Codex #1233 lượt 4: giờ ngay sau nhãn", gon("Lời chúc: 18h, Happy Birthday Na\nGọi trước 15 phút"), ([("Happy Birthday Na", [])], "", "18h\nGọi trước 15 phút"))
+	la("giờ sau nhãn của phần không đứng cuối, và của thiệp", gon("Epi Ø12cm | lời chúc: 18h, HPBD | thiệp nhỏ: trước 11g, Gửi mẹ"), ([("HPBD", ["Gửi mẹ"])], "", "18h\ntrước 11g"))
+	la("hoá đơn ngay sau nhãn, cùng dòng", gon("Lời chúc: HPBD, xuất hoá đơn Công ty Giả MST 0100000000"), ([("HPBD", [])], "xuất hoá đơn Công ty Giả MST 0100000000", ""))
+	la("nhãn có mỗi giờ, nhãn ghi không", (gon("Lời chúc: 18h"), gon("Lời chúc: không")), (([], "", "18h"), ([], "", "không")))
 	la("dòng web có số là trọn vẹn, Sales thêm dưới thì là ghi chú", (g.tach("1. Epi Ø12cm | lời chúc: A\nKhách quen")["con"], g.tach("1. Epi Ø12cm | lời chúc: A\nKhách quen")["banh"][0]["chuc"]), ("Khách quen", "A"))
 	la("trống", _phan(g.tach("")), {})
 	la("không cần cờ", (g.tach("không cắm cờ")["khong_co"], g.tach("không cắm cờ")["banh"]), (1, []))
@@ -76,7 +85,7 @@ def _khong_mat():
 
 	# Xáo thứ tự các kiểu dòng hay gặp, mỗi lần ba dòng: thứ tự nào cũng không được mất chữ.
 	dong = ["18h", "Gọi trước 15 phút", "HPBD Na", "Con yêu mẹ", "Lời chúc: Vui nhé", "Thiệp nhỏ: Gửi bà", "1. Epi Ø12cm | lời chúc: Mừng", "Epi Ø12cm | thiệp nhỏ: Xinh",
-		"Người nhận 0900000001", "Xuất hoá đơn Công ty Giả", "MST 0100000000", "Chúc mừng Công ty Giả 5 tuổi", "9h-11h, Mừng thọ", "DỊ ỨNG: hạt điều"]
+		"Người nhận 0900000001", "Xuất hoá đơn Công ty Giả", "MST 0100000000", "Chúc mừng Công ty Giả 5 tuổi", "9h-11h, Mừng thọ", "DỊ ỨNG: hạt điều", "Lời chúc: 18h, Vui", "0900000002"]
 	bo |= {"dị", "ứng", "1"}
 	mat = {}
 	for bo_ba in itertools.permutations(dong, 3):

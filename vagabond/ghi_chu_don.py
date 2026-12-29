@@ -19,7 +19,11 @@ _RE_DI_UNG = re.compile(r"^DỊ ỨNG\s*:\s*", re.I)
 _RE_BIT = re.compile(r"^(màu bánh|lời chúc|không cắm cờ|thiệp[^:|]{0,24}|kèm|dụng cụ)\s*(?::\s*(.*))?$", re.I | re.S)
 _RE_DAU_DONG = re.compile(r"^\s*(?:\d{1,3}\.\s+)?")
 # Chỉ có tên công ty hay một số điện thoại thì chưa phải thông tin hoá đơn.
-_RE_HD_CHAC = re.compile(r"\bMST\b|m[aã] s[oố] thu[eế]|xu[aấ]t h(?:[oó]a|o[aá]) đ[oơ]n|\bVAT\b|[\w.+-]+@[\w-]+\.[\w.]+|(?:c[oô]ng ty|\bcty\b)[\s\S]*\b\d{10}(?:-?\d{3})?\b", re.I)
+_RE_HD_CHAC = re.compile(r"\bMST\b|m[aã] s[oố] thu[eế]|xu[aấ]t h(?:[oó]a|o[aá]) đ[oơ]n|\bVAT\b|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
+_RE_CTY = re.compile(r"^(?:c[oô]ng ty|cty)$", re.I)
+_RE_SO_THUE = re.compile(r"\b\d{10}(?:-?\d{3})?\b")
+_RE_DONG_GOI = re.compile(r"người (?:nhận|đặt)|liên hệ|gọi|điện thoại|\b(?:sđt|sdt|đt|tel|phone|zalo|call)\b", re.I)
+_RE_MUNG = re.compile(r"chúc|mừng|khai trương|kỷ niệm|happy|congrat|welcome|anniversary", re.I)
 _RE_HD_DAU = re.compile(r"c[oô]ng ty|\bcty\b|\bMST\b|m[aã] s[oố] thu[eế]|(?:thông tin\s+)?xu[aấ]t h(?:[oó]a|o[aá]) đ[oơ]n|\bVAT\b|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
 _RE_THIEP_DONG = re.compile(r"^(thiệp\b[^:]{0,24}):\s*(.*)$", re.I)
 _RE_DUOI = re.compile(r"^(.+),\s*((?:size\s+)?[^,]{1,18})$", re.I)
@@ -47,7 +51,7 @@ def _dong_web(d):
 		m = re.match(r"^\s*\d{1,3}\.\s+([^|]*(?:Ø\s*\d|\d\s*gr\b)[^|]*)$", d)
 		if not m:
 			return None
-	x = {"ten": "", "co": "", "mau": "", "khong_co": 0, "chuc": "", "thiep": [], "kem": [], "truoc": "", "noi": ""}
+	x = {"ten": "", "co": "", "mau": "", "khong_co": 0, "chuc": "", "thiep": [], "kem": [], "truoc": "", "noi": "", "tay": 0}
 	if not dau:
 		ten = _RE_DAU_DONG.sub("", manh[0], count=1)
 		g = co._RE_GIO.match(ten)
@@ -78,7 +82,8 @@ def _dong_web(d):
 		else:
 			x["kem"].append(chu)
 	# Ô trên web chỉ gõ được một dòng nên dòng có số thứ tự là trọn vẹn; dòng người gõ tay thì lời chúc có thể xuống dòng.
-	x["noi"] = "" if re.match(r"^\s*\d{1,3}\.\s", d) else cuoi or ""
+	x["tay"] = 0 if re.match(r"^\s*\d{1,3}\.\s", d) else 1
+	x["noi"] = cuoi or "" if x["tay"] else ""
 	for t in x["thiep"]:
 		if t["chu"].lower() == _TRANG:
 			t["chu"], t["trang"] = "", 1
@@ -102,26 +107,52 @@ def _chia(d):
 	return (d, []) if o < 0 else (giu, [y for y in (d[:o].strip(_DAU_NGAN), d[o + len(giu):].strip(_DAU_NGAN)) if y])
 
 
+def _dau_hd(khoi):
+	"""Vị trí bắt đầu thông tin hoá đơn trong khối chữ, None khi không có. Tên công ty trong câu chúc và số điện thoại
+	người nhận không phải thông tin hoá đơn (Codex #1233)."""
+	for m in _RE_HD_DAU.finditer(khoi):
+		dau = khoi.rfind("\n", 0, m.start()) + 1
+		cty = _RE_CTY.match(m.group(0))
+		if cty and _RE_MUNG.search(khoi[dau:m.start()]):
+			continue
+		sau = khoi[m.start():]
+		if _RE_HD_CHAC.search(sau) or (cty and any(_RE_SO_THUE.search(x) and not _RE_DONG_GOI.search(x) for x in sau.split("\n"))):
+			return m.start()
+	return None
+
+
 def _tay(ds, ra, con, co_web):
 	"""Các dòng không phải của web, đi từ trên xuống. MỘT chỗ quyết định ranh giới cho mọi kiểu gõ (Codex #1233, ba lượt):
 	chữ thường nối vào phần đang mở (lời chúc hoặc thiệp), giờ và việc cần làm luôn ra ghi chú, hoá đơn thì hết.
 
-	ds: [(dòng, None)] hoặc [("", (bánh, phần đang mở))] ở chỗ có dòng bánh. co_web: đơn có dòng web, chữ rời quanh đó là lời dặn."""
+	ds: [(dòng, None)] hoặc [("", (bánh, phần đang mở, gõ tay))] ở chỗ có dòng bánh. co_web: đơn có dòng web, chữ rời quanh đó là lời dặn."""
 	mo, moi = None, []
 	for i, (d, banh) in enumerate(ds):
 		if banh:
-			mo = banh if banh[1] else None
-			continue
-		sau = []
-		for x, b in ds[i:]:
+			x, noi, tay = banh
+			mo = (x, noi) if noi else None
+			if not tay:
+				continue
+			# Dòng bánh người gõ tay: chữ ngay sau nhãn cũng qua cùng một ranh giới như các dòng nối tiếp.
+			moi.append(x)
+			for o, k in [(x, "chuc")] + [(t, "chu") for t in x["thiep"]]:
+				if o is (x if noi == "chuc" else x["thiep"][-1] if noi else None):
+					d, o[k] = o[k], ""
+				elif o[k]:
+					o[k], viec = _chia(o[k])
+					con += viec
+			if not d:
+				continue
+		sau = [d]
+		for x, b in ds[i + 1:]:
 			if b:
 				break
 			sau.append(x)
 		khoi = "\n".join(sau)
-		m = _RE_HD_DAU.search(khoi)
-		if m and m.start() <= len(d) and _RE_HD_CHAC.search(khoi):
-			ra["hd"] = "\n".join(x for x in (ra["hd"], khoi[m.start():].strip()) if x)
-			d, het = d[:m.start()].rstrip(_DAU_NGAN + ":"), len(sau)
+		h = _dau_hd(khoi)
+		if h is not None and h <= len(d):
+			ra["hd"] = "\n".join(x for x in (ra["hd"], khoi[h:].strip()) if x)
+			d, het = d[:h].rstrip(_DAU_NGAN + ":"), len(sau)
 		else:
 			het = 0
 		t = _RE_THIEP_DONG.match(d)
@@ -149,10 +180,10 @@ def _tay(ds, ra, con, co_web):
 	for b in moi:
 		goc = b["chuc"]
 		b["chuc"] = co.sach_chu(goc) if len(goc) < co.CHU_TOI_DA else goc
-		if not b["chuc"]:
+		if goc and not b["chuc"]:
 			con.append(goc)  # "không", "không cần cờ": không phải lời chúc, nhưng vẫn là chữ của khách
-			if not b["thiep"]:
-				ra["banh"].remove(b)
+		if not any(b.values()):
+			ra["banh"] = [x for x in ra["banh"] if x is not b]
 
 
 def tach(chu):
@@ -176,11 +207,11 @@ def tach(chu):
 		if x:
 			if x["truoc"]:
 				con.append(x["truoc"])
-			noi = x.pop("noi")
+			noi, tay = x.pop("noi"), x.pop("tay")
 			x.pop("truoc")
-			co_web = co_web or not noi
+			co_web = co_web or not tay
 			ra["banh"].append(x)
-			ds.append(("", (x, noi)))
+			ds.append(("", (x, noi, tay)))
 		elif d:
 			ds.append((d, None))
 	_tay(ds, ra, con, co_web)
