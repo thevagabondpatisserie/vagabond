@@ -27,6 +27,10 @@ Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự
 Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
 Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
 
+## v1178
+- Chụp phiếu giao hàng, máy điền sẵn số
+Mới: Phiếu giao ghi đơn vị tiếng Anh như BAG, TIN, ROLL thì máy vẫn điền sẵn số cho món đặt theo Túi, Bao, Lon, Cuộn. | Chụp phiếu giao hàng, máy điền sẵn số
+
 ## v1176
 - Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
 - Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
