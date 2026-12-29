@@ -139,7 +139,7 @@ function nap() {
   i = a.go('BA2', 'dem_sx', '4'); a.treo = 1; a.hoi = []; await a.roi(i); await a.bam(dongNut());
   la('đang gửi thì tấm ở lại chờ, không hỏi', [a.hoi.length, !!a.lop(), /Đang lưu/.test(a.lop().querySelector('#db-bao').textContent)], [0, true, true]);
   a.tha('Mất mạng giả'); await nghi();
-  la('gửi hỏng: tấm còn mở, số còn nguyên, có câu báo', [!!a.lop(), i.value, /Chưa lưu\. Mất mạng giả/.test(a.kq('BA2'))], [true, '4', true]);
+  la('gửi hỏng: tấm còn mở, số còn nguyên, có câu báo', [!!a.lop(), i.value, /Chưa lưu\. Mất mạng giả/.test(a.kq('BA2')), a.hoi.length], [true, '4', true, 0]);
   a.treo = 1; a.bam(a.lop().querySelector('[data-luuhet]')); await nghi(); await a.bam(dongNut()); a.tha(''); await nghi();
   la('gửi được thì tự đóng', !!a.lop(), false);
 
@@ -159,4 +159,4 @@ function nap() {
   la('không có lời hứa nào hỏng âm thầm', no, []);
   console.log('\nTong: ' + (dat + hong) + ' ca, dat ' + dat + ', hong ' + hong);
   process.exit(hong ? 1 : 0);
-})();
+})().catch(function (e) { console.log('  HONG  ca đứt giữa chừng: ' + (e && e.stack || e)); process.exit(1); });
