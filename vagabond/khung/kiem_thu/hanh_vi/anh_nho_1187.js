@@ -1,5 +1,6 @@
-/* v1187: ảnh tải lên trình biên tập web phải thu nhỏ TRƯỚC khi gửi. Nạp thật anh-nho.js và
- * bien-tap-moi.js không cần trình duyệt; canvas, Image là bản giả ghi lại cỡ đã vẽ. */
+/* v1187: thu nhỏ ảnh trên máy trước khi tải lên trình biên tập web. Chạy thật anh-nho.js,
+ * canvas và Image là bản giả ghi lại cỡ đã vẽ. Thao tác chọn ảnh trên hai trình biên tập và
+ * tệp thật sự gửi đi: hai ca v1187 trong bien_tap_586.js. */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var GOC = path.join(__dirname, '..', '..', '..');
@@ -48,15 +49,6 @@ var MB = 1024 * 1024;
     for (var x of [{ name: 'a.jpg', size: 400000, type: 'image/jpeg' }, { name: 'a.pdf', size: 2 * MB, type: 'application/pdf' }]) {
       var m = may({ rong: 4000, cao: 3000 }); bang(x.name, [(await m.thu(x)) === x, m.ve.length], [true, 0]);
     }
-  });
-  await ca('mọi chỗ gọi cửa tai_anh của trình biên tập đều thu nhỏ trước; trang nạp anh-nho.js trước hai tệp kia', async function () {
-    var html = fs.readFileSync(path.join(GOC, 'www/bien-tap-web.html'), 'utf8');
-    ['bien-tap.js', 'bien-tap-moi.js'].forEach(function (t) {
-      var ma = doc(t);
-      bang(t + ' một cửa', ma.split('noi_dung_web.tai_anh').length, 2);
-      var i = ma.indexOf('VgbAnhNho.thuNho(f)'); bang(t + ' thu trước khi gói', i > 0 && i < ma.indexOf("form.append('file', f)"), true);
-      bang(t + ' nạp sau', html.indexOf('/anh-nho.js') > 0 && html.indexOf('/anh-nho.js') < html.indexOf('/' + t), true);
-    });
   });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.');
   process.exit(hong ? 1 : 0);
