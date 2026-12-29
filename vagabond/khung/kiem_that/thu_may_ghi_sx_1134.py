@@ -44,10 +44,10 @@ def _sach_may(ham):
 	return _sach(boc)
 
 
-def _dung(nvl=1000, theo_lo=0):
+def _dung(nvl=1000, theo_lo=0, tong=0):
 	"""Tiệm của ca: kho điểm bán Sales, kho bếp có `nvl` nguyên liệu, công thức ba cấp."""
 	ct, _kho, tk621, tk154, tk632 = _nen("KT1134-")
-	w = _the_gioi(nvl_bep=nvl)
+	w = _the_gioi(nvl_bep=nvl, nvl_tong=tong)
 	cfg = diem_ban.ds()
 	for d in cfg:
 		if not d["quay"]:

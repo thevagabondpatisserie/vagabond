@@ -8,6 +8,9 @@ grand_total va outstanding_amount cua cac hoa don da submit.
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
+from vagabond import che_lien_he
+from vagabond.bo_loc_luu import dieu_kien
+
 # Anh Viet 14/08/2026: *"cấp quyền truy cập cho Loan Anh, thu mua và kế toán"*.
 # Loan Anh dang co vai Sales User nen vao duoc ngay. Them thu mua va ke toan
 # truong vao day cho du bo.
@@ -76,7 +79,7 @@ def _doc_danh_sach(trang_thai=None, cong_ty=None, chi_doc=False):
 	if chi_doc:
 		loc["name"] = ["in", _ten_doc_hdg(cong_ty) or ["__KHONG__"]]
 	if trang_thai:
-		loc["trang_thai"] = trang_thai
+		loc["trang_thai"] = dieu_kien(trang_thai)
 	ds = frappe.get_all(
 		"Hop Dong Ban Hang",
 		filters=loc,
@@ -95,12 +98,19 @@ def _doc_danh_sach(trang_thai=None, cong_ty=None, chi_doc=False):
 	for hd in ds:
 		hd.update(_tong(hd["name"], cong_ty=cong_ty) if chi_doc else _tong(hd["name"]))
 		if chi_doc and hd.get("tep_hop_dong_chot"):
-			hd["tep_hop_dong_chot"] = _url_tep_hdg(hd["name"], "tep_hop_dong_chot")
+			hd["tep_hop_dong_chot"] = che_lien_he.AN_TEP
 		hd["nhan"] = NHAN_TT.get(hd["trang_thai"], hd["trang_thai"])
 		hd["co_nguoi_ky"] = 1 if (hd.get("nguoi_ky_a") and hd.get("nguoi_ky_b")) else 0
 		hd["co_ban_chot"] = 1 if (hd.get("tep_hop_dong_chot") or "").strip() else 0
 		hd["con_ngay"] = _con_ngay(hd.get("ngay_su_kien"), hom_nay)
-	return {"rows": ds, "dem": dem_chip(ds), "nhan": NHAN_TT, **({"chi_doc": 1} if chi_doc else {})}
+	dem = dem_chip(ds)
+	if trang_thai:
+		# Số trên chip trạng thái là số của cả sổ, không phải của nhóm đang lọc: thiếu thì không chọn thêm nhóm khác được.
+		so = {}
+		for r in frappe.get_all("Hop Dong Ban Hang", filters={k: v for k, v in loc.items() if k != "trang_thai"}, fields=["trang_thai"], limit_page_length=0):
+			so[r.trang_thai] = so.get(r.trang_thai, 0) + 1
+		dem.update(so, tat_ca=sum(so.values()))
+	return {"rows": ds, "dem": dem, "nhan": NHAN_TT, **({"chi_doc": 1} if chi_doc else {})}
 
 
 # Nhan tieng Viet cua trang thai hop dong. De o day chu khong o man hinh
@@ -245,9 +255,10 @@ def _doc_chi_tiet(name, cong_ty=None, chi_doc=False):
 	kq.update(_tong(name, cong_ty=cong_ty) if chi_doc else _tong(name))
 	if chi_doc:
 		kq["chi_doc"] = 1
+		che_lien_he.che(kq["hop_dong"])
 		for field in ("phu_luc_scan", "tep_hop_dong_chot"):
 			if kq["hop_dong"].get(field):
-				kq["hop_dong"][field] = _url_tep_hdg(name, field)
+				kq["hop_dong"][field] = che_lien_he.AN_TEP
 	# So phien ban da chot, de man hien nhan "Hop dong v3" ngay tren dau.
 	try:
 		kq["so_phien_ban"] = frappe.db.count("Hop Dong Phien Ban", {"hop_dong": name})
@@ -491,20 +502,3 @@ def _ten_doc_hdg(cong_ty):
 def _kiem_doc_hdg(name, cong_ty):
 	if name not in _ten_doc_hdg(cong_ty):
 		frappe.throw("Hợp đồng không thuộc phạm vi đang xem.", frappe.PermissionError)
-
-
-def _url_tep_hdg(name, loai):
-	from urllib.parse import urlencode
-	return "/api/method/vagabond.hop_dong.tai_tep?" + urlencode(dict(name=name, loai=loai))
-
-
-@frappe.whitelist()
-def tai_tep(name, loai):
-	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	from vagabond.banh_si import _doc_tep_quan_he
-	kiem_doc_o("HDG", _quyen)
-	_kiem_doc_hdg(name, _cong_ty_doc())
-	if loai not in ("phu_luc_scan", "tep_hop_dong_chot"):
-		frappe.throw("Loại tệp không thuộc hợp đồng.", frappe.PermissionError)
-	_doc_tep_quan_he("Hop Dong Ban Hang", name, frappe.db.get_value("Hop Dong Ban Hang", name, loai))

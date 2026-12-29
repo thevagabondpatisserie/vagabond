@@ -216,9 +216,8 @@ def ds_unc(name=None):
 
 	if lo_chi_tra_truoc.la_phieu(name):
 		# Lô chi mở UNC của phiếu trả trước: chỉ đúng phiếu trả trước nhà cung cấp.
-		lo_chi_tra_truoc.chan_doc_unc(name)
-		return {"tep": [{"file": f.name, "ten": ths.ten_hien(f), "url": f.file_url or "", "co": cint(f.file_size)}
-			for f in lo_chi_tra_truoc.unc_tho(name)], "go_duoc": 0, "nguoi": "", "luc": ""}
+		from vagabond import phieu_tra_truoc_app
+		return phieu_tra_truoc_app.ds_unc(name)
 	_kiem_ho_so(name)
 	tt = frappe.db.get_value(DT, name, "trang_thai")
 	return {
@@ -247,9 +246,13 @@ def dinh_unc(name=None, tep=None):
 	"""
 	from vagabond.ho_so_tt import _ghi_vet, _kiem, _tep_hop_le
 
+	from vagabond import phieu_tra_truoc_app
+
 	vai_lap, vai_fin, vai_gd = _vai()
 	_kiem(vai_fin | vai_gd, "đính uỷ nhiệm chi")
-	_kiem_ho_so(name)
+	la_phieu = phieu_tra_truoc_app.la_phieu(name)
+	if not la_phieu:
+		_kiem_ho_so(name)
 
 	ma_moi = _tep_hop_le(tep)
 	if not ma_moi:
@@ -261,6 +264,8 @@ def dinh_unc(name=None, tep=None):
 		if loi:
 			frappe.throw(loi)
 
+	if la_phieu:
+		return phieu_tra_truoc_app.dinh_unc(name, ma_moi)
 	cu = [f.name for f in ds_unc_tho(name)]
 	frappe.db.set_value(
 		DT,
@@ -301,6 +306,10 @@ def go_unc(name=None, tep=None):
 
 	vai_lap, vai_fin, vai_gd = _vai()
 	_kiem(vai_fin | vai_gd, "gỡ uỷ nhiệm chi")
+	from vagabond import phieu_tra_truoc_app
+
+	if phieu_tra_truoc_app.la_phieu(name):
+		return phieu_tra_truoc_app.go_unc(name, tep)
 	_kiem_ho_so(name)
 
 	tt = frappe.db.get_value(DT, name, "trang_thai")

@@ -27,6 +27,8 @@ from frappe.utils import cint, flt, getdate, nowdate, add_days
 from vagabond import dvt_mua, ten_hang_ncc
 from vagabond.quy_cach_doi_chieu import dong_hieu_luc, luong_da_ghi
 
+from vagabond.bo_loc_luu import khop_loc
+
 QUYEN = {
 	"System Manager",
 	"Accounts Manager",
@@ -188,7 +190,7 @@ def _dong_pnk(ten_pnk):
 		filters={"parent": ten_pnk, "docstatus": 1},
 		fields=[
 			"name", "item_code", "item_name", "qty", "rate", "amount", "billed_amt",
-			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua",
+			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua", "vgb_dac_diem",
 		],
 		order_by="idx asc",
 		limit_page_length=0,
@@ -362,7 +364,7 @@ def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=Fals
 			"name", "posting_date", "supplier", "supplier_name", "grand_total",
 			"total", "docstatus", "bill_no", "bill_date", "update_stock",
 			"outstanding_amount", "vgb_huy",
-		] + (["custom_trang_thai_hddt"] if _co_tt_hddt() else []),
+		] + (["custom_trang_thai_hddt"] if _co_tt_hddt() else []) + (["vgb_to_thay_the"] if _co_o_thay_the() else []),
 		order_by="posting_date desc, name desc",
 		limit_page_length=0,
 	)
@@ -460,7 +462,7 @@ def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=Fals
 	for o in ra:
 		dem[o["nhom"]] = dem.get(o["nhom"], 0) + 1
 	chon = (nhom or "").strip()
-	loc = [o for o in ra if o["nhom"] == chon] if chon else ra
+	loc = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
 		"hd": loc[:TRAN_DONG],
 		"tong_dong": len(loc),
@@ -572,6 +574,7 @@ def _doc_xem(name, cong_ty=None, chi_doc=False):
 		"hd": hd,
 		"hddt": hddt,
 		"dieu_chinh": dieu_chinh,
+		"thay_the": _thay_the(name, cong_ty),
 		"dong": dong,
 		"da_noi": _da_noi(dong),
 		"phieu_da_noi": da_noi_ds,
@@ -2696,6 +2699,21 @@ def _la_dieu_chinh_nhanh(r):
 	trên chính tờ, không hỏi M-Invoice từng tờ (màn danh sách đọc vài trăm tờ)."""
 	from vagabond import hd_dieu_chinh
 	return str(r.get("custom_trang_thai_hddt") or "").strip() == hd_dieu_chinh.TT_DIEU_CHINH
+
+
+def _co_o_thay_the():
+	from vagabond import hd_dieu_chinh, hd_thay_the
+	return hd_dieu_chinh.co_truong("Purchase Invoice", hd_thay_the.O_DAU)
+
+
+def _thay_the(name, cong_ty=None):
+	"""Tờ này bị tờ khác thay, hay thay cho tờ khác (hd_thay_the). Lỗi đọc không chặn màn đối chiếu."""
+	try:
+		from vagabond import hd_thay_the
+		return hd_thay_the.thong_tin(name, cong_ty=cong_ty) or {}
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "doi_chieu_mua: doc to thay the")
+		return {}
 
 
 def _dieu_chinh(name, cong_ty=None):

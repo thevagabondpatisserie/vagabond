@@ -38,6 +38,8 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from urllib.parse import urlparse
 
+from vagabond.bo_loc_luu import khop_loc
+
 try:  # CI không có requests: nạp mềm, phần thuần vẫn chạy.
 	import requests
 except Exception:  # pragma: no cover
@@ -709,7 +711,7 @@ def tong_quan(tu=None, den=None, tai_khoan=None, trang_thai=None):
 		trang = trang_thai_ngay(k, da_doc_toi, cfg.get("doc_lai") if cfg.get("doc_lai") is not None else 0, any(v for v in ct.values()))
 		dem[""] += 1
 		dem[trang] = dem.get(trang, 0) + 1
-		if trang_thai and trang != trang_thai:
+		if not khop_loc(trang_thai, trang):
 			continue
 		rows.append({"ngay": k, "chi": ct, "doanh_thu_web": dt_web.get(k, 0), "trang_thai": trang})
 	tong = {}

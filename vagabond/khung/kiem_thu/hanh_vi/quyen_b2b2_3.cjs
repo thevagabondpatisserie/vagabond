@@ -40,6 +40,15 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
   assert(!tl.querySelector('[data-qvhome]'),cell);
   assert(!tl.getElementById('vgbBody').textContent.includes('Cửa chưa dự kiến'),cell);
   assert(!calls.some(x=>/luu|cap_nhat|dong_bo|doi_trang|len_don|xuat_ban/.test(x[0])),cell+' không ghi bù');
+  if(cell==='QLDT'){
+   /* Chỉ xem: không in cờ, không tạo cờ, không tìm đơn ngoài danh sách, không ghi ai đã mở đơn. */
+   const nut='[data-sddinco],[data-conhanh],[data-sddco1],[data-sddxa]';
+   assert(!tl.querySelector(nut),'nút cờ ở màn');
+   run('sdd.tim="DON-LA-12345";');await run('scrSoDonDatTruoc()');assert(!tl.querySelector(nut),'khối tìm mọi ngày');
+   run('sdd.tim="";');await run('scrSoDonDatTruoc()');
+   await run('sddXem(sdd.kq.rows[0],sdd.kq)');assert(tl.body.textContent.includes('Chỉ xem đơn'));assert(!tl.querySelector(nut),'nút cờ trong đơn');
+   assert(!calls.some(x=>/da_mo|tim_ma_don|co_banh/.test(x[0])),'không gọi cửa thao tác');
+  }
   if(cell==='BTM'){
    assert(tl.getElementById('vgbBody').textContent.includes('Trà thử'));
    calls=[];await run('btmDoi();btmLuu();scrBtmXuat();');assert(!calls.length,'menu không tự lưu hoặc xuất');

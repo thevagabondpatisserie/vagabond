@@ -361,6 +361,8 @@ function posChipBill(r) {
      may chu that su chan vi chua ve tien thi chip nay moi do. */
   if (posLaCk(r.vgb_pt_thanh_toan)) {
     if (r.sepay_du) c.push(the('#dcfce7', '#166534', 'SePay ✓ đủ tiền'));
+    /* v1197: khách ghi hai mã trong một lần chuyển, thu ngân đối soát tay. */
+    else if (r.sepay_nhieu_ma) c.push(the('#fef3c7', '#92400e', '⚠ CK ghi hai mã'));
     else if (r.ly_do_treo === 'chua_ve_tien') c.push(the('#fee2e2', '#991b1b', '⏳ Chờ tiền về'));
     else c.push(the('#eef2ff', '#3730a3', '· Chưa đối soát được'));
   }
@@ -517,9 +519,9 @@ async function scrPosDs() {
     (dangLoc.length ? '<div data-pddangloc="1" style="display:flex;flex-direction:row;align-items:center;gap:8px;' +
       'padding:7px 10px;background:#f0fdfa;border-radius:10px;font-size:12.5px;color:#0f766e;line-height:1.5">' +
       '<div style="flex:1;min-width:0">🔎 Đang lọc: <b>' + dangLoc.join(' · ') + '</b>. Hoá đơn khác đang ẩn.</div></div>' : '') +
-    locGon([{ ten: 'Trạng thái', html: locHang(PTT, posLocTt, 'data-ptt', ds) },
-      { ten: 'Nguồn', html: locHang(PNG, posLocNg, 'data-png', ds.filter(pTt.loc)) },
-      { ten: 'Hoá đơn', html: locHang(PHD, posLocHd, 'data-phd', ds.filter(pTt.loc)) }], { nut: nutTam, bo: 'pbo' }) + '</div>';
+    locGon([{ ten: 'Trạng thái', tap: posLocTt, html: locHang(PTT, posLocTt, 'data-ptt', ds) },
+      { ten: 'Nguồn', tap: posLocNg, html: locHang(PNG, posLocNg, 'data-png', ds.filter(pTt.loc)) },
+      { ten: 'Hoá đơn', tap: posLocHd, html: locHang(PHD, posLocHd, 'data-phd', ds.filter(pTt.loc)) }], { nut: nutTam, bo: 'pbo' }) + '</div>';
   var dsL = ds.filter(function (r) { return pTt.loc(r) && pNg.loc(r) && pHd.loc(r); });
   html += locKhoiTong(dsL, [
     posLocTt === 'tat_ca' ? '' : pTt.nhan, pNg.k ? pNg.nhan : '', pHd.k ? pHd.nhan : ''
@@ -1454,7 +1456,7 @@ async function scrPosBill(name) {
   function pbVeThua() {
     var o = document.getElementById('pbThua');
     if (!o) return;
-    var nhanTien = pbTien ? Number(pbTien.nhan) || 0 : 0;
+    var nhanTien = pbTien && !pbTien.nhieu_ma ? Number(pbTien.nhan) || 0 : 0;
     var phai = pbPhaiThuHien();
     var thua = Math.round(nhanTien - phai);
     if (!(nhanTien > 0) || thua <= 1) { o.innerHTML = ''; return; }
@@ -2258,7 +2260,8 @@ async function posHuyCoTien(d, maBill, mon, tien) {
     ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
       '<div style="font-size:18px;font-weight:800;margin-bottom:8px">Huỷ bill ' + h(ma) + '</div>' +
       '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;margin-bottom:12px;color:#991b1b;font-size:13.5px;line-height:1.5">' +
-      '<b>Bill này đã nhận ' + money(tien.nhan) + ' đ chuyển khoản.</b> Chọn cách xử lý tiền trước khi huỷ.</div>' +
+      '<b>Bill này đã nhận ' + money(tien.nhan) + ' đ chuyển khoản.</b> Chọn cách xử lý tiền trước khi huỷ.' +
+      (tien.nhieu_ma ? ' <b>Khách ghi hai mã trong một lần chuyển, có thể có tiền của hoá đơn khác: đối soát tay trước.</b>' : '') + '</div>' +
       op('lai', 'Chọn nhầm điểm bán: lập lại ở điểm khác',
         'Chọn điểm đúng. Máy chép món sang bill mới ở điểm đó; lưu xong máy tự chuyển ' + money(tien.nhan) + ' đ sang bill mới.',
         '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">' + chip + '</div>') +

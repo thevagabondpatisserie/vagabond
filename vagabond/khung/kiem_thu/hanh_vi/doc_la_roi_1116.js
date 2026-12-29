@@ -43,6 +43,7 @@ var ctx = {
   }
 };
 vm.createContext(ctx);
+require('./loc_gon_that.js')(ctx);
 vm.runInContext(fs.readFileSync(TEP, 'utf8'), ctx);
 vm.runInContext('htkVeKhach = async function () {};', ctx);
 function xa() { return new Promise(function (r) { setImmediate(function () { setImmediate(function () { setImmediate(r); }); }); }); }

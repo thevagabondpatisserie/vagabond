@@ -130,7 +130,7 @@ def _pham_vi():
 		def get_all(dt, filters=None, **kw):
 			loc.append(filters)
 			return [_don("A")]
-		g = dict(frappe=NS(db=NS(get_all=get_all)), _loc_don_treo=lambda n: {"docstatus": 0}, getdate=_ngay, nowdate=lambda: NAY, flt=lambda x: float(x or 0),
+		g = dict(frappe=NS(db=NS(get_all=get_all)), _loc_don_treo=lambda n, **k: [{"docstatus": 0}], _quay_tu_ghi_so=lambda: set(), ghi_so_dieu_kien=NS(HANG_TANG="Hàng tặng"), getdate=_ngay, nowdate=lambda: NAY, flt=lambda x: float(x or 0),
 			cfg=lambda: NS(pancake_shop_id="1"), _sepay_theo_don=lambda s, ds: sepay.append(list(ds)) or {}, _gan_can_ck=lambda ds: None,
 			_ly_do_treo=lambda r, s: "san_sang", LY_DO_TREO={}, )
 		nap("_quet_don_treo", g)(14, chi)

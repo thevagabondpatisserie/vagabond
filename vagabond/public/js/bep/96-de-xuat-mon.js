@@ -75,8 +75,8 @@ async function scrDxMon() {
   demTt.tat_ca = Object.keys(kq.dem_tt || {}).reduce(function (a, k) { return a + (kq.dem_tt[k] || 0); }, 0);
   demNhom.tat_ca = Object.keys(kq.dem_nhom || {}).reduce(function (a, k) { return a + (kq.dem_nhom[k] || 0); }, 0);
   var cc = { ma: 'dxm',
-    chang: { ds: DXM_TT.map(function (c) { return { k: c[0], ten: c[1] }; }), dem: demTt, chon: DXM.tt || '', tatCa: 'Mọi trạng thái' },
-    ho: [{ k: 'nhom', ds: Object.keys(kq.dem_nhom || {}).sort().map(function (n) { return { k: n, ten: dsNhanGon(n) }; }),
+    chang: { nhieu: 1, ds: DXM_TT.map(function (c) { return { k: c[0], ten: c[1] }; }), dem: demTt, chon: DXM.tt || '', tatCa: 'Mọi trạng thái' },
+    ho: [{ k: 'nhom', nhieu: 1, ds: Object.keys(kq.dem_nhom || {}).sort().map(function (n) { return { k: n, ten: dsNhanGon(n) }; }),
       dem: demNhom, chon: DXM.nhom || '', tatCa: 'Mọi nhóm' }],
     ky: { chon: DXM.ky || '', tu: DXM.tu || '', den: DXM.den || '' },
     tim: { gt: DXM.tim || '', goiY: 'Tìm tên món hoặc mã món' } };

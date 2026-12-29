@@ -116,8 +116,8 @@ def qldt_cua():
         st.enter_context(patch.object(ncc,'_cong_ty_doc',return_value='CT-A'))
         for fn in ('_doc_chat','_doc_web','_doc_quay','_doc_tkr','_doc_si'):st.enter_context(patch.object(d,fn,side_effect=source))
         st.enter_context(patch.object(d,'_doc_van_don',side_effect=lambda *a,**kw:[] if kw.get('cong_ty')=='CT-A' else 1/0))
-        for fn in ('_gan_erp','_gan_tra_lai','_bo_thu_quay','_ngay_van_don'):st.enter_context(patch.object(d,fn,side_effect=AssertionError('nguồn ngoài hoặc ghi bù')))
-        for fn,val in [('_ds_diem',[]),('_anh',{}),('_ten_sales',None),('diem_giao_web','')]:st.enter_context(patch.object(d,fn,return_value=val))
+        for fn in ('_gan_erp','_gan_tra_lai'):st.enter_context(patch.object(d,fn,side_effect=AssertionError('nguồn ngoài hoặc ghi bù')))
+        for fn,val in [('_ds_diem',[]),('_anh',{}),('_ten_sales',None),('diem_giao_web',''),('_bo_thu_quay',{}),('_ngay_van_don',{})]:st.enter_context(patch.object(d,fn,return_value=val))
         st.enter_context(patch.object(diem_ban,'ds',return_value=[]));st.enter_context(patch.object(diem_ban,'diem_cua_nguoi',return_value=[]))
         st.enter_context(patch.object(don_ve_erp,'mon_bep_lam',return_value={}))
         st.enter_context(patch.object(d.cua_don,'bat',return_value=False))
@@ -324,9 +324,9 @@ def giao_dien():
 
 @ca('B2b2 QLDT: cửa tìm xa và in phiếu bị thu trước khi đọc; dùng chung giữ vai cũ')
 def cua_phu():
-    from vagabond import van_don as vd, tim_ma_don, tang_qua
+    from vagabond import co_banh, van_don as vd, tim_ma_don, tang_qua
     with _world(scope=['QLDT','TQV'],roles=['Sales User']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc trước cửa')):
-        bi_chan(tim_ma_don.tim,'DON-THU');bi_chan(vd.phieu_in_qldt,['VD-THU']);bi_chan(tang_qua.tin_zalo,'TQ-THU')
+        bi_chan(tim_ma_don.tim,'DON-THU');assert bi_chan(co_banh.lay,'["VD-THU"]')[1]=='Bạn chưa được vào mục này.';bi_chan(vd.phieu_in_qldt,['VD-THU']);bi_chan(tang_qua.tin_zalo,'TQ-THU')
     with _world(['QLDT','TQV'],scope=['QLDT','TQV']):
         bi_chan(tim_ma_don.tim,'DON-THU');bi_chan(tang_qua.tin_zalo,'TQ-THU')
     with _world(['QLDT'],scope=['QLDT']),patch.object(ncc,'_cong_ty_doc',return_value='CT-A'),patch.object(vd,'_doc_phieu_in',return_value=[]) as fn:

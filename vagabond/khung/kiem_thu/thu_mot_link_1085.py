@@ -319,7 +319,7 @@ def _bao_hoan():
 		for k in ({"prepaid": 200000}, {"charged_by_onepay": 0}, {"status": cua_don.t.DA_HUY[0]}):
 			cua_don._bao_tra_hai_lan("VGB2612GIA1", dict(o, **k))
 		la("không báo nhầm", bao, [])
-	with um.patch.object(cua_don.frappe, "get_all", lambda *a, **k: [], create=True), um.patch.object(cua_don.frappe, "enqueue", lambda m, **k: xep.append((m, k["ma_don"], k["enqueue_after_commit"])), create=True), \
+	with um.patch.object(cua_don.frappe, "get_all", lambda *a, **k: [], create=True), um.patch.object(cua_don.frappe, "enqueue", lambda m, **k: xep.append((m, k.get("ma_don") or k.get("ma"), k["enqueue_after_commit"])), create=True), \
 			um.patch.object(tin_tu_dong, "nhan_tien_ma", lambda ma: None):
 		cua_don.xong_tien("VGB2612GIA1")
-	la("ghi lại cách trả sau khi tiền đã lưu", xep, [("vagabond.trang_don.doi_cach_tra", "VGB2612GIA1", True)])
+	la("ghi lại cách trả sau khi tiền đã lưu", [x for x in xep if "doi_cach_tra" in x[0]], [("vagabond.trang_don.doi_cach_tra", "VGB2612GIA1", True)])

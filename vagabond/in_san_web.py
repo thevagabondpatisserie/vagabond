@@ -102,7 +102,7 @@ SI_BIEU_TUONG = {
 	"khac": (("circle", {"cx": "6", "cy": "12", "r": "1.2"}), ("circle", {"cx": "12", "cy": "12", "r": "1.2"}), ("circle", {"cx": "18", "cy": "12", "r": "1.2"})),
 }
 SI_LY_DO = (("bsi_ly_do_1", "Bánh chất lượng với tiêu chuẩn khắt khe"), ("bsi_ly_do_2", "Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới"),
-	("bsi_ly_do_3", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"), ("bsi_ly_do_4", "Thời gian giao bánh linh hoạt"))
+	("bsi_ly_do_3", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"), ("bsi1188_ly_do_4", "Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra"))
 SI_ZALO_ANH = "/assets/vagabond/web_order/logo-kenh/zalo.png"
 # v769 (#704): si/kho-si.js NHU_CAU, si/app.js ANH_SI, BUOC_SI (ca thu_banh_si_thu_769 so hai bên).
 SI_NHU_CAU = (("thu_banh", "bsi769_nc_thu", "Thử bánh"), ("bang_gia", "bsi769_nc_gia", "Nhận bảng giá"))
@@ -118,6 +118,11 @@ KHOA_DEM, SONG_DEM_GIAY = "vgb_in_san_", 60
 # ---------------------------------------------------------------- phép thuần nhỏ
 def e(v):
 	return html.escape(str(v if v is not None else ""), quote=True)
+
+
+def bo_so(chu):
+	"""Bỏ số tự ghi đầu dòng nhỏ của mục ("00 / Giao bánh"), cùng luật boSo của kho/chu.js. THUẦN."""
+	return re.sub(r"^\s*\d{1,2}\s*/\s*", "", str(chu or ""))
 
 
 def tien_vn(n):
@@ -422,7 +427,7 @@ def _than_mua(d, nd, t, bay, the_ten="h1"):
 	"""Phần màn In season (mau.js <main id="season">): tên mùa, hạn đặt, lịch nhận, các thẻ bánh.
 	the_ten: thẻ của tên mùa; trang chi tiết một bánh dùng "div" vì H1 của trang đó là tên bánh."""
 	ra = ['<main id="season"><div class="noi-dung-theo-tab" data-vgb-vi-tri="season">%s</div><section class="wrap"><div class="mua-hd">' % _khoi_vi_tri(nd, "season", bay),
-		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa")),
+		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(bo_so(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa"))),
 		'<%s class="h1" id="muaTen">%s</%s>' % (the_ten, e(d.get("ten_mua") or t("dat_banh_d7e8f3298", "Hàng theo mùa")), the_ten),
 		'<div class="mua-han" id="muaHan">%s</div>' % e(han_mua(d, bay, t))]
 	luat = luat_tab_mua(d, t)
@@ -799,10 +804,10 @@ def html_hom_nay(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	the = [the_banh(c, True, dm, nd, t) for c in cakes]
 	ra = [khung_dau(nd, t, bay, "/"),
 		'<main id="today"><div class="noi-dung-theo-tab" data-vgb-vi-tri="today">%s</div><section class="wrap hero">' % _khoi_vi_tri(nd, "today", bay),
-		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(t("dat_banh_9360a53fc", "01 / Có sẵn")),
+		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(bo_so(t("dat_banh_9360a53fc", "01 / Có sẵn"))),
 		'<%s class="h1">%s<em id="bigDate"></em></%s>' % (the_ten, _tieu_de_muc(nd, "today", ["Bánh", "hôm nay"]), the_ten),
 		'<p class="dong-tt" id="dongTrangThai">%s<span class="live"><i class="dot"></i><span id="synced">%s %s</span></span></p></section><div class="wrap">' % (
-			"".join(p + " · " for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
+			"".join('<span class="dtt-phan">%s ·</span> ' % p for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
 		'<div class="note" id="prepNote">%s</div>' % ghi_chu,
 		'<div class="grid" id="grid-today"%s>%s</div>' % ("" if the else ' style="display:none"', _the_banh_html(the, t)),
 		'<div class="empty" id="empty-today" style="display:%s"><div class="big">%s</div><p>%s</p><a class="btn" href="/dat-truoc">%s</a></div></div></main>' % (
@@ -836,10 +841,10 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	khung = []
 	for i, k in enumerate(KHUNG):
 		tat = not _khung_ok(chon, k, bay.hour)
-		khung.append('<button class="slot%s%s" type="button"%s>%s</button>' % (" on" if i == lich["khung"] and not tat else "", " off" if tat else "",
+		khung.append('<button class="slot%s" type="button"%s>%s</button>' % (" off" if tat else "",
 			' disabled aria-disabled="true"' if tat else "", e(k["t"])))
 	d = bay.date() + datetime.timedelta(days=chon)
-	ghi = "%s <b>%s %s</b>, khung <b>%s</b>." % (e(t("dat_banh_c3baf86a6", "Nhận bánh")), THU[d.weekday()], dmy(d), e(t("chon_lai_gio", "Vui lòng chọn khung giờ còn nhận")))
+	ghi = "%s <b>%s %s</b>. <b>%s</b>." % (e(t("dat_banh_c3baf86a6", "Nhận bánh")), THU[d.weekday()], dmy(d), e(t("chon_lai_gio", "Vui lòng chọn khung giờ còn nhận")))
 	if chon == 0:
 		ghi += " %s <b>%s</b>." % (e(t("dat_banh_342df54b8", "Đơn trong ngày cần trước")), e(t("dat_banh_ebdea35ca", "{gia_tri_a} tiếng", {"gia_tri_a": GIO_CHUAN_BI})))
 	elif chon == 1:
@@ -854,7 +859,7 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 		t("dat_banh_685100bce", "Danh mục đặt trước đang được bếp cập nhật, quý khách quay lại sau chút xíu"))
 	ra = [khung_dau(nd, t, bay, "/dat-truoc"),
 		'<main id="order"><div class="noi-dung-theo-tab" data-vgb-vi-tri="order">%s</div><section class="wrap hero">' % _khoi_vi_tri(nd, "order", bay),
-		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(t("dat_banh_d0d81dd57", "02 / Đặt trước")), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
+		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(bo_so(t("dat_banh_d0d81dd57", "02 / Đặt trước"))), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
 		'<%s class="h1">%s</%s></section><div class="wrap">' % (the_ten, _tieu_de_muc(nd, "order", ["Đặt", "bánh trước"]), the_ten),
 		muc("dat_banh_6dcd4ce23", "A", "dat_banh_41d54a1aa", "Ngày nhận bánh"), '<div class="rail" id="rail">%s</div>' % "".join(ngay),
 		'<div class="note hom-nay-goi"><a href="/">%s →</a></div>' % e(t("can_banh_hom_nay", "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay")),
@@ -1080,7 +1085,7 @@ def _bang_banh(c, dm, nd, t, bay):
 	if c.get("bao_quan"):
 		ra.append('<div class="them-tt" id="s-bao-quan"><h2 class="h-sec">%s</h2><p>%s</p></div>' % (e(t("ct675_bao_quan", "Bảo quản và sử dụng")), e(c["bao_quan"])))
 	ra.append('</details>')
-	ra.append('<div class="sec"><span class="n">01</span><h2><span>%s</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>%s</span></button></div>' % (
+	ra.append('<div class="sec"><span class="n">01</span><h2><span>%s</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" aria-haspopup="dialog" aria-controls="huongSize"><svg class="dau-hoi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.2-1.5 2.3"/><path d="M12 17.2v.1"/></svg><span>%s</span></button></div>' % (
 		e(t("dat_banh_0e619c4c4", "Giá bánh")), e(t("huong_size_nut", "Chọn cỡ bánh"))))
 	ra.append('<div class="sizes" id="s-sizes">%s</div>' % "".join('<button class="size%s" type="button" data-ma="%s"><b>%s</b><span>%s</span>%s%s</button>' % (
 		" on" if d["on"] else "", e(d["ma"]), e(tien_vn(d["gia"] or 0)), e(d["nhan"]), '<span class="size-kt">%s</span>' % e(d["kt"]) if d["kt"] else "",
@@ -1370,12 +1375,12 @@ def seo_mua_banh(ten, ten_mua, gia, mo_ta, mau=None):
 
 
 # ---------------------------------------------------------------- Bánh sỉ
-def html_banh_si(nd=None):
+def html_banh_si(nd=None, bay=None, ch=None):
 	"""THUẦN: trang Bánh sỉ (/banh-si), màn công khai (si/app.js veNgoai). v769 (#704): đầu trang có
 	logo và nút Đăng nhập đặt sỉ; phần mở đầu croissant Échiré (chữ, ảnh Marketing đã tải, ba bước,
 	nút Đăng ký thử bánh và Nhận bảng giá); thẻ có nút gạt "Đã có tài khoản" / "Quán mới đăng ký"
 	đang mở thẻ đăng ký (nhu cầu Thử bánh), bốn lý do, nút Zalo. Không có giá. Chữ và ảnh lấy từ
-	nhãn của Biên tập web."""
+	nhãn của Biên tập web. v1188: chân trang là chân trang của trang đặt bánh (chan_trang)."""
 	t = _chu(nd)
 	zalo = _zalo(nd)
 	phu = t("bsi_khong_bat_buoc", "Không bắt buộc")
@@ -1384,10 +1389,10 @@ def html_banh_si(nd=None):
 		con = "".join("<%s %s></%s>" % (the, " ".join('%s="%s"' % (a, v) for a, v in thuoc.items()), the) for the, thuoc in SI_BIEU_TUONG.get(k, ()))
 		return '<svg class="si-bt" viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % con
 
-	def o_khung(nhan, o, phu_chu="", zalo_anh=False):
-		return '<label class="si-o2"><span class="si-o2-dau"><small>%s</small>%s</span><span class="si-o2-than">%s%s</span></label>' % (
+	def o_khung(nhan, o, phu_chu=""):
+		return '<label class="si-o2"><span class="si-o2-dau"><small>%s</small>%s</span><span class="si-o2-than">%s</span></label>' % (
 			e(nhan), "<em>%s</em>" % e(phu_chu) if phu_chu else "",
-			'<img src="%s" alt="" width="22" height="22">' % SI_ZALO_ANH if zalo_anh else "", o)
+			o)
 
 	def o_chon(ds, khoa, bt):
 		return "".join('<button type="button" class="si-o-chon" aria-pressed="false" data-si-%s="%s">%s<span>%s</span></button>' % (
@@ -1410,7 +1415,7 @@ def html_banh_si(nd=None):
 				ka, e(u), e(chu), e(chu)) for ka, u, chu in anh))
 	nhom_nc = e(t("bsi769_nhom_nc", "Quý khách cần"))
 	ra = ['<div class="si"><main class="wrap si-main si-ngoai" id="siNgoai"><div class="si-dau">',
-		'<a class="si-logo" href="/banh"><img src="%s" alt="%s" width="78" height="32"></a>' % (LOGO, e(t("dat_banh_913466c0d", "The Vagabond Pâtisserie"))),
+		'<a class="si-logo" href="/"><img src="%s" alt="%s" width="78" height="32"></a>' % (LOGO, e(t("dat_banh_913466c0d", "The Vagabond Pâtisserie"))),
 		'<button type="button" class="si-dn-dau" data-si-mo-dn="1">%s</button></div>' % e(t("bsi769_mo_dn", "Đăng nhập đặt sỉ")),
 		'<section class="si-mo-dau" id="siMoDau"><p class="si-ks">%s</p>' % e(t("bsi_khach_si", "Khách sỉ")),
 		'<h1 class="si-h1-mo">%s</h1>' % e(t("bsi769_h1", "Croissant bơ Échiré cho quán cà phê")),
@@ -1426,7 +1431,7 @@ def html_banh_si(nd=None):
 		o_khung(t("bsi_dk_ten", "Tên quán hoặc công ty"), '<input value="" name="si_dk_ten_quan" maxlength="140" autocomplete="organization" placeholder="%s">' % e(t("bsi_dk_ten_vd", "Ví dụ: Café Lá Me"))),
 		'<div class="si-o-luoi" role="radiogroup" aria-label="%s">%s</div></div>' % (e(t("bsi_dk_loai", "Loại hình")), o_chon(SI_LOAI_HINH, "loai", True)),
 		'<div class="si-nhom"><p class="si-lbl">%s</p>' % e(t("bsi_nhom_lien_he", "Liên hệ")),
-		o_khung(t("bsi_dk_sdt", "Số Zalo"), '<input value="" name="si_dk_sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="%s">' % e(t("bsi_dk_sdt_vd", "09xx xxx xxx")), zalo_anh=True),
+		o_khung(t("bsi_dk_sdt", "Số Zalo"), '<input value="" name="si_dk_sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="%s">' % e(t("bsi_dk_sdt_vd", "09xx xxx xxx"))),
 		'<p class="si-goi-y">%s</p>' % e(t("bsi_dk_sdt_goi_y", "Dùng số này để đăng nhập sau này, không cần mật khẩu.")),
 		'</div><div class="si-nhom"><p class="si-lbl">%s</p><p class="si-goi-y">%s</p>' % (e(t("bsi_nhom_nhu_cau", "Nhu cầu")), e(t("bsi_dk_luong", "Dự kiến mỗi tuần"))),
 		'<div class="si-o-luoi ba" role="radiogroup" aria-label="%s">%s</div>' % (e(t("bsi_dk_luong", "Dự kiến mỗi tuần")), o_chon(SI_LUONG, "luong", False)),
@@ -1437,8 +1442,8 @@ def html_banh_si(nd=None):
 			"".join("<li><b>0%d</b><span>%s</span></li>" % (i + 1, e(t(k, md))) for i, (k, md) in enumerate(SI_LY_DO))),
 		'<div class="si-hoi"><span>%s</span><a class="si-zalo" href="%s" target="_blank" rel="noopener noreferrer"><img src="%s" alt="" width="30" height="30"><span>%s</span></a></div></main>' % (
 			e(t("bsi_hoi_them", "Cần hỏi thêm?")), e(zalo), SI_ZALO_ANH, e(t("nut_zalo", "Zalo"))),
-		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="%s" target="_blank" rel="noopener">%s</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo), e(t("nut_zalo", "Zalo")))]
-	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1}))
+		chan_trang(nd, t, bay or datetime.datetime.now(), cau_hinh=ch, si=True), "</div>"]
+	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1, "thong_tin": (nd or {}).get("thong_tin") or {}, "chinh_sach": (ch or {}).get("chinh_sach") or []}))
 
 
 # ---------------------------------------------------------------- chọn màn theo đường dẫn
@@ -1494,9 +1499,9 @@ def cua_hang_hien(nd):
 	return [c for c in (ds if isinstance(ds, list) else []) if c and c.get("hien") and c.get("dia_chi")]
 
 
-def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None):
+def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None, si=False):
 	"""chan-trang.js ChanTrang lúc Vue vừa dựng: lời mời, thương hiệu và mạng xã hội, cửa hàng (địa
-	chỉ, giờ mở cửa, chỉ đường), liên hệ, các mục mua bánh, cam kết, pháp nhân."""
+	chỉ, giờ mở cửa, chỉ đường), liên hệ, các mục mua bánh, cam kết, pháp nhân. si: trang Bánh sỉ, bỏ các câu chỉ đúng cho đơn lẻ."""
 	lh = (nd or {}).get("lien_he") or {}
 	mxh = mang_xa_hoi(lh)
 	email = str(lh.get("email") or "").strip()
@@ -1525,15 +1530,19 @@ def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None):
 		mien_phi, km = float(cfg.get("mien_phi_tu") or 0), float(cfg.get("mien_phi_km") or 0)
 	except (TypeError, ValueError):
 		mien_phi, km = 0, 0
-	if mien_phi > 0:
+	if si:
+		cam_ket = [(t("ct630_gtgt", "Giá đã gồm thuế GTGT"), "")]
+	elif mien_phi > 0:
 		cam_ket = [(t("ct630_gtgt", "Giá đã gồm thuế GTGT"), ""), ((t("ct675_mien_phi_km", "Miễn phí giao cho đơn từ {tien} trong bán kính {km} km", {"tien": tien_vn(mien_phi), "km": "%g" % km})
 			if km > 0 else t("ct630_mien_phi", "Miễn phí giao cho đơn từ {tien}", {"tien": tien_vn(mien_phi)})), "fNotePhi")]
 	else:
 		cam_ket = [(t("dat_banh_8b550092a", "Giá đã gồm thuế GTGT, chưa gồm phí vận chuyển"), "fNotePhi")]
 	hop = cfg.get("mien_phi_hop")
-	if hop:
+	if hop and not si:
 		cam_ket.append((cau_hop(hop, t), "fMpHop"))
-	cam_ket += [(t("ct630_hoa_don", "Xuất hoá đơn điện tử theo yêu cầu"), ""), (t("dat_banh_4c203e5ec", "Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu"), "")]
+	cam_ket.append((t("ct630_hoa_don", "Xuất hoá đơn điện tử theo yêu cầu"), ""))
+	if not si:
+		cam_ket.append((t("dat_banh_4c203e5ec", "Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu"), ""))
 	cs = [c for c in (cfg.get("chinh_sach") if isinstance(cfg.get("chinh_sach"), list) else []) if c and re.match(r"^/[a-z-]+$", str(c.get("duong") or ""))]
 	ten_cs = t("dat_banh_e9ba7dd58", "Chính sách")
 	ten_mua = t("ct630_mua_banh", "Mua bánh")
@@ -1587,7 +1596,7 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 	"""THUẦN: HTML in sẵn của một đường dẫn, hoặc rỗng nếu màn đó không in sẵn. nguon là ba hàm
 	đọc dữ liệu {"ton", "mua", "nd"} (đúng các hàm trang đang gọi); duong_mon(khoa) trả link
 	trang /mon của một bánh theo mùa. v728: mọi màn của trang đặt bánh có thêm khối cuối trang và
-	chân trang (trang Bánh sỉ có chân trang riêng, không thêm)."""
+	chân trang (trang Bánh sỉ tự in chân trang trong html_banh_si, không có khối cuối trang)."""
 	d = chuan_duong(duong)
 	bay = bay or datetime.datetime.now()
 	nho, goc = {}, nguon
@@ -1599,7 +1608,7 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 			return nho[k]
 		return doc
 	nguon = {k: mot_lan(k) for k in goc}
-	ra = _html_man(d, nguon, bay, duong_mon)
+	ra = _html_man(d, nguon, bay, duong_mon) if d != "/banh-si" else html_banh_si(nguon["nd"](), bay, _ch(nguon))
 	if not ra or d == "/banh-si":
 		return ra
 	# Chân trang có mục Đặt bánh của mùa khi đang có mùa (đúng trạng thái của trang sau khi nạp xong).
@@ -1607,11 +1616,15 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 		co_mua = bool((nguon["mua"]() or {}).get("co")) if "mua" in nguon else False
 	except Exception:
 		co_mua = False
+	return them_cuoi_trang(ra, nguon["nd"](), bay, co_mua, _ch(nguon))
+
+
+def _ch(nguon):
+	"""Cấu hình của chân trang; đọc hỏng thì chân trang vẫn in, thiếu phần đó."""
 	try:
-		ch = nguon["ch"]() if "ch" in nguon else None
+		return nguon["ch"]() if "ch" in nguon else None
 	except Exception:
-		ch = None
-	return them_cuoi_trang(ra, nguon["nd"](), bay, co_mua, ch)
+		return None
 
 
 def _html_man(d, nguon, bay, duong_mon):
@@ -1632,8 +1645,6 @@ def _html_man(d, nguon, bay, duong_mon):
 		if muc == "banh":
 			return html_banh_chi_tiet(nguon["ton"](), nguon["nd"](), khoa, bay)
 		return html_muc_chi_tiet(muc.replace("-", "_"), nguon["nd"](), khoa, bay)
-	if d == "/banh-si":
-		return html_banh_si(nguon["nd"]())
 	return ""
 
 

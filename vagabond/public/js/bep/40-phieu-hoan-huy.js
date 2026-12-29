@@ -68,7 +68,7 @@ function phHangChip(thuoc, dsc, dem, chon, nhan_tat_ca, mau) {
     (dem.tat_ca || 0), chon === '', 0, mau);
   (dsc || []).forEach(function (o) {
     var n = dem[o.k] || 0;
-    if (!n && chon !== o.k) return;
+    if (!n && locTri(chon).ds.indexOf(o.k) < 0) return;
     s += posChipNut(thuoc + '="' + h(o.k) + '"', o.ten + ' · ' + n, chon === o.k, 0, mau);
   });
   return '<div style="display:flex;gap:7px;flex-wrap:wrap">' + s + '</div>';
@@ -143,9 +143,9 @@ async function scrPhieuHoanHuy() {
     '</div>';
 
   html += '<div style="margin:9px 0">' + locGon([
-    { ten: 'Trạng thái', html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
-    { ten: 'Điểm bán', html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
-    { ten: 'Loại phiếu', html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
+    { ten: 'Trạng thái', tap: phLoc, html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
+    { ten: 'Điểm bán', tap: phDiem, html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
+    { ten: 'Loại phiếu', tap: phLoai, html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
 
   html += '<div class="card" style="padding:9px 11px"><input id="phTim" type="search" ' +
     'placeholder="Tìm theo mã đơn, hoá đơn, tên khách, số tài khoản, mã phiếu" value="' + h(phTim) + '" ' +
@@ -179,7 +179,7 @@ async function scrPhieuHoanHuy() {
         [ten_diem[r.diem_ban] || 'Chưa rõ điểm bán', '#f8fafc', '#e2e8f0', '#475467'],
         /* Nhan noi dung so tep, khong tu xung la uy nhiem chi: may chu
            khong biet tep nao la uy nhiem chi (anh Viet 31/08/2026). */
-        r.co_unc ? [(r.unc || []).length + ' chứng từ chi', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
+        r.co_unc ? [(r.chi_doc ? r.so_unc : (r.unc || []).length) + ' chứng từ chi', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
         (r.bang_chung || []).length ? [(r.bang_chung || []).length + ' ảnh bằng chứng',
           '#eff8ff', '#b2ddff', '#175cd3'] : null,
       ]) + (mo ? phChiTiet(r) : '') + '</div>' +
@@ -361,7 +361,8 @@ function phChiTiet(r) {
   s += phDong('Đối soát lúc', r.ngay_doi_soat);
   s += phDong('Người lập', r.nguoi_duyet);
   if (r.ly_do_tu_choi) s += phDong('Từ chối vì', r.ly_do_tu_choi);
-  s += phLuoiTep('Chứng từ kế toán đính trên phiếu chi', r.unc,
+  if (r.chi_doc && r.co_unc) s += phDong('Chứng từ chi', 'Đã có. Đang ẩn vì có số tài khoản của khách.');
+  else s += phLuoiTep('Chứng từ kế toán đính trên phiếu chi', r.unc,
     'Kế toán chưa đính chứng từ chi nào. Có uỷ nhiệm chi rồi thì nó hiện ở đây, ' +
     'bấm vào là tải về gửi khách được.', r.name);
   s += phLuoiTep('Ảnh bằng chứng người lập đính', r.bang_chung, '', r.name);

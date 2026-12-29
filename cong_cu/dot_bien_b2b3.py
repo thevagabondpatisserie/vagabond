@@ -95,6 +95,18 @@ def chay():
                         (gm,'tim_ncc','_kiem_quyen()'),(pv,'bang_dem','xuat_kho._duoc_xuat()'),(nb,'tim_mon','_quyen()'),(nb,'mon_hay_nhan','_quyen()'),
                         (tr,'phieu_cua_ncc','_kiem_quyen()'),(tr,'dong_cua_phieu','_kiem_quyen()')]:
         cases.append((mod,fn,role,'None',po.cua_phu))
+    from vagabond.khung.kiem_thu import thu_che_lien_he_crm as cc
+    from vagabond import crm
+    cases += [
+        (crm,'ds_khach_loc','r["sdt"] = AN_SDT','pass',cc._nhom),
+        (crm,'ds_khach_loc','"h.name", _co(CRM_XEM)','"h.name"',cc._nhom),
+        (crm,'ds_khach_loc','_loc_doc(loc)','loc_sach(loc)',cc._nhom),
+        (crm,'ho_so_nhom','_loc_doc(loc)','loc_sach(loc)',cc._nhom),
+        (crm,'ho_so_nhom','r["ghi_chu"] = ""','pass',cc._con_lai),
+        (crm,'nhom_khach','if not _loc_theo_sdt(b["loc"])','',cc._con_lai),
+        (crm,'doc_chien_dich','d["loc"].pop("sdt", None)','None',cc._con_lai),
+        (crm,'so_dong_y','tim_sdt = _co(CRM_XEM)','tim_sdt = True',cc._so_dong_y),
+    ]
     return [thu(*args) for args in cases]
 
 

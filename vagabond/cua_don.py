@@ -483,11 +483,12 @@ def _bao_tra_hai_lan(ma, o):
 
 
 def xong_tien(ma, bao=True):
-	"""Đơn vừa trả đủ (chuyển khoản hay thẻ): đóng các yêu cầu QR đang chờ, xếp tin Đã nhận tiền cho khách."""
+	"""Đơn vừa trả đủ (chuyển khoản hay thẻ): đóng các yêu cầu QR đang chờ, xếp tin Đã nhận tiền cho khách, báo điện thoại Sales trong ca."""
 	for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
 		frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
 	frappe.enqueue("vagabond.trang_don.doi_cach_tra", queue="short", enqueue_after_commit=True, ma_don=ma)
 	if bao:
-		from vagabond import tin_tu_dong
+		from vagabond import bao_du_tien, tin_tu_dong
 
 		tin_tu_dong.nhan_tien_ma(ma)
+		bao_du_tien.xep(ma)

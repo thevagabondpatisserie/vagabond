@@ -27,7 +27,10 @@ from vagabond.cong_no import (
 	_tien_vn,
 )
 from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
+from vagabond import che_lien_he
 from vagabond import thue_ban_ra
+
+from vagabond.bo_loc_luu import dieu_kien, khop_loc, tri
 
 DT = "Bao Gia Ban Hang"
 DT_TV = "Bao Gia Thu Vien"
@@ -1109,16 +1112,18 @@ def _doc_danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None, cong_ty=Non
 
 	ra = tat_ca if xem_cu else ds
 	if trang_thai:
-		ra = [x for x in ra if x["trang_thai"] == trang_thai]
-	if loc == "cho_khach":
-		ra = [x for x in ra if x["trang_thai"] == "Đã gửi khách"]
-	elif loc == "sap_het":
-		ra = [x for x in ra if x["sap_het"]]
-	elif loc == "qua_han":
-		ra = [x for x in ra if x["qua_han"]]
-	elif loc == "cua_toi":
-		ra = [x for x in ra if x["cua_toi"] and x["dang_mo"]]
-	elif loc == "gia_tri":
+		ra = [x for x in ra if khop_loc(trang_thai, x["trang_thai"])]
+	viec = {
+		"cho_khach": lambda x: x["trang_thai"] == "Đã gửi khách",
+		"sap_het": lambda x: x["sap_het"],
+		"qua_han": lambda x: x["qua_han"],
+		"cua_toi": lambda x: x["cua_toi"] and x["dang_mo"],
+	}
+	# "Giá trị lớn nhất" là cách xếp, không phải bộ lọc: chọn cùng việc khác thì vẫn lọc theo việc đó rồi xếp theo tiền.
+	tru, chon = tri(loc)
+	if any(k in viec for k in chon):
+		ra = [x for x in ra if any(viec[k](x) for k in chon if k in viec) != tru]
+	if "gia_tri" in chon and not tru:
 		ra = sorted(ra, key=lambda x: -flt(x["tong_cong"]))
 	# Khong loc lai o tim o day nua: co so du lieu da loc roi.
 	return {"dem": dem, "ds": ra[:200]}
@@ -1574,7 +1579,7 @@ def _doc_tv_danh_sach(loai=None, tim=None, cong_ty=None, chi_doc=False):
 		_quyen()
 	loc = {}
 	if loai:
-		loc["loai"] = loai
+		loc["loai"] = dieu_kien(loai)
 	ds = frappe.get_all(
 		DT_TV,
 		filters=loc,
@@ -2086,6 +2091,9 @@ def _html(name=None, d=None, cong_ty=None, chi_doc=False):
 	"""
 	if d is None:
 		d = _doc_chi_tiet(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _doc_chi_tiet(name)
+	if chi_doc:
+		# Phụ lục hợp đồng đưa thẳng cục dữ liệu vào đây, không qua _doc_chi_tiet.
+		che_lien_he.che(d)
 	c = _cd_doc() if chi_doc else _cd()
 	sng = bool(d.get("song_ngu"))
 	ra = []
@@ -3216,6 +3224,7 @@ def _cd_doc():
 
 
 def _che_hdg(d, name):
+	che_lien_he.che(d)
 	for i, r in enumerate(d.get("dong") or []):
 		if r.get("hinh"):
 			r["hinh"] = _url_anh_hdg(name, "bao_gia", i)

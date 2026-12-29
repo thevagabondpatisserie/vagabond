@@ -312,12 +312,12 @@ function crmGoiLoc(ds, tt, cd, tim) {
   var so = String(tim || '').replace(/[^0-9]/g, '');
   var chiSo = so.length >= 3 && so.length === String(tim || '').replace(/[\s.+-]/g, '').length;
   return (ds || []).filter(function (r) {
-    if (cd && r.chien_dich !== cd) return false;
+    if (!locKhop(cd, r.chien_dich)) return false;
     if (tim) {
       if (chiSo) return String(r.sdt || '').replace(/[^0-9]/g, '').indexOf(so) >= 0;
       return vgbKhop([r.ten_khach, r.khach], tim);
     }
-    return !tt || r.trang_thai === tt;
+    return locKhop(tt, r.trang_thai);
   });
 }
 
@@ -349,7 +349,7 @@ async function scrCrmGoi(daCo) {
   var html = '';
   dsCd.forEach(function (k) {
     var c = cd[k];
-    if (crmGoiCd && crmGoiCd !== k) return;
+    if (!locKhop(crmGoiCd, k)) return;
     html += '<div class="card" data-crmcd="' + h(k) + '" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px">' +
       '<span>' + h(c.ten) + '</span><b>Đã gọi ' + c.xong + ' / ' + c.tong + '</b></div>' +
       '<div style="height:8px;background:#f0f2f6;border-radius:4px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;background:#50DBF2;width:' +
@@ -361,14 +361,14 @@ async function scrCrmGoi(daCo) {
   /* Thanh công cụ chung (AGENTS 2b.3, 2b.5): chip trạng thái có đếm, chip
      chiến dịch khi có hơn một chiến dịch, ô tìm tên hoặc số điện thoại. */
   var dem = {}, demCd = {};
-  ds.filter(function (r) { return !crmGoiCd || r.chien_dich === crmGoiCd; }).forEach(function (r) {
+  ds.filter(function (r) { return locKhop(crmGoiCd, r.chien_dich); }).forEach(function (r) {
     dem[r.trang_thai] = (dem[r.trang_thai] || 0) + 1; dem.tat_ca = (dem.tat_ca || 0) + 1;
   });
   ds.forEach(function (r) { demCd[r.chien_dich] = (demCd[r.chien_dich] || 0) + 1; demCd.tat_ca = (demCd.tat_ca || 0) + 1; });
   var cc = {
     ma: 'crmGoi',
-    chang: { ds: CRM_TT_GOI.map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmGoiTt, tatCa: 'Tất cả' },
-    ho: dsCd.length > 1 ? [{ k: 'cd', tatCa: 'Mọi chiến dịch', chon: crmGoiCd, dem: demCd,
+    chang: { nhieu: 1, ds: CRM_TT_GOI.map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmGoiTt, tatCa: 'Tất cả' },
+    ho: dsCd.length > 1 ? [{ k: 'cd', nhieu: 1, tatCa: 'Mọi chiến dịch', chon: crmGoiCd, dem: demCd,
       ds: dsCd.map(function (k) { return { k: k, ten: cd[k].ten }; }) }] : [],
     tim: { gt: crmGoiTim, goiY: '🔎 Tìm tên khách, số điện thoại' }
   };
@@ -721,9 +721,9 @@ async function scrCrmDongY(them) {
     ma: 'crmDy',
     chang: { ds: [{ k: 'Đồng ý', ten: 'Đồng ý' }, { k: 'Từ chối', ten: 'Từ chối' }], dem: null, chon: crmDyLoc, tatCa: 'Tất cả' },
     ho: [
-      { k: 'kenh', tatCa: 'Mọi kênh', chon: crmDyKenh, dem: null, mau: '#0B7C93',
+      { k: 'kenh', nhieu: 1, tatCa: 'Mọi kênh', chon: crmDyKenh, dem: null, mau: '#0B7C93',
         ds: CRM_KENH.map(function (k) { return { k: k, ten: CRM_IC_KENH[k] + ' ' + k }; }) },
-      { k: 'noi', tatCa: 'Mọi nơi ghi', chon: crmDyNoi, dem: d.theo_noi || null,
+      { k: 'noi', nhieu: 1, tatCa: 'Mọi nơi ghi', chon: crmDyNoi, dem: d.theo_noi || null,
         ds: CRM_NOI_GHI.map(function (x) { return { k: x[0], ten: x[1] + ' ' + x[0] }; }) }
     ],
     tim: { gt: crmDyTim, goiY: '🔎 Tìm tên khách, mã khách, số điện thoại' }
@@ -795,7 +795,7 @@ async function scrCrmCdDs(them) {
   var dem = d.dem || {};
   var cc = {
     ma: 'crmCd',
-    chang: { ds: ['Nháp', 'Đang chạy', 'Đã kết thúc'].map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmCdTt, tatCa: 'Tất cả' },
+    chang: { nhieu: 1, ds: ['Nháp', 'Đang chạy', 'Đã kết thúc'].map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmCdTt, tatCa: 'Tất cả' },
     tim: { gt: crmCdTim, goiY: '🔎 Tìm tên hoặc mã chiến dịch' }
   };
   var ds = crmCdDsDong, coGi = +dem.tat_ca || crmCdTim || crmCdTt;
@@ -1321,7 +1321,7 @@ function crmZlThe(k, sua) {
 
 var crmZlLoc = '';
 var CRM_ZL_LOC = [{ k: 'chay', ten: 'Đang chạy' }, { k: 'can', ten: 'Cần xử lý' }, { k: 'tat', ten: 'Đang tắt' }, { k: 'km', ten: 'Có ưu đãi' }];
-function crmZlKhop(k, loc) { return !loc || (loc === 'km' ? !!+k.km : crmZlNhom(k) === loc); }
+function crmZlKhop(k, loc) { return locQua(loc, function (m) { return m === 'km' ? !!+k.km : crmZlNhom(k) === m; }); }
 
 async function scrCrmZalo(dl) {
   if (qvChan('CRMZL', 'Khách hàng và Marketing')) return;
@@ -1337,8 +1337,8 @@ async function scrCrmZalo(dl) {
   var dem = { tat_ca: tat.length };
   CRM_ZL_LOC.forEach(function (c) { dem[c.k] = tat.filter(function (k) { return crmZlKhop(k, c.k); }).length; });
   /* Chip đang chọn mà không còn kịch bản nào khớp (vừa bật, vừa tắt) thì về Tất cả. */
-  if (crmZlLoc && !dem[crmZlLoc]) crmZlLoc = '';
-  var cc = { ma: 'crmZl', chang: { ds: CRM_ZL_LOC, dem: dem, chon: crmZlLoc, tatCa: 'Tất cả' } };
+  if (crmZlLoc && !locTri(crmZlLoc).ds.some(function (k) { return dem[k]; })) crmZlLoc = '';
+  var cc = { ma: 'crmZl', chang: { nhieu: 1, ds: CRM_ZL_LOC, dem: dem, chon: crmZlLoc, tatCa: 'Tất cả' } };
   var hien = tat.filter(function (k) { return crmZlKhop(k, crmZlLoc); });
   var html = '<div style="font-size:13px;color:#667085;margin:0 2px 10px;line-height:1.5">Hệ thống tự gửi tin Zalo cho khách theo mẫu đã được Zalo duyệt. ' +
     'Câu chữ nằm trong mẫu, hệ thống chỉ điền tên khách, mã hoá đơn, điểm, mã voucher. Mỗi tin tốn phí theo giá Zalo ghi trên từng kịch bản.</div>' +
@@ -1508,7 +1508,7 @@ async function scrCrmZaloTin(ma, them) {
   crmZlTinDong = bat ? crmZlTinDong.concat(d.ds || []) : (d.ds || []);
   crmZlTinCon = +d.con_nua ? 1 : 0;
   if (!bat) crmZlTinDem = d.dem || null;
-  var cc = { ma: 'crmZlTin', chang: { ds: ['Đã gửi', 'Chờ gửi', 'Lỗi', 'Bỏ qua'].map(function (t) { return { k: t, ten: t }; }), dem: crmZlTinDem, chon: crmZlTinTt, tatCa: 'Tất cả' },
+  var cc = { ma: 'crmZlTin', chang: { nhieu: 1, ds: ['Đã gửi', 'Chờ gửi', 'Lỗi', 'Bỏ qua'].map(function (t) { return { k: t, ten: t }; }), dem: crmZlTinDem, chon: crmZlTinTt, tatCa: 'Tất cả' },
     /* Codex PR #517 vòng 6: chip khoảng ngày dùng chung, lọc ở máy chủ; số đếm trạng thái theo phạm vi lọc (AGENTS.md mục 3). */
     ky: { chon: crmZlTinKy, tu: crmZlTinTu, den: crmZlTinDen },
     /* Codex PR #517 vòng 2: tìm ở máy chủ, ra cả dòng chưa tải (AGENTS.md 2b.5). */
@@ -1614,8 +1614,8 @@ function hnVe() {
     '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h('Khách đã muốn mua mà chưa xong. ' + (tk.tong ? tk.tong + ' cơ hội trong khoảng đã chọn: máy tự đóng ' + tk.tu_dong + ', nhân viên xử lý ' + tk.nhan_vien + ', khách đã mua ' + tk.da_mua + '.' : 'Chưa có cơ hội nào trong khoảng đã chọn.')) + '</div>' +
     ((tk.tong || 0) > 4 || HN.tim ? '<input class="nt" id="hnTim" type="search" placeholder="Tìm tên khách, số điện thoại" value="' + h(HN.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' : '') +
     locGon([
-      { ten: 'Trạng thái', html: ccHang(c1) },
-      { ten: 'Nguồn', html: ccHang(c2) },
+      { ten: 'Trạng thái', tap: HN.tt, html: ccHang(c1) },
+      { ten: 'Nguồn', tap: HN.nguon, html: ccHang(c2) },
       { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c3) }]) + '</div>';
   var k = frame('Hôm nay', dau + '<div id="hnDs">' + hnDsHtml() + '</div>' + hnQuyTacHtml(kq) + '<div style="height:20px"></div>');
   var o = k.querySelector('#hnTim'), hen = null;
@@ -1818,6 +1818,7 @@ function hngdVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 4px 10px">' + h(hngdNgay() + ' · số đọc lúc ' + String(kq.luc || '').slice(11, 16)) + '</div>' +
     hngdBaSo(d) +
     hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
+    '<div id="hngdZalo">' + hzlKhoi() + '</div>' +
     hngdBonSo(kq.bon_so) +
     hngdTieuDe('Sức khoẻ hệ thống', 'Máy tự kiểm mỗi 15 phút. Hết lỗi thì tự đóng') + hngdSucKhoe(kq.suc_khoe) +
     '<div id="hngdBp">' + hngdTieuDe('Bộ phận', 'Số lấy từ đúng màn của bộ phận. Bấm một dòng để mở màn đó') + hngdBoPhan(kq.bo_phan) + '</div>' +
@@ -1838,6 +1839,11 @@ async function hngdLuuTran(bat) {
 }
 function hngdBam(e) {
   var t = e.target;
+  var z = t.closest('[data-hzlmo]');
+  if (z) return hzlMo(+z.dataset.hzlmo);
+  if (t.closest('[data-hzlcai]')) return hzlCai();
+  if (t.closest('[data-hzltai]')) return hzlTai();
+  if (t.closest('[data-hzlhet]')) { hzlHet = 1; return hzlVe(); }
   var v = t.closest('[data-hngdvcl]');
   if (v) return vclMo(((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]);
   var g = t.closest('[data-hngdgo]');
@@ -1852,7 +1858,114 @@ async function scrHomNayGd() {
   frame('Hôm nay của giám đốc', ccCho('Đang gom việc của anh...'));
   try { hngdKq = await api('vagabond.hom_nay_gd.tong_hop', {}); }
   catch (e) { var k0 = frame('Hôm nay của giám đốc', ccLoi(errMsg(e), 'data-hngdthu="1"')); k0.onclick = hngdBam; return; }
+  hngdZl = null; hzlHet = 0;
   hngdVe();
+  hzlTai();
+}
+
+/* ===== v1192 Tin Zalo chờ giám đốc (anh Việt 29/12/2026). Khối của màn Hôm nay, chỉ chủ số Zalo thấy.
+   Máy chủ: vagabond.zalo_gd (đọc qua Pancake mỗi phút, soạn sẵn, bấm Gửi mới gửi, không vào Madeleine). ===== */
+var hngdZl = null, hzlHet = 0, HZL_DAU = 3;
+var HZL_CHIP = { 'Đang gửi': ['Đang gửi', 'b'], 'Chưa rõ': ['Chưa rõ đã gửi', 'r'] };
+function hzlChip(x) { var c = HZL_CHIP[x.tt] || (x.muc === 'quyet' ? ['Cần quyết', 'r'] : ['Chờ trả lời', 'y']); return ccChip(c[0], c[1]); }
+function hzlLuc(s) { s = String(s || ''); return s.slice(11, 16) + (s.slice(0, 10) === today() ? '' : ' ngày ' + dmy(s.slice(0, 10)).slice(0, 5)); }
+async function hzlTai() {
+  var con = vgbManNay();
+  try { hngdZl = await api('vagabond.zalo_gd.cho_man', {}); } catch (e) { hngdZl = { loi: errMsg(e) }; }
+  if (con()) hzlVe();
+}
+function hzlVe() { var o = document.getElementById('hngdZalo'); if (o) o.innerHTML = hzlKhoi(); }
+function hzlDong(x, i) {
+  return '<div role="button" tabindex="0" data-phim="1" data-hzlmo="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+    '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten) + '</div>' + hzlChip(x) + '</div>' +
+    '<div style="font-size:14px;color:#344054;overflow-wrap:anywhere">' + h(x.tom_tat || (x.tin.length ? x.tin[x.tin.length - 1].chu.slice(0, 90) : '')) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([x.nhom ? 'Nhóm' : '', hzlLuc(x.luc), x.tt !== 'Chờ duyệt' ? '' : x.soan ? 'Đã soạn câu trả lời' : 'Chưa soạn được'].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
+}
+function hzlKhoi() {
+  var z = hngdZl;
+  if (!z) return '';
+  var the = function (t, mau) { return '<div style="font-size:14px;color:' + (mau || '#344054') + ';padding:10px 0">' + h(t) + '</div>'; };
+  var nut = function (t) { return '<button type="button" class="btn gh" data-hzlcai="1" style="min-height:44px;margin:4px 0 12px!important">' + h(t) + '</button>'; };
+  var ds = z.ds || [], dau = hngdTieuDe(ds.length ? 'Tin Zalo chờ trả lời (' + ds.length + ')' : 'Tin Zalo chờ trả lời', 'Chỉ chủ số Zalo thấy phần này. Bấm Gửi thì tin mới đi');
+  if (z.loi) return dau + '<div class="card" style="padding:4px 16px">' + the(z.loi, '#b42318') + '<button type="button" class="btn gh" data-hzltai="1" style="min-height:44px;margin:4px 0 12px!important">Tải lại</button></div>';
+  if (z.khai) return dau + '<div class="card" style="padding:4px 16px">' + the('Nối Zalo của giám đốc qua Pancake để hệ thống đọc tin, soạn sẵn câu trả lời.') + nut('Nối Zalo') + '</div>';
+  var hong = z.bat && z.tt && z.tt.luc && !+z.tt.ok ? the(z.tt.chu, '#b42318') : '';
+  var con = ds.length - HZL_DAU;
+  var than = ds.length ? ds.slice(0, hzlHet ? ds.length : HZL_DAU).map(hzlDong).join('') + (con > 0 && !hzlHet ? '<button type="button" class="btn gh" data-hzlhet="1" style="min-height:44px;margin:4px 0 12px!important">' + h('Xem ' + con + ' cuộc nữa') + '</button>' : '')
+    : the(z.bat ? 'Không có tin nào đang chờ.' : 'Đang tắt, hệ thống không đọc tin Zalo.');
+  return dau + '<div class="card" style="padding:4px 16px">' + hong + than + '<div style="border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:8px;padding-top:8px"><div style="flex:1;min-width:0;font-size:13px;color:var(--ui-text-2,#475467);padding-bottom:8px">' +
+    h(z.bat ? (z.tt && z.tt.luc ? 'Đọc lần cuối ' + hzlLuc(z.tt.luc) : 'Chờ lượt đọc đầu tiên, khoảng một phút') : '') + '</div>' + nut('Cài đặt') + '</div></div>';
+}
+function hzlHop(tua, than, chan, bam) {
+  var s = hopKhung(tua, '<style>.hzl .btn{width:auto!important;margin:0!important;min-height:44px;flex:1}</style><div class="hzl" style="display:flex;flex-direction:column;gap:12px">' + than + '</div>' + (chan ? '<div class="hzl" style="display:flex;flex-direction:row;gap:8px;margin-top:14px">' + chan + '</div>' : ''), '');
+  s.box.onclick = function (e) { if (e.target.closest('.x')) return s.dong(); return bam(e, s); };
+  s.ov.onclick = function (e) { if (e.target === s.ov) s.dong(); };
+  return s;
+}
+/* Một lời gọi có đổi dữ liệu: khoá nút cho tới khi máy chủ trả lời, xong thì vẽ lại khối. */
+async function hzlGoi(s, ham, dl) {
+  if (s.ban) return null;
+  s.ban = 1; s.box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  try { return await api('vagabond.zalo_gd.' + ham, dl); }
+  catch (e) { toast(errMsg(e), 6000); return null; }
+  finally { s.ban = 0; s.box.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); }
+}
+function hzlMo(i) {
+  var x = ((hngdZl || {}).ds || [])[i];
+  if (!x) return;
+  var bao = x.loi || (x.tt === 'Chưa rõ' ? 'Chưa rõ tin đã tới chưa. Mở Zalo kiểm lại. Trả lời trên Zalo xong thì cuộc này tự hết.' : x.tt === 'Đang gửi' ? 'Tin đang gửi. Tải lại màn sau một phút.' : '');
+  var than = '<div style="display:flex;flex-direction:column;gap:8px">' + x.tin.map(function (t) {
+    return '<div style="align-self:' + (t.ra ? 'flex-end' : 'flex-start') + ';max-width:88%;border-radius:14px;padding:8px 12px;background:' + (t.ra ? '#ecfdf3' : '#f2f4f7') + '">' +
+      (t.ra || !x.nhom ? '' : '<div style="font-size:13px;font-weight:700;color:#475467">' + h(t.ai) + '</div>') +
+      '<div style="font-size:15px;color:#101828;white-space:pre-line;overflow-wrap:anywhere">' + h(t.chu) + '</div></div>';
+  }).join('') + '</div>' + (bao ? '<div style="font-size:14px;color:#b42318">' + h(bao) + '</div>' : '');
+  var duoc = x.tt === 'Chờ duyệt';
+  if (duoc) than += '<div><label for="hzlSoan" style="display:block;font-size:14px;font-weight:700;color:#344054;margin-bottom:6px">Câu trả lời, sửa được trước khi gửi</label>' +
+    '<textarea id="hzlSoan" rows="4" maxlength="2000" placeholder="Hệ thống chưa soạn được, gõ câu trả lời" style="width:100%;box-sizing:border-box;font-size:16px;line-height:1.45;padding:10px 12px;border:1px solid #d0d5dd;border-radius:12px">' + h(x.soan) + '</textarea></div>';
+  than += '<button type="button" data-hzltat="1" style="align-self:flex-start;min-height:44px;border:0;background:none;padding:0;font-size:14px;color:#475467;text-decoration:underline;cursor:pointer">Không đọc cuộc này nữa</button>';
+  var s = hzlHop(x.ten, than, '<button type="button" class="btn gh" data-hzlbo="1">Không trả lời</button>' + (duoc ? '<button type="button" class="btn" data-hzlgui="1">Gửi</button>' : ''), async function (e, s) {
+    if (e.target.closest('[data-hzlgui]')) {
+      var r = await hzlGoi(s, 'gui', { ma: x.ma, dau: x.dau, chu: (document.getElementById('hzlSoan') || {}).value || '' });
+      if (!r) return;
+      hngdZl = r.man; hzlVe(); s.dong();
+      return toast(+r.ok ? 'Đã gửi' : r.bao, +r.ok ? 2500 : 7000);
+    }
+    var tat = e.target.closest('[data-hzltat]');
+    if (!tat && !e.target.closest('[data-hzlbo]')) return;
+    if (tat && !(await confirmSheet('Không đọc cuộc này nữa?', 'Hệ thống xoá nội dung đã đọc và không đọc cuộc chat này nữa. Mở lại ở Cài đặt của phần Tin Zalo.', 'Không đọc nữa'))) return;
+    var m = await hzlGoi(s, 'bo_qua', { ma: x.ma, dau: x.dau, khong_doc: tat ? 1 : 0 });
+    if (m) { hngdZl = m; hzlVe(); s.dong(); }
+  });
+  var o = document.getElementById('hzlSoan');
+  if (o) o.oninput = function () { x.soan = o.value; };
+}
+function hzlCai() {
+  var z = hngdZl || {}, o = 'width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px', nhan = 'display:block;font-size:14px;font-weight:700;color:#344054;margin-bottom:6px', phu = 'font-size:13px;color:#475467;margin-top:4px';
+  var than = '<div><label for="hzlTrang" style="' + nhan + '">Mã trang</label><input id="hzlTrang" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pzl_ và dãy số" value="' + h(z.trang || '') + '" style="' + o + '"><div style="' + phu + '">Chép từ địa chỉ trang Zalo trên Pancake</div></div>' +
+    '<div><label for="hzlMa" style="' + nhan + '">Mã truy cập trang</label><input id="hzlMa" type="password" autocomplete="new-password" placeholder="' + (+z.co_ma ? 'Đã lưu, để trống là giữ nguyên' : 'Dán mã vào đây') + '" style="' + o + '"><div style="' + phu + '">Pancake, Cài đặt trang, Công cụ, ô Public API access token. Lưu xong không ai xem lại được.</div></div>' +
+    '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px">Khi bật, nội dung tin mới gửi cho AI để soạn câu trả lời. Cuộc riêng tư thì mở cuộc đó, bấm Không đọc cuộc này nữa.</div>' +
+    ((z.bo || []).length ? '<div><div style="' + nhan + '">Cuộc không đọc (' + z.bo.length + ')</div>' + z.bo.map(function (b) {
+      return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:52px;border-top:1px solid #f2f4f7"><div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(b.ten) + '</div><button type="button" class="btn gh" data-hzllai="' + h(b.ma) + '" style="width:auto!important;flex:none!important;padding:0 14px!important">Đọc lại</button></div>';
+    }).join('') + '</div>' : '');
+  var chan = z.bat ? '<button type="button" class="btn gh" data-hzlluu="0">Tắt</button><button type="button" class="btn" data-hzlluu="1">Lưu</button>'
+    : '<button type="button" class="btn" data-hzlluu="1">Lưu và bật</button>';
+  hzlHop('Nối Zalo qua Pancake', than, chan, async function (e, s) {
+    var lai = e.target.closest('[data-hzllai]'), l = e.target.closest('[data-hzlluu]'), m;
+    if (lai) {
+      m = await hzlGoi(s, 'doc_lai', { ma: lai.dataset.hzllai });
+      if (m) { hngdZl = m; hzlVe(); s.dong(); toast('Từ tin mới tiếp theo hệ thống đọc lại cuộc này', 4000); }
+      return;
+    }
+    if (!l) return;
+    var bat = +l.dataset.hzlluu;
+    m = await hzlGoi(s, 'luu', bat ? { trang: document.getElementById('hzlTrang').value, ma: document.getElementById('hzlMa').value, bat: 1 } : { bat: 0 });
+    if (!m) return;
+    hngdZl = m; hzlVe();
+    if (!bat) { s.dong(); return toast('Đã tắt, hệ thống không đọc tin Zalo nữa'); }
+    var t = await hzlGoi(s, 'thu', {});
+    if (t) { s.dong(); toast('Đã nối. Một ngày qua có ' + t.so + (+t.du ? ' cuộc chat trở lên' : ' cuộc chat'), 5000); }
+  });
 }
 
 /* ==================== v964 Mẫu tin Zalo ====================
@@ -1889,8 +2002,8 @@ async function mzDs(moi) {
   if (!moi) busy(false);
   if (!con()) return;
   mzDl = d;
-  var chang = d.trang_thai.filter(function (x) { return (d.dem_tt || {})[x.k] || mzLoc.tt === x.k; });
-  var cc = { ma: 'mz', chang: { ds: chang, dem: d.dem_tt, chon: mzLoc.tt, tatCa: 'Tất cả' },
+  var chang = d.trang_thai.filter(function (x) { return (d.dem_tt || {})[x.k] || locTri(mzLoc.tt).ds.indexOf(x.k) >= 0; });
+  var cc = { ma: 'mz', chang: { nhieu: 1, ds: chang, dem: d.dem_tt, chon: mzLoc.tt, tatCa: 'Tất cả' },
     ho: [{ k: 'dung', ds: [{ k: 'dang', ten: 'Đang dùng' }, { k: 'chua', ten: 'Chưa dùng' }], dem: d.dem_dung, chon: mzLoc.dung, tatCa: 'Mọi mẫu' }],
     ky: { chon: mzLoc.ky, tu: mzLoc.tu, den: mzLoc.den }, tim: { goiY: 'Tìm tên mẫu, mã mẫu', gt: mzLoc.tim } };
   var coLoc = Object.keys(mzLoc).some(function (k) { return mzLoc[k]; });
@@ -1979,7 +2092,7 @@ function mzSheetThu(d) {
 
 /* ---- soạn mẫu ---- */
 function mzTrong() {
-  return { ten_mau: '', loai_tin: '2', tieu_de: '', doan: [''], bang: [], doan_cuoi: '', nut: [{ loai: '1', chu: 'Đặt bánh', den: 'https://thevagabondpatisserie.com' }], ghi_chu: '', o: [] };
+  return { ten_mau: '', loai_tin: '2', tieu_de: '', doan: [''], bang: [], doan_cuoi: '', nut: [{ loai: '1', chu: 'Đặt bánh', den: 'https://thevagabondpatisserie.com' }], ghi_chu: '', anh: '', o: [] };
 }
 /* Bản trống hay mới mở thì chưa có gì để giữ. */
 function mzNhap() { return MZ && MZ.sua && MZ.doi ? { name: MZ.name, modified: MZ.modified, mau: MZ.mau } : null; }
@@ -2055,7 +2168,8 @@ function mzXemTruoc() {
   var doan = function (s) { return s ? '<div style="font-size:14px;line-height:1.55;margin-top:10px;white-space:pre-line;overflow-wrap:anywhere">' + chu(s) + '</div>' : ''; };
   var bang = m.bang.filter(function (b) { return b.nhan || b.gia_tri; });
   return '<div style="background:#fff;border:1px solid #d0d5dd;border-radius:14px;padding:16px;color:#101828">' +
-    '<img src="/assets/vagabond/images/logo-zns-sang.png" alt="The Vagabond" style="height:40px;width:auto;display:block;margin-bottom:12px">' +
+    (m.anh ? '<img src="' + h(m.anh) + '" alt="Hình đầu tin" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px">' :
+      '<img src="/assets/vagabond/images/logo-zns-sang.png" alt="The Vagabond" style="height:40px;width:auto;display:block;margin-bottom:12px">') +
     '<div style="font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere">' + (chu(m.tieu_de) || '<span style="color:#98a2b3">Tiêu đề tin</span>') + '</div>' + m.doan.map(doan).join('') +
     (bang.length ? '<div style="margin-top:10px">' + bang.map(function (b) { return '<div style="display:flex;gap:12px;font-size:14px;padding:4px 0"><span style="color:#667085;flex:0 0 38%">' + h(b.nhan) + '</span><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + chu(b.gia_tri) + '</span></div>'; }).join('') + '</div>' : '') + doan(m.doan_cuoi) +
     m.nut.filter(function (n) { return n.chu; }).map(function (n, i) { return '<div style="margin-top:10px;border-radius:999px;text-align:center;padding:11px;font-size:14px;font-weight:700;' + (i ? 'background:#eef2f6;color:#101828' : 'background:#0068ff;color:#fff') + '">' + h(n.chu) + '</div>'; }).join('') + '</div>';
@@ -2080,7 +2194,12 @@ function mzVe() {
   html += '<div class="card" style="padding:2px 14px 16px">' +
     mzNhan('TÊN MẪU', mzDem('ten_mau', 60)) + o1('ten_mau', 'Ví dụ: Báo đơn bánh đã sẵn sàng') + mzGhi('Tên để tiệm và Zalo nhận ra mẫu, khách không thấy.') +
     mzNhan('LOẠI TIN') + kmHangChip(mzDm.loai_tin.map(function (x) { return posChipNut((sua ? 'data-mzloai="' + x.k + '"' : 'disabled'), h(x.ten), m.loai_tin === x.k); }).join('')) + mzGhi(h((mzTimK(mzDm.loai_tin, m.loai_tin) || {}).phu || 'Chọn một loại.')) + '</div>';
-  html += '<div class="card" style="padding:2px 14px 16px">' + mzNhan('TIÊU ĐỀ', mzDem('tieu_de', 65)) + o1('tieu_de', 'Ví dụ: Bánh của bạn đã sẵn sàng') + chen('tieu_de') +
+  html += '<div class="card" style="padding:2px 14px 16px">' + mzNhan('HÌNH ĐẦU TIN (KHÔNG BẮT BUỘC)') +
+    (m.anh ? '<img src="' + h(m.anh) + '" alt="Hình đầu tin" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block">' : '') +
+    mzGhi(m.anh ? 'Hình đứng thay logo ở đầu tin, cắt giữa theo khung ngang 16:9 như trên.' : 'Để trống thì đầu tin là logo. Tin ưu đãi dịp lễ, Tết thì Zalo đòi có hình.') +
+    (sua ? '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn gh" data-mzanh="1" style="margin:0;flex:1;min-height:44px;font-size:14px">' + (m.anh ? 'Đổi hình' : '+ Chọn hình') + '</button>' +
+      (m.anh ? '<button type="button" class="btn gh" data-mzboanh="1" style="margin:0;flex:1;min-height:44px;font-size:14px">Bỏ hình, dùng logo</button>' : '') + '</div>' : '') +
+    mzNhan('TIÊU ĐỀ', mzDem('tieu_de', 65)) + o1('tieu_de', 'Ví dụ: Bánh của bạn đã sẵn sàng') + chen('tieu_de') +
     m.doan.map(function (x, i) {
       return mzNhan('ĐOẠN ' + (i + 1), mzDem('doan.' + i, 400)) + '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + o2('doan.' + i, 'Ví dụ: Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại tiệm.') + '</div>' + (m.doan.length > 1 ? bo('data-mzbodoan="' + i + '"', 'Bỏ đoạn này') : '') + '</div>' + chen('doan.' + i);
     }).join('') + (m.doan.length < 3 ? them('data-mzthemdoan="1"', '+ Thêm đoạn') : '') +
@@ -2096,7 +2215,7 @@ function mzVe() {
       '<div style="margin-top:8px">' + o1('nut.' + i + '.den', n.loai === '2' ? 'Số điện thoại của tiệm' : 'https://thevagabondpatisserie.com/...', n.loai === '2' ? ' inputmode="tel"' : ' inputmode="url"') + '</div>';
   }).join('') + (m.nut.length < 2 ? them('data-mzthemnut="1"', '+ Thêm nút thứ hai') : '') + '</div>';
   html += '<div class="card" style="padding:2px 14px 16px">' + mzNhan('Ô TỰ ĐIỀN') + '<div id="mzO">' + mzOHtml() + '</div>' +
-    mzNhan('GHI CHÚ CHO ZALO (KHÔNG BẮT BUỘC)', mzDem('ghi_chu', 400)) + o2('ghi_chu', 'Ví dụ: Tin gửi sau khi khách đặt bánh trên web của tiệm.') + mzGhi('Nói rõ tin gửi khi nào để Zalo dễ duyệt.') + '</div>' +
+    mzNhan('GHI CHÚ CHO ZALO', mzDem('ghi_chu', 400)) + o2('ghi_chu', 'Ví dụ: Tin gửi sau khi khách đặt bánh trên web của tiệm.') + mzGhi('Nói rõ tin gửi khi nào. Bắt buộc có link ảnh demo khi nút mở trang riêng của từng khách, có link chương trình khi là tin khuyến mãi.') + '</div>' +
     '<div class="sec">Khách sẽ thấy</div><div id="mzXt" style="margin-bottom:14px">' + mzXemTruoc() + '</div>' +
     (sua && MZ.name && MZ.tt === 'Nháp' && !MZ.ma_mau ? '<button class="btn gh" data-mzxoa="1" style="margin:0 0 14px;color:#b3261e;border-color:#fecaca">Xoá bản nháp</button>' : '');
   var b = frame('Soạn mẫu tin Zalo', html, sua ? { footer: '<div style="display:flex;gap:8px"><button class="btn gh" id="mzLuu" style="flex:1;margin:0">Lưu nháp</button><button class="btn" id="mzGui" style="flex:1.4;margin:0">Gửi Zalo duyệt</button></div>' } : {});
@@ -2127,6 +2246,8 @@ function mzNoi(b) {
     if (g('hoi')) return mzHoi();
     if (!MZ.sua) return;
     if ((v = g('loai'))) { m.loai_tin = v; return xong(); }
+    if (g('anh')) return kmChonAnhWeb(function (u) { m.anh = u; xong(); }, { bao: 'Đã chọn hình.' });
+    if (g('boanh')) { m.anh = ''; return xong(); }
     if (g('themdoan')) { m.doan.push(''); return xong(); }
     if ((v = g('bodoan'))) { m.doan.splice(+v, 1); return xong(); }
     if (g('thembang')) { m.bang.push({ nhan: '', gia_tri: '' }); if (m.bang.length === 1) m.bang.push({ nhan: '', gia_tri: '' }); return xong(); }
@@ -2203,7 +2324,7 @@ async function mzXoa() {
 
 /* ===== v1127 Đánh giá Google (danh_gia_google.py).
    Anh Việt 27/12/2026: đưa đánh giá Google về ERP và trả lời tại đây, phần chính ở phân hệ Khách hàng, bên Chat
-   chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; KHÔNG tự gửi, người bấm Gửi từng câu. Số đếm, điểm
+   chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; người bấm Gửi từng câu, trừ khi giám đốc bật tự trả lời (28/12/2026). Số đếm, điểm
    trung bình, trạng thái đều do máy chủ trả (điểm trung bình là số của Google). ===== */
 var DGG_P = 'vagabond.danh_gia_google.';
 var DGG = { tt: 'Chưa trả lời', sao: '', ch: '', khoang: '90_ngay', tim: '' }, dggKq = null, dggLuot = 0;
@@ -2265,7 +2386,7 @@ function dggDongHtml(r, i) {
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ui-text-2,#475467)">' + dggSao(r.sao) + '<span>' + h(r.ten_dia_diem + ' · ' + dggLuc(r.sua_luc)) + '</span></div>' +
     '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' +
     (r.khach_sua ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách sửa đánh giá sau khi đã trả lời</div>' : '') +
-    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(r.nhap_boi === 'AI' || r.nhap_boi === 'Câu mẫu' ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
+    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(/^(AI|Câu mẫu)(,|$)/.test(r.nhap_boi || '') ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
 }
 function dggDsHtml() {
   var kq = dggKq || {}, ds = kq.dong || [];
@@ -2291,11 +2412,31 @@ function dggHoSoHtml(kq) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="flex:1;min-width:0;color:var(--ui-text-2,#475467)">' + h(x.ten) + '</span><b style="font-size:16px;color:var(--ui-ink,#101828)">' + (x.tb == null ? '-' : h(String(Math.round(x.tb * 10) / 10).replace('.', ','))) + '</b>' + dggMotSao(1) + '<span style="color:var(--ui-text-2,#475467)">' + money(x.tong) + ' đánh giá</span></div>';
   }).join('');
 }
+var DGG_MUC = [['tat', 'Tắt'], ['khen', '4, 5 sao'], ['moi', 'Mọi số sao']];
+/* Khung Tự trả lời: ai cũng thấy đang ở mức nào, giám đốc và quản trị đổi được. */
+function dggTuGuiHtml(kq) {
+  var t = kq.tu_gui || {}, muc = t.muc || 'tat';
+  if (!kq.noi) return '';
+  var chu = muc === 'tat' ? 'AI soạn sẵn, người đọc rồi bấm gửi.' : muc === 'khen' ? 'Đánh giá mới 4, 5 sao: AI trả lời thẳng trên Google. Từ 1 tới 3 sao: AI soạn sẵn, người đọc rồi gửi.' : 'Mọi đánh giá mới: AI trả lời thẳng trên Google, không ai đọc trước.';
+  return '<div class="card" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:15px;color:var(--ui-ink,#101828)">Tự trả lời đánh giá mới</b>' + ccChip(muc === 'tat' ? 'Đang tắt' : 'Đang bật', muc === 'tat' ? 'x' : 'g') + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467);margin-top:4px">' + chu + (muc !== 'tat' && t.boi ? ' ' + h('Người bật: ' + t.boi + ', ' + dggLuc(t.luc) + '.') : '') + '</div>' +
+    (t.doi ? '<div style="margin-top:10px">' + ccHang(DGG_MUC.map(function (x) { return ccNutChip('data-dggmuc="' + x[0] + '"', x[1], null, muc === x[0], '#0d9488'); }).join('')) + '</div>' : '') + '</div>';
+}
+async function dggDatMuc(k, muc) {
+  if (muc === ((dggKq.tu_gui || {}).muc || 'tat')) return;
+  if (muc !== 'tat' && !(await hoiCo('Bật tự trả lời?', (muc === 'khen' ? 'Đánh giá mới 4, 5 sao' : 'Mọi đánh giá mới, kể cả khách chê,') + ' sẽ được AI trả lời công khai trên Google, không ai đọc lại trước. Đánh giá viết trước lúc bật thì không tự trả lời. Tắt lại lúc nào cũng được.', 'Bật tự trả lời'))) return;
+  try {
+    var r = await api(DGG_P + 'dat_tu_gui', { muc: muc });
+    toast(muc === 'tat' ? 'Đã tắt tự trả lời.' : 'Đã bật tự trả lời.', 3000);
+    dggKq.tu_gui = Object.assign({}, dggKq.tu_gui, r);
+    if (k.isConnected) k.querySelector('#dggMuc').innerHTML = dggTuGuiHtml(dggKq);
+  } catch (e) { toast(errMsg(e), 5000); }
+}
 /* Hàng chip lọc kèm số đếm, tách riêng để lúc gõ tìm thay được mà không đụng ô đang gõ. */
 function dggLocHtml() {
   var kq = dggKq || {}, so = function (ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; };
   var tongTt = (kq.dem_tt || []).reduce(function (t, x) { return t + (x.t === 'Đã gỡ trên Google' ? 0 : x.so); }, 0);
-  var c1 = DGG_TT.filter(function (x) { return x[0] === 'Chưa trả lời' || x[0] === 'Đã trả lời' || so(kq.dem_tt, x[0]) || DGG.tt === x[0]; }).map(function (x) {
+  var c1 = DGG_TT.filter(function (x) { return x[0] === 'Chưa trả lời' || x[0] === 'Đã trả lời' || so(kq.dem_tt, x[0]) || locTri(DGG.tt).ds.indexOf(x[0]) >= 0; }).map(function (x) {
     return ccNutChip('data-dggtt="' + h(x[0]) + '"', x[1], so(kq.dem_tt, x[0]), DGG.tt === x[0], x[0] === 'Chưa trả lời' ? '#b42318' : '#0d9488');
   }).join('') + ccNutChip('data-dggtt=""', 'Tất cả', tongTt, !DGG.tt);
   var c2 = ccNutChip('data-dggsao=""', 'Mọi số sao', null, !DGG.sao, '#4338ca') + (kq.dem_sao || []).map(function (x) {
@@ -2305,11 +2446,11 @@ function dggLocHtml() {
     return ccNutChip('data-dggch="' + h(x.t) + '"', h(x.t), x.so, DGG.ch === x.t, '#075985');
   }).join('');
   var c4 = DGG_KHOANG.map(function (x) { return ccNutChip('data-dggkg="' + x[0] + '"', x[1], null, DGG.khoang === x[0], '#075985'); }).join('');
-  return locGon([{ ten: 'Trạng thái', html: ccHang(c1) }, { ten: 'Số sao', html: ccHang(c2) }, { ten: 'Cửa hàng', html: ccHang(c3) }, { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c4) }]);
+  return locGon([{ ten: 'Trạng thái', tap: DGG.tt, html: ccHang(c1) }, { ten: 'Số sao', tap: String(DGG.sao || ''), html: ccHang(c2) }, { ten: 'Cửa hàng', tap: DGG.ch, html: ccHang(c3) }, { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c4) }]);
 }
 function dggVe() {
   var kq = dggKq || {}, hs = dggHoSoHtml(kq);
-  var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
+  var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div id="dggMuc">' + dggTuGuiHtml(kq) + '</div><div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
     '<input class="nt" id="dggTim" type="search" aria-label="Tìm đánh giá" placeholder="Tìm tên khách, nội dung" value="' + h(DGG.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     '<div id="dggLoc">' + dggLocHtml() + '</div></div>' +
     '<div id="dggDs">' + dggDsHtml() + '</div>' +
@@ -2323,6 +2464,7 @@ function dggVe() {
     if ((t = e.target.closest('[data-dggsao]'))) { DGG.sao = t.getAttribute('data-dggsao'); return scrDanhGiaGoogle(); }
     if ((t = e.target.closest('[data-dggch]'))) { DGG.ch = t.getAttribute('data-dggch'); return scrDanhGiaGoogle(); }
     if ((t = e.target.closest('[data-dggkg]'))) { DGG.khoang = t.getAttribute('data-dggkg'); return scrDanhGiaGoogle(); }
+    if ((t = e.target.closest('[data-dggmuc]'))) return dggDatMuc(k, t.getAttribute('data-dggmuc'));
     if ((t = e.target.closest('[data-dggnoi]'))) return dggNoi(t);
     if ((t = e.target.closest('[data-dgglai]'))) {
       t.disabled = true; t.textContent = 'Đang đọc...';
@@ -2378,7 +2520,7 @@ function dggThanHtml(r) {
     }).join('') + '</div>' : '') +
     (r.khach_sua ? '<div style="font-size:14px;font-weight:700;color:#93370d;margin-top:10px">Khách sửa đánh giá sau khi đã trả lời. Đọc lại rồi sửa câu trả lời nếu cần.</div>' : '') +
     (r.link ? '<a href="' + h(r.link) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#175cd3">Mở trên Google</a>' : '') + '</div>' +
-    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h('Câu đang có trên Google' + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.nguoi_gui ? ', gửi từ app: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
+    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h('Câu đang có trên Google' + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.may_gui ? ', hệ thống tự gửi' : r.nguoi_gui ? ', gửi từ app: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
       (r.ly_do_tu_choi ? '<div style="font-size:14px;line-height:1.5;color:#b42318;margin-top:8px">' + h('Google từ chối: ' + r.ly_do_tu_choi + ' Sửa câu rồi gửi lại.') + '</div>' : '') +
       (r.trang_thai === 'Chờ Google duyệt' ? '<div style="font-size:14px;color:#93370d;margin-top:8px">Google đang duyệt, duyệt xong khách mới thấy.</div>' : '') + '</div>' : '');
 }
@@ -2480,8 +2622,8 @@ async function scrDggMo(ma, r) {
 }
 /* THUẦN: câu nhỏ trên ô trả lời, nói câu đang có là của ai. */
 function dggGhi(r) {
-  if (r.nhap && r.nhap_boi === 'AI') return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
-  if (r.nhap && r.nhap_boi === 'Câu mẫu') return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
+  if (r.nhap && /^AI(,|$)/.test(r.nhap_boi || '')) return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
+  if (r.nhap && /^Câu mẫu(,|$)/.test(r.nhap_boi || '')) return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
   if (r.nhap) return 'Câu đang soạn dở' + (r.nhap_boi ? ' của ' + r.nhap_boi : '') + ', chưa gửi.';
   return 'Câu này hiện công khai trên Google, chỉ gửi khi bạn bấm nút.';
 }

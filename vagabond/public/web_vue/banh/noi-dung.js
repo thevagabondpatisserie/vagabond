@@ -244,7 +244,7 @@ export const KenhNoi = {
       const ten = cauHinh.tieu_de || t('kenh_noi_nut', 'Đặt qua app');
       con.push(h('div', {class: 'kenh-bang', id: 'kenh-dat-hang', hidden: !this.mo}, [
         h('div', {class: 'kenh-dau'}, [h('strong', null, t('kenh_noi_tieu_de', 'Đặt qua ứng dụng')),
-          h('button', {class: 'kenh-dong', type: 'button', ref: 'tat', 'aria-label': t('kenh_noi_dong', 'Đóng kênh đặt hàng'), onClick: () => this.dong(true)}, '×')]),
+          h('button', {class: 'kenh-dong', type: 'button', ref: 'tat', 'aria-label': t('kenh_noi_dong', 'Đóng kênh đặt hàng'), onClick: () => this.dong(true)}, h('svg', {class: 'dau-x', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M5 5l14 14M19 5L5 19'})]))]),
         h('p', {class: 'kenh-mo-ta'}, t('kenh_noi_mo_ta', 'Quý khách chọn ứng dụng để xem thực đơn và đặt món.')),
         h('div', {class: 'kenh-danh-sach'}, kenh.map(k => h('a', {class: 'kenh-lien-ket', href: linkAnToan(k.lien_ket), target: '_blank', rel: 'noopener noreferrer', 'data-khoi': k.id},
           [h(LogoKenh, {k, lop: 'kenh-logo'}), h('span', null, k.tieu_de), h('span', {class: 'kenh-mui-ten'}, '↗')]))),

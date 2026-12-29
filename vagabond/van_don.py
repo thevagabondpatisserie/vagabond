@@ -20,6 +20,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdate
 
+from vagabond import che_lien_he
 from vagabond import chong_nham
 from vagabond import gia_pancake
 from vagabond import hoi_truoc_giao_thuan
@@ -30,6 +31,8 @@ from vagabond import so_don_thuan
 from vagabond import van_don_quyen
 from vagabond.lib import PANCAKE, TIMEOUT, aha_url, cache_get, cache_set, cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
+
+from vagabond.bo_loc_luu import chu_loc, khop_loc, tri
 
 QUYEN_SALES = {"System Manager", "Sales User", "Sales Manager"}  # 01/10: gỡ Bộ phận đặt hàng (vai thu mua)
 QUYEN_KE_TOAN = {"System Manager", "Accounts User", "Purchase User"}
@@ -430,6 +433,10 @@ def _mon_tu_pancake(o):
 			"tang": 1 if it.get("is_bonus_product") else 0,
 			"ghi_chu": (it.get("note_product") or "").strip(),
 		})
+	if ra:
+		from vagabond import qua_tang_don
+
+		ra += qua_tang_don.mon_van_don(o)
 	return ra
 
 
@@ -2977,17 +2984,14 @@ def _doc_chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=N
 	chi to cho nham lan giua ban cu va ban moi.
 	"""
 	ds = _chi_phi_quet(tu_ngay, den_ngay, chi_doc=True) if chi_doc else _chi_phi_quet(tu_ngay, den_ngay)
-	if trang_thai:
-		ds = [r for r in ds if (r.trang_thai or "") == trang_thai]
-	if loai:
-		ds = [r for r in ds if (r.loai or "") == loai]
+	ds = [r for r in ds if khop_loc(trang_thai, r.trang_thai) and khop_loc(loai, r.loai)]
 
 	bang = [
 		["CHI PHÍ XĂNG XE - SỬA XE"],
 		["Từ %s đến %s%s%s" % (
 			tu_ngay or "đầu kỳ", den_ngay or "hôm nay",
-			(" · %s" % trang_thai) if trang_thai else "",
-			(" · %s" % loai) if loai else "",
+			(" · %s" % chu_loc(trang_thai)) if trang_thai else "",
+			(" · %s" % chu_loc(loai)) if loai else "",
 		)],
 		["Số khoản", len(ds), "Tổng tiền", sum(flt(r.so_tien) for r in ds)],
 		[],
@@ -3501,7 +3505,8 @@ def _phi_app_quet(tu_ngay=None, den_ngay=None, app=None, cong_ty=None):
 	elif den_ngay:
 		loc["ngay_giao"] = ["<=", den_ngay]
 	if app:
-		loc["kenh"] = app
+		tru, chon = tri(app)
+		loc["kenh"] = ["in", [k for k in sorted(KENH_NGOAI) if (k in chon) != tru] or [""]] if tru or len(chon) > 1 else app
 	return frappe.get_all(
 		"Van Don", filters=loc,
 		fields=["name", "ngay_giao", "kenh", "phi_giao", "booking_id",
@@ -3612,7 +3617,7 @@ def _doc_phi_book_app_xuat_excel(tu_ngay=None, den_ngay=None, app=None, cong_ty=
 	bang = [
 		["PHÍ GIAO HÀNG BOOK APP"],
 		["Từ %s đến %s%s" % (tu_ngay or "đầu kỳ", den_ngay or "hôm nay",
-			(" · %s" % app) if app else "")],
+			(" · %s" % chu_loc(app)) if app else "")],
 		["Chỉ tính vận đơn trạng thái Đã giao, kênh giao là app ngoài"],
 		["Số chuyến", tt["tong_don"], "Tổng phí", tt["tong_tien"],
 		 "Bình quân một chuyến", tt["bq_chung"]],
@@ -3722,7 +3727,7 @@ def _kiem_pham_vi_vd(name, cong_ty):
 
 
 def _tep_vd_doc(d):
-	"""Bản cho người chỉ được thêm ô VD: ẩn số điện thoại, ảnh đi qua cửa của ô."""
+	"""Bản cho người chỉ được thêm ô VD: ẩn số điện thoại, địa chỉ, ghi chú; ảnh đi qua cửa của ô."""
 	from urllib.parse import urlencode
 	# Dòng xác nhận trước khi giao mang số người đặt, người nhận hộ và lời khách: chỉ giữ dấu trạng thái.
 	if "xn" in d or any(o in d for o in hoi_truoc_giao_thuan.O_DOC):
@@ -3733,6 +3738,9 @@ def _tep_vd_doc(d):
 	for field in ("sdt", "sdt_nhan", "sdt_giao"):
 		if field in d:
 			d[field] = ""
+	# Toạ độ và link theo dõi của hãng cũng dẫn tới địa chỉ, số điện thoại của khách.
+	che_lien_he.che(d, bo=("lat", "lng", "tracking_url"))
+	d["chi_doc"] = 1
 	for field in ("anh_giao", "anh_kiem_hop", "chu_ky"):
 		if d.get(field):
 			d[field] = "/api/method/vagabond.van_don.tai_tep_vd?" + urlencode({"name": d["name"], "truong": field})

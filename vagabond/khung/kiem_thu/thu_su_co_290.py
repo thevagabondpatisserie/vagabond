@@ -21,8 +21,9 @@ def nap(tep, ten, g):
         # v678: phép thuần pt_ck (hai phương thức chuyển khoản). _kiem_tk_ck đọc
         # bảng sao kê thật; ca thu_shinhan_o2o_678 chạy hàm thật, ca cũ nạp lẻ thì
         # cho qua để giữ đúng điều mình đang kiểm.
-        from vagabond import pt_ck as _pt_ck
+        from vagabond import chiem_sao_ke as _csk, pt_ck as _pt_ck
         g.setdefault('pt_ck', _pt_ck)
+        g.setdefault('chiem_sao_ke', _csk)
         g.setdefault('_kiem_tk_ck', lambda si, pt, gd: None)
         for phu in ('_can_ck','_gan_can_ck'):
             if phu not in g:
@@ -80,8 +81,8 @@ def gui_lai():
 def treo():
     loc=[]
     def doc(dt,**kw):loc.append(kw['filters']);return []
-    g=dict(frappe=NS(db=NS(get_all=doc)),getdate=lambda x:x,add_days=lambda d,n:'2026-09-11' if n==-1 else '2026-08-29',nowdate=lambda:'2026-09-12')
-    nap('ban_hang.py','_loc_don_treo',g);nap('ban_hang.py','_quet_don_treo',g)()
+    g=dict(frappe=NS(db=NS(get_all=doc)),getdate=lambda x:x,add_days=lambda d,n:'2026-09-11' if n==-1 else '2026-08-29',nowdate=lambda:'2026-09-12',cint=int,_quay_tu_ghi_so=lambda:set(),_gan_can_ck=lambda ds:None,ghi_so_dieu_kien=NS(HANG_TANG='Hàng tặng'))
+    nap('ban_hang.py','_loc_nhap',g);nap('ban_hang.py','_loc_don_treo',g);nap('ban_hang.py','_quet_don_treo',g)()
     la('chặn trên ngày hôm qua',loc[0]['posting_date'],['between',['2026-08-29','2026-09-11']])
 
 @ca('#290 B1 đồng bộ lại giữ lý do, loại, dấu duyệt người đã nhập')

@@ -35,6 +35,11 @@ bấm duyệt"): 33 trong 62 hồ sơ không tự ghi nhận được là vì l�
 chưa có uỷ nhiệm chi. Đính xong thì máy thử lại đúng các điều kiện trên, chỉ
 với hồ sơ giám đốc ĐÃ duyệt. Thao tác của người vẫn là hai cú: giám đốc duyệt
 và kế toán đính uỷ nhiệm chi. Không nới điều kiện nào.
+
+PHIẾU TRẢ TRƯỚC NHÀ CUNG CẤP (v1198, anh Việt chọn 29/12/2026, "Lên tối nay, làm
+tiếp phần tự động"): cùng hai lúc thử, cùng hàm điều kiện, ghi sổ qua đúng thân
+`duyet_chi.ghi_so_da_chuyen` của nút Xác nhận đã chuyển tiền. Thêm một điều: ghi
+sổ xong mà không nối được dòng sao kê thì lùi cả bút toán.
 """
 
 # Lệch bao nhiêu đồng giữa dòng sao kê và số phải chuyển vẫn coi là đúng.
@@ -205,9 +210,50 @@ def thu_sau_dinh_unc(name):
 
 	from vagabond import ho_so_tt as hs
 
-	if frappe.db.get_value("Vagabond Ho So TT", name, "trang_thai") != hs.TT_DA_DUYET:
+	if _la_phieu(name):
+		from vagabond import duyet_chi as dc
+
+		if frappe.db.get_value("Payment Entry", name, ["workflow_state", "docstatus"]) != (dc.TT_DA_DUYET_CHI, 0):
+			return None
+	elif frappe.db.get_value("Vagabond Ho So TT", name, "trang_thai") != hs.TT_DA_DUYET:
 		return None
 	return _thu(name, "khi đính uỷ nhiệm chi", "khi đính uỷ nhiệm chi, giám đốc đã duyệt trước")
+
+
+def _la_phieu(name):
+	"""Phiếu trả trước (Payment Entry) hay hồ sơ thanh toán."""
+	from vagabond.lo_chi_tra_truoc import la_phieu
+
+	return bool(la_phieu(name))
+
+
+def cau_cho_phieu(cau):
+	"""Câu lý do viết cho hồ sơ, đổi sang đúng tên nút và chứng từ của phiếu trả trước. THUẦN."""
+	for a, b in (("Ghi nhận đã thanh toán", "Xác nhận đã chuyển tiền"), ("Hồ sơ", "Phiếu"), ("hồ sơ", "phiếu")):
+		cau = str(cau or "").replace(a, b)
+	return cau
+
+
+def _lam_phieu(name):
+	"""(lý do chưa ghi được, kết quả). Ghi sổ xong thì lưu, rồi mới báo nhà cung cấp."""
+	import frappe
+
+	from vagabond import lo_chi_tra_truoc as tt
+	from vagabond import thu_tra_truoc
+	from vagabond.lo_chi import _lo_khac, dong_lo_xong
+
+	if frappe.db.get_value("Payment Entry", name, "docstatus", for_update=True) == 1:
+		return "", {"da_lam_roi": 1}
+	vi_sao = tt.ghi_nhan(name, tu_dong=True)
+	if vi_sao:
+		return cau_cho_phieu(vi_sao), None
+	frappe.flags["vgb_tu_ghi_nhan_gd"] = frappe.db.get_value("Payment Entry", name, "vgb_chi_ma_gd")
+	lo = _lo_khac(name)
+	frappe.db.commit()
+	# Đã vào sổ và lưu: từ đây không bước nào được ném lỗi, hỏng thì chỉ thiếu thư.
+	if lo:
+		dong_lo_xong(lo)
+	return "", {"but_toan": name, "thu": thu_tra_truoc.tu_gui(name)}
 
 
 def _thu(name, luc_chua, luc_xong):
@@ -221,25 +267,31 @@ def _thu(name, luc_chua, luc_xong):
 
 	tin_cu = list(getattr(frappe.local, "message_log", None) or [])
 	diem = "vgb_tu_ghi_nhan_app"
+	phieu = _la_phieu(name)
+	if phieu:
+		from vagabond.duyet_chi import _ghi_vet as ghi_vet
+	else:
+		ghi_vet = hs._ghi_vet
 	frappe.db.savepoint(diem)
 	try:
-		vi_sao = _xet(name)
+		vi_sao, kq = _lam_phieu(name) if phieu else (_xet(name), None)
 		if vi_sao:
 			frappe.db.rollback(save_point=diem)
 			frappe.local.message_log = tin_cu
-			hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
+			ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
 			return {"ok": 0, "vi_sao": vi_sao}
 		gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
-		kq = hs._ghi_nhan_da_tra(name, ma_giao_dich=gd, gui_thu=1)
+		if not phieu:
+			kq = hs._ghi_nhan_da_tra(name, ma_giao_dich=gd, gui_thu=1)
 		if kq.get("da_lam_roi"):
 			# Người khác vừa ghi nhận xong trong lúc máy chờ khoá: không ghi vết lần hai.
 			return {"ok": 1, "da_lam_roi": 1, "but_toan": kq.get("but_toan") or ""}
-		hs._ghi_vet(name, "Tự ghi nhận đã thanh toán %s: đã có UNC và dòng sao kê %s đúng số tiền." % (luc_xong, gd))
+		ghi_vet(name, "Tự ghi nhận đã thanh toán %s: đã có UNC và dòng sao kê %s đúng số tiền." % (luc_xong, gd))
 		thu = kq.get("thu") or {}
 		if not thu.get("gui"):
 			# Thư báo đòi vai lập hoặc kế toán; tài khoản chỉ có vai giám đốc
 			# thì thư không đi. Ghi lên hồ sơ để kế toán bấm Gửi thư báo.
-			hs._ghi_vet(name, "Thư báo nhà cung cấp chưa gửi: %s" % (thu.get("vi_sao") or "không rõ lý do"))
+			ghi_vet(name, "Thư báo nhà cung cấp chưa gửi: %s" % (thu.get("vi_sao") or "không rõ lý do"))
 		return {"ok": 1, "but_toan": kq.get("but_toan") or "", "thu": kq.get("thu") or {}}
 	except Exception as loi:
 		frappe.db.rollback(save_point=diem)
@@ -247,7 +299,7 @@ def _thu(name, luc_chua, luc_xong):
 		if not isinstance(loi, frappe.ValidationError):
 			frappe.log_error(frappe.get_traceback(), "tu_ghi_nhan_app: %s" % name)
 		vi_sao = (str(loi) or "Lỗi không rõ").strip()[:300]
-		hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
+		ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
 		return {"ok": 0, "vi_sao": vi_sao}
 	finally:
 		frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)

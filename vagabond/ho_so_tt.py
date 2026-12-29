@@ -32,6 +32,7 @@ from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
 from vagabond import ten_ho_so as ths
 from vagabond import chon_ncc, thu_ncc
+from vagabond.bo_loc_luu import chu_loc, dieu_kien, khop_loc, qua, tri
 from vagabond.lib import cfg
 
 # Truoc buoc nao thi con go uy nhiem chi ra duoc. Lay tu tra_tien_app de hai
@@ -392,7 +393,7 @@ def ds_ncc_chon(so_ngay=365):
 
 	for r in frappe.get_all(
 		"Purchase Invoice",
-		filters={"docstatus": 0},
+		filters={"docstatus": 0, "vgb_huy": ["!=", 1]},
 		fields=["supplier", "supplier_name", "grand_total"],
 		limit_page_length=0,
 	):
@@ -1809,7 +1810,7 @@ def _doc_danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_
 	if ncc:
 		loc["nha_cung_cap"] = ncc
 	if loai:
-		loc["loai"] = loai
+		loc["loai"] = dieu_kien(loai)
 	if loai_cp_thue:
 		loc["loai_cp_thue"] = loai_cp_thue
 	ds = frappe.get_all(
@@ -1904,7 +1905,7 @@ def _doc_danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_
 	# Chi ghep khi nguoi dung dang xem "tat ca" hoac dang loc dung chip tra
 	# truoc. Hong thi bo qua chu khong lam chet ca man: danh sach ho so that
 	# quan trong hon cai cua so nhin them nay.
-	if not loai or loai == LOAI_TRA_TRUOC:
+	if khop_loc(loai, LOAI_TRA_TRUOC):
 		try:
 			from vagabond import tra_truoc as tt
 
@@ -1938,9 +1939,9 @@ def _doc_danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_
 			tk_co.append(t)
 	tk_co.sort()
 
-	loc_ra = [o for o in ra if o["trang_thai"] == trang_thai] if trang_thai else ra
+	loc_ra = [o for o in ra if khop_loc(trang_thai, o["trang_thai"])]
 	if tk_chi:
-		loc_ra = [o for o in loc_ra if (o.get("tk_chi") or "") == tk_chi]
+		loc_ra = [o for o in loc_ra if khop_loc(tk_chi, o.get("tk_chi"))]
 	return {
 		"rows": loc_ra,
 		"tong_dong": len(loc_ra),
@@ -2121,6 +2122,10 @@ def _phu_hd_sau(doc):
 @frappe.whitelist()
 def chi_tiet(name):
 	_kiem_cua_doc_cu()
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.doc_chi_tiet(name)
 	_kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán")
 	return _doc_chi_tiet(name=name)
 
@@ -3532,9 +3537,14 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 	from vagabond.tra_tien_app import ds_unc_tho
 
 	_kiem(VAI_LAP | VAI_FIN, "gửi thư báo nhà cung cấp")
+	from vagabond import phieu_tra_truoc_app as ptt
+	from vagabond import thu_tra_truoc
+	# v1198: phiếu trả trước đi cùng cửa thư này, khác lời thư và chỗ ghi dấu.
+	phieu = ptt.la_phieu(name)
+	loai_ct = "Payment Entry" if phieu else "Vagabond Ho So TT"
 	if cint(gui_that):
-		frappe.db.get_value("Vagabond Ho So TT", name, "name", for_update=True)
-	doc = frappe.get_doc("Vagabond Ho So TT", name)
+		frappe.db.get_value(loai_ct, name, "name", for_update=True)
+	doc = thu_tra_truoc.cho_thu(name) if phieu else frappe.get_doc("Vagabond Ho So TT", name)
 	# Ho so hoan ung: tien cong ty chuyen la chuyen cho NGUOI DA UNG, con
 	# nha cung cap thi da duoc tra tien tu luc mua. Gui thu "chung toi da
 	# thanh toan cong no" cho ho la bao mot viec khong xay ra, va voi ho so
@@ -3565,8 +3575,8 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 		frappe.throw("Gửi thử chỉ nhận đúng một địa chỉ email, không CC ai.")
 	if cint(gui_that) and not ds:
 		frappe.throw("Chưa có email NCC. Điền email trên nhà cung cấp hoặc liên hệ rồi gửi lại.")
-	dinh = _tep_dinh_thu(ds_unc_tho(doc.name), doc.name, nghiem=bool(cint(gui_that) and not thu))
-	noi_dung = _thu_html(doc, dinh)
+	dinh = _tep_dinh_thu(thu_tra_truoc.ds_unc(name) if phieu else ds_unc_tho(doc.name), doc.name, nghiem=bool(cint(gui_that) and not thu))
+	noi_dung = thu_tra_truoc.thu_html(doc, dinh) if phieu else _thu_html(doc, dinh)
 	if not dinh:
 		noi_dung = "<p><b>BẢN XEM THỬ: chưa có UNC đọc được, chưa đủ điều kiện gửi NCC.</b></p>" + noi_dung
 	if not cint(gui_that):
@@ -3575,17 +3585,19 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 		frappe.throw("Chưa đính UNC. Đính uỷ nhiệm chi đọc được vào hồ sơ rồi gửi lại.")
 	# Frappe16.27.1 email.sendmail xây Email Queue trong transaction;
 	# delayed=True không tạo callback SMTP. Hai thư và dấu hồ sơ commit cùng nhau.
-	if not thu and (cint(doc.email_da_gui) or thu_ncc.bang_chung(name)):
-		return {"ok": 1, "da_co": 1, "toi": doc.email_gui_toi or ", ".join(ds), "thu_bang_chung": thu_ncc.bang_chung(name)}
+	if not thu and (cint(doc.email_da_gui) or thu_ncc.bang_chung(name, loai_ct)):
+		return {"ok": 1, "da_co": 1, "toi": doc.email_gui_toi or ", ".join(ds), "thu_bang_chung": thu_ncc.bang_chung(name, loai_ct)}
 	if not thu and doc.trang_thai != TT_DA_TRA:
 		frappe.throw("Hồ sơ không còn Đã thanh toán. Kiểm lại trạng thái trước khi gửi thư.")
 	tieu_de = "%s%s - Thông báo thanh toán và đề nghị đối chiếu công nợ (%s)" % (
 		"[GỬI THỬ] " if thu else "", TEN_TIEM, doc.name)
+	if phieu:
+		tieu_de = thu_tra_truoc.tieu_de(TEN_TIEM, doc.name, thu)
 	frappe.db.savepoint("thu_ncc_hai_ban")
 	try:
 		q = frappe.sendmail(recipients=ds[:1], cc=[] if thu else ds[1:], sender=EMAIL_THU_MUA,
 			subject=tieu_de, message=noi_dung, attachments=dinh,
-			reference_doctype="Vagabond Ho So TT", reference_name=doc.name,
+			reference_doctype=loai_ct, reference_name=doc.name,
 			message_id=None if thu else thu_ncc.ma_thu(name,"ncc"), delayed=True, retry=2,
 			expose_recipients="header")
 		if not q:
@@ -3597,18 +3609,24 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 			ban_sao = "<p><b>BẢN SAO KẾ TOÁN</b><br>Thư NCC được xếp hàng lúc %s.<br>Gửi tới: %s<br>CC: %s</p>" % (h(str(now_datetime())),h(ds[0]),h(", ".join(ds[1:])))
 			q2 = frappe.sendmail(recipients=[EMAIL_KE_TOAN], cc=[], sender=EMAIL_THU_MUA,
 				subject="[BAN SAO] " + tieu_de, message=ban_sao+noi_dung, attachments=dinh,
-				reference_doctype="Vagabond Ho So TT", reference_name=doc.name,
+				reference_doctype=loai_ct, reference_name=doc.name,
 				message_id=thu_ncc.ma_thu(name,"ke-toan"), delayed=True, retry=2, expose_recipients="header")
 			if not q2:
 				frappe.throw("Chưa tạo được bản sao kế toán. Chưa xếp hàng thư NCC; kiểm hộp thư rồi thử lại.")
 			doc.db_set("email_da_gui", 1, update_modified=False)
 			doc.db_set("email_gui_luc", now_datetime(), update_modified=False)
 			doc.db_set("email_gui_toi", ", ".join(ds), update_modified=False)
+			if phieu:
+				# Vết là dấu đã gửi của phiếu nên phải lưu cùng lượt với thư, không ghi sau.
+				frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": loai_ct,
+					"reference_name": doc.name, "content": "%s%s, CC %s, kèm %d tệp" % (thu_tra_truoc.VET_DA_GUI, ds[0],
+						", ".join(ds[1:]), len(dinh))}).insert(ignore_permissions=True)
 	except Exception:
 		frappe.db.rollback(save_point="thu_ncc_hai_ban")
 		raise
 	frappe.db.commit()
-	_ghi_vet(doc.name, "%s thư tới %s, CC %s, kèm %d tệp; xem trạng thái hàng đợi để biết đã gửi." % ("Xếp hàng gửi thử" if thu else "Xếp hàng", ds[0], ", ".join(ds[1:]), len(dinh)))
+	if not phieu:
+		_ghi_vet(doc.name, "%s thư tới %s, CC %s, kèm %d tệp; xem trạng thái hàng đợi để biết đã gửi." % ("Xếp hàng gửi thử" if thu else "Xếp hàng", ds[0], ", ".join(ds[1:]), len(dinh)))
 	return {"ok": 1, "toi": ds[0], "cc": [] if thu else ds[1:], "thu_nghiem": thu, "tep": len(dinh), "xep_hang": 1}
 
 
@@ -3793,6 +3811,10 @@ def noi_dung_chuyen_khoan(name, luu=1):
 	Trả thêm dòng dán thẳng vào file lô: các cột phân cách bằng Tab, dán vào
 	Excel là mỗi cột một ô, khỏi phải tách tay.
 	"""
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.noi_dung_chuyen_khoan(name)
 	_kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán")
 	doc = frappe.get_doc("Vagabond Ho So TT", name)
 
@@ -3815,7 +3837,14 @@ def noi_dung_chuyen_khoan(name, luu=1):
 			if doc.get(k):
 				doc.db_set(k, doc.get(k), update_modified=False)
 		frappe.db.commit()
+	return _ck_cho_man(doc, nd)
 
+
+def _ck_cho_man(doc, nd=None):
+	"""Sáu ô và dòng dán vào tệp lô MB. Một thân cho hồ sơ và phiếu trả trước
+	(phiếu đã dựng dạng hồ sơ, xem lo_chi_tra_truoc.doc)."""
+	nd = nd or _noi_dung_ck(doc)
+	so_tien = flt(doc.con_lai) if doc.con_lai is not None else flt(doc.tong_tien)
 	thieu = []
 	if not (doc.stk_nhan or "").strip():
 		thieu.append("số tài khoản")
@@ -3928,6 +3957,10 @@ def doi_tk_nhan(name, tk_hoan=None):
 	Đường gõ tay `sua_tk_nhan` vẫn còn, cho những hồ sơ mà chị Dung chưa kịp
 	khai Bank Account bên Next.
 	"""
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.doi_tk_nhan(name, tk_hoan)
 	_kiem(VAI_LAP | VAI_FIN, "sửa tài khoản nhận tiền")
 	doc = frappe.get_doc("Vagabond Ho So TT", name)
 	if doc.trang_thai == TT_DA_TRA:
@@ -3988,6 +4021,10 @@ def _nguon_chi_cho_man(doc):
 def ds_tk_chi(name):
 	"""Tài khoản công ty chọn được cho hồ sơ này, đúng công ty của hoá đơn."""
 	_kiem(VAI_FIN, "chọn tài khoản chi")
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.ds_tk_chi(name)
 	cty = _cong_ty_hoa_don(frappe.get_doc("Vagabond Ho So TT", name))
 	return {"tk": _tk_cong_ty(cty) if cty else []}
 
@@ -4003,11 +4040,40 @@ def chon_tk_chi(name, tk_chi):
 	Số tiền và người nhận không đổi nên KHÔNG xin giám đốc ký lại. Ở đây không
 	ghi sổ: bút toán vẫn chờ kế toán bấm Ghi nhận đã thanh toán.
 	"""
-	from vagabond import bo_sao_ke_db as bs
-	from vagabond.lo_chi import _lo_khac
+	from vagabond.lo_chi import _lo_khac, tk_da_ra
 
 	_kiem(VAI_FIN, "chọn tài khoản chi")
-	bs.khoa_phieu("Vagabond Ho So TT", name)
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.chon_tk_chi(name, tk_chi)
+
+	def kiem(doc, tk):
+		lo = _lo_khac(doc.name)
+		if not lo:
+			return
+		# v1180 (29/12/2026): lô chuyển hai đợt từ hai tài khoản. Tiền đã ra thì sao
+		# kê là căn cứ: chỉ nhận đúng tài khoản có tiền ra, hồ sơ vẫn ở trong lô.
+		ra = tk_da_ra(doc.name, _so_phai_chuyen(doc, _do_chinh_xac())["con"])
+		if not ra:
+			frappe.throw("Hồ sơ đang nằm trong lô %s và sao kê chưa cho biết tiền đã đi từ tài khoản nào. "
+				"Chờ sao kê về, hoặc bỏ khỏi lô rồi đổi tài khoản chi." % lo)
+		if ra != tk:
+			frappe.throw("Sao kê cho thấy tiền của hồ sơ này đã đi từ tài khoản %s. Chọn đúng tài khoản đó." % ra)
+
+	tk = _doi_tk_chi(name, tk_chi, kiem=kiem)
+	frappe.db.commit()
+	return {"ok": 1, "tk_chi": tk}
+
+
+def _doi_tk_chi(name, tk_chi, kiem=None, dong=(), vi_sao=""):
+	"""Thân đổi tài khoản chi, không commit. Một nguồn cho nút Chọn tài khoản chi và
+	lượt Ghi nhận các dòng đã khớp của lô (v1181, máy điền theo sao kê).
+
+	dong: dòng sao kê sẽ dùng ngay sau đó, để khoá theo đúng thứ tự của bo_sao_ke_db."""
+	from vagabond import bo_sao_ke_db as bs
+
+	bs.khoa_phieu("Vagabond Ho So TT", name, dong)
 	doc = frappe.get_doc("Vagabond Ho So TT", name, for_update=True)
 	if doc.trang_thai not in TT_CHON_TK_CHI:
 		frappe.throw("Hồ sơ đang ở %s, không đổi tài khoản chi được nữa." % NHAN.get(doc.trang_thai, doc.trang_thai))
@@ -4022,19 +4088,17 @@ def chon_tk_chi(name, tk_chi):
 	if not tk:
 		frappe.throw("Tài khoản này không nằm trong danh sách tài khoản chi của công ty. Tải lại hồ sơ rồi chọn lại.")
 	if doc.get("tk_chi") == tk["ma"]:
-		return {"ok": 1, "tk_chi": tk["ma"]}
+		return tk["ma"]
 	if (doc.get("ma_giao_dich") or "").strip() or bs.doc_hien_tai(doc)["dong"]:
 		frappe.throw("Hồ sơ đã gắn giao dịch sao kê của tài khoản đang chọn. Bấm Bỏ đối chiếu trước khi đổi tài khoản chi.")
 	if _but_toan_cua_ho_so(doc.name):
 		frappe.throw("Hồ sơ đã có bút toán ghi sổ nên không đổi tài khoản chi được. Kế toán kiểm bút toán đó trước.")
-	lo = _lo_khac(doc.name)
-	if lo:
-		frappe.throw("Hồ sơ đang nằm trong lô %s, một lô chỉ chi từ một tài khoản. Bỏ khỏi lô trước khi đổi tài khoản chi." % lo)
+	if kiem:
+		kiem(doc, tk["ma"])
 	cu = (_nguon_chi_cho_man(doc) or {}).get("ma") or "chưa xác định"
 	doc.db_set("tk_chi", tk["ma"], update_modified=False)
-	_ghi_vet(doc.name, "Chọn tài khoản chi %s (trước đó: %s) bởi %s" % (tk["ma"], cu, frappe.session.user))
-	frappe.db.commit()
-	return {"ok": 1, "tk_chi": tk["ma"]}
+	_ghi_vet(doc.name, "Chọn tài khoản chi %s (trước đó: %s) bởi %s%s" % (tk["ma"], cu, frappe.session.user, vi_sao))
+	return tk["ma"]
 
 
 # --------------------------------------------------------- xuất bộ hồ sơ (ZIP)
@@ -4449,9 +4513,9 @@ def _doc_xuat_excel(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so
 	rows = kq["rows"]
 	if chip:
 		from vagabond.chip_ho_so_tt import NHAN as NHAN_CHIP
-		if chip not in NHAN_CHIP:
+		if any(k not in NHAN_CHIP for k in tri(chip)[1]):
 			frappe.throw("Bộ lọc nghiệp vụ không còn hợp lệ. Tải lại danh sách rồi xuất Excel.")
-		rows = [r for r in rows if chip in r.get("chip_nghiep_vu", [])]
+		rows = [r for r in rows if qua(chip, lambda k: k in r.get("chip_nghiep_vu", []))]
 		kq["tong_tien"] = sum(flt(r["tong_tien"]) for r in rows)
 	chi_tiet_dong = {}
 	if rows:
@@ -4472,7 +4536,7 @@ def _doc_xuat_excel(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so
 		["HỒ SƠ THANH TOÁN NHÀ CUNG CẤP"],
 		["Từ %s đến %s%s" % (
 			tu or ("%d ngày gần đây" % int(so_ngay or 90)), den or nowdate(),
-			(" · %s" % NHAN.get(trang_thai, trang_thai)) if trang_thai else "",
+			(" · %s" % chu_loc(trang_thai, NHAN)) if trang_thai else "",
 		)],
 		["Số hồ sơ", len(rows), "Tổng đề nghị trả", kq["tong_tien"]],
 		[],
@@ -6250,6 +6314,10 @@ def chi_tiet_apptt(name):
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("APPTT", lambda: _kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán"))
 	ct = _cong_ty_doc_o()
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.doc_chi_tiet(name, cong_ty=ct, chi_doc=ct is not None)
 	return _doc_chi_tiet(name, cong_ty=ct, chi_doc=ct is not None)
 
 
@@ -6303,11 +6371,16 @@ def phieu_tra_truoc_apptt(name):
 	ra["references"] = [{k: r.get(k) for k in ("reference_doctype", "reference_name", "allocated_amount")}
 		for r in d.references if r.reference_doctype in ("Purchase Invoice", "Purchase Order")
 		and frappe.db.get_value(r.reference_doctype, r.reference_name, "company") == ct]
+	ra["tep"] = tep_phieu_doc(name)
+	return ra
+
+
+def tep_phieu_doc(name):
+	"""Tệp của phiếu trả trước cho người chỉ xem, tải qua cửa tep_tra_truoc_apptt."""
 	from urllib.parse import urlencode
-	ra["tep"] = [{"file_name": f.file_name, "file_url": "/api/method/vagabond.ho_so_tt.tep_tra_truoc_apptt?" + urlencode({"name": name, "tep": f.name})}
+	return [{"file_name": f.file_name, "file_url": "/api/method/vagabond.ho_so_tt.tep_tra_truoc_apptt?" + urlencode({"name": name, "tep": f.name})}
 		for f in frappe.get_all("File", filters={"attached_to_doctype": "Payment Entry", "attached_to_name": name},
 		fields=["name", "file_name"], limit_page_length=0)]
-	return ra
 
 
 @frappe.whitelist()

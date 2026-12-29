@@ -118,11 +118,12 @@ def _unc_that(docstatus=1, co_po=True, unc='["/private/files/unc-moi.jpg"]', cu=
 		references=[_D(reference_doctype="Purchase Order" if co_po else "Purchase Invoice", reference_name="DMH-2026-00472")],
 		vgb_chi_unc=cu)
 	import frappe as _fr
-	f = NS(get_doc=lambda dt, ten=None: doc if dt == "Payment Entry" else (ghi["vet"].append(dt) or NS(insert=lambda **k: None)),
+	f = NS(get_doc=lambda dt, ten=None, **k: doc if dt == "Payment Entry" else (ghi["vet"].append(dt) or NS(insert=lambda **k: None)),
 		get_roles=lambda: list(vai), throw=_fr.throw, session=NS(user="dung@vagabond"),
 		db=NS(set_value=lambda dt, ten, o, gt, **k: ghi["set"].append((ten, o, gt)), commit=lambda: None))
 	gan = lambda dt, ten, o, ds: [u for u in tdk.doc_ds(ds)]
-	with unittest.mock.patch.object(dc, "frappe", f), unittest.mock.patch.object(tdk, "gan_vao", gan):
+	from vagabond import phieu_tra_truoc_app as ptt
+	with unittest.mock.patch.object(dc, "frappe", f), unittest.mock.patch.object(ptt, "frappe", f), unittest.mock.patch.object(tdk, "gan_vao", gan):
 		try:
 			return dc.dinh_unc_sau("APP-26-09-893", unc), ghi
 		except Exception as e:
@@ -230,13 +231,25 @@ const ctx = { console: console, setTimeout: setTimeout, JSON: JSON,
   hasRole: function (r) { return VAI.indexOf(r) >= 0; }, errMsg: function (e) { return e && e.message; },
   go: function (f) { ghi.go.push(1); }, busy: function () {}, toast: function () {}, baoTin: function (x) { ghi.bao.push(x); },
   hoiCo: async function () { return true; }, hoiChon: async function (t, m, ds) { ghi.chon.push(ds.map(function (x) { return x.k; })); return CHON; },
-  tdkNap: function () {}, tdkKhoi: function () { return '<i>tdk</i>'; }, tdkNoi: function () {}, tdkDs: function () { return TDK; },
+  tdkNap: function () {}, tdkKhoi: function () { return '<i>tdk</i>'; }, tdkNoi: function () {}, tdkDs: function () { return TDK; }, oTep: function (x) { return '<i ' + (x.go || '') + '>' + x.ten + '</i>'; },
   S: { user: 'x' } };
 vm.createContext(ctx);
 vm.runInContext(__NEN__, ctx);
 vm.runInContext(__MA__, ctx);
 __THEM__
 """
+
+
+def _ct(pe, vai):
+	"""Bản đọc của phieu_tra_truoc_app.doc_chi_tiet cho phiếu giả."""
+	fin, da = int("AP Kiểm soát (FIN)" in vai), int(pe["docstatus"] == 1)
+	return {"ho_so": {"la_phieu_chi": 1, "ma": pe["name"], "loai": "Tra truoc", "ncc": pe["party"], "ten_ncc": "Nhà Sen",
+		"trang_thai": "Da thanh toan" if da else "Cho ke toan", "nhan": pe["workflow_state"], "buoc": pe["workflow_state"], "da_ghi_so": da,
+		"tong_tien": pe["paid_amount"], "con_lai": pe["paid_amount"], "don_mua": ["DMH-2026-00472"], "tong_don": 7300000, "da_can": 0,
+		"chuoi": [], "lo": "", "tep_dinh_kem": [], "co_lan_can": 0},
+		"dong": [], "hd_sau": [], "phu_hd_sau": {"can": 0, "da_noi": 0, "du": True}, "ho_so_dinh_kem": [],
+		"unc": [{"file": "F1", "ten": "unc.jpg", "url": "/private/files/unc.jpg"}], "unc_go_duoc": 0,
+		"quyen": {"lap": fin, "fin": fin, "gd": 0}}
 
 
 def _xem_phieu(pe, tt, vai=("AP Kiểm soát (FIN)",), bam=None, chon=None, tdk=()):
@@ -252,10 +265,10 @@ ctx.hsNoiSaoKeCoc = function (ncc, pe, xong) { ghi.sk.push([ncc, pe]); };
 })().catch(function (e) { console.error(e && e.stack || e); process.exit(1); });
 """
 	kich = KHUNG_JS.replace("__THEM__", them)
-	for k, v in (("TRA(m, a || {})", "(m === 'frappe.client.get' ? PE : (m === 'vagabond.coc_app.tra_truoc_xem' ? TT : (m === 'vagabond.coc_app.danh_sach' ? { rows: [{ name: 'APP-26-09-893', con_coc: 3650000 }] } : { so_unc: 2 })))"),):
+	for k, v in (("TRA(m, a || {})", "(m === 'frappe.client.get' ? PE : (m === 'vagabond.ho_so_tt.chi_tiet' ? CT : m === 'vagabond.coc_app.tra_truoc_xem' ? TT : (m === 'vagabond.coc_app.danh_sach' ? { rows: [{ name: 'APP-26-09-893', con_coc: 3650000 }] } : { so_unc: 2 })))"),):
 		kich = kich.replace(k, v)
-	kich = kich.replace("const vm = require('vm');", "const vm = require('vm'); const PE = %s; const TT = %s; const VAI = %s; const BAM = %s; const CHON = %s; const TDK = %s;" % (
-		json.dumps(pe), json.dumps(tt), json.dumps(list(vai)), json.dumps(bam), json.dumps(chon), json.dumps(list(tdk))))
+	kich = kich.replace("const vm = require('vm');", "const vm = require('vm'); const PE = %s; const TT = %s; const VAI = %s; const BAM = %s; const CHON = %s; const TDK = %s; const CT = %s;" % (
+		json.dumps(pe), json.dumps(tt), json.dumps(list(vai)), json.dumps(bam), json.dumps(chon), json.dumps(list(tdk)), json.dumps(_ct(pe, vai))))
 	return _node(kich, ["04-tao-phieu.js", "19-ho-so-tt.js"])
 
 
@@ -268,11 +281,12 @@ TT_893 = {"la_tra_truoc": 1, "payment_entry": "APP-26-09-893", "ncc": "NHA-SEN",
 	"nhap": []}
 
 
-@ca("v528 màn phiếu trả trước (thật): phiếu đã ghi sổ có đủ ba nút, người không phải kế toán thì không")
+@ca("v528 màn phiếu trả trước (thật): phiếu đã ghi sổ có đủ việc khớp sao kê, đính uỷ nhiệm chi, nối hoá đơn; người không phải kế toán thì không")
 def _man_phieu():
 	ra = _xem_phieu(PE_893, TT_893)
-	for id_ in ("pvKhopSk", "pvUncSau", "pvLuuUnc", "pvNoiHd"):
+	for id_ in ("pvKhopSk", "pvNoiHd"):
 		dung("có " + id_, 'id="%s"' % id_ in ra["html"])
+	dung("v1187: uỷ nhiệm chi dùng khối chung của hồ sơ", 'data-hsv="dinhunc"' in ra["html"] and "unc.jpg" in ra["html"])
 	dung("báo chưa khớp sao kê và còn trả trước", "chưa khớp" in ra["html"] and "3.650.000" in ra["html"])
 	ra = _xem_phieu(PE_893, TT_893, vai=("Sales User",))
 	dung("sales: không có khối, không gọi API tình hình", "pvNoiHd" not in ra["html"]
@@ -297,15 +311,10 @@ def _man_noi():
 	dung("chưa có hoá đơn ghi sổ: báo rõ, không mở chọn", ra["chon"] == [] and "ghi sổ" in (ra["bao"] or [""])[0])
 
 
-@ca("v528 màn phiếu trả trước (thật): khớp sao kê đi đúng cửa, lưu UNC gửi đúng tệp")
-def _man_sk_unc():
+@ca("v528 màn phiếu trả trước (thật): khớp sao kê đi đúng cửa")
+def _man_sk():
 	ra = _xem_phieu(PE_893, TT_893, bam="pvKhopSk")
 	la("khớp sao kê", ra["sk"], [["NHA-SEN", "APP-26-09-893"]])
-	ra = _xem_phieu(PE_893, TT_893, bam="pvLuuUnc", tdk=["/private/files/unc2.jpg"])
-	la("lưu UNC", [(m, a) for m, a in ra["api"] if m == "vagabond.duyet_chi.dinh_unc_sau"],
-		[("vagabond.duyet_chi.dinh_unc_sau", {"name": "APP-26-09-893", "unc": '["/private/files/unc2.jpg"]'})])
-	ra = _xem_phieu(PE_893, TT_893, bam="pvLuuUnc", tdk=[])
-	dung("chưa chọn tệp: không gọi máy chủ", not any(m == "vagabond.duyet_chi.dinh_unc_sau" for m, a in ra["api"]))
 
 
 def _xem_ho_so(dong, q=None, loai="TK cong ty", trang_thai="Da thanh toan", bam=None, hd_sau=None):
@@ -365,13 +374,13 @@ def _man_ho_so():
 # ------------------------------------------------ Codex #370 vòng 1 trên 6e2053d
 
 
-@ca("v528 Codex #370 F1: phiếu trả trước cấn 12 tờ, còn 7 tờ nháp: ba nút vẫn đứng trước mọi danh sách, danh sách đủ mở theo yêu cầu")
+@ca("v528 Codex #370 F1: phiếu trả trước cấn 12 tờ, còn 7 tờ nháp: các nút vẫn đứng trước mọi danh sách, danh sách đủ mở theo yêu cầu")
 def _f1_danh_sach_dai():
 	da_can = [{"hoa_don": "PI-%02d" % i, "tien": 100000} for i in range(12)]
 	nhap = [{"name": "PI-NHAP-%d" % i, "bill_no": "N%d" % i} for i in range(7)]
 	ra = _xem_phieu(PE_893, dict(TT_893, con_coc=1000, da_can=da_can, nhap=nhap))
 	html = ra["html"]
-	nut = min(html.index('id="%s"' % x) for x in ("pvKhopSk", "pvLuuUnc", "pvNoiHd"))
+	nut = min(html.index('id="%s"' % x) for x in ("pvKhopSk", "pvNoiHd"))
 	truoc = html[:nut]
 	la("trước khối nút: không tờ đã cấn nào, không tờ nháp nào",
 		[x for x in ["PI-%02d" % i for i in range(12)] + ["N%d" % i for i in range(7)] if x in truoc], [])

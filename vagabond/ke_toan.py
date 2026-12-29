@@ -18,6 +18,8 @@ from vagabond import chung_tu
 from vagabond.khung import hop_dong as khai
 from vagabond.khung import tinh as _tinh
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 QUYEN_KT = {
 	"System Manager",
 	"Accounts Manager",
@@ -175,7 +177,7 @@ def ds_hoa_don_ban(so_ngay=30, tu=None, den=None, quay=None, tu_khoa="", nhom=No
 		if r.get("vgb_tam_tinh"):
 			continue
 		diem = (r.vgb_quay or "").strip().upper() or "SALES"
-		if quay and diem != str(quay).strip().upper():
+		if not khop_loc(str(quay or "").strip().upper(), diem):
 			continue
 		o = dict(r)
 		o["diem"] = diem
@@ -227,22 +229,17 @@ def ds_hoa_don_ban(so_ngay=30, tu=None, den=None, quay=None, tu_khoa="", nhom=No
 	# bi cat thi bam chip "Chua xuat hoa don dien tu" se ra rong trong khi
 	# thuc te con hang tram to. Bai hoc cu, khong duoc lap lai.
 	chon = (nhom or "").strip()
-	if chon == "da_sua":
-		loc_ra = [o for o in ra if o["da_sua"]]
-	elif chon == "chua_tru_kho":
-		loc_ra = [o for o in ra if o["tt_kho"] in _TT_CHUA_TRU]
-	elif chon == "con_thu":
-		loc_ra = [
-			o
-			for o in ra
-			if o["docstatus"] == 1
-			and flt(o["outstanding_amount"]) > 0
-			and not cint(o.get("vgb_huy"))
-		]
-	elif chon:
-		loc_ra = [o for o in ra if o["nhom"] == chon]
-	else:
-		loc_ra = ra
+
+	def _thuoc(o, k):
+		if k == "da_sua":
+			return o["da_sua"]
+		if k == "chua_tru_kho":
+			return o["tt_kho"] in _TT_CHUA_TRU
+		if k == "con_thu":
+			return o["docstatus"] == 1 and flt(o["outstanding_amount"]) > 0 and not cint(o.get("vgb_huy"))
+		return o["nhom"] == k
+
+	loc_ra = [o for o in ra if qua(chon, lambda k: _thuoc(o, k))]
 	return {
 		"hd": loc_ra[:TRAN_DONG],
 		# v689: chip điểm bán lấy từ danh mục điểm bán, kể cả điểm đang tắt;
@@ -398,14 +395,7 @@ def ds_hoa_don_mua(so_ngay=60, tu=None, den=None, ncc=None, tu_khoa="", nhom=Non
 	dem["da_sua"] = len([o for o in ra if o["da_sua"]])
 	dem["thieu_ky"] = len([o for o in ra if _thieu_ky(o)])
 	chon = (nhom or "").strip()
-	if chon == "da_sua":
-		loc_ra = [o for o in ra if o["da_sua"]]
-	elif chon == "thieu_ky":
-		loc_ra = [o for o in ra if _thieu_ky(o)]
-	elif chon:
-		loc_ra = [o for o in ra if o["nhom"] == chon]
-	else:
-		loc_ra = ra
+	loc_ra = [o for o in ra if qua(chon, lambda k: o["da_sua"] if k == "da_sua" else _thieu_ky(o) if k == "thieu_ky" else o["nhom"] == k)]
 	return {
 		"hd": _gan_tep_doc(loc_ra[:TRAN_DONG]) if chi_doc else _gan_tep(loc_ra[:TRAN_DONG]),
 		"hop_thu": {"quyen": 0} if chi_doc else _hop_thu(),

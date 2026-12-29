@@ -189,6 +189,7 @@ def anh_nhan_hop_le(v):
 # đây: nội dung đã lưu trên site có thể còn giữ khoá đó, thiếu ở đây thì mọi lần lưu ở Biên tập
 # web bị chặn. Ca thu_nhan_da_go_727 đối chiếu với danh sách khoá đã phát hành để bắt việc quên.
 NHAN_DA_GO = frozenset((
+    'huong_size_meo_980',  # v1171: câu khuyên "ăn thay bữa", anh Việt bỏ 28/12/2026
     # v722 vẽ lại trang Khách sỉ.
     "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",
     "ct630_thuong_hieu", "db630_goi",
@@ -199,6 +200,9 @@ NHAN_DA_GO = frozenset((
     # v980 trang đặt bánh: nút "Tất cả mục" rút còn "Mục", bỏ các câu mời nhắn Zalo trong luồng đặt. Đổi khoá để chữ cũ
     # đã lưu ở Biên tập web không đè chữ mới.
     "mm_tat_ca_muc", "huong_size_meo", "mm_hoac_zalo",
+    # v1188 (anh Việt 29/12/2026) trang Bánh sỉ: lý do 4 đổi câu, nút chỉ còn "Gửi đơn", phường tách riêng, chân trang
+    # của trang đặt bánh thay dòng "Về trang đặt bánh · Zalo".
+    "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
 ))
 
 
@@ -898,10 +902,19 @@ def _ban_cong_khai(khoa=False):
         hang = frappe.db.sql("select ban_cong_khai from `tabVagabond Noi Dung Web` where name=%s for update", (TEN,))
         if not hang:
             return copy.deepcopy(MAC_DINH)
-        return json.loads(hang[0][0] or json.dumps(MAC_DINH))
+        return _link_gon(json.loads(hang[0][0] or json.dumps(MAC_DINH)))
     if not frappe.db.exists(DOCTYPE, TEN):
         return copy.deepcopy(MAC_DINH)
-    return json.loads(frappe.db.get_value(DOCTYPE, TEN, "ban_cong_khai") or json.dumps(MAC_DINH))
+    return _link_gon(json.loads(frappe.db.get_value(DOCTYPE, TEN, "ban_cong_khai") or json.dumps(MAC_DINH)))
+
+
+def _link_gon(nd):
+    """THUẦN v1196: ô liên kết Marketing từng gõ /banh, /banh#/<màn> ra trang khách thành link gọn."""
+    from vagabond.link_gon import duong_gon
+    for k in nd.get("khoi") or []:
+        if k.get("lien_ket"):
+            k["lien_ket"] = duong_gon(k["lien_ket"])
+    return nd
 
 
 @frappe.whitelist(allow_guest=True)

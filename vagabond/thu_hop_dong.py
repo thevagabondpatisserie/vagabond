@@ -161,6 +161,8 @@ import base64
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
+from vagabond import che_lien_he
+
 DT = "Vagabond Thu Hop Dong"
 DT_HD = "Hop Dong Ban Hang"
 
@@ -366,6 +368,7 @@ def _doc_ds_phieu(hop_dong=None, cong_ty=None, chi_doc=False):
 	for d in ds:
 		if chi_doc:
 			d["noi_dung_ck"] = ""
+			che_lien_he.che(d)
 		d["nhan"] = NHAN_TT.get(d["trang_thai"], d["trang_thai"])
 		d["con_thieu"] = max(0.0, flt(d["so_tien"]) - flt(d["da_thu"]))
 	return {"rows": ds}
@@ -399,6 +402,7 @@ def _doc_xem_phieu(name=None, cong_ty=None, chi_doc=False):
 	if chi_doc:
 		for field in ("noi_dung_ck", "ma_giao_dich", "tk_nhan", "so_tk"):
 			d[field] = ""
+		che_lien_he.che(d)
 		d["chi_doc"] = 1
 	d["nhan"] = NHAN_TT.get(d.get("trang_thai"), d.get("trang_thai"))
 	d["con_thieu"] = max(0.0, flt(d.get("so_tien")) - flt(d.get("da_thu")))

@@ -319,6 +319,7 @@
   function muc(so, ten) { const h = tao('h3', 'bt-muc'); h.append(tao('span', 'bt-so', String(so)), tao('span', '', ten)); return h; }
   /* v630: MỘT chỗ tải ảnh công khai (form mục và ảnh thẻ tuyển dụng cùng gọi). */
   async function taiAnhLen(f) {
+    if (window.VgbAnhNho) f = await window.VgbAnhNho.thuNho(f);
     if (f.size > 10 * 1024 * 1024) throw new Error('Chọn ảnh dưới 10 MB.');
     const form = new FormData(); form.append('file', f);
     const m2 = document.querySelector('meta[name=csrf-token]');
@@ -1566,7 +1567,7 @@
     const hang = tao('div', 'bt-hang-nut');
     const luu = tao('button', 'bt-nut chinh', 'Lưu bánh'); luu.type = 'button'; luu.dataset.luuBanh = '1';
     luu.onclick = () => luuBanh(x.khoa);
-    const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = '/banh'; xem.target = '_blank'; xem.rel = 'noopener';
+    const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = 'https://thevagabondpatisserie.com'; xem.target = '_blank'; xem.rel = 'noopener';
     hang.append(luu, xem);
     g.append(hang);
     return g;

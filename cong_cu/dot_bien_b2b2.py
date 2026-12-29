@@ -35,6 +35,7 @@ def chay():
         thu(bs,'bang_gia','kiem_doc_o("BSIKH", _kiem_quyen_sales)','None',t.bsikh_cua),
         thu(bs,'_lich_su_gia','if cong_ty is not None else','if False else',t.bsikh_cua),
         thu(bs,'_file_tep_quan_he','if not ten:','if False:',t.bsikh_tep),
+        thu(bs,'_doc_tai_tep_khach' if hasattr(bs,'_doc_tai_tep_khach') else 'tai_tep_khach','if loai in ("hop_dong", "giay_phep"):','if False:',t.bsikh_tep),
         thu(bs,'ds_don','kiem_doc_o("BSI", _kiem_quyen_xem)','None',t.bsi_cua),
         thu(bs,'_doc_ds_don','cong_ty=cong_ty','cong_ty=None',t.bsi_cua),
         thu(bs,'_doc_xem_don','if name not in ten_don_man','if False and name not in ten_don_man',t.bsi_cua),
@@ -91,7 +92,7 @@ def chay_phan_ba():
         ra.append(thu(mod,fn,'kiem_doc_o("%s", %s)' % (cell,check),'None',test))
     ra += [thu(ev,'_doc_chi_tiet','if cong_ty is not None and ten not in','if False and ten not in',u.event_cua),
         thu(ddt,'_doc_ds_don','cong_ty=cong_ty','cong_ty=None',u.ddt_cua),
-        thu(sd,'_doc_danh_sach','_doc_chat(tu, den, ds_diem, cong_ty=cong_ty)','_doc_chat(tu, den, ds_diem)',u.qldt_cua),
+        thu(sd,'_doc_danh_sach','_doc_chat(tu, den, ds_diem, **pv)','_doc_chat(tu, den, ds_diem)',u.qldt_cua),
         thu(sd,'_doc_danh_sach','0 if cong_ty is not None else _gan_erp(rows)','_gan_erp(rows)',u.qldt_cua),
         thu(sd,'_doc_danh_sach','_che_don(r)','None',u.qldt_cua),
         thu(tq,'_doc_danh_sach','_che_tq(x)','None',u.tqv_cua),
@@ -99,8 +100,31 @@ def chay_phan_ba():
     return ra
 
 
+def chay_che():
+    """Codex #1228: gỡ từng chỗ che liên hệ, từng chỗ đọc ngày giao đã dời."""
+    from vagabond.khung.kiem_thu import thu_che_lien_he as c
+    from vagabond import so_don as sd, don_quay as dg, thu_ho_quay as tdw, hop_dong_pdf as pdf, thu_hop_dong as th
+    ra=[]
+    for mod,fn,cu,moi,test in (
+        (bs,'_doc_ds_dang_ky','che_lien_he.che(r)','None',c._khach_si),(bs,'_doc_ds_khach','che_lien_he.che(r)','None',c._khach_si),
+        (bs,'_doc_ds_khach','[] if chi_doc else ["vgb_si_sdt"]','["vgb_si_sdt"]',c._khach_si),
+        (bs,'_doc_bang_gia','che_lien_he.che(kh)','None',c._khach_si),(bs,'_doc_bang_gia','[che_lien_he.che(dict(n)) for n in kh["nguoi"]]','kh["nguoi"]',c._khach_si),
+        (bs,'_che_don_doc','che_lien_he.che(d)','None',c._don_si),(bs,'_che_don_doc','che_lien_he.che(dict(d.get("nguoi_dat") or {}))','d.get("nguoi_dat")',c._don_si),
+        (hd,'_doc_chi_tiet','che_lien_he.che(kq["hop_dong"])','None',c._hop_dong),(pdf,'_doc_chi_tiet','che_lien_he.che(d)','None',c._hop_dong),
+        (th,'_doc_ds_phieu','che_lien_he.che(d)','None',c._hop_dong),(th,'_doc_xem_phieu','che_lien_he.che(d)','None',c._hop_dong),
+        (vd,'_tep_vd_doc','che_lien_he.che(d, bo=("lat", "lng", "tracking_url"))','None',c._van_don),
+        (dh,'_doc_ds_phieu',', "sdt", "ma_gd")',')',c._hoan_huy),
+        (dg,'_doc_danh_sach','che_lien_he.che(x, bo=("gsm_link",))','None',c._quay),(tdw,'_doc_danh_sach','x["noi"] = che_lien_he.AN','pass',c._quay),
+        (sd,'_doc_danh_sach','goc = t.chot_ngay(goc, ngay_vd, tu, den)','None',c._don_doi_ngay),
+        (sd,'_doc_danh_sach','if le:','if le and cong_ty is None:',c._don_doi_ngay),
+        (sd,'_doc_chat','return _ap_phieu_dat(ra)','return ra if cong_ty is not None else _ap_phieu_dat(ra)',c._don_cung_so),
+        (sd,'_che_don','"so", ','',c._don_cung_so)):
+        ra.append(thu(mod,fn,cu,moi,test))
+    return ra
+
+
 if __name__=='__main__':
     import sys
-    ra=chay_phan_ba() if '--phan-ba' in sys.argv else chay_phan_hai() if '--phan-hai' in sys.argv else chay()+chay_phan_hai()+chay_phan_ba()
+    ra=chay_phan_ba() if '--phan-ba' in sys.argv else chay_phan_hai() if '--phan-hai' in sys.argv else chay()+chay_phan_hai()+chay_phan_ba()+chay_che()
     print('%s/%s đột biến bắt được' % (sum(ra),len(ra)))
     raise SystemExit(0 if all(ra) else 1)

@@ -119,7 +119,9 @@ def _khong_chuong():
 			for fn in sau:
 				fn()
 		la("không rung=%d: số lần chuông" % khong, len(goi), mong)
-		la("không rung=%d: nhóm vẫn nhận" % khong, [g["chat_id"] for g in GHI], ["g-kt"])
+		la("không rung=%d: nhóm vẫn nhận" % khong, [g["chat_id"] for g in GHI if g["chat_id"]], ["g-kt"])
+		la("v1183 không rung=%d: dòng chuông của riêng người giữ" % khong,
+			[(g["nguoi_giu"], g["trang_thai"]) for g in GHI if not g["chat_id"]], [("chua-noi@vi-du.vn", kz.TRONG_APP)] * mong)
 
 
 @ca("v940 đề nghị chi: người giữ từng bước (mua hàng, giám đốc theo vai; kế toán theo mảng Tiền; trả lại về người lập), luôn trừ người lập")

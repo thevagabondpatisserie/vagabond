@@ -49,10 +49,12 @@ function sddChipTt(r) { return '<span>' + h(r.nhan_tt || '') + '</span>'; }
 function sddNhanNgay(n, hn) { return n === hn ? 'Hôm nay' : 'Ngày ' + n; }
 function sddTenDiem(kq, m) { return m; }
 var SDD_TEN_MAN = { HTK: 'Madeleine', VD: 'Vận đơn' };
+var SDD_MAN_RIENG = {};
+var sdd = { daMo: {}, dangGhi: {}, kq: { hom_nay: '2026-12-16' } };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
-	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
+	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddLucDat", "sddNguonCt", "sddDemMoi", "sddChuSapMoi", "sddGhiMo", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddNutCo1", "coNut", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
 	"sddCoDoi", "sddRoiForm"]
 
 
@@ -124,7 +126,7 @@ function sddMo(r) { ghi.mo.push(r.ma); }
 function htkMoSua(ht, x, sang) { ghi.htk = [ht, x.name]; sang(); }
 async function confirmSheet(t, m, ok) { ghi.xac.push([t, m, ok]); return true; }
 /* Khối giao hàng có ca riêng: thu_mot_man_don_hang_1090. */
-function sddKhoiGiao() { return ''; } function sddGanGiao() {} function sddRong() { return false; }
+function sddKhoiGiao() { return ''; } function vdChipXn() { return ''; } function sddGanGiao() {} function sddRong() { return false; }
 var OV = null;
 function phanTu(id) { return { id: id, innerHTML: '', isConnected: true, remove: function () {} }; }
 function sddMoSheetCt(html) {

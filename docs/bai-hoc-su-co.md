@@ -3440,3 +3440,8 @@ Ca `thu_quyen_b2b3_po.cua_phu`, hành vi `quyen_b2b3_2.cjs` và bộ
 Cửa được gọi từ bill, việc ca cá nhân hoặc màn cấu hình con không thể gác theo một ô trang chủ đơn lẻ. Rà cả caller Python, bộ chọn, chuông và Chấm công; giữ vai cũ ở cửa dùng chung, bỏ gác việc của chính mình. Màn có điều kiện `['hoac']` không nằm trên trang chủ phải giữ các lối cha hợp lệ ở cả máy chủ và máy khách. Hồ sơ bắt buộc và ô chung không đưa vào tập thu quyền. Ca hồi quy phải mở đúng lối này khi đã thu ô; B2b.4 đã có năm ca đỏ trước sửa, xanh sau sửa.
 
 Bộ chọn nhận việc chỉ đọc danh mục bộ phận và nhớ bằng biến riêng; không lấy cả hồ sơ ứng viên hoặc ghi đè dữ liệu của màn Tuyển dụng. Khi đổi hình dạng trả về, cập nhật ca hành vi theo API thật và thử chuyển qua lại hai màn. Ca chỉ nạp vài phần app phải nạp hàm quyền thật, kể cả khi lỗi bị khung nuốt và tiến trình vẫn trả mã 0.
+
+## Ảnh gốc tải lên trang biên tập web giữ máy chủ tới một phút (29/12/2026, v1187)
+
+- Máy chủ thu ảnh về cạnh 1600 từ v697 nhưng trình duyệt vẫn gửi ảnh gốc. Chín ảnh tải cùng lúc qua mạng tiệm, mỗi lượt mất 3 tới 61 giây.
+- Luật: chỗ nào nhận ảnh người dùng chọn thì thu nhỏ trên máy trước khi gửi (`web_order/anh-nho.js`, `vxNenAnh`, `hsNenAnh`), máy chủ thu lại lần nữa chỉ để phòng.

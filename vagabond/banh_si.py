@@ -791,7 +791,7 @@ import frappe  # noqa: E402
 from frappe.rate_limiter import rate_limit  # noqa: E402
 from frappe.utils import flt, nowdate  # noqa: E402
 
-from vagabond import si_van_don  # noqa: E402
+from vagabond import che_lien_he, si_van_don  # noqa: E402
 
 TRUONG_MOI = {
 	"Customer": [
@@ -1582,6 +1582,8 @@ def _doc_ds_dang_ky(trang_thai="", cong_ty=None, chi_doc=False):
 	for r in rows:
 		r["ten_khach"] = ten.get(r.khach, "")
 		r["luc"] = str(r.creation or "")[:16]
+		if chi_doc:
+			che_lien_he.che(r)
 	return {"rows": rows, "dem": dem, "trang_thai": list(TT_DK)}
 
 
@@ -1694,7 +1696,8 @@ def _doc_ds_khach(tim="", cong_ty=None, chi_doc=False):
 	if tu:
 		from vagabond import tim_kiem
 
-		loc = tim_kiem.them_loc(loc, "Customer", tu, ["name", "customer_name", "vgb_si_sdt", "tax_id"])
+		# Người chỉ xem không dò được số điện thoại qua ô tìm.
+		loc = tim_kiem.them_loc(loc, "Customer", tu, ["name", "customer_name"] + ([] if chi_doc else ["vgb_si_sdt"]) + ["tax_id"])
 	from vagabond import gia_si
 
 	rows = frappe.get_all("Customer", filters=loc, fields=["name", "customer_name", "tax_id", "vgb_si_sdt",
@@ -1709,6 +1712,8 @@ def _doc_ds_khach(tim="", cong_ty=None, chi_doc=False):
 		r["logo"] = logo_khach(r.pop("image", None))
 		if chi_doc and r["logo"]:
 			r["logo"] = _url_tep_khach(r.name, "logo")
+		if chi_doc:
+			che_lien_he.che(r)
 	return {"rows": rows}
 
 
@@ -1879,7 +1884,7 @@ def _doc_bang_gia(khach, cong_ty=None, chi_doc=False):
 	kh["logo"] = logo_khach(kh.pop("image", None))
 	if chi_doc:
 		kh["logo"] = _url_tep_khach(khach, "logo") if kh["logo"] else ""
-		kh["vgb_si_gpkd"] = _url_tep_khach(khach, "giay_phep") if kh.get("vgb_si_gpkd") else ""
+		kh["vgb_si_gpkd"] = che_lien_he.AN_TEP if kh.get("vgb_si_gpkd") else ""
 	gia = gia_cua_khach(khach)
 	from vagabond import gia_si
 
@@ -1896,6 +1901,8 @@ def _doc_bang_gia(khach, cong_ty=None, chi_doc=False):
 	kh["nguoi"] = nguoi_dat_cua(khach, kh.get("vgb_si_sdt") or "")
 	moi = gia_si.bang_quan_moi()
 	if chi_doc:
+		che_lien_he.che(kh)
+		kh["nguoi"] = [che_lien_he.che(dict(n)) for n in kh["nguoi"]]
 		for r in list(gia.values()) + goi_y + ngung:
 			if r.get("anh"):
 				ma = r.get("ma") or next((k for k, v in gia.items() if v is r), None)
@@ -2148,7 +2155,7 @@ def _doc_ds_don(trang_thai_loc="", tim="", cong_ty=None, chi_doc=False):
 	for r in rows:
 		r["logo"] = logo.get(r.get("ma_khach"), "")
 		if chi_doc:
-			_anh_don_doc(r)
+			_che_don_doc(r)
 	dem = {k: 0 for k, _ in TRANG_THAI}
 	for r in rows:
 		dem[r["trang_thai"]] = dem.get(r["trang_thai"], 0) + 1
@@ -2184,7 +2191,7 @@ def _doc_xem_don(name, cong_ty=None, chi_doc=False):
 	t = tom_tat(name, cong_ty=cong_ty) if chi_doc else tom_tat(name)
 	t["logo"] = _logo_cac_khach([t.get("ma_khach")]).get(t.get("ma_khach"), "")
 	if chi_doc:
-		_anh_don_doc(t)
+		_che_don_doc(t)
 	if _co_tien():
 		t["giao"], t["van_don"] = si_van_don.giao_cua_don(t["ma_khach"], si_van_don._du_lieu(name)), si_van_don.cua_don(name)
 	if not _co_tien():
@@ -2576,32 +2583,28 @@ def _hd_khach_doc(khach):
 	rows = gia_si.hd_cua_khach(khach)
 	for r in rows:
 		if r.tep:
-			r.tep = _url_tep_khach(khach, "hop_dong", r.name)
+			r.tep = che_lien_he.AN_TEP
 	return rows
 
 
 @frappe.whitelist()
 def tai_tep_khach(khach, loai, name=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond import gia_si
 	kiem_doc_o("BSIKH", _kiem_quyen_sales)
 	_kiem_khach_doc(khach)
 	dt, ma = "Customer", khach
-	if loai == "hop_dong":
-		rows = gia_si.hd_cua_khach(khach)
-		r = next((r for r in rows if r.name == name), None)
-		if not r:
-			frappe.throw("Hợp đồng không thuộc khách đang xem.", frappe.PermissionError)
-		dt, ma, url = gia_si.DT_HD, name, r.tep
-	elif loai == "mon":
+	# Giấy phép và hợp đồng giá có số điện thoại, địa chỉ của khách: không qua cửa này.
+	if loai in ("hop_dong", "giay_phep"):
+		frappe.throw(che_lien_he.AN_TEP, frappe.PermissionError)
+	if loai == "mon":
 		from vagabond.ncc import _cong_ty_doc
 		d = _doc_bang_gia(khach, cong_ty=_cong_ty_doc(), chi_doc=True)
 		if name not in {r["ma"] for k in ("gia", "goi_y", "ngung") for r in d[k]}:
 			frappe.throw("Món không thuộc bảng giá đang xem.", frappe.PermissionError)
 		dt, ma = "Item", name
 		url = frappe.db.get_value(dt, ma, "image")
-	elif loai in ("logo", "giay_phep"):
-		url = frappe.db.get_value(dt, ma, "image" if loai == "logo" else O_GPKD)
+	elif loai == "logo":
+		url = frappe.db.get_value(dt, ma, "image")
 	else:
 		frappe.throw("Loại tệp không thuộc khách đang xem.", frappe.PermissionError)
 	_doc_tep_quan_he(dt, ma, url)
@@ -2623,6 +2626,13 @@ def _doc_tep_quan_he(dt, ma, url):
 	f = _file_tep_quan_he(dt, ma, url)
 	frappe.local.response.update(filename=f.file_name, filecontent=f.get_content(), type="download",
 		display_content_as="inline" if str(f.file_name).lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) else "attachment")
+
+
+def _che_don_doc(d):
+	"""Đơn sỉ cho người chỉ xem: che người đặt, bỏ ghi chú, ảnh đi qua cửa của ô."""
+	che_lien_he.che(d)
+	d["nguoi_dat"] = che_lien_he.che(dict(d.get("nguoi_dat") or {}))
+	_anh_don_doc(d)
 
 
 def _anh_don_doc(d):

@@ -59,6 +59,8 @@ from frappe.utils import add_days, flt, now_datetime
 
 from vagabond import ten_ho_so as ths
 
+from vagabond.bo_loc_luu import dieu_kien, khop_loc, tri_sach
+
 # Trạng thái Pancake 6 là đã huỷ, 7 là đã xoá. Chỉ lấy 6: đơn bị XOÁ là đơn
 # nhập nhầm, không có khách nào chuyển tiền cho nó.
 TT_HUY = 6
@@ -733,9 +735,9 @@ def ds(trang_thai="", tim="", so_dong=200):
 	"""
 	_quyen()
 	loc = {}
-	tt = (trang_thai or "").strip()
-	if tt and tt in NHAN_TT:
-		loc["trang_thai"] = tt
+	tt = tri_sach(trang_thai, NHAN_TT)
+	if tt:
+		loc["trang_thai"] = dieu_kien(tt)
 	truong = ["name", "ma_don", "ma_hien_thi", "ten_khach", "sdt", "tong_don",
 		"da_nhan", "tra_khac", "tra_khac_chu", "tra_khac_xong", "tra_khac_vet", "ck_xong", "ngay_dat", "ngay_giao", "huy_luc", "trang_thai",
 		"ho_so_hoan", "hoa_don", "ghi_chu_don", "ma_gd"]
@@ -954,7 +956,8 @@ def _doc_tai_tep(ho_so=None, tep=None, co="lon", cong_ty=None, chi_doc=False):
 		frappe.throw("Chưa biết cần tải tệp nào.")
 
 	cho_phep = [{"attached_to_doctype": HT_DT, "attached_to_name": ho_so}]
-	ma_pc = frappe.db.get_value(HT_DT, ho_so, "phieu_chi")
+	# Chứng từ trên phiếu chi in số tài khoản của khách: người chỉ xem không mở được.
+	ma_pc = frappe.db.get_value(HT_DT, ho_so, "phieu_chi") if not chi_doc else None
 	if ma_pc:
 		cho_phep.append({"attached_to_doctype": HT_PE, "attached_to_name": ma_pc})
 
@@ -1012,13 +1015,13 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 
 	from vagabond.hoan_tien import _ma_doc_cong_ty, _che_doc
 	loc = {"name": ["in", _ma_doc_cong_ty(cong_ty) or [""]]} if chi_doc else {}
-	tt = str(trang_thai or "").strip()
-	if tt and tt in TT_PHIEU:
-		loc["trang_thai"] = tt
+	tt = tri_sach(trang_thai, TT_PHIEU)
+	if tt:
+		loc["trang_thai"] = dieu_kien(tt)
 	# v583: tìm theo từng từ, bỏ dấu, bỏ dấu câu, một nguồn ở tim_kiem.py.
 	from vagabond import tim_kiem
 
-	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk")] if chi_doc else TRUONG_TIM_PHIEU)
+	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk", "sdt", "ma_gd")] if chi_doc else TRUONG_TIM_PHIEU)
 
 	truong = ["name", "loai_hoan", "hoa_don", "ma_don_pancake", "diem_ban",
 		"so_tien",
@@ -1112,26 +1115,25 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	if chi_doc:
 		for d in dong:
 			_che_doc(d)
-			for cot in ("unc", "bang_chung"):
-				for tep in d.get(cot) or []:
-					tep["url"] = ""  # Màn lấy ruột qua tai_tep, không dùng URL riêng.
+			d["chi_doc"], d["so_unc"], d["unc"] = 1, len(d.get("unc") or []), []
+			for tep in d.get("bang_chung") or []:
+				tep["url"] = ""  # Màn lấy ruột qua tai_tep, không dùng URL riêng.
 	dm = str(diem or "").strip().upper()
 	lo = str(loai or "").strip()
-	hop = lambda r: ((not dm or r["diem_ban"] == dm)
-		and (not lo or r["loai"] == lo))
+	hop = lambda r: khop_loc(dm, r["diem_ban"]) and khop_loc(lo, r["loai"])
 
 	ten_diem = _ten_diem()
 	dem_diem, dem_loai, dem_tt = {}, {}, {}
 	for r in dong:
 		# Mỗi họ chip đếm trên tập đã lọc bởi HAI họ kia.
-		if (not lo or r["loai"] == lo):
+		if khop_loc(lo, r["loai"]):
 			dem_diem[r["diem_ban"]] = dem_diem.get(r["diem_ban"], 0) + 1
-		if (not dm or r["diem_ban"] == dm):
+		if khop_loc(dm, r["diem_ban"]):
 			dem_loai[r["loai"]] = dem_loai.get(r["loai"], 0) + 1
 		if hop(r):
 			dem_tt[r["trang_thai"]] = dem_tt.get(r["trang_thai"], 0) + 1
-	dem_diem["tat_ca"] = len([r for r in dong if (not lo or r["loai"] == lo)])
-	dem_loai["tat_ca"] = len([r for r in dong if (not dm or r["diem_ban"] == dm)])
+	dem_diem["tat_ca"] = len([r for r in dong if khop_loc(lo, r["loai"])])
+	dem_loai["tat_ca"] = len([r for r in dong if khop_loc(dm, r["diem_ban"])])
 	dem_tt["tat_ca"] = len([r for r in dong if hop(r)])
 
 	ra = [r for r in dong if hop(r)]

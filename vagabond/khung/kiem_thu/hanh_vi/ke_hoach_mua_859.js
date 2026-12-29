@@ -30,6 +30,7 @@ var g = {
   window: { innerWidth: 390 }, Math: Math, Number: Number, String: String, Object: Object, isNaN: isNaN
 };
 vm.createContext(g);
+require('./loc_gon_that.js')(g);
 var NEN = require('fs').readFileSync(require('path').resolve(__dirname, '../../../public/js/bep/00-nen.js'), 'utf8');
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 ['khmGiuSua', 'khmSoMua', 'khmTien', 'khmSeMua', 'khmDonViMua', 'khmChip', 'khmKhoaLoc', 'khmDsLoc', 'khmLoc', 'khmDocSo', 'khmSt', 'khmChips',

@@ -65,7 +65,15 @@ def viec_ca(xong, tong):
 		"mo": "NSCV", "mau": "g" if x == t else "y"}
 
 
-def bo_phan(so_lieu, viec_ca_hom_nay=None):
+def kiem_banh(kq, hom_nay):
+	"""THUẦN: dòng Kiểm bánh cuối ngày từ kiem_cuoi_ngay.tong_quan(). Không có bảng nào thì None, bỏ dòng."""
+	if not kq:
+		return None
+	return {"ma": "kiem_banh", "ten": "Kiểm bánh cuối ngày " + ("hôm nay" if kq.get("ngay") == str(hom_nay) else "hôm qua")
+		+ ": " + kq["chi_tiet"], "so": kq["so"], "chu": kq["chu"], "mo": "KBD", "mau": kq["mau"]}
+
+
+def bo_phan(so_lieu, viec_ca_hom_nay=None, kiem_banh_ngay=None):
 	"""THUẦN: dựng các thẻ bộ phận.
 
 	so_lieu: {ma chỉ số: số hoặc None (không đọc được)}. Mã thiếu trong so_lieu nghĩa là người
@@ -80,6 +88,8 @@ def bo_phan(so_lieu, viec_ca_hom_nay=None):
 			n = _so(so_lieu.get(ma))
 			dong.append({"ma": ma, "ten": ten, "so": n, "chu": "Chưa đọc được" if n is None else str(n),
 				"mo": mo, "mau": mau_chi_so(n, vang, do)})
+		if ma_bp == "sales" and kiem_banh_ngay is not None:
+			dong.append(kiem_banh_ngay)
 		if ma_bp == "nhan_su" and viec_ca_hom_nay is not None:
 			dong.append(viec_ca_hom_nay)
 		if not dong:

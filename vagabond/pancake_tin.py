@@ -52,6 +52,10 @@ class LoiMang(LoiPancakeTin):
 	"""Mất phản hồi: không biết Pancake đã nhận yêu cầu chưa."""
 
 
+class LoiMayChu(LoiPancakeTin):
+	"""Lệnh gửi (POST) đã tới máy chủ Pancake mà máy chủ trả lỗi hoặc trả lạ: có thể tin đã đi."""
+
+
 def _goi(phuong_thuc, duong, tok, params=None, than=None, phien="v1", tep=None):
 	import requests
 
@@ -71,6 +75,8 @@ def _goi(phuong_thuc, duong, tok, params=None, than=None, phien="v1", tep=None):
 		j = {}
 	loi = P.loi_pancake(r.status_code, j)
 	if loi:
+		if phuong_thuc == "POST" and (r.status_code >= 500 or r.status_code == 408 or 200 < r.status_code < 400):
+			raise LoiMayChu(loi)
 		raise (LoiTuChoi if P.tu_choi_rieng(r.status_code, j) else LoiPancakeTin)(loi)
 	return j
 

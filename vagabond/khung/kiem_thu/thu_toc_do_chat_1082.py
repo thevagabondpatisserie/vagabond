@@ -122,7 +122,7 @@ def _nhip():
 	with Moi(Kho()) as hk, um.patch.object(frappe, "cache", lambda: nho, create=True), \
 			um.patch.object(frappe, "publish_realtime", lambda *a, **k: None, create=True), \
 			um.patch.object(pancake_tin, "nhac_quet", lambda: None):
-		la("chưa có gì", hk.nhip(), {"n": ""})
+		la("chưa có gì", hk.nhip()["n"], "")
 		with um.patch.object(frappe, "db", db):
 			hk.bao_man("HT-1", sau_commit=True)
 			la("chưa ghi xong: mã chưa đổi", nho.o, {})
@@ -146,7 +146,7 @@ def _man():
 	js = r"""
 const fs=require('fs'),vm=require('vm');const s=fs.readFileSync('vagabond/public/js/bep/97-hop-thu.js','utf8');
 const cat=(t,d)=>{const i=s.indexOf('\n'+d+t);return s.slice(i+1,d==='var '?s.indexOf('\n',i+1)+1:s.indexOf('\n}\n',i)+3)};
-let hen=[],ma='a',goi=0,hong=0;const c={HTK_M:'m.',document:{hidden:false},setTimeout:(f,ms)=>{hen.push({f,ms});return hen.length},clearTimeout:i=>{if(hen[i-1])hen[i-1].f=null},
+let hen=[],ma='a',goi=0,hong=0;const c={HTK_M:'m.',document:{hidden:false},setTimeout:(f,ms)=>{hen.push({f,ms});return hen.length},clearTimeout:i=>{if(hen[i-1])hen[i-1].f=null},tinBat:()=>false,tinCoMoi:()=>false,
  api:async t=>{goi++;if(hong)throw 1;return {n:ma}}};vm.createContext(c);
 vm.runInContext(cat('HTK_NHIP','var ')+cat('htkHen(','function ')+cat('htkNhipChay(','function '),c);
 const xa=async()=>{for(let i=0;i<8;i++)await new Promise(r=>setImmediate(r))};

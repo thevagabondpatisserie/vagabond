@@ -219,7 +219,7 @@ def phhuy():
         for x in ('A','B'):
             _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
             _chi_mua_fixture('Sales Invoice',tag+x,company=tag+x,posting_date=frappe.utils.nowdate(),docstatus=0,grand_total=100)
-            _chi_mua_fixture(ht.DT,tag+x,hoa_don=tag+x,so_tien=100,trang_thai='Cho chi',loai_hoan='Tra hang',so_tk='TK-GIA-THU',diem_ban='')
+            _chi_mua_fixture(ht.DT,tag+x,hoa_don=tag+x,so_tien=100,trang_thai='Cho chi',loai_hoan='Tra hang',so_tk='TK-GIA-THU',sdt='0900000009',diem_ban='')
         before={x:frappe.db.get_value(ht.DT,tag+x,'diem_ban') for x in ('A','B')}
         sql_list=frappe.db.sql_list
         def rieng(query,*args,**kw):
@@ -229,6 +229,8 @@ def phhuy():
         with _policy(w,['PHHUY'],scope=['PHHUY']),_dem(),_chi_mua_doc_rieng({ht.DT:[tag+'A',tag+'B'],'Sales Invoice':[tag+'A',tag+'B']}),patch.object(ncc,'_cong_ty_doc',return_value=tag+'A'),patch.object(frappe.db,'sql_list',side_effect=rieng),patch.object(dh,'diem_cua_phieu',return_value='DIEM-THU'):
             got=dh.ds_phieu();nen.la('chỉ phiếu đúng công ty',[r['name'] for r in got['dong']],[tag+'A'])
             nen.la('che số tài khoản',got['dong'][0]['so_tk'],'')
+            nen.dung('không lộ số khách','0900000009' not in frappe.as_json(got))
+            nen.la('không dò được theo số điện thoại',dh.ds_phieu(tim='0900000009')['dong'],[])
             nen.la('Excel chỉ một phiếu',dh.xuat_excel_phieu()['tong_dong'],1)
             _chi_mua_chan(dh.tai_tep,tag+'B','F-THU')
             _chi_mua_chan(ht.hoan_thanh,tag+'A')
