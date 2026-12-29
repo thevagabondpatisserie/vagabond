@@ -47,6 +47,13 @@ def _chi_mua_dem():
     nen.la('không đổi vai và profile', _vai_toan_bo(), vai)
 
 
+def _cot_that(dt, kw):
+    if isinstance(kw.get('fields'), (list, tuple)):
+        meta = frappe.get_meta(dt)
+        kw['fields'] = [f for f in kw['fields'] if not f.startswith(('custom_', 'vgb_')) or meta.has_field(f)]
+    return kw
+
+
 @contextmanager
 def _chi_mua_doc_rieng(tap):
     """Giữ SQL thật của bảng thử, không để helper đọc bản ghi ngoài fixture.
@@ -60,6 +67,10 @@ def _chi_mua_doc_rieng(tap):
         if dt not in tap:
             return []
         kw = dict(kw)
+        if isinstance(kw.get('filters'), list):
+            # Có chữ tìm thì sản phẩm gửi bộ lọc dạng danh sách: thêm một điều kiện, giữ mọi điều kiện cũ.
+            kw['filters'] = [*kw['filters'], ['name', 'in', list(tap[dt]) or ['KHONG-CO-BAN-GHI-THU']]]
+            return doc(dt, *args, **_cot_that(dt, kw))
         loc = dict(kw.get('filters') or {})
         # Nếu sản phẩm đã lọc name thì giao hai tập, không ghi đè điều kiện.
         ten = list(tap[dt])
@@ -74,10 +85,7 @@ def _chi_mua_doc_rieng(tap):
             raise AssertionError('Bộ lọc tên chưa được fixture hỗ trợ: ' + str(cu))
         loc['name'] = ['in', ten or ['KHONG-CO-BAN-GHI-THU']]
         kw['filters'] = loc
-        if isinstance(kw.get('fields'), (list, tuple)):
-            meta = frappe.get_meta(dt)
-            kw['fields'] = [f for f in kw['fields'] if not f.startswith(('custom_', 'vgb_')) or meta.has_field(f)]
-        return doc(dt, *args, **kw)
+        return doc(dt, *args, **_cot_that(dt, kw))
 
     with patch.object(frappe, 'get_all', side_effect=rieng):
         yield
