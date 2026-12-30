@@ -4754,6 +4754,7 @@ Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lư
 | Bánh tặng (xanh) | Không bỏ hoá đơn vào hộp |
 | Ghi chú cỡ (đỏ) | Ghi chú ghi cỡ khác với bánh trên đơn |
 | Cho bánh | Lời chúc ghi cho bánh không còn trên đơn |
+| Áp cho | Mấy cái cùng một nội dung bên dưới, ví dụ 5 cái giống nhau |
 | Đồ kèm | Mỗi món một dòng, số lượng ở cuối dòng |
 
 **Lưu ý**

@@ -32548,7 +32548,7 @@ function vdGcKem(chip, ds, gon) {
 /* Phần của một chiếc bánh. ten: ghi tên bánh đứng đầu khi ghi chú không nằm ngay dưới đúng bánh đó. */
 function vdGcBanh(b, gon, ten) {
   var tb = [b.ten, b.co].filter(Boolean).join(' ');
-  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') +
+  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') + (b.sl > 1 ? vdGcHang('ghi', 'Áp cho', vdSl(b.sl) + ' giống nhau', '', 1) : '') +
     (b.mau ? vdGcHang('ghi', 'Màu bánh', b.mau, gon, 1) : '') +
     (b.chuc ? vdGcHang('chuc', 'Lời chúc', b.chuc, gon && 3, 1) : '') + (b.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : '') +
     (b.thiep || []).map(function (t) {
@@ -33409,7 +33409,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1265';
+var APPVER = '1268';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87932,7 +87932,7 @@ function sddMonThe(r) {
   var cua = function (i) { return ds.filter(function (b) { return b.o === i; }); }, thay = hien.map(function (x) { return x.i; });
   /* Đơn 20 chiếc, 20 lời chúc: thẻ chỉ hiện hai phần đầu của mỗi bánh, còn lại đếm số, để nút việc không bị đẩy đi xa. */
   var gon = function (ds, ten) {
-    return ds.slice(0, 2).map(function (b) { return vdGcBanh(b, 2, ten); }).join('') + (ds.length > 2 ? '<div data-sddgcthem style="font-size:13.5px;color:#475467;margin-top:5px">và ghi chú của ' + (ds.length - 2) + ' chiếc nữa, bấm để xem đủ</div>' : '');
+    return ds.slice(0, 2).map(function (b) { return vdGcBanh(b, 2, ten); }).join('') + (ds.length > 2 ? '<div data-sddgcthem style="font-size:13.5px;color:#475467;margin-top:5px">và ghi chú của ' + ds.slice(2).reduce(function (n, b) { return n + (b.sl || 1); }, 0) + ' chiếc nữa, bấm để xem đủ</div>' : '');
   };
   return vdGcDau(gc) + (mon.length ? '' : '<div style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:6px">' + anhMon(r.anh) + '<span style="font-size:14px;color:#1d2939">Chưa có món</span></div>') +
     hien.map(function (x, k) {
