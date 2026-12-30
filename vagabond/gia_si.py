@@ -1055,8 +1055,10 @@ def trang_bang_gia(ma):
 	dk = frappe.db.get_value(DT_DK, {"ma_xem": ma}, ["name", "ten_quan"], as_dict=True)
 	if not dk:
 		return None
+	from vagabond import si_phi_giao
+
 	b = bang_cong_khai()
-	return {"ten_quan": dk.ten_quan, "bang": b}
+	return {"ten_quan": dk.ten_quan, "bang": b, "phi_nguong": si_phi_giao.nguong()}
 
 
 def _co_quyen_xem_hd():

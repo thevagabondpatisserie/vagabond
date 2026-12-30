@@ -304,6 +304,7 @@ def _doc_si(tu, den, ca_qua_han=False):
 		# Chữ Công nợ và nút Chốt ngày giao trên thẻ đọc hai cờ này.
 		ra[-1]["cong_no"] = 0 if r.get("tra_truoc") else 1
 		ra[-1]["cho_xep"] = 1 if r.get("lich") == "cho_xep" and r.get("trang_thai") == "cho_giao" else 0
+		ra[-1]["cho_phi"] = 1 if r.get("phi_tt") == "chua_ro" and r.get("trang_thai") in ("cho_tt", "cho_giao") else 0
 		ra[-1]["phan_cong"] = 1 if can_van_don(r.get("lich"), r.get("trang_thai")) else 0
 	# Hoá đơn xuất lúc bánh rời kho, vận đơn huỷ sau đó: bánh chưa tới quán, còn phải phân công lại.
 	con = chua_toi([r["mo"] for r in ra if r["tt"] == "da_giao"])

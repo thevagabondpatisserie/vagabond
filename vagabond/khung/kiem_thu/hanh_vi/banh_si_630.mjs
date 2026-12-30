@@ -73,7 +73,7 @@ async function moi(toi) {
   ND.nhan = {}; ND.daTai = true; ND.xemThu = false;
   Object.assign(SI.oPh, {phuong: '', phTim: '', phMo: false, goc: null}); SI.cauHinh = {};
   Object.assign(SI, {giao: {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''}, man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
-    trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
+    phi: {khoa: '', so: null, dang: false}, trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
   SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''};
   SI.the = 'dk';
   SI.dn = {mo: false, sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0};
@@ -488,6 +488,72 @@ await ca('v1188 địa chỉ cũ không tách được phường: giữ nguyên 
   TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110011', trang_thai: 'cho_giao', dong: []};
   mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho();
   la('gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1].du_lieu.giao.dia_chi, '5 Đường Cũ, Phường 5, Quận 7');
+});
+
+const PHI = 'vagabond.si_phi_giao.bao_phi';
+const oPhi = () => { const n = tim(ve(), co('data-si-phi')); return n.length ? [n[0].props['data-si-phi'], chu(n[0])] : null; };
+const tam = () => chu(mot(ve(), co('data-si-tam'), 'tạm tính'));
+async function chayHen() { await cho(); for (const h of HEN.filter(x => x.ms === 700 && !x.huy && !x.xong)) { h.xong = true; await h.f(); } await cho(); }
+const goSl = v => mot(ve(), co('data-si-sl', 'BANU00001'), 'ô số').props.onInput({target: {value: String(v)}});
+const bamGui = async () => { mot(ve(), co('data-si-gui'), 'gửi').props.onClick(); await cho(); await cho(); await cho(); };
+
+await ca('v1255 phí giao: dưới 3 triệu cộng phí vào tạm tính và nói còn thiếu bao nhiêu; đủ đúng 3 triệu là miễn phí, không hỏi hãng', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000, mon: [{ma: 'BANU00001', ten: 'Croissant bơ', gia: 30000, anh: '', dvt: 'Cái', nhom: 'Bánh mì'}]}));
+  TRA[PHI] = {ok: 1, phi: 45000};
+  la('chưa chọn món: chưa có dòng phí, có câu điều khoản', [oPhi(), chu(mot(ve(), co('data-si-dieu-khoan'), 'điều khoản'))], [null, 'Đơn từ 3.000.000 đ được miễn phí giao hàng. Đơn dưới mức này tính phí giao theo quãng đường.']);
+  goSl(99);
+  la('đang tính', oPhi(), ['dang', 'Phí giaoĐang tính...']);
+  await chayHen();
+  la('hỏi đúng nơi giao, ngày', VET.filter(v => v[0] === PHI).map(v => v[1]), [{giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111'}, ngay: '2026-11-05'}]);
+  la('có phí', [oPhi(), tam()], [['co_phi', 'Phí giao45.000 đ'], '3.015.000 đ']);
+  la('còn thiếu', chu(mot(ve(), co('data-si-dieu-khoan'), 'điều khoản')), 'Đặt thêm 30.000 đ để được miễn phí giao hàng (đơn từ 3.000.000 đ).');
+  goSl(50); await chayHen();
+  la('đổi số lượng không hỏi lại hãng', [VET.filter(v => v[0] === PHI).length, tam()], [1, '1.545.000 đ']);
+  goSl(100); await chayHen();
+  la('đủ đúng 3 triệu', [oPhi(), tam(), tim(ve(), co('data-si-dieu-khoan')).length, VET.filter(v => v[0] === PHI).length], [['mien_phi', 'Phí giaoMiễn phí'], '3.000.000 đ', 0, 1]);
+});
+
+await ca('v1255 gửi đơn kèm số phí đang thấy; máy chủ tính ra số khác thì chưa có đơn, trang hiện số mới, bấm lại cùng mã lần gửi', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  TRA[PHI] = {ok: 1, phi: 45000};
+  goSl(10); await chayHen();
+  TRA['vagabond.banh_si.dat'] = {ok: 0, ly_do: 'phi_doi', phi: 52000};
+  await bamGui();
+  la('ở lại màn đặt, hiện số mới', [SI.man, oPhi(), tam()], ['dat', ['co_phi', 'Phí giao52.000 đ'], '332.000 đ']);
+  dung('nói rõ', chu(mot(ve(), co('data-si-loi'), 'lỗi')).includes('52.000 đ'));
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110001', ngay: '2026-11-05', trang_thai: 'cho_giao', tra_truoc: 0, tong: 332000, chua_vat: 307407, vat: 24593, phi_giao: 52000, phi_tt: 'co_phi', dong: [{ma: 'BANU00001', ten: 'Croissant bơ', sl: 10, tien: 280000}]};
+  await bamGui();
+  const g = VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1]);
+  la('hai lần gửi', g.map(x => [x.du_lieu.phi_giao, x.ma_lan_gui]), [[45000, g[0].ma_lan_gui], [52000, g[0].ma_lan_gui]]);
+  la('màn kết quả có dòng phí', chu(mot(ve(), co('data-si-kq-phi'), 'phí')), 'Phí giao52.000 đ');
+  dung('nhãn chưa VAT nói gồm phí', chu(ve()).includes('Tiền hàng và phí giao chưa VAT'));
+});
+
+await ca('v1255 bấm gửi khi phí chưa hiện: chờ phí, cho quán xem rồi mới gửi; hãng không báo được thì gửi luôn, ghi Sales báo phí', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  TRA[PHI] = {ok: 1, phi: 45000}; TRA['vagabond.banh_si.dat'] = {ok: 0};
+  goSl(10); await bamGui();
+  la('chưa gửi', [VET.filter(v => v[0] === 'vagabond.banh_si.dat').length, oPhi()[0]], [0, 'co_phi']);
+  dung('mời xem lại tổng', SI.loi.includes('45.000 đ'));
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  TRA[PHI] = () => { throw new Error('mất mạng'); }; TRA['vagabond.banh_si.dat'] = {ok: 0};
+  goSl(10); await bamGui();
+  la('vẫn gửi, phí rỗng', VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1].du_lieu.phi_giao), [null]);
+  la('chữ', oPhi(), ['chua_ro', 'Phí giaoSales báo phí sau']);
+});
+
+await ca('v1255 đổi địa chỉ, đổi ngày thì tính lại phí; câu trả lời cũ về muộn không đè', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  const cho2 = [];
+  TRA[PHI] = () => new Promise(r => cho2.push(r));
+  goSl(10); await cho(); HEN.filter(x => x.ms === 700).pop().f();
+  SI.giao.dia_chi = '99 Đường Khác, Phường Hai'; await cho(); HEN.filter(x => x.ms === 700).pop().f();
+  la('hai lượt hỏi', cho2.length, 2);
+  cho2[1]({ok: 1, phi: 80000}); await cho();
+  cho2[0]({ok: 1, phi: 20000}); await cho();
+  la('giữ phí của địa chỉ mới', oPhi(), ['co_phi', 'Phí giao80.000 đ']);
+  SI.ngay = '2026-11-06'; la('đổi ngày: tính lại', oPhi()[0], 'dang');
+  SI.giao.dia_chi = ''; la('xoá địa chỉ', oPhi(), ['cho_dia_chi', 'Phí giaoĐiền địa chỉ để xem phí']);
 });
 
 await ca('v1188 mọi màn sỉ dùng chân trang của trang đặt bánh, không còn dòng Về trang đặt bánh', async () => {

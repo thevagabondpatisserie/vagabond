@@ -129,15 +129,31 @@ def giao_cua_don(khach, du_lieu):
 	return {k: g.get(k) or "" for k in O_GIAO}
 
 
+def _dong_trong_so(khach, dia_chi, them=()):
+	"""Dòng trong Sổ địa chỉ của quán cùng địa chỉ này, không có thì None. Một nơi so cho lưu và báo phí."""
+	from vagabond.so_dia_chi import DT_DC, khoa_dia_chi
+
+	k = khoa_dia_chi(dia_chi)
+	return next((x for x in frappe.get_all(DT_DC, filters={"khach": khach}, fields=["name", "dia_chi"] + list(them),
+		limit_page_length=0) if khoa_dia_chi(x.dia_chi) == k), None)
+
+
+def noi_bao_phi(khach, giao):
+	"""{dia_chi, lat, lng} để hỏi phí giao: địa chỉ đã có trong sổ thì kèm toạ độ đã lưu."""
+	dc = (giao or {}).get("dia_chi") or ""
+	if not dc:
+		return {}
+	cu = {} if flt(giao.get("lat")) else (_dong_trong_so(khach, dc, ("lat", "lng")) or {})
+	return {"dia_chi": dc, "lat": flt(giao.get("lat") or cu.get("lat")), "lng": flt(giao.get("lng") or cu.get("lng"))}
+
+
 def nho_dia_chi(khach, giao):
 	"""Nơi giao quán vừa điền thành địa chỉ mặc định, lần đặt sau tự điền. Trả dòng trong sổ."""
-	from vagabond.so_dia_chi import DT_DC, khoa_dia_chi, tach_phuong
+	from vagabond.so_dia_chi import DT_DC, tach_phuong
 
 	if not (giao or {}).get("dia_chi"):
 		return {}
-	k = khoa_dia_chi(giao["dia_chi"])
-	cu = next((x for x in frappe.get_all(DT_DC, filters={"khach": khach}, fields=["name", "dia_chi"],
-		limit_page_length=0) if khoa_dia_chi(x.dia_chi) == k), None)
+	cu = _dong_trong_so(khach, giao["dia_chi"])
 	if cu:
 		d = frappe.get_doc(DT_DC, cu.name)
 	else:
@@ -289,6 +305,8 @@ def dat_dia_chi(name, ma_dia_chi):
 		frappe.db.set_value(VD, vd.name, dict(_o_noi_giao(t["ma_khach"], giao, dl), ghi_chu=_ghi_chu(t, giao)))
 		if vd.booking_id:
 			nhac = "Đã gọi xe %s tới địa chỉ cũ, sửa điểm giao trên ứng dụng của hãng." % (vd.kenh or "")
+	if t["phi_tt"] in ("co_phi", "chua_ro") and t["trang_thai"] != "da_giao":
+		nhac = (nhac + " " if nhac else "") + "Phí giao chưa đổi theo địa chỉ mới, bấm Phí giao để tra lại."
 	frappe.db.commit()
 	return {"ok": 1, "nhac": nhac}
 

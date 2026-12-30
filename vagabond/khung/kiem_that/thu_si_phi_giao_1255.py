@@ -1,0 +1,136 @@
+"""v1255 ca TÍCH HỢP: phí giao đơn sỉ dưới 3 triệu đi từ lúc quán đặt tới hoá đơn và sổ cái.
+
+Khách, món, đơn, địa chỉ, tiền đều GIẢ, dựng qua đúng cửa của app; mọi thứ lùi về điểm lưu. Chỉ giả
+phiên đăng nhập của khách, tin Zalo và câu trả lời của hãng giao. Đường ghi sổ không đổi: người bán vẫn
+bấm Giao hàng và xuất hoá đơn; ca đối chiếu số tiền, chiều Nợ Có và tài khoản (H10.5).
+"""
+
+from unittest import mock
+
+import frappe
+from frappe.utils import add_days, flt, today
+
+from vagabond import banh_si as bs, giao_hang, si_phi_giao as sp, si_van_don as sv
+from vagabond.khung.kiem_that.nen import _DA_TAO, _mot, ca, dung, khong_nem, la, singles_rieng
+from vagabond.khung.kiem_that.thu_banh_si_630 import _chot, _dong_giu, _lap, _nen
+from vagabond.khung.kiem_that.thu_si_van_don_1102 import _ds, _la_nguoi, _nem
+from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _nguoi
+from vagabond.phi_giao import MA_PHI_GIAO
+
+GIAO = {"dia_chi": "12 Đường Thử, Phường Mẫu"}
+
+
+def _dat(kh, ma, sl, lan, phi_hang, **them):
+	"""Quán bấm Gửi đơn. phi_hang: số hãng báo, None là hãng hỏng. Trả (kết quả, phiếu đặt, số lần hỏi hãng)."""
+	hoi = []
+
+	def bao(**k):
+		hoi.append(k)
+		return {"ok": 1, "total_fee": phi_hang, "km_thang": 9} if phi_hang else {"ok": 0, "ly_do": "loi_thu"}
+
+	du = dict({"ngay": str(add_days(today(), 3)), "dong": [{"ma": ma, "sl": sl}], "giao": GIAO}, **them)
+	with mock.patch.object(bs, "_khach_phien", lambda: (kh, "")), mock.patch.object(bs, "_bao_don_moi", lambda *a: None), \
+			mock.patch.object(giao_hang, "phi_giao", bao), mock.patch.object(sp, "nguong", lambda: 3000000):
+		r = khong_nem("quán đặt", lambda: bs.dat(du, "12551255-1111-4111-8111-%012d" % lan)) or {}
+	if not r.get("ma"):
+		return r, None, hoi
+	so = frappe.get_doc("Sales Order", frappe.db.get_value("Sales Order", {"vgb_si_ma": r["ma"]}, "name"))
+	_DA_TAO.append(("Sales Order", so.name))
+	return r, so, hoi
+
+
+def _tong(so):
+	return flt(so.rounded_total) or flt(so.grand_total)
+
+
+@ca("v1255 thật: đơn công nợ dưới mức: phí thành một dòng, vận đơn và giữ chỗ chỉ có bánh; hoá đơn, Nợ 131, Có doanh thu và thuế gồm đúng phí; đủ mức thì không có dòng phí")
+def _cong_no():
+	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1255 A")
+	r, so, hoi = _dat(kh, ma, 3, 1, 45000, phi_giao=30000)
+	la("phí khác số quán thấy: chưa có đơn nào", (r, so, frappe.db.count("Sales Order", {"customer": kh.name})), ({"ok": 0, "ly_do": "phi_doi", "phi": 45000}, None, 0))
+	r, so, hoi = _dat(kh, ma, 3, 1, 45000, phi_giao=45000)
+	if not so:
+		return
+	la("dòng phiếu đặt", [(d.item_code, flt(d.qty), flt(d.rate)) for d in so.items], [(ma, 3.0, 27000.0), (MA_PHI_GIAO, 1.0, 45000.0)])
+	la("tổng gồm phí, thuế nằm trong giá", (_tong(so), all(t.included_in_print_rate for t in so.taxes)), (126000.0, True))
+	la("kết quả cho quán", [r[k] for k in ("tong", "tien_hang", "phi_giao", "phi_tt", "so_cai")], [126000.0, 81000.0, 45000.0, "co_phi", 3])
+	la("danh sách món chỉ có bánh", [d["ma"] for d in r["dong"]], [ma])
+	_r, lai, hoi2 = _dat(kh, ma, 3, 1, 99000, phi_giao=99000)
+	la("bấm gửi lại: đúng đơn cũ, không hỏi hãng", (lai.name, len(hoi2)), (so.name, 0))
+	_chot(so)
+	v = _ds(so)
+	la("vận đơn chỉ có bánh, không thu hộ", ([m.ma_hang for m in frappe.get_all("Van Don Mon", filters={"parent": v[0].name}, fields=["ma_hang"])], flt(v[0].tien_thu_ho)), ([ma], 0.0))
+	la("giữ chỗ Bếp chỉ có bánh", _dong_giu(so, str(add_days(today(), 2))), [so.items[0].name])
+	g = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
+	if not g:
+		return
+	_DA_TAO.extend([("Delivery Note", g["phieu_giao"]), ("Sales Invoice", g["hoa_don"])])
+	la("kho chỉ trừ bánh", [(s.item_code, flt(s.actual_qty)) for s in frappe.get_all("Stock Ledger Entry", filters={"voucher_no": g["phieu_giao"], "is_cancelled": 0},
+		fields=["item_code", "actual_qty"])], [(ma, -3.0)])
+	si = frappe.get_doc("Sales Invoice", g["hoa_don"])
+	la("hoá đơn có dòng phí riêng", [(d.item_code, flt(d.qty), flt(d.rate)) for d in si.items], [(ma, 3.0, 27000.0), (MA_PHI_GIAO, 1.0, 45000.0)])
+	gl = frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0}, fields=["account", "party", "debit", "credit"])
+	la("Nợ phải thu đúng khách, đúng số", [(e.account, e.party, flt(e.debit)) for e in gl if flt(e.debit)], [(si.debit_to, kh.name, 126000.0)])
+	thue = {d.account_head for d in si.taxes}
+	co_thue = sum(flt(e.credit) for e in gl if e.account in thue)
+	co_dt = [e for e in gl if flt(e.credit) and e.account not in thue]
+	la("Có thuế đúng số", co_thue, flt(si.total_taxes_and_charges))
+	la("Có doanh thu đúng phần còn lại", sum(flt(e.credit) for e in co_dt), 126000.0 - co_thue)
+	la("doanh thu vào tài khoản thu nhập", {frappe.db.get_value("Account", e.account, "root_type") for e in co_dt}, {"Income"})
+	la("gợi ý giá sỉ không lấy phí giao", [x.item_code for x in bs._lich_su_gia(kh.name)], [ma])
+	_nem("giao rồi không đổi phí", lambda: sp.dat_phi(so.name, 0), "không đổi phí giao")
+	_r, du, hoi = _dat(kh, ma, 112, 2, 45000, phi_giao=None)
+	la("đủ mức: không dòng phí, không hỏi hãng", ([d.item_code for d in du.items], _r["phi_tt"], _tong(du), hoi), ([ma], "mien_phi", 3024000.0, []))
+
+
+@ca("v1255 thật: hãng không báo được thì đơn vẫn nhận, Sales điền, đổi, bỏ phí; mã QR và tổng theo số mới; đơn đặt trước luật này giữ nguyên")
+def _sales():
+	cty, ma, kho, kh = _nen(0, "Khách sỉ kiểm 1255 B")
+	r, so, _h = _dat(kh, ma, 3, 3, None, phi_giao=None)
+	if not so:
+		return
+	la("nhận đơn, chưa rõ phí", (r["phi_tt"], r["tong"], (r.get("qr") or {}).get("so_tien")), ("chua_ro", 81000.0, 81000.0))
+	sales, bep = _nguoi("Sales User"), _nguoi("Manufacturing User")
+	_la_nguoi(bep, lambda: _nem("Bếp không điền phí", lambda: sp.dat_phi(so.name, 45000), "Sales"))
+	for phi, tong in ((45000, 126000.0), (60000, 141000.0), (0, 81000.0), ("45.000", 126000.0)):
+		_la_nguoi(sales, lambda: khong_nem("đổi phí %s" % phi, lambda: sp.dat_phi(so.name, phi)))
+		so.reload()
+		x = bs.xem_don(so.name)
+		la("phí %s" % phi, (_tong(so), x["con_lai"], x["qr"]["so_tien"], len(so.items), x["phi_tt"]), (tong, tong, tong, 2 if tong > 81000 else 1, "co_phi" if tong > 81000 else "mien_phi"))
+	la("bánh không đổi", [(d.item_code, flt(d.qty), flt(d.rate)) for d in so.items][0], (ma, 3.0, 27000.0))
+	la("không ghi sổ", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
+	_nem("số âm", lambda: sp.dat_phi(so.name, -1), "từ 0")
+	# Phiếu thu nháp của ca, không đụng bản đồ tài khoản nhận tiền của site.
+	pe = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer", "party": kh.name,
+		"paid_amount": 126000, "received_amount": 126000, "posting_date": today(), "reference_no": "KT1255-THU", "reference_date": today(),
+		"vgb_phieu_dat": so.name, "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0})})
+	pe.setup_party_account_field()
+	pe.set_missing_values()
+	pe.insert(ignore_permissions=True)
+	_DA_TAO.append((pe.doctype, pe.name))
+	la("tiền về đủ gồm phí", bs.tom_tat(so.name)["con_lai"], 0.0)
+	_nem("không hạ dưới số đã nhận", lambda: sp.dat_phi(so.name, 0), "đã chuyển")
+	kq = khong_nem("tăng phí sau khi có tiền", lambda: sp.dat_phi(so.name, 50000)) or {}
+	la("còn thiếu đúng phần tăng", (kq["don"]["trang_thai"], kq["don"]["con_lai"]), ("cho_tt", 5000.0))
+	dung("nhắc gửi lại mã QR", "5.000" in kq["nhac"])
+	cu = _lap(kh, ma, 2)
+	la("đơn trước luật: không có tình trạng phí", bs.tom_tat(cu.name)["phi_tt"], "")
+	_nem("đơn trước luật giữ nguyên", lambda: sp.dat_phi(cu.name, 45000), "giữ nguyên")
+
+
+@ca("v1255 thật: báo phí dùng toạ độ đã lưu trong sổ của quán; bản vá ghi sẵn 3.000.000, không đè số 0 người đã chọn")
+def _cai_dat():
+	from vagabond.patches import phi_giao_si_1255
+
+	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1255 C")
+	d = sv.nho_dia_chi(kh.name, GIAO)
+	d.db_set({"lat": 10.8, "lng": 106.7})
+	la("gõ khác dấu vẫn đúng dòng", sv.noi_bao_phi(kh.name, {"dia_chi": "12 duong thu, phuong mau"}), {"dia_chi": "12 duong thu, phuong mau", "lat": 10.8, "lng": 106.7})
+	la("địa chỉ mới chưa có toạ độ", sv.noi_bao_phi(kh.name, {"dia_chi": "99 Đường Khác"})["lat"], 0.0)
+	with singles_rieng("Vagabond Settings"):
+		la("chưa lưu", (sp._doc_o(), sp.nguong()), (None, 3000000))
+		phi_giao_si_1255.execute()
+		la("bản vá ghi sẵn", (sp._doc_o(), sp.nguong()), ("3000000", 3000000))
+		frappe.db.set_single_value("Vagabond Settings", sp.O_CAI_DAT, 0)
+		phi_giao_si_1255.execute()
+		la("số 0 giữ nguyên: mọi đơn miễn phí", sp.nguong(), 0)

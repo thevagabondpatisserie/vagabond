@@ -1169,6 +1169,9 @@ CUA_NGO = {
 	# v1102: lap (lập hoặc mở lại vận đơn của đơn sỉ), dat_dia_chi (chọn nơi giao từ sổ địa chỉ của
 	# đúng quán). Cả hai kiểm QUYEN_SALES_SI ở máy chủ, khoá phiếu đặt trước khi đọc.
 	"si_van_don.py": ["lap", "dat_dia_chi"],
+	# v1255 phí giao đơn sỉ: bao_phi mở cho khách sỉ (kiểm phiên khách, trần lượt, chỉ trả số phí); goi_y và
+	# dat_phi kiểm QUYEN_SALES_SI, dat_phi khoá phiếu đặt trước khi đọc.
+	"si_phi_giao.py": ["bao_phi", "goi_y", "dat_phi"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
 	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
 	# v1128 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.

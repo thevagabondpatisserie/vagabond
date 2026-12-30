@@ -10969,6 +10969,56 @@
     "nhom": "banh_si",
     "mac_dinh": "Tóm tắt đơn"
   },
+  "bsi1255_phi_giao": {
+    "ten": "Bánh sỉ: Phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Phí giao"
+  },
+  "bsi1255_mien_phi": {
+    "ten": "Bánh sỉ: Miễn phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Miễn phí"
+  },
+  "bsi1255_dang_tinh": {
+    "ten": "Bánh sỉ: Đang tính phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Đang tính..."
+  },
+  "bsi1255_cho_dia_chi": {
+    "ten": "Bánh sỉ: Chưa có địa chỉ để tính phí",
+    "nhom": "banh_si",
+    "mac_dinh": "Điền địa chỉ để xem phí"
+  },
+  "bsi1255_sales_bao": {
+    "ten": "Bánh sỉ: Sales báo phí sau",
+    "nhom": "banh_si",
+    "mac_dinh": "Sales báo phí sau"
+  },
+  "bsi1255_con_thieu": {
+    "ten": "Bánh sỉ: Còn thiếu {thieu} để miễn phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Đặt thêm {thieu} để được miễn phí giao hàng (đơn từ {muc})."
+  },
+  "bsi1255_dieu_khoan": {
+    "ten": "Bánh sỉ: Điều khoản phí giao, mức {muc}",
+    "nhom": "banh_si",
+    "mac_dinh": "Đơn từ {muc} được miễn phí giao hàng. Đơn dưới mức này tính phí giao theo quãng đường."
+  },
+  "bsi1255_chua_vat": {
+    "ten": "Bánh sỉ: Tiền hàng và phí giao chưa VAT",
+    "nhom": "banh_si",
+    "mac_dinh": "Tiền hàng và phí giao chưa VAT"
+  },
+  "bsi1255_phi_moi": {
+    "ten": "Bánh sỉ: Phí giao của đơn là {phi}",
+    "nhom": "banh_si",
+    "mac_dinh": "Phí giao của đơn là {phi}. Quý khách vui lòng xem lại tổng tiền rồi bấm Gửi đơn."
+  },
+  "bsi1255_phi_chua_ro": {
+    "ten": "Bánh sỉ: Phí giao chưa báo được",
+    "nhom": "banh_si",
+    "mac_dinh": "Phí giao hiện chưa báo được. Quý khách bấm Gửi đơn lần nữa, Sales sẽ báo phí sau."
+  },
   "bsi1188_dia_chi_vd": {
     "ten": "Bánh sỉ: Số nhà, tên đường",
     "nhom": "banh_si",

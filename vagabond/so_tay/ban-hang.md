@@ -2801,7 +2801,7 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
+Từ khoá: bánh sỉ, phí giao đơn sỉ, miễn phí giao đơn sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2813,13 +2813,14 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 3. Mở Đơn hàng, chọn nguồn Sỉ (ô Đơn sỉ web mở sẵn bộ lọc này). Bấm một đơn, [[Chốt ngày giao]].
 4. Khách trả công nợ mà đơn ghi Chờ chuyển khoản: bấm [[Khách này trả công nợ]]. Mọi đơn đang chờ của khách đổi theo.
 5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
-6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
+6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]]. Đơn ghi chưa có phí giao: bấm [[Điền phí giao]].
 7. Bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
 8. Bấm [[Giao hàng và xuất hoá đơn]]. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
 - Quán điền nơi giao lúc đặt web, lần sau tự điền.
+- Tiền hàng từ 3.000.000 đ (gồm VAT) miễn phí giao. Dưới mức, hệ thống cộng phí theo quãng đường. Đơn đặt trước luật này giữ nguyên.
 - Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.

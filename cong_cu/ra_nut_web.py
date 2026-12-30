@@ -223,7 +223,7 @@ def dung_www(tep, hien):
 				c = c.replace('{%s}' % k, str(v))
 			return c
 		moi.globals['frappe'] = {'utils': {'formatdate': lambda ngay, khuon=None: ngay}}
-		mau.update(chu=chu, bang=BANG_GIA_SI, ten_quan='Café Thử Nghiệm', nut_zalo='Zalo', gia=lambda x: '{:,}'.format(x).replace(',', '.'))
+		mau.update(chu=chu, bang=BANG_GIA_SI, phi_nguong=3000000, ten_quan='Café Thử Nghiệm', nut_zalo='Zalo', gia=lambda x: '{:,}'.format(x).replace(',', '.'))
 	html = moi.from_string(s).render(**mau)
 	for sel in hien:
 		html = html.replace('id="%s" ' % sel[1:], 'id="%s" data-ra-hien ' % sel[1:])
@@ -300,7 +300,7 @@ def si_mau(**them):
 	gia = lambda ma, ten, muc: {'ma': ma, 'ten': ten, 'nhom': 'Bánh mặn', 'gia': muc[0][1], 'muc': muc, 'anh': '', 'dvt': 'Cái'}
 	don = lambda ma, **d: dict({'ma': ma, 'ngay': '2027-01-05', 'so_cai': 80, 'tong': 2560000, 'con_lai': 2560000, 'trang_thai': 'cho_giao',
 		'nhan': 'Chờ giao', 'lich_khach': 'chờ Sales chốt ngày', 'tra_truoc': 1}, **d)
-	return dict({'ok': 1, 'ten': 'Café Thử Nghiệm', 'cuoi_ky': 0, 'ky_no': 15, 'hom_nay': '2026-12-29', 'ngay_som': '2026-12-31', 'so_ngay': 2,
+	return dict({'ok': 1, 'ten': 'Café Thử Nghiệm', 'cuoi_ky': 0, 'ky_no': 15, 'phi_nguong': 3000000, 'hom_nay': '2026-12-29', 'ngay_som': '2026-12-31', 'so_ngay': 2,
 		'mon': [gia('A1', 'Croissant bơ Échiré', [[1, 32000], [50, 30000], [200, 28000]]), gia('A2', 'Kouign amann caramel muối biển Guérande', [[1, 42000]])],
 		'sap_giao': [don('SI-001', trang_thai='cho_tt', nhan='Chờ chuyển khoản'), don('SI-002', lich='cho_khach', ngay_muon='2027-01-05', ngay_xn='2027-01-06')],
 		'lich_su': [don('SI-000', trang_thai='da_giao', nhan='Đã giao')], 'don_truoc': {'ma': 'SI-000', 'ngay': '2026-12-20', 'dong': [{'ma': 'A1', 'sl': 50}], 'bo': 0},
@@ -309,8 +309,8 @@ def si_mau(**them):
 
 SI_NO = {'cuoi_ky': 1, 'sap_giao': [], 'no': {'tong': 5120000, 'han_gan': '2027-01-10', 'so_qua_han': 1,
 	'dong': [{'hoa_don': 'HD-0001', 'han': '2026-12-20', 'tien': 2560000}, {'hoa_don': 'HD-0002', 'han': '2027-01-10', 'tien': 2560000}]}}
-SI_KQ = {'ma': 'SI-003', 'ngay_muon': '2027-01-05', 'tra_truoc': 1, 'dong': [{'ten': 'Croissant bơ Échiré', 'sl': 60, 'tien': 1800000}], 'chua_vat': 1666667,
-	'vat': 133333, 'tong': 1800000, 'qr': {'anh': '', 'so_tien': 1800000, 'noi_dung': 'SI003', 'ngan_hang': 'Ngân hàng thử', 'stk': '0000000000', 'ten_tk': 'CONG TY THU'}}
+SI_KQ = {'ma': 'SI-003', 'ngay_muon': '2027-01-05', 'tra_truoc': 1, 'dong': [{'ten': 'Croissant bơ Échiré', 'sl': 60, 'tien': 1800000}], 'chua_vat': 1708333,
+	'vat': 136667, 'tong': 1845000, 'phi_tt': 'co_phi', 'phi_giao': 45000, 'qr': {'anh': '', 'so_tien': 1845000, 'noi_dung': 'SI003', 'ngan_hang': 'Ngân hàng thử', 'stk': '0000000000', 'ten_tk': 'CONG TY THU'}}
 BANG_GIA_SI = {'ap_tu': '01/01/2027', 'ba_muc': 1, 'cot': [[1, 49], [50, 199], [200, 0]], 'mon': [
 	{'ten': 'Croissant bơ Échiré', 'nhom': 'Bánh mặn', 'anh': '', 'gia': [32000, 30000, 28000]},
 	{'ten': 'Kouign amann caramel muối biển Guérande', 'nhom': 'Bánh khô', 'anh': '', 'gia': [42000, 40000, None]}]}
@@ -321,6 +321,7 @@ def mo_canh_si(page, url, con):
 	tra = {'toi': toi, 'san_sang': {'otp': 1, 'kenh_ma': {'zalo': 1, 'whatsapp': 1}}, 'gui_ma': {'ok': 1, 'song_giay': 300}, 'dang_ky': {'ok': 1, 'ma': 'X'}}
 	page.route('**/api/method/vagabond.banh_si.*', lambda r: r.fulfill(status=200, content_type='application/json',
 		body=json.dumps({'message': tra.get(r.request.url.split('?')[0].rsplit('.', 1)[-1], {'ok': 0})}, ensure_ascii=False)))
+	page.route('**/api/method/vagabond.si_phi_giao.bao_phi', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'message': {'ok': 1, 'phi': 45000}})))
 	page.goto(url + '/web_moi/banh-si', wait_until='networkidle')
 	if con in ('dang-nhap', 'ma'):
 		page.locator('[data-si-the=dn]').click()

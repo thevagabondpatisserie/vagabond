@@ -824,7 +824,9 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 	don = frappe.db.get_value(DT, ma_sua, "don_pancake") if ma_sua else ""
 	# Đơn mới: món quà Sales lỡ thêm tay đổi luôn sang 0 đ. Đơn đã lên thì khách có thể đã trả tiền, chỉ nhắc trên thẻ.
 	qua, doi, lai = (qua_tang_don.cho_the(p, don), [], []) if ma_sua else _doi_qua(p, khach)
-	return {"tong": diem_don.tong_sua(don, p), "qua_tang": qua, "qua_doi": doi, "qua_lai": lai, "mon": p["mon"], "loi": loi,
+	from vagabond import si_phi_giao
+
+	return {"tong": diem_don.tong_sua(don, p), "nhac_phi_si": "" if ma_sua else si_phi_giao.nhac_the(p), "qua_tang": qua, "qua_doi": doi, "qua_lai": lai, "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
 
