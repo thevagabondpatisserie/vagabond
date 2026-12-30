@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1258
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Madeleine: gửi link trả thẻ cho đơn
+- Khách trả công nợ hoặc phiếu đề nghị thanh toán bằng thẻ OnePay
+Sửa: Link trả thẻ chỉ nhận thẻ. Khách chọn Thẻ quốc tế hoặc Thẻ ATM nội địa, trang OnePay không còn mã QR riêng nên tiền chuyển khoản luôn về thẳng tài khoản tiệm. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Việc Sales / Quầy: Gửi khách link của đơn trong app, không tạo link trên trang quản lý OnePay. | Madeleine: gửi link trả thẻ cho đơn
+
 ## v1252
 - Giao brief thiết kế cho Designer
 - Nhận brief, nộp bản thiết kế

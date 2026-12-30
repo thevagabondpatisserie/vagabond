@@ -440,7 +440,9 @@ await ca('v1146 đơn khách lên qua form: chờ Sales xác nhận thì không 
   dung('đã xác nhận, mời trả', chu(b.goc).includes('đã xác nhận đơn') && !!theoId(b.goc, 'nut-chep'));
   la('mở sẵn chuyển khoản', [!!theoId(b.goc, 'bn-cach'), !!theoId(b.goc, 'nut-the')], [true, false]);
   tim(theoId(b.goc, 'bn-cach'), n => n.props['data-cach'] === 'the')[0].props.onClick(); await cho();
-  la('chọn thẻ', [!!theoId(b.goc, 'nut-the'), !!theoId(b.goc, 'nut-chep')], [true, false]);
+  la('chọn thẻ: hai loại thẻ', [!!theoId(b.goc, 'nut-the'), !!theoId(b.goc, 'nut-atm'), !!theoId(b.goc, 'nut-chep')], [true, true, false]);
+  for (const id of ['nut-the', 'nut-atm']) { theoId(b.goc, id).props.onClick(); await cho(); }
+  la('gửi đúng loại thẻ khách bấm', b.vet.filter(x => x[0] === 'vagabond.onepay.tao_gd').map(x => x[1].the), ['card', 'atm']);
   const t2 = await veBienNhan(bienNhan(ttCho()));
   la('đơn web thường không có ô chọn cách', !!theoId(t2.goc, 'bn-cach'), false);
 });

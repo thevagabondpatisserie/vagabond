@@ -483,6 +483,12 @@
 - Số tiền là thứ to nhất trên trang; đồng hồ đếm ngược chỉ nằm trong một khung nhỏ.
 - Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085` (khung và bench).
 
+## Link OnePay chỉ nhận thẻ (anh Việt 30/12/2026, v1258)
+- Trang OnePay để trống loại thẻ thì hiện cả mã VietQR riêng của OnePay. Khách chuyển khoản vào đó: tiệm mất phí, tiền về chậm, SePay không thấy.
+- Mọi link app tạo đều gửi cổng đúng một loại thẻ: quốc tế hoặc ATM nội địa, khách chọn trước khi sang OnePay. Một nguồn `onepay.card_list_cua`, `onepay.tham_so_tra` không bao giờ để trống. Chuyển khoản chỉ dùng mã QR SePay của đơn.
+- Link tạo tay trên trang quản lý OnePay nằm ngoài app, app không khoá được.
+- Ca chốt `thu_link_chi_the_1258`.
+
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
