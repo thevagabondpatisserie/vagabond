@@ -196,7 +196,7 @@
   function phatDoan(so,luc){var c=boDung.bo.cat[so],n=ctx.createBufferSource();n.buffer=boDung.tieng.dem;n.connect(master);n.start(luc,boDung.tieng.dau+c[0],c[1]);n.onended=function(){n.disconnect();};}
   function tatNen(){if(!nenChay)return;var c=nenChay;nenChay=null;mocCu=null;try{c.to.gain.cancelScheduledValues(ctx.currentTime);c.to.gain.setValueAtTime(1,ctx.currentTime);c.to.gain.linearRampToValueAtTime(0,ctx.currentTime+.25);c.nguon.stop(ctx.currentTime+.3);}catch(e){}c.nguon.onended=function(){c.nguon.disconnect();c.to.disconnect();};}
   function batNen(){
-    if(nenChay||!boDung||!boDung.nen||ctx.state!=='running')return;
+    if(document.hidden||nenChay||!boDung||!boDung.nen||ctx.state!=='running')return;
     var n=ctx.createBufferSource(),to=ctx.createGain(),luc=ctx.currentTime+.02,dau=boDung.nen.dau;
     n.buffer=boDung.nen.dem;n.loop=true;n.loopStart=dau+.4;n.loopEnd=dau+.4+boDung.bo.nenDai;n.connect(to);to.connect(master);n.start(luc,dau);
     nenChay={nguon:n,to:to,goc:luc};mocCu=null;
@@ -230,7 +230,7 @@
       return napTieng(k).then(function(b){
         if(so!==luot)return;
         if(k!==dang||doNguoi)dungBo(b);dang=k;chip();loi.textContent=doNguoi&&tatTieng?'Đang tắt tiếng. Đóng bảng rồi bấm Tiếng tắt để nghe lại.':CAU;
-        if(doNguoi){nhoTieng(k);if(!tatTieng)play('mo');luotGo=0;}
+        if(doNguoi){nhoTieng(k);if(!tatTieng&&!document.hidden)play('mo');luotGo=0;}
       }).catch(function(){if(so===luot)loi.textContent='Chưa tải được tiếng '+BO_TIENG[k].ten+'. Kiểm tra mạng rồi chạm lại.';});
     }
     function mo(){che.hidden=false;chip();(o.querySelector('[aria-pressed=true]')||xong).focus({preventScroll:true});}

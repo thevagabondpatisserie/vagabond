@@ -231,6 +231,10 @@ async function kiemBang() {
   nut('nhip').onclick(); cho.filter(c => /nhip/.test(c.u)).forEach(c => c.hong()); await nghi();
   assert.match(cau(), /Chưa tải được tiếng Techno nhịp nền/); assert.equal(t.dangDung(), 'mua'); assert.equal(kho.vgb_tieng_mo, 'mua'); assert.equal(nen().length, 1);
   cho.length = 0; nut('nhip').onclick(); xong('nhip'); await nghi(); assert.equal(t.dangDung(), 'nhip'); assert.equal(nen().length, 1); assert.match(nen()[0].buffer.ten, /nhip-nen/);
+  // Codex #1274: chọn tiếng rồi rời app trước khi tải xong thì không được tự kêu; quay lại chạm mới có nhạc nền.
+  nut('go').onclick(); await nghi(); phat.length = 0; the.document.hidden = true; nut('lo_suoi').onclick(); xong('lo_suoi'); await nghi();
+  assert.equal(t.dangDung(), 'lo_suoi'); assert.equal(kho.vgb_tieng_mo, 'lo_suoi'); assert.equal(phat.length, 0, 'app đang ẩn thì im lặng');
+  the.document.hidden = false; V.play('mo'); assert.equal(nen().length, 1); assert.match(nen()[0].buffer.ten, /lo_suoi-nen/);
   // Về mõ gỗ: nhạc nền tắt. Đóng màn khi đang tải: tiếng về muộn không được kêu.
   nut('go').onclick(); await nghi(); assert.equal(nen().length, 0); assert.equal(kho.vgb_tieng_mo, 'go');
   nut('handpan').onclick(); t.go(); xong('handpan'); await nghi(); assert.equal(kho.vgb_tieng_mo, 'go'); assert.equal(nen().length, 0); assert.equal(man.children.length, 0); assert.equal(hang.children.length, 2);
