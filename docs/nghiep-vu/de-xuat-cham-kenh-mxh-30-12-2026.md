@@ -37,6 +37,8 @@ Màn mới: không.
 
 ### Đợt 1: không sót bình luận, đo được từng kênh
 1. **Bình luận Facebook, Instagram, Threads vào Chat tư vấn khách**, tách bằng bộ lọc riêng, không trộn vào hàng chờ tin nhắn và không báo chuông từng cái. Mỗi bình luận có ảnh bài, link bài, câu máy soạn sẵn.
+   - **Chỉ dùng chung màn, không dùng chung dữ liệu** (góp ý của Codex, đã soát trên mã): bình luận có bản ghi riêng và đường gửi riêng, không đi qua `hop_thu_khach.ghi_tin`. Nhờ vậy bình luận không gia hạn cửa sổ nhắn tin, không tăng số chưa đọc, không gọi trợ lý của hộp chat, và câu trả lời công khai không làm mất trạng thái chờ trả lời của tin nhắn riêng. Nối bình luận với hồ sơ khách là bước riêng, người bấm.
+   - Ca kiểm bắt buộc: một khách đang chờ trả lời tin riêng mà bình luận rồi được đáp công khai thì hộp chat riêng giữ nguyên mọi trạng thái.
 2. Bình luận hỏi mua: trả lời công khai một câu kèm link đặt bánh. Không đưa thông tin đơn, số điện thoại ra công khai. Khách để lại số điện thoại thì đề nghị người ẩn bình luận đó.
 3. Chống trả lời hai lần: mỗi mã bình luận một bản ghi duy nhất; khoá trước khi gửi; mất mạng lúc gửi thì đọc lại trên kênh trước, không tự gửi lại; có người của tiệm trả lời ở nơi khác thì máy rút.
 4. **Link mang dấu riêng từng bài, từng kênh** (phần M07 của issue 760). Hiện Threads bị gộp chung nhãn với Facebook, Instagram và tên miền `threads.com` chưa được nhận trong `nguon_den.py`.
