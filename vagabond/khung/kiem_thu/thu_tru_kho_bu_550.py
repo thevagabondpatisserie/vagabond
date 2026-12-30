@@ -283,7 +283,7 @@ def _hook_nhap():
 	la("đúng hàm", a[0], "vagabond.tru_kho_bu.tru_bu_kho")
 	la("đúng kho", k["kho"], KHO)
 	la("gộp trùng", k.get("deduplicate"), True)
-	la("v1232 việc nặng đi hàng long, không chắn tin báo tiền ở hàng short", k.get("queue"), "long")
+	la("v1233 việc nặng đi hàng long, không chắn tin báo tiền ở hàng short", k.get("queue"), "long")
 
 
 @ca("v550 huỷ tay phiếu bù: hoá đơn về Chưa trừ kho, gắn Gỡ tay; huỷ theo hoá đơn thì không đụng")
@@ -318,7 +318,7 @@ def _dang_ky():
 	dung("huỷ phiếu kho giữ hook vận đơn", de["Stock Entry"]["on_cancel"][0] == "vagabond.van_don.dong_van_don_khi_huy_phieu")
 	for dt in ("Stock Entry", "Stock Reconciliation", "Purchase Receipt"):
 		dung("%s ghi sổ xếp trừ bù" % dt, "vagabond.tru_kho_bu.khi_nhap_kho" in de[dt]["on_submit"])
-	# v1232: đúng một nhịp, ở hàng long; nằm hàng default thì đầu giờ tin báo tiền cho quầy phải chờ nó xong.
+	# v1233: đúng một nhịp, ở hàng long; nằm hàng default thì đầu giờ tin báo tiền cho quầy phải chờ nó xong.
 	for ham in ("vagabond.tru_kho_bu.quet_moi_gio", "vagabond.doi_soat_vendor.quet_moi_gio"):
 		la("nhịp mỗi giờ của %s" % ham, [k for k, v in ns["scheduler_events"].items() if k != "cron" and ham in v], ["hourly_long"])
 	tt = _doc("vagabond/truong_tu_them.py")

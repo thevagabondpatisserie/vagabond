@@ -1158,7 +1158,7 @@ _cu_nb = [_cu_nb] if isinstance(_cu_nb, str) else list(_cu_nb)
 _cu_nb.insert(max(len(_cu_nb) - 1, 0), "vagabond.ngay_ban.chan_ghi_tay")
 doc_events["Sales Invoice"]["validate"] = _cu_nb
 del _cu_nb
-# v1232: hai lượt nặng mỗi giờ (tru_kho_bu, doi_soat_vendor) đi hàng long. Site chỉ có hai máy chạy việc nền, để ở hàng
+# v1233: hai lượt nặng mỗi giờ (tru_kho_bu, doi_soat_vendor) đi hàng long. Site chỉ có hai máy chạy việc nền, để ở hàng
 # default thì chúng chiếm luôn máy còn lại đầu mỗi giờ, tin báo tiền phải chờ tới 85 giây (30/12/2026 10:00).
 scheduler_events.setdefault("hourly_long", []).append("vagabond.tru_kho_bu.quet_moi_gio")
 scheduler_events.setdefault("hourly", []).append("vagabond.don_web.doi_soat_uu_dai_hoa_don")
