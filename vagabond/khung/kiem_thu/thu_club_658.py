@@ -299,5 +299,10 @@ def _():
 	css = open(os.path.join(GOC, "vagabond", "public", "web_order", "thanh-vien.css"), encoding="utf-8").read()
 	import re
 	khoi = re.sub(r"/\*.*?\*/", "", css[css.index("/* v658 The Vagabond Club"):], flags=re.S)
-	dung("không gradient", "gradient" not in khoi)
+	# Ý của luật: không tô chuyển màu. Vé quà (#760) khoét răng cưa, chấm tròn bằng radial-gradient mép cứng:
+	# mỗi cái chỉ có hai chặng, một chặng trong suốt, cách nhau dưới 1px, nên không ra mảng chuyển màu nào.
+	khoet = re.compile(r"radial-gradient\(circle(?: [\d.]+px)? at [^,]+,(?:transparent|var\(--cham\)) ([\d.]+)px,(?:transparent|#000) ([\d.]+)px\)")
+	for m in khoet.finditer(khoi):
+		dung("mép vé phải cứng", 0 < float(m.group(2)) - float(m.group(1)) <= 0.5)
+	dung("không gradient", "gradient" not in khoet.sub("", khoi))
 	dung("tắt chuyển động khi người dùng chọn giảm chuyển động", "prefers-reduced-motion" in khoi)
