@@ -683,7 +683,7 @@ Chuông gộp hai thứ: tin Zalo đã gửi cho bộ phận của bạn, và Vi
 
 **Lưu ý**
 - Mở thẻ Thông báo là đã đọc tới tin mới nhất đang hiện. Tin tới sau vẫn là tin mới.
-- Tin theo phòng ban: bếp thấy tin Bếp; Kế toán thấy tin Hoá đơn, kế toán; Thu mua và Kho thấy tin của nhau; Sales, thu ngân, pha chế, Marketing thấy tin Bán hàng, cửa hàng; Vận hành thấy Bán hàng và Kho. Ban giám đốc thấy mọi tin.
+- Tin theo phòng ban: bếp thấy tin Bếp; Kế toán thấy tin Hoá đơn, kế toán; Thu mua và Kho thấy tin của nhau; Sales, thu ngân, pha chế, Marketing thấy tin Bán hàng, cửa hàng; Quản lý cửa hàng thấy Bán hàng và Kho. Ban giám đốc thấy mọi tin.
 - Có tin đã gửi, tin đã rút khỏi nhóm Zalo và tin rớt vì bot hết hạn mức tháng. Tin chờ, lỗi khác, việc đã xong thì không hiện.
 - Bot hết hạn mức thì người của bộ phận nhận thông báo đẩy trong app. Giám đốc được báo khi bot dùng tới 80% và 95%.
 

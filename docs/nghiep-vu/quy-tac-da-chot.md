@@ -743,3 +743,7 @@
 - Lô chi và hồ sơ APP đi đúng cửa cũ: phải có giám đốc duyệt và uỷ nhiệm chi. Khách trả theo số hoá đơn chỉ lập phiếu thu nháp.
 - Thẻ Visa MB ngoài Meta theo tài khoản các lần trước, kể cả lần quẹt thẻ tín dụng. Đơn vị mới: phần mềm 6417, còn lại 3311 chờ hoá đơn; lãi tiền gửi 515.
 - Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.
+
+## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
+- *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
+- Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.

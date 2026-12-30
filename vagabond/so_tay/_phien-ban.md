@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1231
+- Xem lại tin Zalo trong Chuông thông báo
+Sửa: Bộ phận Quản lý cửa hàng (thay cho Vận hành) thấy đủ tin Bán hàng, cửa hàng và Kho trong Chuông thông báo và Zalo riêng. | Xem lại tin Zalo trong Chuông thông báo
+
 ## v1230
 - Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
 Mới: Một nút Duyệt ở Sao kê chưa có chứng từ làm thêm được lô chi MB, hồ sơ APP, thẻ Visa, và lập phiếu thu nháp khi khách ghi số hoá đơn. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
