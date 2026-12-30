@@ -518,7 +518,7 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 **Lưu ý**
 - AI chỉ dùng điều ghi trong brief. Có giá, hạn đặt, ngày bán thì ghi vào Để làm gì để chữ có đủ; đọc lại trước khi gửi.
 - Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
-- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận tin Zalo riêng.
+- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận thông báo app.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
 ## Nhận brief, nộp bản thiết kế
@@ -528,7 +528,7 @@ Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva
 |---|---|---|
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
 
-Brief mới hiện ở Việc cần làm và tin Zalo riêng, bấm link là mở đúng brief. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
+Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là mở đúng brief. Tin về brief không gửi qua Zalo nữa, nên nhớ bật thông báo trên điện thoại. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
 
 **Các bước**
 1. Mở brief, đọc yêu cầu, bấm [[Nhận việc]].
@@ -549,7 +549,7 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Marketing không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
@@ -563,6 +563,10 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 |---|---|
 | Người làm không tự duyệt bản của mình | Nhờ người khác trong Marketing hoặc giám đốc duyệt |
 | Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
+
+**Lưu ý**
+- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại. Hình tới giám đốc có thể chậm khoảng một giờ.
+- Bản mạng xã hội Marketing đã duyệt mà chưa tạo bài đăng thì giám đốc vẫn trả lại được. Phần này chạy từ khi quản trị bật tài khoản trợ lý; chưa bật thì giám đốc nhận thông báo app như cũ.
 
 ## Gửi nhà in và ghi báo giá in
 Từ khoá: nhà in, gửi nhà in, link gửi nhà in, xin báo giá in, báo giá in, file in, chất liệu, quy cách, ghi báo giá
@@ -593,7 +597,7 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Đã đặt in]], [[In lại mẫu này]] |
 
 **Các bước**
-1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
+1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm (Designer nhận thông báo app). Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
 2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
 4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
@@ -617,7 +621,7 @@ Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài �
 |---|---|---|
 | Marketing | Trang chủ, chuông góc trên | Bấm vào thông báo |
 
-Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app.
+Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app. Riêng tin brief thiết kế chỉ báo qua app.
 
 | Tin | Ai nhận |
 |---|---|

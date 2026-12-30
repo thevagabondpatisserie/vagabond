@@ -887,6 +887,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bot_tin_nhom_1071,
 	# v1232 tin Marketing báo đúng người qua app, nhóm Zalo thôi nhận (anh Việt 30/12/2026).
 	thu_tin_marketing_1232,
+	# v1250 hình designer: tin qua app, giám đốc duyệt trong chat (anh Việt 30/12/2026).
+	thu_duyet_hinh_chat_1250,
 	thu_chat_ban_phim_1072,
 	thu_ten_facebook_1080,
 	thu_ten_nguoi_dat_1082,

@@ -433,7 +433,8 @@ def con_mo(nguon):
 
 
 def _bao(doc, viec, nguoi, them="", khoa=""):
-	"""Zalo riêng (chưa nối Zalo thì chuông app) cho đúng người tới lượt. Không tự báo chính mình."""
+	"""Thông báo app (điện thoại rung, có dòng trong chuông) cho đúng người tới lượt, không qua Zalo (v1250, anh Việt
+	30/12/2026). Không tự báo chính mình."""
 	nguoi = [u for u in dict.fromkeys(nguoi or []) if u and u != frappe.session.user]
 	if not nguoi:
 		return
@@ -442,7 +443,7 @@ def _bao(doc, viec, nguoi, them="", khoa=""):
 	d = doc if isinstance(doc, dict) else doc.as_dict()
 	td, dong = tin(viec, d, them)
 	chung = dict(link=_link(d["name"]), khoa=khoa or "brief:%s:%s:%s" % (viec, d["name"], d.get("ban_luu")),
-		nguoi_giu=[nguoi], kiem="brief_con_mo", nguon="%s|%s" % (d["name"], d["trang_thai"]))
+		nguoi_giu=[nguoi], kiem="brief_con_mo", nguon="%s|%s" % (d["name"], d["trang_thai"]), chi_app=1)
 	if d["trang_thai"] == TT_GD:
 		kenh_zalo.bao("viec", "don_web", td, dong, ma_tin="bgd_brief_cho_duyet", **chung)
 	else:
@@ -859,19 +860,25 @@ def duyet(ma=None, ban_luu=None):
 		_kiem(doc, "xem", "Brief này giao cho người khác nên không mở được.")
 		return _cho_man(doc, xung_dot=1)
 	_kiem(doc, "duyet", "Người làm không tự duyệt bản của mình." if doc.nguoi_lam == frappe.session.user else "Brief không chờ bạn duyệt.")
-	gd = _bac()[2]
-	tt = sau_duyet(doc.loai, gd) if doc.trang_thai == TT_DUYET else TT_XONG
-	doc.ly_do_tra = ""
-	if tt == TT_XONG:
-		doc.nguoi_duyet, doc.duyet_luc = frappe.session.user, _bay_gio()
-		from vagabond import dat_in
-		dat_in.sau_duyet_thiet_ke(doc)
-	_luu(doc, "Duyệt bản %s%s" % (doc.vong, ", chuyển giám đốc duyệt" if tt == TT_GD else ""), tt)
-	if tt == TT_GD:
-		_bao(doc, "gd", _nguoi_gd())
+	if doc.trang_thai == TT_DUYET and sau_duyet(doc.loai, _bac()[2]) == TT_GD:
+		from vagabond import duyet_hinh_chat
+		doc.ly_do_tra = ""
+		_luu(doc, "Duyệt bản %s, chuyển giám đốc duyệt" % doc.vong, TT_GD)
+		if not duyet_hinh_chat.dang_chay():
+			_bao(doc, "gd", _nguoi_gd())
 	else:
-		_bao(doc, "xong", [doc.nguoi_lam, doc.nguoi_giao], "Bản %s được duyệt%s" % (doc.vong, ". Gửi nhà in xin báo giá rồi ghi vào brief" if doc.in_tt else ""))
+		_duyet_xong(doc, "Duyệt bản %s" % doc.vong, "Bản %s được duyệt" % doc.vong)
 	return _cho_man(doc)
+
+
+def _duyet_xong(doc, nhat_ky, tin_bao):
+	"""Bước duyệt cuối, một nguồn cho nút Duyệt trên app và câu trả lời trong chat (duyet_hinh_chat). Người gọi đã kiểm quyền."""
+	from vagabond import dat_in
+	doc.ly_do_tra = ""
+	doc.nguoi_duyet, doc.duyet_luc = frappe.session.user, _bay_gio()
+	dat_in.sau_duyet_thiet_ke(doc)
+	_luu(doc, nhat_ky, TT_XONG)
+	_bao(doc, "xong", [doc.nguoi_lam, doc.nguoi_giao], "%s%s" % (tin_bao, ". Gửi nhà in xin báo giá rồi ghi vào brief" if doc.in_tt else ""))
 
 
 @frappe.whitelist()
