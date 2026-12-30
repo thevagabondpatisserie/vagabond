@@ -2801,7 +2801,7 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, phí giao đơn sỉ, miễn phí giao đơn sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
+Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2813,19 +2813,37 @@ Từ khoá: bánh sỉ, phí giao đơn sỉ, miễn phí giao đơn sỉ, công
 3. Mở Đơn hàng, chọn nguồn Sỉ (ô Đơn sỉ web mở sẵn bộ lọc này). Bấm một đơn, [[Chốt ngày giao]].
 4. Khách trả công nợ mà đơn ghi Chờ chuyển khoản: bấm [[Khách này trả công nợ]]. Mọi đơn đang chờ của khách đổi theo.
 5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
-6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]]. Đơn ghi chưa có phí giao: bấm [[Điền phí giao]].
+6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
 7. Bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
 8. Bấm [[Giao hàng và xuất hoá đơn]]. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
 - Quán điền nơi giao lúc đặt web, lần sau tự điền.
-- Tiền hàng từ 3.000.000 đ (gồm VAT) miễn phí giao. Dưới mức, hệ thống cộng phí theo quãng đường. Đơn đặt trước luật này giữ nguyên.
 - Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
 - Người giao không thu tiền đơn sỉ.
 - Bếp, Kho xem ở ô Đơn sỉ web.
+
+## Phí giao của đơn sỉ dưới 3 triệu
+Từ khoá: phí giao đơn sỉ, miễn phí giao đơn sỉ, tiền ship đơn sỉ, phí ship khách sỉ, đơn sỉ dưới 3 triệu, điền phí giao, đổi phí giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng, nguồn Sỉ | [[Điền phí giao]], [[Đổi phí giao]] |
+
+**Các bước**
+1. Quán đặt trên trang Bánh sỉ: hệ thống tự tra phí theo địa chỉ giao, cộng vào đơn, mã QR và hoá đơn. Sales không phải làm gì.
+2. Thẻ đơn ghi Chưa có phí giao (hãng giao chưa báo được): mở đơn, bấm [[Điền phí giao]], xem lại số rồi bấm [[Lưu phí giao]].
+3. Đổi địa chỉ giao hoặc đã thoả thuận phí khác với quán: bấm [[Đổi phí giao]].
+
+**Lưu ý**
+- Tiền hàng từ 3.000.000 đ (đã gồm VAT) được miễn phí giao, xa gần như nhau. Mức này nằm ở Cài đặt.
+- Điền phí trước khi bấm Giao hàng và xuất hoá đơn. Xuất rồi thì không cộng phí vào đơn được nữa.
+- Quán trả trước mà đổi phí: gửi lại mã QR phần còn thiếu.
+- Đơn đặt trước ngày áp dụng giữ nguyên, không thu thêm.
+- Lên đơn hộ quán ở Tạo đơn: thẻ nhắc khi phí chưa đúng mức. Chỉ nhắc, không chặn.
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ theo số lượng, mua nhiều giảm nhiều, bảng giá quán mới, mức sàn
