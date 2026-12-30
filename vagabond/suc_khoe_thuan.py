@@ -176,10 +176,13 @@ def danh_gia_tac_vu(viec, bay_gio):
 		return THIEU_NGUON
 	if (bay_gio - cuoi) > timedelta(minutes=han_tre(ck)):
 		return CU
+	return LOI if hong_chua_xong(viec) else ON
+
+
+def hong_chua_xong(viec):
+	"""Nhật ký ghi lần hỏng gần nhất mới hơn lần xong gần nhất: bằng chứng hỏng thật."""
 	loi, xong = viec.get("loi_cuoi"), viec.get("xong_cuoi")
-	if loi and (not xong or xong < loi):
-		return LOI
-	return ON
+	return bool(loi and (not xong or xong < loi))
 
 
 # ------------------------------------------------------------ lỗi lặp
@@ -275,6 +278,11 @@ def _kieu(tieu_de):
 
 
 DAU_THIEU_NHOM = "Zalo: chưa có nhóm nhận"
+# v1229: ai phải làm gì là khai rõ theo từng chuyện, không đoán từ câu chữ (Codex #1255). Chuyện có việc cần làm mà không
+# khai ở đây thì là việc của NGƯỜI trong tiệm và không tự hết nhờ bản mới.
+CHI_KY_THUAT = ("zalo_phat_hanh: khong doc duoc ban tin",)
+# Cần người khi còn đang lặp; bản mới lên mà không lặp nữa thì tin đã tới nơi, không ai phải làm gì.
+HET_NHO_BAN_MOI = (DAU_THIEU_NHOM, "thong_bao: gui that bai")
 
 
 def _ten_tin_thieu(x):
@@ -289,20 +297,20 @@ def _vo_hai(x):
 
 
 def _viec(x):
-	"""[(việc cần làm, chuyện này đã hết nhờ bản mới thì thôi cần người)] của một nhóm, chuyện chưa biết là việc của kỹ thuật."""
-	ra = [(CHUYEN_LOI[i][3], CHUYEN_LOI[i][0] == DAU_THIEU_NHOM) for i in x.get("chuyen", {}) if CHUYEN_LOI[i][3]]
-	return ra + ([(VIEC_KY_THUAT, False)] if x["so"] > sum(x.get("chuyen", {}).values()) else [])
+	"""Các chuyện của một nhóm mà người trong tiệm phải làm gì đó: [bản mới lên mà không lặp nữa thì thôi cần người].
+	Chuyện chưa biết là việc của kỹ thuật nên không nằm ở đây."""
+	return [CHUYEN_LOI[i][0] in HET_NHO_BAN_MOI for i in x.get("chuyen", {}) if CHUYEN_LOI[i][3] and CHUYEN_LOI[i][0] not in CHI_KY_THUAT]
 
 
 def cho_ai(x, muc):
 	"""v1229: trạng thái của một nhóm lỗi lặp, tức là ai phải làm gì.
 
 	Mức NẶNG (bán hàng, tiền, hoá đơn) luôn là Đang lỗi, kể cả khi vừa cập nhật app: không được giấu.
-	Còn việc cho người của tiệm (Sales gắn thẻ, sửa đơn lệch) cũng vậy, vì bản mới không sửa hộ dữ liệu đó. Riêng tin
-	thiếu nhóm Zalo thì bản mới có thể đã chuyển sang chuông app, nên hết lặp sau cập nhật là thôi nhắc."""
+	Còn việc cho người của tiệm (Sales gắn thẻ, sửa đơn lệch, đối chiếu tiền AI) cũng vậy, vì bản mới không sửa hộ dữ liệu
+	đó. Riêng HET_NHO_BAN_MOI (tin chưa có nhóm, máy không nhận thông báo) hết lặp sau cập nhật là thôi nhắc."""
 	if muc >= NANG:
 		return LOI
-	nguoi = [thoi for viec, thoi in _viec(x) if not viec.startswith("Kỹ thuật")]
+	nguoi = _viec(x)
 	if any(not thoi for thoi in nguoi):
 		return LOI
 	if not x.get("sau_ban", True):
@@ -520,7 +528,8 @@ def nen_bao(viec, cu=None, moi=None):
 	"het" không báo. Đã báo đúng mức này rồi (hai tiến trình cùng thấy, tải lại) thì không báo lại."""
 	if viec not in ("mo", "nang", "tai_phat") or (moi or {}).get("tt") in KHONG_CAN_NGUOI:
 		return False
-	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" else 0
+	# v1229: từ chỗ không cần ai làm thành cần người thì luôn báo, dù mức đó đã báo từ trước (Codex #1255).
+	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" and (cu or {}).get("tt") not in KHONG_CAN_NGUOI else 0
 	return int((moi or {}).get("muc") or 0) > da
 
 

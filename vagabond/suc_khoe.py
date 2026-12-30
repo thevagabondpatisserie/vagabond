@@ -126,7 +126,7 @@ def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None, moc_ban=None):
 		v["last_execution"] = _dt(v.get("last_execution"))
 		v["creation"] = _dt(v.get("creation"))
 		tt = T.danh_gia_tac_vu(v, bay_gio)
-		if tt == T.CU and T.vua_cap_nhat(moc_ban, bay_gio):
+		if tt == T.CU and T.vua_cap_nhat(moc_ban, bay_gio) and not T.hong_chua_xong(v):
 			tt = T.THIEU_NGUON
 		ten = str(v.get("method") or "").replace("vagabond.", "", 1)
 		if tt in (T.THIEU_NGUON, T.THIEU_QUYEN):

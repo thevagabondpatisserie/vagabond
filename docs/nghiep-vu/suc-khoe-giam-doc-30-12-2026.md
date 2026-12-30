@@ -23,6 +23,8 @@ Sáu sự cố trên màn lúc 8:44 ngày 30/12, đọc từ nhật ký lỗi:
 ## Điều phải giữ
 - Lỗi mức nặng không bao giờ bị thu gọn, kể cả khi vừa cập nhật app.
 - Việc giao cho Sales, Kế toán, Quản lý điểm bán không tự hết nhờ bản mới, vì bản mới không sửa hộ dữ liệu.
+- Chuyện nào chỉ kỹ thuật làm, chuyện nào hết nhờ bản mới được khai rõ tên (`CHI_KY_THUAT`, `HET_NHO_BAN_MOI`). Không khai thì mặc định là việc của người (Codex rà 30/12).
+- Trong 30 phút sau cập nhật, tác vụ có nhật ký hỏng chưa phục hồi vẫn báo ngay.
 - Không đọc được giờ cập nhật app thì coi mọi lỗi là đang xảy ra.
 
 ## Câu hỏi cho người rà

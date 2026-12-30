@@ -55,8 +55,16 @@ def _khong_giau():
 	la("200 lỗi lạ", _q([("mo_dun_la: hỏng", cu)] * 200)["mo_dun_la"]["tt"], T.LOI)
 	la("mọi chuyện nặng đã biết đều không bị thu gọn", [c[0] for i, c in enumerate(T.CHUYEN_LOI) if c[1] >= T.NANG
 		and T.cho_ai({"so": 1, "chuyen": {i: 1}, "sau_ban": False}, c[1]) != T.LOI], [])
-	la("mọi việc giao cho người, trừ thiếu nhóm Zalo, đều không bị thu gọn", [c[0] for i, c in enumerate(T.CHUYEN_LOI)
-		if c[3] and not c[3].startswith("Kỹ thuật") and c[0] != T.DAU_THIEU_NHOM and T.cho_ai({"so": 1, "chuyen": {i: 1}, "sau_ban": False}, c[1]) != T.LOI], [])
+	la("chỉ lỗi khai rõ mới được thu gọn, mỗi tên khai khớp một chuyện đã biết", (T.CHI_KY_THUAT, T.HET_NHO_BAN_MOI,
+		[t for t in T.CHI_KY_THUAT + T.HET_NHO_BAN_MOI if t not in [c[0] for c in T.CHUYEN_LOI]]),
+		(("zalo_phat_hanh: khong doc duoc ban tin",), ("Zalo: chưa có nhóm nhận", "thong_bao: gui that bai"), []))
+	# Codex #1255: câu mở đầu "Kỹ thuật ..." nhưng người trong tiệm vẫn có việc.
+	moi = _p(BAN, 60)
+	la("máy không nhận thông báo, còn lặp trên bản mới: cần người bật lại", _q([("thong_bao: gui that bai", moi)] * 5)["thong_bao"]["tt"], T.LOI)
+	q = _q([("chi_phi_ai: có lượt gọi chưa ghi vào sổ", cu)] * 5)["chi_phi_ai"]
+	la("tiền AI ghi thiếu: vẫn phải đối chiếu dù bản mới đã lên", (q["tt"], "đối chiếu tiền AI" in q["hanh_dong"]), (T.LOI, True))
+	la("mọi việc giao cho người, trừ loại hết nhờ bản mới, đều không bị thu gọn", [c[0] for i, c in enumerate(T.CHUYEN_LOI)
+		if c[3] and c[0] not in T.CHI_KY_THUAT + T.HET_NHO_BAN_MOI and T.cho_ai({"so": 1, "chuyen": {i: 1}, "sau_ban": False}, c[1]) != T.LOI], [])
 
 
 @ca("v1229 lỗi chỉ kỹ thuật xử được: vào nhóm riêng, không nhãn Mới, chip không vàng; thành việc của người thì báo Mới")
@@ -71,6 +79,11 @@ def _ky_thuat():
 	la("không đứng trong danh sách sự cố", (k["su_co"], [d["pham_vi"] for d in k["ky_thuat"]], k["tong"], k["so_moi"]), ([], ["mo_dun_la"], "x", 0))
 	b, v = T.hop_nhat(a, dict(q, tt=T.LOI), SANG)
 	la("thành việc của người: báo Mới dù cùng mức", (v, T.nen_bao(v, a, b)), ("nang", True))
+	# Codex #1255: đã báo đúng mức này trước lần cập nhật, thu gọn rồi lặp lại thì phải gắn Mới lại.
+	da = dict(a, tt=T.THEO_DOI, muc_da_bao=T.VUA)
+	b2, v = T.hop_nhat(da, dict(q, tt=T.LOI), SANG)
+	la("đã báo trước khi thu gọn, nay cần người lại", (v, T.nen_bao(v, da, b2)), ("nang", True))
+	la("vẫn chống báo trùng khi đang cần người", T.nen_bao("nang", dict(b2, muc_da_bao=T.VUA), b2), False)
 	c, v = T.hop_nhat(dict(b, can_xem=1), q, SANG)
 	la("về lại kỹ thuật: bỏ nhãn Mới", (v, c["can_xem"]), ("giu", 0))
 	dung("hết lặp thì vẫn tự đóng", T.la_su_co(q) and T.tu_dong(a, True, SANG)[1] == "het")
@@ -87,6 +100,9 @@ def _vua_cap_nhat():
 	la("5 phút sau cập nhật", doc(5, _p(BAN, -10)), [T.THIEU_NGUON])
 	la("31 phút sau vẫn trễ", doc(31, _p(BAN, -10)), [T.CU])
 	la("lịch hỏng thật", doc(5, _p(BAN, 4), {"v": {"Failed": _p(BAN, 4)}}), [T.LOI])
+	# Codex #1255: quá hạn mà nhật ký đã ghi hỏng thì là hỏng thật, không được miễn.
+	la("quá hạn kèm lần hỏng chưa phục hồi", doc(5, _p(BAN, -15), {"v": {"Failed": _p(BAN, -15), "Complete": _p(BAN, -40)}}), [T.CU])
+	la("quá hạn, lần hỏng đã phục hồi", doc(5, _p(BAN, -15), {"v": {"Failed": _p(BAN, -40), "Complete": _p(BAN, -15)}}), [T.THIEU_NGUON])
 	la("mốc ở tương lai hay không có thì không tính", (T.vua_cap_nhat(_p(BAN, 5), BAN), T.vua_cap_nhat(None, BAN)), (False, False))
 
 
