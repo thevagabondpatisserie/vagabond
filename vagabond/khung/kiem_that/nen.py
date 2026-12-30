@@ -298,6 +298,14 @@ def _don_cache_singles(cac_dt, xoa_goc):
 			pass
 
 
+def _don_cache_mac_dinh():
+	try:
+		from frappe.cache_manager import clear_defaults_cache
+		clear_defaults_cache()
+	except Exception:
+		pass
+
+
 def ma_chu(dai=8):
 	"""Đuôi mã giả chỉ toàn chữ. Mã hex ngẫu nhiên có lúc ra 8 chữ số liền nhau, bộ chặn số tài khoản tưởng là số
 	tài khoản nên không gửi tin và ca đỏ oan (bench #1168, chừng 1 trong 40 lượt)."""
@@ -482,6 +490,9 @@ def _cach_ly():
 			# Không xoá chứng từ. Dữ liệu chỉ được lùi bằng savepoint.
 			for dt, name in cham | set(_DA_TAO[dau_tao:]):
 				xoa_goc(dt, name)
+			# Giá trị mặc định chung (frappe.defaults) cũng vậy: ca v884 lưu Bảng giá mua làm mặc định, lùi rồi mà
+			# phiếu yêu cầu mua của ca ngay sau vẫn trỏ về bảng giá đã mất (bench #1275).
+			_don_cache_mac_dinh()
 		finally:
 			if phien is not None:
 				phien.clear()

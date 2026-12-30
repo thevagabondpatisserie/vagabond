@@ -202,7 +202,7 @@ def _giao():
 		viec = frappe.get_all("Task", filters={"vgb_goi_y_khoa": khoa}, pluck="name")
 		for x in viec:
 			_DA_TAO.append(("Task", x))
-			frappe.db.set_value("Task", x, "creation", nay, update_modified=False)  # giờ giả 11:00: bench chạy trước 9:00 thì giờ thật làm máy nhắc ngay
+			frappe.db.set_value("Task", x, "creation", nay, update_modified=False)  # giờ giao theo giờ giả 11:00, không theo lúc bench chạy
 		la("một Task, đúng người trong ca", (len(viec), _mo_todo(viec[0])), (1, [a]))
 		la("quét lại không giao thêm", (S.quet(ghi_xuong=False)["giao"], frappe.db.count("Task", {"vgb_goi_y_khoa": khoa})), (0, 1))
 		dung("người nhận không tự chuyển được", "quản lý" in _la_nguoi(a, lambda: _chan(pt.chuyen, viec[0], json.dumps([q]))))

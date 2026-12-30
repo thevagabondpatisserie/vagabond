@@ -231,6 +231,7 @@
   "web_in_san_khac",
   "mien_phi_giao_tu",
   "mien_phi_giao_km",
+  "si_mien_phi_giao_tu",
   "web_dien_thoai",
   "web_email",
   "web_zalo",
@@ -1606,6 +1607,13 @@
    "label": "Miễn phí giao trong bán kính (km)"
   },
   {
+   "default": "3000000",
+   "description": "Áp cho đơn khách sỉ đặt trên trang Bánh sỉ. Tổng tiền hàng đã gồm VAT từ mức này trở lên thì miễn phí giao, dưới mức thì cộng phí giao theo quãng đường vào đơn. Không xét bán kính. Để trống là 3.000.000. Điền 0 là mọi đơn sỉ đều miễn phí giao.",
+   "fieldname": "si_mien_phi_giao_tu",
+   "fieldtype": "Currency",
+   "label": "Đơn sỉ miễn phí giao từ (đ)"
+  },
+  {
    "fieldname": "web_dien_thoai",
    "fieldtype": "Data",
    "label": "Số điện thoại trên chân trang"
@@ -1914,7 +1922,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-30 23:30:00.000000",
+ "modified": "2026-12-30 23:45:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

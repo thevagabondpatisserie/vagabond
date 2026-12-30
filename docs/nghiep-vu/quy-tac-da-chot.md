@@ -566,7 +566,7 @@
 - Ghi sổ hoá đơn: trừ kho món quà, giá mua vào giá vốn 632 cùng món bán. Anh Việt chọn trên thẻ 30/12/2026, theo câu trả lời của kế toán trưởng, thay cách ghi chi phí biếu tặng 64181 của v1161: quà này chỉ có khi khách mua. Đơn Hàng tặng không kèm mua vẫn ghi 64181. Tờ đã ghi sổ giữ nguyên (v1262).
 - Ca chốt `thu_qua_tang_1161` (khung và bench).
 
-## Đơn Hàng tặng tự trừ kho từ 01/01/2027 (anh Việt 30/12/2026 "Làm đi", v1262)
+## Đơn Hàng tặng tự trừ kho từ 01/01/2027 (anh Việt 30/12/2026 "Làm đi", v1265)
 - Kế toán trưởng trả lời 30/12/2026: từ 01/01/2027 bật xuất kho tự động cho hàng tặng. Đơn ghi trước ngày đó không trừ bù.
 - Ghi sổ thì trừ kho điểm bán, giá vốn vào 64181 theo sổ kho. Thiếu hàng, thiếu lô, chưa khai kho đều KHÔNG chặn ghi sổ (luật 23/12/2026): đơn mang dấu Chưa trừ kho, trừ bù đi chung đường với hoá đơn bán (`tru_kho_bu`), khác mỗi tài khoản.
 - Phép đếm tồn, chia lô dùng chung `hach_toan_kho.xet_ton`. Ca chốt `thu_kho_tang_243` (khung), `thu_hang_tang_kho_243` (bench).
@@ -826,6 +826,21 @@
 - So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.
 - Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
 - Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1257` (khung và bench).
+
+## Đơn sỉ dưới 3 triệu thu phí giao (anh Việt 30/12/2026, v1261)
+- Nguyên văn: "phải thu thêm tiền ship cho đơn hàng sỉ mà tổng giá trị dưới 3 triệu. Còn trên 3 triệu thì sẽ miễn phí ship". Anh chọn cách thu "Theo quãng đường, như web bán lẻ".
+- Cách hiểu khi làm: đúng 3.000.000 đ là miễn phí; so trên tiền hàng đã gồm VAT; áp cho mọi khách sỉ, đơn đặt mới; đơn đã đặt giữ nguyên; không xét bán kính 7 km của khách lẻ.
+- Quyết ở một hàm `si_phi_giao.quyet`, mức ở ô Cài đặt Đơn sỉ miễn phí giao từ. Phí là một dòng DVBH00001 trên phiếu đặt.
+- Chỉ thu số quán đã thấy lúc gửi. Hãng không báo được phí thì vẫn nhận đơn, Sales điền sau.
+
+## Đặt hàng nhiều hơn số cần: chỉ nhắc, có lý do, áp cho mọi món (anh Việt chọn 30/12/2026, v1263)
+- Anh Việt nêu việc các bộ phận đổ cho nhau chuyện in dư hộp, và chọn: "Làm luôn, vượt thì chỉ nhắc". Không chặn, không chờ duyệt. Người đặt chọn lý do, đơn giữ lý do và tên người đặt.
+- Anh Việt 30/12/2026, khi thấy bản đầu chỉ tính hộp, cup: "Nghe nó chuyên biệt quá vậy, không mang tính phổ quát cho toàn tất cả các món." Phép tính, câu nhắc dùng cho việc mua hàng phải chạy cho mọi món, không làm riêng cho một loại hàng.
+- Hàng dùng quanh năm (`nen_dat_deu.py`): theo lượng kho xuất thật, cùng phép với tồn tối thiểu mỗi sáng (`ton_toi_thieu.gop_so`). Nguyên liệu đo 28 ngày; món khác và món xuất thưa đo 90 ngày. Xuất dưới 4 ngày thì ghi chưa tính được, không đoán. Chỉ hỏi lý do khi đặt quá mức đủ dùng, không hỏi vì làm tròn gói.
+- Hộp, cup, túi bánh mùa: nên đặt = số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho, trừ hộp đang chờ về kịp mùa. Một nguồn `nen_dat.tinh`, mọi chỗ đặt cùng gọi, không nơi nào tự tính.
+- Hộp không bị trừ kho khi bán bánh, nên tồn trên sổ của quầy không phải số thật: dùng số đếm gần nhất, chưa đếm thì lấy số đã nhận trừ bánh đã giao.
+- Có người xin mua thì hệ thống tự mở phiếu đếm đúng mã đó ở kho đang giữ. Phiếu này không khoá nhập xuất và không tự ghi sổ.
+- Phép tính hỏng thì đơn mua vẫn đi tiếp. Ca chốt `thu_nen_dat`, có cả ca bench.
 
 ## Hoá đơn bán từ 01/01/2027: 5112, 5113 và phải thu theo kênh (anh Việt chọn 30/12/2026 "Cố cả hai trước 1/1", v1266)
 - Kế toán trưởng trả lời 30/12/2026: bánh tự làm 5112, tiệc và dịch vụ 5113; hoá đơn ghi thẳng 1311 tới 1317 theo kênh. Phần xếp đồ uống, combo vào 5112, phí giao và workshop vào 5113, nến và thiệp vào 5111 là suy luận của người làm, đổi được ở Món hoặc Nhóm hàng.

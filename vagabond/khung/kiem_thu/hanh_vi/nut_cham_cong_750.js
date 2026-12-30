@@ -29,7 +29,7 @@ function o(k, ten) { return { html: '<div class="row" data-go="' + k + '">' + te
 function ve(nh, hub) {
   var ra = {};
   var g = {
-    VGB_HUB: hub, VGB_NHOM_CO_TIM: {}, root: {}, ra: ra,
+    btbKhoi: function () { return ""; }, btbBam: function () { return false; }, btbTai: function () {}, VGB_HUB: hub, VGB_NHOM_CO_TIM: {}, root: {}, ra: ra,
     vgbCss: function () {}, vgbUiB: function () { return false; },
     h: function (s) { return String(s == null ? '' : s); },
     frame: function (t, html) { ra.t = t; ra.html = html; return {}; },

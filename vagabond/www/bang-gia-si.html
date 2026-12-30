@@ -46,7 +46,7 @@
 <td class="n">{{ m.ten | e }}{% if m.nhom %}<small>{{ m.nhom | e }}</small>{% endif %}</td>
 {% for g in m.gia %}<td class="p">{% if g %}{{ gia(g) }}{% endif %}</td>{% endfor %}</tr>
 {% endfor %}</tbody></table>
-<p class="si-note">{% if bang.ba_muc %}{{ chu('bgs890_ghi_chu_muc') | e }} {% endif %}{{ chu('bgs890_ghi_chu') | e }}</p>
+<p class="si-note">{% if bang.ba_muc %}{{ chu('bgs890_ghi_chu_muc') | e }} {% endif %}{{ chu('bgs890_ghi_chu') | e }}{% if phi_nguong %} {{ chu('bsi1255_dieu_khoan', muc=gia(phi_nguong) ~ ' đ') | e }}{% endif %}</p>
 <a class="si-btn bgs-nut" href="/banh-si">{{ chu('bgs890_nut_thu') | e }}</a>
 <button class="si-btn2 bgs-nut" type="button" onclick="window.print()">{{ chu('bgs890_nut_pdf') | e }}</button>
 <a class="si-btn2 bgs-nut" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ chu('bgs890_nut_zalo', zalo=nut_zalo) | e }}</a>

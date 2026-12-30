@@ -1834,6 +1834,7 @@ Từ khoá: chữ cam, không tích sẵn, giấy ghi khác, cái hỏng, ô Hu�
 **Lưu ý**
 - Bếp gửi lại Sổ lệnh cùng ngày thì tờ sau thay tờ trước, không cộng hai lần.
 - Phiếu cân mẻ chỉ hiện ở bảng hôm nay, lấy giấy hôm nay và hôm qua. Mỗi ảnh chỉ cộng một lần.
+- Hai phiếu cùng bánh khác số thì không tích sẵn. Bếp sửa phiếu gửi lại thì chỉ tích phiếu sau, hai mẻ khác nhau thì tích cả hai.
 - Cái hỏng trên Sổ lệnh tính vào Bếp làm và sang ô Huỷ. Ô Huỷ đang có số thì hệ thống không cộng thêm, xem lại rồi sửa tay.
 - Tên khớp nhiều bánh hoặc thiếu cỡ thì không tích sẵn. Ghi đủ tên và cỡ trên giấy thì khỏi phải chọn lại.
 - Bếp vừa đếm lại tủ thì phiếu đang xem không cộng nữa. Mở lại để xem số mới.
@@ -2910,6 +2911,25 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
 - Người giao không thu tiền.
 - Bếp, Kho xem ở Đơn sỉ web.
+
+## Phí giao của đơn sỉ dưới 3 triệu
+Từ khoá: phí giao đơn sỉ, miễn phí giao đơn sỉ, tiền ship đơn sỉ, phí ship khách sỉ, đơn sỉ dưới 3 triệu, điền phí giao, đổi phí giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng, nguồn Sỉ | [[Điền phí giao]], [[Đổi phí giao]] |
+
+**Các bước**
+1. Quán đặt trên trang Bánh sỉ: hệ thống tự tra phí theo địa chỉ giao, cộng vào đơn, mã QR và hoá đơn. Sales không phải làm gì.
+2. Thẻ đơn ghi Chưa có phí giao (hãng giao chưa báo được): mở đơn, bấm [[Điền phí giao]], xem lại số rồi bấm [[Lưu phí giao]].
+3. Đổi địa chỉ giao hoặc đã thoả thuận phí khác với quán: bấm [[Đổi phí giao]].
+
+**Lưu ý**
+- Tiền hàng từ 3.000.000 đ (đã gồm VAT) được miễn phí giao, xa gần như nhau. Mức này nằm ở Cài đặt.
+- Điền phí trước khi bấm Giao hàng và xuất hoá đơn. Xuất rồi thì không cộng phí vào đơn được nữa.
+- Quán trả trước mà đổi phí: gửi lại mã QR phần còn thiếu.
+- Đơn đặt trước ngày áp dụng giữ nguyên, không thu thêm.
+- Lên đơn hộ quán ở Tạo đơn: thẻ nhắc khi phí chưa đúng mức. Chỉ nhắc, không chặn.
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ theo số lượng, mua nhiều giảm nhiều, bảng giá quán mới, mức sàn

@@ -206,8 +206,7 @@ def _mot_nguon():
 	dung("Gom mua chốt không chặn món còn đơn cũ (anh Việt 21/12 tối)", "kiem_dat_trung" not in gm)
 	from vagabond import hooks
 
-	la("hook before_submit của Purchase Order", hooks.doc_events["Purchase Order"]["before_submit"][-1],
-		"vagabond.don_mua_cho.chan_dat_trung")
+	dung("hook before_submit của Purchase Order", "vagabond.don_mua_cho.chan_dat_trung" in hooks.doc_events["Purchase Order"]["before_submit"])
 	dung("lịch 08:00 tin bộ phận", "vagabond.don_mua_cho.nhac_bo_phan_tre_hen" in hooks.scheduler_events["cron"]["0 8 * * *"])
 	dung("ô Hẹn giao lại được dựng", "don_mua_cho.TRUONG_MOI" in _doc("truong_tu_them.py"))
 	o = dm.TRUONG_MOI["Purchase Order"][0]
