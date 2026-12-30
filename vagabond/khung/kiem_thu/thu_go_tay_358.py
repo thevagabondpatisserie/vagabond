@@ -633,3 +633,15 @@ def _dvt_phai_co_trong_danh_muc():
 		'r.get("vgb_dvt_ncc")' in than_ss and "dvt_tren_hoa_don(r.get" not in than_ss)
 	than_hd = MA_DCM.split("def _dong_hd(")[1].split("\ndef ")[0]
 	dung("phép đọc dòng lấy đủ ô riêng", '"vgb_dvt_ncc"' in than_hd and '"ten_hang_ncc"' in than_hd)
+
+
+@ca("v1221: đơn vị trên hoá đơn viết dấu tách rời vẫn là đơn vị đã khai trong Món")
+def _dau_tach_roi():
+	import unicodedata
+	for ten in ("Túi", "Gói", "Hộp", "Thùng", "Lốc", "Cuộn", "Bịch", "Kiện"):
+		roi = unicodedata.normalize("NFD", ten)
+		dung("chuỗi thử thật sự khác nhau: " + ten, roi != ten)
+		la("so được: " + ten, dvt_mua.cung_don_vi(roi, ten), True)
+		la("so được chữ hoa: " + ten, dvt_mua.cung_don_vi(roi.upper(), ten), True)
+		la("gợi ý như chữ thường: " + ten, dvt_mua.goi_y_don_vi(roi), dvt_mua.goi_y_don_vi(ten))
+	la("khác đơn vị vẫn khác", dvt_mua.cung_don_vi(unicodedata.normalize("NFD", "Túi"), "Gói"), False)
