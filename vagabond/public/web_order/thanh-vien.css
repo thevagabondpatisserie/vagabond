@@ -381,7 +381,7 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .tv .hai-nut-ma button[hidden]{display:none}
 /* Tên chương trình vẽ thành cụm chữ (anh Việt 30/12/2026): chữ đã thành nét trong svg, màu lấy theo chỗ đặt. */
 .ten-ct{display:block;background:currentColor;-webkit-mask:var(--ten) left center/contain no-repeat;mask:var(--ten) left center/contain no-repeat}
-.ten-ct.cadeau{--ten:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg");aspect-ratio:182/106}
+.ten-ct.cadeau{--ten:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg");aspect-ratio:185/106}
 /* Vé trong ví (mẫu anh Việt gửi 30/12/2026): giấy sáng, mép răng cưa, cuống xé, chấm tròn, một vé lót phía sau. */
 .ve{--cuong:74px;--giay:#F5F1E8;--cham:#4FDBF2;--muc:#1A1A1A;margin:22px 0 30px;max-width:560px}
 .ve-giay,.ve-lop:before{-webkit-mask:radial-gradient(circle at 0 6px,transparent 3.4px,#000 3.9px) 0 0/100% 12px,radial-gradient(circle 11px at calc(100% - var(--cuong)) 0,transparent 10.5px,#000 11px),radial-gradient(circle 11px at calc(100% - var(--cuong)) 100%,transparent 10.5px,#000 11px);-webkit-mask-composite:source-in;mask:radial-gradient(circle at 0 6px,transparent 3.4px,#000 3.9px) 0 0/100% 12px,radial-gradient(circle 11px at calc(100% - var(--cuong)) 0,transparent 10.5px,#000 11px),radial-gradient(circle 11px at calc(100% - var(--cuong)) 100%,transparent 10.5px,#000 11px);mask-composite:intersect}
