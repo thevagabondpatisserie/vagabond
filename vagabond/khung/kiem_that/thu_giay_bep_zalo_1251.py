@@ -13,21 +13,23 @@ from frappe.utils import add_to_date, getdate, now_datetime
 from vagabond import giay_bep_so_banh as G, giay_bep_zalo as Q, zalo_gd as Z
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
-from vagabond.khung.kiem_that.thu_giay_bep_so_banh_1249 import _btp, _la
+from vagabond.khung.kiem_that.thu_giay_bep_so_banh_1249 import _btp, _la, btp_rieng
 from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
 from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
 
 
 @ca("v1251 thật: nhóm đã chọn thành số chờ ghi ở Kiểm bánh; Sales ghi được BTP theo tờ có thật; người ngoài không mở được ảnh; quá 14 ngày thì xoá")
 def _():
+	b, goc = _bang_moi()
+	ma = goc + "-V1251"
+	with btp_rieng(ma):
+		_chay(b, goc, ma)
+
+
+def _chay(b, goc, ma):
 	from PIL import Image
 
-	b, goc = _bang_moi()
-	ma, bay = goc + "-V1251", int(time.time())
-	kho = frappe.get_single("BTP Banh O")
-	kho.set("dong", [])
-	kho.append("dong", {"ma_hang": ma, "ten_banh": "Bánh Ổ Hoa Trà, size 12cm", "so_btp": 10, "so_decor": 10})
-	kho.save(ignore_permissions=True)
+	bay = int(time.time())
 	b.append("dong", {"ma_hang": goc, "ten_banh": "Bánh thử"})
 	b.insert(ignore_permissions=True)
 	_DA_TAO.append((b.doctype, b.name))

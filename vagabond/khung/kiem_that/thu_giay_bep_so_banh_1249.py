@@ -2,6 +2,7 @@
 """v1251 trên ERPNext thật: ghi số từ giấy bếp. Câu tầng khung không trả lời được: khoá dòng và lưu Kiem Banh Ngay chạy
 thật không, nhật ký có nhận lý do mới không, người không có quyền có bị chặn trọn không. Mã, ngày, người dựng riêng."""
 
+import contextlib
 import json
 from unittest.mock import patch
 
@@ -11,13 +12,24 @@ from frappe.utils import getdate
 from vagabond import btp, giay_bep_so_banh as G
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cau_loi, dung, la
 from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
-from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
+from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _chen_dong_btp, _dong_btp_that, _nguoi, _singles_btp
 
 K1, K2 = "giay:" + "1" * 16, "giay:" + "2" * 16
 
 
 def _btp(ma):
 	return int(frappe.db.sql("select so_btp from `tabBTP Banh O Dong` where parent = 'BTP Banh O' and ma_hang = %s", ma)[0][0])
+
+
+@contextlib.contextmanager
+def btp_rieng(ma):
+	"""Một dòng BTP riêng của ca, như ca 764: không đọc rồi lưu lại bảng thật, chặn lời ghi mốc của bảng, so dòng thật trước và sau."""
+	that, moc, goc = _dong_btp_that(ma), _singles_btp(), frappe.db.set_single_value
+	_chen_dong_btp(ma)
+	frappe.db.sql("update `tabBTP Banh O Dong` set ten_banh = %s where parent = 'BTP Banh O' and ma_hang = %s", ("Bánh Ổ Hoa Trà, size 12cm", ma))
+	with patch.object(frappe.db, "set_single_value", lambda dt, *a, **k: None if dt == "BTP Banh O" else goc(dt, *a, **k)):
+		yield
+	la("dòng BTP thật và mốc bảng giữ nguyên", (_dong_btp_that(ma), _singles_btp()), (that, moc))
 
 
 def _la(nguoi, ham):
@@ -35,10 +47,11 @@ def _la(nguoi, ham):
 def _():
 	b, goc = _bang_moi()
 	ma = goc + "-V1249"
-	kho = frappe.get_single("BTP Banh O")
-	kho.set("dong", [])
-	kho.append("dong", {"ma_hang": ma, "ten_banh": "Bánh Ổ Hoa Trà, size 12cm", "so_btp": 10, "so_decor": 10})
-	kho.save(ignore_permissions=True)
+	with btp_rieng(ma):
+		_chay(b, goc, ma)
+
+
+def _chay(b, goc, ma):
 	b.append("dong", {"ma_hang": goc, "ten_banh": "Bánh thử"})
 	b.insert(ignore_permissions=True)
 	_DA_TAO.append((b.doctype, b.name))
@@ -54,8 +67,10 @@ def _():
 		dung(ten + " bị chặn", str(_la(ai, lambda: G.ghi(ngay, json.dumps(ds)))).startswith("CHẶN"))
 	la("chặn thì không số nào vào", (dong(), _btp(ma)), ((0, 0), 10))
 
-	tra = {"to": [{"loai": "so_lenh", "can_cho": getdate(ngay).strftime("%d/%m"), "anh": 1, "dong": [{"stt": 1, "ma": ma, "ten": "Hoa Trà", "so": 4, "hong": 1}]},
-		{"loai": "can_me", "ngay": None, "ten": "Hoa Trà Mousse", "anh": 1, "dong": [{"stt": 1, "ma": ma, "ten": "size 12", "so": 19}]}]}
+	# Số thứ tự của bánh trong danh sách đưa cho máy đọc, vì bảng BTP có thể có sẵn dòng khác.
+	stt = sorted({d.ma_hang for d in frappe.get_single("BTP Banh O").dong if d.ma_hang} | {ma}).index(ma) + 1
+	tra = {"to": [{"loai": "so_lenh", "can_cho": getdate(ngay).strftime("%d/%m"), "anh": 1, "dong": [{"stt": stt, "ma": ma, "ten": "Hoa Trà", "so": 4, "hong": 1}]},
+		{"loai": "can_me", "ngay": None, "ten": "Hoa Trà Mousse", "anh": 1, "dong": [{"stt": stt, "ma": ma, "ten": "size 12", "so": 19}]}]}
 	with patch.object(G, "_anh", lambda ds: [(b"", "image/jpeg", K1)]), patch.object(G, "_goi_ai", lambda anh, banh: tra):
 		r = _la(sales, lambda: G.doc(ngay, "[]"))
 	la("đọc ra hai món, đúng quyền từng ô", [(x["o"], x["ma"], x["so"], x["duoc"]) for x in r["dong"]], [("sx", ma, 4, 1), ("btp", ma, 19, 0)])
