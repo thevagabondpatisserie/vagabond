@@ -70,13 +70,16 @@ def doc_ngay(chu, nay):
 	return min(ung, key=lambda d: abs((d - nay).days)) if ung else None
 
 
-_CHUNG = frozenset("banh o size cm mousse the la le de du a au btp hop cai va vi".split())
+_CHUNG = frozenset("banh o size cm mousse cheesecake the la le de du a au btp hop cai va vi".split())
 
 
 def cung_ten(ten_giay, ten_banh):
-	"""Tên trên phiếu cân mẻ có chung chữ riêng với tên bánh không ("Hannari Mousse" với "Bánh Ổ Hannari")."""
+	"""Mọi chữ riêng trên phiếu cân mẻ đều có trong tên bánh ("Hannari Mousse" với "Bánh Ổ Hannari").
+
+	Chung một chữ là chưa đủ: "Raspberry cherry mousse" không chắc là của "Very Cherry"."""
 	tu = lambda s: {x for x in re.findall(r"[a-z]{3,}", bo_dau(s)) if x not in _CHUNG}  # noqa: E731
-	return bool(tu(ten_giay) & tu(ten_banh))
+	giay = tu(ten_giay)
+	return bool(giay) and giay <= tu(ten_banh)
 
 
 def _co(s):
@@ -146,7 +149,9 @@ def ghep(v, banh, khoa, ngay, nay):
 			if me:
 				if not cung_ten(ten_to, ten) or "mousse" not in bo_dau(ten_to) and "cheesecake" not in bo_dau(ten_to):
 					nhac.append("Phiếu ghi %s, chưa chắc là BTP của bánh này" % (ten_to or "không có tên"))
-				if _co(d.get("ten")) and co_banh(ten) and _co(d.get("ten")) != co_banh(ten):
+				if co_banh(ten) and not _co(d.get("ten")):
+					nhac.append("Giấy không ghi cỡ bánh")
+				elif co_banh(ten) and _co(d.get("ten")) != co_banh(ten):
 					nhac.append("Cỡ trên giấy khác cỡ bánh")
 				o = btp.setdefault((ma, kh), {"o": "btp", "ma": ma, "khoa": kh, "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 			else:
