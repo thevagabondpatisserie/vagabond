@@ -47,6 +47,7 @@ function ccTenCaNut(ca, gioChuan) {
 /* THUẦN v869: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
 function ccPsThang(p) {
   if (!p) return '';
+  if (p.cau) return p.cau; /* v1252: câu còn phải làm bao nhiêu tiếng, soạn ở gio_thang.py */
   return 'Ca phát sinh tháng này: ' + ccSoGio(p.gio) + '/' + ccSoGio(p.can) + ' tiếng' + (+p.thieu > 0 ? ', còn thiếu ' + ccSoGio(p.thieu) : ', đã đủ');
 }
 function ccSoGio(n) { return String(Math.round((+n || 0) * 100) / 100).replace('.', ','); }
@@ -275,7 +276,7 @@ function ccVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ccTenCaNut(ca, kq.gio_chuan_ps)) + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + ccDangThem(kq) + '</div>' : '') + ccLoiNut(kq) +
-    (kq.ps_thang ? '<div data-ccps="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">' + h(ccPsThang(kq.ps_thang)) + '</div>' : '') +
+    (kq.ps_thang ? '<div data-ccps="1" style="' + (kq.ps_thang.cau ? 'font-size:15px;font-weight:600;line-height:1.45;color:var(--ui-ink,#101828)' : 'font-size:13px;color:var(--ui-text-2,#475467)') + ';margin-top:8px">' + h(ccPsThang(kq.ps_thang)) + '</div>' : '') +
     ccNutCua({ khoa: 'data-cccham', nhan: nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : ''), mau: conViec ? 'xam' : ra ? 'cam' : 'xanh', chu: nut.chu || 'Vào ca',
       phu: conViec ? ccChuConViec(kq.viec, conViec) : String(kq.bay_gio || '').slice(11, 16), ten: kq.ho_ten, luc: kq.bay_gio }) +
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center">' + dk + '</div>' +
@@ -410,7 +411,7 @@ function ccBienNhan(r, viec) {
     if (vuaRa === muonRa) return 'Đã chấm ' + r.loai + lucCu + ' rồi, lượt bấm này không ghi thêm.' + cxn;
     return 'Vừa chấm ' + r.loai + lucCu + '. Chưa chấm ' + (muonRa ? 'Ra ca' : 'Vào ca') + ': đợi ' + (+r.cho_giay || 60) + ' giây rồi bấm lại.';
   }
-  return (r.loai || 'Đã chấm') + (r.luc ? ' lúc ' + r.luc : '') + '.' + cxn + (+r.noi_tiep ? ' Tự vào ca nối tiếp.' : '') + (r.them ? ' ' + r.them : '');
+  return (r.loai || 'Đã chấm') + (r.luc ? ' lúc ' + r.luc : '') + '.' + cxn + (+r.noi_tiep ? ' Tự vào ca nối tiếp.' : '') + (r.them ? ' ' + r.them : '') + (r.gio_thang ? ' ' + r.gio_thang : '');
 }
 /* ---------- v1022 Bấm lệch thì hỏi một câu, không để mất công (cham_hoi.py). Anh Việt chọn cả 4 màn 24/12/2026 ---------- */
 var ccMoLuc = 0;
@@ -617,7 +618,7 @@ async function ccBam(e, boHoiWifi, y) {
     /* v1057: nút lúc bấm là Ra ca của ca nào thì máy chủ chỉ ghi Ra ca của đúng ca đó. */
     if ((kq.nut || {}).viec === 'ra' && kq.ca) ts.ca = kq.ca.ma;
     var r = await api('vagabond.cham_cong.cham', ts);
-    toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap || r.them ? 6000 : 4000);
+    toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap || r.them || r.gio_thang ? 6000 : 4000);
     if (r.loai === 'Vào ca' && !+r.lap && !+r.cho_tb && typeof qdMoiSauVao === 'function') setTimeout(function () { qdMoiSauVao().catch(function () { }); }, 2500);
     /* Máy chủ đã ghi lượt chấm thì cửa mới chạy (thiết bị chờ duyệt, bấm lặp thì không). Chạy hết rồi mới vẽ lại màn;
        người dùng đã sang màn khác trong lúc đó thì không kéo về. */

@@ -2374,9 +2374,11 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	if loai in ("Vào ca", "Ra ca") or (loai == VAO_LAI and not r.get("nghi_tu")):
 		from vagabond import bao_cham_cong
 		bao_cham_cong.xep(luot.name, [x.name for x in (r, r2) if x] if viec in ("ra", "vao") else [lich])
+	from vagabond import gio_thang
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"ly_do": luot.ly_do_xac_nhan or "", "noi_tiep": 1 if r2 else 0,
 		"them": cham_hoi.sau_ra(hs, cd, lich, y) if loai == "Ra ca" else "",
+		"gio_thang": gio_thang.cau(gio_thang.cua_ca(r if lich == r.name else r2, cd, bg)) if loai in ("Vào ca", "Ra ca") else "",
 		"mang_doi": 1 if cho_xn and ip and dong_nghiep_cung_mang(cd["diem"], _luot_gan_day(bg, gio=NHANH_GIO, ip=ip), ip, hs.nhan_vien) else 0}
 
 
@@ -3381,10 +3383,15 @@ def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg, pv=None):
 	ds = dong_lich({"nhan_vien": nhan_vien, "ngay": ["between", [d0, cuoi_thang(d0)]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
 	if pv is not None:
 		ds = [r for r in ds if _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)]
-	t = tong_hop([x for _r, x in tinh_nhieu(ds, cd, bg)], chuan_thang_ps(d0, cd))
+	tinh = tinh_nhieu(ds, cd, bg)
+	t = tong_hop([x for _r, x in tinh], chuan_thang_ps(d0, cd))
 	if "gio_ps" not in t:
 		return None
-	return {"thang": str(d0)[:7], "gio": t["gio_ps"], "can": t["can_ps_gio"], "thieu": t["thieu_ps_gio"], "gio_thang": t["gio_thang_ps"]}
+	p = {"thang": str(d0)[:7], "gio": t["gio_ps"], "can": t["can_ps_gio"], "thieu": t["thieu_ps_gio"], "gio_thang": t["gio_thang_ps"]}
+	if pv is not None:
+		return p
+	from vagabond import gio_thang
+	return gio_thang.bo_sung(p, tinh, nhan_vien, cd, bg)
 
 
 @frappe.whitelist(methods=["POST"])

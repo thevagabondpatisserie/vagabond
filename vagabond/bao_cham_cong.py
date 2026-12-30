@@ -69,10 +69,10 @@ def ten_gon(ho_ten):
 	return " ".join(tu) or "Nhân viên"
 
 
-def soan(luot, ca, ten_bp, ten_diem, tinh, con_sot=""):
+def soan(luot, ca, ten_bp, ten_diem, tinh, con_sot="", thang=""):
 	"""THUẦN: (tiêu đề, thân) của thông báo. Tiêu đề chỉ có tên nhân viên (anh Việt 27/12/2026: "Tên nhân viên phải đưa
 	lên đầu", v1079 để giờ trước nên tên bị cắt). luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan, bam (giờ bấm thật,
-	khi tin nói về ca được đóng kèm). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
+	khi tin nói về ca được đóng kèm). thang: số tiếng còn lại của tháng, đứng sau chữ Ca phát sinh (v1252). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
 	from vagabond.cham_cong import gio_dang_dung, gio_phut
 
 	gio = gio_phut(luot.get("luc"))
@@ -82,7 +82,7 @@ def soan(luot, ca, ten_bp, ten_diem, tinh, con_sot=""):
 
 	def ten_ca(r):
 		if int(r.get("phat_sinh") or 0):
-			return "Ca phát sinh"
+			return "Ca phát sinh" + (", " + thang if thang else "")
 		khung = "%s - %s" % (r.get("gio_vao"), r.get("gio_ra")) if r.get("gio_vao") and r.get("gio_ra") else ""
 		# Tên ca trên site hay kèm sẵn giờ, ví dụ "Ca Sáng (7:00-15:30)": bỏ đi để giờ không hiện hai lần.
 		ten = re.sub(r"\s*\(?\s*\d{1,2}[:h]\d{2}\s*-\s*\d{1,2}[:h]\d{2}\s*\)?", "", r.get("ten_ca") or "").strip() if khung else r.get("ten_ca")
@@ -188,13 +188,19 @@ def gui_tin(luot, ca):
 	from vagabond import thong_bao
 	from vagabond.onboard import _ten_bp
 
-	l = frappe.db.get_value(cc.DT_LUOT, luot, ["name", "loai", "luc", "ho_ten", "nguoi_dung", "lich_ca", "diem", "cho_xac_nhan", "ly_do_xac_nhan"], as_dict=True)
+	l = frappe.db.get_value(cc.DT_LUOT, luot, ["name", "loai", "luc", "ho_ten", "nhan_vien", "nguoi_dung", "lich_ca", "diem", "cho_xac_nhan", "ly_do_xac_nhan"], as_dict=True)
 	ds = cc.dong_lich({"name": ["in", list(ca) or [""]]})
 	if not l or not ds:
 		return 0
 	cd = cc._cd()
 	chinh = next((r for r in ds if r.name == l.lich_ca), ds[-1])
-	chia = chia_ca(cd, ds, chinh, l.loai, _giam_doc())
+	from vagabond import gio_thang
+	# v1252: người làm Ca phát sinh ra ca thì chính họ và giám đốc biết tháng còn bao nhiêu tiếng. Quản lý xem ở Bảng chấm công theo phạm vi của mình.
+	p = gio_thang.cua_ca(chinh, cd, cc.luc(l.luc)) if l.loai == "Ra ca" else None
+	if p:
+		gio_thang.bao_nhan_vien(l, chinh, p)
+	gd = _giam_doc()
+	chia = chia_ca(cd, ds, chinh, l.loai, gd)
 	nhan = sorted(u for u in chia if u != l.nguoi_dung and frappe.db.get_value("User", u, "enabled") and not _da_tat(u))
 	if not nhan:
 		return 0
@@ -205,7 +211,8 @@ def gui_tin(luot, ca):
 	for u in nhan:
 		ca_u = chia[u]
 		moc, tin = (chinh, l) if chinh in ca_u else (ca_u[-1], _luot_dong_kem(l, ca_u[-1]))
-		tieu_de, than = soan(tin, ca_u, _ten_bp(moc.bo_phan), ten_diem, [tinh[r.name] for r in ca_u], sot if tin is l else "")
+		tieu_de, than = soan(tin, ca_u, _ten_bp(moc.bo_phan), ten_diem, [tinh[r.name] for r in ca_u], sot if tin is l else "",
+			gio_thang.ngan(p) if u in gd else "")
 		if (thong_bao.gui(u, tieu_de, than, "/bang-cham-cong?ca=%s" % moc.name, "chamcong:%s" % l.name, giu_phut=GIU_PHUT) or {}).get("gui"):
 			n += 1
 	return n

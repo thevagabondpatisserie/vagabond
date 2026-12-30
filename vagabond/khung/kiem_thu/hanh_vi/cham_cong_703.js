@@ -503,6 +503,11 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     var m2 = dungMoi([]);
     await m2.g.scrCc(); await tick();
     dung('đủ thì ghi đã đủ', chu(m2.khung).indexOf('216,5/216 tiếng, đã đủ') >= 0);
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': Object.assign({}, kq, { ps_thang: { thang: '2026-12', gio: 120, can: 216, thieu: 96, cau: 'Tháng 12: đã làm 120/216 tiếng, còn phải làm 96 tiếng trong 15 ngày nữa.' } }) };
+    var m4 = dungMoi([]);
+    await m4.g.scrCc(); await tick();
+    dung('v1252 câu còn phải làm bao nhiêu tiếng, chỉ một dòng', chu(m4.khung).indexOf('còn phải làm 96 tiếng') >= 0 && chu(m4.khung).indexOf('Ca phát sinh tháng này:') < 0);
+    dung('v1252 câu báo sau khi chấm có số tiếng', m4.g.ccBienNhan({ loai: 'Ra ca', luc: '16:47', gio_thang: 'Tháng 12: đủ.' }, 'ra') === 'Ra ca lúc 16:47. Tháng 12: đủ.');
     TRA_THEO = { 'vagabond.cham_cong.cua_toi': Object.assign({}, kq, { ps_thang: null }) };
     var m3 = dungMoi([]);
     await m3.g.scrCc(); await tick();

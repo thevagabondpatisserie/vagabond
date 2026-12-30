@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1252
+- Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+- Thông báo khi nhân viên vào ca, ra ca
+Mới: Người chấm Ca phát sinh thấy ngay tháng này đã làm bao nhiêu, còn phải làm bao nhiêu tiếng: trên màn Chấm công, lúc bấm Vào ca, Ra ca, và trên điện thoại sau mỗi lần Ra ca. | Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
 - Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
