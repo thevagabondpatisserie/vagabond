@@ -8,7 +8,7 @@
      (TPBank, Timo...) thi huong dan luu anh ma QR roi chon anh trong app, moi thu tu dien. -->
 <style>
   @font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
-  @font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+  @font-face{font-family:"Qualy Text";src:url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype");font-display:swap}
   :root{
     --bg:#000; --card:#0B0B0B; --paper:#fff; --fog:rgba(255,255,255,.66);
     --fog-2:rgba(255,255,255,.52); --line:rgba(255,255,255,.16); --line-2:rgba(255,255,255,.08);
@@ -92,6 +92,7 @@
   html body .tv-dau{display:flex;gap:14px;align-items:flex-start}
   html body .tv-dia{flex:none;width:48px;height:48px;border-radius:50%;background:var(--cyan,#4FDBF2);color:var(--ink-on-cyan,#1A1A1A);display:flex;align-items:center;justify-content:center;font:700 14px var(--sans)}
   html body .tv-tieu{display:block;font-size:16px;line-height:1.35;color:#fff;font-weight:600}
+  #tt .ten-qua{display:block;width:172px;height:99px;margin:0 0 16px;background:var(--cyan,#4FDBF2);-webkit-mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat;mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat}
   html body .tv-phu{display:block;font-size:13px;line-height:1.5;color:var(--fog,#b9b3a8);margin-top:4px}
   html body .tv-nut{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:14px;border-radius:999px;border:1px solid var(--cyan,#4FDBF2);background:transparent;color:var(--cyan,#4FDBF2);font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
   html body .tv-nut:disabled{opacity:.55}
@@ -247,7 +248,7 @@
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
         (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     });
-    h += theDiem(d);
+    h += theDiem(d) + theQua(d);
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
       '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
@@ -291,6 +292,14 @@
     return khung('Điểm thành viên', co ? 'Đã dùng ' + soDiem(x.diem) + ' điểm cho đơn này.' : 'Quý khách có ' + soDiem(x.so_du) + ' điểm.',
       '<button type="button" role="switch" class="tv-cong-tac" id="ttDiem" aria-checked="' + co + '"><span class="tv-ct-chu"><b>Dùng ' + soDiem(x.diem) + ' điểm cho đơn này</b>' +
       '<small>Giảm giá ' + vnd(x.tien) + '.<br>Dùng tối đa một nửa tiền bánh.</small></span><span class="ct" aria-hidden="true"><i></i></span></button>');
+  }
+  /* v1218 Le Petit Cadeau: đơn đã trả đủ có phần quà chờ người nhận. Người nhận bánh cũng mở được link này. */
+  function theQua(d) {
+    var q = d.qua_qr;
+    if (!q || !/^https:\/\//.test(q.link || '')) return '';
+    var c = q.chu || {}; /* chữ Marketing sửa ở trình biên tập, nhóm Biên nhận sau khi đặt */
+    return '<div class="tv-the" role="group" aria-label="' + esc(c.qua) + '"><span class="ten-qua" role="img" aria-label="Le Petit Cadeau"></span><small class="tv-phu">' + esc(c.qua) +
+      '</small><b class="tv-tieu">' + esc(q.qua) + '</b><small class="tv-phu">' + esc(String(c.han || '').trim() + ' ' + q.han) + '</small><a class="tv-nut" href="' + esc(q.link) + '">' + esc(c.nhan) + '</a></div>';
   }
   function goiDiem(ham, than) { return goi('vagabond.diem_don.' + ham, Object.assign({ m: ma }, than)).then(function (j) { return j.message || {}; }).catch(function () { return {}; }); }
   function goi(ham, than) {

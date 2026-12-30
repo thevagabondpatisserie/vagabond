@@ -1869,8 +1869,7 @@ def _co_the_ban_hom_nay_tinh():
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
 	# v719 (Loan Anh báo 04/12/2026): số trên thẻ trừ luôn suất các đơn web đang
 	# giữ mà nhịp đếm chưa có, cùng phép với bước gửi đơn (giu_ton_web).
-	from vagabond import giu_ton_web
-	con_hn = dict(zip(map(id, doc.dong), con_sau_giu(doc.dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))))
+	con_hn = dict(zip(map(id, doc.dong), con_tung_dong(doc.dong, ngay)))
 	# Trang nay ban LE. Ma BAWS la banh si, chi bep va sales nam voi nhau
 	# ben man kiem banh, khong duoc bay len web (anh Viet 10/08/2026).
 	dong = [
@@ -2113,6 +2112,14 @@ def con_sau_giu(dong, giu):
 		con_giu[ma] = int(con_giu.get(ma, 0)) - tru
 		ra.append(n - tru)
 	return ra
+
+
+def con_tung_dong(dong, ngay):
+	"""[số] còn bán thật của từng dòng Kiểm bánh ngày này, đã trừ đơn web đang giữ. MỘT phép cho trang đặt bánh và
+	bảng tra bánh của Sales (tra_banh)."""
+	from vagabond import giu_ton_web
+
+	return con_sau_giu(dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))
 
 
 def _giu_web_chua_dem(ngay):

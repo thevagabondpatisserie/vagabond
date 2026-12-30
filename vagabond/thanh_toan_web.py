@@ -142,6 +142,10 @@ def khoi_thanh_toan(d, snap=None):
 	if d.get("vgb_cho_xn") == ttt.DA_XN:
 		k["da_xn"] = 1  # Sales đã xác nhận: biên nhận không nói "xác nhận sau khi thanh toán"
 	if k["trang_thai"] not in ("cho", "thieu"):
+		from vagabond import qua_qr
+
+		if k["trang_thai"] == "da_thu" and d.get("pancake_id"):
+			k["qua"] = qua_qr.cho_khach(d.get("pancake_id"))  # v1218: phần quà chờ khách nhận
 		return k
 	try:
 		if pt in ttt.CARD_LIST:

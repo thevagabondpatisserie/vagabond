@@ -22,7 +22,7 @@
 .si-lbl{margin-top:28px}
 .si-h1 em{display:block;font-family:var(--serif);font-style:normal;font-weight:400;text-transform:none;color:var(--paper);font-size:16px;line-height:1.5;margin-top:8px;letter-spacing:0}
 html body .si .si-so{text-transform:none;margin-top:12px}
-/* v1245: màn sau đăng nhập dàn hết bề ngang như trang đặt bánh. Điện thoại một cột, món là dòng gọn để chọn
+/* v1248: màn sau đăng nhập dàn hết bề ngang như trang đặt bánh. Điện thoại một cột, món là dòng gọn để chọn
    nhanh nhiều món; từ 760 px món là thẻ ảnh cùng lưới trang đặt bánh; từ 900 px mở hai cột. */
 .si .hero.si-hero{padding-top:8px;padding-bottom:22px}
 .si-hero-phu>:first-child{margin-top:12px}
@@ -182,7 +182,7 @@ html body .si .si-hai-nut-ma .si-btn.si-btn{margin-top:0}
 .si-hoi{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:32px;font-size:16px;color:var(--fog)}
 .si-zalo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 6px;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--cyan)}
 .si-zalo img{width:30px;height:30px;border-radius:8px}
-/* v1245: máy tính dàn hết bề ngang như trang đặt bánh: giới thiệu và bốn lý do bên trái, thẻ đăng ký bên phải.
+/* v1248: máy tính dàn hết bề ngang như trang đặt bánh: giới thiệu và bốn lý do bên trái, thẻ đăng ký bên phải.
    Chỉ xếp lại bằng lưới, thứ tự trong trang giữ nguyên nên bản in sẵn không đổi. */
 @media(min-width:900px){
   .si-ngoai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:clamp(32px,5vw,72px);align-items:start}

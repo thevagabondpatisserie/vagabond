@@ -251,6 +251,14 @@ export function taoTrang(D, mt = {}) {
     if (k.phi_sau) con.push(h('p', {class: 'bn6-phu'}, chu('bien_nhan_tt_phi_sau', 'Số này là tiền bánh. Phí giao quý khách trả khi nhận bánh.')));
     return h('section', {class: 'bn6-tt', id: 'bn-tt'}, con);
   }
+  /* v1218 Le Petit Cadeau: đơn đã trả đủ có phần quà chờ người nhận. */
+  function theQua() {
+    const q = st.tt && st.tt.trang_thai === 'da_thu' && st.tt.qua;
+    if (!q || !/^https:\/\//.test(q.link || '')) return null;
+    return h('section', {class: 'bn6-the in-an', id: 'bn-qua'}, [h('span', {class: 'bn6-ten-qua', role: 'img', 'aria-label': 'Le Petit Cadeau'}), h('h2', chu('bn1218_qua', 'QUÀ CỦA QUÝ KHÁCH')),
+      h('p', {class: 'bn6-dong-i'}, q.qua), h('p', {class: 'bn6-phu'}, chu('bn1218_han', 'Nhận quà đến hết ') + q.han),
+      h('a', {class: 'bn6-vien', id: 'nut-qua', href: q.link}, chu('bn1218_nhan', 'Nhận quà'))]);
+  }
   function theNhan() {
     const nb = bn.nhan_banh || {};
     /* Câu cách nhận giữ nhãn Editor (Codex #484): cùng bảng giaTri với trang cũ. */
@@ -333,6 +341,7 @@ export function taoTrang(D, mt = {}) {
           ? chu('bn1145_da_xn', 'The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.')
           : chu('bien_nhan_' + (bn.dang_xac_nhan ? 'cho' : 'nhan'), bn.dang_xac_nhan ? 'Chúng tôi đã tiếp nhận yêu cầu và đang kiểm tra. Quý khách không cần đặt lại.' : 'The Vagabond đã nhận yêu cầu. Đơn được xác nhận sau khi quý khách thanh toán.')),
         huy ? null : theTraTien(),
+        huy ? null : theQua(),
         theNhan(),
         theDon(),
         ...veBanner(D.banner),

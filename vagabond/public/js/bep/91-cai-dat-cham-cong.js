@@ -511,8 +511,7 @@ function scrCdcBp(ma) {
     QB.bp = null;
     var b = (cdcBp.bo_phan || []).filter(function (x) { return x.ma === ma; })[0] || { ma: '', ten: '', dung: 1 };
     var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
-    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, cham_4g: +v.cham_4g ? 1 : 0, tu_lo: +v.tu_lo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
-      tu_chay: +v.tu_chay ? 1 : 0, gui_thu: v.gui_thu == null ? 5 : +v.gui_thu, gui_gio: v.gui_gio || '09:00',
+    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, cham_4g: +v.cham_4g ? 1 : 0, tu_lo: +v.tu_lo ? 1 : 0, mod_mo: +v.mod_mo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
       can_ca: v.can_ca == null ? '' : v.can_ca, toi_da_ca: v.toi_da_ca == null ? '' : v.toi_da_ca, ca_can: (v.ca_can || []).slice(),
       nguoi: (cdcBp.nguoi || []).filter(function (n) { return ma && n.bo_phan === ma; }).map(function (n) { return n.k; }) };
     cdcBpNapCv(cdcBpS, b.chuc_danh);
@@ -591,9 +590,9 @@ function cdcBpVe() {
       (b.ma ? cdcBat('dung', 'Đang dùng', b.dung, 'Tắt khi bộ phận không còn ai. Bộ phận ngừng dùng không hiện ở các ô chọn.') : '')) + theCv +
     cdcThe(cdcBat('cham_4g', 'Chấm công bằng 4G', b.cham_4g, 'Dành cho nhân viên giao hàng. Bật: Ra ca bằng 4G ở đâu cũng được, Vào ca bằng 4G phải đang ở điểm làm; điện thoại phải gửi được định vị. Tắt: chỉ dùng Wifi tiệm.')) +
     cdcThe(cdcBat('tu_lo', 'Nhân viên tự lo lịch', b.tu_lo, 'Bật: ca còn thiếu người thì nhân viên bấm Nhận ca là vào lịch, bận thì Nhường ca cho đồng nghiệp hôm đó không có ca. Không ai phải duyệt. Tắt: đăng ký rồi chờ người phụ trách nhận.') +
-      (b.tu_lo ? cdcO('gio_tuan', 'Giờ chuẩn mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Lịch tự chạy không xếp quá số này. Nhân viên vẫn tự nhận thêm ca được.', 'so') +
-        cdcBat('tu_chay', 'Lịch tự chạy mỗi tuần', b.tu_chay, 'Người toàn thời gian lặp lại lịch tuần trước, người chưa có ca được nhắc, tới giờ thì lịch tự gửi. Còn thiếu người mới báo người phụ trách.') + (b.tu_chay ? tlhGioGui(b) : '') : '')) +
+      (b.tu_lo ? cdcO('gio_tuan', 'Giờ chuẩn mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Đề xuất lịch không xếp quá số này. Nhân viên vẫn tự nhận thêm ca được.', 'so') : '')) +
     cdcBpSoNguoi(b) +
+    cdcThe(cdcBat('mod_mo', 'Quản lý ca (MOD) mở ca khi thiếu người', b.mod_mo, 'Bật: Đề xuất lịch chừa ca mở đầu ngày khi bộ phận không đủ người, giữ người cho ca đóng.')) +
     '<div class="card" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;margin:10px 0 2px"><div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">NGƯỜI THUỘC BỘ PHẬN</div>' +
       ccChip(b.nguoi.length + ' người', b.nguoi.length ? 'g' : 'x') + '</div>' +
       (dsNguoi || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0">Chưa có ai.</div>') + '</div>' +
@@ -633,7 +632,7 @@ function cdcBpSoNguoi(b) {
     cdcO('can_ca', 'Cần ít nhất', b.can_ca, 'Dưới số này thì báo thiếu. 0 là không báo.', 'so') +
     cdcO('toi_da_ca', 'Tối đa', b.toi_da_ca, 'Đủ số này thì không ai tự nhận thêm được. Để trống là bằng số cần.', 'so') +
     '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="display:flex;flex-direction:row;align-items:center"><div style="flex:1;font-size:14px;font-weight:700">Ca cần người</div>' + ccChip(ds.length ? ds.length + ' ca' : 'Mọi ca', ds.length ? 'g' : 'x') + '</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0">Ca không chọn thì không báo thiếu, không tự lặp, nhân viên không tự nhận.</div>' + dong +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0">Ca không chọn thì không báo thiếu, không đề xuất, nhân viên không tự nhận.</div>' + dong +
     '<button type="button" class="btn gh" data-cdcbpca="1" style="min-height:48px;margin-top:6px">+ Chọn ca</button></div>');
 }
 /* THUẦN: tên ca bỏ phần giờ trong ngoặc ở cuối, vì giờ đã có dòng riêng. */
@@ -652,8 +651,6 @@ async function cdcBpBam(e) {
   var o = k.querySelector('[data-cdco="ten"]'); if (o) b.ten = o.value;
   var og = k.querySelector('[data-cdco="gio_tuan"]'); if (og) b.gio_tuan = og.value;
   ['can_ca', 'toi_da_ca'].forEach(function (x) { var os = k.querySelector('[data-cdco="' + x + '"]'); if (os) b[x] = String(os.value).trim(); });
-  var oh = k.querySelector('[data-cdco="gui_gio"]'); if (oh) b.gui_gio = oh.value;
-  var ot = e.target.closest('[data-tlthu]'); if (ot) { b.gui_thu = +ot.getAttribute('data-tlthu'); cdcBpVe(); return; }
   var sw = e.target.closest('[data-cdcb]');
   if (sw) { b[sw.getAttribute('data-cdcb')] = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
@@ -687,7 +684,7 @@ async function cdcBpBam(e) {
   }
   if ((t = e.target.closest('[data-cdcbpcabo]'))) { var maBo = t.getAttribute('data-cdcbpcabo'); b.ca_can = b.ca_can.filter(function (m) { return m !== maBo; }); cdcBpVe(); return; }
   if (e.target.closest('[data-cdcbpca]')) {
-    var chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu, không tự lặp và nhân viên không tự nhận.',
+    var chonCa = await hoiChonNhieu('Ca cần người', 'Không chọn ca nào là mọi ca. Ca không chọn thì vẫn xếp tay được, nhưng không báo thiếu, không đề xuất và nhân viên không tự nhận.',
       cdcBpDsCa(b).map(function (c) { return { k: c.ma, nhan: cdcCaGon(c.ten), mo_ta: c.phu || c.vao + ' - ' + c.ra }; }), b.ca_can, 'Chọn', 'Dùng cho mọi ca');
     if (chonCa != null) { b.ca_can = chonCa; cdcBpVe(); }
     return;
@@ -712,8 +709,6 @@ async function cdcBpBam(e) {
   if (qbBpChuaLuu()) return;
   if (!String(b.ten || '').trim()) { toast('Ghi tên bộ phận.', 3000); return; }
   if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ chuẩn mỗi tuần từ 1 tới 48.', 3500); return; }
-  if (b.tu_lo && b.tu_chay && !(b.gui_gio >= '07:00' && b.gui_gio <= '21:00')) { toast('Giờ gửi lịch từ 07:00 tới 21:00.', 3500); return; }
-  if (b.tu_lo && b.tu_chay && !b.phu_trach.length) { toast('Chọn người phụ trách trước, để có người nhận tin khi thiếu người.', 4000); return; }
   var loiSo = cdcBpLoiSo(b); if (loiSo) { toast(loiSo, 4000); return; }
   cdcBpDang = 1;
   try {
@@ -729,7 +724,7 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (maCu && r.ma !== maCu) delete bpCd[maCu];
-    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), cham_4g: b.cham_4g, tu_lo: b.tu_lo, gio_tuan: b.gio_tuan, tu_chay: b.tu_chay, gui_thu: b.gui_thu, gui_gio: b.gui_gio,
+    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), cham_4g: b.cham_4g, tu_lo: b.tu_lo, mod_mo: b.mod_mo, gio_tuan: b.gio_tuan,
       can_ca: b.can_ca === '' ? null : +b.can_ca, toi_da_ca: b.can_ca === '' || b.toi_da_ca === '' ? null : +b.toi_da_ca, ca_can: b.ca_can };
     if (await cdcLuu({ bo_phan: bpCd })) {
       try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); } catch (er) { }

@@ -11,6 +11,7 @@
         "vagabond.phan_tich.bang_sang",
         "vagabond.phan_tich.bo_qua",
         "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.chuyen",
         "vagabond.phan_tich.giao",
         "vagabond.phan_tich.hien_lai",
         "vagabond.phan_tich.nguoi_de_giao",
@@ -30,6 +31,7 @@
         "vagabond.phan_tich.bang_sang",
         "vagabond.phan_tich.bo_qua",
         "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.chuyen",
         "vagabond.phan_tich.giao",
         "vagabond.phan_tich.hien_lai",
         "vagabond.phan_tich.nguoi_de_giao",
@@ -358,6 +360,7 @@
         "vagabond.phan_tich.bang_sang",
         "vagabond.phan_tich.bo_qua",
         "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.chuyen",
         "vagabond.phan_tich.giao",
         "vagabond.phan_tich.hien_lai",
         "vagabond.phan_tich.nguoi_de_giao",
@@ -875,6 +878,7 @@
         "vagabond.kpi.nguoi_dung",
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
+        "vagabond.qua_qr.qua_cho_quay",
         "vagabond.sepay.tim_gd_vao",
         "vagabond.thanh_toan_nhieu.luu",
         "vagabond.thanh_toan_nhieu.xem",
@@ -2306,6 +2310,10 @@
       "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
     },
     "vagabond.phan_tich.cap_nhat_viec": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.chuyen": {
       "loai": "thao_tac",
       "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
     },
@@ -4135,6 +4143,10 @@
     "vagabond.phieu_tra_truoc_app.duyet": {
       "loai": "ghi",
       "ly_do": "Nút của đường duyệt phiếu chi, Frappe kiểm vai theo bước. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
+    },
+    "vagabond.qua_qr.qua_cho_quay": {
+      "loai": "giu_cu",
+      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     }
   },
   "doc_chung_khong_nam_trong_man": {

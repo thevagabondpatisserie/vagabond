@@ -238,7 +238,7 @@ def _ba_chinh_sach():
 		except ValueError: pass
 
 
-@ca('v1245 Codex #1280: mọi link CSS, JS trên trang đều có ?v=, thiếu thì khách cũ giữ kiểu cũ')
+@ca('v1248 Codex #1280: mọi link CSS, JS trên trang đều có ?v=, thiếu thì khách cũ giữ kiểu cũ')
 def _moi_link_co_ma_bam():
 	import importlib.util
 	spec = importlib.util.spec_from_file_location('ma_bam_web_vue', GOC / 'cong_cu/ma_bam_web_vue.py')

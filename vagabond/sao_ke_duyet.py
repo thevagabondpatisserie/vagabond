@@ -175,10 +175,9 @@ def _kiem_dong_ra(g):
 def _duyet_tra_no_the(g):
 	"""v925: ngân hàng tự trừ nợ thẻ tín dụng. Bút toán Nợ phải trả thẻ / Có tài khoản ngân hàng,
 	đúng số dòng sao kê, chỉ khi dòng khớp đúng một kỳ sao kê thẻ (sao_ke_cho.dong_cua, cùng hàm với màn).
-	Gọi sau khoá dòng."""
+	Gọi sau khoá dòng và sau _kiem_dong_ra."""
 	from vagabond import but_toan_sao_ke as bsk
 
-	_kiem_dong_ra(g)
 	r = _dong_man(g)
 	if r.get("ky_the"):
 		# Hai dòng sao kê cùng số của cùng một kỳ duyệt cùng lúc: khoá kỳ sao kê thẻ rồi đọc lại, người
@@ -226,8 +225,35 @@ def _ten_doi_tac(k):
 	return v[0], v[3]
 
 
+def _duyet_mot(giao_dich):
+	"""Một khoản máy soạn, chọn đúng đường ghi. Lô chi và hồ sơ APP tự quản điểm lưu và tự lưu từng hồ
+	sơ (lo_chi.ghi_nhan_khop, tu_ghi_nhan_app._thu), nên không bọc thêm điểm lưu của lượt."""
+	from vagabond import may_soan_sao_ke
+
+	if not frappe.db.exists(BT, giao_dich):
+		return _mot_luot(lambda: _duyet_doi_tac(giao_dich))
+	g = frappe.get_doc(BT, giao_dich)
+	if flt(g.withdrawal) > 0:
+		if _con_lai(g) <= 0.5:
+			# Một lô có thể có hai dòng tiền ra: duyệt dòng đầu đã ghi nhận cả lô, dòng sau không phải lỗi.
+			from vagabond.lo_chi import ma_lo_trong
+
+			lo = sorted(ma_lo_trong(g.description))
+			if len(lo) == 1 and _gan_cua(g, PE):
+				cau = "Dòng này đã gắn đủ khi ghi nhận lô %s" % lo[0]
+				return {"ok": 1, "ma": lo[0], "da_lam_roi": 1, "nhan": cau, "loi_nhan": cau + "."}
+			return _mot_luot(lambda: _duyet_doi_tac(giao_dich))
+		r = _dong_man(g)
+		if r.get("cach") in may_soan_sao_ke.CACH_RIENG:
+			return (may_soan_sao_ke.ghi_lo if r["cach"] == "lo" else may_soan_sao_ke.ghi_ho_so)(g, r)
+		if r["nhom"] == "lo_chi":
+			frappe.throw(r["viec"])
+	return _mot_luot(lambda: _duyet_doi_tac(giao_dich))
+
+
 def _duyet_doi_tac(giao_dich):
 	from vagabond import but_toan_sao_ke as bsk
+	from vagabond import may_soan_sao_ke
 
 	g = _khoa_dong(giao_dich)
 	cu, dang_gan = _chung_tu_cu(g, JE)
@@ -237,9 +263,21 @@ def _duyet_doi_tac(giao_dich):
 	if cu:
 		_bao_da_co(g, cu, "bút toán")
 	if flt(g.withdrawal) > 0:
+		_kiem_dong_ra(g)
+		r = _dong_man(g)
+		if r.get("cach") == "the":
+			return may_soan_sao_ke.ghi_the(g, r)
+		if r["nhom"] in ("the", "ncc") and not r.get("may_soan"):
+			frappe.throw(r["viec"])
 		return _duyet_tra_no_the(g)
 	_kiem_dong_vao(g)
 	r = _dong_man(g)
+	if r.get("cach") == "thu":
+		return may_soan_sao_ke.ghi_thu(g, r)
+	if r.get("cach") == "lai":
+		return may_soan_sao_ke.ghi_the(g, r)
+	if r.get("nghi_trung"):
+		frappe.throw(r["viec"])
 	if not r.get("doi_tac"):
 		frappe.throw("Máy không nhận ra đối tác của khoản này nên không soạn bút toán. Lập bút toán tay ở màn Bút toán.")
 	ten, ht = _ten_doi_tac(r["doi_tac"])
@@ -273,7 +311,7 @@ def _duyet_doi_tac(giao_dich):
 def duyet_doi_tac(giao_dich):
 	"""Duyệt và ghi sổ bút toán máy soạn cho MỘT khoản tiền đối tác về, gắn luôn dòng sao kê."""
 	_kiem_ghi()
-	return _mot_luot(lambda: _duyet_doi_tac(giao_dich))
+	return _duyet_mot(giao_dich)
 
 
 def doc_ds(ds):
@@ -302,8 +340,9 @@ def duyet_loat(ds):
 	rows = []
 	for ten in ds:
 		try:
-			r = _mot_luot(lambda: _duyet_doi_tac(ten))
-			rows.append({"name": ten, "ok": 1, "ma": r.get("ma"), "da_lam_roi": r.get("da_lam_roi") or 0})
+			r = _duyet_mot(ten)
+			rows.append({"name": ten, "ok": 1, "ma": r.get("ma"), "da_lam_roi": r.get("da_lam_roi") or 0,
+				"nhan": r.get("nhan") or ""})
 		except Exception as e:
 			frappe.clear_messages()
 			if not isinstance(e, frappe.ValidationError):

@@ -872,6 +872,32 @@ def tao_bai(ma=None, dong=None):
 	return _cho_man(doc, bai_moi=v.bai_dang)
 
 
+@frappe.whitelist()
+def banh_con():
+	"""v1229: bánh mùa còn bán bao nhiêu, nên đăng món nào. Cùng một bản số với Việc hôm nay và Kiểm bánh. Chỉ đọc."""
+	if not any(_bac()):
+		frappe.throw("Phần này dành cho người soạn được kế hoạch marketing.", frappe.PermissionError)
+	from vagabond import mua_vu_dem
+	T = mua_vu_dem.T
+	thu_tu = [k for k, _ten in T.NEN]
+	ds = [dict({k: d[k] for k in ("ma", "ten", "hinh", "con", "da_ban", "nhip", "thua", "den_ngay", "dem_luc", "dem_cu", "cho_chot", "tren_web", "ten_mua")}, nen=T.nen_dang(d))
+		for d in mua_vu_dem.tinh_hinh()]
+	ds.sort(key=lambda d: (thu_tu.index(d["nen"]), -d["thua"], -d["con"], d["ten"]))
+	return {"ds": ds, "nen": [{"k": k, "ten": t} for k, t in T.NEN]}
+
+
+@frappe.whitelist(methods=["POST"])
+def soan_bai_banh(ma=None):
+	"""Tạo bài nháp cho một món đang nên đăng. Người soạn vẫn xem, sửa, xin duyệt như mọi bài."""
+	from vagabond import bai_dang as bd
+	d = next((x for x in banh_con()["ds"] if x["ma"] == ma), None)
+	if not d or d["nen"] not in ("day", "ban"):
+		frappe.throw("Món này lúc này không nên đăng bài. Tải lại màn để xem số mới.")
+	bai = bd.tao()["bai"]
+	y = "%s, đang nhận đặt trên web tới hết ngày %s. Không ghi số lượng còn lại trong bài." % (d["ten"], ngay(d["den_ngay"]).strftime("%d/%m"))
+	return {"bai": bd.luu(bai["name"], bai["ban_luu"], {"y_chinh": y})["bai"]["name"]}
+
+
 def brief_cua_viec(nguon):
 	"""brief_thiet_ke.tao gọi trước khi tạo brief: khoá kế hoạch rồi đọc brief việc này đã có. Rỗng là chưa có."""
 	ma, _x, dong = str(nguon or "").partition("|")

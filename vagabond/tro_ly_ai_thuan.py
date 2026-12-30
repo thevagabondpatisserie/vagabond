@@ -304,6 +304,9 @@ def gom_cau(cac_dong):
 		loai, bao = loai_dong(d), 1 if d.get("bao_loi") else 0
 		if loai not in LOAI_GOM and not bao:
 			continue
+		if not d.get("cau_hoi"):
+			# Câu từ chat riêng chỉ ghi để tính lượt, không có chữ để viết bổ sung.
+			continue
 		k = _khoa_cau(d.get("cau_hoi")) or str(d.get("name"))
 		g = nhom.get(k)
 		if g is None:

@@ -2048,7 +2048,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       assert.match(than,/2027-01-02/); assert.match(than,giao?/12 Đường Thử, Phường Thử Nghiệm/:/5 Đường Mới/); if(!giao)assert.match(than,/P1/);
       await p.close(); }
   });
-  await test('F104 v1245 Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: cùng lề, cùng lưới thẻ món, hai cột; điện thoại một cột không tràn; đủ số thì sáng đúng mức giá',async()=>{
+  await test('F104 v1248 Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: cùng lề, cùng lưới thẻ món, hai cột; điện thoại một cột không tràn; đủ số thì sáng đúng mức giá',async()=>{
     const mon=['Croissant bơ Échiré','Pain au chocolat','Kouign amann caramel muối biển Guérande','Croissant hạnh nhân','Pain suisse'].map((ten,i)=>({ma:'A'+i,ten,nhom:'',gia:32000,muc:i?[[1,32000]]:[[1,32000],[50,30000],[200,28000]],anh:'',dvt:'Cái'}));
     const toi={ok:1,ten:'Café Thử',cuoi_ky:0,ky_no:15,hom_nay:'2026-12-29',ngay_som:'2026-12-31',so_ngay:2,giao:null,no:null,lich_su:[],sap_giao:[],mon};
     const mo=async(rong,m)=>{const c=await browser.newContext({viewport:{width:rong,height:900},timezoneId:'Asia/Ho_Chi_Minh'}),p=await c.newPage();

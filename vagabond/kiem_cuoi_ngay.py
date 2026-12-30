@@ -160,17 +160,31 @@ def _bang(diem, doc):
 			x["hinh"] = h.get("hinh") or ""
 			if h.get("ten"):
 				x["ten"], x["size"] = T.tach_size(h["ten"])
+	if sales:
+		sua = 0 if doc.tinh_trang == "Da chot" or ngay < getdate() else 1
+		# v1229: bánh mùa đếm chung tấm này nhưng số nằm ở mùa. Món của mùa mà bảng ngày cũng có thì chỉ hiện một lần.
+		mua = _dong_mua(ngay)
+		dong = [x for x in dong if x["ma"] not in mua] + list(mua.values())
+	else:
+		sua = 1 if kiem_kho._duoc_sua() and doc.tinh_trang != kiem_kho.TT_CHOT else 0
 	ten = _ten_nguoi([(x["ket"] or {}).get("boi") for x in dong])
 	for x in dong:
 		if x["ket"]:
 			x["ket"]["boi"] = ten.get(x["ket"]["boi"]) or ""
 	dong.sort(key=lambda x: (str(x["ma"])[:4], x["ten"], x["size"]))
-	if sales:
-		sua = 0 if doc.tinh_trang == "Da chot" or ngay < getdate() else 1
-	else:
-		sua = 1 if kiem_kho._duoc_sua() and doc.tinh_trang != kiem_kho.TT_CHOT else 0
 	return {"diem": SALES if sales else doc.diem, "ten": _ten_noi(diem), "ngay": str(ngay), "sua": sua, "dong": dong,
 		"ly_do": [{"k": k, "ten": t} for k, t in T.LY_DO]}
+
+
+def _dong_mua(ngay):
+	"""Bánh mùa của tab Sales. Đọc hỏng thì vẫn đếm được bánh ngày, lỗi nằm ở Error Log."""
+	from vagabond import mua_vu_dem
+
+	try:
+		return mua_vu_dem.phieu(ngay)
+	except Exception:
+		frappe.log_error(title="Kiểm bánh: chưa đọc được bánh mùa để đếm", message=frappe.get_traceback())
+		return {}
 
 
 def _ten_noi(diem):
@@ -261,6 +275,10 @@ def luu_dem(diem=None, ngay=None, dong=None):
 	if not sales:
 		kiem_kho._tinh_lai(doc)
 	co, luc, xong = {d.ma_hang: d for d in doc.dong}, now_datetime(), []
+	dong, xong = _luu_mua(ngay, dong) if sales else (dong, xong)
+	if not dong:
+		frappe.db.commit()
+		return dict(_bang(diem, doc), vua=xong)
 	for x in dong:
 		ma, so = str((x or {}).get("ma") or "").strip(), (x or {}).get("so")
 		d = co.get(ma)
@@ -286,6 +304,45 @@ def luu_dem(diem=None, ngay=None, dong=None):
 	return dict(_bang(diem, doc), vua=xong)
 
 
+def _luu_mua(ngay, dong):
+	"""v1229: tách và ghi phần bánh mùa. Trả (các dòng còn lại của bảng ngày, mã đã ghi). Chưa commit: bảng ngày hỏng thì lùi cả hai."""
+	from vagabond import mua_vu_dem
+
+	mua, con, gui = _dong_mua(ngay), [], {}
+	for x in dong:
+		ma, so = str((x or {}).get("ma") or "").strip(), (x or {}).get("so")
+		if ma not in mua:
+			con.append(x)
+			continue
+		n = _doc_so(so.get("mua"), mua[ma]["ten"]) if so else None
+		if so and n is None:
+			frappe.throw("Chưa có số đếm của %s." % mua[ma]["ten"])
+		gui[ma] = n
+	return con, sorted(mua_vu_dem.luu(ngay, gui)) if gui else []
+
+
+@frappe.whitelist(methods=["POST"])
+def chot_mua(diem=None, ngay=None, ma_hang=None):
+	"""v1229: quản lý Sales nhận số đếm đang lệch của một món bánh mùa. Số còn bán đổi theo từ lúc này."""
+	from vagabond import mua_vu_dem
+
+	_chan_xem(diem)
+	mua_vu_dem.chot(getdate(ngay), ma_hang)
+	frappe.db.commit()
+	return _bang(diem, _mo(diem, getdate(ngay)))
+
+
+@frappe.whitelist(methods=["POST"])
+def bo_giu(diem=None, ngay=None, ma_hang=None, don=None):
+	"""v1229: quản lý Sales xác nhận bánh của đơn này đã đi trước lúc đếm, máy thôi giữ."""
+	from vagabond import mua_vu_dem
+
+	_chan_xem(diem)
+	mua_vu_dem.bo_giu(getdate(ngay), ma_hang, don)
+	frappe.db.commit()
+	return _bang(diem, _mo(diem, getdate(ngay)))
+
+
 @frappe.whitelist(methods=["POST"])
 def luu_ly_do(diem=None, ngay=None, ma_hang=None, ly_do=""):
 	"""Lý do của món lệch. Chỉ để biết vì sao, không đổi số nào."""
@@ -293,6 +350,12 @@ def luu_ly_do(diem=None, ngay=None, ma_hang=None, ly_do=""):
 	_chan_ghi(diem, ngay)
 	if ly_do and ly_do not in dict(T.LY_DO):
 		frappe.throw("Chọn lại lý do lệch.")
+	if sales and ma_hang in _dong_mua(ngay):
+		from vagabond import mua_vu_dem
+
+		mua_vu_dem.ghi_ly_do(ngay, ma_hang, ly_do)
+		frappe.db.commit()
+		return _bang(diem, _mo(diem, ngay))
 	doc = _mo(diem, ngay, khoa=1)
 	d = next((x for x in doc.dong if x.ma_hang == ma_hang), None)
 	if d is None or not da_dem(sales, d):
@@ -514,6 +577,10 @@ def cho_lech(diem=None, ngay=None, ma_hang=None):
 	"""Những chỗ nên xem trước của MỘT món đang lệch. Chỉ đọc; là gợi ý, không kết luận thay người."""
 	_chan_xem(diem)
 	ngay = getdate(ngay)
+	if _la_sales(diem) and ma_hang in _dong_mua(ngay):
+		from vagabond import mua_vu_dem
+
+		return {"ma": ma_hang, "ds": mua_vu_dem.cho_lech(ngay, ma_hang)}
 	doc = _mo(diem, ngay)
 	d = next((x for x in doc.dong if x.ma_hang == ma_hang), None)
 	if d is None or not da_dem(_la_sales(diem), d):
@@ -589,9 +656,11 @@ def doc_phieu(diem=None, ngay=None, anh=None):
 # --------------------------------------------------- dòng ở màn Hôm nay
 
 def _noi(sales, ten, doc):
-	d = [x for x in doc.dong if x.get("ma_hang") and co_so(sales, x)]
-	return {"ten": ten, "chot": 1 if doc.tinh_trang == "Da chot" else 0, "can": len(d), "dem": len([x for x in d if da_dem(sales, x)]),
-		"lech": len([x for x in d if (ket_qua(sales, x) or {}).get("lech") and not x.get("ly_do_lech")])}
+	mua = _dong_mua(getdate(doc.ngay)) if sales else {}
+	d = [x for x in doc.dong if x.get("ma_hang") and x.ma_hang not in mua and co_so(sales, x)]
+	m = [x["ket"] for x in mua.values() if x["ket"]]
+	return {"ten": ten, "chot": 1 if doc.tinh_trang == "Da chot" else 0, "can": len(d) + len(mua), "dem": len([x for x in d if da_dem(sales, x)]) + len(m),
+		"lech": len([x for x in d if (ket_qua(sales, x) or {}).get("lech") and not x.get("ly_do_lech")]) + len([k for k in m if k["cho"]])}
 
 
 def tong_quan(ngay=None):

@@ -167,7 +167,7 @@ function veNgoai() {
       h('a', {class: 'si-zalo', href: zaloTiem(), target: '_blank', rel: 'noopener noreferrer'}, [h('img', {src: ZALO_ANH, alt: '', width: 30, height: 30}), h('span', null, t('nut_zalo', 'Zalo'))])])]);
 }
 
-/* v1245 (Minh Vũ xin, anh Việt duyệt 30/12/2026): màn sau đăng nhập dàn hết bề ngang như trang đặt bánh.
+/* v1248 (Minh Vũ xin, anh Việt duyệt 30/12/2026): màn sau đăng nhập dàn hết bề ngang như trang đặt bánh.
    Đầu màn, tiêu đề mục, lưới món dùng lớp chung ở banh/khoi-chung.css; hai cột chỉ mở ở máy tính. */
 const muc = (chu, so) => h('div', {class: 'sec'}, [so ? h('span', {class: 'n'}, so) : null, h('h2', null, [h('span', null, chu)]), h('i', {class: 'rule'})]);
 const dauMan = (ten, phu, them) => h('section', {class: 'hero si-hero'}, [h('h1', {class: 'h1 si-h1'}, [ten, h('em', null, phu)]), them || null]);
@@ -322,7 +322,7 @@ function veTaiKhoan() {
     choCk.length ? h('table', {class: 'si-tbl'}, [h('tbody', null, choCk.map(dongChoChuyen))]) : null,
     SI.loiQrDon ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi-qr-don': '1'}, SI.loiQrDon) : null,
     ...khoiNo];
-  /* v1245: việc quán cần làm (đồng ý ngày, chuyển khoản, công nợ) bên trái, đơn bên phải; không có việc gì thì
+  /* v1248: việc quán cần làm (đồng ý ngày, chuyển khoản, công nợ) bên trái, đơn bên phải; không có việc gì thì
      đơn sắp giao bên trái, lịch sử bên phải để không bỏ trống nửa màn. */
   const coViec = canLam.some(Boolean);
   return h('main', {class: 'wrap si-main', id: 'siTaiKhoan'}, [

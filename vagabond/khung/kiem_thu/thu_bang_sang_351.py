@@ -541,7 +541,7 @@ def _dang_ky():
 	from vagabond import duong_app
 
 	la("cửa ngõ", sorted(thu_cua_ngo.CUA_NGO.get("phan_tich.py") or []),
-		["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"])
+		["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "chuyen", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"])
 	dung("nhịp 7 giờ", '"0 7 * * *": ["vagabond.phan_tich.dung_bang_sang_tu_dong"]' in _doc("vagabond", "hooks.py"))
 	dung("trường Task được dựng lúc migrate", "_dung_nhom(phan_tich.TRUONG_MOI" in _doc("vagabond", "truong_tu_them.py"))
 	dung("lối vào Desk dựng lúc migrate", "phan_tich.dung_sidebar()" in _doc("vagabond", "truong_tu_them.py"))

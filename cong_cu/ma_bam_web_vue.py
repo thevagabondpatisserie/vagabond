@@ -19,7 +19,7 @@ bằng ?v= cũ (công cụ chỉ đóng dấu tệp web_vue). Nay đóng dấu M
 /assets/vagabond/<đường>?v=<băm> có trong vagabond/public, trên mọi trang www
 (web_moi, trình biên tập, ứng tuyển) và trang cũ vagabond/trang.
 
-v1245 (Codex #1280): thẻ CSS, JS chưa có ?v= từng bị bỏ qua im lặng. Nay tự gắn.
+v1248 (Codex #1280): thẻ CSS, JS chưa có ?v= từng bị bỏ qua im lặng. Nay tự gắn.
 """
 import hashlib
 import json
@@ -61,7 +61,7 @@ def dong_dau(s):
 		p = CONG / duong[len(TIEN_TO_CHUNG):]
 		return duong + '?v=' + bam(p) if '..' not in duong and p.is_file() else m.group(0)
 	s = re.sub(r'(' + re.escape(TIEN_TO_CHUNG) + r'[A-Za-z0-9_./-]+\.(?:css|js|png|jpe?g|webp|svg|woff2?))\?v=[0-9a-f]+', thay, s)
-	# v1245: thẻ link/script chưa có ?v= thì gắn luôn, nên --kiem cũng bắt được link trần.
+	# v1248: thẻ link/script chưa có ?v= thì gắn luôn, nên --kiem cũng bắt được link trần.
 	return re.sub(r'(?<=(?:href|.src)=")(' + re.escape(TIEN_TO_CHUNG) + r'[A-Za-z0-9_./-]+\.(?:css|js))(?=")', thay, s)
 
 

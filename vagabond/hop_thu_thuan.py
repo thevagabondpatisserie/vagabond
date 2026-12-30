@@ -1870,3 +1870,13 @@ _CHU_DE_THEO_LOAI = {"Hỏi mua": "tu_van_chon", "Chốt đơn": "dat_don", "Khi
 def chu_de_tu_loai(loai_chat):
 	"""THUẦN: loại chat -> chủ đề câu mẫu nên đưa trước; không rõ thì None."""
 	return _CHU_DE_THEO_LOAI.get(str(loai_chat or ""))
+
+
+def ten_tu_hoi_thoai(tra, ma_khach):
+	"""THUẦN (v1229): hồ sơ khách từ câu trả lời /me/conversations?user_id=...&fields=participants của Meta, cùng dạng với hồ
+	sơ đọc thẳng. Chỉ nhận đúng người mang mã ma_khach, không lấy nhầm tên Trang; không thấy thì {}."""
+	for ht in (tra or {}).get("data") or []:
+		for n in ((ht.get("participants") or {}).get("data")) or []:
+			if str(n.get("id") or "") == str(ma_khach) and (n.get("name") or n.get("username")):
+				return {"name": n.get("name") or "", "username": n.get("username") or ""}
+	return {}
