@@ -3148,7 +3148,7 @@ Từ v684 (giám đốc duyệt 22/11/2026).
 **Bạn cần làm:** khách báo không nhận tin thì mở đơn trên Desk, xem Lý do chưa gửi (số sai, khách không dùng Zalo); gửi khách đường dẫn biên nhận qua kênh khác nếu cần.
 
 ## Web đặt bánh: tin Zalo kèm link giao hàng cho khách
-Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàng, mã mẫu ZNS, tin chưa gửi
+Từ khoá: đơn web, đơn chat, khung chat hết hạn, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàng, mã mẫu ZNS, tin chưa gửi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3165,6 +3165,7 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 - Đơn khách tự lấy, đơn đã huỷ thì không gửi.
 - Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
 - Khách không dùng Zalo hoặc chặn tin: hệ thống gửi cùng nội dung qua WhatsApp, đơn vẫn ghi Đã gửi, ô Lý do ghi rõ đã đi WhatsApp. Phần này chỉ chạy sau khi Meta duyệt mẫu vgb_dang_giao; chưa duyệt thì đơn ghi Lỗi, Sales chép link gửi khách.
+- Đơn Sales lên từ Chat tư vấn khách: link gửi trong chat trước. Khung chat hết hạn nhắn, kênh từ chối, nhóm chat hoặc đơn không gắn khung chat thì hệ thống gửi Zalo tới số người đặt, không gửi cả hai. Gửi được thì khung chat có dòng ghi "đã gửi qua Zalo", Sales khỏi gửi lại link. Tắt tin đang giao ở Cài đặt trợ lý thì Zalo cũng không gửi.
 - Trạng thái Chua ro: đã gọi Zalo hoặc WhatsApp nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
 
 ## Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh

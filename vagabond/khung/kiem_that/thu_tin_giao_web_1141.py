@@ -125,3 +125,36 @@ def _():
 	la("đúng số, đúng link từng đơn", goi, [("84900001141", "dang_giao", frappe.db.get_value("Van Don", v, "ma_theo_doi")) for _w, v in bo])
 	la("trạng thái", [frappe.db.get_value(X.DT, w, W.O_TT) for w, _v in bo], ["Da gui", "Loi"])
 	dung("ghi rõ kênh", "WhatsApp" in frappe.db.get_value(X.DT, bo[0][0], W.O_LOI))
+
+
+@ca("1244 thật: đơn chat không có đơn web, khung chat không gửi được thì Zalo tới số người đặt đúng một lần, ghi dấu trên Vận đơn, chat thôi gửi; chat còn chờ thì đợi")
+def _():
+	khoa = nen.ma_chu()
+	goi = []
+	gio = get_datetime("%s 08:30:00" % nowdate())
+
+	def bo(so, dong):
+		w, v = _bo(so, khoa)
+		pid, ma = frappe.db.get_value("Van Don", v, ["pancake_id", "ma_don"])
+		frappe.db.set_value(X.DT, w, "pancake_id", "", update_modified=False)  # đơn chat thường: không đơn web nào mang mã này
+		frappe.db.set_value("Van Don", v, {"sdt_dat": "0900001244", "sdt": "0900009999", "khach": "Khách Giả 1244"}, update_modified=False)
+		ht = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1244-%s-%d" % (khoa, so), "ma_khach_kenh": "c%s%d" % (khoa, so),
+			"ten_hien": "Khách Giả 1244", "khach_nhan_cuoi": frappe.utils.now_datetime()})).name
+		d = _luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht, "trang_thai": "Đã lên đơn", "ma_don": ma, "don_pancake": pid, "tong": 300000,
+			"du_lieu": json.dumps({"khung_gio": "9h - 11h", "ngay": nowdate()}, ensure_ascii=False)})).name
+		if dong:
+			_luu(frappe.get_doc(dict({"doctype": H.DT_TIN, "hoi_thoai": ht, "noi_dung": "Tin giả", "luc": gio, "nguon": "Hệ thống",
+				"khoa_gui": "td:dg:" + v}, **dong)))
+		return v, ht, d
+	with nen.singles_rieng(H.DT_CD), patch.object(W, "_mau", lambda: "700001"), patch.object(W, "_bay_gio", lambda: gio), \
+			patch.object(zalo, "gui_mau", lambda c, so, m, data, dau: goi.append((so, dau, data["ma_don"])) or {"error": 0}), \
+			patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}):
+		frappe.db.set_single_value(H.DT_CD, "tin_tu_dong", json.dumps({"tin": {"goi_xe": {"bat": 1}, "dang_giao": {"bat": 1}}}), update_modified=False)
+		cho, chan = bo(1, None), bo(2, {"chieu": "Nội bộ", "trang_thai": "Đã nhận"})
+		hai = [cho[0], chan[0]]
+		la("một tin", khong_nem("quét", lambda: W.quet(hai)), 1)
+		la("đúng số người đặt, đúng Vận đơn", goi, [("84900001244", "vgb-gh-" + chan[0], frappe.db.get_value(D.DT, chan[2], "ma_don"))])
+		la("quét lại không gửi thêm", (W.quet(hai), len(goi)), (0, 1))
+		la("dấu trên Vận đơn", [frappe.db.get_value("Van Don", v, W.VD_TT) or "" for v in hai], ["", "Da gui"])
+		dung("Sales thấy dòng ghi trong khung chat", frappe.db.exists(H.DT_TIN, {"hoi_thoai": chan[1], "khoa_gui": "td:zl:" + chan[0], "chieu": "Nội bộ"}))
+		la("việc nền của chat", [TD._con_giao("dang_giao", b[0], b[2], "td:dg:" + b[0]) for b in (cho, chan)], [True, False])
