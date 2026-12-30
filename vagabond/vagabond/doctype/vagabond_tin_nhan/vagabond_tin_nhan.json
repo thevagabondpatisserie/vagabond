@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Tin Nhan",
- "modified": "2026-12-28 13:00:00.000000",
+ "modified": "2026-12-30 00:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Từng tin nhắn của một hội thoại trong Chat tư vấn khách: tin khách gửi, tin tiệm trả lời, câu trợ lý soạn, ghi chú nội bộ của Sales.",
@@ -56,6 +56,7 @@
   "tra_loi_tin",
   "trich",
   "ly_do_cho",
+  "nhac_lai",
   "mon_kem",
   "khoa_gui",
   "chu_de",
@@ -206,6 +207,13 @@
    "fieldtype": "Data",
    "label": "Chờ duyệt vì",
    "read_only": 1
+  },
+  {
+   "fieldname": "nhac_lai",
+   "fieldtype": "Data",
+   "label": "Câu nhắn lại khách (nhóm, lần)",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "mon_kem",
