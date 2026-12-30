@@ -39,3 +39,8 @@ Mỗi ca đỏ được in ngay thành một dòng `::error` gắn vào tệp ca
 Chạy lại riêng tệp ca đỏ trên bench thử: `VGB_CA_SOM=thu_x ../env/bin/python -m vagabond.khung.bench_thu.chay_som`.
 
 Đo nhiều lượt để so trước và sau: `python3 cong_cu/do_bench.py`.
+## Tải nguồn và cache (#1120)
+
+`dung_ci.sh` chỉ tải đúng commit Frappe, ERPNext đã ghim (`fetch --depth 1 <SHA>`), không tải lịch sử. Trước đó hai lần clone đầy đủ tốn trung vị 93 giây trên 27 lượt. Đổi phiên bản hay lùi lại thì chỉ đổi SHA trong tệp này, không có bản cũ nào còn sót.
+
+KHÔNG dùng cache gói của GitHub. Đã thử ngày 28/12/2026 với uv, yarn, pip: gói 2,3 GB, lấy cache về mất 26 giây rồi dựng thêm 52 giây, tổng 78 giây; không cache là 72 giây. Cache không nhanh hơn mà thêm một nguồn phải canh. Database, site, phiên và bí mật luôn dựng mới.
