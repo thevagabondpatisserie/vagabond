@@ -10595,7 +10595,7 @@
   "tv1220_da_dat_chu": {
     "ten": "Sinh nhật ở trang thành viên: Câu khi đã đặt bánh",
     "nhom": "thanh_vien",
-    "mac_dinh": "Quý khách sẽ không nhận thêm lời nhắc sinh nhật.",
+    "mac_dinh": "Quý khách sẽ không nhận thêm lời nhắc cho dịp này.",
     "nhieu_dong": false
   },
   "tv1220_ten": {
@@ -10954,5 +10954,135 @@
     "ten": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.",
     "nhom": "bien_nhan",
     "mac_dinh": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng."
+  },
+  "tv1225_ly_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Quý khách vui lòng chọn đúng ngày và tháng.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách vui lòng chọn đúng ngày và tháng."
+  },
+  "tv1225_ly_du": {
+    "ten": "Trợ lý nhắc tiệc: Đã đủ 20 ngày nhắc. Quý khách vui lòng bỏ bớt một ngày trước khi thêm.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã đủ 20 ngày nhắc. Quý khách vui lòng bỏ bớt một ngày trước khi thêm."
+  },
+  "tv1225_loi": {
+    "ten": "Trợ lý nhắc tiệc: Chưa lưu được ngày này. Quý khách vui lòng thử lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa lưu được ngày này. Quý khách vui lòng thử lại."
+  },
+  "tv1225_ten_dip": {
+    "ten": "Trợ lý nhắc tiệc: Tên dịp, ví dụ: Sinh nhật mẹ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tên dịp, ví dụ: Sinh nhật mẹ"
+  },
+  "tv1225_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Ngày"
+  },
+  "tv1225_thang": {
+    "ten": "Trợ lý nhắc tiệc: Tháng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tháng"
+  },
+  "tv1225_luu": {
+    "ten": "Trợ lý nhắc tiệc: Lưu ngày này",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Lưu ngày này"
+  },
+  "tv1225_con": {
+    "ten": "Trợ lý nhắc tiệc: còn {con} ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "còn {con} ngày"
+  },
+  "tv1225_hom_nay": {
+    "ten": "Trợ lý nhắc tiệc: hôm nay",
+    "nhom": "thanh_vien",
+    "mac_dinh": "hôm nay"
+  },
+  "tv1225_sn": {
+    "ten": "Trợ lý nhắc tiệc: Sinh nhật Quý khách",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Sinh nhật Quý khách"
+  },
+  "tv1225_bo": {
+    "ten": "Trợ lý nhắc tiệc: Bỏ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Bỏ"
+  },
+  "tv1225_bo_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Bỏ nhắc {ten} {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Bỏ nhắc {ten} {ngay}"
+  },
+  "tv1225_rong": {
+    "ten": "Trợ lý nhắc tiệc: Chưa có ngày nào. Quý khách thêm sinh nhật người thân, ngày kỷ niệm để",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa có ngày nào. Quý khách thêm sinh nhật người thân, ngày kỷ niệm để được nhắc trước mỗi năm."
+  },
+  "tv1225_them": {
+    "ten": "Trợ lý nhắc tiệc: Thêm ngày để nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Thêm ngày để nhắc"
+  },
+  "tv1225_kenh_zalo": {
+    "ten": "Trợ lý nhắc tiệc: The Vagabond nhắc Quý khách qua Zalo trước mỗi dịp.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "The Vagabond nhắc Quý khách qua Zalo trước mỗi dịp."
+  },
+  "tv1225_kenh_dong_y": {
+    "ten": "Trợ lý nhắc tiệc: Để được nhắc qua Zalo, Quý khách bật nhận tin Zalo trong mục Hồ sơ.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Để được nhắc qua Zalo, Quý khách bật nhận tin Zalo trong mục Hồ sơ."
+  },
+  "tv1225_kenh_trang": {
+    "ten": "Trợ lý nhắc tiệc: Lời nhắc và gợi ý bánh hiện tại trang này trước mỗi dịp 30 ngày.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Lời nhắc và gợi ý bánh hiện tại trang này trước mỗi dịp 30 ngày."
+  },
+  "tv1225_dang": {
+    "ten": "Trợ lý nhắc tiệc: Đang nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đang nhắc"
+  },
+  "tv1225_nhac": {
+    "ten": "Trợ lý nhắc tiệc: Nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc"
+  },
+  "tv1225_nhac_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Nhắc ngày {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc ngày {ngay}"
+  },
+  "tv1225_da_mua": {
+    "ten": "Trợ lý nhắc tiệc: Những ngày Quý khách đã đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Những ngày Quý khách đã đặt bánh"
+  },
+  "tv1225_xem_het": {
+    "ten": "Trợ lý nhắc tiệc: Xem tất cả {so} ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xem tất cả {so} ngày"
+  },
+  "tv1225_moi": {
+    "ten": "Trợ lý nhắc tiệc: Quý khách thêm ngày, The Vagabond nhớ giúp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách thêm ngày, The Vagabond nhớ giúp"
+  },
+  "tv1225_con_dip": {
+    "ten": "Trợ lý nhắc tiệc: Còn {con} ngày tới {ten} {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} ngày tới {ten} {ngay}"
+  },
+  "tv1225_nay_dip": {
+    "ten": "Trợ lý nhắc tiệc: Hôm nay là {ten}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Hôm nay là {ten}"
+  },
+  "tv1225_goi_y": {
+    "ten": "Trợ lý nhắc tiệc: Gợi ý bánh cho ngày {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Gợi ý bánh cho ngày {ngay}"
   }
 }

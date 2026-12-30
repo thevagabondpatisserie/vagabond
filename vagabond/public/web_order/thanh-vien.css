@@ -408,3 +408,13 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .trang-dich-vu .sn-bia p{margin:12px 22px 0;font:15px/1.45 var(--qualy);color:#1A1A1A}
 .sn-bia img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
 @media(min-width:760px){.sn-bia{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:1fr auto auto 1fr}.sn-bia img{grid-area:1/2/5/3;-webkit-mask:linear-gradient(90deg,transparent,#000 14%);mask:linear-gradient(90deg,transparent,#000 14%)}.sn-bia .ten-ct{grid-area:2/1;width:min(76%,250px);margin:0 0 0 36px}.trang-dich-vu .sn-bia p{grid-area:3/1;margin:16px 0 0 36px}}
+.trang-dich-vu .sn-khoi h3.sn-tieu{margin:30px 0 6px;font:400 19px/1.35 var(--qualy);letter-spacing:0;text-transform:none;color:inherit}
+.sn-ds-ngay{list-style:none;margin:0 0 16px;padding:0}
+.sn-dong{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line-2,var(--line))}
+.sn-ngay{font:400 32px/1 'Vagabond Sans',var(--sans);letter-spacing:.03em;color:var(--cyan-bright)}
+.trang-dich-vu .sn-dong-chu b{display:block;font:15px/1.4 var(--qualy);overflow-wrap:anywhere}.sn-dong-chu span{display:block;font:13px/1.5 var(--qualy);color:var(--fog)}
+.trang-dich-vu .sn-khoi .sn-nut{min-height:44px;padding:0 16px}
+.trang-dich-vu .sn-khoi .sn-them{width:100%;margin:2px 0 12px}
+.sn-form{display:grid;gap:12px;padding:18px;margin:2px 0 14px;border:1px solid var(--line);border-radius:18px}.sn-form[hidden],.sn-them[hidden]{display:none}
+.sn-hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:760px){.trang-dich-vu .sn-khoi .sn-them{width:auto}.sn-form{max-width:520px}}
