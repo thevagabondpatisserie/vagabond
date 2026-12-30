@@ -76,7 +76,7 @@ def _ca_keo_sang():
 	r = D(name="CUP", item_name="Cup giả", stock_uom="Cái", lead_time_days=0)
 	d = nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "cong_thuc"}, {GOC: _kho(1, (dt.datetime(2026, 12, 30, 22), 1))}, {"B": lich}, {"B": {}}, dong, mua, {}, {}, [], NAY2, GOC, {"B": noel})
 	la("cần đúng số khách đặt", (d["can"], d["nen"], d["keo_sang"]), (5.0, 4.0, "Giáng sinh 2026"))
-	r.lead_time_days = 3
+	r["lead_time_days"] = 3
 	la("hàng 3 ngày mới về thì chỉ đặt cho đơn sau ngày đó", nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, {GOC: _kho(1, (dt.datetime(2026, 12, 30, 22), 1))}, {"B": lich}, {"B": {}}, dong, mua, {}, {}, [], NAY2, GOC, {"B": noel})["nen"], 3.0)
 	dung("nói rõ vì sao", "Bánh Giáng sinh 2026 bán tiếp chưa có dự bán nên chỉ tính đơn khách đã đặt." in d["giai"] and "nhịp" not in d["giai"])
 
