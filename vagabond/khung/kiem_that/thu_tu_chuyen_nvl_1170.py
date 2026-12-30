@@ -120,10 +120,10 @@ def _chua_khai():
 	la("không ghi, không chuyển", (kq.get("da"), _phieu_chuyen(w.nvl), _ton(w.nvl, w.tong)), ({}, [], 1000.0))
 
 
-def _nhap_lui(w, ma, kho, sl, ngay, gia=1000):
+def _nhap_lui(w, ma, kho, sl, ngay, gia=1000, gio="08:00:00"):
 	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry as nhap
 	d = nhap(item_code=ma, qty=sl, company=w.cty, to_warehouse=kho, rate=gia, do_not_save=True)
-	d.update({"set_posting_time": 1, "posting_date": ngay, "posting_time": "08:00:00"})
+	d.update({"set_posting_time": 1, "posting_date": ngay, "posting_time": gio})
 	d.insert()
 	nen._DA_TAO.append(("Stock Entry", d.name))
 	d.submit()

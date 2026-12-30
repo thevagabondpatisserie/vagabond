@@ -103,7 +103,7 @@ def _mot_mon_het():
 	kq = _dem(w, hd)
 	la("kem còn thiếu 6", {k: v[0] for k, v in kq["quay"]["chua"].items()}, {(w.kem, w.quay): 6.0})
 	la("hoá đơn trừ một phần", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu, _ton(w.cacao, w.quay)), (1, "Một phần", 280.0))
-	_nhap_lui(w, w.kem, w.lab, 50, today())
+	_nhap_lui(w, w.kem, w.lab, 50, today(), gio="00:00:05")  # bench chạy sau nửa đêm thì 8 giờ sáng còn ở tương lai
 	kq = _dem(w, hd)
 	la("đêm sau đủ", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu, kq["quay"]["chua"]), (0, "Đủ", {}))
 	la("cacao vẫn một chai, kem 6", (len(_phieu_chuyen(w.cacao)), _ton(w.kem, w.lab)), (1, 44.0))
