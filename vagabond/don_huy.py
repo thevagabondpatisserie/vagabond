@@ -1005,7 +1005,7 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	"""
 	from vagabond.hoan_tien import DT as HT
 
-	from vagabond.hoan_tien import _ma_doc_cong_ty, _che_doc, _tep_doc
+	from vagabond.hoan_tien import _ma_doc_cong_ty, _bo_anh_chat, _che_doc, _tep_doc
 	loc = {"name": ["in", _ma_doc_cong_ty(cong_ty) or [""]]} if chi_doc else {}
 	tt = tri_sach(trang_thai, TT_PHIEU)
 	if tt:
@@ -1105,6 +1105,7 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 		d["ngay_doi_soat"] = str(d.get("ngay_doi_soat") or "")[:16]
 
 	if chi_doc:
+		_bo_anh_chat(dong, "unc", "bang_chung")
 		for d in dong:
 			_che_doc(d)
 			_tep_doc(d, "unc")

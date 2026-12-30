@@ -771,3 +771,9 @@
 
 ## Không chắc bánh làm trước hay sau lúc đếm kho: máy tự suy (anh Việt chọn 29/12/2026, PR 1167)
 - Anh Việt chọn "Cho lên, máy tự suy": máy so số đếm hụt với định mức để suy phần bánh làm trước lần đếm. Chỗ nào nhiều cách giải thích gần ngang nhau thì chờ, không đoán. Một nguồn `may_ghi_sx.truoc_dem`.
+
+## Phiếu hoàn tiền: hệ thống tự nối chat và soát, thiếu thì nhắc (anh Việt 30/12/2026, v1239)
+- Nguyên văn: "Máy can thiệp luôn để soát được không? Bắt nối bằng chứng với chat trong Madeleine chưa?" Anh chọn "Máy tự nối, thiếu thì nhắc".
+- Không chặn Sales gửi, không chặn Kế toán chi, không tự chi. Chỉ hai mức Nên chi, Cần xem.
+- Tiền khách đã trả của phiếu hoàn chỉ tính ở một hàm `hoan_tien.nguon_tien` (sao kê, OnePay, quẹt thẻ, tiền mặt).
+- Chat Zalo riêng của nhân viên không được đọc, không chép vào phiếu. Ca chốt `thu_soat_hoan_tien_1239` (khung và bench).

@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1246
+- Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+- Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Mới: Mở phiếu hoàn tiền Chờ chi là thấy ngay Nên chi hay Cần xem, kèm đoạn chat khách xin hoàn. Hệ thống tự tìm chat, không chặn ai, Kế toán vẫn là người quyết. | Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Sửa: Khách quẹt thẻ hoặc trả tiền mặt dư thì nút Chuyển lại tiền dư đã thấy phần dư, không còn báo đã nhận 0 đ. | Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Việc Kế toán: Mở phiếu Chờ chi, đọc khung soát đầu phiếu. Báo chọn nhầm nút thì từ chối để Sales lập lại, đừng chi. | Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Việc Sales / Quầy: Khách trả dư mà vẫn nhận đủ bánh thì bấm Chuyển lại tiền dư, không bấm Hoàn tiền. | Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+
 ## v1245
 - Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
 Mới: Bấm Ghi nhận các dòng đã khớp thì hệ thống ghi từng hồ sơ và hiện đang tới hồ sơ thứ mấy. Lỡ mất mạng giữa chừng thì bấm lại để làm tiếp, không ghi lần hai. | Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn

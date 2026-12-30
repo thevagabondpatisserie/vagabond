@@ -558,6 +558,25 @@ Khách trả OnePay cả đơn rồi huỷ bớt món, món còn lại sang số
 | Tiền OnePay của đơn ... đã dùng cho phiếu ... | Một khoản chỉ trả lại một lần, xem phiếu đó |
 | Đơn ... còn hoá đơn ... của chính nó | Tiền thuộc hoá đơn đó, lập phiếu từ hoá đơn đó |
 
+## Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Từ khoá: quẹt thẻ dư, cà thẻ dư, tiền mặt dư, đã nhận 0 đ, bấm nhầm hoàn tiền, bằng chứng chat, đính đoạn chat
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, thu ngân | Doanh số (/doanh-so), màn Chi tiết đơn | [[Chuyển lại tiền dư]] |
+
+Khách trả dư mà vẫn nhận đủ bánh thì bấm [[Chuyển lại tiền dư]], doanh thu giữ nguyên. Phần dư tính cả chuyển khoản, OnePay, quẹt thẻ và tiền mặt.
+
+**Các bước**
+1. Mở đơn, bấm [[Chuyển lại tiền dư]], kiểm số dư hệ thống tính.
+2. Điền tài khoản nhận của khách, bấm [[Gửi duyệt]].
+3. Hệ thống tự tìm chat của khách, đính đoạn khách xin hoàn vào phiếu cho Kế toán.
+
+**Lưu ý**
+- Bấm nhầm Hoàn tiền thì form nhắc khách đang trả dư và có nút chuyển sang đúng chỗ.
+- Quẹt thẻ thì chờ báo cáo máy cà thẻ về, thường hôm sau mới thấy dư.
+- Không tìm thấy chat vẫn gửi được, phiếu ghi Cần xem và Kế toán sẽ hỏi thêm.
+
 ## Hoàn tiền đơn Pancake đã huỷ
 Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, tiền giữ hộ, hoàn tiền đơn huỷ, đơn không có hoá đơn, chờ hoàn, hoàn cọc
 

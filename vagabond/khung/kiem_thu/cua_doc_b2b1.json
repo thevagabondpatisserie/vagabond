@@ -881,6 +881,8 @@
         "vagabond.nguoi_ban.gan",
         "vagabond.qua_qr.qua_cho_quay",
         "vagabond.sepay.tim_gd_vao",
+        "vagabond.soat_hoan_tien.mot",
+        "vagabond.soat_hoan_tien.nhieu",
         "vagabond.thanh_toan_nhieu.luu",
         "vagabond.thanh_toan_nhieu.xem",
         "vagabond.thu_no_quay.bat_dau",
@@ -1322,6 +1324,8 @@
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
         "vagabond.sepay.tim_gd_vao",
+        "vagabond.soat_hoan_tien.mot",
+        "vagabond.soat_hoan_tien.nhieu",
         "vagabond.thanh_toan_nhieu.luu",
         "vagabond.thanh_toan_nhieu.xem",
         "vagabond.thu_tien.tom_tat",
@@ -1451,6 +1455,8 @@
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
         "vagabond.sepay.tim_gd_vao",
+        "vagabond.soat_hoan_tien.mot",
+        "vagabond.soat_hoan_tien.nhieu",
         "vagabond.thanh_toan_nhieu.luu",
         "vagabond.thanh_toan_nhieu.xem",
         "vagabond.thu_tien.tom_tat",
@@ -1582,6 +1588,8 @@
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
         "vagabond.sepay.tim_gd_vao",
+        "vagabond.soat_hoan_tien.mot",
+        "vagabond.soat_hoan_tien.nhieu",
         "vagabond.thanh_toan_nhieu.luu",
         "vagabond.thanh_toan_nhieu.xem",
         "vagabond.thu_tien.tom_tat",
@@ -1713,6 +1721,8 @@
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
         "vagabond.sepay.tim_gd_vao",
+        "vagabond.soat_hoan_tien.mot",
+        "vagabond.soat_hoan_tien.nhieu",
         "vagabond.thanh_toan_nhieu.luu",
         "vagabond.thanh_toan_nhieu.xem",
         "vagabond.thu_tien.tom_tat",
@@ -1764,7 +1774,9 @@
         "vagabond.hoan_tien.thong_tin_chuyen_khoan",
         "vagabond.hoan_tien.tu_choi",
         "vagabond.hoan_tien.xuat_excel",
-        "vagabond.sepay.tim_gd_vao"
+        "vagabond.sepay.tim_gd_vao",
+        "vagabond.soat_hoan_tien.mot",
+        "vagabond.soat_hoan_tien.nhieu"
       ],
       "chua_ro": [
         [
@@ -4153,6 +4165,16 @@
     "vagabond.qua_qr.qua_cho_quay": {
       "loai": "giu_cu",
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+    },
+    "vagabond.soat_hoan_tien.mot": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định rồi kiểm vai bán hàng, kế toán; người chỉ thêm ô xem nhận kết quả rỗng vì có đoạn chat và tài khoản khách."
+    },
+    "vagabond.soat_hoan_tien.nhieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định rồi kiểm vai bán hàng, kế toán; người chỉ thêm ô xem nhận kết quả rỗng vì có đoạn chat và tài khoản khách."
     }
   },
   "doc_chung_khong_nam_trong_man": {
@@ -5195,6 +5217,20 @@
         "don_huy",
         "ds_phieu_ht",
         {}
+      ],
+      [
+        "soat_hoan_tien",
+        "mot",
+        {
+          "ho_so": "THU"
+        }
+      ],
+      [
+        "soat_hoan_tien",
+        "nhieu",
+        {
+          "ds": "[]"
+        }
       ]
     ],
     "BT": [
