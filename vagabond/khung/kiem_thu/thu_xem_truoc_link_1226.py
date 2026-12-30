@@ -117,7 +117,7 @@ def _don():
 	cu = {"og:image": "logo.png", "og:title": "Thông tin thanh toán đơn hàng", "og:type": "website"}
 	for d in ("/don-hang/ABC-1", "/thanh-toan-don/ABC", "/tt"):
 		t = _hook("thevagabondpatisserie.com", d, cu)
-		la(d, (t["og:image"], t["og:title"], t["twitter:image"]), (X.GOC_ANH + "don-hang.jpg", "Đơn hàng của quý khách · " + X.TIEM, X.GOC_ANH + "don-hang.jpg"))
+		la(d, (t["og:image"], t["og:title"], t["twitter:image"]), (X.GOC_ANH + "don-hang.jpg", "Quản lý đơn đặt hàng · " + X.TIEM, X.GOC_ANH + "don-hang.jpg"))
 	for d in ("/", "/xhd", "/tt-khac", "/don-hangx"):
 		la("giữ nguyên " + d, _hook("thevagabondpatisserie.com", d, cu), cu)
 

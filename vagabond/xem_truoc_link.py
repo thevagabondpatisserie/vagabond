@@ -20,15 +20,15 @@ DAU = "{{XEM_TRUOC}}"
 
 # loại: (tệp ảnh, tiêu đề, mô tả)
 LOAI = {
-	"ncc": ("ncc.jpg", "Cổng nhà cung cấp",
+	"ncc": ("ncc.jpg", "Cổng hợp tác nhà cung cấp",
 		"Quý công ty xem đơn mua hàng, đối chiếu công nợ và các khoản đã thanh toán. Đăng nhập bằng mã gửi qua email."),
 	"bao_gia_in": ("bao-gia-in.jpg", "Yêu cầu báo giá in",
 		"Quý đơn vị xem quy cách, tải file in và gửi báo giá ngay trên trang này."),
-	"nhan_su": ("nhan-su.jpg", "Biến động nhân sự",
+	"nhan_su": ("nhan-su.jpg", "Bức tranh nhân sự",
 		"Dành cho Phòng Nhân sự: nhân viên mới, nghỉ việc, thay đổi và ngày phép. Đăng nhập bằng email được cấp."),
 	"giao_hang": ("giao-hang.jpg", "Theo dõi giao hàng",
 		"Quý khách xem đơn bánh đang ở bước nào và giờ giao dự kiến."),
-	"don_hang": ("don-hang.jpg", "Đơn hàng của quý khách",
+	"don_hang": ("don-hang.jpg", "Quản lý đơn đặt hàng",
 		"Quý khách xem bánh đã đặt, thanh toán và theo dõi đơn trên cùng một trang."),
 }
 
