@@ -497,7 +497,9 @@
 ## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)
 - Đơn còn nháp của ngày trước mà nay đủ điều kiện (tiền về sau nửa đêm): máy chuyển sang hôm nay, ghi sổ, xuất hoá đơn ngày đó. Báo số đơn cho Kế toán để biết, không phải bấm. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
 - Một nguồn với nút của kế toán: `ban_hang._keo_va_xep`. Theo công tắc tự ghi sổ cuối ngày. Tối đa 14 ngày tính theo ngày bán gốc.
-- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết. Bill quầy ngày cũ chưa nằm trong việc này.
+- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết.
+- Từ v1229 (anh Việt đồng ý 30/12/2026): bill quầy ngày cũ đã đủ điều kiện cũng tự ghi sổ như trên. Bill chuyển khoản phải thấy đủ tiền trên sao kê, bill cà thẻ phải có mã. Tiền mặt của quầy trên phiếu nộp quỹ vẫn tính theo ngày bán. Ca chốt `thu_bill_quay_cu_1229`.
+- Tin 23:55 chỉ nêu lỗi ghi sổ trong 24 giờ qua; thứ Hai kèm số đơn nháp đã quá 14 ngày để không đơn nào rơi khỏi mọi tin (v1229).
 - Ca chốt `thu_don_hom_truoc_1132` (khung và bench).
 
 ## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)
@@ -664,6 +666,7 @@
 - Nối tiếp luật v678 "hệ thống sẽ tự chốt luôn": chỉ tự chốt khi biết chắc tiền của bill nào. Khách ghi hai mã (hai bill, hay một bill và một đơn đặt trước) trong một lần chuyển thì để thu ngân đối chiếu rồi chốt, không tự chia tiền.
 - Anh Việt 29/12/2026: màn QR gặp nhiều mã thì "yêu cầu đối soát thủ công". Mọi chỗ báo đã nhận đủ (hai màn QR, danh sách hoá đơn, Đối soát chuyển khoản, Chốt ca, khối tiền thừa) chỉ tính lần chuyển ghi một mã, đọc qua `chiem_sao_ke.phan_ro`.
 - Bill quầy mang mã bill cả ở ô số đơn, nên đường dò theo số đơn cũng phải bỏ khoản ghi hai mã (`chiem_sao_ke.tien_so_don`). Thu ngân gắn tay số ngân hàng vào bill là đã đối soát, thôi nhắc.
+- v1229: máy tự chuyển bill quầy ngày cũ cũng theo luật này (`chiem_sao_ke.co_dong_chua_ro`): bill dính khoản ghi hai mã thì đứng yên, tin tối nói rõ; gắn tay số ngân hàng rồi thì máy làm tiếp.
 - Không chặn thu ngân chốt tay, không đổi bước ghi sổ. Ca chốt `thu_hai_ma_bill_1190` (bench) và ca v1197 trong `thu_shinhan_o2o_678`, `thu_bao_tien_quay_1190`.
 
 ## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
