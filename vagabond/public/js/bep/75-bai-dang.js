@@ -2804,7 +2804,7 @@ function kbvBamXem(e, d) {
   var t, k = d.kich_ban || {}, tim = function (ds, id) { return (ds || []).filter(function (x) { return x.id === id; })[0] || {}; };
   if ((t = e.target.closest('[data-kbvxong]'))) {
     var p = t.getAttribute('data-kbvxong').split('|');
-    brfLam('ghi_quay', { ma: d.name, viec: p[0], canh: p[1], gia_tri: p[2] }, '', KBV_P);
+    brfLam('ghi_quay', { ma: d.name, viec: p[0], canh: p[1], gia_tri: p[2], thay: tim(p[0] === 'xong' ? k.canh : k.canh_them, p[1]).hinh || '' }, '', KBV_P);
     return true;
   }
   if ((t = e.target.closest('[data-kbvgoc]'))) { var id = t.getAttribute('data-kbvgoc'); kbvGhi(d, 'goc', id, 'Góc quay của bạn', tim(k.canh, id).hinh || '', tim(k.canh, id).y_quay || '', 'Ví dụ: quay từ trên xuống, dao vào từ bên phải'); return true; }

@@ -79,6 +79,16 @@ def _ghi():
 	ma = kb["canh_them"][3]["id"]
 	K.ghi_vao(kb, "them", ma, "")
 	la("bỏ đúng cảnh", (len(kb["canh_them"]), ma in [x["id"] for x in kb["canh_them"]]), (K.TRAN_CANH_THEM - 1, False))
+	# Codex #1311: máy B còn hiện cảnh đã bỏ, thao tác của nó không được rơi vào cảnh mới thêm sau.
+	hai = K.day_du(_kb())
+	K.ghi_vao(hai, "them", "", "Cảnh cũ")
+	cu = hai["canh_them"][0]["id"]
+	K.ghi_vao(hai, "them", cu, "")
+	K.ghi_vao(hai, "them", "", "Cảnh mới")
+	dung("mã cảnh đã bỏ không cấp lại", all("vừa được đổi" in K.ghi_vao(hai, v, cu, g) for v, g in (("xong_them", 1), ("them", "x"), ("them", ""))))
+	la("cảnh mới còn nguyên", [(x["hinh"], x["xong"]) for x in hai["canh_them"]], [("Cảnh mới", 0)])
+	dung("cảnh vừa đổi hình thì máy cũ không đánh dấu được", "vừa được đổi" in K.ghi_vao(hai, "xong", "a1", 1, "Hình cũ") and not hai["canh"][0]["xong"])
+	la("đúng hình đang thấy thì đánh dấu", (K.ghi_vao(hai, "xong", "a1", 1, "Dao cắt bánh"), hai["canh"][0]["xong"]), ("", 1))
 	la("tóm góc", K.tom_goc(K.day_du(_kb())), "")
 	K.ghi_vao(kb, "goc", "a2", "từ trên")
 	dung("tóm góc nói cảnh mấy", K.tom_goc(kb).startswith("Cảnh 2: từ trên; Thêm: Cảnh 0"))
@@ -139,7 +149,7 @@ def _man():
 	la("ghép: cùng đổi thì giữ của mình và báo", k["ghep_chung"], ["Hình của tôi", ["Kịch bản quay"]])
 	dung("phiếu quay có đủ nút", all(x in k["phieu"] for x in ("Mở video", "Đánh dấu đã quay", "Ghi góc quay", "Chép lời đọc", "Quay, dựng", "đã quay 1 trên 2", "Nộp bản 1")))
 	dung("người giao thấy góc, không có nút quay", "Góc của người quay: sát mặt bánh" in k["phieu_giao"] and "data-kbvxong" not in k["phieu_giao"])
-	la("tích đúng cảnh", k["tich"], {"ma": "BTK-26-12-0001", "viec": "xong", "canh": "a2", "gia_tri": "1"})
+	la("tích đúng cảnh", k["tich"], {"ma": "BTK-26-12-0001", "viec": "xong", "canh": "a2", "gia_tri": "1", "thay": "Cảnh hai"})
 	la("ghi góc hỏng mạng thì chữ còn", k["goc"], ["quay từ trên", ""])
 	la("gửi góc", k["gui_goc"], 1)
 	dung("không vẽ chữ của người khác thành HTML", k["thoat"])

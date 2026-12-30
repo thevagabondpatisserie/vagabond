@@ -18,6 +18,7 @@ video trong link nên không tả video đó. Phần THUẦN đứng trước v�
 import hashlib
 import json
 import re
+import uuid
 
 import frappe
 
@@ -240,13 +241,14 @@ def thieu_ai(d):
 	return ""
 
 
-def ghi_vao(kb, viec, canh, gia_tri):
-	"""THUẦN: áp một thao tác của người quay lên kịch bản đầy đủ (sửa tại chỗ). Trả câu lỗi, rỗng là được."""
+def ghi_vao(kb, viec, canh, gia_tri, thay=None):
+	"""THUẦN: áp một thao tác của người quay lên kịch bản đầy đủ (sửa tại chỗ). Trả câu lỗi, rỗng là được.
+	thay: hình của cảnh trên màn lúc bấm. Khác bản đang lưu là màn đã cũ, không đánh dấu nhầm cảnh vừa đổi."""
 	giao = {x["id"]: x for x in kb["canh"]}
 	them = {x["id"]: x for x in kb["canh_them"]}
 	if viec in ("xong", "xong_them"):
 		x = (giao if viec == "xong" else them).get(canh)
-		if not x:
+		if not x or (thay is not None and _chu(thay, O_CANH["hinh"]) != x["hinh"]):
 			return "Cảnh này vừa được đổi. Mở lại brief để xem bản mới."
 		x["xong"] = int(str(gia_tri) in ("1", "True", "true"))
 	elif viec == "goc":
@@ -267,7 +269,8 @@ def ghi_vao(kb, viec, canh, gia_tri):
 		elif len(kb["canh_them"]) >= TRAN_CANH_THEM:
 			return "Tối đa %d cảnh thêm." % TRAN_CANH_THEM
 		else:
-			kb["canh_them"].append({"id": _ma("", set(them)), "hinh": chu, "xong": 0})
+			# Mã không dùng lại: máy khác còn hiện cảnh đã bỏ thì thao tác của nó báo lỗi, không rơi vào cảnh mới.
+			kb["canh_them"].append({"id": "t" + uuid.uuid4().hex[:12], "hinh": chu, "xong": 0})
 	else:
 		return "Màn này đã cũ. Tải lại app rồi làm lại."
 	return ""
@@ -310,12 +313,12 @@ def _mo_cho_quay(ma):
 
 
 @frappe.whitelist()
-def ghi_quay(ma=None, viec=None, canh=None, gia_tri=None):
+def ghi_quay(ma=None, viec=None, canh=None, gia_tri=None, thay=None):
 	"""Người quay tích cảnh đã quay, ghi góc quay của mình, thêm hoặc bỏ cảnh. Đọc SAU khoá rồi áp đúng một thao tác,
 	nên hai máy bấm hai cảnh khác nhau không mất dấu nhau. Không nâng ban_luu: người giao đang sửa brief không bị xung đột."""
 	b, doc = _mo_cho_quay(ma)
 	kb = day_du(doc.kich_ban)
-	loi = ghi_vao(kb, str(viec or ""), str(canh or ""), gia_tri)
+	loi = ghi_vao(kb, str(viec or ""), str(canh or ""), gia_tri, thay)
 	if loi:
 		frappe.throw(loi)
 	doc.kich_ban = json.dumps(kb, ensure_ascii=False)
