@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1255
+## v1256
 - Phí giao của đơn sỉ dưới 3 triệu
 Mới: Đơn sỉ dưới 3.000.000 đ tính phí giao theo quãng đường, từ 3.000.000 đ miễn phí. Quán thấy phí trước khi gửi, phí vào thẳng mã QR và hoá đơn. | Phí giao của đơn sỉ dưới 3 triệu
 Việc Sales / Quầy: Đơn ghi Chưa có phí giao thì mở đơn, bấm Điền phí giao trước khi xuất hoá đơn. Lên đơn hộ quán ở thẻ Tạo đơn thì làm theo câu nhắc phí giao. | Phí giao của đơn sỉ dưới 3 triệu

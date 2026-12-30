@@ -785,7 +785,7 @@
 - Thẻ đơn sỉ liệt kê đủ món, không gộp "và N bánh nữa". Chi tiết đơn sỉ vẽ ở một chỗ `bsiThanCt`, màn nào mở đơn sỉ cũng gọi hàm này.
 - 17:37 cùng ngày anh chọn "Gom vào Đơn hàng": Sales, quản lý, kế toán làm đơn sỉ ở một màn Đơn hàng, ô Đơn sỉ web mở màn này lọc sẵn nguồn Sỉ. Bếp, Kho không có màn Đơn hàng thì vẫn xem màn sỉ riêng.
 
-## Đơn sỉ dưới 3 triệu thu phí giao (anh Việt 30/12/2026, v1255)
+## Đơn sỉ dưới 3 triệu thu phí giao (anh Việt 30/12/2026, v1256)
 - Nguyên văn: "phải thu thêm tiền ship cho đơn hàng sỉ mà tổng giá trị dưới 3 triệu. Còn trên 3 triệu thì sẽ miễn phí ship". Anh chọn cách thu "Theo quãng đường, như web bán lẻ".
 - Cách hiểu khi làm: đúng 3.000.000 đ là miễn phí; so trên tiền hàng đã gồm VAT; áp cho mọi khách sỉ, đơn đặt mới; đơn đã đặt giữ nguyên; không xét bán kính 7 km của khách lẻ.
 - Quyết ở một hàm `si_phi_giao.quyet`, mức ở ô Cài đặt Đơn sỉ miễn phí giao từ. Phí là một dòng DVBH00001 trên phiếu đặt.
