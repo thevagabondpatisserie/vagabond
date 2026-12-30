@@ -912,9 +912,11 @@ function sddTomTat(rows, kq, soQuen, demCo) {
   sddTongMon(con).forEach(function (m) { dem2[m.kem ? 'k' : 'b'] += m.sl; });
   /* Nút ghi số bánh thật; dĩa, nĩa, nến đếm riêng trong bảng mở ra. */
   var chuan = dem2.b ? dem2.b + ' bánh' : dem2.k ? dem2.k + ' đồ kèm' : '';
-  return (soQuen ? '<button type="button" data-sddquen="1" class="sdd-tre" style="display:block;width:auto;min-height:44px;padding:8px 13px;' +
-      'border-radius:12px;border:1.5px solid #fda29b;background:#fef3f2;color:#b42318;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer">' +
-      '⚠️ ' + soQuen + ' đơn có thể quên giao: hết hoặc sắp hết giờ, chưa ai nhận giao. Bấm để xem ›</button>' : '') +
+  /* Một dòng đỏ nhạt, số đơn trong vòng đỏ (anh Việt chọn kiểu B 30/12/2026). Nghĩa đầy đủ ở nhãn đọc và sổ tay. */
+  return (soQuen ? '<button type="button" data-sddquen="1" class="sdd-tre" aria-label="' + soQuen + ' đơn có thể quên giao, sát giờ hẹn mà chưa ai nhận giao. Xem" style="display:flex;align-items:center;gap:9px;width:auto;min-height:46px;' +
+      'padding:6px 16px 6px 8px;border-radius:999px;border:0;background:#fee4e2;color:#912018;font:inherit;text-align:left;cursor:pointer">' +
+      '<span style="flex:none;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:16px;background:#b42318;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15.5px;font-weight:800">' + soQuen + '</span>' +
+      '<b style="flex:1;min-width:0;font-size:15px;font-weight:700">đơn có thể quên giao</b><span style="flex:none;font-size:14px;font-weight:700">Xem ›</span></button>' : '') +
     '<div class="card" style="padding:12px 13px"><div class="sdd-so">' + o + '</div>' +
     '<div class="sdd-tong"><div data-sddphamvi><b data-sddcon>' + con.length + ' đơn còn phải làm</b> trong ' + rows.length + ' đơn ' + h(sddPhamVi(kq)) +
     (haiO.length ? '<span data-sddhaio>. ' + haiO.length + ' đơn chưa trả tiền được đếm ở hai ô.</span>' : '') + '</div>' +

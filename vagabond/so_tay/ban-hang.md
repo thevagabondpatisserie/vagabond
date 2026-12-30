@@ -4454,7 +4454,7 @@ Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa ph�
 | Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | Dòng đỏ có thể quên giao ở đầu màn |
 
 **Các bước**
-1. Thấy dòng đỏ thì bấm vào: danh sách chỉ còn các đơn đó.
+1. Thấy dòng đỏ ghi số đơn có thể quên giao thì bấm [[Xem]]: danh sách chỉ còn các đơn đó.
 2. Chưa ai đi giao: bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
 3. Đã giao rồi: mở đơn, ghi đúng người giao hoặc hãng xe và trạng thái. Đơn tự ra khỏi dòng đỏ.
 
