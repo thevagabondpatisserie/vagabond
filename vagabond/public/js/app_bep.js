@@ -88519,8 +88519,8 @@ async function ddeMoQr(ma) {
    Sales không vẽ cờ trên Figma nữa: máy đọc lời chúc của các đơn đang xem, chọn màu theo loại bánh
    (vagabond/co_banh.py), vẽ dải ruy băng và xếp kín trang A4 để cắt. Sửa chữ ở đây không ghi vào đơn. */
 var CO_PHONG = '"VGB Co","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif', CO_TEP = '/assets/vagabond/mau_in/VagabondSans-Regular.otf';
-/* Bề ngang lá cờ (mm) chọn được trên màn, trùng CO_CO trong vagabond/co_banh_thuan.py. */
-var CO_CO = [100, 120, 130, 150, 160, 170, 180, 190, 200, 220];
+/* Bề ngang lá cờ (mm) chọn được trên màn, trùng CO_CO trong vagabond/co_banh_thuan.py. Giữ tối đa 8 cỡ để bày nút bấm một chạm, quá 8 phải mở sheet có ô tìm (2b.2). */
+var CO_CO = [100, 120, 150, 160, 180, 190, 200, 220];
 var CO_LOI = ['happy birthday', 'happy anniversary', 'happy wedding', 'happy new year', 'happy mother\'s day', 'merry christmas', 'chúc mừng sinh nhật', 'mừng sinh nhật', 'chúc mừng năm mới', 'chúc mừng', 'happy', 'to'];
 var CO_GHEP = ['sinh nhật', 'bố mẹ', 'ba mẹ', 'ông bà', 'gia đình', 'cả nhà', 'kỷ niệm', 'ngày cưới', 'năm mới', 'hạnh phúc', 'vui vẻ', 'sức khoẻ', 'sức khỏe', 'giáng sinh', 'an lành', 'tình yêu', 'thành công', 'may mắn', 'xinh đẹp', 'chúc mừng', 'merry christmas', 'happy birthday'];
 var CO_NET = 0.02;  /* nét chữ dày thêm so với phông gốc, tính theo cỡ chữ (anh Việt 30/12/2026: phông hơi mảnh) */
@@ -88717,7 +88717,7 @@ function coHangMau(attr, dang) {
   }).join('') + '</div>';
 }
 function coHangCo(attr, r) {
-  return '<div data-cohangco style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">' + CO_CO.map(function (x) { var on = x === r; return coNut(attr + ' data-k="' + x + '" aria-pressed="' + on + '"', coCm(x), ';padding:0 2px;font-size:14px' + (on ? CO_DANG : '')); }).join('') + '</div>';
+  return '<div data-cohangco style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + CO_CO.map(function (x) { var on = x === r; return coNut(attr + ' data-k="' + x + '" aria-pressed="' + on + '"', coCm(x), ';padding:0 2px;font-size:14px' + (on ? CO_DANG : '')); }).join('') + '</div>';
 }
 /* Chọn trùng cỡ chung, hay cỡ theo bánh, thì lá cờ lại đi theo cỡ đó. */
 function coDatCo(c, k) { c.r = +k === coRChung(c) ? 0 : +k; }

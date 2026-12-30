@@ -30,7 +30,7 @@ QUY_LUAT = (
 THEO_MAU_BANH = (("xanh duong", "xanh_duong"), ("xanh bien", "xanh_duong"), ("xanh navy", "xanh_duong"), ("xanh la", "xanh_la"),
 	("hong", "hong"), ("vang", "vang"), ("cam", "cam"), ("tim", "tim"), ("do", "do"))
 CHU_TOI_DA = 300
-CO_CO = (100, 120, 130, 150, 160, 170, 180, 190, 200, 220)  # bề ngang lá cờ (mm), trùng CO_CO trong bep/63-don-dat-truoc.js
+CO_CO = (100, 120, 150, 160, 180, 190, 200, 220)  # bề ngang lá cờ (mm), trùng CO_CO trong bep/63-don-dat-truoc.js
 SO_CO_TOI_DA = 60
 
 _RE_DONG_WEB = re.compile(r"^\s*\d{1,3}\.\s+(?P<ten>[^|]+?)\s*(?:\|\s*(?P<bit>.*))?$")
