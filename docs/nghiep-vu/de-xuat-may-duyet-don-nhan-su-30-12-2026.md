@@ -3,7 +3,8 @@
 Anh Việt 30/12/2026: "bàn với codex luôn đi để làm sao hạn chế đơn người duyệt. Máy duyệt là chính. Như kiểu đi làm phải đủ 8
 tiếng,... còn điều kiện gì nữa thì em học từ mớ đơn và hành vi của nhân sự để nêu lên".
 
-Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. Chưa có mã. Quên Ra ca anh Việt đã chốt; các ngưỡng khác ở mục 3 đã trình anh.
+Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. Quên Ra ca anh Việt đã chốt; tăng ca theo điều kiện bản 2 anh đã đồng ý ngày
+30/12/2026; đi muộn, đổi điện thoại viết theo ngưỡng đề nghị. Mã làm ở PR riêng.
 
 ## 1. Số liệu đọc trên site (03/12 tới sáng 30/12/2026, chỉ số gộp)
 
@@ -42,10 +43,16 @@ Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. 
 Thử bản 1 trên 19 đơn thật: máy duyệt 12, trả lại 1, người xem 6. Bản 2 thêm quỹ chung của ngày và T6, sẽ thử lại khi viết mã.
 
 ### Quên Ra ca (anh Việt CHỐT 30/12/2026: "Không tha, máy trả lại hết")
-- B1. Đơn bổ sung công vì quên Ra ca: máy trả lại ngay, ca đó không có công, không ai phải duyệt. Đúng lời 25/12/2026 "Quên check in
-  hoặc quên check out đều không được tha thứ".
-- B2. Áp cho ca từ ngày bản này lên app. Đơn và ca cũ giữ nguyên, không sửa lại.
-- B3. Đơn quên Ra ca không gửi lại cho quản lý như các đơn máy trả lại khác (ngoại lệ của mục 2 điều 4).
+- B1. Ca có Vào ca mà không có lượt Ra ca nào: ca đó không có công. Đơn bổ sung giờ ra bị trả lại ngay, không ai phải duyệt. Anh nhắc
+  lại lúc 09:55 cùng ngày: "Không tha nhé". Không có mức 2 lần một tháng, không chuyển quản lý xác nhận.
+- B2. Đã Ra ca rồi Vào lại làm thêm (hoặc bấm nghỉ giữa ca) mà quên Ra ca lần cuối: giữ công tới lần bấm đã có bằng chứng, phần giờ quên
+  chấm không được khai bổ sung. Lời anh: "giữ công đã có bằng chứng, không công nhận phần giờ quên chấm". `tinh_ca()` đang tính đúng
+  như vậy bằng `ra_du_phong()`; số công như nhau dù có gửi đơn bị trả hay không.
+- B3. Với ca ở B1, màn Chấm công hỏi chính người đó: "Trừ ngày phép hay nghỉ không lương?" (lời anh 09:39). Chọn xong là đơn nghỉ đã
+  duyệt gắn ca đó, không cần quản lý. Hết phép hoặc đang thử việc thì chỉ còn nghỉ không lương. Chưa chọn thì ca vẫn 0 công và còn hỏi.
+- B4. Một ngày chỉ trừ một lần. Ngày còn ca khác có công thì không trừ cả ngày, chỉ mất công của ca quên.
+- B5. Quên Vào ca mà có Ra ca: vẫn về người phụ trách như cũ. Quản lý vẫn sửa được giờ khi app hay mạng hỏng thật.
+- B6. Áp cho ca từ ngày bản này lên app; ca cũ, đơn cũ và kỳ đã khoá giữ nguyên. B1 không gửi lại cho quản lý (ngoại lệ của mục 2 điều 4).
 
 ### Lượt chấm chờ xác nhận
 - X1. Giữ luật đang chạy: đúng Wifi tiệm, đúng điện thoại, có ảnh.
