@@ -54,7 +54,8 @@ CHUA_TEP_PY = {"mau_chuan.py"}
 # XUNG_HO_DAU_TEN là danh sách chữ xưng hô đứng đầu tên khách để không ghép trùng, không phải câu hiện ra.
 # v1219: NHOM_NHAC_KHACH là câu Sales gửi khách hỏi dở (nhac_khach_thuan.py); CHU_TIEM_HEN_BAO, CHU_KHACH_THOI,
 # CHU_KHACH_XEM_LAI là mẫu nhận ra câu khách, câu Sales đã nhắn, không hiện ra. Cùng lý do như trên.
-CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "LUAT_THEM",
+# v1240: LUAT_TRA_BINH_LUAN, CHU_SUONG_SA (binh_luan_thuan.py) kể các chữ suồng sã để cấm trong câu trả lời khách, không hiện ra.
+CHUA_HANG = ("LUAT_TRA_BINH_LUAN", "CHU_SUONG_SA", "LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "LUAT_THEM",
 	"CAU_MON_MOI_MAU", "XUNG_HO_DAU_TEN", "CHU_DAP_LOI", "LUAT_SOAN_ZALO", "NHOM_NHAC_KHACH", "CHU_TIEM_HEN_BAO", "CHU_KHACH_THOI", "CHU_KHACH_XEM_LAI")
 
 CAU_SALES_GUI_KHACH = {

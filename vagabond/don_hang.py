@@ -1199,6 +1199,7 @@ def tao_don(don=None):
 			"trinh_duyet": ua,
 			# v835: khách đến từ đâu (Google Shopping, Facebook...), máy phân loại, không ném.
 			"nguon_den": nguon_den.tu_don(don, form=bool(form_ten)),
+			"dau_bai": "" if form_ten else nguon_den.dau_don(don),
 			"snapshot": json.dumps(snapshot, ensure_ascii=False),
 		})
 		if form_ten:

@@ -1516,6 +1516,11 @@ scheduler_events.setdefault("cron", {}).setdefault("3,18,33,48 * * * *", []).app
 # v1127: mỗi 15 phút đọc đánh giá Google, mỗi ngày một lượt đọc đủ; AI soạn sẵn câu trả lời, không tự gửi.
 # Chưa nối Google thì không làm gì. Hàng đợi dài vì lượt đầu có thể đọc nhiều trang.
 scheduler_events.setdefault("cron", {}).setdefault("11,26,41,56 * * * *", []).append("vagabond.danh_gia_google.quet_nen")
+# v1240 (anh Việt 30/12/2026, máy chăm kênh): mỗi 15 phút đọc bình luận Facebook, Instagram, Threads; 05:23 đọc số các
+# bài đã đăng 30 ngày; 06:37 lập đề xuất bài của tuần nếu tuần này chưa có (tức sáng thứ Hai).
+scheduler_events.setdefault("cron", {}).setdefault("6,21,36,51 * * * *", []).append("vagabond.binh_luan.quet_nen")
+scheduler_events.setdefault("cron", {}).setdefault("23 5 * * *", []).append("vagabond.so_bai_dang.doc_so_nen")
+scheduler_events.setdefault("cron", {}).setdefault("37 6 * * *", []).append("vagabond.de_xuat_tuan.chay")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])

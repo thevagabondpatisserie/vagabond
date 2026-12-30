@@ -138,7 +138,7 @@ def _chep():
 	doc.kenh.append(t4._Dong(ma_kenh="zl", chu="🛒 Đặt online", tieu_de="Tiêu đề", trang_thai=x.K_CHUA))
 	t6._chay6(doc, _boi("gd@x", x.luu), gd=True, ma=doc.name, ban_luu=3, thay=json.dumps({"y_chinh": GOC_MOI}))
 	ra, n = t6._chay6(doc, _boi("gd@x", x.dong_bo_goc), gd=True, ma=doc.name, ban_luu=4, cach="chep")
-	la("chữ bốn kênh", [(r.ma_kenh, r.chu) for r in doc.kenh], [(k, GOC_MOI + "\n\n🛒 Đặt online") for k in ("fb", "ig", "th", "zl")])
+	la("chữ bốn kênh", [(r.ma_kenh, r.chu) for r in doc.kenh], [(k, GOC_MOI + ("" if k == "th" else "\n\n🛒 Đặt online")) for k in ("fb", "ig", "th", "zl")])  # v1240: Threads không mang chân bài
 	la("tiêu đề Zalo OA giữ", doc.dong("zl").tieu_de, "Tiêu đề")
 	la("hết lệch, không còn đỏ", (ra["bai"]["lech"], x.so_chan(ra["bai"]["kiem"])), ([], 0))
 	la("đã sửa", doc.phan_sua_duyet, "goc,fb,ig,th,zl")

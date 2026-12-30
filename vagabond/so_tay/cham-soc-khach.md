@@ -316,6 +316,51 @@ Bật thì AI trả lời thẳng trên Google, thường trong vòng 15 phút. 
 - Muốn sửa câu đã lên Google thì mở đánh giá đó, sửa rồi bấm [[Gửi lên Google]].
 - Bản 1171.
 
+## Trả lời bình luận Facebook, Instagram, Threads
+Từ khoá: bình luận, comment, khách hỏi dưới bài đăng, trả lời bình luận, Facebook, Instagram, Threads, tự trả lời bình luận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Marketing, quản lý | Madeleine (/chat-tu-van-khach), nút Bình luận | [[Soạn lại]], [[Không cần trả lời]] |
+
+Hệ thống đọc bình luận dưới bài đăng 15 phút một lần và soạn sẵn câu trả lời theo dữ liệu trên web.
+
+**Các bước**
+1. Mở Madeleine, bấm nút hình bong bóng cạnh ô tìm. Số trên nút là bình luận chờ trả lời trong 7 ngày.
+2. Bấm một bình luận, đọc câu soạn sẵn, sửa cho đúng. Muốn câu khác thì bấm [[Soạn lại]].
+3. Bấm nút Gửi lên Facebook, Instagram hoặc Threads, đọc câu hỏi lại rồi xác nhận. Tên người gửi được ghi lại.
+4. Khách chỉ gắn tên bạn bè thì bấm [[Không cần trả lời]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Token thiếu quyền | Quản trị hệ thống tạo lại token ở Cài đặt lõi và API, tích thêm đúng quyền màn đang ghi |
+| Mất kết nối lúc gửi | Chờ khoảng 15 phút. Hệ thống đọc lại kênh xem câu đã lên chưa, đừng gửi lại ngay |
+| Khách vừa sửa bình luận | Đọc lại lời khách rồi gửi |
+
+**Lưu ý**
+- Trả lời bình luận không làm đổi hộp chat riêng của khách đó.
+- Khách để lộ số điện thoại thì bấm Mở trên kênh và ẩn bình luận.
+- Chuông gom: câu chê và câu hỏi quá 30 phút chưa ai đáp báo Marketing, quản lý Sales.
+- Sau 90 ngày hệ thống bỏ tên và lời của khách.
+- Bản 1240.
+
+## Bật tự trả lời bình luận
+Từ khoá: tự trả lời bình luận, bật tự gửi, tắt tự trả lời, chỉ soạn, bình luận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản trị hệ thống | Bình luận trong Madeleine, khung Tự trả lời | [[Tắt]], [[Chỉ soạn]], [[Tự gửi]] |
+
+**Các bước**
+1. Giám đốc kéo xuống cuối màn, bấm khung Tự trả lời.
+2. Chọn [[Tự gửi]] cho từng kênh, đọc câu hỏi lại rồi xác nhận. Muốn dừng thì chọn [[Chỉ soạn]] hoặc [[Tắt]].
+
+**Lưu ý**
+- Mặc định là Chỉ soạn: hệ thống không tự gửi gì cho tới khi giám đốc bật.
+- Dù đã bật, khách chê, hỏi đơn đã đặt, dị ứng, giá sỉ, để số điện thoại hay câu chưa đủ dữ liệu vẫn chờ người đọc.
+- Bản 1240.
+
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI
 

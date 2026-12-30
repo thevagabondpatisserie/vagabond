@@ -98,16 +98,21 @@ class LoiDang(Exception):
 		self.ma = ma
 
 
+def ma_loi_meta(tra):
+	"""THUẦN: mã lỗi số trong phần error của Meta, không có thì None."""
+	loi = (tra or {}).get("error") if isinstance(tra, dict) else None
+	try:
+		return int(loi.get("code")) if isinstance(loi, dict) else None
+	except (TypeError, ValueError):
+		return None
+
+
 def loi_de_hieu(ten_kenh, tra):
 	"""THUẦN: câu lỗi tiếng Việt nói việc cần làm, từ phần error Meta trả về."""
 	loi = (tra or {}).get("error") if isinstance(tra, dict) else None
 	if not isinstance(loi, dict):
 		return "%s chưa nhận bài. Thử lại sau ít phút, vẫn lỗi thì đăng tay." % ten_kenh
-	ma = loi.get("code")
-	try:
-		ma = int(ma)
-	except (TypeError, ValueError):
-		ma = None
+	ma = ma_loi_meta(tra)
 	if ma in LOI_TOKEN:
 		return "Token %s hết hạn hoặc bị thu hồi. Quản trị hệ thống tạo token mới ở Cài đặt lõi và API, mục Đăng bài mạng xã hội." % ten_kenh
 	if ma in LOI_QUYEN:
@@ -448,9 +453,10 @@ def _khoa(c, o):
 		return ""
 
 
-def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=False, ten_kenh="Meta"):
+def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=False, ten_kenh="Meta", cau_loi=None):
 	"""Một lần gọi Meta. Trả dict khi thành công; ném LoiDang khi không.
-	cong_bo=True: đây là bước công bố, mất mạng giữa chừng thì không biết đã lên chưa."""
+	cong_bo=True: đây là bước công bố, mất mạng giữa chừng thì không biết đã lên chưa.
+	cau_loi(JSON Meta trả): câu lỗi riêng của nơi gọi (v1240 đọc bình luận, đọc số); trống thì câu của bài đăng."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiDang("Đang chạy kiểm thử: không đăng thật lên %s." % ten_kenh)
 	if requests is None:
@@ -470,7 +476,7 @@ def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=Fals
 	except ValueError:
 		tra = {}
 	if r.status_code >= 400 or (isinstance(tra, dict) and tra.get("error")):
-		raise LoiDang(loi_de_hieu(ten_kenh, tra))
+		raise LoiDang(cau_loi(tra) if cau_loi else loi_de_hieu(ten_kenh, tra), ma=ma_loi_meta(tra))
 	return tra if isinstance(tra, dict) else {}
 
 
@@ -1093,6 +1099,7 @@ def _gg_dia_diem(c, lam_moi=False):
 
 def dang_gg(ma_bai, chu, anh, ct=None):
 	"""Đăng bài Google Posts lên Google Business Profile. Trả (mã bài, link)."""
+	from vagabond import nguon_den
 	c = _cfg()
 	if not _gg_co_cau_hinh(c):
 		raise LoiDang("Chưa nối Google Posts (quản trị hệ thống bấm Kết nối Google ở màn Bài đăng). Đăng tay bài này.")
@@ -1107,7 +1114,7 @@ def dang_gg(ma_bai, chu, anh, ct=None):
 	if anh:
 		a = anh[0]
 		url = url_cong_khai(ma_bai, anh_jpeg(a["url"], a["khung"] if a.get("cat") else None))
-	tra = _goi_gg("POST", "%s/%s/localPosts" % (GG_BAI, d["ma"]), tok, than=than_bai_gg(chu, url, ct=ct), cong_bo=True)
+	tra = _goi_gg("POST", "%s/%s/localPosts" % (GG_BAI, d["ma"]), tok, than=than_bai_gg(chu, url, link_dat=nguon_den.gan_dau(GG_LINK_DAT, nguon_den.dau_cua("gg", ma_bai)), ct=ct), cong_bo=True)
 	ma = str(tra.get("name") or "")
 	if not ma:
 		raise LoiDang("Google đã nhận bài nhưng không trả mã bài, chưa rõ bài đã lên chưa. Mở Google Business Profile của tiệm kiểm trước khi đăng lại.", ro=False)
