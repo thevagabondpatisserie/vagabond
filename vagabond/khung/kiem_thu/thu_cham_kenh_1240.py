@@ -312,6 +312,21 @@ def _xoa_binh_luan_cuoi():
 	la("vừa xoá xong, số vừa đổi", doc(False, [], {"M1": 1}), ["M1"])
 
 
+@ca("v1250 dọn sau 90 ngày (Codex PR 1284): dòng còn một trong ba ô tên, lời khách, câu nháp thì vẫn được dọn")
+def _don_du_o():
+	kho = [Doi(name="A", ten="Khách", noi_dung="", nhap=""), Doi(name="B", ten="", noi_dung="lời", nhap=""), Doi(name="C", ten="", noi_dung="", nhap="câu"), Doi(name="D", ten="", noi_dung="", nhap="")]
+	ghi = []
+
+	def doc(dt, filters=None, or_filters=None, **k):
+		o = or_filters or {"noi_dung": filters.get("noi_dung")}
+		return [d.name for d in kho if any(getattr(d, x) != "" for x in o)]
+	with um.patch.object(frappe, "get_all", doc), um.patch.object(B, "add_to_date", lambda *a, **k: NAY), um.patch.object(frappe, "db", um.MagicMock()) as db:
+		db.set_value.side_effect = lambda dt, ten, d, **k: ghi.append((ten, d))
+		B._don(NAY)
+	la("dọn đủ ba dòng", [x[0] for x in ghi], ["A", "B", "C"])
+	la("xoá cả ba ô", ghi[0][1] if ghi else None, {"ten": "", "noi_dung": "", "nhap": ""})
+
+
 @ca("v1250 số của bài (Codex PR 1284): chưa đo được lần nào thì là chưa biết, không phải 0; đo được rồi mà lần sau hỏng thì giữ số cũ")
 def _chua_do_duoc():
 	def hong(*a, **k):
