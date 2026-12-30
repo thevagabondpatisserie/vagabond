@@ -390,6 +390,7 @@
         "vagabond.khuyen_mai.luu_ctkm",
         "vagabond.khuyen_mai.xem_ctkm",
         "vagabond.khuyen_mai.xuat_lo",
+        "vagabond.qua_qr.so_lieu",
         "vagabond.zalo_kich_ban.ds_kich_ban",
         "vagabond.zalo_kich_ban.ds_tin",
         "vagabond.zalo_kich_ban.gui_thu",
@@ -1045,6 +1046,10 @@
     "vagabond.meta_tru_the.xem_qc": {
       "loai": "cua",
       "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.qua_qr.so_lieu": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
     },
     "vagabond.quang_cao_meta.chi_tiet_ngay": {
       "loai": "cua",

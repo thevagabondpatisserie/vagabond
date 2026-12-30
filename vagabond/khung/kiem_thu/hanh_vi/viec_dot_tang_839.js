@@ -64,7 +64,7 @@ var KT = fs.readFileSync(path.join(BEP, '21-ke-toan-khac.js'), 'utf8');
 async function veSaoKe(rows) {
   var ve = [];
   var ctx = {
-    skcLoc: { chieu: '', nhom: '', so_ngay: 0, tim: '' }, skcKq: null, skcDaGan: {}, skcDaNap: {},
+    skcLoc: { chieu: '', nhom: '', so_ngay: 0, tim: '' }, skcKq: null, skcDaGan: {}, skcDaNap: {}, skcDaXong: {},
     api: async function (ham) { if (ham !== 'vagabond.sao_ke_cho.danh_sach') throw new Error(ham);
       return { rows: rows, so_dong: rows.length, moc: '2026-11-01', tong: {}, dem_chieu: {}, dem_nhom: [] }; },
     frame: function (td, html) { ve.push(html);

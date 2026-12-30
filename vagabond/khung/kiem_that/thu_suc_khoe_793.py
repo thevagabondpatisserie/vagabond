@@ -112,8 +112,18 @@ def _nguon_cua_ca():
 	la("không có dòng của ca: lỗi lặp bình thường", [q["tt"] for q in S._nguon_loi_lap(bay_gio, tien_to="ca793_nguon_khong_co")], [T.ON])
 	gia = [("ca793_nguon: hỏng giả %d" % i, bay_gio - timedelta(minutes=i)) for i in range(5)]
 	qs = S._nguon_loi_lap(bay_gio, gia)
-	la("năm lần cùng mô-đun: một sự cố lỗi lặp", [(q["pham_vi"], q["tt"], q["so"]) for q in qs], [("ca793_nguon", T.LOI, 5)])
+	la("năm lần cùng mô-đun: một sự cố lỗi lặp", [(q["pham_vi"], q["tt"], q["so"]) for q in qs], [("ca793_nguon", T.KY_THUAT, 5)])
 
+	# v1229: lỗi của bản cũ vào nhóm theo dõi, lưu và đọc lại đúng trên doctype thật.
+	qs = S._nguon_loi_lap(bay_gio, gia, moc_ban=bay_gio + timedelta(minutes=1))
+	kq = S.ap_luot(qs, bay_gio, chi_ten=[])
+	nen._DA_TAO.extend((S.DT, t) for t in kq["ten"])
+	k = S.cho_man(bay_gio, chi_ten=kq["ten"])
+	# Site bench tắt bộ hẹn giờ thì màn tự thêm dòng "hẹn giờ tắt" (phạm vi rỗng), không phải sự cố của ca.
+	la("lỗi bản cũ: không vào danh sách việc phải làm, không nhãn Mới", ([d["pham_vi"] for d in k["su_co"] if d["pham_vi"]], [(d["pham_vi"], d["tt"], d["moi"]) for d in k["ky_thuat"]]),
+		([], [("ca793_nguon", T.THEO_DOI, 0)]))
+	moc = S._moc_ban()
+	dung("mốc cập nhật app đọc được trên bảng thật (chỉ đọc), hoặc chưa có", moc is None or isinstance(moc, datetime))
 	tm = tempfile.mkdtemp(prefix="ca793-")
 	try:
 		open(os.path.join(tm, "ca793-gia.sql.gz"), "wb").close()

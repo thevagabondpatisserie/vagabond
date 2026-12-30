@@ -1158,7 +1158,9 @@ _cu_nb = [_cu_nb] if isinstance(_cu_nb, str) else list(_cu_nb)
 _cu_nb.insert(max(len(_cu_nb) - 1, 0), "vagabond.ngay_ban.chan_ghi_tay")
 doc_events["Sales Invoice"]["validate"] = _cu_nb
 del _cu_nb
-scheduler_events.setdefault("hourly", []).append("vagabond.tru_kho_bu.quet_moi_gio")
+# v1233: hai lượt nặng mỗi giờ (tru_kho_bu, doi_soat_vendor) đi hàng long. Site chỉ có hai máy chạy việc nền, để ở hàng
+# default thì chúng chiếm luôn máy còn lại đầu mỗi giờ, tin báo tiền phải chờ tới 85 giây (30/12/2026 10:00).
+scheduler_events.setdefault("hourly_long", []).append("vagabond.tru_kho_bu.quet_moi_gio")
 scheduler_events.setdefault("hourly", []).append("vagabond.don_web.doi_soat_uu_dai_hoa_don")
 
 # v562 (#410): bắn tin Zalo. Mỗi giờ gửi bản gộp tin hoãn trong giờ im.
@@ -1187,11 +1189,15 @@ _cu_ds = doc_events.setdefault("Communication", {}).get("after_insert", [])
 doc_events["Communication"]["after_insert"] = ([_cu_ds] if isinstance(_cu_ds, str) else list(_cu_ds)) + [
     "vagabond.doi_soat_vendor.khi_co_thu"]
 del _cu_ds
-scheduler_events.setdefault("hourly", []).append("vagabond.doi_soat_vendor.quet_moi_gio")
+scheduler_events.setdefault("hourly_long", []).append("vagabond.doi_soat_vendor.quet_moi_gio")
 # Codex #460: đơn web đã huỷ mà còn giữ lượt ưu đãi hoặc mã dùng một lần thì trả lại.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.don_hang.tra_uu_dai_don_huy")
 # v1117: đơn chat đã huỷ hoặc quá ngày nhận mà chưa trả tiền, còn giữ điểm khách dùng trên link thì trả lại.
 scheduler_events["cron"]["*/15 * * * *"].append("vagabond.diem_don.quet_tra_diem")
+# v1218: quà trên mã QR, bù đơn còn sót, hết hạn, thu hồi, đối chiếu giá vốn. Chưa chương trình nào bật thì gần như không làm gì.
+scheduler_events["cron"]["*/15 * * * *"].append("vagabond.qua_qr.quet")
+# v1219: Hộ chiếu bánh, thưởng khách vừa đủ dấu. Chưa chương trình nào bật thì không làm gì.
+scheduler_events["cron"]["*/15 * * * *"].append("vagabond.ho_chieu.quet")
 
 # Bộ sao kê chỉ được ghi qua cửa có khóa và kiểm quyền, không từ payload Desk.
 for _dt_bo_sk in ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry",
@@ -1517,6 +1523,9 @@ scheduler_events.setdefault("cron", {}).setdefault("3,18,33,48 * * * *", []).app
 # Chưa nối Google thì không làm gì. Hàng đợi dài vì lượt đầu có thể đọc nhiều trang.
 scheduler_events.setdefault("cron", {}).setdefault("11,26,41,56 * * * *", []).append("vagabond.danh_gia_google.quet_nen")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
+# v1229 trưởng phòng Sales ảo: 30 phút một lần tính lại bánh mùa ở Việc hôm nay; chế độ Tự giao mới giao, nhắc (mặc định Chỉ hiện).
+scheduler_events.setdefault("cron", {}).setdefault("9,39 8-20 * * *", []).append("vagabond.dieu_hanh_sales.quet")
+scheduler_events.setdefault("cron", {}).setdefault("5 21 * * *", []).append("vagabond.dieu_hanh_sales.gui_toi")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])
     doc_events["Journal Entry"][_event] = ([_old] if isinstance(_old, str) else list(_old)) + ["vagabond.chi_phi_242.kiem_je"]
@@ -1579,8 +1588,6 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cham_cong.bao_mang_doi")
 # v953: ca đang nhường sắp tới giờ mà chưa ai nhận thì báo người phụ trách (chỉ bộ phận bật tự lo lịch mới có).
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
-# v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.
-scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
 # Nhắc người phụ trách duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026); 08:30 báo giám đốc đơn đã quá hạn.
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.nhac_duyet_ns.quet")
 scheduler_events.setdefault("cron", {}).setdefault("30 8 * * *", []).append("vagabond.nhac_duyet_ns.bao_giam_doc")

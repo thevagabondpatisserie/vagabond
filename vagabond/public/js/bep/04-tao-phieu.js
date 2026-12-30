@@ -1023,9 +1023,27 @@ async function ghiKem(d, ten) {
     } catch (e) { }
   }
 }
+/* v1229 (Panettone đếm sai nên xin làm gấp rồi thừa): bánh mùa mà số đếm đã cũ, đang lệch hay đang dự kiến thừa thì nhắc
+   trước khi gửi bếp. Chỉ nhắc, vẫn gửi được. Không đọc được thì thôi, không giữ phiếu lại. */
+async function muaHoi(d) {
+  var r;
+  if (d.type !== 'Manufacture' || mrChup(d)) return true;
+  try { r = await api('vagabond.mua_vu_dem.nhac_xin', { ma: JSON.stringify(d.items.map(function (it) { return it.item_code; })) }); } catch (e) { return true; }
+  if (!r || !(r.ds || []).length) return true;
+  var k = await hoiChon('Đếm lại trước khi xin làm?', r.ds.slice(0, 4).map(function (x) { return h(x); }).join('<br>') + (r.ds.length > 4 ? '<br>và ' + (r.ds.length - 4) + ' món nữa' : ''), [
+    { k: 'dem', nhan: 'Đếm lại trước', mo_ta: 'Lưu nháp phiếu này, mở tấm Đếm bánh' },
+    { k: 'gui', nhan: 'Vẫn gửi bếp', mo_ta: 'Đã chắc số bánh trong tủ' }]);
+  return k === 'gui' ? true : k;
+}
+
 async function saveDraft(submitIt) {
   var d = S.draft, T = d.T, chuyen = {}, phieuCk = null;
   if (await mcDung(d)) return go(scrStep3);
+  if (submitIt) {
+    var hoiMua = await muaHoi(d);
+    if (hoiMua === 'dem') { sdLuuNgay(); location.href = '/kiem-banh?diem=SALES&dem=1'; return; }
+    if (!hoiMua) return;
+  }
   if (submitIt) { chuyen = await hoiChuyenKho(d); if (!chuyen) return; }
   busy(1);
   try {

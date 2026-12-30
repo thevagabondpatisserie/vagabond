@@ -203,6 +203,8 @@ def soan(ht, ep=0):
 	from vagabond import mo_hinh_ai
 	from vagabond import tro_ly_tu_lieu as TL
 
+	from vagabond import tra_banh
+
 	if TL.bat(c):
 		# v811 (#774 mục 7): hồ sơ món theo chữ khách, khách đã biết, còn nhận theo ngày, ưu đãi, câu mẫu.
 		on_dinh, tu_lieu = TL.dung_hai_phan(c, h, tin, xung, t.chu_de_tu_loai(h.get("loai_chat")), bay_gio)[0]
@@ -213,6 +215,10 @@ def soan(ht, ep=0):
 		# từng byte giữa các hội thoại tới khi có món đổi giá hay thêm món.
 		on_dinh = phan_dau_cu(c.get("so_tay"), ds_mon)
 		tu_lieu = "Hôm nay: %s.\n" % bay_gio.strftime("%d/%m/%Y %H:%M")
+		# v1227: số Kiểm bánh đổi từng phút nên nằm ở phần đổi theo lượt, không đụng phần đọc cache.
+		co_san = tra_banh.mon_cho_ai()
+		if co_san is not None:
+			tu_lieu += tra_banh.khoi_ai(co_san) + tra_banh.LUAT_SOAN
 	hoi = mo_hinh_ai.HaiPhan(on_dinh, tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n"
 		+ t.hoi_thoai_theo_luot(tin))
 	try:
@@ -240,6 +246,9 @@ def soan(ht, ep=0):
 	hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)
 	if h.get("loai_chat") == "Khiếu nại":
 		# v777: hội thoại đang là Khiếu nại (Sales chọn hay trợ lý xếp ở tin trước) thì không tự gửi.
+		kq["can_nguoi"] = 1
+	# v1227: chốt chung cho cả hai cách đưa tư liệu, không phụ thuộc trợ lý được đưa số bánh hay chưa.
+	if tra_banh.khang_dinh_con(tra_loi, tra_banh.ten_tren_bang(), [x.noi_dung for x in vao[-3:]]):
 		kq["can_nguoi"] = 1
 	mon = _mon_hop_le(t.mon_theo_chu_de(kq["chu_de"], kq.get("mon")))
 	md_ok = False
