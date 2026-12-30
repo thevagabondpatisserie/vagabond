@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1255
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Mới: Giá hợp đồng sỉ chờ duyệt có sẵn giá vốn, phần còn lại, giá quán khác và đề xuất Nên duyệt, Cần xem hay Nên trả lại. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Việc Kế toán: Mở Giá hợp đồng sỉ, đọc khung Hệ thống đề xuất trên từng giá rồi Duyệt hoặc Trả lại. Duyệt xong giá áp luôn, không cần giám đốc xác nhận. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
 - Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat

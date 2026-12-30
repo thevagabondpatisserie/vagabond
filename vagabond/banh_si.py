@@ -968,9 +968,12 @@ def _bao_bep(don, so_name):
 
 # ----------------------------------------------------------- giá riêng
 
-def _dong_gia(khach):
-	return frappe.get_all("Item Price", filters={"price_list": BANG_GIA, "customer": khach, "selling": 1},
-		fields=["name", "item_code", "price_list_rate", "valid_from", "valid_upto", "modified", "uom"],
+def _dong_gia(khach, ds_mon=None):
+	"""Dòng giá riêng của một quán. v1255: đưa `ds_mon` và khach=None thì đọc của MỌI quán
+	cho các món đó (so giá xin với quán khác); mỗi dòng có tên khách để tách."""
+	loc = {"item_code": ["in", list(ds_mon) or ["__"]], "customer": ["is", "set"]} if khach is None and ds_mon is not None else {"customer": khach}
+	return frappe.get_all("Item Price", filters={"price_list": BANG_GIA, "selling": 1, **loc},
+		fields=["name", "item_code", "customer", "price_list_rate", "valid_from", "valid_upto", "modified", "uom"],
 		limit_page_length=0)
 
 

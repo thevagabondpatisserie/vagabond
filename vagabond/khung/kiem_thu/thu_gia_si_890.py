@@ -188,7 +188,7 @@ def _gui_hd(san, gia):
 			mock.patch.object(gs, "_hom_nay", lambda: HOM), \
 			mock.patch.object(gs, "san_cua_mon", lambda ma, hn=None: san), \
 			mock.patch.object(gs, "_ap_hd", lambda d, g="": ap.append((d["gia"], g))), \
-			mock.patch.object(gs, "_bao_hd_cho", lambda nd, n: bao.append(nd)), \
+			mock.patch.object(_fr, "enqueue", lambda viec, **k: bao.append((viec, k)), create=True), \
 			mock.patch.object(gs, "_ten", lambda u: "Sales A", create=True), \
 			mock.patch.object(_fr.db, "exists", lambda *a, **k: True), \
 			mock.patch.object(_fr.db, "sql", lambda q, *a, **k: sql.append(q) or []), \
@@ -205,7 +205,9 @@ def _gui_gia_hd():
 	kq, ap, bao, sql = _gui_hd(30000, "29.000")
 	la("chờ", kq["trang_thai"], gs.TT_CHO)
 	la("chưa ghi giá", ap, [])
-	dung("báo Kế toán kèm số tiền và mức sàn", len(bao) == 1 and "29.000 đ" in bao[0] and "30.000 đ" in bao[0])
+	# v1255: tin đi ở việc nền sau khi lưu xong (nội dung tin: thu_de_xuat_gia_si_1255).
+	la("báo Kế toán đúng phiếu, sau khi lưu", [(v, k["ma_phieu"], k["enqueue_after_commit"]) for v, k in bao],
+		[("vagabond.gia_si.bao_hd_cho_nen", "GHD-T1", True)])
 	dung("khoá hàng khách", any("for update" in q for q in sql))
 	kq, ap, bao, sql = _gui_hd(30000, 30000)
 	la("ghi ngay", (kq["trang_thai"], [g for g, _ in ap]), (gs.TT_DUYET, [30000]))

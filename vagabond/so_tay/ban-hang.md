@@ -2934,21 +2934,32 @@ Bánh sỉ dùng chung mã với bánh lẻ. Giá riêng của quán là giá h�
 - Đơn khách tự đặt trên web luôn giá niêm yết; quán sỉ tự đặt ở trang Bánh sỉ.
 
 ## Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
-Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ
+Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ, giá sỉ so với giá vốn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán | Giá hợp đồng sỉ, Việc cần làm | Duyệt giá, [[Trả lại]] |
 
-Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì phải chờ Kế toán duyệt. Giám đốc không duyệt việc này.
+Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì phải chờ Kế toán duyệt. Món chưa có giá ở bảng mức sàn cũng chờ duyệt. Kế toán duyệt là giá áp luôn, giám đốc không xác nhận thêm.
 
 **Các bước**
 1. Mở Kế toán > Công nợ > Giá hợp đồng sỉ (hoặc dòng Giá hợp đồng sỉ chờ duyệt ở Việc cần làm).
 2. Mỗi thẻ ghi quán, món, giá xin, mức sàn và số chênh.
-3. Đồng ý: bấm nút Duyệt giá, xác nhận. Quán trả giá này từ ngày áp dụng.
-4. Không đồng ý: bấm [[Trả lại]], gõ lý do để Sales sửa.
+3. Đọc khung Hệ thống đề xuất: giá vốn, phần còn lại sau thuế, giá bán lẻ, giá quán khác đang trả.
+4. Đồng ý: bấm nút Duyệt giá, xác nhận. Quán trả giá này từ ngày áp dụng.
+5. Không đồng ý: bấm [[Trả lại]]. Câu lý do có thể đã soạn sẵn mức giá nên thương lượng, sửa lại rồi gửi.
+
+| Đề xuất | Nghĩa là |
+|---|---|
+| Nên duyệt | Giá vốn trong mức cho phép |
+| Cần xem | Vượt mức cho phép, giá vốn thấp khác thường, hoặc chưa đặt mức |
+| Nên trả lại | Giá xin không đủ bù tiền nguyên liệu |
+| Chưa đủ số | Món chưa có công thức hoặc công thức thiếu giá |
 
 **Lưu ý**
+- Hệ thống chỉ đề xuất, không tự duyệt.
+- Giá vốn chỉ gồm nguyên liệu, chưa có công thợ, điện, mặt bằng. Chỉ Kế toán và giám đốc thấy.
+- Mức cho phép: Cài đặt, ô "Giá vốn tối đa trên giá sỉ (%)". Để trống thì hệ thống chỉ nêu số.
 - Nhóm Zalo kế toán nhận tin khi có giá chờ duyệt (có số tiền).
 - Hợp đồng đã hết hạn thì không duyệt được: trả lại để Sales gửi giá mới.
 

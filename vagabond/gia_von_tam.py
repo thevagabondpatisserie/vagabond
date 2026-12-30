@@ -782,6 +782,53 @@ def _doc(them_ma=()):
 	return thanh_phan, ma_bom, gia_la_cua, ket, ten_nl, mo_ho
 
 
+def von_tung_ma(ds_ma, ma_bom, ket, ten_nl, mo_ho, bo_qua=()):
+	"""{mã: {"gia_von", "thieu"}} của vài món, cho chỗ khác cần giá vốn nguyên liệu. THUẦN.
+
+	"thieu" là câu nói vì sao chưa tin được giá vốn, rỗng khi tính được trọn vẹn. Thiếu
+	giá một nguyên liệu thì gia_von là None: số non sẽ ra lãi đẹp giả. `bo_qua`: mã không
+	cần giá (nước máy), cùng luật với bon_so_lai_thuan.gia_von_ma."""
+	ra = {}
+	for ma in ds_ma or []:
+		bom, k, ly_do = (ma_bom or {}).get(ma), None, ""
+		if not bom:
+			ly_do = ("Món có nhiều công thức, chưa chọn công thức mặc định" if ma in (mo_ho or {})
+				else "Món chưa có công thức")
+		else:
+			k = (ket or {}).get(bom) or {}
+			thieu = sorted(set(k.get("thieu") or ()) - set(bo_qua))
+			if k.get("vong"):
+				ly_do = "Công thức vòng lặp"
+			elif k.get("so_ra_loi"):
+				ly_do = "Công thức chưa ghi số lượng làm ra"
+			elif thieu:
+				ten = [(ten_nl or {}).get(x) or x for x in thieu]
+				ly_do = "Công thức thiếu giá: %s%s" % (", ".join(ten[:3]), " và %d nguyên liệu khác" % (len(ten) - 3) if len(ten) > 3 else "")
+			elif flt(k.get("gia")) <= 0:
+				ly_do = "Giá vốn tính ra bằng 0"
+		ra[ma] = {"gia_von": None if ly_do else flt(k["gia"]), "thieu": ly_do}
+	return ra
+
+
+def von_va_gia_le(ds_ma):
+	"""{mã: {gia_von, thieu, gia_le}}: giá vốn nguyên liệu và giá bán lẻ hôm nay của vài món.
+
+	Cùng phép cộng dồn với màn Giá vốn tạm tính. KHÔNG tự kiểm quyền và không mở ra
+	ngoài: cửa gọi phải chặn người không được xem giá vốn."""
+	from vagabond.don_du_lieu import MA_NUOC
+
+	ds_ma = sorted({m for m in ds_ma or [] if m})
+	if not ds_ma:
+		return {}
+	_tp, ma_bom, _gia_la, ket, ten_nl, mo_ho = _doc()
+	ra = von_tung_ma(ds_ma, ma_bom, ket, ten_nl, mo_ho, (MA_NUOC,))
+	dvt = {i.name: i.stock_uom for i in _theo_lo("Item", "name", ds_ma, ["name", "stock_uom"])}
+	gia_le = _gia_ap_dung(ds_ma, _bang_gia_ban(), dvt)
+	for ma in ds_ma:
+		ra[ma]["gia_le"] = flt(gia_le.get(ma))
+	return ra
+
+
 def _bang():
 	thanh_phan, ma_bom, gia_la_cua, ket, ten_nl, mo_ho = _doc()
 	ban = [{"ma": i.name, "ten": i.item_name, "nhom": i.item_group, "dvt": i.stock_uom, "anh": i.image}

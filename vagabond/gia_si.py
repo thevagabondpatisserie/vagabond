@@ -30,6 +30,7 @@ Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 """
 
 import hashlib
+import math
 import re
 from datetime import date, timedelta
 
@@ -78,6 +79,18 @@ QUYEN_SUA_BANG = ("Giám đốc", "AP Giám đốc", "System Manager")
 QUYEN_DUYET_HD = ("Accounts Manager", "Accounts User", "AP Kiểm soát (FIN)", "System Manager")
 # Ai xem bảng giá sỉ (đọc, không sửa).
 QUYEN_XEM_BANG = QUYEN_SUA_BANG + QUYEN_DUYET_HD + ("Sales User", "Sales Manager")
+
+# v1255: hệ thống soát sẵn giá hợp đồng chờ duyệt theo giá vốn. Chỉ đề xuất, Kế toán vẫn
+# là người bấm; không chặn nút nào. Giá vốn ở đây là nguyên liệu, chưa có công thợ, điện,
+# mặt bằng, giao hàng.
+DX_DUYET, DX_XEM, DX_TRA, DX_THIEU = "duyet", "xem", "tra", "thieu"
+DX_CHU = {DX_DUYET: "Nên duyệt", DX_XEM: "Cần xem", DX_TRA: "Nên trả lại", DX_THIEU: "Chưa đủ số"}
+# Giá vốn dưới mức này trên giá sỉ thường là công thức khai thiếu dòng, không phải lãi cao.
+VON_THAP_LA = 8.0
+# Hợp đồng không ghi ngày hết hạn thì tính thuế ở mốc này sau ngày áp dụng: hợp đồng ký
+# cuối tháng 12 gần như cả đời chịu mức thuế của năm sau.
+NGAY_XET_THUE = 30
+TRUONG_NGUONG = "gia_si_von_toi_da"
 
 TIN_HD_CHO = "kt_gia_hd_si_cho"
 TIN_HD_KQ = "bh_si_gia_hd"
@@ -188,6 +201,61 @@ def can_ke_toan(gia, san):
 	return so_nguyen(gia) < so_nguyen(san)
 
 
+def _so_vn(x):
+	return ("%.1f" % x).rstrip("0").rstrip(".").replace(".", ",")
+
+
+def gia_dat_muc(von, thue, nguong):
+	"""Giá sỉ thấp nhất (đã gồm VAT) để giá vốn không quá `nguong` phần trăm giá trước
+	thuế, làm tròn lên 500 đồng. THUẦN."""
+	if not von or von <= 0 or not nguong or nguong <= 0:
+		return None
+	return int(math.ceil(round(von * 100.0 / nguong * (1 + thue / 100.0) / 500.0, 6))) * 500
+
+
+def danh_gia(gia, thue, von, thieu, nguong, gia_le=0, quan_khac=()):
+	"""Đề xuất cho MỘT giá hợp đồng chờ duyệt. THUẦN.
+
+	`gia` đã gồm VAT nên phải bỏ thuế rồi mới so với giá vốn. `nguong`: giá vốn tối đa
+	trên giá trước thuế, phần trăm; None hay 0 là giám đốc chưa đặt, khi đó chỉ nêu số.
+	Trả {muc, chu, ly_do, gia_net, gia_von, ty_le, lai, gia_dat, gia_le, giam_le, quan_khac}."""
+	gia, von = so_nguyen(gia), float(von or 0)
+	net = gia / (1 + float(thue or 0) / 100.0)
+	khac = sorted(so_nguyen(g) for g in quan_khac or [] if so_nguyen(g) > 0)
+	ra = {"thue": thue, "gia_net": so_nguyen(net), "gia_von": None, "ty_le": None, "lai": None, "gia_dat": None,
+		"gia_le": so_nguyen(gia_le), "giam_le": None, "quan_khac": [khac[0], khac[-1]] if khac else [], "so_quan": len(khac)}
+	if ra["gia_le"] > 0:
+		ra["giam_le"] = round(100.0 - gia * 100.0 / ra["gia_le"], 1)
+	if thieu or von <= 0 or net <= 0:
+		muc, ly_do = DX_THIEU, "%s nên chưa so được với giá vốn." % (thieu or "Chưa có giá vốn")
+	else:
+		tl = round(von * 100.0 / net, 2)  # 33.000 đ bỏ thuế 10% ra 29.999,99: không làm tròn thì đúng mức vẫn bị coi là vượt
+		ra.update(gia_von=so_nguyen(von), ty_le=round(tl, 1), lai=so_nguyen(net - von), gia_dat=gia_dat_muc(von, float(thue or 0), nguong))
+		if von >= net:
+			muc, ly_do = DX_TRA, "Giá xin không đủ bù tiền nguyên liệu."
+		elif tl < VON_THAP_LA:
+			muc, ly_do = DX_XEM, "Giá vốn thấp khác thường, xem lại công thức có thiếu nguyên liệu không."
+		elif not nguong:
+			muc, ly_do = DX_XEM, "Chưa đặt mức giá vốn tối đa ở Cài đặt nên hệ thống chỉ nêu số."
+		elif tl <= nguong:
+			muc, ly_do = DX_DUYET, "Giá vốn trong mức cho phép %s%%." % _so_vn(nguong)
+		else:
+			muc, ly_do = DX_XEM, "Giá vốn vượt mức cho phép %s%%. Từ %s thì đạt." % (_so_vn(nguong), vnd(ra["gia_dat"]))
+	if ra["gia_le"] > 0 and gia > ra["gia_le"]:
+		ly_do += " Giá xin cao hơn giá bán lẻ, xem lại số gõ."
+		muc = DX_XEM if muc == DX_DUYET else muc
+	ra.update(muc=muc, chu=DX_CHU[muc], ly_do=ly_do)
+	return ra
+
+
+def ly_do_tra(dg):
+	"""Câu trả lại soạn sẵn cho Kế toán sửa rồi gửi. Sales đọc câu này nên KHÔNG nêu giá
+	vốn hay tỉ lệ. THUẦN."""
+	if not dg or dg.get("muc") not in (DX_TRA, DX_XEM) or not dg.get("gia_dat") or dg["gia_dat"] <= dg.get("gia", 0):
+		return ""
+	return "Giá này thấp, thương lượng lại từ %s một cái (đã gồm VAT)." % vnd(dg["gia_dat"])
+
+
 def kiem_thong_tin_bang(ten, kieu, m2, m3):
 	"""Tên, kiểu, hai ngưỡng của một bảng. Trả (ten, kieu, m2, m3). THUẦN."""
 	ten = re.sub(r"\s+", " ", str(ten or "")).strip()
@@ -267,13 +335,17 @@ def ngay_hd(tu, den, hom_nay):
 	return t, d
 
 
-def tin_hd_cho(khach, mon, gia, san, so_hd, nguoi):
-	"""Tin Zalo cho Kế toán: giá hợp đồng chờ duyệt. Nhóm kế toán nhận số tiền. THUẦN."""
+def tin_hd_cho(khach, mon, gia, san, so_hd, nguoi, dg=None):
+	"""Tin Zalo cho Kế toán: giá hợp đồng chờ duyệt. Nhóm kế toán nhận số tiền. THUẦN.
+
+	`dg` (danh_gia) thêm một dòng đề xuất. Giá vốn, tỉ lệ KHÔNG ra tin nhóm: chỉ xem ở app."""
 	dong = ["GIÁ HỢP ĐỒNG SỈ CHỜ DUYỆT", "Khách: %s" % khach, "Món: %s" % mon,
 		"Giá xin: %s" % vnd(gia), "Mức sàn: %s" % (vnd(san) if san else "món chưa có giá ở bảng mức sàn")]
 	if so_hd:
 		dong.append("Hợp đồng: %s" % so_hd)
 	dong.append("Sales gửi: %s" % nguoi)
+	if dg:
+		dong.append("Hệ thống đề xuất: %s (giá vốn và lý do xem ở app)" % dg["chu"])
 	dong.append("Duyệt hoặc trả lại ở app: Việc cần làm > Giá hợp đồng sỉ.")
 	return "\n".join(dong)
 
@@ -809,11 +881,103 @@ def gui_gia_hd(khach, ma, gia, so_hd="", tu_ngay=None, den_ngay=None, tep=""):
 		_ap_hd(doc, "Không thấp hơn mức sàn, ghi ngay.")
 		frappe.db.commit()
 		return {"ok": 1, "trang_thai": TT_DUYET, "name": doc.name}
-	ten_khach = frappe.db.get_value("Customer", khach, "customer_name") or khach
-	ten_mon = frappe.db.get_value("Item", ma, "item_name") or ma
-	_bao_hd_cho(tin_hd_cho(ten_khach, ten_mon, g, san, so_hd, _ten(frappe.session.user)), doc.name)
+	# v1255: soát giá vốn đọc mọi công thức, mất vài giây. Để việc nền làm rồi mới gửi tin,
+	# Sales bấm gửi không phải chờ và hàng khách không bị khoá lâu. Tin hỏng thì dòng ở Việc
+	# cần làm vẫn còn, vì dòng đó đọc thẳng bảng giá hợp đồng.
+	frappe.enqueue("vagabond.gia_si.bao_hd_cho_nen", queue="short", enqueue_after_commit=True, ma_phieu=doc.name)
 	frappe.db.commit()
 	return {"ok": 1, "trang_thai": TT_CHO, "name": doc.name}
+
+
+def _nguong_von():
+	"""Giá vốn tối đa trên giá sỉ trước thuế (phần trăm). Trống hay ngoài 1 tới 99 là chưa đặt."""
+	from vagabond.lib import cfg
+
+	try:
+		n = float(cfg().get(TRUONG_NGUONG) or 0)
+	except (TypeError, ValueError):
+		return None
+	return n if 0 < n < 100 else None
+
+
+def _gia_quan_khac(ds_mon, hn):
+	"""{mã: {khách: giá hợp đồng đang áp}} của mọi quán, để so giá xin với quán khác."""
+	from vagabond import banh_si as bs
+
+	gom = {}
+	for r in bs._dong_gia(None, ds_mon):
+		gom.setdefault(r.customer, []).append(r)
+	ra = {}
+	for kh, rows in gom.items():
+		for ma, r in bs.chon_gia(rows, hn).items():
+			ra.setdefault(ma, {})[kh] = so_nguyen(r.price_list_rate)
+	return ra
+
+
+def _danh_gia_phieu(rows):
+	"""{tên phiếu: danh_gia} cho các phiếu giá hợp đồng. MỘT nguồn cho màn và tin Zalo."""
+	from vagabond import gia_von_tam, thue_ban_ra
+
+	if not rows:
+		return {}
+	hn = ngay(_hom_nay())
+	mon = sorted({r.mon for r in rows})
+	von, khac, nguong = gia_von_tam.von_va_gia_le(mon), _gia_quan_khac(mon, hn), _nguong_von()
+	ra = {}
+	for r in rows:
+		v = von.get(r.mon) or {}
+		tu = max(ngay(r.tu_ngay) or hn, hn)
+		thue = thue_ban_ra.muc_theo_ngay(thue_ban_ra.MUC_GIAM, ngay(r.den_ngay) or tu + timedelta(days=NGAY_XET_THUE))
+		dg = danh_gia(r.gia, thue, v.get("gia_von"), v.get("thieu") or "", nguong, v.get("gia_le"),
+			[g for kh, g in (khac.get(r.mon) or {}).items() if kh != r.khach])
+		dg["gia"] = so_nguyen(r.gia)
+		dg["ly_do_tra"] = ly_do_tra(dg)
+		ra[r.name] = dg
+	return ra
+
+
+def _xem_gia_von():
+	return bool(duyet_hd_duoc() or sua_bang_duoc())
+
+
+def _kiem_xem_gia_von():
+	if not _xem_gia_von():
+		frappe.throw("Giá vốn chỉ mở cho Kế toán và giám đốc.", frappe.PermissionError)
+
+
+@frappe.whitelist()
+def danh_gia_cho():
+	"""Màn Giá hợp đồng sỉ: đề xuất của hệ thống cho mọi giá đang chờ duyệt. Chỉ đọc.
+
+	Có giá vốn nên vai Kế toán hoặc giám đốc là bắt buộc, kể cả khi quyền theo bộ phận
+	đã mở màn này cho người khác."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GHDSI", _kiem_xem_gia_von)
+	_kiem_xem_gia_von()
+	rows = frappe.get_all(DT_HD, filters={"trang_thai": TT_CHO}, fields=["name", "khach", "mon", "gia", "tu_ngay", "den_ngay"],
+		limit_page_length=0)
+	return {"dong": _danh_gia_phieu(rows), "nguong": _nguong_von()}
+
+
+def bao_hd_cho_nen(ma_phieu):
+	"""Việc nền: soát giá vốn rồi báo Kế toán. Phiếu đã xử hay đã huỷ thì thôi. Soát hỏng
+	thì tin vẫn đi, chỉ thiếu dòng đề xuất."""
+	r = frappe.db.get_value(DT_HD, ma_phieu, ["name", "khach", "mon", "gia", "gia_san", "so_hd", "tu_ngay", "den_ngay",
+		"trang_thai", "nguoi_gui"], as_dict=True)
+	if not r or r.trang_thai != TT_CHO:
+		return
+	try:
+		dg = _danh_gia_phieu([r]).get(r.name)
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "gia_si: soát giá vốn giá hợp đồng")
+		dg = None
+	ten_khach = frappe.db.get_value("Customer", r.khach, "customer_name") or r.khach
+	ten_mon = frappe.db.get_value("Item", r.mon, "item_name") or r.mon
+	_bao_hd_cho(tin_hd_cho(ten_khach, ten_mon, r.gia, so_nguyen(r.gia_san) or None, r.so_hd, _ten(r.nguoi_gui), dg), r.name)
 
 
 def _ap_hd(doc, ghi_chu=""):
