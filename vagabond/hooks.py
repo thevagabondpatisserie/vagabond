@@ -1623,6 +1623,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.hop_thu_don.quet_tien_chat")
 # v772 Gợi ý cho Sales (Chat tư vấn khách): mỗi phút gom hội thoại khách đã ngừng nhắn để trợ lý đọc một lượt.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
+# v1219 Nhắn lại khách hỏi dở (Madeleine): mỗi 10 phút soạn sẵn câu cho Sales bấm gửi, máy không tự gửi. Chưa bật thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("4-59/10 * * * *", []).append("vagabond.nhac_khach.quet")
 # v964 Facebook, Instagram chọn nguồn Pancake: mỗi phút hỏi Pancake tin mới. Không kênh nào chọn Pancake thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v1192 Zalo của giám đốc (Hôm nay của giám đốc): mỗi phút đọc, soạn sẵn câu trả lời, không tự gửi. Chưa bật thì dừng ngay.

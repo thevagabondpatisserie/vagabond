@@ -665,6 +665,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chu_ky_cqt_768,
 	# v777 Gợi ý cho Sales, loại chat, tự điền nháp đơn trong Chat tư vấn khách (anh Việt 10/12/2026).
 	thu_goi_y_sales_777,
+	# v1219 Nhắn lại khách hỏi dở trong Madeleine (anh Việt 29/12/2026).
+	thu_nhac_khach_1215,
 	# v780 Lô chi MB: máy kiểm hồ sơ APP, xuất tệp lô, đối chiếu sau chi (anh Việt 10/12/2026).
 	thu_lo_chi_780,
 	# v780 Sửa đơn ngay trong Chat tư vấn khách, giữ mã đơn (Loan Anh hỏi, anh Việt chọn 1A 10/12/2026).

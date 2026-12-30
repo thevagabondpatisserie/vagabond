@@ -103,6 +103,7 @@
   "so_tay_muc",
   "chu_de_tu_gui_them",
   "tin_tu_dong",
+  "nhan_lai",
   "form_khach"
  ],
  "fields": [
@@ -555,6 +556,13 @@
    "label": "Tin tự động gửi khách",
    "read_only": 1,
    "description": "Chữ mẫu, công tắc từng tin và link đánh giá Google của từng cửa hàng. Sửa ở app: Madeleine, bánh răng, mục Tin tự động gửi khách."
+  },
+  {
+   "fieldname": "nhan_lai",
+   "fieldtype": "Long Text",
+   "label": "Nhắn lại khách hỏi dở",
+   "read_only": 1,
+   "description": "Công tắc và chữ mẫu từng nhóm. Sửa ở app: Madeleine, bánh răng, mục Nhắn lại khách hỏi dở."
   },
   {
    "fieldname": "form_khach",
