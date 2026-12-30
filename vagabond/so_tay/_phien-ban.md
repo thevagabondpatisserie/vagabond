@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1247
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+- Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khung chat không gửi được thì link theo dõi giao hàng tự gửi qua Zalo tới số người đặt. | Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khách đặt web không dùng Zalo thì tin link theo dõi giao hàng tự gửi qua WhatsApp. Chạy sau khi Meta duyệt mẫu tin. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
 - Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat

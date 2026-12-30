@@ -51,6 +51,10 @@ CHU_NGUNG = ("dừng", "dung", "ngừng", "ngung", "stop", "ngừng nhận ưu �
 
 # ------------------------------------------------------------------ THUẦN
 
+# Đứt mạng hay phản hồi không đọc được: KHÔNG biết Meta đã nhận tin chưa, khác với Meta từ chối.
+LOI_MANG = "Không gọi được WhatsApp"
+
+
 def chi_so(v):
 	"""Ô mã số người dán tay: bỏ dấu cách, dấu chấm, dấu cộng. THUẦN."""
 	return re.sub(r"\D", "", str(v or ""))
@@ -194,7 +198,7 @@ def _goi(phuong_thuc, duong, tok, than=None, params=None):
 		return r.status_code, (r.json() if r.content else {})
 	except Exception:
 		frappe.log_error(title="Vagabond: WhatsApp loi mang", message=frappe.get_traceback())
-		return 0, {"error": {"message": "Không gọi được WhatsApp"}}
+		return 0, {"error": {"message": LOI_MANG}}
 
 
 def gui_mau(c, sdt84, ten_mau, tham_so, ngon_ngu=None, components=None):

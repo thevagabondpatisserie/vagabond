@@ -68,13 +68,15 @@ MAU_WA = {
 	"xac_nhan_don": ("vgb_xac_nhan_don", ("ten_khach", "ma_don", "ngay_nhan", "cach_nhan", "so_tien", "trang_thai")),
 	# Anh Việt 28/12/2026: "Zalo mà không gửi được thì gửi Whatsapp". Không có giá.
 	"hoi_giao": ("vgb_hoi_giao", ("ten_khach", "ma_don", "ngay_giao", "khung_gio")),
+	# Anh Việt 30/12/2026: gửi link theo dõi qua Zalo và WhatsApp. Người đặt có khi chuyển tiếp cho người được tặng nên không có giá.
+	"dang_giao": ("vgb_dang_giao", ("ten_khach", "ma_don", "khung_gio")),
 	"sau_mua": ("vgb_cam_on_don", ("ten_khach", "ma_hoa_don", "ngay_mua", "tong_tien", "diem_tich", "tong_diem", "hang")),
 	"hoan_diem": ("vgb_hoan_diem", ("ten_khach", "ma_don", "diem_hoan", "tong_diem", "hang")),
 	"bao_diem": ("vgb_bao_diem", ("ten_khach", "ma_khach", "tong_diem", "hang")),
 	"nhac_diem": ("vgb_nhac_diem", ("ten_khach", "diem_het_han", "ngay_het_han", "tong_diem", "hang")),
 }
 # Mẫu có nút mở trang riêng của đơn: ô giữ phần đuôi của đường dẫn.
-NUT_WA = {"xac_nhan_don": "ma_xem", "hoi_giao": "ma_theo_doi"}
+NUT_WA = {"xac_nhan_don": "ma_xem", "hoi_giao": "ma_theo_doi", "dang_giao": "ma_theo_doi"}
 
 
 def tien_chu(v):

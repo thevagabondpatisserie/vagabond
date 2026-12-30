@@ -23,10 +23,11 @@ def _kho_web(don=None, vd=None, tin=None):
 	return k
 
 
-def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1):
-	"""Chạy nhịp quét `lan` lần. giua: sửa kho giữa lúc quét đọc danh sách và lúc gửi khoá đơn. Trả (số gửi, các tin)."""
+def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1, wa=None):
+	"""Chạy nhịp quét `lan` lần. giua: sửa kho giữa lúc quét đọc danh sách và lúc gửi khoá đơn. Trả (số gửi, các tin).
+	wa: thay kenh_khach.gui_du_phong, mặc định WhatsApp từ chối."""
 	import vagabond.lib as lib
-	from vagabond import tin_giao_web as t, zalo
+	from vagabond import kenh_khach, tin_giao_web as t, zalo
 
 	goi = []
 
@@ -41,7 +42,8 @@ def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1):
 			giua(k)
 		return info or {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}
 	with MoiTd(k), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: mau}), \
-			um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau):
+			um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau), \
+			um.patch.object(kenh_khach, "gui_du_phong", wa or (lambda *a: (False, "Mẫu chưa duyệt"))):
 		return sum(t.quet() for _ in range(lan)), goi
 
 
@@ -211,3 +213,166 @@ def _mat_phan_hoi():
 		la(ten + ": lưới chat", _quet(k)[0], int(con))
 		with MoiTd(k):
 			la(ten + ": ngay trước lúc gửi", td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), con)
+
+
+@ca("v1247 Zalo từ chối riêng số khách thì gửi link qua WhatsApp đúng một lần; lỗi cả lượt hay Zalo mất phản hồi thì không; WhatsApp từ chối ghi Lỗi, đứt mạng ghi Chưa rõ")
+def _whatsapp():
+	from vagabond import whatsapp
+
+	def thu(tra, kq):
+		goi = []
+
+		def wa(c, so, loai, gt):
+			goi.append((so, loai, gt, k.bang["Vagabond Don Web"]["DW-1"]["vgb_zgh"]))
+			if isinstance(kq, Exception):
+				raise kq
+			return kq
+		k = _kho_web()
+		n, z = _chay(k, tra=tra, lan=3, wa=wa)
+		return n, len(z), goi, k.bang["Vagabond Don Web"]["DW-1"], k
+	n, z, goi, d, k = thu({"error": -118, "message": "Zalo account not existed"}, (True, ""))
+	la("một tin WhatsApp, Đã gửi", (n, z, len(goi), d["vgb_zgh"]), (1, 1, 1, "Da gui"))
+	so, loai, gt, luc_goi = goi[0]
+	la("số người đặt, đúng loại, còn ghi Đang gửi", (so, loai, luc_goi), ("84900000001", "dang_giao", "Dang gui"))
+	la("ô điền", (gt["ten_khach"], gt["ma_don"], gt["khung_gio"], gt["ma_theo_doi"]),
+		("Khách Đặt Giả", "90001", "9h - 11h, 22/12/2026", k.bang["Van Don"]["VD-9"]["ma_theo_doi"]))
+	dung("ghi rõ đi WhatsApp", "đã gửi qua WhatsApp" in d["vgb_zgh_loi"])
+	n, z, goi, d, _k = thu({"error": -118}, (False, "Mẫu chưa duyệt"))
+	la("WhatsApp từ chối: Lỗi, không thử lại", (n, z, len(goi), d["vgb_zgh"], "WhatsApp: Mẫu chưa duyệt" in d["vgb_zgh_loi"]), (0, 1, 1, "Loi", True))
+	for ten, kq in (("đứt mạng", (False, whatsapp.LOI_MANG)), ("nổ giữa chừng", RuntimeError("giả lập"))):
+		n, z, goi, d, _k = thu({"error": -118}, kq)
+		la("WhatsApp " + ten + ": Chưa rõ, không thử lại", (n, z, len(goi), d["vgb_zgh"]), (0, 1, 1, "Chua ro"))
+	for ten, tra in (("hết hạn mức", {"error": -147}), ("Zalo mất phản hồi", {"error": -1}), ("nổ lúc gọi Zalo", RuntimeError("giả lập")), ("Zalo đã gửi", {"error": 0})):
+		la(ten + ": không gọi WhatsApp", thu(tra, (True, ""))[2], [])
+
+
+@ca("v1247 mẫu WhatsApp đang giao: ba ô chữ, nút mang mã theo dõi, không có giá; thiếu mã theo dõi thì không gửi; đứt mạng trả đúng câu LOI_MANG")
+def _mau_wa():
+	from vagabond import kenh_khach as kk, whatsapp as w
+
+	gt = {"ten_khach": "Khách Giả", "ma_don": "90001", "khung_gio": "9h - 11h, 22/12/2026", "ma_theo_doi": "k7m2xq9pab"}
+	ten, comp = kk.tham_so_wa("dang_giao", gt)
+	la("mẫu và ô", (ten, [p["text"] for p in comp[0]["parameters"]]), ("vgb_dang_giao", ["Khách Giả", "90001", "9h - 11h, 22/12/2026"]))
+	la("nút", (comp[1]["sub_type"], comp[1]["parameters"][0]["text"]), ("url", "k7m2xq9pab"))
+	la("thiếu mã", kk.tham_so_wa("dang_giao", dict(gt, ma_theo_doi=""))[0], "")
+	hong = um.Mock()
+	hong.request.side_effect = OSError("giả lập đứt mạng")
+	with um.patch.object(w, "requests", hong), um.patch.object(w, "frappe", um.Mock(flags={})), um.patch.object(w, "key", lambda c, o: "x"):
+		la("đứt mạng", w.gui_mau({"wa_phone_id": "123456789012345"}, "84900000001", "vgb_dang_giao", None, components=comp), (False, w.LOI_MANG))
+
+
+@ca("v1247 đơn Sales lên từ khung chat: chat chắc chắn không gửi được mới đi Zalo tới số người đặt, đúng một lần; chat gửi được, chờ, chưa rõ, tắt tin, huỷ, Pancake thường thì không")
+def _don_chat_du_phong():
+	from vagabond import tin_tu_dong as td
+
+	bat, tat = ({"dang_giao": {"bat": b}, "goi_xe": {"bat": b}} for b in (1, 0))
+	chan = {"trang_thai": "Đã nhận", "chieu": "Nội bộ"}
+
+	def dung_kho(tin=bat, dong=None, ht=None, don=None, vd=None):
+		k = _kho_web(tin=tin, vd=dict({"khach": "Khách Chat Giả", "sdt": "0900000008", "sdt_dat": "0900000007"}, **(vd or {})))
+		k.bang["Vagabond Don Web"] = {}
+		_don(k, "DON-9", "P-9", "CHT2612D0109", {"khung_gio": "9h - 11h"})
+		k.bang["Vagabond Don Hop Thu"]["DON-9"].update(don or {})
+		k.bang["Vagabond Hoi Thoai"]["HT-1"].update(ht or {})
+		if dong:
+			k.bang["Vagabond Tin Nhan"]["T-9"] = dict({"name": "T-9", "hoi_thoai": "HT-1", "khoa_gui": "td:dg:VD-9", "chieu": "Ra", "luc": GIO}, **dong)
+		return k
+
+	def chay(k, lan=3, tra=None, wa=None, giua=None, gio=GIO):
+		import vagabond.lib as lib
+		from vagabond import kenh_khach, tin_giao_web as t, zalo
+
+		goi = []
+
+		def gui_mau(c, so, m, data, dau):
+			goi.append((so, data, dau, k.bang["Van Don"]["VD-9"].get("tg_tt")))
+			if isinstance(tra, Exception):
+				raise tra
+			return tra or {"error": 0}
+
+		def doc_mau(m):
+			if giua:
+				giua(k)
+			return {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}
+		with MoiTd(k), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: "700001"}), \
+				um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau), \
+				um.patch.object(kenh_khach, "gui_du_phong", wa or (lambda *a: (False, "Mẫu chưa duyệt"))):
+			return sum(t.quet() for _ in range(lan)), goi, k.bang["Van Don"]["VD-9"].get("tg_tt") or ""
+
+	k = dung_kho(dong=chan)
+	n, goi, tt = chay(k)
+	la("khung chat hết hạn: một tin", (n, len(goi), tt), (1, 1, "Da gui"))
+	so, d, dau, luc_goi = goi[0]
+	la("số người đặt, không phải số người nhận", (so, dau, luc_goi), ("84900000007", "vgb-gh-VD-9", "Dang gui"))
+	la("ô mẫu", (d["ten_khach"], d["ma_don"], d["khung_gio"], d["ma_theo_doi"]),
+		("Khách Chat Giả", "CHT2612D0109", "9h - 11h, 22/12/2026", k.bang["Van Don"]["VD-9"]["ma_theo_doi"]))
+	ghi = [x["noi_dung"] for x in k.bang["Vagabond Tin Nhan"].values() if x.get("khoa_gui") == "td:zl:VD-9"]
+	la("Sales thấy một dòng trong khung chat", (len(ghi), "qua Zalo" in ghi[0]), (1, True))
+	with MoiTd(k):
+		la("sau đó đổi sang gọi xe: chat không gửi thêm", td._con_giao("dang_giao", "VD-9", "DON-9", "td:dg:VD-9"), False)
+
+	def gui(ten, **o):
+		n, goi, tt = chay(dung_kho(**o))
+		la(ten, (n, len(goi), tt), (1, 1, "Da gui"))
+
+	def khong(ten, muon="", lan=3, giua=None, **o):
+		n, goi, tt = chay(dung_kho(**o), giua=giua, lan=lan)
+		la(ten, (n, goi, tt), (0, [], muon))
+	gui("kênh từ chối", dong={"trang_thai": "Lỗi"})
+	gui("nhóm chat", ht={"ma_khach_kenh": "pzl_g_1"})
+	gui("đơn không gắn khung chat", don={"hoi_thoai": ""})
+	gui("đơn không có mã Pancake", dong=chan, vd={"pancake_id": "", "ma_don": "CHT2612D0109"})
+	khong("chat chưa tới lượt: đợi")
+	khong("chat đã gửi", dong={"trang_thai": "Đã gửi"})
+	khong("chat đang gửi", dong={"trang_thai": "Đang gửi"})
+	khong("chat chưa rõ", dong={"trang_thai": "Chưa rõ"})
+	khong("tắt tin ở Cài đặt trợ lý", tin=tat, dong=chan)
+	khong("đơn huỷ", dong=chan, don={"huy_luc": GIO})
+	khong("đơn Tạm", dong=chan, don={"tam": 1})
+	khong("chưa phân công", dong=chan, vd={"trang_thai": "Chờ giao", "shipper": None})
+	khong("xe chở ra quầy", dong=chan, vd={"diem_pickup": "Q3"})
+	khong("thiếu số người đặt, chỉ có số người nhận", "Bo qua", dong=chan, vd={"sdt_dat": ""})
+	khong("đơn chat hẹn 14h dù Vận đơn ghi 9h: chưa tới lượt", dong=chan, don={"du_lieu": json.dumps({"khung_gio": "14h - 16h"})})
+	khong("Vận đơn ghi 9h, đơn chat hẹn 14h, chat chưa có dòng: đợi", don={"du_lieu": json.dumps({"khung_gio": "14h - 16h"})})
+	khong("huỷ ngay trước lúc gửi", dong=chan, giua=lambda k: k.bang["Vagabond Don Hop Thu"]["DON-9"].update(huy_luc=GIO))
+	khong("rút phân công ngay trước lúc gửi", dong=chan, giua=lambda k: k.bang["Van Don"]["VD-9"].update(shipper=None))
+	khong("lượt khác vừa gửi", "Dang gui", lan=1, dong=chan, giua=lambda k: k.bang["Van Don"]["VD-9"].update(tg_tt="Dang gui", tg_luc=GIO))
+	la("22h thì Zalo không nhận tin mẫu", chay(dung_kho(dong=chan, don={"du_lieu": json.dumps({"khung_gio": "21h - 23h"})}), gio=GIO.replace(hour=22))[:2], (0, []))
+	k = dung_kho(dong=chan)
+	k.bang["Vagabond Don Hop Thu"] = {}
+	la("đơn Pancake không từ khung chat (anh chốt 28/12)", chay(k)[:2], (0, []))
+	for ten, o in (("đơn web chờ Sales xác nhận", {"vgb_cho_xn": "Cho xac nhan"}), ("đơn web đã báo Lỗi", {"vgb_zgh": "Loi"}), ("đơn web đã huỷ", {"trang_thai": "Da huy"})):
+		k = dung_kho(dong=chan)
+		k.bang["Vagabond Don Web"] = _kho_web(o).bang["Vagabond Don Web"]
+		la(ten + ": đường đơn web lo, không đi vòng qua đơn chat", chay(k)[:2], (0, []))
+	for ten, tra, wa, muon in (("mất phản hồi", {"error": -1}, None, (0, 1, "Chua ro")), ("nổ lúc gọi", RuntimeError("giả lập"), None, (0, 1, "Chua ro")),
+			("hết hạn mức: nhịp sau thử lại", {"error": -147}, None, (0, 3, "")), ("không dùng Zalo, WhatsApp gửi được", {"error": -118}, lambda *a: (True, ""), (1, 1, "Da gui")),
+			("cả hai từ chối", {"error": -118}, None, (0, 1, "Loi"))):
+		k = dung_kho(dong=chan)
+		n, goi, tt = chay(k, tra=tra, wa=wa)
+		la(ten, (n, len(goi), tt), muon)
+	k = dung_kho(vd={"tg_tt": "Dang gui", "tg_luc": GIO - dt.timedelta(minutes=45)}, dong=chan)
+	la("lượt chết giữa chừng: Chưa rõ, không gửi lại", chay(k), (0, [], "Chua ro"))
+
+
+@ca("v1247 chat nhìn dấu Zalo trên Vận đơn: đã gửi, đang gửi, chưa rõ thì lưới chat và việc nền đều thôi; Lỗi thì chat vẫn gửi")
+def _chat_nhin_van_don():
+	from vagabond import tin_tu_dong as td
+	from vagabond.khung.kiem_thu.thu_tin_giao_tu_gui_1136 import _kho_giao, _quet, _them
+
+	for tg, xep in (("Da gui", 0), ("Dang gui", 0), ("Chua ro", 0), ("Loi", 1), ("", 1)):
+		k = _kho_giao({"dang_giao": {"bat": 1}, "goi_xe": {"bat": 1}})
+		_them(k, 1, tg_tt=tg)
+		la("lưới chat khi %r" % tg, _quet(k)[0], xep)
+		with MoiTd(k):
+			la("ngay trước lúc gửi khi %r" % tg, td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), bool(xep))
+
+
+@ca("v1247 đơn web lên từ form trong khung chat đi Zalo: nút mang mã theo dõi của Vận đơn, không phải mã trang đơn hàng (trang đó có giá tiền)")
+def _nut_don_web_tu_chat():
+	k = _kho_web(tin={"dang_giao": {"bat": 1}})
+	_don(k, "DON-9", "P-9", "CHT2612D0109", {"khung_gio": "9h - 11h"})
+	k.bang["Vagabond Tin Nhan"]["T-9"] = {"name": "T-9", "hoi_thoai": "HT-1", "khoa_gui": "td:dg:VD-9", "chieu": "Nội bộ", "luc": GIO, "trang_thai": "Đã nhận"}
+	n, goi = _chay(k)
+	ma = goi[0][2]["ma_theo_doi"]
+	la("mã theo dõi", (n, ma, len(ma)), (1, k.bang["Van Don"]["VD-9"]["ma_theo_doi"], 10))
