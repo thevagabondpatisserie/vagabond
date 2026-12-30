@@ -1633,6 +1633,8 @@ def _ai_chot(doc, trong_khoang=None):
 		ng = str(getdate(x.ngay))
 		if trong_khoang is not None and ng not in trong_khoang:
 			continue
+		if cint(x.get("cho_chot")):
+			continue  # v1229: số này chưa có hiệu lực, đừng ghi tên người đếm cạnh số của người khác
 		ra[(x.ma_hang, ng)] = (x.nguoi_chot or "", str(x.luc_chot or ""))
 	return ra
 

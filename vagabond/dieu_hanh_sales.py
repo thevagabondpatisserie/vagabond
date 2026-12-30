@@ -94,22 +94,25 @@ def _viec_dang_can(bang):
 
 
 def _viec_may(**loc):
-	"""Task máy đã giao, kèm người đang giữ."""
+	"""Task máy đã giao, kèm người đang giữ (nguoi) và mọi người từng nhận, kể cả đã xong hay đã chuyển đi (tung_nhan)."""
 	ds = frappe.get_all("Task", filters=dict(loc, vgb_may_giao=1), fields=["name", "subject", "status", "creation", "completed_on", "vgb_goi_y_khoa", "vgb_goi_y_luat", "vgb_may_nhac", "vgb_may_len"],
 		order_by="creation asc", limit_page_length=0)
-	giu = {}
-	for t in frappe.get_all("ToDo", filters={"reference_type": "Task", "reference_name": ["in", [d.name for d in ds] or [""]], "status": "Open"},
-			fields=["reference_name", "allocated_to"], limit_page_length=0):
-		giu.setdefault(t.reference_name, []).append(t.allocated_to)
+	giu, tung = {}, {}
+	for t in frappe.get_all("ToDo", filters={"reference_type": "Task", "reference_name": ["in", [d.name for d in ds] or [""]]},
+			fields=["reference_name", "allocated_to", "status"], limit_page_length=0):
+		tung.setdefault(t.reference_name, set()).add(t.allocated_to)
+		if t.status == "Open":
+			giu.setdefault(t.reference_name, []).append(t.allocated_to)
 	for d in ds:
-		d.nguoi = giu.get(d.name, [])
+		d.nguoi, d.tung_nhan = giu.get(d.name, []), tung.get(d.name, set())
 	return ds
 
 
-def _da_giu_hom_nay():
+def _da_nhan_hom_nay():
+	"""{tài khoản: số việc máy giao hôm nay}. Đếm cả việc đã xong: trần là trần trong ngày, làm nhanh không phải nhận thêm."""
 	ra = {}
 	for d in _viec_may(creation=[">=", nowdate() + " 00:00:00"]):
-		for u in d.nguoi:
+		for u in d.tung_nhan:
 			ra[u] = ra.get(u, 0) + 1
 	return ra
 
@@ -122,7 +125,7 @@ def du_kien(bang, bay_gio=None):
 	if not viec:
 		return []
 	ten = {x["khoa"]: x["tieu_de"] for x in viec}
-	return [dict(x, tieu_de=ten[x["khoa"]]) for x in T.chia(viec, *nguoi(bay_gio), _da_giu_hom_nay())]
+	return [dict(x, tieu_de=ten[x["khoa"]]) for x in T.chia(viec, *nguoi(bay_gio), _da_nhan_hom_nay())]
 
 
 # ------------------------------------------------------------- lịch chạy
@@ -138,7 +141,7 @@ def quet(ghi_xuong=True):
 	bang = _pt().lam_moi_mua()
 	if bang is None or cd["che_do"] != T.GIAO:
 		return {"giao": 0}
-	ra = {"tu_xong": _tu_xong(bang), "tiep": _nhac_va_len(bay_gio), "giao": 0}
+	ra = {"tu_xong": _tu_xong(), "tiep": _nhac_va_len(bay_gio), "giao": 0}
 	if ghi_xuong:
 		frappe.db.commit()
 	viec = {x["khoa"]: x for x in _viec_dang_can(bang)}
@@ -152,19 +155,22 @@ def quet(ghi_xuong=True):
 	return ra
 
 
-def _tu_xong(bang):
+def _tu_xong():
 	"""Số đã đúng lại thì việc máy giao tự đóng, không bắt Sales bấm thêm. Chỉ việc máy giao, người giao tay thì để người báo."""
-	con, n = {x["khoa"] for x in bang["nhan_dinh"]}, 0
-	for d in _viec_may(status=["in", list(_pt().TASK_MO)], vgb_goi_y_luat=["in", list(T.LUAT_TU_XONG)]):
-		if d.vgb_goi_y_khoa in con:
-			continue
-		n += _mot_viec(lambda: _dong_viec(d))
+	from vagabond import mua_vu_dem
+
+	ds, n = _viec_may(status=["in", list(_pt().TASK_MO)], vgb_goi_y_luat=["in", list(T.LUAT_TU_XONG)]), 0
+	th = mua_vu_dem.tinh_hinh() if ds else []
+	for d in ds:
+		vi = T.vi_sao_xong(d.vgb_goi_y_khoa, th, _pt().CON_NHIEU)
+		if vi:
+			n += _mot_viec(lambda: _dong_viec(d, vi))
 	return n
 
 
-def _dong_viec(d):
+def _dong_viec(d, vi):
 	t = frappe.get_doc("Task", d.name)
-	t.status, t.completed_on, t.vgb_goi_y_ket_qua = "Completed", nowdate(), "Máy tự kiểm: %s." % T.LUAT_TU_XONG[d.vgb_goi_y_luat]
+	t.status, t.completed_on, t.vgb_goi_y_ket_qua = "Completed", nowdate(), "Máy tự kiểm: %s." % vi
 	t.completed_by = d.nguoi[0] if d.nguoi else None
 	t.flags.ignore_permissions = True
 	t.save()

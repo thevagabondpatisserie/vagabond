@@ -18,7 +18,7 @@ GIO_QUAN_LY = 10       # trước giờ này mà chưa Sales nào vào ca thì c
 VI_HET_NGUOI = "không còn ai trong ca nhận được"
 LUAT_SALES = ("mua_dem_cu", "mua_thua", "mua_web_dong")
 LUAT_QUAN_LY = ("mua_lech",)
-LUAT_TU_XONG = {"mua_dem_cu": "đã đếm lại", "mua_lech": "số đếm đã được nhận hoặc đếm lại", "mua_web_dong": "web đã mở lại hoặc bánh gần hết"}
+LUAT_TU_XONG = ("mua_dem_cu", "mua_lech", "mua_web_dong")
 
 
 def lay(tho):
@@ -45,6 +45,28 @@ def chia(viec, trong_ca, quan_ly, da_giu):
 			giu[nguoi] = giu.get(nguoi, 0) + 1
 		ra.append({"khoa": x["khoa"], "nguoi": nguoi, "vi": vi})
 	return ra
+
+
+def vi_sao_xong(khoa, tinh_hinh, con_nhieu):
+	"""Việc này đã thật sự hết chưa: câu lý do, hoặc rỗng khi còn. Đọc thẳng số của mùa.
+
+	Không suy từ việc nhận định biến mất: mỗi món chỉ hiện một nhận định, số đếm vừa cũ là dòng web đang tắt bị che dù web vẫn tắt."""
+	luat = khoa.split("|", 1)[0]
+	if luat == "mua_web_dong":
+		x = next((x for x in tinh_hinh if khoa == "mua_web_dong|%s|%s" % (x["ma"], x["mua"])), None)
+		if x is None:
+			return "món không còn trong mùa đang bán"
+		if x["tren_web"]:
+			return "web đã mở lại"
+		return "bánh gần hết" if x["con"] < con_nhieu and not x["dem_cu"] and not x["cho_chot"] else ""
+	ds = [x for x in tinh_hinh if khoa == "%s|%s|" % (luat, x["mua"])]
+	if not ds:
+		return "mùa đã hết bán"
+	if luat == "mua_dem_cu":
+		return "" if any(x["dem_cu"] for x in ds) else "đã đếm lại"
+	if luat == "mua_lech":
+		return "" if any(x["cho_chot"] for x in ds) else "số đếm đã được nhận hoặc đếm lại"
+	return ""
 
 
 def buoc_tiep(v, dang_ca, bay_gio):

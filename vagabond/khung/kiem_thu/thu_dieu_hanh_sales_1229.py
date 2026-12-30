@@ -112,10 +112,10 @@ def _quet(che_do, gio="11:00", viec=None, ca=("a",), ql=("q",), da=()):
 	"""Chạy thật S.quet, thay phần đọc hệ. Trả danh sách (khoá, người) máy đã giao."""
 	giao, nd = [], pt.nhan_dinh_mua(viec if viec is not None else [_mon("A", 80, thua=55), _mon("D", 30, tren_web=0)])
 	tao = lambda x, ds, han, may=0, ghi_xuong=True, **k: giao.append((x["luat"], ds[0], may)) or {"so_nguoi": 1}
-	may = [_fr._dict(name=k, vgb_goi_y_khoa=k, nguoi=["a"], status="Completed") for k in da]
+	may = [_fr._dict(name=k, vgb_goi_y_khoa=k, nguoi=[], tung_nhan={"a"}, status="Completed") for k in da]
 	with um.patch.object(S, "cai_dat", lambda: {"che_do": che_do, "tu": "2026-12-01 08:00:00"}), um.patch.object(S, "now_datetime", lambda: _t(gio)), \
 			um.patch.object(pt, "lam_moi_mua", lambda: {"nhan_dinh": nd}), um.patch.object(pt, "_viec_bang_sang", lambda: []), um.patch.object(pt, "_hom_nay", lambda: NAY), \
-			um.patch.object(S, "_viec_may", lambda **k: list(may)), um.patch.object(S, "_tu_xong", lambda b: 0), um.patch.object(S, "_nhac_va_len", lambda b: 0), \
+			um.patch.object(S, "_viec_may", lambda **k: list(may)), um.patch.object(S, "_tu_xong", lambda: 0), um.patch.object(S, "_nhac_va_len", lambda b: 0), \
 			um.patch.object(S, "nguoi", lambda b=None: (list(ca), list(ql))), um.patch.object(pt, "_tao_viec", tao), um.patch.object(S, "nowdate", lambda: str(NAY)):
 		S.quet(ghi_xuong=False)
 	return giao, nd
@@ -132,6 +132,30 @@ def _may():
 	la("9 giờ chưa Sales nào vào ca: chờ, không dồn cho quản lý", _quet(T.GIAO, gio="09:00", ca=())[0], [])
 	la("10 giờ vẫn không ai: quản lý nhận", {x[1] for x in _quet(T.GIAO, gio="10:00", ca=())[0]}, {"q"})
 	la("số lệch thì giao quản lý ngay từ sáng", _quet(T.GIAO, gio="09:00", viec=[_mon("C", 5, cho_chot=1)])[0], [("mua_lech", "q", 1)])
+
+
+@ca("v1229 trần ba việc là trần cả ngày: xong ba việc rồi thì người đó không nhận việc thứ tư")
+def _tran_ngay():
+	la("xong hai thì nhận thêm một, việc còn lại sang quản lý", sorted(_quet(T.GIAO, da=("x1", "x2"))[0]), [("mua_thua", "a", 1), ("mua_web_dong", "q", 1)])
+	la("xong ba thì thôi", {x[1] for x in _quet(T.GIAO, da=("x1", "x2", "x3"))[0]}, {"q"})
+	la("người kia chưa nhận gì thì nhận", {x[1] for x in _quet(T.GIAO, da=("x1", "x2", "x3"), ca=("a", "b"))[0]}, {"b"})
+
+
+@ca("v1229 việc chỉ tự đóng khi điều kiện thật sự hết, không phải khi nhận định bị một nhận định khác che")
+def _tu_dong():
+	khoa = {x["luat"]: x["khoa"] for x in pt.nhan_dinh_mua([_mon("D", 50, tren_web=0), _mon("E", 5, dem_cu="x"), _mon("F", 5, cho_chot=1)])}
+	xong = lambda luat, *mon: T.vi_sao_xong(khoa[luat], list(mon), pt.CON_NHIEU)
+	la("web tắt, còn 50, số đếm vừa cũ: chưa xong", xong("mua_web_dong", _mon("D", 50, tren_web=0, dem_cu="đã 2 ngày")), "")
+	la("web tắt, vừa có số lệch: chưa xong", xong("mua_web_dong", _mon("D", 50, tren_web=0, cho_chot=1)), "")
+	la("còn ít nhưng số chưa chắc: chưa xong", xong("mua_web_dong", _mon("D", 2, tren_web=0, dem_cu="x")), "")
+	la("mở lại web", xong("mua_web_dong", _mon("D", 50, dem_cu="x")), "web đã mở lại")
+	la("gần hết, số chắc", xong("mua_web_dong", _mon("D", 2, tren_web=0)), "bánh gần hết")
+	la("món khác mở web không tính", xong("mua_web_dong", _mon("D", 50, tren_web=0), _mon("G", 50)), "")
+	la("đếm cũ bị số lệch che: chưa xong", xong("mua_dem_cu", _mon("E", 5, dem_cu="x", cho_chot=1)), "")
+	la("đếm lại hết", xong("mua_dem_cu", _mon("E", 5), _mon("F", 5)), "đã đếm lại")
+	la("còn một món lệch", xong("mua_lech", _mon("E", 5), _mon("F", 5, cho_chot=1)), "")
+	la("nhận hết", bool(xong("mua_lech", _mon("F", 5, dem_cu="x"))), True)
+	la("mùa hết bán", [xong(x) for x in T.LUAT_TU_XONG], ["mùa đã hết bán", "mùa đã hết bán", "món không còn trong mùa đang bán"])
 
 
 @ca("v1229 việc theo ca của Sales: chỉ bộ phận Sales, chỉ người về sau cùng, không giữ ai lại")

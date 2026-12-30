@@ -120,8 +120,22 @@ def _dem():
 			la("đồng bộ lại lần %d vẫn 60" % lan, cint(_dong(doc).con_thuc_te), 60)
 		th = {x["ma"]: x for x in D.tinh_hinh()}[ma]
 		la("mọi màn khác đọc cùng số", (th["con"], th["cho_chot"], th["dem_cu"]), (60, 0, ""))
-		D.luu(ngay, {ma: 100})
-		la("đếm lại 100, khớp thì vào số luôn", (cint(_dong(doc).con_thuc_te), D.phieu(ngay)[ma]["ket"]["cho"]), (70, 0))
+		dem = lambda: len(frappe.get_doc(M.DT, doc.name).chot_ton)
+		D.luu(ngay, {ma: 110})
+		la("đã nhận 60, đếm lại 110 còn chờ: web vẫn 60, tấm đếm hiện lần mới", (cint(_dong(doc).con_thuc_te), D.phieu(ngay)[ma]["ket"]["dem"], D.phieu(ngay)[ma]["ket"]["may"], D.phieu(ngay)[ma]["ket"]["cho"]), (60, 110, 90, 1))
+		dong_bo()
+		la("đồng bộ lúc đang chờ vẫn 60", cint(_dong(doc).con_thuc_te), 60)
+		th = {x["ma"]: x for x in D.tinh_hinh()}[ma]
+		la("mọi màn thấy đang chờ nhận", (th["con"], th["cho_chot"]), (60, 1))
+		D.luu(ngay, {ma: None})
+		la("bỏ lần đang chờ thì còn nguyên số đã nhận", (cint(_dong(doc).con_thuc_te), D.phieu(ngay)[ma]["ket"]["dem"], dem()), (60, 90, 1))
+		dung("Sales không xoá được số quản lý đã nhận", "quản lý nhận" in _la_nguoi(sales, lambda: _chan(D.luu, ngay, {ma: None})))
+		D.luu(ngay, {ma: 90})
+		dung("đếm lại đúng số đã nhận thì vẫn là số đã nhận", "quản lý nhận" in _la_nguoi(sales, lambda: _chan(D.luu, ngay, {ma: None})))
+		la("vẫn 60", (cint(_dong(doc).con_thuc_te), dem()), (60, 1))
+		D.luu(ngay, {ma: 110})
+		D.chot(ngay, ma)
+		la("nhận lần mới thì lần cũ thôi hiệu lực", (cint(_dong(doc).con_thuc_te), dem()), (80, 1))
 		D.luu(ngay, {ma: None})
 		la("xoá lần đếm thì về số máy", (cint(_dong(doc).con_thuc_te), D.con_phai_dem(ngay)[0]), (70, [ma]))
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
@@ -169,11 +183,16 @@ def _giao():
 		_la_nguoi(q, lambda: khong_nem("quản lý chuyển lại", lambda: pt.chuyen(viec[0], json.dumps([a]))))
 		la("về lại Sales, vẫn một việc mở", _mo_todo(viec[0]), [a])
 
-	with patch.object(S, "_viec_may", lambda **k: [x for x in goc(**k) if x.vgb_goi_y_khoa == khoa]):
-		la("thừa thì phải có người báo xong, máy không tự đóng", S._tu_xong({"nhan_dinh": []}), 0)
-		frappe.db.set_value("Task", viec[0], "vgb_goi_y_luat", "mua_dem_cu", update_modified=False)
-		la("số còn sai thì chưa đóng", S._tu_xong({"nhan_dinh": nd}), 0)
-		la("đếm lại rồi thì máy tự đóng", S._tu_xong({"nhan_dinh": []}), 1)
+	mon = {"mua": "KT1229", "ma": ma, "con": 60, "dem_cu": "", "cho_chot": 0, "tren_web": 0}
+	khoa_web = "mua_web_dong|%s|KT1229" % ma
+	with patch.object(S, "_viec_may", lambda **k: [x for x in goc(**k) if x.name == viec[0]]), patch.object(D, "tinh_hinh", lambda: [mon]):
+		la("thừa thì phải có người báo xong, máy không tự đóng", S._tu_xong(), 0)
+		frappe.db.set_value("Task", viec[0], {"vgb_goi_y_luat": "mua_web_dong", "vgb_goi_y_khoa": khoa_web}, update_modified=False)
+		mon["dem_cu"] = "đã 2 ngày chưa đếm lại"
+		la("số đếm vừa cũ mà web vẫn tắt thì chưa đóng", S._tu_xong(), 0)
+		mon["tren_web"] = 1
+		la("mở web rồi thì máy tự đóng", S._tu_xong(), 1)
+		la("người đã xong vẫn tính vào trần trong ngày", S._da_nhan_hom_nay().get(a), 1)
 	t = frappe.get_doc("Task", viec[0])
 	la("Task xong, ToDo đóng", (t.status, _mo_todo(viec[0]), t.completed_by), ("Completed", [], a))
 	dung("đã đóng thì không chuyển nữa", "vừa đóng" in _chan(pt.chuyen, viec[0], json.dumps([q])))

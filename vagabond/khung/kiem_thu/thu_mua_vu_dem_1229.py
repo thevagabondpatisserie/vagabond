@@ -109,3 +109,84 @@ def _():
 	dong = [{"ma_hang": "B", "san_xuat": 100, "da_dat": 60, "bu_dem": -35}]
 	la("còn 5, bán thêm 6 là lố 1", M.con_sau_khi_them(dong, [], "B", 6), (-1, [("B", -1)]))
 	la("bán thêm 5 thì vừa hết", M.con_sau_khi_them(dong, [], "B", 5), (0, []))
+
+
+class _Mua(dict):
+	"""Bản ghi mùa giả, đủ cho mua_vu_dem.luu và chot: một món, máy đang còn bán 70, khách đang giữ 30."""
+	def __init__(self):
+		import frappe
+		super().__init__(don_mua=json.dumps({"don": [T.don_goi(_don("CU", "2026-12-19", 10)), T.don_goi(_don("MAI", MAI, 20))]}), don_doc_luc=MOC, chot_ton=[])
+		self.don_doc_luc, self.dong = MOC, [frappe._dict(ma_hang="B", ten_banh="Bánh B", san_xuat=100, nha_in_giao=0, co_the_ban=70, don_khac=0)]
+
+	chot_ton = property(lambda self: self["chot_ton"])
+
+	def append(self, bang, dong):
+		import frappe
+		self[bang].append(frappe._dict(dong))
+
+	def remove(self, x):
+		self["chot_ton"][:] = [y for y in self["chot_ton"] if y is not x]
+
+	def save(self, **k):
+		hl = [x for x in self["chot_ton"] if not x.cho_chot]
+		assert len(hl) < 2, "hai dòng cùng có hiệu lực"
+		self.dong[0].co_the_ban = hl[0].so_luong - 20 if hl else 70
+
+	@property
+	def web(self):
+		return self.dong[0].co_the_ban
+
+
+def _dem_gia(ham):
+	"""Chạy luu, chot thật trên mùa giả. ham(mùa, lưu, chốt, đặt vai)."""
+	import datetime
+	import unittest.mock as um
+
+	import frappe
+
+	from vagabond import mua_vu_dem as MD
+
+	doc, ql = _Mua(), [False]
+	ngay = lambda v=None: datetime.date.fromisoformat(str(v)[:10]) if v else datetime.date.fromisoformat(D)
+
+	def nem(cau, *a, **k):
+		raise ValueError(cau)
+	with um.patch.object(MD, "getdate", ngay), um.patch.object(MD, "now_datetime", lambda: datetime.datetime.fromisoformat(DEM)), um.patch.object(M, "mua_dang_chay", lambda *a: ["MUA"]), \
+			um.patch.object(frappe, "get_doc", lambda *a, **k: doc, create=True), um.patch.object(frappe, "throw", nem, create=True), \
+			um.patch.object(frappe, "session", frappe._dict(user="nguoi"), create=True), um.patch.object(MD, "_so_quay", lambda *a: ({}, {})), um.patch.object(MD, "_bill_nay", lambda d: []), \
+			um.patch.object(MD, "_van_don", lambda ds: {}), um.patch.object(MD, "sx_toi", lambda d, n: {"B": 100}), um.patch.object(MD, "la_quan_ly", lambda: ql[0]):
+		def chot():
+			ql[0] = True
+			MD.chot(D, "B")
+			ql[0] = False
+		ham(doc, lambda n: MD.luu(D, {"B": n}), chot, lambda v: ql.__setitem__(0, v), lambda: MD._dong_dem(doc, "B", D))
+
+
+@ca("v1229 đã nhận số rồi đếm lại mà lệch: số đã nhận còn hiệu lực tới khi lần mới được nhận; bỏ lần mới thì còn nguyên")
+def _():
+	def chay(doc, luu, chot, vai, dang):
+		luu(90)
+		la("đếm lệch lần đầu, chờ nhận, web vẫn 70", (doc.web, dang().cho_chot), (70, 1))
+		chot()
+		la("nhận rồi còn 60", doc.web, 60)
+		luu(110)
+		la("đếm lại 110 còn chờ: web vẫn 60, máy so với số đã nhận", (doc.web, dang().dem_tu, dang().dem_may, dang().cho_chot), (60, 110, 90, 1))
+		luu(105)
+		la("đếm lại lần nữa thì thay lần chờ, không chồng thêm", (doc.web, len(doc.chot_ton), dang().dem_tu), (60, 2, 105))
+		luu(None)
+		la("bỏ lần đang chờ", (doc.web, len(doc.chot_ton), dang().dem_tu), (60, 1, 90))
+		luu(90)
+		la("đếm lại đúng số đã nhận", (doc.web, len(doc.chot_ton), dang().cho_chot), (60, 1, 0))
+		try:
+			luu(None)
+			cau = ""
+		except ValueError as e:
+			cau = str(e)
+		la("Sales không tự xoá được số quản lý đã nhận", ("quản lý nhận" in cau, doc.web, len(doc.chot_ton)), (True, 60, 1))
+		luu(110)
+		chot()
+		la("nhận lần mới thì chỉ còn lần mới", (doc.web, len(doc.chot_ton)), (80, 1))
+		vai(True)
+		luu(None)
+		la("quản lý xoá thì về số máy", (doc.web, len(doc.chot_ton)), (70, 0))
+	_dem_gia(chay)

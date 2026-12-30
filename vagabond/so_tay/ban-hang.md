@@ -2237,6 +2237,7 @@ Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán 
 | Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
 | Lệch mà chưa ai nhận số | Web vẫn bán theo số cũ |
 | Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
+| Đã nhận số rồi đếm lại mà lệch | Web vẫn bán theo số đã nhận, tới khi quản lý Sales nhận số mới |
 | Xin bếp làm thêm món số đếm đã cũ hoặc đang thừa | Hệ thống hỏi Đếm lại trước hay Vẫn gửi bếp, chọn cách nào cũng được |
 
 **Lưu ý**

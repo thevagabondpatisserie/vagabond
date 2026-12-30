@@ -149,7 +149,7 @@ def dem_moi_nhat(doc):
 	"""{món: dòng đếm gần nhất}, gồm cả dòng đang chờ chốt."""
 	ra = {}
 	for x in doc.get("chot_ton") or []:
-		if x.get("dem_ngay") and (x.ma_hang not in ra or str(ra[x.ma_hang].luc_chot) < str(x.luc_chot)):
+		if x.get("dem_ngay") and (x.ma_hang not in ra or str(ra[x.ma_hang].luc_chot) <= str(x.luc_chot)):
 			ra[x.ma_hang] = x
 	return ra
 
@@ -178,7 +178,9 @@ def con_phai_dem(ngay):
 
 
 def _dong_dem(doc, ma, ngay):
-	return next((x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and x.get("dem_ngay") and str(getdate(x.dem_ngay)) == str(ngay)), None)
+	"""Lần đếm đang xem của ngày này. Đếm lại sau khi đã nhận mà lệch thì có hai dòng: dòng đang có hiệu lực và dòng chờ nhận; người đếm thấy dòng chờ."""
+	ds = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and x.get("dem_ngay") and str(getdate(x.dem_ngay)) == str(ngay)]
+	return next((x for x in ds if cint(x.cho_chot)), ds[-1] if ds else None)
 
 
 def _ket(x):
@@ -279,16 +281,25 @@ def luu(ngay, cac_dong):
 		for ma, n in cua.items():
 			d = next(x for x in doc.dong if x.ma_hang == ma)
 			xong.add(ma)
-			for x in [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and str(getdate(x.ngay)) == mai]:
-				doc.remove(x)
+			o = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and str(getdate(x.ngay)) == mai]
+			cho, hieu_luc = [x for x in o if cint(x.cho_chot)], [x for x in o if not cint(x.cho_chot)]
+			nhan_boi = next((x.chot_boi for x in hieu_luc if x.chot_boi), "")
 			if n is None:
+				# Còn lần đếm chờ nhận thì chỉ bỏ lần đó, số đã nhận trước vẫn có hiệu lực.
+				if not cho and nhan_boi and not la_quan_ly():
+					frappe.throw("Số đếm của %s đã được quản lý nhận. Đếm sai thì gõ số đúng rồi lưu lại." % (d.ten_banh or ma))
+				for x in cho or hieu_luc:
+					doc.remove(x)
 				continue
 			tong_sx = cint(d.san_xuat) + cint(d.nha_in_giao)
 			may = cint(d.co_the_ban) - (tong_sx - sx.get(ma, 0)) - (khac.get(ma, 0) - cint(d.don_khac)) + dang_giu.get(ma, 0)
 			dem = cint(n) + so_quay.get(ma, 0)
+			# Lần mới lệch thì phải chờ nhận, nên số đang có hiệu lực giữ nguyên tới lúc đó (Codex #1253).
+			for x in cho + (hieu_luc if dem == may else []):
+				doc.remove(x)
 			doc.append("chot_ton", {"ngay": mai, "ma_hang": ma, "ten_banh": d.ten_banh or "", "dem_ngay": ngay, "dem_tu": cint(n), "dem_quay": so_quay.get(ma, 0),
 				"dem_ghi": ghi_quay.get(ma, "")[:500], "dem_may": may, "dem_sx": sx.get(ma, 0), "giu": json.dumps(sorted(giu)), "moc_don": doc.don_doc_luc,
-				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 1 if dem != may else 0,
+				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 1 if dem != may else 0, "chot_boi": nhan_boi if dem == may else "",
 				"so_luong": T.ton_sang_mai(dem, ngay, ma, don, giu, doc.don_doc_luc, luc, *dm_doi)})
 			if dem == may:
 				_bo_anh_chup_cu(doc, ma, mai)
@@ -324,6 +335,8 @@ def chot(ngay, ma):
 	_chan_quan_ly()
 	doc, x = _tim(ngay, ma)
 	if cint(x.cho_chot):
+		for y in [y for y in doc.chot_ton if y is not x and y.ma_hang == ma and getdate(y.ngay) == getdate(x.ngay)]:
+			doc.remove(y)
 		x.cho_chot, x.chot_boi = 0, frappe.session.user
 		_bo_anh_chup_cu(doc, ma, str(getdate(x.ngay)))
 		don = T.don_mo(json.dumps(_doc_cat(doc).get("don")))
