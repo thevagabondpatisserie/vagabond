@@ -10844,45 +10844,35 @@
     "nhom": "bien_nhan",
     "mac_dinh": "Nhận quà"
   },
+  "tv1224_so_dau": {
+    "ten": "Hộ chiếu bánh: số dấu",
+    "nhom": "thanh_vien",
+    "mac_dinh": "{co}/{can} dấu"
+  },
   "tv1219_ten": {
     "ten": "Hộ chiếu bánh",
     "nhom": "thanh_vien",
     "mac_dinh": "Hộ chiếu bánh"
   },
   "tv1219_du": {
-    "ten": "Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển ",
+    "ten": "Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển vào Ví."
+    "mac_dinh": "Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví."
   },
   "tv1219_con": {
-    "ten": "Còn {con} loại bánh nữa để nhận {qua}.",
+    "ten": "Còn {con} dấu nữa để nhận {qua}.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Còn {con} loại bánh nữa để nhận {qua}."
-  },
-  "tv1219_het": {
-    "ten": "Quý khách đã nhận đủ quà của các mốc.",
-    "nhom": "thanh_vien",
-    "mac_dinh": "Quý khách đã nhận đủ quà của các mốc."
+    "mac_dinh": "Còn {con} dấu nữa để nhận {qua}."
   },
   "tv1219_qua": {
     "ten": "Quà",
     "nhom": "thanh_vien",
     "mac_dinh": "Quà"
   },
-  "tv1219_moc": {
-    "ten": "{can} loại bánh: {qua}",
-    "nhom": "thanh_vien",
-    "mac_dinh": "{can} loại bánh: {qua}"
-  },
-  "tv1219_da_nhan": {
-    "ten": "Đã nhận",
-    "nhom": "thanh_vien",
-    "mac_dinh": "Đã nhận"
-  },
   "tv1219_ghi": {
-    "ten": "Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại ",
+    "ten": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại củ",
     "nhom": "thanh_vien",
-    "mac_dinh": "Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại của Quý khách. Dấu mới có sau khi đơn hoàn tất."
+    "mac_dinh": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chặng mới."
   },
   "tv1223_ve": {
     "ten": "Ví quà: chữ dọc trên cuống vé",
@@ -10983,5 +10973,20 @@
     "ten": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}.",
     "nhom": "thanh_vien",
     "mac_dinh": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}."
+  },
+  "tv1224_di": {
+    "ten": "Hộ chiếu bánh: ô bắt đầu trên con đường",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đi"
+  },
+  "tv1224_het": {
+    "ten": "Hộ chiếu bánh: đã phát hết quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách."
+  },
+  "tv1224_da_doi": {
+    "ten": "Hộ chiếu bánh: số phần quà đã nhận",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã nhận {so} phần quà"
   }
 }

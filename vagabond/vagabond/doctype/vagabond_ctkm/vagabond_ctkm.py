@@ -169,9 +169,6 @@ class VagabondCTKM(Document):
 			if not self.get("hc_tu_ngay"):
 				self.hc_tu_ngay = frappe.utils.nowdate()
 			loi = ho_chieu_thuan.loi_khai(self.as_dict())
-			la = [n for n in ho_chieu_thuan.dong(self.get("hc_nhom")) if not frappe.db.exists("Item Group", n)]
-			if not loi and la:
-				loi = "Nhóm món không có trong danh mục: %s. Chọn lại nhóm." % ", ".join(la)
 			if loi and cint(self.bat):
 				frappe.throw(loi)
 

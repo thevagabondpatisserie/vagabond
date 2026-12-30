@@ -168,7 +168,7 @@
     het_han: ['tv6_vc_het', 'Hết hạn', 'xam'], da_huy: ['tv6_vc_huy', 'Đã huỷ', 'xam'] };
   function veVi(d) {
     const g = tim('vi'); g.replaceChildren();
-    if (d.ho_chieu) veHoChieu(d.ho_chieu, g);
+    veHoChieu(d.ho_chieu, tim('ho-chieu'));
     const ds = d.vi || [];
     if (!ds.length) g.append(tao('p', C('tv6_vi_rong', 'Chưa có voucher nào. Quà sinh nhật và ưu đãi sẽ nằm ở đây.'), 'phu nho'));
     ds.forEach(v => {
@@ -189,31 +189,72 @@
       g.append(ve);
     });
   }
-  /* v1219 Le Passeport Vagabond: mỗi loại bánh đã mua là một dấu, đủ mốc thì quà tự vào Ví. Số do máy chủ đếm từ hoá đơn. */
-  function veHoChieu(h, g) {
-    const o = tao('section', '', 'hc'); o.setAttribute('data-ho-chieu', '');
-    const ke = h.moc.find(m => !m.xong);
-    const ten = tao('h3', '', 'hc-ten'); ten.append(cumTen('passeport'));
-    o.append(ten, tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'),
-      tao('p', ke ? (ke.co >= ke.can ? C('tv1219_du', 'Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển vào Ví.', { can: ke.can, qua: ke.qua })
-        : C('tv1219_con', 'Còn {con} loại bánh nữa để nhận {qua}.', { con: ke.can - ke.co, qua: ke.qua }))
-        : C('tv1219_het', 'Quý khách đã nhận đủ quà của các mốc.')));
-    const tong = Math.max(h.so_dau, (ke || h.moc[h.moc.length - 1]).can), moc = {};
-    h.moc.forEach(m => { moc[m.can] = m; });
-    const luoi = tao('ol', '', 'hc-luoi');
-    for (let i = 0; i < Math.min(tong, 60); i++) {
-      const x = h.dau[i], li = tao('li', '', x ? 'co' : ''), hinh = tao('span', '', 'hc-hinh');
-      if (x && /^\/(files|assets)\//.test(x.anh || '')) { const a = tao('img'); a.src = x.anh; a.alt = ''; a.loading = 'lazy'; hinh.append(a); }
-      else hinh.append(tao('b', String(i + 1)));
-      li.append(hinh, tao('small', x ? x.ten : moc[i + 1] ? C('tv1219_qua', 'Quà') : '\u00a0'));
-      if (moc[i + 1]) li.classList.add('moc');
-      luoi.append(li);
+  /* v1219 Le Passeport Vagabond: con đường đóng dấu (anh Việt 30/12/2026). Cứ mỗi số tiền một con dấu, đủ dấu thì quà tự vào Ví rồi đi
+     vòng mới. Số do máy chủ đếm từ hoá đơn. Nằm ở Trang chính, tách hẳn vé quà ở Ví quà. */
+  const KHUNG_DAU = ['tron', 'chu-nhat', 'vom', 'bau-duc', 'tem', 'bat-giac'];
+  /* Hình con đường cho số ô bất kỳ, THUẦN: đường tâm uốn lượn, chia ô đều theo độ dài. Trả { cao, dai, vach, o: [[x, y]], dau, dich }. */
+  function hinhDuong(n) {
+    const RONG = 360, BK = 64, X0 = 111, X1 = RONG - X0, NUA = 37, hang = 1 + Math.max(0, Math.ceil((n * 66 - 132) / 339)), p = [];
+    const diem = (x, y) => p.push([x, y]), Y0 = 74;
+    for (let h = 0; h < hang; h++) {
+      const phai = h % 2 === 0, y = Y0 + h * BK * 2, tu = h ? (phai ? X0 : X1) : 58, den = h < hang - 1 ? (phai ? X1 : X0) : (phai ? RONG - 72 : 72);
+      for (let k = 0; k <= 60; k++) { const t = k / 60, s = Math.sin(Math.PI * t); diem(tu + (den - tu) * t, y + (phai ? -13 : 13) * s * s); }
+      if (h < hang - 1) for (let k = 1; k < 60; k++) { const g = Math.PI * k / 60 - Math.PI / 2; diem((phai ? X1 : X0) + (phai ? 1 : -1) * BK * Math.cos(g), y + BK + BK * Math.sin(g)); }
     }
-    const ds = tao('ul', '', 'hc-moc');
-    h.moc.forEach(m => { const li = tao('li'); li.append(tao('span', C('tv1219_moc', '{can} loại bánh: {qua}', { can: m.can, qua: m.qua })),
-      tao('span', m.xong ? C('tv1219_da_nhan', 'Đã nhận') : m.co + '/' + m.can, 'chip-tt ' + (m.xong ? 'xanh' : 'xam'))); ds.append(li); });
-    o.append(luoi, ds, tao('p', C('tv1219_ghi', 'Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại của Quý khách. Dấu mới có sau khi đơn hoàn tất.'), 'phu nho'));
-    g.append(o);
+    const dai = [0]; for (let k = 1; k < p.length; k++) dai.push(dai[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+    const tai = d => {
+      let k = 1; while (k < p.length - 1 && dai[k] < d) k++;
+      const t = (d - dai[k - 1]) / (dai[k] - dai[k - 1]), a = p[k - 1], b = p[k], m = dai[k] - dai[k - 1];
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / m, (b[1] - a[1]) / m];
+    };
+    const tu = 42, buoc = (dai[dai.length - 1] - 56 - tu) / n, vach = [], o = [], f = v => v.toFixed(1);
+    for (let k = 1; k < n; k++) { const v = tai(tu + buoc * k); vach.push('M' + f(v[0] - v[3] * NUA) + ' ' + f(v[1] + v[2] * NUA) + 'L' + f(v[0] + v[3] * NUA) + ' ' + f(v[1] - v[2] * NUA)); }
+    for (let k = 0; k < n; k++) o.push(tai(tu + buoc * (k + .5)).slice(0, 2));
+    return { rong: RONG, cao: Y0 * 2 + (hang - 1) * BK * 2, hang, nua: NUA, tam: 'M' + p.map(d => f(d[0]) + ' ' + f(d[1])).join('L'), vach: vach.join(''), o, dau: p[0], dich: p[p.length - 1] };
+  }
+  function veDuong(d) {
+    const H = hinhDuong(d.can), ban = tao('div', '', 'hc-ban'), ve = tao('div', '', 'hc-ve'), ds = tao('ol', '', 'hc-o'), het = d.het && d.co < d.can;
+    const dat = (e, x, y) => { e.style.left = (x / H.rong * 100).toFixed(2) + '%'; e.style.top = (y / H.cao * 100).toFixed(2) + '%'; return e; };
+    ve.setAttribute('aria-hidden', 'true');
+    ve.innerHTML = '<svg viewBox="0 0 ' + H.rong + ' ' + H.cao + '" fill="none"><path d="' + H.tam + '" stroke="#111110" stroke-width="' + (H.nua * 2 + 5) + '"/><path d="' + H.tam + '" stroke="#FBF7EC" stroke-width="' + H.nua * 2
+      + '"/><path d="' + H.vach + '" stroke="#111110" stroke-width="5"/><g fill="#FBF7EC" stroke="#111110" stroke-width="2.5"><circle cx="' + H.dau[0] + '" cy="' + H.dau[1] + '" r="46"/><circle cx="' + H.dich[0] + '" cy="' + H.dich[1] + '" r="62"/></g></svg>';
+    for (let h = 0; h < H.hang - 1; h++) {
+      ve.append(dat(tao('i', '', 'hc-trang-tri kieu' + h % 3), 180, 138 + 128 * h));
+      if (h < H.hang - 2) ve.append(dat(tao('i', '', 'hc-trang-tri kieu' + (h + 1) % 3), h % 2 ? 330 : 30, 138 + 128 * h));
+    }
+    for (let i = 0; i < d.can; i++) {
+      const co = i < d.co, li = dat(tao('li', '', co ? 'co' : i === d.co && !het ? 'ke' : ''), H.o[i][0], H.o[i][1]);
+      if (co) {
+        const k = tao('div', '', 'hc-con khung-' + KHUNG_DAU[i % 6] + ' muc' + i % 5 + ' nghieng' + i % 6);
+        k.append(tao('i'), tao('time', String(d.ngay[i] || '').slice(0, 5), 'hc-ghi')); li.append(k);
+      } else li.append(tao('span', String(i + 1), 'hc-trong'));
+      ds.append(li);
+    }
+    const dich = dat(tao('div', '', 'hc-dich'), H.dich[0], H.dich[1]);
+    if (/^\/(files|assets)\//.test(d.anh || '')) { const a = tao('img'); a.src = d.anh; a.alt = ''; dich.append(a); } else dich.append(tao('i'));
+    dich.append(tao('b', C('tv1219_qua', 'Quà')));
+    ban.append(ve, dat(tao('b', C('tv1224_di', 'Đi'), 'hc-di'), H.dau[0], H.dau[1]), ds, dich);
+    return ban;
+  }
+  function veHoChieu(h, o) {
+    if (!o) return;
+    o.replaceChildren(); an(o, !h);
+    if (!h) return;
+    const s1 = tao('section', '', 'hc'); s1.setAttribute('data-ho-chieu', '');
+    h.duong.forEach((d, i) => {
+      const qua = String(d.qua || '').replace(/(^|, )(\d+) /g, '$1$2\u00a0');
+      const dau = tao('div', '', 'hc-dau'), chu = tao('div', '', 'hc-chu'), khoi = tao('div', '', 'hc-khoi');
+      if (!i) { const hinh = tao('img', '', 'hc-bia'); hinh.src = '/assets/vagabond/web_order/ho-chieu/bia.webp?v=1224'; hinh.alt = 'Le Passeport Vagabond'; hinh.width = 720; hinh.height = 1000; dau.append(hinh); }
+      const con = d.can - d.co;
+      chu.append(tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'), tao('p', C('tv1224_so_dau', '{co}/{can} dấu', { co: d.co, can: d.can }), 'hc-so'),
+        tao('p', con <= 0 ? (d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : C('tv1219_du', 'Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví.', { can: d.can, qua }))
+          : d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : C('tv1219_con', 'Còn {con} dấu nữa để nhận {qua}.', { con, qua })));
+      if (d.da_doi) chu.append(tao('p', C('tv1224_da_doi', 'Đã nhận {so} phần quà', { so: so(d.da_doi) }), 'hc-doi'));
+      dau.append(chu);
+      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chặng mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
+      s1.append(khoi);
+    });
+    o.append(s1);
   }
   /* Tên chương trình là cụm chữ đã vẽ; trình đọc màn hình đọc đúng tên. Chương trình khác thì ghi tên như thường. */
   const TEN_VE = { cadeau: 'Le Petit Cadeau', passeport: 'Le Passeport Vagabond' };

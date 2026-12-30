@@ -1414,7 +1414,7 @@ async function kmSheetCtkm(ma) {
     if (document.getElementById('kmMaCd')) k.ma_co_dinh = kmV('kmMaCd');
     if (document.getElementById('kmHanMa')) k.han_ma = kmV('kmHanMa');
     if (document.getElementById('kmViHan')) k.vi_han_ngay = kmN('kmViHan');
-    [['kmQrTu', 'qr_don_tu'], ['kmQrNs', 'qr_ngan_sach'], ['kmQrQuet', 'qr_quet_ngay'], ['kmQrDc', 'qr_doi_chung'], ['kmQrHan', 'vi_han_ngay'], ['kmHcMoc', 'hc_moc']].forEach(function (x) {
+    [['kmQrTu', 'qr_don_tu'], ['kmQrNs', 'qr_ngan_sach'], ['kmQrQuet', 'qr_quet_ngay'], ['kmQrDc', 'qr_doi_chung'], ['kmQrHan', 'vi_han_ngay'], ['kmHcMoc', 'hc_moc'], ['kmHcTien', 'hc_moi_dau']].forEach(function (x) {
       if (document.getElementById(x[0])) k[x[1]] = kmN(x[0]);
     });
     if (document.getElementById('kmHcTu')) k.hc_tu_ngay = kmV('kmHcTu');
@@ -1444,7 +1444,6 @@ async function kmSheetCtkm(ma) {
     bat('[data-kmc]', function (o) { kmSua.cach_thuc = o.getAttribute('data-kmc'); if (!kmLaTang(kmSua)) kmSua.tu_them = 0; });
     bat('[data-kmqr]', function (o) { kmSua.qr_che_do = o.getAttribute('data-kmqr'); if (kmSua.qr_che_do !== 'Tat') kmSua.hc_che_do = 'Tat'; });
     bat('[data-kmhc]', function (o) { kmSua.hc_che_do = o.getAttribute('data-kmhc'); if (kmSua.hc_che_do !== 'Tat') kmSua.qr_che_do = 'Tat'; });
-    bat('[data-kmhcn]', function (o) { kmSua.hc_nhom = kmDoiDong(kmSua.hc_nhom, o.getAttribute('data-kmhcn')); });
     kmTaiSoQr(box);
     bat('[data-kmtt]', function () {
       kmSua.tu_them = kmSua.tu_them ? 0 : 1;
@@ -1638,11 +1637,11 @@ function kmHtmlQuaChung(k) {
     kmOQr('PHẦN TRĂM KHÁCH ĐỐI CHỨNG', 'kmQrDc', kmSoQr(k.qr_doi_chung, 10), 'Nhóm khách không nhận quà, để so xem quà có làm khách quay lại nhiều hơn không.') +
     (k.name ? '<div id="kmQrSo" data-km="' + h(k.name) + '" style="' + KM_VI_GIAI + '">Đang đọc số liệu</div>' : '');
 }
-/* v1219 Le Passeport Vagabond: mỗi chương trình là một mốc. Dấu đếm từ hoá đơn thật, không ai đóng tay. */
+/* v1219 Le Passeport Vagabond: cứ mỗi số tiền một dấu, đủ dấu đổi quà rồi đi vòng mới. Dấu đếm từ hoá đơn thật, không ai đóng tay. */
 var KM_HC = [
   { k: 'Tat', nhan: 'Tắt', mo: 'Đang tắt. Khách chưa có hộ chiếu bánh.' },
   { k: 'Mo phong', nhan: 'Mô phỏng', mo: 'Hệ thống chỉ tính bao nhiêu khách đủ dấu, tốn bao nhiêu giá vốn. Khách chưa thấy gì.' },
-  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Khách thấy dấu và mốc quà trong Ví quà. Mua đủ số loại bánh thì quà tự vào ví.' }
+  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Khách thấy con đường đóng dấu ở trang Thành viên. Đủ dấu thì quà tự vào Ví quà.' }
 ];
 function kmHtmlHc(k) {
   var m = kmViMuc(KM_HC, k.hc_che_do);
@@ -1651,10 +1650,9 @@ function kmHtmlHc(k) {
     KM_HC.map(function (x) { return posChipNut('data-kmhc="' + x.k + '"', x.nhan, m.k === x.k); }).join('') + '</div>' +
     '<div style="' + KM_VI_GIAI + '">' + m.mo + '</div>';
   if (m.k === 'Tat') return html;
-  return html + kmOQr('ĐỦ BAO NHIÊU LOẠI BÁNH THÌ CÓ QUÀ', 'kmHcMoc', kmSoQr(k.hc_moc, 3), 'Mỗi loại một dấu, mua lại hay khác cỡ vẫn một dấu. Muốn nhiều mốc thì tạo mỗi mốc một chương trình.') +
-    '<div style="' + KM_VI_TIEU.replace('8px 0 6px', '0 0 5px') + '">NHÓM MÓN CỦA BỘ SƯU TẬP</div>' +
-    kmChipNhieu('data-kmhcn', (kmDm && kmDm.nhom_ban) || [], k.hc_nhom) +
-    kmOQr('ĐẾM HOÁ ĐƠN TỪ NGÀY', 'kmHcTu', k.hc_tu_ngay || '', 'Để trống thì đếm từ ngày lưu. Chọn ngày cũ hơn thì bánh khách đã mua cũng được đóng dấu.', true) +
+  return html + kmOQr('MỖI DẤU ỨNG VỚI BAO NHIÊU TIỀN (đ)', 'kmHcTien', kmSoQr(k.hc_moi_dau, 100000), 'Tính tiền bánh sau giảm giá, không gồm phí giao. Phần lẻ cộng dồn sang đơn sau.') +
+    kmOQr('ĐỦ BAO NHIÊU DẤU THÌ ĐỔI QUÀ', 'kmHcMoc', kmSoQr(k.hc_moc, 10), 'Đổi xong thì khách đi lại từ đầu, đủ dấu lại đổi tiếp.') +
+    kmOQr('ĐẾM HOÁ ĐƠN TỪ NGÀY', 'kmHcTu', k.hc_tu_ngay || '', 'Để trống thì đếm từ ngày lưu. Chọn ngày cũ hơn thì đơn khách đã mua cũng được đóng dấu.', true) +
     kmHtmlQuaChung(k);
 }
 function kmHtmlQr(k) {

@@ -1,11 +1,11 @@
 """Hộ chiếu bánh, Le Passeport Vagabond (v1219, #760 mục 2): phần chạm hệ thống. Phần quyết định ở ho_chieu_thuan.
 
-Khai ở phiếu Chương trình khuyến mãi, mục Hộ chiếu bánh. Mỗi chương trình là MỘT mốc (ví dụ đủ 3 loại bánh thì có một món quà); muốn ba
-mốc thì ba chương trình. Ba nấc Tắt, Mô phỏng, Tự chạy, cùng ngân sách, đối chứng, sổ quyền và ví với Quà trên mã QR (qua_qr).
+Khai ở phiếu Chương trình khuyến mãi, mục Hộ chiếu bánh: mỗi dấu ứng với bao nhiêu tiền, đủ bao nhiêu dấu thì đổi quà. Đổi xong đi vòng
+mới. Ba nấc Tắt, Mô phỏng, Tự chạy, cùng ngân sách, đối chứng, sổ quyền và ví với Quà trên mã QR (qua_qr).
 
   1. Dấu đếm lại từ hoá đơn đã ghi sổ của khách, mọi kênh, trừ hàng trả. Không có sổ dấu nên không có gì để lệch.
-  2. Đủ mốc thì quà vào thẳng Ví của khách, không ai bấm. Khoá hồ sơ khách rồi khoá chương trình, nên hai lượt cùng lúc ra một quà.
-  3. Trả bánh làm thiếu dấu: quà chưa dùng bị thu hồi, quà đã dùng thì ghi ngoại lệ (qua_qr.soat).
+  2. Đủ dấu thì quà vào thẳng Ví của khách, không ai bấm. Khoá hồ sơ khách rồi khoá chương trình, nên hai lượt cùng lúc ra một quà.
+  3. Trả hàng làm thiếu dấu: quà chưa dùng bị thu hồi, quà đã dùng thì ghi ngoại lệ (qua_qr.soat).
 
 Chỉ cấp cho khách đã đăng nhập trang Thành viên bằng OTP và số đó ra đúng một hồ sơ. Không tự gộp hồ sơ."""
 
@@ -27,59 +27,41 @@ def _cac_ct():
 	return frappe.get_all(Q.KM, filters=loc, pluck="name", order_by="hc_moc asc, name asc", limit_page_length=0)
 
 
-def _dong_ban(khach, km):
-	"""Dòng bánh thuộc bộ sưu tập trên hoá đơn đã ghi sổ của khách, từ ngày bắt đầu đếm. Hoá đơn trả hàng có số lượng âm."""
+def _hoa_don(khach, km):
+	"""Tiền bánh còn lại của từng hoá đơn khách đã mua, từ ngày bắt đầu đếm: [{hd, ngay, tien}]. Không gồm phí giao, đã trừ giảm giá và tiền hoàn.
+	Nguồn, cách trả tiền và ngày đều xét theo hoá đơn gốc."""
+	from vagabond import phi_giao
 	from vagabond.ghi_so_dieu_kien import HANG_TANG
 	from vagabond.khuyen_mai import NGUON_KHONG_GIAM_HANG
-	from vagabond.lai_khach import sql_hoan_tien
 
-	nhom = T.dong(km.get("hc_nhom"))
-	if not khach or not nhom:
+	if not khach:
 		return []
-	# g là hoá đơn gốc: nguồn, cách trả tiền, ngày của hoá đơn trả đều xét theo hoá đơn gốc. Hoàn một phần tiền thì khách giữ bánh.
-	return frappe.db.sql("""select g.name hd, i.item_code ma, it.item_name ten, it.image anh, if(""" + sql_hoan_tien("s", "g") + """, 0, i.stock_qty) sl,
-			i.base_net_amount tien, s.posting_date ngay
-		from `tabSales Invoice` s join `tabSales Invoice Item` i on i.parent = s.name join `tabItem` it on it.name = i.item_code
-		join `tabSales Invoice` g on g.name = if(s.is_return = 1, ifnull(s.return_against, s.name), s.name)
-		where s.customer = %(kh)s and s.docstatus = 1 and ifnull(s.vgb_huy, 0) = 0 and it.item_group in %(nhom)s
-			and g.posting_date >= %(tu)s and ifnull(g.custom_nguon, '') not in %(bo)s and ifnull(g.vgb_pt_thanh_toan, '') != %(tang)s""",
-		{"kh": khach, "nhom": tuple(nhom), "tu": getdate(km.get("hc_tu_ngay") or nowdate()), "bo": tuple(NGUON_KHONG_GIAM_HANG), "tang": HANG_TANG}, as_dict=True)
-
-
-def _qua_tai_quay(ds_hd):
-	"""{(hoá đơn, món): số được tặng} của các hoá đơn quầy. Đơn đặt không tính ở đây: món quà của nó đã là dòng 0 đ.
-	Đọc món ĐÃ tặng ghi ở từng lượt dùng. Lượt cũ, trước khi có ô đó, thì suy theo chương trình."""
-	if not ds_hd:
-		return {}
-	ra, cu = {}, []
-	for r in frappe.db.sql("""select name, hoa_don, mon_qua from `tabVagabond CTKM Su Dung`
-			where hoa_don in %(hd)s and ifnull(don, '') = '' and ifnull(da_tra, 0) = 0""", {"hd": tuple(ds_hd)}, as_dict=True):
-		if not r.mon_qua:
-			cu.append(r.name)
-		for ma, sl in (frappe.parse_json(r.mon_qua) if r.mon_qua else {}).items():
-			ra[(r.hoa_don, ma)] = ra.get((r.hoa_don, ma), 0) + flt(sl)
-	for r in frappe.db.sql("""select u.hoa_don hd, m.item_code ma, sum(ifnull(nullif(m.so_luong, 0), 1) * greatest(1, ifnull(u.so_qua, 0) / b.bo)) sl
-			from `tabVagabond CTKM Su Dung` u join `tabVagabond CTKM` k on k.name = u.ctkm and k.cach_thuc in ('Tang mon', 'Mua X tang Y')
-			join `tabVagabond CTKM Mon` m on m.parent = k.name and m.parenttype = 'Vagabond CTKM' and m.vai_tro != 'Dieu kien'
-			join (select parent, sum(ifnull(nullif(so_luong, 0), 1)) bo from `tabVagabond CTKM Mon` where parenttype = 'Vagabond CTKM' and vai_tro != 'Dieu kien' group by parent) b
-				on b.parent = k.name
-			where u.name in %(cu)s group by u.hoa_don, m.item_code""", {"cu": tuple(cu)}, as_dict=True) if cu else []:
-		ra[(r.hd, r.ma)] = ra.get((r.hd, r.ma), 0) + flt(r.sl)
-	return ra
+	return frappe.db.sql("""select g.name hd, g.posting_date ngay, sum(s.grand_total - ifnull((select sum(i.amount) from `tabSales Invoice Item` i
+				where i.parent = s.name and i.item_code = %(phi)s), 0)) tien
+		from `tabSales Invoice` g join `tabSales Invoice` s on s.name = g.name or (s.return_against = g.name and s.is_return = 1)
+		where g.customer = %(kh)s and g.docstatus = 1 and g.is_return = 0 and ifnull(g.vgb_huy, 0) = 0 and s.docstatus = 1 and ifnull(s.vgb_huy, 0) = 0
+			and g.posting_date >= %(tu)s and ifnull(g.custom_nguon, '') not in %(bo)s and ifnull(g.vgb_pt_thanh_toan, '') != %(tang)s
+		group by g.name, g.posting_date""",
+		{"kh": khach, "phi": phi_giao.MA_PHI_GIAO, "tu": getdate(km.get("hc_tu_ngay") or nowdate()), "bo": tuple(NGUON_KHONG_GIAM_HANG), "tang": HANG_TANG}, as_dict=True)
 
 
 def dau(khach, km):
-	ds = _dong_ban(khach, km)
-	return T.cac_dau(ds, _qua_tai_quay({r.hd for r in ds}))
+	"""Ngày của từng dấu khách đang có trong chương trình, cũ trước."""
+	return T.cac_dau(_hoa_don(khach, km), km.get("hc_moi_dau"))
+
+
+def _da_co(ten, khach):
+	"""{vòng: trạng thái} các phần quà của khách trong chương trình."""
+	return {T.tach_khoa(r.don)[2]: r.trang_thai for r in frappe.get_all(Q.DT, filters={"ctkm": ten, "khach_goc": khach}, fields=["don", "trang_thai"], limit_page_length=0) if T.la_khoa(r.don)}
 
 
 def con_dat(don):
-	"""Khách còn đủ dấu cho mốc đã thưởng không. qua_qr hỏi hàm này thay cho đơn gốc."""
-	ctkm, khach = T.tach_khoa(don)
+	"""Khách còn đủ dấu cho phần quà đã thưởng không. qua_qr hỏi hàm này thay cho đơn gốc."""
+	ctkm, khach, vong = T.tach_khoa(don)
 	if not frappe.db.exists(Q.KM, ctkm):
 		return False
-	km = frappe.db.get_value(Q.KM, ctkm, ["hc_moc", "hc_nhom", "hc_tu_ngay"], as_dict=True)
-	return len(dau(khach, km)) >= cint(km.hc_moc)
+	km = frappe.db.get_value(Q.KM, ctkm, ["hc_moc", "hc_moi_dau", "hc_tu_ngay"], as_dict=True)
+	return len(dau(khach, km)) >= cint(km.hc_moc) * vong
 
 
 def cac_so_da_xac_minh():
@@ -90,12 +72,12 @@ def cac_so_da_xac_minh():
 
 
 def _doi_chung(khach, km):
-	# Một khoá chung cho mọi mốc: khách đối chứng không thấy hộ chiếu ở bất kỳ mốc nào.
+	# Một khoá chung cho mọi chương trình: khách đối chứng không thấy hộ chiếu nào.
 	return QT.la_doi_chung("ho-chieu", khach, km.get("qr_doi_chung"))
 
 
 def xet(khach):
-	"""Cấp quà của mọi mốc khách vừa đủ dấu. Nơi gọi đã biết khách xác minh số điện thoại. Gọi bao nhiêu lần cũng một quà mỗi mốc.
+	"""Cấp quà của mọi vòng khách vừa đủ dấu. Nơi gọi đã biết khách xác minh số điện thoại. Gọi bao nhiêu lần cũng một quà mỗi vòng.
 	Không tự commit. Trả các mã mới: [{ma, ten, uu_dai, han}]."""
 	from vagabond.zalo_kich_ban import ngay_vn
 	from vagabond import khuyen_mai as K
@@ -112,34 +94,39 @@ def xet(khach):
 	moi = []
 	for ten in ct:
 		km = K._doc_ctkm(ten)
-		don = T.khoa(ten, khach)
-		chay = km["hc_che_do"] == "Tu chay"
-		if not T.nen_cap(frappe.db.get_value(Q.DT, {"don": don}, "trang_thai"), chay) or not K._hop_thoi_gian(km)[0]:
+		chay, can = km["hc_che_do"] == "Tu chay", cint(km.get("hc_moc"))
+		if can <= 0 or not K._hop_thoi_gian(km)[0]:
 			continue
-		if len(dau(khach, km)) < cint(km.get("hc_moc")):
+		co = _da_co(ten, khach)
+		cho = [v for v in range(1, len(dau(khach, km)) // can + 1) if T.nen_cap(co.get(v), chay)][:T.VONG_TOI_DA]
+		han = tv.han_ma_vi(km, tv._hom_nay(), None) if cho else None
+		if not han:
 			continue
-		han = tv.han_ma_vi(km, tv._hom_nay(), None)
 		mon = Q._mon(km)
 		von = Q._von_phan(mon)
 		tv.khoa_ho_so(khach)
-		cu = frappe.db.get_value(Q.DT, {"don": don}, ["name", "trang_thai"], as_dict=True, for_update=True) or frappe._dict()
-		if not han or not T.nen_cap(cu.trang_thai, chay) or not Q.con_ngan_sach(ten, km, von, chay):
-			continue
-		tt = QT.MO_PHONG if not chay else QT.DOI_CHUNG if _doi_chung(khach, km) else QT.DA_NHAN
-		vc = ""
-		if tt == QT.DA_NHAN:
-			vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh")
-			moi.append({"ma": vc, "ten": km.get("ten") or "", "uu_dai": QT.cau_qua(mon), "han": ngay_vn(han)})
-		luc = now_datetime()
-		o = {"ctkm": ten, "ten_ctkm": km.get("ten"), "don": don, "trang_thai": tt, "luc": luc, "kiem_luc": luc, "nhan_luc": luc if vc else None,
-			"cau_qua": QT.cau_qua(mon)[:140], "so_mon": sum(m["sl"] for m in mon), "gia_von_uoc": von, "muc_don": km.get("hc_moc"),
-			"khach_goc": khach, "khach": khach if vc else None, "voucher": vc, "ngoai_le": ""}
-		if cu.name:
-			frappe.db.set_value(Q.DT, cu.name, o)
-		else:
-			import secrets
+		for vong in cho:
+			don = T.khoa(ten, khach, vong)
+			cu = frappe.db.get_value(Q.DT, {"don": don}, ["name", "trang_thai"], as_dict=True, for_update=True) or frappe._dict()
+			if not T.nen_cap(cu.trang_thai, chay):
+				continue
+			if not Q.con_ngan_sach(ten, km, von, chay):
+				break
+			tt = QT.MO_PHONG if not chay else QT.DOI_CHUNG if _doi_chung(khach, km) else QT.DA_NHAN
+			vc = ""
+			if tt == QT.DA_NHAN:
+				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh")
+				moi.append({"ma": vc, "ten": km.get("ten") or "", "uu_dai": QT.cau_qua(mon), "han": ngay_vn(han)})
+			luc = now_datetime()
+			o = {"ctkm": ten, "ten_ctkm": km.get("ten"), "don": don, "trang_thai": tt, "luc": luc, "kiem_luc": luc, "nhan_luc": luc if vc else None,
+				"cau_qua": QT.cau_qua(mon)[:140], "so_mon": sum(m["sl"] for m in mon), "gia_von_uoc": von, "muc_don": km.get("hc_moi_dau"),
+				"khach_goc": khach, "khach": khach if vc else None, "voucher": vc, "ngoai_le": ""}
+			if cu.name:
+				frappe.db.set_value(Q.DT, cu.name, o)
+			else:
+				import secrets
 
-			frappe.get_doc(dict(o, doctype=Q.DT, ma=secrets.token_urlsafe(18))).insert(ignore_permissions=True)
+				frappe.get_doc(dict(o, doctype=Q.DT, ma=secrets.token_urlsafe(18))).insert(ignore_permissions=True)
 	return moi
 
 
@@ -175,30 +162,27 @@ def quet(chi=None):
 
 
 def cho_trang(khach):
-	"""Khối Hộ chiếu trên Ví quà: {dau: [{ten, anh, ngay}], so_dau, moc: [{can, co, qua, xong}], cho}. cho 1 là có mốc đủ dấu chưa cấp. None là không có gì để hiện. Chỉ đọc."""
+	"""Cuốn hộ chiếu trên Trang chính: {duong: [{can, co, ngay: [ngày từng dấu], qua, anh, da_doi, moi_dau, het}], cho}. cho 1 là đủ dấu mà quà chưa vào ví.
+	None là không có gì để hiện. Chỉ đọc."""
 	from vagabond import khuyen_mai as K
 	from vagabond.zalo_kich_ban import ngay_vn
 
 	try:
-		moc, gop = [], {}
+		duong = []
 		for ten in _cac_ct():
 			km = K._doc_ctkm(ten)
-			if km["hc_che_do"] != "Tu chay" or not K._hop_thoi_gian(km)[0] or _doi_chung(khach, km):
-				continue
-			ds = dau(khach, km)
-			for d in ds:
-				gop.setdefault(T.loai_banh(d["ten"])[1], {"ten": d["ten"], "anh": d["anh"], "ngay": ngay_vn(d["ngay"]), "xep": str(d["ngay"])})
-			tt = frappe.db.get_value(Q.DT, {"don": T.khoa(ten, khach)}, "trang_thai")
 			can = cint(km.get("hc_moc"))
+			if km["hc_che_do"] != "Tu chay" or can <= 0 or not K._hop_thoi_gian(km)[0] or _doi_chung(khach, km):
+				continue
+			xong = sum(1 for tt in _da_co(ten, khach).values() if tt in (QT.DA_NHAN, QT.DA_DUNG, QT.HET_HAN))
 			mon = Q._mon(km)
-			xong = tt in (QT.DA_NHAN, QT.DA_DUNG, QT.HET_HAN)
-			if not xong and not Q.con_ngan_sach(ten, km, Q._von_phan(mon), True, khoa=False):
-				continue  # hết ngân sách thì không hứa mốc này với khách nữa
-			moc.append({"can": can, "co": min(len(ds), can), "qua": QT.cau_qua(mon), "xong": 1 if xong else 0})
-		if not moc:
-			return None
-		cac = sorted(gop.values(), key=lambda d: d.pop("xep"))
-		return {"dau": cac[:60], "so_dau": len(cac), "moc": sorted(moc, key=lambda m: m["can"]), "cho": 1 if any(m["co"] >= m["can"] and not m["xong"] for m in moc) else 0}
+			het = not Q.con_ngan_sach(ten, km, Q._von_phan(mon), True, khoa=False)
+			if het and not xong:
+				continue  # hết ngân sách thì không hứa quà với khách mới nữa
+			co, ngay = T.con_duong(dau(khach, km), can, xong)
+			duong.append({"can": can, "co": co, "ngay": [ngay_vn(n) for n in ngay], "qua": QT.cau_qua(mon), "anh": next(filter(None, (frappe.db.get_value("Item", m["ma"], "image") for m in mon)), ""), "da_doi": xong,
+				"moi_dau": flt(km.get("hc_moi_dau")), "het": 1 if het else 0})
+		return {"duong": duong, "cho": 1 if any(d["co"] >= d["can"] and not d["het"] for d in duong) else 0} if duong else None
 	except Exception:
 		frappe.log_error(title="Hộ chiếu bánh: chưa đọc được dấu của khách", message=frappe.get_traceback())
 		return None

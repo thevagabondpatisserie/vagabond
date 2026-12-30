@@ -631,7 +631,7 @@ def _tinh_mot(km, gio, tong_hd):
 
 	if not giam and not them:
 		return {"giam": 0, "dien_giai": "hoá đơn chưa có món ưu đãi của chương trình", "them_mon": []}
-	return {"giam": giam, "dien_giai": ", ".join(ten_uu_dai) or "đủ điều kiện", "them_mon": them, "so_qua": sum(tang_dem.values()), "mon_qua": tang_dem}
+	return {"giam": giam, "dien_giai": ", ".join(ten_uu_dai) or "đủ điều kiện", "them_mon": them, "so_qua": sum(tang_dem.values())}
 
 
 def _ten_mon(ma):
@@ -816,10 +816,6 @@ def danh_muc():
 		"hang": [r.name for r in hang],
 		"nhom_khach": [r.name for r in nhom],
 		"nhom_mon": [r.name for r in nhom_mon],
-		# v1219: nhóm đang có món bán, cho bộ sưu tập của Hộ chiếu bánh.
-		"nhom_ban": frappe.db.sql_list("""select distinct item_group from `tabItem` where is_sales_item = 1 and disabled = 0 and standard_rate > 0 and item_group not in
-			('Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm')
-			order by item_group"""),
 		"quay": _quay_ds(),
 	}
 
@@ -1276,7 +1272,6 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 			"giam": _vnd(giam),
 			"dien_giai": kq.get("dien_giai") or "",
 			"so_qua": flt(kq.get("so_qua")),
-			"mon_qua": kq.get("mon_qua") or {},
 			"can_otp": cint(km.get("can_otp")),
 			"voucher": ma if km["name"] == ma_ctkm_tu_voucher else "",
 		})
@@ -1356,7 +1351,6 @@ def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
 				"hoa_don": si_name,
 				"tien_giam": flt(a.get("giam")),
 				"so_qua": flt(a.get("so_qua")),
-				"mon_qua": frappe.as_json(a["mon_qua"]) if a.get("mon_qua") else "",  # v1219: món đã tặng lúc đó, chương trình đổi món sau này không ảnh hưởng
 				"thu_ngan": frappe.session.user,
 				"quay": (quay or "").strip(),
 				"kenh": (nguon or "").strip(),
@@ -1712,7 +1706,7 @@ TRUONG_CTKM = [
 	"so_lan_toi_da", "so_qua_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
 	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "tu_them", "ten_qua_web",
 	"qr_che_do", "qr_don_tu", "qr_ngan_sach", "qr_quet_ngay", "qr_doi_chung",
-	"hc_che_do", "hc_moc", "hc_nhom", "hc_tu_ngay",
+	"hc_che_do", "hc_moc", "hc_moi_dau", "hc_tu_ngay",
 ] + THU_TRONG_TUAN
 
 
@@ -2209,7 +2203,6 @@ def giu_luot_web(kq, khach=None, sdt=None, ngay=None, ghi_chu=""):
 			"voucher": a.get("voucher") or "",
 			"hoa_don": None,
 			"tien_giam": flt(a.get("giam")),
-			"mon_qua": frappe.as_json(a["mon_qua"]) if a.get("mon_qua") else "",
 			"thu_ngan": frappe.session.user,
 			"quay": "",
 			"kenh": NGUON_WEB,

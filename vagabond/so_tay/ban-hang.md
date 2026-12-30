@@ -335,24 +335,24 @@ Từ khoá: petit cadeau, quà qr, quà trên mã qr, quét mã nhận quà, mã
 - Đơn app giao đồ ăn và Khách sỉ không có mã quà.
 - Tặng món gì, ngân sách bao nhiêu do giám đốc quyết.
 
-## Hộ chiếu bánh, tích dấu theo loại bánh đã mua (Le Passeport Vagabond)
-Từ khoá: hộ chiếu bánh, passeport, tích dấu, đóng dấu, sưu tập bánh, mốc quà, đủ loại bánh, thưởng khách quen
+## Hộ chiếu bánh, tích dấu theo tiền bánh đã mua (Le Passeport Vagabond)
+Từ khoá: hộ chiếu bánh, passeport, tích dấu, đóng dấu, con đường, 10 dấu, đổi bánh, thưởng khách quen
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý Sales, quản trị | Khuyến mãi (/khuyen-mai), phiếu chương trình | [[Mô phỏng]], [[Tự chạy]] |
 
-Mỗi loại bánh khách đã mua là một dấu. Đủ số loại của mốc thì quà tự vào Ví của khách.
+Cứ mỗi 100.000 đ tiền bánh khách được một dấu, phần lẻ cộng dồn sang đơn sau. Đủ 10 dấu thì quà tự vào Ví của khách, rồi khách đi chặng mới. Khách xem con đường đóng dấu ở Trang chính của trang Thành viên.
 
 **Các bước**
-1. Tạo chương trình Tặng món, thêm món quà ở mục Ưu đãi. Mỗi mốc là một chương trình.
+1. Tạo chương trình Tặng món, thêm món quà ở mục Ưu đãi.
 2. CÁCH PHÁT MÃ chọn [[Mã dùng một lần]] thì mục HỘ CHIẾU BÁNH hiện ra.
-3. Chọn [[Mô phỏng]], điền số loại bánh, chọn nhóm món, điền ngân sách, bật chương trình, bấm [[Lưu chương trình]].
+3. Chọn [[Mô phỏng]], xem số tiền mỗi dấu và số dấu đổi quà, điền ngân sách, bật chương trình, bấm [[Lưu chương trình]].
 4. Vài ngày sau mở lại phiếu đọc số liệu. Giám đốc duyệt thì đổi sang [[Tự chạy]], bấm Lưu.
 
 **Hệ thống tự làm**
-- Đếm dấu từ hoá đơn đã ghi sổ có tên khách. Mua lại hay khác cỡ vẫn một dấu. Bánh được tặng không tính.
-- Khách trả bánh, thiếu dấu thì thu hồi quà chưa dùng. Quà đã dùng thì ghi vào Cần xử lý trên phiếu.
+- Đếm dấu từ hoá đơn đã ghi sổ có tên khách. Tính tiền sau giảm giá, không gồm phí giao, nên quà tặng 0 đ không có dấu.
+- Khách trả hàng, thiếu dấu thì thu hồi quà chưa dùng. Quà đã dùng thì ghi vào Cần xử lý trên phiếu.
 
 **Vì sao khách chưa có dấu**
 | Tình huống | Cách gỡ |

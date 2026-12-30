@@ -13,9 +13,9 @@ function toi(hc) {
     ho_so: { ten: 'Khách Giả', sinh_nhat: { ngay: 1, thang: 1, nam: '' }, email: '', so_thich: [], dong_y_zalo: 1, anh_mau: '' }, vi: [], vi_cho: 0, qua: { mo: 0 }, tien_do: null, ma_tv: 'KL0', tu_nam: '2026', the_le: null, ho_chieu: hc };
 }
 var SS = { otp: 1, qua: { mo: 0 } };
-function hc(co, xong, cho) {
-  return { dau: ['Bánh A', 'Bánh B', 'Bánh C'].slice(0, co).map(function (t) { return { ten: t, anh: '', ngay: '01/12/2026' }; }), so_dau: co, cho: cho || 0,
-    moc: [{ can: 3, co: Math.min(co, 3), qua: '1 Khăn Giả', xong: xong || 0 }, { can: 6, co: co, qua: '1 Ly Giả', xong: 0 }] };
+function hc(co, them) {
+  var ngay = []; for (var i = 0; i < co; i++) ngay.push('0' + (i % 9 + 1) + '/12/2026');
+  return { cho: co >= 10 ? 1 : 0, duong: [Object.assign({ can: 10, co: co, ngay: ngay, qua: '1 Bánh Giả', anh: '', da_doi: 0, moi_dau: 100000, het: 0 }, them || {})] };
 }
 async function trang(h, them) {
   var t = await K.dungTrang(Object.assign({ san_sang: SS, toi: toi(h), cap_vi_tv: { ok: 1, moi: [] } }, them || {}), '');
@@ -23,36 +23,50 @@ async function trang(h, them) {
   return t;
 }
 (async function () {
-  await ca('đang gom dấu: nói còn mấy loại, quà gì, từng mốc tới đâu; chưa đủ thì không gọi xin quà', async function () {
-    var t = await trang(hc(2));
-    bang('câu', chu(t.hc).indexOf('Còn 1 loại bánh nữa để nhận 1 Khăn Giả.') >= 0, true);
-    bang('mốc', t.hc.querySelectorAll('.chip-tt').map(chu), ['2/3', '2/6']);
-    bang('dấu', t.hc.querySelectorAll('.co').map(chu), ['1Bánh A', '2Bánh B']);
+  await ca('con đường 10 ô: ô đã có là con dấu ghi ngày, ô kế tiếp nổi lên, còn lại là số; nói còn mấy dấu, quà gì, luật bao nhiêu tiền; chưa đủ thì không xin quà', async function () {
+    var t = await trang(hc(7)), o = t.hc.querySelectorAll('li');
+    bang('mười ô', o.map(chu), ['01/12', '02/12', '03/12', '04/12', '05/12', '06/12', '07/12', '8', '9', '10']);
+    bang('đóng dấu, kế tiếp', [t.hc.querySelectorAll('.co').length, t.hc.querySelectorAll('.ke').map(chu)], [7, ['8']]);
+    var c = chu(t.hc); bang('câu', ['7/10 dấu', 'Còn 3 dấu nữa để nhận 1 Bánh Giả.', 'Mỗi 100.000đ tiền bánh', 'Đã nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, false]);
     bang('không xin quà', t.cac('cap_vi_tv').length, 0);
   });
-  await ca('đủ dấu: trang tự xin quà một lần, khách không bấm gì; xong thì mốc ghi Đã nhận', async function () {
-    var da = 0, t = await trang(null, { toi: function () { return toi(da ? hc(3, 1) : hc(3, 0, 1)); }, cap_vi_tv: function () { da = 1; return { ok: 1, moi: [{ ma: 'QGIA02' }] }; } });
-    bang('gọi một lần', t.cac('cap_vi_tv').length, 1);
-    bang('mốc', t.hc.querySelectorAll('.chip-tt').map(chu), ['Đã nhận', '3/6']);
-    bang('câu', chu(t.hc).indexOf('Còn 3 loại bánh nữa để nhận 1 Ly Giả.') >= 0, true);
+  await ca('mọi ô nằm trong bàn cờ, không ô nào đè ô nào, với 1 tới 30 ô', async function () {
+    for (var n = 1; n <= 30; n++) {
+      var t = await trang(hc(0, { can: n })), hop = /viewBox="0 0 (\d+) (\d+)"/.exec(t.hc.querySelectorAll('.hc-ve')[0].innerHTML), H = +hop[2];
+      var p = t.hc.querySelectorAll('li').map(function (x) { return [parseFloat(x.style.left) * 3.6, parseFloat(x.style.top) * H / 100]; });
+      bang('số ô ' + n, p.length, n);
+      p.forEach(function (a, i) {
+        if (!(a[0] > 34 && a[0] < 326 && a[1] > 34 && a[1] < H - 34)) throw new Error(n + ' ô: ô ' + (i + 1) + ' ra ngoài ' + a);
+        p.slice(0, i).forEach(function (b, k) { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 58) throw new Error(n + ' ô: ô ' + (i + 1) + ' đè ô ' + (k + 1)); });
+      });
+    }
   });
-  await ca('tên Le Passeport Vagabond là cụm chữ có tên đọc được, ở khối hộ chiếu và trên vé quà của hộ chiếu', async function () {
+  await ca('đủ dấu: trang tự xin quà một lần, khách không bấm gì; xong thì đi chặng mới và ghi đã nhận', async function () {
+    var da = 0, t = await trang(null, { toi: function () { return toi(da ? hc(2, { da_doi: 1 }) : hc(10)); }, cap_vi_tv: function () { da = 1; return { ok: 1, moi: [{ ma: 'QGIA02' }] }; } });
+    bang('gọi một lần', t.cac('cap_vi_tv').length, 1);
+    bang('chặng mới', [t.hc.querySelectorAll('.co').length, chu(t.hc).indexOf('Đã nhận 1 phần quà') >= 0], [2, true]);
+  });
+  await ca('hết quà: nói thẳng, không hứa tiếp, không ô nào mời đi tiếp', async function () {
+    var t = await trang(hc(4, { het: 1, da_doi: 1 })), c = chu(t.hc);
+    bang('câu', [c.indexOf('Chương trình đã phát hết quà.') >= 0, c.indexOf('nữa để nhận') < 0, t.hc.querySelectorAll('.ke').length], [true, true, 0]);
+  });
+  await ca('tên Le Passeport Vagabond là cụm chữ có tên đọc được, trên vé quà của hộ chiếu, và bìa hộ chiếu cũng có tên', async function () {
     var d = toi(hc(2)); d.vi = [{ ma: 'QGIA03', ten: 'Quà giả', hieu: 'passeport', trang_thai: 'dung_duoc', han: '30/01/2027', uu_dai: '', mon: [{ ten: 'Khăn Giả', sl: 1, anh: '' }], chon: 0 }];
     var t = await trang(null, { toi: d }), n = t.tl.body.querySelectorAll('.ten-ct').map(function (x) { return x.getAttribute('aria-label'); });
-    bang('tên', n, ['Le Passeport Vagabond', 'Le Passeport Vagabond']);
+    bang('tên', [n, t.tl.body.querySelectorAll('.hc-bia').map(function (x) { return x.alt; })], [['Le Passeport Vagabond'], ['Le Passeport Vagabond']]);
   });
   await ca('chưa có chương trình hay khách đối chứng: không có khối hộ chiếu, ví như cũ', async function () {
     var t = await trang(null);
     bang('không khối', [t.hc === undefined, t.cac('cap_vi_tv').length], [true, 0]);
   });
-  await ca('phiếu chương trình: tắt thì gọn; mở thì đủ ô, chip nhóm món, ngân sách chung chỉ một ô; hai mục không cùng mở', async function () {
+  await ca('phiếu chương trình: tắt thì gọn; mở thì đủ ô, ngân sách chung chỉ một ô; hai mục không cùng mở', async function () {
     var g = { console: console, document: domGia.taiLieuGia(), setTimeout: setTimeout, clearTimeout: clearTimeout }; g.window = g; g.h = g.money = String;
     vm.createContext(g); vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g);
-    g.posChipNut = function (t, n, b) { return '[' + (b ? '*' : '') + n + ']'; }; g.kmDm = { nhom_ban: ['Bánh lát', 'Trà'] };
+    g.posChipNut = function (t, n, b) { return '[' + (b ? '*' : '') + n + ']'; };
     bang('tắt', [/\[\*Tắt\]/.test(g.kmHtmlHc({})), /kmHcMoc|kmQrNs/.test(g.kmHtmlHc({}))], [true, false]);
-    var x = g.kmHtmlHc({ hc_che_do: 'Mo phong', hc_nhom: 'Trà', hc_moc: 0, qr_doi_chung: 0, name: 'KM1' }) + g.kmHtmlQr({ qr_che_do: 'Tat' });
-    bang('đủ ô, mỗi ô một lần', ['kmHcMoc', 'kmHcTu', 'kmQrNs', 'kmQrHan', 'kmQrDc', 'kmQrSo'].map(function (i) { return x.split('id="' + i + '"').length - 1; }), [1, 1, 1, 1, 1, 1]);
-    bang('nhóm', [/\[Bánh lát\]/.test(x), /\[\*Trà\]/.test(x)], [true, true]);
+    var x = g.kmHtmlHc({ hc_che_do: 'Mo phong', hc_moc: 0, qr_doi_chung: 0, name: 'KM1' }) + g.kmHtmlQr({ qr_che_do: 'Tat' });
+    bang('đủ ô, mỗi ô một lần', ['kmHcMoc', 'kmHcTien', 'kmHcTu', 'kmQrNs', 'kmQrHan', 'kmQrDc', 'kmQrSo'].map(function (i) { return x.split('id="' + i + '"').length - 1; }), [1, 1, 1, 1, 1, 1, 1]);
+    bang('chưa khai thì gợi ý sẵn 100.000 và 10', [/id="kmHcTien"[^>]*value="100[.]?000"/.test(x), /id="kmHcMoc"[^>]*value="10"/.test(g.kmHtmlHc({ hc_che_do: 'Mo phong' }))], [true, true]);
     bang('số 0 giữ nguyên', (x.match(/id="(kmHcMoc|kmQrDc)"[^>]*value="0"/g) || []).length, 2);
   });
   process.exit(hong ? 1 : 0);

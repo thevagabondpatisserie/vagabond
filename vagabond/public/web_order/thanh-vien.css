@@ -94,19 +94,37 @@
 .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .the-tv-ma{text-align:center;font-family:'Vagabond Sans',var(--sans);font-size:24px;letter-spacing:.24em}
 .the-tv p{text-align:center;margin-top:6px}
-.hc{border:1px solid var(--line);border-radius:24px;background:var(--card);padding:20px 16px 16px;margin-bottom:18px}
-.hc-luoi{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 10px}
-.hc-luoi li{min-width:0;text-align:center}
-.hc-hinh{display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;border:1px dashed var(--fog-2);overflow:hidden}
-.hc-hinh b{font:18px var(--qualy);color:var(--fog)}
-.hc-hinh img{width:100%;height:100%;object-fit:cover;display:block}
-.hc-luoi .co .hc-hinh{border:2px solid var(--cyan-bright)}
-.hc-luoi .co .hc-hinh b{color:var(--cyan-bright)}
-.hc-luoi .moc .hc-hinh{box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--cyan-dim)}
-.hc-luoi small{display:block;font:13px/1.35 var(--qualy);color:var(--paper);overflow-wrap:break-word}
-.hc-moc{list-style:none;margin:0 0 12px;padding:0}
-.hc-moc li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line-2);font:15px/1.4 var(--qualy)}
-.hc-moc .chip-tt{flex:none}
+.hc{margin:34px 0 10px;padding:28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hc-khoi+.hc-khoi{margin-top:36px}
+.hc-dau{display:flex;gap:26px;align-items:center;margin-bottom:26px}
+.hc-bia{display:block;flex:none;width:112px;height:auto;margin-left:6px;border-radius:3px 9px 9px 3px;transform:rotate(-5deg);box-shadow:0 0 0 1px rgba(255,255,255,.16),4px 4px 0 -1px #E9E4D6,5px 5px 0 -1px #8d8a80}
+.hc-chu{min-width:0}.hc-chu>p{margin:0 0 8px}
+.hc-chu .hc-so{font:400 44px/1 'Vagabond Sans',var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--paper)}
+.trang-dich-vu .hc-doi{color:var(--robin,#4FDBF2);font-size:14px}
+.hc-ban{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#A8D9DA}
+.hc-ban:before{content:"";position:absolute;z-index:-1;inset:-12% -40%;background:#2C8C9A;opacity:.2;-webkit-mask:url("/assets/vagabond/web_order/hoa-tiet/03-quy-dao-bat-giac.svg") center/cover no-repeat;mask:url("/assets/vagabond/web_order/hoa-tiet/03-quy-dao-bat-giac.svg") center/cover no-repeat}
+.hc-ve svg{display:block;width:100%;height:auto}
+.hc-trang-tri{position:absolute;width:12.5%;aspect-ratio:1;transform:translate(-50%,-50%);background:#111110;-webkit-mask:var(--hinh) center/contain no-repeat;mask:var(--hinh) center/contain no-repeat;--hinh:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg")}
+.hc-trang-tri.kieu1{--hinh:url("/assets/vagabond/images/ui/hoa-tiet-14f.svg")}.hc-trang-tri.kieu2{--hinh:url("/assets/vagabond/images/ui/hoa-tiet-10c.svg")}
+.hc-o{list-style:none;margin:0;padding:0}
+.hc-o li{position:absolute;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;color:#111110}
+.hc-trong{font:400 30px/1 'Vagabond Sans',var(--sans);color:rgba(17,17,16,.62)}
+.hc-o .ke .hc-trong{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#111110;color:#4FDBF2;font-size:24px}
+.trang-dich-vu .hc-di{position:absolute;transform:translate(-50%,-50%);font:400 30px/1 'Vagabond Sans',var(--sans);text-transform:uppercase;letter-spacing:.06em;color:#111110}
+.hc-dich{position:absolute;width:31%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#111110}
+.hc-dich img{width:64%;height:64%;object-fit:cover;border-radius:50%}
+.hc-dich i{width:52%;height:52%;background:#111110;-webkit-mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat;mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat}
+.trang-dich-vu .hc-dich b{font:400 22px/1 'Vagabond Sans',var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.trang-dich-vu .hc-luat{margin:16px 0 0;font-size:14px;line-height:1.55}
+.hc-con{position:relative;width:100%;aspect-ratio:1;color:var(--mau)}
+.hc-con i{position:absolute;inset:0;background:currentColor;-webkit-mask:var(--khung) center/contain no-repeat;mask:var(--khung) center/contain no-repeat}
+.hc-ghi{position:absolute;inset:0;display:grid;place-items:center;font:400 17px/1 'Vagabond Sans',var(--sans);letter-spacing:.03em}
+.khung-vom .hc-ghi,.khung-tem .hc-ghi{top:12%}
+.khung-tron{--khung:url("/assets/vagabond/web_order/ho-chieu/dau-tron.svg?v=1224")}.khung-chu-nhat{--khung:url("/assets/vagabond/web_order/ho-chieu/dau-chu-nhat.svg?v=1224")}.khung-vom{--khung:url("/assets/vagabond/web_order/ho-chieu/dau-vom.svg?v=1224")}.khung-bau-duc{--khung:url("/assets/vagabond/web_order/ho-chieu/dau-bau-duc.svg?v=1224")}.khung-tem{--khung:url("/assets/vagabond/web_order/ho-chieu/dau-tem.svg?v=1224")}.khung-bat-giac{--khung:url("/assets/vagabond/web_order/ho-chieu/dau-bat-giac.svg?v=1224")}
+.muc0{--mau:#0B6E80}.muc1{--mau:#A4522F}.muc2{--mau:#365830}.muc3{--mau:#1A1A1A}.muc4{--mau:#7A5233}
+.nghieng0{transform:rotate(-8deg)}.nghieng1{transform:rotate(5deg)}.nghieng2{transform:rotate(3deg)}.nghieng3{transform:rotate(-6deg)}.nghieng4{transform:rotate(-3deg)}.nghieng5{transform:rotate(8deg)}
+@media(min-width:900px){.hc-khoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);grid-template-rows:auto 1fr;column-gap:56px}.hc-khoi .hc-dau{flex-direction:column;align-items:flex-start;gap:32px;margin-bottom:18px}.hc-bia{width:190px}.hc-ban{grid-column:2;grid-row:1/3;align-self:start}.hc-chu .hc-so{font-size:60px}
+.hc-trong{font-size:42px}.hc-o .ke .hc-trong{width:66px;height:66px;font-size:34px}.trang-dich-vu .hc-di{font-size:42px}.trang-dich-vu .hc-dich b{font-size:30px}.hc-ghi{font-size:24px}}
 .chip-tt{font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px}
 .chip-tt.xanh{border-color:var(--cyan-dim);color:var(--cyan-bright)}.chip-tt.xam{color:var(--fog)}
 .diem-ve{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -421,7 +439,6 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .tv-club .ve.mo .chip-tt{background:transparent;color:var(--muc);border:2px solid var(--muc);border-radius:4px;transform:rotate(-7deg);text-transform:uppercase;letter-spacing:.08em}
 .ve-dung{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
 .ve-dung p{flex-basis:100%}
-@media(min-width:900px){#vi{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}#vi .hc{grid-row:span 4}}
+@media(min-width:900px){#vi{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}}
 @media(max-width:350px){.ve{--cuong:58px}.ve-anh{width:68px;height:68px}.ve-cuong b{font-size:34px}}
 .ten-ct.passeport{--ten:url("/assets/vagabond/web_order/hoa-tiet/ten-passeport.svg");aspect-ratio:238/114;width:min(100%,300px)}
-.hc-ten{margin:4px 0 14px}
