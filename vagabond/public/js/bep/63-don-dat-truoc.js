@@ -1212,6 +1212,7 @@ function sddBamChon(r) {
     return;
   }
   if (!v || !v.name) return toast('Đơn này chưa vào danh sách giao hàng. Bấm Giao nhiều đơn, chọn Cập nhật đơn trước.', 5000);
+  if (r.vd_lech) return toast('Vận đơn của đơn này chưa đổi theo đơn event. Bấm Phân công giao hàng ở đơn đó, máy cập nhật rồi chọn lại.', 6000);
   if (c.ds[v.name]) { delete c.ds[v.name]; if (!Object.keys(c.ds).length) c.ngay = ''; return; }
   if (c.de === 'gop') {
     if (v.trang_thai !== 'Chờ giao' && v.trang_thai !== 'Đang giao') return toast('Đơn ' + String(v.trang_thai || '').toLowerCase() + ' không gộp chuyến được.');
@@ -1665,7 +1666,8 @@ function sddMoSheetCt(html) {
 }
 /* Tìm vận đơn của đơn rồi mới làm tiếp. Đơn vừa lên chưa vào giao hàng thì đồng bộ ngày của đơn, đọc lại đúng dòng đó. */
 async function sddCoVd(r, lam) {
-  if (r.vdo && r.vdo.name) return lam(r.vdo);
+  /* vd_lech: lần trước vận đơn chưa đổi theo đơn event, phải đồng bộ xong mới giao, in. */
+  if (r.vdo && r.vdo.name && !r.vd_lech) return lam(r.vdo);
   var con = vgbManNay(), v = null, kqLap = null;
   busy(true);
   try {
@@ -1678,7 +1680,7 @@ async function sddCoVd(r, lam) {
   busy(false);
   if (!con()) return;
   if (!v) return toast('Đơn này chưa vào danh sách giao hàng. Kiểm ngày nhận, địa chỉ của đơn rồi bấm lại sau ít phút.', 7000);
-  r.vdo = v;
+  r.vdo = v; r.vd_lech = 0;
   /* Mở lại vận đơn từng gọi xe: chuyến cũ bên hãng còn đó, người bấm phải biết trước khi gọi xe mới. */
   if (kqLap && kqLap.nhac && !await confirmSheet('Còn chuyến xe cũ', kqLap.nhac, 'Đã rõ, làm tiếp')) return;
   if (!con()) return;

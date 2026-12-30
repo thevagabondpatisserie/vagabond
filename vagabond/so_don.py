@@ -211,7 +211,8 @@ def _doc_van_don(tu, den, ds_diem, loc=None):
 			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
 			continue
 		if d.don_event:
-			ra.append({"name": d.name, "don_event": d.don_event, "dong": _dong_vd_si(d, mon.get(d.name), "event", d.don_event)})
+			ra.append({"name": d.name, "don_event": d.don_event, "dong": _dong_vd_si(d, mon.get(d.name), "event", d.don_event),
+				"goc": d, "mon": mon.get(d.name)})
 			continue
 		tu_lay = t.hen_tu_lay(d)
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
@@ -319,16 +320,19 @@ def _doc_si(tu, den, ca_qua_han=False):
 def _doc_event(tu, den):
 	"""Đơn event, tea break, bánh công ty đã lên (Hop Dong Ban Hang có ma_event). Vận đơn đọc theo đơn, không theo khoảng
 	ngày: ngày giao của đơn event là nguồn duy nhất. Báo giá, hợp đồng chưa thành đơn thì không nằm ở đây."""
-	from vagabond import don_event as de
+	from vagabond import don_event as de, event_van_don
 
 	ra = []
 	ten = frappe.get_all(de.DT, filters={"ma_event": ["is", "set"], "ngay_su_kien": ["between", [tu, den]]}, pluck="name", limit_page_length=0)
 	vd = _doc_van_don(tu, den, [], {"don_event": ["in", ten]}) if ten else []
-	co, hom_nay = {v["don_event"] for v in vd}, nowdate()
+	co, hom_nay = {v["don_event"]: v for v in vd}, nowdate()
 	for n in ten:
 		doc = frappe.get_doc(de.DT, n)
 		ev = dict(de._tom_tat(doc, hom_nay), tao=str(doc.creation or ""))
-		ra.append(t.dong_event(ev, de._tien_don(doc), hom_nay, n in co))
+		r = t.dong_event(ev, de._tien_don(doc), hom_nay, n in co)
+		if n in co and event_van_don.lech(ev, co[n]["goc"], co[n]["mon"]):
+			r["vd_lech"] = 1
+		ra.append(r)
 	return t.gop_event(ra, vd)
 
 

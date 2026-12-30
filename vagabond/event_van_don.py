@@ -52,6 +52,14 @@ def khac(cu, moi):
 	return {k: v for k, v in moi.items() if c(k, cu.get(k)) != c(k, v)}
 
 
+def lech(ev, vd, mon):
+	"""Vận đơn còn chờ giao mà khác đơn event: lần đồng bộ trước hỏng. mon: [{ma, ten, sl}] của vận đơn. THUẦN."""
+	if not vd or vd.get("trang_thai") in ("Đã giao", HUY):
+		return 0
+	d = [(m["ma_hang"], m["ten"], float(m["so_luong"])) for m in o_mon(ev)]
+	return 1 if khac(vd, o_van_don(ev)) or d != [(m.get("ma") or "", m.get("ten") or "", float(m.get("sl") or 0)) for m in mon or []] else 0
+
+
 # ---------------------------------------------------------------- chạm hệ
 
 import frappe  # noqa: E402
@@ -86,6 +94,10 @@ def _ghi(vd, o, mon):
 		van_don._ghi_mon(vd.name, mon)
 
 
+def _nhac_xe(vd):
+	return "Đã gọi xe %s cho đơn này, đổi hoặc huỷ chuyến trên ứng dụng của hãng." % (vd.kenh or "") if vd and vd.booking_id else ""
+
+
 def dong_bo(doc, mo_lai=0):
 	"""Đưa vận đơn của MỘT đơn event về đúng đơn. Bên gọi đã khoá đơn (don_event._lay_khoa).
 	Trả câu nhắc việc người phải làm tay: xe hãng đã gọi thì máy không đổi hộ."""
@@ -97,7 +109,7 @@ def dong_bo(doc, mo_lai=0):
 	ev = don_event._tom_tat(doc, nowdate())
 	huy, mon = doc.trang_thai == don_event.t.TT_HUY, o_mon(ev)
 	moi = khac(vd, o_van_don(ev))
-	xe = "Đã gọi xe %s cho đơn này, đổi hoặc huỷ chuyến trên ứng dụng của hãng." % (vd.kenh or "") if vd.booking_id else ""
+	xe = _nhac_xe(vd)
 	if mo_lai and vd.trang_thai == HUY and not huy:
 		if vd.booking_id:
 			frappe.get_doc(VD, vd.name).add_comment("Comment", "Mở lại vận đơn, gỡ chuyến %s cũ %s." % (vd.kenh or "", vd.booking_id))
@@ -118,7 +130,7 @@ def dong_bo(doc, mo_lai=0):
 
 
 def dong_bo_kem(doc):
-	"""dong_bo chạy kèm lưu, huỷ đơn event. Hỏng thì lùi riêng phần vận đơn, đơn vẫn lưu xong; lần bấm Phân công sau làm lại."""
+	"""dong_bo chạy kèm lưu, huỷ đơn event. Hỏng thì lùi riêng phần vận đơn, đơn vẫn lưu xong; nhịp 5 phút (quet) và lần bấm Phân công sau làm lại."""
 	moc = "ev_vd_" + frappe.generate_hash(length=8)
 	frappe.db.savepoint(moc)
 	try:
@@ -130,12 +142,34 @@ def dong_bo_kem(doc):
 			raise
 		frappe.db.rollback(save_point=moc)
 		frappe.log_error(title="Đơn event: đồng bộ vận đơn %s" % doc.name, message=frappe.get_traceback())
-		return "Đơn đã lưu nhưng vận đơn chưa đổi theo. Mở đơn ở màn Đơn hàng để kiểm ngày, giờ, địa chỉ giao."
+		# Nhịp nền không nói được với ai, nên nhắc chuyến xe đã gọi ngay lúc này.
+		return ("Đơn đã lưu, vận đơn chưa đổi theo. Máy tự làm lại trong 5 phút, hoặc bấm Phân công giao hàng ở màn Đơn hàng là làm lại ngay. "
+			+ _nhac_xe(_van_don(doc.name))).strip()
+
+
+def quet(ds=None):
+	"""Nhịp 5 phút (hooks): vận đơn event còn mở thì đưa về đúng đơn, để lần đồng bộ hỏng tự lành.
+	ds: danh sách đơn event, bỏ trống là mọi vận đơn event chưa giao, chưa huỷ."""
+	from vagabond import don_event
+
+	if ds is None:
+		ds = frappe.get_all(VD, filters={"don_event": ["is", "set"], "trang_thai": ["not in", ["Đã giao", HUY]]}, pluck="don_event",
+			limit_page_length=0)
+	for ten in sorted(set(ds)):
+		try:
+			dong_bo(don_event._lay_khoa(ten))
+			frappe.db.commit()
+		except Exception as e:
+			frappe.db.rollback()
+			from vagabond.loi_csdl import chet_giao_dich
+
+			if not chet_giao_dich(e):
+				frappe.log_error(title="Đơn event: đồng bộ vận đơn %s" % ten, message=frappe.get_traceback())
 
 
 @frappe.whitelist(methods=["POST"])
 def lap(name):
-	"""Màn Đơn hàng bấm Phân công khi đơn event chưa có vận đơn (hoặc vận đơn Sales đã huỷ)."""
+	"""Màn Đơn hàng bấm Phân công khi đơn event chưa có vận đơn, vận đơn Sales đã huỷ, hoặc vận đơn chưa đổi theo đơn."""
 	from vagabond import don_event, van_don
 
 	don_event._kiem_sua()

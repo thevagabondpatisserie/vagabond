@@ -68,6 +68,29 @@ def _ca_doi():
 	la("không sinh bút toán nào", frappe.db.count("GL Entry"), gl)
 
 
+@ca("v1254 thật: đồng bộ vận đơn hỏng một lần thì đơn vẫn lưu, màn đánh dấu lệch; bấm Phân công hoặc nhịp 5 phút đưa vận đơn về đúng đơn")
+def _ca_hong_mot_lan():
+	kh = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 1254c " + frappe.generate_hash(length=6), "customer_type": "Company",
+		"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
+		"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")}).insert(ignore_permissions=True).name
+	ma, het = _item("hong"), add_days(nowdate(), 20)
+	lech = lambda: [r.get("vd_lech", 0) for r in so_don._doc_event(nowdate(), het) if r["mo"] == ten]
+	with patch.object(de, "_bao_bep", side_effect=lambda *a, **k: None):
+		ten = de.luu(_don(kh, [{"ma": ma, "sl": 10}], gia=0))["ten"]
+		vd = ev.lap(ten)["name"]
+		la("vừa lập thì khớp", lech(), [0])
+		moi = json.loads(_don(kh, [{"ma": ma, "sl": 1.5}], gia=0))
+		for lan, (noi, lam) in enumerate((("11 Đường Giả", lambda: ev.lap(ten)), ("12 Đường Giả", lambda: ev.quet([ten]))), 1):
+			moi["dia_diem"] = noi
+			with patch.object(ev, "_ghi", side_effect=RuntimeError("giả lập hỏng")):
+				b = de.luu(moi, ten=ten, ban_so=lan)
+			dung("báo vận đơn chưa đổi, nói cách làm lại", "chưa đổi theo" in b["nhac_giao"])
+			la("đơn mới đã lưu, vận đơn còn cũ, màn đánh dấu", (frappe.db.get_value(de.DT, ten, "dia_diem_giao"), frappe.db.get_value("Van Don", vd, "dia_chi") != noi, lech()), (noi, True, [1]))
+			khong_nem("làm lại", lam)
+			d = frappe.get_doc("Van Don", vd)
+			la("vận đơn đúng đơn, hết dấu", (d.dia_chi, [(m.ma_hang, flt(m.so_luong)) for m in d.mon], lech()), (noi, [(ma, 1.5)], [0]))
+
+
 @ca("v1254 thật: vận đơn đã giao thì sửa, huỷ đơn event không đổi vận đơn")
 def _ca_da_giao():
 	kh = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 1254b " + frappe.generate_hash(length=6), "customer_type": "Company",

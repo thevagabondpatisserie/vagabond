@@ -451,6 +451,13 @@ if (require.main === module) (async function () {
   evm.sheet = []; await evm.bam(evm.nut('E2')); var lan1 = evm.sheet.length;
   evm.ds[1].vdo = undefined; await evm.mo(); evm.sheet = []; await evm.bam(evm.nut('E2'));
   la('v1254 còn chuyến xe cũ thì hỏi, chưa rõ thì dừng, đã rõ thì phân công tiếp', [hoiXe, lan1, evm.sheet.length], [['Còn chuyến CX-1', 'Còn chuyến CX-1'], 0, 1]);
+  /* Đồng bộ vận đơn từng hỏng (góp ý Codex, PR 1290): bấm Phân công phải làm lại, hỏng nữa thì không mở bảng phân công. */
+  evm.g.confirmSheet = function () { return Promise.resolve(true); };
+  evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; evm.ds[1].vd_lech = 1; await evm.mo();
+  var apiLech = evm.g.api, hongLap = 1; evm.g.api = function (m, ts) { return /event_van_don\.lap/.test(m) && hongLap ? (evm.g.api.n = 1, Promise.reject(new Error('hỏng'))) : apiLech(m, ts); };
+  evm.sheet = []; await evm.bam(evm.nut('E2')); var lechHong = [evm.g.api.n, evm.sheet.length];
+  hongLap = 0; evm.ds[1].vd_lech = 0; evm.ghi(); evm.sheet = []; await evm.bam(evm.nut('E2'));
+  la('v1254 vận đơn chưa đổi theo đơn: đồng bộ lại rồi mới phân công, còn hỏng thì dừng', [lechHong, evm.ghi().slice(0, 1).map(function (x) { return x[0]; }), evm.sheet.length], [[1, 0], ['event_van_don.lap'], 1]);
   await evm.g.sddXem(evm.ds[0], evm.g.sdd.kq); await nghi();
   var shEv = evm.tl.querySelectorAll('.sh').pop();
   la('v1254 trong đơn: giá gói, đã trả, còn phải thu', ['Giá gói12.000.000 đ', 'Khách đã trả6.000.000 đ', 'Còn phải thu6.000.000 đ'].map(function (x) { return shEv.textContent.indexOf(x) >= 0; }), [true, true, true]);

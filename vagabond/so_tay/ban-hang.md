@@ -1276,6 +1276,7 @@ Từ khoá: giao đơn event, phân công event, giao tea break, vận đơn eve
 |---|---|
 | Đơn đã huỷ, không phân công giao | Lên đơn event mới |
 | Đơn chưa có nơi giao | Mở đơn event, ghi Địa điểm rồi lưu |
+| Vận đơn chưa đổi theo đơn | Bấm [[Phân công giao hàng]] để làm lại ngay, hoặc chờ 5 phút máy tự làm |
 
 **Lưu ý**
 - Lưu bản mới của đơn event thì vận đơn tự đổi theo ngày, giờ, nơi giao, món. Huỷ đơn thì vận đơn tự huỷ.
