@@ -305,3 +305,17 @@ def _ca_deu_chu():
 	mot = {"nen": 5, "muc": 9, "giai": "A."}
 	la("hai kho cộng lại", nu.gop_kho([mot, dict(mot, giai="B.")]), {"nen": 10, "muc": 18, "giai": "A. B."})
 	la("một kho chưa đủ số liệu thì cả món chưa tính được", nu.gop_kho([mot, None]), None)
+
+
+@ca("nên đặt: đếm thấy bao bì dùng ít hơn hẳn số bánh đã giao thì nói cho người đặt, không tự hạ số")
+def _ca_dung_it():
+	giao = lambda tu: 0 if tu else 100  # noqa: E731
+
+	def kho(so, dem_ban=True, lech=1):
+		return {GOC: _kho(60, (_luc(-1), so), [(_luc(-9), 160, ""), (_luc(-8), -100, "")]),
+			"Bán": _kho(100, (_luc(-lech, 15), 20) if dem_ban else None, [(_luc(-8), 100, "")])}
+	la("nhận 160, còn 110, 80, 60, giao 100", [nd.dung_it_hon(kho(x), giao) for x in (90, 60, 40)], [(50, 100.0), None, None])
+	la("kho bán chưa đếm, đếm cách xa nhau, giao còn ít", [nd.dung_it_hon(kho(90, False), giao), nd.dung_it_hon(kho(90, True, 9), giao), nd.dung_it_hon(kho(90), lambda tu: 0 if tu else 20)], [None] * 3)
+	d = {"can": 60, "co": 40, "dvt": "Cái", "het_mua": "2026-12-31", "ve": "2026-12-22", "dung_it": (50, 100)}
+	dung("câu", "Tới lần đếm mới dùng 50, trong khi bánh đã giao cần 100: có thể đặt ít hơn." in nd.cau_giai(d))
+	dung("không gửi ô thô về màn", "dung_it" not in nd._ra_man(d))

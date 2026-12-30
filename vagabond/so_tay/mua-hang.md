@@ -368,6 +368,7 @@ Hệ thống lấy số bánh còn phải bán tới hết mùa, trừ hộp đa
 - Đơn xác nhận trên Desk thì hiện câu nhắc, không chặn.
 - Chip Chưa có dự bán: Sales nhập Dự bán của bánh ở Kế hoạch mua hàng thì mới tính được.
 - Có người xin mua thì hệ thống tự mở phiếu đếm đúng mấy mã đó cho kho đang giữ. Kho đếm xong là số nên đặt đổi theo (chương Kho, mục Đếm hộp, cup bánh mùa trước khi đặt thêm).
+- Khung ghi "có thể đặt ít hơn" nghĩa là đếm thấy hộp dùng ít hơn số bánh đã giao.
 - Khung ghi "Số đang có là ước" nghĩa là có bánh giao đúng ngày đếm hoặc các kho đếm khác lúc. Đếm lại sau lần giao cuối trong ngày thì số chắc.
 
 ## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn

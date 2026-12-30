@@ -32,6 +32,8 @@ LECH_DEM_NGAY = 3
 # Đã đếm trong chừng này ngày thì có người xin thêm cũng không mở phiếu đếm mới.
 DEM_CON_MOI_NGAY = 2
 # Bánh ra khỏi tiệm trong khoảng giờ này (từ, tới). Đếm ngoài khoảng này thì biết chắc bánh trong ngày đã đi hay chưa.
+# Giao ít hơn số này thì chưa đủ để nói bao bì dùng ít hơn bánh.
+IT_NHAT_SO_SANH = 30
 GIO_GIAO = (8, 21)
 KHAC = "Khác"
 LY_DO = [
@@ -248,6 +250,23 @@ def _da_di(ban, giao_tu, du_dem, tu):
 	return da_tru + flt(giao_tu(moc[-1])), uoc
 
 
+def dung_it_hon(kho, giao_tu):
+	"""(số bao bì đã dùng thật, số đáng lẽ dùng) tới lần đếm, khi dùng ít hơn hẳn số bánh đã giao; không thì None. THUẦN.
+
+	Đếm hộp Panettone 30/12/2026 thấy nhiều bánh bán ra không kèm hộp. Chỉ nói cho người đặt biết, KHÔNG tự hạ số nên
+	đặt: phần chênh có thể do dùng hộp cũ, hạ nhầm là thiếu hộp giữa mùa. Chỉ nói khi mọi kho từng có hàng đều đã đếm."""
+	co = [o for o in (kho or {}).values() if o.get("dong") or flt(o.get("ton")) > EPS]
+	if not co or not all(o.get("dem") for o in co):
+		return None
+	moc = [o["dem"]["luc"] for o in co]
+	if (max(moc) - min(moc)).days > LECH_DEM_NGAY:
+		return None
+	nhan = sum(sl for o in co for luc, sl, loai in o["dong"] if loai in ("", "dau") and luc <= o["dem"]["luc"])
+	dung = nhan - sum(flt(o["dem"]["so"]) for o in co)
+	le_ra = flt(giao_tu(None)) - flt(giao_tu(min(moc)))
+	return (dung, le_ra) if le_ra >= IT_NHAT_SO_SANH and 0 <= dung < le_ra * 0.8 else None
+
+
 def tinh_nen_dat(can, co, dang_ve, can_sau_ve):
 	"""Số nên đặt thêm. THUẦN. Không quá phần còn dùng sau ngày hàng về: hàng về sau mùa là hàng thừa."""
 	return float(math.ceil(max(0.0, min(flt(can) - flt(co) - flt(dang_ve), flt(can_sau_ve))) - EPS)) or 0.0
@@ -277,6 +296,8 @@ def cau_giai(d):
 	ra = ", ".join(cau) + "."
 	if getdate(d["ve"]) > getdate(d["het_mua"]):
 		ra += " Đặt hôm nay thì %s mới về, đã hết mùa." % _ngay(d["ve"])
+	if d.get("dung_it"):
+		ra += " Tới lần đếm mới dùng %s, trong khi bánh đã giao cần %s: có thể đặt ít hơn." % (_n(d["dung_it"][0]), _n(d["dung_it"][1]))
 	vi = ["các kho đếm khác lúc"] if d.get("uoc") else []
 	vi += ["ngày %s có %s %s đi theo bánh, chưa rõ trước hay sau lúc đếm" % (_ngay(ng), _n(so), dvt) for ng, so in d.get("ngay_dem") or []]
 	if vi:
@@ -525,6 +546,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 		"cach": "nhip" if "nhip" in cach else "du_ban" if "du_ban" in cach else "don", "het_mua": het, "ve": ve, "dem_luc": dem_luc,
 		"dem_boi": boi[0] if boi else "", "it_nhat": flt(r.get(bao_bi.O_IT)), "nguon": lien["nguon"], "chua_biet": 0,
 		"uoc": _da_di({k: o for k, o in kho.items() if k != kho_goc}, giao_tu, bool(dem_luc), dem_luc)[1],
+		"dung_it": dung_it_hon(kho, giao_tu),
 		"ngay_dem": giao_ngay_dem(moc, lambda ng: sum((lich[b].get(ng) or {}).get("chot", 0) * moi for b, moi in banh.items()))}
 	d["nen"] = tinh_nen_dat(d["can"], co, ve_kip, sau)
 	d["giai"] = cau_giai(d)
@@ -533,7 +555,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 
 def _ra_man(d):
 	"""Bỏ các ô ngày giờ, để gửi về màn được."""
-	return dict({k: v for k, v in d.items() if k not in ("het_mua", "ve", "dem_luc", "ngay_dem")}, da_dem=1 if d.get("dem_luc") else 0)
+	return dict({k: v for k, v in d.items() if k not in ("het_mua", "ve", "dem_luc", "ngay_dem", "dung_it")}, da_dem=1 if d.get("dem_luc") else 0)
 
 
 def _doc_mon(mon):
