@@ -30,6 +30,20 @@ async function trang(h, them) {
     var c = chu(t.hc); bang('câu', ['7/10 dấu', 'Còn 3 dấu nữa để nhận 1 Bánh Giả.', 'Mỗi 100.000đ tiền bánh', 'Đã nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, false]);
     bang('không xin quà', t.cac('cap_vi_tv').length, 0);
   });
+  await ca('13 hình hộ chiếu: Marketing thay được ở trình biên tập; để trống hay ảnh lạ thì về hình có sẵn', async function () {
+    var m = (await import('../../../public/web_vue/banh/du-lieu.js')).ANH_O_MAC_DINH, khoa = Object.keys(m).filter(function (k) { return /^anh_hc_/.test(k); }).sort();
+    var KHOA = ['anh_hc_bia'].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return 'anh_hc_hanh_tinh_' + i; }), 'anh_hc_sao', 'anh_hc_troi');
+    bang('đủ ô', khoa, KHOA);
+    var dang = async function (nhan) {
+      var t = await trang(hc(10), { __nhan: nhan }), nen = function (c) { return String(t.hc.querySelectorAll(c)[0].style.backgroundImage).replace(/^url\("|"\)$/g, ''); };
+      return [t.hc.querySelectorAll('.hc-bia')[0].src].concat(t.hc.querySelectorAll('li').map(function (o) { return o.querySelectorAll('img')[0]; }).map(function (a) { return a.src; }), nen('.hc-dich'), nen('.hc-ban'));
+    };
+    var san = KHOA.map(function (k) { return m[k]; }), moi = {}, la = {};
+    KHOA.forEach(function (k, i) { moi[k] = '/files/hc-' + i + '.webp'; la[k] = i % 2 ? '/files/a.png") , url("x' : 'https://evil.example/a.png'; });
+    bang('có sẵn, trùng bảng của trình biên tập', await dang({}), san);
+    bang('đã thay', await dang(moi), KHOA.map(function (k) { return moi[k]; }));
+    bang('ảnh lạ', await dang(la), san);
+  });
   await ca('mọi hành tinh nằm trong bản đồ, không đè nhau, không đè ngôi sao đích, với 1 tới 30 dấu', async function () {
     for (var n = 1; n <= 30; n++) {
       var t = await trang(hc(0, { can: n })), hop = /viewBox="0 0 (\d+) (\d+)"/.exec(t.hc.querySelectorAll('.hc-ve')[0].innerHTML), H = +hop[2];

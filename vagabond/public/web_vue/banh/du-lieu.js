@@ -180,7 +180,10 @@ export const ANH_O_MAC_DINH = Object.fromEntries([
   ...NUMS.map(x => [x.ka, x.img]), ...ADDONS.map(x => [x.ka, x.img]),
   [THIEP_EP_KIM.ka, THIEP_EP_KIM.img], ['anh_co_mau', ANH_CO], ['anh_thiep_nho', ''],
   /* v769 (#704): hai ảnh phần mở đầu trang Bánh sỉ (si/app.js ANH_SI); chưa tải thì không có khối ảnh. */
-  ['anh_si_croissant', ''], ['anh_si_mat_cat', '']
+  ['anh_si_croissant', ''], ['anh_si_mat_cat', ''],
+  /* v1224 (#760): Hộ chiếu bánh ở trang Thành viên (thanh-vien.js anhO). */
+  ...['bia', 'troi', 'sao'].map(x => ['anh_hc_' + x, '/assets/vagabond/web_order/ho-chieu/' + x + '.webp?v=1224']),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['anh_hc_hanh_tinh_' + i, '/assets/vagabond/web_order/ho-chieu/hanh-tinh-' + i + '.webp?v=1224'])
 ]);
 /* v681 (BẢN 2 mục 2.7): logo cách thanh toán là tệp trong repo, không gọi link ngoài
    lúc chạy. Visa, Mastercard, JCB: payrexx/payment-logos (CC0). Napas, VietQR: logo chính

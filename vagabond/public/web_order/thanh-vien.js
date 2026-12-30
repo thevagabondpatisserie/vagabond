@@ -8,6 +8,8 @@
   if (window.vgbChuSanSang) await window.vgbChuSanSang;
   const tim = id => document.getElementById(id);
   const C = (k, md, thay) => chuWeb(k, md, thay);
+  /* Ảnh trang trí Marketing thay ở trình biên tập (thẻ Trang và chữ, nhóm Ảnh trên trang). Cùng luật với anhWeb của trang đặt bánh. */
+  const anhO = (k, md) => { const v = C(k, ''); return /^\/files\/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:png|jpe?g|webp)$/.test(v) ? v : md; };
   const thamSo = (function () {
     try { return new URLSearchParams((typeof location !== 'undefined' && location.search) || ''); }
     catch (e) { return { get: () => '' }; }
@@ -229,6 +231,7 @@
     const dat = (e, x, y) => { e.style.left = (x / H.rong * 100).toFixed(2) + '%'; e.style.top = (y / H.cao * 100).toFixed(2) + '%'; return e; };
     const vong = (rx, ry, mo) => '<ellipse cx="' + H.sao[0] + '" cy="' + H.sao[1] + '" rx="' + rx + '" ry="' + ry + '" opacity="' + mo + '"/>';
     ve.setAttribute('aria-hidden', 'true');
+    ban.style.backgroundImage = 'url("' + anhO('anh_hc_troi', ANH_HC + 'troi.webp?v=1224') + '")';
     let quy = ''; for (let r = 62; r < 500; r += 46) if (!H.cung.some(c => Math.abs(c[0] - r) < 20)) quy += vong(r, 300 - 1.1 * (246 - r), .22);
     ve.innerHTML = '<svg viewBox="0 0 ' + H.rong + ' ' + H.cao + '" fill="none"><g stroke="#F7F2CE" stroke-width="1">' + quy + H.cung.map(c => vong(c[0], c[1], .5)).join('') + '</g>'
       + '<path d="' + H.con(d.co) + '" stroke="#F7F2CE" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>' + (d.co ? '<path d="' + H.doan(d.co) + '" stroke="#EE6A2B" stroke-width="3.5" stroke-linecap="round"/>' : '') + '</svg>';
@@ -236,12 +239,13 @@
       const co = i < d.co, li = dat(tao('li', '', co ? 'co' : i === d.co && !het ? 'ke' : ''), H.o[i][0], H.o[i][1]);
       li.style.width = (H.co / H.rong * 100).toFixed(2) + '%';
       if (co) {
-        const a = tao('img'); a.src = ANH_HC + 'hanh-tinh-' + i % 10 + '.webp?v=1224'; a.alt = ''; a.width = a.height = 176;
+        const a = tao('img'); a.src = anhO('anh_hc_hanh_tinh_' + i % 10, ANH_HC + 'hanh-tinh-' + i % 10 + '.webp?v=1224'); a.alt = ''; a.width = a.height = 176;
         li.append(a, tao('time', String(d.ngay[i] || '').slice(0, 5)));
       } else li.append(tao('span', String(i + 1), 'hc-trong'));
       ds.append(li);
     }
     const dich = dat(tao('div', '', 'hc-dich'), H.sao[0], H.sao[1]);
+    dich.style.backgroundImage = 'url("' + anhO('anh_hc_sao', ANH_HC + 'sao.webp?v=1224') + '")';
     if (/^\/(files|assets)\//.test(d.anh || '')) { const a = tao('img'); a.src = d.anh; a.alt = ''; dich.append(a); } else dich.append(tao('i'));
     dich.append(tao('b', C('tv1219_qua', 'Quà')));
     ban.append(ve, ds, dich);
@@ -255,7 +259,7 @@
     h.duong.forEach((d, i) => {
       const qua = String(d.qua || '').replace(/(^|, )(\d+) /g, '$1$2\u00a0');
       const dau = tao('div', '', 'hc-dau'), chu = tao('div', '', 'hc-chu'), khoi = tao('div', '', 'hc-khoi');
-      if (!i) { const hinh = tao('img', '', 'hc-bia'); hinh.src = '/assets/vagabond/web_order/ho-chieu/bia.webp?v=1224'; hinh.alt = 'Le Passeport Vagabond'; hinh.width = 720; hinh.height = 1000; dau.append(hinh); }
+      if (!i) { const hinh = tao('img', '', 'hc-bia'); hinh.src = anhO('anh_hc_bia', ANH_HC + 'bia.webp?v=1224'); hinh.alt = 'Le Passeport Vagabond'; hinh.width = 720; hinh.height = 1000; dau.append(hinh); }
       const con = d.can - d.co;
       chu.append(tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'), tao('p', C('tv1224_so_dau', '{co}/{can} dấu', { co: d.co, can: d.can }), 'hc-so'),
         tao('p', con <= 0 ? (d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : C('tv1219_du', 'Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví.', { can: d.can, qua }))

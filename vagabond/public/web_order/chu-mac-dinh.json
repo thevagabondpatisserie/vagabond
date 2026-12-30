@@ -10371,6 +10371,84 @@
     "mac_dinh": "",
     "anh": true
   },
+  "anh_hc_bia": {
+    "ten": "Hộ chiếu bánh: bìa hộ chiếu (ảnh dọc 720 x 1000, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_troi": {
+    "ten": "Hộ chiếu bánh: nền trời sao sau các hành tinh. Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_sao": {
+    "ten": "Hộ chiếu bánh: ngôi sao ở đích, nơi ghi phần quà (ảnh vuông, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_0": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 1 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_1": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 2 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_2": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 3 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_3": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 4 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_4": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 5 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_5": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 6 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_6": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 7 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_7": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 8 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_8": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 9 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_9": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 10 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
   "bsi769_anh_1": {
     "ten": "Bánh sỉ: Chú thích dưới ảnh croissant",
     "nhom": "banh_si",

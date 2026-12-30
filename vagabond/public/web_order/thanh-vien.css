@@ -105,7 +105,7 @@
 .hc-chu{min-width:0}.hc-chu>p{margin:0 0 8px}
 .hc-chu .hc-so{font:400 44px/1 'Vagabond Sans',var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--paper)}
 .trang-dich-vu .hc-doi{color:var(--robin,#4FDBF2);font-size:14px}
-.hc-ban{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:url("/assets/vagabond/web_order/ho-chieu/troi.webp?v=1224") center/cover #0E4A5A}
+.hc-ban{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:center/cover #0E4A5A}
 .hc-ve svg{display:block;width:100%;height:auto}
 .hc-o{list-style:none;margin:0;padding:0}
 .hc-o li{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;color:#F7F2CE}
@@ -115,7 +115,7 @@
 .hc-trong{display:grid;place-items:center;width:74%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(247,242,206,.75);background:#0E4A5A;font:400 24px/1 'Vagabond Sans',var(--sans)}
 .hc-ban.day .hc-trong{width:92%;font-size:17px}
 .hc-o .ke .hc-trong{border-color:#4FDBF2;background:#4FDBF2;color:#0B2B38;box-shadow:0 0 0 5px #0E4A5A,0 0 0 6.5px #4FDBF2}
-.hc-dich{position:absolute;width:33%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:url("/assets/vagabond/web_order/ho-chieu/sao.webp?v=1224") center/100% no-repeat}
+.hc-dich{position:absolute;width:33%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:center/100% no-repeat}
 .hc-dich img{width:62%;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 3px #F7F2CE}
 .hc-dich i{width:62%;aspect-ratio:1;border-radius:50%;background:#F7F2CE;position:relative}
 .hc-dich i:before{content:"";position:absolute;inset:12%;background:#0B2B38;-webkit-mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat;mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat}
