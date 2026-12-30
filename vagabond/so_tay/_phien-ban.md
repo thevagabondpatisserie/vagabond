@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1232
+- Tin việc Marketing báo qua app, không vào nhóm Zalo
+Sửa: Tin bài đăng, bánh chờ ảnh, ưu đãi Zalo báo thẳng điện thoại từng người Marketing, không đổ vào nhóm Zalo Sales & Marketing nữa. | Tin việc Marketing báo qua app, không vào nhóm Zalo
+Việc Marketing: Bật thông báo của app trên điện thoại. Lỡ tin thì bấm chuông ở trang chủ để xem lại. | Tin việc Marketing báo qua app, không vào nhóm Zalo
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 

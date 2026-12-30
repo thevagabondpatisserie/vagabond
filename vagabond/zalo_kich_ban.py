@@ -1976,12 +1976,13 @@ def _gui_mot(c, row):
 def _bao_mau_loi(kb, c, cau):
 	"""Báo Marketing: tin của kịch bản bị Zalo từ chối vì dữ liệu không khớp
 	mẫu. Một lần mỗi ngày mỗi kịch bản; lỗi gửi báo không làm hỏng lượt."""
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	try:
 		kenh_zalo.bao_hoac_ghi_loi("canh_bao", "ban_hang", "Tin Zalo cho khách đang dừng: " + cat(kb["ten"], 60),
 			["Mẫu %s: %s" % (c.get("ma_mau") or "", cau), "Tin để chờ, không mất. Báo kỹ thuật sửa, hoặc đổi mẫu đúng ở màn Tin Zalo tự động."],
-			khoa="zalo_mau_loi:%s:%s" % (kb["ma"], _bay_gio().date().isoformat()), ma_tin="mkt_zalo_mau_loi")
+			khoa="zalo_mau_loi:%s:%s" % (kb["ma"], _bay_gio().date().isoformat()), ma_tin="mkt_zalo_mau_loi",
+			nguoi_giu=nguoi_giu.nhom_marketing())
 		frappe.db.commit()
 	except Exception:
 		frappe.log_error(title="Vagabond: báo lỗi mẫu tin Zalo", message=frappe.get_traceback())
@@ -2265,8 +2266,8 @@ def _so_bao_cao_tuan(luc):
 
 
 def bao_cao_tuan():
-	"""Nhịp thứ Hai 09:07: gửi nhóm Marketing (mã tin mkt_bao_cao_uu_dai)."""
-	from vagabond import kenh_zalo
+	"""Nhịp thứ Hai 09:07: gửi từng người Marketing (mã tin mkt_bao_cao_uu_dai)."""
+	from vagabond import kenh_zalo, nguoi_giu
 
 	luc = _bay_gio()
 	try:
@@ -2275,7 +2276,8 @@ def bao_cao_tuan():
 		frappe.log_error(title="Vagabond: báo cáo ưu đãi Zalo tuần", message=frappe.get_traceback())
 		return None
 	kenh_zalo.bao_hoac_ghi_loi("ban_tin", "ban_hang", "Báo cáo ưu đãi Zalo tuần %s" % ngay_vn(luc.date()),
-		khoa="bao_cao_uu_dai:%s" % luc.date().isoformat(), ma_tin="mkt_bao_cao_uu_dai", noi_dung=tin)
+		khoa="bao_cao_uu_dai:%s" % luc.date().isoformat(), ma_tin="mkt_bao_cao_uu_dai", noi_dung=tin,
+		nguoi_giu=nguoi_giu.nhom_marketing())
 	frappe.db.commit()
 	return tin
 
