@@ -1834,6 +1834,7 @@ Từ khoá: chữ cam, không tích sẵn, giấy ghi khác, cái hỏng, ô Hu�
 **Lưu ý**
 - Bếp gửi lại Sổ lệnh cùng ngày thì tờ sau thay tờ trước, không cộng hai lần.
 - Phiếu cân mẻ chỉ hiện ở bảng hôm nay, lấy giấy hôm nay và hôm qua. Mỗi ảnh chỉ cộng một lần.
+- Hai phiếu cùng bánh khác số thì không tích sẵn. Bếp sửa phiếu gửi lại thì chỉ tích phiếu sau, hai mẻ khác nhau thì tích cả hai.
 - Cái hỏng trên Sổ lệnh tính vào Bếp làm và sang ô Huỷ. Ô Huỷ đang có số thì hệ thống không cộng thêm, xem lại rồi sửa tay.
 - Tên khớp nhiều bánh hoặc thiếu cỡ thì không tích sẵn. Ghi đủ tên và cỡ trên giấy thì khỏi phải chọn lại.
 - Bếp vừa đếm lại tủ thì phiếu đang xem không cộng nữa. Mở lại để xem số mới.
@@ -2582,15 +2583,16 @@ Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm 
 - Có điền chữ gọi quà trên web thì hết quà web tự bỏ câu đó.
 
 ## Quà tặng kèm đơn trên hoá đơn và sổ kho
-Từ khoá: hoá đơn có quà tặng, dòng 0 đồng, chi phí biếu tặng, hạch toán quà tặng, trừ kho quà, 64181
+Từ khoá: hoá đơn có quà tặng, dòng 0 đồng, giá vốn quà tặng, hạch toán quà tặng, trừ kho quà, 632, 64181
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán | Hoá đơn bán | Chỉ xem |
 
 - Món quà nằm trên hoá đơn bán với giá 0 đ, giữ nguyên dòng này khi ghi sổ.
-- Ghi sổ thì kho trừ món quà, giá mua vào [[Tài khoản chi phí biếu tặng]] trong Cài đặt. Món bán vẫn vào 632.
-- Chưa khai tài khoản này thì giá món quà vào 632.
+- Ghi sổ thì kho trừ món quà, giá mua vào giá vốn 632 cùng món bán, vì khách phải mua mới có quà.
+- Đơn Hàng tặng, khách không mua gì, thì khác: giá mua vào [[Tài khoản chi phí biếu tặng]] trong Cài đặt.
+- Hoá đơn đã ghi sổ trước đây giữ nguyên tài khoản cũ.
 - Đơn cũ bên Pancake đang giữ lượt: món quà tự có trên vận đơn và hoá đơn. Sales đã tự thêm quà vào đơn thì chỉ thêm phần còn thiếu.
 
 ## Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận

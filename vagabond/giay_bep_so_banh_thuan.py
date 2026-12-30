@@ -321,6 +321,31 @@ def khoa_dong(x):
 	return "|".join((x["o"], x["ma"], x["khoa"] if x["o"] == "btp" else ""))
 
 
+def nhac_trung(btp, x):
+	"""Phiếu cân mẻ của cùng bánh trên ảnh khác: y hệt thì nhắc phiếu sau; khác số thì nhắc cả hai phiếu, vì bếp có thể đã sửa số rồi gửi lại."""
+	for y in btp:
+		if y["ma"] != x["ma"] or y["khoa"] == x["khoa"] or (y["ngay"] and x["ngay"] and y["ngay"] != x["ngay"]):
+			continue
+		if y["so"] == x["so"]:
+			cau = [(x, "Giống phiếu gửi trước, có thể là cùng một phiếu")]
+		else:
+			cau = [(x, "%s ghi %d. Phiếu sửa lại thì %s, hai mẻ khác nhau thì cộng cả hai" % (
+					"Phiếu trước đã cộng," if y.get("xong") else "Phiếu gửi trước", y["so"], "Bếp sửa tay ô BTP sẵn, đừng cộng thêm" if y.get("xong") else "chỉ tích phiếu này")),
+				(y, "Phiếu gửi sau ghi %d. Phiếu sửa lại thì chỉ tích phiếu sau" % x["so"])]
+		for z, c in cau:
+			if c not in z["nhac"]:
+				z["nhac"] = z["nhac"] + [c]
+
+
+def nhac_trung_trong_luot(dong):
+	"""Ảnh chụp tay trong một lượt không qua gop_giay, nên nhắc phiếu trùng tại đây."""
+	btp = []
+	for x in dong:
+		if x["o"] == "btp":
+			nhac_trung(btp, x)
+			btp.append(x)
+
+
 def gop_giay(cac, ngay, nay):
 	"""Gộp các lượt đã đọc (cũ trước) thành dòng cho bảng `ngay`, cùng khuôn với ghep(), mỗi dòng thêm `phieu` và `anh`.
 
@@ -350,9 +375,9 @@ def gop_giay(cac, ngay, nay):
 						xong = True
 				sx[x["ma"]] = dict(x, xong=xong)
 			elif ngay == nay and (nay - r["luc"]).days <= 1:
-				if any((y["ma"], y["so"], y["ngay"]) == (x["ma"], x["so"], x["ngay"]) and y["khoa"] != x["khoa"] for y in btp):
-					x["nhac"] = x["nhac"] + ["Giống phiếu gửi trước, có thể là cùng một phiếu"]
-				btp.append(dict(x, xong=xong))
+				x = dict(x, xong=xong)
+				nhac_trung(btp, x)
+				btp.append(x)
 	return {"dong": [x for x in list(sx.values()) + btp if not x.pop("xong")], "la": la[:20], "hong": hong, "khac": 0}
 
 

@@ -446,7 +446,7 @@ def tinh_mua(cac_ma, bo_qua_don=None, hom_nay=None):
 	"""{mã: kết quả} cho các mã bao bì gắn với bánh mùa; mã khác không có trong kết quả.
 
 	Mã đọc tên thấy là của mùa đang chạy mà chưa biết dùng cho bánh nào thì {"chua_biet": 1}: không đoán số."""
-	from vagabond import bao_bi, don_mua_cho
+	from vagabond import bao_bi, don_mua_cho, ton_toi_thieu
 	from vagabond.kho_san_xuat import KHO_GOC
 
 	cac_ma = sorted({str(m).strip() for m in cac_ma or [] if str(m or "").strip()})
@@ -497,6 +497,9 @@ def tinh_mua(cac_ma, bo_qua_don=None, hom_nay=None):
 	du_ban = {(d.parent, d.ma_hang): cint(d.du_ban) for d in dong if d.ma_hang and (d.du_ban_luc or cint(d.du_ban) > 0)}
 	lam = bao_bi.lich_giao(can_tinh)
 	don_mo = don_mua_cho.don_mo_theo_mon(can_tinh, bo_qua_don)
+	# Đơn mua còn nháp cũng là đã đặt, đếm cùng phép với hàng quanh năm (nen_dat_deu).
+	for x in ton_toi_thieu.dong_don_nhap(can_tinh, bo_qua_don):
+		don_mo.setdefault(x.ma, []).append({"con_lai": flt(x.sl), "hen": x.hen})
 	for m in can_tinh:
 		ra[m] = _mot_ma(item[m], lien[m], kho[m], giao, hop, dong, theo_ten, du_ban, lam.get(m) or {}, don_mo.get(m) or [], hom_nay, KHO_GOC)
 	return ra
