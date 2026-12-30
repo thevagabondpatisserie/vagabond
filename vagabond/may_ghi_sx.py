@@ -43,6 +43,7 @@ import math
 
 O_TU = "vgb_may_ghi_sx_tu"
 O_MAY = "vgb_may_ghi_sx"
+O_DUNG_QUAY = "vgb_dung_chuyen_quay"
 NHIP = "may_ghi_sx"
 KHOA = "vgb_may_ghi_sx"
 CO = "vgb_dang_may_ghi_sx"
@@ -300,6 +301,9 @@ TRUONG_MOI = {
 			description=("Mỗi đêm máy ghi lệnh sản xuất cho bánh đã bán từ ngày này theo số bán và Kiểm bánh, trừ nguyên "
 				"liệu ở kho bếp theo công thức rồi trừ kho cho hoá đơn. Hoá đơn trước ngày này chỉ trừ bù khi bấm tay. "
 				"Để trống là tắt.")),
+		dict(fieldname=O_DUNG_QUAY, label="Dừng tự chuyển nguyên liệu về quầy", fieldtype="Check", insert_after=O_TU,
+			description=("Tích để dừng riêng phần máy chuyển nguyên liệu món pha về kho quầy District 1 mỗi đêm. "
+				"Máy vẫn ghi sản xuất cho bếp như thường.")),
 	],
 	"Stock Entry": [
 		dict(fieldname=O_MAY, label="Máy tự ghi mỗi đêm", fieldtype="Check", read_only=1, no_copy=1,

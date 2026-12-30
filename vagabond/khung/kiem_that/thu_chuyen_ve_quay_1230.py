@@ -209,6 +209,58 @@ def _diem_chua_duyet():
 	la("không chuyển gì", (kq["quay"], _ton(w.cacao, w.tong), _ton(w.kem, w.lab), hd.vgb_chua_tru_kho), ({"phieu": [], "chua": {}}, 1000.0, 50.0, 1))
 
 
+def _dung_quay(viec):
+	"""Chạy `viec` khi ô Dừng tự chuyển nguyên liệu về quầy đang tích, rồi trả ô về như cũ."""
+	cu = hk._moc(M.O_DUNG_QUAY)
+	try:
+		_bat(M.O_DUNG_QUAY, 1)
+		return viec()
+	finally:
+		frappe.db.set_single_value("Vagabond Settings", M.O_DUNG_QUAY, int(cu or 0))
+		frappe.clear_document_cache("Vagabond Settings")
+
+
+@ca("v1230 CỔNG CHẶN tích ô Dừng tự chuyển nguyên liệu về quầy: quầy không có phiếu chuyển nào, hoá đơn chờ như cũ; bỏ tích thì đêm sau chuyển, trừ đủ")
+@_sach
+def _dung_rieng_quay():
+	w = _quan()
+	hd = _ban(w, 2)
+	kq = _dung_quay(lambda: _dem(w, hd))
+	la("không chuyển gì", (kq["quay"], _phieu_chuyen(w.cacao), _phieu_chuyen(w.kem), _ton(w.cacao, w.tong), hd.vgb_chua_tru_kho),
+		({"phieu": [], "chua": {}}, [], [], 1000.0, 1))
+	kq = _dem(w, hd)
+	la("bỏ tích thì chuyển", (len(kq["quay"]["phieu"]), hd.vgb_chua_tru_kho, _ton(w.cacao, w.tong)), (2, 0, 700.0))
+
+
+@ca("v1230 tích ô Dừng tự chuyển nguyên liệu về quầy: bếp vẫn ghi đủ hai bánh, vẫn lấy một chai từ Kho tổng")
+@_sach_may
+def _dung_quay_bep_van_chay():
+	from vagabond.khung.kiem_that.thu_tu_chuyen_nvl_1170 import _dem_bu
+	w, hd = _bep_hom_qua()
+	kq = _dung_quay(lambda: _dem_bu(w, hd, tong=w.tong))
+	la("ghi đủ 2: %r" % kq.get("chua"), kq.get("da"), {(w.tp, w.kho_tp): 2.0})
+	la("Kho tổng đi một chai", (_ton(w.nvl, w.tong), _ton(w.nvl, w.bep)), (701.0, 40.0))
+
+
+@ca("v1230 CỔNG CHẶN bill quầy trước ngày trừ theo công thức: máy ghi cho bếp bật sớm hơn cũng không chuyển cho bill đó, chỉ chuyển cho bill từ ngày bật")
+@_sach
+def _truoc_ngay_bat():
+	w = _quan()
+	qua = add_days(today(), -1)
+	_bat(hk.O_BAN_TU, add_days(today(), -5))
+	cu = _hoa_don(w.ct, w.ly, 5)
+	cu.update({"set_posting_time": 1, "posting_date": qua, "due_date": qua, "posting_time": "10:00:00"})
+	cu.save()
+	cu = _ghi_so(cu)
+	hd = _ban(w, 2)
+	_bat(M.O_TU, add_days(today(), -5))
+	with patch.object(T, "DIEM_DUOC_CHUYEN", ("SALES",)), patch.object(ksx, "KHO_GOC", w.tong), patch.object(T, "_kho_nguon", lambda: [w.tong, w.lab]):
+		kq = M.chay(chi_hd=[cu.name, hd.name], dem={}, commit=False)
+	hd.reload()
+	la("chỉ kem của 2 ly hôm nay", (_ton(w.kem, w.lab), kq["quay"]["chua"], hd.vgb_chua_tru_kho), (44.0, {}, 0))
+	la("bill hôm qua không có phiếu trừ", _bu(cu.name), [])
+
+
 def _bep_hom_qua():
 	"""Bếp còn 400, thiếu 260 cho hai bánh bán hôm qua 10:00; Kho tổng 1000 (chai 300) đếm lúc 18:00 cùng ngày."""
 	from vagabond.khung.kiem_that.thu_may_ghi_sx_1134 import _dung

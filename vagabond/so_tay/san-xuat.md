@@ -410,6 +410,7 @@ Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1,
 - Để hôm sau mới lập phiếu điều chuyển là trừ kho hai lần.
 - Món Kho tổng chưa khai Đơn vị mua là chai, hộp thì hệ thống không tự chuyển.
 - Đếm kho quầy hay Kho tổng lúc nào cũng được, số đếm giữ nguyên.
+- Cần dừng riêng việc này: kế toán tích ô "Dừng tự chuyển nguyên liệu về quầy" ở Vagabond Settings, phần ghi sản xuất của bếp vẫn chạy.
 - Báo "đã kiểm kê khớp sổ sau lúc lấy hàng": kế toán xem quầy hay bếp lấy hàng ở kho nào rồi lập phiếu điều chuyển từ kho đó.
 
 ## Vì sao không hoàn tất được lệnh sản xuất

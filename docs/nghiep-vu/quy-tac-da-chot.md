@@ -733,6 +733,7 @@
 - Lượt 23:35, sau khi các bếp lấy xong: phần nguyên liệu theo công thức mà hoá đơn từ ngày bật còn chờ trừ thì chuyển về kho quầy, thứ tự Kho tổng (nguyên chai, nguyên hộp), Lab, bếp. Món nào có thì chuyển món đó. Một nguồn `tu_chuyen_nvl.chuyen_ve_quay`.
 - Quầy đã kiểm kê sau lúc bán: không chuyển, không trừ, số đếm đã gồm. Kho xuất đã kiểm kê sau lúc bán: phiếu ghi trước lần đếm để số đếm giữ nguyên.
 - Chỉ kho quầy District 1 (`tu_chuyen_nvl.DIEM_DUOC_CHUYEN`). Thêm điểm bán khác phải hỏi anh Việt.
+- Chỉ bill từ ngày ở ô "Trừ nguyên liệu theo công thức từ ngày": bill trước ngày đó không có phần nguyên liệu nên không sinh phiếu. Dừng riêng phần quầy: tích ô "Dừng tự chuyển nguyên liệu về quầy", bếp vẫn chạy. Xoá ngày máy ghi sản xuất là dừng cả hai.
 - Kho xuất đếm KHỚP sổ sau lúc bán: hàng đã dùng không phải lấy từ sổ kho đó, máy không chuyển từ kho đó mà tìm kho khác, hết kho thì chờ và nêu lý do.
 - Hai luật kiểm kê trên áp như nhau cho phần chuyển cho bếp: một phép `tu_chuyen_nvl.chia_theo_dem`, đọc lần đếm qua `_dem_kho_xuat`.
 - Hoá đơn không bao giờ bị chặn. Bánh thành phẩm không đi đường này.

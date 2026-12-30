@@ -357,7 +357,11 @@ def chuyen_ve_quay(doc_hd, ghi_chu="", commit=True):
 	from vagabond import kho_san_xuat as ksx
 	from vagabond.lo_hang import lui_diem_luu
 	from vagabond.loi_csdl import chet_giao_dich
+	from vagabond import hach_toan_kho as hk
+	from vagabond.may_ghi_sx import O_DUNG_QUAY
 	kq = {"phieu": [], "hd": set(), "chua": {}}
+	if flt(hk._moc(O_DUNG_QUAY)):
+		return kq
 	nguon = _kho_nguon()
 	khoa = set(_can_cua_quay(doc_hd()))
 	if not khoa or not nguon:
