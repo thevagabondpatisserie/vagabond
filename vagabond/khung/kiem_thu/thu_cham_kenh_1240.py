@@ -296,6 +296,22 @@ def _so():
 	la("số chưa biết không tính", S.kenh_manh(bai("fb", [10] * 5) + bai("ig", [20] * 4 + [-1])), None)
 
 
+@ca("v1250 khách xoá bình luận cuối (Codex PR 1284): bài còn 0 bình luận mà app còn giữ lời khách thì lượt đầy đủ vẫn đọc lại; hết lời giữ thì thôi")
+def _xoa_binh_luan_cuoi():
+	def doc(du, con, dem):
+		ra = []
+		with um.patch.object(M, "nguon", lambda *a: {"tok": "T", "id": "1", "ten": ""}), um.patch.object(B, "_bai", lambda *a: [{"ma": "M1", "chu": "", "link": "", "luc": "2026-12-20 08:00:00", "so": 0}]), \
+				um.patch.object(B, "_doc_bl", lambda *a: []), um.patch.object(B, "_ghi_bai", lambda k, b, *a: ra.append(b["ma"])), um.patch.object(B, "now_datetime", lambda: NAY), \
+				um.patch.object(B, "add_to_date", lambda *a, **k: NAY), um.patch.object(frappe, "db", um.MagicMock()), \
+				um.patch.object(frappe, "get_all", lambda dt, filters=None, **k: con if isinstance(filters.get("trang_thai"), list) else []):
+			B._quet_kenh("fb", dem, du, NAY)
+		return ra
+	la("lượt đầy đủ, còn lời khách", doc(True, ["M1"], {"M1": 0}), ["M1"])
+	la("lượt đầy đủ, không còn gì để đối chiếu", doc(True, [], {"M1": 0}), [])
+	la("lượt 15 phút không gọi thêm", doc(False, ["M1"], {"M1": 0}), [])
+	la("vừa xoá xong, số vừa đổi", doc(False, [], {"M1": 1}), ["M1"])
+
+
 @ca("v1250 số của bài (Codex PR 1284): chưa đo được lần nào thì là chưa biết, không phải 0; đo được rồi mà lần sau hỏng thì giữ số cũ")
 def _chua_do_duoc():
 	def hong(*a, **k):

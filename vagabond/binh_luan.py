@@ -170,10 +170,12 @@ def _quet_kenh(kenh, dem, du, bay_gio, chi=None):
 
 	hong = ""
 	dang = set(frappe.get_all(DT, filters=dict(_loc_ca(chi), kenh=kenh, trang_thai=T.DANG), pluck="ma_bai", limit_page_length=0))
+	# Khách xoá bình luận cuối thì kênh báo 0: lượt đầy đủ vẫn đọc lại bài còn dòng chưa gỡ, kẻo giữ mãi lời khách đã xoá.
+	con = set(frappe.get_all(DT, filters=dict(_loc_ca(chi), kenh=kenh, trang_thai=["!=", T.GO]), pluck="ma_bai", limit_page_length=0)) if du else set()
 	moi, gan = {}, str(add_to_date(bay_gio, days=-NGAY_TH))[:19]
 	for b in _bai(kenh, tk, bay_gio):
 		can = du or b["ma"] in dang or (b["luc"] >= gan if b["so"] is None else dem.get(b["ma"]) != b["so"])
-		if can and (b["so"] is None or b["so"] or dem.get(b["ma"])):
+		if can and (b["so"] is None or b["so"] or dem.get(b["ma"]) or b["ma"] in con):
 			luc = now_datetime()
 			try:
 				_ghi_bai(kenh, b, _doc_bl(kenh, tk, b), luc)

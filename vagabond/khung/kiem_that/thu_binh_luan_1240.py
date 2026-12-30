@@ -115,6 +115,13 @@ def _():
 		frappe.db.set_value(B.DT, d[c[1]].name, "luc", add_to_date(now_datetime(), days=-T.NGAY_GIU - 1), update_modified=False)
 		B._don(now_datetime(), [x.name for x in d.values()])
 		la("quá 90 ngày thì bỏ lời khách, dòng khác giữ", (t.dong()[c[1]].noi_dung or "", t.dong()[c[2]].noi_dung), ("", "Lời giả 2"))
+		t.bl = []
+		dem = t.doc({t.bai: 6})[0]
+		la("vừa xoá hết thì chưa vội gỡ", (dem, t.dong()[b].trang_thai), ({t.bai: 0}, T.CHUA))
+		for x in t.dong().values():
+			frappe.db.set_value(B.DT, x.name, "doc_luc", add_to_date(now_datetime(), days=-1), update_modified=False)
+		t.doc(dem)
+		la("hôm sau đọc lại dù số vẫn 0", {x.trang_thai for x in t.dong().values()}, {T.GO})
 		try:
 			frappe.get_doc({"doctype": B.DT, "khoa": "fb:" + b, "kenh": "fb"}).insert(ignore_permissions=True)
 			dung("sửa tay phải bị chặn", False)
