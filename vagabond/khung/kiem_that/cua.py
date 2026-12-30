@@ -457,3 +457,5 @@ from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
 # v1227 tra bánh có sẵn từ Kiểm bánh cho Đơn hàng, Madeleine.
 from vagabond.khung.kiem_that import thu_tra_banh_1227  # noqa: F401,E402
+# v1230 máy tự chuyển nguyên liệu món pha tại quầy về kho quầy mỗi đêm.
+from vagabond.khung.kiem_that import thu_chuyen_ve_quay_1230  # noqa: F401,E402

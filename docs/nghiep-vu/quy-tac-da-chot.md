@@ -754,3 +754,16 @@
 ## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
 - *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
 - Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.
+
+## Máy tự ghi chuyển nguyên liệu cho quầy D1 (anh Việt chọn 30/12/2026, v1230)
+- Anh Việt chọn "Máy tự ghi cho quầy D1" trên thẻ hỏi "Cho máy tự ghi chuyển nguyên liệu cho quầy D1 như đang làm cho bếp?". Đây là chính sách tự động đã duyệt cho đường ghi sổ này (cổng kế toán H10.5).
+- Lượt 23:35, sau khi các bếp lấy xong: phần nguyên liệu theo công thức mà hoá đơn từ ngày bật còn chờ trừ thì chuyển về kho quầy, thứ tự Kho tổng (nguyên chai, nguyên hộp), Lab, bếp. Món nào có thì chuyển món đó. Một nguồn `tu_chuyen_nvl.chuyen_ve_quay`.
+- Quầy đã kiểm kê sau lúc bán: không chuyển, không trừ, số đếm đã gồm. Kho xuất đã kiểm kê sau lúc bán: phiếu ghi trước lần đếm để số đếm giữ nguyên.
+- Chỉ kho quầy District 1 (`tu_chuyen_nvl.DIEM_DUOC_CHUYEN`). Thêm điểm bán khác phải hỏi anh Việt.
+- Chỉ bill từ ngày ở ô "Trừ nguyên liệu theo công thức từ ngày": bill trước ngày đó không có phần nguyên liệu nên không sinh phiếu. Dừng riêng phần quầy: tích ô "Dừng tự chuyển nguyên liệu về quầy", bếp vẫn chạy. Xoá ngày máy ghi sản xuất là dừng cả hai.
+- Kho xuất đếm KHỚP sổ sau lúc bán: hàng đã dùng không phải lấy từ sổ kho đó, máy không chuyển từ kho đó mà tìm kho khác, hết kho thì chờ và nêu lý do.
+- Hai luật kiểm kê trên áp như nhau cho phần chuyển cho bếp: một phép `tu_chuyen_nvl.chia_theo_dem`, đọc lần đếm qua `_dem_kho_xuat`.
+- Hoá đơn không bao giờ bị chặn. Bánh thành phẩm không đi đường này.
+
+## Không chắc bánh làm trước hay sau lúc đếm kho: máy tự suy (anh Việt chọn 29/12/2026, PR 1167)
+- Anh Việt chọn "Cho lên, máy tự suy": máy so số đếm hụt với định mức để suy phần bánh làm trước lần đếm. Chỗ nào nhiều cách giải thích gần ngang nhau thì chờ, không đoán. Một nguồn `may_ghi_sx.truoc_dem`.

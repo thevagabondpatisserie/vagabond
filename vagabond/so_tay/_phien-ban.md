@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1235
+- Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu món nước quầy District 1 đã dùng về kho quầy, rồi trừ kho cho hoá đơn đang chờ. Hàng Kho tổng đi nguyên hộp, nguyên chai. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Sửa: Bếp lấy hàng rồi Kho tổng, Lab mới kiểm kê thì phiếu máy chuyển cho bếp ghi trước lần đếm, kho xuất không bị trừ lần hai. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Giao hàng cho quầy trong ngày thì lập phiếu điều chuyển ngay trong ngày. Phiếu có dấu "Máy tự ghi mỗi đêm" là hàng quầy đã nhận và dùng, không giao thêm, không lập phiếu lần nữa. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Việc Bếp: Lab làm xong túi sốt, trái cây thì hoàn tất lệnh trong ngày để máy có hàng chuyển cho quầy. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+
 ## v1234
 - Đề xuất lịch: hệ thống soạn nháp cả tuần
 - Đăng ký ca
