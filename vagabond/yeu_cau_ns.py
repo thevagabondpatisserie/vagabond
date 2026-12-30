@@ -744,7 +744,7 @@ def lam_ds_duyet(tt="cho", tu=None, den=None, chi_ma=None):
 	dong = [_dong(r, nguoi, pv, kt_gd) for r in ds]
 	# Đơn phần mình: đang chờ thì theo người phải duyệt, đã xử lý thì thêm đơn chính mình đã bấm. Màn mặc định chỉ bày phần này.
 	from vagabond import nhac_duyet_ns
-	minh = nhac_duyet_ns.phan_cua(nguoi, cc._vai(), ds) | {r.name for r in ds if nguoi in (r.nguoi_duyet_1, r.nguoi_duyet_2)}
+	minh = nhac_duyet_ns.phan_cua(nguoi, cc._vai(), ds) | _da_bam(ds, nguoi)
 	for x in dong:
 		x["phan_minh"] = 1 if x["ma"] in minh else 0
 	dem = {"cho": sum(1 for x in dong if x["tt"] in (CHO_DUYET, CHO_CAP_2)), "da_duyet": sum(1 for x in dong if x["tt"] == DA_DUYET),
@@ -1008,6 +1008,11 @@ def dem_cho_duyet():
 	pv, kt_gd = _pham_vi_duyet()
 	nguoi = frappe.session.user
 	return len(_cho_phan_minh(nguoi, cc._vai(), pv, kt_gd))
+
+
+def _da_bam(ds, nguoi):
+	"""THUẦN: các đơn ĐÃ XONG do chính người này bấm. Đơn đã duyệt cấp 1 mà còn chờ cấp 2 thì không còn là phần của người cấp 1."""
+	return {r.name for r in ds if r.trang_thai not in DANG_CHO and nguoi in (r.nguoi_duyet_1, r.nguoi_duyet_2)}
 
 
 def _cho_phan_minh(nguoi, vai, pv, kt_gd):

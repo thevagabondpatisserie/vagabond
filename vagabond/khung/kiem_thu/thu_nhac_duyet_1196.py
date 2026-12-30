@@ -58,6 +58,8 @@ def _phan():
 		with mock.patch.object(yc, "_la_phu_trach", lambda r, pv: True), mock.patch.object(yc.cc, "_vai", lambda *a: set(yc.VAI_KE_TOAN)), \
 				mock.patch.object(yc, "_pham_vi_duyet", lambda: (True, True)), mock.patch.object(yc.frappe, "session", N(user="kt@x.test"), create=True):
 			la("số đếm trên ô duyệt cùng nguồn", yc.dem_cho_duyet(), 2)
+	bam = lambda tt: yc._da_bam([D(_r("F", trang_thai=tt, nguoi_duyet_1="bep@x.test"))], "bep@x.test")
+	la("đã duyệt cấp 1: còn chờ cấp 2 thì hết phần mình, xong thì còn xem lại được", [bam(t) for t in (yc.CHO_CAP_2, yc.DA_DUYET, yc.TU_CHOI)], [set(), {"F"}, {"F"}])
 
 
 @ca("v1196 nhịp nhắc: có đơn là nhắc, 3 giờ một lần, đúng lúc quá 24 giờ thì nhắc, sau đó mỗi giờ; đêm không rung")

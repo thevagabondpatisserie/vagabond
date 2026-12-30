@@ -97,6 +97,8 @@ def _hop():
 				frappe.set_user(ql)
 				la("duyệt cấp 1", yc.xu_ly(a, "duyet")["tt"], yc.CHO_CAP_2)
 				la("chưa nhắc ai ở cấp 2", frappe.db.get_value(yc.DT, a, ["nhac_luc", "nhac_so", "nhac_hong"]), (None, 0, None))
+				frappe.set_user(ql)
+				la("màn duyệt của quản lý sau cấp 1", [(x["ma"], x["phan_minh"]) for x in yc.lam_ds_duyet(chi_ma=[a])["dong"]], [(a, 0)])
 				la("chuyển sang giám đốc", (cua(ql)[1], [x[0] for x in cua(gd)[1]]), ([], [a, cua_ql]))
 			finally:
 				frappe.set_user(truoc)
