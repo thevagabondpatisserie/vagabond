@@ -106,7 +106,9 @@ def _con(hd, thu_muc, mat_phan_hoi=False):
             kq = {'hoa_don': hd, 'ghi_so': True, 'pid': os.getpid()}
         except Exception as e:
             frappe.db.rollback()
-            kq = {'hoa_don': hd, 'ghi_so': False, 'pid': os.getpid(), 'loi': str(e)}
+            from vagabond.loi_csdl import chet_giao_dich
+            kq = {'hoa_don': hd, 'ghi_so': False, 'pid': os.getpid(), 'loai': type(e).__name__,
+                'tam_thoi': chet_giao_dich(e), 'loi': str(e)}
         if mat_phan_hoi:
             # Commit đã thành công nhưng không trả kết quả cho caller.
             # Không ném trong bench execute vì cửa đó có thể gọi lại hàm.
@@ -165,25 +167,35 @@ def dong_thoi():
     _mo()
     try:
         _dung(len({d['pid'] for d in kq}) == 2, 'Phải là hai tiến trình riêng')
-        _dung(sum(d['ghi_so'] for d in kq) == 1, 'Chỉ một hoá đơn 4 bánh được ghi sổ khi tồn 5')
-        thang = next(d['hoa_don'] for d in kq if d['ghi_so'])
-        thua = next(d['hoa_don'] for d in kq if not d['ghi_so'])
-        a, b = _anh(thang), _anh(thua)
-        _dung(a['status'] == 1 and b['status'] == 0, 'Một đã ghi, một nháp')
-        _dung(sum(d.actual_qty for d in a['sle']) == -4, 'Chỉ xuất 4 bánh')
-        _dung(not b['sle'] and not b['gl'] and not b['bundle'], 'Hoá đơn bị chặn không để lại SLE/GL/bundle')
-        _dung(frappe.db.get_value('Bin', {'item_code': mon, 'warehouse': kho}, 'actual_qty') == 1, 'Tồn còn 1, không âm')
-        # Nếu lượt tranh chấp gặp deadlock thì thử lại chứng từ thua sau
-        # khi giao dịch thắng đã commit: phải bị chặn vì thiếu tồn.
-        lai = frappe.get_doc('Sales Invoice', thua)
-        lai.flags.ignore_permissions = True
-        try:
+        # v1262: thiếu tồn không chặn đơn tặng. Tờ tới sau vẫn ghi sổ, chờ trừ bù. Chỉ lỗi khoá cơ sở dữ
+        # liệu (deadlock, chờ khoá quá hạn) mới được làm rớt một tờ trong lượt tranh; tờ đó phải còn nguyên nháp.
+        print('TRANH KHO TANG ' + json.dumps(kq, ensure_ascii=False), flush=True)
+        rot = [d for d in kq if not d['ghi_so']]
+        _dung(len(rot) <= 1 and all(d['tam_thoi'] for d in rot), 'Chỉ lỗi khoá tạm thời mới được làm rớt một tờ: %s' % rot)
+        for d in rot:
+            nhap = _anh(d['hoa_don'])
+            _dung(nhap['status'] == 0 and not nhap['sle'] and not nhap['gl'] and not nhap['bundle'], 'Tờ rớt không để lại SLE/GL/bundle')
+            lai = frappe.get_doc('Sales Invoice', d['hoa_don'])
+            lai.flags.ignore_permissions = True
             lai.submit()
-        except frappe.ValidationError as e:
-            _dung(kho in str(e) and 'không xuất âm' in str(e), 'Lần thử lại phải bị chặn đúng vì thiếu tồn')
-        else:
-            raise AssertionError('Hoá đơn thua không được ghi sổ khi chỉ còn 1 bánh')
-        _dung(_anh(thua) == b, 'Thử lại hoá đơn thua không để lại chứng từ dở')
+            frappe.db.commit()
+        cho = {t: frappe.db.get_value('Sales Invoice', t, 'vgb_chua_tru_kho') for t in ds}
+        _dung(sorted(cho.values()) == [0, 1], 'Một tờ đủ hàng, một tờ chờ trừ bù: %s' % cho)
+        thang, thua = sorted(ds, key=lambda t: cho[t])
+        a, b = _anh(thang), _anh(thua)
+        _dung(a['status'] == 1 and b['status'] == 1, 'Cả hai đã ghi sổ')
+        _dung(sum(d.actual_qty for d in a['sle']) == -4, 'Tờ đủ hàng xuất đúng 4 bánh')
+        _dung(not b['sle'] and not b['bundle'], 'Tờ chờ trừ bù không tự xuất kho')
+        _dung(abs(sum(d.debit-d.credit for d in b['gl'])) < 0.01, 'GL tờ chờ trừ bù phải cân')
+        phieu = frappe.get_all('Stock Entry', filters={'vgb_hd_tru_bu': thua, 'docstatus': 1}, pluck='name')
+        bu = frappe.get_all('Stock Ledger Entry', filters={'voucher_type': 'Stock Entry',
+            'voucher_no': ['in', phieu or ['']], 'is_cancelled': 0}, fields=['actual_qty', 'stock_value_difference'])
+        _dung(sum(d.actual_qty for d in bu) == -1, 'Phiếu trừ bù chỉ lấy 1 bánh còn lại')
+        tk = frappe.db.get_value('Account', {'company': cty, 'account_number': '64181'}, 'name')
+        no = frappe.get_all('GL Entry', filters={'voucher_type': 'Stock Entry', 'voucher_no': ['in', phieu],
+            'is_cancelled': 0, 'account': tk}, fields=['debit', 'credit'])
+        _dung(abs(sum(d.debit-d.credit for d in no) + sum(d.stock_value_difference for d in bu)) < 0.01, 'Trừ bù vào đúng 64181')
+        _dung(frappe.db.get_value('Bin', {'item_code': mon, 'warehouse': kho}, 'actual_qty') == 0, 'Tồn về 0, không âm')
         _tien(a, cty)
         return {'dat': True, 'ket_qua_con': kq, 'thang': a, 'thua': b, 'kho': kho, 'lo': lo}
     finally:
