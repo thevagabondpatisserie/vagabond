@@ -38,7 +38,7 @@ var HAM = ['h', 'money', 'today', 'vgbChuan', 'vgbKhop', 'anhMon', 'sheet', 'con
   .concat(['var scanBarcode = function () { return Promise.resolve(null); };'])
   .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), layHam(doc('06-nhap-kho-kiem-ke.js'), 'isSales')])
   /* Chi tiết đơn sỉ dùng chung khuôn khối của màn Đơn hàng (63). */
-  .concat(["var SDD_THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];", layHam(doc('12-van-don.js'), 'vdSl')])
+  .concat(["var SDD_THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];", layHam(doc('12-van-don.js'), 'vdSoLuong'), layHam(doc('12-van-don.js'), 'vdSl')])
   .concat(['sddKhoi', 'sddDongXem', 'sddMonDong', 'sddNhanNgay', 'sddNgayThuong', 'sddMa', 'sddHangMa', 'sddGioGon'].map(function (t) { return layHam(DON, t); })).join('\n');
 
 var HOM = '2026-11-05';

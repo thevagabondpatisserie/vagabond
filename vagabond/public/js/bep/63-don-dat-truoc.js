@@ -565,6 +565,8 @@ function sddKhop(r, q) {
   }
   return vgbKhop([r.ma, r.khach, r.dia_chi].concat((r.ma_nguon || []).map(function (x) { return x.ma; }), (r.mon || []).map(function (m) { return m.ten; })), t);
 }
+/* THUẦN: số cái của các món; món tính theo đơn vị khác (kg, hộp) không cộng chung với cái được. */
+function sddDemCai(ds) { return ds.reduce(function (t, m) { return t + (m.dvt ? 0 : m.sl); }, 0); }
 /* THUẦN: tổng số theo món của các dòng (bỏ đơn huỷ): bánh trước, đồ kèm (dĩa, nĩa, nến) sau, mỗi phần nhiều trước. */
 function sddTongMon(rows) {
   var dem = {}, ra = [];
@@ -573,7 +575,8 @@ function sddTongMon(rows) {
     (r.mon || []).forEach(function (m) {
       var k = m.ma || m.ten;
       if (!k) return;
-      if (!dem[k]) { dem[k] = { ma: m.ma, ten: m.ten, sl: 0, anh: m.anh || '', kem: m.kem ? 1 : 0 }; ra.push(dem[k]); }
+      if (m.dvt) k += '|' + m.dvt;
+      if (!dem[k]) { dem[k] = { ma: m.ma, ten: m.ten, dvt: m.dvt || '', sl: 0, anh: m.anh || '', kem: m.kem ? 1 : 0 }; ra.push(dem[k]); }
       dem[k].sl += Number(m.sl) || 0;
     });
   });
@@ -649,7 +652,7 @@ function sddMonThe(r) {
       var m = x.m, sl = Number(m.sl) || 0;
       return '<div data-sddbanh style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:6px">' + anhMon(m.anh || (k ? '' : r.anh)) +
         '<div style="flex:1;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 6px"><b style="font-size:15.5px;line-height:1.35;color:#0b2a33;overflow-wrap:anywhere">' + h(m.ten_ngan || m.ten) + '</b>' +
-        (m.co ? sddChipMon(m.co) : '') + sddChipMon(vdSl(sl), sl > 1) + (m.mau ? sddChipMon('Màu ' + m.mau) : '') + '</div></div>' + gon(cua(x.i));
+        (m.co ? sddChipMon(m.co) : '') + sddChipMon(vdSl(sl, m.dvt), sl > 1) + (m.mau ? sddChipMon('Màu ' + m.mau) : '') + '</div></div>' + gon(cua(x.i));
     }).join('') + (banh.length > hien.length ? '<div style="font-size:13.5px;color:#475467;margin-top:5px">và ' + (banh.length - hien.length) + ' bánh nữa, bấm để xem đủ</div>' : '') +
     /* Ghi chú không khớp bánh nào đang có thì phải ghi tên. Bánh bị ẩn vì đơn dài thì ghi chú của nó ở bảng xem đơn. */
     gon(ds.filter(function (b) { return b.o === null || b.o === undefined || (!banh.length && thay.indexOf(b.o) < 0); }), 1) +
@@ -927,9 +930,9 @@ function sddTomTat(rows, kq, soQuen, demCo) {
       '<span style="display:block;font-size:13px;color:#344054;white-space:nowrap">' + h(t.ten) + '</span></button>';
   }).join('');
   var thu = sddTongThu(con), dem2 = { b: 0, k: 0 };
-  sddTongMon(con).forEach(function (m) { dem2[m.kem ? 'k' : 'b'] += m.sl; });
+  sddTongMon(con).forEach(function (m) { dem2[m.kem ? 'k' : 'b'] += sddDemCai([m]); });
   /* Nút ghi số bánh thật; dĩa, nĩa, nến đếm riêng trong bảng mở ra. */
-  var chuan = dem2.b ? dem2.b + ' bánh' : dem2.k ? dem2.k + ' đồ kèm' : '';
+  var chuan = dem2.b ? vdSoLuong(dem2.b) + ' bánh' : dem2.k ? vdSoLuong(dem2.k) + ' đồ kèm' : '';
   /* Một dòng đỏ nhạt, số đơn trong vòng đỏ (anh Việt chọn kiểu B 30/12/2026). Nghĩa đầy đủ ở nhãn đọc và sổ tay. */
   return (soQuen ? '<button type="button" data-sddquen="1" class="sdd-tre" aria-label="' + soQuen + ' đơn có thể quên giao, sát giờ hẹn mà chưa ai nhận giao. Xem" style="display:flex;align-items:center;gap:9px;width:auto;min-height:46px;' +
       'padding:6px 16px 6px 8px;border-radius:999px;border:0;background:#fee4e2;color:#912018;font:inherit;text-align:left;cursor:pointer">' +
@@ -1248,11 +1251,11 @@ function sddToMon(rows, kq, luc) {
   rows.forEach(function (r) { diem[r.diem ? sddTenDiem(kq, r.diem) || r.diem : 'Chưa rõ điểm'] = 1; });
   var bang = function (ds, ten) {
     if (!ds.length) return '';
-    return '<h2>' + ten + ' <span>' + ds.length + ' món, ' + ds.reduce(function (t, m) { return t + m.sl; }, 0) + ' cái</span></h2>' +
+    return '<h2>' + ten + ' <span>' + ds.length + ' món, ' + vdSoLuong(sddDemCai(ds)) + ' cái</span></h2>' +
       '<table><thead><tr><th class="ma">Mã</th><th>Tên món</th><th class="co">Size</th><th class="so">Theo đơn</th><th class="tr">Thực tế</th><th class="tr">Lệch</th></tr></thead><tbody>' +
       ds.map(function (m) {
         var t = sddTachSize(m.ten);
-        return '<tr><td class="ma">' + h(m.ma || '') + '</td><td>' + h(t[0]) + '</td><td class="co">' + h(t[1]) + '</td><td class="so"><b>' + m.sl + '</b></td><td></td><td></td></tr>';
+        return '<tr><td class="ma">' + h(m.ma || '') + '</td><td>' + h(t[0]) + '</td><td class="co">' + h(t[1]) + '</td><td class="so"><b>' + vdSoLuong(m.sl) + (m.dvt ? ' ' + h(m.dvt) : '') + '</b></td><td></td><td></td></tr>';
       }).join('') + '</tbody></table>';
   };
   return '<h1>Món theo đơn</h1>' +
@@ -1555,7 +1558,7 @@ function sddBangMon(rows) {
   var mon = sddTongMon(sddConLam(rows)), nKem = mon.filter(function (m) { return m.kem; }).length;
   return '<div style="font-size:17px;font-weight:800;margin-bottom:6px">Cần chuẩn bị · ' + (mon.length - nKem) + ' món</div>' +
     mon.map(function (m, i) {
-      return (nKem && i === mon.length - nKem ? '<div data-sddkem style="font-size:14px;font-weight:800;color:#475467;margin-top:14px;padding-bottom:4px">Đồ kèm theo đơn · ' + nKem + ' món</div>' : '') + sddMonDong(m.ten, m.anh, '<b style="font-size:15px">' + vdSl(m.sl) + '</b>');
+      return (nKem && i === mon.length - nKem ? '<div data-sddkem style="font-size:14px;font-weight:800;color:#475467;margin-top:14px;padding-bottom:4px">Đồ kèm theo đơn · ' + nKem + ' món</div>' : '') + sddMonDong(m.ten, m.anh, '<b style="font-size:15px">' + vdSl(m.sl, m.dvt) + '</b>');
     }).join('');
 }
 /* THUẦN: tên màn gốc theo khoá điều hướng. */
@@ -1776,7 +1779,7 @@ function sddGanGiao(ov, r, hoi) {
 }
 /* Xem gọn (đơn không sửa trên màn này, hay máy chủ báo khoá): cùng bố cục khối, kèm lý do. */
 function sddXemChi(r, kq, lyDo) {
-  var mon = (r.mon || []).map(function (m) { return sddMonDong(m.ten, m.anh, '<b style="font-size:15px">' + vdSl(m.sl) + '</b>'); }).join('') ||
+  var mon = (r.mon || []).map(function (m) { return sddMonDong(m.ten, m.anh, '<b style="font-size:15px">' + vdSl(m.sl, m.dvt) + '</b>'); }).join('') ||
     '<div style="font-size:14px;color:#667085">Chưa có món.</div>';
   var ov = sddMoSheetCt(sddDauCt(r) + sddKhoiGiao(r) +
     sddKhoi('NHẬN BÁNH', sddDongXem('Ngày nhận', h(sddNgayThuong(r.ngay, kq.hom_nay)) + (r.gio ? ' · <b>' + sddLien(sddGioGon(r.gio)) + '</b>' : '')) +

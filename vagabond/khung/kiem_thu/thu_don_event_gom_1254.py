@@ -37,6 +37,11 @@ def _tien():
 	la("đủ tiền", (r["tt"], r["nhan_thu"]), ("cho_giao", "Khách đã trả, không thu khi giao"))
 	la("chưa ghi giá", _dong(tien={"gia_tri": 0, "con": 0})["nhan_thu"], "Đơn chưa ghi giá gói, không thu khi giao")
 	la("đủ món, kể cả món chưa có mã", [(m["ma"], m["ten"], m["sl"]) for m in _dong()["mon"]], [("M1", "Bánh Thử", 40), ("", "Món riêng", 2)])
+	le = _dong({"mon": [{"ma": "M1", "ten": "Bánh Thử", "sl": 1.5, "dvt": "Kg"}, {"ma": "M2", "ten": "Nửa ổ", "sl": 0.5, "dvt": "cái"}, {"ma": "M3", "ten": "Tròn", "sl": 3.0}]})
+	la("số lẻ giữ nguyên, số tròn không đuôi, đơn vị khác cái đi theo", [(m["sl"], str(m["sl"]), m.get("dvt")) for m in le["mon"]], [(1.5, "1.5", "Kg"), (0.5, "0.5", None), (3, "3", None)])
+	la("cộng món không mất phần lẻ", [(x["ma"], x["sl"]) for x in t.tong_mon([le, le])], [("M3", 6), ("M1", 3), ("M2", 1)])
+	la("cộng số lẻ không ra đuôi", t.tong_mon([{"mon": [{"ma": "M", "sl": 0.1}, {"ma": "M", "sl": 0.2}]}])[0]["sl"], 0.3)
+	la("vận đơn ghi đủ số lẻ, đơn vị khác cái nằm sau tên", [(m["ten"], m["so_luong"]) for m in ev.o_mon({"mon": [{"ten": "Bánh", "sl": 1.5, "dvt": "Kg"}, {"ten": "Bánh", "sl": 2, "dvt": "Cái"}]})], [("Bánh (Kg)", 1.5), ("Bánh", 2)])
 
 
 @ca("v1254 đơn cũ giao từ trước khi có vận đơn không đòi phân công lại; đơn hôm qua, đơn từng có vận đơn thì vẫn phải thấy; đơn huỷ là đã huỷ")

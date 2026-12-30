@@ -26,9 +26,15 @@ def o_van_don(ev):
 		"ghi_chu": "\n".join(x for x in ("Đơn event %s" % ev["ma"], ev.get("ten")) if x)}
 
 
+def ten_kem_don_vi(m):
+	"""THUẦN: dòng món của vận đơn không có ô đơn vị; món tính khác cái (kg, hộp) thì ghi đơn vị ngay sau tên."""
+	ten, dvt = str(m.get("ten") or ""), str(m.get("dvt") or "").strip()
+	return "%s (%s)" % (ten, dvt) if dvt and dvt.lower() not in ("cái", "nos") else ten
+
+
 def o_mon(ev):
 	"""Dòng món của vận đơn. THUẦN."""
-	return [{"ma_hang": m.get("ma") or "", "ten": m.get("ten") or "", "so_luong": m.get("sl") or 0} for m in ev.get("mon") or []]
+	return [{"ma_hang": m.get("ma") or "", "ten": ten_kem_don_vi(m), "so_luong": m.get("sl") or 0} for m in ev.get("mon") or []]
 
 
 def viec_dong_bo(huy, vd, moi):

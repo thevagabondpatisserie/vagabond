@@ -208,9 +208,15 @@ TT_TKR = {"cho_coc": "cho_tt", "da_coc": "cho_giao", "du_tien": "cho_giao", "da_
 TT_SI = {"cho_tt": "cho_tt", "cho_giao": "cho_giao", "da_giao": "da_giao", "da_huy": "da_huy"}
 
 
+def so_luong(v):
+	"""Số lượng món: số nguyên thì trả số nguyên, số lẻ (đơn event đặt theo ký) giữ phần lẻ. THUẦN."""
+	x = round(float(v or 0), 3)
+	return int(x) if x == int(x) else x
+
+
 def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=None, tu_lay=0, mo="", sdt="",
 		dia_chi="", pancake_id="", tien=None, ghi_chu="", thu=None, loi_chuc="", sales=""):
-	"""Một dòng chung của màn. mon: [{ma, ten, sl}].
+	"""Một dòng chung của màn. mon: [{ma, ten, sl, dvt}], dvt bỏ trống là cái.
 
 	thu: tiền quầy hay shipper phải thu khi trao bánh (None là nguồn không theo
 	dõi, như sỉ trả sau); chốt một lần ở chot_thu. loi_chuc: chữ viết lên bánh
@@ -219,7 +225,7 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 		"khoa": "%s:%s" % (nguon, ma), "nguon": nguon, "nhan_nguon": NHAN_NGUON.get(nguon, nguon), "ma": str(ma or ""),
 		"ngay": str(ngay or "")[:10], "gio": gio or "", "khach": str(khach or "").strip(), "sdt": str(sdt or ""),
 		"mon": [{"ma": str(m.get("ma") or ""), "ten": str(m.get("ten") or m.get("ma") or ""),
-			"sl": int(float(m.get("sl") or 0))} for m in (mon or []) if (m.get("ten") or m.get("ma"))],
+			"sl": so_luong(m.get("sl")), **({"dvt": str(m["dvt"])} if str(m.get("dvt") or "cái").strip().lower() not in ("cái", "nos") else {})} for m in (mon or []) if (m.get("ten") or m.get("ma"))],
 		"diem": diem or "", "tu_lay": 1 if tu_lay else 0, "dia_chi": str(dia_chi or ""),
 		"tt": tt, "nhan_tt": nhan_tt or NHAN_TT.get(tt, ""), "mo": mo or "", "man": MAN_GOC.get(nguon, ""),
 		"pancake_id": str(pancake_id or ""), "tien": tien, "ghi_chu": str(ghi_chu or "")[:200],
@@ -690,7 +696,7 @@ def tong_mon(rows):
 			if not k:
 				continue
 			x = dem.setdefault(k, {"ma": m.get("ma") or "", "ten": m.get("ten") or k, "sl": 0})
-			x["sl"] += int(m.get("sl") or 0)
+			x["sl"] = so_luong(x["sl"] + so_luong(m.get("sl")))
 	return sorted(dem.values(), key=lambda x: (-x["sl"], x["ten"]))
 
 
