@@ -63,11 +63,11 @@ def vua_ngan_sach(tran, dang_giu, them):
 	return so(them) > 0 and so(dang_giu) + so(them) <= so(tran) + 0.5
 
 
-def con_luot(km, so_quyen, so_mon_moi_phan):
-	"""Đã hứa với khách thì phải còn lượt lúc đổi: trần lượt và trần món đếm theo số quyền đã cấp."""
+def con_luot(km, so_quyen, mon_giu, mon_them):
+	"""Đã hứa với khách thì phải còn lượt lúc đổi: trần lượt đếm theo số quyền, trần món cộng số món từng quyền đang giữ rồi thêm phần sắp cấp."""
 	if so(km.get("so_lan_toi_da")) and so_quyen >= so(km["so_lan_toi_da"]):
 		return False
-	return not so(km.get("so_qua_toi_da")) or (so_quyen + 1) * so(so_mon_moi_phan) <= so(km["so_qua_toi_da"])
+	return not so(km.get("so_qua_toi_da")) or so(mon_giu) + so(mon_them) <= so(km["so_qua_toi_da"])
 
 
 def don_con_dat(tien, muc, huy):

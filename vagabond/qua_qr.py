@@ -86,19 +86,19 @@ def con_ngan_sach(ten, km, von, chay, khoa=True):
 
 	if khoa:
 		K.khoa_ctkm([ten])
-	giu = frappe.db.sql("select gia_von_uoc, trang_thai from `tab%s` where ctkm = %%s and trang_thai in %%s%s" % (DT, " for update" if khoa else ""), (ten, T.GIU_TIEN + (T.MO_PHONG,)), as_dict=True)
+	giu = frappe.db.sql("select gia_von_uoc, so_mon, trang_thai from `tab%s` where ctkm = %%s and trang_thai in %%s%s" % (DT, " for update" if khoa else ""), (ten, T.GIU_TIEN + (T.MO_PHONG,)), as_dict=True)
 	giu = [r for r in giu if (r.trang_thai != T.MO_PHONG) == bool(chay)]
-	return T.vua_ngan_sach(km.get("qr_ngan_sach"), sum(flt(r.gia_von_uoc) for r in giu), von) and T.con_luot(km, len(giu), K.mon_moi_bo(km))
+	return T.vua_ngan_sach(km.get("qr_ngan_sach"), sum(flt(r.gia_von_uoc) for r in giu), von) and T.con_luot(km, len(giu), sum(flt(r.so_mon) for r in giu), K.mon_moi_bo(km))
 
 
-def tao_ma(km, khach, sdt, han, nguon_ma, mon_chon=None):
-	"""Mã trong ví của đúng một khách. mon_chon: món khách tự chọn trong các món của chương trình. Trả mã."""
+def tao_ma(km, khach, sdt, han, nguon_ma, mon_chon=None, sl_chon=0):
+	"""Mã trong ví của đúng một khách. mon_chon, sl_chon: món và số lượng đã hứa, sửa phiếu sau đó không làm đổi. Trả mã."""
 	from vagabond import khuyen_mai as K
 	from vagabond.zalo_kich_ban import cat
 
 	vc = K._sinh_ma_moi(1)[0]
 	frappe.get_doc({"doctype": VC, "ma": vc, "ctkm": km["name"], "ten_ctkm": cat(km.get("ten"), 140), "trang_thai": "Chua dung", "han_dung": han,
-		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma, "mon_chon": mon_chon,
+		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma, "mon_chon": mon_chon, "sl_chon": sl_chon,
 		"chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
 	return vc
 
@@ -368,12 +368,10 @@ def chon_duoc(km):
 	return (km or {}).get("cach_thuc") in T.CACH_TANG and not cint((km or {}).get("can_otp"))
 
 
-def anh_ten_mon(ctkm, chi=None):
-	"""Món quà cho trang khách: [{ma, ten, sl, anh}]. chi: món khách đã chọn, chỉ trả món đó."""
-	mon = frappe.get_all("Vagabond CTKM Mon", filters={"parent": ctkm, "parenttype": KM, "vai_tro": ["!=", "Dieu kien"]}, fields=["item_code", "so_luong"],
+def anh_ten_mon(ctkm, chi=None, sl=0):
+	"""Món quà cho trang khách: [{ma, ten, sl, anh}]. chi, sl: món và số lượng đã hứa với khách, chỉ trả món đó."""
+	mon = [frappe._dict(item_code=chi, so_luong=sl)] if chi else frappe.get_all("Vagabond CTKM Mon", filters={"parent": ctkm, "parenttype": KM, "vai_tro": ["!=", "Dieu kien"]}, fields=["item_code", "so_luong"],
 		order_by="idx asc", limit_page_length=0)
-	if chi:
-		mon = [m for m in mon if m.item_code == chi] or [frappe._dict(item_code=chi, so_luong=1)]
 	it = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", [m.item_code for m in mon] or [""]]}, fields=["name", "item_name", "image"], limit_page_length=0)}
 	return [{"ma": m.item_code, "ten": (it.get(m.item_code) or {}).get("item_name") or m.item_code, "sl": flt(m.so_luong) or 1, "anh": (it.get(m.item_code) or {}).get("image") or ""} for m in mon]
 

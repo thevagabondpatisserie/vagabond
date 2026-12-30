@@ -32,8 +32,9 @@ def _():
 @ca("v1218 ngân sách và lượt: đúng tới đồng cuối, chưa biết giá vốn thì không phát, đếm theo số quyền đã hứa")
 def _():
 	la("ngân sách 100", [T.vua_ngan_sach(100, g, t) for g, t in ((60, 40), (61, 40), (0, 0), (0, -1))], [True, False, False, False])
-	la("trần hai lượt, trần ba món mỗi phần hai món, không đặt trần", [T.con_luot(k, n, 2) for k, n in (({"so_lan_toi_da": 2}, 1), ({"so_lan_toi_da": 2}, 2),
+	la("trần hai lượt, trần ba món mỗi phần hai món, không đặt trần", [T.con_luot(k, n, n * 2, 2) for k, n in (({"so_lan_toi_da": 2}, 1), ({"so_lan_toi_da": 2}, 2),
 		({"so_qua_toi_da": 3}, 0), ({"so_qua_toi_da": 3}, 1), ({}, 999))], [True, False, True, False, True])
+	la("món khác số lượng: đang giữ ba với một, trần bốn thì hết, trần năm còn", [T.con_luot({"so_qua_toi_da": t}, 2, 4, 1) for t in (4, 5)], [False, True])
 	la("đơn gốc", [T.don_con_dat(*x) for x in ((200000, 200000, 0), (199000, 200000, 0), (500000, 200000, 1), (0, 0, 0))], [True, False, False, False])
 
 

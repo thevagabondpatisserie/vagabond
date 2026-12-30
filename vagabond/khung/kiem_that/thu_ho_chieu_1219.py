@@ -292,3 +292,53 @@ def _():
 		la("mô phỏng", (frappe.db.get_value(Q.DT, _dong(mp, kh2).name, ["trang_thai", "gia_von_uoc", "cau_qua"]), frappe.db.count(Q.VC, {"ctkm": mp})), ((T.MO_PHONG, 25000, "1 trong 2 món quà"), 0))
 		E.nem("khai trùng món", lambda: _ct([q1, q1]))
 		E.nem("quá sáu món", lambda: _ct([_banh("Quà Thử", nhom, 60000, 1000) for _i in range(7)]))
+
+
+@ca("v1224 bench: phiếu sửa số lượng hay rút món sau khi khách nhận thì ví, đơn, quầy vẫn đúng số đã hứa; trần tổng số quà cộng đúng số món từng quyền khi các món khác số lượng")
+def _():
+	from vagabond import khuyen_mai as K
+
+	nhom = _nhom("Banh")
+	a, nuoc, q1, q2 = _banh("Tarte Thử", nhom), _banh("Trà Thử", nhom), _banh("Quà Thử 1", nhom, 60000, 1000), _banh("Quà Thử 2", nhom, 60000, 1000)
+	kh = _khach(SDT[0])
+	with _canh():
+		km = _ct([q1, q2])
+
+		def sl(mon, n):
+			doc = frappe.get_doc(Q.KM, km)
+			doc.dong_mon = [m for m in doc.dong_mon if m.item_code != mon or n]
+			for m in doc.dong_mon:
+				if m.item_code == mon:
+					m.so_luong = n
+			doc.so_qua_toi_da = 4
+			doc.save(ignore_permissions=True)
+
+		sl(q1, 3)
+		bam = lambda mon, vong: B18._goi(P.chon_qua, SDT[0], ct=km, mon=mon, vong=vong)  # noqa: E731
+		_hd(kh, (a, 6, 100000))
+		v = bam(q1, 1)["ma"]
+		la("ba phần món một rồi một phần món hai là đủ bốn, phần thứ năm không hứa", ([m["het"] for m in P.cho_trang(kh)["duong"][0]["mon"]], bam(q2, 2)["ok"], bam(q2, 3)["ok"], P.cho_trang(kh)["duong"][0]["het"]), ([1, 0], 1, 0, 1))
+		doc_vi = lambda: ([[(m["ten"], m["sl"]) for m in x["mon"]] for x in tv._vi(kh, getdate(nowdate())) if x["ma"] == v][0],  # noqa: E731
+			[(x["item_code"], x["qty"]) for x in K.tinh([{"item_code": nuoc, "qty": 1, "rate": 100000}], ma=v, khach=kh)["them_mon"]])
+		mong = ([("Quà Thử 1", 3)], [(q1, 3)])
+		for ten, n in (("giảm còn một", 1), ("tăng lên bốn", 4), ("rút món", 0)):
+			sl(q1, n)
+			la(ten, doc_vi(), mong)
+		B18._goi(Q.chon, SDT[0], ma=v)
+		la("đơn đặt vẫn ba phần", G._hang(G._dat((nuoc, 1), bill_phone_number=SDT[0])), [(nuoc, 1), (q1, 3)])
+
+
+@ca("v1224 bench: chương trình một món cũng giữ đúng món đã hứa khi phiếu đổi quà")
+def _():
+	nhom = _nhom("Banh")
+	a, q1, q2 = _banh("Tarte Thử", nhom), _banh("Quà Thử 1", nhom, 60000, 1000), _banh("Quà Thử 2", nhom, 60000, 1000)
+	kh = _khach(SDT[0])
+	with _canh():
+		km = _ct(q1)
+		_hd(kh, (a, 2, 100000))
+		v = P.xet(kh)[0]["ma"]
+		doc = frappe.get_doc(Q.KM, km)
+		doc.dong_mon[0].item_code = q2
+		doc.save(ignore_permissions=True)
+		B18._goi(Q.chon, SDT[0], ma=v)
+		la("đơn có món đã hứa", G._hang(G._dat((a, 1), bill_phone_number=SDT[0])), [(a, 1), (q1, 1)])

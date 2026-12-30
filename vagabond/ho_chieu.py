@@ -138,7 +138,7 @@ def xet(khach, chon=None):
 			tt = QT.MO_PHONG if not chay else QT.DOI_CHUNG if dc else QT.DA_NHAN
 			vc = ""
 			if tt == QT.DA_NHAN:
-				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh", mon[0]["ma"] if tu_chon else None)
+				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh", mon[0]["ma"], mon[0]["sl"])
 				moi.append({"ma": vc, "ten": km.get("ten") or "", "uu_dai": cau, "han": ngay_vn(han)})
 			luc = now_datetime()
 			o = {"ctkm": ten, "ten_ctkm": km.get("ten"), "don": don, "trang_thai": tt, "luc": luc, "kiem_luc": luc, "nhan_luc": luc if vc else None,

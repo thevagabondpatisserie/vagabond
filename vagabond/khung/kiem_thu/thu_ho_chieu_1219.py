@@ -57,8 +57,9 @@ def _():
 	from vagabond.khuyen_mai import chi_mon
 
 	km = _km(dong_mon=[{"vai_tro": "Dieu kien", "item_code": "HOP"}, {"vai_tro": "Uu dai", "item_code": "A", "so_luong": 1}, {"vai_tro": "Uu dai", "item_code": "B", "so_luong": 2}])
-	rut = lambda mon: [(m["item_code"], m.get("so_luong"), m["vai_tro"]) for m in chi_mon(km, mon)["dong_mon"]]  # noqa: E731
+	rut = lambda mon, sl=None: [(m["item_code"], m.get("so_luong"), m["vai_tro"]) for m in chi_mon(km, mon, sl)["dong_mon"]]  # noqa: E731
 	la("B, đã rút", (rut("B"), rut("C")), ([("HOP", None, "Dieu kien"), ("B", 2, "Uu dai")], [("HOP", None, "Dieu kien"), ("C", 1, "Uu dai")]))
+	la("số đã hứa đứng trên số của phiếu, kể cả khi món đã rút", (rut("B", 3)[1], rut("C", 2)[1]), (("B", 3, "Uu dai"), ("C", 2, "Uu dai")))
 	la("nguyên vẹn", (chi_mon(km, None) is km, len(km["dong_mon"]), H.tu_chon([1]), H.tu_chon([1, 2])), (True, 3, False, True))
 
 
