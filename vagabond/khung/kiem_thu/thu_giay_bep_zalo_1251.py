@@ -125,6 +125,9 @@ def _chon():
 		la("đổi số Zalo", (kho.cd["giay_nhom"], kho.cd["giay_nho"]), ("", ""))
 
 
+DON = []
+
+
 def _chay(kho, tra, tai=None):
 	"""Một lượt quét: trả (các mã chat đã hỏi, dòng lưu, tệp lưu, số lần đọc AI)."""
 	hoi, luu, tep, ai = [], [], [], []
@@ -148,7 +151,7 @@ def _chay(kho, tra, tai=None):
 		d.save = lambda **k: tep.append(x["file_name"])
 		return d
 	with _q(kho), um.patch.object(PT, "_tin_cua", tin_cua), um.patch.object(Q, "_tai", tai or (lambda u: u.encode())), um.patch.object(Q, "_nho_lai", lambda b: (b, "image/jpeg")), \
-			um.patch.object(Q, "_banh", lambda: BANH), um.patch.object(Q, "_don_cu", lambda: None), um.patch.object(G, "_goi_ai", goi_ai), um.patch.object(Q, "add_to_date", lambda d, **k: d):
+			um.patch.object(Q, "_banh", lambda: BANH), um.patch.object(Q, "_don_cu", lambda: DON.append(1)), um.patch.object(G, "_goi_ai", goi_ai), um.patch.object(Q, "add_to_date", lambda d, **k: d):
 		that = kho.get_doc
 		with um.patch.object(Q.frappe, "get_doc", lambda x, *a: lay(x) if isinstance(x, dict) else that(x)), um.patch.object(kho, "set_value", lambda *a, **k: None):
 			Q.quet()
@@ -172,7 +175,11 @@ def _quet():
 	kho.tin["pzl_g_%s_70" % TR[4:]].append(_tin("t11", "", 650, attachments=[{"type": "photo", "url": "https://a.test/hong.jpg"}]))
 	la("hỏng", [[x["trang_thai"] for x in _chay(kho, ValueError("rối"))[1]] for _i in range(4)], [[], [], [Q.HONG], []])
 	kho.cd["bat"] = 0
-	la("tắt Tin Zalo thì dừng", _chay(kho, [])[0], [])
+	DON.clear()
+	la("tắt Tin Zalo thì dừng, nhưng vẫn dọn ảnh quá hạn", (_chay(kho, [])[0], len(DON)), ([], 1))
+	kho.cd.update(bat=1, giay_nhom="")
+	DON.clear()
+	la("bỏ chọn hết nhóm thì dừng, nhưng vẫn dọn ảnh quá hạn", (_chay(kho, [])[0], len(DON)), ([], 1))
 
 
 @ca("v1251 ghi: Sales ghi BTP được khi dòng có thật trên tờ của nhóm, sai mã, sai ảnh hay không có tờ thì chặn; ghi xong đánh dấu đúng dòng")

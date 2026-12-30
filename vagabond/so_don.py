@@ -317,13 +317,17 @@ def _doc_si(tu, den, ca_qua_han=False):
 	return ra
 
 
-def _doc_event(tu, den):
+def _doc_event(tu, den, chi=None):
 	"""Đơn event, tea break, bánh công ty đã lên (Hop Dong Ban Hang có ma_event). Vận đơn đọc theo đơn, không theo khoảng
-	ngày: ngày giao của đơn event là nguồn duy nhất. Báo giá, hợp đồng chưa thành đơn thì không nằm ở đây."""
+	ngày: ngày giao của đơn event là nguồn duy nhất. Báo giá, hợp đồng chưa thành đơn thì không nằm ở đây.
+	`chi`: chỉ đọc các đơn này (ca bench không đụng đơn thật)."""
 	from vagabond import don_event as de, event_van_don
 
 	ra = []
-	ten = frappe.get_all(de.DT, filters={"ma_event": ["is", "set"], "ngay_su_kien": ["between", [tu, den]]}, pluck="name", limit_page_length=0)
+	loc = {"ma_event": ["is", "set"], "ngay_su_kien": ["between", [tu, den]]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi)]
+	ten = frappe.get_all(de.DT, filters=loc, pluck="name", limit_page_length=0)
 	vd = _doc_van_don(tu, den, [], {"don_event": ["in", ten]}) if ten else []
 	co, hom_nay = {v["don_event"]: v for v in vd}, nowdate()
 	for n in ten:

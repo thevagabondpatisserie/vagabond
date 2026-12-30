@@ -19,8 +19,17 @@ def _vd(ten):
 	return frappe.get_all("Van Don", filters={"don_event": ten}, fields=["name", "trang_thai", "ngay_giao", "gio_giao", "dia_chi", "khach", "tien_thu_ho", "shipper", "ma_don"])
 
 
+def _doc(ten, tu, den):
+	"""Chỉ đọc đơn giả của ca; đơn khác trên site không được mở."""
+	mo, that = [], de._tien_don
+	with patch.object(de, "_tien_don", side_effect=lambda d: mo.append(d.name) or that(d)):
+		ra = so_don._doc_event(tu, den, [ten])
+	la("không mở đơn ngoài ca", [x for x in mo if x != ten], [])
+	return ra
+
+
 def _hang(ten, tu, den):
-	return [(r["tt"], bool(r.get("vd")), r["con"], len(r["mon"])) for r in so_don._doc_event(tu, den) if r.get("mo") == ten]
+	return [(r["tt"], bool(r.get("vd")), r["con"], len(r["mon"])) for r in _doc(ten, tu, den)]
 
 
 @ca("v1254 thật: đơn event hiện ở Đơn hàng, Phân công lập đúng một vận đơn không thu hộ; đổi ngày, chỗ, món thì vận đơn đổi theo; Sales huỷ vận đơn thì bấm lại mới mở; huỷ đơn thì huỷ vận đơn; không ghi sổ")
@@ -42,7 +51,7 @@ def _ca_doi():
 		la("một vận đơn đúng đơn", [(x.trang_thai, str(x.ngay_giao), str(x.gio_giao)[:16], x.dia_chi, flt(x.tien_thu_ho), x.ma_don) for x in v],
 			[("Chờ giao", str(tu), "%s 08:00" % tu, "Địa điểm giả", 0.0, r["ma"])])
 		la("màn thấy vận đơn", _hang(ten, hom, add_days(hom, 20)), [("cho_tt", True, 30000000, 2)])
-		la("giờ trên màn", [x["gio"] for x in so_don._doc_event(hom, add_days(hom, 20)) if x["mo"] == ten], ["08:00"])
+		la("giờ trên màn", [x["gio"] for x in _doc(ten, hom, add_days(hom, 20))], ["08:00"])
 		# Khách đổi ngày, chỗ, món: người giao đã phân công giữ nguyên, chuyến và toạ độ cũ gỡ.
 		frappe.db.set_value("Van Don", v[0].name, {"shipper": "Administrator", "chuyen": "C1", "thu_tu": 3, "lat": 10.1, "lng": 106.1})
 		moi = json.loads(_don(kh, [{"ma": ma, "sl": 120}], gia=30000000, ngay=str(add_days(hom, 12))))
@@ -74,7 +83,7 @@ def _ca_hong_mot_lan():
 		"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
 		"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")}).insert(ignore_permissions=True).name
 	ma, het = _item("hong"), add_days(nowdate(), 20)
-	lech = lambda: [r.get("vd_lech", 0) for r in so_don._doc_event(nowdate(), het) if r["mo"] == ten]
+	lech = lambda: [r.get("vd_lech", 0) for r in _doc(ten, nowdate(), het)]
 	with patch.object(de, "_bao_bep", side_effect=lambda *a, **k: None):
 		ten = de.luu(_don(kh, [{"ma": ma, "sl": 10}], gia=0))["ten"]
 		vd = ev.lap(ten)["name"]
