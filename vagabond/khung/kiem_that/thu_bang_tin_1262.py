@@ -75,8 +75,14 @@ def _giay():
 		_don(N.DT, {"bep": bep})
 		trang = [t for t in N.cac_to(nay, nay, [bep]) if t.ngay_nhan == mot]
 		la("Sổ lệnh hai trang, in lại vẫn hai tờ", sorted(len(t.mon) for t in trang), [2, 15])
-		N.ghi_so_lenh([(bep, mon[1:])], mot)
-		la("phiếu đổi, in lại thì tờ một theo món mới", [len(t.mon) for t in N.cac_to(nay, nay, [bep]) if t.name == max(trang, key=lambda x: len(x.mon)).name], [15])
+		N.ghi_so_lenh([(bep, [{"ma": "TP-GIA-X", "ten": "Bánh giả mới"}] + mon[:13]), (bep, mon[13:])], mot)
+		sau = {t.name: t for t in N.cac_to(nay, nay, [bep]) if t.ngay_nhan == mot}
+		t1, t2 = sorted(sau.values(), key=lambda t: -len(t.mon))
+		la("phiếu đổi, in lại: vẫn hai tờ, giữ món cả hai bản in", (len(t1.mon), len(t2.mon)), (16, 3))
+		luc = now_datetime() + datetime.timedelta(minutes=5)
+		anh = [{"loai": "so_lenh", "can_cho": mot.strftime("%d/%m"), "viet": True, "dong": [{"ma": m["ma"], "so": 1} for m in mon[:14]]}]
+		la("ảnh trang một bản cũ: chỉ trang một, trang hai vẫn thiếu", T.khop(anh, luc, list(sau.values())), [t1.name])
+		la("ảnh gửi trước lúc in thì không tính", T.khop(anh, min(t1.creation, t2.creation) - datetime.timedelta(minutes=1), list(sau.values())), [])
 	with patch.object(N, "bep_cua_toi", lambda: []):
 		_la_ai(a, lambda: _chan("bếp khác", lambda: N.danh_dau(to[T.SO_LENH], "nhan"), "Không thấy"))
 	_chan("tạo tờ thẳng", lambda: frappe.get_doc({"doctype": N.DT, "ngay": nay, "bep": bep}).insert(ignore_permissions=True))
