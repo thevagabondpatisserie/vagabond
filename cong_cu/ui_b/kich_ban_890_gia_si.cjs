@@ -27,6 +27,9 @@ var DU = {
     lich_su: [{ luc: '17/12 08:00', ai: 'Giám đốc', mon: 'BANU00001', cu: 31000, moi: 30000 }] } },
   'vagabond.gia_si.ds_hd': { message: { duyet: 1, tong: 2, dem_tt: { 'Chờ Kế toán duyệt': 2 }, dem_kh: { 'Café Mẫu Quận 3': 1, 'Khách sạn Mẫu': 1 },
     trang_thai: ['Chờ Kế toán duyệt', 'Trả lại', 'Đã duyệt'], rows: HD } },
+  'vagabond.gia_si.danh_gia_cho': { message: { nguong: 35, dong: {
+    'GHD-0001': { muc: 'xem', chu: 'Cần xem', ly_do: 'Giá vốn vượt mức cho phép 35%. Từ 31.500 đ thì đạt.', thue: 10, gia_net: 24545, gia_von: 9940, ty_le: 40.5, lai: 14605, gia_dat: 31500, gia_le: 60000, giam_le: 55, quan_khac: [28000, 30000], so_quan: 3, gia: 27000, ly_do_tra: 'Giá này thấp, thương lượng lại từ 31.500 đ một cái (đã gồm VAT).' },
+    'GHD-0002': { muc: 'duyet', chu: 'Nên duyệt', ly_do: 'Giá vốn trong mức cho phép 35%.', thue: 10, gia_net: 22273, gia_von: 6900, ty_le: 31, lai: 15373, gia_dat: 22000, gia_le: 45000, giam_le: 45.6, quan_khac: [], so_quan: 0, gia: 24500, ly_do_tra: '' } } } },
   'vagabond.banh_si.ds_dang_ky': { message: { rows: [], dem: { 'Chờ duyệt': 0 }, trang_thai: ['Chờ duyệt', 'Đã duyệt', 'Từ chối'] } },
   'vagabond.banh_si.ds_khach': { message: { rows: [
     { name: 'SI00012', customer_name: 'Café Mẫu Quận 3', vgb_si_sdt: '0900000012', vgb_si_cuoi_ky: 1, so_mon: 1, bac: 'Sỉ thường' },
@@ -64,6 +67,11 @@ module.exports = [
     await t.waitForSelector('[data-bsikh="SI00012"]'); await t.click('[data-bsikh="SI00012"]'); await t.waitForSelector('[data-bsibac]');
     await t.click('[data-bsigiamon="BANU00003"]'); await t.waitForSelector('#bsiSoHd'); await t.waitForTimeout(300); } },
   { ten: 'v890-5-gia-hd-cho-duyet', cho: '.gwrap', du_lieu: DU, mo: function (t) { return moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); } },
+  { ten: 'v1257-2-chi-tiet', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+    await moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); await t.click('[data-ghdct] summary'); await t.waitForTimeout(300); } },
+  { ten: 'v1257-1-tra-lai-dien-san', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+    await moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); await t.waitForFunction(function () { return document.querySelector('[data-ghddg]').textContent.indexOf('Cần xem') >= 0; });
+    await t.click('[data-ghdtra="GHD-0001"]'); await t.waitForSelector('.sh textarea'); await t.waitForTimeout(300); } },
   { ten: 'v899-1-mon-da-ngung', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
     await GIA(t); await t.evaluate(function () { var e = document.querySelector('[data-bsingungmon]'); if (e) e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
   { ten: 'v899-2-sheet-ngung-ban', cho: '.gwrap', du_lieu: DU, mo: async function (t) {

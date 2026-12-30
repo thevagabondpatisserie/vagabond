@@ -11044,6 +11044,16 @@
     "nhom": "bien_nhan",
     "mac_dinh": "Thẻ"
   },
+  "bn1258_the_qt": {
+    "ten": "THẺ QUỐC TẾ",
+    "nhom": "bien_nhan",
+    "mac_dinh": "THẺ QUỐC TẾ"
+  },
+  "bn1258_the_atm": {
+    "ten": "THẺ ATM NỘI ĐỊA",
+    "nhom": "bien_nhan",
+    "mac_dinh": "THẺ ATM NỘI ĐỊA"
+  },
   "bn1145_da_xn": {
     "ten": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.",
     "nhom": "bien_nhan",

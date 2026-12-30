@@ -66,6 +66,7 @@
         "login",
         "vagabond.dang_nhap_nv.dang_nhap",
         "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.gia_si.danh_gia_cho",
         "vagabond.gia_si.ds_hd",
         "vagabond.gia_si.duyet_hd",
         "vagabond.gia_si.tra_lai_hd",
@@ -2127,6 +2128,11 @@
     "vagabond.dung_lai_hddt.dung_lai": {
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
+    },
+    "vagabond.gia_si.danh_gia_cho": {
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô GHDSI, chỉ đọc. Có giá vốn nên ngoài cửa ô còn bắt buộc vai Kế toán hoặc giám đốc.",
+      "ham_gac": "kiem_doc_o"
     },
     "vagabond.gia_si.ds_hd": {
       "loai": "cua",

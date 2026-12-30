@@ -24,6 +24,7 @@ Một đơn chat hay web đã có Van Don thì GỘP về một dòng: nguồn v
 gốc, trạng thái giao theo Van Don. Không đếm hai lần.
 """
 
+import datetime
 import re
 import unicodedata
 
@@ -43,6 +44,7 @@ NGUON = (
 	("quay", "Web tại quầy"),
 	("dat_truoc", "Thiết kế riêng"),
 	("si", "Sỉ"),
+	("event", "Event"),
 	# v975: đơn trong sổ đơn ERP không tới từ chat, web: Sales lên ngoài chat, đơn tặng.
 	("tay", "Sales lên"),
 	("pancake", "Pancake"),
@@ -80,7 +82,7 @@ KHOANG_TOI_DA = 92
 DAU_CUA_HANG = ("Nhận tại quầy:", "Cửa hàng làm và giao:")
 
 # Màn gốc của từng nguồn (khoá điều hướng của app /bep).
-MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
+MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI", "event": "EVT"}
 
 
 def bo_dau(s):
@@ -206,9 +208,15 @@ TT_TKR = {"cho_coc": "cho_tt", "da_coc": "cho_giao", "du_tien": "cho_giao", "da_
 TT_SI = {"cho_tt": "cho_tt", "cho_giao": "cho_giao", "da_giao": "da_giao", "da_huy": "da_huy"}
 
 
+def so_luong(v):
+	"""Số lượng món: số nguyên thì trả số nguyên, số lẻ (đơn event đặt theo ký) giữ phần lẻ. THUẦN."""
+	x = round(float(v or 0), 3)
+	return int(x) if x == int(x) else x
+
+
 def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=None, tu_lay=0, mo="", sdt="",
 		dia_chi="", pancake_id="", tien=None, ghi_chu="", thu=None, loi_chuc="", sales=""):
-	"""Một dòng chung của màn. mon: [{ma, ten, sl}].
+	"""Một dòng chung của màn. mon: [{ma, ten, sl, dvt}], dvt bỏ trống là cái.
 
 	thu: tiền quầy hay shipper phải thu khi trao bánh (None là nguồn không theo
 	dõi, như sỉ trả sau); chốt một lần ở chot_thu. loi_chuc: chữ viết lên bánh
@@ -217,7 +225,7 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 		"khoa": "%s:%s" % (nguon, ma), "nguon": nguon, "nhan_nguon": NHAN_NGUON.get(nguon, nguon), "ma": str(ma or ""),
 		"ngay": str(ngay or "")[:10], "gio": gio or "", "khach": str(khach or "").strip(), "sdt": str(sdt or ""),
 		"mon": [{"ma": str(m.get("ma") or ""), "ten": str(m.get("ten") or m.get("ma") or ""),
-			"sl": int(float(m.get("sl") or 0))} for m in (mon or []) if (m.get("ten") or m.get("ma"))],
+			"sl": so_luong(m.get("sl")), **({"dvt": str(m["dvt"])} if str(m.get("dvt") or "cái").strip().lower() not in ("cái", "nos") else {})} for m in (mon or []) if (m.get("ten") or m.get("ma"))],
 		"diem": diem or "", "tu_lay": 1 if tu_lay else 0, "dia_chi": str(dia_chi or ""),
 		"tt": tt, "nhan_tt": nhan_tt or NHAN_TT.get(tt, ""), "mo": mo or "", "man": MAN_GOC.get(nguon, ""),
 		"pancake_id": str(pancake_id or ""), "tien": tien, "ghi_chu": str(ghi_chu or "")[:200],
@@ -295,7 +303,7 @@ def la_moi(r, da_mo, tu):
 	Đơn Sales tự lên thì người lên đã biết; đơn đã có người giao, đang giao, đã xong thì đã có người xử lý."""
 	if da_mo or not r.get("xem") or not r.get("dat") or r["dat"] < tu:
 		return False
-	if r.get("nguon") in ("chat", "tay") and r.get("sales"):
+	if r.get("nguon") in ("chat", "tay", "event") and r.get("sales"):
 		return False
 	v = r.get("vdo") or {}
 	return r.get("nhom") in ("xu", "tra", "gan", "lay") and not v.get("shipper") and not v.get("booking_id")
@@ -516,11 +524,48 @@ def gop_si(rows, ds_vd):
 			r = dict(r, vd=v["vd"], vdo=v.get("vdo"), gio=v.get("gio") or r.get("gio"), dia_chi=v.get("dia_chi") or "",
 				sdt=v.get("sdt") or "")
 			if v["tt"] == "da_giao" and not co_hd:
-				r.update({"tt": "can_xu", "nhan_tt": "Đã giao, chưa xuất hoá đơn", "cho_hoa_don": 1})
+				r.update({"tt": "can_xu", "nhan_tt": "Chờ xuất hoá đơn", "cho_hoa_don": 1})
 			elif v["tt"] == "can_xu" or co_hd:
 				r.update({"tt": v["tt"], "nhan_tt": NHAN_TT.get(v["tt"], "")})
 		elif r.get("chua_toi") and r.get("tt") == "da_giao":
 			r = dict(r, tt="cho_giao", nhan_tt=NHAN_TT["cho_giao"])
+		ra.append(r)
+	return ra + list(theo.values())
+
+
+def dong_event(ev, tien, hom_nay, da_lap=False):
+	"""Một đơn event thành dòng của màn. ev: don_event._tom_tat; tien: don_event._tien_don. THUẦN.
+
+	Còn phải thu mà không phải khách trả sau hoá đơn thì là Chờ thanh toán, vẫn phân công trước được. Tiền không giao cho
+	người giao thu nên thu luôn 0. Đơn cũ hơn hôm qua mà chưa từng có vận đơn là đơn giao từ trước khi có màn này: ghi Đã qua
+	ngày giao, không bắt ai phân công lại (da_lap: đơn từng có vận đơn, kể cả đã huỷ, thì vẫn phải thấy)."""
+	con, tra_sau = int(tien.get("con") or 0), 1 if tien.get("tra_sau") else 0
+	qua = not da_lap and (_so_ngay(hom_nay) - _so_ngay(ev["ngay"]) > 1)
+	tt = "da_huy" if ev.get("trang_thai") == "Huỷ" else "da_giao" if qua else "cho_tt" if con > 0 and not tra_sau else "cho_giao"
+	r = dong("event", ev["ma"], ev["ngay"], ev.get("ten_khach") or ev.get("ten"), ev.get("mon"), gio=ev.get("gio"), tt=tt,
+		nhan_tt="Đã qua ngày giao" if tt == "da_giao" else None, mo=ev["name"], sdt=ev.get("sdt_khach"), dia_chi=ev.get("dia_diem"),
+		tien=tien.get("gia_tri"), ghi_chu="In logo, thiệp: %s" % ev["noi_dung_in"] if ev.get("co_in") else "", thu=0, sales=ev.get("sales"))
+	r.update({"ten_event": ev.get("ten") or "", "loai_event": ev.get("ten_loai") or "", "con": con, "tra_sau": tra_sau,
+		"da_thu": int(tien.get("da_ghi_so") or 0) + int(tien.get("cho_ghi_so") or 0), "phan_cong": 1 if tt in ("cho_tt", "cho_giao") else 0,
+		"tao": str(ev.get("tao") or "")[:16]})
+	return r
+
+
+def _so_ngay(s):
+	return datetime.date(*(int(x) for x in str(s)[:10].split("-"))).toordinal()
+
+
+def gop_event(rows, ds_vd):
+	"""Ghép vận đơn vào dòng đơn event. Đơn huỷ giữ Đã huỷ, vận đơn huỷ coi như chưa phân công. Vận đơn không có dòng đơn
+	(người xem không có quyền đơn event) đứng riêng. THUẦN."""
+	theo = {v["don_event"]: v["dong"] for v in ds_vd or [] if v["dong"].get("nhan_tt") != "Huỷ"}
+	ra = []
+	for r in rows or []:
+		v = theo.pop(r.get("mo"), None)
+		if v and r.get("tt") != "da_huy":
+			r = dict(r, vd=v["vd"], vdo=v.get("vdo"), gio=r.get("gio") or v.get("gio"))
+			if v["tt"] in ("da_giao", "can_xu"):
+				r.update({"tt": v["tt"], "nhan_tt": NHAN_TT.get(v["tt"], "")})
 		ra.append(r)
 	return ra + list(theo.values())
 
@@ -576,7 +621,7 @@ def chot_thu(r):
 	đơn đã giao hay huỷ là 0; số âm về 0; nguồn không theo dõi giữ None."""
 	v = r.get("thu")
 	if v is None:
-		r["nhan_thu"] = ""
+		r["nhan_thu"] = nhan_thu(r)
 		return r
 	try:
 		v = float(v)
@@ -591,6 +636,12 @@ def nhan_thu(r):
 	"""Chữ dòng "Cần thu khi giao" khi không có tiền phải thu (BL-14): tách chưa trả,
 	đã trả, đã huỷ. Trước đây mọi số 0 đều là "Không còn phải thu", đơn chờ chuyển
 	khoản đọc như đã trả. Có tiền phải thu thì rỗng (màn hiện số tiền). THUẦN."""
+	if r.get("cong_no") and r.get("tt") != "da_huy":
+		return "Khách trả công nợ, không thu khi giao"
+	if r.get("nguon") == "event" and r.get("tra_sau") and (r.get("con") or 0) > 0 and r.get("tt") != "da_huy":
+		return "Khách trả sau hoá đơn, không thu khi giao"
+	if r.get("nguon") == "event" and not r.get("tien") and r.get("tt") != "da_huy":
+		return "Đơn chưa ghi giá gói, không thu khi giao"
 	if r.get("thu") is None or (r.get("thu") or 0) > 0:
 		return ""
 	tt = r.get("tt")
@@ -645,7 +696,7 @@ def tong_mon(rows):
 			if not k:
 				continue
 			x = dem.setdefault(k, {"ma": m.get("ma") or "", "ten": m.get("ten") or k, "sl": 0})
-			x["sl"] += int(m.get("sl") or 0)
+			x["sl"] = so_luong(x["sl"] + so_luong(m.get("sl")))
 	return sorted(dem.values(), key=lambda x: (-x["sl"], x["ten"]))
 
 

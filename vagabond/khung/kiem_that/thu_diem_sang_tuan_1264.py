@@ -20,7 +20,7 @@ from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 def _tho(dt, **o):
 	"""Dòng giả ghi thẳng bảng, không qua hook gửi tin, giao hàng. Điểm lưu của ca lùi lại sau."""
 	d = frappe.get_doc(dict({"doctype": dt}, **o))
-	d.name = "KT1262-" + frappe.generate_hash(length=12)
+	d.name = "KT1264-" + frappe.generate_hash(length=12)
 	d.db_insert()
 	nen._DA_TAO.append((dt, d.name))
 	return d.name
@@ -29,9 +29,9 @@ def _tho(dt, **o):
 @ca("điểm sáng tuần: tiền từng ngày khớp hoá đơn đã ghi sổ; tạm tính, huỷ, hàng tặng không tính; khách quen là khách từng mua trước kỳ")
 @_sach
 def _hoa_don_that():
-	ct, *_ = _nen("KT1262-")
-	mon = _mon_thu("KT1262B" + nen.chu_thu(6).upper())
-	khach = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 1262 " + frappe.generate_hash(length=8), "customer_type": "Individual",
+	ct, *_ = _nen("KT1264-")
+	mon = _mon_thu("KT1264B" + nen.chu_thu(6).upper())
+	khach = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 1264 " + frappe.generate_hash(length=8), "customer_type": "Individual",
 		"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"), "territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")})
 	khach.insert(ignore_permissions=True)
 	nen._DA_TAO.append((khach.doctype, khach.name))

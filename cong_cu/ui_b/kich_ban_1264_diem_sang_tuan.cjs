@@ -1,6 +1,6 @@
 /* Điểm sáng trong tuần trên màn Hôm nay của giám đốc: ba bìa, cả báo cáo, tuần đều nhau, tuần gần như trống. Số bịa.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1262_diem_sang_tuan.cjs --che-do bat --khung 390x844 --ra /tmp/anh1262
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1264_diem_sang_tuan.cjs --che-do bat --khung 390x844 --ra /tmp/anh1264
  */
 'use strict';
 var GOC = require('./kich_ban_822_hom_nay_gd.cjs')[1].du_lieu['vagabond.hom_nay_gd.tong_hop'];

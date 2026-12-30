@@ -2104,7 +2104,8 @@ Phiếu đề nghị thanh toán có khối TRẢ BẰNG THẺ (ONEPAY): một l
 **Các bước**
 1. Mở phiếu đề nghị thanh toán của khách trên màn Công nợ.
 2. Bấm vào dòng link ở khối TRẢ BẰNG THẺ (ONEPAY) để chép, gửi cho khách.
-3. Khách trả xong: OnePay báo thành công là phiếu tự ghi nhận tiền, kế toán nhận tin Zalo, không cần khớp tay.
+3. Khách mở link, bấm "Thẻ quốc tế" hoặc "Thẻ ATM nội địa", điền thẻ trên trang OnePay. Từ v1260 trang OnePay mở từ link này chỉ nhận thẻ, không có mã QR.
+4. Khách trả xong: OnePay báo thành công là phiếu tự ghi nhận tiền, kế toán nhận tin Zalo, không cần khớp tay.
 
 **Vì sao bị chặn**
 | Hiện tượng | Cách gỡ |

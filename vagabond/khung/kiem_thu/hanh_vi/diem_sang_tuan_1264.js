@@ -3,7 +3,7 @@
  * NẠP THẬT 01-khung-app.js, 87-cham-cong.js, 58-crm.js vào DOM giả, mở màn qua scrHomNayGd rồi BẤM.
  * Dữ liệu bịa.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/diem_sang_tuan_1262.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/diem_sang_tuan_1264.js
  */
 'use strict';
 
@@ -67,7 +67,7 @@ function napApp() {
 }
 
 dg.ElementGia.prototype.scrollIntoView = function () {};
-var KB = require('../../../../cong_cu/ui_b/kich_ban_1262_diem_sang_tuan.cjs');
+var KB = require('../../../../cong_cu/ui_b/kich_ban_1264_diem_sang_tuan.cjs');
 function lay(ten) { return KB.filter(function (k) { return k.ten === ten; })[0].du_lieu['vagabond.hom_nay_gd.tong_hop'].message; }
 async function mo(m) {
   var a = napApp();

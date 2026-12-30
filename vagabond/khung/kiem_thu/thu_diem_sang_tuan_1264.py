@@ -97,7 +97,7 @@ def _cho_man():
 	la("tuần nghỉ", (chay(dict(ok, d=None)), hang), (None, []))
 
 
-@ca("điểm sáng tuần: khối trên màn thật, bấm mở, bấm thu (hanh_vi/diem_sang_tuan_1262.js)")
+@ca("điểm sáng tuần: khối trên màn thật, bấm mở, bấm thu (hanh_vi/diem_sang_tuan_1264.js)")
 def _hanh_vi():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/diem_sang_tuan_1262.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/diem_sang_tuan_1264.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	dung("ca hành vi đạt: " + (r.stdout + r.stderr)[-1200:], r.returncode == 0)
