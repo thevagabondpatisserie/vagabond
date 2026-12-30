@@ -458,6 +458,14 @@ if (require.main === module) (async function () {
   evm.sheet = []; await evm.bam(evm.nut('E2')); var lechHong = [evm.g.api.n, evm.sheet.length];
   hongLap = 0; evm.ds[1].vd_lech = 0; evm.ghi(); evm.sheet = []; await evm.bam(evm.nut('E2'));
   la('v1254 vận đơn chưa đổi theo đơn: đồng bộ lại rồi mới phân công, còn hỏng thì dừng', [lechHong, evm.ghi().slice(0, 1).map(function (x) { return x[0]; }), evm.sheet.length], [[1, 0], ['event_van_don.lap'], 1]);
+  /* Chọn tất cả cũng phải bỏ vận đơn lệch (góp ý Codex, PR 1298); lệch sau lúc chọn thì nút cuối vẫn chặn. */
+  evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; evm.ds[1].vd_lech = 1; await evm.mo();
+  var inEv = [], inCu = evm.g.vdInPhieu, gopCu = evm.g.vdGopChuyen, chonHet = function (de) { evm.g.sdd.chon = { de: de, ngay: '', ds: {} }; evm.g.sddBamTatCa(evm.g.sdd.kq.rows, true); return Object.keys(evm.g.sdd.chon.ds).sort(); };
+  evm.g.vdInPhieu = evm.g.vdGopChuyen = function (t) { inEv.push(t); return Promise.resolve(); };
+  la('v1260 Chọn tất cả để in, để gộp chuyến: bỏ vận đơn lệch, đơn thường vẫn chọn', [chonHet('in'), chonHet('gop')], [['VD-E4'], ['VD-E4']]);
+  var chan = []; for (var de of ['in', 'gop']) { evm.g.sdd.chon = { de: de, ngay: '', ds: { 'VD-E2': 1, 'VD-E4': 1 } }; await evm.g.sddXongChon(); chan.push(inEv.length, /chưa đổi theo/.test(evm.toast.pop()), !!evm.g.sdd.chon); }
+  la('v1260 vận đơn lệch đã lỡ nằm trong phần chọn: không in, không gộp, phần chọn còn nguyên', chan, [0, true, true, 0, true, true]);
+  evm.g.vdInPhieu = inCu; evm.g.vdGopChuyen = gopCu; evm.g.sdd.chon = null; evm.ds[1].vd_lech = 0; await evm.mo();
   await evm.g.sddXem(evm.ds[0], evm.g.sdd.kq); await nghi();
   var shEv = evm.tl.querySelectorAll('.sh').pop();
   la('v1254 trong đơn: giá gói, đã trả, còn phải thu', ['Giá gói12.000.000 đ', 'Khách đã trả6.000.000 đ', 'Còn phải thu6.000.000 đ'].map(function (x) { return shEv.textContent.indexOf(x) >= 0; }), [true, true, true]);
