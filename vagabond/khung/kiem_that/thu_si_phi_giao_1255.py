@@ -22,8 +22,9 @@ from vagabond.phi_giao import MA_PHI_GIAO
 GIAO = {"dia_chi": "12 Đường Thử, Phường Mẫu"}
 
 
-def _dat(kh, ma, sl, lan, phi_hang, **them):
-	"""Quán bấm Gửi đơn. phi_hang: số hãng báo, None là hãng hỏng. Trả (kết quả, phiếu đặt, số lần hỏi hãng)."""
+def _dat(kh, ma, sl, lan, phi_hang, cho_tu_choi=False, **them):
+	"""Quán bấm Gửi đơn. phi_hang: số hãng báo, None là hãng hỏng. Trả (kết quả, phiếu đặt, số lần hỏi hãng).
+	Không ra đơn là ca ĐỎ, trừ ca cố ý thử đơn bị trả lại (cho_tu_choi): app từ chối bằng kết quả chứ không ném lỗi."""
 	hoi = []
 
 	def bao(**k):
@@ -35,6 +36,7 @@ def _dat(kh, ma, sl, lan, phi_hang, **them):
 			mock.patch.object(giao_hang, "phi_giao", bao), mock.patch.object(sp, "nguong", lambda: 3000000):
 		r = khong_nem("quán đặt", lambda: bs.dat(du, "12551255-1111-4111-8111-%012d" % lan)) or {}
 	if not r.get("ma"):
+		dung("quán đặt phải ra đơn, app trả: %s" % r, cho_tu_choi)
 		return r, None, hoi
 	so = frappe.get_doc("Sales Order", frappe.db.get_value("Sales Order", {"vgb_si_ma": r["ma"]}, "name"))
 	_DA_TAO.append(("Sales Order", so.name))
@@ -61,7 +63,7 @@ def _phieu_thu(cty, kh, so, tien, so_ct):
 @ca("v1255 thật: đơn công nợ dưới mức: phí thành một dòng, vận đơn và giữ chỗ chỉ có bánh; hoá đơn, Nợ 131, Có doanh thu và thuế gồm đúng phí; đủ mức thì không có dòng phí")
 def _cong_no():
 	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1255 A")
-	r, so, hoi = _dat(kh, ma, 3, 1, 45000, phi_giao=30000)
+	r, so, hoi = _dat(kh, ma, 3, 1, 45000, cho_tu_choi=True, phi_giao=30000)
 	la("phí khác số quán thấy: chưa có đơn nào", (r, so, frappe.db.count("Sales Order", {"customer": kh.name})), ({"ok": 0, "ly_do": "phi_doi", "phi": 45000}, None, 0))
 	r, so, hoi = _dat(kh, ma, 3, 1, 45000, phi_giao=45000)
 	if not so:
