@@ -26,6 +26,8 @@ def _ra_ca():
 		nv = h.nv[0]
 		frappe.db.set_value("Employee", nv, "date_of_joining", "2020-01-01")
 		v = h.bam(2, "08:00")
+		with patch.object(g, "TU_THANG", "2999-01"):
+			la("trước tháng bắt đầu báo: ca đầu đang làm không có số nào", cc.ps_thang_cua(nv, h.ngay[2], h.cd, h.bg), None)
 		dung("vào ca: có câu, nói chưa tính ca đang làm", "đã làm 0/" in v["gio_thang"] and "Chưa tính ca đang làm" in v["gio_thang"])
 		r = h.bam(2, "16:30")
 		dung("ra ca: đã làm 8,5 tiếng, còn phải làm", "đã làm 8,5/" in r["gio_thang"] and "còn phải làm" in r["gio_thang"])

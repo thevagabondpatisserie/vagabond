@@ -90,6 +90,28 @@ def _nghi_tuan():
 	la("đã khai thì thôi gợi ý", nt.cho_man({"moc": {"2027-01": 1}}, "2027-01", tuan, CD)["goi_y"], 0)
 
 
+@ca("v1252 (rà #1287) Ca phát sinh đầu tiên của tháng còn đang làm: từ tháng 1/2027 màn Chấm công có câu theo chuẩn từng người; tháng 12/2026 và người làm theo lịch thì không có số nào, không hiện còn thiếu cả tháng")
+def _ca_dau():
+	from vagabond import nghi_tuan_ns as nt
+
+	def doc(ng, so=1, lich=0):
+		ds = [frappe._dict(ngay=ng, phat_sinh=1, he_so=1)] + [frappe._dict(ngay=ng, phat_sinh=0, he_so=1)] * lich
+		kq = lambda ds, *a: [(r, {"k": "dang_lam" if r.phat_sinh else "sap_toi", "ps": 0, "gio": 0, "cong": 0}) for r in ds]  # noqa: E731
+
+		class Db:
+			def get_value(self, *a, **k):
+				return None
+		from vagabond import yeu_cau_ns
+		with patch.object(cc, "dong_lich", lambda loc: ds), patch.object(cc, "tinh_nhieu", kq), patch.object(frappe, "db", Db(), create=True), \
+				patch.object(nt, "cua", lambda nv: {"NV1": {"moc": {"2026-01": so}}}), patch.object(yeu_cau_ns, "nghi_trong", lambda *a: []):
+			return cc.ps_thang_cua("NV1", ng, dict(cc.MAC_DINH, gio_chuan_phat_sinh=8), "%s 09:00:00" % ng)
+	la("31/12/2026: không có số", doc("2026-12-31"), None)
+	for so, can in ((1, 208), (2, 168)):
+		c = doc("2027-01-01", so)["cau"]
+		la("01/01/2027 nghỉ %d ngày" % so, ("đã làm 0/%d tiếng, còn phải làm %d tiếng" % (can, can) in c, "Chưa tính ca đang làm." in c), (True, True))
+	la("người làm theo lịch, lỡ một ca phát sinh", doc("2027-01-04", lich=3), None)
+
+
 @ca("v1252 thông báo: số tiếng đứng đầu, tiêu đề không quá 20 chữ; tin giám đốc ghi số tiếng ngay sau chữ Ca phát sinh, quản lý thì không")
 def _tin():
 	la("thân", g.tin(_x(), "08:39", "16:47"), ("Còn 66,75 tiếng",

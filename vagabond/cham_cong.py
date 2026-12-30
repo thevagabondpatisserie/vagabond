@@ -3395,7 +3395,8 @@ def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg, pv=None):
 	nghi = nghi_tuan_ns.so_ngay(nghi_tuan_ns.cua([nhan_vien]).get(nhan_vien), str(d0)[:7])
 	chuan = chuan_thang_ps(d0, cd, nghi)
 	t = tong_hop([x for _r, x in tinh], chuan)
-	if "gio_ps" not in t and pv is None:
+	chua_co_gio = "gio_ps" not in t
+	if chua_co_gio and pv is None:
 		# Ca phát sinh đầu tiên của tháng còn đang làm: chưa có giờ nào nhưng người đó vẫn cần biết tháng này cần bao nhiêu.
 		t = tong_hop([dict(x, ps=1) if int(r.get("phat_sinh") or 0) and x["k"] == "dang_lam" else x for r, x in tinh], chuan)
 	if "gio_ps" not in t:
@@ -3404,7 +3405,9 @@ def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg, pv=None):
 	if pv is not None:
 		return p
 	from vagabond import gio_thang
-	return gio_thang.bo_sung(p, tinh, nhan_vien, cd, bg)
+	p = gio_thang.bo_sung(p, tinh, nhan_vien, cd, bg)
+	# Không có câu báo (tháng 12/2026 về trước, người làm theo lịch) thì đừng để màn tự ghi "còn thiếu" cả tháng (rà #1287).
+	return None if chua_co_gio and not p["cau"] else p
 
 
 @frappe.whitelist(methods=["POST"])
