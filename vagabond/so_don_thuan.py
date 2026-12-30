@@ -24,6 +24,7 @@ Một đơn chat hay web đã có Van Don thì GỘP về một dòng: nguồn v
 gốc, trạng thái giao theo Van Don. Không đếm hai lần.
 """
 
+import datetime
 import re
 import unicodedata
 
@@ -43,6 +44,7 @@ NGUON = (
 	("quay", "Web tại quầy"),
 	("dat_truoc", "Thiết kế riêng"),
 	("si", "Sỉ"),
+	("event", "Event"),
 	# v975: đơn trong sổ đơn ERP không tới từ chat, web: Sales lên ngoài chat, đơn tặng.
 	("tay", "Sales lên"),
 	("pancake", "Pancake"),
@@ -80,7 +82,7 @@ KHOANG_TOI_DA = 92
 DAU_CUA_HANG = ("Nhận tại quầy:", "Cửa hàng làm và giao:")
 
 # Màn gốc của từng nguồn (khoá điều hướng của app /bep).
-MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
+MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI", "event": "EVT"}
 
 
 def bo_dau(s):
@@ -295,7 +297,7 @@ def la_moi(r, da_mo, tu):
 	Đơn Sales tự lên thì người lên đã biết; đơn đã có người giao, đang giao, đã xong thì đã có người xử lý."""
 	if da_mo or not r.get("xem") or not r.get("dat") or r["dat"] < tu:
 		return False
-	if r.get("nguon") in ("chat", "tay") and r.get("sales"):
+	if r.get("nguon") in ("chat", "tay", "event") and r.get("sales"):
 		return False
 	v = r.get("vdo") or {}
 	return r.get("nhom") in ("xu", "tra", "gan", "lay") and not v.get("shipper") and not v.get("booking_id")
@@ -525,6 +527,43 @@ def gop_si(rows, ds_vd):
 	return ra + list(theo.values())
 
 
+def dong_event(ev, tien, hom_nay, da_lap=False):
+	"""Một đơn event thành dòng của màn. ev: don_event._tom_tat; tien: don_event._tien_don. THUẦN.
+
+	Còn phải thu mà không phải khách trả sau hoá đơn thì là Chờ thanh toán, vẫn phân công trước được. Tiền không giao cho
+	người giao thu nên thu luôn 0. Đơn cũ hơn hôm qua mà chưa từng có vận đơn là đơn giao từ trước khi có màn này: ghi Đã qua
+	ngày giao, không bắt ai phân công lại (da_lap: đơn từng có vận đơn, kể cả đã huỷ, thì vẫn phải thấy)."""
+	con, tra_sau = int(tien.get("con") or 0), 1 if tien.get("tra_sau") else 0
+	qua = not da_lap and (_so_ngay(hom_nay) - _so_ngay(ev["ngay"]) > 1)
+	tt = "da_huy" if ev.get("trang_thai") == "Huỷ" else "da_giao" if qua else "cho_tt" if con > 0 and not tra_sau else "cho_giao"
+	r = dong("event", ev["ma"], ev["ngay"], ev.get("ten_khach") or ev.get("ten"), ev.get("mon"), gio=ev.get("gio"), tt=tt,
+		nhan_tt="Đã qua ngày giao" if tt == "da_giao" else None, mo=ev["name"], sdt=ev.get("sdt_khach"), dia_chi=ev.get("dia_diem"),
+		tien=tien.get("gia_tri"), ghi_chu="In logo, thiệp: %s" % ev["noi_dung_in"] if ev.get("co_in") else "", thu=0, sales=ev.get("sales"))
+	r.update({"ten_event": ev.get("ten") or "", "loai_event": ev.get("ten_loai") or "", "con": con, "tra_sau": tra_sau,
+		"da_thu": int(tien.get("da_ghi_so") or 0) + int(tien.get("cho_ghi_so") or 0), "phan_cong": 1 if tt in ("cho_tt", "cho_giao") else 0,
+		"tao": str(ev.get("tao") or "")[:16]})
+	return r
+
+
+def _so_ngay(s):
+	return datetime.date(*(int(x) for x in str(s)[:10].split("-"))).toordinal()
+
+
+def gop_event(rows, ds_vd):
+	"""Ghép vận đơn vào dòng đơn event. Đơn huỷ giữ Đã huỷ, vận đơn huỷ coi như chưa phân công. Vận đơn không có dòng đơn
+	(người xem không có quyền đơn event) đứng riêng. THUẦN."""
+	theo = {v["don_event"]: v["dong"] for v in ds_vd or [] if v["dong"].get("nhan_tt") != "Huỷ"}
+	ra = []
+	for r in rows or []:
+		v = theo.pop(r.get("mo"), None)
+		if v and r.get("tt") != "da_huy":
+			r = dict(r, vd=v["vd"], vdo=v.get("vdo"), gio=r.get("gio") or v.get("gio"))
+			if v["tt"] in ("da_giao", "can_xu"):
+				r.update({"tt": v["tt"], "nhan_tt": NHAN_TT.get(v["tt"], "")})
+		ra.append(r)
+	return ra + list(theo.values())
+
+
 def ap_phieu_dat(r, tien, da_giao, tien_mat):
 	"""Đơn chat lên thẳng ERP (v747, mã CHT) không có Van Don: tổng, còn phải thu
 	và huỷ đọc từ phiếu đặt qua don_chat_erp.tom_tat (MỘT nguồn tiền của đơn chat
@@ -593,6 +632,10 @@ def nhan_thu(r):
 	khoản đọc như đã trả. Có tiền phải thu thì rỗng (màn hiện số tiền). THUẦN."""
 	if r.get("cong_no") and r.get("tt") != "da_huy":
 		return "Khách trả công nợ, không thu khi giao"
+	if r.get("nguon") == "event" and r.get("tra_sau") and (r.get("con") or 0) > 0 and r.get("tt") != "da_huy":
+		return "Khách trả sau hoá đơn, không thu khi giao"
+	if r.get("nguon") == "event" and not r.get("tien") and r.get("tt") != "da_huy":
+		return "Đơn chưa ghi giá gói, không thu khi giao"
 	if r.get("thu") is None or (r.get("thu") or 0) > 0:
 		return ""
 	tt = r.get("tt")

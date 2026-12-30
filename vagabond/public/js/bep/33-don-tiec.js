@@ -971,7 +971,7 @@ async function evLuu(f) {
   if (r.moi) toast('Đã lên đơn ' + r.ma + '. Bếp nhận tin Zalo.', 6000);
   else if (r.khong_doi) toast('Không có gì đổi so với bản ' + r.ban_so + '.', 5000);
   else if (r.cho_bep) toast('Đã gửi bếp trưởng bản xin đổi. Đơn giữ bản ' + r.ban_so + ' tới khi bếp trưởng đồng ý.', 7000);
-  else toast('Đã lưu bản ' + r.ban_so + '. Bếp nhận tin phần đổi.', 6000);
+  else toast(r.nhac_giao ? 'Đã lưu bản ' + r.ban_so + '. ' + r.nhac_giao : 'Đã lưu bản ' + r.ban_so + '. Bếp nhận tin phần đổi.', r.nhac_giao ? 9000 : 6000);
   if (!conForm) return;
   if (r.moi) return go(function () { return scrEvXem(r.ten); }, true);
   back();
@@ -1295,10 +1295,11 @@ async function scrEvXem(ten) {
   var duyet = async function (dongY) {
     if (!dongY && !await confirmSheet('Không đồng ý đổi?', 'Đơn giữ bản ' + d.ban_so + '. Báo Sales để Sales nói lại với khách.', 'Không đồng ý', true)) return;
     busy(true);
-    try { await api('vagabond.don_event.bep_duyet_doi', { ten: d.name, dong_y: dongY ? 1 : 0, ban_cho: d.cho.ma_yc }); }
+    var kqD;
+    try { kqD = await api('vagabond.don_event.bep_duyet_doi', { ten: d.name, dong_y: dongY ? 1 : 0, ban_cho: d.cho.ma_yc }); }
     catch (e) { busy(false); return toast(errMsg(e), 8000); }
     busy(false); EVB.kq = null; EV.kq = null;
-    toast(dongY ? 'Đã đồng ý, đơn lên bản ' + (d.ban_so + 1) + '.' : 'Đã giữ bản ' + d.ban_so + '.', 5000);
+    toast(dongY ? 'Đã đồng ý, đơn lên bản ' + (d.ban_so + 1) + '.' + (kqD && kqD.nhac_giao ? ' ' + kqD.nhac_giao : '') : 'Đã giữ bản ' + d.ban_so + '.', kqD && kqD.nhac_giao ? 9000 : 5000);
     render();
   };
   gan('evDongY', function () { duyet(true); });
@@ -1308,10 +1309,11 @@ async function scrEvXem(ten) {
     if (ly === null) return;
     if (!ly) return toast('Phải ghi lý do huỷ.', 5000);
     busy(true);
-    try { await api('vagabond.don_event.huy', { ten: d.name, ly_do: ly }); }
+    var kqH;
+    try { kqH = await api('vagabond.don_event.huy', { ten: d.name, ly_do: ly }); }
     catch (e) { busy(false); return toast(errMsg(e), 8000); }
     busy(false); EV.kq = null; EVB.kq = null;
-    toast('Đã huỷ đơn ' + d.ma + '. Bếp nhận tin.', 5000);
+    toast('Đã huỷ đơn ' + d.ma + '. Bếp nhận tin.' + (kqH && kqH.nhac_giao ? ' ' + kqH.nhac_giao : ''), kqH && kqH.nhac_giao ? 9000 : 5000);
     render();
   });
 }

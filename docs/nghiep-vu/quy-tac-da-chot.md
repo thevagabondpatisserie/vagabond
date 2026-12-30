@@ -784,3 +784,7 @@
 - Đổi cách trả không ghi sổ. Bút toán chỉ có khi người bán bấm Giao hàng và xuất hoá đơn, như trước.
 - Thẻ đơn sỉ liệt kê đủ món, không gộp "và N bánh nữa". Chi tiết đơn sỉ vẽ ở một chỗ `bsiThanCt`, màn nào mở đơn sỉ cũng gọi hàm này.
 - 17:37 cùng ngày anh chọn "Gom vào Đơn hàng": Sales, quản lý, kế toán làm đơn sỉ ở một màn Đơn hàng, ô Đơn sỉ web mở màn này lọc sẵn nguồn Sỉ. Bếp, Kho không có màn Đơn hàng thì vẫn xem màn sỉ riêng.
+
+## Đơn event gom vào màn Đơn hàng (anh Việt 30/12/2026, v1254)
+- Nguyên văn 17:37: "Còn đơn tiệc, event,... gom luôn được không?". Đơn event đã lên hiện ở màn Đơn hàng với chip Event; báo giá, hợp đồng chưa thành đơn và việc của các bộ phận vẫn ở màn Đơn event.
+- Đơn event là nguồn của ngày, giờ, nơi giao, món. Vận đơn (`event_van_don.py`, ô `don_event`, mỗi đơn một tờ) chỉ chép theo, không thu hộ, không ghi sổ.

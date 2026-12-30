@@ -1393,7 +1393,7 @@ TRUONG_DS = [
 	"la_dieu_chuyen", "chung_tu_goc", "tt_chung_tu", "kho_xuat", "kho_nhan",
 	"dia_chi_lay", "nguoi_giao", "sdt_giao", "so_kien", "bao_quan", "phut_ngoai_lanh",
 	# Khách xác nhận trước khi giao (hoi_truoc_giao.gan tính thành ô xn rồi bỏ ô thô).
-	"ngay_giao", "don_si",
+	"ngay_giao", "don_si", "don_event",
 ] + list(hoi_truoc_giao_thuan.O_DOC)
 
 

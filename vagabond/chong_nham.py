@@ -30,7 +30,7 @@ KHUNG_PHUT = 120  # giờ nhận không có giờ kết thúc thì coi như khun
 KHONG_GIO_TU = 20 * 60  # đơn không ghi giờ nhận thì tính từ 20h
 # Kênh chưa nói lên ai chở. Kênh khác là đã chọn hãng xe.
 KENH_CHUA_CHON = ("", "Shipper nội bộ", "Khách tự lấy")
-NGUON_GIAO = ("chat", "web", "tay", "pancake")
+NGUON_GIAO = ("chat", "web", "tay", "pancake", "event")
 TEN_CHUNG = {"", "khach", "khach le", "khach hang", "khach tai quay"}
 XUNG = {"anh", "chi", "co", "chu", "ong", "ba", "bac", "mr", "ms", "mrs"}
 

@@ -191,15 +191,15 @@ def _doc_quay(tu, den):
 	return ra
 
 
-def _doc_van_don(tu, den, ds_diem):
+def _doc_van_don(tu, den, ds_diem, loc=None):
 	"""Van Don của khách trong khoảng; vận đơn kho cũ không hiện ở màn của Sales (v1102).
 	Mỗi bản mang sẵn dòng nguồn Pancake để gop_van_don dùng khi không thuộc đơn chat,
 	web nào, và khối vận đơn `vdo` để màn làm việc giao hàng."""
 	from vagabond import van_don
 
-	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]]}),
+	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach(loc or {"ngay_giao": ["between", [tu, den]]}),
 		fields=sorted(set(t.O_VAN_DON) | {"creation", "khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup", "don_si"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si", "don_event"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -209,6 +209,9 @@ def _doc_van_don(tu, den, ds_diem):
 	for d in ds:
 		if d.don_si:
 			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
+			continue
+		if d.don_event:
+			ra.append({"name": d.name, "don_event": d.don_event, "dong": _dong_vd_si(d, mon.get(d.name), "event", d.don_event)})
 			continue
 		tu_lay = t.hen_tu_lay(d)
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
@@ -241,10 +244,10 @@ def _khoi_vd(d, mon):
 	return v
 
 
-def _dong_vd_si(d, mon):
-	"""Vận đơn của đơn sỉ web. Quyền xem đơn sỉ có thì gop_si ghép vào dòng đơn; không thì đứng riêng."""
-	r = t.dong("si", d.ma_don or d.name, d.ngay_giao, d.khach, mon, gio=_gio_vd(d), tt=t.tt_van_don(d.trang_thai) or "cho_giao",
-		nhan_tt=d.trang_thai, mo=d.don_si, sdt=d.sdt, dia_chi=d.dia_chi)
+def _dong_vd_si(d, mon, nguon="si", mo=None):
+	"""Vận đơn của đơn sỉ web, đơn event. Có quyền xem đơn gốc thì gop_si, gop_event ghép vào dòng đơn; không thì đứng riêng."""
+	r = t.dong(nguon, d.ma_don or d.name, d.ngay_giao, d.khach, mon, gio=_gio_vd(d), tt=t.tt_van_don(d.trang_thai) or "cho_giao",
+		nhan_tt=d.trang_thai, mo=mo or d.don_si, sdt=d.sdt, dia_chi=d.dia_chi)
 	r.update({"vd": d.name, "vdo": _khoi_vd(d, mon)})
 	return r
 
@@ -311,6 +314,22 @@ def _doc_si(tu, den, ca_qua_han=False):
 		if r["mo"] in con:
 			r.update({"chua_toi": 1, "phan_cong": 1})
 	return ra
+
+
+def _doc_event(tu, den):
+	"""Đơn event, tea break, bánh công ty đã lên (Hop Dong Ban Hang có ma_event). Vận đơn đọc theo đơn, không theo khoảng
+	ngày: ngày giao của đơn event là nguồn duy nhất. Báo giá, hợp đồng chưa thành đơn thì không nằm ở đây."""
+	from vagabond import don_event as de
+
+	ra = []
+	ten = frappe.get_all(de.DT, filters={"ma_event": ["is", "set"], "ngay_su_kien": ["between", [tu, den]]}, pluck="name", limit_page_length=0)
+	vd = _doc_van_don(tu, den, [], {"don_event": ["in", ten]}) if ten else []
+	co, hom_nay = {v["don_event"] for v in vd}, nowdate()
+	for n in ten:
+		doc = frappe.get_doc(de.DT, n)
+		ev = dict(de._tom_tat(doc, hom_nay), tao=str(doc.creation or ""))
+		ra.append(t.dong_event(ev, de._tien_don(doc), hom_nay, n in co))
+	return t.gop_event(ra, vd)
 
 
 def _anh(rows):
@@ -393,7 +412,7 @@ def danh_sach(tu=None, den=None):
 	ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
 	goc = t.chot_ngay(goc, ngay_vd, tu, den)
 	vd_si = [v for v in vd if v.get("don_si")]
-	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
+	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si") and not v.get("don_event")])
 	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
 	if _co_quyen(_quyen_tkr()):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
@@ -403,6 +422,10 @@ def danh_sach(tu=None, den=None):
 		# Đơn sỉ quá hạn đứng ngoài khoảng: đọc đúng vận đơn của nó, không thì đơn đang giao hiện thành Cần phân công.
 		vd_si += [v for v in _thu("pancake", lambda: _doc_van_don(min(cu.values()), tu, ds_diem), an) if v.get("don_si") in cu]
 	rows += t.gop_si(si, vd_si)
+	from vagabond import don_event
+
+	rows += (_thu("event", lambda: _doc_event(tu, den), an) if don_event.xem_duoc()
+		else t.gop_event([], [v for v in vd if v.get("don_event")]))
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

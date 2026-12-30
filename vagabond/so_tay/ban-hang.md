@@ -1256,6 +1256,33 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 **Lưu ý**
 - Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng; tin Bếp không ghi giá.
 
+## Phân công giao đơn event ở màn Đơn hàng
+Từ khoá: giao đơn event, phân công event, giao tea break, vận đơn event, chip Event, còn thu, đơn tiệc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, giám đốc | Đơn hàng | [[Phân công giao hàng]], [[Gọi xe]], [[Mở đơn event]] |
+
+Đơn event, tea break, bánh công ty đã lên thì nằm chung màn Đơn hàng với đơn lẻ, có chip Event. Báo giá, hợp đồng chưa thành đơn thì chưa hiện ở đây.
+
+**Các bước**
+1. Mở Đơn hàng, lọc nguồn Event nếu chỉ muốn xem đơn event.
+2. Xem trên thẻ: giờ giao, đủ món, nơi giao, số tiền còn thu hoặc trả sau.
+3. Bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
+4. Đổi món, ngày, nơi giao, giá, thu tiền: mở đơn, bấm [[Mở đơn event]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn đã huỷ, không phân công giao | Lên đơn event mới |
+| Đơn chưa có nơi giao | Mở đơn event, ghi Địa điểm rồi lưu |
+
+**Lưu ý**
+- Lưu bản mới của đơn event thì vận đơn tự đổi theo ngày, giờ, nơi giao, món. Huỷ đơn thì vận đơn tự huỷ.
+- Đã gọi xe của hãng thì máy nhắc, đổi hoặc huỷ chuyến trên ứng dụng của hãng.
+- Người giao không thu tiền đơn event. Khách trả thì ghi ở đơn event.
+- Đơn giao trước khi có phần này hiện là Đã qua ngày giao, không cần làm gì.
+
 ## Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
 Từ khoá: bánh công ty, bánh sỉ, Bûche cắt nhỏ, đổi cỡ, cỡ 1/2, 1/3, 1/4, hộp, in logo, thiệp, bánh quà tặng doanh nghiệp
 

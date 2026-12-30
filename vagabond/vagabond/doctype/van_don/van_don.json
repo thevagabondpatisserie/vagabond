@@ -55,6 +55,7 @@
   "ghi_chu",
   "pancake_id",
   "don_si",
+  "don_event",
   "loi_don_erp",
   "da_bao_pancake",
   "da_doi_soat",
@@ -433,6 +434,16 @@
    "description": "Máy điền khi đơn sỉ đã chốt ngày giao và đủ điều kiện tiền. Mỗi đơn sỉ một vận đơn."
   },
   {
+   "fieldname": "don_event",
+   "fieldtype": "Link",
+   "label": "Đơn event",
+   "options": "Hop Dong Ban Hang",
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "description": "Máy điền khi Sales phân công giao đơn event ở màn Đơn hàng. Mỗi đơn event một vận đơn."
+  },
+  {
    "fieldname": "loi_don_erp",
    "fieldtype": "Small Text",
    "label": "Chưa thành đơn đặt trước ERP vì",
@@ -670,7 +681,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 00:30:00.000000",
+ "modified": "2026-12-30 18:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",
