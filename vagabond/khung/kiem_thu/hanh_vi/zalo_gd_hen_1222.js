@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1222: Tin hẹn gửi của giám đốc (phần v1192, v1222 trong 58-crm.js).
+/* Ca kiểm HÀNH VI v1222: Tin soạn sẵn, Chat nhân viên, Máy đã tự gửi của giám đốc (phần v1192, v1222 trong 58-crm.js).
  * Nạp THẬT phần v1192 cùng hopKhung thật vào DOM giả; máy chủ giả trả đúng hình dạng của zalo_gd. Tên, tin là dữ liệu giả.
  * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/zalo_gd_hen_1222.js */
 'use strict';
@@ -41,7 +41,7 @@ function mh(ds, them) { return man([], Object.assign({ hen: ds }, them || {})); 
 function duyet(m) { return m.goi.filter(function (x) { return x[0] === 'zalo_gd_hen.duyet'; }).map(function (x) { return JSON.parse(x[1].tin); }); }
 (async function () {
   await ca('không có tin hẹn thì không hiện gì thêm', async function () {
-    var m = dungMoi({ 'zalo_gd.cho_man': mh([]) }); await m.g.hzlTai(); bang('không có', chu(m.khoi).indexOf('Tin hẹn gửi'), -1);
+    var m = dungMoi({ 'zalo_gd.cho_man': mh([]) }); await m.g.hzlTai(); bang('không có', chu(m.khoi).indexOf('Tin soạn sẵn'), -1);
   });
   await ca('sửa chữ, dời giờ rồi bấm Duyệt hai lần: một lời gọi, đúng cái đang thấy', async function () {
     var m = dungMoi({ 'zalo_gd.cho_man': mh([hen(1)]), 'zalo_gd_hen.duyet': mh([]) }); await m.g.hzlTai(); m.g.hzhMo('H1');
@@ -72,6 +72,25 @@ function duyet(m) { return m.goi.filter(function (x) { return x[0] === 'zalo_gd_
     var m = dungMoi({ 'zalo_gd.cho_man': mh([hen(1, { tt: 'Đang gửi', chu: '<b class="xau">x</b>' }), hen(2, { tt: 'Chưa rõ' })]) }); await m.g.hzlTai();
     m.g.hzhMo('H1'); bang('đang gửi', [q(m, 'textarea').length, q(m, '[data-hzhbo]').length, q(m, '.xau').length], [0, 0, 0]); bam(m, '.x');
     m.g.hzhMo('H2'); bang('chưa rõ', [q(m, 'textarea').length, q(m, '[data-hzhbo]').length, q(m, '[data-hzhduyet]').length], [0, 1, 0]);
+  });
+  await ca('Cài đặt, Chat nhân viên: lần đầu tích sẵn chat tên VGB; tìm rồi Bỏ chọn tất cả chỉ áp cho dòng thấy, không thay ô đang gõ; Lưu một lời gọi đúng mã', async function () {
+    var kh = { du: 1, ds: [{ k: 'a', ten: 'Người Nhà', nhom: 0, nv: 0 }, { k: 'b', ten: 'VGB Mẫu Một', nhom: 0, nv: 0 }, { k: 'c', ten: 'vgb nhóm mẫu <b class="xau">', nhom: 1, nv: 0 }, { k: 'd', ten: 'VGBlala', nhom: 0, nv: 0 }] };
+    var m = dungMoi({ 'zalo_gd.cho_man': mh([], { nv: 0 }), 'zalo_gd.luu': mh([]), 'zalo_gd_hen.khung': kh, 'zalo_gd_hen.luu_nhan_vien': mh([], { nv: 1 }) }); await m.g.hzlTai();
+    var mo = async function () { m.g.hzlCai(); bam(m, '[data-hznmo]'); await cho(); q(m, '[data-hznk]').forEach(function (c) { c.checked = c.hasAttribute ? c.hasAttribute('checked') : c.getAttribute('checked') != null; }); };
+    var tich = function () { return q(m, '[data-hznk]').filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.hznk; }).sort(); };
+    await mo(); bang('tích sẵn', tich(), ['b', 'c']); bang('không thành thẻ', q(m, '.xau').length, 0);
+    var o = m.tai.getElementById('hznTim'); o.value = 'một'; o.oninput.call(o); bang('ẩn', q(m, '[data-hznd]').filter(function (d) { return d.style.display === 'none'; }).length, 3);
+    bam(m, '[data-hznbo]'); bang('chỉ bỏ dòng thấy', tich(), ['c']); dung('ô gõ còn nguyên', m.tai.getElementById('hznTim') === o && o.value === 'một');
+    bam(m, '[data-hzlluu="1"]'); bam(m, '[data-hzlluu="1"]'); await cho(); await cho();
+    bang('lưu', m.goi.filter(function (x) { return x[0] === 'zalo_gd_hen.luu_nhan_vien'; }).map(function (x) { return x[1].ks; }), ['["c"]']);
+    kh.ds[0].nv = 1; await mo(); bang('đã chọn rồi thì theo bản đã lưu', tich(), ['a']);
+  });
+  await ca('Máy đã tự gửi: hiện hai tin mới nhất, bấm xem hết; câu sắp tự gửi có chip riêng; người khác không thấy', async function () {
+    var g = [1, 2, 3].map(function (i) { return { luc: '2026-12-30 0' + (9 - i) + ':00', ten: 'Người ' + i, chu: 'Đáp ' + i }; });
+    var m = dungMoi({ 'zalo_gd.cho_man': man([cuoc(1, { muc: 'tra_loi', tu: 1 })], { da_gui: g, nv: 2, hen: [hen(1, { tt: 'Đã duyệt', tu: 1 })] }) }); await m.g.hzlTai();
+    var c = chu(m.khoi); bang('thu gọn', [c.indexOf('Đáp 2') > 0, c.indexOf('Đáp 3') > 0, c.split('Sắp tự gửi').length - 1], [true, false, 2]);
+    m.g.hzlHet2 = 1; m.g.hzlVe(); dung('xem hết', chu(m.khoi).indexOf('Đáp 3') > 0);
+    m = dungMoi({ 'zalo_gd.cho_man': null }); await m.g.hzlTai(); bang('trống', chu(m.khoi), '');
   });
   console.log(dat + ' dat, ' + hong + ' hong'); process.exit(hong ? 1 : 0);
 })();

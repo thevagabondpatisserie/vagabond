@@ -124,7 +124,7 @@ class Kho:
 def _gia(kho, nguoi=CHU, vai=("Giám đốc",), ho=None):
 	mat = types.SimpleNamespace(encrypt=lambda s: s[::-1], decrypt=lambda s: s[::-1])
 	ca_ = types.SimpleNamespace(get_value=kho.cache.get, set_value=lambda k, v, **x: kho.cache.__setitem__(k, v))
-	fr = types.SimpleNamespace(db=kho, get_all=kho.get_all, get_doc=kho.get_doc, throw=_nem, PermissionError=Chan, cache=lambda: ca_, flags={}, local=types.SimpleNamespace(site="gia"),
+	fr = types.SimpleNamespace(db=kho, ValidationError=Loi, get_all=kho.get_all, get_doc=kho.get_doc, throw=_nem, PermissionError=Chan, cache=lambda: ca_, flags={}, local=types.SimpleNamespace(site="gia"),
 		get_roles=lambda u: list(vai) if u == nguoi or u == CHU else [], log_error=lambda *a, **k: kho.nk.append(str(a) + str(k)), clear_messages=lambda: None,
 		session=types.SimpleNamespace(user=nguoi, data={"impersonated_by": ho} if ho else {}))
 	if nguoi != CHU:

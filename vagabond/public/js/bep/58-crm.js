@@ -1076,7 +1076,7 @@ async function crmCdBam(e) {
     crmCdDocO();
     var km;
     try { km = await api('vagabond.crm.ds_ctkm_ma', {}); } catch (er) { return toast(errMsg(er), 5000); }
-    if (!(km.ds || []).length) return baoTin('Chưa có chương trình khuyến mãi nào đang bật có mã. Tạo ở phân hệ Bán hàng, Chương trình khuyến mãi (chọn "Mã dùng một lần" hoặc "Mã cố định"), rồi quay lại chọn.', 'Chưa có mã để chọn');
+    if (!(km.ds || []).length) return baoTin('Chưa có chương trình khuyến mãi nào đang bật có mã. Tạo ở phân hệ Đơn hàng và Sales, Chương trình khuyến mãi (chọn "Mã dùng một lần" hoặc "Mã cố định"), rồi quay lại chọn.', 'Chưa có mã để chọn');
     var ma = await hoiChon('Mã ưu đãi của chiến dịch', 'Mã dùng một lần: mỗi khách một mã riêng. Mã cố định: cả chiến dịch chung một mã.',
       km.ds.map(function (x) { return { k: x.name, icon: +x.rieng ? '🎟' : '🎫', nhan: x.ten || x.name,
         mo_ta: (+x.rieng ? 'Mỗi khách một mã riêng, dùng một lần' : 'Chung mã ' + x.ma) + (x.den_ngay ? ' · tới ' + crmNgay(x.den_ngay) : '') }; }), c.ctkm);
@@ -1819,13 +1819,14 @@ function hngdVe() {
     hngdBaSo(d) +
     hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
     '<div id="hngdZalo">' + hzlKhoi() + '</div>' +
+    '<div id="hngdThu">' + hthKhoi() + '</div>' +
     hngdBonSo(kq.bon_so) +
     hngdTieuDe('Sức khoẻ hệ thống', 'Máy tự kiểm mỗi 15 phút. Hết lỗi thì tự đóng') + hngdSucKhoe(kq.suc_khoe) +
     '<div id="hngdBp">' + hngdTieuDe('Bộ phận', 'Số lấy từ đúng màn của bộ phận. Bấm một dòng để mở màn đó') + hngdBoPhan(kq.bo_phan) + '</div>' +
     hngdTieuDe('Chi phí AI hôm nay', 'Mỗi lần máy gọi AI đều ghi tốn bao nhiêu, cho việc gì') + hngdAi(kq.chi_phi_ai) + '</div>';
   var k = frame('Hôm nay của giám đốc', html);
   k.onclick = hngdBam;
-  k.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-phim]')) { e.preventDefault(); hngdBam(e); } };
+  k.onkeydown = function (e) { if (e.key === 'Enter' && e.target.id === 'hthQ') { e.preventDefault(); return hthTim(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-phim]')) { e.preventDefault(); hngdBam(e); } };
 }
 async function hngdLuuTran(bat) {
   var o = document.getElementById('hngdUsd'), a = (hngdKq || {}).chi_phi_ai || {};
@@ -1847,6 +1848,8 @@ function hngdBam(e) {
   if (zh) return hzhMo(zh.dataset.hzhmo);
   if (t.closest('[data-hzhca]')) return hzhDuyetCa();
   if (t.closest('[data-hzlhet]')) { hzlHet = 1; return hzlVe(); }
+  if (t.closest('[data-hzlhet2]')) { hzlHet2 = 1; return hzlVe(); }
+  if (hthBam(t)) return;
   var v = t.closest('[data-hngdvcl]');
   if (v) return vclMo(((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]);
   var g = t.closest('[data-hngdgo]');
@@ -1861,16 +1864,126 @@ async function scrHomNayGd() {
   frame('Hôm nay của giám đốc', ccCho('Đang gom việc của anh...'));
   try { hngdKq = await api('vagabond.hom_nay_gd.tong_hop', {}); }
   catch (e) { var k0 = frame('Hôm nay của giám đốc', ccLoi(errMsg(e), 'data-hngdthu="1"')); k0.onclick = hngdBam; return; }
-  hngdZl = null; hzlHet = 0;
+  hngdZl = null; hzlHet = 0; hzlHet2 = 0; hzhKhung = null; hthDl = null; hthHet = 0;
   hngdVe();
   hzlTai();
+  hthTai();
+}
+
+/* ===== v1213 Thư của giám đốc (anh Việt 29/12/2026 "em cho anh chỗ nhập mật khẩu, em đọc luôn"). Khối của màn Hôm nay,
+   cạnh Tin Zalo, chỉ chủ hộp thư thấy. Máy chủ: vagabond.thu_gd (chỉ đọc, không gửi, không xoá, không lưu thư). ===== */
+var hthDl = null, hthHet = 0, HTH_DAU = 4;
+var HTH_CHIP = { xu_ly: ['Cần xử lý', 'r'], chua_ro: ['Chưa tóm tắt', 'y'], nen_doc: ['Nên đọc', 'b'] };
+async function hthTai() {
+  var con = vgbManNay();
+  try { hthDl = await api('vagabond.thu_gd.cho_man', {}); } catch (e) { hthDl = { hong: errMsg(e) }; }
+  if (con()) hthVe();
+}
+function hthVe() { var o = document.getElementById('hngdThu'); if (o) vgbVeGiuO(o, hthKhoi()); }
+function hthDong(x, attr, i) {
+  return '<div role="button" tabindex="0" data-phim="1" ' + attr + '="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+    '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten) + '</div>' + (HTH_CHIP[x.muc] ? ccChip(HTH_CHIP[x.muc][0], HTH_CHIP[x.muc][1]) : '') + '</div>' +
+    '<div style="font-size:14px;color:#344054;overflow-wrap:anywhere">' + h(x.tom_tat || x.tieu_de) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h([hzlLuc(x.luc), x.muc_thu || (x.spam ? 'Spam' : ''), x.tom_tat ? x.tieu_de : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
+}
+function hthKhoi() {
+  var z = hthDl;
+  if (!z) return '';
+  var the = function (t, mau) { return '<div style="font-size:14px;color:' + (mau || '#344054') + ';padding:10px 0">' + h(t) + '</div>'; };
+  var nut = function (attr, t) { return '<button type="button" class="btn gh" ' + attr + '="1" style="min-height:44px;margin:4px 0 12px!important">' + h(t) + '</button>'; };
+  var ds = z.ds || [], can = ds.filter(function (x) { return x.muc === 'xu_ly'; }).length;
+  var dau = hngdTieuDe(can ? 'Thư cần xử lý (' + can + ')' : 'Thư của giám đốc', 'Chỉ chủ hộp thư thấy phần này. Hệ thống chỉ đọc, không gửi, không xoá'), mo = dau + '<div class="card" style="padding:4px 16px">';
+  if (z.hong) return mo + the(z.hong, '#b42318') + nut('data-hthtai', 'Tải lại') + '</div>';
+  if (z.khai || !+z.bat) return mo + the('Nối hộp thư để hệ thống đọc thư mới mỗi sáng, tóm tắt thư cần xử lý và tìm thư cũ ngay tại đây.') + nut('data-hthcai', 'Nối hộp thư') + '</div>';
+  var con = ds.length - HTH_DAU;
+  var than = !z.luc ? (z.loi ? '' : the('Đang đọc và tóm tắt lần đầu, khoảng một phút.')) : ds.length ? ds.slice(0, hthHet ? ds.length : HTH_DAU).map(function (x, i) { return hthDong(x, 'data-hthmo', i); }).join('') +
+    (con > 0 && !hthHet ? nut('data-hthhet', 'Xem ' + con + ' thư nữa') : '') : the('Không có thư mới nào cần đọc.');
+  var phu = z.luc ? 'Thư từ ' + hzlLuc(z.tu) + ' tới ' + hzlLuc(z.luc) + (+z.de_biet ? '. Đã bỏ qua ' + z.de_biet + ' thư quảng cáo, thông báo tự động' : '') + (+z.bo ? '. Còn ' + z.bo + ' thư cũ hơn chưa tóm tắt' : '') : '';
+  return mo + (z.loi ? the(z.loi, '#b42318') : '') + '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 0"><input id="hthQ" type="text" data-tim-enter="1" enterkeyhint="search" maxlength="80" aria-label="Tìm trong hộp thư" placeholder="Tìm cả hộp thư, Spam" style="flex:1;min-width:0;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px;box-sizing:border-box">' +
+    '<button type="button" class="btn" data-hthtim="1" style="min-height:44px">Tìm</button></div>' + than +
+    '<div style="border-top:1px solid #f2f4f7;padding-top:8px"><div style="font-size:13px;color:var(--ui-text-2,#475467);padding-bottom:6px;overflow-wrap:anywhere">' + h(phu) + '</div><div style="display:flex;flex-direction:row;gap:8px">' + nut('data-hthlai', 'Đọc lại ngay') + nut('data-hthcai', 'Cài đặt') + '</div></div></div>';
+}
+async function hthGoi(ham, dl) {
+  busy(true);
+  try { return await api('vagabond.thu_gd.' + ham, dl); }
+  catch (e) { toast(errMsg(e), 6000); return null; }
+  finally { busy(false); }
+}
+/* Lượt tóm tắt chạy nền: hỏi lại vài lần cho tới khi có bản mới, rời màn thì thôi. */
+function hthCho(cu, lan) {
+  var con = vgbManNay();
+  setTimeout(async function () {
+    if (!con()) return;
+    var d;
+    try { d = await api('vagabond.thu_gd.cho_man', {}); } catch (e) { d = null; }
+    if (!con()) return;
+    if (d) { hthDl = d; hthVe(); }
+    if (lan > 1 && !(d && (d.luc !== cu || d.loi || !+d.bat))) hthCho(cu, lan - 1);
+  }, 20000);
+}
+async function hthTim() {
+  var o = document.getElementById('hthQ'), q = o ? String(o.value || '').trim() : '';
+  if (q.length < 2) return toast('Gõ ít nhất hai chữ cái để tìm');
+  var con = vgbManNay(), r = await hthGoi('tim', { q: q });
+  if (!r || !con()) return;
+  var ghi = r.ds.length ? (r.tong > r.ds.length ? r.ds.length + ' thư mới nhất trong ' + r.tong + ' thư có chữ này' : r.tong + ' thư có chữ này') : 'Không có thư nào có chữ này, đã tìm cả Spam và Thùng rác';
+  if (!+r.het) ghi = (r.ds.length ? ghi : 'Chưa thấy thư nào có chữ này') + '. Hộp thư lớn nên chưa tìm hết, gõ chữ khác cụ thể hơn';
+  hzlHop('Tìm: ' + r.q, '<div style="font-size:14px;color:#475467">' + h(ghi + '.') + '</div><div>' + r.ds.map(function (x, i) { return hthDong(x, 'data-hthkq', i); }).join('') + '</div>', '', function (e) {
+    var d = e.target.closest('[data-hthkq]');
+    if (d) return hthMo(r.ds[+d.dataset.hthkq]);
+  });
+}
+async function hthMo(x) {
+  if (!x) return;
+  var con = vgbManNay(), t = await hthGoi('xem', { tm: x.tm, uid: x.uid });
+  if (!t || !con()) return;
+  var phu = 'font-size:13px;color:#475467;overflow-wrap:anywhere';
+  hzlHop(t.tieu_de, '<div><div style="font-size:15px;font-weight:700;color:#101828;overflow-wrap:anywhere">' + h(t.ten) + '</div><div style="' + phu + '">' + h(t.dia_chi) + '</div><div style="' + phu + '">' + h([hzlLuc(t.luc), t.muc_thu].filter(Boolean).join(' · ')) + '</div></div>' +
+    (+t.spam ? '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px">Thư nằm ở mục Spam. Xem kỹ địa chỉ gửi trước khi làm theo.</div>' : '') +
+    '<div style="font-size:15px;line-height:1.5;color:#101828;white-space:pre-line;overflow-wrap:anywhere;border-top:1px solid #f2f4f7;padding-top:12px">' + h(t.chu || 'Thư không có chữ, chỉ có ảnh hoặc tệp.') + '</div>' +
+    ((t.tep || []).length ? '<div style="border-top:1px solid #f2f4f7;padding-top:10px;' + phu + '">' + h('Tệp đính kèm, mở ở ứng dụng thư: ' + t.tep.join(', ')) + '</div>' : ''), '', function () { });
+}
+function hthCai() {
+  var z = hthDl || {}, o = 'width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px', nhan = 'display:block;font-size:14px;font-weight:700;color:#344054;margin-bottom:6px';
+  var than = '<div><label for="hthDia" style="' + nhan + '">Địa chỉ hộp thư</label><input id="hthDia" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ten@tenmien.com" value="' + h(z.dia_chi || '') + '" style="' + o + '"></div>' +
+    '<div><label for="hthMk" style="' + nhan + '">Mật khẩu hộp thư</label><input id="hthMk" type="password" autocomplete="new-password" placeholder="' + (+z.bat ? 'Đã lưu, chỉ nhập khi đổi mật khẩu' : 'Nhập mật khẩu') + '" style="' + o + '"><div style="font-size:13px;color:#475467;margin-top:4px">Lưu xong không ai xem lại được.</div></div>' +
+    '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px">Khi bật, phần đầu của thư mới gửi cho AI để tóm tắt. Hệ thống không lưu thư, chỉ lưu bản tóm tắt gần nhất.</div>';
+  var ban = 0;
+  hzlHop('Nối hộp thư', than, (+z.bat ? '<button type="button" class="btn gh" data-hthtat="1">Tắt</button>' : '') + '<button type="button" class="btn" data-hthluu="1">Lưu và bật</button>', async function (e, s) {
+    var tat = e.target.closest('[data-hthtat]');
+    if (ban || (!tat && !e.target.closest('[data-hthluu]'))) return;
+    ban = 1;
+    try {
+      if (tat && !(await confirmSheet('Tắt đọc thư?', 'Hệ thống xoá mật khẩu và bản tóm tắt. Thư trong hộp thư giữ nguyên.', 'Tắt'))) return;
+      var m = await hthGoi(tat ? 'tat' : 'luu', tat ? {} : { dia_chi: document.getElementById('hthDia').value, mat_khau: document.getElementById('hthMk').value });
+      if (!m) return;
+      hthDl = m; hthVe(); s.dong();
+      toast(tat ? 'Đã tắt, đã xoá mật khẩu' : 'Đã nối hộp thư. Bản tóm tắt có sau khoảng một phút', 5000);
+      if (!tat) hthCho(m.luc, 6);
+    } finally { ban = 0; }
+  });
+}
+function hthBam(t) {
+  var x = t.closest('[data-hthmo]');
+  if (x) { hthMo(((hthDl || {}).ds || [])[+x.dataset.hthmo]); return true; }
+  if (t.closest('[data-hthtim]')) { hthTim(); return true; }
+  if (t.closest('[data-hthcai]')) { hthCai(); return true; }
+  if (t.closest('[data-hthtai]')) { hthTai(); return true; }
+  if (t.closest('[data-hthhet]')) { hthHet = 1; hthVe(); return true; }
+  if (t.closest('[data-hthlai]')) { hthLai(); return true; }
+  return false;
+}
+async function hthLai() {
+  var cu = (hthDl || {}).luc, r = await hthGoi('doc_lai', {});
+  if (r) { toast('Đang đọc lại, có sau khoảng một phút', 4000); hthCho(cu, 6); }
 }
 
 /* ===== v1192 Tin Zalo chờ giám đốc (anh Việt 29/12/2026). Khối của màn Hôm nay, chỉ chủ số Zalo thấy.
-   Máy chủ: vagabond.zalo_gd (đọc qua Pancake mỗi phút, soạn sẵn, bấm Gửi mới gửi, không vào Madeleine). ===== */
-var hngdZl = null, hzlHet = 0, HZL_DAU = 3;
+   Máy chủ: vagabond.zalo_gd (đọc qua Pancake mỗi phút, soạn sẵn; chat nhân viên đã chọn thì máy tự trả lời, còn lại bấm Gửi mới gửi; không vào Madeleine). ===== */
+var hngdZl = null, hzlHet = 0, hzlHet2 = 0, HZL_DAU = 3;
 var HZL_CHIP = { 'Đang gửi': ['Đang gửi', 'b'], 'Chưa rõ': ['Chưa rõ đã gửi', 'r'] };
-function hzlChip(x) { var c = HZL_CHIP[x.tt] || (x.muc === 'quyet' ? ['Cần quyết', 'r'] : ['Chờ trả lời', 'y']); return ccChip(c[0], c[1]); }
+function hzlChip(x) { var c = HZL_CHIP[x.tt] || (+x.tu ? ['Sắp tự gửi', 'g'] : null) || (x.muc === 'quyet' ? ['Cần quyết', 'r'] : ['Chờ trả lời', 'y']); return ccChip(c[0], c[1]); }
 function hzlLuc(s) { s = String(s || ''); return s.slice(11, 16) + (s.slice(0, 10) === today() ? '' : ' ngày ' + dmy(s.slice(0, 10)).slice(0, 5)); }
 async function hzlTai() {
   var con = vgbManNay();
@@ -1890,7 +2003,7 @@ function hzlKhoi() {
   if (!z) return '';
   var the = function (t, mau) { return '<div style="font-size:14px;color:' + (mau || '#344054') + ';padding:10px 0">' + h(t) + '</div>'; };
   var nut = function (t) { return '<button type="button" class="btn gh" data-hzlcai="1" style="min-height:44px;margin:4px 0 12px!important">' + h(t) + '</button>'; };
-  var ds = z.ds || [], dau = hngdTieuDe(ds.length ? 'Tin Zalo chờ trả lời (' + ds.length + ')' : 'Tin Zalo chờ trả lời', 'Chỉ chủ số Zalo thấy phần này. Bấm Gửi thì tin mới đi');
+  var ds = z.ds || [], dau = hngdTieuDe(ds.length ? 'Tin Zalo chờ trả lời (' + ds.length + ')' : 'Tin Zalo chờ trả lời', +z.nv ? 'Chỉ chủ số Zalo thấy. Máy tự trả lời ' + z.nv + ' chat nhân viên, còn lại bấm Gửi' : 'Chỉ chủ số Zalo thấy. Bấm Gửi thì tin mới đi');
   if (z.loi) return dau + '<div class="card" style="padding:4px 16px">' + the(z.loi, '#b42318') + '<button type="button" class="btn gh" data-hzltai="1" style="min-height:44px;margin:4px 0 12px!important">Tải lại</button></div>';
   if (z.khai) return dau + '<div class="card" style="padding:4px 16px">' + the('Nối Zalo của giám đốc qua Pancake để hệ thống đọc tin, soạn sẵn câu trả lời.') + nut('Nối Zalo') + '</div>';
   var hong = z.bat && z.tt && z.tt.luc && !+z.tt.ok ? the(z.tt.chu, '#b42318') : '';
@@ -1898,7 +2011,16 @@ function hzlKhoi() {
   var than = ds.length ? ds.slice(0, hzlHet ? ds.length : HZL_DAU).map(hzlDong).join('') + (con > 0 && !hzlHet ? '<button type="button" class="btn gh" data-hzlhet="1" style="min-height:44px;margin:4px 0 12px!important">' + h('Xem ' + con + ' cuộc nữa') + '</button>' : '')
     : the(z.bat ? 'Không có tin nào đang chờ.' : 'Đang tắt, hệ thống không đọc tin Zalo.');
   return dau + '<div class="card" style="padding:4px 16px">' + hong + than + '<div style="border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:8px;padding-top:8px"><div style="flex:1;min-width:0;font-size:13px;color:var(--ui-text-2,#475467);padding-bottom:8px">' +
-    h(z.bat ? (z.tt && z.tt.luc ? 'Đọc lần cuối ' + hzlLuc(z.tt.luc) : 'Chờ lượt đọc đầu tiên, khoảng một phút') : '') + '</div>' + nut('Cài đặt') + '</div></div>' + hzhKhoi(z);
+    h(z.bat ? (z.tt && z.tt.luc ? 'Đọc lần cuối ' + hzlLuc(z.tt.luc) : 'Chờ lượt đọc đầu tiên, khoảng một phút') : '') + '</div>' + nut('Cài đặt') + '</div></div>' + hzhKhoi(z) + hzlDaGui(z);
+}
+/* Tin máy tự gửi, mới nhất trước: để chủ biết câu nào không phải mình gõ. */
+function hzlDaGui(z) {
+  var ds = z.da_gui || [], xem = hzlHet2 ? ds : ds.slice(0, 2), con = ds.length - xem.length;
+  if (!ds.length) return '';
+  return hngdTieuDe('Máy đã tự gửi', 'Trả lời nhân viên và tin báo việc, mới nhất ở trên') + '<div class="card" style="padding:4px 16px">' + xem.map(function (x, i) {
+    return '<div style="padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '"><div style="display:flex;flex-direction:row;gap:8px;font-size:14px"><div style="flex:1;min-width:0;font-weight:700;color:#101828;overflow-wrap:anywhere">' + h(x.ten) + '</div><div style="flex:none;font-size:13px;color:#475467">' + h(hzlLuc(x.luc)) + '</div></div>' +
+      '<div style="font-size:14px;color:#344054;white-space:pre-line;overflow-wrap:anywhere">' + h(x.chu) + '</div></div>';
+  }).join('') + (con > 0 ? '<button type="button" class="btn gh" data-hzlhet2="1" style="min-height:44px;margin:4px 0 12px!important">' + h('Xem ' + con + ' tin nữa') + '</button>' : '') + '</div>';
 }
 function hzlHop(tua, than, chan, bam) {
   var s = hopKhung(tua, '<style>.hzl .btn{width:auto!important;margin:0!important;min-height:44px;flex:1}</style><div class="hzl" style="display:flex;flex-direction:column;gap:12px">' + than + '</div>' + (chan ? '<div class="hzl" style="display:flex;flex-direction:row;gap:8px;margin-top:14px">' + chan + '</div>' : ''), '');
@@ -1918,7 +2040,7 @@ async function hzlGoi(s, ham, dl) {
 function hzlMo(i) {
   var x = ((hngdZl || {}).ds || [])[i];
   if (!x) return;
-  var bao = x.loi || (x.tt === 'Chưa rõ' ? 'Chưa rõ tin đã tới chưa. Mở Zalo kiểm lại. Trả lời trên Zalo xong thì cuộc này tự hết.' : x.tt === 'Đang gửi' ? 'Tin đang gửi. Tải lại màn sau một phút.' : '');
+  var bao = x.loi || (+x.tu ? 'Máy sẽ tự gửi câu dưới đây, trong khoảng 7 giờ tới 22 giờ. Muốn sửa thì sửa rồi bấm Gửi.' : x.tt === 'Chưa rõ' ? 'Chưa rõ tin đã tới chưa. Mở Zalo kiểm lại. Trả lời trên Zalo xong thì cuộc này tự hết.' : x.tt === 'Đang gửi' ? 'Tin đang gửi. Tải lại màn sau một phút.' : '');
   var than = '<div style="display:flex;flex-direction:column;gap:8px">' + x.tin.map(function (t) {
     return '<div style="align-self:' + (t.ra ? 'flex-end' : 'flex-start') + ';max-width:88%;border-radius:14px;padding:8px 12px;background:' + (t.ra ? '#ecfdf3' : '#f2f4f7') + '">' +
       (t.ra || !x.nhom ? '' : '<div style="font-size:13px;font-weight:700;color:#475467">' + h(t.ai) + '</div>') +
@@ -1949,12 +2071,14 @@ function hzlCai() {
   var than = '<div><label for="hzlTrang" style="' + nhan + '">Mã trang</label><input id="hzlTrang" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pzl_ và dãy số" value="' + h(z.trang || '') + '" style="' + o + '"><div style="' + phu + '">Chép từ địa chỉ trang Zalo trên Pancake</div></div>' +
     '<div><label for="hzlMa" style="' + nhan + '">Mã truy cập trang</label><input id="hzlMa" type="password" autocomplete="new-password" placeholder="' + (+z.co_ma ? 'Đã lưu, để trống là giữ nguyên' : 'Dán mã vào đây') + '" style="' + o + '"><div style="' + phu + '">Pancake, Cài đặt trang, Công cụ, ô Public API access token. Lưu xong không ai xem lại được.</div></div>' +
     '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px">Khi bật, nội dung tin mới gửi cho AI để soạn câu trả lời. Cuộc riêng tư thì mở cuộc đó, bấm Không đọc cuộc này nữa.</div>' +
+    (+z.bat ? '<div><div style="' + nhan + '">Chat nhân viên, máy tự trả lời</div><div style="' + phu + ';margin:0 0 8px">Tiền, lương, nhân sự, xin duyệt thì máy không tự gửi, vẫn chờ giám đốc. Không chọn chat nào là tắt tự gửi.</div><div id="hzlNv"><button type="button" class="btn gh" data-hznmo="1" style="width:100%!important">' + h(+z.nv ? 'Đang chọn ' + z.nv + ' chat, bấm để đổi' : 'Chọn chat nhân viên') + '</button></div></div>' : '') +
     ((z.bo || []).length ? '<div><div style="' + nhan + '">Cuộc không đọc (' + z.bo.length + ')</div>' + z.bo.map(function (b) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:52px;border-top:1px solid #f2f4f7"><div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(b.ten) + '</div><button type="button" class="btn gh" data-hzllai="' + h(b.ma) + '" style="width:auto!important;flex:none!important;padding:0 14px!important">Đọc lại</button></div>';
     }).join('') + '</div>' : '');
   var chan = z.bat ? '<button type="button" class="btn gh" data-hzlluu="0">Tắt</button><button type="button" class="btn" data-hzlluu="1">Lưu</button>'
     : '<button type="button" class="btn" data-hzlluu="1">Lưu và bật</button>';
   hzlHop('Nối Zalo qua Pancake', than, chan, async function (e, s) {
+    if (e.target.closest('[data-hznmo],[data-hznhet],[data-hznbo]')) return hznBam(e.target, s);
     var lai = e.target.closest('[data-hzllai]'), l = e.target.closest('[data-hzlluu]'), m;
     if (lai) {
       m = await hzlGoi(s, 'doc_lai', { ma: lai.dataset.hzllai });
@@ -1966,14 +2090,57 @@ function hzlCai() {
     m = await hzlGoi(s, 'luu', bat ? { trang: document.getElementById('hzlTrang').value, ma: document.getElementById('hzlMa').value, bat: 1 } : { bat: 0 });
     if (!m) return;
     hngdZl = m; hzlVe();
+    if (bat && hznHang().length) {
+      m = await hzlGoi(s, 'zalo_gd_hen.luu_nhan_vien', { ks: JSON.stringify(hznChon()) });
+      if (!m) return;
+      hngdZl = m; hzlVe(); s.dong();
+      return toast(+m.nv ? 'Máy tự trả lời ' + m.nv + ' chat nhân viên' : 'Đã tắt tự gửi', 4000);
+    }
     if (!bat) { s.dong(); return toast('Đã tắt, hệ thống không đọc tin Zalo nữa'); }
     var t = await hzlGoi(s, 'thu', {});
     if (t) { s.dong(); toast('Đã nối. Một ngày qua có ' + t.so + (+t.du ? ' cuộc chat trở lên' : ' cuộc chat'), 5000); }
   });
 }
+/* v1222 Phần Chat nhân viên trong tấm Cài đặt ở trên: chọn khung chat máy được tự gửi. Chưa chọn lần nào thì tích sẵn chat có tên bắt đầu
+   bằng VGB, chủ xem lại rồi bấm Lưu. Lọc bằng cách ẩn dòng, không vẽ lại ô đang gõ. */
+function hznHang() { return [].slice.call(document.querySelectorAll('[data-hznk]')); }
+function hznChon() { return hznHang().filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.hznk; }); }
+function hznDem() {
+  var n = hznChon().length, b = document.getElementById('hznDem');
+  if (b) b.textContent = n ? 'Đang chọn ' + n + ' chat' : 'Chưa chọn chat nào, máy không tự gửi';
+}
+async function hznBam(t, s) {
+  var o = document.getElementById('hzlNv');
+  if (t.closest('[data-hznmo]')) {
+    var r = await hzlGoi(s, 'zalo_gd_hen.khung', { moi: 1 });
+    if (!r) return;
+    if (!r.ds.length) return toast('Pancake chưa trả khung chat nào. Thử lại sau ít phút.', 5000);
+    var lan = !r.ds.some(function (x) { return +x.nv; });
+    r.ds.forEach(function (x) { x.chon = lan ? /^vgb(?![a-z0-9])/i.test(x.ten) : !!+x.nv; });
+    r.ds.sort(function (a, b) { return (b.chon ? 1 : 0) - (a.chon ? 1 : 0); });
+    o.innerHTML = '<input id="hznTim" type="text" autocomplete="off" placeholder="Tìm tên chat" style="width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px">' +
+      '<div style="display:flex;flex-direction:row;gap:8px;margin:8px 0"><button type="button" class="btn gh" data-hznhet="1">Chọn tất cả</button><button type="button" class="btn gh" data-hznbo="1">Bỏ chọn tất cả</button></div>' +
+      (+r.du ? '' : '<div style="font-size:13px;color:#93370d">Danh sách có thể thiếu vì Pancake trả chậm.</div>') +
+      '<div style="max-height:320px;overflow:auto;border:1px solid #e4e7ec;border-radius:12px;padding:0 12px">' + r.ds.map(function (x, i) {
+        return '<label data-hznd="' + h(hzhGon(x.ten)) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '"><input type="checkbox" data-hznk="' + h(x.k) + '"' + (x.chon ? ' checked' : '') + ' style="width:20px;height:20px;flex:none;margin:0">' +
+          '<span style="flex:1;min-width:0;font-size:15px;color:#101828;overflow-wrap:anywhere">' + h(x.ten) + (+x.nhom ? '<span style="font-size:13px;color:#475467"> (nhóm)</span>' : '') + '</span></label>';
+      }).join('') + '</div><div id="hznDem" role="status" style="font-size:14px;font-weight:700;color:#344054;margin-top:8px"></div>';
+    o.onchange = hznDem;
+    document.getElementById('hznTim').oninput = function () {
+      var q = hzhGon(this.value);
+      document.querySelectorAll('[data-hznd]').forEach(function (d) { d.style.display = d.dataset.hznd.indexOf(q) >= 0 ? 'flex' : 'none'; });
+    };
+    return hznDem();
+  }
+  if (t.closest('[data-hznhet],[data-hznbo]')) {
+    var bat = !!t.closest('[data-hznhet]'), q = hzhGon((document.getElementById('hznTim') || {}).value);
+    hznHang().forEach(function (c) { if (c.closest('[data-hznd]').dataset.hznd.indexOf(q) >= 0) c.checked = bat; });
+    return hznDem();
+  }
+}
 
-/* ===== v1222 Tin hẹn gửi (anh Việt 30/12/2026: "Đã nối là để không phải mở máy mà"). Tấm con của khối Tin Zalo ở trên.
-   Tin soạn sẵn, chủ duyệt đúng chữ, đúng người, đúng giờ đang thấy, máy chủ gửi. Máy chủ: vagabond.zalo_gd_hen. ===== */
+/* ===== v1222 Tin soạn sẵn (anh Việt 30/12/2026: "Đã nối là để không phải mở máy mà"). Tấm con của khối Tin Zalo ở trên.
+   Gửi cho chat nhân viên thì máy tự gửi; còn lại chủ duyệt đúng chữ, đúng người, đúng giờ đang thấy, máy chủ gửi. Máy chủ: vagabond.zalo_gd_hen. ===== */
 var HZH_CHIP = { 'Chờ duyệt': 'y', 'Đã duyệt': 'g', 'Đang gửi': 'b', 'Chưa rõ': 'r' };
 var hzhKhung = null;
 function hzhDs() { return (hngdZl || {}).hen || []; }
@@ -1982,11 +2149,11 @@ function hzhGon(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerC
 function hzhKhoi(z) {
   var ds = z.hen || [], san = hzhSan().length;
   if (!ds.length) return '';
-  return hngdTieuDe('Tin hẹn gửi (' + ds.length + ')', 'Duyệt xong máy chủ tự gửi đúng giờ, không cần mở máy tính') + '<div class="card" style="padding:4px 16px">' +
+  return hngdTieuDe('Tin soạn sẵn (' + ds.length + ')', 'Tin chờ duyệt thì bấm Duyệt mới gửi. Không cần mở máy tính') + '<div class="card" style="padding:4px 16px">' +
     (z.bat ? '' : '<div style="font-size:14px;color:#b42318;padding:10px 0">Phần Tin Zalo đang tắt nên không tin nào được gửi.</div>') +
     ds.map(function (x, i) {
       return '<div role="button" tabindex="0" data-phim="1" data-hzhmo="' + h(x.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
-        '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten || x.nguoi) + '</div>' + ccChip(x.tt, HZH_CHIP[x.tt] || 'y') + '</div>' +
+        '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten || x.nguoi) + '</div>' + ccChip(+x.tu && x.tt === 'Đã duyệt' ? 'Sắp tự gửi' : x.tt, HZH_CHIP[x.tt] || 'y') + '</div>' +
         '<div style="font-size:14px;color:#344054;overflow-wrap:anywhere">' + h(x.chu.length > 90 ? x.chu.slice(0, 90) + '...' : x.chu) + '</div>' +
         '<div style="font-size:13px;color:' + (x.loi || !x.k ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(x.loi || (x.k ? 'Gửi lúc ' + hzlLuc(x.hen) : 'Chưa chọn người nhận')) + '</div></div>' +
         '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
@@ -2039,7 +2206,7 @@ function hzhMo(ma) {
       '<div><label for="hzhChu" style="' + nhan + '">Tin gửi, sửa được</label><textarea id="hzhChu" rows="10" style="' + o + 'line-height:1.45;padding:10px 12px">' + h(x.chu) + '</textarea><div style="font-size:13px;color:#475467;margin-top:4px">Cách nhau một dòng trống là thành một tin riêng</div></div>'
       : '<div style="font-size:15px;color:#101828;white-space:pre-line;overflow-wrap:anywhere;background:#f2f4f7;border-radius:14px;padding:8px 12px">' + h(x.chu) + '</div>');
   var chan = x.tt === 'Đang gửi' ? '' : '<button type="button" class="btn gh" data-hzhbo="1">' + (sua ? 'Không gửi' : 'Đã kiểm, bỏ tin này') + '</button>' + (sua ? '<button type="button" class="btn" data-hzhduyet="1">' + (x.tt === 'Đã duyệt' ? 'Lưu' : 'Duyệt') + '</button>' : '');
-  var s = hzlHop(x.tt === 'Đã duyệt' ? 'Tin đã duyệt' : 'Tin hẹn gửi', than, chan, async function (e, s) {
+  var s = hzlHop(+x.tu ? 'Tin sắp tự gửi' : x.tt === 'Đã duyệt' ? 'Tin đã duyệt' : 'Tin soạn sẵn', than, chan, async function (e, s) {
     if (e.target.closest('[data-hzhai]')) {
       if (await hzhChonNguoi(x)) { document.getElementById('hzhAi').textContent = x.ten; hzlVe(); }
       return;
@@ -2467,11 +2634,19 @@ async function scrDanhGiaGoogle() {
   }
   dggVe();
 }
+/* THUẦN: ảnh khách chụp ngay trên dòng, tối đa bốn ảnh; bấm dòng để xem đủ và phóng to. */
+function dggAnhNho(ds) {
+  ds = ds || [];
+  if (!ds.length) return '';
+  return '<div role="img" aria-label="Khách gửi ' + ds.length + ' ảnh" style="display:flex;align-items:center;gap:6px;margin-top:2px">' + ds.slice(0, 4).map(function (u) {
+    return '<img src="' + h(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none">';
+  }).join('') + (ds.length > 4 ? '<span style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467)">+' + (ds.length - 4) + '</span>' : '') + '</div>';
+}
 function dggDongHtml(r, i) {
   return '<div role="button" tabindex="0" data-phim="1" data-dggmo="' + h(r.name) + '" style="display:flex;flex-direction:column;gap:5px;min-height:64px;padding:12px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
     '<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(dggTen(r)) + '</span>' + ccChip(dggChuTt(r.trang_thai), r.mau) + '</div>' +
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ui-text-2,#475467)">' + dggSao(r.sao) + '<span>' + h(r.ten_dia_diem + ' · ' + dggLuc(r.sua_luc)) + '</span></div>' +
-    '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' + dggAnhNho(r.anh) +
     (r.khach_sua ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách sửa đánh giá sau khi đã trả lời</div>' : '') +
     (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(/^(AI|Câu mẫu)(,|$)/.test(r.nhap_boi || '') ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
 }

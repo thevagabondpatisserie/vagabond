@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1222: tin hẹn gửi từ Zalo của giám đốc chạy THẬT trên Frappe và MariaDB: bảng mới, quyền, mã hoá, duyệt, gửi đúng giờ một lần.
+"""Bench v1222: tin hẹn gửi từ Zalo của giám đốc chạy THẬT trên Frappe và MariaDB: bảng mới, quyền, mã hoá, duyệt, tự gửi cho chat nhân viên, gửi đúng một lần.
 Người dùng, trang, tin đều do ca tạo; Cài đặt đọc ghi ở bản riêng; Pancake là giả, không gọi ra ngoài."""
 
 import json
@@ -82,8 +82,47 @@ def _():
 				la("lượt sau", H.gui_den_gio(c), 0)
 			la("đúng chữ đã duyệt, đúng khung, đã ghi Đang gửi, một lần", gui, [(T.DANG_GUI, True, bi_mat), (T.DANG_GUI, True, "đoạn sửa")])
 			la("xong thì xoá nội dung", tuple(frappe.db.get_value(H.DT, ma, ["trang_thai", "kin"])), (T.XONG, ""))
+
+			# Tự gửi: chủ chọn chat nhân viên, máy soạn đưa tin vào là đi, không ai duyệt; bỏ chọn thì về chờ duyệt.
+			ban_ngay = now_datetime().replace(hour=10, minute=0, second=0, microsecond=0)
+			with patch.object(H, "now_datetime", lambda: ban_ngay), patch.object(Z, "now_datetime", lambda: ban_ngay):
+				frappe.set_user(may)
+				la("máy soạn không chọn được nhân viên", _thu(lambda: H.luu_nhan_vien("[]")), "chan")
+				la("chưa chọn thì chờ duyệt", H.them("Người Nhận Giả", "chua chon").get("tt"), T.CHO_DUYET)
+				frappe.set_user(chu)
+				la("chủ chọn", (khong_nem("chọn", lambda: H.luu_nhan_vien(json.dumps([k[0].get("k")]))) or {}).get("nv"), 1)
+				dung("danh sách đã mã hoá", str(frappe.db.get_single_value(Z.DT, "nhan_vien") or "").startswith("vgbmh1:"))
+				frappe.set_user(may)
+				la("chạm tiền thì chờ duyệt", H.them("Người Nhận Giả", "gửi em 500k").get("tt"), T.CHO_DUYET)
+				r = khong_nem("tin tự gửi", lambda: H.them("Người Nhận Giả", "app mới lên")) or {}
+				ma = r.get("ma")
+				la("xếp gửi ngay", r.get("tt"), T.DA_DUYET)
+				frappe.set_user("Administrator")
+				gui.clear()
+				la("đi một lần", (H.gui_den_gio(Z._cd()), H.gui_den_gio(Z._cd()), gui), (1, 0, [(T.DANG_GUI, True, "app mới lên")]))
+				frappe.set_user(may)
+				ma = H.them("Người Nhận Giả", "tin sau").get("ma")
+				# Một cuộc nhân viên đang hỏi: máy soạn đọc được, trả lời thì lượt sau mới gửi.
+				kc = k[0].get("k")
+				d = frappe.get_doc({"doctype": Z.DT_TIN, "chu": chu, "trang_thai": T.CHO_DUYET, "muc": T.TRA_LOI, "tin_cuoi": "dau-gia", "luc": ban_ngay, "cho_tu": ban_ngay,
+					"kin": Z._dong({"ma": hoi["id"], "ten": "Người Nhận Giả", "tin": [{"ma": "m", "ra": 0, "ai": "A", "chu": "Túi giấy còn không", "ms": 1}]}, chu)})
+				d.flags.vgb_zalo_gd = True
+				d.insert(ignore_permissions=True, set_name=kc)
+				la("đọc câu hỏi", [(x["ma"] == kc, x["tin"]) for x in khong_nem("câu hỏi", H.cau_hoi) or []], [(True, [{"ai": "A", "chu": "Túi giấy còn không"}])])
+				khong_nem("trả lời", lambda: H.tra_loi(kc, "dau-gia", "Còn ở Kho tổng"))
+				frappe.set_user("Administrator")
+				gui.clear()
+				with patch.object(Z, "_con_dung", lambda *a: True):
+					la("tự trả lời một lần", (Z._tu_gui(Z._cd()), Z._tu_gui(Z._cd()), [g[2] for g in gui]), (1, 0, ["Còn ở Kho tổng"]))
+				frappe.set_user(chu)
+				la("chủ xem lại", [x["chu"] for x in (khong_nem("màn", Z.cho_man) or {}).get("da_gui") or []], ["Còn ở Kho tổng", "app mới lên"])
+				khong_nem("bỏ chọn", lambda: H.luu_nhan_vien("[]"))
+				frappe.set_user("Administrator")
+				gui.clear()
+				la("bỏ chọn rồi thì về chờ duyệt", (H.gui_den_gio(Z._cd()), gui, frappe.db.get_value(H.DT, ma, "trang_thai")), (0, [], T.CHO_DUYET))
 			dung("nhớ người nhận, đã mã hoá", str(frappe.db.get_single_value(Z.DT, "danh_ba") or "").startswith("vgbmh1:"))
 		finally:
 			frappe.set_user("Administrator")
 			frappe.db.delete(H.DT, {"chu": chu})
+			frappe.db.delete(Z.DT_TIN, {"chu": chu})
 			frappe.db.sql("delete from `__Auth` where doctype = %s and name = %s and name != %s", (Z.DT, ban_do[Z.DT], Z.DT))

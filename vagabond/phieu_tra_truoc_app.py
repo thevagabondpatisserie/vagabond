@@ -284,6 +284,7 @@ def go_unc(name, tep):
 	if not url or url not in cu:
 		frappe.throw("Tệp này không nằm trong uỷ nhiệm chi của phiếu %s. Tải lại màn rồi bấm lại." % name)
 	frappe.db.set_value(PE, name, "vgb_chi_unc", tep_dinh_kem.ghi_ds([u for u in cu if u != url]))
+	_tt().ths.bo_ten({"file_url": url, "attached_to_doctype": PE, "attached_to_name": name})
 	frappe.db.set_value("File", {"file_url": url, "attached_to_doctype": PE, "attached_to_name": name},
 		{"attached_to_doctype": None, "attached_to_name": None, "attached_to_field": None}, update_modified=False)
 	_dc()._ghi_vet(name, "Gỡ một tờ uỷ nhiệm chi khỏi phiếu")

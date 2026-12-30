@@ -147,8 +147,11 @@ def _nguoi_hien_nay():
 def _catalogue():
     from vagabond.quyen_vao_thuan import O_THU_DUOC
     from vagabond.danh_ba_o import PHAN_HE
+    ten = {p['k']: p['ten'] for p in PHAN_HE}
+    # Ô nằm ở nhiều phân hệ xếp dưới phân hệ chính (vi_tri đầu), chọn cả nhóm theo đó; cung_o để màn ghi chú.
     return {'phan_he': [{'ma': p['k'], 'ten': p['ten']} for p in PHAN_HE] + [{'ma': 'RIENG', 'ten': 'Tiện ích'}],
             'o': [{'ma': k, 'ten': o['ten'], 'phan_he': o['vi_tri'][0][0] if o['vi_tri'] else 'RIENG',
+                   'cung_o': [ten[v[0]] for v in o['vi_tri'][1:]],
                    'chung': k in t.AI_CUNG_VAO, 'theo_nguoi': k in t.THEO_NGUOI,
                    'thu_duoc': k in O_THU_DUOC, 'bao_ve': k in t.O_GIAM_DOC} for k, o in t.O.items()],
             'cap': [{'ma': k, 'ten': ten} for k, ten in t.CAP]}

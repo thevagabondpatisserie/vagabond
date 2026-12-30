@@ -111,10 +111,11 @@ def _xem(ma):
 @frappe.whitelist()
 def mo(ma=None):
 	"""Một đơn trong sổ đơn ERP cho bảng xem đơn ở Quản lý đơn hàng đặt trước."""
-	from vagabond import so_don
+	from vagabond import don_ve_erp, so_don
 
 	so_don._kiem_quyen()
-	return {"don": _xem(ma), "duoc_ghi": 1 if _duoc_ghi() else 0}
+	don = _xem(ma)
+	return {"don": don, "duoc_ghi": 1 if _duoc_ghi() else 0, "gc": don_ve_erp.gc_cua(don["p"].get("mon"), don["p"].get("loi_chuc"))}
 
 
 def _doc_p(du_lieu):

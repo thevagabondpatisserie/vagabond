@@ -1665,6 +1665,25 @@ window.MON_SAN = (function () {
 	return { doi: doi, tai: tai };
 }());
 
+/* Nút lùi về đúng phân hệ vừa mở: Kiểm bánh nằm ở cả Đơn hàng và Sales lẫn Thu ngân POS.
+   Nhớ trong phiên để bấm qua lại thẻ Bánh mùa không mất chỗ quay về. */
+(function () {
+	function dat() {
+		var a = document.querySelector && document.querySelector(".kb-back");
+		if (!a) return;
+		var tu = /\/phan-he-(ban-hang|thu-ngan-pos)(?:[?#]|$)/.exec(document.referrer || ""), ve = tu ? tu[1] : "";
+		try {
+			if (ve) sessionStorage.setItem("kb_ve", ve);
+			else ve = sessionStorage.getItem("kb_ve") || "";
+		} catch (e) {}
+		if (ve !== "thu-ngan-pos") return;
+		a.setAttribute("href", "/phan-he-thu-ngan-pos");
+		a.textContent = "‹ Thu ngân POS";
+	}
+	if (document.readyState === "complete") dat();
+	else window.addEventListener("load", dat);
+})();
+
 /* ------------------------------------------------------------------
    Kiem kho theo diem ban - hai tab moi "Kiem banh 9 TCV" va "Kiem banh
    NVHTN" (anh Viet 02/09/2026). Tab tu sinh tu danh sach diem ban co
