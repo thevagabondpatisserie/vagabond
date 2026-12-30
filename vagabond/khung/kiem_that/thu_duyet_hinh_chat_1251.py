@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1250 giám đốc duyệt hình trong chat: chạy thật trên ERPNext với tài khoản máy chỉ có vai VAI_DUA.
+"""v1251 giám đốc duyệt hình trong chat: chạy thật trên ERPNext với tài khoản máy chỉ có vai VAI_DUA.
 
 Hỏi điều bản giả không trả lời được: tài khoản máy không quyền doctype nào có đọc được đúng bản nộp, tệp riêng tư có tải được
 không, câu trả lời có ghi đúng trạng thái, người cũ có bị báo xung đột vì dấu đã gửi không. Dữ liệu giả, chỉ xét brief của ca."""
@@ -31,7 +31,7 @@ def _nop(w, d, so):
 		return B.nop(d["name"], d["ban_luu"], json.dumps([_tep(w["tag"], so)]))
 
 
-@ca("v1250 mạng xã hội: máy lấy bản nộp, tải hình, đánh dấu đã gửi, ghi trả lại rồi duyệt; bản cũ không ghi đè; người ngoài vai bị chặn")
+@ca("v1251 mạng xã hội: máy lấy bản nộp, tải hình, đánh dấu đã gửi, ghi trả lại rồi duyệt; bản cũ không ghi đè; người ngoài vai bị chặn")
 def _mxh():
 	w, tin = _vao(), []
 	that = _dem_that(w["tag"])
@@ -73,13 +73,15 @@ def _mxh():
 			la("câu trả lời cho bản 1 không duyệt nhầm bản 2", (D.tra_loi(ma, 1, "duyet").get("xung_dot"), frappe.db.get_value(B.DT, ma, "trang_thai")), (1, B.TT_DUYET))
 			la("bản 2 lại cần xem", [(x["name"], x["vong"]) for x in D.cho_xem(chi_ma=[ma])], [(ma, 2)])
 			la("duyệt", D.tra_loi(ma, 2, "duyet"), {"ok": 1, "trang_thai": B.TT_XONG})
+			so = len(tin)
+			la("đã duyệt rồi thì câu trả lại sau không lật", (D.tra_loi(ma, 2, "sua", "Đổi lại").get("xung_dot"), frappe.db.get_value(B.DT, ma, "trang_thai"), len(tin)), (1, B.TT_XONG, so))
 			la("giám đốc đã trả lời thì không đưa lại", D.cho_xem(0, [ma]), [])
 		la("nhật ký ghi giám đốc, người bấm là máy", [(x["nguoi"], x["chu"]) for x in json.loads(frappe.db.get_value(B.DT, ma, "nhat_ky"))][-1],
 			(w["may"], "Giám đốc duyệt bản 2, trả lời trong chat"))
 	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
-@ca("v1250 Marketing duyệt trước: giám đốc vẫn được xem và trả lại; bao bì giám đốc duyệt trong chat thì xong, sang bước báo giá")
+@ca("v1251 Marketing duyệt trước: giám đốc vẫn được xem và trả lại; bao bì giám đốc duyệt trong chat thì xong, sang bước báo giá")
 def _truoc_va_bao_bi():
 	w, tin = _vao(), []
 	that = _dem_that(w["tag"])
@@ -92,6 +94,11 @@ def _truoc_va_bao_bi():
 		with _Doi(w["may"]):
 			la("vẫn đưa, ghi rõ Marketing đã duyệt", [(x["name"], x["marketing_da_duyet"], x["sua_duoc"]) for x in D.cho_xem(chi_ma=[ma])], [(ma, 1, 1)])
 			la("trả lại được", D.tra_loi(ma, 1, "sua", "Đổi nền")["trang_thai"], B.TT_SUA)
+		d = _nop(w, _tao(w, tin, "khoa-gia-2"), 5)
+		with _Doi(w["gd"]):
+			B.duyet(d["name"], d["ban_luu"])
+		with _Doi(w["may"]):
+			la("giám đốc duyệt trên app thì không đưa lại, không lật", (D.cho_xem(0, [d["name"]]), D.tra_loi(d["name"], 1, "sua", "x").get("xung_dot")), ([], 1))
 		la("bỏ người duyệt cũ", frappe.db.get_value(B.DT, ma, "nguoi_duyet"), None)
 		d = _nop(w, _tao(w, tin, "khoa-gia-3", loai=B.L_BAO_BI, dai="24", rong="24", cao="8"), 4)
 		hop = d["name"]

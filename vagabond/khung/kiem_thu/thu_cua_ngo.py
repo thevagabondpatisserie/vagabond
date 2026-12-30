@@ -761,6 +761,7 @@ CUA_NGO = {
 	"lo_chi.py": ["bo_dong", "chap_nhan", "chi_tiet", "da_chia_se", "dinh_unc_lo", "ds", "gd_duyet", "ghi_nhan_khop", "gui_bgd", "huy", "ke_toan_duyet", "khai_tk_ncc", "kiem_lai", "nap_ket_qua_mb", "nap_tep_mb", "tao", "ung_vien", "xem_bgd", "xuat_tep"],
 	# v976: rà hồ sơ chờ giám đốc duyệt; duyet đi qua ho_so_tt.duyet, chỉ vai giám đốc.
 	"ra_app.py": ["ds", "duyet", "mot"],
+	"soat_hoan_tien.py": ["mot", "nhieu"],
 	"ra_du_chi.py": ["dot"],
 	"lich_du_chi.py": ["chi_tiet_muc", "chon_app", "chon_hoa_don", "chon_ncc", "goi_y_lich", "lich", "luu_lich", "luu_muc", "noi_app", "xoa_muc"],
 	# v619: chuông thông báo trong app.
@@ -1101,7 +1102,7 @@ CUA_NGO = {
 	"zalo_gd.py": ["cho_man", "luu", "thu", "gui", "bo_qua", "doc_lai"],
 	# v1222 tin hẹn: them, tinh_trang cho vai soạn; còn lại chỉ chủ số Zalo.
 	"zalo_gd_hen.py": ["them", "tinh_trang", "cau_hoi", "tra_loi", "khung", "luu_nhan_vien", "duyet", "bo"],
-	# v1250 đưa hình designer nộp cho giám đốc duyệt trong chat: chỉ vai duyet_hinh_chat.VAI_DUA.
+	# v1251 đưa hình designer nộp cho giám đốc duyệt trong chat: chỉ vai duyet_hinh_chat.VAI_DUA.
 	"duyet_hinh_chat.py": ["cho_xem", "hinh", "da_gui", "tra_loi"],
 	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
 	"suc_khoe.py": ["da_xem"],

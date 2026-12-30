@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1250 Giám đốc duyệt hình ngay trong chat, không phải mở app (anh Việt 30/12/2026 chọn "Mọi hình, em soi trước").
+"""v1251 Giám đốc duyệt hình ngay trong chat, không phải mở app (anh Việt 30/12/2026 chọn "Mọi hình, em soi trước").
 
 Designer nộp hình ở màn Brief thiết kế như cũ. Tài khoản máy có vai VAI_DUA lấy các bản đang chờ, đưa giám đốc xem trong
 khung chat, rồi ghi lại câu trả lời của giám đốc vào đúng brief. Không có màn mới.
@@ -17,7 +17,7 @@ import frappe
 
 from vagabond import brief_thiet_ke as B
 
-# Tên khớp dòng trong vai_cua_hang.BANG_VAI (ca thu_duyet_hinh_chat_1250 chốt).
+# Tên khớp dòng trong vai_cua_hang.BANG_VAI (ca thu_duyet_hinh_chat_1251 chốt).
 VAI_DUA = "VGB - Đưa hình giám đốc duyệt"
 # Bản Marketing đã duyệt thì còn đưa giám đốc xem trong chừng này ngày.
 NGAY_DA_DUYET = 3
@@ -36,11 +36,12 @@ def da_dua(nhat_ky, vong):
 		return False
 
 
-def ghi_duoc(d, viec):
-	"""THUẦN: câu trả lời của giám đốc còn ghi được vào brief d không. viec: "duyet" hoặc "sua"."""
+def ghi_duoc(d, viec, gd_chot=False):
+	"""THUẦN: câu trả lời của giám đốc còn ghi được vào brief d không. viec: "duyet" hoặc "sua".
+	gd_chot: bản này giám đốc đã duyệt (trong chat hay trên app), nên không ghi đè; chỉ bản Marketing duyệt mới trả lại được."""
 	if d.get("trang_thai") in (B.TT_DUYET, B.TT_GD):
 		return True
-	return bool(viec == "sua" and d.get("trang_thai") == B.TT_XONG and d.get("loai") == B.L_MXH and not d.get("bai_dang"))
+	return bool(viec == "sua" and not gd_chot and d.get("trang_thai") == B.TT_XONG and d.get("loai") == B.L_MXH and not d.get("bai_dang"))
 
 
 # ------------------------------------------------------------------ CHẠM HỆ
@@ -56,6 +57,11 @@ def dang_chay():
 	return bool(giao_viec._nguoi_theo_vai([VAI_DUA]))
 
 
+def _gd_chot(user):
+	"""Người duyệt này là giám đốc (trên app) hoặc tài khoản máy ghi lời giám đốc (trong chat)."""
+	return bool(user and (B._bac(user)[2] or VAI_DUA in frappe.get_roles(user)))
+
+
 def _ban_nop(doc):
 	return [t for t in doc.tep if t.loai == "Bản nộp" and int(t.vong or 0) == int(doc.vong or 0)]
 
@@ -64,7 +70,7 @@ def _dong(doc):
 	d = {o: doc.get(o) for o in O_BRIEF}
 	d.update({"kho": B.chu_kho(doc.as_dict()), "han": str(B.ngay(doc.han) or ""), "nguoi_lam": B._ten(doc.nguoi_lam), "nguoi_giao": B._ten(doc.nguoi_giao),
 		"da_dua": int(da_dua(doc.nhat_ky, doc.vong)), "marketing_da_duyet": int(doc.trang_thai in (B.TT_GD, B.TT_XONG)),
-		"sua_duoc": int(ghi_duoc(doc, "sua")), "link_app": B._link(doc.name),
+		"sua_duoc": int(ghi_duoc(doc, "sua", _gd_chot(doc.nguoi_duyet))), "link_app": B._link(doc.name),
 		"tep": [{"ma": t.name, "ten": t.ten_tep or "", "link": t.link or "", "xem_duoc": int(B.duoi(t.ten_tep) in B.DUOI_ANH + ("pdf",))} for t in _ban_nop(doc)],
 		"gop_y": [{"so": g.so, "ban": g.vong, "chu": g.chu, "da_sua": int(bool(g.sua_vong))} for g in doc.gop_y]})
 	return d
@@ -78,9 +84,8 @@ def cho_xem(moi=1, chi_ma=None):
 	loc = {} if chi_ma is None else {"name": ["in", (json.loads(chi_ma) if isinstance(chi_ma, str) else list(chi_ma)) or [""]]}
 	ds = frappe.get_all(B.DT, filters=dict(loc, trang_thai=["in", (B.TT_DUYET, B.TT_GD)]), pluck="name", order_by="han asc, name asc", limit_page_length=0)
 	tu = frappe.utils.add_days(frappe.utils.now_datetime(), -NGAY_DA_DUYET)
-	gd = set(B._nguoi_gd()) | {frappe.session.user}
 	ds += [r.name for r in frappe.get_all(B.DT, filters=dict(loc, trang_thai=B.TT_XONG, loai=["in", (B.L_MXH, B.L_IN)], duyet_luc=[">=", tu]),
-		fields=["name", "nguoi_duyet"], order_by="duyet_luc asc", limit_page_length=0) if r.nguoi_duyet not in gd]
+		fields=["name", "nguoi_duyet"], order_by="duyet_luc asc", limit_page_length=0) if not _gd_chot(r.nguoi_duyet)]
 	ra = []
 	for ma in ds:
 		d = _dong(frappe.get_doc(B.DT, ma))
@@ -124,7 +129,7 @@ def hinh(ma=None, tep=None):
 def _khoa(ma, vong, viec):
 	"""Brief đã khoá dòng nếu câu trả lời còn đúng bản đang chờ; không thì None."""
 	doc = B._doc_khoa(ma if isinstance(ma, str) else None)
-	return doc, str(vong) == str(doc.vong) and ghi_duoc(doc, viec)
+	return doc, str(vong) == str(doc.vong) and ghi_duoc(doc, viec, _gd_chot(doc.nguoi_duyet))
 
 
 @frappe.whitelist(methods=["POST"])

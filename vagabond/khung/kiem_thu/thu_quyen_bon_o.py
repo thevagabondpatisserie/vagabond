@@ -170,6 +170,9 @@ def du_lieu_ht(mod=None):
                    '_tien_da_nhan_tien_du':lambda *a,**k:100,'_hddt_cua_don':lambda *a,**k:None}
         st.enter_context(patch.dict(ht.__dict__,overrides))
         if mod is not ht:st.enter_context(patch.dict(mod.__dict__,overrides))
+        # v1239: hai nguồn tiền mới (thẻ, tiền mặt) có ca riêng thu_soat_hoan_tien_1239; ở đây đứng yên để so nền cũ.
+        from vagabond import soat_hoan_tien
+        for ten in ('tien_the','tien_mat'):st.enter_context(patch.object(soat_hoan_tien,ten,lambda *a,**k:0))
         yield calls
 
 
@@ -203,7 +206,10 @@ def ht_nen():
             out=[]
             for obj in [nen_cu(mod,fn),mod]:
                 with _world(scope=scope,roles=['Accounts User']),du_lieu_ht(obj) as calls:
-                    kq=getattr(obj,fn)(**args);out.append((kq,calls))
+                    kq=getattr(obj,fn)(**args)
+                    # v1239: hai ô mới của khối đơn gốc, chỉ thêm, mọi ô cũ giữ nguyên.
+                    for o in ('da_nhan_the','da_nhan_tien_mat'):(kq.get('don') or {}).pop(o,None)
+                    out.append((kq,calls))
             assert out[0]==out[1],(fn,out)
             assert any(c[0]=='write' for c in out[0][1]),fn
             with _world(scope=scope):assert bi_chan(getattr(nen_cu(mod,fn),fn),**args)==bi_chan(getattr(mod,fn),**args)
@@ -476,3 +482,39 @@ def dsvn_tep_cu():
             with patch.object(frappe.db,'get_value',side_effect=lambda dt,*a,**k:None if dt=='File' else value(dt,*a,**k)):
                 bi_chan(vd.tai_tep_nguon,'NGUON-THU')
             assert content.call_count==1
+
+
+@ca('v1239 HT: người chỉ xem không thấy, không tải được ảnh khung chat trên phiếu và trên phiếu chi; vai bán hàng vẫn tải')
+@cua_ban_that()
+def ht_anh_chat():
+    from vagabond import hoan_tien as ht, don_huy
+    tep=[Dong(name='F-CHAT',file_name='khung-chat-HT-THU-A-abc.png',file_url='/private/files/a.png',creation='2026-12-01',file_size=1),
+         Dong(name='F-BANH',file_name='banh.png',file_url='/private/files/b.png',creation='2026-12-01',file_size=1)]
+    chu={'HT-THU-A':ht.DT,'PC-THU-A':ht.PE}
+    def boc():
+        goc=frappe.get_all
+        def read(dt,**kw):
+            if dt!='File':return goc(dt,**kw)
+            f=kw.get('filters') or {};ma=f.get('attached_to_name')
+            if 'name' in f:
+                rs=[t for t in tep if t.name in f['name'][1]]
+            else:
+                rs=[Dong(t,attached_to_name=m) for m in (ma[1] if isinstance(ma,list) else [ma]) if chu.get(m)==f.get('attached_to_doctype') for t in tep]
+            return [r[kw['pluck']] for r in rs] if kw.get('pluck') else rs
+        return patch.object(frappe,'get_all',side_effect=read)
+    def value(dt,loc,fields,**kw):
+        if dt==ht.DT:return 'PC-THU-A'
+        return next((t for t in tep if dt=='File' and t.name==loc['name'] and chu.get(loc['attached_to_name'])==loc['attached_to_doctype']),None)
+    def ma(ds):return sorted({x['tep'] for x in ds})
+    with _world(['HT'],scope=['HT']),du_lieu_ht(),boc(),patch.object(ht,'ruot_tep_b64',return_value={'b64':'VEhV'}) as ruot:
+        assert ma(ht.ds()['ds'][0]['anh'])==['F-BANH']
+        ct=ht.chi_tiet_ht('HT-THU-A');assert (ma(ct['anh']),ma(ct['unc']))==(['F-BANH'],['F-BANH'])
+        dh=don_huy.ds_phieu_ht()['dong'][0];assert ma(dh['unc']+dh['bang_chung'])==['F-BANH']
+        with patch.object(frappe.db,'get_value',side_effect=value):
+            for fn in (ht.tai_tep_ht,ht.anh_ht):bi_chan(fn,'HT-THU-A','F-CHAT')
+            assert not ruot.call_count
+            assert ht.tai_tep_ht('HT-THU-A','F-BANH')['b64']=='VEhV'
+    with _world(scope=['HT'],roles=['Accounts User']),du_lieu_ht(),boc(),patch.object(ht,'ruot_tep_b64',return_value={'b64':'VEhV'}):
+        assert ma(ht.chi_tiet('HT-THU-A')['anh'])==['F-BANH','F-CHAT']
+        with patch.object(frappe.db,'get_value',side_effect=value),patch.object(ht,'_cong_ty_doc',return_value=None):
+            assert ht._tep_ht('HT-THU-A','F-CHAT').name=='F-CHAT'

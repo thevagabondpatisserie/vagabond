@@ -433,7 +433,7 @@ def con_mo(nguon):
 
 
 def _bao(doc, viec, nguoi, them="", khoa=""):
-	"""Thông báo app (điện thoại rung, có dòng trong chuông) cho đúng người tới lượt, không qua Zalo (v1250, anh Việt
+	"""Thông báo app (điện thoại rung, có dòng trong chuông) cho đúng người tới lượt, không qua Zalo (v1251, anh Việt
 	30/12/2026). Không tự báo chính mình."""
 	nguoi = [u for u in dict.fromkeys(nguoi or []) if u and u != frappe.session.user]
 	if not nguoi:
