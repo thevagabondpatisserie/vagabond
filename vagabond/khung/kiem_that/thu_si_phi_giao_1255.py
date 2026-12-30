@@ -49,7 +49,7 @@ def _phieu_thu(cty, kh, so, tien, so_ct):
 	"""Phiếu thu nháp của ca cho đúng phiếu đặt, vào quỹ tiền mặt: không đụng tài khoản ngân hàng của site."""
 	pe = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer", "party": kh.name,
 		"paid_amount": tien, "received_amount": tien, "posting_date": today(), "reference_no": so_ct, "reference_date": today(),
-		"vgb_phieu_dat": so.name, "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
+		"vgb_phieu_dat": so.name, "vgb_quay": bs._quay(), "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
 		"references": [{"reference_doctype": "Sales Order", "reference_name": so.name, "allocated_amount": tien}]})
 	pe.setup_party_account_field()
 	pe.set_missing_values()
