@@ -133,7 +133,7 @@ LOAI_CUA_MA = {
 	"kho_giao_si": "b2", "kho_kiem_ke_da_ghi_so": "b2",
 	"bh_banh_co_san": "b3", "bep_san_luong_ngay": "b3", "kho_ton_quay_cuoi_ngay": "b3",
 	"bh_don_web_da_tra": "b4", "bh_don_web_moi": "b4",
-	"bgd_tien_tuan": "b5", "bgd_lai_lo_thang": "b5", "kt_du_lieu_hao_hut": "b5", "bep_du_lieu_hao_hut": "b5",
+	"bgd_tien_tuan": "b5", "bgd_diem_sang_tuan": "b5", "bgd_lai_lo_thang": "b5", "kt_du_lieu_hao_hut": "b5", "bep_du_lieu_hao_hut": "b5",
 	"kho_hang_nam_im": "b5", "mkt_bao_cao_uu_dai": "b5", "mkt_meta_goi_y": "b5",
 	"ht_phat_hanh": "b6",
 	# Lỗi kỹ thuật
@@ -166,7 +166,7 @@ TEN_RIENG = {
 	"b3_bh": "Bánh có sẵn hôm nay",
 	"b3_bep": "Sản lượng cuối ngày từng bếp (21:00)",
 	"b3_kho": "Tồn bánh cuối ngày từng chi nhánh (23:00)",
-	"b5_bgd": "Bản tin tiền tuần, lãi lỗ tháng",
+	"b5_bgd": "Bản tin tiền tuần, điểm sáng tuần, lãi lỗ tháng",
 	"b5_kt": "Dữ liệu tính hao hụt (Thứ Hai)",
 	"b5_bep": "Dữ liệu sản xuất cần ghi đủ (Thứ Hai)",
 	"b5_kho": "Hàng nằm im 30 ngày (Thứ Hai)",

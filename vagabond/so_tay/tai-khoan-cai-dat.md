@@ -1639,6 +1639,7 @@ Hệ thống tự làm. Mỗi tuần từ thứ Sáu tới hết thứ Năm. Sá
 1. Mở Hôm nay của giám đốc. Thứ Sáu phần này đứng đầu màn, ngày khác đứng dưới Anh cần quyết.
 2. Nhà, toa tàu càng cao hay hành tinh càng to thì ngày đó bán càng nhiều. Số ghi trên hình là triệu đồng.
 3. Bấm [[Xem cả tuần]] để xem bánh, khách, giao hàng và việc đội làm được.
+4. 08:00 thứ Sáu nhóm Zalo Ban giám đốc nhận tin tóm tắt.
 
 | Số | Lấy từ đâu |
 |---|---|

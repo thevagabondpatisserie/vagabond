@@ -825,4 +825,5 @@
 ## Điểm sáng trong tuần (anh Việt duyệt bản vẽ 30/12/2026, v1264)
 - Hệ thống tự làm mỗi thứ Sáu trong màn Hôm nay của giám đốc, không thêm màn. Tuần là thứ Sáu tới hết thứ Năm, bảy ngày trọn.
 - Vẽ cùng nét bút với tranh Vào ca, Ra ca. Ba bìa phố, vũ trụ, đoàn tàu xoay mỗi tuần; cao thấp, to nhỏ đúng theo doanh thu từng ngày.
+- 08:00 thứ Sáu gửi tóm tắt vào nhóm Zalo Ban giám đốc (anh yêu cầu 30/12/2026), mỗi tuần một tin, loại Bản tin tuần, tháng.
 - Giảm thì ghi giảm. Đơn rất lớn làm lệch phép so thì nói rõ. Không đếm chat riêng của nhân viên.

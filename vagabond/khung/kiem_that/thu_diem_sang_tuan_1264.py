@@ -99,6 +99,7 @@ def _ca_luot():
 		["2001-03-02", "2001-03-08", "5", "Tăng 150% so với tuần trước", 1, 10, 1, 1, 1, 0, 1, 0, []])
 	la("bánh tăng", [(x["ma"], x["sl"], x["cu"]) for x in d.get("banh") or []], [("KT1264-BANH", 2, 1)])
 	la("doanh thu nằm đúng ngày", [o["t"] for o in d.get("ngay") or []], [0, 5, 0, 0, 0, 0, 0])
+	la("tin gửi nhóm giám đốc soạn từ đúng kết quả này", D.T.soan_nhom(d, D.khen(d["tu"], d["den"], chi=pv["dg"]))[1][:1] if d else None, ["Doanh thu 5 triệu, tăng 150% so với tuần trước"])
 	la("đọc lại đúng thứ vừa ghi", D._doc(noi), json.loads(json.dumps(kq, ensure_ascii=False)))
 	D.tinh_va_luu("2001-03-09", pv, noi)
 	la("ghi đè, không chồng dòng", dem(noi), 1)

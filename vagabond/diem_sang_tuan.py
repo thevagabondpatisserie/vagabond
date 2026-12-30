@@ -148,3 +148,21 @@ def cho_man():
 	if not kq["d"]:
 		return None
 	return dict(kq["d"], luc=kq["luc"], khen=khen(kq["d"]["tu"], kq["d"]["den"]))
+
+
+def gui_nhom():
+	"""Lịch thứ Sáu 08:00: Điểm sáng trong tuần vào nhóm Zalo Ban giám đốc (anh Việt 30/12/2026). Mỗi tuần một tin,
+	tuần không bán gì thì không gửi. Lượt 05:20 chưa chạy được thì tính lại ngay, không gửi số tuần cũ."""
+	from vagabond import kenh_zalo, lien_ket_app
+	try:
+		den = str(T.khoang(nowdate())[1])
+		kq = _doc()
+		if not kq or kq["den"] != den:
+			kq = tinh_va_luu()
+		if not kq["d"]:
+			return
+		tieu_de, dong = T.soan_nhom(kq["d"], khen(kq["d"]["tu"], kq["d"]["den"]))
+		kenh_zalo.bao_hoac_ghi_loi("ban_tin", "ban_hang", tieu_de, dong, link=lien_ket_app.link("/hom-nay-giam-doc"),
+			khoa="diem-sang-tuan:" + den, ma_tin="bgd_diem_sang_tuan")
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "Vagabond: tin Điểm sáng trong tuần")

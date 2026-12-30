@@ -97,6 +97,34 @@ def _cho_man():
 	la("tuần nghỉ", (chay(dict(ok, d=None)), hang), (None, []))
 
 
+@ca("điểm sáng tuần: thứ Sáu gửi nhóm Ban giám đốc đúng số trên màn, mỗi tuần một khoá; số cũ thì tính lại; tuần nghỉ thì không gửi; phần không có số thì bỏ dòng")
+def _gui_nhom():
+	from vagabond import kenh_zalo
+	d = T.dung("2099-02-06", "2099-02-12", _raw())
+	tieu_de, dong = T.soan_nhom(d, "Bánh siêu ngon")
+	la("tiêu đề", tieu_de, "Điểm sáng trong tuần, từ thứ Sáu 06/02 tới thứ Năm 12/02")
+	dung("doanh thu đứng đầu", dong[0].startswith("Doanh thu %s triệu" % d["dt"]))
+	dung("có lời khen, có cả câu nhìn lại", 'Khách viết trên Google: "Bánh siêu ngon"' in dong and d["nhin"][0] in dong)
+	tin = kenh_zalo.soan_tin("ban_tin", tieu_de, dong, link="https://vi-du.test/hom-nay-giam-doc")
+	dung("vừa một tin Zalo, còn nguyên link, không gạch dài", len(tin) < kenh_zalo.TOI_DA_KY_TU and tin.endswith("/hom-nay-giam-doc") and not (set(tin) & {chr(0x2013), chr(0x2014)}))
+	trong = dict(d, banh=[], sao=0, khach=0, giao=0, tin=0, viec=[], so_voi="")
+	la("không có số thì chỉ còn doanh thu và nhìn lại", T.soan_nhom(trong)[1], ["Doanh thu %s triệu" % d["dt"]] + d["nhin"])
+	goi, tinh = [], []
+	def chay(kq):
+		goi[:], tinh[:] = [], []
+		moi = {"luc": "2099-02-13 08:00", "den": "2099-02-12", "d": d}
+		with um.patch.object(D, "_doc", lambda: kq), um.patch.object(D, "nowdate", lambda: "2099-02-13"), um.patch.object(D, "khen", lambda a, b: ""), \
+				um.patch.object(D, "tinh_va_luu", lambda: tinh.append(1) or moi), um.patch.object(kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: goi.append((a, k))):
+			D.gui_nhom()
+		return len(goi), len(tinh)
+	la("đủ số: gửi một tin", chay({"den": "2099-02-12", "d": d}), (1, 0))
+	la("khoá theo tuần, đúng mã tin", (goi[0][1]["khoa"], goi[0][1]["ma_tin"]), ("diem-sang-tuan:2099-02-12", "bgd_diem_sang_tuan"))
+	la("số còn của tuần trước: tính lại rồi mới gửi", chay({"den": "2099-02-05", "d": d}), (1, 1))
+	la("tuần nghỉ: không gửi", chay({"den": "2099-02-12", "d": None}), (0, 0))
+	nhom = [{"bat": 1, "chat_id": "c1", "tin_nhan": "b5_bgd"}, {"bat": 1, "chat_id": "c2", "tin_nhan": "b5_kt, c1_kt"}]
+	la("chỉ nhóm nhận bản tin tuần của giám đốc", [n["chat_id"] for n in kenh_zalo.chon_nhom(nhom, "ban_tin", "ban_hang", "bgd_diem_sang_tuan")], ["c1"])
+
+
 @ca("điểm sáng tuần: khối trên màn thật, bấm mở, bấm thu (hanh_vi/diem_sang_tuan_1264.js)")
 def _hanh_vi():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/diem_sang_tuan_1264.js"], cwd=GOC, capture_output=True, text=True, timeout=120)

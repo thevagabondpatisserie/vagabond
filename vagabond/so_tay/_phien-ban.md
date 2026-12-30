@@ -14,6 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1264
 - Điểm sáng trong tuần trên Hôm nay của giám đốc
 Mới: Mỗi thứ Sáu, Hôm nay của giám đốc có Điểm sáng trong tuần: tranh vẽ doanh thu bảy ngày, bánh tăng mạnh, lời khách khen, đơn đã giao, việc đội làm được. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: 08:00 thứ Sáu, nhóm Zalo Ban giám đốc nhận tin Điểm sáng trong tuần. | Điểm sáng trong tuần trên Hôm nay của giám đốc
 
 ## v1260
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng

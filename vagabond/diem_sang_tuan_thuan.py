@@ -132,3 +132,24 @@ def dung(tu, den, r):
 		"khach": r["khach"], "khach_cu": r["khach_cu"], "quen10": quen10(r["quen"], r["khach"]),
 		"giao": sum(giao.values()), "giao_cu": r["giao_cu"], "giao_dinh": giao.get(gd, 0), "giao_ngay": dm(gd) if gd else "",
 		"tin": r["tin"], "tin_cu": r["tin_cu"], "viec": viec_tot(r["viec"]), "nhin": nhin + ([lon] if lon else [])}
+
+
+def soan_nhom(d, khen=""):
+	"""(tiêu đề, các dòng) tin gửi nhóm Ban giám đốc. Phần nào không có số thì bỏ dòng. d: kết quả của dung()."""
+	cu = lambda n: ", tuần trước %s" % nghin(n) if n else ""
+	ra = ["Doanh thu %s triệu%s" % (d["dt"], ", " + d["so_voi"][0].lower() + d["so_voi"][1:] if d["so_voi"] else "")] + list(d["nhin"])
+	if d["banh"]:
+		ra.append("Bánh tăng mạnh nhất: " + "; ".join("%s %s cái%s" % (b["ten"], nghin(b["sl"]), " (tuần trước %s)" % nghin(b["cu"])) for b in d["banh"]))
+	if khen:
+		ra.append("Khách viết trên Google: \"%s\"" % khen)
+	if d["sao"]:
+		ra.append("%s đánh giá 5 sao%s" % (nghin(d["sao"]), cu(d["sao_cu"])))
+	if d["khach"]:
+		ra.append("%s khách mua%s%s" % (nghin(d["khach"]), cu(d["khach_cu"]), ". Cứ 10 khách thì khoảng %d khách quen" % d["quen10"] if d["quen10"] else ""))
+	if d["giao"]:
+		ra.append("%s đơn đã giao xong%s" % (nghin(d["giao"]), cu(d["giao_cu"])))
+	if d["tin"]:
+		ra.append("%s tin Sales trả lời khách%s" % (nghin(d["tin"]), cu(d["tin_cu"])))
+	if d["viec"]:
+		ra.append("Việc trong ca làm xong: " + "; ".join("%s %d/%d" % (v["bo_phan"], v["xong"], v["tong"]) for v in d["viec"]))
+	return "Điểm sáng trong tuần, %s" % (d["khoang"][0].lower() + d["khoang"][1:]), ra
