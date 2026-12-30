@@ -174,20 +174,32 @@
       const n = NHAN_VC[v.trang_thai] || NHAN_VC.dung_duoc;
       const ve = tao('article', '', 've' + (v.trang_thai === 'dung_duoc' ? '' : ' mo'));
       ve.setAttribute('data-vc', v.ma);
-      const trai = tao('div', '', 've-trai'); trai.append(tao('b', v.uu_dai || '', 'vang'));
-      const phai = tao('div', '', 've-phai');
-      phai.append(tao('h3', v.ten || ''), tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
-        : [v.dieu_kien, v.han && C('tv6_vc_han', 'Hạn {han}', { han: v.han })].filter(Boolean).join(' · '), 'phu nho'));
+      const giay = tao('div', '', 've-giay'), phai = tao('div', '', 've-than'), dau = tao('div', '', 've-dau2'), cuong = tao('div', '', 've-cuong');
+      const chuCuong = tao('div'); chuCuong.append(tao('b', C('tv1223_ve', 'Voucher')), tao('small', C('tv1223_ve_club', 'The Vagabond Club')));
+      cuong.setAttribute('aria-hidden', 'true'); cuong.append(chuCuong); dau.append(tenVe(v));
+      phai.append(dau);
+      if (!(v.mon && v.mon.length)) phai.append(tao('p', v.uu_dai || '', 've-mon'));
+      phai.append(tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
+        : [v.dieu_kien, v.han && C('tv6_vc_han', 'Hạn {han}', { han: v.han })].filter(Boolean).join(' · '), 've-dk'));
       const chan = tao('div', '', 've-chan'); chan.append(tao('code', v.ma), tao('span', C(n[0], n[1]), 'chip-tt ' + n[2]));
       phai.append(chan);
-      if (v.mon && v.mon.length) veQuaMon(v, trai, phai);
-      ve.append(trai, phai); g.append(ve);
+      const lop = tao('div', '', 've-lop'); giay.append(phai, cuong); lop.append(giay); ve.append(lop);
+      if (v.mon && v.mon.length) veQuaMon(v, ve, dau, phai);
+      g.append(ve);
     });
   }
+  /* Tên chương trình là cụm chữ đã vẽ; trình đọc màn hình đọc đúng tên. Chương trình khác thì ghi tên như thường. */
+  const TEN_VE = { cadeau: 'Le Petit Cadeau' };
+  function cumTen(k) { const e = tao('span', '', 'ten-ct ' + k); e.setAttribute('role', 'img'); e.setAttribute('aria-label', TEN_VE[k]); return e; }
+  function tenVe(v) {
+    const h = tao('h3', TEN_VE[v.hieu] ? '' : v.ten || '', 've-ten');
+    if (TEN_VE[v.hieu]) h.append(cumTen(v.hieu));
+    return h;
+  }
   /* Quà là món: ảnh món, và nút để hệ thống tự đưa món vào đơn kế tiếp. Thu ngân không gõ mã. */
-  function veQuaMon(v, trai, phai) {
+  function veQuaMon(v, ve, dau, phai) {
     const m = v.mon[0];
-    if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img', '', 've-anh'); a.src = m.anh; a.alt = m.ten; trai.replaceChildren(a); }
+    if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img', '', 've-anh'); a.src = m.anh; a.alt = m.ten; dau.append(a); }
     phai.insertBefore(tao('p', v.mon.map(x => so(x.sl) + ' ' + x.ten).join(', '), 've-mon'), phai.children[1] || null);
     if (v.trang_thai !== 'dung_duoc') return;
     const o = tao('div', '', 've-dung');
@@ -206,7 +218,7 @@
         bao('');
       } catch (e) { b.disabled = false; bao(e.message, true); }
     };
-    o.append(b); phai.append(o);
+    o.append(b); ve.append(o);
   }
 
   /* ---------- The Vagabond Club (v658, anh Việt chốt thiết kế 14/11/2026) ----------
