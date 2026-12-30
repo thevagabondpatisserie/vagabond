@@ -12,7 +12,7 @@ import {AnhMon, RailCuon} from '../banh/thanh-phan.js';
 import {OPhuong} from '../banh/o-phuong.js';
 import {ChanTrang} from '../banh/chan-trang.js';
 import {SI, LOAI_HINH, LUONG, NHU_CAU, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, phiDon, chonNgay, datSl, cong,
-  datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac, PHUONG} from './kho-si.js';
+  datLai, guiDon, moQrNo, moQrDon, moLaiTrang, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac, PHUONG} from './kho-si.js';
 
 const anToan = u => typeof u === 'string' && !/[\s\\]/.test(u) && !u.startsWith('/private/') && ((u[0] === '/' && u[1] !== '/') || /^https:\/\/[^/@]+(?:\/|$)/.test(u));
 const nut = (lop, chu, bam, them) => h('button', Object.assign({class: lop, type: 'button', onClick: bam}, them || {}), chu);
@@ -369,5 +369,6 @@ export function khoiDong(goc = '#app') {
   if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; if (Array.isArray(moi.chinh_sach)) SI.cauHinh = {chinh_sach: moi.chinh_sach}; }
   napNoiDung(window);
   khoiDongKho();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) moLaiTrang(); });
   return createApp(TrangSi).mount(goc);
 }

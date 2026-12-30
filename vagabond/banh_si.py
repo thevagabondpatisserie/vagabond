@@ -1421,7 +1421,8 @@ def trang_thai_don(ma):
 			raise
 		frappe.log_error(frappe.get_traceback(), "banh_si: khớp khi khách hỏi")
 	t = tom_tat(ten)
-	return {"trang_thai": t["trang_thai"], "nhan": t["nhan"], "con_lai": t["con_lai"]}
+	# Tổng và tình trạng phí: Sales vừa đổi phí giao thì trang mở lại đơn để lấy số và mã QR mới.
+	return {"trang_thai": t["trang_thai"], "nhan": t["nhan"], "con_lai": t["con_lai"], "tong": t["tong"], "phi_tt": t["phi_tt"]}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

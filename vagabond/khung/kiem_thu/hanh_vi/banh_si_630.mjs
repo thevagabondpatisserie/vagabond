@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {ND} from '../../../public/web_vue/kho/chu.js';
-import {SI, PHUONG, datMoiTruong, khoiDong, dsNgay, tamTinh, napToi, thoat} from '../../../public/web_vue/si/kho-si.js';
+import {SI, PHUONG, datMoiTruong, khoiDong, dsNgay, tamTinh, napToi, thoat, moLaiTrang} from '../../../public/web_vue/si/kho-si.js';
 import {TrangSi} from '../../../public/web_vue/si/app.js';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
@@ -540,6 +540,33 @@ await ca('v1255 bấm gửi khi phí chưa hiện: chờ phí, cho quán xem r�
   goSl(10); await bamGui();
   la('vẫn gửi, phí rỗng', VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1].du_lieu.phi_giao), [null]);
   la('chữ', oPhi(), ['chua_ro', 'Phí giaoSales báo phí sau']);
+});
+
+await ca('v1256 Codex #1292: Sales đổi phí khi quán đang mở màn kết quả: tổng, phí, mã QR theo số mới; số không đổi thì không mở lại đơn; đã sang đơn khác thì không đè', async () => {
+  const DON = (tong, phi, tt) => ({ok: 1, ma: 'BSI26120009', ngay: '2026-11-05', trang_thai: 'cho_tt', tra_truoc: 1, tong, con_lai: tong, chua_vat: 75000, vat: 6000, phi_tt: tt, phi_giao: phi,
+    dong: [{ma: 'BANU00001', ten: 'Croissant bơ', sl: 3, tien: 81000}], qr: {ngan_hang: 'MB', stk: '0', ten_tk: 'THU', so_tien: tong, noi_dung: 'BSI26120009', anh: ''}});
+  const TT = 'vagabond.banh_si.trang_thai_don', QR = 'vagabond.banh_si.qr_don';
+  const so = () => { const c = ve(); return [chu(mot(c, co('data-si-qr-tien'), 'qr')), chu(mot(c, co('data-si-kq-tong'), 'tổng')), mot(c, co('data-si-kq-phi'), 'phí').props['data-si-kq-phi']]; };
+  await moi(Object.assign(TOI(), {cuoi_ky: 0, no: null, phi_nguong: 3000000}));
+  TRA[PHI] = () => { throw new Error('mất mạng'); }; TRA['vagabond.banh_si.dat'] = DON(81000, 0, 'chua_ro');
+  goSl(3); await bamGui(); await cho();
+  la('lúc đặt', so(), ['81.000 đ', '81.000 đ', 'chua_ro']);
+  const hen = () => HEN.filter(x => x.ms === 8000);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 81000, tong: 81000, phi_tt: 'chua_ro'};
+  await hen().pop().f();
+  la('không đổi thì không mở lại', VET.filter(v => v[0] === QR).length, 0);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 126000, tong: 126000, phi_tt: 'co_phi'}; TRA[QR] = DON(126000, 45000, 'co_phi');
+  await hen().pop().f();
+  la('số mới', so(), ['126.000 đ', '126.000 đ', 'co_phi']);
+  la('vẫn hỏi tiếp', hen().length, 3);
+  SI.lanHoi = 90; TRA[TT] = {trang_thai: 'cho_tt', con_lai: 141000, tong: 141000, phi_tt: 'co_phi'}; TRA[QR] = DON(141000, 60000, 'co_phi');
+  await moLaiTrang();
+  la('quay lại trang sau khi hết lượt hỏi', so()[0], '141.000 đ');
+  let tra; TRA[TT] = () => new Promise(r => { tra = r; });
+  const p = hen().pop().f(); await cho();
+  SI.kq = Object.assign(DON(50000, 0, 'mien_phi'), {ma: 'BSI26120010'}); SI.trangThai = 'cho_tt';
+  tra({trang_thai: 'cho_giao', con_lai: 0, tong: 141000, phi_tt: 'co_phi'}); await p;
+  la('không đè đơn khác', [SI.kq.ma, SI.trangThai], ['BSI26120010', 'cho_tt']);
 });
 
 await ca('v1255 đổi địa chỉ, đổi ngày thì tính lại phí; câu trả lời cũ về muộn không đè', async () => {

@@ -235,12 +235,30 @@ export async function guiDon() {
   finally { SI.dangGui = false; }
 }
 
+/* v1256 (Codex #1292): Sales điền, đổi phí giao trong lúc quán đang mở màn này thì tổng đơn, phí, mã QR phải theo số mới. */
+function lechSoTien(k, r) {
+  return (r.tong != null && r.tong !== k.tong) || (r.phi_tt != null && r.phi_tt !== k.phi_tt) ||
+    (r.trang_thai === 'cho_tt' && r.con_lai != null && !!k.qr && r.con_lai !== k.qr.so_tien);
+}
+/* Quán quay lại trang sau khi máy ngủ hoặc hết lượt tự hỏi: hỏi lại, để không quét mã QR cũ. */
+export function moLaiTrang() {
+  if (SI.man !== 'xong' || !SI.kq || (SI.trangThai !== 'cho_tt' && SI.kq.phi_tt !== 'chua_ro')) return;
+  dungHoi(); SI.lanHoi = 0;
+  return hoiTrangThai();
+}
 export async function hoiTrangThai() {
-  if (!SI.kq) return;
+  const k = SI.kq;
+  if (!k) return;
   SI.lanHoi += 1;
   try {
-    const r = await MT.ghi('vagabond.banh_si.trang_thai_don', {ma: SI.kq.ma});
+    const r = await MT.ghi('vagabond.banh_si.trang_thai_don', {ma: k.ma});
+    if (SI.kq !== k) return;
     if (r && r.trang_thai) SI.trangThai = r.trang_thai;
+    if (r && lechSoTien(k, r)) {
+      const moi = await MT.ghi('vagabond.banh_si.qr_don', {ma: k.ma});
+      if (SI.kq !== k) return;
+      if (moi && moi.ma === k.ma) { SI.kq = moi; SI.trangThai = moi.trang_thai; }
+    }
   } catch (e) { /* mạng chập chờn: hỏi lại lượt sau */ }
   if (SI.trangThai === 'cho_tt' && SI.lanHoi < LAN_HOI_TOI_DA) henHoi();
 }

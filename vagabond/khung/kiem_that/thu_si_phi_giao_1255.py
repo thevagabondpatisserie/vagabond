@@ -97,6 +97,10 @@ def _sales():
 		so.reload()
 		x = bs.xem_don(so.name)
 		la("phí %s" % phi, (_tong(so), x["con_lai"], x["qr"]["so_tien"], len(so.items), x["phi_tt"]), (tong, tong, tong, 2 if tong > 81000 else 1, "co_phi" if tong > 81000 else "mien_phi"))
+	with mock.patch.object(bs, "_khach_phien", lambda: (kh, "")):
+		x, q = bs.trang_thai_don(so.vgb_si_ma), bs.qr_don(so.vgb_si_ma)
+	la("trang quán đang mở: tổng, phí, mã QR theo số Sales vừa điền", (x["trang_thai"], x["tong"], x["con_lai"], x["phi_tt"], q["phi_giao"], q["qr"]["so_tien"]),
+		("cho_tt", 126000.0, 126000.0, "co_phi", 45000.0, 126000.0))
 	la("bánh không đổi", [(d.item_code, flt(d.qty), flt(d.rate)) for d in so.items][0], (ma, 3.0, 27000.0))
 	la("không ghi sổ", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
 	_nem("số âm", lambda: sp.dat_phi(so.name, -1), "từ 0")
