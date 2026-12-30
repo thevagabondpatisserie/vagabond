@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""v1251 Chụp giấy bếp, máy điền Bếp làm và BTP sẵn trên màn Kiểm bánh (anh Việt chọn 30/12/2026).
+"""v1251 Số từ giấy bếp, máy điền Bếp làm và BTP sẵn trên màn Kiểm bánh (anh Việt chọn 30/12/2026).
 
 `doc` chỉ đọc ảnh và đề nghị, không ghi. `ghi` ghi các món người xem đã tích, trong một giao dịch:
   - Bếp làm qua doc.save() của Kiem Banh Ngay, nên quyền Sales (v764), nhật ký và phần trừ BTP giữ nguyên;
   - BTP sẵn cộng trên dòng đã khoá, nhật ký mang khoá ảnh để một tờ không cộng hai lần.
-Quyền từng ô giữ như cũ: Bếp làm do Sales, BTP sẵn do Bếp. Phép ghép ở giay_bep_so_banh_thuan.py.
+Quyền từng ô giữ như cũ: Bếp làm do Sales, BTP sẵn do Bếp. Riêng phiếu cân mẻ hệ thống lấy từ nhóm Zalo bếp
+thì Sales ghi được (anh Việt chọn 30/12/2026, xem giay_bep_zalo.py). Phép ghép ở giay_bep_so_banh_thuan.py.
 """
 
 import hashlib
@@ -16,7 +17,7 @@ from frappe.utils import add_days, cint, get_datetime, getdate, nowdate
 from vagabond import btp, giay_bep_so_banh_thuan as T, kiem_banh, quyen_kiem_banh
 
 VIEC_AI = "doc_giay_bep"
-TRAN_THANG = 400
+TRAN_THANG = 800
 ANH_TOI_DA = 6
 BYTE_TOI_DA = 4 * 1024 * 1024
 
@@ -118,6 +119,12 @@ def _moc_dem(ma):
 	return frappe.db.get_value(btp.DT_NK, {"ma_hang": ma, "truong": "so_btp", "ly_do": "nhap_tay"}, "name", order_by="creation desc", for_update=True) or ""
 
 
+def _tu_nhom_bep(x):
+	from vagabond import giay_bep_zalo
+
+	return giay_bep_zalo.co_phieu(x)
+
+
 def _dem_tay(ma):
 	"""{mã: (ngày, tên dòng nhật ký) Bếp gõ BTP sẵn lần cuối}."""
 	ra = {}
@@ -148,6 +155,12 @@ def doc(ngay=None, anh=None):
 		frappe.throw("Bảng của ngày này chưa có món nào.")
 	tep = _anh(anh)
 	kq = T.ghep(_goi_ai(tep, banh), banh, [k for _b, _l, k in tep], ngay, nay)
+	dong, du = _soat(kq, ngay, nay, duoc)
+	return {"ngay": str(ngay), "dong": dong, "la": kq["la"], "khac": kq["khac"], "du": du}
+
+
+def _soat(kq, ngay, nay, duoc):
+	"""So các dòng đọc được với số ĐANG có trên bảng. Trả (dòng để hiện, số món đã đúng)."""
 	# Máy đọc ảnh mất cả phút: lấy lại số trên bảng. Mốc đếm tay đọc TRƯỚC số BTP để không bao giờ mới hơn số đang hiện.
 	dem = _dem_tay([x["ma"] for x in kq["dong"] if x["o"] == "btp"])
 	tu = {d.ma_hang: d for d in frappe.get_single("BTP Banh O").dong if d.ma_hang}
@@ -171,7 +184,7 @@ def doc(ngay=None, anh=None):
 		y["ngay"] = str(x["ngay"] or "")
 		y["duoc"] = duoc[x["o"]]
 		dong.append(y)
-	return {"ngay": str(ngay), "dong": dong, "la": kq["la"], "khac": kq["khac"], "du": du}
+	return dong, du
 
 
 @frappe.whitelist(methods=["POST"])
@@ -185,10 +198,10 @@ def ghi(ngay=None, dong=None):
 	sx, me = [x for x in ds if x["o"] == "sx"], [x for x in ds if x["o"] == "btp"]
 	if sx:
 		quyen_kiem_banh.chan_neu_khong_duoc()
-	if me and not btp._duoc_sua_btp():
+	if me and not btp._duoc_sua_btp() and not (quyen_kiem_banh.phien_sua_bep_lam() and all(_tu_nhom_bep(x) for x in me)):
 		frappe.throw("Cột BTP sẵn do Bếp ghi. Nhờ Bếp chụp phiếu cân mẻ.", frappe.PermissionError)
 	doc = _bang(ngay, khoa=True)
-	bo, xong = [], 0
+	bo, xong, da = [], 0, []
 	theo = {d.ma_hang: d for d in doc.dong}
 	doi = 0
 	for x in sx:
@@ -210,6 +223,7 @@ def ghi(ngay=None, dong=None):
 			d.set("huy", cint(d.get("huy")) + x["hong"])
 		d.set("sx", x["so"] + x["hong"])
 		doi += 1
+		da.append(x)
 	if doi:
 		doc.save()
 		xong += doi
@@ -220,11 +234,17 @@ def ghi(ngay=None, dong=None):
 			continue
 		if _da_cong(x["ma"], x["khoa"]):
 			bo.append({"ma": x["ma"], "chu": "Phiếu này đã cộng rồi"})
+			da.append(x)
 			continue
 		if _moc_dem(x["ma"]) != x["moc"]:
 			bo.append({"ma": x["ma"], "chu": "Bếp vừa đếm lại tủ thành %d, có thể đã gồm phiếu này. Chụp lại để xem số mới" % cint(d.so_btp)})
 			continue
 		btp._ghi_o(d, {"so_btp": cint(d.so_btp) + x["so"]}, T.LY_DO, nguon=x["khoa"])
 		xong += 1
+		da.append(x)
+	if any(x["phieu"] for x in da):
+		from vagabond import giay_bep_zalo
+
+		giay_bep_zalo.danh_dau(da)
 	frappe.db.commit()
 	return {"xong": xong, "bo": bo}

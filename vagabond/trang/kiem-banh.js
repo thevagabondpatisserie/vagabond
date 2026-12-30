@@ -349,7 +349,20 @@ var KB_LOC = (function () {
 	/* v1249: chụp giấy bếp. Chỉ hiện với người ghi được Bếp làm (Sales) hoặc BTP sẵn (Bếp), bảng còn mở. */
 	function veNutGiay() {
 		var n = document.getElementById("kb-giay");
-		if (n) n.style.display = DL && DL.tinh_trang !== "Da chot" && !chiXem() && (suaSx() || BTP_SUA) ? "" : "none";
+		if (!n) return;
+		var mo = DL && DL.tinh_trang !== "Da chot" && !chiXem() && (suaSx() || BTP_SUA);
+		n.style.display = mo ? "" : "none";
+		if (mo) demGiay(n);
+	}
+	/* v1251: số món đọc từ giấy trong nhóm Zalo bếp đang chờ ghi. Mỗi ngày hỏi lại tối đa hai phút một lần. */
+	var GIAY_LUC = 0, GIAY_NGAY = "";
+	function demGiay(n) {
+		if (GIAY_NGAY === NGAY_CHON && Date.now() - GIAY_LUC < 120000) return;
+		if (GIAY_NGAY !== NGAY_CHON) n.textContent = "Số từ giấy bếp";
+		var ngay = GIAY_NGAY = NGAY_CHON; GIAY_LUC = Date.now();
+		window.GIAY_BEP.dem(ngay).then(function (so) {
+			if (ngay === NGAY_CHON) n.textContent = so ? "Số từ giấy bếp: " + so + " món chờ ghi" : "Số từ giấy bếp";
+		});
 	}
 
 	/* v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày. Chờ xếp lịch để Bếp cân đối, không cộng;
@@ -2617,7 +2630,7 @@ window.DEM_BANH = (function () {
 })();
 
 /* ------------------------------------------------------------------
-   v1249 Chụp giấy bếp (anh Việt chọn 30/12/2026): mở rộng màn Kiểm bánh, bếp thôi gõ số.
+   v1251 Số từ giấy bếp (anh Việt chọn 30/12/2026): mở rộng màn Kiểm bánh, bếp thôi gõ số.
    Sổ lệnh sản xuất vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn. Máy chỉ đề nghị; món chắc thì tích
    sẵn, món có điều cần xem thì để trống kèm lý do. Bấm Ghi mới vào bảng.
    ------------------------------------------------------------------ */
@@ -2626,7 +2639,7 @@ window.GIAY_BEP = (function () {
 	function el(id) { return document.getElementById(id); }
 	function bao(t, xau) { var o = el("gy-bao"); if (o) { o.textContent = t || ""; o.className = "gy-bao" + (xau ? " loi" : ""); } }
 	function goi(m, b) {
-		return fetch("/api/method/vagabond.giay_bep_so_banh." + m, { method: "POST", headers: D.dau(1), credentials: "same-origin", body: JSON.stringify(b) }).then(D.doc);
+		return fetch("/api/method/vagabond." + (m.indexOf(".") < 0 ? "giay_bep_so_banh." : "") + m, { method: "POST", headers: D.dau(1), credentials: "same-origin", body: JSON.stringify(b) }).then(D.doc);
 	}
 	function so(x) { var t = String(x.go).trim(); return /^\d{1,3}$/.test(t) && (x.o === "sx" || Number(t) > 0) ? Number(t) : null; }
 	function chon() { return DS.filter(function (x) { return x.tich && x.duoc && !x.khoa_lai; }); }
@@ -2643,7 +2656,17 @@ window.GIAY_BEP = (function () {
 			+ '<input type="text" inputmode="numeric" data-so="' + i + '" value="' + h(x.go) + '"' + (x.duoc && !x.khoa_lai ? "" : " disabled") + ' aria-label="Số cái ' + h(x.ten) + '">'
 			+ '<div class="gy-phu"><span data-chu="' + i + '">' + h(chuSo(x)) + "</span>"
 			+ x.nhac.map(function (n) { return "<u>" + h(n) + "</u>"; }).join("")
-			+ (x.duoc ? "" : "<u>" + (x.o === "sx" ? "Ô Bếp làm do Sales ghi" : "BTP sẵn do Bếp ghi") + "</u>") + "</div></div>";
+			+ (x.duoc ? "" : "<u>" + (x.o === "sx" ? "Ô Bếp làm do Sales ghi" : "BTP sẵn do Bếp ghi") + "</u>") + nutGiay(x, i) + "</div></div>";
+	}
+	/* Ảnh tờ giấy bếp gửi trong nhóm Zalo: bấm mới tải, hiện ngay dưới món để so số. */
+	function nutGiay(x, i) { return (x.anh || []).length ? '<button type="button" class="gy-xem" data-xem="' + i + '">Xem giấy</button><div class="gy-to" data-to="' + i + '" hidden></div>' : ""; }
+	function xem(n) {
+		var i = n.getAttribute("data-xem"), o = el("gy-ds").querySelector('[data-to="' + i + '"]'), x = DS[i], mo = !o.innerHTML || o.hidden;
+		if (mo && !o.innerHTML) o.innerHTML = x.anh.map(function (a) {
+			var p = String(a).split("/"), u = "/api/method/vagabond.giay_bep_zalo.anh?ma=" + encodeURIComponent(p[0]) + "&i=" + encodeURIComponent(p[1]);
+			return '<a href="' + h(u) + '" target="_blank" rel="noopener"><img src="' + h(u) + '" alt="Giấy bếp, bấm để phóng to"></a>';
+		}).join("");
+		o.hidden = !mo; n.textContent = mo ? "Ẩn giấy" : "Xem giấy";
 	}
 	function ve(m) {
 		var nhom = [["sx", "Bếp làm, từ Sổ lệnh sản xuất"], ["btp", "BTP sẵn, từ phiếu cân mẻ"]].map(function (g) {
@@ -2652,6 +2675,7 @@ window.GIAY_BEP = (function () {
 		}).join("");
 		var them = [];
 		if (m.du) them.push(m.du + " món trên giấy đã đúng số trong bảng.");
+		if (m.hong) them.push(m.hong + " ảnh bếp gửi hệ thống chưa đọc được. Chụp lại ở nút trên, hoặc gõ tay.");
 		if (m.khac) them.push(m.khac + " tờ không phải Sổ lệnh hay phiếu cân mẻ nên không đọc.");
 		if ((m.la || []).length) them.push("Chưa khớp bánh nào trên bảng: " + m.la.map(function (y) { return y.ten + (y.so == null ? "" : " (" + y.so + ")"); }).join(", ") + ".");
 		el("gy-ds").innerHTML = (nhom || '<div class="gy-rong">Không có số nào cần ghi thêm.</div>') + (them.length ? '<div class="gy-them">' + them.map(function (t) { return "<p>" + h(t) + "</p>"; }).join("") + "</div>" : "");
@@ -2677,13 +2701,28 @@ window.GIAY_BEP = (function () {
 				return fetch("/api/method/upload_file", { method: "POST", headers: D.dau(), credentials: "same-origin", body: f }).then(D.doc);
 			}).then(function (f) { url.push(f && f.file_url); });
 		}, Promise.resolve()).then(function () { return con() ? goi("doc", { ngay: NGAY, anh: JSON.stringify(url) }) : null; }).then(function (m) {
-			if (!con() || !m) return;
-			BAN = 0;
-			DS = (m.dong || []).map(function (x) { return Object.assign({}, x, { go: x.mo && !x.so ? "" : String(x.so), tich: !!(x.chac && x.duoc) }); });
-			ve(m);
-			var xem = DS.filter(function (x) { return x.nhac.length; }).length;
-			bao(DS.length ? "So lại với giấy rồi bấm Ghi." + (xem ? " " + xem + " món chưa chắc, xem rồi mới tích." : "") : "");
+			if (con() && m) nhan(m);
 		}).catch(function (e) { if (con()) { BAN = 0; veNut(); bao(D.loi(e), true); } });
+	}
+	function nhan(m) {
+		BAN = 0;
+		DS = (m.dong || []).map(function (x) { return Object.assign({}, x, { go: x.mo && !x.so ? "" : String(x.so), tich: !!(x.chac && x.duoc) }); });
+		ve(m);
+		var xem = DS.filter(function (x) { return x.nhac.length; }).length;
+		bao(DS.length ? "So lại với giấy rồi bấm Ghi." + (xem ? " " + xem + " món chưa chắc, xem rồi mới tích." : "") : "");
+	}
+	/* Mở tấm là hiện sẵn số từ giấy bếp gửi trong nhóm Zalo, không ai phải chụp lại. */
+	function layNhom() {
+		var lan = LAN;
+		BAN = 1; veNut(); bao("Đang lấy số từ giấy bếp gửi trong nhóm...");
+		return goi("giay_bep_zalo.cho", { ngay: NGAY }).then(function (m) {
+			if (lan !== LAN || !LOP) return;
+			nhan(m);
+			if (!DS.length && !m.du && !m.hong && !(m.la || []).length) el("gy-ds").innerHTML = '<div class="gy-rong">Nhóm bếp chưa có giấy mới cho ngày này. Có giấy trên tay thì bấm nút trên để chụp.</div>';
+		}).catch(function (e) { if (lan === LAN && LOP) { BAN = 0; veNut(); bao(D.loi(e), true); } });
+	}
+	function dem(ngay) {
+		return goi("giay_bep_zalo.cho", { ngay: ngay }).then(function (m) { return (m.dong || []).filter(function (x) { return x.duoc && !x.khoa_lai; }).length; }).catch(function () { return 0; });
 	}
 	function ghi() {
 		var ds = chon(), lan = LAN;
@@ -2691,7 +2730,7 @@ window.GIAY_BEP = (function () {
 		var sai = ds.filter(function (x) { return so(x) === null; })[0];
 		if (sai) { bao("Số của " + sai.ten + " phải là số nguyên" + (sai.o === "btp" ? " từ 1 trở lên." : " từ 0 trở lên."), true); return Promise.resolve(); }
 		BAN = 2; veNut(); bao("");
-		return goi("ghi", { ngay: NGAY, dong: JSON.stringify(ds.map(function (x) { return { o: x.o, ma: x.ma, so: so(x), hong: x.hong, hien: x.hien, khoa: x.khoa, moc: x.moc || "" }; })) }).then(function (m) {
+		return goi("ghi", { ngay: NGAY, dong: JSON.stringify(ds.map(function (x) { return { o: x.o, ma: x.ma, so: so(x), hong: x.hong, hien: x.hien, khoa: x.khoa, moc: x.moc || "", phieu: x.phieu || [] }; })) }).then(function (m) {
 			var xong = XONG; BAN = 0;
 			if (xong) xong();
 			if (lan !== LAN || !LOP) return;
@@ -2711,9 +2750,9 @@ window.GIAY_BEP = (function () {
 		if (LOP) return;
 		NGAY = ngay; XONG = xong; DS = []; BAN = 0; LAN++;
 		LOP = document.createElement("div"); LOP.id = "gy-lop";
-		LOP.innerHTML = '<div class="gy-tam" role="dialog" aria-modal="true" aria-labelledby="gy-tieu"><div class="gy-dau"><h3 id="gy-tieu">Chụp giấy bếp, bảng ngày ' + h(ngay.slice(8, 10) + "/" + ngay.slice(5, 7)) + '</h3><button type="button" id="gy-dong">Đóng</button></div>'
-			+ '<div class="gy-than"><p>Sổ lệnh sản xuất điền ô Bếp làm. Phiếu cân mẻ cộng vào BTP sẵn. Mỗi lần tối đa ' + TOI_DA + " ảnh, chụp đủ cả phần tên và phần Ra được.</p>"
-			+ '<button type="button" id="gy-chup" class="chinh">Chụp hoặc chọn ảnh</button><input type="file" id="gy-anh" accept="image/*" multiple hidden>'
+		LOP.innerHTML = '<div class="gy-tam" role="dialog" aria-modal="true" aria-labelledby="gy-tieu"><div class="gy-dau"><h3 id="gy-tieu">Số từ giấy bếp, ngày ' + h(ngay.slice(8, 10) + "/" + ngay.slice(5, 7)) + '</h3><button type="button" id="gy-dong">Đóng</button></div>'
+			+ '<div class="gy-than"><p>Hệ thống lấy ảnh giấy bếp gửi trong nhóm Zalo và đọc sẵn số. Sổ lệnh sản xuất điền ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.</p>'
+			+ '<button type="button" id="gy-chup" >Chụp giấy trên tay</button><input type="file" id="gy-anh" accept="image/*" multiple hidden>'
 			+ '<div id="gy-bao" class="gy-bao" aria-live="polite"></div><div id="gy-ds"></div></div><div class="gy-day"><button type="button" id="gy-ghi" class="chinh" style="display:none"></button></div></div>';
 		document.body.appendChild(LOP); document.body.style.overflow = "hidden";
 		document.addEventListener("keydown", phim);
@@ -2721,6 +2760,7 @@ window.GIAY_BEP = (function () {
 		el("gy-chup").onclick = function () { el("gy-anh").click(); };
 		el("gy-anh").onchange = function () { var o = el("gy-anh"), p = chup(o.files); o.value = ""; return p; };
 		el("gy-ghi").onclick = ghi;
+		el("gy-ds").addEventListener("click", function (e) { if (e.target.hasAttribute && e.target.hasAttribute("data-xem")) xem(e.target); });
 		el("gy-ds").addEventListener("change", function (e) {
 			var i = e.target.getAttribute("data-tich");
 			if (i !== null) { DS[i].tich = e.target.checked; veNut(); }
@@ -2731,6 +2771,7 @@ window.GIAY_BEP = (function () {
 			DS[i].go = e.target.value;
 			el("gy-ds").querySelector('[data-chu="' + i + '"]').textContent = chuSo(DS[i]);
 		});
+		return layNhom();
 	}
-	return { mo: mo, chup: chup };
+	return { mo: mo, chup: chup, dem: dem };
 })();

@@ -14,7 +14,9 @@
   "danh_ba",
   "nhan_vien",
   "nhat_ky",
-  "goi_chi"
+  "goi_chi",
+  "giay_nhom",
+  "giay_nho"
  ],
  "fields": [
   {
@@ -78,11 +80,23 @@
    "fieldtype": "Long Text",
    "label": "Người giám đốc gọi là chị, đã mã hoá",
    "read_only": 1
+  },
+  {
+   "fieldname": "giay_nhom",
+   "fieldtype": "Long Text",
+   "label": "Nhóm bếp gửi giấy, đã mã hoá",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giay_nho",
+   "fieldtype": "Long Text",
+   "label": "Ảnh giấy bếp đã xem, đã mã hoá",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 09:00:00.000000",
+ "modified": "2026-12-30 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Zalo Giam Doc",

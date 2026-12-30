@@ -1634,6 +1634,8 @@ scheduler_events.setdefault("cron", {}).setdefault("4-59/10 * * * *", []).append
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v1192 Zalo của giám đốc (Hôm nay của giám đốc): mỗi phút đọc, soạn sẵn câu trả lời, không tự gửi. Chưa bật thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.zalo_gd.quet")
+# v1251 Giấy bếp gửi trong nhóm Zalo: 10 phút lấy ảnh một lần, đọc số để sẵn ở Kiểm bánh, không ghi. Chưa chọn nhóm thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("7-59/10 * * * *", []).append("vagabond.giay_bep_zalo.quet")
 # v1213 Thư của giám đốc: mỗi sáng đọc thư mới (chỉ đọc) và tóm tắt. Xong trong ngày rồi, hay chưa bật, thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("5 7-12 * * *", []).append("vagabond.thu_gd.chay_sang")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.

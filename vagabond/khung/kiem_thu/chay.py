@@ -428,6 +428,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_kiem_cuoi_ngay_1200,
 	# v1249 máy đọc giấy bếp, điền Bếp làm và BTP sẵn.
 	thu_giay_bep_so_banh_1249,
+	thu_giay_bep_zalo_1251,
 	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
 	thu_bon_so_lai_1046,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).

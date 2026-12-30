@@ -12,10 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 ## v1251
-- Chụp giấy bếp để điền Bếp làm và BTP sẵn
-Mới: Kiểm bánh có nút Chụp giấy bếp: hệ thống đọc Sổ lệnh sản xuất để điền Bếp làm, đọc phiếu cân mẻ để cộng BTP sẵn. Người xem lại rồi bấm Ghi. | Chụp giấy bếp để điền Bếp làm và BTP sẵn
-Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ. Bếp trưởng, Bếp phó chụp phiếu cân mẻ ở Kiểm bánh. | Chụp giấy bếp để điền Bếp làm và BTP sẵn
-Việc Sales / Quầy: Chụp Sổ lệnh sản xuất ở Kiểm bánh thay vì gõ từng ô Bếp làm. | Chụp giấy bếp để điền Bếp làm và BTP sẵn
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+- Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
+Mới: Bếp gửi ảnh giấy trong nhóm Zalo như mọi ngày. Hệ thống đọc Sổ lệnh sản xuất và phiếu cân mẻ, để sẵn số ở Kiểm bánh, nút Số từ giấy bếp. Người xem lại rồi bấm Ghi. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ, chụp gửi nhóm Zalo của bếp ngay khi làm xong. Không phải gõ số vào app. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Sales / Quầy: Ở Kiểm bánh, bấm Số từ giấy bếp, so số với ảnh giấy rồi bấm Ghi, thay vì gõ từng ô. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
 
 ## v1249
 - Đếm một món bánh trên bảng Kiểm bánh

@@ -253,5 +253,106 @@ def doc_dong_ghi(ds):
 		if k in co:
 			raise ValueError("Mã %s bị lặp trong danh sách." % ma)
 		co.add(k)
-		ra.append({"o": d["o"], "ma": ma, "so": so, "hong": hong if d["o"] == "sx" else 0, "hien": hien, "khoa": k[2], "moc": _chu(d.get("moc"), 140)})
+		ra.append({"o": d["o"], "ma": ma, "so": so, "hong": hong if d["o"] == "sx" else 0, "hien": hien, "khoa": k[2], "moc": _chu(d.get("moc"), 140),
+			"phieu": [p for p in (d["phieu"] if isinstance(d.get("phieu"), list) else [])[:20] if isinstance(p, str) and RE_PHIEU.match(p)]})
 	return ra
+
+
+# ---------------------------------------------------------------- giấy bếp lấy từ nhóm Zalo (giay_bep_zalo.py)
+
+ANH_MOI_LO = 6
+# Bếp chụp nhiều tấm liền nhau: chờ ngừng gửi 5 phút mới đọc, để hai nửa của một tờ nằm chung một lượt.
+NGUNG_MS = 5 * 60 * 1000
+CACH_MS = 10 * 60 * 1000
+SO_NHO = 1500
+GIAY_LUI = 3
+RE_PHIEU = re.compile(r"^[A-Za-z0-9-]{4,40}$")
+
+
+def anh_trong_tin(ds, tu):
+	"""Tin thô Pancake của một nhóm thành danh sách ảnh, cũ trước: {dau, ms, ai, url}. Chỉ lấy ảnh, không lấy chữ, không lấy tin trích."""
+	from vagabond import pancake_tin_thuan as P, zalo_gd_thuan as Z
+
+	ra = []
+	for m in ds or []:
+		if not isinstance(m, dict) or not m.get("id") or m.get("is_removed") or P.khong_phai_tin(m):
+			continue
+		luc = P.giay_utc(m.get("inserted_at"))
+		if luc < tu:
+			continue
+		ai = m.get("from") if isinstance(m.get("from"), dict) else {}
+		for i, a in enumerate(m.get("attachments") or []):
+			if not isinstance(a, dict) or a.get("type") == P.LOAI_TRICH:
+				continue
+			loai, _chu, url = P.dinh_kem(a)
+			if loai == "Ảnh" and url:
+				ra.append({"dau": Z.dau("%s#%d" % (m["id"], i)), "ms": int(luc * 1000), "ai": str(ai.get("id") or ""), "url": url})
+	return sorted(ra, key=lambda x: x["ms"])
+
+
+def chia_lo(anh, nay_ms):
+	"""Ảnh cùng người gửi, cách nhau dưới 10 phút vào một lô, tối đa 6. Lô còn đang gửi dở thì để lượt sau."""
+	lo = []
+	for x in anh:
+		if lo and lo[-1][0]["ai"] == x["ai"] and x["ms"] - lo[-1][-1]["ms"] < CACH_MS and len(lo[-1]) < ANH_MOI_LO:
+			lo[-1].append(x)
+		else:
+			lo.append([x])
+	return [x for x in lo if nay_ms - x[-1]["ms"] >= NGUNG_MS]
+
+
+def to_giay_bep(v, so_anh):
+	"""Các tờ đúng là giấy bếp trong câu trả lời của máy đọc. Số ảnh sai thì bỏ số ảnh."""
+	ds = v.get("to") if isinstance(v, dict) else None
+	ra = []
+	for t in (ds if isinstance(ds, list) else [])[:20]:
+		if isinstance(t, dict) and t.get("loai") in ("so_lenh", "can_me"):
+			n = _nguyen(t.get("anh"))
+			ra.append(dict(t, anh=n if n is not None and 1 <= n <= so_anh else (1 if so_anh == 1 else None)))
+	return ra
+
+
+def khoa_dong(x):
+	return "|".join((x["o"], x["ma"], x["khoa"] if x["o"] == "btp" else ""))
+
+
+def gop_giay(cac, ngay, nay):
+	"""Gộp các lượt đã đọc (cũ trước) thành dòng cho bảng `ngay`, cùng khuôn với ghep(), mỗi dòng thêm `phieu` và `anh`.
+
+	Sổ lệnh: một ngày bếp có thể chụp lại tờ đã ghi thêm, nên lượt SAU thay lượt trước chứ không cộng, và nhắc khi hai số khác nhau.
+	Phiếu cân mẻ: chỉ hiện ở bảng hôm nay, giấy hai ngày gần đây."""
+	sx, btp, la, hong = {}, [], [], 0
+	for r in cac:
+		if r["hong"]:
+			hong += r["hong"] if (nay - r["luc"]).days <= 1 else 0
+			continue
+		kq = ghep({"to": r["to"]}, r["banh"], r["khoa"], ngay, r["luc"])
+		moi = r["luc"] >= nay
+		la += kq["la"] if moi and ngay == nay else []
+		for x in kq["dong"]:
+			x = dict(x, phieu=[r["ten"]], anh=["%s/%d" % (r["ten"], n) for n in _anh_cua(r["to"], x, r["khoa"])])
+			xong = khoa_dong(x) in r["xong"]
+			if x["o"] == "sx":
+				if (x["ngay"] or r["luc"]) != ngay:
+					continue
+				cu = sx.get(x["ma"])
+				if cu:
+					x["phieu"] = cu["phieu"] + x["phieu"]
+					if (cu["so"], cu["hong"]) != (x["so"], x["hong"]):
+						x["nhac"] = x["nhac"] + ["Hai lần gửi ghi khác nhau: trước %d, sau %d" % (cu["so"] + cu["hong"], x["so"] + x["hong"])]
+						x["anh"] = cu["anh"] + x["anh"]
+					elif cu["xong"]:
+						xong = True
+				sx[x["ma"]] = dict(x, xong=xong)
+			elif ngay == nay and (nay - r["luc"]).days <= 1:
+				if any((y["ma"], y["so"], y["ngay"]) == (x["ma"], x["so"], x["ngay"]) and y["khoa"] != x["khoa"] for y in btp):
+					x["nhac"] = x["nhac"] + ["Giống phiếu gửi trước, có thể là cùng một phiếu"]
+				btp.append(dict(x, xong=xong))
+	return {"dong": [x for x in list(sx.values()) + btp if not x.pop("xong")], "la": la[:20], "hong": hong, "khac": 0}
+
+
+def _anh_cua(to, x, khoa):
+	"""Số ảnh của các tờ có dòng này, để mở đúng tờ mà so."""
+	if x["o"] == "btp":
+		return [khoa.index(x["khoa"]) + 1] if x["khoa"] in khoa else []
+	return sorted({t["anh"] for t in to if t.get("loai") == "so_lenh" and t.get("anh")})[:3]

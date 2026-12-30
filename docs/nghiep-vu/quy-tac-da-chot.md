@@ -781,4 +781,5 @@
 ## Số bánh lấy từ giấy bếp chụp, bếp thôi gõ (anh Việt 30/12/2026, v1251)
 - Bếp không gõ số ở Kiểm bánh nữa. Máy đọc ảnh: Sổ lệnh sản xuất cho ô Bếp làm (anh chọn "Bếp chụp thêm Sổ lệnh"), ô Ra được của phiếu cân mẻ cho phần cộng vào BTP sẵn.
 - Không điền Bếp làm từ số yêu cầu sản xuất hay số bán: web nhận đơn và phần ghi sản xuất ban đêm đọc ô đó.
+- Ảnh lấy thẳng từ hai nhóm Zalo bếp (anh chọn 30/12/2026: "Bếp gửi như đang gửi", "chỉ hai nhóm này. Sales xem số rồi bấm Ghi"). Vì vậy Sales ghi được BTP sẵn, nhưng chỉ cho phiếu hệ thống lấy từ nhóm; phiếu chụp tay vẫn do Bếp ghi. Nút chụp giữ để dự phòng. Chỉ lấy ảnh, chỉ lưu tờ là giấy bếp, 14 ngày; phần đọc nhóm ở `giay_bep_zalo.py`.
 - Máy chỉ đề nghị, người bấm Ghi. Một phiếu cân mẻ chỉ cộng một lần. Một nguồn `giay_bep_so_banh.py`; ca chốt `thu_giay_bep_so_banh_1249` (khung và bench).

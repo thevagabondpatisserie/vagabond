@@ -1,0 +1,195 @@
+# -*- coding: utf-8 -*-
+"""v1251 Lấy ảnh giấy bếp từ nhóm Zalo bếp (anh Việt chọn 30/12/2026). Ca khẳng định việc KHÔNG được xảy ra: đọc chat ngoài nhóm đã chọn, giữ ảnh
+không phải giấy bếp, cộng hai lần cùng tờ, Sales tự gửi BTP không có tờ nào chứng. Dữ liệu giả."""
+
+import contextlib
+import datetime as dt
+import json
+import time
+import types
+import unittest.mock as um
+from datetime import date
+
+from vagabond.khung.kiem_thu.nen import Doi, ca, dung, gia_lap, la, nem
+
+gia_lap()
+
+from vagabond import giay_bep_so_banh as G, giay_bep_so_banh_thuan as T, giay_bep_zalo as Q, pancake_tin as PT, zalo_gd as Z, zalo_gd_hen as H  # noqa: E402
+from vagabond.khung.kiem_thu.thu_giay_bep_so_banh_1249 import A, B, BANH, C, K1, K2, NAY, _ghi, _kho, _lenh, _me, _o  # noqa: E402
+from vagabond.khung.kiem_thu.thu_zalo_gd_1192 import CHU, KHAC, TR, Kho, _gia, _thu, _tin  # noqa: E402
+
+HQ = date(2026, 12, 29)
+
+
+def _luot(ten, *to, luc=NAY, khoa=(K1, K2), xong=(), hong=0):
+	return {"ten": ten, "luc": luc, "hong": hong, "banh": BANH, "to": list(to), "khoa": list(khoa), "xong": list(xong)}
+
+
+def _gop(*cac, ngay=NAY):
+	return T.gop_giay(list(cac), ngay, NAY)
+
+
+def _dong(stt, so, **k):
+	return dict({"stt": stt, "ten": {1: "Hoa Trà 12", 3: "Mây 16"}[stt], "so": so, "hong": 0}, **k)
+
+
+@ca("v1251 gộp Sổ lệnh: tờ gửi sau thay tờ trước chứ không cộng, khác số thì nhắc; đã ghi thì thôi hiện, tờ mới khác số thì hiện lại")
+def _so_lenh():
+	r = _gop(_luot("L1", _lenh(_dong(1, 4))), _luot("L2", _lenh(_dong(1, 6), _dong(3, 2))))["dong"]
+	la("6 chứ không 10", [(x["ma"], x["so"], x["phieu"]) for x in r], [(A, 6, ["L1", "L2"]), (C, 2, ["L2"])])
+	dung("nhắc hai lần khác nhau, xem được cả hai tờ", "trước 4, sau 6" in " ".join(r[0]["nhac"]) and r[0]["anh"] == ["L1/1", "L2/1"])
+	la("gửi lại y nguyên: không nhắc", _gop(_luot("L1", _lenh(_dong(1, 4))), _luot("L2", _lenh(_dong(1, 4))))["dong"][0]["nhac"], [])
+	k = "sx|%s|" % A
+	la("đã ghi", _gop(_luot("L1", _lenh(_dong(1, 4)), xong=[k]))["dong"], [])
+	la("đã ghi rồi bếp gửi lại y nguyên", _gop(_luot("L1", _lenh(_dong(1, 4)), xong=[k]), _luot("L2", _lenh(_dong(1, 4))))["dong"], [])
+	la("đã ghi rồi bếp gửi số mới", [x["so"] for x in _gop(_luot("L1", _lenh(_dong(1, 4)), xong=[k]), _luot("L2", _lenh(_dong(1, 9))))["dong"]], [9])
+	la("tờ của ngày khác không lẫn vào", _gop(_luot("L1", _lenh(_dong(1, 4), can_cho="29/12")))["dong"], [])
+	la("xem bảng hôm qua thì thấy tờ hôm qua", len(_gop(_luot("L1", _lenh(_dong(1, 4), can_cho="29/12"), luc=HQ), ngay=HQ)["dong"]), 1)
+
+
+@ca("v1251 gộp phiếu cân mẻ: chỉ ở bảng hôm nay, giấy hai ngày; hai phiếu giống hệt thì nhắc; ảnh hỏng được đếm")
+def _phieu():
+	x = _me(_dong(1, 19))
+	la("hôm nay", [(y["ma"], y["so"], y["khoa"], y["anh"]) for y in _gop(_luot("L1", x))["dong"]], [(A, 19, K2, ["L1/2"])])
+	la("bảng ngày khác không hiện BTP", _gop(_luot("L1", x), ngay=date(2026, 12, 31))["dong"], [])
+	la("giấy ba hôm trước không hiện", _gop(_luot("L1", x, luc=date(2026, 12, 27)))["dong"], [])
+	r = _gop(_luot("L1", x), _luot("L2", x, khoa=("giay:" + "c" * 16, "giay:" + "d" * 16)))["dong"]
+	la("hai phiếu giống nhau: phiếu sau bị nhắc", [any("Giống phiếu" in n for n in y["nhac"]) for y in r], [False, True])
+	la("đã ghi", _gop(_luot("L1", x, xong=["btp|%s|%s" % (A, K2)]))["dong"], [])
+	la("ảnh hỏng hôm nay đếm, cũ thì thôi", [_gop(_luot("L1", hong=2, luc=d))["hong"] for d in (NAY, date(2026, 12, 27))], [2, 0])
+
+
+@ca("v1251 lọc tin: chỉ ảnh, không chữ, không tin trích, không tin đã gỡ, không trước mốc; gom lô theo người, chờ ngừng gửi")
+def _loc():
+	anh = lambda u="https://a.test/1.jpg": {"type": "photo", "url": u}  # noqa: E731
+	ds = [_tin("m1", "chuyện riêng", 900, attachments=[anh(), anh("https://a.test/2.jpg")]), _tin("m2", "chỉ chữ", 800), _tin("m3", "", 700, attachments=[anh()], is_removed=True),
+		_tin("m4", "", 7200, attachments=[anh()]), _tin("m5", "", 600, attachments=[{"type": "replied_message", "attachments": [anh()]}])]
+	r = T.anh_trong_tin(ds, time.time() - 3600)
+	la("hai ảnh của m1", [x["url"][-5:] for x in r], ["1.jpg", "2.jpg"])
+	dung("không mang chữ, dấu khác nhau", "riêng" not in json.dumps(r, ensure_ascii=False) and r[0]["dau"] != r[1]["dau"])
+	o = lambda ai, phut: {"ai": ai, "ms": -phut * 60000, "dau": "%s%s" % (ai, phut)}  # noqa: E731
+	la("lô", [[y["dau"] for y in x] for x in T.chia_lo([o("a", 60), o("a", 55), o("b", 54), o("a", 53), o("a", 30), o("a", 2)], 0)], [["a60", "a55"], ["b54"], ["a53"], ["a30"]])
+	la("quá sáu ảnh thì tách", [len(x) for x in T.chia_lo([o("a", 60 - i) for i in range(8)], 0)], [6, 2])
+	la("tờ khác loại bị bỏ, số ảnh bịa thì trống", [(x["loai"], x["anh"]) for x in T.to_giay_bep({"to": [_lenh(anh=9), {"loai": "khac", "anh": 1}, "rác", _me()]}, 2)], [("so_lenh", None), ("can_me", 2)])
+
+
+@ca("v1251 địa chỉ ảnh: chỉ https ra máy chủ công khai, không cho kéo vào mạng trong")
+def _dia_chi():
+	def thu(url, ip="93.184.216.34"):
+		with um.patch.object(Q.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", (ip, 443))]):
+			return Q._duong_sach(url)
+	la("công khai", thu("https://a.test/1.jpg"), "https://a.test/1.jpg")
+	for u, ip in (("http://a.test/1.jpg", None), ("https://a.test:8000/x", None), ("file:///etc/passwd", None), ("", None), ("https://a.test/x", "127.0.0.1"), ("https://a.test/x", "169.254.169.254"),
+			("https://a.test/x", "10.0.0.5"), ("https://a.test/x", "::1")):
+		nem("chặn %s %s" % (u, ip), lambda: thu(u, ip or "93.184.216.34"))
+
+
+@contextlib.contextmanager
+def _q(kho, nguoi=CHU):
+	gio = lambda s: s if isinstance(s, dt.datetime) else dt.datetime.combine(s, dt.time()) if isinstance(s, date) else dt.datetime.fromisoformat(str(s))  # noqa: E731
+	with _gia(kho, nguoi):
+		with um.patch.object(H, "frappe", Z.frappe), um.patch.object(Q, "frappe", Z.frappe), um.patch.object(Q, "now_datetime", lambda: kho.nay), um.patch.object(Q, "get_datetime", gio), \
+				um.patch.object(Q, "getdate", lambda *a: kho.nay.date()), um.patch.object(H, "now_datetime", lambda: kho.nay), um.patch.object(H, "get_datetime", gio), \
+				um.patch.object(H, "add_to_date", lambda d, **k: d + dt.timedelta(**k)):
+			yield
+
+
+def _kho_nhom():
+	kho = Kho(danh_ba="", nhan_vien="", nhat_ky="", giay_nhom="", giay_nho="")
+	for i, (t, n) in enumerate((("Nhóm Bếp Giả", True), ("Nhóm Khác Giả", True), ("Người Riêng Giả", False))):
+		loai = "g" if n else "u"
+		ma = "pzl_%s_%s_%d" % (loai, TR[4:], 70 + i)
+		kho.ht.append({"id": ma, "type": "INBOX", "updated_at": "1", "customers": [], "from": {"id": "pzl_%s_%d" % (loai, 70 + i), "name": t, "is_group": n}})
+		kho.tin[ma] = [_tin("t%d" % i, "chữ %d" % i, 900, attachments=[{"type": "photo", "url": "https://a.test/%d.jpg" % i}])]
+	return kho
+
+
+@ca("v1251 chọn nhóm: chỉ chủ số Zalo, chỉ hiện nhóm, tên và mã lưu dạng mã hoá, đổi số Zalo thì xoá, bỏ hết thì thôi đọc")
+def _chon():
+	kho = _kho_nhom()
+	with _q(kho, KHAC):
+		la("người khác", [_thu(Q.khung)[0], _thu(Q.luu_nhom, "[]")[0]], ["chan", "chan"])
+	with _q(kho):
+		ds = Q.khung()["ds"]
+		la("chỉ hai nhóm", sorted(x["ten"] for x in ds), ["Nhóm Bếp Giả", "Nhóm Khác Giả"])
+		rieng = [x["k"] for x in H.khung()["ds"] if x["ten"] == "Người Riêng Giả"][0]
+		la("chat riêng một người thì không nhận", (_thu(Q.luu_nhom, json.dumps([rieng]))[0], kho.cd["giay_nhom"]), ("loi", ""))
+		k = [x["k"] for x in ds if x["ten"] == "Nhóm Bếp Giả"]
+		la("lưu", Q.luu_nhom(json.dumps(k))["giay"], 1)
+		dung("không nằm trần", "Nhóm Bếp" not in kho.cd["giay_nhom"] and "pzl_g_" not in kho.cd["giay_nhom"] and kho.cd["giay_nhom"])
+		la("mở lại thấy đang chọn", [x["ten"] for x in Q.khung()["ds"] if x["chon"]], ["Nhóm Bếp Giả"])
+		la("bỏ hết", (Q.luu_nhom("[]")["giay"], kho.cd["giay_nhom"]), (0, ""))
+		Q.luu_nhom(json.dumps(k))
+		kho.cd["giay_nho"] = "x"
+		Z.luu("pzl_800000000000000010", "tok-2", 1)
+		la("đổi số Zalo", (kho.cd["giay_nhom"], kho.cd["giay_nho"]), ("", ""))
+
+
+def _chay(kho, tra, tai=None):
+	"""Một lượt quét: trả (các mã chat đã hỏi, dòng lưu, tệp lưu, số lần đọc AI)."""
+	hoi, luu, tep, ai = [], [], [], []
+	goc = PT._tin_cua
+
+	def tin_cua(trang, tok, ma, tu):
+		hoi.append(ma[-2:])
+		return goc(trang, tok, ma, tu)
+
+	def goi_ai(anh, banh):
+		ai.append(len(anh))
+		if isinstance(tra, Exception):
+			raise tra
+		return {"to": tra}
+
+	def lay(x):
+		d = Doi(x)
+		d.flags = types.SimpleNamespace()
+		d["name"] = "GB%d" % len(luu)
+		d.insert = lambda **k: luu.append(x)
+		d.save = lambda **k: tep.append(x["file_name"])
+		return d
+	with _q(kho), um.patch.object(PT, "_tin_cua", tin_cua), um.patch.object(Q, "_tai", tai or (lambda u: u.encode())), um.patch.object(Q, "_nho_lai", lambda b: (b, "image/jpeg")), \
+			um.patch.object(Q, "_banh", lambda: BANH), um.patch.object(Q, "_don_cu", lambda: None), um.patch.object(G, "_goi_ai", goi_ai), um.patch.object(Q, "add_to_date", lambda d, **k: d):
+		that = kho.get_doc
+		with um.patch.object(Q.frappe, "get_doc", lambda x, *a: lay(x) if isinstance(x, dict) else that(x)), um.patch.object(kho, "set_value", lambda *a, **k: None):
+			Q.quet()
+	return hoi, luu, tep, ai
+
+
+@ca("v1251 quét: chỉ hỏi đúng nhóm đã chọn; ảnh giấy bếp thì lưu, ảnh khác thì không; ảnh đã xem không đọc lại; hỏng ba lần thì báo chưa đọc được")
+def _quet():
+	kho = _kho_nhom()
+	la("chưa chọn nhóm: không hỏi gì", _chay(kho, [_lenh(_dong(1, 4))]), ([], [], [], []))
+	with _q(kho):
+		Q.luu_nhom(json.dumps([x["k"] for x in Q.khung()["ds"] if x["ten"] == "Nhóm Bếp Giả"]))
+	hoi, luu, tep, ai = _chay(kho, [_lenh(_dong(1, 4))])
+	la("chỉ nhóm 70, một dòng, một ảnh", (hoi, [x["trang_thai"] for x in luu], len(tep), ai), (["70"], [Q.XONG], 1, [1]))
+	dung("dòng lưu không có tên nhóm, chữ trong nhóm", "Nhóm Bếp" not in json.dumps(luu, ensure_ascii=False, default=str) and "chữ 0" not in json.dumps(luu, ensure_ascii=False, default=str))
+	la("lượt sau không đọc lại", _chay(kho, [_lenh(_dong(1, 4))])[1:], ([], [], []))
+	kho.tin["pzl_g_%s_70" % TR[4:]].append(_tin("t9", "", 800, attachments=[{"type": "photo", "url": "https://a.test/0.jpg"}]))
+	la("cùng ảnh gửi lại dưới tin khác: không tốn lượt đọc", _chay(kho, [_lenh(_dong(1, 4))])[3], [])
+	kho.tin["pzl_g_%s_70" % TR[4:]].append(_tin("t10", "", 700, attachments=[{"type": "photo", "url": "https://a.test/meo.jpg"}]))
+	la("ảnh không phải giấy bếp: không lưu", _chay(kho, [{"loai": "khac", "anh": 1}])[1:], ([], [], [1]))
+	kho.tin["pzl_g_%s_70" % TR[4:]].append(_tin("t11", "", 650, attachments=[{"type": "photo", "url": "https://a.test/hong.jpg"}]))
+	la("hỏng", [[x["trang_thai"] for x in _chay(kho, ValueError("rối"))[1]] for _i in range(4)], [[], [], [Q.HONG], []])
+	kho.cd["bat"] = 0
+	la("tắt Tin Zalo thì dừng", _chay(kho, [])[0], [])
+
+
+@ca("v1251 ghi: Sales ghi BTP được khi dòng có thật trên tờ của nhóm, sai mã, sai ảnh hay không có tờ thì chặn; ghi xong đánh dấu đúng dòng")
+def _ghi_phieu():
+	bang = {"LUOT1": Doi(banh=json.dumps(BANH), kq=json.dumps([_me(_dong(1, 19))]), khoa=json.dumps([K1, K2]), luc=NAY)}
+	danh = []
+	fr = types.SimpleNamespace(get_all=lambda dt_, filters=None, **k: [bang[x] for x in filters["name"][1] if x in bang])
+	with um.patch.object(Q, "frappe", fr), um.patch.object(Q, "danh_dau", lambda ds: danh.extend(T.khoa_dong(x) for x in ds)), um.patch.object(Q, "getdate", lambda x=None: x):
+		me = {"o": "btp", "ma": A, "so": 19, "khoa": K2, "phieu": ["LUOT1"]}
+		for ten, x in (("không có tờ", dict(me, phieu=[])), ("tờ không có", dict(me, phieu=["LUOT9"])), ("sai bánh", dict(me, ma=B)), ("sai ảnh", dict(me, khoa=K1))):
+			nay, cua = _kho()
+			nem("Sales, " + ten, lambda: _ghi(nay, cua, [x], bep=False))
+			la(ten + ": giữ nguyên", _o(cua, A), 10)
+		nay, cua = _kho()
+		nem("không phải Sales, không phải Bếp", lambda: _ghi(nay, cua, [me], sx=False, bep=False))
+		la("Sales ghi", (_ghi(nay, cua, [me, {"o": "sx", "ma": B, "so": 5, "hien": 2, "phieu": ["LUOT1"]}], bep=False)["xong"], _o(cua, A)), (2, 29))
+		la("đánh dấu hai dòng", sorted(danh), ["btp|%s|%s" % (A, K2), "sx|%s|" % B])
+		danh.clear()
+		la("bấm lại: không cộng, vẫn thôi hiện", (_ghi(nay, cua, [me], bep=False)["xong"], _o(cua, A), len(danh)), (0, 29, 1))
+	la("mã tờ lạ bị bỏ", T.doc_dong_ghi([dict(me, phieu=["a b", 5, "x" * 50, "L-12345"])])[0]["phieu"], ["L-12345"])
