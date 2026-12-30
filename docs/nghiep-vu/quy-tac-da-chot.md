@@ -778,7 +778,7 @@
 - Tiền khách đã trả của phiếu hoàn chỉ tính ở một hàm `hoan_tien.nguon_tien` (sao kê, OnePay, quẹt thẻ, tiền mặt).
 - Chat Zalo riêng của nhân viên không được đọc, không chép vào phiếu. Ca chốt `thu_soat_hoan_tien_1239` (khung và bench).
 
-## Số bánh lấy từ giấy bếp chụp, bếp thôi gõ (anh Việt 30/12/2026, v1249)
+## Số bánh lấy từ giấy bếp chụp, bếp thôi gõ (anh Việt 30/12/2026, v1251)
 - Bếp không gõ số ở Kiểm bánh nữa. Máy đọc ảnh: Sổ lệnh sản xuất cho ô Bếp làm (anh chọn "Bếp chụp thêm Sổ lệnh"), ô Ra được của phiếu cân mẻ cho phần cộng vào BTP sẵn.
 - Không điền Bếp làm từ số yêu cầu sản xuất hay số bán: web nhận đơn và phần ghi sản xuất ban đêm đọc ô đó.
 - Máy chỉ đề nghị, người bấm Ghi. Một phiếu cân mẻ chỉ cộng một lần. Một nguồn `giay_bep_so_banh.py`; ca chốt `thu_giay_bep_so_banh_1249` (khung và bench).

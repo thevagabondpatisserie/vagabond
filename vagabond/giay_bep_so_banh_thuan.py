@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1249 Số bánh từ giấy bếp chụp (anh Việt chọn 30/12/2026). Phần THUẦN: lời dặn máy đọc, ghép tờ giấy với bảng.
+"""v1251 Số bánh từ giấy bếp chụp (anh Việt chọn 30/12/2026). Phần THUẦN: lời dặn máy đọc, ghép tờ giấy với bảng.
 
 Hai tờ có số bánh:
   - Sổ lệnh sản xuất: cột Số thành phẩm (đếm thật) vào ô Bếp làm. Cột Hỏng cộng thêm vào Bếp làm và ghi sang

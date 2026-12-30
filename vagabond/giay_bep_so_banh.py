@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1249 Chụp giấy bếp, máy điền Bếp làm và BTP sẵn trên màn Kiểm bánh (anh Việt chọn 30/12/2026).
+"""v1251 Chụp giấy bếp, máy điền Bếp làm và BTP sẵn trên màn Kiểm bánh (anh Việt chọn 30/12/2026).
 
 `doc` chỉ đọc ảnh và đề nghị, không ghi. `ghi` ghi các món người xem đã tích, trong một giao dịch:
   - Bếp làm qua doc.save() của Kiem Banh Ngay, nên quyền Sales (v764), nhật ký và phần trừ BTP giữ nguyên;

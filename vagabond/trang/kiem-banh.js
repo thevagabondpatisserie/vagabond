@@ -2597,7 +2597,7 @@ window.GIAY_BEP = (function () {
 	}
 	function veDong(x, i) {
 		return '<div class="gy-mon' + (x.nhac.length ? " xem" : "") + '"><label><input type="checkbox" data-tich="' + i + '"' + (x.tich ? " checked" : "") + (x.duoc ? "" : " disabled") + ' aria-label="Ghi ' + h(x.ten) + '">'
-			+ (x.hinh ? '<img src="' + h(x.hinh) + '" alt="" loading="lazy">' : "<i>🎂</i>")
+			+ (x.hinh ? '<img src="' + h(x.hinh) + '" alt="" loading="lazy">' : "<i></i>")
 			+ "<span><b>" + h(x.ten) + '</b><em>Giấy ghi: ' + h(x.viet || x.ma) + "</em></span></label>"
 			+ '<input type="text" inputmode="numeric" data-so="' + i + '" value="' + h(x.go) + '"' + (x.duoc ? "" : " disabled") + ' aria-label="Số cái ' + h(x.ten) + '">'
 			+ '<div class="gy-phu"><span data-chu="' + i + '">' + h(chuSo(x)) + "</span>"

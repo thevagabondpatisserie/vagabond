@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1249 trên ERPNext thật: ghi số từ giấy bếp. Câu tầng khung không trả lời được: khoá dòng và lưu Kiem Banh Ngay chạy
+"""v1251 trên ERPNext thật: ghi số từ giấy bếp. Câu tầng khung không trả lời được: khoá dòng và lưu Kiem Banh Ngay chạy
 thật không, nhật ký có nhận lý do mới không, người không có quyền có bị chặn trọn không. Mã, ngày, người dựng riêng."""
 
 import json
