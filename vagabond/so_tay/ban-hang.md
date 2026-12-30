@@ -882,7 +882,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 **Lưu ý**
 - Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
 - 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận một tin. Đơn tặng nhắc riêng người đang giữ việc.
-- Đơn hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
+- Đơn, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
 - Ghi sổ tay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
 
 ## Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức

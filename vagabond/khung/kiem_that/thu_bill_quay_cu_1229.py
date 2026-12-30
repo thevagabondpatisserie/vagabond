@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""v1229 bench: bill QUẦY ngày cũ đã đủ điều kiện, máy chuyển sang hôm nay rồi ghi sổ THẬT.
+
+Cổng kế toán H10.5: đối chiếu từ bill nháp tới sổ cái (số tiền, Nợ/Có, đúng tài khoản, đúng ngày) và
+tiền mặt nộp quỹ vẫn thuộc ngày bán. Chính sách tự động: anh Việt đồng ý 30/12/2026. Quầy mã riêng
+KT1229, chỉ chạm bill của ca qua chi_don, Cài đặt đi sang tên giả, không phát hành hoá đơn điện tử."""
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_days, flt
+
+from vagabond import ban_hang, hddt_cho_xuat, nop_quy
+from vagabond.khung.kiem_that.nen import ca, dung, la, singles_rieng
+from vagabond.khung.kiem_that.thu_don_hom_truoc_1132 import NAY, QUA, _don, _lam
+from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl
+
+QUAY = "KT1229"
+
+
+def _bill(pt="Tiền mặt", ma="", **kw):
+	return _don(pt=pt, ma=ma, **{"custom_pancake_id": "", "custom_nguon": "Tại chỗ", "vgb_quay": QUAY, **kw})
+
+
+def _chay(ds, quay=QUAY):
+	xep = []
+	with singles_rieng("Vagabond Settings"), patch.object(ban_hang, "nowdate", lambda: NAY), \
+			patch.object(hddt_cho_xuat, "xuat_ngay_cu_truoc", lambda: True), \
+			patch.object(frappe, "enqueue", lambda ham, **kw: xep.append((ham, kw))):
+		frappe.db.set_single_value("Vagabond Settings", "tu_ghi_so_bat", 1)
+		frappe.db.set_single_value("Vagabond Settings", "tu_ghi_so_quay", quay)
+		return ban_hang.tu_keo_don_hom_truoc(chi_don=[d.name for d in ds]), xep
+
+
+def _tien_mat(ngay):
+	with patch.object(ban_hang, "_loc_diem_ban", lambda diem: {"vgb_quay": QUAY}):
+		return nop_quy.gom_tien_mat(nop_quy._bill_tien_mat(QUAY, ngay, ngay), "Tiền mặt")[1]
+
+
+@ca("v1229 bench: bill quầy tiền mặt hôm trước tự sang hôm nay, sổ cái đúng tiền, Nợ/Có, tài khoản, ngày; tiền mặt vẫn thuộc ngày bán")
+def _ghi_so_that():
+	hd = _bill()
+	tong = flt(hd.grand_total)
+	la("trước: tiền mặt nằm ở ngày bán", (_tien_mat(QUA), _tien_mat(NAY)), (tong, 0))
+	ket, xep = _chay([hd])
+	la("chuyển và xếp đúng một bill", (ket["keo"], ket["da_xep"], ket["loi"], len(xep)), ([hd.name], 1, [], 1))
+	hd.reload()
+	la("còn nháp, mang ngày mới, giữ ngày bán và số tiền", (hd.docstatus, str(hd.posting_date), str(hd.vgb_ngay_ban), flt(hd.grand_total)),
+		(0, str(NAY), str(QUA), tong))
+	la("lượt riêng ghi sổ xong", _lam(xep[0]), (1, 0, ""))
+	hd.reload()
+	la("đã ghi sổ", hd.docstatus, 1)
+	so = _gl(hd)
+	theo = {}
+	for d in so:
+		theo[d.account] = round(theo.get(d.account, 0) + flt(d.debit) - flt(d.credit), 2)
+	thue = round(sum(flt(t.base_tax_amount_after_discount_amount) for t in hd.taxes), 2)
+	dt = round(sum(flt(i.base_net_amount) for i in hd.items), 2)
+	mong = {hd.debit_to: round(flt(hd.base_rounded_total or hd.base_grand_total), 2),
+		hd.items[0].income_account: -dt, hd.taxes[0].account_head: -thue}
+	la("Nợ phải thu, Có doanh thu, Có thuế đúng tài khoản và số tiền", {k: theo.get(k) for k in mong}, mong)
+	dung("có thuế thật", thue > 0)
+	la("sổ cái cân", round(sum(theo.values()), 2), 0)
+	la("sổ cái mang ngày mới", {str(x) for x in frappe.get_all("GL Entry", {"voucher_no": hd.name}, pluck="posting_date")}, {str(NAY)})
+	la("sau: tiền mặt vẫn ở ngày bán, ngày ghi sổ không đòi thêm", (_tien_mat(QUA), _tien_mat(NAY)), (tong, 0))
+	la("chạy lại: không còn gì để chuyển", _chay([hd]), (None, []))
+	la("không thêm dòng sổ cái", len(_gl(hd)), len(so))
+
+
+@ca("v1229 bench: bill quầy chuyển khoản chưa thấy tiền dù đã có mã, tạm tính, huỷ, quá 14 ngày, quầy không bật thì đứng yên")
+def _dung_yen():
+	ck = _bill(pt="Chuyển khoản", ma="KT1229" + frappe.generate_hash(length=8).upper())
+	tam, huy, cu = _bill(vgb_tam_tinh=1), _bill(), _bill()
+	frappe.db.set_value("Sales Invoice", huy.name, "vgb_huy", 1)
+	frappe.db.set_value("Sales Invoice", cu.name, "vgb_ngay_ban", add_days(NAY, -20))
+	ds = [ck, tam, huy, cu]
+	la("không chuyển, không xếp", _chay(ds), (None, []))
+	khac = _bill()
+	la("quầy không bật tự ghi sổ", _chay([khac], quay="KT1229X"), (None, []))
+	ten = [d.name for d in ds] + [khac.name]
+	la("ngày hoá đơn giữ nguyên", {str(frappe.db.get_value("Sales Invoice", t, "posting_date")) for t in ten}, {str(QUA)})
+	la("không có sổ cái", frappe.db.count("GL Entry", {"voucher_no": ["in", ten]}), 0)
+	du = _bill(pt="Chuyển khoản", ma=ck.vgb_ma_tham_chieu)
+	with patch.object(ban_hang, "_sepay_cho_bill", lambda r: {"nhan": flt(r.grand_total), "gd": []}):
+		ket, xep = _chay([du])
+	la("tiền về đủ thì chuyển", (ket["keo"], len(xep)), ([du.name], 1))

@@ -490,7 +490,8 @@
 ## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)
 - Đơn còn nháp của ngày trước mà nay đủ điều kiện (tiền về sau nửa đêm): máy chuyển sang hôm nay, ghi sổ, xuất hoá đơn ngày đó. Báo số đơn cho Kế toán để biết, không phải bấm. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
 - Một nguồn với nút của kế toán: `ban_hang._keo_va_xep`. Theo công tắc tự ghi sổ cuối ngày. Tối đa 14 ngày tính theo ngày bán gốc.
-- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết. Bill quầy ngày cũ chưa nằm trong việc này.
+- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết.
+- Từ v1229 (anh Việt đồng ý 30/12/2026): bill quầy ngày cũ đã đủ điều kiện cũng tự ghi sổ như trên. Bill chuyển khoản phải thấy đủ tiền trên sao kê, bill cà thẻ phải có mã. Tiền mặt của quầy trên phiếu nộp quỹ vẫn tính theo ngày bán. Ca chốt `thu_bill_quay_cu_1229`.
 - Ca chốt `thu_don_hom_truoc_1132` (khung và bench).
 
 ## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)

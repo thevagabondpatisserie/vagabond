@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1229
+- Đơn hôm trước máy tự ghi sổ
+- Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Bill tại quầy của hôm trước nay đã đủ điều kiện được máy tự chuyển sang ngày mới, ghi sổ và xuất hoá đơn, như đơn của Sales. | Đơn hôm trước máy tự ghi sổ
+Việc Kế toán: Không phải kéo tay bill quầy "Đã đủ điều kiện" nữa. Bill bán năm 2026 còn nháp khi sang 2027 vẫn để Kế toán xem thuế suất rồi xử. | Đơn hôm trước máy tự ghi sổ
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 

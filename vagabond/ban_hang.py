@@ -4446,14 +4446,11 @@ def _duoc_tu_keo(r, hom_nay, khach_le=""):
 
 	Chỉ đơn đã đủ điều kiện của ngày trước. Tính theo ngày bán gốc (vgb_ngay_ban): đơn ghi sổ hỏng hoài
 	thì quá SO_NGAY_KEO ngày là thôi, để người xem. Đơn bán năm trước KHÔNG tự chuyển: sang 01/01/2027
-	thuế 8% thành 10%, chuyển ngày là sai thuế suất, kế toán quyết."""
+	thuế 8% thành 10%, chuyển ngày là sai thuế suất, kế toán quyết. Từ v1229 gồm cả bill quầy (anh Việt
+	đồng ý 30/12/2026); lý do của bill quầy phải qua _soat_bill_quay_cu trước."""
 	from vagabond import ngay_ban
 
 	nay = getdate(hom_nay)
-	# v1183: danh sách treo nay có cả bill quầy. Máy chỉ tự chuyển ngày cho đơn Sales, đúng phạm vi anh
-	# Việt duyệt 28/12; bill quầy để kế toán bấm.
-	if (r.get("vgb_quay") or "").strip():
-		return False
 	if r.get("ly_do") != "san_sang" or getdate(r.get("posting_date")) >= nay:
 		return False
 	if ghi_so_dieu_kien.ly_do(r, khach_le=khach_le) == "thieu_khach_no":
@@ -4462,9 +4459,34 @@ def _duoc_tu_keo(r, hom_nay, khach_le=""):
 	return goc.year == nay.year and (nay - goc).days <= SO_NGAY_KEO
 
 
+def _soat_bill_quay_cu(ds, hom_nay):
+	"""Đọc lại lý do của bill QUẦY ngày cũ trước khi máy tự chuyển ngày (v1229).
+
+	Màn Đơn còn treo coi bill chuyển khoản có mã tham chiếu là đủ, và không đòi mã bill cà thẻ: đúng cho
+	người xem, chưa đủ để máy tự đổi ngày, vì cửa ghi sổ (_chuan_bi_ghi_so) sẽ chê và bill bị dời ngày oan
+	mỗi hôm. Ở đây hỏi cùng những nguồn cửa đó hỏi: tiền thật đã về, phương thức đúng nguồn, đủ mã.
+	Đọc SePay hỏng thì coi như chưa về tiền, lượt sau hỏi lại."""
+	nay = getdate(hom_nay)
+	quay = [r for r in ds if (r.get("vgb_quay") or "").strip() and getdate(r.get("posting_date")) < nay
+		and r.get("ly_do") in ("san_sang", "chua_ve_tien")]
+	for r in quay:
+		if not pt_ck.la_ck(r.get("vgb_pt_thanh_toan")):
+			continue
+		try:
+			r["sepay_du"] = 1 if flt(_sepay_cho_bill(r).get("nhan")) >= _can_ck(r) - 1 else 0
+		except Exception:
+			r["sepay_du"] = 0
+			loi_gian.ghi("ban_hang tu ghi so, doc tien bill: %s" % r.get("name"), frappe.get_traceback(), fr=frappe)
+	_gan_ly_do_treo(quay)
+	for r in quay:
+		thieu_tien = pt_ck.la_ck(r.get("vgb_pt_thanh_toan")) and not r.get("sepay_du")
+		r["ly_do"] = "chua_ve_tien" if thieu_tien else (r.get("ly_do_treo") or "san_sang")
+
+
 def tu_keo_don_hom_truoc(chi_don=None):
-	"""Cron 07:35, 13:35, 21:35: đơn Sales hôm trước nay đã đủ điều kiện thì máy chuyển sang hôm nay,
-	ghi sổ, xuất hoá đơn (anh Việt chọn "Máy tự làm" 28/12/2026). Chuỗi 23h chỉ quét đơn của chính ngày
+	"""Cron 07:35, 13:35, 21:35: đơn Sales và bill quầy hôm trước nay đã đủ điều kiện thì máy chuyển sang
+	hôm nay, ghi sổ, xuất hoá đơn (anh Việt chọn "Máy tự làm" 28/12/2026, thêm bill quầy 30/12/2026 sau
+	một bill đủ điều kiện nằm nháp 9 ngày). Chuỗi 23h chỉ quét đơn của chính ngày
 	đó, nên tiền về sau nửa đêm là đơn nằm nháp chờ người bấm.
 
 	Đi đúng công tắc "tự ghi sổ" của chuỗi cuối ngày. Báo kế toán số đơn trong bản tin 22:00, không việc
@@ -4478,8 +4500,9 @@ def tu_keo_don_hom_truoc(chi_don=None):
 		except Exception:
 			khach_le = ""
 		hom_nay = nowdate()
-		cho = {r.name: r for r in _quet_don_treo(SO_NGAY_KEO, chi_don)
-			if _duoc_tu_keo(r, hom_nay, khach_le)}
+		treo = _quet_don_treo(SO_NGAY_KEO, chi_don)
+		_soat_bill_quay_cu(treo, hom_nay)
+		cho = {r.name: r for r in treo if _duoc_tu_keo(r, hom_nay, khach_le)}
 		if not cho:
 			return None
 		ket = _keo_va_xep(list(cho), "đơn hôm trước đã đủ điều kiện", "máy tự chuyển", "keo-tu-dong",
