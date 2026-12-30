@@ -104,28 +104,40 @@ def _cac_ma(d, si):
 	return sorted({y for x in goc if str(x or "").strip() for y in [str(x).strip()] + cac_dang_so_don(x)})
 
 
+def _doc_duoc(cac_ht):
+	"""MỘT cửa cho mọi đường tìm: bỏ chat Zalo riêng của nhân viên và nhóm chat (tin trong nhóm không phải lời của khách này)."""
+	from vagabond import chat_rieng
+	from vagabond import hop_thu_khach as H
+	from vagabond.pancake_tin_thuan import la_nhom
+
+	cac_ht = list(dict.fromkeys(x for x in cac_ht if x))
+	if not cac_ht:
+		return []
+	co = {x.name for x in frappe.get_all(H.DT_HT, filters={"name": ["in", cac_ht]}, fields=["name", "kenh", "ma_khach_kenh"], limit_page_length=0)
+		if x.kenh != chat_rieng.RIENG and not la_nhom(x.ma_khach_kenh)}
+	return [x for x in cac_ht if x in co]
+
+
 def _hoi_thoai(d, si, khach):
-	"""Các khung chat của khách trên phiếu. Trả [] khi không có, hoặc chỉ có chat Zalo riêng."""
+	"""Các khung chat của khách trên phiếu. Trả [] khi không có, hoặc chỉ có chat Zalo riêng, nhóm chat."""
 	from vagabond import chat_rieng, gop_kenh
 	from vagabond import hop_thu_khach as H
 	from vagabond.khach_hang import la_khach_gop
-	from vagabond.pancake_tin_thuan import la_nhom
 
 	ma, ra = _cac_ma(d, si), []
 	if ma:
 		for o in ("don_pancake", "ma_don"):
 			ra += frappe.get_all(DT_DON, filters={o: ["in", ma], "hoi_thoai": ["is", "set"]}, pluck="hoi_thoai", limit_page_length=0)
 	if ra:
-		ra = [x for h in dict.fromkeys(ra) if chat_rieng.chu_cua(h) is None for x in gop_kenh.nhom_cua(h)]
-		return list(dict.fromkeys(ra))
+		return _doc_duoc([x for h in _doc_duoc(ra) for x in gop_kenh.nhom_cua(h)])
 	loc = {"kenh": ["!=", chat_rieng.RIENG]}
 	so = {re.sub(r"\D", "", str(x or ""))[-9:] for x in (d.get("sdt"), (khach or {}).get("sdt"))}
 	for s in sorted(x for x in so if len(x) == 9):
-		ra += frappe.get_all(H.DT_HT, filters=dict(loc, sdt=["like", "%" + s]), fields=["name", "ma_khach_kenh"], order_by="tin_cuoi_luc desc", limit_page_length=0)
+		ra += frappe.get_all(H.DT_HT, filters=dict(loc, sdt=["like", "%" + s]), pluck="name", order_by="tin_cuoi_luc desc", limit_page_length=0)
 	ma_kh = {x for x in (d.get("khach"), si.get("vgb_khach_no") if si else "") if x and not la_khach_gop(x)}
 	if ma_kh:
-		ra += frappe.get_all(H.DT_HT, filters=dict(loc, khach=["in", list(ma_kh)]), fields=["name", "ma_khach_kenh"], order_by="tin_cuoi_luc desc", limit_page_length=0)
-	return list(dict.fromkeys(x.name for x in ra if not la_nhom(x.ma_khach_kenh)))
+		ra += frappe.get_all(H.DT_HT, filters=dict(loc, khach=["in", list(ma_kh)]), pluck="name", order_by="tin_cuoi_luc desc", limit_page_length=0)
+	return _doc_duoc(ra)
 
 
 def _tins(cac_ht, tu, den):
@@ -255,11 +267,11 @@ def nhieu(ds=None):
 def dinh_chat(d, doan):
 	"""Chép đoạn chat thành ảnh riêng tư đính vào phiếu, để căn cứ còn nguyên khi chat trôi đi. Cùng đoạn thì không đính hai lần."""
 	from vagabond import anh_bang
-	from vagabond.hoan_tien import DT
+	from vagabond.hoan_tien import DT, DAU_ANH_CHAT
 
 	if not doan:
 		return 0
-	ten = "khung-chat-%s-%s.png" % (d.name, hashlib.sha256(json.dumps([x["ma"] for x in doan]).encode()).hexdigest()[:10])
+	ten = DAU_ANH_CHAT + "%s-%s.png" % (d.name, hashlib.sha256(json.dumps([x["ma"] for x in doan]).encode()).hexdigest()[:10])
 	if frappe.db.exists("File", {"attached_to_doctype": DT, "attached_to_name": d.name, "file_name": ten}):
 		return 0
 	anh = anh_bang.ve_doan_chat("Khung chat phiếu %s" % d.name, "Hệ thống chép từ Madeleine lúc %s" % now_datetime().strftime("%H:%M %d/%m/%Y"),

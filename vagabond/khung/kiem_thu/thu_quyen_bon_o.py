@@ -482,3 +482,39 @@ def dsvn_tep_cu():
             with patch.object(frappe.db,'get_value',side_effect=lambda dt,*a,**k:None if dt=='File' else value(dt,*a,**k)):
                 bi_chan(vd.tai_tep_nguon,'NGUON-THU')
             assert content.call_count==1
+
+
+@ca('v1239 HT: người chỉ xem không thấy, không tải được ảnh khung chat trên phiếu và trên phiếu chi; vai bán hàng vẫn tải')
+@cua_ban_that()
+def ht_anh_chat():
+    from vagabond import hoan_tien as ht, don_huy
+    tep=[Dong(name='F-CHAT',file_name='khung-chat-HT-THU-A-abc.png',file_url='/private/files/a.png',creation='2026-12-01',file_size=1),
+         Dong(name='F-BANH',file_name='banh.png',file_url='/private/files/b.png',creation='2026-12-01',file_size=1)]
+    chu={'HT-THU-A':ht.DT,'PC-THU-A':ht.PE}
+    def boc():
+        goc=frappe.get_all
+        def read(dt,**kw):
+            if dt!='File':return goc(dt,**kw)
+            f=kw.get('filters') or {};ma=f.get('attached_to_name')
+            if 'name' in f:
+                rs=[t for t in tep if t.name in f['name'][1]]
+            else:
+                rs=[Dong(t,attached_to_name=m) for m in (ma[1] if isinstance(ma,list) else [ma]) if chu.get(m)==f.get('attached_to_doctype') for t in tep]
+            return [r[kw['pluck']] for r in rs] if kw.get('pluck') else rs
+        return patch.object(frappe,'get_all',side_effect=read)
+    def value(dt,loc,fields,**kw):
+        if dt==ht.DT:return 'PC-THU-A'
+        return next((t for t in tep if dt=='File' and t.name==loc['name'] and chu.get(loc['attached_to_name'])==loc['attached_to_doctype']),None)
+    def ma(ds):return sorted({x['tep'] for x in ds})
+    with _world(['HT'],scope=['HT']),du_lieu_ht(),boc(),patch.object(ht,'ruot_tep_b64',return_value={'b64':'VEhV'}) as ruot:
+        assert ma(ht.ds()['ds'][0]['anh'])==['F-BANH']
+        ct=ht.chi_tiet_ht('HT-THU-A');assert (ma(ct['anh']),ma(ct['unc']))==(['F-BANH'],['F-BANH'])
+        dh=don_huy.ds_phieu_ht()['dong'][0];assert ma(dh['unc']+dh['bang_chung'])==['F-BANH']
+        with patch.object(frappe.db,'get_value',side_effect=value):
+            for fn in (ht.tai_tep_ht,ht.anh_ht):bi_chan(fn,'HT-THU-A','F-CHAT')
+            assert not ruot.call_count
+            assert ht.tai_tep_ht('HT-THU-A','F-BANH')['b64']=='VEhV'
+    with _world(scope=['HT'],roles=['Accounts User']),du_lieu_ht(),boc(),patch.object(ht,'ruot_tep_b64',return_value={'b64':'VEhV'}):
+        assert ma(ht.chi_tiet('HT-THU-A')['anh'])==['F-BANH','F-CHAT']
+        with patch.object(frappe.db,'get_value',side_effect=value),patch.object(ht,'_cong_ty_doc',return_value=None):
+            assert ht._tep_ht('HT-THU-A','F-CHAT').name=='F-CHAT'

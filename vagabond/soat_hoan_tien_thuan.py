@@ -111,12 +111,11 @@ def so_tai_khoan(so_tk, tins, tra_nh):
 	khach = [x for x in tins or [] if x.get("khach")]
 	chu = [x for x in khach if x.get("loai") == "Chữ"]
 	doc = doc_tai_khoan([{"chu": x.get("chu"), "luc": x.get("luc")} for x in reversed(chu)], tra_nh) or {}
-	if so_tk and doc.get("so_tk") == so_tk:
-		return "khop", so_tk
+	# Số khách nhắn MỚI NHẤT quyết định: khách đổi tài khoản thì số cũ còn trong chat không được tính là khớp.
+	if doc.get("so_tk"):
+		return ("khop" if doc["so_tk"] == so_tk else "lech"), doc["so_tk"]
 	if so_tk and not _la_so_dien_thoai(so_tk) and any(so_tk in _cum_so(x.get("chu")) for x in chu):
 		return "khop", so_tk
-	if doc.get("so_tk"):
-		return "lech", doc["so_tk"]
 	return ("anh" if any(x.get("loai") == "Ảnh" for x in khach) else "khong"), ""
 
 

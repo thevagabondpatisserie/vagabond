@@ -3388,6 +3388,7 @@ def _doc_ds(trang_thai="", so_dong=100, tim="", cong_ty=None, chi_doc=False):
 				frappe.db.set_value(DT, d["name"], "so_hddt", that, update_modified=False)
 			d["so_hddt"] = that
 	if chi_doc:
+		_bo_anh_chat(ds_, "anh")
 		for d in ds_:
 			_che_doc(d)
 			_tep_doc(d, "anh")
@@ -3693,6 +3694,7 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	# không có chỗ nào để đính (v523, HT-2026-02900).
 	ra["sinh_lai_duoc"] = 1 if (_duoc_tu_choi() and ket_chung_tu(d)) else 0
 	if chi_doc:
+		_bo_anh_chat([ra], "anh", "unc")
 		_che_doc(ra)
 		_tep_doc(ra, "anh")
 		_tep_doc(ra, "unc")
@@ -4766,6 +4768,24 @@ def _che_doc(d):
 			d[k] = 0
 
 
+# Ảnh khung chat hệ thống chép vào phiếu (soat_hoan_tien.dinh_chat, huy_don.bang_chung_chat), nhận ra bằng đầu tên tệp.
+DAU_ANH_CHAT = "khung-chat-"
+
+
+def _bo_anh_chat(ds, *cot):
+	"""v1239: người chỉ xem (số tài khoản đã che) không nhận ảnh khung chat, vì khách hay nhắn đủ số tài khoản trong đó.
+	Áp cho cả bản chép sang phiếu chi. Đường tải tệp chặn ở _tep_ht."""
+	tep = sorted({f["tep"] for d in ds for k in cot for f in d.get(k) or []})
+	if not tep:
+		return
+	chat = {f.name for f in frappe.get_all("File", filters={"name": ["in", tep]}, fields=["name", "file_name"], limit_page_length=0)
+		if str(f.file_name or "").startswith(DAU_ANH_CHAT)}
+	for d in ds:
+		for k in cot:
+			if d.get(k):
+				d[k] = [f for f in d[k] if f["tep"] not in chat]
+
+
 def _tep_doc(d, cot):
 	from urllib.parse import urlencode
 	for f in d.get(cot) or []:
@@ -4784,6 +4804,8 @@ def _tep_ht(ho_so, tep):
 		f = frappe.db.get_value("File", {"name": tep, "attached_to_doctype": dt, "attached_to_name": ma},
 			["name", "file_name", "file_url"], as_dict=True)
 		if f:
+			if ct is not None and str(f.file_name or "").startswith(DAU_ANH_CHAT):
+				frappe.throw("Ảnh khung chat chỉ Sales và Kế toán xem được.", frappe.PermissionError)
 			return f
 	frappe.throw("Tệp không thuộc phiếu hoàn tiền đang xem.", frappe.PermissionError)
 

@@ -90,7 +90,7 @@ def _phieu():
 	if not (si and nh):
 		return
 	khong_nem("dòng thẻ", lambda: _dong_the(si, ma, flt(si.grand_total) + 25000))
-	ht = khong_nem("chat", lambda: _chat("zalo_oa", [("Vào", "Chữ", "Bánh giao mấy giờ"), ("Ra", "Chữ", "Dạ 10 giờ"), ("Vào", "Chữ", "hoàn tiền giúp mình phần thừa nhé"),
+	ht = khong_nem("chat", lambda: _chat("zalo", [("Vào", "Chữ", "Bánh giao mấy giờ"), ("Ra", "Chữ", "Dạ 10 giờ"), ("Vào", "Chữ", "hoàn tiền giúp mình phần thừa nhé"),
 		("Vào", "Chữ", "stk %s chủ tk: KHACH THU SOAT" % STK), ("Ra", "Chữ", "Dạ hoàn 25.000 ạ")]))
 	p = khong_nem("phiếu", lambda: _luu(dict(doctype=hoan_tien.DT, hoa_don=si.name, khach=si.customer, so_tien=25000, ly_do="Khac", dien_giai="Ca kiểm",
 		trang_thai="Cho chi", ten_tk="KHACH THU SOAT", so_tk=STK, ngan_hang=nh, sdt=SDT)))
@@ -122,3 +122,34 @@ def _rieng():
 	if si and ht:
 		d = frappe._dict(sdt=SDT, khach=None, ma_don_pancake="")
 		la("không thấy", khong_nem("tìm", lambda: soat_hoan_tien._hoi_thoai(d, si, {"sdt": SDT})), [])
+
+
+@ca("v1239 thật: nhóm chat cùng hồ sơ khách không bị đọc; người chỉ xem không thấy, không tải được ảnh khung chat")
+def _nhom_va_anh():
+	from vagabond.khach_hang import la_khach_gop
+
+	si, nh = khong_nem("đơn", lambda: _don(frappe.generate_hash(length=6).upper())), khong_nem("ngân hàng", _ngan_hang)
+	if not (si and nh):
+		return
+	nhom = khong_nem("nhóm chat", lambda: _chat("zalo_cn", [("Vào", "Chữ", "hoàn tiền giúp mình nhé")], ma_khach_kenh="pzl_g_" + frappe.generate_hash(length=8),
+		khach=None if la_khach_gop(si.customer) else si.customer))
+	nguoi = khong_nem("chat khách", lambda: _chat("zalo", [("Vào", "Chữ", "hoàn tiền phần thừa giúp mình")], khach=None if la_khach_gop(si.customer) else si.customer))
+	p = khong_nem("phiếu", lambda: _luu(dict(doctype=hoan_tien.DT, hoa_don=si.name, khach=si.customer, so_tien=25000, ly_do="Khac", dien_giai="Ca kiểm",
+		trang_thai="Cho chi", ten_tk="KHACH THU SOAT", so_tk=STK, ngan_hang=nh, sdt=SDT)))
+	if not (nhom and nguoi and p):
+		return
+	ht = khong_nem("tìm", lambda: soat_hoan_tien._hoi_thoai(p, si, {"sdt": SDT})) or []
+	la("có khách, không nhóm", (nguoi.name in ht, nhom.name in ht), (True, False))
+	khong_nem("đính ảnh", lambda: soat_hoan_tien.luc_gui(p.name))
+	tep = frappe.get_all("File", filters={"attached_to_doctype": hoan_tien.DT, "attached_to_name": p.name}, pluck="name")
+	for f in tep:
+		nen._DA_TAO.append(("File", f))
+	la("một ảnh", len(tep), 1)
+	so = lambda ct: [x["tep"] for x in (khong_nem("chi tiết", lambda: hoan_tien._doc_chi_tiet(p.name, cong_ty=ct, chi_doc=bool(ct))) or {}).get("anh") or []]
+	la("Kế toán thấy, người chỉ xem không", (so(None), so(si.company)), (tep, []))
+	with patch.object(hoan_tien, "_cong_ty_doc", return_value=si.company):
+		try:
+			hoan_tien._tep_ht(p.name, tep[0])
+			dung("người chỉ xem không tải được", False)
+		except frappe.PermissionError:
+			pass

@@ -113,6 +113,9 @@ def _doan():
 def _tk():
 	la("khớp", T.so_tai_khoan("0011002200330", [K("VCB 0011 0022 00330 NGUYEN VAN MAU")], tra)[0], "khop")
 	la("lệch", T.so_tai_khoan("9988776655443", [K("VCB 0011002200330 NGUYEN VAN MAU")], tra), ("lech", "0011002200330"))
+	doi = [K("VCB 0011002200330 NGUYEN VAN MAU"), K("chuyển vào số này nhé: VCB 9988776655443 NGUYEN VAN MAU")]
+	la("khách đổi tài khoản, phiếu còn ghi số cũ thì lệch", T.so_tai_khoan("0011002200330", doi, tra), ("lech", "9988776655443"))
+	la("phiếu ghi đúng số mới thì khớp", T.so_tai_khoan("9988776655443", doi, tra)[0], "khop")
 	la("ảnh", T.so_tai_khoan("0011002200330", CHAT, tra)[0], "anh")
 	la("không có gì", T.so_tai_khoan("0011002200330", [K("dạ")], tra)[0], "khong")
 	la("số liên hệ không phải số tài khoản", T.so_tai_khoan("0900000001", [K("Số điện thoại: 0900000001")], tra)[0], "khong")
@@ -158,6 +161,37 @@ def _kin():
 	la("câu ngắn", T.cau_ngan(kq), "Cần xem: chưa có chat của khách, tài khoản khác số khách nhắn")
 	dung("không có số", not re.search(r"\d", T.cau_ngan(kq)))
 	la("sạch thì chỉ một chữ", T.cau_ngan(T.soat(x())), "Nên chi")
+
+
+@ca("v1239 nhóm chat và Zalo riêng bị loại ở mọi đường tìm: đơn nối thẳng, hồ sơ khách kéo theo, số điện thoại")
+def _loai_nhom():
+	import sys
+
+	import frappe
+
+	from vagabond import chat_rieng, gop_kenh
+	from vagabond import hop_thu_khach as H
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	khung = {"HT-NGUOI": ("zalo", "u-thu"), "HT-NHOM": ("zalo_cn", "pzl_g_thu"), "HT-RIENG": (chat_rieng.RIENG, "r-thu")}
+	theo_don = []
+
+	def doc(dt, filters=None, fields=None, pluck=None, **kw):
+		if dt == S.DT_DON:
+			return list(theo_don)
+		assert dt == H.DT_HT, dt
+		f = filters or {}
+		ten = f["name"][1] if "name" in f else list(khung)
+		ten = [n for n in ten if n in khung]
+		return ten if pluck else [Doi(name=n, kenh=khung[n][0], ma_khach_kenh=khung[n][1]) for n in ten]
+
+	d = Doi(ma_don_pancake="100001", sdt="0900000001", khach="")
+	with patch.dict(sys.modules, {"vagabond.khach_hang": SimpleNamespace(la_khach_gop=lambda k: not k)}), patch.object(frappe, "get_all", doc), patch.object(gop_kenh, "nhom_cua", lambda h: [h, "HT-NHOM", "HT-RIENG", "HT-NGUOI"] if h == "HT-NGUOI" else [h]), \
+		patch.object(chat_rieng, "chu_cua", lambda h: "nv" if h == "HT-RIENG" else None):
+		for ten, don, mong in (("đơn nối thẳng nhóm", ["HT-NHOM"], []), ("hồ sơ khách kéo theo nhóm", ["HT-NGUOI"], ["HT-NGUOI"]),
+			("đơn từ chat riêng", ["HT-RIENG"], []), ("tìm theo số điện thoại", [], ["HT-NGUOI"])):
+			theo_don[:] = don
+			la(ten, S._hoi_thoai(d, None, {}), mong)
 
 
 @ca("v1239 màn: thẻ soát, chip danh sách, form Sales nhắc sang nút tiền dư (chạy hàm thật trong node)")
