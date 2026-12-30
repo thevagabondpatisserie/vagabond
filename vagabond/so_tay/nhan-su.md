@@ -766,10 +766,11 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
-2. Nối Wifi của tiệm, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
+2. Nối Wifi của tiệm, bấm nút hình cánh cửa [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
+- Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu cửa đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
