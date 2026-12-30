@@ -596,7 +596,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Video: [[＋ Góp ý chung]], ghi phút giây trước, ví dụ 0:12.
+3. Video: [[＋ Góp ý chung]], ghi phút giây trước (0:12).
 4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
 5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
 6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
