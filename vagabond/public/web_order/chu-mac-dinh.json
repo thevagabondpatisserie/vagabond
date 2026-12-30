@@ -10992,6 +10992,11 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Tạm hết"
   },
+  "tv1224_bam_xem": {
+    "ten": "Hộ chiếu, hộp chọn quà: mời bấm từng món",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách vui lòng bấm vào từng món để xem."
+  },
   "tv1224_moi_chon": {
     "ten": "Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được.",
     "nhom": "thanh_vien",

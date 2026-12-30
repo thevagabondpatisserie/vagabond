@@ -1696,6 +1696,7 @@ tv1219_ten
 tv1223_the_hang
 tv1223_ve
 tv1223_ve_club
+tv1224_bam_xem
 tv1224_chon
 tv1224_con_chon
 tv1224_da_doi
