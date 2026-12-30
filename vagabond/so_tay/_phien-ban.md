@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1233
+- Không đổi thao tác: tin báo khách đã chuyển khoản cho quầy và Sales không còn phải chờ hai việc nền nặng chạy đầu mỗi giờ.
+
 ## v1232
 - Tin việc Marketing báo qua app, không vào nhóm Zalo
 Sửa: Tin bài đăng, bánh chờ ảnh, ưu đãi Zalo báo thẳng điện thoại từng người Marketing, không đổ vào nhóm Zalo Sales & Marketing nữa. | Tin việc Marketing báo qua app, không vào nhóm Zalo

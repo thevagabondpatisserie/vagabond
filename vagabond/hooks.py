@@ -1158,7 +1158,9 @@ _cu_nb = [_cu_nb] if isinstance(_cu_nb, str) else list(_cu_nb)
 _cu_nb.insert(max(len(_cu_nb) - 1, 0), "vagabond.ngay_ban.chan_ghi_tay")
 doc_events["Sales Invoice"]["validate"] = _cu_nb
 del _cu_nb
-scheduler_events.setdefault("hourly", []).append("vagabond.tru_kho_bu.quet_moi_gio")
+# v1233: hai lượt nặng mỗi giờ (tru_kho_bu, doi_soat_vendor) đi hàng long. Site chỉ có hai máy chạy việc nền, để ở hàng
+# default thì chúng chiếm luôn máy còn lại đầu mỗi giờ, tin báo tiền phải chờ tới 85 giây (30/12/2026 10:00).
+scheduler_events.setdefault("hourly_long", []).append("vagabond.tru_kho_bu.quet_moi_gio")
 scheduler_events.setdefault("hourly", []).append("vagabond.don_web.doi_soat_uu_dai_hoa_don")
 
 # v562 (#410): bắn tin Zalo. Mỗi giờ gửi bản gộp tin hoãn trong giờ im.
@@ -1187,7 +1189,7 @@ _cu_ds = doc_events.setdefault("Communication", {}).get("after_insert", [])
 doc_events["Communication"]["after_insert"] = ([_cu_ds] if isinstance(_cu_ds, str) else list(_cu_ds)) + [
     "vagabond.doi_soat_vendor.khi_co_thu"]
 del _cu_ds
-scheduler_events.setdefault("hourly", []).append("vagabond.doi_soat_vendor.quet_moi_gio")
+scheduler_events.setdefault("hourly_long", []).append("vagabond.doi_soat_vendor.quet_moi_gio")
 # Codex #460: đơn web đã huỷ mà còn giữ lượt ưu đãi hoặc mã dùng một lần thì trả lại.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.don_hang.tra_uu_dai_don_huy")
 # v1117: đơn chat đã huỷ hoặc quá ngày nhận mà chưa trả tiền, còn giữ điểm khách dùng trên link thì trả lại.
