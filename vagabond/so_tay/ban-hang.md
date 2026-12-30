@@ -336,13 +336,13 @@ Từ khoá: petit cadeau, quà qr, quà trên mã qr, quét mã nhận quà, mã
 - Tặng món gì, ngân sách bao nhiêu do giám đốc quyết.
 
 ## Hộ chiếu bánh, tích dấu theo tiền bánh đã mua (Le Passeport Vagabond)
-Từ khoá: hộ chiếu bánh, passeport, tích dấu, đóng dấu, con đường, 10 dấu, đổi bánh, thưởng khách quen
+Từ khoá: hộ chiếu bánh, passeport, tích dấu, đóng dấu, hành tinh, 10 dấu, đổi bánh, thưởng khách quen
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý Sales, quản trị | Khuyến mãi (/khuyen-mai), phiếu chương trình | [[Mô phỏng]], [[Tự chạy]] |
 
-Cứ mỗi 100.000 đ tiền bánh khách được một dấu, phần lẻ cộng dồn sang đơn sau. Đủ 10 dấu thì quà tự vào Ví của khách, rồi khách đi chặng mới. Khách xem con đường đóng dấu ở Trang chính của trang Thành viên.
+Cứ mỗi 100.000 đ tiền bánh khách được một dấu, phần lẻ cộng dồn sang đơn sau. Đủ 10 dấu thì quà tự vào Ví của khách, rồi khách đi chuyến mới. Khách xem bản đồ hành tinh, mỗi dấu một hành tinh, ở Trang chính của trang Thành viên.
 
 **Các bước**
 1. Tạo chương trình Tặng món, thêm món quà ở mục Ưu đãi.

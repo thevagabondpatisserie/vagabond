@@ -10872,7 +10872,7 @@
   "tv1219_ghi": {
     "ten": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại củ",
     "nhom": "thanh_vien",
-    "mac_dinh": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chặng mới."
+    "mac_dinh": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chuyến mới."
   },
   "tv1223_ve": {
     "ten": "Ví quà: chữ dọc trên cuống vé",
@@ -10973,11 +10973,6 @@
     "ten": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}.",
     "nhom": "thanh_vien",
     "mac_dinh": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}."
-  },
-  "tv1224_di": {
-    "ten": "Hộ chiếu bánh: ô bắt đầu trên con đường",
-    "nhom": "thanh_vien",
-    "mac_dinh": "Đi"
   },
   "tv1224_het": {
     "ten": "Hộ chiếu bánh: đã phát hết quà",

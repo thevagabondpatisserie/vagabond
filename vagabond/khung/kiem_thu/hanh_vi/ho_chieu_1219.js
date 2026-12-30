@@ -23,25 +23,25 @@ async function trang(h, them) {
   return t;
 }
 (async function () {
-  await ca('con đường 10 ô: ô đã có là con dấu ghi ngày, ô kế tiếp nổi lên, còn lại là số; nói còn mấy dấu, quà gì, luật bao nhiêu tiền; chưa đủ thì không xin quà', async function () {
+  await ca('mười điểm dừng: đã tới là hành tinh ghi ngày, điểm kế tiếp nổi lên, còn lại là số; nói còn mấy dấu, quà gì, luật bao nhiêu tiền; chưa đủ thì không xin quà', async function () {
     var t = await trang(hc(7)), o = t.hc.querySelectorAll('li');
     bang('mười ô', o.map(chu), ['01/12', '02/12', '03/12', '04/12', '05/12', '06/12', '07/12', '8', '9', '10']);
     bang('đóng dấu, kế tiếp', [t.hc.querySelectorAll('.co').length, t.hc.querySelectorAll('.ke').map(chu)], [7, ['8']]);
     var c = chu(t.hc); bang('câu', ['7/10 dấu', 'Còn 3 dấu nữa để nhận 1 Bánh Giả.', 'Mỗi 100.000đ tiền bánh', 'Đã nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, false]);
     bang('không xin quà', t.cac('cap_vi_tv').length, 0);
   });
-  await ca('mọi ô nằm trong bàn cờ, không ô nào đè ô nào, với 1 tới 30 ô', async function () {
+  await ca('mọi hành tinh nằm trong bản đồ, không đè nhau, không đè ngôi sao đích, với 1 tới 30 dấu', async function () {
     for (var n = 1; n <= 30; n++) {
       var t = await trang(hc(0, { can: n })), hop = /viewBox="0 0 (\d+) (\d+)"/.exec(t.hc.querySelectorAll('.hc-ve')[0].innerHTML), H = +hop[2];
-      var p = t.hc.querySelectorAll('li').map(function (x) { return [parseFloat(x.style.left) * 3.6, parseFloat(x.style.top) * H / 100]; });
-      bang('số ô ' + n, p.length, n);
-      p.forEach(function (a, i) {
-        if (!(a[0] > 34 && a[0] < 326 && a[1] > 34 && a[1] < H - 34)) throw new Error(n + ' ô: ô ' + (i + 1) + ' ra ngoài ' + a);
-        p.slice(0, i).forEach(function (b, k) { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 58) throw new Error(n + ' ô: ô ' + (i + 1) + ' đè ô ' + (k + 1)); });
+      var W = 0, p = t.hc.querySelectorAll('li').map(function (x) { W = parseFloat(x.style.width) * 3.6; return [parseFloat(x.style.left) * 3.6, parseFloat(x.style.top) * H / 100]; });
+      bang('số ô ' + n, p.length, n); if (W < 33.9) throw new Error(n + ' dấu: hành tinh còn ' + W);
+      p.concat([[284, 346, 30]]).forEach(function (a, i, ds) {
+        if (!(a[0] >= W / 2 && a[0] <= 360 - W / 2 && a[1] >= W / 2 && a[1] <= H - W / 2)) throw new Error(n + ' dấu: điểm ' + (i + 1) + ' ra ngoài ' + a);
+        ds.slice(0, i).forEach(function (b, k) { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < W + (a[2] || 0) - 1) throw new Error(n + ' dấu: điểm ' + (i + 1) + ' đè điểm ' + (k + 1)); });
       });
     }
   });
-  await ca('đủ dấu: trang tự xin quà một lần, khách không bấm gì; xong thì đi chặng mới và ghi đã nhận', async function () {
+  await ca('đủ dấu: trang tự xin quà một lần, khách không bấm gì; xong thì đi chuyến mới và ghi đã nhận', async function () {
     var da = 0, t = await trang(null, { toi: function () { return toi(da ? hc(2, { da_doi: 1 }) : hc(10)); }, cap_vi_tv: function () { da = 1; return { ok: 1, moi: [{ ma: 'QGIA02' }] }; } });
     bang('gọi một lần', t.cac('cap_vi_tv').length, 1);
     bang('chặng mới', [t.hc.querySelectorAll('.co').length, chu(t.hc).indexOf('Đã nhận 1 phần quà') >= 0], [2, true]);

@@ -58,7 +58,7 @@ def _():
 	la("khoá", (H.tach_khoa(H.khoa("KM1", "Khách: A")), H.tach_khoa(H.khoa("KM1", "A", 12)), H.la_khoa("HD-0001"), H.la_khoa(H.khoa("KM1", "A"))), (("KM1", "Khách: A", 1), ("KM1", "A", 12), False, True))
 
 
-@ca("v1219 màn thật: phiếu chương trình và con đường đóng dấu ở Trang chính")
+@ca("v1219 màn thật: phiếu chương trình và bản đồ đóng dấu ở Trang chính")
 def _():
 	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/ho_chieu_1219.js")], capture_output=True, text=True, timeout=120)
 	dung(r.stdout[-3000:] + r.stderr[-2000:], r.returncode == 0)

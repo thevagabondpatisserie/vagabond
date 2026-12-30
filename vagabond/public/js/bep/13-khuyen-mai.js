@@ -1641,7 +1641,7 @@ function kmHtmlQuaChung(k) {
 var KM_HC = [
   { k: 'Tat', nhan: 'Tắt', mo: 'Đang tắt. Khách chưa có hộ chiếu bánh.' },
   { k: 'Mo phong', nhan: 'Mô phỏng', mo: 'Hệ thống chỉ tính bao nhiêu khách đủ dấu, tốn bao nhiêu giá vốn. Khách chưa thấy gì.' },
-  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Khách thấy con đường đóng dấu ở trang Thành viên. Đủ dấu thì quà tự vào Ví quà.' }
+  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Khách thấy bản đồ hành tinh ở trang Thành viên, mỗi dấu một hành tinh. Đủ dấu thì quà tự vào Ví quà.' }
 ];
 function kmHtmlHc(k) {
   var m = kmViMuc(KM_HC, k.hc_che_do);

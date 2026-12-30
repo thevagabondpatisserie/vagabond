@@ -189,51 +189,62 @@
       g.append(ve);
     });
   }
-  /* v1219 Le Passeport Vagabond: con đường đóng dấu (anh Việt 30/12/2026). Cứ mỗi số tiền một con dấu, đủ dấu thì quà tự vào Ví rồi đi
-     vòng mới. Số do máy chủ đếm từ hoá đơn. Nằm ở Trang chính, tách hẳn vé quà ở Ví quà. */
-  const KHUNG_DAU = ['tron', 'chu-nhat', 'vom', 'bau-duc', 'tem', 'bat-giac'];
-  /* Hình con đường cho số ô bất kỳ, THUẦN: đường tâm uốn lượn, chia ô đều theo độ dài. Trả { cao, dai, vach, o: [[x, y]], dau, dich }. */
-  function hinhDuong(n) {
-    const RONG = 360, BK = 64, X0 = 111, X1 = RONG - X0, NUA = 37, hang = 1 + Math.max(0, Math.ceil((n * 66 - 132) / 339)), p = [];
-    const diem = (x, y) => p.push([x, y]), Y0 = 74;
-    for (let h = 0; h < hang; h++) {
-      const phai = h % 2 === 0, y = Y0 + h * BK * 2, tu = h ? (phai ? X0 : X1) : 58, den = h < hang - 1 ? (phai ? X1 : X0) : (phai ? RONG - 72 : 72);
-      for (let k = 0; k <= 60; k++) { const t = k / 60, s = Math.sin(Math.PI * t); diem(tu + (den - tu) * t, y + (phai ? -13 : 13) * s * s); }
-      if (h < hang - 1) for (let k = 1; k < 60; k++) { const g = Math.PI * k / 60 - Math.PI / 2; diem((phai ? X1 : X0) + (phai ? 1 : -1) * BK * Math.cos(g), y + BK + BK * Math.sin(g)); }
+  /* v1219 Le Passeport Vagabond: chuyến du hành (anh Việt 30/12/2026). Cứ mỗi số tiền là tới một hành tinh, đủ hành tinh thì quà tự vào Ví
+     rồi đi chuyến mới. Số do máy chủ đếm từ hoá đơn. Nằm ở Trang chính, tách hẳn vé quà ở Ví quà. */
+  /* Bản đồ quỹ đạo cho số điểm dừng bất kỳ, THUẦN: các cung quanh ngôi sao đích, đi hết cung ngoài thì vòng vào cung trong.
+     Trả { rong, cao, sao, co (cỡ hành tinh), cung: [[rx, ry]], o: [[x, y]], doan(k): đường bay qua k điểm đầu }. */
+  function hinhQuyDao(n) {
+    const RONG = 360, CAO = 448, SX = 284, SY = 346, k = n <= 4 ? 1 : n <= 11 ? 2 : n <= 20 ? 3 : 4, buoc = k > 1 ? Math.min(92, 150 / (k - 1)) : 0;
+    const cung = [], dai = [], G0 = Math.PI * 1.02, G1 = Math.PI * 1.5;
+    for (let i = 0; i < k; i++) {
+      const rx = (k === 1 ? 205 : 246) - buoc * i, ry = (k === 1 ? 250 : 300) - buoc * i * 1.1, d = [0];
+      for (let t = 1; t <= 90; t++) { const a = G0 + (G1 - G0) * (t - 1) / 90, b = G0 + (G1 - G0) * t / 90; d.push(d[t - 1] + Math.hypot(rx * (Math.cos(b) - Math.cos(a)), ry * (Math.sin(b) - Math.sin(a)))); }
+      cung.push([rx, ry]); dai.push(d);
     }
-    const dai = [0]; for (let k = 1; k < p.length; k++) dai.push(dai[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
-    const tai = d => {
-      let k = 1; while (k < p.length - 1 && dai[k] < d) k++;
-      const t = (d - dai[k - 1]) / (dai[k] - dai[k - 1]), a = p[k - 1], b = p[k], m = dai[k] - dai[k - 1];
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / m, (b[1] - a[1]) / m];
-    };
-    const tu = 42, buoc = (dai[dai.length - 1] - 56 - tu) / n, vach = [], o = [], f = v => v.toFixed(1);
-    for (let k = 1; k < n; k++) { const v = tai(tu + buoc * k); vach.push('M' + f(v[0] - v[3] * NUA) + ' ' + f(v[1] + v[2] * NUA) + 'L' + f(v[0] + v[3] * NUA) + ' ' + f(v[1] - v[2] * NUA)); }
-    for (let k = 0; k < n; k++) o.push(tai(tu + buoc * (k + .5)).slice(0, 2));
-    return { rong: RONG, cao: Y0 * 2 + (hang - 1) * BK * 2, hang, nua: NUA, tam: 'M' + p.map(d => f(d[0]) + ' ' + f(d[1])).join('L'), vach: vach.join(''), o, dau: p[0], dich: p[p.length - 1] };
+    /* Chia điểm dừng theo độ dài từng cung để khoảng cách gần đều nhau. */
+    const tong = dai.reduce((a, d) => a + d[90], 0); let da = 0, luy = 0;
+    const o = [], diem = [], chia = dai.map((d, i) => { luy += d[90]; const c = i === k - 1 ? n - da : Math.round(n * luy / tong) - da; da += c; return c; });
+    const co = Math.max(34, Math.min(62, Math.min(...chia.map((c, i) => dai[i][90] / Math.max(1, c - 1))) - 8, k > 1 ? buoc - 6 : 62));
+    const tai = (i, g) => [SX + cung[i][0] * Math.cos(g), SY + cung[i][1] * Math.sin(g)];
+    chia.forEach((c, i) => {
+      const xuoi = i % 2 === 0;
+      for (let t = 0; t <= 90; t++) diem.push(tai(i, G0 + (G1 - G0) * (xuoi ? t : 90 - t) / 90));
+      const dau = diem.length - 91;
+      for (let m = 0; m < c; m++) {
+        const xa = dai[i][90] * (c === 1 ? .5 : m / (c - 1)); let t = 0; while (t < 90 && (xuoi ? dai[i][t] : dai[i][90] - dai[i][90 - t]) < xa - .01) t++;
+        o.push(diem[dau + t].concat(dau + t));
+      }
+      if (i < k - 1) {
+        const a = diem[diem.length - 1], b = tai(i + 1, xuoi ? G1 : G0), r = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        for (let t = 1; t < 16; t++) { const g = Math.PI * t / 16; diem.push(xuoi ? [mx + r * .8 * Math.sin(g), my - r * Math.cos(g)] : [mx - r * Math.cos(g), my + r * .8 * Math.sin(g)]); }
+      }
+    });
+    diem.push([SX, SY]);
+    const ve = (a, b) => 'M' + diem.slice(a, b).map(d => d[0].toFixed(1) + ' ' + d[1].toFixed(1)).join('L');
+    return { rong: RONG, cao: CAO, sao: [SX, SY], co, cung, o: o.map(d => d.slice(0, 2)), doan: c => c ? ve(0, o[c - 1][2] + 1) : '', con: c => ve(c ? o[c - 1][2] : 0) };
   }
+  const ANH_HC = '/assets/vagabond/web_order/ho-chieu/';
   function veDuong(d) {
-    const H = hinhDuong(d.can), ban = tao('div', '', 'hc-ban'), ve = tao('div', '', 'hc-ve'), ds = tao('ol', '', 'hc-o'), het = d.het && d.co < d.can;
+    const H = hinhQuyDao(d.can), ban = tao('div', '', 'hc-ban' + (H.co < 46 ? ' day' : '')), ve = tao('div', '', 'hc-ve'), ds = tao('ol', '', 'hc-o'), het = d.het && d.co < d.can;
     const dat = (e, x, y) => { e.style.left = (x / H.rong * 100).toFixed(2) + '%'; e.style.top = (y / H.cao * 100).toFixed(2) + '%'; return e; };
+    const vong = (rx, ry, mo) => '<ellipse cx="' + H.sao[0] + '" cy="' + H.sao[1] + '" rx="' + rx + '" ry="' + ry + '" opacity="' + mo + '"/>';
     ve.setAttribute('aria-hidden', 'true');
-    ve.innerHTML = '<svg viewBox="0 0 ' + H.rong + ' ' + H.cao + '" fill="none"><path d="' + H.tam + '" stroke="#111110" stroke-width="' + (H.nua * 2 + 5) + '"/><path d="' + H.tam + '" stroke="#FBF7EC" stroke-width="' + H.nua * 2
-      + '"/><path d="' + H.vach + '" stroke="#111110" stroke-width="5"/><g fill="#FBF7EC" stroke="#111110" stroke-width="2.5"><circle cx="' + H.dau[0] + '" cy="' + H.dau[1] + '" r="46"/><circle cx="' + H.dich[0] + '" cy="' + H.dich[1] + '" r="62"/></g></svg>';
-    for (let h = 0; h < H.hang - 1; h++) {
-      ve.append(dat(tao('i', '', 'hc-trang-tri kieu' + h % 3), 180, 138 + 128 * h));
-      if (h < H.hang - 2) ve.append(dat(tao('i', '', 'hc-trang-tri kieu' + (h + 1) % 3), h % 2 ? 330 : 30, 138 + 128 * h));
-    }
+    let quy = ''; for (let r = 62; r < 500; r += 46) if (!H.cung.some(c => Math.abs(c[0] - r) < 20)) quy += vong(r, 300 - 1.1 * (246 - r), .22);
+    ve.innerHTML = '<svg viewBox="0 0 ' + H.rong + ' ' + H.cao + '" fill="none"><g stroke="#F7F2CE" stroke-width="1">' + quy + H.cung.map(c => vong(c[0], c[1], .5)).join('') + '</g>'
+      + '<path d="' + H.con(d.co) + '" stroke="#F7F2CE" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>' + (d.co ? '<path d="' + H.doan(d.co) + '" stroke="#EE6A2B" stroke-width="3.5" stroke-linecap="round"/>' : '') + '</svg>';
     for (let i = 0; i < d.can; i++) {
       const co = i < d.co, li = dat(tao('li', '', co ? 'co' : i === d.co && !het ? 'ke' : ''), H.o[i][0], H.o[i][1]);
+      li.style.width = (H.co / H.rong * 100).toFixed(2) + '%';
       if (co) {
-        const k = tao('div', '', 'hc-con khung-' + KHUNG_DAU[i % 6] + ' muc' + i % 5 + ' nghieng' + i % 6);
-        k.append(tao('i'), tao('time', String(d.ngay[i] || '').slice(0, 5), 'hc-ghi')); li.append(k);
+        const a = tao('img'); a.src = ANH_HC + 'hanh-tinh-' + i % 10 + '.webp?v=1224'; a.alt = ''; a.width = a.height = 176;
+        li.append(a, tao('time', String(d.ngay[i] || '').slice(0, 5)));
       } else li.append(tao('span', String(i + 1), 'hc-trong'));
       ds.append(li);
     }
-    const dich = dat(tao('div', '', 'hc-dich'), H.dich[0], H.dich[1]);
+    const dich = dat(tao('div', '', 'hc-dich'), H.sao[0], H.sao[1]);
     if (/^\/(files|assets)\//.test(d.anh || '')) { const a = tao('img'); a.src = d.anh; a.alt = ''; dich.append(a); } else dich.append(tao('i'));
     dich.append(tao('b', C('tv1219_qua', 'Quà')));
-    ban.append(ve, dat(tao('b', C('tv1224_di', 'Đi'), 'hc-di'), H.dau[0], H.dau[1]), ds, dich);
+    ban.append(ve, ds, dich);
     return ban;
   }
   function veHoChieu(h, o) {
@@ -251,7 +262,7 @@
           : d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : C('tv1219_con', 'Còn {con} dấu nữa để nhận {qua}.', { con, qua })));
       if (d.da_doi) chu.append(tao('p', C('tv1224_da_doi', 'Đã nhận {so} phần quà', { so: so(d.da_doi) }), 'hc-doi'));
       dau.append(chu);
-      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chặng mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
+      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chuyến mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
       s1.append(khoi);
     });
     o.append(s1);
