@@ -106,10 +106,11 @@ def tao_ma(km, khach, sdt, han, nguon_ma):
 # ---------------------------------------------------------------- đơn gốc
 
 def _tien_banh(o):
+	"""Tiền bánh khách thật trả của đơn ERP: trừ mọi giảm giá, kể cả phần trả bằng điểm (cua_don ghi riêng ở giam_diem)."""
 	from vagabond.qua_tang_don import mua_cua
 
 	mon = [x for x in o.get("items") or [] if not phi_giao.la_phi_giao((x.get("variation_info") or {}).get("display_id"))]
-	return mua_cua(mon)[1] - flt(o.get("total_discount"))
+	return mua_cua(mon)[1] - flt(o.get("total_discount")) - flt(o.get("giam_diem"))
 
 
 def _khach_cua_sdt(sdt):
@@ -258,6 +259,17 @@ def cho_khach(don, cap_moi=False):
 	except Exception:
 		frappe.log_error(title="Quà trên mã QR: chưa đọc được quà của đơn", message=frappe.get_traceback())
 		return None
+
+
+def cho_trang_don(don):
+	"""cho_khach kèm chữ của khối quà, lấy cùng nhãn trang biên nhận web dùng (trang/tt.html không nạp bộ nhãn)."""
+	q = cho_khach(don)
+	if q:
+		from vagabond import noi_dung_web
+
+		nhan = noi_dung_web.nhan_cong_khai()
+		q["chu"] = {k: nhan["bn1218_" + k] for k in ("qua", "han", "nhan")}
+	return q
 
 
 # ---------------------------------------------------------------- 2. khách mở quà

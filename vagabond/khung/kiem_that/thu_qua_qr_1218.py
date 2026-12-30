@@ -383,6 +383,21 @@ def _():
 		la("bill nhỏ, tạm tính", [Q.cho_khach(d, cap_moi=True) for d in (lap(1), lap(3, tam_tinh=1))], [None, None])
 		mon = [{"variation_info": {"display_id": m, "retail_price": g}, "quantity": 1} for m, g in ((banh, 190000), ("DVBH00001", 20000))]
 		la("đơn ERP có dòng phí giao lẫn trong món", Q._tien_banh({"items": mon, "total_discount": 5000}), 185000)
+		don = _don(banh)
+		goc = frappe.parse_json(frappe.db.get_value(Q.S.DT, don, "du_lieu"))
+
+		def diem(tien):
+			frappe.db.set_value(Q.S.DT, don, "du_lieu", frappe.as_json(dict(goc, giam_diem=tien, diem_tru=tien)))
+		diem(120000)
+		la("đơn ERP trả một phần bằng điểm: chỉ tính tiền khách trả, dưới mức thì không có quà", (Q.nguon(don)["tien"], Q.cho_khach(don, cap_moi=True)), (180000, None))
+		diem(100000)
+		from vagabond import noi_dung_web as ndw
+
+		with patch.object(ndw, "_ban_cong_khai", return_value={"nhan": {"bn1218_nhan": "Mở quà"}}):
+			la("vừa đủ mức sau điểm thì có quà; trang đơn mang chữ Marketing đã sửa", (Q.nguon(don)["tien"], bool(Q.cho_khach(don, cap_moi=True)), (Q.cho_trang_don(don) or {}).get("chu")),
+				(200000, True, {"qua": "QUÀ CỦA QUÝ KHÁCH", "han": "Nhận quà đến hết ", "nhan": "Mở quà"}))
+		diem(120000)
+		la("sau đó khách dùng thêm điểm, xuống dưới mức: khối quà ẩn", Q.cho_trang_don(don), None)
 		c = lap(2, phi_ship=20000)
 		la("phí giao không tính vào mức nhận quà", (round(frappe.db.get_value("Sales Invoice", c, "grand_total")), Q.nguon(c)["tien"]), (220000, 200000))
 		with patch.object(Q, "_cac_ct", return_value=[_ct(khan, qr_don_tu=210000, qr_ngan_sach=1000000)]):
