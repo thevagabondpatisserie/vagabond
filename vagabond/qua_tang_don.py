@@ -13,7 +13,7 @@ Cách chạy, ngay trong lúc cua_don lập hoặc sửa đơn (web và Sales ch
      (Vagabond CTKM Su Dung, ô Đơn đặt), trả lượt khi đơn huỷ.
 Lỗi ở đây không bao giờ chặn đơn của khách: cua_don giữ đơn như chưa có quà và ghi Error Log.
 
-Ghi sổ hoá đơn thì món quà xuất kho, giá mua vào Tài khoản chi phí biếu tặng (hach_toan_kho). Tệp này không ghi sổ cái, kho."""
+Ghi sổ hoá đơn thì món quà xuất kho, giá mua vào giá vốn 632 như món bán (hach_toan_kho, v1262). Tệp này không ghi sổ cái, kho."""
 
 import json
 import re
@@ -28,7 +28,7 @@ from vagabond.khuyen_mai import CACH_TANG as CACH
 KM, LUOT = "Vagabond CTKM", "Vagabond CTKM Su Dung"
 # Bánh đã rời tiệm, khách đã nhận hoặc đơn đang trả về: không thêm quà mới nữa.
 DA_GIAO = (S.TT_DA_GUI, 3, 4, 5)
-# Dòng quà trên hoá đơn: 0 đ và có dấu hàng tặng của ERPNext, hach_toan_kho đọc dấu này để ghi chi phí biếu tặng.
+# Dòng quà trên hoá đơn: 0 đ và có dấu hàng tặng của ERPNext.
 DONG_TANG = {"rate": 0, "discount_percentage": 100, "is_free_item": 1}
 
 

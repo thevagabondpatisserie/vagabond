@@ -134,7 +134,7 @@ function hsTaiSanHtml(ts, laChu) {
   return b + '</div>';
 }
 
-/* Phiếu phạt của tôi ở Hồ sơ nhân sự (v1265, phieu_phat_ns.cua_nguoi). Chưa có phiếu nào thì không vẽ.
+/* Phiếu phạt của tôi ở Hồ sơ nhân sự (v1267, phieu_phat_ns.cua_nguoi). Chưa có phiếu nào thì không vẽ.
    Phiếu chưa xem nằm đầu màn, tối đa hai; phiếu còn lại thu về một dòng đếm số dưới phần hồ sơ, mở mỗi lần 10. */
 function ppLaMoi(r) { return r.tt === 'Đã duyệt' && !+r.da_xem; }
 function ppCuaToiDong(r) {

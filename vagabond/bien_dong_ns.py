@@ -464,7 +464,7 @@ def ds(tu=None, den=None):
 		for x in nghi:
 			x["tai_san"] = con.get(x["nhan_vien"]) or []
 	from vagabond import onboard as ob_m, phieu_phat_ns, ttnb_thuong, de_nghi_chi
-	# v1265: phiếu phạt (chỉ ghi lỗi) nằm chung danh sách; phiếu thưởng lập ở Đề nghị chi như cũ.
+	# v1267: phiếu phạt (chỉ ghi lỗi) nằm chung danh sách; phiếu thưởng lập ở Đề nghị chi như cũ.
 	dong += phieu_phat_ns.dong_man(vai, pv, tu, den)
 	kt = _cc().la_ke_toan_gd(vai)
 	return {"thuong": 1 if de_nghi_chi._vai() & ttnb_thuong.vai_lap() else 0, "dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,

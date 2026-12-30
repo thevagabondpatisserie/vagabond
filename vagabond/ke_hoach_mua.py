@@ -283,6 +283,20 @@ def can_gom_hao(can, hao):
 	return _so(can) * (1.0 + h / 100.0), h
 
 
+def ton_bao_bi(boi_canh):
+	"""Bao bì trừ tồn MỌI kho: hộp đã chuyển sang kho bán vẫn dùng được, chỉ trừ Kho tổng là đòi mua lại. THUẦN."""
+	bc = dict(boi_canh or {})
+	bc["ton"] = bc.get("ton_tat_ca", bc.get("ton"))
+	return bc
+
+
+def thieu_vo(banh, dong_cua, ten_bao_bi):
+	"""Bánh có công thức mà trong công thức chưa có hộp hay túi. THUẦN.
+	dong_cua: {mã bánh: [mã dòng công thức]}; ten_bao_bi: {mã bao bì: tên đã bỏ dấu}."""
+	return [b for b in banh if b in dong_cua
+		and not any((ten_bao_bi.get(m) or "").startswith(("hop", "tui")) for m in dong_cua[b])]
+
+
 def dong_mua(ma, can, boi_canh=None, dv=None):
 	"""Một dòng nguyên liệu: cần, đã có, còn thiếu, số mua theo đơn vị mua. THUẦN.
 
@@ -538,10 +552,10 @@ def _don_vi(cac_ma):
 
 	ra = {}
 	for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]},
-			fields=["name", "item_name", "stock_uom", "purchase_uom", "image", O_HAO], limit_page_length=0):
+			fields=["name", "item_name", "item_group", "stock_uom", "purchase_uom", "image", O_HAO], limit_page_length=0):
 		ra[i["name"]] = {"ten": i.get("item_name") or i["name"], "dvt": i.get("stock_uom") or "",
 			"dvt_mua": i.get("purchase_uom") or "", "he_so": 1.0, "gia_mua": None, "nguon_gia": "",
-			"anh": i.get("image") or "", "hao": _so(i.get(O_HAO))}
+			"anh": i.get("image") or "", "hao": _so(i.get(O_HAO)), "nhom": i.get("item_group") or ""}
 	hs = {}
 	for r in frappe.get_all("UOM Conversion Detail", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
 			fields=["parent", "uom", "conversion_factor"], limit_page_length=0):
@@ -617,7 +631,9 @@ def _tinh(mua, du_ban_moi=None):
 
 	nvl = []
 	for ma, o in kq["nvl"].items():
-		d = dong_mua(ma, o["can"], bc.get(ma), dv.get(ma))
+		bb = (dv.get(ma) or {}).get("nhom") == "Bao bì"
+		d = dong_mua(ma, o["can"], ton_bao_bi(bc.get(ma)) if bb else bc.get(ma), dv.get(ma))
+		d["moi_kho"] = 1 if bb else 0
 		d.update({"ten": (dv.get(ma) or {}).get("ten") or ma, "anh": (dv.get(ma) or {}).get("anh") or "",
 			"dung_cho": dung_cho(o["dung_cho"])})
 		nvl.append(d)
@@ -645,6 +661,8 @@ def _tinh(mua, du_ban_moi=None):
 			"chua_du_ban": [b["ten"] for b in banh if not b["co_du_ban"]],
 			"thieu_cong_thuc": [ten_banh.get(m, m) for m in kq["thieu"]],
 			"cong_thuc_nhap": [ten_banh.get(m, m) for m in kq["nhap"]],
+			"thieu_vo": [ten_banh.get(m, m) for m in thieu_vo(ma_mua, {m: [x["ma"] for x in dong_bom.get(ct[m]["bom"]) or []] for m in can if m in ct},
+				{m: _khong_dau(o["ten"]) for m, o in dv.items() if o["nhom"] == "Bao bì"})],
 			"vong": kq["vong"],
 		},
 	}

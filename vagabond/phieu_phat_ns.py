@@ -1,4 +1,4 @@
-"""Phiếu phạt nhân sự (v1265, anh Việt chọn 30/12/2026: "Chỉ ghi lỗi, không tính tiền").
+"""Phiếu phạt nhân sự (v1267, anh Việt chọn 30/12/2026: "Chỉ ghi lỗi, không tính tiền").
 
 Phiếu lưu lỗi để đánh giá và xét thưởng Tết. KHÔNG trừ tiền (Điều 127 Bộ luật Lao động cấm phạt tiền,
 cắt lương thay kỷ luật), KHÔNG trừ phép, không ghi vào công hay tệp tính lương. Quên Ra ca có luật riêng

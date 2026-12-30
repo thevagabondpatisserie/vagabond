@@ -158,13 +158,13 @@ def _pancake_ghi_so():
 	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
 	from vagabond import ban_hang as B
-	from vagabond import hach_toan_kho as hk
 	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as H
 
 	hop, khan = (H._mon_thu("KT1210-%s-%s" % (x, frappe.generate_hash(length=8))) for x in "HK")
 	try:
 		ct, kho, _tk621, _tk154, tk632 = H._nen("KT1210-")
 		tk_tang = H._tk(ct, "64181", "Chi phí biếu tặng khách hàng", "Expense")
+		frappe.db.set_single_value("Vagabond Settings", "tk_chi_phi_qua_tang", tk_tang)  # có khai thì quà kèm đơn mua vẫn vào 632
 		for ma, gia in ((hop, 40000), (khan, 25000)):
 			ph = make_stock_entry(item_code=ma, qty=10, company=ct, to_warehouse=kho, rate=gia, do_not_save=True)
 			H._luu(ph)
@@ -178,16 +178,15 @@ def _pancake_ghi_so():
 				o = {"id": ma, "status": 1, "total_discount": 60000 * go, "items": [{"quantity": 2, "variation_info": {"display_id": hop, "retail_price": 108000}}]
 					+ ([{"quantity": go, "variation_info": {"display_id": khan, "retail_price": 60000}}] if go else [])}
 				q.ghi_luot(K._doc_ctkm(km), ma, "Pancake", "", "", 60000, so_qua=2)
-				with patch.object(hk, "_tk_mon_tang", lambda cty: tk_tang):
-					hd = H._hoa_don(ct, hop, 2)
-					hd.set("items", [])
-					for r in B._dong_hang(o)[0]:
-						hd.append("items", r)
-					hd.apply_discount_on, hd.discount_amount = "Grand Total", o["total_discount"]
-					hd.save()
-					hd.reload()
-					hd.flags.ignore_permissions = True
-					hd.submit()
+				hd = H._hoa_don(ct, hop, 2)
+				hd.set("items", [])
+				for r in B._dong_hang(o)[0]:
+					hd.append("items", r)
+				hd.apply_discount_on, hd.discount_amount = "Grand Total", o["total_discount"]
+				hd.save()
+				hd.reload()
+				hd.flags.ignore_permissions = True
+				hd.submit()
 				hd.reload()
 				xuat, von = {}, {}
 				for r in frappe.get_all("Stock Ledger Entry", filters={"voucher_type": "Sales Invoice", "voucher_no": hd.name, "is_cancelled": 0}, fields=["item_code", "actual_qty", "stock_value_difference"]):
@@ -195,7 +194,7 @@ def _pancake_ghi_so():
 					von[r.item_code] = von.get(r.item_code, 0) - r.stock_value_difference
 				gl = H._gl("Sales Invoice", hd.name)
 				la("Sales gõ %s: khách trả, phải thu, xuất kho" % go, (round(hd.grand_total), round(hd.outstanding_amount), xuat), (216000, 216000, {hop: -2, khan: -2}))
-				la("Sales gõ %s: giá vốn vào 632 và biếu tặng, sổ cân" % go, (round(H._so(gl, tk632) + H._so(gl, tk_tang), 2), H._so(gl, tk_tang), round(sum(d.debit - d.credit for d in gl), 2)),
-					(round(von[hop] + von[khan], 2), round(von[khan] * (2 - go) / 2, 2), 0))
+				la("Sales gõ %s: giá vốn hộp và khăn đều vào 632, sổ cân" % go, (round(H._so(gl, tk632), 2), H._so(gl, tk_tang), round(sum(d.debit - d.credit for d in gl), 2)),
+					(round(von[hop] + von[khan], 2), 0, 0))
 	finally:
 		H._tat()

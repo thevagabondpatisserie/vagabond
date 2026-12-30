@@ -161,6 +161,11 @@ if (require.main === module) (async function () {
   la('v1253 đơn sỉ mang chip Đơn sỉ trên thẻ, đơn lẻ không có; thẻ công nợ ghi Công nợ', [si.the('S1').querySelector('[data-sddchipsi]').textContent, !!a.the('A1').querySelector('[data-sddchipsi]'), si.the('S1').querySelectorAll('[data-sddcongno]').length], ['Đơn sỉ', false, 0]);
   si.ds[0].mon = [1, 2, 3, 4, 5, 6].map(function (i) { return { ma: 'M' + i, ten: 'Bánh số ' + i, sl: i }; }); si.ds[0].cong_no = 1; si.ds[0].cho_xep = 1; await si.mo();
   la('v1253 thẻ đơn sỉ liệt kê đủ sáu món, không gộp; nút Chốt ngày giao', [(chuSi('S1').match(/Bánh số \d/g) || []).length, /bánh nữa/.test(chuSi('S1')), !!si.the('S1').querySelector('[data-sddcongno]'), si.nut('S1').textContent], [6, false, true, 'Chốt ngày giao']);
+  la('v1255 đơn sỉ chưa có phí giao: thẻ nhắc đỏ, nút Điền phí giao khi chưa tới bước phân công; đơn khác không nhắc', await (async function () {
+    si.ds[0].cho_xep = 0; si.ds[0].cho_phi = 1; si.ds[2].cho_phi = 1; await si.mo();
+    var ra = ['S1', 'S2', 'S3'].map(function (m) { return [!!si.the(m).querySelector('[data-sddchophi]'), si.nut(m).textContent]; });
+    delete si.ds[0].cho_phi; delete si.ds[2].cho_phi; si.ds[0].cho_xep = 1; await si.mo(); return ra;
+  })(), [[true, 'Điền phí giao'], [false, 'Phân công giao hàng'], [true, 'Phân công giao hàng']]);
   la('đơn sỉ không bị gắn Chưa rõ điểm', si.ds.filter(function (r) { return /Chưa rõ điểm/.test(chuSi(r.ma)); }).length, 0);
   la('chỉ đơn sắp giao mà thiếu địa chỉ mới nhắc', ['S1', 'S2', 'S3', 'S5'].map(function (m) { return /Quán chưa có địa chỉ giao/.test(chuSi(m)); }), [false, true, false, false]);
   await si.bam(si.nut('S3')); si.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi();

@@ -11,13 +11,48 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1265
+## v1267
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 - Phiếu phạt: nhân viên xem và gửi ý kiến
 - Phiếu thưởng: lập từ màn Biến động nhân sự
 Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+
+## v1265
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Quà 0 đ kèm đơn mua, như khăn hộp Tết, ghi giá mua vào giá vốn 632. Đơn Hàng tặng không kèm mua vẫn vào chi phí biếu tặng. | Quà tặng kèm đơn trên hoá đơn và sổ kho
+- Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Mới: Từ 01/01/2027 đơn Hàng tặng ghi sổ thì tự trừ kho điểm bán, giá mua vào 64181. Thiếu hàng vẫn ghi sổ, hàng về máy trừ bù. | Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Việc Kế toán / Thu mua: Từ 01/01/2027 không lập phiếu xuất tay cho đơn Hàng tặng. Đơn còn chờ hàng xem ở Hoá đơn chưa trừ kho. | Đơn Hàng tặng tự trừ kho từ 01/01/2027
+
+## v1264
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ bếp sửa số rồi gửi lại thì hệ thống nhắc cả hai phiếu và không tích sẵn, để khỏi cộng BTP sẵn hai lần. | Số từ giấy bếp: món hiện chữ cam
+
+## v1263
+- Số nên đặt của từng món ở Gom yêu cầu mua
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+- Đếm hộp, cup bánh mùa trước khi đặt thêm
+- Kế hoạch mua hàng cho bánh theo mùa
+Mới: Gom yêu cầu mua hiện số nên đặt cho mọi món, tính từ lượng kho xuất thật và hàng đang về. Đặt nhiều hơn vẫn được, hệ thống hỏi một lý do và ghi tên người đặt vào đơn. | Số nên đặt của từng món ở Gom yêu cầu mua
+Mới: Hộp, cup bánh mùa tính theo số bánh còn phải bán tới hết mùa. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Mới: Có người xin mua hộp, cup bánh mùa thì kho đang giữ nhận sẵn phiếu đếm, chỉ đúng mấy mã đó. | Đếm hộp, cup bánh mùa trước khi đặt thêm
+Sửa: Kế hoạch mua hàng trừ bao bì ở mọi kho, không đòi mua lại hộp đã chuyển sang quầy. | Kế hoạch mua hàng cho bánh theo mùa
+Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản phẩm, chọn bánh ở ô Dùng cho bánh cho từng hộp, túi bánh mùa đang dùng. Chưa chọn thì chưa có số nên đặt. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
+## v1262
+- Bảng thông báo ở phân hệ Nhân sự
+- Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+- Thưởng bếp nộp đủ giấy
+Mới: Phân hệ Nhân sự có Bảng thông báo. Hệ thống tự ghim ca sắp tới, hồ sơ còn thiếu, đơn chờ duyệt, ngày lễ; giám đốc và quản lý ghim thêm tin. | Bảng thông báo ở phân hệ Nhân sự
+Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+
+## v1261
+- Phí giao của đơn sỉ dưới 3 triệu
+Mới: Đơn sỉ dưới 3.000.000 đ tính phí giao theo quãng đường, từ 3.000.000 đ miễn phí. Quán thấy phí trước khi gửi, phí vào thẳng mã QR và hoá đơn. | Phí giao của đơn sỉ dưới 3 triệu
+Việc Sales / Quầy: Đơn ghi Chưa có phí giao thì mở đơn, bấm Điền phí giao trước khi xuất hoá đơn. Lên đơn hộ quán ở thẻ Tạo đơn thì làm theo câu nhắc phí giao. | Phí giao của đơn sỉ dưới 3 triệu
 
 ## v1260
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng

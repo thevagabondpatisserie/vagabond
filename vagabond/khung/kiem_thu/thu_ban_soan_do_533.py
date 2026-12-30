@@ -42,7 +42,7 @@ MAN_LAP_PHIEU = [
 	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrDgtv",  # v702 Codex #636: phiếu đánh giá thử việc
 	"scrYc",  # v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung công)
-	"scrPpTao",  # v1265: lập phiếu phạt nhân sự
+	"scrPpTao",  # v1267: lập phiếu phạt nhân sự
 	"scrBdTao",  # v794 Codex #744: phiếu biến động nhân sự (nghỉ việc, đổi lương, chức vụ)
 	"scrDxmPhieu",  # v732: đề xuất món mới (tên, nhóm, giá, thành phần)
 	"scrBrfSoan",  # v949: brief thiết kế (yêu cầu, chữ bắt buộc, khổ, hạn)

@@ -332,6 +332,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onepay_dat_637,
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
+	thu_si_phi_giao_1255,
 	thu_gia_si_890,
 	thu_de_xuat_gia_si_1257,
 	thu_si_ngung_ban_899,
@@ -488,7 +489,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
 	thu_quy_tac_ma_1004,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
-	thu_bao_bi_1013,
+	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	thu_nhan_du_1053,
@@ -706,8 +707,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_ipos_793,
 	# v794 nhân sự phần 2: khoá kỳ ngày 2 + tự gửi tệp tính lương, phép iPOS, biến động nhân sự, giám đốc tự duyệt hồ sơ (anh Việt 12/12/2026).
 	thu_nhan_su_phan_2_794,
-	# v1265 phiếu phạt chỉ ghi lỗi, không trừ tiền, không trừ phép (anh Việt 30/12/2026).
-	thu_phieu_phat_1265,
+	# v1267 phiếu phạt chỉ ghi lỗi, không trừ tiền, không trừ phép (anh Việt 30/12/2026).
+	thu_phieu_phat_1267,
 	# v823 Ca phát sinh chuẩn 8 tiếng, không chờ duyệt, nhật ký sửa giờ (anh Việt 15/12/2026).
 	thu_cham_cong_823,
 	# v876 mạng Wifi điểm làm đổi, ghim lệch, chip Wifi không doạ (Test chấm công 16/12/2026).
@@ -969,6 +970,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
+	thu_bang_tin_1262,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,

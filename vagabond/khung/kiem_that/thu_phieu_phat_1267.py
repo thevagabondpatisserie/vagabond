@@ -1,4 +1,4 @@
-"""Ca bench v1265: phiếu phạt chỉ ghi lỗi trên ERPNext thật: quyền theo bộ phận, duyệt, nhân viên xem.
+"""Ca bench v1267: phiếu phạt chỉ ghi lỗi trên ERPNext thật: quyền theo bộ phận, duyệt, nhân viên xem.
 
 Người, bộ phận, tài khoản, dòng lịch đều do ca tạo (_nguoi, @example.com). Cài đặt chấm công dùng bản giả.
 """
@@ -42,7 +42,7 @@ def _du(loi=pp.MUON, ngay=None, **them):
 	return json.dumps(dict({"loi": loi, "ngay": ngay or str(bd._hom_nay()), "mo_ta": "Việc thử"}, **them))
 
 
-@ca("v1265 phiếu phạt trên ERPNext thật: quản lý chỉ lập cho bộ phận mình, không tự duyệt, không lập cho mình; Kế toán duyệt thì nhân viên mới thấy; người khác không thấy, không phản hồi thay; huỷ phải có lý do; lương, phép không đổi")
+@ca("v1267 phiếu phạt trên ERPNext thật: quản lý chỉ lập cho bộ phận mình, không tự duyệt, không lập cho mình; Kế toán duyệt thì nhân viên mới thấy; người khác không thấy, không phản hồi thay; huỷ phải có lý do; lương, phép không đổi")
 def _luong():
 	goc, tag = frappe.session.user, uuid.uuid4().hex[:5]
 	hs, nv, bp, _ho = _nguoi("PA" + tag, 3)
@@ -104,7 +104,7 @@ def _luong():
 	la("không sinh đơn nghỉ hay phiếu biến động", [frappe.db.count(t, {"nhan_vien": nv[0]}) for t in bang], dem_truoc)
 
 
-@ca("v1265 gợi ý từ chấm công trên ERPNext thật: đi muộn và nghỉ không đơn được soạn sẵn, quên Ra ca thì không; lập xong hết gợi ý; bộ phận khác không thấy")
+@ca("v1267 gợi ý từ chấm công trên ERPNext thật: đi muộn và nghỉ không đơn được soạn sẵn, quên Ra ca thì không; lập xong hết gợi ý; bộ phận khác không thấy")
 def _goi_y():
 	tag = uuid.uuid4().hex[:5]
 	hs, nv, bp, ho = _nguoi("PG" + tag, 3)

@@ -1300,7 +1300,7 @@ def _cong_viec_cho_man(doc, tt, tra, la_chu, bo_sung=False):
 
 
 def _phieu_phat(doc):
-	"""v1265: phiếu phạt đã duyệt, chỉ chính chủ thấy ở hồ sơ của mình; quản lý xem ở Biến động nhân sự."""
+	"""v1267: phiếu phạt đã duyệt, chỉ chính chủ thấy ở hồ sơ của mình; quản lý xem ở Biến động nhân sự."""
 	if not _la_chu(doc) or not doc.nhan_vien:
 		return []
 	try:
