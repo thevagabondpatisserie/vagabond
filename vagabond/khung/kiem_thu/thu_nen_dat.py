@@ -330,3 +330,14 @@ def _ca_ke_hoach_thieu():
 	la("không có kế hoạch thì giữ nguyên", [nu.them_ke_hoach(x, 0, "Gram") for x in (None, k)], [None, k])
 	la("kế hoạch cần nhiều hơn, ít hơn", [nu.them_ke_hoach(k, x, "Gram")["nen"] for x in (100, 40)], [100.0, 50])
 	la("kế hoạch nằm trong mức đủ dùng thì mức giữ nguyên", nu.them_ke_hoach(k, 60, "Gram")["muc"], 80)
+
+
+@ca("nên đặt: phần kế hoạch thiếu đọc từ dòng đang chờ ở Gom, đúng kho, bỏ phiếu người xin và phiếu cũ (góp ý PR 1275)")
+def _ca_ke_hoach_doc():
+	from vagabond import gom_mua, nen_dat_deu as nu, ton_toi_thieu as tt
+
+	goi, d = [], {"ma": "BOT", "kho": "A", "xin": 40, "bo_phan": tt.BO_PHAN_KE_HOACH, "tao": "2026-12-20 08:00:00"}
+	ds = [d, dict(d, xin=5), dict(d, kho="B", xin=7), dict(d, xin=900, bo_phan="Bếp"), dict(d, xin=900, tao="2026-12-01 08:00:00")]
+	with um.patch.object(gom_mua, "dong_cho_gom", lambda ma, bo_qua_don="": goi.append(bo_qua_don) or ds), um.patch.object(nu, "nowdate", lambda: "2026-12-20"):
+		la("cộng theo kho", nu._ke_hoach_xin(["BOT"], "DM-1"), {("BOT", "A"): 45.0, ("BOT", "B"): 7.0})
+	la("đơn đang xác nhận được bỏ qua", goi, ["DM-1"])

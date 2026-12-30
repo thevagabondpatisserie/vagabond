@@ -148,18 +148,27 @@ def _deu():
 		la("kho chưa có lịch sử xuất vẫn biết phần kế hoạch thiếu", (tinh(kho_nhan={w.mon: [w.bep]})["nen"], tinh()["nen"]),
 			((may["sl"] + 7) * may["he_so"], (may["sl"] + 5000) * may["he_so"]))
 		frappe.get_doc("Material Request", ten_bep).cancel()
-		frappe.db.sql("update `tabMaterial Request Item` set ordered_qty = stock_qty where parent = %s", ten)
-		la("phiếu kế hoạch đã lên đơn thì không cộng lại", tinh()["nen"], so_may)
 
-		def don(sl, ghi):
+		def don(sl, ghi, dong=None):
 			po = frappe.get_doc({"doctype": "Purchase Order", "supplier": w.a, "company": w.ct, "transaction_date": today(), "schedule_date": today(),
-				"items": [{"item_code": w.mon, "qty": sl, "uom": w.nho, "conversion_factor": 1, "rate": 100, "warehouse": w.kho, "schedule_date": today()}]})
+				"items": [{"item_code": w.mon, "qty": sl, "uom": w.nho, "conversion_factor": 1, "rate": 100, "warehouse": w.kho, "schedule_date": today(),
+					"material_request": ten if dong else None, "material_request_item": dong}]})
 			po.flags.ignore_permissions = True
 			_luu(po)
 			if ghi:
 				po.submit()
 			po.reload()
 			return po
+
+		dong = frappe.db.get_value("Material Request Item", {"parent": ten}, "name")
+		can = (may["sl"] + 5000) * may["he_so"]
+		frappe.db.set_value("Material Request Item", dong, {"nguoi_duyet_dong": "Administrator", "sl_duyet": may["sl"] + 5000, "duyet_luc": now_datetime()})
+		po = don(can - 4000, 0, dong)
+		la("đơn nháp giữ một phần kế hoạch thì chỉ còn thiếu phần kia; xác nhận chính đơn đó thì tính đủ",
+			(tinh()["nen"], tinh(bo_qua_don=po.name)["nen"]), (4000.0, can))
+		frappe.db.set_value("Purchase Order", po.name, "vgb_huy", 1)
+		frappe.get_doc("Material Request", ten).cancel()
+		la("huỷ phiếu kế hoạch thì về số thường", tinh()["nen"], so_may)
 		po = don(3000, 0)
 		la("đơn nháp đã đủ dùng thì chưa cần mua, chính đơn đó thì không tự trừ mình", (tinh()["nen"], tinh(bo_qua_don=po.name)["nen"]), (0.0, so_may))
 		frappe.db.set_value("Purchase Order", po.name, "vgb_huy", 1)

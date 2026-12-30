@@ -92,13 +92,19 @@ def _so_ngay_cai():
 	return tuple(m if c.get(k) is None else cint(c.get(k)) for k, m in (("nguong", 3), ("du", 7)))
 
 
-def _ke_hoach_xin(cac_ma):
-	"""{(mã, kho): số chưa lên đơn} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt."""
-	return {(r[0], r[1]): flt(r[2]) for r in frappe.db.sql("""select mri.item_code, mri.warehouse, sum(mri.stock_qty - mri.ordered_qty) from `tabMaterial Request Item` mri
-			join `tabMaterial Request` mr on mr.name = mri.parent
-		where mr.docstatus = 1 and mr.status != 'Stopped' and mri.stock_qty > mri.ordered_qty and mr.material_request_type = 'Purchase' and mr.bo_phan_yeu_cau = %(bp)s and mri.item_code in %(ma)s
-			and mr.transaction_date >= %(tu)s group by mri.item_code, mri.warehouse""", {"bp": tt.BO_PHAN_KE_HOACH, "ma": tuple(cac_ma),
-		"tu": add_days(nowdate(), -tt.SO_NGAY_NGHI)})}
+def _ke_hoach_xin(cac_ma, bo_qua_don=None):
+	"""{(mã, kho): số chưa lên đơn} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt.
+
+	Đọc đúng các dòng đang chờ ở Gom, để phần đã nằm trong đơn nháp, dòng gộp hay đã từ chối được trừ như ở đó (Codex PR 1275)."""
+	from vagabond import gom_mua
+	from vagabond.kho_san_xuat import KHO_GOC
+
+	tu, ra = getdate(add_days(nowdate(), -tt.SO_NGAY_NGHI)), {}
+	for d in gom_mua.dong_cho_gom(sorted(cac_ma), bo_qua_don=bo_qua_don or ""):
+		if (d.get("bo_phan") or "") == tt.BO_PHAN_KE_HOACH and getdate(d["tao"]) >= tu:
+			k = (d["ma"], d.get("kho") or KHO_GOC)
+			ra[k] = ra.get(k, 0) + flt(d["xin"])
+	return ra
 
 
 def tinh(cac_ma, kho_nhan=None, bo_qua_don=None, hom_nay=None):
@@ -125,7 +131,7 @@ def tinh(cac_ma, kho_nhan=None, bo_qua_don=None, hom_nay=None):
 	nvl, cai = set(tt._nhom()), _so_ngay_cai()
 	he_so = {(r.parent, r.uom): flt(r.conversion_factor) for r in frappe.get_all("UOM Conversion Detail",
 		filters={"parent": ["in", hoi], "parenttype": "Item"}, fields=["parent", "uom", "conversion_factor"], limit_page_length=0)}
-	ke_hoach = _ke_hoach_xin(ca)
+	ke_hoach = _ke_hoach_xin(ca, bo_qua_don)
 	kho_cua = {m: sorted({k or KHO_GOC for k in (kho_nhan or {}).get(m) or [""]}) for m in hoi}
 	bang = {}
 	for kho in sorted({k for ds in kho_cua.values() for k in ds}):

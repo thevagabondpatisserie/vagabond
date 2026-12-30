@@ -295,17 +295,17 @@ def con_cho_gom(r, len_don):
 	return con if con > max(EPS, 0.0015 * cf) else 0.0
 
 
-def _gan_con_lai(dong):
-	"""Gắn `len_don` (đã nằm trong đơn mua) và `xin` (còn phải mua), bỏ dòng đã đủ."""
+def _gan_con_lai(dong, bo_qua_don=""):
+	"""Gắn `len_don` (đã nằm trong đơn mua) và `xin` (còn phải mua), bỏ dòng đã đủ. bo_qua_don: đơn đang được hỏi, không tính."""
 	if not dong:
 		return []
 	co = {x.dong: flt(x.sl) for x in frappe.db.sql("""select poi.material_request_item as dong, sum(poi.qty * poi.conversion_factor) as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
-		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and poi.material_request_item in %(ten)s
-		group by poi.material_request_item""", {"ten": tuple(r["ten"] for r in dong)}, as_dict=True)}
+		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and po.name != %(bo)s and poi.material_request_item in %(ten)s
+		group by poi.material_request_item""", {"bo": bo_qua_don or "", "ten": tuple(r["ten"] for r in dong)}, as_dict=True)}
 	from vagabond import gop_dong_mua
 
-	for ten, sl in gop_dong_mua.da_dat(sorted({r["ma"] for r in dong})).items():
+	for ten, sl in gop_dong_mua.da_dat(sorted({r["ma"] for r in dong}), bo_qua_don=bo_qua_don).items():
 		co[ten] = co.get(ten, 0.0) + sl
 	for r in dong:
 		r["cf"] = flt(r.get("cf")) or 1
@@ -336,7 +336,7 @@ def bo_da_dat_tay(dong, don_tay):
 	return [r for r in dong or [] if r["ten"] not in bo]
 
 
-def _da_duyet_chua_dat(ma_hang=None):
+def _da_duyet_chua_dat(ma_hang=None, bo_qua_don=""):
 	"""Dòng đã có người duyệt, còn phần chưa nằm trong đơn mua nào (kể cả đơn nháp). Mua nhiều đợt thì phần sau vẫn hiện."""
 	tu = add_days(nowdate(), -SO_NGAY_DA_DUYET)
 	ts = {"tu": tu}
@@ -346,7 +346,7 @@ def _da_duyet_chua_dat(ma_hang=None):
 			and coalesce(mri.nguoi_duyet_dong, '') != '' and mri.duyet_luc >= %(tu)s
 			and mri.sl_duyet > 0""" +
 		(" and mri.item_code in %(ma)s" if ma_hang else "") + _XEP_DONG, ts, as_dict=True)
-	dong = _gan_con_lai(dong)
+	dong = _gan_con_lai(dong, bo_qua_don)
 	if not dong:
 		return []
 	from vagabond.don_mua_cho import sql_sl_da_lo
@@ -356,7 +356,7 @@ def _da_duyet_chua_dat(ma_hang=None):
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
 			and coalesce(poi.vgb_gop_phieu, '') = ''
-			and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
+			and po.name != %(bo)s and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"bo": bo_qua_don or "", "tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
 	return bo_da_dat_tay(dong, tay)
 
 
@@ -375,16 +375,16 @@ _COT_DONG = """
 _XEP_DONG = " order by mri.schedule_date asc, mri.parent asc, mri.idx asc"
 
 
-def dong_cho_gom(ma_hang=None):
-	"""Dòng yêu cầu mua đã gửi, còn phần chưa lên đơn mua. Số quy về đơn vị kho."""
+def dong_cho_gom(ma_hang=None, bo_qua_don=""):
+	"""Dòng yêu cầu mua đã gửi, còn phần chưa lên đơn mua. Số quy về đơn vị kho. bo_qua_don: không tính phần nằm trong đơn này."""
 	dk, ts = "", {}
 	if ma_hang:
 		dk = " and mri.item_code in %(ma)s"
 		ts["ma"] = tuple(ma_hang)
 	rows = _gan_con_lai(frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') = ''
-			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True))
-	return xep_dong(rows + _da_duyet_chua_dat(ma_hang))
+			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True), bo_qua_don)
+	return xep_dong(rows + _da_duyet_chua_dat(ma_hang, bo_qua_don))
 
 
 def _ncc_cua(cac_ma):
