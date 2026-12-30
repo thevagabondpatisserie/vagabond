@@ -2876,7 +2876,7 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 **Các bước**
 1. Mở Đơn bánh thiết kế riêng, bấm một đơn để xem Chi tiết đơn đặt trước.
 2. Bấm [[Thu phần còn lại]], chọn cách trả: tiền mặt, chuyển khoản QR hoặc Thẻ OnePay.
-3. Thẻ: khách quét mã bằng điện thoại, bấm Thanh toán bằng thẻ trên trang OnePay. OnePay báo thành công là tự ghi tiền.
+3. Thẻ: khách quét mã bằng điện thoại, bấm "Thẻ quốc tế" hoặc "Thẻ ATM nội địa", điền thẻ trên trang OnePay. OnePay báo thành công là tự ghi tiền.
 4. Khách chuyển khoản: bấm [[Khách đã chuyển, kiểm tiền về]].
 5. Giao bánh: bấm [[Giao bánh và xuất hoá đơn]].
 
@@ -4135,12 +4135,12 @@ Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ ngân hàng", "Theo dõi tài xế" |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ quốc tế", "Thẻ ATM nội địa", "Theo dõi tài xế" |
 
-Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
+Sales đọc để trả lời khách. Mỗi đơn một link, trang tự đổi theo đơn.
 
 **Khách thấy gì**
-1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ ở trang OnePay). Trang mở sẵn cách Sales đã chọn.
+1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR), "Thẻ quốc tế" hoặc "Thẻ ATM nội địa" (trang OnePay). Trang mở sẵn cách Sales đã chọn.
 2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
 3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
 4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
@@ -4151,7 +4151,7 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 
 **Lưu ý**
 - Khách trả cách nào thì đơn và hoá đơn nháp ghi cách đó. Trả cả hai cách thì hoá đơn có hai dòng.
-- Không có "Thẻ ngân hàng": còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
+- Không có hai dòng thẻ: còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
 - Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Tiền về trễ thì đơn vẫn nhận.
 - Link gửi trước bản này không có hạn.
 
@@ -4189,13 +4189,15 @@ Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, �
 **Các bước**
 1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
 2. Tin Xác nhận đơn kèm link tự gửi khách. Tin đang tắt thì bấm [[Gửi link thẻ]] ở khối Đơn của khách.
-3. Khách mở link, chọn "Thẻ ngân hàng", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
+3. Khách mở link, chọn "Thẻ quốc tế" hoặc "Thẻ ATM nội địa", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
 4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện mã QR và link, bấm [[Chép link gửi khách]].
 
 **Lưu ý**
 - Khách trả hai lần, trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
 - Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
 - Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
+- Trang OnePay mở từ link này chỉ nhận thẻ (từ v1260). Khách muốn chuyển khoản thì chọn "Chuyển khoản" trên link của đơn.
+- Không tạo link trên trang quản lý OnePay để gửi khách: link đó có mã QR của OnePay, khách chuyển khoản vào thì tiệm mất phí, tiền về chậm và đơn không tự nhận tiền.
 
 ## Madeleine: Điền từ chat
 Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này, chat tư vấn khách

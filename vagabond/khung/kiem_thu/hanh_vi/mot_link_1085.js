@@ -73,10 +73,14 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   id('ttThe').onclick(); await nghi();
   ra.the_loi = id('ttLoiThe').textContent === 'Đơn này đã được thanh toán.' && !id('ttThe').disabled;
   dap = {message: {url: 'https://cong.vi-du.test/pay'}}; id('ttThe').onclick(); id('ttThe').onclick; await nghi();
-  ra.sang_onepay = g.location.href === 'https://cong.vi-du.test/pay' && gui[1][0].endsWith('vagabond.onepay.tao_gd') && gui[1][1] === 'ma=VGB2612E0042&k=0123456789abcdef' && !gui[1][1].includes('593');
+  ra.sang_onepay = g.location.href === 'https://cong.vi-du.test/pay' && gui[1][0].endsWith('vagabond.onepay.tao_gd') && gui[1][1] === 'ma=VGB2612E0042&k=0123456789abcdef&the=card' && !gui[1][1].includes('593');
   const g2 = trang(Object.assign({}, haiCach, {cach: 'the'})); await nghi(); ra.mo_ra_the = !!g2.document.getElementById('ttThe') && !!g2.document.getElementById('ttCach_chuyen_khoan');
+  g2.document.getElementById('ttCach_atm').onclick(); const h2 = g2.document.getElementById('than').innerHTML, gui2 = [];
+  g2.fetch = async (u2, o) => { gui2.push(o.body); return {json: async () => ({message: {url: 'https://cong.vi-du.test/atm'}})}; };
+  g2.document.getElementById('ttThe').onclick(); await nghi();
+  ra.the_atm = h2.includes('Thanh toán bằng thẻ ATM nội địa') && !h2.includes('Mã QR chuyển khoản') && !h2.includes('Thông tin chuyển khoản') && gui2[0] === 'ma=VGB2612E0042&k=0123456789abcdef&the=atm' && g2.location.href === 'https://cong.vi-du.test/atm';
   const g3 = trang({ok: 1, ma_don: '1', so_tien: 593000, cach: 'the', don, hanh: haiCach.hanh}); await nghi(); const h3 = g3.document.getElementById('than').innerHTML;
-  ra.chi_the = !!g3.document.getElementById('ttThe') && !g3.document.getElementById('ttCach_the') && !h3.includes('Mã QR chuyển khoản') && h3.includes('593.000');
+  ra.chi_the = !!g3.document.getElementById('ttThe') && !!g3.document.getElementById('ttCach_the') && !!g3.document.getElementById('ttCach_atm') && !g3.document.getElementById('ttCach_chuyen_khoan') && !h3.includes('Mã QR chuyển khoản') && h3.includes('593.000');
   const g4 = trang(tra); await nghi(); ra.chi_ck = !g4.document.getElementById('ttCach_the') && g4.document.getElementById('than').innerHTML.includes('Mã QR chuyển khoản');
   const w = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 500})}); await nghi();
   w.document.getElementById('than').innerHTML = 'giu'; w.tl = {ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 480})}; w.nhip(); await nghi();

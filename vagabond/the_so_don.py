@@ -95,7 +95,7 @@ def thong_tin_trang(ma, k):
 		"dung_duoc": op.dung_duoc(), "link_don": trang_don.link_cua_ma(ma)}
 
 
-def tao_gd(ma, k):
+def tao_gd(ma, k, the=None):
 	"""Khách bấm Thanh toán bằng thẻ: một giao dịch mới cho SỐ CÒN PHẢI TRẢ đọc ở máy chủ sau khoá dòng đơn."""
 	from vagabond import onepay as op
 
@@ -121,7 +121,8 @@ def tao_gd(ma, k):
 	if lan > op.SO_LAN_TOI_DA:
 		frappe.throw("Đơn này đã thử thanh toán thẻ quá nhiều lần. Quý khách vui lòng liên hệ The Vagabond.")
 	ma_moi, duong = op.ma_gd(ma, lan), op.link_phieu(ma)
-	ts = op.tham_so_tra(c, ma_moi, con, ma, duong + "&ve=1", getattr(frappe.local, "request_ip", None), duong)
+	ts = op.tham_so_tra(c, ma_moi, con, ma, duong + "&ve=1", getattr(frappe.local, "request_ip", None), duong,
+		card_list=op.card_list_cua(the))
 	nk.append({"ma": ma_moi, "so_tien": con, "tao_luc": str(now_datetime())[:19], "trang_thai": "cho"})
 	_luu_nk(ma, nk)
 	frappe.db.commit()
