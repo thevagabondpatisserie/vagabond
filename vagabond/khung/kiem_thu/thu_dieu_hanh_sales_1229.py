@@ -5,6 +5,9 @@ Bẫy: số đếm chưa chắc mà báo thừa thì Marketing đăng bài cho b
 quét lại mỗi nửa giờ mà không nhớ đã giao thì một người nhận mười việc giống nhau. Dữ liệu giả."""
 
 import datetime
+import json
+import os
+import subprocess
 import types
 import unittest.mock as um
 
@@ -123,6 +126,26 @@ def _bang_man():
 	la("mỗi việc đúng một cột", {k: [x["ma"] for x in v] for k, v in cot.items()}, {"cho": [""], "giao": ["T0", "T1", "T2"], "lam": ["T3", "T4"], "xong": ["T5"]})
 	la("trạng thái mở nào của Việc hôm nay cũng có cột", [s for s in pt.TASK_MO if T.O_COT.get(s, "giao") == "xong"], [])
 	la("chữ trên thẻ", [cot["giao"][i]["phu"] for i in range(3)] + [cot["xong"][0]["phu"]], ["Giao 09:00", "Đã nhắc, giao 09:00", "Đã chuyển quản lý, giao 09:00", "Xong 09:00"])
+
+
+def _ve(d, them=""):
+	"""Chạy đúng đoạn vẽ khối Phòng Sales của app bằng node, trả HTML."""
+	with open(os.path.join(os.path.dirname(vagabond.__file__), "public/js/bep/58-crm.js"), encoding="utf-8") as f:
+		s = f.read()
+	ma = s[s.index("var hngdSl = null;"):s.index("function hslVe() {")]
+	gia = "var h=String,money=String,anhMon=function(){return ''},ccChip=function(c){return c},hngdTieuDe=function(t){return t},CC_MAU={g:['',''],y:['',''],r:['',''],x:['',''],b:['','']};"
+	kq = subprocess.run(["node", "-e", gia + ma + "hngdSl=" + json.dumps(d) + ";" + them + "console.log(hslKhoi())"], capture_output=True, text=True, timeout=30)
+	return kq.stdout if kq.returncode == 0 else kq.stderr
+
+
+@ca("v1229 màn Phòng Sales: cột quá năm việc, quá sáu món thì phần còn lại mở ngay tại chỗ, không dẫn sang danh sách khác")
+def _mo_tai_cho():
+	viec = [{"name": "T%d" % i, "tieu_de": "Viec so %d." % i, "nguoi": "a", "luc": "09:00", "nhac": None, "len": None, "status": "Working"} for i in range(8)]
+	html = _ve({"che_do": T.GIAO, "o": [], "quyet": [], "chon": [], "thanh": T.thanh_banh([_mon("Mon so %d." % i, 5, da_ban=5) for i in range(9)]), "cot": T.cot_viec([], viec)})
+	la("đủ mọi việc", [i for i in range(8) if "Viec so %d." % i not in html], [])
+	la("đủ mọi món", [i for i in range(9) if "Mon so %d." % i not in html], [])
+	dung("nút nói đúng số còn lại", "Xem 3 việc còn lại" in html and "Xem 3 món còn lại" in html)
+	la("không nút nào dẫn sang Việc hôm nay", "/viec-hom-nay" in html, False)
 
 
 @ca("v1229 việc cần quyết: thừa khi sắp hết mùa, việc không ai nhận, chạy thử đủ 14 ngày; mới lên thì không giục bật")
