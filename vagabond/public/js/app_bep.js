@@ -7850,8 +7850,8 @@ function btbThieu(t, sua) {
 /* THUẦN: tờ giấy bếp. moHet: bày hết các tờ thiếu. */
 function btbGiayBep(g, moHet) {
   var tuan = g.tuan.map(function (x, i) {
-    return '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;font-size:13px;font-weight:600"><svg viewBox="0 0 30 30" width="28" height="28" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (x.du === 1 ? 'đủ giấy' : x.du === 0 ? 'chưa đủ giấy' : 'chưa tới hạn') + '" style="overflow:visible">' +
-      CC_CUA.hinh([[15, 3], [24, 7], [27, 15], [24, 24], [15, 27], [6, 24], [3, 15], [6, 7]], 130 + i * 9, { to: x.du === 1 ? '#FFD23F' : '#fff', tron: 1, w: 1.9, bien: .5 }) + (x.du === 1 ? CC_CUA.hinh([[9, 16], [13, 21], [21, 10]], 200 + i, { ho: 1, w: 2.4 }) : x.du === 0 ? CC_CUA.hinh([[11, 11], [19, 19]], 210 + i, { ho: 1, w: 2 }) + CC_CUA.hinh([[19, 11], [11, 19]], 220 + i, { ho: 1, w: 2 }) : '') + '</svg>' + h(x.t) + '</span>';
+    return '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;font-size:13px;font-weight:600"><svg viewBox="0 0 30 30" width="28" height="28" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (x.du === 1 ? 'đủ giấy' : x.du === 0 ? (x.in ? 'chưa đủ giấy' : 'không in tờ nào') : 'chưa tới hạn') + '" style="overflow:visible">' +
+      CC_CUA.hinh([[15, 3], [24, 7], [27, 15], [24, 24], [15, 27], [6, 24], [3, 15], [6, 7]], 130 + i * 9, { to: x.du === 1 ? '#FFD23F' : '#fff', tron: 1, w: 1.9, bien: .5 }) + (x.du === 1 ? CC_CUA.hinh([[9, 16], [13, 21], [21, 10]], 200 + i, { ho: 1, w: 2.4 }) : x.du === 0 && !x.in ? CC_CUA.hinh([[11, 15], [19, 15]], 230 + i, { ho: 1, w: 2 }) : x.du === 0 ? CC_CUA.hinh([[11, 11], [19, 19]], 210 + i, { ho: 1, w: 2 }) + CC_CUA.hinh([[19, 11], [11, 19]], 220 + i, { ho: 1, w: 2 }) : '') + '</svg>' + h(x.t) + '</span>';
   }).join('');
   var n = g.thieu.length, ds = moHet ? g.thieu : g.thieu.slice(0, BTB_GON);
   return btbDau(g.bep + ' · Giấy hôm nay') +
@@ -33409,7 +33409,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1265';
+var APPVER = '1268';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

@@ -163,8 +163,11 @@ def dau_tuan(d):
 
 
 def tuan(cac_to, thu_hai, bay_gio, can):
-	"""Sáu ngày thứ Hai tới thứ Bảy của một bếp: {ngay: [{t, du}], so, dat}."""
-	ngay = [dict(t=THU[i], du=dem_ngay(cac_to, thu_hai + timedelta(days=i), bay_gio)["du"]) for i in range(NGAY_TUAN)]
+	"""Sáu ngày thứ Hai tới thứ Bảy của một bếp: {ngay: [{t, du, in}], so, dat}.
+
+	in: 1 khi ngày đó có tờ phải nộp. Ngày không in tờ nào không được tính là đủ, nhưng trên bảng không gạch chéo như ngày thiếu giấy."""
+	dem = [dem_ngay(cac_to, thu_hai + timedelta(days=i), bay_gio) for i in range(NGAY_TUAN)]
+	ngay = [{"t": THU[i], "du": x["du"], "in": 1 if x["tong"] else 0} for i, x in enumerate(dem)]
 	so = sum(1 for x in ngay if x["du"] == 1)
 	return {"ngay": ngay, "so": so, "dat": 1 if so >= can else 0}
 
