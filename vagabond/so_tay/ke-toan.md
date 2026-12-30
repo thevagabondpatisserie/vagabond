@@ -1520,6 +1520,33 @@ Sales lập phiếu hoàn tiền. Kế toán chuyển khoản trả khách từ 
 - Ghi sổ rồi không sửa được: liên hệ kế toán trưởng.
 - Có hoàn hay không, hoàn bao nhiêu: việc này do giám đốc quyết.
 
+## Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Từ khoá: soát hoàn tiền, nên chi, cần xem, bằng chứng chat, đoạn chat khách, chọn nhầm nút, hoàn trùng, tài khoản khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hoàn tiền (/hoan-tien) | [[Xem đoạn chat]] |
+
+Phiếu Chờ chi có khung soát ngay đầu phiếu và nhãn trên danh sách: Nên chi hoặc Cần xem. Hệ thống chỉ nhắc, không tự chi và không chặn.
+
+**Các bước**
+1. Mở Hoàn tiền, lọc chip [[Chờ chi]], mở phiếu.
+2. Đọc năm dòng: Tiền khách đã trả, Loại phiếu, Khách nhắn trong chat, Tài khoản nhận, Hoàn trùng.
+3. Bấm [[Xem đoạn chat]] để đọc đúng đoạn khách xin hoàn. Khách gửi ảnh tài khoản thì mở ảnh, so với số trên phiếu.
+4. Nên chi thì làm tiếp như cũ. Cần xem thì xử dòng được nêu trước khi chuyển tiền.
+
+**Gặp thì làm gì**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Chọn nhầm nút, đây là tiền dư | Từ chối phiếu, Sales lập lại bằng Chuyển lại tiền dư, nếu không doanh thu bị giảm sai |
+| Chưa có chat của khách | Đơn quầy hoặc khách gọi điện: hỏi Sales, xem ảnh đính kèm rồi tự quyết |
+| Tài khoản khác số khách nhắn | Hỏi lại khách qua Sales, chưa chi |
+
+**Lưu ý**
+- Phiếu lập từ bản này trở đi có thêm ảnh đoạn chat do hệ thống đính.
+- Chat Zalo riêng của nhân viên không được đọc và không chép vào phiếu.
+- Tiền quẹt thẻ, OnePay chỉ thấy khi báo cáo của ngân hàng đã về.
+
 ## Khách chuyển tiền trả trước vào tài khoản Giám đốc: chọn tài khoản và ghi sổ
 Từ khoá: Giám đốc thu hộ, tài khoản cá nhân Giám đốc, phải thu Giám đốc, 1388, nạp trả trước, chưa khai tài khoản, prepayment
 
@@ -2260,6 +2287,22 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Tiền ra chưa lên sao kê thì đợi sao kê về rồi tải lại.
 - Tiền đã ra mà thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", đủ thì tự mất.
 - Tải hôm sau vẫn được: ngày chi theo ngày tạo lệnh trên bảng MB, không có bảng thì theo ngày sao kê.
+
+## Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+Từ khoá: ghi nhận lâu, chờ lâu, đang ghi nhận hồ sơ, dừng giữa chừng, mất mạng, đóng nhầm, ghi hai lần, lô chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Ghi nhận các dòng đã khớp]] |
+
+Hệ thống ghi từng hồ sơ một, màn hiện "Đang ghi nhận hồ sơ 3/20" cho tới khi xong cả lô rồi báo kết quả.
+
+**Các bước**
+1. Bấm [[Ghi nhận các dòng đã khớp]], bấm [[Ghi nhận]], để màn mở tới khi hiện bảng kết quả.
+2. Hiện "Dừng giữa chừng", hay lỡ đóng màn: mở lại lô, bấm [[Ghi nhận các dòng đã khớp]] để làm tiếp.
+
+**Lưu ý**
+- Hồ sơ đã ghi vẫn giữ nguyên, bấm lại không ghi lần hai.
 
 ## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
