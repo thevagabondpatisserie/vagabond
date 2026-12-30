@@ -146,7 +146,7 @@ def _nhap_kho(ct,kho,ma,sl,lo=None):
     _luu(ph);ph.submit()
 
 
-@ca('v1262 kho tặng: thiếu tồn vẫn ghi sổ, trừ phần đang có, hàng về trừ nốt, tất cả vào 64181; huỷ thì trả đủ')
+@ca('#243 kho thật, v1262: thiếu tồn vẫn ghi sổ, trừ phần đang có, hàng về trừ nốt, tất cả vào 64181; huỷ thì trả đủ')
 def _thieu_ton():
     hd,kho,lo=_nen()
     frappe.db.set_single_value('Stock Settings','allow_negative_stock',1)
