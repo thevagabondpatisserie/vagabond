@@ -24,6 +24,8 @@ for lan in $(seq 1 60); do
 done
 curl --silent --fail http://127.0.0.1:8000/api/method/ping
 hong=0
+# Trình duyệt của ca chạy giờ Việt Nam như máy ở tiệm: máy CI giờ UTC thì từ 0:00 tới 7:00 sáng màn mở ngày hôm qua.
+node() { TZ=Asia/Ho_Chi_Minh command node "$@"; }
 cd "$GITHUB_WORKSPACE"
 python3 -m unittest vagabond.khung.staging.thu_do_truy_van vagabond.khung.staging.thu_doc_nguon vagabond.khung.staging.thu_ten_ho_so || hong=1
 node vagabond/khung/staging/thu_tai_van_don.cjs || hong=1
