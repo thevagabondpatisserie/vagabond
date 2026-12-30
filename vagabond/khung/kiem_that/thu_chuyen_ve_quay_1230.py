@@ -64,9 +64,10 @@ def _ban(w, sl, gio=None):
 	return hd
 
 
-def _dem(w, *hd):
+def _dem(w, *hd, diem=("SALES",)):
+	"""Một lượt đêm. Quầy của ca khai ở điểm Sales nên cho phép điểm đó, thay cho District 1 thật."""
 	_bat(M.O_TU)
-	with patch.object(ksx, "KHO_GOC", w.tong), patch.object(T, "_kho_nguon", lambda: [w.tong, w.lab]):
+	with patch.object(T, "DIEM_DUOC_CHUYEN", diem), patch.object(ksx, "KHO_GOC", w.tong), patch.object(T, "_kho_nguon", lambda: [w.tong, w.lab]):
 		kq = M.chay(chi_hd=[h.name for h in hd], dem={}, commit=False)
 	for h in hd:
 		h.reload()
@@ -175,6 +176,84 @@ def _mot_mon_hong():
 	la("nhật ký", [(r.ghi_chu, float(r.gia_tri_moi)) for r in nk], [("Ca kiểm: kem bị từ chối", 6.0)])
 	r = M.cho_bao_cao(today(), today())
 	dung("không lẫn vào danh sách bánh chưa ghi", w.kem not in {x["ma"] for x in r["chua"]})
+
+
+def _dem_khop(kho, ma, sl, gio):
+	"""Phiếu kiểm kê đã ghi sổ mà món đếm khớp: ERPNext không có dòng điều chỉnh nào (kiem_ke._ghi_so)."""
+	d = frappe.get_doc({"doctype": "Phieu Kiem Ke", "kho": kho, "ngay_kiem": today(), "pham_vi": "Tất cả", "trang_thai": "Đang kiểm",
+		"items": [{"item_code": ma, "item_name": ma, "dvt": "Gram", "so_luong": sl, "da_dem": 1}]})
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Phieu Kiem Ke", d.name))
+	frappe.db.set_value("Phieu Kiem Ke", d.name, {"trang_thai": "Đã ghi sổ", "vgb_chup_luc": "%s %s" % (today(), gio)}, update_modified=False)
+
+
+@ca("v1230 CỔNG CHẶN Kho tổng đếm khớp 1000 sau lúc bán (không có dòng điều chỉnh): không chuyển cacao, số đếm giữ nguyên, nêu lý do; kem vẫn chuyển (Codex #1257)")
+@_sach
+def _tong_dem_khop():
+	w = _quan()
+	hd = _ban(w, 2, "00:00:10")
+	_dem_khop(w.tong, w.cacao, 1000, "00:00:20")
+	kq = _dem(w, hd)
+	la("cacao đứng yên", (_phieu_chuyen(w.cacao), _ton(w.cacao, w.tong)), ([], 1000.0))
+	la("lý do", kq["quay"]["chua"], {(w.cacao, w.quay): (20.0, T.LD_KHOP)})
+	la("kem vẫn chuyển", (_ton(w.kem, w.lab), hd.vgb_chua_tru_kho), (44.0, 1))
+
+
+@ca("v1230 CỔNG CHẶN điểm bán chưa được duyệt: đúng District 1 mới tự chuyển, quầy khác không có phiếu nào, hoá đơn chờ như cũ (Codex #1257)")
+@_sach
+def _diem_chua_duyet():
+	la("chỉ District 1", T.DIEM_DUOC_CHUYEN, ("TCV",))
+	w = _quan()
+	hd = _ban(w, 2)
+	kq = _dem(w, hd, diem=T.DIEM_DUOC_CHUYEN)
+	la("không chuyển gì", (kq["quay"], _ton(w.cacao, w.tong), _ton(w.kem, w.lab), hd.vgb_chua_tru_kho), ({"phieu": [], "chua": {}}, 1000.0, 50.0, 1))
+
+
+def _bep_hom_qua():
+	"""Bếp còn 400, thiếu 260 cho hai bánh bán hôm qua 10:00; Kho tổng 1000 (chai 300) đếm lúc 18:00 cùng ngày."""
+	from vagabond.khung.kiem_that.thu_may_ghi_sx_1134 import _dung
+	from vagabond.khung.kiem_that.thu_tu_chuyen_nvl_1170 import _ban_hom_qua
+	w = _dung(nvl=1, tong=1)
+	_khai_chai(w.nvl)
+	truoc = add_days(today(), -3)
+	_nhap_lui(w, w.nvl, w.bep, 399, truoc)
+	_nhap_lui(w, w.nvl, w.tong, 1000, truoc)
+	hd = _ban_hom_qua(w, 2)
+	return w, hd
+
+
+@ca("v1230 CỔNG CHẶN bếp lấy một chai rồi Kho tổng mới đếm còn 700: phiếu chuyển ghi trước lần đếm, Kho tổng không bị trừ lần hai, thiếu 300 của lần đếm về 0, bánh ghi đủ, 621 đúng 660.000")
+@_sach_may
+def _bep_tong_da_dem():
+	from vagabond.khung.kiem_that.thu_may_ghi_sx_1134 import _phieu_may
+	from vagabond.khung.kiem_that.thu_tu_chuyen_nvl_1170 import _chay_lai_gia_von, _dem_bu, _lech_dem
+	w, hd = _bep_hom_qua()
+	qua = add_days(today(), -1)
+	sr = _dem_kho(w, w.tong, w.nvl, 700, qua, "18:00:00")
+	la("lúc đếm thiếu một chai", _lech_dem(sr, w.nvl), -300.0)
+	kq = _dem_bu(w, hd, tong=w.tong)
+	la("ghi đủ 2: %r" % kq.get("chua"), kq.get("da"), {(w.tp, w.kho_tp): 2.0})
+	may = [p for p in _phieu_chuyen(w.nvl) if p.may]
+	la("một chai, ghi trước lần đếm", [(float(p.sl), *[str(x) for x in frappe.db.get_value("Stock Entry", p.name, ["posting_date", "posting_time"])]) for p in may],
+		[(300.0, qua, "17:59:59")])
+	_chay_lai_gia_von(w)
+	la("Kho tổng 700 đếm được + 1 về hôm nay; bếp 400 + 300 - 660", (_ton(w.nvl, w.tong), _ton(w.nvl, w.bep)), (701.0, 40.0))
+	la("lần đếm hết thiếu", _lech_dem(sr, w.nvl), 0.0)
+	la("bánh ghi giờ này", str(frappe.db.get_value("Stock Entry", _phieu_may(w.tp)[0], "posting_date")), today())
+	la("giá thành hai bánh", _so(_gl("Stock Entry", _phieu_may(w.tp)[0]), w.tk_tp), 660000.0)
+
+
+@ca("v1230 CỔNG CHẶN bếp thiếu mà Kho tổng đếm khớp sổ sau lúc bán: không chuyển; tồn bếp đủ một bánh thì ghi một, bánh kia chờ và nêu lý do")
+@_sach_may
+def _bep_tong_khop():
+	from vagabond.khung.kiem_that.thu_may_ghi_sx_1134 import _so_lenh
+	from vagabond.khung.kiem_that.thu_tu_chuyen_nvl_1170 import _dem_bu
+	w, hd = _bep_hom_qua()
+	_dem_khop(w.tong, w.nvl, 1001, "00:00:01")
+	kq = _dem_bu(w, hd, tong=w.tong)
+	la("một bánh vừa đủ tồn bếp, một bánh chờ", kq.get("da"), {(w.tp, w.kho_tp): 1.0})
+	dung("lý do: %r" % kq["chua"], T.LD_KHOP in kq["chua"][(w.tp, w.kho_tp)]["ly_do"])
+	la("Kho tổng giữ nguyên, một lệnh", (_ton(w.nvl, w.tong), _so_lenh(w)[0]), (1001.0, 1))
 
 
 # Mọi ca đọc, ghi Cài đặt RIÊNG, không chạm Cài đặt của site thử (loại 15).

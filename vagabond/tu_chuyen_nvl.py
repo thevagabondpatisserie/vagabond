@@ -29,6 +29,10 @@ import frappe
 from frappe.utils import flt
 
 LI = 0.0005
+LD_KHOP = "ở kho xuất đã kiểm kê khớp sổ sau lúc lấy hàng, kế toán xem lại hàng lấy từ đâu"
+# Điểm bán được máy chuyển nguyên liệu về. Anh Việt mới duyệt District 1 (30/12/2026); thêm điểm phải hỏi anh.
+DIEM_DUOC_CHUYEN = ("TCV",)
+CO_PHAN = "vgb_phan_ban"  # [(lúc bán, số bánh)] của lệnh đang ghi, may_ghi_sx đặt
 
 
 # ------------------------------------------------------------ phần thuần
@@ -80,35 +84,29 @@ def chia_nguon(xin, nguon, ton, goi, kho_goc, ma_cung=None):
 
 	xin: [{ma, kho, thieu}]; nguon: các kho xuất theo thứ tự ưu tiên; ton: {(mã, kho): tồn};
 	goi: {mã: quy cách}; ma_cung: {mã chung: [các mã được lấy, kể cả chính nó]}, không khai là chỉ chính nó."""
-	con_ton, ra = dict(ton or {}), {}
-	du = {}  # nguyên chai chuyển cho dòng trước còn dư ở kho nhận: dòng sau dùng tiếp
-	for x in xin or []:
-		can = flt(x["thieu"])
-		cac = (ma_cung or {}).get(x["ma"], [x["ma"]])
-		for m in cac:
-			lay = min(can, du.get((m, x["kho"]), 0.0))
-			if lay > 0:
-				du[(m, x["kho"])] -= lay
-				can -= lay
-		for kho in nguon:
-			if kho == x["kho"]:
-				continue
-			for m in cac:
-				if can <= LI:
-					break
-				co = max(0.0, flt(con_ton.get((m, kho))))
-				so = so_nguyen_goi(can, co, goi.get(m)) if kho == kho_goc else min(co, can)
-				if so <= LI:
-					continue
-				con_ton[(m, kho)] = co - so
-				o = ra.setdefault((kho, x["kho"]), {})
-				o[m] = round(o.get(m, 0.0) + so, 6)
-				if so > can:
-					du[(m, x["kho"])] = du.get((m, x["kho"]), 0.0) + so - can
-				can -= so
-		if can > LI:
-			return None
-	return ra
+	xin = [dict(x, phan=[((None,), flt(x["thieu"]))]) for x in xin or []]
+	ra, het = chia_theo_dem(xin, nguon, lambda m, kho, moc: (ton or {}).get((m, kho)), goi, kho_goc, None, ma_cung)
+	return None if het else {k[:2]: v for k, v in ra.items()}
+
+
+def phan_thieu(thieu, can, phan):
+	"""THUẦN: phần nguyên liệu bếp thiếu thuộc bánh của lần bán nào. Trả [((lúc bán,), số)] cũ trước.
+
+	can: số cả phiếu cần; phan: [(lúc bán, số bánh)] của phiếu, không có là không rõ lúc bán. Tồn bếp đang
+	có dùng cho bánh bán trước, phần thiếu là của bánh bán sau, như chia_ngay."""
+	from vagabond.may_ghi_sx import chia_ngay
+	tong = sum(so for _, so in phan or [])
+	if tong <= 0:
+		return [((None,), thieu)]
+	can, theo = max(flt(can), flt(thieu)), {}
+	for luc, so in phan:
+		theo[(luc,)] = theo.get((luc,), 0.0) + can * so / tong
+	return chia_ngay(thieu, theo, (None,))
+
+
+def theo_thu_tu(chia):
+	"""THUẦN: các nhóm phiếu, giờ ghi sớm trước, giờ của lượt sau cùng."""
+	return sorted((chia or {}).items(), key=lambda x: (x[0][2] is not None and (0, x[0][2]) or (1,), x[0][:2]))
 
 
 def con_thieu_o_quay(can, ton):
@@ -125,39 +123,53 @@ def con_thieu_o_quay(can, ton):
 	return ra
 
 
-def chia_ve_quay(xin, nguon, ton, goi, kho_goc, dem=None):
-	"""THUẦN: chuyển gì, từ kho nào, ghi vào lúc nào. Trả ({(kho xuất, kho nhận, mốc): {mã: số}}, {(mã, kho nhận): còn thiếu}).
+def chia_theo_dem(xin, nguon, ton, goi, kho_goc, dem=None, ma_cung=None, khop=()):
+	"""THUẦN: chuyển gì, từ kho nào, ghi vào lúc nào. MỘT phép cho cả bếp lẫn quầy.
+	Trả ({(kho xuất, kho nhận, mốc): {mã: số}}, {(mã, kho nhận): còn thiếu}).
 
-	xin: con_thieu_o_quay; ton(mã, kho, mốc) -> tồn dùng được; dem: {(mã, kho xuất): [lần kiểm kê, cũ trước]}.
-	mốc None là giờ hiện tại. Kho xuất đã kiểm kê SAU lúc bán thì hàng quầy dùng đã rời kho trước lần đếm,
-	số đếm không còn nó: ghi ngay trước lần đếm đó, ghi sau là trừ kho xuất hai lần."""
+	xin: [{ma, kho, phan: [((lúc bán, ...), số)]}] cũ trước; ton(mã, kho, mốc) -> tồn dùng được;
+	dem: {(mã, kho xuất): [lần kiểm kê, cũ trước]}; ma_cung: như chia_nguon.
+	mốc None là giờ ghi của lượt. Kho xuất đã kiểm kê SAU lúc bán thì hàng đã rời kho trước lần đếm,
+	số đếm không còn nó: ghi ngay trước lần đếm đó, ghi sau là trừ kho xuất hai lần.
+	khop: {(mã, kho xuất, lần đếm)} đếm KHỚP sổ: hàng đã dùng không phải lấy từ sổ kho đó, và ERPNext không có
+	dòng điều chỉnh để giữ số đếm, nên không lấy ở kho đó cho phần bán trước lần đếm (Codex #1257)."""
 	ra, het = {}, {}
+	du = {}  # nguyên chai chuyển cho phần trước còn dư ở kho nhận: phần sau, dòng sau dùng tiếp
+
+	def dung_du(phan, o):
+		for p in phan:
+			lay = min(p[1], du.get(o, 0.0))
+			if lay > 0:
+				p[1] -= lay
+				du[o] -= lay
 	for x in xin or []:
-		con = [[k[0], flt(so)] for k, so in x["phan"]]
+		den, con = x["kho"], [[k[0], flt(so)] for k, so in x["phan"]]
+		cac = (ma_cung or {}).get(x["ma"], [x["ma"]])
+		for m in cac:
+			dung_du(con, (m, den))
 		for kho in nguon:
-			if kho == x["kho"]:
-				continue
-			nhom = {}
-			for p in con:
-				if p[1] > LI:
-					nhom.setdefault(next((d for d in (dem or {}).get((x["ma"], kho), []) if d > p[0]), None), []).append(p)
-			du = 0.0  # chai chuyển cho lần bán trước còn dư ở quầy: lần bán sau dùng tiếp
-			for moc in sorted(nhom, key=lambda m: (m is None, m)):
-				can = sum(p[1] for p in nhom[moc]) - du
-				khoa, o = (kho, x["kho"], moc), x["ma"]
-				if can > LI:
-					co = max(0.0, flt(ton(o, kho, moc)) - sum(v.get(o, 0.0) for k, v in ra.items() if k[0] == kho and k[2] == moc))
-					so = so_nguyen_goi(can, co, goi.get(o)) if kho == kho_goc else min(co, can)
-					if so > LI:
-						ra.setdefault(khoa, {})[o] = round(so, 6)
-						du += so
-				for p in nhom[moc]:
-					lay = min(p[1], du)
-					p[1] -= lay
-					du -= lay
+			for m in cac if kho != den else []:
+				nhom = {}
+				for p in con:
+					moc = next((d for d in (dem or {}).get((m, kho), []) if d > p[0]), None)
+					if p[1] > LI and (m, kho, moc) not in khop:
+						nhom.setdefault(moc, []).append(p)
+				for moc in sorted(nhom, key=lambda t: (t is None, t)):
+					dung_du(nhom[moc], (m, den))
+					can = sum(p[1] for p in nhom[moc])
+					co = max(0.0, flt(ton(m, kho, moc)) - sum(v.get(m, 0.0) for k, v in ra.items() if k[0] == kho and k[2] == moc))
+					so = so_nguyen_goi(can, co, goi.get(m)) if kho == kho_goc else min(co, can)
+					if can <= LI or so <= LI:
+						continue
+					o = ra.setdefault((kho, den, moc), {})
+					o[m] = round(o.get(m, 0.0) + so, 6)
+					du[(m, den)] = du.get((m, den), 0.0) + so
+					dung_du(nhom[moc], (m, den))
+		for m in cac:
+			dung_du(con, (m, den))
 		thieu = round(sum(p[1] for p in con), 6)
 		if thieu > LI:
-			het[(x["ma"], x["kho"])] = thieu
+			het[(x["ma"], den)] = round(het.get((x["ma"], den), 0.0) + thieu, 6)
 	return ra, het
 
 
@@ -208,8 +220,6 @@ def bu(phieu, ghi_chu=""):
 
 	Không đủ thì không chuyển gì; bước hoàn tất sau đó tự báo thiếu món nào như cũ. Không commit."""
 	from vagabond import kho_san_xuat as ksx
-	from vagabond import xuat_kho
-	from vagabond.may_ghi_sx import O_MAY
 
 	xin = ksx._phan_con_thieu([{"ma": d["ma"], "kho": d["kho"], "can": d["can"]} for d in ksx._dong_nguyen_lieu(phieu)])
 	if not xin:
@@ -230,18 +240,77 @@ def bu(phieu, ghi_chu=""):
 	hoi = {m for m in hoi if not ksx._ma_het_han(m)}
 	if not hoi:
 		return []
-	chia = chia_nguon(xin, nguon, _ton_khoa(hoi, nguon), _quy_cach_cua(hoi), ksx.KHO_GOC, ma_cung)
+	can = {}
+	for d in ksx._dong_nguyen_lieu(phieu):
+		can[(d["ma"], d["kho"])] = can.get((d["ma"], d["kho"]), 0.0) + flt(d["can"])
+	xin = [dict(x, phan=phan_thieu(x["thieu"], can.get((x["ma"], x["kho"])), frappe.flags.get(CO_PHAN))) for x in xin]
+	lui = frappe.flags.get(ksx.CO_LUI)
+	dem, khop = _dem_kho_xuat(hoi, nguon, xin, lui)
+	chia, het = chia_theo_dem(xin, nguon, _ton_theo_moc(_ton_khoa(hoi, nguon)), _quy_cach_cua(hoi), ksx.KHO_GOC, dem, ma_cung, khop)
+	if het:
+		chia = None
 	vuong = sorted({x["ma"] for x in xin if set(ma_cung[x["ma"]]) != {x["ma"], *(hang.get(x["ma"]) or [])}})
 	if chia is None and vuong:
 		frappe.throw("Kho bếp chưa đủ nguyên liệu: %s đang có phiếu xin chờ giao, kho giao xong thì đêm sau máy ghi tiếp." % ", ".join(
 			frappe.get_cached_value("Item", m, "item_name") or m for m in vuong))
+	khop = sorted({ma for ma, _ in het if any(m in ma_cung[ma] for m, _, _ in khop)})
+	if khop:
+		frappe.throw("Kho bếp chưa đủ nguyên liệu: %s %s." % (", ".join(frappe.get_cached_value("Item", m, "item_name") or m for m in khop), LD_KHOP))
 	ra = []
-	for (tu, den), mon in sorted((chia or {}).items()):
-		ra.append(xuat_kho.lap_phieu_chuyen(tu, den, [{"ma": m, "sl": s} for m, s in sorted(mon.items())],
-			"%s Chuyển nguyên liệu kho nhận còn thiếu." % ghi_chu, _dong_yeu_cau(mon, tu, den),
-			cong_ty=frappe.db.get_value("Warehouse", tu, "company"), them=dict({O_MAY: 1}, **(
-				dict(frappe.flags[ksx.CO_LUI], set_posting_time=1) if frappe.flags.get(ksx.CO_LUI) else {}))))
+	for (tu, den, moc), mon in theo_thu_tu(chia):
+		ra.append(_lap(tu, den, mon, "%s Chuyển nguyên liệu kho nhận còn thiếu." % ghi_chu, _truoc(moc) or lui))
 	return ra
+
+
+def _truoc(moc):
+	from vagabond.may_ghi_sx import _so_mot_giay_truoc
+	return _so_mot_giay_truoc(moc) if moc else None
+
+
+def _ton_theo_moc(ton):
+	"""ton(mã, kho, mốc) cho chia_theo_dem: mốc None đọc số vừa khoá, có mốc thì tồn ngay trước lần đếm."""
+	from vagabond.lo_hang import _ton_khong_lo
+	return lambda m, kho, moc: _ton_khong_lo(m, kho, _truoc(moc)) if moc else ton.get((m, kho))
+
+
+def _dem_kho_xuat(cac_ma, nguon, xin, lui=None):
+	"""({(mã, kho xuất): [lần kiểm kê]}, {(mã, kho, lần đếm khớp sổ)}) từ lúc bán sớm nhất. Đọc cả Phiếu kiểm
+	kê vì món đếm khớp không có dòng sổ kho. Phiếu đang ghi lùi thì lần đếm sau giờ ghi bỏ qua: phiếu đã nằm
+	trước lần đếm đó rồi."""
+	from vagabond import moc_dem
+	from vagabond.may_ghi_sx import _cac_lan_dem, _luc
+	cac_luc = [k[0] for x in xin for k, _ in x["phan"] if k[0]]
+	if not cac_luc:
+		return {}, set()
+	toi = _luc(lui["posting_date"], lui["posting_time"]) if lui else None
+	theo_so = {}
+	for luc, dong in _cac_lan_dem(set(cac_ma), nguon, min(cac_luc)).items():
+		for k in dong:
+			theo_so.setdefault(k, set()).add(luc.replace(microsecond=0))
+	dem, khop = {}, set()
+	for k, ds in moc_dem.cac_lan_dem({(m, kho) for m in cac_ma for kho in nguon}, min(cac_luc)).items():
+		for luc in sorted({x.replace(microsecond=0) for x in ds}):
+			if toi and luc > toi:
+				continue
+			dem.setdefault(k, []).append(luc)
+			if luc not in theo_so.get(k, ()):
+				khop.add((*k, luc))
+	return dem, khop
+
+
+def _lap(kho, den, mon, ghi_chu, lui):
+	"""Ghi sổ một phiếu chuyển của máy, vào giờ `lui` nếu có."""
+	from vagabond import kho_san_xuat as ksx
+	from vagabond import xuat_kho
+	from vagabond.may_ghi_sx import O_MAY
+	cu = frappe.flags.get(ksx.CO_LUI)
+	frappe.flags[ksx.CO_LUI] = lui
+	try:
+		return xuat_kho.lap_phieu_chuyen(kho, den, [{"ma": m, "sl": s} for m, s in sorted(mon.items())], ghi_chu,
+			_dong_yeu_cau(mon, kho, den), cong_ty=frappe.db.get_value("Warehouse", kho, "company"),
+			them=dict({O_MAY: 1}, **(dict(lui, set_posting_time=1) if lui else {})))
+	finally:
+		frappe.flags[ksx.CO_LUI] = cu
 
 
 def _can_cua_quay(hd):
@@ -253,8 +322,12 @@ def _can_cua_quay(hd):
 	from vagabond.may_ghi_sx import _la_banh
 	from vagabond.ngay_ban import TRUONG
 	from vagabond.tru_nvl_cong_thuc import doc_luu
+	from vagabond import diem_ban
+	duoc = {(diem_ban.theo_ma(d) or {}).get("kho_tang") for d in DIEM_DUOC_CHUYEN} - {None, ""}
 	dong = []
 	for o in hd:
+		if o["kho"] not in duoc:
+			continue
 		ct = doc_luu(o.get("vgb_nvl_ct")) or {}
 		for d in o["dong"]:
 			so = flt(d["can"]) - flt(d["da_tru"])
@@ -282,9 +355,8 @@ def chuyen_ve_quay(doc_hd, ghi_chu="", commit=True):
 	doc_hd(): đọc các hoá đơn đang chờ. Đọc hai lần: lần đầu để biết khoá món nào, lần sau đọc lại SAU khoá,
 	vì nhịp trừ bù mỗi giờ có thể vừa trừ xong một phần."""
 	from vagabond import kho_san_xuat as ksx
-	from vagabond.lo_hang import _ton_khong_lo, lui_diem_luu
+	from vagabond.lo_hang import lui_diem_luu
 	from vagabond.loi_csdl import chet_giao_dich
-	from vagabond.may_ghi_sx import _cac_lan_dem, _so_mot_giay_truoc, gon_ly_do
 	kq = {"phieu": [], "hd": set(), "chua": {}}
 	nguon = _kho_nguon()
 	khoa = set(_can_cua_quay(doc_hd()))
@@ -308,17 +380,13 @@ def chuyen_ve_quay(doc_hd, ghi_chu="", commit=True):
 				continue
 			kq["chua"][(x["ma"], x["kho"])] = (round(sum(s for _, s in x["phan"]), 6), ly_do)
 		if xin:
-			tu = min(x["phan"][0][0][0] for x in xin)
-			dem = {}
-			for luc, dong in _cac_lan_dem({x["ma"] for x in xin}, nguon, tu).items():
-				for k in dong:
-					dem.setdefault(k, []).append(luc)
-			chia, het = chia_ve_quay(xin, nguon, lambda m, k, moc: _ton_khong_lo(m, k, _so_mot_giay_truoc(moc)) if moc else ton.get((m, k)),
-				_quy_cach_cua({x["ma"] for x in xin}), ksx.KHO_GOC, {k: sorted(v) for k, v in dem.items()})
+			mon_xin = {x["ma"] for x in xin}
+			dem, khop = _dem_kho_xuat(mon_xin, nguon, xin)
+			chia, het = chia_theo_dem(xin, nguon, _ton_theo_moc(ton), _quy_cach_cua(mon_xin), ksx.KHO_GOC, dem, None, khop)
 			for k, so in het.items():
-				kq["chua"][k] = (so, "các kho không còn, hoặc Kho tổng còn mà món chưa khai chai, bao")
-			for (kho, den, moc), mon in sorted(chia.items(), key=lambda x: (x[0][2] is None, x[0][2], x[0][:2])):
-				ten, hong = _lap_tung_phan(kho, den, mon, ghi_chu, _so_mot_giay_truoc(moc) if moc else None, lui_diem_luu, gon_ly_do)
+				kq["chua"][k] = (so, LD_KHOP if any(m == k[0] for m, _, _ in khop) else "các kho không còn, hoặc Kho tổng còn mà món chưa khai chai, bao")
+			for (kho, den, moc), mon in theo_thu_tu(chia):
+				ten, hong = _lap_tung_phan(kho, den, mon, ghi_chu, _truoc(moc))
 				kq["phieu"] += ten
 				for m in mon:
 					if m in hong:
@@ -339,22 +407,17 @@ def chuyen_ve_quay(doc_hd, ghi_chu="", commit=True):
 	return kq
 
 
-def _lap_tung_phan(kho, den, mon, ghi_chu, lui, lui_diem_luu, gon_ly_do):
+def _lap_tung_phan(kho, den, mon, ghi_chu, lui):
 	"""Một phiếu cho cả nhóm; ERPNext từ chối thì thử từng món. Trả ([tên phiếu], {mã hỏng: lý do})."""
-	from vagabond import kho_san_xuat as ksx
-	from vagabond import xuat_kho
+	from vagabond.lo_hang import lui_diem_luu
 	from vagabond.loi_csdl import chet_giao_dich
-	from vagabond.may_ghi_sx import O_MAY
+	from vagabond.may_ghi_sx import gon_ly_do
 
 	def mot_lan(phan):
 		diem = "vgb_quay_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(diem)
-		frappe.flags[ksx.CO_LUI] = lui
 		try:
-			return xuat_kho.lap_phieu_chuyen(kho, den, [{"ma": m, "sl": s} for m, s in sorted(phan.items())],
-				"%s Chuyển nguyên liệu quầy đã dùng theo số bán." % ghi_chu, _dong_yeu_cau(phan, kho, den),
-				cong_ty=frappe.db.get_value("Warehouse", kho, "company"),
-				them=dict({O_MAY: 1}, **(dict(lui, set_posting_time=1) if lui else {}))), ""
+			return _lap(kho, den, phan, "%s Chuyển nguyên liệu quầy đã dùng theo số bán." % ghi_chu, lui), ""
 		except Exception as e:
 			if chet_giao_dich(e):
 				raise
@@ -364,8 +427,6 @@ def _lap_tung_phan(kho, den, mon, ghi_chu, lui, lui_diem_luu, gon_ly_do):
 			if not isinstance(e, frappe.ValidationError):
 				frappe.log_error(tb, "tu_chuyen_nvl: %s sang %s" % (kho, den))
 			return None, gon_ly_do(e)
-		finally:
-			frappe.flags[ksx.CO_LUI] = None
 	ten, loi = mot_lan(mon)
 	if ten:
 		return [ten], {}
