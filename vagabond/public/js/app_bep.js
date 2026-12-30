@@ -33126,7 +33126,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1231';
+var APPVER = '1232';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -110118,7 +110118,7 @@ function ccVe() {
   /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
   var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
   ccCauLuc = Date.now();
-  var k = frame('Chấm công', ccTheThieu(kq.thieu) + dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + ccTheKhen(kq) + bdhGocTinh(kq) : cau + ccTheKhen(kq) + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', ccTheDoiMay(kq.doi_may) + ccTheThieu(kq.thieu) + dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + ccTheKhen(kq) + bdhGocTinh(kq) : cau + ccTheKhen(kq) + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -110193,7 +110193,7 @@ function otcMo(x) {
     if ((t = ev.target.closest('[data-tcld]'))) o.value = t.getAttribute('data-tcld');
     if (!(t = ev.target.closest('[data-tcok]'))) return;
     if (!String(o.value || '').trim()) { toast('Chọn hoặc ghi lý do.', 3000); return; }
-    if (await otcGoi(t, 'gui', { lich_ca: x.ma, so_phut: so, ly_do: o.value.trim() }, function (r) { return 'Đã gửi, chờ ' + r.nguoi_duyet + ' duyệt.'; })) hk.dong();
+    if (await otcGoi(t, 'gui', { lich_ca: x.ma, so_phut: so, ly_do: o.value.trim() }, function (r) { return r.cau; })) hk.dong();
   };
 }
 
@@ -110306,6 +110306,27 @@ function ccTheQuenRa(x) {
     '<div style="display:flex;flex-direction:column;gap:8px">' + (+c.phep ? nut('phep', 'Trừ 1 ngày phép') : '') + (+c.khong_luong ? nut('khong_luong', 'Nghỉ không lương', +c.phep) : '') + '</div></div>';
 }
 var ccQrDang = 0;
+/* THUẦN: v1232 thẻ trên điện thoại CŨ khi chính người đó vừa mở app ở điện thoại mới. */
+function ccTheDoiMay(x) {
+  if (!x) return '';
+  return '<div class="card" data-ccdoimay="1" style="padding:14px 16px;background:#eff8ff"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">Bạn đang đổi sang điện thoại mới?</div>' +
+    '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin:4px 0 12px;line-height:1.5">' + h('Lúc ' + x.luc + ' có một điện thoại khác xin chấm công bằng tài khoản của bạn. Xác nhận thì máy kia dùng được ngay, máy này ngưng chấm công.') + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn" data-ccdm="1" style="width:100%;margin:0;min-height:48px">Đúng, tôi đổi máy</button>' +
+    '<button type="button" class="btn gh" data-ccdm="0" style="width:100%;margin:0;min-height:48px">Không phải tôi</button></div></div>';
+}
+async function ccDoiMay(dung) {
+  var x = (ccKq || {}).doi_may;
+  if (!x || ccQrDang) return;
+  ccQrDang = 1;
+  try {
+    if (dung && !await confirmSheet('Chuyển sang điện thoại mới?', 'Máy này sẽ ngưng chấm công. Muốn dùng lại phải gửi duyệt.', 'Đúng, tôi đổi máy')) return;
+    busy(1);
+    var r = await api('vagabond.doi_may.tra_loi', { ma: x.ma, dung: dung, tb: ccMaTb() });
+    toast(r.cau, 5000);
+    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true);
+  } catch (er) { toast(errMsg(er), 5000); }
+  finally { ccQrDang = 0; busy(0); }
+}
 async function ccChonQuenRa(cach) {
   var x = (ccKq || {}).thieu;
   if (!x || ccQrDang) return;
@@ -110355,6 +110376,8 @@ async function ccBam(e, boHoiWifi, y) {
   if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
   if (otcBam(e, kq.tang_ca)) return;
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
+  var dm = e.target.closest('[data-ccdm]');
+  if (dm) { ccDoiMay(+dm.getAttribute('data-ccdm')); return; }
   var qr = e.target.closest('[data-ccqr]');
   if (qr) { ccChonQuenRa(qr.getAttribute('data-ccqr')); return; }
   var nhacHs = e.target.closest('[data-ccnhachs]');
@@ -111013,8 +111036,8 @@ async function ycBam(e) {
     var thieu = ycThieu(st);
     if (thieu) { toast(thieu, 3500); return; }
     try {
-      await api('vagabond.yeu_cau_ns.gui', { loai: st.loai, du_lieu: JSON.stringify(ycGoi(st)) });
-      toast('Đã gửi, chờ ' + (st.loai === 'doi_ca' || st.loai === 'lam_thay' ? 'người kia đồng ý.' : 'quản lý duyệt.'), 3500);
+      var gui = await api('vagabond.yeu_cau_ns.gui', { loai: st.loai, du_lieu: JSON.stringify(ycGoi(st)) });
+      toast((gui || {}).tt === 'Đã duyệt' ? 'Đã duyệt ngay, không cần chờ quản lý.' : 'Đã gửi, chờ ' + (st.loai === 'doi_ca' || st.loai === 'lam_thay' ? 'người kia đồng ý.' : 'quản lý duyệt.'), 3500);
       ycTay = null; ycDong = null; llvS.nguon = 'yc'; llvS.tt = '';
       go(scrLlv, true);
     } catch (er) { toast(errMsg(er), 6000); }
@@ -111634,6 +111657,8 @@ var dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' };
 /* Đơn mở từ thông báo (/duyet-nhan-su?don=...): đứng đầu danh sách, có viền. */
 var dyMo = '';
 try { if (vgbBoBep(location.pathname).replace(/\/+$/, '') === '/duyet-nhan-su') dyMo = (String(location.search).match(/[?&]don=([A-Za-z0-9.-]{3,40})(&|$)/) || [])[1] || ''; } catch (eDyMo) { }
+/* Tin gộp 09:00 các đơn hệ thống đã duyệt mở thẳng chip Đã duyệt. */
+try { if (vgbBoBep(location.pathname).replace(/\/+$/, '') === '/duyet-nhan-su' && /[?&]tt=da_duyet(&|$)/.test(location.search)) dyS.tt = 'da_duyet'; } catch (eDyTt) { }
 var dyKq = null;
 var DY_NHOM = [['', 'Tất cả'], ['nghi', 'Nghỉ'], ['muon_som', 'Đi muộn, về sớm'], ['doi_ca', 'Đổi ca, làm thay'], ['cham_cong', 'Chấm công'], ['thiet_bi', 'Thiết bị, khuôn mặt']];
 
@@ -111683,6 +111708,8 @@ function dyThe(r, trongHop) {
     var nut = +r.duyet ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
       '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="flex:1;min-height:48px;color:#b42318">Từ chối</button>' +
       '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' :
+      /* v1232: đơn hệ thống tự duyệt, người phụ trách thấy sai thì từ chối lại được. */
+      +r.bo_duyet ? '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="width:100%;margin-top:10px;min-height:48px;color:#b42318">Từ chối đơn này</button>' :
       /* v876: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
       (+r.cua_minh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt.</div>' : '');
     return '<div ' + (trongHop ? '' : 'class="card" style="padding:14px 16px' + (r.ma === dyMo ? ';box-shadow:0 0 0 2px #0d9488' : '') + '"') + '><div style="display:flex;flex-direction:row;gap:12px;align-items:flex-start">' +
@@ -113075,6 +113102,13 @@ function cdcVeNhom() {
       cdcBat('nhac_quen_cham', 'Nhắc quên chấm công qua Zalo', st.nhac_quen_cham, 'Bật: tới giờ ca chưa chấm vào, hoặc hết ca chưa chấm ra, thì nhắc vào nhóm Zalo đã tích tin Nhắc quên chấm công. Mỗi ca nhắc một lần cho mỗi đầu. Ai đã bật thông báo trên điện thoại thì lúc hết ca được nhắc riêng, nhóm không nêu tên nữa.') +
       cdcO('nhac_sau_phut', 'Chờ bao lâu rồi nhắc (phút)', st.nhac_sau_phut, 'Từ 5 tới 120. Tính từ giờ vào ca, và từ giờ hết ca.', 'so') +
       cdcBat('hoi_quen_ra', 'Quên Ra ca thì trừ phép hoặc không lương', st.hoi_quen_ra, 'Bật: ca quên Ra ca không có công, màn Chấm công hỏi người đó chọn trừ ngày phép hay nghỉ không lương, và không nhận đơn bổ sung giờ ra. Tắt: gửi bổ sung công để quản lý duyệt như trước.') +
+      '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:16px 0 2px">HỆ THỐNG TỰ DUYỆT ĐƠN</div>' +
+      cdcBat('may_duyet_don', 'Tự duyệt tăng ca, đi muộn, về sớm', st.may_duyet_don, 'Bật: đơn đủ điều kiện thì duyệt ngay, tăng ca chỉ tính phần cả ngày làm thật quá 8 giờ, chưa đủ 8 giờ thì trả lại. Vượt các mức dưới đây thì về người phụ trách. Tắt: mọi đơn chờ người duyệt.') +
+      cdcO('may_tc_ngay_gio', 'Tăng ca tự duyệt tối đa một ngày (giờ)', st.may_tc_ngay_gio, 'Từ 0 tới 4. Ghi 0 thì mọi đơn tăng ca đủ 8 giờ đều về người phụ trách.', 'so') +
+      cdcO('may_ngay_gio', 'Làm tối đa một ngày để tự duyệt (giờ)', st.may_ngay_gio, 'Từ 8 tới 12, tính cả tăng ca.', 'so') +
+      cdcO('may_tc_thang_gio', 'Tăng ca tự duyệt tối đa một tháng (giờ)', st.may_tc_thang_gio, 'Từ 0 tới 20. Trên 20 giờ do Kế toán duyệt.', 'so') +
+      cdcO('may_muon_phut', 'Đi muộn, về sớm tự duyệt tối đa (phút)', st.may_muon_phut, 'Từ 0 tới 60. Đơn phải gửi trước giờ vào ca.', 'so') +
+      cdcO('may_muon_lan', 'Đi muộn, về sớm tự duyệt mỗi tháng (lần)', st.may_muon_lan, 'Từ 0 tới 10, cộng chung hai loại.', 'so') +
       '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:16px 0 2px">THÔNG BÁO TRÊN ĐIỆN THOẠI</div>' +
       cdcBat('khoa_app_thong_bao', 'Chưa bật thông báo thì khoá app', st.khoa_app_thong_bao, 'Bật: điện thoại của nhân viên chưa bật thông báo thì chỉ Vào ca, Ra ca được. Máy tính và máy không nhận được thông báo thì không khoá. Tắt: chỉ nhắc.'));
   } else if (s.nhom === 'tinh') {
@@ -113292,7 +113326,7 @@ async function cdcLuu(gui, layIp) {
 function cdcGoiNhom(st, nhom) {
   if (nhom === 'diem') return { diem: st.diem.map(function (d) { var c = Object.assign({}, d); delete c.co_ip; delete c._lay_ip; delete c._toa_sai; return c; }) };
   if (nhom === 'ca' || nhom === 'loai_nghi') { var o = {}; o[nhom] = st[nhom]; return o; }
-  if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut, khoa_app_thong_bao: st.khoa_app_thong_bao, hoi_quen_ra: st.hoi_quen_ra };
+  if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut, khoa_app_thong_bao: st.khoa_app_thong_bao, hoi_quen_ra: st.hoi_quen_ra, may_duyet_don: st.may_duyet_don, may_tc_ngay_gio: st.may_tc_ngay_gio, may_ngay_gio: st.may_ngay_gio, may_tc_thang_gio: st.may_tc_thang_gio, may_muon_phut: st.may_muon_phut, may_muon_lan: st.may_muon_lan };
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, gio_chuan_phat_sinh: st.gio_chuan_phat_sinh };
   if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang, tang_ca: st.tang_ca, ngay_le: st.ngay_le || [], bo_le: st.bo_le || [] };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };

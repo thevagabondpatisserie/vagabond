@@ -10,6 +10,8 @@ var dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' };
 /* Đơn mở từ thông báo (/duyet-nhan-su?don=...): đứng đầu danh sách, có viền. */
 var dyMo = '';
 try { if (vgbBoBep(location.pathname).replace(/\/+$/, '') === '/duyet-nhan-su') dyMo = (String(location.search).match(/[?&]don=([A-Za-z0-9.-]{3,40})(&|$)/) || [])[1] || ''; } catch (eDyMo) { }
+/* Tin gộp 09:00 các đơn hệ thống đã duyệt mở thẳng chip Đã duyệt. */
+try { if (vgbBoBep(location.pathname).replace(/\/+$/, '') === '/duyet-nhan-su' && /[?&]tt=da_duyet(&|$)/.test(location.search)) dyS.tt = 'da_duyet'; } catch (eDyTt) { }
 var dyKq = null;
 var DY_NHOM = [['', 'Tất cả'], ['nghi', 'Nghỉ'], ['muon_som', 'Đi muộn, về sớm'], ['doi_ca', 'Đổi ca, làm thay'], ['cham_cong', 'Chấm công'], ['thiet_bi', 'Thiết bị, khuôn mặt']];
 
@@ -59,6 +61,8 @@ function dyThe(r, trongHop) {
     var nut = +r.duyet ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
       '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="flex:1;min-height:48px;color:#b42318">Từ chối</button>' +
       '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' :
+      /* v1232: đơn hệ thống tự duyệt, người phụ trách thấy sai thì từ chối lại được. */
+      +r.bo_duyet ? '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="width:100%;margin-top:10px;min-height:48px;color:#b42318">Từ chối đơn này</button>' :
       /* v876: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
       (+r.cua_minh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt.</div>' : '');
     return '<div ' + (trongHop ? '' : 'class="card" style="padding:14px 16px' + (r.ma === dyMo ? ';box-shadow:0 0 0 2px #0d9488' : '') + '"') + '><div style="display:flex;flex-direction:row;gap:12px;align-items:flex-start">' +

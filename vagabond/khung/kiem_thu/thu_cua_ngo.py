@@ -180,6 +180,7 @@ CUA_NGO = {
 	"tang_ca.py": ["gui", "khong"],
 	"cham_hoi.py": ["bu_gio"],
 	"quen_ra.py": ["chon"],
+	"doi_may.py": ["tra_loi"],
 	"tu_lo_lich.py": ["nhan_ca", "nhuong_ca", "thoi_nhuong", "nhan_nhuong"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "dong_y_them", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "xep_doi", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",

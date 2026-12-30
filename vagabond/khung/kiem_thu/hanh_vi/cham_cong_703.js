@@ -1306,7 +1306,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     function qs(e, c) { return e.querySelectorAll(c)[0]; }
     var x = { ma: 'L1', ten_ngay: 'Hôm nay', ten_ca: 'Full Tối', het: '22:00', ra: '23:47', phut: 105, con: 1200, khong: 0 };
     var kq = { co_ho_so: 1, dong_y: { anh: 0 }, nut: { viec: 'vao', chu: 'Vào ca' }, dk: [], gan_day: [{ ma: 'L1', ten_ngay: 'Hôm nay', ten_ca: 'Full Tối', gio: '14:00 - 22:00', vao: '13:55', ra: '23:47', chu: 'Đúng giờ', mau: 'g' }], tang_ca: { ds: [x], gui: {} } };
-    function dat(tc) { TRA_THEO = { 'vagabond.cham_cong.cua_toi': Object.assign({}, kq, { tang_ca: tc }), 'vagabond.tang_ca.gui': { ma: 'Y1', nguoi_duyet: 'người phụ trách' }, 'vagabond.tang_ca.khong': { ok: 1 } }; }
+    function dat(tc) { TRA_THEO = { 'vagabond.cham_cong.cua_toi': Object.assign({}, kq, { tang_ca: tc }), 'vagabond.tang_ca.gui': { ma: 'Y1', nguoi_duyet: 'người phụ trách', cau: 'Đã gửi tăng ca 1 giờ 15 phút, chờ người phụ trách duyệt.' }, 'vagabond.tang_ca.khong': { ok: 1 } }; }
     async function mo() { var m = dungMoi([]); await m.g.scrCc(); await tick(); return m; }
     dat(kq.tang_ca); var m = await mo();
     dung('thẻ hỏi', chu(m.khung).indexOf('Hôm nay ra ca trễ 1 giờ 45 phút, có làm thêm không?') >= 0);

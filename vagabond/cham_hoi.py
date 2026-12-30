@@ -162,7 +162,7 @@ def sau_ra(hs, cd, ma, y):
 		if phut < tc.BUOC_PHUT:
 			return "Tháng này đã hết mức tăng ca nên giờ làm thêm chưa gửi được. Hỏi Kế toán."
 		k = tc._gui(hs, cd, r, phut, LY_DO_TC)
-		return "Đã gửi tăng ca %s, chờ %s duyệt." % (tc.chu_phut(phut), k["nguoi_duyet"])
+		return k["cau"]
 	except frappe.ValidationError as e:
 		frappe.db.rollback(save_point="vgb_ra_tc")
 		frappe.clear_messages()

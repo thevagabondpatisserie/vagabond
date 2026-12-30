@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1232
+- Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+- Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+- Đổi điện thoại, xác nhận bằng điện thoại cũ
+Mới: Từ ca 31/12/2026, quên Ra ca thì ca đó không có công. Màn Chấm công hỏi trừ 1 ngày phép hay nghỉ không lương, chọn xong là vào bảng công, không cần duyệt. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+Mới: Làm thật quá 8 giờ thì tăng ca được duyệt ngay phần quá 8 giờ. Chưa đủ 8 giờ thì trả lại kèm lý do. | Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+Mới: Đổi điện thoại thì bấm xác nhận trên điện thoại cũ là máy mới dùng được ngay. | Đổi điện thoại, xác nhận bằng điện thoại cũ
+Sửa: Người phụ trách chỉ còn duyệt đơn quá mức hoặc thiếu bằng chứng. Đơn hệ thống tự duyệt nằm ở chip Đã duyệt, thấy sai thì từ chối lại được. | Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+Việc mọi bộ phận: Về nhớ bấm Ra ca. Quên thì mở Chấm công chọn trừ ngày phép hoặc nghỉ không lương, không gửi bù giờ được nữa. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+
 ## v1231
 - Điện thoại chưa bật thông báo thì app bị khoá
 - Bật thông báo trên điện thoại

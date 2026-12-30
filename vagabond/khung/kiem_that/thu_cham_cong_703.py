@@ -149,7 +149,7 @@ def _thu_viec_ipos():
 
 
 def _cd_ca(ip):
-	cd = cc.lay_cai_dat({})
+	cd = cc.lay_cai_dat({"may_duyet_don": 0})     # ca cũ kiểm đường người duyệt
 	cd.update({"chup_anh": 0, "chi_thiet_bi": 1, "kiem": "wifi",
 		"diem": [{"ma": "d-kt", "ten": "Điểm Kiểm Thử", "ip": [ip], "vi_do": None, "kinh_do": None, "ban_kinh": 100, "hoat_dong": 1, "phu_trach": ""}],
 		"ca": [{"ma": "sang-kt", "ten": "Sáng Kiểm Thử", "vao": "06:00", "ra": "14:30", "nghi_giua": 30, "cho_muon": 5, "cho_som": 0, "can_ra": 1,

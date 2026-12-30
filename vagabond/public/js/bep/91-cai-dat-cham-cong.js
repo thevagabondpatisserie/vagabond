@@ -152,6 +152,13 @@ function cdcVeNhom() {
       cdcBat('nhac_quen_cham', 'Nhắc quên chấm công qua Zalo', st.nhac_quen_cham, 'Bật: tới giờ ca chưa chấm vào, hoặc hết ca chưa chấm ra, thì nhắc vào nhóm Zalo đã tích tin Nhắc quên chấm công. Mỗi ca nhắc một lần cho mỗi đầu. Ai đã bật thông báo trên điện thoại thì lúc hết ca được nhắc riêng, nhóm không nêu tên nữa.') +
       cdcO('nhac_sau_phut', 'Chờ bao lâu rồi nhắc (phút)', st.nhac_sau_phut, 'Từ 5 tới 120. Tính từ giờ vào ca, và từ giờ hết ca.', 'so') +
       cdcBat('hoi_quen_ra', 'Quên Ra ca thì trừ phép hoặc không lương', st.hoi_quen_ra, 'Bật: ca quên Ra ca không có công, màn Chấm công hỏi người đó chọn trừ ngày phép hay nghỉ không lương, và không nhận đơn bổ sung giờ ra. Tắt: gửi bổ sung công để quản lý duyệt như trước.') +
+      '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:16px 0 2px">HỆ THỐNG TỰ DUYỆT ĐƠN</div>' +
+      cdcBat('may_duyet_don', 'Tự duyệt tăng ca, đi muộn, về sớm', st.may_duyet_don, 'Bật: đơn đủ điều kiện thì duyệt ngay, tăng ca chỉ tính phần cả ngày làm thật quá 8 giờ, chưa đủ 8 giờ thì trả lại. Vượt các mức dưới đây thì về người phụ trách. Tắt: mọi đơn chờ người duyệt.') +
+      cdcO('may_tc_ngay_gio', 'Tăng ca tự duyệt tối đa một ngày (giờ)', st.may_tc_ngay_gio, 'Từ 0 tới 4. Ghi 0 thì mọi đơn tăng ca đủ 8 giờ đều về người phụ trách.', 'so') +
+      cdcO('may_ngay_gio', 'Làm tối đa một ngày để tự duyệt (giờ)', st.may_ngay_gio, 'Từ 8 tới 12, tính cả tăng ca.', 'so') +
+      cdcO('may_tc_thang_gio', 'Tăng ca tự duyệt tối đa một tháng (giờ)', st.may_tc_thang_gio, 'Từ 0 tới 20. Trên 20 giờ do Kế toán duyệt.', 'so') +
+      cdcO('may_muon_phut', 'Đi muộn, về sớm tự duyệt tối đa (phút)', st.may_muon_phut, 'Từ 0 tới 60. Đơn phải gửi trước giờ vào ca.', 'so') +
+      cdcO('may_muon_lan', 'Đi muộn, về sớm tự duyệt mỗi tháng (lần)', st.may_muon_lan, 'Từ 0 tới 10, cộng chung hai loại.', 'so') +
       '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:16px 0 2px">THÔNG BÁO TRÊN ĐIỆN THOẠI</div>' +
       cdcBat('khoa_app_thong_bao', 'Chưa bật thông báo thì khoá app', st.khoa_app_thong_bao, 'Bật: điện thoại của nhân viên chưa bật thông báo thì chỉ Vào ca, Ra ca được. Máy tính và máy không nhận được thông báo thì không khoá. Tắt: chỉ nhắc.'));
   } else if (s.nhom === 'tinh') {
@@ -369,7 +376,7 @@ async function cdcLuu(gui, layIp) {
 function cdcGoiNhom(st, nhom) {
   if (nhom === 'diem') return { diem: st.diem.map(function (d) { var c = Object.assign({}, d); delete c.co_ip; delete c._lay_ip; delete c._toa_sai; return c; }) };
   if (nhom === 'ca' || nhom === 'loai_nghi') { var o = {}; o[nhom] = st[nhom]; return o; }
-  if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut, khoa_app_thong_bao: st.khoa_app_thong_bao, hoi_quen_ra: st.hoi_quen_ra };
+  if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut, khoa_app_thong_bao: st.khoa_app_thong_bao, hoi_quen_ra: st.hoi_quen_ra, may_duyet_don: st.may_duyet_don, may_tc_ngay_gio: st.may_tc_ngay_gio, may_ngay_gio: st.may_ngay_gio, may_tc_thang_gio: st.may_tc_thang_gio, may_muon_phut: st.may_muon_phut, may_muon_lan: st.may_muon_lan };
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, gio_chuan_phat_sinh: st.gio_chuan_phat_sinh };
   if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang, tang_ca: st.tang_ca, ngay_le: st.ngay_le || [], bo_le: st.bo_le || [] };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };

@@ -59,8 +59,8 @@ def _tra():
 		l({"gio_ra": "14:30"}, [_r(ngay=CU)]), l({"gio_ra": "14:30"}, [_r()], cd=dict(CD, hoi_quen_ra=0)), l({"gio_vao": "06:10"}, [_r()]), l({"gio_ra": "14:30"}, [_r(can_ra=0)])], [""] * 7)
 
 
-@ca("v1232 màn Chấm công: thẻ hỏi có đúng nút, hỏi lại rồi mới ghi, bấm hai lần chỉ gửi một lượt; hết phép thì chỉ còn nghỉ không lương")
+@ca("v1232 màn Chấm công: thẻ hỏi có đúng nút, hỏi lại rồi mới ghi, bấm hai lần chỉ gửi một lượt; hết phép thì chỉ còn nghỉ không lương; điện thoại cũ hỏi đổi máy; đơn máy duyệt có nút từ chối lại")
 def _man():
 	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "quen_ra_1232.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-1500:], r.returncode, 0)
-	dung("đủ số ca", re.search(r"3 ca dat, 0 ca hong", r.stdout))
+	dung("đủ số ca", re.search(r"5 ca dat, 0 ca hong", r.stdout))

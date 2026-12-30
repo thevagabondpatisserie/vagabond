@@ -38,6 +38,21 @@ const goi = m => m.goi.filter(x => x.m === CHON).map(x => x.a);
     bang('một lượt', goi(m), [{ ma: 'L1', cach: 'phep' }]);
     bang('không vẽ lại', m.g.__ve, 0);
   });
+  await ca('điện thoại cũ hỏi đổi máy: Đúng thì hỏi lại rồi gửi 1, Không phải tôi gửi 0; không có đơn chờ thì không có thẻ', async function () {
+    const m = await mo(), DM = 'vagabond.doi_may.tra_loi', g = () => m.goi.filter(x => x.m === DM).map(x => [x.a.ma, x.a.dung]);
+    bang('không có đơn', m.chay('ccTheDoiMay(null)'), '');
+    bang('đủ hai nút', (m.chay('ccTheDoiMay({ ma: "D1", luc: "09:12" })').match(/data-ccdm="\d"/g) || []), ['data-ccdm="1"', 'data-ccdm="0"']);
+    m.chay('ccKq = { doi_may: { ma: "D1", luc: "09:12" } }');
+    m.g.__dong = false; m.chay('ccDoiMay(1)'); await nghi(); bang('thôi', g(), []);
+    m.g.__dong = true; m.chay('ccDoiMay(1)'); await nghi(); m.chay('ccDoiMay(0)'); await nghi();
+    bang('gửi', g(), [['D1', 1], ['D1', 0]]); bang('chỉ hỏi lại khi đổi thật', m.g.__hoi.length, 2);
+  });
+  await ca('màn duyệt: đơn hệ thống tự duyệt có nút từ chối lại, đơn thường đã duyệt thì không', async function () {
+    const m = await mo(), d = o => m.chay('dyThe(' + JSON.stringify(Object.assign({ ma: 'T1', ho_ten: 'Mẫu Một', ten_loai: 'Tăng ca', ten_ngay: 'Hôm qua', tt: 'Đã duyệt', mau: 'g' }, o)) + ')');
+    const c = d({ bo_duyet: 1, tu_duyet: 'Hệ thống tự duyệt: cả ngày làm thật 9 giờ, tăng ca 1 giờ.' });
+    bang('có nút và lý do', [/data-dytc="T1"/.test(c), /data-dyok/.test(c), c.indexOf('làm thật 9 giờ') > 0], [true, false, true]);
+    bang('đơn người duyệt', /data-dytc|data-dyok/.test(d({})), false);
+  });
   console.log(dat + ' ca dat, ' + hong + ' ca hong');
   process.exit(hong ? 1 : 0);
 })();

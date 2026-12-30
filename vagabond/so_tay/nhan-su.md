@@ -771,12 +771,12 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Lưu ý**
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
-- Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
+- Đổi điện thoại: xem mục Đổi điện thoại, xác nhận bằng điện thoại cũ.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, đầu màn Chấm công báo ca đó.
+- Quên bấm thì không chọn lại giờ được, ca thiếu một đầu không có công. Quên Ra ca: xem mục Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương.
 
 ## Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, nghỉ giữa ca, ăn trưa, bấm nhầm, về sớm, quên ra ca, quên vào ca, mất công
@@ -798,6 +798,29 @@ Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượ
 - Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt.
 - Từ v1057 không chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm [[Vào ca]], [[Ra ca]]. Ca thiếu một giờ thì không có công, đầu màn báo ca đó.
 - Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút không tính làm thêm.
+
+## Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+Từ khoá: quên ra ca, quên check out, không có giờ về, mất công, trừ phép, nghỉ không lương, bổ sung giờ ra, bù công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Trừ 1 ngày phép]], [[Nghỉ không lương]] |
+
+Có Vào ca mà không bấm Ra ca thì ca đó không có công và không bù giờ được. Người quên tự chọn cách tính cho ngày đó, không cần quản lý duyệt.
+
+**Các bước**
+1. Mở màn Chấm công. Đầu màn có thẻ vàng "chưa bấm Ra ca", ghi rõ ngày và ca.
+2. Chọn [[Trừ 1 ngày phép]] hoặc [[Nghỉ không lương]]. Thẻ ghi sẵn số ngày phép đang có.
+3. Bấm xác nhận. Đơn nghỉ vào bảng công ngay.
+
+**Lưu ý**
+- Áp cho ca từ 31/12/2026. Thẻ hỏi các ca trong 7 ngày gần nhất, còn chưa chọn thì 09:00 mỗi sáng điện thoại báo một lần.
+- Hết ngày phép hoặc đang thử việc thì chỉ còn [[Nghỉ không lương]]. Chọn xong không đổi lại được trên màn này.
+- Ngày đó còn ca khác có công thì không hỏi, chỉ ca quên bị mất công. Một ngày chỉ trừ một lần.
+- Đã Ra ca, vào lại làm tiếp rồi quên bấm lần cuối: giữ công tới giờ Ra ca đã bấm, phần sau không tính.
+- Bổ sung công xin giờ về cho ca quên Ra ca thì không gửi được. Quên Vào ca vẫn gửi Bổ sung công như cũ.
+- App hay mạng hỏng thật thì báo người phụ trách, quản lý sửa giờ ở Bảng chấm công.
+- Tắt, bật ở Cài đặt chấm công, công tắc Quên Ra ca thì trừ phép hoặc không lương.
 
 ## Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca
 Từ khoá: nhắc ra ca, quên ra ca, thông báo ra ca, còn làm tiếp, về bây giờ, bật thông báo, popup ra ca
@@ -1098,8 +1121,9 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 **Các bước**
 1. Kế toán bật Cho nhân viên gửi tăng ca ở Cài đặt nhân sự, xem ngày lễ điền sẵn theo từng năm rồi bấm [[Lưu]].
 2. Ở lại làm thêm thì bấm Ra ca một lần lúc về thật. Trễ từ 30 phút, màn hỏi ngay: chọn "Về bây giờ, có làm thêm" là gửi luôn. Chưa chọn thì vẫn còn thẻ [[Gửi tăng ca]] ở màn Chấm công.
-3. Tới 20 giờ một tháng người phụ trách duyệt. Trên 20 tới 40 giờ Kế toán duyệt. Quá 40 giờ thì không gửi được.
-4. Giờ đã duyệt vào Bảng chấm công và tệp tính lương, ba cột riêng theo hệ số 1,5, 2 và 3.
+3. Cả ngày làm thật quá 8 giờ thì phần quá 8 giờ được duyệt ngay: xem mục Đơn hệ thống tự duyệt.
+4. Quá mức tự duyệt thì người phụ trách duyệt. Trên 20 tới 40 giờ một tháng Kế toán duyệt. Quá 40 giờ thì không gửi được.
+5. Giờ đã duyệt vào Bảng chấm công và tệp tính lương, ba cột riêng theo hệ số 1,5, 2 và 3.
 
 **Lưu ý**
 - Hệ số 1,5 ngày thường, 2 cho ngày làm thứ bảy trong tuần, 3 cho ngày lễ.
@@ -1147,9 +1171,9 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Người phụ trách tự gửi đơn thì người phụ trách còn lại của bộ phận duyệt; bộ phận chỉ có một người phụ trách thì giám đốc hoặc Kế toán duyệt.
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
 - Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v876 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
-- Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.
+- Đơn hệ thống tự duyệt: xem mục cùng tên.
 - Đơn Xác nhận lượt chấm: xem mục "Lượt chấm chờ duyệt, hệ thống tự duyệt".
 
 ## Hạn duyệt đơn 24 giờ và nhắc duyệt
@@ -1171,6 +1195,42 @@ Từ khoá: nhắc duyệt đơn, quá 24 giờ, hạn duyệt, đơn chờ bạ
 - Mở phân hệ Nhân sự là thấy mục Việc cần làm: các đơn đang chờ chính bạn duyệt, đơn gấp nhất đứng trên. Bấm một đơn để mở đúng đơn đó, bấm [[Duyệt cả N đơn]] để mở hết. Không có đơn thì mục này không hiện.
 - Bộ phận chưa chọn người phụ trách thì người phụ trách điểm làm nhận, không có nữa thì giám đốc nhận. Chọn người phụ trách ở Cài đặt chấm công.
 - Chưa bật thông báo mà đã nối Zalo thì nhận Zalo riêng, nhiều nhất hai tin một ngày. 8:30 sáng giám đốc nhận số đơn đã quá 24 giờ theo bộ phận.
+
+## Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+Từ khoá: tự duyệt, hệ thống duyệt, đủ 8 tiếng, trả lại đơn, từ chối đơn đã duyệt, mức tự duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên gửi; người phụ trách xem lại | Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Từ chối đơn này]] |
+
+**Các bước**
+1. Gửi tăng ca, đi muộn, về sớm như thường. Đủ điều kiện thì đơn được duyệt ngay, có ghi lý do.
+2. 09:00 mỗi sáng người phụ trách nhận một tin gộp các đơn hôm trước, bấm vào là mở chip Đã duyệt.
+3. Thấy sai thì bấm [[Từ chối đơn này]], ghi lý do, trước khi khoá kỳ.
+
+**Lưu ý**
+- Tăng ca: chỉ tính phần cả ngày làm thật quá 8 giờ. Chưa đủ 8 giờ thì trả lại. Vào trễ, nghỉ lâu thì trừ vào giờ làm thật.
+- Tự duyệt tối đa 2 giờ một ngày, 20 giờ một tháng, cả ngày không quá 12 giờ. Quá mức thì người phụ trách duyệt.
+- Lịch trong ngày dưới 8 giờ, có Ca phát sinh hoặc lượt chấm còn chờ xác nhận thì người phụ trách duyệt.
+- Đi muộn, về sớm: gửi trước giờ vào ca, tới 30 phút, hai lần đầu trong tháng, cộng chung.
+- Kế toán, giám đốc bật tắt và đổi mức ở Cài đặt chấm công, nhóm Chấm công, mục Hệ thống tự duyệt đơn. Tắt thì mọi đơn chờ người duyệt, đổi điện thoại cũng vậy.
+
+## Đổi điện thoại, xác nhận bằng điện thoại cũ
+Từ khoá: đổi điện thoại, máy mới, thiết bị mới, mất điện thoại, hỏng điện thoại, xác nhận máy cũ, không chấm công được
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) trên điện thoại cũ | [[Đúng, tôi đổi máy]], [[Không phải tôi]] |
+
+**Các bước**
+1. Trên điện thoại mới: đăng nhập, mở Chấm công, bấm Vào ca hoặc Ra ca. Màn báo chờ xác nhận.
+2. Trên điện thoại cũ: mở Chấm công trong 30 phút, bấm [[Đúng, tôi đổi máy]].
+3. Quay lại điện thoại mới, bấm chấm công lần nữa.
+
+**Lưu ý**
+- Xác nhận xong thì điện thoại cũ ngưng chấm công. Muốn dùng lại máy cũ phải gửi duyệt.
+- Không còn máy cũ, quá 30 phút, đổi lần hai trong 90 ngày, hoặc máy từng chấm cho người khác: người phụ trách duyệt như trước.
+- Thấy thẻ hỏi mà mình không đổi máy thì bấm [[Không phải tôi]]. Người phụ trách sẽ thấy dòng đỏ ở đơn đó.
 
 ## Ghim app ra màn hình chính bị báo điện thoại mới
 Từ khoá: thiết bị mới, đổi thiết bị, ghim app, màn hình chính, điện thoại mới

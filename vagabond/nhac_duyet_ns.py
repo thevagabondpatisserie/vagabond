@@ -181,7 +181,9 @@ def quet(chi_ma=None, bay_gio=None):
 	bg = cc.luc(bay_gio) or cc._bay_gio()
 	if not trong_gio(bg):
 		return 0
-	ds = _dang_cho(chi_ma)
+	from vagabond import doi_may
+	# v1232: đơn Thiết bị mới còn chờ điện thoại cũ xác nhận thì chưa rung người duyệt.
+	ds = [r for r in _dang_cho(chi_ma) if not doi_may.dang_cho(r, bg)]
 	if not any(toi_nhac(r, bg) or hong_cua(r) for r in ds):
 		return 0
 	# Đọc lại SAU khoá: đơn vừa duyệt, hoặc lượt chạy khác vừa nhắc thì thôi.

@@ -57,7 +57,7 @@ def _nguoi(tag, so):
 
 
 def _cd(**them):
-	cd = cc.lay_cai_dat({})
+	cd = cc.lay_cai_dat({"may_duyet_don": 0})     # ca cũ kiểm đường người duyệt; máy duyệt có ca riêng (1232)
 	cd.update({"diem": [{"ma": "d-km", "ten": "Điểm Kiểm Thử", "ip": [], "vi_do": None, "kinh_do": None, "ban_kinh": 100, "hoat_dong": 1, "phu_trach": ""}],
 		"ca": [{"ma": "sang-km", "ten": "Sáng Kiểm Thử", "vao": "06:00", "ra": "14:30", "nghi_giua": 30, "cho_muon": 5, "cho_som": 0, "can_ra": 1,
 			"he_so": 1, "so_nguoi": 1, "diem": [], "bo_phan": [], "hoat_dong": 1},

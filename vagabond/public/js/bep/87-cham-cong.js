@@ -337,7 +337,7 @@ function ccVe() {
   /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
   var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
   ccCauLuc = Date.now();
-  var k = frame('Chấm công', ccTheThieu(kq.thieu) + dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + ccTheKhen(kq) + bdhGocTinh(kq) : cau + ccTheKhen(kq) + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', ccTheDoiMay(kq.doi_may) + ccTheThieu(kq.thieu) + dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + ccTheKhen(kq) + bdhGocTinh(kq) : cau + ccTheKhen(kq) + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -412,7 +412,7 @@ function otcMo(x) {
     if ((t = ev.target.closest('[data-tcld]'))) o.value = t.getAttribute('data-tcld');
     if (!(t = ev.target.closest('[data-tcok]'))) return;
     if (!String(o.value || '').trim()) { toast('Chọn hoặc ghi lý do.', 3000); return; }
-    if (await otcGoi(t, 'gui', { lich_ca: x.ma, so_phut: so, ly_do: o.value.trim() }, function (r) { return 'Đã gửi, chờ ' + r.nguoi_duyet + ' duyệt.'; })) hk.dong();
+    if (await otcGoi(t, 'gui', { lich_ca: x.ma, so_phut: so, ly_do: o.value.trim() }, function (r) { return r.cau; })) hk.dong();
   };
 }
 
@@ -525,6 +525,27 @@ function ccTheQuenRa(x) {
     '<div style="display:flex;flex-direction:column;gap:8px">' + (+c.phep ? nut('phep', 'Trừ 1 ngày phép') : '') + (+c.khong_luong ? nut('khong_luong', 'Nghỉ không lương', +c.phep) : '') + '</div></div>';
 }
 var ccQrDang = 0;
+/* THUẦN: v1232 thẻ trên điện thoại CŨ khi chính người đó vừa mở app ở điện thoại mới. */
+function ccTheDoiMay(x) {
+  if (!x) return '';
+  return '<div class="card" data-ccdoimay="1" style="padding:14px 16px;background:#eff8ff"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">Bạn đang đổi sang điện thoại mới?</div>' +
+    '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin:4px 0 12px;line-height:1.5">' + h('Lúc ' + x.luc + ' có một điện thoại khác xin chấm công bằng tài khoản của bạn. Xác nhận thì máy kia dùng được ngay, máy này ngưng chấm công.') + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn" data-ccdm="1" style="width:100%;margin:0;min-height:48px">Đúng, tôi đổi máy</button>' +
+    '<button type="button" class="btn gh" data-ccdm="0" style="width:100%;margin:0;min-height:48px">Không phải tôi</button></div></div>';
+}
+async function ccDoiMay(dung) {
+  var x = (ccKq || {}).doi_may;
+  if (!x || ccQrDang) return;
+  ccQrDang = 1;
+  try {
+    if (dung && !await confirmSheet('Chuyển sang điện thoại mới?', 'Máy này sẽ ngưng chấm công. Muốn dùng lại phải gửi duyệt.', 'Đúng, tôi đổi máy')) return;
+    busy(1);
+    var r = await api('vagabond.doi_may.tra_loi', { ma: x.ma, dung: dung, tb: ccMaTb() });
+    toast(r.cau, 5000);
+    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true);
+  } catch (er) { toast(errMsg(er), 5000); }
+  finally { ccQrDang = 0; busy(0); }
+}
 async function ccChonQuenRa(cach) {
   var x = (ccKq || {}).thieu;
   if (!x || ccQrDang) return;
@@ -574,6 +595,8 @@ async function ccBam(e, boHoiWifi, y) {
   if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
   if (otcBam(e, kq.tang_ca)) return;
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
+  var dm = e.target.closest('[data-ccdm]');
+  if (dm) { ccDoiMay(+dm.getAttribute('data-ccdm')); return; }
   var qr = e.target.closest('[data-ccqr]');
   if (qr) { ccChonQuenRa(qr.getAttribute('data-ccqr')); return; }
   var nhacHs = e.target.closest('[data-ccnhachs]');
@@ -1232,8 +1255,8 @@ async function ycBam(e) {
     var thieu = ycThieu(st);
     if (thieu) { toast(thieu, 3500); return; }
     try {
-      await api('vagabond.yeu_cau_ns.gui', { loai: st.loai, du_lieu: JSON.stringify(ycGoi(st)) });
-      toast('Đã gửi, chờ ' + (st.loai === 'doi_ca' || st.loai === 'lam_thay' ? 'người kia đồng ý.' : 'quản lý duyệt.'), 3500);
+      var gui = await api('vagabond.yeu_cau_ns.gui', { loai: st.loai, du_lieu: JSON.stringify(ycGoi(st)) });
+      toast((gui || {}).tt === 'Đã duyệt' ? 'Đã duyệt ngay, không cần chờ quản lý.' : 'Đã gửi, chờ ' + (st.loai === 'doi_ca' || st.loai === 'lam_thay' ? 'người kia đồng ý.' : 'quản lý duyệt.'), 3500);
       ycTay = null; ycDong = null; llvS.nguon = 'yc'; llvS.tt = '';
       go(scrLlv, true);
     } catch (er) { toast(errMsg(er), 6000); }
