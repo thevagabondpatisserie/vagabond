@@ -210,49 +210,76 @@ def _loi_loi_kho():
     no,lech,giam=_so_bu(hd,'64181');dung('trừ bù ngay bằng phiếu',giam>0);la('64181, sổ cân',(no,lech,hd.vgb_tru_bu),(giam,0,'Đủ'))
 
 
-@ca('v1262 kho tặng: đơn tặng bộ sản phẩm trừ đúng từng thành phần, đủ hàng và thiếu hàng')
-def _bo_san_pham():
-    for ton,mong in ((10,('','Có kho')),(3,('Một phần','Chờ'))):
-        hd,kho,lo=_nen()
-        cha=_mon_thu('KT1262-BO-'+frappe.generate_hash(length=8));con=_mon_thu('KT1262-CON-'+frappe.generate_hash(length=8))
-        frappe.db.set_value('Item',cha,'is_stock_item',0);frappe.clear_document_cache('Item',cha)
-        _luu(frappe.get_doc(dict(doctype='Product Bundle',new_item_code=cha,items=[dict(item_code=con,qty=2)])))
-        _nhap_kho(hd.company,kho,con,ton)
-        hd.set('items',[]);hd.append('items',dict(item_code=cha,qty=2,rate=108000));hd.save(ignore_permissions=True)
-        hang_tang._ghi_duyet(hd,'Ca kiểm bộ sản phẩm, không giao thật');hd.reload();hd.flags.ignore_permissions=True
-        hd.submit();hd.reload()
-        la('ghi sổ, ô trừ bù %s'%ton,(hd.docstatus,hd.vgb_tru_bu or ''),(1,mong[0]))
-        la('tồn thành phần %s'%ton,frappe.db.get_value('Bin',{'item_code':con,'warehouse':kho},'actual_qty'),max(0,ton-4))
-        if ton==10:
-            tk=frappe.db.get_value('Account',{'company':hd.company,'account_number':'64181'},'name')
-            la('64181 theo thành phần',round(sum(d.debit-d.credit for d in _gl(hd) if d.account==tk),2),60000.0)
-        else:
-            la('64181 phần đã trừ',_so_bu(hd,'64181'),(45000.0,0,45000.0));la('còn chờ',hd.vgb_chua_tru_kho,1)
+@ca('v1262 kho tặng: đơn tặng bộ sản phẩm đủ hàng thì hoá đơn trừ đúng từng thành phần')
+def _bo_du():
+    _bo_san_pham(10,'')
 
 
-@ca('v1262 kho tặng: ghi trước ngày bắt đầu thì chỉ VAT, từ ngày đó thì trừ kho; bản vá đặt đúng và chạy lại không đổi')
-def _ngay_bat_dau():
+@ca('v1262 kho tặng: đơn tặng bộ sản phẩm thiếu hàng thì trừ phần đang có, còn chờ phần thiếu')
+def _bo_thieu():
+    _bo_san_pham(3,'Một phần')
+
+
+def _bo_san_pham(ton,o_bu):
+    hd,kho,lo=_nen()
+    cha=_mon_thu('KT1262-BO-'+frappe.generate_hash(length=8));con=_mon_thu('KT1262-CON-'+frappe.generate_hash(length=8))
+    frappe.db.set_value('Item',cha,'is_stock_item',0);frappe.clear_document_cache('Item',cha)
+    _luu(frappe.get_doc(dict(doctype='Product Bundle',new_item_code=cha,items=[dict(item_code=con,qty=2)])))
+    _nhap_kho(hd.company,kho,con,ton)
+    hd.set('items',[]);hd.append('items',dict(item_code=cha,qty=2,rate=108000));hd.save(ignore_permissions=True)
+    hang_tang._ghi_duyet(hd,'Ca kiểm bộ sản phẩm, không giao thật');hd.reload();hd.flags.ignore_permissions=True
+    hd.submit();hd.reload()
+    la('ghi sổ, ô trừ bù %s'%ton,(hd.docstatus,hd.vgb_tru_bu or ''),(1,o_bu))
+    la('tồn thành phần %s'%ton,frappe.db.get_value('Bin',{'item_code':con,'warehouse':kho},'actual_qty'),max(0,ton-4))
+    if ton==10:
+        tk=frappe.db.get_value('Account',{'company':hd.company,'account_number':'64181'},'name')
+        la('64181 theo thành phần',round(sum(d.debit-d.credit for d in _gl(hd) if d.account==tk),2),60000.0)
+    else:
+        la('64181 phần đã trừ',_so_bu(hd,'64181'),(45000.0,0,45000.0));la('còn chờ',hd.vgb_chua_tru_kho,1)
+
+
+def _ghi_theo_ngay(lech,xuat):
     from frappe.utils import add_days, today
     from vagabond import hang_tang_kho as k
-    from vagabond.patches import v1262_hang_tang_xuat_kho as va
     try:
-        for lech,xuat in ((1,0),(0,1)):
-            hd,kho,lo=_nen()
-            frappe.db.set_single_value('Vagabond Settings',k.O_TU,add_days(today(),lech))
-            hd.save();hd.submit();hd.reload()
-            la('ngày bắt đầu lệch %s'%lech,(hd.docstatus,hd.update_stock,hd.vgb_tang_cho_gia_von,len(_sle(hd))>0,hd.vgb_chua_tru_kho),(1,xuat,1-xuat,bool(xuat),0))
-        def doc():
-            return dict(frappe.db.sql('select field, value from `tabSingles` where doctype=%s and field in (%s,%s)',('Vagabond Settings',k.O_BAT,k.O_TU)))
-        def xoa():
-            frappe.db.sql('delete from `tabSingles` where doctype=%s and field in (%s,%s)',('Vagabond Settings',k.O_BAT,k.O_TU))
-        xoa();la('bản vá đặt',va.execute(),1);la('ô bật và ngày',(str(doc()[k.O_BAT]),str(doc()[k.O_TU])[:10]),('1','2027-01-01'))
+        hd,kho,lo=_nen()
+        frappe.db.set_single_value('Vagabond Settings',k.O_TU,add_days(today(),lech))
+        hd.save();hd.submit();hd.reload()
+        la('ngày bắt đầu lệch %s'%lech,(hd.docstatus,hd.update_stock,hd.vgb_tang_cho_gia_von,len(_sle(hd))>0,hd.vgb_chua_tru_kho),(1,xuat,1-xuat,bool(xuat),0))
+    finally:
+        _xoa_o_tang()
+
+
+def _xoa_o_tang():
+    # Ô ngày rò sang ca khác qua cache Settings (bài học _tat của v542).
+    from vagabond import hang_tang_kho as k
+    frappe.db.sql('delete from `tabSingles` where doctype=%s and field in (%s,%s)',('Vagabond Settings',k.O_BAT,k.O_TU))
+    frappe.clear_document_cache('Vagabond Settings');frappe.clear_cache(doctype='Vagabond Settings')
+
+
+@ca('v1262 kho tặng: ghi trước ngày bắt đầu thì chỉ ghi VAT, không trừ kho')
+def _truoc_ngay():
+    _ghi_theo_ngay(1,0)
+
+
+@ca('v1262 kho tặng: ghi đúng ngày bắt đầu thì trừ kho')
+def _tu_ngay():
+    _ghi_theo_ngay(0,1)
+
+
+@ca('v1262 bản vá: đặt 01/01/2027 và bật, chạy lại không đổi, kế toán đã tự bật thì giữ')
+def _ban_va():
+    from vagabond import hang_tang_kho as k
+    from vagabond.patches import v1262_hang_tang_xuat_kho as va
+    def doc():
+        return dict(frappe.db.sql('select field, value from `tabSingles` where doctype=%s and field in (%s,%s)',('Vagabond Settings',k.O_BAT,k.O_TU)))
+    try:
+        _xoa_o_tang();la('bản vá đặt',va.execute(),1);la('ô bật và ngày',(str(doc()[k.O_BAT]),str(doc()[k.O_TU])[:10]),('1','2027-01-01'))
         la('chạy lại không đổi',va.execute(),0)
-        xoa();frappe.db.set_single_value('Vagabond Settings',k.O_BAT,1)
+        _xoa_o_tang();frappe.db.set_single_value('Vagabond Settings',k.O_BAT,1)
         la('kế toán đã tự bật thì giữ',(va.execute(),doc().get(k.O_TU)),(0,None))
     finally:
-        # Ô ngày rò sang ca khác qua cache Settings (bài học _tat của v542).
-        frappe.db.sql('delete from `tabSingles` where doctype=%s and field=%s',('Vagabond Settings',k.O_TU))
-        frappe.clear_document_cache('Vagabond Settings');frappe.clear_cache(doctype='Vagabond Settings')
+        _xoa_o_tang()
 
 
 @ca('#243 kho thật: sai lô không âm thầm đổi sang lô khác')

@@ -84,7 +84,7 @@ def _dieu_kien_ban():
 	dung("trả hàng không", not hk.du_dieu_kien_ban({"posting_date": "2026-10-02", "is_return": 1}, hk.NGAY_CAT, False))
 	dung("ghi nợ bổ sung không", not hk.du_dieu_kien_ban({"posting_date": "2026-10-02", "is_debit_note": 1}, hk.NGAY_CAT, False))
 	dung("hàng tặng đi luồng tặng", not hk.du_dieu_kien_ban(thuong, hk.NGAY_CAT, True))
-	dung("tặng luồng kho mới không", not hk.du_dieu_kien_ban({"posting_date": "2026-10-02", "vgb_tang_kho_moi": 1}, hk.NGAY_CAT, False))
+	dung("v1262 bật hàng tặng xuất kho thì đơn bán vẫn trừ kho", hk.du_dieu_kien_ban({"posting_date": "2026-10-02", "vgb_tang_kho_moi": 1}, hk.NGAY_CAT, False))
 	dung("chứng từ đầu kỳ không", not hk.du_dieu_kien_ban({"posting_date": "2026-10-02", "is_opening": "Yes"}, hk.NGAY_CAT, False))
 	dung("tắt mốc là không", not hk.du_dieu_kien_ban(thuong, None, False))
 

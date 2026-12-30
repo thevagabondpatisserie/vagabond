@@ -241,7 +241,9 @@ def du_dieu_kien_ban(hd, moc, la_tang, dong_ds=None):
 		return False
 	if hd.get("is_return") or hd.get("is_debit_note") or hd.get("is_opening") == "Yes":
 		return False
-	if la_tang or hd.get("vgb_tang_kho_moi"):
+	# v1262: KHÔNG xét dấu vgb_tang_kho_moi ở đây. Dấu đó cấp cho mọi hoá đơn khi bật "Hàng tặng xuất kho
+	# thật", xét nó là cả đơn bán thường cũng thôi trừ kho từ ngày bật.
+	if la_tang:
 		return False
 	if co_phieu_giao(dong_ds if dong_ds is not None else hd.get("items")):
 		return False
@@ -491,7 +493,7 @@ def ban_chuan_bi(doc):
 		if doc.get("vgb_tru_kho_ban"):
 			# Đổi ngày, đổi sang trả hàng hay hàng tặng: trả về luồng cũ.
 			doc.vgb_tru_kho_ban = 0
-			if not doc.get("vgb_tang_kho_moi"):
+			if not (_la_tang(doc) and doc.get("vgb_tang_kho_moi")):
 				doc.update_stock = 0
 		return
 	doc.vgb_tru_kho_ban = 1
