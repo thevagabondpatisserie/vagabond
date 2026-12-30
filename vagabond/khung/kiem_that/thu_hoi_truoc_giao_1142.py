@@ -19,19 +19,19 @@ from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
 from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
 
 
-@ca("1142 thật: lịch hỏi đúng đơn ngày mai một lần, link không giá; khách bấm xin đổi thì Đơn hàng, Vận đơn cùng thấy; Sales bấm Đã sắp xếp; nhân viên giao hàng không bấm được")
+@ca("1142 thật: lịch hỏi đúng đơn hôm nay trước khung giờ 90 phút một lần, đơn khung sau và đơn ngày mai thì chưa, link không giá; khách bấm xin đổi thì Đơn hàng, Vận đơn cùng thấy; Sales bấm Đã sắp xếp; nhân viên giao hàng không bấm được")
 def _():
 	khoa = nen.ma_chu()
-	mai = str(add_days(nowdate(), 1))
-	luc = get_datetime(nowdate() + " 16:10:00")
+	hom_nay, mai = nowdate(), str(add_days(nowdate(), 1))
+	luc = get_datetime(hom_nay + " 12:35:00")
 	ma = "KT1142X" + khoa
 	ht = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1142-" + khoa, "ma_khach_kenh": "k" + khoa,
 		"ten_hien": "Khách Giả 1142", "khach_nhan_cuoi": frappe.utils.now_datetime()})).name
 	_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht, "trang_thai": "Đã lên đơn", "ma_don": ma, "tong": 780000,
-		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": mai}, ensure_ascii=False)}))
+		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": hom_nay}, ensure_ascii=False)}))
 
 	def vd(so, **k):
-		d = {"doctype": "Van Don", "ngay_giao": mai, "tag_gio": "14h - 16h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001142", "sdt_dat": "0900001142",
+		d = {"doctype": "Van Don", "ngay_giao": hom_nay, "tag_gio": "14h - 16h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001142", "sdt_dat": "0900001142",
 			"dia_chi": "1 Đường Thử", "kenh": "Shipper nội bộ", "trang_thai": "Chờ giao", "tien_thu_ho": 780000}
 		d.update(k)
 		ten = _luu(frappe.get_doc(d)).name
@@ -43,11 +43,11 @@ def _():
 	ht2 = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "facebook", "khoa": "kiem1142b-" + khoa, "ma_khach_kenh": "kb" + khoa,
 		"ten_hien": "Khách Giả 1142 B", "khach_nhan_cuoi": add_days(frappe.utils.now_datetime(), -60)})).name
 	_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht2, "trang_thai": "Đã lên đơn", "ma_don": ma + "D", "tong": 780000,
-		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": mai}, ensure_ascii=False)}))
+		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": hom_nay}, ensure_ascii=False)}))
 	v4 = vd("D")
 	for so in ("E", "F"):
 		_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht, "trang_thai": "Đã lên đơn", "ma_don": ma + so, "tong": 780000,
-			"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": mai}, ensure_ascii=False)}))
+			"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": hom_nay}, ensure_ascii=False)}))
 	v5, v6 = vd("E"), vd("F")
 	cua_ca, gui, viec = [v1, v2, v3], [], []
 
@@ -68,7 +68,10 @@ def _():
 		la("đúng hội thoại, đúng khoá", (gui[0][0], frappe.db.get_value(H.DT_TIN, {"hoi_thoai": ht, "khoa_gui": "td:hg:%s:1" % v1}, ["chieu", "trang_thai"])), (ht, ("Ra", "Đã gửi")))
 		dung("link theo dõi, không giá", ("delivery.thevagabondpatisserie.com/" + theo) in gui[0][1] and "780" not in gui[0][1])
 		la("đơn khác không đụng", [frappe.db.get_value("Van Don", x, "xn_so_lan") or 0 for x in (v2, v3)], [0, 0])
-		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(mai) if x.name == v2], ["khong_nhan"])
+		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(hom_nay) if x.name == v2], ["khong_nhan"])
+		som, thuong, sau = vd("S", tag_gio="8h - 10h"), vd("T"), vd("N", ngay_giao=mai, tag_gio="8h - 10h")
+		G.quet([som, thuong, sau], get_datetime(hom_nay + " 06:50:00"))
+		la("6h50 chỉ hỏi đơn khung 8h hôm nay", [bool(frappe.db.get_value("Van Don", x, "xn_loi")) for x in (som, thuong, sau)], [True, False, False])
 		_dong_chat(v4, ht2, luc, gui)
 		_tu_choi(v5, v6, luc)
 		_don_qua(vd, luc)
@@ -85,8 +88,8 @@ def _():
 		sales, giao = _nguoi("Sales User"), _nguoi("Shipper")
 
 		def xem():
-			r = [x for x in so_don.danh_sach(mai, mai)["rows"] if x.get("vd") == v1][0]
-			d = [x for x in van_don.danh_sach(mai) if x.name == v1][0]
+			r = [x for x in so_don.danh_sach(hom_nay, hom_nay)["rows"] if x.get("vd") == v1][0]
+			d = [x for x in van_don.danh_sach(hom_nay) if x.name == v1][0]
 			la("hai màn cùng một nội dung", (r["vdo"]["xn"], van_don.dau_chong_nham(v1)["xn"]), (d["xn"], d["xn"]))
 			la("đúng yêu cầu", (d["xn"]["k"], d["xn"]["nd"]), ("xin_doi", "Giao sau 17h"))
 			return d["xn"]["luc"]

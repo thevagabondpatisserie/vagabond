@@ -41,3 +41,28 @@ H8. SỔ MẪU LỖI CODEX. Mỗi dòng: loại, câu hỏi kiểm, PR đã dín
 14. Giá trị rỗng hợp lệ bị thay mặc định: 0, chuỗi rỗng, False có bị "or mặc định" nuốt mất không? (#581)
 15. Dữ liệu thật và phạm vi ca kiểm (mới 22/11): ca kiểm, tài liệu có chép dữ liệu thật từ site không? Ca bench hay hàm lịch trong ca có đọc, sửa, ghi sổ bản ghi thật không, khi ca chạy trên site? Phải dùng dữ liệu giả, cách ly khoá bản ghi, truyền danh sách bản ghi của ca, và có phép kiểm chứng minh bản ghi thật giữ nguyên. (#592)
 16. Làm lại cái đã có (mới 22/12): màn, sheet, thẻ, nhóm, loại hay danh mục mới có trùng việc với chỗ đang có không? Người rà tự tìm trong sổ tay và bep/ theo việc người dùng làm, không chỉ tin dòng "Màn mới" của bàn giao. Trùng mà chưa ghi anh Việt đã chọn, hoặc thiếu dòng "Màn mới", là lỗi chặn. Chốt chặn C11 in ra mọi màn mới và màn khai là màn con: người rà mở từng màn con xem có thật chỉ mở từ màn cha, hay là màn mới né việc hỏi anh. (#951)
+
+## Mẫu chạy được (#1120)
+
+Mục H8 là câu hỏi để người và agent tự rà. Mẫu nào đã có ca kiểm hành vi thì ghi thêm vào [mau-loi.json](mau-loi.json), để máy tự chọn theo tệp đang sửa. Claude, Codex và CI cùng đọc một tệp này, không chép sang chỗ khác.
+
+```
+python3 cong_cu/mau_loi.py                  # mẫu nào áp cho phần đang sửa
+python3 cong_cu/mau_loi.py --tep a.py,b.py  # hỏi trước khi sửa
+python3 cong_cu/mau_loi.py --chay           # chạy các ca khung của những mẫu đó
+python3 cong_cu/mau_loi.py --thu-do         # đưa lỗi cũ trở lại trên bản chép riêng, ca phải đỏ
+```
+
+Mỗi mẫu có: `ma` (ML-001, không dùng lại số), `loai` (số ở mục H8), `ten`, `ap_dung` (tệp, và biểu thức tìm trong các dòng mã app thêm bớt), `sai`, `dung`, `chung_cu` (link PR, comment hay lượt chạy trong repo), `ca` (tệp và đúng tên ca, ít nhất một ca khung), `dua_loi_lai` (đoạn mã đổi thành gì thì lỗi cũ sống lại).
+
+Thêm một mẫu:
+1. Đề xuất ở issue hoặc PR kèm link chứng cứ. Đề xuất chưa có ca kiểm thì chưa vào sổ.
+2. Viết ca dựng đúng hành vi, dữ liệu giả. Không chép comment, log hay dữ liệu thật vào sổ.
+3. Thêm mẫu qua PR, chạy `--chay --thu-do`: mã đúng thì xanh, đưa lỗi trở lại thì đỏ. Anh Việt duyệt PR là duyệt mẫu.
+
+Máy chặn khi sổ sai khuôn, ca đã ghi bị gỡ hay đổi tên, ca đỏ, hoặc đưa lỗi trở lại mà ca vẫn xanh. Đoạn mã trong `dua_loi_lai` không còn khớp vì mã đổi hợp lệ thì máy chỉ nhắc: người sửa cập nhật lại đoạn đó.
+
+Đề xuất đang chờ, thêm khi PR gốc đã có ca đỏ rồi xanh và đã merge:
+- So khớp câu mà mất đơn vị đo, mất phủ định hay đảo số ([đề xuất 1](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8139103003), [đề xuất 2](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8140146383), từ #1122).
+- Xếp thứ tự ca Bench trước khi đăng ký đủ ca ([đề xuất](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8140183728), từ #1125).
+- Ngừng cấp bù quyền thì vẫn phải thu quyền khi sửa lời mời nhầm ([đề xuất](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8140222675), từ #1125).

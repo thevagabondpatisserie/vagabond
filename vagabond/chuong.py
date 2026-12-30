@@ -46,7 +46,9 @@ BO_PHAN_TIN = {
 	"Thu ngân": ("Bán hàng, cửa hàng",),
 	"Pha chế": ("Bán hàng, cửa hàng",),
 	"Marketing": ("Marketing", "Bán hàng, cửa hàng"),
+	# Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026). Giữ dòng cũ tới khi bộ phận trên site đổi tên.
 	"Vận hành": ("Bán hàng, cửa hàng", "Kho"),
+	"Quản lý cửa hàng": ("Bán hàng, cửa hàng", "Kho"),
 	"Ban Giám đốc": TAT_CA,
 	"Ban giám đốc": TAT_CA,
 }

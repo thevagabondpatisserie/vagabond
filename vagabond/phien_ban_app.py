@@ -63,7 +63,7 @@ TEP_SO_DOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "so_tay", 
 
 NHOM = ("Sales / Quầy", "Bếp / Kho", "Kế toán / Thu mua", "Marketing")
 # Bộ phận trên tài khoản (Department, bỏ đuôi " - TV") -> nhóm nhận việc.
-# Giám đốc, Vận hành và bộ phận chưa ghi thì thấy việc của mọi nhóm.
+# Giám đốc, Quản lý cửa hàng và bộ phận chưa ghi thì thấy việc của mọi nhóm.
 NHOM_BO_PHAN = {
 	"Pha chế": "Sales / Quầy", "Thu ngân": "Sales / Quầy", "Phục vụ": "Sales / Quầy", "Sales": "Sales / Quầy",
 	"Bếp Pastry": "Bếp / Kho", "Bếp Baker": "Bếp / Kho", "Bếp Lab": "Bếp / Kho", "Sonneto Lab": "Bếp / Kho",

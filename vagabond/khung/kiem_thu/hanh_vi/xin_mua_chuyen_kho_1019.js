@@ -23,7 +23,9 @@ function moi(o) {
     if (!a.filters.name) return Object.keys(o.con || {}).map(k => ({ name: k, vgb_ma_chung: o.con[k] }));
     return a.filters.name[1].map(n => ({ name: n, stock_uom: 'Gram' }));
   };
+  g.location = { href: '' };
   g.api = async (f, a) => {
+    if (f === 'vagabond.mua_vu_dem.nhac_xin') { ghi.nhac = JSON.parse(a.ma); if (o.nhac === 'hong') throw new Error('mất mạng'); return { ds: o.nhac || [] }; }
     if (f === 'frappe.client.insert') {
       if (a.doc.doctype === 'File') { ghi.kem.push([a.doc.attached_to_name, a.doc.content]); return {}; }
       if (o.hongMua && a.doc.material_request_type === 'Purchase' && !ghi.doc++) throw new Error('hỏng');
@@ -34,9 +36,9 @@ function moi(o) {
     if (f === 'frappe.client.submit') { a.doc.docstatus = 1; return a.doc; }
     throw new Error(f);
   };
-  g.SD = { dk: '' }; g.sdLuuNgay = () => 0; g.sdDaLuu = () => 0;
+  g.SD = { dk: '' }; g.sdLuuNgay = () => { ghi.nhap = 1; }; g.sdDaLuu = () => 0;
   vm.createContext(g);
-  vm.runInContext("var KHO_TONG = '" + KT + "';" + MA.match(/var MR_CHUP[^\n]*\nfunction mrChup\([^\n]*\n/)[0] + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function ghiKem', 'async function saveDraft'].map(lay).join('\n'), g);
+  vm.runInContext("var KHO_TONG = '" + KT + "';" + MA.match(/var MR_CHUP[^\n]*\nfunction mrChup\([^\n]*\n/)[0] + ['async function tonKhoTong', 'function monKhoDu', 'function dongChuyen', 'async function hoiChuyenKho', 'async function ghiKem', 'async function muaHoi', 'async function saveDraft'].map(lay).join('\n'), g);
   return g;
 }
 const nhap = (items, x) => Object.assign({ type: 'Purchase', T: { key: 'Purchase' }, set_warehouse: KT, schedule_date: '2026-12-25', bo_phan: 'Bếp giả', items, photos: [] }, x);
@@ -94,5 +96,17 @@ const gon = d => [d.material_request_type, d.docstatus || 0, d.set_from_warehous
   m = moi({ d: nhap([mon('A', 2), mon('B', 5)]), bin: [['A', 2000]], chon: ['__kho', KB], hongMua: 1 });
   await m.saveDraft(1); await m.saveDraft(1);
   assert.deepEqual(m.ghi.gui.map(x => gon(x)[0]), ['Material Transfer', 'Purchase'], 'bấm lại');
+
+  /* v1229 xin bếp làm bánh mùa: số đếm cũ hay đang thừa thì hỏi đếm lại trước; chỉ nhắc, không chặn. */
+  const lam = x => moi(Object.assign({ d: nhap([mon('A', 2)], { type: 'Manufacture' }) }, x));
+  m = lam({ nhac: ['A: còn 40 cái'], chon: ['dem'] }); await m.saveDraft(1);
+  assert.deepEqual([m.ghi.gui.length, m.ghi.nhap, m.location.href, m.ghi.nhac], [0, 1, '/kiem-banh?diem=SALES&dem=1', ['A']], 'đếm lại trước: chưa gửi, giữ nháp, mở tấm đếm');
+  m = lam({ nhac: ['A: còn 40 cái'], chon: [null] }); await m.saveDraft(1);
+  assert.deepEqual([m.ghi.gui.length, m.location.href], [0, ''], 'đóng hộp thì đứng yên');
+  for (const [ten, x] of [['vẫn gửi bếp', { nhac: ['A: còn 40 cái'], chon: ['gui'] }], ['không có gì để nhắc', {}], ['không đọc được số', { nhac: 'hong' }]]) {
+    m = lam(x); await m.saveDraft(1); assert.equal(m.ghi.gui.length, 1, ten);
+  }
+  m = moi({ d: nhap([mon('B', 5)]), nhac: ['B: còn 40 cái'] }); await m.saveDraft(1);
+  assert.equal(m.ghi.nhac, undefined, 'phiếu mua không hỏi');
   console.log('xin_mua_chuyen_kho_1019: đạt');
 })().catch(e => { console.error(e.stack); process.exit(1); });

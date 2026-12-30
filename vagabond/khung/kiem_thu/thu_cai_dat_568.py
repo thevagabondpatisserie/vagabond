@@ -83,13 +83,15 @@ def _truong_tu_them():
 	from vagabond import co_hoi
 	# v1127: ô hệ thống ghi lượt đọc đánh giá Google.
 	from vagabond import danh_gia_google
+	# v1250: đề xuất bài của tuần, trạng thái đọc bình luận mạng xã hội.
+	from vagabond import binh_luan, de_xuat_tuan
 	# v1134: ngày bật máy tự ghi sản xuất, cuối mục Hạch toán kho.
 	from vagabond import may_ghi_sx
 
 	ra = []
 	for m in (o_cai_dat, tai_khoan, hach_toan_kho, minvoice_tep, sepay, qua_tang_hoa_don, tra_truoc_khach, thanh_toan_web,
 			gioi_thieu, don_quay, do_luong_ga, goi_y_mua, quang_cao_meta, meta_don_that, quang_cao_meta_gio, thue_ban_ra, tin_xac_nhan_don, tin_giao_web, hoi_truoc_giao_thuan,
-			bao_cao_sang_meta, co_hoi, danh_gia_google, may_ghi_sx):
+			bao_cao_sang_meta, co_hoi, danh_gia_google, de_xuat_tuan, binh_luan, may_ghi_sx):
 		for f in m.TRUONG_MOI.get("Vagabond Settings", []):
 			ra.append(dict(f))
 	return ra
@@ -187,6 +189,7 @@ def _():
 		"vgb_ban_tru_kho_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_sx_621_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_may_ghi_sx_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_dung_chuyen_quay": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"tk_chi_phi_qua_tang": ("tab_ke_toan", "sec_qua_tang"),
 		# v615: ô tài khoản Giám đốc thu hộ có mục riêng, không lẫn vào mục hàng biếu tặng.
 		"tk_gd_thu_ho": ("tab_ke_toan", "sec_tra_truoc_khach"),
@@ -230,7 +233,7 @@ def _():
 	la("các module khai trường tự thêm", sorted(co),
 		sorted(["o_cai_dat", "tai_khoan", "hach_toan_kho", "minvoice_tep", "sepay", "qua_tang_hoa_don",
 			"tra_truoc_khach", "thanh_toan_web", "gioi_thieu", "don_quay", "do_luong_ga", "goi_y_mua", "quang_cao_meta", "meta_don_that", "quang_cao_meta_gio", "thue_ban_ra",
-			"tin_xac_nhan_don", "tin_giao_web", "hoi_truoc_giao_thuan", "bao_cao_sang_meta", "co_hoi", "danh_gia_google", "may_ghi_sx"]))
+			"tin_xac_nhan_don", "tin_giao_web", "hoi_truoc_giao_thuan", "bao_cao_sang_meta", "co_hoi", "danh_gia_google", "de_xuat_tuan", "binh_luan", "may_ghi_sx"]))
 
 
 @ca("cài đặt v568: mọi nhãn và mô tả là tiếng Việt có dấu, không còn số issue trong nhãn")

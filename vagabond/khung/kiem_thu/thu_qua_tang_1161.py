@@ -188,7 +188,7 @@ def _():
 @ca("v1161 xét đơn: đơn huỷ không có quà, đơn đã giao không thêm quà mới, đơn đang giữ lượt giữ quà dù chương trình hết hạn, hoá đơn trả hàng không nối lượt")
 def _():
 	giu, sql = {}, []
-	db = types.SimpleNamespace(exists=lambda *a: True, sql=lambda *a, **k: sql.append(a) or [])
+	db = types.SimpleNamespace(exists=lambda *a: True, get_value=lambda *a, **k: None, sql=lambda *a, **k: sql.append(a) or [])
 	gia = types.SimpleNamespace(flags=types.SimpleNamespace(), get_all=lambda *a, **k: ["KM1"], db=db)
 	with patch.object(q, "frappe", gia), patch.object(q, "_dang_giu", lambda *a: dict(giu)), patch.object(K, "_doc_ctkm", lambda m: _km()), \
 			patch.object(q, "_hop_le", lambda *a: True):

@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/vagabond/web_order/logo-trang.png">
 <style>
 @font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
-@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype");font-display:swap}
 :root{--bg:#000;--card:#0B0B0B;--cyan:#4FDBF2;--cyan-bright:#8EEAF8;--ink:#1A1A1A;--amber:#DB7E2A;--paper:#fff;
 --fog:rgba(255,255,255,.62);--fog-2:rgba(255,255,255,.52);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.08);
 --qualy:'Qualy Text',-apple-system,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -173,7 +173,7 @@ function ve(d) {
       '<div class="sp"><div class="t"><div>Ảnh chụp giao hàng thành công</div><div>' + e(t.phu) + '</div></div></div></div>';
   } else if (t && t.loai === "hang_xe") {
     h += '<div class="the"><div class="sp"><div class="av">' + e(t.hang.slice(0, 1)) + '</div><div class="t"><div>Tài xế ' + e(t.hang) + '</div>' +
-      '<div>Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.</div></div></div></div>';
+      '<div>' + (t.link ? 'Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.' : 'Tài xế đang mang bánh tới địa chỉ nhận.') + '</div></div></div></div>';
   } else if (t && t.loai === "nguoi") {
     h += '<div class="the">';
     if (t.ban_do) {

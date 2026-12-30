@@ -171,6 +171,9 @@ def khoi_thanh_toan_html(k):
 	elif tt == "da_thu":
 		ra.append('<p class="bn-tt-ok"><b>%s</b> %s · %s</p>' % (_chu("bien_nhan_tt_da_nhan", "Đã nhận tiền"),
 			_e(k.get("da_thu_chu")), _e(k.get("cach_thu"))))
+		qua = k.get("qua") or {}
+		if str(qua.get("link") or "").startswith("https://"):  # v1218: phần quà chờ khách nhận
+			ra.append('<p>%s: %s</p><a class="nut chinh" href="%s">%s</a>' % (_chu("bn1218_qua", "QUÀ CỦA QUÝ KHÁCH"), _e(qua.get("qua")), _e(qua["link"]), _chu("bn1218_nhan", "Nhận quà")))
 	else:
 		if tt == "thieu":
 			ra.append('<p class="bn-tt-thieu">%s %s</p>' % (_chu("bien_nhan_tt_thieu", "Đã nhận một phần, còn thiếu"), _e(k.get("con_chu"))))

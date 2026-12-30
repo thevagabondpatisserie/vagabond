@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-15 22:00:00.000000",
- "modified": "2026-12-10 17:00:00.000000",
+ "modified": "2026-12-30 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "istable": 1,
@@ -22,7 +22,13 @@
   "tu_dong",
   "ma_bai",
   "loi",
-  "goc_bam"
+  "goc_bam",
+  "so_xem",
+  "so_tuong_tac",
+  "so_don",
+  "tien_don",
+  "do_luc",
+  "do_loi"
  ],
  "fields": [
   {
@@ -102,6 +108,42 @@
    "fieldtype": "Data",
    "label": "Dấu nội dung gốc lúc soạn chữ",
    "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_xem",
+   "fieldtype": "Int",
+   "label": "Lượt xem",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_tuong_tac",
+   "fieldtype": "Int",
+   "label": "Lượt tương tác",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_don",
+   "fieldtype": "Int",
+   "label": "Đơn web từ bài",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tien_don",
+   "fieldtype": "Currency",
+   "label": "Tiền bánh của các đơn đó",
+   "read_only": 1
+  },
+  {
+   "fieldname": "do_luc",
+   "fieldtype": "Datetime",
+   "label": "Đọc số lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "do_loi",
+   "fieldtype": "Small Text",
+   "label": "Vì sao chưa đọc được số",
    "read_only": 1
   }
  ]

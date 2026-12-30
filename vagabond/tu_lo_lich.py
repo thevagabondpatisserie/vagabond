@@ -2,8 +2,8 @@
 
 Anh Việt chốt 22/12/2026: nhận ca còn chỗ là vào lịch luôn, nhường ca không ai duyệt, quản lý chỉ xử chỗ
 thiếu. Chỉ người hôm đó không có ca mới nhận được. v1008 (anh Việt 24/12/2026: "đủ 48 giờ thì vẫn tự nhận thêm
-thì có sao đâu"): bỏ mức chặn theo giờ tuần khi người tự nhận; giờ chuẩn tuần chỉ giữ cho máy tự lặp lịch
-(lich_tu_chay). Chưa có người nhận thì ca vẫn là của người cũ; sắp tới giờ mà chưa ai nhận thì
+thì có sao đâu"): bỏ mức chặn theo giờ tuần khi người tự nhận; giờ chuẩn tuần chỉ giữ cho máy đề xuất lịch
+(de_xuat_lich). Chưa có người nhận thì ca vẫn là của người cũ; sắp tới giờ mà chưa ai nhận thì
 báo người phụ trách. Mặc định TẮT, bật theo từng bộ phận ở Cài đặt chấm công. Không đụng cách tính công.
 """
 
@@ -45,7 +45,7 @@ def ly_do_khong_nhan(moi, ds, nghi, toi_da_gio=None):
 	mới truyền; người tự nhận hoặc người phụ trách chọn thì không chặn theo giờ tuần (v1008)."""
 	d = str(cc.ngay(moi["ngay"]))
 	if d in {str(x) for x in nghi or []}:
-		return "Bạn đã được duyệt nghỉ ngày này."
+		return "Bạn đã được duyệt nghỉ hoặc đã báo không làm được ngày này."
 	khac = [r for r in ds if r.get("ma") != moi.get("ma")]
 	if any(str(cc.ngay(r["ngay"])) == d for r in khac):
 		return "Hôm đó bạn đã có ca."
@@ -118,8 +118,13 @@ def so_dung_ca(d, bo_phan, ca, diem):
 
 
 def _nghi(d0, d1, nvs):
+	"""Ngày không xếp, không mời nhận ca: đã duyệt nghỉ, hoặc người đó báo không làm được (v1234)."""
+	from vagabond import de_xuat_lich
 	from vagabond import yeu_cau_ns as yc
-	return yc.nghi_trong(d0, d1, nvs)
+	ra = {k: list(v) for k, v in (yc.nghi_trong(d0, d1, nvs) or {}).items()}
+	for k, v in de_xuat_lich.ban_trong(d0, d1, nvs).items():
+		ra[k] = ra.get(k, []) + v
+	return ra
 
 
 def _dang_mo(r):

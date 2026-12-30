@@ -11,7 +11,7 @@ Bánh mới phải được đưa lên web rồi Marketing thêm ảnh thì khá
 
 **Các bước**
 1. Danh mục sản phẩm: mở món, bấm [[Đưa lên web]]. Máy tạo mã, đồng bộ Pancake.
-2. Nhóm Marketing nhận tin Zalo Bánh mới chờ ảnh trên web.
+2. Từng người Marketing nhận thông báo Bánh mới chờ ảnh trên web.
 3. Marketing mở trình biên tập web, tab Bánh: thêm ảnh, mô tả, bật hiện, rồi Lưu bánh.
 4. Bánh nhiều ảnh trùng: bỏ ảnh trùng rồi Lưu bánh.
 
@@ -248,10 +248,11 @@ Từ khoá: bánh sỉ, đặt sỉ, ngày muốn nhận, phường giao, địa
 
 **Trước đây:** quán chọn ngày ở hàng nút riêng, gõ cả địa chỉ vào một ô.
 **Từ nay (v1188):** hàng ngày, ô phường và chân trang dùng chung với trang đặt bánh.
+**Từ nay (v1248):** trên máy tính, trang dàn hết bề ngang như trang đặt bánh. Màn Đặt hàng có bốn mục: A Ngày muốn nhận, B Chọn bánh (thẻ ảnh bốn cột), C Nơi giao, D Tóm tắt đơn. Điện thoại vẫn một cột, mỗi món một dòng.
 
 **Các bước**
 1. Chạm ngày muốn nhận, có 14 ngày từ ngày sớm nhất. Ngày xa hơn thì chọn ở ô Ngày khác.
-2. Bấm dấu cộng để chọn số bánh.
+2. Bấm dấu cộng hoặc gõ số để chọn bánh. Món có giá theo số lượng: đủ số thì mức giá đang áp dụng sáng lên.
 3. Gõ tên phường ở ô [[Phường giao]], chọn phường, rồi gõ số nhà, tên đường ở ô Địa chỉ chi tiết.
 4. Bấm [[Gửi đơn]].
 
@@ -363,6 +364,29 @@ Từ khoá: lịch tháng, lịch quý, ngày trống, chưa lên bài, lịch �
 **Lưu ý**
 - Ngày trống tính theo bài có giờ hẹn hoặc đã đăng. Bài nháp chưa hẹn giờ không nằm trên lịch.
 - Xem riêng từng thương hiệu: bấm [[The Vagabond]] hoặc [[Sonneto]].
+
+## Bánh mùa còn bán: biết nên đăng món nào
+Từ khoá: bánh nào còn, còn bao nhiêu bánh, nên đăng bài gì, panettone, khúc cây, hộp Tết, bánh thừa, ngưng đăng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, người soạn kế hoạch | Kế hoạch marketing (/ke-hoach-marketing) | [[Soạn bài nháp]] |
+
+Khối Bánh mùa còn bán chỉ hiện khi có mùa đang bán và món đã có số bếp làm.
+
+| Nhãn | Nghĩa |
+|---|---|
+| Nên đăng bài | Đang dự kiến thừa khi hết mùa |
+| Đang bán đều | Đăng được, không gấp |
+| Chờ đếm lại, khoan đăng | Số đếm đã cũ hoặc đang lệch, đợi Sales đếm |
+| Nên ngưng đăng | Hết bánh, web đang tắt, hoặc còn chưa đủ bán một ngày |
+
+**Các bước**
+1. Xem nhãn và số còn bán của từng món.
+2. Bấm [[Soạn bài nháp]]: bài nháp mở sẵn tên món và ngày nhận đặt. Sửa, xin duyệt như mọi bài.
+
+**Lưu ý**
+- Số đi theo lần đếm bánh gần nhất của Sales. Không ghi số còn lại vào bài.
 
 ## Làm việc và ghi khoản chi trong kế hoạch marketing
 Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brief, viết bài, khoản chi, duyệt ngân sách, trả lại
@@ -587,6 +611,27 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 - Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 - Tìm file, giá cũ: chọn loại Bao bì hoặc In ấn, trạng thái [[Đã đặt in]].
 
+## Tin việc Marketing báo qua app, không vào nhóm Zalo
+Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trang chủ, chuông góc trên | Bấm vào thông báo |
+
+Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app.
+
+| Tin | Ai nhận |
+|---|---|
+| Brief thiết kế, kế hoạch, quán sỉ tới hẹn, giảm giá Food App | Đúng người tới lượt |
+| Giám đốc duyệt hoặc trả lại bài đăng | Người gửi bài |
+| Kế toán trả lại đề xuất món mới | Người đề xuất |
+| Bài chờ duyệt, đến giờ đăng tay, bài chưa tự lên, bánh chờ ảnh, món mới đã có mã, tin Zalo cho khách bị dừng, báo cáo ưu đãi và gợi ý quảng cáo Thứ Hai, quảng cáo Meta bị lỗi | Mọi người có quyền Marketing |
+
+**Các bước**
+1. Bật thông báo của app trên điện thoại.
+2. Có thông báo thì chạm vào để mở đúng màn.
+3. Lỡ tắt thông báo thì bấm chuông ở trang chủ để xem lại, tin giữ 14 ngày.
+
 ## Soạn và duyệt bài đăng mạng xã hội
 Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA, Story, lịch đăng, AI soạn chữ, giờ vàng
 
@@ -607,7 +652,6 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Threads dài 519/500 ký tự | Rút gọn chữ Threads tới 500 ký tự |
 | Instagram nhận tối đa 10 ảnh một bài | Bớt ảnh hoặc tắt Instagram |
 | Giờ hẹn đã qua | Chọn giờ mới hoặc Ngay khi duyệt |
 | Zalo OA chưa có tiêu đề bài viết | Gõ tiêu đề ở thẻ Zalo OA |
@@ -628,7 +672,7 @@ Từ khoá: đăng tay, chép và mở app, đã đăng, chờ đăng tay, đế
 |---|---|---|
 | Marketing | Bài đăng mạng xã hội | [[📋 Chép và mở app]] |
 
-Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA. Bài hẹn giờ thì tới giờ nhóm Zalo Marketing nhận tin Đến giờ đăng tay bài đăng.
+Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA. Bài hẹn giờ thì tới giờ từng người Marketing nhận thông báo Đến giờ đăng tay bài đăng.
 
 **Các bước**
 1. Mở bài có chữ Chờ đăng tay (trên lịch, hoặc chạm dòng "kênh chờ đăng tay" đầu màn).
@@ -653,7 +697,7 @@ Trước đây mọi kênh đăng tay. Từ nay kênh đã nối thì hệ thố
 **Các bước**
 1. Soạn, duyệt bài như cũ. Bảng Kiểm ghi kênh nào hệ thống tự đăng, kênh nào đăng tay.
 2. Tới giờ, kênh hiện Hệ thống đang đăng, xong thì Đã đăng kèm Xem bài. Màn tự cập nhật.
-3. Kênh lỗi: chữ đỏ ghi lý do, kênh chuyển Chờ đăng tay. Bấm nút Thử lại (mở kênh kiểm trước, chưa có bài mới bấm) hoặc đăng tay như cũ. Nhóm Zalo Marketing nhận tin Bài chưa tự lên.
+3. Kênh lỗi: chữ đỏ ghi lý do, kênh chuyển Chờ đăng tay. Bấm nút Thử lại (mở kênh kiểm trước, chưa có bài mới bấm) hoặc đăng tay như cũ. Từng người Marketing nhận thông báo Bài chưa tự lên.
 4. Xem kênh nào đang nối: bấm biểu tượng bánh răng góc trên màn lịch, mục Kết nối kênh.
 
 **Lưu ý**
@@ -671,7 +715,7 @@ Từ khoá: Zalo OA, Media is being processed, mã -214, bài chưa tự lên, �
 Zalo cần thời gian xử lý ảnh của Bài viết OA (Zalo trả câu "Media is being processed"). Đây không phải Zalo từ chối bài.
 
 **Các bước**
-1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không nhắn nhóm Marketing.
+1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không báo Marketing.
 2. Hết 5 phút mà Zalo vẫn đang xử lý: hệ thống đọc danh sách bài trên trang OA, thấy bài vừa lên thì vẫn ghi Đã đăng.
 3. Không thấy bài: chữ đỏ ghi "Zalo OA vẫn đang xử lý ảnh". Mở trang Zalo OA kiểm, đã có bài thì bấm [[Đã đăng]], chưa có thì bấm Thử lại.
 
@@ -788,16 +832,16 @@ Từ khoá: CTA, chân bài, footer, lời mời đặt bánh, đặt trước 4
 |---|---|---|
 | Marketing | Bài đăng, thẻ Chân bài (CTA) dưới Nội dung gốc | [[Thêm]] |
 
-Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ mọi kênh, bỏ tích là gỡ ra.
+Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ các kênh trừ Threads, bỏ tích là gỡ ra.
 
 **Các bước**
 1. Chọn Chủ đề cho bài: các câu chân bài mẫu của chủ đề hiện sẵn.
-2. Tích câu cần dùng. Chữ của Facebook, Instagram, Threads, Zalo OA có ngay câu đó ở cuối.
+2. Tích câu cần dùng. Chữ của Facebook, Instagram, Zalo OA có ngay câu đó ở cuối.
 3. Cần câu khác: gõ vào ô Thêm câu chân bài khác rồi bấm [[Thêm]]. Muốn bài sau dùng lại thì bấm Lưu thành mẫu của chủ đề.
 
 **Lưu ý**
 - AI soạn chữ cũng tự gắn chân bài đã tích, không viết lặp lời mời đặt bánh.
-- Threads chỉ 500 ký tự: chân bài dài thì bảng Kiểm báo đỏ, bỏ bớt câu cho kênh đó.
+- Threads không gắn chân bài: xem mục Bài Threads viết riêng, gọn trong một bài.
 
 ## Chữ đậm, nghiêng và biểu tượng trong chữ đăng
 Từ khoá: chữ đậm, chữ nghiêng, YayText, ký tự đặc biệt, biểu tượng, emoji
@@ -877,6 +921,60 @@ Trước đây chưa ưng chữ AI thì chỉ có nút Soạn lại (thay hết 
 - Mỗi lần sửa hay gợi ý câu mở tính một lượt AI.
 - Giọng The Vagabond và Sonneto lưu riêng; chỉ Marketing và giám đốc sửa được.
 
+## Bài Threads viết riêng, gọn trong một bài
+Từ khoá: Threads, viết riêng Threads, 500 ký tự, một ý, không chân bài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng, xem trước Threads | [[Duyệt]] |
+
+AI viết Threads riêng: một ý, giọng trò chuyện, dưới 500 ký tự, không địa chỉ, không chân bài. Không còn chép bài Facebook sang rồi cắt khúc.
+
+**Các bước**
+1. Bấm AI soạn chữ như cũ, đọc chữ Threads ở phần xem trước.
+2. Muốn bài dài thì ghi vào ô Muốn AI viết thế nào, hoặc tự gõ thêm.
+
+**Lưu ý**
+- Người soạn tự viết dài hơn 500 ký tự thì hệ thống vẫn tách thành chuỗi bài nối tiếp.
+- Bản 1240.
+
+## Xem số của từng bài đăng, bài nào ra đơn
+Từ khoá: lượt xem, tương tác, đơn web từ bài đăng, đo bài đăng, hiệu quả bài đăng, link đo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Bài đăng mạng xã hội, mở một bài đã đăng | Không cần bấm |
+
+Mỗi sáng hệ thống đọc lượt xem, tương tác của bài đăng trong 30 ngày và đếm đơn web đến từ đúng bài đó.
+
+**Các bước**
+1. Mở bài đã đăng, xem dòng chữ đậm dưới tên từng kênh.
+
+**Lưu ý**
+- Link trang đặt bánh trong bài Facebook, Threads, Google được hệ thống gắn dấu riêng lúc đăng, không cần làm gì thêm. Link trong bài Instagram và Zalo OA không bấm được nên không đếm đơn.
+- Bài đăng tay ngoài app thì không có lượt xem.
+- Dòng màu nâu nói kênh nào chưa cấp quyền đọc số và ai gỡ.
+- Bản 1240.
+
+## Tuần này nên đăng gì
+Từ khoá: đề xuất bài đăng, tuần này đăng gì, bánh mùa chưa có bài, ý tưởng bài đăng, lịch tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống chọn tối đa ba bánh mùa còn bán mà lâu chưa có bài, kèm lý do và giờ đăng gợi ý.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Tuần này nên đăng ở đầu màn.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Cả phòng chung một bài nháp: người sau thấy nút [[Mở bài]].
+- Không tự đăng gì. Không có bánh mùa đang bán thì khối này chỉ còn câu về kênh.
+- Chưa đủ 5 bài có số ở mỗi kênh thì hệ thống nói thẳng là chưa kết luận được kênh nào hơn.
+- Bản 1240.
+
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời
 
@@ -893,7 +991,7 @@ Trước đây chữ Threads quá 500 ký tự bị chặn đỏ, phải rút g�
 
 **Lưu ý**
 - Tối đa 4.000 ký tự và 10 phần. Quá thì bảng Kiểm chặn đỏ.
-- Phần đầu đã lên mà phần sau chưa lên: kênh vẫn Đã đăng kèm ghi chú vàng ghi phần nào chưa lên, nhóm Zalo Marketing nhận tin Bài mới lên một phần. Mở Threads, trả lời bài vừa lên bằng phần còn thiếu.
+- Phần đầu đã lên mà phần sau chưa lên: kênh vẫn Đã đăng kèm ghi chú vàng ghi phần nào chưa lên, từng người Marketing nhận thông báo Bài mới lên một phần. Mở Threads, trả lời bài vừa lên bằng phần còn thiếu.
 - Token Threads cần thêm quyền threads_manage_replies (quản trị hệ thống tạo lại token ở Cài đặt lõi và API). Chưa có quyền thì chỉ phần đầu tự lên.
 
 ## Đăng bài kênh Sonneto trên cùng màn Bài đăng
@@ -971,7 +1069,7 @@ Marketing vẫn tự duyệt được. Khi muốn giám đốc xem trước, b�
 1. Marketing: soạn xong bấm [[👔 Gửi giám đốc duyệt]]. Bản thảo chưa có ảnh, chưa có giờ vẫn gửi được.
 2. Giám đốc: mở Việc cần làm, chạm bài. Sửa chữ trực tiếp nếu cần.
 3. Giám đốc chọn: ✓ Đồng ý nội dung (bài về Nháp để Marketing thêm ảnh, giờ), Duyệt (bài đủ điều kiện thì đăng hoặc hẹn giờ luôn), hoặc ↩ Trả lại kèm góp ý.
-4. Nhóm Zalo Marketing nhận tin Giám đốc duyệt hoặc trả lại bài đăng. Bài bị trả lại hiện góp ý ở đầu bài và trong Việc cần làm của Marketing.
+4. Người gửi bài nhận thông báo Giám đốc duyệt hoặc trả lại bài đăng. Bài bị trả lại hiện góp ý ở đầu bài và trong Việc cần làm của Marketing.
 
 **Lưu ý**
 - Marketing tự duyệt bài đang chờ giám đốc thì bài thôi chờ, không có tin báo.
@@ -992,7 +1090,7 @@ Chữ các kênh soạn theo ô Nội dung gốc. Sửa ô gốc sau đó thì c
 
 **Người gửi bài thấy gì**
 - Đầu bài có dải "✏️ Giám đốc đã sửa bài khi duyệt": ai sửa, phần nào, lúc nào; chạm "Xem nội dung gốc lúc gửi duyệt" để so. Dải còn sau khi duyệt, mất khi gửi duyệt lượt mới.
-- Tin Zalo nhóm Marketing về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
+- Thông báo cho người gửi bài về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
 
 ## Dải chip trạng thái đầu màn Bài đăng
 Từ khoá: chưa hẹn giờ, chờ duyệt, chờ đăng tay, đã hẹn giờ, đã đăng, nháp, lọc bài, đếm bài

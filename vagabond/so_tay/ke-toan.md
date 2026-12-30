@@ -980,6 +980,30 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
+## Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Từ khoá: máy soạn sẵn, duyệt cả loạt, lô chi LC, thẻ Visa MB, Zalo Ads, số hoá đơn, phiếu thu nháp, tin 08:00
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Duyệt N khoản máy soạn sẵn]] |
+
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, bấm [[Duyệt N khoản máy soạn sẵn]]. Mỗi dòng ghi rõ máy sẽ làm gì.
+2. Bấm [[Duyệt N khoản]], xác nhận. Kết quả hiện trên từng dòng, khoản chưa ghi có lý do.
+
+Máy làm giúp:
+- Lô chi MB, hồ sơ APP: ghi nhận đã thanh toán khi giám đốc đã duyệt và có uỷ nhiệm chi. Hồ sơ chờ duyệt giữ nguyên, duyệt xong bấm lại.
+- Thẻ Visa MB, trừ quảng cáo Meta: ghi Nợ tài khoản mọi lần trước của đơn vị đó, Có ngân hàng. Đơn vị mới: phần mềm ghi 6417, còn lại ghi 3311 chờ hoá đơn. Sai tài khoản thì lập bút toán tay ở khoản đó.
+- Lãi tiền gửi: Có 515.
+- Khách ghi đúng số hoá đơn, đúng số còn nợ: lập phiếu thu nháp. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ, tab Tiền đã về.
+
+Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền khách đặt trước trong 14 ngày.
+
+**Vì sao không thấy**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Các lần trước ghi vào nhiều tài khoản | Lập bút toán, chọn tài khoản |
+| Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
+
 ## Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
 Từ khoá: trả nợ thẻ, thẻ tín dụng Shinhan, tự trừ ngày 10, 3411, dư nợ thẻ, đến hạn thanh toán
 
@@ -1341,17 +1365,17 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 - Ghi sổ tay, kéo đơn sang ngày khác, huỷ ghi sổ: liên hệ kế toán trưởng.
 
 ## Đơn hôm trước máy tự ghi sổ
-Từ khoá: đơn hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
+Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán | Đơn còn treo (/don-con-treo) | Không cần bấm |
 
-Đơn của Sales hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
+Đơn của Sales và bill tại quầy hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
 
 **Kế toán thấy gì**
 - 22:00 nhóm Zalo Kế toán nhận một dòng: máy đã chuyển mấy đơn, tổng bao nhiêu tiền. Chỉ để biết.
-- Ngày bán gốc vẫn được giữ trên hoá đơn. Kiểm bánh và Kiểm kho đếm theo ngày bán gốc.
+- Ngày bán gốc vẫn được giữ trên hoá đơn. Kiểm bánh, Kiểm kho và tiền mặt nộp quỹ của quầy tính theo ngày bán gốc.
 
 **Máy để lại cho người xem**
 | Đơn | Việc cần làm |
@@ -1359,7 +1383,7 @@ Từ khoá: đơn hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm na
 | Chưa thấy tiền, chưa đủ tiền, hàng tặng chờ duyệt | Gỡ theo lý do ở màn Đơn còn treo. Đủ điều kiện thì lượt sau máy tự làm |
 | Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Mở đơn xem lỗi rồi xử |
 | Bán năm 2026, sang 2027 còn nháp | Kế toán xem thuế suất 8% hay 10% trước khi ghi sổ |
-| Bill tại quầy của ngày cũ | Kế toán chuyển ngày như trước |
+| Bill cà thẻ thiếu mã, bill chuyển khoản chưa thấy đủ tiền | Điền mã hoặc dò tiền về. Đủ rồi thì lượt sau máy tự làm |
 
 **Lưu ý**
 - Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.
@@ -1495,6 +1519,33 @@ Sales lập phiếu hoàn tiền. Kế toán chuyển khoản trả khách từ 
 - Phiếu chỉ khép được khi có tệp UNC; dòng sao kê SePay không thay được UNC.
 - Ghi sổ rồi không sửa được: liên hệ kế toán trưởng.
 - Có hoàn hay không, hoàn bao nhiêu: việc này do giám đốc quyết.
+
+## Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Từ khoá: soát hoàn tiền, nên chi, cần xem, bằng chứng chat, đoạn chat khách, chọn nhầm nút, hoàn trùng, tài khoản khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hoàn tiền (/hoan-tien) | [[Xem đoạn chat]] |
+
+Phiếu Chờ chi có khung soát ngay đầu phiếu và nhãn trên danh sách: Nên chi hoặc Cần xem. Hệ thống chỉ nhắc, không tự chi và không chặn.
+
+**Các bước**
+1. Mở Hoàn tiền, lọc chip [[Chờ chi]], mở phiếu.
+2. Đọc năm dòng: Tiền khách đã trả, Loại phiếu, Khách nhắn trong chat, Tài khoản nhận, Hoàn trùng.
+3. Bấm [[Xem đoạn chat]] để đọc đúng đoạn khách xin hoàn. Khách gửi ảnh tài khoản thì mở ảnh, so với số trên phiếu.
+4. Nên chi thì làm tiếp như cũ. Cần xem thì xử dòng được nêu trước khi chuyển tiền.
+
+**Gặp thì làm gì**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Chọn nhầm nút, đây là tiền dư | Từ chối phiếu, Sales lập lại bằng Chuyển lại tiền dư, nếu không doanh thu bị giảm sai |
+| Chưa có chat của khách | Đơn quầy hoặc khách gọi điện: hỏi Sales, xem ảnh đính kèm rồi tự quyết |
+| Tài khoản khác số khách nhắn | Hỏi lại khách qua Sales, chưa chi |
+
+**Lưu ý**
+- Phiếu lập từ bản này trở đi có thêm ảnh đoạn chat do hệ thống đính.
+- Chat Zalo riêng của nhân viên không được đọc và không chép vào phiếu.
+- Tiền quẹt thẻ, OnePay chỉ thấy khi báo cáo của ngân hàng đã về.
 
 ## Khách chuyển tiền trả trước vào tài khoản Giám đốc: chọn tài khoản và ghi sổ
 Từ khoá: Giám đốc thu hộ, tài khoản cá nhân Giám đốc, phải thu Giám đốc, 1388, nạp trả trước, chưa khai tài khoản, prepayment
@@ -2236,6 +2287,22 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Tiền ra chưa lên sao kê thì đợi sao kê về rồi tải lại.
 - Tiền đã ra mà thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", đủ thì tự mất.
 - Tải hôm sau vẫn được: ngày chi theo ngày tạo lệnh trên bảng MB, không có bảng thì theo ngày sao kê.
+
+## Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+Từ khoá: ghi nhận lâu, chờ lâu, đang ghi nhận hồ sơ, dừng giữa chừng, mất mạng, đóng nhầm, ghi hai lần, lô chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Ghi nhận các dòng đã khớp]] |
+
+Hệ thống ghi từng hồ sơ một, màn hiện "Đang ghi nhận hồ sơ 3/20" cho tới khi xong cả lô rồi báo kết quả.
+
+**Các bước**
+1. Bấm [[Ghi nhận các dòng đã khớp]], bấm [[Ghi nhận]], để màn mở tới khi hiện bảng kết quả.
+2. Hiện "Dừng giữa chừng", hay lỡ đóng màn: mở lại lô, bấm [[Ghi nhận các dòng đã khớp]] để làm tiếp.
+
+**Lưu ý**
+- Hồ sơ đã ghi vẫn giữ nguyên, bấm lại không ghi lần hai.
 
 ## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng

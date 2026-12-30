@@ -288,8 +288,11 @@ def hoi(cau_hoi=None, man=None):
 	return tra_cuu(str(cau_hoi or "").strip()[:DAI_CAU_HOI], man, bat_dau)
 
 
-def tra_cuu(cau_hoi, man=None, bat_dau=None, kenh="App"):
-	"""Phần trả lời dùng chung cho app (hoi) và bot Zalo (zalo_tro_ly). Nơi gọi tự kiểm quyền người hỏi."""
+def tra_cuu(cau_hoi, man=None, bat_dau=None, kenh="App", rieng=0):
+	"""Phần trả lời dùng chung cho app (hoi) và bot Zalo (zalo_tro_ly). Nơi gọi tự kiểm quyền người hỏi.
+
+	rieng=1: câu lấy từ chat riêng (zalo_gd). Vẫn ghi một dòng để tính hạn mức, nhưng không ghi câu hỏi, câu trả lời
+	hay tên mục, vì nhiều vai đọc được nhật ký này (Codex #1243)."""
 	bat_dau = time.monotonic() if bat_dau is None else bat_dau
 	if not cau_hoi:
 		frappe.throw("Vui lòng nhập câu hỏi.")
@@ -315,7 +318,7 @@ def tra_cuu(cau_hoi, man=None, bat_dau=None, kenh="App"):
 	linh_vuc = chon["linh_vuc"] or A.linh_vuc_theo_chu(cau_hoi)
 
 	def xong(loai, tra_loi, nguon=(), mo_hinh=""):
-		ma = _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai, kenh)
+		ma = _ghi_nhat_ky("", "", "", [], mo_hinh, loai, kenh) if rieng else _ghi_nhat_ky(cau_hoi, tra_loi, man, nguon, mo_hinh, loai, kenh)
 		return {"tra_loi": tra_loi, "nhat_ky": ma, "nguon": list(nguon), "loai": loai}
 
 	if not chon["muc"]:

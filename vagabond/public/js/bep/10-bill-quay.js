@@ -95,7 +95,7 @@ async function posInBill(d) {
   var pmW = pmCan ? inMoCuaSoNeuCan('phieu_mon') : null;
   if (pmW === 'chan') { pmCan = false; pmW = null; }
   if (!d.tam_tinh && !d.huy && d.name && !d.xhd_url) {
-    try { var lk0 = await api('vagabond.ban_hang.pos_link_xhd', { name: d.name }); d.xhd_url = (lk0 && lk0.url) || ''; } catch (e0) { }
+    try { var lk0 = await api('vagabond.ban_hang.pos_link_xhd', { name: d.name }); d.xhd_url = (lk0 && lk0.url) || ''; d.quaQr = (lk0 && lk0.qua) || null; } catch (e0) { }
   }
   /* Diem thanh vien va ten thu ngan. Duong chot bill da co san trong d,
      duong IN LAI thi phai hoi may chu - va phai hoi that, vi ten thu ngan
@@ -169,6 +169,11 @@ async function posInBill(d) {
     /* Xin link that bai (mat mang toi may chu) thi bill ra khong co ma nao.
        Truoc day im lang; nay bao thu ngan de xin link o chi tiet bill. */
     toast('Chưa lấy được link xuất hoá đơn nên bill không có mã QR. Mở chi tiết bill, bấm "Tạo link điền thông tin xuất hoá đơn".', 6000);
+  }
+  /* v1218 Le Petit Cadeau: bill đủ điều kiện có thêm mã QR quà. Không vẽ được mã thì bỏ khối quà, bill vẫn in. */
+  if (d.quaQr && d.quaQr.link && !d.tam_tinh && !d.huy) {
+    var anhQua = await inQrAnh(d.quaQr.link);
+    if (anhQua) qrKhoi += '<div class="qr"><img src="' + anhQua + '"><div><b>Quà của Quý khách: ' + h(d.quaQr.qua) + '</b><br>Quét mã để nhận quà, đến hết ' + h(d.quaQr.han) + '.<br>Dùng cho lần mua sau.</div></div>';
   }
   /* MOT lenh in ra MOT lien (anh Viet 10/08/2026). Truoc day in lien
      nhau hai lien roi bat nhan vien cam keo cat giua - khong thong minh.
@@ -295,8 +300,8 @@ async function posInTamTinh() {
       'khi bấm Thu tiền, phiếu tạm tính chưa trừ. Bấm Bỏ ở khối điểm nếu muốn in tạm tính trước.', 6000);
   }
   var giamTay = posSoTien(posDon.giam);
-  var tong = posDon.mon.reduce(function (t, m) { return t + (m.combo_tien != null ? m.combo_tien : m.qty * m.rate); }, 0);
   await posTinhKm();
+  var tong = posDon.mon.reduce(function (t, m) { return t + (m.combo_tien != null ? m.combo_tien : m.qty * m.rate); }, 0);
   var giam = giamTay + ((posDon.kmKq && posDon.kmKq.tong_giam) || 0);
   var thu = Math.max(0, tong - giam);
   var ok = await confirmSheet('In phiếu tạm tính ' + money(thu) + ' đ',
