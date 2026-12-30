@@ -1349,15 +1349,17 @@ async function scrAccount() {
   if (tepAnh) tepAnh.onchange = function () { var f = tepAnh.files && tepAnh.files[0]; tepAnh.value = ''; if (f) acDoiAnh(f); };
   acTaiAnh();
   var o = document.getElementById('acOut');
-  if (o) o.onclick = async function () {
-    if (!await confirmSheet('Đăng xuất khỏi app?', 'Bạn sẽ phải nhập lại tài khoản và mật khẩu.', 'Đăng xuất')) return;
-    busy(1);
-    var hdo = { 'Accept': 'application/json' };
-    try { if (window.frappe && frappe.csrf_token) hdo['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
-    try { await fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' }); } catch (e) { }
-    try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
-    clearFresh(); hardNav();
-  };
+  if (o) o.onclick = acDangXuat;
+}
+/* Dùng chung cho màn Tài khoản và màn khoá app khi chưa bật thông báo. */
+async function acDangXuat() {
+  if (!await confirmSheet('Đăng xuất khỏi app?', 'Bạn sẽ phải nhập lại tài khoản và mật khẩu.', 'Đăng xuất')) return;
+  busy(1);
+  var hdo = { 'Accept': 'application/json' };
+  try { if (window.frappe && frappe.csrf_token) hdo['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
+  try { await fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' }); } catch (e) { }
+  try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
+  clearFresh(); hardNav();
 }
 
 function acAnhVe(url) {

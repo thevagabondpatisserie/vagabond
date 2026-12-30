@@ -42,6 +42,26 @@ def _ai():
 	la("tăng ca cấp 1, cấp 2, không ai phụ trách", (n(loai="tang_ca"), n(loai="tang_ca", trang_thai=yc.CHO_CAP_2), n(loai="tang_ca", bo_phan="QUAY")), ({"bep@x.test"}, KT, KT))
 
 
+@ca("v1231 đơn phần ai người đó duyệt (anh Việt 30/12/2026: đơn Bếp Pastry là của bếp trưởng): Kế toán không bị tính đơn đã có người phụ trách; đơn của chính người phụ trách sang người phụ trách còn lại; giám đốc không bị tính tăng ca")
+def _phan():
+	from types import SimpleNamespace as N
+	hai = {"bo_phan": {"BEP": {"phu_trach": ["bep@x.test", "bep2@x.test"]}, "QUAY": {"phu_trach": []}}, "diem": [], "quyen": {}}
+
+	class D(dict):
+		__getattr__ = dict.get
+	ds = [D(_r("A")), D(_r("B", loai="tang_ca", nguoi_gui="bep@x.test")), D(_r("C", bo_phan="QUAY")), D(_r("E", bo_phan="QUAY", loai="tang_ca")), D(_r("F", trang_thai=yc.CHO_CAP_2))]
+	con = lambda *a, **k: [u for u in k["filters"]["name"][1]]
+	with mock.patch.object(nd.cc, "_cd", lambda: hai), mock.patch.object(nd, "_bo_nguoi", lambda: (GD, KT | GD)), \
+			mock.patch.object(nd.frappe, "get_all", con, create=True), mock.patch.object(nd, "_dang_cho", lambda *a, **k: ds):
+		la("từng người", {u: sorted(nd.phan_cua(u, v)) for u, v in (("bep@x.test", {"Employee"}), ("bep2@x.test", {"Employee"}), ("kt@x.test", yc.VAI_KE_TOAN), ("gd@x.test", {"Giám đốc"}))},
+			{"bep@x.test": ["A"], "bep2@x.test": ["A", "B"], "kt@x.test": ["E", "F"], "gd@x.test": ["C", "F"]})
+		with mock.patch.object(yc, "_la_phu_trach", lambda r, pv: True), mock.patch.object(yc.cc, "_vai", lambda *a: set(yc.VAI_KE_TOAN)), \
+				mock.patch.object(yc, "_pham_vi_duyet", lambda: (True, True)), mock.patch.object(yc.frappe, "session", N(user="kt@x.test"), create=True):
+			la("số đếm trên ô duyệt cùng nguồn", yc.dem_cho_duyet(), 2)
+	bam = lambda tt: yc._da_bam([D(_r("F", trang_thai=tt, nguoi_duyet_1="bep@x.test"))], "bep@x.test")
+	la("đã duyệt cấp 1: còn chờ cấp 2 thì hết phần mình, xong thì còn xem lại được", [bam(t) for t in (yc.CHO_CAP_2, yc.DA_DUYET, yc.TU_CHOI)], [set(), {"F"}, {"F"}])
+
+
 @ca("v1196 nhịp nhắc: có đơn là nhắc, 3 giờ một lần, đúng lúc quá 24 giờ thì nhắc, sau đó mỗi giờ; đêm không rung")
 def _nhip():
 	t = lambda nhac, bg: nd.toi_nhac(_r(nhac=nhac), L(bg))

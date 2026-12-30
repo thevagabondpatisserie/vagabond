@@ -521,7 +521,7 @@ Từ khoá: thông báo, notification, push, web push, rung, báo phiếu chờ 
 
 Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức vụ.
 
-Còn thiếu quyền thì mở app là hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì 15 phút sau hoặc lần mở app sau hộp hiện lại, không chen vào lúc đang gõ hay đang bấm việc, tới khi bật đủ. Máy tính chỉ hỏi thông báo. Rời app quá một phút rồi quay lại cũng nhắc. Còn tắt mục đồng ý chấm công thì hộp nhắc luôn mục đó. Wifi không cần cho phép.
+Còn thiếu quyền thì mở app là hiện hộp Bật quyền cho điện thoại này: bấm [[Cho phép]], điện thoại hỏi thông báo rồi hỏi vị trí. Bấm [[Để sau]] thì 15 phút sau hoặc lần mở app sau hộp hiện lại, không chen vào lúc đang gõ hay đang bấm việc, tới khi bật đủ. Máy tính chỉ hỏi thông báo, không bị khoá. Rời app quá một phút rồi quay lại cũng nhắc. Còn tắt mục đồng ý chấm công thì hộp nhắc luôn mục đó. Wifi không cần cho phép.
 
 **Các bước**
 1. iPhone: thêm app ra màn hình chính trước (mục Mở app trên điện thoại), rồi mở app từ biểu tượng đó.
@@ -535,6 +535,35 @@ Còn thiếu quyền thì mở app là hiện hộp Bật quyền cho điện th
 | Trình duyệt đang chặn thông báo của trang này | Vào cài đặt của trình duyệt, mục Thông báo của trang, bật lại. Trình duyệt không hỏi lần hai |
 | Phải thêm app ra màn hình chính trước đã. | Làm bước 1 |
 | Trình duyệt này không có Web Push. | Dùng Safari trên iPhone hoặc Chrome trên Android |
+
+## Điện thoại chưa bật thông báo thì app bị khoá
+Từ khoá: bật thông báo để dùng app, app bị khoá, không vào được app, khoá app, mở khoá app, chưa bật thông báo, vào ca ra ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên dùng điện thoại | Bật thông báo để dùng app | [[Bật thông báo]], [[Vào ca, Ra ca]] |
+| Kế toán, giám đốc bật hoặc tắt | Cài đặt chấm công, nhóm Chấm công, Cách kiểm khi chấm | Công tắc Chưa bật thông báo thì khoá app, [[Xong mục này]] |
+
+**Các bước trên iPhone**
+1. Mở app bằng Safari, bấm nút Chia sẻ. Không thấy thì bấm dấu ba chấm trước. Đang dùng Chrome thì nút Chia sẻ nằm cạnh địa chỉ trang.
+2. Chọn Thêm vào MH chính, bấm Thêm.
+3. Mở app từ biểu tượng mới trên màn hình chính.
+4. Bấm [[Bật thông báo]], iPhone hỏi thì chọn Cho phép. App mở ngay.
+
+**Các bước trên Android**
+1. Bấm [[Bật thông báo]].
+2. Điện thoại hỏi thì chọn Cho phép. App mở ngay.
+
+**Vì sao bị chặn**
+| Màn hiện | Cách gỡ |
+|---|---|
+| Các bước mở quyền và nút [[Kiểm tra lại]] | Trước đó đã chọn Không cho phép. Mở quyền thông báo trong cài đặt điện thoại theo đúng các bước trên màn, quay lại bấm [[Kiểm tra lại]] |
+| Mở trang này bằng Safari | Đang mở trong Zalo hoặc Facebook. Bấm dấu ba chấm, chọn Mở bằng Safari |
+
+**Lưu ý**
+- Đang bị khoá vẫn chấm công được: bấm [[Vào ca, Ra ca]].
+- Máy tính, iPhone dưới iOS 16.4 và trình duyệt không nhận được thông báo thì không bị khoá.
+- Đã bật ở app trên màn hình chính rồi thì mở link từ Zalo bằng Safari không bị khoá.
 
 ## Nhận tin việc qua Zalo riêng
 Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, link nối Zalo, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo

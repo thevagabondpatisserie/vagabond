@@ -1946,8 +1946,8 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
    thêm app ra màn hình chính thì im lặng luôn. Nay trang chủ mở một hộp nói rõ còn thiếu quyền nào; bấm
    Cho phép thì điện thoại hỏi lần lượt. Wifi không cần quyền của điện thoại.
    v1059 (anh Việt 25/12/2026 "nhắc liên tục cho đến khi phải bật thông báo"): lần nào mở app cũng nhắc, đang mở thì
-   cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Không khoá app: máy không bật được
-   vẫn chấm công, bán hàng bình thường.
+   cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Từ v1231 điện thoại chưa bật thì khoá app
+   (qdPhaiKhoa bên dưới), máy tính vẫn chỉ nhắc.
    v1101 (anh Việt 27/12/2026 "hiển thị liên tục cho đến khi nào các bạn đồng ý mỗi khi vào app"): hộp này nhắc thêm
    các mục đồng ý chấm công đang tắt. Trước đó ai tắt mục ghi vị trí thì chính hộp này cũng thôi hỏi vị trí, nên
    người cần nhắc nhất lại không bao giờ được nhắc. Quay lại app sau một phút cũng tính là một lần vào app. */
@@ -1993,9 +1993,10 @@ function qdLuu(k, v) { try { if (v == null) return localStorage.getItem(k) || ''
 function qdLaDienThoai() { return Math.min(screen.width, screen.height) <= 500 && /iPhone|Android/i.test(navigator.userAgent || ''); }
 /* t: kết quả thong_bao.tinh_hinh, không có thì chỉ đọc quyền của máy. */
 async function qdDocMay(t) {
-  var ua = navigator.userAgent || '', hoiVt = t && t.hoi_vi_tri;
+  var ua = navigator.userAgent || '', hoiVt = t && t.hoi_vi_tri, ban = ua.match(/iPhone OS (\d+)_(\d+)/);
   var m = { dy: (t && t.dong_y_tat) || [], dien_thoai: qdLaDienThoai(), ios: /iPhone/i.test(ua), da_cai: pwaDaCaiRaManHinh(),
-    co_day: 'Notification' in window && 'PushManager' in window && !!navigator.serviceWorker, tb: 'Notification' in window ? Notification.permission : '', vt: '', hoi_vt: +hoiVt ? 1 : 0 };
+    co_day: 'Notification' in window && 'PushManager' in window && !!navigator.serviceWorker, tb: 'Notification' in window ? Notification.permission : '', vt: '', hoi_vt: +hoiVt ? 1 : 0,
+    ios_cu: ban && (+ban[1] < 16 || (+ban[1] === 16 && +ban[2] < 4)) ? 1 : 0, bat_khoa: t && +t.khoa_app ? 1 : 0, co_iphone: t && +t.may_iphone ? 1 : 0 };
   try { m.vt = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { }
   /* iPhone hỏi vị trí lại theo từng lần mở app nên vẫn báo prompt sau khi đã cho phép: nhớ lần đã cho. */
   if (m.vt === 'prompt' && qdLuu('vgb_qd_vt')) m.vt = 'granted';
@@ -2052,7 +2053,7 @@ function qdVe(m, thieu, k) {
   };
   return k;
 }
-function qdBan() { return document.querySelector('.sh') || document.querySelector('[data-ccdyok]') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
+function qdBan() { return document.getElementById('qdKhoa') || document.querySelector('.sh') || document.querySelector('[data-ccdyok]') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
 async function qdNhac() {
   /* Đang gõ, đang bấm việc, đang đọc lời đồng ý hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
   var ban = qdBan;
@@ -2081,8 +2082,9 @@ function qdDangGo() { var a = document.activeElement; return !!(a && /^(INPUT|TE
 function qdGan() {
   if (qdGan.roi) return;
   qdGan.roi = 1;
+  qdKhoaDo().catch(function () { });
   qdHenNhac();
-  document.addEventListener('visibilitychange', function () { qdRaVao(document.hidden, Date.now()); if (!document.hidden) qdHenNhac(); });
+  document.addEventListener('visibilitychange', function () { qdRaVao(document.hidden, Date.now()); if (!document.hidden) { qdKhoaDo().catch(function () { }); qdHenNhac(); } });
   ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (s) { document.addEventListener(s, function () { QD_CHAM = Date.now(); }, { capture: true, passive: true }); });
   setInterval(function () { if (!document.hidden) qdHenNhac(); }, 20000);
 }
@@ -2096,6 +2098,126 @@ function qdRaVao(an, luc) {
 function qdHenNhac() {
   clearTimeout(qdHenNhac.hen);
   qdHenNhac.hen = setTimeout(function () { qdNhac().catch(function () { }).then(dyNhac).catch(function () { }); }, 1200);
+}
+
+/* ===== v1231: khoá app khi điện thoại chưa bật thông báo (anh Việt 30/12/2026: "Không bật thông báo không cho dùng app",
+   chọn "Khoá hết, chừa Vào ca, Ra ca") =====
+   Màn con của qdVe: cùng phép đọc quyền, cùng câu chỉ đường, chỉ khác là không có Để sau.
+   - Chỉ điện thoại của người có hồ sơ nhân viên. Máy tính, máy quầy vẫn chỉ nhắc để không dừng bán hàng.
+   - Chỉ khoá khi người dùng TỰ BẬT ĐƯỢC. iPhone quá cũ, trình duyệt không có thông báo, máy chủ chưa khai khoá hay đọc hỏng
+     thì không khoá: khoá người không có cách nào mở là chặn họ làm việc.
+   - iPhone đã bật ở app ghim rồi mà mở link từ Zalo bằng Safari thì không khoá: Safari không bao giờ bật được thông báo.
+   - Chấm công và các màn mở ra từ Chấm công luôn dùng được. */
+var QD_KHOA = null, QD_KHOA_T = null;
+/* THUẦN: máy này có phải khoá không. m: kết quả qdDocMay. */
+function qdPhaiKhoa(m) {
+  if (!m.bat_khoa || !m.dien_thoai) return false;
+  if (m.ios && !m.da_cai) return !m.ios_cu && !m.co_iphone;
+  return !!m.co_day && m.tb !== 'granted';
+}
+/* THUẦN: các bước phải làm: [{ t, p }]. ua: để biết đang ở Safari, Chrome hay trong app khác. */
+function qdBuoc(m, ua) {
+  if (!m.ios) return m.tb === 'denied' ? [
+    { t: 'Mở phần quyền của app', p: 'Mở bằng Chrome: bấm biểu tượng bên trái địa chỉ trang, chọn Quyền. Mở từ biểu tượng app: giữ biểu tượng, chọn Thông tin ứng dụng.' },
+    { t: 'Bật Thông báo', p: '' }, { t: 'Quay lại đây, bấm Kiểm tra lại', p: '' }] :
+    [{ t: 'Bấm Bật thông báo ở dưới', p: '' }, { t: 'Điện thoại hỏi thì chọn Cho phép', p: '' }];
+  if (m.da_cai) return m.tb === 'denied' ? [
+    { t: 'Mở Cài đặt của iPhone', p: '' }, { t: 'Chọn Thông báo, chọn app The Vagabond', p: '' },
+    { t: 'Bật Cho phép thông báo', p: '' }, { t: 'Quay lại đây, bấm Kiểm tra lại', p: '' }] :
+    [{ t: 'Bấm Bật thông báo ở dưới', p: '' }, { t: 'iPhone hỏi thì chọn Cho phép', p: '' }];
+  var safari = /Version\/[\d.]+.*Safari/.test(ua || ''), chrome = /CriOS/.test(ua || '');
+  return (safari || chrome ? [] : [{ t: 'Mở trang này bằng Safari', p: 'Bấm dấu ba chấm, chọn Mở bằng Safari.' }]).concat([
+    { t: 'Bấm nút Chia sẻ', p: 'Hình ô vuông có mũi tên lên. ' + (chrome ? 'Nằm cạnh địa chỉ trang.' : 'Không thấy thì bấm dấu ba chấm trước.') },
+    { t: 'Chọn Thêm vào MH chính', p: 'Kéo danh sách xuống nếu chưa thấy, rồi bấm Thêm.' },
+    { t: 'Mở app từ biểu tượng mới', p: 'Đã thêm từ trước thì làm luôn bước này, rồi bấm Bật thông báo.' }]);
+}
+/* Đọc máy chủ rồi quyết định khoá hay mở. Gọi lúc vào app và mỗi lần quay lại app. */
+async function qdKhoaDo(giuCu) {
+  if (!qdLaDienThoai()) return;
+  if (!giuCu || !QD_KHOA_T) { try { QD_KHOA_T = await api('vagabond.thong_bao.tinh_hinh', { tb: typeof ccMaTb === 'function' ? ccMaTb() : '' }); } catch (e) { QD_KHOA_T = null; } }
+  var m = await qdDocMay(QD_KHOA_T);
+  QD_KHOA = qdPhaiKhoa(m) ? m : null;
+  qdKhoaVe();
+}
+/* Màn được dùng khi đang khoá: Chấm công, mọi màn mở ra từ đó, và màn đăng nhập. */
+function qdDuocDung() { return S.stack.indexOf(scrCc) >= 0 || S.stack.indexOf(scrLogin) >= 0; }
+/* Hộp, nút nổi gắn thẳng vào body nên không nằm trong #vgb, và hộp còn cao hơn lớp khoá: hộp "Xác nhận nhập kho?" mở từ
+   trước khi khoá vẫn bấm được (Codex #1258). Khoá thì ẩn và chặn hết; chỉ mở lại khi đã bật thông báo, không mở khi sang
+   Chấm công, nên phần đang làm dở vẫn còn. Chừa câu báo, vòng chờ và hộp do chính màn khoá mở (data-qdkduoc). */
+var QD_THEO = null;
+function qdKhoaLop(mo) {
+  Array.prototype.forEach.call(document.body.children || [], function (n) {
+    if (mo) {
+      if (n.vgbQdAn == null) return;
+      n.removeAttribute('inert'); n.style.visibility = n.vgbQdAn; n.vgbQdAn = null;
+      return;
+    }
+    if (n.vgbQdAn != null || /^(vgb|qdKhoa)$/.test(n.id || '') || /^(SCRIPT|STYLE|LINK)$/i.test(n.tagName) || /(^| )(tst|ld)( |$)/.test(String(n.className || '')) || n.hasAttribute('data-qdkduoc')) return;
+    n.vgbQdAn = n.style.visibility || ''; n.style.visibility = 'hidden'; n.setAttribute('inert', '');
+  });
+  /* Việc đang chạy dở có thể mở thêm hộp sau khi đã khoá. */
+  if (mo || QD_THEO || typeof MutationObserver === 'undefined') return;
+  QD_THEO = new MutationObserver(function () { if (QD_KHOA && !qdDuocDung()) qdKhoaLop(); });
+  QD_THEO.observe(document.body, { childList: true });
+}
+/* Dựng hoặc gỡ lớp khoá theo màn đang đứng. render() gọi mỗi lần đổi màn nên không đường nào đi vòng được. */
+function qdKhoaVe() {
+  var cu = document.getElementById('qdKhoa'), nen = document.getElementById('vgb');
+  if (!QD_KHOA) qdKhoaLop(1);
+  if (!QD_KHOA || qdDuocDung()) {
+    if (cu) cu.remove();
+    if (nen && nen.removeAttribute) nen.removeAttribute('inert');
+    return;
+  }
+  var m = QD_KHOA, buoc = qdBuoc(m, navigator.userAgent), bamDuoc = m.da_cai || !m.ios ? m.tb !== 'denied' : false;
+  /* Vẽ lại vào đúng lớp đang có: render() chạy liên tục, thay cả lớp thì chớp màn và mất chỗ đang cuộn. */
+  var o = cu || document.createElement('div');
+  o.id = 'qdKhoa'; o.tabIndex = -1;
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'qdKhoaTd');
+  o.style.cssText = 'position:fixed;inset:0;z-index:98;outline:none;background:var(--ui-bg,#f6f7f9);overflow-y:auto;-webkit-overflow-scrolling:touch';
+  var nut = 'width:100%;margin:0;min-height:52px;font-size:16px';
+  var trong = '<div style="box-sizing:border-box;max-width:460px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 32px) 20px calc(env(safe-area-inset-bottom,0px) + 20px)">' +
+    '<div style="display:flex;flex-direction:column;gap:8px"><span aria-hidden="true" style="font-size:40px;line-height:1">🔔</span>' +
+    '<div id="qdKhoaTd" style="font-size:24px;font-weight:800;line-height:1.25;color:var(--ui-ink,#101828)">Bật thông báo để dùng app</div>' +
+    '<div style="font-size:15px;line-height:1.5;color:var(--ui-text-2,#475467)">App báo lịch làm, nhắc Ra ca và việc đang chờ bạn. Bật một lần, xong là vào được ngay.</div></div>' +
+    '<ol style="list-style:none;margin:0;padding:4px 16px;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(16,24,40,.08)">' + buoc.map(function (b, i) {
+      return '<li data-qdbuoc="' + (i + 1) + '" style="display:flex;flex-direction:row;gap:12px;align-items:flex-start;padding:14px 0' + (i ? ';border-top:1px solid #f2f4f7' : '') + '">' +
+        '<span aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ccfbf1;color:#115e59;font-size:15px;font-weight:800">' + (i + 1) + '</span>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;line-height:28px;color:var(--ui-ink,#101828)">' + h(b.t) + '</div>' +
+        (b.p ? '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467)">' + h(b.p) + '</div>' : '') + '</div></li>';
+    }).join('') + '</ol>' +
+    '<div style="display:flex;flex-direction:column;gap:10px">' +
+    (bamDuoc ? '<button type="button" class="btn" data-qdkbat="1" style="' + nut + '">Bật thông báo</button>' : m.ios && !m.da_cai ? '' : '<button type="button" class="btn" data-qdkxem="1" style="' + nut + '">Kiểm tra lại</button>') +
+    '<button type="button" class="btn gh" data-qdkcc="1" style="' + nut + '">Vào ca, Ra ca</button></div>' +
+    '<button type="button" data-qdkra="1" style="align-self:center;margin-top:auto;border:0;background:none;min-height:44px;padding:0 16px;font-size:14px;color:var(--ui-text-2,#475467);text-decoration:underline">Đăng xuất</button></div>';
+  o.onclick = qdKhoaBam;
+  if (o.vgbTrong !== trong) { o.vgbTrong = trong; o.innerHTML = trong; }
+  if (!cu) { document.body.appendChild(o); if (o.focus) o.focus({ preventScroll: true }); }
+  if (nen && nen.setAttribute) nen.setAttribute('inert', '');
+  qdKhoaLop();
+}
+var qdKhoaDang = 0;
+async function qdKhoaBam(e) {
+  if (e.target.closest('[data-qdkcc]')) { go(scrCc); return; }
+  if (e.target.closest('[data-qdkra]')) {
+    acDangXuat();
+    var hop = document.querySelectorAll('.sh'), cuoi = hop[hop.length - 1];
+    if (cuoi && cuoi.vgbQdAn == null) cuoi.setAttribute('data-qdkduoc', '1');
+    return;
+  }
+  var bat = e.target.closest('[data-qdkbat]');
+  if (!bat && !e.target.closest('[data-qdkxem]')) return;
+  if (qdKhoaDang) return;
+  qdKhoaDang = 1;
+  try {
+    /* Hỏi quyền phải là lệnh đầu tiên trong lượt bấm, không thì iPhone bỏ qua. */
+    var kq = bat ? await pwaXinQuyenThongBao(1) : '';
+    await qdKhoaDo(1);
+    if (!QD_KHOA) {
+      if (!bat) kq = await pwaXinQuyenThongBao(1);
+      toast(kq === 'xong' ? 'Đã bật thông báo.' : 'Đã cho phép nhưng máy này chưa đăng ký được thông báo. Mở lại app để thử lại.', 4000);
+    } else toast(QD_KHOA.tb === 'denied' ? 'Thông báo đang bị chặn. Làm theo các bước trên màn.' : 'Chưa bật được. Bấm lại rồi chọn Cho phép.', 4000);
+  } finally { qdKhoaDang = 0; }
 }
 
 async function pwaDangKyDay() {

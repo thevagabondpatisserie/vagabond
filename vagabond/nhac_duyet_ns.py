@@ -152,6 +152,14 @@ def _nhan_cua(ds):
 	return {r.name: nguoi_nhan(cd, r, gd, kt, con) for r in ds}
 
 
+def phan_cua(nguoi, vai, ds=None):
+	"""Tập mã các đơn thuộc phần CHÍNH người này phải duyệt. MỘT nguồn cho màn duyệt, số đếm, Việc cần làm và hộp nhắc:
+	Kế toán duyệt thay được mọi bộ phận nhưng đơn đã có người phụ trách thì không phải phần của Kế toán (anh Việt 30/12/2026)."""
+	ds = _dang_cho() if ds is None else ds
+	nhan = _nhan_cua(ds)
+	return {r.name for r in ds if nguoi in nhan[r.name] and not yc._khong_nhac_gd(r, vai, nguoi)}
+
+
 def xep(ma):
 	"""Đơn vừa tới lượt người duyệt: chờ đơn lưu xong rồi báo ngay ở hàng đợi nền. Không bao giờ ném lỗi vào lượt gửi đơn;
 	hỏng thì nhịp 10 phút báo bù."""
@@ -262,8 +270,6 @@ def cua_toi(chi_ma=None):
 		return {"nhan": 0, "dong": []}
 	if not frappe.flags.get("vagabond_kiem_that"):
 		chi_ma = None
-	ds = _dang_cho(chi_ma)
-	nhan = _nhan_cua(ds)
-	cua = [r.name for r in ds if frappe.session.user in nhan[r.name]]
+	cua = phan_cua(frappe.session.user, cc._vai(), _dang_cho(chi_ma))
 	dong = [x for x in yc.lam_ds_duyet(chi_ma=cua)["dong"] if x["duyet"]] if cua else []
 	return {"nhan": 1, "dong": dong}

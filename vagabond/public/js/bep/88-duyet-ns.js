@@ -6,7 +6,7 @@ Từ chối bắt ghi lý do. Quản lý chỉ thấy bộ phận, điểm mình
 mọi nơi (máy chủ lọc ở yeu_cau_ns.ds_duyet). Không có ô gõ ngoài hộp lý do nên không cần nháp. */
 
 /* Mở ra là thấy MỌI đơn còn chờ: trước đây mặc định Tuần này nên đơn tuần trước nằm lại không ai thấy (29/12/2026). */
-var dyS = { tt: 'cho', nhom: '', khoang: '' };
+var dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' };
 /* Đơn mở từ thông báo (/duyet-nhan-su?don=...): đứng đầu danh sách, có viền. */
 var dyMo = '';
 try { if (vgbBoBep(location.pathname).replace(/\/+$/, '') === '/duyet-nhan-su') dyMo = (String(location.search).match(/[?&]don=([A-Za-z0-9.-]{3,40})(&|$)/) || [])[1] || ''; } catch (eDyMo) { }
@@ -17,6 +17,7 @@ var DY_NHOM = [['', 'Tất cả'], ['nghi', 'Nghỉ'], ['muon_som', 'Đi muộn,
 function dyLoc(dong, s, homNay, bo) {
   var tuan = ccDauTuan(homNay);
   return (dong || []).filter(function (r) {
+    if (bo !== 'pv' && s.pv === '' && !+r.phan_minh) return false;
     if (bo !== 'tt' && !locQua(s.tt, function (k) { return k === 'cho' ? /^Chờ/.test(r.tt) : k === 'da_duyet' ? r.tt === 'Đã duyệt' : k !== 'tu_choi' || r.tt === 'Từ chối'; })) return false;
     if (bo !== 'nhom' && !locKhop(s.nhom, r.nhom)) return false;
     if (bo !== 'khoang' && s.khoang) {
@@ -33,10 +34,13 @@ async function scrNsDuyet() {
   try { dyKq = await api('vagabond.yeu_cau_ns.ds_duyet', {}); }
   catch (e) { var k0 = frame('Cấp quản lý duyệt đơn', ccLoi(errMsg(e), 'data-dythu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-dythu]')) go(scrNsDuyet, true); }; return; }
   if (dyMo) {
-    dyS = { tt: 'cho', nhom: '', khoang: '' };
+    dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' };
     var mo = (dyKq.dong || []).filter(function (r) { return r.ma === dyMo; })[0];
     if (!mo || !/^Chờ/.test(mo.tt)) { toast(mo ? 'Đơn này đã xử lý xong: ' + mo.tt + '.' : 'Đơn này không còn trong danh sách của bạn.', 4000); dyMo = ''; }
-    else dyKq.dong = [mo].concat(dyKq.dong.filter(function (r) { return r !== mo; }));
+    else {
+      if (!+mo.phan_minh) dyS.pv = 'het';
+      dyKq.dong = [mo].concat(dyKq.dong.filter(function (r) { return r !== mo; }));
+    }
   }
   dyVe();
 }
@@ -73,6 +77,12 @@ function dyThe(r, trongHop) {
 function dyVe() {
   var kq = dyKq || { dong: [] }, s = dyS, hn = kq.hom_nay, dong = kq.dong || [];
   var dT = dyLoc(dong, s, hn, 'tt'), dN = dyLoc(dong, s, hn, 'nhom'), dK = dyLoc(dong, s, hn, 'khoang');
+  /* Kế toán, giám đốc duyệt thay được mọi bộ phận, nhưng mở màn chỉ thấy đơn phần mình (anh Việt 30/12/2026: đơn Bếp
+     Pastry "phải là của" bếp trưởng). Ai không có đơn nào ngoài phần mình thì không có bộ lọc này. */
+  var dP = dyLoc(dong, s, hn, 'pv'), coKhac = dong.some(function (r) { return !+r.phan_minh; });
+  var hP = coKhac ? [['', 'Phần của tôi'], ['het', 'Xem mọi bộ phận']].map(function (x) {
+    return ccNutChip('data-dypv="' + x[0] + '"', x[1], x[0] ? dP.length : dP.filter(function (r) { return +r.phan_minh; }).length, s.pv === x[0], '#0f766e');
+  }).join('') : '';
   var hT = [['cho', 'Chờ duyệt'], ['da_duyet', 'Đã duyệt'], ['tu_choi', 'Từ chối']].map(function (x) {
     return ccNutChip('data-dytt="' + x[0] + '"', x[1], dyLoc(dT, { tt: x[0] }, hn).length, s.tt === x[0], x[0] === 'tu_choi' ? '#b42318' : '#0d9488');
   }).join('');
@@ -82,11 +92,13 @@ function dyVe() {
   }).join('');
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([
       { ten: 'Trạng thái', tap: s.tt, html: ccHang(hT) },
+      hP ? { ten: 'Phạm vi', html: ccHang(hP) } : null,
       { ten: 'Loại yêu cầu', tap: s.nhom || '', html: ccHang(hN) },
       { ten: 'Khoảng ngày', ngay: 1, html: ccHang(hK) }]) + '</div>';
   var ds = dyLoc(dong, s, hn);
   var than = !dong.length ? '<div class="emp"><div class="e1">✅</div><div>Chưa có yêu cầu nào trong phạm vi bạn phụ trách.</div></div>' :
-    (!ds.length ? '<div class="emp"><div class="e1">🔎</div><div>Không có yêu cầu nào khớp bộ lọc.</div><button type="button" class="btn gh" data-dybo="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Bỏ lọc</button></div>' :
+    (!ds.length && s.pv === '' && dP.length ? '<div class="emp"><div class="e1">✅</div><div>Không có đơn nào thuộc phần bạn duyệt. ' + dP.length + ' đơn khác do người phụ trách bộ phận đó duyệt.</div><button type="button" class="btn gh" data-dypv="het" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Xem mọi bộ phận</button></div>' :
+    !ds.length ? '<div class="emp"><div class="e1">🔎</div><div>Không có yêu cầu nào khớp bộ lọc.</div><button type="button" class="btn gh" data-dybo="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Bỏ lọc</button></div>' :
       ds.map(function (r) { return dyThe(r); }).join(''));
   /* v712: ở chip Đã duyệt có nút xuất Excel các đơn đã duyệt, theo khoảng ngày đang chọn. */
   var xuat = s.tt === 'da_duyet' ? nsNutXuat('data-dyxuat="1"', 'Xuất Excel đơn đã duyệt') : '';
@@ -100,6 +112,7 @@ var dyDang = 0;
 async function dyBam(e) {
   var t;
   if ((t = e.target.closest('[data-dytt]'))) { dyS.tt = t.getAttribute('data-dytt'); dyVe(); return; }
+  if ((t = e.target.closest('[data-dypv]'))) { dyS.pv = t.getAttribute('data-dypv'); dyVe(); return; }
   if ((t = e.target.closest('[data-dynhom]'))) { dyS.nhom = t.getAttribute('data-dynhom'); dyVe(); return; }
   if ((t = e.target.closest('[data-dykh]'))) { dyS.khoang = t.getAttribute('data-dykh'); dyVe(); return; }
   /* Tệp gồm đúng các đơn đang hiện ở chip Đã duyệt (cùng hàm lọc dyLoc với danh sách). */
@@ -107,7 +120,7 @@ async function dyBam(e) {
     nsXuat('don_da_duyet', { chi: dyLoc((dyKq || {}).dong || [], dyS, (dyKq || {}).hom_nay).map(function (r) { return r.ma; }) });
     return;
   }
-  if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '' }; dyVe(); return; }
+  if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' }; dyVe(); return; }
   if (await dyXemAnh(e)) return;
   if (await dyXuLy(e)) { dyMo = ''; go(scrNsDuyet, true); }
 }
@@ -171,11 +184,53 @@ function dyHop(dong) {
   k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
   k.box.onclick = async function (e) {
     if (e.target.closest('.x') || e.target.closest('[data-dysau]')) { k.dong(); return; }
-    if (e.target.closest('[data-dyca]')) { k.dong(); dyS = { tt: 'cho', nhom: '', khoang: '' }; dyMo = ''; go(scrNsDuyet); return; }
+    if (e.target.closest('[data-dyca]')) { k.dong(); dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' }; dyMo = ''; go(scrNsDuyet); return; }
     if (await dyXemAnh(e)) return;
     if (!(await dyXuLy(e))) return;
     k.dong();
     if (dong.length > 1) dyHop(dong.slice(1));
   };
   return k;
+}
+
+/* ===== Đơn chờ duyệt ngay đầu phân hệ Nhân sự (anh Việt 30/12/2026: "Đưa vào việc cần làm trong màn Nhân sự của mỗi quản lý") =====
+   Khối trong scrNhom, không phải màn mới: chỉ các đơn CHÍNH người này phải duyệt, cùng nguồn với hộp nhắc (nhac_duyet_ns.cua_toi).
+   Bấm một dòng là mở Cấp quản lý duyệt đơn với đơn đó đứng đầu. Ai không có đơn thì không thấy khối. */
+var DY_KHOI_TOI_DA = 3, dyKhoiSo = -1;
+function dyKhoiKhung(tre, than) {
+  return '<div class="sec">Việc cần làm' + (tre ? '<i style="color:#b42318">' + tre + ' đơn quá 24 giờ</i>' : '') + '</div><div class="card">' + than + '</div>';
+}
+/* THUẦN: các đơn gấp nhất và nút xem hết. */
+function dyKhoiHtml(dong) {
+  var tre = dong.filter(function (x) { return x.han && +x.han.tre; }).length;
+  return dyKhoiKhung(tre, dong.slice(0, DY_KHOI_TOI_DA).map(function (r, i) {
+    return '<div role="button" tabindex="0" data-phim="1" data-dymo="' + h(r.ma) + '" style="display:flex;flex-direction:row;gap:10px;align-items:center;min-height:64px;padding:10px 16px;cursor:pointer' + (i ? ';border-top:1px solid #f2f4f7' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ho_ten) + '</div>' +
+      '<div style="font-size:14px;line-height:1.4;color:var(--ui-text-2,#475467)">' + h(r.ten_loai + ' · ' + r.ten_ngay) + '</div></div>' +
+      (r.han ? ccChip(r.han.chu, r.han.mau) : '') + '<span aria-hidden="true" style="color:#475467">›</span></div>';
+  }).join('') + '<div style="padding:4px 16px 14px"><button type="button" class="btn" data-dykhoi="1" style="width:100%;margin:0;min-height:48px">' +
+    (dong.length > 1 ? 'Duyệt cả ' + dong.length + ' đơn' : 'Mở đơn để duyệt') + '</button></div>');
+}
+/* Giữ chỗ trước khi có số, để các ô bên dưới không tụt xuống đúng lúc đang bấm. */
+function dyKhoiNs() {
+  var so = dyKhoiSo >= 0 ? dyKhoiSo : +((S.chamCong || {}).cho_duyet) || 0;
+  return '<div id="dyKhoi">' + (so ? dyKhoiKhung(0, '<div style="padding:16px;box-sizing:border-box;font-size:14px;color:var(--ui-text-2,#475467);min-height:' + (Math.min(so, DY_KHOI_TOI_DA) * 65 + 66) + 'px">Đang đọc đơn chờ bạn duyệt...</div>') : '') + '</div>';
+}
+async function dyKhoiTai() {
+  var o = document.getElementById('dyKhoi'), r = null;
+  try { r = await api('vagabond.nhac_duyet_ns.cua_toi', {}); } catch (e) { }
+  /* Đã sang màn khác hoặc màn vừa vẽ lại thì bỏ, lượt đọc sau lo. */
+  if (!o || !o.isConnected) return;
+  if (!r) { if (o.innerHTML) o.innerHTML = dyKhoiKhung(0, '<div style="padding:6px 16px 14px"><div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0">Chưa đọc được đơn chờ duyệt.</div><button type="button" class="btn gh" data-dykhoi="1" style="width:100%;margin:0;min-height:48px">Mở màn duyệt đơn</button></div>'); return; }
+  var dong = r.dong || [];
+  dyKhoiSo = dong.length;
+  o.innerHTML = dong.length ? dyKhoiHtml(dong) : '';
+}
+function dyKhoiBam(e) {
+  var t = e.target.closest('[data-dymo]');
+  if (!t && !e.target.closest('[data-dykhoi]')) return 0;
+  dyS = { tt: 'cho', nhom: '', khoang: '', pv: '' };
+  dyMo = t ? t.getAttribute('data-dymo') : '';
+  vgbGo('NSDY');
+  return 1;
 }

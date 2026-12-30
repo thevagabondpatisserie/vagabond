@@ -65,7 +65,7 @@ def _hop():
 	truoc = frappe.session.user
 	with _dung() as h:
 		h.bg = cc.luc("%s 08:00:00" % h.ngay[0])
-		ql, gd, nv = _tk("Quản lý thử"), _tk("Giám đốc thử"), _tk("Nhân viên thử")
+		ql, gd, nv, kt = _tk("Quản lý thử"), _tk("Giám đốc thử"), _tk("Nhân viên thử"), _tk("Kế toán thử")
 		h.cd["bo_phan"][h.bp]["phu_trach"] = [ql]
 		xua = h.ngay[0] - datetime.timedelta(days=400)
 		a = _don(h, h.bg - datetime.timedelta(hours=30), ngay=xua, cap_can=2)
@@ -81,10 +81,24 @@ def _hop():
 				la("quản lý: đơn cũ, đã quá hạn, không có đơn của mình", cua(ql), (1, [(a, 1, 1)]))
 				la("giám đốc: chỉ đơn của quản lý gửi", cua(gd), (1, [(cua_ql, 1, 0)]))
 				la("người thường", cua(nv), (0, []))
+				vai[kt] = {"Accounts Manager"}
+				frappe.set_user(kt)
+				la("Kế toán: xem và duyệt thay được, nhưng không phải phần mình", sorted((x["ma"] == a, x["duyet"], x["phan_minh"]) for x in yc.lam_ds_duyet(chi_ma=[a, cua_ql])["dong"]), [(False, 1, 0), (True, 1, 0)])
+				that = nd._dang_cho
+				with patch.object(nd, "_dang_cho", lambda *x, **k: that([a, cua_ql])):
+					dem = [yc.dem_cho_duyet()]
+					for u in (ql, gd):
+						frappe.set_user(u)
+						dem.append(yc.dem_cho_duyet())
+				la("số đếm: Kế toán, quản lý, giám đốc", dem, [0, 1, 1])
+				frappe.set_user(ql)
+				la("màn duyệt của quản lý", [(x["ma"], x["phan_minh"]) for x in yc.lam_ds_duyet(chi_ma=[a])["dong"]], [(a, 1)])
 				frappe.db.set_value(yc.DT, a, {"nhac_luc": h.bg, "nhac_hong": ql}, update_modified=False)
 				frappe.set_user(ql)
 				la("duyệt cấp 1", yc.xu_ly(a, "duyet")["tt"], yc.CHO_CAP_2)
 				la("chưa nhắc ai ở cấp 2", frappe.db.get_value(yc.DT, a, ["nhac_luc", "nhac_so", "nhac_hong"]), (None, 0, None))
+				frappe.set_user(ql)
+				la("màn duyệt của quản lý sau cấp 1", [(x["ma"], x["phan_minh"]) for x in yc.lam_ds_duyet(chi_ma=[a])["dong"]], [(a, 0)])
 				la("chuyển sang giám đốc", (cua(ql)[1], [x[0] for x in cua(gd)[1]]), ([], [a, cua_ql]))
 			finally:
 				frappe.set_user(truoc)

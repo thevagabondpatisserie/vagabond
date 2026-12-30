@@ -1143,6 +1143,8 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 4. Cần tệp: chọn chip Đã duyệt và khoảng ngày, bấm [[Xuất Excel đơn đã duyệt]].
 
 **Lưu ý**
+- Mở màn chỉ thấy đơn thuộc phần bạn duyệt. Đơn của bộ phận đã có người phụ trách thì người đó duyệt; Kế toán, giám đốc cần duyệt thay thì chọn chip Phần của tôi, bấm Xem mọi bộ phận.
+- Người phụ trách tự gửi đơn thì người phụ trách còn lại của bộ phận duyệt; bộ phận chỉ có một người phụ trách thì giám đốc hoặc Kế toán duyệt.
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
 - Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v876 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
 - Ô này trước tên là Duyệt.
@@ -1166,6 +1168,7 @@ Từ khoá: nhắc duyệt đơn, quá 24 giờ, hạn duyệt, đơn chờ bạ
 - Mọi loại đơn phải duyệt hoặc từ chối trong 24 giờ kể từ lúc gửi. Thẻ ghi Còn mấy giờ hoặc Quá hạn mấy giờ, đơn gửi trước đứng trước. Mở màn là thấy mọi đơn còn chờ, kể cả đơn tuần trước.
 - Có đơn là điện thoại người phụ trách bộ phận báo ngay. Chưa xử lý thì 3 giờ nhắc lại, quá 24 giờ thì mỗi giờ, từ 7:00 tới 21:00. Bấm thông báo mở đúng đơn.
 - Vào app có hộp "đơn chờ bạn duyệt": bấm [[Duyệt]] hoặc [[Từ chối]] ngay trên hộp. [[Để sau]] thì 15 phút nữa nhắc lại. Hộp chỉ nhắc, không khoá app.
+- Mở phân hệ Nhân sự là thấy mục Việc cần làm: các đơn đang chờ chính bạn duyệt, đơn gấp nhất đứng trên. Bấm một đơn để mở đúng đơn đó, bấm [[Duyệt cả N đơn]] để mở hết. Không có đơn thì mục này không hiện.
 - Bộ phận chưa chọn người phụ trách thì người phụ trách điểm làm nhận, không có nữa thì giám đốc nhận. Chọn người phụ trách ở Cài đặt chấm công.
 - Chưa bật thông báo mà đã nối Zalo thì nhận Zalo riêng, nhiều nhất hai tin một ngày. 8:30 sáng giám đốc nhận số đơn đã quá 24 giờ theo bộ phận.
 
