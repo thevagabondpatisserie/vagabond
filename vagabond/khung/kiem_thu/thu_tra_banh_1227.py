@@ -90,9 +90,13 @@ def _ai():
 	k = B.khoi_ai(mon)
 	dung("có mã, tên, số; bỏ bánh hết", "A12 | Bánh Ổ Thử Một, size 12cm | 2" in k and "C | " not in k)
 	dung("hết bánh thì nói hết", "không còn bánh nào" in B.khoi_ai([]))
-	dung("nêu tên bánh đang có", B.khang_dinh_con("Dạ hiện tiệm đang có thử một ạ", mon))
-	dung("chỉ tả vị thì vẫn tự gửi được", not B.khang_dinh_con("Dạ Thử Một vị cam, cốt mềm ạ", mon))
-	dung("câu hỏi ngày nhận thì không", not B.khang_dinh_con("Dạ chị cần bánh ngày nào ạ?", mon))
+	ten = ["Thử Một", "Hết"]
+	for cau in ("Dạ hiện tiệm đang có thử một ạ", "Dạ tiệm có Thử Một ạ.", "Thử Một bên em còn nha", "Yes, we have Thử Một", "Dạ bánh Hết vẫn còn ạ"):
+		dung("chờ duyệt: " + cau, B.khang_dinh_con(cau, ten))
+	dung("khách hỏi còn không, đáp trống tên", B.khang_dinh_con("Dạ Thử Một 600.000 đ ạ", ten, ["Thử Một còn không em"]))
+	dung("khách hỏi chung bánh có sẵn thì luôn chờ, kể cả chưa đọc được bảng", B.khang_dinh_con("Dạ mời Quý khách xem ạ", [], ["hôm nay bánh nào có sẵn"]))
+	dung("chỉ tả vị, nói cỡ thì vẫn tự gửi được", not B.khang_dinh_con("Dạ Thử Một vị cam, cỡ 16cm ạ", ten, ["Thử Một vị gì"]))
+	dung("câu hỏi ngày nhận thì không", not B.khang_dinh_con("Dạ Quý khách cần bánh ngày nào ạ?", ten))
 
 
 @ca("v1227 bảng tra của màn Đơn hàng: gộp cỡ, ba tình trạng, bỏ mã sỉ")
@@ -129,19 +133,31 @@ def _soan():
 	thay = []
 	mon = [{"ma": "P1", "ten": "Panettone Thử", "goc": "Panettone Thử", "con": 3}]
 
-	def chay(cau, co):
+	def chay(cau, co, ten=("Panettone Thử",), moi=0, hoi="Panettone vị gì em"):
 		kho = T._kho()
 		from vagabond import hop_thu_tro_ly as tl
 		from vagabond import mo_hinh_ai
+		from vagabond import tro_ly_tu_lieu as TL
 
 		that = mo_hinh_ai.HaiPhan
-		with um.patch.object(B, "mon_cho_ai", lambda: co), um.patch.object(mo_hinh_ai, "HaiPhan", lambda a, b: thay.append((a, b)) or that(a, b)):
+		with um.patch.object(B, "mon_cho_ai", lambda: co), um.patch.object(B, "ten_tren_bang", lambda: list(ten)), \
+				um.patch.object(TL, "bat", lambda c: moi), um.patch.object(TL, "dung_hai_phan", lambda *a: [("ổn định", "tư liệu mới")]), \
+				um.patch.object(mo_hinh_ai, "HaiPhan", lambda a, b: thay.append((a, b)) or that(a, b)):
 			dung("có hàm soạn", bool(tl.soan))
-			return T._soan(kho, cau, ["Panettone vị gì em"], xung="anh")
-	cau = {"tra_loi": "Dạ hiện tiệm đang có Panettone Thử ạ.", "chu_de": "hoi_vi", "can_nguoi": False}
-	la("nêu bánh đang có: không tự gửi", [x for x in chay(cau, mon) if "Panettone" in str(x)], [])
+			return [x for x in T._soan(kho, cau, [hoi], xung="anh") if x == cau["tra_loi"]]
+
+	def cau(chu):
+		return {"tra_loi": chu, "chu_de": "hoi_vi", "can_nguoi": False}
+	co = cau("Dạ hiện tiệm đang có Panettone Thử ạ.")
+	la("nêu bánh đang có: không tự gửi", chay(co, mon), [])
 	dung("số nằm ở phần đổi theo lượt, không đụng phần cache", "P1 | Panettone Thử | 3" in thay[-1][1] and "BÁNH CÓ SẴN" not in thay[-1][0])
-	dung("không đọc được Kiểm bánh thì chạy như cũ", any("Panettone" in str(x) for x in chay(cau, None)) and "BÁNH CÓ SẴN" not in thay[-1][1])
+	la("chỉ nói có: không tự gửi", chay(cau("Dạ tiệm có Panettone Thử ạ."), mon), [])
+	la("bật tư liệu mới: vẫn không tự gửi", chay(co, mon, moi=1), [])
+	la("bánh đã hết mà câu nói còn: không tự gửi", chay(cau("Dạ Panettone Thử vẫn còn ạ."), []), [])
+	la("khách hỏi chung bánh có sẵn: không tự gửi", chay(cau("Dạ mời anh xem ạ."), mon, hoi="hôm nay bánh nào có sẵn"), [])
+	la("câu tả vị vẫn tự gửi, cả hai cách đưa tư liệu", [len(chay(cau("Dạ Panettone Thử mềm thơm bơ ạ."), mon, moi=x)) for x in (0, 1)], [1, 1])
+	la("không đọc được Kiểm bánh thì chạy như cũ", len(chay(co, None, ())), 1)
+	dung("và không đưa khối bánh có sẵn", "BÁNH CÓ SẴN" not in thay[-1][1])
 
 
 @ca("v1227 màn: nút trong Gợi ý mở Gửi món đã tick sẵn; bảng Bánh có sẵn")

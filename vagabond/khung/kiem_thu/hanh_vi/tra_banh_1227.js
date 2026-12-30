@@ -102,9 +102,10 @@ function dong(s, ma) { return s.querySelectorAll('.shi').filter(function (r) { r
   kq.ghi_mon_het = dong(s, 'Bánh Thử Hai').innerHTML.indexOf('hôm nay hết') > 0;
   dongHet();
 
-  /* 4. Hết sạch bánh: mở Gửi món ở Tất cả, không tick. */
-  el.hkGm = null; ctx.htkLamViec(el, 'HT-1', o, { ma: 'co_san', may: 1, mon: [] });
-  kq.het_banh_mo_tat_ca = cho[cho.length - 1].a.nhom === '' && !el.hkGm.chon.length;
+  /* 4. Hết sạch bánh: mở Gửi món ở Tất cả, bỏ hẳn món đã tick và khoá xem trước của lần trước. */
+  el.hkGm = { ht: 'HT-1', chon: [MON[2]], khoa: 'k-cu', chu: 'x', nhom: '__co_san__' };
+  ctx.htkLamViec(el, 'HT-1', o, { ma: 'co_san', may: 1, mon: [] });
+  kq.het_banh_mo_tat_ca = cho[cho.length - 1].a.nhom === '' && !el.hkGm.chon.length && !el.hkGm.khoa && !el.hkGm.chu;
   dongHet();
 
   /* 5. Bảng Bánh có sẵn. */

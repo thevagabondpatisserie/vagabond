@@ -7,7 +7,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_to_date, now_datetime
 
-from vagabond import hop_thu_don as D, hop_thu_khach as H, tra_banh as B
+from vagabond import btp, hop_thu_don as D, hop_thu_khach as H, kiem_banh as KB, tra_banh as B
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
 from vagabond.khung.kiem_that.thu_nhac_mon_san_1074 import _mon
@@ -21,11 +21,16 @@ def _bang():
 		{"ma_hang": b, "ten_banh": "Bánh kiểm 1227 B", "ton_d1": 1, "huy": 1}]}).insert(ignore_permissions=True)
 	_DA_TAO.append((p.doctype, p.name))
 	truoc = str(frappe.db.get_value(p.doctype, p.name, "modified"))
-	with patch.object(B, "_phieu", lambda: frappe.get_doc(p.doctype, p.name)):
+	# Mọi nguồn đọc phụ đều của ca: suất web đang giữ, bảng BTP (số nhận mai), bánh đang có hôm nay.
+	with patch.object(B, "_phieu", lambda: frappe.get_doc(p.doctype, p.name)), patch.object(KB, "_giu_web_chua_dem", lambda ngay: {}), \
+			patch.object(btp, "bang_btp", lambda: {"dong": [{"ma_hang": b, "web": [["2099-11-15", 4]]}]}), \
+			patch.object(D, "_banh_dang_co", lambda: {"nhom": [], "mon": []}):
 		la("số từng mã, kể cả hết", B.con_theo_ma(), {a: 2, b: 0})
 		r = khong_nem("bảng tra", B.bang_tra)
 		co = {s["ma"]: s["con"] for g in r["ds"] for s in g["co"]}
 		la("bảng tra cùng số", (r["co_so"], co), (1, {a: 2, b: 0}))
+		la("số nhận mai", {s["ma"]: s["mai"] for g in r["ds"] for s in g["co"]}, {a: 0, b: 4})
+		la("tên mọi bánh trên bảng", B.ten_tren_bang(), sorted(KB._tach_ten_size("Bánh kiểm 1227 " + x)[0] for x in "AB"))
 		dung("bánh nào cũng có ảnh, tình trạng", all(g["anh"] and g["loai"] in ("co", "mai", "het") for g in r["ds"]))
 	la("chỉ đọc, phiếu không đổi", str(frappe.db.get_value(p.doctype, p.name, "modified")), truoc)
 	with patch.object(B, "_phieu", lambda: None):

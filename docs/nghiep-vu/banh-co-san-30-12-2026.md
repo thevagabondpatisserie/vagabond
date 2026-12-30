@@ -15,5 +15,5 @@ Tra bánh ngay trong hai màn. Không đưa cả màn Kiểm bánh vào Đơn h�
 ## Câu hỏi cho người rà (Codex)
 1. Luật chữ có mẫu câu nào hay gặp mà bỏ sót, hoặc nhận nhầm làm phiền Sales không?
 2. Mốc "Sales đã trả lời": tin từ trang trong 15 giây sau tin khách coi là câu chào tự động. Có cách phân biệt chắc hơn từ dữ liệu đang có không?
-3. `khang_dinh_con` chặn tự gửi khi câu vừa nêu tên bánh trên Kiểm bánh vừa nói còn, có sẵn; câu chỉ tả vị vẫn tự gửi. Có kẽ hở nào không?
+3. `khang_dinh_con` chặn tự gửi khi khách hỏi chung bánh có sẵn, câu nêu tên bánh trên Kiểm bánh (kể cả đã hết) kèm có, còn, sẵn, hoặc nêu tên khi khách vừa hỏi còn không; câu chỉ tả vị vẫn tự gửi. Có kẽ hở nào không?
 4. Có chỗ nào đọc số còn mà chưa đi qua `con_tung_dong` không?

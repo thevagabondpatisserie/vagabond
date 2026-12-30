@@ -1859,7 +1859,9 @@ var HTK_CO_SAN = '__co_san__';
 function htkGuiMon(el, ht, o, mo, timSan, nhomSan, chonSan) {
   if (!mo) { toast('Không nhắn được lúc này nên chưa gửi được món.', 4000); return; }
   var st = el.hkGm && el.hkGm.ht === ht ? el.hkGm : (el.hkGm = { ht: ht, chon: [], khoa: null, chu: null, nhom: '' });
-  if (nhomSan) st.nhom = nhomSan;
+  /* v1227: mở kèm danh sách chọn sẵn (kể cả rỗng vì đã hết bánh) thì bỏ hẳn lượt chọn cũ; không truyền thì giữ. */
+  if (chonSan) { st.chon = []; st.khoa = null; st.chu = null; st.nhom = nhomSan || ''; }
+  else if (nhomSan) st.nhom = nhomSan;
   var s = htkSheet('Gửi món cho khách', '<div style="padding:10px 14px 4px"><input class="nt" placeholder="Tìm món theo tên" aria-label="Tìm món" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div>' +
     '<div class="hk-gmc" role="group" aria-label="Nhóm món"></div><div class="hk-gm" role="listbox" aria-multiselectable="true"></div>' +
     '<div class="hk-gmd"><span class="so"></span><button class="btn" data-xem>Xem trước</button></div>');
@@ -1896,7 +1898,7 @@ function htkGuiMon(el, ht, o, mo, timSan, nhomSan, chonSan) {
       if (n !== luot) return;
       ds = (r && r.ds) || []; tran = (r && r.tran) || 10;
       /* v1227: tick sẵn một lần theo số vừa đọc; bánh vừa hết thì tự rơi ra. */
-      if (chonSan && chonSan.length) { st.chon = ds.filter(function (x) { return chonSan.indexOf(x.ma) >= 0; }).slice(0, tran); st.khoa = null; st.chu = null; }
+      if (chonSan) st.chon = ds.filter(function (x) { return chonSan.indexOf(x.ma) >= 0; }).slice(0, tran);
       chonSan = null;
       veChip(r || {}); veDs();
     } catch (e) {
