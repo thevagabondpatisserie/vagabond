@@ -45,6 +45,19 @@ def _tong(so):
 	return flt(so.rounded_total) or flt(so.grand_total)
 
 
+def _phieu_thu(cty, kh, so, tien, so_ct):
+	"""Phiếu thu nháp của ca cho đúng phiếu đặt, vào quỹ tiền mặt: không đụng tài khoản ngân hàng của site."""
+	pe = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer", "party": kh.name,
+		"paid_amount": tien, "received_amount": tien, "posting_date": today(), "reference_no": so_ct, "reference_date": today(),
+		"vgb_phieu_dat": so.name, "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
+		"references": [{"reference_doctype": "Sales Order", "reference_name": so.name, "allocated_amount": tien}]})
+	pe.setup_party_account_field()
+	pe.set_missing_values()
+	pe.insert(ignore_permissions=True)
+	_DA_TAO.append((pe.doctype, pe.name))
+	return pe
+
+
 @ca("v1255 thật: đơn công nợ dưới mức: phí thành một dòng, vận đơn và giữ chỗ chỉ có bánh; hoá đơn, Nợ 131, Có doanh thu và thuế gồm đúng phí; đủ mức thì không có dòng phí")
 def _cong_no():
 	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1255 A")
@@ -109,14 +122,7 @@ def _sales():
 	la("không ghi sổ", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
 	_nem("số âm", lambda: sp.dat_phi(so.name, -1), "từ 0")
 	# Phiếu thu nháp của ca, không đụng bản đồ tài khoản nhận tiền của site.
-	pe = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer", "party": kh.name,
-		"paid_amount": 126000, "received_amount": 126000, "posting_date": today(), "reference_no": "KT1255-THU", "reference_date": today(),
-		"vgb_phieu_dat": so.name, "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
-		"references": [{"reference_doctype": "Sales Order", "reference_name": so.name, "allocated_amount": 126000}]})
-	pe.setup_party_account_field()
-	pe.set_missing_values()
-	pe.insert(ignore_permissions=True)
-	_DA_TAO.append((pe.doctype, pe.name))
+	_phieu_thu(cty, kh, so, 126000, "KT1255-THU")
 	la("tiền về đủ gồm phí", bs.tom_tat(so.name)["con_lai"], 0.0)
 	_nem("không hạ dưới số đã nhận", lambda: sp.dat_phi(so.name, 0), "đã chuyển")
 	kq = khong_nem("tăng phí sau khi có tiền", lambda: sp.dat_phi(so.name, 50000)) or {}
@@ -147,6 +153,37 @@ def _chua_ro_roi_giao():
 		la("Nợ phải thu", sum(flt(e.debit) for e in frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0, "account": si.debit_to}, fields=["debit"])), tong)
 		la("kho chỉ trừ bánh", [(x.item_code, flt(x.actual_qty)) for x in frappe.get_all("Stock Ledger Entry", filters={"voucher_no": g["phieu_giao"], "is_cancelled": 0},
 			fields=["item_code", "actual_qty"])], [(ma, -3.0)])
+
+
+@ca("v1261 thật: đơn trả trước đã thu đủ tiền bánh, Sales mới điền phí: mã QR chỉ còn phần phí, chưa thu đủ thì chưa giao; thu đủ thì một hoá đơn, cấn đúng hai phiếu thu, hết nợ")
+def _tra_truoc_dien_phi_sau():
+	cty, ma, kho, kh = _nen(0, "Khách sỉ kiểm 1261 F")
+	r, so, _h = _dat(kh, ma, 3, 7, None, phi_giao=None)
+	if not so:
+		return
+	_chot(so)
+	p1 = _phieu_thu(cty, kh, so, 81000, "KT1261-BANH")
+	khong_nem("ghi sổ phiếu thu tiền bánh", p1.submit)
+	la("đủ tiền bánh, chưa rõ phí", [bs.tom_tat(so.name)[k] for k in ("trang_thai", "con_lai", "phi_tt")], ["cho_giao", 0.0, "chua_ro"])
+	khong_nem("Sales điền phí", lambda: sp.dat_phi(so.name, 60000))
+	x = bs.xem_don(so.name)
+	la("chỉ còn thu phần phí", (x["trang_thai"], x["tong"], x["con_lai"], x["qr"]["so_tien"]), ("cho_tt", 141000.0, 60000.0, 60000.0))
+	_nem("còn thiếu phí thì chưa giao", lambda: bs.giao_hang(so.name, kho), "còn phải thu")
+	p2 = _phieu_thu(cty, kh, so, 60000, "KT1261-PHI")
+	_nem("phiếu thu phí còn nháp thì chưa giao", lambda: bs.giao_hang(so.name, kho), "chờ kế toán")
+	la("chưa có phiếu giao, hoá đơn nào", (frappe.db.count("Delivery Note Item", {"against_sales_order": so.name}), frappe.db.count("Sales Invoice Item", {"sales_order": so.name})), (0, 0))
+	khong_nem("ghi sổ phiếu thu phí", p2.submit)
+	g = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
+	if not g:
+		return
+	_DA_TAO.extend([("Delivery Note", g["phieu_giao"]), ("Sales Invoice", g["hoa_don"])])
+	si = frappe.get_doc("Sales Invoice", g["hoa_don"])
+	la("một hoá đơn gồm phí, hết nợ", (_tong(si), flt(si.total_advance), flt(si.outstanding_amount), len(set(frappe.get_all("Sales Invoice Item",
+		filters={"sales_order": so.name, "docstatus": 1}, pluck="parent")))), (141000.0, 141000.0, 0.0, 1))
+	la("cấn đúng hai phiếu của đơn", sorted((a.reference_name, flt(a.allocated_amount)) for a in si.advances), sorted([(p1.name, 81000.0), (p2.name, 60000.0)]))
+	la("Nợ phải thu", sum(flt(e.debit) for e in frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0, "account": si.debit_to}, fields=["debit"])), 141000.0)
+	la("kho chỉ trừ bánh", [(e.item_code, flt(e.actual_qty)) for e in frappe.get_all("Stock Ledger Entry", filters={"voucher_no": g["phieu_giao"], "is_cancelled": 0},
+		fields=["item_code", "actual_qty"])], [(ma, -3.0)])
 
 
 @ca("v1261 thật: đơn có phí giao mà kho thiếu bánh: hoá đơn lập thẳng gồm phí, giữ kho đã chọn, chỉ bánh bị trừ và chờ trừ bù")
