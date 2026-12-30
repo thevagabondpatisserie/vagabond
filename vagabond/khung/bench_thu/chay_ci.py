@@ -30,64 +30,6 @@ def kiem_moi_truong():
 		if not frappe.conf.get("vagabond_bench_thu"):
 			raise RuntimeError("Thiếu khoá bench thử.")
 		frappe.set_user("Administrator")
-		from vagabond.khung.kiem_that.cua import chay as chay_cua
-		from vagabond.khung.kiem_that import nen
-
-		# Không có worker/scheduler chạy. Chặn kết nối ra ngoài kể cả hook quên
-		# đọc cờ thử; MariaDB/Redis nằm ở loopback và vẫn chạy thật.
-		ket_noi = socket.socket.connect
-
-		def chi_noi_bo(sock, dia_chi):
-			if isinstance(dia_chi, tuple) and dia_chi[0] not in ("127.0.0.1", "::1", "localhost"):
-				raise RuntimeError("Bench cấm kết nối ra ngoài: %s" % dia_chi[0])
-			return ket_noi(sock, dia_chi)
-
-		co_243 = [ten for ten, _ in nen.CA if ten.startswith("#243 ")]
-		if len(co_243) != 12:
-			raise RuntimeError("Phải đăng ký đủ 12 ca #243, nhận %s" % len(co_243))
-		with patch.object(socket.socket, "connect", chi_noi_bo):
-			for luot in (1, 2):
-				# Lượt trước đã lùi hết dữ liệu nhưng khoá dòng còn giữ tới khi giao
-				# dịch kết thúc. Lùi hẳn để ca dùng kết nối riêng không chờ khoá cũ.
-				frappe.db.rollback()
-				kq = chay_cua(im=0)
-				ket.append(kq)
-				(tep / ("luot-%s.json" % luot)).write_text(
-					json.dumps(kq, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-				print("Lượt %s: %s" % (luot, json.dumps(kq, ensure_ascii=False, default=str)), flush=True)
-				if not kq.get("sach") or kq.get("mat_diem_luu") or kq.get("chung_tu_con_sot") or kq.get("so_luong_lech"):
-					raise RuntimeError("Mất an toàn hoàn nguyên, không chạy lượt sau.")
-				if kq.get("chua_chay") or kq.get("da_chay") != len(nen.CA):
-					raise RuntimeError("Bộ kiểm chưa chạy đủ ca.")
-		# Không bỏ qua lỗi cũ. Hai lượt được ghi đủ để phân biệt lỗi nền và
-		# lỗi trạng thái còn sót; bất kỳ ca đỏ nào vẫn làm job đỏ.
-		dat_bo = not any(kq.get("hong") for kq in ket)
-		print("%s: hai lượt đầy đủ, không còn chứng từ thử." % ("PASS" if dat_bo else "FAIL"))
-		# Hai cửa phát hành dùng SI riêng; chỉ HTTP cuối được giả lập.
-		from vagabond.khung.bench_thu.kiem_minvoice_243 import chay as chay_minvoice
-		try:
-			with patch.object(socket.socket, "connect", chi_noi_bo):
-				kq = chay_minvoice()
-		except Exception:
-			kq = {"dat": False, "loi": traceback.format_exc()}
-		(tep / "minvoice-243.json").write_text(
-			json.dumps(kq, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-		print("M-Invoice: " + json.dumps(kq, ensure_ascii=False, default=str), flush=True)
-		# #266 vòng 2: năm finding của Codex chạy thật qua Server Script với
-		# HTTP giả, gồm thứ tự ngày cũ, đồng thời, backlog và phạm vi phát hành.
-		from vagabond.khung.bench_thu.kiem_hddt_266 import chay as chay_hddt266
-		try:
-			with patch.object(socket.socket, "connect", chi_noi_bo):
-				kq266 = chay_hddt266()
-		except Exception:
-			kq266 = {"dat": False, "loi": traceback.format_exc()}
-		(tep / "hddt-266.json").write_text(
-			json.dumps(kq266, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-		print("HĐĐT #266: " + json.dumps(kq266, ensure_ascii=False, default=str), flush=True)
-		return dat_bo and bool(kq.get("dat")) and bool(kq266.get("dat"))
-	except Exception:
-		(tep / "loi.txt").write_text(traceback.format_exc(), encoding="utf-8")
-		raise
 		yield
 	finally:
 		frappe.db.rollback()
@@ -161,10 +103,16 @@ def _chay(tep):
 			json.dumps(kq, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 		print("Lượt %s: %s" % (luot, json.dumps(kq, ensure_ascii=False, default=str)), flush=True)
 
+	def chay_luot(im):
+		# Lượt trước đã lùi hết dữ liệu nhưng khoá dòng còn giữ tới khi giao
+		# dịch kết thúc. Lùi hẳn để ca dùng kết nối riêng không chờ khoá cũ.
+		frappe.db.rollback()
+		return chay_cua(im=im)
+
 	du, so = len(nen.CA), bao_do.SoGio()
 	try:
 		with cam_ra_ngoai():
-			hai_luot(nen, chay_cua, so, ghi)
+			hai_luot(nen, chay_luot, so, ghi)
 	finally:
 		loi = {d["ca"]: d["loi"] for kq in ket for d in kq["ket_qua"] if not d["dat"]}
 		bao_do.luu(tep, "hai-luot", so, bao_do.tom_tat("Hai lượt đầy đủ", so, loi, bao_do.cach_chay_lai))

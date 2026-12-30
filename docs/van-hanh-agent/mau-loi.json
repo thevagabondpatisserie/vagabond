@@ -75,7 +75,7 @@
  {
   "ma": "ML-003",
   "loai": 4,
-  "ten": "Đơn chưa thanh toán bị đưa thẳng sang bước giao",
+  "ten": "Đơn chưa thanh toán mất dấu khoản phải đòi khi sang bước phân công",
   "ap_dung": {
    "tep": [
     "vagabond/so_don.py",
@@ -86,8 +86,8 @@
     "cho_tt"
    ]
   },
-  "sai": "Xếp nhóm việc theo cách nhận hàng mà quên khách chưa trả tiền, hoặc viết ca mong đơn chưa trả nằm ở Cần phân công.",
-  "dung": "Đơn chưa trả ở Chờ trả tiền. Trả đủ mới sang Cần phân công. Ca kiểm cả trước và sau khi trả.",
+  "sai": "Xếp nhóm việc theo cách nhận hàng mà quên khách chưa trả tiền: đơn rời Chờ trả tiền, không ai đòi. Hoặc đếm ô Cần phân công mà bỏ đơn chưa trả.",
+  "dung": "Nhóm chính của đơn chưa trả là Chờ trả tiền, trả đủ mới sang Cần phân công. Riêng ô đếm thì đơn chưa trả và chưa phân công nằm ở cả hai ô (cac_o, v1159). Ca kiểm cả trước và sau khi trả.",
   "chung_cu": [
    "https://github.com/thevagabondpatisserie/vagabond/pull/1118",
    "https://github.com/thevagabondpatisserie/vagabond/actions/runs/52212554926"

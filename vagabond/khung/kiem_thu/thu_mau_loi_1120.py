@@ -28,6 +28,8 @@ def _giu_dong():
 def _chua_tra():
 	n = lambda tt, **k: so_don_thuan.nhom_viec(dict({"tt": tt, "nguon": "web", "vdo": {"trang_thai": "Chờ giao"}}, **k))
 	la("giao tận nơi", [n(x) for x in ("cho_tt", "cho_giao")], ["tra", "gan"])
+	o = lambda tt: so_don_thuan.cac_o({"nhom": n(tt), "tt": tt, "nguon": "web", "vdo": {"trang_thai": "Chờ giao"}})
+	la("chưa trả thì đếm ở cả hai ô, trả rồi chỉ còn Cần phân công", [sorted(o(x)) for x in ("cho_tt", "cho_giao")], [["gan", "tra"], ["gan"]])
 	la("hẹn tự lấy", [n(x, tu_lay=1) for x in ("cho_tt", "cho_giao")], ["tra", "gan"])
 
 
