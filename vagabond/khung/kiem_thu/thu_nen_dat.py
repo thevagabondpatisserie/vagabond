@@ -90,6 +90,16 @@ def _co():
 	la("hai kho đếm khác ngày", [round(nd.co_trong_kho(hai, giao(g), GOC)[0], 2) for g in ({_luc(-2): 20, _luc(-1): 0}, {_luc(-2): 27, _luc(-1): 9}, {_luc(-2): 0, _luc(-1): 0})], [168.89, 161.0, 180.0])
 	hai["A"] = _kho(0, (_luc(-2), 0))
 	la("kho đếm trước đã hết hộp thì bánh giao giữa hai lần đếm là của kho kia", nd.co_trong_kho(hai, giao({_luc(-2): 20, _luc(-1): 5}), GOC)[0], 75.0)
+	# Kho đếm trước nhận thêm hàng rồi mới giao (góp ý PR 1275): phải tính cả nhập xuất giữa hai lần đếm.
+	nhap = {"A": _kho(100, (_luc(-2), 0), [(_luc(-2, 11), 100, "")]), "B": _kho(0, (_luc(-1), 0))}
+	la("đếm 0, nhập 100: đã giao hết 100, giao 30, chưa giao", [nd.co_trong_kho(nhap, giao({_luc(-2): x, _luc(-1): 0}), GOC)[0] for x in (100, 30, 0)], [0.0, 70.0, 100.0])
+	chuyen = {"A": _kho(0, (_luc(-2), 100), [(_luc(-2, 11), -100, "")]), "B": _kho(100, (_luc(-1), 80))}
+	la("kho đếm trước chuyển hết sang kho đếm sau", nd.co_trong_kho(chuyen, giao({_luc(-2): 20, _luc(-1): 0}), GOC)[0], 80.0)
+	it = {"A": _kho(10, (_luc(-2), 10)), "B": _kho(90, (_luc(-1), 90))}
+	la("không trừ quá số kho đếm trước có", nd.co_trong_kho(it, giao({_luc(-2): 300, _luc(-1): 0}), GOC)[0], 90.0)
+	ba = {"A": _kho(10, (_luc(-3), 10)), "B": _kho(0, (_luc(-2), 0)), "C": _kho(40, (_luc(-1), 40))}
+	la("ba lần đếm: phần đã trừ ở đoạn trước không còn để trừ ở đoạn sau", round(nd.co_trong_kho(ba, giao({_luc(-3): 20, _luc(-2): 10, _luc(-1): 0}), GOC)[0], 2), 46.33)
+	la("có giao giữa hai lần đếm thì báo là số ước", [nd._da_di(k, giao({_luc(-2): x, _luc(-1): 0}), True, None)[1] for k, x in ((it, 5), (it, 0), (chuyen, 20))], [True, False, False])
 	la("không ra số âm", nd.co_trong_kho({"Bán": _kho(5, None, [(_luc(-2), 5, "")])}, giao({}), GOC)[0], 0.0)
 
 
@@ -109,7 +119,9 @@ def _banh():
 	ct = {"CUP": {"B1": 1.0, "B2": 1.0}, "TUI": {"B1": 1.0, "QUANHNAM": 1.0}}
 	ra = nd.xep_banh(["CUP", "DE", "HOP", "LE", "TUI"], khai, ct, {"CUP": "Bộ", "DE": "Bộ"}, {"B1", "B2"}, {"CUP": [], "TUI": ["QUANHNAM"]})
 	la("ra", ra, {"HOP": {"banh": {"B1": 1.0}, "nguon": "khai"}, "CUP": {"banh": {"B1": 1.0, "B2": 1.0}, "nguon": "cong_thuc"},
-		"DE": {"banh": {"B1": 2, "B2": 2}, "nguon": "bo"}})
+		"DE": {"banh": {"B1": 2, "B2": 2}, "nguon": "bo", "trong_hop": ["B1", "B2"]}})
+	theo_khai = nd.xep_banh(["DE", "HOP"], {"HOP": (["B1"], 0)}, {}, {"DE": "Bộ", "HOP": "Bộ"}, {"B1"}, {})
+	la("phần gốc do người khai thì phần cùng bộ cũng chỉ bánh lẻ", theo_khai["DE"], {"banh": {"B1": 1.0}, "nguon": "bo", "trong_hop": []})
 
 
 class _Don(dict):
@@ -192,10 +204,14 @@ def _ca_ma():
 	kho = {GOC: _kho(200, None, [(_luc(-5), 200, "")])}
 	r = D(name="HOP1", item_name="Hộp giả", stock_uom="Cái", lead_time_days=2)
 	ve = [{"con_lai": 7, "hen": "2026-12-24"}, {"con_lai": 9, "hen": "2027-01-20"}]
-	def tinh(nguon):
-		d = nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": nguon}, kho, giao, {"B": {"QUA": 4}}, dong, mua, {("M", "B"): 100, ("M", "QUA"): 10}, {}, ve, NAY, GOC)
+	def tinh(nguon, **them):
+		d = nd._mot_ma(r, dict({"banh": {"B": 1.0}, "nguon": nguon}, **them), kho, giao, {"B": {"QUA": 4}}, dong, mua, {("M", "B"): 100, ("M", "QUA"): 10}, {}, ve, NAY, GOC)
 		return [d[k] for k in ("can", "co", "dang_ve", "khach_dat", "nen", "chua_biet")]
 	la("người khai: chỉ bánh lẻ", tinh("khai"), [80.0, 180.0, 7.0, 0.0, 0.0, 0])
 	la("cup trong công thức: cộng bánh trong hộp quà", tinh("cong_thuc"), [112.0, 172.0, 7.0, 12.0, 0.0, 0])
+	la("đế cùng bộ với cup ra cùng số với cup; cùng bộ với hộp khai tay thì chỉ bánh lẻ", (tinh("bo", trong_hop=["B"]), tinh("bo", trong_hop=[])), (tinh("cong_thuc"), tinh("khai")))
+	lech = {"A": _kho(50, (_luc(-2), 50)), "C": _kho(0, (_luc(-1), 0))}
+	la("câu giải thích nói số ước khi các kho đếm khác ngày", ["nên đếm lại" in nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, lech, {"B": x}, {}, dong, mua, {("M", "B"): 100}, {}, [], NAY, GOC)["giai"]
+		for x in (_n(-2, 20), _n(-1, 20))], [True, False])
 	kho[GOC] = _kho(30, (_luc(-1, 15), 30))
 	la("còn ít thì ra số nên đặt", tinh("khai"), [80.0, 30.0, 7.0, 0.0, 43.0, 0])

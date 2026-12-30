@@ -174,23 +174,32 @@ def co_trong_kho(kho, giao_tu, kho_goc):
 			tong += max(0.0, flt(o.get("ton"))) - sum(sl for luc, sl, loai in dong if loai == "dung" and (tu is None or luc > tu))
 		else:
 			tong += sum(sl for _luc, sl, loai in dong if loai in ("", "dau"))
-	return max(0.0, tong - _da_di(ban, giao_tu, du_dem, tu)), tu
+	return max(0.0, tong - _da_di(ban, giao_tu, du_dem, tu)[0]), tu
 
 
 def _da_di(ban, giao_tu, du_dem, tu):
-	"""Bao bì đã đi theo bánh mà số đếm chưa biết. THUẦN.
+	"""Bao bì đã đi theo bánh mà số đếm chưa biết. THUẦN. Trả (số, số này có phải ước không).
+
 	Kho đếm khác lúc nhau: bánh giao giữa hai lần đếm đã nằm ngoài số của kho đếm sau, chỉ còn phải trừ ở kho đếm
-	trước. Lịch giao không ghi bánh lấy ở kho nào, nên phần đó chia theo số hộp mỗi kho đếm được."""
-	dem = [o["dem"] for o in ban.values() if o.get("dem")] if du_dem else []
-	moc = sorted({d["luc"] for d in dem})
+	trước. Lịch giao không ghi bánh lấy ở kho nào, nên phần đó chia theo số hộp mỗi bên có: kho đếm trước là số đếm
+	cộng nhập xuất tới lần đếm sau (góp ý PR 1275), không trừ quá số đó; kho đếm sau là số đếm được."""
+	kho = [o for o in ban.values() if o.get("dem")] if du_dem else []
+	moc = sorted({o["dem"]["luc"] for o in kho})
 	if len(moc) < 2:
-		return flt(giao_tu(tu))
-	tong = sum(flt(d["so"]) for d in dem)
-	ra = flt(giao_tu(moc[-1]))
+		return flt(giao_tu(tu)), False
+	da_tru, uoc = 0.0, False
 	for truoc, sau in zip(moc, moc[1:]):
-		phan = sum(flt(d["so"]) for d in dem if d["luc"] <= truoc) / tong if tong > EPS else 0.0
-		ra += max(0.0, flt(giao_tu(truoc)) - flt(giao_tu(sau))) * phan
-	return ra
+		di = max(0.0, flt(giao_tu(truoc)) - flt(giao_tu(sau)))
+		som = -da_tru
+		for o in kho:
+			if o["dem"]["luc"] <= truoc:
+				som += flt(o["dem"]["so"]) + sum(sl for luc, sl, loai in o.get("dong") or [] if o["dem"]["luc"] < luc <= sau and loai == "")
+		if di <= EPS or som <= EPS:
+			continue
+		muon = sum(flt(o["dem"]["so"]) for o in kho if o["dem"]["luc"] > truoc)
+		da_tru += min(som, di * som / (som + muon))
+		uoc = True
+	return da_tru + flt(giao_tu(moc[-1])), uoc
 
 
 def tinh_nen_dat(can, co, dang_ve, can_sau_ve):
@@ -221,6 +230,8 @@ def cau_giai(d):
 	ra = ", ".join(cau) + "."
 	if getdate(d["ve"]) > getdate(d["het_mua"]):
 		ra += " Đặt hôm nay thì %s mới về, đã hết mùa." % _ngay(d["ve"])
+	if d.get("uoc"):
+		ra += " Các kho đếm khác ngày, số đang có là ước, nên đếm lại."
 	return ra
 
 
@@ -230,7 +241,7 @@ def doc_ly_do(v):
 
 
 def xep_banh(cac_ma, khai, cong_thuc, bo, banh_mua, banh_khac):
-	"""{mã bao bì: {"banh": {mã bánh: số cái một bánh}, "nguon"}}. THUẦN.
+	"""{mã bao bì: {"banh": {mã bánh: số cái một bánh}, "nguon"}}; nguồn "bo" thêm "trong_hop": bánh tính cả phần nằm trong hộp quà. THUẦN.
 
 	khai: {mã: ([bánh khai ở ô Dùng cho bánh], số cái một bánh)}; cong_thuc: {mã: {bánh hay món: số cái}};
 	bo: {mã: tên bộ}; banh_mua: mã bánh của các mùa chưa đóng; banh_khac: thành phẩm bán quanh năm có dùng mã đó.
@@ -251,7 +262,8 @@ def xep_banh(cac_ma, khai, cong_thuc, bo, banh_mua, banh_khac):
 		cung = [m for m in sorted(bo) if m != ma and bo[m] == bo[ma] and m in ra]
 		banh = {b for m in cung for b in ra[m]["banh"] if ra[m]["nguon"] != "bo"}
 		if banh:
-			ra[ma] = {"banh": {b: (khai.get(ma) or ([], 0))[1] or 1.0 for b in banh}, "nguon": "bo"}
+			ra[ma] = {"banh": {b: (khai.get(ma) or ([], 0))[1] or 1.0 for b in banh}, "nguon": "bo",
+				"trong_hop": sorted({b for m in cung if ra[m]["nguon"] == "cong_thuc" for b in ra[m]["banh"]})}
 	return ra
 
 
@@ -401,7 +413,7 @@ def tinh(cac_ma, bo_qua_don=None, hom_nay=None):
 def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kho_goc):
 	from vagabond import bao_bi
 
-	cung = {b: (sorted(hop.get(b, {}).items()) if lien["nguon"] == "cong_thuc" else []) for b in lien["banh"]}
+	cung = {b: (sorted(hop.get(b, {}).items()) if lien["nguon"] == "cong_thuc" or b in lien.get("trong_hop", ()) else []) for b in lien["banh"]}
 	lich = {b: cong_trong_hop({**giao, None: giao.get(b) or {}}, cung[b]) for b in lien["banh"]}
 	so_ngay = max(cint(r.get("lead_time_days")), cint(lam.get("can")))
 	ve = getdate(add_days(hom_nay, so_ngay))
@@ -439,7 +451,8 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 	boi = [o["dem"].get("boi") for o in kho.values() if o["dem"] and dem_luc and o["dem"]["luc"] == dem_luc and o["dem"].get("boi")]
 	d = {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "can": float(math.ceil(can - EPS)), "co": co, "dang_ve": ve_kip, "khach_dat": dat,
 		"cach": "nhip" if "nhip" in cach else "du_ban" if "du_ban" in cach else "don", "het_mua": het, "ve": ve, "dem_luc": dem_luc,
-		"dem_boi": boi[0] if boi else "", "it_nhat": flt(r.get(bao_bi.O_IT)), "nguon": lien["nguon"], "chua_biet": 0}
+		"dem_boi": boi[0] if boi else "", "it_nhat": flt(r.get(bao_bi.O_IT)), "nguon": lien["nguon"], "chua_biet": 0,
+		"uoc": _da_di({k: o for k, o in kho.items() if k != kho_goc}, giao_tu, bool(dem_luc), dem_luc)[1]}
 	d["nen"] = tinh_nen_dat(d["can"], co, ve_kip, sau)
 	d["giai"] = cau_giai(d)
 	return d
