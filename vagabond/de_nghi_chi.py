@@ -1833,24 +1833,8 @@ def ds_ncc():
 
 
 
-@frappe.whitelist()
-def tao(du_lieu=None, gui_luon=0):
-	"""Lập một đề nghị chi từ APP. Ai cũng lập được.
-
-	Anh Việt 19/08/2026: *"nút Tạo yêu cầu thanh toán nội bộ em cho vào phân
-	hệ đặt hàng dùm anh và cho mọi nhân viên đều nhìn thấy để làm khi các bạn
-	mua hàng"*.
-
-	Trước hàm này, phiếu chỉ lập được trên Desk. Mà anh Việt đã chốt từ
-	13/08: *"anh thấy thao tác trên desktop bị rối quá nên mình làm trên
-	app"*. Bạn bếp và bạn quầy mua chai nước mắm thì không ai mở Desk.
-
-	Hàm này CỐ Ý mỏng: nó chỉ đổ dữ liệu vào doctype rồi lưu. Mọi luật
-	nghiệp vụ - tài khoản hạch toán theo phân loại, chặn tài sản cố định,
-	bắt buộc số hoá đơn khi có VAT - đều nằm ở `truoc_khi_luu` và chạy qua
-	hook before_validate. Viết lại luật ở đây là mở đường cho hai bộ luật
-	lệch nhau, mà một trong hai sẽ sai vào một ngày không ai để ý.
-	"""
+def lap_phieu(du_lieu):
+	"""Dựng và lưu phiếu nháp, KHÔNG commit: nơi gọi cần ghi thêm dấu của mình trong cùng một lượt ghi thì gọi hàm này (v1262)."""
 	d = frappe.parse_json(du_lieu) if isinstance(du_lieu, str) else (du_lieu or {})
 	if not isinstance(d, dict):
 		frappe.throw("Dữ liệu gửi lên không đúng định dạng.")
@@ -1926,6 +1910,28 @@ def tao(du_lieu=None, gui_luon=0):
 	# hai bộ luật lệch nhau.
 	for k in doc.cac_khoan or []:
 		tep_dinh_kem.gan_vao(DT, doc.name, O_TEP, k.get("tep"))
+	return doc
+
+
+@frappe.whitelist()
+def tao(du_lieu=None, gui_luon=0):
+	"""Lập một đề nghị chi từ APP. Ai cũng lập được.
+
+	Anh Việt 19/08/2026: *"nút Tạo yêu cầu thanh toán nội bộ em cho vào phân
+	hệ đặt hàng dùm anh và cho mọi nhân viên đều nhìn thấy để làm khi các bạn
+	mua hàng"*.
+
+	Trước hàm này, phiếu chỉ lập được trên Desk. Mà anh Việt đã chốt từ
+	13/08: *"anh thấy thao tác trên desktop bị rối quá nên mình làm trên
+	app"*. Bạn bếp và bạn quầy mua chai nước mắm thì không ai mở Desk.
+
+	Hàm này CỐ Ý mỏng: nó chỉ đổ dữ liệu vào doctype rồi lưu. Mọi luật
+	nghiệp vụ - tài khoản hạch toán theo phân loại, chặn tài sản cố định,
+	bắt buộc số hoá đơn khi có VAT - đều nằm ở `truoc_khi_luu` và chạy qua
+	hook before_validate. Viết lại luật ở đây là mở đường cho hai bộ luật
+	lệch nhau, mà một trong hai sẽ sai vào một ngày không ai để ý.
+	"""
+	doc = lap_phieu(du_lieu)
 	frappe.db.commit()
 
 	# Gửi duyệt luôn thì đi qua ĐÚNG hàm gui_duyet, không tự đặt trạng thái.

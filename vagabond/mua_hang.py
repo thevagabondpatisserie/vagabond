@@ -228,6 +228,8 @@ def xem_po(name):
 				"gia": flt(r.rate),
 				"tien": flt(r.amount),
 				"thue": r.get(thue_don_mua.O_DONG) or "",
+				# 30/12/2026: số hệ thống tính nên đặt lúc xác nhận đơn, kèm vì sao (nen_dat.py).
+				"nen_vi": r.get("vgb_nen_dat_vi") or "",
 			}
 		)
 	from vagabond import dat_san, hang_duoc_mua, ncc_tra_loi, nhan_du, sua_don_mua, ten_ho_so
@@ -285,6 +287,7 @@ def xem_po(name):
 		"hoa_don": hd.get("hoa_don") or [],
 		"hoa_don_nhap": hd.get("hoa_don_nhap") or [],
 		"ghi_chu": d.get("terms") or "",
+		"vuot": {"ly_do": d.get("vgb_vuot_ly_do") or "", "ai": d.get("vgb_vuot_nguoi") or ""} if d.get("vgb_vuot_nguoi") else None,
 		# Con phai nhan tren ca don, va lich su tung dot giao. Man hinh dung
 		# hai thu nay de bay bang lich su "dot 1 ngay 12/08 phieu PR-xxxx".
 		"con_nhan": sum(x["con_lai"] for x in mon),
