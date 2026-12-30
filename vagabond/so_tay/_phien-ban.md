@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1261
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ bếp sửa số rồi gửi lại thì hệ thống nhắc cả hai phiếu và không tích sẵn, để khỏi cộng BTP sẵn hai lần. | Số từ giấy bếp: món hiện chữ cam
+
 ## v1260
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Madeleine: gửi link trả thẻ cho đơn
