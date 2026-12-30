@@ -290,7 +290,7 @@ def _():
 		S.doc_so([bai])
 	d = {r.ma_kenh: r for r in frappe.get_all(BD.DT_KENH, filters={"parent": bai}, fields=["ma_kenh", "so_xem", "so_tuong_tac", "so_don", "tien_don", "do_loi"])}
 	la("Facebook", (d["fb"].so_xem, d["fb"].so_tuong_tac, d["fb"].so_don, int(d["fb"].tien_don), d["fb"].do_loi or ""), (1234, 7, 2, 300000, ""))
-	dung("Threads nói thiếu quyền gì", "threads_manage_insights" in (d["th"].do_loi or ""))
+	dung("Threads nói thiếu quyền gì", "Threads chưa cấp quyền đọc số của bài" in (d["th"].do_loi or ""))
 	la("bản lưu của bài giữ nguyên", frappe.db.get_value(BD.DT, bai, ["modified", "ban_luu"]), truoc)
 
 

@@ -1,7 +1,7 @@
 """v1240 Đường gọi Facebook, Instagram, Threads để ĐỌC (bình luận, số của bài) và trả lời bình luận.
 
 Dùng chung kết nối của màn Bài đăng (mxh.py), không thêm khoá mới. Mỗi kênh dò quyền riêng: kênh nào
-thiếu quyền thì báo tên quyền của kênh đó, kênh khác vẫn chạy.
+thiếu quyền thì báo đúng kênh đó, kênh khác vẫn chạy.
 """
 
 TEN = {"fb": "Facebook", "ig": "Instagram", "th": "Threads"}
@@ -10,16 +10,16 @@ TRANG = 50  # Instagram trả tối đa 50 bình luận một lần
 TRAN_TRANG = 200  # chặn vòng lặp vô hạn khi Meta trả con trỏ lạ
 
 
-def cau_loi(ten, viec, quyen):
-	"""THUẦN: hàm đổi lỗi Meta thành việc cần làm cho đúng việc đang gọi. quyen: tên quyền của việc này."""
+def cau_loi(ten, viec):
+	"""THUẦN: hàm đổi lỗi Meta thành việc cần làm cho đúng việc đang gọi. Tên quyền của Meta chỉ nằm ở sổ tay cho quản trị hệ thống."""
 	from vagabond import mxh
 
 	def f(tra):
 		ma = mxh.ma_loi_meta(tra)
 		if ma in mxh.LOI_TOKEN:
-			return "Kết nối %s đã hết hạn. Quản trị hệ thống tạo lại token ở Cài đặt lõi và API, mục Đăng bài mạng xã hội." % ten
+			return "Kết nối %s đã hết hạn. Quản trị hệ thống nối lại ở Cài đặt lõi và API, mục Đăng bài mạng xã hội." % ten
 		if ma in mxh.LOI_QUYEN:
-			return "%s chưa cho %s: token thiếu quyền %s. Quản trị hệ thống tạo lại token, tích thêm quyền này." % (ten, viec, quyen)
+			return "%s chưa cấp quyền %s. Quản trị hệ thống cấp thêm ở Cài đặt lõi và API, mục Đăng bài mạng xã hội." % (ten, viec)
 		if ma in mxh.LOI_NHIP:
 			return "%s đang giới hạn số lần gọi, lượt sau hệ thống tự làm tiếp." % ten
 		loi = tra.get("error") if isinstance(tra, dict) else None

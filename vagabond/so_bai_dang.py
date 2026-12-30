@@ -18,7 +18,6 @@ SO_NGAY = 30
 KHOA = "vgb_so_bai_dang"
 CHUA_BIET = -1  # kênh không cho số này: khác với 0 là có đọc mà chưa ai xem
 DU_BAI = 5  # dưới số bài này thì chưa kết luận gì về một kênh
-QUYEN_SO = {"fb": "read_insights", "ig": "instagram_manage_insights", "th": "threads_manage_insights"}
 # Mỗi kênh một danh sách chỉ số lượt xem, thử lần lượt: Meta đổi tên chỉ số vài năm một lần.
 CHI_SO_XEM = {"fb": ("post_media_view", "post_impressions"), "ig": ("views", "reach")}
 TUONG_TAC_TH = ("likes", "replies", "reposts", "quotes", "shares")
@@ -82,7 +81,7 @@ def _doc_so(kenh, tok, ma_bai, story):
 	"""{so_xem, so_tuong_tac} của một bài. Lượt xem đọc hỏng vì chỉ số lạ thì vẫn giữ tương tác."""
 	from vagabond import mxh
 
-	loi = M.cau_loi(M.TEN[kenh], "đọc số của bài", QUYEN_SO[kenh])
+	loi = M.cau_loi(M.TEN[kenh], "đọc số của bài")
 	if kenh == "th":
 		s = doc_chi_so(M.goi(kenh, tok, ma_bai + "/insights", loi, {"metric": "views," + ",".join(TUONG_TAC_TH)}))
 		return {"so_xem": s.get("views", CHUA_BIET), "so_tuong_tac": sum(s.get(x, 0) for x in TUONG_TAC_TH)}

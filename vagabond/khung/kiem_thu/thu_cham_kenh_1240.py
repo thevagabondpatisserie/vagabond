@@ -252,7 +252,7 @@ def _duong():
 		("POST", "me/threads", {"media_type": "TEXT", "text": "Chữ", "reply_to_id": "C"}, False), ("POST", "me/threads_publish", {"creation_id": "M3"}, True)])
 
 
-@ca("v1240 đọc hết trang của Meta, quá trần thì báo chứ không lẳng lặng bỏ; thiếu quyền thì nói đúng tên quyền của kênh")
+@ca("v1240 đọc hết trang của Meta, quá trần thì báo chứ không lẳng lặng bỏ; thiếu quyền thì nói đúng kênh, việc cần làm, không lộ chữ kỹ thuật")
 def _trang():
 	def gia(kenh, tok, duong, loi, params):
 		i = int(params.get("after") or 0)
@@ -267,8 +267,8 @@ def _trang():
 			dung("phải báo", False)
 		except mxh.LoiDang as e:
 			dung("câu báo", "chưa đọc hết" in e.chu)
-	c = B._loi("th", "đọc bình luận", B.QUYEN_DOC)({"error": {"code": mxh.LOI_QUYEN[0]}})
-	dung("tên quyền: " + c, "threads_read_replies" in c and "Threads" in c)
+	c = B._loi("th", "đọc bình luận")({"error": {"code": mxh.LOI_QUYEN[0]}})
+	dung("câu cho nhân viên: " + c, c.startswith("Threads chưa cấp quyền đọc bình luận") and "Quản trị hệ thống" in c and not re.search(r"token|_", c))
 
 
 @ca("v1240 luật tách hộp chat riêng: bình luận không gọi hộp thư khách, lệnh lên kênh chỉ ở một hàm, hai nơi gọi")

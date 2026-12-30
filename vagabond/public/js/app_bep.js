@@ -99669,9 +99669,10 @@ function bdViecDangTay(bai) {
       return '<div style="border-top:1px solid #f2f4f7"><div style="display:flex;gap:10px;align-items:center;padding:8px 0;min-height:52px">' + bdAvatar(x.k, 32, x.tt) +
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + kn.ten + '</div><div style="font-size:13px;color:#667085">' + h(phu) + '</div>' +
         /* v1240: số của đúng bài này trên đúng kênh, hệ thống đọc mỗi sáng. */
-        (x.so ? '<div style="font-size:13px;font-weight:600;color:#067647">' + h(x.so) + '</div>' : '') + (x.do_loi ? '<div style="font-size:13px;color:#93370d">' + h(x.do_loi) + '</div>' : '') + '</div>' +
+        (x.so ? '<div style="font-size:13px;font-weight:600;color:var(--ui-ink,#101828)">' + h(x.so) + '</div>' : '') + '</div>' +
         (x.link ? '<a href="' + h(x.link) + '" target="_blank" rel="noopener" style="min-height:44px;display:flex;align-items:center;flex:none;font-size:14px;font-weight:700;color:#0B7C93;text-decoration:none">Xem bài ›</a>' :
           x.tt === 'Đã đăng' ? '<button class="btn gh" data-bdthemlink="' + x.k + '" style="margin:0;width:auto;flex:none;min-height:44px;padding:0 12px;font-size:14px">Thêm link</button>' : '') + '</div>' +
+        (x.do_loi && !x.loi ? '<div style="margin:0 0 8px 42px;font-size:13px;line-height:1.45;color:#93370d">' + h(x.do_loi) + '</div>' : '') +
         (x.loi && x.tt === 'Chờ đăng tay' ? '<div style="margin:0 0 8px 42px;background:#fef3f2;color:#b42318;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45">' + h(x.loi) + '</div>' : '') +
         /* v672: Threads nhiều phần, phần đầu đã lên mà phần sau chưa: kênh vẫn Đã đăng, ghi chú vàng. */
         (x.loi && x.tt === 'Đã đăng' ? '<div style="margin:0 0 8px 42px;background:#fffaeb;color:#93370d;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45">' + h(x.loi) + '</div>' : '') +
@@ -102121,10 +102122,9 @@ function kmkDongY(y) {
 function kmkTuan(t) {
   if (!t || (!t.y.length && !t.ket_luan)) return '';
   return '<div class="brf-n" style="margin:16px 2px 8px">Tuần này nên đăng</div><div class="card" style="padding:2px 14px">' + t.y.map(function (y) {
-    return '<div class="brf-r"><div style="flex:1;min-width:0"><div class="brf-t">' + h(y.ten) + '</div><div class="brf-p">' + h(y.mo) + '</div>' +
-      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:#475467">' + (y.kenh || []).map(function (k) { return bdAvatar(k, 22); }).join('') + '<span>' + h(y.hen ? 'Giờ đăng gợi ý: ' + bdLucChu(y.hen) : 'Chưa còn giờ vàng trống, bạn tự chọn giờ') + '</span></div>' +
-      (y.viet ? '<div class="brf-c" style="margin-top:6px"><span class="st brf-tt g">Đã có bài</span></div>' : '') +
-      '<div class="brf-c" style="margin-top:8px"><button class="btn gh brf-nho" data-kmkyv="' + h(y.k) + '">' + (y.viet ? 'Mở bài' : 'Viết bài') + '</button></div></div></div>';
+    return '<div class="brf-r" style="align-items:center">' + anhMon(y.anh) + '<div style="flex:1;min-width:0"><div class="brf-t">' + h(y.ten) + '</div><div class="brf-p" style="margin-top:2px">' + h(y.mo) + '</div>' +
+      '<div class="brf-p" style="margin-top:2px">' + h(y.viet ? 'Đã có bài nháp' : y.hen ? 'Nên đăng ' + bdLucChu(y.hen) : 'Bạn tự chọn giờ đăng') + '</div></div>' +
+      '<button class="btn gh brf-nho" data-kmkyv="' + h(y.k) + '">' + (y.viet ? 'Mở bài' : 'Viết bài') + '</button></div>';
   }).join('') + (t.y.length ? '' : '<div class="brf-p" style="padding:12px 0">Bánh mùa còn bán đều vừa có bài, tuần này chưa cần thêm.</div>') +
     (t.ket_luan ? '<div class="brf-p" style="padding:4px 0 12px">' + h(t.ket_luan) + '</div>' : '') + '</div>';
 }
@@ -116211,7 +116211,7 @@ function htkCss() {
     '@media (hover:hover) and (pointer:fine){.hk-hang{margin:0;padding:0 24px 8px 0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}}',
     '.hk-timw{display:flex;gap:8px;align-items:flex-start}.hk-timw .hk-tim{flex:1;min-width:0}',
     '.hk-gdn{flex:none;min-height:48px;border:1px solid var(--ui-line,#e4e7ec);border-radius:18px;background:#fff;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;color:var(--ui-ink,#121619);cursor:pointer}',
-    '@media (max-width:480px){.hk-gdn>span{display:none}.hk-gdn{min-width:44px;justify-content:center;padding:0 10px}}',  /* v1240: ba nút cạnh ô tìm, máy nhỏ chỉ hiện hình để ô tìm còn đủ rộng */
+    '.hk-m3 .hk-gdn>span{display:none}.hk-m3 .hk-gdn{min-width:44px;justify-content:center;padding:0 10px}@media (max-width:480px){.hk-gdn>span{display:none}.hk-gdn{min-width:44px;justify-content:center;padding:0 10px}}',  /* v1240: ba nút cạnh ô tìm, máy nhỏ chỉ hiện hình để ô tìm còn đủ rộng */
     '.hk-lcg{padding:0 0 10px}',
     '.hk-lcg .chip,.hk-hang .chip,.hk-wrap .chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px}',
     '.hk-lcg .chip b,.hk-hang .chip b{font-weight:600;opacity:.7}',
@@ -116672,7 +116672,7 @@ function htkVeDs(el, d, o) {
     o3('cho_thanh_toan', 'va', tom.cho_tt, 'Chờ thanh toán') + o3('hua_nhan_lai', 'va', tom.hua, 'Hứa nhắn lại') + '</div></div>' +
     '';
   /* v751: thẻ Giai đoạn khách thu thành nút cạnh ô tìm cho danh sách lên cao. */
-  html += '<div class="hk-timw"><div class="hk-tim">' + htkIc('search', 18) + '<input type="search" data-htktim="1" placeholder="Tìm tên, số điện thoại, nội dung" value="' + h(L.tim) + '" aria-label="Tìm hội thoại"></div>' +
+  html += '<div class="hk-timw"><div class="hk-tim">' + htkIc('search', 18) + '<input type="search" data-htktim="1" placeholder="Tìm khách" value="' + h(L.tim) + '" aria-label="Tìm hội thoại"></div>' +
     '<button class="hk-gdn" data-gd aria-label="Giai đoạn" title="Phễu Mới hỏi tới Đã nhận, việc cần làm hôm nay">' + htkIc('chart-column', 16) + '<span>Giai đoạn</span></button>' +
     /* v1240 (anh Việt 30/12/2026): bình luận Facebook, Instagram, Threads. */
     '<button class="hk-gdn" data-blo aria-label="Bình luận" title="Bình luận Facebook, Instagram, Threads: xem và trả lời">' + htkIc('message-circle', 18) + '<b data-blso hidden></b></button>' +
@@ -120640,7 +120640,25 @@ var BL_P = 'vagabond.binh_luan.', BL_MAC = { tt: 'Chưa trả lời', kenh: '', 
 var BL = Object.assign({}, BL_MAC), blKq = null, blLuot = 0, BL_DEM = { luc: 0, so: 0 };
 var BL_LOGO = { fb: 'facebook', ig: 'instagram', th: 'threads' }, BL_TEN = { fb: 'Facebook', ig: 'Instagram', th: 'Threads' };
 var BL_KHOANG = [['3_ngay', '3 ngày'], ['7_ngay', '7 ngày'], ['30_ngay', '30 ngày']];
-var BL_MUC = [['tat', 'Tắt'], ['soan', 'Chỉ soạn'], ['gui', 'Tự gửi']];
+var BL_MUC = [['tat', 'Tắt', 'Không đọc bình luận của kênh này.'], ['soan', 'Chỉ soạn', 'Soạn sẵn câu trả lời, bạn đọc rồi bấm gửi.'],
+  ['gui', 'Tự gửi', 'Tự trả lời câu có đủ dữ liệu trên web. Khách chê, hỏi đơn, dị ứng, giá sỉ vẫn chờ bạn.']];
+function blCss() {
+  htkCss();
+  if (document.getElementById('blCss')) return;
+  var st = document.createElement('style'); st.id = 'blCss';
+  st.textContent = '#blLoc .lcg-l:not(.dang){order:9}.bl-bai{font-size:13px;color:var(--ui-text-2,#5a6070);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 8px}' +
+    '.bl-dong{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;background:none;padding:10px 14px;font:inherit;text-align:left;cursor:pointer;color:var(--ui-ink,#121619)}' +
+    '.bl-dong .c{flex:1;min-width:0}.bl-dong b,.bl-k b{display:block;font-size:15px;font-weight:600}.bl-dong span span,.bl-phu{display:block;font-size:13px;line-height:1.45;color:var(--ui-text-2,#5a6070)}' +
+    '.bl-k{padding:14px;border-top:1px solid var(--ui-line,#eef0f3)}.bl-k .t{display:flex;align-items:center;gap:8px;margin-bottom:10px}.bl-k .t b{flex:1}' +
+    '.bl-ba{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:rgba(18,22,25,.06);margin-bottom:8px}' +
+    '.bl-ba button{min-height:44px;border:0;border-radius:12px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ui-text-2,#5a6070);cursor:pointer;padding:0 4px}' +
+    '.bl-ba button[aria-pressed="true"]{background:var(--ui-ink,#121619);color:#fff}' +
+    '.bl-nhac{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--ui-cho,#9a6700)}.bl-nhac svg{flex:none;margin-top:2px}' +
+    '.bl-loi{font-size:16px;line-height:1.55;color:var(--ui-ink,#121619);white-space:pre-wrap;overflow-wrap:anywhere}' +
+    '.bl-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:600;color:var(--ui-robin-text,#0b7c93);text-decoration:none;border:0;background:none;padding:0;font-family:inherit;cursor:pointer}';
+  document.head.appendChild(st);
+}
+function blAv(r, co) { return '<div class="hk-av" style="width:' + co + 'px;height:' + co + 'px;flex-basis:' + co + 'px">' + h(htkChu(r.ten || 'Khách')) + '<span class="k">' + blLogo(r.kenh, 14) + '</span></div>'; }
 /* Chuông app mở thẳng: ?mo=binh-luan là danh sách, ?mo=BL-000001 là đúng bình luận. Một lần lúc nạp trang. */
 var BL_MO = null;
 try { BL_MO = blMoTu(vgbMoTuDiaChi(location.search, location.pathname, '/chat-tu-van-khach')); } catch (eBlMo) { BL_MO = null; }
@@ -120678,59 +120696,70 @@ async function scrBinhLuan() {
   }
   blVe();
 }
-/* THUẦN: câu nhỏ dưới lời khách trên một dòng: đã soạn gì, vì sao phải đọc, ai trả lời. */
-function blDongPhu(r) {
-  if (r.trang_thai === 'Đã trả lời') return { mau: '#067647', chu: (r.may_gui ? 'Hệ thống đã trả lời: ' : r.nguoi_gui ? r.nguoi_gui + ' đã trả lời: ' : 'Đã trả lời: ') + (r.tra_loi || '') };
-  if (r.trang_thai === 'Đang gửi') return { mau: '#93370d', chu: 'Đang gửi, hệ thống đọc lại kênh để chắc câu đã lên' };
-  if (r.trang_thai !== 'Chưa trả lời') return null;
-  if (r.loi) return { mau: '#b42318', chu: r.loi };
-  if (!r.nhap) return null;
-  return { mau: '#175cd3', chu: r.giu_vi ? 'Soạn sẵn, cần bạn đọc: ' + r.giu_vi : 'Soạn sẵn: ' + r.nhap };
+/* THUẦN: các nhãn dưới một dòng [màu, chữ, hình]: trạng thái trước, rồi điều người trả lời cần biết ngay. */
+function blNhan(r) {
+  var tt = r.trang_thai, ra = [[{ r: 'do', y: 'va', g: 'xa' }[r.mau] || 'xm', tt === 'Không cần trả lời' ? 'Không cần' : tt]];
+  if (tt === 'Đã trả lời' && r.may_gui) ra.push(['vi', 'Hệ thống gửi']);
+  if (tt === 'Chưa trả lời') {
+    if (r.loi) ra.push(['do', 'Gửi chưa được']);
+    if (/^Chê/.test(r.loai)) ra.push(['do', 'Khách chê']);
+    if (r.nhap && !(r.giu_vi && ra.length > 1)) ra.push(r.giu_vi ? ['va', 'Cần bạn đọc'] : ['ai', 'Đã soạn sẵn', 'sparkles']);
+  }
+  if (r.sdt && tt !== 'Đã gỡ') ra.push(['va', 'Lộ số điện thoại']);
+  return ra;
 }
-function blDongHtml(r, i) {
-  var p = blDongPhu(r), cat = function (n) { return 'display:-webkit-box;-webkit-line-clamp:' + n + ';-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere'; };
-  return '<div role="button" tabindex="0" data-phim="1" data-blmo="' + h(r.name) + '" style="display:flex;flex-direction:column;gap:5px;min-height:64px;padding:12px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
-    '<div style="display:flex;align-items:center;gap:8px">' + blLogo(r.kenh) + '<span style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ten || 'Khách') + '</span>' + ccChip(r.trang_thai === 'Không cần trả lời' ? 'Không cần' : r.trang_thai, r.mau) + '</div>' +
-    '<div style="font-size:15px;line-height:1.5;color:var(--ui-ink,#101828);' + cat(3) + '">' + h(r.noi_dung || (r.trang_thai === 'Đã gỡ' ? 'Khách đã xoá bình luận này.' : 'Khách gửi hình hoặc nhãn dán.')) + '</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);' + cat(1) + '">' + h(dggLuc(r.luc) + ' · ' + r.loai + (r.chu_bai ? ' · Bài: ' + r.chu_bai : '')) + '</div>' +
-    (r.sdt && r.trang_thai !== 'Đã gỡ' ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách để lộ số điện thoại, nên mở trên kênh và ẩn bình luận</div>' : '') +
-    (p ? '<div style="font-size:13px;line-height:1.45;color:' + p.mau + ';' + cat(2) + '">' + h(p.chu) + '</div>' : '') + '</div>';
+/* THUẦN: tên bài hay là cả câu đầu của bài: dài quá thì rút về vế đầu, không có vế ngắn thì rút ở ranh giới từ. */
+function blBai(t, n) {
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= n) return t;
+  var g = t.slice(0, n + 1), ve = g.match(/^(.{8,}?)[,.:;!?]/);
+  return ve ? ve[1] : g.replace(/[\s-]*\S*$/, '');
+}
+function blLoiKhach(r) { return r.noi_dung || (r.trang_thai === 'Đã gỡ' ? 'Khách đã xoá bình luận này.' : 'Khách gửi hình hoặc nhãn dán.'); }
+function blDongHtml(r) {
+  return '<div class="hk-d" role="button" tabindex="0" data-phim="1" data-blmo="' + h(r.name) + '">' + blAv(r, 46) +
+    '<div class="hk-t"><div class="n"><span>' + h(r.ten || 'Khách') + '</span><i>' + h(htkLuc(r.luc)) + '</i></div>' +
+    '<div class="p' + (r.trang_thai === 'Chưa trả lời' ? ' dam' : '') + '" style="margin-bottom:2px">' + h(blLoiKhach(r)) + '</div>' +
+    (r.chu_bai ? '<div class="bl-bai">' + h('Bài: ' + blBai(r.chu_bai, 34)) + '</div>' : '<div style="height:6px"></div>') +
+    '<div class="hk-c">' + blNhan(r).map(function (x) { return htkTt(x[0], x[1], x[2]); }).join('') + '</div></div></div>';
 }
 function blDsHtml() {
   var kq = blKq || {}, ds = kq.dong || [];
   if (!ds.length) {
     var het = BL.tt === BL_MAC.tt && !BL.kenh && !BL.loai && !BL.tim;
     return '<div class="emp"><div class="e1">' + (kq.luc && het ? '✅' : '🔎') + '</div><div class="e2">' + (!kq.luc ? 'Hệ thống chưa đọc lượt nào.' : het ? 'Không còn bình luận nào chờ trả lời.' : 'Không có bình luận nào khớp bộ lọc.') + '</div><div class="e3">' +
-      (!kq.luc ? 'Hệ thống đọc 15 phút một lần, quay lại sau ít phút.' : 'Bấm chip khác hoặc chọn 30 ngày để xem thêm.') + '</div></div>';
+      (!kq.luc ? 'Hệ thống đọc 15 phút một lần, quay lại sau ít phút.' : het ? 'Bình luận mới tự hiện ở đây. Xem câu đã trả lời ở bộ lọc Trạng thái.' : 'Đổi bộ lọc hoặc chọn 30 ngày để xem thêm.') + '</div></div>';
   }
-  return '<div class="card" style="padding:2px 16px">' + ds.map(blDongHtml).join('') + '</div>' +
+  return '<div class="card" style="padding:0">' + ds.map(blDongHtml).join('') + '</div>' +
     (kq.con_nua ? '<button type="button" class="btn gh" data-blthem="1" style="margin:4px 0 12px;min-height:44px">' + h('Xem thêm, còn ' + kq.con_nua + ' bình luận') + '</button>' : '');
 }
-/* Khung mức trả lời từng kênh: ai cũng thấy, giám đốc và quản trị đổi được. Thu gọn một dòng, bấm mới sổ. */
+/* Khung mức trả lời từng kênh, ngay trên danh sách: ai cũng thấy, giám đốc và quản trị đổi được. Thu gọn một dòng, bấm mới sổ. */
 function blMucHtml(kq, mo) {
-  var ds = kq.muc || [], ten = function (m) { return BL_MUC.filter(function (x) { return x[0] === m; })[0][1]; };
-  return '<div class="card" style="padding:4px 16px"><button type="button" data-blmucmo="1" aria-expanded="' + (mo ? 'true' : 'false') + '" style="display:flex;align-items:center;gap:8px;width:100%;min-height:52px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:var(--ui-ink,#101828)">' +
-    '<span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Tự trả lời</b><span style="display:block;font-size:13px;color:var(--ui-text-2,#475467)">' + h(ds.map(function (x) { return x.ten + ': ' + ten(x.muc).toLowerCase(); }).join(', ')) + '</span></span><span aria-hidden="true" style="font-size:18px;color:#667085">' + (mo ? '▴' : '⌄') + '</span></button>' +
-    (mo ? '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467);padding:0 0 6px">Tự gửi chỉ áp cho câu có đủ dữ liệu trên web. Khách chê, hỏi đơn, dị ứng, giá sỉ thì luôn chờ người đọc.</div>' + ds.map(function (x) {
-      return '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' + blLogo(x.k) + '<b style="flex:1;font-size:15px">' + x.ten + '</b>' + (kq.doi_muc ? '' : ccChip(ten(x.muc), x.muc === 'gui' ? 'g' : 'x')) + '</div>' +
-        (kq.doi_muc ? ccHang(BL_MUC.map(function (m) { return ccNutChip('data-blmuc="' + x.k + ':' + m[0] + '"', m[1], null, x.muc === m[0], '#0d9488'); }).join('')) : '') +
-        (x.boi ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">' + h('Người chọn: ' + x.boi + ', ' + dggLuc(x.luc)) + '</div>' : '') + '</div>';
+  var ds = kq.muc || [], muc = function (m) { return BL_MUC.filter(function (x) { return x[0] === m; })[0]; };
+  var gui = ds.filter(function (x) { return x.muc === 'gui'; }).map(function (x) { return x.ten; });
+  return '<div class="card" style="padding:0"><button type="button" class="bl-dong" data-blmucmo="1" aria-expanded="' + (mo ? 'true' : 'false') + '">' + htkIc('sparkles', 20) +
+    '<span class="c"><b>Tự trả lời</b><span>' + h(gui.length ? 'Đang bật ở ' + gui.join(', ') : 'Chưa bật kênh nào') + '</span></span><span aria-hidden="true" style="display:flex;transform:rotate(' + (mo ? 180 : 0) + 'deg)">' + htkIc('chevron-down', 18) + '</span></button>' +
+    (mo ? ds.map(function (x) {
+      return '<div class="bl-k"><div class="t">' + blLogo(x.k, 20) + '<b>' + x.ten + '</b>' + (kq.doi_muc ? '' : htkTt(x.muc === 'gui' ? 'xa' : 'xm', muc(x.muc)[1])) + '</div>' +
+        (kq.doi_muc ? '<div class="bl-ba" role="group" aria-label="' + h('Tự trả lời trên ' + x.ten) + '">' + BL_MUC.map(function (m) { return '<button type="button" data-blmuc="' + x.k + ':' + m[0] + '" aria-pressed="' + (x.muc === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="bl-phu">' + h(muc(x.muc)[2]) + '</div>' + (x.boi ? '<div class="bl-phu" style="margin-top:2px">' + h('Người chọn: ' + x.boi + ', ' + dggLuc(x.luc)) + '</div>' : '') + '</div>';
     }).join('') : '') + '</div>';
 }
 function blLocHtml() {
   var kq = blKq || {}, chip = function (o, ds, tat, mau) {
     return ccHang(ccNutChip('data-bl' + o + '=""', tat, null, !BL[o], mau) + ds.map(function (x) { return ccNutChip('data-bl' + o + '="' + h(x.t) + '"', h(x.ten || x.t), x.so, BL[o] === x.t, mau); }).join(''));
   };
-  return locGon([{ ten: 'Trạng thái', tap: BL.tt, html: chip('tt', kq.dem_tt || [], 'Tất cả', '#b42318') }, { ten: 'Kênh', tap: BL.kenh, html: chip('kenh', kq.dem_kenh || [], 'Mọi kênh', '#075985') },
+  return locGon([{ ten: 'Trạng thái', phai: BL.tt === BL_MAC.tt, tap: BL.tt, html: chip('tt', kq.dem_tt || [], 'Tất cả', '#b42318') }, { ten: 'Kênh', tap: BL.kenh, html: chip('kenh', kq.dem_kenh || [], 'Mọi kênh', '#075985') },
     { ten: 'Loại', tap: BL.loai, html: chip('loai', kq.dem_loai || [], 'Mọi loại', '#4338ca') },
-    { ten: 'Khoảng ngày', ngay: 1, html: ccHang(BL_KHOANG.map(function (x) { return ccNutChip('data-blkhoang="' + x[0] + '"', x[1], null, BL.khoang === x[0], '#075985'); }).join('')) }]);
+    { ten: 'Khoảng ngày', ngay: 1, phai: BL.khoang === BL_MAC.khoang, html: ccHang(BL_KHOANG.map(function (x) { return ccNutChip('data-blkhoang="' + x[0] + '"', x[1], null, BL.khoang === x[0], '#075985'); }).join('')) }]);
 }
 function blVe() {
   var kq = blKq || {}, mo = 0;
-  var k = frame('Bình luận', ((kq.loi || []).length ? '<div class="card" style="padding:14px 16px"><div style="font-size:15px;font-weight:700;color:#b42318">Có kênh chưa đọc được</div>' + kq.loi.map(function (t) { return '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467);margin-top:4px;overflow-wrap:anywhere">' + h(t) + '</div>'; }).join('') + '</div>' : '') +
-    '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px"><input class="nt" id="blTim" type="search" aria-label="Tìm bình luận" placeholder="Tìm tên khách, nội dung, bài đăng" value="' + h(BL.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px"><div id="blLoc">' + blLocHtml() + '</div></div>' +
-    '<div id="blDs">' + blDsHtml() + '</div><div id="blMuc">' + blMucHtml(kq, mo) + '</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);text-align:center;margin:6px 0 20px">' + h(kq.luc ? 'Đọc từ kênh lúc ' + dggLuc(kq.luc) + ', 15 phút một lần' : 'Hệ thống đọc từ kênh 15 phút một lần') + '</div>', { phu: 'Facebook, Instagram, Threads' });
+  blCss();
+  var k = frame('Bình luận', ((kq.loi || []).length ? '<div class="card" style="padding:14px"><div class="bl-nhac">' + htkIc('triangle-alert', 20) + '<div style="min-width:0"><b style="display:block;font-size:15px;font-weight:600">Có kênh chưa đọc được</b>' + kq.loi.map(function (t) { return '<div class="bl-phu" style="margin-top:2px;overflow-wrap:anywhere">' + h(t) + '</div>'; }).join('') + '</div></div></div>' : '') +
+    '<div class="hk-tim">' + htkIc('search', 18) + '<input id="blTim" type="search" aria-label="Tìm bình luận" placeholder="Tìm tên khách, nội dung, bài đăng" value="' + h(BL.tim) + '"></div>' +
+    '<div class="hk-lcg" id="blLoc">' + blLocHtml() + '</div><div id="blMuc">' + blMucHtml(kq, mo) + '</div><div id="blDs">' + blDsHtml() + '</div>' +
+    '<div class="bl-phu" style="text-align:center;margin:6px 0 20px">' + h(kq.luc ? 'Đọc từ kênh lúc ' + dggLuc(kq.luc) + ', 15 phút một lần' : 'Hệ thống đọc từ kênh 15 phút một lần') + '</div>');
   var o = k.querySelector('#blTim'), hen = null;
   if (o) o.oninput = function () { clearTimeout(hen); hen = setTimeout(function () { BL.tim = o.value.trim(); blTimLai(k); }, 500); };
   ccGanBam(k, async function (e) {
@@ -120783,16 +120812,16 @@ async function blThem(k, nut) {
   } catch (e) { nut.disabled = false; toast(errMsg(e), 4000); }
 }
 function blThanHtml(r) {
-  var chu = function (t) { return '<div style="font-size:15px;line-height:1.6;color:var(--ui-ink,#101828);white-space:pre-wrap;overflow-wrap:anywhere">' + h(t) + '</div>'; };
-  var link = function (u, t) { return u ? '<a href="' + h(u) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#175cd3">' + h(t) + '</a>' : ''; };
-  return '<div class="card" style="padding:16px"><div style="display:flex;align-items:center;gap:8px">' + blLogo(r.kenh, 20) + '<b style="flex:1;min-width:0;font-size:17px;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ten || 'Khách') + '</b>' + ccChip(r.trang_thai === 'Không cần trả lời' ? 'Không cần' : r.trang_thai, r.mau) + '</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 0 10px">' + h(dggLuc(r.luc) + ' · ' + r.loai) + '</div>' + chu(r.noi_dung || (r.trang_thai === 'Đã gỡ' ? 'Khách đã xoá bình luận này.' : 'Khách gửi hình hoặc nhãn dán, mở trên kênh để xem.')) +
-    (r.sdt ? '<div style="font-size:14px;line-height:1.5;color:#93370d;margin-top:8px">Khách để lộ số điện thoại. Mở trên ' + BL_TEN[r.kenh] + ' và ẩn bình luận để giữ kín cho khách.</div>' : '') +
-    (r.chu_bai ? '<div style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467);margin-top:12px;padding-top:10px;border-top:1px solid #f2f4f7;overflow-wrap:anywhere">' + h('Dưới bài: ' + r.chu_bai) + '</div>' : '') +
-    '<div style="display:flex;gap:18px;flex-wrap:wrap">' + link(r.link || r.link_bai, 'Mở trên ' + BL_TEN[r.kenh]) + '</div></div>' +
-    (r.loi ? '<div class="card" style="padding:12px 16px;font-size:14px;line-height:1.5;color:#b42318">' + h(r.loi) + '</div>' : '') +
-    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h((r.trang_thai === 'Đang gửi' ? 'Câu đang gửi' : 'Câu trả lời trên ' + BL_TEN[r.kenh]) + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.may_gui ? ', hệ thống tự gửi' : r.nguoi_gui ? ', người gửi: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
-      (r.trang_thai === 'Đang gửi' ? '<div style="font-size:14px;line-height:1.5;color:#93370d;margin-top:8px">Hệ thống đang đọc lại kênh để chắc câu đã lên. Đừng gửi lại lúc này.</div>' : '') + '</div>' : '');
+  var u = r.link || r.link_bai;
+  return '<div class="card" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">' + blAv(r, 46) + '<div style="flex:1;min-width:0"><b style="display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere">' + h(r.ten || 'Khách') + '</b>' +
+      '<span class="bl-phu">' + h(dggLuc(r.luc) + ' · ' + r.loai) + '</span></div>' + htkTt.apply(null, blNhan(r)[0]) + '</div><div class="bl-loi">' + h(blLoiKhach(r)) + '</div>' +
+    (r.sdt ? '<div class="bl-nhac" style="margin-top:12px">' + htkIc('triangle-alert', 18) + '<span>' + h('Khách để lộ số điện thoại. Mở trên ' + BL_TEN[r.kenh] + ' và ẩn bình luận để giữ kín cho khách.') + '</span></div>' : '') +
+    (r.chu_bai || u ? '<div style="display:flex;align-items:center;gap:12px;margin:12px 0 -8px;border-top:1px solid var(--ui-line,#eef0f3);padding-top:4px"><span class="bl-phu" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + h(r.chu_bai ? 'Bài: ' + blBai(r.chu_bai, 24) : '') + '</span>' +
+      (u ? '<a class="bl-link" style="flex:none" href="' + h(u) + '" target="_blank" rel="noopener">' + h('Mở ' + BL_TEN[r.kenh]) + ' ›</a>' : '') + '</div>' : '') + '</div>' +
+    (r.loi ? '<div class="card" style="padding:14px 16px"><div class="bl-nhac" style="color:var(--ui-loi,#c0392b)">' + htkIc('triangle-alert', 18) + '<span>' + h(r.loi) + '</span></div></div>' : '') +
+    (r.tra_loi ? '<div class="card" style="padding:16px"><b style="display:block;font-size:15px;font-weight:600">' + (r.trang_thai === 'Đang gửi' ? 'Câu đang gửi' : 'Câu trả lời') + '</b><div class="bl-phu" style="margin-bottom:8px">' +
+      h([r.may_gui ? 'Hệ thống tự gửi' : r.nguoi_gui ? 'Người gửi: ' + r.nguoi_gui : 'Trả lời trên ' + BL_TEN[r.kenh], r.tra_loi_luc ? dggLuc(r.tra_loi_luc) : ''].filter(Boolean).join(' · ')) + '</div><div class="bl-loi">' + h(r.tra_loi) + '</div>' +
+      (r.trang_thai === 'Đang gửi' ? '<div class="bl-nhac" style="margin-top:12px">' + htkIc('clock', 18) + '<span>Hệ thống đang đọc lại kênh để chắc câu đã lên. Đừng gửi lại lúc này.</span></div>' : '') + '</div>' : '');
 }
 /* THUẦN: câu nhỏ trên ô trả lời: câu đang có là của ai, vì sao cần đọc. */
 function blGhi(r) {
@@ -120803,7 +120832,10 @@ function blGhi(r) {
 }
 /* Màn con của scrBinhLuan: đọc và trả lời một bình luận */
 async function scrBlMo(ma, r) {
-  var k = frame('Trả lời bình luận', r ? '' : ccCho('Đang mở bình luận...')), daGo = false, hen = null, daLuu = '', ban = '', moi = 0;
+  blCss();
+  var k = frame('Trả lời', r ? '' : ccCho('Đang mở bình luận...'), { footer: ' ' }), vf = k.parentNode && k.parentNode.querySelector('.vf'), daGo = false, hen = null, daLuu = '', ban = '', moi = 0;
+  var day = function (html) { if (vf) { vf.innerHTML = html; vf.style.display = html ? '' : 'none'; } };
+  day('');
   var o = function () { return k.querySelector('#blChu'); };
   var mo = function () { return r.trang_thai === 'Chưa trả lời' || r.trang_thai === 'Không cần trả lời'; };
   var luu = async function () {
@@ -120815,12 +120847,11 @@ async function scrBlMo(ma, r) {
   var ve = function () {
     daLuu = r.nhap || '';
     k.innerHTML = '<div id="blThan">' + blThanHtml(r) + '</div>' + (!mo() ? '' :
-      '<div class="card" style="padding:16px"><label for="blChu" style="display:block;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:4px">Câu trả lời</label>' +
-      '<div id="blGhi" style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467);margin-bottom:8px">' + h(blGhi(r)) + '</div>' +
-      '<textarea class="nt" id="blChu" rows="5" placeholder="Gõ câu trả lời, hoặc bấm AI soạn" style="width:100%;box-sizing:border-box;min-height:130px;height:auto;text-align:left;font-size:16px;font-weight:400;line-height:1.55;padding:12px 14px">' + h(daLuu) + '</textarea>' +
-      '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gh" data-blsoan="1" style="flex:1;margin:0;min-height:48px">' + (daLuu ? 'Soạn lại' : 'AI soạn') + '</button>' +
-      '<button type="button" class="btn" data-blgui="1" style="flex:2;margin:0;min-height:48px">Gửi lên ' + BL_TEN[r.kenh] + '</button></div>' +
-      '<button type="button" class="btn gh" data-blkhong="1" style="margin:8px 0 0;min-height:44px">' + (r.trang_thai === 'Chưa trả lời' ? 'Không cần trả lời' : 'Mở lại, cần trả lời') + '</button></div>');
+      '<div class="card" style="padding:8px 16px 16px"><div style="display:flex;align-items:center;gap:8px"><label for="blChu" style="flex:1;font-size:15px;font-weight:600">Câu trả lời</label>' +
+      '<button type="button" class="bl-link" data-blsoan="1">' + (daLuu ? 'Soạn lại' : 'AI soạn') + '</button></div>' +
+      '<div id="blGhi" class="bl-phu" style="margin-bottom:10px">' + h(blGhi(r)) + '</div>' +
+      '<textarea class="nt" id="blChu" rows="6" placeholder="Gõ câu trả lời, hoặc bấm AI soạn" style="width:100%;box-sizing:border-box;min-height:150px;height:auto;text-align:left;font-size:16px;font-weight:400;line-height:1.55;padding:12px 14px">' + h(daLuu) + '</textarea></div>');
+    day(!mo() ? '' : '<button type="button" class="btn gh" data-blkhong="1">' + (r.trang_thai === 'Chưa trả lời' ? 'Không cần trả lời' : 'Mở lại, cần trả lời') + '</button><button type="button" class="btn" data-blgui="1">Gửi lên ' + BL_TEN[r.kenh] + '</button>');
     var el = o();
     if (el) { el.oninput = function () { daGo = true; clearTimeout(hen); hen = setTimeout(luu, 1200); }; el.onblur = luu; }
   };
@@ -120831,7 +120862,7 @@ async function scrBlMo(ma, r) {
     ve();
   };
   if (r) ve();
-  k.onclick = async function (e) {
+  ccGanBam(k, async function (e) {
     var t;
     if (e.target.closest('[data-blthu]')) return scrBlMo(ma, r);
     if ((t = e.target.closest('[data-blkhong]'))) {
@@ -120883,7 +120914,7 @@ async function scrBlMo(ma, r) {
       if (k.isConnected && o()) { t.disabled = false; t.textContent = 'Gửi lên ' + ten; }
       thoi();
     }
-  };
+  });
   try {
     var x = await api(BL_P + 'xem', { ten: ma });
     if (k.isConnected && !moi) nhan(x);

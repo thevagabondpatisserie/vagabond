@@ -14,7 +14,7 @@ function bo(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&
 function ham(s, ten) { var m = s.match(new RegExp('^(?:async )?function ' + ten + '\\([\\s\\S]*?\\n?\\}\\n', 'm')); if (!m) throw new Error('Không thấy ' + ten); return m[0]; }
 
 function khung(html) {
-  var k = { isConnected: true, con: {}, _h: '' };
+  var vf = { innerHTML: '', style: {}, onclick: null }, k = { isConnected: true, con: {}, _h: '', vf: vf, parentNode: { querySelector: function (s) { return s === '.vf' ? vf : null; } } };
   Object.defineProperty(k, 'innerHTML', { get: function () { return k._h; }, set: function (v) {
     k._h = v; k.con = {};
     ['blChu', 'blThan', 'blGhi', 'blDs', 'blLoc', 'blTim', 'blMuc'].forEach(function (id) {
@@ -51,6 +51,8 @@ function moi(traLoi, dongY, search) {
   var s = doc('97-hop-thu.js'), i = s.indexOf('/* ===== v1240 Bình luận');
   if (i < 0) throw new Error('Không thấy khối Bình luận');
   vm.runInContext(s.slice(i), g, { filename: '97-hop-thu.js (Bình luận)' });
+  ['htkChu', 'htkNgay', 'htkLuc', 'htkTt'].forEach(function (x) { vm.runInContext(ham(s, x), g); });
+  g.htkCss = g.blCss = function () {}; g.htkIc = function () { return ''; }; g.anhMon = function (u) { return '[' + (u || '') + ']'; };
   vm.runInContext(ham(doc('75-bai-dang.js'), 'kmkTuan'), g);
   return g;
 }
@@ -84,7 +86,7 @@ ca('danh sách: mặc định Chưa trả lời, bộ lọc có đếm, chip t�
   var s = g.ra.k.innerHTML;
   dung('đọc một lần', g.ra.api.length === 1 && g.ra.api[0][1].tt === 'Chưa trả lời' && g.ra.api[0][1].khoang === '7_ngay');
   dung('bốn bộ lọc', ['Trạng thái', 'Kênh', 'Loại', 'Khoảng ngày'].every(function (x) { return s.indexOf(x) >= 0; }));
-  dung('đếm, lý do, nhắc số điện thoại', s.indexOf('34') >= 0 && s.indexOf('Câu có link lạ') >= 0 && s.indexOf('để lộ số điện thoại') >= 0);
+  dung('đếm, nhãn cần đọc, nhãn lộ số điện thoại', s.indexOf('34') >= 0 && s.indexOf('Cần bạn đọc') >= 0 && s.indexOf('Lộ số điện thoại') >= 0);
   dung('thoát chữ khách', s.indexOf('<script>') < 0 && s.indexOf('Khách <b>') < 0);
   await bam(g, 'data-blkenh', 'fb');
   dung('lọc xuống máy chủ', g.ra.api[1][1].kenh === 'fb');
@@ -103,6 +105,7 @@ ca('bấm Gửi: hỏi trước; không đồng ý thì không gửi và mở kh
   dung('không gửi', !goi(g, 'gui').length && g.ra.hoi.length === 1 && g.ra.k.con.blChu.readOnly === false);
   g = moi(function (m) { return m === 'gui' ? { ok: 1, bao: 'Đã trả lời trên Facebook.', dong: dong() } : dong(); });
   await g.scrBlMo('BL-000001', dong());
+  dung('nút ở thanh đáy, bấm được', g.ra.k.vf.innerHTML.indexOf('Gửi lên Facebook') > 0 && g.ra.k.vf.onclick === g.ra.k.onclick);
   g.ra.k.con.blChu.value = 'Gọi 0900 000 000'; await bam(g, 'data-blgui');
   var c = goi(g, 'gui');
   dung('một lần, đúng câu, đúng lời khách', c.length === 1 && c[0][1].chu === 'Gọi 0900 000 000' && c[0][1].thay === dong().noi_dung);
@@ -118,7 +121,7 @@ ca('bấm Gửi hai lần liền thì chỉ một lệnh; mất mạng thì hỏ
   var gui = 0;
   g = moi(function (m) { if (m === 'gui') { gui = 1; throw new Error('Mất kết nối lúc gửi.'); } return gui ? dong({ trang_thai: 'Đang gửi', tra_loi: 'Câu soạn sẵn', nhap: '' }) : dong(); });
   await g.scrBlMo('BL-000001', dong()); await bam(g, 'data-blgui');
-  dung('hết ô, hết nút gửi', !g.ra.k.con.blChu && g.ra.k.innerHTML.indexOf('data-blgui') < 0 && g.ra.k.innerHTML.indexOf('Đừng gửi lại') >= 0);
+  dung('hết ô, hết nút gửi ở thanh đáy', !g.ra.k.con.blChu && g.ra.k.vf.innerHTML === '' && g.ra.k.vf.style.display === 'none' && g.ra.k.innerHTML.indexOf('Đừng gửi lại') >= 0);
 });
 ca('đang gõ mà bản mới về: giữ chữ; gõ trong lúc AI soạn: giữ chữ và lưu; không gõ thì nhận câu AI', async function () {
   var tha, g = moi(function () { return new Promise(function (r) { tha = r; }); }), p = g.scrBlMo('BL-000001', dong()); await nho();
@@ -135,7 +138,7 @@ ca('đang gõ mà bản mới về: giữ chữ; gõ trong lúc AI soạn: giữ
 ca('đã trả lời hay đã gỡ thì hết ô; không cần trả lời thì lùi về, mở lại được', async function () {
   for (var tt of ['Đã trả lời', 'Đã gỡ', 'Đang gửi']) {
     var g = moi(function () { return dong({ trang_thai: tt, nhap: '', tra_loi: 'x' }); }); await g.scrBlMo('BL-000001');
-    dung(tt, !g.ra.k.con.blChu && g.ra.k.innerHTML.indexOf('data-blkhong') < 0);
+    dung(tt, !g.ra.k.con.blChu && g.ra.k.vf.innerHTML === '');
   }
   g = moi(function (m) { return m === 'khong_can' ? { dong: dong({ trang_thai: 'Không cần trả lời' }) } : dong(); });
   await g.scrBlMo('BL-000001', dong()); await bam(g, 'data-blkhong');
@@ -148,7 +151,7 @@ ca('Tự gửi: vai thường chỉ xem; giám đốc bật phải xác nhận, 
   g = moi(tra('soan', 1), false); await g.scrBinhLuan(); await bam(g, 'data-blmuc', 'fb:gui');
   dung('không đồng ý thì không bật', g.ra.hoi.length === 1 && !goi(g, 'dat_muc').length);
   g = moi(tra('soan', 1)); await g.scrBinhLuan(); await bam(g, 'data-blmuc', 'fb:gui');
-  dung('bật', goi(g, 'dat_muc')[0][1].muc === 'gui' && g.ra.k.con.blMuc.innerHTML.indexOf('Facebook: tự gửi, Instagram: chỉ soạn') >= 0);
+  dung('bật', goi(g, 'dat_muc')[0][1].muc === 'gui' && g.ra.k.con.blMuc.innerHTML.indexOf('Đang bật ở Facebook') >= 0);
   await bam(g, 'data-blmuc', 'fb:tat');
   dung('tắt khỏi hỏi', g.ra.hoi.length === 1 && goi(g, 'dat_muc')[1][1].muc === 'tat');
 });

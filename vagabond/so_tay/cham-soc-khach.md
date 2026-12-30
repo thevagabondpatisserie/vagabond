@@ -334,13 +334,13 @@ Hệ thống đọc bình luận dưới bài đăng 15 phút một lần và so
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Token thiếu quyền | Quản trị hệ thống tạo lại token ở Cài đặt lõi và API, tích thêm đúng quyền màn đang ghi |
+| Kênh chưa cấp quyền | Quản trị hệ thống mở Cài đặt lõi và API, mục Đăng bài mạng xã hội, tạo lại mã với các quyền ghi dưới ô của kênh đó |
 | Mất kết nối lúc gửi | Chờ khoảng 15 phút. Hệ thống đọc lại kênh xem câu đã lên chưa, đừng gửi lại ngay |
 | Khách vừa sửa bình luận | Đọc lại lời khách rồi gửi |
 
 **Lưu ý**
 - Trả lời bình luận không làm đổi hộp chat riêng của khách đó.
-- Khách để lộ số điện thoại thì bấm Mở trên kênh và ẩn bình luận.
+- Dòng có nhãn Lộ số điện thoại: bấm Mở Facebook (Instagram, Threads) rồi ẩn bình luận.
 - Chuông gom: câu chê và câu hỏi quá 30 phút chưa ai đáp báo Marketing, quản lý Sales.
 - Sau 90 ngày hệ thống bỏ tên và lời của khách.
 - Bản 1240.
@@ -353,7 +353,7 @@ Từ khoá: tự trả lời bình luận, bật tự gửi, tắt tự trả l�
 | Giám đốc, quản trị hệ thống | Bình luận trong Madeleine, khung Tự trả lời | [[Tắt]], [[Chỉ soạn]], [[Tự gửi]] |
 
 **Các bước**
-1. Giám đốc kéo xuống cuối màn, bấm khung Tự trả lời.
+1. Giám đốc bấm khung Tự trả lời ngay trên danh sách.
 2. Chọn [[Tự gửi]] cho từng kênh, đọc câu hỏi lại rồi xác nhận. Muốn dừng thì chọn [[Chỉ soạn]] hoặc [[Tắt]].
 
 **Lưu ý**

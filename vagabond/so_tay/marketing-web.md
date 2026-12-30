@@ -903,12 +903,12 @@ Từ khoá: lượt xem, tương tác, đơn web từ bài đăng, đo bài đă
 Mỗi sáng hệ thống đọc lượt xem, tương tác của bài đăng trong 30 ngày và đếm đơn web đến từ đúng bài đó.
 
 **Các bước**
-1. Mở bài đã đăng, xem dòng chữ xanh dưới tên từng kênh.
+1. Mở bài đã đăng, xem dòng chữ đậm dưới tên từng kênh.
 
 **Lưu ý**
 - Link trang đặt bánh trong bài Facebook, Threads, Google được hệ thống gắn dấu riêng lúc đăng, không cần làm gì thêm. Link trong bài Instagram và Zalo OA không bấm được nên không đếm đơn.
 - Bài đăng tay ngoài app thì không có lượt xem.
-- Dòng màu nâu nói kênh nào chưa cho đọc và thiếu quyền gì.
+- Dòng màu nâu nói kênh nào chưa cấp quyền đọc số và ai gỡ.
 - Bản 1240.
 
 ## Tuần này nên đăng gì

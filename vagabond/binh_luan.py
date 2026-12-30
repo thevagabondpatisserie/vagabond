@@ -35,8 +35,6 @@ KHOANG = {"3_ngay": 3, "7_ngay": 7, "30_ngay": 30}
 VAI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng", "Marketing", "Giám đốc", "AP Giám đốc")
 VAI_MUC = ("System Manager", "Giám đốc", "AP Giám đốc")
 VAI_BAO = ("Marketing", "Sales Manager")
-QUYEN_DOC = {"fb": "pages_read_user_content", "ig": "instagram_manage_comments", "th": "threads_read_replies"}
-QUYEN_GUI = {"fb": "pages_manage_engagement", "ig": "instagram_manage_comments", "th": "threads_manage_replies"}
 
 TRUONG_MOI = {
 	"Vagabond Settings": [
@@ -80,8 +78,8 @@ def _chu(dt):
 	return str(dt)[:19] if dt else ""
 
 
-def _loi(kenh, viec, quyen):
-	return M.cau_loi(M.TEN[kenh], viec, quyen[kenh])
+def _loi(kenh, viec):
+	return M.cau_loi(M.TEN[kenh], viec)
 
 
 # ---------------------------------------------------------------- đọc kênh
@@ -94,14 +92,14 @@ def _bai(kenh, tk, bay_gio):
 		"fb": ("%s/published_posts" % tk["id"], "id,message,permalink_url,created_time,comments.summary(total_count).filter(stream).limit(0)", "created_time", "message", "permalink_url"),
 		"ig": ("%s/media" % tk["id"], "id,caption,permalink,timestamp,comments_count", "timestamp", "caption", "permalink"),
 		"th": ("me/threads", "id,text,permalink,timestamp", "timestamp", "text", "permalink")}[kenh]
-	ds = M.het_trang(kenh, tk["tok"], duong, _loi(kenh, "đọc bài đăng", QUYEN_DOC), {"fields": o}, dung=lambda d: (T.gio_vn(d.get(luc)) or "9") < han)
+	ds = M.het_trang(kenh, tk["tok"], duong, _loi(kenh, "đọc bài đăng"), {"fields": o}, dung=lambda d: (T.gio_vn(d.get(luc)) or "9") < han)
 	so = {"fb": lambda d: ((d.get("comments") or {}).get("summary") or {}).get("total_count"), "ig": lambda d: d.get("comments_count"), "th": lambda d: None}[kenh]
 	return [{"ma": str(d["id"]), "chu": T.sach(d.get(chu)), "link": T._https(d.get(link)), "luc": T.gio_vn(d.get(luc)) or "", "so": so(d)} for d in ds]
 
 
 def _doc_bl(kenh, tk, bai):
 	"""Mọi bình luận dưới một bài, cả câu đáp, về dạng chung."""
-	loi, tok = _loi(kenh, "đọc bình luận", QUYEN_DOC), tk["tok"]
+	loi, tok = _loi(kenh, "đọc bình luận"), tk["tok"]
 	if kenh == "fb":
 		return [T.tu_fb(d, tk["id"]) for d in M.het_trang(kenh, tok, bai["ma"] + "/comments", loi,
 			{"filter": "stream", "order": "chronological", "fields": "id,message,created_time,from{id,name},parent{id},permalink_url"})]
@@ -374,7 +372,7 @@ def _len_kenh(d, tk, chu):
 	"""Đăng câu trả lời, trả mã câu vừa lên. Bước công bố mất mạng thì LoiDang ro=False."""
 	from vagabond import mxh
 
-	k, tok, loi = d["kenh"], tk["tok"], _loi(d["kenh"], "trả lời bình luận", QUYEN_GUI)
+	k, tok, loi = d["kenh"], tk["tok"], _loi(d["kenh"], "trả lời bình luận")
 	if k == "fb":
 		return str(M.goi(k, tok, d["goc"] + "/comments", loi, pt="POST", data={"message": chu}, cong_bo=True).get("id") or "")
 	if k == "ig":

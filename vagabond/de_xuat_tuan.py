@@ -119,7 +119,7 @@ def lap(tuan, mon, bai, vang, bai_khac, dong_so, bay_gio, den_ngay=""):
 			hen = ""  # đăng đúng ngày hết hạn đặt thì khách không kịp, để người soạn tự chọn giờ
 		if hen:
 			da.append({"name": m["ma"], "tieu_de": m["ten"], "luc": datetime.strptime(hen, "%Y-%m-%d %H:%M"), "kenh": list(KENH)})
-		ra.append({"k": khoa(tuan, m["ma"]), "ten": m["ten"], "mo": vi_sao(m, den_ngay), "hen": hen, "kenh": list(KENH), "y_chinh": y_chinh(m, den_ngay)})
+		ra.append({"k": khoa(tuan, m["ma"]), "ten": m["ten"], "anh": m.get("anh") or "", "mo": vi_sao(m, den_ngay), "hen": hen, "kenh": list(KENH), "y_chinh": y_chinh(m, den_ngay)})
 	return {"tuan": tuan, "ket_luan": ket_luan(dong_so), "y": ra}
 
 
@@ -146,7 +146,7 @@ def _mon_mua():
 		sizes = g.get("sizes") or []
 		gia = [s["gia"] for s in sizes if s.get("gia")]
 		if sizes:
-			ra.append({"ma": str(g.get("khoa") or sizes[0]["ma"]), "ten": g.get("ten") or "", "mo_ta": g.get("mo_ta") or "",
+			ra.append({"ma": str(g.get("khoa") or sizes[0]["ma"]), "ten": g.get("ten") or "", "anh": g.get("anh") or "", "mo_ta": g.get("mo_ta") or "",
 				"con": sum(int(s.get("con") or 0) for s in sizes), "gia": min(gia) if gia else 0})
 	return ra, d.get("den_ngay") or ""
 
@@ -183,7 +183,7 @@ def chay():
 def cho_man():
 	"""Phần đầu mục Ý tưởng. Đề xuất tuần cũ thì không hiện."""
 	d = doc()
-	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "mo", "hen", "kenh")} for y in d.get("y") or []]} \
+	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "anh", "mo", "hen", "kenh")} for y in d.get("y") or []]} \
 		if d.get("tuan") == thu_hai(frappe.utils.now_datetime()) else {"ket_luan": "", "y": []}
 
 
