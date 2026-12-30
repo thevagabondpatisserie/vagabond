@@ -841,3 +841,9 @@
 - Hộp không bị trừ kho khi bán bánh, nên tồn trên sổ của quầy không phải số thật: dùng số đếm gần nhất, chưa đếm thì lấy số đã nhận trừ bánh đã giao.
 - Có người xin mua thì hệ thống tự mở phiếu đếm đúng mã đó ở kho đang giữ. Phiếu này không khoá nhập xuất và không tự ghi sổ.
 - Phép tính hỏng thì đơn mua vẫn đi tiếp. Ca chốt `thu_nen_dat`, có cả ca bench.
+
+## Hoá đơn bán từ 01/01/2027: 5112, 5113 và phải thu theo kênh (anh Việt chọn 30/12/2026 "Cố cả hai trước 1/1", v1266)
+- Kế toán trưởng trả lời 30/12/2026: bánh tự làm 5112, tiệc và dịch vụ 5113; hoá đơn ghi thẳng 1311 tới 1317 theo kênh. Phần xếp đồ uống, combo vào 5112, phí giao và workshop vào 5113, nến và thiệp vào 5111 là suy luận của người làm, đổi được ở Món hoặc Nhóm hàng.
+- Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
+- Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
+- Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).

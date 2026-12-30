@@ -50,6 +50,9 @@ def dung():
 	# v1134: ngày bật máy tự ghi sản xuất, dấu phiếu máy ghi. SAU tru_kho_bu (chèn sau ô của nó).
 	from vagabond import may_ghi_sx
 	_dung_nhom(may_ghi_sx.TRUONG_MOI, "may_ghi_sx")
+	# v1266: tách doanh thu, phải thu theo kênh. SAU may_ghi_sx (chèn sau ô của nó).
+	from vagabond import hach_toan_ban
+	_dung_nhom(hach_toan_ban.TRUONG_MOI, "hach_toan_ban")
 	from vagabond import can_tru_san
 	_dung_nhom(can_tru_san.TRUONG_MOI, "can_tru_san")
 	from vagabond import tam_ung_app
