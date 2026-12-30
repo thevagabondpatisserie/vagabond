@@ -557,7 +557,7 @@ async function moGia() {
     } finally { GS_DUYET = 1; }
   });
 
-  await ca('v1255 Giá hợp đồng sỉ: Kế toán thấy đề xuất và giá vốn, Trả lại điền sẵn lý do sửa được; tải hỏng vẫn duyệt được; Sales không gọi, không thấy; trả lời muộn không vẽ vào màn mới', async function () {
+  await ca('v1256 Giá hợp đồng sỉ: Kế toán thấy đề xuất và giá vốn, Trả lại điền sẵn lý do sửa được; tải hỏng vẫn duyệt được; Sales không gọi, không thấy; trả lời muộn không vẽ vào màn mới', async function () {
     GS_DUYET = 1;
     function mo(vai) { var x = dungMoi([vai]); vm.runInNewContext('GHD.tt = "Chờ Kế toán duyệt"; GHD.khach = ""; GHD.ky = ""; GHD.tim = "";', x.g); return x; }
     var m = mo('Accounts User');

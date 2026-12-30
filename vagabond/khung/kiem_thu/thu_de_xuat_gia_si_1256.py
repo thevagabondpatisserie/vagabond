@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1255: hệ thống soát giá vốn rồi đề xuất cho giá hợp đồng sỉ chờ duyệt.
+"""v1256: hệ thống soát giá vốn rồi đề xuất cho giá hợp đồng sỉ chờ duyệt.
 
 Chốt: giá xin đã gồm VAT nên phải bỏ thuế trước khi so; công thức thiếu giá thì
 KHÔNG ra số non; chưa đặt mức thì không bao giờ nói Nên duyệt; câu gửi Sales và
@@ -23,7 +23,7 @@ from vagabond import gia_von_tam as gv  # noqa: E402
 _fr = sys.modules["frappe"]
 
 
-@ca("v1255 đề xuất giá sỉ: bỏ thuế trước khi so giá vốn; đúng bằng mức là đạt, hơn một chút là Cần xem kèm giá từ đâu thì đạt")
+@ca("v1256 đề xuất giá sỉ: bỏ thuế trước khi so giá vốn; đúng bằng mức là đạt, hơn một chút là Cần xem kèm giá từ đâu thì đạt")
 def _bo_thue():
 	d = gs.danh_gia(33000, 10, 10500, "", 35)
 	la("trước thuế, tỉ lệ, còn lại", (d["gia_net"], d["ty_le"], d["lai"]), (30000, 35.0, 19500))
@@ -34,7 +34,7 @@ def _bo_thue():
 	la("giá đó đạt thật", gs.danh_gia(d["gia_dat"], 10, 10600, "", 35)["muc"], gs.DX_DUYET)
 
 
-@ca("v1255 đề xuất giá sỉ: không đủ bù nguyên liệu thì Nên trả lại dù chưa đặt mức; giá vốn thấp khác thường không được khen")
+@ca("v1256 đề xuất giá sỉ: không đủ bù nguyên liệu thì Nên trả lại dù chưa đặt mức; giá vốn thấp khác thường không được khen")
 def _cac_muc():
 	la("lỗ, chưa đặt mức", gs.danh_gia(11000, 10, 10000, "", None)["muc"], gs.DX_TRA)
 	la("lỗ, có mức", gs.danh_gia(11000, 10, 12000, "", 35)["muc"], gs.DX_TRA)
@@ -48,7 +48,7 @@ def _cac_muc():
 	la("sỉ cao hơn lẻ thì không Nên duyệt", d["muc"], gs.DX_XEM)
 
 
-@ca("v1255 đề xuất giá sỉ: công thức thiếu giá hay không có công thức thì Chưa đủ số, không ra giá vốn, tỉ lệ")
+@ca("v1256 đề xuất giá sỉ: công thức thiếu giá hay không có công thức thì Chưa đủ số, không ra giá vốn, tỉ lệ")
 def _thieu():
 	for von, thieu in ((9000, "Công thức thiếu giá: Bơ"), (None, "Món chưa có công thức"), (0, ""), (None, "")):
 		d = gs.danh_gia(33000, 10, von, thieu, 35, gia_le=60000, quan_khac=[34000, 0, 31000])
@@ -57,7 +57,7 @@ def _thieu():
 		la("vẫn có giá lẻ, quán khác", (d["gia_le"], d["giam_le"], d["quan_khac"], d["so_quan"]), (60000, 45.0, [31000, 34000], 2))
 
 
-@ca("v1255 giá vốn từng mã: thiếu giá, vòng, ra lỗi, nhiều công thức đều nêu lý do; nước máy được bỏ qua")
+@ca("v1256 giá vốn từng mã: thiếu giá, vòng, ra lỗi, nhiều công thức đều nêu lý do; nước máy được bỏ qua")
 def _von_tung_ma():
 	ket = {"B1": {"gia": 9000.0, "thieu": {"NUOC"}}, "B2": {"gia": 5000.0, "thieu": {"BO", "NUOC"}}, "B3": {"gia": 1.0, "vong": 1},
 		"B4": {"gia": 1.0, "so_ra_loi": 1}, "B5": {"gia": 0}}
@@ -68,7 +68,7 @@ def _von_tung_ma():
 	dung("nhiều công thức khác chưa có", r["M6"]["thieu"] != r["M7"]["thieu"])
 
 
-@ca("v1255 câu trả lại soạn sẵn: có giá nên thương lượng, không nêu giá vốn; Nên duyệt, Chưa đủ số thì để trống")
+@ca("v1256 câu trả lại soạn sẵn: có giá nên thương lượng, không nêu giá vốn; Nên duyệt, Chưa đủ số thì để trống")
 def _ly_do_tra():
 	d = dict(gs.danh_gia(33000, 10, 15000, "", 35), gia=33000)
 	cau = gs.ly_do_tra(d)
@@ -78,7 +78,7 @@ def _ly_do_tra():
 		la("để trống", gs.ly_do_tra(d and dict(d, gia=33000)), "")
 
 
-@ca("v1255 tin nhóm Kế toán: thêm một dòng đề xuất, không có giá vốn, tỉ lệ; không có đề xuất thì tin như cũ")
+@ca("v1256 tin nhóm Kế toán: thêm một dòng đề xuất, không có giá vốn, tỉ lệ; không có đề xuất thì tin như cũ")
 def _tin():
 	d = gs.danh_gia(33000, 10, 15000, "", 35)
 	t = gs.tin_hd_cho("Quán Mẫu", "Bánh Mẫu", 33000, None, "", "Sales Mẫu", d)
@@ -92,7 +92,7 @@ def _phieu(**kw):
 		"den_ngay": None, "trang_thai": gs.TT_CHO, "nguoi_gui": "a@b.c"}, **kw))
 
 
-@ca("v1255 thuế khi soát: hợp đồng áp từ cuối tháng 12 xét theo thuế 10% của năm sau; hợp đồng hết hạn trong tháng 12 xét 8%")
+@ca("v1256 thuế khi soát: hợp đồng áp từ cuối tháng 12 xét theo thuế 10% của năm sau; hợp đồng hết hạn trong tháng 12 xét 8%")
 def _thue():
 	with mock.patch.object(gs, "_hom_nay", lambda: date(2026, 12, 20)), mock.patch.object(gs, "_gia_quan_khac", lambda m, h: {"M1": {"K1": 1000, "K2": 30000}}), \
 			mock.patch.object(gs, "_nguong_von", lambda: 35.0), \
@@ -102,7 +102,7 @@ def _thue():
 	la("không tính giá của chính quán đang xin", (r["GHD-T1"]["quan_khac"], r["GHD-T1"]["so_quan"]), ([30000, 30000], 1))
 
 
-@ca("v1255 quyền: Sales không gọi được đề xuất kể cả khi màn mở theo bộ phận; Kế toán, giám đốc gọi được")
+@ca("v1256 quyền: Sales không gọi được đề xuất kể cả khi màn mở theo bộ phận; Kế toán, giám đốc gọi được")
 def _quyen():
 	from vagabond import quyen_vao
 	goi = []
@@ -120,7 +120,7 @@ def _quyen():
 				la(v, gs.danh_gia_cho(), {"dong": {}, "nguong": None})
 
 
-@ca("v1255 việc nền báo Kế toán: soát giá vốn hỏng thì tin vẫn đi, thiếu dòng đề xuất; phiếu đã xử thì không gửi")
+@ca("v1256 việc nền báo Kế toán: soát giá vốn hỏng thì tin vẫn đi, thiếu dòng đề xuất; phiếu đã xử thì không gửi")
 def _nen():
 	bao, r = [], [_phieu()]
 

@@ -33146,7 +33146,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1255';
+var APPVER = '1256';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -90956,7 +90956,7 @@ function gsSheetDung(b) {
 
 var GHD = { tt: 'Chờ Kế toán duyệt', khach: '', ky: '', tim: '' };
 
-/* v1255: đề xuất của hệ thống cho một giá chờ duyệt (gia_si.danh_gia). PHÉP THUẦN. */
+/* v1256: đề xuất của hệ thống cho một giá chờ duyệt (gia_si.danh_gia). PHÉP THUẦN. */
 var GHD_MAU = { duyet: { nen: '#dcfce7', mau: '#166534' }, xem: { nen: '#fef3c7', mau: '#92400e' }, tra: { nen: '#fee4e2', mau: '#b42318' }, thieu: { nen: '#f2f4f7', mau: '#475467' } };
 function ghdPhanTram(x) { return String(x).replace('.', ',') + '%'; }
 function ghdSo(nhan, so, phu) {

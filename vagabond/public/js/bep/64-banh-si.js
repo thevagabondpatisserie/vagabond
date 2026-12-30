@@ -1382,7 +1382,7 @@ function gsSheetDung(b) {
 
 var GHD = { tt: 'Chờ Kế toán duyệt', khach: '', ky: '', tim: '' };
 
-/* v1255: đề xuất của hệ thống cho một giá chờ duyệt (gia_si.danh_gia). PHÉP THUẦN. */
+/* v1256: đề xuất của hệ thống cho một giá chờ duyệt (gia_si.danh_gia). PHÉP THUẦN. */
 var GHD_MAU = { duyet: { nen: '#dcfce7', mau: '#166534' }, xem: { nen: '#fef3c7', mau: '#92400e' }, tra: { nen: '#fee4e2', mau: '#b42318' }, thieu: { nen: '#f2f4f7', mau: '#475467' } };
 function ghdPhanTram(x) { return String(x).replace('.', ',') + '%'; }
 function ghdSo(nhan, so, phu) {

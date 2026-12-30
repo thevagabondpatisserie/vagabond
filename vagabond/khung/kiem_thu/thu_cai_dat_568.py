@@ -311,7 +311,7 @@ def _():
 	# v822: hai ô trần chi AI mỗi ngày (công tắc, số USD), thêm mới; giám đốc đặt ở màn Hôm nay của giám đốc.
 	# v890: ô Mã mẫu ZNS gửi bảng giá sỉ cho quán mới, thêm mới, để trống là không gửi.
 	# v899: ô Tự gửi bảng giá sỉ (mặc định Tắt) và Số Zalo thử, thêm mới.
-	# v1255: ô Giá vốn tối đa trên giá sỉ, thêm mới, để trống là chỉ nêu số.
+	# v1256: ô Giá vốn tối đa trên giá sỉ, thêm mới, để trống là chỉ nêu số.
 	# v917: ô Mã mẫu ZNS mời nhân viên, thêm mới, để trống là không gửi (người mời chép lời mời dán Zalo).
 	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["tro_ly_zalo_bat", "tro_ly_zalo_nguoi", "zns_template_bang_gia_si", "zns_template_moi_nv", "bang_gia_si_tu_gui", "bang_gia_si_so_thu", "gia_si_von_toi_da", "ai_tran_bat", "ai_tran_usd_ngay", "html_du_lieu_app", "bai_dang_giong_vgb", "bai_dang_giong_so", "nguon_phi_giao_web", "mien_phi_giao_km", "meta_model_khoa",
 		"onepay_access_code", "onepay_bat", "onepay_cong", "onepay_hash_code", "onepay_merchant", "onepay_query_password",

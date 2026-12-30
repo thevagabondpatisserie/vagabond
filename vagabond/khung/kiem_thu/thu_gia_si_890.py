@@ -205,7 +205,7 @@ def _gui_gia_hd():
 	kq, ap, bao, sql = _gui_hd(30000, "29.000")
 	la("chờ", kq["trang_thai"], gs.TT_CHO)
 	la("chưa ghi giá", ap, [])
-	# v1255: tin đi ở việc nền sau khi lưu xong (nội dung tin: thu_de_xuat_gia_si_1255).
+	# v1256: tin đi ở việc nền sau khi lưu xong (nội dung tin: thu_de_xuat_gia_si_1256).
 	la("báo Kế toán đúng phiếu, sau khi lưu", [(v, k["ma_phieu"], k["enqueue_after_commit"]) for v, k in bao],
 		[("vagabond.gia_si.bao_hd_cho_nen", "GHD-T1", True)])
 	dung("khoá hàng khách", any("for update" in q for q in sql))

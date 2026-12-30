@@ -80,7 +80,7 @@ QUYEN_DUYET_HD = ("Accounts Manager", "Accounts User", "AP Kiểm soát (FIN)", 
 # Ai xem bảng giá sỉ (đọc, không sửa).
 QUYEN_XEM_BANG = QUYEN_SUA_BANG + QUYEN_DUYET_HD + ("Sales User", "Sales Manager")
 
-# v1255: hệ thống soát sẵn giá hợp đồng chờ duyệt theo giá vốn. Chỉ đề xuất, Kế toán vẫn
+# v1256: hệ thống soát sẵn giá hợp đồng chờ duyệt theo giá vốn. Chỉ đề xuất, Kế toán vẫn
 # là người bấm; không chặn nút nào. Giá vốn ở đây là nguyên liệu, chưa có công thợ, điện,
 # mặt bằng, giao hàng.
 DX_DUYET, DX_XEM, DX_TRA, DX_THIEU = "duyet", "xem", "tra", "thieu"
@@ -881,7 +881,7 @@ def gui_gia_hd(khach, ma, gia, so_hd="", tu_ngay=None, den_ngay=None, tep=""):
 		_ap_hd(doc, "Không thấp hơn mức sàn, ghi ngay.")
 		frappe.db.commit()
 		return {"ok": 1, "trang_thai": TT_DUYET, "name": doc.name}
-	# v1255: soát giá vốn đọc mọi công thức, mất vài giây. Để việc nền làm rồi mới gửi tin,
+	# v1256: soát giá vốn đọc mọi công thức, mất vài giây. Để việc nền làm rồi mới gửi tin,
 	# Sales bấm gửi không phải chờ và hàng khách không bị khoá lâu. Tin hỏng thì dòng ở Việc
 	# cần làm vẫn còn, vì dòng đó đọc thẳng bảng giá hợp đồng.
 	frappe.enqueue("vagabond.gia_si.bao_hd_cho_nen", queue="short", enqueue_after_commit=True, ma_phieu=doc.name)

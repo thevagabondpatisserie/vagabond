@@ -2129,6 +2129,11 @@
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
+    "vagabond.gia_si.danh_gia_cho": {
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô GHDSI, chỉ đọc. Có giá vốn nên ngoài cửa ô còn bắt buộc vai Kế toán hoặc giám đốc.",
+      "ham_gac": "kiem_doc_o"
+    },
     "vagabond.gia_si.ds_hd": {
       "loai": "cua",
       "ly_do": "Cửa đọc ô GHDSI, cờ duyệt theo vai cũ; đường tệp cho người thêm ô kiểm quan hệ.",
