@@ -11,7 +11,7 @@ Bánh mới phải được đưa lên web rồi Marketing thêm ảnh thì khá
 
 **Các bước**
 1. Danh mục sản phẩm: mở món, bấm [[Đưa lên web]]. Máy tạo mã, đồng bộ Pancake.
-2. Nhóm Marketing nhận tin Zalo Bánh mới chờ ảnh trên web.
+2. Từng người Marketing nhận thông báo Bánh mới chờ ảnh trên web.
 3. Marketing mở trình biên tập web, tab Bánh: thêm ảnh, mô tả, bật hiện, rồi Lưu bánh.
 4. Bánh nhiều ảnh trùng: bỏ ảnh trùng rồi Lưu bánh.
 
@@ -587,6 +587,27 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 - Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 - Tìm file, giá cũ: chọn loại Bao bì hoặc In ấn, trạng thái [[Đã đặt in]].
 
+## Tin việc Marketing báo qua app, không vào nhóm Zalo
+Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trang chủ, chuông góc trên | Bấm vào thông báo |
+
+Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app.
+
+| Tin | Ai nhận |
+|---|---|
+| Brief thiết kế, kế hoạch, quán sỉ tới hẹn, giảm giá Food App | Đúng người tới lượt |
+| Giám đốc duyệt hoặc trả lại bài đăng | Người gửi bài |
+| Kế toán trả lại đề xuất món mới | Người đề xuất |
+| Bài chờ duyệt, đến giờ đăng tay, bài chưa tự lên, bánh chờ ảnh, món mới đã có mã, tin Zalo cho khách bị dừng, báo cáo ưu đãi và gợi ý quảng cáo Thứ Hai, quảng cáo Meta bị lỗi | Mọi người có quyền Marketing |
+
+**Các bước**
+1. Bật thông báo của app trên điện thoại.
+2. Có thông báo thì chạm vào để mở đúng màn.
+3. Lỡ tắt thông báo thì bấm chuông ở trang chủ để xem lại, tin giữ 14 ngày.
+
 ## Soạn và duyệt bài đăng mạng xã hội
 Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA, Story, lịch đăng, AI soạn chữ, giờ vàng
 
@@ -628,7 +649,7 @@ Từ khoá: đăng tay, chép và mở app, đã đăng, chờ đăng tay, đế
 |---|---|---|
 | Marketing | Bài đăng mạng xã hội | [[📋 Chép và mở app]] |
 
-Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA. Bài hẹn giờ thì tới giờ nhóm Zalo Marketing nhận tin Đến giờ đăng tay bài đăng.
+Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA. Bài hẹn giờ thì tới giờ từng người Marketing nhận thông báo Đến giờ đăng tay bài đăng.
 
 **Các bước**
 1. Mở bài có chữ Chờ đăng tay (trên lịch, hoặc chạm dòng "kênh chờ đăng tay" đầu màn).
@@ -653,7 +674,7 @@ Trước đây mọi kênh đăng tay. Từ nay kênh đã nối thì hệ thố
 **Các bước**
 1. Soạn, duyệt bài như cũ. Bảng Kiểm ghi kênh nào hệ thống tự đăng, kênh nào đăng tay.
 2. Tới giờ, kênh hiện Hệ thống đang đăng, xong thì Đã đăng kèm Xem bài. Màn tự cập nhật.
-3. Kênh lỗi: chữ đỏ ghi lý do, kênh chuyển Chờ đăng tay. Bấm nút Thử lại (mở kênh kiểm trước, chưa có bài mới bấm) hoặc đăng tay như cũ. Nhóm Zalo Marketing nhận tin Bài chưa tự lên.
+3. Kênh lỗi: chữ đỏ ghi lý do, kênh chuyển Chờ đăng tay. Bấm nút Thử lại (mở kênh kiểm trước, chưa có bài mới bấm) hoặc đăng tay như cũ. Từng người Marketing nhận thông báo Bài chưa tự lên.
 4. Xem kênh nào đang nối: bấm biểu tượng bánh răng góc trên màn lịch, mục Kết nối kênh.
 
 **Lưu ý**
@@ -671,7 +692,7 @@ Từ khoá: Zalo OA, Media is being processed, mã -214, bài chưa tự lên, �
 Zalo cần thời gian xử lý ảnh của Bài viết OA (Zalo trả câu "Media is being processed"). Đây không phải Zalo từ chối bài.
 
 **Các bước**
-1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không nhắn nhóm Marketing.
+1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không báo Marketing.
 2. Hết 5 phút mà Zalo vẫn đang xử lý: hệ thống đọc danh sách bài trên trang OA, thấy bài vừa lên thì vẫn ghi Đã đăng.
 3. Không thấy bài: chữ đỏ ghi "Zalo OA vẫn đang xử lý ảnh". Mở trang Zalo OA kiểm, đã có bài thì bấm [[Đã đăng]], chưa có thì bấm Thử lại.
 
@@ -893,7 +914,7 @@ Trước đây chữ Threads quá 500 ký tự bị chặn đỏ, phải rút g�
 
 **Lưu ý**
 - Tối đa 4.000 ký tự và 10 phần. Quá thì bảng Kiểm chặn đỏ.
-- Phần đầu đã lên mà phần sau chưa lên: kênh vẫn Đã đăng kèm ghi chú vàng ghi phần nào chưa lên, nhóm Zalo Marketing nhận tin Bài mới lên một phần. Mở Threads, trả lời bài vừa lên bằng phần còn thiếu.
+- Phần đầu đã lên mà phần sau chưa lên: kênh vẫn Đã đăng kèm ghi chú vàng ghi phần nào chưa lên, từng người Marketing nhận thông báo Bài mới lên một phần. Mở Threads, trả lời bài vừa lên bằng phần còn thiếu.
 - Token Threads cần thêm quyền threads_manage_replies (quản trị hệ thống tạo lại token ở Cài đặt lõi và API). Chưa có quyền thì chỉ phần đầu tự lên.
 
 ## Đăng bài kênh Sonneto trên cùng màn Bài đăng
@@ -971,7 +992,7 @@ Marketing vẫn tự duyệt được. Khi muốn giám đốc xem trước, b�
 1. Marketing: soạn xong bấm [[👔 Gửi giám đốc duyệt]]. Bản thảo chưa có ảnh, chưa có giờ vẫn gửi được.
 2. Giám đốc: mở Việc cần làm, chạm bài. Sửa chữ trực tiếp nếu cần.
 3. Giám đốc chọn: ✓ Đồng ý nội dung (bài về Nháp để Marketing thêm ảnh, giờ), Duyệt (bài đủ điều kiện thì đăng hoặc hẹn giờ luôn), hoặc ↩ Trả lại kèm góp ý.
-4. Nhóm Zalo Marketing nhận tin Giám đốc duyệt hoặc trả lại bài đăng. Bài bị trả lại hiện góp ý ở đầu bài và trong Việc cần làm của Marketing.
+4. Người gửi bài nhận thông báo Giám đốc duyệt hoặc trả lại bài đăng. Bài bị trả lại hiện góp ý ở đầu bài và trong Việc cần làm của Marketing.
 
 **Lưu ý**
 - Marketing tự duyệt bài đang chờ giám đốc thì bài thôi chờ, không có tin báo.
@@ -992,7 +1013,7 @@ Chữ các kênh soạn theo ô Nội dung gốc. Sửa ô gốc sau đó thì c
 
 **Người gửi bài thấy gì**
 - Đầu bài có dải "✏️ Giám đốc đã sửa bài khi duyệt": ai sửa, phần nào, lúc nào; chạm "Xem nội dung gốc lúc gửi duyệt" để so. Dải còn sau khi duyệt, mất khi gửi duyệt lượt mới.
-- Tin Zalo nhóm Marketing về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
+- Thông báo cho người gửi bài về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
 
 ## Dải chip trạng thái đầu màn Bài đăng
 Từ khoá: chưa hẹn giờ, chờ duyệt, chờ đăng tay, đã hẹn giờ, đã đăng, nháp, lọc bài, đếm bài

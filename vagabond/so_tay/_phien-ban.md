@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1232
+- Tin việc Marketing báo qua app, không vào nhóm Zalo
+Sửa: Tin bài đăng, bánh chờ ảnh, ưu đãi Zalo báo thẳng điện thoại từng người Marketing, không đổ vào nhóm Zalo Sales & Marketing nữa. | Tin việc Marketing báo qua app, không vào nhóm Zalo
+Việc Marketing: Bật thông báo của app trên điện thoại. Lỡ tin thì bấm chuông ở trang chủ để xem lại. | Tin việc Marketing báo qua app, không vào nhóm Zalo
+
 ## v1231
 - Xem lại tin Zalo trong Chuông thông báo
 Sửa: Bộ phận Quản lý cửa hàng (thay cho Vận hành) thấy đủ tin Bán hàng, cửa hàng và Kho trong Chuông thông báo và Zalo riêng. | Xem lại tin Zalo trong Chuông thông báo
