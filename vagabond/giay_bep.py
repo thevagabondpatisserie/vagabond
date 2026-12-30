@@ -14,7 +14,8 @@ from vagabond.giay_bep_thuan import (
 	mo_cong_thuc, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
 )
-from vagabond.giay_bep_bo import html_bo, soan_bo, tom_tat_bo
+from vagabond import giay_nop
+from vagabond.giay_bep_bo import html_bo, soan_bo, to_phai_nop, tom_tat_bo
 from vagabond.ten_btp import la_ma_btp
 
 
@@ -195,6 +196,7 @@ def tep_in(loai, ma=None, so_to=1):
 	if loai not in LOAI_MAU:
 		frappe.throw("Chưa có mẫu giấy này.")
 	if loai == "so_lenh":
+		giay_nop.ghi_so_lenh([""])
 		return {"html": html_tinh(MAU_SO_LENH)}
 	if loai == "so_kho":
 		return {"html": html_tinh(MAU_SO_KHO)}
@@ -230,7 +232,9 @@ def tep_in(loai, ma=None, so_to=1):
 	if not 1 <= so_to <= TOI_DA_TO:
 		frappe.throw("Số tờ mỗi món từ 1 tới %d." % TOI_DA_TO)
 	cac_btp = _cac_phieu(cac_ma, "Chọn lại trong danh sách.")
-	return {"html": html_can_me_in_san(cac_btp, so_to), "so_to": len(cac_btp) * so_to}
+	kq = {"html": html_can_me_in_san(cac_btp, so_to), "so_to": len(cac_btp) * so_to}
+	giay_nop.ghi_can_me(cac_btp)
+	return kq
 
 
 def _ngay_ycsx(ngay):
@@ -366,9 +370,11 @@ def tep_bo_banh(ngay, ma, bep=""):
 		frappe.throw("Phiếu Yêu cầu sản xuất hoặc công thức vừa đổi. Bấm Máy soạn phiếu lại rồi chọn bánh.")
 	chon = [m for m in mon if m["ma"] in cac_ma]
 	anh = _anh_in([m["anh"] for m in chon])
-	h, so = html_bo(soan_bo([dict(m, anh=anh(m["anh"])) for m in chon], *cong_thuc), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
+	cac_bo = soan_bo([dict(m, anh=anh(m["anh"])) for m in chon], *cong_thuc)
+	h, so = html_bo(cac_bo, frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
 	if not so:
 		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
+	giay_nop.ghi_bo(to_phai_nop(cac_bo, (bep or "").strip()), k["ngay"])
 	return {"html": h, "so_to": so}
 
 
@@ -401,8 +407,10 @@ def tep_ycsx(ngay, phan):
 		lenh = _mon_so_lenh(k["mon"])
 		if not lenh:
 			frappe.throw("Ngày này không có thành phẩm nào trên phiếu Yêu cầu sản xuất.")
-		return {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
+		kq = {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
 			"so_to": len(chia_so_lenh(lenh))}
+		giay_nop.ghi_so_lenh(sorted({x["bep"] for x in lenh if x["bep"]}), k["ngay"])
+		return kq
 	if phan == "trong":
 		so_to = so_to_trong(len(k["khong_mon"]))
 		if not so_to:
@@ -412,11 +420,13 @@ def tep_ycsx(ngay, phan):
 	if not cac:
 		frappe.throw("Ngày này không có bán thành phẩm nào trong tệp này.")
 	cac_btp = [_phieu_btp(b) for b in cac]
-	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
+	kq = {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
+	giay_nop.ghi_can_me(cac_btp, k["ngay"])
+	return kq
 
 
 @frappe.whitelist()
-def tep_can_me_chon(ma=None, so_trong=0):
+def tep_can_me_chon(ma=None, so_trong=0, ngay=None):
 	"""Phiếu cân mẻ cho các bán thành phẩm bếp đánh dấu Làm hôm nay, thành phẩm trên phiếu, kèm số tờ trống, một lần in.
 
 	Món nào cũng phải có công thức đang dùng; không bắt món nằm trong danh sách máy soạn
@@ -434,4 +444,6 @@ def tep_can_me_chon(ma=None, so_trong=0):
 	if len(cac_ma) > TOI_DA_CHON:
 		frappe.throw("Mỗi lần in tối đa %d món. Bỏ bớt rồi in đợt sau." % TOI_DA_CHON)
 	cac_btp = _cac_phieu(cac_ma, "Soạn lại rồi chọn lại.")
-	return {"html": html_can_me_chon(cac_btp, so_trong), "so_to": len(cac_btp) + so_trong}
+	kq = {"html": html_can_me_chon(cac_btp, so_trong), "so_to": len(cac_btp) + so_trong}
+	giay_nop.ghi_can_me(cac_btp, _ngay_ycsx(ngay) if ngay else None)
+	return kq

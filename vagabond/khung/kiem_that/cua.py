@@ -480,3 +480,5 @@ from vagabond.khung.kiem_that import thu_tra_banh_1227  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chuyen_ve_quay_1230  # noqa: F401,E402
 # v1229 Trưởng phòng Sales ảo: đếm bánh mùa đổi số cả mùa, quản lý nhận số lệch; máy giao, chuyển việc bằng Task thật.
 from vagabond.khung.kiem_that import thu_truong_phong_sales_1229  # noqa: F401,E402
+# v1262 Bảng thông báo, giấy bếp phải nộp, phiếu thưởng nháp không vượt trần.
+from vagabond.khung.kiem_that import thu_bang_tin_1262  # noqa: F401,E402

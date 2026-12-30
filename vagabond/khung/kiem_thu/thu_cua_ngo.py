@@ -403,6 +403,9 @@ CUA_NGO = {
 	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "chot_mua", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
 	# v1249 máy đọc giấy bếp: đọc ảnh (không ghi), ghi món người xem đã tích.
 	"giay_bep_so_banh.py": ["doc", "ghi"],
+	# v1262 Bảng thông báo: đọc tờ của người xem, ghim và gỡ trong phạm vi mình; giấy bếp phải nộp; thưởng chỉ giám đốc, chỉ ra phiếu nháp.
+	"bang_tin.py": ["lay", "khung_ghim", "ghim", "go"],
+	"giay_nop.py": ["danh_dau", "thuong", "luu_thuong", "soan_phieu"],
 	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
