@@ -108,6 +108,7 @@ def _():
 		la("chưa chọn", G._hang(G._dat((banh, 1), bill_phone_number=SDT[0])), [(banh, 1)])
 		la("người khác không chọn được", _goi(Q.chon, SDT[1], ma=r["ma"])["ok"], 0)
 		la("chọn", _goi(Q.chon, SDT[0], ma=r["ma"])["chon"], 1)
+		la("vé trong ví mang tên Le Petit Cadeau", [(x["ma"], x["hieu"], x["chon"]) for x in tv._vi(frappe.db.get_value("Vagabond Voucher", {"ma": r["ma"]}, "danh_cho"), getdate(nowdate())) if x["ma"] == r["ma"]], [(r["ma"], "cadeau", 1)])
 		la("đơn của người khác không dính", G._hang(G._dat((banh, 1), bill_phone_number=SDT[1])), [(banh, 1)])
 		la("đơn web gõ số người khác, không phải phiên của số đó", G._hang(G._dat((banh, 1), bill_phone_number=SDT[0], tu_web=1)), [(banh, 1)])
 		b = G._dat((banh, 1), bill_phone_number=SDT[0])

@@ -10884,6 +10884,16 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại của Quý khách. Dấu mới có sau khi đơn hoàn tất."
   },
+  "tv1223_ve": {
+    "ten": "Ví quà: chữ dọc trên cuống vé",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Voucher"
+  },
+  "tv1223_ve_club": {
+    "ten": "Ví quà: dòng nhỏ trên cuống vé",
+    "nhom": "thanh_vien",
+    "mac_dinh": "The Vagabond Club"
+  },
   "tv1218_qua_khong_thay": {
     "ten": "Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.",
     "nhom": "thanh_vien",

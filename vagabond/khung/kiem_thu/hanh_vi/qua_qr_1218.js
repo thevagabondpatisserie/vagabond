@@ -64,6 +64,16 @@ var BANH = ['BANH', 1, 100000], KHAN = ['KHAN', 1, 60000];
     await nut[0].onclick(); await K.nghi(4);
     bang('bỏ chọn', [t.cac('qua_qr.chon')[1].a.bat, chu(t.tl.body.querySelectorAll('[data-chon]')[0])], [0, 'Dùng cho đơn kế tiếp']);
   });
+  await ca('vé quà: tên chương trình là cụm chữ có tên đọc được, vé khác giữ tên chữ thường; đủ món, mã, hạn, cuống vé; vé đã dùng thì mờ, không nút', async function () {
+    var ve = [Object.assign(vi(0)[0], { hieu: 'cadeau' }), { ma: 'GIAM01', ten: 'Quà sinh nhật', trang_thai: 'dung_duoc', han: '30/01/2027', uu_dai: 'Giảm 10%', dieu_kien: 'Đơn từ 200.000đ' },
+      Object.assign(vi(0)[0], { ma: 'QGIA02', hieu: 'la_lam', trang_thai: 'da_dung', ngay_dung: '02/01/2027' })];
+    var t = await K.dungTrang({ san_sang: SS, toi: toi(ve), cap_vi_tv: { ok: 1, moi: [] } }, ''), v = t.tl.body.querySelectorAll('[data-vc]');
+    var cum = v.map(function (x) { var c = x.querySelectorAll('.ten-ct')[0]; return c ? c.getAttribute('aria-label') : chu(x.querySelectorAll('.ve-ten')[0]); });
+    bang('tên', cum, ['Le Petit Cadeau', 'Quà sinh nhật', 'Quà giả']);
+    bang('vé quà đủ thông tin', ['1 Bánh Giả', 'QGIA01', 'Hạn 30/01/2027', 'Voucher', 'Dùng được'].filter(function (x) { return chu(v[0]).indexOf(x) < 0; }), []);
+    bang('vé giảm giá đủ thông tin', ['Giảm 10%', 'Đơn từ 200.000đ', 'GIAM01'].filter(function (x) { return chu(v[1]).indexOf(x) < 0; }), []);
+    bang('vé đã dùng', [v[2].classList.contains('mo'), v[2].querySelectorAll('[data-chon]').length, chu(v[2]).indexOf('Đã dùng ngày 02/01/2027') >= 0], [true, 0, true]);
+  });
   await ca('quà đã có người khác nhận: vào ví, nói rõ, không có gì được thêm', async function () {
     var t = await K.dungTrang({ san_sang: SS, toi: toi([]), cap_vi_tv: { ok: 1, moi: [] }, 'qua_qr.nhan': { ok: 0, ly_do: 'qua_nguoi_khac' } }, '?mo-qua=' + MA);
     bang('câu', chu(t.tim('trang-thai')), 'Phần quà này đã có người nhận.');
