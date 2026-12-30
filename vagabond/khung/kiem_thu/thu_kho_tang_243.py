@@ -192,3 +192,46 @@ def _tk_kho():
             try: kho.kiem_kho('KHO','CT')
             except ValueError: la('chặn đúng tài khoản '+so,dat,False)
             else: la('chấp nhận đúng tài khoản '+so,dat,True)
+
+
+@ca('v1265 hai đơn tặng ghi sổ cùng lúc: deadlock làm mất điểm lưu thì vẫn ném đúng lỗi khoá, không ném lỗi SAVEPOINT; lỗi khác giữ nguyên đường cũ')
+def _deadlock_mat_diem_luu():
+    import importlib, sys, types
+    class SI:
+        def _save(self): raise self.nem
+    def mo(ten,**k):
+        m=types.ModuleType(ten); m.__dict__.update(k); return m
+    ten='vagabond.hoa_don_hang_tang'
+    goi='erpnext.accounts.doctype.sales_invoice.sales_invoice','erpnext.controllers.stock_controller'
+    gia={goi[0]:mo(goi[0],SalesInvoice=SI),goi[1]:mo(goi[1],StockController=object)}
+    for g in goi:
+        for i in range(1,g.count('.')+1): gia['.'.join(g.split('.')[:i])]=mo('.'.join(g.split('.')[:i]))
+    class Khoa(Exception): pass
+    class Mat(Exception): pass
+    hang=SimpleNamespace(_functions=['truoc'])
+    def lui(save_point):
+        if db.mat: raise Mat(1305,'SAVEPOINT si_x does not exist')
+        db.da_lui+=1
+    db=SimpleNamespace(mat=1,da_lui=0,get_value=lambda *a,**k:0,savepoint=lambda m:None,rollback=lui,
+        before_commit=hang,after_commit=hang,_disable_transaction_control=0)
+    with patch.dict(sys.modules,gia):
+        cu=sys.modules.pop(ten,None)
+        try: mod=importlib.import_module(ten)
+        finally:
+            sys.modules.pop(ten,None)
+            if cu: sys.modules[ten]=cu
+    def thu(loi,mat):
+        db.mat,hang._functions=mat,['truoc']
+        d=mod.HoaDonHangTang.__new__(mod.HoaDonHangTang)
+        d.docstatus,d.name,d.nem,d.nap=1,'HD',loi,0
+        d.is_new=lambda:False; d.get=lambda *a:None
+        d.reload=lambda:setattr(d,'nap',d.nap+1)
+        try: d._save()
+        except Exception as e: return e,d.nap,db._disable_transaction_control
+    with patch.object(mod,'frappe',SimpleNamespace(db=db,generate_hash=lambda length:'x')):
+        khoa=Khoa(1213,'Deadlock found')
+        la('deadlock mất điểm lưu: đúng lỗi khoá',thu(khoa,1),(khoa,0,0))
+        cho=Khoa(1205,'Lock wait timeout')
+        la('chờ khoá quá hạn, điểm lưu còn: lùi rồi ném',(thu(cho,0),db.da_lui),((cho,1,0),1))
+        khac=ValueError('sai')
+        la('lỗi thường mà mất điểm lưu: không giấu',type(thu(khac,1)[0]),Mat)
