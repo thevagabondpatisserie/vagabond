@@ -2433,7 +2433,7 @@ def gd_duyet(ma, ban):
 
 
 @frappe.whitelist(methods=["POST"])
-def ghi_nhan_khop(ma, doi_tk=None):
+def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 	"""Kế toán ghi nhận Đã thanh toán cho các dòng đã khớp sao kê.
 
 	Mỗi hồ sơ đi qua đúng điều kiện v727 (`tu_ghi_nhan_app._xet`) rồi đúng thân
@@ -2443,7 +2443,13 @@ def ghi_nhan_khop(ma, doi_tk=None):
 	v1181: doi_tk là {hồ sơ: tài khoản} kế toán VỪA XEM và đồng ý trên hộp xác
 	nhận. Sao kê cho thấy tiền đi từ tài khoản khác tài khoản khai trên hồ sơ thì
 	máy điền lại theo sao kê rồi mới ghi. Chưa đồng ý, hay sao kê đã khác lúc xem,
-	thì không ghi dòng đó."""
+	thì không ghi dòng đó.
+
+	v1244: ho_so là danh sách mã (JSON) màn gửi để ghi TỪNG hồ sơ và hiện tiến độ
+	(lô 20 hồ sơ từng bắt kế toán chờ 47 giây trong một lượt bấm). Dòng gộp vẫn
+	chia trên CẢ lô, chỉ vòng ghi thu hẹp; lượt này không dựng lại màn lô (chậm 1
+	tới 5 giây), màn tự đọc lại một lần ở cuối. Không gửi ho_so thì ghi cả lô như
+	trước (app cũ còn mở)."""
 	from vagabond import tu_ghi_nhan_app as tg
 
 	hs = _hs()
@@ -2454,8 +2460,15 @@ def ghi_nhan_khop(ma, doi_tk=None):
 	_sp, gop = _sepay_lo(lo, [{"ho_so": t, "so_tien": s} for t, s in ds])
 	kq_mb = _kq_mb(lo)
 	dong_y = json.loads(doi_tk) if isinstance(doi_tk, str) and doi_tk.strip() else (doi_tk or {})
+	chon = json.loads(ho_so) if isinstance(ho_so, str) else ho_so
 	kq = []
+	if chon is not None:
+		if not isinstance(chon, list) or not chon:
+			frappe.throw("Danh sách hồ sơ cần ghi nhận không hợp lệ. Mở lại lô rồi bấm lại.")
+		kq = [{"ho_so": t, "ok": 0, "cau": "Hồ sơ không còn trong lô này."} for t in chon if t not in dict(ds)]
 	for ten, so_tien in ds:
+		if chon is not None and ten not in chon:
+			continue
 		tt = _tt_ho_so(ten, DT_PE if ten in phieu else DT_HS)
 		if tt == HS_DA_TRA:
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận từ trước."})
@@ -2524,10 +2537,13 @@ def ghi_nhan_khop(ma, doi_tk=None):
 	if ds and not con and lo.trang_thai in TT_SONG:
 		lo.trang_thai = TT_XONG
 		_luu(lo)
-	_vet(lo, "Ghi nhận các dòng đã khớp: %d dòng xong, %d dòng còn lại." % (
-		sum(1 for x in kq if x["ok"]), sum(1 for x in kq if not x["ok"])))
+	if chon is not None and len(chon) == 1:
+		_vet(lo, "Ghi nhận %s: %s" % (chon[0], kq[0]["cau"]))
+	else:
+		_vet(lo, "Ghi nhận các dòng đã khớp: %d dòng xong, %d dòng còn lại." % (
+			sum(1 for x in kq if x["ok"]), sum(1 for x in kq if not x["ok"])))
 	frappe.db.commit()
-	return {"ket_qua": kq, "lo": _cho_man(lo)}
+	return {"ket_qua": kq} if chon is not None else {"ket_qua": kq, "lo": _cho_man(lo)}
 
 
 def _co_bo_giu(doc):
