@@ -287,7 +287,8 @@ def _():
 	chuong = []
 	mon = [{"ma": "KT1240", "ten": "Bánh Giả " + frappe.generate_hash(length=5), "con": 9, "gia": 100000, "mo_ta": "Mô tả giả"}]
 	den = str(add_to_date(now_datetime(), days=60))[:10]
-	with _rieng(), patch.object(W, "_mon_mua", lambda: (mon, den)), patch.object(W, "_bai_gan", lambda t: []), patch.object(thong_bao, "bao_cho_vai", lambda *a, **k: chuong.append(a)):
+	with _rieng(), patch.object(W, "_mon_mua", lambda: (mon, den)), patch.object(W, "_bai_gan", lambda t: []), patch.object(BD, "_bai_khac", lambda *a, **k: []), \
+			patch.object(W.SO, "dong_da_do", lambda *a: []), patch.object(thong_bao, "bao_cho_vai", lambda *a, **k: chuong.append(a)):
 		la("lập", (W.chay(), W.chay(), len(chuong)), ({"y": 1}, {"bo": 1}, 1))
 		y = W.cho_man()["y"][0]
 		a = khong_nem("viết", lambda: W.viet(y["k"]))

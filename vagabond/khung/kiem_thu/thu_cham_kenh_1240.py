@@ -116,6 +116,26 @@ def _giu():
 	la("lời khách không đóng được khung", b.count("</binh_luan>"), 1)
 
 
+@ca("v1240 cổng tự gửi (Codex PR 1276): số trong lời khách không phải bằng chứng; giá, số, link phải của đúng món câu đang nói")
+def _giu_dung_mon():
+	tl = "- [Hộp Mẫu](https://thevagabondpatisserie.com/in-season/hop-mau): từ 820.000 đ. Hộp 9 bánh\n- [Bánh Khác](https://thevagabondpatisserie.com/banh/khac): từ 95.000 đ\n" \
+		"- Cửa hàng: 12 Đường Giả. Giờ mở cửa: 8:00 tới 22:00\n\n### Hộp Mẫu\nGồm: 9 bánh\nBảo quản: ngon nhất trong 7 ngày, bán kèm Bánh Khác\n\n### Bánh Khác\nGồm: 4 bánh, tặng 2 nến"
+	mon = [("Hộp Mẫu", 820000), ("Bánh Khác", 95000), ("Bánh Cỡ", 500000), ("Bánh Cỡ", 700000), ("Bánh Cỡ 20cm", 700000)]
+	g = lambda chu, loi="Hộp Mẫu và Bánh Khác giá bao nhiêu?", bai="": T.vi_sao_giu(chu, tl, loi, mon, bai)
+	for chu in ("Hộp Mẫu có giá 820.000 đ.", "Hộp Mẫu có giá 820.000 đ. Bánh Khác có giá 95.000 đ.", "Hộp Mẫu gồm 9 bánh.", "Hộp Mẫu ngon nhất trong 7 ngày.", "The Vagabond mở cửa 8:00 tới 22:00.",
+			"Bánh Cỡ có giá từ 500.000 đ.", "Bánh Cỡ 20cm có giá 700.000 đ.", "Hộp Mẫu gồm 9 bánh. Kính mời Quý khách đặt tại https://thevagabondpatisserie.com/in-season/hop-mau.",
+			"Cảm ơn Quý khách. The Vagabond chúc Quý khách năm mới an lành."):
+		la("đủ chắc: " + chu[:60], g(chu), "")
+	la("số khách tự nói", bool(g("Hộp gồm 37 bánh.", "Hộp có 37 bánh không?")) and bool(g("Hộp Mẫu gồm 37 bánh.", "Hộp Mẫu có 37 bánh không?")), True)
+	la("giá khách tự nói", bool(g("Hộp Mẫu có giá 600.000 đ.", "Hộp Mẫu 600.000 đ phải không?")), True)
+	for chu in ("Hộp Mẫu có giá 95.000 đ.", "Hộp Mẫu và Bánh Khác có giá 820.000 đ và 95.000 đ.", "Hộp Mẫu và Bánh Khác có giá 820.000 đ.", "Hộp có giá 820.000 đ.", "Bánh Cỡ có giá 700.000 đ.", "Bánh Cỡ có giá 500.000 đ.", "Hộp Mẫu gồm 4 bánh.", "Hộp gồm 4 bánh.",
+			"Hộp Mẫu gồm bốn bánh.", "Bánh Khác ngon nhất trong 7 ngày.", "Hộp Mẫu gồm 7 bánh.", "Mời Quý khách đặt Hộp Mẫu tại https://thevagabondpatisserie.com/banh/khac."):
+		dung("chờ người: " + chu, bool(g(chu)))
+	la("số trong bài đăng chỉ nói một món thì dùng được", g("Hộp Mẫu có 3 vị.", bai="Hộp Mẫu năm nay có 3 vị."), "")
+	dung("bài đăng nói hai món thì chờ người", bool(g("Hộp Mẫu có 3 vị.", bai="Bánh Khác có 3 vị, tặng cùng Hộp Mẫu.")))
+	dung("một câu gộp hai món thì chờ người", bool(g("Hộp Mẫu và Bánh Khác có 3 vị.", bai="Hộp Mẫu có 3 vị, Bánh Khác có 2 vị.")))
+
+
 @ca("v1240 tự gửi: chỉ kênh giám đốc bật, chỉ bình luận viết từ lúc bật, trong 3 ngày; người đã đụng vào thì thôi")
 def _can():
 	cd = {"muc": T.GUI, "tu": "2026-12-28 08:00:00"}

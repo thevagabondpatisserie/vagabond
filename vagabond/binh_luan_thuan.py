@@ -39,6 +39,8 @@ _HUA = re.compile(r"hoàn tiền|đền bù|bồi thường|miễn phí|giảm g
 	r"|còn (?:bánh|hàng|đủ|nhiều|\d)|hết hàng|đã hết|sắp hết|hôm nay|ngày mai|tối nay|sáng mai|chiều nay|refund|free of charge|for free|discount|guarantee|in stock|sold out|today|tomorrow", re.I)
 CHU_SUONG_SA = re.compile(r"\b(?:nha|nhé|nhá|shop|tiệm em|bên em|bên mình|mình|ạ)\b", re.I)
 _TIEN = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(k|nghìn|ngàn|tr|triệu|đ|₫|vnd|đồng)?(?![\w.,]*\d)", re.I)
+_SO = re.compile(r"(?<!\w)(\d+(?:[.,:/]\d+)*|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|two|three|four|five|six|seven|eight|nine|ten|twelve|dozen)\s*([^\W\d_]*)", re.I)
+_DUOI = ".,;:!?"
 
 
 def chuan(s):
@@ -184,12 +186,74 @@ def tien_mien(link):
 	return re.sub(r"^www\.", "", re.sub(r"^https?://", "", link.lower()).split("/")[0])
 
 
-def gia_dung_mon(chu, tu_lieu_mon, quanh=""):
-	"""Mọi giá trong câu đều là giá của đúng một món được gọi tên trong câu (hay trong bài đăng, lời khách).
-	tu_lieu_mon: [(tên món, giá)]. Giá có thật nhưng của món khác cũng là nói sai giá."""
-	cho = chuan("%s %s" % (chu, quanh)).lower()
-	co = {int(g) for t, g in tu_lieu_mon or [] if chuan(t) and chuan(t).lower() in cho}
-	return not (so_tien(chu) - co)
+def _bo_tien(s):
+	"""Bỏ link và số tiền khỏi chữ, để phần số còn lại (số bánh, số ngày, giờ, cỡ) được đối chiếu riêng."""
+	return _TIEN.sub(lambda m: " " if so_tien(m.group(0)) else m.group(0), _LINK.sub(" ", str(s or "")))
+
+
+def _cap_so(s):
+	"""{(số, chữ đứng ngay sau)}: "9 bánh", "7 ngày", "hai tầng". Số đúng mà đi với chữ khác là điều khác."""
+	return {(a, b) for a, b in _SO.findall(chuan(_bo_tien(s)).lower()) if not (a == "năm" and (b in ("mới", "nay", "nào", "sau") or not b))}
+
+
+def mon_trong(chu, ten):
+	"""Các món được gọi tên trong chữ, theo thứ tự. Tên dài ăn tên ngắn: "Hộp Mẫu lớn" không tính là "Hộp Mẫu"."""
+	chu, ra = chuan(chu).lower(), []
+	for t in sorted({chuan(x).lower() for x in ten if chuan(x)}, key=len, reverse=True):
+		for m in re.finditer(r"(?<!\w)%s(?!\w)" % re.escape(t), chu):
+			if not any(a < m.end() and m.start() < b for a, b, _t in ra):
+				ra.append((m.start(), m.end(), t))
+	return list(dict.fromkeys(t for _a, _b, t in sorted(ra)))
+
+
+def _cau(s):
+	return [x for x in re.split(r"(?<=[.!?;])\s+|\n+", str(s or "")) if x.strip()]
+
+
+def gia_dung_mon(chu, tu_lieu_mon):
+	"""Mỗi câu có giá phải gọi tên đúng MỘT món, và giá trong câu là giá của món đó. Hai món trong một câu, câu không
+	gọi tên, hay món nhiều cỡ nhiều giá thì không ghép chắc được, để người đọc. tu_lieu_mon: [(tên món, giá)]."""
+	gia = {}
+	for t, g in tu_lieu_mon or []:
+		gia.setdefault(chuan(t).lower(), set()).add(int(g))
+	for c in _cau(chu):
+		tien = so_tien(c)
+		if not tien:
+			continue
+		mon = mon_trong(c, gia)
+		if len(mon) != 1 or not tien <= gia[mon[0]]:
+			return False
+		if len(gia[mon[0]]) > 1 and not (tien == {min(gia[mon[0]])} and re.search(r"\b(?:từ|from)\s+\d", c, re.I)):
+			return False
+	return True
+
+
+def _khuc(tu_lieu, bai):
+	"""Tư liệu cắt thành từng khúc nói về một thứ: mỗi dòng, mỗi mục "### món" trọn vẹn, và bài đăng."""
+	ra = []
+	for doan in re.split(r"\n\s*\n", str(tu_lieu or "")):
+		ra += [doan] if doan.lstrip().startswith("### ") else doan.split("\n")
+	return [(x, False) for x in ra if x.strip()] + ([(bai, True)] if str(bai or "").strip() else [])
+
+
+def so_dung_cho(chu, tu_lieu, bai, ten):
+	"""Mọi số (không phải tiền) và link trong câu đều có trong khúc tư liệu nói về đúng món câu đang nói. Câu không gọi
+	tên món nào thì chỉ dùng được số ở khúc chung (giờ mở cửa, địa chỉ). Lời khách không bao giờ là nguồn."""
+	khuc = [(mon_trong(x, ten), _cap_so(x), {y.rstrip(_DUOI) for y in _LINK.findall(x)}, la_bai) for x, la_bai in _khuc(tu_lieu, bai)]
+	ca_cau = mon_trong(chu, ten)
+	for c in _cau(chu):
+		tran = chuan(c).lower()
+		for t in mon_trong(c, ten):
+			tran = tran.replace(t, " ")  # số nằm trong tên món (cỡ 20cm) không phải điều cần chứng minh
+		cap, link = _cap_so(tran), {y.rstrip(_DUOI) for y in _LINK.findall(c)}
+		mon = mon_trong(c, ten) or (ca_cau if len(ca_cau) == 1 else [])
+		dung = [(k, l) for m, k, l, la_bai in khuc if (m == mon if la_bai or not mon else m[:1] == mon)] if len(mon) < 2 else []
+		if cap and not any(cap <= k for k, _l in dung):
+			return "Câu có số không thấy trong dữ liệu của đúng món"
+		rieng = {x for x in link if re.sub(r"^https?://", "", x).strip("/").count("/")}
+		if mon and rieng and not any(rieng <= l for _k, l in dung):
+			return "Câu có link không phải của món đang nói"
+	return ""
 
 
 def vi_sao_giu(chu, tu_lieu, loi_khach="", mon=(), bai="", mien=("thevagabondpatisserie.com",)):
@@ -204,13 +268,13 @@ def vi_sao_giu(chu, tu_lieu, loi_khach="", mon=(), bai="", mien=("thevagabondpat
 	for m in _LINK.findall(chu):
 		if tien_mien(m.rstrip(".,;:!?")) not in mien or m.rstrip(".,;:!?") not in co:
 			return "Câu có link lạ"
-	if not gia_dung_mon(chu, mon, "%s %s" % (bai, loi_khach)):
+	if not gia_dung_mon(chu, mon):
 		return "Câu có giá không khớp món trong danh mục"
 	if _HUA.search(chu):
 		return "Câu có ý hứa hẹn, tồn hàng hoặc lịch riêng"
-	so = set(re.findall(r"\d+", _LINK.sub(" ", chu))) - set(re.findall(r"\d+", "%s %s %s" % (tu_lieu, bai, loi_khach)))
-	if so:
-		return "Câu có số không thấy trong dữ liệu"
+	sai = so_dung_cho(chu, tu_lieu, bai, [t for t, _g in mon])
+	if sai:
+		return sai
 	if CHU_SUONG_SA.search(chu):
 		return "Câu chưa đúng cách xưng hô"
 	return "" if len(chu) <= 480 else "Câu dài"
@@ -243,7 +307,7 @@ Cách viết:
 - Đúng ngôn ngữ khách viết. Tiếng Việt thì trang trọng: gọi khách là "Quý khách", tự xưng "The Vagabond". Không dùng "nha", "nhé", "ạ", "mình", "shop", "tiệm em", không biểu tượng cảm xúc, không gạch dài.
 - 1 tới 3 câu, dưới 60 từ, trả lời thẳng điều khách hỏi trước. Câu tự nhiên, không sáo rỗng.
 - Khách muốn mua thì mời đặt trên web bằng đúng link của món trong TƯ LIỆU, không có link món thì dùng https://thevagabondpatisserie.com/. Không mời nhắn Zalo hay gọi điện.
-- Giá ghi đúng như TƯ LIỆU, có dấu chấm hàng nghìn.
+- Giá ghi đúng như TƯ LIỆU, có dấu chấm hàng nghìn. Mỗi câu có giá hay có số chỉ nói một món và gọi đúng tên món đó như trong TƯ LIỆU.
 - Khách chê: xin lỗi về trải nghiệm, cảm ơn góp ý, mời khách nhắn tin riêng cho trang để được hỗ trợ. Không cãi, không giải thích nguyên nhân.
 
 Không bao giờ: hứa giao hàng, giữ bánh, còn hàng; hứa giảm giá, tặng quà, hoàn tiền; ghi số điện thoại, tên người, thông tin đơn hàng; nói điều không có trong tư liệu.
