@@ -10,7 +10,7 @@ from unittest import mock
 import frappe
 from frappe.utils import add_days, flt, today
 
-from vagabond import banh_si as bs, giao_hang, si_phi_giao as sp, si_van_don as sv
+from vagabond import banh_si as bs, dat_banh, giao_hang, si_phi_giao as sp, si_van_don as sv
 from vagabond.khung.kiem_that.nen import _DA_TAO, _mot, ca, dung, khong_nem, la, singles_rieng
 from vagabond.khung.kiem_that.thu_banh_si_630 import _chot, _dong_giu, _lap, _nen
 from vagabond.khung.kiem_that.thu_si_van_don_1102 import _ds, _la_nguoi, _nem
@@ -60,7 +60,9 @@ def _cong_no():
 	_chot(so)
 	v = _ds(so)
 	la("vận đơn chỉ có bánh, không thu hộ", ([m.ma_hang for m in frappe.get_all("Van Don Mon", filters={"parent": v[0].name}, fields=["ma_hang"])], flt(v[0].tien_thu_ho)), ([ma], 0.0))
-	la("giữ chỗ Bếp chỉ có bánh", _dong_giu(so, str(add_days(today(), 2))), [so.items[0].name])
+	ngay_lam = str(add_days(today(), 2))
+	dung("Kiểm bánh giữ chỗ dòng bánh", so.items[0].name in _dong_giu(so, ngay_lam))
+	dung("Kiểm bánh không đếm dòng phí", MA_PHI_GIAO not in dat_banh.dem_giu_cho(ngay_lam))
 	g = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
 	if not g:
 		return
@@ -107,7 +109,8 @@ def _sales():
 	# Phiếu thu nháp của ca, không đụng bản đồ tài khoản nhận tiền của site.
 	pe = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer", "party": kh.name,
 		"paid_amount": 126000, "received_amount": 126000, "posting_date": today(), "reference_no": "KT1255-THU", "reference_date": today(),
-		"vgb_phieu_dat": so.name, "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0})})
+		"vgb_phieu_dat": so.name, "paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
+		"references": [{"reference_doctype": "Sales Order", "reference_name": so.name, "allocated_amount": 126000}]})
 	pe.setup_party_account_field()
 	pe.set_missing_values()
 	pe.insert(ignore_permissions=True)
