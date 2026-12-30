@@ -1,15 +1,18 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>{{ chu('bgs890_td_trang') | e }}</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/assets/vagabond/web_order/nen.css">
-<link rel="stylesheet" href="/assets/vagabond/web_vue/banh/nut-ve-tinh.css">
-<link rel="stylesheet" href="/assets/vagabond/web_vue/si/si.css">
+<link rel="stylesheet" href="/assets/vagabond/web_order/nen.css?v=234ed2861905">
+<link rel="stylesheet" href="/assets/vagabond/web_vue/banh/khoi-chung.css?v=ebdefe5a2796">
+<link rel="stylesheet" href="/assets/vagabond/web_vue/banh/nut-ve-tinh.css?v=44a3e16f6356">
+<link rel="stylesheet" href="/assets/vagabond/web_vue/si/si.css?v=e26f24838c61">
 <style>
 .bgs-tbl th{font-family:var(--sans);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--fog-2);font-weight:400;text-align:right;padding:6px 0 6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .bgs-tbl th.m{text-align:left;padding-left:12px}
 .bgs-tbl td.p{padding-left:10px}
 .bgs-dau{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:4px}
 .bgs-dau .meta{text-align:right}
+/* v1248: đầu trang và bảng cùng một bề ngang nên logo thẳng lề với bảng. */
+@media(min-width:900px){.bgs-dau,.si-main,.si-chan{max-width:960px}}
 @media print{
   @page{margin:12mm}
   body{background:#fff;color:#111}
@@ -28,14 +31,14 @@
 <main class="wrap si-main">
 {% if not bang %}
 <div class="meta"><span>{{ chu('bgs890_nhan') | e }}</span></div>
-<h1 class="h1 si-h1 si-h1-nho">{{ chu('bgs890_tieu_de') | e }}</h1>
+<h1 class="h1 si-h1">{{ chu('bgs890_tieu_de') | e }}</h1>
 <div class="si-the"><b>{{ chu('bgs890_sai_link') | e }}</b>
 <p class="si-note">{{ chu('bgs890_sai_link_mo_ta') | e }}</p></div>
 <a class="si-btn bgs-nut" href="/banh-si">{{ chu('bgs890_nut_trang_si') | e }}</a>
 <a class="si-btn2 bgs-nut" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ chu('bgs890_nut_zalo', zalo=nut_zalo) | e }}</a>
 {% else %}
 <div class="meta"><span>{{ chu('bgs890_nhan') | e }}</span>{% if bang.ap_tu %}<span>{{ chu('bgs890_ap_tu', ngay=frappe.utils.formatdate(bang.ap_tu, "dd/MM/yyyy")) | e }}</span>{% endif %}</div>
-<h1 class="h1 si-h1 si-h1-nho">{{ chu('bgs890_tieu_de') | e }}<em>{{ chu('bgs890_tieu_de_phu') | e }}</em></h1>
+<h1 class="h1 si-h1">{{ chu('bgs890_tieu_de') | e }}<em>{{ chu('bgs890_tieu_de_phu') | e }}</em></h1>
 <table class="si-tbl bgs-tbl"><thead><tr><th></th><th class="m">{{ chu('bgs890_cot_mon') | e }}</th>
 {% if bang.ba_muc %}<th>{{ chu('bgs890_cot_duoi', so=bang.cot[1][0]) | e }}</th><th>{{ chu('bgs890_cot_khoang', tu=bang.cot[1][0], den=bang.cot[1][1]) | e }}</th><th>{{ chu('bgs890_cot_tu', so=bang.cot[2][0]) | e }}</th>
 {% else %}<th>{{ chu('bgs890_cot_gia') | e }}</th>{% endif %}</tr></thead><tbody>

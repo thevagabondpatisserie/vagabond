@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1248
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: phần giới thiệu và thẻ đăng ký nằm cạnh nhau, món xếp thẻ ảnh bốn cột, tài khoản chia hai cột. Điện thoại vẫn một cột. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
 ## v1247
 - Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 - Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
