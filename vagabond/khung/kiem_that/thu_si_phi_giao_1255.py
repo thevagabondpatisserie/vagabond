@@ -125,6 +125,28 @@ def _sales():
 	_nem("đơn trước luật giữ nguyên", lambda: sp.dat_phi(cu.name, 45000), "giữ nguyên")
 
 
+@ca("v1256 thật: hãng không báo được phí: Sales điền rồi xuất hoá đơn thì hoá đơn, sổ cái gồm phí, kho chỉ trừ bánh; chưa điền vẫn xuất được, chỉ nhắc")
+def _chua_ro_roi_giao():
+	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1256 D")
+	for lan, phi, tong in ((4, 60000, 141000.0), (5, None, 81000.0)):
+		r, so, _h = _dat(kh, ma, 3, lan, None, phi_giao=None)
+		if not so:
+			return
+		la("chưa rõ phí", (r["phi_tt"], r["tong"]), ("chua_ro", 81000.0))
+		_chot(so)
+		if phi:
+			khong_nem("Sales điền phí", lambda: sp.dat_phi(so.name, phi))
+		g = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
+		if not g:
+			return
+		_DA_TAO.extend([("Delivery Note", g["phieu_giao"]), ("Sales Invoice", g["hoa_don"])])
+		si = frappe.get_doc("Sales Invoice", g["hoa_don"])
+		la("hoá đơn đúng tổng, một tờ", (_tong(si), len({d.parent for d in frappe.get_all("Sales Invoice Item", filters={"sales_order": so.name, "docstatus": 1}, fields=["parent"])})), (tong, 1))
+		la("Nợ phải thu", sum(flt(e.debit) for e in frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0, "account": si.debit_to}, fields=["debit"])), tong)
+		la("kho chỉ trừ bánh", [(x.item_code, flt(x.actual_qty)) for x in frappe.get_all("Stock Ledger Entry", filters={"voucher_no": g["phieu_giao"], "is_cancelled": 0},
+			fields=["item_code", "actual_qty"])], [(ma, -3.0)])
+
+
 @ca("v1255 thật: báo phí dùng toạ độ đã lưu trong sổ của quán; bản vá ghi sẵn 3.000.000, không đè số 0 người đã chọn")
 def _cai_dat():
 	from vagabond.patches import phi_giao_si_1255

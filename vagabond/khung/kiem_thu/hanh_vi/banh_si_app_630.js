@@ -684,6 +684,9 @@ async function moGia() {
       m = await moCt('SO-1');
       m.g.bsiSheetGiao(o);
       dung('nhắc trước khi xuất hoá đơn', !!q(sheet(m), '[data-bsinhacphi]'));
+      bam(q(sheet(m), '[data-bsiphi]')); await tick(); await tick();
+      dung('điền phí ngay tại chỗ', !!q(sheet(m), '#bsiPhi') && !q(sheet(m), '[data-bsigiaook]'));
+      bang('chưa xuất hoá đơn', m.goi.filter(function (x) { return /giao_hang/.test(x.duong); }).length, 0);
       o.xep_duoc = 0; m = await moCt('SO-1');
       dung('không phải Sales: thấy phí, không có nút', !!q(m.khung, '[data-bsiphitt]') && !q(m.khung, '[data-bsiphi]'));
     } finally { Object.keys(o).forEach(function (k) { if (!(k in cu)) delete o[k]; }); Object.assign(o, cu); delete TRA['vagabond.si_phi_giao.goi_y']; delete TRA['vagabond.si_phi_giao.dat_phi']; }
