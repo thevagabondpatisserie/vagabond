@@ -1772,23 +1772,23 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
 - Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
 
-## Chụp giấy bếp, máy điền Bếp làm và BTP sẵn
+## Chụp giấy bếp để điền Bếp làm và BTP sẵn
 Từ khoá: chụp giấy bếp, sổ lệnh sản xuất, phiếu cân mẻ, máy đọc giấy, bếp làm, BTP sẵn, bếp không nhập số, tờ giấy bếp
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Bếp trưởng, Bếp phó | Kiểm bánh hôm nay (/kiem-banh) | [[Chụp giấy bếp, máy điền số]] |
+| Sales, Bếp trưởng, Bếp phó | Kiểm bánh hôm nay (/kiem-banh) | [[Chụp giấy bếp]] |
 
 **Các bước**
 1. Bếp làm bánh xong thì ghi cột Số thành phẩm và cột Hỏng, bỏ trên Sổ lệnh sản xuất. Tờ này in ở màn In giấy cho bếp, có sẵn tên bánh. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
-2. Ở Kiểm bánh, chọn đúng ngày của bánh rồi bấm [[Chụp giấy bếp, máy điền số]], chọn ảnh. Mỗi lần tối đa 6 ảnh, một tờ hai phần thì chụp đủ hai phần.
-3. So số máy đọc với giấy. Món máy chắc thì đã tích sẵn. Món có chữ cam thì đọc lý do, đúng mới tích, sai thì sửa số.
+2. Ở Kiểm bánh, chọn đúng ngày của bánh rồi bấm [[Chụp giấy bếp]], chọn ảnh. Mỗi lần tối đa 6 ảnh, một tờ hai phần thì chụp đủ hai phần.
+3. So số hệ thống đọc với giấy. Món hệ thống chắc thì đã tích sẵn. Món có chữ cam thì đọc lý do, đúng mới tích, sai thì sửa số.
 4. Bấm nút Ghi ở cuối tấm (nút có ghi số món đã tích). Sổ lệnh vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.
 
 **Lưu ý**
 - Bếp làm do Sales ghi, BTP sẵn do Bếp ghi, như trước. Món không thuộc phần của mình thì hiện nhưng không tích được.
 - Cái hỏng trên Sổ lệnh vẫn tính là Bếp làm và tự sang ô Huỷ, vì đã dùng một vỏ BTP.
-- Cùng một ảnh phiếu cân mẻ chỉ cộng một lần. Chụp lại tờ đã cộng thì máy nhắc.
+- Cùng một ảnh phiếu cân mẻ chỉ cộng một lần. Chụp lại tờ đã cộng thì hệ thống nhắc.
 - Bánh hỏng ở quầy và bánh còn trong tủ vẫn đếm tay.
 
 ## Đếm một món bánh trên bảng Kiểm bánh

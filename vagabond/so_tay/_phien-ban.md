@@ -13,10 +13,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1249
-- Chụp giấy bếp, máy điền Bếp làm và BTP sẵn
-Mới: Kiểm bánh có nút Chụp giấy bếp, máy điền số: máy đọc Sổ lệnh sản xuất để điền Bếp làm, đọc phiếu cân mẻ để cộng BTP sẵn. Người xem lại rồi bấm Ghi. | Chụp giấy bếp, máy điền Bếp làm và BTP sẵn
-Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ. Bếp trưởng, Bếp phó chụp phiếu cân mẻ ở Kiểm bánh. | Chụp giấy bếp, máy điền Bếp làm và BTP sẵn
-Việc Sales / Quầy: Chụp Sổ lệnh sản xuất ở Kiểm bánh thay vì gõ từng ô Bếp làm. | Chụp giấy bếp, máy điền Bếp làm và BTP sẵn
+- Chụp giấy bếp để điền Bếp làm và BTP sẵn
+Mới: Kiểm bánh có nút Chụp giấy bếp: hệ thống đọc Sổ lệnh sản xuất để điền Bếp làm, đọc phiếu cân mẻ để cộng BTP sẵn. Người xem lại rồi bấm Ghi. | Chụp giấy bếp để điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ. Bếp trưởng, Bếp phó chụp phiếu cân mẻ ở Kiểm bánh. | Chụp giấy bếp để điền Bếp làm và BTP sẵn
+Việc Sales / Quầy: Chụp Sổ lệnh sản xuất ở Kiểm bánh thay vì gõ từng ô Bếp làm. | Chụp giấy bếp để điền Bếp làm và BTP sẵn
 
 ## v1247
 - Đếm một món bánh trên bảng Kiểm bánh

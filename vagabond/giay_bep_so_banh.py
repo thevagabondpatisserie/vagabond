@@ -63,7 +63,7 @@ def _anh(ds):
 		b = b.encode("latin-1") if isinstance(b, str) else (b or b"")
 		loai = dsc.loai_anh(b)
 		if not loai or len(b) > BYTE_TOI_DA:
-			frappe.throw("Máy chỉ đọc được ảnh chụp dưới 4 MB. Chụp lại bằng máy ảnh.")
+			frappe.throw("Hệ thống chỉ đọc được ảnh chụp dưới 4 MB. Chụp lại bằng máy ảnh.")
 		k = "giay:" + hashlib.sha256(b).hexdigest()[:16]
 		if k not in co:
 			co.add(k)
@@ -87,7 +87,7 @@ def _goi_ai(anh, banh):
 	except ImportError:
 		requests = None
 	if not khoa or not requests:
-		frappe.throw("Máy chưa bật phần đọc ảnh. Gõ tay số như thường.")
+		frappe.throw("Hệ thống chưa bật phần đọc ảnh. Gõ tay số như thường.")
 	if not _luot():
 		frappe.throw("Đã dùng đủ %d lượt đọc giấy bếp trong tháng. Gõ tay số như thường." % TRAN_THANG)
 	import base64
@@ -99,7 +99,7 @@ def _goi_ai(anh, banh):
 		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
 			lambda m: mo_hinh_ai.than_yeu_cau(m, T.HE_THONG, noi, 6000, 0), 80, viec=VIEC_AI)
 	except requests.exceptions.RequestException:
-		frappe.throw("Máy đọc ảnh đang bận. Chụp lại sau, hoặc gõ tay số.")
+		frappe.throw("Phần đọc ảnh đang bận. Chụp lại sau, hoặc gõ tay số.")
 	if r.status_code >= 400:
 		try:
 			than = r.json()
@@ -108,7 +108,7 @@ def _goi_ai(anh, banh):
 		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
 	v = dsc.lay_json(mo_hinh_ai.doc_chu(r.json()))
 	if v is None:
-		frappe.throw("Máy chưa đọc được giấy này. Chụp lại thẳng và đủ sáng, hoặc gõ tay số.")
+		frappe.throw("Hệ thống chưa đọc được giấy này. Chụp lại thẳng và đủ sáng, hoặc gõ tay số.")
 	return v
 
 

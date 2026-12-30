@@ -2637,7 +2637,7 @@ window.GIAY_BEP = (function () {
 		}).join("");
 		var them = [];
 		if (m.du) them.push(m.du + " món trên giấy đã đúng số trong bảng.");
-		if (m.khac) them.push(m.khac + " tờ không phải Sổ lệnh hay phiếu cân mẻ, máy bỏ qua.");
+		if (m.khac) them.push(m.khac + " tờ không phải Sổ lệnh hay phiếu cân mẻ nên không đọc.");
 		if ((m.la || []).length) them.push("Chưa khớp bánh nào trên bảng: " + m.la.map(function (y) { return y.ten + (y.so == null ? "" : " (" + y.so + ")"); }).join(", ") + ".");
 		el("gy-ds").innerHTML = (nhom || '<div class="gy-rong">Không có số nào cần ghi thêm.</div>') + (them.length ? '<div class="gy-them">' + them.map(function (t) { return "<p>" + h(t) + "</p>"; }).join("") + "</div>" : "");
 		veNut();
@@ -2653,7 +2653,7 @@ window.GIAY_BEP = (function () {
 		if (!tep.length || BAN) return Promise.resolve();
 		if (tep.length > TOI_DA) { bao("Mỗi lần chọn tối đa " + TOI_DA + " ảnh. Chia làm nhiều lần.", true); return Promise.resolve(); }
 		BAN = 1; DS = []; el("gy-ds").innerHTML = ""; veNut();
-		bao("Máy đang đọc " + tep.length + " ảnh, chờ khoảng một phút...");
+		bao("Hệ thống đang đọc " + tep.length + " ảnh, chờ khoảng một phút...");
 		var url = [];
 		return tep.reduce(function (truoc, t) {
 			return truoc.then(function () { return D.nenAnh(t); }).then(function (b) {
@@ -2667,7 +2667,7 @@ window.GIAY_BEP = (function () {
 			DS = (m.dong || []).map(function (x) { return Object.assign({}, x, { go: x.so ? String(x.so) : x.hong ? "0" : "", tich: !!(x.chac && x.duoc) }); });
 			ve(m);
 			var xem = DS.filter(function (x) { return x.nhac.length; }).length;
-			bao(DS.length ? "So lại với giấy rồi bấm Ghi." + (xem ? " " + xem + " món máy chưa chắc, xem rồi mới tích." : "") : "");
+			bao(DS.length ? "So lại với giấy rồi bấm Ghi." + (xem ? " " + xem + " món chưa chắc, xem rồi mới tích." : "") : "");
 		}).catch(function (e) { if (con()) { BAN = 0; veNut(); bao(D.loi(e), true); } });
 	}
 	function ghi() {
@@ -2687,7 +2687,7 @@ window.GIAY_BEP = (function () {
 	}
 	function dong() {
 		if (!LOP || BAN === 2) return;
-		if (chon().length && !window.confirm("Số máy vừa đọc chưa ghi vào bảng. Đóng luôn?")) return;
+		if (chon().length && !window.confirm("Số vừa đọc chưa ghi vào bảng. Đóng luôn?")) return;
 		document.removeEventListener("keydown", phim);
 		LOP.remove(); LOP = null; LAN++; BAN = 0; DS = []; document.body.style.overflow = "";
 	}
