@@ -9,6 +9,9 @@ thì máy tự nhận ra theo ca trong tháng, không ai phải khai danh sách.
 import frappe
 
 
+TU_THANG = "2027-01"     # tháng 12/2026 còn nhiều ngày chấm ở iPOS, số giờ trong app chưa đủ nên chưa báo
+
+
 # ------------------------------------------------------------------ THUẦN
 
 def so(n):
@@ -27,7 +30,7 @@ def them(p, tinh, cd, bay_gio):
 	ps = [t for r, t in con_hieu_luc if int(r.get("phat_sinh") or 0)]
 	lich = [(r, t) for r, t in con_hieu_luc if not int(r.get("phat_sinh") or 0)]
 	da_xep = sum(float(r.get("he_so") or 1) for r, t in lich if t["k"] in ("sap_toi", "chua_cham", "dang_lam")) * gio_mot_cong_ps(cd)
-	return dict(p, chinh=1 if len(ps) > len(lich) else 0, da_xep=round(da_xep, 2), con=round(max(0.0, p["thieu"] - da_xep), 2),
+	return dict(p, chinh=1 if p["thang"] >= TU_THANG and len(ps) > len(lich) else 0, da_xep=round(da_xep, 2), con=round(max(0.0, p["thieu"] - da_xep), 2),
 		ngay_con=(cuoi - min(max(ngay(bay_gio), d0), cuoi)).days, dang=1 if any(t["k"] == "dang_lam" for t in ps) else 0)
 
 

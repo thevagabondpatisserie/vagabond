@@ -1324,6 +1324,7 @@ Hệ thống tự nhận ra người làm Ca phát sinh nhiều hơn ca có lị
 
 **Lưu ý**
 - Số tiếng cần của tháng là (số ngày của tháng trừ 4) x 8: tháng 31 ngày 216 tiếng, 30 ngày 208, tháng 2 có 28 ngày 192. Số này khớp với Bảng chấm công.
+- Báo từ tháng 1/2027. Tháng 12/2026 còn nhiều ngày chấm ở iPOS nên số trong app chưa đủ.
 - Đang trong ca thì giờ của ca đó chưa cộng, Ra ca rồi mới cộng.
 - Quên Ra ca thì ngày đó chưa có giờ, số tiếng còn lại sẽ cao hơn thực tế.
 - Tháng có ngày nghỉ đã duyệt thì câu báo ghi rõ là chưa trừ ngày nghỉ. Người vào làm giữa tháng chỉ thấy số tiếng đã làm.

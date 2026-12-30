@@ -17,7 +17,7 @@ from vagabond.khung.kiem_that.thu_cham_hoi_1022 import _dung
 @ca("v1252 thật: Ra ca của Ca phát sinh trả câu số tiếng tháng, gửi cho chính người bấm, số khớp Bảng chấm công; ca có lịch thì không; vào làm giữa tháng thì không nói còn thiếu")
 def _ra_ca():
 	xep, goi = [], []
-	with _dung() as h, patch.object(b, "xep", lambda luot, ds: xep.append((luot, ds))), patch.object(b, "_giam_doc", lambda: set()), \
+	with _dung() as h, patch.object(b, "xep", lambda luot, ds: xep.append((luot, ds))), patch.object(b, "_giam_doc", lambda: set()), patch.object(g, "TU_THANG", "2000-01"), \
 			patch.object(tb, "gui", lambda u, td, than, duong="/bep", tag=None, nut=None, giu_phut=None: goi.append((u, td, than, duong)) or {"gui": 1}):
 		nv = h.ho[2].nhan_vien
 		frappe.db.set_value("Employee", nv, "date_of_joining", "2020-01-01")

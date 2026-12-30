@@ -12,26 +12,26 @@ from vagabond import cham_cong as cc  # noqa: E402
 from vagabond import gio_thang as g  # noqa: E402
 
 CD = {"gio_chuan_phat_sinh": 8}
-P = {"thang": "2026-12", "gio": 149.25, "can": 216.0, "thieu": 66.75, "gio_thang": 216}
+P = {"thang": "2027-01", "gio": 149.25, "can": 216.0, "thieu": 66.75, "gio_thang": 216}
 PS = {"phat_sinh": 1, "he_so": 1}
 LICH = {"phat_sinh": 0, "he_so": 1}
 
 
-def _x(ps=18, lich=(), dang=0, bg="2026-12-23 16:47:00", **p):
+def _x(ps=18, lich=(), dang=0, bg="2027-01-23 16:47:00", **p):
 	tinh = [(PS, {"k": "dung_gio"})] * ps + [(LICH, {"k": k}) for k in lich] + [(PS, {"k": "dang_lam"})] * dang
 	return g.them(dict(P, **p), tinh, CD, bg)
 
 
 @ca("v1252 câu báo: đã làm bao nhiêu, còn phải làm bao nhiêu tiếng, còn mấy ngày; ngày cuối tháng; đủ giờ; đang trong ca thì nói rõ chưa tính")
 def _cau():
-	la("còn thiếu", g.cau(_x()), "Tháng 12: đã làm 149,25/216 tiếng, còn phải làm 66,75 tiếng trong 8 ngày nữa.")
-	la("ngày cuối", g.cau(_x(bg="2026-12-31 17:00:00")), "Tháng 12: đã làm 149,25/216 tiếng, còn phải làm 66,75 tiếng, hôm nay là ngày cuối tháng.")
-	la("ca đêm cuối tháng ra lúc rạng sáng tháng sau", _x(bg="2027-01-01 00:40:00")["ngay_con"], 0)
-	la("đủ", g.cau(_x(gio=220.0, thieu=0.0)), "Tháng 12: đã làm 220/216 tiếng, đã đủ giờ.")
+	la("còn thiếu", g.cau(_x()), "Tháng 1: đã làm 149,25/216 tiếng, còn phải làm 66,75 tiếng trong 8 ngày nữa.")
+	la("ngày cuối", g.cau(_x(bg="2027-01-31 17:00:00")), "Tháng 1: đã làm 149,25/216 tiếng, còn phải làm 66,75 tiếng, hôm nay là ngày cuối tháng.")
+	la("ca đêm cuối tháng ra lúc rạng sáng tháng sau", _x(bg="2027-02-01 00:40:00")["ngay_con"], 0)
+	la("đủ", g.cau(_x(gio=220.0, thieu=0.0)), "Tháng 1: đã làm 220/216 tiếng, đã đủ giờ.")
 	la("đang làm", g.cau(_x(dang=1)).endswith("ngày nữa. Chưa tính ca đang làm."), True)
 	la("có ngày nghỉ đã duyệt", g.cau(dict(_x(), co_nghi=1)).endswith("Chưa trừ ngày nghỉ đã duyệt."), True)
 	la("vào làm giữa tháng: không bảo làm đủ chuẩn cả tháng", (g.cau(dict(_x(), moi_vao=1)), g.ngan(dict(_x(), moi_vao=1))),
-		("Tháng 12: đã làm 149,25 tiếng ca phát sinh.", "tháng 12 đã làm 149,25 tiếng"))
+		("Tháng 1: đã làm 149,25 tiếng ca phát sinh.", "tháng 1 đã làm 149,25 tiếng"))
 	la("thiếu vài phút vẫn ra số khác 0", "còn phải làm 0,02 tiếng" in g.cau(_x(thieu=0.02)), True)
 
 
@@ -45,18 +45,19 @@ def _ai():
 	dung("nói rõ ngoài ca đã xếp", "còn phải làm 50,75 tiếng ngoài ca đã xếp" in g.cau(x))
 	dung("ca đã xếp lấp hết", "phần còn lại đã có ca xếp sẵn" in g.cau(_x(lich=["sap_toi"] * 9)))
 	la("ca huỷ không làm đổi cách nhận ra", _x(ps=2, lich=["huy"] * 9)["chinh"], 1)
+	la("tháng 12/2026 còn giờ nằm ở iPOS: chưa báo", (_x(thang="2026-12", bg="2026-12-31 17:00:00")["chinh"], g.cau(_x(thang="2026-12", bg="2026-12-31 17:00:00"))), (0, ""))
 	la("tháng chưa có ca phát sinh", (g.cau(None), g.ngan(None)), ("", ""))
 
 
 @ca("v1252 thông báo: số tiếng đứng đầu, tiêu đề không quá 20 chữ; tin giám đốc ghi số tiếng ngay sau chữ Ca phát sinh, quản lý thì không")
 def _tin():
 	la("thân", g.tin(_x(), "08:39", "16:47"), ("Còn 66,75 tiếng",
-		"Tháng 12: đã làm 149,25/216 tiếng, còn phải làm 66,75 tiếng trong 8 ngày nữa.\nCa vừa xong: vào 08:39, ra 16:47"))
+		"Tháng 1: đã làm 149,25/216 tiếng, còn phải làm 66,75 tiếng trong 8 ngày nữa.\nCa vừa xong: vào 08:39, ra 16:47"))
 	for x in (_x(), _x(gio=0.0, thieu=216.0), _x(thieu=0.0), dict(_x(), moi_vao=1)):
 		dung("tiêu đề ngắn", len(g.tin(x, "", "")[0]) <= 20)
-	r = {"ten_ca": "Ca phát sinh", "gio_vao": "08:39", "gio_ra": "23:59", "vao_luc": "2026-12-23 08:39:00", "phat_sinh": 1}
-	l = {"loai": "Ra ca", "luc": "2026-12-23 16:47:00", "ho_ten": "Trần Mẫu An"}
-	la("giám đốc", b.soan(l, [r], "Bộ Phận Mẫu", "Điểm Một", [{}], "", g.ngan(_x()))[1].split("\n")[1], "Ca phát sinh, tháng 12 còn 66,75 tiếng")
+	r = {"ten_ca": "Ca phát sinh", "gio_vao": "08:39", "gio_ra": "23:59", "vao_luc": "2027-01-23 08:39:00", "phat_sinh": 1}
+	l = {"loai": "Ra ca", "luc": "2027-01-23 16:47:00", "ho_ten": "Trần Mẫu An"}
+	la("giám đốc", b.soan(l, [r], "Bộ Phận Mẫu", "Điểm Một", [{}], "", g.ngan(_x()))[1].split("\n")[1], "Ca phát sinh, tháng 1 còn 66,75 tiếng")
 	la("không có số thì như cũ", b.soan(l, [r], "Bộ Phận Mẫu", "Điểm Một", [{}])[1].split("\n")[1], "Ca phát sinh")
 
 
@@ -65,9 +66,9 @@ def _gui():
 	from vagabond import onboard, thong_bao
 
 	D = frappe._dict
-	r = D(name="L1", nhan_vien="NV1", ngay="2026-12-23", bo_phan="BP", diem="d1", ten_ca="Ca phát sinh", gio_vao="08:39", gio_ra="23:59",
-		vao_luc="2026-12-23 08:39:00", ra_luc="2026-12-23 16:47:00", phat_sinh=1)
-	l = D(name="LC1", loai="Ra ca", luc="2026-12-23 16:47:00", ho_ten="Trần Mẫu An", nhan_vien="NV1", nguoi_dung="nv@x.test", lich_ca="L1", diem="d1")
+	r = D(name="L1", nhan_vien="NV1", ngay="2027-01-23", bo_phan="BP", diem="d1", ten_ca="Ca phát sinh", gio_vao="08:39", gio_ra="23:59",
+		vao_luc="2027-01-23 08:39:00", ra_luc="2027-01-23 16:47:00", phat_sinh=1)
+	l = D(name="LC1", loai="Ra ca", luc="2027-01-23 16:47:00", ho_ten="Trần Mẫu An", nhan_vien="NV1", nguoi_dung="nv@x.test", lich_ca="L1", diem="d1")
 	goi, loi = {}, []
 
 	class Db:
