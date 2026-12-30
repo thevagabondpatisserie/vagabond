@@ -102250,7 +102250,7 @@ function brfVe(d) {
       (q.duyet && xem === vong ? '<button class="btn gh brf-nho" id="brfGyChung" style="margin-top:8px">＋ Góp ý chung</button>' : '') + '</div>';
   }
   var phu = [];
-  if (q.nop && !lam && !dangNop) phu.push('<button class="btn gh" id="brfNopGiup" style="margin:0">Nộp bản giúp ' + ai + '</button>');
+  if (q.nop && !lam && !dangNop) phu.push('<button class="btn gh" id="brfNopGiup" style="margin:0">' + (d.loai === 'Video' ? 'Nộp bản giúp người quay' : 'Nộp bản giúp designer') + '</button>');
   if (q.sua) phu.push('<button class="btn gh" id="brfSuaYc" style="margin:0">Sửa yêu cầu, đổi hạn, đổi người</button>');
   if (q.huy) phu.push('<button class="btn dg" id="brfHuy" style="margin:0">Huỷ brief</button>');
   if (phu.length) html += '<div style="display:flex;flex-direction:column;gap:10px;margin:4px 0 12px">' + phu.join('') + '</div>';

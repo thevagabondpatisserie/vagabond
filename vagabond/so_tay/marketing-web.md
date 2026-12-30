@@ -529,8 +529,6 @@ Từ khoá: quay video, reel, TikTok, kịch bản, nhạc, giọng đọc, voic
 |---|---|---|
 | Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Quay video]] |
 
-Thấy một video hay trên Instagram thì giao ngay trong app: link, học gì ở video đó, nhạc nào, quay ở đâu, từng cảnh ra sao.
-
 **Các bước**
 1. Mở Marketing, chọn Brief thiết kế, bấm [[Quay video]]. Chọn kênh: The Vagabond hoặc Pastry Monk Ted.
 2. Điền Tên việc, Để làm gì. Khổ dọc 9:16 và 30 giây điền sẵn.
@@ -545,7 +543,7 @@ Thấy một video hay trên Instagram thì giao ngay trong app: link, học gì
 - AI không xem được video trong link. Lời đọc, câu trích dẫn phải đọc lại trước khi gửi.
 - Tài khoản kinh doanh dùng nhạc đang nổi có thể bị tắt tiếng. An toàn hơn là nhạc trong Meta Sound Collection.
 - Cần bếp làm bánh để quay thì lập Phiếu yêu cầu sản xuất, ô Làm bánh để chọn Chụp hình.
-- Sửa brief sau khi đã giao không làm mất dấu đã quay và góc quay người quay đã ghi. Cảnh đổi nội dung thì phải quay lại.
+- Sửa brief sau khi giao không làm mất góc quay và dấu đã quay. Cảnh đổi hình thì phải quay lại.
 
 ## Nhận brief quay video, ghi góc quay
 Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời đọc, nộp video
@@ -593,12 +591,12 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Marketing không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Video: xem link rồi bấm [[＋ Góp ý chung]], ghi phút giây trước, ví dụ 0:12 cắt nhanh hơn.
+3. Video: [[＋ Góp ý chung]], ghi phút giây trước, ví dụ 0:12.
 4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
 5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
 6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
