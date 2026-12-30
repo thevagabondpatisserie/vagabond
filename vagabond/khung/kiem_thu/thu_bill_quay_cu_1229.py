@@ -8,7 +8,7 @@ import sys
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from vagabond import ghi_so_dieu_kien, pt_ck
+from vagabond import chiem_sao_ke, ghi_so_dieu_kien, pt_ck
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_don_hom_truoc_1132 import NAY, _don, _g, _ngay, nap
 from vagabond.khung.kiem_thu.thu_su_co_290 import D
@@ -21,29 +21,76 @@ def _bill(ten="Q", pt="Tiền mặt", **kw):
 		vgb_pt_thanh_toan=pt, docstatus=0, custom_nguon="Tại chỗ", **kw)
 
 
-def _soat(ds, nhan=None, can=None):
-	"""Chạy thật _soat_bill_quay_cu, _gan_ly_do_treo, _duoc_tu_keo. nhan: {bill: tiền sao kê} hoặc lỗi."""
-	nhan, hoi, loi = nhan or {}, [], []
+def _nem(cau, *a, **k):
+	raise ValueError(cau)
+
+
+def _cua(kho, nhan=None, can=None, sai_nh=(), chiem=(), het_so_du=(), lech=()):
+	"""Bảng tên hàm để chạy THẬT _soat_bill_quay_cu, _hoi_cua_ghi_so, _chuan_bi_ghi_so, _duoc_tu_keo. Chỉ giả biên:
+	sao kê (nhan: {bill: tiền, hoặc (tiền, [dòng]), hoặc lỗi}), ngân hàng sai, dòng đã có chủ, số dư, dòng tiền lệch."""
+	nhan, kho = nhan or {}, {r.name: r for r in kho}
+	vet = NS(hoi=[], loi=[], lui=0, luu=0)
 
 	def sepay(r):
-		hoi.append(r.name)
-		v = nhan.get(r.name, 0)
+		vet.hoi.append(r.name)
+		v = nhan.get(r.name) or 0
 		if isinstance(v, Exception):
 			raise v
-		return {"nhan": v}
+		return {"nhan": v[0], "gd": v[1]} if isinstance(v, tuple) else {"nhan": v, "gd": []}
+
+	def giu(si, gd):
+		if si.name in chiem:
+			_nem("giao dịch đã gạch cho bill khác")
+		si.vgb_gd_sepay = "\n".join(gd)
+
+	def lay(dt, ten):
+		r = D(kho[ten])
+		r.setdefault("items", [])
+		r["save"] = lambda: setattr(vet, "luu", vet.luu + 1)
+		return r
+
+	def lui(save_point=None):
+		la("lùi đúng điểm lưu", save_point, "hoi_cua_ghi_so")
+		vet.lui += 1
+
+	def ma(pt, m):
+		if pt == "Thẻ" and not m:
+			_nem("Phương thức Thẻ bắt buộc phải có mã")
+		return m or ""
+	import traceback
 	g = _g()
-	g.update(frappe=NS(get_traceback=lambda: "vet", log_error=lambda *a: loi.append(a)), flt=lambda x: float(x or 0), pt_ck=pt_ck,
-		ghi_so_dieu_kien=ghi_so_dieu_kien, _sepay_cho_bill=sepay, _can_ck=lambda r: (can or {}).get(r.name, r.grand_total),
-		loi_gian=NS(ghi=lambda t, n, fr=None: loi.append(t)), _khach_le=lambda: "LE", _quay_tu_ghi_so=lambda: {"QKT"},
-		pt_thanh_toan=NS(ds=lambda **kw: [{"ten": "Thẻ", "bat": 1}, {"ten": "Tiền mặt", "bat": 0}]),
-		_pt_cho_nguon=lambda n: ["Tiền mặt", "Thẻ", "Chuyển khoản", "Số dư trả trước", "Công nợ", "Hàng tặng"])
-	nap("_gan_ly_do_treo", g)
-	nap("_soat_bill_quay_cu", g)(ds, NAY)
-	return [r.name for r in ds if g["_duoc_tu_keo"](r, NAY, "LE")], hoi, loi
+	g.update(frappe=NS(get_traceback=traceback.format_exc, throw=_nem, get_doc=lay, local=NS(message_log=["x"]),
+			db=NS(savepoint=lambda t: None, rollback=lui)),
+		flt=lambda x: float(x or 0), pt_ck=pt_ck, chiem_sao_ke=chiem_sao_ke, giau_khoa=lambda x: x, KHACH_LE="LE", XHD_MAC_DINH="Khách lẻ",
+		_nan_pt_theo_nguon=lambda si: si.vgb_pt_thanh_toan if si.vgb_pt_thanh_toan != "Ví giả" else _nem("sai nguồn"),
+		_sepay_cho_bill=sepay, _can_ck=lambda r: (can or {}).get(r.name, r.grand_total), _tien=str, _chuan_ma_tham_chieu=ma,
+		_kiem_tk_ck=lambda si, pt, gd: _nem("tiền về tài khoản khác") if si.name in sai_nh else None, _chiem_gd_bill=giu,
+		_kiem_trung_ma=lambda *a, **k: None, _soat_sepay=lambda si, sepay: None,
+		loi_gian=NS(ghi=lambda t, n, fr=None: vet.loi.append((t, n))))
+	nap("_chuan_bi_ghi_so", g)
+	hoi_that = nap("_hoi_cua_ghi_so", g)
+
+	def hoi(ten):
+		tn = NS(kiem_truoc_ghi_so=lambda si: _nem("dòng thanh toán lệch") if si.name in lech else None)
+		tt = NS(can_tru_khi_ghi_so=lambda si: _nem("thiếu số dư") if si.name in het_so_du else None)
+		import vagabond
+		with patch.dict(sys.modules, {"vagabond.thanh_toan_nhieu": tn, "vagabond.tra_truoc_khach": tt}), \
+				patch.object(vagabond, "thanh_toan_nhieu", tn, create=True), patch.object(vagabond, "tra_truoc_khach", tt, create=True):
+			return hoi_that(ten)
+	g["_hoi_cua_ghi_so"] = hoi
+	nap("_soat_bill_quay_cu", g)
+	return g, vet
+
+
+def _soat(ds, nhan=None, can=None, **kw):
+	g, vet = _cua(ds, nhan, can, **kw)
+	g["_soat_bill_quay_cu"](ds, NAY)
+	return [r.name for r in ds if g["_duoc_tu_keo"](r, NAY, "LE")], vet
 
 
 @ca("v1229 bill quầy ngày cũ: đủ điều kiện thì máy tự chuyển, thiếu gì mà cửa ghi sổ sẽ chê thì đứng yên")
 def _chon():
+	ck = dict(pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229")
 	for nhan, r, tien, mong in (
 		("tiền mặt", _bill(), None, True),
 		("số dư trả trước", _bill(pt="Số dư trả trước"), None, True),
@@ -51,16 +98,16 @@ def _chon():
 		("thẻ thiếu mã", _bill(pt="Thẻ"), None, False),
 		("phương thức không thuộc nguồn", _bill(pt="Ví giả"), None, False),
 		("chưa có phương thức", _bill(pt="", ly_do="chua_pt"), None, False),
-		("chuyển khoản đủ tiền", _bill(pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229"), 100000, True),
+		("chuyển khoản đủ tiền", _bill(**ck), 100000, True),
 		("chuyển khoản đủ tiền, chưa có mã", _bill(pt="Chuyển khoản", ly_do="chua_ve_tien"), 100000, True),
-		("lệch 1 đồng như cửa ghi sổ", _bill(pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229"), 99999, True),
-		("có mã nhưng thiếu tiền", _bill(pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229"), 99998, False),
+		("lệch 1 đồng như cửa ghi sổ", _bill(**ck), 99999, True),
+		("có mã nhưng thiếu tiền", _bill(**ck), 99998, False),
 		("có mã nhưng chưa thấy tiền", _bill(pt="Chuyển khoản - Shinhan", vgb_ma_tham_chieu="KT1229"), 0, False),
-		("đọc sao kê hỏng", _bill(pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229"), ValueError("hỏng"), False),
+		("đọc sao kê hỏng", _bill(**ck), ValueError("hỏng"), False),
 		("hàng tặng chờ duyệt", _bill(pt="Hàng tặng", ly_do="tang_cho_duyet"), None, False),
 		("hàng tặng chưa khai xong dù đã duyệt", _bill(pt="Hàng tặng", ly_do="tang_chua_khai", vgb_tang_duyet="Đã duyệt"), None, False),
 		("công nợ khách lẻ", _bill(pt="Công nợ") | {"customer": "LE"}, None, False),
-		("quầy không bật tự ghi sổ", _bill(quay="TAT"), None, False),
+		("tạm tính", _bill(vgb_tam_tinh=1), None, False),
 		("quá 14 ngày", _bill(ngay="2026-12-13"), None, False),
 		("bill hôm nay để chuỗi 23h", _bill(ngay=NAY), None, False),
 	):
@@ -68,17 +115,35 @@ def _chon():
 		la(nhan, _soat([r], {r.name: tien})[0], [r.name] if mong else [])
 
 
-@ca("v1229 bill trả nhiều cách chỉ đòi phần chuyển khoản; chỉ hỏi sao kê cho bill chuyển khoản ngày cũ của quầy")
+@ca("Codex #1256: tiền đủ mà về sai ngân hàng, hay cửa ghi sổ chê vì lý do tiền khác, thì không đổi ngày và tin tối nói được lý do")
+def _cua_che():
+	for nhan, kw, cau in (("sai ngân hàng", "sai_nh", "tiền về tài khoản khác"), ("khoản tiền đã có chủ", "chiem", "đã gạch cho bill khác"),
+			("số dư trả trước không đủ", "het_so_du", "thiếu số dư"), ("dòng thanh toán lệch tổng", "lech", "dòng thanh toán lệch")):
+		keo, vet = _soat([_bill("HONG", pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229"), _bill("TM")], {"HONG": 100000}, **{kw: ("HONG",)})
+		la(nhan, keo, ["TM"])
+		la(nhan + ": ghi đúng tiêu đề tin tối đọc", [t for t, _ in vet.loi], ["ban_hang tu ghi so: HONG"])
+		dung(nhan + ": dòng cuối là câu cho người đọc", cau in vet.loi[0][1].strip().splitlines()[-1])
+	keo, vet = _soat([_bill("CHO", pt="Chuyển khoản", ly_do="chua_ve_tien")])
+	la("bill màn đã nói chưa về tiền thì không ghi thêm lỗi", (keo, vet.loi), ([], []))
+
+
+@ca("v1229 hai bill cùng nhận một khoản tiền: chỉ bill đầu được chuyển, bill sau có lý do")
+def _chung_tien():
+	ds = [_bill(t, pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229") for t in ("A", "B", "C")]
+	keo, vet = _soat(ds, {"A": (100000, ["GD1"]), "B": (100000, ["GD1"]), "C": (100000, ["GD2"])})
+	la("bill đầu và bill có khoản riêng", keo, ["A", "C"])
+	la("bill sau nêu đúng bill đang giữ", vet.loi, [("ban_hang tu ghi so: B", "Khoản tiền GD1 đang được bill A nhận. Kiểm lại mã tham chiếu của hai bill.")])
+
+
+@ca("v1229 hỏi cửa ghi sổ không để lại gì: luôn lùi điểm lưu, không lưu đơn combo; chỉ hỏi bill quầy ngày cũ")
 def _hoi():
-	ds = [_bill("CHIA", pt="Chuyển khoản"), _bill("TM"), _bill("NAY", pt="Chuyển khoản", ngay=NAY),
-		_don("SALES", vgb_pt_thanh_toan="Chuyển khoản")]
-	keo, hoi, loi = _soat(ds, {"CHIA": 40000}, {"CHIA": 40000})
-	la("chuyển đúng bill", keo, ["CHIA", "TM", "SALES"])
-	la("hỏi sao kê", (hoi, loi), (["CHIA"], []))
-	keo, _, loi = _soat([_bill("HONG", pt="Chuyển khoản", vgb_ma_tham_chieu="KT1229"), _bill("TM")], {"HONG": ValueError("x")})
-	la("một bill đọc hỏng không chặn bill sau", keo, ["TM"])
-	from vagabond import loi_gian
-	dung("lỗi ghi giãn", len(loi) == 1 and loi_gian.la_dong_gian(loi[0]))
+	combo = _bill("COMBO", items=[D(item_code="KMCB-GIA")])
+	ds = [_bill("CHIA", pt="Chuyển khoản"), combo, _bill("NAY", pt="Chuyển khoản", ngay=NAY), _don("SALES", vgb_pt_thanh_toan="Chuyển khoản"),
+		_bill("HONG", pt="Chuyển khoản")]
+	keo, vet = _soat(ds, {"CHIA": 40000, "HONG": ValueError("x")}, {"CHIA": 40000})
+	la("trả nhiều cách chỉ đòi phần chuyển khoản, bill hỏng không chặn bill khác", keo, ["CHIA", "COMBO", "SALES"])
+	la("hỏi sao kê đúng bill", vet.hoi, ["CHIA", "HONG"])
+	la("mỗi lần hỏi lùi một lần, không lưu", (vet.lui, vet.luu), (3, 0))
 
 
 @ca("v1229 phép soát chạy trước khi chọn đơn trong lượt lịch thật")
@@ -86,16 +151,10 @@ def _noi():
 	from vagabond.khung.kiem_thu import thu_don_hom_truoc_1132 as t
 	da, goc = [], t._g
 
-	# _chay nạp _g của tệp 1132; thay _gan_ly_do_treo để bill thứ hai bị chê như cửa ghi sổ.
 	def g_quay():
 		g = goc()
-		g["pt_ck"] = pt_ck
-
-		def gan(ds):
-			for r in ds:
-				da.append(r.name)
-				r["ly_do_treo"] = "thieu_ma" if r.name == "THE" else ""
-		g["_gan_ly_do_treo"] = gan
+		g.update(loi_gian=NS(ghi=lambda *a, **k: None), giau_khoa=str)
+		g["_hoi_cua_ghi_so"] = lambda ten: da.append(ten) or ("chê" if ten == "THE" else "", [])
 		nap("_soat_bill_quay_cu", g)
 		return g
 	with patch.object(t, "_g", g_quay):
@@ -220,7 +279,6 @@ def _do_tien_xa():
 			("đã đổi ngày thì theo ngày bán gốc", D(posting_date=NAY, vgb_ngay_ban="2026-10-01"), 133),
 			("ngày sau hôm nay", D(posting_date="2026-12-30"), 45), ("không có ngày", D(), 45)):
 		la(nhan, f(r, NAY), mong)
-	from vagabond import chiem_sao_ke
 	hoi = []
 	g = dict(_sepay_bill=lambda m: {}, RE_MA_BILL=NS(fullmatch=lambda m: None), _so_ngay_do_tien=f, nowdate=lambda: NAY, chiem_sao_ke=chiem_sao_ke,
 		flt=lambda x: float(x or 0), _sepay_theo_tham_chieu=lambda ma, so_ngay=45: hoi.append(so_ngay) or ({"nhan": 96000, "gd": ["GD"]} if so_ngay >= 88 else {}))

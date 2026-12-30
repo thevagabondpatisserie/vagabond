@@ -87,6 +87,40 @@ def _dung_yen():
 	la("tiền về đủ thì chuyển", (ket["keo"], len(xep)), ([du.name], 1))
 
 
+def _sao_ke(ba, ref, tien):
+	gd = frappe.get_doc({"doctype": "Bank Transaction", "date": QUA, "bank_account": ba, "deposit": flt(tien), "withdrawal": 0,
+		"currency": "VND", "description": "tien kiem 1229", "reference_number": ref, "transaction_id": ref})
+	gd.insert(ignore_permissions=True)
+	_DA_TAO.append((gd.doctype, gd.name))
+	return gd.name
+
+
+@ca("Codex #1256 bench: tiền đủ mà về sai ngân hàng, hai bill một khoản tiền, thiếu số dư trả trước thì không đổi ngày, có lý do cho tin tối")
+def _cua_che():
+	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(cong_ty())).name
+	ref = ["FTKT1229" + frappe.generate_hash(length=8).upper() for _ in range(2)]
+	sai = _bill(pt="Chuyển khoản - Shinhan", ma=ref[0])
+	_sao_ke(ba, ref[0], sai.grand_total)
+	dau, sau = _bill(pt="Chuyển khoản", ma=ref[1]), _bill(pt="Chuyển khoản", ma=ref[1])
+	gd = _sao_ke(ba, ref[1], dau.grand_total)
+	la("bill sai ngân hàng: tiền đã đủ", flt(ban_hang._sepay_cho_bill(sai).get("nhan")), flt(sai.grand_total))
+	het = _bill()
+	if not frappe.db.exists("Mode of Payment", "Số dư trả trước"):
+		frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": "Số dư trả trước", "type": "General"}).insert(ignore_permissions=True)
+	frappe.db.set_value("Sales Invoice", het.name, "vgb_pt_thanh_toan", "Số dư trả trước")
+	ds = [sai, dau, sau, het]
+	ket, xep = _chay(ds)
+	giu = min(dau.name, sau.name)
+	la("chỉ một bill được chuyển", (ket["keo"], len(xep)), ([giu], 1))
+	dung_yen = [d.name for d in ds if d.name != giu]
+	la("ngày hoá đơn giữ nguyên", {str(frappe.db.get_value("Sales Invoice", t, "posting_date")) for t in dung_yen}, {str(QUA)})
+	la("hỏi cửa không để lại dấu giữ tiền", {frappe.db.get_value("Sales Invoice", t, "vgb_gd_sepay") or "" for t in dung_yen}, {""})
+	cau = ban_hang._loi_ghi_so_gan_nhat(dung_yen)
+	dung("sai ngân hàng: chỉ cách sửa", "đổi phương thức" in cau.get(sai.name, ""))
+	dung("trùng khoản tiền: nêu khoản và bill đang giữ", gd in cau.get(max(dau.name, sau.name), "") and giu in cau.get(max(dau.name, sau.name), ""))
+	dung("thiếu số dư: có lý do", "trả trước" in cau.get(het.name, ""))
+
+
 @ca("v1229 bench: đơn nháp quá 14 ngày được đếm đúng khoảng, đơn mới, tạm tính và đơn ngoài ca không lẫn vào")
 def _qua_lau():
 	cu, moi, tam, ngoai = _bill(), _bill(), _bill(vgb_tam_tinh=1), _bill()

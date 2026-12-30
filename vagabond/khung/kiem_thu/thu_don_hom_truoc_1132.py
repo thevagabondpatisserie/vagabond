@@ -27,8 +27,8 @@ def nap(ten, g):
 def _g():
 	g = dict(getdate=_ngay, ghi_so_dieu_kien=ghi_so_dieu_kien, SO_NGAY_KEO=14, TRAN_KEO_HOM_TRUOC=40)
 	nap("_duoc_tu_keo", g)
-	# Bill quầy có tệp ca riêng thu_bill_quay_cu_1229; ở đây chỉ đơn Sales nên phép soát nhận danh sách rỗng.
-	g["_gan_ly_do_treo"] = lambda ds: la("đơn Sales không đi phép soát bill quầy", ds, [])
+	# Bill quầy có tệp ca riêng thu_bill_quay_cu_1229; ở đây chỉ đơn Sales nên phép soát không được hỏi đơn nào.
+	g["_hoi_cua_ghi_so"] = lambda ten: la("đơn Sales không đi phép soát bill quầy", ten, None)
 	nap("_soat_bill_quay_cu", g)
 	return g
 

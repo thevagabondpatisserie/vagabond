@@ -2840,8 +2840,8 @@ def _soat_sepay(si, sepay=None):
 	)
 
 
-def _chuan_bi_ghi_so(si, sepay=None, cho_cho_duyet=False):
-	"""Một cửa cho lưu đơn, kế toán và nhịp tự động (#296).
+def _chuan_bi_ghi_so(si, sepay=None, cho_cho_duyet=False, chi_soat=False):
+	"""Một cửa cho lưu đơn, kế toán và nhịp tự động (#296). chi_soat: chỉ hỏi có qua được không, không lưu đơn (v1229).
 
 	Lưu đơn tặng được chờ duyệt; submit vẫn phải qua hook duyệt của Document.
 	Core sales_invoice.py:on_submit ghi SLE rồi GL, nên mọi kiểm tra ở trước submit.
@@ -2893,7 +2893,7 @@ def _chuan_bi_ghi_so(si, sepay=None, cho_cho_duyet=False):
 
 	# Core Document._submit đặt docstatus=1 TRƯỚC before_validate.
 	# Combo còn mã gốc phải qua lưu nháp để rã, không bỏ hook bảo vệ tờ đã chốt.
-	if any(str(d.item_code or '').upper().startswith('KMCB') for d in si.items):
+	if not chi_soat and any(str(d.item_code or '').upper().startswith('KMCB') for d in si.items):
 		si.flags.ignore_permissions = True
 		si.save()
 
@@ -4461,28 +4461,49 @@ def _duoc_tu_keo(r, hom_nay, khach_le=""):
 	return goc.year == nay.year and (nay - goc).days <= SO_NGAY_KEO
 
 
+def _hoi_cua_ghi_so(ten):
+	"""Bill này đem ghi sổ ngay bây giờ thì có qua cửa không. Trả (câu lỗi hoặc "", các dòng sao kê bill sẽ nhận).
+
+	Chạy ĐÚNG cửa ghi sổ trên bản đọc riêng rồi bỏ, thêm hai phép tiền của before_submit (dòng thanh toán đủ
+	tổng, số dư trả trước đủ), nên không có bộ điều kiện thứ hai để lệch (Codex #1256: tiền về sai ngân hàng)."""
+	from vagabond import thanh_toan_nhieu, tra_truoc_khach
+
+	frappe.db.savepoint("hoi_cua_ghi_so")
+	try:
+		si = frappe.get_doc("Sales Invoice", ten)
+		_chuan_bi_ghi_so(si, chi_soat=True)
+		thanh_toan_nhieu.kiem_truoc_ghi_so(si)
+		tra_truoc_khach.can_tru_khi_ghi_so(si)
+		return "", chiem_sao_ke.tach_gd(si.get("vgb_gd_sepay"))
+	except Exception:
+		return frappe.get_traceback(), []
+	finally:
+		frappe.local.message_log = []
+		frappe.db.rollback(save_point="hoi_cua_ghi_so")
+
+
 def _soat_bill_quay_cu(ds, hom_nay):
 	"""Đọc lại lý do của bill QUẦY ngày cũ trước khi máy tự chuyển ngày (v1229).
 
-	Màn Đơn còn treo coi bill chuyển khoản có mã tham chiếu là đủ, và không đòi mã bill cà thẻ: đúng cho
-	người xem, chưa đủ để máy tự đổi ngày, vì cửa ghi sổ (_chuan_bi_ghi_so) sẽ chê và bill bị dời ngày oan
-	mỗi hôm. Ở đây hỏi cùng những nguồn cửa đó hỏi: tiền thật đã về, phương thức đúng nguồn, đủ mã.
-	Đọc SePay hỏng thì coi như chưa về tiền, lượt sau hỏi lại."""
+	Màn Đơn còn treo chỉ đọc nhanh, chưa đủ để máy tự đổi ngày: cửa ghi sổ chê thì bill bị dời ngày oan mỗi
+	hôm. Bill màn nói đủ điều kiện mà cửa chê thì ghi lỗi đúng tiêu đề tin 23:55 đọc, để kế toán thấy cần sửa
+	gì. Hai bill cùng nhận một khoản tiền thì chỉ bill đầu đi."""
 	nay = getdate(hom_nay)
-	quay = [r for r in ds if (r.get("vgb_quay") or "").strip() and getdate(r.get("posting_date")) < nay
-		and r.get("ly_do") in ("san_sang", "chua_ve_tien")]
-	for r in quay:
-		if not pt_ck.la_ck(r.get("vgb_pt_thanh_toan")):
+	da_giu = {}
+	for r in ds:
+		if not (r.get("vgb_quay") or "").strip() or getdate(r.get("posting_date")) >= nay or r.get("ly_do") not in ("san_sang", "chua_ve_tien"):
 			continue
-		try:
-			r["sepay_du"] = 1 if flt(_sepay_cho_bill(r).get("nhan")) >= _can_ck(r) - 1 else 0
-		except Exception:
-			r["sepay_du"] = 0
-			loi_gian.ghi("ban_hang tu ghi so, doc tien bill: %s" % r.get("name"), frappe.get_traceback(), fr=frappe)
-	_gan_ly_do_treo(quay)
-	for r in quay:
-		thieu_tien = pt_ck.la_ck(r.get("vgb_pt_thanh_toan")) and not r.get("sepay_du")
-		r["ly_do"] = "chua_ve_tien" if thieu_tien else (r.get("ly_do_treo") or "san_sang")
+		loi, gd = _hoi_cua_ghi_so(r.name)
+		trung = [m for m in gd if m in da_giu]
+		if trung:
+			loi = "Khoản tiền %s đang được bill %s nhận. Kiểm lại mã tham chiếu của hai bill." % (trung[0], da_giu[trung[0]])
+		if not loi:
+			da_giu.update({m: r.name for m in gd})
+			r["ly_do"] = "san_sang"
+			continue
+		if r["ly_do"] == "san_sang":
+			loi_gian.ghi("ban_hang tu ghi so: %s" % r.name, giau_khoa(loi), fr=frappe)
+		r["ly_do"] = "cua_ghi_so_che"
 
 
 def tu_keo_don_hom_truoc(chi_don=None):
