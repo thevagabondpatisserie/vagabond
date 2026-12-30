@@ -13,7 +13,7 @@ function toi(sn, kenh) {
     tien_do: null, ma_tv: 'KL0', tu_nam: '2026', the_le: null, sinh_nhat: sn };
 }
 function sn(them) {
-  return Object.assign({ ngay: '01/01/2027', con: 14, nguoi: 0, ngan_sach: 0, da_dat: '', nhan: '01/01/2027',
+  return Object.assign({ gan: 1, ten: '', kenh: 'trang', them_duoc: 1, nhac: [{ ma: '', ten: '', ngay_hien: '01/01', con: 14 }], da_mua: [], ngay: '01/01/2027', con: 14, nguoi: 0, ngan_sach: 0, da_dat: '', nhan: '01/01/2027',
     banh: [{ ten: 'Bánh Giả A', cm: 16, gia: 880000, anh: '/files/a.jpg', link: '/banh/banh-gia-a?co=GIA01', nguoi: [6, 8] }] }, them || {});
 }
 var SS = { otp: 1, qua: { mo: 0 } };
@@ -51,6 +51,37 @@ async function trang(s, them, kenh) { return K.dungTrang(Object.assign({ san_san
     var t = await trang(sn({ da_dat: 'đơn web, nhận 01/01/2027', banh: undefined }));
     bang('đã đặt', [/đã nhận đơn bánh/.test(chu(t.tim('sinh-nhat'))), t.tim('sinh-nhat').querySelectorAll('a').length], [true, 0]);
     bang('ẩn', K.an((await trang(null)).tim('sinh-nhat')), true);
+  });
+  var MUA = [[1, 1, 1], [14, 2, 0], [8, 3, 0], [2, 6, 0], [20, 10, 0], [20, 11, 0]].map(function (x) {
+    return { ngay: x[0], thang: x[1], nam: [2026, 2025], banh: 'Bánh Giả ' + x[1], dang_nhac: x[2], ngay_hien: ('0' + x[0]).slice(-2) + '/' + ('0' + x[1]).slice(-2), con: 9 };
+  });
+  await ca('trợ lý: liệt kê ngày đang nhắc và mọi ngày đã đặt bánh; năm dòng đầu, xem tất cả ra đủ; bấm Nhắc là lưu đúng ngày, bấm Bỏ là bỏ đúng dòng', async function () {
+    var gui = [], tra = function (ten) { return function (a) { gui.push([ten, a]); return { ok: 1, sinh_nhat: sn({ da_mua: MUA, nhac: [{ ma: 'M1', ten: 'Sinh nhật mẹ', ngay_hien: '14/02', con: 40 }] }) }; }; };
+    var t = await trang(sn({ da_mua: MUA, nhac: [{ ma: '', ten: '', ngay_hien: '01/01', con: 0 }, { ma: 'M1', ten: 'Sinh nhật mẹ', ngay_hien: '14/02', con: 40 }] }), { them_ngay_nhac: tra('them'), bo_ngay_nhac: tra('bo') });
+    var k = t.tim('sinh-nhat'), mua = function () { return k.querySelectorAll('[data-da-mua]')[0].querySelectorAll('li').map(chu); };
+    bang('đang nhắc', k.querySelectorAll('[data-dang-nhac]')[0].querySelectorAll('li').map(chu), ['01/01Sinh nhật Quý kháchhôm nay', '14/02Sinh nhật mẹcòn 40 ngàyBỏ']);
+    bang('sinh nhật của khách không có nút Bỏ', k.querySelectorAll('[data-bo-ngay]').length, 1);
+    bang('đã mua', [mua().length, mua()[0], mua()[1]], [5, '01/01Bánh Giả 12026, 2025Đang nhắc', '14/02Bánh Giả 22026, 2025Nhắc']);
+    k.querySelectorAll('[data-xem-het]')[0].onclick(); bang('xem tất cả', [mua().length, k.querySelectorAll('[data-xem-het]').length], [6, 0]);
+    k.querySelectorAll('[data-nhac-ngay]')[1].onclick(); await K.nghi(4);
+    k.querySelectorAll('[data-bo-ngay]')[0].onclick(); await K.nghi(4);
+    bang('gửi', gui, [['them', { ngay: 8, thang: 3, ten: '' }], ['bo', { ma: 'M1' }]]);
+  });
+  await ca('thêm ngày: mở ô, thiếu ngày thì nhắc chứ không gửi, lưu lỗi thì giữ nguyên chữ đang gõ, lưu được thì đóng ô', async function () {
+    var gui = [], loi = 1, t = await trang(sn({ nhac: [], gan: 0, con: null, ngay: '', banh: [] }), { them_ngay_nhac: function (a) { gui.push(a); return loi ? { ok: 0, ly_do: 'ngay_nhac_khong_dung' } : { ok: 1, sinh_nhat: sn() }; } }), k = t.tim('sinh-nhat');
+    bang('chưa có ngày', [/Chưa có ngày nào/.test(chu(k)), /thêm ngày, The Vagabond nhớ giúp/.test(chu(k)), k.querySelectorAll('[data-sn-nguoi]').length], [true, true, 0]);
+    var f = k.querySelectorAll('.sn-form')[0], nop = async function () { f.onsubmit({ preventDefault: function () {} }); await K.nghi(4); };
+    bang('đóng sẵn', K.an(f), true); k.querySelectorAll('[data-them-ngay]')[0].onclick(); bang('mở', K.an(f), false);
+    await nop(); bang('thiếu ngày không gửi', gui.length, 0);
+    var o = f.querySelectorAll('input')[0], s = f.querySelectorAll('select'); o.value = 'Ngày cưới'; s[0].value = '31'; s[1].value = '4';
+    await nop(); bang('ngày không có thật: giữ chữ', [gui[0], k.querySelectorAll('.sn-form')[0] === f, o.value], [{ ngay: '31', thang: '4', ten: 'Ngày cưới' }, true, 'Ngày cưới']);
+    loi = 0; s[0].value = '30'; await nop(); bang('đóng ô', K.an(k.querySelectorAll('.sn-form')[0]), true);
+  });
+  await ca('nơi nhắc nói đúng sự thật: chỉ hứa Zalo khi máy chủ nói zalo; đủ 20 ngày thì không còn nút thêm; dịp có tên hiện ở banner', async function () {
+    var c = []; for (var x of ['zalo', 'can_dong_y', 'trang']) c.push(/nhắc Quý khách qua Zalo/.test(chu((await trang(sn({ kenh: x }))).tim('sinh-nhat'))));
+    bang('kênh', c, [true, false, false]);
+    var k = (await trang(sn({ them_duoc: 0, da_mua: MUA, ten: 'Ngày cưới', con: 3 }))).tim('sinh-nhat');
+    bang('đủ', [k.querySelectorAll('[data-them-ngay],[data-nhac-ngay]').length, /Còn 3 ngày tới Ngày cưới 01\/01/.test(chu(k))], [0, true]);
   });
   await ca('hồ sơ: chọn ngừng nhắc rồi lưu thì máy chủ nhận đúng; đổi hình bánh không làm mất lựa chọn', async function () {
     var t = await trang(null, {}, 'Trang thành viên'), f = t.tim('form-ho-so'), n = f.querySelectorAll('[data-kenh-nhac]');

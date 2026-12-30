@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1225
 - Nhắc sinh nhật sắp tới qua Zalo
 Mới: Nhắc sinh nhật trước 14, 7, 3 ngày và đúng ngày, tự dừng khi khách đã đặt bánh. Đang tắt, có nút Mô phỏng để xem trước. | Nhắc sinh nhật sắp tới qua Zalo
+Mới: Trang Thành viên có trợ lý nhắc tiệc: khách thấy những ngày đã đặt bánh, bấm Nhắc hoặc tự thêm ngày. | Nhắc sinh nhật sắp tới qua Zalo
 Việc Marketing: Bấm Mô phỏng ở thẻ Nhắc sinh nhật sắp tới, vài ngày sau xem danh sách sẽ nhắc. | Nhắc sinh nhật sắp tới qua Zalo
 
 ## v1218

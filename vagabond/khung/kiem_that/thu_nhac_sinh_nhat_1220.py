@@ -48,7 +48,7 @@ def _canh(con=5, **c):
 	Z._dam_bao()
 	cu = frappe.db.get_value(Z.DT_KB, N.MA, list(CO), as_dict=True)
 	frappe.db.set_value(Z.DT_KB, N.MA, dict({"bat": 0, "mo_phong": 0, "cac_moc": "14, 7, 3, 0", "doi_chung": 0, "ma_mau": "900001", "mau_trang_thai": "ENABLE", "mau_kiem_luc": nowdate() + " 09:00:00",
-		"mau_tham_so": frappe.as_json([{"name": n, "type": "STRING", "maxLength": 60, "require": True} for n in ("ten_khach", "ngay_sinh_nhat", "so_ngay_con", "goi_y_banh")]),
+		"mau_tham_so": frappe.as_json([{"name": n, "type": "STRING", "maxLength": 60, "require": True} for n in ("ten_khach", "ten_dip", "ngay_sinh_nhat", "so_ngay_con", "goi_y_banh")]),
 		"gio_tu": 8, "gio_den": 20, "tran_ngay": 300, "quet_ngay": None}, **c), update_modified=False)
 
 	def gui(cfg, sdt, mau, data, dau):
@@ -230,6 +230,99 @@ def _():
 		dung("đã đặt", x["da_dat"].startswith("đơn web") and x["banh"] == [])
 		with patch.object(tv, "_so_phien", lambda: None):
 			la("chưa đăng nhập", tv.goi_y_sinh_nhat()["ok"], 0)
+
+
+def _ngay(kh):
+	return [(r.ngay, r.thang, r.ten_dip) for r in frappe.get_all(N.DT_NGAY, filters={"khach": kh}, fields=["ngay", "thang", "ten_dip"], order_by="creation, name")]
+
+
+@ca("v1225 bench: khách thêm, bỏ ngày của chính mình: bấm hai lần một dòng, ngày không có thật bị từ chối, trần 20 ngày, không đụng được ngày của khách khác")
+def _():
+	a, b = _khach(SDT[0], 60), _khach(SDT[1], 60)
+	d = getdate(add_days(nowdate(), 10))
+	la_ai = [SDT[0]]
+	with _canh(), patch.object(tv, "_so_phien", lambda: la_ai[0] and "84" + la_ai[0][1:]):
+		r = tv.them_ngay_nhac(ngay=d.day, thang=d.month, ten="  Sinh nhật <b>mẹ</b>\n ")["sinh_nhat"]
+		la("dịp gần nhất là ngày vừa thêm, có gợi ý bánh", (r["nhac"][0]["ten"], r["con"], r["gan"], len(r["nhac"]), bool(r["banh"])), ("Sinh nhật b mẹ /b", 10, 1, 2, True))
+		tv.them_ngay_nhac(ngay=str(d.day), thang=str(d.month), ten="Sinh nhật mẹ")
+		la("thêm lại: một dòng, tên mới", _ngay(a), [(d.day, d.month, "Sinh nhật mẹ")])
+		la("ngày không có thật", [tv.them_ngay_nhac(ngay=n, thang=t)["ly_do"] for n, t in ((31, 4), (0, 1), ("x", 2), (1, 13), (None, None))], ["ngay_nhac_khong_dung"] * 5)
+		ma = frappe.db.get_value(N.DT_NGAY, {"khach": a})
+		la_ai[0] = SDT[1]
+		la("khách khác bỏ không được", (tv.bo_ngay_nhac(ma=ma)["ok"], _ngay(a)), (1, [(d.day, d.month, "Sinh nhật mẹ")]))
+		la_ai[0] = None
+		la("chưa đăng nhập", [f["ok"] for f in (tv.them_ngay_nhac(ngay=1, thang=1), tv.bo_ngay_nhac(ma=ma))], [0, 0])
+		la_ai[0] = SDT[0]
+		la("bỏ", (tv.bo_ngay_nhac(ma=ma)["ok"], _ngay(a), _ngay(b)), (1, [], []))
+		for i in range(T.NGAY_TOI_DA):
+			N.them_ngay(a, i + 1, 7, "Dịp %d" % i)
+		r = tv.goi_y_sinh_nhat()["sinh_nhat"]
+		la("đủ 20", (tv.them_ngay_nhac(ngay=25, thang=7)["ly_do"], N.them_ngay(a, 1, 7, "Đổi tên"), len(_ngay(a)), r["them_duoc"]), ("ngay_nhac_du", "", 20, 0))
+
+
+@ca("v1225 bench: nhắc ngày khách tự thêm qua Zalo: đúng tên dịp, không trùng tin sinh nhật, ngày trùng sinh nhật chỉ nhắc một lần, bỏ ngày trước lúc gửi thì thôi, mẫu chưa có ô tên dịp thì không gửi")
+def _():
+	nay, d = getdate(nowdate()), getdate(add_days(nowdate(), 7))
+	a, b, c = _khach(SDT[0], 7), _khach(SDT[1], 100), _khach(SDT[2], 100)
+	N.them_ngay(a, d.day, d.month, "Trùng sinh nhật")
+	N.them_ngay(b, d.day, d.month, "Ngày cưới")
+	N.them_ngay(c, d.day, d.month, "Kỷ niệm")
+	k = "nhac_sinh_nhat:K:%02d%02d-7:%d" % (d.day, d.month, d.year)
+	with _canh(bat=1) as goi:
+		la("ba khách, mỗi khách một dòng", (N.quet(nay, [a, b, c]), N.quet(nay, [a, b, c]), _tin(a), _tin(b)), (3, 0, [("nhac_sinh_nhat:K:7:%d" % d.year, "Chờ gửi")], [(k, "Chờ gửi")]))
+		N.bo_ngay(c, frappe.db.get_value(N.DT_NGAY, {"khach": c}))
+		_gui([a, b, c])
+		la("đúng tên dịp", sorted((g[0], g[1]["ten_dip"], g[1]["so_ngay_con"]) for g in goi), [(SDT[0][1:], "Sinh nhật", "7"), (SDT[1][1:], "Ngày cưới", "7")])
+		la("ngày đã bỏ", _tin(c)[0][1], "Bỏ qua")
+	frappe.db.delete(Z.DT_TIN, {"khach": ["in", [a, b, c]]})
+	with _canh(bat=1, mau_tham_so=frappe.as_json([{"name": "ten_khach", "type": "STRING", "maxLength": 60, "require": True}])) as goi:
+		N.quet(nay, [a, b])
+		la("mẫu không có ô tên dịp: chỉ sinh nhật được xếp", (_tin(a)[0][1], _tin(b)[0][1]), ("Chờ gửi", "Bỏ qua"))
+		dung("lý do: %s" % _loi(b), "ten_dip" in _loi(b))
+		la("trang không hứa Zalo", N.cho_trang(b, None)["kenh"], "trang")
+
+
+@ca("v1225 bench: những ngày đã đặt bánh lấy từ hoá đơn thật: gom theo ngày tháng, bỏ hoá đơn trả hết, huỷ, hàng tặng, món không phải bánh nguyên ổ; không lẫn khách khác")
+def _ngay_mua_ca():
+	nen._boc_rieng(_ngay_mua, ("Vagabond Settings", "Stock Settings"))()
+
+
+def _ngay_mua():
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+
+	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as H
+	from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
+	from vagabond.khung.kiem_that.thu_mua_vu_web_693 import _mon
+
+	ma, nuoc, ct = _mon("BAW1225" + frappe.generate_hash(length=6), "Bánh Thử 1225", 108000), _mon("KT1225-" + frappe.generate_hash(length=6), "Nước Thử 1225", 108000), _nen()[0]
+	ks = [frappe.get_doc({"doctype": "Customer", "customer_name": "Khách Giả 1225 %d" % i, "customer_type": "Individual"}).insert(ignore_permissions=True) for i in range(2)]
+	nen._DA_TAO.extend((k.doctype, k.name) for k in ks)
+	kh, khac = ks[0].name, ks[1].name
+
+	def hd(k, lui, mon=ma, **o):
+		d = H._hoa_don(ct, mon, 1)
+		d.customer = k
+		d.save()
+		d.submit()
+		frappe.db.set_value("Sales Invoice", d.name, dict({"posting_date": add_days(nowdate(), -lui)}, **o), update_modified=False)
+		return d.name
+
+	hd(kh, 20)
+	hd(kh, 20)
+	hd(kh, 21, nuoc)
+	hd(kh, 22, vgb_huy=1)
+	hd(kh, 23, vgb_pt_thanh_toan="Hàng tặng")
+	hd(khac, 24)
+	tra = make_sales_return(hd(kh, 0))
+	tra.flags.ignore_permissions = True
+	H._luu(tra)
+	tra.submit()
+	d = getdate(add_days(nowdate(), -20))
+	with _canh():
+		x = N.cho_trang(kh, None)["da_mua"]
+		la("một ngày", [(r["ngay"], r["thang"], r["nam"], r["banh"], r["dang_nhac"]) for r in x], [(d.day, d.month, [d.year], "Bánh Thử 1225", 0)])
+		N.them_ngay(kh, d.day, d.month, "")
+		la("bấm Nhắc: ngày đó đang nhắc, tên mặc định", (N.cho_trang(kh, None)["da_mua"][0]["dang_nhac"], _ngay(kh)), (1, [(d.day, d.month, "Ngày đáng nhớ")]))
 
 
 @ca("v1220 bench: đọc đúng danh mục thật của trang đặt bánh; cài đặt: mốc sai bị từ chối, bật gửi thật thì mô phỏng tự tắt, dòng cũ đang bật giữ một mốc cũ")

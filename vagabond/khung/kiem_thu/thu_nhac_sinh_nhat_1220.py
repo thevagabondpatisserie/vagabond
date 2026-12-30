@@ -54,6 +54,15 @@ def _goi_y():
 	la("số lạ từ trình duyệt", [T.chon_so(v, T.NGUOI) for v in ("8", 8, "9", None, "x", -1)], [8, 8, 0, 0, 0, 0])
 
 
+@ca("v1225 ngày khách thêm: chỉ nhận ngày có thật, tên dịp một dòng gọn; ngày mua gom theo ngày tháng, năm mới trước; khoá tin đọc ngược được")
+def _ngay_them():
+	la("ngày", [T.doc_ngay(*x) for x in ((29, 2), ("31", "12"), (30, 2), (31, 4), (0, 1), (1, 0), (None, 1), ("a", 1))], [(29, 2), (31, 12), None, None, None, None, None, None])
+	la("tên", [T.doc_ten_dip(x) for x in ("  Sinh nhật\n mẹ ", "", None, "<i>", "x" * 90)], ["Sinh nhật mẹ", "Ngày đáng nhớ", "Ngày đáng nhớ", "i", "x" * 40])
+	la("gom", T.gom_ngay([(D(2025, 3, 8), "A"), (D(2026, 3, 8), "B"), (D(2026, 3, 8), "C"), (D(2026, 8, 3), "D")]),
+		{(3, 8): {"nam": [2026], "banh": "D"}, (8, 3): {"nam": [2026, 2025], "banh": "B"}})
+	la("khoá", [T.tach_khoa(x) for x in ("nhac_sinh_nhat:KH:0803-14:2027", "nhac_sinh_nhat:KH:14:2027", "MP:nhac_sinh_nhat:KH:2902-0:2028", "")], [(2027, (8, 3)), (2027, None), (2028, (29, 2)), (0, None)])
+
+
 @ca("v1220 so sánh: dưới 30 khách mỗi nhóm không đưa số lãi; đủ thì tính trên số khách được nhắc")
 def _so_sanh():
 	la("chưa đủ", T.so_sanh({"khach": 40, "dat": 10, "lai": 1}, {"khach": 5, "dat": 1, "lai": 1})["lai_them"], None)

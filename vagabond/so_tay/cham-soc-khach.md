@@ -480,7 +480,7 @@ Kịch bản Báo điểm Club đang có gửi khách có từ số điểm đã
 - Gửi cho bao nhiêu khách, mức điểm nào: việc này do giám đốc quyết.
 
 ## Nhắc sinh nhật sắp tới qua Zalo
-Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, 14 7 3 ngày, mô phỏng, gợi ý bánh sinh nhật, ngừng nhắc
+Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, 14 7 3 ngày, mô phỏng, gợi ý bánh sinh nhật, ngừng nhắc, thêm ngày để nhắc, ngày kỷ niệm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -496,7 +496,9 @@ Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, 14 7 3 ngày, mô phỏ
 3. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc.
 
 **Lưu ý**
-- Tham số mẫu: ten_khach, hang, tong_diem, ngay_sinh_nhat, so_ngay_con, ngay_nhan, goi_y_banh. Nút trong mẫu dẫn tới trang Thành viên.
+- Tham số mẫu: ten_khach, ten_dip, hang, tong_diem, ngay_sinh_nhat, so_ngay_con, ngay_nhan, goi_y_banh. Nút trong mẫu dẫn tới trang Thành viên.
+- Khách tự thêm ngày cần nhắc (sinh nhật người thân, kỷ niệm) ở trang Thành viên. Trang liệt kê sẵn những ngày khách đã đặt bánh, bấm Nhắc là lưu.
+- Muốn nhắc ngày khách tự thêm qua Zalo thì mẫu phải có tham số ten_dip. Mẫu chưa có thì lời nhắc chỉ hiện ở trang Thành viên.
 - Khách xem gợi ý bánh theo số người, ngân sách ở trang Thành viên, và chọn nơi nhận nhắc ở mục Hồ sơ.
 - Một phần khách không nhận tin (NHÓM ĐỐI CHỨNG) để so hiệu quả.
 - Hôm nào khách có tin Chúc mừng kèm voucher thì không có thêm lời nhắc.
