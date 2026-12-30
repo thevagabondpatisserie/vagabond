@@ -992,7 +992,8 @@ Từ khoá: máy soạn sẵn, duyệt cả loạt, lô chi LC, thẻ Visa MB, Z
 
 Máy làm giúp:
 - Lô chi MB, hồ sơ APP: ghi nhận đã thanh toán khi giám đốc đã duyệt và có uỷ nhiệm chi. Hồ sơ chờ duyệt giữ nguyên, duyệt xong bấm lại.
-- Thẻ Visa MB, trừ quảng cáo Meta: ghi Nợ tài khoản mà mọi lần trước của đơn vị đó đã ghi, Có ngân hàng.
+- Thẻ Visa MB, trừ quảng cáo Meta: ghi Nợ tài khoản mọi lần trước của đơn vị đó, Có ngân hàng. Đơn vị mới: phần mềm ghi 6417, còn lại ghi 3311 chờ hoá đơn. Sai tài khoản thì lập bút toán tay ở khoản đó.
+- Lãi tiền gửi: Có 515.
 - Khách ghi đúng số hoá đơn, đúng số còn nợ: lập phiếu thu nháp. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ, tab Tiền đã về.
 
 Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền khách đặt trước trong 14 ngày.
@@ -1000,7 +1001,7 @@ Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền
 **Vì sao không thấy**
 | Hệ thống báo | Cách gỡ |
 |---|---|
-| Đơn vị chưa có lần ghi sổ nào | Lập bút toán một lần, lần sau máy soạn sẵn |
+| Các lần trước ghi vào nhiều tài khoản | Lập bút toán, chọn tài khoản |
 | Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
 
 ## Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng

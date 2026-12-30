@@ -2,7 +2,8 @@
 
 Cổng kế toán (H10.5). Đối chiếu dòng sao kê nguồn tới số tiền, chiều Nợ/Có và đúng tài khoản:
   - thẻ Visa MB ngoài Meta: Nợ đúng tài khoản lần ghi trước / Có tài khoản ngân hàng của dòng; phí ngoại
-    tệ vào tài khoản phí; đơn vị mới, chứng từ nghi trùng, kỳ đã khoá sổ thì KHÔNG sinh bút toán;
+    tệ vào tài khoản phí; đơn vị mới vào 3311 (phần mềm 6417); lần trước ghi hai nơi, chứng từ nghi trùng, kỳ đã khoá sổ thì KHÔNG sinh bút toán;
+  - lãi tiền gửi: Nợ ngân hàng / Có 515;
   - lô chi: đi đúng cửa lo_chi.ghi_nhan_khop, Nợ 331 đúng hoá đơn / Có ngân hàng; hồ sơ chưa duyệt không ghi;
   - hồ sơ APP: đi đúng cửa tu_ghi_nhan_app; thiếu uỷ nhiệm chi thì không soạn, không ghi;
   - khách trả theo số hoá đơn: chỉ phiếu thu NHÁP, sổ cái không có dòng nào.
@@ -53,25 +54,27 @@ def _im_thu():
 	return um.patch.object(hs, "_tu_gui_thu_bao", return_value={"gui": 0, "vi_sao": "Chặn thư trong ca kiểm"})
 
 
-@ca("v1230 bench thẻ Visa: đơn vị đã ghi sổ thì soạn Nợ đúng tài khoản lần trước / Có ngân hàng, phí vào tài khoản phí; bấm lại không ghi thêm; người chỉ có quyền lập, đơn vị mới, chứng từ nghi trùng, kỳ khoá sổ đều không sinh bút toán")
+@ca("v1230 bench thẻ Visa: đơn vị đã ghi sổ thì soạn Nợ đúng tài khoản lần trước / Có ngân hàng, phí vào tài khoản phí; bấm lại không ghi thêm; đơn vị mới vào tài khoản chờ hoá đơn; người chỉ có quyền lập, chứng từ nghi trùng, kỳ khoá sổ đều không sinh bút toán")
 def _the_visa():
 	a, b = _hai_tk()
-	cp, phi = _tk_cho(b.account), _tk_cho(b.account)
-	with _DongBo([a], [a, b]), um.patch.object(S, "_tk_phi", lambda cty: phi):
+	cp, phi, pm, cho, lai = [_tk_cho(b.account) for _x in range(5)]
+	bang = {"6417": pm, "3311": cho, "515": lai}
+	with _DongBo([a], [a, b]), um.patch.object(S, "_tk_phi", lambda cty: phi), um.patch.object(S, "_tk_so", lambda cty, so: bang.get(so, "")), \
+			um.patch.object(S, "_lich_the_tin_dung", lambda cty: [{"dv": "PHAN MEM KIEM", "tk": pm}]):
 		cu = _sao_ke(a, ra=990000, noi_dung=_the("800001", "600000000001", "ZALO KIEM 1230"))
 		moi = _sao_ke(a, ra=1000000, noi_dung=_the("800002", "600000000002", "ZALO KIEM 1230"))
 		p = _sao_ke(a, ra=11000, noi_dung=_the("800002", "600000000002", "ZALO KIEM 1230"))
 		la_ = _sao_ke(a, ra=500000, noi_dung=_the("800003", "600000000003", "DON VI MOI 1230"))
 		khac = _doi_chieu_khac([cu.name, moi.name, p.name, la_.name])
-		la("chưa có lần ghi nào: không soạn", _soan(_man(moi)), (None, 0, []))
-		_nem("duyệt khi chưa soạn được", lambda: skd.duyet_doi_tac(moi.name), "")
-		la("không sinh bút toán", _so_bt(moi, p, la_), 0)
+		la("đơn vị chưa từng ghi: chờ hoá đơn", _soan(_man(moi)), ("the", 1, [(cho, 1000000, 0), (a.account, 0, 1000000)]))
 
 		je0 = _but_toan(cp, a.account, 990000, "Chi quảng cáo KIEM THAT 1230")
 		bsk.gan(je0.name, a.account, json.dumps([{"name": cu.name, "phan_bo": 990000}]))
 		la("màn: theo tài khoản lần trước", _soan(_man(moi)), ("the", 1, [(cp, 1000000, 0), (a.account, 0, 1000000)]))
 		la("màn: phí", _soan(_man(p)), ("the", 1, [(phi, 11000, 0), (a.account, 0, 11000)]))
-		dung("đơn vị mới: nói cần ghi một lần", _man(la_)["may_soan"] == 0 and "chưa có lần ghi sổ" in _man(la_)["viec"])
+		dung("đơn vị mới: nói rõ", "chưa từng ghi sổ" in _man(la_)["may_viec"])
+		td = _sao_ke(a, ra=600000, noi_dung=_the("800006", "600000000006", "PHAN KIEM 1230"))
+		la("theo lần quẹt thẻ tín dụng cùng chữ đầu", _soan(_man(td))[2][0][0], pm)
 
 		nghi = _but_toan(cp, a.account, 1000000, "Chi quảng cáo ghi tay KIEM THAT 1230")
 		r = _man(moi)
@@ -87,19 +90,22 @@ def _the_visa():
 			_nem("kỳ đã khoá", lambda: skd.duyet_doi_tac(moi.name), "khoá sổ")
 		la("bị chặn: không ghi, dòng còn nguyên", (_so_bt(moi), _gan(moi)), (0, (1000000.0, [])))
 
-		kq = skd.duyet_loat(json.dumps([moi.name, p.name, la_.name]))
+		lt = _sao_ke(a, vao=26008, noi_dung="DDA Interest Payment.")
+		kq = skd.duyet_loat(json.dumps([moi.name, p.name, la_.name, lt.name]))
 		ket = {x["name"]: x for x in kq["rows"]}
 		for x in kq["rows"]:
 			if x.get("ma"):
 				_DA_TAO.append(("Journal Entry", x["ma"]))
-		la("cả loạt: hai khoản ghi, đơn vị mới không", [ket[g.name]["ok"] for g in (moi, p, la_)], [1, 1, 0])
-		for g, tk, t in ((moi, cp, 1000000.0), (p, phi, 11000.0)):
+		la("cả loạt ghi đủ", [ket[g.name]["ok"] for g in (moi, p, la_, lt)], [1, 1, 1, 1])
+		la("sổ cái lãi: Nợ ngân hàng, Có 515", _so_cai(ket[lt.name]["ma"]), sorted([(a.account, 26008.0, 0.0), (lai, 0.0, 26008.0)]))
+		la("dòng lãi gắn đủ", _gan(lt)[0], 0.0)
+		for g, tk, t in ((moi, cp, 1000000.0), (p, phi, 11000.0), (la_, cho, 500000.0)):
 			je = frappe.get_doc("Journal Entry", ket[g.name]["ma"])
 			la("đã ghi sổ đúng ngày sao kê", (je.docstatus, str(je.posting_date), je.cheque_no), (1, str(g.date), g.name))
 			la("sổ cái: Nợ chi phí, Có ngân hàng, đúng số", _so_cai(je.name), sorted([(tk, t, 0.0), (a.account, 0.0, t)]))
 			la("dòng sao kê gắn đủ", _gan(g), (0.0, [("Journal Entry", je.name, t)]))
 		la("bấm lại: trả bút toán cũ", skd.duyet_doi_tac(moi.name).get("da_lam_roi"), 1)
-		la("vẫn hai bút toán", _so_bt(moi, p, la_), 2)
+		la("vẫn ba bút toán", _so_bt(moi, p, la_), 3)
 
 		je2 = _but_toan(phi, a.account, 700000, "Chi quảng cáo ghi nơi khác KIEM THAT 1230")
 		g2 = _sao_ke(a, ra=700000, noi_dung=_the("800004", "600000000004", "ZALO KIEM 1230"))
@@ -107,7 +113,7 @@ def _the_visa():
 		g3 = _sao_ke(a, ra=800000, noi_dung=_the("800005", "600000000005", "ZALO KIEM 1230"))
 		dung("lần trước ghi hai tài khoản: không đoán", _man(g3)["may_soan"] == 0 and "nhiều tài khoản" in _man(g3)["viec"])
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên",
-			_doi_chieu_khac([x.name for x in (cu, moi, p, la_, g2, g3)]), khac)
+			_doi_chieu_khac([x.name for x in (cu, moi, p, la_, td, lt, g2, g3)]), khac)
 
 
 def _tk_ca():

@@ -9,7 +9,7 @@ function d(name, them) {
 var ROWS = [
   d('BT-1', { tien: 73905000, mo_ta: 'VAGABOND TT Lo LC-990101-001 2 GD 0000000001', nhom: 'lo_chi', ten_nhom: 'Lô chi MB đã trừ tiền', cach: 'lo', viec: LO, may_viec: LO }),
   d('BT-2', { tien: 1000000, mo_ta: 'RetailVISADN-800002-1000000-VND-600000000002-ZALO KIEM THU-The 000000001', nhom: 'the', ten_nhom: 'Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ)', but_toan_duoc: 1, cach: 'the',
-    viec: 'Đơn vị đã từng ghi sổ thì máy soạn sẵn; đơn vị mới thì kế toán lập bút toán một lần rồi bấm Gắn sao kê.', may_viec: 'Cùng tài khoản với mọi lần ghi sổ trước của ZALO KIEM THU.',
+    viec: 'Máy soạn sẵn bút toán: kế toán kiểm tài khoản rồi bấm Duyệt. Lập bút toán tay thì nhớ bấm Gắn sao kê.', may_viec: 'Cùng tài khoản với mọi lần ghi sổ trước của ZALO KIEM THU.',
     soan: [{ tk: '6417 - Chi phí mẫu - TV', no: 1000000, co: 0, nhan: '6417 - Chi phí mẫu' }, { tk: MB, no: 0, co: 1000000, nhan: 'MB · 0000' }] }),
   d('BT-3', { chieu: 'vao', tien: 4275000, mo_ta: 'CTY KIEM THU VAT 1234 T12 2026', nhom: 'khac', ten_nhom: 'Chưa rõ nguồn', but_toan_duoc: 1, cach: 'thu', viec: 'Kế toán xác định từng khoản.',
     may_viec: 'Khách trả đúng số còn nợ của hoá đơn SI-MAU-0001. Máy lập phiếu thu nháp; đính ảnh chuyển khoản khách gửi rồi ghi sổ.' })];

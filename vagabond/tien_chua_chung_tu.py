@@ -44,7 +44,7 @@ NHOM_RA = (
 		"Máy gom vào bút toán Meta sau cuối tháng; kế toán ghi sổ ở Đối soát chi phí Meta.",
 		re.compile(r"RETAIL.*(FACEBK|FACEBOOK)", re.I)),
 	("the", "Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ)",
-		"Đơn vị đã từng ghi sổ thì máy soạn sẵn; đơn vị mới thì kế toán lập bút toán một lần rồi bấm Gắn sao kê.",
+		"Máy soạn sẵn bút toán: kế toán kiểm tài khoản rồi bấm Duyệt. Lập bút toán tay thì nhớ bấm Gắn sao kê.",
 		re.compile(r"RETAIL\s*VISA|VISADN|MASTERCARD|\bPOS\b|POS\s*RETAIL", re.I)),
 	("thue", "Nộp thuế, phí nhà nước",
 		"Kế toán lập phiếu chi nộp thuế.",

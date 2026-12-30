@@ -15,7 +15,7 @@ from vagabond.khung.kiem_thu.nen import ca, dung, la
 LO = "VAGABOND TT Lo LC-990101-001 16 GD 0000000001"
 META = "RetailVISADN-800001-6000000-VND-600000000001-FACEBK KT0000001-The 000000001"
 ZALO = "RetailVISADN-800002-1000000-VND-600000000002-ZALO KIEM THU-The 000000001"
-POS = "POSRETAIL-800003-2000000-VND-600000000003-QUAN KIEM THU-The 000000001"
+POS = "POSRETAIL-80000003-000000XXXXXX0001-600000000003-QUAN KIEM THU M1-The 000000001"
 DON = "PANCAKE0001 4 S10001O10001T0000001 10001"
 
 
@@ -26,7 +26,7 @@ def _nhom():
 	for m in (LO, "TT Lo LC990101001 ABC", "TT LC 990101 001", "LC-990101-0012", "VGB TT QC SHOPEE"):
 		la("cùng khuôn với lo_chi: %s" % m, T.nhom_cua(m, T.NHOM_RA) == "lo_chi", bool(lo_chi.ma_lo_trong(m)))
 	la("nhóm", [T.nhom_cua(m, T.NHOM_RA) for m in (LO, META, ZALO, POS)], ["lo_chi", "meta_the", "the", "the"])
-	la("đọc đơn vị quẹt thẻ", (M.tach_mb(POS)["dv"], M.tach_mb(ZALO)["dv"]), ("QUAN KIEM THU", "ZALO KIEM THU"))
+	la("đọc đơn vị quẹt thẻ", (M.tach_mb(POS)["dv"], M.tach_mb(ZALO)["dv"]), ("QUAN KIEM THU M1", "ZALO KIEM THU"))
 
 
 @ca("v1230: tin 08:00 không bắt làm khoản chưa tới lúc: Meta tháng này, đơn đặt trước trong 14 ngày; chỉ còn khoản chưa tới lúc thì không gửi tin; sang tháng thì nhắc lại")
@@ -54,6 +54,12 @@ def _phi():
 def _lan_truoc():
 	k = ("ZALO", "chinh")
 	la("ba trường hợp", [S.tk_theo_lan_truoc(x, k) for x in ({k: {"6417"}}, {k: {"6417", "6427"}}, {}, None)], ["6417", "", "", ""])
+	h = {("PHAN MEM", "chinh"): {"6417"}, ("PHAN MEM PLUS", "chinh"): {"6417"}, ("VNPAY QUAN A", "chinh"): {"3311"}}
+	la("cùng chữ đầu thì theo; cổng thanh toán, chữ ngắn thì không", [S.tk_theo_lan_truoc(h, (x, "chinh")) for x in ("PHAN X", "VNPAY QUAN B", "CT PHAN")], ["6417", "", ""])
+	la("cùng chữ đầu mà ghi hai nơi: không đoán", S.tk_theo_lan_truoc(h | {("PHAN KHAC", "chinh"): {"6427"}}, ("PHAN X", "chinh")), "")
+	la("phí không lấy theo tiền mua", S.tk_theo_lan_truoc(h, ("PHAN X", "phi")), "")
+	la("đơn vị mới", [S.so_tk_don_vi_moi(x) for x in ("OPENAI CHATGPT SUBSCR", "GOOGLE GOOGLE ONE", "QUAN KIEM THU")], ["6417", "6417", "3311"])
+	la("lãi tiền gửi", [S.la_lai_tien_gui(x) for x in ("DDA Interest Payment.", "CHUYEN TIEN", None)], [True, False, False])
 	la("không rõ loại hay đơn vị", [S.tk_theo_lan_truoc({x: {"6417"}}, x) for x in (("ZALO", ""), ("", "chinh"))], ["", ""])
 
 
@@ -67,6 +73,7 @@ def _trung():
 	la("nhỏ hơn khoản này", f(ds(900000, tk=("6417",))), "")
 	la("quá 45 ngày", f(ds(1000000, "2026-11-06")), "")
 	la("đã gắn đủ", f(ds(0)), "")
+	la("đã gắn đủ mà khoản này chỉ vài hào lẻ", S.chung_tu_trung(ds(0), 0.4, "2026-12-22", "6417"), "")
 
 
 @ca("v1230: khách ghi số hoá đơn: phải đúng cả số hoá đơn và số còn nợ, và chỉ một hoá đơn; số 0 đứng đầu không làm lệch")

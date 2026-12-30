@@ -274,6 +274,8 @@ def _duyet_doi_tac(giao_dich):
 	r = _dong_man(g)
 	if r.get("cach") == "thu":
 		return may_soan_sao_ke.ghi_thu(g, r)
+	if r.get("cach") == "lai":
+		return may_soan_sao_ke.ghi_the(g, r)
 	if not r.get("doi_tac"):
 		frappe.throw("Máy không nhận ra đối tác của khoản này nên không soạn bút toán. Lập bút toán tay ở màn Bút toán.")
 	ten, ht = _ten_doi_tac(r["doi_tac"])

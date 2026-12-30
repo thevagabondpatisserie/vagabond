@@ -732,4 +732,5 @@
 - Nguyên văn: "Lên kế hoạch cho máy chạy hết mấy cái này đi". Anh chọn "Một lượt này, rồi xem lại": KHÔNG có lịch tự ghi sổ hằng ngày cho tới khi anh xem kết quả và chọn lại.
 - Một lượt là người có quyền ghi sổ bấm nút Duyệt sẵn có trên màn. Máy chỉ soạn khi khớp chắc; không chắc thì nói lý do, để người xem. Một nguồn `may_soan_sao_ke.py`.
 - Lô chi và hồ sơ APP đi đúng cửa cũ: phải có giám đốc duyệt và uỷ nhiệm chi. Khách trả theo số hoá đơn chỉ lập phiếu thu nháp.
+- Thẻ Visa MB ngoài Meta theo tài khoản các lần trước, kể cả lần quẹt thẻ tín dụng. Đơn vị mới: phần mềm 6417, còn lại 3311 chờ hoá đơn; lãi tiền gửi 515.
 - Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.

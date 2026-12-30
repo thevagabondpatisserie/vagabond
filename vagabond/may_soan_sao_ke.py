@@ -10,7 +10,9 @@ Bốn loại, trường `cach` của dòng:
 - "lo":    tiền ra mang mã lô chi: chạy lo_chi.ghi_nhan_khop (đủ điều kiện cũ: giám đốc duyệt, UNC).
 - "ho_so": tiền ra mang mã đúng một hồ sơ APP đã duyệt: chạy tu_ghi_nhan_app (đủ điều kiện cũ).
 - "the":   thẻ Visa MB trừ thẳng tài khoản, ngoài Meta: Nợ tài khoản mà MỌI lần ghi sổ trước của cùng
-           đơn vị đều dùng / Có tài khoản ngân hàng. Đơn vị mới, hay lần trước ghi hai nơi: không soạn.
+           đơn vị đều dùng (kể cả lần quẹt thẻ tín dụng ở chi_the_khac) / Có tài khoản ngân hàng. Lần
+           trước ghi hai nơi: không soạn. Đơn vị mới: phần mềm ghi 6417, còn lại ghi 3311 chờ hoá đơn.
+- "lai":   lãi tiền gửi ngân hàng trả: Nợ tài khoản ngân hàng / Có 515.
 - "thu":   tiền vào ghi số hoá đơn, đúng một hoá đơn bán còn nợ đúng số tiền đó: lập phiếu thu NHÁP.
            Không ghi sổ: luật 28/09/2026 đòi uỷ nhiệm chi khách gửi.
 
@@ -22,6 +24,12 @@ import re
 CACH_RIENG = ("lo", "ho_so")  # hai cách tự quản điểm lưu và lưu từng hồ sơ, không bọc thêm điểm lưu
 TY_LE_PHI = 0.1
 SO_NGAY_TRUNG = 45
+TK_PHAN_MEM, TK_CHO_HOA_DON, TK_LAI = "6417", "3311", "515"
+# Phần mềm trả bằng thẻ, cùng loại với Anthropic, Frappe Cloud đã ghi 6417.
+_RE_PHAN_MEM = re.compile(r"\b(OPENAI|GOOGLE|ANTHROPIC|FRAPPE|CANVA|FIGMA|ADOBE|MICROSOFT|CLOUDFLARE|GITHUB)\b", re.I)
+_RE_LAI = re.compile(r"\bINTEREST\s*PAYMENT\b|\bLAI\s*TIEN\s*GUI\b", re.I)
+# Chữ đầu là cổng thanh toán hay chữ chung thì không nói lên đơn vị nào.
+CHU_DAU_CHUNG = ("CONG", "VNPAY", "PAYOO", "MOMO", "ZALOPAY", "SHOPEEPAY", "NGAN", "SIEU")
 
 
 # ------------------------------------------------------------ phần thuần
@@ -62,8 +70,29 @@ def tk_theo_lan_truoc(lich, khoa):
 	"""Tài khoản mà MỌI lần ghi sổ trước của khoá này đều dùng, "" khi chưa có hay ghi nhiều nơi. THUẦN.
 
 	lich: {(đơn vị, loại): set(tài khoản)}."""
-	co = (lich or {}).get(khoa) or set()
+	co = cac_tk_lan_truoc(lich, khoa)
 	return next(iter(co)) if khoa[0] and khoa[1] and len(co) == 1 else ""
+
+
+def cac_tk_lan_truoc(lich, khoa):
+	"""Mọi tài khoản đã dùng cho đơn vị này. Không có đúng tên thì lấy đơn vị cùng chữ đầu ("ANTHROPIC" và
+	"ANTHROPIC CLAUDE SUB"), như gợi ý của chi_the_khac. THUẦN."""
+	lich, (dv, loai) = lich or {}, khoa
+	if lich.get(khoa):
+		return set(lich[khoa])
+	dau = dv.split(" ")[0]
+	if len(dau) < 4 or dau in CHU_DAU_CHUNG:
+		return set()
+	return {tk for (d, l), ds in lich.items() if l == loai and d.split(" ")[0] == dau for tk in ds}
+
+
+def so_tk_don_vi_moi(dv):
+	"""Số tài khoản cho đơn vị chưa từng ghi sổ, theo cách kế toán đã ghi thẻ tín dụng. THUẦN."""
+	return TK_PHAN_MEM if _RE_PHAN_MEM.search(str(dv or "")) else TK_CHO_HOA_DON
+
+
+def la_lai_tien_gui(mo_ta):
+	return bool(_RE_LAI.search(str(mo_ta or "")))
 
 
 def chung_tu_trung(ds, tien, ngay, tk_chi):
@@ -161,18 +190,39 @@ def _so_the(cty):
 			join `tabJournal Entry Account` a on a.parent = j.name and a.debit_in_account_currency > 0
 			where p.payment_document = 'Journal Entry' and p.parent in %s""", (tuple(loai),), as_dict=True):
 			lich.setdefault(loai[r.parent], set()).add(r.account)
+		# Cùng đơn vị quẹt bằng thẻ tín dụng công ty: kế toán đã chọn tài khoản ở Đối soát (chi_the_khac).
+		for d in _lich_the_tin_dung(cty):
+			lich.setdefault((ten_don_vi(d["dv"]), "chinh"), set()).add(d["tk"])
 	return {"loai": loai, "lich": lich}
 
 
-def _tk_phi(cty):
-	"""Tài khoản phí ngân hàng của thẻ, cùng nguồn với bút toán Chi phí Meta. Chưa dùng được thì rỗng."""
+def _lich_the_tin_dung(cty):
+	from vagabond import chi_the_khac as CK
+
+	return CK._lich_tk(cty) if _tk_so(cty, _so_tk_the()) else []
+
+
+def _so_tk_the():
+	from vagabond import chi_phi_meta as M
+
+	return M.TK_THE
+
+
+def _tk_so(cty, so):
+	"""Tài khoản theo số, cùng phép chọn với bút toán Chi phí Meta. Chưa dùng được thì rỗng."""
 	from vagabond import chi_phi_meta as M
 
 	try:
-		return M._tk(cty, M.TK_PHI)
-	except Exception:
+		return M._tk(cty, so)
+	except frappe.ValidationError:
 		frappe.clear_messages()
 		return ""
+
+
+def _tk_phi(cty):
+	from vagabond import chi_phi_meta as M
+
+	return _tk_so(cty, M.TK_PHI)
 
 
 def _chua_gan(tk):
@@ -222,13 +272,18 @@ def _soan_the(r, cty, cho):
 	if not khoa or not r.get("tk"):
 		return
 	tk = tk_theo_lan_truoc(so["lich"], khoa)
-	if not tk and khoa[1] == "phi" and not so["lich"].get(khoa):
+	co = cac_tk_lan_truoc(so["lich"], khoa)
+	moi = not tk and not co and khoa[1] == "chinh"
+	if not tk and khoa[1] == "phi" and not co:
 		tk = _nho(cho, ("tk_phi", cty), lambda: _tk_phi(cty))
+	if moi:
+		so_tk = so_tk_don_vi_moi(khoa[0])
+		tk = _nho(cho, ("tk_so", cty, so_tk), lambda: _tk_so(cty, so_tk))
 	if not khoa[1]:
 		r["viec"] = "Hai dòng cùng mã giao dịch thẻ, chưa rõ dòng này là phí hay lần mua thứ hai. Kế toán lập bút toán."
 		return
 	if not tk:
-		r["viec"] = ("Các lần trước của %s ghi vào nhiều tài khoản. Kế toán chọn tài khoản, lập bút toán." if so["lich"].get(khoa)
+		r["viec"] = ("Các lần trước của %s ghi vào nhiều tài khoản. Kế toán chọn tài khoản, lập bút toán." if co
 			else "%s chưa có lần ghi sổ nào để máy theo. Kế toán lập bút toán một lần, lần sau máy soạn sẵn.") % (khoa[0] or "Đơn vị này")
 		return
 	if not _tk_chi_duoc(cty, tk):
@@ -245,7 +300,10 @@ def _soan_the(r, cty, cho):
 	r.update(cach="the", may_soan=1, soan=[
 		{"tk": tk, "no": t, "co": 0, "nhan": bt.nhan_tk(a.get("account_number"), a.get("account_name")) or tk},
 		{"tk": r["tk"], "no": 0, "co": t, "nhan": r["nhan_ngan_hang"]}],
-		may_viec="Phí ngân hàng của giao dịch thẻ %s." % khoa[0] if khoa[1] == "phi" else "Cùng tài khoản với mọi lần ghi sổ trước của %s." % khoa[0])
+		may_viec="Phí ngân hàng của giao dịch thẻ %s." % khoa[0] if khoa[1] == "phi"
+		else ("%s chưa từng ghi sổ: %s." % (khoa[0], "phần mềm, ghi như Anthropic" if so_tk_don_vi_moi(khoa[0]) == TK_PHAN_MEM
+			else "ghi chờ hoá đơn; có hoá đơn thì kế toán cấn sau")) if moi
+		else "Cùng tài khoản với mọi lần ghi sổ trước của %s." % khoa[0])
 
 
 def _soan_lo(r, cho):
@@ -296,6 +354,15 @@ def _soan_ho_so(r, cho):
 	r.update(cach="ho_so", may_soan=1, ho_so=khop[0], may_viec="Hồ sơ %s đã duyệt, có uỷ nhiệm chi, đúng số tiền." % khop[0])
 
 
+def _soan_lai(r, cty, cho):
+	tk = _nho(cho, ("tk_so", cty, TK_LAI), lambda: _tk_so(cty, TK_LAI))
+	if not tk or not r.get("tk"):
+		return
+	t = round(flt(r["tien"]))
+	r.update(cach="lai", may_soan=1, may_viec="Lãi tiền gửi ngân hàng trả.", soan=[
+		{"tk": r["tk"], "no": t, "co": 0, "nhan": r["nhan_ngan_hang"]}, {"tk": tk, "no": 0, "co": t, "nhan": tk}])
+
+
 def _soan_thu(r, cty, ref):
 	so = so_hoa_don_trong(r["mo_ta"])
 	if not so:
@@ -326,6 +393,8 @@ def bo_sung(r, cty, cho, ref=""):
 			_soan_the(r, cty, cho)
 		elif r["nhom"] == "ncc":
 			_soan_ho_so(r, cho)
+	elif r["nhom"] == "khac" and la_lai_tien_gui(r["mo_ta"]):
+		_soan_lai(r, cty, cho)
 	elif r["nhom"] == "khac":
 		_soan_thu(r, cty, ref)
 	return r
@@ -369,25 +438,26 @@ def ghi_thu(g, r):
 
 
 def ghi_the(g, r):
-	"""Bút toán chi thẻ Visa trừ thẳng tài khoản. Gọi sau khoá dòng, trong điểm lưu của lượt."""
+	"""Bút toán hai dòng máy soạn: chi thẻ Visa trừ thẳng tài khoản, lãi tiền gửi. Gọi sau khoá dòng, trong điểm lưu của lượt."""
 	import json
 
 	from vagabond import but_toan_nhap as BN
 	from vagabond import but_toan_sao_ke as bsk
 
 	BN.chan_khoa_so(g.date)
+	loai = "Lãi tiền gửi" if r["cach"] == "lai" else "Chi bằng thẻ Visa trừ thẳng tài khoản"
 	cty = frappe.db.get_value("Account", r["tk"], "company")
 	cc = frappe.db.get_value("Company", cty, "cost_center")
 	je = frappe.get_doc({
 		"doctype": "Journal Entry", "voucher_type": "Journal Entry", "company": cty, "posting_date": g.date,
 		"cheque_no": g.name, "cheque_date": g.date,
-		"user_remark": ("Chi bằng thẻ Visa trừ thẳng tài khoản, sao kê ngày %s. %s %s" % (g.date, r["may_viec"], (g.description or "").strip()))[:500],
+		"user_remark": ("%s, sao kê ngày %s. %s %s" % (loai, g.date, r["may_viec"], (g.description or "").strip()))[:500],
 		"accounts": [{"account": x["tk"], "debit_in_account_currency": flt(x["no"]), "credit_in_account_currency": flt(x["co"]),
 			"cost_center": cc} for x in r["soan"]],
 	})
 	je.flags.ignore_permissions = True
 	je.insert(ignore_permissions=True)
 	je.submit()
-	bsk.gan(je.name, r["tk"], json.dumps([{"name": g.name, "phan_bo": flt(r["soan"][0]["no"])}]))
-	je.add_comment("Comment", "Máy soạn từ dòng sao kê %s (chi thẻ Visa), kế toán duyệt và ghi sổ. %s" % (g.name, r["may_viec"]))
+	bsk.gan(je.name, r["tk"], json.dumps([{"name": g.name, "phan_bo": flt(r["soan"][0]["no"] or r["soan"][0]["co"])}]))
+	je.add_comment("Comment", "Máy soạn từ dòng sao kê %s (%s), kế toán duyệt và ghi sổ. %s" % (g.name, loai.lower(), r["may_viec"]))
 	return {"ok": 1, "ma": je.name, "loi_nhan": "Đã ghi sổ bút toán %s và gắn dòng sao kê." % je.name}
