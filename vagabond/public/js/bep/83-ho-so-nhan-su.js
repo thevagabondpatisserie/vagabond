@@ -160,7 +160,7 @@ function ppLichSuHtml(ds, mo) {
   if (!cu.length) return '';
   return '<div class="card" data-pplichsu="1" style="padding:4px 16px"><div role="button" tabindex="0" data-phim="1" data-ppls="' + (mo ? 0 : 10) + '" aria-expanded="' + (mo ? 'true' : 'false') + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
     '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Phiếu phạt đã xem, đã huỷ</div><div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + cu.length + ' phiếu. ' + (mo ? 'Chạm để thu gọn' : 'Chạm để xem lại hoặc gửi ý kiến') + '</div></div>' +
-    '<span aria-hidden="true" style="color:var(--ui-text-3,#98a2b3);font-size:20px">' + (mo ? '⌃' : '›') + '</span></div>' +
+    '<span aria-hidden="true" style="color:var(--ui-text-3,#98a2b3);font-size:20px' + (mo ? ';transform:rotate(90deg)' : '') + '">›</span></div>' +
     (mo ? cu.slice(0, mo).map(ppCuaToiDong).join('') + (con > 0 ? '<button type="button" class="btn gh" data-ppls="' + (mo + 10) + '" style="margin:4px 0 12px;min-height:44px">Xem thêm, còn ' + con + ' phiếu</button>' : '') : '') + '</div>';
 }
 /* Trả true khi cú bấm thuộc thẻ này. */
