@@ -261,7 +261,9 @@ def ghi_vao(kb, viec, canh, gia_tri, thay=None):
 			if canh not in them:
 				return "Cảnh này vừa được đổi. Mở lại brief để xem bản mới."
 			if chu:
-				them[canh]["hinh"] = chu
+				x = them[canh]
+				# Đổi hình là phải quay lại, như giu_phan_quay làm với cảnh người giao.
+				x["hinh"], x["xong"] = chu, int(x["xong"] and x["hinh"] == chu)
 			else:
 				kb["canh_them"].remove(them[canh])
 		elif not chu:

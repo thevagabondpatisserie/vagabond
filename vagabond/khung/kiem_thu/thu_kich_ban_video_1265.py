@@ -89,6 +89,13 @@ def _ghi():
 	la("cảnh mới còn nguyên", [(x["hinh"], x["xong"]) for x in hai["canh_them"]], [("Cảnh mới", 0)])
 	dung("cảnh vừa đổi hình thì máy cũ không đánh dấu được", "vừa được đổi" in K.ghi_vao(hai, "xong", "a1", 1, "Hình cũ") and not hai["canh"][0]["xong"])
 	la("đúng hình đang thấy thì đánh dấu", (K.ghi_vao(hai, "xong", "a1", 1, "Dao cắt bánh"), hai["canh"][0]["xong"]), ("", 1))
+	# Codex #1311: cảnh tự thêm đã quay mà đổi sang nội dung khác thì phải quay lại, lưu y nguyên thì giữ dấu.
+	moi = hai["canh_them"][0]
+	K.ghi_vao(hai, "xong_them", moi["id"], 1, "Cảnh mới")
+	K.ghi_vao(hai, "them", moi["id"], " Cảnh mới ")
+	la("lưu y nguyên giữ dấu", (moi["hinh"], moi["xong"]), ("Cảnh mới", 1))
+	K.ghi_vao(hai, "them", moi["id"], "Mở lò lấy bánh")
+	la("đổi hình cảnh thêm thì bỏ dấu đã quay", (moi["hinh"], moi["xong"]), ("Mở lò lấy bánh", 0))
 	la("tóm góc", K.tom_goc(K.day_du(_kb())), "")
 	K.ghi_vao(kb, "goc", "a2", "từ trên")
 	dung("tóm góc nói cảnh mấy", K.tom_goc(kb).startswith("Cảnh 2: từ trên; Thêm: Cảnh 0"))
