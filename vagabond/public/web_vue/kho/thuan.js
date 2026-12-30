@@ -191,6 +191,7 @@ export function docNguonDen(tho, bayGioMs) {
   const ra = {};
   ['s', 'g', 'f'].forEach(k => { if (d[k] === 1 || d[k] === '1' || d[k] === true) ra[k] = 1; });
   ['us', 'um', 'uc', 'r'].forEach(k => { const v = String(d[k] || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, k === 'r' ? 80 : 60); if (v) ra[k] = v; });
+  if (/^[ftg]\d{6,14}$/.test(String(d.b || ''))) ra.b = String(d.b);
   return ra;
 }
 

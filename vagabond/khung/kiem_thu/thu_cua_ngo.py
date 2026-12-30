@@ -1091,6 +1091,7 @@ CUA_NGO = {
 	# v836: cửa đọc tóm tắt đã làm sạch cho GitHub Actions (tài khoản máy, vai Giám sát máy).
 	"giam_sat_may.py": ["bao_cao"],
 	# v818 (#760 nền + M01 + M02): màn Hôm nay; đổi chế độ, dừng khẩn chỉ giám đốc.
+	"binh_luan.py": ["danh_sach", "dem", "xem", "soan", "luu_nhap", "gui", "khong_can", "dat_muc"],
 	"danh_gia_google.py": ["danh_sach", "dem", "xem", "doc_lai", "soan", "luu_nhap", "gui", "dat_tu_gui"],
 	"co_hoi.py": ["hom_nay", "xu_ly", "bo_qua", "dat_che_do", "dung_khan"],
 	"grab_lai.py": ["lai_grab"],
@@ -1102,6 +1103,8 @@ CUA_NGO = {
 	"zalo_gd.py": ["cho_man", "luu", "thu", "gui", "bo_qua", "doc_lai"],
 	# v1222 tin hẹn: them, tinh_trang cho vai soạn; còn lại chỉ chủ số Zalo.
 	"zalo_gd_hen.py": ["them", "tinh_trang", "cau_hoi", "tra_loi", "khung", "luu_nhan_vien", "duyet", "bo"],
+	# v1251 đưa hình designer nộp cho giám đốc duyệt trong chat: chỉ vai duyet_hinh_chat.VAI_DUA.
+	"duyet_hinh_chat.py": ["cho_xem", "hinh", "da_gui", "tra_loi"],
 	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
 	"suc_khoe.py": ["da_xem"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.

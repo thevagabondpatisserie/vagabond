@@ -1,4 +1,4 @@
-"""v1256 (anh Việt chọn 30/12/2026 "40% giá trước thuế"): đặt sẵn mức giá vốn tối đa trên giá sỉ
+"""v1257 (anh Việt chọn 30/12/2026 "40% giá trước thuế"): đặt sẵn mức giá vốn tối đa trên giá sỉ
 để màn Giá hợp đồng sỉ ghi được Nên duyệt ngay sau khi cập nhật.
 
 Chỉ đặt khi ô chưa có số; giám đốc đã tự đặt số khác thì giữ. Đọc tabSingles bằng SQL, không
@@ -19,5 +19,5 @@ def execute():
 		return 1
 	except Exception:
 		# Bản vá hỏng không được chặn cả lần migrate.
-		frappe.log_error(frappe.get_traceback(), "patches: v1256 đặt mức giá vốn tối đa trên giá sỉ")
+		frappe.log_error(frappe.get_traceback(), "patches: v1257 đặt mức giá vốn tối đa trên giá sỉ")
 		return 0

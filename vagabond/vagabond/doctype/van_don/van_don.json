@@ -40,6 +40,9 @@
   "xn_loi",
   "xn_kenh",
   "sdt_dat",
+  "tg_tt",
+  "tg_luc",
+  "tg_loi",
   "sec_giao",
   "anh_kiem_hop",
   "kiem_hop_luc",
@@ -323,6 +326,28 @@
    "fieldname": "sdt_dat",
    "fieldtype": "Data",
    "label": "Số điện thoại người đặt theo đơn gốc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_tt",
+   "fieldtype": "Select",
+   "label": "Tin Zalo dự phòng khi khung chat không gửi được",
+   "options": "\nDang gui\nDa gui\nLoi\nBo qua\nChua ro",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi tin Zalo dự phòng lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_loi",
+   "fieldtype": "Small Text",
+   "label": "Lý do của tin Zalo dự phòng",
    "read_only": 1,
    "no_copy": 1
   },
@@ -670,7 +695,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 00:30:00.000000",
+ "modified": "2026-12-30 14:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

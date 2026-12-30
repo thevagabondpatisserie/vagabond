@@ -236,7 +236,7 @@ def _thuan_cta():
 	la("dòng tự gõ đúng như CTA thì không lặp", x.gan_chan_bai("Thân\nA", [], ["A"]), "Thân\nA")
 	la("câu vẫn tích giữ nguyên chỗ người soạn đã đặt", x.gan_chan_bai("Mở\nA\nThân", ["A"], ["A", "B"]), "Mở\nA\nThân\n\nB")
 	la("AI: gắn chân bài từng kênh", x.gan_chan_ai({"fb": {"chu": "F"}, "th": {"chu": "T\n\nA"}}, "A"),
-		{"fb": {"chu": "F\n\nA"}, "th": {"chu": "T\n\nA"}})
+		{"fb": {"chu": "F\n\nA"}, "th": {"chu": "T"}})  # v1250: Threads không mang chân bài
 
 
 @ca("v666 AI soạn: câu gửi có chủ đề, chân bài (chừa chỗ) và yêu cầu cách viết bọc thẻ; lời dặn có giọng văn Vagabond sau luật của app, cấm bịa trích dẫn")
@@ -260,15 +260,15 @@ def _luu6():
 	doc = t4._Bai(chan_bai="", kenh_chon="fb,ig,th")
 	doc.kenh = [t4._Dong(ma_kenh="fb", chu="Bánh fb", trang_thai=x.K_CHUA)]
 	ra, n = _chay6(doc, x.luu, ma=doc.name, ban_luu=3, thay=json.dumps({"chan_bai": ["A", "B"], "the_bai": "#X, y", "chu_de": "CD-001"}))
-	la("chữ ba kênh có chân bài", [(r.ma_kenh, r.chu) for r in doc.kenh], [("fb", "Bánh fb\n\nA\nB"), ("ig", "A\nB"), ("th", "A\nB")])
+	la("chữ ba kênh có chân bài", [(r.ma_kenh, r.chu) for r in doc.kenh], [("fb", "Bánh fb\n\nA\nB"), ("ig", "A\nB"), ("th", "")])  # v1250: Threads không mang chân bài
 	la("lưu chân bài, thẻ, chủ đề", (doc.chan_bai, doc.the_bai, doc.chu_de), ("A\nB", "#x #y", "CD-001"))
 	la("màn nhận", (ra["bai"]["chan_bai"], ra["bai"]["the"], ra["bai"]["chu_de"]["ma"]), (["A", "B"], ["x", "y"], "CD-001"))
 	_chay6(doc, x.luu, ma=doc.name, ban_luu=4, thay=json.dumps({"chan_bai": ["B"]}))
-	la("bỏ tích A: gỡ A ở mọi kênh", [r.chu for r in doc.kenh], ["Bánh fb\n\nB", "B", "B"])
+	la("bỏ tích A: gỡ A ở mọi kênh", [r.chu for r in doc.kenh], ["Bánh fb\n\nB", "B", ""])
 	doc2 = t4._Bai(chan_bai="B", kenh_chon="fb")
 	doc2.kenh = [t4._Dong(ma_kenh="fb", chu="F\n\nB", trang_thai=x.K_CHUA)]
 	_chay6(doc2, x.luu, ma=doc2.name, ban_luu=3, thay=json.dumps({"kenh_chon": ["fb", "th"]}))
-	la("thêm kênh chưa có chữ: điền sẵn chân bài", [(r.ma_kenh, r.chu) for r in doc2.kenh], [("fb", "F\n\nB"), ("th", "B")])
+	la("thêm kênh chưa có chữ: điền sẵn chân bài", [(r.ma_kenh, r.chu) for r in doc2.kenh], [("fb", "F\n\nB"), ("th", "")])
 	nem("chủ đề không có thật", lambda: _chay6(t4._Bai(), x.luu, ma="BD", ban_luu=3, thay=json.dumps({"chu_de": "CD-999"})), Exception)
 
 

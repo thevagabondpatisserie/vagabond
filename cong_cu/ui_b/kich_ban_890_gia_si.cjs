@@ -67,7 +67,7 @@ module.exports = [
     await t.waitForSelector('[data-bsikh="SI00012"]'); await t.click('[data-bsikh="SI00012"]'); await t.waitForSelector('[data-bsibac]');
     await t.click('[data-bsigiamon="BANU00003"]'); await t.waitForSelector('#bsiSoHd'); await t.waitForTimeout(300); } },
   { ten: 'v890-5-gia-hd-cho-duyet', cho: '.gwrap', du_lieu: DU, mo: function (t) { return moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); } },
-  { ten: 'v1256-1-tra-lai-dien-san', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
+  { ten: 'v1257-1-tra-lai-dien-san', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
     await moThe(t, 'KT', 'GHDSI', '[data-ghdok]'); await t.waitForFunction(function () { return document.querySelector('[data-ghddg]').textContent.indexOf('Cần xem') >= 0; });
     await t.click('[data-ghdtra="GHD-0001"]'); await t.waitForSelector('.sh textarea'); await t.waitForTimeout(300); } },
   { ten: 'v899-1-mon-da-ngung', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
