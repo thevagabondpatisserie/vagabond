@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1266
+- Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Việc Kế toán / Thu mua: Với hoá đơn từ 01/01/2027 không lập bút toán chuyển từ 131 sang tài khoản đối tác. Tiền đối tác về vẫn ghi Có 1311 tới 1317 như đang làm. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+
 ## v1262
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Quà 0 đ kèm đơn mua, như khăn hộp Tết, ghi giá mua vào giá vốn 632. Đơn Hàng tặng không kèm mua vẫn vào chi phí biếu tặng. | Quà tặng kèm đơn trên hoá đơn và sổ kho

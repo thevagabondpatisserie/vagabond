@@ -345,6 +345,15 @@ def doi_chieu(ten):
           and si.custom_nguon=%s
           and ple.posting_date <= %s''',
         (d.company,d.khach_hang,d.san,d.den_ngay),as_dict=True)
+    # v1266: hoá đơn ghi thẳng phải thu đối tác không có dòng sổ công nợ khách, đọc hai ô trên hoá đơn.
+    dong += frappe.db.sql('''select si.posting_date, 'Sales Invoice' as voucher_type, si.name as voucher_no,
+        greatest(si.vgb_tien_doi_tac,0) as debit, greatest(-si.vgb_tien_doi_tac,0) as credit,
+        si.vgb_quay, ifnull(nullif(si.return_against,''),si.name) as hoa_don, si.vgb_huy as huy_mem,
+        si.is_return, null as phieu_bu
+        from `tabSales Invoice` si
+        where si.docstatus=1 and si.company=%s and si.customer=%s and si.custom_nguon=%s
+          and si.vgb_tien_doi_tac!=0 and si.posting_date <= %s''',
+        (d.company,d.khach_hang,d.san,d.den_ngay),as_dict=True)
     from vagabond.diem_ban import ma_theo_quay
     dong = [x for x in dong if ma_theo_quay(x.vgb_quay) == d.diem_ban]
     dau = gross = nhan = phi = khac = huy_mem = Decimal(0)
@@ -368,7 +377,8 @@ def doi_chieu(ten):
     kq = ket_qua(dau,gross,nhan,phi)
     kq.update(dau_ky=float(dau),doanh_thu=float(gross),da_nhan=float(nhan),phi_da_bu=float(phi),
         dieu_chinh=float(khac),du_cuoi=float(tien(kq['du'])+khac),du_huy_mem=float(huy_mem),dong=dong,
-        ghi_chu='Số đã phân bổ vào hoá đơn của sàn/điểm bán. Trả hàng, thu trực tiếp trên hóa đơn và xóa nợ nằm ở Điều chỉnh khác. Khoản thu chưa phân bổ cần đối chiếu riêng với Merchant và ngân hàng.')
+        ghi_chu='Số đã phân bổ vào hoá đơn của sàn/điểm bán. Trả hàng, thu trực tiếp trên hóa đơn và xóa nợ nằm ở Điều chỉnh khác. Khoản thu chưa phân bổ cần đối chiếu riêng với Merchant và ngân hàng. '
+            'Hoá đơn từ 01/01/2027 ghi thẳng phải thu đối tác: tiền về và phí của các tờ đó xem ở sổ cái tài khoản đối tác.')
     if khac or huy_mem:
         kq['trang_thai']='Cần kiểm tra điều chỉnh'
     return kq

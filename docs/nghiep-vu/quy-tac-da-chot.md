@@ -826,3 +826,9 @@
 - So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.
 - Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
 - Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1257` (khung và bench).
+
+## Hoá đơn bán từ 01/01/2027: 5112, 5113 và phải thu theo kênh (anh Việt chọn 30/12/2026 "Cố cả hai trước 1/1", v1266)
+- Kế toán trưởng trả lời 30/12/2026: bánh tự làm 5112, tiệc và dịch vụ 5113; hoá đơn ghi thẳng 1311 tới 1317 theo kênh. Phần xếp đồ uống, combo vào 5112, phí giao và workshop vào 5113, nến và thiệp vào 5111 là suy luận của người làm, đổi được ở Món hoặc Nhóm hàng.
+- Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
+- Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
+- Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).

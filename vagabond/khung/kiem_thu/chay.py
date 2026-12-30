@@ -626,7 +626,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v740 khoản OnePay trả thẻ trên web (mã DW...) cho Chuyển lại tiền dư và Đối soát (Loan Anh 08/12).
 	thu_tien_du_don_web_740,
 	# v673 (chị Dung 18/11/2026): chọn tiền về khi trùng số tiền; cấn trừ hoá đơn phí đối tác theo đối soát.
-	thu_chon_tien_ve_673, thu_can_tru_phi_673,
+	thu_chon_tien_ve_673, thu_can_tru_phi_673, thu_hach_toan_ban_1266,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
 	# v888 tin Zalo Nhắc sinh nhật sắp tới, không voucher, chạy riêng tin chúc mừng (anh Việt 17/12/2026).
