@@ -156,6 +156,15 @@ def xet_tang_ca(r, xin, da_ngay, thang, cd, bay_gio=None):
 	return viec, p, cau
 
 
+def da_duyet_cung_ca(lich, loai, cot=("name",)):
+	"""Đơn đi muộn, về sớm ĐÃ duyệt của đúng ca, đúng loại, mới nhất trước. Đọc có khoá để thấy cả lượt bấm trước vừa ghi xong."""
+	from vagabond import yeu_cau_ns as yc
+	if loai not in MUON_SOM or not lich:
+		return []
+	return frappe.db.sql("select " + ", ".join(cot) + " from `tab" + yc.DT + "` where lich_ca=%s and loai=%s and trang_thai=%s order by creation desc for update",
+		(lich["name"], loai, yc.DA_DUYET), as_dict=True)
+
+
 def xet_muon_som(hs, loai, lich, so_phut, cd, bay_gio):
 	"""Quyết đơn đi muộn, về sớm SAU khi đã khoá người. Đọc có khoá để thấy đơn lượt bấm trước vừa ghi."""
 	from vagabond import tang_ca
@@ -165,6 +174,8 @@ def xet_muon_som(hs, loai, lich, so_phut, cd, bay_gio):
 	lan = len(frappe.db.sql("select name from `tab" + yc.DT + "` where nhan_vien=%s and loai in %s and trang_thai not in %s and ngay between %s and %s for update",
 		(hs.nhan_vien, MUON_SOM, (yc.DA_HUY, yc.TU_CHOI), cc.dau_thang(lich.ngay), cc.cuoi_thang(lich.ngay))))
 	viec, cau = quyet_muon_som(lich, so_phut, lan, bay_gio, cd)
+	if viec == DUYET and da_duyet_cung_ca(lich, loai):
+		return NGUOI, "Ca này đã có một đơn được duyệt với số phút khác."
 	if viec == DUYET and da_bi_nguoi_tu_choi(_da_tu_choi(lich.name, loai)):
 		return NGUOI, ""
 	return viec, cau

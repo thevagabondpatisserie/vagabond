@@ -83,6 +83,34 @@ def _muon():
 	la("mọi nhánh", [k(), k(lan=1), k(lan=2), k(p=45), k(bg="06:00"), k(may_muon_lan=0), k(may_muon_phut=0)], [md.DUYET, md.DUYET] + [md.NGUOI] * 5)
 
 
+@ca("v1234 bấm Gửi đi muộn, về sớm hai lần (Codex #1264): cùng ca, cùng số phút thì trả lại đơn đã duyệt, không đẻ đơn thứ hai; khác số phút thì về người")
+def _gui_lai():
+	from unittest import mock
+
+	class D(dict):
+		__getattr__ = dict.get
+	from vagabond import yeu_cau_ns as yc
+	l = D(_r("A", "06:00", "14:30", None, None), nhan_vien="NV")
+	cu = [D(name="D1", so_phut=15, loai="di_muon", trang_thai=yc.DA_DUYET)]
+	moc = mock.Mock()
+	moc.db.get_value.return_value, moc.db.exists.return_value, moc.db.sql.return_value = l, None, cu
+
+	def nem(cau, *_a):
+		raise ValueError(cau)
+	moc.throw.side_effect = nem
+	with mock.patch.object(yc, "frappe", moc), mock.patch.object(md, "frappe", moc), mock.patch.object(yc.cc, "_cd", lambda: CD), mock.patch.object(yc, "_dong", lambda r, *a: r["name"]), \
+			mock.patch.object(yc, "_so_lan_thang", lambda *a: 0), mock.patch.object(yc, "kiem_gui", lambda *a, **k: "đi tiếp"):
+		def gui(loai, p):
+			try:
+				return yc._gui(D(nhan_vien="NV"), loai, {"lich_ca": "A", "so_phut": p}, NG + " 05:00:00")
+			except ValueError as e:
+				return str(e)
+		la("gửi lại, đổi số phút, loại khác", (gui("di_muon", 15), gui("di_muon", "15"), gui("di_muon", 20), gui("nghi", 15)), ("D1", "D1", "đi tiếp", "đi tiếp"))
+	with mock.patch.object(md, "frappe", moc), mock.patch("vagabond.tang_ca._ky_khoa", lambda n: False):
+		moc.db.sql.side_effect = lambda q, *a, **k: cu if "order by creation" in q else []
+		la("máy không duyệt đè đơn đã duyệt", md.xet_muon_som(D(nhan_vien="NV"), "di_muon", l, 20, cc.lay_cai_dat({}), NG + " 05:00:00")[0], md.NGUOI)
+
+
 @ca("v1234 đơn máy duyệt thì người từ chối lại được, đơn người duyệt thì không; người đã từ chối thì máy không duyệt đè; mức cài đặt giữ số 0 và chặn trong khoảng")
 def _dao():
 	may = {"loai": "tang_ca", "thong_tin": md.DAU_DUYET + "x"}
@@ -96,7 +124,8 @@ def _dao():
 @ca("v1234 đổi điện thoại: chỉ hoãn nhắc người duyệt trong 30 phút chờ máy cũ; máy đã nhường bấm lại thì gửi duyệt như máy mới, không tự đăng ký, không kẹt ở câu từ chối")
 def _doi_may():
 	from vagabond import doi_may as dm
-	r = lambda **o: dict({"loai": "thiet_bi", "thong_tin": dm.CHO_MAY_CU, "creation": NG + " 09:00:00"}, **o)
+	from vagabond import nhac_duyet_ns as nd
+	r = lambda **o: {k: v for k, v in dict({"loai": "thiet_bi", "thong_tin": dm.CHO_MAY_CU, "creation": NG + " 09:00:00"}, **o).items() if k in nd.COT}     # đúng các cột việc nhắc đọc
 	la("hoãn", [dm.dang_cho(r(**o), NG + " " + g) for o, g in (({}, "09:29:59"), ({}, "09:30:00"), ({"thong_tin": ""}, "09:05:00"), ({"thong_tin": dm.KHONG_PHAI}, "09:05:00"), ({"loai": "xac_nhan"}, "09:05:00"))],
 		[True, False, False, False, False])
 	cu, moi = cc.ma_thiet_bi("c" * 24), cc.ma_thiet_bi("m" * 24)

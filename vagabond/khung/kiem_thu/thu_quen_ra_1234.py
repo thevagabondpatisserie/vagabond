@@ -35,6 +35,8 @@ def _hoi():
 	la("đã sửa giờ, lần ra trước đó", (h([_r(sua_ra="%s 14:30:00" % NG)]), h([_r(ra_truoc="%s 14:00:00" % NG)])), (False, False))
 	b = lambda **o: _r("B", vao="15:00", ra="21:00", **o)
 	la("ca kia có công; đang làm; chưa tới", (h([_r(), b(bam_vao="14:58", bam_ra="21:01")]), h([_r(), b(bam_vao="14:58")], bg="%s 20:00:00" % NG), h([_r(bam_vao="02:00", vao="02:00", ra="05:00"), b(bam_vao=None)], bg="%s 14:00:00" % NG)), (False, False, False))
+	la("ca kia vào trễ mà đang làm (nhãn Đi muộn), ca kia xong mà đi muộn", (h([_r(), b(bam_vao="15:20")], bg="%s 16:00:00" % NG), h([_r(), b(bam_vao="15:20", bam_ra="21:01")])), (False, False))
+	la("ca kia vào trễ rồi cũng quên ra: vẫn hỏi", h([_r(), b(bam_vao="15:20")]), True)
 	la("cả hai cùng quên: hỏi; một ca đã thành nghỉ: thôi", (h([_r(), b(bam_vao="14:58")]), h([_r(), b(bam_vao="14:58")], nghi="B")), (True, False))
 	la("ca kia bỏ không làm thì vẫn hỏi", h([_r(), b(bam_vao=None)]), True)
 	la("ca kia ở ngày khác có công thì vẫn hỏi", h([_r(), _r("C", ngay="2027-01-04", bam_ra="14:31")]), True)

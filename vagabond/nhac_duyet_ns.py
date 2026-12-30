@@ -26,7 +26,7 @@ GIAN, GIAN_TRE = 180, 60          # phút giữa hai lần nhắc: còn hạn, �
 GIO_TU, GIO_TOI = 7, 21           # chỉ rung trong khoảng giờ này
 GIU_PHUT = 180                    # máy tắt mạng thì giữ tin chừng này phút; lâu hơn đã có tin nhắc sau
 DANG_DUYET = (yc.CHO_DUYET, yc.CHO_CAP_2)
-COT = ["name", "loai", "nhan_vien", "ho_ten", "bo_phan", "diem", "ngay", "trang_thai", "nguoi_gui", "creation", "nhac_luc", "nhac_so", "nhac_hong"]
+COT = ["name", "loai", "nhan_vien", "ho_ten", "bo_phan", "diem", "ngay", "trang_thai", "nguoi_gui", "creation", "nhac_luc", "nhac_so", "nhac_hong", "thong_tin"]
 
 
 # ------------------------------------------------------------------ THUẦN

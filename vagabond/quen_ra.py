@@ -18,6 +18,7 @@ TU_NGAY = datetime.date(2026, 12, 31)
 HOI_NGAY = 7                       # hỏi các ca trong 7 ngày gần nhất, bằng khoảng màn Chấm công đang đọc
 PHEP, KHONG_LUONG = "phep_nam", "khong_luong"
 CHON = {"phep": PHEP, "khong_luong": KHONG_LUONG}
+KHONG_LAM = ("quen_ra", "quen_vao", "nghi_khong_phep", "huy")     # ca kia đã ngã ngũ là không có công
 CAU_TRA = "Quên bấm Ra ca thì không bổ sung giờ ra được. Mở màn Chấm công, chọn Trừ ngày phép hoặc Nghỉ không lương cho ca đó."
 CAU_GIU = "Ca này đã tính công tới lần Ra ca bạn đã bấm. Phần giờ quên bấm Ra ca không bổ sung được."
 CAU_DANG_MO = "Ca này chưa bấm Ra ca. Bấm Ra ca lúc về, không khai giờ ra trước được."
@@ -39,13 +40,14 @@ def con_phep(phep):
 
 def ca_phai_hoi(ma, tinh, cd):
 	"""THUẦN: ca ma có hỏi trừ phép hay nghỉ không lương không. tinh: [(dòng lịch, kết quả tinh_ca)] đủ mọi ca của ngày đó.
-	Một ngày chỉ trừ một lần, và ngày còn ca khác có công hay đang làm thì không trừ cả ngày: ca quên chỉ mất công của nó."""
+	Một ngày chỉ trừ một lần, và ngày còn ca khác có công hay đang làm thì không trừ cả ngày: ca quên chỉ mất công của nó.
+	Hỏi theo điều ngược lại: mọi ca kia đều đã ngã ngũ là không công. Ca đang làm mà vào trễ mang nhãn Đi muộn chứ không phải Đang làm."""
 	r = next((x for x, _t in tinh if x["name"] == ma), None)
 	if not r or not ap_dung(cd, r["ngay"]):
 		return False
 	ngay = [(x, t) for x, t in tinh if cc.ngay(x["ngay"]) == cc.ngay(r["ngay"])]
 	return next(t["k"] for x, t in ngay if x["name"] == ma) == "quen_ra" and \
-		not any(t["k"] == "nghi_phep" or t.get("cong") or t["k"] in ("dang_lam", "sap_toi", "chua_cham") for x, t in ngay if x["name"] != ma)
+		all(t["k"] in KHONG_LAM for x, t in ngay if x["name"] != ma)
 
 
 def loi_bo_sung(du, dong, cd, bay_gio):

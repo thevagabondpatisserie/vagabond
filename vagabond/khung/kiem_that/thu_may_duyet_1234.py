@@ -86,7 +86,10 @@ def _muon():
 		ds = [h.xep(i) for i in range(3)]
 		gui = lambda ma, loai, p: yc._gui(h.ho[0], loai, {"lich_ca": ma, "so_phut": p, "ly_do": "Ca kiểm"}, "%s 05:00:00" % h.ngay[0])
 		with patch.object(yc, "kiem_gui", lambda *a, **k: ""):
-			tt = [gui(ds[0], "di_muon", 15)["tt"], gui(ds[1], "ve_som", 30)["tt"], gui(ds[2], "di_muon", 15)["tt"]]
+			mot = gui(ds[0], "di_muon", 15)
+			_giu(h.nv[0])
+			la("bấm Gửi lần nữa: trả lại đúng đơn đã duyệt", (gui(ds[0], "di_muon", 15)["ma"] == mot["ma"], frappe.db.count(yc.DT, {"nhan_vien": h.nv[0]})), (True, 1))
+			tt = [mot["tt"], gui(ds[1], "ve_som", 30)["tt"], gui(ds[2], "di_muon", 15)["tt"]]
 		_giu(h.nv[0])
 		la("hai lần cộng chung", tt, [yc.DA_DUYET, yc.DA_DUYET, yc.CHO_DUYET])
 		don = frappe.get_all(yc.DT, filters={"nhan_vien": h.nv[0]}, pluck="name")

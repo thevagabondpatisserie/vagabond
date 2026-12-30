@@ -472,6 +472,11 @@ def _gui(hs, loai, du, bay_gio=None):
 	# Yêu cầu cùng ca, cùng loại đang chờ: không tạo thêm.
 	if lich and frappe.db.exists(DT, {"lich_ca": lich.name, "loai": loai, "trang_thai": ["in", list(DANG_CHO)]}):
 		frappe.throw("Ca này đã có yêu cầu %s đang chờ." % cc.TEN_YC.get(loai, "").lower())
+	from vagabond import may_duyet_ns as md
+	# v1234: máy duyệt ngay nên bấm Gửi hai lần, hay gửi lại vì mất mạng, thấy đơn trước đã duyệt chứ không còn chờ. Trả lại đơn đó.
+	da = md.da_duyet_cung_ca(lich, loai, F)
+	if da and int(da[0].so_phut or 0) == int(du.get("so_phut") or 0):
+		return _dong(da[0])
 	phep = None
 	ln = None
 	if loai == "nghi":
@@ -488,7 +493,6 @@ def _gui(hs, loai, du, bay_gio=None):
 		loi = quen_ra.loi_bo_sung(du, [lich] if lich else quen_ra._dong_ngay(hs.nhan_vien, ngay_yc), cd, bg)
 		if loi:
 			frappe.throw(loi)
-	from vagabond import may_duyet_ns as md
 	may = (md.NGUOI, "")
 	gt = {"loai": loai, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan, "diem": (lich or {}).get("diem") or "",
 		"lich_ca": (lich or {}).get("name"), "ngay": ngay_yc, "ly_do": str(du.get("ly_do")).strip()[:500],
