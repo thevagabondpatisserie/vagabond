@@ -158,7 +158,7 @@ def _theo_dong():
 @ca("Đề nghị chi: tệp đi qua đúng một cổng, không tự sửa bảng File")
 def _mot_cong():
 	m = _doc("vagabond", "de_nghi_chi.py")
-	i = m.find("def tao(")
+	i = m.find("def lap_phieu(")
 	than = m[i:m.find("\ndef _ds_chung_tu(", i)]
 	dung("lưu tệp của từng khoản", '"tep": tep_dinh_kem.ghi_ds(' in than)
 	dung("buộc tệp qua cổng chung", "tep_dinh_kem.gan_vao(DT, doc.name, O_TEP" in than)

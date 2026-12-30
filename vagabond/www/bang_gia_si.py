@@ -22,6 +22,7 @@ def get_context(context):
 		du = None
 	context.du = du
 	context.bang = (du or {}).get("bang")
+	context.phi_nguong = (du or {}).get("phi_nguong") or 0
 	context.ten_quan = (du or {}).get("ten_quan") or ""
 	# Bảng hẹp trên điện thoại: chỉ số, đơn vị đồng ghi ở tiêu đề.
 	context.gia = lambda x: gia_si.vnd(x)[:-2]

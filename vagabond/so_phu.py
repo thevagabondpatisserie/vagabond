@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Đối chiếu sổ phụ ngân hàng với giao dịch SePay và sổ cái (v1265, anh Việt 30/12/2026).
+"""Đối chiếu sổ phụ ngân hàng với giao dịch SePay và sổ cái (v1268, anh Việt 30/12/2026).
 
 Kế toán thả sổ phụ vào màn Nhập sao kê đang có. Máy đọc số dư đầu, cuối kỳ, so từng dòng
 với Bank Transaction, so phát sinh với sổ cái, rồi chỉ đúng khoản thiếu hay lệch.

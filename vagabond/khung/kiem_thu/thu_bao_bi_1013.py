@@ -44,7 +44,7 @@ def _khai():
 @ca("v1013 xoá hết thông tin mua rồi lưu: mở lại vẫn trống, không chép mùa trước đè lên")
 def _xoa_het():
 	from vagabond import danh_muc
-	trong = {"phan": "", "bo": "", "so": 0, "giu": "", "dong": "", "ngay": 0, "it_nhat": 0}
+	trong = {"phan": "", "bo": "", "so": 0, "giu": "", "dong": "", "ngay": 0, "it_nhat": 0, "banh": ""}
 	mua_truoc = dict(trong, phan="Hộp con", bo="Bộ Giả 2027", giu="P", ngay=25, tu="Hộp con Tết 2026")
 	kho = _D(name="A27", item_name="Hộp con Tết 2027", item_group=bb.NHOM, stock_uom="Cái")
 	vet = []

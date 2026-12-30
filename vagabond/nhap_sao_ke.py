@@ -211,7 +211,7 @@ def doc_bang(bang):
 			"tien_ra": no,
 			"tien_vao": co,
 			"so_du": doc_so(o(dong, "so_du")),
-			# v1265: phân biệt "số dư bằng 0" với "tệp không có số dư".
+			# v1268: phân biệt "số dư bằng 0" với "tệp không có số dư".
 			"co_so_du": 1 if re.search(r"\d", str(o(dong, "so_du"))) else 0,
 		})
 	if not ra:
@@ -304,7 +304,7 @@ def _doc_tep(file_url):
 
 
 def _doc_xls(noi_dung):
-	"""Bảng ô của tệp .xls đời cũ (v1265)."""
+	"""Bảng ô của tệp .xls đời cũ (v1268)."""
 	import xlrd
 
 	so = xlrd.open_workbook(file_contents=noi_dung)
@@ -342,7 +342,7 @@ def _dong_so(tai_khoan, ds, tu, den):
 def _phan_loai(tai_khoan, ds, ghep=None):
 	"""Chia sao kê thành hai rổ: sẽ thêm và đã có. Ghép MỘT dòng tệp với MỘT dòng sổ.
 
-	v1265: bản trước coi mọi dòng cùng ngày cùng tiền là đã có, nên hai khách cùng trả
+	v1268: bản trước coi mọi dòng cùng ngày cùng tiền là đã có, nên hai khách cùng trả
 	một số tiền trong ngày mà SePay sót một thì máy không bao giờ báo thiếu."""
 	if ghep is None:
 		ngay = [d["ngay"] for d in ds]
@@ -397,7 +397,7 @@ def danh_sach_tai_khoan():
 			"ma": r["name"],
 			"ten": r.get("account_name") or r["name"],
 			"ngan_hang": r.get("bank") or "",
-			# v1265: chỉ đưa bốn số cuối ra màn.
+			# v1268: chỉ đưa bốn số cuối ra màn.
 			"so_tk": (r.get("bank_account_no") or "")[-4:],
 		})
 	ra.sort(key=lambda x: (x["ngan_hang"], x["ten"]))
@@ -462,7 +462,7 @@ def xem_truoc(file_url, tai_khoan):
 			"Tệp có %d dòng, quá trần %d dòng một lần nhập. Cắt sao kê theo "
 			"tháng rồi nhập từng tệp." % (len(ds), TRAN_DONG)
 		)
-	# v1265: tệp ghi rõ số tài khoản khác thì tự chuyển sang đúng tài khoản đó.
+	# v1268: tệp ghi rõ số tài khoản khác thì tự chuyển sang đúng tài khoản đó.
 	dung = so_phu.tai_khoan_cua_tep(bang)
 	doi = 1 if dung and dung != tai_khoan else 0
 	tai_khoan = dung or tai_khoan

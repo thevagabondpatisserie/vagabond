@@ -219,6 +219,9 @@ def _tao_phieu_lich(kho, gioi_han=None, may_chia=False):
 MOI_NGAY_BEP = 10
 TIEN_TO_KHO_BEP = ("Baker", "Pastry", "Kho Lab")
 GHI_CHU_LICH = "Máy chia lịch xoay vòng ngày %s"
+# 30/12/2026: phiếu tự mở khi có người xin thêm bao bì bánh mùa (nen_dat.py). Không khoá nhập xuất và chụp
+# lại tồn lúc chốt như phiếu trên, nhưng qua duyệt mới ghi sổ.
+GHI_CHU_BAO_BI = "Đếm bao bì trước khi đặt thêm, ngày %s"
 
 
 def la_phieu_dem_hang_ngay(ghi_chu):
@@ -228,7 +231,12 @@ def la_phieu_dem_hang_ngay(ghi_chu):
 	san xuat, dieu chuyen, nhan hang binh thuong; khoa thi lenh san xuat cua
 	dung cac ma do bi chan tu luc bam "Dem hom nay" toi khi quan ly ghi so.
 	Phieu kiem ke thuong (lap tay ca kho) van khoa nhu cu."""
-	return str(ghi_chu or "").startswith(GHI_CHU_LICH.split("%s")[0])
+	return str(ghi_chu or "").startswith((GHI_CHU_LICH.split("%s")[0], GHI_CHU_BAO_BI.split("%s")[0]))
+
+
+def la_dem_bao_bi(ghi_chu):
+	"""THUAN: phieu dem bao bi banh mua do may mo."""
+	return str(ghi_chu or "").startswith(GHI_CHU_BAO_BI.split("%s")[0])
 
 
 def tu_ghi_so_duoc(doc):
@@ -728,13 +736,14 @@ def mo_phieu(name):
 	# v1185: phieu Dem hom nay che voi MOI nguoi khi dang dem. Thu kho co vai Stock Manager,
 	# tinh la quan ly, nen truoc day nguoi dem Kho tong thay san so may roi go theo.
 	# Phieu da huy mo lai dem tiep duoc nen cung che (Codex #1191).
-	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly and not tu_ghi_so_duoc(doc))
+	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly and not tu_ghi_so_duoc(doc) and not la_dem_bao_bi(doc.get("ghi_chu")))
 	ra = doc.as_dict()
 	ra["items"] = kho_sap.che_ton_so(ra.get("items") or [], hien)
 	ra["dem_mu"] = 0 if hien else 1
 	ra["duoc_duyet"] = 1 if quan_ly else 0
 	ra["ly_do_lech"] = kho_sap.LY_DO_LECH
 	ra["tu_ghi_so"] = 1 if tu_ghi_so_duoc(doc) else 0
+	ra["dem_bao_bi"] = 1 if la_dem_bao_bi(doc.get("ghi_chu")) else 0
 	# Codex #527 vòng 4: phiếu đếm hằng ngày ghi sổ đúng mốc bếp chốt; màn Ghi sổ
 	# tra giá vốn theo cùng mốc (máy chủ vẫn tự đặt mốc lúc ghi sổ).
 	ra["moc_ghi_so"] = list(moc_dem(doc) or []) if la_phieu_dem_hang_ngay(doc.get("ghi_chu")) else []

@@ -563,8 +563,13 @@
 - Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Lỡ thêm ở đơn mới thì máy đổi món đó sang 0 đ, không vừa tính tiền vừa tặng (anh Việt 28/12/2026 17:56: "Vẫn hiện giá tiền"). Quà không bao giờ chặn đơn. Riêng món Sales tự thêm đã đổi sang quà mà lượt cuối vừa hết lúc bấm Tạo đơn: máy trả món về dòng tính tiền và dừng đúng một lần cho Sales chọn, vì tiền khách trả khác đi. Đơn đã ghi sổ hoá đơn thì phần quà không đổi nữa.
 - Tặng món: mỗi đơn một phần. Mua X tặng Y: theo bộ. Đơn đã có quà thì giữ dù chương trình hết hạn; huỷ hoặc bỏ món phải mua thì trả lượt.
 - Giới hạn theo số món quà (anh Việt 29/12/2026: "gia hạn quà thành 150 hộp đầu tiên không cần tính ngày", "tính theo hộp", chọn mỗi hộp một khăn; v1179): ô Tổng số món quà, đơn cuối nhận phần còn lại, quà đơn đang giữ không bị lấy lại. Quầy, đơn web, đơn Sales, đơn Pancake cũ và câu trên web cùng đọc một phép `khuyen_mai.qua_con`. Ca chốt `thu_so_qua_1179` (khung và bench).
-- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
+- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào giá vốn 632 cùng món bán. Anh Việt chọn trên thẻ 30/12/2026, theo câu trả lời của kế toán trưởng, thay cách ghi chi phí biếu tặng 64181 của v1161: quà này chỉ có khi khách mua. Đơn Hàng tặng không kèm mua vẫn ghi 64181. Tờ đã ghi sổ giữ nguyên (v1262).
 - Ca chốt `thu_qua_tang_1161` (khung và bench).
+
+## Đơn Hàng tặng tự trừ kho từ 01/01/2027 (anh Việt 30/12/2026 "Làm đi", v1265)
+- Kế toán trưởng trả lời 30/12/2026: từ 01/01/2027 bật xuất kho tự động cho hàng tặng. Đơn ghi trước ngày đó không trừ bù.
+- Ghi sổ thì trừ kho điểm bán, giá vốn vào 64181 theo sổ kho. Thiếu hàng, thiếu lô, chưa khai kho đều KHÔNG chặn ghi sổ (luật 23/12/2026): đơn mang dấu Chưa trừ kho, trừ bù đi chung đường với hoá đơn bán (`tru_kho_bu`), khác mỗi tài khoản.
+- Phép đếm tồn, chia lô dùng chung `hach_toan_kho.xet_ton`. Ca chốt `thu_kho_tang_243` (khung), `thu_hang_tang_kho_243` (bench).
 
 ## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1144)
 - Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
@@ -822,7 +827,22 @@
 - Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
 - Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1257` (khung và bench).
 
-## Đối chiếu sổ phụ ngân hàng (anh Việt chốt 30/12/2026 22:46, v1265)
+## Đơn sỉ dưới 3 triệu thu phí giao (anh Việt 30/12/2026, v1261)
+- Nguyên văn: "phải thu thêm tiền ship cho đơn hàng sỉ mà tổng giá trị dưới 3 triệu. Còn trên 3 triệu thì sẽ miễn phí ship". Anh chọn cách thu "Theo quãng đường, như web bán lẻ".
+- Cách hiểu khi làm: đúng 3.000.000 đ là miễn phí; so trên tiền hàng đã gồm VAT; áp cho mọi khách sỉ, đơn đặt mới; đơn đã đặt giữ nguyên; không xét bán kính 7 km của khách lẻ.
+- Quyết ở một hàm `si_phi_giao.quyet`, mức ở ô Cài đặt Đơn sỉ miễn phí giao từ. Phí là một dòng DVBH00001 trên phiếu đặt.
+- Chỉ thu số quán đã thấy lúc gửi. Hãng không báo được phí thì vẫn nhận đơn, Sales điền sau.
+
+## Đặt hàng nhiều hơn số cần: chỉ nhắc, có lý do, áp cho mọi món (anh Việt chọn 30/12/2026, v1263)
+- Anh Việt nêu việc các bộ phận đổ cho nhau chuyện in dư hộp, và chọn: "Làm luôn, vượt thì chỉ nhắc". Không chặn, không chờ duyệt. Người đặt chọn lý do, đơn giữ lý do và tên người đặt.
+- Anh Việt 30/12/2026, khi thấy bản đầu chỉ tính hộp, cup: "Nghe nó chuyên biệt quá vậy, không mang tính phổ quát cho toàn tất cả các món." Phép tính, câu nhắc dùng cho việc mua hàng phải chạy cho mọi món, không làm riêng cho một loại hàng.
+- Hàng dùng quanh năm (`nen_dat_deu.py`): theo lượng kho xuất thật, cùng phép với tồn tối thiểu mỗi sáng (`ton_toi_thieu.gop_so`). Nguyên liệu đo 28 ngày; món khác và món xuất thưa đo 90 ngày. Xuất dưới 4 ngày thì ghi chưa tính được, không đoán. Chỉ hỏi lý do khi đặt quá mức đủ dùng, không hỏi vì làm tròn gói.
+- Hộp, cup, túi bánh mùa: nên đặt = số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho, trừ hộp đang chờ về kịp mùa. Một nguồn `nen_dat.tinh`, mọi chỗ đặt cùng gọi, không nơi nào tự tính.
+- Hộp không bị trừ kho khi bán bánh, nên tồn trên sổ của quầy không phải số thật: dùng số đếm gần nhất, chưa đếm thì lấy số đã nhận trừ bánh đã giao.
+- Có người xin mua thì hệ thống tự mở phiếu đếm đúng mã đó ở kho đang giữ. Phiếu này không khoá nhập xuất và không tự ghi sổ.
+- Phép tính hỏng thì đơn mua vẫn đi tiếp. Ca chốt `thu_nen_dat`, có cả ca bench.
+
+## Đối chiếu sổ phụ ngân hàng (anh Việt chốt 30/12/2026 22:46, v1268)
 - Mỗi tháng kế toán thả sổ phụ vào màn Nhập sao kê đang có, không làm màn mới, không mua Misa. Máy so số dư đầu, cuối kỳ và từng giao dịch với SePay và sổ cái.
 - Máy không tự ghi bút toán, không sửa sổ đã ghi. Chênh lệch cũ (có sẵn từ trước kỳ) do kế toán trưởng quyết cách ghi, máy chỉ soạn bảng.
 - Ghép một-một: một dòng sổ phụ ứng với đúng một dòng trong sổ. Không coi "cùng ngày cùng tiền" là đã có cho cả nhóm. Một nguồn `so_phu.ghep` cho cả đối chiếu và bù dòng.

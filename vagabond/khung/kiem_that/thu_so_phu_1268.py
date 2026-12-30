@@ -1,4 +1,4 @@
-"""v1265 trên ERPNext thật: đối chiếu sổ phụ với sao kê và sổ cái (anh Việt 30/12/2026).
+"""v1268 trên ERPNext thật: đối chiếu sổ phụ với sao kê và sổ cái (anh Việt 30/12/2026).
 
 Đối chiếu số dư sổ cái đúng tài khoản, đúng kỳ, đúng chiều; bù đúng dòng thiếu; chốt số dư chỉ thêm một mốc,
 KHÔNG sinh bút toán. Tài khoản, dòng sao kê, tệp đều là đồ GIẢ của riêng ca, không đọc bản ghi thật (#592)."""
@@ -14,9 +14,9 @@ from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
 from vagabond.khung.kiem_that.thu_sao_ke_but_toan_718 import _but_toan, _hai_tk, _nem
 
 
-def _bt(ba, ngay, vao=0, ra=0, ref="", nd="KIEM THAT 1265"):
+def _bt(ba, ngay, vao=0, ra=0, ref="", nd="KIEM THAT 1268"):
 	g = frappe.get_doc({"doctype": "Bank Transaction", "date": ngay, "bank_account": ba.name, "deposit": vao, "withdrawal": ra,
-		"currency": "VND", "description": nd, "reference_number": ref, "transaction_id": "KIEM-1265-" + frappe.generate_hash(length=12)})
+		"currency": "VND", "description": nd, "reference_number": ref, "transaction_id": "KIEM-1268-" + frappe.generate_hash(length=12)})
 	g.insert(ignore_permissions=True)
 	_DA_TAO.append((g.doctype, g.name))
 	g.submit()
@@ -55,7 +55,7 @@ class _TepGia(object):
 			v.stop()
 
 
-@ca("v1265 bench: sổ phụ chỉ đúng khoản SePay sót, bù một dòng, bấm lại không thêm; chênh sổ cái tách đúng; chốt số dư không sinh bút toán")
+@ca("v1268 bench: sổ phụ chỉ đúng khoản SePay sót, bù một dòng, bấm lại không thêm; chênh sổ cái tách đúng; chốt số dư không sinh bút toán")
 def _tron_luong():
 	a, b = _hai_tk()
 	a.reload()
@@ -108,7 +108,7 @@ def _tron_luong():
 		la("lùi về trước ngày chốt: không bịa số", (x[a.name]["that"], x[a.name]["tt"]), (None, "cho"))
 
 
-@ca("v1265 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")
+@ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")
 def _bao_so_du():
 	a, _b = _hai_tk()
 	a.reload()
@@ -139,7 +139,7 @@ def _bao_so_du():
 		frappe.cache().delete_value(k)
 
 
-@ca("v1265 bench: người chỉ có quyền Thu mua nhập được tệp nhưng không thấy số dư sổ cái, không chốt được")
+@ca("v1268 bench: người chỉ có quyền Thu mua nhập được tệp nhưng không thấy số dư sổ cái, không chốt được")
 def _quyen():
 	a, _b = _hai_tk()
 	a.reload()

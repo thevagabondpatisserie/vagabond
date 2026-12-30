@@ -1,5 +1,5 @@
-/* v1265: màn Nhập sao kê đối chiếu sổ phụ. Máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1265_so_phu.cjs --che-do bat --khung 390x844 --ra /tmp/anh1265
+/* v1268: màn Nhập sao kê đối chiếu sổ phụ. Máy chủ giả, dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1268_so_phu.cjs --che-do bat --khung 390x844 --ra /tmp/anh1268
  */
 'use strict';
 var DS = [{ ma: 'BA-1', ten: 'CÔNG TY KIỂM THỬ', ngan_hang: 'MB Bank', so_tk: '0001' }, { ma: 'BA-2', ten: 'CÔNG TY KIỂM THỬ', ngan_hang: 'Shinhan - Ngân hàng Shinhan', so_tk: '0002' }];

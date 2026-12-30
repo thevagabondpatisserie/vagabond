@@ -334,7 +334,7 @@ def _():
 	la("mùa thật giữ nguyên", _that(), that)
 
 
-@ca("v1161 bench: hoá đơn có khăn tặng ghi sổ: khách trả đúng tiền hộp, xuất kho cả hai, giá vốn hộp vào 632, giá mua khăn vào chi phí biếu tặng")
+@ca("v1161 bench: hoá đơn có khăn tặng ghi sổ: khách trả đúng tiền hộp, xuất kho cả hai, giá vốn hộp và giá mua khăn cùng vào 632 dù Cài đặt đã khai tài khoản biếu tặng (v1262)")
 def _():
 	from vagabond.khung.kiem_that import nen
 
@@ -346,13 +346,13 @@ def _hoa_don_ghi_so():
 	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
 	from vagabond import ban_hang as B
-	from vagabond import hach_toan_kho as hk
 	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as K
 
 	hop, khan = (K._mon_thu("KT1161-%s-%s" % (x, frappe.generate_hash(length=8))) for x in "HK")
 	try:
 		ct, kho, _tk621, _tk154, tk632 = K._nen("KT1161-")
 		tk_tang = K._tk(ct, "64181", "Chi phí biếu tặng khách hàng", "Expense")
+		frappe.db.set_single_value("Vagabond Settings", "tk_chi_phi_qua_tang", tk_tang)  # có khai thì quà kèm đơn mua vẫn vào 632
 		for ma, gia in ((hop, 40000), (khan, 25000)):
 			ph = make_stock_entry(item_code=ma, qty=10, company=ct, to_warehouse=kho, rate=gia, do_not_save=True)
 			K._luu(ph)
@@ -363,30 +363,23 @@ def _hoa_don_ghi_so():
 			_ct([(hop, 1)], [(khan, 1)])
 			o = _dat((hop, 2))
 		la("đơn nguồn", (_hang(o), o["total_price_after_sub_discount"]), ([(hop, 2), (khan, 1)], 216000))
-		with patch.object(hk, "_tk_mon_tang", lambda cty: tk_tang):
-			hd = K._hoa_don(ct, hop, 2)
-			hd.set("items", [])
-			for r in B._dong_hang(o)[0]:
-				hd.append("items", r)
-			hd.save()
-			hd.reload()
-			hd.flags.ignore_permissions = True
-			la("khăn 0 đ, khách trả đúng tiền hộp", ([(d.item_code, d.rate, d.amount) for d in hd.items], hd.grand_total), ([(hop, 108000, 216000), (khan, 0, 0)], 216000))
-			la("tài khoản từng dòng", [d.expense_account for d in hd.items], [tk632, tk_tang])
-			hd.submit()
+		hd = K._hoa_don(ct, hop, 2)
+		hd.set("items", [])
+		for r in B._dong_hang(o)[0]:
+			hd.append("items", r)
+		hd.save()
+		hd.reload()
+		hd.flags.ignore_permissions = True
+		la("khăn 0 đ, khách trả đúng tiền hộp", ([(d.item_code, d.rate, d.amount) for d in hd.items], hd.grand_total), ([(hop, 108000, 216000), (khan, 0, 0)], 216000))
+		la("tài khoản từng dòng", [d.expense_account for d in hd.items], [tk632, tk632])
+		hd.submit()
 		hd.reload()
 		gl = K._gl("Sales Invoice", hd.name)
 		xuat = {r.item_code: (r.actual_qty, -r.stock_value_difference) for r in frappe.get_all("Stock Ledger Entry",
 			filters={"voucher_type": "Sales Invoice", "voucher_no": hd.name, "is_cancelled": 0}, fields=["item_code", "actual_qty", "stock_value_difference"])}
 		la("xuất kho", {m: x[0] for m, x in xuat.items()}, {hop: -2, khan: -1})
 		dung("có giá vốn khăn", xuat[khan][1] > 0)
-		la("632 chỉ có giá vốn hộp, biếu tặng đúng giá khăn", (K._so(gl, tk632), K._so(gl, tk_tang)), (round(xuat[hop][1], 2), round(xuat[khan][1], 2)))
+		la("632 gồm giá vốn hộp và khăn, biếu tặng không phát sinh", (round(K._so(gl, tk632), 2), K._so(gl, tk_tang)), (round(xuat[hop][1] + xuat[khan][1], 2), 0))
 		la("sổ cân, phải thu", (round(sum(d.debit - d.credit for d in gl), 2), hd.outstanding_amount), (0, 216000))
-		# Chưa khai tài khoản, khai sai: về 632, không chặn hoá đơn.
-		doi = []
-		for tk in ("", "Không có thật", tk_tang):
-			with patch("vagabond.lib.cfg", lambda: frappe._dict(tk_chi_phi_qua_tang=tk)):
-				doi.append(hk._tk_mon_tang(ct))
-		la("đọc tài khoản biếu tặng", doi, ["", "", tk_tang])
 	finally:
 		K._tat()
