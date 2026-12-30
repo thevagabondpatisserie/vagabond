@@ -177,13 +177,13 @@ function gmChipMon(m, homNay, daSua) {
   var han = gmHanDat(m), conHan = han ? gmCachNgay(han, homNay) : null, mua = Number(gmSoMua(m)) || 0;
   if (conHan != null) ra.push({ t: (conHan < 0 ? 'Trễ hạn đặt ' : 'Đặt trước ') + dmy(han).slice(0, 5), c: conHan < 0 ? 'r' : conHan <= 3 ? 'w' : 'n' });
   if (m.it_nhat && mua > 0 && mua < m.it_nhat - 0.0001) ra.push({ t: 'Ít nhất ' + kl(m.it_nhat, m.dvt), c: 'w' });
-  /* 30/12/2026: hộp, cup bánh mùa có số nên đặt chung cho mọi chỗ đặt (nen_dat.py). Chỉ nhắc. */
+  /* 30/12/2026: món nào cũng có số nên đặt, chung cho mọi chỗ đặt (nen_dat.py). Chỉ nhắc. */
   if (m.nen_dat && m.nen_dat.chua_biet === 2) ra.push({ t: 'Chưa có dự bán', c: 'w' });
   var ton = Number(m.ton) || 0, xin = Number(m.xin) || 0;
   /* Đã có số nên đặt thì câu dưới tính hàng ở mọi kho rồi, không nhắc riêng Kho tổng. */
   if (!m.nen_dat || m.nen_dat.chua_biet) ra.push(ton <= 0 ? { t: 'Kho tổng hết', c: 'n' }
     : ton + 0.0001 >= xin ? { t: 'Kho tổng đủ ' + kl(ton, m.dvt), c: 'g' }
-      : { t: 'Kho tổng còn ' + kl(ton, m.dvt), c: m.nen_dat ? 'n' : 'w' });
+      : { t: 'Kho tổng còn ' + kl(ton, m.dvt), c: m.nen_dat && m.nen_dat.chua_biet !== 3 ? 'n' : 'w' });
   if ((Number(m.cho_ve) || 0) > 0) ra.push({ t: 'Đang chờ về ' + kl(m.cho_ve, m.dvt), c: 'w' });
   /* v930: còn đơn cũ quá hẹn chưa giao thì chưa chốt được món này (don_mua_cho.py). */
   if ((m.don_qua_hen || []).length) ra.push({ t: 'Đơn cũ quá hẹn', c: 'r' });
@@ -341,18 +341,19 @@ function gmVuong(g) {
 /* THUẦN: số mua đang gõ có vượt số nên đặt không. Còn cần mà nhà cung cấp đòi đặt ít nhất thì tính theo mức đó. */
 function gmVuot(m) {
   var n = m.nen_dat;
-  return !!n && !n.chua_biet && (Number(gmSoMua(m)) || 0) > (n.nen > 0 ? Math.max(n.nen, Number(n.it_nhat) || 0) : 0) + 0.0001;
+  return !!n && !n.chua_biet && (Number(gmSoMua(m)) || 0) > Math.max(n.nen, n.nen > 0 ? Number(n.it_nhat) || 0 : 0, Number(n.muc) || 0) + 0.0001;
 }
 /* Vì sao ra số nên đặt, và nút lấy số đó. Nên đặt 0 thì không có nút: gõ 0 là từ chối phiếu xin, để người mua tự quyết. */
 function gmNenDat(m) {
   var n = m.nen_dat, nut = 'width:auto;flex:none;margin:0;min-height:44px;padding:0 16px;font-size:13.5px', v = gmVuot(m), tua, giai, bam = '';
   if (!n || n.chua_biet === 2) return '';
+  if (n.chua_biet === 3) return '<div style="font-size:13px;line-height:1.45;color:#6b7280">Chưa tính được số nên đặt: 90 ngày qua kho xuất món này chưa tới 4 ngày.</div>';
   if (n.chua_biet) {
     tua = 'Chưa khai bánh'; giai = 'Chọn bánh dùng mã này để tính nên đặt bao nhiêu.';
     bam = '<button type="button" class="btn gh" data-gmbb="' + h(m.ma) + '" style="' + nut + '">Chọn bánh</button>';
   } else {
     tua = n.nen > 0 ? 'Nên đặt ' + kl(n.nen, m.dvt) : 'Chưa cần mua thêm'; giai = n.giai;
-    if (v && n.nen > 0) bam = '<button type="button" class="btn gh" data-gmnen="' + h(m.ma) + '" style="' + nut + '">Lấy số ' + num(n.nen) + '</button>';
+    if (v && n.nen > 0) bam = '<button type="button" class="btn gh" data-gmnen="' + h(m.ma) + '" style="' + nut + '">Lấy số này</button>';
   }
   var vang = v || n.chua_biet;
   return '<div style="display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;background:' + (vang ? '#fff6e5' : '#eefaf3') + '"><span style="flex:1;min-width:0;color:#4b5563"><b style="display:block;font-size:14.5px;color:' + (vang ? '#8a5b00' : '#166534') + '">' + tua + '</b>' + h(giai) + '</span>' + bam + '</div>';

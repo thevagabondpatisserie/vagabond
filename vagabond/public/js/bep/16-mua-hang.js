@@ -930,12 +930,12 @@ function bgmDoiThue(d) {
     finally { busy(0); }
   });
 }
-/* Màn con của scrGomMua và scrDonMuaXem: hộp, cup, túi bánh mùa đặt nhiều hơn số còn cần tới hết mùa thì hỏi lý do
+/* Màn con của scrGomMua và scrDonMuaXem: món nào đặt nhiều hơn số hệ thống tính thì hỏi lý do
    trước khi đặt (nen_dat.py). Chỉ nhắc: chọn lý do là đặt được. Trả '' khi không có gì phải hỏi, chuỗi lý do,
    hoặc null khi người đặt quay lại sửa số. Đọc số hỏng thì coi như không có gì phải hỏi. */
 function ndtCau(ds) {
   return ds.slice(0, 3).map(function (x) {
-    return '<div style="margin-bottom:8px"><b>' + h(x.ten) + '</b><br>Đang đặt <b>' + num(x.dat) + '</b>, ' + (x.nen > 0 ? 'nên đặt <b>' + num(x.nen) + '</b>' : '<b>chưa cần mua thêm</b>') + '. ' + h(x.giai) + '</div>';
+    return '<div style="margin-bottom:8px"><b>' + h(x.ten) + '</b><br>Đang đặt <b>' + kl(x.dat, x.dvt) + '</b>, ' + (x.nen > 0 ? 'nên đặt <b>' + kl(x.nen, x.dvt) + '</b>' : '<b>chưa cần mua thêm</b>') + '. ' + h(x.giai) + '</div>';
   }).join('') + (ds.length > 3 ? '<div>và ' + (ds.length - 3) + ' món nữa</div>' : '');
 }
 async function ndtHoi(gui) {

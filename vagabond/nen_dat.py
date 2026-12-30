@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Nên đặt thêm bao nhiêu hộp, cup, túi của bánh mùa (anh Việt chọn 30/12/2026: "Làm luôn, vượt thì chỉ nhắc").
+"""Nên đặt bao nhiêu, cho mọi món cần mua (anh Việt chọn 30/12/2026: "Làm luôn, vượt thì chỉ nhắc").
+
+Một cửa cho mọi chỗ đặt hàng: `tinh`. Hộp, cup, túi của bánh mùa tính tới hết mùa, ngay trong tệp này. Mọi món
+khác tính theo mức dùng thật, ở nen_dat_deu.py.
 
 Mùa nào hộp cũng in dư vì lúc đặt không ai thấy một con số chung: người thì nói kho đếm thiếu, người thì
 nói không kịp đếm. Tệp này là MỘT phép tính, mọi chỗ đặt đều đọc (Gom yêu cầu mua, Xác nhận đơn mua, duyệt
@@ -33,7 +36,8 @@ GIO_GIAO = (8, 21)
 KHAC = "Khác"
 LY_DO = [
 	{"k": "Có đơn lớn sắp tới", "mo_ta": "Đơn công ty hoặc sự kiện chưa lên hệ thống"},
-	{"k": "Nhà in có số đặt tối thiểu", "mo_ta": "Đặt ít hơn thì nhà in không nhận hoặc giá cao"},
+	{"k": "Nhà cung cấp có số đặt tối thiểu", "mo_ta": "Đặt ít hơn thì không nhận hoặc giá cao"},
+	{"k": "Mua trữ, giá đang tốt", "mo_ta": "Sắp tăng giá, sắp nghỉ lễ hoặc hàng khó mua"},
 	{"k": "Hàng đang có bị hỏng, sai mẫu", "mo_ta": "Có trong kho nhưng không dùng được"},
 	{"k": "Để dành mùa sau", "mo_ta": "Mẫu không ghi năm, dùng lại được"},
 	{"k": KHAC, "mo_ta": "Tự ghi lý do"},
@@ -44,7 +48,7 @@ O_NEN, O_GIAI = "vgb_nen_dat", "vgb_nen_dat_vi"
 TRUONG_MOI = {
 	"Purchase Order": [
 		{"fieldname": O_LY_DO, "label": "Lý do đặt vượt số hệ thống tính", "fieldtype": "Data", "insert_after": "schedule_date",
-			"allow_on_submit": 1, "no_copy": 1, "description": "Hộp, cup, túi bánh mùa đặt nhiều hơn số còn cần tới hết mùa. Chỉ để tra lại, không chặn đơn."},
+			"allow_on_submit": 1, "no_copy": 1, "description": "Có món đặt nhiều hơn số hệ thống tính. Chỉ để tra lại, không chặn đơn."},
 		{"fieldname": O_AI, "label": "Người đặt vượt", "fieldtype": "Data", "insert_after": O_LY_DO, "read_only": 1, "no_copy": 1},
 	],
 	"Purchase Order Item": [
@@ -59,12 +63,24 @@ TRUONG_MOI = {
 }
 
 
+_LON = {"gram": ("g", "kg"), "g": ("g", "kg"), "gam": ("g", "kg"), "gr": ("g", "kg"),
+	"ml": ("ml", "lít"), "millilitre": ("ml", "lít"), "milliliter": ("ml", "lít"), "mililit": ("ml", "lít")}
+
+
 # ================================================================== THUẦN
 
 
 def _n(v):
 	v = flt(v)
 	return ("{:,.0f}".format(v) if abs(v - round(v)) < 1e-6 else "{:,.1f}".format(v)).replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+def chu_so(v, dvt):
+	"""Số kèm đơn vị cho người đọc: từ 1.000 gram thì ghi kg, như hàm kl của app. THUẦN."""
+	nho, lon = _LON.get(str(dvt or "").strip().lower(), (str(dvt or "").lower(), ""))
+	if lon and abs(flt(v)) >= 1000:
+		return "%s %s" % (_n(round(flt(v) / 1000, 1)), lon)
+	return ("%s %s" % (_n(round(flt(v), 0 if lon else 1)), nho)).strip()
 
 
 def _ngay(d):
@@ -237,9 +253,10 @@ def tinh_nen_dat(can, co, dang_ve, can_sau_ve):
 	return float(math.ceil(max(0.0, min(flt(can) - flt(co) - flt(dang_ve), flt(can_sau_ve))) - EPS)) or 0.0
 
 
-def la_vuot(dat, nen, it_nhat=0):
-	"""Số đặt có vượt số nên đặt không. THUẦN. Còn cần mà nhà cung cấp đòi đặt ít nhất thì tính theo mức đó."""
-	muc = max(flt(nen), flt(it_nhat)) if flt(nen) > EPS else 0.0
+def la_vuot(dat, nen, it_nhat=0, muc=0):
+	"""Số đặt có vượt số nên đặt không. THUẦN. Còn cần mà nhà cung cấp đòi đặt ít nhất thì tính theo mức đó.
+	muc: hàng dùng quanh năm mua tới mức này vẫn hợp lý (nen_dat_deu.py)."""
+	muc = max(flt(nen), flt(it_nhat) if flt(nen) > EPS else 0.0, flt(muc))
 	return flt(dat) > muc + EPS
 
 
@@ -383,7 +400,28 @@ def _ten_nguoi(v):
 	return (frappe.db.get_value("User", v, "full_name") or v) if "@" in v else v
 
 
-def tinh(cac_ma, bo_qua_don=None, hom_nay=None):
+def tinh(cac_ma, bo_qua_don=None, hom_nay=None, kho_nhan=None):
+	"""{mã: kết quả} cho MỌI món cần mua có theo dõi tồn (anh Việt 30/12/2026: phải dùng được cho tất cả các món).
+
+	Bao bì của bánh mùa tính tới hết mùa; món khác tính theo mức dùng thật. Chưa đủ số liệu thì "chua_biet": 3."""
+	from vagabond import nen_dat_deu
+
+	ra = tinh_mua(cac_ma, bo_qua_don, hom_nay)
+	ra.update(nen_dat_deu.tinh([m for m in cac_ma or [] if m not in ra], kho_nhan, bo_qua_don, hom_nay))
+	return ra
+
+
+def _kho_xin(cac_ma):
+	"""{mã: [kho nhận]} theo các yêu cầu mua đang chờ gom."""
+	from vagabond import gom_mua
+
+	ra = {}
+	for d in gom_mua.dong_cho_gom(sorted(cac_ma)) if cac_ma else []:
+		ra.setdefault(d["ma"], set()).add(d.get("kho") or "")
+	return ra
+
+
+def tinh_mua(cac_ma, bo_qua_don=None, hom_nay=None):
 	"""{mã: kết quả} cho các mã bao bì gắn với bánh mùa; mã khác không có trong kết quả.
 
 	Mã đọc tên thấy là của mùa đang chạy mà chưa biết dùng cho bánh nào thì {"chua_biet": 1}: không đoán số."""
@@ -520,20 +558,25 @@ def xem(mon=None, don=None):
 	mon: [{ma, sl}] theo đơn vị kho; hoặc don: tên đơn mua sắp xác nhận."""
 	from vagabond.quyen_phan_he import chan_neu_khong_thu_mua
 
-	chan_neu_khong_thu_mua("xem số bao bì nên đặt")
+	chan_neu_khong_thu_mua("xem số nên đặt")
+	kho_nhan = {}
 	if don:
-		mon = [{"ma": r.item_code, "sl": flt(r.stock_qty) or flt(r.qty) * (flt(r.conversion_factor) or 1)}
-			for r in frappe.get_all("Purchase Order Item", filters={"parent": don, "parenttype": "Purchase Order"},
-				fields=["item_code", "stock_qty", "qty", "conversion_factor"], limit_page_length=0)]
+		dong = frappe.get_all("Purchase Order Item", filters={"parent": don, "parenttype": "Purchase Order"},
+			fields=["item_code", "stock_qty", "qty", "conversion_factor", "warehouse"], limit_page_length=0)
+		mon = [{"ma": r.item_code, "sl": flt(r.stock_qty) or flt(r.qty) * (flt(r.conversion_factor) or 1)} for r in dong]
+		for r in dong:
+			kho_nhan.setdefault(r.item_code, set()).add(r.warehouse)
 	dat = _doc_mon(mon)
-	ds = tinh([m for m, sl in dat.items() if sl > EPS], bo_qua_don=don or None)
-	vuot = [dict(_ra_man(d), dat=dat[m]) for m, d in sorted(ds.items()) if not d["chua_biet"] and la_vuot(dat[m], d["nen"], d["it_nhat"])]
+	can = [m for m, sl in dat.items() if sl > EPS]
+	ds = tinh(can, bo_qua_don=don or None, kho_nhan=kho_nhan if don else _kho_xin(can))
+	vuot = [dict(_ra_man(d), dat=dat[m]) for m, d in sorted(ds.items()) if not d["chua_biet"] and la_vuot(dat[m], d["nen"], d["it_nhat"], d.get("muc"))]
 	return {"vuot": vuot, "ly_do": LY_DO}
 
 
 def gan_mon(cac_mon):
 	"""Gắn m["nen_dat"] vào từng món của Gom yêu cầu mua."""
-	ds = tinh([m["ma"] for m in cac_mon if m.get("bb")])
+	ma = [m["ma"] for m in cac_mon]
+	ds = tinh(ma, kho_nhan=_kho_xin(ma))
 	for m in cac_mon:
 		if m["ma"] in ds:
 			m["nen_dat"] = _ra_man(ds[m["ma"]])
@@ -548,7 +591,7 @@ def cau_cho_ma(ma):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nen_dat: câu cho mã")
 		return ""
-	return "Hệ thống tính nên đặt thêm %s %s. %s" % (_n(d["nen"]), str(d["dvt"]).lower(), d["giai"]) if d and not d["chua_biet"] else ""
+	return "Hệ thống tính nên đặt thêm %s. %s" % (chu_so(d["nen"], d["dvt"]), d["giai"]) if d and not d["chua_biet"] else ""
 
 
 def dat_ly_do(po, ly_do):
@@ -565,7 +608,10 @@ def ghi_vet_don_mua(doc, method=None):
 	if not dong:
 		return
 	try:
-		ds = tinh([r.item_code for r in dong], bo_qua_don=doc.name)
+		kho = {}
+		for r in dong:
+			kho.setdefault(r.item_code, set()).add(r.get("warehouse"))
+		ds = tinh([r.item_code for r in dong], bo_qua_don=doc.name, kho_nhan=kho)
 		dat = {}
 		for r in dong:
 			dat[r.item_code] = dat.get(r.item_code, 0) + (flt(r.get("stock_qty")) or flt(r.get("qty")) * (flt(r.get("conversion_factor")) or 1))
@@ -574,8 +620,8 @@ def ghi_vet_don_mua(doc, method=None):
 			d = ds.get(r.item_code)
 			if d and not d["chua_biet"]:
 				r.set(O_NEN, d["nen"])
-				r.set(O_GIAI, "Hệ thống tính nên đặt %s. %s" % (_n(d["nen"]), d["giai"]))
-				if la_vuot(dat[r.item_code], d["nen"], d["it_nhat"]) and d not in vuot:
+				r.set(O_GIAI, "Hệ thống tính nên đặt %s. %s" % (chu_so(d["nen"], d["dvt"]), d["giai"]))
+				if la_vuot(dat[r.item_code], d["nen"], d["it_nhat"], d.get("muc")) and d not in vuot:
 					vuot.append(d)
 		if not vuot:
 			doc.set(O_LY_DO, "")
@@ -586,9 +632,9 @@ def ghi_vet_don_mua(doc, method=None):
 		frappe.log_error(frappe.get_traceback(), "nen_dat: ghi vết đơn mua")
 		return
 	if not doc_ly_do(doc.get(O_LY_DO)):
-		frappe.msgprint("<br>".join("%s: đặt %s, nên đặt %s. %s" % (frappe.utils.escape_html(d["ten"]), _n(dat[d["ma"]]), _n(d["nen"]),
+		frappe.msgprint("<br>".join("%s: đặt %s, nên đặt %s. %s" % (frappe.utils.escape_html(d["ten"]), chu_so(dat[d["ma"]], d["dvt"]), chu_so(d["nen"], d["dvt"]),
 			frappe.utils.escape_html(d["giai"])) for d in vuot) + "<br>Đơn vẫn được xác nhận. Ghi lý do ở ô Lý do đặt vượt số hệ thống tính.",
-			title="Đặt nhiều hơn số cần tới hết mùa", indicator="orange")
+			title="Đặt nhiều hơn số cần", indicator="orange")
 
 
 # ------------------------------------------------------------ phiếu đếm tự mở
@@ -627,7 +673,7 @@ def mo_phieu_dem(cac_ma, chot=1):
 	from vagabond import kiem_ke
 
 	hom_nay = getdate(nowdate())
-	ma = [m for m, d in tinh(cac_ma).items() if d["chua_biet"] != 1]
+	ma = [m for m, d in tinh_mua(cac_ma).items() if d["chua_biet"] != 1]
 	if not ma:
 		return []
 	if chot:
