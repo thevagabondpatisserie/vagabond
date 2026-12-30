@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1232
+- Không đổi thao tác: tin báo khách đã chuyển khoản cho quầy và Sales không còn phải chờ hai việc nền nặng chạy đầu mỗi giờ.
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 
