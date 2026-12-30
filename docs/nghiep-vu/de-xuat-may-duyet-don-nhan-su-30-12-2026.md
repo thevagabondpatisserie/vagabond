@@ -1,0 +1,77 @@
+# Đề xuất: máy duyệt đơn nhân sự là chính (30/12/2026)
+
+Anh Việt 30/12/2026: "bàn với codex luôn đi để làm sao hạn chế đơn người duyệt. Máy duyệt là chính. Như kiểu đi làm phải đủ 8
+tiếng,... còn điều kiện gì nữa thì em học từ mớ đơn và hành vi của nhân sự để nêu lên".
+
+Trạng thái: ĐỀ XUẤT. Chưa có mã. Các ngưỡng ở mục 3 chờ anh Việt chốt.
+
+## 1. Số liệu đọc trên site (03/12 tới sáng 30/12/2026, chỉ số gộp)
+
+- 207 đơn. Người duyệt chỉ từ chối 1 đơn, là đơn thử. Bước người duyệt gần như không lọc được gì, chỉ làm đơn chờ lâu.
+- Xác nhận lượt chấm 85 đơn: 21 đơn do tắt mục đồng ý (từ v1101 không còn phát sinh); phần lớn còn lại là Wifi chưa khai hoặc
+  không có định vị. Máy đã tự duyệt 19 đơn (`tu_duyet_cham.py`). 3 đơn đang chờ đều có định vị ở ngoài điểm làm.
+- Bổ sung công 24 đơn, hầu hết vì quên Ra ca. Một nhân viên giao hàng gửi 15 đơn trong 16 ngày và chưa bấm Ra ca lần nào.
+  Từ 15 tới 29/12 có 68 ca thiếu giờ ra: Giao hàng 31 ca, Bếp Pastry 20 ca, các bộ phận khác 17 ca.
+- Tăng ca 19 đơn: 14 đơn chờ. Có 4 đơn xin nhiều hơn hẳn phần thật sự làm quá 8 tiếng, vì hệ thống chỉ đo từ giờ hết ca,
+  không trừ phần vào trễ. Ví dụ: vào trễ hơn 4 tiếng rồi ở lại 5 tiếng, xin 300 phút, cả ngày làm 8 tiếng 37 phút.
+- Thiết bị mới 13 đơn, duyệt hết. 4 đơn là đổi máy lần hai trong vòng một tuần.
+
+## 2. Nguyên tắc
+
+1. Máy trả lời ngay khi đủ bằng chứng: duyệt, hoặc trả lại kèm lý do. Người chỉ nhận đơn máy không đủ căn cứ.
+2. Bằng chứng là thứ hệ thống tự ghi (lượt bấm, mạng, định vị, điện thoại, ảnh, lịch), không phải lời khai.
+3. Máy không bao giờ cho nhiều hơn số thật đo được. Đơn xin dư thì duyệt phần đúng và nói rõ vì sao.
+4. Đơn máy trả lại thì nhân viên gửi được cho quản lý xem lại một lần.
+5. Mỗi đơn máy duyệt có câu lý do trong nhật ký; quản lý nhận một bản gộp mỗi ngày và đảo lại được khi kỳ công chưa khoá.
+6. Tháng đã khoá kỳ công thì máy không chạm.
+
+## 3. Điều kiện đề xuất
+
+### Tăng ca
+- T1. Có Vào ca và Ra ca thật, cả hai lượt đều đã đạt (không còn chờ xác nhận).
+- T2. Làm đủ 8 tiếng thật trong ngày (từ vào tới ra, trừ nghỉ giữa ca và khoảng vắng), cộng mọi ca của ngày.
+  Phút tăng ca = số nhỏ hơn giữa phần ở lại sau giờ hết ca và phần quá 8 tiếng, tròn xuống 15 phút.
+- T3. Tối đa 2 tiếng một ngày, tổng ngày không quá 12 tiếng, tháng không quá 20 tiếng: máy duyệt.
+- T4. Quá một trong các mức ở T3: về quản lý (trên 20 tiếng một tháng về Kế toán như luật cũ).
+- T5. Không đủ 8 tiếng: máy trả lại.
+
+Thử trên 19 đơn thật: máy duyệt 12, trả lại 1, người xem 6.
+
+### Quên Ra ca (bổ sung công)
+- B1. Có Vào ca thật đã đạt, ca có trong lịch.
+- B2. Giờ ra máy ghi là giờ hết ca, không theo giờ nhân viên khai, không sinh tăng ca.
+- B3. Gửi trong 24 giờ sau khi hết ca.
+- B4. Tối đa 2 lần một tháng thì máy duyệt; từ lần thứ 3 về quản lý kèm số lần trong tháng.
+- Quên Vào ca, hoặc cả ngày không có lượt bấm nào: luôn về quản lý.
+- Điểm vướng: ngày 25/12 anh Việt nói quên Vào ca, Ra ca "không được tha thứ". B4 là mức nới, phải anh chốt.
+
+### Lượt chấm chờ xác nhận
+- X1. Giữ luật đang chạy: đúng Wifi tiệm, đúng điện thoại, có ảnh.
+- X2. Thêm: định vị của chính lượt đó nằm trong bán kính điểm làm, đúng điện thoại, có ảnh, VÀ cùng ngày có từ 2 đồng nghiệp khác
+  đứng trong bán kính dùng đúng mạng đó (Wifi tiệm vừa đổi địa chỉ). Mạng từng gặp ở ngoài điểm làm thì không tính.
+  Máy chỉ duyệt lượt, không tự thêm mạng vào danh sách Wifi (giữ QT-33).
+- X3. Định vị ở ngoài điểm làm, không có định vị mà mạng lạ, hoặc điện thoại chấm cho hai người: về quản lý.
+
+### Thiết bị mới
+- M1. Lần đổi đầu tiên trong 90 ngày, bấm ở Wifi tiệm, có ảnh, điện thoại chưa từng chấm cho ai khác: máy duyệt và ngưng máy cũ.
+- M2. Đổi lần hai trong 90 ngày, hoặc máy từng dùng cho người khác: về quản lý.
+
+### Đi muộn, về sớm
+- S1. Gửi trước giờ vào ca, tối đa 30 phút, tối đa 2 lần một tháng: máy duyệt. Công vẫn tính theo giờ thật.
+- Chưa có đơn thật nào để thử ngưỡng này.
+
+### Người vẫn xem
+Xin nghỉ, đổi ca, làm thay (ảnh hưởng đủ người trong ca) và ảnh khuôn mặt đăng ký lần đầu (mỗi người một lần).
+
+## 4. Câu hỏi cho Codex
+
+1. T2 với ca phát sinh, ca qua nửa đêm, hai ca trong ngày, nhân viên bán thời gian: có trường hợp nào phút tăng ca ra sai không?
+2. X2 có kẽ hở nào để người ở nhà được duyệt không (định vị giả, 4G dùng chung địa chỉ)?
+3. M1 có mở đường chấm hộ không? Có nên bắt điện thoại cũ xác nhận không?
+4. Đơn máy đã duyệt mà sau đó giờ chấm bị sửa, lượt bị từ chối hay lịch bị đổi: tính lại ở đâu để chỉ có một nguồn?
+5. Nên có ngưỡng nào khác suy ra được từ dữ liệu đang có mà đề xuất này bỏ sót?
+
+## 5. Chỗ sẽ sửa khi anh Việt chốt
+
+Mở rộng `tu_duyet_cham.py` và `tang_ca.py`, gọi chung một phép quyết định thuần; cửa gửi đơn trong `yeu_cau_ns.py` gọi ngay sau khi
+tạo đơn. Ngưỡng nằm trong Cài đặt chấm công, có công tắc tắt. Không làm màn mới.
