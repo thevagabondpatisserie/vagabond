@@ -397,7 +397,7 @@ Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1,
 |---|---|---|
 | Kho, Lab, quản lý cửa hàng, kế toán | Điều chuyển kho, Hoá đơn chưa trừ kho | [[Trừ bù]] |
 
-23:35 mỗi đêm hệ thống xem hoá đơn món pha tại quầy District 1 còn chờ trừ nguyên liệu, chuyển phần thiếu về kho quầy rồi trừ kho cho hoá đơn. Chạy cùng lượt máy tự ghi sản xuất.
+23:35 mỗi đêm hệ thống xem hoá đơn món pha tại quầy District 1 còn chờ trừ nguyên liệu, chuyển phần thiếu về kho quầy rồi trừ kho cho hoá đơn.
 
 **Các bước**
 1. Giao hàng cho quầy: lập phiếu điều chuyển ngay trong ngày.
@@ -406,12 +406,12 @@ Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1,
 4. Món các kho đều hết: hoá đơn nằm ở Hoá đơn chưa trừ kho, có hàng thì đêm sau hệ thống trừ tiếp.
 
 **Lưu ý**
-- Phiếu có dấu "Máy tự ghi mỗi đêm" là hàng quầy đã nhận và dùng: không giao thêm, không lập phiếu lần nữa.
+- Phiếu có dấu "Máy tự ghi mỗi đêm" là hàng quầy đã nhận và dùng: không giao thêm, không lập phiếu nữa.
 - Để hôm sau mới lập phiếu điều chuyển là trừ kho hai lần.
-- Món Kho tổng chưa khai Đơn vị mua là chai, hộp thì hệ thống không tự chuyển.
+- Món Kho tổng chưa khai Đơn vị mua thì hệ thống không tự chuyển.
 - Đếm kho quầy hay Kho tổng lúc nào cũng được, số đếm giữ nguyên.
-- Cần dừng riêng việc này: kế toán tích ô "Dừng tự chuyển nguyên liệu về quầy" ở Vagabond Settings, phần ghi sản xuất của bếp vẫn chạy.
-- Báo "đã kiểm kê khớp sổ sau lúc lấy hàng": kế toán xem quầy hay bếp lấy hàng ở kho nào rồi lập phiếu điều chuyển từ kho đó.
+- Dừng riêng việc này: tích ô "Dừng tự chuyển nguyên liệu về quầy" ở Vagabond Settings, bếp vẫn chạy.
+- Báo "đã kiểm kê khớp sổ": kế toán xem hàng lấy ở kho nào rồi lập phiếu điều chuyển từ kho đó.
 
 ## Vì sao không hoàn tất được lệnh sản xuất
 Từ khoá: không hoàn tất được, lỗi hoàn tất, bị chặn, thiếu hàng, thiếu nguyên liệu, không đủ tồn, kho không đủ, thiếu lô, batch mandatory, lệnh treo, lỗi sản xuất
