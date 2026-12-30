@@ -3,7 +3,7 @@
 Anh Việt 30/12/2026: "bàn với codex luôn đi để làm sao hạn chế đơn người duyệt. Máy duyệt là chính. Như kiểu đi làm phải đủ 8
 tiếng,... còn điều kiện gì nữa thì em học từ mớ đơn và hành vi của nhân sự để nêu lên".
 
-Trạng thái: ĐỀ XUẤT. Chưa có mã. Các ngưỡng ở mục 3 chờ anh Việt chốt.
+Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. Chưa có mã. Các ngưỡng ở mục 3 chờ anh Việt chốt.
 
 ## 1. Số liệu đọc trên site (03/12 tới sáng 30/12/2026, chỉ số gộp)
 
@@ -31,30 +31,40 @@ Trạng thái: ĐỀ XUẤT. Chưa có mã. Các ngưỡng ở mục 3 chờ anh
 - T1. Có Vào ca và Ra ca thật, cả hai lượt đều đã đạt (không còn chờ xác nhận).
 - T2. Làm đủ 8 tiếng thật trong ngày (từ vào tới ra, trừ nghỉ giữa ca và khoảng vắng), cộng mọi ca của ngày.
   Phút tăng ca = số nhỏ hơn giữa phần ở lại sau giờ hết ca và phần quá 8 tiếng, tròn xuống 15 phút.
+  Phần quá 8 tiếng là MỘT quỹ chung của cả ngày, chia lần lượt cho các ca theo giờ hết ca, dùng rồi thì ca sau không được dùng lại.
+  Ví dụ giả: ca 06:00-09:00 chấm tới 10:00, ca 11:00-15:00 chấm tới 16:00, làm 9 tiếng thì cả ngày được 60 phút, không phải 120.
+  Ca qua nửa đêm tính trọn cho ngày bắt đầu ca. Khoảng nghỉ và khoảng vắng trừ bằng một hàm `cham_cong.nghi_tru()`, không trừ lặp.
 - T3. Tối đa 2 tiếng một ngày, tổng ngày không quá 12 tiếng, tháng không quá 20 tiếng: máy duyệt.
 - T4. Quá một trong các mức ở T3: về quản lý (trên 20 tiếng một tháng về Kế toán như luật cũ).
-- T5. Không đủ 8 tiếng: máy trả lại.
+- T5. Lịch trong ngày từ 8 tiếng mà làm thật không đủ 8 tiếng: máy trả lại.
+- T6. Lịch trong ngày dưới 8 tiếng (bán thời gian) hoặc có ca phát sinh: về quản lý, máy không tự đặt ra chính sách.
 
-Thử trên 19 đơn thật: máy duyệt 12, trả lại 1, người xem 6.
+Thử bản 1 trên 19 đơn thật: máy duyệt 12, trả lại 1, người xem 6. Bản 2 thêm quỹ chung của ngày và T6, sẽ thử lại khi viết mã.
 
 ### Quên Ra ca (bổ sung công)
-- B1. Có Vào ca thật đã đạt, ca có trong lịch.
+- B1. Có Vào ca thật đã đạt, ca có trong lịch, chưa có Ra ca. Máy bỏ qua giờ vào nếu đơn gửi kèm, không sửa giờ vào.
+- B1b. Có dấu vết về sớm (bấm nghỉ mà không quay lại, hoặc đã Ra ca rồi bấm Vào lại; `cham_cong.ra_du_phong()`): về quản lý.
 - B2. Giờ ra máy ghi là giờ hết ca, không theo giờ nhân viên khai, không sinh tăng ca.
 - B3. Gửi trong 24 giờ sau khi hết ca.
 - B4. Tối đa 2 lần một tháng thì máy duyệt; từ lần thứ 3 về quản lý kèm số lần trong tháng.
 - Quên Vào ca, hoặc cả ngày không có lượt bấm nào: luôn về quản lý.
 - Điểm vướng: ngày 25/12 anh Việt nói quên Vào ca, Ra ca "không được tha thứ". B4 là mức nới, phải anh chốt.
+- Rủi ro còn lại: người Vào ca rồi về sớm, không bấm gì, vẫn được ghi đủ ca tối đa 2 lần một tháng. Hệ thống không có dữ liệu nào
+  chứng minh giờ về. Muốn chặn hẳn thì chọn mọi đơn quên Ra ca về quản lý.
 
 ### Lượt chấm chờ xác nhận
 - X1. Giữ luật đang chạy: đúng Wifi tiệm, đúng điện thoại, có ảnh.
-- X2. Thêm: định vị của chính lượt đó nằm trong bán kính điểm làm, đúng điện thoại, có ảnh, VÀ cùng ngày có từ 2 đồng nghiệp khác
-  đứng trong bán kính dùng đúng mạng đó (Wifi tiệm vừa đổi địa chỉ). Mạng từng gặp ở ngoài điểm làm thì không tính.
-  Máy chỉ duyệt lượt, không tự thêm mạng vào danh sách Wifi (giữ QT-33).
+- X2. Mạng chưa khai: máy KHÔNG tự duyệt, kể cả khi có đồng nghiệp dùng cùng mạng, vì định vị giả được và nhà mạng dùng chung địa
+  chỉ. Máy chỉ gợi ý cho người duyệt: "2 đồng nghiệp ở tiệm dùng cùng mạng này trong 30 phút, có thể Wifi tiệm vừa đổi".
+  Cách giảm đơn thật là khai mạng mới một lần, các lượt sau máy tự duyệt theo X1.
 - X3. Định vị ở ngoài điểm làm, không có định vị mà mạng lạ, hoặc điện thoại chấm cho hai người: về quản lý.
 
 ### Thiết bị mới
-- M1. Lần đổi đầu tiên trong 90 ngày, bấm ở Wifi tiệm, có ảnh, điện thoại chưa từng chấm cho ai khác: máy duyệt và ngưng máy cũ.
-- M2. Đổi lần hai trong 90 ngày, hoặc máy từng dùng cho người khác: về quản lý.
+- M1. Điện thoại CŨ đã duyệt xác nhận: máy cũ nhận thông báo "Bạn đang đổi sang điện thoại mới?", bấm Đúng thì máy duyệt máy mới và
+  ngưng máy cũ. Mã app chỉ nhận ra trình duyệt, ảnh không được so khuôn mặt, nên không dùng làm căn cứ một mình.
+- M1b. Cùng điện thoại, chỉ ghim app ra màn hình chính: nhận lại bằng cookie máy đã duyệt (đang chạy), không sinh đơn.
+- M2. Máy cũ mất, hỏng, không xác nhận trong 30 phút; đổi lần hai trong 90 ngày; hoặc máy từng dùng cho người khác: về quản lý,
+  không tự từ chối.
 
 ### Đi muộn, về sớm
 - S1. Gửi trước giờ vào ca, tối đa 30 phút, tối đa 2 lần một tháng: máy duyệt. Công vẫn tính theo giờ thật.
@@ -63,15 +73,16 @@ Thử trên 19 đơn thật: máy duyệt 12, trả lại 1, người xem 6.
 ### Người vẫn xem
 Xin nghỉ, đổi ca, làm thay (ảnh hưởng đủ người trong ca) và ảnh khuôn mặt đăng ký lần đầu (mỗi người một lần).
 
-## 4. Câu hỏi cho Codex
+## 4. Một nguồn cho số phút, kể cả sau khi duyệt
 
-1. T2 với ca phát sinh, ca qua nửa đêm, hai ca trong ngày, nhân viên bán thời gian: có trường hợp nào phút tăng ca ra sai không?
-2. X2 có kẽ hở nào để người ở nhà được duyệt không (định vị giả, 4G dùng chung địa chỉ)?
-3. M1 có mở đường chấm hộ không? Có nên bắt điện thoại cũ xác nhận không?
-4. Đơn máy đã duyệt mà sau đó giờ chấm bị sửa, lượt bị từ chối hay lịch bị đổi: tính lại ở đâu để chỉ có một nguồn?
-5. Nên có ngưỡng nào khác suy ra được từ dữ liệu đang có mà đề xuất này bỏ sót?
+- Quỹ tăng ca của ngày tính trên đường `cham_cong.tinh_nhieu()`. Lúc gửi, lúc duyệt, cộng hạn mức tháng và xuất bảng công đều đọc
+  cùng kết quả đó, không đọc số phút lưu trong đơn.
+- Vì tính lại lúc đọc nên giờ một ca bị sửa, lượt bị từ chối hay lịch đổi thì số tăng ca của cả ngày tự đúng theo.
+- `tinh_nhieu()` phải nạp đủ mọi ca của người đó trong ngày, kể cả khi màn chỉ hỏi một ca.
+- Kỳ công đã khoá thì giữ số đã chốt, không ghi lại.
+- Đơn tăng ca đi qua `tang_ca._gui()`, các đơn khác qua `yeu_cau_ns._gui()`, đơn thiết bị sinh trong `cham_cong._cham()` trước khi
+  có ảnh: phải gọi phép quyết định ở cả ba đường, và đơn thiết bị chỉ xét khi máy cũ trả lời.
 
 ## 5. Chỗ sẽ sửa khi anh Việt chốt
 
-Mở rộng `tu_duyet_cham.py` và `tang_ca.py`, gọi chung một phép quyết định thuần; cửa gửi đơn trong `yeu_cau_ns.py` gọi ngay sau khi
-tạo đơn. Ngưỡng nằm trong Cài đặt chấm công, có công tắc tắt. Không làm màn mới.
+Mở rộng `tu_duyet_cham.py` và `tang_ca.py`, gọi chung một phép quyết định thuần; gọi ở ba đường nêu trong mục 4. Ngưỡng nằm trong Cài đặt chấm công, có công tắc tắt. Không làm màn mới.
