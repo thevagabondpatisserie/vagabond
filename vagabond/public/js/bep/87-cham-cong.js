@@ -517,7 +517,7 @@ function ccHoiCa(e, hoi, x) {
   hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
 }
 /* Thẻ báo ca thiếu một đầu, đứng đầu màn. v1057 (anh Việt 25/12/2026): không cho chọn lại giờ đến, giờ về. */
-/* THUẦN: v1232 thẻ hỏi khi quên Ra ca (anh Việt 30/12/2026: "Trừ ngày phép hay nghỉ không lương?"). */
+/* THUẦN: v1234 thẻ hỏi khi quên Ra ca (anh Việt 30/12/2026: "Trừ ngày phép hay nghỉ không lương?"). */
 function ccTheQuenRa(x) {
   var c = x.chon, nut = function (k, chu, gh) { return '<button type="button" class="btn' + (gh ? ' gh' : '') + '" data-ccqr="' + k + '" style="width:100%;margin:0;min-height:48px">' + chu + '</button>'; };
   return '<div class="card" data-ccthieu="1" data-ccquenra="1" style="padding:14px 16px;background:#fffaeb"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">' + h(x.ten_ngay + ' chưa bấm Ra ca') + '</div>' +
@@ -525,7 +525,7 @@ function ccTheQuenRa(x) {
     '<div style="display:flex;flex-direction:column;gap:8px">' + (+c.phep ? nut('phep', 'Trừ 1 ngày phép') : '') + (+c.khong_luong ? nut('khong_luong', 'Nghỉ không lương', +c.phep) : '') + '</div></div>';
 }
 var ccQrDang = 0;
-/* THUẦN: v1232 thẻ trên điện thoại CŨ khi chính người đó vừa mở app ở điện thoại mới. */
+/* THUẦN: v1234 thẻ trên điện thoại CŨ khi chính người đó vừa mở app ở điện thoại mới. */
 function ccTheDoiMay(x) {
   if (!x) return '';
   return '<div class="card" data-ccdoimay="1" style="padding:14px 16px;background:#eff8ff"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">Bạn đang đổi sang điện thoại mới?</div>' +

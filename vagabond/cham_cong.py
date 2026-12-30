@@ -87,9 +87,9 @@ MAC_DINH = {
 	"nhac_sau_phut": 15,
 	# v1231 (anh Việt 30/12/2026): điện thoại chưa bật thông báo thì khoá app, chừa Vào ca, Ra ca (00-nen.js qdPhaiKhoa).
 	"khoa_app_thong_bao": 1,
-	# v1232 (anh Việt 30/12/2026): quên Ra ca thì hỏi trừ ngày phép hay nghỉ không lương, không nhận đơn bù giờ ra (quen_ra.py).
+	# v1234 (anh Việt 30/12/2026): quên Ra ca thì hỏi trừ ngày phép hay nghỉ không lương, không nhận đơn bù giờ ra (quen_ra.py).
 	"hoi_quen_ra": 1,
-	# v1232 (anh Việt 30/12/2026): máy duyệt đơn nhân sự là chính (may_duyet_ns.py); quá các mức này thì về người duyệt.
+	# v1234 (anh Việt 30/12/2026): máy duyệt đơn nhân sự là chính (may_duyet_ns.py); quá các mức này thì về người duyệt.
 	"may_duyet_don": 1, "may_tc_ngay_gio": 2, "may_ngay_gio": 12, "may_tc_thang_gio": 20, "may_muon_phut": 30, "may_muon_lan": 2,
 	# v712 (anh Việt chốt 03/12/2026 chiều): hết phép năm thì không cho nộp đơn nghỉ; vượt mức tối đa
 	# mỗi tháng cũng chặn. Hai công tắc để anh tự chỉnh; tắt thì chỉ cảnh báo, người duyệt quyết.
@@ -1452,7 +1452,7 @@ def ma_thiet_bi(chuoi):
 
 def tinh_trang_tb(ma, ds_tb):
 	"""THUẦN: ds_tb: thiết bị của người này [{ma, trang_thai}]. Trả dung / cho / tu_choi / moi
-	(chưa thấy, đã có máy khác) / dau (chưa có máy nào: máy đầu tiên tự đăng ký) / thay (v1232: máy cũ đã nhường cho máy mới,
+	(chưa thấy, đã có máy khác) / dau (chưa có máy nào: máy đầu tiên tự đăng ký) / thay (v1234: máy cũ đã nhường cho máy mới,
 	bấm chấm công lại thì gửi duyệt như máy mới)."""
 	if not ma:
 		return "moi"

@@ -61,7 +61,7 @@ function dyThe(r, trongHop) {
     var nut = +r.duyet ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
       '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="flex:1;min-height:48px;color:#b42318">Từ chối</button>' +
       '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' :
-      /* v1232: đơn hệ thống tự duyệt, người phụ trách thấy sai thì từ chối lại được. */
+      /* v1234: đơn hệ thống tự duyệt, người phụ trách thấy sai thì từ chối lại được. */
       +r.bo_duyet ? '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="width:100%;margin-top:10px;min-height:48px;color:#b42318">Từ chối đơn này</button>' :
       /* v876: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
       (+r.cua_minh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt.</div>' : '');

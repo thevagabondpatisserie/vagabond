@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1232
+## v1234
 - Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
 - Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
 - Đổi điện thoại, xác nhận bằng điện thoại cũ

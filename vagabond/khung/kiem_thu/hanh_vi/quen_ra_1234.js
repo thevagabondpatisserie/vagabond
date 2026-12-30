@@ -1,5 +1,5 @@
-/* v1232 thẻ hỏi khi quên Ra ca. Chạy NGUYÊN app_bep.js, máy chủ giả, dữ liệu giả.
- *   node vagabond/khung/kiem_thu/hanh_vi/quen_ra_1232.js */
+/* v1234 thẻ hỏi khi quên Ra ca. Chạy NGUYÊN app_bep.js, máy chủ giả, dữ liệu giả.
+ *   node vagabond/khung/kiem_thu/hanh_vi/quen_ra_1234.js */
 'use strict';
 const { moApp, nghi, bang } = require('./nhac_duyet_1196.js');
 const CHON = 'vagabond.quen_ra.chon';

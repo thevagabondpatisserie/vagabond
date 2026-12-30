@@ -1,4 +1,4 @@
-"""v1232 quên Ra ca trên ERPNext THẬT: người quên tự chọn trừ ngày phép hay nghỉ không lương, đơn bù giờ ra không tạo được.
+"""v1234 quên Ra ca trên ERPNext THẬT: người quên tự chọn trừ ngày phép hay nghỉ không lương, đơn bù giờ ra không tạo được.
 
 Luật bench #592: người, bộ phận, dòng lịch do ca tự tạo ở tháng sau nữa; cài đặt là khối giả qua patch; việc nhắc chỉ nhận dòng của ca.
 """
@@ -41,7 +41,7 @@ def _don(nv):
 		fields=["trang_thai", "loai_nghi", "tu_ngay"], order_by="tu_ngay asc")]
 
 
-@ca("v1232 thật: quên Ra ca thì màn hỏi; chọn trừ phép ra đúng một đơn đã duyệt, bấm lại không thêm; hết phép thì chỉ còn không lương; bảng công ghi nghỉ, 0 công")
+@ca("v1234 thật: quên Ra ca thì màn hỏi; chọn trừ phép ra đúng một đơn đã duyệt, bấm lại không thêm; hết phép thì chỉ còn không lương; bảng công ghi nghỉ, 0 công")
 def _chon_that():
 	with _dung(loai_nghi=LOAI) as h:
 		nv, bg = h.nv[0], _sang(h, 1)
@@ -60,7 +60,7 @@ def _chon_that():
 		la("hết hỏi", qr.the_hoi(h.ho[0], tinh(), h.cd, bg), None)
 
 
-@ca("v1232 thật: không chọn được ca của người khác, ca còn đang làm, ca đã có công, kỳ đã khoá; đơn bù giờ ra không tạo, quên Vào ca vẫn gửi được; vào lại rồi quên thì giữ công cũ")
+@ca("v1234 thật: không chọn được ca của người khác, ca còn đang làm, ca đã có công, kỳ đã khoá; đơn bù giờ ra không tạo, quên Vào ca vẫn gửi được; vào lại rồi quên thì giữ công cũ")
 def _chan():
 	with _dung(so=2, loai_nghi=LOAI) as h:
 		a, bg = _quen(h, 0), _sang(h, 0)
@@ -84,7 +84,7 @@ def _chan():
 		la("chờ người phụ trách", [y.trang_thai for y in x], [yc.CHO_DUYET])
 
 
-@ca("v1232 thật: việc 09:00 chỉ báo người còn ca chưa chọn, chọn rồi thì thôi; tắt công tắc thì không báo")
+@ca("v1234 thật: việc 09:00 chỉ báo người còn ca chưa chọn, chọn rồi thì thôi; tắt công tắc thì không báo")
 def _nhac():
 	from vagabond import ho_so_nhan_su as hs_m
 	with _dung(loai_nghi=LOAI) as h:

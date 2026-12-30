@@ -1,4 +1,4 @@
-"""v1232 quên Ra ca: hỏi trừ ngày phép hay nghỉ không lương, không nhận đơn bù giờ ra (anh Việt 30/12/2026)."""
+"""v1234 quên Ra ca: hỏi trừ ngày phép hay nghỉ không lương, không nhận đơn bù giờ ra (anh Việt 30/12/2026)."""
 
 import os
 import re
@@ -25,7 +25,7 @@ def _tinh(ds, bg="2027-01-06 09:00:00", nghi=()):
 	return [(r, cc.tinh_ca(r, CD, bg, "Nghỉ phép năm" if r["name"] in nghi else None)) for r in ds]
 
 
-@ca("v1232 ca nào phải hỏi: quên Ra ca từ ngày áp dụng; ngày còn ca khác có công, đang làm hay đã nghỉ thì không trừ cả ngày; hai ca cùng quên thì chọn một lần là xong; tắt công tắc, ca cũ thì thôi")
+@ca("v1234 ca nào phải hỏi: quên Ra ca từ ngày áp dụng; ngày còn ca khác có công, đang làm hay đã nghỉ thì không trừ cả ngày; hai ca cùng quên thì chọn một lần là xong; tắt công tắc, ca cũ thì thôi")
 def _hoi():
 	h = lambda ds, ma="A", cd=CD, **k: qr.ca_phai_hoi(ma, _tinh(ds, **k), cd)
 	tat = dict(CD, hoi_quen_ra=0)
@@ -42,13 +42,13 @@ def _hoi():
 	la("đúng ngày bắt đầu", (qr.ap_dung(CD, "2026-12-31"), qr.ap_dung(CD, "2026-12-30")), (True, False))
 
 
-@ca("v1232 còn phép để trừ: cần đủ một ngày ở cả mức năm lẫn mức tháng, đang thử việc thì không")
+@ca("v1234 còn phép để trừ: cần đủ một ngày ở cả mức năm lẫn mức tháng, đang thử việc thì không")
 def _phep():
 	la("mọi trường hợp", [qr.con_phep(x) for x in (None, {"con_nam": 1, "con_thang": 1}, {"con_nam": 0.5, "con_thang": 3}, {"con_nam": 5, "con_thang": 0}, {"con_nam": None, "con_thang": None}, {"thu_viec": 1, "con_nam": 4, "con_thang": 3})],
 		[False, True, False, False, True, False])
 
 
-@ca("v1232 đơn bổ sung công xin giờ ra cho ca đã vào mà chưa ra bị trả lại ngay, cả khi không chọn ca; quên Vào ca, quên cả hai đầu, ca cũ, tắt công tắc thì gửi như cũ")
+@ca("v1234 đơn bổ sung công xin giờ ra cho ca đã vào mà chưa ra bị trả lại ngay, cả khi không chọn ca; quên Vào ca, quên cả hai đầu, ca cũ, tắt công tắc thì gửi như cũ")
 def _tra():
 	l = lambda du, ds, bg="2027-01-06 09:00:00", cd=CD: qr.loi_bo_sung(du, ds, cd, bg)
 	la("xin giờ ra", l({"gio_ra": "14:30"}, [_r()]), qr.CAU_TRA)
@@ -59,8 +59,8 @@ def _tra():
 		l({"gio_ra": "14:30"}, [_r(ngay=CU)]), l({"gio_ra": "14:30"}, [_r()], cd=dict(CD, hoi_quen_ra=0)), l({"gio_vao": "06:10"}, [_r()]), l({"gio_ra": "14:30"}, [_r(can_ra=0)])], [""] * 7)
 
 
-@ca("v1232 màn Chấm công: thẻ hỏi có đúng nút, hỏi lại rồi mới ghi, bấm hai lần chỉ gửi một lượt; hết phép thì chỉ còn nghỉ không lương; điện thoại cũ hỏi đổi máy; đơn máy duyệt có nút từ chối lại")
+@ca("v1234 màn Chấm công: thẻ hỏi có đúng nút, hỏi lại rồi mới ghi, bấm hai lần chỉ gửi một lượt; hết phép thì chỉ còn nghỉ không lương; điện thoại cũ hỏi đổi máy; đơn máy duyệt có nút từ chối lại")
 def _man():
-	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "quen_ra_1232.js")], capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "quen_ra_1234.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-1500:], r.returncode, 0)
 	dung("đủ số ca", re.search(r"5 ca dat, 0 ca hong", r.stdout))

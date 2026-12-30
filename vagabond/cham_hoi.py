@@ -110,7 +110,7 @@ def the_thieu(hs, tinh, cd, bay_gio):
 	"""Thẻ báo ở đầu màn Chấm công: ca gần nhất trong 7 ngày còn thiếu một đầu và chưa gửi yêu cầu nào. Chỉ báo, không cho chọn giờ."""
 	from vagabond import quen_ra, tang_ca
 	from vagabond import yeu_cau_ns as yc
-	# v1232: ca quên Ra ca phải chọn trừ phép hay không lương thì đứng trước thẻ chỉ báo.
+	# v1234: ca quên Ra ca phải chọn trừ phép hay không lương thì đứng trước thẻ chỉ báo.
 	hoi = quen_ra.the_hoi(hs, tinh, cd, bay_gio)
 	if hoi:
 		return hoi

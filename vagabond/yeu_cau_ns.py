@@ -671,7 +671,7 @@ def _khong_nhac_gd(r, vai, nguoi):
 
 
 def _bo_duyet_duoc(r, nguoi, kt_gd, la_phu_trach):
-	"""v1232: đơn máy tự duyệt thì người phụ trách, Kế toán, giám đốc từ chối lại được khi kỳ công chưa khoá."""
+	"""v1234: đơn máy tự duyệt thì người phụ trách, Kế toán, giám đốc từ chối lại được khi kỳ công chưa khoá."""
 	from vagabond import may_duyet_ns, tang_ca
 	return bool(r.get("trang_thai") == DA_DUYET and may_duyet_ns.may_tu_duyet(r) and nguoi != r.get("nguoi_gui") and (kt_gd or la_phu_trach) and not tang_ca._ky_khoa(r.get("ngay")))
 

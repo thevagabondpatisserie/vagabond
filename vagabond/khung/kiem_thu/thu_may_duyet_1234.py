@@ -1,4 +1,4 @@
-"""v1232 máy duyệt tăng ca, đi muộn, về sớm: điều kiện bản 2 (anh Việt 30/12/2026). Phép thuần, dữ liệu giả."""
+"""v1234 máy duyệt tăng ca, đi muộn, về sớm: điều kiện bản 2 (anh Việt 30/12/2026). Phép thuần, dữ liệu giả."""
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
@@ -25,7 +25,7 @@ def _quyet(q, ma="A", xin=60, con=False, da_ngay=0, thang=0, **cd):
 	return md.quyet_tang_ca(ma, xin, q, con, da_ngay, thang, dict(CD, **cd))[:2]
 
 
-@ca("v1232 quỹ tăng ca là phần quá 8 giờ thật của CẢ NGÀY, chia theo giờ hết ca, không cấp hai lần; trừ nghỉ giữa ca và khoảng vắng; vào trễ thì ăn vào quỹ")
+@ca("v1234 quỹ tăng ca là phần quá 8 giờ thật của CẢ NGÀY, chia theo giờ hết ca, không cấp hai lần; trừ nghỉ giữa ca và khoảng vắng; vào trễ thì ăn vào quỹ")
 def _quy():
 	q = _q(_r("A", "06:00", "09:00", "06:00", "10:00"), _r("B", "11:00", "16:00", "11:00", "17:00"))
 	la("hai ca, làm 10 giờ", (q["lam"], q["lich"], q["du"], q["phut"]), (600, 480, True, {"A": 60, "B": 60}))
@@ -44,7 +44,7 @@ def _quy():
 	la("qua nửa đêm thuộc ngày bắt đầu ca", qua["phut"], {"A": 120})
 
 
-@ca("v1232 quyết đơn tăng ca: đủ điều kiện thì duyệt đúng phần thật, chưa đủ 8 giờ thì trả lại, quá mức hay thiếu bằng chứng thì về người; mức 0 là 0")
+@ca("v1234 quyết đơn tăng ca: đủ điều kiện thì duyệt đúng phần thật, chưa đủ 8 giờ thì trả lại, quá mức hay thiếu bằng chứng thì về người; mức 0 là 0")
 def _quyet_tc():
 	q = _q(_r("A", "06:00", "14:30", "06:00", "15:30", nghi_giua=30))
 	la("đủ", _quyet(q), (md.DUYET, 60))
@@ -62,7 +62,7 @@ def _quyet_tc():
 	la("còn ca khác chưa ra", [md.con_ca([_r("A", "06:00", "10:00", "06:00", "11:00"), _r("B", "15:00", "20:00", None, None, **o)], "A", NG + " " + g) for o, g in (({}, "11:00:00"), ({}, "20:30:00"), ({"trang_thai": cc.HUY}, "11:00:00"))], [True, False, False])
 
 
-@ca("v1232 bảng công chỉ cho phần tăng ca nằm trong quỹ ngày, tính lại mỗi lần đọc; lịch dưới 8 giờ hoặc ca cũ thì giữ cách tính cũ")
+@ca("v1234 bảng công chỉ cho phần tăng ca nằm trong quỹ ngày, tính lại mỗi lần đọc; lịch dưới 8 giờ hoặc ca cũ thì giữ cách tính cũ")
 def _doc():
 	r = _r("A", "06:00", "14:30", "06:00", "15:30", nghi_giua=30)
 	d = {"phut": 60, "he_so": 1.5}
@@ -76,14 +76,14 @@ def _doc():
 	la("ngày áp dụng, công tắc", [md.ap_dung(c, n) for c, n in ((CD, "2026-12-30"), (CD, "2026-12-31"), (dict(CD, may_duyet_don=0), NG))], [False, True, False])
 
 
-@ca("v1232 đi muộn, về sớm: gửi trước giờ vào ca, trong mức phút và số lần thì duyệt; đúng giờ vào ca, quá phút, quá lần thì về người")
+@ca("v1234 đi muộn, về sớm: gửi trước giờ vào ca, trong mức phút và số lần thì duyệt; đúng giờ vào ca, quá phút, quá lần thì về người")
 def _muon():
 	l = _r("A", "06:00", "14:30", None, None)
 	k = lambda p=30, lan=0, bg="05:59", **cd: md.quyet_muon_som(l, p, lan, "%s %s:00" % (NG, bg), dict(CD, **cd))[0]
 	la("mọi nhánh", [k(), k(lan=1), k(lan=2), k(p=45), k(bg="06:00"), k(may_muon_lan=0), k(may_muon_phut=0)], [md.DUYET, md.DUYET] + [md.NGUOI] * 5)
 
 
-@ca("v1232 đơn máy duyệt thì người từ chối lại được, đơn người duyệt thì không; người đã từ chối thì máy không duyệt đè; mức cài đặt giữ số 0 và chặn trong khoảng")
+@ca("v1234 đơn máy duyệt thì người từ chối lại được, đơn người duyệt thì không; người đã từ chối thì máy không duyệt đè; mức cài đặt giữ số 0 và chặn trong khoảng")
 def _dao():
 	may = {"loai": "tang_ca", "thong_tin": md.DAU_DUYET + "x"}
 	la("nhận ra", [md.may_tu_duyet(x) for x in (may, dict(may, nguoi_duyet_1="a@example.com"), dict(may, thong_tin=""), dict(may, loai="xac_nhan"))], [True, False, False, False])
@@ -93,7 +93,7 @@ def _dao():
 	dung("câu gộp số lẻ", md.so(1.5) == "1,5" and md.so(2) == "2")
 
 
-@ca("v1232 đổi điện thoại: chỉ hoãn nhắc người duyệt trong 30 phút chờ máy cũ; máy đã nhường bấm lại thì gửi duyệt như máy mới, không tự đăng ký, không kẹt ở câu từ chối")
+@ca("v1234 đổi điện thoại: chỉ hoãn nhắc người duyệt trong 30 phút chờ máy cũ; máy đã nhường bấm lại thì gửi duyệt như máy mới, không tự đăng ký, không kẹt ở câu từ chối")
 def _doi_may():
 	from vagabond import doi_may as dm
 	r = lambda **o: dict({"loai": "thiet_bi", "thong_tin": dm.CHO_MAY_CU, "creation": NG + " 09:00:00"}, **o)

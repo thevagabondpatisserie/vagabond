@@ -182,7 +182,7 @@ def quet(chi_ma=None, bay_gio=None):
 	if not trong_gio(bg):
 		return 0
 	from vagabond import doi_may
-	# v1232: đơn Thiết bị mới còn chờ điện thoại cũ xác nhận thì chưa rung người duyệt.
+	# v1234: đơn Thiết bị mới còn chờ điện thoại cũ xác nhận thì chưa rung người duyệt.
 	ds = [r for r in _dang_cho(chi_ma) if not doi_may.dang_cho(r, bg)]
 	if not any(toi_nhac(r, bg) or hong_cua(r) for r in ds):
 		return 0

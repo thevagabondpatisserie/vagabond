@@ -33126,7 +33126,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1232';
+var APPVER = '1234';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -110298,7 +110298,7 @@ function ccHoiCa(e, hoi, x) {
   hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
 }
 /* Thẻ báo ca thiếu một đầu, đứng đầu màn. v1057 (anh Việt 25/12/2026): không cho chọn lại giờ đến, giờ về. */
-/* THUẦN: v1232 thẻ hỏi khi quên Ra ca (anh Việt 30/12/2026: "Trừ ngày phép hay nghỉ không lương?"). */
+/* THUẦN: v1234 thẻ hỏi khi quên Ra ca (anh Việt 30/12/2026: "Trừ ngày phép hay nghỉ không lương?"). */
 function ccTheQuenRa(x) {
   var c = x.chon, nut = function (k, chu, gh) { return '<button type="button" class="btn' + (gh ? ' gh' : '') + '" data-ccqr="' + k + '" style="width:100%;margin:0;min-height:48px">' + chu + '</button>'; };
   return '<div class="card" data-ccthieu="1" data-ccquenra="1" style="padding:14px 16px;background:#fffaeb"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">' + h(x.ten_ngay + ' chưa bấm Ra ca') + '</div>' +
@@ -110306,7 +110306,7 @@ function ccTheQuenRa(x) {
     '<div style="display:flex;flex-direction:column;gap:8px">' + (+c.phep ? nut('phep', 'Trừ 1 ngày phép') : '') + (+c.khong_luong ? nut('khong_luong', 'Nghỉ không lương', +c.phep) : '') + '</div></div>';
 }
 var ccQrDang = 0;
-/* THUẦN: v1232 thẻ trên điện thoại CŨ khi chính người đó vừa mở app ở điện thoại mới. */
+/* THUẦN: v1234 thẻ trên điện thoại CŨ khi chính người đó vừa mở app ở điện thoại mới. */
 function ccTheDoiMay(x) {
   if (!x) return '';
   return '<div class="card" data-ccdoimay="1" style="padding:14px 16px;background:#eff8ff"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">Bạn đang đổi sang điện thoại mới?</div>' +
@@ -111708,7 +111708,7 @@ function dyThe(r, trongHop) {
     var nut = +r.duyet ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
       '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="flex:1;min-height:48px;color:#b42318">Từ chối</button>' +
       '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' :
-      /* v1232: đơn hệ thống tự duyệt, người phụ trách thấy sai thì từ chối lại được. */
+      /* v1234: đơn hệ thống tự duyệt, người phụ trách thấy sai thì từ chối lại được. */
       +r.bo_duyet ? '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="width:100%;margin-top:10px;min-height:48px;color:#b42318">Từ chối đơn này</button>' :
       /* v876: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
       (+r.cua_minh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt.</div>' : '');

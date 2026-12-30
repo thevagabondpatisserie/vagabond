@@ -1,4 +1,4 @@
-"""v1232 máy duyệt đơn nhân sự trên ERPNext THẬT: tăng ca vào bảng công đúng phần quá 8 giờ của cả ngày, đi muộn đúng mức, đổi
+"""v1234 máy duyệt đơn nhân sự trên ERPNext THẬT: tăng ca vào bảng công đúng phần quá 8 giờ của cả ngày, đi muộn đúng mức, đổi
 điện thoại do máy cũ xác nhận. Cổng kế toán H10.5: chính sách tự duyệt do anh Việt chốt 30/12/2026 (bản 2), giờ tăng ca đọc lại từ
 giờ chấm mỗi lần tính nên không vượt số đo được. Luật bench #592: người, ca, thiết bị do ca tự tạo; cài đặt giả qua patch.
 """
@@ -36,7 +36,7 @@ def _ca(h, i, vao, ra, **o):
 	return h.xep(i, vao_luc="%s %s:00" % (h.ngay[i], vao), ra_luc="%s %s:00" % (h.ngay[i], ra), **o)
 
 
-@ca("v1232 thật: đủ 8 giờ thì máy duyệt ngay và vào bảng công; vào trễ thì chỉ duyệt phần quá 8 giờ; chưa đủ thì trả lại, gửi lại mới tới người; sửa giờ sau duyệt thì bảng công và mức tháng tự giảm")
+@ca("v1234 thật: đủ 8 giờ thì máy duyệt ngay và vào bảng công; vào trễ thì chỉ duyệt phần quá 8 giờ; chưa đủ thì trả lại, gửi lại mới tới người; sửa giờ sau duyệt thì bảng công và mức tháng tự giảm")
 def _tang_ca():
 	with _dung(may_duyet_don=1) as h:
 		h.bg = cc.luc("%s 22:00:00" % h.ngay[2])
@@ -58,7 +58,7 @@ def _tang_ca():
 		la("sửa giờ vào: bảng công và mức tháng cùng giảm", (h.tinh(a)["tc_phut"], tc._da_dung(h.nv[0], h.ngay[0], cho=False)[0]), (15, 30))
 
 
-@ca("v1232 thật: hai ca một ngày dùng chung một quỹ; đọc riêng một ca vẫn đúng; quá 2 giờ một ngày thì về người; người phụ trách từ chối đơn máy duyệt thì hết tăng ca và máy không duyệt lại")
+@ca("v1234 thật: hai ca một ngày dùng chung một quỹ; đọc riêng một ca vẫn đúng; quá 2 giờ một ngày thì về người; người phụ trách từ chối đơn máy duyệt thì hết tăng ca và máy không duyệt lại")
 def _quy():
 	with _dung(may_duyet_don=1) as h:
 		h.bg = cc.luc("%s 22:30:00" % h.ngay[2])
@@ -80,7 +80,7 @@ def _quy():
 		la("gửi lại thì tới người", _tc(h, e, 60)["viec"], md.NGUOI)
 
 
-@ca("v1232 thật: xin đi muộn trước giờ vào ca thì máy duyệt hai lần đầu trong tháng, lần ba về người; đơn người khác, tin gộp sáng hôm sau đếm đúng")
+@ca("v1234 thật: xin đi muộn trước giờ vào ca thì máy duyệt hai lần đầu trong tháng, lần ba về người; đơn người khác, tin gộp sáng hôm sau đếm đúng")
 def _muon():
 	with _dung(may_duyet_don=1) as h:
 		ds = [h.xep(i) for i in range(3)]
@@ -97,7 +97,7 @@ def _muon():
 			la("một tin gộp hai đơn", (md.bao_gop(don, "%s 09:00:00" % mai), [x[:2] for x in tin]), (1, [("Administrator", "Hệ thống đã duyệt 2 đơn")]))
 
 
-@ca("v1232 thật: điện thoại mới gửi đơn, chỉ điện thoại cũ xác nhận được; đúng thì máy mới dùng ngay, máy cũ ngưng; không phải thì vẫn chờ người; đổi lần hai trong 90 ngày thì về người")
+@ca("v1234 thật: điện thoại mới gửi đơn, chỉ điện thoại cũ xác nhận được; đúng thì máy mới dùng ngay, máy cũ ngưng; không phải thì vẫn chờ người; đổi lần hai trong 90 ngày thì về người")
 def _doi_may():
 	with _dung(may_duyet_don=1) as h:
 		tag, tb = uuid.uuid4().hex[:6], h.tb

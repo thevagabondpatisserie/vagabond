@@ -1,5 +1,5 @@
-/* v1232: quên Ra ca hỏi trừ phép hay không lương, đổi điện thoại bằng máy cũ, đơn hệ thống tự duyệt, mức tự duyệt. Dữ liệu giả.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1232_may_duyet.cjs --che-do bat --khung 390x844 --ra <thư mục> */
+/* v1234: quên Ra ca hỏi trừ phép hay không lương, đổi điện thoại bằng máy cũ, đơn hệ thống tự duyệt, mức tự duyệt. Dữ liệu giả.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1234_may_duyet.cjs --che-do bat --khung 390x844 --ra <thư mục> */
 'use strict';
 var ns = require('./kich_ban_nhan_su.cjs');
 function mau(ten) { return ns.filter(function (m) { return m.ten === ten; })[0]; }

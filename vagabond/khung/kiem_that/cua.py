@@ -448,10 +448,10 @@ from vagabond.khung.kiem_that import thu_kiem_cuoi_ngay_1200  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhac_duyet_1196  # noqa: F401,E402
 # v1231 khoá app khi chưa bật thông báo.
 from vagabond.khung.kiem_that import thu_khoa_app_1231  # noqa: F401,E402
-# v1232 quên Ra ca: chọn trừ phép hay không lương.
-from vagabond.khung.kiem_that import thu_quen_ra_1232  # noqa: F401,E402
-# v1232 máy duyệt tăng ca, đi muộn, đổi điện thoại.
-from vagabond.khung.kiem_that import thu_may_duyet_1232  # noqa: F401,E402
+# v1234 quên Ra ca: chọn trừ phép hay không lương.
+from vagabond.khung.kiem_that import thu_quen_ra_1234  # noqa: F401,E402
+# v1234 máy duyệt tăng ca, đi muộn, đổi điện thoại.
+from vagabond.khung.kiem_that import thu_may_duyet_1234  # noqa: F401,E402
 # v1198 in cờ bánh: đọc vận đơn, nhớ màu, chặn người ngoài Bán hàng.
 from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402
 # v1212 tin Facebook, Instagram của Sonneto về Madeleine.
