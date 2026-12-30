@@ -747,13 +747,14 @@ async function scrPosQuay() {
       ? 'Tiền mặt'
       : ((dsPt[0] && dsPt[0].v) || '');
   }
-  var tong = posDon.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0);
-  /* Voucher phan tram bam theo tong bill: them bot mon la so giam tu tinh lai. */
-  if (posDon.km) posDon.giam = String(posKmGiam(posDon.km, tong) || '');
   /* Khuyen mai moi: so tien giam do MAY CHU tinh, may khach chi hien lai.
      Gio hang doi mot chut la tinh lai ngay, khong de so cu tren man hinh
      roi luc chot ra so khac (anh Viet 11/08/2026). */
   await posTinhKm();
+  /* Cong tien SAU khi tinh khuyen mai: qua trong vi cua khach co the vua vao gio (v1218). */
+  var tong = posDon.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0);
+  /* Voucher phan tram bam theo tong bill: them bot mon la so giam tu tinh lai. */
+  if (posDon.km) posDon.giam = String(posKmGiam(posDon.km, tong) || '');
   var giamTay = posSoTien(posDon.giam), dua = posSoTien(posDon.dua);
   /* PHÍ GIAO thu của khách. Màn nhập đơn tay bên Sales thu được từ lâu, màn
      quầy thì gửi cứng số 0, nên đơn tại quầy có ship là hoá đơn thiếu đúng
@@ -2406,10 +2407,10 @@ async function posLuuDon() {
   var laApp = posDon.che_do !== 'Tại chỗ' && posDon.che_do !== 'Mang về';
   var nguon = posNguonThuc();
   var giamTay = posSoTien(posDon.giam), dua = posSoTien(posDon.dua);
-  var tong = posDon.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0);
   /* Tinh lai khuyen mai ngay truoc khi chot: gio hang co the vua doi ma
      man hinh chua kip ve lai. */
   await posTinhKm();
+  var tong = posDon.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0);
   var giamKm = (posDon.kmKq && posDon.kmKq.tong_giam) || 0;
   var giam = giamTay + giamKm;
   var giamDiem = (posDon.diemVe && posDon.diemVe.so_tien) || 0;
@@ -2483,6 +2484,7 @@ async function posLuuDon() {
   } catch (e) {
     posDangLuu = false; busy(false);
     if (await posGiaVuaDoi(e)) return;
+    posDon.kmKq = null; /* tính lại ở lượt vẽ sau: quà ví có thể vừa được dùng ở đơn web */
     return toast((e && e.message) || 'Lưu hoá đơn lỗi, thử lại.', 4000);
   }
   posDangLuu = false;

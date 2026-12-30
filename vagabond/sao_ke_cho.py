@@ -165,8 +165,14 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None, chi_doc=F
 		cho[cty] = tk_cho_doi_tac(cty)
 	if chieu == RA and ("no_the", cty) not in cho:
 		cho[("no_the", cty)] = no_the_cong_ty(cty, chi_doc=True) if chi_doc else no_the_cong_ty(cty)
-	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va,
+	r = tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va,
 		no_the=cho.get(("no_the", cty)) if chieu == RA else None)
+	if chi_doc:
+		return r
+	# v1230: lô chi, hồ sơ APP, thẻ Visa MB, khách trả theo số hoá đơn. Người chỉ xem thì không đọc thêm.
+	from vagabond import may_soan_sao_ke
+
+	return may_soan_sao_ke.bo_sung(r, cty, cho, g.get("tham_chieu") or "")
 
 
 NHOM_THE = "Thẻ tín dụng"

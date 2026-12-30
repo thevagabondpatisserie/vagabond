@@ -10,7 +10,11 @@
   "trang",
   "ma",
   "tu",
-  "moc"
+  "moc",
+  "danh_ba",
+  "nhan_vien",
+  "nhat_ky",
+  "goi_chi"
  ],
  "fields": [
   {
@@ -50,11 +54,35 @@
    "fieldtype": "Int",
    "label": "Mốc đọc gần nhất",
    "read_only": 1
+  },
+  {
+   "fieldname": "danh_ba",
+   "fieldtype": "Long Text",
+   "label": "Người nhận đã nhớ, đã mã hoá",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Long Text",
+   "label": "Chat nhân viên được tự gửi, đã mã hoá",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Tin máy đã gửi, đã mã hoá",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goi_chi",
+   "fieldtype": "Long Text",
+   "label": "Người giám đốc gọi là chị, đã mã hoá",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-29 16:00:00.000000",
+ "modified": "2026-12-30 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Zalo Giam Doc",

@@ -218,3 +218,29 @@ def _nut_them():
 	la("hai chỗ dựng nút (bánh và hàng mùa) cùng một biểu tượng", trang.replace('\\"', '"').count('class="c-them"'), 2)
 	la("biểu tượng SVG nét 1.6", trang.replace('\\"', '"').replace('" + "', '').count('stroke-width="1.6" stroke-linecap="round"/></svg></button>'), 2)
 	dung("nút là vòng kính mờ có viền, không còn nền cyan đặc", "background:rgba(0,0,0,.42)" in trang and ".c-them{" in trang and "background:var(--cyan);color:#00201d" not in trang.split(".c-them{")[1].split("}")[0])
+
+
+@ca("v1228 phông trang khách: mọi trang dùng bản Qualy đã vẽ lại dấu, tệp có thật; mẫu in giữ bản gốc")
+def _phong_dau_ro():
+	cu, moi = "/mau_in/Qualy.otf", "/web_order/phong/qualy-dau-ro.otf"
+	con, dung_moi = [], 0
+	for goc in ("vagabond/public/web_order", "vagabond/public/web_vue", "vagabond/www", "vagabond/trang", "vagabond/templates"):
+		for d, _x, ds in os.walk(os.path.join(GOC, goc)):
+			for t in ds:
+				if t.endswith((".css", ".html", ".js")):
+					with io.open(os.path.join(d, t), encoding="utf-8", errors="replace") as f:
+						s = f.read()
+					dung_moi += moi in s
+					if cu in s:
+						con.append(t)
+	la("còn trang dùng dấu cũ", con, [])
+	dung("có trang dùng dấu mới", dung_moi >= 5)
+	dung("hai tệp có thật, khác nhau", _otf("vagabond/public" + moi) != _otf("vagabond/public" + cu))
+	dung("mẫu in giữ bản gốc", "Qualy.otf" in _doc("vagabond", "mau_in", "thuong_hieu.py"))
+
+
+def _otf(duong):
+	with open(os.path.join(GOC, duong), "rb") as f:
+		b = f.read()
+	dung("là phông: " + duong, b[:4] == b"OTTO" and len(b) > 20000)
+	return b

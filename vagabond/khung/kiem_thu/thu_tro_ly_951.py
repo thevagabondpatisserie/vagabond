@@ -138,7 +138,7 @@ class _Kq:
 		return {"content": [{"type": "text", "text": self.chu}], "usage": {}}
 
 
-def _hoi(cau, chon, tra="", ma_chon=200, lau=0):
+def _hoi(cau, chon, tra="", ma_chon=200, lau=0, rieng=0):
 	"""Gọi thật hoi() với mô hình giả. Trả (kết quả hoặc câu lỗi, các mô hình đã gọi, dòng nhật ký)."""
 	goi, nk, gio = [], [], [100.0]
 
@@ -160,7 +160,7 @@ def _hoi(cau, chon, tra="", ma_chon=200, lau=0):
 	m.tro_ly_so_tay.so_tay = lambda: ST
 	m._ghi_nhat_ky = lambda *a: nk.append(a) or "NK-1"
 	try:
-		r = m.hoi(cau, "Trang chủ")
+		r = m.tra_cuu(cau, "Trang chủ", kenh="Zalo", rieng=1) if rieng else m.hoi(cau, "Trang chủ")
 	except Exception as e:
 		r = str(e)
 	finally:
@@ -176,6 +176,15 @@ def _hoi_so_tay():
 	dung("lượt hai chờ ít nhất 30 giây khi lượt một nhanh", goi[1][1] >= 30)
 	dung("mô hình chính nhận thân mục và màn có thật", "Gửi yêu cầu" in goi[1][2] and "MÀN CÓ THẬT" in goi[1][2])
 	la("nhật ký", (nk[0][3], nk[0][5]), (["Đổi ca"], "so_tay"))
+
+
+@ca("v1222 Codex #1243: câu từ Zalo riêng vẫn tính lượt nhưng nhật ký dùng chung không có câu hỏi, câu trả lời, tên mục; không thành thẻ câu thiếu")
+def _hoi_rieng():
+	for chon, tra, loai in (('{"muc":["S1"],"man":[],"trong_app":true}', "NGUON: SO_TAY\nBấm [[Đổi ca]].", "so_tay"), ('{"muc":[],"man":[],"trong_app":true}', "", "thieu"), ('{"muc":[],"man":[],"trong_app":false}', "", "ngoai")):
+		r, _goi, nk = _hoi("câu riêng muốn đổi ca", chon, tra, rieng=1)
+		la("vẫn trả lời " + loai, (r["loai"], bool(r["tra_loi"])), (loai, True))
+		la("một dòng, không nội dung", [(d[0], d[1], d[2], list(d[3]), d[5], d[6]) for d in nk], [("", "", "", [], loai, "Zalo")])
+	la("danh sách câu thiếu bỏ qua", A.gom_cau([{"name": "a", "creation": "2026-12-30", "cau_hoi": "", "loai_tra_loi": A.TEN_LOAI[A.THIEU]}]), [])
 
 
 @ca("v951 trợ lý: hai lượt gọi cộng lại xong trước lúc app tự huỷ, kể cả lượt một chờ hết hạn (Codex #936)")

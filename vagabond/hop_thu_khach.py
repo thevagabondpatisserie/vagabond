@@ -463,7 +463,14 @@ def lay_ten(ht):
 	try:
 		if SO.goc(h.kenh) in ("facebook", "instagram"):
 			truong = "first_name,last_name,profile_pic" if SO.goc(h.kenh) == "facebook" else "name,username,profile_pic"
-			j = _graph_trang("GET", h.ma_khach_kenh, kenh=h.kenh, params={"fields": truong})
+			try:
+				j = _graph_trang("GET", h.ma_khach_kenh, kenh=h.kenh, params={"fields": truong})
+			except LoiGui:
+				# v1229: Meta không cho đọc hồ sơ của vài khách (3 khách mỗi ngày); tên vẫn có ở danh sách người trong hội thoại.
+				j = t.ten_tu_hoi_thoai(_graph_trang("GET", "me/conversations", kenh=h.kenh, params={"user_id": h.ma_khach_kenh,
+					"platform": "messenger" if SO.goc(h.kenh) == "facebook" else "instagram", "fields": "participants"}), h.ma_khach_kenh)
+				if not j:
+					raise
 			ten = (j.get("name") or " ".join(x for x in (j.get("last_name"), j.get("first_name")) if x) or j.get("username") or "")
 			anh = j.get("profile_pic") or ""
 		elif h.kenh == "zalo":

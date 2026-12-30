@@ -240,12 +240,12 @@ def _():
 	c = sqlite3.connect(":memory:")
 	c.row_factory = sqlite3.Row
 	c.execute("create table `tabSales Invoice` (name text, docstatus int, vgb_huy int, posting_date text,"
-		" vgb_ngay_ban text, custom_nguon text, custom_pancake_display_id text)")
+		" vgb_ngay_ban text, custom_nguon text, custom_pancake_display_id text, creation text)")
 	c.execute("create table `tabSales Invoice Item` (parent text, item_code text, qty real)")
 	# Mùa 01/10 đến 03/10. Bill tặng bán ngày 03/10, duyệt 04/10 (ngoài mùa).
 	for ten, pd, nb, sl in (("HDB-M1", "2026-10-04", "2026-10-03", 1), ("HDB-M2", "2026-10-02", None, 2),
 			("HDB-M3", "2026-10-04", None, 5)):
-		c.execute("insert into `tabSales Invoice` values (?,?,?,?,?,?,?)", (ten, 1, 0, pd, nb, "Hàng tặng", None))
+		c.execute("insert into `tabSales Invoice` values (?,?,?,?,?,?,?,?)", (ten, 1, 0, pd, nb, "Hàng tặng", None, pd + " 10:00:00"))
 		c.execute("insert into `tabSales Invoice Item` values (?,?,?)", (ten, "BASS001", sl))
 	a, b = _chay(c)
 	with a, b, patch.object(mua_vu, "frappe", kiem_kho.frappe):

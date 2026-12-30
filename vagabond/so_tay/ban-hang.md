@@ -303,6 +303,104 @@ Khách thuộc đối tượng mở trang thành viên là tự thấy mã trong
 - Số điện thoại nhân viên không nhận, trừ chương trình đối tượng Nhân viên.
 - Phát cho ai, giảm bao nhiêu: việc này do giám đốc quyết.
 
+## Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+Từ khoá: petit cadeau, quà qr, quà trên mã qr, quét mã nhận quà, mã quà trên hoá đơn, mô phỏng, nhóm đối chứng, ngân sách quà, giá vốn quà
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị | Khuyến mãi (/khuyen-mai), phiếu chương trình | [[Mô phỏng]], [[Tự chạy]] |
+
+Đơn trả đủ tiền từ mức đã khai thì có một mã QR quà. Khách quét, đăng nhập bằng số điện thoại, quà vào Ví.
+
+**Các bước**
+1. Tạo chương trình Tặng món, thêm món quà ở mục Ưu đãi. Không thêm món Điều kiện.
+2. CÁCH PHÁT MÃ chọn [[Mã dùng một lần]] thì mục QUÀ TRÊN MÃ QR hiện ra.
+3. Chọn [[Mô phỏng]], điền các ô, bật chương trình, bấm [[Lưu chương trình]].
+4. Vài ngày sau mở lại phiếu đọc số liệu. Giám đốc duyệt thì đổi sang [[Tự chạy]], bấm Lưu.
+
+**Hệ thống tự làm**
+- In mã QR quà cuối hoá đơn quầy; hiện nút Nhận quà ở trang đơn và biên nhận web của khách.
+- Giữ giá vốn từng phần quà, chạm ngân sách thì ngừng phát. Món chưa có giá vốn thì không phát.
+- Quét lại ra đúng quà cũ, người khác không lấy được. Đơn gốc huỷ hay trả hàng thì thu hồi quà chưa dùng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Món quà chưa có giá vốn nên hệ thống chưa phát. | Kế toán kiểm giá vốn của món quà |
+| Quà trên mã QR không đi cùng Ví quà tự phát hay Máy tự thêm vào đơn đặt. | Tắt mục kia trong cùng phiếu |
+
+**Lưu ý**
+- Mặc định Tắt. Mô phỏng thì khách chưa thấy gì.
+- Dòng Cần xử lý trên phiếu là ca người phải xem.
+- Đơn app giao đồ ăn và Khách sỉ không có mã quà.
+- Tặng món gì, ngân sách bao nhiêu do giám đốc quyết.
+
+## Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Từ khoá: hộ chiếu bánh, passeport, tích dấu, đóng dấu, hành tinh, 10 dấu, đổi bánh, thưởng khách quen
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị | Khuyến mãi (/khuyen-mai), phiếu chương trình | [[Mô phỏng]], [[Tự chạy]] |
+
+Một hành tinh tương đương 100.000 đ giá trị hoá đơn, phần lẻ cộng dồn sang hoá đơn sau. Đủ 10 hành tinh thì khách bấm ngôi sao trên bản đồ ở Trang chính của trang Thành viên, xem ảnh các món và tự chọn 1 món. Món đó vào Ví, rồi khách đi chuyến mới.
+
+**Các bước**
+1. Tạo chương trình Tặng món, thêm các món quà cho khách chọn ở mục Ưu đãi, từ 2 tới 6 món. Khai một món thì quà tự vào Ví. Món chưa có ảnh thì gắn ảnh ở danh mục món.
+2. CÁCH PHÁT MÃ chọn [[Mã dùng một lần]] thì mục HỘ CHIẾU BÁNH hiện ra.
+3. Chọn [[Mô phỏng]], xem số tiền mỗi hành tinh và số hành tinh đổi quà, điền ngân sách, bật chương trình, bấm [[Lưu chương trình]].
+4. Vài ngày sau mở lại phiếu đọc số liệu. Giám đốc duyệt thì đổi sang [[Tự chạy]], bấm Lưu.
+
+**Hệ thống tự làm**
+- Đếm hành tinh từ hoá đơn đã ghi sổ có tên khách. Tính giá trị hoá đơn sau giảm giá, không gồm phí giao, nên quà tặng 0 đ không được tính.
+- Ngân sách giữ theo giá vốn của món khách chọn. Mô phỏng thì tính theo món có giá vốn cao nhất.
+- Khách trả hàng, thiếu hành tinh thì thu hồi quà chưa dùng. Quà đã dùng thì ghi vào Cần xử lý trên phiếu.
+
+## Khách hỏi về hành tinh và quà của hộ chiếu bánh
+Từ khoá: chưa có hành tinh, thiếu hành tinh, chọn quà, xem quà, tạm hết, đổi món quà, hộ chiếu bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, Sales | Trang Thành viên trên điện thoại của khách | Xem quà, Chọn quà, Nhận quà |
+
+**Các bước khách chọn quà**
+1. Ở Trang chính, đủ 10 hành tinh thì ngôi sao ghi Chọn quà. Chưa đủ thì ghi Xem quà, bấm vào chỉ để xem.
+2. Bấm ngôi sao, chọn một món, bấm Nhận quà. Món đó vào Ví quà, đã nhận thì không đổi món.
+
+**Trả lời khách**
+| Tình huống | Cách gỡ |
+|---|---|
+| Món ghi Tạm hết | Món hết hàng hoặc quá ngân sách. Khách chọn món khác hoặc quay lại sau |
+| Hoá đơn không gắn khách | Gắn khách lúc tính tiền |
+| Khách chưa đăng nhập trang Thành viên | Khách đăng nhập một lần bằng số điện thoại |
+| Khách đủ hành tinh mà Ví chưa có quà | Khách bấm ngôi sao, chữ Chọn quà, và chọn 1 món |
+| Hoá đơn chưa ghi sổ | Hành tinh có sau khi hoá đơn ghi sổ |
+
+## Khách dùng quà trong ví tại quầy và trên đơn đặt
+Từ khoá: dùng cho đơn kế tiếp, quà trong ví, khách dùng quà, ví quà, món quà tự vào hoá đơn, quà hết hàng, bỏ quà
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | (tự áp khi gắn khách) |
+| Sales | Tạo đơn, Sửa đơn | Chỉ xem |
+
+Khách mở Ví quà, bấm Dùng cho đơn kế tiếp. Trong 24 giờ sau, món quà tự có trên đơn hoặc hoá đơn kế tiếp của khách.
+
+**Tại quầy**
+1. Gắn khách vào hoá đơn như mọi lần (số điện thoại, mã thành viên).
+2. Món quà tự vào giỏ, dòng khuyến mãi trừ đúng giá món đó. Thu tiền như thường.
+3. Khách đổi ý thì bấm dấu x ở dòng mã ưu đãi. Quà ở lại ví.
+
+**Vì sao không thấy món quà**
+| Hiện tượng | Cách gỡ |
+|---|---|
+| Khách chưa bấm Dùng cho đơn kế tiếp, hoặc bấm quá 24 giờ | Khách bấm lại trong Ví quà, chờ vài giây rồi chạm vào giỏ hàng |
+| Báo quà đang hết hàng | Bán như thường, quà vẫn giữ trong ví |
+| Đơn web đặt bằng số khác số đăng nhập | Khách đăng nhập đúng số đặt đơn |
+
+**Lưu ý**
+- Mỗi mã dùng một lần, ở quầy hoặc trên đơn đặt. Huỷ đơn đặt thì quà về ví.
+- Quà là bánh làm tại bếp: hệ thống chưa đếm được bánh còn trên tủ quầy, hết bánh thì bấm dấu x bỏ quà.
+
 ## In hoá đơn, in tạm tính, phiếu làm món và tem món
 Từ khoá: in bill, in hoá đơn, in lại, tạm tính, in tạm, phiếu làm món, phiếu pha chế, tem, nhãn ly, máy in, không in được, QZ Tray, căn tem, khổ giấy, printer, bill treo chờ trả
 
@@ -856,7 +954,7 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 - Hệ thống không tự duyệt.
 
 ## Vì sao đơn còn treo, chưa ghi sổ được
-Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ được, chưa chốt, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, chuỗi cuối ngày, pending
+Từ khoá: đơn treo, chưa ghi sổ, không ghi sổ được, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, đơn 0 đồng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -873,6 +971,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 | Máy báo | Cách gỡ |
 |---|---|
 | Máy chưa nhận ra tiền khách trả cho đơn này | Dò sao kê, có tiền thì chọn phương thức |
+| Đơn 0 đồng | Chọn Hàng tặng, hoặc sửa giá |
 | Phương thức không dùng được cho nguồn đơn này | Đổi phương thức đúng nguồn |
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
@@ -881,9 +980,9 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 
 **Lưu ý**
 - Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
-- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận một tin. Đơn tặng nhắc riêng người đang giữ việc.
-- Đơn hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
-- Ghi sổ tay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
+- 23:55 nhóm Zalo nhận một tin đơn chưa ghi sổ. Đơn tặng nhắc riêng người đang giữ việc. Thứ Hai kèm số đơn nháp quá 14 ngày.
+- Đơn, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
+- Ghi sổ tay, huỷ ghi sổ là việc của kế toán.
 
 ## Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
 Từ khoá: cà thẻ, quẹt thẻ, mã chuẩn chi, ShinhanBank, chưa chọn phương thức thanh toán, Pancake, đơn treo, miễn phí giao
@@ -2215,6 +2314,34 @@ Từ v676 (giám đốc duyệt 19/11/2026).
 
 **Lưu ý**
 - Đơn cũ đã chọn tiền mặt vẫn giữ nguyên trên biên nhận.
+
+## Đếm bánh mùa cuối ngày, nhận số lệch
+Từ khoá: đếm panettone, đếm khúc cây, bánh mùa, hộp Tết, số đếm lệch, nhận số đếm, bánh thừa, đếm lại, còn bao nhiêu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales đếm, quản lý Sales nhận số lệch | Kiểm bánh hôm nay (/kiem-banh), tab Sales | [[Đếm bánh]] |
+
+Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán trên web đi theo lần đếm này.
+
+**Các bước**
+1. Mở tab Sales, bấm [[Đếm bánh]].
+2. Đếm hết bánh mùa trong tủ, gồm cả bánh khách đặt chưa lấy. Bánh ở quầy hệ thống tự cộng.
+3. Khớp thì số còn bán đổi ngay.
+4. Lệch: bấm [[Xem chỗ lệch]], chọn lý do. Quản lý Sales xem rồi bấm [[Nhận số đếm này]].
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
+| Lệch mà chưa ai nhận số | Web vẫn bán theo số cũ |
+| Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
+| Đã nhận số rồi đếm lại mà lệch | Web vẫn bán theo số đã nhận, tới khi quản lý Sales nhận số mới |
+| Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được. Sales đếm sai thì lưu lại số đúng ở tấm Đếm bánh |
+| Xin bếp làm thêm món số đếm đã cũ hoặc đang thừa | Hệ thống hỏi Đếm lại trước hay Vẫn gửi bếp, chọn cách nào cũng được |
+
+**Lưu ý**
+- Số đếm không ghi sổ kho, không chặn bán, không chặn hoá đơn.
 
 ## Kiểm bánh theo mùa (Trung thu, Tết, panettone)
 Từ khoá: kiểm bánh theo mùa, bánh theo mùa, mùa vụ, trung thu, bánh Tết, panettone, bán lố, sắp hết, còn bán, hạn mức, ngưng nhận đơn, seasonal
@@ -4057,6 +4184,30 @@ Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có s
 - Số lấy từ cột Bán được của Kiểm bánh. Khách không thấy số còn lại.
 - Bánh còn trên Kiểm bánh mà chưa bày hoặc đang tắt bán trên web thì không vào tin; bảng ghi rõ tên để Sales biết.
 
+## Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Từ khoá: bánh có sẵn, còn bánh gì, hôm nay còn bánh nào, tra bánh, kiểm bánh, gợi ý bánh, giao liền, mai nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine, khung Gợi ý cho Sales | [[Gửi bánh có sẵn]] |
+| Sales, cửa hàng | Đơn hàng | [[Bánh có sẵn hôm nay]] |
+
+**Khách nhắn tin**
+1. Khách hỏi kiểu "hôm nay bánh nào có sẵn", khung Gợi ý hiện ngay nút Gửi mấy bánh có sẵn.
+2. Bấm nút: Gửi món mở ra, đã chọn sẵn bánh còn bán hôm nay, tối đa 10 món. Khách nói cỡ 16cm thì chỉ chọn cỡ 16cm.
+3. Bỏ bánh không hợp, bấm [[Xem trước]] rồi [[Gửi]]. Máy không tự gửi.
+
+**Khách gọi điện**
+1. Màn Đơn hàng, bấm [[Bánh có sẵn hôm nay]]. Mỗi cỡ ghi còn mấy cái, đang giữ chỗ, mai nhận mấy cái.
+2. Gõ tên bánh để tìm, bánh đã hết vẫn hiện. Chạm chip Có sẵn, Giao từ mai, Hết để xem một hay nhiều nhóm cùng lúc.
+3. [[Chép tin gửi khách]] để dán vào Zalo. [[Mở Kiểm bánh]] khi cần nhập số hay đếm bánh.
+
+**Lưu ý**
+- Số lấy từ cột Bán được của Kiểm bánh, đã trừ đơn web đang giữ. Kiểm bánh chưa nhập thì ở đây cũng trống.
+- Sales trả lời khách rồi thì nút gợi ý tự ẩn. Hội thoại đang khiếu nại thì không gợi ý bán.
+- Trợ lý soạn câu nói một bánh đang có thì luôn chờ Sales duyệt.
+- Thu ngân xem số còn của quầy ngay trên màn Tính tiền như trước.
+
 ## Madeleine: gửi món dạng thẻ có ảnh
 Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, băng chuyền, đặt qua tin nhắn, xem và đặt trên web, chat tư vấn khách
 
@@ -4350,7 +4501,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
 ## In cờ cắm bánh, xếp sẵn trang A4
-Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
+Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ, gấp cờ, bẻ cờ, bóng cờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4364,13 +4515,16 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
 4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
 5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
+6. Cắt xong bẻ hai đầu cờ ra sau. Tờ in chỉ có lá cờ một màu, không vẽ bóng hay dấu gấp.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
 | Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
-| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn. Chỉ một lá thì bấm [[Sửa chữ, màu, cỡ]] rồi chọn cỡ |
-| Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, cờ tự ra 18 cm |
+| Lá cờ dài bao nhiêu | Bánh 16, 18, 20 cm cờ 19 cm. Bánh 12 cm cờ 12 cm. Máy tự chọn |
+| Muốn cỡ khác | Cả lượt in: bấm [[Chọn cỡ khác]] ở đầu màn. Chỉ một lá: bấm [[Sửa chữ, màu, cỡ]] rồi chọn, từ 10 tới 22 cm |
+| Bẻ hai đầu xong thấy cờ ngắn lại | Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. Cần cờ dài hơn thì chọn cỡ lớn hơn |
+| Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, bánh 12 cm ra cờ 15 cm, bánh lớn hơn ra cờ 22 cm |
 | Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
 
 ## Xem đơn nào chưa in cờ

@@ -544,8 +544,8 @@ def ap_dung(tai_khoan, chien_dich, cu, moi, ma_goi_y=None):
 
 
 def gui_goi_y_tuan():
-	"""Nhịp sáng thứ Hai: gợi ý 14 ngày gửi nhóm Zalo Marketing (mã tin mkt_meta_goi_y)."""
-	from vagabond import kenh_zalo
+	"""Nhịp sáng thứ Hai: gợi ý 14 ngày gửi từng người Marketing (mã tin mkt_meta_goi_y)."""
+	from vagabond import kenh_zalo, nguoi_giu
 
 	cfg, loi = Q._cau_hinh()
 	if not cfg.get("bat") or loi:
@@ -564,6 +564,7 @@ def gui_goi_y_tuan():
 			dong = soan_tin_tuan((tt.get(tk) or {}).get("ten") or tk, goi_y(khung, cds, 14, chi))
 			if dong:
 				kenh_zalo.bao("ban_tin", "ban_hang", "Gợi ý quảng cáo Meta tuần này", dong=dong,
-					link="/chi-phi-quang-cao-meta", khoa="meta_goi_y:%s:%s" % (tk, nowdate()), ma_tin="mkt_meta_goi_y")
+					link="/chi-phi-quang-cao-meta", khoa="meta_goi_y:%s:%s" % (tk, nowdate()), ma_tin="mkt_meta_goi_y",
+					nguoi_giu=nguoi_giu.nhom_marketing())
 		except Exception:
 			frappe.log_error(title="Gợi ý quảng cáo Meta tuần: lỗi", message="Tài khoản %s" % tk)

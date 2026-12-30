@@ -29,6 +29,10 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   c.tl = Object.assign({}, c.tl, {hanh: hanh({tieu: 'Đơn hàng đang được giao', the: {dau: 'A', ten: 'Tài xế Ahamove', phu: '', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})});
   c.nhip(); await nghi();
   ra.tai_xe = chu().includes('href="https://hang.vi-du.test/x"') && chu().includes('Theo dõi tài xế');
+  /* v1223 Le Petit Cadeau: khối quà dùng chữ máy chủ gửi (nhãn Marketing sửa được). */
+  c.tl = Object.assign({}, c.tl, {hanh: hanh({}), qua_qr: {link: 'https://x.vi-du.test/q/abc', qua: '1 Quà mẫu', han: '29/01/2027', chu: {qua: 'Tiêu đề mới', han: 'Hạn mới ', nhan: 'Nút <mới>'}}});
+  c.nhip(); await nghi();
+  ra.qua_chu_marketing = ['Tiêu đề mới', '1 Quà mẫu', 'Hạn mới 29/01/2027', 'Nút &lt;mới&gt;</a>', 'href="https://x.vi-du.test/q/abc"'].every(s => chu().includes(s)) && !/Quà của Quý khách|Nhận quà/.test(chu());
   const x = trang({ok: 1, ma_don: '1', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({the: {ten: '<b>x', link: 'javascript:alert(1)', nut: 'Bấm'}})}); await nghi();
   const hx = x.document.getElementById('than').innerHTML; ra.link_xau = !hx.includes('javascript:') && !hx.includes('<b>x');
   const y = trang(Object.assign({}, tra, {hanh: hanh({da_tra: 0, con_tra: 1})})); await nghi();

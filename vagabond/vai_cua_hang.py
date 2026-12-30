@@ -110,6 +110,10 @@ BANG_VAI = (
 	# Error Log, Patch Log đã làm sạch. Không vào Desk (desk 0), không quyền doctype nào.
 	# Tên khớp giam_sat_may.VAI_GIAM_SAT (ca thu_giam_sat_may_836 chốt).
 	{"vai": "VGB - Giám sát máy", "ho_so": "", "them_san": (), "desk": 0},
+	# v1222 (anh Việt 30/12/2026): tài khoản máy đưa tin soạn sẵn vào Zalo của giám đốc, chỉ đọc được câu nhân viên đang hỏi
+	# trong các chat giám đốc đã chọn.
+	# Tên khớp zalo_gd_hen.VAI_SOAN (ca thu_zalo_gd_hen_1222 chốt).
+	{"vai": "VGB - Soạn Zalo giám đốc", "ho_so": "", "them_san": (), "desk": 0},
 )
 
 

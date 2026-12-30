@@ -220,10 +220,17 @@
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
-  - Giờ chuẩn tuần chỉ giới hạn lúc máy tự lặp lịch, không giới hạn người.
-  - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
-    (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
-  - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
+  - Giờ chuẩn tuần chỉ giới hạn lúc máy đề xuất lịch, không giới hạn người.
+  - Ca chốt: `thu_tu_lo_lich_953` (khung và bench).
+
+- **QT-49. Máy đề xuất lịch, người phụ trách gửi.** Anh Việt chọn "Nút đề xuất + báo ngày bận" 30/12/2026, v1234, thay lịch
+  tự lặp vì "mỗi tuần mỗi khác hết". Máy chỉ ghi Nháp, KHÔNG tự gửi, không đụng ca xếp tay và ca đã gửi.
+  - Cửa hàng chốt cùng ngày: "Nhân viên đăng ký lịch trễ nhất tối thứ 6"; "Thu ngân off. MOD mở ca"; "làm tối rồi làm sáng
+    được, xoay ca giữa các nhân viên, vẫn đảm bảo sức khoẻ, công việc".
+  - Thực hiện: hạn báo ngày bận là hết Thứ Sáu tuần trước (`de_xuat_lich.han_ban`); bộ phận bật MOD mở ca thì chỗ thiếu dồn về
+    ca mở đầu ngày; tối rồi sáng chỉ xếp khi không còn cách khác và kể tên; sáng tối chia đều.
+  - Đăng ký ca chờ duyệt của bộ phận khác giữ hạn riêng ở Cài đặt chấm công.
+  - Ca chốt: `thu_de_xuat_lich_1234` (khung và bench).
 
 - **QT-43. Phiếu nhập ghi 0 đ là chưa có giá, không phải hoá đơn cao hơn.** Anh Việt đồng ý
   24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
@@ -490,7 +497,9 @@
 ## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)
 - Đơn còn nháp của ngày trước mà nay đủ điều kiện (tiền về sau nửa đêm): máy chuyển sang hôm nay, ghi sổ, xuất hoá đơn ngày đó. Báo số đơn cho Kế toán để biết, không phải bấm. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
 - Một nguồn với nút của kế toán: `ban_hang._keo_va_xep`. Theo công tắc tự ghi sổ cuối ngày. Tối đa 14 ngày tính theo ngày bán gốc.
-- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết. Bill quầy ngày cũ chưa nằm trong việc này.
+- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết.
+- Từ v1229 (anh Việt đồng ý 30/12/2026): bill quầy ngày cũ đã đủ điều kiện cũng tự ghi sổ như trên. Bill chuyển khoản phải thấy đủ tiền trên sao kê, bill cà thẻ phải có mã. Tiền mặt của quầy trên phiếu nộp quỹ vẫn tính theo ngày bán. Ca chốt `thu_bill_quay_cu_1229`.
+- Tin 23:55 chỉ nêu lỗi ghi sổ trong 24 giờ qua; thứ Hai kèm số đơn nháp đã quá 14 ngày để không đơn nào rơi khỏi mọi tin (v1229).
 - Ca chốt `thu_don_hom_truoc_1132` (khung và bench).
 
 ## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)
@@ -657,6 +666,7 @@
 - Nối tiếp luật v678 "hệ thống sẽ tự chốt luôn": chỉ tự chốt khi biết chắc tiền của bill nào. Khách ghi hai mã (hai bill, hay một bill và một đơn đặt trước) trong một lần chuyển thì để thu ngân đối chiếu rồi chốt, không tự chia tiền.
 - Anh Việt 29/12/2026: màn QR gặp nhiều mã thì "yêu cầu đối soát thủ công". Mọi chỗ báo đã nhận đủ (hai màn QR, danh sách hoá đơn, Đối soát chuyển khoản, Chốt ca, khối tiền thừa) chỉ tính lần chuyển ghi một mã, đọc qua `chiem_sao_ke.phan_ro`.
 - Bill quầy mang mã bill cả ở ô số đơn, nên đường dò theo số đơn cũng phải bỏ khoản ghi hai mã (`chiem_sao_ke.tien_so_don`). Thu ngân gắn tay số ngân hàng vào bill là đã đối soát, thôi nhắc.
+- v1229: máy tự chuyển bill quầy ngày cũ cũng theo luật này (`chiem_sao_ke.co_dong_chua_ro`): bill dính khoản ghi hai mã thì đứng yên, tin tối nói rõ; gắn tay số ngân hàng rồi thì máy làm tiếp.
 - Không chặn thu ngân chốt tay, không đổi bước ghi sổ. Ca chốt `thu_hai_ma_bill_1190` (bench) và ca v1197 trong `thu_shinhan_o2o_678`, `thu_bao_tien_quay_1190`.
 
 ## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
@@ -727,3 +737,36 @@
 ## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
+
+## Bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026, v1227)
+- Nguyên văn: "ví dụ khách hỏi em ơi hôm nay bánh nào có sẵn thì phải tra cứu bảng này để gợi ý cho sales gửi nhanh bằng nút gửi món". Anh chọn "Tra bánh ngay trong hai màn": Kiểm bánh vẫn là nơi nhập số, đếm bánh; thu ngân giữ như cũ.
+- Máy chỉ chọn sẵn, Sales bấm mới gửi. Không nói số còn cho khách. Câu trợ lý nói một bánh đang có luôn chờ Sales duyệt.
+- Một phép số còn: `kiem_banh.con_tung_dong`, dùng cho trang đặt bánh, bảng tra và gợi ý. Cách làm: [banh-co-san-30-12-2026.md](banh-co-san-30-12-2026.md).
+
+## Cờ cắm bánh (anh Việt 30/12/2026, v1228)
+- Bánh 16, 18, 20 cm dùng cờ dài 19 cm, bánh 12 cm dùng cờ dài 12 cm. Sales vẫn chọn được cỡ khác. Một nguồn: `coTheoBanh` trong `63-don-dat-truoc.js`.
+- Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không bóng, không nét gấp. Nhân viên cắt rồi tự bẻ.
+
+## Sao kê chưa có chứng từ: máy ghi một lượt, xem lại rồi mới cho chạy hằng ngày (anh Việt 30/12/2026, v1230)
+- Nguyên văn: "Lên kế hoạch cho máy chạy hết mấy cái này đi". Anh chọn "Một lượt này, rồi xem lại": KHÔNG có lịch tự ghi sổ hằng ngày cho tới khi anh xem kết quả và chọn lại.
+- Một lượt là người có quyền ghi sổ bấm nút Duyệt sẵn có trên màn. Máy chỉ soạn khi khớp chắc; không chắc thì nói lý do, để người xem. Một nguồn `may_soan_sao_ke.py`.
+- Lô chi và hồ sơ APP đi đúng cửa cũ: phải có giám đốc duyệt và uỷ nhiệm chi. Khách trả theo số hoá đơn chỉ lập phiếu thu nháp.
+- Thẻ Visa MB ngoài Meta theo tài khoản các lần trước, kể cả lần quẹt thẻ tín dụng. Đơn vị mới: phần mềm 6417, còn lại 3311 chờ hoá đơn; lãi tiền gửi 515.
+- Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.
+
+## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
+- *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
+- Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.
+
+## Máy tự ghi chuyển nguyên liệu cho quầy D1 (anh Việt chọn 30/12/2026, v1230)
+- Anh Việt chọn "Máy tự ghi cho quầy D1" trên thẻ hỏi "Cho máy tự ghi chuyển nguyên liệu cho quầy D1 như đang làm cho bếp?". Đây là chính sách tự động đã duyệt cho đường ghi sổ này (cổng kế toán H10.5).
+- Lượt 23:35, sau khi các bếp lấy xong: phần nguyên liệu theo công thức mà hoá đơn từ ngày bật còn chờ trừ thì chuyển về kho quầy, thứ tự Kho tổng (nguyên chai, nguyên hộp), Lab, bếp. Món nào có thì chuyển món đó. Một nguồn `tu_chuyen_nvl.chuyen_ve_quay`.
+- Quầy đã kiểm kê sau lúc bán: không chuyển, không trừ, số đếm đã gồm. Kho xuất đã kiểm kê sau lúc bán: phiếu ghi trước lần đếm để số đếm giữ nguyên.
+- Chỉ kho quầy District 1 (`tu_chuyen_nvl.DIEM_DUOC_CHUYEN`). Thêm điểm bán khác phải hỏi anh Việt.
+- Chỉ bill từ ngày ở ô "Trừ nguyên liệu theo công thức từ ngày": bill trước ngày đó không có phần nguyên liệu nên không sinh phiếu. Dừng riêng phần quầy: tích ô "Dừng tự chuyển nguyên liệu về quầy", bếp vẫn chạy. Xoá ngày máy ghi sản xuất là dừng cả hai.
+- Kho xuất đếm KHỚP sổ sau lúc bán: hàng đã dùng không phải lấy từ sổ kho đó, máy không chuyển từ kho đó mà tìm kho khác, hết kho thì chờ và nêu lý do.
+- Hai luật kiểm kê trên áp như nhau cho phần chuyển cho bếp: một phép `tu_chuyen_nvl.chia_theo_dem`, đọc lần đếm qua `_dem_kho_xuat`.
+- Hoá đơn không bao giờ bị chặn. Bánh thành phẩm không đi đường này.
+
+## Không chắc bánh làm trước hay sau lúc đếm kho: máy tự suy (anh Việt chọn 29/12/2026, PR 1167)
+- Anh Việt chọn "Cho lên, máy tự suy": máy so số đếm hụt với định mức để suy phần bánh làm trước lần đếm. Chỗ nào nhiều cách giải thích gần ngang nhau thì chờ, không đoán. Một nguồn `may_ghi_sx.truoc_dem`.

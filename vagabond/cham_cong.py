@@ -210,12 +210,6 @@ def dau_tuan(d):
 
 # ------------------------------------------------------------- thuần: cài đặt
 
-def _gio_gui(v):
-	"""Giờ gửi lịch tự chạy, trong giờ thức (07:00 tới 21:00); sai thì về mặc định."""
-	p = phut(v)
-	return hhmm(p) if p is not None and 420 <= p <= 1260 else GUI_GIO
-
-
 def _so(v, mac_dinh, gh=None, cho_none=False):
 	if v is None or v == "":
 		return None if cho_none else mac_dinh
@@ -345,8 +339,6 @@ def pham_vi_quyen(quyen, nguoi, chuc=None):
 
 MOC_CAN = (10, 15, 19)
 GIO_TUAN = 48   # v953: giờ làm bình thường tối đa một tuần khi bộ phận chưa khai số khác
-# v955: lịch tự chạy gửi vào Thứ Bảy 09:00 khi chưa chọn khác. Thứ 0 là Thứ Hai; chỉ cho Thứ Năm tới Chủ Nhật để còn đủ ngày lặp và nhắc.
-GUI_THU, GUI_GIO = 5, "09:00"
 
 
 def chuan_diem(d):
@@ -498,17 +490,13 @@ def kiem_cai_dat(du, cu):
 				return "Bộ phận %s có %d người phụ trách, quá mức tối đa %d." % (ma, len(ds), toi_da), None
 			# v953: màn cũ không gửi hai ô này thì giữ giá trị đang lưu, không tự tắt.
 			cu_bp = ((cu or {}).get("bo_phan") or {}).get(str(ma)) or {}
-			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0,
+			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0, "mod_mo": 1 if int(v.get("mod_mo", cu_bp.get("mod_mo")) or 0) else 0,
 				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48)),
-				"tu_chay": 1 if int(v.get("tu_chay", cu_bp.get("tu_chay")) or 0) else 0, "gui_thu": _so(v.get("gui_thu", cu_bp.get("gui_thu")), GUI_THU, (3, 6)),
-				"gui_gio": _gio_gui(v.get("gui_gio", cu_bp.get("gui_gio"))), "cham_4g": 1 if int(v.get("cham_4g", cu_bp.get("cham_4g")) or 0) else 0}
+				"cham_4g": 1 if int(v.get("cham_4g", cu_bp.get("cham_4g")) or 0) else 0}
 			loi, rieng = _so_rieng(v, cu_bp, ma_ca)
 			if loi:
 				return loi, None
 			bp[str(ma)].update(rieng)
-			# v955: lịch tự chạy chỉ báo khi thiếu người, nên phải có người nhận tin.
-			if bp[str(ma)]["tu_lo"] and bp[str(ma)]["tu_chay"] and not ds and not int(cu_bp.get("tu_chay") or 0):
-				return "Chọn người phụ trách trước khi bật Lịch tự chạy, để có người nhận tin khi thiếu người.", None
 		ra["bo_phan"] = bp
 	if "quyen" in du:
 		loi, q = chuan_quyen(du["quyen"])
@@ -2711,10 +2699,10 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	from vagabond import yeu_cau_ns as yc
 	nghi = yc.nghi_trong(bd, kt, [n["nhan_vien"] for n in nv])
 	nc = ma_nghi(dong + khac + truoc)
-	from vagabond import lich_tu_chay
+	from vagabond import de_xuat_lich, lich_tu_chay
 	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "tat_ca": tat_ca, "ds_xem": ds_xem if tat_ca else [],
 		"ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
-		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
+		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi, "ban": de_xuat_lich.ban_trong(bd, kt, [n["nhan_vien"] for n in nv]),
 		"dong": [_dong_xep(r, nc) for r in dong], "hom_nay": str(hn),
 		"dong_khac": [{"nghi_ca": 1 if r.name in nc else 0, "ngay": str(r.ngay), "nhan_vien": r.nhan_vien, "ten_diem": ten_diem.get(r.diem) or "", "gio_vao": r.gio_vao, "gio_ra": r.gio_ra,
 			"trang_thai": r.trang_thai, "phat_sinh": int(r.phat_sinh or 0), "nghi_giua": int(r.nghi_giua or 0)} for r in khac],
@@ -2806,7 +2794,7 @@ def kiem_dang_ky(chon, tuan_bd, hom_nay, truoc_ngay, lua_chon, lich_co, nghi):
 		if (str(d), o["k"]) in da:
 			continue
 		if str(d) in nghi:
-			return "Ngày %s bạn đã được duyệt nghỉ." % d.strftime("%d/%m"), None
+			return "Ngày %s bạn đã được duyệt nghỉ hoặc đã báo không làm được." % d.strftime("%d/%m"), None
 		moi = {"ngay": str(d), "gio_vao": o["vao"], "gio_ra": o["ra"], "nhan_vien": "toi", "ma": "moi-%d" % len(ra)}
 		cu = [dict(y, nhan_vien="toi") for y in lich_co] + [dict(y, nhan_vien="toi", gio_vao=y["vao"], gio_ra=y["ra"]) for y in ra]
 		t = trung_gio(moi, cu)
@@ -2856,7 +2844,8 @@ def dong_moi(d, hs, c, diem, trang_thai):
 	return doc
 
 
-def _xep_them(ngay_ca, ca, nhan_vien, diem):
+def _xep_them(ngay_ca, ca, nhan_vien, diem, bo_ban=False):
+	"""bo_ban: xếp hàng loạt (chép tuần trước, theo mẫu) thì bỏ qua ngày người đó báo không làm được; xếp tay từng ca thì vẫn được."""
 	cd = _cd()
 	c = next((x for x in cd["ca"] if x["ma"] == ca), None)
 	d = ngay(ngay_ca)
@@ -2880,6 +2869,10 @@ def _xep_them(ngay_ca, ca, nhan_vien, diem):
 	from vagabond import yeu_cau_ns as yc
 	if yc.nghi_trong(d, d, [nhan_vien]).get(nhan_vien):
 		frappe.throw("%s đã được duyệt nghỉ ngày này." % hs.ho_ten)
+	if bo_ban:
+		from vagabond import de_xuat_lich
+		if de_xuat_lich.ban_trong(d, d, [nhan_vien]):
+			frappe.throw("%s báo không làm được ngày này." % hs.ho_ten)
 	doc = dong_moi(d, hs, c, diem, NHAP)
 	return {"ma": doc.name}
 
@@ -2942,7 +2935,7 @@ def chep_tuan_truoc(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 		if not r.ca:
 			continue
 		try:
-			_xep_them(str(ngay(r.ngay) + datetime.timedelta(days=7)), r.ca, r.nhan_vien, r.diem)
+			_xep_them(str(ngay(r.ngay) + datetime.timedelta(days=7)), r.ca, r.nhan_vien, r.diem, bo_ban=True)
 			da += 1
 		except (frappe.ValidationError, frappe.PermissionError):
 			# Người đã chuyển sang bộ phận ngoài phạm vi cũng chỉ bỏ qua, không làm hỏng cả lượt.
@@ -3045,7 +3038,7 @@ def _xep_theo_mau(m, bd, diem):
 	da, bo, ly_do = 0, 0, []
 	for d, ca, nv in dong_tu_mau(m, bd):
 		try:
-			_xep_them(str(d), ca, nv, diem)
+			_xep_them(str(d), ca, nv, diem, bo_ban=True)
 			da += 1
 		except (frappe.ValidationError, frappe.PermissionError) as e:
 			frappe.clear_messages()
@@ -3088,14 +3081,17 @@ def dang_ky_xem(tuan=None):
 	nghi = set(yc.nghi_trong(bd, kt, [hs.nhan_vien]).get(hs.nhan_vien) or [])
 	som = hn + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0))
 	dk = _dong_dk(hs, bd, kt)
-	from vagabond import tu_lo_lich
+	from vagabond import de_xuat_lich, tu_lo_lich
+	bao = de_xuat_lich.ban_tuan(bd, [hs.nhan_vien])
+	ban = set(bao.get(hs.nhan_vien) or [])
 	# Cùng một phép đọc với đường nhận ca, có cờ ca đã duyệt nghỉ, để màn và máy chủ không tính giờ khác nhau (Codex #938).
 	quanh = tu_lo_lich._lich([hs.nhan_vien], bd, kt)[hs.nhan_vien]
 	lc = lua_chon_dang_ky(cd, hs.bo_phan)
 	return {"co_ho_so": 1, "bat": int(cd["dang_ky_ca"]), "tuan": str(bd), "hom_nay": str(hn), "truoc_ngay": int(cd["dang_ky_truoc_ngay"] or 0),
-		"lua_chon": lc, "ten_bo_phan": hs.ten_bo_phan or "", **tu_lo_lich.cho_dang_ky(hs, cd, bd, lc, quanh, nghi, som),
+		"lua_chon": lc, "ten_bo_phan": hs.ten_bo_phan or "", **tu_lo_lich.cho_dang_ky(hs, cd, bd, lc, quanh, nghi | ban, som), "da_bao": 1 if hs.nhan_vien in bao else 0,
+		"han_ban": ten_ngay(de_xuat_lich.han_ban(bd)), "mo_ban": 1 if hn <= de_xuat_lich.han_ban(bd) else 0,
 		"ngay": [{"ngay": str(bd + datetime.timedelta(days=i)), "ten": ten_ngay(bd + datetime.timedelta(days=i), hn),
-			"khoa": 1 if bd + datetime.timedelta(days=i) < som else 0, "nghi": 1 if str(bd + datetime.timedelta(days=i)) in nghi else 0}
+			"khoa": 1 if bd + datetime.timedelta(days=i) < som else 0, "nghi": 1 if str(bd + datetime.timedelta(days=i)) in nghi else 0, "ban": 1 if str(bd + datetime.timedelta(days=i)) in ban else 0}
 			for i in range(7)],
 		"da_dk": [{"ma": r.name, "ngay": str(r.ngay), "k": "%s|%s" % (r.ca or "", r.diem or "")} for r in dk],
 		"lich": [{"ngay": str(r.ngay), "ten_ca": r.ten_ca or "", "gio": "%s - %s" % (r.gio_vao, r.gio_ra), "trang_thai": r.trang_thai}
@@ -3127,6 +3123,8 @@ def dang_ky_gui(tuan=None, chon=None):
 	som = hn + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0))
 	cu = _dong_dk(hs, bd, kt)
 	giu = [r for r in cu if ngay(r.ngay) < som]
+	from vagabond import de_xuat_lich
+	nghi |= set(de_xuat_lich.ban_trong(bd, kt, [hs.nhan_vien]).get(hs.nhan_vien) or [])
 	# Codex #640: màn cũ có thể gửi lại cả ca đã qua hạn (đang khoá, không bỏ chọn được); máy chủ tự giữ.
 	chon = bo_chon_da_giu(chon, ["%s#%s|%s" % (r.ngay, r.ca or "", r.diem or "") for r in giu])
 	loi, moi = kiem_dang_ky(chon, bd, hn, cd["dang_ky_truoc_ngay"], lua_chon_dang_ky(cd, hs.bo_phan),

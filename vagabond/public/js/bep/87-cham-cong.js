@@ -208,21 +208,6 @@ function ccVeDongY() {
   });
 }
 
-/* THUẦN. v787 (anh Việt 11/12/2026, kiểu B): nền và vầng của nút tròn chấm công. Vào ca xanh lá, Ra ca cam,
-   còn việc của ca thì xám phẳng. Chữ trắng trên phần đậm của nền (tâm sáng lệch lên góc trái, giữa nút đã đậm). */
-function ccNenNut(conViec, ra) {
-  /* v787: kiểu C anh Việt chọn 11/12: nền chuyển màu, viền trắng, vòng mờ ngoài. */
-  if (conViec) return '#d0d5dd;box-shadow:none';
-  return ra ? 'linear-gradient(160deg,#f97316,#c2410c);box-shadow:0 0 0 6px #fff,0 0 0 9px rgba(194,65,12,.25),0 14px 30px rgba(194,65,12,.30)'
-    : 'linear-gradient(160deg,#22c55e,#15803d);box-shadow:0 0 0 6px #fff,0 0 0 9px rgba(21,128,61,.25),0 14px 30px rgba(21,128,61,.30)';
-}
-
-/* Biểu tượng cửa: Vào ca mũi tên đi vào, Ra ca mũi tên đi ra. Vẽ SVG thẳng, không emoji (máy quét emoji của UI-B làm lệch). */
-function ccHinhNut(ra) {
-  return '<svg data-cchinhnut="1" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin-bottom:6px">' +
-    (ra ? '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
-      : '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>') + '</svg>';
-}
 /* v942 (anh Việt 22/12/2026): tài khoản chưa chấm công được thì màn tự nói hồ sơ kẹt ở bước nào
    và đưa nút làm tiếp, không bảo nhân viên đi hỏi. Khoá theo trạng thái hồ sơ nhân sự. */
 var CC_HS_BUOC = {
@@ -257,9 +242,7 @@ function ccVe() {
     var buoc = CC_HS_BUOC[kq.hs_tt] || null;
     var k1 = frame('Chấm công', '<div class="card" style="padding:16px;text-align:center">' +
       (ccAiDangDung(kq) || '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chưa có hồ sơ nhân viên</div>') +
-      '<button type="button" data-ccchuahs="1" aria-disabled="true" aria-label="Vào ca, chưa dùng được" style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:#d0d5dd;' +
-      'color:#475467;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:not-allowed"><span style="font-size:26px;font-weight:700">Vào ca</span>' +
-      '<span style="font-size:14px;margin-top:4px">Ra ca ở cùng nút này</span></button>' +
+      ccNutCua({ khoa: 'data-ccchuahs', nhan: 'Vào ca, chưa dùng được', mau: 'xam', chu: 'Vào ca', phu: 'Ra ca ở cùng nút này', ten: kq.tk, luc: kq.bay_gio }) +
       (buoc ? '<div data-ccbuoc="1" style="font-size:15px;font-weight:700;color:#b42318;line-height:1.5">' + h(buoc[0]) + '</div>' +
       '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">' + h(buoc[1]) + '</div></div>' +
       '<button type="button" class="btn" data-ccdienhs="1" style="margin:0 12px;width:calc(100% - 24px);min-height:48px">' + h(buoc[2]) + '</button>'
@@ -293,11 +276,8 @@ function ccVe() {
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ccTenCaNut(ca, kq.gio_chuan_ps)) + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + ccDangThem(kq) + '</div>' : '') + ccLoiNut(kq) +
     (kq.ps_thang ? '<div data-ccps="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">' + h(ccPsThang(kq.ps_thang)) + '</div>' : '') +
-    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:20px auto 16px;width:196px;height:196px;border-radius:50%;border:0;background:' + ccNenNut(conViec, ra) +
-    ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">' +
-    ccHinhNut(ra) +
-    '<span style="font-size:24px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + h(nut.chu || 'Vào ca') + '</span>' +
-    '<span style="margin-top:4px;max-width:156px;line-height:1.3;font-size:15px;font-weight:600;opacity:.9">' + h(conViec ? ccChuConViec(kq.viec, conViec) : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
+    ccNutCua({ khoa: 'data-cccham', nhan: nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : ''), mau: conViec ? 'xam' : ra ? 'cam' : 'xanh', chu: nut.chu || 'Vào ca',
+      phu: conViec ? ccChuConViec(kq.viec, conViec) : String(kq.bay_gio || '').slice(11, 16), ten: kq.ho_ten, luc: kq.bay_gio }) +
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center">' + dk + '</div>' +
     (kq.chan ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(kq.chan) + '</div>' :
       conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(ccCauConViec(kq.viec, conViec)) + '</div>' :
@@ -638,8 +618,12 @@ async function ccBam(e, boHoiWifi, y) {
     if ((kq.nut || {}).viec === 'ra' && kq.ca) ts.ca = kq.ca.ma;
     var r = await api('vagabond.cham_cong.cham', ts);
     toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap || r.them ? 6000 : 4000);
-    go(scrCc, true);
     if (r.loai === 'Vào ca' && !+r.lap && !+r.cho_tb && typeof qdMoiSauVao === 'function') setTimeout(function () { qdMoiSauVao().catch(function () { }); }, 2500);
+    /* Máy chủ đã ghi lượt chấm thì cửa mới chạy (thiết bị chờ duyệt, bấm lặp thì không). Chạy hết rồi mới vẽ lại màn;
+       người dùng đã sang màn khác trong lúc đó thì không kéo về. */
+    if (+r.ok && !+r.lap && !+r.noi_tiep && (r.loai === 'Vào ca' || r.loai === 'Ra ca') &&
+      await ccCuaChay(r.loai === 'Ra ca', kq.ho_ten, kq.bay_gio) && !document.querySelector('[data-cccham]')) return;
+    go(scrCc, true);
   } catch (er) { toast(errMsg(er), 6000); go(scrCc, true); }
   finally { ccDang = 0; }
 }
@@ -770,6 +754,8 @@ function ccMoManHt(mo) {
   if ((mo.ds || []).length) return ccChonPhieuHt(mo);
   if (mo.loai === 'chot_ket') return go(scrPosChonQuay);
   if (mo.loai === 'khach_cho') return go(scrHopThu);
+  if (mo.loai === 'dem_mua') { location.href = '/kiem-banh?diem=SALES&dem=1'; return; }
+  if (mo.loai === 'don_hang') return vgbGo('QLDT');
   if (mo.loai === 'giao_hang') return go(mo.ma ? function () { return scrVdView(mo.ma); } : scrVanDon);
   if (mo.loai === 'nhan_hang') return go(mo.ma ? function () { return scrNhanDcXacNhan(mo.ma); } : scrHangVeKho);
   return vclMo(mo);
@@ -1816,4 +1802,281 @@ function bdhTinhTam(loai) {
   inNapJs('/assets/vagabond/js/tinh_tam_toan_man.js?v=' + APPVER).then(function () {
     if (conMan() && window.VGB_TINH_TAM) window.VGB_TINH_TAM.mo(loai);
   }).catch(function () { if (conMan()) toast('Chưa mở được Góc tĩnh, kiểm tra mạng rồi bấm lại'); });
+}
+
+/* ---------- v1235 Nút chấm công hình cánh cửa ----------
+   Anh Việt 30/12/2026: "Vẽ cánh cửa đi. Bấm vào thì cửa đóng. Ra ca cửa mở. Vẽ như style mấy ngôi sao khách chấm",
+   rồi "máy tự phân chia shuffle", đủ 10 mẫu. Chờ Vào ca thì cửa mở, trong ca thì cửa đóng. Cùng bút với ccSaoTay:
+   mực xanh đi hai lượt, màu tô lệch khỏi nét. Mỗi hàm trong MAU nhận mo (0 đóng, 1 mở hết) và s (hạt nét tay). */
+var CC_CUA = (function () {
+  var MUC = '#1F3FA8', VANG = '#FFD23F';
+  function ngau(s) { var v = Math.sin(s * 91.7 + 13.1) * 10000; return (v - Math.floor(v) - .5) * 2; }
+  function net(p, s, bien, tron, kin) {
+    var q = p.map(function (a, i) { return [a[0] + ngau(s + i * 2.3) * bien, a[1] + ngau(s + i * 3.7 + 50) * bien]; }), n = q.length, d, i;
+    function f(a) { return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }
+    function g(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    if (tron) {
+      if (kin) { d = 'M' + f(g(q[n - 1], q[0])); for (i = 0; i < n; i++) d += 'Q' + f(q[i]) + ' ' + f(g(q[i], q[(i + 1) % n])); return d; }
+      d = 'M' + f(q[0]); for (i = 1; i < n - 1; i++) d += 'Q' + f(q[i]) + ' ' + f(i === n - 2 ? q[n - 1] : g(q[i], q[i + 1])); return d;
+    }
+    d = 'M' + f(q[0]);
+    for (i = 1; i < n + (kin ? 1 : 0); i++) {
+      var a = q[i - 1], b = q[i % n], m = g(a, b), L = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.min(2.2, L * .03);
+      d += 'Q' + (m[0] + ngau(s + i * 5.1) * c).toFixed(1) + ' ' + (m[1] + ngau(s + i * 7.9) * c).toFixed(1) + ' ' + f(b);
+    }
+    return d;
+  }
+  /* o: to (màu tô), w (nét), tron, ho (nét hở), muc */
+  function hinh(p, s, o) {
+    o = o || {}; var kin = !o.ho, w = o.w || 2.6, b = o.bien == null ? .8 : o.bien, m = o.muc || MUC;
+    return (o.to ? '<path d="' + net(p, s, b, o.tron, true) + 'Z" fill="' + o.to + '" transform="translate(1.8 1.3)"/>' : '') +
+      (o.khongVien ? '' : '<path d="' + net(p, s, b, o.tron, kin) + '" fill="none" stroke="' + m + '" stroke-width="' + w + '"/>' +
+      '<path d="' + net(p, s + 33, b * 1.7, o.tron, kin) + '" fill="none" stroke="' + m + '" stroke-width="' + (w * .5).toFixed(1) + '" opacity=".55"/>');
+  }
+  function hcn(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+  function elip(cx, cy, rx, ry, n) { var r = []; n = n || 14; for (var i = 0; i < n; i++) r.push([cx + Math.cos(i / n * 6.2832) * rx, cy + Math.sin(i / n * 6.2832) * ry]); return r; }
+  function sao(cx, cy, R, s) { var r = []; for (var i = 0; i < 10; i++) { var g = -1.5708 + ngau(s) * .2 + i * .62832, k = i % 2 ? R * .45 : R; r.push([cx + Math.cos(g) * k, cy + Math.sin(g) * k]); } return r; }
+  /* Cánh cửa quay quanh bản lề trái ra phía người xem, quá 90 độ nên mở hết thì thấy trọn bên trong. */
+  function quay(hx, cy, W, mo) {
+    var t = mo * 2.06, c = Math.cos(t), s = Math.sin(t);
+    return function (p) { return p.map(function (a) { var u = (a[0] - hx) / W; return [hx + (a[0] - hx) * c * (1 + .1 * s * u), cy + (a[1] - cy) * (1 + .15 * u * s)]; }); };
+  }
+  function co(x, y, s) { return hinh([[x - 9, y], [x - 5, y - 9], [x - 3, y - 1], [x + 1, y - 13], [x + 3, y - 1], [x + 8, y - 8], [x + 9, y]], s, { ho: 1, w: 2 }); }
+
+  var MAU = {
+    /* 1. Cửa tiệm: mái hiên sọc, cửa kính, bên trong có bánh trên kệ */
+    tiem: function (mo, s) {
+      var x = 82, y = 62, W = 86, H = 132, q = quay(x, y + H / 2, W, mo), o = '';
+      o += hinh([[26, 196], [226, 195]], s + 1, { ho: 1, w: 2.8 });
+      o += hinh(hcn(x - 9, y - 6, W + 18, H + 7), s + 2, { to: '#fff' });
+      o += hinh(hcn(x, y, W, H), s + 3, { to: VANG });
+      o += hinh([[x + 8, y + 92], [x + W - 6, y + 91]], s + 4, { ho: 1, w: 2.4 });
+      o += hinh([[x + 24, y + 90], [x + 26, y + 66], [x + 64, y + 65], [x + 66, y + 90]], s + 5, { to: '#fff', w: 2.2 });
+      o += hinh([[x + 25, y + 74], [x + 32, y + 80], [x + 38, y + 73], [x + 45, y + 81], [x + 52, y + 73], [x + 58, y + 80], [x + 65, y + 73]], s + 6, { ho: 1, tron: 1, w: 1.9 });
+      o += hinh(elip(x + 45, y + 58, 6, 6, 8), s + 7, { to: '#FF6B5E', tron: 1, w: 2 });
+      o += hinh([[x + 46, y + 52], [x + 50, y + 44]], s + 8, { ho: 1, w: 1.8 });
+      o += hinh([[x + 14, y + 104], [x + 30, y + 103]], s + 9, { ho: 1, w: 1.8 }) + hinh([[x + 44, y + 110], [x + 70, y + 109]], s + 10, { ho: 1, w: 1.8 });
+      var canh = hinh(q(hcn(x, y, W, H)), s + 11, { to: '#FF8A5C' }) +
+        hinh(q(hcn(x + 14, y + 14, W - 28, 66)), s + 12, { to: '#D6F6FC', w: 2.2 }) +
+        hinh(q([[x + 24, y + 54], [x + 44, y + 28]]), s + 13, { ho: 1, w: 1.8 }) + hinh(q([[x + 34, y + 60], [x + 56, y + 32]]), s + 14, { ho: 1, w: 1.8 }) +
+        hinh(q(hcn(x + 14, y + 94, W - 28, 26)), s + 15, { w: 2 }) +
+        hinh(q(elip(x + W - 7, y + 87, 4, 4, 7)), s + 16, { to: VANG, tron: 1, w: 2 });
+      o += canh;
+      var soc = '', n = 7, rx = 60, rw = 130 / n;
+      for (var i = 0; i < n; i++) {
+        var a = rx + i * rw, b = a + rw, ta = 72 + i * 106 / n, tb = 72 + (i + 1) * 106 / n;
+        soc += hinh([[ta, 26], [tb, 26], [b, 50], [b - 2, 58], [(a + b) / 2, 63], [a + 2, 58], [a, 50]], s + 20 + i, { to: i % 2 ? '#fff' : '#52D8F0', w: 2.2, bien: .6 });
+      }
+      o += soc;
+      o += hinh([[196, 194], [198, 174], [218, 174], [220, 194]], s + 30, { to: '#FF6B5E', w: 2.2 }) + hinh(elip(208, 160, 15, 15, 9), s + 31, { to: '#5CCB7A', tron: 1, w: 2.2, bien: 1.8 }) + hinh([[208, 173], [207, 160], [212, 155]], s + 32, { ho: 1, w: 1.8 });
+      return o;
+    },
+    /* 2. Cửa vòm: đèn trong nhà hắt ra sân, có con mèo ngồi chờ */
+    vom: function (mo, s) {
+      var x = 86, y = 28, W = 84, H = 166, r = W / 2, q = quay(x, y + H / 2, W, mo), o = '', i;
+      function vom(d) { var p = [[x + d, y + H]]; for (var i = 0; i <= 18; i++) { var g = Math.PI + i / 18 * Math.PI; p.push([x + r + Math.cos(g) * (r - d), y + r + Math.sin(g) * (r - d)]); } p.push([x + W - d, y + H]); return p; }
+      if (mo > .05) o += '<path d="M' + x + ' 194L' + (x + W) + ' 194L' + (x + W + 34 * mo) + ' 218L' + (x - 6 * mo) + ' 218Z" fill="' + VANG + '" opacity="' + (.55 * mo).toFixed(2) + '"/>';
+      o += hinh([[24, 195], [230, 194]], s + 1, { ho: 1, w: 2.8 });
+      o += hinh(vom(-10), s + 2, { to: '#fff', bien: .45 });
+      for (i = 0; i < 5; i++) { var g = Math.PI * (1.17 + i * .166); o += hinh([[x + r + Math.cos(g) * (r + 1), y + r + Math.sin(g) * (r + 1)], [x + r + Math.cos(g) * (r + 10), y + r + Math.sin(g) * (r + 10)]], s + 40 + i, { ho: 1, w: 1.8, bien: .4 }); }
+      o += hinh(vom(0), s + 3, { to: VANG, bien: .45 }) + co(50, 194, s + 26) + co(66, 195, s + 27);
+      o += hinh([[x + r, y + 2], [x + r + 1, y + 34]], s + 4, { ho: 1, w: 2 }) + hinh([[x + r - 15, y + 50], [x + r - 7, y + 34], [x + r + 8, y + 34], [x + r + 16, y + 50]], s + 5, { to: '#FF6B5E', w: 2.2 }) + hinh(elip(x + r + 1, y + 54, 5, 5, 7), s + 6, { to: '#fff', tron: 1, w: 1.8 });
+      o += hinh([[x + 20, y + H - 2], [x + 22, y + H - 38], [x + W - 18, y + H - 39], [x + W - 16, y + H - 2]], s + 7, { ho: 1, w: 2.2 }) + hinh([[x + 14, y + H - 39], [x + W - 11, y + H - 40]], s + 8, { ho: 1, w: 2.6 });
+      o += hinh([[x + 34, y + H - 42], [x + 33, y + H - 54], [x + 52, y + H - 54], [x + 51, y + H - 42]], s + 9, { to: '#fff', w: 2 }) + hinh([[x + 38, y + H - 60], [x + 41, y + H - 66], [x + 38, y + H - 72]], s + 10, { ho: 1, tron: 1, w: 1.7 }) + hinh([[x + 47, y + H - 60], [x + 50, y + H - 66], [x + 47, y + H - 72]], s + 11, { ho: 1, tron: 1, w: 1.7 });
+      o += hinh(q(vom(0)), s + 12, { to: '#52D8F0', bien: .45 });
+      for (i = 1; i < 4; i++) { var vx = x + i * W / 4, vy = y + r - Math.sqrt(Math.max(0, r * r - (vx - x - r) * (vx - x - r))) + 3; o += hinh(q([[vx, i === 2 ? y + 66 : vy], [vx, y + H - 4]]), s + 13 + i, { ho: 1, w: 1.8 }); }
+      o += hinh(q(elip(x + r, y + 46, 15, 15, 10)), s + 18, { to: '#FFF3C4', tron: 1, w: 2.2 }) + hinh(q([[x + r, y + 31], [x + r, y + 61]]), s + 19, { ho: 1, w: 1.7 }) + hinh(q([[x + r - 15, y + 46], [x + r + 15, y + 46]]), s + 20, { ho: 1, w: 1.7 });
+      o += hinh(q(elip(x + W - 11, y + 98, 4.4, 4.4, 7)), s + 21, { to: VANG, tron: 1, w: 2 });
+      /* mèo */
+      o += hinh([[213, 190], [226, 186], [228, 170], [221, 164]], s + 22, { ho: 1, tron: 1, w: 3 });
+      o += hinh([[186, 196], [185, 182], [189, 164], [200, 158], [210, 164], [216, 182], [216, 196], [201, 195]], s + 23, { to: '#FF8A5C', w: 2.3, tron: 1 });
+      o += hinh([[183, 153], [184, 136], [192, 143], [202, 142], [210, 135], [212, 152], [209, 160], [203, 165], [192, 165], [186, 161]], s + 24, { to: '#FF8A5C', w: 2.3 });
+      o += '<g fill="' + MUC + '"><circle cx="193" cy="152.5" r="1.9"/><circle cx="203.5" cy="152" r="1.9"/></g>' + hinh([[196, 157], [198.5, 158.5], [201, 157]], s + 25, { ho: 1, w: 1.5, bien: .3 });
+      return o;
+    },
+    /* 3. Cửa tròn mở ra vũ trụ: giữ dáng tròn đang quen, trong là hành tinh và sao */
+    vutru: function (mo, s) {
+      var cx = 138, cy = 112, R = 76, q = quay(cx - R, cy, R * 2, mo * .93), o = '', i;
+      o += hinh(elip(cx, cy, R + 13, R + 13, 18), s + 1, { to: '#fff', tron: 1, w: 2.8 });
+      for (i = 0; i < 12; i++) { var g = i / 12 * 6.2832 + .26; o += hinh(elip(cx + Math.cos(g) * (R + 7), cy + Math.sin(g) * (R + 7), 1.9, 1.9, 6), s + 60 + i, { to: VANG, tron: 1, w: 1.4, bien: .3 }); }
+      o += hinh(elip(cx, cy, R, R, 18), s + 2, { to: '#2B4FC7', tron: 1 });
+      [[-30, -40, 8], [34, -48, 6], [48, 22, 7], [-46, 14, 5], [-14, 52, 7], [22, 54, 4]].forEach(function (a, k) { o += hinh(sao(cx + a[0], cy + a[1], a[2], s + k), s + 80 + k, { to: VANG, khongVien: 1, bien: .5 }); });
+      o += hinh(elip(cx + 4, cy, 25, 25, 12), s + 3, { to: '#FF8A5C', tron: 1, muc: '#fff', w: 2.3 });
+      o += hinh([[cx - 14, cy - 9], [cx + 2, cy - 5], [cx + 20, cy - 12]], s + 4, { ho: 1, tron: 1, muc: '#fff', w: 1.8 });
+      o += hinh([[cx - 20, cy + 3], [cx - 38, cy + 15], [cx - 28, cy + 21], [cx + 6, cy + 10], [cx + 40, cy - 9], [cx + 43, cy - 17], [cx + 28, cy - 13]], s + 5, { ho: 1, tron: 1, muc: VANG, w: 3.4 });
+      o += hinh(q(elip(cx, cy, R, R, 20)), s + 12, { to: '#52D8F0', tron: 1 });
+      o += hinh(q(elip(cx, cy, R - 12, R - 12, 18)), s + 13, { tron: 1, w: 1.8 });
+      o += hinh(q(elip(cx, cy - 14, 30, 30, 14)), s + 14, { to: '#2B4FC7', tron: 1, w: 2.4 });
+      o += hinh(q(sao(cx - 2, cy - 14, 17, 2)), s + 15, { to: VANG, w: 1.8, muc: '#fff', bien: .6 });
+      o += hinh(q([[cx - 26, cy + 38], [cx + 26, cy + 37]]), s + 16, { ho: 1, w: 5 });
+      o += hinh(q(elip(cx + R - 6, cy + 2, 4, 9, 9)), s + 17, { to: VANG, tron: 1, w: 2 });
+      return o;
+    },
+    /* 4. Cửa chớp Sài Gòn: hai cánh, giàn hoa giấy, trong nhà có quạt trần */
+    chop: function (mo, s) {
+      var x = 80, y = 44, W = 92, H = 150, q1 = quay(x, y + H / 2, W / 2, mo), q2 = quay(x + W, y + H / 2, -W / 2, mo), o = '', i;
+      o += hinh([[24, 195], [230, 194]], s + 1, { ho: 1, w: 2.8 }) + hinh(hcn(x - 9, y - 8, W + 18, H + 9), s + 2, { to: '#fff' }) + hinh(hcn(x, y, W, H), s + 3, { to: VANG });
+      o += hinh([[x + 46, y + 2], [x + 46, y + 20]], s + 4, { ho: 1, w: 2 }) + hinh([[x + 14, y + 25], [x + 44, y + 19], [x + 78, y + 26], [x + 48, y + 28]], s + 5, { to: '#FF8A5C', w: 2, tron: 1 });
+      o += hinh([[x + 22, y + H - 3], [x + 23, y + H - 34], [x + 70, y + H - 34], [x + 71, y + H - 3]], s + 6, { ho: 1, w: 2.2 }) + hinh([[x + 14, y + H - 35], [x + 78, y + H - 36]], s + 7, { ho: 1, w: 2.8 });
+      o += hinh([[x + 38, y + H - 38], [x + 36, y + H - 60], [x + 56, y + H - 60], [x + 54, y + H - 38]], s + 8, { to: '#fff', w: 2 }) + hinh([[x + 37, y + H - 49], [x + 55, y + H - 49]], s + 9, { ho: 1, w: 1.7 }) + hinh([[x + 47, y + H - 60], [x + 52, y + H - 72]], s + 10, { ho: 1, w: 1.8 });
+      [[q1, x], [q2, x + W / 2]].forEach(function (c, k) {
+        o += hinh(c[0](hcn(c[1], y, W / 2, H)), s + 11 + k, { to: '#5CCB7A' }) + hinh(c[0](hcn(c[1] + 8, y + 12, W / 2 - 16, 74)), s + 13 + k, { w: 2 }) + hinh(c[0](hcn(c[1] + 8, y + 98, W / 2 - 16, 40)), s + 15 + k, { w: 2 });
+        for (i = 0; i < 6; i++) o += hinh(c[0]([[c[1] + 9, y + 22 + i * 10.5], [c[1] + W / 2 - 9, y + 21 + i * 10.5]]), s + 17 + k * 8 + i, { ho: 1, w: 1.6, bien: .5 });
+        o += hinh(c[0](elip(c[1] + (k ? 5 : W / 2 - 5), y + 92, 2.8, 2.8, 6)), s + 34 + k, { to: VANG, tron: 1, w: 1.7, bien: .3 });
+      });
+      o += hinh([[56, 34], [92, 24], [128, 30], [166, 22], [196, 36], [204, 62]], s + 36, { ho: 1, tron: 1, w: 2, muc: '#2F9E55' });
+      [[58, 36, 9], [74, 27, 8], [94, 25, 10], [113, 30, 7], [133, 28, 9], [153, 25, 8], [174, 26, 10], [193, 37, 9], [203, 55, 8], [200, 72, 6], [54, 52, 6]].forEach(function (a, k) { o += hinh(elip(a[0], a[1], a[2], a[2] * .85, 7), s + 40 + k, { to: k % 3 === 1 ? '#FF9EB5' : '#FF5C8A', tron: 1, w: 1.9, bien: 1.6 }); });
+      return o;
+    },
+    /* 5. Cửa lùa giấy: kéo sang bên thấy trăng và cành hoa */
+    lua: function (mo, s) {
+      var x = 54, y = 34, W = 142, H = 152, n = W / 2, k = x + n - (n - 10) * mo, o = '', i;
+      function canh(a, sd, m) {
+        var r = hinh(hcn(a, y, n, H), s + sd, { to: m }), j;
+        for (j = 1; j < 3; j++) r += hinh([[a + j * n / 3, y + 3], [a + j * n / 3, y + 112]], s + sd + j, { ho: 1, w: 1.7, bien: .5 });
+        for (j = 1; j < 5; j++) r += hinh([[a + 3, y + j * 28], [a + n - 3, y + j * 28]], s + sd + 3 + j, { ho: 1, w: 1.7, bien: .5 });
+        return r + hinh(hcn(a + 6, y + 120, n - 12, 25), s + sd + 9, { to: '#FF8A5C', w: 1.9 });
+      }
+      o += hinh([[24, 195], [230, 194]], s + 1, { ho: 1, w: 2.8 }) + hinh(hcn(x - 10, y - 10, W + 20, H + 20), s + 2, { to: '#B5744A' });
+      o += hinh(hcn(x, y, W, H), s + 3, { to: '#2B4FC7' });
+      o += hinh(elip(x + 106, y + 40, 21, 21, 12), s + 4, { to: '#FFF3C4', tron: 1, muc: '#fff', w: 2 });
+      o += hinh([[x + W, y + 92], [x + 122, y + 84], [x + 104, y + 92], [x + 84, y + 84]], s + 5, { ho: 1, tron: 1, muc: '#fff', w: 3 }) + hinh([[x + 112, y + 88], [x + 104, y + 74]], s + 6, { ho: 1, muc: '#fff', w: 2.2 });
+      [[86, 82], [103, 72], [106, 94], [122, 82], [134, 92], [95, 90]].forEach(function (a, j) { o += hinh(elip(x + a[0], y + a[1], 5.4, 5.4, 6), s + 60 + j, { to: '#FF9EB5', tron: 1, muc: '#fff', w: 1.4, bien: 1 }); });
+      [[88, 24, 5], [130, 66, 4], [82, 56, 4]].forEach(function (a, j) { o += hinh(sao(x + a[0], y + a[1], a[2], s + j), s + 66 + j, { to: VANG, khongVien: 1, bien: .4 }); });
+      o += hinh([[x + 72, y + H - 14], [x + 96, y + H - 26], [x + 120, y + H - 16], [x + W - 2, y + H - 24], [x + W - 1, y + H - 2], [x + 72, y + H - 2]], s + 7, { to: '#52D8F0', w: 2 });
+      o += canh(x, 20, '#FFF8E1') + canh(k, 32, '#FFFDF6') + hinh(elip(k + n - 9, y + 80, 3, 7, 8), s + 44, { to: VANG, tron: 1, w: 1.8, bien: .4 });
+      return o;
+    },
+    /* 6. Thang máy lên tầng mây */
+    thangmay: function (mo, s) {
+      var x = 76, y = 46, W = 98, H = 146, n = W / 2, d = (n - 5) * mo, o = '';
+      o += hinh([[24, 195], [230, 194]], s + 1, { ho: 1, w: 2.8 }) + hinh(hcn(x - 16, y - 34, W + 32, H + 36), s + 2, { to: '#FFF3C4' }) + hinh(hcn(x, y, W, H), s + 3, { to: '#52D8F0' });
+      o += '<g clip-path="url(#cuacat)">';
+      [0, 1, 2, 3, 4].forEach(function (i) { o += hinh([[x + 49, y + 66], [x + 12 + i * 19, y - 4]], s + 70 + i, { ho: 1, muc: '#fff', w: 2 }); });
+      o += hinh(elip(x + 50, y + 62, 19, 19, 11), s + 4, { to: VANG, tron: 1, w: 2.3 });
+      o += hinh([[x + 6, y + 92], [x + 14, y + 74], [x + 30, y + 78], [x + 40, y + 66], [x + 56, y + 74], [x + 70, y + 66], [x + 82, y + 78], [x + 94, y + 84], [x + 92, y + 100], [x + 50, y + 104], [x + 10, y + 102]], s + 5, { to: '#fff', tron: 1, w: 2.2 });
+      o += hinh([[x + 28, y + H], [x + 40, y + 104], [x + 60, y + 104], [x + 74, y + H]], s + 6, { to: '#FFF3C4', w: 2 });
+      [114, 124, 135].forEach(function (a, i) { o += hinh([[x + 38 - i * 4, y + a], [x + 62 + i * 4, y + a - 1]], s + 80 + i, { ho: 1, w: 1.7 }); });
+      [[x - d, 0], [x + n + d, 1]].forEach(function (c) {
+        o += hinh(hcn(c[0], y, n, H), s + 7 + c[1], { to: '#FF8A5C' }) + hinh(hcn(c[0] + 9, y + 12, n - 18, H - 24), s + 9 + c[1], { w: 1.9 }) + hinh([[c[0] + n / 2, y + 40], [c[0] + n / 2 + 9, y + 73], [c[0] + n / 2, y + 106], [c[0] + n / 2 - 9, y + 73]], s + 11 + c[1], { to: VANG, w: 1.8 });
+      });
+      o += '</g>' + hinh(hcn(x, y, W, H), s + 13, {}) + '<defs><clipPath id="cuacat"><rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '"/></clipPath></defs>';
+      o += hinh([[x + 16, y - 7], [x + 20, y - 22], [x + 49, y - 30], [x + 78, y - 22], [x + 82, y - 7]], s + 14, { to: '#fff', w: 2.2 });
+      var g = Math.PI * (1.18 + .64 * mo); o += hinh([[x + 49, y - 8], [x + 49 + Math.cos(g) * 21, y - 8 + Math.sin(g) * 17]], s + 15, { ho: 1, w: 2.6, muc: '#E5484D', bien: .4 });
+      o += hinh(hcn(204, 104, 17, 34), s + 16, { to: '#fff', w: 2 }) + hinh(elip(212.5, 113, 4, 4, 7), s + 17, { to: mo > .5 ? VANG : '#fff', tron: 1, w: 1.7, bien: .3 }) + hinh(elip(212.5, 128, 4, 4, 7), s + 18, { to: mo > .5 ? '#fff' : VANG, tron: 1, w: 1.7, bien: .3 });
+      return o;
+    },
+    /* 7. Lều của người lang thang: vén rèm thấy đèn và ba lô */
+    leu: function (mo, s) {
+      var o = '', T = [125, 44], L = 88, R = 162, D = 194, a = L + (125 - L) * (1 - mo), b = R - (R - 125) * (1 - mo);
+      o += hinh(elip(204, 46, 15, 15, 10), s + 1, { to: '#FFF3C4', tron: 1, w: 2.2 }) + hinh(sao(44, 52, 9, 1), s + 2, { to: VANG, w: 1.8, bien: .5 }) + hinh(sao(70, 26, 6, 3), s + 3, { to: VANG, w: 1.6, bien: .4 }) + hinh(sao(172, 24, 6, 4), s + 4, { to: VANG, w: 1.6, bien: .4 });
+      o += hinh([[14, 195], [236, 194]], s + 5, { ho: 1, w: 2.8 });
+      o += hinh([[125, 36], [212, 194], [38, 194]], s + 6, { to: '#FF8A5C' }) + hinh([[117, 24], [125, 38], [134, 23]], s + 7, { ho: 1, w: 2.6 });
+      o += hinh([[84, 111], [62, 194]], s + 8, { ho: 1, w: 1.8 }) + hinh([[166, 111], [188, 194]], s + 9, { ho: 1, w: 1.8 });
+      o += hinh([T, [R, D], [L, D]], s + 10, { to: VANG });
+      o += hinh([[125, 74], [125, 96]], s + 11, { ho: 1, w: 1.8 }) + hinh([[118, 97], [132, 97], [135, 114], [115, 114]], s + 12, { to: '#fff', w: 2 }) + hinh(elip(125, 106, 3, 4, 6), s + 13, { to: '#FF6B5E', tron: 1, w: 1.5, bien: .3 });
+      o += hinh([[111, 192], [109, 164], [116, 150], [134, 150], [141, 164], [139, 192]], s + 14, { to: '#5CCB7A', w: 2.2 }) + hinh(hcn(115, 170, 20, 15), s + 15, { to: '#fff', w: 1.8 }) + hinh([[119, 150], [121, 142], [130, 142], [131, 150]], s + 16, { ho: 1, w: 2 });
+      o += hinh([T, [(T[0] + a) / 2 - 7 * mo, 126], [a, D], [L, D]], s + 17, { to: '#52D8F0' }) + hinh([T, [R, D], [b, D], [(T[0] + b) / 2 + 7 * mo, 126]], s + 18, { to: '#52D8F0' });
+      if (mo < .3) [92, 122, 152, 178].forEach(function (v, i) { o += hinh([[121, v], [129, v - 1]], s + 20 + i, { ho: 1, w: 2.2, bien: .4 }); });
+      o += hinh([[214, 193], [212, 176], [220, 160], [226, 174], [232, 168], [234, 193]], s + 25, { to: '#FF6B5E', w: 2 }) + hinh([[219, 193], [220, 180], [224, 174], [228, 182], [227, 193]], s + 26, { to: VANG, khongVien: 1 }) + hinh([[206, 196], [240, 191]], s + 27, { ho: 1, w: 3.4 }) + hinh([[207, 191], [239, 197]], s + 28, { ho: 1, w: 3.4 });
+      return o;
+    },
+    /* 8. Lâu đài cầu kéo: cầu hạ xuống là mở */
+    laudai: function (mo, s) {
+      var o = '', x = 96, W = 58, D = 172, H = 74, c = Math.cos(mo * 1.95), ty = D - H * c, no = 1 + .3 * Math.sin(mo * 1.95), i;
+      function thap(a, w, t, sd) { return hinh([[a, D], [a, t + 12], [a - 4, t + 12], [a - 4, t], [a + w * .22, t], [a + w * .22, t + 6], [a + w * .39, t + 6], [a + w * .39, t], [a + w * .61, t], [a + w * .61, t + 6], [a + w * .78, t + 6], [a + w * .78, t], [a + w + 4, t], [a + w + 4, t + 12], [a + w, t + 12], [a + w, D]], s + sd, { to: '#fff', bien: .6 }); }
+      o += hinh([[74, 172], [74, 66], [88, 66], [88, 74], [102, 74], [102, 66], [117, 66], [117, 74], [133, 74], [133, 66], [148, 66], [148, 74], [162, 74], [162, 66], [176, 66], [176, 172]], s + 1, { to: '#FFF3C4', bien: .6 });
+      o += thap(38, 38, 48, 2) + thap(174, 38, 48, 3);
+      [[57, 48, '#FF6B5E'], [193, 48, '#52D8F0']].forEach(function (a, k) { o += hinh([[a[0], a[1]], [a[0], 18]], s + 4 + k, { ho: 1, w: 2.2 }) + hinh([[a[0], 18], [a[0] + 24, 25], [a[0], 33]], s + 6 + k, { to: a[2], w: 2 }) + hinh([[a[0] - 6, 100], [a[0] - 6, 86], [a[0], 80], [a[0] + 6, 86], [a[0] + 6, 100]], s + 8 + k, { to: MUC, w: 1.8 }); });
+      function cong(d) { var p = [[x + d, D]]; for (var j = 0; j <= 10; j++) { var g = Math.PI * (1 + j / 10); p.push([x + W / 2 + Math.cos(g) * (W / 2 - d), D - H + W / 2 + Math.sin(g) * (W / 2 - d)]); } p.push([x + W - d, D]); return p; }
+      o += hinh(cong(-6), s + 10, { to: '#fff', bien: .5 }) + hinh(cong(0), s + 11, { to: VANG, bien: .5 });
+      o += hinh([[116, 170], [118, 146], [132, 146], [134, 170]], s + 12, { to: '#FF8A5C', w: 2 }) + hinh([[113, 146], [115, 132], [121, 139], [125, 129], [130, 139], [136, 132], [137, 146]], s + 13, { to: '#FF6B5E', w: 2 });
+      o += hinh([[14, 176], [36, 170], [60, 177], [88, 171], [125, 177], [162, 171], [190, 177], [214, 170], [238, 176], [238, 208], [14, 208]], s + 14, { to: '#52D8F0', khongVien: 1 });
+      o += hinh([[14, 176], [36, 170], [60, 177], [88, 171], [125, 177], [162, 171], [190, 177], [214, 170], [238, 176]], s + 14, { ho: 1, tron: 1, w: 2.4 }) + hinh([[24, 194], [38, 190], [52, 195]], s + 15, { ho: 1, tron: 1, w: 1.9 }) + hinh([[192, 196], [207, 191], [222, 196]], s + 16, { ho: 1, tron: 1, w: 1.9 });
+      function van(u, v) { var kk = 1 + (no - 1) * v; return [125 + (u - .5) * W * kk, D + (ty - D) * v]; }
+      o += hinh([[x + 2, 112], van(.04, 1)], s + 17, { ho: 1, w: 1.8 }) + hinh([[x + W - 2, 112], van(.96, 1)], s + 18, { ho: 1, w: 1.8 });
+      o += hinh([van(0, 0), van(0, 1), van(1, 1), van(1, 0)], s + 19, { to: '#C98A5B' });
+      for (i = 1; i < 5; i++) o += hinh([van(i / 5, .03), van(i / 5, .97)], s + 20 + i, { ho: 1, w: 1.7, bien: .4 });
+      o += hinh([van(.02, .8), van(.98, .8)], s + 26, { ho: 1, w: 2.6, bien: .5 });
+      return o;
+    },
+    /* 9. Nhà nấm trong rừng, có ốc sên */
+    nam: function (mo, s) {
+      var x = 100, y = 112, W = 50, H = 82, q = quay(x, y + H / 2, W, mo), o = '';
+      function vom(d) { var p = [[x + d, y + H]]; for (var i = 0; i <= 12; i++) { var g = Math.PI * (1 + i / 12); p.push([x + W / 2 + Math.cos(g) * (W / 2 - d), y + W / 2 + Math.sin(g) * (W / 2 - d)]); } p.push([x + W - d, y + H]); return p; }
+      o += hinh([[24, 195], [230, 194]], s + 1, { ho: 1, w: 2.8 });
+      o += hinh([[172, 46], [173, 22], [186, 22], [186, 58]], s + 2, { to: '#fff', w: 2.2 }) + hinh([[180, 16], [186, 9], [180, 3], [187, -4]], s + 3, { ho: 1, tron: 1, w: 2 });
+      o += hinh([[72, 194], [80, 150], [76, 98], [174, 98], [170, 150], [180, 194]], s + 4, { to: '#FFF3C4' });
+      o += hinh([[36, 104], [34, 84], [52, 50], [88, 24], [126, 16], [164, 24], [198, 52], [216, 86], [213, 104], [170, 110], [125, 107], [80, 111]], s + 5, { to: '#FF6B5E', tron: 1, w: 2.8 });
+      [[82, 54, 13, 10], [126, 40, 11, 9], [166, 60, 14, 11], [118, 78, 12, 9], [62, 86, 9, 8], [194, 88, 8, 8]].forEach(function (a, k) { o += hinh(elip(a[0], a[1], a[2], a[3], 9), s + 10 + k, { to: '#fff', tron: 1, w: 2, bien: 1.2 }); });
+      o += hinh(vom(-5), s + 17, { to: '#fff', bien: .4 }) + hinh(vom(0), s + 18, { to: VANG, bien: .4 });
+      o += hinh([[x + 12, y + H - 1], [x + 13, y + 50], [x + 38, y + 50], [x + 39, y + H - 1]], s + 19, { to: '#FF8A5C', w: 2 }) + hinh([[x + 13, y + 62], [x + 38, y + 61]], s + 20, { ho: 1, w: 1.8 }) + hinh(elip(x + 25, y + 42, 7, 7, 8), s + 21, { to: '#fff', tron: 1, w: 1.9 }) + hinh([[x + 25, y + 38], [x + 25, y + 42], [x + 28, y + 43]], s + 22, { ho: 1, w: 1.5, bien: .3 });
+      o += hinh(q(vom(0)), s + 23, { to: '#5CCB7A', bien: .4 }) + hinh(q([[x + W / 2, y + 2], [x + W / 2, y + H - 2]]), s + 24, { ho: 1, w: 1.8 }) + hinh(q([[x + 25, y + 34], [x + 19, y + 27], [x + 21, y + 20], [x + 25, y + 23], [x + 29, y + 20], [x + 31, y + 27]]), s + 25, { to: '#FF6B5E', w: 1.9, tron: 1, bien: .4 }) + hinh(q(elip(x + W - 8, y + 48, 3.2, 3.2, 7)), s + 26, { to: VANG, tron: 1, w: 1.8, bien: .4 });
+      o += hinh([[194, 193], [196, 189], [216, 189], [220, 176], [226, 175], [227, 186], [222, 193]], s + 30, { to: '#FFF3C4', w: 2.1 }) + hinh(elip(206, 179, 11, 11, 9), s + 31, { to: '#52D8F0', tron: 1, w: 2.1 }) + hinh([[206, 186], [200, 180], [205, 174], [211, 178], [207, 181]], s + 32, { ho: 1, tron: 1, w: 1.7, bien: .3 }) + hinh([[221, 176], [219, 168]], s + 33, { ho: 1, w: 1.7 }) + hinh([[225, 175], [228, 167]], s + 34, { ho: 1, w: 1.7 });
+      return o + co(48, 194, s + 35) + co(62, 195, s + 36);
+    },
+    /* 10. Tủ áo mở ra rừng tuyết */
+    tuao: function (mo, s) {
+      var x = 74, y = 40, W = 102, H = 140, q1 = quay(x, y + H / 2, W / 2, mo), q2 = quay(x + W, y + H / 2, -W / 2, mo), o = '';
+      o += hinh([[24, 195], [230, 194]], s + 1, { ho: 1, w: 2.8 }) + hinh([[70, 184], [72, 195], [82, 195], [84, 184]], s + 2, { to: '#C98A5B', w: 2.2 }) + hinh([[166, 184], [168, 195], [178, 195], [180, 184]], s + 3, { to: '#C98A5B', w: 2.2 });
+      o += hinh(hcn(x - 9, y - 6, W + 18, H + 13), s + 4, { to: '#C98A5B' }) + hinh([[58, 34], [62, 24], [92, 22], [125, 9], [158, 22], [188, 24], [192, 34]], s + 5, { to: '#C98A5B' }) + hinh(sao(125, 23, 7, 2), s + 6, { to: VANG, w: 1.6, bien: .4 });
+      o += hinh(hcn(x, y, W, H), s + 7, { to: '#2B4FC7' });
+      o += hinh([[x + 2, y + 112], [x + 28, y + 102], [x + 56, y + 110], [x + 82, y + 100], [x + W - 2, y + 108], [x + W - 1, y + H - 2], [x + 1, y + H - 2]], s + 8, { to: '#fff', w: 1.8, muc: '#fff' });
+      [[26, 104, 1], [76, 102, .82]].forEach(function (a, k) { for (var j = 0; j < 3; j++) { var t = a[1] - 16 * j * a[2], r = (17 - j * 3.6) * a[2]; o += hinh([[x + a[0] - r, t], [x + a[0], t - 26 * a[2]], [x + a[0] + r, t]], s + 10 + k * 4 + j, { to: '#5CCB7A', muc: '#fff', w: 1.8, bien: .5 }); } });
+      o += hinh([[x + 52, y + 124], [x + 52, y + 74]], s + 18, { ho: 1, w: 2.6, muc: '#fff' }) + hinh([[x + 47, y + 74], [x + 46, y + 61], [x + 52, y + 55], [x + 58, y + 61], [x + 57, y + 74]], s + 19, { to: VANG, muc: '#fff', w: 1.9 });
+      [[12, 18], [30, 34], [46, 14], [62, 38], [82, 20], [92, 46], [14, 52], [70, 60]].forEach(function (a, k) { o += '<circle cx="' + (x + a[0] + ngau(s + k) * 1.5).toFixed(1) + '" cy="' + (y + a[1] + ngau(s + k + 9) * 1.5).toFixed(1) + '" r="2.1" fill="#fff"/>'; });
+      [[q1, x], [q2, x + W / 2]].forEach(function (c, k) {
+        o += hinh(c[0](hcn(c[1], y, W / 2, H)), s + 21 + k, { to: '#FF8A5C' }) + hinh(c[0](hcn(c[1] + 9, y + 11, W / 2 - 18, 56)), s + 23 + k, { to: '#FFB08F', w: 1.9 }) + hinh(c[0](hcn(c[1] + 9, y + 84, W / 2 - 18, 44)), s + 25 + k, { to: '#FFB08F', w: 1.9 }) + hinh(c[0](elip(c[1] + (k ? 6 : W / 2 - 6), y + 75, 3, 3, 7)), s + 27 + k, { to: VANG, tron: 1, w: 1.8, bien: .3 });
+      });
+      return o;
+    }
+  };
+  return { ds: Object.keys(MAU), hinh: hinh,
+    ve: function (mau, mo, s) { return '<svg viewBox="0 0 250 222" width="250" height="222" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;overflow:visible">' + MAU[mau](mo, s) + '</svg>'; } };
+})();
+/* THUẦN: thứ tự 10 mẫu của một người trong một vòng 10 ngày. */
+function ccCuaXao(ten, vong) {
+  var ds = CC_CUA.ds.slice(), so = 7, i, chu = ten + '|' + vong;
+  for (i = 0; i < chu.length; i++) so = (so * 31 + chu.charCodeAt(i)) % 2147483647;
+  for (i = ds.length - 1; i > 0; i--) { so = so * 48271 % 2147483647; var j = so % (i + 1), t = ds[i]; ds[i] = ds[j]; ds[j] = t; }
+  return ds;
+}
+/* THUẦN: mẫu cửa hôm nay. Mỗi người một thứ tự riêng, đủ 10 mẫu mới lặp, hai ngày liền không trùng. Vào ca và Ra ca
+   trong ngày cùng một cửa. Tính từ tên và ngày nên không phải lưu gì. */
+function ccCuaMau(ten, luc) {
+  var n = CC_CUA.ds.length, ngay = Math.floor(Date.parse(String(luc || '').slice(0, 10) + 'T00:00:00Z') / 864e5) || 0, vong = Math.floor(ngay / n);
+  var ds = ccCuaXao(String(ten || ''), vong);
+  if (ds[0] === ccCuaXao(String(ten || ''), vong - 1)[n - 1]) { var t = ds[0]; ds[0] = ds[1]; ds[1] = t; }
+  return ds[ngay - vong * n];
+}
+/* THUẦN: nút chấm công. o: khoa (thuộc tính bấm), nhan (cho máy đọc màn), mau (xanh Vào ca, cam Ra ca, xam khoá), chu, phu, ten, luc. */
+var CC_CUA_MAU = { xanh: ['#15803d', '#fff'], cam: ['#c2410c', '#fff'], xam: ['#d0d5dd', '#344054'] };
+function ccNutCua(o) {
+  var m = CC_CUA_MAU[o.mau], xam = o.mau === 'xam', mau = ccCuaMau(o.ten, o.luc);
+  return '<button type="button" ' + o.khoa + '="1" data-ccmau="' + o.mau + '" aria-label="' + h(o.nhan) + '"' + (xam ? ' aria-disabled="true"' : '') +
+    ' style="margin:8px auto 14px;width:250px;padding:0;border:0;border-radius:24px;background:none;box-shadow:none;color:' + m[1] + ';display:flex;flex-direction:column;align-items:center;cursor:' + (o.khoa === 'data-ccchuahs' ? 'not-allowed' : 'pointer') + '">' +
+    '<span data-cccua="' + mau + '" style="display:block;width:250px;height:222px' + (xam ? ';filter:grayscale(1);opacity:.55' : '') + '">' + CC_CUA.ve(mau, o.mau === 'xanh' ? 1 : 0, 7) + '</span>' +
+    '<span style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:236px;min-height:64px;box-sizing:border-box;padding:9px 18px 7px;margin-top:2px;background:' + m[0] + ' content-box">' +
+    '<svg viewBox="0 0 230 62" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible">' +
+    CC_CUA.hinh([[8, 4], [222, 3], [227, 30], [221, 58], [9, 59], [3, 31]], 97, { to: m[0], w: 2.4, bien: 1.2 }) + '</svg>' +
+    '<span style="position:relative;font-size:' + (String(o.chu).length > 12 ? 18 : 22) + 'px;line-height:1.2;font-weight:700;letter-spacing:.06em;text-transform:uppercase">' + h(o.chu) + '</span>' +
+    '<span style="position:relative;font-size:15px;line-height:1.3;font-weight:600;overflow-wrap:anywhere">' + h(o.phu) + '</span></span></button>';
+}
+/* Chấm xong mới chạy: Vào ca cửa đóng, Ra ca cửa mở, khoảng một giây. Trả 1 khi đã chạy, 0 khi bỏ qua (điện thoại đặt
+   Giảm chuyển động, hoặc nút không còn trên màn). Chấm hỏng thì cửa đứng yên, để cửa đóng luôn có nghĩa là đã ghi. */
+var CC_CUA_NHIP = [.96, .82, .6, .36, .16, .04, 0, .05, 0];
+function ccCuaChay(ra, ten, luc) {
+  var o = document.querySelector('[data-cccua]'), yen = true;
+  try { yen = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  if (!o || yen) return Promise.resolve(0);
+  var mau = ccCuaMau(ten, luc);
+  return new Promise(function (xong) {
+    var i = 0;
+    (function buoc() {
+      if (i >= CC_CUA_NHIP.length || !document.body.contains(o)) { setTimeout(function () { xong(1); }, 350); return; }
+      var dong = CC_CUA_NHIP[i];
+      o.innerHTML = CC_CUA.ve(mau, ra ? 1 - dong : dong, i === CC_CUA_NHIP.length - 1 ? 7 : 7 + i % 3 * 11);
+      i++; setTimeout(buoc, 70);
+    })();
+  });
 }
