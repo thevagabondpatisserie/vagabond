@@ -16,7 +16,7 @@ D['vagabond.so_don.danh_sach'].message.rows = [
   si('BSI26110021', 'Quán cà phê Mẫu', 'gan', {}),
   si('BSI26110022', 'Khách sạn Thử', 'gan', { dia_chi: '' }, { dia_chi: '' }),
   si('BSI26110023', 'Quán Ví Dụ', 'dang', { trang_thai: 'Đang giao', shipper: 'giao.thu@example.com' }, { nguoi_giao: 'Nhân viên Thử' }),
-  si('BSI26110024', 'Nhà hàng Minh Hoạ', 'xu', { trang_thai: 'Đã giao' }, { tt: 'can_xu', nhan_tt: 'Đã giao, chưa xuất hoá đơn', cho_hoa_don: 1 }),
+  si('BSI26110024', 'Nhà hàng Minh Hoạ', 'xu', { trang_thai: 'Đã giao' }, { tt: 'can_xu', nhan_tt: 'Chờ xuất hoá đơn', cho_hoa_don: 1 }),
   si('BSI26110025', 'Quán Chờ Lịch', 'gan', null, { phan_cong: 0, nhan_tt: 'Chờ xếp lịch' })
 ].concat(DS.filter(function (r) { return r.ngay === NGAY && r.nguon !== 'si'; }).slice(0, 3));
 D['vagabond.banh_si.xem_don'] = { message: { name: 'SO-BSI26110021', ma: 'BSI26110021', trang_thai: 'cho_giao', nhan: 'Chờ giao', khach: 'Quán cà phê Mẫu', ma_khach: 'KH-THU',

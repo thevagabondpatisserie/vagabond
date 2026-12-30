@@ -20,7 +20,7 @@ var BEP = path.join(GOC, 'vagabond', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KHUON = doc('15-khuon-danh-sach.js');
 var KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js');
-var MAN = doc('64-banh-si.js');
+var MAN = doc('64-banh-si.js'), DON = doc('63-don-dat-truoc.js');
 
 function layHam(src, ten) {
   var dau = src.search(new RegExp('(?:async )?function ' + ten + '\\('));
@@ -36,7 +36,10 @@ var HAM = ['h', 'money', 'today', 'vgbChuan', 'vgbKhop', 'anhMon', 'sheet', 'con
   .concat([layHam(POS, 'posChipNut')])
   .concat(['dsccHang', 'dsCongCu', 'dsCongCuNoi', 'dsKhoangToi', 'dsTrongKhoangToi', 'dsDemTheo', 'dsDemKhoangToi', 'dsNhanGon'].map(function (t) { return layHam(KHUON, t); }))
   .concat(['var scanBarcode = function () { return Promise.resolve(null); };'])
-  .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), layHam(doc('06-nhap-kho-kiem-ke.js'), 'isSales')]).join('\n');
+  .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), layHam(doc('06-nhap-kho-kiem-ke.js'), 'isSales')])
+  /* Chi tiết đơn sỉ dùng chung khuôn khối của màn Đơn hàng (63). */
+  .concat(["var SDD_THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];", layHam(doc('12-van-don.js'), 'vdSoLuong'), layHam(doc('12-van-don.js'), 'vdSl')])
+  .concat(['sddKhoi', 'sddDongXem', 'sddMonDong', 'sddNhanNgay', 'sddNgayThuong', 'sddMa', 'sddHangMa', 'sddGioGon'].map(function (t) { return layHam(DON, t); })).join('\n');
 
 var HOM = '2026-11-05';
 function dong(ma, sl, gia) { return { ma: ma, ten: 'Bánh ' + ma, sl: sl, gia: gia, tien: sl * gia, anh: '' }; }
@@ -252,7 +255,7 @@ async function moGia() {
     var m = await moCt('SO-1');
     var nut = m.g.document.getElementById('bsiChinh');
     dung('nút giao', chu(nut).indexOf('Giao hàng và xuất hoá đơn') >= 0);
-    dung('chi tiết nói cuối kỳ', chu(m.khung).indexOf('Cuối kỳ 15 ngày') >= 0);
+    dung('chi tiết nói cuối kỳ', chu(m.khung).indexOf('Công nợ, hạn 15 ngày') >= 0);
     bam(nut);
     var s = sheet(m);
     dung('sheet nói công nợ hạn 15', chu(s).indexOf('Công nợ, hạn trả 15 ngày') >= 0);
@@ -266,6 +269,26 @@ async function moGia() {
     bam(q(s, '[data-bsigiaook]')); await tick();
     bang('gọi giao', goiTen(m, 'giao_hang').map(function (x) { return x.ts; }), [{ name: 'SO-1', kho: 'Kho Sỉ - VGB', nguoi_nhan: 'chị Lan' }]);
     bang('nhớ kho', m.kho.vgb_bsi_kho, 'Kho Sỉ - VGB');
+  });
+
+  await ca('v1255 kho thiếu bánh vẫn giao được: báo món chờ, chi tiết đơn hiện món chờ; trừ đủ thì không hiện', async function () {
+    var m = await moCt('SO-1');
+    m.kho.vgb_bsi_kho = 'Kho TCV - VGB';
+    var goc = m.g.api;
+    m.g.api = function (ten, ts) { return /giao_hang$/.test(ten) ? Promise.resolve({ ok: 1, nhac: 'Đã xuất hoá đơn HD-1. Kho chưa đủ: Bánh A 2 cái.' }) : goc(ten, ts); };
+    bam(m.g.document.getElementById('bsiChinh'));
+    var s = sheet(m);
+    dung('sheet nói trước là thiếu vẫn xuất được', s.innerHTML.indexOf('Kho chưa đủ hàng vẫn xuất được') >= 0);
+    bam(q(s, '[data-bsigiaook]')); await tick();
+    dung('báo món chờ', m.toast.join('|').indexOf('Bánh A 2 cái') >= 0);
+    dung('sheet đóng', m.tai.body.children.indexOf(s) < 0);
+    var r = { tong: 1000, vat: 0, trang_thai: 'da_giao', hoa_don: 'HD-1', cho_hang: ['Bánh <A> 2 cái'] };
+    dung('chi tiết: món chờ', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ: Bánh &lt;A&gt; 2 cái') >= 0);
+    r.cho_hang = ['Bánh 1 2 cái', 'Bánh 2 2 cái', 'Bánh 3 2 cái', 'Bánh 4 2 cái'];
+    var dai = m.g.bsiKhoiTien(r);
+    dung('nhiều món: đếm số, món đầu, bấm mới mở đủ', /<summary[^>]*>Kho chưa đủ 4 món: Bánh 1 2 cái và 3 món nữa<\/summary>/.test(dai) && /<\/summary>.*Bánh 4 2 cái.*<\/details>/.test(dai));
+    r.cho_hang = [];
+    dung('trừ đủ thì thôi', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ') < 0);
   });
 
   await ca('giao hỏng ở máy chủ: câu máy chủ hiện ra, sheet còn, nút bấm lại được', async function () {
@@ -654,7 +677,7 @@ async function moGia() {
       dung('kho xem được nơi giao, không có nút đổi, nút phân công', !!q(g.khung, '[data-bsithegiao]') && !q(g.khung, '[data-bsidiachi]') && !q(g.khung, '[data-bsiphancong]'));
       o.van_don = { name: 'VD-1', trang_thai: 'Đã giao', nguoi_giao: 'Người Giao' };
       m = await moCt('SO-1');
-      dung('giao rồi: hết nút đổi', !q(m.khung, '[data-bsidiachi]') && chu(the()).indexOf('Người Giao') >= 0);
+      dung('giao rồi: hết nút đổi', !q(m.khung, '[data-bsidiachi]') && chu(m.khung).indexOf('Người Giao') >= 0);
     } finally { delete o.giao; delete o.van_don; delete TRA['vagabond.van_don.danh_sach']; delete TRA['vagabond.banh_si.xep_lich']; }
   });
 

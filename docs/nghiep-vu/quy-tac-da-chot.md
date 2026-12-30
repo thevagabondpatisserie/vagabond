@@ -790,3 +790,20 @@
 - Không điền Bếp làm từ số yêu cầu sản xuất hay số bán: web nhận đơn và phần ghi sản xuất ban đêm đọc ô đó.
 - Ảnh lấy thẳng từ hai nhóm Zalo bếp (anh chọn 30/12/2026: "Bếp gửi như đang gửi", "chỉ hai nhóm này. Sales xem số rồi bấm Ghi"). Vì vậy Sales ghi được BTP sẵn, nhưng chỉ cho phiếu hệ thống lấy từ nhóm; phiếu chụp tay vẫn do Bếp ghi. Nút chụp giữ để dự phòng. Chỉ lấy ảnh, chỉ lưu tờ là giấy bếp, 14 ngày; phần đọc nhóm ở `giay_bep_zalo.py`.
 - Máy chỉ đề nghị, người bấm Ghi. Một phiếu cân mẻ chỉ cộng một lần. Một nguồn `giay_bep_so_banh.py`; ca chốt `thu_giay_bep_so_banh_1249` (khung và bench).
+
+## Khách sỉ trả công nợ thì đơn sỉ là đơn công nợ (anh Việt 30/12/2026, v1253)
+- Nguyên văn: khách "thuộc hệ công nợ" thì đơn không để "chờ chuyển khoản"; "sản phẩm cũng phải liệt kê ra"; màn đơn sỉ "làm gọn lại cho nó đồng bộ với lại màn đơn hàng hiện có".
+- Bật Trả cuối kỳ thì mọi đơn đang chờ của khách đổi theo, không chỉ đơn sau. Một hàm `banh_si.sang_cong_no`. Đơn đã có phiếu thu, kể cả nháp, giữ Trả trước để tiền cấn đúng hoá đơn của đơn.
+- Đổi cách trả không ghi sổ. Bút toán chỉ có khi người bán bấm Giao hàng và xuất hoá đơn, như trước.
+- Thẻ đơn sỉ liệt kê đủ món, không gộp "và N bánh nữa". Chi tiết đơn sỉ vẽ ở một chỗ `bsiThanCt`, màn nào mở đơn sỉ cũng gọi hàm này.
+- 17:37 cùng ngày anh chọn "Gom vào Đơn hàng": Sales, quản lý, kế toán làm đơn sỉ ở một màn Đơn hàng, ô Đơn sỉ web mở màn này lọc sẵn nguồn Sỉ. Bếp, Kho không có màn Đơn hàng thì vẫn xem màn sỉ riêng.
+
+## Đơn event gom vào màn Đơn hàng (anh Việt 30/12/2026, v1254)
+- Nguyên văn 17:37: "Còn đơn tiệc, event,... gom luôn được không?". Đơn event đã lên hiện ở màn Đơn hàng với chip Event; báo giá, hợp đồng chưa thành đơn và việc của các bộ phận vẫn ở màn Đơn event.
+- Đơn event là nguồn của ngày, giờ, nơi giao, món. Vận đơn (`event_van_don.py`, ô `don_event`, mỗi đơn một tờ) chỉ chép theo, không thu hộ, không ghi sổ.
+
+## Đơn sỉ xuất hoá đơn cả khi kho thiếu tồn (anh Việt chọn 30/12/2026 18:14, v1255)
+- Câu hỏi "Cho đơn sỉ xuất hoá đơn luôn cả khi kho thiếu tồn, như bán lẻ?", anh chọn "Cho, làm như bán lẻ": bấm giao là ra hoá đơn, kho trừ phần đang có, phần thiếu trừ bù khi có hàng. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
+- Kho đủ hàng: vẫn phiếu giao rồi hoá đơn như cũ. Kho thiếu hay lô không đủ: hoá đơn lập thẳng từ phiếu đặt, đi chung đường bán lẻ (`hach_toan_kho`, `tru_kho_bu`), Nợ 632 bằng giá vốn sổ kho. Không có đường trừ kho riêng cho đơn sỉ.
+- Kho người bán chọn ghi ở ô `vgb_kho_xuat` của hoá đơn. Mọi nơi hỏi "hoá đơn này trừ kho nào" gọi `hach_toan_kho._kho_diem_ban`.
+- Chưa bật Bán trừ kho từ ngày thì giữ chặn thiếu tồn như cũ, vì hoá đơn đó sẽ không có dấu giá vốn.

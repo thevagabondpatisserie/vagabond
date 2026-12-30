@@ -19,6 +19,26 @@ Mới: Bếp gửi ảnh giấy trong nhóm Zalo như mọi ngày. Hệ thống 
 Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ, chụp gửi nhóm Zalo của bếp ngay khi làm xong. Không phải gõ số vào app. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
 Việc Sales / Quầy: Ở Kiểm bánh, bấm Số từ giấy bếp, so số với ảnh giấy rồi bấm Ghi, thay vì gõ từng ô. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
 
+## v1255
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Hoá đơn chưa trừ kho và trừ bù
+Sửa: Đơn sỉ giao rồi thì xuất được hoá đơn ngay cả khi kho chưa đủ bánh trên sổ: kho trừ phần đang có, phần thiếu máy tự trừ khi hàng về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Giao đơn sỉ xong bấm Giao hàng và xuất hoá đơn, không phải chờ Kho nhập đủ số. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Kế toán / Thu mua: Hoá đơn sỉ còn chờ hàng nằm ở Hoá đơn chưa trừ kho, điểm Sales; nút Trừ bù cả điểm này gồm cả đơn sỉ. | Hoá đơn chưa trừ kho và trừ bù
+
+## v1254
+- Phân công giao đơn event ở màn Đơn hàng
+Mới: Đơn event, tea break, bánh công ty nằm chung màn Đơn hàng: chip Event, đủ món, còn thu bao nhiêu, bấm Phân công giao hàng như đơn lẻ. | Phân công giao đơn event ở màn Đơn hàng
+Việc Sales / Quầy: Đơn event sắp giao thì mở Đơn hàng, lọc nguồn Event, bấm Phân công giao hàng. | Phân công giao đơn event ở màn Đơn hàng
+
+## v1253
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+- Đơn sỉ web: ngày làm của Bếp
+Sửa: Khách sỉ trả công nợ thì đơn đang chờ chuyển khoản tự đổi sang công nợ, trừ đơn đã có tiền về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Đơn sỉ nằm chung màn Đơn hàng, thẻ liệt kê đủ món, chốt ngày, phân công, xuất hoá đơn ngay trong đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Quán quen trả cuối kỳ mà đơn còn ghi Chờ chuyển khoản thì mở đơn, bấm Khách này trả công nợ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
 ## v1252
 - Giao brief thiết kế cho Designer
 - Nhận brief, nộp bản thiết kế

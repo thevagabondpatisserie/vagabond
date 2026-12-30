@@ -32,9 +32,9 @@ def _tim_van_don(k):
 
 	loc = "and ifnull(la_dieu_chuyen, 0) = 0" + (" and ifnull(loai_van_don, '') != 'Nội bộ'"
 		if "loai_van_don" in van_don.loc_don_khach({}) else "")
-	return [_dong(d.ma_don or d.name, "Giao hàng", d.ngay_giao, d.khach, khoa=d.don_si or d.pancake_id)
+	return [_dong(d.ma_don or d.name, "Giao hàng", d.ngay_giao, d.khach, khoa=d.don_si or d.don_event or d.pancake_id)
 		for d in _tra("Van Don", ("ma_don", "pancake_id", "name", "booking_id"),
-			("name", "ma_don", "pancake_id", "don_si", "ngay_giao", "khach"), k, loc)]
+			("name", "ma_don", "pancake_id", "don_si", "don_event", "ngay_giao", "khach"), k, loc)]
 
 
 def _tim_web(k):
@@ -90,6 +90,15 @@ def _tim_phieu_dat(k):
 	return ra
 
 
+def _tim_event(k):
+	from vagabond import don_event
+
+	if not don_event.xem_duoc():
+		return []
+	return [_dong(d.ma_event, t.NHAN_NGUON["event"], d.ngay_su_kien, d.ten_khach or d.ten, khoa=d.name, man="EVT", mo=d.name)
+		for d in _tra(don_event.DT, ("ma_event",), ("name", "ma_event", "ngay_su_kien", "ten", "ten_khach"), k, "and ifnull(ma_event, '') != ''")]
+
+
 def _tim_tang(k):
 	from vagabond import so_don
 
@@ -118,7 +127,7 @@ def _tim_mot(ma):
 		return []
 	an = []
 	# Đơn web, chat đứng trước vận đơn: cùng một đơn thì giữ dòng mang mã khách biết.
-	for ham in (_tim_web, _tim_chat, _tim_tang, _tim_phieu_dat, _tim_van_don, _tim_tai_ban):
+	for ham in (_tim_web, _tim_chat, _tim_tang, _tim_phieu_dat, _tim_event, _tim_van_don, _tim_tai_ban):
 		an += so_don._thu(ham.__name__, lambda h=ham: h(k), []) or []
 	return t.gop_tim_ma(an)
 

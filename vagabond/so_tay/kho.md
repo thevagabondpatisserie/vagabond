@@ -893,7 +893,7 @@ Từ khoá: hoá đơn chưa trừ kho, chưa trừ kho, trừ bù, trừ kho b�
 |---|---|---|
 | Kế toán, Quản lý cửa hàng, Giám đốc (Sales chỉ xem) | Hoá đơn chưa trừ kho (/hoa-don-chua-tru-kho) | [[Trừ bù]] |
 
-Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. Máy trừ ngay món đang có; món còn thiếu tự trừ bù khi hàng về kho điểm bán, và quét lại mỗi giờ.
+Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. Máy trừ ngay món đang có; món còn thiếu tự trừ bù khi hàng về kho điểm bán, và quét lại mỗi giờ. Đơn sỉ trừ ở kho đã chọn.
 
 **Các bước trừ bù tay**
 1. Mở Hoá đơn chưa trừ kho, lọc theo điểm bán, khoảng ngày, chip trạng thái.
