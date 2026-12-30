@@ -727,3 +727,9 @@
 ## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
+
+## Phiếu hoàn tiền: hệ thống tự nối chat và soát, thiếu thì nhắc (anh Việt 30/12/2026, v1239)
+- Nguyên văn: "Máy can thiệp luôn để soát được không? Bắt nối bằng chứng với chat trong Madeleine chưa?" Anh chọn "Máy tự nối, thiếu thì nhắc".
+- Không chặn Sales gửi, không chặn Kế toán chi, không tự chi. Chỉ hai mức Nên chi, Cần xem.
+- Tiền khách đã trả của phiếu hoàn chỉ tính ở một hàm `hoan_tien.nguon_tien` (sao kê, OnePay, quẹt thẻ, tiền mặt).
+- Chat Zalo riêng của nhân viên không được đọc, không chép vào phiếu. Ca chốt `thu_soat_hoan_tien_1239` (khung và bench).

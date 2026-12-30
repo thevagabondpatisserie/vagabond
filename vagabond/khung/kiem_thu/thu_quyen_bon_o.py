@@ -170,6 +170,9 @@ def du_lieu_ht(mod=None):
                    '_tien_da_nhan_tien_du':lambda *a,**k:100,'_hddt_cua_don':lambda *a,**k:None}
         st.enter_context(patch.dict(ht.__dict__,overrides))
         if mod is not ht:st.enter_context(patch.dict(mod.__dict__,overrides))
+        # v1239: hai nguồn tiền mới (thẻ, tiền mặt) có ca riêng thu_soat_hoan_tien_1239; ở đây đứng yên để so nền cũ.
+        from vagabond import soat_hoan_tien
+        for ten in ('tien_the','tien_mat'):st.enter_context(patch.object(soat_hoan_tien,ten,lambda *a,**k:0))
         yield calls
 
 
@@ -203,7 +206,10 @@ def ht_nen():
             out=[]
             for obj in [nen_cu(mod,fn),mod]:
                 with _world(scope=scope,roles=['Accounts User']),du_lieu_ht(obj) as calls:
-                    kq=getattr(obj,fn)(**args);out.append((kq,calls))
+                    kq=getattr(obj,fn)(**args)
+                    # v1239: hai ô mới của khối đơn gốc, chỉ thêm, mọi ô cũ giữ nguyên.
+                    for o in ('da_nhan_the','da_nhan_tien_mat'):(kq.get('don') or {}).pop(o,None)
+                    out.append((kq,calls))
             assert out[0]==out[1],(fn,out)
             assert any(c[0]=='write' for c in out[0][1]),fn
             with _world(scope=scope):assert bi_chan(getattr(nen_cu(mod,fn),fn),**args)==bi_chan(getattr(mod,fn),**args)
