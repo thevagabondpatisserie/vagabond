@@ -102,6 +102,29 @@ def _dong():
 	la("số âm không kéo tổng xuống", "còn bán 9 cái" in T.nam_dong({"mua": [_mon("A", -5), _mon("C", 9)]})[0]["chu"], True)
 
 
+@ca("v1229 màn Phòng Sales: ô số, thanh bánh mùa, bảng cột; số chưa chắc không nói thừa, đọc hỏng không ghi 0, việc nào cũng có một cột")
+def _bang_man():
+	mua = [_mon("On", 20, da_ban=80), _mon("Thua", 50, thua=40, da_ban=50), _mon("Cu", 30, thua=20, da_ban=10, dem_cu="x"), _mon("Cho", 5, da_ban=5, cho_chot=1),
+		_mon("Am", -3, da_ban=9), _mon("Tat", 12, da_ban=0, tren_web=0), _mon("Het", 0, da_ban=0, tren_web=0)]
+	o = T.o_so({"mua": mua, "don": {"tong": 12, "gan": 0, "tra": 4}, "khach": 0})
+	la("bốn ô", [(x["so"], x["phu"], x["mau"]) for x in o], [(117, "2 món cần đếm lại", "y"), (40, "1 món", "r"), (12, "4 chưa trả tiền", "y"), (0, "Không ai chờ lâu", "g")])
+	la("hỏng hết thì không ô nào ghi 0", {(x["so"], x["phu"]) for x in T.o_so({})}, {("?", "Chưa đọc được")})
+	la("hết mùa khác với hỏng", T.o_so({"mua": []})[0]["phu"], "Không có mùa nào")
+	la("thiếu nguồn đơn thì nói thiếu", T.o_so({"don": {"tong": 0, "gan": 0, "tra": 0, "thieu": ["Web"]}})[2]["phu"], "Thiếu đơn Web")
+	th = T.thanh_banh(mua)
+	la("món cần xử đứng trước", [(x["ten"], x["chip"]) for x in th], [("Am", "Bán quá 3"), ("Thua", "Có thể thừa 40"), ("Cu", "Cần đếm lại"), ("Cho", "Chờ nhận số"), ("Tat", "Web đang tắt"), ("On", "Ổn"), ("Het", "Đã hết")])
+	la("ba đoạn của món thừa", [th[1][k] for k in ("p_ban", "p_con", "p_thua")], [50.0, 10.0, 40.0])
+	la("số chưa chắc không có đoạn thừa", (th[2]["thua"], th[2]["p_thua"], th[2]["ngo"]), (0, 0, 1))
+	la("chưa bán chưa còn thì không chia cho 0", (th[6]["p_ban"], th[6]["p_con"]), (0, 0))
+	la("âm không vẽ thanh còn", (th[0]["p_ban"], th[0]["p_con"]), (100.0, 0.0))
+	viec = [dict({"name": "T%d" % i, "tieu_de": "v", "nguoi": "a", "luc": "09:00", "nhac": None, "len": None, "status": s}, **k) for i, (s, k) in enumerate(
+		(("Open", {}), ("Overdue", {"nhac": 1}), ("Open", {"nhac": 1, "len": 1}), ("Working", {}), ("Pending Review", {}), ("Completed", {})))]
+	cot = {c["k"]: c["the"] for c in T.cot_viec([{"tieu_de": "x", "nguoi": "", "ten": "", "vi": "chưa có ai nhận được"}], viec)}
+	la("mỗi việc đúng một cột", {k: [x["ma"] for x in v] for k, v in cot.items()}, {"cho": [""], "giao": ["T0", "T1", "T2"], "lam": ["T3", "T4"], "xong": ["T5"]})
+	la("trạng thái mở nào của Việc hôm nay cũng có cột", [s for s in pt.TASK_MO if T.O_COT.get(s, "giao") == "xong"], [])
+	la("chữ trên thẻ", [cot["giao"][i]["phu"] for i in range(3)] + [cot["xong"][0]["phu"]], ["Giao 09:00", "Đã nhắc, giao 09:00", "Đã chuyển quản lý, giao 09:00", "Xong 09:00"])
+
+
 @ca("v1229 việc cần quyết: thừa khi sắp hết mùa, việc không ai nhận, chạy thử đủ 14 ngày; mới lên thì không giục bật")
 def _quyet():
 	q = lambda **k: [x["chu"] for x in T.can_quyet(dict({"che_do": T.HIEN}, **k), NAY)]

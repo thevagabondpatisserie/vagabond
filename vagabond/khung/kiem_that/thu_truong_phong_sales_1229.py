@@ -227,6 +227,8 @@ def _giao():
 		mon["tren_web"] = 1
 		la("mở web rồi thì máy tự đóng", S._tu_xong(), 1)
 		la("người đã xong vẫn tính vào trần trong ngày", S._da_nhan_hom_nay().get(a), 1)
+		xong = [x for x in S._viec_sales() if x["name"] == viec[0]]
+		la("bảng cột: việc vừa xong nằm cột Xong, vẫn ghi người làm", (len(xong), xong and xong[0]["status"], bool(xong and xong[0]["nguoi"])), (1, "Completed", True))
 	t = frappe.get_doc("Task", viec[0])
 	la("Task xong, ToDo đóng", (t.status, _mo_todo(viec[0]), t.completed_by), ("Completed", [], a))
 	dung("đã đóng thì không chuyển nữa", "vừa đóng" in _chan(pt.chuyen, viec[0], json.dumps([q])))
@@ -243,6 +245,7 @@ def _bao_cao():
 		kq = _la_nguoi(gd, lambda: khong_nem("báo cáo", S.bao_cao)) or {}
 		la("không phần nào đọc hỏng", loi, [])
 		la("đủ năm dòng, không dòng nào hỏng", (len(kq.get("dong") or []), [(x["ten"], x["chu"]) for x in kq.get("dong") or [] if x["chu"].startswith("Chưa đọc")]), (5, []))
+		la("đủ bốn ô số, bốn cột việc, không phần nào hỏng", ([x["phu"] for x in kq.get("o") or [] if x["so"] == "?"], len(kq.get("o") or []), [c["k"] for c in kq.get("cot") or []]), ([], 4, ["cho", "giao", "lam", "xong"]))
 		dung("Sales không mở được", _la_nguoi(sales, lambda: _chan(S.bao_cao)))
 		dung("Sales không đổi được công tắc", "Giám đốc" in _la_nguoi(sales, lambda: _chan(S.dat_che_do, "giao")))
 	la("không sinh việc, bút toán", (frappe.db.count("Task"), _so_cai()), truoc)

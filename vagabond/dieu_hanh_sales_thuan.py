@@ -115,6 +115,70 @@ def nam_dong(d):
 		dict(b4, ten="Khách chờ", mo="/chat-tu-van-khach"), dict(b5, ten="Việc của Sales", mo="/viec-hom-nay")]
 
 
+def o_so(d):
+	"""Bốn ô số lớn đầu khối. Phần đọc hỏng thì so là "?", không ghi 0."""
+	mua, don, khach = d.get("mua"), d.get("don"), d.get("khach")
+	hong = {"so": "?", "phu": "Chưa đọc được", "mau": "x"}
+	if mua is None:
+		a = b = hong
+	else:
+		chac = [x for x in mua if not x["dem_cu"] and not x["cho_chot"]]
+		cu, thua = len(mua) - len(chac), sum(x["thua"] for x in chac)
+		a = {"so": sum(max(0, x["con"]) for x in mua), "phu": "%d món cần đếm lại" % cu if cu else "%d món" % len(mua) if mua else "Không có mùa nào", "mau": "y" if cu else "g"}
+		b = {"so": thua, "phu": "%d món" % sum(1 for x in chac if x["thua"]) if thua else "Không món nào", "mau": "r" if thua else "g"}
+	if don is None:
+		c = hong
+	elif don.get("thieu"):
+		c = {"so": don["tong"], "phu": "Thiếu đơn %s" % ", ".join(don["thieu"]), "mau": "x"}
+	else:
+		c = {"so": don["tong"], "phu": "%d chưa phân công" % don["gan"] if don["gan"] else "%d chưa trả tiền" % don["tra"] if don["tra"] else "Đã phân công đủ", "mau": "y" if don["gan"] or don["tra"] else "g"}
+	e = hong if khach is None else {"so": khach, "phu": "Chờ quá 2 giờ" if khach else "Không ai chờ lâu", "mau": "r" if khach else "g"}
+	return [dict(a, ten="Bánh mùa còn", mo="/kiem-banh-theo-mua"), dict(b, ten="Có thể thừa", mo="/kiem-banh-theo-mua"),
+		dict(c, ten="Đơn hôm nay", mo="/quan-ly-don-hang-dat-truoc"), dict(e, ten="Khách chờ", mo="/chat-tu-van-khach")]
+
+
+def thanh_banh(mua):
+	"""Mỗi món mùa một thanh: đã bán, còn bán kịp, có thể thừa (phần trăm trên chính món đó). Món đáng lo đứng trước.
+
+	Số chưa chắc (đếm cũ, chờ quản lý nhận) thì không nói thừa: thanh còn lại để xám cho tới khi đếm lại."""
+	ra = []
+	for x in mua or []:
+		ngo, con, ban = bool(x["dem_cu"] or x["cho_chot"]), max(0, x["con"]), max(0, x["da_ban"])
+		thua = 0 if ngo else min(con, x["thua"])
+		if x["con"] < 0:
+			bac, chip, mau = 0, "Bán quá %d" % -x["con"], "r"
+		elif thua:
+			bac, chip, mau = 1, "Có thể thừa %d" % thua, "r"
+		elif ngo:
+			bac, chip, mau = 2, "Chờ nhận số" if x["cho_chot"] else "Cần đếm lại", "y"
+		elif con and not x["tren_web"]:
+			bac, chip, mau = 3, "Web đang tắt", "y"
+		elif not con:
+			bac, chip, mau = 5, "Đã hết", "x"
+		else:
+			bac, chip, mau = 4, "Ổn", "g"
+		pt = lambda n: round(100.0 * n / (ban + con), 1) if ban + con else 0
+		ra.append({"bac": bac, "ma": x["ma"], "ten": x["ten"], "hinh": x["hinh"], "ban": ban, "con": x["con"], "thua": thua, "ngay_con": x["ngay_con"], "ngo": int(ngo),
+			"chip": chip, "mau": mau, "p_ban": pt(ban), "p_con": pt(con - thua), "p_thua": pt(thua)})
+	return sorted(ra, key=lambda x: (x["bac"], -x["thua"], -x["con"]))
+
+
+COT = (("cho", "Chờ giao"), ("giao", "Đã giao"), ("lam", "Đang làm"), ("xong", "Xong hôm nay"))
+O_COT = {"Working": "lam", "Pending Review": "lam", "Completed": "xong"}
+
+
+def cot_viec(dinh, viec):
+	"""Bảng việc Sales theo bước. dinh: việc máy định giao; viec: Task thật đang mở và xong hôm nay."""
+	the = {k: [] for k, _ in COT}
+	for x in dinh or []:
+		the["cho"].append({"tieu_de": x["tieu_de"], "nguoi": x.get("ten") or "", "phu": x["vi"][:1].upper() + x["vi"][1:], "ma": "", "mau": "x" if x.get("ten") else "r"})
+	for v in viec or []:
+		k = O_COT.get(v["status"], "giao")
+		phu = "Xong %s" % v["luc"] if k == "xong" else ("Đã chuyển quản lý, " if v.get("len") else "Đã nhắc, " if v.get("nhac") else "") + "giao %s" % v["luc"]
+		the[k].append({"tieu_de": v["tieu_de"], "nguoi": v["nguoi"], "phu": phu[0].upper() + phu[1:], "ma": v["name"], "mau": "g" if k == "xong" else "r" if v.get("len") or v["status"] == "Overdue" else "y" if v.get("nhac") else "b"})
+	return [{"k": k, "ten": t, "the": the[k]} for k, t in COT]
+
+
 def can_quyet(d, hom_nay):
 	"""Việc chỉ anh quyết được. Rỗng là không có gì."""
 	ra = []

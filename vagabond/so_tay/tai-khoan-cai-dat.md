@@ -1465,7 +1465,15 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, t
 |---|---|---|
 | Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | [[Tự giao]] |
 
-Năm dòng về Sales: bánh mùa, món đang thừa, đơn giao hôm nay, khách chờ quá 2 giờ, việc của Sales. 21 giờ hệ thống gửi một thông báo tóm tắt.
+**Màn có gì**
+| Phần | Đọc thế nào |
+|---|---|
+| Bốn ô số | Bánh mùa còn, có thể thừa, đơn hôm nay, khách chờ quá 2 giờ. Chấm đỏ là cần xử, xanh là ổn. Dấu ? là chưa đọc được |
+| Cần anh quyết | Chỉ hiện khi có việc giám đốc phải chọn |
+| Bánh mùa | Mỗi món một thanh: xanh đậm đã bán, xanh nhạt còn và bán kịp, đỏ có thể thừa, sọc xám là số chưa chắc. Món cần xử đứng đầu |
+| Việc của Sales | Bốn cột: Chờ giao, Đã giao, Đang làm, Xong hôm nay. Thẻ tự sang cột khi người nhận bấm trên việc đó, không kéo tay |
+
+Thanh tính theo tỉ lệ của từng món, nên thanh dài ngang nhau không có nghĩa là số lượng bằng nhau: đọc số ở cuối dòng. 21 giờ hệ thống gửi một thông báo tóm tắt.
 
 **Ba chế độ**
 | Nút | Máy làm gì |
@@ -1475,8 +1483,8 @@ Năm dòng về Sales: bánh mùa, món đang thừa, đơn giao hôm nay, khác
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
-1. Bấm một dòng để mở đúng màn của số đó.
-2. Bấm dòng Xem máy định giao để xem việc nào, cho ai, vì sao.
+1. Bấm một ô số, một món hay một thẻ việc để mở đúng màn của nó.
+2. Xem cột Chờ giao: việc nào, cho ai, vì sao. Trên điện thoại bấm tên cột để đổi cột.
 3. Thấy máy chọn đúng nhiều ngày thì bấm [[Tự giao]].
 
 **Lưu ý**

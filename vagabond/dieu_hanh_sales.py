@@ -95,7 +95,7 @@ def _viec_dang_can(bang):
 
 def _viec_may(**loc):
 	"""Task máy đã giao, kèm người đang giữ (nguoi) và mọi người từng nhận, kể cả đã xong hay đã chuyển đi (tung_nhan)."""
-	ds = frappe.get_all("Task", filters=dict(loc, vgb_may_giao=1), fields=["name", "subject", "status", "creation", "completed_on", "vgb_goi_y_khoa", "vgb_goi_y_luat", "vgb_may_nhac", "vgb_may_len"],
+	ds = frappe.get_all("Task", filters=dict({"vgb_may_giao": 1}, **loc), fields=["name", "subject", "status", "creation", "modified", "completed_on", "completed_by", "vgb_goi_y_khoa", "vgb_goi_y_luat", "vgb_may_nhac", "vgb_may_len"],
 		order_by="creation asc", limit_page_length=0)
 	giu, tung = {}, {}
 	for t in frappe.get_all("ToDo", filters={"reference_type": "Task", "reference_name": ["in", [d.name for d in ds] or [""]]},
@@ -251,19 +251,37 @@ def _so_viec(dinh):
 	return {"giao": len(nay), "xong": sum(d.status == "Completed" for d in nay), "mo": len(_viec_may(status=["in", list(_pt().TASK_MO)])), "dinh": len(dinh)}
 
 
+def _viec_sales():
+	"""Mọi việc bánh mùa của Sales, máy giao hay người giao: đang mở, và xong trong hôm nay."""
+	pt = _pt()
+	loc = {"vgb_may_giao": ["in", [0, 1]], "vgb_goi_y_luat": ["in", list(T.LUAT_SALES + T.LUAT_QUAN_LY)]}
+	ds = _viec_may(status=["in", list(pt.TASK_MO)], **loc) + _viec_may(status="Completed", completed_on=nowdate(), **loc)
+	ten = pt._ten_nguoi([u for d in ds for u in d.tung_nhan | {d.completed_by}])
+
+	def luc(v):
+		v = str(v)
+		return v[11:16] if v[:10] == nowdate() else "%s/%s" % (v[8:10], v[5:7])
+	return [{"name": d.name, "tieu_de": d.subject, "status": d.status, "nhac": d.vgb_may_nhac, "len": d.vgb_may_len, "luc": luc(d.modified if d.status == "Completed" else d.creation),
+		"nguoi": ", ".join(ten.get(u, u) for u in sorted(d.nguoi or ({d.completed_by} if d.completed_by else d.tung_nhan)))} for d in ds]
+
+
 def _doc():
 	from vagabond import mua_vu_dem
 
 	cd = cai_dat()
 	if cd["che_do"] == T.TAT:
-		return dict(cd, dong=[], quyet=[], dinh=[])
+		return dict(cd, dong=[], quyet=[], dinh=[], o=[], thanh=[], cot=[])
 	pt = _pt()
 	mua = _thu(mua_vu_dem.tinh_hinh)
 	bang = {"nhan_dinh": pt.nhan_dinh_mua(mua)} if mua is not None else None
 	dinh = _thu(lambda: du_kien(bang)) if bang else None
 	d = dict(cd, mua=mua, don=_thu(don_hom_nay), khach=_thu(khach_cho_lau), dinh=dinh or [], viec=None if dinh is None else _thu(lambda: _so_viec(dinh)))
 	ten = pt._ten_nguoi([x["nguoi"] for x in d["dinh"]])
-	return dict(cd, dong=T.nam_dong(d), quyet=T.can_quyet(d, pt._hom_nay()),
+	viec = _thu(_viec_sales)
+	for x in d["dinh"]:
+		x["ten"] = ten.get(x["nguoi"], "")
+	return dict(cd, dong=T.nam_dong(d), quyet=T.can_quyet(d, pt._hom_nay()), o=T.o_so(d), thanh=T.thanh_banh(mua),
+		cot=None if viec is None or dinh is None else T.cot_viec(d["dinh"], viec),
 		dinh=[{"tieu_de": x["tieu_de"], "nguoi": ten.get(x["nguoi"], ""), "vi": x["vi"]} for x in d["dinh"]])
 
 
