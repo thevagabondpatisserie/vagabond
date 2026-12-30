@@ -76,6 +76,32 @@ def _trung():
 	la("đã gắn đủ mà khoản này chỉ vài hào lẻ", S.chung_tu_trung(ds(0), 0.4, "2026-12-22", "6417"), "")
 
 
+@ca("v1230: lãi tiền gửi và tiền khách trả theo hoá đơn cũng dừng khi chứng từ TIỀN VÀO ghi tay chưa gắn sao kê đã là khoản này (Codex #1260)")
+def _trung_vao():
+	import unittest.mock as um
+
+	hoi = []
+
+	def chua_gan(tk, chieu="ra"):
+		hoi.append((tk, chieu))
+		return [{"ma": "JE-9", "ngay": "2026-12-20", "con": 26008, "tk_no": set()}]
+
+	def soan(tien, mo_ta):
+		r = {"chieu": "vao", "nhom": "khac", "tk": "NH-GIA", "nhan_ngan_hang": "NH", "tien": tien, "ngay": "2026-12-22", "mo_ta": mo_ta, "may_soan": 0}
+		S.bo_sung(r, "CTY-GIA", {}, "")
+		return r.get("cach"), r["may_soan"], r.get("nghi_trung")
+
+	with um.patch.object(S, "_chua_gan", chua_gan), um.patch.object(S, "_tk_so", lambda cty, so: "TK-" + so), \
+			um.patch.object(S, "_hoa_don_con_no", lambda cty, ngay, tien: [{"name": "SI-1", "so": "1234", "con_no": tien}]), \
+			um.patch.object(S.frappe, "get_all", lambda *a, **k: []):
+		la("lãi đã ghi tay", soan(26008, "DDA Interest Payment."), (None, 0, "JE-9"))
+		la("lãi khác số tiền vẫn soạn", soan(22319, "DDA Interest Payment."), ("lai", 1, None))
+		r = {"chieu": "vao", "nhom": "khac", "tk": "NH-GIA", "nhan_ngan_hang": "NH", "tien": 26008, "ngay": "2026-12-22", "mo_ta": "VAT 1234", "may_soan": 0}
+		S.bo_sung(r, "CTY-GIA", {}, "FT-GIA")
+		la("khách trả đã ghi tay", (r.get("cach"), r["may_soan"], r.get("nghi_trung")), (None, 0, "JE-9"))
+	la("chỉ hỏi chứng từ tiền vào", set(hoi), {("NH-GIA", "vao")})
+
+
 @ca("v1230: khách ghi số hoá đơn: phải đúng cả số hoá đơn và số còn nợ, và chỉ một hoá đơn; số 0 đứng đầu không làm lệch")
 def _so_hd():
 	la("đọc số", [S.so_hoa_don_trong(x) for x in ("CTY KIEM THU VAT 1234 T09 2026", "TT HOA DON SO 00056", "HD-2612-0001", "CHUYEN TIEN 1234")],

@@ -225,33 +225,48 @@ def _tk_phi(cty):
 	return _tk_so(cty, M.TK_PHI)
 
 
-def _chua_gan(tk):
-	"""Bút toán, phiếu chi ghi Có tài khoản ngân hàng này mà còn phần chưa gắn sao kê (kể cả bản nháp)."""
+def _chua_gan(tk, chieu="ra"):
+	"""Bút toán, phiếu thu chi của tài khoản ngân hàng này mà còn phần chưa gắn sao kê (kể cả bản nháp).
+
+	chieu "ra": chứng từ ghi Có tài khoản; "vao": chứng từ ghi Nợ tài khoản. tk_no là các tài khoản đối ứng."""
 	from vagabond.tien_chua_chung_tu import MOC_NHAC
 
+	ra_ = chieu == "ra"
+	cot, doi = ("credit_in_account_currency", "debit_in_account_currency")[::1 if ra_ else -1]
+	pe_tien, pe_tk, pe_loai = ("paid_amount", "paid_from", "Pay") if ra_ else ("received_amount", "paid_to", "Receive")
 	da = """(select ifnull(sum(p.allocated_amount), 0) from `tabBank Transaction Payments` p
-		join `tabBank Transaction` b on b.name = p.parent and b.docstatus = 1 and b.withdrawal > 0
-		join `tabBank Account` ba on ba.name = b.bank_account and ba.account = %(tk)s
-		where p.payment_document = '{0}' and p.payment_entry = x.name)"""
+		join `tabBank Transaction` b on b.name = p.parent and b.docstatus = 1 and b.%s > 0
+		join `tabBank Account` ba on ba.name = b.bank_account and ba.account = %%(tk)s
+		where p.payment_document = '{0}' and p.payment_entry = x.name)""" % ("withdrawal" if ra_ else "deposit")
 	huy = lambda dt: "ifnull(x.vgb_huy, 0) = 0" if frappe.db.has_column(dt, "vgb_huy") else "1 = 1"  # nháp đã huỷ mềm không tính
 	ra = []
-	for r in frappe.db.sql("""select x.name ma, x.posting_date ngay, sum(a.credit_in_account_currency) co, """ + da.format("Journal Entry") + """ gan
+	for r in frappe.db.sql("""select x.name ma, x.posting_date ngay, sum(a.""" + cot + """) co, """ + da.format("Journal Entry") + """ gan
 		from `tabJournal Entry` x join `tabJournal Entry Account` a on a.parent = x.name
 		where x.docstatus < 2 and """ + huy("Journal Entry") + """ and x.posting_date >= %(moc)s and a.account = %(tk)s
-		and a.credit_in_account_currency > 0 group by x.name, x.posting_date""", {"tk": tk, "moc": MOC_NHAC}, as_dict=True):
+		and a.""" + cot + """ > 0 group by x.name, x.posting_date""", {"tk": tk, "moc": MOC_NHAC}, as_dict=True):
 		if flt(r.co) - flt(r.gan) >= 0.5:
 			ra.append({"ma": r.ma, "ngay": str(r.ngay), "con": flt(r.co) - flt(r.gan), "tk_no": set()})
 	if ra:
 		theo = {d["ma"]: d for d in ra}
 		for r in frappe.get_all("Journal Entry Account", filters={"parent": ["in", list(theo)], "parenttype": "Journal Entry",
-				"debit_in_account_currency": [">", 0]}, fields=["parent", "account"], limit_page_length=0):
+				doi: [">", 0]}, fields=["parent", "account"], limit_page_length=0):
 			theo[r.parent]["tk_no"].add(r.account)
-	for r in frappe.db.sql("""select x.name ma, x.posting_date ngay, x.paid_amount co, """ + da.format("Payment Entry") + """ gan
-		from `tabPayment Entry` x where x.docstatus < 2 and """ + huy("Payment Entry") + """ and x.payment_type in ('Pay', 'Internal Transfer')
-		and x.posting_date >= %(moc)s and x.paid_from = %(tk)s""", {"tk": tk, "moc": MOC_NHAC}, as_dict=True):
+	for r in frappe.db.sql("""select x.name ma, x.posting_date ngay, x.""" + pe_tien + """ co, """ + da.format("Payment Entry") + """ gan
+		from `tabPayment Entry` x where x.docstatus < 2 and """ + huy("Payment Entry") + """ and x.payment_type in (%(loai)s, 'Internal Transfer')
+		and x.posting_date >= %(moc)s and x.""" + pe_tk + """ = %(tk)s""", {"tk": tk, "moc": MOC_NHAC, "loai": pe_loai}, as_dict=True):
 		if flt(r.co) - flt(r.gan) >= 0.5:
 			ra.append({"ma": r.ma, "ngay": str(r.ngay), "con": flt(r.co) - flt(r.gan), "tk_no": set()})
 	return ra
+
+
+def _nghi_trung(r, cho, tk_doi=""):
+	"""Có chứng từ ghi tay chưa gắn sao kê có thể đã là khoản này thì ghi việc cần làm, trả True. Một chỗ
+	cho mọi cách tự sinh chứng từ (thẻ, lãi, phiếu thu)."""
+	ma = chung_tu_trung(_nho(cho, ("chua_gan", r["tk"], r["chieu"]), lambda: _chua_gan(r["tk"], r["chieu"])), r["tien"], r["ngay"], tk_doi)
+	if ma:
+		r["nghi_trung"] = ma
+		r["viec"] = "Chứng từ %s có thể đã ghi khoản này mà chưa gắn sao kê. Mở chứng từ đó, bấm Gắn sao kê." % ma
+	return bool(ma)
 
 
 def _tk_chi_duoc(cty, tk):
@@ -289,9 +304,7 @@ def _soan_the(r, cty, cho):
 	if not _tk_chi_duoc(cty, tk):
 		r["viec"] = "Tài khoản %s dùng lần trước không còn dùng được. Kế toán chọn tài khoản, lập bút toán." % tk
 		return
-	trung = chung_tu_trung(_nho(cho, ("chua_gan", r["tk"]), lambda: _chua_gan(r["tk"])), r["tien"], r["ngay"], tk)
-	if trung:
-		r["viec"] = "Chứng từ %s có thể đã ghi khoản này mà chưa gắn sao kê. Mở chứng từ đó, bấm Gắn sao kê." % trung
+	if _nghi_trung(r, cho, tk):
 		return
 	from vagabond import but_toan as bt
 
@@ -331,13 +344,21 @@ def _soan_lo(r, cho):
 		r.update(cach="lo", may_soan=1, lo=ma, may_viec=r["viec"])
 
 
-def _soan_ho_so(r, cho):
+def _ho_so_da_duyet(trong=None):
+	"""Tên hồ sơ thanh toán đã duyệt, chưa ghi nhận. trong: chỉ xét các tên này (ca kiểm)."""
 	from vagabond import ho_so_tt as hs
+
+	loc = {"trang_thai": hs.TT_DA_DUYET}
+	if trong is not None:
+		loc["name"] = ["in", list(trong) or [""]]
+	return frappe.get_all("Vagabond Ho So TT", filters=loc, pluck="name", limit_page_length=0)
+
+
+def _soan_ho_so(r, cho):
 	from vagabond import tu_ghi_nhan_app as tg
 	from vagabond.khop_sao_ke import co_ma
 
-	ds = _nho(cho, "ho_so_duyet", lambda: frappe.get_all("Vagabond Ho So TT", filters={"trang_thai": hs.TT_DA_DUYET},
-		pluck="name", limit_page_length=0))
+	ds = _nho(cho, "ho_so_duyet", _ho_so_da_duyet)
 	khop = [x for x in ds if co_ma(r["mo_ta"], x)]
 	if len(khop) != 1:
 		return
@@ -356,26 +377,34 @@ def _soan_ho_so(r, cho):
 
 def _soan_lai(r, cty, cho):
 	tk = _nho(cho, ("tk_so", cty, TK_LAI), lambda: _tk_so(cty, TK_LAI))
-	if not tk or not r.get("tk"):
+	if not tk or not r.get("tk") or _nghi_trung(r, cho, tk):
 		return
 	t = round(flt(r["tien"]))
 	r.update(cach="lai", may_soan=1, may_viec="Lãi tiền gửi ngân hàng trả.", soan=[
 		{"tk": r["tk"], "no": t, "co": 0, "nhan": r["nhan_ngan_hang"]}, {"tk": tk, "no": 0, "co": t, "nhan": tk}])
 
 
-def _soan_thu(r, cty, ref):
+def _hoa_don_con_no(cty, ngay, tien, trong=None):
+	"""Hoá đơn bán đã có số, còn nợ đúng số tiền này. trong: chỉ xét các tên này (ca kiểm)."""
+	loc = {"docstatus": 1, "is_return": 0, "company": cty, "posting_date": ["<=", ngay],
+		"outstanding_amount": ["between", [flt(tien) - 1, flt(tien) + 1]], "custom_hddt_so": ["is", "set"]}
+	if trong is not None:
+		loc["name"] = ["in", list(trong) or [""]]
+	return frappe.get_all("Sales Invoice", filters=loc, fields=["name", "custom_hddt_so as so", "outstanding_amount as con_no"], limit_page_length=0)
+
+
+def _soan_thu(r, cty, cho, ref):
 	so = so_hoa_don_trong(r["mo_ta"])
 	if not so:
 		return
-	ds = frappe.get_all("Sales Invoice", filters={"docstatus": 1, "is_return": 0, "company": cty, "posting_date": ["<=", r["ngay"]],
-		"outstanding_amount": ["between", [flt(r["tien"]) - 1, flt(r["tien"]) + 1]], "custom_hddt_so": ["is", "set"]},
-		fields=["name", "custom_hddt_so as so", "outstanding_amount as con_no"], limit_page_length=0)
-	si = hoa_don_khop(ds, r["mo_ta"], r["tien"])
+	si = hoa_don_khop(_hoa_don_con_no(cty, r["ngay"], r["tien"]), r["mo_ta"], r["tien"])
 	if si and ref:
 		cu = frappe.get_all("Payment Entry", filters={"docstatus": ["<", 2], "reference_no": ref, "payment_type": "Receive"},
 			pluck="name", limit_page_length=1)
 		if cu:
 			r["viec"] = "Đã có phiếu thu %s cho hoá đơn %s. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ, tab Tiền đã về." % (cu[0], si)
+			return
+		if r.get("tk") and _nghi_trung(r, cho):
 			return
 		r.update(cach="thu", may_soan=1, hoa_don=si,
 			may_viec="Khách trả đúng số còn nợ của hoá đơn %s. Máy lập phiếu thu nháp; đính ảnh chuyển khoản khách gửi rồi ghi sổ." % si)
@@ -396,7 +425,7 @@ def bo_sung(r, cty, cho, ref=""):
 	elif r["nhom"] == "khac" and la_lai_tien_gui(r["mo_ta"]):
 		_soan_lai(r, cty, cho)
 	elif r["nhom"] == "khac":
-		_soan_thu(r, cty, ref)
+		_soan_thu(r, cty, cho, ref)
 	return r
 
 

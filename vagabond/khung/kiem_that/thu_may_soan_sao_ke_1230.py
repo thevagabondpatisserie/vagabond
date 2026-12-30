@@ -34,6 +34,35 @@ from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _cho_giam_doc, _ngan_ha
 DT = "Vagabond Ho So TT"
 
 
+class _Nguon(_DongBo):
+	"""_DongBo thêm ba nguồn đọc rộng của máy soạn: hồ sơ đã duyệt, hoá đơn còn nợ, lần quẹt thẻ tín dụng.
+	Câu truy vấn thật vẫn chạy, chỉ trong tên của ca; câu nào quên giới hạn thì ca đỏ."""
+
+	def __init__(self, dong_bo, cua_ca, ho_so=(), hoa_don=(), lich=()):
+		super(_Nguon, self).__init__(dong_bo, cua_ca)
+		hs_that, hd_that = S._ho_so_da_duyet, S._hoa_don_con_no
+		self.nguon = [um.patch.object(S, "_ho_so_da_duyet", lambda: hs_that(trong=ho_so)),
+			um.patch.object(S, "_hoa_don_con_no", lambda cty, ngay, tien: hd_that(cty, ngay, tien, trong=hoa_don)),
+			um.patch.object(S, "_lich_the_tin_dung", lambda cty: list(lich))]
+
+	def _get_all(self, doctype, *a, **k):
+		loc = k.get("filters") if "filters" in k else (a[0] if a else None)
+		if isinstance(loc, dict) and "name" not in loc and (loc == {"trang_thai": hs.TT_DA_DUYET} and doctype == DT
+				or doctype == "Sales Invoice" and "custom_hddt_so" in loc):
+			self.ngoai.append("đọc %s toàn hệ" % doctype)
+		return super(_Nguon, self)._get_all(doctype, *a, **k)
+
+	def __enter__(self):
+		for v in self.nguon:
+			v.start()
+		return super(_Nguon, self).__enter__()
+
+	def __exit__(self, *a):
+		for v in self.nguon:
+			v.stop()
+		return super(_Nguon, self).__exit__(*a)
+
+
 def _the(so, ma, dv):
 	return "RetailVISADN-%s-1000000-VND-%s-%s-The 000000001" % (so, ma, dv)
 
@@ -59,8 +88,8 @@ def _the_visa():
 	a, b = _hai_tk()
 	cp, phi, pm, cho, lai = [_tk_cho(b.account) for _x in range(5)]
 	bang = {"6417": pm, "3311": cho, "515": lai}
-	with _DongBo([a], [a, b]), um.patch.object(S, "_tk_phi", lambda cty: phi), um.patch.object(S, "_tk_so", lambda cty, so: bang.get(so, "")), \
-			um.patch.object(S, "_lich_the_tin_dung", lambda cty: [{"dv": "PHAN MEM KIEM", "tk": pm}]):
+	with _Nguon([a], [a, b], lich=[{"dv": "PHAN MEM KIEM", "tk": pm}]), um.patch.object(S, "_tk_phi", lambda cty: phi), \
+			um.patch.object(S, "_tk_so", lambda cty, so: bang.get(so, "")):
 		cu = _sao_ke(a, ra=990000, noi_dung=_the("800001", "600000000001", "ZALO KIEM 1230"))
 		moi = _sao_ke(a, ra=1000000, noi_dung=_the("800002", "600000000002", "ZALO KIEM 1230"))
 		p = _sao_ke(a, ra=11000, noi_dung=_the("800002", "600000000002", "ZALO KIEM 1230"))
@@ -91,6 +120,13 @@ def _the_visa():
 		la("bị chặn: không ghi, dòng còn nguyên", (_so_bt(moi), _gan(moi)), (0, (1000000.0, [])))
 
 		lt = _sao_ke(a, vao=26008, noi_dung="DDA Interest Payment.")
+		la("lãi: máy soạn Nợ ngân hàng, Có 515", _soan(_man(lt)), ("lai", 1, [(a.account, 26008, 0), (lai, 0, 26008)]))
+		tay = _but_toan(a.account, lai, 26008, "Lãi tiền gửi ghi tay KIEM THAT 1230")
+		r = _man(lt)
+		dung("lãi đã ghi tay chưa gắn: dừng, chỉ đúng chứng từ", r["may_soan"] == 0 and tay.name in r["viec"])
+		_nem("duyệt lãi khi nghi trùng", lambda: skd.duyet_doi_tac(lt.name), "có thể đã ghi khoản này")
+		la("lãi nghi trùng: không ghi", _so_bt(lt), 0)
+		tay.cancel()
 		kq = skd.duyet_loat(json.dumps([moi.name, p.name, la_.name, lt.name]))
 		ket = {x["name"]: x for x in kq["rows"]}
 		for x in kq["rows"]:
@@ -142,7 +178,7 @@ def _lo():
 			sorted((r.account, flt(r.debit), flt(r.credit), r.party or "") for r in gl),
 			sorted([(hd.credit_to, float(t), 0.0, hd.supplier), (tk_ba[0], 0.0, float(t), "")]))
 
-	with _DongBo([a], [a]), _im_thu(), um.patch.object(lc, "_vet", lambda *x, **k: None):
+	with _Nguon([a], [a], ho_so=[h1.name, h2.name]), _im_thu(), um.patch.object(lc, "_vet", lambda *x, **k: None):
 		r = _man(g)
 		la("màn: nhóm lô, máy soạn", (r["nhom"], r.get("cach"), r["may_soan"]), ("lo_chi", "lo", 1))
 		dung("nói rõ một duyệt, một chờ: %s" % r["viec"], "1 hồ sơ đã duyệt" in r["viec"] and "1 hồ sơ còn chờ duyệt" in r["viec"])
@@ -175,7 +211,7 @@ def _ho_so():
 	_hd2, h2, g2 = _cho_giam_doc(1840000, unc=False, tk_ba=tk_ba)
 	for x in (h, h2):
 		frappe.db.set_value(DT, x.name, {"trang_thai": hs.TT_DA_DUYET, "gd_boi": "gd-thu@example.com"}, update_modified=False)
-	with _DongBo([a], [a]), _im_thu():
+	with _Nguon([a], [a], ho_so=[h.name, h2.name]), _im_thu():
 		r, r2 = _man(g), _man(g2)
 		la("đủ điều kiện: máy soạn đúng hồ sơ", (r["nhom"], r.get("cach"), r["may_soan"], r.get("ho_so")), ("ncc", "ho_so", 1, h.name))
 		dung("thiếu uỷ nhiệm chi: %s" % r2["viec"], r2["may_soan"] == 0 and "uỷ nhiệm chi" in r2["viec"])
@@ -201,12 +237,19 @@ def _thu():
 	dung("hoá đơn của ca còn nợ", no > 1000)
 	frappe.db.set_value("Sales Invoice", si.name, "custom_hddt_so", so)
 	a, b = _hai_tk()
-	with _DongBo([a], [a, b]):
+	with _Nguon([a], [a, b], hoa_don=[si.name]):
 		g = _sao_ke(a, vao=no, noi_dung="CTY KIEM THAT 1230 VAT %s T12 2026" % so)
 		lech = _sao_ke(a, vao=no - 1000, noi_dung="CTY KIEM THAT 1230 VAT %s T12 2026" % so)
 		r = _man(g)
 		la("màn: đúng hoá đơn", (r.get("cach"), r["may_soan"], r.get("hoa_don"), r["soan"]), ("thu", 1, si.name, []))
 		la("sai số tiền: không soạn", _man(lech)["may_soan"], 0)
+		tay = _but_toan(a.account, b.account, no, "Tiền vào ghi tay KIEM THAT 1230")
+		r = _man(g)
+		dung("tiền vào đã có chứng từ ghi tay chưa gắn: dừng", r["may_soan"] == 0 and tay.name in r["viec"])
+		_nem("duyệt khi nghi trùng", lambda: skd.duyet_doi_tac(g.name), "có thể đã ghi khoản này")
+		la("nghi trùng: không lập phiếu", frappe.db.count("Payment Entry", {"reference_no": g.reference_number}), 0)
+		tay.cancel()
+
 		kq = skd.duyet_doi_tac(g.name)
 		_DA_TAO.append(("Payment Entry", kq["ma"]))
 		pe = frappe.get_doc("Payment Entry", kq["ma"])
