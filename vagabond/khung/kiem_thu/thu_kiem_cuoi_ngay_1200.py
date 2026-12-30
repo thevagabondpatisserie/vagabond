@@ -289,4 +289,5 @@ def _giao_dien():
 		dung(ten + " đầu màn có nút tròn lùi, tải lại", 'class="%s-back"' % goc in h and 'id="%s-tai"' % goc in h)
 		dung(ten + " dùng phông của app", "/assets/vagabond/fonts/ui/be-vietnam-pro-vietnamese-400-normal.woff2" in h)
 		la(ten + " không dùng hình cảm xúc thay biểu tượng", re.findall("[\U0001F300-\U0001FAFF]", h + js), [])
+		la(ten + " không dùng hộp xổ của trình duyệt (luật 2b.2)", re.findall(r"<select|<option|createElement\(.select", h + js), [])
 		la(ten + " tấm trượt không viết kiểu thẳng trong mã", js.count("cssText"), 0)

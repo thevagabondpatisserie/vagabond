@@ -249,24 +249,43 @@ ca('go ten KHONG DAU thi loc dung banh, go ma cung ra', async function () {
   bang('xoa chu thi hien lai du', maTrenLuoi(m).length, 5);
 });
 
-/* v1249: mỗi bộ lọc là một chip sổ (select) trên một hàng, theo cách của app. */
-function chon(m, k, v) {
-  var hop = m.tai.getElementById('kb-loc-chip');
-  var o = hop.querySelectorAll('select').filter(function (e) { return e.getAttribute('data-loc') === k; })[0];
-  dung('co hop chon ' + k, !!o);
-  hop.onchange({ target: { getAttribute: function (a) { return o.getAttribute(a); }, value: v } });
+/* v1249: mỗi bộ lọc là một chip, bấm mở bảng chọn từ dưới lên (luật 2b.2, không dùng <select>). */
+function bangChon(m) { return m.tai.querySelectorAll('.vkb-lop'); }
+function moBang(m, k) {
+  chipCo(m, 'data-loc', k).click();
+  bang('mo dung mot bang', bangChon(m).length, 1);
+  return bangChon(m)[0];
 }
-function cacChon(m, k) {
-  return chipCo(m, 'data-loc', k).querySelectorAll('option').map(function (e) { return e.textContent.trim(); });
+function chon(m, k, v) {
+  var o = moBang(m, k).querySelectorAll('[data-chon]').filter(function (e) { return e.getAttribute('data-chon') === v; })[0];
+  dung('co lua chon ' + v, !!o);
+  o.click();
+  bang('chon xong bang dong', bangChon(m).length, 0);
 }
 
 ca('chon nhom Banh lanh thi chi con banh lanh, dong chon mang so dem dung', async function () {
   var m = await moMan({ bang: function () { return bangCua(BANG); } });
-  dung('Moi nhom 5, Banh lanh 2, duoc ' + cacChon(m, 'nhom'), cacChon(m, 'nhom')[0] === 'Mọi nhóm (5)' && cacChon(m, 'nhom').indexOf('Bánh lạnh (2)') > 0);
+  var hop = moBang(m, 'nhom'), muc = hop.querySelectorAll('[data-chon]').map(function (e) { return e.textContent.trim(); });
+  bang('dong dau la Moi nhom, 5 banh', muc[0], 'Mọi nhóm5');
+  dung('Banh lanh 2, duoc ' + muc, muc.indexOf('Bánh lạnh2') > 0);
+  bang('dang chon Moi nhom', hop.querySelectorAll('.vkb-chon.on').map(function (e) { return e.getAttribute('data-chon'); }).join('|'), '');
+  hop.querySelector('[data-dong]').click();
+  bang('bam dau x thi dong, khong loc gi', bangChon(m).length + '/' + maTrenLuoi(m).length, '0/5');
   chon(m, 'nhom', 'lanh');
   bang('chi banh lanh', maTrenLuoi(m).join(','), 'BAEN00012,BAEN00020');
   dung('chip dang loc to dam', (chipCo(m, 'data-loc', 'nhom').className || '').split(' ').indexOf('on') >= 0);
   dung('co nut Bo loc dau hang', !!m.tai.getElementById('kb-loc-chip').querySelector('[data-boloc]'));
+});
+
+ca('qua 8 lua chon thi bang chon co o tim go khong dau; it hon thi khong', async function () {
+  var du = ['BANU', 'BAEN', 'BACF', 'BAWC', 'BASS', 'BAWS', 'BTPB', 'ZZZZ'].map(function (t) { return dong({ ma_hang: t + '00001', ten_banh: 'Bánh ' + t, ton_d1: 1 }); });
+  var m = await moMan({ bang: function () { return bangCua(du); } });
+  var hop = moBang(m, 'nhom'), tim = hop.querySelector('input');
+  dung('9 lua chon thi co o tim', !!tim);
+  tim.value = 'banh lanh'; tim.oninput();
+  bang('con dung Banh lanh', hop.querySelectorAll('[data-chon]').map(function (e) { return e.getAttribute('data-chon'); }).join('|'), 'lanh');
+  hop.querySelector('[data-dong]').click();
+  dung('trang thai it lua chon, khong o tim', !moBang(m, 'tt').querySelector('input'));
 });
 
 ca('chon trang thai: Het, Khach cho chot, Co huy loc dung dong', async function () {

@@ -127,6 +127,14 @@ const o = (ma, t) => `#kk-luoi [data-ma="${ma}"][data-truong="${t}"]`, trongO = 
       await p.locator(o(A, 'hong')).click(); await p.keyboard.type('4'); await cham('#kk-chips [data-ngay]:not(.on)'); await nghi(100);
       la('đổi ngày khi ô còn con trỏ: số vào đúng ngày cũ', [st.ghi, st.noi], [[[A, 'hong', '4']], 'D1 ' + st.ngayMo]);
       st.ghi = [];
+      const bangChon = () => p.evaluate(() => [document.querySelectorAll('.vkb-lop').length, document.activeElement?.getAttribute('data-loc') || document.activeElement?.getAttribute('data-chon')]);
+      await p.locator('#kk-loc [data-loc="tt"]').scrollIntoViewIfNeeded(); await nhan(p, '#kk-loc [data-loc="tt"]');
+      la('chip Trạng thái mở bảng chọn, con trỏ ở lựa chọn đang dùng', await bangChon(), [1, '']);
+      await p.keyboard.press('Escape'); la('Escape đóng bảng, con trỏ về chip', await bangChon(), [0, 'tt']);
+      await nhan(p, '#kk-loc [data-loc="tt"]'); await nhan(p, '.vkb-lop [data-chon="chua_kiem"]');
+      la('chọn Chưa kiểm tay: lọc ngay, chip đổi chữ, có Bỏ lọc', [await bangChon(), /Chưa kiểm tay/.test(await p.locator('#kk-loc [data-loc="tt"]').textContent()), await p.locator('#kk-luoi .kb-the').count() < 47], [[0, 'tt'], true, true]);
+      await nhan(p, '#kk-loc [data-boloc]');
+      la('Bỏ lọc: hiện lại đủ 47 món', await p.locator('#kk-luoi .kb-the').count(), 47);
       await p.locator(o(A, 'hong')).click(); await p.keyboard.type('5'); const ng = st.ngayBang; await cham('#kb-tabs [data-diem=""]'); await nghi(100);
       la('sang tab Sales khi ô còn con trỏ: số vào đúng quầy cũ', [st.ghi, st.noi], [[[A, 'hong', '5']], 'D1 ' + ng]);
       la('Kiểm bánh không lỗi mã', st.loi, []);

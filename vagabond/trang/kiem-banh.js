@@ -96,31 +96,72 @@ var KB_LOC = (function () {
 			oTim.value = st.tim || "";
 			oTim.oninput = function () { doi("tim", oTim.value); };
 		}
-		/* v1249: mỗi bộ lọc một chip trên một hàng, bấm mới sổ (cách của app). Đang mở hộp chọn thì không thay ô. */
+		/* v1249: mỗi bộ lọc một chip trên một hàng, bấm thì mở bảng chọn (cách của app). */
 		var tongN = 0;
 		NHOM.forEach(function (n) { tongN += kq.demN[n.k] || 0; });
+		var dsN = dsChon("Mọi nhóm", tongN, NHOM.filter(function (n) { return kq.demN[n.k] || st.nhom === n.k; }), kq.demN);
+		var dsT = dsChon("Mọi trạng thái", null, cacTT || [], kq.demT);
 		var x = '<div class="kb-hang">'
 			+ (st.nhom || st.tt || st.tim ? '<button type="button" class="kb-chip kb-lc kb-bo-loc" data-boloc="1">Bỏ lọc</button>' : "")
-			+ hopLoc("nhom", "Nhóm bánh", "Mọi nhóm", tongN, NHOM.filter(function (n) { return kq.demN[n.k] || st.nhom === n.k; }), kq.demN, st.nhom)
-			+ hopLoc("tt", "Trạng thái", "Mọi trạng thái", null, cacTT || [], kq.demT, st.tt) + "</div>";
-		var chipHop = document.getElementById(id + "-chip"), dangMo = document.activeElement;
-		if (chipHop.__chu === x || (dangMo && dangMo.tagName === "SELECT" && chipHop.contains && chipHop.contains(dangMo))) return;
-		chipHop.innerHTML = x; chipHop.__chu = x;
-		chipHop.onchange = function (ev) {
-			var k = ev.target.getAttribute("data-loc");
-			if (!k) return;
-			if (ev.target.blur) ev.target.blur();
-			doi(k, ev.target.value);
-		};
+			+ chipLoc("nhom", "Nhóm bánh", dsN, st.nhom) + chipLoc("tt", "Trạng thái", dsT, st.tt) + "</div>";
+		var chipHop = document.getElementById(id + "-chip");
 		chipHop.onclick = function (ev) {
-			if (!ev.target.closest("[data-boloc]")) return;
-			oTim.value = "";
-			doi("tim", ""); doi("nhom", ""); doi("tt", "");
+			if (ev.target.closest("[data-boloc]")) {
+				oTim.value = "";
+				doi("tim", ""); doi("nhom", ""); doi("tt", "");
+				return;
+			}
+			var n = ev.target.closest("[data-loc]"), k = n && n.getAttribute("data-loc");
+			if (!k) return;
+			moChon(k === "nhom" ? "Nhóm bánh" : "Trạng thái", k === "nhom" ? dsN : dsT, st[k] || "", function (v) { doi(k, v); }, function () {
+				var c = chipHop.querySelector('[data-loc="' + k + '"]');
+				if (c && c.focus) c.focus();
+			});
 		};
+		if (chipHop.__chu === x) return;
+		chipHop.innerHTML = x; chipHop.__chu = x;
 	}
-	function hopLoc(k, nhan, moi, tong, ds, dem, dang) {
-		return '<select class="kb-chip kb-lc' + (dang ? " on" : "") + '" data-loc="' + k + '" aria-label="' + nhan + '"><option value="">' + moi + (tong == null ? "" : " (" + tong + ")") + "</option>"
-			+ ds.map(function (n) { return '<option value="' + n.k + '"' + (dang === n.k ? " selected" : "") + ">" + n.ten + " (" + (dem[n.k] || 0) + ")</option>"; }).join("") + "</select>";
+	/* Các lựa chọn của một bộ lọc, dòng đầu là bỏ bộ lọc đó. */
+	function dsChon(moi, tong, ds, dem) {
+		return [{ k: "", ten: moi, so: tong }].concat(ds.map(function (n) { return { k: n.k, ten: n.ten, so: dem[n.k] || 0 }; }));
+	}
+	function chipLoc(k, nhan, ds, dang) {
+		var c = ds.filter(function (n) { return n.k === (dang || ""); })[0] || ds[0];
+		return '<button type="button" class="kb-chip kb-lc kb-so-ra' + (dang ? " on" : "") + '" data-loc="' + k + '" aria-haspopup="dialog" aria-label="' + nhan + ": " + c.ten + '"><span>'
+			+ c.ten + (c.so == null ? "" : " (" + c.so + ")") + "</span></button>";
+	}
+	/* Bảng chọn trượt từ dưới lên như app (luật 2b.2: không dùng hộp xổ của trình duyệt). Quá 8 lựa chọn thì có ô tìm. */
+	function moChon(tieuDe, ds, dang, chon, xong) {
+		var ov = document.createElement("div");
+		ov.className = "vkb-lop";
+		ov.innerHTML = '<div class="vkb-hop vkb-gon" role="dialog" aria-modal="true" aria-label="' + tieuDe + '"><div class="vkb-dau"><b>' + tieuDe + '</b><button type="button" data-dong="1" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>'
+			+ (ds.length > 8 ? '<div class="vkb-tim"><input type="search" placeholder="Tìm nhanh" aria-label="Tìm trong ' + tieuDe + '" autocomplete="off"></div>' : "")
+			+ '<div class="vkb-ds"></div></div>';
+		var g = ov.querySelector(".vkb-ds"), tim = ov.querySelector("input");
+		function ve() {
+			var tu = boDau(tim ? tim.value : ""), hien = ds.filter(function (n) { return !tu || boDau(n.ten).indexOf(tu) >= 0; });
+			g.innerHTML = hien.map(function (n) {
+				var on = n.k === dang;
+				return '<button type="button" class="vkb-chon' + (on ? " on" : "") + '" data-chon="' + n.k + '" aria-pressed="' + on + '"><span>' + n.ten + "</span>"
+					+ (n.so == null ? "" : "<i>" + n.so + "</i>") + (on ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : "") + "</button>";
+			}).join("") || '<div class="vkb-rong">Không có lựa chọn nào khớp.</div>';
+		}
+		function dong() {
+			document.removeEventListener("keydown", phim, true);
+			if (ov.parentNode) ov.parentNode.removeChild(ov);
+			xong();
+		}
+		function phim(e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); dong(); } }
+		ov.onclick = function (e) {
+			var n = e.target.closest("[data-chon]");
+			if (n) { chon(n.getAttribute("data-chon")); dong(); } else if (e.target === ov || e.target.closest("[data-dong]")) dong();
+		};
+		if (tim) tim.oninput = ve;
+		ve();
+		document.addEventListener("keydown", phim, true);
+		document.body.appendChild(ov);
+		var dau = ov.querySelector(".vkb-chon.on") || ov.querySelector("[data-dong]");
+		if (dau && dau.focus) dau.focus();
 	}
 
 	/* Dong bao khi loc ra rong: noi ro dang loc gi, kem nut bo loc. */
