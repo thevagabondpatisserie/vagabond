@@ -400,3 +400,11 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .sn-chu{min-width:0}.sn-chu b,.sn-chu small,.sn-chu .sn-gia{display:block}.sn-chu b{font-weight:500;font-size:15px;line-height:1.35}
 .sn-chu small{font-size:13px;color:var(--fog);line-height:1.5}.sn-gia{font-size:14px}
 .sn-dat{font-size:13px;color:var(--cyan-bright);white-space:nowrap;padding-right:4px}
+/* Birthday Concierge (anh Việt 30/12/2026): banner bellboy ôm hộp bánh, tên chương trình là cụm chữ vẽ sẵn. */
+.ten-ct{display:block;background:currentColor;-webkit-mask:var(--ten) left center/contain no-repeat;mask:var(--ten) left center/contain no-repeat}
+.ten-ct.concierge{--ten:url("/assets/vagabond/web_order/hoa-tiet/ten-birthday.svg");aspect-ratio:198/118}
+.sn-bia{position:relative;background:#F6E9CB;color:#1A1A1A;border-radius:20px;overflow:hidden;margin:0 0 20px}
+.sn-bia .ten-ct{width:min(58%,230px);margin:22px 0 0 22px}
+.trang-dich-vu .sn-bia p{margin:12px 22px 0;font:15px/1.45 var(--qualy);color:#1A1A1A}
+.sn-bia img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+@media(min-width:760px){.sn-bia{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:1fr auto auto 1fr}.sn-bia img{grid-area:1/2/5/3;-webkit-mask:linear-gradient(90deg,transparent,#000 14%);mask:linear-gradient(90deg,transparent,#000 14%)}.sn-bia .ten-ct{grid-area:2/1;width:min(76%,250px);margin:0 0 0 36px}.trang-dich-vu .sn-bia p{grid-area:3/1;margin:16px 0 0 36px}}

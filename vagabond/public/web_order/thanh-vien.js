@@ -227,7 +227,11 @@
     const g = tim('sinh-nhat'); if (!g) return;
     snVe = s; snChon = { nguoi: Number((s || {}).nguoi) || 0, ngan_sach: Number((s || {}).ngan_sach) || 0 };
     an(g, !s); g.replaceChildren(); if (!s) return;
-    g.append(tao('p', s.con ? C('tv1220_con', 'Còn {con} ngày tới sinh nhật {ngay}', { con: s.con, ngay: String(s.ngay).slice(0, 5) }) : C('tv1220_nay', 'Chúc mừng sinh nhật Quý khách'), 'nhan cyan'));
+    /* Banner Birthday Concierge: cụm chữ, còn bao nhiêu ngày, bellboy ôm hộp bánh. */
+    const bia = tao('div', '', 'sn-bia'), ten = tao('span', '', 'ten-ct concierge'), hinhBia = tao('img');
+    ten.setAttribute('role', 'img'); ten.setAttribute('aria-label', 'Birthday Concierge');
+    hinhBia.src = '/assets/vagabond/web_order/hoa-tiet/bellboy.jpg'; hinhBia.alt = ''; hinhBia.width = 1050; hinhBia.height = 698;
+    g.append(bia); bia.append(ten, tao('p', s.con ? C('tv1220_con', 'Còn {con} ngày tới sinh nhật {ngay}', { con: s.con, ngay: String(s.ngay).slice(0, 5) }) : C('tv1220_nay', 'Chúc mừng sinh nhật Quý khách')), hinhBia);
     if (s.da_dat) {
       g.append(tao('h2', C('tv1220_da_dat', 'The Vagabond đã nhận đơn bánh cho dịp này')), tao('p', C('tv1220_da_dat_chu', 'Quý khách sẽ không nhận thêm lời nhắc sinh nhật.'), 'phu nho'));
       return;
