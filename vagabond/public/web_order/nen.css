@@ -1,6 +1,6 @@
 /* #300: ba trang dùng cùng chữ, màu và đường kẻ của trang chọn bánh. */
 @font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
-@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype");font-display:swap}
 :root{
   --bg:#000000; --bg-2:#070707; --card:#0B0B0B;
   --cyan:#4FDBF2; --cyan-bright:#8EEAF8; --cyan-dim:#129AAF;

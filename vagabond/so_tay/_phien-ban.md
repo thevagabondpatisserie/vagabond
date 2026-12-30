@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1230
+- Không đổi thao tác: dấu huyền, dấu sắc của phông chữ trên trang khách vẽ dốc hơn cho dễ đọc.
+
 ## v1229
 - Sức khoẻ hệ thống trên Hôm nay của giám đốc
 Sửa: Sức khoẻ hệ thống chỉ đưa lên việc cần người làm. Lỗi của bản cũ chưa lặp lại và lỗi kỹ thuật gom một dòng riêng, bấm mới mở. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
