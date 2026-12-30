@@ -90,22 +90,28 @@ LUAT_SOAN = ("Khách hỏi bánh có sẵn hôm nay: nêu 2 tới 4 tên bánh t
 
 # "có" đứng riêng (có dấu, không lẫn "cỡ", "cô"), "còn", "sẵn": câu khẳng định một bánh đang bán.
 _RE_NOI_CON = re.compile(r"(?<!\w)(có|còn|sẵn|have|available|in stock)(?!\w)")
-_RE_KHACH_HOI_CON = re.compile(r"\b(con|san|available|in stock)\b")
+# Câu nói còn hàng mà không cần nêu tên bánh: "Dạ còn ạ", "Dạ có ạ", "bên em đang có", "có sẵn".
+_RE_CON_NGAN = re.compile(r"(?<!\w)(đang có|hiện có|có sẵn|còn bánh|còn hàng|vẫn còn|available|in stock)(?!\w)"
+	r"|^\W*(dạ|vâng|yes|ok)?\W*(vâng\W*)?(bên em|tiệm|bánh|mẫu)?\W*(này|đó)?\W*(vẫn\s+)?(có|còn|we do|we have)(?!\w)")
+# Khách hỏi còn hàng: có dấu thì "còn", "sẵn"; gõ không dấu thì phải có đuôi hỏi, vì "con" còn là con cái.
+_RE_KHACH_HOI_CON = re.compile(r"(?<!\w)(còn|sẵn|available|in stock)(?!\w)|\bcon\b.{0,40}\b(khong|ko|k|kg|hong|hok|hem|hog)\b|\bco san\b|\bsan\s+(khong|ko|k)\b")
 
 
 def khang_dinh_con(tra_loi, ten_banh, khach=()):
-	"""THUẦN: câu soạn này có thể khiến khách hiểu một bánh trên Kiểm bánh đang còn. Thì Sales phải duyệt: số bánh đổi
-	từng phút, máy không tự khẳng định. ten_banh: tên gốc MỌI bánh trên bảng, kể cả đã hết. Ba trường hợp:
-	khách hỏi chung bánh có sẵn (câu trả lời nào cũng là khẳng định, kể cả chỉ gửi thẻ món); câu nêu tên bánh kèm có,
-	còn, sẵn; câu nêu tên bánh khi khách vừa hỏi còn không. Câu chỉ tả vị, báo giá thì tự gửi như cũ."""
-	khach = [str(x or "") for x in khach or []]
-	if G.co_hoi_co_san(khach):
+	"""THUẦN: câu soạn này có thể khiến khách hiểu một bánh đang còn. Thì Sales phải duyệt: số bánh đổi từng phút, máy
+	không tự khẳng định. ten_banh: tên gốc MỌI bánh trên bảng, kể cả đã hết. Xét cả câu hỏi lẫn câu trả lời:
+	1. khách hỏi còn hàng (hỏi chung hay hỏi đích danh): câu trả lời nào cũng chờ, kể cả "Dạ còn ạ" hay chỉ gửi thẻ món;
+	2. câu trả lời tự nói đang có, có sẵn, còn;
+	3. tên bánh nằm ở câu hỏi hoặc câu trả lời, và câu trả lời có chữ có, còn, sẵn.
+	Câu chỉ tả vị, báo giá thì tự gửi như cũ."""
+	khach = [unicodedata.normalize("NFC", str(x or "")).lower() for x in khach or []]
+	if G.co_hoi_co_san(khach) or any(_RE_KHACH_HOI_CON.search(x) for x in khach):
 		return True
-	chu = " %s " % G.bo_dau(tra_loi)
-	if not any(" %s " % x in chu for x in map(G.bo_dau, ten_banh or []) if x):
-		return False
-	return bool(_RE_NOI_CON.search(unicodedata.normalize("NFC", str(tra_loi or "")).lower())
-		or _RE_KHACH_HOI_CON.search(" ".join(map(G.bo_dau, khach))))
+	tra_loi = unicodedata.normalize("NFC", str(tra_loi or "")).lower()
+	if _RE_CON_NGAN.search(tra_loi):
+		return True
+	chu = " %s " % " | ".join(G.bo_dau(x) for x in khach + [tra_loi])
+	return bool(_RE_NOI_CON.search(tra_loi)) and any(" %s " % x in chu for x in map(G.bo_dau, ten_banh or []) if x)
 
 
 def gop(dong, con, mon, mai, tach):
