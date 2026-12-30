@@ -19,7 +19,9 @@ Mỗi đêm, sau chuỗi ghi sổ hoá đơn cuối ngày:
   3. Mỗi bánh một lệnh sản xuất, tự làm phần bán thành phẩm cấp dưới còn thiếu, hoàn tất
      qua ĐÚNG cửa của nút Hoàn tất trên app (kho_san_xuat.hoan_tat_phieu), nên kho,
      bao bì, lô, mã thay thế, tài khoản 621/154 theo cùng một luật.
-  4. Trừ kho cho chính các hoá đơn đó bằng đường trừ bù có sẵn (tru_kho_bu.tru_bu).
+  4. Món pha tại quầy: chuyển nguyên liệu quầy còn thiếu từ Kho tổng, Lab, bếp về kho quầy
+     (tu_chuyen_nvl.chuyen_ve_quay, v1230), sau khi các bếp lấy xong phần của mình.
+  5. Trừ kho cho chính các hoá đơn đó bằng đường trừ bù có sẵn (tru_kho_bu.tru_bu).
 Kho bếp thiếu nguyên liệu mà Kho tổng, Lab hay bếp kia còn thì máy chuyển về trước, Kho tổng
 đi nguyên chai, nguyên bao (tu_chuyen_nvl.py, v1170). Bếp đếm kho sau khi làm bánh thì cả chuỗi
 phiếu ghi ngay trước lần đếm đó (_lam_mot_banh), để không trừ nguyên liệu hai lần. Vẫn thiếu thì ghi phần làm được, phần còn lại
@@ -780,9 +782,13 @@ def _ghi_nhat_ky(ngay, ket_qua):
 	luot = "%s %s" % (ngay, now_datetime().strftime("%H:%M:%S.%f"))
 	for (ma, kho), r in sorted(ket_qua["chua"].items()):
 		nk.ghi(NHIP, luot, "Item", ma, "Máy chưa ghi được sản xuất", kho, "", r["so"], 0, r["ly_do"])
+	quay = ket_qua.get("quay") or {}
+	for (ma, kho), (so, ly_do) in sorted((quay.get("chua") or {}).items()):
+		nk.ghi(NHIP, luot, "Nguyen lieu", ma, "Quầy còn thiếu nguyên liệu, máy chưa chuyển được", kho, "", so, 0, ly_do)
 	# Dòng tổng mỗi đêm: đêm nào ghi đủ thì bản tin không đọc nhầm lỗi của đêm trước.
 	nk.ghi(NHIP, luot, "Luot", ngay, "Xong lượt máy tự ghi sản xuất", "", "", len(ket_qua["da"]), 0,
-		"%d món đã ghi, %d món chưa ghi đủ, %d hoá đơn trừ kho" % (len(ket_qua["da"]), len(ket_qua["chua"]), ket_qua["hd"]))
+		"%d món đã ghi, %d món chưa ghi đủ, %d hoá đơn trừ kho, %d phiếu chuyển về quầy" % (
+			len(ket_qua["da"]), len(ket_qua["chua"]), ket_qua["hd"], len(quay.get("phieu") or [])))
 
 
 def chay(chi_hd=None, dem=None, commit=True):
@@ -812,8 +818,10 @@ def chay(chi_hd=None, dem=None, commit=True):
 				cu = chua.get(k)
 				chua[k] = {"so": round(so - dat, 3) + (cu["so"] if cu else 0),
 					"ly_do": "; ".join(x for x in (ly_do, cu and cu["ly_do"]) if x)}
-		# Trừ kho cho các hoá đơn có bánh vừa ghi hoặc còn tồn sẵn ở điểm bán, cũ trước.
-		can = {h for k in set(da) | kh["san"] for h in kh["hd"].get(k, [])}
+		from vagabond.tu_chuyen_nvl import chuyen_ve_quay
+		quay = chuyen_ve_quay(lambda: _hoa_don(tu, chi_hd), "Máy tự ghi đêm %s." % ngay, commit) if nowdate() == ngay else {}
+		# Trừ kho cho các hoá đơn có bánh vừa ghi, còn tồn sẵn ở điểm bán hoặc vừa có nguyên liệu về quầy, cũ trước.
+		can = {h for k in set(da) | kh["san"] for h in kh["hd"].get(k, [])} | set(quay.get("hd") or ())
 		tran = {}
 		for k, cho in kh["cho_hd"].items():
 			for ten, sl in tran_hoa_don(cho, kh["phan"].get(k), kh["ton"].get(k), da_lam.get(k)).items():
@@ -825,7 +833,7 @@ def chay(chi_hd=None, dem=None, commit=True):
 					so_hd += 1
 				if commit:
 					frappe.db.commit()
-		kq = {"da": da, "chua": chua, "hd": so_hd}
+		kq = {"da": da, "chua": chua, "hd": so_hd, "quay": {"phieu": quay.get("phieu") or [], "chua": quay.get("chua") or {}}}
 		_ghi_nhat_ky(ngay, kq)
 		if commit:
 			frappe.db.commit()

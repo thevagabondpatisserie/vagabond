@@ -452,3 +452,5 @@ from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
 # v1211 tên tệp phiếu chi, ngày ghi sổ phiếu trả trước, việc chờ chuyển tiền.
 from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
+# v1230 máy tự chuyển nguyên liệu món pha tại quầy về kho quầy mỗi đêm.
+from vagabond.khung.kiem_that import thu_chuyen_ve_quay_1230  # noqa: F401,E402

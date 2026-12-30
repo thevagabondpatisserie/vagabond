@@ -390,6 +390,27 @@ Từ khoá: máy tự ghi, tự hoàn tất lệnh, ghi sản xuất theo số b
 - Hoá đơn trước ngày bật và bánh huỷ không được ghi.
 - Đếm kho bếp trước hoặc sau khi làm bánh đều được, số đếm giữ nguyên.
 
+## Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1, D1, chưa trừ kho, phiếu điều chuyển, túi sốt Lab
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, Lab, quản lý cửa hàng, kế toán | Điều chuyển kho, Hoá đơn chưa trừ kho | [[Trừ bù]] |
+
+23:35 mỗi đêm hệ thống xem hoá đơn món pha tại quầy còn chờ trừ nguyên liệu, chuyển phần thiếu về kho quầy rồi trừ kho cho hoá đơn. Chạy cùng lượt máy tự ghi sản xuất.
+
+**Các bước**
+1. Giao hàng cho quầy: lập phiếu điều chuyển ngay trong ngày.
+2. Lab làm xong túi sốt, trái cây: hoàn tất lệnh trong ngày.
+3. Đêm: hệ thống lấy từ Kho tổng (nguyên chai, nguyên hộp), rồi Lab, rồi bếp. Món nào có thì chuyển món đó.
+4. Món các kho đều hết: hoá đơn nằm ở Hoá đơn chưa trừ kho, có hàng thì đêm sau hệ thống trừ tiếp.
+
+**Lưu ý**
+- Phiếu có dấu "Máy tự ghi mỗi đêm" là hàng quầy đã nhận và dùng: không giao thêm, không lập phiếu lần nữa.
+- Để hôm sau mới lập phiếu điều chuyển là trừ kho hai lần.
+- Món Kho tổng chưa khai Đơn vị mua là chai, hộp thì hệ thống không tự chuyển.
+- Đếm kho quầy hay Kho tổng lúc nào cũng được, số đếm giữ nguyên.
+
 ## Vì sao không hoàn tất được lệnh sản xuất
 Từ khoá: không hoàn tất được, lỗi hoàn tất, bị chặn, thiếu hàng, thiếu nguyên liệu, không đủ tồn, kho không đủ, thiếu lô, batch mandatory, lệnh treo, lỗi sản xuất
 

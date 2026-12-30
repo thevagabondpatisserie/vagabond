@@ -727,3 +727,12 @@
 ## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
+
+## Máy tự ghi chuyển nguyên liệu cho quầy D1 (anh Việt chọn 30/12/2026, v1230)
+- Anh Việt chọn "Máy tự ghi cho quầy D1" trên thẻ hỏi "Cho máy tự ghi chuyển nguyên liệu cho quầy D1 như đang làm cho bếp?". Đây là chính sách tự động đã duyệt cho đường ghi sổ này (cổng kế toán H10.5).
+- Lượt 23:35, sau khi các bếp lấy xong: phần nguyên liệu theo công thức mà hoá đơn từ ngày bật còn chờ trừ thì chuyển về kho quầy, thứ tự Kho tổng (nguyên chai, nguyên hộp), Lab, bếp. Món nào có thì chuyển món đó. Một nguồn `tu_chuyen_nvl.chuyen_ve_quay`.
+- Quầy đã kiểm kê sau lúc bán: không chuyển, không trừ, số đếm đã gồm. Kho xuất đã kiểm kê sau lúc bán: phiếu ghi trước lần đếm để số đếm giữ nguyên.
+- Hoá đơn không bao giờ bị chặn. Bánh thành phẩm không đi đường này.
+
+## Không chắc bánh làm trước hay sau lúc đếm kho: máy tự suy (anh Việt chọn 29/12/2026, PR 1167)
+- Anh Việt chọn "Cho lên, máy tự suy": máy so số đếm hụt với định mức để suy phần bánh làm trước lần đếm. Chỗ nào nhiều cách giải thích gần ngang nhau thì chờ, không đoán. Một nguồn `may_ghi_sx.truoc_dem`.
