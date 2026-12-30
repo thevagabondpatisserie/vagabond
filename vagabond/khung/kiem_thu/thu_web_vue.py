@@ -236,3 +236,22 @@ def _ba_chinh_sach():
 		nd.trang_chinh_sach=lambda *a:None
 		try: fn(D()); dung('ẩn phải404',False)
 		except ValueError: pass
+
+
+@ca('v1245 Codex #1280: mọi link CSS, JS trên trang đều có ?v=, thiếu thì khách cũ giữ kiểu cũ')
+def _moi_link_co_ma_bam():
+	import importlib.util
+	spec = importlib.util.spec_from_file_location('ma_bam_web_vue', GOC / 'cong_cu/ma_bam_web_vue.py')
+	mb = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(mb)
+	thieu = []
+	for t in mb.TRANG:
+		for link in re.findall(r'(?:href|src)="(/assets/vagabond/[^"]+\.(?:css|js))"', t.read_text()):
+			if (mb.CONG / link[len(mb.TIEN_TO_CHUNG):]).is_file():
+				thieu.append(t.name + ' ' + link)
+	la('không link nào thiếu mã băm', thieu, [])
+	# Người sau thêm link trần thì công cụ tự đóng dấu, nên --kiem cũng đỏ.
+	tran = '<link rel="stylesheet" href="/assets/vagabond/web_vue/banh/khoi-chung.css">'
+	dung('công cụ tự gắn vào link trần', re.search(r'khoi-chung\.css\?v=[0-9a-f]{12}"', mb.dong_dau(tran)) is not None)
+	co = mb.dong_dau(tran)
+	la('đóng dấu hai lần không đổi', mb.dong_dau(co), co)
