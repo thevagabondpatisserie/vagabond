@@ -11,7 +11,7 @@ from frappe.utils import add_days, flt, today
 
 from vagabond import banh_si as bs
 from vagabond import tru_kho_bu as tb
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cai_dat_rieng_cho_tep, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_banh_si_630 import _chot, _lap, _nen, _nhap_ton
 from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _gl, _luu, _sach, _so
 from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _nen as _nen_kho
@@ -143,3 +143,7 @@ def _chua_bat():
 		else:
 			dung("phải chặn", False)
 	la("không có hoá đơn", bs.tom_tat(so.name)["hoa_don"], "")
+
+
+# Ca đổi ngày bật, kho điểm bán và Stock Settings: cả dựng, chạy, dọn đều trên Cài đặt riêng, khung so dòng thật ngay sau từng ca.
+cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")

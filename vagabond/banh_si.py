@@ -1768,7 +1768,7 @@ def _don_sang_cong_no(khach):
 			continue
 		if ma:
 			ra.append(ma)
-	return {"don_cong_no": ra, "nhac": "Đã chuyển %d đơn đang chờ sang công nợ: %s." % (len(ra), ", ".join(ra)) if ra else ""}
+	return {"don_cong_no": ra, "nhac": "Đã chuyển %d đơn đang chờ sang công nợ: %s." % (len(ra), gon_ds(ra)) if ra else ""}
 
 
 def chuan_nguoi_dat(ds):
@@ -2257,6 +2257,12 @@ def _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc):
 	return dn
 
 
+def gon_ds(ds, n=2):
+	"""Câu nhắc không nối cả danh sách dài: vài mục đầu rồi "và N nữa". THUẦN."""
+	ds = list(ds or [])
+	return ", ".join(ds[:n]) + (" và %d nữa" % (len(ds) - n) if len(ds) > n else "")
+
+
 def _con_cho_hang(ten_si):
 	"""Món của hoá đơn kho chưa có để trừ: ["Bánh A 2 cái"]. Rỗng là đã trừ đủ."""
 	from vagabond import tru_kho_bu as tb
@@ -2265,7 +2271,7 @@ def _con_cho_hang(ten_si):
 	kho = tb._kho_diem_ban(si)
 	if not int(si.get("vgb_chua_tru_kho") or 0) or not kho:
 		return []
-	return ["%s %g %s" % (frappe.get_cached_value("Item", ma, "item_name") or ma, sl,
+	return ["%s %s %s" % (frappe.get_cached_value("Item", ma, "item_name") or ma, ("%g" % sl).replace(".", ","),
 		(frappe.get_cached_value("Item", ma, "stock_uom") or "").lower())
 		for (ma, _k), sl in sorted(tb.con_thieu(tb.can_cua(si, kho), tb.da_tru_cua(ten_si)).items())]
 
@@ -2375,7 +2381,7 @@ def giao_hang(name, kho, nguoi_nhan=""):
 	frappe.db.commit()
 	cho = [] if dn else _con_cho_hang(si.name)
 	return {"ok": 1, "phieu_giao": dn.name if dn else "", "hoa_don": si.name, "don": tom_tat(name), "cho_hang": cho,
-		"nhac": ("Đã xuất hoá đơn %s. Kho chưa đủ: %s. Hàng về là máy tự trừ, không cần làm gì thêm." % (si.name, ", ".join(cho))) if cho else ""}
+		"nhac": ("Đã xuất hoá đơn %s. Kho chưa đủ: %s. Hàng về là máy tự trừ, không cần làm gì thêm." % (si.name, gon_ds(cho))) if cho else ""}
 
 
 @frappe.whitelist(methods=["POST"])

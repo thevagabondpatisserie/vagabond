@@ -284,6 +284,9 @@ async function moGia() {
     dung('sheet đóng', m.tai.body.children.indexOf(s) < 0);
     var r = { tong: 1000, vat: 0, trang_thai: 'da_giao', hoa_don: 'HD-1', cho_hang: ['Bánh <A> 2 cái'] };
     dung('chi tiết: món chờ', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ: Bánh &lt;A&gt; 2 cái') >= 0);
+    r.cho_hang = ['Bánh 1 2 cái', 'Bánh 2 2 cái', 'Bánh 3 2 cái', 'Bánh 4 2 cái'];
+    var dai = m.g.bsiKhoiTien(r);
+    dung('nhiều món: đếm số, hai món đầu, bấm mới mở đủ', /<summary[^>]*>Kho chưa đủ 4 món: Bánh 1 2 cái, Bánh 2 2 cái và 2 món nữa/.test(dai) && /<\/summary>.*Bánh 4 2 cái.*<\/details>/.test(dai));
     r.cho_hang = [];
     dung('trừ đủ thì thôi', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ') < 0);
   });

@@ -7,6 +7,6 @@ function canh(ten, sua, mo) {
 }
 module.exports = [
   canh('giao', function (r) { r.van_don.trang_thai = 'Đã giao'; }, async function (t) { await t.click('text=Giao hàng và xuất hoá đơn'); await t.waitForSelector('[data-bsigiaook]'); }),
-  canh('cho-hang', function (r) { r.trang_thai = 'da_giao'; r.nhan = 'Đã giao'; r.hoa_don = 'HDB-26-11-00009'; r.han_no = '2026-12-05'; r.cho_hang = ['Croissant bơ 13 cái', 'Tiramisu ly 2 cái']; },
+  canh('cho-hang', function (r) { r.trang_thai = 'da_giao'; r.nhan = 'Đã giao'; r.hoa_don = 'HDB-26-11-00009'; r.han_no = '2026-12-05'; r.cho_hang = ['Croissant bơ 13 cái', 'Tiramisu ly 2 cái', 'Bánh su kem 6 cái', 'Tart chanh 4 cái']; },
     async function (t) { await t.evaluate(function () { var b = [].slice.call(document.querySelectorAll('.shb')).pop() || document.getElementById('sddCt'); if (b) b.scrollTop = 99999; }); }),
 ];
