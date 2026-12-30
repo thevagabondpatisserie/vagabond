@@ -279,6 +279,27 @@ def la_vuot(dat, nen, it_nhat=0, muc=0):
 	return flt(dat) > muc + EPS
 
 
+def tim_vuot(dat, ds):
+	"""[kết quả kèm "dat"] các món đặt vượt. THUẦN. dat: {mã: lượng đặt theo đơn vị kho}; ds: kết quả của tinh().
+
+	Mã theo hãng của cùng một món chung một nhu cầu ("nhom"): cộng lượng đặt của cả nhóm rồi mới so, nhắc một dòng."""
+	nhom = {}
+	for m in sorted(dat):
+		d = ds.get(m)
+		if d and not d["chua_biet"]:
+			nhom.setdefault(d.get("nhom") or m, []).append(m)
+	ra = []
+	for cac in nhom.values():
+		d, tong = dict(ds[cac[0]]), sum(flt(dat[m]) for m in cac)
+		# Quy cách từng hãng làm tròn khác nhau: lấy mức rộng nhất, khỏi nhắc oan.
+		d.update({k: max(flt(ds[m].get(k)) for m in cac) for k in ("nen", "it_nhat", "muc") if k in d})
+		if la_vuot(tong, d["nen"], d["it_nhat"], d.get("muc")):
+			if len(cac) > 1:
+				d.update(ten=", ".join(ds[m]["ten"] for m in cac), giai=d["giai"] + " Cộng %d mã của cùng một món." % len(cac))
+			ra.append(dict(d, dat=tong))
+	return ra
+
+
 def cau_giai(d):
 	"""Câu giải thích một món, lưu trên đơn và hiện khi nhắc. THUẦN."""
 	dvt = str(d.get("dvt") or "").lower()
@@ -558,7 +579,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 
 def _ra_man(d):
 	"""Bỏ các ô ngày giờ, để gửi về màn được."""
-	return dict({k: v for k, v in d.items() if k not in ("het_mua", "ve", "dem_luc", "ngay_dem", "dung_it")}, da_dem=1 if d.get("dem_luc") else 0)
+	return dict({k: v for k, v in d.items() if k not in ("het_mua", "ve", "dem_luc", "ngay_dem", "dung_it", "nhom")}, da_dem=1 if d.get("dem_luc") else 0)
 
 
 def _doc_mon(mon):
@@ -594,8 +615,7 @@ def xem(mon=None, don=None):
 	dat = _doc_mon(mon)
 	can = [m for m, sl in dat.items() if sl > EPS]
 	ds = tinh(can, bo_qua_don=don or None, kho_nhan=kho_nhan if don else _kho_xin(can))
-	vuot = [dict(_ra_man(d), dat=dat[m]) for m, d in sorted(ds.items()) if not d["chua_biet"] and la_vuot(dat[m], d["nen"], d["it_nhat"], d.get("muc"))]
-	return {"vuot": vuot, "ly_do": LY_DO}
+	return {"vuot": [_ra_man(d) for d in tim_vuot({m: dat[m] for m in can}, ds)], "ly_do": LY_DO}
 
 
 def gan_mon(cac_mon):
@@ -640,14 +660,12 @@ def ghi_vet_don_mua(doc, method=None):
 		dat = {}
 		for r in dong:
 			dat[r.item_code] = dat.get(r.item_code, 0) + (flt(r.get("stock_qty")) or flt(r.get("qty")) * (flt(r.get("conversion_factor")) or 1))
-		vuot = []
 		for r in dong:
 			d = ds.get(r.item_code)
 			if d and not d["chua_biet"]:
 				r.set(O_NEN, d["nen"])
 				r.set(O_GIAI, "Hệ thống tính nên đặt %s. %s" % (chu_so(d["nen"], d["dvt"]), d["giai"]))
-				if la_vuot(dat[r.item_code], d["nen"], d["it_nhat"], d.get("muc")) and d not in vuot:
-					vuot.append(d)
+		vuot = tim_vuot(dat, ds)
 		if not vuot:
 			doc.set(O_LY_DO, "")
 			doc.set(O_AI, "")
@@ -657,7 +675,7 @@ def ghi_vet_don_mua(doc, method=None):
 		frappe.log_error(frappe.get_traceback(), "nen_dat: ghi vết đơn mua")
 		return
 	if not doc_ly_do(doc.get(O_LY_DO)):
-		frappe.msgprint("<br>".join("%s: đặt %s, nên đặt %s. %s" % (frappe.utils.escape_html(d["ten"]), chu_so(dat[d["ma"]], d["dvt"]), chu_so(d["nen"], d["dvt"]),
+		frappe.msgprint("<br>".join("%s: đặt %s, nên đặt %s. %s" % (frappe.utils.escape_html(d["ten"]), chu_so(d["dat"], d["dvt"]), chu_so(d["nen"], d["dvt"]),
 			frappe.utils.escape_html(d["giai"])) for d in vuot) + "<br>Đơn vẫn được xác nhận. Ghi lý do ở ô Lý do đặt vượt số hệ thống tính.",
 			title="Đặt nhiều hơn số cần", indicator="orange")
 

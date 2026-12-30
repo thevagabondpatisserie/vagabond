@@ -10,7 +10,7 @@ import frappe
 from frappe.utils import add_days, flt, now_datetime, today
 
 from vagabond import bao_bi as bb
-from vagabond import kiem_ke, mua_hang, nen_dat
+from vagabond import hang_duoc_mua, kiem_ke, mua_hang, nen_dat
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.tat_lo_545 import _phieu
@@ -196,6 +196,16 @@ def _deu():
 		po = don(d["muc"], 1)
 		la("mua tới mức đủ dùng: không dấu vượt", (po.docstatus, po.get(nen_dat.O_AI) or "", po.items[0].get(nen_dat.O_NEN)), (1, "", so_may))
 		po.cancel()
+		# Hai mã theo hãng của cùng một món: mỗi mã trong mức mà cả đơn vượt thì vẫn phải nhắc (Codex PR 1304).
+		hang = _luu(frappe.get_doc({"doctype": "Item", "item_code": w.mon + "-H", "item_name": "Món theo hãng giả " + nen.chu_thu(), "item_group": w.nhom,
+			"stock_uom": frappe.db.get_value("Item", w.mon, "stock_uom"), "is_stock_item": 1, "is_purchase_item": 1, "has_batch_no": 0, "valuation_method": "Moving Average"})).name
+		frappe.db.set_value("Item", hang, hang_duoc_mua.O_CHUNG, w.mon)
+		hai = nen_dat.tinh([w.mon, hang], kho_nhan={w.mon: [w.kho], hang: [w.kho]})
+		muc = {m: hai[m]["muc"] for m in hai}
+		la("mã theo hãng chung một nhu cầu với mã chung", (len(hai), len({x["nhom"] for x in hai.values()}), min(muc.values()) > 0), (2, 1, True))
+		la("đặt riêng từng mã trong mức thì không nhắc, đặt cả hai thì nhắc một dòng",
+			[[x["dat"] for x in nen_dat.tim_vuot(k, hai)] for k in ({w.mon: muc[w.mon]}, {hang: muc[hang]}, muc)], [[], [], [sum(muc.values())]])
+		frappe.db.set_value("Item", hang, hang_duoc_mua.O_CHUNG, None)
 		frappe.clear_messages()
 		po = don(d["muc"] + 1, 1)
 		la("quá mức: vẫn ghi sổ, có dấu vượt", (po.docstatus, bool(po.get(nen_dat.O_AI))), (1, True))
