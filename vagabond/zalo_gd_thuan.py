@@ -70,7 +70,7 @@ không câu kết xã giao, không in đậm, không gạch đầu dòng. Nhiề
 - Tên màn, tên nút, địa chỉ link giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài."""
 
 # Chữ chạm việc chỉ giám đốc quyết. Có một chữ là máy không tự gửi, dù mô hình xếp mức nào.
-CHU_DE_NHAY = (r"lương|thưởng|phạt|tạm ứng|ứng tiền|ứng trước|vay tiền|mượn tiền|nghỉ việc|thôi việc|xin nghỉ|nghỉ phép|kỷ luật|kỉ luật|sa thải|đuổi việc|tuyển"
+CHU_DE_NHAY = (r"lương|thưởng|phạt|tạm ứng|ứng tiền|ứng trước|vay tiền|mượn tiền|hoàn tiền|hoàn cọc|trả tiền|trả lại tiền|chi tiền|đưa tiền|rút tiền|xin tiền|nghỉ việc|thôi việc|xin nghỉ|nghỉ phép|kỷ luật|kỉ luật|sa thải|đuổi việc|tuyển"
 	r"|chuyển khoản|số tài khoản|stk|mật khẩu|otp|mã xác|hợp đồng|giảm giá|chiết khấu|công nợ|khiếu nại|bồi thường|tai nạn|công an|thanh tra")
 # Chữ thay giám đốc quyết một việc: câu soạn sẵn cũng không được có, kể cả khi chủ còn đọc lại.
 CHU_QUYET = (r"duyệt|đồng ý|cho phép|chấp nhận|chấp thuận|phê chuẩn|đã thông qua|từ chối|anh chốt|đã chốt|anh quyết|anh hứa|cam kết|anh ok|ok em"
@@ -129,15 +129,21 @@ def tu_quyet(chu):
 
 
 # ---------------------------------------------------------------- tin máy tự gửi (anh Việt 30/12/2026: "tin tự động nên không cần trả lời")
-# Zalo bắt mọi bot đặt tên bắt đầu bằng "Bot". Dòng đầu là khuôn kenh_zalo.soan_tin, phòng khi Pancake không trả tên người gửi.
+# Dựa vào TÊN NGƯỜI GỬI: Zalo bắt mọi bot đặt tên bắt đầu bằng "Bot". Người có tên khác mà chép lại tin bot, có khi hỏi thêm ở dưới, vẫn là người.
 RE_TEN_BOT = re.compile(r"^\s*bot(?![^\W_])", re.I)
-RE_DAU_BOT = re.compile(r"^\s*(?:ℹ️?|✅|🚨)\s*(?:THÔNG BÁO|VIỆC CẦN LÀM|CẢNH BÁO)\s*:")
+# Chỉ khi Pancake không trả tên mới nhìn chữ, và CẢ tin phải đúng khuôn kenh_zalo.soan_tin hay soan_chao (ca kiểm soạn bằng chính hai hàm đó).
+KHONG_TEN = ("", "thành viên nhóm", "người nhắn")
+RE_TIN_BOT = re.compile(r"\s*(?:(?:ℹ️?|✅|🚨|📊|🚀) (?:THÔNG BÁO|VIỆC CẦN LÀM|CẢNH BÁO|BẢN TIN|PHÁT HÀNH):.*(?:\n(?:- |Phụ trách: |Hạn: |Mở: ).*)*"
+	r"|✅ ERP Vagabond đã nhận nhóm Zalo này\. Mã nhóm: .*\nĐể nhóm nhận tin từ ERP: .*\nKhông cần trả lời tin này\.)\s*")
 GIU_TIN_MAY = 3
 
 
 def la_may(x):
 	"""Tin do bot gửi: không ai chờ trả lời."""
-	return not x.get("ra") and bool(RE_TEN_BOT.search(str(x.get("ai") or "")) or RE_DAU_BOT.search(str(x.get("chu") or "")))
+	ai = unicodedata.normalize("NFC", str(x.get("ai") or "")).strip()
+	if x.get("ra"):
+		return False
+	return bool(RE_TIN_BOT.fullmatch(str(x.get("chu") or "")) if ai.lower() in KHONG_TEN else RE_TEN_BOT.search(ai))
 
 
 # ---------------------------------------------------------------- xưng hô (anh Việt 30/12/2026: câu soạn gọi nhầm nhân viên là anh)

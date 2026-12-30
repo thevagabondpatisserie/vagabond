@@ -542,7 +542,8 @@ def _con_dung(c, nd, dau):
 	ms = [m for m in ds if not m.get("is_removed") and not P.khong_phai_tin(m)]
 	# Bot nhắn chen sau câu người hỏi thì câu đó vẫn đang chờ, vẫn trả lời được.
 	ten = lambda m: (m.get("from") or {}).get("name") or (m.get("from") or {}).get("displayName") if isinstance(m.get("from"), dict) else ""  # noqa: E731
-	ms = [m for m in ms if P.la_tin_trang(m, trang) or not T.la_may({"ai": ten(m), "chu": P.chu_tin(m)})]
+	rieng = "" if P.la_nhom(nd["ma"]) else nd.get("ten")
+	ms = [m for m in ms if P.la_tin_trang(m, trang) or not T.la_may({"ai": ten(m) or rieng, "chu": P.chu_tin(m)})]
 	cuoi = max(ms, key=lambda m: P.giay_utc(m.get("inserted_at")), default=None)
 	if not cuoi or P.la_tin_trang(cuoi, trang):
 		return False

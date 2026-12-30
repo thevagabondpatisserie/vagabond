@@ -287,12 +287,21 @@ def _chon(kho, *ten):
 		return H.luu_nhan_vien(json.dumps([x["k"] for x in H.khung(1)["ds"] if x["ten"] in ten]))
 
 
+def _thanh_nhom(kho):
+	"""Đổi cuộc riêng vừa dựng thành một nhóm chat, giữ nguyên tin."""
+	kho.tin["pzl_g_5"] = kho.tin.pop(kho.ht[0]["id"])
+	kho.ht = [dict(kho.ht[0], id="pzl_g_5", **{"from": {"id": "pzl_g_5", "name": "Nhóm Giả", "is_group": True}})]
+	return T.ten_dong(CHU, "pzl_g_5")
+
+
 def _nv(chu="Đếm bánh ở màn nào vậy anh", ai=None, chon=True, nhom=False):
 	"""Một cuộc của Người Giả, đã chọn làm chat nhân viên (tên cuộc trùng mã khung)."""
 	kho = KhoHen()
 	ten = _cuoc(kho, [_tin("m1", chu)])
+	if nhom:
+		ten = _thanh_nhom(kho)
 	if chon:
-		_chon(kho, "Người Giả")
+		_chon(kho, "Nhóm Giả" if nhom else "Người Giả")
 	kho.ai = list(ai if ai is not None else [HOI % "", DU % "Em mở màn Kiểm bánh"])
 	return kho, ten
 
@@ -618,16 +627,15 @@ def _():
 
 @ca("v1222 anh Việt 30/12: tin bot trong nhóm không soạn, không tính chờ, không tự trả lời; bot chen sau câu người hỏi thì vẫn trả lời câu đó; bot nhắn dày không đẩy mất câu hỏi; dòng cũ chỉ có tin bot thì ẩn")
 def _():
-	for tin in ([_tin("t1", "Còn 4 đơn chưa ghi sổ", **{"from": BOT})], [_tin("t1", TIN_BOT)], [_tin("t0", "Anh biết rồi", 900, ra=1), _tin("t1", TIN_BOT, **{"from": BOT})]):
+	for tin in ([_tin("t1", "Còn 4 đơn chưa ghi sổ", **{"from": BOT})], [_tin("t0", "Anh biết rồi", 900, ra=1), _tin("t1", TIN_BOT, **{"from": BOT})]):
 		kho = KhoHen()
 		_cuoc(kho, tin)
-		if "VIỆC" not in tin[-1]["original_message"]:
-			kho.ht[0]["from"]["name"] = "Bot Giả Lập"
-		_chon(kho, kho.ht[0]["from"]["name"])
+		_thanh_nhom(kho)
+		_chon(kho, "Nhóm Giả")
 		kho.ai = [HOI % "", DU % "ok"]
 		nd, ds = _quet_ghi(kho)
 		la("chỉ tin bot", (nd, ds, kho.gui), ([], [], []))
-	kho, ten = _nv()
+	kho, ten = _nv(nhom=True)
 	kho.tin[kho.ht[0]["id"]] += [_tin("t%d" % i, TIN_BOT + str(i), 200 - i, **{"from": BOT}) for i in range(T.SO_TIN + 5)]
 	nd, ds = _quet_ghi(kho)
 	_quet(kho, 1)
@@ -642,6 +650,37 @@ def _():
 		la("đang hiện", len(Z.cho_man()["ds"]), 1)
 		kho.dong[ten]["kin"] = Z._dong(dict(nd, tin=[dict(nd["tin"][0], ai="Bot Giả Lập")]), CHU)
 		la("dòng cũ của bot", Z.cho_man()["ds"], [])
-	for ai, chu, mong in (("Bot Giả", "x", True), ("BOT", "x", True), ("Bột Mì", "x", False), ("Botania", "x", False), ("Người Giả", "Việc cần làm: đếm bánh", False), ("Người Giả", TIN_BOT, True)):
+	for ai, chu, mong in (("Bot Giả", "x", True), ("BOT", "x", True), ("Bột Mì", "x", False), ("Botania", "x", False), ("Người Giả", "Việc cần làm: đếm bánh", False), ("Người Giả", TIN_BOT, False), ("", TIN_BOT, True), ("Thành viên nhóm", TIN_BOT + "\nAnh ơi em không mở được màn này", False)):
 		la("là máy: %s %s" % (ai, chu[:12]), T.la_may({"ra": 0, "ai": ai, "chu": chu}), mong)
 	la("chủ chép lại khuôn bot thì vẫn là chủ", T.la_may({"ra": 1, "ai": "Bot", "chu": TIN_BOT}), False)
+
+
+@ca("v1222 Codex vòng 5: nhân viên chép tin bot rồi hỏi thêm thì vẫn được trả lời; nhóm không trả tên người gửi thì mọi khuôn tin app phát đều nhận ra là máy")
+def _():
+	for chu in ("Khách đòi hoàn tiền anh ơi", "Tra lai tien cho khach nha anh", "Em xin tiền mua đồ nhé anh"):
+		kho, ten = _nv(chu)
+		_quet(kho, 0)
+		la("chuyện tiền để giám đốc: " + chu, kho.gui, [])
+	kho, ten = _nv("✅ VIỆC CẦN LÀM: Kiểm bánh giả\nAnh ơi em không mở được màn này")
+	nd, _ds = _quet_ghi(kho)
+	_quet(kho, 1)
+	la("trả lời người hỏi", [x[1] for x in kho.gui], ["Em mở màn Kiểm bánh"])
+	dung("mô hình đọc là lời nhân viên", "Người Giả: ✅" in nd[0][1])
+	import sys
+	if not hasattr(sys.modules["frappe"].utils, "get_url"):
+		sys.modules["frappe"].utils.get_url = lambda *a, **k: "https://vagabond.test" + (a[0] if a else "")
+	from vagabond import kenh_zalo as KZ, pancake_tin_thuan as P
+	kho, ten = _nv(KZ.soan_tin("viec", "Kiểm bánh giả"))
+	kho.tin[kho.ht[0]["id"]][0]["from"] = {"id": "pzl_u_77"}
+	_quet(kho, 0)
+	la("chat riêng thiếu tên trên tin: lấy tên cuộc chat", len(kho.gui), 1)
+	khuon = [KZ.soan_tin(x, "Kiểm bánh giả", ["Dòng một", "Dòng hai"], "https://vi-du.test/bep", "Bếp", "16:00") for x in KZ.LOAI]
+	khuon += [KZ.soan_tin(x, "Kiểm bánh giả") for x in KZ.LOAI] + [KZ.soan_chao("ab12")]
+	kho, _ten = _nv(nhom=True)
+	nhom = kho.ht[0]
+	dai = T.rut_tin(P.doc_tin(P.RIENG, TR, nhom, [_tin("g0", KZ.soan_tin("ban_tin", "a", ["b" * 90] * 40), **{"from": {}})], 0))
+	la("bản tin dài bị cắt vẫn là máy", (len(dai[0]["chu"]), T.can_xem(dai, 0)), (T.DAI_TIN, False))
+	for chu in khuon:
+		for duoi, mong in (("", False), ("\nAnh ơi xem giúp em", True)):
+			tin = T.rut_tin(P.doc_tin(P.RIENG, TR, nhom, [_tin("g1", chu + duoi, **{"from": {"id": "pzl_u_9"}})], 0))
+			la("%s %s" % (chu[:22], bool(duoi)), T.can_xem(tin, 0), mong)
