@@ -23,10 +23,21 @@ def _bill(pt="Tiền mặt", ma="", **kw):
 	return _don(pt=pt, ma=ma, **{"custom_pancake_id": "", "custom_nguon": "Tại chỗ", "vgb_quay": QUAY, **kw})
 
 
+# Lời báo của lượt vừa chạy. Error Log không lùi theo điểm lưu mà tên bill của ca thì dùng lại, nên không ghi vào bảng thật.
+_LOI = {}
+
+
+def _ly_do(ten):
+	"""Dòng cuối của lời báo, là câu tin 23:55 đọc (_loi_ghi_so_gan_nhat, có ca khung riêng)."""
+	return (_LOI.get("ban_hang tu ghi so: %s" % ten) or "").strip().split("\n")[-1]
+
+
 def _chay(ds, quay=QUAY):
 	xep = []
+	_LOI.clear()
 	with singles_rieng("Vagabond Settings"), patch.object(ban_hang, "nowdate", lambda: NAY), \
 			patch.object(hddt_cho_xuat, "xuat_ngay_cu_truoc", lambda: True), \
+			patch.object(ban_hang.loi_gian, "ghi", lambda tieu_de, noi_dung, **kw: _LOI.setdefault(tieu_de, str(noi_dung))), \
 			patch.object(frappe, "enqueue", lambda ham, **kw: xep.append((ham, kw))):
 		frappe.db.set_single_value("Vagabond Settings", "tu_ghi_so_bat", 1)
 		frappe.db.set_single_value("Vagabond Settings", "tu_ghi_so_quay", quay)
@@ -115,10 +126,9 @@ def _cua_che():
 	dung_yen = [d.name for d in ds if d.name != giu]
 	la("ngày hoá đơn giữ nguyên", {str(frappe.db.get_value("Sales Invoice", t, "posting_date")) for t in dung_yen}, {str(QUA)})
 	la("hỏi cửa không để lại dấu giữ tiền", {frappe.db.get_value("Sales Invoice", t, "vgb_gd_sepay") or "" for t in dung_yen}, {""})
-	cau = ban_hang._loi_ghi_so_gan_nhat(dung_yen)
-	dung("sai ngân hàng: chỉ cách sửa", "đổi phương thức" in cau.get(sai.name, ""))
-	dung("trùng khoản tiền: nêu khoản và bill đang giữ", gd in cau.get(max(dau.name, sau.name), "") and giu in cau.get(max(dau.name, sau.name), ""))
-	dung("thiếu số dư: có lý do", "trả trước" in cau.get(het.name, ""))
+	dung("sai ngân hàng: chỉ cách sửa", "đổi phương thức" in _ly_do(sai.name))
+	dung("trùng khoản tiền: nêu khoản và bill đang giữ", gd in _ly_do(max(dau.name, sau.name)) and giu in _ly_do(max(dau.name, sau.name)))
+	dung("thiếu số dư: có lý do", "trả trước" in _ly_do(het.name))
 
 
 @ca("Codex #1256 vòng 2 bench: khoản chuyển ghi hai mã bill thì không bill nào tự đổi ngày; gắn tay số ngân hàng thì đi")
@@ -135,7 +145,7 @@ def _hai_ma():
 	_sao_ke(ba, ref + "R", a.grand_total, "QR " + ma_a)
 	la("thêm khoản riêng đủ tiền mà khoản hai mã còn đó: vẫn để người đối chiếu, không gạch dòng nào", (_chay([a, b]),
 		{frappe.db.get_value("Sales Invoice", d.name, "vgb_gd_sepay") or "" for d in (a, b)}), ((None, []), {""}))
-	dung("tin tối nói rõ", "nhiều mã" in ban_hang._loi_ghi_so_gan_nhat([a.name]).get(a.name, ""))
+	dung("tin tối nói rõ", "nhiều mã" in _ly_do(a.name))
 	frappe.db.set_value("Sales Invoice", a.name, "vgb_ma_tham_chieu", ref)
 	la("đã đối chiếu, gắn số ngân hàng thì chuyển đúng bill đó", _chay([a, b])[0]["keo"], [a.name])
 
