@@ -600,7 +600,8 @@ Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì 
 |---|---|
 | Brief thiết kế, kế hoạch, quán sỉ tới hẹn, giảm giá Food App | Đúng người tới lượt |
 | Giám đốc duyệt hoặc trả lại bài đăng | Người gửi bài |
-| Bài chờ duyệt, đến giờ đăng tay, bài chưa tự lên, bánh chờ ảnh, tin Zalo cho khách bị dừng, báo cáo ưu đãi Thứ Hai | Mọi người có quyền Marketing |
+| Kế toán trả lại đề xuất món mới | Người đề xuất |
+| Bài chờ duyệt, đến giờ đăng tay, bài chưa tự lên, bánh chờ ảnh, món mới đã có mã, tin Zalo cho khách bị dừng, báo cáo ưu đãi và gợi ý quảng cáo Thứ Hai, quảng cáo Meta bị lỗi | Mọi người có quyền Marketing |
 
 **Các bước**
 1. Bật thông báo của app trên điện thoại.

@@ -4,7 +4,9 @@
 Chốt điều dễ hỏng: tắt nhóm mà nơi phát không chỉ đích danh ai thì tin chỉ nằm ở chuông, điện thoại không rung,
 Marketing lỡ giờ đăng bài. Mọi tin từng vào nhóm này phải tới từng người, có hay chưa nối Zalo riêng."""
 
+import ast
 import datetime as dt
+import os
 import types
 import unittest.mock as um
 
@@ -14,7 +16,7 @@ fr = gia_lap()
 if not hasattr(fr.utils, "get_url"):
 	fr.utils.get_url = lambda *a, **k: "https://vagabond.test" + (a[0] if a else "")
 
-from vagabond import bai_dang, banh_web, nguoi_giu, zalo_kich_ban, zalo_rieng  # noqa: E402
+from vagabond import bai_dang, banh_web, de_xuat_mon, nguoi_giu, quang_cao_meta, zalo_kich_ban, zalo_rieng  # noqa: E402
 from vagabond import kenh_zalo as kz  # noqa: E402
 
 A, B, GD = "a@vi-du.vn", "b@vi-du.vn", "gd@vi-du.vn"
@@ -93,3 +95,46 @@ def _loc():
 	la("không ai", nguoi_giu.loc_marketing([], [GD]), [])
 	with um.patch("vagabond.giao_viec._nguoi_theo_vai", lambda vai: [A, GD] if "Marketing" in vai else [GD]):
 		la("đọc theo vai", nguoi_giu.nhom_marketing(), [A])
+
+
+@ca("v1232 món mới: có mã thì báo Marketing, trả lại thì báo đúng người đề xuất; Meta lỗi báo Marketing")
+def _mon_va_meta():
+	la("có mã", _goi(lambda: de_xuat_mon._bao_bo_phan("mkt_mon_moi", "thong_bao", "t", [], "k", "n")), [("mkt_mon_moi", [A, B], 0)])
+	la("trả lại", _goi(lambda: de_xuat_mon._bao_bo_phan("mkt_mon_moi", "viec", "t", [], "k", "n", nguoi=B)), [("mkt_mon_moi", [B], 0)])
+	loi = types.SimpleNamespace(loai="loi_gia")
+	with um.patch.object(quang_cao_meta, "_luu_trang_thai", lambda *a, **k: None), \
+		um.patch.object(quang_cao_meta, "now_datetime", lambda: "2026-12-30 09:00:00"), um.patch.object(quang_cao_meta, "nowdate", lambda: "2026-12-30"):
+		la("Meta lỗi", _goi(lambda: quang_cao_meta._bao_loi("tk-gia", loi)), [("mkt_meta_loi", [A, B], 0)])
+
+
+def _thieu_nguoi_nhan(nguon):
+	"""Mã tin mkt_ mà lời gọi bao(), bao_hoac_ghi_loi() không truyền nguoi_giu (kể cả qua **chung)."""
+	co, thieu = [], []
+	cay = ast.parse(nguon)
+	# "**chung": dict(...) cùng tệp có nguoi_giu thì tính là đã truyền.
+	chung = any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "dict" and any(k.arg == "nguoi_giu" for k in n.keywords)
+		for n in ast.walk(cay))
+	for n in ast.walk(cay):
+		if not isinstance(n, ast.Call) or getattr(n.func, "attr", "") not in ("bao", "bao_hoac_ghi_loi"):
+			continue
+		kw = {k.arg: k.value for k in n.keywords}
+		ma = getattr(kw.get("ma_tin"), "value", "")
+		if isinstance(ma, str) and ma.startswith("mkt_"):
+			co.append(ma)
+			if "nguoi_giu" not in kw and not (None in kw and chung):
+				thieu.append(ma)
+	return co, thieu
+
+
+@ca("v1232 quét mọi nơi phát: tin Marketing nào cũng phải chỉ đích danh người nhận, thêm tin mới mà quên là đỏ")
+def _quet():
+	goc = os.path.dirname(os.path.abspath(bai_dang.__file__))
+	thay = set()
+	for ten in sorted(os.listdir(goc)):
+		if ten.endswith(".py"):
+			with open(os.path.join(goc, ten), encoding="utf-8") as f:
+				co, thieu = _thieu_nguoi_nhan(f.read())
+			thay |= set(co)
+			la(ten, thieu, [])
+	la("quét đủ mọi mã Marketing trong danh mục", sorted(m for m in kz.TIN if m.startswith("mkt_") and m not in thay), [])
+	la("bắt được chỗ quên", _thieu_nguoi_nhan('kenh_zalo.bao("viec", "x", "t", ma_tin="mkt_gia")')[1], ["mkt_gia"])
