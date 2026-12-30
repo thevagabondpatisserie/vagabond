@@ -93,8 +93,9 @@ def _da_xong():
 		kq = cv.danh_sach("chon", None, "da_xong", lich, nay)
 		la("Đã hoàn thành: hai việc, mới nhất trước", [d["ten"] for d in kq["dong"]], ["Đóng lò kiểm thử", "Tắt đèn kiểm thử"])
 		d0, d1 = kq["dong"]
+		m = frappe.utils.getdate(mai)  # ngày 31/12 thì hôm sau khác năm, nhãn giờ có thêm năm
 		la("Đóng lò: A bấm 02:20 sau nửa đêm, ca đêm ngày ca", (d0["nguoi_xong"], d0["xong"]["luc"], d0["ten_ca"], d0["ngay"]),
-			(a_ho.ho_ten, "02:20 ngày %s (sau nửa đêm)" % frappe.utils.getdate(mai).strftime("%d/%m"), "Đêm Kiểm Thử", nay))
+			(a_ho.ho_ten, "02:20 ngày %s (sau nửa đêm)" % m.strftime("%d/%m" if m.year == hn.year else "%d/%m/%Y"), "Đêm Kiểm Thử", nay))
 		la("Tắt đèn: B bấm, đã chấm lại 8", (d1["nguoi_xong"], d1["diem_so"], d1["cham_lai"]), (b_ho.ho_ten, 8, 1))
 		la("đếm", (kq["dem"]["da_xong"], kq["dem"]["khong"], kq["dem"][""]), (2, 1, 3))
 		ct = cv.chi_tiet(v["v-den"].name)
