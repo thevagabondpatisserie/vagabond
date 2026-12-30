@@ -296,6 +296,27 @@ def _so():
 	la("số chưa biết không tính", S.kenh_manh(bai("fb", [10] * 5) + bai("ig", [20] * 4 + [-1])), None)
 
 
+@ca("v1250 số của bài (Codex PR 1284): chưa đo được lần nào thì là chưa biết, không phải 0; đo được rồi mà lần sau hỏng thì giữ số cũ")
+def _chua_do_duoc():
+	def hong(*a, **k):
+		raise mxh.LoiDang("hỏng", ma=2)
+
+	def ghi_cua(do_luc, nguon, doc):
+		ra = []
+		dong = [Doi(name="D1", parent="BD-1", k="ig", ma_bai="M1", kieu="", chu_de="", do_luc=do_luc)]
+		with um.patch.object(S, "_dong", lambda *a: dong), um.patch.object(S, "_don_theo_dau", lambda x: {}), um.patch.object(M, "nguon", nguon), \
+				um.patch.object(S, "_doc_so", doc), um.patch.object(S, "now_datetime", lambda: NAY), um.patch.object(frappe, "db", um.MagicMock()) as db:
+			S._doc_het()
+			ra.append(db.set_value.call_args[0][2])
+		return ra[0].get("so_xem"), ra[0].get("so_tuong_tac")
+	co = lambda *a: {"tok": "T"}
+	la("lần đầu đọc hỏng", ghi_cua(None, co, hong), (-1, -1))
+	la("lần đầu kênh báo lỗi quyền", ghi_cua(None, hong, hong), (-1, -1))
+	la("lần đầu chưa nối kênh", ghi_cua(None, lambda *a: None, hong), (-1, -1))
+	la("lần đầu đọc được 0 là 0 thật", ghi_cua(None, co, lambda *a: {"so_xem": 0, "so_tuong_tac": 0}), (0, 0))
+	la("đã có số mà lần này hỏng: không ghi đè", ghi_cua(NAY, co, hong), (None, None))
+
+
 @ca("v1250 đề xuất tuần: món chưa có bài trước, bỏ món hết hàng và món vừa có bài, hết hạn đặt thì không đề xuất, giờ không trùng nhau")
 def _tuan():
 	la("thứ Hai của tuần, qua năm", [W.thu_hai(x) for x in ("2026-12-28", "2027-01-03", "2027-01-04")], ["2026-12-28", "2026-12-28", "2027-01-04"])

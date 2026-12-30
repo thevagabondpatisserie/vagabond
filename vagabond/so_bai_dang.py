@@ -113,7 +113,7 @@ def _don_theo_dau(cac_dau):
 
 def _dong(bay_gio, chi=None):
 	"""Các dòng kênh đã đăng trong 30 ngày. chi: ca bench chỉ đọc đúng bài của ca."""
-	return frappe.db.sql("""select r.name, r.parent, r.ma_kenh k, r.ma_bai, b.kieu, b.chu_de
+	return frappe.db.sql("""select r.name, r.parent, r.ma_kenh k, r.ma_bai, r.do_luc, b.kieu, b.chu_de
 		from `tabVagabond Bai Dang Kenh` r join `tabVagabond Bai Dang` b on b.name = r.parent
 		where r.trang_thai = 'Đã đăng' and r.dang_luc >= %s""" + (" and b.name in %s" if chi is not None else "") + " order by r.dang_luc desc",
 		(bay_gio - timedelta(days=SO_NGAY),) + ((tuple(chi) or ("",),) if chi is not None else ()), as_dict=True)
@@ -140,6 +140,8 @@ def _doc_het(chi=None):
 	for d in dong:
 		so = don.get(dau[d.name], (0, 0))
 		ghi = {"so_don": so[0], "tien_don": so[1], "do_luc": bay_gio, "do_loi": ""}
+		if not d.do_luc:  # chưa đo lần nào: ô số đang 0 sẵn, đọc hỏng mà để vậy thì thành "không ai xem"
+			ghi.update({"so_xem": CHUA_BIET, "so_tuong_tac": CHUA_BIET})
 		if d.k in M.KENH and d.ma_bai:
 			o = (d.k, bai_dang.hieu_chu_de(d.chu_de))
 			if o not in nguon and o not in hong:

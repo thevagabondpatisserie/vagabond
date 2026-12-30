@@ -292,6 +292,13 @@ def _():
 	la("Facebook", (d["fb"].so_xem, d["fb"].so_tuong_tac, d["fb"].so_don, int(d["fb"].tien_don), d["fb"].do_loi or ""), (1234, 7, 2, 300000, ""))
 	dung("Threads nói thiếu quyền gì", "Threads chưa cấp quyền đọc số của bài" in (d["th"].do_loi or ""))
 	la("bản lưu của bài giữ nguyên", frappe.db.get_value(BD.DT, bai, ["modified", "ban_luu"]), truoc)
+	la("Threads chưa đo được lần nào: chưa biết, không phải 0", (d["th"].so_xem, d["th"].so_tuong_tac), (S.CHUA_BIET, S.CHUA_BIET))
+
+	def hong(kenh, tok, duong, loi, params=None, **k):
+		raise mxh.LoiDang("hỏng", ma=2)
+	with _rieng(), patch.object(M, "goi", hong), patch.object(M, "nguon", lambda *a: {"tok": "T", "id": "1", "ten": ""}):
+		S.doc_so([bai])
+	la("Facebook lần sau đọc hỏng: giữ số cũ", frappe.db.get_value(BD.DT_KENH, {"parent": bai, "ma_kenh": "fb"}, ["so_xem", "so_tuong_tac"]), (1234, 7))
 
 
 @ca("1240 đề xuất tuần: lập một lần một tuần, một chuông; hai người bấm Viết bài thì cùng một bài nháp, có ý chính và giờ hẹn")
