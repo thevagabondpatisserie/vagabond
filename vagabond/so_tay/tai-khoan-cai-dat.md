@@ -1586,6 +1586,25 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 - Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
 - Xem lại tin máy đã gửi ở phần Máy đã tự gửi.
 
+## Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
+Từ khoá: nhóm bếp gửi giấy, ảnh giấy bếp, sổ lệnh sản xuất, phiếu cân mẻ, chọn nhóm zalo, kiểm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Hôm nay của giám đốc, khối Tin Zalo, nút Cài đặt | [[Lưu nhóm bếp]] |
+
+**Các bước**
+1. Ở khối Tin Zalo, bấm Cài đặt, kéo tới phần Nhóm bếp gửi giấy.
+2. Bấm [[Chọn nhóm bếp]], tích nhóm bếp hay gửi ảnh Sổ lệnh sản xuất và phiếu cân mẻ.
+3. Bấm [[Lưu nhóm bếp]]. Hệ thống lấy ảnh từ đầu ngày hôm nay, khoảng 10 phút xem nhóm một lần.
+4. Số đọc được nằm ở Kiểm bánh, nút Số từ giấy bếp.
+
+**Lưu ý**
+- Hệ thống chỉ hỏi ảnh ở nhóm đã chọn. Không chọn nhóm nào là tắt phần này. Chat riêng một người không chọn được.
+- Sales và Bếp mở được ảnh giấy bếp, không thấy tin nhắn, không thấy tên nhóm. Ảnh khác trong nhóm không lưu. Ảnh giấy giữ 14 ngày.
+- Ảnh trong nhóm đã chọn được gửi cho AI để đọc số.
+- Tắt Tin Zalo hay đổi sang số Zalo khác thì thôi lấy ảnh. Đổi số thì phải chọn lại nhóm.
+
 ## Tin Zalo của giám đốc: tin soạn sẵn
 Từ khoá: tin soạn sẵn, duyệt tin zalo, sắp tự gửi, chưa rõ đã gửi, tài khoản soạn tin zalo
 

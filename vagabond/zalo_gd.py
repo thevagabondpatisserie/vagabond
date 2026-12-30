@@ -451,7 +451,7 @@ def _goi_man(c):
 	ds.sort(key=lambda x: 0 if x.muc == T.QUYET else 1)
 	bo = frappe.get_all(DT_TIN, filters={"chu": c.chu, "khong_doc": 1}, fields=["name", "kin"], order_by="modified desc", limit_page_length=0)
 	return {"bat": cint(c.bat), "trang": c.trang or "", "co_ma": 1 if _tok(c) else 0, "tt": frappe.cache().get_value(KHOA_TT) or {},
-		"hen": H.ds(c), "nv": len(nhan_vien(c)), "da_gui": _mo(c.get("nhat_ky"), c.chu).get("ds") or [], "ds": [_mot(x, c.chu) for x in ds], "bo": [{"ma": x.name, "ten": _mo(x.kin, c.chu).get("ten") or "Người nhắn"} for x in bo]}
+		"hen": H.ds(c), "nv": len(nhan_vien(c)), "giay": len(_mo(c.get("giay_nhom"), c.chu)), "da_gui": _mo(c.get("nhat_ky"), c.chu).get("ds") or [], "ds": [_mot(x, c.chu) for x in ds], "bo": [{"ma": x.name, "ten": _mo(x.kin, c.chu).get("ten") or "Người nhắn"} for x in bo]}
 
 
 @frappe.whitelist()
@@ -480,7 +480,7 @@ def luu(trang=None, ma=None, bat=None):
 			# Người nhận, tin hẹn của số cũ cũng bỏ: gửi từ số khác là sai người gửi.
 			for bang in (DT_TIN, "Vagabond Zalo Giam Doc Hen"):
 				frappe.db.delete(bang, {"chu": d.chu or u})
-			d.danh_ba = d.nhan_vien = d.nhat_ky = d.goi_chi = ""
+			d.danh_ba = d.nhan_vien = d.nhat_ky = d.goi_chi = d.giay_nhom = d.giay_nho = ""
 		d.trang, d.ma, d.moc = "" if d.chu != u else d.trang, "", 0
 	if trang:
 		if not P.RE_TRANG_ZCN.match(trang):

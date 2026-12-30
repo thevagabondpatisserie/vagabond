@@ -17,6 +17,7 @@ import frappe
 from frappe.utils import cint, flt, now_datetime, nowdate
 
 from vagabond import don_event_thuan as t
+from vagabond import event_van_don
 
 DT = "Hop Dong Ban Hang"
 
@@ -44,10 +45,17 @@ def _bo_phan_cua(vai=None):
 	return [bp for bp, v in _vai_bo_phan().items() if (v | {"System Manager"}) & vai]
 
 
-def _kiem_xem():
-	from vagabond import hop_dong, tiec
+def xem_duoc():
+	"""Người này thấy được đơn event ở màn Đơn hàng không (một nguồn với _kiem_xem, không báo lỗi)."""
+	from vagabond import hop_dong
 
-	if (hop_dong.QUYEN | QUYEN_BEP_TRUONG) & _vai() or _bo_phan_cua():
+	return bool((hop_dong.QUYEN | QUYEN_BEP_TRUONG) & _vai() or _bo_phan_cua())
+
+
+def _kiem_xem():
+	from vagabond import tiec
+
+	if xem_duoc():
 		return
 	tiec._duoc_xem()
 
@@ -781,9 +789,10 @@ def luu(du_lieu=None, ten=None, ban_so=None):
 	doc.flags.ignore_permissions = True
 	doc.flags.don_event = True
 	doc.save()
+	nhac = event_van_don.dong_bo_kem(doc)
 	if t.cho_bep(thay_doi):
 		_bao_bep(doc, "doi", thay_doi)
-	return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "thay_doi": thay_doi}
+	return {"ten": doc.name, "ma": doc.ma_event, "ban_so": cint(doc.ban_so), "thay_doi": thay_doi, "nhac_giao": nhac}
 
 
 def _tao(b):
@@ -834,7 +843,8 @@ def bep_duyet_doi(ten=None, dong_y=None, ban_cho=None):
 	doc.flags.ignore_permissions = True
 	doc.flags.don_event = True
 	doc.save()
-	return chi_tiet(doc.name)
+	nhac = event_van_don.dong_bo_kem(doc) if cint(dong_y) else ""
+	return dict(chi_tiet(doc.name), nhac_giao=nhac)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -866,8 +876,9 @@ def huy(ten=None, ly_do=None):
 	doc.flags.ignore_permissions = True
 	doc.flags.don_event = True
 	doc.save()
+	nhac = event_van_don.dong_bo_kem(doc)
 	_bao_bep(doc, "huy")
-	return chi_tiet(doc.name)
+	return dict(chi_tiet(doc.name), nhac_giao=nhac)
 
 
 # ------------------------------------------------------------ ô chọn có tìm của form

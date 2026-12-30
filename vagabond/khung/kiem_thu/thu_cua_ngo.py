@@ -179,6 +179,7 @@ CUA_NGO = {
 	"lich_tu_chay.py": ["nguoi_cho", "xep_vao"],
 	"de_xuat_lich.py": ["bao_ban", "de_xuat"],
 	"tang_ca.py": ["gui", "khong"],
+	"nghi_tuan_ns.py": ["luu"],
 	"cham_hoi.py": ["bu_gio"],
 	"tu_lo_lich.py": ["nhan_ca", "nhuong_ca", "thoi_nhuong", "nhan_nhuong"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "dong_y_them", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
@@ -400,6 +401,9 @@ CUA_NGO = {
 	# v1200 Kiểm bánh cuối ngày: đọc danh sách đếm (không kèm số máy của món chưa đếm), ghi số đếm,
 	# ghi lý do lệch, trả lời đợt Nhận bánh cùng chuyến hay không, xem chỗ lệch, đọc ảnh phiếu.
 	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "chot_mua", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
+	# v1249 máy đọc giấy bếp: đọc ảnh (không ghi), ghi món người xem đã tích.
+	"giay_bep_so_banh.py": ["doc", "ghi"],
+	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
 		"luu_o", "xoa_dong", "mo_lai", "con_tren_quay_web",
@@ -1172,6 +1176,7 @@ CUA_NGO = {
 	# v1102: lap (lập hoặc mở lại vận đơn của đơn sỉ), dat_dia_chi (chọn nơi giao từ sổ địa chỉ của
 	# đúng quán). Cả hai kiểm QUYEN_SALES_SI ở máy chủ, khoá phiếu đặt trước khi đọc.
 	"si_van_don.py": ["lap", "dat_dia_chi"],
+	"event_van_don.py": ["lap"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
 	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
 	# v1128 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.

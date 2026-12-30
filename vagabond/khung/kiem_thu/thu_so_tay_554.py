@@ -232,6 +232,8 @@ def _nguon_giao_dien():
 	s += "".join(_doc(p) for p in sorted(glob.glob(os.path.join(GOI, "*.py"))))
 	# v786: trang riêng của app (Kiểm bánh ở vagabond/trang/) cũng là giao diện thật.
 	s += "".join(_doc(p) for p in sorted(glob.glob(os.path.join(GOI, "trang", "*.js"))))
+	# v1249: nút viết thẳng trong HTML của trang (hàng nút đầu màn Kiểm bánh) cũng là nút thật.
+	s += "".join(_doc(p) for p in sorted(glob.glob(os.path.join(GOI, "trang", "*.html"))))
 	s = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), s)
 	return _html.unescape(s)
 

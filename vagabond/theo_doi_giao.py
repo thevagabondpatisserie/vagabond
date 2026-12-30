@@ -34,7 +34,7 @@ KHOA_VI_TRI = "vgb_vi_tri_giao"
 GIAY_GIU_VI_TRI = 30 * 60
 TRUONG = ["name", "trang_thai", "kenh", "ma_don", "ngay_giao", "gio_giao", "gio_du_kien", "dia_chi",
 	"lat", "lng", "roi_bep_luc", "giao_luc", "anh_giao", "tracking_url", "creation", "shipper",
-	"ma_theo_doi", "thu_tu", "tag_gio", "booking_id", "la_dieu_chuyen", "diem_pickup", "don_si", "cach_nhan"] + list(H.O_DOC)
+	"ma_theo_doi", "thu_tu", "tag_gio", "booking_id", "la_dieu_chuyen", "diem_pickup", "don_si", "don_event", "cach_nhan"] + list(H.O_DOC)
 
 
 # ---------------------------------------------------------------- mã và link
