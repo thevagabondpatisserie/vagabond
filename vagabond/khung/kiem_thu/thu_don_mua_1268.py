@@ -85,6 +85,7 @@ def _da_chot():
 	b = BangGia(ngay=_mai(), tinh_trang="Da chot", dong=[_tao_dong(ma_hang="BAWC00901", sx=3, da_dat=1)])
 	m = _dong_bo(b, [_don("D1", 1, ("BASS00901", 2)), _don("D2", 1, ("BAWC00901", 1))])
 	la("hiện đơn mùa", [(x["ma"], x["so"]) for x in m["don_mua"]], [("BASS00901", 2)])
+	la("danh sách mới được lưu xuống bảng", b.so_lan_luu, 1)
 	la("số lúc chốt", (b.dong[0].sx, b.dong[0].da_dat, len(b.dong)), (3, 1, 1))
 	b.dong_bo_luc = None
 	la("huỷ hết", _dong_bo(b, [_don("D1", 6, ("BASS00901", 2)), _don("D2", 1, ("BAWC00901", 1))])["don_mua"], [])
