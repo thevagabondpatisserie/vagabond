@@ -2261,6 +2261,22 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Tiền đã ra mà thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", đủ thì tự mất.
 - Tải hôm sau vẫn được: ngày chi theo ngày tạo lệnh trên bảng MB, không có bảng thì theo ngày sao kê.
 
+## Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+Từ khoá: ghi nhận lâu, chờ lâu, đang ghi nhận hồ sơ, dừng giữa chừng, mất mạng, đóng nhầm, ghi hai lần, lô chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Ghi nhận các dòng đã khớp]] |
+
+Hệ thống ghi từng hồ sơ một, màn hiện "Đang ghi nhận hồ sơ 3/20" cho tới khi xong cả lô rồi báo kết quả.
+
+**Các bước**
+1. Bấm [[Ghi nhận các dòng đã khớp]], bấm [[Ghi nhận]], để màn mở tới khi hiện bảng kết quả.
+2. Hiện "Dừng giữa chừng", hay lỡ đóng màn: mở lại lô, bấm [[Ghi nhận các dòng đã khớp]] để làm tiếp.
+
+**Lưu ý**
+- Hồ sơ đã ghi vẫn giữ nguyên, bấm lại không ghi lần hai.
+
 ## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
 

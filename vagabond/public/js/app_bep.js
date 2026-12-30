@@ -2715,6 +2715,10 @@ html.ui-b .sdd-hai{margin:0}
 .tst{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#23262f;color:#fff;padding:13px 20px;border-radius:12px;font-size:14.5px;z-index:200;max-width:88%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:pre-line}
 .ld{position:fixed;inset:0;background:rgba(238,240,245,.75);z-index:150;display:flex;align-items:center;justify-content:center}
 .ld i{width:38px;height:38px;border:3.5px solid #cdd5e6;border-top-color:#0FB5CE;border-radius:50%;animation:sp .8s linear infinite;display:block}
+.ld .ldt{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(320px,calc(100vw - 48px));box-sizing:border-box;padding:22px 20px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(20,30,60,.18);text-align:center;color:#20242e}
+.ld .ldt b{font-size:17px;line-height:1.4}
+.ld .ldt span{font-size:14px;line-height:1.5;color:#4b5563}
+.ld .ldt progress{width:100%;height:8px;accent-color:#0f766e}
 .li .im{width:46px;height:46px;flex:0 0 46px;border-radius:11px;object-fit:cover;background:#E4F9FD}
 
 /* ---------- O tick tron cho cac man co chon nhieu dong ----------
@@ -3441,6 +3445,13 @@ var loadEl = null;
 function busy(on) {
   if (on) { if (!loadEl) { loadEl = document.createElement('div'); loadEl.className = 'ld'; loadEl.innerHTML = '<i></i>'; document.body.appendChild(loadEl); } }
   else if (loadEl) { loadEl.remove(); loadEl = null; }
+}
+/* v1244: việc dài gồm nhiều lượt gọi máy chủ thì nói rõ đang tới đâu, không chỉ quay vòng.
+   xong: số lượt ĐÃ xong. Tắt bằng busy(false) như mọi lần. */
+function busyTienDo(chu, xong, tong, phu) {
+  busy(true);
+  loadEl.innerHTML = '<div class="ldt" role="status" aria-live="polite"><i></i><b>' + h(chu) + '</b>' +
+    '<progress max="' + tong + '" value="' + xong + '"></progress>' + (phu ? '<span>' + h(phu) + '</span>' : '') + '</div>';
 }
 function toast(msg, ms) {
   var t = document.createElement('div'); t.className = 'tst'; t.textContent = msg; document.body.appendChild(t);
@@ -33032,7 +33043,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1244';
+var APPVER = '1245';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -52457,6 +52468,40 @@ async function scrLoChiXem(ma) {
   lcVeLo(lo);
 }
 
+function lcBaoKetQua(kq, tuaDe, dau) {
+  var hong = kq.filter(function (x) { return !x.ok; });
+  /* Dòng chưa xong đứng trước, để không bị gập mất. */
+  lcBaoDs((dau || []).concat(hong.concat(kq.filter(function (x) { return x.ok; })).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; })),
+    tuaDe || (hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô'));
+}
+
+/* v1244 (anh Việt 30/12/2026): ghi TỪNG hồ sơ đã khớp, mỗi hồ sơ một lượt gọi, để kế toán thấy
+   tiến độ và lỡ đứt giữa chừng thì phần đã ghi vẫn còn nguyên. Hồ sơ chưa khớp đi chung một lượt
+   cuối: máy chủ soát lại và nói lý do như trước. Máy chủ không ghi một hồ sơ hai lần. */
+var LC_DANG_GHI = false;
+async function lcGhiTung(ma, dong, doi) {
+  if (LC_DANG_GHI) return;
+  LC_DANG_GHI = true;
+  var conMan = vgbManNay(), kq = [], loi = null;
+  var luot = dong.filter(function (d) { return d.sau_chi === 'khop'; }).map(function (d) { return [d.ho_so]; });
+  var tong = luot.length, con = dong.filter(function (d) { return d.sau_chi !== 'khop'; }).map(function (d) { return d.ho_so; });
+  if (con.length) luot.push(con);
+  try {
+    for (var i = 0; i < luot.length; i++) {
+      busyTienDo(i < tong ? 'Đang ghi nhận hồ sơ ' + (i + 1) + '/' + tong : 'Đang soát ' + con.length + ' hồ sơ còn lại', i, luot.length,
+        'Lỡ đóng màn thì mở lại lô, bấm Ghi nhận để làm tiếp.');
+      kq = kq.concat((await api('vagabond.lo_chi.ghi_nhan_khop', { ma: ma, doi_tk: JSON.stringify(doi), ho_so: JSON.stringify(luot[i]) })).ket_qua);
+    }
+  } catch (e) { loi = e; }
+  busy(false);
+  LC_DANG_GHI = false;
+  if (loi) {
+    lcBaoKetQua(kq, 'Dừng giữa chừng', [((loi && loi.message) || 'Mất kết nối máy chủ') + '. Dừng ở ' + luot[i].join(', ') + '.',
+      'Đã ghi nhận ' + kq.filter(function (x) { return x.ok; }).length + '/' + tong + ' hồ sơ. Bấm Ghi nhận các dòng đã khớp để làm tiếp, hồ sơ đã ghi không bị ghi lần hai.']);
+  } else lcBaoKetQua(kq);
+  if (conMan()) scrLoChiXem(ma);
+}
+
 /* Gọi một nút trên lô; máy chủ trả lô mới (hoặc {lo: ...}). */
 async function lcGoi(phuong, ts, cauXong) {
   busy(true);
@@ -52465,10 +52510,7 @@ async function lcGoi(phuong, ts, cauXong) {
     busy(false);
     if (r && r.b64) bcTaiVe(r.ten_file, r.b64);
     if (r && r.ket_qua) {
-      var hong = r.ket_qua.filter(function (x) { return !x.ok; });
-      /* Dòng chưa xong đứng trước, để không bị gập mất. */
-      lcBaoDs(hong.concat(r.ket_qua.filter(function (x) { return x.ok; })).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; }),
-        hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô');
+      lcBaoKetQua(r.ket_qua);
     } else if (r && r.nap) {
       var n = r.nap, dongs = [], nham = n.bo_tep || [];
       /* v1180 (anh Việt 29/12/2026): tải nhầm tệp thì cảnh báo ngay dòng đầu. */
@@ -52631,7 +52673,7 @@ function lcVeLo(lo) {
     /* v1181: tiền đi từ tài khoản khác tài khoản khai trên hồ sơ thì nói rõ trước, kế toán đồng ý mới đổi. */
     var doi = {}, cauDoi = lcCauDoiTk(dong, doi);
     hoiCo('Ghi nhận các dòng đã khớp', cauDoi + 'Máy ghi nhận Đã thanh toán cho hồ sơ đã duyệt, có UNC và đúng một dòng sao kê mang mã hồ sơ đúng số tiền, hoặc phần đúng số của hồ sơ trên dòng gộp cả lô. Dòng nào thiếu thì giữ nguyên và báo lý do.', 'Ghi nhận')
-      .then(function (ok) { if (ok) lcGoi('ghi_nhan_khop', { ma: lo.ma, doi_tk: JSON.stringify(doi) }); });
+      .then(function (ok) { if (ok) lcGhiTung(lo.ma, dong, doi); });
   });
   g('lcHuy', function () {
     hoiChu('Huỷ lô ' + lo.ma, 'Ghi lý do huỷ.' + (lo.xuat_ban ? ' Tệp đã xuất: kiểm trên MB Biz, lệnh nào chưa duyệt OTP thì huỷ trên MB.' : ''), '', { nhieu_dong: 1 })

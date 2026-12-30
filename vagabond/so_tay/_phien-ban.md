@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1245
+- Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+Mới: Bấm Ghi nhận các dòng đã khớp thì hệ thống ghi từng hồ sơ và hiện đang tới hồ sơ thứ mấy. Lỡ mất mạng giữa chừng thì bấm lại để làm tiếp, không ghi lần hai. | Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+
 ## v1244
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Sửa: Tin hỏi khách trước khi giao gửi trong ngày giao, trước khung giờ của từng đơn 1 tiếng rưỡi, sớm nhất 6h45. Không hỏi từ hôm trước nữa. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
