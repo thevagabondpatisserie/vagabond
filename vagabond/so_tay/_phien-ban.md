@@ -11,6 +11,54 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1260
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Madeleine: gửi link trả thẻ cho đơn
+- Khách trả công nợ hoặc phiếu đề nghị thanh toán bằng thẻ OnePay
+Sửa: Link trả thẻ chỉ nhận thẻ. Khách chọn Thẻ quốc tế hoặc Thẻ ATM nội địa, trang OnePay không còn mã QR riêng nên tiền chuyển khoản luôn về thẳng tài khoản tiệm. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Việc Sales / Quầy: Gửi khách link của đơn trong app, không tạo link trên trang quản lý OnePay. | Madeleine: gửi link trả thẻ cho đơn
+
+## v1259
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Mới: Giá hợp đồng sỉ chờ duyệt có sẵn giá vốn, phần còn lại, giá quán khác và đề xuất Nên duyệt, Cần xem hay Nên trả lại. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Việc Kế toán: Mở Giá hợp đồng sỉ, đọc khung Hệ thống đề xuất trên từng giá rồi Duyệt hoặc Trả lại. Duyệt xong giá áp luôn, không cần giám đốc xác nhận. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+
+## v1258
+- Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+- Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+- Thông báo khi nhân viên vào ca, ra ca
+Mới: Người chấm Ca phát sinh thấy ngay tháng này đã làm bao nhiêu, còn phải làm bao nhiêu tiếng: trên màn Chấm công, lúc bấm Vào ca, Ra ca, và trên điện thoại sau mỗi lần Ra ca. | Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+Mới: Chuẩn tháng của Ca phát sinh tính theo từng người nghỉ một hay hai ngày một tuần, đếm ngày công như bảng lương Adecco, từ tháng 1/2027. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+Việc Kế toán: Bảng chấm công, chip Tháng: xem lại số ngày nghỉ mỗi tuần của người chấm Ca phát sinh trước khi khoá kỳ tháng 1. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+
+## v1257
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+- Số từ giấy bếp: món hiện chữ cam
+- Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
+Mới: Bếp gửi ảnh giấy trong nhóm Zalo như mọi ngày. Hệ thống đọc Sổ lệnh sản xuất và phiếu cân mẻ, để sẵn số ở Kiểm bánh, nút Số từ giấy bếp. Người xem lại rồi bấm Ghi. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ, chụp gửi nhóm Zalo của bếp ngay khi làm xong. Không phải gõ số vào app. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Sales / Quầy: Ở Kiểm bánh, bấm Số từ giấy bếp, so số với ảnh giấy rồi bấm Ghi, thay vì gõ từng ô. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+
+## v1255
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Hoá đơn chưa trừ kho và trừ bù
+Sửa: Đơn sỉ giao rồi thì xuất được hoá đơn ngay cả khi kho chưa đủ bánh trên sổ: kho trừ phần đang có, phần thiếu máy tự trừ khi hàng về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Giao đơn sỉ xong bấm Giao hàng và xuất hoá đơn, không phải chờ Kho nhập đủ số. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Kế toán / Thu mua: Hoá đơn sỉ còn chờ hàng nằm ở Hoá đơn chưa trừ kho, điểm Sales; nút Trừ bù cả điểm này gồm cả đơn sỉ. | Hoá đơn chưa trừ kho và trừ bù
+
+## v1254
+- Phân công giao đơn event ở màn Đơn hàng
+Mới: Đơn event, tea break, bánh công ty nằm chung màn Đơn hàng: chip Event, đủ món, còn thu bao nhiêu, bấm Phân công giao hàng như đơn lẻ. | Phân công giao đơn event ở màn Đơn hàng
+Việc Sales / Quầy: Đơn event sắp giao thì mở Đơn hàng, lọc nguồn Event, bấm Phân công giao hàng. | Phân công giao đơn event ở màn Đơn hàng
+
+## v1253
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+- Đơn sỉ web: ngày làm của Bếp
+Sửa: Khách sỉ trả công nợ thì đơn đang chờ chuyển khoản tự đổi sang công nợ, trừ đơn đã có tiền về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Đơn sỉ nằm chung màn Đơn hàng, thẻ liệt kê đủ món, chốt ngày, phân công, xuất hoá đơn ngay trong đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Quán quen trả cuối kỳ mà đơn còn ghi Chờ chuyển khoản thì mở đơn, bấm Khách này trả công nợ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
 ## v1252
 - Giao brief thiết kế cho Designer
 - Nhận brief, nộp bản thiết kế

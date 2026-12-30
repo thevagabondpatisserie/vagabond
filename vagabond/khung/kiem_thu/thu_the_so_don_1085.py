@@ -63,7 +63,7 @@ def _chay(s, ham, bat=True):
 		for p in (um.patch.object(frappe, "db", s, create=True), um.patch.object(frappe, "throw", nem, create=True), um.patch.object(frappe, "local", type("L", (), {"request_ip": "1.1.1.1"})(), create=True),
 				um.patch.object(T.cua_don, "doc", lambda ma: dict(s.o)), um.patch.object(T.cua_don, "sua", s.sua), um.patch.object(T.cua_don, "xong_tien", lambda ma, bao=True: s.xong.append(ma)), um.patch.object(T.cua_don, "quet_tien", s.quet),
 				um.patch.object(op, "dung_duoc", lambda c=None: bat), um.patch.object(op, "cau_hinh", lambda: {}), um.patch.object(op, "khoa_phieu", lambda ma: "0" * 16),
-				um.patch.object(op, "link_phieu", lambda ma: "https://vi-du.test/tra-the/" + ma), um.patch.object(op, "tham_so_tra", lambda c, ma, tien, *a: (ma, tien)), um.patch.object(op, "url_tra", lambda c, ts: ts),
+				um.patch.object(op, "link_phieu", lambda ma: "https://vi-du.test/tra-the/" + ma), um.patch.object(op, "tham_so_tra", lambda c, ma, tien, *a, **k: (ma, tien)), um.patch.object(op, "url_tra", lambda c, ts: ts),
 				_mo_dun_gia("thu_ho_quay", da_thu_theo_don=lambda ds: {MA: {"so": s.quay}} if s.quay else {}, con_sau_quay=lambda o, k: max(0, S.so(o["con_thu"]) - k["so"])),
 				_mo_dun_gia("kenh_zalo", bao=lambda *a, **k: s.bao.append((a[2], a[3], k["khoa"]))), _mo_dun_gia("trang_don", quen_tien=lambda ma: s.quen.append(ma), link_cua_ma=lambda ma: "")):
 			st.enter_context(p)

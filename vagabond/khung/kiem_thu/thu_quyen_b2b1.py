@@ -23,7 +23,7 @@ CUA = {
     "CNPT": [("cong_no_ncc","danh_sach",{}), ("cong_no_ncc","tai_unc",{"hoa_don":"THU","tep":"THU"})] + [("cong_no_ncc",f,{"hoa_don":"THU"}) for f in ("khoan_da_tra","xem_truoc_erp")] + [("doi_chieu_ncc",f,{}) for f in ("danh_sach","chi_tiet","tai_tep","tai_bien_ban")] + [("khung.cong_cu_ds","xuat_excel",{"man":"cong_no_ncc"})],
     "CN": [("cong_no",f,{"name":"THU"}) for f in ("xem_phieu","xem_truoc_phieu","xuat_phieu","xem_truoc_thu")] + [("cong_no",f,{}) for f in ("ds_khach_no","ds_phieu","ds_tien_da_ve")] + [("cong_no","tai_unc",{"phieu":"THU","hoa_don":"THU","tep":"THU"}), ("khung.cong_cu_ds","xuat_excel",{"man":"cong_no"}), ("khung.cong_cu_ds","xuat_excel",{"man":"tien_da_ve"})],
     "SODU": [['tra_truoc_khach', 'ds', {}], ['tra_truoc_khach', 'so_khach', {'khach': 'THU'}], ['tra_truoc_khach', 'xem_hoan_coc', {'khach': 'THU', 'ten': 'THU'}]],
-    "GHDSI": [['gia_si', 'ds_hd', {}], ['gia_si', 'tai_tep_hd', {'name': 'THU'}]],
+    "GHDSI": [['gia_si', 'ds_hd', {}], ['gia_si', 'danh_gia_cho', {}], ['gia_si', 'tai_tep_hd', {'name': 'THU'}]],
     "NCC": [['ncc', 'danh_sach', {}], ['ncc', 'chi_tiet', {'ncc': 'THU'}], ['ncc', 'mon_chua_gan', {}], ['ncc', 'xuat_excel', {}]],
     'BGSI': [['gia_si', 'ds_bang', {}], ['gia_si', 'xem_bang', {'ten': 'THU'}], ['gia_si', 'xuat_excel_bang', {'ten': 'THU'}]],
     'TS': [['tai_san','cai_dat',{'that_su':0}],['tai_san','mo_khoa_ccdc',{'that_su':0}],['tai_san', 'danh_sach', {}], ['tai_san', 'chi_tiet', {'ma': 'THU'}], ['tai_san', 'xem_truoc_khau_hao', {}], ['tai_san', 'so_tai_san', {}]],

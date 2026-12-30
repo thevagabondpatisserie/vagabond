@@ -21,6 +21,7 @@
   "zns_template_moi_nv",
   "bang_gia_si_tu_gui",
   "bang_gia_si_so_thu",
+  "gia_si_von_toi_da",
   "pancake_qr_provider",
   "pancake_qr_account_id",
   "sec_onepay",
@@ -386,6 +387,12 @@
    "fieldname": "bang_gia_si_so_thu",
    "fieldtype": "Small Text",
    "label": "Số Zalo thử bảng giá sỉ"
+  },
+  {
+   "description": "Giá vốn nguyên liệu tối đa so với giá sỉ trước thuế, tính bằng phần trăm. Giá hợp đồng chờ duyệt không vượt mức này thì hệ thống ghi Nên duyệt; vượt thì ghi Cần xem kèm giá nên thương lượng. Chỉ là đề xuất, Kế toán vẫn quyết. Để trống hoặc 0: hệ thống chỉ nêu số.",
+   "fieldname": "gia_si_von_toi_da",
+   "fieldtype": "Percent",
+   "label": "Giá vốn tối đa trên giá sỉ (%)"
   },
   {
    "default": "mbbank",
@@ -1899,7 +1906,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-30 14:10:00.000000",
+ "modified": "2026-12-30 19:40:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

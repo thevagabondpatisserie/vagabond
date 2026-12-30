@@ -85,6 +85,14 @@ function duyet(m) { return m.goi.filter(function (x) { return x[0] === 'zalo_gd_
     bang('lưu', m.goi.filter(function (x) { return x[0] === 'zalo_gd_hen.luu_nhan_vien'; }).map(function (x) { return x[1].ks; }), ['["c"]']);
     kh.ds[0].nv = 1; await mo(); bang('đã chọn rồi thì theo bản đã lưu', tich(), ['a']);
   });
+  await ca('v1251 Cài đặt, Nhóm bếp gửi giấy: mở mới tải, nhóm đang chọn lên đầu, lưu riêng một lời gọi, không đụng Chat nhân viên', async function () {
+    var kh = { du: 1, ds: [{ k: 'a', ten: 'Nhóm A', chon: 0 }, { k: 'b', ten: 'Nhóm <b class="xau">', chon: 1 }] };
+    var m = dungMoi({ 'zalo_gd.cho_man': mh([], { nv: 1, giay: 1 }), 'giay_bep_zalo.khung': kh, 'giay_bep_zalo.luu_nhom': mh([], { nv: 1, giay: 2 }) }); await m.g.hzlTai(); m.g.hzlCai();
+    dung('nút nói đang chọn mấy nhóm', chu(q(m, '[data-hzgmo]')[0]) === 'Đang chọn 1 nhóm, bấm để đổi'); bam(m, '[data-hzgmo]'); await cho();
+    var o = q(m, '[data-hzgk]'); bang('đang chọn lên đầu', o.map(function (c) { return c.dataset.hzgk; }), ['b', 'a']); bang('không thành thẻ', q(m, '.xau').length, 0);
+    o.forEach(function (c) { c.checked = true; }); bam(m, '[data-hzgluu]'); await cho(); await cho();
+    bang('lưu', m.goi.filter(function (x) { return /luu/.test(x[0]); }), [['giay_bep_zalo.luu_nhom', { ks: '["b","a"]' }]]);
+  });
   await ca('Máy đã tự gửi: hiện hai tin mới nhất, bấm xem hết; câu sắp tự gửi có chip riêng; người khác không thấy', async function () {
     var g = [1, 2, 3].map(function (i) { return { luc: '2026-12-30 0' + (9 - i) + ':00', ten: 'Người ' + i, chu: 'Đáp ' + i }; });
     var m = dungMoi({ 'zalo_gd.cho_man': man([cuoc(1, { muc: 'tra_loi', tu: 1 })], { da_gui: g, nv: 2, hen: [hen(1, { tt: 'Đã duyệt', tu: 1 })] }) }); await m.g.hzlTai();

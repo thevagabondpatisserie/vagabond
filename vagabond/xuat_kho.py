@@ -306,6 +306,13 @@ def _chan_qua_ton(kho, sach):
 
 	Cộng các dòng cùng món trước khi so: từng dòng đủ tồn mà cộng lại vượt tồn thì phiếu
 	nháp lưu được rồi kẹt lúc ghi sổ."""
+	thieu = thieu_ton(kho, sach)
+	if thieu:
+		frappe.throw("Số lượng xuất vượt quá tồn kho: " + "; ".join(thieu))
+
+
+def thieu_ton(kho, sach):
+	"""Các món kho không đủ, mỗi món một câu; rỗng là đủ. Chỉ đọc, không chặn."""
 	thieu, tong = [], {}
 	for d in sach:
 		tong[d["ma"]] = tong.get(d["ma"], 0.0) + flt(d["sl"])
@@ -315,8 +322,7 @@ def _chan_qua_ton(kho, sach):
 		)
 		if sl > ton + 0.0001:
 			thieu.append("%s (tồn %s, xuất %s)" % (ma, ton, sl))
-	if thieu:
-		frappe.throw("Số lượng xuất vượt quá tồn kho: " + "; ".join(thieu))
+	return thieu
 
 
 def _phieu_moi(loai, cong_ty):

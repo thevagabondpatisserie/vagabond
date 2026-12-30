@@ -81,8 +81,10 @@ def tinh_can_lam(thieu, ton, kho_diem, dem=None, da_vao=None, kho_dem=None):
 	"""
 	con_khac = {}
 	for (ma, k), sl in (ton or {}).items():
-		if k not in kho_diem and _so(sl) > 0:
-			con_khac[ma] = con_khac.get(ma, 0) + _so(sl)
+		# v1255: đơn sỉ xuất thẳng từ kho này thì phần nó cần không còn để chuyển sang điểm bán.
+		sl = _so(sl) - max(0.0, _so((thieu or {}).get((ma, k))))
+		if k not in kho_diem and sl > 0:
+			con_khac[ma] = con_khac.get(ma, 0) + sl
 	lam, cho, tong = {}, {}, {}
 	for (ma, k) in sorted(thieu or {}):
 		t = _so(thieu[(ma, k)]) - max(0.0, _so((ton or {}).get((ma, k))))
@@ -894,7 +896,9 @@ def cho_bao_cao(tu, den):
 	kho = sorted(tb.tat_ca_kho_diem()) or [""]
 	da = frappe.db.sql("""select d.item_code ma, max(d.item_name) ten, sum(d.transfer_qty) sl, max(d.stock_uom) dvt
 		from `tabStock Entry Detail` d join `tabStock Entry` s on s.name = d.parent
-		where s.docstatus = 1 and s.vgb_may_ghi_sx = 1 and d.is_finished_item = 1 and d.t_warehouse in %(kho)s
+		where s.docstatus = 1 and s.vgb_may_ghi_sx = 1 and d.is_finished_item = 1
+			and (d.t_warehouse in %(kho)s or exists (select 1 from `tabSales Invoice` h join `tabSales Invoice Item` m on m.parent = h.name
+				where h.vgb_kho_xuat = d.t_warehouse and h.docstatus = 1 and m.item_code = d.item_code))
 			and s.posting_date between %(tu)s and %(den)s group by d.item_code""",
 		{"kho": tuple(kho), "tu": tu, "den": den}, as_dict=True)
 	from vagabond.nhat_ky_dong_bo import DT

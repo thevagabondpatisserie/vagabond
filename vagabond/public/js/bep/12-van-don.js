@@ -373,7 +373,9 @@ function vdGcHang(k, chip, chu, gon, dam) {
       (gon ? '<span style="display:-webkit-box;-webkit-line-clamp:' + gon + ';-webkit-box-orient:vertical;overflow:hidden">' + h(chu) + '</span>' : h(chu)) + '</span>' : '') + '</div>';
 }
 /* Số lượng ghi bằng chữ ở mọi chỗ của màn Đơn hàng (anh Việt 30/12/2026: "Cái x2 x1 khó hiểu"). */
-function vdSl(n) { return (Number(n) || 0) + ' cái'; }
+/* Đơn event đặt số lẻ, đơn vị khác cái (1,5 kg) thì hiện đúng như đơn. */
+function vdSoLuong(n) { return String(Math.round((Number(n) || 0) * 1000) / 1000).replace('.', ','); }
+function vdSl(n, dvt) { return vdSoLuong(n) + ' ' + (dvt || 'cái'); }
 /* Đồ kèm: mỗi món một dòng, không nối bằng dấu phẩy (anh Việt 30/12/2026: "Đồ kèm cũng chia dòng ra chứ đừng gộp").
    ds: [{ten, sl}], sl bỏ trống khi số đã nằm trong chữ khách ghi. gon: thẻ đơn quá năm món thì hiện bốn dòng, còn lại đếm số. */
 function vdGcKem(chip, ds, gon) {
@@ -1249,7 +1251,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1252';
+var APPVER = '1260';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
