@@ -220,10 +220,17 @@
 
   - Áp cho tự nhận ca trống, nhận ca đồng nghiệp nhường và người phụ trách chọn người.
     Điều còn giữ: hôm đó người nhận chưa có ca và không nghỉ (`tu_lo_lich.ly_do_khong_nhan`).
-  - Giờ chuẩn tuần chỉ giới hạn lúc máy tự lặp lịch, không giới hạn người.
-  - Lặp lịch xong còn ca trống mà ca khác dư người thì máy tự chuyển ca nháp máy vừa lặp
-    (`lich_tu_chay._can_bang`). Ca người phụ trách xếp tay không bị đụng.
-  - Ca chốt: `thu_tu_lo_lich_953`, `thu_can_bang_lich_1008` (khung), `thu_lich_tu_chay_955` (bench).
+  - Giờ chuẩn tuần chỉ giới hạn lúc máy đề xuất lịch, không giới hạn người.
+  - Ca chốt: `thu_tu_lo_lich_953` (khung và bench).
+
+- **QT-49. Máy đề xuất lịch, người phụ trách gửi.** Anh Việt chọn "Nút đề xuất + báo ngày bận" 30/12/2026, v1234, thay lịch
+  tự lặp vì "mỗi tuần mỗi khác hết". Máy chỉ ghi Nháp, KHÔNG tự gửi, không đụng ca xếp tay và ca đã gửi.
+  - Cửa hàng chốt cùng ngày: "Nhân viên đăng ký lịch trễ nhất tối thứ 6"; "Thu ngân off. MOD mở ca"; "làm tối rồi làm sáng
+    được, xoay ca giữa các nhân viên, vẫn đảm bảo sức khoẻ, công việc".
+  - Thực hiện: hạn báo ngày bận là hết Thứ Sáu tuần trước (`de_xuat_lich.han_ban`); bộ phận bật MOD mở ca thì chỗ thiếu dồn về
+    ca mở đầu ngày; tối rồi sáng chỉ xếp khi không còn cách khác và kể tên; sáng tối chia đều.
+  - Đăng ký ca chờ duyệt của bộ phận khác giữ hạn riêng ở Cài đặt chấm công.
+  - Ca chốt: `thu_de_xuat_lich_1234` (khung và bench).
 
 - **QT-43. Phiếu nhập ghi 0 đ là chưa có giá, không phải hoá đơn cao hơn.** Anh Việt đồng ý
   24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong

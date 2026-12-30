@@ -177,6 +177,7 @@ CUA_NGO = {
 	"dao_tao.py": ["luot_hom_nay", "tra_loi", "tong_quan"],
 	"dao_tao_soan.py": ["danh_sach", "luu", "doi_trang_thai", "nhap_nhieu"],
 	"lich_tu_chay.py": ["nguoi_cho", "xep_vao"],
+	"de_xuat_lich.py": ["bao_ban", "de_xuat"],
 	"tang_ca.py": ["gui", "khong"],
 	"cham_hoi.py": ["bu_gio"],
 	"tu_lo_lich.py": ["nhan_ca", "nhuong_ca", "thoi_nhuong", "nhan_nhuong"],
