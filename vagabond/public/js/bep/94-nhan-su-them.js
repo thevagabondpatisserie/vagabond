@@ -1020,7 +1020,8 @@ async function scrPpTao(x) {
   frame('Phiếu phạt', ccCho('Đang mở phiếu...'));
   try { dm = await api('vagabond.phieu_phat_ns.chon', {}); if (!conMan()) return; ppDm = dm; }
   catch (e) { if (!conMan()) return; var k0 = frame('Phiếu phạt', ccLoi(errMsg(e), 'data-pptl="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-pptl]')) go(function () { return scrPpTao(x); }, true); }; return; }
-  if (nhap && nhap.ho_so === x.ho_so && !x.lich) ppTay = nhap;
+  /* ppKhoiPhuc chỉ có khi người dùng vừa chọn mở tiếp bản nháp: lấy trọn, kể cả phiếu bắt đầu từ gợi ý. */
+  if (nhap && nhap.ho_so === x.ho_so) ppTay = nhap;
   else ppTay = { ho_so: x.ho_so, ho_ten: x.ho_ten, ngay: x.ngay || ppDm.hom_nay, loi: x.loi || '', mo_ta: x.mo_ta || '', lich: x.lich || '' };
   ppTaoVe();
 }

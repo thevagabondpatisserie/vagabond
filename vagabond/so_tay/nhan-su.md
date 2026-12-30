@@ -1746,9 +1746,10 @@ Từ khoá: xem phiếu phạt của tôi, ý kiến về phiếu phạt, bị g
 1. Bấm thông báo "Bạn có phiếu phạt", hoặc mở Việc cần làm, dòng Bạn có phiếu phạt chưa xem.
 2. Đọc lỗi, ngày và sự việc ở thẻ Phiếu phạt của tôi.
 3. Bấm [[Đã xem]]. Thấy chưa đúng thì bấm [[Gửi ý kiến]], ghi lý do. Quản lý, Kế toán và giám đốc đọc được ngay trên phiếu.
+4. Xem lại phiếu cũ: kéo xuống dưới phần hồ sơ, chạm dòng Phiếu phạt đã xem, đã huỷ.
 
 **Lưu ý**
-- Thẻ chỉ hiện khi có phiếu đã duyệt. Nhân viên khác không xem được phiếu của bạn.
+- Thẻ ở đầu màn chỉ hiện khi còn phiếu chưa xem, mỗi lần tối đa hai phiếu. Nhân viên khác không xem được phiếu của bạn.
 - Phiếu không trừ tiền, không trừ phép.
 
 ## Phiếu thưởng: lập từ màn Biến động nhân sự

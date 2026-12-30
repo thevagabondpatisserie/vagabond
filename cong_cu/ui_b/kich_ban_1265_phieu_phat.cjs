@@ -24,11 +24,13 @@ function canh(ten, mo) {
 }
 var CUA = JSON.parse(JSON.stringify(HS.du_lieu['vagabond.ho_so_nhan_su.cua_toi']));
 CUA.message.trang_thai = 'Đã duyệt'; CUA.message.nhan = ['Đã duyệt', 'g']; CUA.message.quyen = {}; CUA.message.da_dong_y = 1;
-CUA.message.phieu_phat = [{ ma: 'P1', tt: 'Đã duyệt', ngay: '2026-12-29', loi: 'Đi muộn không xin phép', mo_ta: 'Vào ca Full Sáng (06:00 - 14:30) trễ 25 phút, không có đơn xin đi muộn.', da_xem: 0, y_kien: '', huy_vi: '', ban_luu: 1 }];
+CUA.message.phieu_phat = [{ ma: 'P1', tt: 'Đã duyệt', ngay: '2026-12-29', loi: 'Đi muộn không xin phép', mo_ta: 'Vào ca Full Sáng (06:00 - 14:30) trễ 25 phút, không có đơn xin đi muộn.', da_xem: 0, y_kien: '', huy_vi: '', ban_luu: 1 },
+  { ma: 'P0', tt: 'Đã duyệt', ngay: '2026-11-12', loi: 'Sai trang phục', mo_ta: 'Không đội nón trong giờ làm.', da_xem: 1, y_kien: 'Nón đang giặt.', huy_vi: '', ban_luu: 2 }, { ma: 'P9', tt: 'Đã huỷ', ngay: '2026-10-02', loi: 'Nghỉ không phép', mo_ta: 'Có lịch nhưng không vào ca.', da_xem: 1, y_kien: '', huy_vi: 'Lập nhầm người', ban_luu: 2 }];
 module.exports = [
   canh('ds'),
   canh('loai', async function (t) { await t.click('[data-bdmoi]'); await t.waitForSelector('text=Đỗ Mẫu Bình'); await t.click('text=Đỗ Mẫu Bình'); await t.waitForSelector('text=Loại phiếu'); }),
   canh('lap', async function (t) { await t.click('[data-ppgoiy]'); await t.waitForSelector('text=Đỗ Mẫu Bình'); await t.click('text=Đỗ Mẫu Bình'); await t.waitForSelector('[data-ppgui]'); }),
   canh('chi-tiet', async function (t) { await t.click('[data-bdmo="P1"]'); await t.waitForSelector('text=phiếu đã duyệt'); }),
   Object.assign({}, HS, { ten: 'cua-toi', du_lieu: Object.assign({}, HS.du_lieu, { 'vagabond.ho_so_nhan_su.cua_toi': CUA }) }),
+  Object.assign({}, HS, { ten: 'cua-toi-cu', du_lieu: Object.assign({}, HS.du_lieu, { 'vagabond.ho_so_nhan_su.cua_toi': CUA }), mo: async function (t) { if (HS.mo) await HS.mo(t); await t.waitForSelector('[data-ppls]'); await t.click('[data-ppls]'); await t.waitForSelector('[data-ppykien="P0"]'); await t.locator('[data-pplichsu]').scrollIntoViewIfNeeded(); await t.waitForTimeout(500); } }),
 ];
