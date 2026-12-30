@@ -8,7 +8,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import get_datetime, nowdate
 
-from vagabond import hop_thu_don as D, hop_thu_khach as H, tin_giao_web as W, tin_tu_dong as TD, tin_xac_nhan_don as X, zalo
+from vagabond import hop_thu_don as D, hop_thu_khach as H, kenh_khach, tin_giao_web as W, tin_tu_dong as TD, tin_xac_nhan_don as X, zalo
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
@@ -104,3 +104,24 @@ def _():
 		la("ghi Chưa rõ", frappe.db.get_value(X.DT, mat[0], W.O_TT), W.TT_CHUA_RO)
 		bat(1)
 		la("bật lại chat vẫn không gửi thêm", TD._con_giao("dang_giao", mat[1], mat[3], "td:dg:" + mat[1]), False)
+
+
+@ca("1244 thật: khách web không dùng Zalo thì nhận link qua WhatsApp đúng một lần, ghi Đã gửi kèm lý do; WhatsApp cũng từ chối thì ghi Lỗi, không gọi lại")
+def _():
+	khoa = nen.ma_chu()
+	goi = []
+	gio = get_datetime("%s 08:30:00" % nowdate())
+	bo = [_bo(1, khoa), _bo(2, khoa)]
+
+	def wa(c, so, loai, gt):
+		goi.append((so, loai, gt["ma_theo_doi"]))
+		return (True, "") if len(goi) == 1 else (False, "Mẫu chưa duyệt")
+	with patch.object(W, "_mau", lambda: "700001"), patch.object(W, "_bay_gio", lambda: gio), \
+			patch.object(zalo, "gui_mau", lambda *a, **k: {"error": -118}), patch.object(kenh_khach, "gui_du_phong", wa), \
+			patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}):
+		la("một tin tới khách", khong_nem("quét đơn một", lambda: W.quet([bo[0][1]])), 1)
+		la("đơn hai không tới", khong_nem("quét đơn hai", lambda: W.quet([bo[1][1]])), 0)
+		la("quét lại không gửi thêm", (W.quet([v for _w, v in bo]), len(goi)), (0, 2))
+	la("đúng số, đúng link từng đơn", goi, [("84900001141", "dang_giao", frappe.db.get_value("Van Don", v, "ma_theo_doi")) for _w, v in bo])
+	la("trạng thái", [frappe.db.get_value(X.DT, w, W.O_TT) for w, _v in bo], ["Da gui", "Loi"])
+	dung("ghi rõ kênh", "WhatsApp" in frappe.db.get_value(X.DT, bo[0][0], W.O_LOI))

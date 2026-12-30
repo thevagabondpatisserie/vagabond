@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1244
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Mới: Khách đặt web không dùng Zalo thì tin link theo dõi giao hàng tự gửi qua WhatsApp. Chạy sau khi Meta duyệt mẫu tin. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 

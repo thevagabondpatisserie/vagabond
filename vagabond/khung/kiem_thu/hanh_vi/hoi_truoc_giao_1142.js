@@ -48,4 +48,13 @@ function ok(m) { return function () { return Promise.resolve({ ok: true, json: f
   nut('nguoi'); assert(man.indexOf('id="xnSdt"') >= 0, 'thiếu ô số');
   nut('quay'); assert(man.indexOf('id="xnSdt"') < 0, 'không quay lại');
   tra = ok(moi); nhip(); assert.strictEqual(goi.length, 4, 'nhịp làm mới không chạy lại');
+  await cho();
+  // v1244: BE đặt ngoài app nên không có link bản đồ; trang không được bảo khách bấm một nút không có.
+  for (var link of ['', 'https://hang-xe.example/thu']) {
+    var xe = JSON.parse(JSON.stringify(moi)); xe.the = { loai: 'hang_xe', hang: 'BE', link: link };
+    tra = ok(xe); nhip(); await cho();
+    assert(man.indexOf('Tài xế BE') >= 0, 'không vẽ thẻ hãng xe');
+    assert.strictEqual(/Bấm nút dưới/.test(man), !!link, 'câu bấm nút sai khi link là "' + link + '"');
+    assert.strictEqual(man.indexOf('Xem tài xế BE') >= 0, !!link, 'nút xem tài xế sai khi link là "' + link + '"');
+  }
 })().catch(function (e) { console.error(e.stack); process.exit(1); });

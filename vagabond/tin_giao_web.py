@@ -13,6 +13,7 @@ Luật:
   - Chỉ gửi số NGƯỜI ĐẶT. Bánh tặng thì người nhận không biết trước.
   - Một đơn một tin, trạng thái ghi trên Vagabond Don Web (`vgb_zgh`). "Đang gửi" ghi trước khi gọi Zalo; lượt chết
     giữa chừng thì KHÔNG gửi lại vì không biết Zalo đã gửi chưa.
+  - Zalo từ chối riêng số đó (không dùng Zalo, chặn tin) thì gửi mẫu WhatsApp `vgb_dang_giao` (anh Việt 30/12/2026).
   - Đơn web lên từ form trong khung chat thì tin trong chat đi trước, khỏi tốn phí. Chỉ bỏ Zalo khi tin chat ĐÃ tới khách
     (hay không rõ đã tới chưa); tin chat đang chờ thì đợi nhịp sau; tin chat tắt, bị chặn hay hỏng thì đi Zalo (Codex
     #1134). Hai đường cùng khoá Vận đơn rồi nhìn dấu của nhau nên không gửi trùng.
@@ -22,7 +23,7 @@ import json
 
 from vagabond import tin_tu_dong_thuan as T
 from vagabond.thanh_toan_web_thuan import CHO_XN
-from vagabond.tin_xac_nhan_don import DT, TT, TT_BO, TT_DANG, TT_GUI, TT_LOI, cat, treo, trong_gio
+from vagabond.tin_xac_nhan_don import DT, TT, TT_BO, TT_DANG, TT_GUI, TT_LOI, cat, nen_du_phong, treo, trong_gio
 
 O_MAU = "zns_template_giao_web"
 TT_CHUA_RO = "Chua ro"  # đã gọi Zalo mà không biết tin tới khách chưa: không đường nào được gửi thêm
@@ -148,7 +149,7 @@ def gui(ten, ten_vd, mau, tham_so):
 	commit rồi mới gọi Zalo: hai lượt cùng lúc không gửi hai tin, Sales vừa huỷ hay rút phân công thì không gửi."""
 	import frappe
 
-	from vagabond import theo_doi_giao, zalo, zalo_kich_ban
+	from vagabond import kenh_khach, theo_doi_giao, whatsapp, zalo, zalo_kich_ban
 	from vagabond.lib import cfg, sdt84
 
 	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
@@ -176,7 +177,8 @@ def gui(ten, ten_vd, mau, tham_so):
 	if not so:
 		_xong(ten, TT_BO, "Đơn không có số điện thoại hợp lệ.")
 		return "bo"
-	data, thieu = zalo_kich_ban.du_lieu_mau(gia_tri(d, v, theo_doi_giao.link_cua(v)), tham_so)
+	gt = gia_tri(d, v, theo_doi_giao.link_cua(v))
+	data, thieu = zalo_kich_ban.du_lieu_mau(gt, tham_so)
 	if thieu:
 		_xong(ten, TT_LOI, "Mẫu Zalo đòi ô hệ thống không có: %s. Kiểm lại mã mẫu ở Cài đặt." % ", ".join(thieu))
 		return "loi"
@@ -193,6 +195,19 @@ def gui(ten, ten_vd, mau, tham_so):
 	if ma == 0:
 		_xong(ten, TT_GUI)
 		return "da_gui"
+	if nen_du_phong(ma, zalo_kich_ban.LOI_DUNG_LUOT):
+		# Zalo từ chối RIÊNG số này (không dùng Zalo, chặn tin): chắc chắn khách chưa nhận, gửi mẫu WhatsApp.
+		try:
+			ok, loi_wa = kenh_khach.gui_du_phong(cfg(), so, "dang_giao", gt)
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(title="Tin WhatsApp đang giao: gửi %s" % ten, message=frappe.get_traceback())
+			ok, loi_wa = False, whatsapp.LOI_MANG
+		if ok:
+			_xong(ten, TT_GUI, "Zalo không gửi được (%s), đã gửi qua WhatsApp." % cat(cau, 200))
+			return "da_gui"
+		_xong(ten, TT_CHUA_RO if loi_wa == whatsapp.LOI_MANG else TT_LOI, "%s. WhatsApp: %s" % (cau, loi_wa))
+		return "loi"
 	ca_luot = ma in zalo_kich_ban.LOI_DUNG_LUOT
 	# Zalo TRẢ LỜI là chưa gửi vì lỗi chung (hết hạn mức, hết ví, mẫu lệch): để trống cho nhịp sau gửi lại, vẫn ghi lý do.
 	# Mã -1 (mất mạng, phản hồi không đọc được) thì không biết đã gửi chưa nên ghi Chưa rõ.

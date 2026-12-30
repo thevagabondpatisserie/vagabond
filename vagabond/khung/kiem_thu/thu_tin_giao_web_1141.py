@@ -23,10 +23,11 @@ def _kho_web(don=None, vd=None, tin=None):
 	return k
 
 
-def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1):
-	"""Chạy nhịp quét `lan` lần. giua: sửa kho giữa lúc quét đọc danh sách và lúc gửi khoá đơn. Trả (số gửi, các tin)."""
+def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1, wa=None):
+	"""Chạy nhịp quét `lan` lần. giua: sửa kho giữa lúc quét đọc danh sách và lúc gửi khoá đơn. Trả (số gửi, các tin).
+	wa: thay kenh_khach.gui_du_phong, mặc định WhatsApp từ chối."""
 	import vagabond.lib as lib
-	from vagabond import tin_giao_web as t, zalo
+	from vagabond import kenh_khach, tin_giao_web as t, zalo
 
 	goi = []
 
@@ -41,7 +42,8 @@ def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1):
 			giua(k)
 		return info or {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}
 	with MoiTd(k), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: mau}), \
-			um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau):
+			um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau), \
+			um.patch.object(kenh_khach, "gui_du_phong", wa or (lambda *a: (False, "Mẫu chưa duyệt"))):
 		return sum(t.quet() for _ in range(lan)), goi
 
 
@@ -211,3 +213,49 @@ def _mat_phan_hoi():
 		la(ten + ": lưới chat", _quet(k)[0], int(con))
 		with MoiTd(k):
 			la(ten + ": ngay trước lúc gửi", td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), con)
+
+
+@ca("v1244 Zalo từ chối riêng số khách thì gửi link qua WhatsApp đúng một lần; lỗi cả lượt hay Zalo mất phản hồi thì không; WhatsApp từ chối ghi Lỗi, đứt mạng ghi Chưa rõ")
+def _whatsapp():
+	from vagabond import whatsapp
+
+	def thu(tra, kq):
+		goi = []
+
+		def wa(c, so, loai, gt):
+			goi.append((so, loai, gt, k.bang["Vagabond Don Web"]["DW-1"]["vgb_zgh"]))
+			if isinstance(kq, Exception):
+				raise kq
+			return kq
+		k = _kho_web()
+		n, z = _chay(k, tra=tra, lan=3, wa=wa)
+		return n, len(z), goi, k.bang["Vagabond Don Web"]["DW-1"], k
+	n, z, goi, d, k = thu({"error": -118, "message": "Zalo account not existed"}, (True, ""))
+	la("một tin WhatsApp, Đã gửi", (n, z, len(goi), d["vgb_zgh"]), (1, 1, 1, "Da gui"))
+	so, loai, gt, luc_goi = goi[0]
+	la("số người đặt, đúng loại, còn ghi Đang gửi", (so, loai, luc_goi), ("84900000001", "dang_giao", "Dang gui"))
+	la("ô điền", (gt["ten_khach"], gt["ma_don"], gt["khung_gio"], gt["ma_theo_doi"]),
+		("Khách Đặt Giả", "90001", "9h - 11h, 22/12/2026", k.bang["Van Don"]["VD-9"]["ma_theo_doi"]))
+	dung("ghi rõ đi WhatsApp", "đã gửi qua WhatsApp" in d["vgb_zgh_loi"])
+	n, z, goi, d, _k = thu({"error": -118}, (False, "Mẫu chưa duyệt"))
+	la("WhatsApp từ chối: Lỗi, không thử lại", (n, z, len(goi), d["vgb_zgh"], "WhatsApp: Mẫu chưa duyệt" in d["vgb_zgh_loi"]), (0, 1, 1, "Loi", True))
+	for ten, kq in (("đứt mạng", (False, whatsapp.LOI_MANG)), ("nổ giữa chừng", RuntimeError("giả lập"))):
+		n, z, goi, d, _k = thu({"error": -118}, kq)
+		la("WhatsApp " + ten + ": Chưa rõ, không thử lại", (n, z, len(goi), d["vgb_zgh"]), (0, 1, 1, "Chua ro"))
+	for ten, tra in (("hết hạn mức", {"error": -147}), ("Zalo mất phản hồi", {"error": -1}), ("nổ lúc gọi Zalo", RuntimeError("giả lập")), ("Zalo đã gửi", {"error": 0})):
+		la(ten + ": không gọi WhatsApp", thu(tra, (True, ""))[2], [])
+
+
+@ca("v1244 mẫu WhatsApp đang giao: ba ô chữ, nút mang mã theo dõi, không có giá; thiếu mã theo dõi thì không gửi; đứt mạng trả đúng câu LOI_MANG")
+def _mau_wa():
+	from vagabond import kenh_khach as kk, whatsapp as w
+
+	gt = {"ten_khach": "Khách Giả", "ma_don": "90001", "khung_gio": "9h - 11h, 22/12/2026", "ma_theo_doi": "k7m2xq9pab"}
+	ten, comp = kk.tham_so_wa("dang_giao", gt)
+	la("mẫu và ô", (ten, [p["text"] for p in comp[0]["parameters"]]), ("vgb_dang_giao", ["Khách Giả", "90001", "9h - 11h, 22/12/2026"]))
+	la("nút", (comp[1]["sub_type"], comp[1]["parameters"][0]["text"]), ("url", "k7m2xq9pab"))
+	la("thiếu mã", kk.tham_so_wa("dang_giao", dict(gt, ma_theo_doi=""))[0], "")
+	hong = um.Mock()
+	hong.request.side_effect = OSError("giả lập đứt mạng")
+	with um.patch.object(w, "requests", hong), um.patch.object(w, "frappe", um.Mock(flags={})), um.patch.object(w, "key", lambda c, o: "x"):
+		la("đứt mạng", w.gui_mau({"wa_phone_id": "123456789012345"}, "84900000001", "vgb_dang_giao", None, components=comp), (False, w.LOI_MANG))

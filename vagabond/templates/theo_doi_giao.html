@@ -172,7 +172,7 @@ function ve(d) {
       '<div class="sp"><div class="t"><div>Ảnh chụp giao hàng thành công</div><div>' + e(t.phu) + '</div></div></div></div>';
   } else if (t && t.loai === "hang_xe") {
     h += '<div class="the"><div class="sp"><div class="av">' + e(t.hang.slice(0, 1)) + '</div><div class="t"><div>Tài xế ' + e(t.hang) + '</div>' +
-      '<div>Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.</div></div></div></div>';
+      '<div>' + (t.link ? 'Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.' : 'Tài xế đang mang bánh tới địa chỉ nhận.') + '</div></div></div></div>';
   } else if (t && t.loai === "nguoi") {
     h += '<div class="the">';
     if (t.ban_do) {
