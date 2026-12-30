@@ -41,10 +41,19 @@ class HoaDonHangTang(SalesInvoice):
 			# đủ điều kiện trừ kho ngay trong lượt ghi sổ này (cờ nằm trong bộ
 			# nhớ); reload về bản nháp trong DB là mất cờ và chặn bán.
 			from vagabond.hach_toan_kho import co_the_lui
+			from vagabond.loi_csdl import chet_giao_dich
 			lui = co_the_lui(self, loi)
-			frappe.db.rollback(save_point=moc)
-			for bo, cu in hang_doi:
-				bo._functions = cu
+			try:
+				frappe.db.rollback(save_point=moc)
+			except Exception:
+				# Deadlock thì MariaDB đã lùi cả giao dịch, điểm lưu mất theo (lỗi 1305). Ném lại đúng lỗi khoá,
+				# không để câu "SAVEPOINT does not exist" che mất, thì nơi gọi mới biết đường dừng hay thử lại.
+				if chet_giao_dich(loi):
+					raise loi
+				raise
+			finally:
+				for bo, cu in hang_doi:
+					bo._functions = cu
 			self.reload()
 			# v542: bán trừ kho mà lõi báo lỗi kho (lô, tồn tương lai...) thì
 			# ghi sổ lại MỘT lần không trừ kho, đánh dấu cho kế toán. Không
