@@ -95,12 +95,12 @@ def _so_ngay_cai():
 def _ke_hoach_xin(cac_ma, bo_qua_don=None):
 	"""{(mã, kho): số chưa lên đơn} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt.
 
-	Đọc đúng các dòng đang chờ ở Gom, để phần đã nằm trong đơn nháp, dòng gộp hay đã từ chối được trừ như ở đó (Codex PR 1275)."""
+	Đọc các dòng đang chờ cùng nguồn với Gom, để phần đã nằm trong đơn nháp, dòng gộp, đơn lập tay hay đã từ chối đều được trừ (Codex PR 1275)."""
 	from vagabond import gom_mua
 	from vagabond.kho_san_xuat import KHO_GOC
 
 	tu, ra = getdate(add_days(nowdate(), -tt.SO_NGAY_NGHI)), {}
-	for d in gom_mua.dong_cho_gom(sorted(cac_ma), bo_qua_don=bo_qua_don or ""):
+	for d in gom_mua.dong_con_thieu(sorted(cac_ma), bo_qua_don=bo_qua_don or ""):
 		if (d.get("bo_phan") or "") == tt.BO_PHAN_KE_HOACH and getdate(d["tao"]) >= tu:
 			k = (d["ma"], d.get("kho") or KHO_GOC)
 			ra[k] = ra.get(k, 0) + flt(d["xin"])

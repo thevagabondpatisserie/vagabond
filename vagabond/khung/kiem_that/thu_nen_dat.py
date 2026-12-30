@@ -162,7 +162,13 @@ def _deu():
 
 		dong = frappe.db.get_value("Material Request Item", {"parent": ten}, "name")
 		can = (may["sl"] + 5000) * may["he_so"]
-		frappe.db.set_value("Material Request Item", dong, {"nguoi_duyet_dong": "Administrator", "sl_duyet": may["sl"] + 5000, "duyet_luc": now_datetime()})
+		for duyet in ({}, {"nguoi_duyet_dong": "Administrator", "sl_duyet": may["sl"] + 5000, "duyet_luc": now_datetime()}):
+			if duyet:
+				frappe.db.set_value("Material Request Item", dong, duyet)
+			po = don(can - 4000, 0)
+			la("đơn nháp lập tay lo được một phần, phiếu %s duyệt" % ("đã" if duyet else "chưa"),
+				(tinh()["nen"], tinh(bo_qua_don=po.name)["nen"]), (4000.0, can))
+			frappe.db.set_value("Purchase Order", po.name, "vgb_huy", 1)
 		po = don(can - 4000, 0, dong)
 		la("đơn nháp giữ một phần kế hoạch thì chỉ còn thiếu phần kia; xác nhận chính đơn đó thì tính đủ",
 			(tinh()["nen"], tinh(bo_qua_don=po.name)["nen"]), (4000.0, can))

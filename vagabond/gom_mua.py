@@ -314,30 +314,38 @@ def _gan_con_lai(dong, bo_qua_don=""):
 	return [r for r in dong if r["xin"] > 0]
 
 
-def bo_da_dat_tay(dong, don_tay):
-	"""Bỏ dòng đã duyệt mà đơn mua lập tay (không nối phiếu xin) đã lo đủ. THUẦN.
+def chia_don_tay(dong, don_tay):
+	"""{tên dòng: phần còn thiếu} sau khi trừ đơn mua lập tay (không nối phiếu xin). THUẦN.
 
-	Đơn tay chỉ tính khi cùng món, cùng kho, lập sau lúc duyệt; mỗi đơn chỉ trừ một lần, dòng
-	duyệt trước trừ trước. Không đủ cho cả dòng thì vẫn hiện, để người chốt nhìn và quyết.
+	Đơn tay chỉ tính khi cùng món, cùng kho, lập sau lúc duyệt (dòng chưa duyệt thì sau lúc xin); mỗi đơn
+	chỉ trừ một lần. Dòng được lo đủ trừ trước, dòng duyệt trước trừ trước; phần đơn còn lại mới trừ vào dòng lo được một phần.
 	dong: `xin` là phần còn lại theo đơn vị kho. don_tay: [{ma, kho, luc, sl theo đơn vị kho}]."""
 	con = [dict(d, sl=flt(d.get("sl"))) for d in sorted(don_tay or [], key=lambda d: str(d["luc"]))]
-	bo = set()
-	for r in sorted(dong or [], key=lambda r: (str(r.get("duyet_luc")), r["ten"])):
-		can = flt(r["xin"])
-		hop = [d for d in con if d["ma"] == r["ma"] and (d.get("kho") or "") == (r.get("kho") or "")
-			and str(d["luc"]) >= str(r.get("duyet_luc"))]
-		if sum(d["sl"] for d in hop) < can - EPS:
-			continue
-		bo.add(r["ten"])
-		for d in hop:
-			lay = min(d["sl"], can)
-			d["sl"] -= lay
-			can -= lay
-	return [r for r in dong or [] if r["ten"] not in bo]
+	thieu = {r["ten"]: flt(r["xin"]) for r in dong or []}
+	moc = lambda r: str(r.get("duyet_luc") or r.get("tao"))  # noqa: E731
+	xep = sorted(dong or [], key=lambda r: (not r.get("duyet_luc"), moc(r), r["ten"]))
+	for ca_dong in (True, False):
+		for r in xep:
+			can = thieu[r["ten"]]
+			hop = [d for d in con if d["ma"] == r["ma"] and (d.get("kho") or "") == (r.get("kho") or "") and str(d["luc"]) >= moc(r)]
+			if can <= EPS or (ca_dong and sum(d["sl"] for d in hop) < can - EPS):
+				continue
+			for d in hop:
+				lay = min(d["sl"], can)
+				d["sl"] -= lay
+				can -= lay
+			thieu[r["ten"]] = can if can > EPS else 0.0
+	return thieu
 
 
-def _da_duyet_chua_dat(ma_hang=None, bo_qua_don=""):
-	"""Dòng đã có người duyệt, còn phần chưa nằm trong đơn mua nào (kể cả đơn nháp). Mua nhiều đợt thì phần sau vẫn hiện."""
+def bo_da_dat_tay(dong, don_tay):
+	"""Bỏ dòng đã duyệt mà đơn mua lập tay đã lo đủ. Không đủ cho cả dòng thì vẫn hiện nguyên, để người chốt nhìn và quyết. THUẦN."""
+	thieu = chia_don_tay(dong, don_tay)
+	return [r for r in dong or [] if thieu[r["ten"]] > 0]
+
+
+def _dong_da_duyet(ma_hang=None, bo_qua_don=""):
+	"""Dòng đã có người duyệt, còn phần chưa nằm trong đơn mua nối với nó (kể cả đơn nháp). Mua nhiều đợt thì phần sau vẫn hiện."""
 	tu = add_days(nowdate(), -SO_NGAY_DA_DUYET)
 	ts = {"tu": tu}
 	if ma_hang:
@@ -346,18 +354,27 @@ def _da_duyet_chua_dat(ma_hang=None, bo_qua_don=""):
 			and coalesce(mri.nguoi_duyet_dong, '') != '' and mri.duyet_luc >= %(tu)s
 			and mri.sl_duyet > 0""" +
 		(" and mri.item_code in %(ma)s" if ma_hang else "") + _XEP_DONG, ts, as_dict=True)
-	dong = _gan_con_lai(dong, bo_qua_don)
-	if not dong:
+	return _gan_con_lai(dong, bo_qua_don)
+
+
+def _don_tay(cac_ma, bo_qua_don=""):
+	"""Đơn mua lập tay còn hiệu lực của các món này, trong cùng khoảng ngày với dòng đã duyệt."""
+	if not cac_ma:
 		return []
 	from vagabond.don_mua_cho import sql_sl_da_lo
 
-	tay = frappe.db.sql("""select poi.item_code as ma, poi.warehouse as kho, po.creation as luc,
+	return frappe.db.sql("""select poi.item_code as ma, poi.warehouse as kho, po.creation as luc,
 			""" + sql_sl_da_lo() + """ * poi.conversion_factor as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
 			and coalesce(poi.vgb_gop_phieu, '') = ''
-			and po.name != %(bo)s and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"bo": bo_qua_don or "", "tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
-	return bo_da_dat_tay(dong, tay)
+			and po.name != %(bo)s and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"bo": bo_qua_don or "", "tu": add_days(nowdate(), -SO_NGAY_DA_DUYET), "ma": tuple(cac_ma)}, as_dict=True)
+
+
+def _da_duyet_chua_dat(ma_hang=None, bo_qua_don=""):
+	"""Dòng đã duyệt mà chưa đơn mua nào lo đủ, kể cả đơn lập tay."""
+	dong = _dong_da_duyet(ma_hang, bo_qua_don)
+	return bo_da_dat_tay(dong, _don_tay({r["ma"] for r in dong}, bo_qua_don))
 
 
 # Lượng quyết định còn hay hết, không phải trạng thái phiếu: phiếu đặt một phần mà hàng đã về thì
@@ -375,16 +392,26 @@ _COT_DONG = """
 _XEP_DONG = " order by mri.schedule_date asc, mri.parent asc, mri.idx asc"
 
 
-def dong_cho_gom(ma_hang=None, bo_qua_don=""):
-	"""Dòng yêu cầu mua đã gửi, còn phần chưa lên đơn mua. Số quy về đơn vị kho. bo_qua_don: không tính phần nằm trong đơn này."""
+def _dong_chua_duyet(ma_hang=None, bo_qua_don=""):
 	dk, ts = "", {}
 	if ma_hang:
 		dk = " and mri.item_code in %(ma)s"
 		ts["ma"] = tuple(ma_hang)
-	rows = _gan_con_lai(frappe.db.sql(_COT_DONG + """
+	return _gan_con_lai(frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') = ''
 			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True), bo_qua_don)
-	return xep_dong(rows + _da_duyet_chua_dat(ma_hang, bo_qua_don))
+
+
+def dong_cho_gom(ma_hang=None, bo_qua_don=""):
+	"""Dòng yêu cầu mua đã gửi, còn phần chưa lên đơn mua. Số quy về đơn vị kho. bo_qua_don: không tính phần nằm trong đơn này."""
+	return xep_dong(_dong_chua_duyet(ma_hang, bo_qua_don) + _da_duyet_chua_dat(ma_hang, bo_qua_don))
+
+
+def dong_con_thieu(ma_hang, bo_qua_don=""):
+	"""Như dong_cho_gom nhưng `xin` là phần THẬT còn thiếu: đã trừ cả đơn lập tay mới lo được một phần, cả dòng chưa duyệt."""
+	dong = _dong_chua_duyet(ma_hang, bo_qua_don) + _dong_da_duyet(ma_hang, bo_qua_don)
+	thieu = chia_don_tay(dong, _don_tay({r["ma"] for r in dong}, bo_qua_don))
+	return [dict(r, xin=thieu[r["ten"]]) for r in dong if thieu[r["ten"]] > 0]
 
 
 def _ncc_cua(cac_ma):

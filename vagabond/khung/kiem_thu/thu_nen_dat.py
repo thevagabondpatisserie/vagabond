@@ -338,6 +338,27 @@ def _ca_ke_hoach_doc():
 
 	goi, d = [], {"ma": "BOT", "kho": "A", "xin": 40, "bo_phan": tt.BO_PHAN_KE_HOACH, "tao": "2026-12-20 08:00:00"}
 	ds = [d, dict(d, xin=5), dict(d, kho="B", xin=7), dict(d, xin=900, bo_phan="Bếp"), dict(d, xin=900, tao="2026-12-01 08:00:00")]
-	with um.patch.object(gom_mua, "dong_cho_gom", lambda ma, bo_qua_don="": goi.append(bo_qua_don) or ds), um.patch.object(nu, "nowdate", lambda: "2026-12-20"):
+	with um.patch.object(gom_mua, "dong_con_thieu", lambda ma, bo_qua_don="": goi.append(bo_qua_don) or ds), um.patch.object(nu, "nowdate", lambda: "2026-12-20"):
 		la("cộng theo kho", nu._ke_hoach_xin(["BOT"], "DM-1"), {("BOT", "A"): 45.0, ("BOT", "B"): 7.0})
 	la("đơn đang xác nhận được bỏ qua", goi, ["DM-1"])
+
+
+@ca("nên đặt: đơn lập tay lo được một phần thì chỉ còn thiếu phần kia, một đơn không trừ hai lần (góp ý PR 1275)")
+def _ca_don_tay_mot_phan():
+	from vagabond import gom_mua as gm
+
+	def dg(ten, xin, duyet="2026-12-20 08:00:00", **k):
+		return dict({"ten": ten, "ma": "BOT", "kho": "A", "xin": xin, "tao": "2026-12-19 08:00:00", "duyet_luc": duyet}, **k)
+
+	def po(sl, luc="2026-12-20 09:00:00", kho="A"):
+		return {"ma": "BOT", "kho": kho, "luc": luc, "sl": sl}
+
+	la("cần 100, đơn tay 60", gm.chia_don_tay([dg("a", 100)], [po(60)]), {"a": 40.0})
+	la("kho khác, lập trước lúc duyệt", [gm.chia_don_tay([dg("a", 100)], [x])["a"] for x in (po(60, kho="B"), po(60, "2026-12-20 07:00:00"))], [100.0] * 2)
+	la("chưa duyệt thì tính từ lúc xin", gm.chia_don_tay([dg("a", 100, None)], [po(60, "2026-12-19 09:00:00"), po(9, "2026-12-18 09:00:00")]), {"a": 40.0})
+	la("dòng được lo đủ trừ trước, phần dư mới trừ dòng kia", gm.chia_don_tay([dg("a", 100), dg("b", 20)], [po(60)]), {"a": 60.0, "b": 0.0})
+	with um.patch.object(gm, "_dong_chua_duyet", lambda *a: [dg("b", 20, None)]), um.patch.object(gm, "_dong_da_duyet", lambda *a: [dg("a", 100)]), \
+			um.patch.object(gm, "_don_tay", lambda ma, bo="": [] if bo == "DM-1" else [po(60)]):
+		la("phần thật còn thiếu", {d["ten"]: d["xin"] for d in gm.dong_con_thieu(["BOT"])}, {"a": 60.0})
+		la("bỏ qua chính đơn tay đó", {d["ten"]: d["xin"] for d in gm.dong_con_thieu(["BOT"], "DM-1")}, {"a": 100.0, "b": 20.0})
+		la("Gom vẫn hiện nguyên dòng chưa đủ", [d["xin"] for d in gm._da_duyet_chua_dat(["BOT"])], [100])
