@@ -40,6 +40,14 @@ def report(errors, warnings):
     print("KẾT QUẢ: " + ("DỪNG" if errors else "PASS"))
 
 
+def mau_loi(repo, tep=None):
+    """In các mẫu lỗi đã gặp áp cho phần sắp sửa (#1120). Chỉ nhắc, không đổi kết quả preflight."""
+    lenh = repo / "cong_cu/mau_loi.py"
+    if lenh.exists():
+        sys.stdout.flush()
+        subprocess.run([sys.executable, str(lenh)] + (["--tep", ",".join(tep)] if tep else []), cwd=repo, check=False)
+
+
 def preflight(repo, fetch=True):
     errors, warnings = [], []
     code, _ = git(repo, "rev-parse", "--is-inside-work-tree")
@@ -76,6 +84,8 @@ def preflight(repo, fetch=True):
     except RuntimeError as error:
         errors.append(str(error))
     report(errors, warnings)
+    if not errors:
+        mau_loi(repo)
     return 1 if errors else 0
 
 
@@ -99,6 +109,7 @@ def claim(repo, task, owner, branch, scopes):
                           "claimed_at": datetime.now(timezone.utc).isoformat()})
     save_locks(repo, data)
     print(f"Đã claim {task} cho {owner}. Cập nhật cùng thông tin vào GitHub Issue.")
+    mau_loi(repo, scopes)
     return 0
 
 
