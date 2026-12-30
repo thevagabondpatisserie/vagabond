@@ -1586,8 +1586,8 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 
 **Lưu ý**
 - Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại, ghi số lần tái phát.
-- "Mục máy chưa tự kiểm": không phải đang hỏng.
-- Dòng "lỗi kỹ thuật máy đang theo dõi, không cần ai làm gì": bấm để xem. Kỹ thuật xử lý: chỉ kỹ thuật sửa được. Chưa lặp lại: từ lúc cập nhật app chưa thấy lại.
+- Mục máy chưa tự kiểm: không phải hỏng.
+- Dòng "lỗi kỹ thuật máy đang theo dõi, không cần ai làm gì": bấm để xem. Kỹ thuật xử lý: chỉ kỹ thuật sửa được. Chưa lặp lại: hết từ lúc cập nhật app.
 - Lỗi ảnh hưởng bán hàng, tiền luôn hiện ở ngoài.
 - Chuyện vô hại chỉ hiện khi từ 30 lần một ngày.
 - Tin chưa có nhóm Zalo: thẻ nêu tên tin. Mở Cài đặt lõi và API, mục Nhóm nhận tin, chọn nhóm.
