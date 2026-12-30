@@ -2041,7 +2041,7 @@ function kkRowHtml(r, i, live) {
     (live ? '<button data-a="' + i + '">+</button>' : '') +
     '</div><div class="uml">' + h(r.dvt) + '</div></div></div></div>' +
     (kk.baoBi ? '<div class="qw"><div style="flex:1;min-width:0"><div class="lb" style="font-size:13px">Đang đựng bánh chưa bán <span style="font-weight:400">(không cộng vào số trên)</span></div><div class="qr"><div class="stp">' +
-      '<input type="text" data-oso="1" inputmode="decimal" step="any" data-kktb="' + i + '" value="' + (r.vgb_tren_banh || '') + '" placeholder="0" aria-label="Đang đựng bánh chưa bán"' + (live ? '' : ' readonly') + '></div><div class="uml">' + h(r.dvt) + '</div></div></div></div>' : '') +
+      '<input type="text" data-oso="1" inputmode="decimal" step="any" data-kktb="' + i + '" value="' + (r.vgb_tren_banh || '') + '" placeholder="0" style="border-radius:inherit" aria-label="Đang đựng bánh chưa bán"' + (live ? '' : ' readonly') + '></div><div class="uml">' + h(r.dvt) + '</div></div></div></div>' : '') +
     '<div id="kkp' + i + '">' + kkPackHtml(r, i, live) + '</div>' +
     (it.has_batch_no ? '<div class="hw"><div class="hl">Hạn sử dụng lô đang tồn <b class="hbd">nếu có</b></div>' +
       '<input type="date" class="hin' + (r.han_su_dung ? ' ed' : '') + '" data-h="' + i + '" value="' + h(r.han_su_dung) + '"' + (live ? '' : ' disabled') + '>' +
@@ -2050,7 +2050,7 @@ function kkRowHtml(r, i, live) {
       '</div>' : '') +
     '<div id="kkw' + i + '">' + kkLechHtml(r) + '</div>' +
     (live ? '<div class="tw"><div class="lb" data-note="' + i + '" style="color:#0B7C93;font-weight:600;cursor:pointer">' +
-      (r.ghi_chu ? '✎ Ghi chú: ' + h(r.ghi_chu) : '✎ Thêm ghi chú (hàng hỏng, hàng gửi, đang mượn...)') + '</div></div>'
+      (r.ghi_chu ? '✎ Ghi chú: ' + h(r.ghi_chu) : '✎ Thêm ghi chú (hỏng, gửi, mượn...)') + '</div></div>'
       : (r.ghi_chu ? '<div class="tw"><div class="lb">Ghi chú: ' + h(r.ghi_chu) + '</div></div>' : '')) +
     '</div>';
 }

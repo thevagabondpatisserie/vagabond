@@ -224,11 +224,13 @@ async function nenDat() {
     'vagabond.bao_bi.xem': { ma: 'H3', ten: 'Hộp giả Noel', v: { phan: '', bo: '', so: 0, giu: '', dong: '', ngay: 0, it_nhat: 0, banh: 'CU9' }, ten_banh: { CU9: 'Bánh mùa cũ' }, tu: '', cai: ds.bao_bi.cai }, 'vagabond.bao_bi.luu': { ok: 1 } });
   await a.chay('scrGomMua()'); await nghi();
   const chip = m => a.tim('[data-gmchips="' + m + '"]').innerHTML, khoi = m => a.tim('[data-gmnenk="' + m + '"]').innerHTML;
-  assert(/Nên đặt 20/.test(chip('H1')) && /Nên đặt 0/.test(chip('H2')) && /Chưa khai bánh/.test(chip('H3')) && !/Nên đặt/.test(chip('BOT')), 'chip số nên đặt');
-  assert(/Đang mua nhiều hơn số cần/.test(khoi('H1')) && a.tim('[data-gmnen="H1"]'), 'vượt thì nói vì sao và có nút lấy số');
+  assert(/Nên đặt 20/.test(khoi('H1')) && /Chưa khai bánh/.test(khoi('H3')) && !a.tim('[data-gmnenk="BOT"]'), 'khối số nên đặt');
+  assert(!/Kho tổng/.test(chip('H1')) && /Kho tổng/.test(chip('BOT')), 'có số nên đặt thì không nhắc riêng Kho tổng');
+  assert(!/class="st/.test(chip('BOT')) && /Cần 20\/01 · Kho tổng hết/.test(chip('BOT')) && !/VAT/.test(chip('BOT')) && /1 phiếu ▾/.test(a.tim('[data-gmmon="BOT"]').innerHTML), 'thông tin thường là một dòng chữ, không phải chip');
+  assert(/#fff6e5/.test(khoi('H1')) && a.tim('[data-gmnen="H1"]'), 'vượt thì nói vì sao và có nút lấy số');
   assert(/Chưa cần mua thêm/.test(khoi('H2')) && !a.tim('[data-gmnen="H2"]'), 'nên đặt 0 thì không có nút điền 0');
   await a.go('[data-gmsl="H1"]', '20');
-  assert(!/nhiều hơn/.test(khoi('H1')), 'gõ đúng số thì hết nhắc ngay');
+  assert(/Nên đặt 20/.test(khoi('H1')) && !/#fff6e5/.test(khoi('H1')), 'gõ đúng số thì hết nhắc ngay');
   await a.go('[data-gmsl="H1"]', '78'); await a.bam('[data-gmnen="H1"]');
   assert.strictEqual(a.tim('[data-gmsl="H1"]').value, '20', 'nút lấy số');
   await a.go('[data-gmsl="H1"]', '78');

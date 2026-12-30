@@ -564,7 +564,7 @@ async function scrDonMuaXem() {
 
   html += dsaKhoi(d) + '<div class="sec">Mặt hàng</div><div class="card" style="padding:6px 14px">' +
     d.mon.map(function (m) {
-      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
+      return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
         '<div style="flex:1;min-width:0">' + h(m.ten || m.ma) +
         ddhDong(m) + hdmDong(m) +
         nhkGiao({ giao: m.giao, dan: m.dan }) +
@@ -572,9 +572,9 @@ async function scrDonMuaXem() {
         '<div style="color:#5a6070;font-size:13px">đặt ' + h(kl(m.sl, m.dvt)) +
         ' · đã nhận ' + h(kl(m.da_nhan, m.dvt)) +
         (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + h(kl(m.con_lai, m.dvt)) + '</b>' : '') +
-        ' · ' + money(m.gia) + ' đ</div>' + (m.nen_vi ? '<div style="color:#5a6070;font-size:13px;line-height:1.45">' + h(m.nen_vi) + '</div>' : '') + '</div>' +
+        ' · ' + money(m.gia) + ' đ</div></div>' +
         '<div style="text-align:right;flex:none"><b style="white-space:nowrap">' + money(m.tien) + '</b>' +
-        (d.khoa_sua === '' ? '<br><button type="button" data-sgdong="' + h(m.dong) + '" style="min-height:44px;min-width:44px;border:0;background:none;color:#0B7C93;font:inherit;font-size:13.5px;font-weight:700;padding:0">Sửa</button>' : '') + '</div></div>';
+        (d.khoa_sua === '' ? '<br><button type="button" data-sgdong="' + h(m.dong) + '" style="min-height:44px;min-width:44px;border:0;background:none;color:#0B7C93;font:inherit;font-size:13.5px;font-weight:700;padding:0">Sửa</button>' : '') + '</div>' + (m.nen_vi ? '<div style="flex:1 1 100%;color:#5a6070;font-size:13px;line-height:1.45">' + h(m.nen_vi) + '</div>' : '') + '</div>';
     }).join('') +
     (d.khoa_sua && d.con_nhan > 0.0001 && d.docstatus < 2 ? '<div style="font-size:13px;line-height:1.5;color:#5a6070;padding:8px 0">' + h(d.khoa_sua) + '</div>' : '') +
     '<div style="display:flex;justify-content:space-between;padding:9px 0;color:#5a6070"><span>Tiền hàng</span><span>' + money(d.tong_hang) + ' đ</span></div>' +
@@ -935,7 +935,7 @@ function bgmDoiThue(d) {
    hoặc null khi người đặt quay lại sửa số. Đọc số hỏng thì coi như không có gì phải hỏi. */
 function ndtCau(ds) {
   return ds.slice(0, 3).map(function (x) {
-    return '<div style="margin-bottom:8px"><b>' + h(x.ten) + '</b><br>Đang đặt <b>' + kl(x.dat, x.dvt) + '</b>, nên đặt <b>' + kl(x.nen, x.dvt) + '</b>. ' + h(x.giai) + '</div>';
+    return '<div style="margin-bottom:8px"><b>' + h(x.ten) + '</b><br>Đang đặt <b>' + num(x.dat) + '</b>, ' + (x.nen > 0 ? 'nên đặt <b>' + num(x.nen) + '</b>' : '<b>chưa cần mua thêm</b>') + '. ' + h(x.giai) + '</div>';
   }).join('') + (ds.length > 3 ? '<div>và ' + (ds.length - 3) + ' món nữa</div>' : '');
 }
 async function ndtHoi(gui) {

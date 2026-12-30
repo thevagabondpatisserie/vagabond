@@ -138,7 +138,7 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 **Các bước**
 1. Trang chủ, ô [[Thu mua]], bấm [[Gom yêu cầu mua]].
 2. Mỗi thẻ là một nhà cung cấp. Số mua điền sẵn bằng tổng số xin. Chip dưới tên món: ngày cần (đỏ là gấp), tồn Kho tổng, Đang chờ về, VAT.
-3. Bấm chip [[N phiếu xin]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
+3. Bấm [[N phiếu]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
 4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số lẻ gõ dấu phẩy (7,5). Số đã sửa máy tự lưu.
 5. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
 6. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường.
@@ -165,7 +165,7 @@ Từ khoá: tách đơn theo kho, kho nhận, chi nhánh, địa chỉ giao, gia
 Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản in ghi đúng kho và địa chỉ.
 
 **Cách làm**
-1. Ở Gom yêu cầu mua, thẻ nhà cung cấp có chip Giao 2 kho là sẽ ra hai đơn. Bấm chip [[N phiếu xin]] để xem phiếu nào giao về kho nào.
+1. Ở Gom yêu cầu mua, thẻ nhà cung cấp có chip Giao 2 kho là sẽ ra hai đơn. Bấm [[N phiếu]] để xem phiếu nào giao về kho nào.
 2. Bấm [[Chốt đơn N món]] rồi [[Chốt đơn]]. Màn mở danh sách Đơn mua hàng, mỗi đơn ghi Giao về kho nào.
 3. Gửi đủ từng đơn cho nhà cung cấp.
 
@@ -330,14 +330,14 @@ Từ khoá: hộp Panettone, hộp Tết, hộp Noel, cup giấy, in dư hộp, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua); Danh mục sản phẩm | [[Chọn bánh dùng hộp này]], [[Chốt đơn]] |
+| Thu mua, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua); Danh mục sản phẩm | [[Chọn bánh]], [[Chốt đơn]] |
 
 Hệ thống lấy số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho và hộp đang chờ về, ra số nên đặt.
 
 **Các bước**
-1. Khai một lần cho mỗi hộp, túi: ở Gom yêu cầu mua bấm [[Chọn bánh dùng hộp này]], hoặc ở Danh mục sản phẩm bấm [[Sửa thông tin mua]]. Chọn ở ô Dùng cho bánh rồi lưu. Cup đã nằm trong công thức bánh thì không cần khai.
-2. Mở Gom yêu cầu mua, xem chip Nên đặt dưới tên món. Chip đỏ là đang mua nhiều hơn số cần.
-3. Muốn mua đúng số nên đặt thì bấm nút Lấy số ngay dưới món.
+1. Khai một lần cho mỗi hộp, túi: ở Gom yêu cầu mua bấm [[Chọn bánh]], hoặc ở Danh mục sản phẩm bấm [[Sửa thông tin mua]]. Chọn ở ô Dùng cho bánh rồi lưu. Cup đã nằm trong công thức bánh thì không cần khai.
+2. Mở Gom yêu cầu mua, xem khung Nên đặt dưới từng món. Khung vàng là đang mua nhiều hơn số cần, khung xanh là vừa đủ.
+3. Muốn mua đúng số nên đặt thì bấm nút Lấy số trong khung đó.
 4. Bấm [[Chốt đơn]]. Còn món đặt nhiều hơn số cần thì chọn một lý do, đơn vẫn lập như thường.
 5. Xem lại: mở đơn ở màn Đơn mua hàng, đầu đơn ghi ai đặt nhiều hơn và lý do.
 
