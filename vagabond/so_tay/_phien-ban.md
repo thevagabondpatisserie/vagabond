@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1249
+- Đếm một món bánh trên bảng Kiểm bánh
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó để gõ số, không sổ ra cả danh sách. Có nút Đếm tiếp sang món chưa đếm kế tiếp. | Đếm một món bánh trên bảng Kiểm bánh
+Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong; bấm đổi ngày, đổi quầy hay nút khác ngay sau khi gõ thì số vẫn vào đúng chỗ. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Trang Kiểm bánh và trang Bán thành phẩm bánh ổ theo giao diện mới của app: số Còn to kèm phép tính, nút Đếm bánh ở đầu, lọc nhóm và trạng thái bấm mới sổ. Cách tính giữ nguyên. | Đếm một món bánh trên bảng Kiểm bánh
+Việc Sales / Quầy: Đếm lẻ một món thì bấm ô Kiểm tay của món đó. Đếm cả tủ thì bấm Đếm bánh như cũ. | Đếm một món bánh trên bảng Kiểm bánh
 
 ## v1248
 - Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
