@@ -999,6 +999,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tra_banh_1227,
 	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
 	thu_may_soan_sao_ke_1230,
+	# v1265 đối chiếu sổ phụ ngân hàng (anh Việt 30/12/2026).
+	thu_so_phu_1265,
 	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.
 	thu_mau_loi_1120,
 	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.

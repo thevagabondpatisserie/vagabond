@@ -780,7 +780,7 @@ CUA_NGO = {
 	"giao_viec.py": ["cua_toi"],
 	# Nhap tep sao ke ngan hang, them 21/08/2026. Bu nhung khoan SePay khong
 	# day ve. Ba duong deu chan bang _chan(): chi Ke toan, Thu mua, Giam doc.
-	"nhap_sao_ke.py": ["danh_sach_tai_khoan", "tai_len", "xem_truoc", "nap"],
+	"nhap_sao_ke.py": ["danh_sach_tai_khoan", "tai_len", "xem_truoc", "nap", "chot_so_du", "bang_so_du"],
 	# Thuong thao va dieu chinh hop dong, them 21/08/2026 (bai cua Loan Anh).
 	#
 	# `ban_chot_cua` CO Y khong nam trong danh sach: no la cong noi bo cho

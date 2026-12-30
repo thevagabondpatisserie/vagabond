@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1265
+- Nhập tệp sao kê ngân hàng
+- Số dư ngân hàng so với sổ cái
+Mới: Thả sổ phụ ngân hàng vào Nhập sao kê, máy so số dư và từng giao dịch với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch. | Nhập tệp sao kê ngân hàng
+Việc Kế toán: Đầu tháng tải sổ phụ từng tài khoản, thả vào Nhập sao kê, ghi dòng còn thiếu rồi bấm Chốt số dư. | Nhập tệp sao kê ngân hàng
+
 ## v1260
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Madeleine: gửi link trả thẻ cho đơn

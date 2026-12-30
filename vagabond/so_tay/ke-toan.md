@@ -1389,29 +1389,50 @@ Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, k
 - Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.
 
 ## Nhập tệp sao kê ngân hàng
-Từ khoá: nhập sao kê, sao kê ngân hàng, bank statement, import sao kê, thiếu giao dịch, nạp bù sao kê, Excel ngân hàng, CSV, SePay thiếu
+Từ khoá: nhập sao kê, sao kê ngân hàng, sổ phụ, đối chiếu sổ phụ, đối chiếu ngân hàng, số dư ngân hàng, chốt số dư, bank statement, bank reconciliation, import sao kê, thiếu giao dịch, nạp bù sao kê, CSV, SePay thiếu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán | Nhập sao kê (/nhap-sao-ke) | Ghi ... dòng vào sổ |
+| Kế toán | Nhập sao kê (/nhap-sao-ke) | Ghi ... dòng vào sổ, Chốt số dư ngày ... |
 
-Dùng khi SePay sót giao dịch, nạp bù từ tệp ngân hàng gửi.
+Mỗi tháng thả sổ phụ của từng tài khoản vào đây. Máy so số dư đầu kỳ, cuối kỳ và từng giao dịch với SePay và sổ cái, chỉ đúng khoản thiếu hay lệch.
 
 **Các bước**
-1. Mục 1. Chọn tài khoản ngân hàng.
-2. Mục 2. Bấm [[Chọn tệp .xlsx hoặc .csv]]. Tệp phải có cột Nội dung và PS giảm hoặc PS tăng.
-3. Mục 3. Xem trước: máy đếm dòng sẽ thêm, dòng đã có, dòng hỏng.
-4. Bấm nút Ghi ... dòng vào sổ, đồng ý ở hộp hỏi.
+1. Trên trang ngân hàng, tải sổ phụ đủ một tháng dạng Excel, có cột Số dư.
+2. Mục 1. Chọn tài khoản. Tệp có ghi số tài khoản thì máy tự chọn đúng tài khoản.
+3. Mục 2. Bấm [[Chọn tệp Excel hoặc CSV]].
+4. Mục 3. Đọc kết quả đối chiếu: Đủ dòng hay Tệp thiếu dòng, số khoản App thiếu, số khoản Sổ phụ không có, và chênh lệch với sổ cái.
+5. Mục 4. Có dòng app còn thiếu thì bấm nút Ghi ... dòng vào sổ, đồng ý ở hộp hỏi.
+6. Khớp đủ thì bấm nút Chốt số dư ngày ... Màn Tiền hiện có tính từ số này, sổ cái không đổi.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Tệp nặng quá 20 MB. ... | Cắt sao kê theo tháng |
-| Chưa có tài khoản ngân hàng nào trên hệ. ... | Báo kế toán trưởng khai trên Desk |
+| Chưa chốt được số dư: ... tệp đang thiếu dòng ... | Tải lại sổ phụ đủ kỳ |
+| Chưa chốt được số dư: Kỳ sổ phụ còn trong ngày hôm nay. ... | Tải lại sổ phụ vào ngày hôm sau |
+| Có ... khoản trong sổ mà sổ phụ không có. ... | Xem các khoản liệt kê, thường là tệp chưa đủ kỳ |
 
 **Lưu ý**
-- Máy chỉ thêm dòng còn thiếu, không ghi đè dòng đã có.
-- Ghi rồi muốn bỏ: liên hệ kế toán trưởng.
+- Máy chỉ thêm dòng còn thiếu, không ghi đè dòng đã có, không tự ghi bút toán nào.
+- Thu mua nhập được sao kê nhưng không thấy số dư sổ cái.
+
+## Số dư ngân hàng so với sổ cái
+Từ khoá: số dư ngân hàng, chênh lệch sổ cái, chốt số dư cuối năm, 31/12, số dư đầu kỳ, bank balance, Shinhan lệch
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Nhập sao kê (/nhap-sao-ke), cuối màn | Tới hết ngày ... |
+
+Bảng từng tài khoản: số dư ngân hàng, số dư sổ cái, chênh lệch và số tiền đang chờ gắn chứng từ. Bấm [[Tới hết ngày]] để chọn ngày, ví dụ 31/12 để lấy số cuối năm.
+
+**Đọc phần So với sổ cái khi thả sổ phụ**
+- Có sẵn từ trước kỳ: chênh lệch số dư đầu kỳ, do kế toán trưởng quyết cách ghi.
+- Tiền vào, tiền ra chưa lên sổ cái: xử lý ở màn Sao kê chưa có chứng từ. Số âm nghĩa là sổ cái ghi nhiều hơn ngân hàng.
+
+**Lưu ý**
+- Tài khoản ghi Chưa có số thật: thả sổ phụ rồi chốt số dư.
+- Shinhan báo số dư mỗi ngày. Chốt số dư một lần, từ đó 7 giờ 15 sáng máy tự so, lệch mới báo Kế toán.
 
 ## Đối soát bill trả chuyển khoản mọi điểm bán
 Từ khoá: đối soát chuyển khoản, đối soát CK, Sales Online, không theo mã QR, bill chuyển khoản, chưa khớp tiền, chưa đối soát được, khớp đủ tiền, tổng theo bộ lọc, bank transfer reconcile, DSCK

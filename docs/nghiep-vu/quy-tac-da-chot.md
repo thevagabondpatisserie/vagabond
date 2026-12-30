@@ -821,3 +821,10 @@
 - So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.
 - Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
 - Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1257` (khung và bench).
+
+## Đối chiếu sổ phụ ngân hàng (anh Việt chốt 30/12/2026 22:46, v1265)
+- Mỗi tháng kế toán thả sổ phụ vào màn Nhập sao kê đang có, không làm màn mới, không mua Misa. Máy so số dư đầu, cuối kỳ và từng giao dịch với SePay và sổ cái.
+- Máy không tự ghi bút toán, không sửa sổ đã ghi. Chênh lệch cũ (có sẵn từ trước kỳ) do kế toán trưởng quyết cách ghi, máy chỉ soạn bảng.
+- Ghép một-một: một dòng sổ phụ ứng với đúng một dòng trong sổ. Không coi "cùng ngày cùng tiền" là đã có cho cả nhóm. Một nguồn `so_phu.ghep` cho cả đối chiếu và bù dòng.
+- Chốt số dư chỉ khi tệp tự chứng minh được (số dư nối liền, đã qua ngày cuối kỳ, app không còn khoản sổ phụ không có). Chốt là thêm mốc của màn Tiền hiện có, không đụng sổ cái.
+- Số dư sổ cái và nút chốt chỉ Kế toán, Giám đốc thấy. Tài khoản ngân hàng báo số dư (Shinhan): so mỗi sáng, lệch mới báo.

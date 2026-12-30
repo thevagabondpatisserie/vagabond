@@ -710,7 +710,7 @@ async function tcDungHtml(can) {
         /* Nhập tệp sao kê: bù những khoản SePay không đẩy về. OCB không có
            một khoản nào dưới 100k trong khi MB có sáu - chỗ mất nằm giữa
            NGÂN HÀNG và SePay, ngoài tầm sửa của tiệm. Đây là phần trong tầm. */
-        card('📑', 'Nhập tệp sao kê ngân hàng', 'Tải tệp ngân hàng gửi, máy bù đúng những dòng còn thiếu', 0, 'NHAPSK')
+        card('📑', 'Nhập tệp sao kê ngân hàng', 'Thả sổ phụ, máy so số dư, từng giao dịch và sổ cái, chỉ đúng khoản thiếu', 0, 'NHAPSK')
       : '') +
     /* Trang dat banh web: Minh Vu doi anh ben Pancake xong bam mot nut la web
        doi theo, khong phai cho hay nho ai deploy (anh Viet 03/09/2026). Mo

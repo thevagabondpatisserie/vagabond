@@ -1,0 +1,121 @@
+"""Ca kiểm v1265: đối chiếu sổ phụ ngân hàng (anh Việt 30/12/2026 "Ok làm đi").
+
+Chốt phép thuần: đọc số dư đầu, cuối kỳ; biết tệp thiếu dòng; ghép một-một nên hai khoản cùng ngày cùng tiền
+mà SePay sót một vẫn báo thiếu; chỉ cho chốt số dư khi tệp tự chứng minh được. Dữ liệu giả cùng dạng.
+Truy vấn và sổ cái thật kiểm ở tầng bench (kiem_that/thu_so_phu_1265)."""
+
+from vagabond import nhap_sao_ke as N
+from vagabond import so_phu as P
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+SHB = [["Ngày", "Loại giao dịch", "Ghi nợ", "Ghi có", "Số dư", "Số tham chiếu", "Ghi chú"],
+	["03/11/2026", "Phí", "50,000", "-", "1,650,000", None, "PHI THU"],
+	["02/11/2026", "Thanh toán", "-", "200,000", "1,700,000", None, "Shinhan thanh toan cho MID 1"],
+	["01/11/2026", "Thanh toán", "-", "500,000", "1,500,000", None, "Shinhan thanh toan cho MID 1"]]
+MB = [["NGÂN HÀNG THỬ"], ["Số tài khoản: 0000 1111 2222"], ["Từ ngày 01/12/2026 đến ngày 31/12/2026"],
+	["Số dư đầu kỳ", None, None, None, None, "1.000.000"],
+	["STT", "Ngày giao dịch", "Số bút toán", "Phát sinh nợ", "Phát sinh có", "Số dư", "Nội dung"],
+	[1, "02/12/2026 08:00:00", "FT26000000001", "", "300.000", "1.300.000", "KHACH A CK"],
+	[2, "02/12/2026 09:00:00", "FT26000000002", "", "300.000", "1.600.000", "KHACH B CK"],
+	[3, "05/12/2026 10:00:00", "FT26000000003", "100.000", "", "1.500.000", "TRA NCC"],
+	["", "", "Tổng cộng", "100.000", "600.000", "", ""], ["Số dư cuối kỳ: 1.500.000 VND"]]
+
+
+def _tt(bang):
+	ds, loi = N.doc_bang(bang)
+	la("đọc được tệp", loi, "")
+	return ds, P.tom_tat(ds, P.dau_tep(bang))
+
+
+def _so(ten, ngay, vao=0, ra=0, ref="", mo_ta="", tid=""):
+	return {"name": ten, "ngay": ngay, "vao": vao, "ra": ra, "ref": ref, "mo_ta": mo_ta, "tid": tid}
+
+
+@ca("v1265: sổ phụ Shinhan (cột Ghi chú, mới trước cũ sau, không có dòng số dư đầu) vẫn ra đúng số dư đầu, cuối kỳ")
+def _shinhan():
+	ds, t = _tt(SHB)
+	la("nội dung lấy từ Ghi chú", ds[0]["noi_dung"], "PHI THU")
+	la("đầu, vào, ra, cuối", (t["dau"], t["vao"], t["ra"], t["cuoi"]), (1000000, 700000, 50000, 1650000))
+	la("tự cân", (t["can"], t["kiem_duoc"], t["dut"]), (1, 1, []))
+	la("kỳ theo giao dịch", (t["tu"], t["den"], t["co_ky"]), ("2026-11-01", "2026-11-03", 0))
+
+
+@ca("v1265: sổ phụ dạng có kỳ, số dư đầu ở ô bên phải, số dư cuối chung ô; thiếu một dòng thì chỉ đúng chỗ đứt, không cho chốt")
+def _mb():
+	_ds, t = _tt(MB)
+	la("số dư", (t["dau"], t["cuoi"], t["can"]), (1000000, 1500000, 1))
+	la("kỳ ghi trên tệp", (t["tu"], t["den"], t["co_ky"]), ("2026-12-01", "2026-12-31", 1))
+	_ds, t = _tt(MB[:6] + MB[7:])
+	la("thiếu dòng", (t["can"], t["lech_can"], [(x["ngay"], x["lech"]) for x in t["dut"]]), (0, -300000, [("2026-12-05", 300000)]))
+	dung("không chốt được", "thiếu dòng" in P.loi_chot(dict(t, thua=[], so_thua=0), "2027-01-02"))
+	d = [["Số dư đầu kỳ", "Số dư cuối kỳ"], ["1.000.000", "0"]] + MB[4:9]
+	la("số nằm dòng dưới, số dư 0 là số thật", (P.dau_tep(d)["dau"], P.dau_tep(d)["cuoi"]), (1000000, 0))
+
+
+@ca("v1265: trong một ngày ngân hàng xếp ngược chiều vẫn nối được số dư; tài khoản thấu chi số dư âm đọc đúng")
+def _chieu():
+	d = [MB[4], [1, "02/12/2026", "A1", "", "300.000", "-400.000", "b"], [2, "02/12/2026", "A2", "", "300.000", "-700.000", "a"],
+		[3, "03/12/2026", "A3", "50.000", "", "-450.000", "c"]]
+	_ds, t = _tt(d)
+	la("âm và đảo trong ngày", (t["dau"], t["cuoi"], t["can"]), (-1000000, -450000, 1))
+
+
+@ca("v1265: tệp không có số dư thì vẫn so được giao dịch, nhưng nói rõ chưa so được số dư, không coi ô trống là 0")
+def _khong_so_du():
+	_ds, t = _tt([r[:5] + r[6:] for r in MB[4:8]])
+	la("không có số dư", (t["dau"], t["cuoi"], t["can"], t["kiem_duoc"]), (None, None, 0, 0))
+	dung("câu báo", "không có số dư" in P.loi_chot(dict(t, thua=[], so_thua=0), "2027-01-02"))
+
+
+@ca("v1265: hai khách cùng trả một số tiền trong ngày, SePay sót một: báo thiếu đúng khoản sót (bản cũ coi cả hai là đã có)")
+def _ghep_mot_mot():
+	ds, _t = _tt(MB)
+	so = [_so("BT1", "2026-12-02", vao=300000, mo_ta="KHACH B CK"), _so("BT3", "2026-12-05", ra=100000)]
+	g = P.ghep(ds, so)
+	la("ghép theo nội dung, thiếu khách A", (g["cap"], g["thieu"], g["thua"]), ([(1, "BT1"), (2, "BT3")], [0], []))
+	g = P.ghep(ds, so + [_so("BT0", "2026-12-02", vao=300000), _so("BTX", "2026-12-04", vao=70000), _so("BTN", "2026-11-30", vao=70000)])
+	la("sổ phụ không có, chỉ tính trong kỳ", (g["thieu"], [s["name"] for s in g["thua"]]), ([], ["BTX"]))
+
+
+@ca("v1265: cùng số giao dịch thì ghép dù khác ngày; chung mã nhưng khác tiền (phí đi kèm) thì KHÔNG nuốt; lệch một ngày cùng tiền nêu riêng, lệch hai ngày thì không")
+def _ghep_ma():
+	ds, _t = _tt(MB)
+	g = P.ghep(ds, [_so("A", "2026-12-04", vao=300000, ref="FT26000000002"), _so("B", "2026-12-02", vao=11000, ref="FT26000000001"),
+		_so("C", "2026-12-06", ra=100000), _so("D", "2026-12-04", vao=300000)])
+	la("mã, thiếu", (g["cap"], g["thieu"]), ([(1, "A")], [0]))
+	la("lệch ngày", g["lech_ngay"], [(2, "C", "2026-12-06")])
+	la("dư", sorted(s["name"] for s in g["thua"]), ["B", "D"])
+
+
+@ca("v1265: dòng trùng trong tệp: cùng mã là một dòng; ngân hàng không ghi mã mà số dư khác nhau là hai lần chuyển thật")
+def _trung():
+	a = MB[5]
+	ds, _l = N.doc_bang([MB[4], a, list(a)])
+	la("cùng mã cùng số dư", P.ghep(ds, [])["trung_tep"], [1])
+	ds, _l = N.doc_bang([SHB[0], ["01/11/2026", "x", "-", "5,000", "10,000", None, "MID 1"], ["01/11/2026", "x", "-", "5,000", "15,000", None, "MID 1"]])
+	la("khác số dư", (P.ghep(ds, [])["trung_tep"], P.ghep(ds, [])["thieu"]), ([], [0, 1]))
+
+
+@ca("v1265: chỉ cho chốt khi đã qua ngày cuối kỳ và app không còn khoản sổ phụ không có")
+def _chot():
+	_ds, t = _tt(MB)
+	t.update(thua=[], so_thua=0)
+	la("còn trong ngày, đã qua ngày", (P.loi_chot(t, "2027-01-01"), "hôm nay" in P.loi_chot(t, "2026-12-31")), ("", True))
+	dung("còn khoản dư", "2 khoản" in P.loi_chot(dict(t, thua=[1, 1], so_thua=2), "2027-01-01"))
+
+
+@ca("v1265: chênh lệch với sổ cái tách ba phần, cộng lại đúng bằng chênh lệch cuối kỳ")
+def _lech():
+	_ds, t = _tt(MB)
+	x = P.lech_so_cai(t, {"dau": -500000, "no": 250000, "co": 130000})
+	la("ba phần", x, {"dau": 1500000, "vao": 350000, "ra": -30000, "cuoi": 1880000})
+	la("cộng lại", x["dau"] + x["vao"] - x["ra"], x["cuoi"])
+	la("không có số dư", P.lech_so_cai({"dau": None}, {}), None)
+
+
+@ca("v1265: nửa đầu tháng mở sẵn ngày cuối tháng trước, sau đó là hôm nay; lịch 7 giờ 15 có khai")
+def _ngay():
+	la("ngày", [P.ngay_mac_dinh(x) for x in ("2027-01-02", "2026-03-15", "2026-12-30")], ["2026-12-31", "2026-02-28", "2026-12-30"])
+	from vagabond import hooks
+
+	dung("lịch", "vagabond.so_phu.soat_hang_ngay" in hooks.scheduler_events["cron"]["15 7 * * *"])

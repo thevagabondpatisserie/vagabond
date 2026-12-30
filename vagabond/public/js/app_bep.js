@@ -6263,7 +6263,7 @@ async function tcDungHtml(can) {
         /* Nhập tệp sao kê: bù những khoản SePay không đẩy về. OCB không có
            một khoản nào dưới 100k trong khi MB có sáu - chỗ mất nằm giữa
            NGÂN HÀNG và SePay, ngoài tầm sửa của tiệm. Đây là phần trong tầm. */
-        card('📑', 'Nhập tệp sao kê ngân hàng', 'Tải tệp ngân hàng gửi, máy bù đúng những dòng còn thiếu', 0, 'NHAPSK')
+        card('📑', 'Nhập tệp sao kê ngân hàng', 'Thả sổ phụ, máy so số dư, từng giao dịch và sổ cái, chỉ đúng khoản thiếu', 0, 'NHAPSK')
       : '') +
     /* Trang dat banh web: Minh Vu doi anh ben Pancake xong bam mot nut la web
        doi theo, khong phai cho hay nho ai deploy (anh Viet 03/09/2026). Mo
@@ -33148,7 +33148,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1260';
+var APPVER = '1265';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -45362,7 +45362,7 @@ NGÂN HÀNG và SePay, ngoài tầm sửa của tiệm. Màn này là phần tro
 Hai nhịp, cố ý: XEM TRƯỚC rồi mới GHI. Nhập tệp mà máy ghi luôn là cách nhân
 đôi cả sổ ngân hàng chỉ bằng một cú bấm nhầm. */
 
-var skTk = '', skFile = '', skTen = '', skXt = null;
+var skTk = '', skFile = '', skTen = '', skXt = null, skNgaySd = '';
 
 async function scrNhapSaoKe() {
   frame('Nhập sao kê ngân hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
@@ -45375,41 +45375,45 @@ async function scrNhapSaoKe() {
   }
   var ds = (tk && tk.ds) || [];
   if (!skTk && ds.length) skTk = ds[0].ma;
+  var dang = ds.filter(function (x) { return x.ma === skTk; })[0];
 
   var html =
     '<div class="card" style="padding:13px 15px">' +
-    '<div style="font-size:12.5px;color:#374151;line-height:1.65">' +
-    'Ngân hàng gửi sao kê dạng Excel hoặc CSV thì tải lên đây. Máy chỉ thêm ' +
-    'những dòng còn thiếu, dòng nào đã có trong sổ thì bỏ qua, không ghi đè.' +
+    '<div style="font-size:14px;color:#374151;line-height:1.6">' +
+    'Tải sổ phụ ngân hàng lên đây. Máy so số dư đầu kỳ, cuối kỳ và từng giao dịch, ' +
+    'chỉ đúng khoản thiếu hay lệch. Dòng đã có thì giữ nguyên, không ghi đè.' +
     '</div></div>' +
 
-    '<div class="sec">1. Chọn tài khoản</div>' +
+    '<div class="sec">1. Tài khoản</div>' +
     '<div class="card" style="padding:12px 14px">' +
-    '<select id="skTk" class="vxs">' +
-    ds.map(function (x) {
-      return '<option value="' + h(x.ma) + '"' + (x.ma === skTk ? ' selected' : '') + '>' +
-        h(x.ten) + (x.so_tk ? ' · ' + h(x.so_tk) : '') + (x.ngan_hang ? ' · ' + h(x.ngan_hang) : '') +
-        '</option>';
-    }).join('') +
-    '</select>' +
-    (ds.length ? '' : '<div style="font-size:12.5px;color:#b3261e;margin-top:8px">' +
-      'Chưa có tài khoản ngân hàng nào trên hệ. Khai ở Desk rồi quay lại.</div>') +
+    (ds.length
+      ? '<button class="btn gh" id="skTk" style="margin:0;width:100%;min-height:48px;display:flex;align-items:center;gap:10px;text-align:left">' +
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:15px">' + h(dang ? spkTenTk(dang) : 'Chọn tài khoản') + '</b>' +
+        '<span style="display:block;font-size:13px;color:#667085;font-weight:400">' + h(dang ? dang.ten : '') + '</span></span><span aria-hidden="true">&#8250;</span></button>' +
+        '<div style="font-size:13px;color:#667085;margin-top:8px;line-height:1.5">Tệp có ghi số tài khoản thì máy tự chọn đúng tài khoản.</div>'
+      : '<div style="font-size:14px;color:#b3261e">Chưa có tài khoản ngân hàng nào trên hệ. Khai ở Desk rồi quay lại.</div>') +
     '</div>' +
 
-    '<div class="sec">2. Chọn tệp sao kê</div>' +
+    '<div class="sec">2. Chọn tệp sổ phụ, sao kê</div>' +
     '<div class="card" style="padding:12px 14px">' +
-    '<input type="file" id="skTep" accept=".xlsx,.xlsm,.csv" style="display:none">' +
+    '<input type="file" id="skTep" accept=".xlsx,.xlsm,.xls,.csv" style="display:none">' +
     '<button class="btn gh" id="skChon" style="margin:0;width:100%">' +
-    (skTen ? '📄 ' + h(skTen) : '📎 Chọn tệp .xlsx hoặc .csv') + '</button>' +
-    '<div style="font-size:11.5px;color:#9ca3af;margin-top:8px;line-height:1.6">' +
-    'Sao kê phải có các cột Nội dung và PS giảm hoặc PS tăng. Mấy dòng đầu là ' +
-    'tên ngân hàng và kỳ sao kê thì cứ để nguyên, máy tự tìm dòng tiêu đề.</div>' +
+    (skTen ? '📄 ' + h(skTen) : '📎 Chọn tệp Excel hoặc CSV') + '</button>' +
+    '<div style="font-size:13px;color:#667085;margin-top:8px;line-height:1.6">' +
+    'Để nguyên tệp ngân hàng, đừng xoá dòng nào. Tệp có cột Số dư thì máy mới so được số dư đầu, cuối kỳ.</div>' +
     '</div>' +
-    '<div id="skKq"></div>';
+    '<div id="skKq"></div>' +
+    (tk && tk.xem_so_cai ? '<div class="sec">Số dư ngân hàng và sổ cái</div><div id="skSd"></div>' : '');
 
   var b = frame('Nhập sao kê ngân hàng', html);
   var oTk = document.getElementById('skTk');
-  if (oTk) oTk.onchange = function () { skTk = oTk.value; skXt = null; skVeKq(); };
+  if (oTk) oTk.onclick = function () {
+    sheet('Tài khoản ngân hàng', ds.map(function (x) { return { value: x.ma, label: spkTenTk(x), phu: x.ten }; }), skTk, function (it) {
+      if (it.value === skTk) return;
+      skTk = it.value; skXt = null; skFile = ''; skTen = '';
+      go(scrNhapSaoKe, true);
+    }, ds.length > 8 ? 'tim' : false);
+  };
   var oT = document.getElementById('skTep');
   var oC = document.getElementById('skChon');
   if (oC && oT) {
@@ -45417,6 +45421,107 @@ async function scrNhapSaoKe() {
     oT.onchange = function () { skTaiLen(oT.files && oT.files[0]); };
   }
   skVeKq();
+  if (tk && tk.xem_so_cai) spkNapSoDu();
+}
+
+/* THUẦN: tên ngắn của tài khoản, chỉ bốn số cuối. */
+function spkTenTk(x) {
+  return String(x.ngan_hang || x.ten || '').split(' - ')[0] + (x.so_tk ? ' ···' + String(x.so_tk).slice(-4) : '');
+}
+
+/* THUẦN: một dòng nhãn, số tiền. */
+function spkHang(nhan, so, mau, phu) {
+  return '<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid #f0f2f6;font-size:14px">' +
+    '<span style="flex:1;min-width:0;color:#475467">' + h(nhan) + (phu ? '<span style="display:block;font-size:13px;color:#667085">' + h(phu) + '</span>' : '') + '</span>' +
+    '<b style="flex:none;color:' + (mau || '#101828') + '">' + (so == null ? 'Chưa có' : money(so) + ' đ') + '</b></div>';
+}
+function spkChip(chu, tt) {
+  var m = { khop: ['g', '#067647'], lech: ['r', '#b3261e'], cho: ['w', '#8a5a00'] }[tt];
+  return '<span class="st ' + m[0] + '" style="flex:none;font-size:13px;padding:4px 10px;color:' + m[1] + '">' + h(chu) + '</span>';
+}
+function spkDauThe(ten, chu, tt) {
+  return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><b style="flex:1;min-width:0;font-size:15px">' + h(ten) + '</b>' + spkChip(chu, tt) + '</div>';
+}
+function spkNho(chu, mau) {
+  return '<div style="font-size:13px;line-height:1.55;color:' + (mau || '#667085') + ';margin-top:6px">' + chu + '</div>';
+}
+
+/* THUẦN: kết quả so sổ phụ với giao dịch trong sổ và sổ cái. */
+function spkSoPhu(p) {
+  if (!p) return '';
+  var du = p.so_thieu + p.so_thua === 0;
+  var html = '<div class="card" style="padding:13px 15px">' +
+    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : 'Chưa kiểm được')),
+      p.can ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
+    spkHang('Số dư đầu kỳ', p.dau) + spkHang('Tiền vào', p.vao, '#047857') + spkHang('Tiền ra', p.ra, '#b3261e') + spkHang('Số dư cuối kỳ', p.cuoi) +
+    (p.lech_can ? spkNho('Đầu kỳ cộng vào trừ ra lệch số dư cuối ' + money(Math.abs(p.lech_can)) + ' đ. Vui lòng tải lại sổ phụ đủ kỳ.', '#b3261e') : '') +
+    (p.dut || []).map(function (d) { return spkNho('Ngày ' + dmy(d.ngay) + ' số dư không nối tiếp, lệch ' + money(Math.abs(d.lech)) + ' đ: ' + h(d.noi_dung), '#b3261e'); }).join('') +
+    '</div>' +
+    '<div class="card" style="padding:13px 15px">' +
+    spkDauThe('So với giao dịch SePay báo', du ? 'Khớp đủ' : 'Có lệch', du ? 'khop' : 'lech') +
+    '<div style="display:flex;gap:10px;text-align:center">' + skO('Khớp', p.so_khop + p.so_lech_ngay, '#047857') + skO('App thiếu', p.so_thieu, '#b3261e') + skO('Sổ phụ không có', p.so_thua, '#b3261e') + '</div>' +
+    ((p.thua || []).length ? spkNho('<b>Khoản có trong app mà sổ phụ không có</b> (' + p.so_thua + '): kiểm lại tệp có đủ kỳ không, rồi báo kế toán trưởng.') + p.thua.map(skDong).join('') : '') +
+    ((p.lech_ngay || []).length ? spkNho('<b>Khớp tiền, lệch một ngày</b> (' + p.so_lech_ngay + '): không cần làm gì.') + p.lech_ngay.slice(0, 10).map(skDong).join('') : '') +
+    '</div>';
+  var a = p.app, c = p.so_cai, l = c && c.lech;
+  if (a) html += '<div class="card" style="padding:13px 15px">' +
+    spkDauThe('So với màn Tiền hiện có', a.lech == null ? 'Chưa so được' : (Math.abs(a.lech) < 1 ? 'Khớp' : 'Lệch'), a.lech == null ? 'cho' : (Math.abs(a.lech) < 1 ? 'khop' : 'lech')) +
+    spkHang('App tính tới ' + dmy(p.den), a.so, '', 'Từ số chốt ngày ' + dmy(a.moc)) + (a.lech ? spkHang('Sổ phụ trừ app', a.lech, '#b3261e') : '') + '</div>';
+  if (l) html += '<div class="card" style="padding:13px 15px">' +
+    spkDauThe('So với sổ cái ' + String(c.tk).split(' - ')[0], Math.abs(l.cuoi) < 1 ? 'Khớp' : 'Lệch', Math.abs(l.cuoi) < 1 ? 'khop' : 'lech') +
+    spkHang('Sổ phụ trừ sổ cái, cuối kỳ', l.cuoi, Math.abs(l.cuoi) < 1 ? '' : '#b3261e') +
+    spkHang('Có sẵn từ trước kỳ', l.dau, '', 'Chênh lệch số dư đầu kỳ') +
+    spkHang('Tiền vào chưa lên sổ cái', l.vao, '', 'Đang chờ gắn chứng từ: ' + money(c.chua_gan.vao) + ' đ') +
+    spkHang('Tiền ra chưa lên sổ cái', l.ra, '', 'Đang chờ gắn chứng từ: ' + money(c.chua_gan.ra) + ' đ') +
+    spkNho('Số âm nghĩa là sổ cái ghi nhiều hơn ngân hàng. Khoản có sẵn từ trước kỳ do kế toán trưởng quyết cách ghi, máy không tự sửa sổ.') + '</div>';
+  if (c || a) html += '<div style="padding:0 12px 14px">' + (p.loi_chot ? spkNho('Chưa chốt được số dư: ' + h(p.loi_chot), '#8a5a00')
+    : '<button class="btn gh" id="spkChot" style="margin:0;width:100%;min-height:48px">Chốt số dư ngày ' + dmy(p.den) + '</button>' +
+      spkNho('Màn Tiền hiện có sẽ tính từ ' + money(p.cuoi) + ' đ. Không ghi gì vào sổ cái.', '#475467')) + '</div>';
+  return html;
+}
+
+async function spkChot() {
+  var p = skXt && skXt.so_phu;
+  if (!p) return;
+  var ok = await hoiCo('Chốt số dư theo sổ phụ', 'Lấy ' + money(p.cuoi) + ' đ làm số dư thật hết ngày ' + dmy(p.den) + '. Không ghi gì vào sổ cái.', 'Chốt số dư');
+  if (!ok) return;
+  busy(true);
+  try {
+    var r = await api('vagabond.nhap_sao_ke.chot_so_du', { file_url: skFile, tai_khoan: skTk });
+    busy(false);
+    toast(r.da_co ? 'Số dư này đã chốt trước đó' : 'Đã chốt số dư');
+    go(scrNhapSaoKe, true);
+  } catch (e) { busy(false); baoTin((e && e.message) || 'Chưa chốt được.', 'Chưa chốt được'); }
+}
+
+/* THUẦN: bảng chênh lệch số dư từng tài khoản tới hết một ngày. */
+function spkBangSoDu(r) {
+  return '<div class="card" style="padding:12px 14px"><button class="btn gh" id="skNgay" style="margin:0;width:100%;min-height:48px">Tới hết ngày ' + dmy(r.ngay) + '</button></div>' +
+    (r.ds.length ? r.ds.map(function (x) {
+      return '<div class="card" style="padding:13px 15px">' + spkDauThe(x.ten, { khop: 'Khớp', lech: 'Lệch', cho: 'Chưa có số thật' }[x.tt], x.tt) +
+        spkHang('Ngân hàng', x.that, '', x.nguon) + spkHang('Sổ cái ' + (x.tk || ''), x.so_cai) +
+        (x.lech != null ? spkHang('Chênh lệch', x.lech, x.tt === 'lech' ? '#b3261e' : '') : '') +
+        (x.chua_gan && x.chua_gan.so ? spkNho('Trong đó ' + x.chua_gan.so + ' giao dịch chờ gắn chứng từ: vào ' + money(x.chua_gan.vao) + ' đ, ra ' + money(x.chua_gan.ra) + ' đ.') : '') +
+        (x.lech_bao ? spkNho('Ngân hàng báo hôm nay lệch số app tính ' + money(Math.abs(x.lech_bao)) + ' đ. Vui lòng thả sổ phụ để máy tìm khoản thiếu.', '#b3261e') : '') + '</div>';
+    }).join('') : '<div class="emp"><div>Chưa có tài khoản ngân hàng nào.</div></div>');
+}
+async function spkNapSoDu() {
+  var o = document.getElementById('skSd');
+  if (!o) return;
+  o.innerHTML = '<div class="emp"><div>Đang tính số dư...</div></div>';
+  var hoi = skNgaySd, r;
+  try { r = await api('vagabond.nhap_sao_ke.bang_so_du', { ngay: hoi }); }
+  catch (e) {
+    if (o.isConnected && hoi === skNgaySd) o.innerHTML = '<div class="card" style="padding:13px 15px;font-size:14px;color:#b3261e">' + h((e && e.message) || 'Chưa tính được số dư.') + '<button class="btn gh" id="skLai" style="margin:10px 0 0;width:100%;min-height:48px">Thử lại</button></div>';
+    var l = document.getElementById('skLai');
+    if (l) l.onclick = function () { skNgaySd = ''; spkNapSoDu(); };
+    return;
+  }
+  /* Đổi ngày nhanh hai lần: câu trả lời của ngày cũ không được đè ngày mới. */
+  if (!o.isConnected || hoi !== skNgaySd) return;
+  o.innerHTML = spkBangSoDu(r);
+  var n = document.getElementById('skNgay');
+  if (n) n.onclick = function () { pickDate(r.ngay, function (v) { if (v) { skNgaySd = v > r.hom_nay ? r.hom_nay : v; spkNapSoDu(); } }, 'Số dư tới hết ngày'); };
 }
 
 function skTaiLen(file) {
@@ -45434,7 +45539,8 @@ function skTaiLen(file) {
       skFile = r.file_url; skTen = r.ten; skXt = null;
       var xt = await api('vagabond.nhap_sao_ke.xem_truoc', { file_url: skFile, tai_khoan: skTk });
       busy(false);
-      skXt = xt;
+      skXt = xt; skTk = xt.tai_khoan || skTk;
+      if (xt.doi_tai_khoan) toast('Tệp của tài khoản khác, máy đã chọn lại đúng tài khoản');
       go(scrNhapSaoKe, true);
     } catch (e) {
       busy(false);
@@ -45451,48 +45557,51 @@ function skVeKq() {
   if (!skXt) { o.innerHTML = ''; return; }
   var x = skXt;
   o.innerHTML =
-    '<div class="sec">3. Xem trước, chưa ghi gì</div>' +
+    '<div class="sec">3. Kết quả đối chiếu</div>' + spkSoPhu(x.so_phu) +
+    '<div class="sec">4. Dòng app còn thiếu, chưa ghi gì</div>' +
     '<div class="card" style="padding:13px 15px">' +
     '<div style="display:flex;gap:10px;text-align:center;margin-bottom:10px">' +
     skO('Đọc được', x.tong, '#374151') +
     skO('Sẽ thêm', x.se_them, '#047857') +
-    skO('Đã có', x.bo_qua, '#9ca3af') +
+    skO('Đã có', x.bo_qua, '#667085') +
     '</div>' +
-    '<div style="font-size:12.5px;color:#4b5563;line-height:1.7;border-top:1px solid #f0f2f6;padding-top:9px">' +
-    'Kỳ <b>' + h(x.tu_ngay) + '</b> đến <b>' + h(x.den_ngay) + '</b><br>' +
+    '<div style="font-size:13px;color:#4b5563;line-height:1.7;border-top:1px solid #f0f2f6;padding-top:9px">' +
+    'Kỳ <b>' + dmy(x.tu_ngay) + '</b> đến <b>' + dmy(x.den_ngay) + '</b><br>' +
     'Tiền vào sẽ thêm: <b>' + money(x.tien_vao) + ' đ</b><br>' +
     'Tiền ra sẽ thêm: <b>' + money(x.tien_ra) + ' đ</b></div>' +
     (x.mau_them && x.mau_them.length
-      ? '<div style="font-size:11.5px;color:#6b7280;margin-top:10px;font-weight:700">DÒNG SẼ THÊM (' +
+      ? '<div style="font-size:13px;color:#667085;margin-top:10px;font-weight:700">DÒNG SẼ THÊM (' +
         x.mau_them.length + (x.se_them > x.mau_them.length ? ' trên ' + x.se_them : '') + ')</div>' +
         x.mau_them.map(skDong).join('')
-      : '<div style="font-size:12.5px;color:#047857;margin-top:10px">' +
+      : '<div style="font-size:13px;color:#047857;margin-top:10px">' +
         'Sổ đã đủ, không dòng nào thiếu. Không cần ghi gì thêm.</div>') +
     '</div>' +
     (x.se_them
       ? '<div style="padding:0 12px 14px"><button class="btn" id="skGhi" style="margin:0;width:100%">' +
         'Ghi ' + x.se_them + ' dòng vào sổ</button>' +
-        '<div style="font-size:11px;color:#9ca3af;margin-top:7px;line-height:1.55;text-align:center">' +
+        '<div style="font-size:13px;color:#475467;margin-top:7px;line-height:1.55;text-align:center">' +
         'Ghi rồi thì dòng nằm trong sổ ngân hàng thật. Muốn bỏ phải huỷ từng dòng trên Desk.</div></div>'
       : '');
   var n = document.getElementById('skGhi');
   if (n) n.onclick = skGhi;
+  var c = document.getElementById('spkChot');
+  if (c) c.onclick = spkChot;
 }
 
 function skO(nhan, so, mau) {
   return '<div style="flex:1;background:#f8fafc;border-radius:10px;padding:9px 4px">' +
     '<div style="font-size:19px;font-weight:800;color:' + mau + '">' + (so || 0) + '</div>' +
-    '<div style="font-size:11px;color:#8a90a0;margin-top:1px">' + h(nhan) + '</div></div>';
+    '<div style="font-size:13px;color:#667085;margin-top:1px">' + h(nhan) + '</div></div>';
 }
 
 function skDong(d) {
   var vao = Number(d.tien_vao) || 0, ra = Number(d.tien_ra) || 0;
-  return '<div style="border-top:1px solid #f2f4f7;padding:7px 0;font-size:12px;line-height:1.5">' +
+  return '<div style="border-top:1px solid #f2f4f7;padding:7px 0;font-size:13px;line-height:1.5">' +
     '<div style="display:flex;gap:8px"><div style="flex:1;min-width:0;color:#374151">' +
     h(d.noi_dung || '(không có nội dung)') + '</div>' +
     '<div style="flex:none;font-weight:800;color:' + (vao ? '#047857' : '#b3261e') + '">' +
     (vao ? '+' + money(vao) : '-' + money(ra)) + '</div></div>' +
-    '<div style="color:#9ca3af;font-size:11px">' + h(dmy(d.ngay)) +
+    '<div style="color:#667085;font-size:13px">' + h(dmy(d.ngay)) +
     (d.so_gd ? ' · ' + h(d.so_gd) : ' · ngân hàng không ghi số giao dịch') +
     (d.vi_sao ? ' · ' + h(d.vi_sao) : '') + '</div></div>';
 }
@@ -45500,8 +45609,8 @@ function skDong(d) {
 async function skGhi() {
   if (!skXt || !skXt.se_them) return;
   var ok = await hoiCo('Ghi sao kê vào sổ',
-    'Máy sẽ thêm <b>' + skXt.se_them + '</b> dòng vào sổ ngân hàng, kỳ ' +
-    h(skXt.tu_ngay) + ' đến ' + h(skXt.den_ngay) + '. Dòng đã có thì bỏ qua. ' +
+    'Máy sẽ thêm ' + skXt.se_them + ' dòng vào sổ ngân hàng, kỳ ' +
+    dmy(skXt.tu_ngay) + ' đến ' + dmy(skXt.den_ngay) + '. Dòng đã có thì bỏ qua. ' +
     'Ghi rồi muốn bỏ phải huỷ từng dòng trên Desk.', 'Ghi vào sổ');
   if (!ok) return;
   busy(true);
@@ -45509,13 +45618,8 @@ async function skGhi() {
     var r = await api('vagabond.nhap_sao_ke.nap', { file_url: skFile, tai_khoan: skTk });
     busy(false);
     skFile = ''; skTen = ''; skXt = null;
-    var than = h(r.loi_nhan || 'Đã ghi xong.');
-    if (r.hong && r.hong.length) {
-      than += '<div style="margin-top:9px;font-size:12px;color:#b3261e;line-height:1.6">' +
-        r.hong.slice(0, 8).map(function (x) {
-          return h(x.ngay + ' ' + (x.so_gd || '')) + ': ' + h(x.loi);
-        }).join('<br>') + '</div>';
-    }
+    var than = r.loi_nhan || 'Đã ghi xong.';
+    if (r.hong && r.hong.length) than += '\n' + r.hong.slice(0, 8).map(function (x) { return dmy(x.ngay) + ' ' + (x.so_gd || '') + ': ' + x.loi; }).join('\n');
     baoTin(than, 'Nhập sao kê xong');
     go(scrNhapSaoKe, true);
   } catch (e) {
