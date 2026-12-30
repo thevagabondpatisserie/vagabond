@@ -37,6 +37,9 @@
 
 	function ve() {
 		var g = document.getElementById("bt-luoi");
+		/* Ô trước lưu xong lúc bếp đang gõ ô này: đừng vẽ lại, vẽ là mất số đang gõ. */
+		var dangGo = document.getElementById("bt-inp");
+		if (DANG_SUA !== null && dangGo && document.activeElement === dangGo && dangGo.getAttribute("data-cua") === DANG_SUA) return;
 		var khoa = JSON.stringify([DL && DL.dong, DANG_SUA]);
 		if (khoa === VE_TRUOC && g.childElementCount) return;
 		VE_TRUOC = khoa;
@@ -48,7 +51,7 @@
 		DL.dong.slice().sort(function (a, b) { return a.ma_hang < b.ma_hang ? -1 : 1; })
 			.forEach(function (d) {
 				var oBtp = DANG_SUA === d.ma_hang
-					? '<div class="bt-o dang"><label>BTP sẵn</label><input id="bt-inp" type="number" min="0" value="' + (d.so_btp || 0) + '"></div>'
+					? '<div class="bt-o dang"><label>BTP sẵn</label><input id="bt-inp" data-cua="' + d.ma_hang + '" type="number" min="0" value="' + (d.so_btp || 0) + '"></div>'
 					: '<div class="bt-o sua" data-id="' + d.ma_hang + '"><label>BTP sẵn</label><b>' + (d.so_btp || 0) + "</b>"
 						/* v653: ai đổi BTP sẵn lần gần nhất (chữ máy chủ dựng sẵn). */
 						+ (((d.doi || {}).so_btp || {}).chu ? '<div class="bt-ai">' + chuSach(d.doi.so_btp.chu) + "</div>" : "") + "</div>";
@@ -85,7 +88,7 @@
 
 	function luuO() {
 		var inp = document.getElementById("bt-inp");
-		if (!inp || DANG_SUA === null) return;
+		if (!inp || DANG_SUA === null || inp.getAttribute("data-cua") !== DANG_SUA) return;
 		var ma = DANG_SUA, gt = parseInt(inp.value || "0", 10);
 		DANG_SUA = null;
 		API("luu_btp", { ma_hang: ma, so_btp: gt })
@@ -216,6 +219,8 @@
 		document.getElementById("bt-luoi").addEventListener("click", function (ev) {
 			var o = ev.target.closest(".bt-o.sua");
 			if (!o) return;
+			/* Safari iPhone chạm sang ô khác mà ô cũ chưa mất con trỏ: lưu ô cũ trước đã. */
+			if (DANG_SUA !== null) luuO();
 			DANG_SUA = o.getAttribute("data-id");
 			ve();
 			var inp = document.getElementById("bt-inp");

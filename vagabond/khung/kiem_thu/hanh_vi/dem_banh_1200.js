@@ -117,6 +117,13 @@ function nap() {
   a = nap(); a.db.dong[0].lo[0].so = 5; a.db.dong[0].ket = { dem: 5, may: 5, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '' };
   await a.g.DEM_BANH.mo('SALES', '2026-12-29', 'BA3'); await nghi();
   la('mở đúng món thì con trỏ nằm ở ô của món đó', a.mon('BA3').querySelector('[data-o]')._daFocus, true);
+  /* v1246: mở từ ô của một món thì chỉ hiện đúng món đó, có đường sang món kế và về cả danh sách. */
+  var dsMon = function () { return a.lop().querySelectorAll('[data-mon]').map(function (n) { return n.getAttribute('data-mon'); }); };
+  la('mở từ một món: chỉ có món đó, không có nút ghi 0 hàng loạt', [dsMon(), !!a.lop().querySelector('[data-het]')], [['BA3'], false]);
+  await a.bam(a.lop().querySelector('[data-ke]'));
+  la('Đếm tiếp: món chưa đếm kế tiếp, vòng lại từ đầu, bỏ qua món đã đếm', dsMon(), ['BA2']);
+  await a.bam(a.lop().querySelector('[data-tatca]'));
+  la('Xem cả danh sách: đủ món, món vừa đếm được tô nền', [dsMon(), a.mon('BA2').className], [['BA1', 'BA2', 'BA3', 'BA4'], 'db-mon dang']);
   a.goi = []; i = a.go('BA3', 'dem_sx', '8'); a.focus = null;
   var oAnh = a.lop().querySelector('#db-anh'); oAnh.files = [{}]; oAnh.dispatchEvent({ type: 'change', target: oAnh }); await nghi();
   la('ảnh nén xuống 2000 điểm, tên tệp theo quy ước, để riêng tư', [a.canh, a.tep], [[2000, 1500], ['PHIEU-DEM-SALES-2026-12-29.jpg', ['is_private', '1']]]);

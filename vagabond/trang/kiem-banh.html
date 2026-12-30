@@ -401,7 +401,10 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 #db-lop .db-bao{font-size:13.5px;line-height:1.45;color:#0A7186}
 #db-lop .db-bao:not(:empty){margin-top:8px}
 #db-lop .db-bao.loi{color:#C2361F;font-weight:600}
-#db-lop #db-ds{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}
+#db-lop #db-ds{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px;overflow-anchor:none}
+#db-lop .db-mon:focus-within,#db-lop .db-mon.dang{background:#EAF6F4;box-shadow:-16px 0 0 #EAF6F4,16px 0 0 #EAF6F4}
+#db-lop.mot .db-nut,#db-lop.mot #db-tim,#db-lop.mot .db-loc{display:none}
+#db-lop.mot .db-mon{border-bottom:0}
 #db-lop .db-mon{padding:12px 0;border-bottom:1px solid #eef0f1}
 #db-lop .db-hang{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #db-lop .db-hang img,#db-lop .db-hang>i{width:52px;height:52px;flex:none;border-radius:12px;object-fit:cover;background:#F3F1EC}
@@ -430,8 +433,10 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 #db-lop summary{min-height:48px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#0A7186;cursor:pointer}
 #db-lop .db-rong{padding:28px 8px;text-align:center;font-size:14px;line-height:1.5;color:#656D73}
 #db-lop #db-day{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e8ebec;background:#fff}
-#db-lop #db-day button{width:100%;min-height:48px}
+#db-lop #db-day button{display:block;width:100%;min-height:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#db-lop #db-day button+button{margin-top:8px}
 @media(min-width:760px){#db-lop{align-items:center}#db-lop .db-tam{height:90vh;border-radius:22px}}
+#db-lop.mot .db-tam{height:440px;max-height:96vh;max-height:96dvh}
 </style>
 <div id="kb">
   <a class="kb-back" href="/phan-he-ban-hang">‹ Đơn hàng và Sales</a>

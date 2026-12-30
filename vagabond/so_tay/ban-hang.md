@@ -1654,6 +1654,23 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
 - Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
 
+## Đếm một món bánh trên bảng Kiểm bánh
+Từ khoá: đếm một món, kiểm tay, đếm tiếp, xem cả danh sách, tìm lại món, nhảy món, đếm lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), ô Kiểm tay của món | [[Đếm tiếp]] |
+
+**Các bước**
+1. Ở bảng của quầy, bấm ô Kiểm tay của món. Màn chỉ hiện đúng món vừa bấm, gõ số rồi bấm Enter.
+2. Món báo lệch thì chọn lý do ngay dưới món.
+3. Bấm [[Đếm tiếp]] để sang món chưa đếm kế tiếp, không phải tìm.
+4. Bấm [[Xem cả danh sách]] nếu muốn thấy mọi món. Món vừa đếm được tô nền.
+
+**Lưu ý**
+- Ở tab Sales, món đã đếm có dòng "Đếm lúc". Bấm dòng đó để đếm lại đúng món.
+- Đếm cả tủ cuối ngày thì bấm [[Đếm bánh]] như cũ.
+
 ## Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
 Từ khoá: đợt nhập, đợt 1, nhận bánh, cùng chuyến, chuyến khác, gõ hai lần, số nhận bánh
 
