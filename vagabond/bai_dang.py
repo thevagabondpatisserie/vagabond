@@ -2512,34 +2512,38 @@ def gio_trong(ma=None, ngay=None):
 
 def _bao_cho_duyet(doc):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 		kenh_zalo.bao("viec", "don_web", "Bài đăng chờ Marketing duyệt: %s" % (doc.tieu_de or doc.name),
 			["Kênh: %s" % ", ".join(KENH[k]["ten"] for k in chuan_kenh(doc.kenh_chon, doc.kieu))],
 			link=_link_man(), khoa="bai_cho_duyet:%s:%s" % (doc.name, doc.ban_luu),
-			ma_tin="mkt_bai_cho_duyet")
+			ma_tin="mkt_bai_cho_duyet", nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
 
 def _bao_den_gio(doc, kenh_ten):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 		td, dong = chu_tin_den_gio(doc.tieu_de or doc.name, _dt(doc.hen_luc).strftime("%H:%M %d/%m"), kenh_ten)
 		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
-			khoa="bai_den_gio:%s:%s" % (doc.name, str(doc.hen_luc)[:16]), ma_tin="mkt_bai_dang_den_gio")
+			khoa="bai_den_gio:%s:%s" % (doc.name, str(doc.hen_luc)[:16]), ma_tin="mkt_bai_dang_den_gio",
+			nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
 
 def _bao_gd(doc, viec, them=""):
-	"""Tin Zalo cho nhóm Marketing: giám đốc duyệt, đồng ý nội dung hay trả lại bài (v666)."""
+	"""Báo người gửi bài: giám đốc duyệt, đồng ý nội dung hay trả lại (v666; v1232 báo đúng người thay nhóm Zalo)."""
 	try:
 		from frappe.utils import get_fullname
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
+		# Giám đốc tự gửi rồi tự duyệt thì báo Marketing, không báo lại chính người vừa bấm.
+		gui = doc.get("nguoi_gui_gd") or doc.get("owner")
 		td, dong = tin_giam_doc(viec, doc.tieu_de or doc.name, get_fullname(frappe.session.user), them,
 			doc.get("phan_sua_duyet") if int(doc.get("sua_la_gd") or 0) else "")
 		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
-			khoa="bai_gd:%s:%s:%s" % (viec, doc.name, doc.ban_luu), ma_tin="mkt_bai_gd_duyet")
+			khoa="bai_gd:%s:%s:%s" % (viec, doc.name, doc.ban_luu), ma_tin="mkt_bai_gd_duyet",
+			nguoi_giu=[gui] if gui and gui != frappe.session.user else nguoi_giu.nhom_marketing(), chi_giu=1)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
@@ -2579,7 +2583,7 @@ def gui_giam_doc(ma=None, ban_luu=None):
 @frappe.whitelist()
 def gd_dong_y(ma=None, ban_luu=None):
 	"""v666: giám đốc đồng ý NỘI DUNG (bài chưa đủ ảnh, giờ để đăng). Bài về Nháp để
-	Marketing thêm ảnh, chọn giờ rồi tự duyệt; nhóm Marketing nhận tin Zalo."""
+	Marketing thêm ảnh, chọn giờ rồi tự duyệt; người gửi bài nhận thông báo."""
 	_kiem_soan()
 	_kiem_gd()
 	doc = _doc_khoa(ma)
@@ -2948,11 +2952,12 @@ def _xep_dang(ma):
 
 def _bao_loi_dang(doc, kenh, chu, mot_phan=False):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 		kenh_zalo.bao("viec", "don_web", ("Bài mới lên một phần %s: %s" if mot_phan else "Bài chưa tự lên %s: %s") % (
 			KENH[kenh]["ten"], doc.tieu_de or doc.name),
 			[chu, "Mở bài để Thử lại hoặc đăng tay."], link=_link_man(),
-			khoa="bai_loi:%s:%s:%s" % (doc.name, kenh, doc.ban_luu), ma_tin="mkt_bai_dang_den_gio")
+			khoa="bai_loi:%s:%s:%s" % (doc.name, kenh, doc.ban_luu), ma_tin="mkt_bai_dang_den_gio",
+			nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 

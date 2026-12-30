@@ -44,6 +44,7 @@ async function dungTrang(tra, timKiem) {
     },
   };
   g.window = g;
+  if (tra.__nhan) g.vgbNhan = tra.__nhan; /* chữ và ảnh Marketing đã sửa ở trình biên tập */
   g.scrollTo = function () {};
   vm.createContext(g);
   vm.runInContext(doc('vagabond/public/web_order/chu.js').split('(function ()')[0], g);

@@ -313,15 +313,29 @@ def _bill_tien_mat(diem, tu, den):
 	if loc is None:
 		frappe.throw("Không nhận ra điểm bán %r." % diem)
 	loc = dict(loc)
-	loc["posting_date"] = ["between", [tu, den]]
 	loc["docstatus"] = ["<", 2]
-	return frappe.get_all(
-		"Sales Invoice",
-		filters=loc,
-		fields=["name", "posting_date", "grand_total", "vgb_pt_thanh_toan",
-			"vgb_tam_tinh", "vgb_huy", "custom_pancake_id", "custom_pancake_display_id"],
-		limit_page_length=0,
-	)
+	truong = ["name", "posting_date", "grand_total", "vgb_pt_thanh_toan",
+		"vgb_tam_tinh", "vgb_huy", "custom_pancake_id", "custom_pancake_display_id"]
+	khoang = ["between", [tu, den]]
+	if not isinstance(loc.get("vgb_quay"), str):
+		# Sales Online: theo ngày hoá đơn, cùng số với màn Chốt ca của Sales.
+		return frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=khoang),
+			fields=truong, limit_page_length=0)
+	# v1229: tiền mặt của quầy vào két NGÀY BÁN. Bill ngày cũ đổi sang ngày ghi sổ mà đếm theo ngày mới
+	# thì số kỳ vọng ngày bán hụt đi và ngày ghi sổ đòi thêm khoản đã nộp.
+	from vagabond import ngay_ban
+
+	# Đổi ngày chỉ đi về sau, nên bill bán trong khoảng luôn mang posting_date từ ngày đầu trở đi (dùng chỉ mục).
+	ds = frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=[">=", tu]),
+		or_filters={"posting_date": khoang, ngay_ban.TRUONG: khoang},
+		fields=truong + [ngay_ban.TRUONG], limit_page_length=0)
+	ra = []
+	for r in ds:
+		ng = ngay_ban.ngay_dem(r)
+		if str(tu)[:10] <= ng <= str(den)[:10]:
+			r["posting_date"] = ng
+			ra.append(r)
+	return ra
 
 
 def _tien_mat_co_thu_ho(ma_diem, tu, den):

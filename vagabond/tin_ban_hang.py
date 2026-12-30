@@ -146,7 +146,7 @@ def nhac_tien_chua_gan():
 		ds = sao_ke_cho.tien_vao(GIO_CHUA_GAN)
 		if not ds:
 			return
-		kq = tcc.soan_vao(ds, GIO_CHUA_GAN)
+		kq = tcc.soan_vao(ds, GIO_CHUA_GAN, hom_nay=nowdate())
 		if not kq:
 			return
 		kenh_zalo.bao("viec", "cong_no", kq[0], kq[1],

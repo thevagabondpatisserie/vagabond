@@ -547,11 +547,11 @@ def trang_thai_theo_ma(ds_item):
 
 def _nhac_mot(bg):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 
 		kenh_zalo.bao("viec", "don_web", "Bánh mới chờ ảnh trên web: %s" % bg.ten, chu_nhac([bg.ten]),
 			link="/bien-tap-web", khoa="banh_cho_anh:%s" % bg.khoa, ma_tin="mkt_banh_cho_anh",
-			kiem="banh_cho_anh", nguon=bg.name)
+			kiem="banh_cho_anh", nguon=bg.name, nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(title="Bánh trên web: chưa nhắn được Marketing", message=frappe.get_traceback())
 
@@ -572,11 +572,11 @@ def nhac_cho_anh():
 		limit_page_length=0, ignore_permissions=True)
 	if not ds:
 		return
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	kenh_zalo.bao_hoac_ghi_loi("viec", "don_web", "%d bánh chờ ảnh trên web" % len(ds), chu_nhac([x.ten for x in ds]),
 		link="/bien-tap-web", khoa="banh_cho_anh_ngay:%s" % frappe.utils.nowdate(), ma_tin="mkt_banh_cho_anh",
-		kiem="banh_cho_anh")
+		kiem="banh_cho_anh", nguoi_giu=nguoi_giu.nhom_marketing())
 	frappe.db.sql("update `tab%s` set nhac_luc=%%s where trang_thai=%%s" % DT, (frappe.utils.now_datetime(), CHO_ANH))
 
 

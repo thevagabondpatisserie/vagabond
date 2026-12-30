@@ -44,7 +44,8 @@
   "da_xem",
   "nghi_tu",
   "ra_truoc",
-  "vang"
+  "vang",
+  "de_xuat"
  ],
  "fields": [
   {
@@ -282,10 +283,17 @@
    "description": "v1022: ghi lúc bấm Vào lại, mỗi khoảng từ lúc ra tới lúc vào lại.",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "de_xuat",
+   "fieldtype": "Check",
+   "label": "Máy đề xuất, chưa ai sửa",
+   "read_only": 1,
+   "default": "0"
   }
  ],
  "links": [],
- "modified": "2026-12-25 22:30:00.000000",
+ "modified": "2026-12-30 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lich Ca",

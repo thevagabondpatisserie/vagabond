@@ -87,7 +87,7 @@ def getdate(v=None):
 
 # Đổi số này mỗi khi đổi cách một luật tính. Việc đã giao lưu kèm số này để
 # sau này tra ngược được việc đó sinh ra từ luật phiên bản nào.
-PHIEN_BAN_LUAT = "351.1"
+PHIEN_BAN_LUAT = "1229.1"
 
 # Ngưỡng THỬ, anh Việt chốt lại sau khi thấy ví dụ thật (Codex #351 mục 2).
 # Mỗi luật xu hướng cần đủ ba thứ cùng lúc: đủ mẫu, đủ chênh tuyệt đối, đủ
@@ -163,6 +163,11 @@ LUAT = {
 	"mon_giam": {"ten": "Món giảm hai tuần liền", "muc": "vua", "bo_phan": ["marketing", "bep"], "han": 3, "an_sau_xong": 7, "bo_qua_toi_da": 14},
 	"lo_can_han": {"ten": "Lô sắp hết hạn", "muc": "vua", "bo_phan": ["kho", "bep"], "han": 1, "an_sau_xong": 3, "bo_qua_toi_da": 7},
 	"mon_tang": {"ten": "Món đang lên", "muc": "vua", "bo_phan": ["marketing"], "han": 3, "an_sau_xong": 7, "bo_qua_toi_da": 14},
+	# v1229: bốn luật bánh mùa, số lấy từ mua_vu_dem.tinh_hinh. Đếm chưa tin được thì chỉ báo đếm lại, không báo thừa.
+	"mua_lech": {"ten": "Số đếm bánh mùa đang lệch", "muc": "cao", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 0, "bo_qua_toi_da": 1},
+	"mua_dem_cu": {"ten": "Bánh mùa cần đếm lại", "muc": "cao", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 0, "bo_qua_toi_da": 2},
+	"mua_thua": {"ten": "Bánh mùa đang thừa", "muc": "cao", "bo_phan": ["sales", "marketing"], "han": 0, "an_sau_xong": 1, "bo_qua_toi_da": 3},
+	"mua_web_dong": {"ten": "Còn bánh mà web đang tắt", "muc": "vua", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 1, "bo_qua_toi_da": 3},
 	"mon_moi": {"ten": "Món mới có đà", "muc": "thap", "bo_phan": ["marketing"], "han": 7, "an_sau_xong": 14, "bo_qua_toi_da": 14},
 }
 
@@ -493,6 +498,57 @@ def nhan_dinh_lo(lo, hom_nay, n=None):
 			x["cau_ngan"] = "%d lô còn hàng hết hạn trong %d ngày tới." % (len(ds), n["ngay_can_han"])
 		ra.append(x)
 	return ra
+
+
+# Chỗ làm việc đó trên app, để người nhận bấm một cái là tới.
+MO_CHO = {
+	"mua_lech": {"chu": "Mở Đếm bánh", "duong": "/kiem-banh?diem=SALES&dem=1"},
+	"mua_dem_cu": {"chu": "Mở Đếm bánh", "duong": "/kiem-banh?diem=SALES&dem=1"},
+	"mua_thua": {"chu": "Mở Bánh mùa", "duong": "/kiem-banh-theo-mua"},
+	"mua_web_dong": {"chu": "Mở Bánh mùa", "duong": "/kiem-banh-theo-mua"},
+}
+LUAT_MUA = ("mua_lech", "mua_dem_cu", "mua_thua", "mua_web_dong")
+CON_NHIEU = 10  # còn ít nhất chừng này cái mà web tắt mới nhắc
+
+
+def _ke(ds, n=3):
+	"""Kể tên vài món, còn lại đếm số. THUẦN."""
+	return ", ".join(ds[:n]) + (" và %d món nữa" % (len(ds) - n) if len(ds) > n else "")
+
+
+def nhan_dinh_mua(ds):
+	"""Bốn luật bánh mùa, từ mua_vu_dem.tinh_hinh. THUẦN.
+
+	Lệch và đếm cũ gom một việc cho cả mùa: người đếm đi một vòng tủ là đếm hết, tách từng món thì thành chục việc."""
+	ra, lech, cu = [], {}, {}
+	for d in ds or []:
+		if cint(d.get("cho_chot")):
+			lech.setdefault(d["mua"], []).append(d)
+		elif d.get("dem_cu"):
+			cu.setdefault(d["mua"], []).append(d)
+		elif not cint(d.get("tren_web")):
+			if cint(d["con"]) >= CON_NHIEU:
+				ra.append(_nd("mua_web_dong", d["ma"], d["mua"], "%s còn %s cái mà web đang tắt" % (d["ten"], so(d["con"])),
+					"Theo lần đếm gần nhất, %s còn bán được %s cái, nhưng khách không đặt được trên web." % (d["ten"], so(d["con"])),
+					"Còn bán thì mở lại món trên web. Cố ý giữ lại thì bấm Bỏ qua.", _doi_mua(d), {"con": cint(d["con"])}, diem=d["con"]))
+		elif cint(d.get("thua")):
+			ra.append(_nd("mua_thua", d["ma"], d["mua"], "%s có thể thừa %s cái" % (d["ten"], so(d["thua"])),
+				"Còn bán %s cái. Khách đặt trung bình %s cái/ngày, còn %s ngày là hết mùa (%s)." % (so(d["con"]), _tb(d["nhip"]), so(d["ngay_con"]), ngay_ngan(d["den_ngay"])),
+				"Sales mời thêm khách đang hỏi bánh, Marketing đăng bài món này, và báo bếp khoan làm thêm.", _doi_mua(d),
+				{"con": cint(d["con"]), "nhip": d["nhip"], "thua": cint(d["thua"])}, diem=d["thua"]))
+	for mua, x in lech.items():
+		ra.append(_nd("mua_lech", mua, "", "%s: %d món đếm lệch, chờ nhận số" % (x[0]["ten_mua"], len(x)),
+			"%s đếm khác số máy. Chưa nhận thì web vẫn bán theo số cũ." % _ke([d["ten"] for d in x]),
+			"Quản lý Sales mở Kiểm bánh, tab Sales, tấm Đếm bánh: xem lý do rồi bấm Nhận số đếm này, hoặc đếm lại.", _doi_mua(x[0], mua), {"mon": [d["ma"] for d in x]}, diem=len(x)))
+	for mua, x in cu.items():
+		ra.append(_nd("mua_dem_cu", mua, "", "%s: %d món cần đếm lại" % (x[0]["ten_mua"], len(x)),
+			"%s. Số còn bán trên web và số đang thừa chưa chắc đúng." % _ke(["%s %s" % (d["ten"], d["dem_cu"]) for d in x]),
+			"Đếm bánh trong tủ rồi ghi ở Kiểm bánh, tab Sales, tấm Đếm bánh.", _doi_mua(x[0], mua), {"mon": [d["ma"] for d in x]}, diem=len(x)))
+	return ra
+
+
+def _doi_mua(d, mua=None):
+	return {"loai": "mua", "ma": mua or d["ma"], "ten": d["ten_mua"] if mua else d["ten"], "anh": d.get("hinh") or ""}
 
 
 def _nd(luat, doi_tuong, pham_vi, tieu_de, cau, goi_y, doi, so_lieu, diem=0):
@@ -938,6 +994,7 @@ TEN_PHAN_HONG = {
 	"xu_huong": "món tăng, món giảm",
 	"thieu": "món có thể thiếu ngày mai",
 	"lo": "lô quá hạn, cận hạn",
+	"mua": "bánh theo mùa",
 }
 
 
@@ -1016,6 +1073,11 @@ def dung_bang_sang():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "phan_tich: lo")
 		hong.append("lo")
+	try:
+		nd += _nhan_dinh_mua()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "phan_tich: banh mua")
+		hong.append("mua")
 	anh = _anh_mon([x["doi"]["ma"] for x in nd if x["doi"]["loai"] == "mon" and not x["doi"].get("anh")])
 	for x in nd:
 		if x["doi"]["loai"] == "mon" and not x["doi"].get("anh"):
@@ -1037,6 +1099,22 @@ def dung_bang_sang():
 	}
 	frappe.cache().set_value(KHOA_DEM, bang, expires_in_sec=60 * 60 * 48)
 	return bang
+
+
+def _nhan_dinh_mua():
+	from vagabond import mua_vu_dem
+	return nhan_dinh_mua(mua_vu_dem.tinh_hinh())
+
+
+def lam_moi_mua():
+	"""Bánh mùa đổi trong ngày (đếm lại, nhận số, bán thêm) nên phần này tính lại mỗi nửa giờ, không chờ 7 giờ sáng mai.
+	Chỉ thay các dòng bánh mùa của bảng đang có; chưa có bảng thì thôi. Trả bảng hiện hành hoặc None."""
+	b = _doc_bang()
+	if b is None:
+		return None
+	b["nhan_dinh"] = xep([x for x in b.get("nhan_dinh") or [] if x["luat"] not in LUAT_MUA] + _nhan_dinh_mua())
+	frappe.cache().set_value(KHOA_DEM, b, expires_in_sec=60 * 60 * 48)
+	return b
 
 
 def dung_bang_sang_tu_dong():
@@ -1228,7 +1306,7 @@ def _doc_bang_sang(tab="can_giao", bo_phan="", ky=""):
 		"dang_loc": 1 if (bo_phan or (ky and tab != "can_giao")) else 0,
 		"tong_loc": len(hien),
 		"chip_bo_phan": [{"k": k, "ten": TEN_BO_PHAN[k], "ic": ICON_BO_PHAN[k], "so": dem_bp.get(k, 0)} for k in duoc],
-		"ds": hien,
+		"ds": _gan_cho(hien),
 		"chat_luong": (b or {}).get("chat_luong") or [],
 		"ly_do_bo_qua": [{"k": k, "ten": t} for k, t in LY_DO_BO_QUA],
 		"ten_bo_phan": TEN_BO_PHAN,
@@ -1246,6 +1324,11 @@ def dem_trang_chu():
 		return {"can_giao": 0, "tre": 0, "co_quyen": 0}
 	kq = _doc_bang_sang()
 	return {"can_giao": kq["dem_tong"]["can_giao"], "tre": kq["dem_tong"]["tre"], "dang_dung": kq["dang_dung"], "co_quyen": 1}
+
+
+def _gan_cho(ds):
+	"""Mỗi nhận định kèm chỗ làm (nút mở thẳng màn)."""
+	return [dict(x, mo=MO_CHO[x["luat"]]) if x.get("luat") in MO_CHO else x for x in ds]
 
 
 def _tim_nhan_dinh(khoa):
@@ -1301,13 +1384,19 @@ def _nha_khoa(ten):
 
 
 @frappe.whitelist()
-def nguoi_de_giao(khoa):
+def nguoi_de_giao(khoa=None, viec=None):
 	"""Danh sách người để chọn khi giao: người máy gợi ý trước, rồi mọi tài
 	khoản nội bộ đang bật (ô chọn có tìm, không bao giờ ô gõ tay)."""
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o('BCSANG', lambda: _kiem_quyen())
 	_kiem_quyen()
-	x = _tim_nhan_dinh(khoa)
+	if viec:
+		t, q = _lay_viec(viec, ghi=True)
+		if q != "quan_ly":
+			frappe.throw("Chỉ quản lý bộ phận mới chuyển việc cho người khác.", frappe.PermissionError)
+		x = {"bo_phan": (t.get("vgb_goi_y_bo_phan") or "").split(","), "doi": {}, "han": 0, "tieu_de": t.subject}
+	else:
+		x = _tim_nhan_dinh(khoa)
 	from vagabond import giao_viec
 
 	goi_y = set()
@@ -1336,6 +1425,17 @@ def _ds_email(nguoi):
 	return [x for x in dict.fromkeys(nguoi or []) if x]
 
 
+def _kiem_nguoi(nguoi):
+	ds = _ds_email(nguoi)
+	if not ds:
+		frappe.throw("Chưa chọn người nhận việc. Chọn ít nhất một người rồi bấm Giao.")
+	for e in ds:
+		loi = loi_nguoi_nhan(e, frappe.db.get_value("User", e, ["enabled", "user_type"], as_dict=True))
+		if loi:
+			frappe.throw(loi)
+	return ds
+
+
 @frappe.whitelist()
 def giao(khoa, nguoi, han=None, ghi_chu=None):
 	"""Giao một nhận định thành việc: một Task, ToDo cho từng người nhận.
@@ -1346,16 +1446,17 @@ def giao(khoa, nguoi, han=None, ghi_chu=None):
 	"""
 	_kiem_quyen()
 	x = _tim_nhan_dinh(khoa)
-	ds = _ds_email(nguoi)
-	if not ds:
-		frappe.throw("Chưa chọn người nhận việc. Chọn ít nhất một người rồi bấm Giao.")
-	for e in ds:
-		loi = loi_nguoi_nhan(e, frappe.db.get_value("User", e, ["enabled", "user_type"], as_dict=True))
-		if loi:
-			frappe.throw(loi)
+	ds = _kiem_nguoi(nguoi)
 	han = getdate(han) if han else add_days(_hom_nay(), cint(x.get("han")))
 	if han < _hom_nay():
 		frappe.throw("Hạn không được trước hôm nay.")
+	return _tao_viec(x, ds, han, ghi_chu)
+
+
+def _tao_viec(x, ds, han, ghi_chu=None, may=0, ghi_xuong=True):
+	"""Tạo Task cho một nhận định, dùng chung cho người bấm Giao việc và máy điều hành Sales (may=1).
+	Người gọi đã kiểm quyền và người nhận. ghi_xuong=False chỉ dành cho ca kiểm chạy trong điểm lưu."""
+	khoa = x["khoa"]
 	khoa_ten = _khoa_ten(khoa)
 	try:
 		ly, co = ly_do_an(x["luat"], _viec_cua_khoa(khoa), _hom_nay())
@@ -1380,6 +1481,7 @@ def giao(khoa, nguoi, han=None, ghi_chu=None):
 			"vgb_goi_y_den_ngay": (_doc_bang() or {}).get("den_ngay"),
 			"vgb_goi_y_so_lieu": json.dumps({"cau": x["cau"], "so_lieu": x.get("so_lieu")}, ensure_ascii=False),
 			"vgb_goi_y_anh": x["doi"].get("anh") or "",
+			"vgb_may_giao": 1 if may else 0,
 		})
 		t.flags.vgb_bang_sang = True  # loi_tao_viec: Task do máy tạo
 		t.insert(ignore_permissions=True)
@@ -1395,7 +1497,8 @@ def giao(khoa, nguoi, han=None, ghi_chu=None):
 		# Frappe commit thì người bấm thứ hai lấy được khoá mà chưa thấy Task
 		# vừa tạo, và sinh việc thứ hai (vgb_goi_y_khoa không có ràng buộc duy
 		# nhất). Khoá tên của MariaDB gắn theo phiên, không theo giao dịch.
-		frappe.db.commit()
+		if ghi_xuong:
+			frappe.db.commit()
 		return {"ok": 1, "name": t.name, "so_nguoi": len(ds), "han": str(han)}
 	finally:
 		_nha_khoa(khoa_ten)
@@ -1439,6 +1542,39 @@ def _gan_nguoi(t, ds, mo_ta, han):
 	if frappe.session.user not in ds and frappe.session.user not in ("Administrator", "Guest"):
 		add_docshare("Task", t.name, user=frappe.session.user, read=1, write=1, flags={"ignore_share_permission": True})
 	return so
+
+
+@frappe.whitelist(methods=["POST"])
+def chuyen(name, nguoi):
+	"""Quản lý bộ phận chuyển một việc đang mở cho người khác. Người cũ vẫn xem lại được, thôi phải làm."""
+	t, q = _lay_viec(name, ghi=True)
+	if q != "quan_ly":
+		frappe.throw("Chỉ quản lý bộ phận mới chuyển việc cho người khác.", frappe.PermissionError)
+	ds = _kiem_nguoi(nguoi)
+	n = _chuyen(name, ds)
+	if n is None:
+		frappe.throw("Việc này vừa đóng, không chuyển được nữa. Tải lại màn.")
+	_bao_viec(name, t.subject, ds, "Việc được chuyển cho bạn")
+	return {"ok": 1, "so_nguoi": n}
+
+
+def _chuyen(name, ds):
+	"""Đổi người nhận của một việc, khoá dòng việc rồi mới đọc trạng thái. Trả số người, None khi việc đã đóng."""
+	r = frappe.db.sql("select status from `tabTask` where name = %s for update", (name,))
+	if not r or r[0][0] not in TASK_MO:
+		return None
+	t = frappe.get_doc("Task", name)
+	for x in frappe.get_all("ToDo", filters={"reference_type": "Task", "reference_name": name, "status": "Open", "allocated_to": ["not in", ds]}, pluck="name", limit_page_length=0):
+		d = frappe.get_doc("ToDo", x)
+		d.status = "Cancelled"
+		d.save(ignore_permissions=True)
+	return _gan_nguoi(t, ds, t.subject, max(getdate(t.exp_end_date), _hom_nay()) if t.exp_end_date else _hom_nay())
+
+
+def _bao_viec(name, tieu_de, ds, dau):
+	from vagabond import thong_bao
+	return sum((thong_bao.gui(e, dau, str(tieu_de or "")[:160], "/viec-can-lam", "Task:%s" % name) or {}).get("gui") or 0
+		for e in ds if e != frappe.session.user)
 
 
 @frappe.whitelist()
@@ -1546,6 +1682,8 @@ def viec(name):
 		"den_ngay": str(t.get("vgb_goi_y_den_ngay") or ""),
 		"xong_boi": ten.get(t.get("completed_by"), t.get("completed_by") or ""),
 		"quyen": q,
+		"may_giao": cint(t.get("vgb_may_giao")),
+		"mo": MO_CHO.get(t.get("vgb_goi_y_luat")),
 		"sua_duoc": 1 if t.status in TASK_MO else 0,
 		# Cho nút "Bỏ qua việc này" trên Desk: một nguồn lý do, trần ngày.
 		"ly_do_bo_qua": [{"k": k, "ten": ten} for k, ten in LY_DO_BO_QUA],
@@ -1870,5 +2008,11 @@ TRUONG_MOI = {
 			"insert_after": "vgb_goi_y_bo_qua_ly_do"},
 		{"fieldname": "vgb_goi_y_anh", "label": "Ảnh", "fieldtype": "Data", "read_only": 1, "hidden": 1,
 			"insert_after": "vgb_goi_y_nhac_lai"},
+		{"fieldname": "vgb_may_giao", "label": "Máy tự giao", "fieldtype": "Check", "read_only": 1,
+			"insert_after": "vgb_goi_y_anh"},
+		{"fieldname": "vgb_may_nhac", "label": "Máy đã nhắc lúc", "fieldtype": "Datetime", "read_only": 1,
+			"insert_after": "vgb_may_giao"},
+		{"fieldname": "vgb_may_len", "label": "Đã chuyển quản lý lúc", "fieldtype": "Datetime", "read_only": 1,
+			"insert_after": "vgb_may_nhac"},
 	],
 }

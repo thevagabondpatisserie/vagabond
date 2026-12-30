@@ -187,6 +187,7 @@ def _():
 		"vgb_ban_tru_kho_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_sx_621_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_may_ghi_sx_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_dung_chuyen_quay": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"tk_chi_phi_qua_tang": ("tab_ke_toan", "sec_qua_tang"),
 		# v615: ô tài khoản Giám đốc thu hộ có mục riêng, không lẫn vào mục hàng biếu tặng.
 		"tk_gd_thu_ho": ("tab_ke_toan", "sec_tra_truoc_khach"),
