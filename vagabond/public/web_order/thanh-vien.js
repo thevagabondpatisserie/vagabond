@@ -189,7 +189,9 @@
   function veHoChieu(h, g) {
     const o = tao('section', '', 'hc'); o.setAttribute('data-ho-chieu', '');
     const ke = h.moc.find(m => !m.xong);
-    o.append(tao('h3', C('tv1219_ten', 'Hộ chiếu bánh'), 'hc-ten'),
+    const ten = tao('h3', '', 'hc-ten'), cum = tao('span', '', 'ten-ct passeport');
+    cum.setAttribute('role', 'img'); cum.setAttribute('aria-label', 'Le Passeport Vagabond'); ten.append(cum);
+    o.append(ten, tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'),
       tao('p', ke ? (ke.co >= ke.can ? C('tv1219_du', 'Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển vào Ví.', { can: ke.can, qua: ke.qua })
         : C('tv1219_con', 'Còn {con} loại bánh nữa để nhận {qua}.', { con: ke.can - ke.co, qua: ke.qua }))
         : C('tv1219_het', 'Quý khách đã nhận đủ quà của các mốc.')));
