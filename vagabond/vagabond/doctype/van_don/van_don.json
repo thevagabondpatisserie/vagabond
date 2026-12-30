@@ -45,6 +45,9 @@
   "kiem_hop_luc",
   "kiem_hop_boi",
   "ban_chup",
+  "co_in_luc",
+  "co_in_boi",
+  "co_in_dau",
   "anh_giao",
   "giao_luc",
   "nguoi_trao",
@@ -360,6 +363,31 @@
    "read_only": 1
   },
   {
+   "description": "Hệ thống ghi khi Sales bấm in cờ bánh của đơn.",
+   "fieldname": "co_in_luc",
+   "fieldtype": "Datetime",
+   "label": "In cờ bánh lúc",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "co_in_boi",
+   "fieldtype": "Link",
+   "label": "Người in cờ bánh",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Dấu của lời chúc lúc in, để nhắc in lại khi lời chúc đổi.",
+   "fieldname": "co_in_dau",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Dấu lời chúc đã in",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "anh_giao",
    "fieldtype": "Attach",
    "label": "Anh giao thanh cong (tu xoa sau 30 ngay)"
@@ -642,7 +670,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-28 23:30:00.000000",
+ "modified": "2026-12-30 00:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

@@ -345,7 +345,7 @@ def soan_lai(ht=None):
 		frappe.throw("Trợ lý không đọc chat riêng nên không soạn được câu trả lời.")
 	for x in frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}, pluck="name"):
 		frappe.db.set_value(hop_thu.DT_TIN, x, "trang_thai", "Đã bỏ")
-	frappe.db.set_value(hop_thu.DT_HT, ht, "co_du_thao", 0, update_modified=False)
+	hop_thu._tinh_du_thao(ht)
 	frappe.db.commit()
 	frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, ep=1, enqueue_after_commit=True,
 		job_id="hop_thu_soan_" + ht, deduplicate=True)

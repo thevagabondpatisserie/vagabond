@@ -89,8 +89,11 @@ KHONG_DAU = (
 
 
 def bo_dau(s):
-	"""Bo dau tieng Viet va ha ve chu thuong. THUAN."""
-	s = str(s or "").lower()
+	"""Bo dau tieng Viet va ha ve chu thuong. THUAN.
+
+	Dựng sẵn (NFC) trước khi tra bảng: có nhà cung cấp gửi hoá đơn chữ "Túi" tách rời thành u + dấu sắc.
+	Không gộp lại thì "Túi" đó khác "Túi" trong Món, máy báo thiếu quy đổi dù đã khai (29/12/2026)."""
+	s = unicodedata.normalize("NFC", str(s or "")).lower()
 	ra = []
 	for c in s:
 		i = DAU.find(c)
@@ -530,6 +533,7 @@ def mon_may_doan(mo_ta):
 	return ma if ma and " " not in ma else ""
 
 
+import unicodedata
 import frappe
 from frappe.utils import flt
 

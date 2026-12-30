@@ -54,4 +54,42 @@ def _():
 		dung("người ngoài không đọc được", isinstance(_loi(lambda: _la_nguoi(ngoai, lambda: h.lay(json.dumps([v1])))), frappe.PermissionError))
 		dung("người ngoài không đổi được màu", isinstance(_loi(lambda: _la_nguoi(ngoai, lambda: h.nho_mau("Epi", "do"))), frappe.PermissionError))
 		la("màu giữ nguyên sau khi bị chặn", h._doc_nho()["epi"], "hong")
-	la("vận đơn giữ nguyên", frappe.db.get_all("Van Don", {"name": ["in", [v1, v2]]}, ["name", "modified", "ghi_chu_in"], order_by="name"), truoc)
+	la("vận đơn giữ nguyên khi chỉ xem", frappe.db.get_all("Van Don", {"name": ["in", [v1, v2]]}, ["name", "modified", "ghi_chu_in"], order_by="name"), truoc)
+
+
+@ca("1214 thật: ghi đã in cờ trên Van Don, màn Đơn hàng đọc ra chưa in, đã in, đổi lời chúc phải in lại; vai ngoài bị chặn; mốc sửa giữ nguyên")
+def _da_in():
+	from vagabond import so_don
+
+	ma = "KT1214X" + nen.ma_chu()
+	mon = _luu(frappe.get_doc({"doctype": "Item", "item_code": "BAWC1-" + ma, "item_name": "Bánh Ổ Epi, size 12cm", "is_stock_item": 1,
+		"item_group": nen._mot("Item Group", {"is_group": 0}), "stock_uom": nen._mot("UOM", {})})).name
+	vd = _luu(frappe.get_doc({"doctype": "Van Don", "ngay_giao": nowdate(), "tag_gio": "9h - 11h", "ma_don": ma, "khach": "Khách giả", "sdt": "0900001214",
+		"dia_chi": "1 Đường Thử", "kenh": "Shipper nội bộ", "trang_thai": "Chờ giao", "ghi_chu_in": "18h\nMừng bé Mẫu",
+		"mon": [{"ma_hang": mon, "ten": "Bánh Ổ Epi, size 12cm", "so_luong": 1, "gia": 1000}]})).name
+	sales, ngoai = _nguoi("Sales User"), _nguoi("HR User")
+	moc = frappe.db.get_value("Van Don", vd, "modified")
+
+	def dong():
+		ds = [r for r in _la_nguoi(sales, lambda: so_don.danh_sach(nowdate(), nowdate()))["rows"] if (r.get("vdo") or {}).get("name") == vd]
+		la("đúng một dòng", len(ds), 1)
+		return ds[0]
+
+	la("chưa in", dong().get("co_in"), "chua")
+	dung("người ngoài không đánh dấu được", isinstance(_loi(lambda: _la_nguoi(ngoai, lambda: h.da_in(json.dumps([{"vd": vd}])))), frappe.PermissionError))
+	la("bị chặn thì vẫn chưa in", dong().get("co_in"), "chua")
+	dau = _la_nguoi(sales, lambda: h.lay(json.dumps([vd])))["don"][0]["dau"]
+	la("ghi", _la_nguoi(sales, lambda: h.da_in(json.dumps([{"vd": vd, "dau": dau}]))), {"so": 1})
+	r = dong()
+	la("đã in, biết ai in", (r.get("co_in"), r.get("co_in_ten"), bool(r.get("co_in_luc"))), ("roi", "Người thử giao", True))
+	la("mốc sửa giữ nguyên", frappe.db.get_value("Van Don", vd, "modified"), moc)
+	frappe.db.set_value("Van Don", vd, "ghi_chu_in", "9h\nMừng bé Mẫu", update_modified=False)
+	la("đổi giờ nhận: vẫn là đã in", dong().get("co_in"), "roi")
+	frappe.db.set_value("Van Don", vd, "ghi_chu_in", "9h\nMừng mẹ Mẫu", update_modified=False)
+	la("đổi lời chúc: in lại", dong().get("co_in"), "doi")
+	_la_nguoi(sales, lambda: h.da_in(json.dumps([{"vd": vd}]), bo=1))
+	ds = _la_nguoi(sales, h.chon_banh)
+	epi = [x for x in ds["banh"] if x["khoa"] == "epi"]
+	la("bánh cho Tạo cờ nhanh: một dòng, cờ có màu", (len(epi), len(ds["mau"]) > 0, bool(epi and epi[0]["mau"])), (1, True, True))
+	dung("người ngoài không đọc được", isinstance(_loi(lambda: _la_nguoi(ngoai, h.chon_banh)), frappe.PermissionError))
+	la("bỏ dấu", (dong().get("co_in"), frappe.db.get_value("Van Don", vd, "co_in_luc")), ("chua", None))

@@ -178,8 +178,8 @@ def _khach_cho():
 
 	db = sqlite3.connect(":memory:")
 	db.create_function("ifnull", 2, lambda a, b: b if a is None else a)
-	db.execute("create table h (name text, kenh text, chu_rieng text, khach text, luu_tru int, tin_cuoi_luc text, cho_tra_loi int, so_chua_doc int, han_nhan text, hua_nhan_lai int, hen_luc text, giai_doan text)")
-	db.executemany("insert into h values (?,?,?,?,0,'2026-12-28 10:00:00',1,1,'2027-01-20 00:00:00',0,null,'')", [("R1", P.RIENG, CHU, ""), ("R0", P.RIENG, "", ""), ("C1", "zalo", None, "")])
+	db.execute("create table h (name text, kenh text, chu_rieng text, khach text, luu_tru int, tin_cuoi_luc text, cho_tra_loi int, so_chua_doc int, han_nhan text, hua_nhan_lai int, hen_luc text, giai_doan text, cho_nhac int)")
+	db.executemany("insert into h values (?,?,?,?,0,'2026-12-28 10:00:00',1,1,'2027-01-20 00:00:00',0,null,'',0)", [("R1", P.RIENG, CHU, ""), ("R0", P.RIENG, "", ""), ("C1", "zalo", None, "")])
 
 	def chay(w, p):
 		"""Chạy điều kiện thật; `in %s` nhận một bộ giá trị như MariaDB."""

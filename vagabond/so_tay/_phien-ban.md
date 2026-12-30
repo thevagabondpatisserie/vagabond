@@ -18,6 +18,26 @@ Mới: Khách hỏi hôm nay còn bánh gì, khung Gợi ý trong Madeleine hi�
 Mới: Màn Đơn hàng có nút Bánh có sẵn hôm nay: còn mấy cái, giữ chỗ, mai nhận mấy cái. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
 Việc Sales / Quầy: Khách nhắn hỏi bánh có sẵn thì bấm Gửi bánh có sẵn trong khung Gợi ý, bỏ bớt bánh không hợp rồi Gửi. Khách gọi điện thì bấm Bánh có sẵn hôm nay ở màn Đơn hàng. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
 
+## v1221
+- Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
+
+## v1220
+- Xem đơn nào chưa in cờ
+- In cờ cắm bánh, xếp sẵn trang A4
+- Tạo cờ nhanh không theo đơn, đổi màu cờ
+- Đơn hàng: đơn có thể quên giao
+Mới: Màn Đơn hàng có hai nút lọc Chưa in cờ và Đã in cờ, mỗi đơn có nhãn cờ. In xong hệ thống tự ghi; lời chúc đổi sau khi in thì báo in lại. | Xem đơn nào chưa in cờ
+Mới: Mỗi lá cờ ghi rõ bề ngang bao nhiêu cm và chọn được cỡ riêng từ 10 tới 20 cm. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Tạo cờ nhanh chọn bánh, màu, cỡ, số cờ bằng nút, thấy lá cờ ngay khi gõ. | Tạo cờ nhanh không theo đơn, đổi màu cờ
+Sửa: Nút In cờ chỉ lấy đơn chưa in, in được trên 60 đơn một lần. Lời chúc dài không còn sát hai mép lá cờ, nét chữ dày hơn cho dễ đọc. | In cờ cắm bánh, xếp sẵn trang A4
+Sửa: Dòng báo đơn có thể quên giao gọn còn một dòng, số đơn nằm trong vòng đỏ, bấm Xem để ra đúng các đơn đó. | Đơn hàng: đơn có thể quên giao
+Việc Sales / Quầy: Trước khi đóng bánh, bấm Chưa in cờ ở màn Đơn hàng để thấy đơn còn thiếu. Cờ làm tay thì mở đơn, bấm Đánh dấu đã có cờ. | Xem đơn nào chưa in cờ
+
+## v1219
+- Madeleine: nhắn lại khách hỏi dở
+Mới: Khách hỏi rồi im thì Madeleine soạn sẵn câu nhắn lại, Sales xem rồi bấm Gửi. Hệ thống không tự gửi. | Madeleine: nhắn lại khách hỏi dở
+Việc Sales / Quầy: Quản lý Sales vào Madeleine, bánh răng, mục Nhắn lại khách hỏi dở để bật. Sales lọc chip Nên nhắn lại mỗi ngày, xem câu soạn rồi bấm Gửi. | Madeleine: nhắn lại khách hỏi dở
+
 ## v1218
 - Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 Sửa: Ô Bán hàng trên trang chủ tách thành hai ô: Đơn hàng và Sales, Thu ngân POS. Màn bên trong, link và quyền không đổi. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
