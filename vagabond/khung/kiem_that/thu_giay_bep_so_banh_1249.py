@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+"""v1249 trên ERPNext thật: ghi số từ giấy bếp. Câu tầng khung không trả lời được: khoá dòng và lưu Kiem Banh Ngay chạy
+thật không, nhật ký có nhận lý do mới không, người không có quyền có bị chặn trọn không. Mã, ngày, người dựng riêng."""
+
+import json
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import getdate
+
+from vagabond import giay_bep_so_banh as G
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cau_loi, dung, la
+from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
+from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
+
+K1, K2 = "giay:" + "1" * 16, "giay:" + "2" * 16
+
+
+def _btp(ma):
+	return int(frappe.db.sql("select so_btp from `tabBTP Banh O Dong` where parent = 'BTP Banh O' and ma_hang = %s", ma)[0][0])
+
+
+def _la(nguoi, ham):
+	cu = frappe.session.user
+	try:
+		frappe.set_user(nguoi)
+		return ham()
+	except (frappe.ValidationError, frappe.PermissionError) as e:
+		return "CHẶN " + (cau_loi(e) or type(e).__name__)
+	finally:
+		frappe.set_user(cu)
+
+
+@ca("v1249 thật: Sales ghi Bếp làm, Bếp cộng BTP sẵn một lần, sai quyền bị chặn trọn, đọc không ghi gì, không sinh dòng sổ")
+def _():
+	b, goc = _bang_moi()
+	ma = goc + "-V1249"
+	kho = frappe.get_single("BTP Banh O")
+	kho.set("dong", [])
+	kho.append("dong", {"ma_hang": ma, "ten_banh": "Bánh Ổ Hoa Trà, size 12cm", "so_btp": 10, "so_decor": 10})
+	kho.save(ignore_permissions=True)
+	b.append("dong", {"ma_hang": goc, "ten_banh": "Bánh thử"})
+	b.insert(ignore_permissions=True)
+	_DA_TAO.append((b.doctype, b.name))
+	# Bánh V1249 không có Item: dòng dựng thẳng để ca không đụng mã thật.
+	frappe.db.set_value("Kiem Banh Dong", b.dong[0].name, {"ma_hang": ma}, update_modified=False)
+	ngay, so = str(b.ngay), lambda: (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"))
+	truoc = so()
+	sales, bep = _nguoi("sales1249", ["Sales User"]), _nguoi("bep1249", ["Bếp phó", "Stock User"])
+	sx = {"o": "sx", "ma": ma, "so": 4, "hong": 1, "hien": 0}
+	me = {"o": "btp", "ma": ma, "so": 19, "khoa": K1}
+	dong = lambda: frappe.db.get_value("Kiem Banh Dong", b.dong[0].name, ["sx", "huy"])
+	for ten, ai, ds in (("Bếp gửi Bếp làm", bep, [me, sx]), ("Sales gửi BTP", sales, [sx, me])):
+		dung(ten + " bị chặn", str(_la(ai, lambda: G.ghi(ngay, json.dumps(ds)))).startswith("CHẶN"))
+	la("chặn thì không số nào vào", (dong(), _btp(ma)), ((0, 0), 10))
+
+	tra = {"to": [{"loai": "so_lenh", "can_cho": getdate(ngay).strftime("%d/%m"), "anh": 1, "dong": [{"stt": 1, "ma": ma, "ten": "Hoa Trà", "so": 4, "hong": 1}]},
+		{"loai": "can_me", "ngay": None, "ten": "Hoa Trà Mousse", "anh": 1, "dong": [{"stt": 1, "ma": ma, "ten": "size 12", "so": 19}]}]}
+	with patch.object(G, "_anh", lambda ds: [(b"", "image/jpeg", K1)]), patch.object(G, "_goi_ai", lambda anh, banh: tra):
+		r = _la(sales, lambda: G.doc(ngay, "[]"))
+	la("đọc ra hai món, đúng quyền từng ô", [(x["o"], x["ma"], x["so"], x["duoc"]) for x in r["dong"]], [("sx", ma, 4, 1), ("btp", ma, 19, 0)])
+	la("đọc không ghi gì", (dong(), _btp(ma)), ((0, 0), 10))
+
+	la("Sales ghi", _la(sales, lambda: G.ghi(ngay, json.dumps([sx]))), {"xong": 1, "bo": []})
+	la("Bếp làm 5, Huỷ 1, vỏ còn 5", (dong(), _btp(ma)), ((5, 1), 5))
+	la("Bếp cộng", _la(bep, lambda: G.ghi(ngay, json.dumps([me]))), {"xong": 1, "bo": []})
+	la("cộng lại cùng phiếu thì bỏ", _la(bep, lambda: G.ghi(ngay, json.dumps([me])))["xong"], 0)
+	la("BTP 5 cộng 19", _btp(ma), 24)
+	la("nhật ký", frappe.get_all("Nhat Ky BTP", filters={"ma_hang": ma, "ly_do": "giay_bep"}, fields=["truoc", "sau", "nguon", "nguoi"], limit_page_length=0),
+		[{"truoc": "5", "sau": "24", "nguon": K1, "nguoi": bep}])
+	la("không sinh dòng sổ cái, sổ kho", so(), truoc)

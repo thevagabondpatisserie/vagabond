@@ -149,6 +149,7 @@ NHAN_LY_DO = {
 	"xoa_ma": "gỡ mã",
 	"sua_bep_lam": "sửa Bếp làm",
 	"desk": "sửa thẳng trên Desk",
+	"giay_bep": "cộng theo phiếu cân mẻ",
 }
 NHAN_O = {"so_btp": "BTP sẵn", "so_decor": "Đủ decor", "decor_da_lam": "Đã trừ theo Bếp làm",
 	"refill_dot": "Đợt refill", "so_refill": "Refill", "refill_tu": "Refill từ ngày", "refill_den": "Refill tới ngày", "ma": "Mã trên bảng",
@@ -273,7 +274,7 @@ def _dong_hoac_them(ma_hang):
 	return _them_dong(ma_hang, ten, anh, kiem_ma=False)
 
 
-def _ghi_o(d, gia_tri, ly_do):
+def _ghi_o(d, gia_tri, ly_do, nguon=None):
 	"""UPDATE đúng một dòng (đã khoá), ghi nhật ký từng ô đổi, đổi mốc bảng."""
 	doi = {k: v for k, v in gia_tri.items() if str(d.get(k) if d.get(k) is not None else "") != str(v if v is not None else "")}
 	if doi:
@@ -282,7 +283,7 @@ def _ghi_o(d, gia_tri, ly_do):
 		for k in sorted(doi):
 			if k == "decor_da_lam":
 				continue
-			ghi_nhat_ky(d.ma_hang, d.ten_banh, k, d.get(k), doi[k], ly_do)
+			ghi_nhat_ky(d.ma_hang, d.ten_banh, k, d.get(k), doi[k], ly_do, nguon=nguon)
 	frappe.db.set_single_value("BTP Banh O", "cap_nhat_luc", now_datetime())
 	return doi
 

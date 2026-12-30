@@ -56,6 +56,7 @@ TEN_VIEC = {
 	"doc_tem_may": "Đọc tem máy",
 	"doc_phieu_giao": "Đọc phiếu giao hàng",
 	"doc_phieu_dem": "Đọc phiếu đếm bánh",
+	"doc_giay_bep": "Đọc giấy bếp điền số bánh",
 	"doc_bill_ttnb": "Đọc bill thanh toán nội bộ",
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",
 	"atelier_app_ai": "App AI của Vagabond Atelier",
