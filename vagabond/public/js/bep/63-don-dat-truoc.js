@@ -1180,7 +1180,8 @@ function sddChonDuoc(ds) {
   if (sdd.chon.de === 'mon') return ds.filter(function (r) { return r.nhom !== 'huy'; });
   var c = sdd.chon, co = ds.filter(function (r) {
     /* Chọn tất cả để gộp chuyến thì bỏ đơn khách hẹn tự lấy, muốn chở ra điểm thì bấm tay từng đơn. */
-    return r.vdo && r.vdo.name && r.nhom !== 'huy' && r.nhom !== 'xong' && !(c.de !== 'in' && r.tu_lay) && (c.de === 'in' || r.vdo.trang_thai === 'Chờ giao' || r.vdo.trang_thai === 'Đang giao');
+    /* Vận đơn chưa đổi theo đơn event (vd_lech) thì không in, không gộp: còn địa chỉ, món cũ. Bấm tay từng đơn cũng bị chặn. */
+    return r.vdo && r.vdo.name && !r.vd_lech && r.nhom !== 'huy' && r.nhom !== 'xong' && !(c.de !== 'in' && r.tu_lay) && (c.de === 'in' || r.vdo.trang_thai === 'Chờ giao' || r.vdo.trang_thai === 'Đang giao');
   });
   if (c.de === 'in' || !co.length) return co;
   var ngay = c.ngay || co[0].ngay;
@@ -1225,6 +1226,8 @@ function sddNutChon() { return (sdd.chon.de === 'gop' ? '🧺 Gộp ' : sdd.chon
 async function sddXongChon() {
   var c = sdd.chon, ten = Object.keys(c.ds), xong = function () { sdd.chon = null; if (c.de === 'gop') sdd.tt = ''; };
   if (!ten.length) return toast(c.de !== 'gop' ? 'Chưa chọn đơn nào để in.' : 'Chưa chọn đơn nào, bấm vào các đơn cần gộp trước.');
+  if (c.de !== 'mon' && (sdd.kq.rows || []).some(function (r) { return r.vd_lech && r.vdo && c.ds[r.vdo.name]; }))
+    return toast('Có đơn event mà vận đơn chưa đổi theo. Bỏ chọn đơn đó, bấm Phân công giao hàng để máy cập nhật rồi chọn lại.', 6000);
   if (c.de === 'in') { await vdInPhieu(ten); xong(); return sddVeLai(); }
   if (c.de === 'mon') {
     if (sddInMon((sdd.kq.rows || []).filter(function (r) { return c.ds[r.khoa]; }), sdd.kq)) { xong(); sddVeLai(); }
