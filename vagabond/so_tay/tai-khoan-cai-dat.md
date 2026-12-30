@@ -1496,7 +1496,7 @@ Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu tr�
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Giám đốc bấm mới gửi, trừ chat nhân viên đã chọn cho máy tự trả lời. Tin ở đây không vào Madeleine.
+Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Giám đốc bấm mới gửi. Tin ở đây không vào Madeleine.
 
 **Nối lần đầu**
 1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
@@ -1522,11 +1522,11 @@ Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin 
 - Tin tới trước lúc bật không hiện.
 
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
-Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, tin soạn sẵn, duyệt tin zalo, nhắn nhân viên từ zalo giám đốc
+Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo | [[Cài đặt]], [[Chọn chat nhân viên]], [[Duyệt]], [[Không gửi]] |
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo | [[Cài đặt]], [[Chọn chat nhân viên]] |
 
 Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc. Tin báo sau khi app có bản mới, tin bàn tính năng mới cũng tự gửi. Không phải mở máy tính.
 
@@ -1544,7 +1544,20 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 | Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ giám đốc hoặc người soạn tin |
 | Chat không nằm trong danh sách đã chọn | Không gửi, chờ giám đốc |
 
-**Phần Tin soạn sẵn**
+**Lưu ý**
+- Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Mỗi chat tối đa 10 câu tự trả lời một ngày.
+- Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
+- Xem lại tin máy đã gửi ở phần Máy đã tự gửi.
+
+## Tin Zalo của giám đốc: tin soạn sẵn
+Từ khoá: tin soạn sẵn, duyệt tin zalo, sắp tự gửi, chưa rõ đã gửi, tài khoản soạn tin zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin soạn sẵn | [[Duyệt]], [[Duyệt cả ... tin]], [[Không gửi]] |
+
+Phần này chỉ hiện khi có tin đang chờ. Bấm một tin để xem người nhận, giờ gửi, câu chữ. Sửa được cả ba.
+
 | Chip | Nghĩa |
 |---|---|
 | Sắp tự gửi | Máy tự gửi trong vài phút. Đổi ý thì mở tin, bấm [[Không gửi]] |
@@ -1554,11 +1567,9 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 | Chưa rõ | Mất phản hồi giữa chừng. Mở Zalo kiểm lại, thiếu đoạn nào thì gửi trên Zalo |
 
 **Lưu ý**
-- Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Tin đêm gửi lúc 7 giờ sáng.
-- Mỗi chat tối đa 10 câu máy tự trả lời một ngày, nhiều hơn thì chờ giám đốc.
-- Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
-- Xem lại các tin máy đã gửi ở phần Máy đã tự gửi.
-- Tài khoản soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ đọc được câu nhân viên đang hỏi mà máy chưa trả lời được, trong các chat đã chọn. Cuộc khác thì không đọc được.
+- Mỗi đoạn cách nhau một dòng trống là một tin riêng.
+- Lần đầu gửi cho ai thì chọn đúng khung chat, lần sau hệ thống nhớ.
+- Tài khoản soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ đọc được câu nhân viên đang hỏi trong các chat đã chọn, không đọc được cuộc khác.
 
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp

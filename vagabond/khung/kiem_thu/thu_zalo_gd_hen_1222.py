@@ -7,6 +7,7 @@ import datetime as dt
 import json
 import os
 import subprocess
+import types
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -333,7 +334,8 @@ def _():
 
 @ca("v1222 hỏi cách dùng app: tra sổ tay rồi trả lời; sổ tay chưa có, việc giám đốc quyết, trợ lý tắt thì không có tư liệu; câu chạm tiền không đưa sang trợ lý")
 def _():
-	from vagabond import tro_ly
+	# Không nạp tro_ly thật: CI không có requests.
+	import vagabond
 	hoi = []
 
 	def tra(kq):
@@ -347,13 +349,13 @@ def _():
 			({"loai": "so_tay", "tra_loi": "Việc này do giám đốc quyết."}, False), (ValueError("tắt"), False)):
 		nd = []
 		kho, ten = _nv(ai=[HOI % "Đếm bánh ở màn nào"])
-		with _g(kho), um.patch.object(tro_ly, "tra_cuu", tra(kq)), um.patch("vagabond.lien_ket_app.goc_app", lambda: "https://vi-du.test"), \
+		with _g(kho), um.patch.object(vagabond, "tro_ly", types.SimpleNamespace(tra_cuu=tra(kq)), create=True), um.patch("vagabond.lien_ket_app.goc_app", lambda: "https://vi-du.test"), \
 				um.patch.object(Z, "_ai", lambda mo, luat, n, dai: nd.append((luat, n)) or (kho.ai.pop(0) if kho.ai else "")):
 			Z.quet()
 		n = [x[1] for x in nd if x[0] == T.LUAT_TU_GUI]
 		la("tư liệu %s" % (kq,), (len(n), "<tu_lieu>" in n[0], 'Mở "Kiểm bánh"' in n[0]), (1, co, co))
 	la("câu hỏi đưa sang trợ lý", set(hoi), {"Đếm bánh ở màn nào"})
-	with _g(kho), um.patch.object(tro_ly, "tra_cuu", tra({"loai": "so_tay", "tra_loi": "x"})):
+	with _g(kho), um.patch.object(vagabond, "tro_ly", types.SimpleNamespace(tra_cuu=tra({"loai": "so_tay", "tra_loi": "x"})), create=True):
 		la("chạm tiền thì thôi", (Z._tu_lieu("Lương xem ở đâu"), len(hoi)), ("", 5))
 
 

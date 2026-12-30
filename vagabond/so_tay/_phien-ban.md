@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1222
 - Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
 - Tin Zalo của giám đốc: máy tự trả lời nhân viên
+- Tin Zalo của giám đốc: tin soạn sẵn
 Mới: Nhân viên nhắn Zalo giám đốc hỏi cách dùng app thì máy tự trả lời. Tiền, lương, nhân sự, xin duyệt vẫn chờ giám đốc. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Mới: Tin báo app có bản mới, tin bàn tính năng mới tự gửi từ Zalo của giám đốc tới các chat nhân viên đã chọn. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
 

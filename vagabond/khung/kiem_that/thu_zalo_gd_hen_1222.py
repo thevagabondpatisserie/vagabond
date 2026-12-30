@@ -93,7 +93,7 @@ def _():
 				la("chủ chọn", (khong_nem("chọn", lambda: H.luu_nhan_vien(json.dumps([k[0].get("k")]))) or {}).get("nv"), 1)
 				dung("danh sách đã mã hoá", str(frappe.db.get_single_value(Z.DT, "nhan_vien") or "").startswith("vgbmh1:"))
 				frappe.set_user(may)
-				la("chạm tiền thì chờ duyệt", H.them("Người Nhận Giả", "gửi em 500k").get("tt"), T.CHO_DUYET)
+				la("chạm tiền thì chờ duyệt", H.them("Người Nhận Giả", "mua thêm 500k giấy").get("tt"), T.CHO_DUYET)
 				r = khong_nem("tin tự gửi", lambda: H.them("Người Nhận Giả", "app mới lên")) or {}
 				ma = r.get("ma")
 				la("xếp gửi ngay", r.get("tt"), T.DA_DUYET)
