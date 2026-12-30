@@ -2801,30 +2801,30 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
+Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
-
-Quán đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
+| Sales | Khách sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Khách này trả công nợ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
 **Các bước**
 1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: bấm [[＋ Thêm quán]].
-2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
-3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
-4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
-5. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
-6. Đơn hàng và Sales, ô Đơn hàng: bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
-7. Bấm [[Giao hàng và xuất hoá đơn]] để trừ kho và xuất hoá đơn. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
+2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ).
+3. Mở Đơn hàng, chọn nguồn Sỉ (ô Đơn sỉ web mở sẵn bộ lọc này). Bấm một đơn, [[Chốt ngày giao]].
+4. Khách trả công nợ mà đơn ghi Chờ chuyển khoản: bấm [[Khách này trả công nợ]]. Mọi đơn đang chờ của khách đổi theo.
+5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
+6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
+7. Bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
+8. Bấm [[Giao hàng và xuất hoá đơn]]. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
 - Quán điền nơi giao lúc đặt web, lần sau tự điền.
+- Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
 - Người giao không thu tiền đơn sỉ.
-- Đơn sỉ web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
+- Bếp, Kho xem ở ô Đơn sỉ web.
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ theo số lượng, mua nhiều giảm nhiều, bảng giá quán mới, mức sàn
@@ -2957,12 +2957,12 @@ Từ khoá: ngày muốn nhận, ngày giao xác nhận, dời ngày giao sỉ, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Bếp | Đơn sỉ web, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
+| Sales, Bếp | Đơn hàng, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
 
 Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày giao xác nhận trên cùng đơn, khách không đặt lại.
 
 **Các bước**
-1. Đơn sỉ web: mở đơn có chip Chờ xếp lịch, xem thẻ Lịch giao.
+1. Đơn hàng, nguồn Sỉ: mở đơn có nút Chốt ngày giao, xem khối Nhận bánh.
 2. Bấm [[Chốt ngày giao]], chọn ngày Bếp làm kịp, bấm [[Lưu ngày giao]].
 3. Trùng ngày khách muốn: đơn chốt ngay. Khác ngày: đơn sang Chờ khách đồng ý, nhắn Zalo để khách vào Tài khoản bấm Đồng ý.
 4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới. Vận đơn của đơn tự đổi ngày theo.
@@ -2980,7 +2980,7 @@ Từ khoá: ngày làm sỉ, làm trước ngày giao, đổi ngày làm, đơn 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, Sales | Kiểm bánh, Đơn sỉ web | [[Đổi ngày làm]], [[Lưu ngày làm]] |
+| Bếp, Sales | Kiểm bánh, Đơn hàng | [[Đổi ngày làm]], [[Lưu ngày làm]] |
 
 Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp làm trước ngày giao 1 ngày: đơn giao thứ Sáu hiện ở Kiểm bánh thứ Năm.
 
@@ -2996,7 +2996,7 @@ Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp
 - Khách trả tiền sau ngày làm dự kiến: Kiểm bánh hôm nay hiện đơn ở mục Ngày làm dự kiến đã qua, chưa cộng vào số phải làm. Kiểm tra tủ, chưa có bánh thì bấm [[Đổi ngày làm]] chọn hôm nay. Chưa đủ tiền thì chờ tiền về. Quá ngày giao thì Sales hẹn lại với khách.
 - Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
 - Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
-- Màn Đơn sỉ web (thẻ Lịch giao) có dòng Bếp làm để Sales xem.
+- Mở đơn sỉ ở màn Đơn hàng, khối Nhận bánh có dòng Bếp làm để Sales xem.
 - Bảng ngày cũ chỉ xem, không đổi ngày làm được.
 
 ## Tin Zalo Bánh có sẵn hôm nay

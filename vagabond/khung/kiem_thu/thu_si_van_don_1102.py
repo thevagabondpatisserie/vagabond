@@ -99,7 +99,7 @@ def _gop():
 	la("mang vận đơn và địa chỉ", (r["ma"], r["vd"], r["vdo"]["name"], r["dia_chi"], r["sdt"], r["tt"]),
 		("BSIS1", "VD-S1", "VD-S1", "12 Đường Thử", "0900000110", "cho_giao"))
 	r = mot(_si("S1"), _vd("S1", "da_giao", "Đã giao"))
-	la("giao rồi, chưa hoá đơn", (r["tt"], r["nhan_tt"], r["cho_hoa_don"], t.nhom_viec(r)), ("can_xu", "Đã giao, chưa xuất hoá đơn", 1, "xu"))
+	la("giao rồi, chưa hoá đơn", (r["tt"], r["nhan_tt"], r["cho_hoa_don"], t.nhom_viec(r)), ("can_xu", "Chờ xuất hoá đơn", 1, "xu"))
 	r = mot(_si("S1", "da_giao"), _vd("S1", "da_giao", "Đã giao"))
 	la("giao rồi, có hoá đơn", (r["tt"], r.get("cho_hoa_don"), t.nhom_viec(r)), ("da_giao", None, "xong"))
 	r = mot(_si("S1", "da_giao"), _vd("S1", "cho_giao", "Chờ giao"))

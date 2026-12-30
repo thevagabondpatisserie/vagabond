@@ -283,7 +283,8 @@ def _doc_tkr(tu, den, ds_diem):
 	return ra
 
 
-def _doc_si(tu, den):
+def _doc_si(tu, den, ca_qua_han=False):
+	"""ca_qua_han: màn mở mặc định thì đơn sỉ còn mở mà quá hạn trước khoảng đọc vẫn phải thấy (chip Đơn cũ chưa xong)."""
 	from vagabond import banh_si
 	from vagabond.si_van_don import can_van_don, chua_toi
 
@@ -292,13 +293,17 @@ def _doc_si(tu, den):
 		# v770: đơn sỉ xếp theo ngày đang hẹn (ngày chốt, hoặc ngày khách muốn khi
 		# chưa chốt) và ghi rõ trạng thái lịch khi chưa chốt.
 		ngay = r.get("ngay_hen") or r.get("ngay")
-		if not t.trong_khoang(ngay, tu, den):
+		sot = ca_qua_han and ngay and str(ngay) < str(tu) and r.get("trang_thai") in ("cho_tt", "cho_giao")
+		if not sot and not t.trong_khoang(ngay, tu, den):
 			continue
 		mon = [{"ma": x.get("ma"), "ten": x.get("ten"), "sl": x.get("sl")} for x in r.get("dong") or []]
 		nhan = r.get("nhan") if r.get("lich", "da_chot") == "da_chot" else r.get("lich_nhan")
 		ra.append(t.dong("si", r.get("ma"), ngay, r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
 			nhan_tt=nhan, mo=r.get("name"), tien=r.get("tong")))
 		ra[-1]["tao"] = str(r.get("dat_luc") or "")[:16]
+		# Chữ Công nợ và nút Chốt ngày giao trên thẻ đọc hai cờ này.
+		ra[-1]["cong_no"] = 0 if r.get("tra_truoc") else 1
+		ra[-1]["cho_xep"] = 1 if r.get("lich") == "cho_xep" and r.get("trang_thai") == "cho_giao" else 0
 		ra[-1]["phan_cong"] = 1 if can_van_don(r.get("lich"), r.get("trang_thai")) else 0
 	# Hoá đơn xuất lúc bánh rời kho, vận đơn huỷ sau đó: bánh chưa tới quán, còn phải phân công lại.
 	con = chua_toi([r["mo"] for r in ra if r["tt"] == "da_giao"])
@@ -368,6 +373,7 @@ def danh_sach(tu=None, den=None):
 	hom_nay = nowdate()
 	gio_nay = now_datetime()
 	phut_nay = gio_nay.hour * 60 + gio_nay.minute
+	mac_dinh = not tu and not den
 	tu, den = t.chuan_khoang(tu, den, hom_nay, _ngay)
 	ds_diem = _ds_diem()
 	an = []
@@ -391,7 +397,12 @@ def danh_sach(tu=None, den=None):
 	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
 	if _co_quyen(_quyen_tkr()):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
-	rows += t.gop_si(_thu("si", lambda: _doc_si(tu, den), an) if _co_quyen(_quyen_si()) else [], vd_si)
+	si = _thu("si", lambda: _doc_si(tu, den, mac_dinh), an) if _co_quyen(_quyen_si()) else []
+	cu = {r["mo"]: r["ngay"] for r in si if r["ngay"] < str(tu)}
+	if cu:
+		# Đơn sỉ quá hạn đứng ngoài khoảng: đọc đúng vận đơn của nó, không thì đơn đang giao hiện thành Cần phân công.
+		vd_si += [v for v in _thu("pancake", lambda: _doc_van_don(min(cu.values()), tu, ds_diem), an) if v.get("don_si") in cu]
+	rows += t.gop_si(si, vd_si)
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

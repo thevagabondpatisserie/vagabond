@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1253
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+- Đơn sỉ web: ngày làm của Bếp
+Sửa: Khách sỉ trả công nợ thì đơn đang chờ chuyển khoản tự đổi sang công nợ, trừ đơn đã có tiền về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Đơn sỉ nằm chung màn Đơn hàng, thẻ liệt kê đủ món, chốt ngày, phân công, xuất hoá đơn ngay trong đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Quán quen trả cuối kỳ mà đơn còn ghi Chờ chuyển khoản thì mở đơn, bấm Khách này trả công nợ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
 - Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat

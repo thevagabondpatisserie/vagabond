@@ -777,3 +777,10 @@
 - Không chặn Sales gửi, không chặn Kế toán chi, không tự chi. Chỉ hai mức Nên chi, Cần xem.
 - Tiền khách đã trả của phiếu hoàn chỉ tính ở một hàm `hoan_tien.nguon_tien` (sao kê, OnePay, quẹt thẻ, tiền mặt).
 - Chat Zalo riêng của nhân viên không được đọc, không chép vào phiếu. Ca chốt `thu_soat_hoan_tien_1239` (khung và bench).
+
+## Khách sỉ trả công nợ thì đơn sỉ là đơn công nợ (anh Việt 30/12/2026, v1253)
+- Nguyên văn: khách "thuộc hệ công nợ" thì đơn không để "chờ chuyển khoản"; "sản phẩm cũng phải liệt kê ra"; màn đơn sỉ "làm gọn lại cho nó đồng bộ với lại màn đơn hàng hiện có".
+- Bật Trả cuối kỳ thì mọi đơn đang chờ của khách đổi theo, không chỉ đơn sau. Một hàm `banh_si.sang_cong_no`. Đơn đã có phiếu thu, kể cả nháp, giữ Trả trước để tiền cấn đúng hoá đơn của đơn.
+- Đổi cách trả không ghi sổ. Bút toán chỉ có khi người bán bấm Giao hàng và xuất hoá đơn, như trước.
+- Thẻ đơn sỉ liệt kê đủ món, không gộp "và N bánh nữa". Chi tiết đơn sỉ vẽ ở một chỗ `bsiThanCt`, màn nào mở đơn sỉ cũng gọi hàm này.
+- 17:37 cùng ngày anh chọn "Gom vào Đơn hàng": Sales, quản lý, kế toán làm đơn sỉ ở một màn Đơn hàng, ô Đơn sỉ web mở màn này lọc sẵn nguồn Sỉ. Bếp, Kho không có màn Đơn hàng thì vẫn xem màn sỉ riêng.

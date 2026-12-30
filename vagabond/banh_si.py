@@ -589,18 +589,28 @@ def ngay_du_tien(tong, phieu):
 	return None
 
 
-def ngay_vao_bep(tra_truoc, dat_luc, du_tien):
+def ngay_vao_bep(tra_truoc, dat_luc, du_tien, cong_no_tu=None):
 	"""Ngày đơn bắt đầu được cộng vào số Bếp phải làm. THUẦN.
 
-	Công nợ: từ ngày đặt. Trả trước: từ ngày đủ tiền (không sớm hơn ngày đặt).
-	None khi trả trước chưa đủ tiền."""
+	Công nợ: từ ngày đặt; đơn đặt lúc còn trả trước rồi mới chuyển sang công nợ thì từ ngày chuyển
+	(`cong_no_tu`), trước đó Bếp chưa thấy đơn trong số phải làm. Trả trước: từ ngày đủ tiền (không
+	sớm hơn ngày đặt). None khi trả trước chưa đủ tiền."""
 	dat = ngay_iso(str(dat_luc or "")[:10])
 	if not tra_truoc:
-		return dat
+		tu = ngay_iso(cong_no_tu)
+		return max(tu, dat) if tu and dat else (tu or dat)
 	du = ngay_iso(du_tien)
 	if not du:
 		return None
 	return max(du, dat) if dat else du
+
+
+def sang_cong_no_duoc(cuoi_ky, t):
+	"""Đơn đang chờ chuyển khoản này chuyển sang công nợ được không. THUẦN.
+
+	Anh Việt 30/12/2026: khách thuộc hệ công nợ thì đơn sỉ là đơn công nợ, kể cả đơn đặt trước khi bật.
+	Đơn đã có phiếu thu (kể cả phiếu nháp) thì giữ Trả trước: tiền đó phải cấn đúng vào hoá đơn của đơn."""
+	return bool(int(cuoi_ky or 0) and t.get("tra_truoc") and t.get("trang_thai") == "cho_tt" and not t.get("phieu"))
 
 
 def doi_lam_duoc(r, hom_nay):
@@ -1645,7 +1655,7 @@ def duyet(name, khach="", ten_khach="", mst="", dat_web=1, cuoi_ky=0):
 	dk.flags.ignore_permissions = True
 	dk.save(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "khach": khach}
+	return dict({"ok": 1, "khach": khach}, **(_don_sang_cong_no(khach) if doi["vgb_si_cuoi_ky"] else {}))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1718,7 +1728,47 @@ def luu_khach(khach, dat_web=None, cuoi_ky=None, sdt=None):
 		frappe.get_doc("Customer", khach).add_comment("Info", "Khách sỉ web: %s" % ", ".join(
 			"%s = %s" % (k, v) for k, v in doi.items()))
 		frappe.db.commit()
-	return {"ok": 1}
+	return dict({"ok": 1}, **(_don_sang_cong_no(khach) if doi.get("vgb_si_cuoi_ky") else {}))
+
+
+def sang_cong_no(so_name):
+	"""Chuyển MỘT đơn đang chờ chuyển khoản sang công nợ theo hồ sơ khách. Trả mã đơn, rỗng là không chuyển.
+
+	Không ghi sổ đồng nào: chỉ đổi cách trả của phiếu đặt. Hoá đơn về sau vẫn do người bấm ở giao_hang,
+	ghi nợ hạn 15 ngày như mọi đơn công nợ. Tiền vừa về được khớp TRƯỚC, đơn có tiền thì giữ Trả trước."""
+	_khoa_don(so_name)
+	so = frappe.db.get_value(SO, so_name, ["customer", "vgb_si_du_lieu"], as_dict=True, for_update=True)
+	khach = so.customer
+	cuoi_ky = frappe.db.get_value("Customer", khach, "vgb_si_cuoi_ky")
+	if not int(cuoi_ky or 0):
+		return ""
+	khop_don(so_name)
+	t = tom_tat(so_name, khoa=True)
+	if not sang_cong_no_duoc(cuoi_ky, t) or _phieu_giao_cua(so_name, khoa=True):
+		return ""
+	du_lieu = dict(json.loads(so.vgb_si_du_lieu or "{}"), cong_no_tu=str(_hom_nay()))
+	frappe.db.set_value(SO, so_name, {"vgb_si_tt": PT_CONG_NO, "vgb_si_du_lieu": json.dumps(du_lieu, ensure_ascii=False)})
+	frappe.get_doc(SO, so_name).add_comment("Comment", "Khách trả công nợ: đơn chuyển từ Trả trước sang Công nợ, không chờ chuyển khoản.")
+	_do_lai_giu_cho(*ngay_giu_si(t.get("ngay_lam"), t["ngay_hen"]))
+	si_van_don.dong_bo_kem(so_name)
+	return t["ma"]
+
+
+def _don_sang_cong_no(khach):
+	"""Khách vừa bật trả cuối kỳ: chuyển luôn các đơn đang mở. Đơn nào hỏng thì nhịp 5 phút làm lại."""
+	ra = []
+	for ten in frappe.get_all(SO, filters={"customer": khach, "vgb_si_ma": ["is", "set"], "vgb_si_tt": PT_TRA_TRUOC,
+			"docstatus": 1, "status": ["not in", ["Closed", "Cancelled", "Completed"]]}, pluck="name", limit_page_length=0):
+		try:
+			ma = sang_cong_no(ten)
+			frappe.db.commit()
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(frappe.get_traceback(), "banh_si: chuyển công nợ %s" % ten)
+			continue
+		if ma:
+			ra.append(ma)
+	return {"don_cong_no": ra, "nhac": "Đã chuyển %d đơn đang chờ sang công nợ: %s." % (len(ra), ", ".join(ra)) if ra else ""}
 
 
 def chuan_nguoi_dat(ds):
@@ -1986,13 +2036,16 @@ def khop_don(so_name):
 
 
 def quet():
-	"""Nhịp 5 phút: khớp tiền về cho mọi đơn sỉ trả trước còn phải thu."""
+	"""Nhịp 5 phút: khớp tiền về cho mọi đơn sỉ trả trước còn phải thu; khách đã bật trả cuối kỳ
+	(kể cả bật trên Desk) thì đơn chưa có tiền chuyển sang công nợ."""
+	cuoi_ky = set(frappe.get_all("Customer", filters={"vgb_si_cuoi_ky": 1}, pluck="name", limit_page_length=0))
 	ds = frappe.get_all(SO, filters={"vgb_si_ma": ["is", "set"], "vgb_si_tt": PT_TRA_TRUOC, "docstatus": 1,
 		"status": ["not in", ["Closed", "Cancelled", "Completed"]], "per_billed": ["<", 100]},
-		pluck="name", limit_page_length=0)  # Codex #531 v8: mọi đơn còn chờ tiền, không cắt
-	for ten in ds:
+		fields=["name", "customer"], limit_page_length=0)  # Codex #531 v8: mọi đơn còn chờ tiền, không cắt
+	for r in ds:
+		ten = r["name"]
 		try:
-			khop_don(ten)
+			(sang_cong_no if r["customer"] in cuoi_ky else khop_don)(ten)
 			frappe.db.commit()
 		except Exception as e:
 			frappe.db.rollback()
@@ -2049,7 +2102,7 @@ def tom_tat(so_name, khoa=False):
 		"ngay_lam": str(ngay_lam_tinh(so.vgb_si_ngay_lam, hen) or ""), "lam_da_xep": 1 if ngay_iso(so.vgb_si_ngay_lam) else 0,
 		# #704 ca trả tiền trễ: ngày đơn bắt đầu vào số Bếp phải làm.
 		"vao_bep": str(ngay_vao_bep(tra_truoc, so.creation, ngay_du_tien(tong, [{"so_tien": p["so_tien"],
-			"docstatus": p["docstatus"], "ngay": str(p.get("posting_date") or "")} for p in cac_phieu])) or ""),
+			"docstatus": p["docstatus"], "ngay": str(p.get("posting_date") or "")} for p in cac_phieu]), don.get("cong_no_tu")) or ""),
 		"name": so.name, "ma": so.vgb_si_ma, "trang_thai": ma, "nhan": nhan, "khach": so.customer_name or so.customer,
 		"ma_khach": so.customer, "ngay": str(so.delivery_date or ""), "dat_luc": str(so.creation or "")[:16],
 		"tra_truoc": 1 if tra_truoc else 0, "cach_tra": so.vgb_si_tt or "",

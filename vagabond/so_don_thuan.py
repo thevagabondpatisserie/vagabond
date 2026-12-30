@@ -516,7 +516,7 @@ def gop_si(rows, ds_vd):
 			r = dict(r, vd=v["vd"], vdo=v.get("vdo"), gio=v.get("gio") or r.get("gio"), dia_chi=v.get("dia_chi") or "",
 				sdt=v.get("sdt") or "")
 			if v["tt"] == "da_giao" and not co_hd:
-				r.update({"tt": "can_xu", "nhan_tt": "Đã giao, chưa xuất hoá đơn", "cho_hoa_don": 1})
+				r.update({"tt": "can_xu", "nhan_tt": "Chờ xuất hoá đơn", "cho_hoa_don": 1})
 			elif v["tt"] == "can_xu" or co_hd:
 				r.update({"tt": v["tt"], "nhan_tt": NHAN_TT.get(v["tt"], "")})
 		elif r.get("chua_toi") and r.get("tt") == "da_giao":
@@ -576,7 +576,7 @@ def chot_thu(r):
 	đơn đã giao hay huỷ là 0; số âm về 0; nguồn không theo dõi giữ None."""
 	v = r.get("thu")
 	if v is None:
-		r["nhan_thu"] = ""
+		r["nhan_thu"] = nhan_thu(r)
 		return r
 	try:
 		v = float(v)
@@ -591,6 +591,8 @@ def nhan_thu(r):
 	"""Chữ dòng "Cần thu khi giao" khi không có tiền phải thu (BL-14): tách chưa trả,
 	đã trả, đã huỷ. Trước đây mọi số 0 đều là "Không còn phải thu", đơn chờ chuyển
 	khoản đọc như đã trả. Có tiền phải thu thì rỗng (màn hiện số tiền). THUẦN."""
+	if r.get("cong_no") and r.get("tt") != "da_huy":
+		return "Khách trả công nợ, không thu khi giao"
 	if r.get("thu") is None or (r.get("thu") or 0) > 0:
 		return ""
 	tt = r.get("tt")

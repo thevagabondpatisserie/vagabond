@@ -45,6 +45,12 @@ function kq(ds) {
     nhom: Object.keys(TEN_NHOM).map(function (k) { return { k: k, ten: TEN_NHOM[k] }; }), an: [], diem_giao_web: '', sua_cai_dat: 0, len_don: 1 };
 }
 
+/* Đơn sỉ máy chủ trả khi mở đơn (banh_si.xem_don). Số bịa. */
+function donSiCt(name) {
+  return { name: name, ma: name.replace('SO-', ''), trang_thai: 'cho_giao', nhan: 'Chờ giao', khach: 'Quán Thử', ma_khach: 'KH-THU', ngay: '2026-11-20', ngay_muon: '2026-11-20', ngay_xn: '2026-11-20', ngay_hen: '2026-11-20', ngay_lam: '2026-11-19',
+    lam_da_xep: 0, lich: 'da_chot', lich_nhan: 'Đã chốt', xep_duoc: 1, dat_luc: '2026-11-17 15:36', tra_truoc: 0, cach_tra: '', tong: 81000, chua_vat: 75000, vat: 6000, con_lai: 0, so_cai: 3, ghi_chu: '', hoa_don: '', phieu: [], kho: [], la_ke_toan: 0, loi_giao: '', logo: '',
+    nguoi_dat: {}, dong: [{ ma: 'M', ten: 'Bánh A', sl: 3, gia: 27000, tien: 81000, anh: '' }], giao: { dia_chi: '1 Đường Giả', nguoi_nhan: '', sdt_nhan: '', ghi_chu: '' }, van_don: { name: 'VD-X', trang_thai: 'Chờ giao', nguoi_giao: '' } };
+}
 function napApp(vai, rong) {
   var tl = dg.taiLieuGia();
   tl.head = new dg.ElementGia('head');
@@ -66,6 +72,7 @@ function napApp(vai, rong) {
     api: function (m, ts) {
       var ten = m.split('.').slice(-2).join('.');
       a.goi.push([ten, JSON.parse(JSON.stringify(ts || {}))]);
+      if (ten === 'banh_si.xem_don') return Promise.resolve(donSiCt(ts.name));
       if (ten === 'so_don.danh_sach') return Promise.resolve(JSON.parse(JSON.stringify(kq(a.ds))));
       if (ten === 'van_don.ds_shipper') return Promise.resolve([{ user: 'giao@vi-du.test', ten: 'Người Giao' }]);
       if (ten === 'van_don.ds_diem_pickup') return Promise.resolve([{ ma: 'SALES', ngan: '307/1', nhan: 'Pickup tại 307/1' }, { ma: 'TCV', ngan: '9TCV', nhan: 'Pickup tại 9TCV' }]);
@@ -83,7 +90,7 @@ function napApp(vai, rong) {
     'async function scrHome() { frame(APPNAME, "<div>trang chu</div>"); }',
   ].concat(['money', 'dmy', 'anhMon', 'vgbChuan', 'vgbKhop', 'addDays'].map(function (x) { return layHam(doc('00-nen.js'), x); }))
     .concat([layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), layHam(doc('09-tinh-tien-quay.js'), 'locTim'), layHam(doc('09-tinh-tien-quay.js'), 'locHang'), layHam(doc('13-khuyen-mai.js'), 'kmHangChip')]).join('\n'), g);
-  ['01-khung-app.js', '12-van-don.js', '15-khuon-danh-sach.js', '63-don-dat-truoc.js'].forEach(function (t) { vm.runInContext(doc(t), g, { filename: t }); });
+  ['01-khung-app.js', '12-van-don.js', '15-khuon-danh-sach.js', '63-don-dat-truoc.js', '64-banh-si.js'].forEach(function (t) { vm.runInContext(doc(t), g, { filename: t }); });
   /* Màn đi tới: chỉ ghi tên và mã, có ca riêng cho từng màn. */
   vm.runInContext('var __den = []; S.user = "toi@vi-du.test";' + ['scrVdView', 'scrVdGoiXe', 'scrDonSiWebCt', 'scrVdCod', 'scrVdTuyen', 'ddeMoQr', 'scrTaoDonNgoai', 'hoanMoFormDu'].map(function (x) {
     return x + ' = function (a, b) { __den.push([' + JSON.stringify(x) + '].concat([a, b].filter(function (y) { return y !== undefined; }))); };'; }).join('') + ' var bsiMo = "";', g);
@@ -126,7 +133,7 @@ function napApp(vai, rong) {
   la('hiện mã, khách, ghi chú, chữ khách được thoát', [/DW-2611-00045/.test(xa().textContent), /TCV · bàn 5/.test(xa().textContent), xa().innerHTML.indexOf('<Giả>')], [true, true, -1]);
   la('nút: đơn giao thì mở ngày, đơn tại bàn không có nút, đơn sỉ mở thẳng', xa().querySelectorAll('[data-sddxak]').map(function (x) { return x.textContent; }), ['Xem đơn ngày 02/11/2026', 'Mở đơn']);
   a.den(); await a.bam(xa().querySelectorAll('[data-sddxak]')[1]);
-  la('đơn sỉ mở đúng phiếu', [a.den()[0][0], g.bsiMo], ['scrDonSiWebCt', 'DBH-1']);
+  la('đơn sỉ mở đúng phiếu', [a.den(), a.goi.filter(function (x) { return x[0] === 'banh_si.xem_don'; })], [[], [['banh_si.xem_don', { name: 'DBH-1' }]]]); a.tl.querySelectorAll('.sh').forEach(function (x) { x.remove(); });
   await a.mo(); g.sdd.tim = ''; await go('00045'); g.sdd.tt = 'xong'; a.goi = [];
   await a.bam(xa().querySelectorAll('[data-sddxak]')[0]);
   la('mở đúng ngày, giữ mã trong ô tìm, bỏ bộ lọc', [a.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; })[0][1], g.sdd.tim, g.sdd.tt], [{ tu: '2026-11-02', den: '2026-11-02' }, '00045', '']);

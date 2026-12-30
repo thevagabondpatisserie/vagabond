@@ -12,7 +12,7 @@ Luật:
 2. Địa chỉ nằm trong Sổ địa chỉ khách có sẵn, chép vào từng đơn lúc đặt. Đơn chưa có địa chỉ
    vẫn có vận đơn, màn chỉ nhắc.
 3. Vận đơn chỉ lo việc giao: không thu hộ, không lập phiếu giao hàng, không xuất hoá đơn. Hai
-   việc đó vẫn do người bấm ở màn Đơn sỉ web (banh_si.giao_hang).
+   việc đó vẫn do người bấm trong đơn, ở màn Đơn hàng (banh_si.giao_hang).
 """
 
 import json
@@ -247,7 +247,7 @@ def _khong_thi_noi(t):
 	if t["lich"] == "cho_khach":
 		return "Đơn %s đang chờ khách đồng ý ngày giao mới. Khách đồng ý thì đơn tự vào danh sách giao." % t["ma"]
 	if t["lich"] != "da_chot":
-		return "Đơn %s chưa chốt ngày giao. Chốt ngày ở màn Đơn sỉ web rồi phân công." % t["ma"]
+		return "Đơn %s chưa chốt ngày giao. Mở đơn, bấm Chốt ngày giao rồi phân công." % t["ma"]
 	return "Đơn %s trả trước, chưa nhận đủ tiền. Tiền về thì đơn tự vào danh sách giao." % t["ma"]
 
 
