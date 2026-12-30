@@ -497,3 +497,17 @@ def _():
 	_duyet(kho, ma, hen="2026-12-29 22:30")
 	_quet(kho, 7 * 60 + 31)
 	la("chủ duyệt giờ nào gửi giờ đó", len(kho.gui), 2)
+
+
+@ca("v1222 Codex #1243: lịch chạy dừng, tin tự gửi hẹn 15:00 tới 23:00 mới được xét thì về chờ duyệt, sáng hôm sau không tự gửi tin cũ")
+def _():
+	kho = KhoHen()
+	_khung(kho, "Người Giả A")
+	_chon(kho, "Người Giả A")
+	kho.nay = NAY.replace(hour=15, minute=0)
+	ma = _them(kho, chu="tin cũ", hen=None)
+	hen = str(kho.hen[ma]["hen"])
+	_quet(kho, 8 * 60)
+	la("23:00 về chờ duyệt, giờ hẹn giữ nguyên", (kho.gui, kho.hen[ma]["trang_thai"], str(kho.hen[ma]["hen"])), ([], T.CHO_DUYET, hen))
+	_quet(kho, 16 * 60)
+	la("sáng không tự gửi", kho.gui, [])

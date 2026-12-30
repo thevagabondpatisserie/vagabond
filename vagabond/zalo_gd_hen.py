@@ -325,17 +325,18 @@ def _gui_mot(c, ma):
 		frappe.db.commit()
 		return 0
 	nd = Z._mo(d.kin, c.chu)
-	if cint(nd.get("tu")) and not T.trong_gio(nay):
-		# Thêm sát 22 giờ, lượt chạy tới sau 22 giờ: dời sang sáng, không nhắn nhân viên ban đêm (Codex #1243).
-		_luu(ma, {"hen": T.gio_gui(nay)})
-		frappe.db.commit()
-		return 0
 	doan = T.tach_doan(nd.get("chu"))[0]
+	# Xét quá hạn theo giờ hẹn cũ TRƯỚC khi dời giờ, không thì tin cũ được làm mới giờ rồi tự gửi (Codex #1243).
 	if get_datetime(d.hen) < add_to_date(nay, hours=-QUA_HAN) or not (doan and nd.get("ht")):
 		_luu(ma, {"trang_thai": T.CHO_DUYET, "da_bao": 0, "kin": Z._dong(dict(nd, loi="Đã quá giờ hẹn nên chưa gửi. Chọn giờ mới rồi duyệt lại."), c.chu)})
 		frappe.db.commit()
 		return 0
 	tu = cint(nd.get("tu"))
+	if tu and not T.trong_gio(nay):
+		# Thêm sát 22 giờ, lượt chạy tới sau 22 giờ: dời sang sáng, không nhắn nhân viên ban đêm (Codex #1243).
+		_luu(ma, {"hen": T.gio_gui(nay)})
+		frappe.db.commit()
+		return 0
 	if tu and (nd.get("k") not in Z.nhan_vien(Z._cd()) or T.nhay_cam(nd.get("chu"))):
 		# Chủ vừa bỏ chọn khung chat này: tin về chờ duyệt.
 		_luu(ma, {"trang_thai": T.CHO_DUYET, "da_bao": 0, "kin": Z._dong(dict(nd, tu=0), c.chu)})
