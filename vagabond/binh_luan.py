@@ -250,7 +250,7 @@ def _loc_ca(chi):
 
 def _don(bay_gio, chi=None):
 	"""Quá 90 ngày thì bỏ tên và lời của khách, chỉ còn số đếm."""
-	for ten in frappe.get_all(DT, filters=dict(_loc_ca(chi), luc=["<", add_to_date(bay_gio, days=-T.NGAY_GIU)], noi_dung=["!=", ""]), pluck="name", limit_page_length=0):
+	for ten in frappe.get_all(DT, filters=dict(_loc_ca(chi), luc=["<", add_to_date(bay_gio, days=-T.NGAY_GIU)]), or_filters={o: ["!=", ""] for o in XOA}, pluck="name", limit_page_length=0):
 		frappe.db.set_value(DT, ten, XOA, update_modified=False)
 	frappe.db.commit()
 

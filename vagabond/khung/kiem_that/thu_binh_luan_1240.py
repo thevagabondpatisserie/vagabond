@@ -115,6 +115,13 @@ def _():
 		frappe.db.set_value(B.DT, d[c[1]].name, "luc", add_to_date(now_datetime(), days=-T.NGAY_GIU - 1), update_modified=False)
 		B._don(now_datetime(), [x.name for x in d.values()])
 		la("quá 90 ngày thì bỏ lời khách, dòng khác giữ", (t.dong()[c[1]].noi_dung or "", t.dong()[c[2]].noi_dung), ("", "Lời giả 2"))
+		hinh = t.them("", -4, "Khách Nhãn Dán")
+		t.doc()
+		h = t.dong()[hinh]
+		la("bình luận chỉ có hình vẫn giữ tên", (h.noi_dung or "", h.ten), ("", "Khách Nhãn Dán"))
+		frappe.db.set_value(B.DT, h.name, "luc", add_to_date(now_datetime(), days=-T.NGAY_GIU - 1), update_modified=False)
+		B._don(now_datetime(), [h.name])
+		la("quá 90 ngày: bình luận không có chữ cũng bỏ tên khách", t.dong()[hinh].ten or "", "")
 		t.bl = []
 		dem = t.doc({t.bai: 6})[0]
 		la("vừa xoá hết thì chưa vội gỡ", (dem, t.dong()[b].trang_thai), ({t.bai: 0}, T.CHUA))
