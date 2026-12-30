@@ -1000,3 +1000,4 @@ vagabond.patches.dong_bo_cau_truc #v1221
 vagabond.patches.dong_bo_cau_truc #v1222
 vagabond.patches.dong_bo_cau_truc #v1227
 vagabond.patches.dong_bo_cau_truc #v1228
+vagabond.patches.dong_bo_cau_truc #v1229
