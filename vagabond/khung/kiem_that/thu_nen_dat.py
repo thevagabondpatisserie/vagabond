@@ -51,11 +51,11 @@ def _tron():
 	x = nen_dat.xem([{"ma": hop, "sl": 78}, {"ma": thuong, "sl": 5}])
 	la("màn hỏi lý do đúng một món", [(v["ma"], v["dat"], v["nen"]) for v in x["vuot"]], [(hop, 78.0, 0.0)])
 
-	frappe.message_log = []
+	frappe.clear_messages()
 	po = _dat_tay(w, [(hop, 78), (thuong, 5)])
 	po.reload()
 	la("đơn trên Desk, chưa lý do: vẫn ghi sổ", (po.docstatus, po.get(nen_dat.O_LY_DO) or "", bool(po.get(nen_dat.O_AI))), (1, "", True))
-	dung("có nhắc", any("nên đặt 0" in str(m) for m in frappe.message_log))
+	dung("có nhắc", any("nên đặt 0" in str(m) for m in frappe.local.message_log))
 	la("dòng giữ số hệ thống tính", (po.items[0].get(nen_dat.O_NEN), "Còn cần 50" in (po.items[0].get(nen_dat.O_GIAI) or ""), po.items[1].get(nen_dat.O_GIAI) or ""), (0.0, True, ""))
 	xem = mua_hang.xem_po(po.name)
 	dung("màn đơn mua thấy dấu đặt vượt", xem["vuot"]["ai"] and "Còn cần 50" in xem["mon"][0]["nen_vi"])
