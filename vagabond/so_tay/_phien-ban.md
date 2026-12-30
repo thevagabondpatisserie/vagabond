@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1226
+## v1228
 - Không đổi thao tác: dấu huyền, dấu sắc của phông chữ trên trang khách vẽ dốc hơn cho dễ đọc.
 
 ## v1218

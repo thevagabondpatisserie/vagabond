@@ -220,7 +220,7 @@ def _nut_them():
 	dung("nút là vòng kính mờ có viền, không còn nền cyan đặc", "background:rgba(0,0,0,.42)" in trang and ".c-them{" in trang and "background:var(--cyan);color:#00201d" not in trang.split(".c-them{")[1].split("}")[0])
 
 
-@ca("v1226 phông trang khách: mọi trang dùng bản Qualy đã vẽ lại dấu, tệp có thật; mẫu in giữ bản gốc")
+@ca("v1228 phông trang khách: mọi trang dùng bản Qualy đã vẽ lại dấu, tệp có thật; mẫu in giữ bản gốc")
 def _phong_dau_ro():
 	cu, moi = "/mau_in/Qualy.otf", "/web_order/phong/qualy-dau-ro.otf"
 	con, dung_moi = [], 0
