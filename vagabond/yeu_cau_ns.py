@@ -483,6 +483,11 @@ def _gui(hs, loai, du, bay_gio=None):
 	loi = kiem_gui(loai, du, lich, cd, _so_lan_thang(hs.nhan_vien, loai, ngay_yc), bg, phep)
 	if loi:
 		frappe.throw(loi)
+	if loai == "bo_sung":
+		from vagabond import quen_ra
+		loi = quen_ra.loi_bo_sung(du, [lich] if lich else quen_ra._dong_ngay(hs.nhan_vien, ngay_yc), cd, bg)
+		if loi:
+			frappe.throw(loi)
 	gt = {"loai": loai, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan, "diem": (lich or {}).get("diem") or "",
 		"lich_ca": (lich or {}).get("name"), "ngay": ngay_yc, "ly_do": str(du.get("ly_do")).strip()[:500],
 		"nguoi_gui": frappe.session.user, "cap_can": cd["yeu_cau"][loai]["cap"], "trang_thai": CHO_DUYET}

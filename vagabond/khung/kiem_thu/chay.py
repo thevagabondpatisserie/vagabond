@@ -970,6 +970,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhac_duyet_1196,
 	# v1231 chưa bật thông báo thì khoá app, đơn chờ duyệt trong Nhân sự (anh Việt 30/12/2026).
 	thu_khoa_app_1231,
+	# v1232 quên Ra ca thì hỏi trừ ngày phép hay nghỉ không lương (anh Việt 30/12/2026).
+	thu_quen_ra_1232,
 	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
 	thu_co_banh_1198,
 	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).

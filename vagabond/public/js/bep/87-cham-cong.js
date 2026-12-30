@@ -517,8 +517,30 @@ function ccHoiCa(e, hoi, x) {
   hk.ov.onclick = function (ev) { if (ev.target === hk.ov) hk.dong(); };
 }
 /* Thẻ báo ca thiếu một đầu, đứng đầu màn. v1057 (anh Việt 25/12/2026): không cho chọn lại giờ đến, giờ về. */
+/* THUẦN: v1232 thẻ hỏi khi quên Ra ca (anh Việt 30/12/2026: "Trừ ngày phép hay nghỉ không lương?"). */
+function ccTheQuenRa(x) {
+  var c = x.chon, nut = function (k, chu, gh) { return '<button type="button" class="btn' + (gh ? ' gh' : '') + '" data-ccqr="' + k + '" style="width:100%;margin:0;min-height:48px">' + chu + '</button>'; };
+  return '<div class="card" data-ccthieu="1" data-ccquenra="1" style="padding:14px 16px;background:#fffaeb"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">' + h(x.ten_ngay + ' chưa bấm Ra ca') + '</div>' +
+    '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin:4px 0 12px;line-height:1.5">' + h(x.ten_ca + ' vào lúc ' + x.co + ', không có giờ về nên ca này không có công. Chọn cách tính cho ngày này.' + (c.chu_phep ? ' ' + c.chu_phep : '')) + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' + (+c.phep ? nut('phep', 'Trừ 1 ngày phép') : '') + (+c.khong_luong ? nut('khong_luong', 'Nghỉ không lương', +c.phep) : '') + '</div></div>';
+}
+var ccQrDang = 0;
+async function ccChonQuenRa(cach) {
+  var x = (ccKq || {}).thieu;
+  if (!x || ccQrDang) return;
+  ccQrDang = 1;
+  try {
+    if (!await confirmSheet(cach === 'phep' ? 'Trừ 1 ngày phép?' : 'Ghi nghỉ không lương?', x.ten_ngay + ', ' + x.ten_ca + '. Chọn xong không đổi lại được.', cach === 'phep' ? 'Trừ 1 ngày phép' : 'Nghỉ không lương')) return;
+    busy(1);
+    var r = await api('vagabond.quen_ra.chon', { ma: x.ma, cach: cach });
+    toast(r.cau, 4000);
+    if (S.stack[S.stack.length - 1] === scrCc) go(scrCc, true);
+  } catch (er) { toast(errMsg(er), 5000); }
+  finally { ccQrDang = 0; busy(0); }
+}
 function ccTheThieu(x) {
   if (!x) return '';
+  if (x.chon) return ccTheQuenRa(x);
   var ve = x.dau === 'ra';
   return '<div class="card" data-ccthieu="1" style="padding:14px 16px;background:#fffaeb"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#102228)">' + h(x.ten_ngay + ' chưa bấm ' + (ve ? 'Ra ca' : 'Vào ca')) + '</div>' +
     '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">' + h(x.ten_ca + ': ' + (ve ? 'vào ca ' : 'ra ca ') + x.co + ', không có giờ ' + (ve ? 'về' : 'đến') + ' nên ca này chưa có công. Không chọn lại giờ được, nhớ bấm ngay khi ' + (ve ? 'về' : 'đến') + '.') + '</div></div>';
@@ -552,6 +574,8 @@ async function ccBam(e, boHoiWifi, y) {
   if (e.target.closest('[data-pumo]')) { go(scrPU); return; }
   if (otcBam(e, kq.tang_ca)) return;
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
+  var qr = e.target.closest('[data-ccqr]');
+  if (qr) { ccChonQuenRa(qr.getAttribute('data-ccqr')); return; }
   var nhacHs = e.target.closest('[data-ccnhachs]');
   if (nhacHs) { var maHs = nhacHs.getAttribute('data-ccnhachs'); go(function () { return scrHsns(maHs); }); return; }
   if (e.target.closest('[data-ccdysua]')) {

@@ -87,6 +87,8 @@ MAC_DINH = {
 	"nhac_sau_phut": 15,
 	# v1231 (anh Việt 30/12/2026): điện thoại chưa bật thông báo thì khoá app, chừa Vào ca, Ra ca (00-nen.js qdPhaiKhoa).
 	"khoa_app_thong_bao": 1,
+	# v1232 (anh Việt 30/12/2026): quên Ra ca thì hỏi trừ ngày phép hay nghỉ không lương, không nhận đơn bù giờ ra (quen_ra.py).
+	"hoi_quen_ra": 1,
 	# v712 (anh Việt chốt 03/12/2026 chiều): hết phép năm thì không cho nộp đơn nghỉ; vượt mức tối đa
 	# mỗi tháng cũng chặn. Hai công tắc để anh tự chỉnh; tắt thì chỉ cảnh báo, người duyệt quyết.
 	"chan_het_phep": 1,
@@ -109,7 +111,7 @@ GIOI_HAN = {"giu_anh_thang": (1, 36), "vao_som_phut": (0, 240), "ra_muon_phut": 
 	"ngay_khoa_ky": (0, 28), "gio_chuan_phat_sinh": (1, 12)}
 RE_THANG = re.compile(r"^(20\d\d)-(0[1-9]|1[0-2])$")
 CONG_TAC = ("cham_diem_khac", "ngoai_vi_tri_cho_duyet", "chup_anh", "chi_thiet_bi", "dung_gio_sua", "noi_tiep",
-	"dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang", "tang_ca", "khoa_app_thong_bao")
+	"dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang", "tang_ca", "khoa_app_thong_bao", "hoi_quen_ra")
 # v706: các nút nhân sự gán được cho từng tài khoản (Quyền nhân sự).
 CHUC_NS = (("duyet", "Cấp quản lý duyệt đơn"), ("xep_lich", "Xếp lịch"), ("bang_cong", "Bảng chấm công"), ("nhan_vien", "Nhân viên"))
 RE_GIO = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
