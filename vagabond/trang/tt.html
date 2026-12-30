@@ -92,6 +92,7 @@
   html body .tv-dau{display:flex;gap:14px;align-items:flex-start}
   html body .tv-dia{flex:none;width:48px;height:48px;border-radius:50%;background:var(--cyan,#4FDBF2);color:var(--ink-on-cyan,#1A1A1A);display:flex;align-items:center;justify-content:center;font:700 14px var(--sans)}
   html body .tv-tieu{display:block;font-size:16px;line-height:1.35;color:#fff;font-weight:600}
+  #tt .ten-qua{display:block;width:172px;height:99px;margin:0 0 16px;background:var(--cyan,#4FDBF2);-webkit-mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat;mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat}
   html body .tv-phu{display:block;font-size:13px;line-height:1.5;color:var(--fog,#b9b3a8);margin-top:4px}
   html body .tv-nut{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:14px;border-radius:999px;border:1px solid var(--cyan,#4FDBF2);background:transparent;color:var(--cyan,#4FDBF2);font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
   html body .tv-nut:disabled{opacity:.55}
@@ -296,8 +297,8 @@
   function theQua(d) {
     var q = d.qua_qr;
     if (!q || !/^https:\/\//.test(q.link || '')) return '';
-    return '<div class="tv-the" role="group" aria-label="Quà của Quý khách"><div class="tv-dau"><span class="tv-dia" aria-hidden="true">★</span><div><b class="tv-tieu">Quà của Quý khách</b><small class="tv-phu">' +
-      esc(q.qua) + '<br>Nhận quà đến hết ' + esc(q.han) + '</small></div></div><a class="tv-nut" href="' + esc(q.link) + '">Nhận quà</a></div>';
+    return '<div class="tv-the" role="group" aria-label="Quà của Quý khách"><span class="ten-qua" role="img" aria-label="Le Petit Cadeau"></span><b class="tv-tieu">Quà của Quý khách: ' +
+      esc(q.qua) + '</b><small class="tv-phu">Nhận quà đến hết ' + esc(q.han) + '</small><a class="tv-nut" href="' + esc(q.link) + '">Nhận quà</a></div>';
   }
   function goiDiem(ham, than) { return goi('vagabond.diem_don.' + ham, Object.assign({ m: ma }, than)).then(function (j) { return j.message || {}; }).catch(function () { return {}; }); }
   function goi(ham, than) {

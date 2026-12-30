@@ -323,7 +323,7 @@ def _mo_ta_ma(km_cache, ctkm):
 
 	if ctkm not in km_cache:
 		km_cache[ctkm] = frappe.db.get_value("Vagabond CTKM", ctkm,
-			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu"], as_dict=True) or {}
+			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_che_do"], as_dict=True) or {}
 	return mo_ta_uu_dai(km_cache[ctkm])
 
 
@@ -349,7 +349,8 @@ def _vi(khach, hom_nay):
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
 		# v1218: quà là món thì khách tự chọn dùng cho đơn kế tiếp, hệ thống tự đưa món vào đơn.
 		if qua_qr.chon_duoc(km.get(v.ctkm)):
-			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm), chon=1 if qua_qr.con_chon(v.chon_dung) else 0)
+			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm), chon=1 if qua_qr.con_chon(v.chon_dung) else 0,
+				hieu="cadeau" if km[v.ctkm].get("qr_tu_luc") else "passeport" if (km[v.ctkm].get("hc_che_do") or "Tat") != "Tat" else "")
 	# Dùng được lên đầu, rồi sắp mở/đã dùng.
 	thu_tu = {"dung_duoc": 0, "da_dung": 1, "het_han": 2, "da_huy": 3}
 	ra.sort(key=lambda x: thu_tu.get(x["trang_thai"], 9))

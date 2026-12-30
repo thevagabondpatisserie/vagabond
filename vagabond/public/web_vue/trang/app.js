@@ -255,7 +255,7 @@ export function taoTrang(D, mt = {}) {
   function theQua() {
     const q = st.tt && st.tt.trang_thai === 'da_thu' && st.tt.qua;
     if (!q || !/^https:\/\//.test(q.link || '')) return null;
-    return h('section', {class: 'bn6-the in-an', id: 'bn-qua'}, [h('h2', chu('bn1218_qua', 'QUÀ CỦA QUÝ KHÁCH')),
+    return h('section', {class: 'bn6-the in-an', id: 'bn-qua'}, [h('span', {class: 'bn6-ten-qua', role: 'img', 'aria-label': 'Le Petit Cadeau'}), h('h2', chu('bn1218_qua', 'QUÀ CỦA QUÝ KHÁCH')),
       h('p', {class: 'bn6-dong-i'}, q.qua), h('p', {class: 'bn6-phu'}, chu('bn1218_han', 'Nhận quà đến hết ') + q.han),
       h('a', {class: 'bn6-vien', id: 'nut-qua', href: q.link}, chu('bn1218_nhan', 'Nhận quà'))]);
   }
