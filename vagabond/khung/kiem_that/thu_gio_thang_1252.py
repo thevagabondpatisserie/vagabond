@@ -76,3 +76,41 @@ def _nghi_hai_ngay():
 				nen._DA_TAO.append((cc.DT_KY, k.name))
 				dung("đã khoá", "đã khoá" in _loi(nt.luu, nv, 1, th))
 				la("ô giữ nguyên", nt.moc(frappe.db.get_value(hs_m.DT, h.ho[0].name, "nghi_tuan")), {th: 2})
+
+
+@ca("v1252 thật (Codex #1287): ngày nghỉ từ phiếu Onboard: đề xuất lại vì đổi chức danh thì chuẩn giữ hai ngày; duyệt lại có đổi ngày nghỉ thì áp từ tháng đang duyệt, tháng trước giữ; Kế toán khai tay rồi thì duyệt lại không đè")
+def _onboard_de_xuat_lai():
+	from vagabond import onboard as ob
+	from vagabond.khung.kiem_that.thu_onboard_699 import _bo_phan, _du, _ung_vien
+
+	with _dung() as h, patch.object(nt, "TU_THANG", "2000-01"), patch.object(cc, "_hom_nay", lambda: h.ngay[2]):
+		nv, ho = h.nv[0], h.ho[0].name
+		h.bam(2, "08:00")
+		h.bam(2, "16:30")
+		th, bg = str(h.ngay[2])[:7], cc.luc("%s 23:00:00" % h.ngay[2])
+		truoc = str(frappe.utils.add_days(th + "-01", -1))[:7]
+		mot, hai = [cc.chuan_thang_ps(th, h.cd, n)["gio_thang"] for n in (1, 2)]
+		can = lambda: cc.ps_thang_cua(nv, h.ngay[2], h.cd, bg)["can"]  # noqa: E731
+		bp = _bo_phan()
+		uv = _ung_vien(bp)
+		r = ob.luu(uv, _du(bp, ngay_nghi=nt.HAI_NGAY), 0, 1)
+		ma = r["ma"]
+		frappe.db.set_value(hs_m.DT, ho, {"onboard": ma, "email": "thu@example.com", "sdt": "0900000111"})
+		la("chờ duyệt lần đầu: chưa áp", can(), mot)
+		r = ob.duyet(ma, r["ban_luu"])
+		la("đã duyệt: hai ngày", (r["trang_thai"], can()), (ob.DA_DUYET, hai))
+		# Giống hồ sơ có từ trước bản này: chưa ghi lại giá trị nào.
+		frappe.db.set_value(hs_m.DT, ho, "nghi_tuan", "")
+		r = ob.luu(uv, _du(bp, ngay_nghi=nt.HAI_NGAY, chuc_danh="Nhân viên thử hai"), r["ban_luu"], 1)
+		la("đề xuất lại, đang Chờ duyệt: chuẩn giữ nguyên", (r["trang_thai"], can()), (ob.CHO_DUYET, hai))
+		r = ob.duyet(ma, r["ban_luu"])
+		la("duyệt lại: vẫn hai ngày", can(), hai)
+		r = ob.luu(uv, _du(bp, ngay_nghi="Nghỉ chủ nhật"), r["ban_luu"], 1)
+		la("đề xuất đổi ngày nghỉ, chưa duyệt: chưa đổi", can(), hai)
+		r = ob.duyet(ma, r["ban_luu"])
+		la("duyệt đổi ngày nghỉ: tháng này một ngày, tháng trước vẫn hai", (can(), nt.so_ngay(nt.cua([nv])[nv], truoc)), (mot, 2))
+		with patch.object(cc, "la_ke_toan_gd", lambda *a: True):
+			nt.luu(nv, 2, th)
+		r = ob.luu(uv, _du(bp, ngay_nghi="Nghỉ chủ nhật", chuc_danh="Nhân viên thử ba"), r["ban_luu"], 1)
+		r = ob.duyet(ma, r["ban_luu"])
+		la("đã khai tay: duyệt lại ô khác không đè", (r["trang_thai"], can()), (ob.DA_DUYET, hai))

@@ -90,6 +90,23 @@ def _nghi_tuan():
 	la("đã khai thì thôi gợi ý", nt.cho_man({"moc": {"2027-01": 1}}, "2027-01", tuan, CD)["goi_y"], 0)
 
 
+@ca("v1252 (Codex #1287) phiếu Onboard đề xuất lại: chuẩn đã duyệt giữ nguyên; duyệt lại đổi ngày nghỉ thì áp từ tháng đó, tháng cũ không đổi; đổi ô khác không đè số khai tay")
+def _nho_onboard():
+	from vagabond import nghi_tuan_ns as nt
+
+	ngay_ = lambda tho, *th: [nt.so_ngay({"moc": nt.moc(tho), "onboard": nt.da_nho(tho)}, t) for t in th]  # noqa: E731
+	a = nt.ghi_ob("", nt.HAI_NGAY, "2027-03")
+	la("ghi lại giá trị đang áp, từ đầu", ngay_(a, "2027-01", "2027-03"), [2, 2])
+	la("duyệt lại không đổi ngày nghỉ", nt.ghi_ob(a, nt.HAI_NGAY, "2027-04"), None)
+	b1 = nt.ghi_ob(a, "Nghỉ chủ nhật", "2027-04")
+	la("đổi sang một ngày từ tháng 4", ngay_(b1, "2027-03", "2027-04"), [2, 1])
+	tay = nt.ghi_ob('{"2027-02": 1}', nt.HAI_NGAY, "2027-03")
+	la("đã khai tay: chỉ ghi nhớ", (ngay_(tay, "2027-02", "2027-05"), nt.da_nho(tay)), ([1, 1], nt.HAI_NGAY))
+	la("phiếu không có ngày nghỉ", nt.ghi_ob("", "", "2027-03"), None)
+	mot = nt.ghi_ob("", "Nghỉ xoay ca", "2027-03")
+	la("một ngày: không tính là đã khai nên vẫn gợi ý được", (nt.moc(mot), ngay_(mot, "2027-05")), ({}, [1]))
+
+
 @ca("v1252 (rà #1287) Ca phát sinh đầu tiên của tháng còn đang làm: từ tháng 1/2027 màn Chấm công có câu theo chuẩn từng người; tháng 12/2026 và người làm theo lịch thì không có số nào, không hiện còn thiếu cả tháng")
 def _ca_dau():
 	from vagabond import nghi_tuan_ns as nt

@@ -6,6 +6,9 @@ những người nghỉ 1 ngày/tuần nhé. Tuỳ theo". Cách đếm ngày cô
 
 Số ngày nghỉ lấy theo thứ tự: Kế toán, giám đốc khai ở Bảng chấm công (lưu ở Hồ sơ nhân sự, ghi theo tháng bắt đầu để không
 đổi tháng cũ); Ngày nghỉ trong tuần trên phiếu Onboard đã duyệt; không có gì thì một ngày như cũ.
+
+Phiếu Onboard đề xuất lại hay bị trả lại thì rời trạng thái đã duyệt, nên giá trị đã duyệt được ghi lại vào cùng ô đó (khoá "ob",
+nho_onboard, rà #1287). Duyệt lại mà ngày nghỉ đổi thì áp từ tháng đang duyệt; đổi ô khác thì số khai tay giữ nguyên.
 """
 
 import datetime
@@ -28,13 +31,35 @@ def ngay_cong(d0, so_ngay_thang, nghi):
 	return sum(1 for i in range(so_ngay_thang) if (d0 + datetime.timedelta(days=i)).weekday() < giu)
 
 
-def moc(tho):
-	"""THUẦN: {"2027-01": 2} đọc từ ô nghi_tuan; dữ liệu lạ thì coi như chưa khai."""
+def _doc(tho):
 	try:
 		d = json.loads(tho or "{}")
 	except (TypeError, ValueError):
 		return {}
-	return {str(k): int(v) for k, v in d.items() if v in (1, 2)} if isinstance(d, dict) else {}
+	return d if isinstance(d, dict) else {}
+
+
+def moc(tho):
+	"""THUẦN: {"2027-01": 2} đọc từ ô nghi_tuan; dữ liệu lạ thì coi như chưa khai."""
+	return {str(k): int(v) for k, v in _doc(tho).items() if v in (1, 2)}
+
+
+def da_nho(tho):
+	"""THUẦN: Ngày nghỉ trong tuần của phiếu Onboard lần duyệt gần nhất đã ghi lại, chưa có thì rỗng."""
+	return str(_doc(tho).get("ob") or "")
+
+
+def ghi_ob(tho, ngay_nghi, tu):
+	"""THUẦN: ô nghi_tuan sau khi phiếu Onboard có ngay_nghi được duyệt, None khi không đổi gì. tu: tháng áp nếu ngày nghỉ đổi.
+	Lần ghi đầu chỉ giữ lại giá trị đang áp, không đè số đã khai tay."""
+	cu, m, n = da_nho(tho), moc(tho), 2 if ngay_nghi == HAI_NGAY else 1
+	if not ngay_nghi or cu == ngay_nghi:
+		return None
+	if cu:
+		m = dict({k: v for k, v in m.items() if k < tu}, **{tu: n})
+	elif not m and n == 2:
+		m = {TU_THANG: 2}
+	return json.dumps(dict(m, ob=ngay_nghi), sort_keys=True, ensure_ascii=False)
 
 
 def so_ngay(x, thang):
@@ -79,7 +104,28 @@ def cua(nv):
 	phieu = [r.onboard for r in ds.values() if r.onboard]
 	ob = {r.name: r.ngay_nghi for r in frappe.get_all(onboard.DT, filters={"name": ["in", phieu], "trang_thai": ["in", list(onboard.TT_LAM_MAU_LICH)]},
 		fields=["name", "ngay_nghi"], limit_page_length=0)} if phieu else {}
-	return {k: {"moc": moc(r.nghi_tuan), "onboard": ob.get(r.onboard) or ""} for k, r in ds.items()}
+	return {k: {"moc": moc(r.nghi_tuan), "onboard": da_nho(r.nghi_tuan) or ob.get(r.onboard) or ""} for k, r in ds.items()}
+
+
+def nho_onboard(phieu, ngay_nghi):
+	"""Gọi từ onboard._luu với giá trị ĐÃ DUYỆT của phiếu. Ngày nghỉ đổi thì áp từ tháng này, kỳ đã khoá thì từ tháng sau kỳ đó."""
+	from vagabond import cham_cong as cc
+	from vagabond import ho_so_nhan_su as hs_m
+
+	ma = frappe.db.get_value(hs_m.DT, {"onboard": phieu}, "name") if ngay_nghi else None
+	if not ma:
+		return
+	doc = hs_m._doc_khoa(ma)
+	if da_nho(doc.get("nghi_tuan")) == ngay_nghi:
+		return
+	tu = max(str(cc._hom_nay())[:7], TU_THANG)
+	khoa = frappe.db.sql("select thang from `tab%s` where thang >= %%s and khoa = 1 order by thang desc limit 1 for update" % cc.DT_KY, (tu,))
+	if khoa:
+		tu = str(cc.cuoi_thang(cc.ngay(khoa[0][0] + "-01")) + datetime.timedelta(days=1))[:7]
+	o = ghi_ob(doc.get("nghi_tuan"), ngay_nghi, tu)
+	if moc(o) != moc(doc.get("nghi_tuan")) and da_nho(doc.get("nghi_tuan")):
+		hs_m._ghi_nk(doc, "Đổi ngày nghỉ mỗi tuần", "Theo phiếu Onboard duyệt lại: %s, từ tháng %s/%s" % (ngay_nghi, tu[5:], tu[:4]))
+	frappe.db.set_value(hs_m.DT, ma, {"nghi_tuan": o, "nhat_ky": doc.nhat_ky})
 
 
 @frappe.whitelist(methods=["POST"])
@@ -107,7 +153,10 @@ def luu(nhan_vien=None, so=None, thang=None):
 	m = moc(doc.get("nghi_tuan"))
 	# Đổi từ tháng này trở đi: mốc đặt cho tháng sau đó (nếu có) không còn đúng ý người vừa chọn.
 	m = dict({k: v for k, v in m.items() if k < tu}, **{tu: int(so)})
+	nho = da_nho(doc.get("nghi_tuan"))
+	if nho:
+		m["ob"] = nho
 	hs_m._ghi_nk(doc, "Đổi ngày nghỉ mỗi tuần", "%s ngày, từ tháng %s/%s" % (so, tu[5:], tu[:4]))
 	# Ghi thẳng hai ô: lưu cả hồ sơ sẽ kiểm lại các ô cũ không liên quan (ngân hàng, giấy tờ) và có thể chặn nhầm.
-	frappe.db.set_value(hs_m.DT, doc.name, {"nghi_tuan": json.dumps(m, sort_keys=True), "nhat_ky": doc.nhat_ky})
+	frappe.db.set_value(hs_m.DT, doc.name, {"nghi_tuan": json.dumps(m, sort_keys=True, ensure_ascii=False), "nhat_ky": doc.nhat_ky})
 	return {"ok": 1, "so": int(so), "tu": tu}

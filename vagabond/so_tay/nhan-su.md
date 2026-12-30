@@ -1323,7 +1323,7 @@ Từ khoá: nghỉ thứ 7 chủ nhật, nghỉ 2 ngày, chuẩn tháng, ngày c
 **Lưu ý**
 - Nghỉ một ngày: ngày công chuẩn là số ngày của tháng trừ các Chủ Nhật. Nghỉ hai ngày: trừ thêm các Thứ Bảy. Cách đếm giống cột Công chuẩn của bảng lương Adecco.
 - Chỉ tính chuẩn tháng, không bắt nghỉ đúng Thứ Bảy, Chủ Nhật.
-- Chưa khai thì lấy Ngày nghỉ trong tuần trên phiếu Onboard đã duyệt, không có phiếu thì tính nghỉ một ngày.
+- Chưa khai thì lấy Ngày nghỉ trong tuần trên phiếu Onboard đã duyệt, không có phiếu thì tính nghỉ một ngày. Phiếu duyệt lại có đổi ngày nghỉ thì áp từ tháng duyệt.
 - Người chấm từ 8 ngày trở lên mà chưa có Thứ Bảy, Chủ Nhật nào thì hệ thống gợi ý 2 ngày. Gợi ý không tự áp.
 - Áp từ tháng đang xem trở đi, sớm nhất là tháng 1/2027. Tháng đã khoá kỳ thì phải mở khoá mới đổi được.
 
