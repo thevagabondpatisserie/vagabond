@@ -217,7 +217,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   await a.bam('[data-igycmon="BTPB90001"]');
   assert.equal(a.tl.querySelector('#igYcIn').textContent, 'In phiếu cân mẻ: 1 món', 'chọn một món thì chỉ in một món');
   truoc = a.goi.length; await a.bamDay('#igYcIn');
-  assert.deepEqual(a.goi[truoc].a, { ma: '["BTPB90001"]', so_trong: 0 }, 'gửi máy chủ 0 tờ trống');
+  assert.deepEqual(a.goi[truoc].a, { ma: '["BTPB90001"]', so_trong: 0, ngay: '2026-12-22' }, 'gửi máy chủ 0 tờ trống');
   await a.bam('[data-igycmon="BTPB90001"]');
   { const kh = a.tl.querySelectorAll('[data-igyckhong]');
     assert.equal(kh.length, 3, 'mỗi món chưa có công thức một dòng');
@@ -263,7 +263,7 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
   assert.equal(a.tl.querySelector('#igYcIn').textContent, 'In phiếu cân mẻ: 2 món, 10 tờ trống', 'nút ghi đúng số món và tờ trống');
   truoc = a.goi.length;
   await a.bamDay('#igYcIn');
-  assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_can_me_chon', { ma: '["BTPB90003","BTPB90001"]', so_trong: 10 }]], 'in đúng món đã chọn và số tờ trống');
+  assert.deepEqual(a.goi.slice(truoc).map(x => [x.m, x.a]), [['vagabond.giay_bep.tep_can_me_chon', { ma: '["BTPB90003","BTPB90001"]', so_trong: 10, ngay: '2026-12-22' }]], 'in đúng món đã chọn và số tờ trống');
   assert.equal(a.cuaSo[a.cuaSo.length - 1].viet.join(''), '<html>CHON ["BTPB90003","BTPB90001"] 10</html>', 'ghi HTML phiếu cân mẻ vào cửa sổ');
   /* v1036 Thành phẩm trên phiếu: chip riêng, chọn chung với bán thành phẩm, in một lần. */
   a.tl.querySelector('#igYcTim').value = 'kem'; a.tl.querySelector('#igYcTim').oninput();

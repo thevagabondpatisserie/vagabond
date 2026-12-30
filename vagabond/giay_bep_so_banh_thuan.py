@@ -15,6 +15,8 @@ from datetime import date, timedelta
 
 SO_TOI_DA = 999
 DONG_TOI_DA = 120
+# Một lượt tối đa 6 ảnh, tờ in theo bộ có tới vài mục, mỗi mục là một phiếu.
+TO_TOI_DA = 40
 RE_KHOA = re.compile(r"^giay:[0-9a-f]{16}$")
 LY_DO = "giay_bep"
 
@@ -27,11 +29,11 @@ Có %d ảnh, đánh số từ 1 theo thứ tự gửi. Một tờ giấy có th
 
 Có hai loại tờ:
 - "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
-- "can_me": Phiếu cân mẻ của một bán thành phẩm. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
+- "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên bán thành phẩm viết trên giấy>", "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -140,7 +142,7 @@ def ghep(v, banh, khoa, ngay, nay):
 	theo_ma = {b["ma"].upper(): b for b in banh}
 	sx, btp, la, khac = {}, {}, [], 0
 	to = v.get("to") if isinstance(v, dict) else None
-	for t in (to if isinstance(to, list) else [])[:20]:
+	for t in (to if isinstance(to, list) else [])[:TO_TOI_DA]:
 		if not isinstance(t, dict) or t.get("loai") not in ("so_lenh", "can_me"):
 			khac += 1
 			continue
@@ -308,7 +310,7 @@ def to_giay_bep(v, so_anh):
 	"""Các tờ đúng là giấy bếp trong câu trả lời của máy đọc. Số ảnh sai thì bỏ số ảnh."""
 	ds = v.get("to") if isinstance(v, dict) else None
 	ra = []
-	for t in (ds if isinstance(ds, list) else [])[:20]:
+	for t in (ds if isinstance(ds, list) else [])[:TO_TOI_DA]:
 		if isinstance(t, dict) and t.get("loai") in ("so_lenh", "can_me"):
 			n = _nguyen(t.get("anh"))
 			ra.append(dict(t, anh=n if n is not None and 1 <= n <= so_anh else (1 if so_anh == 1 else None)))

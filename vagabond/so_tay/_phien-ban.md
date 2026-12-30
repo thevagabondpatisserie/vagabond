@@ -22,6 +22,14 @@ Mới: Có người xin mua hộp, cup bánh mùa thì kho đang giữ nhận s�
 Sửa: Kế hoạch mua hàng trừ bao bì ở mọi kho, không đòi mua lại hộp đã chuyển sang quầy. | Kế hoạch mua hàng cho bánh theo mùa
 Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản phẩm, chọn bánh ở ô Dùng cho bánh cho từng hộp, túi bánh mùa đang dùng. Chưa chọn thì chưa có số nên đặt. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
 
+## v1262
+- Bảng thông báo ở phân hệ Nhân sự
+- Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+- Thưởng bếp nộp đủ giấy
+Mới: Phân hệ Nhân sự có Bảng thông báo. Hệ thống tự ghim ca sắp tới, hồ sơ còn thiếu, đơn chờ duyệt, ngày lễ; giám đốc và quản lý ghim thêm tin. | Bảng thông báo ở phân hệ Nhân sự
+Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+
 ## v1261
 - Phí giao của đơn sỉ dưới 3 triệu
 Mới: Đơn sỉ dưới 3.000.000 đ tính phí giao theo quãng đường, từ 3.000.000 đ miễn phí. Quán thấy phí trước khi gửi, phí vào thẳng mã QR và hoá đơn. | Phí giao của đơn sỉ dưới 3 triệu

@@ -1035,4 +1035,5 @@ vagabond.patches.dong_bo_cau_truc #v1259
 vagabond.patches.dong_bo_cau_truc #v1260
 vagabond.patches.phi_giao_si_1255
 vagabond.patches.dong_bo_cau_truc #v1261
+vagabond.patches.dong_bo_cau_truc #v1262
 vagabond.patches.dong_bo_cau_truc #v1263
