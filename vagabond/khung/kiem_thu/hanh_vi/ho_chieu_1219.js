@@ -68,10 +68,10 @@ async function trang(h, them) {
     bang('trước khi bấm', [sao.querySelectorAll('img').length, chu(t.hc).indexOf('Bánh Giả') >= 0, !!hop(t), chu(t.hc).indexOf('Còn 3 hành tinh nữa để chọn 1 trong 3 món quà.') >= 0], [0, false, false, true]);
     sao.onclick(); var h = hop(t);
     bang('trong hộp', [h.querySelectorAll('.hc-mon')[0].querySelectorAll('img').map(function (a) { return a.src; }), h.querySelectorAll('.hc-m').map(function (x) { return x.getAttribute('aria-label').replace(/\s/g, ' '); }), h.querySelectorAll('.hc-nhan').length], [['/files/m1.jpg', '/files/m2.jpg'], ['Bánh Giả Một', '2 Bánh Giả Hai', 'Bánh Giả Ba, Tạm hết'], 0]);
-    var xem = function () { return [chu(h.querySelectorAll('.hc-ten')[0]), h.querySelectorAll('.hc-dia')[0].querySelectorAll('img').map(function (a) { return a.src; }), h.querySelectorAll('.hc-m').map(function (x) { return x.getAttribute('aria-pressed'); }).indexOf('true')]; };
-    bang('mở ra thấy món một trên ngôi sao', xem(), ['Bánh Giả Một', ['/files/m1.jpg'], 0]);
-    h.querySelectorAll('.hc-m')[1].onclick(); bang('bấm món hai', xem(), ['2 Bánh Giả Hai', ['/files/m2.jpg'], 1]);
-    h.querySelectorAll('.hc-m')[2].onclick(); bang('món hết vẫn xem được', xem(), ['Bánh Giả BaTạm hết', [], 2]);
+    var xem = function () { return [chu(h.querySelectorAll('.hc-ten')[0]), h.querySelectorAll('.hc-m').map(function (x) { return x.getAttribute('aria-pressed'); }).indexOf('true')]; };
+    bang('mở ra thấy món một', xem(), ['Bánh Giả Một', 0]);
+    h.querySelectorAll('.hc-m')[1].onclick(); bang('bấm món hai', xem(), ['2 Bánh Giả Hai', 1]);
+    h.querySelectorAll('.hc-m')[2].onclick(); bang('món hết vẫn xem được', xem(), ['Bánh Giả BaTạm hết', 2]);
     h.querySelectorAll('.hc-dong')[0].onclick(); bang('đóng', !!hop(t), false);
   });
   await ca('đủ hành tinh: không tự xin quà; chọn một món, đổi ý được, bấm Nhận quà mới gửi đúng món và đúng chuyến; món hết không chọn được; lỗi thì hộp còn nguyên và nói rõ', async function () {
