@@ -30,8 +30,8 @@ def _sach(ham):
 	return _sach_may(_sach_ct(ham))
 
 
-def _quan(cacao_tong=1000, kem_lab=50):
-	"""Quầy trống; Kho tổng có cacao (chai 300), Lab có kem. Mua giá 1.000 từ hôm kia."""
+def _quan(cacao_tong=1200, kem_lab=50):
+	"""Quầy trống; Kho tổng có cacao bốn chai nguyên (chai 300, có phần lẻ thì máy lấy phần lẻ trước), Lab có kem. Mua giá 1.000 từ hôm kia."""
 	ct, _kho, tk621, tk154, tk632 = _nen("KT1230-")
 	w = frappe._dict(cty=ct, ct=ct, tk632=tk632)
 	w.quay, w.tk_quay = _kho_rieng(ct, "1230-QUAY")
@@ -83,7 +83,7 @@ def _tron_chuoi():
 	la("không món nào chờ", (kq["quay"]["chua"], len(kq["quay"]["phieu"]), kq["chua"]), ({}, 2, {}))
 	pc, pk = _phieu_chuyen(w.cacao), _phieu_chuyen(w.kem)
 	la("một chai cacao, 6 kem, mang dấu máy", [(float(p.sl), p.may) for p in pc + pk], [(float(CHAI), 1), (6.0, 1)])
-	la("tồn Kho tổng, Lab", (_ton(w.cacao, w.tong), _ton(w.kem, w.lab)), (700.0, 44.0))
+	la("tồn Kho tổng, Lab", (_ton(w.cacao, w.tong), _ton(w.kem, w.lab)), (900.0, 44.0))
 	la("tồn quầy còn phần dư của chai", (_ton(w.cacao, w.quay), _ton(w.kem, w.quay)), (280.0, 0.0))
 	for p, tk, tien in ((pc[0], w.tk_tong, 300000.0), (pk[0], w.tk_lab, 6000.0)):
 		gl = _gl("Stock Entry", p.name)
@@ -92,7 +92,7 @@ def _tron_chuoi():
 	la("hoá đơn đủ", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
 	la("giá vốn vào 632 một lần", sum(_so(_gl("Stock Entry", b.name), w.tk632) for b in _bu(hd.name)), 26000.0)
 	kq = _dem(w, hd)
-	la("chạy lại không chuyển thêm", (kq["quay"]["phieu"], len(_phieu_chuyen(w.cacao)), _ton(w.cacao, w.tong)), ([], 1, 700.0))
+	la("chạy lại không chuyển thêm", (kq["quay"]["phieu"], len(_phieu_chuyen(w.cacao)), _ton(w.cacao, w.tong)), ([], 1, 900.0))
 
 
 @ca("v1230 món hết ở mọi kho không kéo món khác: cacao vẫn chuyển và trừ, kem chờ và nêu lý do; Lab có hàng thì đêm sau trừ nốt, không chuyển cacao lần nữa")
@@ -116,25 +116,25 @@ def _quay_da_dem():
 	hd = _ban(w, 2, "00:00:10")
 	_dem_kho(w, w.quay, w.cacao, 500, today(), "00:00:20")
 	kq = _dem(w, hd)
-	la("không chuyển cacao", (_phieu_chuyen(w.cacao), _ton(w.cacao, w.tong), _ton(w.cacao, w.quay)), ([], 1000.0, 500.0))
+	la("không chuyển cacao", (_phieu_chuyen(w.cacao), _ton(w.cacao, w.tong), _ton(w.cacao, w.quay)), ([], 1200.0, 500.0))
 	la("kem vẫn chuyển, hoá đơn hết chờ", (_ton(w.kem, w.lab), hd.vgb_chua_tru_kho, kq["quay"]["chua"]), (44.0, 0, {}))
 
 
-@ca("v1230 Kho tổng kiểm kê SAU khi quầy lấy hàng: phiếu chuyển ghi trước lần đếm, số đếm 700 giữ nguyên, chênh lệch kiểm kê co từ thiếu 300 về 0; ghi sau thì Kho tổng còn 400 là sai")
+@ca("v1230 Kho tổng kiểm kê SAU khi quầy lấy hàng: phiếu chuyển ghi trước lần đếm, số đếm 900 giữ nguyên, chênh lệch kiểm kê co từ thiếu 300 về 0; ghi sau thì Kho tổng còn 600 là sai")
 @_sach
 def _tong_da_dem():
 	from vagabond.khung.kiem_that.thu_tu_chuyen_nvl_1170 import _chay_lai_gia_von, _lech_dem
 	w = _quan()
 	w.nvl = w.c1 = w.c2 = w.tp = w.cacao
 	hd = _ban(w, 2, "00:00:10")
-	sr = _dem_kho(w, w.tong, w.cacao, 700, today(), "00:00:20")
+	sr = _dem_kho(w, w.tong, w.cacao, 900, today(), "00:00:20")
 	la("lúc đếm thiếu một chai", _lech_dem(sr, w.cacao), -300.0)
 	kq = _dem(w, hd)
 	la("chuyển một chai, không món chờ", ([float(p.sl) for p in _phieu_chuyen(w.cacao)], kq["quay"]["chua"]), ([300.0], {}))
 	se = frappe.get_doc("Stock Entry", _phieu_chuyen(w.cacao)[0].name)
 	la("ghi một giây trước lần đếm", (str(se.posting_date), str(se.posting_time).split(".")[0].zfill(8)), (today(), "00:00:19"))
 	_chay_lai_gia_von(w)
-	la("số đếm giữ nguyên", _ton(w.cacao, w.tong), 700.0)
+	la("số đếm giữ nguyên", _ton(w.cacao, w.tong), 900.0)
 	la("chênh lệch kiểm kê về 0", _lech_dem(sr, w.cacao), 0.0)
 	la("quầy nhận chai, trừ 20", (_ton(w.cacao, w.quay), hd.vgb_chua_tru_kho), (280.0, 0))
 
@@ -148,7 +148,7 @@ def _phieu_xin_cho():
 	_dem(w, hd)
 	mr.reload()
 	la("phiếu xin xong", (float(mr.per_ordered), mr.status), (100.0, "Transferred"))
-	la("vẫn đúng một chai", _ton(w.cacao, w.tong), 700.0)
+	la("vẫn đúng một chai", _ton(w.cacao, w.tong), 900.0)
 
 
 @ca("v1230 một món bị ERPNext từ chối thì lùi riêng món đó: món kia vẫn chuyển, không để lại phiếu dở, lý do vào nhật ký")
@@ -168,7 +168,7 @@ def _mot_mon_hong():
 	with patch.object(xuat_kho, "lap_phieu_chuyen", hong), patch.object(T, "_quy_cach_cua", lambda cac: {m: CHAI for m in cac}):
 		kq = _dem(w, hd)
 	la("chỉ kem hỏng", {k: v[1] for k, v in kq["quay"]["chua"].items()}, {(w.kem, w.quay): "Ca kiểm: kem bị từ chối"})
-	la("cacao vẫn chuyển, kem đứng yên", (_ton(w.cacao, w.tong), _ton(w.kem, w.tong)), (700.0, 50.0))
+	la("cacao vẫn chuyển, kem đứng yên", (_ton(w.cacao, w.tong), _ton(w.kem, w.tong)), (900.0, 50.0))
 	la("đúng một phiếu mới", frappe.db.count("Stock Entry", {"to_warehouse": w.quay}) - mau, 1)
 	la("hoá đơn trừ một phần", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (1, "Một phần"))
 	from vagabond.nhat_ky_dong_bo import DT
@@ -187,14 +187,14 @@ def _dem_khop(kho, ma, sl, gio):
 	frappe.db.set_value("Phieu Kiem Ke", d.name, {"trang_thai": "Đã ghi sổ", "vgb_chup_luc": "%s %s" % (today(), gio)}, update_modified=False)
 
 
-@ca("v1230 CỔNG CHẶN Kho tổng đếm khớp 1000 sau lúc bán (không có dòng điều chỉnh): không chuyển cacao, số đếm giữ nguyên, nêu lý do; kem vẫn chuyển (Codex #1257)")
+@ca("v1230 CỔNG CHẶN Kho tổng đếm khớp 1200 sau lúc bán (không có dòng điều chỉnh): không chuyển cacao, số đếm giữ nguyên, nêu lý do; kem vẫn chuyển (Codex #1257)")
 @_sach
 def _tong_dem_khop():
 	w = _quan()
 	hd = _ban(w, 2, "00:00:10")
-	_dem_khop(w.tong, w.cacao, 1000, "00:00:20")
+	_dem_khop(w.tong, w.cacao, 1200, "00:00:20")
 	kq = _dem(w, hd)
-	la("cacao đứng yên", (_phieu_chuyen(w.cacao), _ton(w.cacao, w.tong)), ([], 1000.0))
+	la("cacao đứng yên", (_phieu_chuyen(w.cacao), _ton(w.cacao, w.tong)), ([], 1200.0))
 	la("lý do", kq["quay"]["chua"], {(w.cacao, w.quay): (20.0, T.LD_KHOP)})
 	la("kem vẫn chuyển", (_ton(w.kem, w.lab), hd.vgb_chua_tru_kho), (44.0, 1))
 
@@ -206,7 +206,7 @@ def _diem_chua_duyet():
 	w = _quan()
 	hd = _ban(w, 2)
 	kq = _dem(w, hd, diem=T.DIEM_DUOC_CHUYEN)
-	la("không chuyển gì", (kq["quay"], _ton(w.cacao, w.tong), _ton(w.kem, w.lab), hd.vgb_chua_tru_kho), ({"phieu": [], "chua": {}}, 1000.0, 50.0, 1))
+	la("không chuyển gì", (kq["quay"], _ton(w.cacao, w.tong), _ton(w.kem, w.lab), hd.vgb_chua_tru_kho), ({"phieu": [], "chua": {}}, 1200.0, 50.0, 1))
 
 
 def _dung_quay(viec):
@@ -227,9 +227,9 @@ def _dung_rieng_quay():
 	hd = _ban(w, 2)
 	kq = _dung_quay(lambda: _dem(w, hd))
 	la("không chuyển gì", (kq["quay"], _phieu_chuyen(w.cacao), _phieu_chuyen(w.kem), _ton(w.cacao, w.tong), hd.vgb_chua_tru_kho),
-		({"phieu": [], "chua": {}}, [], [], 1000.0, 1))
+		({"phieu": [], "chua": {}}, [], [], 1200.0, 1))
 	kq = _dem(w, hd)
-	la("bỏ tích thì chuyển", (len(kq["quay"]["phieu"]), hd.vgb_chua_tru_kho, _ton(w.cacao, w.tong)), (2, 0, 700.0))
+	la("bỏ tích thì chuyển", (len(kq["quay"]["phieu"]), hd.vgb_chua_tru_kho, _ton(w.cacao, w.tong)), (2, 0, 900.0))
 
 
 @ca("v1230 tích ô Dừng tự chuyển nguyên liệu về quầy: bếp vẫn ghi đủ hai bánh, vẫn lấy một chai từ Kho tổng")

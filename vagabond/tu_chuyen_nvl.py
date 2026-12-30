@@ -389,12 +389,13 @@ def chuyen_ve_quay(doc_hd, ghi_chu="", commit=True):
 			chia, het = chia_theo_dem(xin, nguon, _ton_theo_moc(ton), _quy_cach_cua(mon_xin), ksx.KHO_GOC, dem, None, khop)
 			for k, so in het.items():
 				kq["chua"][k] = (so, LD_KHOP if any(m == k[0] for m, _, _ in khop) else "các kho không còn, hoặc Kho tổng còn mà món chưa khai chai, bao")
+			thieu = {(x["ma"], x["kho"]): round(sum(so for _, so in x["phan"]), 6) for x in xin}
 			for (kho, den, moc), mon in theo_thu_tu(chia):
 				ten, hong = _lap_tung_phan(kho, den, mon, ghi_chu, _truoc(moc))
 				kq["phieu"] += ten
 				for m in mon:
 					if m in hong:
-						kq["chua"][(m, den)] = (mon[m], hong[m])
+						kq["chua"][(m, den)] = (min(mon[m], thieu[(m, den)]), hong[m])  # số quầy thiếu, không phải số cả chai
 					else:
 						kq["hd"].update(hd for _, hd in can[(m, den)])
 		if commit:
