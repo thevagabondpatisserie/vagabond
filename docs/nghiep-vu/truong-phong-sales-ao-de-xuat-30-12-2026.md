@@ -43,7 +43,7 @@ Việc để quá hạn: nhắc người giữ việc một lần, sau đó lên
 | Máy tự làm | Quản lý Sales quyết | Anh Việt quyết |
 | --- | --- | --- |
 | Gom số, đối chiếu, chỉ chỗ lệch | Chốt số đếm sau khi so lệch | Giảm giá, xả hàng, tặng |
-| Giao việc lặp hằng ngày theo người đang trong ca | Đổi người làm, nhận ngoại lệ của khách | Sản xuất gấp vượt mức anh đặt |
+| Giao việc lặp hằng ngày cho người đang trong ca, đúng bộ phận và quyền (Đợt 2) | Đổi người làm, nhận ngoại lệ của khách | Sản xuất gấp vượt mức anh đặt |
 | Nhắc, chuyển cấp khi quá hạn | Gửi câu trả lời khách máy đã soạn | Nhân sự, lương, thưởng phạt |
 | Soạn nháp bài đăng, báo cáo, phiếu xin sản xuất | Gửi phiếu xin sản xuất | Đổi giá, đổi chính sách khách |
 
@@ -54,16 +54,26 @@ Máy không chặn bán, ghi sổ hay xuất hoá đơn (QT-35). Máy không ch�
 ### Đợt 1: số đúng và Marketing thấy số
 
 1. **Một bản số bánh**: bánh ngày và bánh mùa dùng chung một hàm đọc, mỗi mã có đã đặt, đã giao, còn bán, số đếm gần nhất, ai đếm, lúc nào. Mọi màn gọi hàm này, không màn nào tự tính.
-2. **Đếm kín bánh mùa**: thêm bảng bánh mùa vào Kiểm bánh cuối ngày đang có. Lệch thì quản lý Sales chốt. Số đã chốt có hiệu lực cho cả số trên web và cảnh báo; bản cũ giữ lại để tra. Cách tính: dùng lại phép cuốn `cuon_ton_theo_ngay` đang có, lấy số chốt làm tồn đầu ngày kế tiếp rồi trừ đơn từ ngày đó tới hết mùa; bánh lẻ nằm trong hộp và phép ghép hộp giữ nguyên luật cũ. Không viết công thức thứ ba.
-3. **Hai luật mới trong Việc hôm nay**, dùng lại đường nhận định và giao việc đang có: đang thừa (nhịp bán không kịp hết trước ngày kết mùa hoặc hạn dùng), và số đếm đã cũ.
+2. **Đếm kín bánh mùa**: thêm bảng bánh mùa vào Kiểm bánh cuối ngày đang có. Lệch thì quản lý Sales chốt. Số đã chốt có hiệu lực cho cả số trên web và cảnh báo; bản cũ giữ lại để tra. Cách tính:
+   - Số đếm là số bánh **thật có trong tủ**, kể cả bánh đã có khách đặt mà chưa giao. Người đếm không phải tự trừ.
+   - Máy lấy số đó trừ mọi đơn còn phải giao tại lúc chốt, gồm cả đơn quá hẹn chưa giao và đơn hẹn đúng ngày đếm. Không cắt theo ngày hẹn, vì `_cam_tu_lich` chỉ lấy đơn trong khoảng ngày nên sẽ bỏ sót đơn quá hẹn.
+   - Từ mốc đó cuốn tiếp bằng `cuon_ton_theo_ngay`; bánh lẻ trong hộp và phép ghép hộp giữ luật cũ.
+   - Ca kiểm bắt buộc: đếm 100, còn 10 đơn quá hẹn chưa giao thì còn bán 90.
+3. **Hai luật mới trong Việc hôm nay**, dùng lại đường nhận định và giao việc đang có: đang thừa (nhịp bán không kịp hết trước ngày kết mùa hoặc hạn dùng), và số đếm đã cũ. Nhịp bán cho luật đang thừa tính riêng cho bánh mùa:
+   - chỉ tính đơn mới theo **ngày khách đặt**, không theo ngày xuất hoá đơn, vì đơn đã đặt đã trừ khỏi số còn bán;
+   - chỉ chia cho ngày thật sự mở bán và còn hàng;
+   - chưa đủ bảy ngày bán thì ghi "chưa đủ dữ liệu", không báo. Mốc bảy ngày là đề nghị, đo trên mùa vừa rồi trước khi chốt.
 4. **Nhắc đếm lại trước khi xin làm gấp** bánh mùa khi số đếm cũ hoặc đang lệch. Chỉ nhắc, vẫn gửi được, ghi lại ai gửi.
 5. **Marketing thấy ngay trong Kế hoạch marketing**: bánh nào còn, nên đẩy hay nên ngưng, kèm nút soạn nháp bài đăng đang có. Chỉ gợi ý bánh đang mở bán trên web; bánh còn mà web đóng thì thành việc cho Sales mở bán.
 
 ### Đợt 2: điều hành đội Sales
 
-1. Việc lặp hằng ngày tự giao cho người đang trong ca, không chờ bấm Giao việc.
-2. Nhắc và chuyển cấp khi quá hạn, dùng lại các luật nhắc đang có, không thêm bộ nhắc thứ hai.
-3. Báo cáo năm dòng cuối ngày và việc cần anh quyết, đặt trên Hôm nay của giám đốc.
+1. Hai loại việc, dùng lại hai đường đang có, không thêm đường thứ ba:
+   - **Việc theo ca** (đếm bánh, trả lời khách, phân công giao): khai trong việc của ca, `cong_viec.dam_bao` tự dựng, tự bỏ người nghỉ, tự đổi người khi đổi ca hay làm thay.
+   - **Việc theo vấn đề** (bánh đang thừa, số lệch): là Task của Việc hôm nay, giữ tới khi xong. Hết ca chưa xong thì quản lý Sales nhận hoặc chuyển người; phải thêm bước chuyển người, vì `phan_tich.giao` gặp việc đang mở chỉ trả lại việc cũ.
+2. Người nhận phải đủ ba điều, kiểm ở máy chủ: đã vào ca, đúng bộ phận, có quyền xử lý chứng từ gốc. Không ai đủ thì việc về quản lý Sales; máy không tự chia quyền để giao cho bằng được.
+3. Nhắc và chuyển cấp khi quá hạn, dùng lại các luật nhắc đang có, không thêm bộ nhắc thứ hai.
+4. Báo cáo năm dòng cuối ngày và việc cần anh quyết, đặt trên Hôm nay của giám đốc.
 
 ### Đợt 3: nhân sang phòng khác
 
@@ -94,10 +104,11 @@ Vòng 1, trên `b55a81f4`: hai góp ý, kiểm lại mã thấy đúng cả hai,
 1. Số cả mùa còn gồm vỏ hộp nhà in giao và giới hạn ruột ghép được.
 2. Việc hôm nay không bỏ qua hẳn bánh mùa; chỉ thiếu phần giảm và phần đối chiếu tồn.
 
-Câu còn hỏi:
+Vòng 2, trên `62dcc79c`: bốn góp ý, kiểm lại mã thấy đúng cả bốn, đã đưa vào mục 5.
 
-1. Dùng `cuon_ton_theo_ngay` tới hết mùa làm số cả mùa sau khi chốt đếm (mục 5, đợt 1, việc 2) có trừ hai lần không, nhất là đơn hẹn trước ngày đếm mà chưa giao?
-2. Đợt 1 có trùng với việc đang có hoặc PR đang mở không?
-3. Cảnh báo đang thừa tính theo nhịp bán nào thì ít báo nhầm nhất cho bánh chỉ bán vài tuần?
-4. Tự giao việc theo người đang trong ca có rủi ro gì về quyền và về người đổi ca giữa ngày?
-5. Có cách nào nhỏ hơn mà vẫn giải được cả ba việc ở mục 1 không?
+1. Số đếm phải trừ cả đơn quá hẹn chưa giao, không thì web bán lố.
+2. Việc lặp theo ca đã có sẵn cơ chế, phải dùng lại.
+3. Nhịp bán của bánh mùa phải tính riêng.
+4. Đang trong ca chưa đủ để nhận việc, còn phải đúng bộ phận và quyền.
+
+Phần để lại cho lúc viết mã: phạm vi từng PR, ca kiểm trên bench cho phép trừ đơn chưa giao, và đo mốc cảnh báo trên dữ liệu mùa vừa rồi.
