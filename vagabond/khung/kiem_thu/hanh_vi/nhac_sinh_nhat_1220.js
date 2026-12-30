@@ -22,6 +22,7 @@ async function trang(s, them, kenh) { return K.dungTrang(Object.assign({ san_san
   await ca('gợi ý: bánh, cỡ, số người, giá, bấm là vào đúng bánh đúng cỡ', async function () {
     var t = await trang(sn()), k = t.tim('sinh-nhat'), a = k.querySelectorAll('a')[0];
     bang('hiện', K.an(k), false);
+    bang('banner', [k.querySelectorAll('.ten-ct').map(function (x) { return x.getAttribute('aria-label'); }), chu(k.querySelectorAll('h2')[0])], [['Birthday Concierge'], 'Trợ lý riêng nhắc tiệc cho bạn']);
     bang('còn mấy ngày', chu(k).indexOf('Còn 14 ngày tới sinh nhật 01/01') >= 0, true);
     bang('thẻ', [chu(a), a.getAttribute('href') || a.href], ['Bánh Giả A16 cm · 6 tới 8 người880.000đĐặt bánh', '/banh/banh-gia-a?co=GIA01']);
   });

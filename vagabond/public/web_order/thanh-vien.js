@@ -236,7 +236,7 @@
       g.append(tao('h2', C('tv1220_da_dat', 'The Vagabond đã nhận đơn bánh cho dịp này')), tao('p', C('tv1220_da_dat_chu', 'Quý khách sẽ không nhận thêm lời nhắc sinh nhật.'), 'phu nho'));
       return;
     }
-    g.append(tao('h2', C('tv1220_ten', 'Bánh cho ngày sinh nhật')));
+    g.append(tao('h2', C('tv1220_ten', 'Trợ lý riêng nhắc tiệc cho bạn')));
     const nhom = (khoa, nhan, ds) => {
       const o = tao('div', '', 'chips');
       ds.forEach(([v, chu]) => {
