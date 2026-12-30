@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1244
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Tin hỏi khách trước khi giao gửi lúc 8h sáng ngày giao. Đơn giao từ 9h trở về trước thì gửi lúc 7h để khách kịp trả lời. Không hỏi từ hôm trước nữa. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 

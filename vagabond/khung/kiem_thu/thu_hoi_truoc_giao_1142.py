@@ -22,7 +22,7 @@ from vagabond import hoi_truoc_giao_thuan as H  # noqa: E402
 from vagabond import theo_doi_giao_thuan as TD  # noqa: E402
 from vagabond import tin_tu_dong_thuan as T  # noqa: E402
 
-CHIEU = dt.datetime(2026, 12, 28, 16, 10)
+SANG = dt.datetime(2026, 12, 29, 8, 10)
 MAI = dt.date(2026, 12, 29)
 MA = "k7m2xq9pab"
 
@@ -42,29 +42,34 @@ def _tl(vd, tt, **k):
 	return D(vd, xn_tt=tt, xn_dau=H.dau(vd), **k)
 
 
-@ca("hỏi trước giao: đúng giờ hỏi (chiều hôm trước 16h tới 21h, sáng ngày giao, còn ít nhất 60 phút), tối đa 3 lần, khách vừa đặt chưa hỏi")
+@ca("hỏi trước giao: chỉ hỏi trong ngày giao, từ 8h, đơn khung bắt đầu từ 9h trở về trước thì từ 7h; còn ít nhất 45 phút; tối đa 3 lần, khách vừa đặt chưa hỏi")
 def _gio():
+	def dau_tien(tag):
+		"""Phút đầu tiên máy hỏi, quét từng phút từ sáng hôm trước tới hết ngày giao."""
+		dau, x = dt.datetime(2026, 12, 28), _vd(tag_gio=tag)
+		return next((str(dau + dt.timedelta(minutes=p))[5:16] for p in range(48 * 60) if H.can_hoi(x, dau + dt.timedelta(minutes=p))), None)
+
+	for tag, luc in (("14h - 16h", "12-29 08:00"), ("10h - 12h", "12-29 08:00"), ("9h30 - 11h", "12-29 08:00"), ("", "12-29 08:00"), ("Trong ngày", "12-29 08:00"),
+			("9h - 11h", "12-29 07:00"), ("8h - 10h", "12-29 07:00"), ("7h - 9h", None)):
+		la("khung %r hỏi lúc" % tag, dau_tien(tag), luc)
+	la("lịch trễ mười phút, khung 8h vẫn kịp", H.can_hoi(_vd(tag_gio="8h - 10h"), dt.datetime(2026, 12, 29, 7, 10, 5)), True)
 	v = _vd()
-	for gio, nen in (((15, 59), 0), ((16, 0), 1), ((20, 59), 1), ((21, 0), 0)):
-		la("hôm trước %02d:%02d" % gio, H.can_hoi(v, dt.datetime(2026, 12, 28, *gio)), bool(nen))
-	for gio, nen in (((7, 59), 0), ((8, 0), 1), ((13, 0), 1), ((13, 1), 0)):
+	for gio, nen in (((7, 59), 0), ((8, 0), 1), ((13, 15), 1), ((13, 16), 0)):
 		la("ngày giao %02d:%02d" % gio, H.can_hoi(v, dt.datetime(2026, 12, 29, *gio)), bool(nen))
-	la("cuối tháng, cuối năm", H.can_hoi(_vd(ngay_giao=dt.date(2027, 1, 1)), dt.datetime(2026, 12, 31, 17)), True)
-	la("hai ngày nữa mới giao", H.can_hoi(_vd(ngay_giao=dt.date(2026, 12, 30)), CHIEU), False)
 	la("không có khung, trưa thì thôi", [H.can_hoi(_vd(tag_gio=""), dt.datetime(2026, 12, 29, g)) for g in (11, 12)], [True, False])
-	la("vừa đặt 1 tiếng", H.can_hoi(_vd(creation=CHIEU - dt.timedelta(hours=1)), CHIEU), False)
-	la("đủ 3 lần", H.can_hoi(_vd(xn_so_lan=3), CHIEU), False)
-	la("đã hỏi rồi", H.can_hoi(_tl(v, H.DA_HOI), CHIEU), False)
+	la("vừa đặt 1 tiếng", H.can_hoi(_vd(creation=SANG - dt.timedelta(hours=1)), SANG), False)
+	la("đủ 3 lần", H.can_hoi(_vd(xn_so_lan=3), SANG), False)
+	la("đã hỏi rồi", H.can_hoi(_tl(v, H.DA_HOI), SANG), False)
 
 
 @ca("hỏi trước giao: không hỏi đơn điều chuyển, khách tự lấy, đơn sỉ, đã huỷ, đã giao, đã rời tiệm, xe hãng đã gọi; đã phân công nhân viên tiệm thì VẪN hỏi")
 def _loai():
 	for ten, k in (("điều chuyển", {"la_dieu_chuyen": 1}), ("điểm lấy", {"diem_pickup": "Q1"}), ("hẹn tự lấy", {"cach_nhan": "Tự lấy"}),
 			("kênh tự lấy", {"kenh": "Khách tự lấy"}), ("sỉ", {"don_si": "SO-1"}), ("huỷ", {"trang_thai": "Huỷ"}), ("đã giao", {"trang_thai": "Đã giao"}),
-			("đã rời", {"trang_thai": "Đang giao", "roi_bep_luc": CHIEU}), ("Ahamove", {"kenh": "Ahamove", "booking_id": "A1"}),
+			("đã rời", {"trang_thai": "Đang giao", "roi_bep_luc": SANG}), ("Ahamove", {"kenh": "Ahamove", "booking_id": "A1"}),
 			("BE đặt ngoài", {"kenh": "BE", "trang_thai": "Đang giao"}), ("thiếu địa chỉ", {"dia_chi": " "})):
-		la(ten, H.can_hoi(_vd(**k), CHIEU), False)
-	la("đã phân công", H.can_hoi(_vd(trang_thai="Đang giao", shipper="a@x"), CHIEU), True)
+		la(ten, H.can_hoi(_vd(**k), SANG), False)
+	la("đã phân công", H.can_hoi(_vd(trang_thai="Đang giao", shipper="a@x"), SANG), True)
 
 
 @ca("hỏi trước giao (Codex #1131): không phút nào trong ngày giao vừa hỏi khách vừa tới lượt tin đang giao, kể cả đơn không đọc được khung giờ, khung có phút lẻ, khung chat khác khung Vận đơn")
@@ -72,7 +77,7 @@ def _khong_hai_tin():
 	from vagabond import tin_giao_web as W
 
 	hai, co_hoi, co_giao = [], 0, 0
-	for tag in ("", "Trong ngày", "14h - 16h", "9h30 - 11h", "14:30 - 16:30", "10h - 12h"):
+	for tag in ("", "Trong ngày", "14h - 16h", "8h - 10h", "9h - 11h", "9h30 - 11h", "14:30 - 16:30", "10h - 12h"):
 		for k in ({"trang_thai": "Chờ giao"}, {"trang_thai": "Đang giao", "shipper": "a@x"}, {"trang_thai": "Đang giao"}, {"trang_thai": "Đang giao", "kenh": "BE"}):
 			v = _vd(tag_gio=tag, **k)
 			for phut in range(0, 24 * 60):
@@ -109,13 +114,13 @@ def _don_qua():
 	for ten, v in (("đơn gốc trống số người đặt", tu_don("", NHAN)), ("đơn gốc không có ô số người đặt", tu_don(None, NHAN)),
 			("vận đơn gõ tay, không rõ số của ai", _vd(sdt=NHAN, sdt_dat=None)), ("vận đơn có từ trước, chưa đọc lại đơn gốc", _vd(sdt=NHAN, sdt_nhan=NHAN, sdt_dat=None))):
 		with Moi(v, chat=None) as m:
-			la(ten, (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, H.kem_xn(m.vd)["k"]), ("khong_kenh", [], "khong_nhan"))
+			la(ten, (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo, H.kem_xn(m.vd)["k"]), ("khong_kenh", [], "khong_nhan"))
 		with Moi(v, kq="tu_choi") as m:
-			G.gui("VD-1", CHIEU, True, "M1")
+			G.gui("VD-1", SANG, True, "M1")
 			la(ten + ", chat từ chối", m.gui_zalo, [])
 	for ten, v in (("hai người", tu_don(DAT, NHAN, "Khách Thử")), ("một người", tu_don(DAT, DAT, "Khách Thử")), ("không có số người nhận", tu_don(DAT, ""))):
 		with Moi(v, chat=None) as m:
-			la(ten + ": nhắn đúng người đặt", (G.gui("VD-1", CHIEU, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
+			la(ten + ": nhắn đúng người đặt", (G.gui("VD-1", SANG, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
 	v = tu_don("", NHAN)
 	la("dấu nhắc ở mọi lúc còn phải gọi", [H.kem_xn(x).get("thieu_dat") for x in (v, _tl(v, H.DA_HOI), _tl(v, H.KHONG_NHAN), _tl(v, H.DUNG_GIO))], [1, 1, 1, None])
 	la("đủ số người đặt thì không có dấu", [H.kem_xn(x) for x in (tu_don(DAT, NHAN), tu_don(DAT, DAT), tu_don(DAT, ""))], [None] * 3)
@@ -134,7 +139,7 @@ def _cho_sales():
 		for o, nen in ((CHO_XN, "huy"), (DA_XN, "gui"), ("", "gui"), (None, "gui")):
 			with Moi(_vd(pancake_id="900001"), chat=chat) as m:
 				m.web = {"900001": o}
-				la("%s, ô %r" % (ten, o), (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo) + len(m.gui_chat)), (nen, 0 if nen == "huy" else 1))
+				la("%s, ô %r" % (ten, o), (G.gui("VD-1", SANG, True, "M1"), len(m.gui_zalo) + len(m.gui_chat)), (nen, 0 if nen == "huy" else 1))
 
 
 @ca("hỏi trước giao, WhatsApp (anh Việt 28/12/2026): Zalo từ chối riêng số đó thì gửi WhatsApp đúng số người đặt, không giá; Zalo chưa rõ hay hỏng cả lượt thì KHÔNG gửi")
@@ -147,8 +152,8 @@ def _whatsapp():
 		goi.clear()
 		with Moi(v or _vd(), chat=None, zalo=zalo_ma, **k) as m, \
 				um.patch.object(kk, "gui_du_phong", lambda c, so, loai, gt: goi.append((so, loai, gt)) or wa):
-			kq = G.gui("VD-1", CHIEU, True, "M1")
-			return kq, len(goi), m.vd.xn_tt, G.gui("VD-1", CHIEU, True, "M1") if kq != "cho" else "", len(goi), m.vd.xn_loi or "", m.vd.xn_kenh or ""
+			kq = G.gui("VD-1", SANG, True, "M1")
+			return kq, len(goi), m.vd.xn_tt, G.gui("VD-1", SANG, True, "M1") if kq != "cho" else "", len(goi), m.vd.xn_loi or "", m.vd.xn_kenh or ""
 
 	for ma in (-108, -114, -118, -119, -139, -141):
 		r = chay(ma)
@@ -184,16 +189,16 @@ def _hieu_luc():
 	v = _tl(_vd(), H.DUNG_GIO)
 	la("còn hiệu lực", H.tinh_trang(v), "dung_gio")
 	v2 = D(v, tag_gio="17h - 19h")
-	la("đổi giờ", (H.tinh_trang(v2), H.can_hoi(v2, CHIEU)), ("", True))
+	la("đổi giờ", (H.tinh_trang(v2), H.can_hoi(v2, SANG)), ("", True))
 	x = D(_tl(_vd(), H.XIN_DOI, xn_noi_dung="Giao sau 17h"), tag_gio="17h - 19h")
-	la("xin đổi còn nguyên", (H.tinh_trang(x), H.can_hoi(x, CHIEU), H.kem_xn(x)["nd"]), ("xin_doi", False, "Giao sau 17h"))
+	la("xin đổi còn nguyên", (H.tinh_trang(x), H.can_hoi(x, SANG), H.kem_xn(x)["nd"]), ("xin_doi", False, "Giao sau 17h"))
 
 
 @ca("hỏi trước giao: trang khách và tin không có giá; ghi chú món có số tiền thì bỏ đoạn đó; tin dùng link theo dõi, không dùng link đơn hàng")
 def _khong_gia():
 	v = _vd(tien_thu_ho=780000)
-	d = TD.dung_trang(v, [{"ten": "Bánh Thử", "so_luong": 1, "ghi_chu": "Chữ trên bánh: Chúc mừng; thu 780.000đ", "gia": 780000}], CHIEU)
-	d["xn"] = H.khoi_trang(v, CHIEU)
+	d = TD.dung_trang(v, [{"ten": "Bánh Thử", "so_luong": 1, "ghi_chu": "Chữ trên bánh: Chúc mừng; thu 780.000đ", "gia": 780000}], SANG)
+	d["xn"] = H.khoi_trang(v, SANG)
 	s = json.dumps(d, ensure_ascii=False)
 	dung("không lộ tiền", "780" not in s and "Chúc mừng" in s)
 	la("bỏ tiền", [TD.bo_tien(x) for x in ("120k", "Tặng 2 nến, 50.000 đ", "Số 5 trên bánh", "ít ngọt\n1,200,000 VND")], ["", "Tặng 2 nến", "Số 5 trên bánh", "ít ngọt"])
@@ -212,7 +217,7 @@ def _tra_loi():
 	la("mốc", [H.duoc_tra_loi(v, x) for x in (dt.datetime(2026, 12, 27, 23, 59), dt.datetime(2026, 12, 28, 0, 0), dt.datetime(2026, 12, 29, 13, 59),
 		dt.datetime(2026, 12, 29, 14, 0))], [False, True, True, False])
 	dung("không cắt đôi Trân trọng", "Trân\u00a0trọng" in H.CHU_DA["dung_gio"])
-	la("rời tiệm", H.khoi_trang(_vd(roi_bep_luc=CHIEU), CHIEU), None)
+	la("rời tiệm", H.khoi_trang(_vd(roi_bep_luc=SANG), SANG), None)
 	la("trống", bool(H.kiem_tra_loi("xin_doi", "  ")[1]), True)
 	la("việc lạ", H.kiem_tra_loi("xoa")[0], None)
 	la("số sai", [bool(H.kiem_tra_loi("nguoi_khac", ten="Nguyễn Mẫu", sdt=s)[1]) for s in ("123", "", "0900 000 009", "+84900000009")], [True, True, False, False])
@@ -238,7 +243,7 @@ class Moi:
 
 	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None, tin=None, them=()):
 		self.ds = {v.name: v for v in (vd,) + tuple(them)}
-		self.tin, self.gio, self.token_hong = dict(tin or {}), CHIEU, 0
+		self.tin, self.gio, self.token_hong = dict(tin or {}), SANG, 0
 		self.vd, self.chat, self.kq, self.zalo, self.mau_ok, self.giua = vd, chat, kq, zalo, mau_ok, giua
 		self.gui_chat, self.gui_zalo, self.viec, self.khoa = [], [], [], 0
 		self.cho_luu, self.gui_khi_chua_luu, self.du_lieu = False, 0, "{}"
@@ -297,7 +302,7 @@ class Moi:
 			um.patch.object(hop_thu_don, "da_huy", lambda x: False), um.patch.object(tin_tu_dong, "gui_su_kien", chat),
 			um.patch.object(zalo, "doc_mau", lambda m: {"ok": self.mau_ok, "tham_so": ts, "loi": "hỏng"}), um.patch.object(zalo, "gui_mau", gz), um.patch.object(zalo, "token", lambda c: 1 / (0 if self.token_hong else 1)),
 			um.patch.object(lib, "cfg", lambda: {}), um.patch.object(theo_doi_giao, "_tim", lambda m: D(self.vd) if m == MA else None),
-			um.patch.object(theo_doi_giao, "du_lieu", lambda m: {"xn": H.khoi_trang(self.vd, CHIEU)})]
+			um.patch.object(theo_doi_giao, "du_lieu", lambda m: {"xn": H.khoi_trang(self.vd, SANG)})]
 		for x in self.p:
 			x.start()
 		return self
@@ -310,12 +315,12 @@ class Moi:
 @ca("hỏi trước giao, gửi: ghi Đã hỏi TRƯỚC khi gọi kênh nên lượt thứ hai không gửi; khoá gửi riêng từng lần hỏi")
 def _gui_chat():
 	with Moi(_vd()) as m:
-		la("gửi", G.gui("VD-1", CHIEU, True, ""), "gui")
-		la("lượt hai", G.gui("VD-1", CHIEU, True, ""), "thoi")
+		la("gửi", G.gui("VD-1", SANG, True, ""), "gui")
+		la("lượt hai", G.gui("VD-1", SANG, True, ""), "thoi")
 		la("ghi kênh khung chat", m.vd.xn_kenh, "Zalo")
 		la("một tin, đã ghi trước khi gửi", m.gui_chat, [("hoi_giao", "HT-1", "td:hg:VD-1:1", H.DA_HOI)])
 		m.vd.tag_gio = "17h - 19h"
-		la("đổi giờ thì hỏi lại", (G.gui("VD-1", CHIEU, True, ""), m.gui_chat[-1][2]), ("gui", "td:hg:VD-1:2"))
+		la("đổi giờ thì hỏi lại", (G.gui("VD-1", SANG, True, ""), m.gui_chat[-1][2]), ("gui", "td:hg:VD-1:2"))
 		dung("đọc dưới khoá", m.khoa >= 3)
 		la("lưu xuống sổ rồi mới gọi kênh", m.gui_khi_chua_luu, 0)
 
@@ -323,49 +328,49 @@ def _gui_chat():
 @ca("hỏi trước giao, gửi: khung chat không nhận thì sang Zalo; kênh chat báo lỗi không rõ thì KHÔNG nhắn thêm; không kênh nào thì không đổi gì")
 def _gui_kenh():
 	with Moi(_vd(), kq="chan") as m:
-		la("sang Zalo", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo[0][0], m.vd.xn_tt), ("gui", "84900000001", H.DA_HOI))
+		la("sang Zalo", (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo[0][0], m.vd.xn_tt), ("gui", "84900000001", H.DA_HOI))
 	with Moi(_vd(), kq="loi") as m:
-		la("không rõ thì thôi", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("loi", [], H.KHONG_NHAN))
+		la("không rõ thì thôi", (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("loi", [], H.KHONG_NHAN))
 	with Moi(_vd(), kq="chan") as m:
-		la("chat chặn, chưa có mẫu", (G.gui("VD-1", CHIEU, True, ""), m.vd.xn_tt, H.kem_xn(m.vd)["k"]), ("chan", "", "khong_nhan"))
-		la("sau đó có mẫu thì hỏi được", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"]), ("gui", "da_hoi"))
+		la("chat chặn, chưa có mẫu", (G.gui("VD-1", SANG, True, ""), m.vd.xn_tt, H.kem_xn(m.vd)["k"]), ("chan", "", "khong_nhan"))
+		la("sau đó có mẫu thì hỏi được", (G.gui("VD-1", SANG, True, "M1"), H.kem_xn(m.vd)["k"]), ("gui", "da_hoi"))
 	with Moi(_vd(), chat=None) as m:
-		la("không kênh thì vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"], m.gui_chat), ("khong_kenh", "khong_nhan", []))
-		la("có mẫu Zalo thì hỏi ngay", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"], m.vd.xn_so_lan), ("gui", "da_hoi", 1))
+		la("không kênh thì vào Cần gọi khách", (G.gui("VD-1", SANG, True, ""), H.kem_xn(m.vd)["k"], m.gui_chat), ("khong_kenh", "khong_nhan", []))
+		la("có mẫu Zalo thì hỏi ngay", (G.gui("VD-1", SANG, True, "M1"), H.kem_xn(m.vd)["k"], m.vd.xn_so_lan), ("gui", "da_hoi", 1))
 	with Moi(_tl(_vd(), H.DUNG_GIO), chat=None) as m:
 		m.vd.tag_gio = "17h - 19h"
-		la("đơn đổi mà không còn kênh: không sống lại câu trả lời cũ", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"]), ("khong_kenh", "khong_nhan"))
+		la("đơn đổi mà không còn kênh: không sống lại câu trả lời cũ", (G.gui("VD-1", SANG, True, ""), H.kem_xn(m.vd)["k"]), ("khong_kenh", "khong_nhan"))
 	with Moi(_vd(), kq="chan", zalo=0, mau_ok=0) as m:
-		la("chat chặn, Zalo chờ: vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"]), ("cho", "khong_nhan"))
-		la("vẫn chưa gửi được thì không coi là đã hỏi", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_so_lan), ("cho", 0))
+		la("chat chặn, Zalo chờ: vào Cần gọi khách", (G.gui("VD-1", SANG, True, "M1"), H.kem_xn(m.vd)["k"]), ("cho", "khong_nhan"))
+		la("vẫn chưa gửi được thì không coi là đã hỏi", (G.gui("VD-1", SANG, True, "M1"), m.vd.xn_so_lan), ("cho", 0))
 		m.mau_ok = 1
-		la("Zalo sống lại thì gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo), H.kem_xn(m.vd)["k"]), ("gui", 1, "da_hoi"))
+		la("Zalo sống lại thì gửi Zalo", (G.gui("VD-1", SANG, True, "M1"), len(m.gui_zalo), H.kem_xn(m.vd)["k"]), ("gui", 1, "da_hoi"))
 	with Moi(_vd()) as m:
 		m.dong = "Đã quá thời gian được nhắn"
-		la("khung chat đóng: không gọi gửi, vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, ""), m.gui_chat, H.kem_xn(m.vd)["k"], m.vd.xn_loi), ("chan", [], "khong_nhan", m.dong))
+		la("khung chat đóng: không gọi gửi, vào Cần gọi khách", (G.gui("VD-1", SANG, True, ""), m.gui_chat, H.kem_xn(m.vd)["k"], m.vd.xn_loi), ("chan", [], "khong_nhan", m.dong))
 		m.dong = ""
-		la("khách nhắn lại, khung chat mở: hỏi được", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat)), ("gui", 1))
+		la("khách nhắn lại, khung chat mở: hỏi được", (G.gui("VD-1", SANG, True, ""), len(m.gui_chat)), ("gui", 1))
 	with Moi(_vd(), kq="tu_choi") as m:
-		la("kênh chat từ chối, chưa có Zalo", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"], len(m.gui_chat)), ("chan", "khong_nhan", 1))
+		la("kênh chat từ chối, chưa có Zalo", (G.gui("VD-1", SANG, True, ""), H.kem_xn(m.vd)["k"], len(m.gui_chat)), ("chan", "khong_nhan", 1))
 		m.kq = "gui"
-		la("5 phút sau chưa thử lại chat", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat)), ("chan", 1))
-		m.gio = CHIEU + dt.timedelta(minutes=61)
-		la("một giờ sau thử lại được", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat), H.kem_xn(m.vd)["k"]), ("gui", 2, "da_hoi"))
+		la("5 phút sau chưa thử lại chat", (G.gui("VD-1", SANG, True, ""), len(m.gui_chat)), ("chan", 1))
+		m.gio = SANG + dt.timedelta(minutes=61)
+		la("một giờ sau thử lại được", (G.gui("VD-1", SANG, True, ""), len(m.gui_chat), H.kem_xn(m.vd)["k"]), ("gui", 2, "da_hoi"))
 	with Moi(_vd(), kq="tu_choi") as m:
-		la("kênh chat từ chối thì sang Zalo ngay", (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo)), ("gui", 1))
+		la("kênh chat từ chối thì sang Zalo ngay", (G.gui("VD-1", SANG, True, "M1"), len(m.gui_zalo)), ("gui", 1))
 	with Moi(_vd(), chat=None) as m:
 		m.token_hong = 1
-		la("không lấy được khoá Zalo: chưa gửi, thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("cho", [], ""))
+		la("không lấy được khoá Zalo: chưa gửi, thử lại", (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("cho", [], ""))
 	with Moi(_vd(), tin={"td:hg:VD-1:1": D(name="T", chieu="Ra", trang_thai="Đang gửi")}) as m:
-		la("tin cũ còn Đang gửi: chưa rõ, không gửi thêm", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("loi", [], H.KHONG_NHAN))
+		la("tin cũ còn Đang gửi: chưa rõ, không gửi thêm", (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("loi", [], H.KHONG_NHAN))
 	with Moi(_vd(), tin={"td:hg:VD-1:1": D(name="T", chieu="Ra", trang_thai="Đã gửi")}) as m:
-		la("tin đã ra khách thật thì không gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo), ("gui", []))
+		la("tin đã ra khách thật thì không gửi Zalo", (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo), ("gui", []))
 	with Moi(_vd(), chat=None, mau_ok=0) as m:
-		la("chưa đọc được mẫu thì lượt sau thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_tt, m.vd.xn_so_lan), ("cho", "", 0))
+		la("chưa đọc được mẫu thì lượt sau thử lại", (G.gui("VD-1", SANG, True, "M1"), m.vd.xn_tt, m.vd.xn_so_lan), ("cho", "", 0))
 	with Moi(_vd(), chat=None) as m, um.patch("vagabond.zalo.doc_mau", lambda x: {"ok": 1, "tham_so": [{"name": "tong_tien", "type": "STRING", "maxLength": 20, "require": True}]}):
-		la("mẫu khai sai tham số: không gửi, chờ sửa mẫu rồi thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, H.kem_xn(m.vd)["k"]), ("cho", [], "khong_nhan"))
+		la("mẫu khai sai tham số: không gửi, chờ sửa mẫu rồi thử lại", (G.gui("VD-1", SANG, True, "M1"), m.gui_zalo, H.kem_xn(m.vd)["k"]), ("cho", [], "khong_nhan"))
 	with Moi(_vd(), chat=None, zalo=-1) as m:
-		la("mạng đứt giữa chừng, không gửi lại", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_tt), ("loi", H.KHONG_NHAN))
+		la("mạng đứt giữa chừng, không gửi lại", (G.gui("VD-1", SANG, True, "M1"), m.vd.xn_tt), ("loi", H.KHONG_NHAN))
 
 
 @ca("hỏi trước giao, quét nhiều đơn (Codex #1131): Zalo lỗi tạm ở đơn đầu thì MỌI đơn sau vẫn hiện Cần gọi khách và lượt sau được gửi; đơn không rõ đã gửi chưa thì thôi")
@@ -375,13 +380,13 @@ def _quet_nhieu():
 	for chat in ("HT-1", None):
 		with Moi(_vd(), chat=chat, kq="chan", mau_ok=0, them=[_vd(name="VD-%d" % i) for i in range(2, 6)]) as m, \
 				um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: bool(chat)), um.patch.object(G, "_mau", lambda: "M1"):
-			la("Zalo lỗi", (G.quet(None, CHIEU), m.gui_zalo), (0, []))
+			la("Zalo lỗi", (G.quet(None, SANG), m.gui_zalo), (0, []))
 			la("mọi đơn vào Cần gọi khách", [H.kem_xn(v)["k"] for v in m.ds.values()], ["khong_nhan"] * 5)
 			m.mau_ok = 1
-			la("Zalo chạy lại: đủ năm đơn", (G.quet(None, CHIEU), len(m.gui_zalo)), (5, 5))
-			la("lượt sau không gửi thêm", (G.quet(None, CHIEU), len(m.gui_zalo)), (0, 5))
+			la("Zalo chạy lại: đủ năm đơn", (G.quet(None, SANG), len(m.gui_zalo)), (5, 5))
+			la("lượt sau không gửi thêm", (G.quet(None, SANG), len(m.gui_zalo)), (0, 5))
 	with Moi(_vd(), kq="loi") as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: "M1"):
-		la("không rõ thì chỉ thử một lần", (G.quet(None, CHIEU), G.quet(None, CHIEU), len(m.gui_chat)), (0, 0, 1))
+		la("không rõ thì chỉ thử một lần", (G.quet(None, SANG), G.quet(None, SANG), len(m.gui_chat)), (0, 0, 1))
 
 
 @ca("hỏi trước giao: khách trả lời đúng lúc máy đang gửi hỏng thì câu trả lời còn nguyên")
@@ -390,7 +395,7 @@ def _dua():
 		v.xn_tt = H.DUNG_GIO
 
 	with Moi(_vd(), kq="chan", giua=kich) as m:
-		G.gui("VD-1", CHIEU, True, "")
+		G.gui("VD-1", SANG, True, "")
 		la("còn nguyên", m.vd.xn_tt, H.DUNG_GIO)
 
 
@@ -414,7 +419,7 @@ def _bam():
 		kq = G.tra_loi(MA, "dung_gio", dau)
 		la("trang cũ không ghi", (m.vd.xn_tt, "vừa được cập nhật" in kq["loi"], kq["trang"]["xn"]["dia_chi"]), (H.NGUOI_KHAC, True, "99 Đường Khác"))
 		dung("mã sai", "loi" in G.tra_loi("saima", "dung_gio", dau))
-	with Moi(_vd(roi_bep_luc=CHIEU)) as m:
+	with Moi(_vd(roi_bep_luc=SANG)) as m:
 		dung("đã rời tiệm", "trên đường giao" in G.tra_loi(MA, "dung_gio", H.dau(m.vd))["loi"])
 		la("không ghi gì", m.vd.xn_tt, None)
 
@@ -423,13 +428,13 @@ def _bam():
 def _xep():
 	from vagabond import van_don
 
-	with Moi(_tl(_vd(), H.XIN_DOI, xn_luc=CHIEU, xn_noi_dung="x")) as m, um.patch.object(van_don, "_la_sales", lambda: True):
+	with Moi(_tl(_vd(), H.XIN_DOI, xn_luc=SANG, xn_noi_dung="x")) as m, um.patch.object(van_don, "_la_sales", lambda: True):
 		la("yêu cầu cũ", (G.da_sap_xep("VD-1", "2026-12-28 10:00:00"), m.vd.xn_tt), ({"doi_tiep": 1}, H.XIN_DOI))
 		m.vd.tag_gio = "17h - 19h"
-		la("đúng yêu cầu", (G.da_sap_xep("VD-1", str(CHIEU)), H.tinh_trang(m.vd)), ({"ok": 1}, "da_xep"))
-	with Moi(_tl(_vd(), H.XIN_DOI, xn_luc=CHIEU)) as m, um.patch.object(van_don, "_la_sales", lambda: False):
+		la("đúng yêu cầu", (G.da_sap_xep("VD-1", str(SANG)), H.tinh_trang(m.vd)), ({"ok": 1}, "da_xep"))
+	with Moi(_tl(_vd(), H.XIN_DOI, xn_luc=SANG)) as m, um.patch.object(van_don, "_la_sales", lambda: False):
 		try:
-			G.da_sap_xep("VD-1", str(CHIEU))
+			G.da_sap_xep("VD-1", str(SANG))
 			chan = False
 		except Exception:
 			chan = True
@@ -446,8 +451,8 @@ def _tat():
 def _trang_node():
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "hoi_truoc_giao_1142.js")
 	v = _vd()
-	d = TD.dung_trang(v, [], CHIEU)
-	d["xn"] = H.khoi_trang(v, CHIEU)
+	d = TD.dung_trang(v, [], SANG)
+	d["xn"] = H.khoi_trang(v, SANG)
 	r = subprocess.run(["node", tep], input=json.dumps(d), capture_output=True, text=True, timeout=60)
 	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Xác nhận trước khi giao: phần chạm hệ thống. Luật nằm ở hoi_truoc_giao_thuan.
 
-  - `quet` (lịch 5 phút): đơn giao ngày mai (16h tới 21h) và hôm nay thì nhắn
+  - `quet` (lịch 5 phút): đúng ngày giao, từ 8h sáng (đơn giao sớm từ 7h) thì nhắn
     NGƯỜI ĐẶT một link. Đơn từ chat nhắn trong khung chat (tin "Hỏi trước khi
     giao", bật ở Cài đặt trợ lý); đơn khác, hoặc khung chat không nhận được, thì
     tin Zalo theo mẫu (ô mã mẫu ở Cài đặt, trống là không gửi). Zalo từ chối riêng
@@ -228,7 +228,7 @@ def quet(chi=None, bay_gio=None):
 	bay_gio = bay_gio or now_datetime()
 	from vagabond.van_don import loc_don_khach
 
-	loc = loc_don_khach({"ngay_giao": ["between", [bay_gio.date(), frappe.utils.add_days(bay_gio.date(), 1)]],
+	loc = loc_don_khach({"ngay_giao": bay_gio.date(),
 		"trang_thai": ["in", ["Chờ giao", "Đang giao"]]})
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or ["__khong__"]]

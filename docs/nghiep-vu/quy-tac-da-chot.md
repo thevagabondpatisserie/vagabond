@@ -576,6 +576,7 @@
 - "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Chỉ khi Zalo từ chối riêng số đó; chưa rõ đã gửi chưa thì không gửi thêm.
 - Khách bấm nhận đúng giờ thì đơn hiện chip "Khách đồng ý giao", không ghi kênh, ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy để khỏi gọi (anh Việt 28/12/2026 23:12, 23:58).
 - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
+- Giờ hỏi (anh Việt 30/12/2026, v1244): "Hỏi vào sáng ngày giao ấy em lúc 8h sáng"; "đơn hàng đang được giao thì phải gửi trong ngày giao thôi", không hỏi từ hôm trước vì khách có khi tới ngày đó mới biết mình bận. Đơn khung giờ bắt đầu từ 9h trở về trước: anh chọn "Hỏi lúc 7h sáng ngày giao", khung 7h thì nhân viên gọi. Giờ nằm ở đầu `hoi_truoc_giao_thuan`.
 - Đơn đã tới lượt tin đang giao thì máy thôi hỏi, khách không nhận hai tin một lúc. Hỏi thẳng phép `tin_tu_dong_thuan.tin_giao_can_gui`, không tự tính lại mốc giờ.
 - Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).
 

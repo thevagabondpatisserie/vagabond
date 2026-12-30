@@ -49,9 +49,11 @@ O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuy
 	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
 
 TRAN_LAN = 3  # số lần máy hỏi tối đa cho một vận đơn
-GIO_HOI_TRUOC = (16, 21)  # hôm trước ngày giao: hỏi trong khoảng giờ này
-GIO_HOI_NGAY = 8  # đúng ngày giao: hỏi từ giờ này
-PHUT_CON_LAI = 60  # sát giờ hơn mức này thì thôi, để người gọi
+# Chỉ hỏi trong ngày giao, không hỏi hôm trước (anh Việt 30/12/2026: "phải gửi trong ngày giao thôi").
+GIO_HOI_NGAY = 8  # hỏi từ giờ này
+GIO_HOI_SOM = 7  # đơn giao sớm thì hỏi từ giờ này
+DEN_GIO_SOM = 9  # đơn giao sớm: khung giờ bắt đầu từ giờ này trở về trước
+PHUT_CON_LAI = 45  # lịch quét trễ vài phút thì đơn khung 8h vẫn kịp lượt 7h; sát giờ hơn mức này thì thôi, để người gọi
 GIO_CUOI_KHONG_KHUNG = 12  # đơn không có khung giờ thì chỉ hỏi tới trưa ngày giao
 GIO_SAU_KHI_DAT = 3  # khách vừa đặt xong thì chưa hỏi lại
 TRAN_NOI_DUNG, TRAN_TEN = 300, 60
@@ -148,6 +150,12 @@ def toi_luot_tin_giao(vd, khung_gio, bay_gio):
 	return bool(TT.tin_giao_can_gui(vd, khung_gio, bay_gio))
 
 
+def giao_som(vd):
+	"""Khung giờ bắt đầu sớm tới mức 8h mới hỏi thì khách không kịp trả lời."""
+	k = khung(vd)
+	return bool(k) and k[0] <= DEN_GIO_SOM * 60
+
+
 def can_hoi(vd, bay_gio):
 	"""Lúc này máy có nên nhắn hỏi đơn này không."""
 	if not la_don_giao(vd) or not con_cho(vd) or da_roi(vd) or tinh_trang(vd):
@@ -158,11 +166,7 @@ def can_hoi(vd, bay_gio):
 	if tao and bay_gio - tao < timedelta(hours=GIO_SAU_KHI_DAT):
 		return False
 	d = _ngay(vd)
-	if not d:
-		return False
-	if d == bay_gio.date() + timedelta(days=1):
-		return GIO_HOI_TRUOC[0] <= bay_gio.hour < GIO_HOI_TRUOC[1]
-	if d != bay_gio.date() or bay_gio.hour < GIO_HOI_NGAY or toi_luot_tin_giao(vd, vd.get("tag_gio"), bay_gio):
+	if d != bay_gio.date() or bay_gio.hour < (GIO_HOI_SOM if giao_som(vd) else GIO_HOI_NGAY) or toi_luot_tin_giao(vd, vd.get("tag_gio"), bay_gio):
 		return False
 	if not khung(vd):
 		return bay_gio.hour < GIO_CUOI_KHONG_KHUNG
