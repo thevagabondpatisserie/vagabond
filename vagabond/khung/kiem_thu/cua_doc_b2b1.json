@@ -203,6 +203,7 @@
         "vagabond.lich_du_chi.xoa_muc",
         "vagabond.lo_chi.chi_tiet",
         "vagabond.lo_chi.da_chia_se",
+        "vagabond.lo_chi.ghi_nhan_khop",
         "vagabond.lo_chi.gui_bgd",
         "vagabond.lo_chi.xem_bgd",
         "vagabond.phieu_tra_truoc_app.ds_tk_nhan",
@@ -1096,6 +1097,7 @@
         "vagabond.lo_chi.chi_tiet",
         "vagabond.lo_chi.da_chia_se",
         "vagabond.lo_chi.ds",
+        "vagabond.lo_chi.ghi_nhan_khop",
         "vagabond.lo_chi.gui_bgd",
         "vagabond.lo_chi.nap_tep_mb",
         "vagabond.lo_chi.tao",
@@ -3909,6 +3911,10 @@
     "vagabond.lo_chi.ds": {
       "loai": "dung_chung",
       "ly_do": "Giữ cửa vai/quyền chứng từ cũ cho màn khác hoặc ô chọn trong thao tác. Nhánh chỉ thêm ô không gọi cửa này; chi tiết của ô dùng API hậu tố riêng, nút thao tác lấy từ vai cũ."
+    },
+    "vagabond.lo_chi.ghi_nhan_khop": {
+      "loai": "ghi",
+      "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
     "vagabond.lo_chi.gui_bgd": {
       "loai": "ghi",
