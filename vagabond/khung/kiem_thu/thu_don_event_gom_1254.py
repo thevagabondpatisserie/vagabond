@@ -40,6 +40,10 @@ def _tien():
 	le = _dong({"mon": [{"ma": "M1", "ten": "Bánh Thử", "sl": 1.5, "dvt": "Kg"}, {"ma": "M2", "ten": "Nửa ổ", "sl": 0.5, "dvt": "cái"}, {"ma": "M3", "ten": "Tròn", "sl": 3.0}]})
 	la("số lẻ giữ nguyên, số tròn không đuôi, đơn vị khác cái đi theo", [(m["sl"], str(m["sl"]), m.get("dvt")) for m in le["mon"]], [(1.5, "1.5", "Kg"), (0.5, "0.5", None), (3, "3", None)])
 	la("cộng món không mất phần lẻ", [(x["ma"], x["sl"]) for x in t.tong_mon([le, le])], [("M3", 6), ("M1", 3), ("M2", 1)])
+	ds = [{"ma": "M1", "ten": "Bánh Thử", "sl": 40.0}, {"ma": None, "ten": "Món riêng", "sl": 2}]
+	vd = dict(ev.o_van_don(DON), trang_thai="Chờ giao")
+	la("vận đơn lệch đơn: đúng thì 0; khác địa chỉ, ngày, món thì 1; đã giao, đã huỷ thì thôi", [ev.lech(DON, x, m) for x, m in ((vd, ds), (dict(vd, dia_chi="Chỗ cũ"), ds),
+		(dict(vd, ngay_giao="2026-12-01"), ds), (vd, ds[:1]), (dict(vd, dia_chi="Chỗ cũ", trang_thai="Đã giao"), ds), (dict(vd, dia_chi="Chỗ cũ", trang_thai="Huỷ"), ds), (None, []))], [0, 1, 1, 1, 0, 0, 0])
 	la("cộng số lẻ không ra đuôi", t.tong_mon([{"mon": [{"ma": "M", "sl": 0.1}, {"ma": "M", "sl": 0.2}]}])[0]["sl"], 0.3)
 	la("vận đơn ghi đủ số lẻ, đơn vị khác cái nằm sau tên", [(m["ten"], m["so_luong"]) for m in ev.o_mon({"mon": [{"ten": "Bánh", "sl": 1.5, "dvt": "Kg"}, {"ten": "Bánh", "sl": 2, "dvt": "Cái"}]})], [("Bánh (Kg)", 1.5), ("Bánh", 2)])
 
@@ -117,14 +121,38 @@ def _nhac():
 	la("nhãn chưa xem", t.la_moi(dict(r, xem=["vd:VD-1"], dat=HOM + " 09:00", sales="Nhân viên"), None, "2026-12-01"), False)
 
 
+@ca("v1254 nhịp 5 phút: đơn lỗi không chặn đơn sau, mỗi đơn khoá rồi mới đồng bộ; đồng bộ hỏng lúc lưu thì nhắc luôn xe đã gọi")
+def _nhip():
+	fr, di = mock.MagicMock(), []
+
+	def db(doc):
+		di.append(doc)
+		if doc == "khoá HD-1":
+			raise RuntimeError("hỏng")
+	with mock.patch.object(ev, "frappe", fr), mock.patch.object(ev, "dong_bo", db), mock.patch.object(de, "_lay_khoa", lambda n: "khoá " + n):
+		ev.quet(["HD-2", "HD-1"])
+	la("đi hết, đơn hỏng thì lùi và ghi lỗi", (di, fr.db.commit.call_count, fr.db.rollback.call_count, fr.log_error.call_count), (["khoá HD-1", "khoá HD-2"], 1, 1, 1))
+	doc = mock.MagicMock()
+	doc.name = "HD-1"
+	with mock.patch.object(ev, "frappe", fr), mock.patch.object(ev, "dong_bo", side_effect=RuntimeError("hỏng")), \
+			mock.patch.object(ev, "_van_don", lambda n: mock.MagicMock(kenh="BE", booking_id="CX-1")):
+		cau = ev.dong_bo_kem(doc)
+	dung("nhắc cả hai việc", "chưa đổi theo" in cau and "Đã gọi xe BE" in cau)
+
+
 @ca("v1254 đọc đơn event cho màn: vận đơn đọc theo đơn, không theo ngày trên vận đơn; người không có quyền không đọc được")
 def _doc():
-	goi = []
+	goi, goc = [], dict(ev.o_van_don(DON), trang_thai="Chờ giao")
+	mon = [{"ma": m["ma"], "ten": m["ten"], "sl": m["sl"]} for m in DON["mon"]]
 	doc = mock.MagicMock(creation="2026-12-20 09:00:00")
 	with mock.patch.object(so_don.frappe, "get_all", lambda dt, **k: ["HD-1"]), mock.patch.object(so_don.frappe, "get_doc", lambda *a: doc), \
 			mock.patch.object(so_don, "nowdate", lambda: HOM), mock.patch.object(de, "_tom_tat", lambda d, h: DON), mock.patch.object(de, "_tien_don", lambda d: TIEN), \
-			mock.patch.object(so_don, "_doc_van_don", lambda tu, den, d, loc=None: goi.append(loc) or [_vd()]):
+			mock.patch.object(so_don, "_doc_van_don", lambda tu, den, d, loc=None: goi.append(loc) or [dict(_vd(), goc=goc, mon=mon)]):
 		r = so_don._doc_event("2026-12-23", "2027-02-28")
+		la("khớp đơn thì không dấu", r[0].get("vd_lech"), None)
+		goc["dia_chi"] = "Chỗ cũ"
+		la("vận đơn chưa đổi theo thì có dấu", so_don._doc_event("2026-12-23", "2027-02-28")[0].get("vd_lech"), 1)
+		goi.pop()
 	la("một dòng, có vận đơn", [(x["ma"], x["vd"], x["tao"]) for x in r], [("EV2612-001", "VD-1", "2026-12-20 09:00")])
 	la("lọc vận đơn theo đơn", goi, [{"don_event": ["in", ["HD-1"]]}])
 	with mock.patch.object(de, "_bo_phan_cua", lambda: []):
