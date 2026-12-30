@@ -4031,6 +4031,30 @@ Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có s
 - Số lấy từ cột Bán được của Kiểm bánh. Khách không thấy số còn lại.
 - Bánh còn trên Kiểm bánh mà chưa bày hoặc đang tắt bán trên web thì không vào tin; bảng ghi rõ tên để Sales biết.
 
+## Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Từ khoá: bánh có sẵn, còn bánh gì, hôm nay còn bánh nào, tra bánh, kiểm bánh, gợi ý bánh, giao liền, mai nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine, khung Gợi ý cho Sales | [[Gửi bánh có sẵn]] |
+| Sales, cửa hàng | Đơn hàng | [[Bánh có sẵn hôm nay]] |
+
+**Khách nhắn tin**
+1. Khách hỏi kiểu "hôm nay bánh nào có sẵn", khung Gợi ý hiện ngay nút Gửi mấy bánh có sẵn.
+2. Bấm nút: Gửi món mở ra, đã chọn sẵn bánh còn bán hôm nay, tối đa 10 món. Khách nói cỡ 16cm thì chỉ chọn cỡ 16cm.
+3. Bỏ bánh không hợp, bấm [[Xem trước]] rồi [[Gửi]]. Máy không tự gửi.
+
+**Khách gọi điện**
+1. Màn Đơn hàng, bấm [[Bánh có sẵn hôm nay]]. Mỗi cỡ ghi còn mấy cái, đang giữ chỗ, mai nhận mấy cái.
+2. Gõ tên bánh để tìm, bánh đã hết vẫn hiện.
+3. [[Chép tin gửi khách]] để dán vào Zalo. [[Mở Kiểm bánh]] khi cần nhập số hay đếm bánh.
+
+**Lưu ý**
+- Số lấy từ cột Bán được của Kiểm bánh, đã trừ đơn web đang giữ. Kiểm bánh chưa nhập thì ở đây cũng trống.
+- Sales trả lời khách rồi thì nút gợi ý tự ẩn. Hội thoại đang khiếu nại thì không gợi ý bán.
+- Trợ lý soạn câu nói một bánh đang có thì luôn chờ Sales duyệt.
+- Thu ngân xem số còn của quầy ngay trên màn Tính tiền như trước.
+
 ## Madeleine: gửi món dạng thẻ có ảnh
 Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, băng chuyền, đặt qua tin nhắn, xem và đặt trên web, chat tư vấn khách
 

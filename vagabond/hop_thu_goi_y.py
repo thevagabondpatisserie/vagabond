@@ -135,6 +135,11 @@ def doc_mot(ht):
 			"CHỈ theo lượt hiện tại; tin trước đó chỉ để nhớ nếu khách nói tiếp chuyện cũ.\n") % (
 			t.nhan_ngay(tin[bd].luc), t.GIO_IM_LUOT)
 	ds_mon = D._mon_cho_ai()
+	from vagabond import tra_banh
+
+	co_san = tra_banh.mon_cho_ai()
+	if co_san is not None:
+		them += tra_banh.khoi_ai(co_san)
 	D._dem_dien()
 	try:
 		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")
@@ -259,7 +264,11 @@ def cho_hoi_thoai(h):
 	except Exception:
 		frappe.log_error(title="Gợi ý huỷ đơn", message=frappe.get_traceback())
 		may = []
-	ra["viec"] = (may + ra["viec"])[:G.TRAN_VIEC]
+	from vagabond import tra_banh
+
+	# v1226 (anh Việt 30/12/2026): khách hỏi bánh có sẵn thì tra Kiểm bánh, mở Gửi món tick sẵn.
+	ten = G.doc_luu(h.get("goi_y")).get("ten_mon")
+	ra["viec"] = (may + tra_banh.them_viec(h["name"], h.get("loai_chat") or "", ra["viec"], ten))[:G.TRAN_VIEC]
 	return ra
 
 

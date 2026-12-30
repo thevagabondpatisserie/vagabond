@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1226
+- Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Mới: Khách hỏi hôm nay còn bánh gì, khung Gợi ý trong Madeleine hiện ngay nút Gửi bánh có sẵn, đã chọn sẵn theo Kiểm bánh. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Mới: Màn Đơn hàng có nút Bánh có sẵn hôm nay: còn mấy cái, giữ chỗ, mai nhận mấy cái. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Việc Sales / Quầy: Khách nhắn hỏi bánh có sẵn thì bấm Gửi bánh có sẵn trong khung Gợi ý, bỏ bớt bánh không hợp rồi Gửi. Khách gọi điện thì bấm Bánh có sẵn hôm nay ở màn Đơn hàng. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+
 ## v1218
 - Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 Sửa: Ô Bán hàng trên trang chủ tách thành hai ô: Đơn hàng và Sales, Thu ngân POS. Màn bên trong, link và quyền không đổi. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS

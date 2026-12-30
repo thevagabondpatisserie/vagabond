@@ -914,7 +914,9 @@ function sddTomTat(rows, kq, soQuen) {
     (haiO.length ? '<span data-sddhaio>. ' + haiO.length + ' đơn chưa trả tiền được đếm ở hai ô.</span>' : '') + '</div>' +
     '<div class="sdd-tien"><span>Còn thu <b style="color:#1d2939">' + money(thu) + 'đ</b></span>' +
     (chuan ? '<button type="button" data-sddmon="1" style="margin:0;min-height:44px;padding:0 2px;border:0;background:none;font:inherit;color:#475467;cursor:pointer">Cần chuẩn bị <b style="color:#0b7c93">' + chuan + ' ›</b></button>' : '') +
-    '</div></div>' + sddNutCo(rows) + '</div>';
+    '</div></div>' + sddNutCo(rows) +
+    /* v1226: khách gọi hỏi còn bánh gì thì tra ngay ở đây, không phải rời màn sang Kiểm bánh. */
+    '<div style="display:flex;margin-top:8px">' + coNut('data-sddbanh="1"', '🎂 Bánh có sẵn hôm nay', ';flex:1;border-color:#0b7c93;color:#0b5c6e;min-height:46px') + '</div></div>';
 }
 function sddVeDs(rows, kq) {
   var ds = rows.filter(function (r) { return sddKhop(r, sdd.tim); }), nhieu = sddNhieuMa(sdd.tim);
@@ -1474,6 +1476,7 @@ async function scrSoDonDatTruoc() {
     /* Dòng báo đếm mọi đơn có thể quên giao của điểm, nguồn đang chọn, nên bấm vào thì bỏ các bộ lọc khác cho đủ số. */
     if (e.target.closest('[data-sddquen]')) { sddBoLoc(['diem', 'nguon']); if (sdd.sap === 'gap') sdd.sap = 'ngay'; sdd.ngay = 'quen'; return sddVeLai(); }
     if (e.target.closest('[data-sddinco]')) return sddInCo(sddCoDs(locTt));
+    if (e.target.closest('[data-sddbanh]')) return htkBanhCoSan();
     if (e.target.closest('[data-conhanh]')) return coTaoNhanh(false);
     if (e.target.closest('[data-sddmon]')) sddXemMon(locTt); /* cùng tập đơn với con số trên nút */
   });

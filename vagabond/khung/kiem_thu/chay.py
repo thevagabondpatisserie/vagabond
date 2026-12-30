@@ -970,6 +970,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_co_banh_1198,
 	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).
 	thu_the_don_1216,
+	# v1226 bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026).
+	thu_tra_banh_1226,
 )
 
 

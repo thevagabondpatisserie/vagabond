@@ -282,7 +282,11 @@ def mon_de_gui(tim=None, nhom=None):
 	chip = [{"ma": g, "ten": g, "so": so} for g, so in dem if g][:NHOM_CHIP_GUI_MON]
 	if nhom and nhom not in [c["ma"] for c in chip]:
 		chip.append({"ma": nhom, "ten": nhom, "so": dict(dem).get(nhom, 0)})
-	return {"ds": [dict(x, con=con[x["ma"]]) if x["ma"] in con else x for x in _the_tu_item(rows)], "nhom": chip,
+	from vagabond import tra_banh
+
+	# v1226: bánh có trên Kiểm bánh mà hết thì ghi hết, để Sales không gửi nhầm.
+	het = {m for m, n in tra_banh.con_theo_ma().items() if n <= 0}
+	return {"ds": [dict(x, con=con[x["ma"]]) if x["ma"] in con else dict(x, het=1) if x["ma"] in het else x for x in _the_tu_item(rows)], "nhom": chip,
 		"tong": sum(so for _g, so in dem), "tran": t.TRAN_THE, "co_san": len(con)}
 
 
