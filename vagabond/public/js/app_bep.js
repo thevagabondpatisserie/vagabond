@@ -32999,7 +32999,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1221';
+var APPVER = '1229';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -82588,7 +82588,7 @@ function hngdSucKhoe(s) {
     var phu = [x.chu_muc, x.bo_phan, x.so != null && x.so !== '' ? x.so + ' trường hợp' : '', x.ton ? 'tồn ' + x.ton : '', x.thanh_cong ? 'ổn gần nhất ' + x.thanh_cong : '', x.tai_phat ? 'tái phát ' + x.tai_phat + ' lần' : ''].filter(Boolean).join(' · ');
     return '<div ' + (x.mo ? 'role="button" tabindex="0" data-phim="1" data-hngdgo="' + h(x.mo) + '" ' : '') + 'style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;border-top:1px solid #f2f4f7;' + (x.mo ? 'cursor:pointer' : '') + '">' +
       '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.ten) + '</span>' +
-      ccChip(x.chu_tt, x.muc >= 3 ? 'r' : 'y') + (x.moi ? ccChip('Mới', 'b') : '') + '</div>' +
+      ccChip(x.chu_tt, x.tt === 'ky_thuat' || x.tt === 'theo_doi' ? 'x' : x.muc >= 3 ? 'r' : 'y') + (x.moi ? ccChip('Mới', 'b') : '') + '</div>' +
       (x.anh_huong ? '<div style="font-size:14px;color:#344054;margin-top:4px">' + h(x.anh_huong) + '</div>' : '') +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h(phu) + '</div>' +
       (x.hanh_dong ? '<div style="font-size:13px;color:#344054;margin-top:4px">' + h('Cần làm: ' + x.hanh_dong) + '</div>' : '') +
@@ -82596,15 +82596,18 @@ function hngdSucKhoe(s) {
       (x.mo ? '<span aria-hidden="true" style="color:#475467;flex:none">›</span>' : '') + '</div>';
   };
   var con = ds.length - HNGD_SK_DAU;
+  /* v1229 (anh Việt 30/12/2026): lỗi không cần người của tiệm làm gì thì gom một dòng thu gọn, không đứng lẫn với việc phải làm. */
+  var kt = s.ky_thuat || [];
   var than = ds.length ? ds.slice(0, HNGD_SK_DAU).map(dong).join('') +
     (con > 0 ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('và ' + con + ' sự cố nữa') + '</summary>' + ds.slice(HNGD_SK_DAU).map(dong).join('') + '</details>' : '')
-    : '<div style="font-size:14px;color:#344054;border-top:1px solid #f2f4f7;padding:10px 0">' + h('Không có sự cố đang mở' + (s.da_dong_24h ? '. ' + s.da_dong_24h + ' sự cố đã tự hết trong 24 giờ qua' : '') + '.') + '</div>';
+    : '<div style="font-size:14px;color:#344054;border-top:1px solid #f2f4f7;padding:10px 0">' + h((kt.length ? 'Không có sự cố nào cần người làm' : 'Không có sự cố đang mở') + (s.da_dong_24h ? '. ' + s.da_dong_24h + ' sự cố đã tự hết trong 24 giờ qua' : '') + '.') + '</div>';
   var xem = s.so_moi ? '<button type="button" class="btn gh" data-hngdxem="1" style="min-height:44px;margin:2px 0 10px">' + h('Đã xem ' + s.so_moi + ' sự cố mới') + '</button>' : '';
+  var kyThuat = kt.length ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#344054;cursor:pointer">' + h(kt.length + ' lỗi kỹ thuật máy đang theo dõi, không cần ai làm gì') + '</summary>' + kt.map(dong).join('') + '</details>' : '';
   var chua = ck ? '<details style="border-top:1px solid #f2f4f7;padding:6px 0 10px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#344054;cursor:pointer">' + h(ck + ' mục máy chưa tự kiểm (không phải lỗi)') + '</summary>' +
     (s.chua_kiem || []).map(function (c) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#344054"><div style="flex:1;min-width:0">' + h(c.ten) + '</div>' + ccChip(c.chu_tt, 'x') + '</div>';
     }).join('') + '<div style="font-size:13px;color:#475467">Mục này chưa có phép kiểm tự động hoặc máy không đọc được, nên máy không dám ghi là bình thường.</div></details>' : '';
-  return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + chua + '</div>';
+  return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + kyThuat + chua + '</div>';
 }
 async function hngdDaXem() {
   /* Codex #813: rời màn Hôm nay trong lúc chờ thì không vẽ đè màn mới. */

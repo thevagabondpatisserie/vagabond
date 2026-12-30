@@ -804,7 +804,10 @@ def soan_tin(loai, tieu_de, dong=None, link=None, nguoi=None, han=None):
 # tin của các bộ phận ngoài danh sách dưới đây không được mang số tiền. Nơi phát đã soạn
 # không tiền; cửa ghi sổ tin vẫn lọc lần cuối để một chỗ quên không lọt ra nhóm.
 BO_PHAN_DUOC_TIEN = ("Ban giám đốc", "Hoá đơn, kế toán", "Hệ thống")
-MAU_TIEN = re.compile(r"\d[\d.,]*\s*(?:đ|₫|vnđ|vnd)(?!\w)", re.I)
+# v1229: "12 Đ. Lê Lợi" (Đ. là Đường) từng bị coi là 12 đồng, cả dòng địa chỉ giao rơi khỏi tin Đơn web mới của Sales
+# (site 29/12/2026: hai đơn). Số nhà là số ngắn, không có dấu tách nghìn, theo sau là "Đ." hoặc "Đ" rồi tới tên đường.
+_SO_NHA_DUONG = r"(?<![\d.,])\d{1,4}\s*đ(?:\.\s*\w|\s+(?:số\b|(?-i:[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯẤẦẨẪẬẮẰẲẴẶẢẠẾỀỂỄỆẺẼẸỈỊỐỒỔỖỘỚỜỞỠỢỎỌỨỪỬỮỰỦỤỲỶỸỴ])))"
+MAU_TIEN = re.compile(r"(?<!\d)(?!%s)\d[\d.,]*\s*(?:đ|₫|vnđ|vnd)(?!\w)" % _SO_NHA_DUONG, re.I)
 
 
 def khong_duoc_tien(ma_tin):

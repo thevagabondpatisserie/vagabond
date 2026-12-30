@@ -416,6 +416,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_co_hoi_818,
 	# v1214 xử lỗi trên màn Hôm nay của giám đốc (anh Việt 29/12/2026).
 	thu_loi_man_giam_doc_1214,
+	# v1229 Sức khoẻ hệ thống chỉ đưa lên việc cần người làm; địa chỉ "12 Đ." không phải tiền; tên khách Meta.
+	thu_suc_khoe_gon_1229,
 	thu_grab_lai_829,
 	# v830 (#760 M06b) phương án quảng cáo GrabFood dạng nháp, cổng chặn tạo, mô phỏng gửi lệnh.
 	thu_grab_qc_830,

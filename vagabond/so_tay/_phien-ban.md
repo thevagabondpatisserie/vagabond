@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1229
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Sức khoẻ hệ thống chỉ đưa lên việc cần người làm. Lỗi của bản cũ chưa lặp lại và lỗi kỹ thuật gom một dòng riêng, bấm mới mở. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Bánh tươi tồn quá 7 ngày nêu rõ tên bánh, số cái ở từng kho. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Tin Đơn web mới không còn rơi mất dòng địa chỉ khi khách ghi "12 Đ. ...". | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 
