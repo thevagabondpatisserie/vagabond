@@ -116,8 +116,8 @@ function bsThe(x, i, tenBp) {
     '<b style="color:#0B7C93">Gợi ý:</b> ' + h(x.goi_y) + '</div>' +
     '<div style="display:flex;gap:8px;padding:12px 14px 14px">' +
     '<button class="btn gh" data-bsbq="' + i + '" style="flex:1;padding:12px 8px;font-size:15px;min-height:46px">Bỏ qua</button>' +
-    (x.mo ? '<a class="btn gh" href="' + h(x.mo.duong) + '" style="flex:1.4;padding:12px 8px;font-size:15px;min-height:46px;box-sizing:border-box;text-align:center;text-decoration:none">' + h(x.mo.chu) + '</a>' : '') +
-    '<button class="btn" data-bsg="' + i + '" style="flex:2;padding:12px 8px;font-size:15px;min-height:46px">Giao việc</button>' +
+    (x.mo ? '<a class="btn gh" href="' + h(x.mo.duong) + '" style="flex:1.7;padding:12px 4px;font-size:15px;min-height:46px;box-sizing:border-box;text-align:center;text-decoration:none;white-space:nowrap">' + h(x.mo.chu) + '</a>' : '') +
+    '<button class="btn" data-bsg="' + i + '" style="flex:' + (x.mo ? 1.5 : 2) + ';padding:12px 8px;font-size:15px;min-height:46px">Giao việc</button>' +
     '</div></div>';
 }
 

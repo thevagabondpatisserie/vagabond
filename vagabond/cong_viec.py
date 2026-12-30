@@ -756,16 +756,17 @@ def _cc():
 	return cham_cong
 
 
-def _tho():
-	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='cong_viec'", _cc().DT_CD)
+def _tho(khoa=False):
+	"""khoa: đọc bản mới nhất và giữ dòng, cho nơi ghi mà giao dịch đã đọc cài đặt từ trước."""
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='cong_viec'" + (" for update" if khoa else ""), _cc().DT_CD)
 	try:
 		return json.loads(r[0][0]) if r and r[0][0] else {}
 	except ValueError:
 		return {}
 
 
-def _ban():
-	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='ban_cong_viec'", _cc().DT_CD)
+def _ban(khoa=False):
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='ban_cong_viec'" + (" for update" if khoa else ""), _cc().DT_CD)
 	try:
 		return int(r[0][0]) if r and r[0][0] else 0
 	except (TypeError, ValueError):

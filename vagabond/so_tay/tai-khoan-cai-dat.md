@@ -1476,7 +1476,7 @@ Năm dòng về Sales: bánh mùa, món đang thừa, đơn giao hôm nay, khác
 
 **Các bước**
 1. Bấm một dòng để mở đúng màn của số đó.
-2. Bấm dòng Máy định giao để xem việc nào, cho ai, vì sao.
+2. Bấm dòng Xem máy định giao để xem việc nào, cho ai, vì sao.
 3. Thấy máy chọn đúng nhiều ngày thì bấm [[Tự giao]].
 
 **Lưu ý**

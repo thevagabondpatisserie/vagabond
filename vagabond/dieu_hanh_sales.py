@@ -35,18 +35,19 @@ def la_giam_doc():
 	return bool(_pt().VAI_GIAM_DOC & set(frappe.get_roles()))
 
 
-def _luu(che_do):
-	"""Đổi công tắc cùng khoá với Cài đặt công việc, nên người đang sửa phần khác không làm mất. Trả cài đặt mới."""
+def _luu(che_do=None):
+	"""Đổi công tắc (che_do trống: giữ chế độ, chỉ ghi ngày bắt đầu) cùng khoá với Cài đặt công việc, nên người đang sửa phần khác không làm mất. Trả cài đặt mới."""
 	from vagabond import cong_viec as cv, viec_he_thong as ht
 
 	if not frappe.db.sql("select get_lock('vgb_cai_dat_cong_viec', 10)")[0][0]:
 		frappe.throw("Đang có người lưu cài đặt công việc. Đợi vài giây rồi bấm lại.")
 	try:
-		tho, luc = cv._tho(), str(now_datetime())[:19]
+		tho, luc = cv._tho(khoa=True), str(now_datetime())[:19]
 		cu = T.lay(tho.get(KHOA))
+		che_do = che_do or cu["che_do"]
 		tho[KHOA] = {"che_do": che_do, "tu": cu["tu"] if cu["tu"] and cu["che_do"] == che_do else luc}
 		_loi, tho["he_thong"] = ht.doi(tho.get("he_thong"), {ma: ht.NHAC if che_do == T.GIAO else ht.TAT for ma in ht.MA_SALES}, luc)
-		frappe.db.set_single_value(cv._cc().DT_CD, {"cong_viec": json.dumps(tho, ensure_ascii=False), "ban_cong_viec": cv._ban() + 1})
+		frappe.db.set_single_value(cv._cc().DT_CD, {"cong_viec": json.dumps(tho, ensure_ascii=False), "ban_cong_viec": cv._ban(khoa=True) + 1})
 		frappe.db.commit()
 		return T.lay(tho[KHOA])
 	finally:
@@ -133,7 +134,7 @@ def quet(ghi_xuong=True):
 	if not T.GIO_TU <= bay_gio.hour < T.GIO_DEN:
 		return {"giao": 0}
 	if cd["che_do"] != T.TAT and not cd["tu"] and ghi_xuong:
-		cd = _luu(cd["che_do"])  # lượt đầu sau khi lên bản này: ghi ngày bắt đầu chạy thử
+		cd = _luu()  # lượt đầu sau khi lên bản này: ghi ngày bắt đầu chạy thử
 	bang = _pt().lam_moi_mua()
 	if bang is None or cd["che_do"] != T.GIAO:
 		return {"giao": 0}
@@ -157,13 +158,32 @@ def _tu_xong(bang):
 	for d in _viec_may(status=["in", list(_pt().TASK_MO)], vgb_goi_y_luat=["in", list(T.LUAT_TU_XONG)]):
 		if d.vgb_goi_y_khoa in con:
 			continue
-		t = frappe.get_doc("Task", d.name)
-		t.status, t.completed_on, t.vgb_goi_y_ket_qua = "Completed", nowdate(), "Máy tự kiểm: %s." % T.LUAT_TU_XONG[d.vgb_goi_y_luat]
-		t.completed_by = d.nguoi[0] if d.nguoi else None
-		t.flags.ignore_permissions = True
-		t.save()
-		n += 1
+		n += _mot_viec(lambda: _dong_viec(d))
 	return n
+
+
+def _dong_viec(d):
+	t = frappe.get_doc("Task", d.name)
+	t.status, t.completed_on, t.vgb_goi_y_ket_qua = "Completed", nowdate(), "Máy tự kiểm: %s." % T.LUAT_TU_XONG[d.vgb_goi_y_luat]
+	t.completed_by = d.nguoi[0] if d.nguoi else None
+	t.flags.ignore_permissions = True
+	t.save()
+	return 1
+
+
+def _mot_viec(ham):
+	"""Một việc hỏng thì lùi riêng việc đó và ghi lỗi, không chặn các việc sau ở mọi lượt quét."""
+	from vagabond.loi_csdl import chet_giao_dich
+
+	frappe.db.savepoint("vgb_dhs")
+	try:
+		return ham() or 0
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.db.rollback(save_point="vgb_dhs")
+		frappe.log_error(frappe.get_traceback(), "dieu_hanh_sales: một việc máy giao không xử được")
+		return 0
 
 
 def _nhac_va_len(bay_gio):
@@ -173,18 +193,22 @@ def _nhac_va_len(bay_gio):
 	for d in _viec_may(status=["in", list(pt.TASK_MO)]):
 		buoc = T.buoc_tiep({"giao_luc": get_datetime(d.creation), "dang_lam": d.status == "Working", "nhac": get_datetime(d.vgb_may_nhac) if d.vgb_may_nhac else None,
 			"len": d.vgb_may_len, "nguoi": d.nguoi}, trong | set(ql), bay_gio)
-		if buoc == "nhac":
-			frappe.db.set_value("Task", d.name, "vgb_may_nhac", bay_gio, update_modified=False)
-			pt._bao_viec(d.name, d.subject, d.nguoi, "Nhắc việc")
-		elif buoc == "len" and ql and not set(d.nguoi) & set(ql):
-			if pt._chuyen(d.name, ql[:1]) is None:
-				continue
-			frappe.db.set_value("Task", d.name, "vgb_may_len", bay_gio, update_modified=False)
-			pt._bao_viec(d.name, d.subject, ql[:1], "Việc Sales chưa xong")
-		else:
-			continue
-		n += 1
+		if buoc:
+			n += _mot_viec(lambda: _mot_buoc(d, buoc, ql, bay_gio))
 	return n
+
+
+def _mot_buoc(d, buoc, ql, bay_gio):
+	pt = _pt()
+	if buoc == "nhac":
+		frappe.db.set_value("Task", d.name, "vgb_may_nhac", bay_gio, update_modified=False)
+		pt._bao_viec(d.name, d.subject, d.nguoi, "Nhắc việc")
+		return 1
+	if not ql or set(d.nguoi) & set(ql) or pt._chuyen(d.name, ql[:1]) is None:
+		return 0
+	frappe.db.set_value("Task", d.name, "vgb_may_len", bay_gio, update_modified=False)
+	pt._bao_viec(d.name, d.subject, ql[:1], "Việc Sales chưa xong")
+	return 1
 
 
 # --------------------------------------------------------------- báo cáo

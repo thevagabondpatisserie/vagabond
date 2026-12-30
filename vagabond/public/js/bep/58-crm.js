@@ -1833,7 +1833,7 @@ function hslKhoi() {
       '<span aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:99px;background:' + CC_MAU[x.mau][1] + '"></span><div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">' + h(x.ten) + '</div>' +
       '<div style="font-size:15px;font-weight:600;line-height:1.4;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.chu) + '</div></div><span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
   }).join('');
-  var dinh = (d.dinh || []).length ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('Máy định giao ' + d.dinh.length + ' việc cho ai') + '</summary>' +
+  var dinh = (d.dinh || []).length ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('Xem máy định giao ' + d.dinh.length + ' việc cho ai') + '<span aria-hidden="true" style="margin-left:auto;color:#475467">⌄</span></summary>' +
     d.dinh.map(function (x) { return '<div style="padding:6px 0 10px;font-size:14px;line-height:1.45;color:#344054"><b>' + h(x.tieu_de) + '</b><br>' + h((x.nguoi || 'Chưa có người nhận') + ' · ' + x.vi) + '</div>'; }).join('') + '</details>' : '';
   return dau + '<div class="card" style="padding:4px 16px 0">' + quyet + dong + dinh + hslChe(d) + '</div>';
 }
