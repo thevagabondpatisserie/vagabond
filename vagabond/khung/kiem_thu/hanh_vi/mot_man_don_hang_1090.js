@@ -435,6 +435,11 @@ if (require.main === module) (async function () {
   await evm.mo(); evm.g.scrEvXem = function (t) { moEv.push(t); };
   var chuEv = function (ma) { return evm.the(ma).textContent; };
   la('v1254 thẻ event: chip Event, loại, tên sự kiện được thoát, đủ năm món, không gắn Chưa rõ điểm', [evm.the('E1').querySelector('[data-sddchipev]').textContent, /Tea break/.test(chuEv('E1')), /Sự kiện/.test(chuEv('E1')), evm.the('E1').innerHTML.indexOf('<mẫu>'), (chuEv('E1').match(/Bánh số \d/g) || []).length, /Chưa rõ điểm/.test(chuEv('E1'))], ['Event', true, true, -1, 5, false]);
+  var leMon = [{ ma: 'M1', ten: 'Bánh Lẻ', sl: 1.5, dvt: 'kg' }, { ma: 'M2', ten: 'Nửa ổ', sl: 0.5 }], oLe = evm.tl.createElement('div');
+  oLe.innerHTML = evm.g.sddMonThe(Object.assign({}, evm.ds[0], { mon: leMon }));
+  la('v1254 thẻ hiện đủ số lẻ, đúng đơn vị', [/1,5 kg/.test(oLe.textContent), /0,5 cái/.test(oLe.textContent)], [true, true]);
+  oLe.innerHTML = evm.g.sddToMon([Object.assign({}, evm.ds[0], { mon: leMon }), Object.assign({}, evm.ds[0], { mon: leMon.concat([{ ma: 'M1', ten: 'Bánh Lẻ', sl: 2 }]) })], { nguon: [], an: [], cac_diem: [] }, '');
+  la('v1254 tờ in: kg không cộng chung với cái', [/>3 kg</.test(oLe.innerHTML), /3 món, 3 cái/.test(oLe.textContent)], [true, true]);
   la('v1254 tiền trên thẻ', ['E1', 'E2', 'E3', 'E4'].map(function (m) { return evm.the(m).querySelector('[data-sddtienev]').textContent; }), ['💰 Còn thu 6.000.000đ', '💰 Trả sau 6.000.000đ', '💰 Đủ tiền', '💰 Chưa ghi giá gói']);
   la('v1254 nút: chưa trả đủ vẫn phân công được, đơn cũ đã qua không đòi gì; thiếu nơi giao thì nhắc', [evm.nut('E1').textContent, evm.nut('E2').textContent, evm.nut('E3'), /Đã qua ngày giao/.test(chuEv('E3')), /Đơn chưa có nơi giao/.test(chuEv('E2')), /chưa có nơi giao/.test(chuEv('E1'))], ['Phân công giao hàng', 'Phân công giao hàng', null, true, true, false]);
   var apiEv = evm.g.api; evm.g.api = function (m, ts) { if (/event_van_don\.lap/.test(m)) evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; return apiEv(m, ts); };
