@@ -6283,6 +6283,17 @@ def _sepay_theo_tham_chieu(ma, so_ngay=45, cong_ty=None):
 	}
 
 
+def _so_ngay_do_tien(si, hom_nay):
+	"""THUẦN: dò số tham chiếu lùi bao nhiêu ngày. 45 ngày tính từ NGÀY BÁN, không phải từ hôm nay (v1229).
+
+	50 bill tháng 10 và 11/2026 kế toán đã gắn đúng số tham chiếu mà cứ nằm nháp: tới lúc ghi sổ thì khoản
+	tiền đã quá 45 ngày nên máy đọc ra "chưa thấy tiền". Số tham chiếu khớp đúng bằng, dò xa không nhận nhầm."""
+	from vagabond import ngay_ban
+
+	ngay = ngay_ban.ngay_dem(si)
+	return 45 + (max(0, (getdate(hom_nay) - getdate(ngay)).days) if ngay else 0)
+
+
 def _sepay_cho_bill(si):
 	"""Tien ngan hang da nhan cho MOT bill, hoi du ba duong.
 
@@ -6300,7 +6311,7 @@ def _sepay_cho_bill(si):
 			theo_don = {}
 		cac.append(("so_don_pancake", theo_don.get(don) or {}))
 	if ma and not RE_MA_BILL.fullmatch(ma):
-		cac.append(("tham_chieu_ngan_hang", _sepay_theo_tham_chieu(ma)))
+		cac.append(("tham_chieu_ngan_hang", _sepay_theo_tham_chieu(ma, so_ngay=_so_ngay_do_tien(si, nowdate()))))
 	ten, kq = chiem_sao_ke.chon_duong_khop(cac, flt(si.get("grand_total")))
 	kq = dict(kq or {})
 	kq["duong"] = ten

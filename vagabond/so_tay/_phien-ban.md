@@ -16,7 +16,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đơn hôm trước máy tự ghi sổ
 - Vì sao đơn còn treo, chưa ghi sổ được
 Mới: Bill tại quầy của hôm trước nay đã đủ điều kiện được máy tự chuyển sang ngày mới, ghi sổ và xuất hoá đơn, như đơn của Sales. | Đơn hôm trước máy tự ghi sổ
-Mới: Tin đơn chưa ghi sổ lúc 23:55 chỉ nêu lỗi trong 24 giờ qua, không nhắc lại lỗi cũ. Đơn 0 đồng có lý do riêng. Thứ Hai kèm số đơn nháp đã quá 14 ngày. | Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Tin đơn chưa ghi sổ lúc 23:55 chỉ nêu lỗi trong 24 giờ qua, không nhắc lại lỗi cũ. Đơn 0 đồng có lý do riêng. Bill chuyển khoản cũ đã gắn đúng khoản tiền không còn bị báo chưa thấy tiền sau 45 ngày. Thứ Hai kèm số đơn nháp đã quá 14 ngày. | Vì sao đơn còn treo, chưa ghi sổ được
 Việc Kế toán: Không phải kéo tay bill quầy "Đã đủ điều kiện" nữa. Bill bán năm 2026 còn nháp khi sang 2027 vẫn để Kế toán xem thuế suất rồi xử. | Đơn hôm trước máy tự ghi sổ
 
 ## v1221

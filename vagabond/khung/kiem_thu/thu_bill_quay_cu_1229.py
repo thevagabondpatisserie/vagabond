@@ -211,3 +211,22 @@ def _qua_lau():
 	la("thứ Hai, không còn gì", chay("2026-12-28", [], (0, 0)), [])
 	la("ngày khác", (chay("2026-12-29", [], (3, 60000)), len(chay("2026-12-29", don, (3, 60000)))), ([], 1))
 	la("không truyền thì như cũ", dcg.soan_tin_toi(dcg.chia([]), {}), None)
+
+
+@ca("v1229 dò tiền theo số tham chiếu tính 45 ngày từ ngày bán: bill cũ đã gắn khoản tiền thì vẫn thấy tiền")
+def _do_tien_xa():
+	f = nap("_so_ngay_do_tien", dict(getdate=_ngay))
+	for nhan, r, mong in (("bill hôm nay", D(posting_date=NAY), 45), ("bill 01/10", D(posting_date="2026-10-01"), 133),
+			("đã đổi ngày thì theo ngày bán gốc", D(posting_date=NAY, vgb_ngay_ban="2026-10-01"), 133),
+			("ngày sau hôm nay", D(posting_date="2026-12-30"), 45), ("không có ngày", D(), 45)):
+		la(nhan, f(r, NAY), mong)
+	from vagabond import chiem_sao_ke
+	hoi = []
+	g = dict(_sepay_bill=lambda m: {}, RE_MA_BILL=NS(fullmatch=lambda m: None), _so_ngay_do_tien=f, nowdate=lambda: NAY, chiem_sao_ke=chiem_sao_ke,
+		flt=lambda x: float(x or 0), _sepay_theo_tham_chieu=lambda ma, so_ngay=45: hoi.append(so_ngay) or ({"nhan": 96000, "gd": ["GD"]} if so_ngay >= 88 else {}))
+	kq = nap("_sepay_cho_bill", g)(D(name="B", vgb_ma_tham_chieu="FT00000000000001", posting_date="2026-10-01", grand_total=96000))
+	la("thấy tiền của bill 88 ngày trước", (hoi, kq["nhan"], kq["duong"]), ([133], 96000, "tham_chieu_ngan_hang"))
+	import inspect
+
+	from vagabond import doi_soat_ck
+	dung("màn Đối soát chuyển khoản dò cùng khoảng với cửa ghi sổ", "so_ngay=bh._so_ngay_do_tien(" in inspect.getsource(doi_soat_ck))

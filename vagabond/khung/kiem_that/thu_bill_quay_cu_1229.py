@@ -10,9 +10,11 @@ import frappe
 from frappe.utils import add_days, flt
 
 from vagabond import ban_hang, hddt_cho_xuat, nop_quy
-from vagabond.khung.kiem_that.nen import ca, dung, la, singles_rieng
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la, singles_rieng
 from vagabond.khung.kiem_that.thu_don_hom_truoc_1132 import NAY, QUA, _don, _lam
 from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
+from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
 
 QUAY = "KT1229"
 
@@ -95,3 +97,29 @@ def _qua_lau():
 		so = ban_hang._nhap_qua_lau([cu.name, moi.name, tam.name])
 	la("đúng một đơn, đúng tiền", (so[0], flt(so[1])), (1, flt(cu.grand_total)))
 	la("câu hỏi lỗi 24 giờ chạy được trên bảng thật", ban_hang._loi_ghi_so_gan_nhat([cu.name]), {})
+
+
+@ca("v1229 bench: bill chuyển khoản 60 ngày trước đã gắn số tham chiếu vẫn thấy tiền, chuyển sang hôm nay ghi sổ được, sổ cái cân")
+def _tien_cu():
+	ngay = add_days(NAY, -60)
+	ref = "FTKT1229" + frappe.generate_hash(length=8).upper()
+	hd = _bill(pt="Chuyển khoản", ma=ref, ngay=ngay)
+	la("chưa có sao kê thì chưa thấy tiền", flt(ban_hang._sepay_cho_bill(hd).get("nhan")), 0)
+	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(cong_ty())).name
+	gd = frappe.get_doc({"doctype": "Bank Transaction", "date": ngay, "bank_account": ba, "deposit": flt(hd.grand_total), "withdrawal": 0,
+		"currency": "VND", "description": "tien kiem 1229", "reference_number": ref, "transaction_id": ref})
+	gd.insert(ignore_permissions=True)
+	_DA_TAO.append((gd.doctype, gd.name))
+	kq = ban_hang._sepay_cho_bill(hd)
+	la("thấy đúng khoản tiền 60 ngày trước", (flt(kq.get("nhan")), kq.get("gd")), (flt(hd.grand_total), [gd.name]))
+	xep = []
+	with patch.object(ban_hang, "nowdate", lambda: NAY), patch.object(hddt_cho_xuat, "xuat_ngay_cu_truoc", lambda: True), \
+			patch.object(frappe, "enqueue", lambda ham, **kw: xep.append((ham, kw))):
+		ket = ban_hang._keo_va_xep([hd.name], "ca kiểm", "ca kiểm", "keo")
+	la("chuyển được", (ket["keo"], ket["loi"]), ([hd.name], []))
+	la("sau khi đổi ngày cửa ghi sổ vẫn thấy tiền", _lam(xep[0]), (1, 0, ""))
+	hd.reload()
+	la("đã ghi sổ hôm nay, giữ ngày bán", (hd.docstatus, str(hd.posting_date), str(hd.vgb_ngay_ban)), (1, str(NAY), str(ngay)))
+	so = _gl(hd)
+	la("sổ cái cân", round(sum(flt(d.debit) - flt(d.credit) for d in so), 2), 0)
+	la("Nợ phải thu đúng số tiền", round(sum(flt(d.debit) for d in so if d.account == hd.debit_to), 2), flt(hd.base_rounded_total or hd.base_grand_total))

@@ -856,7 +856,7 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 - Hệ thống không tự duyệt.
 
 ## Vì sao đơn còn treo, chưa ghi sổ được
-Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ được, chưa chốt, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, chuỗi cuối ngày, pending
+Từ khoá: đơn treo, chưa ghi sổ, không ghi sổ được, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, đơn 0 đồng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -873,7 +873,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 | Máy báo | Cách gỡ |
 |---|---|
 | Máy chưa nhận ra tiền khách trả cho đơn này | Dò sao kê, có tiền thì chọn phương thức |
-| Đơn 0 đồng | Tặng khách thì chọn Hàng tặng và khai lý do. Thiếu giá thì sửa giá |
+| Đơn 0 đồng | Chọn Hàng tặng, hoặc sửa giá |
 | Phương thức không dùng được cho nguồn đơn này | Đổi phương thức đúng nguồn |
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
@@ -882,9 +882,9 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 
 **Lưu ý**
 - Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
-- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận một tin. Đơn tặng nhắc riêng người đang giữ việc. Thứ Hai tin này kèm số đơn nháp đã quá 14 ngày, xem ở khoảng 90 ngày.
+- 23:55 nhóm Zalo nhận một tin đơn chưa ghi sổ. Đơn tặng nhắc riêng người đang giữ việc. Thứ Hai kèm số đơn nháp quá 14 ngày.
 - Đơn, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
-- Ghi sổ tay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
+- Ghi sổ tay, huỷ ghi sổ là việc của kế toán.
 
 ## Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
 Từ khoá: cà thẻ, quẹt thẻ, mã chuẩn chi, ShinhanBank, chưa chọn phương thức thanh toán, Pancake, đơn treo, miễn phí giao
