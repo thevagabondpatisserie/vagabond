@@ -297,8 +297,9 @@
   function theQua(d) {
     var q = d.qua_qr;
     if (!q || !/^https:\/\//.test(q.link || '')) return '';
-    return '<div class="tv-the" role="group" aria-label="Quà của Quý khách"><span class="ten-qua" role="img" aria-label="Le Petit Cadeau"></span><b class="tv-tieu">Quà của Quý khách: ' +
-      esc(q.qua) + '</b><small class="tv-phu">Nhận quà đến hết ' + esc(q.han) + '</small><a class="tv-nut" href="' + esc(q.link) + '">Nhận quà</a></div>';
+    var c = q.chu || {}; /* chữ Marketing sửa ở trình biên tập, nhóm Biên nhận sau khi đặt */
+    return '<div class="tv-the" role="group" aria-label="' + esc(c.qua) + '"><span class="ten-qua" role="img" aria-label="Le Petit Cadeau"></span><small class="tv-phu">' + esc(c.qua) +
+      '</small><b class="tv-tieu">' + esc(q.qua) + '</b><small class="tv-phu">' + esc(String(c.han || '').trim() + ' ' + q.han) + '</small><a class="tv-nut" href="' + esc(q.link) + '">' + esc(c.nhan) + '</a></div>';
   }
   function goiDiem(ham, than) { return goi('vagabond.diem_don.' + ham, Object.assign({ m: ma }, than)).then(function (j) { return j.message || {}; }).catch(function () { return {}; }); }
   function goi(ham, than) {
