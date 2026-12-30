@@ -93,7 +93,7 @@ class Kho:
 		if x == Z.DT:
 			d = Doi(self.cd)
 			d.flags = types.SimpleNamespace()
-			d.save = lambda **k: self.cd.update({a: getattr(d, a) for a in ("bat", "chu", "trang", "ma", "tu", "moc", "danh_ba", "nhan_vien", "nhat_ky", "goi_chi") if a in d or a in d.__dict__})
+			d.save = lambda **k: self.cd.update({a: getattr(d, a) for a in ("bat", "chu", "trang", "ma", "tu", "moc", "danh_ba", "nhan_vien", "nhat_ky", "goi_chi", "giay_nhom", "giay_nho") if a in d or a in d.__dict__})
 			return d
 		if isinstance(x, str):
 			return Doi({"pc_zcn_trang": "pzl_811111111111111111"})

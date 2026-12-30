@@ -621,7 +621,7 @@ def _doc_du_lieu(tu, den):
 	# v807: đọc TỪNG DÒNG bán kèm cấu hình đường trừ (is_stock_item, Product Bundle, update_stock
 	# của hoá đơn) để phân loại; số hoá đơn đếm riêng với số lượng.
 	ban = frappe.db.sql("""select sii.item_code ma, sii.item_name ten, sii.stock_qty sl, sii.stock_uom dvt, si.name hd,
-			si.update_stock tru, i.is_stock_item ton, si.vgb_quay, si.vgb_nvl_ct, si.vgb_chua_tru_kho,
+			si.update_stock tru, i.is_stock_item ton, si.vgb_quay, si.vgb_kho_xuat, si.vgb_nvl_ct, si.vgb_chua_tru_kho,
 			(case when exists (select 1 from `tabProduct Bundle` pb where pb.new_item_code = sii.item_code
 				and ifnull(pb.disabled, 0) = 0) then 1 else 0 end) bo
 		from `tabSales Invoice Item` sii join `tabSales Invoice` si on si.name = sii.parent

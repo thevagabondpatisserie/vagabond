@@ -432,6 +432,51 @@ if (require.main === module) (async function () {
   la('v1200 thiếu một nguồn đơn thì ghi ngay đầu tờ', /CHƯA ĐỦ: hệ thống chưa đọc được đơn Sỉ/.test(i9.g.sddToMon(i9.ds, { nguon: i9.g.sdd.kq.nguon, an: [{ nguon: 'si' }] }, '')), true);
   la('v1200 in xong thoát chế độ chọn, không ghi gì', [i9.g.sdd.chon, i9.ghi()], [null, []]);
 
+  /* v1254: đơn event gom vào màn Đơn hàng. */
+  var evm = napApp(['Sales User']), moEv = [], donEv = function (ma, nhom, vdo, them) { return don(ma, nhom, vdo, Object.assign({ khoa: 'event:' + ma, nguon: 'event', nhan_nguon: 'Event', man: 'EVT', diem: '', mo: 'HD-' + ma, dia_chi: '1 Đường Giả',
+    phan_cong: 1, ten_event: 'Sự kiện <mẫu>', loai_event: 'Tea break', tien: 12000000, da_thu: 6000000, con: 6000000, tra_sau: 0, thu: 0, nhan_thu: '' }, them || {})); };
+  evm.ds = [donEv('E1', 'tra', null, { o: ['tra', 'gan'], mon: [1, 2, 3, 4, 5].map(function (i) { return { ma: '', ten: 'Bánh số ' + i, sl: i }; }) }), donEv('E2', 'gan', null, { tra_sau: 1, dia_chi: '' }),
+    donEv('E3', 'xong', null, { phan_cong: 0, nhan_tt: 'Đã qua ngày giao', con: 0 }), donEv('E4', 'gan', {}, { tien: 0, con: 0 })];
+  await evm.mo(); evm.g.scrEvXem = function (t) { moEv.push(t); };
+  var chuEv = function (ma) { return evm.the(ma).textContent; };
+  la('v1254 thẻ event: chip Event, loại, tên sự kiện được thoát, đủ năm món, không gắn Chưa rõ điểm', [evm.the('E1').querySelector('[data-sddchipev]').textContent, /Tea break/.test(chuEv('E1')), /Sự kiện/.test(chuEv('E1')), evm.the('E1').innerHTML.indexOf('<mẫu>'), (chuEv('E1').match(/Bánh số \d/g) || []).length, /Chưa rõ điểm/.test(chuEv('E1'))], ['Event', true, true, -1, 5, false]);
+  var leMon = [{ ma: 'M1', ten: 'Bánh Lẻ', sl: 1.5, dvt: 'kg' }, { ma: 'M2', ten: 'Nửa ổ', sl: 0.5 }], oLe = evm.tl.createElement('div');
+  oLe.innerHTML = evm.g.sddMonThe(Object.assign({}, evm.ds[0], { mon: leMon }));
+  la('v1254 thẻ hiện đủ số lẻ, đúng đơn vị', [/1,5 kg/.test(oLe.textContent), /0,5 cái/.test(oLe.textContent)], [true, true]);
+  oLe.innerHTML = evm.g.sddToMon([Object.assign({}, evm.ds[0], { mon: leMon }), Object.assign({}, evm.ds[0], { mon: leMon.concat([{ ma: 'M1', ten: 'Bánh Lẻ', sl: 2 }]) })], { nguon: [], an: [], cac_diem: [] }, '');
+  la('v1254 tờ in: kg không cộng chung với cái', [/>3 kg</.test(oLe.innerHTML), /3 món, 3 cái/.test(oLe.textContent)], [true, true]);
+  la('v1254 tiền trên thẻ', ['E1', 'E2', 'E3', 'E4'].map(function (m) { return evm.the(m).querySelector('[data-sddtienev]').textContent; }), ['💰 Còn thu 6.000.000đ', '💰 Trả sau 6.000.000đ', '💰 Đủ tiền', '💰 Chưa ghi giá gói']);
+  la('v1254 nút: chưa trả đủ vẫn phân công được, đơn cũ đã qua không đòi gì; thiếu nơi giao thì nhắc', [evm.nut('E1').textContent, evm.nut('E2').textContent, evm.nut('E3'), /Đã qua ngày giao/.test(chuEv('E3')), /Đơn chưa có nơi giao/.test(chuEv('E2')), /chưa có nơi giao/.test(chuEv('E1'))], ['Phân công giao hàng', 'Phân công giao hàng', null, true, true, false]);
+  var apiEv = evm.g.api; evm.g.api = function (m, ts) { if (/event_van_don\.lap/.test(m)) evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; return apiEv(m, ts); };
+  evm.ghi(); await evm.bam(evm.nut('E2'));
+  la('v1254 phân công lập vận đơn cho đúng đơn event, không đồng bộ Pancake', evm.ghi().slice(0, 1), [['event_van_don.lap', { name: 'HD-E2' }]]);
+  /* Chuyến xe cũ (góp ý Codex, PR 1290): hỏi trước, không đồng ý thì không mở bảng phân công. */
+  var hoiXe = []; evm.ds[1].vdo = undefined; await evm.mo(); evm.g.confirmSheet = function (a, b) { hoiXe.push(b); return Promise.resolve(hoiXe.length > 1); };
+  var apiXe = evm.g.api; evm.g.api = function (m, ts) { return apiXe(m, ts).then(function (x) { return /event_van_don\.lap/.test(m) ? { name: 'VD-E2', nhac: 'Còn chuyến CX-1' } : x; }); };
+  evm.sheet = []; await evm.bam(evm.nut('E2')); var lan1 = evm.sheet.length;
+  evm.ds[1].vdo = undefined; await evm.mo(); evm.sheet = []; await evm.bam(evm.nut('E2'));
+  la('v1254 còn chuyến xe cũ thì hỏi, chưa rõ thì dừng, đã rõ thì phân công tiếp', [hoiXe, lan1, evm.sheet.length], [['Còn chuyến CX-1', 'Còn chuyến CX-1'], 0, 1]);
+  /* Đồng bộ vận đơn từng hỏng (góp ý Codex, PR 1290): bấm Phân công phải làm lại, hỏng nữa thì không mở bảng phân công. */
+  evm.g.confirmSheet = function () { return Promise.resolve(true); };
+  evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; evm.ds[1].vd_lech = 1; await evm.mo();
+  var apiLech = evm.g.api, hongLap = 1; evm.g.api = function (m, ts) { return /event_van_don\.lap/.test(m) && hongLap ? (evm.g.api.n = 1, Promise.reject(new Error('hỏng'))) : apiLech(m, ts); };
+  evm.sheet = []; await evm.bam(evm.nut('E2')); var lechHong = [evm.g.api.n, evm.sheet.length];
+  hongLap = 0; evm.ds[1].vd_lech = 0; evm.ghi(); evm.sheet = []; await evm.bam(evm.nut('E2'));
+  la('v1254 vận đơn chưa đổi theo đơn: đồng bộ lại rồi mới phân công, còn hỏng thì dừng', [lechHong, evm.ghi().slice(0, 1).map(function (x) { return x[0]; }), evm.sheet.length], [[1, 0], ['event_van_don.lap'], 1]);
+  /* Chọn tất cả cũng phải bỏ vận đơn lệch (góp ý Codex, PR 1298); lệch sau lúc chọn thì nút cuối vẫn chặn. */
+  evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; evm.ds[1].vd_lech = 1; await evm.mo();
+  var inEv = [], inCu = evm.g.vdInPhieu, gopCu = evm.g.vdGopChuyen, chonHet = function (de) { evm.g.sdd.chon = { de: de, ngay: '', ds: {} }; evm.g.sddBamTatCa(evm.g.sdd.kq.rows, true); return Object.keys(evm.g.sdd.chon.ds).sort(); };
+  evm.g.vdInPhieu = evm.g.vdGopChuyen = function (t) { inEv.push(t); return Promise.resolve(); };
+  la('v1260 Chọn tất cả để in, để gộp chuyến: bỏ vận đơn lệch, đơn thường vẫn chọn', [chonHet('in'), chonHet('gop')], [['VD-E4'], ['VD-E4']]);
+  var chan = []; for (var de of ['in', 'gop']) { evm.g.sdd.chon = { de: de, ngay: '', ds: { 'VD-E2': 1, 'VD-E4': 1 } }; await evm.g.sddXongChon(); chan.push(inEv.length, /chưa đổi theo/.test(evm.toast.pop()), !!evm.g.sdd.chon); }
+  la('v1260 vận đơn lệch đã lỡ nằm trong phần chọn: không in, không gộp, phần chọn còn nguyên', chan, [0, true, true, 0, true, true]);
+  evm.g.vdInPhieu = inCu; evm.g.vdGopChuyen = gopCu; evm.g.sdd.chon = null; evm.ds[1].vd_lech = 0; await evm.mo();
+  await evm.g.sddXem(evm.ds[0], evm.g.sdd.kq); await nghi();
+  var shEv = evm.tl.querySelectorAll('.sh').pop();
+  la('v1254 trong đơn: giá gói, đã trả, còn phải thu', ['Giá gói12.000.000 đ', 'Khách đã trả6.000.000 đ', 'Còn phải thu6.000.000 đ'].map(function (x) { return shEv.textContent.indexOf(x) >= 0; }), [true, true, true]);
+  await evm.bam(evm.tl.getElementById('sddMoGoc')); la('v1254 Mở đơn event mở đúng đơn', moEv, ['HD-E1']);
+  evm.g.sddMo({ man: 'EVT', mo: 'HD-9' }); await nghi(); la('v1254 tìm mã đơn event ngoài khoảng ngày cũng mở được', moEv, ['HD-E1', 'HD-9']);
+
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');
   process.exit(hong ? 1 : 0);

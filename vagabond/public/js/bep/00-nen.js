@@ -1565,7 +1565,7 @@ function chonSheet(o) {
 function promptSheet(title, placeholder, kieu, san) {
   return new Promise(function (res) {
     var ov = document.createElement('div'); ov.className = 'sh';
-    var oNhap = !kieu ? '<textarea class="nt" rows="3" placeholder="' + h(placeholder || '') + '"></textarea>' :
+    var oNhap = !kieu ? '<textarea class="nt" rows="3" placeholder="' + h(placeholder || '') + '">' + h(san == null ? '' : san) + '</textarea>' :
       '<input class="nt" type="text" inputmode="numeric" ' + (kieu === 'ma' ? 'data-khong-ngan="mã xác nhận" autocomplete="one-time-code"' : 'data-oso="tien" min="0" value="' + h(san == null ? '' : san) + '"') +
       ' aria-label="' + h(title) + '" placeholder="' + (kieu === 'ma' ? 'Mã 6 số' : '0') + '" style="height:56px;text-align:center;font-size:24px;font-weight:700;padding:0 12px">';
     ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +

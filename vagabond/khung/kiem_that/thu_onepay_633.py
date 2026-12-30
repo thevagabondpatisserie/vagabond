@@ -100,10 +100,10 @@ def _vong_doi():
 		truoc = frappe.session.user
 		try:
 			frappe.set_user("Guest")
-			url = op.tao_gd(ma_ngan, k)["url"]
+			url = op.tao_gd(ma_ngan, k, "atm")["url"]
 		finally:
 			frappe.set_user(truoc)
-		dung("chuyển sang cổng OnePay đã chuẩn hoá", url.startswith("https://mtf.onepay.vn/paygate/vpcpay.op?"))
+		dung("chuyển sang cổng OnePay đã chuẩn hoá, chỉ nhận thẻ (v1258)", url.startswith("https://mtf.onepay.vn/paygate/vpcpay.op?") and "vpc_CardList=DOMESTIC" in url)
 		nk = op.doc_nhat_ky(frappe.db.get_value("Vagabond Cong No", p.name, "onepay_gd"))
 		la("một giao dịch chờ, đúng số tiền", [(g["trang_thai"], flt(g["so_tien"])) for g in nk], [("cho", tong)])
 		ma = nk[0]["ma"]

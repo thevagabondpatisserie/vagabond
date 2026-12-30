@@ -337,6 +337,8 @@
      Số thẻ chỉ điền ở trang của OnePay, trang này không có ô nào nhận số thẻ. */
   var cachTra = '';
   function linkThe(d) { var x = (k_(d).tra_the || {}).link || ''; return /^https:\/\//.test(x) ? x : ''; }
+  /* v1258 (anh Việt 30/12/2026): khách chọn loại thẻ TẠI ĐÂY, cổng OnePay chỉ mở đúng loại đó, không hiện mã VietQR riêng của OnePay. */
+  var LA_THE = { the: 'card', atm: 'atm' };
   var HINH_NH = '<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M12 3l8.5 4.5h-17z"/>', HINH_THE = '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>';
   function logoTra(ds) { return ds.map(function (x) { return '<img src="/assets/vagabond/web_vue/banh/logo-tt/' + x[0] + '.svg" alt="' + x[1] + '">'; }).join(''); }
   function dongCach(cach, ten, phu, hinh, logo) {
@@ -344,17 +346,18 @@
     return '<button type="button" role="radio" class="pt-dong' + (on ? ' on' : '') + '" id="ttCach_' + cach + '" aria-checked="' + on + '"><span class="pt-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + hinh + '</svg></span>' +
       '<span class="pt-chu"><b>' + ten + '</b><small>' + phu + '</small><span class="pt-logo">' + logo + '</span></span><span class="tron" aria-hidden="true"></span></button>';
   }
-  function chonCach() {
+  function chonCach(qrCo) {
     return '<div role="radiogroup" aria-label="Cách thanh toán" style="margin-top:18px">' +
-      dongCach('chuyen_khoan', 'Chuyển khoản', 'Mở ứng dụng ngân hàng<br>hoặc quét mã QR.', HINH_NH, logoTra([['vietqr', 'VietQR']]) + '<em>40+ ngân hàng</em>') +
-      dongCach('the', 'Thẻ ngân hàng', 'Thẻ tín dụng, thẻ ghi nợ<br>và thẻ ATM nội địa.', HINH_THE,
-        logoTra([['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['napas', 'Napas'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['samsungpay', 'Samsung Pay']])) + '</div>';
+      (qrCo ? dongCach('chuyen_khoan', 'Chuyển khoản', 'Mở ứng dụng ngân hàng<br>hoặc quét mã QR.', HINH_NH, logoTra([['vietqr', 'VietQR']]) + '<em>40+ ngân hàng</em>') : '') +
+      dongCach('the', 'Thẻ quốc tế', 'Thẻ tín dụng, thẻ ghi nợ<br>phát hành trong và ngoài nước.', HINH_THE,
+        logoTra([['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['samsungpay', 'Samsung Pay']])) +
+      dongCach('atm', 'Thẻ ATM nội địa', 'Thẻ của ngân hàng tại Việt Nam,<br>có biểu tượng Napas.', HINH_THE, logoTra([['napas', 'Napas']])) + '</div>';
   }
   function traThe(d, nut) {
     var link = linkThe(d), x = /\/tra-the\/([A-Za-z0-9]+)\?k=([0-9a-f]{16})$/.exec(link), chu = nut.textContent;
     if (!x) { location.href = link; return; }
     nut.disabled = true; nut.textContent = 'Đang chuyển sang OnePay';
-    goi('vagabond.onepay.tao_gd', { ma: x[1], k: x[2] }).catch(function () { return {}; }).then(function (j) {
+    goi('vagabond.onepay.tao_gd', { ma: x[1], k: x[2], the: LA_THE[cachTra] || 'card' }).catch(function () { return {}; }).then(function (j) {
       var u = (j.message || {}).url, cau = '';
       if (/^https:\/\//.test(u || '')) { location.href = u; return; }
       try { cau = JSON.parse(JSON.parse(j._server_messages)[0]).message; } catch (e) { }
@@ -364,8 +367,9 @@
     });
   }
   function veTra(d) {
-    var the = linkThe(d), qrCo = !!d.noi_dung_ck, haiCach = the && qrCo;
-    if (!haiCach) cachTra = the ? 'the' : 'chuyen_khoan';
+    var the = linkThe(d), qrCo = !!d.noi_dung_ck;
+    if (!the) cachTra = 'chuyen_khoan';
+    else if (!qrCo) cachTra = LA_THE[cachTra] ? cachTra : 'the';
     else if (!cachTra) cachTra = d.cach === 'the' ? 'the' : 'chuyen_khoan';
     var nh = d.ngan_hang || {}, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
@@ -373,27 +377,28 @@
     var tien = Number(d.so_tien) || 0;
     var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
     h += '<div class="nho" style="margin-top:26px">Số tiền cần thanh toán</div><div class="tien' + (tien >= 1e7 ? ' dai' : '') + '">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div>' +
-      (k_(d).man === 'tra' ? khungGio(k_(d)) : '') + theDiem(d) + (haiCach ? chonCach() : '');
+      (k_(d).man === 'tra' ? khungGio(k_(d)) : '') + theDiem(d) + (the ? chonCach(qrCo) : '');
 
-    if (cachTra === 'the') {
-      h += '<div class="the"><div class="tieu">Thanh toán bằng thẻ</div><div class="phu">Quý khách điền thông tin thẻ<br>trên trang bảo mật của OnePay.</div>' +
+    var traBangThe = !!LA_THE[cachTra];
+    if (traBangThe) {
+      h += '<div class="the"><div class="tieu">' + (cachTra === 'atm' ? 'Thanh toán bằng thẻ ATM nội địa' : 'Thanh toán bằng thẻ quốc tế') + '</div><div class="phu">Quý khách điền thông tin thẻ<br>trên trang bảo mật của OnePay.</div>' +
         '<button type="button" class="nut chinh" id="ttThe" style="margin-top:0">Thanh toán ' + vnd(tien) + '</button><div class="nho" id="ttLoiThe" role="status" style="margin-top:10px"></div></div>';
     }
-    if (cachTra !== 'the' && app.length) {
+    if (!traBangThe && app.length) {
       h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Ứng dụng ngân hàng sẽ mở với số tiền<br>và nội dung chuyển khoản điền sẵn.</div>' +
         '<div class="app" id="ttApp">' + (dien.length ? dien : app).map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('') + '</div>';
       if (dien.length && dien.length < app.length) h += '<button class="them" id="ttThem">Ngân hàng khác</button>';
       h += '</div>';
     }
 
-    var qr = cachTra === 'the' ? {} : typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Quý khách vui lòng tải lại trang hoặc chuyển khoản theo thông tin bên dưới.' };
-    if (cachTra !== 'the') h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
+    var qr = traBangThe ? {} : typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Quý khách vui lòng tải lại trang hoặc chuyển khoản theo thông tin bên dưới.' };
+    if (!traBangThe) h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
       (qr.anh ? '<div class="phu" style="text-align:center">Quét mã bằng ứng dụng ngân hàng,<br>số tiền và nội dung được điền sẵn.</div>' +
         '<div class="qr-k"><img class="qr" src="' + esc(qr.anh) + '" alt="Mã QR chuyển khoản đơn ' + esc(d.ma_don) + '"></div>' +
         '<div class="nho" style="margin-top:12px">Nhấn giữ mã QR để lưu ảnh về máy</div>'
         : '<div role="alert" class="nho">' + esc(qr.loi) + '</div>') + '</div>';
 
-    if (cachTra !== 'the') h += '<div class="the"><div class="tieu">Thông tin chuyển khoản</div><div class="phu">Quý khách vui lòng giữ nguyên nội dung<br>để thanh toán được ghi nhận chính xác.</div>' +
+    if (!traBangThe) h += '<div class="the"><div class="tieu">Thông tin chuyển khoản</div><div class="phu">Quý khách vui lòng giữ nguyên nội dung<br>để thanh toán được ghi nhận chính xác.</div>' +
       dongTk('Ngân hàng', nh.ten) + dongTk('Số tài khoản', nh.stk, 'ttStk') + dongTk('Chủ tài khoản', nh.chu_tk) +
       dongTk('Số tiền', vnd(tien), 'ttTien') + dongTk('Nội dung', d.noi_dung_ck, 'ttNd', 'ma') + '</div>';
 
@@ -409,7 +414,7 @@
     hetHan = false;
     demNguoc(k_(d));
     noiDiem(d);
-    ['chuyen_khoan', 'the'].forEach(function (c) {
+    ['chuyen_khoan', 'the', 'atm'].forEach(function (c) {
       var n = $('#ttCach_' + c);
       if (n) n.onclick = function () { 
         if (cachTra === c) return;

@@ -991,6 +991,8 @@ doc_events = {
 update_website_context = [
 	"vagabond.hooks._dinh_tuyen_ten_mien",
 	"vagabond.lib.og_theo_ten_mien",
+	# v1251: thẻ xem trước của trang đơn hàng, thanh toán gửi khách.
+	"vagabond.xem_truoc_link.ngu_canh",
 	# v664: thẻ Google Analytics cho các trang khách (chỉ trang chèn {{ vgb_ga_head }}).
 	"vagabond.do_luong_ga.ngu_canh",
 	# UI Nghệ sĩ công nghệ (PR 1): trạng thái giao diện mới của trang app /bep,
@@ -1430,6 +1432,8 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/banh-si", "to_route": "web_moi/banh-si"},
 ]
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.banh_si.quet")
+# v1254: vận đơn của đơn event đồng bộ hỏng thì nhịp này đưa về đúng đơn.
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.event_van_don.quet")
 # v890 giá sỉ ba tầng (gia_si.py): 08:00 nhắc Sales giá hợp đồng sắp hết hạn trong 15 ngày.
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.gia_si.nhac_het_han")
 # v747 đơn chat lên thẳng ERP: khớp tiền chuyển khoản mang mã CHT (bộ máy chung ung_truoc_don.khop).
@@ -1522,6 +1526,11 @@ scheduler_events.setdefault("cron", {}).setdefault("3,18,33,48 * * * *", []).app
 # v1127: mỗi 15 phút đọc đánh giá Google, mỗi ngày một lượt đọc đủ; AI soạn sẵn câu trả lời, không tự gửi.
 # Chưa nối Google thì không làm gì. Hàng đợi dài vì lượt đầu có thể đọc nhiều trang.
 scheduler_events.setdefault("cron", {}).setdefault("11,26,41,56 * * * *", []).append("vagabond.danh_gia_google.quet_nen")
+# v1250 (anh Việt 30/12/2026, máy chăm kênh): mỗi 15 phút đọc bình luận Facebook, Instagram, Threads; 05:23 đọc số các
+# bài đã đăng 30 ngày; 06:37 lập đề xuất bài của tuần nếu tuần này chưa có (tức sáng thứ Hai).
+scheduler_events.setdefault("cron", {}).setdefault("6,21,36,51 * * * *", []).append("vagabond.binh_luan.quet_nen")
+scheduler_events.setdefault("cron", {}).setdefault("23 5 * * *", []).append("vagabond.so_bai_dang.doc_so_nen")
+scheduler_events.setdefault("cron", {}).setdefault("37 6 * * *", []).append("vagabond.de_xuat_tuan.chay")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 # v1229 trưởng phòng Sales ảo: 30 phút một lần tính lại bánh mùa ở Việc hôm nay; chế độ Tự giao mới giao, nhắc (mặc định Chỉ hiện).
 scheduler_events.setdefault("cron", {}).setdefault("9,39 8-20 * * *", []).append("vagabond.dieu_hanh_sales.quet")
@@ -1634,6 +1643,8 @@ scheduler_events.setdefault("cron", {}).setdefault("4-59/10 * * * *", []).append
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.pancake_tin.quet")
 # v1192 Zalo của giám đốc (Hôm nay của giám đốc): mỗi phút đọc, soạn sẵn câu trả lời, không tự gửi. Chưa bật thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.zalo_gd.quet")
+# v1251 Giấy bếp gửi trong nhóm Zalo: 10 phút lấy ảnh một lần, đọc số để sẵn ở Kiểm bánh, không ghi. Chưa chọn nhóm thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("7-59/10 * * * *", []).append("vagabond.giay_bep_zalo.quet")
 # v1213 Thư của giám đốc: mỗi sáng đọc thư mới (chỉ đọc) và tóm tắt. Xong trong ngày rồi, hay chưa bật, thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("5 7-12 * * *", []).append("vagabond.thu_gd.chay_sang")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.

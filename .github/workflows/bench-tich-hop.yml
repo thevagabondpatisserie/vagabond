@@ -15,7 +15,8 @@ concurrency:
 jobs:
   bench:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # 30/12/2026: máy GitHub có hôm chậm hơn khoảng 1,35 lần, ca đạt hết mà bị cắt lúc mở màn.
+    timeout-minutes: 90
     services:
       mariadb:
         image: mariadb:10.6

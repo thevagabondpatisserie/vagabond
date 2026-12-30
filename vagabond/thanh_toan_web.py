@@ -598,9 +598,10 @@ def thong_tin_trang(ma, k):
 		"dung_duoc": op.dung_duoc()}
 
 
-def tao_gd(ma, k):
+def tao_gd(ma, k, the=None):
 	"""Khách bấm "Thanh toán bằng thẻ": một giao dịch mới cho SỐ CÒN PHẢI TRẢ
-	đọc ở máy chủ trong khoá hàng Don Web; loại thẻ theo cách khách đã chọn."""
+	đọc ở máy chủ trong khoá hàng Don Web; loại thẻ theo nút khách bấm, trang
+	không hỏi thì theo cách khách đã chọn lúc đặt."""
 	from vagabond import onepay as op
 
 	ten = tim_don(ma, k)
@@ -629,7 +630,7 @@ def tao_gd(ma, k):
 
 	duong = link_khach(op.duong_trang(ma_ngan, op.khoa_phieu(ma_ngan)))
 	ts = op.tham_so_tra(c, ma_moi, con, ma_ngan, duong + "&ve=1", getattr(frappe.local, "request_ip", None), duong,
-		card_list=ttt.CARD_LIST.get(ttt.chuan_pt(d.thanh_toan)))
+		card_list=op.card_list_cua(the, d.thanh_toan))
 	nk.append({"ma": ma_moi, "so_tien": con, "tao_luc": str(now_datetime())[:19], "trang_thai": "cho"})
 	frappe.db.set_value(DT, ten, O_NK, json.dumps(nk, ensure_ascii=False), update_modified=False)
 	frappe.db.commit()

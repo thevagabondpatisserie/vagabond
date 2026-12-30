@@ -184,9 +184,22 @@ def cache_set(k, val, ttl):
 # roi doi bo the og khi ten mien bat dau bang "app.". Trang order giu nguyen.
 # ---------------------------------------------------------------------------
 
+# Anh Việt 30/12/2026: "Dare to Know" chỉ cho link nội bộ này. Link gửi người ngoài: xem_truoc_link.py.
+
 OG_APP_ANH = "/files/og-vagabond-app.jpg"
 OG_APP_TITLE = "The Vagabond Pâtisserie"
-OG_APP_MOTA = "Ứng dụng vận hành nội bộ: bếp, kho, vận đơn, mua hàng."
+OG_APP_MOTA = "Trang nội bộ cho nhân viên The Vagabond. Đăng nhập để mở."
+
+
+def ten_man_app(duong):
+	"""THUẦN: tên màn của một đường app (/cong-no-phai-tra, /bep/cong-no-phai-tra); không phải màn thì ""."""
+	from vagabond.duong_app import DUONG, MAN
+
+	p = [x for x in str(duong or "").split("?")[0].split("/") if x]
+	if p and p[0] == "bep":
+		p = p[1:]
+	khoa = DUONG.get(p[0]) if p else None
+	return next((ten for k, ten, _ in MAN if k == khoa), "") if khoa else ""
 
 
 def og_theo_ten_mien(context=None):
@@ -194,12 +207,17 @@ def og_theo_ten_mien(context=None):
 	if context is None:
 		return context
 	try:
-		host = (frappe.local.request.host or "").split(":")[0].lower()
+		req = frappe.local.request
+		host = (req.host or "").split(":")[0].lower()
 	except Exception:
 		return context
 	if not host.startswith("app."):
 		return context
 
+	try:
+		tua = ten_man_app(req.path) or OG_APP_TITLE
+	except Exception:
+		tua = OG_APP_TITLE
 	anh = "https://" + host + OG_APP_ANH
 	tags = context.get("metatags") or {}
 	tags["og:image"] = anh
@@ -207,12 +225,14 @@ def og_theo_ten_mien(context=None):
 	tags["og:image:height"] = "630"
 	tags["twitter:image"] = anh
 	tags["twitter:card"] = "summary_large_image"
-	tags["og:title"] = OG_APP_TITLE
-	tags["title"] = OG_APP_TITLE
+	tags["og:title"] = tua
+	tags["twitter:title"] = tua
+	tags["title"] = tua
 	tags["og:description"] = OG_APP_MOTA
+	tags["twitter:description"] = OG_APP_MOTA
 	tags["description"] = OG_APP_MOTA
 	context["metatags"] = tags
 	context["meta_image"] = anh
-	context["meta_title"] = OG_APP_TITLE
+	context["meta_title"] = tua
 	context["meta_description"] = OG_APP_MOTA
 	return context

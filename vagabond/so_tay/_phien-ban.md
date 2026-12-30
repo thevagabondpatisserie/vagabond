@@ -11,11 +11,50 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-
-## v1256
+## v1261
 - Phí giao của đơn sỉ dưới 3 triệu
 Mới: Đơn sỉ dưới 3.000.000 đ tính phí giao theo quãng đường, từ 3.000.000 đ miễn phí. Quán thấy phí trước khi gửi, phí vào thẳng mã QR và hoá đơn. | Phí giao của đơn sỉ dưới 3 triệu
 Việc Sales / Quầy: Đơn ghi Chưa có phí giao thì mở đơn, bấm Điền phí giao trước khi xuất hoá đơn. Lên đơn hộ quán ở thẻ Tạo đơn thì làm theo câu nhắc phí giao. | Phí giao của đơn sỉ dưới 3 triệu
+
+## v1260
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Madeleine: gửi link trả thẻ cho đơn
+- Khách trả công nợ hoặc phiếu đề nghị thanh toán bằng thẻ OnePay
+Sửa: Link trả thẻ chỉ nhận thẻ. Khách chọn Thẻ quốc tế hoặc Thẻ ATM nội địa, trang OnePay không còn mã QR riêng nên tiền chuyển khoản luôn về thẳng tài khoản tiệm. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Việc Sales / Quầy: Gửi khách link của đơn trong app, không tạo link trên trang quản lý OnePay. | Madeleine: gửi link trả thẻ cho đơn
+
+## v1259
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Mới: Giá hợp đồng sỉ chờ duyệt có sẵn giá vốn, phần còn lại, giá quán khác và đề xuất Nên duyệt, Cần xem hay Nên trả lại. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Việc Kế toán: Mở Giá hợp đồng sỉ, đọc khung Hệ thống đề xuất trên từng giá rồi Duyệt hoặc Trả lại. Duyệt xong giá áp luôn, không cần giám đốc xác nhận. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+
+## v1258
+- Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+- Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+- Thông báo khi nhân viên vào ca, ra ca
+Mới: Người chấm Ca phát sinh thấy ngay tháng này đã làm bao nhiêu, còn phải làm bao nhiêu tiếng: trên màn Chấm công, lúc bấm Vào ca, Ra ca, và trên điện thoại sau mỗi lần Ra ca. | Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+Mới: Chuẩn tháng của Ca phát sinh tính theo từng người nghỉ một hay hai ngày một tuần, đếm ngày công như bảng lương Adecco, từ tháng 1/2027. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+Việc Kế toán: Bảng chấm công, chip Tháng: xem lại số ngày nghỉ mỗi tuần của người chấm Ca phát sinh trước khi khoá kỳ tháng 1. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+
+## v1257
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+- Số từ giấy bếp: món hiện chữ cam
+- Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
+Mới: Bếp gửi ảnh giấy trong nhóm Zalo như mọi ngày. Hệ thống đọc Sổ lệnh sản xuất và phiếu cân mẻ, để sẵn số ở Kiểm bánh, nút Số từ giấy bếp. Người xem lại rồi bấm Ghi. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ, chụp gửi nhóm Zalo của bếp ngay khi làm xong. Không phải gõ số vào app. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Sales / Quầy: Ở Kiểm bánh, bấm Số từ giấy bếp, so số với ảnh giấy rồi bấm Ghi, thay vì gõ từng ô. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+
+## v1255
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Hoá đơn chưa trừ kho và trừ bù
+Sửa: Đơn sỉ giao rồi thì xuất được hoá đơn ngay cả khi kho chưa đủ bánh trên sổ: kho trừ phần đang có, phần thiếu máy tự trừ khi hàng về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Giao đơn sỉ xong bấm Giao hàng và xuất hoá đơn, không phải chờ Kho nhập đủ số. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Kế toán / Thu mua: Hoá đơn sỉ còn chờ hàng nằm ở Hoá đơn chưa trừ kho, điểm Sales; nút Trừ bù cả điểm này gồm cả đơn sỉ. | Hoá đơn chưa trừ kho và trừ bù
+
+## v1254
+- Phân công giao đơn event ở màn Đơn hàng
+Mới: Đơn event, tea break, bánh công ty nằm chung màn Đơn hàng: chip Event, đủ món, còn thu bao nhiêu, bấm Phân công giao hàng như đơn lẻ. | Phân công giao đơn event ở màn Đơn hàng
+Việc Sales / Quầy: Đơn event sắp giao thì mở Đơn hàng, lọc nguồn Event, bấm Phân công giao hàng. | Phân công giao đơn event ở màn Đơn hàng
 
 ## v1253
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
@@ -25,9 +64,47 @@ Sửa: Khách sỉ trả công nợ thì đơn đang chờ chuyển khoản tự
 Mới: Đơn sỉ nằm chung màn Đơn hàng, thẻ liệt kê đủ món, chốt ngày, phân công, xuất hoá đơn ngay trong đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Việc Sales / Quầy: Quán quen trả cuối kỳ mà đơn còn ghi Chờ chuyển khoản thì mở đơn, bấm Khách này trả công nợ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 
+## v1252
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Giám đốc xem và duyệt hình ngay trong chat với trợ lý, brief trên app tự đổi trạng thái. | Góp ý và duyệt bản thiết kế
+Sửa: Tin về brief thiết kế chỉ báo qua app, không gửi Zalo riêng nữa. | Nhận brief, nộp bản thiết kế
+Việc Marketing: Designer nộp hình ở Brief thiết kế, không gửi qua Zalo. Mọi người bật thông báo của app trên điện thoại. | Nhận brief, nộp bản thiết kế
+
+## v1251
+- Không đổi thao tác: ảnh và câu xem trước khi dán link Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng vào Zalo.
+
+## v1250
+- Trả lời bình luận Facebook, Instagram, Threads
+- Bài Threads viết riêng, gọn trong một bài
+- Xem số của từng bài đăng, bài nào ra đơn
+- Tuần này nên đăng gì
+- Chân bài (CTA) theo chủ đề
+Mới: Bình luận dưới bài Facebook, Instagram, Threads về Madeleine, có câu soạn sẵn, bấm là gửi. Giám đốc bật thì câu có đủ dữ liệu hệ thống tự trả lời. | Trả lời bình luận Facebook, Instagram, Threads
+Mới: Mỗi bài đã đăng hiện lượt xem, tương tác và số đơn web đến từ đúng bài đó. | Xem số của từng bài đăng, bài nào ra đơn
+Mới: Sáng thứ Hai hệ thống đề xuất tối đa ba bài cho tuần, bấm Viết bài là có bài nháp. | Tuần này nên đăng gì
+Sửa: AI viết Threads riêng, một ý, gọn trong một bài, không còn cắt khúc bài Facebook. | Bài Threads viết riêng, gọn trong một bài
+Việc Sales / Quầy: Mở Madeleine, bấm nút hình bong bóng, đọc câu soạn sẵn rồi gửi. | Trả lời bình luận Facebook, Instagram, Threads
+Việc Marketing: Sáng thứ Hai mở Kế hoạch marketing, mục Ý tưởng, bấm Viết bài ở khối Tuần này nên đăng. | Tuần này nên đăng gì
+
+## v1249
+- Đếm một món bánh trên bảng Kiểm bánh
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó để gõ số, không sổ ra cả danh sách. Có nút Đếm tiếp sang món chưa đếm kế tiếp. | Đếm một món bánh trên bảng Kiểm bánh
+Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong; bấm đổi ngày, đổi quầy hay nút khác ngay sau khi gõ thì số vẫn vào đúng chỗ. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Trang Kiểm bánh và trang Bán thành phẩm bánh ổ theo giao diện mới của app: số Còn to kèm phép tính, nút Đếm bánh ở đầu, lọc nhóm và trạng thái bấm mới sổ. Cách tính giữ nguyên. | Đếm một món bánh trên bảng Kiểm bánh
+Việc Sales / Quầy: Đếm lẻ một món thì bấm ô Kiểm tay của món đó. Đếm cả tủ thì bấm Đếm bánh như cũ. | Đếm một món bánh trên bảng Kiểm bánh
+
 ## v1248
 - Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
 Sửa: Trang Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: phần giới thiệu và thẻ đăng ký nằm cạnh nhau, món xếp thẻ ảnh bốn cột, tài khoản chia hai cột. Điện thoại vẫn một cột. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
+## v1247
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+- Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khung chat không gửi được thì link theo dõi giao hàng tự gửi qua Zalo tới số người đặt. | Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khách đặt web không dùng Zalo thì tin link theo dõi giao hàng tự gửi qua WhatsApp. Chạy sau khi Meta duyệt mẫu tin. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi

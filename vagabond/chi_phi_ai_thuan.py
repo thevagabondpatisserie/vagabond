@@ -45,6 +45,8 @@ TEN_VIEC = {
 	"goi_y_sales": "Gợi ý cho Sales",
 	"tra_loi_danh_gia": "Tự soạn trả lời đánh giá Google",
 	"soan_danh_gia": "Bấm soạn lại đánh giá Google",
+	"tra_loi_binh_luan": "Tự soạn trả lời bình luận mạng xã hội",
+	"soan_binh_luan": "Bấm soạn lại bình luận mạng xã hội",
 	"dien_don": "Điền đơn từ chat",
 	"soan_bai": "AI soạn bài đăng",
 	"chu_len_hinh": "AI gợi ý chữ lên hình",
@@ -56,6 +58,7 @@ TEN_VIEC = {
 	"doc_tem_may": "Đọc tem máy",
 	"doc_phieu_giao": "Đọc phiếu giao hàng",
 	"doc_phieu_dem": "Đọc phiếu đếm bánh",
+	"doc_giay_bep": "Đọc giấy bếp điền số bánh",
 	"doc_bill_ttnb": "Đọc bill thanh toán nội bộ",
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",
 	"atelier_app_ai": "App AI của Vagabond Atelier",
@@ -69,7 +72,7 @@ TEN_VIEC = {
 UU_TIEN = frozenset()
 # v923: việc TỰ CHẠY theo tin khách hay hồ sơ mới (không ai bấm). Các việc này dừng ở MUC_TU_DONG
 # phần trăm của trần, phần còn lại để dành cho việc người bấm (soạn bài, đọc tem, Điền từ chat...).
-TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "zalo_giam_doc", "thu_giam_doc"])
+TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "tra_loi_binh_luan", "zalo_giam_doc", "thu_giam_doc"])
 MUC_TU_DONG = 80
 # Báo trước khi tới mức này (phần trăm của trần).
 MUC_BAO = 80

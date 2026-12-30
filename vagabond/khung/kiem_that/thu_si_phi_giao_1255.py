@@ -11,8 +11,10 @@ import frappe
 from frappe.utils import add_days, flt, today
 
 from vagabond import banh_si as bs, dat_banh, giao_hang, si_phi_giao as sp, si_van_don as sv
-from vagabond.khung.kiem_that.nen import _DA_TAO, _mot, ca, dung, khong_nem, la, singles_rieng
+from vagabond.khung.kiem_that.nen import _DA_TAO, _boc_rieng, _mot, ca, dung, khong_nem, la, singles_rieng
 from vagabond.khung.kiem_that.thu_banh_si_630 import _chot, _dong_giu, _lap, _nen
+from vagabond.khung.kiem_that import thu_si_xuat_thieu_1255 as thieu
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _sach
 from vagabond.khung.kiem_that.thu_si_van_don_1102 import _ds, _la_nguoi, _nem
 from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _nguoi
 from vagabond.phi_giao import MA_PHI_GIAO
@@ -145,6 +147,30 @@ def _chua_ro_roi_giao():
 		la("Nợ phải thu", sum(flt(e.debit) for e in frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0, "account": si.debit_to}, fields=["debit"])), tong)
 		la("kho chỉ trừ bánh", [(x.item_code, flt(x.actual_qty)) for x in frappe.get_all("Stock Ledger Entry", filters={"voucher_no": g["phieu_giao"], "is_cancelled": 0},
 			fields=["item_code", "actual_qty"])], [(ma, -3.0)])
+
+
+@ca("v1261 thật: đơn có phí giao mà kho thiếu bánh: hoá đơn lập thẳng gồm phí, giữ kho đã chọn, chỉ bánh bị trừ và chờ trừ bù")
+@lambda ham: _boc_rieng(ham, ("Vagabond Settings", "Stock Settings"))  # đổi ngày bật bán trừ kho: chạy trên Cài đặt riêng
+@_sach
+def _thieu_kho():
+	with mock.patch.object(thieu, "_lap", lambda kh, ma, sl: _dat(kh, ma, sl, 6, 60000, phi_giao=60000)[1]):
+		ct, kho_diem, kho, tk632, ma, kh, so = thieu._dung_don("Khách sỉ kiểm 1261 E", 1, 3)
+	if not so:
+		return
+	ton_diem = thieu._ton(ma, kho_diem)
+	with mock.patch.object(frappe, "enqueue", lambda *a, **k: None):
+		thieu._nhap_ton(ct, ma, kho, 1)
+		g = thieu._giao(so, kho)
+	if not g:
+		return
+	_DA_TAO.append(("Sales Invoice", g["hoa_don"]))
+	si = frappe.get_doc("Sales Invoice", g["hoa_don"])
+	la("hoá đơn thẳng, đúng kho, gồm phí", (g["phieu_giao"], si.vgb_kho_xuat, _tong(si), [(d.item_code, flt(d.qty), flt(d.rate)) for d in si.items]),
+		("", kho, 141000.0, [(ma, 3.0, 27000.0), (MA_PHI_GIAO, 1.0, 60000.0)]))
+	la("Nợ phải thu gồm phí", thieu._so(thieu._gl("Sales Invoice", si.name), si.debit_to), 141000.0)
+	la("chỉ bánh chờ hàng, không có dòng phí", ([d["ma"] for d in thieu.tb.tt_hoa_don(si.name)["dong"]], len(g["cho_hang"])), ([ma], 1))
+	la("kho chỉ trừ bánh, kho điểm bán không đụng", ([(d.item_code, flt(d.actual_qty)) for b in thieu._bu(si.name) for d in frappe.get_all("Stock Ledger Entry",
+		filters={"voucher_no": b.name, "is_cancelled": 0}, fields=["item_code", "actual_qty"])], thieu._ton(ma, kho_diem)), ([(ma, -1.0)], ton_diem))
 
 
 @ca("v1255 thật: báo phí dùng toạ độ đã lưu trong sổ của quán; bản vá ghi sẵn 3.000.000, không đè số 0 người đã chọn")

@@ -178,6 +178,8 @@ bn1145_the
 bn1218_han
 bn1218_nhan
 bn1218_qua
+bn1258_the_atm
+bn1258_the_qt
 bn684_buoc_1
 bn684_buoc_2
 bn684_buoc_3

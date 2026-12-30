@@ -38,7 +38,7 @@ var HAM = ['h', 'money', 'today', 'vgbChuan', 'vgbKhop', 'anhMon', 'sheet', 'con
   .concat(['var scanBarcode = function () { return Promise.resolve(null); };'])
   .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), layHam(doc('06-nhap-kho-kiem-ke.js'), 'isSales')])
   /* Chi tiết đơn sỉ dùng chung khuôn khối của màn Đơn hàng (63). */
-  .concat(["var SDD_THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];", layHam(doc('12-van-don.js'), 'vdSl')])
+  .concat(["var SDD_THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];", layHam(doc('12-van-don.js'), 'vdSoLuong'), layHam(doc('12-van-don.js'), 'vdSl')])
   .concat(['sddKhoi', 'sddDongXem', 'sddMonDong', 'sddNhanNgay', 'sddNgayThuong', 'sddMa', 'sddHangMa', 'sddGioGon'].map(function (t) { return layHam(DON, t); })).join('\n');
 
 var HOM = '2026-11-05';
@@ -61,6 +61,8 @@ var KHO_DS = [{ ma: 'Kho Sỉ - VGB', ten: 'Kho Sỉ' }, { ma: 'Kho TCV - VGB', 
 var DK = [{ name: 'dk1', ten_quan: 'Café Lá Me', mst: '0312345678', sdt: '0909123456', loai_hinh: 'Quán cà phê', luong_tuan: '50 - 200 cái',
   trang_thai: 'Chờ duyệt', khach: '', ten_khach: '', xu_ly: '', luc: '2026-11-02 08:00' }];
 var KE_TOAN = 0, CO_TIEN = 1, TRA = {}, LOI = {}, GS_SUA = 1, GS_DUYET = 1;
+var DG_CHO = null, DG_KQ = { nguong: 35, dong: { 'GHD-1': { muc: 'xem', chu: 'Cần xem', ly_do: 'Giá vốn vượt mức cho phép 35%. Từ 31.500 đ thì đạt.', thue: 10, gia_net: 24545, gia_von: 9940, ty_le: 40.5, lai: 14605,
+  gia_dat: 31500, gia_le: 60000, giam_le: 55, quan_khac: [28000, 30000], so_quan: 3, gia: 27000, ly_do_tra: 'Giá này thấp, thương lượng lại từ 31.500 đ một cái (đã gồm VAT).' } } };
 /* Logo khách (Customer.image) máy chủ trả ở ô `logo`, chỉ ảnh /files/ công khai. */
 var LOGO = '/files/la-me-logo.png';
 
@@ -110,6 +112,7 @@ function dungMoi(vai) {
         r.loi_giao = r.phieu.some(function (p) { return p.docstatus === 0; }) ? 'Phiếu thu PE-B chờ kế toán ghi sổ' : '';
         return Promise.resolve(r);
       }
+      if (duong === 'vagabond.gia_si.danh_gia_cho') return DG_CHO ? new Promise(function (ok) { DG_CHO.push(ok); }) : Promise.resolve(DG_KQ);
       if (duong === 'vagabond.banh_si.ds_dang_ky') return Promise.resolve({ rows: DK, dem: { 'Chờ duyệt': 1, 'Đã duyệt': 3, 'Từ chối': 0 }, trang_thai: ['Chờ duyệt', 'Đã duyệt', 'Từ chối'] });
       if (duong === 'vagabond.banh_si.ds_khach') return Promise.resolve({ rows: [{ name: 'SI00012', customer_name: 'Café Lá Me', vgb_si_sdt: '0909123456', vgb_si_cuoi_ky: 1, so_mon: 2, logo: LOGO, bac: 'Sỉ thường' },
         { name: 'SI00013', customer_name: 'Hotel Sen', vgb_si_sdt: '0911000111', vgb_si_cuoi_ky: 0, so_mon: 0, bac: 'Sỉ chung' }] });
@@ -269,6 +272,26 @@ async function moGia() {
     bam(q(s, '[data-bsigiaook]')); await tick();
     bang('gọi giao', goiTen(m, 'giao_hang').map(function (x) { return x.ts; }), [{ name: 'SO-1', kho: 'Kho Sỉ - VGB', nguoi_nhan: 'chị Lan' }]);
     bang('nhớ kho', m.kho.vgb_bsi_kho, 'Kho Sỉ - VGB');
+  });
+
+  await ca('v1255 kho thiếu bánh vẫn giao được: báo món chờ, chi tiết đơn hiện món chờ; trừ đủ thì không hiện', async function () {
+    var m = await moCt('SO-1');
+    m.kho.vgb_bsi_kho = 'Kho TCV - VGB';
+    var goc = m.g.api;
+    m.g.api = function (ten, ts) { return /giao_hang$/.test(ten) ? Promise.resolve({ ok: 1, nhac: 'Đã xuất hoá đơn HD-1. Kho chưa đủ: Bánh A 2 cái.' }) : goc(ten, ts); };
+    bam(m.g.document.getElementById('bsiChinh'));
+    var s = sheet(m);
+    dung('sheet nói trước là thiếu vẫn xuất được', s.innerHTML.indexOf('Kho chưa đủ hàng vẫn xuất được') >= 0);
+    bam(q(s, '[data-bsigiaook]')); await tick();
+    dung('báo món chờ', m.toast.join('|').indexOf('Bánh A 2 cái') >= 0);
+    dung('sheet đóng', m.tai.body.children.indexOf(s) < 0);
+    var r = { tong: 1000, vat: 0, trang_thai: 'da_giao', hoa_don: 'HD-1', cho_hang: ['Bánh <A> 2 cái'] };
+    dung('chi tiết: món chờ', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ: Bánh &lt;A&gt; 2 cái') >= 0);
+    r.cho_hang = ['Bánh 1 2 cái', 'Bánh 2 2 cái', 'Bánh 3 2 cái', 'Bánh 4 2 cái'];
+    var dai = m.g.bsiKhoiTien(r);
+    dung('nhiều món: đếm số, món đầu, bấm mới mở đủ', /<summary[^>]*>Kho chưa đủ 4 món: Bánh 1 2 cái và 3 món nữa<\/summary>/.test(dai) && /<\/summary>.*Bánh 4 2 cái.*<\/details>/.test(dai));
+    r.cho_hang = [];
+    dung('trừ đủ thì thôi', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ') < 0);
   });
 
   await ca('giao hỏng ở máy chủ: câu máy chủ hiện ra, sheet còn, nút bấm lại được', async function () {
@@ -554,6 +577,46 @@ async function moGia() {
       var s = dungMoi(['Sales User']);
       await s.g.scrGiaHdCho(); await tick();
       dung('Sales không có nút duyệt', !q(s.khung, '[data-ghdok]') && chu(s.khung).indexOf('chỉ Kế toán duyệt') >= 0);
+    } finally { GS_DUYET = 1; }
+  });
+
+  await ca('v1257 Giá hợp đồng sỉ: Kế toán thấy đề xuất và giá vốn, Trả lại điền sẵn lý do sửa được; tải hỏng vẫn duyệt được; Sales không gọi, không thấy; trả lời muộn không vẽ vào màn mới', async function () {
+    GS_DUYET = 1;
+    function mo(vai) { var x = dungMoi([vai]); vm.runInNewContext('GHD.tt = "Chờ Kế toán duyệt"; GHD.khach = ""; GHD.ky = ""; GHD.tim = "";', x.g); return x; }
+    var m = mo('Accounts User');
+    await m.g.scrGiaHdCho(); await tick(); await tick();
+    var o = q(m.khung, '[data-ghddg="GHD-1"]');
+    dung('có đề xuất', chu(o).indexOf('Cần xem') >= 0 && chu(o).indexOf('Giá vốn') >= 0 && chu(o).indexOf('40,5%') >= 0);
+    dung('phần dài thu gọn, nằm dưới nút Duyệt (điều 17)', chu(o).indexOf('Từ 31.500') < 0 && q(m.khung, '[data-ghdct="GHD-1"]').innerHTML.indexOf('<details') === 0 &&
+      chu(q(m.khung, '[data-ghdct="GHD-1"]')).indexOf('Từ 31.500') >= 0 && m.khung.innerHTML.indexOf('data-ghdct') > m.khung.innerHTML.indexOf('data-ghdok'));
+    bam(q(m.khung, '[data-ghdtra="GHD-1"]')); await tick();
+    dung('lý do điền sẵn', q(sheet(m), 'textarea').innerHTML.indexOf('thương lượng lại từ 31.500') >= 0);
+    LOI['vagabond.gia_si.danh_gia_cho'] = 'Máy chủ bận';
+    try {
+      var l = mo('Accounts User');
+      await l.g.scrGiaHdCho(); await tick(); await tick();
+      dung('nói rõ chưa so được, nút Duyệt còn', chu(q(l.khung, '[data-ghddg="GHD-1"]')).indexOf('Chưa so được giá vốn') >= 0 && !!q(l.khung, '[data-ghdok="GHD-1"]'));
+    } finally { delete LOI['vagabond.gia_si.danh_gia_cho']; }
+    DG_CHO = [];
+    try {
+      var c = mo('Accounts User');
+      await c.g.scrGiaHdCho(); await tick();
+      dung('đang so, đã duyệt được', chu(q(c.khung, '[data-ghddg="GHD-1"]')).indexOf('Đang so') >= 0 && !!q(c.khung, '[data-ghdok="GHD-1"]'));
+      await c.g.scrGiaHdCho(); await tick();
+      DG_CHO[0](DG_KQ); await tick(); await tick();
+      dung('lời đáp của lượt cũ không vẽ vào thẻ của lượt mới', chu(q(c.khung, '[data-ghddg="GHD-1"]')).indexOf('Đang so') >= 0);
+      DG_CHO[1](DG_KQ); await tick(); await tick();
+      dung('lời đáp của lượt mới vẽ', chu(q(c.khung, '[data-ghddg="GHD-1"]')).indexOf('Cần xem') >= 0);
+    } finally { DG_CHO = null; }
+    GS_DUYET = 0;
+    try {
+      var s = mo('Sales User');
+      await s.g.scrGiaHdCho(); await tick(); await tick();
+      bang('Sales không gọi giá vốn', goiGs(s, 'danh_gia_cho').length, 0);
+      dung('Sales không thấy khối', !q(s.khung, '[data-ghddg]'));
+      var g = mo('Giám đốc');
+      await g.g.scrGiaHdCho(); await tick(); await tick();
+      dung('giám đốc xem được đề xuất, không có nút duyệt', !!q(g.khung, '[data-ghddg]') && !q(g.khung, '[data-ghdok]'));
     } finally { GS_DUYET = 1; }
   });
 
