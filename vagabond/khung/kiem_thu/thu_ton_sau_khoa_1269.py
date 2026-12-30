@@ -51,6 +51,11 @@ def _nho_nhat():
 
 @ca("v1269 đường ghi sổ hoá đơn: tồn ảnh chụp đủ mà Bin đã hết thì ghi sổ không trừ kho, chờ trừ bù")
 def _xet_ton():
+	for so, con in (((1, 5, 5), "còn 1"), ((9, 9, 2), "còn 2")):
+		_xet_mot(so, con)
+
+
+def _xet_mot(so, con):
 	bo, chia = [], []
 	doc = D(update_stock=1, posting_date="2027-01-02", posting_time="10:00:00", packed_items=[],
 		items=[D(item_code="M", warehouse=KHO, stock_qty=4)])
@@ -58,9 +63,9 @@ def _xet_ton():
 	with patch.object(hk.frappe, "get_cached_value", lambda *a: 1, create=True), \
 			patch.object(hang_tang_kho, "chia_lo_xuat", lambda *a: chia.append(a)), \
 			patch.object(hk, "_bo_tru_kho", lambda d, ly_do: bo.append(ly_do)):
-		_chay(lambda: hk.xet_ton(doc), 1, 5, 5)
+		_chay(lambda: hk.xet_ton(doc), *so)
 	la("không chia lô", chia, [])
-	dung("lý do nêu còn 1", len(bo) == 1 and "còn 1" in bo[0])
+	dung("lý do nêu " + con, len(bo) == 1 and con in bo[0])
 
 
 @ca("v1269 hai lượt trừ bù cùng một hoá đơn: lượt chờ khoá thấy lượt kia đã trừ thì dừng, không lập phiếu thứ hai")
@@ -84,5 +89,6 @@ def _hai_luot():
 		dung(ten + ": báo lượt khác", "lượt khác" in r["bo_qua"])
 	h, r = chay()
 	la("không ai chen vào thì trừ bình thường", h.phieu, [("PXD-1", {A: 4.0})])
-	h, r = chay(vgb_tru_bu=None)
-	la("NULL và rỗng là một", len(h.phieu), 1)
+	dung("trừ bù đọc tồn có khoá", h.ton_khoa is True)
+	for a, b in ((None, ""), ("", None), (0, None)):
+		dung("NULL, rỗng, 0 là một", not tb.luot_khac_vua_tru({"vgb_tru_bu": a}, {"vgb_tru_bu": b}))

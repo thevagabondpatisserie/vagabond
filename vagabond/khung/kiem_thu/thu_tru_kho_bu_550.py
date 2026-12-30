@@ -159,7 +159,7 @@ class Hop:
 				patch.object(tb, "_kho_diem_ban", lambda si: KHO), \
 				patch.object(tb, "can_cua", lambda si, kho: dict(self.can)), \
 				patch.object(tb, "da_tru_cua", lambda ten: dict(self.da)), \
-				patch.object(tb, "_ton", lambda cap, khoa=False: {k: self.ton.get(k, 0) for k in cap}), \
+				patch.object(tb, "_ton", lambda cap, khoa=False: setattr(self, "ton_khoa", khoa) or {k: self.ton.get(k, 0) for k in cap}), \
 				patch.object(tb, "_lap_phieu", self.lap_phieu), \
 				patch("vagabond.moc_dem.dem_sau", lambda cap, luc: {k: v for k, v in self.dem.items() if k in cap}), \
 				patch.object(tb, "_cho_luot_dem", lambda luc: getattr(self, "cho", False)), \
