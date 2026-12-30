@@ -1468,18 +1468,17 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, t
 **Màn có gì**
 | Phần | Đọc thế nào |
 |---|---|
-| Bốn ô số | Bánh mùa còn, có thể thừa, đơn hôm nay, khách chờ quá 2 giờ. Chấm đỏ là cần xử, xanh là ổn. Dấu ? là chưa đọc được |
-| Cần anh quyết | Chỉ hiện khi có việc giám đốc phải chọn |
-| Bánh mùa | Mỗi món một thanh: xanh đậm đã bán, xanh nhạt còn và bán kịp, đỏ có thể thừa, sọc xám là số chưa chắc. Món cần xử đứng đầu |
-| Việc của Sales | Bốn cột: Chờ giao, Đã giao, Đang làm, Xong hôm nay. Thẻ tự sang cột khi người nhận bấm trên việc đó, không kéo tay |
+| Bốn ô số | Chấm đỏ là cần xử, dấu ? là chưa đọc được |
+| Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
+| Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
 
-Thanh tính theo tỉ lệ của từng món, nên thanh dài ngang nhau không có nghĩa là số lượng bằng nhau: đọc số ở cuối dòng. 21 giờ hệ thống gửi một thông báo tóm tắt.
+Thanh tính theo tỉ lệ của từng món, số lượng đọc ở cuối dòng. 21 giờ hệ thống gửi một thông báo tóm tắt.
 
 **Ba chế độ**
 | Nút | Máy làm gì |
 |---|---|
 | [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao ai, chưa nhắn ai. Mới lên là chế độ này |
-| [[Tự giao]] | Giao cho Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc một lần, thêm 1 giờ thì chuyển quản lý Sales |
+| [[Tự giao]] | Giao Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc, thêm 1 giờ thì chuyển quản lý Sales |
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
