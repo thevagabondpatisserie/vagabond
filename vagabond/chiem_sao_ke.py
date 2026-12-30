@@ -170,6 +170,16 @@ def phan_ro(g):
 	return float(g["ro"] or 0), list(g.get("gd_ro") or []), int(g.get("nhieu_ma") or 0)
 
 
+def tien_ro_da_nhan(dong, ma_tham_chieu):
+	"""Trong các dòng sao kê một bill đang nhận, bao nhiêu tiền chắc chắn của bill đó. THUẦN.
+
+	dong: [{"mo_ta", "tien", "so_tc"}]. Dòng ghi hơn một mã không tính, trừ khi người đã gắn tay đúng số tham
+	chiếu ngân hàng của dòng đó vào bill: gắn tay là đã đối soát (luật 29/12/2026)."""
+	ma = re.sub(r"\s+", "", str(ma_tham_chieu or "")).upper()
+	return sum(float(g.get("tien") or 0) for g in dong or []
+		if not ghi_nhieu_ma(g.get("mo_ta")) or (ma and re.sub(r"\s+", "", str(g.get("so_tc") or "")).upper() == ma))
+
+
 def tien_so_don(theo_don, r, nhieu_ma):
 	"""Tiền dò theo ô số đơn của một bill. Bill quầy mang chính mã bill ở ô đó, nên đường này đọc lại đúng những
 	dòng đường mã bill đã đọc. v1197: khoản tiền ghi hai mã thì bỏ, không để nó báo đủ thay (issue #1202). THUẦN."""

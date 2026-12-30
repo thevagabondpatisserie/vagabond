@@ -87,9 +87,9 @@ def _dung_yen():
 	la("tiền về đủ thì chuyển", (ket["keo"], len(xep)), ([du.name], 1))
 
 
-def _sao_ke(ba, ref, tien):
+def _sao_ke(ba, ref, tien, mo_ta="tien kiem 1229"):
 	gd = frappe.get_doc({"doctype": "Bank Transaction", "date": QUA, "bank_account": ba, "deposit": flt(tien), "withdrawal": 0,
-		"currency": "VND", "description": "tien kiem 1229", "reference_number": ref, "transaction_id": ref})
+		"currency": "VND", "description": mo_ta, "reference_number": ref, "transaction_id": ref})
 	gd.insert(ignore_permissions=True)
 	_DA_TAO.append((gd.doctype, gd.name))
 	return gd.name
@@ -119,6 +119,22 @@ def _cua_che():
 	dung("sai ngân hàng: chỉ cách sửa", "đổi phương thức" in cau.get(sai.name, ""))
 	dung("trùng khoản tiền: nêu khoản và bill đang giữ", gd in cau.get(max(dau.name, sau.name), "") and giu in cau.get(max(dau.name, sau.name), ""))
 	dung("thiếu số dư: có lý do", "trả trước" in cau.get(het.name, ""))
+
+
+@ca("Codex #1256 vòng 2 bench: khoản chuyển ghi hai mã bill thì không bill nào tự đổi ngày; gắn tay số ngân hàng thì đi")
+def _hai_ma():
+	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(cong_ty())).name
+	ma_a, ma_b = ("TCV" + "".join("ACDEFGHJKLMNPQRSTUVWXY3456789"[ord(c) % 29] for c in frappe.generate_hash(length=5)) for _ in range(2))
+	dung("hai mã riêng, chưa bill thật nào dùng", ma_a != ma_b and not frappe.db.exists("Sales Invoice", {"vgb_ma_tham_chieu": ["in", [ma_a, ma_b]]}))
+	a, b = _bill(pt="Chuyển khoản", ma=ma_a), _bill(pt="Chuyển khoản", ma=ma_b)
+	ref = "FTKT1229" + frappe.generate_hash(length=8).upper()
+	gd = _sao_ke(ba, ref, a.grand_total, "QR %s %s" % (ma_a, ma_b))
+	la("cửa ghi sổ vẫn thấy đủ tiền", (flt(ban_hang._sepay_cho_bill(a).get("nhan")), ban_hang._sepay_cho_bill(a).get("gd")), (flt(a.grand_total), [gd]))
+	la("không chuyển bill nào", _chay([a, b]), (None, []))
+	la("ngày giữ nguyên", {str(frappe.db.get_value("Sales Invoice", d.name, "posting_date")) for d in (a, b)}, {str(QUA)})
+	dung("tin tối nói rõ", "nhiều mã" in ban_hang._loi_ghi_so_gan_nhat([a.name]).get(a.name, ""))
+	frappe.db.set_value("Sales Invoice", a.name, "vgb_ma_tham_chieu", ref)
+	la("đã đối chiếu, gắn số ngân hàng thì chuyển đúng bill đó", _chay([a, b])[0]["keo"], [a.name])
 
 
 @ca("v1229 bench: đơn nháp quá 14 ngày được đếm đúng khoảng, đơn mới, tạm tính và đơn ngoài ca không lẫn vào")

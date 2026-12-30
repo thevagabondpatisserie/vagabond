@@ -25,7 +25,7 @@ def _nem(cau, *a, **k):
 	raise ValueError(cau)
 
 
-def _cua(kho, nhan=None, can=None, sai_nh=(), chiem=(), het_so_du=(), lech=()):
+def _cua(kho, nhan=None, can=None, sai_nh=(), chiem=(), het_so_du=(), lech=(), sao_ke=None):
 	"""Bảng tên hàm để chạy THẬT _soat_bill_quay_cu, _hoi_cua_ghi_so, _chuan_bi_ghi_so, _duoc_tu_keo. Chỉ giả biên:
 	sao kê (nhan: {bill: tiền, hoặc (tiền, [dòng]), hoặc lỗi}), ngân hàng sai, dòng đã có chủ, số dư, dòng tiền lệch."""
 	nhan, kho = nhan or {}, {r.name: r for r in kho}
@@ -43,6 +43,11 @@ def _cua(kho, nhan=None, can=None, sai_nh=(), chiem=(), het_so_du=(), lech=()):
 			_nem("giao dịch đã gạch cho bill khác")
 		si.vgb_gd_sepay = "\n".join(gd)
 
+	def doc_sao_ke(dt, filters=None, **kw):
+		la("đọc đúng bảng", dt, "Bank Transaction")
+		mac = {"deposit": 100000, "withdrawal": 0, "description": "QR TCVAAAAA", "reference_number": "FT0"}
+		return [D(mac | (sao_ke or {}).get(t, {})) for t in filters["name"][1]]
+
 	def lay(dt, ten):
 		r = D(kho[ten])
 		r.setdefault("items", [])
@@ -59,7 +64,7 @@ def _cua(kho, nhan=None, can=None, sai_nh=(), chiem=(), het_so_du=(), lech=()):
 		return m or ""
 	import traceback
 	g = _g()
-	g.update(frappe=NS(get_traceback=traceback.format_exc, throw=_nem, get_doc=lay, local=NS(message_log=["x"]),
+	g.update(frappe=NS(get_traceback=traceback.format_exc, throw=_nem, get_doc=lay, get_all=doc_sao_ke, local=NS(message_log=["x"]),
 			db=NS(savepoint=lambda t: None, rollback=lui)),
 		flt=lambda x: float(x or 0), pt_ck=pt_ck, chiem_sao_ke=chiem_sao_ke, giau_khoa=lambda x: x, KHACH_LE="LE", XHD_MAC_DINH="Khách lẻ",
 		_nan_pt_theo_nguon=lambda si: si.vgb_pt_thanh_toan if si.vgb_pt_thanh_toan != "Ví giả" else _nem("sai nguồn"),
@@ -125,6 +130,26 @@ def _cua_che():
 		dung(nhan + ": dòng cuối là câu cho người đọc", cau in vet.loi[0][1].strip().splitlines()[-1])
 	keo, vet = _soat([_bill("CHO", pt="Chuyển khoản", ly_do="chua_ve_tien")])
 	la("bill màn đã nói chưa về tiền thì không ghi thêm lỗi", (keo, vet.loi), ([], []))
+
+
+@ca("Codex #1256 vòng 2: khoản chuyển ghi hai mã thì máy không tự chuyển bill, trừ khi đã gắn tay số ngân hàng hay còn đủ tiền rõ")
+def _hai_ma():
+	hai = {"description": "QR TCVAAAAA TCVCCCCC", "reference_number": "FT 9A"}
+	don = {"description": "QR TCVAAAAA VGB2612E0001"}
+	for nhan, ma, gd, sao_ke, mong in (
+		("hai mã bill", "TCVAAAAA", ["G1"], {"G1": hai}, False),
+		("mã bill và mã đơn đặt trước", "TCVAAAAA", ["G1"], {"G1": don}, False),
+		("một mã lặp hai lần", "TCVAAAAA", ["G1"], {"G1": {"description": "QR TCVAAAAA TCVAAAAA"}}, True),
+		("đã gắn tay số ngân hàng", "FT9A", ["G1"], {"G1": hai}, True),
+		("gắn tay số của khoản khác", "FT9B", ["G1"], {"G1": hai}, False),
+		("chưa có mã, số ngân hàng trống", "", ["G1"], {"G1": hai | {"reference_number": ""}}, False),
+		("phần rõ còn thiếu", "TCVAAAAA", ["G1", "G2"], {"G1": {"deposit": 40000}, "G2": hai | {"deposit": 60000}}, False),
+		("phần rõ đã đủ", "TCVAAAAA", ["G1", "G2"], {"G2": hai}, True),
+		("phần rõ bị hoàn ra", "TCVAAAAA", ["G1"], {"G1": {"withdrawal": 5000}}, False),
+	):
+		keo, vet = _soat([_bill("HAI", pt="Chuyển khoản", vgb_ma_tham_chieu=ma)], {"HAI": (100000, gd)}, sao_ke=sao_ke)
+		la(nhan, keo, ["HAI"] if mong else [])
+		la(nhan + ": có lý do khi đứng yên", [t for t, _ in vet.loi], [] if mong else ["ban_hang tu ghi so: HAI"])
 
 
 @ca("v1229 hai bill cùng nhận một khoản tiền: chỉ bill đầu được chuyển, bill sau có lý do")
