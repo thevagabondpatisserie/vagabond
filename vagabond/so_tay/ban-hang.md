@@ -3999,6 +3999,32 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Tin Xác nhận đơn tự kèm link thanh toán khi đơn trả chuyển khoản. Có lời chúc thì tin ghi lại lời chúc để khách soát chính tả. Đơn Tạm thì chưa gửi.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
 
+## Madeleine: nhắn lại khách hỏi dở
+Từ khoá: nhắn lại khách, bám đuôi, khách im, khách chưa chốt, nên nhắn lại, chưa thanh toán, như Botcake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales | Madeleine, bánh răng, mục Nhắn lại khách hỏi dở | công tắc, [[Sửa chữ]], [[Lưu cài đặt]] |
+| Sales | Madeleine, chip lọc Nên nhắn lại | [[Gửi]], [[Sửa]], [[Bỏ]] |
+
+**Trước đây**: khách hỏi rồi im thì Sales phải tự nhớ để nhắn lại.
+**Từ nay**: khách im 3 giờ thì hệ thống soạn sẵn một câu theo đúng chỗ khách dừng. Sales xem rồi bấm Gửi, hệ thống không tự gửi.
+
+**Quản lý Sales bật** (mặc định tắt)
+1. Bật Gợi ý cho Sales trước, vì năm trong bảy nhóm cần đọc tin khách.
+2. Bật Hệ thống soạn, Sales bấm gửi, rồi bật từng nhóm. Bấm [[Lưu cài đặt]].
+3. Dưới mỗi nhóm có số 7 ngày: đã gửi, khách nhắn lại, có đơn.
+
+**Sales làm mỗi ngày**
+1. Lọc chip Nên nhắn lại, hoặc xem Cần làm hôm nay.
+2. Đọc câu soạn: đúng thì [[Gửi]], cần đổi thì [[Sửa]], không nên nhắn thì [[Bỏ]] (khách đó không bị nhắc nữa cho tới khi nhắn lại).
+3. Hội thoại có dòng nội bộ "Khách đang chờ" là tiệm còn nợ câu trả lời, khách công ty, bánh đã hết hoặc khách đã đủ thông tin mà chưa có đơn: Sales tự xử lý.
+
+**Lưu ý**
+- Mỗi khách tối đa hai tin trong 7 ngày, chỉ từ 8 giờ tới 21 giờ và trong giờ kênh cho nhắn.
+- Khách trả lời, đã mua, đã trả tiền, khiếu nại, nói thôi, nói đã đặt nơi khác hoặc nhắc dị ứng thì không soạn, câu đang chờ tự bỏ.
+- Không áp cho Zalo riêng, nhóm chat và chat Facebook, Instagram của Sonneto.
+
 ## Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
 Từ khoá: chat tư vấn khách, link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới
 
