@@ -11,7 +11,6 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-
 ## v1247
 - Đếm một món bánh trên bảng Kiểm bánh
 - Đếm bánh cuối ngày ở quầy và tủ Sales
@@ -19,6 +18,26 @@ Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó đ
 Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong; bấm đổi ngày, đổi quầy hay nút khác ngay sau khi gõ thì số vẫn vào đúng chỗ. | Đếm bánh cuối ngày ở quầy và tủ Sales
 Sửa: Trang Kiểm bánh và trang Bán thành phẩm bánh ổ theo giao diện mới của app: số Còn to kèm phép tính, nút Đếm bánh ở đầu, lọc nhóm và trạng thái bấm mới sổ. Cách tính giữ nguyên. | Đếm một món bánh trên bảng Kiểm bánh
 Việc Sales / Quầy: Đếm lẻ một món thì bấm ô Kiểm tay của món đó. Đếm cả tủ thì bấm Đếm bánh như cũ. | Đếm một món bánh trên bảng Kiểm bánh
+
+## v1246
+- Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+- Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Mới: Mở phiếu hoàn tiền Chờ chi là thấy ngay Nên chi hay Cần xem, kèm đoạn chat khách xin hoàn. Hệ thống tự tìm chat, không chặn ai, Kế toán vẫn là người quyết. | Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Sửa: Khách quẹt thẻ hoặc trả tiền mặt dư thì nút Chuyển lại tiền dư đã thấy phần dư, không còn báo đã nhận 0 đ. | Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Việc Kế toán: Mở phiếu Chờ chi, đọc khung soát đầu phiếu. Báo chọn nhầm nút thì từ chối để Sales lập lại, đừng chi. | Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Việc Sales / Quầy: Khách trả dư mà vẫn nhận đủ bánh thì bấm Chuyển lại tiền dư, không bấm Hoàn tiền. | Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+
+## v1245
+- Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+Mới: Bấm Ghi nhận các dòng đã khớp thì hệ thống ghi từng hồ sơ và hiện đang tới hồ sơ thứ mấy. Lỡ mất mạng giữa chừng thì bấm lại để làm tiếp, không ghi lần hai. | Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+
+## v1244
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Tin hỏi khách trước khi giao gửi trong ngày giao, trước khung giờ của từng đơn 1 tiếng rưỡi, sớm nhất 6h45. Không hỏi từ hôm trước nữa. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1243
+- Góc tĩnh: đổi tiếng gõ mõ
+Mới: Màn Gõ mõ có nút Đổi tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Piano Satie. Điện thoại nhớ tiếng đã chọn. | Góc tĩnh: đổi tiếng gõ mõ
 
 ## v1242
 - Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)

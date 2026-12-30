@@ -369,6 +369,10 @@ html.ui-b .sdd-hai{margin:0}
 .tst{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#23262f;color:#fff;padding:13px 20px;border-radius:12px;font-size:14.5px;z-index:200;max-width:88%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:pre-line}
 .ld{position:fixed;inset:0;background:rgba(238,240,245,.75);z-index:150;display:flex;align-items:center;justify-content:center}
 .ld i{width:38px;height:38px;border:3.5px solid #cdd5e6;border-top-color:#0FB5CE;border-radius:50%;animation:sp .8s linear infinite;display:block}
+.ld .ldt{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(320px,calc(100vw - 48px));box-sizing:border-box;padding:22px 20px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(20,30,60,.18);text-align:center;color:#20242e}
+.ld .ldt b{font-size:17px;line-height:1.4}
+.ld .ldt span{font-size:14px;line-height:1.5;color:#4b5563}
+.ld .ldt progress{width:100%;height:8px;accent-color:#0f766e}
 .li .im{width:46px;height:46px;flex:0 0 46px;border-radius:11px;object-fit:cover;background:#E4F9FD}
 
 /* ---------- O tick tron cho cac man co chon nhieu dong ----------
@@ -1095,6 +1099,13 @@ var loadEl = null;
 function busy(on) {
   if (on) { if (!loadEl) { loadEl = document.createElement('div'); loadEl.className = 'ld'; loadEl.innerHTML = '<i></i>'; document.body.appendChild(loadEl); } }
   else if (loadEl) { loadEl.remove(); loadEl = null; }
+}
+/* v1244: việc dài gồm nhiều lượt gọi máy chủ thì nói rõ đang tới đâu, không chỉ quay vòng.
+   xong: số lượt ĐÃ xong. Tắt bằng busy(false) như mọi lần. */
+function busyTienDo(chu, xong, tong, phu) {
+  busy(true);
+  loadEl.innerHTML = '<div class="ldt" role="status" aria-live="polite"><i></i><b>' + h(chu) + '</b>' +
+    '<progress max="' + tong + '" value="' + xong + '"></progress>' + (phu ? '<span>' + h(phu) + '</span>' : '') + '</div>';
 }
 function toast(msg, ms) {
   var t = document.createElement('div'); t.className = 'tst'; t.textContent = msg; document.body.appendChild(t);

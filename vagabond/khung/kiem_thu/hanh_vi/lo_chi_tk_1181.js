@@ -46,6 +46,7 @@ async function mo(duong, tim, dinh) {
     if (m === 'frappe.auth.get_logged_user') return Promise.resolve(traLoi(200, { message: 'gd@vagabond.invalid' }));
     if (m === 'frappe.client.get_list') return Promise.resolve(traLoi(200, { message: [] }));
     if (m === 'upload_file') return Promise.resolve(traLoi(200, { message: { name: 'TEP-GIA', file_name: 'unc.jpg', file_url: '/private/files/unc.jpg' } }));
+    if (typeof dinh[m] === 'function') return dinh[m](o && o.body, traLoi);
     if (dinh[m]) return Promise.resolve(traLoi(200, { message: dinh[m] }));
     if (m === 'vagabond.ra_app.ds') return Promise.resolve(traLoi(200, { message: { rows: [], tong: 0, moi_luot: 5 } }));
     return Promise.resolve(traLoi(200, { message: {} }));
@@ -59,6 +60,7 @@ process.on('unhandledRejection', () => {});
 let dat = 0, hong = 0;
 async function ca(ten, f) { try { await f(); dat++; console.log('  DAT   ' + ten); } catch (e) { hong++; console.log('  HONG  ' + ten + '\n   ' + String(e.stack).split('\n').slice(0, 6).join('\n   ')); } }
 
+let m2 = null;
 const GHI = 'vagabond.lo_chi.ghi_nhan_khop', TAO = 'vagabond.lo_chi.tao', UV = 'vagabond.lo_chi.ung_vien';
 const dong = (ma, tien, doi, sau) => ({ ho_so: ma, ten_ncc: 'NCC gia', so_tien: tien, stk4: '0001', ket_qua: 'Dat', nhan_kq: 'Đạt', ly_do: [], nhac: [], sau_chi: sau || 'khop', nhan_sau_chi: 'Đã khớp',
   tk_doi: doi ? { sang: 'TK-THAUCHI', tu_nhan: 'MB ···1111', sang_nhan: 'MB ···2222' } : null });
@@ -77,7 +79,7 @@ const LO = { ma: 'LC-GIA', ban: 1, trang_thai: 'Da xuat', nhan_tt: 'Đã xuất'
   await ca('hop xac nhan neu so ho so, tong tien, hai tai khoan; gui dung ho so vua xem', async () => {
     const m = await bam(LO, true);
     assert.ok(/2 hồ sơ \(5\.000\.000 đ\) đi từ MB ···2222, hồ sơ đang khai MB ···1111: APP-1, APP-3\./.test(m.g.__hoi), m.g.__hoi);
-    assert.equal(m.dem(GHI), 1);
+    assert.equal(m.dem(GHI), 4);
     const t = decodeURIComponent(than(m).replace(/\+/g, ' ')).replace(/\\"/g, '"');
     assert.ok(t.includes('{"APP-1":"TK-THAUCHI","APP-3":"TK-THAUCHI"}'), t);
     assert.ok(!t.includes('APP-4') && !t.includes('APP-2'), t);
@@ -86,6 +88,44 @@ const LO = { ma: 'LC-GIA', ban: 1, trang_thai: 'Da xuat', nhan_tt: 'Đã xuất'
   await ca('tai khoan da dung: hop xac nhan nhu cu, khong gui doi gi', async () => {
     const m = await bam(Object.assign({}, LO, { dong: [LO.dong[1]] }), true);
     assert.ok(/^Máy ghi nhận/.test(m.g.__hoi), m.g.__hoi); assert.ok(!/THAUCHI/.test(than(m)));
+  });
+  /* v1244: ghi từng hồ sơ, hiện tiến độ. */
+  const chon = b => { const x = JSON.parse(new URLSearchParams(b).get('ho_so') || 'null'); return x; };
+  const doc = b => { try { const o = JSON.parse(b); return JSON.parse(o.ho_so); } catch (e) { return chon(b); } };
+  const L5 = Object.assign({}, LO, { dong: [dong('APP-1', 1, 0), dong('APP-2', 2, 0, 'cho_gd'), dong('APP-3', 3, 0), dong('APP-4', 4, 0, 'ghi'), dong('APP-5', 5, 0)] });
+  const tung = async (dap, them) => {
+    const nk = [], m = await mo('/bep', '', { [GHI]: (b, tra) => { const ds = doc(b); nk.push([ds, m.chay("(loadEl && loadEl.innerHTML) || ''")]); return dap(ds, tra, nk.length); } });
+    m.g.__lo = L5; m.g.__n = []; m.nk = nk;
+    m.chay("hoiCo = function () { return Promise.resolve(true); }; lcBaoDs = function (a, b) { window.__n.push(b + '|' + a.join('\\n')); }; scrLoChiXem = function (x) { window.__n.push('ve:' + x); }; lcVeLo(window.__lo);");
+    m.chay("document.getElementById('lcGhi').onclick()"); if (them) them(m); await nghi();
+    return m;
+  };
+  const xong = (ds, tra) => Promise.resolve(tra(200, { message: { ket_qua: ds.map(x => ({ ho_so: x, ok: x === 'APP-2' ? 0 : 1, cau: 'cau ' + x })) } }));
+  await ca('v1244: tung ho so khop mot luot theo thu tu, con lai chung luot cuoi; tien do dung; ve lai mot lan', async () => {
+    const m = await tung(xong);
+    assert.deepEqual(m.nk.map(x => x[0]), [['APP-1'], ['APP-3'], ['APP-5'], ['APP-2', 'APP-4']]);
+    ['1/3', '2/3', '3/3'].forEach((x, i) => assert.ok(m.nk[i][1].includes('Đang ghi nhận hồ sơ ' + x) && m.nk[i][1].includes('value="' + i + '"') && m.nk[i][1].includes('max="4"'), m.nk[i][1]));
+    assert.ok(/Đang soát 2 hồ sơ còn lại/.test(m.nk[3][1]));
+    assert.equal(m.chay('loadEl'), null);
+    assert.deepEqual(m.g.__n.length, 2);
+    assert.equal(m.g.__n[0], 'Còn 1 dòng chưa xong|✕ APP-2: cau APP-2\n✓ APP-1: cau APP-1\n✓ APP-3: cau APP-3\n✓ APP-5: cau APP-5\n✓ APP-4: cau APP-4');
+    assert.equal(m.g.__n[1], 've:LC-GIA');
+  });
+  await ca('v1244: may chu hong o ho so thu hai: dung ngay, noi da ghi 1/3 va dung o dau, tat vong cho, doc lai lo', async () => {
+    const m = await tung((ds, tra, n) => n === 2 ? Promise.resolve(tra(500, { message: 'x' })) : xong(ds, tra));
+    assert.equal(m.nk.length, 2); assert.equal(m.chay('loadEl'), null);
+    assert.ok(/^Dừng giữa chừng\|/.test(m.g.__n[0]) && m.g.__n[0].includes('Dừng ở APP-3.') && m.g.__n[0].includes('Đã ghi nhận 1/3 hồ sơ') && m.g.__n[0].includes('✓ APP-1'), m.g.__n[0]);
+    assert.equal(m.g.__n[1], 've:LC-GIA');
+    m.chay("lcVeLo(window.__lo); document.getElementById('lcGhi').onclick()"); await nghi();
+    assert.equal(m.nk.length, 6, 'bam lai phai lam tiep');
+  });
+  await ca('v1244: bam hai lan lien: moi ho so chi gui mot luot', async () => {
+    const m = await tung(xong, m => m.chay("document.getElementById('lcGhi').onclick()"));
+    assert.equal(m.nk.length, 4);
+  });
+  await ca('v1244: roi man giua chung: van ghi het va bao ket qua, khong ve de man moi', async () => {
+    const m = await tung((ds, tra, n) => { if (n === 1) m2.g.__k.chay('VGB_SO_VE++'); return xong(ds, tra); }, x => { m2 = x; });
+    assert.equal(m.nk.length, 4); assert.equal(m.g.__n.length, 1);
   });
   const lap = async tra => {
     const m = await mo('/bep', '', { [TAO]: tra }), nhat = [];
