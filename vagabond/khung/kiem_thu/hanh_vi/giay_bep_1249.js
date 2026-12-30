@@ -53,6 +53,8 @@ async function nap(kq, zalo) {
   a.go(1, '6'); await a.bam('gy-ghi');
   la('gửi đúng món đã tích', a.goi[1][1].dong && JSON.parse(a.goi[1][1].dong), [{ o: 'sx', ma: 'BA1', so: 4, hong: 1, hien: 0, khoa: '', moc: '', phieu: [] }, { o: 'sx', ma: 'BA2', so: 6, hong: 0, hien: 0, khoa: '', moc: '', phieu: [] }]);
   la('ghi xong thì bảng tải lại, món bỏ qua có lý do', [a.xong, a.el('gy-ds').textContent.indexOf('đã cộng rồi') >= 0], [1, true]);
+  a = Object.assign(a, { huy: await nap({ dong: [mon({ hong: 1, huy: 1 })], la: [], du: 0, khac: 0 }) }); await a.huy.g.GIAY_BEP.chup([{}]); await nghi();
+  la('Huỷ đang có số thì không hứa ghi sang Huỷ', a.huy.el('gy-ds').textContent.indexOf('ghi sang Huỷ'), -1);
   await a.bam('gy-dong');
   la('đóng không hỏi khi đã ghi', [a.hoi, !!a.el('gy-lop')], [0, false]);
 

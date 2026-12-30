@@ -75,4 +75,7 @@ def _():
 		moi = _la(bep, lambda: G.doc(ngay, "[]"))["dong"][0]
 	la("mốc mới thì cộng", (_la(bep, lambda: G.ghi(ngay, json.dumps([dict(moi, so=4)])))["xong"], _btp(ma)), (1, 34))
 	la("Bếp làm 5 về 0, vỏ trả lại", (_la(sales, lambda: G.ghi(ngay, json.dumps([dict(sx, so=0, hong=0, hien=5)])))["xong"], dong()[0], _btp(ma)), (1, 0, 39))
+	# Ghi lại sau khi về 0: Huỷ giữ 1, không thành 2; bán được 4.
+	r = _la(sales, lambda: G.ghi(ngay, json.dumps([sx])))
+	la("ghi lần ba", (r["xong"], len(r["bo"]), dong(), frappe.db.get_value("Kiem Banh Dong", b.dong[0].name, "co_the_ban"), _btp(ma)), (1, 1, (5, 1), 4, 34))
 	la("không sinh dòng sổ cái, sổ kho", so(), truoc)

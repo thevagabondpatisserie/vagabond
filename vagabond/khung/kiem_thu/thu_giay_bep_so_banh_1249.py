@@ -189,6 +189,23 @@ def _dem_lai():
 	la("số 0 cho bánh chưa có dòng: không thêm dòng", (_ghi(nay, cua, [{"o": "sx", "ma": C, "so": 0, "hien": 0}])["xong"], len(nay.dong)), (0, 2))
 
 
+@ca("v1251 ghi 4 cộng 1 hỏng, sửa về 0, ghi lại: Huỷ không cộng hai lần; quầy đã huỷ sẵn 1 thì giữ nguyên và nói rõ")
+def _huy_mot_lan():
+	nay, cua = _kho()
+	d, s = nay.dong[0], {"o": "sx", "ma": A, "so": 4, "hong": 1, "hien": 0}
+	for x in (s, dict(s, so=0, hong=0, hien=5)):
+		_ghi(nay, cua, [x])
+	la("về 0", (d.sx, d.huy), (0, 1))
+	x = T.ghep({"to": [_lenh({"stt": 1, "ten": "Hoa Trà 12", "so": 4, "hong": 1})]}, BANH, [K1, K2], NAY, NAY)["dong"][0]
+	y = T.soat_sx(x, 0, 1)
+	la("xem lại: không tích sẵn, có nhắc", (y["chac"], len(y["nhac"]), y["huy"]), (0, 1, 1))
+	r = _ghi(nay, cua, [s])
+	la("ghi lại: Huỷ vẫn 1, bán được 4", (r["xong"], len(r["bo"]), d.sx, d.huy, d.co_the_ban), (1, 1, 5, 1, 4))
+	nay.dong[1].huy, nay.dong[1].sx = 1, 0
+	r = _ghi(nay, cua, [dict(s, ma=B)])
+	la("quầy đã huỷ 1: giữ nguyên, báo xem lại", (nay.dong[1].sx, nay.dong[1].huy, "chưa cộng 1 cái hỏng" in r["bo"][0]["chu"]), (5, 1, True))
+
+
 @ca("v1249 ghi: số vừa bị người khác đổi thì giữ; bánh chưa có dòng hôm nay thì tự thêm; thay số cũ không đụng Huỷ")
 def _tranh():
 	nay, cua = _kho()

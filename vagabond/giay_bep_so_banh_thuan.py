@@ -212,7 +212,10 @@ def soat_sx(x, dang, huy=0):
 		nhac.append("Bảng đang ghi %d. Tích là thay bằng %d" % (dang, moi))
 	if dang and huy < x["hong"]:
 		nhac.append("Giấy có %d cái hỏng, xem lại ô Huỷ" % x["hong"])
-	return dict(x, hien=dang, moi=moi, nhac=nhac, chac=0 if nhac else 1)
+	if not dang and huy and x["hong"]:
+		# Huỷ có thể là cái hỏng này đã ghi lần trước, có thể là bánh huỷ ở quầy. Không phân biệt được thì không cộng.
+		nhac.append("Ô Huỷ đang ghi %d. Ghi Bếp làm xong thì tự xem lại ô Huỷ, hệ thống không cộng thêm %d cái hỏng" % (huy, x["hong"]))
+	return dict(x, hien=dang, moi=moi, huy=huy, nhac=nhac, chac=0 if nhac else 1)
 
 
 def soat_btp(x, dang, dem_luc, da_cong, giong, nay):

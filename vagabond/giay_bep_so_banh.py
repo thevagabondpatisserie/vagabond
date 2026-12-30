@@ -220,7 +220,11 @@ def ghi(ngay=None, dong=None):
 			bo.append({"ma": x["ma"], "chu": "Có người vừa đổi thành %d, giữ số đó" % cint(d.get("sx"))})
 			continue
 		if x["hong"] and not x["hien"]:
-			d.set("huy", cint(d.get("huy")) + x["hong"])
+			# Huỷ đang có số thì có thể đã gồm cái hỏng này (ghi, sửa về 0, ghi lại): giữ nguyên, để người xem.
+			if cint(d.get("huy")):
+				bo.append({"ma": x["ma"], "chu": "Đã ghi Bếp làm. Ô Huỷ giữ %d, chưa cộng %d cái hỏng, xem lại ô Huỷ" % (cint(d.get("huy")), x["hong"])})
+			else:
+				d.set("huy", x["hong"])
 		d.set("sx", x["so"] + x["hong"])
 		doi += 1
 		da.append(x)

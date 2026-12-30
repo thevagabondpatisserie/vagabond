@@ -2646,7 +2646,7 @@ window.GIAY_BEP = (function () {
 	function chuSo(x) {
 		var n = so(x);
 		if (n === null) return "Gõ số cái";
-		return x.o === "sx" ? "Bếp làm " + x.hien + " → " + (n + x.hong) + (x.hong ? " (" + n + " bán được, " + x.hong + " hỏng" + (x.hien ? ")" : ", ghi sang Huỷ)") : "")
+		return x.o === "sx" ? "Bếp làm " + x.hien + " → " + (n + x.hong) + (x.hong ? " (" + n + " bán được, " + x.hong + " hỏng" + (x.hien || x.huy ? ")" : ", ghi sang Huỷ)") : "")
 			: "BTP sẵn " + Math.max(0, x.hien) + " cộng " + n;
 	}
 	function veDong(x, i) {

@@ -1793,6 +1793,7 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 - Bếp gửi lại Sổ lệnh cùng ngày thì tờ sau thay tờ trước, không cộng hai lần. Hai tờ ghi khác nhau thì món hiện chữ cam.
 - Phiếu cân mẻ chỉ hiện ở bảng hôm nay, lấy giấy hôm nay và hôm qua.
 - Cái hỏng trên Sổ lệnh vẫn tính là Bếp làm và tự sang ô Huỷ, vì đã dùng một vỏ BTP.
+- Ô Huỷ đang có số thì hệ thống không cộng thêm cái hỏng, chỉ ghi Bếp làm và nhắc. Xem lại ô Huỷ rồi sửa tay.
 - Bếp làm đã đúng mà ô Huỷ thiếu cái hỏng ghi trên giấy thì món hiện chữ cam, không tích được. Sửa ở ô Huỷ trên bảng.
 - Tên trên giấy khớp nhiều bánh, hoặc thiếu cỡ, thì hệ thống không tích sẵn. Ghi đủ tên và cỡ thì khỏi phải chọn lại.
 - Bếp vừa đếm lại tủ trong lúc đang xem thì phiếu đó không cộng nữa. Mở lại để xem số mới.
