@@ -96,6 +96,19 @@ def _nhieu_trang():
 	la("chỉ có tên", k(g(dong=[{"ma": "", "ten": "bánh 14", "so": 2}])), ["2"])
 	la("trang một nộp rồi, gửi lại ảnh trang một", k(g("TP000"), to=[dict(to[0], nop_luc=_luc(15)), to[1]]), [])
 	la("in lại cùng ngày nhận, ngày nhận khác, tờ trống", [(T.so_lenh_cu(trang[1], d, to) or {}).get("name") for d in (nhan, nhan + timedelta(days=1), None)], ["2", None, "2"])
+	# Phiếu thêm hai món đứng đầu rồi in lại: món 12, 13 trôi từ trang một sang trang hai.
+	them = [{"ma": "TPX%d" % i, "ten": "Bánh 0%s" % c, "can": 1, "bep": "Pastry"} for i, c in enumerate("ab")]
+	moi = T.trang_so_lenh([ds for _b, ds in chia_so_lenh(them + mon)], nhan)
+	dung("món 13 trôi trang", "TP013" in [m["ma"] for m in moi[1]["mon"]])
+	sau = [dict(t, mon=T.gop_mon(t["mon"], x["mon"])) for t, x in zip(to, moi)]
+	cu1 = g(*["TP%03d" % i for i in range(14)])
+	la("ảnh trang một bản in trước: trang hai VẪN thiếu", k(cu1, to=sau), ["1"])
+	la("trang một đã nộp, ảnh cũ so lại: trang hai VẪN thiếu", k(cu1, to=[dict(sau[0], nop_luc=_luc(15)), sau[1]]), [])
+	la("chỉ thấy món đã trôi thì không đoán", k(g("TP013"), to=sau), [])
+	la("trang hai bản mới", k(g("TP013", "TP014"), to=sau), ["2"])
+	la("không đọc được ngày nhận, hai ngày nhận cùng món thì không đoán", k(g("TP000", can_cho=None), to=to + [dict(to[0], name="3", ngay_nhan=nhan + timedelta(days=1))]), [])
+	muon = [dict(t, creation=_luc(19)) for t in to]
+	la("ảnh gửi trước lúc in", (k(g("TP014"), to=muon), T.khop([_g(ma_btp="BTPM00001")], _luc(18), [_to("a", creation=_luc(19))])), ([], []))
 	la("một bếp hai cách ghi", T.goc_bep("Bếp Pastry"), T.goc_bep("Pastry"))
 
 

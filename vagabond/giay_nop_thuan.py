@@ -48,6 +48,12 @@ def so_lenh_cu(x, ngay_nhan, dang):
 		and (not ngay_nhan or not t.get("ngay_nhan") or t["ngay_nhan"] == ngay_nhan)), None)
 
 
+def gop_mon(cu, moi):
+	"""Món của một trang qua mọi lần in. Giữ cả món của bản in trước: bếp có thể nộp tờ in trước khi phiếu đổi."""
+	co = {m["ma"] for m in cu}
+	return cu + [m for m in moi if m["ma"] not in co]
+
+
 def da_co(mon, dang):
 	"""Mọi món trên tờ sắp ghi đã nằm trên các tờ phải nộp của ngày đó: in lại hay in theo cách khác, không thêm tờ."""
 	co = {m["ma"] for t in dang for m in t["mon"]}
@@ -93,7 +99,8 @@ def khop(giay, luc, cac_to):
 		if g["loai"] == CAN_ME and _ma(g) and _ma(g) in da:
 			continue  # mục khác của tờ vừa tính, hay chụp trùng
 		bep = _chuan(g.get("bep"))
-		hop = lambda t: t["loai"] == g["loai"] and (not bep or _tu(bep) <= _tu(t["bep"]))  # noqa: E731
+		# Ảnh gửi trước lúc in thì không thể là tờ đó.
+		hop = lambda t: t["loai"] == g["loai"] and (not bep or _tu(bep) <= _tu(t["bep"])) and not (t.get("creation") and t["creation"] > luc)  # noqa: E731
 		if g["loai"] == SO_LENH:
 			ra += [t["name"] for t in _so_lenh(g, hom, [t for t in cac_to if hop(t)]) if not t.get("nop_luc") and not t.get("bo_luc") and t["name"] not in ra]
 			continue
@@ -115,8 +122,9 @@ def _mot(ds):
 
 
 def _so_lenh(g, hom, ds):
-	"""Các tờ Sổ lệnh có trên ảnh. Ngày đó chỉ một tờ thì là tờ đó. Nhiều tờ thì phải có món đã ghi số nằm trên tờ nào mới tính tờ đó:
-	máy đọc có thể gộp hai trang chụp liền nhau thành một, mà chụp một trang thì không được tính trang kia."""
+	"""Các tờ Sổ lệnh có trên ảnh. Ngày đó chỉ một tờ thì là tờ đó. Nhiều tờ thì phải có món đã ghi số CHỈ nằm trên tờ nào
+	mới tính tờ đó: máy đọc có thể gộp hai trang chụp liền nhau thành một, mà chụp một trang thì không được tính trang kia.
+	Món từng nằm trên hai trang vì phiếu đổi rồi in lại thì không chứng minh được trang nào."""
 	can = doc_ngay(g.get("can_cho"), hom)
 	d = doc_ngay(g.get("ngay"), hom) or hom
 	ds = [t for t in ds if (t.get("ngay_nhan") == can if can else t["ngay"] == d)]
@@ -124,7 +132,8 @@ def _so_lenh(g, hom, ds):
 		return ds
 	dong = [x for x in (g.get("dong") if isinstance(g.get("dong"), list) else []) if isinstance(x, dict)]
 	ma, ten = {str(x.get("ma") or "").strip().upper() for x in dong} - {""}, {_chuan(x.get("ten")) for x in dong if not x.get("ma")} - {""}
-	return [t for t in ds if any(str(m["ma"]).upper() in ma or _chuan(m["ten"]) in ten for m in t["mon"][1:])]
+	thay = [(t, {str(m["ma"]).upper() for m in t["mon"][1:]} & ma, {_chuan(m["ten"]) for m in t["mon"][1:]} & ten) for t in ds]
+	return [t for t, a, b in thay if a - set().union(*[x for u, x, _y in thay if u is not t]) or b - set().union(*[y for u, _x, y in thay if u is not t])]
 
 
 def _can_me(g, hom, ds):

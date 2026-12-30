@@ -16,7 +16,7 @@ from vagabond import cham_cong as cc, giay_nop_thuan as T
 
 DT, DT_TH, DT_GIAY = "Vagabond To Nop", "Vagabond Thuong Giay", "Vagabond Giay Bep"
 KHOA_TH = "vgb_thuong_giay"
-O_TO = ["name", "ngay", "ngay_nhan", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc"]
+O_TO = ["name", "ngay", "ngay_nhan", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc", "creation"]
 
 
 def _ten_bep(bp):
@@ -63,11 +63,11 @@ def ghi_in(cac, ngay_nhan=None):
 		for x in cac:
 			bep = T.ghep_bep(x.get("bep") or next((cua_mon.get(m["ma"]) for m in x["mon"]), ""), moi) or cua
 			if bep and x["loai"] == T.SO_LENH:
-				cu = T.so_lenh_cu(x, nhan, [t for t in dang if t.bep == bep and t.loai == T.SO_LENH and not t.bo_luc])
-				if not cu:
+				cu = T.so_lenh_cu(x, nhan, [t for t in dang if t.bep == bep and t.loai == T.SO_LENH])
+				if cu:
+					_in_lai_trang(cu.name, x, nhan)
+				else:
 					_them(ngay, nhan, bep, x)
-				elif len(x["mon"]) > 1 and not cu.nop_luc:  # in lại sau khi phiếu đổi: theo tờ mới nhất
-					frappe.db.set_value(DT, cu.name, {"ten": x["ten"], "mon": json.dumps(x["mon"], ensure_ascii=False), "ngay_nhan": nhan})
 				continue
 			if not bep or T.da_co(x["mon"], [t for t in dang if t.bep == bep and t.loai == x["loai"] and not t.bo_luc]):
 				continue
@@ -82,13 +82,24 @@ def ghi_in(cac, ngay_nhan=None):
 		frappe.log_error(frappe.get_traceback(), "giay_nop: chưa ghi được tờ vừa in")
 
 
+def _in_lai_trang(ten, x, nhan):
+	"""In lại một trang Sổ lệnh, kể cả trang đã nộp: ghi thêm món mới, không bỏ món của bản in trước."""
+	cu = json.loads(frappe.db.get_value(DT, ten, "mon", for_update=True) or "[]")
+	cap = {"bo_luc": None, "bo_boi": None, "bo_ly_do": None}  # tờ đã bỏ mà in lại là có làm
+	if len(x["mon"]) > 1:
+		cap.update(ten=x["ten"][:140], mon=json.dumps(T.gop_mon(cu, x["mon"]), ensure_ascii=False), ngay_nhan=nhan)
+	frappe.db.set_value(DT, ten, cap)
+
+
 def _them(ngay, nhan, bep, x):
 	# Sổ lệnh: khoá theo trang và ngày nhận, món trên trang có thể đổi khi in lại.
 	khoa = T.khoa_to(ngay, bep, x["loai"], [x["mon"][0]["ma"], str(nhan or "")] if x["loai"] == T.SO_LENH else [m["ma"] for m in x["mon"]])
 	cu = frappe.db.get_value(DT, {"khoa": khoa}, ["name", "bo_luc"], as_dict=True)
 	if cu:
-		if cu.bo_luc:  # tờ đã bỏ mà in lại là có làm
-			frappe.db.set_value(DT, cu.name, {"bo_luc": None, "bo_boi": None, "bo_ly_do": None, "ten": x["ten"][:140], "mon": json.dumps(x["mon"], ensure_ascii=False)})
+		if x["loai"] == T.SO_LENH:
+			_in_lai_trang(cu.name, x, nhan)
+		elif cu.bo_luc:  # tờ đã bỏ mà in lại là có làm
+			frappe.db.set_value(DT, cu.name, {"bo_luc": None, "bo_boi": None, "bo_ly_do": None})
 		return
 	try:
 		d = frappe.get_doc({"doctype": DT, "ngay": ngay, "ngay_nhan": nhan, "bep": bep, "loai": x["loai"], "ten": x["ten"][:140],
