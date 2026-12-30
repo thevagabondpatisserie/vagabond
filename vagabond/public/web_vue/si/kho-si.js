@@ -246,21 +246,24 @@ export function moLaiTrang() {
   dungHoi(); SI.lanHoi = 0;
   return hoiTrangThai();
 }
+/* Codex #1292: hai lượt hỏi chồng nhau thì chỉ lượt gửi sau cùng được ghi, phản hồi cũ về muộn bỏ. */
+let luotHoi = 0;
 export async function hoiTrangThai() {
   const k = SI.kq;
   if (!k) return;
+  const luot = ++luotHoi, cu = () => SI.kq !== k || luot !== luotHoi;
   SI.lanHoi += 1;
   try {
     const r = await MT.ghi('vagabond.banh_si.trang_thai_don', {ma: k.ma});
-    if (SI.kq !== k) return;
+    if (cu()) return;
     if (r && r.trang_thai) SI.trangThai = r.trang_thai;
     if (r) k.cu = lechSoTien(k, r) ? 1 : 0;
     if (k.cu) { /* số đang hiện đã cũ: màn ẩn mã QR và số tiền cho tới khi lấy được đơn mới */
       const moi = await MT.ghi('vagabond.banh_si.qr_don', {ma: k.ma});
-      if (SI.kq !== k) return;
+      if (cu()) return;
       if (moi && moi.ma === k.ma) { SI.kq = moi; SI.trangThai = moi.trang_thai; }
     }
-  } catch (e) { /* mạng chập chờn: hỏi lại lượt sau */ }
+  } catch (e) { if (cu()) return; /* mạng chập chờn: hỏi lại lượt sau */ }
   if ((SI.trangThai === 'cho_tt' || k.cu) && SI.lanHoi < LAN_HOI_TOI_DA) { dungHoi(); henHoi(); }
 }
 function henHoi() { SI.henHoi = MT.hen(hoiTrangThai, PHUT_HOI); }

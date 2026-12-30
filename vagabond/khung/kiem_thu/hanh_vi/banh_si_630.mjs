@@ -577,6 +577,24 @@ await ca('v1256 Codex #1292: Sales đổi phí khi quán đang mở màn kết q
   TRA[QR] = DON(150000, 69000, 'co_phi');
   mot(ve(), co('data-si-cap-nhat'), 'nút').props.onClick(); await cho(); await cho();
   la('lần sau được: hiện đúng số còn phải thu', so(), ['150.000 đ', '150.000 đ', 'co_phi']);
+  { /* Codex #1292 vòng 3: hai lượt hỏi chồng nhau, phản hồi của lượt trước về muộn không được cho hiện lại số cũ */
+    const tt = (tong) => ({trang_thai: 'cho_tt', con_lai: tong, tong, phi_tt: 'co_phi'}), doi = [];
+    TRA[TT] = () => new Promise((ok, hong) => doi.push({ok, hong}));
+    const l1 = moLaiTrang(), l2 = moLaiTrang(); await cho();
+    TRA[QR] = () => Promise.reject(new Error('mất mạng'));
+    doi[1].ok(tt(160000)); await l2;
+    la('lượt mới báo đổi: ẩn', an().slice(0, 3), [0, 0, 1]);
+    const soHen = hen().length;
+    doi[0].ok(tt(150000)); await l1;
+    la('lượt cũ về muộn: vẫn ẩn, không hẹn thêm', [an().slice(0, 3), hen().length], [[0, 0, 1], soHen]);
+    const l3 = moLaiTrang(), l4 = moLaiTrang(); await cho();
+    doi[3].ok(tt(160000)); await l4;
+    const soHen2 = hen().length;
+    doi[2].hong(new Error('mất mạng')); await l3;
+    la('lượt cũ hỏng muộn: không hẹn thêm', hen().length, soHen2);
+    TRA[TT] = tt(150000); await moLaiTrang();
+    la('lượt mới xác nhận về mức trước: hiện lại', so(), ['150.000 đ', '150.000 đ', 'co_phi']);
+  }
   TRA[TT] = {trang_thai: 'cho_giao', con_lai: 0, tong: 150000, phi_tt: 'co_phi'};
   await moLaiTrang();
   la('đã thu đủ', [SI.trangThai, tim(ve(), co('data-si-qr-tien')).length], ['cho_giao', 0]);
