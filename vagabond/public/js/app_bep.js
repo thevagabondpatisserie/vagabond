@@ -110272,10 +110272,12 @@ async function ccBam(e, boHoiWifi, y) {
     if ((kq.nut || {}).viec === 'ra' && kq.ca) ts.ca = kq.ca.ma;
     var r = await api('vagabond.cham_cong.cham', ts);
     toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap || r.them ? 6000 : 4000);
-    /* Cửa đóng hay mở hết rồi mới vẽ lại màn. Người dùng đã sang màn khác trong lúc đó thì không kéo về. */
-    if (!+r.lap && !+r.noi_tiep && await ccCuaChay(r.loai === 'Ra ca', kq.ho_ten, kq.bay_gio) && !document.querySelector('[data-cccham]')) return;
-    go(scrCc, true);
     if (r.loai === 'Vào ca' && !+r.lap && !+r.cho_tb && typeof qdMoiSauVao === 'function') setTimeout(function () { qdMoiSauVao().catch(function () { }); }, 2500);
+    /* Máy chủ đã ghi lượt chấm thì cửa mới chạy (thiết bị chờ duyệt, bấm lặp thì không). Chạy hết rồi mới vẽ lại màn;
+       người dùng đã sang màn khác trong lúc đó thì không kéo về. */
+    if (+r.ok && !+r.lap && !+r.noi_tiep && (r.loai === 'Vào ca' || r.loai === 'Ra ca') &&
+      await ccCuaChay(r.loai === 'Ra ca', kq.ho_ten, kq.bay_gio) && !document.querySelector('[data-cccham]')) return;
+    go(scrCc, true);
   } catch (er) { toast(errMsg(er), 6000); go(scrCc, true); }
   finally { ccDang = 0; }
 }

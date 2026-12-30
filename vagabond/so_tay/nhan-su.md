@@ -770,7 +770,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
-- Cửa đang mở là chưa vào ca, chấm xong thì cửa đóng. Ra ca xong thì cửa mở lại. Có 10 mẫu cửa, mỗi ngày hệ thống tự đổi một mẫu.
+- Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu cửa đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
