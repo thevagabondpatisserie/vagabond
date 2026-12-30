@@ -91,6 +91,9 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 				dat(v)
 		if cu[0] is None:
 			sys.modules.pop("vagabond.kenh_zalo", None)
+		if cu[1] is None and "kenh_zalo" in vagabond.__dict__:
+			# Trả gói về như chưa nạp, không thì ca sau `from vagabond import kenh_zalo` ra None.
+			del vagabond.kenh_zalo
 	return so
 
 

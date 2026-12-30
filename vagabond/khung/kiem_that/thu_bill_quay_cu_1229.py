@@ -83,3 +83,15 @@ def _dung_yen():
 	with patch.object(ban_hang, "_sepay_cho_bill", lambda r: {"nhan": flt(r.grand_total), "gd": []}):
 		ket, xep = _chay([du])
 	la("tiền về đủ thì chuyển", (ket["keo"], len(xep)), ([du.name], 1))
+
+
+@ca("v1229 bench: đơn nháp quá 14 ngày được đếm đúng khoảng, đơn mới, tạm tính và đơn ngoài ca không lẫn vào")
+def _qua_lau():
+	cu, moi, tam, ngoai = _bill(), _bill(), _bill(vgb_tam_tinh=1), _bill()
+	for t, lui in ((cu, 15), (moi, 14), (tam, 20), (ngoai, 20)):
+		frappe.db.set_value("Sales Invoice", t.name, "posting_date", add_days(NAY, -lui))
+	with singles_rieng("Vagabond Settings"), patch.object(ban_hang, "nowdate", lambda: NAY):
+		frappe.db.set_single_value("Vagabond Settings", "tu_ghi_so_quay", QUAY)
+		so = ban_hang._nhap_qua_lau([cu.name, moi.name, tam.name])
+	la("đúng một đơn, đúng tiền", (so[0], flt(so[1])), (1, flt(cu.grand_total)))
+	la("câu hỏi lỗi 24 giờ chạy được trên bảng thật", ban_hang._loi_ghi_so_gan_nhat([cu.name]), {})

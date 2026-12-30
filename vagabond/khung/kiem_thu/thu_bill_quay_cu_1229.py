@@ -150,3 +150,64 @@ def _nop_quy():
 	sales = [b("S", NAY, QUA, quay="")]
 	loc = {"vgb_quay": ["in", ["", None]]}
 	la("Sales theo ngày hoá đơn như màn Chốt ca", (_nop(loc, sales, QUA, QUA)[1], _nop(loc, sales, NAY, NAY)[1]), (0, 100000.0))
+
+
+@ca("v1229 tin 23:55 không chép lỗi cũ: chỉ đọc lỗi ghi sổ trong 24 giờ, lỗi đêm 21/12 không hiện lại ngày 29/12")
+def _loi_cu():
+	from datetime import datetime, timedelta
+
+	from vagabond import loi_gian
+	gio = datetime(2026, 12, 29, 23, 55)
+	kho = [("CU", datetime(2026, 12, 21, 23, 20), "ValidationError: Bánh giả chỉ còn 3 cái, thêm đợt hàng mới"),
+		("MOI", datetime(2026, 12, 29, 21, 35), "ValidationError: Kho đang khoá")]
+
+	def get_all(dt, filters=None, **kw):
+		phep, tu = filters.get("creation") or (">=", datetime.min)
+		la("phép so giờ", phep, ">=")
+		return [D(error="vet\nfrappe.exceptions." + e) for t, l, e in kho if filters["method"].endswith(" " + t) and l >= tu]
+	import re
+	g = dict(frappe=NS(get_all=get_all), loi_gian=loi_gian, re=re, giau_khoa=lambda x: x, now_datetime=lambda: gio,
+		add_to_date=lambda t, hours: t + timedelta(hours=hours))
+	la("chỉ lỗi mới", nap("_loi_ghi_so_gan_nhat", g)(["CU", "MOI"]), {"MOI": "Kho đang khoá"})
+
+
+@ca("v1229 đơn 0 đồng của Sales có lý do riêng, đơn có tiền hay chưa đọc được tiền vẫn là máy chưa nhận ra tiền")
+def _khong_dong():
+	from vagabond import hddt_bu
+	f = nap("_ly_do_treo", dict(ghi_so_dieu_kien=ghi_so_dieu_kien))
+	la("theo số tiền", [f(D(grand_total=t), {}) for t in (0, 0.0, 1000, None)],
+		["don_0_dong", "don_0_dong", "chua_thay_tien", "chua_thay_tien"])
+	la("đơn 0 đồng đã chọn Hàng tặng đi luồng tặng", f(D(grand_total=0, vgb_pt_thanh_toan="Hàng tặng"), {}), "tang_cho_duyet")
+	dung("nhịp rải bỏ qua như đơn chờ người khác", hddt_bu.rai_bo_qua("don_0_dong"))
+	la("máy không tự chuyển", _soat([_don("K", ly_do="don_0_dong")])[0], [])
+
+
+@ca("v1229 đơn nháp quá 14 ngày: thứ Hai mới nhắc, đếm đúng khoảng 15 tới 90 ngày, ngày khác và không có thì im")
+def _qua_lau():
+	from datetime import date, timedelta
+
+	from vagabond import don_chua_ghi as dcg
+	from vagabond.khung.kiem_thu.thu_tin_zalo_604 import _fr, _zalo_gia
+	loc = []
+	g = dict(frappe=NS(db=NS(get_all=lambda dt, filters=None, **kw: loc.append(filters) or [D(grand_total=50000)])), flt=float,
+		nowdate=lambda: "2026-12-28", add_days=lambda n, k: str(date.fromisoformat(n) + timedelta(days=k)), SO_NGAY_KEO=14,
+		_quay_tu_ghi_so=lambda: {"QKT"})
+	nap("_loc_nhap", g)
+	la("đếm cả Sales lẫn quầy", nap("_nhap_qua_lau", g)(["A"]), (2, 100000.0))
+	la("khoảng ngày, phạm vi của ca", {(tuple(x["posting_date"][1]), str(x["name"])) for x in loc}, {(("2026-09-29", "2026-12-13"), "['in', ['A']]")})
+
+	def chay(nay, ds, cu):
+		g = dict(frappe=_fr(), _quet_don_treo=lambda *a, **k: ds, LY_DO_TREO={"chua_pt": "Chưa chọn cách trả"}, nowdate=lambda: nay,
+			getdate=_ngay, _job_dang_chay=lambda n: False, _loi_ghi_so_gan_nhat=lambda ten: {}, _nhac_don_tang=lambda nhom: None,
+			_nhap_qua_lau=lambda chi: cu)
+		with _zalo_gia() as goi:
+			nap("canh_bao_don_treo", g)()
+		return [(t["tieu_de"], t["dong"][-1]) for t in goi]
+	cau = "Mở màn Đơn còn treo, chọn 90 ngày để xem. Máy không tự ghi các đơn này, Kế toán xem từng đơn."
+	don = [D(name="X", ly_do="chua_pt", hom_nay=1, grand_total=1000)]
+	la("thứ Hai, chỉ có đơn cũ", chay("2026-12-28", [], (3, 60000)), [("Còn 3 đơn nháp đã quá 14 ngày, 60.000 đ", cau)])
+	la("thứ Hai, kèm đơn mới", chay("2026-12-28", don, (3, 60000)),
+		[("Còn 1 đơn chưa ghi sổ, 1.000 đ", "Ngoài ra còn 3 đơn nháp đã quá 14 ngày, 60.000 đ. " + cau)])
+	la("thứ Hai, không còn gì", chay("2026-12-28", [], (0, 0)), [])
+	la("ngày khác", (chay("2026-12-29", [], (3, 60000)), len(chay("2026-12-29", don, (3, 60000)))), ([], 1))
+	la("không truyền thì như cũ", dcg.soan_tin_toi(dcg.chia([]), {}), None)

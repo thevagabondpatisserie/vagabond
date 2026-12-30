@@ -492,6 +492,7 @@
 - Một nguồn với nút của kế toán: `ban_hang._keo_va_xep`. Theo công tắc tự ghi sổ cuối ngày. Tối đa 14 ngày tính theo ngày bán gốc.
 - Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết.
 - Từ v1229 (anh Việt đồng ý 30/12/2026): bill quầy ngày cũ đã đủ điều kiện cũng tự ghi sổ như trên. Bill chuyển khoản phải thấy đủ tiền trên sao kê, bill cà thẻ phải có mã. Tiền mặt của quầy trên phiếu nộp quỹ vẫn tính theo ngày bán. Ca chốt `thu_bill_quay_cu_1229`.
+- Tin 23:55 chỉ nêu lỗi ghi sổ trong 24 giờ qua; thứ Hai kèm số đơn nháp đã quá 14 ngày để không đơn nào rơi khỏi mọi tin (v1229).
 - Ca chốt `thu_don_hom_truoc_1132` (khung và bench).
 
 ## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)

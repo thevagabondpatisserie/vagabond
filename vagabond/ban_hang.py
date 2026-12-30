@@ -30,7 +30,7 @@ import unicodedata
 
 import frappe
 import requests
-from frappe.utils import add_days, cint, flt, fmt_money, get_datetime, getdate, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, cint, flt, fmt_money, get_datetime, getdate, now_datetime, nowdate
 
 from vagabond import chiem_sao_ke, gia_pancake, hoa_don_vat
 from vagabond.doi_nguoi import giu_phien
@@ -4206,6 +4206,8 @@ LY_DO_TREO["san_sang"] = "Đã đủ điều kiện, chỉ chờ ghi sổ"
 # v1122 (anh Việt 27/12/2026): ô cách trả của đơn Sales do MÁY điền khi thấy tiền về, nên còn trống nghĩa là
 # máy chưa nhận ra tiền (khách xoá mã đơn trong nội dung chuyển khoản), không phải nhân viên quên chọn. Bill quầy vẫn dùng chua_pt vì thu ngân tự chọn.
 LY_DO_TREO["chua_thay_tien"] = "Máy chưa nhận ra tiền khách trả cho đơn này"
+# v1229: đơn 0 đồng thì không có tiền nào để máy nhận ra, báo "chưa nhận ra tiền" là chỉ sai việc.
+LY_DO_TREO["don_0_dong"] = "Đơn 0 đồng: tặng khách thì chọn Hàng tặng, thiếu giá thì sửa giá"
 LY_DO_TREO["tang_chua_khai"] = "Đơn tặng chưa khai xong lý do, ảnh hoặc quản lý duyệt"
 
 
@@ -4213,7 +4215,7 @@ def _ly_do_treo(r, sepay):
 	"""Vi sao mot don con nam nhap. Tra ma ly do trong LY_DO_TREO."""
 	pt = (r.get("vgb_pt_thanh_toan") or "").strip()
 	if not pt:
-		return "chua_thay_tien"
+		return "don_0_dong" if r.get("grand_total") is not None and not float(r.get("grand_total")) else "chua_thay_tien"
 	if pt == ghi_so_dieu_kien.HANG_TANG:
 		tt = (r.get("vgb_tang_duyet") or "").strip()
 		if tt == ghi_so_dieu_kien.TANG_TU_CHOI:
@@ -4538,11 +4540,16 @@ def _bill_quay_nhap_cu(ten, so_ngay=14):
 		fields=["name", "posting_date", "grand_total", "custom_pancake_display_id"], limit_page_length=0)
 
 def _loi_ghi_so_gan_nhat(ten):
-	"""{tên đơn: câu lỗi} lần máy ghi sổ hỏng gần nhất, để Kế toán biết vì sao đơn đủ điều kiện vẫn nằm nháp."""
+	"""{tên đơn: câu lỗi} lần máy ghi sổ hỏng trong 24 giờ qua, để Kế toán biết vì sao đơn đủ điều kiện vẫn nằm nháp.
+
+	Chỉ 24 giờ: tin tối 29/12/2026 chép lại lỗi của đêm 21/12 (hết đợt bánh mùa) trong khi luật chặn đó đã bỏ từ
+	23/12, làm mọi người đi thêm đợt hàng vô ích. Đơn còn hỏng thật thì mỗi ngày máy thử lại và ghi lỗi mới
+	(loi_gian giãn 6 giờ), nên 24 giờ không bỏ sót."""
+	tu = add_to_date(now_datetime(), hours=-24)
 	ra = {}
 	for t in ten:
 		try:
-			ds = frappe.get_all("Error Log", filters={"method": loi_gian.cat_tieu_de("ban_hang tu ghi so: %s" % t)},
+			ds = frappe.get_all("Error Log", filters={"method": loi_gian.cat_tieu_de("ban_hang tu ghi so: %s" % t), "creation": [">=", tu]},
 				fields=["error"], order_by="creation desc", limit_page_length=1)
 			dong = [x.strip() for x in str(ds[0].get("error") or "").splitlines() if x.strip()] if ds else []
 			if dong:
@@ -4552,6 +4559,18 @@ def _loi_ghi_so_gan_nhat(ten):
 		except Exception:
 			continue
 	return ra
+
+
+def _nhap_qua_lau(chi_don=None):
+	"""(số đơn, tiền) còn nháp từ 15 tới 90 ngày trước: máy thôi tự ghi, tin mỗi tối cũng không đếm tới.
+
+	Cùng bộ lọc với màn Đơn còn treo, nên bằng phần chênh khi chọn 90 ngày thay vì 14 ngày."""
+	nay = nowdate()
+	ds = []
+	for loc in _loc_nhap(["between", [add_days(nay, -90), add_days(nay, -SO_NGAY_KEO - 1)]], _quay_tu_ghi_so()):
+		ds += frappe.db.get_all("Sales Invoice", filters=loc | ({} if chi_don is None else {"name": ["in", list(chi_don) or [""]]}),
+			fields=["grand_total"], limit_page_length=0)
+	return len(ds), sum(flt(r.grand_total) for r in ds)
 
 
 def canh_bao_don_treo(chi_don=None):
@@ -4568,10 +4587,12 @@ def canh_bao_don_treo(chi_don=None):
 		from vagabond import don_chua_ghi as dcg
 
 		ds = _quet_don_treo(14, chi_don, ca_hom_nay=1)
-		if not ds:
+		# Thứ Hai nhắc thêm đơn nháp đã quá 14 ngày (v1229), để không đơn nào lặng lẽ rơi khỏi mọi tin.
+		cu = _nhap_qua_lau(chi_don) if getdate(nowdate()).weekday() == 0 else (0, 0)
+		if not ds and not cu[0]:
 			return
 		nhom = dcg.chia(ds, {r.name for r in ds if r["ly_do"] == "san_sang" and r["hom_nay"] and _job_dang_chay(r.name)})
-		tin = dcg.soan_tin_toi(nhom, LY_DO_TREO, _loi_ghi_so_gan_nhat([r.name for r in nhom["may_ket"][:8]]))
+		tin = dcg.soan_tin_toi(nhom, LY_DO_TREO, _loi_ghi_so_gan_nhat([r.name for r in nhom["may_ket"][:8]]), cu=cu)
 		if tin:
 			from vagabond import kenh_zalo
 

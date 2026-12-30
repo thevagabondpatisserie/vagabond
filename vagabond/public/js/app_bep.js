@@ -47251,6 +47251,7 @@ var dtHomNay = 0, DT_MO = null;
 try { DT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-con-treo'); } catch (eDtMo) { DT_MO = null; }
 var DT_MAU = {
   chua_thay_tien: ['#fff7ed', '#fed7aa', '#9a3412', '❓'],
+  don_0_dong: ['#fff7ed', '#fed7aa', '#9a3412', '🏷'],
   pt_sai_nguon: ['#fef2f2', '#fecaca', '#991b1b', '⚠'],
   chua_ve_tien: ['#fefce8', '#fde68a', '#854d0e', '⏳'],
   san_sang: ['#f0fdf4', '#bbf7d0', '#166534', '✅'],
