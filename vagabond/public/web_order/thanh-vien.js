@@ -166,6 +166,20 @@
   /* ---------- ví quà ---------- */
   const NHAN_VC = { dung_duoc: ['tv6_vc_dung', 'Dùng được', 'xanh'], da_dung: ['tv6_vc_da_dung', 'Đã dùng', 'xam'],
     het_han: ['tv6_vc_het', 'Hết hạn', 'xam'], da_huy: ['tv6_vc_huy', 'Đã huỷ', 'xam'] };
+  function tenChuongTrinh(ten, nho) {
+    const mau = [
+      ['Le Petit', 'Cadeau', 'cadeau'],
+      ['Le Passeport', 'Vagabond', 'passeport'],
+      ['Birthday', 'Concierge', 'birthday']
+    ].find(([dau, cuoi]) => (dau + ' ' + cuoi).toLowerCase() === ten.trim().toLowerCase());
+    if (!mau) return tao('span', ten);
+    const [dau, cuoi, kieu] = mau;
+    const o = tao('span', '', 'ten-ct ten-' + kieu + (nho ? ' nho' : ''));
+    o.setAttribute('role', 'img');
+    o.setAttribute('aria-label', dau + ' ' + cuoi);
+    o.append(tao('span', dau), tao('b', cuoi));
+    return o;
+  }
   function veVi(d) {
     const g = tim('vi'); g.replaceChildren();
     const ds = d.vi || [];
@@ -174,14 +188,22 @@
       const n = NHAN_VC[v.trang_thai] || NHAN_VC.dung_duoc;
       const ve = tao('article', '', 've' + (v.trang_thai === 'dung_duoc' ? '' : ' mo'));
       ve.setAttribute('data-vc', v.ma);
-      const trai = tao('div', '', 've-trai'); trai.append(tao('b', v.uu_dai || '', 'vang'));
+      const trai = tao('div', '', 've-trai'); if (v.uu_dai) trai.append(tao('b', v.uu_dai));
       const phai = tao('div', '', 've-phai');
-      phai.append(tao('h3', v.ten || ''), tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
+      const mat = tao('div', '', 've-mat'), ten = tao('h3');
+      ten.append(tenChuongTrinh(v.ten || '', true));
+      mat.append(ten, trai);
+      phai.append(mat, tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
         : [v.dieu_kien, v.han && C('tv6_vc_han', 'Hạn {han}', { han: v.han })].filter(Boolean).join(' · '), 'phu nho'));
-      const chan = tao('div', '', 've-chan'); chan.append(tao('code', v.ma), tao('span', C(n[0], n[1]), 'chip-tt ' + n[2]));
+      const nhan = v.chon && v.trang_thai === 'dung_duoc' && v.mon && v.mon.length
+        ? C('tv_vi_da_chon', 'Đã chọn') : C(n[0], n[1]);
+      const chan = tao('div', '', 've-chan'); chan.append(tao('code', v.ma), tao('span', nhan, 'chip-tt ' + n[2]));
       phai.append(chan);
       if (v.mon && v.mon.length) veQuaMon(v, trai, phai);
-      ve.append(trai, phai); g.append(ve);
+      const giay = tao('div', '', 've-giay');
+      const cuong = tao('span', 'The Vagabond Club', 've-cuong');
+      cuong.setAttribute('aria-hidden', 'true');
+      giay.append(cuong, phai); ve.append(giay); g.append(ve);
     });
   }
   /* Quà là món: ảnh món, và nút để hệ thống tự đưa món vào đơn kế tiếp. Thu ngân không gõ mã. */

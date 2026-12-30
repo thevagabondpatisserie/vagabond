@@ -1,3 +1,4 @@
+@import url("./ten-chuong-trinh.css");
 /* #300: bố cục hồ sơ và biểu mẫu; nhận diện lấy từ nen.css. */
 .trang-dich-vu main{max-width:920px;padding-top:38px;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 /* v597: logo anh nhu trang /banh, thanh dieu huong ba trang. */
@@ -94,20 +95,42 @@
 .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .the-tv-ma{text-align:center;font-family:'Vagabond Sans',var(--sans);font-size:24px;letter-spacing:.24em}
 .the-tv p{text-align:center;margin-top:6px}
-.ve{display:grid;grid-template-columns:112px 1fr;background:#161616;position:relative;min-height:118px;margin-top:14px}
-.ve:before,.ve:after{content:"";position:absolute;left:103px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
-.ve:before{top:-9px}.ve:after{bottom:-9px}
-.ve-trai{border-right:1.5px dashed rgba(255,255,255,.18);display:flex;align-items:center;padding:12px}
-.ve-trai b{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:26px;line-height:1}
-.ve-phai{padding:14px 14px 12px 16px;min-width:0}
-.ve-phai h3{font:13px var(--qualy);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
-.ve-chan{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
-.ve-chan code{font:15px var(--qualy);letter-spacing:.2em}
-.ve.mo{opacity:.45}
-.ve-anh{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.ve-mon{font:16px/1.4 var(--qualy);margin-bottom:4px}
-.ve-dung{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
-.ve-dung p{flex-basis:100%}
+#vi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:30px 22px;align-items:start}
+#vi .ve{background:none;border:0;border-radius:0;position:relative;isolation:isolate;margin:16px 5px 6px;--lot:#4FDBF2;--giay:#f5e6d3;color:#151412}
+#vi .ve::before{border:0;content:"";position:absolute;inset:0;z-index:-1;background:var(--lot);transform:rotate(-2deg)}
+.ve-giay{
+  display:grid;grid-template-columns:42px minmax(0,1fr);background:var(--giay);
+  --cat:radial-gradient(circle at 42px 0,transparent 8px,#000 9px),
+    radial-gradient(circle at 42px 100%,transparent 8px,#000 9px),
+    conic-gradient(from 45deg at 0 50%,#000 90deg,transparent 0) 0 0/100% 10px;
+  -webkit-mask:var(--cat);-webkit-mask-composite:source-in;
+  mask:var(--cat);mask-composite:intersect;
+}
+.ve-cuong{white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;border-left:1px dashed #847c71;
+  writing-mode:vertical-rl;transform:rotate(180deg);padding:16px 0;
+  font:400 22px/1 "Vagabond Sans";letter-spacing:.1em;text-transform:uppercase;
+}
+.ve-phai{padding:18px 16px;min-width:0;overflow-wrap:anywhere;text-align:center}
+.ve-mat{display:flex;align-items:center;justify-content:space-evenly;gap:10px;margin-bottom:12px}
+.ve-mat h3{min-width:0;flex:1;font:400 32px/1.1 "Vagabond Sans";margin:0}
+.ve-trai{flex:0 0 29%;min-width:0}
+.ve-trai:empty{display:none}
+#vi .ve-trai b{font:400 34px/1 "Vagabond Sans"}
+.ve-anh{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:50%}
+.ve .ve-mon{font:16px/1.4 "Qualy Text";margin:0 0 5px;text-wrap:balance}
+.ve .phu.nho{font:13px/1.5 "Qualy Text";letter-spacing:normal;color:#524b42;margin:0}
+.ve-chan{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:13px;padding-top:10px;border-top:1px solid #17151455}
+#vi .ve-chan code{white-space:normal;font:14px "Qualy Text";letter-spacing:.08em}
+#vi .chip-tt{white-space:normal;font:13px/1.4 "Qualy Text";color:inherit;letter-spacing:normal;text-transform:none;padding:3px 8px;background:var(--lot);border:0}
+#vi .ve.mo{--lot:#c1bbae;--giay:#e4ded4}
+.ve.mo .ve-anh{filter:grayscale(1)}
+.ve.mo code{text-decoration:line-through}
+.ve-dung{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.ve-dung p{flex-basis:100%;text-align:left}
+#vi .ve-dung .nut-vien{flex:1 0 auto;max-width:100%;min-height:48px;border:1px solid #171514;border-radius:999px;padding:9px 11px;color:#171514;background:transparent;font:13px/1.4 "Qualy Text";text-transform:none;letter-spacing:normal;text-decoration:none}
+#vi .ve-dung .cyan{background:#171514;color:#4FDBF2}
+#vi .ve-dung .nut-vien:focus-visible{outline:2px solid #171514;outline-offset:3px}
 .chip-tt{font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px}
 .chip-tt.xanh{border-color:var(--cyan-dim);color:var(--cyan-bright)}.chip-tt.xam{color:var(--fog)}
 .diem-ve{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}

@@ -1,0 +1,32 @@
+/* #760. Cùng một cấu trúc cho tiêu đề khối và tên trên vé. */
+.ten-ct{
+  display:block;container-type:inline-size;width:min(100%,340px);margin-inline:auto;
+  text-align:center;font:400 1rem/1 "Vagabond Sans";text-transform:none;letter-spacing:normal;
+}
+.ten-ct.nho{width:min(100%,190px)}
+.ten-ct > span,.ten-ct > b{white-space:nowrap;display:flex;align-items:center;justify-content:center;font-weight:400}
+.ten-ct > span{font-size:clamp(13px,20cqi,68px);gap:.25em;line-height:.95}
+.ten-ct > b{font-size:clamp(13px,39cqi,133px);line-height:.88;letter-spacing:.012em;text-transform:uppercase}
+.ten-ct > span::before,.ten-ct > span::after{
+  content:"";width:21cqi;height:1px;background:currentColor;
+}
+.ten-cadeau > span{font-size:clamp(13px,24cqi,82px)}
+.ten-cadeau > span::before,.ten-cadeau > span::after{
+  width:9cqi;height:9cqi;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);
+}
+.ten-cadeau > b{font-size:clamp(13px,53cqi,181px);letter-spacing:.03em}
+.ten-passeport{border-block:3px double;padding-block:8px}
+.ten-passeport > span{font-size:clamp(13px,17cqi,58px);letter-spacing:.04em}
+.ten-passeport > span::before,.ten-passeport > span::after{width:13cqi;height:1.6cqi;background:none;border-block:1px solid}
+.ten-birthday > span{font-size:clamp(13px,26cqi,89px);transform:rotate(-5deg);margin-bottom:3%}
+.ten-birthday > span::before,.ten-birthday > span::after{width:12cqi}
+.ten-birthday > b{font-size:clamp(13px,38cqi,130px);letter-spacing:.018em}
+.sn-banner{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#f5efe8;color:#171514;container-type:inline-size}
+.sn-banner img{width:100%;mask-image:linear-gradient(to right,#000 86%,transparent);display:block}
+.sn-banner .ten-ct{width:min(90%,340px)}
+.sn-tieu-de{font:400 36px/1.15 "Vagabond Sans";color:var(--kem,#f5e6d3);margin:18px 0;text-align:center}
+@container (width < 600px){
+  .sn-banner img,.sn-banner .ten-ct{grid-column:1/-1}
+  .sn-banner img{mask-image:none}
+  .sn-banner .ten-ct{grid-row:1;margin-block:7% 3%}
+}
