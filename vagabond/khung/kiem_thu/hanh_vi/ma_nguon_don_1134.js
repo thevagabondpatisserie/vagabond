@@ -133,7 +133,7 @@ function napApp(vai, rong) {
   la('hiện mã, khách, ghi chú, chữ khách được thoát', [/DW-2611-00045/.test(xa().textContent), /TCV · bàn 5/.test(xa().textContent), xa().innerHTML.indexOf('<Giả>')], [true, true, -1]);
   la('nút: đơn giao thì mở ngày, đơn tại bàn không có nút, đơn sỉ mở thẳng', xa().querySelectorAll('[data-sddxak]').map(function (x) { return x.textContent; }), ['Xem đơn ngày 02/11/2026', 'Mở đơn']);
   a.den(); await a.bam(xa().querySelectorAll('[data-sddxak]')[1]);
-  la('đơn sỉ mở đúng phiếu', [a.den(), a.goi.filter(function (x) { return x[0] === 'banh_si.xem_don'; })], [[], [['banh_si.xem_don', { name: 'DBH-1' }]]]); a.tl.querySelectorAll('.sh').forEach(function (x) { x.remove(); });
+  la('đơn sỉ ngoài khoảng ngày mở thẳng cả đơn', [a.den()[0][0], g.bsiMo], ['scrDonSiWebCt', 'DBH-1']);
   await a.mo(); g.sdd.tim = ''; await go('00045'); g.sdd.tt = 'xong'; a.goi = [];
   await a.bam(xa().querySelectorAll('[data-sddxak]')[0]);
   la('mở đúng ngày, giữ mã trong ô tìm, bỏ bộ lọc', [a.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; })[0][1], g.sdd.tim, g.sdd.tt], [{ tu: '2026-11-02', den: '2026-11-02' }, '00045', '']);
@@ -151,6 +151,12 @@ function napApp(vai, rong) {
   a.dap['tim_ma_don.tim'] = { ds: [] }; await a.bam(xa().querySelector('[data-sddxak]'));
   la('tìm lại chạy thật', /Không có đơn nào/.test(xa().textContent), true);
 
+  /* Máy tính (góp ý Codex, PR 1288): khung bên phải chỉ chọn được dòng có trong danh sách, đơn ngoài khoảng cũng phải mở được. */
+  var b = napApp(['Sales User'], 1); await b.mo(); b.den(); b.goi = [];
+  b.g.sddMo({ ma: 'BSI-0001', man: 'BSI', mo: 'DBH-1', khoa: 'DBH-1' }); await nghi();
+  la('máy tính: đơn sỉ ngoài khoảng mở thẳng cả đơn', [(b.den()[0] || [])[0], b.g.bsiMo], ['scrDonSiWebCt', 'DBH-1']);
+  b.g.sddMo(b.ds[3]); await nghi();
+  la('máy tính: đơn sỉ trong danh sách vẫn mở ở khung bên phải', [b.den(), b.goi.filter(function (x) { return x[0] === 'banh_si.xem_don'; })], [[], [['banh_si.xem_don', { name: 'DBH-26-12-0999' }]]]);
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');
   process.exit(hong ? 1 : 0);

@@ -1817,6 +1817,8 @@ async function sddXemSi(r, kq) {
 }
 /* Bấm nút việc trên thẻ đơn sỉ: mở đơn tại chỗ. Máy tính thì đơn nằm ở khung bên phải. */
 function sddMoSi(r) {
+  /* Kết quả tìm mã có thể nằm ngoài khoảng ngày đang đọc: danh sách không có dòng để chọn thì mở thẳng cả đơn. */
+  if (!((sdd.kq || {}).rows || []).some(function (x) { return x.khoa === r.khoa; })) { bsiMo = r.mo; return go(scrDonSiWebCt); }
   if (!sddRong()) return sddXem(r, sdd.kq);
   sdd.mo = r.khoa; sdd.ov = null;
   sddVeLai();
