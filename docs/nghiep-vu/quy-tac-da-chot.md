@@ -732,3 +732,7 @@
 - Nguyên văn: "ví dụ khách hỏi em ơi hôm nay bánh nào có sẵn thì phải tra cứu bảng này để gợi ý cho sales gửi nhanh bằng nút gửi món". Anh chọn "Tra bánh ngay trong hai màn": Kiểm bánh vẫn là nơi nhập số, đếm bánh; thu ngân giữ như cũ.
 - Máy chỉ chọn sẵn, Sales bấm mới gửi. Không nói số còn cho khách. Câu trợ lý nói một bánh đang có luôn chờ Sales duyệt.
 - Một phép số còn: `kiem_banh.con_tung_dong`, dùng cho trang đặt bánh, bảng tra và gợi ý. Cách làm: [banh-co-san-30-12-2026.md](banh-co-san-30-12-2026.md).
+
+## Cờ cắm bánh (anh Việt 30/12/2026, v1228)
+- Bánh 16, 18, 20 cm dùng cờ dài 19 cm, bánh 12 cm dùng cờ dài 12 cm. Sales vẫn chọn được cỡ khác. Một nguồn: `coTheoBanh` trong `63-don-dat-truoc.js`.
+- Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không bóng, không nét gấp. Nhân viên cắt rồi tự bẻ.

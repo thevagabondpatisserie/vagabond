@@ -168,11 +168,12 @@ def _():
 def _():
 	r = lambda ghi: [(c["chu"], c["r"], c["xin"]) for c in t.tach(ghi, [EPI])][0]  # noqa: E731
 	la("xin cỡ", [r(x) for x in ("Mừng bé (cờ to)", "Mừng bé (cho cờ 18cm)", "Mừng bé (cờ nhỏ)", "Mừng bé (cờ to màu xanh dương)", "Mừng bé (Tôm)", "Mừng bé")],
-		[("Mừng bé", 180, ""), ("Mừng bé", 180, ""), ("Mừng bé", 98, ""), ("Mừng bé", 180, "xanh_duong"), ("Mừng bé (Tôm)", 0, ""), ("Mừng bé", 0, "")])
-	la("dòng web", [(c["chu"], c["r"]) for c in t.tach("1. Epi Ø12cm | lời chúc: Mừng bé (cờ to)", [EPI])], [("Mừng bé", 180)])
+		[("Mừng bé", 150, ""), ("Mừng bé", 180, ""), ("Mừng bé", 100, ""), ("Mừng bé", 150, "xanh_duong"), ("Mừng bé (Tôm)", 0, ""), ("Mừng bé", 0, "")])
+	la("dòng web", [(c["chu"], c["r"]) for c in t.tach("1. Epi Ø12cm | lời chúc: Mừng bé (cờ to)", [EPI])], [("Mừng bé", 150)])
+	la("cờ to phải to hơn cỡ thường của bánh", [t.co_khach("Mừng (cờ to)", c)[1] for c in ("12cm", "16cm", "18cm", "20cm", "")], [150, 220, 220, 220, 220])
 	la("giờ", r("15h đến 16h\nMừng bé")[0], "Mừng bé")
 	js = (Path(__file__).resolve().parents[2] / "public" / "js" / "bep" / "63-don-dat-truoc.js").read_text(encoding="utf-8")
-	la("cỡ cờ hai bên trùng nhau", tuple(int(x) for x in re.findall(r"r: (\d+)", js[js.index("var CO_CO = ["):].split("\n")[0])), t.CO_CO)
+	la("cỡ cờ hai bên trùng nhau", tuple(int(x) for x in re.findall(r"\d+", js[js.index("var CO_CO = ["):].split("\n")[0])), t.CO_CO)
 
 
 @ca("v1214 bánh cho Tạo cờ nhanh: gom các cỡ một dòng, bánh đặt nhiều đứng trước, màu theo quy luật hoặc đã nhớ, bỏ bánh không cắm cờ")

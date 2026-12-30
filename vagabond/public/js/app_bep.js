@@ -32999,7 +32999,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1227';
+var APPVER = '1228';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -88664,18 +88664,20 @@ async function ddeMoQr(ma) {
    Sales không vẽ cờ trên Figma nữa: máy đọc lời chúc của các đơn đang xem, chọn màu theo loại bánh
    (vagabond/co_banh.py), vẽ dải ruy băng và xếp kín trang A4 để cắt. Sửa chữ ở đây không ghi vào đơn. */
 var CO_PHONG = '"VGB Co","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif', CO_TEP = '/assets/vagabond/mau_in/VagabondSans-Regular.otf';
-/* r: bề ngang lá cờ (mm). */
-var CO_CO = [{ k: 'nho', r: 98 }, { k: 'vua', r: 130 }, { k: 'chuan', r: 152 }, { k: 'to', r: 180 }, { k: 'rat_to', r: 200 }];  /* 152 mm là cỡ Sales đang làm */
+/* Bề ngang lá cờ (mm) chọn được trên màn, trùng CO_CO trong vagabond/co_banh_thuan.py. Giữ tối đa 8 cỡ để bày nút bấm một chạm, quá 8 phải mở sheet có ô tìm (2b.2). */
+var CO_CO = [100, 120, 150, 160, 180, 190, 200, 220];
 var CO_LOI = ['happy birthday', 'happy anniversary', 'happy wedding', 'happy new year', 'happy mother\'s day', 'merry christmas', 'chúc mừng sinh nhật', 'mừng sinh nhật', 'chúc mừng năm mới', 'chúc mừng', 'happy', 'to'];
 var CO_GHEP = ['sinh nhật', 'bố mẹ', 'ba mẹ', 'ông bà', 'gia đình', 'cả nhà', 'kỷ niệm', 'ngày cưới', 'năm mới', 'hạnh phúc', 'vui vẻ', 'sức khoẻ', 'sức khỏe', 'giáng sinh', 'an lành', 'tình yêu', 'thành công', 'may mắn', 'xinh đẹp', 'chúc mừng', 'merry christmas', 'happy birthday'];
 var CO_NET = 0.02;  /* nét chữ dày thêm so với phông gốc, tính theo cỡ chữ (anh Việt 30/12/2026: phông hơi mảnh) */
 var CO_MOI_LAN = 60, CO_DANG = ';background:#0b2a33;color:#fff;border-color:#0b2a33', cob = null, coBang = [];
-function coCo() { var k = ''; try { k = localStorage.getItem('vgb_co_co'); } catch (e) { } return CO_CO.filter(function (x) { return x.k === k; })[0] || CO_CO[2]; }
+/* THUẦN: cỡ cờ theo cỡ bánh (anh Việt 30/12/2026): bánh 16, 18, 20 cm cờ 19 cm, bánh 12 cm cờ 12 cm. Bánh chưa rõ cỡ thì 19 cm. */
+function coTheoBanh(co) { var n = parseFloat(co); return n && n < 15 ? 120 : 190; }
 
-/* THUẦN: số đo một lá cờ bề ngang w (mm), tâm cung tròn ở (0,0). ro, ri: mép trên, mép dưới thân; a: nửa góc thân; t: góc một đuôi; s: đuôi thụt xuống. */
+/* THUẦN: số đo một lá cờ bề ngang w (mm), đo từ mẫu anh Việt gửi 30/12/2026: một dải cong liền, mép dưới là mép trên dời thẳng xuống b,
+   hai đầu khoét đuôi én sâu m. ro: bán kính cung, tâm cung mép trên ở (0,0); nhip: hai lá cùng cỡ lồng dọc vào nhau, chừa chỗ cho chữ nhỏ dưới cờ. */
 function coKhuon(w) {
-  var a = 0.4, t = 0.18, s = 0.03 * w, ro = w / 2 / Math.sin(a + t) + s, ri = ro - 0.145 * w, x = ro * Math.sin(a), q = ri - s;
-  return { w: w, a: a, t: t, s: s, ro: ro, ri: ri, cao: ro - q * Math.cos(a + t), nhip: ro * Math.cos(a) - Math.sqrt(q * q - x * x) + 2.5 };
+  var ro = 0.963 * w, b = 0.133 * w;
+  return { w: w, ro: ro, b: b, m: 0.1 * w, cao: ro - Math.sqrt(ro * ro - w * w / 4) + b, nhip: b + 4.5 };
 }
 /* THUẦN: chữ sẽ in: tim màu đổi thành tim cùng màu chữ, viết hoa hết khi chọn. */
 function coChu(c, chuDen) {
@@ -88706,13 +88708,11 @@ function coChia(cau, k, doRong) {
 }
 /* THUẦN: các dòng và cỡ chữ (mm) lớn nhất vừa thân cờ. doRong(chữ) là bề ngang khi cỡ chữ bằng 1. */
 function coVua(dong, kh, doRong) {
-  var gop = dong.length > 1 ? [dong] : [1, 2, 3, 4, 5].map(function (k) { return dong.length ? coChia(dong[0], k, doRong) : null; }).filter(Boolean), tot = null, bang = kh.ro - kh.ri;
+  var gop = dong.length > 1 ? [dong] : [1, 2, 3, 4, 5].map(function (k) { return dong.length ? coChia(dong[0], k, doRong) : null; }).filter(Boolean), tot = null;
   gop.forEach(function (ds) {
-    var n = ds.length, c = Math.min(bang * 0.66, bang * 0.84 / (n * 0.95));
-    ds.forEach(function (d, i) {
-      var r = (kh.ro + kh.ri) / 2 + ((n - 1) / 2 - i) * 0.95 * c - 0.33 * c, co = 2 * kh.a * r - 0.11 * kh.w; /* chừa hai mép cho dễ cắt */
-      c = Math.min(c, co / (doRong(d) || 0.01));
-    });
+    var n = ds.length, c = Math.min(kh.b * 0.66, kh.b * 0.84 / (n * 0.95));
+    /* Chữ chỉ nằm trong khoảng giữa lá cờ, hai đầu chừa giấy để cắt rồi bẻ. */
+    ds.forEach(function (d) { c = Math.min(c, 0.58 * kh.w / (doRong(d) || 0.01)); });
     if (!tot || c > tot.c) tot = { c: c, ds: ds };
   });
   return tot || { c: 0, ds: [] };
@@ -88725,35 +88725,32 @@ function coDoRong(chu) {
     return coCanh.measureText(chu).width / 100;
   } catch (e) { return String(chu).length * 0.36; }
 }
-/* THUẦN: màu nếp gấp, đậm hơn nền. */
-function coDam(hex, m) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(hex.substr(i, 2), 16) * m).toString(16)).slice(-2); }).join(''); }
-/* Một lá cờ (thẻ g, đơn vị mm, tâm cung ở gốc). ma: khoá riêng cho đường chữ. phu: chữ nhỏ ngoài lá cờ để biết của đơn nào. */
+/* Một lá cờ (thẻ g, đơn vị mm, tâm cung mép trên ở gốc): một đường viền liền, một màu, không bóng, không dấu gấp. Cắt theo viền rồi bẻ tay
+   (anh Việt 30/12/2026). Hình xem trên màn và tờ in là một. ma: khoá riêng cho đường chữ. phu: chữ nhỏ ngoài lá cờ để biết của đơn nào. */
 function coVe(c, w, mau, ma, phu) {
-  var k = coKhuon(w), f = function (n) { return Math.round(n * 100) / 100; }, q = k.ri - k.s, p = k.ro - k.s, e = k.a + k.t, b = k.a - 0.07;
-  var P = function (r, g) { return f(r * Math.sin(g)) + ' ' + f(-r * Math.cos(g)); };
-  var cung = function (r, g, xuoi) { return 'A' + f(r) + ' ' + f(r) + ' 0 0 ' + xuoi + ' ' + P(r, g); };
-  var duoi = function (d) {
-    return '<path fill="' + coDam(mau.nen, 0.93) + '" d="M' + P(p, d * b) + cung(p, d * e, d > 0 ? 1 : 0) + 'L' + P((p + q) / 2, d * (e - k.t * 0.45)) + 'L' + P(q, d * e) + cung(q, d * b, d > 0 ? 0 : 1) + 'Z"/>' +
-      '<path fill="' + coDam(mau.nen, 0.55) + '" d="M' + P(k.ri + 0.2, d * k.a) + 'L' + P(k.ri + 0.2, d * b) + 'L' + P(q, d * b) + 'Z"/>';
-  };
-  var v = coVua(coChu(c, mau.chu !== '#ffffff'), k, coDoRong), n = v.ds.length;
-  var chu = v.ds.map(function (d, i) {
-    var r = (k.ro + k.ri) / 2 + ((n - 1) / 2 - i) * 0.95 * v.c - 0.33 * v.c, id = 'co' + ma + '_' + i;
-    return '<path id="' + id + '" fill="none" d="M' + P(r, -k.a) + cung(r, k.a, 1) + '"/><text font-size="' + f(v.c) + '" fill="' + mau.chu + '" stroke="' + mau.chu + '" stroke-width="' + f(v.c * CO_NET) + '" stroke-linejoin="round" text-anchor="middle"><textPath href="#' + id + '" startOffset="50%">' + h(d) + '</textPath></text>';
+  var k = coKhuon(w), f = function (n) { return Math.round(n * 100) / 100; };
+  /* Điểm ở bề ngang x, thấp hơn mép trên y; cung chạy ngang tới x ở độ sâu đó. */
+  var P = function (x, y) { return f(x) + ' ' + f(y - Math.sqrt(k.ro * k.ro - x * x)); };
+  var cung = function (x, y, xuoi) { return 'A' + f(k.ro) + ' ' + f(k.ro) + ' 0 0 ' + xuoi + ' ' + P(x, y); };
+  var duong = function (id, y) { return '<path id="' + id + '" fill="none" d="M' + P(-0.38 * w, y) + cung(0.38 * w, y, 1) + '"/>'; };
+  var v = coVua(coChu(c, mau.chu !== '#ffffff'), k, coDoRong), n = v.ds.length, d = w / 2, m = d - k.m;
+  var chu = v.ds.map(function (dg, i) {
+    var id = 'co' + ma + '_' + i;
+    return duong(id, k.b / 2 - ((n - 1) / 2 - i) * 0.95 * v.c + 0.33 * v.c) + '<text font-size="' + f(v.c) + '" fill="' + mau.chu + '" stroke="' + mau.chu + '" stroke-width="' + f(v.c * CO_NET) + '" stroke-linejoin="round" text-anchor="middle"><textPath href="#' + id + '" startOffset="50%">' + h(dg) + '</textPath></text>';
   }).join('');
-  var chan = phu ? '<path id="co' + ma + '_p" fill="none" d="M' + P(k.ri - 3.4, -k.a) + cung(k.ri - 3.4, k.a, 1) + '"/><text style="font-family:Barlow,sans-serif" font-size="2.5" fill="#555" text-anchor="middle"><textPath href="#co' + ma + '_p" startOffset="50%">' + h(phu) + '</textPath></text>' : '';
-  return { g: duoi(-1) + duoi(1) + '<path fill="' + mau.nen + '" d="M' + P(k.ro, -k.a) + cung(k.ro, k.a, 1) + 'L' + P(k.ri, k.a) + cung(k.ri, -k.a, 0) + 'Z"/>' + chu + chan, k: k, c: v.c };
+  var chan = phu ? duong('co' + ma + '_p', k.b + 3) + '<text style="font-family:Barlow,sans-serif" font-size="2.5" fill="#555" text-anchor="middle"><textPath href="#co' + ma + '_p" startOffset="50%">' + h(phu) + '</textPath></text>' : '';
+  return { g: '<path data-cola="1" fill="' + mau.nen + '" d="M' + P(-d, 0) + cung(d, 0, 1) + 'L' + P(m, k.b / 2) + 'L' + P(d, k.b) + cung(-d, k.b, 0) + 'L' + P(-m, k.b / 2) + 'Z"/>' + chu + chan, k: k, c: v.c };
 }
 /* THUẦN: xếp các lá cờ (rs: bề ngang từng lá, mm) lên A4 đứng hoặc nằm, hướng nào ít trang hơn thì lấy. Lá to xếp trước;
    hai hàng cùng một cỡ lồng sát vào nhau, khác cỡ thì chừa đủ chiều cao. Trả { xoay, R, C, trang: [[{ i, x, y }]] }. */
 function coXep(rs) {
-  var LE = 6, KHE = 3, ds = rs.map(function (r, i) { return { i: i, r: r }; }).sort(function (a, b) { return b.r - a.r || a.i - b.i; });
+  var LE = 6, KHE = 3, ds = rs.map(function (r, i) { return { i: i, r: r, d: r }; }).sort(function (a, b) { return b.r - a.r || a.i - b.i; });
   var thu = function (R, C) {
-    if (ds.length && ds[0].r > R - 2 * LE) return null;
+    if (ds.length && ds[0].d > R - 2 * LE) return null;
     var hang = [], cur = null;
     ds.forEach(function (o) {
-      if (!cur || cur.dai + KHE + o.r > R - 2 * LE) hang.push(cur = { la: [], dai: -KHE });
-      cur.la.push(o); cur.dai += KHE + o.r;
+      if (!cur || cur.dai + KHE + o.d > R - 2 * LE) hang.push(cur = { la: [], dai: -KHE });
+      cur.la.push(o); cur.dai += KHE + o.d;
     });
     var trang = [], y = 0, tr = null;
     hang.forEach(function (g) {
@@ -88762,8 +88759,8 @@ function coXep(rs) {
       if (!tr || y + k.cao > C - LE) { trang.push([]); y = LE; }
       var x = (R - g.dai) / 2;
       /* Hàng thiếu lá vẫn thẳng cột với hàng trên cùng cỡ. */
-      if (deu) x = (R - (Math.floor((R - 2 * LE + KHE) / (g.la[0].r + KHE)) * (g.la[0].r + KHE) - KHE)) / 2;
-      g.la.forEach(function (o) { trang[trang.length - 1].push({ i: o.i, x: x + o.r / 2, y: y + coKhuon(o.r).ro }); x += o.r + KHE; });
+      if (deu) x = (R - (Math.floor((R - 2 * LE + KHE) / (g.la[0].d + KHE)) * (g.la[0].d + KHE) - KHE)) / 2;
+      g.la.forEach(function (o) { trang[trang.length - 1].push({ i: o.i, x: x + o.d / 2, y: y + coKhuon(o.r).ro }); x += o.d + KHE; });
       tr = { r: g.la[0].r, deu: deu };
     });
     return { R: R, C: C, trang: trang };
@@ -88772,8 +88769,9 @@ function coXep(rs) {
   x.xoay = x === nam;
   return x;
 }
-/* Bề ngang của một lá cờ: cỡ chọn riêng, không thì cỡ chung ở đầu màn. */
-function coR(c) { return +c.r || coCo().r; }
+/* Bề ngang của một lá cờ khi chưa chọn cỡ riêng: cỡ chung của lượt in này, không thì theo cỡ bánh. Cỡ chung không nhớ sang lượt sau. */
+function coRChung(c) { return (cob || {}).r || coTheoBanh(c.co); }
+function coR(c) { return +c.r || coRChung(c); }
 function coCm(r) { return Math.round(r / 10) + ' cm'; }
 /* THUẦN: các lá cờ sẽ in, mỗi lá một phần tử, theo thứ tự đơn. */
 function coLa() {
@@ -88848,7 +88846,7 @@ function sddInCo(rows) {
 function coNut(attr, chu, them) { return '<button type="button" ' + attr + ' style="margin:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1.5px solid #cfd6de;background:#fff;color:#0b2a33;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer' + (them || '') + '">' + chu + '</button>'; }
 function coHinh(c, ma) {
   var o = coVe(c, 130, coMau(c.mau), 'x' + ma), k = o.k;
-  return { nho: o.c * coR(c) / 130 < 3.6, html: '<svg viewBox="' + [-66, -k.ro - 1, 132, k.cao + 2].map(function (x) { return x.toFixed(1); }).join(' ') + '" role="img" data-hinh-in data-giu-emoji aria-label="Hình lá cờ" style="display:block;width:' + Math.round(60 + 40 * (coR(c) - 98) / 102) + '%;max-width:' + Math.round(1.7 * coR(c)) + 'px;margin:4px auto 0;font-family:' + h(CO_PHONG) + ';opacity:' + (c.so ? 1 : 0.35) + '">' + o.g + '</svg>' };
+  return { nho: o.c * coR(c) / 130 < 3.6, html: '<svg viewBox="' + [-66, -k.ro - 1, 132, k.cao + 2].map(function (x) { return x.toFixed(1); }).join(' ') + '" role="img" data-hinh-in data-giu-emoji aria-label="Hình lá cờ" style="display:block;width:' + Math.round(60 + 40 * (coR(c) - 100) / 120) + '%;max-width:' + Math.round(1.7 * coR(c)) + 'px;margin:4px auto 0;font-family:' + h(CO_PHONG) + ';opacity:' + (c.so ? 1 : 0.35) + '">' + o.g + '</svg>' };
 }
 function coHinhKem(c, ma) {
   if (!String(c.chu || '').trim()) return '<div style="font-size:14px;color:#475467;padding:8px 0">Chưa có lời chúc cho bánh này.</div>';
@@ -88864,10 +88862,17 @@ function coHangMau(attr, dang) {
   }).join('') + '</div>';
 }
 function coHangCo(attr, r) {
-  return '<div data-cohangco style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">' + CO_CO.map(function (x) { var on = x.r === r; return coNut(attr + ' data-k="' + x.k + '" aria-pressed="' + on + '"', coCm(x.r), ';padding:0 2px;font-size:14px' + (on ? CO_DANG : '')); }).join('') + '</div>';
+  return '<div data-cohangco style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + CO_CO.map(function (x) { var on = x === r; return coNut(attr + ' data-k="' + x + '" aria-pressed="' + on + '"', coCm(x), ';padding:0 2px;font-size:14px' + (on ? CO_DANG : '')); }).join('') + '</div>';
 }
-/* Chọn trùng cỡ chung thì lá cờ lại đi theo cỡ chung. */
-function coDatCo(c, k) { var r = CO_CO.filter(function (x) { return x.k === k; })[0].r; c.r = r === coCo().r ? 0 : r; }
+/* Chọn trùng cỡ chung, hay cỡ theo bánh, thì lá cờ lại đi theo cỡ đó. */
+function coDatCo(c, k) { c.r = +k === coRChung(c) ? 0 : +k; }
+/* Cỡ chung ở đầu màn In cờ: để máy chọn theo cỡ bánh, hoặc mở ra chọn một cỡ cho cả lượt in. */
+function coCoChung() {
+  var r = cob.r || 0, mo = cob.moCo || r;
+  return '<div style="font-size:14px;color:#344054;margin-bottom:8px">Bề ngang lá cờ: bánh 16, 18, 20 cm cờ 19 cm, bánh 12 cm cờ 12 cm</div>' +
+    '<div style="display:flex;flex-direction:row;gap:8px">' + coNut('data-coco="0" aria-pressed="' + !r + '"', 'Theo cỡ bánh', ';flex:1' + (r ? '' : CO_DANG)) +
+    coNut('data-comoco="1" aria-expanded="' + !!mo + '"', 'Chọn cỡ khác', ';flex:1') + '</div>' + (mo ? '<div style="margin-top:8px">' + coHangCo('data-coco="1"', r) + '</div>' : '');
+}
 function coHangHoa(attr, thuong) {
   return '<div style="display:flex;flex-direction:row;gap:8px;margin-top:8px">' + [0, 1].map(function (x) { return coNut(attr + ' data-k="' + x + '" aria-pressed="' + (!!thuong === !!x) + '"', x ? 'Giữ nguyên chữ' : 'VIẾT HOA HẾT', ';flex:1' + (!!thuong === !!x ? CO_DANG : '')); }).join('') + '</div>';
 }
@@ -88916,6 +88921,7 @@ function coVaoMan(ds, them) {
 /* Màn con của scrSoDonDatTruoc: tạo cờ không cần đơn. Chọn bánh, màu, số cờ bằng nút, thấy lá cờ ngay khi gõ (anh Việt 30/12/2026).
    Mọi thứ vẽ tại máy, không gọi AI. Dán nhiều dòng nằm ở thẻ thứ hai. */
 async function coTaoNhanh(them) {
+  if (!them) cob = null;  /* lượt in cũ xong rồi, không mang cỡ chung của nó sang */
   var ov = sddSheet('<div style="font-size:17px;font-weight:800">Tạo cờ nhanh</div><div data-cnthan><div style="padding:24px 0;text-align:center;color:#475467">Đang mở bảng màu...</div></div>');
   var than = ov.querySelector('[data-cnthan]'), con = vgbManNay(), kq, xong = [], tab = 'nut', dan = '', c;
   var moi = function (cu) { return { ten: cu ? cu.ten : '', co: '', khoa: cu ? cu.khoa : '', anh: cu ? cu.anh : '', chu: '', so: 1, mau: cu ? cu.mau : 'do', tu: cu ? cu.tu : 'chua', mau_banh: '', xin: '', doi: cu ? cu.doi : 0, thuong: 0 }; };
@@ -88959,7 +88965,7 @@ async function coTaoNhanh(them) {
   };
   var doan = {
     mau: function () { return nhan('Màu cờ', h(coMau(c.mau).ten.toLowerCase()) + ', ' + (c.doi ? 'vừa chọn' : c.khoa ? CO_TU[c.tu] : 'bấm để đổi')) + coHangMau('data-cnmau="1"', c.mau); },
-    co: function () { return nhan('Bề ngang lá cờ') + coHangCo('data-cnco="1"', coR(c)); },
+    co: function () { return nhan('Bề ngang lá cờ', 'bánh 12 cm chọn cờ 12 cm') + coHangCo('data-cnco="1"', coR(c)); },
     kieu: function () { return coHangHoa('data-cnhoa="1"', c.thuong); },
     so: function () { return '<div style="flex:1;font-size:14px;font-weight:700">Số cờ giống nhau</div>' + coNut('data-cnso="-1" aria-label="Bớt một cờ"', '−', ';padding:0;font-size:20px') + '<b style="min-width:34px;text-align:center;font-size:17px">' + c.so + '</b>' + coNut('data-cnso="1" aria-label="Thêm một cờ"', '+', ';padding:0;font-size:20px'); },
     hinh: hinh, luoi: luoi, cuoi: cuoi, daco: daCo
@@ -89055,7 +89061,7 @@ async function scrInCo() {
     cob.don = (kq.don || []).filter(coChuDon).concat((kq.don || []).filter(function (d) { return !coChuDon(d); }));
   }
   var don = cob.don.filter(function (d) { return d.co.length; }), khong = cob.don.length - don.length;
-  var html = '<div class="card" style="padding:12px 13px"><div style="font-size:14px;color:#344054;margin-bottom:8px">Bề ngang lá cờ, chung cho mọi cờ. Thường dùng 15 cm</div>' + coHangCo('data-coco="1"', coCo().r) +
+  var html = '<div class="card" style="padding:12px 13px">' + coCoChung() +
     '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + coNut('data-cotatca="1"', 'Chọn tất cả', ';flex:1') + coNut('data-cotatca="0"', 'Bỏ chọn tất cả', ';flex:1') + '</div>' + coNut('data-conhanh="1"', '+ Tạo cờ nhanh', ';width:100%;margin-top:8px') +
     (cob.thieu.length ? coThieu() : '') +
     (khong ? '<div style="font-size:13.5px;color:#475467;margin-top:8px">' + khong + ' đơn không có bánh cần cắm cờ.</div>' : '') + '</div>' +
@@ -89080,7 +89086,8 @@ async function scrInCo() {
     if (v('data-conhanh')) return coTaoNhanh(true);
     if (v('data-coxemthieu')) { cob.moThieu = 1; than.querySelector('[data-cothieu]').outerHTML = coThieu(); return; }
     if ((ma = v('data-comoghi'))) { cob.don.forEach(function (d) { if (d.vd === ma) d.moGhi = 1; }); b.parentNode.querySelector('[data-coghi]').style.display = 'block'; b.remove(); return; }
-    if (v('data-coco')) { try { localStorage.setItem('vgb_co_co', v('data-k')); } catch (er) { } return go(scrInCo, true); }
+    if (v('data-coco')) { cob.r = +v('data-k') || 0; cob.moCo = 0; return go(scrInCo, true); }
+    if (v('data-comoco')) { cob.moCo = 1; return go(scrInCo, true); }
     if ((ma = v('data-cotatca'))) { cob.don.forEach(function (d) { d.co.forEach(function (x) { x.so = ma === '1' && String(x.chu || '').trim() ? x.so || 1 : 0; }); }); return go(scrInCo, true); }
     if ((ma = v('data-cobot'))) { c = lay(ma); c.so = Math.max(0, c.so - 1); return ve(ma); }
     if ((ma = v('data-cothem'))) { c = lay(ma); c.so = Math.min(50, c.so + 1); return ve(ma); }

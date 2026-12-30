@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1228
+- In cờ cắm bánh, xếp sẵn trang A4
+Sửa: Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không vẽ bóng hay nếp gấp sẵn. Hình trên màn giống hệt tờ in. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Cờ tự ra 19 cm cho bánh 16, 18, 20 cm và 12 cm cho bánh 12 cm. Muốn khác thì chọn từ 10 tới 22 cm. | In cờ cắm bánh, xếp sẵn trang A4
+Việc Sales / Quầy: Cắt theo mép cờ rồi bẻ hai đầu ra sau. Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. | In cờ cắm bánh, xếp sẵn trang A4
+
 ## v1227
 - Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
 Mới: Khách hỏi hôm nay còn bánh gì, khung Gợi ý trong Madeleine hiện ngay nút Gửi bánh có sẵn, đã chọn sẵn theo Kiểm bánh. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
