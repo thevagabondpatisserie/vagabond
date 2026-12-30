@@ -312,6 +312,7 @@ def _ngay_mua():
 	hd(kh, 21, nuoc)
 	hd(kh, 22, vgb_huy=1)
 	hd(kh, 23, vgb_pt_thanh_toan="Hàng tặng")
+	frappe.db.set_value("Sales Invoice Item", {"parent": hd(kh, 25)}, "amount", 0, update_modified=False)  # bánh 0 đ là quà kèm
 	hd(khac, 24)
 	tra = make_sales_return(hd(kh, 0))
 	tra.flags.ignore_permissions = True
