@@ -177,6 +177,8 @@ function gmChipMon(m, homNay, daSua) {
   var han = gmHanDat(m), conHan = han ? gmCachNgay(han, homNay) : null, mua = Number(gmSoMua(m)) || 0;
   if (conHan != null) ra.push({ t: (conHan < 0 ? 'Trễ hạn đặt ' : 'Đặt trước ') + dmy(han).slice(0, 5), c: conHan < 0 ? 'r' : conHan <= 3 ? 'w' : 'n' });
   if (m.it_nhat && mua > 0 && mua < m.it_nhat - 0.0001) ra.push({ t: 'Ít nhất ' + kl(m.it_nhat, m.dvt), c: 'w' });
+  /* 30/12/2026: hộp, cup bánh mùa có số nên đặt chung cho mọi chỗ đặt (nen_dat.py). Chỉ nhắc. */
+  if (m.nen_dat) ra.push(m.nen_dat.chua_biet ? { t: m.nen_dat.chua_biet === 1 ? 'Chưa khai bánh' : 'Chưa có dự bán', c: 'w' } : { t: 'Nên đặt ' + kl(m.nen_dat.nen, m.dvt), c: gmVuot(m) ? 'r' : 'g' });
   var ton = Number(m.ton) || 0, xin = Number(m.xin) || 0;
   ra.push(ton <= 0 ? { t: 'Kho tổng hết', c: 'n' }
     : ton + 0.0001 >= xin ? { t: 'Kho tổng đủ ' + kl(ton, m.dvt), c: 'g' }
@@ -335,6 +337,23 @@ function gmVuong(g) {
 }
 
 /* Dòng lời dặn dưới món. Bao bì luôn có; món khác chỉ hiện khi đã có lời dặn hoặc đang mở món. */
+/* THUẦN: số mua đang gõ có vượt số nên đặt không. Còn cần mà nhà cung cấp đòi đặt ít nhất thì tính theo mức đó. */
+function gmVuot(m) {
+  var n = m.nen_dat;
+  return !!n && !n.chua_biet && (Number(gmSoMua(m)) || 0) > (n.nen > 0 ? Math.max(n.nen, Number(n.it_nhat) || 0) : 0) + 0.0001;
+}
+/* Vì sao ra số nên đặt, và nút lấy số đó. Nên đặt 0 thì không có nút: gõ 0 là từ chối phiếu xin, để người mua tự quyết. */
+function gmNenDat(m) {
+  var n = m.nen_dat, nut = 'margin:8px 0 0;min-height:44px;font-size:13.5px';
+  if (!n || n.chua_biet === 2) return '';
+  if (n.chua_biet) return '<div style="font-size:13px;line-height:1.5;color:#5a6070">Chưa biết hộp này dùng cho bánh nào nên chưa tính được nên đặt bao nhiêu.</div><button type="button" class="btn gh" data-gmbb="' + h(m.ma) + '" style="' + nut + '">Chọn bánh dùng hộp này</button>';
+  var v = gmVuot(m);
+  return '<div style="font-size:13px;line-height:1.5;' + (v ? 'background:#fff6e5;border:1.5px solid #fde3a7;border-radius:10px;padding:10px 12px;color:#8a5b00' : 'color:#5a6070') + '">' +
+    (v ? '<b>' + (n.nen > 0 ? 'Đang mua nhiều hơn số cần.' : 'Chưa cần mua thêm.') + '</b><br>' : '') + h(n.giai) +
+    (v && n.nen > 0 ? '<button type="button" class="btn gh" data-gmnen="' + h(m.ma) + '" style="' + nut + '">Lấy số ' + kl(n.nen, m.dvt) + '</button>' : '') + '</div>';
+}
+function gmKhoiNen(m) { return m.nen_dat ? '<div data-gmnenk="' + h(m.ma) + '" style="padding:0 14px 10px 14px">' + gmNenDat(m) + '</div>' : ''; }
+
 function gmKhoiDan(m, mo) {
   if (!GM.d || !GM.d.bao_bi) return '';
   var d = gmDan(m), co = d.dan || d.giao;
@@ -439,7 +458,7 @@ function gmMon(m, i, nccNhom) {
     '<div data-gmchips="' + h(m.ma) + '" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + gmDaiChip(m) + '</div></div>' +
     '<input class="tin" data-gmsl="' + h(m.ma) + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(gmSoMua(m))) + '" ' +
     'style="width:120px;margin:0;padding-left:4px;padding-right:4px;text-align:center;flex:none' + (lech ? ';border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(m.ten) + '">' +
-    '</div>' + gmKhoiTrung(m) + gmDonViNho(m) + gmKhoiHang(m, nccNhom) + gmKhoiDan(m, mo) +
+    '</div>' + gmKhoiNen(m) + gmKhoiTrung(m) + gmDonViNho(m) + gmKhoiHang(m, nccNhom) + gmKhoiDan(m, mo) +
     ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen, !!(GM.dcMo || {})[m.ma], m.ma) + '</div>' : '') +
     (mo ? '<div style="padding:0 14px 10px 14px;font-size:13px;color:#5a6070;line-height:1.7">' +
       m.phieu.map(function (p) {
@@ -694,6 +713,8 @@ async function scrGomMua(giu) {
     if (c) return gmChot(nhom[+c.dataset.gmchot]);
     var dv = e.target.closest('[data-gmdonvi]');
     if (dv) { var mv = gmTimMon(dv.dataset.gmdonvi); if (mv) gmDoiDvm(mv); return scrGomMua(1); }
+    var nd = e.target.closest('[data-gmnen]');
+    if (nd) { var mn = gmTimMon(nd.dataset.gmnen); if (mn) GM.sua[mn.ma] = mn.nen_dat.nen; return scrGomMua(1); }
     var ca = e.target.closest('[data-gmca]');
     if (ca) { var mc = gmTimMon(ca.dataset.gmca); if (mc) { if (gmConTrung(mc)) GM.trung[mc.ma] = gmDauTrung(mc); else delete GM.trung[mc.ma]; } return scrGomMua(1); }
     var lm = e.target.closest('[data-gmmoi]');
@@ -738,6 +759,7 @@ function gmVeCon(b, ma) {
   if (!m) return;
   var sl = gmPhan(m)[0].sl;
   Array.prototype.forEach.call(b.querySelectorAll('[data-gmchips]'), function (o) { if (o.dataset.gmchips === ma) o.innerHTML = gmDaiChip(m); });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-gmnenk]'), function (o) { if (o.dataset.gmnenk === ma) o.innerHTML = gmNenDat(m); });
   if (m.bb && m.bb.bo) gmCacBo(GM.d).forEach(function (x, i) {
     var o = b.querySelector('[data-gmbotrong="' + i + '"]');
     if (o && x.ten === m.bb.bo) o.innerHTML = gmBoTrong(x);
@@ -902,9 +924,12 @@ async function gmChot(g) {
     (khacHang.length ? '\n\nKiểm lại hạng: ' + tenMon(khacHang) + '. Tên hàng đang chọn ghi hạng khác với món.' : '') +
     (chuaGia.length ? '\n\nChưa có giá: ' + tenMon(chuaGia) + '. Bấm Sửa giá dưới tên món, không thì đơn ghi 0 đ.' : '') +
     '\n\nĐơn mua chưa gửi nhà cung cấp; gửi ở màn Đơn mua hàng.', 'Chốt đơn')) return;
+  var vuot = (g.mon || []).some(function (m) { return m.nen_dat && !m.nen_dat.chua_biet && Number(gmSoMua(m)) > 0; }) ?
+    await ndtHoi({ mon: JSON.stringify(dong.map(function (x) { return { ma: x.ma, sl: x.sl }; })) }) : '';
+  if (vuot === null) return;
   busy(1);
   try {
-    var r = await api('vagabond.gom_mua.chot', { ncc: g.ncc, dong: JSON.stringify(dong), ncc_chon: ncc || null, cho: JSON.stringify(gmChoMua(g.mon)) });
+    var r = await api('vagabond.gom_mua.chot', { ncc: g.ncc, dong: JSON.stringify(dong), ncc_chon: ncc || null, cho: JSON.stringify(gmChoMua(g.mon)), ly_do_vuot: vuot });
     /* Codex 549 (1eefda8): món vừa chốt bỏ khỏi số đã sửa. Phiếu xin mới của
        cùng món về sau phải hiện số máy mới, không mang số cũ (hay số 0) đi chốt lại. */
     dong.forEach(function (x) { delete GM.sua[x.ma]; delete GM.hang[x.ma]; delete GM.dan[x.ma]; delete GM.dvm[x.ma]; delete GM.trung[x.ma]; });
@@ -1099,7 +1124,7 @@ function khmTheNvl(x) {
   var tien = khmTien(x, KHM.sua);
   return '<div class="khsx-the"><div class="li" style="align-items:flex-start;min-height:44px">' + anhMon(x.anh) +
     '<div class="lt"><div class="l1" style="white-space:normal;word-break:break-word">' + h(x.ten) + '</div>' +
-    '<div class="khm-phu">' + khmChuCan(x) + ' · Kho tổng có ' + kl(x.ton, x.dvt) +
+    '<div class="khm-phu">' + khmChuCan(x) + (x.moi_kho ? ' · các kho có ' : ' · Kho tổng có ') + kl(x.ton, x.dvt) +
     (x.cho_ve > 0 ? ' · chờ về ' + kl(x.cho_ve, x.dvt) : '') + (x.cho_duyet > 0 ? ' · đã xin mua ' + kl(x.cho_duyet, x.dvt) : '') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + khmChips('nvl', x) + '</div>' +
     (thieu && tien != null ? '<div class="khm-phu" style="margin-top:5px">Tạm tính <b data-khmtien="' + h(x.ma) + '">' + money(tien) + ' đ</b></div>' : '') +
@@ -1200,6 +1225,7 @@ function khmDsNhac(t) {
   if ((t.chua_du_ban || []).length) ra.push(t.chua_du_ban.length + ' bánh chưa có dự bán');
   if ((t.thieu_cong_thuc || []).length) ra.push(t.thieu_cong_thuc.length + ' bánh chưa có công thức');
   if ((t.cong_thuc_nhap || []).length) ra.push(t.cong_thuc_nhap.length + ' bánh tính theo công thức nháp');
+  if ((t.thieu_vo || []).length) ra.push(t.thieu_vo.length + ' bánh chưa có hộp, túi trong công thức');
   return ra;
 }
 
@@ -1338,7 +1364,7 @@ async function scrKeHoachMua(cho, giu) {
     vgbOTim('khmTim', tat.length, '🔎 Gõ tên ' + (tab === 'db' ? 'bánh' : tab === 'btp' ? 'bán thành phẩm hoặc bánh dùng nó' : 'nguyên liệu hoặc bánh dùng nó')) +
     (tab === 'db' && d.mua.da_dong ? '<div class="khm-nhac">Mùa này đã đóng nên không sửa dự bán nữa.</div>' : '') +
     '<div id="khmThan">' + khmThan(tab) + '</div>' +
-    (tab === 'nvl' ? '<div class="khm-phu" style="margin:10px 2px 0">Còn thiếu = cần cả mùa (đã cộng hao sơ chế) trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. ' +
+    (tab === 'nvl' ? '<div class="khm-phu" style="margin:10px 2px 0">Còn thiếu = cần cả mùa (đã cộng hao sơ chế) trừ tồn Kho tổng (bao bì trừ tồn mọi kho), trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. ' +
       'Tồn tính chung với bánh bán hằng ngày. Số mua đã làm tròn lên theo đơn vị mua, sửa được.' +
       (t.so_chua_gia ? ' Tạm tính chưa gồm ' + t.so_chua_gia + ' món chưa có giá mua.' : '') + '</div>' : '') +
     (rong ? '' : nutExcel) + '</div>';

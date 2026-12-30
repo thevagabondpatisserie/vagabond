@@ -246,7 +246,7 @@ def _phieu_cua_don(don):
 
 
 @frappe.whitelist(methods=["POST"])
-def duyet(don):
+def duyet(don, ly_do_vuot=None):
 	"""Thu mua đồng ý giữ phần giao dư: xác nhận đơn và ghi sổ phiếu nhập trong một lần.
 
 	Hai người cùng bấm, hay bấm lại sau khi rớt mạng, thì người sau nhận lại đúng
@@ -265,6 +265,9 @@ def duyet(don):
 	moc = "duyet_du_" + frappe.generate_hash(length=8)
 	frappe.db.savepoint(moc)
 	try:
+		from vagabond import nen_dat
+
+		nen_dat.dat_ly_do(po, ly_do_vuot)
 		po.flags.ignore_permissions = True
 		po.submit()
 		pr = _nhap_kho(po, goc)

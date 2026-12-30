@@ -335,6 +335,7 @@
         "vagabond.ho_so_tt.ds_tai_khoan",
         "vagabond.mua_hang.xem_po",
         "vagabond.ncc_tra_loi.xu",
+        "vagabond.nen_dat.xem",
         "vagabond.nhan_du.duyet",
         "vagabond.nhan_du.tra_ncc",
         "vagabond.sua_don_mua.sua",
@@ -2287,6 +2288,10 @@
     "vagabond.ncc_tra_loi.xu": {
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
+    },
+    "vagabond.nen_dat.xem": {
+      "loai": "thao_tac",
+      "ly_do": "Chỉ gọi sau khi bấm Xác nhận đơn mua hoặc duyệt giao dư, để hỏi lý do đặt vượt. Giữ cửa vai Thu mua, không mở từ quyền đọc ô."
     },
     "vagabond.nhan_du.duyet": {
       "loai": "ghi",

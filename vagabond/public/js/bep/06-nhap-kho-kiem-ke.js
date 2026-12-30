@@ -1806,6 +1806,7 @@ async function scrKkDoc(name) {
   kk.doc = doc; kk.q = ''; kk.tab = 'da'; kk.dirty = 0; kk.savedAt = '';
   kk.mu = doc.dem_mu ? 1 : 0;
   kk.tuGhi = doc.tu_ghi_so ? 1 : 0; /* v1085: Dem hom nay chot la vao so luon */
+  kk.baoBi = doc.dem_bao_bi ? 1 : 0; /* 30/12/2026: đếm hộp, cup bánh mùa trước khi đặt thêm (nen_dat.py) */
   kk.lyDo = doc.ly_do_lech || [];
   kk.rows = (doc.items || []).map(function (r) {
     return {
@@ -1813,11 +1814,13 @@ async function scrKkDoc(name) {
       dvt: r.dvt || '', ton_he_thong: kkNum(r.ton_he_thong), so_luong: kkNum(r.so_luong),
       cach_dem: r.cach_dem || '',
       han_su_dung: r.han_su_dung || '', ghi_chu: r.ghi_chu || '', da_dem: r.da_dem ? 1 : 0,
-      ly_do_lech: r.ly_do_lech || '',
+      ly_do_lech: r.ly_do_lech || '', vgb_tren_banh: kkNum(r.vgb_tren_banh),
       name: r.name, docstatus: 0
     };
   });
   try { await kkLoadCat(doc.pham_vi, doc.vi_tri); } catch (e) { kk.cat = kk.cat || []; }
+  /* Phiếu đếm bao bì chỉ có vài mã: không bày cả danh mục ở Chưa đếm. Xoá khoá để phiếu sau đọc lại danh mục. */
+  if (kk.baoBi) { kk.cat = (kk.cat || []).filter(function (x) { return kkIdx(x.name) >= 0; }); kk.catKey = ''; }
   try { await kkLoadConv(); } catch (e) { kk.conv = kk.conv || {}; }
   kk.sys = {};
   if (!kk.mu) {
@@ -1872,6 +1875,7 @@ function kkDraw(keepScroll) {
     '<div><div class="s1">NHÓM HÀNG</div><div class="s2">' + h(d.pham_vi) + '</div></div>' +
     '<div><div class="s1">NGÀY</div><div class="s2">' + h(dmy(d.ngay_kiem)) + '</div></div>' +
     '</div>' +
+    (kk.baoBi ? '<div class="kv"><span style="line-height:1.5;white-space:normal;overflow:visible;flex:1;min-width:0">Đếm để biết có cần đặt thêm không. Hộp, cup còn trống ghi ở ô trên, đang đựng bánh ghi ở ô dưới.</span></div>' : '') +
     '<div class="kpg"><div class="kpt" id="kkpt">' + kkProgText() + '</div>' +
     '<div class="kpb"><i id="kkpb" style="width:' + kkProgPct() + '%"></i></div></div>' +
     '<div class="kv" style="border-top:1px solid #f0f2f6"><span>Trạng thái</span><b><span class="st ' + st.c + '">' + h(st.t) + '</span></b></div>' +
@@ -1990,6 +1994,8 @@ function kkDraw(keepScroll) {
     if (hi) { kk.rows[+hi.dataset.h].han_su_dung = hi.value || ''; kkTouch(); }
   });
   b.addEventListener('input', function (e) {
+    var tb = e.target.closest('[data-kktb]');
+    if (tb) { kk.rows[+tb.dataset.kktb].vgb_tren_banh = kkNum(tb.value); return kkTouch(); }
     var qi = e.target.closest('[data-q]');
     if (qi) { var i = +qi.dataset.q; kk.rows[i].so_luong = kkNum(qi.value); kk.rows[i].cach_dem = ''; kk.rows[i].da_dem = String(qi.value).trim() === '' ? 0 : 1; kkTouch(); kkRowSync(i); }
   });
@@ -1998,7 +2004,7 @@ function kkDraw(keepScroll) {
 function kkHasLech(r) { return !kk.mu && r.da_dem && Math.abs(kkNum(r.so_luong) - kkNum(r.ton_he_thong)) > 0.0001; }
 function kkProgText() {
   var cat = (kk.cat || []).length, done = kk.rows.filter(function (r) { return r.da_dem; }).length;
-  return 'ĐÃ ĐẾM ' + done + '/' + cat + ' MÓN TRONG NHÓM';
+  return 'ĐÃ ĐẾM ' + done + '/' + cat + ' MÓN' + (kk.baoBi ? '' : ' TRONG NHÓM');
 }
 function kkProgPct() {
   var cat = (kk.cat || []).length, done = kk.rows.filter(function (r) { return r.da_dem; }).length;
@@ -2034,6 +2040,8 @@ function kkRowHtml(r, i, live) {
     '<input type="text" data-oso="1" inputmode="decimal" step="any" data-q="' + i + '" value="' + (r.da_dem ? r.so_luong : '') + '" placeholder="0"' + (live ? '' : ' readonly') + '>' +
     (live ? '<button data-a="' + i + '">+</button>' : '') +
     '</div><div class="uml">' + h(r.dvt) + '</div></div></div></div>' +
+    (kk.baoBi ? '<div class="qw"><div style="flex:1;min-width:0"><div class="lb" style="font-size:13px">Đang đựng bánh chưa bán <span style="font-weight:400">(không cộng vào số trên)</span></div><div class="qr"><div class="stp">' +
+      '<input type="text" data-oso="1" inputmode="decimal" step="any" data-kktb="' + i + '" value="' + (r.vgb_tren_banh || '') + '" placeholder="0" aria-label="Đang đựng bánh chưa bán"' + (live ? '' : ' readonly') + '></div><div class="uml">' + h(r.dvt) + '</div></div></div></div>' : '') +
     '<div id="kkp' + i + '">' + kkPackHtml(r, i, live) + '</div>' +
     (it.has_batch_no ? '<div class="hw"><div class="hl">Hạn sử dụng lô đang tồn <b class="hbd">nếu có</b></div>' +
       '<input type="date" class="hin' + (r.han_su_dung ? ' ed' : '') + '" data-h="' + i + '" value="' + h(r.han_su_dung) + '"' + (live ? '' : ' disabled') + '>' +
@@ -2215,6 +2223,7 @@ async function kkSave(loud) {
         lech: r3(kkNum(r.so_luong) - kkNum(r.ton_he_thong)),
         han_su_dung: r.han_su_dung || null, ghi_chu: r.ghi_chu || '', da_dem: r.da_dem ? 1 : 0
       };
+      if (r.vgb_tren_banh != null) o.vgb_tren_banh = kkNum(r.vgb_tren_banh);
       if (r.name) { o.name = r.name; o.parent = d.name; o.parenttype = 'Phieu Kiem Ke'; o.parentfield = 'items'; o.doctype = 'Chi Tiet Kiem Ke'; }
       return o;
     });
@@ -2292,6 +2301,10 @@ async function kkFinish() {
   var chua = (kk.cat || []).length - kk.rows.filter(function (r) { return r.da_dem; }).length;
   var msg = 'Phiếu ' + kk.doc.name + ' · ' + shortWh(kk.doc.kho) + ' · ' + kk.doc.pham_vi +
     '\nĐã đếm ' + kk.rows.filter(function (r) { return r.da_dem; }).length + ' món.';
+  if (kk.baoBi) {
+    if (kk.rows.some(function (r) { return !r.da_dem; })) return toast('Còn món chưa nhập số. Trong kho hết sạch thì nhập 0.', 5000);
+    chua = 0;
+  }
   if (chua > 0) msg += '\n\nCòn ' + chua + ' món trong nhóm chưa đếm. Những món này sẽ KHÔNG được ghi vào sổ, tồn kho của chúng giữ nguyên như cũ.';
   msg += '\n\nChốt xong thì không sửa số được nữa (vẫn mở lại được nếu cần).';
   var ok = await confirmSheet('Chốt phiếu kiểm kê?', msg, 'Chốt phiếu');

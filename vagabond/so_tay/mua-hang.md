@@ -325,6 +325,27 @@ Mã bao bì ghi sẵn là phần nào của bộ, ai giữ, nhà cung cấp đó
 - Lần sau đặt cùng nhà cung cấp, cùng phần của bộ, hệ thống điền lại câu đã sửa, kể cả khi mã mùa mới khác mã cũ.
 - Khối Đặt theo bộ chỉ hiện khi mã đã khai Thuộc bộ.
 
+## Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Từ khoá: hộp Panettone, hộp Tết, hộp Noel, cup giấy, in dư hộp, in thừa, đặt dư, nên đặt, chưa khai bánh, đặt vượt, lý do đặt thêm, đặt thêm hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua); Danh mục sản phẩm | [[Chọn bánh dùng hộp này]], [[Chốt đơn]] |
+
+Hệ thống lấy số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho và hộp đang chờ về, ra số nên đặt.
+
+**Các bước**
+1. Khai một lần cho mỗi hộp, túi: ở Gom yêu cầu mua bấm [[Chọn bánh dùng hộp này]], hoặc ở Danh mục sản phẩm bấm [[Sửa thông tin mua]]. Chọn ở ô Dùng cho bánh rồi lưu. Cup đã nằm trong công thức bánh thì không cần khai.
+2. Mở Gom yêu cầu mua, xem chip Nên đặt dưới tên món. Chip đỏ là đang mua nhiều hơn số cần.
+3. Muốn mua đúng số nên đặt thì bấm nút Lấy số ngay dưới món.
+4. Bấm [[Chốt đơn]]. Còn món đặt nhiều hơn số cần thì chọn một lý do, đơn vẫn lập như thường.
+5. Xem lại: mở đơn ở màn Đơn mua hàng, đầu đơn ghi ai đặt nhiều hơn và lý do.
+
+**Lưu ý**
+- Hệ thống chỉ nhắc, không chặn. Xác nhận đơn soạn từ báo giá cũng hỏi như vậy. Đơn xác nhận trên Desk thì hiện câu nhắc.
+- Chip Chưa có dự bán: Sales nhập Dự bán của bánh ở Kế hoạch mua hàng thì mới tính được.
+- Có người xin mua thì hệ thống tự mở phiếu đếm đúng mấy mã đó cho kho đang giữ. Kho đếm xong là số nên đặt đổi theo (chương Kho, mục Đếm hộp, cup bánh mùa trước khi đặt thêm).
+
 ## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand
 
@@ -430,7 +451,7 @@ Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cầ
 |---|---|---|
 | Thu mua, Kế toán, Giám đốc | Kế hoạch mua hàng (/ke-hoach-mua-hang) | [[Tạo yêu cầu mua N món]] |
 
-Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, cộng hao sơ chế, trừ tồn Kho tổng và hàng đang chờ về, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
+Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
 
 **Các bước**
 1. Trang chủ, ô [[Thu mua]], bấm [[Kế hoạch mua hàng]]. Có nhiều mùa thì chọn mùa ở hàng chip đầu màn.
@@ -447,7 +468,7 @@ Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, c
 
 **Lưu ý**
 - Bánh chỉ được tính khi đủ ba thứ: Sales đã lập mùa ở Kiểm bánh theo mùa, đã nhập Dự bán, bánh đã có công thức (Bếp lập ở Đề xuất công thức, Kế toán bấm Tạo mã và công thức).
-- Còn thiếu = cần cả mùa (đã cộng hao sơ chế), trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ.
+- Còn thiếu = cần cả mùa (đã cộng hao sơ chế), trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. Bao bì trừ tồn mọi kho.
 - Hàng đã ở bếp không được trừ. Máy tính hiện dạng bảng.
 
 ## Hao sơ chế của nguyên liệu trong kế hoạch mua hàng

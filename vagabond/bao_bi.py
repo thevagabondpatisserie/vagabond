@@ -45,11 +45,14 @@ SO_NGAY_TRUOC_MUA = 90
 
 O_PHAN, O_BO, O_SO, O_GIU, O_DONG, O_IT = ("vgb_bb_phan", "vgb_bb_bo", "vgb_bb_so", "vgb_bb_giu", "vgb_bb_dong",
 	"vgb_bb_it_nhat")
+# Mã bánh dùng bao bì này, cách nhau dấu phẩy (30/12/2026): công thức bánh thường chỉ có cup, không có hộp.
+O_BANH = "vgb_bb_banh"
 # Có người đã lưu khung Thông tin mua, kể cả lưu trống: từ đó không điền lại số mùa trước.
 O_DA_KHAI = "vgb_bb_da_khai"
 O_DAN, O_GIAO, O_VUONG, O_VUONG_GHI = "vgb_dan_ncc", "vgb_giao_cho", "vgb_vuong", "vgb_vuong_ghi"
 # khoá trên màn -> ô trên Item
-O_ITEM = {"phan": O_PHAN, "bo": O_BO, "so": O_SO, "giu": O_GIU, "dong": O_DONG, "ngay": "lead_time_days", "it_nhat": O_IT}
+O_ITEM = {"phan": O_PHAN, "bo": O_BO, "so": O_SO, "giu": O_GIU, "dong": O_DONG, "ngay": "lead_time_days", "it_nhat": O_IT,
+	"banh": O_BANH}
 
 _CHI_BAO_BI = "eval:doc.item_group=='%s'" % NHOM
 
@@ -76,7 +79,9 @@ TRUONG_MOI = {
 			"options": "\n" + "\n".join(DONG_THUNG), "insert_after": O_GIU, "depends_on": _CHI_BAO_BI},
 		{"fieldname": O_IT, "label": "Đặt ít nhất", "fieldtype": "Float", "insert_after": O_DONG, "depends_on": _CHI_BAO_BI,
 			"description": "Theo đơn vị kho. Chỉ nhắc ở Gom yêu cầu mua, không chặn đơn mua."},
-		{"fieldname": O_DA_KHAI, "label": "Đã khai thông tin mua", "fieldtype": "Check", "insert_after": O_IT, "hidden": 1,
+		{"fieldname": O_BANH, "label": "Dùng cho bánh", "fieldtype": "Small Text", "insert_after": O_IT, "depends_on": _CHI_BAO_BI, "read_only": 1,
+			"description": "Chọn ở app, màn Danh mục sản phẩm. Hệ thống dựa vào đây để tính nên đặt thêm bao nhiêu."},
+		{"fieldname": O_DA_KHAI, "label": "Đã khai thông tin mua", "fieldtype": "Check", "insert_after": O_BANH, "hidden": 1,
 			"read_only": 1, "no_copy": 1},
 	],
 	"Purchase Order Item": _o_dong(0),
@@ -158,9 +163,14 @@ def doi_nam(bo, ten):
 	return re.sub(r"\b20\d\d\b", m.group(0), str(bo or "")) if m else str(bo or "")
 
 
-def doc_khai(v, bo_phan):
+def ds_banh(v):
+	"""Danh sách mã bánh từ ô Dùng cho bánh, bỏ trùng, giữ thứ tự. THUẦN."""
+	return list(dict.fromkeys(x.strip() for x in str(v or "").split(",") if x.strip()))
+
+
+def doc_khai(v, bo_phan, co_ma=None):
 	"""Thông tin mua gửi lên thành {ô của Item: giá trị}, kèm câu lỗi. Khoá không gửi thì không đụng
-	tới; gửi rỗng là xoá. bo_phan: tập mã bộ phận đang dùng. THUẦN."""
+	tới; gửi rỗng là xoá. bo_phan: tập mã bộ phận đang dùng. co_ma(danh sách mã): tập mã hàng có thật. THUẦN."""
 	if isinstance(v, str):
 		try:
 			v = json.loads(v or "{}")
@@ -185,6 +195,13 @@ def doc_khai(v, bo_phan):
 				return None, {"so": "Số cái một bộ chưa đúng.", "ngay": "Số ngày làm phải là số nguyên từ 0 tới 365.",
 					"it_nhat": "Số đặt ít nhất chưa đúng."}[k]
 			ra[o] = int(so) if k == "ngay" else so
+			continue
+		if k == "banh":
+			ds = ds_banh(",".join(str(y) for y in x) if isinstance(x, (list, tuple)) else x)
+			la = [m for m in ds if m not in co_ma(ds)] if ds and co_ma else []
+			if la:
+				return None, "Bánh %s không có trong danh mục. Tải lại màn rồi chọn lại." % la[0]
+			ra[o] = ",".join(ds)
 			continue
 		x = _gon(x)
 		if k == "phan" and x and x not in PHAN:
@@ -333,11 +350,27 @@ def _ma_bo_phan():
 	return {x["ma"] for x in _bo_phan()}
 
 
+def _co_ma(ds):
+	return set(frappe.get_all("Item", filters={"name": ["in", ds]}, pluck="name", limit_page_length=0))
+
+
 def cai_dat():
 	"""Danh sách cho khung Thông tin mua bao bì (danh_muc.cai_dat, gom_mua.ds)."""
 	bo = frappe.db.sql("""select distinct %s from `tabItem` where item_group = %%s and ifnull(%s, '') != '' and disabled = 0
 		order by 1""" % (O_BO, O_BO), NHOM)
-	return {"nhom": NHOM, "phan": PHAN, "dong": DONG_THUNG, "bo_phan": _bo_phan(), "bo": [r[0] for r in bo]}
+	return {"nhom": NHOM, "phan": PHAN, "dong": DONG_THUNG, "bo_phan": _bo_phan(), "bo": [r[0] for r in bo],
+		"banh": _banh_mua()}
+
+
+def _banh_mua():
+	"""Bánh của các mùa chưa hết, để chọn ở ô Dùng cho bánh."""
+	from vagabond import nen_dat
+	return nen_dat.banh_dang_mua()
+
+
+def ten_banh(ds):
+	"""{mã: tên} các bánh đã khai, kể cả bánh của mùa đã qua."""
+	return dict(frappe.get_all("Item", filters={"name": ["in", ds]}, fields=["name", "item_name"], as_list=True, limit_page_length=0)) if ds else {}
 
 
 def lich_giao(cac_ma):
@@ -381,6 +414,8 @@ def goi_y(ten, bo_qua=None):
 	v["ngay"] = max(cint(v["ngay"]), min(cint((lich_giao([r.name]).get(r.name) or {}).get("can")), 365))
 	if v["giu"] and v["giu"] not in _ma_bo_phan():
 		v["giu"] = ""
+	con = {b["ma"] for b in _banh_mua()} if v["banh"] else set()
+	v["banh"] = ",".join(b for b in ds_banh(v["banh"]) if b in con)
 	return dict(v, tu=r.item_name)
 
 
@@ -395,10 +430,10 @@ def xem(item_code):
 	co = _ra_man(r)
 	# Mã đã khai thì ô trống là do người khai bỏ trống, không điền lại số mùa trước lên đó. Khai trên
 	# Desk không có dấu O_DA_KHAI nên vẫn xét thêm các ô.
-	da_khai = cint(r.get(O_DA_KHAI)) or any(r.get(o) for o in (O_PHAN, O_BO, O_SO, O_GIU, O_DONG, O_IT))
+	da_khai = cint(r.get(O_DA_KHAI)) or any(r.get(o) for o in (O_PHAN, O_BO, O_SO, O_GIU, O_DONG, O_IT, O_BANH))
 	gy = {} if da_khai else goi_y(r.item_name, r.name)
 	them = {k: gy[k] for k in co if not co[k] and gy.get(k)}
-	return {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "v": dict(co, **them),
+	return {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "v": dict(co, **them), "ten_banh": ten_banh(ds_banh(dict(co, **them)["banh"])),
 		"tu": gy["tu"] if them else "", "cai": cai_dat()}
 
 
@@ -411,7 +446,7 @@ def luu(item_code, bao_bi):
 		frappe.throw("Chỉ Kế toán, Thu mua hoặc giám đốc sửa được thông tin mua của mã hàng.")
 	if frappe.db.get_value("Item", item_code, "item_group") != NHOM:
 		frappe.throw("Mã này không thuộc nhóm %s." % NHOM)
-	o, loi = doc_khai(bao_bi, _ma_bo_phan())
+	o, loi = doc_khai(bao_bi, _ma_bo_phan(), _co_ma)
 	if loi:
 		frappe.throw(loi)
 	if o:
@@ -430,7 +465,7 @@ def luu(item_code, bao_bi):
 
 def khai_cho_ma_moi(bao_bi):
 	"""{ô: giá trị} cho danh_muc.mo_ma, sai thì chặn trước khi cấp số."""
-	o, loi = doc_khai(bao_bi or {}, _ma_bo_phan())
+	o, loi = doc_khai(bao_bi or {}, _ma_bo_phan(), _co_ma)
 	if loi:
 		frappe.throw(loi)
 	return dict(o, **{O_DA_KHAI: 1}) if o else o
@@ -489,6 +524,12 @@ def gan_gom(nhom):
 			m["dan"], m["giao"] = dan.get((g["ncc"], m["ma"]), ("", ""))
 			m["lam_ngay"], m["it_nhat"] = cint(it.get("lead_time_days")), flt(it.get(O_IT))
 			m["bb"] = {"phan": it.get(O_PHAN) or "", "bo": it.get(O_BO) or "", "so": flt(it.get(O_SO))} if it.get("item_group") == NHOM else None
+	try:
+		from vagabond import nen_dat
+
+		nen_dat.gan_mon([m for g in nhom for m in g["mon"]])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "bao_bi: số nên đặt")
 	bo = {}
 	ten_bo = sorted({m["bb"]["bo"] for g in nhom for m in g["mon"] if m["bb"] and m["bb"]["bo"]})
 	for r in frappe.get_all("Item", filters={"item_group": NHOM, O_BO: ["in", ten_bo], "disabled": 0},

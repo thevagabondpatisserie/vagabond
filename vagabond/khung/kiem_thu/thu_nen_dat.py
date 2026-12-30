@@ -1,0 +1,176 @@
+"""Nên đặt thêm bao nhiêu hộp, cup bánh mùa (anh Việt chọn 30/12/2026: đặt vượt chỉ nhắc, không chặn).
+
+Số trong ca đều là giả. Chỗ dễ sai: trừ bánh đã bán hai lần khi kho vừa đếm, cộng hai lần đơn nằm ở hai mùa,
+tin tồn trên sổ của kho bán (hộp không bị trừ khi bán), đặt hàng về sau khi hết mùa, lỗi tính làm kẹt đơn mua.
+"""
+
+import datetime as dt
+import unittest.mock as um
+
+from vagabond.khung.kiem_thu import thu_ma_trung_992  # noqa: F401
+from vagabond import bao_bi, ke_hoach_mua, kiem_ke
+from vagabond import nen_dat as nd
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+NAY = dt.date(2026, 12, 20)
+MUA = ("2026-12-01", "2026-12-31")
+GOC = "Kho gốc giả"
+
+
+def _n(i, chot=0, cho=0):
+	return {NAY + dt.timedelta(days=i): {"chot": chot, "cho": cho}}
+
+
+def _luc(i, gio=9):
+	return dt.datetime.combine(NAY + dt.timedelta(days=i), dt.time(gio))
+
+
+@ca("nên đặt: một ngày nằm trong hai mùa thì đơn không bị cộng hai lần, đơn quầy và đơn chờ chốt vẫn tính")
+def _lich():
+	d = {"ma_hang": "B", "ngay": "2026-12-25"}
+	la("hai mùa", nd.gop_lich([dict(d, mua="Noel", so_luong=5, don_khac=2, cho_chot=1), dict(d, mua="Tet", so_luong=5, don_khac=0, cho_chot=1)]),
+		{"B": {dt.date(2026, 12, 25): {"chot": 7, "cho": 1}}})
+	la("bánh trong hộp quà", nd.cong_trong_hop({None: _n(1, 3), "HOP": _n(1, 2, 1)}, [("HOP", 4)]), _n(1, 11, 4))
+
+
+@ca("nên đặt: đếm buổi sáng thì bánh giao trong ngày chưa đi, đếm buổi chiều thì đi rồi; đơn hôm nay nằm bên Cần")
+def _giao():
+	lich = dict(_n(-2, 10), **{})
+	lich.update(_n(-1, 20)); lich.update(_n(0, 30)); lich.update(_n(1, 40))
+	la("sáng, chiều, từ đầu", [nd.da_giao(lich, _luc(-1, 9), NAY), nd.da_giao(lich, _luc(-1, 14), NAY), nd.da_giao(lich, dt.date(2026, 12, 1), NAY)], [20, 0, 30])
+
+
+@ca("nên đặt: cần tới hết mùa theo dự bán, nhịp bán, đơn đã đặt; chưa có gì thì không đoán")
+def _can():
+	deu = {}
+	for i in range(-19, 0):
+		deu.update(_n(i, 10))
+	la("nửa sau mùa, nhịp 10 một ngày còn 12 ngày thấp hơn dự bán còn lại", nd.can_banh(deu, MUA, 500, NAY), {"so": 120.0, "dat": 0, "cach": "nhip"})
+	la("dự bán còn ít hơn nhịp", nd.can_banh(deu, MUA, 250, NAY)["so"], 60.0)
+	la("đã bán quá dự bán thì theo nhịp, không ra 0", nd.can_banh(deu, MUA, 190, NAY)["so"], 120.0)
+	la("nửa đầu mùa tin dự bán", nd.can_banh(_n(-15, 5), MUA, 300, dt.date(2026, 12, 8))["so"], 295.0)
+	la("khách đặt nhiều hơn dự kiến", nd.can_banh(dict(deu, **{}) | _n(3, 200, 10), MUA, 250, NAY), {"so": 210, "dat": 210, "cach": "du_ban"})
+	la("chưa nhập dự bán", nd.can_banh(deu, MUA, None, NAY)["cach"], "nhip")
+	la("chưa có gì", (nd.can_banh({}, MUA, None, NAY), nd.can_banh({}, MUA, 0, NAY)["so"]), (None, 0.0))
+	la("chưa tới mùa", nd.can_banh({}, ("2027-01-10", "2027-02-10"), 80, NAY)["so"], 80.0)
+	la("phần cần sau ngày hàng về", (nd.can_banh(deu, MUA, 500, NAY, "2026-12-29")["so"], nd.can_banh(deu, MUA, 500, NAY, "2027-01-02")["so"]), (30.0, 0.0))
+
+
+def _kho(ton, dem=None, dong=()):
+	return {"ton": ton, "dem": {"luc": dem[0], "so": dem[1]} if dem else None, "dong": list(dong)}
+
+
+@ca("nên đặt: có thật ở mọi kho, không tin tồn ảo của kho bán, không trừ bánh đã bán hai lần")
+def _co():
+	giao = lambda ngay: (lambda tu: 100 if tu is None else ngay.get(tu, -1))  # noqa: E731
+	# Nhận 300 ở kho gốc, chuyển 250 sang kho bán, bán 100 bánh: sổ kho bán vẫn 250.
+	goc = [(_luc(-15), 300, ""), (_luc(-14), -250, "")]
+	kho = {GOC: _kho(50, None, goc), "Bán": _kho(250, None, [(_luc(-14), 250, "")])}
+	la("chưa đếm: đã nhận trừ đã bán", nd.co_trong_kho(kho, giao({}), GOC), (200.0, None))
+	kho["Bán"]["dem"] = {"luc": _luc(-1), "so": 130}
+	kho["Bán"]["dong"].append((_luc(0), 20, ""))
+	kho[GOC]["ton"] = 30
+	la("đếm hôm qua, sau đó chuyển thêm 20, bán thêm 8", nd.co_trong_kho(kho, giao({_luc(-1): 8}), GOC), (30 + 130 + 20 - 8, _luc(-1)))
+	# Kho gốc đếm được 40 dù sổ ghi 30.
+	kho[GOC]["dem"] = {"luc": _luc(-1), "so": 40}
+	la("kho gốc cũng đếm", nd.co_trong_kho(kho, giao({_luc(-1): 8}), GOC)[0], 182.0)
+	# Cup: bếp dùng cho bánh thì sổ bếp đã trừ. Kho bán đếm 0 rời, 20 đang đựng bánh.
+	cup = {"Bếp": _kho(60, (_luc(-1), 70), [(_luc(-10), 200, ""), (_luc(-5), -130, "dung"), (_luc(0), -10, "dung")]), "Bán": _kho(0, (_luc(-1), 20))}
+	la("cup: làm bánh không làm mất cup, giao bánh mới mất", nd.co_trong_kho(cup, giao({_luc(-1): 15}), GOC)[0], 75.0)
+	cup["Bếp"]["dem"] = None
+	la("còn một kho giữ hàng chưa đếm thì không ghép số đếm", nd.co_trong_kho(cup, giao({}), GOC), (100.0, None))
+	cup["Bán"]["ton"] = 5
+	la("kia đã đếm và còn hàng cũng không cứu được", nd.co_trong_kho(cup, giao({_luc(-1): 15}), GOC), (100.0, None))
+	cup["Bếp"]["dem"] = {"luc": _luc(-15), "so": 200}
+	la("hai lần đếm cách nhau quá lâu cũng vậy", nd.co_trong_kho(cup, giao({}), GOC)[1], None)
+	la("chỉ kho gốc giữ và đã đếm", nd.co_trong_kho({GOC: _kho(90, (_luc(-1), 80))}, giao({_luc(-1): 5}), GOC), (75.0, _luc(-1)))
+	la("điều chỉnh kiểm kê cũ không trừ thêm lần nữa", nd.co_trong_kho({"Bán": _kho(150, None, [(_luc(-14), 250, ""), (_luc(-9), 150, "dem")])}, giao({}), GOC)[0], 150.0)
+	la("không ra số âm", nd.co_trong_kho({"Bán": _kho(5, None, [(_luc(-2), 5, "")])}, giao({}), GOC)[0], 0.0)
+
+
+@ca("nên đặt: không quá phần dùng sau ngày hàng về; vượt tính theo mức nhà in đòi khi còn cần")
+def _nen():
+	la("thường, đủ, về trễ, về sau mùa, lẻ", [nd.tinh_nen_dat(*x) for x in ((100, 40, 10, 90), (100, 90, 30, 90), (100, 0, 0, 25), (100, 0, 0, 0), (10.2, 0, 0, 99))],
+		[50.0, 0.0, 25.0, 0.0, 11.0])
+	la("vượt", [nd.la_vuot(*x) for x in ((50, 50, 0), (51, 50, 0), (100, 50, 100), (101, 50, 100), (1, 0, 100), (0, 0, 0))], [False, True, False, True, True, False])
+	d = {"dvt": "Cái", "can": 60.0, "het_mua": dt.date(2027, 1, 14), "khach_dat": 12, "co": 1130.0, "dem_luc": _luc(0), "dem_boi": "Người Đếm Giả", "dang_ve": 30, "ve": dt.date(2027, 1, 20), "cach": "nhip"}
+	la("câu giải thích", nd.cau_giai(d), "Còn cần 60 cái tới 14/01 (khách đã đặt 12), đang có 1.130 (đếm 09:00 20/12, Người Đếm Giả), đang về 30. Đặt hôm nay thì 20/01 mới về, đã hết mùa.")
+	dung("chưa đếm thì nói là theo sổ", "theo sổ" in nd.cau_giai(dict(d, dem_luc=None)))
+
+
+@ca("nên đặt: biết bao bì dùng cho bánh nào: người khai trước, rồi công thức, rồi phần cùng bộ; dùng quanh năm thì bỏ qua")
+def _banh():
+	khai = {"HOP": (["B1", "CU"], 0), "CUP": ([], 0), "DE": ([], 2), "LE": ([], 0), "TUI": ([], 0)}
+	ct = {"CUP": {"B1": 1.0, "B2": 1.0}, "TUI": {"B1": 1.0, "QUANHNAM": 1.0}}
+	ra = nd.xep_banh(["CUP", "DE", "HOP", "LE", "TUI"], khai, ct, {"CUP": "Bộ", "DE": "Bộ"}, {"B1", "B2"}, {"CUP": [], "TUI": ["QUANHNAM"]})
+	la("ra", ra, {"HOP": {"banh": {"B1": 1.0}, "nguon": "khai"}, "CUP": {"banh": {"B1": 1.0, "B2": 1.0}, "nguon": "cong_thuc"},
+		"DE": {"banh": {"B1": 2, "B2": 2}, "nguon": "bo"}})
+
+
+class _Don(dict):
+	def __getattr__(self, k):
+		return self.get(k)
+
+	def set(self, k, v):
+		self[k] = v
+
+
+def _don(sl, ly_do=""):
+	return _Don(name="DM-GIA", items=[_Don(item_code="H1", stock_qty=sl)], **{nd.O_LY_DO: ly_do})
+
+
+def _kq(nen):
+	return {"H1": {"ma": "H1", "ten": "Hộp <giả>", "chua_biet": 0, "nen": nen, "it_nhat": 0, "giai": "vì sao"}}
+
+
+@ca("nên đặt: ghi sổ đơn mua giữ số, người đặt, lý do; vượt chỉ nhắc, tính hỏng thì đơn vẫn đi")
+def _hook():
+	tin, loi = [], []
+	with um.patch.object(nd.frappe, "msgprint", lambda c, **k: tin.append(c), create=True), um.patch.object(nd.frappe, "log_error", lambda *a, **k: loi.append(a), create=True), \
+			um.patch.object(nd.frappe, "get_traceback", lambda: "", create=True), um.patch.object(nd.frappe, "throw", um.Mock(side_effect=AssertionError("chặn đơn")), create=True), \
+			um.patch.object(nd.frappe, "utils", um.Mock(get_fullname=lambda u: "Người Mua Giả", escape_html=lambda x: x.replace("<", "&lt;")), create=True):
+		with um.patch.object(nd, "tinh", lambda *a, **k: _kq(20)):
+			d = _don(78)
+			nd.ghi_vet_don_mua(d)
+			la("vượt, chưa lý do", (d[nd.O_AI], d["items"][0][nd.O_NEN], len(tin), "&lt;giả>" in tin[0]), ("Người Mua Giả", 20, 1, True))
+			d = _don(78, "Để dành mùa sau")
+			nd.ghi_vet_don_mua(d)
+			la("có lý do thì không nhắc nữa", (d[nd.O_LY_DO], len(tin)), ("Để dành mùa sau", 1))
+			d = _don(20, "lý do cũ còn sót")
+			nd.ghi_vet_don_mua(d)
+			la("sửa về đúng số thì xoá dấu vượt", (d[nd.O_LY_DO], d[nd.O_AI], len(tin)), ("", "", 1))
+			d = _don(10)
+			d["items"].append(_Don(item_code="H1", stock_qty=15))
+			nd.ghi_vet_don_mua(d)
+			la("hai dòng cùng mã thì cộng lại", (d[nd.O_AI], len(tin)), ("Người Mua Giả", 2))
+		with um.patch.object(nd, "tinh", um.Mock(side_effect=RuntimeError("hỏng"))):
+			nd.ghi_vet_don_mua(_don(78))
+			la("tính hỏng thì ghi nhật ký, đơn vẫn đi", (len(loi), len(tin)), (1, 2))
+
+
+@ca("nên đặt: chỉ mở phiếu đếm ở kho còn hàng, chưa đếm gần đây, chưa có phiếu mở")
+def _dem():
+	kho = {"H1": {"A": _kho(5), "B": _kho(0), "C": _kho(9, (_luc(-1), 9)), "D": _kho(9, (_luc(-2), 9)), "E": _kho(3)}, "H2": {"A": _kho(2)}}
+	la("kho", nd.can_dem(kho, {("H1", "E")}, NAY), {"A": ["H1", "H2"], "D": ["H1"]})
+
+
+@ca("nên đặt: phiếu đếm bao bì không khoá nhập xuất, che tồn sổ, không tự ghi sổ")
+def _phieu():
+	gc = kiem_ke.GHI_CHU_BAO_BI % "30/12/2026"
+	la("ghi chú", (kiem_ke.la_phieu_dem_hang_ngay(gc), kiem_ke.la_dem_bao_bi(gc), kiem_ke.la_dem_bao_bi(kiem_ke.GHI_CHU_LICH % "x"), kiem_ke.la_dem_bao_bi("")), (True, True, False, False))
+	la("không có dấu máy chia thì không tự vào sổ", kiem_ke.tu_ghi_so_duoc({"vgb_may_chia": 0, "ghi_chu": gc, "kho": "Kho tổng 307 - TV"}), False)
+
+
+@ca("ô Dùng cho bánh: đọc danh sách, bỏ trùng, mã lạ bị chặn, không gửi thì không đụng")
+def _khai():
+	co = lambda ds: {"B1", "B2"}  # noqa: E731
+	la("đọc", bao_bi.doc_khai({"banh": "B1, B2,B1"}, set(), co), ({bao_bi.O_BANH: "B1,B2"}, ""))
+	la("danh sách, rỗng, không gửi", [bao_bi.doc_khai(v, set(), co)[0] for v in ({"banh": ["B2"]}, {"banh": ""}, {})], [{bao_bi.O_BANH: "B2"}, {bao_bi.O_BANH: ""}, {}])
+	dung("mã lạ", "LA" in bao_bi.doc_khai({"banh": "B1,LA"}, set(), co)[1])
+
+
+@ca("kế hoạch mua hàng: bao bì trừ tồn mọi kho, bánh thiếu hộp trong công thức được nêu tên")
+def _ke_hoach():
+	bc = {"ton": 5, "ton_tat_ca": 60, "cho_ve": 0}
+	la("tồn", (ke_hoach_mua.dong_mua("H", 100, ke_hoach_mua.ton_bao_bi(bc), {"dvt": "Cái"})["thieu"], ke_hoach_mua.dong_mua("H", 100, bc, {"dvt": "Cái"})["thieu"], bc["ton"]), (40.0, 95.0, 5))
+	la("thiếu vỏ", ke_hoach_mua.thieu_vo(["B1", "B2", "B3", "B4"], {"B1": ["CUP", "BOT"], "B2": ["CUP", "HOP"], "B4": ["TUI"]}, {"CUP": "cup giay", "HOP": "hop gia lon", "TUI": "tui giay"}), ["B1"])

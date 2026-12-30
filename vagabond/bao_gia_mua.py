@@ -610,13 +610,16 @@ def doi_thue(name, chon, gom=0, dong=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def xac_nhan(name):
+def xac_nhan(name, ly_do_vuot=None):
 	"""Thu mua xác nhận đơn nháp. Đơn mua không ghi sổ cái, sổ kho; không tự gửi thư cho nhà cung cấp."""
 	_quyen("xác nhận đơn mua")
 	po = _don_nhap(name)
 	if (po.get("vgb_du_tu_phieu") or "").strip():
 		# Xác nhận riêng đơn này thì phiếu nhập của phần dư không được lập, hàng không vào sổ kho.
 		frappe.throw("Đây là phần nhà cung cấp giao dư. Mở đơn, bấm Nhập kho phần dư hoặc Trả nhà cung cấp.")
+	from vagabond import nen_dat
+
+	nen_dat.dat_ly_do(po, ly_do_vuot)
 	po.submit()
 	return {"don": po.name, "docstatus": po.docstatus}
 

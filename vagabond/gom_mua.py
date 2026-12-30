@@ -701,7 +701,7 @@ def tim_ncc(tu_khoa=""):
 
 
 @frappe.whitelist(methods=["POST"])
-def chot(ncc, dong, ncc_chon=None, cho=None):
+def chot(ncc, dong, ncc_chon=None, cho=None, ly_do_vuot=None):
 	"""Chốt một nhóm: ghi phần duyệt lên phiếu xin rồi lập đơn mua cho nhà cung cấp.
 
 	Mỗi kho nhận một đơn riêng: bản in chỉ ghi một địa chỉ Giao tới, gộp hai kho vào một
@@ -709,7 +709,8 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 
 	Đọc lại dòng phiếu xin NGAY LÚC CHỐT, không tin danh sách máy khách gửi
 	lên: giữa lúc mở màn và lúc bấm, phiếu có thể đã được người khác duyệt.
-	`cho` là số chờ mua của từng dòng lúc mở màn, xem `dung_man`.
+	`cho` là số chờ mua của từng dòng lúc mở màn, xem `dung_man`. `ly_do_vuot`: lý do đặt bao bì bánh mùa
+	nhiều hơn số hệ thống tính (nen_dat.py).
 	Mọi thứ trong một giao dịch: lập đơn hỏng thì phần duyệt cũng lùi."""
 	_kiem_quyen()
 	so, loi = doc_dong_chot(dong)
@@ -732,7 +733,7 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	phan_mon, loi = doc_phan_chot(goc, lua_chon, ncc_that)
 	if loi:
 		frappe.throw(loi)
-	from vagabond import bao_bi
+	from vagabond import bao_bi, nen_dat
 
 	dan, loi = bao_bi.doc_dan(goc, bao_bi._ma_bo_phan(), ncc_that)
 	if loi:
@@ -807,6 +808,7 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 			po = _lap_don(n, dong, chia, theo_don[(n, kho)], lua_chon,
 				{ma: v for (nha, ma), v in dan.items() if nha == n},
 				[ma for ma, ds_ in phan_mon.items() if any(p["khong_ten"] and p["ncc"] == n for p in ds_)])
+			nen_dat.dat_ly_do(po, ly_do_vuot)
 			po.flags.ignore_permissions = True
 			po.insert()
 			cac_po.append(po)

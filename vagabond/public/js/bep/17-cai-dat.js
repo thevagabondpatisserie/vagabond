@@ -2025,6 +2025,12 @@ function bbTenBoPhan(cai, ma) {
   var x = ((cai && cai.bo_phan) || []).filter(function (y) { return y.ma === ma; })[0];
   return x ? x.ten : shortDep(ma || '');
 }
+/* Tên các bánh đã chọn. Bánh mùa đã qua không còn trong danh sách chọn thì lấy tên máy chủ gửi kèm. */
+function bbTenBanh(cai, v) {
+  var ten = Object.assign({}, cai.ten_banh);
+  (cai.banh || []).forEach(function (b) { ten[b.ma] = b.ten; });
+  return pvRutGon(String(v.banh || '').split(',').filter(Boolean).map(function (m) { return ten[m] || m; }), 3, 'bánh');
+}
 function bbHtml(v, cai, tu) {
   var nhan = function (t, phu) { return '<div style="font-size:14px;color:#344054;margin:14px 0 6px;font-weight:700">' + t + (phu ? ' <span style="font-weight:400;font-size:13px;color:#667085">' + phu + '</span>' : '') + '</div>'; };
   var chips = function (k, ds) {
@@ -2040,6 +2046,7 @@ function bbHtml(v, cai, tu) {
     return '<div style="display:flex;align-items:center;gap:10px"><input class="tin" data-bbso="' + k + '" inputmode="decimal" data-sl="' + (nguyen ? 'nguyen' : '1') + '" value="' + h(v[k] ? slChuoi(v[k]) : '') + '" placeholder="0" style="width:130px;height:48px;margin:0" aria-label="' + h(dvi) + '"><span style="font-size:14px;color:#5a6070">' + h(dvi) + '</span></div>';
   };
   return (tu ? '<div style="font-size:13px;line-height:1.55;background:#ecfdf3;color:#05603a;border-radius:10px;padding:9px 11px;margin-top:8px">Đã chép sẵn từ <b>' + h(tu) + '</b>. Chỉ sửa chỗ khác mùa trước.</div>' : '') +
+    nhan('Dùng cho bánh', '(để tính nên đặt thêm bao nhiêu)') + chon('banh', bbTenBanh(cai, v) || 'Chưa chọn bánh') +
     nhan('Là phần nào của bộ') + chips('phan', cai.phan) +
     nhan('Thuộc bộ', '(hàng lẻ thì để trống)') + chon('bo', v.bo || 'Chưa thuộc bộ nào') +
     (v.bo ? nhan('Mấy cái một bộ') + so('so', 'cái trong một bộ') : '') +
@@ -2066,6 +2073,15 @@ function bbVe(o, v, cai, tu, doi) {
     if (t) { var k = t.getAttribute('data-bbchip'), x = t.getAttribute('data-bbv'); return dat(k, v[k] === x ? '' : x); }
     t = e.target.closest('[data-bbchon]');
     if (!t) return;
+    if (t.getAttribute('data-bbchon') === 'banh') {
+      if (!(cai.banh || []).length) return toast('Chưa có mùa nào đang bán. Mở mùa ở Kiểm bánh theo mùa trước.', 5000);
+      var cu = String(v.banh || '').split(',').filter(Boolean), co = {};
+      cai.banh.forEach(function (y) { co[y.ma] = 1; });
+      var bs = await hoiChonNhieu('Dùng cho bánh nào?', 'Chọn mọi bánh dùng bao bì này.', cai.banh.map(function (y) { return { k: y.ma, nhan: y.ten }; }), cu, 'Xong', 'Bỏ chọn hết');
+      /* Bánh mùa cũ không hiện trong danh sách thì giữ nguyên, không tự bỏ. */
+      if (bs != null) dat('banh', cu.filter(function (m) { return !co[m]; }).concat(bs.filter(function (m) { return co[m]; })).join(','));
+      return;
+    }
     if (t.getAttribute('data-bbchon') === 'giu') {
       var g = await hoiChon('Ai giữ hàng này?', '', [{ k: '', nhan: 'Chưa chọn bộ phận' }].concat((cai.bo_phan || []).map(function (y) { return { k: y.ma, nhan: y.ten }; })), v.giu || '');
       if (g != null) dat('giu', g);
@@ -2095,6 +2111,7 @@ async function bbSua(ma) {
   catch (e) { toast(errMsg(e), 6000); return false; }
   finally { busy(0); }
   return new Promise(function (xong) {
+    r.cai.ten_banh = r.ten_banh;
     var v = r.v, k = hopKhung('Thông tin mua bao bì', '<div style="font-size:14.5px;font-weight:700;line-height:1.4">' + h(r.ten) + '</div><div data-bbkhung></div>',
       '<button class="btn gh" data-bbthoi style="flex:1;margin:0">Thôi</button><button class="btn" data-bbluu style="flex:2;margin:0">Lưu</button>');
     bbVe(k.box.querySelector('[data-bbkhung]'), v, r.cai, r.tu);
@@ -2127,7 +2144,7 @@ function dmBbVe() {
 function dmBbGoiY(g) {
   if (!g || !dmLaBaoBi()) return;
   var s = dmVe.bb = dmVe.bb || { v: {}, cham: {}, tu: '' }, cu = JSON.stringify([s.v, s.tu]);
-  ['phan', 'bo', 'so', 'giu', 'dong', 'ngay', 'it_nhat'].forEach(function (k) { if (!s.cham[k]) s.v[k] = g[k] || ''; });
+  ['phan', 'bo', 'so', 'giu', 'dong', 'ngay', 'it_nhat', 'banh'].forEach(function (k) { if (!s.cham[k]) s.v[k] = g[k] || ''; });
   s.tu = g.tu || '';
   if (JSON.stringify([s.v, s.tu]) !== cu) dmBbVe();
 }

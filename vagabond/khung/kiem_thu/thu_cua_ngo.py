@@ -724,6 +724,8 @@ CUA_NGO = {
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi", "lay_phieu_moi"],
+	# 30/12/2026: hỏi số bao bì bánh mùa nên đặt trước khi đặt; chan_neu_khong_thu_mua, chỉ đọc.
+	"nen_dat.py": ["xem"],
 	# v1143 đơn vị mua gợi ý cho màn tạo Yêu cầu mua hàng, chỉ đọc.
 	"don_vi_mua.py": ["goi_y"],
 	"bo_ho_so.py": ["tai"],

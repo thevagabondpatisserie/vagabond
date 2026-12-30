@@ -197,9 +197,10 @@ async function gduBam(e) {
     if (ly === null) return false;
     if (!String(ly).trim()) { toast('Ghi lý do để Kho và nhà cung cấp biết.', 4000); return false; }
   } else if (!await confirmSheet('Nhập kho phần giao dư?', 'Hàng vào kho theo giá đơn gốc, tính vào công nợ nhà cung cấp khi hoá đơn về.', 'Nhập kho')) return false;
+  else { ly = await ndtHoi({ don: don }); if (ly === null) return false; }
   busy(1);
   try {
-    var r = t.hasAttribute('data-gdutra') ? await api('vagabond.nhan_du.tra_ncc', { don: don, ly_do: ly }) : await api('vagabond.nhan_du.duyet', { don: don });
+    var r = t.hasAttribute('data-gdutra') ? await api('vagabond.nhan_du.tra_ncc', { don: don, ly_do: ly }) : await api('vagabond.nhan_du.duyet', { don: don, ly_do_vuot: ly });
     toast(r.phieu ? '✓ Đã nhập kho phần dư, phiếu ' + r.phieu : 'Đã báo Kho trả phần dư', 5000);
     return true;
   } catch (e2) { toast(errMsg(e2), 7000); return false; }
@@ -557,6 +558,7 @@ async function scrDonMuaXem() {
       ? '<div style="margin-top:9px;background:#fff6e5;border:1.5px solid #fde3a7;border-radius:9px;padding:10px 12px;font-size:13px;color:#8a5b00">' +
         'Đơn này còn nợ <b>' + money(d.con_nhan) + '</b> đơn vị của <b>' + d.so_mon_con + ' món</b>. Kho vào màn Nhập kho, tab "Còn phải nhận" để nhận đợt tiếp theo.</div>'
       : '') +
+    (d.vuot ? '<div style="margin-top:9px;background:#fff6e5;border:1.5px solid #fde3a7;border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#8a5b00"><b>Đặt nhiều hơn số cần tới hết mùa.</b><br>' + h(d.vuot.ai) + ': ' + h(d.vuot.ly_do || 'chưa ghi lý do') + '</div>' : '') +
     dcDonNay(d) +
     '</div>';
 
@@ -570,7 +572,7 @@ async function scrDonMuaXem() {
         '<div style="color:#5a6070;font-size:13px">đặt ' + h(kl(m.sl, m.dvt)) +
         ' · đã nhận ' + h(kl(m.da_nhan, m.dvt)) +
         (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + h(kl(m.con_lai, m.dvt)) + '</b>' : '') +
-        ' · ' + money(m.gia) + ' đ</div></div>' +
+        ' · ' + money(m.gia) + ' đ</div>' + (m.nen_vi ? '<div style="color:#5a6070;font-size:13px;line-height:1.45">' + h(m.nen_vi) + '</div>' : '') + '</div>' +
         '<div style="text-align:right;flex:none"><b style="white-space:nowrap">' + money(m.tien) + '</b>' +
         (d.khoa_sua === '' ? '<br><button type="button" data-sgdong="' + h(m.dong) + '" style="min-height:44px;min-width:44px;border:0;background:none;color:#0B7C93;font:inherit;font-size:13.5px;font-weight:700;padding:0">Sửa</button>' : '') + '</div></div>';
     }).join('') +
@@ -928,12 +930,33 @@ function bgmDoiThue(d) {
     finally { busy(0); }
   });
 }
+/* Màn con của scrGomMua và scrDonMuaXem: hộp, cup, túi bánh mùa đặt nhiều hơn số còn cần tới hết mùa thì hỏi lý do
+   trước khi đặt (nen_dat.py). Chỉ nhắc: chọn lý do là đặt được. Trả '' khi không có gì phải hỏi, chuỗi lý do,
+   hoặc null khi người đặt quay lại sửa số. Đọc số hỏng thì coi như không có gì phải hỏi. */
+function ndtCau(ds) {
+  return ds.slice(0, 3).map(function (x) {
+    return '<div style="margin-bottom:8px"><b>' + h(x.ten) + '</b><br>Đang đặt <b>' + kl(x.dat, x.dvt) + '</b>, nên đặt <b>' + kl(x.nen, x.dvt) + '</b>. ' + h(x.giai) + '</div>';
+  }).join('') + (ds.length > 3 ? '<div>và ' + (ds.length - 3) + ' món nữa</div>' : '');
+}
+async function ndtHoi(gui) {
+  var r;
+  busy(1);
+  try { r = await api('vagabond.nen_dat.xem', gui); } catch (e) { return ''; } finally { busy(0); }
+  if (!r || !(r.vuot || []).length) return '';
+  var k = await hoiChon('Đặt nhiều hơn số cần', ndtCau(r.vuot) + '<b>Vẫn đặt thì chọn lý do:</b>', r.ly_do.map(function (x) { return { k: x.k, nhan: x.k, mo_ta: x.mo_ta }; }));
+  if (k !== 'Khác') return k;
+  var ghi = await hoiChu('Lý do đặt thêm', 'Lưu trên đơn mua để tra lại.', '', { goi_y: 'Ví dụ: khách đặt thêm 50 hộp', bat_buoc: 1, nut: 'Tiếp tục đặt' });
+  return ghi || null;
+}
+
 async function bgmXacNhan(d) {
+  var ly = await ndtHoi({ don: d.name });
+  if (ly === null) return;
   if (!await hoiCo('Xác nhận đơn ' + d.name + '?', (d.ten_ncc || d.ncc) + ', ' + d.mon.length + ' món, tổng ' + money(d.tong) + ' đ' +
     (d.thue_dong.thieu ? '\nĐơn chưa chọn đủ thuế suất, thuế đang tính ' + money(d.thue_dong.tien) + ' đ.' : '') +
     '\nXác nhận xong thì không sửa số lượng, giá, thuế trên app được nữa. Kho thấy đơn để nhận hàng. Hệ thống không tự gửi thư cho nhà cung cấp.', 'Xác nhận đơn')) return;
   busy(1);
-  try { await api('vagabond.bao_gia_mua.xac_nhan', { name: d.name }); toast('Đã xác nhận đơn ' + d.name, 5000); go(scrDonMuaXem, true); }
+  try { await api('vagabond.bao_gia_mua.xac_nhan', { name: d.name, ly_do_vuot: ly }); toast('Đã xác nhận đơn ' + d.name, 5000); go(scrDonMuaXem, true); }
   catch (e) { toast(errMsg(e), 8000); }
   finally { busy(0); }
 }

@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1240
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+- Đếm hộp, cup bánh mùa trước khi đặt thêm
+- Kế hoạch mua hàng cho bánh theo mùa
+Mới: Gom yêu cầu mua hiện số hộp, cup bánh mùa nên đặt tới hết mùa. Đặt nhiều hơn vẫn được, hệ thống hỏi một lý do và ghi tên người đặt vào đơn. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Mới: Có người xin mua hộp, cup bánh mùa thì kho đang giữ nhận sẵn phiếu đếm, chỉ đúng mấy mã đó. | Đếm hộp, cup bánh mùa trước khi đặt thêm
+Sửa: Kế hoạch mua hàng trừ bao bì ở mọi kho, không đòi mua lại hộp đã chuyển sang quầy. | Kế hoạch mua hàng cho bánh theo mùa
+Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản phẩm, chọn bánh ở ô Dùng cho bánh cho từng hộp, túi bánh mùa đang dùng. Chưa chọn thì chưa có số nên đặt. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 

@@ -713,6 +713,27 @@ Mỗi phiếu kiểm kê là một kho, một nhóm hàng. Phiếu tự lưu nê
 - Kho tổng 307 chỉ bộ phận Kho tổng 307 chốt số.
 - Chốt rồi vẫn bấm [[Mở lại để sửa]] được. Lập nhầm thì bấm [[Huỷ phiếu kiểm kê này]].
 
+## Đếm hộp, cup bánh mùa trước khi đặt thêm
+Từ khoá: đếm hộp, đếm cup, hộp Panettone, hộp Tết, phiếu đếm bao bì, đang đựng bánh, in dư hộp, đặt thêm hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, Sales, Bếp đang giữ hộp | Kiểm kê (/kiem-ke) | [[Chốt phiếu]] |
+
+Có người xin mua hộp, cup bánh mùa thì hệ thống tự mở phiếu đếm cho từng kho đang giữ, chỉ đúng mấy mã được xin.
+
+**Các bước**
+1. Mở phiếu từ việc được giao, hoặc ở màn Kiểm kê.
+2. Ô Số lượng thực đếm: ghi hộp, cup còn trống.
+3. Ô Đang đựng bánh chưa bán: ghi hộp, cup đang có bánh. Hai ô không cộng vào nhau.
+4. Đếm đủ mọi mã rồi bấm [[Chốt phiếu]]. Thu mua thấy số mới ngay.
+
+**Lưu ý**
+- Không còn cái nào thì gõ 0, đừng để trống.
+- Đang đếm vẫn nhập, xuất, chuyển kho được như thường.
+- Kho vừa đếm trong ba ngày thì hệ thống không mở phiếu nữa.
+- Kế toán ghi sổ phiếu này như phiếu kiểm kê thường, số tồn trên sổ chỉ đổi lúc đó.
+
 ## Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiểm kê sáng, kiểm kê bếp, 10 món, lịch xoay vòng, tin kiểm kê 7:30, bếp Pastry, bếp Baker, bếp Lab, Kho tổng 307
 
