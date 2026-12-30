@@ -736,3 +736,7 @@
 ## Cờ cắm bánh (anh Việt 30/12/2026, v1228)
 - Bánh 16, 18, 20 cm dùng cờ dài 19 cm, bánh 12 cm dùng cờ dài 12 cm. Sales vẫn chọn được cỡ khác. Một nguồn: `coTheoBanh` trong `63-don-dat-truoc.js`.
 - Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không bóng, không nét gấp. Nhân viên cắt rồi tự bẻ.
+
+## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
+- *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
+- Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.
