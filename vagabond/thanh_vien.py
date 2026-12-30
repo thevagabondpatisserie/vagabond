@@ -332,7 +332,7 @@ def _vi(khach, hom_nay):
 
 	from vagabond import qua_qr
 
-	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_chon", "sl_chon"]
+	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
 	# đã dùng hay đã huỷ (tin Zalo thử lại phát rồi huỷ) không được đẩy mã còn
 	# hạn ra khỏi ví (Codex PR #517 vòng 11). Chỉ phần lịch sử bị giới hạn.
@@ -349,7 +349,7 @@ def _vi(khach, hom_nay):
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
 		# v1218: quà là món thì khách tự chọn dùng cho đơn kế tiếp, hệ thống tự đưa món vào đơn.
 		if qua_qr.chon_duoc(km.get(v.ctkm)):
-			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm, v.mon_chon, v.sl_chon), chon=1 if qua_qr.con_chon(v.chon_dung) else 0,
+			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm, v.mon_hua), chon=1 if qua_qr.con_chon(v.chon_dung) else 0,
 				hieu="passeport" if km[v.ctkm].get("hc_tu_ngay") else "cadeau" if km[v.ctkm].get("qr_tu_luc") else "")
 	# Dùng được lên đầu, rồi sắp mở/đã dùng.
 	thu_tu = {"dung_duoc": 0, "da_dung": 1, "het_han": 2, "da_huy": 3}

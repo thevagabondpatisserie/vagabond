@@ -52,14 +52,14 @@ def _():
 	la("23 dấu", [H.con_duong(n, 10, x) for x in (0, 1, 2, 3)], [(10, n[:10]), (10, n[10:20]), (3, [21, 22, 23]), (0, [])])
 
 
-@ca("v1224 món khách chọn: chương trình thu về đúng một món, giữ dòng điều kiện, giữ số lượng; món đã rút khỏi phiếu vẫn được một phần; không chọn thì nguyên vẹn, bản gốc không đổi")
+@ca("v1224 món khách chọn: chương trình thu về đúng một món, giữ dòng điều kiện, giữ số lượng; không chọn thì nguyên vẹn, bản gốc không đổi")
 def _():
-	from vagabond.khuyen_mai import chi_mon
+	from vagabond.khuyen_mai import chi_mon, doc_hua, ghi_hua
 
 	km = _km(dong_mon=[{"vai_tro": "Dieu kien", "item_code": "HOP"}, {"vai_tro": "Uu dai", "item_code": "A", "so_luong": 1}, {"vai_tro": "Uu dai", "item_code": "B", "so_luong": 2}])
-	rut = lambda mon, sl=None: [(m["item_code"], m.get("so_luong"), m["vai_tro"]) for m in chi_mon(km, mon, sl)["dong_mon"]]  # noqa: E731
-	la("B, đã rút", (rut("B"), rut("C")), ([("HOP", None, "Dieu kien"), ("B", 2, "Uu dai")], [("HOP", None, "Dieu kien"), ("C", 1, "Uu dai")]))
-	la("số đã hứa đứng trên số của phiếu, kể cả khi món đã rút", (rut("B", 3)[1], rut("C", 2)[1]), (("B", 3, "Uu dai"), ("C", 2, "Uu dai")))
+	rut = lambda *hua: [(m["item_code"], m.get("so_luong"), m["vai_tro"]) for m in chi_mon(km, hua)["dong_mon"]]  # noqa: E731
+	la("số đã hứa đứng trên số của phiếu, kể cả khi món đã rút, nhiều món giữ đủ", (rut(("B", 3)), rut(("C", 2), ("A", 1))[1:]), ([("HOP", None, "Dieu kien"), ("B", 3, "Uu dai")], [("C", 2, "Uu dai"), ("A", 1, "Uu dai")]))
+	la("ghi rồi đọc lại, ô trống", (doc_hua(ghi_hua([{"ma": "A", "sl": 1.5}, {"ma": "B", "sl": 2}])), doc_hua(None), doc_hua(ghi_hua([]))), ([("A", 1.5), ("B", 2)], [], []))
 	la("nguyên vẹn", (chi_mon(km, None) is km, len(km["dong_mon"]), H.tu_chon([1]), H.tu_chon([1, 2])), (True, 3, False, True))
 
 

@@ -390,22 +390,31 @@ def _doc_ctkm(ma):
 	return o
 
 
-def chi_mon(km, mon, sl=None):
-	"""THUẦN. Chương trình thu về đúng một món quà đã hứa với khách (Hộ chiếu bánh). mon rỗng là giữ nguyên. sl là số lượng ghi lúc
-	khách nhận: phiếu sửa số lượng hay rút món sau đó thì quà đã hứa không đổi."""
-	if not mon:
+def ghi_hua(mon):
+	"""THUẦN. Món quà đã hứa với khách, để lưu cùng mã: "[[mã món, số lượng], ...]". mon: [{ma, sl}]."""
+	return json.dumps([[m["ma"], m["sl"]] for m in mon], ensure_ascii=False) if mon else ""
+
+
+def doc_hua(hua):
+	"""THUẦN. Ngược của ghi_hua. Mã phát theo đường khác hay phát trước khi có ô này thì rỗng."""
+	return [(m, flt(sl) or 1) for m, sl in json.loads(hua or "[]")]
+
+
+def chi_mon(km, hua):
+	"""THUẦN. Chương trình thu về đúng các món quà đã hứa với khách. hua: [(mã món, số lượng)], rỗng là giữ nguyên. Phiếu sửa số lượng,
+	đổi hay rút món sau đó thì quà đã hứa không đổi."""
+	if not hua:
 		return km
 	ds = km.get("dong_mon") or []
 	qua = [m for m in ds if m.get("vai_tro") != "Dieu kien"]
-	mau = next((m for m in qua if m.get("item_code") == mon), None) or dict(qua[0] if qua else {"vai_tro": "Uu dai"}, ten_mon="", so_luong=1)
-	mau = type(km)(mau, item_code=mon, so_luong=flt(sl) or mau.get("so_luong"))
-	return type(km)(km, dong_mon=[m for m in ds if m.get("vai_tro") == "Dieu kien"] + [mau])
+	khac = dict(qua[0] if qua else {"vai_tro": "Uu dai"}, ten_mon="")
+	mau = {m.get("item_code"): m for m in qua}
+	return type(km)(km, dong_mon=[m for m in ds if m.get("vai_tro") == "Dieu kien"] + [type(km)(mau.get(ma) or khac, item_code=ma, so_luong=sl) for ma, sl in hua])
 
 
 def doc_ctkm_cua_ma(ma_ctkm, voucher=None):
-	"""Chương trình theo đúng mã trong ví. MỘT nơi biết mã đã hứa món nào, mấy phần: đơn đặt, quầy, ví và đối soát đều đọc qua đây."""
-	v = frappe.db.get_value("Vagabond Voucher", voucher, ["mon_chon", "sl_chon"], as_dict=True) if voucher else None
-	return chi_mon(_doc_ctkm(ma_ctkm), v.get("mon_chon"), v.get("sl_chon")) if v else _doc_ctkm(ma_ctkm)
+	"""Chương trình theo đúng mã trong ví. MỘT nơi biết mã đã hứa món nào, mấy phần: đơn đặt, quầy và đối soát đều đọc qua đây."""
+	return chi_mon(_doc_ctkm(ma_ctkm), doc_hua(frappe.db.get_value("Vagabond Voucher", voucher, "mon_hua")) if voucher else None)
 
 
 def _mon_theo_vai_tro(km, vai_tro):

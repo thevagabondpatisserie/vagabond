@@ -241,7 +241,7 @@ def _():
 		la("chưa đăng nhập, sai món, sai chương trình, sai chuyến", [bam(q2, sdt="")["ok"], bam(a)["ly_do"], bam(q2, ct="KHONG CO")["ok"], bam(q2, 2)["ok"], bam(q2, 0)["ok"], bam(q2, sdt=SDT[1])["ok"]], [0, "qua_doi_mon", 0, 0, 0, 0])
 		la("không lần nào sinh mã", frappe.db.count(Q.VC, {"ctkm": km}), 0)
 		r = bam(q2)
-		la("chọn món thứ hai", (r["ok"], r["qua"], frappe.db.get_value(Q.VC, r["ma"], "mon_chon")), (1, "1 Quà Thử 2", q2))
+		la("chọn món thứ hai", (r["ok"], r["qua"], frappe.db.get_value(Q.VC, r["ma"], "mon_hua")), (1, "1 Quà Thử 2", '[["%s", 1.0]]' % q2))
 		la("bấm lại, đổi món: vẫn quà cũ", [(x["ma"], x["qua"]) for x in (bam(q2), bam(q3))], [(r["ma"], r["qua"])] * 2)
 		la("giữ ngân sách theo món đã chọn", (frappe.db.get_value(Q.DT, _dong(km, kh).name, ["gia_von_uoc", "so_mon"]), frappe.db.count(Q.VC, {"ctkm": km}), _co(kh)), ((25000, 1), 1, [(1, 1)]))
 		la("vé trong ví", [[m["ten"] for m in x["mon"]] for x in tv._vi(kh, getdate(nowdate())) if x["ma"] == r["ma"]], [["Quà Thử 2"]])
@@ -342,3 +342,27 @@ def _():
 		doc.save(ignore_permissions=True)
 		B18._goi(Q.chon, SDT[0], ma=v)
 		la("đơn có món đã hứa", G._hang(G._dat((a, 1), bill_phone_number=SDT[0])), [(a, 1), (q1, 1)])
+
+
+@ca("v1224 bench: trần mỗi khách một phần thì đủ hai chuyến cũng chỉ hứa một, cả tự phát, tự chọn lẫn mô phỏng; trang không hứa chuyến mới; phần đầu thu hồi thì được cấp lại")
+def _():
+	nhom = _nhom("Banh")
+	a, q1, q2 = _banh("Tarte Thử", nhom), _banh("Quà Thử 1", nhom, 60000, 1000), _banh("Quà Thử 2", nhom, 60000, 1000)
+	kh, kh2 = _khach(SDT[0]), _khach(SDT[1])
+	with _canh():
+		km = _ct(q1, lan_moi_khach=1)
+		hd = _hd(kh, (a, 4, 100000))
+		dung("trước khi nhận trang vẫn hiện", P.cho_trang(kh))
+		la("tự phát", (len(P.xet(kh)), P.xet(kh), frappe.db.count(Q.VC, {"ctkm": km}), P.cho_trang(kh)), (1, [], 1, None))
+		dung("khách khác không bị ảnh hưởng", _hd(kh2, (a, 2, 100000)) and len(P.xet(kh2)) == 1)
+		_tra(hd)
+		Q.quet(chi=[])
+		_hd(kh, (a, 4, 100000))
+		la("thu hồi thì cấp lại đúng một phần", (_dong(km, kh).trang_thai, len(P.xet(kh)), P.xet(kh)), (T.THU_HOI, 1, []))
+		km = _ct([q1, q2], lan_moi_khach=1)
+		bam = lambda vong: B18._goi(P.chon_qua, SDT[0], ct=km, mon=q1, vong=vong)["ok"]  # noqa: E731
+		la("tự chọn", (bam(1), bam(2), frappe.db.count(Q.VC, {"ctkm": km})), (1, 0, 1))
+		km = _ct(q1, lan_moi_khach=1, hc_che_do="Mo phong")
+		P.xet(kh)
+		P.xet(kh)
+		la("mô phỏng đếm cùng luật", frappe.db.count(Q.DT, {"ctkm": km}), 1)

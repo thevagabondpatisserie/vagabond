@@ -7,7 +7,7 @@
  "field_order": [
   "ma", "ctkm", "ten_ctkm", "cb0", "trang_thai", "lo", "han_dung",
   "sb1", "ngay_dung", "hoa_don", "tien_giam", "cb1", "thu_ngan", "quay", "khach", "sdt",
-  "sb2", "email_nhan", "gui_cho", "chien_dich", "danh_cho", "chi_nguoi_nhan", "chon_dung", "mon_chon", "sl_chon", "ghi_chu"
+  "sb2", "email_nhan", "gui_cho", "chien_dich", "danh_cho", "chi_nguoi_nhan", "chon_dung", "mon_hua", "ghi_chu"
  ],
  "fields": [
   {"fieldname": "ma", "fieldtype": "Data", "label": "Ma voucher", "reqd": 1, "unique": 1, "read_only": 1, "in_list_view": 1, "in_standard_filter": 1},
@@ -35,12 +35,11 @@
   {"fieldname": "danh_cho", "fieldtype": "Link", "options": "Customer", "label": "Phát cho khách", "read_only": 1},
   {"fieldname": "chi_nguoi_nhan", "fieldtype": "Check", "label": "Chỉ dùng cho người nhận", "read_only": 1, "default": "0", "description": "Mã quà riêng (quà chào mừng, Ví quà thành viên): thu ngân không áp được cho hoá đơn khách khác. Đặt lúc phát mã."},
   {"fieldname": "chon_dung", "fieldtype": "Datetime", "label": "Khách chọn dùng lúc", "read_only": 1, "description": "Khách bấm Dùng cho đơn kế tiếp ở Ví quà. Trong 24 giờ hệ thống tự áp vào đơn đặt hoặc hoá đơn quầy của khách."},
-  {"fieldname": "mon_chon", "fieldtype": "Link", "options": "Item", "label": "Món khách chọn", "read_only": 1, "description": "Hộ chiếu bánh: mã này chỉ tặng đúng món đã hứa với khách, sửa chương trình sau đó không làm đổi."},
-  {"fieldname": "sl_chon", "fieldtype": "Float", "label": "Số lượng đã hứa", "read_only": 1, "depends_on": "mon_chon"},
+  {"fieldname": "mon_hua", "fieldtype": "Small Text", "label": "Món đã hứa", "read_only": 1, "hidden": 1, "description": "Món và số lượng ghi lúc khách có quà. Sửa chương trình sau đó không làm đổi quà của mã này."},
   {"fieldname": "ghi_chu", "fieldtype": "Small Text", "label": "Ghi chu"}
  ],
  "links": [],
- "modified": "2026-12-30 10:30:00.000000",
+ "modified": "2026-12-30 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Voucher",

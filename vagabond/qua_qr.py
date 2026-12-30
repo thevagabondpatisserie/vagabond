@@ -31,7 +31,7 @@ RE_MA = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 SO_NGAY_BU = 3        # đơn trả tiền trong bấy nhiêu ngày mà chưa có quyền thì bù
 SO_NGAY_THEO = 60     # quà ĐÃ DÙNG còn theo dõi đơn gốc và giá vốn trong bấy nhiêu ngày; quà chưa dùng thì theo tới khi hết hạn
 SO_NGAY_KHO = 2       # hoá đơn đã ghi sổ quá bấy nhiêu ngày mà món quà chưa trừ kho thì là ngoại lệ
-COT = ["name", "ctkm", "ten_ctkm", "don", "ma", "trang_thai", "han_quet", "cau_qua", "so_mon", "gia_von_uoc", "muc_don", "khach", "khach_goc",
+COT = ["name", "ctkm", "ten_ctkm", "don", "ma", "trang_thai", "han_quet", "cau_qua", "mon_hua", "so_mon", "gia_von_uoc", "muc_don", "khach", "khach_goc",
 	"voucher", "luc", "ngoai_le", "gia_von_that"]
 
 
@@ -91,14 +91,23 @@ def con_ngan_sach(ten, km, von, chay, khoa=True):
 	return T.vua_ngan_sach(km.get("qr_ngan_sach"), sum(flt(r.gia_von_uoc) for r in giu), von) and T.con_luot(km, len(giu), sum(flt(r.so_mon) for r in giu), K.mon_moi_bo(km))
 
 
-def tao_ma(km, khach, sdt, han, nguon_ma, mon_chon=None, sl_chon=0):
-	"""Mã trong ví của đúng một khách. mon_chon, sl_chon: món và số lượng đã hứa, sửa phiếu sau đó không làm đổi. Trả mã."""
+def con_luot_khach(km, khach, tt=T.DA_NHAN, khoa=True):
+	"""Khách còn được hứa thêm một phần quà của chương trình không: quyền đã thu hồi không tính. Mô phỏng và đối chứng đếm riêng, theo khách của
+	đơn gốc vì chưa ai nhận. Nơi cấp giữ khoá hồ sơ khách trước khi hỏi; khoa False chỉ để hiện lên trang."""
+	tran = cint(km.get("lan_moi_khach"))
+	loc = "khach = %s and trang_thai != %s" if tt == T.DA_NHAN else "khach_goc = %s and trang_thai = %s"
+	return not tran or cint(frappe.db.sql("select count(*) from `tab" + DT + "` where ctkm = %s and " + loc + (" for update" if khoa else ""),
+		(km["name"], khach, T.THU_HOI if tt == T.DA_NHAN else tt))[0][0]) < tran
+
+
+def tao_ma(km, khach, sdt, han, nguon_ma, mon_hua):
+	"""Mã trong ví của đúng một khách. mon_hua: các món và số lượng đã hứa (khuyen_mai.ghi_hua), sửa phiếu sau đó không làm đổi. Trả mã."""
 	from vagabond import khuyen_mai as K
 	from vagabond.zalo_kich_ban import cat
 
 	vc = K._sinh_ma_moi(1)[0]
 	frappe.get_doc({"doctype": VC, "ma": vc, "ctkm": km["name"], "ten_ctkm": cat(km.get("ten"), 140), "trang_thai": "Chua dung", "han_dung": han,
-		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma, "mon_chon": mon_chon, "sl_chon": sl_chon,
+		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma, "mon_hua": mon_hua,
 		"chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
 	return vc
 
@@ -209,7 +218,7 @@ def cap(don):
 		try:
 			frappe.db.savepoint("vgb_cap_qua_qr")
 			frappe.get_doc({"doctype": DT, "ctkm": ten, "ten_ctkm": km.get("ten"), "don": n["don"], "ma": secrets.token_urlsafe(18), "trang_thai": tt,
-				"luc": now_datetime(), "kiem_luc": now_datetime(), "han_quet": han, "cau_qua": T.cau_qua(mon)[:140], "so_mon": sum(m["sl"] for m in mon),
+				"luc": now_datetime(), "kiem_luc": now_datetime(), "han_quet": han, "cau_qua": T.cau_qua(mon)[:140], "mon_hua": K.ghi_hua(mon), "so_mon": sum(m["sl"] for m in mon),
 				"gia_von_uoc": von, "muc_don": km.get("qr_don_tu"), "khach_goc": n["khach"]}).insert(ignore_permissions=True)
 		except frappe.UniqueValidationError:
 			frappe.db.rollback(save_point="vgb_cap_qua_qr")  # lượt chạy cùng lúc đã cấp cho đơn này
@@ -352,10 +361,9 @@ def nhan(ma=None):
 	han = tv.han_ma_vi(km, tv._hom_nay(), None)
 	if not cint(km.get("bat")) or not han:
 		return {"ok": 0, "ly_do": "qua_het_han"}
-	if cint(km.get("lan_moi_khach")) and cint(frappe.db.sql("select count(*) from `tab%s` where khach = %%s and ctkm = %%s and trang_thai != %%s for update" % DT,
-			(khach, q.ctkm, T.THU_HOI))[0][0]) >= cint(km["lan_moi_khach"]):
+	if not con_luot_khach(km, khach):
 		return {"ok": 0, "ly_do": "qua_het_luot"}
-	vc = tao_ma(km, khach, nd, han, "Quà trên mã QR")
+	vc = tao_ma(km, khach, nd, han, "Quà trên mã QR", q.mon_hua)
 	frappe.db.set_value(DT, q.name, {"trang_thai": T.DA_NHAN, "khach": khach, "nhan_luc": now_datetime(), "voucher": vc})
 	frappe.db.commit()
 	return {"ok": 1, "cu": 0, "qua": q.cau_qua, "ma": vc, "han": ngay_vn(han), "trang_thai": "dung_duoc"}
@@ -368,9 +376,11 @@ def chon_duoc(km):
 	return (km or {}).get("cach_thuc") in T.CACH_TANG and not cint((km or {}).get("can_otp"))
 
 
-def anh_ten_mon(ctkm, chi=None, sl=0):
-	"""Món quà cho trang khách: [{ma, ten, sl, anh}]. chi, sl: món và số lượng đã hứa với khách, chỉ trả món đó."""
-	mon = [frappe._dict(item_code=chi, so_luong=sl)] if chi else frappe.get_all("Vagabond CTKM Mon", filters={"parent": ctkm, "parenttype": KM, "vai_tro": ["!=", "Dieu kien"]}, fields=["item_code", "so_luong"],
+def anh_ten_mon(ctkm, hua=None):
+	"""Món quà cho trang khách: [{ma, ten, sl, anh}]. hua: món đã hứa ghi trên mã, có thì chỉ trả các món đó."""
+	from vagabond.khuyen_mai import doc_hua
+
+	mon = [frappe._dict(item_code=m, so_luong=sl) for m, sl in doc_hua(hua)] or frappe.get_all("Vagabond CTKM Mon", filters={"parent": ctkm, "parenttype": KM, "vai_tro": ["!=", "Dieu kien"]}, fields=["item_code", "so_luong"],
 		order_by="idx asc", limit_page_length=0)
 	it = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", [m.item_code for m in mon] or [""]]}, fields=["name", "item_name", "image"], limit_page_length=0)}
 	return [{"ma": m.item_code, "ten": (it.get(m.item_code) or {}).get("item_name") or m.item_code, "sl": flt(m.so_luong) or 1, "anh": (it.get(m.item_code) or {}).get("image") or ""} for m in mon]

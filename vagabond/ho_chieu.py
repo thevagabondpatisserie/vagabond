@@ -88,7 +88,7 @@ def _phan(km):
 	from vagabond import khuyen_mai as K
 
 	mon = Q._mon(km)
-	cac = [K.chi_mon(km, m["ma"]) for m in mon] if T.tu_chon(mon) else [km]
+	cac = [K.chi_mon(km, [(m["ma"], m["sl"])]) for m in mon] if T.tu_chon(mon) else [km]
 	return [(k, Q._mon(k), Q._von_phan(Q._mon(k))) for k in cac]
 
 
@@ -133,16 +133,16 @@ def xet(khach, chon=None):
 			cu = frappe.db.get_value(Q.DT, {"don": don}, ["name", "trang_thai"], as_dict=True, for_update=True) or frappe._dict()
 			if not T.nen_cap(cu.trang_thai, chay):
 				continue
-			if not Q.con_ngan_sach(ten, km1, von, chay):
-				break
 			tt = QT.MO_PHONG if not chay else QT.DOI_CHUNG if dc else QT.DA_NHAN
+			if not Q.con_luot_khach(km, khach, tt) or not Q.con_ngan_sach(ten, km1, von, chay):
+				break
 			vc = ""
 			if tt == QT.DA_NHAN:
-				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh", mon[0]["ma"], mon[0]["sl"])
+				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh", K.ghi_hua(mon))
 				moi.append({"ma": vc, "ten": km.get("ten") or "", "uu_dai": cau, "han": ngay_vn(han)})
 			luc = now_datetime()
 			o = {"ctkm": ten, "ten_ctkm": km.get("ten"), "don": don, "trang_thai": tt, "luc": luc, "kiem_luc": luc, "nhan_luc": luc if vc else None,
-				"cau_qua": cau[:140], "so_mon": sum(m["sl"] for m in mon), "gia_von_uoc": von, "muc_don": km.get("hc_moi_dau"),
+				"cau_qua": cau[:140], "mon_hua": K.ghi_hua(mon), "so_mon": sum(m["sl"] for m in mon), "gia_von_uoc": von, "muc_don": km.get("hc_moi_dau"),
 				"khach_goc": khach, "khach": khach if vc else None, "voucher": vc, "ngoai_le": ""}
 			if cu.name:
 				frappe.db.set_value(Q.DT, cu.name, o)
@@ -225,6 +225,8 @@ def cho_trang(khach):
 			can = cint(km.get("hc_moc"))
 			if km["hc_che_do"] != "Tu chay" or can <= 0 or not K._hop_thoi_gian(km)[0] or _doi_chung(khach, km):
 				continue
+			if not Q.con_luot_khach(km, khach, khoa=False):
+				continue  # đủ số lần mỗi khách: không hứa chuyến mới, quà đã nhận nằm ở Ví quà
 			xong = sum(1 for tt in _da_co(ten, khach).values() if tt in (QT.DA_NHAN, QT.DA_DUNG, QT.HET_HAN))
 			phan = _phan(km)
 			con = [Q.con_ngan_sach(ten, k, von, True, khoa=False) for k, _m, von in phan]

@@ -204,6 +204,35 @@ def _():
 			la("lỗi phần quà", (G._hang(G._dat((banh, 1), bill_phone_number=SDT[0])), _vc(r["ma"])), ([(banh, 1)], "Chua dung"))
 
 
+@ca("v1224 bench: phiếu đổi món, đổi số lượng trước hay sau khi khách nhận thì quà trên mã QR vẫn đúng các món đã hứa ở ví, đơn đặt, quầy; quyền phát trước bản này đọc theo phiếu")
+def _():
+	banh, a, b, khac = _ma("Banh", 100000), _ma("QuaA", 60000, 1000), _ma("QuaB", 60000, 1000), _ma("Khac", 60000, 1000)
+	with _canh():
+		km = _ct(a)
+
+		def doi(*mon):
+			doc = frappe.get_doc(Q.KM, km)
+			doc.dong_mon = []
+			for ma, sl in mon:
+				doc.append("dong_mon", {"vai_tro": "Uu dai", "item_code": ma, "so_luong": sl})
+			doc.save(ignore_permissions=True)
+
+		doi((a, 1), (b, 2))
+		d1, d2, d3 = (_don(banh, sdt=s) for s in SDT)
+		for d in (d1, d2, d3):
+			Q.cap(d)
+		frappe.db.set_value(Q.DT, {"don": d3}, "mon_hua", None)  # quyền phát khi chưa có ô này
+		r1 = _nhan(d1)
+		doi((a, 5), (khac, 1))
+		r2, r3 = _nhan(d2, SDT[1]), _nhan(d3, SDT[2])
+		for ten, r, sdt, mong in (("sửa sau khi nhận", r1, SDT[0], [(a, 1), (b, 2)]), ("sửa trước khi nhận", r2, SDT[1], [(a, 1), (b, 2)]), ("quyền cũ", r3, SDT[2], [(a, 5), (khac, 1)])):
+			khach = Q._khach_cua_sdt(sdt)
+			la(ten + ": ví", [[(m["ma"], m["sl"]) for m in x["mon"]] for x in tv._vi(khach, getdate(nowdate())) if x["ma"] == r["ma"]], [mong])
+			_goi(Q.chon, sdt, ma=r["ma"])
+			la(ten + ": quầy", [(m["item_code"], m["qty"]) for m in Q.qua_cho_quay(khach=khach)["mon"]], mong)
+			la(ten + ": đơn đặt", sorted(G._hang(G._dat((banh, 1), bill_phone_number=sdt))), sorted([(banh, 1)] + mong))
+
+
 def _quay():
 	return next(d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon("Tại chỗ"))["ma"]
 
