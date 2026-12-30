@@ -157,7 +157,7 @@ function hoSoDu(them) {
     await K.nghi(3);
     var l = t.cac('luu_ho_so');
     bang('một lần lưu', l.length, 1);
-    bang('đúng dữ liệu', l[0].a.dat, { ten: 'Lan Anh Nguyễn', ngay: '14', thang: '11', nam: '1990', email: '', so_thich: ['tart'], dong_y_zalo: false });
+    bang('đúng dữ liệu', l[0].a.dat, { kenh_nhac: "Zalo", ten: 'Lan Anh Nguyễn', ngay: '14', thang: '11', nam: '1990', email: '', so_thich: ['tart'], dong_y_zalo: false });
     dung('có mã chống giả mạo', l[0].csrf === 'csrf-gia');
     dung('đọc lại hồ sơ', lan >= 2);
     bang('đã nhận quà rồi: lưu hồ sơ không gọi nhận quà', t.cac('nhan_qua').length, 0);

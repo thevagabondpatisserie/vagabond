@@ -414,3 +414,32 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .ve-dung p{flex-basis:100%}
 @media(min-width:900px){#vi{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}}
 @media(max-width:350px){.ve{--cuong:58px}.ve-anh{width:68px;height:68px}.ve-cuong b{font-size:34px}}
+/* v1220 Sinh nhật sắp tới */
+.sn-khoi{border-top:1px solid var(--line);padding:22px 0;margin-top:22px}
+.sn-khoi h2{font-family:inherit;font-size:22px;font-weight:400;line-height:1.3;text-transform:none;letter-spacing:0;color:inherit;margin:6px 0 14px}
+.sn-khoi .chips{margin:6px 0 14px}
+.sn-ds{display:grid;gap:10px;margin-top:10px}
+@media(min-width:760px){.sn-ds{grid-template-columns:1fr 1fr}}
+.sn-banh{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;min-height:76px;padding:8px;border:1px solid var(--line);color:inherit;text-decoration:none}
+.sn-hinh{display:block;width:76px;height:76px;background:var(--line);overflow:hidden}.sn-hinh img{width:100%;height:100%;object-fit:cover;display:block}
+.sn-chu{min-width:0}.sn-chu b,.sn-chu small,.sn-chu .sn-gia{display:block}.sn-chu b{font-weight:500;font-size:15px;line-height:1.35}
+.sn-chu small{font-size:13px;color:var(--fog);line-height:1.5}.sn-gia{font-size:14px}
+.sn-dat{font-size:13px;color:var(--cyan-bright);white-space:nowrap;padding-right:4px}
+/* Birthday Concierge (anh Việt 30/12/2026): banner bellboy ôm hộp bánh, tên chương trình là cụm chữ vẽ sẵn. */
+.ten-ct{display:block;background:currentColor;-webkit-mask:var(--ten) left center/contain no-repeat;mask:var(--ten) left center/contain no-repeat}
+.ten-ct.concierge{--ten:url("/assets/vagabond/web_order/hoa-tiet/ten-birthday.svg");aspect-ratio:198/118}
+.sn-bia{position:relative;background:#F6E9CB;color:#1A1A1A;border-radius:20px;overflow:hidden;margin:0 0 20px}
+.sn-bia .ten-ct{width:min(58%,230px);margin:22px 0 0 22px}
+.trang-dich-vu .sn-bia p{margin:12px 22px 0;font:15px/1.45 var(--qualy);color:#1A1A1A}
+.sn-bia img{display:block;width:100%;height:auto}
+@media(min-width:760px){.sn-bia{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:1fr auto auto 1fr}.sn-bia img{grid-area:1/2/5/3}.sn-bia .ten-ct{grid-area:2/1;width:min(76%,250px);margin:0 0 0 36px}.trang-dich-vu .sn-bia p{grid-area:3/1;margin:16px 0 0 36px}}
+.trang-dich-vu .sn-khoi h3.sn-tieu{margin:30px 0 6px;font:400 19px/1.35 var(--qualy);letter-spacing:0;text-transform:none;color:inherit}
+.sn-ds-ngay{list-style:none;margin:0 0 16px;padding:0}
+.sn-dong{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line-2,var(--line))}
+.sn-ngay{font:400 32px/1 'Vagabond Sans',var(--sans);letter-spacing:.03em;color:var(--cyan-bright)}
+.trang-dich-vu .sn-dong-chu b{display:block;font:15px/1.4 var(--qualy);overflow-wrap:anywhere}.sn-dong-chu span{display:block;font:13px/1.5 var(--qualy);color:var(--fog)}
+.trang-dich-vu .sn-khoi .sn-nut{min-height:44px;padding:0 16px}
+.trang-dich-vu .sn-khoi .sn-them{width:100%;margin:2px 0 12px}
+.sn-form{display:grid;gap:12px;padding:18px;margin:2px 0 14px;border:1px solid var(--line);border-radius:18px}.sn-form[hidden],.sn-them[hidden]{display:none}
+.sn-hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:760px){.trang-dich-vu .sn-khoi .sn-them{width:auto}.sn-form{max-width:520px}}

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1237
+- Nhắc sinh nhật sắp tới qua Zalo
+Mới: Nhắc sinh nhật trước 14, 7, 3 ngày và đúng ngày, tự dừng khi khách đã đặt bánh. Đang tắt, có nút Mô phỏng để xem trước. | Nhắc sinh nhật sắp tới qua Zalo
+Mới: Trang Thành viên có trợ lý nhắc tiệc: khách thấy những ngày đã đặt bánh, bấm Nhắc hoặc tự thêm ngày. | Nhắc sinh nhật sắp tới qua Zalo
+Việc Marketing: Bấm Mô phỏng ở thẻ Nhắc sinh nhật sắp tới, vài ngày sau xem danh sách sẽ nhắc. | Nhắc sinh nhật sắp tới qua Zalo
+Việc Marketing: Muốn thay hình bellboy trên trang Thành viên thì đổi ở trình biên tập web, mục Ảnh trên trang. | Nhắc sinh nhật sắp tới qua Zalo
+
 ## v1236
 - Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
 - Khách dùng quà trong ví tại quầy và trên đơn đặt

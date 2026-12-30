@@ -70,7 +70,7 @@ CAU_HOI_TV = (
 DT_HO_SO = "Vagabond Ho So CRM"
 VI_LICH_SU = 20      # số mã đã dùng/hết hạn/đã huỷ hiện trong Ví quà
 VI_CON_TOI_DA = 200  # trần an toàn cho mã chưa dùng của một khách
-COT_TV = ("ten_goi", "email_khach", "so_thich", "anh_dai_dien", "anh_mau", "dy_zalo", "qua_chao_mung")
+COT_TV = ("ten_goi", "email_khach", "so_thich", "anh_dai_dien", "anh_mau", "dy_zalo", "qua_chao_mung", "kenh_nhac_sn")
 
 
 # ------------------------------------------------------------------ THUẦN
@@ -166,6 +166,13 @@ def hien_sinh_nhat(v):
 		except ValueError:
 			return {"ngay": "", "thang": "", "nam": ""}
 	return {"ngay": v.day, "thang": v.month, "nam": "" if v.year == NAM_AN else v.year}
+
+
+def kenh_nhac(v):
+	"""Kênh khách chọn để nhận nhắc sinh nhật; lạ hay trống thì là Zalo như trước. THUẦN."""
+	from vagabond.nhac_sinh_nhat_thuan import kenh
+
+	return kenh(v)
 
 
 def chuan_email(s):
@@ -463,11 +470,71 @@ def toi():
 		'don_loi':ls['loi'], 'don_chua_mo':ls['chua_mo'], 'co_ho_so':bool(kh)}
 	ra.update(_phan_moi(kh, noi_dia))
 	ra['the_le'] = _the_le(kh.get('name'))
+	ra['sinh_nhat'] = _khoi_sinh_nhat(kh)
 	# v658: hạng không được dùng điểm (diem_web.HANG_CAM_TIEU, cùng luật quầy và
 	# web) thì khối điểm trên trang không mời "Đặt bánh và dùng điểm".
 	from vagabond.diem_web import HANG_CAM_TIEU
 	ra['diem_dung_duoc'] = 0 if str((hang or {}).get('ten_hang') or kh.get('vgb_hang') or '').strip().upper() in HANG_CAM_TIEU else 1
 	return ra
+
+
+def _khoi_sinh_nhat(kh, nguoi=0, ngan_sach=0):
+	"""v1220: khối Sinh nhật sắp tới. Đọc hỏng thì ẩn khối, không làm hỏng trang thành viên."""
+	if not (kh or {}).get('name'):
+		return None
+	try:
+		from vagabond import nhac_sinh_nhat
+
+		return nhac_sinh_nhat.cho_trang(kh['name'], kh.get('vgb_sinh_nhat'), nguoi, ngan_sach)
+	except Exception:
+		frappe.log_error(title="Trang thành viên: gợi ý bánh sinh nhật", message=frappe.get_traceback())
+		return None
+
+
+@frappe.whitelist(allow_guest=True)
+@rate_limit(limit=60, seconds=600)
+def goi_y_sinh_nhat(nguoi=0, ngan_sach=0):
+	"""v1220: gợi ý bánh sinh nhật theo số người và ngân sách. Khách lấy theo phiên, không nhận mã khách từ trình duyệt."""
+	_khong_cache()
+	so = _so_phien()
+	if not so:
+		return {'ok':0,'ly_do':'chua_dang_nhap'}
+	kh, ly = _khach_cua_so(_dn()._sdt_noi_dia(so))
+	if ly:
+		return {'ok':0,'ly_do':ly}
+	return {'ok':1, 'sinh_nhat':_khoi_sinh_nhat(kh, nguoi, ngan_sach)}
+
+
+def _doi_ngay_nhac(viec):
+	"""Khách lấy theo phiên đã xác thực, không nhận mã khách từ trình duyệt. `viec(khách)` trả mã lỗi, rỗng là xong."""
+	_khong_cache()
+	so = _so_phien()
+	if not so:
+		return {'ok':0,'ly_do':'chua_dang_nhap'}
+	kh, ly = _khach_cua_so(_dn()._sdt_noi_dia(so))
+	ly = ly or ('can_doi_chieu' if not kh else viec(kh['name']))
+	if ly:
+		return {'ok':0,'ly_do':ly}
+	frappe.db.commit()
+	return {'ok':1, 'sinh_nhat':_khoi_sinh_nhat(kh)}
+
+
+@frappe.whitelist(allow_guest=True, methods=['POST'])
+@rate_limit(limit=30, seconds=600)
+def them_ngay_nhac(ngay=None, thang=None, ten=None):
+	"""v1225: khách thêm một ngày để được nhắc đặt bánh mỗi năm."""
+	from vagabond import nhac_sinh_nhat
+
+	return _doi_ngay_nhac(lambda k: nhac_sinh_nhat.them_ngay(k, ngay, thang, ten))
+
+
+@frappe.whitelist(allow_guest=True, methods=['POST'])
+@rate_limit(limit=30, seconds=600)
+def bo_ngay_nhac(ma=None):
+	"""v1225: khách bỏ một ngày của chính mình."""
+	from vagabond import nhac_sinh_nhat
+
+	return _doi_ngay_nhac(lambda k: nhac_sinh_nhat.bo_ngay(k, ma))
 
 
 def _lich_su(khach, noi_dia, bat_dau=0):
@@ -549,14 +616,14 @@ def _phan_moi(kh, noi_dia):
 	if not kh:
 		hs = muc_ho_so({})
 		return {"ho_so": {"ten": "", "sinh_nhat": hien_sinh_nhat(None), "email": "", "so_thich": [], "dong_y_zalo": 0,
-			"anh_mau": ""}, "anh": "", "muc": hs, "vi": [], "qua": qua, "tien_do": None, "ma_tv": "", "tu_nam": "", "tu_thang": ""}
+			"anh_mau": "", "kenh_nhac": "Zalo"}, "anh": "", "muc": hs, "vi": [], "qua": qua, "tien_do": None, "ma_tv": "", "tu_nam": "", "tu_thang": ""}
 	tv = _ho_so_tv(kh["name"])
 	so_thich = chuan_so_thich(tv.get("so_thich"))
 	anh = _anh_data_url(tv.get("anh_dai_dien"))
 	ho_so = {"ten": tv.get("ten_goi") or ten_that(kh.get("customer_name")), "sinh_nhat": hien_sinh_nhat(kh.get("vgb_sinh_nhat")),
 		"email": tv.get("email_khach") or "", "so_thich": so_thich,
 		"dong_y_zalo": 1 if (tv.get("dy_zalo") or "") == "Đồng ý" else 0,
-		"anh_mau": tv.get("anh_mau") if tv.get("anh_mau") in ANH_MAU else ""}
+		"anh_mau": tv.get("anh_mau") if tv.get("anh_mau") in ANH_MAU else "", "kenh_nhac": kenh_nhac(tv.get("kenh_nhac_sn"))}
 	muc = muc_ho_so({"ten": tv.get("ten_goi") or "", "sinh_nhat": kh.get("vgb_sinh_nhat"), "dong_y": ho_so["dong_y_zalo"],
 		"anh": anh or ho_so["anh_mau"], "so_thich": so_thich})
 	vi = _vi(kh["name"], hn)
@@ -747,6 +814,8 @@ def luu_ho_so(dat=None):
 
 	crm._ho_so(khach, tao=True)
 	v = {"ten_goi": ten, "email_khach": email, "so_thich": json.dumps(chuan_so_thich(dat.get("so_thich")))}
+	if dat.get("kenh_nhac") is not None:  # lời gọi không gửi ô này (bước nhận quà) thì giữ nguyên lựa chọn cũ
+		v["kenh_nhac_sn"] = kenh_nhac(dat["kenh_nhac"])
 	if anh_mau:
 		cu = _ho_so_tv(khach).get("anh_dai_dien")
 		_xoa_anh(cu)

@@ -180,7 +180,9 @@ export const ANH_O_MAC_DINH = Object.fromEntries([
   ...NUMS.map(x => [x.ka, x.img]), ...ADDONS.map(x => [x.ka, x.img]),
   [THIEP_EP_KIM.ka, THIEP_EP_KIM.img], ['anh_co_mau', ANH_CO], ['anh_thiep_nho', ''],
   /* v769 (#704): hai ảnh phần mở đầu trang Bánh sỉ (si/app.js ANH_SI); chưa tải thì không có khối ảnh. */
-  ['anh_si_croissant', ''], ['anh_si_mat_cat', '']
+  ['anh_si_croissant', ''], ['anh_si_mat_cat', ''],
+  /* v1225 (#760): banner Birthday Concierge ở trang Thành viên (thanh-vien.js anhO). */
+  ['anh_tv_bellboy', '/assets/vagabond/web_order/hoa-tiet/bellboy.webp?v=1225']
 ]);
 /* v681 (BẢN 2 mục 2.7): logo cách thanh toán là tệp trong repo, không gọi link ngoài
    lúc chạy. Visa, Mastercard, JCB: payrexx/payment-logos (CC0). Napas, VietQR: logo chính
