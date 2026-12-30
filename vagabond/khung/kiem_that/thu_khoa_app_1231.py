@@ -1,4 +1,4 @@
-"""v1230 khoá app khi điện thoại chưa bật thông báo, trên ERPNext THẬT.
+"""v1231 khoá app khi điện thoại chưa bật thông báo, trên ERPNext THẬT.
 
 Luật bench #592: người, thiết bị, đăng ký thông báo do ca tự tạo; không tin nào ra ngoài, không đọc bản ghi thật."""
 
@@ -14,7 +14,7 @@ from vagabond.khung.kiem_that.thu_bao_cham_cong_1079 import _tk
 from vagabond.khung.kiem_that.thu_cham_hoi_1022 import _dung
 
 
-@ca("v1230 thật: tình hình thông báo báo khoá theo công tắc, chỉ người có hồ sơ và khi hệ gửi được; đếm iPhone của đúng người, bỏ đăng ký hết dùng; mở app là nhớ máy ĐÃ DUYỆT, không nhớ máy chờ duyệt hay máy của người khác")
+@ca("v1231 thật: tình hình thông báo báo khoá theo công tắc, chỉ người có hồ sơ và khi hệ gửi được; đếm iPhone của đúng người, bỏ đăng ký hết dùng; mở app là nhớ máy ĐÃ DUYỆT, không nhớ máy chờ duyệt hay máy của người khác")
 def _tinh_hinh():
 	truoc, nho = frappe.session.user, []
 	with _dung(so=2) as h, patch.object(cc, "_dat_ck_tb", nho.append), patch.object(tb, "_kiem_nguoi_nhan", lambda: None):

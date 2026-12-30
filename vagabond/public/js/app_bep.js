@@ -4292,7 +4292,7 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
    thêm app ra màn hình chính thì im lặng luôn. Nay trang chủ mở một hộp nói rõ còn thiếu quyền nào; bấm
    Cho phép thì điện thoại hỏi lần lượt. Wifi không cần quyền của điện thoại.
    v1059 (anh Việt 25/12/2026 "nhắc liên tục cho đến khi phải bật thông báo"): lần nào mở app cũng nhắc, đang mở thì
-   cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Từ v1230 điện thoại chưa bật thì khoá app
+   cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Từ v1231 điện thoại chưa bật thì khoá app
    (qdPhaiKhoa bên dưới), máy tính vẫn chỉ nhắc.
    v1101 (anh Việt 27/12/2026 "hiển thị liên tục cho đến khi nào các bạn đồng ý mỗi khi vào app"): hộp này nhắc thêm
    các mục đồng ý chấm công đang tắt. Trước đó ai tắt mục ghi vị trí thì chính hộp này cũng thôi hỏi vị trí, nên
@@ -4446,7 +4446,7 @@ function qdHenNhac() {
   qdHenNhac.hen = setTimeout(function () { qdNhac().catch(function () { }).then(dyNhac).catch(function () { }); }, 1200);
 }
 
-/* ===== v1230: khoá app khi điện thoại chưa bật thông báo (anh Việt 30/12/2026: "Không bật thông báo không cho dùng app",
+/* ===== v1231: khoá app khi điện thoại chưa bật thông báo (anh Việt 30/12/2026: "Không bật thông báo không cho dùng app",
    chọn "Khoá hết, chừa Vào ca, Ra ca") =====
    Màn con của qdVe: cùng phép đọc quyền, cùng câu chỉ đường, chỉ khác là không có Để sau.
    - Chỉ điện thoại của người có hồ sơ nhân viên. Máy tính, máy quầy vẫn chỉ nhắc để không dừng bán hàng.
@@ -33100,7 +33100,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1230';
+var APPVER = '1231';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

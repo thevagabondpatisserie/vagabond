@@ -968,8 +968,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_gd_1213,
 	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
 	thu_nhac_duyet_1196,
-	# v1230 chưa bật thông báo thì khoá app, đơn chờ duyệt trong Nhân sự (anh Việt 30/12/2026).
-	thu_khoa_app_1230,
+	# v1231 chưa bật thông báo thì khoá app, đơn chờ duyệt trong Nhân sự (anh Việt 30/12/2026).
+	thu_khoa_app_1231,
 	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
 	thu_co_banh_1198,
 	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).

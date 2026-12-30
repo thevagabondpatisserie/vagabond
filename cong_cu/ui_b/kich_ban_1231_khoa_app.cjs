@@ -1,5 +1,5 @@
-/* v1230 màn khoá app khi chưa bật thông báo, đơn chờ duyệt trong Nhân sự, công tắc ở Cài đặt chấm công. Dữ liệu giả.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1230_khoa_app.cjs --che-do bat --khung 390x844 --ra <thư mục> */
+/* v1231 màn khoá app khi chưa bật thông báo, đơn chờ duyệt trong Nhân sự, công tắc ở Cài đặt chấm công. Dữ liệu giả.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1231_khoa_app.cjs --che-do bat --khung 390x844 --ra <thư mục> */
 'use strict';
 var g = require('./kich_ban_1196_nhac_duyet.cjs')[0];
 var CD=require('./kich_ban_1022_cham_hoi.cjs').filter(function(m){return m.ten==='8-cai-dat-4g';})[0].du_lieu;

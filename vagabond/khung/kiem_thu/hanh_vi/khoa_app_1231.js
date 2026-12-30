@@ -1,5 +1,5 @@
-/* v1230 điện thoại chưa bật thông báo thì khoá app, chừa Vào ca, Ra ca; đơn chờ duyệt trong phân hệ Nhân sự.
- * Chạy NGUYÊN app_bep.js, máy chủ giả, dữ liệu giả: node vagabond/khung/kiem_thu/hanh_vi/khoa_app_1230.js */
+/* v1231 điện thoại chưa bật thông báo thì khoá app, chừa Vào ca, Ra ca; đơn chờ duyệt trong phân hệ Nhân sự.
+ * Chạy NGUYÊN app_bep.js, máy chủ giả, dữ liệu giả: node vagabond/khung/kiem_thu/hanh_vi/khoa_app_1231.js */
 'use strict';
 const { moApp, nghi, bang, don, nha } = require('./nhac_duyet_1196.js');
 const TH = 'vagabond.thong_bao.tinh_hinh', HOP = 'vagabond.nhac_duyet_ns.cua_toi', DS = 'vagabond.yeu_cau_ns.ds_duyet';

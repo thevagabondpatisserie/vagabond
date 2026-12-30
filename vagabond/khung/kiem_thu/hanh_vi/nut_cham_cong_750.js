@@ -30,7 +30,7 @@ function ve(nh, hub) {
   var ra = {};
   var g = {
     VGB_HUB: hub, VGB_NHOM_CO_TIM: {}, root: {}, ra: ra,
-    dyKhoiNs: function () { return '<div id="dyKhoi"></div>'; }, dyKhoiTai: function () {}, dyKhoiBam: function () { return 0; }, /* v1230 khối đơn chờ duyệt, kiểm ở khoa_app_1230.js */
+    dyKhoiNs: function () { return '<div id="dyKhoi"></div>'; }, dyKhoiTai: function () {}, dyKhoiBam: function () { return 0; }, /* v1231 khối đơn chờ duyệt, kiểm ở khoa_app_1231.js */
     vgbCss: function () {}, vgbUiB: function () { return false; },
     h: function (s) { return String(s == null ? '' : s); },
     frame: function (t, html) { ra.t = t; ra.html = html; return {}; },

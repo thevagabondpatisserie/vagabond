@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1230
+## v1231
 - Điện thoại chưa bật thông báo thì app bị khoá
 - Bật thông báo trên điện thoại
 - Hạn duyệt đơn 24 giờ và nhắc duyệt

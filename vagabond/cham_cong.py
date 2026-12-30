@@ -85,7 +85,7 @@ MAC_DINH = {
 	# số phút chờ sau giờ vào ca (hoặc sau giờ ra ca) rồi mới nhắc.
 	"nhac_quen_cham": 0,
 	"nhac_sau_phut": 15,
-	# v1230 (anh Việt 30/12/2026): điện thoại chưa bật thông báo thì khoá app, chừa Vào ca, Ra ca (00-nen.js qdPhaiKhoa).
+	# v1231 (anh Việt 30/12/2026): điện thoại chưa bật thông báo thì khoá app, chừa Vào ca, Ra ca (00-nen.js qdPhaiKhoa).
 	"khoa_app_thong_bao": 1,
 	# v712 (anh Việt chốt 03/12/2026 chiều): hết phép năm thì không cho nộp đơn nghỉ; vượt mức tối đa
 	# mỗi tháng cũng chặn. Hai công tắc để anh tự chỉnh; tắt thì chỉ cảnh báo, người duyệt quyết.
