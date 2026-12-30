@@ -226,7 +226,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	if ma in ("goi_xe", "dang_giao", "sap_toi"):
 		if v.trang_thai != "Đang giao" or v.diem_pickup:
 			return False
-		if ma != "sap_toi" and tin_giao_web.zalo_da_bao(v.pancake_id, khoa=True):
+		if ma != "sap_toi" and tin_giao_web.zalo_da_bao(v, khoa=True):
 			return False  # v1141: khách đã nhận link này qua Zalo
 		if ma == "goi_xe":
 			return khoa_van_don(ma, v)[:60] == khoa and (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
@@ -451,7 +451,7 @@ def quet_giao(chi=None):
 			x = frappe.db.get_value(DT_DON, d.name, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
 			if x.get("tam") or hop_thu_don.da_huy(x):
 				continue
-			if ma != "san_sang" and tin_giao_web.zalo_da_bao(v.pancake_id):
+			if ma != "san_sang" and tin_giao_web.zalo_da_bao(v):
 				continue
 			so += sau_van_don(frappe.get_doc("Van Don", v.name), ma)
 		except Exception:

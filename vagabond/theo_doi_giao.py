@@ -248,7 +248,8 @@ def _doc_mau():
 def dung_html(d, ma):
 	"""Ghép dữ liệu vào mẫu trang. JSON nhúng chặn "</" để không thoát khỏi thẻ script."""
 	js = json.dumps(d, ensure_ascii=False, default=str).replace("</", "<\\/")
-	return _doc_mau().replace("__DU_LIEU__", js).replace("__MA__", ma)
+	from vagabond import xem_truoc_link
+	return xem_truoc_link.chen(_doc_mau(), "giao_hang").replace("__DU_LIEU__", js).replace("__MA__", ma)
 
 
 def _anh_giao(ma):

@@ -248,10 +248,11 @@ Từ khoá: bánh sỉ, đặt sỉ, ngày muốn nhận, phường giao, địa
 
 **Trước đây:** quán chọn ngày ở hàng nút riêng, gõ cả địa chỉ vào một ô.
 **Từ nay (v1188):** hàng ngày, ô phường và chân trang dùng chung với trang đặt bánh.
+**Từ nay (v1248):** trên máy tính, trang dàn hết bề ngang như trang đặt bánh. Màn Đặt hàng có bốn mục: A Ngày muốn nhận, B Chọn bánh (thẻ ảnh bốn cột), C Nơi giao, D Tóm tắt đơn. Điện thoại vẫn một cột, mỗi món một dòng.
 
 **Các bước**
 1. Chạm ngày muốn nhận, có 14 ngày từ ngày sớm nhất. Ngày xa hơn thì chọn ở ô Ngày khác.
-2. Bấm dấu cộng để chọn số bánh.
+2. Bấm dấu cộng hoặc gõ số để chọn bánh. Món có giá theo số lượng: đủ số thì mức giá đang áp dụng sáng lên.
 3. Gõ tên phường ở ô [[Phường giao]], chọn phường, rồi gõ số nhà, tên đường ở ô Địa chỉ chi tiết.
 4. Bấm [[Gửi đơn]].
 
@@ -518,7 +519,7 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 **Lưu ý**
 - AI chỉ dùng điều ghi trong brief. Có giá, hạn đặt, ngày bán thì ghi vào Để làm gì để chữ có đủ; đọc lại trước khi gửi.
 - Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
-- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận tin Zalo riêng.
+- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận thông báo app.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
 ## Nhận brief, nộp bản thiết kế
@@ -528,7 +529,7 @@ Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva
 |---|---|---|
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
 
-Brief mới hiện ở Việc cần làm và tin Zalo riêng, bấm link là mở đúng brief. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
+Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là mở đúng brief. Tin về brief không gửi qua Zalo nữa, nên nhớ bật thông báo trên điện thoại. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
 
 **Các bước**
 1. Mở brief, đọc yêu cầu, bấm [[Nhận việc]].
@@ -549,7 +550,7 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Marketing không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
@@ -563,6 +564,10 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 |---|---|
 | Người làm không tự duyệt bản của mình | Nhờ người khác trong Marketing hoặc giám đốc duyệt |
 | Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
+
+**Lưu ý**
+- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại. Hình tới giám đốc có thể chậm khoảng một giờ.
+- Bản mạng xã hội Marketing đã duyệt mà chưa tạo bài đăng thì giám đốc vẫn trả lại được. Phần này chạy từ khi quản trị bật tài khoản trợ lý; chưa bật thì giám đốc nhận thông báo app như cũ.
 
 ## Gửi nhà in và ghi báo giá in
 Từ khoá: nhà in, gửi nhà in, link gửi nhà in, xin báo giá in, báo giá in, file in, chất liệu, quy cách, ghi báo giá
@@ -593,7 +598,7 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Đã đặt in]], [[In lại mẫu này]] |
 
 **Các bước**
-1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
+1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm (Designer nhận thông báo app). Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
 2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
 4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
@@ -617,7 +622,7 @@ Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài �
 |---|---|---|
 | Marketing | Trang chủ, chuông góc trên | Bấm vào thông báo |
 
-Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app.
+Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app. Riêng tin brief thiết kế chỉ báo qua app.
 
 | Tin | Ai nhận |
 |---|---|
@@ -651,7 +656,6 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Threads dài 519/500 ký tự | Rút gọn chữ Threads tới 500 ký tự |
 | Instagram nhận tối đa 10 ảnh một bài | Bớt ảnh hoặc tắt Instagram |
 | Giờ hẹn đã qua | Chọn giờ mới hoặc Ngay khi duyệt |
 | Zalo OA chưa có tiêu đề bài viết | Gõ tiêu đề ở thẻ Zalo OA |
@@ -832,16 +836,16 @@ Từ khoá: CTA, chân bài, footer, lời mời đặt bánh, đặt trước 4
 |---|---|---|
 | Marketing | Bài đăng, thẻ Chân bài (CTA) dưới Nội dung gốc | [[Thêm]] |
 
-Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ mọi kênh, bỏ tích là gỡ ra.
+Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ các kênh trừ Threads, bỏ tích là gỡ ra.
 
 **Các bước**
 1. Chọn Chủ đề cho bài: các câu chân bài mẫu của chủ đề hiện sẵn.
-2. Tích câu cần dùng. Chữ của Facebook, Instagram, Threads, Zalo OA có ngay câu đó ở cuối.
+2. Tích câu cần dùng. Chữ của Facebook, Instagram, Zalo OA có ngay câu đó ở cuối.
 3. Cần câu khác: gõ vào ô Thêm câu chân bài khác rồi bấm [[Thêm]]. Muốn bài sau dùng lại thì bấm Lưu thành mẫu của chủ đề.
 
 **Lưu ý**
 - AI soạn chữ cũng tự gắn chân bài đã tích, không viết lặp lời mời đặt bánh.
-- Threads chỉ 500 ký tự: chân bài dài thì bảng Kiểm báo đỏ, bỏ bớt câu cho kênh đó.
+- Threads không gắn chân bài: xem mục Bài Threads viết riêng, gọn trong một bài.
 
 ## Chữ đậm, nghiêng và biểu tượng trong chữ đăng
 Từ khoá: chữ đậm, chữ nghiêng, YayText, ký tự đặc biệt, biểu tượng, emoji
@@ -920,6 +924,60 @@ Trước đây chưa ưng chữ AI thì chỉ có nút Soạn lại (thay hết 
 - Muốn AI học giọng một bài hay: mở bài đó, bật Gắn sao. Bài gắn sao được ưu tiên làm mẫu.
 - Mỗi lần sửa hay gợi ý câu mở tính một lượt AI.
 - Giọng The Vagabond và Sonneto lưu riêng; chỉ Marketing và giám đốc sửa được.
+
+## Bài Threads viết riêng, gọn trong một bài
+Từ khoá: Threads, viết riêng Threads, 500 ký tự, một ý, không chân bài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng, xem trước Threads | [[Duyệt]] |
+
+AI viết Threads riêng: một ý, giọng trò chuyện, dưới 500 ký tự, không địa chỉ, không chân bài. Không còn chép bài Facebook sang rồi cắt khúc.
+
+**Các bước**
+1. Bấm AI soạn chữ như cũ, đọc chữ Threads ở phần xem trước.
+2. Muốn bài dài thì ghi vào ô Muốn AI viết thế nào, hoặc tự gõ thêm.
+
+**Lưu ý**
+- Người soạn tự viết dài hơn 500 ký tự thì hệ thống vẫn tách thành chuỗi bài nối tiếp.
+- Bản 1240.
+
+## Xem số của từng bài đăng, bài nào ra đơn
+Từ khoá: lượt xem, tương tác, đơn web từ bài đăng, đo bài đăng, hiệu quả bài đăng, link đo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Bài đăng mạng xã hội, mở một bài đã đăng | Không cần bấm |
+
+Mỗi sáng hệ thống đọc lượt xem, tương tác của bài đăng trong 30 ngày và đếm đơn web đến từ đúng bài đó.
+
+**Các bước**
+1. Mở bài đã đăng, xem dòng chữ đậm dưới tên từng kênh.
+
+**Lưu ý**
+- Link trang đặt bánh trong bài Facebook, Threads, Google được hệ thống gắn dấu riêng lúc đăng, không cần làm gì thêm. Link trong bài Instagram và Zalo OA không bấm được nên không đếm đơn.
+- Bài đăng tay ngoài app thì không có lượt xem.
+- Dòng màu nâu nói kênh nào chưa cấp quyền đọc số và ai gỡ.
+- Bản 1240.
+
+## Tuần này nên đăng gì
+Từ khoá: đề xuất bài đăng, tuần này đăng gì, bánh mùa chưa có bài, ý tưởng bài đăng, lịch tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống chọn tối đa ba bánh mùa còn bán mà lâu chưa có bài, kèm lý do và giờ đăng gợi ý.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Tuần này nên đăng ở đầu màn.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Cả phòng chung một bài nháp: người sau thấy nút [[Mở bài]].
+- Không tự đăng gì. Không có bánh mùa đang bán thì khối này chỉ còn câu về kênh.
+- Chưa đủ 5 bài có số ở mỗi kênh thì hệ thống nói thẳng là chưa kết luận được kênh nào hơn.
+- Bản 1240.
 
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời
