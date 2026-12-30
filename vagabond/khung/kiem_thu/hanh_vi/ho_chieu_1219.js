@@ -36,6 +36,11 @@ async function trang(h, them) {
     bang('mốc', t.hc.querySelectorAll('.chip-tt').map(chu), ['Đã nhận', '3/6']);
     bang('câu', chu(t.hc).indexOf('Còn 3 loại bánh nữa để nhận 1 Ly Giả.') >= 0, true);
   });
+  await ca('tên Le Passeport Vagabond là cụm chữ có tên đọc được, ở khối hộ chiếu và trên vé quà của hộ chiếu', async function () {
+    var d = toi(hc(2)); d.vi = [{ ma: 'QGIA03', ten: 'Quà giả', hieu: 'passeport', trang_thai: 'dung_duoc', han: '30/01/2027', uu_dai: '', mon: [{ ten: 'Khăn Giả', sl: 1, anh: '' }], chon: 0 }];
+    var t = await trang(null, { toi: d }), n = t.tl.body.querySelectorAll('.ten-ct').map(function (x) { return x.getAttribute('aria-label'); });
+    bang('tên', n, ['Le Passeport Vagabond', 'Le Passeport Vagabond']);
+  });
   await ca('chưa có chương trình hay khách đối chứng: không có khối hộ chiếu, ví như cũ', async function () {
     var t = await trang(null);
     bang('không khối', [t.hc === undefined, t.cac('cap_vi_tv').length], [true, 0]);

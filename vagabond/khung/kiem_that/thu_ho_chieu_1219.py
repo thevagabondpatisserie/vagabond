@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, add_to_date, flt, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, flt, getdate, now_datetime, nowdate
 
 from vagabond import ho_chieu as P
 from vagabond import ho_chieu_thuan as H
@@ -127,6 +127,9 @@ def _():
 		_hd(kh, (c, 1, 90000))
 		la("thêm loại thứ ba không cấp lại mốc cũ", P.xet(kh), [])
 		la("bấm dùng", B18._goi(Q.chon, SDT[0], ma=moi[0])["ok"], 1)
+		ten_ve = lambda: [x["hieu"] for x in tv._vi(kh, getdate(nowdate())) if x["ma"] == moi[0]]
+		che = frappe.db.get_value(Q.KM, km, "hc_che_do")
+		la("vé mang tên hộ chiếu, tắt chương trình thì vé đã phát vẫn giữ tên", (ten_ve(), frappe.db.set_value(Q.KM, km, "hc_che_do", "Tat"), ten_ve(), frappe.db.set_value(Q.KM, km, "hc_che_do", che))[::2], (["passeport"], ["passeport"]))
 		o = G._dat((nuoc, 1), bill_phone_number=SDT[0])
 		la("món tự vào đơn, không thêm tiền", (G._hang(o), o["total_price_after_sub_discount"]), ([(nuoc, 1), (khan, 1)], 100000))
 		la("đối soát", (Q.soat(_dong(km, kh).name), _dong(km, kh).ngoai_le or ""), (T.DA_DUNG, ""))
