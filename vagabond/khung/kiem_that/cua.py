@@ -357,6 +357,8 @@ from vagabond.khung.kiem_that import thu_dat_san_1145  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gop_dong_mua_1148  # noqa: F401,E402
 # v1046 Bốn số lãi: hoá đơn bán, công thức, hoá đơn lương, sổ cái thấu chi thật.
 from vagabond.khung.kiem_that import thu_bon_so_lai_1046  # noqa: F401,E402
+# Điểm sáng trong tuần: hoá đơn, khách quen, phiếu giao, tin Sales, việc ca, đánh giá trên bảng thật.
+from vagabond.khung.kiem_that import thu_diem_sang_tuan_1262  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_khoa_van_don_1047  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ghi_moc_1076  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thue_bao_gia_1055  # noqa: F401,E402

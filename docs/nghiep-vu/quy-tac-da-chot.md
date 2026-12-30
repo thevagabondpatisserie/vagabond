@@ -784,3 +784,8 @@
 - Chữ trên hình anh Việt chọn 30/12: "Cổng hợp tác nhà cung cấp", "Bức tranh nhân sự", "Quản lý đơn đặt hàng". Tên màn và tên trang bên trong giữ nguyên.
 - Câu chữ trên thẻ là chung, không ghi tên công ty, tên khách, số tiền: ứng dụng nhắn tin lưu lại thẻ.
 - Một nguồn `xem_truoc_link.LOAI`. Ca chốt `thu_xem_truoc_link_1226`: thêm mẫu trang gửi ngoài mà quên thẻ là đỏ.
+
+## Điểm sáng trong tuần (anh Việt duyệt bản vẽ 30/12/2026, v1262)
+- Hệ thống tự làm mỗi thứ Sáu trong màn Hôm nay của giám đốc, không thêm màn. Tuần là thứ Sáu tới hết thứ Năm, bảy ngày trọn.
+- Vẽ cùng nét bút với tranh Vào ca, Ra ca. Ba bìa phố, vũ trụ, đoàn tàu xoay mỗi tuần; cao thấp, to nhỏ đúng theo doanh thu từng ngày.
+- Giảm thì ghi giảm. Đơn rất lớn làm lệch phép so thì nói rõ. Không đếm chat riêng của nhân viên.

@@ -1703,6 +1703,9 @@ scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vag
 # v1046 Bốn số lãi (Hôm nay của giám đốc): 05:10 mỗi sáng tính lại, màn chỉ đọc kết quả.
 scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vagabond.bon_so_lai.tinh_va_luu")
 
+# Điểm sáng trong tuần (Hôm nay của giám đốc): 05:20 mỗi sáng tính lại tuần trọn gần nhất, thứ Sáu thì sang tuần mới.
+scheduler_events.setdefault("cron", {}).setdefault("20 5 * * *", []).append("vagabond.diem_sang_tuan.tinh_va_luu")
+
 # v1093: 03:25 mỗi đêm xoá ảnh, video, tài liệu đã gửi khách trong chat quá 30 ngày (anh Việt 27/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vagabond.tep_khach.don_cu")
 
