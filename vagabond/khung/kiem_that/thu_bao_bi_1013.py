@@ -76,14 +76,14 @@ def _ma():
 		bb.O_DONG: bb.THUNG_RIENG, "lead_time_days": 25, bb.O_IT: 500})
 	ten = "Hộp con %s Tết 2091" % w.chu
 	g = danh_muc.xem_truoc(nhom=w.nhom, loai="nvl", ten=ten)["bao_bi"]
-	la("chép", g, {"phan": "Hộp con", "bo": "Bộ %s 2091" % w.chu, "so": 4.0, "giu": w.bp[0], "dong": bb.THUNG_RIENG, "ngay": 25, "it_nhat": 500.0,
+	la("chép", g, {"phan": "Hộp con", "bo": "Bộ %s 2091" % w.chu, "so": 4.0, "giu": w.bp[0], "dong": bb.THUNG_RIENG, "ngay": 25, "it_nhat": 500.0, "banh": "",
 		"tu": "Hộp con %s Tết 2090" % w.chu})
 	la("nhóm khác không hỏi", danh_muc.xem_truoc(nhom=_nhom("Văn phòng phẩm"), loai="nvl", ten=ten)["bao_bi"], None)
 	r = danh_muc.mo_ma(nhom=w.nhom, loai="nvl", ten=ten, dvt=w.dvt, tien_to="KQB" if not danh_muc.tien_to_nhom(w.nhom) else None, ly_do="Loại hàng khác hẳn",
 		bao_bi=json.dumps(dict(g, ngay=30, tu="")))
 	nen._DA_TAO.append(("Item", r["ma"]))
 	la("lưu lên mã", bb._ra_man(bb._doc_ma([r["ma"]])[r["ma"]]), {"phan": "Hộp con", "bo": "Bộ %s 2091" % w.chu, "so": 4.0, "giu": w.bp[0],
-		"dong": bb.THUNG_RIENG, "ngay": 30, "it_nhat": 500.0})
+		"dong": bb.THUNG_RIENG, "ngay": 30, "it_nhat": 500.0, "banh": ""})
 	dung("bộ phận lạ bị chặn, không mở mã", "Bộ phận" in _loi(lambda: danh_muc.mo_ma(nhom=w.nhom, loai="nvl", ten="Túi %s Tết 2091" % w.chu, dvt=w.dvt, bao_bi='{"giu": "KT1013 không có"}')))
 
 	truoc = frappe.db.get_value("Item", cu, ["item_name", "stock_uom", bb.O_BO], as_dict=True)
@@ -93,7 +93,7 @@ def _ma():
 	la("ô khác giữ nguyên", {k: sau[k] for k in truoc}, dict(truoc))
 	dung("có vết", frappe.db.exists("Comment", {"reference_doctype": "Item", "reference_name": cu, "content": ["like", "%thông tin mua%"]}))
 	# Xoá hết rồi lưu là ý của người khai: mở lại không được chép mùa trước đè lên.
-	trong = {"phan": "", "bo": "", "so": 0, "giu": "", "dong": "", "ngay": 0, "it_nhat": 0}
+	trong = {"phan": "", "bo": "", "so": 0, "giu": "", "dong": "", "ngay": 0, "it_nhat": 0, "banh": ""}
 	chua = _mon(w, "Hộp con %s Tết 2092" % w.chu)
 	la("mã chưa khai thì gợi ý, chưa lưu gì", (bb.xem(chua)["tu"], bb.xem(chua)["v"]["ngay"], frappe.db.get_value("Item", chua, bb.O_DA_KHAI)), (ten, 30, 0))
 	bb.luu(chua, json.dumps(trong))

@@ -174,7 +174,23 @@ def co_trong_kho(kho, giao_tu, kho_goc):
 			tong += max(0.0, flt(o.get("ton"))) - sum(sl for luc, sl, loai in dong if loai == "dung" and (tu is None or luc > tu))
 		else:
 			tong += sum(sl for _luc, sl, loai in dong if loai in ("", "dau"))
-	return max(0.0, tong - flt(giao_tu(tu))), tu
+	return max(0.0, tong - _da_di(ban, giao_tu, du_dem, tu)), tu
+
+
+def _da_di(ban, giao_tu, du_dem, tu):
+	"""Bao bì đã đi theo bánh mà số đếm chưa biết. THUẦN.
+	Kho đếm khác lúc nhau: bánh giao giữa hai lần đếm đã nằm ngoài số của kho đếm sau, chỉ còn phải trừ ở kho đếm
+	trước. Lịch giao không ghi bánh lấy ở kho nào, nên phần đó chia theo số hộp mỗi kho đếm được."""
+	dem = [o["dem"] for o in ban.values() if o.get("dem")] if du_dem else []
+	moc = sorted({d["luc"] for d in dem})
+	if len(moc) < 2:
+		return flt(giao_tu(tu))
+	tong = sum(flt(d["so"]) for d in dem)
+	ra = flt(giao_tu(moc[-1]))
+	for truoc, sau in zip(moc, moc[1:]):
+		phan = sum(flt(d["so"]) for d in dem if d["luc"] <= truoc) / tong if tong > EPS else 0.0
+		ra += max(0.0, flt(giao_tu(truoc)) - flt(giao_tu(sau))) * phan
+	return ra
 
 
 def tinh_nen_dat(can, co, dang_ve, can_sau_ve):
@@ -386,7 +402,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 	from vagabond import bao_bi
 
 	cung = {b: (sorted(hop.get(b, {}).items()) if lien["nguon"] == "cong_thuc" else []) for b in lien["banh"]}
-	lich = {b: cong_trong_hop(dict(giao, **{None: giao.get(b) or {}}), cung[b]) for b in lien["banh"]}
+	lich = {b: cong_trong_hop({**giao, None: giao.get(b) or {}}, cung[b]) for b in lien["banh"]}
 	so_ngay = max(cint(r.get("lead_time_days")), cint(lam.get("can")))
 	ve = getdate(add_days(hom_nay, so_ngay))
 	can = sau = dat = 0.0

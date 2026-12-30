@@ -85,6 +85,11 @@ def _co():
 	la("hai lần đếm cách nhau quá lâu cũng vậy", nd.co_trong_kho(cup, giao({}), GOC)[1], None)
 	la("chỉ kho gốc giữ và đã đếm", nd.co_trong_kho({GOC: _kho(90, (_luc(-1), 80))}, giao({_luc(-1): 5}), GOC), (75.0, _luc(-1)))
 	la("điều chỉnh kiểm kê cũ không trừ thêm lần nữa", nd.co_trong_kho({"Bán": _kho(150, None, [(_luc(-14), 250, ""), (_luc(-9), 150, "dem")])}, giao({}), GOC)[0], 150.0)
+	# Codex PR 1275: A đếm 100 hôm kia, B giao 20 rồi mới đếm 80 hôm qua. Trừ cả 20 là trừ hai lần; chia theo số đếm.
+	hai = {"A": _kho(120, (_luc(-2), 100)), "B": _kho(120, (_luc(-1), 80))}
+	la("hai kho đếm khác ngày", [round(nd.co_trong_kho(hai, giao(g), GOC)[0], 2) for g in ({_luc(-2): 20, _luc(-1): 0}, {_luc(-2): 27, _luc(-1): 9}, {_luc(-2): 0, _luc(-1): 0})], [168.89, 161.0, 180.0])
+	hai["A"] = _kho(0, (_luc(-2), 0))
+	la("kho đếm trước đã hết hộp thì bánh giao giữa hai lần đếm là của kho kia", nd.co_trong_kho(hai, giao({_luc(-2): 20, _luc(-1): 5}), GOC)[0], 75.0)
 	la("không ra số âm", nd.co_trong_kho({"Bán": _kho(5, None, [(_luc(-2), 5, "")])}, giao({}), GOC)[0], 0.0)
 
 
@@ -174,3 +179,23 @@ def _ke_hoach():
 	bc = {"ton": 5, "ton_tat_ca": 60, "cho_ve": 0}
 	la("tồn", (ke_hoach_mua.dong_mua("H", 100, ke_hoach_mua.ton_bao_bi(bc), {"dvt": "Cái"})["thieu"], ke_hoach_mua.dong_mua("H", 100, bc, {"dvt": "Cái"})["thieu"], bc["ton"]), (40.0, 95.0, 5))
 	la("thiếu vỏ", ke_hoach_mua.thieu_vo(["B1", "B2", "B3", "B4"], {"B1": ["CUP", "BOT"], "B2": ["CUP", "HOP"], "B4": ["TUI"]}, {"CUP": "cup giay", "HOP": "hop gia lon", "TUI": "tui giay"}), ["B1"])
+
+
+@ca("nên đặt: ghép từ đầu tới cuối cho một mã, hộp trong công thức tính cả bánh nằm trong hộp quà (Codex PR 1275)")
+def _ca_ma():
+	import frappe
+
+	D = frappe._dict
+	mua = {"M": D(name="M", ten_mua="Mùa giả", tu_ngay="2026-12-15", den_ngay="2026-12-31")}
+	dong = [D(parent="M", ma_hang="B", du_ban=100), D(parent="M", ma_hang="QUA", du_ban=10)]
+	giao = {"B": _n(-1, 20), "QUA": _n(-1, 2) | _n(1, 3)}
+	kho = {GOC: _kho(200, None, [(_luc(-5), 200, "")])}
+	r = D(name="HOP1", item_name="Hộp giả", stock_uom="Cái", lead_time_days=2)
+	ve = [{"con_lai": 7, "hen": "2026-12-24"}, {"con_lai": 9, "hen": "2027-01-20"}]
+	def tinh(nguon):
+		d = nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": nguon}, kho, giao, {"B": {"QUA": 4}}, dong, mua, {("M", "B"): 100, ("M", "QUA"): 10}, {}, ve, NAY, GOC)
+		return [d[k] for k in ("can", "co", "dang_ve", "khach_dat", "nen", "chua_biet")]
+	la("người khai: chỉ bánh lẻ", tinh("khai"), [80.0, 180.0, 7.0, 0.0, 0.0, 0])
+	la("cup trong công thức: cộng bánh trong hộp quà", tinh("cong_thuc"), [112.0, 172.0, 7.0, 12.0, 0.0, 0])
+	kho[GOC] = _kho(30, (_luc(-1, 15), 30))
+	la("còn ít thì ra số nên đặt", tinh("khai"), [80.0, 30.0, 7.0, 0.0, 43.0, 0])
