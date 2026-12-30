@@ -2196,7 +2196,10 @@ window.DEM_BANH = (function () {
 		if (!k) return DANG[x.ma] ? "Đang lưu..." : CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : (MAY[x.ma] ? '<span class="vang">Máy đọc từ ảnh. Xem lại rồi bấm Lưu.</span>' : "");
 		var ai = " · " + h(k.luc + (k.boi ? " " + k.boi : "")), sau = k.sau ? " · sau đó đã đi " + k.sau : "";
 		var loiLuu = CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : "";
+		/* v1228 bánh mùa: số cộng từ quầy, số còn bán theo lần đếm, và nút của quản lý Sales khi lệch. */
+		sau += (k.con_ban == null ? "" : " · còn bán " + k.con_ban) + (k.phu ? "<br>" + h(k.phu) : "");
 		if (!k.lech) return loiLuu + '<span class="xanh">Khớp</span>' + ai + sau;
+		if (k.cho) sau += '<div class="db-chot">' + (k.duoc_chot && DL.sua ? '<button type="button" data-chotmua>Nhận số đếm này</button>' : '<span class="vang">Chờ quản lý Sales nhận số đếm</span>') + "</div>";
 		return loiLuu + '<span class="do">Máy ' + k.may + ", đếm " + k.dem + ", " + (k.lech > 0 ? "dư " : "thiếu ") + Math.abs(k.lech) + "</span>" + ai + sau
 			+ '<div class="db-lydo" role="group" aria-label="Lý do lệch">' + DL.ly_do.map(function (l) {
 				return '<button type="button" data-lydo="' + h(l.k) + '" aria-pressed="' + (k.ly_do === l.k) + '"' + (k.ly_do === l.k ? ' class="on"' : "") + (DL.sua ? "" : " disabled") + ">" + h(l.ten) + "</button>";
@@ -2302,7 +2305,8 @@ window.DEM_BANH = (function () {
 		phamVi().goi("cho_lech", { ma_hang: x.ma }).then(function (m) {
 			o.innerHTML = (m.ds || []).length ? "<ul>" + m.ds.map(function (y) {
 				return "<li>" + h(y.chu) + (y.don || []).map(function (d) {
-					return ' <a href="/quan-ly-don-hang-dat-truoc?mo=' + encodeURIComponent(d.ma) + "&ngay=" + encodeURIComponent(d.ngay) + '">' + h(d.ma) + "</a>";
+					return ' <a href="/quan-ly-don-hang-dat-truoc?mo=' + encodeURIComponent(d.ma) + "&ngay=" + encodeURIComponent(d.ngay) + '">' + h(d.ma) + "</a>"
+						+ (d.sl ? " (" + d.sl + " cái, hẹn " + ngayVN(d.ngay).slice(0, 5) + ")" : "") + (d.bo ? ' <button type="button" data-bogiu="' + h(d.bo) + '">Đã giao</button>' : "");
 				}).join("") + "</li>";
 			}).join("") + "</ul>" : "Máy chưa thấy chỗ nào đáng xem. Đếm lại một lần, rồi chọn lý do.";
 		}).catch(function (e) { o.textContent = loi(e); });
@@ -2438,6 +2442,14 @@ window.DEM_BANH = (function () {
 			var m = n.closest("[data-mon]"), x = m && mon(m.getAttribute("data-mon"));
 			if (!x || !x.ket) return;
 			if (n.hasAttribute("data-cho")) return xemCho(m, x);
+			if (n.hasAttribute("data-chotmua")) {
+				if (window.confirm("Nhận " + x.ket.dem + " cái theo số đếm? Số còn bán trên web và mọi màn đổi theo ngay.")) quanLy("chot_mua", { ma_hang: x.ma });
+				return;
+			}
+			if (n.hasAttribute("data-bogiu")) {
+				if (window.confirm("Bánh của đơn này đã giao trước lúc đếm? Máy sẽ thôi giữ và số còn bán tăng lên.")) quanLy("bo_giu", { ma_hang: x.ma, don: n.getAttribute("data-bogiu") });
+				return;
+			}
 			if (n.hasAttribute("data-lydo")) {
 				var k = n.getAttribute("data-lydo"), gui = { ma_hang: x.ma, ly_do: x.ket.ly_do === k ? "" : k }, pv = phamVi();
 				LY++;
@@ -2447,6 +2459,14 @@ window.DEM_BANH = (function () {
 			}
 		});
 	}
+	/* Việc của quản lý Sales trên một món bánh mùa: xếp hàng cùng các lần lưu số đếm. */
+	function quanLy(viec, gui) {
+		var pv = phamVi();
+		LY++;
+		HANG = HANG.then(function () { return pv.goi(viec, gui); })
+			.then(function (kq) { if (pv.con()) { LY--; DL = kq; bao(""); capNhat(); } })
+			.catch(function (e) { if (pv.con()) { LY--; HONG = 1; bao(loi(e), true); } });
+	}
 	function mo(diem, ngay, ma, xong) {
 		if (LOP) return Promise.resolve();
 		DIEM = diem || "SALES"; NGAY = ngay; DL = null; GO = {}; MAY = {}; DANG = {}; CHO = {}; LOC = ""; TIM = ""; XONG = xong || null;
@@ -2454,7 +2474,7 @@ window.DEM_BANH = (function () {
 		LOP = document.createElement("div");
 		LOP.id = "db-lop";
 		LOP.innerHTML = '<div class="db-tam" role="dialog" aria-modal="true" aria-label="Đếm bánh"><div class="db-dau"><div class="db-tieu"><h3 id="db-tieu">Đếm bánh</h3><button type="button" class="db-dong" data-dong>Đóng</button></div>'
-			+ '<p>Đếm bánh còn trong tủ, gồm cả bánh của khách chưa lấy. Ghi số xong máy mới báo khớp hay lệch.</p>'
+			+ '<p>Đếm bánh còn trong tủ, gồm cả bánh của khách chưa lấy. Ghi số xong máy mới báo khớp hay lệch.' + (DIEM.toUpperCase() === "SALES" ? " Bánh mùa: đếm hết bánh ngoài các quầy (tủ, kho, bếp), hộp đã xếp hay chưa đều đếm, ruột trong hộp cũng đếm. Bánh ở quầy máy tự cộng." : "") + '</p>'
 			+ '<div class="db-nut"><button type="button" id="db-in">In phiếu đếm</button><button type="button" id="db-chup">Chụp phiếu đã đếm</button><input type="file" id="db-anh" accept="image/*" hidden></div>'
 			+ '<input type="text" id="db-tim" placeholder="Tìm mã, tên món" autocomplete="off" aria-label="Tìm món"><div id="db-loc" class="db-loc"></div><div id="db-bao" class="db-bao" aria-live="polite"></div></div>'
 			+ '<div id="db-ds"><div class="db-rong">Đang tải danh sách món...</div></div><div id="db-day" style="display:none"></div></div>';

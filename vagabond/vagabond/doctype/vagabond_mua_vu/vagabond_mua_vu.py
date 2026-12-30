@@ -130,6 +130,14 @@ class VagabondMuaVu(Document):
 				d.trong_hop,
 			)
 
+		# v1228: món đã đếm thì số còn bán của cả mùa đi theo lần đếm gần nhất, trước khi tính số hộp ghép được.
+		from vagabond.mua_vu_dem import bu_theo_dem
+
+		bu = bu_theo_dem(self)
+		for d in self.dong:
+			d.bu_dem = cint(bu.get(d.ma_hang))
+			d.co_the_ban = cint(d.co_the_ban) + d.bu_dem
+
 		# GHEP NGUOC: ruot con lai ghep duoc bao nhieu hop nua.
 		#
 		# Phai chay SAU vong lap tren, vi no can co_the_ban cua tung banh le da

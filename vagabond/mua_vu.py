@@ -493,6 +493,8 @@ def con_sau_khi_them(dong, dinh_muc, ma_hang, so_them, doi_ruot=None):
 		cho, khac = d.get("cho_chot"), d.get("don_khac")
 		con_truoc = con_ban_duoc(sx, dat, cho, khac, trong_truoc.get(ma, 0))
 		con_sau = con_ban_duoc(sx, dat, cho, khac, trong_sau.get(ma, 0))
+		# v1228: phần chỉnh theo số đếm cộng như nhau vào cả hai mốc.
+		con_truoc, con_sau = con_truoc + cint(d.get("bu_dem")), con_sau + cint(d.get("bu_dem"))
 		if ma == ma_hang:
 			con_sau -= so_them
 			con_cua_ma = con_sau
@@ -892,10 +894,13 @@ def _dem_kenh_khac(tu_ngay, den_ngay):
 	return ra
 
 
-def _dem_kenh_khac_ngay(tu_ngay, den_ngay):
+def _dem_kenh_khac_ngay(tu_ngay, den_ngay, tung_bill=None):
 	"""Nhu tren nhung TACH THEO TUNG NGAY, kem nhan de sales biet so tu don nao.
 
 	Tra ve {(ma, "YYYY-MM-DD"): {"so": n, "mo_ta": ["GrabFood #GF-441 (2)", ..]}}
+
+	tung_bill (v1228): danh sách để nhận thêm từng dòng [{id, tao, ma, sl, ngay}] cho phép trừ theo số đếm.
+	Đọc hỏng thì danh sách nhận {"loi": 1}: không biết khác với không có bill nào.
 
 	Mot nguon duy nhat cho ca hai bang: tong ca mua o tren CONG tu day ra chu
 	khong hoi co so du lieu lan hai. Hai duong dem doc lap la hai luat, va hai
@@ -912,7 +917,7 @@ def _dem_kenh_khac_ngay(tu_ngay, den_ngay):
 		r = frappe.db.sql(
 			"""select sii.item_code as ma, """ + ngay + """ as ngay,
 			       sum(sii.qty) as sl, si.custom_nguon as nguon,
-			       si.custom_pancake_display_id as ma_don
+			       si.custom_pancake_display_id as ma_don, si.name as bill, si.creation as tao
 			from `tabSales Invoice Item` sii
 			join `tabSales Invoice` si on si.name = sii.parent
 			where si.docstatus < 2
@@ -920,12 +925,14 @@ def _dem_kenh_khac_ngay(tu_ngay, den_ngay):
 			  and """ + ngay_ban.dk_khoang_sql("si") + """
 			  and lower(ifnull(si.custom_nguon, '')) not in ('', 'pancake')
 			group by sii.item_code, """ + ngay + """, si.name,
-			         si.custom_nguon, si.custom_pancake_display_id""",
+			         si.custom_nguon, si.custom_pancake_display_id, si.creation""",
 			{"tu": getdate(tu_ngay), "den": getdate(den_ngay)},
 			as_dict=True,
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "mua_vu: dem kenh khac theo ngay loi")
+		if tung_bill is not None:
+			tung_bill.append({"loi": 1})
 		return {}
 	ra = {}
 	for d in r:
@@ -936,6 +943,8 @@ def _dem_kenh_khac_ngay(tu_ngay, den_ngay):
 		if sl <= 0:
 			continue
 		khoa = (ma, str(getdate(d.get("ngay"))))
+		if tung_bill is not None:
+			tung_bill.append({"id": d.get("bill"), "tao": str(d.get("tao") or "")[:19], "ma": ma, "sl": sl, "ngay": khoa[1]})
 		o = ra.setdefault(khoa, {"so": 0, "mo_ta": []})
 		o["so"] += sl
 		nhan = str(d.get("nguon") or "Kenh khac")
@@ -1205,11 +1214,16 @@ def _ten_tu_item(ma):
 def _keo_that(doc, mua, c, k):
 	"""Phan that su di ra Pancake va ghi lai. Da nam trong khoa."""
 	dau, cuoi = _khoang_unix(doc.tu_ngay, doc.den_ngay)
+	luc_doc = now_datetime().replace(microsecond=0)
 	dons = _keo_don(c, k, dau, cuoi)
+	# v1228: kéo đơn mất vài giây tới vài chục giây. Trong lúc đó người khác có thể vừa lưu số đếm hay sản lượng:
+	# giữ khoá rồi đọc lại bản ghi, không lưu bản đọc từ trước khi kéo.
+	doc = frappe.get_doc(DT, doc.name, for_update=True)
 	dem_chot, dem_cho, theo_ngay, ten, hinh = _dem(dons)
 	# Kenh khac tach theo ngay, roi CONG len thanh tong ca mua. Mot nguon duy
 	# nhat cho ca bang San pham lan bang Co the ban theo ngay.
-	khac_ngay = _dem_kenh_khac_ngay(doc.tu_ngay, doc.den_ngay)
+	tung_bill = []
+	khac_ngay = _dem_kenh_khac_ngay(doc.tu_ngay, doc.den_ngay, tung_bill)
 	khac = {}
 	for (ma_k, _ng_k), o_k in khac_ngay.items():
 		khac[ma_k] = khac.get(ma_k, 0) + cint(o_k.get("so"))
@@ -1298,6 +1312,14 @@ def _keo_that(doc, mua, c, k):
 			},
 		)
 
+	# v1228: cất đơn cho lần đếm cuối ngày, tính lại tồn đầu theo số đếm. Hỏng thì giữ số cũ, đơn vẫn về đủ.
+	from vagabond import mua_vu_dem
+
+	try:
+		if not any(x.get("loi") for x in tung_bill):
+			mua_vu_dem.sau_dong_bo(doc, mua_vu_dem.dong_don(dons, tung_bill), luc_doc)
+	except Exception:
+		frappe.log_error(title="Vagabond: chưa tính lại được số đếm bánh mùa", message=frappe.get_traceback())
 	doc.dong_bo_luc = now_datetime()
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
@@ -1394,8 +1416,12 @@ def bang(mua=None):
 			}
 		)
 
-	from vagabond import qua_tang_don
+	from vagabond import mua_vu_dem, qua_tang_don
 
+	_dem_gan = {
+		ma: {"ngay": str(x.dem_ngay), "luc": str(x.luc_chot or "")[:16], "nguoi": x.nguoi_chot or "", "so": cint(x.dem_tu) + cint(x.dem_quay), "cho_chot": cint(x.cho_chot)}
+		for ma, x in mua_vu_dem.dem_moi_nhat(doc).items()
+	}
 	return {
 		"co_so": 1,
 		"mua": doc.name,
@@ -1430,6 +1456,8 @@ def bang(mua=None):
 				"co_the_ban": d.co_the_ban or 0,
 				"ghep_duoc": d.ghep_duoc or 0,
 				"con_thuc_te": d.con_thuc_te or 0,
+				"bu_dem": cint(d.get("bu_dem")),
+				"dem": _dem_gan.get(d.ma_hang),
 				"la_hop": 1 if d.ma_hang in _la_hop else 0,
 				"ruot_khong_rang_buoc": cint(d.ruot_khong_rang_buoc),
 				# Tinh tai cho chu khong luu them mot truong nua: con so nay
@@ -1589,6 +1617,9 @@ def _chot_ton_tu_doc(doc, trong_khoang=None):
 		ng = str(getdate(x.ngay))
 		if trong_khoang is not None and ng not in trong_khoang:
 			continue
+		# v1228: số đếm đang lệch, chờ quản lý Sales chốt thì chưa đổi số nào.
+		if cint(x.get("cho_chot")):
+			continue
 		ra[(x.ma_hang, ng)] = cint(x.so_luong)
 	return ra
 
@@ -1676,6 +1707,12 @@ def bang_ngay(mua=None, ngay=None):
 		cac_ngay, mo_so, them_ngay, cam, dm, chot,
 		[x.as_dict() for x in doc.get("doi_ruot") or []],
 	)
+	# v1228: tối đã đếm thì số còn bán của ngày đó đi theo số đếm, không đợi sang ngày mai mới đổi.
+	mai = str(ng + timedelta(days=1))
+	dem_toi = {x.ma_hang: x for x in doc.get("chot_ton") or [] if x.get("dem_ngay") and not cint(x.cho_chot) and str(getdate(x.ngay)) == mai}
+	for ma, o in (cuon.get(str(ng)) or {}).items():
+		if ma in dem_toi:
+			o["co_the_ban"] = cint(dem_toi[ma].so_luong)
 	o_ngay = ghep_theo_ngay(cuon.get(str(ng)) or {}, dm, khong_tran, co_nguon)
 
 	# Anh va ten lay tu bang san pham, de man nay khong phai hoi them lan nao.
@@ -1719,6 +1756,7 @@ def bang_ngay(mua=None, ngay=None):
 				"ton_dau_chot_tay": o.get("chot_tay") or 0,
 				"ton_dau_nguoi": (ai.get((ma, str(ng))) or ("", ""))[0],
 				"ton_dau_luc": (ai.get((ma, str(ng))) or ("", ""))[1],
+				"dem_toi": str(dem_toi[ma].luc_chot or "")[:16] if ma in dem_toi else "",
 				"bep_lam": o["them"],
 				"da_dat": o["da_dat"],
 				"phat_sinh": o["phat_sinh"],
@@ -1862,35 +1900,18 @@ def dat_ton_dau(mua=None, ngay=None, ma_hang=None, so_luong=0, go=0):
 			ten = d.ten_banh or ""
 			break
 
-	con, thay = [], False
-	for x in doc.get("chot_ton") or []:
-		if x.ma_hang == ma and getdate(x.ngay) == ng:
-			thay = True
-			if bo:
-				continue
-			con.append({
-				"ngay": ng, "ma_hang": ma, "ten_banh": ten, "so_luong": so,
-				"nguoi_chot": frappe.session.user, "luc_chot": now_datetime(),
-				"ghi_chu": x.ghi_chu,
-			})
-		else:
-			con.append({
-				"ngay": x.ngay, "ma_hang": x.ma_hang, "ten_banh": x.ten_banh,
-				"so_luong": x.so_luong, "nguoi_chot": x.nguoi_chot,
-				"luc_chot": x.luc_chot, "ghi_chu": x.ghi_chu,
-			})
-	if bo and not thay:
+	# v1228: sửa đúng dòng của ô này, không dựng lại cả bảng: các dòng khác mang số đếm gốc và danh sách đơn đang giữ.
+	co = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and getdate(x.ngay) == ng]
+	if bo and not co:
 		frappe.throw("Ô này đang do máy cuộn ra, chưa ai chốt tay nên không có gì để gỡ.")
-	if not bo and not thay:
-		con.append({
-			"ngay": ng, "ma_hang": ma, "ten_banh": ten, "so_luong": so,
-			"nguoi_chot": frappe.session.user, "luc_chot": now_datetime(),
-			"ghi_chu": "",
+	ghi_chu = next((x.ghi_chu for x in co if x.ghi_chu), "")
+	for x in co:
+		doc.remove(x)
+	if not bo:
+		doc.append("chot_ton", {
+			"ngay": ng, "ma_hang": ma, "ten_banh": ten, "so_luong": so, "nguoi_chot": frappe.session.user,
+			"luc_chot": now_datetime(), "ghi_chu": ghi_chu, "ap_mua": 1,
 		})
-
-	doc.set("chot_ton", [])
-	for x in con:
-		doc.append("chot_ton", x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	return bang_ngay(doc.name, ng)
