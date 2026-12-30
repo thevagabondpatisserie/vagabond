@@ -10879,6 +10879,11 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Voucher"
   },
+  "tv1223_the_hang": {
+    "ten": "Ví quà: dòng nhỏ trên cuống vé",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Thẻ thành viên {hang}"
+  },
   "tv1223_ve_club": {
     "ten": "Ví quà: dòng nhỏ trên cuống vé",
     "nhom": "thanh_vien",

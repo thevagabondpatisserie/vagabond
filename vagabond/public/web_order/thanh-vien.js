@@ -671,10 +671,18 @@
     }
     tim('diem-vi').textContent = so(d.diem);
     tim('the-tv-hang').textContent = tim('hang-chip').textContent;
+    /* Thẻ hạng theo mẫu The Vagabond đã thiết kế. Hạng chưa có mẫu thì giữ thẻ chữ. */
+    const maHang = String((hang && hang.ten_hang) || '').trim().toLowerCase(), hinhThe = tim('the-tv-hinh');
+    const coThe = HANG_CO_THE.indexOf(maHang) >= 0;
+    if (coThe) { hinhThe.src = '/assets/vagabond/web_order/the-hang/' + maHang + '.webp?v=1223'; hinhThe.alt = C('tv1223_the_hang', 'Thẻ thành viên {hang}', { hang: hang.ten_hang }); }
+    else hinhThe.removeAttribute('src');
+    an(hinhThe, !coThe); tim('the-tv').classList.toggle('co-hinh', coThe);
     tim('the-tv-ma').textContent = d.ma_tv || '';
     tim('the-tv-ten').textContent = [hs.ten || d.ten || '', d.sdt ? String(d.sdt).slice(0, 4) + ' *** ' + String(d.sdt).slice(-3) : ''].filter(Boolean).join(' · ');
     if (d.ma_tv) veQr(tim('qr-tv'), d.ma_tv);
   }
+
+  const HANG_CO_THE = ['explorer', 'voyager', 'vagabonder', 'ambassador', 'family'];
 
   /* ---------- biểu mẫu hồ sơ (dùng cho cả tab Hồ sơ và bước quà) ---------- */
   function oNhap(nhan, id, gt, kieu, them) {
