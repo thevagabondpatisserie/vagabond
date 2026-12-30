@@ -96,7 +96,7 @@ def _ai():
 	dung("khách hỏi còn không, đáp trống tên", B.khang_dinh_con("Dạ Thử Một 600.000 đ ạ", ten, ["Thử Một còn không em"]))
 	dung("khách hỏi chung bánh có sẵn thì luôn chờ, kể cả chưa đọc được bảng", B.khang_dinh_con("Dạ mời Quý khách xem ạ", [], ["hôm nay bánh nào có sẵn"]))
 	for hoi, dap in (("Thử Một còn không em?", "Dạ còn ạ, mình muốn lấy cỡ nào?"), ("bánh này còn không em", "Dạ mình lấy cỡ nào ạ?"),
-			("banh nay con ko e", "Dạ mình lấy cỡ nào ạ?"), ("hôm nay có Thử Một không", "Dạ tiệm có làm ạ"), ("mẫu này được không", "Dạ có ạ"),
+			("banh nay con ko e", "Dạ mình lấy cỡ nào ạ?"), ("hôm nay có Thử Một không", "Dạ hôm nay bếp có làm ạ"), ("mẫu này được không", "Dạ có ạ"),
 			("Mẫu này có sẵn không", "Dạ 600.000 đ ạ"), ("ảnh", "Dạ bên em đang có mẫu này ạ")):
 		dung("chờ duyệt, hỏi: %s, đáp: %s" % (hoi, dap), B.khang_dinh_con(dap, ten, [hoi]))
 	dung("bánh cho con thì không phải hỏi còn", not B.khang_dinh_con("Dạ bé thích vị gì ạ?", ten, ["bánh sinh nhật cho con chị"]))
