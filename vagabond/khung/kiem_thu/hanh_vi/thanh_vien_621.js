@@ -131,10 +131,12 @@ function hoSoDu(them) {
 
   await ca('thẻ thành viên: mỗi hạng đúng mẫu thẻ của hạng đó và tệp ảnh có thật; hạng lạ hay chưa có hạng thì giữ thẻ chữ', async function () {
     var fs = require('fs'), path = require('path'), goc = path.resolve(__dirname, '..', '..', '..', 'public', 'web_order', 'the-hang');
-    var xem = async function (ten) { var t = await K.dungTrang({ san_sang: SS, toi: hoSoDu({ hang: ten && { ten_hang: ten } }) }), h = t.tim('the-tv-hinh'); return K.an(h) ? '' : [String(h.src || h.getAttribute('src')).split('/').pop().split('?')[0], h.alt]; };
+    var xem = async function (ten, anh) { var t = await K.dungTrang({ san_sang: SS, toi: hoSoDu({ hang: ten && { ten_hang: ten, anh: anh || '' } }) }), h = t.tim('the-tv-hinh'); return K.an(h) ? '' : [String(h.src || h.getAttribute('src')).split('/').pop().split('?')[0], h.alt]; };
     for (var h of ['EXPLORER', 'VOYAGER', 'VAGABONDER', 'AMBASSADOR', 'FAMILY']) {
       bang(h, await xem(h), [h.toLowerCase() + '.webp', 'Thẻ thành viên ' + h]); dung('có tệp ' + h, fs.statSync(path.join(goc, h.toLowerCase() + '.webp')).size > 5000);
     }
+    bang('ảnh thẻ chọn ở Cài đặt hạng được dùng trước, kể cả hạng tự đặt', [await xem('VOYAGER', '/files/the-moi.png'), await xem('HẠNG LẠ', '/files/la.png'), (await xem('VOYAGER', 'https://evil.example/a.png'))[0]],
+      [['the-moi.png', 'Thẻ thành viên VOYAGER'], ['la.png', 'Thẻ thành viên HẠNG LẠ'], 'voyager.webp']);
     bang('hạng lạ, chưa có hạng', [await xem('HẠNG LẠ'), await xem(null)], ['', '']);
   });
 

@@ -592,10 +592,10 @@
     }
     tim('diem-vi').textContent = so(d.diem);
     tim('the-tv-hang').textContent = tim('hang-chip').textContent;
-    /* Thẻ hạng theo mẫu The Vagabond đã thiết kế. Hạng chưa có mẫu thì giữ thẻ chữ. */
+    /* Ảnh thẻ quản lý chọn ở Cài đặt hạng thành viên được dùng trước, rồi tới mẫu The Vagabond đã thiết kế, rồi tới thẻ chữ. */
     const maHang = String((hang && hang.ten_hang) || '').trim().toLowerCase(), hinhThe = tim('the-tv-hinh');
-    const coThe = HANG_CO_THE.indexOf(maHang) >= 0;
-    if (coThe) { hinhThe.src = '/assets/vagabond/web_order/the-hang/' + maHang + '.webp?v=1223'; hinhThe.alt = C('tv1223_the_hang', 'Thẻ thành viên {hang}', { hang: hang.ten_hang }); }
+    const anhHang = /^\/files\//.test((hang && hang.anh) || '') ? hang.anh : HANG_CO_THE.indexOf(maHang) >= 0 ? '/assets/vagabond/web_order/the-hang/' + maHang + '.webp?v=1223' : '', coThe = !!anhHang;
+    if (coThe) { hinhThe.src = anhHang; hinhThe.alt = C('tv1223_the_hang', 'Thẻ thành viên {hang}', { hang: hang.ten_hang }); }
     else hinhThe.removeAttribute('src');
     an(hinhThe, !coThe); tim('the-tv').classList.toggle('co-hinh', coThe);
     tim('the-tv-ma').textContent = d.ma_tv || '';
