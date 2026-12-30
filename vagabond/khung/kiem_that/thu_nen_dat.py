@@ -90,7 +90,7 @@ def _tron():
 @ca("nên đặt thật: cup nằm trong công thức bánh mùa thì tự biết, dùng cho bánh không làm mất cup; công thức hỏng không cản đơn mua")
 def _cong_thuc():
 	w = _the_gioi()
-	_mua(w)
+	mv = _mua(w)
 	cup = _mon(w, "Cup giả " + w.chu)
 	bom = frappe.get_doc({"doctype": "BOM", "item": w.banh, "company": w.ct, "quantity": 10, "is_active": 1, "is_default": 1,
 		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": cup, "qty": 20, "uom": w.dvt, "rate": 1}]})
@@ -98,6 +98,22 @@ def _cong_thuc():
 	_luu(bom)
 	bom.submit()
 	la("chưa có tồn: mỗi bánh hai cup, còn 50 bánh", [nen_dat.tinh([cup])[cup][k] for k in ("can", "co", "nen", "nguon")], [100.0, 0.0, 100.0, "cong_thuc"])
+	# Hộp quà chứa 4 bánh, dự bán 10 hộp: thêm 40 bánh, 80 cup. Hộp quà có công thức riêng thì cũng ra đúng số đó.
+	bao_bi, w.nhom = w.nhom, _nhom("Bánh ngọt")
+	qua = _mon(w, "Hộp quà giả " + w.chu)
+	w.nhom = bao_bi
+	mv.reload()
+	mv.append("dong", {"ma_hang": qua, "ten_banh": "Hộp quà giả"})
+	mv.append("dinh_muc", {"ma_hop": qua, "ma_banh": w.banh, "so_luong": 4})
+	mv.save(ignore_permissions=True)
+	frappe.db.set_value("Vagabond Mua Vu Dong", mv.dong[1].name, {"du_ban": 10, "du_ban_luc": now_datetime()})
+	la("cộng bánh nằm trong hộp quà", nen_dat.tinh([cup])[cup]["can"], 180.0)
+	bom2 = frappe.get_doc({"doctype": "BOM", "item": qua, "company": w.ct, "quantity": 1, "is_active": 1, "is_default": 1,
+		"rm_cost_as_per": "Valuation Rate", "items": [{"item_code": w.banh, "qty": 4, "uom": w.dvt, "rate": 1, "bom_no": bom.name}]})
+	bom2.flags.ignore_permissions = True
+	_luu(bom2)
+	bom2.submit()
+	la("hộp quà có công thức thì không cộng hai lần", nen_dat.tinh([cup])[cup]["can"], 180.0)
 	cu, nen_dat._mot_ma = nen_dat._mot_ma, None
 	try:
 		po = _dat_tay(w, [(cup, 500)])

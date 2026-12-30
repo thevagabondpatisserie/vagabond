@@ -30,7 +30,11 @@ def _lich():
 	d = {"ma_hang": "B", "ngay": "2026-12-25"}
 	la("hai mùa", nd.gop_lich([dict(d, mua="Noel", so_luong=5, don_khac=2, cho_chot=1), dict(d, mua="Tet", so_luong=5, don_khac=0, cho_chot=1)]),
 		{"B": {dt.date(2026, 12, 25): {"chot": 7, "cho": 1}}})
-	la("bánh trong hộp quà", nd.cong_trong_hop({None: _n(1, 3), "HOP": _n(1, 2, 1)}, [("HOP", 4)]), _n(1, 11, 4))
+	la("bánh trong hộp quà", nd.cong_trong_hop({"B": _n(1, 3), ("B", "HOP"): _n(1, 8, 4)}, "B", ["HOP"]), _n(1, 11, 4))
+	q = {"ma_hang": "QUA", "so_luong": 2, "don_khac": 1, "cho_chot": 1}
+	hop = {"B": {"QUA": {"cũ": 6.0, "nay": 4.0}}, "C": {"QUA": {"cũ": 1.0}}}
+	la("định mức theo mùa của chính dòng lịch", nd.gop_lich(nd.lich_ruot([dict(q, mua="cũ", ngay="2026-12-01"), dict(q, mua="nay", ngay="2026-12-25")], hop)),
+		{("B", "QUA"): {dt.date(2026, 12, 1): {"chot": 18, "cho": 6}, dt.date(2026, 12, 25): {"chot": 12, "cho": 4}}, ("C", "QUA"): {dt.date(2026, 12, 1): {"chot": 3, "cho": 1}}})
 
 
 @ca("nên đặt: đếm buổi sáng thì bánh giao trong ngày chưa đi, đếm buổi chiều thì đi rồi; đơn hôm nay nằm bên Cần")
@@ -200,16 +204,23 @@ def _ca_ma():
 	D = frappe._dict
 	mua = {"M": D(name="M", ten_mua="Mùa giả", tu_ngay="2026-12-15", den_ngay="2026-12-31")}
 	dong = [D(parent="M", ma_hang="B", du_ban=100), D(parent="M", ma_hang="QUA", du_ban=10)]
-	giao = {"B": _n(-1, 20), "QUA": _n(-1, 2) | _n(1, 3)}
+	giao = {"B": _n(-1, 20), "QUA": _n(-1, 2) | _n(1, 3), ("B", "QUA"): _n(-1, 8) | _n(1, 12)}
 	kho = {GOC: _kho(200, None, [(_luc(-5), 200, "")])}
 	r = D(name="HOP1", item_name="Hộp giả", stock_uom="Cái", lead_time_days=2)
 	ve = [{"con_lai": 7, "hen": "2026-12-24"}, {"con_lai": 9, "hen": "2027-01-20"}]
 	def tinh(nguon, **them):
-		d = nd._mot_ma(r, dict({"banh": {"B": 1.0}, "nguon": nguon}, **them), kho, giao, {"B": {"QUA": 4}}, dong, mua, {("M", "B"): 100, ("M", "QUA"): 10}, {}, ve, NAY, GOC)
+		d = nd._mot_ma(r, dict({"banh": {"B": 1.0}, "nguon": nguon}, **them), kho, giao, {"B": {"QUA": {"M": 4, "MÙA CŨ": 6}}}, dong, mua, {("M", "B"): 100, ("M", "QUA"): 10}, {}, ve, NAY, GOC)
 		return [d[k] for k in ("can", "co", "dang_ve", "khach_dat", "nen", "chua_biet")]
 	la("người khai: chỉ bánh lẻ", tinh("khai"), [80.0, 180.0, 7.0, 0.0, 0.0, 0])
 	la("cup trong công thức: cộng bánh trong hộp quà", tinh("cong_thuc"), [112.0, 172.0, 7.0, 12.0, 0.0, 0])
 	la("đế cùng bộ với cup ra cùng số với cup; cùng bộ với hộp khai tay thì chỉ bánh lẻ", (tinh("bo", trong_hop=["B"]), tinh("bo", trong_hop=[])), (tinh("cong_thuc"), tinh("khai")))
+	# Công thức của hộp quà bung ra đã có cup của bánh bên trong: không cộng hai lần. Đế cùng bộ tính theo bánh trong hộp.
+	kho[GOC] = _kho(200, None, [(_luc(-5), 200, "")])
+	ca_hai = {"banh": {"B": 1.0, "QUA": 4.0}}
+	la("bánh và hộp quà đều có công thức", (tinh("cong_thuc", **ca_hai), tinh("bo", banh={"B": 1.0, "QUA": 1.0}, trong_hop=["B", "QUA"])), (tinh("cong_thuc"),) * 2)
+	la("hộp quà mùa này không khai ruột thì vẫn tính theo hộp", nd.banh_va_hop({"banh": {"B": 1.0, "QUA": 1.0}, "nguon": "bo", "trong_hop": ["B", "QUA"]}, {"B": {"QUA": {"MÙA CŨ": 6}}}, mua),
+		({"B": 1.0, "QUA": 1.0}, {"B": [], "QUA": []}))
+	la("người khai cả hai thì tính đúng hai mã đó", nd.banh_va_hop({"banh": {"B": 1.0, "QUA": 1.0}, "nguon": "khai"}, {"B": {"QUA": {"M": 4}}}, mua)[1], {"B": [], "QUA": []})
 	lech = {"A": _kho(50, (_luc(-2), 50)), "C": _kho(0, (_luc(-1), 0))}
 	la("câu giải thích nói số ước khi các kho đếm khác ngày", ["nên đếm lại" in nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, lech, {"B": x}, {}, dong, mua, {("M", "B"): 100}, {}, [], NAY, GOC)["giai"]
 		for x in (_n(-2, 20), _n(-1, 20))], [True, False])

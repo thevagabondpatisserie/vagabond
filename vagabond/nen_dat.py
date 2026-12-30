@@ -87,15 +87,36 @@ def gop_lich(dong):
 	return ra
 
 
-def cong_trong_hop(giao, trong_hop):
-	"""Lịch của bánh lẻ cộng thêm phần nằm trong hộp quà. THUẦN. trong_hop: [(mã hộp quà, số bánh một hộp)]."""
-	ra = {ng: dict(o) for ng, o in (giao.get(None) or {}).items()}
-	for hop, sl in trong_hop or []:
-		for ng, o in (giao.get(hop) or {}).items():
+def lich_ruot(dong, hop):
+	"""Dòng lịch của hộp quà đổi thành dòng lịch của bánh nằm trong hộp, mã là (bánh, hộp). THUẦN.
+	Mỗi mùa một định mức, nên nhân theo mùa của chính dòng đó. hop: {bánh: {hộp quà: {mùa: số bánh một hộp}}}."""
+	return [dict(r, ma_hang=(b, r["ma_hang"]), **{k: cint(cint(r.get(k)) * sl) for k in ("so_luong", "don_khac", "cho_chot")})
+		for r in dong for b, cac_hop in hop.items() for sl in [(cac_hop.get(r["ma_hang"]) or {}).get(r.get("mua"))] if sl]
+
+
+def cong_trong_hop(giao, banh, cac_hop):
+	"""Lịch của bánh lẻ cộng phần nằm trong các hộp quà. THUẦN. giao: kết quả gop_lich, có cả dòng của lich_ruot."""
+	ra = {ng: dict(o) for ng, o in (giao.get(banh) or {}).items()}
+	for hop in cac_hop or []:
+		for ng, o in (giao.get((banh, hop)) or {}).items():
 			x = ra.setdefault(ng, {"chot": 0, "cho": 0})
-			x["chot"] += o["chot"] * sl
-			x["cho"] += o["cho"] * sl
+			x["chot"] += o["chot"]
+			x["cho"] += o["cho"]
 	return ra
+
+
+def banh_va_hop(lien, hop, mua):
+	"""({bánh: số cái một bánh}, {bánh: [hộp quà phải tính thêm]}) của một mã bao bì. THUẦN. mua: các mùa đang tính.
+
+	Công thức của hộp quà bung ra đã gồm cup của bánh bên trong, nên hộp quà đã có mặt thì không cộng lần nữa. Phần
+	suy ra từ cùng bộ chỉ biết số cái một bánh, không biết số cái một hộp quà, nên tính theo bánh bên trong hộp."""
+	banh = dict(lien["banh"])
+	trong = set(banh) if lien["nguon"] == "cong_thuc" else set(lien.get("trong_hop") or ())
+	if lien["nguon"] == "bo":
+		for h in sorted(trong):
+			if any(m in mua for b in trong if b != h for m in hop.get(b, {}).get(h, {})):
+				banh.pop(h, None)
+	return banh, {b: [h for h in sorted(hop.get(b, {})) if h not in banh] if b in trong else [] for b in banh}
 
 
 def da_giao(lich, tu, hom_nay):
@@ -394,14 +415,15 @@ def tinh(cac_ma, bo_qua_don=None, hom_nay=None):
 
 	kho = _so_kho(can_tinh)
 	hop = {}
-	for d in frappe.get_all("Vagabond Mua Vu Dinh Muc", filters={"parenttype": "Vagabond Mua Vu"}, fields=["ma_hop", "ma_banh", "so_luong"], limit_page_length=0):
+	for d in frappe.get_all("Vagabond Mua Vu Dinh Muc", filters={"parenttype": "Vagabond Mua Vu"}, fields=["parent", "ma_hop", "ma_banh", "so_luong"], limit_page_length=0):
 		if d.ma_hop and d.ma_banh and flt(d.so_luong) > 0:
-			hop.setdefault(d.ma_banh, {})[d.ma_hop] = max(flt(d.so_luong), hop.get(d.ma_banh, {}).get(d.ma_hop, 0))
+			hop.setdefault(d.ma_banh, {}).setdefault(d.ma_hop, {})[d.parent] = flt(d.so_luong)
 	banh = {b for m in can_tinh for b in lien[m]["banh"]}
 	can_doc = banh | {h for b in banh for h in hop.get(b, {})}
-	giao = gop_lich([dict(r, mua=r.parent) for r in frappe.get_all("Vagabond Mua Vu Lich",
+	lich = [dict(r, mua=r.parent) for r in frappe.get_all("Vagabond Mua Vu Lich",
 		filters={"ma_hang": ["in", list(can_doc)], "parenttype": "Vagabond Mua Vu"},
-		fields=["parent", "ma_hang", "ngay", "so_luong", "don_khac", "cho_chot"], limit_page_length=0)])
+		fields=["parent", "ma_hang", "ngay", "so_luong", "don_khac", "cho_chot"], limit_page_length=0)]
+	giao = gop_lich(lich + lich_ruot(lich, {b: hop[b] for b in banh if b in hop}))
 	du_ban = {(d.parent, d.ma_hang): cint(d.du_ban) for d in dong if d.ma_hang and (d.du_ban_luc or cint(d.du_ban) > 0)}
 	lam = bao_bi.lich_giao(can_tinh)
 	don_mo = don_mua_cho.don_mo_theo_mon(can_tinh, bo_qua_don)
@@ -413,19 +435,19 @@ def tinh(cac_ma, bo_qua_don=None, hom_nay=None):
 def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kho_goc):
 	from vagabond import bao_bi
 
-	cung = {b: (sorted(hop.get(b, {}).items()) if lien["nguon"] == "cong_thuc" or b in lien.get("trong_hop", ()) else []) for b in lien["banh"]}
-	lich = {b: cong_trong_hop({**giao, None: giao.get(b) or {}}, cung[b]) for b in lien["banh"]}
+	banh, cung = banh_va_hop(lien, hop, mua)
+	lich = {b: cong_trong_hop(giao, b, cung[b]) for b in banh}
 	so_ngay = max(cint(r.get("lead_time_days")), cint(lam.get("can")))
 	ve = getdate(add_days(hom_nay, so_ngay))
 	can = sau = dat = 0.0
 	het, cach, co_so = None, set(), 0
-	for b, moi in lien["banh"].items():
+	for b, moi in banh.items():
 		cua = sorted([mua[p] for p in {d.parent for d in dong if d.ma_hang == b}], key=lambda x: (getdate(x.tu_ngay) > hom_nay, -getdate(x.den_ngay).toordinal()
 			if getdate(x.tu_ngay) <= hom_nay else getdate(x.tu_ngay).toordinal()))
 		if not cua:
 			continue
 		mv = cua[0]
-		db = [du_ban[(mv.name, x)] * sl for x, sl in [(b, 1)] + list(cung[b]) if (mv.name, x) in du_ban]
+		db = [du_ban[(mv.name, x)] * sl for x, sl in [(b, 1)] + [(h, hop[b][h].get(mv.name) or 0) for h in cung[b]] if (mv.name, x) in du_ban]
 		ky = (mv.tu_ngay, mv.den_ngay)
 		c = can_banh(lich[b], ky, sum(db) if db else None, hom_nay)
 		het = max(het or getdate(mv.den_ngay), getdate(mv.den_ngay))
@@ -445,7 +467,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 			dau = [x[0] for o in kho.values() for x in o["dong"]]
 			luc = min(dau) if dau else datetime.datetime.combine(hom_nay, datetime.time())
 			luc = datetime.datetime.combine(luc.date(), datetime.time())
-		return sum(da_giao(lich[b], luc, hom_nay) * moi for b, moi in lien["banh"].items())
+		return sum(da_giao(lich[b], luc, hom_nay) * moi for b, moi in banh.items())
 	co, dem_luc = co_trong_kho(kho, giao_tu, kho_goc)
 	ve_kip = sum(flt(x["con_lai"]) for x in don_mo if not x["hen"] or getdate(x["hen"]) <= het)
 	boi = [o["dem"].get("boi") for o in kho.values() if o["dem"] and dem_luc and o["dem"]["luc"] == dem_luc and o["dem"].get("boi")]
