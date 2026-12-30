@@ -213,6 +213,22 @@ def bac_hop_le(nguoi_giu=None, mang=None, vai=None, tru=None):
 	return ra
 
 
+def loc_marketing(co_vai, giam_doc):
+	"""THUẦN: người làm Marketing nhận tin việc. Tài khoản giám đốc cũng mang vai Marketing thì không nhận, trừ khi
+	ngoài họ không còn ai (tin không được rơi mất)."""
+	bo = set(giam_doc or [])
+	return [u for u in co_vai or [] if u not in bo] or list(co_vai or [])
+
+
+def nhom_marketing():
+	"""v1232 (anh Việt 30/12/2026 "Tắt hết, báo qua app"): nhóm Zalo Sales & Marketing thôi nhận tin máy, nên tin
+	Marketing không thuộc riêng ai phải chỉ đích danh từng người có vai Marketing thì điện thoại mới rung."""
+	from vagabond import giao_viec
+	from vagabond.vai_cua_hang import VAI_MARKETING
+
+	return loc_marketing(giao_viec._nguoi_theo_vai([VAI_MARKETING]), giao_viec._nguoi_theo_vai(["Giám đốc", "AP Giám đốc"]))
+
+
 def bao_chuong(users, tieu_de, link, khoa):
 	"""Chuông app cho người giữ việc chưa nối Zalo. Gọi SAU commit (chứng từ đã lưu thật)."""
 	if not users:

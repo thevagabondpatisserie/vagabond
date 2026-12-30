@@ -1,4 +1,4 @@
-"""v1240 Bình luận Facebook, Instagram, Threads: phần THUẦN (không chạm Frappe).
+"""v1250 Bình luận Facebook, Instagram, Threads: phần THUẦN (không chạm Frappe).
 
 Luật đã chốt (kế hoạch chăm kênh 30/12/2026, Codex rà): bình luận là lời nói công khai, tách hẳn khỏi hộp
 chat riêng. Máy chỉ tự gửi câu có dữ liệu chắc; chê, khiếu nại, đơn hàng, dị ứng, giá sỉ, tuyển dụng, câu

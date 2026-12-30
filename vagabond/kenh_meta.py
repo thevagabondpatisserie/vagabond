@@ -1,4 +1,4 @@
-"""v1240 Đường gọi Facebook, Instagram, Threads để ĐỌC (bình luận, số của bài) và trả lời bình luận.
+"""v1250 Đường gọi Facebook, Instagram, Threads để ĐỌC (bình luận, số của bài) và trả lời bình luận.
 
 Dùng chung kết nối của màn Bài đăng (mxh.py), không thêm khoá mới. Mỗi kênh dò quyền riêng: kênh nào
 thiếu quyền thì báo đúng kênh đó, kênh khác vẫn chạy.

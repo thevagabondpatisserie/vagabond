@@ -1,4 +1,4 @@
-"""v1240 bench: máy chăm kênh mạng xã hội trên cơ sở dữ liệu thật, trong điểm lưu.
+"""v1250 bench: máy chăm kênh mạng xã hội trên cơ sở dữ liệu thật, trong điểm lưu.
 
 Hỏi điều tầng khung không trả lời được: khoá unique, câu SQL đếm và lọc, khoá dòng lúc gửi, hộp chat riêng
 giữ nguyên khi trả lời công khai, đơn web đếm đúng bài, đề xuất tuần cả phòng chung một bài nháp.

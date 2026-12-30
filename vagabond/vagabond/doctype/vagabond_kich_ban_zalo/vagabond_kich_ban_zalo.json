@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Kich Ban Zalo",
- "modified": "2026-11-09 16:00:00.000000",
+ "modified": "2026-12-30 08:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Kịch bản tin Zalo tự động gửi khách: sau mua hàng, sinh nhật, lâu chưa quay lại.",
@@ -18,6 +18,8 @@
   "ma_mau",
   "cb1",
   "so_ngay",
+  "cac_moc",
+  "mo_phong",
   "nhac_lai_ngay",
   "tran_ngay",
   "gio_tu",
@@ -87,6 +89,18 @@
    "fieldtype": "Int",
    "label": "Số ngày",
    "description": "Sinh nhật: gửi trước sinh nhật bấy nhiêu ngày. Lâu chưa quay lại: số ngày khách chưa mua."
+  },
+  {
+   "fieldname": "cac_moc",
+   "fieldtype": "Data",
+   "label": "Các mốc nhắc trước sinh nhật (ngày)",
+   "description": "Chỉ cho Nhắc sinh nhật sắp tới, ví dụ 14, 7, 3, 0."
+  },
+  {
+   "fieldname": "mo_phong",
+   "fieldtype": "Check",
+   "label": "Mô phỏng (chỉ ghi sẽ nhắc ai, không gửi)",
+   "description": "Chỉ cho Nhắc sinh nhật sắp tới. Bật gửi thật thì ô này tự tắt."
   },
   {
    "fieldname": "nhac_lai_ngay",

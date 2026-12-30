@@ -1025,7 +1025,7 @@ TRAN_THREADS_GON = 500
 
 
 def gon_threads(chu):
-	"""THUẦN (v1240): chữ Threads soạn tự động gọn trong MỘT bài 500 ký tự, thay vì cắt khúc cả bài dài thành
+	"""THUẦN (v1250): chữ Threads soạn tự động gọn trong MỘT bài 500 ký tự, thay vì cắt khúc cả bài dài thành
 	chuỗi 1/3, 2/3 mà khúc cuối chỉ là địa chỉ. Giữ các đoạn đầu trọn vẹn, không được thì các câu đầu trọn vẹn.
 	Không cắt ngang câu: câu đầu đã dài hơn thì giữ nguyên. Người soạn tự gõ dài thì không đi qua đây."""
 	from vagabond.mxh import dai_th
@@ -1045,7 +1045,7 @@ def gon_threads(chu):
 
 
 def chan_cua_kenh(kenh, chan):
-	"""THUẦN (v1240): chân bài của một kênh. Threads không mang chân bài địa chỉ, giờ đặt."""
+	"""THUẦN (v1250): chân bài của một kênh. Threads không mang chân bài địa chỉ, giờ đặt."""
 	return [] if kenh == "th" else chuan_cta(chan)
 
 
@@ -1176,7 +1176,7 @@ def kenh_lech(y_chinh, ban, kenh, chan_bai=None, kieu=KIEU_BAI):
 
 def chep_goc(y_chinh, chan_bai, kenh=""):
 	"""THUẦN (v773): chữ một kênh khi chép nguyên văn nội dung gốc xuống: gốc cộng chân bài.
-	Threads (v1240): chỉ phần đầu gọn trong một bài, không chân bài."""
+	Threads (v1250): chỉ phần đầu gọn trong một bài, không chân bài."""
 	if kenh == "th":
 		return gon_threads(gan_chan_bai(str(y_chinh or "").strip(), chan_bai, []))
 	return gan_chan_bai(str(y_chinh or "").strip(), [], chan_bai)
@@ -2543,34 +2543,38 @@ def gio_trong(ma=None, ngay=None):
 
 def _bao_cho_duyet(doc):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 		kenh_zalo.bao("viec", "don_web", "Bài đăng chờ Marketing duyệt: %s" % (doc.tieu_de or doc.name),
 			["Kênh: %s" % ", ".join(KENH[k]["ten"] for k in chuan_kenh(doc.kenh_chon, doc.kieu))],
 			link=_link_man(), khoa="bai_cho_duyet:%s:%s" % (doc.name, doc.ban_luu),
-			ma_tin="mkt_bai_cho_duyet")
+			ma_tin="mkt_bai_cho_duyet", nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
 
 def _bao_den_gio(doc, kenh_ten):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 		td, dong = chu_tin_den_gio(doc.tieu_de or doc.name, _dt(doc.hen_luc).strftime("%H:%M %d/%m"), kenh_ten)
 		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
-			khoa="bai_den_gio:%s:%s" % (doc.name, str(doc.hen_luc)[:16]), ma_tin="mkt_bai_dang_den_gio")
+			khoa="bai_den_gio:%s:%s" % (doc.name, str(doc.hen_luc)[:16]), ma_tin="mkt_bai_dang_den_gio",
+			nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
 
 def _bao_gd(doc, viec, them=""):
-	"""Tin Zalo cho nhóm Marketing: giám đốc duyệt, đồng ý nội dung hay trả lại bài (v666)."""
+	"""Báo người gửi bài: giám đốc duyệt, đồng ý nội dung hay trả lại (v666; v1232 báo đúng người thay nhóm Zalo)."""
 	try:
 		from frappe.utils import get_fullname
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
+		# Giám đốc tự gửi rồi tự duyệt thì báo Marketing, không báo lại chính người vừa bấm.
+		gui = doc.get("nguoi_gui_gd") or doc.get("owner")
 		td, dong = tin_giam_doc(viec, doc.tieu_de or doc.name, get_fullname(frappe.session.user), them,
 			doc.get("phan_sua_duyet") if int(doc.get("sua_la_gd") or 0) else "")
 		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
-			khoa="bai_gd:%s:%s:%s" % (viec, doc.name, doc.ban_luu), ma_tin="mkt_bai_gd_duyet")
+			khoa="bai_gd:%s:%s:%s" % (viec, doc.name, doc.ban_luu), ma_tin="mkt_bai_gd_duyet",
+			nguoi_giu=[gui] if gui and gui != frappe.session.user else nguoi_giu.nhom_marketing(), chi_giu=1)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
@@ -2610,7 +2614,7 @@ def gui_giam_doc(ma=None, ban_luu=None):
 @frappe.whitelist()
 def gd_dong_y(ma=None, ban_luu=None):
 	"""v666: giám đốc đồng ý NỘI DUNG (bài chưa đủ ảnh, giờ để đăng). Bài về Nháp để
-	Marketing thêm ảnh, chọn giờ rồi tự duyệt; nhóm Marketing nhận tin Zalo."""
+	Marketing thêm ảnh, chọn giờ rồi tự duyệt; người gửi bài nhận thông báo."""
 	_kiem_soan()
 	_kiem_gd()
 	doc = _doc_khoa(ma)
@@ -2979,11 +2983,12 @@ def _xep_dang(ma):
 
 def _bao_loi_dang(doc, kenh, chu, mot_phan=False):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 		kenh_zalo.bao("viec", "don_web", ("Bài mới lên một phần %s: %s" if mot_phan else "Bài chưa tự lên %s: %s") % (
 			KENH[kenh]["ten"], doc.tieu_de or doc.name),
 			[chu, "Mở bài để Thử lại hoặc đăng tay."], link=_link_man(),
-			khoa="bai_loi:%s:%s:%s" % (doc.name, kenh, doc.ban_luu), ma_tin="mkt_bai_dang_den_gio")
+			khoa="bai_loi:%s:%s:%s" % (doc.name, kenh, doc.ban_luu), ma_tin="mkt_bai_dang_den_gio",
+			nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
 
@@ -3033,7 +3038,7 @@ def _ghi_ket_qua(ma, kenh, tt, link="", ma_bai="", loi="", ket_truoc=None):
 
 
 def chu_gui(kenh, ma, chu):
-	"""v1240: chữ gửi lên kênh: đúng trần của kênh, link đặt bánh mang dấu riêng của bài để đếm đơn. Dấu làm chữ
+	"""v1250: chữ gửi lên kênh: đúng trần của kênh, link đặt bánh mang dấu riêng của bài để đếm đơn. Dấu làm chữ
 	vượt trần (hay làm Threads tách thêm một phần) thì giữ link gốc: thà mất số đo còn hơn đổi bài đã duyệt."""
 	from vagabond import mxh, nguon_den
 	tong = KENH[kenh]["tong"]

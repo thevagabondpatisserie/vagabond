@@ -64,7 +64,7 @@ function app(vai) {
   const t = a.in[0], trang = t.split('<svg class="t"').slice(1);
   assert.equal(trang.length, 1);
   assert(/@page\{size:A4 portrait;margin:0\}/.test(t) && /print-color-adjust:exact/.test(t), 'A4, giữ màu nền');
-  assert.equal((t.match(/fill="#7d1db5"/g) || []).length, 2, 'hai lá Obon cùng đổi màu tím');
+  assert.equal((t.match(/fill="#7d1db5"/g) || []).length, 2, 'hai lá Obon cùng đổi màu tím, mỗi lá một mảnh liền');
   assert.equal((t.match(/fill="#f2b01e"/g) || []).length, 1);
   assert(/MỪNG THỌ/.test(t) && /mừng tân gia/.test(t), 'viết hoa hết là mặc định, giữ nguyên chữ thì giữ');
   assert(t.indexOf('<b>') < 0 && t.indexOf('<B>') < 0, 'chữ của khách không thành thẻ HTML');
@@ -78,35 +78,34 @@ function app(vai) {
 
   /* Bản đo: cờ nằm trọn trong A4, hai lá liền nhau không chồng lên nhau, chữ không tràn thân cờ. */
   const g = a.g;
-  g.CO_CO.forEach(c => {
-    const k = g.coKhuon(c.r), so = 400, tren = [], duoi = [];
+  assert(g.CO_CO.length <= 8, 'quá 8 cỡ thì phải mở sheet có ô tìm (2b.2)');
+  g.CO_CO.map(r => ({ r, k: String(r) })).forEach(c => {
+    const k = g.coKhuon(c.r);
     assert(g.coXep(Array(4).fill(c.r)).trang.length === 1, c.k + ' một trang không đủ 4 lá');
-    for (let i = 0; i < so; i++) {
-      const X = -c.r / 2 + (i + 0.5) * c.r / so, ax = Math.abs(X);
-      let t1 = Infinity, d1 = -Infinity;
-      for (let j = 0; j <= 600; j++) {
-        const th = (k.a + k.t) * j / 600;
-        [[k.ro, 0, k.a], [k.ri, 0, k.a], [k.ro - k.s, k.a - 0.07, k.a + k.t], [k.ri - k.s, k.a - 0.07, k.a + k.t]].forEach(v => {
-          if (th < v[1] || th > v[2] || Math.abs(v[0] * Math.sin(th) - ax) > c.r / so) return;
-          const y = -v[0] * Math.cos(th); t1 = Math.min(t1, y); d1 = Math.max(d1, y);
-        });
-      }
-      if (t1 < Infinity) { tren.push(t1); duoi.push(d1); assert(d1 - t1 < k.nhip - 0.5, c.k + ' chồng nhau ở x=' + X); }
-    }
+    assert(k.nhip - k.b >= 4, c.k + ' chữ nhỏ dưới cờ đè lên lá kế');
     ['A', 'Happy Birthday', 'Chúc mừng sinh nhật bé Bắp 5 tuổi', 'Rất dài '.repeat(30).trim(), 'dòng một\ndòng hai\ndòng ba'].forEach(s => {
       const v = g.coVua(g.coChu({ chu: s }, false), k, g.coDoRong), n = v.ds.length;
-      assert(n * 0.95 * v.c <= (k.ro - k.ri) * 0.85, 'cao quá thân cờ');
-      v.ds.forEach((d, i) => { const r = (k.ro + k.ri) / 2 + ((n - 1) / 2 - i) * 0.95 * v.c - 0.33 * v.c; assert(g.coDoRong(d) * v.c <= 2 * k.a * r - 0.069 * c.r + 0.01, 'dòng tràn: ' + d); });
+      assert(n * 0.95 * v.c <= k.b * 0.85, 'cao quá thân cờ');
+      v.ds.forEach(d => assert(g.coDoRong(d) * v.c <= 0.58 * c.r + 0.01, 'chữ lấn vào phần để bẻ: ' + d));
     });
   });
+  /* Theo mẫu anh gửi: một mảnh liền, một màu, không bóng, không dấu gấp, hai đầu khoét đuôi én, rộng đúng cỡ đã chọn. Màn xem và tờ in cùng một hình. */
+  const diem = r => { const k = g.coKhuon(r), y = x => -Math.sqrt(k.ro * k.ro - x * x), t = [], d = []; for (let j = 0; j <= 120; j++) { const x = -r / 2 + r * j / 120; t.push([x, y(x)]); d.push([x, y(x) + k.b]); } return t.concat(d); };
+  g.CO_CO.map(r => ({ r, k: String(r) })).forEach(c => {
+    const nen = { nen: '#e60046', chu: '#ffffff' }, hinh = g.coVe({ chu: 'Anna' }, c.r, nen, 'a').g, vien = /data-cola="1" fill="#e60046" d="([^"]+)"/.exec(hinh)[1];
+    assert.deepEqual([...new Set(hinh.match(/fill="#[0-9a-f]{6}"/g))].sort(), ['fill="#e60046"', 'fill="#ffffff"'], 'còn mảng bóng'); assert(!/dasharray/.test(hinh), 'còn nét gấp');
+    assert.equal(hinh.split('data-cola').length - 1, 1); assert.equal((vien.match(/M/g) || []).length, 1, 'phải một mảnh liền'); assert.equal((vien.match(/L/g) || []).length, 3, 'khoét hai đầu');
+    const so = vien.replace(/A[\d.]+ [\d.]+ 0 0 [01] /g, 'L').match(/-?[\d.]+ -?[\d.]+/g).map(x => x.split(' ').map(Number)), xs = so.map(x => x[0]);
+    assert(Math.abs(Math.max(...xs) - Math.min(...xs) - c.r) < 0.02, 'không đúng cỡ ' + c.r);
+    assert(Math.abs(so[2][0] - 0.4 * c.r) < 0.02 && so[2][1] > so[1][1] && so[2][1] < so[3][1], 'chỗ khoét sai: ' + so[2]);
+  });
   /* Xếp trang: mọi cách trộn cỡ đều đủ lá, trong lề, không lá nào đè lá nào (đo bằng các điểm trên viền hai lá). */
-  const vien = r => { const k = g.coKhuon(r), p = []; for (let j = 0; j <= 60; j++) [[k.ro, 0, k.a], [k.ri, 0, k.a], [k.ro - k.s, k.a, k.a + k.t], [k.ri - k.s, k.a, k.a + k.t]].forEach(v => { const th = v[1] + (v[2] - v[1]) * j / 60; [-1, 1].forEach(d => p.push([d * v[0] * Math.sin(th), -v[0] * Math.cos(th)])); }); return p; };
-  const trong = (r, x, y) => { const k = g.coKhuon(r), R = Math.hypot(x, y), th = Math.abs(Math.atan2(x, -y)); return th <= k.a ? R > k.ri + 0.01 && R < k.ro - 0.01 : th <= k.a + k.t && R > k.ri - k.s + 0.01 && R < k.ro - k.s - 0.01; };
+  const trong = (r, x, y) => { const k = g.coKhuon(r), t = Math.abs(x) < r / 2 ? y + Math.sqrt(k.ro * k.ro - x * x) : -1; return t > 0.01 && t < k.b - 0.01; };
   [Array(9).fill(152), Array(30).fill(98), [200, 98, 152, 98, 180, 130, 152, 98, 98, 98, 200], [98, 200], [180, 180, 180, 98], [130, 98, 98, 98, 130, 98]].forEach(rs => {
     const x = g.coXep(rs), co = [].concat(...x.trang);
     assert.deepEqual(thuong(co.map(p => p.i)).sort((m, n) => m - n), rs.map((_, i) => i), 'đủ lá, không trùng');
     x.trang.forEach(tr => tr.forEach(p => {
-      const v = vien(rs[p.i]);
+      const v = diem(rs[p.i]);
       v.forEach(q => assert(p.x + q[0] >= 5.9 && p.x + q[0] <= x.R - 5.9 && p.y + q[1] >= 5.9 && p.y + q[1] <= x.C - 5.9, 'ra ngoài lề: ' + rs));
       tr.forEach(o => { if (o !== p) v.forEach(q => assert(!trong(rs[o.i], p.x + q[0] - o.x, p.y + q[1] - o.y), 'hai lá đè nhau: ' + rs)); });
     }));
@@ -161,20 +160,31 @@ assert(/13 đơn chưa lên cờ/.test(bao()) && !/A3|T\d/.test(bao()), 'chỉ m
   await a.bam(mauCn('vang')); await a.bam(a.q('[data-cnso="1"]')); await a.bam(a.tl.querySelectorAll('[data-cnhoa]').filter(x => x.getAttribute('data-k') === '1')[0]);
   assert(/Xem và in 2 cờ/.test(cn('cuoi').textContent));
   const coCn = k => a.tl.querySelectorAll('[data-cnco]').filter(x => x.getAttribute('data-k') === k)[0];
-  assert.equal(coCn('chuan').getAttribute('aria-pressed'), 'true'); await a.bam(coCn('rat_to')); assert.equal(coCn('rat_to').getAttribute('aria-pressed'), 'true');
-  await a.bam(a.q('[data-cnthem]')); assert.equal(coCn('chuan').getAttribute('aria-pressed'), 'true', 'lá sau về cỡ chung'); assert.equal(a.q('#cnChu').value, ''); assert(/Anna x2/.test(cn('daco').textContent));
+  assert.equal(coCn('190').getAttribute('aria-pressed'), 'true'); await a.bam(coCn('200')); assert.equal(coCn('200').getAttribute('aria-pressed'), 'true');
+  await a.bam(a.q('[data-cnthem]')); assert.equal(coCn('190').getAttribute('aria-pressed'), 'true', 'lá sau về cỡ chung'); assert.equal(a.q('#cnChu').value, ''); assert(/Anna x2/.test(cn('daco').textContent));
   await go1('cnChu', 'Bỏ đi'); await a.bam(a.q('[data-cnthem]')); await a.bam(a.q('[data-cnbo="1"]'));
   await go1('cnChu', 'Mừng thọ'); await a.bam(a.q('[data-cnxong]'));
   assert.equal(a.dinh(), 'scrInCo'); assert.equal(a.q('#coIn').textContent, 'In 3 cờ · 1 trang A4'); assert.equal(a.goi.filter(x => x[0] === 'co_banh.tao_nhanh').length, 0);
   /* Cỡ từng lá: hiện số cm, đổi cỡ chung không đụng lá đã chọn cỡ riêng, chọn trùng cỡ chung thì lại đi theo. */
   const cm = () => thuong(a.tl.querySelectorAll('[data-cocm]').map(x => x.textContent)), nutCo = (t, k) => a.tl.querySelectorAll('[' + t + ']').filter(x => x.getAttribute('data-k') === k)[0];
-  assert.deepEqual(cm(), ['Cờ 20 cm, cỡ riêng', 'Cờ 15 cm']);
-  await a.bam(nutCo('data-coco', 'vua')); assert.deepEqual(cm(), ['Cờ 20 cm, cỡ riêng', 'Cờ 13 cm']);
-  await a.bam(a.q('[data-como="0_0"]')); await a.bam(nutCo('data-cocola="0_0"', 'vua')); assert.deepEqual(cm(), ['Cờ 13 cm', 'Cờ 13 cm']);
-  await a.bam(nutCo('data-cocola="0_0"', 'to')); await a.bam(nutCo('data-coco', 'chuan')); assert.deepEqual(cm(), ['Cờ 18 cm, cỡ riêng', 'Cờ 15 cm']);
+  assert.deepEqual(cm(), ['Cờ 20 cm, cỡ riêng', 'Cờ 19 cm']);
+  await a.bam(a.q('[data-comoco]')); await a.bam(nutCo('data-coco', '160')); assert.deepEqual(cm(), ['Cờ 20 cm, cỡ riêng', 'Cờ 16 cm']);
+  await a.bam(a.q('[data-como="0_0"]')); await a.bam(nutCo('data-cocola="0_0"', '160')); assert.deepEqual(cm(), ['Cờ 16 cm', 'Cờ 16 cm']);
+  await a.bam(nutCo('data-cocola="0_0"', '180')); await a.bam(nutCo('data-coco', '150')); assert.deepEqual(cm(), ['Cờ 18 cm, cỡ riêng', 'Cờ 15 cm']);
   await a.bam(a.q('#coIn')); assert.equal((a.in[0].match(/Anna/g) || []).length, 2, 'giữ nguyên chữ thường'); assert(/MỪNG THỌ/.test(a.in[0]), 'cờ sau trở lại viết hoa');
-  { const k = [180, 180, 152].map(r => g.coKhuon(r).ro.toFixed(2)); assert(k.every(r => a.in[0].indexOf('A' + (+r) + ' ' + (+r)) > 0), 'trang in vẽ đúng cỡ từng lá'); }
+  { const k = [180, 180, 150].map(r => g.coKhuon(r).ro.toFixed(2)); assert(k.every(r => a.in[0].indexOf('A' + (+r) + ' ' + (+r)) > 0), 'trang in vẽ đúng cỡ từng lá'); }
   assert.equal(a.goi.filter(x => x[0] === 'co_banh.da_in').length, 0, 'cờ không thuộc đơn nào thì không ghi');
+
+  /* v1228: cờ theo cỡ bánh: 16, 18, 20 cm ra 19 cm, 12 cm ra 12 cm; cỡ chung chỉ cho lượt in đó, bấm Theo cỡ bánh thì về lại. */
+  a = app(); a.dap['co_banh.lay'].don = [{ vd: 'VD-A1', ma: 'A1', khach: 'K', ngay: '2026-11-20', gio: '', ghi: '', co: ['12cm', '16cm', '18cm', '20cm', ''].map(x => Object.assign(co('Epi', 'Mừng', 'do'), { co: x })) }];
+  a.g.localStorage.setItem('vgb_co_co', 'chuan');
+  await a.mo(); await a.bam(a.q('[data-sddinco]'));
+  const theo = ['Cờ 12 cm', 'Cờ 19 cm', 'Cờ 19 cm', 'Cờ 19 cm', 'Cờ 19 cm'], cm2 = () => thuong(a.tl.querySelectorAll('[data-cocm]').map(x => x.textContent));
+  assert.deepEqual(cm2(), theo, 'cỡ đã nhớ ở bản cũ không được đè lên cỡ theo bánh'); assert(!nutCo('data-coco', '220'), 'chưa bấm thì chưa bày hết cỡ');
+  await a.bam(a.q('[data-comoco]')); await a.bam(nutCo('data-coco', '220')); assert.deepEqual(cm2(), Array(5).fill('Cờ 22 cm'));
+  await a.bam(a.q('[data-coco="0"]')); assert.deepEqual(cm2(), theo);
+  await a.bam(a.q('[data-como="0_0"]')); await a.bam(nutCo('data-cocola="0_0"', '180')); assert.equal(cm2()[0], 'Cờ 18 cm, cỡ riêng');
+  await a.bam(a.q('#coIn')); [180, 190].forEach(r => { const k = +g.coKhuon(r).ro.toFixed(2); assert(a.in[0].indexOf('A' + k + ' ' + k) > 0, 'trang in thiếu cỡ ' + r); });
 
   /* v1214: chip Chưa in cờ, Đã in cờ; nút In cờ chỉ lấy phần còn thiếu; in xong thì ghi. */
   const co4 = async () => {

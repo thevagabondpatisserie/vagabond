@@ -1,4 +1,4 @@
-"""v1240 Tuần này nên đăng gì: hệ thống tự đề xuất vào sáng thứ Hai (anh Việt 30/12/2026).
+"""v1250 Tuần này nên đăng gì: hệ thống tự đề xuất vào sáng thứ Hai (anh Việt 30/12/2026).
 
 Chọn tối đa ba bánh mùa còn bán mà lâu chưa có bài, xếp vào giờ vàng còn trống trong tuần, kèm lý do bằng
 số thật (còn bao nhiêu, nhận đặt tới ngày nào, bài trước ra mấy đơn). Số của các kênh chưa đủ thì nói thẳng

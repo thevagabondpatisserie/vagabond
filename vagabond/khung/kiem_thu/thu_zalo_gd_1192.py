@@ -52,7 +52,7 @@ class Kho:
 	def get_value(self, bang, ten, cot, **k):
 		return 1 if bang == "User" else (self.dong.get(ten) or {}).get(cot)
 
-	def get_single_value(self, bang, cot):
+	def get_single_value(self, bang, cot, **k):
 		return self.cd.get(cot)
 
 	def set_single_value(self, bang, cot, v, **k):
@@ -93,7 +93,7 @@ class Kho:
 		if x == Z.DT:
 			d = Doi(self.cd)
 			d.flags = types.SimpleNamespace()
-			d.save = lambda **k: self.cd.update({a: getattr(d, a) for a in ("bat", "chu", "trang", "ma", "tu", "moc")})
+			d.save = lambda **k: self.cd.update({a: getattr(d, a) for a in ("bat", "chu", "trang", "ma", "tu", "moc", "danh_ba", "nhan_vien", "nhat_ky", "goi_chi") if a in d or a in d.__dict__})
 			return d
 		if isinstance(x, str):
 			return Doi({"pc_zcn_trang": "pzl_811111111111111111"})
@@ -124,7 +124,7 @@ class Kho:
 def _gia(kho, nguoi=CHU, vai=("Giám đốc",), ho=None):
 	mat = types.SimpleNamespace(encrypt=lambda s: s[::-1], decrypt=lambda s: s[::-1])
 	ca_ = types.SimpleNamespace(get_value=kho.cache.get, set_value=lambda k, v, **x: kho.cache.__setitem__(k, v))
-	fr = types.SimpleNamespace(db=kho, get_all=kho.get_all, get_doc=kho.get_doc, throw=_nem, PermissionError=Chan, cache=lambda: ca_, flags={}, local=types.SimpleNamespace(site="gia"),
+	fr = types.SimpleNamespace(db=kho, ValidationError=Loi, get_all=kho.get_all, get_doc=kho.get_doc, throw=_nem, PermissionError=Chan, cache=lambda: ca_, flags={}, local=types.SimpleNamespace(site="gia"),
 		get_roles=lambda u: list(vai) if u == nguoi or u == CHU else [], log_error=lambda *a, **k: kho.nk.append(str(a) + str(k)), clear_messages=lambda: None,
 		session=types.SimpleNamespace(user=nguoi, data={"impersonated_by": ho} if ho else {}))
 	if nguoi != CHU:
@@ -192,14 +192,14 @@ def _():
 	with _gia(kho):
 		Z.quet()
 	la("lượt sau không báo lại, không gọi AI lại", (len(kho.chuong), kho.viec.count("ai")), (1, 2))
-	dung("mọi đường gửi đều nằm trong gui()", _chi_gui_goi_post())
+	dung("mọi đường gửi đều đi qua _dang()", _chi_gui_goi_post())
 
 
 def _chi_gui_goi_post():
 	cay = ast.parse(open(os.path.join(GOI, "zalo_gd.py"), encoding="utf-8").read())
 	co = [f.name for f in cay.body if isinstance(f, ast.FunctionDef) for n in ast.walk(f) if isinstance(n, ast.Constant) and n.value in ("POST", "reply_inbox")
 		and not any(n in ast.walk(d) for d in f.decorator_list)]
-	return set(co) == {"gui"}
+	return set(co) == {"_dang"}
 
 
 @ca("v1192 người khác: quản trị, giám đốc khác, quản trị đăng nhập hộ đều không thấy, không bấm được, không giành được")

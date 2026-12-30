@@ -1,4 +1,4 @@
-"""v1240 Bình luận mạng xã hội của khách. Do vagabond/binh_luan.py ghi; không tạo, sửa, xoá tay."""
+"""v1250 Bình luận mạng xã hội của khách. Do vagabond/binh_luan.py ghi; không tạo, sửa, xoá tay."""
 
 import frappe
 from frappe.model.document import Document

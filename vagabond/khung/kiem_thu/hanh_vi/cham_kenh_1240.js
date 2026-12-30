@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1240: màn Bình luận trong Madeleine (97-hop-thu.js), khối Tuần này nên đăng (75-bai-dang.js).
+/* Ca kiểm HÀNH VI v1250: màn Bình luận trong Madeleine (97-hop-thu.js), khối Tuần này nên đăng (75-bai-dang.js).
  *
  * Nạp THẬT khối mã của hai tệp với khung màn giả, máy chủ giả, dữ liệu giả. Kiểm: địa chỉ từ chuông, bộ lọc,
  * chip từng dòng, chữ khách không thành mã trang, bấm Gửi phải xác nhận và gửi đúng câu đang thấy kèm lời khách
@@ -48,7 +48,7 @@ function moi(traLoi, dongY, search) {
   vm.runInContext(doc('01-khung-app.js').match(/function vgbManNay\(man\) \{[\s\S]*?\n\}/)[0], g);
   require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g);
-  var s = doc('97-hop-thu.js'), i = s.indexOf('/* ===== v1240 Bình luận');
+  var s = doc('97-hop-thu.js'), i = s.indexOf('/* ===== v1250 Bình luận');
   if (i < 0) throw new Error('Không thấy khối Bình luận');
   vm.runInContext(s.slice(i), g, { filename: '97-hop-thu.js (Bình luận)' });
   ['htkChu', 'htkNgay', 'htkLuc', 'htkTt'].forEach(function (x) { vm.runInContext(ham(s, x), g); });

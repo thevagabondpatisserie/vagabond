@@ -500,7 +500,7 @@ def dung():
 	from vagabond import danh_gia_google
 
 	_dung_nhom(danh_gia_google.TRUONG_MOI, "danh_gia_google")
-	# v1240: đề xuất bài của tuần, rồi trạng thái đọc bình luận mạng xã hội, đứng SAU nhóm đánh giá Google.
+	# v1250: đề xuất bài của tuần, rồi trạng thái đọc bình luận mạng xã hội, đứng SAU nhóm đánh giá Google.
 	from vagabond import binh_luan, de_xuat_tuan
 
 	_dung_nhom(de_xuat_tuan.TRUONG_MOI, "de_xuat_tuan")

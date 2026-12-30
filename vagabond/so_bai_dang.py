@@ -1,4 +1,4 @@
-"""v1240 Số của từng bài đăng: lượt xem, tương tác, đơn web (anh Việt 30/12/2026: làm phần máy tự chạy được).
+"""v1250 Số của từng bài đăng: lượt xem, tương tác, đơn web (anh Việt 30/12/2026: làm phần máy tự chạy được).
 
 Mỗi sáng hệ thống đọc số các bài lên kênh trong 30 ngày rồi ghi vào chính dòng kênh của bài. Đơn web đếm
 theo dấu trong link của bài (nguon_den.dau_cua), nên bài nào ra đơn thì thấy ngay ở bài đó. Bài đăng tay

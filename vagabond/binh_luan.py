@@ -1,4 +1,4 @@
-"""v1240 Bình luận Facebook, Instagram, Threads về app: hệ thống đọc, soạn sẵn, trả lời (anh Việt 30/12/2026).
+"""v1250 Bình luận Facebook, Instagram, Threads về app: hệ thống đọc, soạn sẵn, trả lời (anh Việt 30/12/2026).
 
 Trước đây bình luận của khách không vào đâu trong ERP, ai mở kênh mới thấy. Nay 15 phút đọc một lần, AI soạn
 sẵn câu theo dữ liệu đang có trên web, hiện trong Madeleine (Chat tư vấn khách). Giám đốc bật Tự gửi cho

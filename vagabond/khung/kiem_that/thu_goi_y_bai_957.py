@@ -64,7 +64,7 @@ def _dien_giup():
 		d = frappe.get_doc(x.DT, b["name"])
 		la("đã điền", (d.tieu_de, d.tieu_de_tay, d.chu_de, d.the_bai, d.chan_bai), ("Tên giả 957", 1, cd.name, "#kiem957", cau))
 		la("có giờ, vẫn nháp, một lần lưu", (bool(d.hen_luc), d.trang_thai, d.ban_luu, goi), (True, x.TT_NHAP, int(ban) + 1, [goi_y_bai.LOI_DAN]))
-		la("chân bài đã vào từng kênh trừ Threads (v1240), chữ vẫn tính là trống", (all((k.chu or "") == ("" if k.ma_kenh == "th" else cau) for k in d.kenh), r["bai"]["kenh_trong"]), (True, r["bai"]["kenh_chon"]))
+		la("chân bài đã vào từng kênh trừ Threads (v1250), chữ vẫn tính là trống", (all((k.chu or "") == ("" if k.ma_kenh == "th" else cau) for k in d.kenh), r["bai"]["kenh_trong"]), (True, r["bai"]["kenh_chon"]))
 		x.dien_giup(ma=b["name"], ban_luu=d.ban_luu)
 		la("lần hai không gọi AI, không ghi", (len(goi), frappe.db.get_value(x.DT, b["name"], "ban_luu")), (1, d.ban_luu))
 	finally:

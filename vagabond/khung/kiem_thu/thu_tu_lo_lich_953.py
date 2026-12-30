@@ -26,7 +26,7 @@ def _nhan():
 		return tl.ly_do_khong_nhan(m, ds, nghi, gio)
 	la("trống lịch", ly([]), "")
 	la("đã có ca khác giờ cùng ngày vẫn không nhận: nhường ca không thành tăng ca", ly([_r("2026-12-09", "15:00", "21:00", ma="LX")]), "Hôm đó bạn đã có ca.")
-	la("đã nghỉ", ly([], ["2026-12-09"]), "Bạn đã được duyệt nghỉ ngày này.")
+	la("đã nghỉ", ly([], ["2026-12-09"]), "Bạn đã được duyệt nghỉ hoặc đã báo không làm được ngày này.")
 	dung("ca đêm hôm trước tới 07:00", "qua đêm" in ly([_r("2026-12-08", "22:00", "07:00")]))
 	la("ca đêm hôm trước tới 06:00 thì được", ly([_r("2026-12-08", "22:00", "06:00")]), "")
 	nam = [_r("2026-12-%02d" % n) for n in (7, 8, 10, 11, 12)]

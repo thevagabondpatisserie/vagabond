@@ -236,7 +236,7 @@ def _thuan_cta():
 	la("dòng tự gõ đúng như CTA thì không lặp", x.gan_chan_bai("Thân\nA", [], ["A"]), "Thân\nA")
 	la("câu vẫn tích giữ nguyên chỗ người soạn đã đặt", x.gan_chan_bai("Mở\nA\nThân", ["A"], ["A", "B"]), "Mở\nA\nThân\n\nB")
 	la("AI: gắn chân bài từng kênh", x.gan_chan_ai({"fb": {"chu": "F"}, "th": {"chu": "T\n\nA"}}, "A"),
-		{"fb": {"chu": "F\n\nA"}, "th": {"chu": "T"}})  # v1240: Threads không mang chân bài
+		{"fb": {"chu": "F\n\nA"}, "th": {"chu": "T"}})  # v1250: Threads không mang chân bài
 
 
 @ca("v666 AI soạn: câu gửi có chủ đề, chân bài (chừa chỗ) và yêu cầu cách viết bọc thẻ; lời dặn có giọng văn Vagabond sau luật của app, cấm bịa trích dẫn")
@@ -260,7 +260,7 @@ def _luu6():
 	doc = t4._Bai(chan_bai="", kenh_chon="fb,ig,th")
 	doc.kenh = [t4._Dong(ma_kenh="fb", chu="Bánh fb", trang_thai=x.K_CHUA)]
 	ra, n = _chay6(doc, x.luu, ma=doc.name, ban_luu=3, thay=json.dumps({"chan_bai": ["A", "B"], "the_bai": "#X, y", "chu_de": "CD-001"}))
-	la("chữ ba kênh có chân bài", [(r.ma_kenh, r.chu) for r in doc.kenh], [("fb", "Bánh fb\n\nA\nB"), ("ig", "A\nB"), ("th", "")])  # v1240: Threads không mang chân bài
+	la("chữ ba kênh có chân bài", [(r.ma_kenh, r.chu) for r in doc.kenh], [("fb", "Bánh fb\n\nA\nB"), ("ig", "A\nB"), ("th", "")])  # v1250: Threads không mang chân bài
 	la("lưu chân bài, thẻ, chủ đề", (doc.chan_bai, doc.the_bai, doc.chu_de), ("A\nB", "#x #y", "CD-001"))
 	la("màn nhận", (ra["bai"]["chan_bai"], ra["bai"]["the"], ra["bai"]["chu_de"]["ma"]), (["A", "B"], ["x", "y"], "CD-001"))
 	_chay6(doc, x.luu, ma=doc.name, ban_luu=4, thay=json.dumps({"chan_bai": ["B"]}))

@@ -766,10 +766,11 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
-2. Nối Wifi của tiệm, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
+2. Nối Wifi của tiệm, bấm nút hình cánh cửa [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
+- Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu cửa đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
@@ -970,6 +971,26 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 - Không ảnh hưởng chấm công.
 - Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
 
+## Góc tĩnh: đổi tiếng gõ mõ
+Từ khoá: góc tĩnh, gõ mõ, đổi tiếng, tiếng mõ, techno, lofi, handpan, piano, Satie, nhạc nền, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Gõ mõ tịnh khẩu]], nút Đổi tiếng, nút Xong, [[Đóng]] |
+
+Màn Gõ mõ có sáu tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Piano Satie.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Gõ mõ tịnh khẩu]].
+2. Bấm nút Đổi tiếng ở hàng trên cùng.
+3. Chạm vào một tiếng để nghe thử ngay, rồi bấm nút Xong.
+4. Chạm vào màn để gõ. Điện thoại nhớ tiếng đã chọn cho lần sau.
+
+**Lưu ý**
+- Techno nhịp nền, Lofi, Piano Satie có nhạc nền chạy từ lần chạm đầu tiên. Bấm [[Đóng]] hoặc rời app thì tắt.
+- Lần đầu chọn một tiếng, máy cần có mạng để tải về.
+- Muốn về như cũ thì chọn Mõ gỗ.
+
 ## Pâtisserie University: học 3 câu mỗi ca
 Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
 
@@ -1011,7 +1032,7 @@ Từ khoá: nhập câu hỏi, thêm câu hỏi, soạn câu hỏi, duyệt câu
 - Câu không dùng nữa bấm [[Bỏ câu]], câu vẫn giữ để xem lại ở chip Đã bỏ.
 
 ## Đăng ký ca
-Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
+Từ khoá: đăng ký ca, báo ngày bận, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1019,14 +1040,15 @@ Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận 
 
 **Các bước**
 1. Nhân viên mở Đăng ký ca (hoặc nút Đăng ký ca ở màn Chấm công, Lịch làm việc). Màn mở sẵn tuần sau.
-2. Chạm các ca muốn làm ở từng ngày, bấm [[Gửi đăng ký]]. Gửi lại thì danh sách mới thay danh sách cũ.
-3. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần.
-4. Bấm [[Gửi lịch cả tuần]] như cũ. Nhân viên thấy ca trong Lịch làm việc và chấm công theo ca đó.
+2. Ở Ngày bạn không làm được, chạm ngày bận rồi bấm báo, trễ nhất hết Thứ Sáu tuần trước. Tuần nào cũng rảnh thì bấm [[Tôi làm được cả tuần]].
+3. Chạm các ca muốn làm, bấm [[Gửi đăng ký]]. Gửi lại thì danh sách mới thay danh sách cũ.
+4. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần.
+5. Bấm [[Gửi lịch cả tuần]]. Nhân viên thấy ca trong Lịch làm việc và chấm công theo ca đó.
 
 **Lưu ý**
 - Đăng ký chưa phải lịch: chưa nhận và gửi lịch thì chưa chấm công theo ca đó.
 - Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
-- Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
+- Ngày đã được duyệt nghỉ, ngày báo bận hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
 
 ## Nhân viên tự nhận ca, nhường ca
 Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ chuẩn tuần, đủ 48 giờ, nhận thêm ca
@@ -1061,32 +1083,33 @@ Từ khoá: số người cần, tối đa mỗi ca, thiếu người ảo, ca d
 **Các bước**
 1. Mở bộ phận, tới Số người mỗi ca của bộ phận, ghi Cần ít nhất và Tối đa.
 2. Chạm Ca cần người, chọn các ca bộ phận thật sự đứng. Không chọn ca nào là mọi ca.
-3. Bấm [[Lưu bộ phận]]. Xếp lịch, Đăng ký ca và Lịch tự chạy dùng số mới ngay.
+3. Bấm [[Lưu bộ phận]]. Xếp lịch, Đăng ký ca và Đề xuất lịch dùng số mới ngay.
 
 **Lưu ý**
 - Để trống thì dùng số người cần khai ở ca, là số chung cho mọi bộ phận.
 - Dưới số Cần ít nhất thì báo thiếu. Đủ rồi mà chưa tới Tối đa thì hiện Còn nhận, nhân viên vẫn bấm [[Nhận ca]] được.
-- Ca không chọn thì không báo thiếu, Lịch tự chạy không lặp sang tuần sau và nhân viên không tự nhận; người phụ trách vẫn xếp tay được từng tuần.
+- Ca không chọn thì không báo thiếu, Đề xuất lịch bỏ qua và nhân viên không tự nhận; người phụ trách vẫn xếp tay được từng tuần.
 
-## Lịch tự chạy mỗi tuần
-Từ khoá: lịch tự chạy, tự lặp lịch, tự gửi lịch, tự nhắc, lịch toàn thời gian, chỗ chưa ai nhận, thiếu người tuần sau
+## Đề xuất lịch: hệ thống soạn nháp cả tuần
+Từ khoá: đề xuất lịch, tự xếp lịch, soạn lịch, xoay ca, chia ca, MOD mở ca, tối rồi sáng, thiếu người
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc bật; người phụ trách xử chỗ thiếu | Cài đặt nhân sự, Bộ phận và người phụ trách; Xếp lịch (/xep-lich) | [[Lưu bộ phận]], [[Chọn người]] |
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Xếp lịch (/xep-lich) | [[Đề xuất lịch]], [[Gửi lịch cả tuần]] |
 
 **Các bước**
-1. Mở bộ phận, chọn người phụ trách, bật Nhân viên tự lo lịch rồi bật Lịch tự chạy mỗi tuần. Chọn ngày, giờ gửi lịch tuần sau, bấm [[Lưu bộ phận]].
-2. Ba ngày trước giờ gửi, người toàn thời gian lặp lại lịch tuần trước. Hai ngày trước, người chưa có ca được nhắc. 18:00 hôm trước, người còn rảnh được mời.
-3. Tới giờ, lịch tự gửi và nhân viên có tin báo.
-4. Còn thiếu người thì người phụ trách có tin báo: mở Xếp lịch, bấm [[Chọn người]] ở ca thiếu, chọn một người là xong.
+1. Nhân viên báo ngày bận ở Đăng ký ca, trễ nhất hết Thứ Sáu.
+2. Từ Thứ Bảy, mở Xếp lịch, chọn điểm, bộ phận (hoặc [[Tất cả]]), tuần sau, bấm [[Đề xuất lịch]].
+3. Đọc danh sách cần xem lại: ca còn thiếu và vì sao, ai làm tối rồi sáng hôm sau, ai chưa báo.
+4. Sửa tay ca nào cần, rồi bấm [[Gửi lịch cả tuần]].
 
 **Lưu ý**
-- Đủ người thì người phụ trách không nhận tin nào.
-- Lặp lịch bỏ qua ngày đã duyệt nghỉ, ngày đã có ca, ca đã đủ người và ca quá giờ chuẩn tuần. Ca đã nhường lặp cho người chủ ca đầu tiên.
-- Từ v1008: khi lặp lịch, ca trống được chuyển người từ ca dư sang, số ca mỗi người giữ nguyên. Ca xếp tay không bị chuyển.
-- Trước giờ gửi vẫn sửa tay được ở Xếp lịch. Bật sau giờ gửi của tuần này thì chạy từ tuần sau.
-- Chỉ báo thiếu ở ca và điểm bộ phận có người làm tuần trước hoặc tuần này.
+- Trước đây lịch tuần trước tự lặp và tự gửi. Từ v1234 bỏ hẳn: chưa bấm gửi thì nhân viên chưa thấy.
+- Hệ thống lấp đủ người trước, rồi chia đều ca sáng, ca tối. Làm tối rồi sáng chỉ xếp khi không còn cách khác.
+- Bấm lại chỉ soạn lại ca đề xuất chưa ai sửa. Ca xếp tay và ca đã gửi giữ nguyên.
+- Chỉ xếp người có ca ở điểm đó trong 4 tuần qua. Người bán thời gian phải báo ngày bận mới được xếp.
+- Bộ phận phải khai Số người mỗi ca. Bật Quản lý ca (MOD) mở ca khi thiếu người ở Cài đặt nhân sự thì thiếu người sẽ chừa ca mở đầu ngày.
+- Gửi rồi mà còn thiếu thì bấm [[Chọn người]] ở ca thiếu.
 
 ## Tăng ca: gửi, duyệt và vào tệp tính lương
 Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ, ở lại trễ, quá 40 giờ, giờ tăng ca
@@ -1216,7 +1239,7 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 **Các bước**
 1. Chọn điểm làm, bộ phận, tuần. Chấm đỏ dưới ngày là còn ca thiếu người.
 2. Chạm ngày, bấm [[Thêm người]] ở từng ca; bấm dấu × để bỏ người.
-3. Hoặc bấm [[Chép tuần trước]].
+3. Hoặc bấm [[Đề xuất lịch]], hay [[Chép tuần trước]] ở cuối màn.
 4. Bấm [[Gửi lịch cả tuần]]: nhân viên thấy ca trong Lịch làm việc.
 
 **Lưu ý**

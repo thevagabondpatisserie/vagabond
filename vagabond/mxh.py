@@ -456,7 +456,7 @@ def _khoa(c, o):
 def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=False, ten_kenh="Meta", cau_loi=None):
 	"""Một lần gọi Meta. Trả dict khi thành công; ném LoiDang khi không.
 	cong_bo=True: đây là bước công bố, mất mạng giữa chừng thì không biết đã lên chưa.
-	cau_loi(JSON Meta trả): câu lỗi riêng của nơi gọi (v1240 đọc bình luận, đọc số); trống thì câu của bài đăng."""
+	cau_loi(JSON Meta trả): câu lỗi riêng của nơi gọi (v1250 đọc bình luận, đọc số); trống thì câu của bài đăng."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiDang("Đang chạy kiểm thử: không đăng thật lên %s." % ten_kenh)
 	if requests is None:

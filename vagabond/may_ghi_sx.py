@@ -19,7 +19,9 @@ Mỗi đêm, sau chuỗi ghi sổ hoá đơn cuối ngày:
   3. Mỗi bánh một lệnh sản xuất, tự làm phần bán thành phẩm cấp dưới còn thiếu, hoàn tất
      qua ĐÚNG cửa của nút Hoàn tất trên app (kho_san_xuat.hoan_tat_phieu), nên kho,
      bao bì, lô, mã thay thế, tài khoản 621/154 theo cùng một luật.
-  4. Trừ kho cho chính các hoá đơn đó bằng đường trừ bù có sẵn (tru_kho_bu.tru_bu).
+  4. Món pha tại quầy: chuyển nguyên liệu quầy còn thiếu từ Kho tổng, Lab, bếp về kho quầy
+     (tu_chuyen_nvl.chuyen_ve_quay, v1230), sau khi các bếp lấy xong phần của mình.
+  5. Trừ kho cho chính các hoá đơn đó bằng đường trừ bù có sẵn (tru_kho_bu.tru_bu).
 Kho bếp thiếu nguyên liệu mà Kho tổng, Lab hay bếp kia còn thì máy chuyển về trước, Kho tổng
 đi nguyên chai, nguyên bao (tu_chuyen_nvl.py, v1170). Bếp đếm kho sau khi làm bánh thì cả chuỗi
 phiếu ghi ngay trước lần đếm đó (_lam_mot_banh), để không trừ nguyên liệu hai lần. Vẫn thiếu thì ghi phần làm được, phần còn lại
@@ -41,6 +43,7 @@ import math
 
 O_TU = "vgb_may_ghi_sx_tu"
 O_MAY = "vgb_may_ghi_sx"
+O_DUNG_QUAY = "vgb_dung_chuyen_quay"
 NHIP = "may_ghi_sx"
 KHOA = "vgb_may_ghi_sx"
 CO = "vgb_dang_may_ghi_sx"
@@ -202,6 +205,19 @@ def chia_da_lam(phan, dat):
 	return ra
 
 
+def phan_cua_me(phan, bo, so):
+	"""THUẦN: `so` bánh sắp ghi thuộc lần bán nào, sau khi bỏ `bo` bánh cũ nhất đã ghi. Trả [(lúc bán, số)]."""
+	ra, bo, con = [], _so(bo), _so(so)
+	for k, sl in phan:
+		qua = min(bo, _so(sl))
+		bo -= qua
+		lay = min(con, _so(sl) - qua)
+		if lay > LI:
+			ra.append((k[0], round(lay, 6)))
+			con -= lay
+	return ra
+
+
 def tran_hoa_don(cho, phan, ton, da_lam):
 	"""THUẦN: mỗi hoá đơn được trừ tối đa bao nhiêu của một bánh ở một kho đêm nay. Trả {hoá đơn: số}.
 
@@ -285,6 +301,9 @@ TRUONG_MOI = {
 			description=("Mỗi đêm máy ghi lệnh sản xuất cho bánh đã bán từ ngày này theo số bán và Kiểm bánh, trừ nguyên "
 				"liệu ở kho bếp theo công thức rồi trừ kho cho hoá đơn. Hoá đơn trước ngày này chỉ trừ bù khi bấm tay. "
 				"Để trống là tắt.")),
+		dict(fieldname=O_DUNG_QUAY, label="Dừng tự chuyển nguyên liệu về quầy", fieldtype="Check", insert_after=O_TU,
+			description=("Tích để dừng riêng phần máy chuyển nguyên liệu món pha về kho quầy District 1 mỗi đêm. "
+				"Máy vẫn ghi sản xuất cho bếp như thường.")),
 	],
 	"Stock Entry": [
 		dict(fieldname=O_MAY, label="Máy tự ghi mỗi đêm", fieldtype="Check", read_only=1, no_copy=1,
@@ -693,51 +712,55 @@ def _lam_mot_banh(ma, kho, so, ngay, commit, phan=None):
 			dem[luc] = dong
 	dat, ly_do, da_lam = 0, [], {}
 
-	def lam(sl, luc):
-		"""Ghi `sl` bánh trước lần đếm `luc` (None là giờ hiện tại). Trả số đã ghi."""
+	def lam(sl, luc, cua, bo):
+		"""Ghi `sl` bánh trước lần đếm `luc` (None là giờ hiện tại), của phần bán `cua` bỏ `bo` cái đầu. Trả số đã ghi."""
 		if sl <= LI:
 			return 0
 		moc_ghi = _so_mot_giay_truoc(luc) if luc else None
 		if moc_ghi and _da_dem_banh(ma, kho, moc_ghi):
 			d, l = 0, LD_DEM_BANH
 		else:
-			d, l = _lam_mot_moc(ma, bom, lam_tron(sl, nguyen), nguyen, nguon, kho, cong_ty, ghi_chu, commit, moc_ghi)
+			d, l = _lam_mot_moc(ma, bom, lam_tron(sl, nguyen), nguyen, nguon, kho, cong_ty, ghi_chu, commit, moc_ghi,
+				lambda n: phan_cua_me(cua, bo, n))
 		if l and l not in ly_do:
 			ly_do.append(l)
 		return d
 
 	for nhom in gom_theo_dem(phan, sorted(dem), tu_cua):
-		con, d = lam_tron(nhom["so"], nguyen), 0
+		con, d, qua = lam_tron(nhom["so"], nguyen), 0, 0  # qua: số bánh cũ đã xét, ghi được hay không
 		for luc in nhom["ngo"]:
 			xet = _xet_dem(ma, bom, con, nguyen, nguon, kho, cong_ty, luc, dem[luc]) if con > LI else None
 			if not xet:
 				continue
 			n, chua_ro = xet
-			d += lam(n, luc)
+			d += lam(n, luc, nhom["phan"], qua)
+			qua += n + chua_ro
 			con = round(con - n, 6)
 			if chua_ro > LI:
 				ly_do.append(LD_CHUA_RO % luc.strftime("%H:%M ngày %d/%m"))
 				# Còn lần đếm sau nữa thì phần chưa rõ làm nhiễu luôn số hụt của lần đó: chờ hết.
 				con = 0 if luc != nhom["ngo"][-1] else round(con - chua_ro, 6)
-		d += lam(con, nhom["sau"])
+		d += lam(con, nhom["sau"], nhom["phan"], qua)
 		dat += d
 		for hd, sl in chia_da_lam(nhom["phan"], d).items():
 			da_lam[hd] = round(da_lam.get(hd, 0) + sl, 6)
 	return dat, "; ".join(ly_do), da_lam
 
 
-def _lam_mot_moc(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, luc):
+def _lam_mot_moc(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, luc, cua=None):
 	"""Ghi `so` bánh vào một mốc sổ (luc rỗng là giờ hiện tại). Trả (số đã ghi, lý do phần chưa ghi)."""
 	from vagabond.kho_san_xuat import CO_LUI
 	frappe.flags[CO_LUI] = luc or None
 	try:
-		dat, ly_do = _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit)
+		dat, ly_do = _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, cua)
 	finally:
 		frappe.flags[CO_LUI] = None
 	return dat, "%s%s" % (LD_TRUOC_DEM % getdate(luc["posting_date"]).strftime("%d/%m"), ly_do) if ly_do and luc else ly_do
 
 
-def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit):
+def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, cua=None):
+	"""cua(n) -> [(lúc bán, số)] của n bánh cũ nhất: tu_chuyen_nvl biết hàng rời kho xuất trước lần đếm nào."""
+	from vagabond.tu_chuyen_nvl import CO_PHAN
 	from vagabond.lo_hang import lui_diem_luu
 	from vagabond.loi_csdl import chet_giao_dich
 	loi = ""
@@ -745,7 +768,11 @@ def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit):
 		diem = "vgb_mgsx_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(diem)
 		try:
-			_lam(ma, bom, sl, nguon, kho, cong_ty, ghi_chu)
+			frappe.flags[CO_PHAN] = cua(sl) if cua else None
+			try:
+				_lam(ma, bom, sl, nguon, kho, cong_ty, ghi_chu)
+			finally:
+				frappe.flags[CO_PHAN] = None
 			if commit:
 				frappe.db.commit()
 			return sl, (loi if sl + LI < so else "")
@@ -780,9 +807,13 @@ def _ghi_nhat_ky(ngay, ket_qua):
 	luot = "%s %s" % (ngay, now_datetime().strftime("%H:%M:%S.%f"))
 	for (ma, kho), r in sorted(ket_qua["chua"].items()):
 		nk.ghi(NHIP, luot, "Item", ma, "Máy chưa ghi được sản xuất", kho, "", r["so"], 0, r["ly_do"])
+	quay = ket_qua.get("quay") or {}
+	for (ma, kho), (so, ly_do) in sorted((quay.get("chua") or {}).items()):
+		nk.ghi(NHIP, luot, "Nguyen lieu", ma, "Quầy còn thiếu nguyên liệu, máy chưa chuyển được", kho, "", so, 0, ly_do)
 	# Dòng tổng mỗi đêm: đêm nào ghi đủ thì bản tin không đọc nhầm lỗi của đêm trước.
 	nk.ghi(NHIP, luot, "Luot", ngay, "Xong lượt máy tự ghi sản xuất", "", "", len(ket_qua["da"]), 0,
-		"%d món đã ghi, %d món chưa ghi đủ, %d hoá đơn trừ kho" % (len(ket_qua["da"]), len(ket_qua["chua"]), ket_qua["hd"]))
+		"%d món đã ghi, %d món chưa ghi đủ, %d hoá đơn trừ kho, %d phiếu chuyển về quầy" % (
+			len(ket_qua["da"]), len(ket_qua["chua"]), ket_qua["hd"], len(quay.get("phieu") or [])))
 
 
 def chay(chi_hd=None, dem=None, commit=True):
@@ -812,8 +843,10 @@ def chay(chi_hd=None, dem=None, commit=True):
 				cu = chua.get(k)
 				chua[k] = {"so": round(so - dat, 3) + (cu["so"] if cu else 0),
 					"ly_do": "; ".join(x for x in (ly_do, cu and cu["ly_do"]) if x)}
-		# Trừ kho cho các hoá đơn có bánh vừa ghi hoặc còn tồn sẵn ở điểm bán, cũ trước.
-		can = {h for k in set(da) | kh["san"] for h in kh["hd"].get(k, [])}
+		from vagabond.tu_chuyen_nvl import chuyen_ve_quay
+		quay = chuyen_ve_quay(lambda: _hoa_don(tu, chi_hd), "Máy tự ghi đêm %s." % ngay, commit) if nowdate() == ngay else {}
+		# Trừ kho cho các hoá đơn có bánh vừa ghi, còn tồn sẵn ở điểm bán hoặc vừa có nguyên liệu về quầy, cũ trước.
+		can = {h for k in set(da) | kh["san"] for h in kh["hd"].get(k, [])} | set(quay.get("hd") or ())
 		tran = {}
 		for k, cho in kh["cho_hd"].items():
 			for ten, sl in tran_hoa_don(cho, kh["phan"].get(k), kh["ton"].get(k), da_lam.get(k)).items():
@@ -825,7 +858,7 @@ def chay(chi_hd=None, dem=None, commit=True):
 					so_hd += 1
 				if commit:
 					frappe.db.commit()
-		kq = {"da": da, "chua": chua, "hd": so_hd}
+		kq = {"da": da, "chua": chua, "hd": so_hd, "quay": {"phieu": quay.get("phieu") or [], "chua": quay.get("chua") or {}}}
 		_ghi_nhat_ky(ngay, kq)
 		if commit:
 			frappe.db.commit()

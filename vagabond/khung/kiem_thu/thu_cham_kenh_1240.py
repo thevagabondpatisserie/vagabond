@@ -1,4 +1,4 @@
-"""v1240 Máy chăm kênh mạng xã hội (anh Việt chọn 30/12/2026, chỉ phần hệ thống tự làm được).
+"""v1250 Máy chăm kênh mạng xã hội (anh Việt chọn 30/12/2026, chỉ phần hệ thống tự làm được).
 
 Bình luận Facebook, Instagram, Threads (đọc, xếp ai đã được đáp, soạn, tự gửi), link đo từng bài, Threads
 viết riêng, số của bài, đề xuất tuần. Meta, AI đều là bản giả; đường gửi chạy thật hàm _gui_len với bảng giả.
@@ -38,7 +38,7 @@ def _bl(ma, chu, ten="Khách A", goc=None, toi=False, phut=0, dap=""):
 # ---------------------------------------------------------------- link đo, Threads
 
 
-@ca("v1240 link đo: mọi link trang đặt bánh trong bài mang dấu của đúng bài, đúng kênh; tệp, tên miền khác, link đã tự gắn thì giữ")
+@ca("v1250 link đo: mọi link trang đặt bánh trong bài mang dấu của đúng bài, đúng kênh; tệp, tên miền khác, link đã tự gắn thì giữ")
 def _link():
 	g = nguon_den.gan_dau
 	la("dấu theo kênh", [nguon_den.dau_cua(k, "BD-26-12-10407") for k in ("fb", "th", "gg", "ig", "zl")], ["f261210407", "t261210407", "g261210407", "", ""])
@@ -52,14 +52,14 @@ def _link():
 	la("dấu của đơn", (nguon_den.dau_don({nguon_den.O_NGUON: {"b": "t261210407"}}), nguon_den.dau_don({}), nguon_den.dau_don(None)), ("t261210407", "", ""))
 
 
-@ca("v1240 chữ gửi lên kênh: gắn dấu mà Threads phải tách thêm phần thì giữ link gốc")
+@ca("v1250 chữ gửi lên kênh: gắn dấu mà Threads phải tách thêm phần thì giữ link gốc")
 def _chu_gui():
 	dung("Facebook có dấu", "b=f261210407" in bai_dang.chu_gui("fb", "BD-26-12-10407", "Đặt tại thevagabondpatisserie.com"))
 	vua = "a" * 468 + " thevagabondpatisserie.com"
 	la("vừa khít 500 ký tự: không đổi", bai_dang.chu_gui("th", "BD-26-12-10407", vua), vua)
 
 
-@ca("v1240 Threads: AI viết dài thì giữ các đoạn đầu trọn vẹn trong một bài, không cắt ngang câu, không chân bài")
+@ca("v1250 Threads: AI viết dài thì giữ các đoạn đầu trọn vẹn trong một bài, không cắt ngang câu, không chân bài")
 def _threads():
 	doan = ["Đoạn một " + "x" * 200 + ".", "Đoạn hai " + "y" * 200 + ".", "Địa chỉ " + "z" * 200 + "."]
 	la("bỏ đoạn cuối", bai_dang.gon_threads("\n\n".join(doan)), "\n\n".join(doan[:2]))
@@ -73,7 +73,7 @@ def _threads():
 # ---------------------------------------------------------------- bình luận: thuần
 
 
-@ca("v1240 loại bình luận: chê và việc riêng xét trước hỏi, số điện thoại luôn là việc riêng, gắn tên bạn thì khỏi trả lời")
+@ca("v1250 loại bình luận: chê và việc riêng xét trước hỏi, số điện thoại luôn là việc riêng, gắn tên bạn thì khỏi trả lời")
 def _loai():
 	for chu, loai in (("Hộp này bao nhiêu ạ", T.L_HOI), ("Bánh dở quá, bao nhiêu mà đắt vậy", T.L_CHE), ("Mình đặt rồi mà đơn chưa thấy giao?", T.L_RIENG), ("Gọi mình 0900 000 000", T.L_RIENG),
 			("Có gluten không shop", T.L_RIENG), ("Lấy giá sỉ được không", T.L_RIENG), ("Đẹp quá", T.L_KHEN), ("Tết rồi", T.L_KHAC), ("How much?", T.L_HOI)):
@@ -83,7 +83,7 @@ def _loai():
 	la("thẻ mã trang bị bẻ, trái tim giữ", T.sach("<3 <img src=x>"), "<3 < img src=x>")
 
 
-@ca("v1240 ai đã được đáp: tiệm đáp A không làm B trong cùng nhánh thành xong; gọi tên thì đúng người; Threads theo đúng câu")
+@ca("v1250 ai đã được đáp: tiệm đáp A không làm B trong cùng nhánh thành xong; gọi tên thì đúng người; Threads theo đúng câu")
 def _xep():
 	ds = [_bl("1", "Giá sao", "A", phut=1), _bl("2", "Còn bánh không", "B", goc="1", phut=2), _bl("3", "Dạ A, 820.000 đ", "Tiệm", goc="1", toi=True, phut=3)]
 	la("gọi tên A: B còn chờ", sorted(T.xep_tra_loi(ds)), ["1"])
@@ -99,7 +99,7 @@ def _xep():
 	la("Threads: nhánh và câu được đáp", ([(x["ma"], x["goc"], x["dap"]) for x in th], sorted(T.xep_tra_loi(th))), ([("1", "1", ""), ("2", "1", "1"), ("3", "1", "1")], ["1"]))
 
 
-@ca("v1240 cổng tự gửi: câu có giá sai món, link lạ, hứa hẹn, số bịa, xưng hô suồng sã, khách chê hay để số điện thoại thì chờ người")
+@ca("v1250 cổng tự gửi: câu có giá sai món, link lạ, hứa hẹn, số bịa, xưng hô suồng sã, khách chê hay để số điện thoại thì chờ người")
 def _giu():
 	g = lambda chu, loi="Hộp Tết Mẫu bao nhiêu": T.vi_sao_giu(chu, TL, loi, MON)
 	tot = "Hộp Tết Mẫu có giá 820.000 đ. Kính mời Quý khách đặt tại https://thevagabondpatisserie.com/in-season/hop-mau."
@@ -116,7 +116,7 @@ def _giu():
 	la("lời khách không đóng được khung", b.count("</binh_luan>"), 1)
 
 
-@ca("v1240 cổng tự gửi (Codex PR 1276): số trong lời khách không phải bằng chứng; giá, số, link phải của đúng món câu đang nói")
+@ca("v1250 cổng tự gửi (Codex PR 1276): số trong lời khách không phải bằng chứng; giá, số, link phải của đúng món câu đang nói")
 def _giu_dung_mon():
 	tl = "- [Hộp Mẫu](https://thevagabondpatisserie.com/in-season/hop-mau): từ 820.000 đ. Hộp 9 bánh\n- [Bánh Khác](https://thevagabondpatisserie.com/banh/khac): từ 95.000 đ\n" \
 		"- Cửa hàng: 12 Đường Giả. Giờ mở cửa: 8:00 tới 22:00\n\n### Hộp Mẫu\nGồm: 9 bánh\nBảo quản: ngon nhất trong 7 ngày, bán kèm Bánh Khác\n\n### Bánh Khác\nGồm: 4 bánh, tặng 2 nến"
@@ -137,7 +137,7 @@ def _giu_dung_mon():
 	dung("một câu gộp hai món thì chờ người", bool(g("Hộp Mẫu và Bánh Khác có 3 vị.", bai="Hộp Mẫu có 3 vị, Bánh Khác có 2 vị.")))
 
 
-@ca("v1240 tự gửi: chỉ kênh giám đốc bật, chỉ bình luận viết từ lúc bật, trong 3 ngày; người đã đụng vào thì thôi")
+@ca("v1250 tự gửi: chỉ kênh giám đốc bật, chỉ bình luận viết từ lúc bật, trong 3 ngày; người đã đụng vào thì thôi")
 def _can():
 	cd = {"muc": T.GUI, "tu": "2026-12-28 08:00:00"}
 	d = lambda **k: dict({"trang_thai": T.CHUA, "nhap": "Cảm ơn Quý khách.", "nhap_boi": T.MAY, "luc": "2026-12-30 08:00:00", "kenh": "fb"}, **k)
@@ -191,7 +191,7 @@ def _gui(dong=None, len_kenh=None, con=True, chu="Cảm ơn Quý khách.", thay=
 	return kq, d, gui, vet
 
 
-@ca("v1240 gửi: đọc lại kênh, khoá dòng, chốt Đang gửi rồi mới gọi kênh, gửi đúng một lần")
+@ca("v1250 gửi: đọc lại kênh, khoá dòng, chốt Đang gửi rồi mới gọi kênh, gửi đúng một lần")
 def _gui_tot():
 	kq, d, gui, vet = _gui()
 	la("một câu", (kq["ok"], gui, d["trang_thai"], d["tra_loi"], d["ma_tra_loi"], d["nhap"]), (1, ["Cảm ơn Quý khách."], T.XONG, "Cảm ơn Quý khách.", "P_9", ""))
@@ -200,7 +200,7 @@ def _gui_tot():
 	dung("thứ tự: đọc lại, khoá, chốt, gọi kênh", vet.index("lai") < vet.index("khoa") < i and vet[i - 1] == "chot")
 
 
-@ca("v1240 KHÔNG gửi khi: người khác vừa gửi hay đang gửi, tiệm đã đáp trên kênh, khách sửa hay xoá bình luận")
+@ca("v1250 KHÔNG gửi khi: người khác vừa gửi hay đang gửi, tiệm đã đáp trên kênh, khách sửa hay xoá bình luận")
 def _khong_gui():
 	for tt in (T.DANG, T.XONG, T.GO):
 		kq, _d, gui, _v = _gui(xen=lambda d, tt=tt: d.update({"trang_thai": tt}))
@@ -211,7 +211,7 @@ def _khong_gui():
 	la("khách đã xoá: không gửi, không giữ lời khách", (kq["ok"], gui, d["trang_thai"], d["noi_dung"], d["ten"]), (0, [], T.GO, "", ""))
 
 
-@ca("v1240 gửi hỏng: kênh từ chối thì trả câu về để sửa; mất mạng thì để Đang gửi, không gửi lần hai")
+@ca("v1250 gửi hỏng: kênh từ chối thì trả câu về để sửa; mất mạng thì để Đang gửi, không gửi lần hai")
 def _gui_hong():
 	def tu_choi(x):
 		raise mxh.LoiDang("Facebook chưa cho trả lời.", ma=10)
@@ -226,7 +226,7 @@ def _gui_hong():
 	la("bấm gửi lại lúc đang chờ: không gửi", (kq["ok"], gui), (0, []))
 
 
-@ca("v1240 tự gửi: xét lại sau khi khoá dòng, vừa tắt, vừa có người gõ thì thôi; gửi xong ghi rõ hệ thống gửi")
+@ca("v1250 tự gửi: xét lại sau khi khoá dòng, vừa tắt, vừa có người gõ thì thôi; gửi xong ghi rõ hệ thống gửi")
 def _tu_dong():
 	kq, d, gui, _v = _gui(tu_dong=True)
 	la("gửi", (kq["ok"], len(gui), d["nguoi_gui"], d["nhap_boi"]), (1, 1, "", T.MAY_GUI))
@@ -238,7 +238,7 @@ def _tu_dong():
 	la("Instagram đáp trong nhánh thì gọi tên khách", gui, ["@khach.a Cảm ơn Quý khách."])
 
 
-@ca("v1240 gọi Meta: đúng đường trả lời từng kênh, chỉ bước công bố mới là chưa rõ")
+@ca("v1250 gọi Meta: đúng đường trả lời từng kênh, chỉ bước công bố mới là chưa rõ")
 def _duong():
 	goi = []
 
@@ -252,7 +252,7 @@ def _duong():
 		("POST", "me/threads", {"media_type": "TEXT", "text": "Chữ", "reply_to_id": "C"}, False), ("POST", "me/threads_publish", {"creation_id": "M3"}, True)])
 
 
-@ca("v1240 đọc hết trang của Meta, quá trần thì báo chứ không lẳng lặng bỏ; thiếu quyền thì nói đúng kênh, việc cần làm, không lộ chữ kỹ thuật")
+@ca("v1250 đọc hết trang của Meta, quá trần thì báo chứ không lẳng lặng bỏ; thiếu quyền thì nói đúng kênh, việc cần làm, không lộ chữ kỹ thuật")
 def _trang():
 	def gia(kenh, tok, duong, loi, params):
 		i = int(params.get("after") or 0)
@@ -271,7 +271,7 @@ def _trang():
 	dung("câu cho nhân viên: " + c, c.startswith("Threads chưa cấp quyền đọc bình luận") and "Quản trị hệ thống" in c and not re.search(r"token|_", c))
 
 
-@ca("v1240 luật tách hộp chat riêng: bình luận không gọi hộp thư khách, lệnh lên kênh chỉ ở một hàm, hai nơi gọi")
+@ca("v1250 luật tách hộp chat riêng: bình luận không gọi hộp thư khách, lệnh lên kênh chỉ ở một hàm, hai nơi gọi")
 def _tach():
 	ma = open(os.path.join(GOC, "vagabond", "binh_luan.py"), encoding="utf-8").read()
 	cay = ast.parse(ma)
@@ -285,7 +285,7 @@ def _tach():
 # ---------------------------------------------------------------- số của bài, đề xuất tuần
 
 
-@ca("v1240 số của bài: đọc hai dạng trả lời của Meta, 0 lượt xem khác chưa biết, chưa đủ 5 bài thì chưa kết luận kênh")
+@ca("v1250 số của bài: đọc hai dạng trả lời của Meta, 0 lượt xem khác chưa biết, chưa đủ 5 bài thì chưa kết luận kênh")
 def _so():
 	la("hai dạng", S.doc_chi_so({"data": [{"name": "views", "values": [{"value": 12}]}, {"name": "likes", "total_value": {"value": 3}}, {"name": "x", "values": [{"value": {"a": 1, "b": 2}}]}]}), {"views": 12, "likes": 3, "x": 3})
 	la("chữ trên màn", S.chu_so(12345, 67, 2, 1640000, NAY), "12.345 lượt xem · 67 tương tác · 2 đơn web, 1.640.000 đ")
@@ -296,7 +296,7 @@ def _so():
 	la("số chưa biết không tính", S.kenh_manh(bai("fb", [10] * 5) + bai("ig", [20] * 4 + [-1])), None)
 
 
-@ca("v1240 đề xuất tuần: món chưa có bài trước, bỏ món hết hàng và món vừa có bài, hết hạn đặt thì không đề xuất, giờ không trùng nhau")
+@ca("v1250 đề xuất tuần: món chưa có bài trước, bỏ món hết hàng và món vừa có bài, hết hạn đặt thì không đề xuất, giờ không trùng nhau")
 def _tuan():
 	la("thứ Hai của tuần, qua năm", [W.thu_hai(x) for x in ("2026-12-28", "2027-01-03", "2027-01-04")], ["2026-12-28", "2026-12-28", "2027-01-04"])
 	mon = [{"ma": "A", "ten": "Bánh A - nhỏ", "con": 5, "gia": 100000, "mo_ta": "Mô tả"}, {"ma": "B", "ten": "Bánh Bê (6 phần)", "con": 50, "gia": 0, "mo_ta": ""},
@@ -315,7 +315,7 @@ def _tuan():
 	dung("ý chính có giá, hạn đặt", "Giá: 100.000 đ" in W.y_chinh(mon[0], "2027-02-01") and "01/02" in W.y_chinh(mon[0], "2027-02-01"))
 
 
-@ca("v1240 lịch chạy và ô cài đặt đã nối")
+@ca("v1250 lịch chạy và ô cài đặt đã nối")
 def _noi():
 	h = open(os.path.join(GOC, "vagabond", "hooks.py"), encoding="utf-8").read()
 	for ham in ("binh_luan.quet_nen", "so_bai_dang.doc_so_nen", "de_xuat_tuan.chay"):
@@ -326,7 +326,7 @@ def _noi():
 	la("trạng thái, loại đúng một nguồn", (cot["trang_thai"]["options"].split("\n"), cot["loai"]["options"].split("\n")), (list(T.TRANG_THAI), list(T.LOAI)))
 
 
-@ca("v1240 màn Bình luận, dòng số của bài, khối Tuần này nên đăng: hành vi thật (hanh_vi/cham_kenh_1240.js)")
+@ca("v1250 màn Bình luận, dòng số của bài, khối Tuần này nên đăng: hành vi thật (hanh_vi/cham_kenh_1240.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(GOC, "vagabond", "khung", "kiem_thu", "hanh_vi", "cham_kenh_1240.js")], capture_output=True, text=True, timeout=120)
 	dung("ca node: " + (r.stdout + r.stderr)[-1500:], r.returncode == 0)

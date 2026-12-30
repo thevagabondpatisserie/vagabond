@@ -1,4 +1,4 @@
-/* v1240: Bình luận Facebook, Instagram, Threads trong Madeleine (danh sách, Tự trả lời, một bình luận). Dữ liệu bịa.
+/* v1250: Bình luận Facebook, Instagram, Threads trong Madeleine (danh sách, Tự trả lời, một bình luận). Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1240_binh_luan.cjs --che-do bat --vai sales --khung 390x844 --ra /tmp/anh1240
  */
 'use strict';
@@ -42,15 +42,15 @@ SO.du_lieu = Object.assign({}, SO.du_lieu); SO.du_lieu[BX] = { message: Object.a
   { k: 'ig', tt: 'Đã đăng', luc: '19:31 28/12', tu: 1, link: 'https://vi-du.test/2', so: '8.900 lượt xem · 540 tương tác', do_loi: '', loi: '' },
   { k: 'th', tt: 'Đã đăng', luc: '19:32 28/12', tu: 1, link: 'https://vi-du.test/3', so: '', do_loi: 'Threads chưa cấp quyền đọc số của bài. Quản trị hệ thống cấp thêm ở Cài đặt lõi và API, mục Đăng bài mạng xã hội.', loi: '' }] }) }) };
 module.exports = [
-  { ten: 'v1240-0-chat', cho: '.gwrap', du_lieu: Object.assign({}, CHAT.du_lieu, sach()), mo: CHAT.mo },
-  { ten: 'v1240-1-danh-sach', cho: '.gwrap', du_lieu: sach(), mo: toi('[data-blmo]') },
-  { ten: 'v1240-2-chua-doc-duoc', cho: '.gwrap', du_lieu: sach(kq({ loi: LOI() })), mo: toi('[data-blmo]') },
-  { ten: 'v1240-3-tu-tra-loi', cho: '.gwrap', du_lieu: sach(), mo: bam('[data-blmucmo]', '[data-blmuc]') },
-  { ten: 'v1240-4-tra-loi', cho: '.gwrap', du_lieu: sach(), mo: bam('[data-blmo]', '#blChu') },
-  { ten: 'v1240-4b-khach-che', cho: '.gwrap', du_lieu: sach(null, DS[1]), mo: bam('[data-blmo="BL-000002"]', '#blChu') },
-  { ten: 'v1240-4c-da-tra-loi', cho: '.gwrap', du_lieu: sach(kq({ dong: DS }), DS[3]), mo: bam('[data-blmo="BL-000004"]', '#blThan') },
-  { ten: 'v1240-5-het-viec', cho: '.gwrap', du_lieu: sach(kq({ dong: [], con_nua: 0 })), mo: toi('.emp') },
-  { ten: 'v1240-6-tuan-nay', cho: '.gwrap', du_lieu: YT.du_lieu, mo: YT.mo },
-  { ten: 'v1240-7-so-cua-bai', cho: '.gwrap', du_lieu: SO.du_lieu, mo: async function (t) { await SO.mo(t); await t.evaluate(function () { document.querySelector('#vgbBody a[target="_blank"]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400); } }
+  { ten: 'v1250-0-chat', cho: '.gwrap', du_lieu: Object.assign({}, CHAT.du_lieu, sach()), mo: CHAT.mo },
+  { ten: 'v1250-1-danh-sach', cho: '.gwrap', du_lieu: sach(), mo: toi('[data-blmo]') },
+  { ten: 'v1250-2-chua-doc-duoc', cho: '.gwrap', du_lieu: sach(kq({ loi: LOI() })), mo: toi('[data-blmo]') },
+  { ten: 'v1250-3-tu-tra-loi', cho: '.gwrap', du_lieu: sach(), mo: bam('[data-blmucmo]', '[data-blmuc]') },
+  { ten: 'v1250-4-tra-loi', cho: '.gwrap', du_lieu: sach(), mo: bam('[data-blmo]', '#blChu') },
+  { ten: 'v1250-4b-khach-che', cho: '.gwrap', du_lieu: sach(null, DS[1]), mo: bam('[data-blmo="BL-000002"]', '#blChu') },
+  { ten: 'v1250-4c-da-tra-loi', cho: '.gwrap', du_lieu: sach(kq({ dong: DS }), DS[3]), mo: bam('[data-blmo="BL-000004"]', '#blThan') },
+  { ten: 'v1250-5-het-viec', cho: '.gwrap', du_lieu: sach(kq({ dong: [], con_nua: 0 })), mo: toi('.emp') },
+  { ten: 'v1250-6-tuan-nay', cho: '.gwrap', du_lieu: YT.du_lieu, mo: YT.mo },
+  { ten: 'v1250-7-so-cua-bai', cho: '.gwrap', du_lieu: SO.du_lieu, mo: async function (t) { await SO.mo(t); await t.evaluate(function () { document.querySelector('#vgbBody a[target="_blank"]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400); } }
 ];
 function LOI() { return ['Threads chưa cấp quyền đọc bình luận. Quản trị hệ thống cấp thêm ở Cài đặt lõi và API, mục Đăng bài mạng xã hội.']; }

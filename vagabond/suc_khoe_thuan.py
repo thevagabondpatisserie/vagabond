@@ -21,11 +21,16 @@ from datetime import datetime, timedelta
 
 # Trạng thái của một nguồn kiểm. Chỉ "on" được tô xanh.
 ON, LOI, CU, CHUA_CHAY, TAT, THIEU_NGUON, THIEU_QUYEN = "on", "loi", "cu", "chua_chay", "tat", "thieu_nguon", "thieu_quyen"
+# v1229 (anh Việt 30/12/2026 "Lại lỗi nữa nè em"): lỗi vẫn được theo dõi nhưng KHÔNG có việc cho người của tiệm.
+# KY_THUAT: chỉ kỹ thuật xử được. THEO_DOI: từ lúc cập nhật app chưa lặp lại. Màn gom hai loại này vào một dòng thu gọn.
+KY_THUAT, THEO_DOI = "ky_thuat", "theo_doi"
+KHONG_CAN_NGUOI = (KY_THUAT, THEO_DOI)
 CHU_TT = {
 	ON: "Bình thường", LOI: "Đang lỗi", CU: "Số liệu cũ", CHUA_CHAY: "Chưa chạy",
 	TAT: "Đang tắt", THIEU_NGUON: "Chưa kiểm được", THIEU_QUYEN: "Không đủ quyền xem",
+	KY_THUAT: "Kỹ thuật xử lý", THEO_DOI: "Chưa lặp lại",
 }
-MAU_TT = {ON: "g", LOI: "r", CU: "y", CHUA_CHAY: "y", TAT: "x", THIEU_NGUON: "x", THIEU_QUYEN: "x"}
+MAU_TT = {ON: "g", LOI: "r", CU: "y", CHUA_CHAY: "y", TAT: "x", THIEU_NGUON: "x", THIEU_QUYEN: "x", KY_THUAT: "x", THEO_DOI: "x"}
 
 # Mức nặng của sự cố: 1 cần xem, 2 ảnh hưởng một bộ phận, 3 ảnh hưởng bán hàng hoặc tiền.
 NHE, VUA, NANG = 1, 2, 3
@@ -77,10 +82,10 @@ def quan_sat(nguon, trang_thai, pham_vi="", nguyen_nhan="", muc=NHE, so=None, an
 def la_su_co(q):
 	"""Quan sát nào mở sự cố. Tắt chủ động, thiếu quyền, thiếu nguồn KHÔNG mở sự cố (không có gì
 	hỏng để sửa), nhưng cũng không được tính là bình thường trên màn."""
-	return q.get("tt") in (LOI, CU, CHUA_CHAY)
+	return q.get("tt") in (LOI, CU, CHUA_CHAY) + KHONG_CAN_NGUOI
 
 
-_HANG = {LOI: 7, CU: 6, CHUA_CHAY: 5, THIEU_QUYEN: 4, THIEU_NGUON: 3, TAT: 2, ON: 1}
+_HANG = {LOI: 9, CU: 8, CHUA_CHAY: 7, KY_THUAT: 6, THEO_DOI: 5, THIEU_QUYEN: 4, THIEU_NGUON: 3, TAT: 2, ON: 1}
 
 
 def tom_nguon(qs):
@@ -171,10 +176,13 @@ def danh_gia_tac_vu(viec, bay_gio):
 		return THIEU_NGUON
 	if (bay_gio - cuoi) > timedelta(minutes=han_tre(ck)):
 		return CU
+	return LOI if hong_chua_xong(viec) else ON
+
+
+def hong_chua_xong(viec):
+	"""Nhật ký ghi lần hỏng gần nhất mới hơn lần xong gần nhất: bằng chứng hỏng thật."""
 	loi, xong = viec.get("loi_cuoi"), viec.get("xong_cuoi")
-	if loi and (not xong or xong < loi):
-		return LOI
-	return ON
+	return bool(loi and (not xong or xong < loi))
 
 
 # ------------------------------------------------------------ lỗi lặp
@@ -270,6 +278,11 @@ def _kieu(tieu_de):
 
 
 DAU_THIEU_NHOM = "Zalo: chưa có nhóm nhận"
+# v1229: ai phải làm gì là khai rõ theo từng chuyện, không đoán từ câu chữ (Codex #1255). Chuyện có việc cần làm mà không
+# khai ở đây thì là việc của NGƯỜI trong tiệm và không tự hết nhờ bản mới.
+CHI_KY_THUAT = ("zalo_phat_hanh: khong doc duoc ban tin",)
+# Cần người khi còn đang lặp; bản mới lên mà không lặp nữa thì tin đã tới nơi, không ai phải làm gì.
+HET_NHO_BAN_MOI = (DAU_THIEU_NHOM, "thong_bao: gui that bai")
 
 
 def _ten_tin_thieu(x):
@@ -281,6 +294,38 @@ def _ten_tin_thieu(x):
 def _vo_hai(x):
 	"""v1214: mọi dòng của nhóm đều là chuyện đã biết, mức nhẹ và không ai phải làm gì."""
 	return bool(x["chuyen"]) and sum(x["chuyen"].values()) == x["so"] and all(CHUYEN_LOI[i][1] == NHE and not CHUYEN_LOI[i][3] for i in x["chuyen"])
+
+
+def _viec(x):
+	"""Các chuyện của một nhóm mà người trong tiệm phải làm gì đó: [bản mới lên mà không lặp nữa thì thôi cần người].
+	Chuyện chưa biết là việc của kỹ thuật nên không nằm ở đây."""
+	return [CHUYEN_LOI[i][0] in HET_NHO_BAN_MOI for i in x.get("chuyen", {}) if CHUYEN_LOI[i][3] and CHUYEN_LOI[i][0] not in CHI_KY_THUAT]
+
+
+def cho_ai(x, muc):
+	"""v1229: trạng thái của một nhóm lỗi lặp, tức là ai phải làm gì.
+
+	Mức NẶNG (bán hàng, tiền, hoá đơn) luôn là Đang lỗi, kể cả khi vừa cập nhật app: không được giấu.
+	Còn việc cho người của tiệm (Sales gắn thẻ, sửa đơn lệch, đối chiếu tiền AI) cũng vậy, vì bản mới không sửa hộ dữ liệu
+	đó. Riêng HET_NHO_BAN_MOI (tin chưa có nhóm, máy không nhận thông báo) hết lặp sau cập nhật là thôi nhắc."""
+	if muc >= NANG:
+		return LOI
+	nguoi = _viec(x)
+	if any(not thoi for thoi in nguoi):
+		return LOI
+	if not x.get("sau_ban", True):
+		return THEO_DOI
+	return LOI if nguoi else KY_THUAT
+
+
+# Máy cũ còn chạy nốt vài phút sau lúc ghi bản vá: lỗi trong khoảng này vẫn là của bản cũ.
+PHUT_DOI_BAN = 10
+# Sau khi cập nhật, các lịch chạy dồn lại: trong khoảng này chưa kết luận một lịch là trễ.
+PHUT_CHO_LICH = 30
+
+
+def vua_cap_nhat(moc_ban, bay_gio):
+	return bool(moc_ban) and timedelta(0) <= bay_gio - moc_ban <= timedelta(minutes=PHUT_CHO_LICH)
 
 
 def loi_lap(nhom, x):
@@ -301,7 +346,7 @@ def loi_lap(nhom, x):
 	return muc, "%s%s. Lần gần nhất %s." % (chu[:1].upper(), chu[1:], _gio(x.get("cuoi")) or "chưa rõ"), " ".join(viec) or KHONG_VIEC
 
 
-def gom_loi_lap(dong, nguong=5):
+def gom_loi_lap(dong, nguong=5, moc_ban=None):
 	"""dong: [(tieu_de, lan)] của Error Log trong 24 giờ. Trả {nhom: {so, dau, cuoi, gian}} các
 	nhóm có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ). Bỏ qua BO_QUA_LOI_LAP.
 
@@ -315,7 +360,10 @@ def gom_loi_lap(dong, nguong=5):
 
 	v1214 (anh Việt 29/12/2026 "xử hết lỗi sự cố trong màn"): nhóm chỉ gồm chuyện đã biết là vô hại, không ai phải làm gì
 	(M-Invoice không cho tải XML, khách chưa lấy được tên) thì không mở sự cố khi dưới NGUONG_LE dòng: để đó thẻ không bao
-	giờ hết và che mất lỗi thật. Từ NGUONG_LE dòng trở lên là bất thường nên vẫn báo. Nhật ký lỗi vẫn còn đủ dòng."""
+	giờ hết và che mất lỗi thật. Từ NGUONG_LE dòng trở lên là bất thường nên vẫn báo. Nhật ký lỗi vẫn còn đủ dòng.
+
+	v1229 moc_ban: lúc cập nhật app gần nhất. sau_ban=True khi còn dòng của bản đang chạy; không biết mốc hay không biết
+	giờ của dòng thì coi là của bản đang chạy."""
 	from vagabond.loi_gian import la_dong_gian
 
 	g = {}
@@ -324,8 +372,9 @@ def gom_loi_lap(dong, nguong=5):
 		if td in BO_QUA_LOI_LAP or td.startswith(BO_QUA_DAU):
 			continue
 		n = nhom_loi(tieu_de)
-		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "gian_la": False, "roi": False, "chuyen": {}, "kieu": {}, "tin": set()})
+		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "gian_la": False, "roi": False, "chuyen": {}, "kieu": {}, "tin": set(), "sau_ban": False})
 		x["so"] += 1
+		x["sau_ban"] = x["sau_ban"] or not (moc_ban and lan) or lan > moc_ban + timedelta(minutes=PHUT_DOI_BAN)
 		x["gian"] = x["gian"] or la_dong_gian(tieu_de)
 		c, k = chuyen_loi(td), _kieu(td)
 		if td.startswith(DAU_THIEU_NHOM + " tin "):
@@ -380,7 +429,7 @@ SO_NGAY_BANH_CU = 7
 
 
 def danh_gia_ton_banh_cu(dong, bay_gio, so_ngay=SO_NGAY_BANH_CU):
-	"""dong: [{"ma", "kho", "sl", "gt", "cuoi"}] các dòng tồn dương của bánh tươi, cuoi là ngày
+	"""dong: [{"ma", "ten", "kho", "sl", "gt", "cuoi"}] các dòng tồn dương của bánh tươi, cuoi là ngày
 	nhập xuất cuối ở kho đó. None là không đọc được (THIẾU NGUỒN, không xanh). Trả một quan sát:
 	có dòng để quá so_ngay ngày là LỖI, kèm số dòng, giá trị và các kho."""
 	if dong is None:
@@ -402,9 +451,16 @@ def danh_gia_ton_banh_cu(dong, bay_gio, so_ngay=SO_NGAY_BANH_CU):
 		return quan_sat("ton_banh_cu", ON)
 	gt = sum(float(d.get("gt") or 0) for d in cu)
 	kho = sorted({str(d.get("kho") or "").replace(" - TV", "") for d in cu})
+	# v1229: nêu tên bánh, số cái, kho để người kiểm kê đi thẳng tới chỗ, không phải mở báo cáo tồn đi tìm.
+	theo_mon = {}
+	for d in sorted(cu, key=lambda d: (-float(d.get("sl") or 0), str(d.get("kho") or ""))):
+		theo_mon.setdefault(d.get("ten") or d.get("ma") or "chưa rõ tên", []).append("%g ở %s" % (float(d["sl"]), str(d.get("kho") or "").replace(" - TV", "")))
+	mon = ["%s (%s)" % (t, ", ".join(ds)) for t, ds in list(theo_mon.items())[:3]]
+	if len(theo_mon) > 3:
+		mon.append("%d món khác" % (len(theo_mon) - 3))
 	return quan_sat("ton_banh_cu", LOI, nguyen_nhan="ton_ao", muc=VUA, so=len(cu),
 		anh_huong="%d dòng bánh tươi còn tồn quá %d ngày không nhập xuất (khoảng %s đồng) ở %s: "
-			"tồn ảo làm giá trị kho và lãi lỗ sai." % (len(cu), so_ngay, "{:,.0f}".format(gt).replace(",", "."), ", ".join(kho)),
+			"%s. Tồn ảo làm giá trị kho và lãi lỗ sai." % (len(cu), so_ngay, "{:,.0f}".format(gt).replace(",", "."), ", ".join(kho), "; ".join(mon)),
 		hanh_dong="Kế toán kiểm kê các kho này, đưa dòng bánh không còn thật về 0 bằng phiếu Kiểm kê; "
 			"rồi tìm khâu chuyển kho hay trừ bán bị sót.")
 
@@ -433,7 +489,11 @@ def hop_nhat(cu, q, bay_gio):
 	# v1061: mức là mức của lượt này, nhẹ đi thì hạ (trước giữ mức cao nhất, thẻ đỏ mãi). Nặng lại đúng
 	# mức đã báo thì nen_bao không báo lần nữa (muc_da_bao).
 	moi["muc"] = q["muc"]
-	return moi, "nang" if q["muc"] > int(cu.get("muc") or 0) else "giu"
+	if q["tt"] in KHONG_CAN_NGUOI:
+		moi["can_xem"] = 0
+	# v1229: từ chỗ không cần ai làm thành cần người làm cũng là nặng lên.
+	can_nguoi = cu.get("tt") in KHONG_CAN_NGUOI and q["tt"] not in KHONG_CAN_NGUOI
+	return moi, "nang" if can_nguoi or q["muc"] > int(cu.get("muc") or 0) else "giu"
 
 
 def tu_dong(cu, doc_duoc, bay_gio):
@@ -466,9 +526,10 @@ def nguon_doc_duoc(qs_cua_nguon, pham_vi=None):
 def nen_bao(viec, cu=None, moi=None):
 	"""Chỉ gắn nhãn Mới (cần giám đốc xem) khi mới phát sinh, nặng lên hoặc tái phát. "giu" và
 	"het" không báo. Đã báo đúng mức này rồi (hai tiến trình cùng thấy, tải lại) thì không báo lại."""
-	if viec not in ("mo", "nang", "tai_phat"):
+	if viec not in ("mo", "nang", "tai_phat") or (moi or {}).get("tt") in KHONG_CAN_NGUOI:
 		return False
-	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" else 0
+	# v1229: từ chỗ không cần ai làm thành cần người thì luôn báo, dù mức đó đã báo từ trước (Codex #1255).
+	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" and (cu or {}).get("tt") not in KHONG_CAN_NGUOI else 0
 	return int((moi or {}).get("muc") or 0) > da
 
 
@@ -534,7 +595,9 @@ def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=Fa
 		da_xem = bool(hen_gio_da_xem) and (not lan_quet or hen_gio_da_xem >= lan_quet)
 		su_co_mo.append(dict(HEN_GIO_TAT, lan_dau=lan_quet, can_xem=0 if da_xem else 1))
 	xep = sorted(su_co_mo, key=lambda s: (-int(s.get("muc") or NHE), s.get("lan_dau") or bay_gio))
-	ds = [dong_man(s, bay_gio) for s in xep]
+	tat_ca = [dong_man(s, bay_gio) for s in xep]
+	ds = [d for d in tat_ca if d["tt"] not in KHONG_CAN_NGUOI]
+	ky_thuat = [d for d in tat_ca if d["tt"] in KHONG_CAN_NGUOI]
 	nguon_tt = dict(nguon_tt or {})
 	chua_kiem = [{"ma": m, "ten": TEN_NGUON.get(m, m), "chu_tt": "Cất ở kho ngoài" if (m, nguon_tt.get(m)) == ("sao_luu", TAT) else CHU_TT.get(nguon_tt.get(m), "Chưa kiểm lượt nào")}
 		for m, _, _, _ in NGUON if m != "may_kiem" and nguon_tt.get(m) in (None, THIEU_NGUON, THIEU_QUYEN, TAT)]
@@ -548,5 +611,5 @@ def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=Fa
 	else:
 		tong = "g"
 	return {"tong": tong, "may_kiem": mk, "chu_may_kiem": CHU_TT[mk], "lan_quet": _gio(lan_quet),
-		"quet_cach": _ton(lan_quet, bay_gio), "su_co": ds, "chua_kiem": chua_kiem, "da_dong_24h": int(da_dong_24h or 0),
+		"quet_cach": _ton(lan_quet, bay_gio), "su_co": ds, "ky_thuat": ky_thuat, "chua_kiem": chua_kiem, "da_dong_24h": int(da_dong_24h or 0),
 		"so_moi": len([d for d in ds if d["moi"]]), "chip": CHIP_TONG[tong]}
