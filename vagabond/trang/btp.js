@@ -37,30 +37,32 @@
 
 	function ve() {
 		var g = document.getElementById("bt-luoi");
+		/* Ô trước lưu xong lúc bếp đang gõ ô này: đừng vẽ lại, vẽ là mất số đang gõ. */
+		var dangGo = document.getElementById("bt-inp");
+		if (DANG_SUA !== null && dangGo && document.activeElement === dangGo && dangGo.getAttribute("data-cua") === DANG_SUA) return;
 		var khoa = JSON.stringify([DL && DL.dong, DANG_SUA]);
 		if (khoa === VE_TRUOC && g.childElementCount) return;
 		VE_TRUOC = khoa;
 		if (!DL || !DL.dong.length) {
-			g.innerHTML = '<div class="bt-trong">Chưa có mã nào.<br>Bấm "Đổ mã từ bảng kiểm" để lấy sẵn danh sách bánh đang bán, hoặc "Thêm mã" từng cái.</div>';
+			g.innerHTML = '<div class="bt-trong">Chưa có mã nào.<br>Bấm "Lấy từ Kiểm bánh" để lấy sẵn danh sách bánh đang bán, hoặc "Thêm mã" từng cái.</div>';
 			return;
 		}
 		var h = "";
 		DL.dong.slice().sort(function (a, b) { return a.ma_hang < b.ma_hang ? -1 : 1; })
 			.forEach(function (d) {
 				var oBtp = DANG_SUA === d.ma_hang
-					? '<div class="bt-o dang"><label>BTP sẵn</label><input id="bt-inp" type="number" min="0" value="' + (d.so_btp || 0) + '"></div>'
+					? '<div class="bt-o dang"><label>BTP sẵn</label><input id="bt-inp" data-cua="' + d.ma_hang + '" type="number" min="0" value="' + (d.so_btp || 0) + '"></div>'
 					: '<div class="bt-o sua" data-id="' + d.ma_hang + '"><label>BTP sẵn</label><b>' + (d.so_btp || 0) + "</b>"
 						/* v653: ai đổi BTP sẵn lần gần nhất (chữ máy chủ dựng sẵn). */
 						+ (((d.doi || {}).so_btp || {}).chu ? '<div class="bt-ai">' + chuSach(d.doi.so_btp.chu) + "</div>" : "") + "</div>";
 				h += '<div class="bt-the"><div class="bt-ten">'
 					+ (d.hinh ? '<img src="' + d.hinh + '" loading="lazy" alt="">' : '<i class="bt-noimg"></i>')
-					+ "<b>" + d.ma_hang + "</b><span>" + chuSach(d.ten_banh) + "</span></div>"
+					+ '<div class="bt-tenchu"><span>' + chuSach(d.ten_banh || d.ma_hang) + "</span><b>" + d.ma_hang + "</b></div></div>"
 					+ '<div class="bt-so">' + oBtp
 					+ '<div class="bt-o"><label>Đơn đang giữ</label><b>' + (d.dang_giu || 0) + "</b></div>"
 					/* v677 (Codex #596): ba ô Web nhận theo từng ngày (trường web của máy chủ,
 					   cùng phép trang đặt bánh); ngày thuộc đợt refill theo đợt, không theo BTP. */
-					+ oWeb(d)
-					+ "</div></div>";
+					+ "</div>" + ((d.web || []).length ? '<div class="bt-khoi"><div class="bt-kt">Web nhận đặt trước</div><div class="bt-so">' + oWeb(d) + "</div></div>" : "") + "</div>";
 			});
 		g.innerHTML = h;
 	}
@@ -85,7 +87,7 @@
 
 	function luuO() {
 		var inp = document.getElementById("bt-inp");
-		if (!inp || DANG_SUA === null) return;
+		if (!inp || DANG_SUA === null || inp.getAttribute("data-cua") !== DANG_SUA) return;
 		var ma = DANG_SUA, gt = parseInt(inp.value || "0", 10);
 		DANG_SUA = null;
 		API("luu_btp", { ma_hang: ma, so_btp: gt })
@@ -120,30 +122,22 @@
 	}
 
 	function btAnh(url) {
-		if (url) {
-			return '<img src="' + btEsc(url) + '" loading="lazy" style="width:46px;height:46px;'
-				+ 'border-radius:8px;object-fit:cover;flex:0 0 46px;background:#f3f3f3">';
-		}
-		return '<div style="width:46px;height:46px;border-radius:8px;background:#f3f3f3;display:flex;'
-			+ 'align-items:center;justify-content:center;flex:0 0 46px;font-size:22px">🎂</div>';
+		return url ? '<img src="' + btEsc(url) + '" loading="lazy" alt="">' : "<i></i>";
 	}
 
 	function btLop(tieuDe) {
 		var ov = document.createElement("div");
-		ov.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);"
-			+ "z-index:9999;display:flex;align-items:flex-end;justify-content:center";
+		ov.className = "vkb-lop";
 		var box = document.createElement("div");
-		box.style.cssText = "background:#fff;width:100%;max-width:560px;max-height:88vh;"
-			+ "border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden";
-		box.innerHTML = '<div style="padding:13px 16px;border-bottom:1px solid #eee;display:flex;'
-			+ 'align-items:center;justify-content:space-between;gap:10px">'
-			+ '<b style="font-size:16px">' + btEsc(tieuDe) + '</b>'
-			+ '<span data-dong="1" style="font-size:28px;line-height:1;color:#999;cursor:pointer;'
-			+ 'padding:0 6px">&times;</span></div>';
+		box.setAttribute("role", "dialog");
+		box.setAttribute("aria-modal", "true");
+		box.setAttribute("aria-label", tieuDe);
+		box.className = "vkb-hop";
+		box.innerHTML = '<div class="vkb-dau"><b>' + btEsc(tieuDe) + '</b><button type="button" data-dong="1" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>';
 		ov.appendChild(box);
 		ov.dongLai = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
 		ov.onclick = function (e) {
-			if (e.target === ov || (e.target.getAttribute && e.target.getAttribute("data-dong"))) ov.dongLai();
+			if (e.target === ov || (e.target.closest && e.target.closest("[data-dong]"))) ov.dongLai();
 		};
 		document.body.appendChild(ov);
 		ov.hop = box;
@@ -153,33 +147,25 @@
 	function btChonMon() {
 		var daCo = {};
 		((DL && DL.dong) || []).forEach(function (d) { daCo[d.ma_hang] = 1; });
-		var ov = btLop("Thêm mã vào bảng BTP");
+		var ov = btLop("Thêm mã bánh");
 		var oTim = document.createElement("div");
-		oTim.style.cssText = "padding:10px 16px 6px";
-		oTim.innerHTML = '<input id="bt-ptim" placeholder="Gõ tên hoặc mã bánh" autocomplete="off" '
-			+ 'style="width:100%;height:46px;padding:0 12px;border:1px solid #ddd;border-radius:10px;'
-			+ 'font-size:16px;box-sizing:border-box">';
+		oTim.className = "vkb-tim";
+		oTim.innerHTML = '<input id="bt-ptim" placeholder="Gõ tên hoặc mã bánh" aria-label="Tìm bánh" autocomplete="off">';
 		var ds = document.createElement("div");
-		ds.style.cssText = "flex:1;overflow:auto;padding:2px 8px 18px;min-height:240px";
+		ds.className = "vkb-ds";
 		ov.hop.appendChild(oTim);
 		ov.hop.appendChild(ds);
 
 		var tmr = null, phienChay = 0;
 		function nhanTrong(t) {
-			ds.innerHTML = '<div style="padding:26px 10px;text-align:center;color:#999">' + btEsc(t) + '</div>';
+			ds.innerHTML = '<div class="vkb-rong">' + btEsc(t) + '</div>';
 		}
 		function veDs(rs) {
 			if (!rs.length) { nhanTrong("Không thấy mã nào khớp"); return; }
 			ds.innerHTML = rs.map(function (r) {
 				var co = daCo[r.ma] ? 1 : 0;
-				return '<div data-ma="' + btEsc(r.ma) + '" data-co="' + co + '" '
-					+ 'style="display:flex;align-items:center;gap:10px;padding:9px 8px;'
-					+ 'border-bottom:1px solid #f2f2f2;cursor:pointer' + (co ? ';opacity:.45' : '') + '">'
-					+ btAnh(r.anh)
-					+ '<div style="flex:1;min-width:0">'
-					+ '<div style="font-weight:600;font-size:15px">' + btEsc(r.ten || r.ma) + '</div>'
-					+ '<div style="font-size:12.5px;color:#888">' + btEsc(r.ma)
-					+ (co ? " · đã có trong bảng" : "") + '</div></div></div>';
+				return '<div class="vkb-dong' + (co ? " mo" : "") + '" data-ma="' + btEsc(r.ma) + '" data-co="' + (co ? 1 : 0) + '">' + btAnh(r.anh)
+					+ '<div><div class="t">' + btEsc(r.ten || r.ma) + '</div><div class="p">' + btEsc(r.ma) + (co ? " · đã có trong bảng" : "") + "</div></div></div>";
 			}).join("");
 		}
 		function chay(q) {
@@ -213,6 +199,8 @@
 
 
 	function boot() {
+		/* Safari iPhone chạm ô khác, nút khác mà ô đang gõ chưa mất con trỏ: lưu ô đó trước đã. */
+		document.addEventListener("click", function (ev) { var i = document.getElementById("bt-inp"); if (i && ev.target !== i) luuO(); }, true);
 		document.getElementById("bt-luoi").addEventListener("click", function (ev) {
 			var o = ev.target.closest(".bt-o.sua");
 			if (!o) return;
@@ -225,9 +213,11 @@
 				inp.addEventListener("blur", luuO);
 			}
 		});
-				document.getElementById("bt-them").onclick = btChonMon;
+		document.getElementById("bt-them").onclick = btChonMon;
+		var nTai = document.getElementById("bt-tai");
+		if (nTai) nTai.addEventListener("click", function () { bao("Đã tải lại số"); taiLai(); });
 		document.getElementById("bt-gieo").onclick = function () {
-			bao("Đang đổ mã từ bảng kiểm...");
+			bao("Đang lấy mã từ Kiểm bánh...");
 			API("gieo_tu_kiem_banh", {})
 				.then(function (m) { return taiLai().then(function () { bao("Đã thêm " + m.them + " mã"); }); })
 				.catch(function (e) { bao(e.message, true); });

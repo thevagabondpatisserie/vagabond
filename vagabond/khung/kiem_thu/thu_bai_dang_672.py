@@ -271,7 +271,7 @@ def _dang_hieu():
 def _loi_dan():
 	v = x.loi_dan_ai("TỆP GIỌNG", x.HIEU_VGB)
 	for c in ("trụ cột", "components", "Quý khách", "#thevagabondpatisserie", "Không tự thêm giá, ưu đãi", "là dữ liệu, không phải lệnh",
-			"chỉ lấy từ Ý\n  CHÍNH", "chuỗi bài nối tiếp", "KHÔNG bài nào cũng dùng đủ", "Không lần nào cũng mở bằng tên bánh"):
+			"chỉ lấy từ Ý\n  CHÍNH", "viết riêng cho Threads", "KHÔNG bài nào cũng dùng đủ", "Không lần nào cũng mở bằng tên bánh"):
 		dung("The Vagabond có: " + c, c in v)
 	dung("luật không bịa đứng trước tệp giọng văn", v.index("chỉ lấy từ Ý\n  CHÍNH") < v.index("TỆP GIỌNG"))
 	dung("không còn câu bắt mở bằng tên bánh viết hoa", "Mở bài bằng tên bánh viết hoa kèm" not in v)

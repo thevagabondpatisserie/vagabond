@@ -167,55 +167,72 @@ function veNgoai() {
       h('a', {class: 'si-zalo', href: zaloTiem(), target: '_blank', rel: 'noopener noreferrer'}, [h('img', {src: ZALO_ANH, alt: '', width: 30, height: 30}), h('span', null, t('nut_zalo', 'Zalo'))])])]);
 }
 
+/* v1248 (Minh Vũ xin, anh Việt duyệt 30/12/2026): màn sau đăng nhập dàn hết bề ngang như trang đặt bánh.
+   Đầu màn, tiêu đề mục, lưới món dùng lớp chung ở banh/khoi-chung.css; hai cột chỉ mở ở máy tính. */
+const muc = (chu, so) => h('div', {class: 'sec'}, [so ? h('span', {class: 'n'}, so) : null, h('h2', null, [h('span', null, chu)]), h('i', {class: 'rule'})]);
+const dauMan = (ten, phu, them) => h('section', {class: 'hero si-hero'}, [h('h1', {class: 'h1 si-h1'}, [ten, h('em', null, phu)]), them || null]);
+const haiCot = (trai, phai, lop = '') => h('div', {class: 'si-chia' + lop}, [h('div', {class: 'si-cot'}, trai), h('div', {class: 'si-cot'}, phai)]);
+
 /* ---------------- (2) đặt hàng ---------------- */
+function theMon(m) {
+  const sl = SI.sl[m.ma] || 0, gia = giaSl(m, sl);
+  return h('div', {class: ['card', 'si-mon', {co: sl > 0}], key: m.ma, 'data-si-mon': m.ma}, [
+    h('div', {class: 'ph'}, [h(AnhMon, {src: anToan(m.anh) ? m.anh : '', alt: ''})]),
+    h('div', {class: 'c-body'}, [h('div', {class: 'c-name'}, m.ten),
+      h('div', {class: 'c-price'}, [m.dvt ? m.dvt + ' · ' : '', h('b', null, tienVN(gia))]),
+      /* v890: món có mức theo số cái thì ghi các mức; mức đang được tính sáng lên. */
+      mucKhac(m).length ? h('div', {class: 'c-sizes', 'data-si-muc': m.ma}, mucKhac(m).map(x => h('i', {class: ['sz', {has: sl >= x.tu && gia === x.gia}]},
+        t('bsi890_muc', 'Từ {so} cái {gia}', {so: x.tu, gia: tienVN(x.gia)})))) : null]),
+    h('span', {class: 'si-qty'}, [
+      nut('', [h(BieuTuong, {ten: 'tru'})], () => cong(m.ma, -1), {'aria-label': t('bsi_bot', 'Bớt một'), 'data-si-tru': m.ma, disabled: !(sl > 0)}),
+      h('input', {inputmode: 'numeric', 'aria-label': t('bsi_so_luong', 'Số lượng'), value: String(sl), 'data-si-sl': m.ma, onInput: e => datSl(m.ma, e.target.value)}),
+      nut('', [h(BieuTuong, {ten: 'cong'})], () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])]);
+}
 function veDat() {
   const toi = SI.toi, mon = toi.mon || [], tt = tamTinh(), ngay = dsNgay(toi.ngay_som, toi.hom_nay);
   if (!mon.length) return h('main', {class: 'wrap si-main', id: 'siDat'}, [
-    h('h1', {class: 'h1 si-h1'}, [toi.ten, h('em', null, t('bsi_khach_si', 'Khách sỉ'))]),
+    dauMan(toi.ten, t('bsi_khach_si', 'Khách sỉ')),
     h('p', {class: 'si-the', 'data-si-rong': '1'}, t('bsi_chua_gia', 'Sales chưa mở giá món nào cho quý khách. Nhắn Zalo cho chúng tôi để Sales gửi bảng giá.'))]);
   const dt = toi.don_truoc, choCk = donChoChuyen();
   return h('main', {class: 'wrap si-main', id: 'siDat'}, [
-    h('h1', {class: 'h1 si-h1 si-h1-nho'}, [toi.ten, h('em', null, toi.cuoi_ky ? t('bsi_cuoi_ky', 'Khách sỉ, trả cuối kỳ {so} ngày', {so: toi.ky_no}) : t('bsi_tra_truoc', 'Khách sỉ, chuyển khoản trước khi giao'))]),
-    choCk.length ? h('p', {class: 'si-note si-bao', role: 'status', 'data-si-nhac-cho-tt': '1'}, [
-      choCk.length > 1 ? t('bsi_nhac_cho_ck_n', '{so} đơn đang chờ chuyển khoản.', {so: choCk.length}) : t('bsi_nhac_cho_ck', 'Đơn {ma} đang chờ chuyển khoản.', {ma: choCk[0].ma}),
-      ' ', h('a', {href: '#', onClick: e => { e.preventDefault(); sangMan('tai_khoan'); }}, t('bsi_xem_ma_qr', 'Xem mã QR'))]) : null,
-    h('p', {class: 'si-lbl'}, t('bsi770_ngay_muon', 'Ngày muốn nhận')),
+    dauMan(toi.ten, toi.cuoi_ky ? t('bsi_cuoi_ky', 'Khách sỉ, trả cuối kỳ {so} ngày', {so: toi.ky_no}) : t('bsi_tra_truoc', 'Khách sỉ, chuyển khoản trước khi giao'),
+      h('div', {class: 'si-hero-phu'}, [
+        choCk.length ? h('p', {class: 'si-note si-bao', role: 'status', 'data-si-nhac-cho-tt': '1'}, [
+          choCk.length > 1 ? t('bsi_nhac_cho_ck_n', '{so} đơn đang chờ chuyển khoản.', {so: choCk.length}) : t('bsi_nhac_cho_ck', 'Đơn {ma} đang chờ chuyển khoản.', {ma: choCk[0].ma}),
+          ' ', h('a', {href: '#', onClick: e => { e.preventDefault(); sangMan('tai_khoan'); }}, t('bsi_xem_ma_qr', 'Xem mã QR'))]) : null,
+        dt && (dt.dong || []).length ? nut('si-btn2', t('bsi_dat_lai', 'Đặt lại như đơn {ngay}', {ngay: dm(dt.ngay)}), datLai, {'data-si-dat-lai': '1'}) : null,
+        SI.bao ? h('p', {class: 'si-note si-bao', role: 'status'}, SI.bao) : null])),
+    muc(t('bsi770_ngay_muon', 'Ngày muốn nhận'), 'A'),
     /* v1188 (anh Việt 29/12/2026): đúng hàng ngày cuộn ngang của màn Đặt bánh trước. */
     h(RailCuon, {idRail: 'siNgay'}, () => ngay.map(n => h('button', {type: 'button', key: n.iso, class: ['day', {on: SI.ngay === n.iso}], 'aria-pressed': String(SI.ngay === n.iso),
       'data-si-ngay': n.iso, onClick: () => chonNgay(n.iso)}, [h('span', null, n.ten), h('b', null, n.ngay)]))),
-    oKhung(t('bsi_ngay_khac', 'Ngày khác'), h('input', {type: 'date', min: toi.ngay_som, value: ngay.some(n => n.iso === SI.ngay) ? '' : SI.ngay, name: 'si_ngay',
-      onInput: e => chonNgay(e.target.value)})),
-    h('p', {class: 'si-note'}, t('bsi_ngay_note', 'Giao sớm nhất sau {so} ngày kể từ ngày đặt.', {so: toi.so_ngay})),
-    h('p', {class: 'si-note', 'data-si-ngay-note': '1'}, t('bsi770_ngay_note', 'Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản.')),
-    dt && (dt.dong || []).length ? nut('si-btn2', t('bsi_dat_lai', 'Đặt lại như đơn {ngay}', {ngay: dm(dt.ngay)}), datLai, {'data-si-dat-lai': '1'}) : null,
-    SI.bao ? h('p', {class: 'si-note si-bao', role: 'status'}, SI.bao) : null,
-    h('table', {class: 'si-tbl'}, [h('tbody', null, mon.map(m => h('tr', {'data-si-mon': m.ma}, [
-      h('td', {class: 'si-anh'}, [h(AnhMon, {src: anToan(m.anh) ? m.anh : '', alt: ''})]),
-      h('td', {class: 'n'}, [m.ten, h('small', null, (m.dvt ? m.dvt + ' · ' : '') + tienVN(giaSl(m, SI.sl[m.ma] || 0))),
-        /* v890: món có mức theo số cái thì ghi các mức dưới giá. */
-        mucKhac(m).length ? h('small', {'data-si-muc': m.ma}, mucKhac(m).map(x => h('span', null, t('bsi890_muc', 'Từ {so} cái {gia}', {so: x.tu, gia: tienVN(x.gia)})))) : null]),
-      h('td', {class: 'q'}, [h('span', {class: 'si-qty'}, [
-        nut('', [h(BieuTuong, {ten: 'tru'})], () => cong(m.ma, -1), {'aria-label': t('bsi_bot', 'Bớt một'), 'data-si-tru': m.ma, disabled: !(SI.sl[m.ma] > 0)}),
-        h('input', {inputmode: 'numeric', 'aria-label': t('bsi_so_luong', 'Số lượng'), value: String(SI.sl[m.ma] || 0), 'data-si-sl': m.ma,
-          onInput: e => datSl(m.ma, e.target.value)}),
-        nut('', [h(BieuTuong, {ten: 'cong'})], () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])])])))]),
-    h('p', {class: 'si-lbl'}, t('bsi1102_noi_giao', 'Nơi giao')),
-    /* v1188 (anh Việt 29/12/2026): phường tách riêng, dùng đúng ô Phường giao của màn Thông tin đơn hàng. */
-    h(OPhuong, {kho: PHUONG, co: SI.oPh, coBang: PHUONG.dsPhuong().length > 0}),
-    nhanO(t('dat_banh_c67579097', 'Địa chỉ chi tiết'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dia_chi', autocomplete: 'street-address', placeholder: t('bsi1188_dia_chi_vd', 'Số nhà, tên đường'), value: SI.giao.dia_chi, onInput: e => { SI.giao.dia_chi = e.target.value; SI.loi = ''; }})),
-    nhanO(t('bsi1102_nguoi_nhan', 'Người nhận (không bắt buộc)'), h('input', {maxlength: 140, name: 'si_nguoi_nhan', autocomplete: 'name', value: SI.giao.nguoi_nhan, onInput: e => { SI.giao.nguoi_nhan = e.target.value; }})),
-    nhanO(t('bsi1102_sdt_nhan', 'Số điện thoại người nhận (không bắt buộc)'), h('input', {type: 'tel', inputmode: 'tel', maxlength: 20, name: 'si_sdt_nhan', autocomplete: 'tel', value: SI.giao.sdt_nhan, onInput: e => { SI.giao.sdt_nhan = e.target.value; SI.loi = ''; }})),
-    h('p', {class: 'si-note'}, t('bsi1102_nho', 'Địa chỉ được lưu cho các đơn sau.')),
-    nhanO(t('bsi_ghi_chu', 'Ghi chú cho đơn (không bắt buộc)'), h('textarea', {rows: 2, maxlength: 500, name: 'si_ghi_chu', value: SI.ghiChu, onInput: e => { SI.ghiChu = e.target.value; }})),
-    h('div', {class: 'si-sum', 'data-si-tong': '1'}, [
-      h('div', null, [h('span', null, t('bsi_so_cai', '{so} cái, {mon} món', {so: tt.so_cai, mon: tt.so_mon})), h('span', null, tienVN(tt.tong))]),
-      h('div', null, [h('span', null, t('bsi770_ngay_muon', 'Ngày muốn nhận')), h('span', null, SI.ngay ? thu(SI.ngay) + ' ' + dm(SI.ngay) : '')]),
-      h('div', {class: 't'}, [h('span', null, t('bsi_tong_tam', 'Tạm tính (đã gồm VAT)')), h('b', {'data-si-tam': '1'}, tienVN(tt.tong))]),
-      h('div', null, [h('span', null, t('bsi_thanh_toan', 'Thanh toán')), h('span', null, toi.cuoi_ky ? t('bsi_tt_cuoi_ky', 'Cuối kỳ ({so} ngày)', {so: toi.ky_no}) : t('bsi_tt_truoc', 'Chuyển khoản qua QR sau khi đặt'))])]),
-    h('button', {class: 'si-btn', type: 'button', disabled: SI.dangGui, 'data-si-gui': '1', onClick: guiDon},
-      SI.dangGui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi1188_gui_don', 'Gửi đơn')),
-    SI.loi ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi': '1'}, SI.loi) : null,
-    h('p', {class: 'si-note'}, t('bsi_vat_note', 'Giá đã gồm VAT. Hoá đơn VAT tách thuế theo từng món, xuất theo mã số thuế của quán.'))]);
+    h('div', {class: 'si-ngay-khac'}, [
+      oKhung(t('bsi_ngay_khac', 'Ngày khác'), h('input', {type: 'date', min: toi.ngay_som, value: ngay.some(n => n.iso === SI.ngay) ? '' : SI.ngay, name: 'si_ngay',
+        onInput: e => chonNgay(e.target.value)})),
+      h('div', {class: 'note'}, [h('p', null, t('bsi_ngay_note', 'Giao sớm nhất sau {so} ngày kể từ ngày đặt.', {so: toi.so_ngay})),
+        h('p', {'data-si-ngay-note': '1'}, t('bsi770_ngay_note', 'Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản.'))])]),
+    muc(t('bsi1244_chon_banh', 'Chọn bánh'), 'B'),
+    h('div', {class: 'grid si-luoi'}, mon.map(theMon)),
+    haiCot([
+      muc(t('bsi1102_noi_giao', 'Nơi giao'), 'C'),
+      /* v1188 (anh Việt 29/12/2026): phường tách riêng, dùng đúng ô Phường giao của màn Thông tin đơn hàng. */
+      h(OPhuong, {kho: PHUONG, co: SI.oPh, coBang: PHUONG.dsPhuong().length > 0}),
+      nhanO(t('dat_banh_c67579097', 'Địa chỉ chi tiết'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dia_chi', autocomplete: 'street-address', placeholder: t('bsi1188_dia_chi_vd', 'Số nhà, tên đường'), value: SI.giao.dia_chi, onInput: e => { SI.giao.dia_chi = e.target.value; SI.loi = ''; }})),
+      h('div', {class: 'si-hai-o'}, [
+        nhanO(t('bsi1102_nguoi_nhan', 'Người nhận (không bắt buộc)'), h('input', {maxlength: 140, name: 'si_nguoi_nhan', autocomplete: 'name', value: SI.giao.nguoi_nhan, onInput: e => { SI.giao.nguoi_nhan = e.target.value; }})),
+        nhanO(t('bsi1102_sdt_nhan', 'Số điện thoại người nhận (không bắt buộc)'), h('input', {type: 'tel', inputmode: 'tel', maxlength: 20, name: 'si_sdt_nhan', autocomplete: 'tel', value: SI.giao.sdt_nhan, onInput: e => { SI.giao.sdt_nhan = e.target.value; SI.loi = ''; }}))]),
+      h('p', {class: 'si-note'}, t('bsi1102_nho', 'Địa chỉ được lưu cho các đơn sau.')),
+      nhanO(t('bsi_ghi_chu', 'Ghi chú cho đơn (không bắt buộc)'), h('textarea', {rows: 2, maxlength: 500, name: 'si_ghi_chu', value: SI.ghiChu, onInput: e => { SI.ghiChu = e.target.value; }}))], [
+      muc(t('bsi1244_tom_tat', 'Tóm tắt đơn'), 'D'),
+      h('div', {class: 'si-sum', 'data-si-tong': '1'}, [
+        h('div', null, [h('span', null, t('bsi_so_cai', '{so} cái, {mon} món', {so: tt.so_cai, mon: tt.so_mon})), h('span', null, tienVN(tt.tong))]),
+        h('div', null, [h('span', null, t('bsi770_ngay_muon', 'Ngày muốn nhận')), h('span', null, SI.ngay ? thu(SI.ngay) + ' ' + dm(SI.ngay) : '')]),
+        h('div', {class: 't'}, [h('span', null, t('bsi_tong_tam', 'Tạm tính (đã gồm VAT)')), h('b', {'data-si-tam': '1'}, tienVN(tt.tong))]),
+        h('div', null, [h('span', null, t('bsi_thanh_toan', 'Thanh toán')), h('span', null, toi.cuoi_ky ? t('bsi_tt_cuoi_ky', 'Cuối kỳ ({so} ngày)', {so: toi.ky_no}) : t('bsi_tt_truoc', 'Chuyển khoản qua QR sau khi đặt'))])]),
+      h('button', {class: 'si-btn', type: 'button', disabled: SI.dangGui, 'data-si-gui': '1', onClick: guiDon},
+        SI.dangGui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi1188_gui_don', 'Gửi đơn')),
+      SI.loi ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi': '1'}, SI.loi) : null,
+      h('p', {class: 'si-note'}, t('bsi_vat_note', 'Giá đã gồm VAT. Hoá đơn VAT tách thuế theo từng món, xuất theo mã số thuế của quán.'))], ' si-chia-dat')]);
 }
 
 function veQr(q, nhan) {
@@ -233,17 +250,18 @@ function veXong() {
   const k = SI.kq, cho = SI.trangThai === 'cho_tt';
   return h('main', {class: 'wrap si-main', id: 'siXong'}, [
     h('div', {class: 'meta'}, [h('span', null, t('bsi_ma_don', 'Mã đơn {ma}', {ma: k.ma})), h('span', null, t('bsi770_muon_ngay', 'Muốn nhận {ngay}', {ngay: dm(k.ngay_muon || k.ngay)}))]),
-    h('p', {class: 'si-tt ' + (cho ? 'cho' : 'ok'), role: 'status', 'data-si-tt': SI.trangThai},
-      cho ? t('bsi_cho_tt', 'Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.')
-        : (k.tra_truoc ? t('bsi_da_tt', 'Đã nhận tiền. Sales xác nhận ngày giao với quý khách.') : t('bsi_da_nhan_no', 'Đơn đã nhận, thanh toán cuối kỳ. Sales xác nhận ngày giao với quý khách.'))),
-    cho && k.qr ? veQr(k.qr, t('bsi_qr_alt', 'Mã QR chuyển khoản đơn sỉ')) : null,
-    h('div', {class: 'si-sum'}, [
-      ...(k.dong || []).map(d => h('div', null, [h('span', null, d.ten + ' x ' + d.sl), h('span', null, tienVN(d.tien))])),
-      h('div', null, [h('span', null, t('bsi_chua_vat', 'Tiền hàng chưa VAT')), h('span', null, tienVN(k.chua_vat))]),
-      h('div', null, [h('span', null, t('bsi_vat', 'VAT')), h('span', {'data-si-vat': '1'}, tienVN(k.vat))]),
-      h('div', {class: 't'}, [h('span', null, t('bsi_tong_don', 'Tổng đơn (đã gồm VAT)')), h('b', {'data-si-kq-tong': '1'}, tienVN(k.tong))])]),
-    nut('si-btn2', t('bsi_ve_dat', 'Đặt đơn khác'), () => sangMan('dat'), {'data-si-ve-dat': '1'}),
-    nut('si-btn2', t('bsi_xem_tk', 'Xem tài khoản'), () => sangMan('tai_khoan'))]);
+    haiCot([
+      h('p', {class: 'si-tt ' + (cho ? 'cho' : 'ok'), role: 'status', 'data-si-tt': SI.trangThai},
+        cho ? t('bsi_cho_tt', 'Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.')
+          : (k.tra_truoc ? t('bsi_da_tt', 'Đã nhận tiền. Sales xác nhận ngày giao với quý khách.') : t('bsi_da_nhan_no', 'Đơn đã nhận, thanh toán cuối kỳ. Sales xác nhận ngày giao với quý khách.'))),
+      cho && k.qr ? veQr(k.qr, t('bsi_qr_alt', 'Mã QR chuyển khoản đơn sỉ')) : null], [
+      h('div', {class: 'si-sum'}, [
+        ...(k.dong || []).map(d => h('div', null, [h('span', null, d.ten + ' x ' + d.sl), h('span', null, tienVN(d.tien))])),
+        h('div', null, [h('span', null, t('bsi_chua_vat', 'Tiền hàng chưa VAT')), h('span', null, tienVN(k.chua_vat))]),
+        h('div', null, [h('span', null, t('bsi_vat', 'VAT')), h('span', {'data-si-vat': '1'}, tienVN(k.vat))]),
+        h('div', {class: 't'}, [h('span', null, t('bsi_tong_don', 'Tổng đơn (đã gồm VAT)')), h('b', {'data-si-kq-tong': '1'}, tienVN(k.tong))])]),
+      nut('si-btn2', t('bsi_ve_dat', 'Đặt đơn khác'), () => sangMan('dat'), {'data-si-ve-dat': '1'}),
+      nut('si-btn2', t('bsi_xem_tk', 'Xem tài khoản'), () => sangMan('tai_khoan'))])]);
 }
 
 /* ---------------- (3) tài khoản ---------------- */
@@ -274,7 +292,8 @@ function dongDongY(d) {
 function veTaiKhoan() {
   const toi = SI.toi, no = toi.no;
   const khoiNo = toi.cuoi_ky && no ? [
-    h('div', {class: 'meta'}, [h('span', null, t('bsi_cong_no', 'Công nợ')), h('span', null, t('bsi_ky', 'Kỳ {so} ngày', {so: toi.ky_no}))]),
+    muc(t('bsi_cong_no', 'Công nợ')),
+    h('p', {class: 'si-note'}, t('bsi_ky', 'Kỳ {so} ngày', {so: toi.ky_no})),
     h('div', {class: 'h1 si-h1 si-so', 'data-si-no': '1'}, [tienVN(no.tong),
       h('em', null, no.tong > 0 ? (no.han_gan ? t('bsi_han_gan', 'Còn phải trả, hạn gần nhất {ngay}', {ngay: dm(no.han_gan)}) : t('bsi_con_tra', 'Còn phải trả')) : t('bsi_het_no', 'Không còn hoá đơn chưa trả'))]),
     no.so_qua_han ? h('p', {class: 'si-loi'}, t('bsi_qua_han', '{so} hoá đơn đã quá hạn.', {so: no.so_qua_han})) : null,
@@ -284,28 +303,33 @@ function veTaiKhoan() {
     ...(SI.qrNo || []).map(p => h('div', {class: 'si-the', 'data-si-phieu': p.ma_phieu}, [
       h('p', {class: 'si-note'}, t('bsi_phieu_no', 'Phiếu {ma}: {so} hoá đơn, còn {tien}', {ma: p.ma_phieu, so: (p.hoa_don || []).length, tien: tienVN(p.con_thieu)})),
       veQr(p.qr || {}, t('bsi_qr_no_alt', 'Mã QR thanh toán công nợ'))])),
-    (no.dong || []).length ? h('p', {class: 'si-lbl'}, t('bsi_hd_chua_tra', 'Hoá đơn chưa trả')) : null,
+    (no.dong || []).length ? muc(t('bsi_hd_chua_tra', 'Hoá đơn chưa trả')) : null,
     (no.dong || []).length ? h('table', {class: 'si-tbl'}, [h('tbody', null, no.dong.slice(0, 30).map(d => h('tr', {'data-si-hd': d.hoa_don}, [
       h('td', {class: 'n'}, [d.hoa_don, h('small', {class: d.han && d.han < toi.hom_nay ? 'amber' : ''}, d.han ? t('bsi_han', 'Hạn {ngay}', {ngay: dm(d.han)}) : '')]),
       h('td', {class: 'p'}, d.phieu ? t('bsi_trong_phieu', 'trong phiếu {ma}', {ma: d.phieu}) : tienVN(d.tien))])))]) : null,
     /* Codex #531 v8: bảng chỉ vẽ 30 dòng, tổng và QR tính đủ: nói rõ phần không hiện. */
     (no.dong || []).length > 30 ? h('p', {class: 'si-note', 'data-si-hd-con': '1'}, t('bsi_hd_con', 'Còn {so} hoá đơn nữa không hiện ở đây, đã tính trong tổng và mã QR.', {so: no.dong.length - 30})) : null] : [];
   const choCk = donChoChuyen(), choDy = donChoDongY();
-  return h('main', {class: 'wrap si-main', id: 'siTaiKhoan'}, [
-    h('h1', {class: 'h1 si-h1 si-h1-nho'}, [toi.ten, h('em', null, t('bsi_tai_khoan', 'Tài khoản khách sỉ'))]),
-    choDy.length ? h('p', {class: 'si-lbl'}, t('bsi770_de_xuat', 'Sales đề xuất ngày giao mới')) : null,
+  const sapGiao = [muc(t('bsi_sap_giao', 'Đơn sắp giao')),
+    (toi.sap_giao || []).length ? h('table', {class: 'si-tbl'}, [h('tbody', null, toi.sap_giao.map(dongDon))]) : h('p', {class: 'si-note'}, t('bsi_chua_don', 'Chưa có đơn nào sắp giao.'))];
+  const lichSu = [muc(t('bsi_lich_su', 'Lịch sử đơn')),
+    (toi.lich_su || []).length ? h('table', {class: 'si-tbl'}, [h('tbody', null, toi.lich_su.map(dongDon))]) : h('p', {class: 'si-note'}, t('bsi_chua_lich_su', 'Chưa có đơn đã giao.'))];
+  const canLam = [
+    choDy.length ? muc(t('bsi770_de_xuat', 'Sales đề xuất ngày giao mới')) : null,
     ...choDy.map(dongDongY),
     SI.loiDongY ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi-dong-y': '1'}, SI.loiDongY) : null,
-    choCk.length ? h('p', {class: 'si-lbl'}, t('bsi_cho_ck', 'Đơn chờ chuyển khoản')) : null,
+    choCk.length ? muc(t('bsi_cho_ck', 'Đơn chờ chuyển khoản')) : null,
     choCk.length ? h('table', {class: 'si-tbl'}, [h('tbody', null, choCk.map(dongChoChuyen))]) : null,
     SI.loiQrDon ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi-qr-don': '1'}, SI.loiQrDon) : null,
-    ...khoiNo,
-    h('p', {class: 'si-lbl'}, t('bsi_sap_giao', 'Đơn sắp giao')),
-    (toi.sap_giao || []).length ? h('table', {class: 'si-tbl'}, [h('tbody', null, toi.sap_giao.map(dongDon))]) : h('p', {class: 'si-note'}, t('bsi_chua_don', 'Chưa có đơn nào sắp giao.')),
-    h('p', {class: 'si-lbl'}, t('bsi_lich_su', 'Lịch sử đơn')),
-    (toi.lich_su || []).length ? h('table', {class: 'si-tbl'}, [h('tbody', null, toi.lich_su.map(dongDon))]) : h('p', {class: 'si-note'}, t('bsi_chua_lich_su', 'Chưa có đơn đã giao.')),
-    nut('si-btn2', t('bsi_thoat', 'Đăng xuất'), thoat, {'data-si-thoat': '1'}),
-    h('p', {class: 'si-note'}, t('bsi_hd_note', 'Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, nhắn Zalo cho chúng tôi.'))]);
+    ...khoiNo];
+  /* v1248: việc quán cần làm (đồng ý ngày, chuyển khoản, công nợ) bên trái, đơn bên phải; không có việc gì thì
+     đơn sắp giao bên trái, lịch sử bên phải để không bỏ trống nửa màn. */
+  const coViec = canLam.some(Boolean);
+  return h('main', {class: 'wrap si-main', id: 'siTaiKhoan'}, [
+    dauMan(toi.ten, t('bsi_tai_khoan', 'Tài khoản khách sỉ')),
+    coViec ? haiCot(canLam, [...sapGiao, ...lichSu]) : haiCot(sapGiao, lichSu),
+    h('div', {class: 'si-cuoi'}, [nut('si-btn2', t('bsi_thoat', 'Đăng xuất'), thoat, {'data-si-thoat': '1'}),
+      h('p', {class: 'si-note'}, t('bsi_hd_note', 'Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, nhắn Zalo cho chúng tôi.'))])]);
 }
 
 export const TrangSi = {

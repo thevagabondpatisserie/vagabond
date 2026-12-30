@@ -41,6 +41,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_toc_do_1053,
 	thu_tach_marketing_1101,
 	thu_tach_thu_ngan_1217,
+	thu_xem_truoc_link_1226,
 	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,
@@ -888,6 +889,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bot_tin_nhom_1071,
 	# v1232 tin Marketing báo đúng người qua app, nhóm Zalo thôi nhận (anh Việt 30/12/2026).
 	thu_tin_marketing_1232,
+	# v1251 hình designer: tin qua app, giám đốc duyệt trong chat (anh Việt 30/12/2026).
+	thu_duyet_hinh_chat_1251,
 	thu_chat_ban_phim_1072,
 	thu_ten_facebook_1080,
 	thu_ten_nguoi_dat_1082,
@@ -980,6 +983,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhac_duyet_1196,
 	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
 	thu_co_banh_1198,
+	# v1250 máy chăm kênh mạng xã hội: bình luận, link đo, số bài, đề xuất tuần (anh Việt chọn 30/12/2026).
+	thu_cham_kenh_1240,
 	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).
 	thu_the_don_1216,
 	# v1227 bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026).
