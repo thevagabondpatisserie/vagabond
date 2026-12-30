@@ -971,6 +971,26 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 - Không ảnh hưởng chấm công.
 - Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
 
+## Góc tĩnh: đổi tiếng gõ mõ
+Từ khoá: góc tĩnh, gõ mõ, đổi tiếng, tiếng mõ, techno, lofi, handpan, piano, Satie, nhạc nền, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Gõ mõ tịnh khẩu]], nút Đổi tiếng, nút Xong, [[Đóng]] |
+
+Màn Gõ mõ có sáu tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Piano Satie.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Gõ mõ tịnh khẩu]].
+2. Bấm nút Đổi tiếng ở hàng trên cùng.
+3. Chạm vào một tiếng để nghe thử ngay, rồi bấm nút Xong.
+4. Chạm vào màn để gõ. Điện thoại nhớ tiếng đã chọn cho lần sau.
+
+**Lưu ý**
+- Techno nhịp nền, Lofi, Piano Satie có nhạc nền chạy từ lần chạm đầu tiên. Bấm [[Đóng]] hoặc rời app thì tắt.
+- Lần đầu chọn một tiếng, máy cần có mạng để tải về.
+- Muốn về như cũ thì chọn Mõ gỗ.
+
 ## Pâtisserie University: học 3 câu mỗi ca
 Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
 
