@@ -693,6 +693,7 @@ function ghiPhim(m) {
   return { bam: function (key) { var ev = { key: key, preventDefault: function () {} }; nghe.slice().forEach(function (x) { if (x[0] === 'keydown') x[1](ev); }); },
     so: function () { return nghe.filter(function (x) { return x[0] === 'keydown'; }).length; } };
 }
+var CSS_TRANG = require('fs').readFileSync(require('path').join(__dirname, '../../../trang/kiem-banh.html'), 'utf8');
 function hopMo(m) { return m.tai.querySelectorAll('[role]').filter(function (e) { return e.getAttribute('role') === 'dialog'; }); }
 
 ca('#793 nut xoa dong go nham: vung cham 44 x 44, nhan tieng Viet du dau noi ro thao tac', async function () {
@@ -702,9 +703,7 @@ ca('#793 nut xoa dong go nham: vung cham 44 x 44, nhan tieng Viet du dau noi ro 
   dung('co nut xoa', !!n);
   bang('nhan', n.getAttribute('aria-label'), 'Xoá dòng BAWC00056 gõ nhầm');
   bang('title cung chu', n.getAttribute('title'), 'Xoá dòng BAWC00056 gõ nhầm');
-  var st = n.getAttribute('style') || '';
-  dung('rong toi thieu 44', st.indexOf('min-width:44px') >= 0);
-  dung('cao toi thieu 44', st.indexOf('min-height:44px') >= 0);
+  dung('lop kb-xoa rong cao 44 trong CSS', /#kb \.kb-xoa\{width:44px;height:44px/.test(CSS_TRANG));
 });
 
 ca('#793 hop Them banh: nut Dong that co chu, Escape dong va tra tieu diem ve nut Them', async function () {
@@ -718,8 +717,8 @@ ca('#793 hop Them banh: nut Dong that co chu, Escape dong va tra tieu diem ve nu
   bang('hop khai modal', hop[0].getAttribute('aria-modal'), 'true');
   var nut = hop[0].querySelector('[data-dong]');
   dung('nut Dong la button', nut && String(nut.tagName).toUpperCase() === 'BUTTON');
-  dung('nut Dong co chu Dong', nut && String(nut.textContent).indexOf('Đóng') >= 0);
-  dung('nut Dong 44 x 44', (nut.getAttribute('style') || '').indexOf('min-width:44px') >= 0 && (nut.getAttribute('style') || '').indexOf('min-height:44px') >= 0);
+  bang('nut Dong noi ro ten (v1247: dau x nhu tam truot cua app)', nut.getAttribute('aria-label').indexOf('Đóng hộp'), 0);
+  dung('nut Dong 44 x 44', /\.vkb-dau button\{width:44px;height:44px/.test(CSS_TRANG));
   bang('nghe dung mot phim', phim.so(), 1);
   phim.bam('Enter');
   bang('phim khac khong dong', hopMo(m).length, 1);

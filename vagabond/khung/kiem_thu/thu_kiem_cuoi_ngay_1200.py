@@ -274,3 +274,19 @@ def _quyen():
 			dung(ten + ": " + loi, "chưa có quyền" in loi)
 	la("không đọc bảng, không tốn lượt", cham, [])
 	la("cửa ghi hỏi quyền ghi", [x[1] for x in hoi], ["write"] * 3 + ["read"] * 2)
+
+
+@ca("v1247 trang riêng Kiểm bánh, bán thành phẩm bánh ổ theo giao diện mới của app (giám đốc chê 30/12/2026, lần hai trong ngày)")
+def _giao_dien():
+	app = (GOC / "vagabond/public/js/bep/81-ui-b.js").read_text(encoding="utf-8").lower()
+	for ten, goc in (("kiem-banh", "kb"), ("btp", "bt")):
+		h = (GOC / ("vagabond/trang/%s.html" % ten)).read_text(encoding="utf-8")
+		js = (GOC / ("vagabond/trang/%s.js" % ten)).read_text(encoding="utf-8")
+		mau = dict(re.findall(r"--(muc|chu2|chu3|robin|robin-chu|xong|cho|loi):(#[0-9A-Fa-f]{6})", h))
+		la(ten + " đủ bảng màu", len(mau), 8)
+		la(ten + " màu nào cũng là màu của app", [k for k, v in mau.items() if v.lower() not in app], [])
+		la(ten + " hết màu xanh và phông cũ", re.findall(r"(?i)#0d9488|#0f8a7e|#16a34a|#1d4ed8", h + js), [])
+		dung(ten + " đầu màn có nút tròn lùi, tải lại", 'class="%s-back"' % goc in h and 'id="%s-tai"' % goc in h)
+		dung(ten + " dùng phông của app", "/assets/vagabond/fonts/ui/be-vietnam-pro-vietnamese-400-normal.woff2" in h)
+		la(ten + " không dùng hình cảm xúc thay biểu tượng", re.findall("[\U0001F300-\U0001FAFF]", h + js), [])
+		la(ten + " tấm trượt không viết kiểu thẳng trong mã", js.count("cssText"), 0)
