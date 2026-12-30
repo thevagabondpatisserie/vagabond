@@ -541,21 +541,6 @@ def ban_truoc_ghi_so(doc, method=None):
 		xet_ton(doc)
 
 
-def ton_sau_khoa(ma, kho, *luc):
-	"""Khoá Bin rồi trả tồn còn xuất được của (mã, kho): số nhỏ nhất giữa tồn hiện tại, tồn tại `luc` và Bin.
-
-	v1269: lượt phải chờ khoá thì đã có ảnh chụp dữ liệu từ trước đó (REPEATABLE READ), get_stock_balance
-	đọc sổ kho theo ảnh chụp ấy nên vẫn thấy số bánh tờ trước vừa lấy. Chỉ câu đọc có khoá mới thấy số
-	vừa ghi xong, vì vậy phải lấy actual_qty từ chính câu khoá Bin.
-	"""
-	from erpnext.stock.utils import get_stock_balance
-	khoa = frappe.db.sql("select actual_qty from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
-	so = [flt(get_stock_balance(ma, kho))] + [flt(r[0]) for r in khoa or ()]
-	if luc:
-		so.append(flt(get_stock_balance(ma, kho, *luc)))
-	return min(so)
-
-
 def xet_ton(doc):
 	"""Khoá Bin, đếm tồn, chia lô cho tờ đang định trừ kho; chưa đủ thì chuyển sang không trừ kho. Không chặn.
 
@@ -571,13 +556,16 @@ def xet_ton(doc):
 		if dem:
 			_bo_tru_kho(doc, "Đã kiểm kê sau ngày bán: %s." % ", ".join(sorted({m for m, _k in dem})))
 			return
+	from erpnext.stock.utils import get_stock_balance
 	ton = {}
 	for (ma, kho) in sorted(nhom):
+		frappe.db.sql("select name from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
 		# v550: lấy nhỏ hơn giữa tồn lúc bán và tồn hiện tại. Hoá đơn ghi sổ
 		# cuối ngày mang giờ bán sớm; hàng tồn lúc đó có thể đã được xuất
 		# (phiếu bù của tờ trước, phiếu điều chuyển đi) nên trừ theo giờ bán
 		# sẽ làm âm kho về sau và lõi chặn. Thiếu thì để trừ bù lo.
-		ton[(ma, kho)] = ton_sau_khoa(ma, kho, doc.posting_date, doc.posting_time) if kho else 0
+		ton[(ma, kho)] = min(flt(get_stock_balance(ma, kho, doc.posting_date, doc.posting_time)),
+			flt(get_stock_balance(ma, kho))) if kho else 0
 	thieu = thieu_hang(nhom, ton)
 	if thieu:
 		_bo_tru_kho(doc, "Thiếu hàng: " + ly_do_thieu(thieu))

@@ -363,21 +363,12 @@ def _phieu_nhieu(ten_ds):
 
 def _ton(cap, khoa=False):
 	from erpnext.stock.utils import get_stock_balance
-	from vagabond.hach_toan_kho import ton_sau_khoa
-	return {(ma, kho): ton_sau_khoa(ma, kho) if khoa else flt(get_stock_balance(ma, kho))
-		for (ma, kho) in sorted(cap)}
-
-
-O_TRU_BU = ("docstatus", "vgb_chua_tru_kho", "vgb_tru_bu", "vgb_ly_do_chua_tru_kho")
-
-
-def luot_khac_vua_tru(khoa, si):
-	"""Trong lúc chờ khoá hoá đơn đã có lượt khác trừ xong chưa. THUẦN.
-
-	khoa: dòng đọc bằng câu khoá (số mới nhất); si: bản đọc theo ảnh chụp. Lệch nhau thì phiếu bù của
-	lượt kia cũng không thấy được trong lượt này, tính tiếp là trừ kho hai lần.
-	"""
-	return any(str(khoa.get(o) or "") != str(si.get(o) or "") for o in O_TRU_BU)
+	ra = {}
+	for (ma, kho) in sorted(cap):
+		if khoa:
+			frappe.db.sql("select name from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
+		ra[(ma, kho)] = flt(get_stock_balance(ma, kho))
+	return ra
 
 
 def _ghi_hd(si, gia_tri):
@@ -480,11 +471,8 @@ def tru_bu(ten_si, nguon="máy", tay=False, tran=None, vua_lam=None):
 	frappe.db.savepoint(moc)
 	frappe.flags.vgb_dang_tru_bu = True
 	try:
-		khoa = frappe.db.sql("select %s from `tabSales Invoice` where name=%%s for update" % ", ".join(O_TRU_BU),
-			(ten_si,), as_dict=True)
+		frappe.db.sql("select name from `tabSales Invoice` where name=%s for update", (ten_si,))
 		si = frappe.get_doc("Sales Invoice", ten_si)
-		if khoa and luot_khac_vua_tru(khoa[0], si):
-			return {"ok": 1, "bo_qua": "Hoá đơn vừa được trừ kho ở lượt khác. Tải lại để xem."}
 		if si.docstatus != 1 or not cint(si.get("vgb_tru_kho_ban")) or not cint(si.get("vgb_chua_tru_kho")):
 			return {"ok": 1, "bo_qua": "Hoá đơn không còn chờ trừ kho."}
 		bu_cu = si.get("vgb_tru_bu") or ""
