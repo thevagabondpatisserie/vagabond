@@ -224,6 +224,8 @@ bsi1102_sdt_nhan
 bsi1188_dia_chi_vd
 bsi1188_gui_don
 bsi1188_ly_do_4
+bsi1244_chon_banh
+bsi1244_tom_tat
 bsi769_anh_1
 bsi769_anh_2
 bsi769_buoc_1

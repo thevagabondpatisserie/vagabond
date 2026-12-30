@@ -268,5 +268,7 @@ def _phong():
 	for p in ("public/web_vue/banh/banh.css", "trang/banh.html"):
 		s = (GOC / p).read_text()
 		dung(p + " bỏ luật .c-name.vi", ".c-name.vi" not in s)
-	css = (GOC / "public/web_vue/banh/banh.css").read_text()
+	# v1245: thẻ món dùng chung với trang Bánh sỉ nên luật nằm ở khoi-chung.css.
+	css = (GOC / "public/web_vue/banh/khoi-chung.css").read_text()
+	dung("khối chung bỏ luật .c-name.vi", ".c-name.vi" not in css)
 	dung("tên bánh vẫn Vagabond Sans", ".c-name{font-family:'Vagabond Sans'" in css)

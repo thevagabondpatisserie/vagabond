@@ -248,10 +248,11 @@ Từ khoá: bánh sỉ, đặt sỉ, ngày muốn nhận, phường giao, địa
 
 **Trước đây:** quán chọn ngày ở hàng nút riêng, gõ cả địa chỉ vào một ô.
 **Từ nay (v1188):** hàng ngày, ô phường và chân trang dùng chung với trang đặt bánh.
+**Từ nay (v1245):** trên máy tính, trang dàn hết bề ngang như trang đặt bánh. Màn Đặt hàng có bốn mục: A Ngày muốn nhận, B Chọn bánh (thẻ ảnh bốn cột), C Nơi giao, D Tóm tắt đơn. Điện thoại vẫn một cột, mỗi món một dòng.
 
 **Các bước**
 1. Chạm ngày muốn nhận, có 14 ngày từ ngày sớm nhất. Ngày xa hơn thì chọn ở ô Ngày khác.
-2. Bấm dấu cộng để chọn số bánh.
+2. Bấm dấu cộng hoặc gõ số để chọn bánh. Món có giá theo số lượng: đủ số thì mức giá đang áp dụng sáng lên.
 3. Gõ tên phường ở ô [[Phường giao]], chọn phường, rồi gõ số nhà, tên đường ở ô Địa chỉ chi tiết.
 4. Bấm [[Gửi đơn]].
 

@@ -10749,6 +10749,16 @@
     "nhom": "dat_banh",
     "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
   },
+  "bsi1244_chon_banh": {
+    "ten": "Bánh sỉ: Chọn bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Chọn bánh"
+  },
+  "bsi1244_tom_tat": {
+    "ten": "Bánh sỉ: Tóm tắt đơn",
+    "nhom": "banh_si",
+    "mac_dinh": "Tóm tắt đơn"
+  },
   "bsi1188_dia_chi_vd": {
     "ten": "Bánh sỉ: Số nhà, tên đường",
     "nhom": "banh_si",

@@ -2015,13 +2015,13 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await p.route('**/api/method/vagabond.banh_si.*',r=>r.fulfill({json:{message:r.request().url().includes('san_sang')?{otp:1,kenh_ma:{zalo:1,whatsapp:1}}:m}}));
       await p.goto(url+'/web_moi/banh-si'); if(bam) await p.locator(bam).click(); await p.waitForTimeout(400);
       const kq=await p.evaluate(()=>{
-        const S='.si button:not(.si-qty button),.si a:not(.logo-anh):not(.si-logo),.si small,.si em,.si-lbl,.si-note,.si-goi-y,.si-tbl td.n small span,.si-sum span,.si-ly-do span';
+        const S='.si button:not(.si-qty button),.si a:not(.logo-anh):not(.si-logo),.si small,.si em,.si-lbl,.si-note,.si-goi-y,.si-mon .c-name,.si-mon .sz,.si .sec h2,.si-ngay-khac .note p,.si-sum span,.si-ly-do span';
         const la=[...document.querySelectorAll(S)].map(e=>{while(e.children.length&&[...e.childNodes].every(n=>n.nodeType===1||!n.textContent.trim()))e=[...e.children].reverse().find(x=>x.textContent.trim())||e.lastElementChild;return e;}).filter(e=>e&&e.tagName!=='IMG'&&!e.closest('svg'));
         const dong=e=>{const r=document.createRange();r.selectNodeContents(e);return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size;};
-        const ngan=[...document.querySelectorAll('.si-gat button,.si-tbl td.n small span,.si-o-chon span,.si-btn2,.si-dn-dau')].filter(e=>dong(e)>1).map(e=>e.textContent);
+        const ngan=[...document.querySelectorAll('.si-gat button,.si-mon .sz,.si-o-chon span,.si-btn2,.si-dn-dau')].filter(e=>dong(e)>1).map(e=>e.textContent);
         const loi=[];
         for(const e of new Set(la)){const cu=e.innerHTML; e.textContent=(e.textContent+' (đã gồm VAT, áp dụng cho mọi đơn của quý khách trong tháng này)');
-          for(const x of document.querySelectorAll('.si button:not(.rail button),.si a,.si td,.si label,.si-sum')){const r=x.getBoundingClientRect(); if(r.width&&(r.right>innerWidth+1||r.left<-1)){loi.push((e.className||e.tagName)+' > '+(x.className||x.tagName));break;}}
+          for(const x of document.querySelectorAll('.si button:not(.rail button),.si a,.si td,.si label,.si-sum,.si-mon,.si-mon .c-body,.si .sec,.si-ngay-khac .note')){const r=x.getBoundingClientRect(); if(r.width&&(r.right>innerWidth+1||r.left<-1)){loi.push((e.className||e.tagName)+' > '+(x.className||x.tagName));break;}}
           const o=e.closest('button,a')||e; if(o.scrollWidth>o.clientWidth+2&&o.clientWidth)loi.push('chữ tràn '+(o.className||o.tagName));
           e.innerHTML=cu;}
         return {so:la.length,ngan,loi:[...new Set(loi)]};});
@@ -2047,6 +2047,29 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       assert.equal(gui.length,1); const than=decodeURIComponent(gui[0].replace(/\+/g,' '));
       assert.match(than,/2027-01-02/); assert.match(than,giao?/12 Đường Thử, Phường Thử Nghiệm/:/5 Đường Mới/); if(!giao)assert.match(than,/P1/);
       await p.close(); }
+  });
+  await test('F104 v1245 Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: cùng lề, cùng lưới thẻ món, hai cột; điện thoại một cột không tràn; đủ số thì sáng đúng mức giá',async()=>{
+    const mon=['Croissant bơ Échiré','Pain au chocolat','Kouign amann caramel muối biển Guérande','Croissant hạnh nhân','Pain suisse'].map((ten,i)=>({ma:'A'+i,ten,nhom:'',gia:32000,muc:i?[[1,32000]]:[[1,32000],[50,30000],[200,28000]],anh:'',dvt:'Cái'}));
+    const toi={ok:1,ten:'Café Thử',cuoi_ky:0,ky_no:15,hom_nay:'2026-12-29',ngay_som:'2026-12-31',so_ngay:2,giao:null,no:null,lich_su:[],sap_giao:[],mon};
+    const mo=async(rong,m)=>{const c=await browser.newContext({viewport:{width:rong,height:900},timezoneId:'Asia/Ho_Chi_Minh'}),p=await c.newPage();
+      await p.route('**/api/method/vagabond.banh_si.*',r=>r.fulfill({json:{message:r.request().url().includes('san_sang')?{otp:1,kenh_ma:{zalo:1,whatsapp:1}}:m}}));
+      await p.goto(url+'/web_moi/banh-si'); await p.locator(m.ok?'#siDat':'#siDangKy').waitFor(); await p.waitForTimeout(300); return p;};
+    const o=(p,s,i=0)=>p.locator(s).nth(i).evaluate(e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left),p:Math.round(r.right),y:Math.round(r.top),w:Math.round(r.width)};});
+    const tran=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+    const kieu=(p,ds)=>p.evaluate(ds=>ds.map(s=>{const e=document.querySelector(s),c=getComputedStyle(e);return [c.fontFamily,c.fontSize,c.lineHeight,c.color,c.letterSpacing,c.textTransform].join('|');}),ds);
+    for (const rong of [768,1024,1440]) {
+      const c=await browser.newContext({viewport:{width:rong,height:900},timezoneId:'Asia/Ho_Chi_Minh'}),b=await c.newPage(); await b.goto(url+'/web_moi/banh#/dat-truoc'); await b.locator('#grid-cake .card').first().waitFor(); await b.waitForTimeout(500);
+      const luoi=e=>e.evaluate(x=>getComputedStyle(x).gridTemplateColumns), mau=await luoi(b.locator('#grid-cake')), moc=await o(b,'#grid-cake'), chu=await kieu(b,['#order .h1','#order .sec h2','#grid-cake .c-name','#grid-cake .c-price']);
+      const anh=await b.locator('#grid-cake .ph').first().evaluate(e=>getComputedStyle(e).borderRadius);
+      const p=await mo(rong,toi); assert.equal(await luoi(p.locator('.si-luoi')),mau,rong+': số cột và bề ngang thẻ'); const l=await o(p,'.si-luoi'); assert.deepEqual([l.x,l.p],[moc.x,moc.p],rong+': cùng lề');
+      assert.deepEqual(await kieu(p,['#siDat .h1','#siDat .sec h2','.si-luoi .c-name','.si-luoi .c-price']),chu,rong+': cùng kiểu chữ'); assert.equal(await p.locator('.si-luoi .ph').first().evaluate(e=>getComputedStyle(e).borderRadius),anh,'góc ảnh');
+      const t=await o(p,'.si-cot',0),f=await o(p,'.si-cot',1); if(rong>=900){assert.equal(t.y,f.y); assert.ok(f.x>t.p); assert.equal(f.p,moc.p);} else assert.ok(f.y>t.y);
+      assert.ok(await tran(p)); const n=await mo(rong,{ok:0}),mo_dau=await o(n,'#siMoDau'),cua=await o(n,'#siCua'),chan=await o(n,'.ctr-luoi');
+      if(rong>=900){assert.equal(mo_dau.y,cua.y,'thẻ đăng ký cạnh phần giới thiệu'); assert.deepEqual([mo_dau.x,cua.p],[chan.x,chan.p],'thẳng lề chân trang'); assert.ok(Math.abs(mo_dau.w-cua.w)<=1,'hai cột bằng nhau');} else assert.ok(cua.y>mo_dau.y);
+      assert.ok(await tran(n)); await c.close(); await p.context().close(); await n.context().close(); }
+    for (const rong of [320,390]) { const p=await mo(rong,toi); assert.ok(await tran(p),rong+' tràn'); const x=await o(p,'.si-mon',0),y=await o(p,'.si-mon',1); assert.equal(x.x,y.x); assert.ok(y.y>x.y,'mỗi món một dòng');
+      await p.locator('[data-si-sl=A0]').fill('60'); await p.waitForTimeout(100); assert.deepEqual(await p.locator('.si-mon .sz.has').allInnerTexts(),['Từ 50 cái 30.000 đ']); assert.equal(await p.locator('[data-si-tam]').innerText(),'1.800.000 đ');
+      const s=await p.locator('.si-mon').evaluateAll(ds=>ds.flatMap(d=>[...d.querySelectorAll('.si-qty button')].map(e=>e.getBoundingClientRect())).every(r=>r.width>=44&&r.height>=44)); assert.ok(s,'nút 44'); await p.context().close(); }
   });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
