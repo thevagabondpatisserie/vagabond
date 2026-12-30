@@ -337,17 +337,13 @@ def ngay_hd(tu, den, hom_nay):
 	return t, d
 
 
-def tin_hd_cho(khach, mon, gia, san, so_hd, nguoi, dg=None):
-	"""Tin Zalo cho Kế toán: giá hợp đồng chờ duyệt. Nhóm kế toán nhận số tiền. THUẦN.
-
-	`dg` (danh_gia) thêm một dòng đề xuất. Giá vốn, tỉ lệ KHÔNG ra tin nhóm: chỉ xem ở app."""
+def tin_hd_cho(khach, mon, gia, san, so_hd, nguoi):
+	"""Tin Zalo cho Kế toán: giá hợp đồng chờ duyệt. Nhóm kế toán nhận số tiền. THUẦN."""
 	dong = ["GIÁ HỢP ĐỒNG SỈ CHỜ DUYỆT", "Khách: %s" % khach, "Món: %s" % mon,
 		"Giá xin: %s" % vnd(gia), "Mức sàn: %s" % (vnd(san) if san else "món chưa có giá ở bảng mức sàn")]
 	if so_hd:
 		dong.append("Hợp đồng: %s" % so_hd)
 	dong.append("Sales gửi: %s" % nguoi)
-	if dg:
-		dong.append("Hệ thống đề xuất: %s (giá vốn và lý do xem ở app)" % dg["chu"])
 	dong.append("Duyệt hoặc trả lại ở app: Việc cần làm > Giá hợp đồng sỉ.")
 	return "\n".join(dong)
 
@@ -883,10 +879,11 @@ def gui_gia_hd(khach, ma, gia, so_hd="", tu_ngay=None, den_ngay=None, tep=""):
 		_ap_hd(doc, "Không thấp hơn mức sàn, ghi ngay.")
 		frappe.db.commit()
 		return {"ok": 1, "trang_thai": TT_DUYET, "name": doc.name}
-	# v1257: soát giá vốn đọc mọi công thức, mất vài giây. Để việc nền làm rồi mới gửi tin,
-	# Sales bấm gửi không phải chờ và hàng khách không bị khoá lâu. Tin hỏng thì dòng ở Việc
-	# cần làm vẫn còn, vì dòng đó đọc thẳng bảng giá hợp đồng.
-	frappe.enqueue("vagabond.gia_si.bao_hd_cho_nen", queue="short", enqueue_after_commit=True, ma_phieu=doc.name)
+	ten_khach = frappe.db.get_value("Customer", khach, "customer_name") or khach
+	ten_mon = frappe.db.get_value("Item", ma, "item_name") or ma
+	# v1257: tin ghi vào sổ tin NGAY trong giao dịch này, hàng đợi hỏng vẫn được gửi bù. Không
+	# soát giá vốn ở đây (đọc mọi công thức mất vài giây); đề xuất chỉ xem trên màn.
+	_bao_hd_cho(tin_hd_cho(ten_khach, ten_mon, g, san, so_hd, _ten(frappe.session.user)), doc.name)
 	frappe.db.commit()
 	return {"ok": 1, "trang_thai": TT_CHO, "name": doc.name}
 
@@ -909,15 +906,18 @@ def _gia_quan_khac(ds_mon, hn):
 	gom = {}
 	for r in bs._dong_gia(None, ds_mon):
 		gom.setdefault(r.customer, []).append(r)
+	ngung = bs.cap_ngung(ds_mon)
 	ra = {}
 	for kh, rows in gom.items():
 		for ma, r in bs.chon_gia(rows, hn).items():
+			if (kh, ma) in ngung:
+				continue  # quán đã Ngừng bán món: dòng giá còn giữ để Bán lại, không phải giá đang trả
 			ra.setdefault(ma, {})[kh] = so_nguyen(r.price_list_rate)
 	return ra
 
 
 def _danh_gia_phieu(rows):
-	"""{tên phiếu: danh_gia} cho các phiếu giá hợp đồng. MỘT nguồn cho màn và tin Zalo."""
+	"""{tên phiếu: danh_gia} cho các phiếu giá hợp đồng. MỘT nguồn."""
 	from vagabond import gia_von_tam, thue_ban_ra
 
 	if not rows:
@@ -959,27 +959,6 @@ def danh_gia_cho():
 	rows = frappe.get_all(DT_HD, filters={"trang_thai": TT_CHO}, fields=["name", "khach", "mon", "gia", "tu_ngay", "den_ngay"],
 		limit_page_length=0)
 	return {"dong": _danh_gia_phieu(rows), "nguong": _nguong_von()}
-
-
-def bao_hd_cho_nen(ma_phieu):
-	"""Việc nền: soát giá vốn rồi báo Kế toán. Phiếu đã xử hay đã huỷ thì thôi. Soát hỏng
-	thì tin vẫn đi, chỉ thiếu dòng đề xuất."""
-	r = frappe.db.get_value(DT_HD, ma_phieu, ["name", "khach", "mon", "gia", "gia_san", "so_hd", "tu_ngay", "den_ngay",
-		"trang_thai", "nguoi_gui"], as_dict=True)
-	if not r or r.trang_thai != TT_CHO:
-		return
-	try:
-		dg = _danh_gia_phieu([r]).get(r.name)
-	except Exception as e:
-		from vagabond.loi_csdl import chet_giao_dich
-
-		if chet_giao_dich(e):
-			raise
-		frappe.log_error(frappe.get_traceback(), "gia_si: soát giá vốn giá hợp đồng")
-		dg = None
-	ten_khach = frappe.db.get_value("Customer", r.khach, "customer_name") or r.khach
-	ten_mon = frappe.db.get_value("Item", r.mon, "item_name") or r.mon
-	_bao_hd_cho(tin_hd_cho(ten_khach, ten_mon, r.gia, so_nguyen(r.gia_san) or None, r.so_hd, _ten(r.nguoi_gui), dg), r.name)
 
 
 def _ap_hd(doc, ghi_chu=""):

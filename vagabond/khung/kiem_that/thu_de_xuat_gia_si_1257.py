@@ -1,7 +1,8 @@
 """v1257 đề xuất giá hợp đồng sỉ: ca tích hợp trên ERPNext thật.
 
 Ca tự dựng nguyên liệu, món, công thức, khách; Cài đặt đi sang tên giả (cai_dat_rieng_cho_tep)
-nên ô Cài đặt thật không bị sửa. Chỉ đọc phiếu của ca. Savepoint của nen.py, không commit.
+nên ô Cài đặt thật không bị sửa. Hai cửa đọc rộng (mọi phiếu chờ, mọi công thức) bị _chi_cua_ca
+thu về đúng bản ghi của ca, và mọi dòng đọc được đều phải thuộc ca. Chỉ đọc phiếu của ca. Savepoint của nen.py, không commit.
 """
 from unittest.mock import patch
 
@@ -16,6 +17,26 @@ from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import vao_nhom_nl
 from vagabond.khung.kiem_that.thu_dieu_chinh_cong_thuc_1086 import _bom
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 
+
+def _chi_cua_ca(mon, phieu, doc):
+	"""Thu các lệnh đọc rộng về bản ghi của ca; `doc` nhận tên mọi bản ghi đã đọc."""
+	goc = frappe.get_all
+
+	def get_all(dt, *a, **k):
+		loc = k.get("filters")
+		if dt == "BOM" and isinstance(loc, dict) and "item" not in loc and "name" not in loc:
+			k["filters"] = dict(loc, item=["in", mon])
+		elif dt == gs.DT_HD and isinstance(loc, dict) and "khach" not in loc and "name" not in loc:
+			k["filters"] = dict(loc, name=["in", phieu])
+		ra = goc(dt, *a, **k)
+		if dt == "BOM":
+			doc["mon"].update(r.item for r in ra if isinstance(r, dict) and r.get("item"))
+		elif dt == gs.DT_HD:
+			doc["phieu"].update(r.name for r in ra if isinstance(r, dict) and r.get("name"))
+		elif dt == "Item Price":
+			doc["mon"].update(r.item_code for r in ra if isinstance(r, dict) and r.get("item_code"))
+		return ra
+	return patch.object(frappe, "get_all", get_all)
 
 
 @ca("v1257 bench: giá hợp đồng chờ duyệt đối chiếu đúng giá vốn cộng từ công thức thật, đã bỏ thuế; công thức thiếu giá không ra số; Sales bị chặn; chỉ đọc")
@@ -40,7 +61,11 @@ def _():
 		truoc = frappe.db.get_value(gs.DT_HD, a["name"], ["trang_thai", "gia", "modified"])
 		gia_truoc = frappe.db.count("Item Price", {"customer": kh})
 		rows = frappe.get_all(gs.DT_HD, filters={"name": ["in", [a["name"], b["name"]]]}, fields=["name", "khach", "mon", "gia", "tu_ngay", "den_ngay"])
-		dg = gs._danh_gia_phieu(rows)
+		doc = {"mon": set(), "phieu": set()}
+		with _chi_cua_ca([nl, trong, banh, thieu], [a["name"], b["name"]], doc):
+			dg = gs._danh_gia_phieu(rows)
+			la("cửa màn trả đúng hai phiếu của ca", set(gs.danh_gia_cho()["dong"]), {a["name"], b["name"]})
+		dung("không đọc công thức, giá, phiếu ngoài ca", doc["mon"] and doc["mon"] <= {nl, trong, banh, thieu} and doc["phieu"] == {a["name"], b["name"]})
 		d = dg[a["name"]]
 		la("giá vốn, trước thuế 10%, tỉ lệ, còn lại", (d["gia_von"], d["thue"], d["gia_net"], d["ty_le"], d["lai"]), (10000, 10, 40000, 25.0, 30000))
 		la("nên duyệt", d["muc"], gs.DX_DUYET)
@@ -50,7 +75,6 @@ def _():
 		dung("nêu đúng nguyên liệu thiếu giá", "thiếu giá" in d["ly_do"])
 		la("chỉ đọc: phiếu giữ nguyên", frappe.db.get_value(gs.DT_HD, a["name"], ["trang_thai", "gia", "modified"]), truoc)
 		la("chỉ đọc: không ghi giá", frappe.db.count("Item Price", {"customer": kh}), gia_truoc)
-		dung("cửa trả đủ hai phiếu", {a["name"], b["name"]} <= set(gs.danh_gia_cho()["dong"]))
 		bi_chan = False
 		with patch.object(gs, "_vai", lambda: {"Sales User", "Sales Manager"}):
 			try:

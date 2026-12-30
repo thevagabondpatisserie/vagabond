@@ -2962,9 +2962,9 @@ Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì p
 **Các bước**
 1. Mở Kế toán > Công nợ > Giá hợp đồng sỉ (hoặc dòng Giá hợp đồng sỉ chờ duyệt ở Việc cần làm).
 2. Mỗi thẻ ghi quán, món, giá xin, mức sàn và số chênh.
-3. Đọc khung Hệ thống đề xuất: giá vốn, phần còn lại sau thuế, giá bán lẻ, giá quán khác đang trả.
+3. Đọc khung Hệ thống đề xuất. Bấm Xem chi tiết so giá để xem phần còn lại, giá bán lẻ, giá quán khác.
 4. Đồng ý: bấm nút Duyệt giá, xác nhận. Quán trả giá này từ ngày áp dụng.
-5. Không đồng ý: bấm [[Trả lại]]. Câu lý do có thể đã soạn sẵn mức giá nên thương lượng, sửa lại rồi gửi.
+5. Không đồng ý: bấm [[Trả lại]]. Câu lý do có thể đã soạn sẵn, sửa lại rồi gửi.
 
 | Đề xuất | Nghĩa là |
 |---|---|

@@ -1021,6 +1021,12 @@ def mon_ngung(khach):
 	return set(frappe.get_all(DT_NGUNG, filters={"khach": khach, "dang_ngung": 1}, pluck="mon", limit_page_length=0))
 
 
+def cap_ngung(ds_mon):
+	"""{(khách, mã)} đang ngừng bán, của mọi quán cho vài món. Cùng bảng với mon_ngung."""
+	return {(r.khach, r.mon) for r in frappe.get_all(DT_NGUNG, filters={"mon": ["in", list(ds_mon) or ["__"]], "dang_ngung": 1},
+		fields=["khach", "mon"], limit_page_length=0)}
+
+
 def chan_neu_ngung(khach, ma):
 	"""Chặn gửi giá hợp đồng cho món đang ngừng bán: phải Bán lại trước."""
 	if ma in mon_ngung(khach):

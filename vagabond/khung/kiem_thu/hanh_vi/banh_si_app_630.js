@@ -564,6 +564,8 @@ async function moGia() {
     await m.g.scrGiaHdCho(); await tick(); await tick();
     var o = q(m.khung, '[data-ghddg="GHD-1"]');
     dung('có đề xuất', chu(o).indexOf('Cần xem') >= 0 && chu(o).indexOf('Giá vốn') >= 0 && chu(o).indexOf('40,5%') >= 0);
+    dung('phần dài thu gọn, nằm dưới nút Duyệt (điều 17)', chu(o).indexOf('Từ 31.500') < 0 && q(m.khung, '[data-ghdct="GHD-1"]').innerHTML.indexOf('<details') === 0 &&
+      chu(q(m.khung, '[data-ghdct="GHD-1"]')).indexOf('Từ 31.500') >= 0 && m.khung.innerHTML.indexOf('data-ghdct') > m.khung.innerHTML.indexOf('data-ghdok'));
     bam(q(m.khung, '[data-ghdtra="GHD-1"]')); await tick();
     dung('lý do điền sẵn', q(sheet(m), 'textarea').innerHTML.indexOf('thương lượng lại từ 31.500') >= 0);
     LOI['vagabond.gia_si.danh_gia_cho'] = 'Máy chủ bận';

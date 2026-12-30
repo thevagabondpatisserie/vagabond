@@ -2,8 +2,8 @@
 """v1257: hệ thống soát giá vốn rồi đề xuất cho giá hợp đồng sỉ chờ duyệt.
 
 Chốt: giá xin đã gồm VAT nên phải bỏ thuế trước khi so; công thức thiếu giá thì
-KHÔNG ra số non; chưa đặt mức thì không bao giờ nói Nên duyệt; câu gửi Sales và
-tin nhóm không lộ giá vốn; Sales không gọi được; tin vẫn đi khi soát hỏng.
+KHÔNG ra số non; chưa đặt mức thì không bao giờ nói Nên duyệt; câu gửi Sales
+không lộ giá vốn; Sales không gọi được; món quán khác đã ngừng bán không tính.
 Số trong ca là số giả.
 """
 
@@ -78,15 +78,6 @@ def _ly_do_tra():
 		la("để trống", gs.ly_do_tra(d and dict(d, gia=33000)), "")
 
 
-@ca("v1257 tin nhóm Kế toán: thêm một dòng đề xuất, không có giá vốn, tỉ lệ; không có đề xuất thì tin như cũ")
-def _tin():
-	d = gs.danh_gia(33000, 10, 15000, "", 35)
-	t = gs.tin_hd_cho("Quán Mẫu", "Bánh Mẫu", 33000, None, "", "Sales Mẫu", d)
-	dung("có đề xuất", "Hệ thống đề xuất: Cần xem" in t)
-	dung("không lộ", gs.vnd(15000) not in t and "%" not in t)
-	dung("không dg", "đề xuất" not in gs.tin_hd_cho("Quán Mẫu", "Bánh Mẫu", 33000, None, "", "Sales Mẫu"))
-
-
 def _phieu(**kw):
 	return Doi(dict({"name": "GHD-T1", "khach": "K1", "mon": "M1", "gia": 33000, "gia_san": 0, "so_hd": "", "tu_ngay": "2026-12-20",
 		"den_ngay": None, "trang_thai": gs.TT_CHO, "nguoi_gui": "a@b.c"}, **kw))
@@ -120,24 +111,16 @@ def _quyen():
 				la(v, gs.danh_gia_cho(), {"dong": {}, "nguong": None})
 
 
-@ca("v1257 việc nền báo Kế toán: soát giá vốn hỏng thì tin vẫn đi, thiếu dòng đề xuất; phiếu đã xử thì không gửi")
-def _nen():
-	bao, r = [], [_phieu()]
+@ca("v1257 giá quán khác: quán đã Ngừng bán món thì không tính, dù dòng giá còn hiệu lực; hết hạn cũng không tính")
+def _quan_khac():
+	from vagabond import banh_si as bs
 
-	def hong(rows):
-		raise ValueError("hỏng")
-	with mock.patch.object(_fr.db, "get_value", lambda dt, *a, **k: r[0] if dt == gs.DT_HD else "Tên Mẫu"), \
-			mock.patch.object(gs, "_bao_hd_cho", lambda nd, n: bao.append((n, nd))), mock.patch.object(gs, "_ten", lambda u: "Sales Mẫu"), \
-			mock.patch.object(_fr, "log_error", lambda *a, **k: None), mock.patch.object(_fr, "get_traceback", lambda *a, **k: "", create=True):
-		with mock.patch.object(gs, "_danh_gia_phieu", hong):
-			gs.bao_hd_cho_nen("GHD-T1")
-		la("một tin", [n for n, _ in bao], ["GHD-T1"])
-		dung("không có dòng đề xuất", "đề xuất" not in bao[0][1])
-		with mock.patch.object(gs, "_danh_gia_phieu", lambda rows: {"GHD-T1": gs.danh_gia(33000, 10, 9000, "", 35)}):
-			gs.bao_hd_cho_nen("GHD-T1")
-		dung("có dòng đề xuất", "Nên duyệt" in bao[1][1])
-		r[0] = _phieu(trang_thai=gs.TT_DUYET)
-		gs.bao_hd_cho_nen("GHD-T1")
-		r[0] = None
-		gs.bao_hd_cho_nen("GHD-T1")
-	la("không gửi thêm", len(bao), 2)
+	def dong(kh, ma, gia, den=None):
+		return Doi({"name": kh + ma, "item_code": ma, "customer": kh, "price_list_rate": gia, "valid_from": "2026-12-01", "valid_upto": den, "modified": "2026-12-01"})
+
+	def get_all(dt, **k):
+		if dt == bs.DT_NGUNG:
+			return [Doi({"khach": "K2", "mon": "M1"})]
+		return [dong("K1", "M1", 30000), dong("K2", "M1", 20000), dong("K2", "M2", 25000), dong("K3", "M1", 10000, "2026-12-10")]
+	with mock.patch.object(_fr, "get_all", get_all):
+		la("chỉ quán đang bán", gs._gia_quan_khac(["M1", "M2"], date(2026, 12, 20)), {"M1": {"K1": 30000}, "M2": {"K2": 25000}})
