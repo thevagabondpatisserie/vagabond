@@ -68,6 +68,7 @@ def _ghep():
 def _ghi():
 	kb = K.day_du(_kb())
 	dung("cảnh lạ", "vừa được đổi" in K.ghi_vao(kb, "xong", "khong-co", 1))
+	dung("góc của cảnh lạ", "vừa được đổi" in K.ghi_vao(kb, "goc", "khong-co", "x"))
 	dung("việc lạ", K.ghi_vao(kb, "hinh", "a1", "x"))
 	K.ghi_vao(kb, "xong", "a1", "1"); K.ghi_vao(kb, "xong", "a1", "0")
 	la("bỏ dấu được", kb["canh"][0]["xong"], 0)
