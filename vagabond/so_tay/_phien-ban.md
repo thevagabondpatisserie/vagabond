@@ -12,11 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1246
+## v1247
 - Đếm một món bánh trên bảng Kiểm bánh
 - Đếm bánh cuối ngày ở quầy và tủ Sales
 Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó để gõ số, không sổ ra cả danh sách. Có nút Đếm tiếp sang món chưa đếm kế tiếp. | Đếm một món bánh trên bảng Kiểm bánh
-Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong; bấm đổi ngày, đổi quầy hay nút khác ngay sau khi gõ thì số vẫn vào đúng chỗ. | Đếm bánh cuối ngày ở quầy và tủ Sales
 Việc Sales / Quầy: Đếm lẻ một món thì bấm ô Kiểm tay của món đó. Đếm cả tủ thì bấm Đếm bánh như cũ. | Đếm một món bánh trên bảng Kiểm bánh
 
 ## v1242

@@ -768,6 +768,8 @@ var KB_LOC = (function () {
 	}
 
 	function ganSuKien() {
+		/* Safari iPhone chạm ô khác, chip ngày, bộ lọc mà ô đang gõ chưa mất con trỏ: lưu ô đó trước đã. */
+		document.addEventListener("click", function (ev) { var i = document.getElementById("kb-inp"); if (i && ev.target !== i && ev.target.id !== "kb-ok") luuO(); }, true);
 		document.getElementById("kb-chips").addEventListener("click", function (ev) {
 			var c = ev.target.closest("[data-ngay]"); if (!c) return;
 			chonNgay(c.getAttribute("data-ngay"));
@@ -795,8 +797,6 @@ var KB_LOC = (function () {
 			if (rfEl) { moRefill(rfEl.getAttribute("data-refill")); return; }
 			if (!oEl) return;
 			if (DL && DL.tinh_trang === "Da chot") { bao("Ngày này đã chốt sổ, không sửa nữa", true); return; }
-			/* Safari iPhone chạm sang ô khác mà ô cũ chưa mất con trỏ: lưu ô cũ trước đã. */
-			if (DANG_SUA !== null && DANG_SUA !== oEl.getAttribute("data-id")) luuO();
 			DANG_SUA = oEl.getAttribute("data-id");
 			ve();
 			var inp = document.getElementById("kb-inp");
@@ -2018,6 +2018,8 @@ window.MON_SAN = (function () {
 	/* ------------------------------------------------------ su kien */
 
 	function ganSuKien() {
+		/* Safari iPhone chạm ô khác, chip ngày, tab khác mà ô đang gõ chưa mất con trỏ: lưu đúng ngày, đúng quầy trước đã. */
+		document.addEventListener("click", function (ev) { var i = document.getElementById("kk-inp"); if (i && ev.target !== i) luu(); }, true);
 		document.getElementById("kb-tabs").addEventListener("click", function (ev) {
 			var n = ev.target.closest("button[data-diem]");
 			if (n) chonTab(n.getAttribute("data-diem"));
@@ -2047,7 +2049,6 @@ window.MON_SAN = (function () {
 			if (!n || !DL || !DL.sua_duoc) return;
 			if (n.getAttribute("data-truong") === "kiem_tay") { moDem(n.getAttribute("data-ma")); return; }
 			var moi = { ma: n.getAttribute("data-ma"), truong: n.getAttribute("data-truong") };
-			if (DANG_SUA && khoaO(DANG_SUA) !== khoaO(moi)) luu();
 			DANG_SUA = moi;
 			ve();
 		});
@@ -2475,6 +2476,13 @@ window.DEM_BANH = (function () {
 		if (n) n.className = "db-mon dang";
 		if (n && n.scrollIntoView) n.scrollIntoView({ block: "center" });
 	}
+	/* Safari iPhone bấm nút mà ô vừa gõ chưa mất con trỏ: lưu ô đó trước khi nút làm việc của nó. */
+	function chotO() {
+		var i = document.activeElement, n = i && i.hasAttribute && i.hasAttribute("data-o") && i.closest("[data-mon]"), ma = n && n.getAttribute("data-mon");
+		if (!ma) return;
+		if (i.blur) i.blur();
+		if (DL && GO[ma] && !DANG[ma]) roiO(i);
+	}
 	function gan() {
 		["pointerdown", "focusin"].forEach(function (t) {
 			LOP.addEventListener(t, function (e) { var m = e.target.closest && e.target.closest("[data-mon]"); if (m) NEO = m.getAttribute("data-mon"); });
@@ -2500,9 +2508,11 @@ window.DEM_BANH = (function () {
 		});
 		el("db-anh").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; if (f) chup(f); });
 		LOP.addEventListener("click", function (e) {
-			if (e.target === LOP) return dong();
+			if (e.target === LOP) { chotO(); return dong(); }
 			var n = e.target.closest ? e.target.closest("button") : null;
 			if (!n || n.disabled || !DL && !n.hasAttribute("data-dong")) return;
+			var m = n.closest("[data-mon]"), x = m && mon(m.getAttribute("data-mon"));
+			chotO();
 			if (n.hasAttribute("data-dong")) return dong();
 			if (n.id === "db-in") return inPhieu();
 			if (n.id === "db-chup") return el("db-anh").click();
@@ -2520,7 +2530,6 @@ window.DEM_BANH = (function () {
 				if (window.confirm("Ghi 0 cho " + ds.length + " món chưa đếm? Chỉ bấm khi đã nhìn tủ và các món này không còn cái nào.")) luuMon(ds, 1);
 				return;
 			}
-			var m = n.closest("[data-mon]"), x = m && mon(m.getAttribute("data-mon"));
 			if (!x || !x.ket) return;
 			if (n.hasAttribute("data-cho")) return xemCho(m, x);
 			if (n.hasAttribute("data-chotmua")) {

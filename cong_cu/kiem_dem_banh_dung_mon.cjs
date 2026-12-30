@@ -1,4 +1,4 @@
-/* v1246 (cửa hàng báo 30/12/2026): bấm đếm một món ở Kiểm bánh thì sổ ra danh sách món khác, phải tìm lại.
+/* v1247 (cửa hàng báo 30/12/2026): bấm đếm một món ở Kiểm bánh thì sổ ra danh sách món khác, phải tìm lại.
    Đo trên Chromium thật vì DOM giả không có vị trí cuộn, không mất con trỏ khi ô bị thay.
    Chuỗi bấm bằng chuột, bàn phím thật. Dữ liệu giả, chặn mọi mạng ngoài. NODE_PATH trỏ tới Playwright.
    VGB_JS=<tệp kiem-banh.js khác>, VGB_BTP=<tệp btp.js khác> để chạy trên mã cũ; VGB_ANH=<thư mục> để chụp màn. */
@@ -30,9 +30,10 @@ async function mo(trinh, rong) {
     if (u.includes('/api/')) {
       if (ten === 'diem_ds') m = [{ma: 'D1', ten: 'Quầy Thử'}];
       else if (u.includes('kiem_kho.luu_o') || ten === 'luu_btp') {
-        st.ghi.push([b.ma_hang, b.truong || 'so_btp', String(b.gia_tri === undefined ? b.so_btp : b.gia_tri)]);
+        st.noi = b.diem + ' ' + b.ngay; st.ghi.push([b.ma_hang, b.truong || 'so_btp', String(b.gia_tri === undefined ? b.so_btp : b.gia_tri)]);
         if (ten === 'luu_btp') { st.btp.find(x => x.ma_hang === b.ma_hang).so_btp = b.so_btp; await nghi(st.tre); m = {dong: st.btp, cap_nhat_luc: ''}; }
       } else if (u.includes('kiem_kho.bang')) {
+        st.ngayBang = b.ngay; st.ngayMo = st.ngayMo || b.ngay;
         await nghi(st.tre);
         m = {tinh_trang: 'Dang ban', sua_duoc: 1, ngay: '2026-12-30', do_uong: [], dong: dong.map(x => ({ma_hang: x.ma, ten_banh: x.ten, hinh: '', theo_doi: 1,
           ton_dau: 3, nhap: [2, 0, 0], tong_nhap: 2, da_ban: 1, hong: 0, dieu_chinh: 0, co_the_ban: 4, da_kiem: x.ket ? 1 : 0, kiem_tay: x.ket ? x.ket.dem : 0, lech: x.ket ? x.ket.lech : 0}))};
@@ -121,6 +122,13 @@ const o = (ma, t) => `#kk-luoi [data-ma="${ma}"][data-truong="${t}"]`, trongO = 
       await p.locator(o(A, 'hong')).click(); await p.keyboard.type('2');
       await p.evaluate(c => document.querySelector(c).click(), o(B, 'hong')); await nghi(50); await p.keyboard.type('3'); await p.keyboard.press('Enter'); await nghi(100);
       la('iPhone chạm sang ô khác khi ô cũ còn con trỏ: số nào vào ô đó', st.ghi, [[A, 'hong', '2'], [B, 'hong', '3']]);
+      const cham = c => p.evaluate(c => document.querySelector(c).click(), c);
+      await nghi(200); st.ghi = [];
+      await p.locator(o(A, 'hong')).click(); await p.keyboard.type('4'); await cham('#kk-chips [data-ngay]:not(.on)'); await nghi(100);
+      la('đổi ngày khi ô còn con trỏ: số vào đúng ngày cũ', [st.ghi, st.noi], [[[A, 'hong', '4']], 'D1 ' + st.ngayMo]);
+      st.ghi = [];
+      await p.locator(o(A, 'hong')).click(); await p.keyboard.type('5'); const ng = st.ngayBang; await cham('#kb-tabs [data-diem=""]'); await nghi(100);
+      la('sang tab Sales khi ô còn con trỏ: số vào đúng quầy cũ', [st.ghi, st.noi], [[[A, 'hong', '5']], 'D1 ' + ng]);
       la('Kiểm bánh không lỗi mã', st.loi, []);
 
       await p.goto('http://kb.test/btp'); await p.waitForSelector('.bt-o.sua'); st.tre = 300; st.ghi = [];
@@ -129,6 +137,9 @@ const o = (ma, t) => `#kk-luoi [data-ma="${ma}"][data-truong="${t}"]`, trongO = 
       la('BTP: ô trước lưu xong không xoá số đang gõ', await p.evaluate(() => document.getElementById('bt-inp')?.value), '8');
       await p.keyboard.press('Enter'); await nghi(400);
       la('BTP: hai mã ghi đúng hai số', st.ghi, [['THU00001', 'so_btp', '6'], ['THU00002', 'so_btp', '8']]);
+      st.tre = 0; st.ghi = [];
+      await p.locator(bt('THU00001')).click(); await p.keyboard.type('9'); await p.evaluate(c => document.querySelector(c).click(), bt('THU00002')); await nghi(100);
+      la('BTP: chạm ô khác khi ô cũ còn con trỏ', st.ghi, [['THU00001', 'so_btp', '9']]);
       la('BTP không lỗi mã', st.loi, []);
       await p.close();
     }

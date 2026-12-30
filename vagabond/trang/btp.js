@@ -216,11 +216,11 @@
 
 
 	function boot() {
+		/* Safari iPhone chạm ô khác, nút khác mà ô đang gõ chưa mất con trỏ: lưu ô đó trước đã. */
+		document.addEventListener("click", function (ev) { var i = document.getElementById("bt-inp"); if (i && ev.target !== i) luuO(); }, true);
 		document.getElementById("bt-luoi").addEventListener("click", function (ev) {
 			var o = ev.target.closest(".bt-o.sua");
 			if (!o) return;
-			/* Safari iPhone chạm sang ô khác mà ô cũ chưa mất con trỏ: lưu ô cũ trước đã. */
-			if (DANG_SUA !== null) luuO();
 			DANG_SUA = o.getAttribute("data-id");
 			ve();
 			var inp = document.getElementById("bt-inp");
