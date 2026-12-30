@@ -56,7 +56,9 @@ def ghi_ob(tho, ngay_nghi, tu):
 	if not ngay_nghi or cu == ngay_nghi:
 		return None
 	if cu:
-		m = dict({k: v for k, v in m.items() if k < tu}, **{tu: n})
+		# Ghim số cũ từ tháng đầu trước khi thay ob: tháng chưa có mốc nào thì so_ngay đọc theo ob (Codex #1287).
+		m = dict({TU_THANG: 2 if cu == HAI_NGAY else 1}, **{k: v for k, v in m.items() if k < tu})
+		m[tu] = n
 	elif not m and n == 2:
 		m = {TU_THANG: 2}
 	return json.dumps(dict(m, ob=ngay_nghi), sort_keys=True, ensure_ascii=False)

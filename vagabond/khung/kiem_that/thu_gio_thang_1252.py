@@ -109,6 +109,13 @@ def _onboard_de_xuat_lai():
 		la("đề xuất đổi ngày nghỉ, chưa duyệt: chưa đổi", can(), hai)
 		r = ob.duyet(ma, r["ban_luu"])
 		la("duyệt đổi ngày nghỉ: tháng này một ngày, tháng trước vẫn hai", (can(), nt.so_ngay(nt.cua([nv])[nv], truoc)), (mot, 2))
+		# Chiều ngược lại, hồ sơ mới chỉ ghi nhớ nghỉ một ngày: duyệt sang hai ngày thì tháng trước vẫn một.
+		frappe.db.set_value(hs_m.DT, ho, "nghi_tuan", "")
+		r = ob.luu(uv, _du(bp, ngay_nghi=nt.HAI_NGAY), r["ban_luu"], 1)
+		r = ob.duyet(ma, r["ban_luu"])
+		la("một sang hai ngày: tháng này hai, tháng trước vẫn một", (can(), nt.so_ngay(nt.cua([nv])[nv], truoc)), (hai, 1))
+		r = ob.luu(uv, _du(bp, ngay_nghi="Nghỉ chủ nhật"), r["ban_luu"], 1)
+		r = ob.duyet(ma, r["ban_luu"])
 		with patch.object(cc, "la_ke_toan_gd", lambda *a: True):
 			nt.luu(nv, 2, th)
 		r = ob.luu(uv, _du(bp, ngay_nghi="Nghỉ chủ nhật", chuc_danh="Nhân viên thử ba"), r["ban_luu"], 1)

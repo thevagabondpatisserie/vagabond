@@ -102,6 +102,16 @@ def _nho_onboard():
 	la("đổi sang một ngày từ tháng 4", ngay_(b1, "2027-03", "2027-04"), [2, 1])
 	tay = nt.ghi_ob('{"2027-02": 1}', nt.HAI_NGAY, "2027-03")
 	la("đã khai tay: chỉ ghi nhớ", (ngay_(tay, "2027-02", "2027-05"), nt.da_nho(tay)), ([1, 1], nt.HAI_NGAY))
+	ths = ["2027-%02d" % i for i in range(1, 8)]
+	hong = []
+	for cu in ("Nghỉ chủ nhật", "Nghỉ xoay ca", nt.HAI_NGAY):
+		for moi in ("Nghỉ chủ nhật", "Nghỉ xoay ca", nt.HAI_NGAY):
+			for tay in ("", '{"2027-01": 1}', '{"2027-03": 1}', '{"2027-03": 2}', '{"2027-06": 2}'):
+				t0 = nt.ghi_ob(tay, cu, "2027-02")
+				t1 = nt.ghi_ob(t0, moi, "2027-04") or t0
+				if ngay_(t1, *ths[:3]) != ngay_(t0, *ths[:3]) or cu != moi and ngay_(t1, "2027-04", "2027-07") != [2 if moi == nt.HAI_NGAY else 1] * 2:
+					hong.append((cu, moi, tay))
+	la("duyệt lại từ tháng 4, mọi cặp ngày nghỉ và số khai tay: tháng 1 tới 3 giữ nguyên, từ tháng 4 theo phiếu mới", hong, [])
 	la("phiếu không có ngày nghỉ", nt.ghi_ob("", "", "2027-03"), None)
 	mot = nt.ghi_ob("", "Nghỉ xoay ca", "2027-03")
 	la("một ngày: không tính là đã khai nên vẫn gợi ý được", (nt.moc(mot), ngay_(mot, "2027-05")), ({}, [1]))
