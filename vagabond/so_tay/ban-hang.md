@@ -433,6 +433,7 @@ Chỉ cho đơn ĐÃ ghi sổ. [[Hoàn tiền]]: khách trả bánh, doanh thu b
 
 **Lưu ý**
 - Đơn đã xuất hoá đơn điện tử: tờ đó không tự sửa, liên hệ kế toán trưởng.
+- Hàng khách trả vào kho hàng huỷ, không về kho bán.
 - Hoàn bao nhiêu phần trăm: việc này do giám đốc quyết.
 
 ## Chuyển lại tiền dư khi khách trả OnePay ở đơn cũ
