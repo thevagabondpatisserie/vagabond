@@ -45,7 +45,7 @@ def _cua(kho, nhan=None, can=None, sai_nh=(), chiem=(), het_so_du=(), lech=(), s
 
 	def doc_sao_ke(dt, filters=None, **kw):
 		la("đọc đúng bảng", dt, "Bank Transaction")
-		mac = {"deposit": 100000, "withdrawal": 0, "description": "QR TCVAAAAA", "reference_number": "FT0"}
+		mac = {"description": "QR TCVAAAAA", "reference_number": "FT0"}
 		return [D(mac | (sao_ke or {}).get(t, {})) for t in filters["name"][1]]
 
 	def lay(dt, ten):
@@ -132,7 +132,7 @@ def _cua_che():
 	la("bill màn đã nói chưa về tiền thì không ghi thêm lỗi", (keo, vet.loi), ([], []))
 
 
-@ca("Codex #1256 vòng 2: khoản chuyển ghi hai mã thì máy không tự chuyển bill, trừ khi đã gắn tay số ngân hàng hay còn đủ tiền rõ")
+@ca("Codex #1256 vòng 2: khoản chuyển ghi hai mã thì máy không tự chuyển bill, kể cả khi phần rõ đã đủ, trừ khi đã gắn tay số ngân hàng")
 def _hai_ma():
 	hai = {"description": "QR TCVAAAAA TCVCCCCC", "reference_number": "FT 9A"}
 	don = {"description": "QR TCVAAAAA VGB2612E0001"}
@@ -143,9 +143,8 @@ def _hai_ma():
 		("đã gắn tay số ngân hàng", "FT9A", ["G1"], {"G1": hai}, True),
 		("gắn tay số của khoản khác", "FT9B", ["G1"], {"G1": hai}, False),
 		("chưa có mã, số ngân hàng trống", "", ["G1"], {"G1": hai | {"reference_number": ""}}, False),
-		("phần rõ còn thiếu", "TCVAAAAA", ["G1", "G2"], {"G1": {"deposit": 40000}, "G2": hai | {"deposit": 60000}}, False),
-		("phần rõ đã đủ", "TCVAAAAA", ["G1", "G2"], {"G2": hai}, True),
-		("phần rõ bị hoàn ra", "TCVAAAAA", ["G1"], {"G1": {"withdrawal": 5000}}, False),
+		("có thêm khoản hai mã bên cạnh khoản rõ (vòng 3)", "TCVAAAAA", ["G1", "G2"], {"G2": hai}, False),
+		("hai khoản đều rõ", "TCVAAAAA", ["G1", "G2"], {}, True),
 	):
 		keo, vet = _soat([_bill("HAI", pt="Chuyển khoản", vgb_ma_tham_chieu=ma)], {"HAI": (100000, gd)}, sao_ke=sao_ke)
 		la(nhan, keo, ["HAI"] if mong else [])

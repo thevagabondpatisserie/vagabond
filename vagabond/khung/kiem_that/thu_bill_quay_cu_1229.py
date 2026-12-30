@@ -132,6 +132,9 @@ def _hai_ma():
 	la("cửa ghi sổ vẫn thấy đủ tiền", (flt(ban_hang._sepay_cho_bill(a).get("nhan")), ban_hang._sepay_cho_bill(a).get("gd")), (flt(a.grand_total), [gd]))
 	la("không chuyển bill nào", _chay([a, b]), (None, []))
 	la("ngày giữ nguyên", {str(frappe.db.get_value("Sales Invoice", d.name, "posting_date")) for d in (a, b)}, {str(QUA)})
+	_sao_ke(ba, ref + "R", a.grand_total, "QR " + ma_a)
+	la("thêm khoản riêng đủ tiền mà khoản hai mã còn đó: vẫn để người đối chiếu, không gạch dòng nào", (_chay([a, b]),
+		{frappe.db.get_value("Sales Invoice", d.name, "vgb_gd_sepay") or "" for d in (a, b)}), ((None, []), {""}))
 	dung("tin tối nói rõ", "nhiều mã" in ban_hang._loi_ghi_so_gan_nhat([a.name]).get(a.name, ""))
 	frappe.db.set_value("Sales Invoice", a.name, "vgb_ma_tham_chieu", ref)
 	la("đã đối chiếu, gắn số ngân hàng thì chuyển đúng bill đó", _chay([a, b])[0]["keo"], [a.name])

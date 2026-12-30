@@ -4476,11 +4476,11 @@ def _hoi_cua_ghi_so(ten):
 		tra_truoc_khach.can_tru_khi_ghi_so(si)
 		gd = chiem_sao_ke.tach_gd(si.get("vgb_gd_sepay"))
 		if gd and pt_ck.la_ck(si.vgb_pt_thanh_toan):
-			# Cửa ghi sổ nhận cả khoản ghi hai mã vì thu ngân được chốt tay; máy tự làm thì chỉ tính tiền rõ.
-			dong = [{"mo_ta": d.description, "tien": flt(d.deposit) - flt(d.withdrawal), "so_tc": d.reference_number}
-				for d in frappe.get_all("Bank Transaction", filters={"name": ["in", gd]},
-					fields=["description", "deposit", "withdrawal", "reference_number"], limit_page_length=0)]
-			if chiem_sao_ke.tien_ro_da_nhan(dong, si.vgb_ma_tham_chieu) < _can_ck(si) - 1:
+			# Thu ngân được chốt tay bill có khoản ghi hai mã nên cửa ghi sổ nhận. Máy tự làm thì đứng yên khi dính BẤT KỲ
+			# khoản nào chưa rõ, kể cả phần rõ đã đủ: lúc ghi sổ cửa gạch mọi dòng cho bill này, bill kia mất phần.
+			dong = [(d.description, d.reference_number) for d in frappe.get_all("Bank Transaction", filters={"name": ["in", gd]},
+				fields=["description", "reference_number"], limit_page_length=0)]
+			if chiem_sao_ke.co_dong_chua_ro(dong, si.vgb_ma_tham_chieu):
 				return "Khách ghi nhiều mã trong một lần chuyển nên chưa rõ tiền của bill nào. Đối chiếu rồi ghi sổ tay bill này.", []
 		return "", gd
 	except Exception:
