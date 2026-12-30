@@ -20,6 +20,10 @@ Sửa: Khách sỉ trả công nợ thì đơn đang chờ chuyển khoản tự
 Mới: Đơn sỉ nằm chung màn Đơn hàng, thẻ liệt kê đủ món, chốt ngày, phân công, xuất hoá đơn ngay trong đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Việc Sales / Quầy: Quán quen trả cuối kỳ mà đơn còn ghi Chờ chuyển khoản thì mở đơn, bấm Khách này trả công nợ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 
+## v1248
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: phần giới thiệu và thẻ đăng ký nằm cạnh nhau, món xếp thẻ ảnh bốn cột, tài khoản chia hai cột. Điện thoại vẫn một cột. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
 - Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
