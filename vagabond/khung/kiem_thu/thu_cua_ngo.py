@@ -227,6 +227,7 @@ CUA_NGO = {
 	# v956 Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc (tim_khach_si._kiem).
 	"tim_khach_si.py": ["cai_dat", "chi_tiet", "danh_sach", "lien_he", "sua", "tao"],
 	"chu_len_hinh.py": ["goi_y"],
+	"kich_ban_video.py": ["goi_y", "ghi_quay", "gui_goc"],
 	"y_tuong_marketing.py": ["bo", "danh_sach", "luu", "viet_bai"],
 	"bai_dang.py": ["cai_dat", "da_dang", "doi_moc", "dong_bo_goc", "duyet", "gio_trong", "gui_duyet", "huy", "lich", "luu", "nhap_tep", "soan_ai",
 		"tao", "them_anh", "thu_lai", "tra_ve", "xem", "xoa_anh",

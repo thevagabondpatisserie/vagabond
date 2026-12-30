@@ -6049,7 +6049,7 @@ async function tcDungHtml(can) {
   if (tcCoBatKy(["KHMKT","BRIEF","TIMSI"])) {
     html += '<div class="sec">Kế hoạch, thiết kế</div><div class="card">' +
       (tcCoBatKy(["KHMKT"]) ? card('🗓️', 'Kế hoạch marketing', 'Lịch các dịp, việc lùi ngày từ Ngày chính, ai làm, hạn nào, ngân sách', 0, 'KHMKT') : '') +
-      (tcCoBatKy(["BRIEF"]) ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, xem đang tới đâu, góp ý trên ảnh và duyệt', 0, 'BRIEF') : '') +
+      (tcCoBatKy(["BRIEF"]) ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, người quay video, xem đang tới đâu, góp ý và duyệt', 0, 'BRIEF') : '') +
       (tcCoBatKy(["TIMSI"]) ? card('📞', 'Tìm khách sỉ', 'Quán đang chào bánh: ai phụ trách, đã nói gì, hôm nay gọi lại quán nào', 0, 'TIMSI') : '') + '</div>';
   }
   /* Anh Viet 14/08/2026: doi ten nut 'Hop dong event, catering' thanh
@@ -33148,7 +33148,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1260';
+var APPVER = '1265';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -101724,7 +101724,7 @@ var BRF_MAU = { 'Chờ nhận': 'n', 'Đang làm': 'w', 'Chờ duyệt': 'w', 'C
 var BRF_LOAI = [
   { k: 'Mạng xã hội', ic: '📱', giai: 'Ảnh bài đăng, story, banner. Marketing duyệt là xong.' },
   { k: 'Bao bì', ic: '📦', giai: 'Hộp, túi, tem. Marketing, giám đốc duyệt mẫu; Thu mua duyệt giá in.' },
-  { k: 'Video', ic: '▶️', giai: 'Reels, TikTok, video ngang. Nộp bằng link, giám đốc duyệt cuối.' },
+  { k: 'Video', ic: '▶️', giai: 'Reels, TikTok, video ngang. Người quay nhận link tham khảo, nhạc và từng cảnh cần quay.' },
   { k: 'In ấn', ic: '🖨️', giai: 'Menu, poster, standee, thiệp. Marketing duyệt mẫu; Thu mua duyệt giá in.' }
 ];
 var BRF_O = ['ten', 'muc_dich', 'chu_bat_buoc', 'luu_y', 'dai', 'rong', 'cao', 'co_khac', 'chat_lieu', 'thoi_luong', 'don_khach'];
@@ -101783,7 +101783,7 @@ function brfSoMo(d) { return (d.gop_y || []).filter(function (g) { return !+g.su
 /* Bước đang đứng cho thanh tiến độ. Đã sang đặt in thì hiện các bước in. THUẦN. */
 function brfBuoc(d) {
   if (d.dat_in) return { ds: [{ ten: 'Thiết kế' }, { ten: 'Báo giá', loi: d.dat_in.tt === 'Chờ báo giá' && !!d.dat_in.ly_do }, { ten: 'Duyệt giá' }, { ten: 'Đặt in' }], o: DIN_BUOC[d.dat_in.tt] || 0 };
-  var ds = [{ ten: 'Nhận việc' }, { ten: 'Thiết kế', loi: d.trang_thai === 'Cần sửa' }, { ten: 'Marketing duyệt' }];
+  var ds = [{ ten: 'Nhận việc' }, { ten: d.loai === 'Video' ? 'Quay, dựng' : 'Thiết kế', loi: d.trang_thai === 'Cần sửa' }, { ten: 'Marketing duyệt' }];
   if (d.can_gd) ds.push({ ten: 'Giám đốc duyệt' });
   var o = { 'Chờ nhận': 0, 'Đang làm': 1, 'Cần sửa': 1, 'Chờ duyệt': 2, 'Chờ giám đốc': 3, 'Đã duyệt': ds.length }[d.trang_thai];
   return { ds: ds, o: o == null ? 0 : o };
@@ -101800,7 +101800,7 @@ function brfThieu(f, homNay) {
   if (f.loai === 'In ấn' && !co(f.co_khac)) ra.push('Khổ cần in');
   if (f.loai === 'In ấn' && !f.dung_cho) ra.push('In cho ai');
   if (f.co_file && brfLoaiIn(f.loai) && !(f.tep || []).length) ra.push('File in');
-  if (!co(f.chu_bat_buoc)) ra.push('Chữ bắt buộc có');
+  if (f.loai !== 'Video' && !co(f.chu_bat_buoc)) ra.push('Chữ bắt buộc có');
   if (!f.han) ra.push('Cần xong trước');
   else if (f.han < homNay && f.han !== f.han_cu) ra.push('Cần xong trước (ngày đã qua)');
   if (!f.nguoi_lam) ra.push('Giao cho');
@@ -101867,7 +101867,7 @@ function brfDong(r) {
     '<div class="brf-c" style="gap:6px;margin-top:6px">' +
     '<span class="st brf-tt ' + ((r.in_tt ? DIN_MAU[r.in_tt] : BRF_MAU[r.trang_thai]) || 'n') + '">' + h(r.in_tt || r.trang_thai) + '</span>' +
     (r.qua_han ? '<span class="st brf-tt r">Quá hạn ' + r.qua_han + ' ngày</span>' : '') + '</div>' +
-    '<div class="brf-p">' + h([r.loai, r.vong ? 'bản ' + r.vong : '', han].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="brf-p">' + h([r.loai, r.kenh, r.vong ? 'bản ' + r.vong : '', han].filter(Boolean).join(' · ')) + '</div>' +
     '<div class="brf-p" style="margin-top:0">' + h((r.giu ? 'Đang ở: ' + r.giu + ' · ' : '') + (r.ten_lam || '') + ' làm') + '</div></div></div>';
 }
 async function scrBrief() {
@@ -101889,12 +101889,14 @@ async function scrBrief() {
       : (coLoc ? 'Không có brief khớp bộ lọc. Bấm Mọi trạng thái, Mọi loại, Mọi ngày hoặc xoá ô tìm.' : 'Không còn brief nào đang mở. Bấm Mọi trạng thái để xem brief đã xong.')) + '</div></div>') +
     (kq.trang > 1 || kq.con_nua ? '<div class="brf-f" style="margin-top:10px"><button class="btn gh" id="brfTruoc"' + (kq.trang > 1 ? '' : ' disabled') + '>Trang trước</button>' +
       '<button class="btn gh" id="brfSau"' + (kq.con_nua ? '' : ' disabled') + '>Trang sau</button></div>' : '');
-  var b = frame(tieu, html, kq.soan ? { footer: '<button class="btn" id="brfMoi" style="margin:0">＋ Brief mới</button>' } : null);
+  var b = frame(tieu, html, kq.soan ? { footer: kq.soan_video ? '<div class="brf-f"><button class="btn gh" id="brfMoiVideo">Quay video</button><button class="btn" id="brfMoi">＋ Brief mới</button></div>'
+    : '<button class="btn" id="brfMoi" style="margin:0">＋ Brief mới</button>' } : null);
   b.onclick = function (e) {
     var t = e.target.closest('[data-brf]');
     if (t) { var ma = t.getAttribute('data-brf'); go(function () { return scrBrfXem(ma); }); }
   };
   brfNut(b, 'brfMoi', function () { brfMoi(); });
+  brfNut(b, 'brfMoiVideo', function () { brfMoi({ loai: 'Video' }); });
   brfNut(b, 'brfTruoc', function () { BRF.trang = Math.max(1, kq.trang - 1); scrBrief(); });
   brfNut(b, 'brfSau', function () { BRF.trang = kq.trang + 1; scrBrief(); });
   dsCongCuNoi(b, cc, function (k, v) {
@@ -101950,17 +101952,18 @@ function brfTepNho(ds, thuoc) {
 /* ---------------- form giao việc, sửa yêu cầu ---------------- */
 function brfTrang() {
   return { name: '', ban_luu: 0, khoa: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), loai: 'Mạng xã hội', ten: '', muc_dich: '', chu_bat_buoc: '', luu_y: '',
-    co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', dung_cho: '', don_khach: '', co_file: 0, chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [], tu_viec: '' };
+    co: [], dai: '', rong: '', cao: '', co_khac: '', nha_in: '', dung_cho: '', don_khach: '', co_file: 0, chat_lieu: '', thoi_luong: '', han: '', han_cu: '', nguoi_lam: '', tep: [], tu_viec: '', kenh: '', kich_ban: kbvForm(null) };
 }
 /* san: ô điền sẵn khi viết brief từ một việc của Kế hoạch marketing (v954). */
 function brfMoi(san) { BRF.f = Object.assign(brfTrang(), san || {}); go(function () { return scrBrfSoan(''); }); }
 /* Ô của form lấy từ brief máy chủ trả về. THUẦN. */
-var BRF_GHEP = ['loai', 'han', 'nguoi_lam', 'nha_in', 'dung_cho', 'co'].concat(BRF_O);
+var BRF_GHEP = ['loai', 'han', 'nguoi_lam', 'nha_in', 'dung_cho', 'co', 'kenh', 'kich_ban'].concat(BRF_O);
 function brfTu(d) {
   var f = {};
   BRF_GHEP.forEach(function (k) { f[k] = d[k] || ''; });
   ['dai', 'rong', 'cao', 'thoi_luong'].forEach(function (k) { f[k] = d[k] ? String(d[k]).replace('.', ',') : ''; });
   f.co = String(d.co || '').split(',').filter(Boolean);
+  f.kich_ban = kbvForm(d.kich_ban);
   return f;
 }
 function brfSua(d) {
@@ -101970,9 +101973,10 @@ function brfSua(d) {
 /* Người khác vừa đổi brief trong lúc mình đang sửa (Codex #932): ô mình chưa đụng lấy bản mới,
    ô mình đã gõ giữ nguyên, trả về tên các ô cả hai cùng đổi để người dùng đối chiếu. THUẦN. */
 function brfGhep(f, d) {
-  var moi = brfTu(d), goc = f.goc || {}, chung = [], bang = function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); };
+  var moi = brfTu(d), goc = f.goc || {}, chung = [], chuoi = function (x) { return x == null ? '' : typeof x === 'object' && !Array.isArray(x) ? JSON.stringify(x) : String(x); },
+    bang = function (a, b) { return chuoi(a) === chuoi(b); };
   var ten = { loai: 'Cần làm gì', han: 'Cần xong trước', nguoi_lam: 'Giao cho', nha_in: 'Nhà in', co: 'Khổ', ten: 'Tên việc', muc_dich: 'Để làm gì', chu_bat_buoc: 'Chữ bắt buộc có',
-    luu_y: 'Lưu ý', dai: 'Dài', rong: 'Rộng', cao: 'Cao', co_khac: 'Khổ cần in', chat_lieu: 'Chất liệu', thoi_luong: 'Thời lượng', dung_cho: 'In cho ai', don_khach: 'Đơn của khách' };
+    luu_y: 'Lưu ý', dai: 'Dài', rong: 'Rộng', cao: 'Cao', co_khac: 'Khổ cần in', chat_lieu: 'Chất liệu', thoi_luong: 'Thời lượng', dung_cho: 'In cho ai', don_khach: 'Đơn của khách', kenh: 'Kênh đăng', kich_ban: 'Kịch bản quay' };
   BRF_GHEP.forEach(function (k) {
     if (bang(f[k], goc[k])) f[k] = moi[k];
     else if (!bang(moi[k], goc[k]) && !bang(moi[k], f[k])) chung.push(ten[k]);
@@ -101983,6 +101987,7 @@ function brfGhep(f, d) {
 function brfDoc() {
   var f = BRF.f; if (!f) return;
   BRF_O.forEach(function (k) { var o = document.getElementById('brf' + k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, '')); if (o) f[k] = o.value; });
+  kbvDoc(f);
 }
 function brfO(k, nhan, phu, goiY, dong, so) {
   var id = 'brf' + k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ''), v = h(BRF.f[k] || '');
@@ -101996,22 +102001,25 @@ function brfOChon(id, chu, goiY, phu) {
 }
 function scrBrfSoan(ma) {
   ma = ma || '';
-  var tieu = ma ? 'Sửa yêu cầu' : 'Brief mới', con = vgbManNay(scrBrfSoan);
+  var con = vgbManNay(scrBrfSoan);
   brfCss();
   if (brfKhoiPhuc) { BRF.f = Object.assign(brfTrang(), brfKhoiPhuc); brfKhoiPhuc = null; }
   if (!BRF.f || (BRF.f.name || '') !== ma) {
     if (ma) return go(function () { return scrBrfXem(ma); }, true);
     BRF.f = brfTrang();
   }
+  var laVideo = BRF.f.loai === 'Video', tieu = ma ? 'Sửa yêu cầu' : laVideo ? 'Brief quay video' : 'Brief mới';
   if (!BRF.cai) {
     brfTai(tieu, 'Đang đọc danh mục...');
     return brfCai().then(function () { if (con()) scrBrfSoan(ma); }, function (e) { if (con()) brfLoi(tieu, e, function () { scrBrfSoan(ma); }); });
   }
   var f = BRF.f, c = BRF.cai, nguoi = c.nguoi || [], loaiDuoc = BRF_LOAI.filter(function (x) { return !c.loai_tao || c.loai_tao.indexOf(x.k) >= 0; });
   if (!ma && loaiDuoc.length && !loaiDuoc.some(function (x) { return x.k === f.loai; })) f.loai = loaiDuoc[0].k;
+  if (laVideo && !ma && !f.san_video) { f.san_video = 1; f.kenh = f.kenh || 'The Vagabond'; if (!f.co.length) f.co = ['v916']; if (!f.thoi_luong) f.thoi_luong = '30'; }
   if (!f.nguoi_lam && !ma) {
-    /* Người vừa giao gần nhất; chưa giao ai thì người có chức danh Designer. */
-    var gan = nguoi.filter(function (x) { return x.user === c.nguoi_gan; })[0] || nguoi.filter(function (x) { return /design|thiết kế/i.test(x.chuc_danh || ''); })[0];
+    /* Người vừa giao gần nhất (video nhớ riêng); chưa giao ai thì người có chức danh Designer, hoặc quay, dựng video. */
+    var vua = laVideo ? c.nguoi_gan_video : c.nguoi_gan, nghe = laVideo ? /video|quay|dựng|editor|film|media/i : /design|thiết kế/i;
+    var gan = nguoi.filter(function (x) { return x.user === vua; })[0] || nguoi.filter(function (x) { return nghe.test(x.chuc_danh || ''); })[0];
     if (gan) f.nguoi_lam = gan.user;
   }
   var lam = nguoi.filter(function (x) { return x.user === f.nguoi_lam; })[0], hn = today();
@@ -102020,14 +102028,15 @@ function scrBrfSoan(ma) {
   var html = '<div class="card" style="padding:14px">' +
     '<div class="brf-n">Cần làm gì</div><div class="brf-c">' + loaiDuoc.map(function (x) { return chip('data-brfloai="' + h(x.k) + '"', x.ic + ' ' + h(x.k), f.loai === x.k); }).join('') + '</div>' +
     '<div class="brf-g">' + h((BRF_LOAI.filter(function (x) { return x.k === f.loai; })[0] || {}).giai || '') + '</div>' +
-    brfO('ten', 'Tên việc', '', f.loai === 'Bao bì' ? 'Ví dụ: Hộp bánh Tết 6 món' : 'Ví dụ: Bài Facebook khúc cây Giáng sinh') +
-    brfO('muc_dich', 'Để làm gì, cho ai xem', '', 'Ví dụ: nhắc khách đặt bánh Giáng sinh trước 24/12', 2);
+    (laVideo ? '<div class="brf-n">Quay cho kênh nào</div><div class="brf-c">' + ((c.video || {}).kenh || []).map(function (x) { return chip('data-kbvkenh="' + h(x) + '"', h(x), f.kenh === x); }).join('') + '</div>' : '') +
+    brfO('ten', 'Tên việc', '', f.loai === 'Bao bì' ? 'Ví dụ: Hộp bánh Tết 6 món' : laVideo ? 'Ví dụ: Reel cắt khúc cây sô cô la' : 'Ví dụ: Bài Facebook khúc cây Giáng sinh') +
+    brfO('muc_dich', 'Để làm gì, cho ai xem', '', laVideo ? 'Ví dụ: người xem thấy lớp bánh giòn, muốn ghé tiệm cuối tuần' : 'Ví dụ: nhắc khách đặt bánh Giáng sinh trước 24/12', 2);
   if (kho.length) {
     html += '<div class="brf-n">' + (f.loai === 'Video' ? 'Khổ video' : 'Đăng ở đâu') + ' <span>(chọn được nhiều, khổ tự điền)</span></div><div class="brf-c">' +
       kho.map(function (x) { return chip('data-brfco="' + x.k + '"', h(x.ten), f.co.indexOf(x.k) >= 0); }).join('') + '</div>' +
       kho.filter(function (x) { return f.co.indexOf(x.k) >= 0; }).map(function (x) { return '<div class="brf-g">' + h(x.ten + ': ' + x.co + ', ' + x.dang) + '</div>'; }).join('');
   }
-  if (f.loai === 'Video') html += brfO('thoi_luong', 'Thời lượng', '(giây, để trống nếu tuỳ designer)', 'Ví dụ: 30', 0, 1);
+  if (laVideo) html += brfO('thoi_luong', 'Thời lượng', '(giây, để trống nếu tuỳ người quay)', 'Ví dụ: 30', 0, 1) + '</div>' + kbvSoanVe(f, c) + '<div class="card" style="padding:14px">';
   if (f.loai === 'Bao bì') {
     html += '<div class="brf-n">Kích thước hộp <span>(cm)</span></div><div style="display:flex;flex-direction:row;gap:8px">' + [['dai', 'Dài'], ['rong', 'Rộng'], ['cao', 'Cao']].map(function (x) {
       return '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">' + x[1] + '<input class="nt" id="brf' + x[0].charAt(0).toUpperCase() + x[0].slice(1) + '" data-oso="1" inputmode="decimal" value="' + h(f[x[0]] || '') + '" style="margin:4px 0 0;min-height:48px;width:100%;box-sizing:border-box"></label>';
@@ -102043,8 +102052,8 @@ function scrBrfSoan(ma) {
     html += '<div class="brf-n">Nhà in <span>(nếu đã biết)</span></div>' + brfOChon('brfNhaIn', ni ? ni.ten : '', 'Chọn nhà cung cấp') +
       brfO('chat_lieu', 'Chất liệu, số lượng in', '(nếu đã biết)', 'Ví dụ: giấy ivory 300, 1.000 hộp');
   }
-  html += brfO('chu_bat_buoc', 'Chữ bắt buộc có', '(chép đúng từng chữ)', f.loai === 'Bao bì' ? 'Ví dụ: thành phần, hạn dùng, nơi sản xuất' : 'Ví dụ: Nhận đặt tới hết 23/12. Không có chữ thì ghi Không có chữ', 3) + brfGoiYVe(f) +
-    brfO('luu_y', 'Lưu ý', '(nếu có)', 'Màu, phong cách, điều cần tránh', 2) +
+  html += brfO('chu_bat_buoc', 'Chữ bắt buộc có', laVideo ? '(nếu có, chép đúng từng chữ)' : '(chép đúng từng chữ)', f.loai === 'Bao bì' ? 'Ví dụ: thành phần, hạn dùng, nơi sản xuất' : 'Ví dụ: Nhận đặt tới hết 23/12. Không có chữ thì ghi Không có chữ', 3) + brfGoiYVe(f) +
+    brfO('luu_y', 'Lưu ý', '(nếu có)', laVideo ? 'Không khí, ánh sáng, điều cần tránh' : 'Màu, phong cách, điều cần tránh', 2) +
     (brfLoaiIn(f.loai) && !ma ? '<div class="brf-n">File in</div><div class="brf-c">' + chip('data-brfcofile="0"', 'Cần thiết kế', !f.co_file) + chip('data-brfcofile="1"', 'Đã có file in', !!f.co_file) + '</div>' +
       (f.co_file ? '<div class="brf-g">Bỏ qua bước thiết kế: đính kèm file in bên dưới, gửi là vào thẳng bước duyệt mẫu.</div>' : '') : '') +
     '<div class="brf-n">' + (f.co_file && brfLoaiIn(f.loai) && !ma ? 'File in đính kèm' : 'Ảnh mẫu, ảnh món') + (ma ? ' <span>(thêm vào ảnh đã có)</span>' : '') + '</div><div class="brf-c" style="gap:14px 12px;align-items:center">' + brfTepNho(f.tep, 'data-brfbo') +
@@ -102054,12 +102063,13 @@ function scrBrfSoan(ma) {
       var n = brfCong(hn, x[0]); return chip('data-brfhan="' + n + '"', x[1], f.han === n);
     }).join('') + chip('data-brfhan=""', 'Chọn ngày', !!f.han && [2, 4, 7].map(function (n) { return brfCong(hn, n); }).indexOf(f.han) < 0) + '</div>' +
     '<div class="brf-g">' + (f.han ? 'Hạn: <b>' + brfNgay(f.han) + '</b>.' : 'Chưa chọn ngày.') + (brfLoaiIn(f.loai) ? ' Ngày này chưa tính thời gian nhà in làm.' : '') + '</div>' +
-    '<div class="brf-n">Giao cho</div>' + brfOChon('brfNguoi', lam ? lam.ten : '', 'Chọn người làm', lam ? [lam.chuc_danh, lam.bo_phan].filter(Boolean).join(' · ') : 'Người được chọn nhận tin Zalo và thấy ở Việc cần làm') + '</div>';
-  var b = frame(tieu, html, { footer: '<button class="btn" id="brfGui" style="margin:0">' + (ma ? 'Lưu và báo Designer' : f.co_file && brfLoaiIn(f.loai) ? 'Gửi duyệt file in' : 'Gửi Designer') + '</button>' });
+    '<div class="brf-n">Giao cho</div>' + brfOChon('brfNguoi', lam ? lam.ten : '', 'Chọn người làm', lam ? [lam.chuc_danh, lam.bo_phan].filter(Boolean).join(' · ') : 'Người được chọn nhận thông báo app và thấy ở Việc cần làm') + '</div>';
+  var b = frame(tieu, html, { footer: '<button class="btn" id="brfGui" style="margin:0">' + (ma ? (laVideo ? 'Lưu và báo người quay' : 'Lưu và báo Designer') : laVideo ? 'Gửi người quay' : f.co_file && brfLoaiIn(f.loai) ? 'Gửi duyệt file in' : 'Gửi Designer') + '</button>' });
   var veLai = function () { brfDoc(); scrBrfSoan(ma); };
   b.onclick = function (e) {
     var t;
-    if ((t = e.target.closest('[data-brfloai]'))) { brfDoc(); f.loai = t.getAttribute('data-brfloai'); f.co = []; return scrBrfSoan(ma); }
+    if ((t = e.target.closest('[data-brfloai]'))) { brfDoc(); f.loai = t.getAttribute('data-brfloai'); f.co = []; f.san_video = 0; if (!f.nguoi_chon && !ma) f.nguoi_lam = ''; return scrBrfSoan(ma); }
+    if (laVideo && kbvBam(e, f, ma)) return;
     if ((t = e.target.closest('[data-brfco]'))) {
       var k = t.getAttribute('data-brfco'), i = f.co.indexOf(k);
       if (i < 0) f.co.push(k); else f.co.splice(i, 1);
@@ -102082,7 +102092,7 @@ function scrBrfSoan(ma) {
   brfNut(b, 'brfThemTep', function () { brfDoc(); brfChonTep(f.tep, function () { if (BRF.f === f && con()) veLai(); }); });
   brfNut(b, 'brfNguoi', function () {
     brfDoc();
-    sheet('Giao cho', nguoi.map(function (x) { return { value: x.user, label: x.ten, phu: [x.chuc_danh, x.bo_phan].filter(Boolean).join(' · ') }; }), f.nguoi_lam, function (it) { f.nguoi_lam = it.value; veLai(); }, 'tim');
+    sheet('Giao cho', nguoi.map(function (x) { return { value: x.user, label: x.ten, phu: [x.chuc_danh, x.bo_phan].filter(Boolean).join(' · ') }; }), f.nguoi_lam, function (it) { f.nguoi_lam = it.value; f.nguoi_chon = 1; veLai(); }, 'tim');
   });
   brfNut(b, 'brfNhaIn', function () {
     brfDoc();
@@ -102135,7 +102145,7 @@ async function brfGui() {
   var f = BRF.f, thieu = brfThieu(f, today()), top = S.stack[S.stack.length - 1];
   if (thieu.length) return toast('Còn thiếu: ' + thieu.join(', ') + '.', 5000);
   if (BRF.dangGui) return;
-  var gui = { loai: f.loai, co: f.co, han: f.han, nha_in: f.nha_in, dung_cho: f.dung_cho }, tep = JSON.stringify(f.tep.map(function (t) { return t.ma; })), d;
+  var gui = { loai: f.loai, co: f.co, han: f.han, nha_in: f.nha_in, dung_cho: f.dung_cho, kenh: f.kenh, kich_ban: f.kich_ban }, tep = JSON.stringify(f.tep.map(function (t) { return t.ma; })), d;
   BRF_O.forEach(function (k) { gui[k] = f[k]; });
   /* Cờ đang gửi nằm ngoài form: form được tự lưu nháp, cờ lọt vào nháp thì mở lại không gửi được (Codex #932). */
   BRF.dangGui = 1;
@@ -102156,8 +102166,8 @@ async function brfGui() {
   }
   BRF.f = null;
   var ma = d.name;
-  if (BRF.cai && !f.name) BRF.cai.nguoi_gan = f.nguoi_lam;
-  toast(d.viec_da_co ? 'Việc này đã có brief do ' + d.ten_giao + ' gửi nên không gửi thêm.' : f.name ? 'Đã lưu, designer nhận tin những ô vừa đổi.' : d.trang_thai === 'Chờ duyệt' ? 'Đã gửi, file in chờ duyệt.' : 'Đã gửi ' + d.ten_lam + '.', d.viec_da_co ? 5000 : undefined);
+  if (BRF.cai && !f.name) BRF.cai[f.loai === 'Video' ? 'nguoi_gan_video' : 'nguoi_gan'] = f.nguoi_lam;
+  toast(d.viec_da_co ? 'Việc này đã có brief do ' + d.ten_giao + ' gửi nên không gửi thêm.' : f.name ? 'Đã lưu, ' + (f.loai === 'Video' ? 'người quay' : 'designer') + ' nhận tin những ô vừa đổi.' : d.trang_thai === 'Chờ duyệt' ? 'Đã gửi, file in chờ duyệt.' : 'Đã gửi ' + d.ten_lam + '.', d.viec_da_co ? 5000 : undefined);
   if (roi) return;
   if (f.name) return back();
   go(function () { return scrBrfXem(ma); }, true);
@@ -102189,11 +102199,11 @@ function brfHtmlBan(d, v) {
       (ghim[t.ma] || []).map(function (g) {
         return '<button type="button" class="brf-gh" data-brfghim="' + h(g.ma) + '" aria-label="Góp ý ' + g.so + '" style="left:' + (+g.x || 0) + '%;top:' + (+g.y || 0) + '%"><span class="brf-s' + (+g.sua_vong ? ' ok' : '') + '">' + g.so + '</span></button>';
       }).join('') + '</div>' + brfDongTep(t);
-  }).join('') + (choGhim ? '<div class="brf-g">' + (tep.some(function (t) { return t.anh; }) ? 'Chạm vào ảnh để góp ý đúng chỗ đó.' : 'Bản này không phải ảnh: bấm Góp ý chung để ghi chỗ cần sửa.') + '</div>' : '');
+  }).join('') + (choGhim ? '<div class="brf-g">' + (tep.some(function (t) { return t.anh; }) ? 'Chạm vào ảnh để góp ý đúng chỗ đó.' : d.loai === 'Video' ? 'Bấm Góp ý chung, ghi phút giây trước rồi tới chỗ cần sửa. Ví dụ: 0:12 cắt nhanh hơn.' : 'Bản này không phải ảnh: bấm Góp ý chung để ghi chỗ cần sửa.') + '</div>' : '');
 }
 function brfHtmlBrief(d) {
   var dong = function (t, v) { return v ? '<div style="display:flex;flex-direction:row;gap:12px;padding:9px 0;border-top:1px solid #eef0f4"><div style="font-size:13px;color:#5a6070;flex:0 0 96px">' + t + '</div><div style="font-size:15px;line-height:1.5;flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere">' + h(v) + '</div></div>' : ''; };
-  return dong('Loại', d.loai) + dong('Khổ', d.kho_chu) + dong('Đăng ở', d.dang_o) + dong('Chữ bắt buộc có', d.chu_bat_buoc) + dong('Để làm gì', d.muc_dich) + dong('Lưu ý', d.luu_y) +
+  return (d.loai === 'Video' ? kbvXemVe(d) + '<div class="brf-n">Yêu cầu chung</div>' : '') + dong('Loại', d.loai) + dong('Kênh', d.kenh) + dong('Khổ', d.kho_chu) + dong('Đăng ở', d.dang_o) + dong('Chữ bắt buộc có', d.chu_bat_buoc) + dong('Để làm gì', d.muc_dich) + dong('Lưu ý', d.luu_y) +
     dong('Nhà in', d.ten_nha_in) + dong('Chất liệu', d.chat_lieu) + dong('In cho ai', [d.dung_cho, d.don_khach].filter(Boolean).join(': ')) + dong('Người giao', d.ten_giao) + dong('Người làm', d.ten_lam) +
     (brfTepCua(d, 0).length ? '<div class="brf-n">Ảnh mẫu</div>' + brfTepCua(d, 0).map(function (t) { return (t.anh ? '<div class="brf-a"><img src="' + h(t.url) + '" alt="' + h(t.ten) + '"></div>' : '') + brfDongTep(t); }).join('') : '');
 }
@@ -102201,7 +102211,7 @@ function brfVe(d) {
   BRF.d = d;
   var q = d.quyen, lam = d.nguoi_lam === S.user, vong = +d.vong || 0, chip = function (tt, chu, chon) { return posChipNut(tt, chu, chon, false, '#0d9488'); };
   /* Mở ra thấy ngay thứ cần xem: có bản thì bản mới nhất, chưa có bản thì đọc brief. */
-  var xem = BRF.xem == null ? (vong ? vong : 'brief') : BRF.xem, bc = brfBuoc(d), n = BRF.nop, dangNop = q.nop && ((lam && !q.nhan) || n.mo);
+  var xem = BRF.xem == null ? (vong ? vong : 'brief') : BRF.xem, bc = brfBuoc(d), n = BRF.nop, dangNop = q.nop && ((lam && !q.nhan) || n.mo), ai = d.loai === 'Video' ? 'người quay' : 'designer';
   var gy = xem === 'brief' ? [] : brfGopYCua(d, xem), so = brfSoMo(d);
   var html = '<div class="card" style="padding:14px"><div class="brf-c" style="align-items:center;justify-content:space-between">' +
     '<div class="brf-c" style="gap:6px"><span class="st brf-tt ' + ((d.dat_in ? DIN_MAU[d.dat_in.tt] : BRF_MAU[d.trang_thai]) || 'n') + '">' + h(d.dat_in ? d.dat_in.tt : d.trang_thai) + '</span>' +
@@ -102215,29 +102225,32 @@ function brfVe(d) {
     html += '<div class="card" style="padding:12px 14px;background:#fef2f2;border:1.5px solid #fecaca"><div style="font-size:14px;font-weight:700;color:#991b1b">Bản ' + vong + ' bị trả lại' + (so ? ', còn ' + so + ' góp ý chưa sửa' : '') + '</div>' +
       (d.ly_do_tra ? '<div style="font-size:14px;color:#7f1d1d;margin-top:4px;line-height:1.5;white-space:pre-line">' + h(d.ly_do_tra) + '</div>' : '') + '</div>';
   }
+  /* Chưa có bản nào của brief video thì người quay cần đọc phiếu quay trước, ô nộp nằm dưới. */
+  var oNop = '', nopSau = d.loai === 'Video' && !vong;
   if (dangNop) {
-    html += '<div class="card" style="padding:14px"><div class="brf-n">Bản ' + (vong + 1) + (lam ? '' : ' <span>(nộp giúp designer)</span>') + '</div>' +
+    oNop = '<div class="card" style="padding:14px"><div class="brf-n">Bản ' + (vong + 1) + (lam ? '' : ' <span>(nộp giúp ' + ai + ')</span>') + '</div>' +
       (n.tep.length ? '<div class="brf-c" style="gap:14px 12px;margin-bottom:12px">' + brfTepNho(n.tep, 'data-brfnbo') + '</div>' : '') +
       (n.link ? '<div class="brf-tep"><span aria-hidden="true">🔗</span><span style="flex:1;min-width:0">' + h(n.link) + '</span><button class="btn gh brf-nho" id="brfBoLink">Bỏ link</button></div>' : '') +
       '<div class="brf-c"><button class="btn gh brf-nho" id="brfNTep">＋ Chọn tệp</button><button class="btn gh brf-nho" id="brfNLink">' + (n.link ? 'Đổi link' : 'Dán link') + '</button></div>' +
       '<div class="brf-g">Tệp gửi nguyên gốc, không nén. Video và tệp nặng thì dán link Drive, Canva.</div></div>';
+    if (!nopSau) html += oNop;
   }
   html += '<div class="card" style="padding:14px"><div class="brf-c">';
   for (var v = vong; v >= 1; v--) html += chip('data-brfxem="' + v + '"', 'Bản ' + v + (v === vong && vong > 1 ? ' (mới)' : ''), xem === v);
-  html += chip('data-brfxem="brief"', 'Xem brief', xem === 'brief') + '</div>' + (xem === 'brief' ? '<div style="margin-top:12px">' + brfHtmlBrief(d) + '</div>' : brfHtmlBan(d, xem)) + '</div>';
+  html += chip('data-brfxem="brief"', 'Xem brief', xem === 'brief') + '</div>' + (xem === 'brief' ? '<div style="margin-top:12px">' + brfHtmlBrief(d) + '</div>' : brfHtmlBan(d, xem)) + '</div>' + (nopSau ? oNop : '');
   if (xem !== 'brief' && (gy.length || q.duyet)) {
     html += '<div class="card" style="padding:14px"><div class="brf-n">Góp ý' + (gy.length ? ' (' + gy.length + ')' : '') + '</div>' +
       (gy.length ? gy.map(function (g) {
         var sua = +g.sua_vong;
         return '<div class="brf-r" id="brfGy_' + h(g.ma) + '"><span class="brf-s' + (sua ? ' ok' : '') + '">' + g.so + '</span><div class="nd">' + h(g.chu) +
-          '<div class="brf-g" style="margin-top:2px;white-space:normal">' + (sua ? 'Designer đã sửa ở bản ' + sua : 'Chưa sửa') + (+g.vong !== xem ? ' · góp ý từ bản ' + g.vong : '') + '</div>' +
+          '<div class="brf-g" style="margin-top:2px;white-space:normal">' + (sua ? (d.loai === 'Video' ? 'Người quay' : 'Designer') + ' đã sửa ở bản ' + sua : 'Chưa sửa') + (+g.vong !== xem ? ' · góp ý từ bản ' + g.vong : '') + '</div>' +
           (q.danh_dau && xem === vong && (!sua || sua === vong + 1) ? '<button class="btn gh brf-nho" data-brfsua="' + h(g.ma) + '" data-xong="' + (sua ? 0 : 1) + '" style="margin-top:6px">' + (sua ? 'Chưa sửa xong' : 'Đánh dấu đã sửa') + '</button>' : '') + '</div>' +
           (g.xoa ? '<button class="btn gh brf-nho" data-brfxoa="' + h(g.ma) + '" aria-label="Bỏ góp ý ' + g.so + '">Bỏ</button>' : '') + '</div>';
       }).join('') : '<div class="brf-g" style="margin-top:0">Chưa có góp ý.</div>') +
       (q.duyet && xem === vong ? '<button class="btn gh brf-nho" id="brfGyChung" style="margin-top:8px">＋ Góp ý chung</button>' : '') + '</div>';
   }
   var phu = [];
-  if (q.nop && !lam && !dangNop) phu.push('<button class="btn gh" id="brfNopGiup" style="margin:0">Nộp bản giúp designer</button>');
+  if (q.nop && !lam && !dangNop) phu.push('<button class="btn gh" id="brfNopGiup" style="margin:0">Nộp bản giúp ' + ai + '</button>');
   if (q.sua) phu.push('<button class="btn gh" id="brfSuaYc" style="margin:0">Sửa yêu cầu, đổi hạn, đổi người</button>');
   if (q.huy) phu.push('<button class="btn dg" id="brfHuy" style="margin:0">Huỷ brief</button>');
   if (phu.length) html += '<div style="display:flex;flex-direction:column;gap:10px;margin:4px 0 12px">' + phu.join('') + '</div>';
@@ -102261,7 +102274,7 @@ function brfVe(d) {
   brfNut(b, 'brfNTep', function () { brfChonTep(n.tep, function () { if (BRF.nop === n && BRF.d && BRF.d.name === d.name && document.getElementById('brfNTep')) brfVe(BRF.d); }); });
   brfNut(b, 'brfBoLink', function () { n.link = ''; brfVe(d); });
   brfNut(b, 'brfNLink', async function () {
-    var v = await hoiChu('Dán link bản thiết kế', 'Link Drive, Canva, Figma. Mở quyền xem cho người có link.', n.link, { goi_y: 'https://', bat_buoc: 1, kiem: function (x) { return /^https?:\/\/[^\s"'<>]{4,}$/i.test(x) ? '' : 'Chép nguyên link bắt đầu bằng https://.'; } });
+    var v = await hoiChu(d.loai === 'Video' ? 'Dán link video' : 'Dán link bản thiết kế', 'Link Drive, Canva, Figma. Mở quyền xem cho người có link.', n.link, { goi_y: 'https://', bat_buoc: 1, kiem: function (x) { return /^https?:\/\/[^\s"'<>]{4,}$/i.test(x) ? '' : 'Chép nguyên link bắt đầu bằng https://.'; } });
     if (v && BRF.d === d) { n.link = v; brfVe(d); }
   });
   brfNut(b, 'brfNop', brfNopBan);
@@ -102269,11 +102282,11 @@ function brfVe(d) {
   brfNut(b, 'brfTra', brfTraLai);
   brfNut(b, 'brfDuyet', async function () {
     var chuyen = d.chuyen_gd;
-    if (!(await confirmSheet('Duyệt bản ' + vong + '?', (so ? 'Còn ' + so + ' góp ý chưa sửa. ' : '') + (chuyen ? 'Bản này chuyển giám đốc duyệt cuối.' : brfLoaiIn(d.loai) ? 'Designer nhận tin, gửi nhà in xin báo giá.' : 'Brief đóng lại, designer nhận tin đã duyệt.'), 'Duyệt bản ' + vong))) return;
+    if (!(await confirmSheet('Duyệt bản ' + vong + '?', (so ? 'Còn ' + so + ' góp ý chưa sửa. ' : '') + (chuyen ? 'Bản này chuyển giám đốc duyệt cuối.' : brfLoaiIn(d.loai) ? 'Designer nhận tin, gửi nhà in xin báo giá.' : 'Brief đóng lại, ' + ai + ' nhận tin đã duyệt.'), 'Duyệt bản ' + vong))) return;
     brfLam('duyet', { ma: d.name, ban_luu: d.ban_luu }, chuyen ? 'Đã duyệt, chờ giám đốc duyệt.' : 'Đã duyệt bản ' + vong + '.');
   });
   brfNut(b, 'brfHuy', async function () {
-    var v = await hoiChu('Huỷ brief này', 'Designer thôi làm việc này. Brief và các bản đã nộp vẫn xem lại được.', brfNho('huy', d), { goi_y: 'Lý do huỷ', nhieu_dong: 1, bat_buoc: 1, nut: 'Huỷ brief' });
+    var v = await hoiChu('Huỷ brief này', (d.loai === 'Video' ? 'Người quay' : 'Designer') + ' thôi làm việc này. Brief và các bản đã nộp vẫn xem lại được.', brfNho('huy', d), { goi_y: 'Lý do huỷ', nhieu_dong: 1, bat_buoc: 1, nut: 'Huỷ brief' });
     if (!v) return;
     brfNho('huy', d, v);
     if (await brfLam('huy', { ma: d.name, ly_do: v }, 'Đã huỷ brief.')) brfNho('huy', d, '');
@@ -102305,6 +102318,7 @@ async function brfLam(viec, tham, xong, duong) {
 async function brfBam(e, d, xem) {
   var t;
   if (d.dat_in && dinBam(e, d)) return;
+  if (d.loai === 'Video' && kbvBamXem(e, d)) return;
   if ((t = e.target.closest('[data-brfxem]'))) { var k = t.getAttribute('data-brfxem'); BRF.xem = k === 'brief' ? k : +k; return brfVe(d); }
   if ((t = e.target.closest('[data-brfnbo]'))) { BRF.nop.tep.splice(+t.getAttribute('data-brfnbo'), 1); return brfVe(d); }
   if ((t = e.target.closest('[data-brfghim]'))) { var o = document.getElementById('brfGy_' + t.getAttribute('data-brfghim')); if (o) o.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -102325,25 +102339,237 @@ function brfNho(viec, d, v) {
   return BRF.nho[k] || '';
 }
 async function brfGhiGopY(d, tep, x, y) {
-  var v = await hoiChu(tep ? 'Góp ý chỗ này' : 'Góp ý chung', '', brfNho('gop_y', d), { goi_y: 'Ví dụ: cho bánh sáng hơn một chút', nhieu_dong: 1, bat_buoc: 1, nut: 'Ghi góp ý' });
+  var v = await hoiChu(tep ? 'Góp ý chỗ này' : 'Góp ý chung', '', brfNho('gop_y', d), { goi_y: d.loai === 'Video' ? 'Ví dụ: 0:12 cắt nhanh hơn' : 'Ví dụ: cho bánh sáng hơn một chút', nhieu_dong: 1, bat_buoc: 1, nut: 'Ghi góp ý' });
   if (!v || BRF.d !== d) return;
   brfNho('gop_y', d, v);
   if (await brfLam('gop_y', { ma: d.name, vong: d.vong, chu: v, tep: tep, x: x, y: y }, '')) brfNho('gop_y', d, '');
 }
 async function brfTraLai() {
   var d = BRF.d, so = brfSoMo(d);
-  var v = await hoiChu('Trả lại designer', so ? so + ' góp ý chưa sửa sẽ gửi designer. Ghi thêm lời nhắn nếu cần.' : 'Chưa ghim góp ý nào, ghi rõ cần sửa gì.', brfNho('tra', d), { goi_y: 'Lời nhắn cho designer', nhieu_dong: 1, bat_buoc: !so, nut: 'Trả lại' });
+  var ai = d.loai === 'Video' ? 'người quay' : 'designer';
+  var v = await hoiChu('Trả lại ' + ai, so ? so + ' góp ý chưa sửa sẽ gửi ' + ai + '. Ghi thêm lời nhắn nếu cần.' : 'Chưa ghim góp ý nào, ghi rõ cần sửa gì.', brfNho('tra', d), { goi_y: 'Lời nhắn cho ' + ai, nhieu_dong: 1, bat_buoc: !so, nut: 'Trả lại' });
   if (v === null || BRF.d !== d) return;
   brfNho('tra', d, v);
-  if (await brfLam('tra_lai', { ma: d.name, ban_luu: d.ban_luu, loi_nhan: v }, 'Đã trả lại, designer nhận tin Zalo.')) brfNho('tra', d, '');
+  if (await brfLam('tra_lai', { ma: d.name, ban_luu: d.ban_luu, loi_nhan: v }, 'Đã trả lại, ' + ai + ' nhận thông báo app.')) brfNho('tra', d, '');
 }
 async function brfNopBan() {
   var d = BRF.d, n = BRF.nop, so = brfSoMo(d), v = (+d.vong || 0) + 1;
-  if (!n.tep.length && !n.link) return toast('Chọn tệp hoặc dán link bản thiết kế.');
+  if (!n.tep.length && !n.link) return toast('Chọn tệp hoặc dán link ' + (d.loai === 'Video' ? 'video.' : 'bản thiết kế.'));
   if (d.trang_thai === 'Cần sửa' && so && !(await confirmSheet('Còn ' + so + ' góp ý chưa đánh dấu đã sửa', 'Nộp bản ' + v + ' thì người duyệt vẫn thấy các góp ý đó là Chưa sửa.', 'Vẫn nộp bản ' + v))) return;
   if (BRF.d !== d) return;
   var r = await brfLam('nop', { ma: d.name, ban_luu: d.ban_luu, tep: JSON.stringify(n.tep.map(function (t) { return t.ma; })), link: n.link }, 'Đã nộp bản ' + v + ', chờ duyệt.');
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
+}
+
+/* ================= v1265 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
+
+   Phần của form Brief mới khi chọn Video, và phiếu quay trong màn xem brief: không có màn riêng.
+   Form giữ BRF.f.kich_ban (kbvForm); máy chủ chuẩn lại ở kich_ban_video.chuan. Người quay tích cảnh,
+   ghi góc của mình qua ghi_quay, không đi chung đường với form nên hai bên không ghi đè nhau. */
+var KBV_P = 'vagabond.kich_ban_video.';
+var KBV = { mo: '', hoi: null, dang: 0 };
+
+function kbvMa() { return 'c' + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6); }
+/* Kịch bản đủ khoá cho form, bỏ phần của người quay; số giây thành chuỗi để so với ô đang gõ. THUẦN. */
+function kbvForm(k) {
+  k = k || {};
+  var n = k.nhac || {}, q = k.quay || {};
+  return {
+    tham_khao: (k.tham_khao || []).map(function (x) { return { link: x.link || '', hoc: (x.hoc || []).slice(), ghi: x.ghi || '' }; }),
+    nhac: { bai: n.bai || '', doan: n.doan || '', cach: n.cach || '' }, giong: k.giong || '',
+    quay: { noi: q.noi || '', ngay: q.ngay || '', nguoi: q.nguoi || '', mon: q.mon || '' },
+    canh: (k.canh || []).map(function (x) { return { id: x.id || kbvMa(), hinh: x.hinh || '', goc: x.goc || '', loi: x.loi || '', chu: x.chu || '', giay: +x.giay ? String(x.giay) : '' }; })
+  };
+}
+/* 'nhac.bai', 'canh.2.loi': ô trên form trỏ thẳng vào kịch bản. THUẦN. */
+function kbvDat(k, duong, v) {
+  var p = String(duong).split('.'), o = k;
+  for (var i = 0; i < p.length - 1; i++) { o = o && o[p[i]]; }
+  if (o) o[p[p.length - 1]] = v;
+}
+function kbvDoc(f) {
+  if (!f.kich_ban || f.loai !== 'Video') return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-kbv]'), function (o) { kbvDat(f.kich_ban, o.getAttribute('data-kbv'), o.value); });
+}
+/* Bỏ, đổi chỗ link hay cảnh thì số thứ tự trong mã ô đổi theo: rời ô đang gõ để frame không giữ ô cũ cho cảnh khác. */
+function kbvRoi() { brfDoc(); var o = document.activeElement; if (o && o.blur && o.getAttribute && o.getAttribute('data-kbv')) o.blur(); }
+function kbvTieng(s) { return String(s || '').split(/\s+/).filter(function (x) { return /[0-9A-Za-zÀ-ỹ]/.test(x); }).length; }
+/* Tổng giây các cảnh và số giây cần để đọc lời, so với thời lượng. THUẦN. */
+function kbvDoDai(k, thoiLuong, tiengGiay) {
+  var tong = 0, tieng = 0, tl = parseInt(thoiLuong, 10) || 0;
+  k.canh.forEach(function (x) { tong += parseInt(x.giay, 10) || 0; tieng += kbvTieng(x.loi); });
+  var doc = k.giong === 'Không có giọng đọc' ? 0 : Math.round(tieng / (tiengGiay || 3));
+  return { tong: tong, doc: doc, qua: !!tl && (tong > tl || doc > tl),
+    chu: [tong ? 'Các cảnh cộng lại ' + tong + ' giây' : '', doc ? 'lời đọc cần khoảng ' + doc + ' giây' : ''].filter(Boolean).join(', ') + (tl && (tong || doc) ? ', video dài ' + tl + ' giây.' : '.') };
+}
+function kbvO(duong, nhan, phu, goiY, v, dong, so) {
+  var id = 'kbv_' + duong.replace(/\./g, '_');
+  return '<label class="brf-n" for="' + id + '" style="display:block">' + nhan + (phu ? ' <span>' + phu + '</span>' : '') + '</label>' +
+    (dong ? '<textarea class="nt" id="' + id + '" data-kbv="' + duong + '" rows="' + dong + '" placeholder="' + h(goiY) + '" style="margin:0">' + h(v) + '</textarea>'
+      : '<input class="nt" id="' + id + '" data-kbv="' + duong + '"' + (so ? ' data-oso="1" inputmode="numeric"' : '') + ' value="' + h(v) + '" placeholder="' + h(goiY) + '" style="margin:0;min-height:48px">');
+}
+/* Tên trang của link cho gọn: 'instagram.com/reel/Cx12'. THUẦN. */
+function kbvTenLink(s) { return String(s || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/[?#].*$/, '').replace(/\/$/, '').slice(0, 48); }
+function kbvNutLink(url, chu) { return '<a class="btn gh brf-nho" href="' + h(url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">' + chu + '</a>'; }
+function kbvLaLink(s) { return /^https?:\/\/[^\s"'<>]{4,}$/i.test(String(s || '')); }
+
+/* ---------------- phần của form ---------------- */
+function kbvSoanVe(f, c) {
+  var k = f.kich_ban, v = c.video || {}, chip = function (tt, chu, chon) { return posChipNut(tt, h(chu), chon, false, '#0d9488'); };
+  var html = '<div class="card" style="padding:14px"><div class="brf-n">Video tham khảo <span>(dán link Instagram, TikTok, YouTube)</span></div>' +
+    k.tham_khao.map(function (x, i) {
+      return '<div style="border:1.5px solid #e3e7ee;border-radius:14px;padding:4px 12px 12px;margin-bottom:10px"><div class="brf-tep"><span aria-hidden="true">🔗</span><span style="flex:1;min-width:0">' + h(kbvTenLink(x.link)) + '</span>' +
+        '<button type="button" class="btn gh brf-nho" data-kbvbolink="' + i + '" aria-label="Bỏ link ' + (i + 1) + '">Bỏ</button></div>' +
+        '<div class="brf-g" style="margin:0 0 8px">Người quay cần học gì ở video này?</div><div class="brf-c">' +
+        (v.hoc || []).map(function (y) { return chip('data-kbvhoc="' + i + '|' + h(y) + '"', y, x.hoc.indexOf(y) >= 0); }).join('') + '</div>' +
+        kbvO('tham_khao.' + i + '.ghi', 'Ghi chú', '(nếu có)', 'Ví dụ: đoạn 0:05 máy lướt sát mặt bánh', x.ghi) + '</div>';
+    }).join('') +
+    (k.tham_khao.length < (v.tran_tham_khao || 5) ? '<button type="button" class="btn gh brf-nho" id="kbvThemLink">＋ Dán link</button>' : '') +
+    '</div><div class="card" style="padding:14px">' +
+    kbvO('nhac.bai', 'Nhạc', '(tên bài hoặc link)', k.tham_khao.some(function (x) { return x.hoc.indexOf('Nhạc') >= 0; }) ? 'Để trống thì dùng nhạc trong video tham khảo' : 'Ví dụ: tên bài, hoặc link nhạc trên Instagram', k.nhac.bai) +
+    kbvO('nhac.doan', 'Đoạn dùng', '(nếu có)', 'Ví dụ: 0:15 tới 0:45', k.nhac.doan) +
+    '<div class="brf-n">Dùng nhạc thế nào</div><div class="brf-c">' + (v.cach_nhac || []).map(function (x) { return chip('data-kbvcach="' + h(x) + '"', x, k.nhac.cach === x); }).join('') + '</div>' + kbvBanQuyen(f.kenh) +
+    '<div class="brf-n">Giọng đọc</div><div class="brf-c">' + (v.giong || []).map(function (x) { return chip('data-kbvgiong="' + h(x) + '"', x, k.giong === x); }).join('') + '</div></div>' +
+    '<div class="card" style="padding:14px">' + kbvO('quay.noi', 'Quay ở đâu', '', 'Ví dụ: bếp bánh, quầy, bàn gần cửa sổ', k.quay.noi) + kbvO('quay.ngay', 'Quay lúc nào', '(nếu đã biết)', 'Ví dụ: sáng thứ Năm, lúc bếp ra lò', k.quay.ngay) +
+    kbvO('quay.nguoi', 'Người trong hình', '(nếu có)', 'Ví dụ: bếp trưởng, chỉ quay tay', k.quay.nguoi) + kbvO('quay.mon', 'Bánh, đồ cần chuẩn bị', '', 'Ví dụ: 1 khúc cây sô cô la, dao dài, thớt gỗ', k.quay.mon, 2) +
+    '<div class="brf-g">Cần bếp làm bánh để quay: lập Phiếu yêu cầu sản xuất, ô Làm bánh để chọn Chụp hình.</div></div>';
+  var dd = kbvDoDai(k, f.thoi_luong, v.tieng_giay), hoi = KBV.hoi && KBV.hoi.khoa === f.khoa ? KBV.hoi.ds : [];
+  html += '<div class="card" style="padding:14px"><div class="brf-n">Từng cảnh <span>(để trống nếu cho người quay tự nghĩ)</span></div>' +
+    k.canh.map(function (x, i) {
+      if (KBV.mo !== x.id) {
+        return '<div class="brf-r" data-kbvmo="' + h(x.id) + '" role="button" tabindex="0" data-phim="1" style="cursor:pointer;min-height:44px"><span class="brf-s ok" style="background:#0b6b63">' + (i + 1) + '</span><div class="nd">' + h(x.hinh || 'Cảnh chưa ghi hình') +
+          '<div class="brf-g" style="margin-top:2px">' + h([x.giay ? x.giay + ' giây' : '', x.goc, x.loi ? 'Đọc: ' + x.loi : '', x.chu ? 'Chữ: ' + x.chu : ''].filter(Boolean).join(' · ')) + '</div></div><span aria-hidden="true" style="color:#5a6070;font-size:20px">&#8250;</span></div>';
+      }
+      return '<div style="border:1.5px solid #0d9488;border-radius:14px;padding:12px;margin:10px 0"><div style="font-size:15px;font-weight:700">Cảnh ' + (i + 1) + '</div>' +
+        kbvO('canh.' + i + '.hinh', 'Hình', '(chuyện gì diễn ra)', 'Ví dụ: dao cắt qua khúc cây, lộ từng lớp', x.hinh, 2) + kbvO('canh.' + i + '.goc', 'Góc máy', '(nếu đã nghĩ ra)', 'Ví dụ: cận cảnh, máy trượt ngang', x.goc) +
+        kbvO('canh.' + i + '.loi', 'Lời đọc', '(nếu có)', 'Câu ngắn, đọc chậm được', x.loi, 2) + kbvO('canh.' + i + '.chu', 'Chữ trên hình', '(nếu có)', 'Dưới 8 từ', x.chu) + kbvO('canh.' + i + '.giay', 'Số giây', '', 'Ví dụ: 4', x.giay, 0, 1) +
+        '<div class="brf-c" style="margin-top:12px"><button type="button" class="btn gh brf-nho" data-kbvmo="">Xong cảnh này</button>' + (i ? '<button type="button" class="btn gh brf-nho" data-kbvlen="' + i + '">Đưa lên trước</button>' : '') +
+        '<button type="button" class="btn gh brf-nho" data-kbvbocanh="' + i + '">Bỏ cảnh</button></div></div>';
+    }).join('') +
+    '<div class="brf-c" style="margin-top:10px"><button type="button" class="btn gh brf-nho" id="kbvAi">' + (k.canh.length ? '✨ AI soạn lại cảnh' : '✨ AI soạn cảnh') + '</button>' +
+    (k.canh.length < (v.tran_canh || 12) ? '<button type="button" class="btn gh brf-nho" id="kbvThemCanh">＋ Thêm cảnh</button>' : '') + '</div>' +
+    (k.canh.length && (dd.tong || dd.doc) ? '<div class="din-n' + (dd.qua ? ' w' : '') + '">' + h(dd.chu) + '</div>' : '') +
+    (hoi.length ? '<div class="brf-g"><b>AI hỏi thêm:</b> ' + h(hoi.join(' ')) + '</div>' : '') +
+    '<div class="brf-g">AI soạn từ Tên việc, Để làm gì và ghi chú kèm link. AI không xem được video trong link, nên ghi vài chữ về video đó. Đọc lại trước khi gửi.</div></div>';
+  return html;
+}
+function kbvBanQuyen(kenh) {
+  return kenh === 'Pastry Monk Ted' ? '' : '<div class="brf-g">Tài khoản tiệm là tài khoản kinh doanh: nhạc đang nổi có thể bị tắt tiếng. An toàn hơn là nhạc trong Meta Sound Collection có nhịp gần giống.</div>';
+}
+/* Bấm trong phần kịch bản của form. Trả true là đã lo xong. */
+function kbvBam(e, f, ma) {
+  var t, k = f.kich_ban, lai = function () { scrBrfSoan(ma); return true; }, lay = function (x) { t = e.target.closest('[data-' + x + ']'); return t ? t.getAttribute('data-' + x) : null; }, v;
+  if ((v = lay('kbvkenh')) !== null) { brfDoc(); f.kenh = v; return lai(); }
+  if ((v = lay('kbvhoc')) !== null) {
+    brfDoc();
+    var p = v.split('|'), hoc = k.tham_khao[+p[0]].hoc, i = hoc.indexOf(p[1]), thu = ((BRF.cai || {}).video || {}).hoc || [];
+    if (i < 0) hoc.push(p[1]); else hoc.splice(i, 1);
+    hoc.sort(function (a, b) { return thu.indexOf(a) - thu.indexOf(b); });
+    return lai();
+  }
+  if ((v = lay('kbvbolink')) !== null) { kbvRoi(); k.tham_khao.splice(+v, 1); return lai(); }
+  if ((v = lay('kbvcach')) !== null) { brfDoc(); k.nhac.cach = k.nhac.cach === v ? '' : v; return lai(); }
+  if ((v = lay('kbvgiong')) !== null) { brfDoc(); k.giong = k.giong === v ? '' : v; return lai(); }
+  if ((v = lay('kbvbocanh')) !== null) { kbvRoi(); k.canh.splice(+v, 1); KBV.mo = ''; return lai(); }
+  if ((v = lay('kbvlen')) !== null) { kbvRoi(); k.canh.splice(+v - 1, 0, k.canh.splice(+v, 1)[0]); return lai(); }
+  if ((v = lay('kbvmo')) !== null) { brfDoc(); KBV.mo = v; return lai(); }
+  if (e.target.closest('#kbvThemCanh')) { brfDoc(); var c = kbvForm({ canh: [{}] }).canh[0]; k.canh.push(c); KBV.mo = c.id; return lai(); }
+  if (e.target.closest('#kbvThemLink')) { kbvThemLink(f, ma); return true; }
+  if (e.target.closest('#kbvAi')) { kbvAi(f, ma); return true; }
+  return false;
+}
+async function kbvThemLink(f, ma) {
+  brfDoc();
+  var top = S.stack[S.stack.length - 1];
+  var v = await hoiChu('Dán link video tham khảo', 'Trên Instagram bấm Chia sẻ, chọn Sao chép liên kết rồi dán vào đây.', '', { goi_y: 'https://', bat_buoc: 1, kiem: function (x) { return kbvLaLink(x) ? '' : 'Chép nguyên link bắt đầu bằng https://.'; } });
+  if (!v || BRF.f !== f) return;
+  if (f.kich_ban.tham_khao.some(function (x) { return x.link === v; })) return toast('Link này đã có trong brief.');
+  f.kich_ban.tham_khao.push({ link: v, hoc: [], ghi: '' });
+  if (S.stack[S.stack.length - 1] === top) scrBrfSoan(ma);
+}
+async function kbvAi(f, ma) {
+  brfDoc();
+  var top = S.stack[S.stack.length - 1], gui = { loai: 'Video', co: f.co, kenh: f.kenh, kich_ban: f.kich_ban }, r;
+  if (String(f.ten || '').trim().length < 4 && String(f.muc_dich || '').trim().length < 8) return toast('Ghi Tên việc hoặc Để làm gì trước, AI soạn cảnh từ hai ô đó.', 5000);
+  if (KBV.dang) return;
+  BRF_O.forEach(function (k) { gui[k] = f[k]; });
+  if (f.kich_ban.canh.length && !(await xacNhan('AI soạn lại thì các cảnh đang có được thay bằng cảnh mới.', 'Soạn lại', 'Soạn lại cảnh'))) return;
+  if (BRF.f !== f || KBV.dang) return;
+  KBV.dang = 1; busy(true);
+  try { r = await api(KBV_P + 'goi_y', { du_lieu: JSON.stringify(gui) }); }
+  catch (e) { KBV.dang = 0; busy(false); return baoTin(errMsg(e)); }
+  KBV.dang = 0; busy(false);
+  if (BRF.f !== f) return;
+  /* Còn đứng ở form thì đọc chữ vừa gõ trong lúc chờ trước khi thay cảnh. */
+  var con = S.stack[S.stack.length - 1] === top;
+  if (con) kbvRoi();
+  /* Mã mới cho mọi cảnh: cảnh máy soạn không được nhận dấu đã quay hay góc của cảnh cũ. */
+  f.kich_ban.canh = kbvForm({ canh: r.canh.map(function (x) { return Object.assign({}, x, { id: '' }); }) }).canh;
+  KBV.mo = ''; KBV.hoi = { khoa: f.khoa, ds: r.hoi || [] };
+  if (con) scrBrfSoan(ma);
+}
+
+/* ---------------- phiếu quay trong màn xem brief ---------------- */
+function kbvLoiDoc(k) { return (k.canh || []).map(function (x) { return x.loi; }).filter(Boolean).join('\n'); }
+function kbvXemVe(d) {
+  var k = d.kich_ban || {}, q = d.quyen || {}, n = k.nhac || {}, y = k.quay || {}, canh = k.canh || [], them = k.canh_them || [], tk = k.tham_khao || [];
+  var dong = function (t, v) { return v ? '<div style="font-size:15px;line-height:1.5;padding:4px 0;overflow-wrap:anywhere"><span style="color:#5a6070;font-size:13px">' + t + ': </span>' + h(v) + '</div>' : ''; };
+  var tich = function (viec, x) {
+    return q.quay ? '<button type="button" class="btn gh brf-nho" data-kbvxong="' + viec + '|' + h(x.id) + '|' + (x.xong ? 0 : 1) + '" aria-pressed="' + !!x.xong + '"' + (x.xong ? ' style="background:#e7f6ec;border-color:#0f7a43;color:#0b6b36"' : '') + '>' + (x.xong ? '✓ Đã quay' : 'Đánh dấu đã quay') + '</button>'
+      : (x.xong ? '<span class="st brf-tt g">✓ Đã quay</span>' : '');
+  };
+  var so = canh.concat(them).filter(function (x) { return x.xong; }).length, nhacTu = tk.filter(function (x) { return (x.hoc || []).indexOf('Nhạc') >= 0; })[0];
+  var html = tk.length ? '<div class="brf-n">Video tham khảo</div>' + tk.map(function (x) {
+    return '<div class="brf-r"><div class="nd">' + h(x.hoc.length ? 'Học: ' + x.hoc.join(', ') : 'Xem để tham khảo') + (x.ghi ? '<div class="brf-g" style="margin-top:2px">' + h(x.ghi) + '</div>' : '') + '<div class="brf-g" style="margin-top:2px">' + h(kbvTenLink(x.link)) + '</div></div>' + kbvNutLink(x.link, 'Mở video') + '</div>';
+  }).join('') : '';
+  if (n.bai || n.doan || n.cach || k.giong || nhacTu) {
+    html += '<div class="brf-n">Nhạc, giọng đọc</div>' + (kbvLaLink(n.bai) ? '<div class="brf-tep"><span style="flex:1;min-width:0">Nhạc: ' + h(kbvTenLink(n.bai)) + '</span>' + kbvNutLink(n.bai, 'Mở nhạc') + '</div>'
+      : dong('Nhạc', n.bai || (nhacTu ? 'dùng nhạc trong video tham khảo' : ''))) + dong('Đoạn dùng', n.doan) + dong('Cách dùng', n.cach) + dong('Giọng đọc', k.giong) + ((n.bai || nhacTu) ? kbvBanQuyen(d.kenh) : '');
+  }
+  if (y.noi || y.ngay || y.nguoi || y.mon) html += '<div class="brf-n">Buổi quay</div>' + dong('Ở đâu', y.noi) + dong('Lúc nào', y.ngay) + dong('Người trong hình', y.nguoi) + dong('Chuẩn bị', y.mon);
+  if (canh.length || them.length || q.quay) {
+    html += '<div class="brf-n">Cảnh quay' + (canh.length + them.length ? ' <span>(đã quay ' + so + ' trên ' + (canh.length + them.length) + ')</span>' : '') + '</div>' +
+      canh.map(function (x, i) {
+        return '<div class="brf-r"><span class="brf-s" style="background:' + (x.xong ? '#0f7a43' : '#4b5563') + '">' + (i + 1) + '</span><div class="nd">' + h(x.hinh || x.loi || x.chu || x.goc) + (x.giay ? ' <span style="color:#5a6070;font-size:13px">' + x.giay + ' giây</span>' : '') +
+          (x.goc ? '<div class="brf-g" style="margin-top:2px">Góc máy: ' + h(x.goc) + '</div>' : '') + (x.loi ? '<div class="din-n">Đọc: ' + h(x.loi) + '</div>' : '') + (x.chu ? '<div class="brf-g">Chữ trên hình: <b>' + h(x.chu) + '</b></div>' : '') +
+          (x.y_quay ? '<div class="din-n w">Góc của người quay: ' + h(x.y_quay) + '</div>' : '') +
+          '<div class="brf-c" style="margin-top:8px">' + tich('xong', x) + (q.quay ? '<button type="button" class="btn gh brf-nho" data-kbvgoc="' + h(x.id) + '">' + (x.y_quay ? 'Sửa góc quay' : 'Ghi góc quay') + '</button>' : '') + '</div></div></div>';
+      }).join('') +
+      them.map(function (x) {
+        return '<div class="brf-r"><span class="brf-s" style="background:' + (x.xong ? '#0f7a43' : '#b45309') + '">＋</span><div class="nd">' + h(x.hinh) + '<div class="brf-g" style="margin-top:2px">Cảnh người quay thêm</div><div class="brf-c" style="margin-top:8px">' + tich('xong_them', x) +
+          (q.quay ? '<button type="button" class="btn gh brf-nho" data-kbvthem="' + h(x.id) + '">Sửa, bỏ</button>' : '') + '</div></div></div>';
+      }).join('') +
+      (!canh.length && !them.length ? '<div class="brf-g" style="margin-top:0">Người giao để bạn tự nghĩ cảnh. Thêm cảnh bạn định quay để người giao xem trước.</div>' : '') +
+      '<div class="brf-c" style="margin-top:10px">' + (q.quay ? '<button type="button" class="btn gh brf-nho" data-kbvthem="">＋ Thêm cảnh của bạn</button>' : '') + (kbvLoiDoc(k) ? '<button type="button" class="btn gh brf-nho" data-kbvchep="1">Chép lời đọc</button>' : '') +
+      (q.quay && (them.length || canh.some(function (x) { return x.y_quay; })) ? '<button type="button" class="btn gh brf-nho" data-kbvgui="1">Gửi góc quay</button>' : '') + '</div>' +
+      (q.quay ? '<div class="brf-g">Gửi góc quay để người giao xem trước. Không phải chờ trả lời, bạn vẫn quay được.</div>' : '');
+  }
+  if ((d.nhac_quay || []).length && (q.quay || q.sua)) html += '<div class="din-n w" style="margin-top:12px">' + h(d.nhac_quay.join('. ')) + '. ' + (q.sua ? 'Bấm Sửa yêu cầu để ghi thêm.' : 'Hỏi người giao trước khi quay.') + '</div>';
+  return html;
+}
+/* Bấm trong phiếu quay. Trả true là đã lo xong. */
+function kbvBamXem(e, d) {
+  var t, k = d.kich_ban || {}, tim = function (ds, id) { return (ds || []).filter(function (x) { return x.id === id; })[0] || {}; };
+  if ((t = e.target.closest('[data-kbvxong]'))) {
+    var p = t.getAttribute('data-kbvxong').split('|');
+    brfLam('ghi_quay', { ma: d.name, viec: p[0], canh: p[1], gia_tri: p[2] }, '', KBV_P);
+    return true;
+  }
+  if ((t = e.target.closest('[data-kbvgoc]'))) { var id = t.getAttribute('data-kbvgoc'); kbvGhi(d, 'goc', id, 'Góc quay của bạn', tim(k.canh, id).hinh || '', tim(k.canh, id).y_quay || '', 'Ví dụ: quay từ trên xuống, dao vào từ bên phải'); return true; }
+  if ((t = e.target.closest('[data-kbvthem]'))) { var it = t.getAttribute('data-kbvthem'); kbvGhi(d, 'them', it, it ? 'Sửa cảnh thêm' : 'Thêm cảnh của bạn', it ? 'Xoá hết chữ rồi lưu là bỏ cảnh này.' : '', it ? tim(k.canh_them, it).hinh || '' : '', 'Ví dụ: hơi nóng bay lên lúc mở lò'); return true; }
+  if (e.target.closest('[data-kbvchep]')) { kbvChep(kbvLoiDoc(k)); return true; }
+  if (e.target.closest('[data-kbvgui]')) { brfLam('gui_goc', { ma: d.name }, 'Đã gửi, người giao nhận thông báo app.', KBV_P); return true; }
+  return false;
+}
+async function kbvGhi(d, viec, canh, tua, nhan, cu, goiY) {
+  var nho = 'kbv_' + viec + '_' + canh, v = await hoiChu(tua, h(nhan), brfNho(nho, d) || cu, { goi_y: goiY, nhieu_dong: 1, bat_buoc: viec === 'them' && !canh, nut: 'Lưu' });
+  if (v === null || BRF.d !== d) return;
+  brfNho(nho, d, v);
+  if (await brfLam('ghi_quay', { ma: d.name, viec: viec, canh: canh, gia_tri: v }, '', KBV_P)) brfNho(nho, d, '');
+}
+async function kbvChep(chu) {
+  try { await navigator.clipboard.writeText(chu); toast('Đã chép lời đọc.'); }
+  catch (e) { baoTin(chu); }
 }
 
 /* ================= v1200 Đặt in (anh Việt 29/12/2026) =================

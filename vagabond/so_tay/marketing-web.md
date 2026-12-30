@@ -522,6 +522,49 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 - 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận thông báo app.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
+## Giao brief quay video, reel
+Từ khoá: quay video, reel, TikTok, kịch bản, nhạc, giọng đọc, voice over, link Instagram, góc quay, từng cảnh, Pastry Monk Ted
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Quay video]] |
+
+Thấy một video hay trên Instagram thì giao ngay trong app: link, học gì ở video đó, nhạc nào, quay ở đâu, từng cảnh ra sao.
+
+**Các bước**
+1. Mở Marketing, chọn Brief thiết kế, bấm [[Quay video]]. Chọn kênh: The Vagabond hoặc Pastry Monk Ted.
+2. Điền Tên việc, Để làm gì. Khổ dọc 9:16 và 30 giây điền sẵn.
+3. Bấm [[＋ Dán link]], dán link video tham khảo, chọn điều cần học: Nhạc, Góc quay, Cách dựng, Ý tưởng, Chữ trên hình. Ghi vài chữ về video đó.
+4. Nhạc: ghi tên bài hoặc link, đoạn dùng, cách dùng. Để trống thì dùng nhạc trong video có chọn Nhạc. Chọn Giọng đọc.
+5. Ghi nơi quay, người trong hình, bánh và đồ cần chuẩn bị.
+6. Bấm [[✨ AI soạn cảnh]] để có sẵn hình, góc máy, lời đọc và số giây. Bấm vào từng cảnh để sửa, hoặc [[＋ Thêm cảnh]]. Muốn người quay tự nghĩ thì để trống.
+7. Chọn hạn, người quay, bấm [[Gửi người quay]].
+
+**Lưu ý**
+- Thiếu nhạc hay nơi quay vẫn gửi được, brief chỉ nhắc điều còn thiếu.
+- AI không xem được video trong link. Lời đọc, câu trích dẫn phải đọc lại trước khi gửi.
+- Tài khoản kinh doanh dùng nhạc đang nổi có thể bị tắt tiếng. An toàn hơn là nhạc trong Meta Sound Collection.
+- Cần bếp làm bánh để quay thì lập Phiếu yêu cầu sản xuất, ô Làm bánh để chọn Chụp hình.
+- Sửa brief sau khi đã giao không làm mất dấu đã quay và góc quay người quay đã ghi. Cảnh đổi nội dung thì phải quay lại.
+
+## Nhận brief quay video, ghi góc quay
+Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời đọc, nộp video
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người quay | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, xem link tham khảo bằng [[Mở video]], bấm [[Nhận việc]].
+2. Có góc hay hơn thì bấm [[Ghi góc quay]] ở cảnh đó. Có cảnh mới thì bấm [[＋ Thêm cảnh của bạn]].
+3. Bấm [[Gửi góc quay]] để người giao xem trước. Không phải chờ trả lời.
+4. Lúc quay, xong cảnh nào bấm [[Đánh dấu đã quay]]. Cần thu giọng thì bấm [[Chép lời đọc]].
+5. Dựng xong bấm [[Dán link]], dán link Drive rồi bấm Nộp bản 1.
+
+**Lưu ý**
+- Link phải mở quyền xem cho người có link.
+- Bị trả lại: góp ý ghi phút giây trước, ví dụ 0:12 cắt nhanh hơn. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+
 ## Nhận brief, nộp bản thiết kế
 Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
 
@@ -555,9 +598,10 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
-4. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-5. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+3. Video: xem link rồi bấm [[＋ Góp ý chung]], ghi phút giây trước, ví dụ 0:12 cắt nhanh hơn.
+4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
+5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
