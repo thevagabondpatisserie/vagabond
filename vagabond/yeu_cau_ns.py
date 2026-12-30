@@ -721,6 +721,11 @@ def lam_ds_duyet(tt="cho", tu=None, den=None, chi_ma=None):
 	cho = sorted((r for r in ds if r.trang_thai in (CHO_DUYET, CHO_CAP_2)), key=lambda r: str(r.creation))
 	ds = cho + [r for r in ds if r.trang_thai not in (CHO_DUYET, CHO_CAP_2)]
 	dong = [_dong(r, nguoi, pv, kt_gd) for r in ds]
+	# Đơn phần mình: đang chờ thì theo người phải duyệt, đã xử lý thì thêm đơn chính mình đã bấm. Màn mặc định chỉ bày phần này.
+	from vagabond import nhac_duyet_ns
+	minh = nhac_duyet_ns.phan_cua(nguoi, cc._vai(), ds) | {r.name for r in ds if nguoi in (r.nguoi_duyet_1, r.nguoi_duyet_2)}
+	for x in dong:
+		x["phan_minh"] = 1 if x["ma"] in minh else 0
 	dem = {"cho": sum(1 for x in dong if x["tt"] in (CHO_DUYET, CHO_CAP_2)), "da_duyet": sum(1 for x in dong if x["tt"] == DA_DUYET),
 		"tu_choi": sum(1 for x in dong if x["tt"] == TU_CHOI)}
 	_them_thong_tin(dong)
@@ -976,10 +981,15 @@ def _khi_tu_choi(doc):
 def dem_cho_duyet():
 	pv, kt_gd = _pham_vi_duyet()
 	nguoi = frappe.session.user
-	ds = frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]}, fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem"],
-		limit_page_length=0)
-	vai = cc._vai()
-	return sum(1 for r in ds if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, _quyen_kt(r, vai, kt_gd), _la_phu_trach(r, pv)) and not _khong_nhac_gd(r, vai, nguoi))
+	return len(_cho_phan_minh(nguoi, cc._vai(), pv, kt_gd))
+
+
+def _cho_phan_minh(nguoi, vai, pv, kt_gd):
+	"""Các đơn đang chờ CHÍNH người này: đúng phần phải duyệt và bấm Duyệt được."""
+	from vagabond import nhac_duyet_ns
+	ds = nhac_duyet_ns._dang_cho()
+	minh = nhac_duyet_ns.phan_cua(nguoi, vai, ds)
+	return [r for r in ds if r.name in minh and duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, _quyen_kt(r, vai, kt_gd), _la_phu_trach(r, pv))]
 
 
 def viec(nguoi, vai):
@@ -991,13 +1001,11 @@ def viec(nguoi, vai):
 		kt_gd = cc.la_ke_toan_gd(vai) or cc.pns_chuc(vai, "duyet")
 		from vagabond import nhac_duyet_ns
 		dem, bg = {}, cc._bay_gio()
-		for r in frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]},
-				fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem", "ngay", "creation"], limit_page_length=0):
-			if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, _quyen_kt(r, vai, kt_gd), _la_phu_trach(r, pv)) and not _khong_nhac_gd(r, vai, nguoi):
-				x = dem.setdefault(r.loai, [0, r.ngay, 0])
-				x[0] += 1
-				x[1] = min(x[1], r.ngay)
-				x[2] += nhac_duyet_ns.chu_han(r, bg)["tre"]
+		for r in _cho_phan_minh(nguoi, vai, pv, kt_gd):
+			x = dem.setdefault(r.loai, [0, r.ngay, 0])
+			x[0] += 1
+			x[1] = min(x[1], r.ngay)
+			x[2] += nhac_duyet_ns.chu_han(r, bg)["tre"]
 		for loai, (so, ng, tre) in dem.items():
 			d = vtd.dong_viec("yeu_cau_ns", loai, "Đơn nhân sự chờ duyệt", "%d đơn%s" % (so, ", %d đơn quá 24 giờ" % tre if tre else ""), ng, bool(tre))
 			d.update({"mo": "duyet", "tieu_de": cc.TEN_YC.get(loai, "Đơn nhân sự khác"), "nhom_don": NHOM.get(loai, "")})

@@ -176,6 +176,7 @@ _BO_QUA = {
 	"09-tinh-tien-quay.js": {"Tài khoản": _THAO_TAC},
 	"19-ho-so-tt.js": {"Loại chi phí": _IT},
 	"20-danh-muc-quyen.js": {"Gợi ý": _IT},
+	"88-duyet-ns.js": {"Phạm vi": _IT},
 	"21-ke-toan-khac.js": {"Sao kê": _IT, "Chiều tiền": _IT},
 	"23-khop-sepay.js": {"Tài khoản": _THAO_TAC, "Xếp theo": "cách xếp"},
 	"31-nhan-banh.js": {"Mọi trạng thái": _IT},

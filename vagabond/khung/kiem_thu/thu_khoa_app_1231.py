@@ -14,7 +14,7 @@ DAY = os.path.dirname(os.path.abspath(__file__))
 def _man():
 	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "khoa_app_1231.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-1500:], r.returncode, 0)
-	dung("đủ số ca", re.search(r"6 ca dat, 0 ca hong", r.stdout))
+	dung("đủ số ca", re.search(r"8 ca dat, 0 ca hong", r.stdout))
 
 
 @ca("v1231 máy chủ: công tắc khoá app mặc định bật, tắt được thật, cài đặt cũ chưa có thì hiểu là bật; nhận đúng đăng ký của iPhone")

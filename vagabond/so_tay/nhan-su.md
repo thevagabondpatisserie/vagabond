@@ -1143,6 +1143,8 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 4. Cần tệp: chọn chip Đã duyệt và khoảng ngày, bấm [[Xuất Excel đơn đã duyệt]].
 
 **Lưu ý**
+- Mở màn chỉ thấy đơn thuộc phần bạn duyệt. Đơn của bộ phận đã có người phụ trách thì người đó duyệt; Kế toán, giám đốc cần duyệt thay thì chọn chip Phần của tôi, bấm Xem mọi bộ phận.
+- Người phụ trách tự gửi đơn thì người phụ trách còn lại của bộ phận duyệt; bộ phận chỉ có một người phụ trách thì giám đốc hoặc Kế toán duyệt.
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
 - Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v876 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
 - Ô này trước tên là Duyệt.

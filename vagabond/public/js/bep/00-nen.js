@@ -2141,9 +2141,29 @@ async function qdKhoaDo(giuCu) {
 }
 /* Màn được dùng khi đang khoá: Chấm công, mọi màn mở ra từ đó, và màn đăng nhập. */
 function qdDuocDung() { return S.stack.indexOf(scrCc) >= 0 || S.stack.indexOf(scrLogin) >= 0; }
+/* Hộp, nút nổi gắn thẳng vào body nên không nằm trong #vgb, và hộp còn cao hơn lớp khoá: hộp "Xác nhận nhập kho?" mở từ
+   trước khi khoá vẫn bấm được (Codex #1258). Khoá thì ẩn và chặn hết; chỉ mở lại khi đã bật thông báo, không mở khi sang
+   Chấm công, nên phần đang làm dở vẫn còn. Chừa câu báo, vòng chờ và hộp do chính màn khoá mở (data-qdkduoc). */
+var QD_THEO = null;
+function qdKhoaLop(mo) {
+  Array.prototype.forEach.call(document.body.children || [], function (n) {
+    if (mo) {
+      if (n.vgbQdAn == null) return;
+      n.removeAttribute('inert'); n.style.visibility = n.vgbQdAn; n.vgbQdAn = null;
+      return;
+    }
+    if (n.vgbQdAn != null || /^(vgb|qdKhoa)$/.test(n.id || '') || /^(SCRIPT|STYLE|LINK)$/i.test(n.tagName) || /(^| )(tst|ld)( |$)/.test(String(n.className || '')) || n.hasAttribute('data-qdkduoc')) return;
+    n.vgbQdAn = n.style.visibility || ''; n.style.visibility = 'hidden'; n.setAttribute('inert', '');
+  });
+  /* Việc đang chạy dở có thể mở thêm hộp sau khi đã khoá. */
+  if (mo || QD_THEO || typeof MutationObserver === 'undefined') return;
+  QD_THEO = new MutationObserver(function () { if (QD_KHOA && !qdDuocDung()) qdKhoaLop(); });
+  QD_THEO.observe(document.body, { childList: true });
+}
 /* Dựng hoặc gỡ lớp khoá theo màn đang đứng. render() gọi mỗi lần đổi màn nên không đường nào đi vòng được. */
 function qdKhoaVe() {
   var cu = document.getElementById('qdKhoa'), nen = document.getElementById('vgb');
+  if (!QD_KHOA) qdKhoaLop(1);
   if (!QD_KHOA || qdDuocDung()) {
     if (cu) cu.remove();
     if (nen && nen.removeAttribute) nen.removeAttribute('inert');
@@ -2174,11 +2194,17 @@ function qdKhoaVe() {
   if (o.vgbTrong !== trong) { o.vgbTrong = trong; o.innerHTML = trong; }
   if (!cu) { document.body.appendChild(o); if (o.focus) o.focus({ preventScroll: true }); }
   if (nen && nen.setAttribute) nen.setAttribute('inert', '');
+  qdKhoaLop();
 }
 var qdKhoaDang = 0;
 async function qdKhoaBam(e) {
   if (e.target.closest('[data-qdkcc]')) { go(scrCc); return; }
-  if (e.target.closest('[data-qdkra]')) { acDangXuat(); return; }
+  if (e.target.closest('[data-qdkra]')) {
+    acDangXuat();
+    var hop = document.querySelectorAll('.sh'), cuoi = hop[hop.length - 1];
+    if (cuoi && cuoi.vgbQdAn == null) cuoi.setAttribute('data-qdkduoc', '1');
+    return;
+  }
   var bat = e.target.closest('[data-qdkbat]');
   if (!bat && !e.target.closest('[data-qdkxem]')) return;
   if (qdKhoaDang) return;

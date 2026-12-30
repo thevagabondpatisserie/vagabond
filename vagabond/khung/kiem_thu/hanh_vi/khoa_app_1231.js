@@ -71,6 +71,19 @@ function hoi(m, tra) { m.g.__hoi = []; m.g.Notification.requestPermission = () =
     m.chay('DY_LAN = 0; dyNhac(); qdNhac()'); await nghi();
     bang('hộp', m.tl.querySelectorAll('.sh').length, 0);
   });
+  await ca('hộp nghiệp vụ mở từ trước khi khoá không bấm được, kể cả sau khi sang Chấm công; bật thông báo xong thì còn nguyên; hộp hỏi Đăng xuất của màn khoá vẫn bấm được', async function () {
+    const m = await mo({ ua: AND, quyen: 'granted' });
+    m.chay('confirmSheet("Xác nhận nhập kho?", "Mẫu", "Nhập kho")');
+    const h0 = m.tl.querySelector('.sh'), tt = n => [n.getAttribute('inert') != null, n.style.visibility || ''];
+    m.g.Notification.permission = 'denied'; await m.chay('qdKhoaDo()'); await nghi();
+    bang('khoá', [!!khoa(m), tt(h0)], [true, [true, 'hidden']]);
+    khoa(m).onclick({ target: khoa(m).querySelector('[data-qdkra]') }); m.chay('qdKhoaVe()');
+    const hs = m.tl.querySelectorAll('.sh'); bang('hộp Đăng xuất', [hs.length, tt(hs[1])], [2, [false, '']]);
+    hs[1].remove(); m.chay('var bao = document.createElement("div"); bao.className = "tst"; document.body.appendChild(bao); qdKhoaVe()'); bang('câu báo', tt(m.tl.querySelector('.tst')), [false, '']);
+    await bam(m, '[data-qdkcc]'); bang('ở Chấm công', [khoa(m), tt(h0)], [null, [true, 'hidden']]);
+    m.g.Notification.permission = 'granted'; await m.chay('qdKhoaDo()'); await nghi();
+    bang('bật xong', tt(h0), [false, '']);
+  });
   const NS = 'S.stack = [function () { scrNhom({ k: "NS", ten: "Nhân sự", mau: "#000" }); }]; S.duong = [""]; S.cuon = [0]; VGB_HUB.NSCC = VGB_HUB.NSCC || {}; vgbChiaNhom = function () { return []; }; render()';
   await ca('phân hệ Nhân sự: đơn chờ mình duyệt nằm ở Việc cần làm, tối đa ba dòng, bấm là mở đúng đơn; hết đơn thì không có khối; đọc hỏng vẫn có đường vào', async function () {
     const D = ['Y1', 'Y2', 'Y3', 'Y4'].map(x => don(x));
@@ -88,6 +101,21 @@ function hoi(m, tra) { m.g.__hoi = []; m.g.Notification.requestPermission = () =
     bang('không có đơn', m2.tl.querySelector('#dyKhoi').innerHTML, '');
     const m3 = await mo({ ua: WIN }); m3.chay('S.chamCong = { cho_duyet: 2 }; var c3 = rawCall; rawCall = function (a, b) { return a === "' + HOP + '" ? Promise.reject(new Error("x")) : c3(a, b); }; ' + NS); await nghi();
     bang('đọc hỏng', !!m3.tl.querySelector('#dyKhoi').querySelector('[data-dykhoi]'), true);
+  });
+  await ca('màn duyệt mở ra chỉ có đơn phần mình; bấm Phạm vi mới thấy mọi bộ phận; mở từ thông báo thì vẫn thấy đơn của người khác; ai chỉ có đơn phần mình thì không có bộ lọc này', async function () {
+    const D = [Object.assign(don('Y1'), { phan_minh: 1 }), Object.assign(don('Y2'), { phan_minh: 0 }), Object.assign(don('Y3'), { phan_minh: 0 })];
+    const xem = async (dong, truoc) => { const m = await mo({ ua: WIN }, { [HOP]: { nhan: 0, dong: [] }, [DS]: { hom_nay: '2026-12-29', dong } }); m.chay((truoc || '') + 'S.stack = [scrNsDuyet]; S.duong = [""]; S.cuon = [0]; scrNsDuyet()'); await nghi(); return m; };
+    const nut = m => m.tl.querySelectorAll('[data-dyok]').map(x => x.getAttribute('data-dyok'));
+    const bamD = async (m, q) => { m.chay('dyBam')({ target: m.tl.querySelectorAll(q).slice(-1)[0] }); await nghi(); };
+    let m = await xem(D);
+    bang('mặc định', nut(m), ['Y1']);
+    if (m.tl.querySelector('#vgb').innerHTML.indexOf('Chờ duyệt <b>1</b>') < 0 && m.tl.querySelector('#vgb').innerHTML.replace(/<[^>]*>/g, '').indexOf('Chờ duyệt 1') < 0) throw new Error('số đếm chưa theo phần mình');
+    await bamD(m, '[data-dypv="het"]'); bang('mọi bộ phận', nut(m), ['Y1', 'Y2', 'Y3']);
+    await bamD(m, '[data-dypv=""]'); bang('về phần mình', nut(m), ['Y1']);
+    m = await xem(D.slice(1)); bang('không có đơn phần mình', [nut(m), m.tl.querySelectorAll('[data-dypv="het"]').length, m.tl.querySelector('#vgb').innerHTML.indexOf('2 đơn khác do người phụ trách') >= 0], [[], 2, true]);
+    await bamD(m, '[data-dypv="het"]'); bang('nút mở rộng ở màn trống', nut(m), ['Y2', 'Y3']);
+    m = await xem(D, 'dyMo = "Y3"; '); bang('đơn mở từ thông báo đứng đầu', nut(m)[0], 'Y3');
+    m = await xem(D.slice(0, 1)); bang('chỉ có phần mình', [nut(m), !!m.tl.querySelector('[data-dypv]')], [['Y1'], false]);
   });
   console.log(dat + ' ca dat, ' + hong + ' ca hong');
   process.exit(hong ? 1 : 0);
