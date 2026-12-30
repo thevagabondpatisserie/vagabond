@@ -332,6 +332,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onepay_dat_637,
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
+	thu_si_phi_giao_1255,
 	thu_gia_si_890,
 	thu_de_xuat_gia_si_1257,
 	thu_si_ngung_ban_899,
@@ -489,7 +490,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
 	thu_quy_tac_ma_1004,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
-	thu_bao_bi_1013,
+	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	thu_nhan_du_1053,
@@ -968,6 +969,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
+	thu_bang_tin_1262,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,

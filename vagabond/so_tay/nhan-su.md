@@ -1848,3 +1848,60 @@ Bộ phận chính lấy từ Nhân sự. Không tự sửa quyền mình. Giám
 Giám đốc hoặc Chủ công ty bấm [[Áp dụng]], xem người thêm/bớt rồi xác nhận. AP Giám đốc chỉ xem. Khi bảng vừa đổi, phải xem lại trước khi bấm.
 
 Trong [[Lịch sử]], chọn [[Quay lại bản này]] hoặc [[Tắt áp dụng]], xem trước rồi xác nhận. Tắt trở về quyền theo gói, máy vẫn không cấp lại quyền đã gỡ. Không thay quyền lập, duyệt, chi. Người khác nhận quyền khi mở lại app.
+
+## Bảng thông báo ở phân hệ Nhân sự
+Từ khoá: bảng thông báo, ghim tin, tin công ty, nhắc nhở, việc riêng, thông báo chung, gỡ tin
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên; ghim tin: giám đốc, quản lý bộ phận | Nhân sự, dưới nút Chấm công | [[Ghim tin]] |
+
+**Các bước**
+1. Mở phân hệ Nhân sự. Hệ thống tự ghim việc của bạn: ca sắp tới, hồ sơ còn thiếu, đơn chờ bạn duyệt, lịch mới, ngày lễ sắp tới.
+2. Bấm vào tờ nào thì mở đúng màn để làm việc đó. Làm xong thì tờ tự gỡ.
+3. Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
+4. Giám đốc, quản lý bấm [[Ghim tin]], chọn Thông báo hay Nhắc nhở, chọn ai thấy tin, ghi tiêu đề, chọn ngày cuối còn hiện rồi bấm [[Ghim lên bảng]].
+
+**Lưu ý**
+- Chỉ ghim điều app không tự biết. Tin tự gỡ sau ngày cuối đã chọn, tối đa 60 ngày.
+- Nhắc nhở chỉ hiện vào những thứ đã chọn.
+- Quản lý ghim trong bộ phận mình phụ trách. Tin cho cả công ty do giám đốc ghim.
+- Tin chọn Một nhân viên thì chỉ người đó và người ghim thấy, app báo lên điện thoại của họ. Không ghi tiền, lương lên bảng.
+
+## Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+Từ khoá: giấy bếp, tờ còn thiếu, xung phong, nộp giấy, phiếu cân mẻ, sổ lệnh sản xuất, bếp thiếu giấy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên bếp, quản lý bếp | Nhân sự, Bảng thông báo | [[Xung phong nhận tờ này]] |
+
+**Các bước**
+1. In giấy ở màn In giấy cho bếp như mọi ngày. In tờ nào thì cả bếp phải nộp lại tờ đó.
+2. Ai làm mẻ nào thì ghi phiếu mẻ đó rồi chụp gửi nhóm Zalo của bếp. Khoảng 20 phút sau, bảng tự đếm tờ đã nộp.
+3. Bảng còn tờ thiếu thì bấm [[Xung phong nhận tờ này]] để mọi người biết bạn đang làm. Bận quá thì bấm Thôi nhận.
+4. Gửi ảnh rồi mà bảng vẫn báo thiếu, hoặc hôm nay không làm món đó: quản lý bếp bấm nút ⋯ ở tờ đó, chọn Đã nộp rồi hoặc Hôm nay không làm món này.
+
+**Lưu ý**
+- Một ngày đủ giấy khi mọi tờ đã in được nộp trước 12 giờ trưa hôm sau.
+- Mỗi ca app nhắc hai lần: giữa ca và 30 phút trước khi hết ca. Đủ giấy thì không nhắc. Lời nhắc không nêu tên ai.
+- Thiếu giấy không chặn Ra ca.
+- Ảnh chụp tờ còn trống thì không tính là đã nộp. Phiếu cân mẻ thành phẩm và tờ trống viết tay chưa được đếm.
+- Bảng chỉ tự đếm khi giám đốc đã chọn nhóm bếp ở Cài đặt của Tin Zalo.
+
+## Thưởng bếp nộp đủ giấy
+Từ khoá: thưởng nộp giấy, thưởng bếp, thưởng tuần, mức trần thưởng, dự trù thưởng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Nhân sự, Bảng thông báo | [[Thưởng nộp giấy]] |
+
+**Các bước**
+1. Bấm [[Thưởng nộp giấy]], chọn thứ Hai bắt đầu, số tuần, mức mỗi người mỗi tuần, số ngày đủ giấy để đạt và tổng tiền tối đa. Bấm [[Bật thưởng]].
+2. Từ trưa Chủ Nhật, mở lại để xem bếp nào đạt, bao nhiêu người, bao nhiêu tiền. Bấm [[Soạn phiếu thưởng]].
+3. Hệ thống mở phiếu Thưởng nhân viên bản nháp. Xem lại tên, số tiền rồi gửi. Gửi xong tiền thưởng cộng vào kỳ lương.
+
+**Lưu ý**
+- Thưởng cho mọi người của bếp đạt có chấm công trong tuần, không tính giám đốc.
+- Hệ thống không tự chi và không soạn phiếu vượt tổng tiền tối đa.
+- Mỗi tuần một phiếu. Huỷ phiếu thì soạn lại được.
+- Màn ghi rõ số tờ quản lý bếp đánh dấu tay và số tờ đã bỏ trong tuần để đối chiếu.

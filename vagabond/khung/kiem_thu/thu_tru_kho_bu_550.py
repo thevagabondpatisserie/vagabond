@@ -135,7 +135,8 @@ class Hop:
 		self.dem = {}
 		self.hong_mon, self.hong_het = set(hong_mon or ()), hong_het
 
-	def lap_phieu(self, si, kho, tk632, lay, nguon):
+	def lap_phieu(self, si, kho, tk, lay, nguon):
+		self.tk = tk
 		if self.hong_het:
 			raise self.hong_het
 		if any(k[0] in self.hong_mon for k in lay):
@@ -195,6 +196,36 @@ def _ve_hang():
 	la("ô Trừ bù", h.si.vgb_tru_bu, "Đủ")
 	la("chip màn hình", tb.trang_thai_kho(h.si), "da_tru_bu")
 	la("tồn D1 không âm", h.ton[B], 4.0)
+
+
+@ca("v1262 trừ bù: đơn tặng vào 64181, hoá đơn bán vào 632, chưa khai 64181 thì chờ chứ không ghi nhầm 632")
+def _tk_tang():
+	from vagabond import hang_tang_kho as tk
+	h = Hop({A: 1}, {A: 5})
+	h.chay()
+	la("bán", h.tk[:3], "632")
+	h = Hop({A: 1}, {A: 5}, si={"vgb_tang_so_cai": 1})
+	with patch.object(tk, "tk_gia_von", lambda kho, ct: "64181 - TV"):
+		h.chay()
+	la("tặng", (h.tk, h.si.vgb_chua_tru_kho), ("64181 - TV", 0))
+
+	def hong(kho, ct):
+		raise ValueError("chưa có 64181")
+	h = Hop({A: 1}, {A: 5}, si={"vgb_tang_so_cai": 1})
+	with patch.object(tk, "tk_gia_von", hong):
+		r = h.chay()
+	la("chưa khai thì chờ", (r["ok"], h.phieu, h.si.vgb_chua_tru_kho), (0, [], 1))
+
+
+@ca("v1262 dấu Chờ giá vốn của đơn tặng đi cùng dấu Chưa trừ kho, hoá đơn bán không bị đụng")
+def _cho_gia_von():
+	for tang, gt, mong in ((1, {"vgb_chua_tru_kho": 0}, 0), (1, {"vgb_chua_tru_kho": 1}, 1), (1, {"vgb_tru_bu": "Một phần"}, None),
+			(0, {"vgb_chua_tru_kho": 0}, None)):
+		si, ghi = D(name="HDB-X", vgb_tang_so_cai=tang), []
+		si.set = lambda k, v: None
+		with patch.object(tb.frappe, "db", NS(set_value=lambda dt, ten, g, **k: ghi.append(g))):
+			tb._ghi_hd(si, gt)
+		la("%s %s" % (tang, gt), ghi[0].get("vgb_tang_cho_gia_von"), mong)
 
 
 @ca("v550 kho vẫn chưa có gì: không lập phiếu, ô Trừ bù giữ nguyên, tờ vẫn chờ")

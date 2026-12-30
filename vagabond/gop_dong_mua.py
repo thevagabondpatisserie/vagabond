@@ -111,10 +111,12 @@ def _dong_gop(ma, da_ghi_so=False):
 		{"ma": tuple(ma)}, as_dict=True)
 
 
-def da_dat(ma, da_ghi_so=False, cot="stock_qty"):
-	"""{dòng phiếu xin: lượng nằm trong các dòng gộp, theo đơn vị kho}."""
+def da_dat(ma, da_ghi_so=False, cot="stock_qty", bo_qua_don=""):
+	"""{dòng phiếu xin: lượng nằm trong các dòng gộp, theo đơn vị kho}. bo_qua_don: không tính đơn này."""
 	ra = {}
 	for r in _dong_gop(ma, da_ghi_so):
+		if bo_qua_don and r.parent == bo_qua_don:
+			continue
 		for ten, sl in rai(doc_o(r.o), r[cot]).items():
 			ra[ten] = ra.get(ten, 0) + sl
 	return ra
