@@ -756,7 +756,7 @@ def _doc_khoa(ma):
 
 def _luu(doc):
 	from vagabond import nghi_tuan_ns
-	# v1252: chuẩn giờ tháng theo ngày nghỉ ĐÃ DUYỆT; phiếu rời trạng thái đã duyệt thì giá trị đó vẫn áp (rà #1287).
+	# v1258: chuẩn giờ tháng theo ngày nghỉ ĐÃ DUYỆT; phiếu rời trạng thái đã duyệt thì giá trị đó vẫn áp (rà #1287).
 	cu = frappe.db.get_value(DT, doc.name, ["trang_thai", "ngay_nghi"], as_dict=True)
 	if cu and cu.trang_thai in TT_LAM_MAU_LICH:
 		nghi_tuan_ns.nho_onboard(doc.name, cu.ngay_nghi)

@@ -279,7 +279,7 @@ function bcCacThang(homNay, so) {
   return ra;
 }
 
-/* THUẦN v1252: dòng Nghỉ mỗi tuần của một người, chuẩn tháng lấy từ máy chủ (nghi_tuan_ns.cho_man). */
+/* THUẦN v1258: dòng Nghỉ mỗi tuần của một người, chuẩn tháng lấy từ máy chủ (nghi_tuan_ns.cho_man). */
 function bcNghiPhu(n) {
   return (+n.goi_y === 2 ? 'Máy gợi ý 2 ngày: chưa chấm Thứ Bảy, Chủ Nhật nào' : 'Ca phát sinh tháng ' + bcThangChu(n.tu) + ' cần ' + bcSo(n.can[n.so]) + ' tiếng') + '. Chạm để đổi.';
 }

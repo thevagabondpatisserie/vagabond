@@ -72,7 +72,7 @@ def ten_gon(ho_ten):
 def soan(luot, ca, ten_bp, ten_diem, tinh, con_sot="", thang=""):
 	"""THUẦN: (tiêu đề, thân) của thông báo. Tiêu đề chỉ có tên nhân viên (anh Việt 27/12/2026: "Tên nhân viên phải đưa
 	lên đầu", v1079 để giờ trước nên tên bị cắt). luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan, bam (giờ bấm thật,
-	khi tin nói về ca được đóng kèm). thang: số tiếng còn lại của tháng, đứng sau chữ Ca phát sinh (v1252). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
+	khi tin nói về ca được đóng kèm). thang: số tiếng còn lại của tháng, đứng sau chữ Ca phát sinh (v1258). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
 	from vagabond.cham_cong import gio_dang_dung, gio_phut
 
 	gio = gio_phut(luot.get("luc"))
@@ -195,7 +195,7 @@ def gui_tin(luot, ca):
 	cd = cc._cd()
 	chinh = next((r for r in ds if r.name == l.lich_ca), ds[-1])
 	from vagabond import gio_thang
-	# v1252: người làm Ca phát sinh ra ca thì chính họ và giám đốc biết tháng còn bao nhiêu tiếng. Quản lý xem ở Bảng chấm công theo phạm vi của mình.
+	# v1258: người làm Ca phát sinh ra ca thì chính họ và giám đốc biết tháng còn bao nhiêu tiếng. Quản lý xem ở Bảng chấm công theo phạm vi của mình.
 	p = gio_thang.cua_ca(chinh, cd, cc.luc(l.luc)) if l.loai == "Ra ca" else None
 	if p:
 		gio_thang.bao_nhan_vien(l, chinh, p)

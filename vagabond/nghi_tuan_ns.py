@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1252: mỗi người nghỉ một hay hai ngày một tuần, để tính chuẩn giờ tháng của Ca phát sinh.
+"""v1258: mỗi người nghỉ một hay hai ngày một tuần, để tính chuẩn giờ tháng của Ca phát sinh.
 
 Anh Việt 30/12/2026: chuẩn (số ngày của tháng trừ 4) x 8 chỉ hợp người nghỉ một ngày. "Có những người nghỉ 2 ngày nhưng có
 những người nghỉ 1 ngày/tuần nhé. Tuỳ theo". Cách đếm ngày công theo cột Công chuẩn của bảng lương Adecco.

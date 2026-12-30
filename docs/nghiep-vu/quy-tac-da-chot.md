@@ -364,8 +364,8 @@
 ## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
 - Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
 - Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
-- (anh Việt 30/12/2026, v1252) Người làm Ca phát sinh là chính (quản lý bộ phận, văn phòng, kho) phải được báo tháng này còn phải làm bao nhiêu tiếng: trên màn Chấm công, sau mỗi lần chấm, và trên điện thoại sau Ra ca. Chỉ chính người đó và giám đốc nhận số này, không gửi nhóm. Báo từ tháng 1/2027. Chỉ nhắc, không chặn. Một nguồn: `gio_thang.py`, số lấy từ `cham_cong.tong_hop`; ca chốt `thu_gio_thang_1252` (khung và bench).
-- (anh Việt 30/12/2026, v1252) Chuẩn tháng của Ca phát sinh theo số ngày nghỉ mỗi tuần của TỪNG người, áp từ tháng 1/2027: nghỉ hai ngày thì đếm Thứ Hai tới Thứ Sáu, nghỉ một ngày thì trừ các Chủ Nhật, khớp cột Công chuẩn của bảng lương Adecco. Tháng 12/2026 về trước giữ (số ngày của tháng trừ 4). Một nguồn: `nghi_tuan_ns.py`; Kế toán, giám đốc khai ở Bảng chấm công, chip Tháng; tháng đã khoá kỳ thì chặn đổi.
+- (anh Việt 30/12/2026, v1258) Người làm Ca phát sinh là chính (quản lý bộ phận, văn phòng, kho) phải được báo tháng này còn phải làm bao nhiêu tiếng: trên màn Chấm công, sau mỗi lần chấm, và trên điện thoại sau Ra ca. Chỉ chính người đó và giám đốc nhận số này, không gửi nhóm. Báo từ tháng 1/2027. Chỉ nhắc, không chặn. Một nguồn: `gio_thang.py`, số lấy từ `cham_cong.tong_hop`; ca chốt `thu_gio_thang_1252` (khung và bench).
+- (anh Việt 30/12/2026, v1258) Chuẩn tháng của Ca phát sinh theo số ngày nghỉ mỗi tuần của TỪNG người, áp từ tháng 1/2027: nghỉ hai ngày thì đếm Thứ Hai tới Thứ Sáu, nghỉ một ngày thì trừ các Chủ Nhật, khớp cột Công chuẩn của bảng lương Adecco. Tháng 12/2026 về trước giữ (số ngày của tháng trừ 4). Một nguồn: `nghi_tuan_ns.py`; Kế toán, giám đốc khai ở Bảng chấm công, chip Tháng; tháng đã khoá kỳ thì chặn đổi.
 - Tên nhân viên đứng đầu tin, một mình ở tiêu đề để điện thoại không cắt (anh Việt 27/12/2026, v1088).
 
 ## Tên người đặt ở thẻ Tạo đơn tự điền (anh Việt 26/12/2026 23:30, v1082)
@@ -584,7 +584,8 @@
 ## Người nhận bánh không thấy giá; xác nhận trước khi giao (anh Việt 28/12/2026, v1149)
 - Nguyên văn: "nhớ là không có giá tiền em nhé vì người nhận nhiều khi là người được tặng". Link, tin, trang gửi người nhận không có giá, tổng tiền, mã QR hay nút thanh toán. Dùng trang theo dõi giao hàng (`theo_doi_giao_thuan.link`), không dùng trang đơn hàng.
 - Máy nhắn người đặt; người nhận là người khác thì chỉ dặn người đặt chuyển link, không nhắn thẳng. Zalo chỉ gửi tới `Van Don.sdt_dat` (số người đặt chép từ đơn gốc); ô `sdt` có khi là số người nhận nên không dùng để tự nhắn. Đơn chỉ có số người nhận thì nhắc Sales xin số người đặt, không gọi xác nhận trước với người nhận.
-- "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Chỉ khi Zalo từ chối riêng số đó; chưa rõ đã gửi chưa thì không gửi thêm.
+- "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Chỉ khi Zalo từ chối riêng số đó; chưa rõ đã gửi chưa thì không gửi thêm. Áp cho cả tin đang giao kèm link theo dõi của đơn web (anh Việt 30/12/2026, mẫu `vgb_dang_giao`, `tin_giao_web.gui`).
+- Đơn Sales lên từ khung chat: link giao hàng gửi trong chat trước cho khỏi tốn phí; chat chắc chắn không gửi được (hết hạn nhắn, kênh từ chối, nhóm chat, không còn khung chat) mới gửi Zalo tới số người đặt (anh Việt 30/12/2026 chọn "Thêm Zalo dự phòng", `tin_giao_web.gui_don_chat`). Không gửi cả hai. Tắt tin ở Cài đặt trợ lý thì Zalo cũng không gửi. Đơn Pancake không từ khung chat vẫn không gửi. Nút của tin mở trang theo dõi không có giá.
 - Khách bấm nhận đúng giờ thì đơn hiện chip "Khách đồng ý giao", không ghi kênh, ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy để khỏi gọi (anh Việt 28/12/2026 23:12, 23:58).
 - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
 - Giờ hỏi (anh Việt 30/12/2026, v1244): "đơn hàng đang được giao thì phải gửi trong ngày giao thôi", không hỏi từ hôm trước vì khách có khi tới ngày đó mới biết mình bận. 14:33 cùng ngày: "nhắn trước cái khung giờ đấy khoảng 1 tiếng", "Rải ra chứ không phải nhắn hết lúc 8 giờ sáng". Máy hỏi trước khung 90 phút, vì đúng một tiếng thì đơn đã phân công tới lượt tin đang giao và không được hỏi. Khung 8h hỏi 6h45, khung 7h nhân viên gọi, không có khung thì hỏi 8h. Số nằm ở đầu `hoi_truoc_giao_thuan`.
@@ -779,3 +780,9 @@
 - Không chặn Sales gửi, không chặn Kế toán chi, không tự chi. Chỉ hai mức Nên chi, Cần xem.
 - Tiền khách đã trả của phiếu hoàn chỉ tính ở một hàm `hoan_tien.nguon_tien` (sao kê, OnePay, quẹt thẻ, tiền mặt).
 - Chat Zalo riêng của nhân viên không được đọc, không chép vào phiếu. Ca chốt `thu_soat_hoan_tien_1239` (khung và bench).
+
+## Thẻ xem trước khi dán link: "Dare to Know" chỉ cho link nội bộ (anh Việt 30/12/2026, v1251)
+- Link gửi người ngoài (Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng của khách) có ảnh, tiêu đề, mô tả riêng đúng việc của link đó, cùng bộ hình với banner email.
+- Chữ trên hình anh Việt chọn 30/12: "Cổng hợp tác nhà cung cấp", "Bức tranh nhân sự", "Quản lý đơn đặt hàng". Tên màn và tên trang bên trong giữ nguyên.
+- Câu chữ trên thẻ là chung, không ghi tên công ty, tên khách, số tiền: ứng dụng nhắn tin lưu lại thẻ.
+- Một nguồn `xem_truoc_link.LOAI`. Ca chốt `thu_xem_truoc_link_1226`: thêm mẫu trang gửi ngoài mà quên thẻ là đỏ.

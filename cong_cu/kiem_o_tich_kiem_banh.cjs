@@ -71,7 +71,7 @@ const do_o = l => l.evaluate(e => {
       await p.locator('[data-menu]').click();
       const o = p.locator('#kb-mn-t0');
       await o.waitFor();
-      const co_chon = {rong: 22, cao: 22, nen: 'rgb(13, 148, 136)', dau: true, chon: true};
+      const co_chon = {rong: 22, cao: 22, nen: 'rgb(18, 22, 25)', dau: true, chon: true};
       const bo_chon = {rong: 22, cao: 22, nen: 'rgb(255, 255, 255)', dau: false, chon: false};
       assert.deepEqual(await do_o(o), co_chon, rong + ' px: ô đang chọn');
       await o.click();

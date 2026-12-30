@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1252: báo số tiếng còn phải làm trong tháng cho người chấm Ca phát sinh (anh Việt 30/12/2026: "nhớ báo cho bạn ấy là
+"""v1258: báo số tiếng còn phải làm trong tháng cho người chấm Ca phát sinh (anh Việt 30/12/2026: "nhớ báo cho bạn ấy là
 trong tháng này còn phải làm bao nhiêu tiếng", áp cho quản lý bộ phận, văn phòng, kho).
 
 Số giờ, chuẩn tháng lấy từ cham_cong.tong_hop như Bảng chấm công, tệp này không tự tính lại. Ai làm ca phát sinh là chính

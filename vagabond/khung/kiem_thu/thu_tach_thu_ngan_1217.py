@@ -63,5 +63,5 @@ def _():
 	tep = os.path.join(os.path.dirname(__file__), "hanh_vi", "kiem_banh_lui_1217.js")
 	kq = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	dung("chạy được: " + kq.stderr[-500:], kq.returncode == 0)
-	s, b = ["/phan-he-ban-hang", None], ["/phan-he-thu-ngan-pos", "‹ Thu ngân POS"]
+	s, b = ["/phan-he-ban-hang", None], ["/phan-he-thu-ngan-pos", "Về Thu ngân POS"]
 	la("các lượt", json.loads(kq.stdout), {"tu_sales": s, "tu_quay": b, "quay_roi_the": b, "quay_roi_sales": s, "mo_thang": s, "khoa_bo_nho": b})

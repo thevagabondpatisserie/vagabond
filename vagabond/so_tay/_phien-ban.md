@@ -11,14 +11,55 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-
-## v1252
+## v1258
 - Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
 - Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
 - Thông báo khi nhân viên vào ca, ra ca
 Mới: Người chấm Ca phát sinh thấy ngay tháng này đã làm bao nhiêu, còn phải làm bao nhiêu tiếng: trên màn Chấm công, lúc bấm Vào ca, Ra ca, và trên điện thoại sau mỗi lần Ra ca. | Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
 Mới: Chuẩn tháng của Ca phát sinh tính theo từng người nghỉ một hay hai ngày một tuần, đếm ngày công như bảng lương Adecco, từ tháng 1/2027. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
 Việc Kế toán: Bảng chấm công, chip Tháng: xem lại số ngày nghỉ mỗi tuần của người chấm Ca phát sinh trước khi khoá kỳ tháng 1. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+
+## v1252
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Giám đốc xem và duyệt hình ngay trong chat với trợ lý, brief trên app tự đổi trạng thái. | Góp ý và duyệt bản thiết kế
+Sửa: Tin về brief thiết kế chỉ báo qua app, không gửi Zalo riêng nữa. | Nhận brief, nộp bản thiết kế
+Việc Marketing: Designer nộp hình ở Brief thiết kế, không gửi qua Zalo. Mọi người bật thông báo của app trên điện thoại. | Nhận brief, nộp bản thiết kế
+
+## v1251
+- Không đổi thao tác: ảnh và câu xem trước khi dán link Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng vào Zalo.
+
+## v1250
+- Trả lời bình luận Facebook, Instagram, Threads
+- Bài Threads viết riêng, gọn trong một bài
+- Xem số của từng bài đăng, bài nào ra đơn
+- Tuần này nên đăng gì
+- Chân bài (CTA) theo chủ đề
+Mới: Bình luận dưới bài Facebook, Instagram, Threads về Madeleine, có câu soạn sẵn, bấm là gửi. Giám đốc bật thì câu có đủ dữ liệu hệ thống tự trả lời. | Trả lời bình luận Facebook, Instagram, Threads
+Mới: Mỗi bài đã đăng hiện lượt xem, tương tác và số đơn web đến từ đúng bài đó. | Xem số của từng bài đăng, bài nào ra đơn
+Mới: Sáng thứ Hai hệ thống đề xuất tối đa ba bài cho tuần, bấm Viết bài là có bài nháp. | Tuần này nên đăng gì
+Sửa: AI viết Threads riêng, một ý, gọn trong một bài, không còn cắt khúc bài Facebook. | Bài Threads viết riêng, gọn trong một bài
+Việc Sales / Quầy: Mở Madeleine, bấm nút hình bong bóng, đọc câu soạn sẵn rồi gửi. | Trả lời bình luận Facebook, Instagram, Threads
+Việc Marketing: Sáng thứ Hai mở Kế hoạch marketing, mục Ý tưởng, bấm Viết bài ở khối Tuần này nên đăng. | Tuần này nên đăng gì
+
+## v1249
+- Đếm một món bánh trên bảng Kiểm bánh
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó để gõ số, không sổ ra cả danh sách. Có nút Đếm tiếp sang món chưa đếm kế tiếp. | Đếm một món bánh trên bảng Kiểm bánh
+Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong; bấm đổi ngày, đổi quầy hay nút khác ngay sau khi gõ thì số vẫn vào đúng chỗ. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Trang Kiểm bánh và trang Bán thành phẩm bánh ổ theo giao diện mới của app: số Còn to kèm phép tính, nút Đếm bánh ở đầu, lọc nhóm và trạng thái bấm mới sổ. Cách tính giữ nguyên. | Đếm một món bánh trên bảng Kiểm bánh
+Việc Sales / Quầy: Đếm lẻ một món thì bấm ô Kiểm tay của món đó. Đếm cả tủ thì bấm Đếm bánh như cũ. | Đếm một món bánh trên bảng Kiểm bánh
+
+## v1248
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: phần giới thiệu và thẻ đăng ký nằm cạnh nhau, món xếp thẻ ảnh bốn cột, tài khoản chia hai cột. Điện thoại vẫn một cột. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
+## v1247
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+- Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khung chat không gửi được thì link theo dõi giao hàng tự gửi qua Zalo tới số người đặt. | Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khách đặt web không dùng Zalo thì tin link theo dõi giao hàng tự gửi qua WhatsApp. Chạy sau khi Meta duyệt mẫu tin. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi

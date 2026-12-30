@@ -1180,7 +1180,7 @@ def gio_mot_cong_ps(cd):
 def chuan_thang_ps(thang, cd, nghi_tuan=1):
 	"""THUẦN v869: chuẩn Ca phát sinh của tháng (thang: 2026-12 hoặc một ngày trong tháng).
 	Tháng 30 ngày: 26 công, 208 giờ; 31 ngày: 27 công, 216 giờ; tháng 2 (28 ngày): 24 công, 192 giờ.
-	v1252 (anh Việt 30/12/2026): từ tháng 1/2027 đếm ngày công theo số ngày nghỉ mỗi tuần của từng người (nghi_tuan_ns)."""
+	v1258 (anh Việt 30/12/2026): từ tháng 1/2027 đếm ngày công theo số ngày nghỉ mỗi tuần của từng người (nghi_tuan_ns)."""
 	d0 = ngay(str(thang)[:7] + "-01")
 	so_ngay = (cuoi_thang(d0) - d0).days + 1
 	n = so_ngay - NGHI_THANG_PS
