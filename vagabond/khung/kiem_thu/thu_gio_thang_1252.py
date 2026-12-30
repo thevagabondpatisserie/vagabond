@@ -49,6 +49,24 @@ def _ai():
 	la("tháng chưa có ca phát sinh", (g.cau(None), g.ngan(None)), ("", ""))
 
 
+@ca("v1252 (Codex #1287) ca có lịch vào muộn đang làm vẫn được trừ như ca vào đúng giờ; làm xong thì thôi; phần thiếu nằm ở ca đã xếp thì không nói đủ giờ")
+def _codex():
+	cd = dict(cc.MAC_DINH, gio_chuan_phat_sinh=8)
+	r = {"ngay": "2027-01-23", "gio_vao": "08:00", "gio_ra": "16:00", "vao_luc": "2027-01-23 08:10:00", "ra_luc": None, "can_ra": 1,
+		"cho_muon": 5, "phat_sinh": 0, "he_so": 1, "trang_thai": cc.DA_GUI}
+
+	def xep(r, luc):
+		t = cc.tinh_ca(r, cd, luc)
+		return t["k"], g.them(dict(P), [(PS, {"k": "dung_gio"})] * 18 + [(r, t)], cd, luc)["da_xep"]
+	la("vào muộn, đang làm", xep(r, "2027-01-23 09:00:00"), ("di_muon", 8.0))
+	la("vào đúng giờ, đang làm", xep(dict(r, vao_luc="2027-01-23 08:00:00"), "2027-01-23 09:00:00"), ("dang_lam", 8.0))
+	la("vào muộn, đã ra", xep(dict(r, ra_luc="2027-01-23 16:00:00"), "2027-01-23 16:05:00"), ("di_muon", 0.0))
+	x = _x(gio=208.0, thieu=8.0, lich=["sap_toi"])
+	la("còn một ca đã xếp", (x["con"], g.ngan(x), g.tin(x, "", "")[0]), (0.0, "tháng 1 còn ca đã xếp", "Còn ca đã xếp"))
+	x = _x(gio=216.0, thieu=0.0)
+	la("đủ thật", (g.ngan(x), g.tin(x, "", "")[0]), ("tháng 1 đủ giờ", "Đủ giờ tháng 1"))
+
+
 @ca("v1252 thông báo: số tiếng đứng đầu, tiêu đề không quá 20 chữ; tin giám đốc ghi số tiếng ngay sau chữ Ca phát sinh, quản lý thì không")
 def _tin():
 	la("thân", g.tin(_x(), "08:39", "16:47"), ("Còn 66,75 tiếng",

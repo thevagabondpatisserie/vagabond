@@ -29,9 +29,19 @@ def them(p, tinh, cd, bay_gio):
 	con_hieu_luc = [(r, t) for r, t in tinh if t["k"] != "huy"]
 	ps = [t for r, t in con_hieu_luc if int(r.get("phat_sinh") or 0)]
 	lich = [(r, t) for r, t in con_hieu_luc if not int(r.get("phat_sinh") or 0)]
-	da_xep = sum(float(r.get("he_so") or 1) for r, t in lich if t["k"] in ("sap_toi", "chua_cham", "dang_lam")) * gio_mot_cong_ps(cd)
+	da_xep = sum(float(r.get("he_so") or 1) for r, t in lich if _chua_xong(r, t, cd)) * gio_mot_cong_ps(cd)
 	return dict(p, chinh=1 if p["thang"] >= TU_THANG and len(ps) > len(lich) else 0, da_xep=round(da_xep, 2), con=round(max(0.0, p["thieu"] - da_xep), 2),
 		ngay_con=(cuoi - min(max(ngay(bay_gio), d0), cuoi)).days, dang=1 if any(t["k"] == "dang_lam" for t in ps) else 0)
+
+
+def _chua_xong(r, t, cd):
+	"""THUẦN: ca có lịch chưa làm xong. Vào muộn thì tinh_ca ghi di_muon ngay khi ca còn đang chạy (Codex #1287), nên phải
+	nhìn thêm: chưa có giờ ra và chưa ra giờ công nào."""
+	from vagabond.cham_cong import gio_dung
+
+	if t["k"] in ("sap_toi", "chua_cham", "dang_lam"):
+		return True
+	return t["k"] == "di_muon" and not t.get("gio") and not gio_dung(r, cd)[1]
 
 
 def _thang(p):
@@ -44,7 +54,10 @@ def ngan(p):
 		return ""
 	if p.get("moi_vao"):
 		return "tháng %s đã làm %s tiếng" % (_thang(p), so(p["gio"]))
-	return "tháng %s còn %s tiếng" % (_thang(p), so(p["con"])) if p["con"] > 0 else "tháng %s đủ giờ" % _thang(p)
+	if p["con"] > 0:
+		return "tháng %s còn %s tiếng" % (_thang(p), so(p["con"]))
+	# Codex #1287: phần thiếu đã có ca xếp sẵn thì chưa phải đủ giờ, ca đó còn phải làm.
+	return ("tháng %s còn ca đã xếp" if p["thieu"] > 0 else "tháng %s đủ giờ") % _thang(p)
 
 
 def cau(p):
@@ -69,7 +82,7 @@ def tin(p, vao, ra):
 	if p.get("moi_vao"):
 		td = "Đã làm %s tiếng" % so(p["gio"])
 	else:
-		td = "Còn %s tiếng" % so(p["con"]) if p["con"] > 0 else "Đủ giờ tháng %s" % _thang(p)
+		td = "Còn %s tiếng" % so(p["con"]) if p["con"] > 0 else "Còn ca đã xếp" if p["thieu"] > 0 else "Đủ giờ tháng %s" % _thang(p)
 	return td, "%s\nCa vừa xong: vào %s, ra %s" % (cau(p), vao or "chưa rõ", ra or "chưa rõ")
 
 

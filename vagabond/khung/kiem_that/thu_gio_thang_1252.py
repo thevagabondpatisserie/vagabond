@@ -19,13 +19,13 @@ def _ra_ca():
 	xep, goi = [], []
 	with _dung() as h, patch.object(b, "xep", lambda luot, ds: xep.append((luot, ds))), patch.object(b, "_giam_doc", lambda: set()), patch.object(g, "TU_THANG", "2000-01"), \
 			patch.object(tb, "gui", lambda u, td, than, duong="/bep", tag=None, nut=None, giu_phut=None: goi.append((u, td, than, duong)) or {"gui": 1}):
-		nv = h.ho[2].nhan_vien
+		nv = h.nv[0]
 		frappe.db.set_value("Employee", nv, "date_of_joining", "2020-01-01")
 		v = h.bam(2, "08:00")
 		dung("vào ca: có câu, nói chưa tính ca đang làm", "Chưa tính ca đang làm" in v["gio_thang"])
 		r = h.bam(2, "16:30")
 		dung("ra ca: đã làm 8,5 tiếng, còn phải làm", "đã làm 8,5/" in r["gio_thang"] and "còn phải làm" in r["gio_thang"])
-		lich = h.doc(r["lich_ca"])
+		lich = frappe.db.get_value(cc.DT_LICH, r["lich_ca"], ["name", "ngay", "ra_luc"], as_dict=True)
 		p = cc.ps_thang_cua(nv, lich.ngay, h.cd, lich.ra_luc)
 		kt = cc.lam_bang_cong("thang", thang=str(lich.ngay)[:7], chi_ma=[lich.name], bay_gio=str(lich.ra_luc))["nguoi"][0]["tong"]
 		la("cùng số Bảng chấm công", (p["gio"], p["can"], p["thieu"], p["con"]), (kt["gio_ps"], kt["can_ps_gio"], kt["thieu_ps_gio"], kt["thieu_ps_gio"]))
