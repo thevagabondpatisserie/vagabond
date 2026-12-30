@@ -163,4 +163,78 @@ test('Biên độ mõ 0,8, hạt 0,28, chuông 0,2',()=>{
   const ctx={sampleRate:48000,createBuffer:(ch,n)=>{const a=new Float32Array(n);return {getChannelData:()=>a};}};
   for(const [kind,peak] of [['mo',.8],['hat',.28],['chuong',.2]])assert.ok(Math.abs(taoAm(ctx,kind).getChannelData(0).reduce((m,x)=>Math.max(m,Math.abs(x)),0)-peak)<.00001);
 });
-console.log(count + ' nhóm kiểm đạt. Ca Node không thay kiểm cảm giác chạm và nghe trên iPhone thật.');
+// v1243: các bộ tiếng gõ mõ.
+const TM = require('../../../public/js/tinh_tam_toan_man.js');
+test('Bộ tiếng: đủ tệp MP3, mọi lần chạm trỏ đúng một đoạn có trong tệp, đoạn không đè nhau', () => {
+  const path = require('node:path'), goc = path.resolve(__dirname, '..', '..', '..', 'public', 'am_thanh', 'go_mo');
+  assert.deepEqual(Object.keys(TM.BO_TIENG), ['go', 'techno', 'nhip', 'lofi', 'handpan', 'mua', 'lo_suoi']);
+  const canCo = [];
+  for (const [k, b] of Object.entries(TM.BO_TIENG)) {
+    assert.ok(b.ten && b.goi, k); if (k === 'go') continue;
+    canCo.push(k + '.mp3'); if (b.nenDai) canCo.push(k + '-nen.mp3');
+    for (let lan = 1; lan <= 200; lan++) { assert.ok(b.cat[TM.chonTieng(b, 'mo', lan)], k + lan); if (lan % 5 === 0) assert.ok(b.cat[TM.chonTieng(b, 'chuong', lan)], k + lan); }
+    b.cat.forEach((c, i) => { if (i) assert.ok(c[0] >= b.cat[i - 1][0] + b.cat[i - 1][1], k + ' đè nhau'); });
+    // 80 kbps đều: dung lượng suy ra độ dài, đủ chứa đoạn cuối và đủ một vòng nhạc nền cộng phần dư.
+    const dai = t => fs.statSync(path.join(goc, t)).size * 8 / 80000, cuoi = b.cat[b.cat.length - 1];
+    assert.ok(dai(k + '.mp3') > cuoi[0] + cuoi[1], k); if (b.nenDai) assert.ok(dai(k + '-nen.mp3') > b.nenDai + .5, k);
+  }
+  assert.deepEqual(fs.readdirSync(goc).sort(), canCo.sort(), 'không thừa, không thiếu tệp');
+  assert.equal(TM.boHopLe('jazz'), 'go'); assert.equal(TM.boHopLe(null), 'go'); assert.equal(TM.boHopLe('toString'), 'go');
+});
+test('Techno nhịp nền: tiếng luôn rơi đúng lưới, không trùng mốc, không đợi quá hai mốc', () => {
+  const b = 60 / 126 / 4; let cu = null;
+  for (let i = 0; i < 400; i++) {
+    const luc = 10 + i * .137, t = TM.mocNhip(luc, 10, b, cu); assert.ok(t !== null);
+    const lech = Math.abs((t - 10) / b - Math.round((t - 10) / b)) * b; assert.ok(lech <= .0301, 'lệch ' + lech);
+    assert.ok(t >= luc && t - luc <= 2 * b + 1e-9); if (cu !== null) assert.ok(t - cu > b / 2); cu = t;
+  }
+  cu = null; let bo = 0; for (let i = 0; i < 40; i++) { const luc = 10 + i * .02, t = TM.mocNhip(luc, 10, b, cu); if (t === null) bo++; else { assert.ok(t - luc <= 2 * b + 1e-9); cu = t; } }
+  assert.ok(bo > 0, 'gõ quá nhanh thì bỏ bớt, không dồn hàng');
+});
+test('Dò đúng chỗ bắt đầu có tiếng dù máy đệm nhiều hay ít', () => {
+  for (const dem of [0, .1, .126, .15]) { const a = new Float32Array(44100); for (let i = Math.round(dem * 44100); i < a.length; i++) a[i] = .5 * Math.sin(i - dem * 44100 + 1);
+    assert.ok(Math.abs(TM.dauTieng({ sampleRate: 44100, getChannelData: () => a }) - Math.max(0, dem - .002)) < .001, 'đệm ' + dem); }
+  assert.equal(TM.dauTieng({ sampleRate: 44100, getChannelData: () => new Float32Array(100) }), 0);
+});
+// Bảng Đổi tiếng chạy thật với DOM, mạng và bộ phát tiếng do ca điều khiển.
+async function kiemBang() {
+  const kho = {}, cho = [], phat = [];
+  const loc = (e, dk, ra = []) => { for (const c of e.children) { if (dk(c)) ra.push(c); loc(c, dk, ra); } return ra; };
+  function el(tag) { return { tag, children: [], attrs: {}, dataset: {}, hidden: false, textContent: '', className: '', parent: null,
+    get lastElementChild() { return this.children[this.children.length - 1] || null; },
+    appendChild(c) { c.parent = this; this.children.push(c); return c; }, insertBefore(c, r) { c.parent = this; this.children.splice(this.children.indexOf(r), 0, c); return c; },
+    remove() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; },
+    setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {}, focus() {}, querySelector() { return loc(this, c => c.attrs['aria-pressed'] === 'true')[0] || null; } }; }
+  const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} });
+  class Am { constructor() { this.state = 'running'; this.currentTime = 1; this.sampleRate = 8000; this.destination = {}; }
+    createDynamicsCompressor() { return { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect() {} }; }
+    createGain() { return { gain: param(), connect() {}, disconnect() {} }; }
+    createBuffer(c, n, sr) { const a = new Float32Array(n); return { length: n, sampleRate: sr, getChannelData: () => a }; }
+    createBufferSource() { const n = { playbackRate: param(), connect() {}, disconnect() {}, start() { if (n.buffer && n.buffer.ten) phat.push(n); }, stop() { n.dung = true; } }; return n; }
+    resume() { return Promise.resolve(); } decodeAudioData(b, ok) { ok({ ten: b, sampleRate: 8000, getChannelData: () => new Float32Array(10).fill(.5) }); } }
+  const the = { document: { createElement: el }, localStorage: { getItem: k => (k in kho ? kho[k] : null), setItem: (k, v) => { kho[k] = v; } }, AudioContext: Am,
+    fetch: u => new Promise((ok, loi) => cho.push({ u, xong: () => ok({ ok: true, arrayBuffer: () => Promise.resolve(u) }), hong: () => loi(Error('mạng')) })) };
+  the.window = the; Object.assign(the, { console, Math, Promise, Float32Array, setTimeout });
+  vm.createContext(the); vm.runInContext(fs.readFileSync(require.resolve('../../../public/js/tinh_tam_toan_man.js'), 'utf8'), the);
+  const V = the.VGB_TINH_TAM, nghi = () => new Promise(r => setTimeout(r, 5)); V.unlock();
+  const man = el('div'), hang = el('div'); hang.appendChild(el('button')); hang.appendChild(el('button'));
+  const t = V.ganTieng(man, hang); await nghi();
+  const che = man.children[0], bang = che.children[0], cau = () => bang.children[1].textContent, nut = k => loc(bang, c => c.dataset.tieng === k)[0];
+  const xong = ten => cho.filter(c => new RegExp('/' + ten + '(-nen)?\\.mp3').test(c.u)).forEach(c => c.xong());
+  assert.equal(hang.children[1].textContent, 'Đổi tiếng'); assert.equal(t.dangDung(), 'go'); assert.equal(cho.length, 0, 'mõ gỗ không tải gì'); assert.ok(!('vgb_tieng_mo' in kho));
+  // Chọn lofi rồi đổi ý sang mưa trước khi lofi về: lofi về sau không được giành chỗ.
+  nut('lofi').onclick(); assert.match(cau(), /Đang tải tiếng Lofi/); nut('mua').onclick(); xong('mua'); await nghi(); xong('lofi'); await nghi();
+  assert.equal(t.dangDung(), 'mua'); assert.equal(kho.vgb_tieng_mo, 'mua');
+  const nen = () => phat.filter(n => n.loop && !n.dung); assert.equal(nen().length, 1, 'đúng một nhạc nền'); assert.match(nen()[0].buffer.ten, /mua-nen/);
+  assert.ok(Math.abs(nen()[0].loopEnd - nen()[0].loopStart - 12) < 1e-9);
+  // Tải hỏng: giữ tiếng đang có, nói rõ, bấm lại thì tải lại được.
+  nut('nhip').onclick(); cho.filter(c => /nhip/.test(c.u)).forEach(c => c.hong()); await nghi();
+  assert.match(cau(), /Chưa tải được tiếng Techno nhịp nền/); assert.equal(t.dangDung(), 'mua'); assert.equal(kho.vgb_tieng_mo, 'mua'); assert.equal(nen().length, 1);
+  cho.length = 0; nut('nhip').onclick(); xong('nhip'); await nghi(); assert.equal(t.dangDung(), 'nhip'); assert.equal(nen().length, 1); assert.match(nen()[0].buffer.ten, /nhip-nen/);
+  // Về mõ gỗ: nhạc nền tắt. Đóng màn khi đang tải: tiếng về muộn không được kêu.
+  nut('go').onclick(); await nghi(); assert.equal(nen().length, 0); assert.equal(kho.vgb_tieng_mo, 'go');
+  nut('handpan').onclick(); t.go(); xong('handpan'); await nghi(); assert.equal(kho.vgb_tieng_mo, 'go'); assert.equal(nen().length, 0); assert.equal(man.children.length, 0); assert.equal(hang.children.length, 2);
+  phat.length = 0; V.play('mo'); assert.equal(phat.length, 0, 'đóng màn thì về tiếng gốc');
+  count++; console.log('Đạt: Bảng Đổi tiếng: đổi ý giữa chừng, tải hỏng, về mõ gỗ, đóng màn lúc đang tải');
+}
+kiemBang().then(() => console.log(count + ' nhóm kiểm đạt. Ca Node không thay kiểm cảm giác chạm và nghe trên iPhone thật.')).catch(e => { console.error(e); process.exit(1); });

@@ -37,3 +37,6 @@ node dong-goi-toan-man.cjs /duong/dan/ban-xem.html
 
 Lệnh cuối gộp mã và hình thành một tệp xem không cần mạng. Đã mở bằng Chromium giả lập cảm ứng
 390 x 670: kéo, vuốt, chạm nhanh, đổi kiểu, tắt tiếng đều đúng. Ảnh: `xem-toan-man.png`.
+
+## Tiếng gõ mõ (v1243)
+Các bộ tiếng trong nút Đổi tiếng tạo bằng [tao_tieng_mo.py](tao_tieng_mo.py), tự tổng hợp, không dùng bản thu. Chạy lại xong chép vị trí in ra vào BO_TIENG của tinh_tam_toan_man.js.
