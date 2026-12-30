@@ -44,6 +44,8 @@
     get khach_cu(){return C('tv659_ly_khach_cu', 'Quà chào mừng dành cho thành viên mới đăng ký. Quý khách đã là thành viên: hoàn thiện hồ sơ để nhận quà sinh nhật.');},
     get ho_so_thieu(){return C('tv6_ly_ho_so', 'Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.');},
     get qua_khong_thay(){return C('tv1218_qua_khong_thay', 'Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.');},
+    get qua_doi_mon(){return C('tv1224_doi_mon', 'Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại.');},
+    get qua_mon_het(){return C('tv1224_vua_het', 'Món quà này vừa hết. Quý khách vui lòng chọn món khác.');},
     get qua_het_han(){return C('tv1218_qua_het_han', 'Phần quà này đã hết hạn.');},
     get qua_thu_hoi(){return C('tv1218_qua_thu_hoi', 'Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực.');},
     get qua_nguoi_khac(){return C('tv1218_qua_nguoi_khac', 'Phần quà này đã có người nhận.');},
@@ -172,6 +174,7 @@
     het_han: ['tv6_vc_het', 'Hết hạn', 'xam'], da_huy: ['tv6_vc_huy', 'Đã huỷ', 'xam'] };
   function veVi(d) {
     const g = tim('vi'); g.replaceChildren();
+    veHoChieu(d.ho_chieu, tim('ho-chieu'));
     const ds = d.vi || [];
     if (!ds.length) g.append(tao('p', C('tv6_vi_rong', 'Chưa có voucher nào. Quà sinh nhật và ưu đãi sẽ nằm ở đây.'), 'phu nho'));
     ds.forEach(v => {
@@ -192,8 +195,133 @@
       g.append(ve);
     });
   }
+  /* v1219 Le Passeport Vagabond: chuyến du hành (anh Việt 30/12/2026). Cứ mỗi số tiền là tới một hành tinh, đủ hành tinh thì quà tự vào Ví
+     rồi đi chuyến mới. Số do máy chủ đếm từ hoá đơn. Nằm ở Trang chính, tách hẳn vé quà ở Ví quà. */
+  /* Bản đồ quỹ đạo cho số điểm dừng bất kỳ, THUẦN: các cung quanh ngôi sao đích, đi hết cung ngoài thì vòng vào cung trong.
+     Trả { rong, cao, sao, co (cỡ hành tinh), cung: [[rx, ry]], o: [[x, y]], doan(k): đường bay qua k điểm đầu }. */
+  function hinhQuyDao(n) {
+    const RONG = 360, CAO = 448, SX = 284, SY = 346, k = n <= 4 ? 1 : n <= 11 ? 2 : n <= 20 ? 3 : 4, buoc = k > 1 ? Math.min(92, 150 / (k - 1)) : 0;
+    const cung = [], dai = [], G0 = Math.PI * 1.02, G1 = Math.PI * 1.5;
+    for (let i = 0; i < k; i++) {
+      const rx = (k === 1 ? 205 : 246) - buoc * i, ry = (k === 1 ? 250 : 300) - buoc * i * 1.1, d = [0];
+      for (let t = 1; t <= 90; t++) { const a = G0 + (G1 - G0) * (t - 1) / 90, b = G0 + (G1 - G0) * t / 90; d.push(d[t - 1] + Math.hypot(rx * (Math.cos(b) - Math.cos(a)), ry * (Math.sin(b) - Math.sin(a)))); }
+      cung.push([rx, ry]); dai.push(d);
+    }
+    /* Chia điểm dừng theo độ dài từng cung để khoảng cách gần đều nhau. */
+    const tong = dai.reduce((a, d) => a + d[90], 0); let da = 0, luy = 0;
+    const o = [], diem = [], chia = dai.map((d, i) => { luy += d[90]; const c = i === k - 1 ? n - da : Math.round(n * luy / tong) - da; da += c; return c; });
+    const co = Math.max(34, Math.min(62, Math.min(...chia.map((c, i) => dai[i][90] / Math.max(1, c - 1))) - 8, k > 1 ? buoc - 6 : 62));
+    const tai = (i, g) => [SX + cung[i][0] * Math.cos(g), SY + cung[i][1] * Math.sin(g)];
+    chia.forEach((c, i) => {
+      const xuoi = i % 2 === 0;
+      for (let t = 0; t <= 90; t++) diem.push(tai(i, G0 + (G1 - G0) * (xuoi ? t : 90 - t) / 90));
+      const dau = diem.length - 91;
+      for (let m = 0; m < c; m++) {
+        const xa = dai[i][90] * (c === 1 ? .5 : m / (c - 1)); let t = 0; while (t < 90 && (xuoi ? dai[i][t] : dai[i][90] - dai[i][90 - t]) < xa - .01) t++;
+        o.push(diem[dau + t].concat(dau + t));
+      }
+      if (i < k - 1) {
+        const a = diem[diem.length - 1], b = tai(i + 1, xuoi ? G1 : G0), r = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        for (let t = 1; t < 16; t++) { const g = Math.PI * t / 16; diem.push(xuoi ? [mx + r * .8 * Math.sin(g), my - r * Math.cos(g)] : [mx - r * Math.cos(g), my + r * .8 * Math.sin(g)]); }
+      }
+    });
+    diem.push([SX, SY]);
+    const ve = (a, b) => 'M' + diem.slice(a, b).map(d => d[0].toFixed(1) + ' ' + d[1].toFixed(1)).join('L');
+    return { rong: RONG, cao: CAO, sao: [SX, SY], co, cung, o: o.map(d => d.slice(0, 2)), doan: c => c ? ve(0, o[c - 1][2] + 1) : '', con: c => ve(c ? o[c - 1][2] : 0) };
+  }
+  const ANH_HC = '/assets/vagabond/web_order/ho-chieu/';
+  function veDuong(d) {
+    const H = hinhQuyDao(d.can), ban = tao('div', '', 'hc-ban' + (H.co < 46 ? ' day' : '')), ve = tao('div', '', 'hc-ve'), ds = tao('ol', '', 'hc-o'), het = d.het && d.co < d.can;
+    const dat = (e, x, y) => { e.style.left = (x / H.rong * 100).toFixed(2) + '%'; e.style.top = (y / H.cao * 100).toFixed(2) + '%'; return e; };
+    const vong = (rx, ry, mo) => '<ellipse cx="' + H.sao[0] + '" cy="' + H.sao[1] + '" rx="' + rx + '" ry="' + ry + '" opacity="' + mo + '"/>';
+    ve.setAttribute('aria-hidden', 'true');
+    ban.style.backgroundImage = 'url("' + anhO('anh_hc_troi', ANH_HC + 'troi.webp?v=1224') + '")';
+    let quy = ''; for (let r = 62; r < 500; r += 46) if (!H.cung.some(c => Math.abs(c[0] - r) < 20)) quy += vong(r, 300 - 1.1 * (246 - r), .22);
+    ve.innerHTML = '<svg viewBox="0 0 ' + H.rong + ' ' + H.cao + '" fill="none"><g stroke="#F7F2CE" stroke-width="1">' + quy + H.cung.map(c => vong(c[0], c[1], .5)).join('') + '</g>'
+      + '<path d="' + H.con(d.co) + '" stroke="#F7F2CE" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>' + (d.co ? '<path d="' + H.doan(d.co) + '" stroke="#EE6A2B" stroke-width="3.5" stroke-linecap="round"/>' : '') + '</svg>';
+    for (let i = 0; i < d.can; i++) {
+      const co = i < d.co, li = dat(tao('li', '', co ? 'co' : i === d.co && !het ? 'ke' : ''), H.o[i][0], H.o[i][1]);
+      li.style.width = (H.co / H.rong * 100).toFixed(2) + '%';
+      if (co) {
+        const a = tao('img'); a.src = anhO('anh_hc_hanh_tinh_' + i % 10, ANH_HC + 'hanh-tinh-' + i % 10 + '.webp?v=1224'); a.alt = ''; a.width = a.height = 176;
+        li.append(a, tao('time', String(d.ngay[i] || '').slice(0, 5)));
+      } else li.append(tao('span', String(i + 1), 'hc-trong'));
+      ds.append(li);
+    }
+    const dich = dat(tao('button', '', 'hc-dich'), H.sao[0], H.sao[1]);
+    dich.type = 'button'; dich.setAttribute('aria-haspopup', 'dialog'); dich.setAttribute('aria-label', C('tv1224_xem_qua', 'Xem quà của hộ chiếu'));
+    dich.onclick = () => moQuaHc(d);
+    dich.style.backgroundImage = 'url("' + anhO('anh_hc_sao', ANH_HC + 'sao.webp?v=1224') + '")';
+    dich.append(tao('b', d.tu_chon && d.vong && !d.het ? C('tv1224_nut_chon', 'Chọn quà') : C('tv1219_qua', 'Xem quà')));
+    ban.append(ve, ds, dich);
+    return ban;
+  }
+  /* Hộp quà của ngôi sao đích (anh Việt yêu cầu 30/12/2026): bấm mới thấy ảnh món. Chương trình có từ hai món thì khách chọn một; chưa đủ hành tinh thì chỉ xem. */
+  function moQuaHc(d) {
+    const mon = d.mon || [], chon = !!(d.tu_chon && d.vong && !d.het), con = d.can - d.co, hop = tao('dialog', '', 'tv hc-hop'), nut = tao('button', C('tv1224_nhan', 'Nhận quà'), 'hc-nhan'), loi = tao('p', '', 'hc-loi');
+    const tieu = tao('h3', chon ? C('tv1224_chon', 'Chọn 1 món quà') : C('tv1224_qua_cua', 'Quà của hộ chiếu')), dong = tao('button', '', 'hc-dong');
+    /* Mọi món nằm gọn trong khung, cột bằng nhau, ảnh trên tên dưới như thẻ bánh ở trang đặt (anh Việt 30/12/2026). */
+    const ds = tao('div', '', 'hc-mon'), cot = mon.length === 4 ? 2 : Math.min(3, mon.length || 1), nutMon = [];
+    let ma = '';
+    const bo = () => { if (hop.close && hop.open) hop.close(); hop.remove(); };
+    tieu.id = 'hc-hop-ten'; hop.setAttribute('aria-labelledby', tieu.id); loi.setAttribute('role', 'alert');
+    dong.type = nut.type = 'button'; dong.onclick = bo; dong.setAttribute('aria-label', C('tv1224_dong', 'Đóng'));
+    dong.innerHTML = '<svg class="dau-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    hop.addEventListener('close', () => hop.remove());
+    hop.addEventListener('click', e => { if (e.target === hop) bo(); });
+    ds.style.gridTemplateColumns = 'repeat(' + cot + ',minmax(0,1fr))'; if (cot === 1) ds.className += ' mot';
+    mon.forEach(m => {
+      const o = tao(chon ? 'button' : 'div', '', 'hc-m' + (m.het ? ' het' : '')), khung = tao('span', '', 'hc-ph'), chu = tao('span', '', 'hc-ten');
+      if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img'); a.src = m.anh; a.alt = ''; khung.append(a); } else khung.append(tao('i'));
+      chu.append(tao('strong', (m.sl > 1 ? so(m.sl) + '\u00a0' : '') + m.ten));
+      if (m.het) chu.append(tao('small', C('tv1224_mon_het', 'Tạm hết')));
+      o.append(khung, chu); ds.append(o);
+      if (!chon) return;
+      o.type = 'button'; o.disabled = !!m.het; o.setAttribute('aria-pressed', 'false'); nutMon.push(o);
+      o.onclick = () => { ma = m.ma; nut.disabled = false; loi.textContent = ''; nutMon.forEach(b => b.setAttribute('aria-pressed', b === o ? 'true' : 'false')); };
+    });
+    hop.append(dong, tieu, tao('p', d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : chon ? C('tv1224_moi_chon', 'Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được.')
+      : con <= 0 ? '' : d.tu_chon ? C('tv1224_xem', 'Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà.', { con, so: mon.length }) : C('tv1224_xem_mot', 'Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách.', { con }), 'hc-hc'), ds, loi);
+    if (chon) {
+      nut.disabled = true;
+      nut.onclick = async () => {
+        nut.disabled = true; loi.textContent = '';
+        try {
+          const r = await api('ho_chieu.chon_qua', { ct: d.ct, mon: ma, vong: d.vong });
+          if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1224_loi_chon', 'Chưa nhận được quà. Quý khách vui lòng thử lại.'));
+          bo();
+          const m = await api('toi'); if (m.ok) veHoSo(m);
+          moTab('vi'); bao(C('tv1224_da_nhan', 'Quà {qua} đã vào Ví của Quý khách.', { qua: r.qua }));
+        } catch (e) { nut.disabled = false; loi.textContent = e.message; }
+      };
+      hop.append(nut);
+    }
+    document.body.append(hop);
+    if (hop.showModal) hop.showModal(); else hop.setAttribute('open', '');
+  }
+  function veHoChieu(h, o) {
+    if (!o) return;
+    o.replaceChildren(); an(o, !h);
+    if (!h) return;
+    const s1 = tao('section', '', 'hc'); s1.setAttribute('data-ho-chieu', '');
+    h.duong.forEach((d, i) => {
+      const qua = String(d.qua || '').replace(/(^|, )(\d+) /g, '$1$2\u00a0');
+      const dau = tao('div', '', 'hc-dau'), chu = tao('div', '', 'hc-chu'), khoi = tao('div', '', 'hc-khoi');
+      if (!i) { const hinh = tao('img', '', 'hc-bia'); hinh.src = anhO('anh_hc_bia', ANH_HC + 'bia.webp?v=1224'); hinh.alt = 'Le Passeport Vagabond'; hinh.width = 720; hinh.height = 1000; dau.append(hinh); }
+      const con = d.can - d.co;
+      chu.append(tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'), tao('p', C('tv1224_so_dau', '{co}/{can} hành tinh', { co: d.co, can: d.can }), 'hc-so'),
+        tao('p', con <= 0 ? (d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : d.tu_chon ? C('tv1224_du_chon', 'Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà.', { can: d.can, so: (d.mon || []).length }) : C('tv1219_du', 'Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví.', { can: d.can, qua }))
+          : d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : d.tu_chon ? C('tv1224_con_chon', 'Còn {con} hành tinh nữa để chọn 1 trong {so} món quà.', { con, so: (d.mon || []).length }) : C('tv1219_con', 'Còn {con} hành tinh nữa để nhận {qua}.', { con, qua })));
+      if (d.da_doi) chu.append(tao('p', C('tv1224_da_doi', 'Đã nhận {so} phần quà', { so: so(d.da_doi) }), 'hc-doi'));
+      if (d.tu_chon && d.vong && !d.het) { const b = tao('button', C('tv1224_nut_chon', 'Chọn quà'), 'nut-vien cyan'); b.type = 'button'; b.onclick = () => moQuaHc(d); chu.append(b); }
+      dau.append(chu);
+      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn qua các hoá đơn mang số điện thoại của Quý khách. Đủ {can} hành tinh, Quý khách nhận quà và bắt đầu chuyến mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
+      s1.append(khoi);
+    });
+    o.append(s1);
+  }
   /* Tên chương trình là cụm chữ đã vẽ; trình đọc màn hình đọc đúng tên. Chương trình khác thì ghi tên như thường. */
-  const TEN_VE = { cadeau: 'Le Petit Cadeau' };
+  const TEN_VE = { cadeau: 'Le Petit Cadeau', passeport: 'Le Passeport Vagabond' };
   function cumTen(k) { const e = tao('span', '', 'ten-ct ' + k); e.setAttribute('role', 'img'); e.setAttribute('aria-label', TEN_VE[k]); return e; }
   function tenVe(v) {
     const h = tao('h3', TEN_VE[v.hieu] ? '' : v.ten || '', 've-ten');
@@ -855,7 +983,7 @@
      có mã mới. Lỗi mạng không chặn trang hồ sơ. */
   let viBao = '';
   async function capVi(d) {
-    if (!d || !(Number(d.vi_cho) > 0)) return '';
+    if (!d || !(Number(d.vi_cho) > 0 || (d.ho_chieu && d.ho_chieu.cho))) return '';
     try {
       const r = await api('cap_vi_tv', {});
       const n = ((r && r.ok && r.moi) || []).length;

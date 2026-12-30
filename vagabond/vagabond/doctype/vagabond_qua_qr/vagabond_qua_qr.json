@@ -18,6 +18,7 @@
   "kiem_luc",
   "sb_qua",
   "cau_qua",
+  "mon_hua",
   "so_mon",
   "cb2",
   "gia_von_uoc",
@@ -127,6 +128,13 @@
    "read_only": 1
   },
   {
+   "fieldname": "mon_hua",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Món đã hứa",
+   "read_only": 1
+  },
+  {
    "fieldname": "so_mon",
    "fieldtype": "Float",
    "label": "Số món",
@@ -202,7 +210,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 09:00:00.000000",
+ "modified": "2026-12-30 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Qua QR",

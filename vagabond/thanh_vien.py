@@ -330,7 +330,7 @@ def _mo_ta_ma(km_cache, ctkm):
 
 	if ctkm not in km_cache:
 		km_cache[ctkm] = frappe.db.get_value("Vagabond CTKM", ctkm,
-			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc"], as_dict=True) or {}
+			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_tu_ngay"], as_dict=True) or {}
 	return mo_ta_uu_dai(km_cache[ctkm])
 
 
@@ -339,7 +339,7 @@ def _vi(khach, hom_nay):
 
 	from vagabond import qua_qr
 
-	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung"]
+	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
 	# đã dùng hay đã huỷ (tin Zalo thử lại phát rồi huỷ) không được đẩy mã còn
 	# hạn ra khỏi ví (Codex PR #517 vòng 11). Chỉ phần lịch sử bị giới hạn.
@@ -356,8 +356,8 @@ def _vi(khach, hom_nay):
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
 		# v1218: quà là món thì khách tự chọn dùng cho đơn kế tiếp, hệ thống tự đưa món vào đơn.
 		if qua_qr.chon_duoc(km.get(v.ctkm)):
-			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm), chon=1 if qua_qr.con_chon(v.chon_dung) else 0,
-				hieu="cadeau" if km[v.ctkm].get("qr_tu_luc") else "")
+			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm, v.mon_hua), chon=1 if qua_qr.con_chon(v.chon_dung) else 0,
+				hieu="passeport" if km[v.ctkm].get("hc_tu_ngay") else "cadeau" if km[v.ctkm].get("qr_tu_luc") else "")
 	# Dùng được lên đầu, rồi sắp mở/đã dùng.
 	thu_tu = {"dung_duoc": 0, "da_dung": 1, "het_han": 2, "da_huy": 3}
 	ra.sort(key=lambda x: thu_tu.get(x["trang_thai"], 9))
@@ -471,6 +471,10 @@ def toi():
 	ra.update(_phan_moi(kh, noi_dia))
 	ra['the_le'] = _the_le(kh.get('name'))
 	ra['sinh_nhat'] = _khoi_sinh_nhat(kh)
+	if kh:  # v1219: dấu và mốc của Hộ chiếu bánh, đếm từ hoá đơn thật
+		from vagabond import ho_chieu
+
+		ra['ho_chieu'] = ho_chieu.cho_trang(kh['name'])
 	# v658: hạng không được dùng điểm (diem_web.HANG_CAM_TIEU, cùng luật quầy và
 	# web) thì khối điểm trên trang không mời "Đặt bánh và dùng điểm".
 	from vagabond.diem_web import HANG_CAM_TIEU
@@ -1134,6 +1138,10 @@ def cap_vi_tv():
 			"sdt": noi_dia, "danh_cho": khach, "gui_cho": "Ví quà thành viên", "chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
 		moi.append({"ma": ma, "ten": km.ten or "", "uu_dai": mo_ta_uu_dai(km)[0], "han": ngay_vn(han)})
 	frappe.db.commit()
+	# v1219: đủ dấu hộ chiếu thì quà vào ví ngay lúc mở trang, không đợi lượt quét. Lỗi ở đây không làm mất mã vừa cấp ở trên.
+	from vagabond import ho_chieu, qua_qr
+
+	moi += qua_qr._an_toan(ho_chieu.xet_lai, khach) or []
 	return {'ok':1, 'moi':moi}
 
 

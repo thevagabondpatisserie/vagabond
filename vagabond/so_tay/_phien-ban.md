@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1242
+- Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Mới: Chương trình khuyến mãi có mục Hộ chiếu bánh: 100.000 đ hoá đơn là một hành tinh, đủ 10 thì khách tự chọn 1 món quà. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Marketing: Muốn chạy thì chọn Mô phỏng trước để xem bao nhiêu khách sẽ đủ hành tinh, giám đốc duyệt rồi mới bật Tự chạy. Mặc định đang Tắt. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Marketing: Khai từ 2 tới 6 món quà ở mục Ưu đãi để khách tự chọn 1, nhớ gắn ảnh cho từng món. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Marketing: Muốn thay bìa, nền trời, ngôi sao hay hành tinh thì đổi ở trình biên tập web, mục Ảnh trên trang. Để trống thì dùng hình có sẵn. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+
 ## v1241
 - Đếm bánh mùa cuối ngày, nhận số lệch
 - Bánh mùa còn bán: biết nên đăng món nào
