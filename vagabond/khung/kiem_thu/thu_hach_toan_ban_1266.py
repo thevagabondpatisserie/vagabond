@@ -71,6 +71,8 @@ def _():
 			[("131", "KH", 30, 30, 30), ("1311", None, 70, 70, 70)])
 		ra = B.chia_dong_no([_dong(-50)], "131", "KH", "1311", -50)
 		la("trả hàng", (ra[0].account, ra[0].debit), ("1311", -50))
+		ra = B.chia_dong_no([_dong(0, co=50)], "131", "KH", "1311", -50)
+		la("dòng khách ghi bên Có", (ra[0].debit, ra[0].credit), (-50, 0.0))
 		la("khác khách", B.chia_dong_no([_dong(100, kh="K2")], "131", "KH", "1311", 100), None)
 		la("sai chiều", B.chia_dong_no([_dong(-100)], "131", "KH", "1311", 100), None)
 		la("không đủ", B.chia_dong_no([_dong(50)], "131", "KH", "1311", 100), None)
