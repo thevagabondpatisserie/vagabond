@@ -28,6 +28,8 @@ EPS = 0.0001
 LECH_DEM_NGAY = 3
 # Đã đếm trong chừng này ngày thì có người xin thêm cũng không mở phiếu đếm mới.
 DEM_CON_MOI_NGAY = 2
+# Bánh ra khỏi tiệm trong khoảng giờ này (từ, tới). Đếm ngoài khoảng này thì biết chắc bánh trong ngày đã đi hay chưa.
+GIO_GIAO = (8, 21)
 KHAC = "Khác"
 LY_DO = [
 	{"k": "Có đơn lớn sắp tới", "mo_ta": "Đơn công ty hoặc sự kiện chưa lên hệ thống"},
@@ -125,6 +127,13 @@ def da_giao(lich, tu, hom_nay):
 	tu = tu if isinstance(tu, datetime.datetime) else datetime.datetime.combine(getdate(tu), datetime.time())
 	dau = tu.date() if tu.hour < 12 else tu.date() + datetime.timedelta(days=1)
 	return sum(o["chot"] for ng, o in (lich or {}).items() if dau <= ng < hom_nay)
+
+
+def giao_ngay_dem(cac_moc, so_ngay):
+	"""[(ngày, số)] bao bì đi theo bánh đúng ngày đếm, khi đếm giữa giờ giao. THUẦN. so_ngay(ngày): số đi trong ngày đó.
+	Lịch chỉ có ngày giao, không có giờ bánh rời tiệm, nên không biết phần này đi trước hay sau lúc đếm (góp ý PR 1275)."""
+	ngay = sorted({luc.date() for luc in cac_moc if GIO_GIAO[0] <= luc.hour < GIO_GIAO[1]})
+	return [(ng, so) for ng, so in ((ng, flt(so_ngay(ng))) for ng in ngay) if so > EPS]
 
 
 def nhip_ban(lich, hom_nay):
@@ -251,8 +260,10 @@ def cau_giai(d):
 	ra = ", ".join(cau) + "."
 	if getdate(d["ve"]) > getdate(d["het_mua"]):
 		ra += " Đặt hôm nay thì %s mới về, đã hết mùa." % _ngay(d["ve"])
-	if d.get("uoc"):
-		ra += " Các kho đếm khác ngày, số đang có là ước, nên đếm lại."
+	vi = ["các kho đếm khác lúc"] if d.get("uoc") else []
+	vi += ["ngày %s có %s %s đi theo bánh, chưa rõ trước hay sau lúc đếm" % (_ngay(ng), _n(so), dvt) for ng, so in d.get("ngay_dem") or []]
+	if vi:
+		ra += " Số đang có là ước: %s. Nên đếm lại sau lần giao cuối trong ngày." % "; ".join(vi)
 	return ra
 
 
@@ -469,12 +480,14 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 			luc = datetime.datetime.combine(luc.date(), datetime.time())
 		return sum(da_giao(lich[b], luc, hom_nay) * moi for b, moi in banh.items())
 	co, dem_luc = co_trong_kho(kho, giao_tu, kho_goc)
+	moc = [o["dem"]["luc"] for k, o in kho.items() if k != kho_goc and o["dem"]] or [dem_luc] if dem_luc else []
 	ve_kip = sum(flt(x["con_lai"]) for x in don_mo if not x["hen"] or getdate(x["hen"]) <= het)
 	boi = [o["dem"].get("boi") for o in kho.values() if o["dem"] and dem_luc and o["dem"]["luc"] == dem_luc and o["dem"].get("boi")]
 	d = {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "can": float(math.ceil(can - EPS)), "co": co, "dang_ve": ve_kip, "khach_dat": dat,
 		"cach": "nhip" if "nhip" in cach else "du_ban" if "du_ban" in cach else "don", "het_mua": het, "ve": ve, "dem_luc": dem_luc,
 		"dem_boi": boi[0] if boi else "", "it_nhat": flt(r.get(bao_bi.O_IT)), "nguon": lien["nguon"], "chua_biet": 0,
-		"uoc": _da_di({k: o for k, o in kho.items() if k != kho_goc}, giao_tu, bool(dem_luc), dem_luc)[1]}
+		"uoc": _da_di({k: o for k, o in kho.items() if k != kho_goc}, giao_tu, bool(dem_luc), dem_luc)[1],
+		"ngay_dem": giao_ngay_dem(moc, lambda ng: sum((lich[b].get(ng) or {}).get("chot", 0) * moi for b, moi in banh.items()))}
 	d["nen"] = tinh_nen_dat(d["can"], co, ve_kip, sau)
 	d["giai"] = cau_giai(d)
 	return d
@@ -482,7 +495,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 
 def _ra_man(d):
 	"""Bỏ các ô ngày giờ, để gửi về màn được."""
-	return dict({k: v for k, v in d.items() if k not in ("het_mua", "ve", "dem_luc")}, da_dem=1 if d.get("dem_luc") else 0)
+	return dict({k: v for k, v in d.items() if k not in ("het_mua", "ve", "dem_luc", "ngay_dem")}, da_dem=1 if d.get("dem_luc") else 0)
 
 
 def _doc_mon(mon):

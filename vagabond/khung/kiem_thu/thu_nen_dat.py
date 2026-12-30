@@ -222,7 +222,34 @@ def _ca_ma():
 		({"B": 1.0, "QUA": 1.0}, {"B": [], "QUA": []}))
 	la("người khai cả hai thì tính đúng hai mã đó", nd.banh_va_hop({"banh": {"B": 1.0, "QUA": 1.0}, "nguon": "khai"}, {"B": {"QUA": {"M": 4}}}, mua)[1], {"B": [], "QUA": []})
 	lech = {"A": _kho(50, (_luc(-2), 50)), "C": _kho(0, (_luc(-1), 0))}
-	la("câu giải thích nói số ước khi các kho đếm khác ngày", ["nên đếm lại" in nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, lech, {"B": x}, {}, dong, mua, {("M", "B"): 100}, {}, [], NAY, GOC)["giai"]
+	la("câu giải thích nói số ước khi các kho đếm khác ngày", ["các kho đếm khác lúc" in nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, lech, {"B": x}, {}, dong, mua, {("M", "B"): 100}, {}, [], NAY, GOC)["giai"]
 		for x in (_n(-2, 20), _n(-1, 20))], [True, False])
 	kho[GOC] = _kho(30, (_luc(-1, 15), 30))
 	la("còn ít thì ra số nên đặt", tinh("khai"), [80.0, 30.0, 7.0, 0.0, 43.0, 0])
+
+
+@ca("nên đặt: bánh giao đúng ngày đếm thì không biết đi trước hay sau lúc đếm, phải nói là số ước (góp ý PR 1275)")
+def _ca_ngay_dem():
+	import frappe
+
+	D = frappe._dict
+	mua = {"M": D(name="M", ten_mua="Mùa giả", tu_ngay="2026-12-01", den_ngay="2026-12-31")}
+	dong = [D(parent="M", ma_hang="B", du_ban=0)]
+	r = D(name="HOP1", item_name="Hộp giả", stock_uom="Cái", lead_time_days=0)
+
+	def tinh(dem, *lich):
+		giao = {}
+		for x in lich:
+			giao.update(x)
+		return nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, {"Bán": _kho(dem[1], dem)}, {"B": giao}, {"B": {}}, dong, mua, {}, {}, [], NAY, GOC)
+	con = _n(1, 100)
+	cau = "Số đang có là ước: ngày 19/12 có 20 cái đi theo bánh, chưa rõ trước hay sau lúc đếm. Nên đếm lại sau lần giao cuối trong ngày."
+	for gio, so in ((13, 100), (10, 80)):
+		d = tinh((_luc(-1, gio), so), _n(-1, 20), con)
+		dung("đếm %s giờ, giao cùng ngày: nói rõ là số ước" % gio, d["giai"].endswith(cau))
+		dung("ngày giờ không gửi về màn", "ngay_dem" not in nd._ra_man(d))
+	la("đếm sáng, giao 20 cùng ngày: số vẫn ra", [tinh((_luc(-1, 10), 100), _n(-1, 20), con)[k] for k in ("co", "nen")], [80.0, 20.0])
+	la("đếm trước giờ giao, sau giờ giao, ngày đếm không giao bánh: số chắc", ["là ước" in tinh(d, x, con)["giai"] for d, x in
+		(((_luc(-1, 7), 100), _n(-1, 20)), ((_luc(-1, 21), 80), _n(-1, 20)), ((_luc(-1, 13), 100), _n(-2, 20)))], [False] * 3)
+	dung("đếm ngay hôm nay giữa giờ giao cũng là ước", "ngày 20/12 có 5 cái" in tinh((_luc(0, 14), 100), _n(0, 5), con)["giai"])
+	la("hai kho đếm hai ngày, chỉ nêu ngày có giao", nd.giao_ngay_dem([_luc(-2, 9), _luc(-1, 9), _luc(-1, 15)], lambda ng: 4 if ng == _luc(-1).date() else 0), [(_luc(-1).date(), 4.0)])
