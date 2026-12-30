@@ -11,6 +11,17 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1263
+- Số nên đặt của từng món ở Gom yêu cầu mua
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+- Đếm hộp, cup bánh mùa trước khi đặt thêm
+- Kế hoạch mua hàng cho bánh theo mùa
+Mới: Gom yêu cầu mua hiện số nên đặt cho mọi món, tính từ lượng kho xuất thật và hàng đang về. Đặt nhiều hơn vẫn được, hệ thống hỏi một lý do và ghi tên người đặt vào đơn. | Số nên đặt của từng món ở Gom yêu cầu mua
+Mới: Hộp, cup bánh mùa tính theo số bánh còn phải bán tới hết mùa. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Mới: Có người xin mua hộp, cup bánh mùa thì kho đang giữ nhận sẵn phiếu đếm, chỉ đúng mấy mã đó. | Đếm hộp, cup bánh mùa trước khi đặt thêm
+Sửa: Kế hoạch mua hàng trừ bao bì ở mọi kho, không đòi mua lại hộp đã chuyển sang quầy. | Kế hoạch mua hàng cho bánh theo mùa
+Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản phẩm, chọn bánh ở ô Dùng cho bánh cho từng hộp, túi bánh mùa đang dùng. Chưa chọn thì chưa có số nên đặt. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
 ## v1261
 - Phí giao của đơn sỉ dưới 3 triệu
 Mới: Đơn sỉ dưới 3.000.000 đ tính phí giao theo quãng đường, từ 3.000.000 đ miễn phí. Quán thấy phí trước khi gửi, phí vào thẳng mã QR và hoá đơn. | Phí giao của đơn sỉ dưới 3 triệu

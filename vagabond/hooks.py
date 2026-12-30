@@ -432,7 +432,9 @@ doc_events = {
 			# v1021: hãng ngoài danh sách được mua thì nhắc, không chặn.
 			"vagabond.hang_duoc_mua.nhac_don_mua",
 			# v1060: ngày giao rơi vào kỳ nghỉ nhà cung cấp báo trên Cổng nhà cung cấp thì nhắc, không chặn.
-			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung"],
+			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung",
+			# 30/12/2026: hộp, cup bánh mùa đặt vượt số cần thì giữ lý do, người đặt; chỉ nhắc, không chặn.
+			"vagabond.nen_dat.ghi_vet_don_mua"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -541,7 +543,8 @@ doc_events = {
 		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",
 		"after_insert": "vagabond.giao_viec.khi_sinh_phieu",
-		"on_submit": "vagabond.giao_viec.khi_sinh_phieu",
+		# 30/12/2026: xin thêm bao bì bánh mùa thì tự mở phiếu đếm đúng vài mã đó.
+		"on_submit": ["vagabond.giao_viec.khi_sinh_phieu", "vagabond.nen_dat.khi_xin_mua"],
 		"on_update_after_submit": "vagabond.giao_viec.khi_xong",
 		"on_cancel": "vagabond.giao_viec.khi_xong",
 	},
