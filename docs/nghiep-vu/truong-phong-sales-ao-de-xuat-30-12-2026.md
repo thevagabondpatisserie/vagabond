@@ -56,9 +56,10 @@ Máy không chặn bán, ghi sổ hay xuất hoá đơn (QT-35). Máy không ch�
 1. **Một bản số bánh**: bánh ngày và bánh mùa dùng chung một hàm đọc, mỗi mã có đã đặt, đã giao, còn bán, số đếm gần nhất, ai đếm, lúc nào. Mọi màn gọi hàm này, không màn nào tự tính.
 2. **Đếm kín bánh mùa**: thêm bảng bánh mùa vào Kiểm bánh cuối ngày đang có. Lệch thì quản lý Sales chốt. Số đã chốt có hiệu lực cho cả số trên web và cảnh báo; bản cũ giữ lại để tra. Cách tính:
    - Số đếm là số bánh **thật có trong tủ**, kể cả bánh đã có khách đặt mà chưa giao. Người đếm không phải tự trừ.
-   - Máy lấy số đó trừ mọi đơn còn phải giao tại lúc chốt, gồm cả đơn quá hẹn chưa giao và đơn hẹn đúng ngày đếm. Không cắt theo ngày hẹn, vì `_cam_tu_lich` chỉ lấy đơn trong khoảng ngày nên sẽ bỏ sót đơn quá hẹn.
-   - Từ mốc đó cuốn tiếp bằng `cuon_ton_theo_ngay`; bánh lẻ trong hộp và phép ghép hộp giữ luật cũ.
-   - Ca kiểm bắt buộc: đếm 100, còn 10 đơn quá hẹn chưa giao thì còn bán 90.
+   - Mỗi dòng đơn chỉ trừ **một lần**. Tồn đầu ngày kế tiếp = số đếm trừ đơn quá hẹn và đơn hẹn đúng ngày đếm mà chưa giao. Đơn hẹn từ ngày kế tiếp trở đi giữ trong lịch, để `cuon_ton_theo_ngay` trừ đúng ngày giao; không trừ sẵn lúc chốt.
+   - Không chỉ dựa vào `_cam_tu_lich`, vì hàm này lấy đơn theo khoảng ngày nên bỏ sót đơn quá hẹn.
+   - Bánh lẻ trong hộp và phép ghép hộp giữ luật cũ, ruột cũng chỉ trừ một lần.
+   - Ca kiểm bắt buộc, thêm vào `thu_mua_vu_ngay.py`: đếm 100, 10 cái quá hẹn chưa giao, 20 cái đặt giao mai thì cả mùa còn bán 70. Đổi ngày giao của 20 cái đó vẫn còn 70; huỷ trước khi giao thì còn 90. Thử cả với hộp.
 3. **Hai luật mới trong Việc hôm nay**, dùng lại đường nhận định và giao việc đang có: đang thừa (nhịp bán không kịp hết trước ngày kết mùa hoặc hạn dùng), và số đếm đã cũ. Nhịp bán cho luật đang thừa tính riêng cho bánh mùa:
    - chỉ tính đơn mới theo **ngày khách đặt**, không theo ngày xuất hoá đơn, vì đơn đã đặt đã trừ khỏi số còn bán;
    - chỉ chia cho ngày thật sự mở bán và còn hàng;
@@ -110,5 +111,7 @@ Vòng 2, trên `62dcc79c`: bốn góp ý, kiểm lại mã thấy đúng cả b�
 2. Việc lặp theo ca đã có sẵn cơ chế, phải dùng lại.
 3. Nhịp bán của bánh mùa phải tính riêng.
 4. Đang trong ca chưa đủ để nhận việc, còn phải đúng bộ phận và quyền.
+
+Góp ý QA-1120, trên `7314f43a`: đúng. Bản trước trừ đơn giao sau ngay lúc chốt rồi phép cuốn trừ thêm lần nữa; đã sửa mục 5.
 
 Phần để lại cho lúc viết mã: phạm vi từng PR, ca kiểm trên bench cho phép trừ đơn chưa giao, và đo mốc cảnh báo trên dữ liệu mùa vừa rồi.
