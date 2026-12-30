@@ -48,6 +48,9 @@ ctx.navigator = { clipboard: { writeText: function (t) { ctx.__chep = t; return 
 ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 doc.head = doc.createElement('head');
 vm.createContext(ctx);
+/* Lấy phép so bộ lọc THẬT của khuôn danh sách, không giả lại. */
+var kds = fs.readFileSync(require('path').join(require('path').dirname(TEP), '15-khuon-danh-sach.js'), 'utf8');
+vm.runInContext((kds.match(/^function loc(Tri|Khop)\b[\s\S]*?^}/gm) || []).join('\n'), ctx);
 vm.runInContext(src, ctx);
 
 function moi() {
@@ -116,7 +119,13 @@ function dong(s, ma) { return s.querySelectorAll('.shi').filter(function (r) { r
   s = sheetMo(); var ds = s.querySelector('.hk-bcs');
   kq.mo_ra_banh_con = ds.innerHTML.indexOf('còn 3') > 0 && ds.innerHTML.indexOf('giữ chỗ 1') > 0 && ds.innerHTML.indexOf('mai nhận 2') > 0 && ds.innerHTML.indexOf('Bánh Hết') < 0;
   kq.ten_thoat_the_html = ds.innerHTML.indexOf('<Thử>') < 0;
-  var inp = s.querySelector('input'); inp.value = 'het'; inp.oninput();
+  var inp = s.querySelector('input'), cham = function (k) { s.querySelector('.hk-gmc').onclick({ target: { closest: function () { return { dataset: { l: k } }; } } }); };
+  var thay = function () { return [ds.innerHTML.indexOf('Đào') > 0, ds.innerHTML.indexOf('Bánh Hết') > 0].join(); }, on = function () { return s.querySelector('.hk-gmc').innerHTML.split('aria-pressed="true"').length - 1; };
+  cham('het'); kq.chon_hai_tinh_trang = thay() === 'true,true' && on() === 2;
+  cham('co'); kq.bo_mot_thi_loai_tru = thay() === 'false,true' && on() === 1;
+  cham('het'); kq.bo_het_xem_moi_banh = thay() === 'true,true' && on() === 0;
+  cham('mai'); kq.nhom_rong_co_cau = ds.innerHTML.indexOf('nhận giao ngày mai') > 0; cham('mai'); cham('co');
+  inp.value = 'het'; inp.oninput();
   kq.tim_khong_dau_ra_ca_banh_het = ds.innerHTML.indexOf('Bánh Hết') > 0 && ds.innerHTML.indexOf('Đào') < 0;
   await s.querySelector('[data-chep]').onclick();
   kq.chep_tin = ctx.__chep === ctx.__bang.chu;

@@ -1988,15 +1988,23 @@ async function htkBanhCoSan() {
   var inp = than.querySelector('input'), chip = than.querySelector('.hk-gmc'), lst = than.querySelector('.hk-gm');
   function ve() {
     /* Tìm trên chữ bỏ dấu; đang tìm thì xét mọi tình trạng, bánh hết vẫn phải ra để Sales trả lời khách. */
-    var q = vgbChuan(inp.value.trim()), ds = r.ds.filter(function (g) { return q ? vgbChuan(g.ten).indexOf(q) >= 0 : g.loai === loc; });
+    var q = vgbChuan(inp.value.trim()), ds = r.ds.filter(function (g) { return q ? vgbChuan(g.ten).indexOf(q) >= 0 : locKhop(loc, g.loai); }), dang = loc ? loc.split('|') : [];
     chip.innerHTML = HTK_BCS.map(function (x) {
-      return '<button class="chip' + (!q && loc === x.k ? ' on' : '') + '" data-l="' + x.k + '">' + x.ten + ' ' + r.ds.filter(function (g) { return g.loai === x.k; }).length + '</button>';
+      return '<button class="chip' + (!q && dang.indexOf(x.k) >= 0 ? ' on' : '') + '" aria-pressed="' + (!q && dang.indexOf(x.k) >= 0) + '" data-l="' + x.k + '">' + x.ten + ' ' + r.ds.filter(function (g) { return g.loai === x.k; }).length + '</button>';
     }).join('');
     lst.innerHTML = ds.map(function (g) { return '<div class="shi">' + anhMon(g.anh) + '<span class="t"><b>' + h(g.ten) + '</b>' + g.co.map(htkBcsCo).join('') + '</span></div>'; }).join('') ||
-      '<div class="hk-tb">' + (q ? 'Không thấy bánh nào tên này trên Kiểm bánh hôm nay.' : HTK_BCS.filter(function (x) { return x.k === loc; })[0].rong) + '</div>';
+      '<div class="hk-tb">' + (q ? 'Không thấy bánh nào tên này trên Kiểm bánh hôm nay.' : dang.map(function (k) { return HTK_BCS.filter(function (x) { return x.k === k; })[0].rong; }).join(' ')) + '</div>';
   }
   inp.oninput = ve;
-  chip.onclick = function (e) { var b = e.target.closest('[data-l]'); if (!b) return; loc = b.dataset.l; inp.value = ''; ve(); };
+  /* Chạm để thêm hay bớt từng tình trạng: chọn hai là đã loại trừ cái thứ ba, bỏ hết là xem mọi bánh. Đang tìm thì chạm chip là thôi tìm. */
+  chip.onclick = function (e) {
+    var b = e.target.closest('[data-l]'); if (!b) return;
+    var k = b.dataset.l, dang = loc ? loc.split('|') : [];
+    if (inp.value.trim()) dang = [k];
+    else if (dang.indexOf(k) >= 0) dang = dang.filter(function (x) { return x !== k; });
+    else dang.push(k);
+    loc = dang.join('|'); inp.value = ''; ve();
+  };
   var nut = than.querySelector('[data-chep]');
   if (nut) nut.onclick = async function () {
     try { await navigator.clipboard.writeText(r.chu); toast('Đã chép tin, dán vào ô nhắn khách.', 3000); } catch (e) { toast('Máy này không cho chép. Vào Madeleine, bấm Gửi menu.', 5000); }

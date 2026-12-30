@@ -4072,7 +4072,7 @@ Từ khoá: bánh có sẵn, còn bánh gì, hôm nay còn bánh nào, tra bánh
 
 **Khách gọi điện**
 1. Màn Đơn hàng, bấm [[Bánh có sẵn hôm nay]]. Mỗi cỡ ghi còn mấy cái, đang giữ chỗ, mai nhận mấy cái.
-2. Gõ tên bánh để tìm, bánh đã hết vẫn hiện.
+2. Gõ tên bánh để tìm, bánh đã hết vẫn hiện. Chạm chip Có sẵn, Giao từ mai, Hết để xem một hay nhiều nhóm cùng lúc.
 3. [[Chép tin gửi khách]] để dán vào Zalo. [[Mở Kiểm bánh]] khi cần nhập số hay đếm bánh.
 
 **Lưu ý**
