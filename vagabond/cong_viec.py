@@ -243,6 +243,8 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 				ra["cai_dat"][k] = 1 if du["cai_dat"][k] else 0
 	if cu.get("he_thong"):
 		ra["he_thong"] = cu["he_thong"]
+	if cu.get("dieu_hanh_sales"):  # v1229: công tắc của trưởng phòng Sales ảo, đổi ở Hôm nay của giám đốc
+		ra["dieu_hanh_sales"] = cu["dieu_hanh_sales"]
 	if "he_thong" in du:
 		from vagabond import viec_he_thong
 		loi, ra["he_thong"] = viec_he_thong.doi(cu.get("he_thong"), du["he_thong"], bay_gio or hom_nay + " 00:00:00")
@@ -754,16 +756,17 @@ def _cc():
 	return cham_cong
 
 
-def _tho():
-	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='cong_viec'", _cc().DT_CD)
+def _tho(khoa=False):
+	"""khoa: đọc bản mới nhất và giữ dòng, cho nơi ghi mà giao dịch đã đọc cài đặt từ trước."""
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='cong_viec'" + (" for update" if khoa else ""), _cc().DT_CD)
 	try:
 		return json.loads(r[0][0]) if r and r[0][0] else {}
 	except ValueError:
 		return {}
 
 
-def _ban():
-	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='ban_cong_viec'", _cc().DT_CD)
+def _ban(khoa=False):
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='ban_cong_viec'" + (" for update" if khoa else ""), _cc().DT_CD)
 	try:
 		return int(r[0][0]) if r and r[0][0] else 0
 	except (TypeError, ValueError):

@@ -22,6 +22,13 @@
   },
   {
     "ma": [
+      "dieu_hanh_sales.py",
+      "return {r[0] for r in frappe.db.sql(\"\"\"select distinct u.name from `tabUser` u join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản có vai Sales, quản lý, giám đốc để chọn người nhận việc và báo cáo tối; không cấp, không gỡ vai."
+  },
+  {
+    "ma": [
       "giao_viec.py",
       "Đọc qua Has Role chứ không qua frappe.get_roles: get_roles hỏi ngược từ"
     ],

@@ -43,9 +43,9 @@ LOAI_TU_CHU_DE = {
 
 # Việc gợi ý được phép, và chữ trên nút. Không có việc nào tự gửi khách: nút chỉ mở đúng
 # màn (Gửi món, Gửi form, Gửi QR đều còn bước xác nhận của Sales) hoặc chèn câu vào ô soạn.
-VIEC = ("lap_lai", "mo_tao_don", "gui_mon", "hoi_thieu", "cau_mau", "gui_form", "gui_qr", "huy_don", "hoan_don")
+VIEC = ("lap_lai", "mo_tao_don", "gui_mon", "hoi_thieu", "cau_mau", "gui_form", "gui_qr", "huy_don", "hoan_don", "co_san")
 # Việc máy chủ tự quyết theo dữ liệu, mô hình không được tự thêm.
-VIEC_MAY = ("lap_lai", "mo_tao_don", "huy_don", "hoan_don")
+VIEC_MAY = ("lap_lai", "mo_tao_don", "huy_don", "hoan_don", "co_san")
 CHU_VIEC = {
 	"lap_lai": "Dùng lại đơn trước",
 	"mo_tao_don": "Mở Tạo đơn",
@@ -56,6 +56,7 @@ CHU_VIEC = {
 	"gui_qr": "Gửi QR",
 	"huy_don": "Huỷ đơn",
 	"hoan_don": "Hoàn tiền",
+	"co_san": "Gửi bánh có sẵn",
 }
 TRAN_VIEC = 3
 TRAN_MON_VIEC = 5
@@ -563,4 +564,87 @@ def lay_lai_don(p):
 			mon.append({"ma": str(m["ma"]), "sl": max(1, min(99, int(m.get("sl") or 1)))})
 	if mon:
 		ra["mon"] = mon
+	return ra
+
+
+# ---------------------------------------------------------------- khách hỏi bánh có sẵn
+# v1227 (anh Việt 30/12/2026): khách hỏi "hôm nay bánh nào có sẵn" thì máy tra Kiểm bánh ngay, không chờ trợ lý đọc.
+# Xét trên chữ bỏ dấu. Nhận câu hỏi CHUNG (loại nào, gì, còn bánh không); hỏi đích danh một món thì trợ lý lo.
+_SAN = r"(co san|san khong|dang co|hien co|con san|hien tai|bay gio|gio nay|hom nay|hnay|bua nay|nay|chieu nay|toi nay|sang nay|trua nay|giao lien|giao ngay|ship lien|ship ngay|lay lien|lay ngay|mua lien|trong ngay|kip)"
+_BANH = r"(banh|mau|loai|o banh|dong)"
+_KEM = r"(\s+(kem|sinh nhat|snhat|sn|lanh|o|nho|noel|giang sinh|mua|size|sz|\d+\s*cm|\d+))*"
+_KHONG = r"(khong|ko|k|kg|hong|hok|hem|kh)"
+_RE_CO_SAN = tuple(re.compile(x) for x in (
+	r"\b%s\b.*\b%s%s\s+(nao|gi)\b" % (_SAN, _BANH, _KEM),
+	r"\b%s%s\s+(nao|gi)\b.*\b%s\b" % (_BANH, _KEM, _SAN),
+	r"\b(co|con)\s+san\s+(%s%s\s+)?(nao|gi)\b" % (_BANH, _KEM),
+	r"\bcon\s+(%s)%s\s+(nao|gi)\b" % (_BANH, _KEM),
+	r"\bcon\s+banh%s\s+%s\b" % (_KEM, _KHONG),
+	r"\bbanh%s\s+(co\s+)?san\b.*\b(hom nay|hnay|nay|lien|ngay)\b" % _KEM,
+	r"\b(hom nay|hnay|nay)\b.*\bbanh%s\s+(co\s+)?san\b" % _KEM,
+	r"\b(xin|gui|xem|cho)\b.*\b(mau|menu|banh)\b.*\b(co san|dang co|hien co)\b",
+	r"\b(co|con)\s+banh%s\s+(co\s+)?san\b" % _KEM,
+	r"\b(hom nay|hnay|nay)\b.*\b(co|con)\s+banh%s\s+%s\b" % (_KEM, _KHONG),
+	r"\b(co|con)\s+banh%s\s+%s\b.*\b(hom nay|hnay)\b" % (_KEM, _KHONG),
+	r"\b(hom nay|hnay|nay)\b.*\bcon\s+banh\s+(size|sz|nho)\b",
+	r"\b(co|con)\s+san\s+banh%s\s*(giao|ship|khong|ko|k|kg|$)" % _KEM,
+	r"\bbanh\s+(minh\s+|ben minh\s+)?co\s+san\s+(giao|ship)\b",
+	r"\b(any|what|which)\b.*\b(cake|cakes)\b.*\b(available|today|in stock)\b",
+))
+# "bánh này", "bánh đó": khách trỏ một mẫu trong ảnh, không phải hỏi chung.
+_RE_TRO = re.compile(r"\b(banh|mau|loai|o)\s+(nay|do|kia|ay)\b")
+_RE_HOM_NAY = re.compile(r"\b(hom nay|hnay|bua nay|chieu nay|toi nay|sang nay|trua nay|bay gio|giao lien|ship lien|lay lien)\b")
+_RE_NGAY_KHAC = re.compile(r"\b(ngay mai|mai|mot|ngay kia|tuan sau|thang sau|thu (hai|ba|tu|nam|sau|bay|[2-7])|chu nhat|cn|ngay \d{1,2}|\d{1,2} \d{1,2} \d{4}|tomorrow)\b")
+
+
+def hoi_co_san(chu):
+	"""THUẦN: tin này hỏi chung hôm nay tiệm có sẵn bánh gì. Hỏi cho ngày khác thì không (trừ khi có nói hôm nay)."""
+	s = bo_dau(chu)
+	if not s or len(s) > 400:
+		return False
+	if not _RE_HOM_NAY.search(s) and (_RE_NGAY_KHAC.search(s) or re.search(r"\b\d{1,2}\s*[/.-]\s*\d{1,2}\b", str(chu or ""))):
+		return False
+	s = _RE_TRO.sub(" ", s)
+	return any(r.search(s) for r in _RE_CO_SAN)
+
+
+def co_hoi_co_san(tin):
+	"""THUẦN: trong các tin khách chưa được trả lời có câu hỏi bánh có sẵn. Khách hay ngắt một câu thành nhiều tin
+	ngắn nên xét cả đoạn ghép; tin sau nói rõ ngày khác thì thôi."""
+	tin = [str(x or "") for x in tin or []]
+	ghep = " ".join(tin)
+	if len(ghep) <= 160:
+		return hoi_co_san(ghep)
+	return any(hoi_co_san(x) for x in tin)
+
+
+def co_hoi(chu):
+	"""THUẦN: các cỡ bánh (cm) khách nhắc: "size 16", "16cm", "12-14cm"."""
+	s = str(chu or "").lower()
+	ra = set()
+	for m in re.finditer(r"(?:\b(?:size|sz|cỡ|co)\s*)(\d{2})(?:\s*-\s*(\d{2}))?|\b(\d{2})(?:\s*-\s*(\d{2}))?\s*(?:cm|phân)", s):
+		so = [int(x) for x in m.groups() if x]
+		ra.update(range(so[0], so[-1] + 1) if len(so) > 1 and so[-1] - so[0] <= 10 else so)
+	return {x for x in ra if 8 <= x <= 40}
+
+
+TU_DONG_GIAY = 15
+
+
+def chua_tra_loi(tin):
+	"""THUẦN: chữ khách nhắn sau câu trả lời gần nhất của người. tin: [{chieu, nguon, noi_dung, luc}] cũ trước.
+	Trợ lý, hệ thống gửi thì chưa tính là Sales đã trả lời; tin từ trang bật ra trong TU_DONG_GIAY giây sau tin khách
+	là câu chào tự động của Facebook, Pancake."""
+	ra, khach = [], None
+	for x in tin or []:
+		if x.get("chieu") == "Vào":
+			khach = _dt(x.get("luc"))
+			if str(x.get("noi_dung") or "").strip():
+				ra.append(str(x["noi_dung"]))
+			continue
+		luc = _dt(x.get("luc"))
+		if x.get("nguon") == "Trang hoặc Pancake" and khach and luc and (luc - khach).total_seconds() <= TU_DONG_GIAY:
+			continue
+		if x.get("nguon") in ("Sales", "Trang hoặc Pancake"):
+			ra = []
 	return ra

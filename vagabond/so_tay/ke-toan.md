@@ -980,6 +980,30 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
+## Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Từ khoá: máy soạn sẵn, duyệt cả loạt, lô chi LC, thẻ Visa MB, Zalo Ads, số hoá đơn, phiếu thu nháp, tin 08:00
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Duyệt N khoản máy soạn sẵn]] |
+
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, bấm [[Duyệt N khoản máy soạn sẵn]]. Mỗi dòng ghi rõ máy sẽ làm gì.
+2. Bấm [[Duyệt N khoản]], xác nhận. Kết quả hiện trên từng dòng, khoản chưa ghi có lý do.
+
+Máy làm giúp:
+- Lô chi MB, hồ sơ APP: ghi nhận đã thanh toán khi giám đốc đã duyệt và có uỷ nhiệm chi. Hồ sơ chờ duyệt giữ nguyên, duyệt xong bấm lại.
+- Thẻ Visa MB, trừ quảng cáo Meta: ghi Nợ tài khoản mọi lần trước của đơn vị đó, Có ngân hàng. Đơn vị mới: phần mềm ghi 6417, còn lại ghi 3311 chờ hoá đơn. Sai tài khoản thì lập bút toán tay ở khoản đó.
+- Lãi tiền gửi: Có 515.
+- Khách ghi đúng số hoá đơn, đúng số còn nợ: lập phiếu thu nháp. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ, tab Tiền đã về.
+
+Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền khách đặt trước trong 14 ngày.
+
+**Vì sao không thấy**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Các lần trước ghi vào nhiều tài khoản | Lập bút toán, chọn tài khoản |
+| Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
+
 ## Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
 Từ khoá: trả nợ thẻ, thẻ tín dụng Shinhan, tự trừ ngày 10, 3411, dư nợ thẻ, đến hạn thanh toán
 
@@ -1341,17 +1365,17 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 - Ghi sổ tay, kéo đơn sang ngày khác, huỷ ghi sổ: liên hệ kế toán trưởng.
 
 ## Đơn hôm trước máy tự ghi sổ
-Từ khoá: đơn hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
+Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán | Đơn còn treo (/don-con-treo) | Không cần bấm |
 
-Đơn của Sales hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
+Đơn của Sales và bill tại quầy hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
 
 **Kế toán thấy gì**
 - 22:00 nhóm Zalo Kế toán nhận một dòng: máy đã chuyển mấy đơn, tổng bao nhiêu tiền. Chỉ để biết.
-- Ngày bán gốc vẫn được giữ trên hoá đơn. Kiểm bánh và Kiểm kho đếm theo ngày bán gốc.
+- Ngày bán gốc vẫn được giữ trên hoá đơn. Kiểm bánh, Kiểm kho và tiền mặt nộp quỹ của quầy tính theo ngày bán gốc.
 
 **Máy để lại cho người xem**
 | Đơn | Việc cần làm |
@@ -1359,7 +1383,7 @@ Từ khoá: đơn hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm na
 | Chưa thấy tiền, chưa đủ tiền, hàng tặng chờ duyệt | Gỡ theo lý do ở màn Đơn còn treo. Đủ điều kiện thì lượt sau máy tự làm |
 | Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Mở đơn xem lỗi rồi xử |
 | Bán năm 2026, sang 2027 còn nháp | Kế toán xem thuế suất 8% hay 10% trước khi ghi sổ |
-| Bill tại quầy của ngày cũ | Kế toán chuyển ngày như trước |
+| Bill cà thẻ thiếu mã, bill chuyển khoản chưa thấy đủ tiền | Điền mã hoặc dò tiền về. Đủ rồi thì lượt sau máy tự làm |
 
 **Lưu ý**
 - Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.

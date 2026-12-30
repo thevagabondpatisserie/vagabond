@@ -687,7 +687,7 @@ def _viec_sau_commit(kho):
 def _xep_viec(kho):
 	"""Xếp việc trừ bù cho một kho. Không bao giờ ném."""
 	try:
-		frappe.enqueue("vagabond.tru_kho_bu.tru_bu_kho", queue="short", kho=kho,
+		frappe.enqueue("vagabond.tru_kho_bu.tru_bu_kho", queue="long", kho=kho,
 			job_id="vgb_tru_bu_" + frappe.scrub(kho), deduplicate=True)
 	except Exception:
 		try:

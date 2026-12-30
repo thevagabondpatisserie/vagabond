@@ -157,7 +157,7 @@ var VGB_ZALO_TIN = {
 	kt_tra_truoc_kiem: ['Hoá đơn, kế toán', 'Phiếu trả trước chờ kiểm', 'Có phiếu trả trước nhà cung cấp chờ kế toán kiểm tra.'],
 	kt_diem_het_han: ['Hoá đơn, kế toán', 'Điểm khách hết hạn: máy tự dừng vì chạm trần', '05:00 sáng, số khách tới hạn đốt điểm vượt mức an toàn nên máy chưa đốt.'],
 	kt_hop_dong_dc: ['Hoá đơn, kế toán', 'Hợp đồng vừa điều chỉnh', 'Sales vừa chốt một lần điều chỉnh hợp đồng so với bản gốc.'],
-	kt_don_hom_truoc: ['Hoá đơn, kế toán', 'Đơn hôm trước máy đã tự chuyển sang hôm nay để ghi sổ', 'Đơn đủ tiền sau nửa đêm: máy tự ghi sổ và xuất hoá đơn ngày mới. Chỉ để biết.'],
+	kt_don_hom_truoc: ['Hoá đơn, kế toán', 'Đơn hôm trước máy đã tự chuyển sang hôm nay để ghi sổ', 'Đơn Sales, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ và xuất hoá đơn ngày mới. Chỉ để biết.'],
 	kt_xuat_huy_gia_von: ['Hoá đơn, kế toán', 'Xuất huỷ đã ghi sổ, kèm giá vốn', 'Phiếu xuất huỷ vừa ghi sổ: kho, lý do, tên hàng và giá vốn đã trừ.'],
 	kt_sx_thieu_bao_bi: ['Hoá đơn, kế toán', 'Phiếu sản xuất thiếu bao bì so với công thức', 'Phiếu hoàn tất đã ghi sổ mà không có dòng hộp, đế, túi công thức cần. Vào chuông của Kế toán kho.'],
 	kt_kiem_ke_lech: ['Hoá đơn, kế toán', 'Kiểm kê đã ghi sổ, kèm giá trị chênh lệch', 'Kiểm kê vừa điều chỉnh tồn: tên hàng lệch và giá trị chênh lệch đã vào sổ.'],

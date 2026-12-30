@@ -49,7 +49,7 @@ function ok(m) { return function () { return Promise.resolve({ ok: true, json: f
   nut('quay'); assert(man.indexOf('id="xnSdt"') < 0, 'không quay lại');
   tra = ok(moi); nhip(); assert.strictEqual(goi.length, 4, 'nhịp làm mới không chạy lại');
   await cho();
-  // v1244: BE đặt ngoài app nên không có link bản đồ; trang không được bảo khách bấm một nút không có.
+  // v1247: BE đặt ngoài app nên không có link bản đồ; trang không được bảo khách bấm một nút không có.
   for (var link of ['', 'https://hang-xe.example/thu']) {
     var xe = JSON.parse(JSON.stringify(moi)); xe.the = { loai: 'hang_xe', hang: 'BE', link: link };
     tra = ok(xe); nhip(); await cho();

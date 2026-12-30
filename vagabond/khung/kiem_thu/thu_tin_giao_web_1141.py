@@ -215,7 +215,7 @@ def _mat_phan_hoi():
 			la(ten + ": ngay trước lúc gửi", td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), con)
 
 
-@ca("v1244 Zalo từ chối riêng số khách thì gửi link qua WhatsApp đúng một lần; lỗi cả lượt hay Zalo mất phản hồi thì không; WhatsApp từ chối ghi Lỗi, đứt mạng ghi Chưa rõ")
+@ca("v1247 Zalo từ chối riêng số khách thì gửi link qua WhatsApp đúng một lần; lỗi cả lượt hay Zalo mất phản hồi thì không; WhatsApp từ chối ghi Lỗi, đứt mạng ghi Chưa rõ")
 def _whatsapp():
 	from vagabond import whatsapp
 
@@ -246,7 +246,7 @@ def _whatsapp():
 		la(ten + ": không gọi WhatsApp", thu(tra, (True, ""))[2], [])
 
 
-@ca("v1244 mẫu WhatsApp đang giao: ba ô chữ, nút mang mã theo dõi, không có giá; thiếu mã theo dõi thì không gửi; đứt mạng trả đúng câu LOI_MANG")
+@ca("v1247 mẫu WhatsApp đang giao: ba ô chữ, nút mang mã theo dõi, không có giá; thiếu mã theo dõi thì không gửi; đứt mạng trả đúng câu LOI_MANG")
 def _mau_wa():
 	from vagabond import kenh_khach as kk, whatsapp as w
 
@@ -261,7 +261,7 @@ def _mau_wa():
 		la("đứt mạng", w.gui_mau({"wa_phone_id": "123456789012345"}, "84900000001", "vgb_dang_giao", None, components=comp), (False, w.LOI_MANG))
 
 
-@ca("v1244 đơn Sales lên từ khung chat: chat chắc chắn không gửi được mới đi Zalo tới số người đặt, đúng một lần; chat gửi được, chờ, chưa rõ, tắt tin, huỷ, Pancake thường thì không")
+@ca("v1247 đơn Sales lên từ khung chat: chat chắc chắn không gửi được mới đi Zalo tới số người đặt, đúng một lần; chat gửi được, chờ, chưa rõ, tắt tin, huỷ, Pancake thường thì không")
 def _don_chat_du_phong():
 	from vagabond import tin_tu_dong as td
 
@@ -355,7 +355,7 @@ def _don_chat_du_phong():
 	la("lượt chết giữa chừng: Chưa rõ, không gửi lại", chay(k), (0, [], "Chua ro"))
 
 
-@ca("v1244 chat nhìn dấu Zalo trên Vận đơn: đã gửi, đang gửi, chưa rõ thì lưới chat và việc nền đều thôi; Lỗi thì chat vẫn gửi")
+@ca("v1247 chat nhìn dấu Zalo trên Vận đơn: đã gửi, đang gửi, chưa rõ thì lưới chat và việc nền đều thôi; Lỗi thì chat vẫn gửi")
 def _chat_nhin_van_don():
 	from vagabond import tin_tu_dong as td
 	from vagabond.khung.kiem_thu.thu_tin_giao_tu_gui_1136 import _kho_giao, _quet, _them
@@ -368,7 +368,7 @@ def _chat_nhin_van_don():
 			la("ngay trước lúc gửi khi %r" % tg, td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), bool(xep))
 
 
-@ca("v1244 đơn web lên từ form trong khung chat đi Zalo: nút mang mã theo dõi của Vận đơn, không phải mã trang đơn hàng (trang đó có giá tiền)")
+@ca("v1247 đơn web lên từ form trong khung chat đi Zalo: nút mang mã theo dõi của Vận đơn, không phải mã trang đơn hàng (trang đó có giá tiền)")
 def _nut_don_web_tu_chat():
 	k = _kho_web(tin={"dang_giao": {"bat": 1}})
 	_don(k, "DON-9", "P-9", "CHT2612D0109", {"khung_gio": "9h - 11h"})
