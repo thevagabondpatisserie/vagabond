@@ -10989,6 +10989,16 @@
     "nhom": "banh_si",
     "mac_dinh": "Điền địa chỉ để xem phí"
   },
+  "bsi1256_dang_cap_nhat": {
+    "ten": "Bánh sỉ: số tiền đơn vừa đổi, đang lấy mã mới",
+    "nhom": "banh_si",
+    "mac_dinh": "Số tiền của đơn vừa thay đổi. Mã QR mới đang được cập nhật, Quý khách vui lòng chờ trong giây lát."
+  },
+  "bsi1256_thu_lai": {
+    "ten": "Bánh sỉ: nút lấy lại mã mới",
+    "nhom": "banh_si",
+    "mac_dinh": "Cập nhật lại"
+  },
   "bsi1255_sales_bao": {
     "ten": "Bánh sỉ: Sales báo phí sau",
     "nhom": "banh_si",

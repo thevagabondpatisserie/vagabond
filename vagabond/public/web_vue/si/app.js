@@ -263,11 +263,11 @@ function veXong() {
   return h('main', {class: 'wrap si-main', id: 'siXong'}, [
     h('div', {class: 'meta'}, [h('span', null, t('bsi_ma_don', 'Mã đơn {ma}', {ma: k.ma})), h('span', null, t('bsi770_muon_ngay', 'Muốn nhận {ngay}', {ngay: dm(k.ngay_muon || k.ngay)}))]),
     haiCot([
-      h('p', {class: 'si-tt ' + (cho ? 'cho' : 'ok'), role: 'status', 'data-si-tt': SI.trangThai},
-        cho ? t('bsi_cho_tt', 'Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.')
+      h('p', {class: 'si-tt ' + (cho || k.cu ? 'cho' : 'ok'), role: 'status', 'data-si-tt': SI.trangThai},
+        k.cu ? t('bsi1256_dang_cap_nhat', 'Số tiền của đơn vừa thay đổi. Mã QR mới đang được cập nhật, Quý khách vui lòng chờ trong giây lát.') : cho ? t('bsi_cho_tt', 'Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.')
           : (k.tra_truoc ? t('bsi_da_tt', 'Đã nhận tiền. Sales xác nhận ngày giao với quý khách.') : t('bsi_da_nhan_no', 'Đơn đã nhận, thanh toán cuối kỳ. Sales xác nhận ngày giao với quý khách.'))),
-      cho && k.qr ? veQr(k.qr, t('bsi_qr_alt', 'Mã QR chuyển khoản đơn sỉ')) : null], [
-      h('div', {class: 'si-sum'}, [
+      k.cu ? nut('si-btn2', t('bsi1256_thu_lai', 'Cập nhật lại'), () => moLaiTrang(), {'data-si-cap-nhat': '1'}) : cho && k.qr ? veQr(k.qr, t('bsi_qr_alt', 'Mã QR chuyển khoản đơn sỉ')) : null], [
+      k.cu ? null : h('div', {class: 'si-sum'}, [
         ...(k.dong || []).map(d => h('div', null, [h('span', null, d.ten + ' x ' + d.sl), h('span', null, tienVN(d.tien))])),
         k.phi_tt ? h('div', {'data-si-kq-phi': k.phi_tt}, [h('span', null, t('bsi1255_phi_giao', 'Phí giao')), h('span', null, chuPhi({tt: k.phi_tt, phi: k.phi_giao}))]) : null,
         h('div', null, [h('span', null, k.phi_giao ? t('bsi1255_chua_vat', 'Tiền hàng và phí giao chưa VAT') : t('bsi_chua_vat', 'Tiền hàng chưa VAT')), h('span', null, tienVN(k.chua_vat))]),

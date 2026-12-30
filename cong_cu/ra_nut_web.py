@@ -341,14 +341,14 @@ def mo_canh_si(page, url, con):
 		page.wait_for_selector('#siTaiKhoan')
 	if con in ('dat', 'rong'):
 		page.wait_for_selector('#siDat')
-	if con == 'xong':
+	if con in ('xong', 'xong-cu'):
 		page.wait_for_selector('#siDat')
-		page.evaluate("async kq => { const m = await import('/assets/vagabond/web_vue/si/kho-si.js'); m.SI.kq = kq; m.SI.trangThai = 'cho_tt'; m.SI.man = 'xong'; }", SI_KQ)
+		page.evaluate("async kq => { const m = await import('/assets/vagabond/web_vue/si/kho-si.js'); m.SI.kq = kq; m.SI.trangThai = 'cho_tt'; m.SI.man = 'xong'; }", dict(SI_KQ, cu=1) if con == 'xong-cu' else SI_KQ)
 		page.wait_for_selector('#siXong')
 	page.wait_for_timeout(250)
 
 
-CANH = ['si:ngoai', 'si:dang-nhap', 'si:ma', 'si:da-gui', 'si:dat', 'si:rong', 'si:tai-khoan', 'si:no', 'si:xong', 'www:/bang-gia-si',
+CANH = ['si:ngoai', 'si:dang-nhap', 'si:ma', 'si:da-gui', 'si:dat', 'si:rong', 'si:tai-khoan', 'si:no', 'si:xong', 'si:xong-cu', 'www:/bang-gia-si',
 	'cu:trang-chu', 'cu:chi-tiet', 'cu:huong-size', 'cu:in-store', 'cu:gio-giao', 'cu:gio-tu-lay', 'cu:gui-loi',
 	'vue:trang-chu', 'vue:chi-tiet', 'vue:huong-size', 'vue:gio-giao', 'vue:gui-loi',
 	'www:/dat-ban', 'www:/dat-ban#loi', 'www:/thanh-vien', 'www:/thanh-vien#club', 'www:/ung-tuyen', 'www:/chinh-sach-bao-mat',
