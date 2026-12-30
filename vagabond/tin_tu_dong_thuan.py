@@ -70,7 +70,7 @@ MAU = (
 		"The Vagabond đã nhận [Số tiền] đ thanh toán cho đơn hàng [Mã đơn]. Đơn hàng sẽ được chuẩn bị theo lịch hẹn [Giờ nhận] ngày [Ngày nhận]. Trân trọng cảm ơn [anh/chị]."),
 	# Anh Việt 28/12/2026: hỏi trước khi giao, link KHÔNG có giá (người nhận có khi là người được tặng).
 	("hoi_giao", "Hỏi trước khi giao",
-		"Tự gửi lúc 8h sáng ngày giao cho đơn lên từ chat; đơn giao từ 9h trở về trước thì gửi lúc 7h. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận.",
+		"Tự gửi trước khung giờ giao 1 tiếng rưỡi cho đơn lên từ chat. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận.",
 		"tu_dong", 0, ("[Link xác nhận]",), ("[Mã đơn]", "[Thời gian giao]", "[Link xác nhận]", "[Dặn người nhận]"),
 		"Đơn hàng [Mã đơn] của [anh/chị] dự kiến giao [Thời gian giao]. Vui lòng xác nhận thời gian và địa chỉ nhận bánh tại: [Link xác nhận]\n[Dặn người nhận]"),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",

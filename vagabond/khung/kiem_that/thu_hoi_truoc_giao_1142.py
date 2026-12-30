@@ -19,11 +19,11 @@ from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
 from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
 
 
-@ca("1142 thật: lịch hỏi đúng đơn hôm nay từ 8h một lần, đơn giao sớm từ 7h, đơn ngày mai thì chưa, link không giá; khách bấm xin đổi thì Đơn hàng, Vận đơn cùng thấy; Sales bấm Đã sắp xếp; nhân viên giao hàng không bấm được")
+@ca("1142 thật: lịch hỏi đúng đơn hôm nay trước khung giờ 90 phút một lần, đơn khung sau và đơn ngày mai thì chưa, link không giá; khách bấm xin đổi thì Đơn hàng, Vận đơn cùng thấy; Sales bấm Đã sắp xếp; nhân viên giao hàng không bấm được")
 def _():
 	khoa = nen.ma_chu()
 	hom_nay, mai = nowdate(), str(add_days(nowdate(), 1))
-	luc = get_datetime(hom_nay + " 08:10:00")
+	luc = get_datetime(hom_nay + " 12:35:00")
 	ma = "KT1142X" + khoa
 	ht = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1142-" + khoa, "ma_khach_kenh": "k" + khoa,
 		"ten_hien": "Khách Giả 1142", "khach_nhan_cuoi": frappe.utils.now_datetime()})).name
@@ -70,8 +70,8 @@ def _():
 		la("đơn khác không đụng", [frappe.db.get_value("Van Don", x, "xn_so_lan") or 0 for x in (v2, v3)], [0, 0])
 		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(hom_nay) if x.name == v2], ["khong_nhan"])
 		som, thuong, sau = vd("S", tag_gio="8h - 10h"), vd("T"), vd("N", ngay_giao=mai, tag_gio="8h - 10h")
-		G.quet([som, thuong, sau], get_datetime(hom_nay + " 07:05:00"))
-		la("7h chỉ hỏi đơn giao sớm hôm nay", [bool(frappe.db.get_value("Van Don", x, "xn_loi")) for x in (som, thuong, sau)], [True, False, False])
+		G.quet([som, thuong, sau], get_datetime(hom_nay + " 06:50:00"))
+		la("6h50 chỉ hỏi đơn khung 8h hôm nay", [bool(frappe.db.get_value("Van Don", x, "xn_loi")) for x in (som, thuong, sau)], [True, False, False])
 		_dong_chat(v4, ht2, luc, gui)
 		_tu_choi(v5, v6, luc)
 		_don_qua(vd, luc)

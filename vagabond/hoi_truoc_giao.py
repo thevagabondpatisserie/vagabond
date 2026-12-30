@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Xác nhận trước khi giao: phần chạm hệ thống. Luật nằm ở hoi_truoc_giao_thuan.
 
-  - `quet` (lịch 5 phút): đúng ngày giao, từ 8h sáng (đơn giao sớm từ 7h) thì nhắn
+  - `quet` (lịch 5 phút): đúng ngày giao, trước khung giờ của đơn 90 phút thì nhắn
     NGƯỜI ĐẶT một link. Đơn từ chat nhắn trong khung chat (tin "Hỏi trước khi
     giao", bật ở Cài đặt trợ lý); đơn khác, hoặc khung chat không nhận được, thì
     tin Zalo theo mẫu (ô mã mẫu ở Cài đặt, trống là không gửi). Zalo từ chối riêng
