@@ -30,6 +30,7 @@ def _cau():
 	la("đủ", g.cau(_x(gio=220.0, thieu=0.0)), "Tháng 1: đã làm 220/216 tiếng, đã đủ giờ.")
 	la("đang làm", g.cau(_x(dang=1)).endswith("ngày nữa. Chưa tính ca đang làm."), True)
 	la("có ngày nghỉ đã duyệt", g.cau(dict(_x(), co_nghi=1)).endswith("Chưa trừ ngày nghỉ đã duyệt."), True)
+	la("tháng có lễ", (g.cau(dict(_x(), co_nghi=1, co_le=1)).split("nữa.")[1], "Chưa trừ" in g.cau(dict(_x(gio=216.0, thieu=0.0), co_le=1))), (" Chưa trừ ngày lễ, ngày nghỉ đã duyệt.", False))
 	la("vào làm giữa tháng: không bảo làm đủ chuẩn cả tháng", (g.cau(dict(_x(), moi_vao=1)), g.ngan(dict(_x(), moi_vao=1))),
 		("Tháng 1: đã làm 149,25 tiếng ca phát sinh.", "tháng 1 đã làm 149,25 tiếng"))
 	la("thiếu vài phút vẫn ra số khác 0", "còn phải làm 0,02 tiếng" in g.cau(_x(thieu=0.02)), True)
@@ -64,7 +65,29 @@ def _codex():
 	x = _x(gio=208.0, thieu=8.0, lich=["sap_toi"])
 	la("còn một ca đã xếp", (x["con"], g.ngan(x), g.tin(x, "", "")[0]), (0.0, "tháng 1 còn ca đã xếp", "Còn ca đã xếp"))
 	x = _x(gio=216.0, thieu=0.0)
+	la("vào muộn, bấm ra sớm nên chưa đủ giờ nghỉ, ra 0 giờ công: ca đã xong, không trừ nữa",
+		xep(dict(r, ra_luc="2027-01-23 08:20:00", nghi_giua=30), "2027-01-23 09:00:00")[1], 0.0)
 	la("đủ thật", (g.ngan(x), g.tin(x, "", "")[0]), ("tháng 1 đủ giờ", "Đủ giờ tháng 1"))
+
+
+@ca("v1252 chuẩn tháng theo ngày nghỉ từng người: khớp cột Công chuẩn Adecco (21 và 25 công kiểu tháng 11), tháng 1/2027 là 21 và 26 công; tháng 12/2026 về trước giữ cách cũ; ngày nghỉ khai từ tháng nào áp từ tháng đó")
+def _nghi_tuan():
+	import datetime
+
+	from vagabond import nghi_tuan_ns as nt
+
+	la("tháng 30 ngày có 5 Chủ Nhật", [nt.ngay_cong(datetime.date(2026, 11, 1), 30, n) for n in (1, 2)], [25, 21])
+	la("tháng 1/2027", [(cc.chuan_thang_ps("2027-01", CD, n)["ngay_cong"], cc.chuan_thang_ps("2027-01", CD, n)["gio_thang"]) for n in (1, 2, None)], [(26, 208), (21, 168), (26, 208)])
+	la("tháng cũ không đổi dù khai 2 ngày", cc.chuan_thang_ps("2026-12", CD, 2)["gio_thang"], 216)
+	x = {"moc": nt.moc('{"2027-01": 2, "2027-03": 1}'), "onboard": nt.HAI_NGAY}
+	la("theo mốc", [nt.so_ngay(x, t) for t in ("2027-01", "2027-02", "2027-03", "2028-01")], [2, 2, 1, 1])
+	la("chưa khai thì theo phiếu Onboard, không phiếu thì một ngày", (nt.so_ngay({"moc": {}, "onboard": nt.HAI_NGAY}, "2027-01"), nt.so_ngay(None, "2027-01")), (2, 1))
+	la("ô hỏng coi như chưa khai", [nt.moc(v) for v in (None, "", "[1]", "hỏng", '{"2027-01": 9}')], [{}] * 5)
+	tuan = [{"ngay": "2027-01-%02d" % d, "vao": "08:30"} for d in (4, 5, 6, 7, 8, 11, 12, 13)]
+	la("gợi ý hai ngày; ít ngày hoặc có Thứ Bảy thì không", (nt.goi_y(tuan), nt.goi_y(tuan[:7]), nt.goi_y(tuan + [{"ngay": "2027-01-09", "vao": "08:30"}])), (2, 0, 0))
+	m = nt.cho_man(None, "2026-12", tuan, CD)
+	la("xem tháng 12 thì đổi áp từ tháng 1", (m["so"], m["khai"], m["tu"], m["goi_y"], m["can"]), (1, 0, "2027-01", 2, {"1": 208, "2": 168}))
+	la("đã khai thì thôi gợi ý", nt.cho_man({"moc": {"2027-01": 1}}, "2027-01", tuan, CD)["goi_y"], 0)
 
 
 @ca("v1252 thông báo: số tiếng đứng đầu, tiêu đề không quá 20 chữ; tin giám đốc ghi số tiếng ngay sau chữ Ca phát sinh, quản lý thì không")

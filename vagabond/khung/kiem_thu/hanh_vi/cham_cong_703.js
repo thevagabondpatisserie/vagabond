@@ -405,6 +405,28 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('nút Kế toán', !!m.chan.querySelectorAll('[data-bckhoa]')[0] && !!m.chan.querySelectorAll('[data-bcxuat]')[0]);
   });
 
+  await ca('v1252 Bảng chấm công tháng: Kế toán chạm một người thấy dòng Nghỉ mỗi tuần kèm gợi ý, chọn 2 ngày thì gửi đúng người, đúng tháng; chạm ca vẫn mở Chi tiết ca; quản lý không thấy dòng này', async function () {
+    var kq = function (kt) { return { che_do: 'thang', thang: '2027-01', ke_toan: kt, ky: {}, nguoi: [{ nhan_vien: 'E1', ho_ten: 'Người Một', bo_phan: 'BP1', chu: 'Cần sửa', mau: 'r',
+      tong: { cong: 8, gio: 64, gio_ps: 64, can_ps_gio: 208, thieu_ps_gio: 144 }, nghi: { so: 1, khai: 0, tu: '2027-01', goi_y: 2, can: { 1: 208, 2: 168 } },
+      dong: [{ ma: 'L1', ten_ngay: 'Thứ Hai 04/01', ten_ca: 'Ca phát sinh', chu: 'Ca phát sinh', vao: '08:30', ra: '16:30', phat_sinh: 1, gio_cong: 8, cong: 1 }] }] }; };
+    var mo = async function (kt) {
+      TRA_THEO = { 'vagabond.cham_cong.bang_cong': kq(kt), 'vagabond.nghi_tuan_ns.luu': { ok: 1 } };
+      var m = dungMoi(['Accounts Manager']);
+      m.g.bcS = { che_do: 'thang', loc: '', thang: '2027-01', ngay: '' };
+      await m.g.scrBangCong(); await tick();
+      bam(q(m, '[data-bcnguoi="E1"]')); await tick();
+      return m;
+    };
+    var m = await mo(1);
+    dung('dòng nghỉ mỗi tuần', chu(sheet(m)).indexOf('Nghỉ mỗi tuần: 1 ngày') >= 0 && chu(sheet(m)).indexOf('Máy gợi ý 2 ngày') >= 0);
+    bam(luaChon(sheet(m), 'Nghỉ mỗi tuần')); await tick();
+    dung('hai lựa chọn kèm số tiếng', chu(sheet(m)).indexOf('208 tiếng') >= 0 && chu(sheet(m)).indexOf('168 tiếng') >= 0);
+    bam(luaChon(sheet(m), 'Nghỉ 2 ngày')); await tick(); await tick();
+    bang('gửi', goiCua(m, 'vagabond.nghi_tuan_ns.luu').map(function (x) { return x.ts; }), [{ nhan_vien: 'E1', so: '2', thang: '2027-01' }]);
+    m = await mo(0);
+    dung('quản lý không thấy', chu(sheet(m)).indexOf('Nghỉ mỗi tuần') < 0 && chu(sheet(m)).indexOf('Thứ Hai 04/01') >= 0);
+  });
+
   await ca('v787 Codex #737 (v823 màn Chi tiết ca): tài khoản Phòng Nhân sự chỉ xem (sua_gio 0) bấm dòng mở Chi tiết ca, không có thẻ Điều chỉnh giờ, không gọi sua_gio', async function () {
     TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
       return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 0, dem: { da_vao: 1, di_muon: 0, chua_cham: 0, nghi_phep: 0 }, dong: [

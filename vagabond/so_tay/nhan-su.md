@@ -1303,10 +1303,29 @@ Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, 
 4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
 
 **Lưu ý**
-- Ca phát sinh cộng giờ cả tháng, chuẩn là (số ngày của tháng trừ 4) x 8: tháng 30 ngày 208 tiếng, 31 ngày 216. Về sớm hôm nay thì làm bù ngày khác. Thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng. Có ca theo lịch thì phát sinh chỉ bù phần công còn thiếu.
+- Ca phát sinh cộng giờ cả tháng, chuẩn là số ngày công của tháng x 8, tính theo số ngày nghỉ mỗi tuần của từng người (xem mục "Ca phát sinh: khai người nghỉ một hay hai ngày một tuần"). Về sớm hôm nay thì làm bù ngày khác. Thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng. Có ca theo lịch thì phát sinh chỉ bù phần công còn thiếu.
 - Đổi số giờ một công: Cài đặt chấm công, nhóm Tính công. Chấm ngoài vị trí vẫn chờ xác nhận lượt chấm.
 - Giờ máy chấm không bị sửa. Mỗi lần sửa thêm một dòng nhật ký; nhân viên nhận thông báo trên app.
 - Chỉ xem, quá hạn hay đã khoá kỳ thì không có thẻ Điều chỉnh giờ.
+
+## Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+Từ khoá: nghỉ thứ 7 chủ nhật, nghỉ 2 ngày, chuẩn tháng, ngày công chuẩn, công chuẩn, 168 tiếng, 208 tiếng, văn phòng, Adecco
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong), chip Tháng | [[Nghỉ mỗi tuần]] |
+
+**Các bước**
+1. Mở Bảng chấm công, chip Tháng, chọn Tất cả rồi chạm tên một người có Ca phát sinh.
+2. Chạm dòng đầu [[Nghỉ mỗi tuần]]. Dòng này ghi số ngày đang áp và số tiếng cần của tháng.
+3. Chọn Nghỉ 1 ngày hoặc Nghỉ 2 ngày. Chuẩn tháng, số tiếng còn thiếu và số công của người đó đổi theo ngay.
+
+**Lưu ý**
+- Nghỉ một ngày: ngày công chuẩn là số ngày của tháng trừ các Chủ Nhật. Nghỉ hai ngày: trừ thêm các Thứ Bảy. Cách đếm giống cột Công chuẩn của bảng lương Adecco.
+- Chỉ tính chuẩn tháng, không bắt nghỉ đúng Thứ Bảy, Chủ Nhật.
+- Chưa khai thì lấy Ngày nghỉ trong tuần trên phiếu Onboard đã duyệt, không có phiếu thì tính nghỉ một ngày.
+- Người chấm từ 8 ngày trở lên mà chưa có Thứ Bảy, Chủ Nhật nào thì hệ thống gợi ý 2 ngày. Gợi ý không tự áp.
+- Áp từ tháng đang xem trở đi, sớm nhất là tháng 1/2027. Tháng đã khoá kỳ thì phải mở khoá mới đổi được.
 
 ## Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
 Từ khoá: còn thiếu bao nhiêu tiếng, số tiếng còn lại, giờ tháng, ca phát sinh, đủ giờ chưa, quản lý, văn phòng, kho
@@ -1320,17 +1339,17 @@ Hệ thống tự nhận ra người làm Ca phát sinh nhiều hơn ca có lị
 **Các bước**
 1. Mở Chấm công: dòng trên nút chấm ghi tháng này đã làm bao nhiêu tiếng, còn phải làm bao nhiêu, tháng còn mấy ngày.
 2. Bấm [[Vào ca]] hay [[Ra ca]]: câu báo sau khi chấm có cùng số đó.
-3. Sau mỗi lần Ra ca, điện thoại nhận thông báo "Còn ... tiếng". Bấm vào là mở màn Chấm công. Chưa nhận được thì bật thông báo cho điện thoại ở Cài đặt, Thông báo trên điện thoại.
+3. Sau mỗi lần Ra ca, điện thoại nhận thông báo "Còn ... tiếng". Chưa nhận được thì bật thông báo cho điện thoại ở Cài đặt, Thông báo trên điện thoại.
 
 **Lưu ý**
-- Số tiếng cần của tháng là (số ngày của tháng trừ 4) x 8: tháng 31 ngày 216 tiếng, 30 ngày 208, tháng 2 có 28 ngày 192. Số này khớp với Bảng chấm công.
+- Số tiếng cần của tháng tính theo số ngày nghỉ mỗi tuần của từng người. Tháng 1/2027: nghỉ một ngày là 208 tiếng, nghỉ hai ngày là 168 tiếng. Khớp với Bảng chấm công.
 - Phần còn thiếu đã có ca xếp sẵn thì thông báo ghi "Còn ca đã xếp", làm xong ca đó mới đủ giờ.
 - Báo từ tháng 1/2027. Tháng 12/2026 còn nhiều ngày chấm ở iPOS nên số trong app chưa đủ.
 - Đang trong ca thì giờ của ca đó chưa cộng, Ra ca rồi mới cộng.
-- Quên Ra ca thì ngày đó chưa có giờ, số tiếng còn lại sẽ cao hơn thực tế.
-- Tháng có ngày nghỉ đã duyệt thì câu báo ghi rõ là chưa trừ ngày nghỉ. Người vào làm giữa tháng chỉ thấy số tiếng đã làm.
+- Quên Ra ca thì ngày đó chưa có giờ, số còn lại sẽ cao hơn thực tế.
+- Tháng có ngày lễ hay ngày nghỉ đã duyệt thì câu báo ghi rõ là chưa trừ những ngày đó. Người vào làm giữa tháng chỉ thấy số tiếng đã làm.
 - Giám đốc thấy số tiếng còn lại ngay trong thông báo Ra ca. Quản lý xem ở Bảng chấm công, chip Tháng.
-- Số chỉ để nhắc, không chặn chấm công.
+- Chỉ nhắc, không chặn chấm công.
 
 ## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách

@@ -13,9 +13,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1252
+- Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
 - Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
 - Thông báo khi nhân viên vào ca, ra ca
 Mới: Người chấm Ca phát sinh thấy ngay tháng này đã làm bao nhiêu, còn phải làm bao nhiêu tiếng: trên màn Chấm công, lúc bấm Vào ca, Ra ca, và trên điện thoại sau mỗi lần Ra ca. | Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+Mới: Chuẩn tháng của Ca phát sinh tính theo từng người nghỉ một hay hai ngày một tuần, đếm ngày công như bảng lương Adecco, từ tháng 1/2027. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+Việc Kế toán: Bảng chấm công, chip Tháng: xem lại số ngày nghỉ mỗi tuần của người chấm Ca phát sinh trước khi khoá kỳ tháng 1. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
 
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi

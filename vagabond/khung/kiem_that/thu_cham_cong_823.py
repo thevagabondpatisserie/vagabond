@@ -55,7 +55,7 @@ def _phat_sinh():
 		la("không về sớm", kq["dem"].get("ve_som", 0), 0)
 		kt = cc.lam_bang_cong("thang", thang=mai[:7], chi_ma=[ps], bay_gio="%s 23:00:00" % mai)
 		chuan = cc.chuan_thang_ps(mai[:7], cd)
-		la("chuẩn tháng đúng (số ngày - 4) x 8", chuan["gio_thang"], (chuan["so_ngay"] - 4) * 8)
+		la("chuẩn tháng đúng số ngày công x 8", chuan["gio_thang"], chuan["ngay_cong"] * 8)
 		t = kt["nguoi"][0]["tong"]
 		la("tháng: 8,45 giờ phát sinh, cần cả chuẩn, thiếu phần còn lại, 1,056 công",
 			(t["gio_ps"], t["can_ps_gio"], t["thieu_ps_gio"], t["cong"]),

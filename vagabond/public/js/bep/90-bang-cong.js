@@ -279,6 +279,26 @@ function bcCacThang(homNay, so) {
   return ra;
 }
 
+/* THUẦN v1252: dòng Nghỉ mỗi tuần của một người, chuẩn tháng lấy từ máy chủ (nghi_tuan_ns.cho_man). */
+function bcNghiPhu(n) {
+  return (+n.goi_y === 2 ? 'Máy gợi ý 2 ngày: chưa chấm Thứ Bảy, Chủ Nhật nào' : 'Ca phát sinh tháng ' + bcThangChu(n.tu) + ' cần ' + bcSo(n.can[n.so]) + ' tiếng') + '. Chạm để đổi.';
+}
+function bcThangChu(t) { return +String(t).slice(5) + '/' + String(t).slice(0, 4); }
+
+/* Bảng chọn con của scrBangCong, mở từ dòng Nghỉ mỗi tuần của một người. */
+function bcNghiChon(kq, x) {
+  var n = x.nghi;
+  sheet('Nghỉ mỗi tuần, áp từ tháng ' + bcThangChu(n.tu), [['1', 'Nghỉ 1 ngày', 'Trừ các Chủ Nhật'], ['2', 'Nghỉ 2 ngày', 'Trừ các Thứ Bảy, Chủ Nhật']].map(function (o) {
+    return { value: o[0], label: o[1], phu: o[2] + ' · tháng ' + bcThangChu(n.tu) + ' cần ' + bcSo(n.can[o[0]]) + ' tiếng' };
+  }), String(n.so), async function (it) {
+    try {
+      await api('vagabond.nghi_tuan_ns.luu', { nhan_vien: x.nhan_vien, so: it.value, thang: kq.thang });
+      toast(x.ho_ten + ': nghỉ ' + it.value + ' ngày một tuần, áp từ tháng ' + bcThangChu(n.tu) + '.', 4000);
+      go(scrBangCong, true);
+    } catch (er) { toast(errMsg(er), 5500); }
+  });
+}
+
 async function bcBam(e) {
   var t, kq = bcKq || {};
   if ((t = e.target.closest('[data-bcthang]'))) { bcS.thang = t.getAttribute('data-bcthang'); bcS.loc = ''; go(scrBangCong, true); return; }
@@ -293,9 +313,10 @@ async function bcBam(e) {
   if ((t = e.target.closest('[data-bcnguoi]'))) {
     var x = (kq.nguoi || []).filter(function (n) { return n.nhan_vien === t.getAttribute('data-bcnguoi'); })[0];
     if (!x) return;
-    sheet(x.ho_ten, x.dong.map(function (d) {
+    var nghi = +kq.ke_toan && x.nghi ? [{ value: '__nghi', label: 'Nghỉ mỗi tuần: ' + x.nghi.so + ' ngày', phu: bcNghiPhu(x.nghi) }] : [];
+    sheet(x.ho_ten, nghi.concat(x.dong.map(function (d) {
       return { value: d.ma, label: d.ten_ngay + ' · ' + d.ten_ca + ' · ' + d.chu, phu: [d.vao ? 'vào ' + d.vao : 'chưa vào', d.ra ? 'ra ' + d.ra : 'chưa ra', (d.sua_vao || d.sua_ra) ? 'đã sửa' : '', bcCongChu(d, kq.gio_chuan_ps)].filter(Boolean).join(' · ') };
-    }), '', function (it) { bcMoCa(it.value); }, x.dong.length > 7);
+    })), '', function (it) { if (it.value === '__nghi') bcNghiChon(kq, x); else bcMoCa(it.value); }, x.dong.length > 7);
     return;
   }
   if (e.target.closest('[data-bckhoa]')) {

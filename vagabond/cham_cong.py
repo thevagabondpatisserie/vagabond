@@ -1177,12 +1177,15 @@ def gio_mot_cong_ps(cd):
 	return int(MAC_DINH["gio_chuan_phat_sinh"] if v in (None, "", 0) else v)
 
 
-def chuan_thang_ps(thang, cd):
+def chuan_thang_ps(thang, cd, nghi_tuan=1):
 	"""THUẦN v869: chuẩn Ca phát sinh của tháng (thang: 2026-12 hoặc một ngày trong tháng).
-	Tháng 30 ngày: 26 công, 208 giờ; 31 ngày: 27 công, 216 giờ; tháng 2 (28 ngày): 24 công, 192 giờ."""
+	Tháng 30 ngày: 26 công, 208 giờ; 31 ngày: 27 công, 216 giờ; tháng 2 (28 ngày): 24 công, 192 giờ.
+	v1252 (anh Việt 30/12/2026): từ tháng 1/2027 đếm ngày công theo số ngày nghỉ mỗi tuần của từng người (nghi_tuan_ns)."""
 	d0 = ngay(str(thang)[:7] + "-01")
 	so_ngay = (cuoi_thang(d0) - d0).days + 1
 	n = so_ngay - NGHI_THANG_PS
+	if str(d0)[:7] >= nghi_tuan_ns.TU_THANG:
+		n = nghi_tuan_ns.ngay_cong(d0, so_ngay, nghi_tuan)
 	g = gio_mot_cong_ps(cd)
 	return {"thang": str(d0)[:7], "so_ngay": so_ngay, "ngay_cong": n, "gio_mot_cong": g, "gio_thang": n * g}
 
@@ -1679,6 +1682,8 @@ def nhat_ky_goc(r):
 # ------------------------------------------------------------- phần chạm Frappe
 
 import frappe  # noqa: E402
+
+from vagabond import nghi_tuan_ns  # noqa: E402
 
 DT_LICH = "Vagabond Lich Ca"
 DT_LUOT = "Vagabond Luot Cham"
@@ -3258,11 +3263,14 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 		g["dong"].append(_cho_man_dong(r, t, hn))
 	nguoi = []
 	chuan = chuan_thang_ps(d0, cd) if che_do == "thang" else None
+	nghi = nghi_tuan_ns.cua(list(theo)) if che_do == "thang" else {}
 	for g in theo.values():
-		tt = tong_hop(g["ds"], chuan)
+		tt = tong_hop(g["ds"], chuan_thang_ps(d0, cd, nghi_tuan_ns.so_ngay(nghi.get(g["nhan_vien"]), str(d0)[:7])) if che_do == "thang" else None)
 		chu, mau = can_xem(tt)
 		nguoi.append({"nhan_vien": g["nhan_vien"], "ho_ten": g["ho_ten"], "bo_phan": g["bo_phan"], "tong": tt, "chu": chu, "mau": mau,
 			"dong": g["dong"]})
+		if "can_ps_gio" in tt:
+			nguoi[-1]["nghi"] = nghi_tuan_ns.cho_man(nghi.get(g["nhan_vien"]), str(d0)[:7], g["dong"], cd)
 	nguoi.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ho_ten"] or ""))
 	return {"che_do": che_do, "tu": str(d0), "den": str(d1), "nguoi": nguoi, "ky": ky or {}, "ke_toan": 1 if la_ke_toan_gd() else 0,
 		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc(), "gio_chuan_ps": gio_mot_cong_ps(cd), "chuan_ps": chuan}
@@ -3384,7 +3392,12 @@ def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg, pv=None):
 	if pv is not None:
 		ds = [r for r in ds if _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)]
 	tinh = tinh_nhieu(ds, cd, bg)
-	t = tong_hop([x for _r, x in tinh], chuan_thang_ps(d0, cd))
+	nghi = nghi_tuan_ns.so_ngay(nghi_tuan_ns.cua([nhan_vien]).get(nhan_vien), str(d0)[:7])
+	chuan = chuan_thang_ps(d0, cd, nghi)
+	t = tong_hop([x for _r, x in tinh], chuan)
+	if "gio_ps" not in t and pv is None:
+		# Ca phát sinh đầu tiên của tháng còn đang làm: chưa có giờ nào nhưng người đó vẫn cần biết tháng này cần bao nhiêu.
+		t = tong_hop([dict(x, ps=1) if int(r.get("phat_sinh") or 0) and x["k"] == "dang_lam" else x for r, x in tinh], chuan)
 	if "gio_ps" not in t:
 		return None
 	p = {"thang": str(d0)[:7], "gio": t["gio_ps"], "can": t["can_ps_gio"], "thieu": t["thieu_ps_gio"], "gio_thang": t["gio_thang_ps"]}

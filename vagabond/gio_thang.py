@@ -6,6 +6,8 @@ Số giờ, chuẩn tháng lấy từ cham_cong.tong_hop như Bảng chấm côn
 thì máy tự nhận ra theo ca trong tháng, không ai phải khai danh sách. Số chỉ để nhắc, không chặn Vào ca, Ra ca, không đổi công.
 """
 
+import datetime
+
 import frappe
 
 
@@ -60,6 +62,12 @@ def ngan(p):
 	return ("tháng %s còn ca đã xếp" if p["thieu"] > 0 else "tháng %s đủ giờ") % _thang(p)
 
 
+def _chua_tru(p):
+	"""THUẦN: chuẩn tháng đếm cả ngày lễ như bảng lương Adecco, nên nói rõ khi tháng có lễ hay có nghỉ đã duyệt."""
+	ds = [t for k, t in (("co_le", "ngày lễ"), ("co_nghi", "ngày nghỉ đã duyệt")) if p.get(k)]
+	return " Chưa trừ %s." % ", ".join(ds) if ds and p["con"] > 0 else ""
+
+
 def cau(p):
 	"""THUẦN: một câu cho màn Chấm công, biên nhận và thông báo của chính nhân viên. Rỗng khi người này làm theo lịch là chính."""
 	if not p or not p.get("chinh"):
@@ -74,7 +82,7 @@ def cau(p):
 			" trong %d ngày nữa" % p["ngay_con"] if p["ngay_con"] else ", hôm nay là ngày cuối tháng")
 	else:
 		s = "%s/%s tiếng, %s" % (dau, so(p["can"]), "phần còn lại đã có ca xếp sẵn" if p["thieu"] > 0 else "đã đủ giờ")
-	return s + ("." if not p.get("dang") else ". Chưa tính ca đang làm.") + (" Chưa trừ ngày nghỉ đã duyệt." if p.get("co_nghi") and p["con"] > 0 else "")
+	return s + ("." if not p.get("dang") else ". Chưa tính ca đang làm.") + _chua_tru(p)
 
 
 def tin(p, vao, ra):
@@ -91,6 +99,7 @@ def tin(p, vao, ra):
 def bo_sung(p, tinh, nhan_vien, cd, bay_gio):
 	"""Gọi từ ps_thang_cua khi đọc đủ tháng của chính nhân viên."""
 	from vagabond.cham_cong import cuoi_thang, ngay
+	from vagabond.tang_ca import la_le
 	from vagabond.yeu_cau_ns import nghi_trong
 
 	p = them(p, tinh, cd, bay_gio)
@@ -98,6 +107,7 @@ def bo_sung(p, tinh, nhan_vien, cd, bay_gio):
 		d0 = ngay(p["thang"] + "-01")
 		vao = ngay(frappe.db.get_value("Employee", nhan_vien, "date_of_joining"))
 		p["moi_vao"] = 1 if vao and vao > d0 else 0
+		p["co_le"] = 1 if any(la_le(d0 + datetime.timedelta(days=i), cd.get("ngay_le"), cd.get("bo_le")) for i in range((cuoi_thang(d0) - d0).days + 1)) else 0
 		p["co_nghi"] = 1 if nghi_trong(d0, cuoi_thang(d0), [nhan_vien]) else 0
 	p["cau"] = cau(p)
 	return p
