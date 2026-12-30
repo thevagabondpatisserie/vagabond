@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1226: khách hỏi "hôm nay bánh nào có sẵn" thì máy tra Kiểm bánh, Sales gửi nhanh bằng Gửi món; màn Đơn hàng có
+"""v1227: khách hỏi "hôm nay bánh nào có sẵn" thì máy tra Kiểm bánh, Sales gửi nhanh bằng Gửi món; màn Đơn hàng có
 nút Bánh có sẵn (anh Việt 30/12/2026). Mọi tên, mã, câu khách trong ca là dữ liệu giả.
 """
 
@@ -21,7 +21,7 @@ from vagabond import tra_banh as B  # noqa: E402
 BAY = dt.datetime(2026, 11, 20, 9, 30)
 
 
-@ca("v1226 nhận ra câu hỏi bánh có sẵn hôm nay, không nhận nhầm")
+@ca("v1227 nhận ra câu hỏi bánh có sẵn hôm nay, không nhận nhầm")
 def _hoi():
 	for s in ("em ơi hôm nay bánh nào có sẵn", "Hôm nay có bánh gì sẵn?", "shop con banh kem nao hom nay", "Mẫu nào có sẵn cho chị xem",
 			"nay còn bánh sinh nhật ko em", "có bánh sẵn ship liền không ạ", "Chiều nay còn sẵn các mẫu bánh nào", "Tiệm có sẵn bánh gì",
@@ -29,7 +29,7 @@ def _hoi():
 		dung("nhận: " + s, G.hoi_co_san(s))
 	for s in ("Còn bánh này không em", "Cho hỏi mai có những bánh gì", "ngày mai có bánh nào sẵn không", "24/12 còn bánh nào có sẵn không",
 			"bánh giao tới đâu rồi", "bánh hôm nay chị nhận bị móp", "bánh A với bánh B bánh nào ít ngọt hơn", "có loại bánh nào vị bơ không",
-			"hôm nay giao chưa em", "", None):
+			"hôm nay giao chưa em", "cho hỏi bánh này có sẵn không", "", None):
 		dung("không nhận: %s" % s, not G.hoi_co_san(s))
 	dung("hỏi hôm nay, có nhắc cả ngày mai thì vẫn nhận", G.hoi_co_san("hôm nay còn bánh nào sẵn, không thì mai cũng được"))
 	dung("câu ngắt thành ba tin", G.co_hoi_co_san(["Em ơi", "hôm nay", "có bánh gì sẵn"]))
@@ -41,7 +41,7 @@ def _t(chieu, phut, chu, nguon="Khách", giay=0):
 	return {"chieu": chieu, "nguon": nguon, "noi_dung": chu, "luc": BAY + dt.timedelta(minutes=phut, seconds=giay)}
 
 
-@ca("v1226 chỉ xét tin khách mà Sales chưa trả lời")
+@ca("v1227 chỉ xét tin khách mà Sales chưa trả lời")
 def _chua_tra():
 	h = _t("Vào", 0, "hôm nay có bánh nào sẵn")
 	la("Sales trả lời rồi thì thôi", G.chua_tra_loi([h, _t("Ra", 2, "Dạ có ạ", "Sales")]), [])
@@ -59,7 +59,7 @@ NHOM = [{"ten": "Thử Một", "sizes": [_s("A12", 12, 1), _s("A16", 16, 3)]}, {
 	{"ten": "Hết", "sizes": [_s("C12", 12, 0)]}, {"ten": "Chưa giá", "sizes": [_s("D12", 12, 5, 0)]}]
 
 
-@ca("v1226 chọn sẵn bánh để gửi: mỗi loại một cỡ trước, đúng cỡ khách hỏi, vừa trần")
+@ca("v1227 chọn sẵn bánh để gửi: mỗi loại một cỡ trước, đúng cỡ khách hỏi, vừa trần")
 def _chon():
 	la("còn nhiều trước, mỗi loại một cỡ trước; hết hay chưa giá thì bỏ", B.chon_gui(NHOM), ["B16", "A12", "A16"])
 	la("khách hỏi 16cm", B.chon_gui(NHOM, {16}), ["B16", "A16"])
@@ -71,7 +71,7 @@ def _chon():
 	dung("hết bánh: mời đặt trước, không tick gì", v["mon"] == [] and "không còn bánh" in v["phu"])
 
 
-@ca("v1226 ghép vào Gợi ý: kèm số còn, bỏ nút trùng")
+@ca("v1227 ghép vào Gợi ý: kèm số còn, bỏ nút trùng")
 def _ghep():
 	ten = {"A12": "Thử Một 12", "C12": "Bánh Hết", "CF": "Cà phê"}
 	gm = lambda *m: {"ma": "gui_mon", "mon": list(m), "chu": "Gửi món"}  # noqa: E731
@@ -84,7 +84,7 @@ def _ghep():
 	dung("trợ lý không tự thêm được việc này", "co_san" in G.VIEC_MAY and not G.doc_goi_y('{"viec":[{"ma":"co_san"}]}')["viec"])
 
 
-@ca("v1226 đưa trợ lý số Kiểm bánh, câu nêu bánh đang có thì Sales duyệt")
+@ca("v1227 đưa trợ lý số Kiểm bánh, câu nêu bánh đang có thì Sales duyệt")
 def _ai():
 	mon = [{"ma": "A12", "ten": "Bánh Ổ Thử Một, size 12cm", "goc": "Thử Một", "con": 2}, {"ma": "C", "ten": "Hết", "goc": "Hết", "con": 0}]
 	k = B.khoi_ai(mon)
@@ -95,7 +95,7 @@ def _ai():
 	dung("câu hỏi ngày nhận thì không", not B.khang_dinh_con("Dạ chị cần bánh ngày nào ạ?", mon))
 
 
-@ca("v1226 bảng tra của màn Đơn hàng: gộp cỡ, ba tình trạng, bỏ mã sỉ")
+@ca("v1227 bảng tra của màn Đơn hàng: gộp cỡ, ba tình trạng, bỏ mã sỉ")
 def _gop():
 	tach = lambda s: (s.split("|")[0], int(s.split("|")[1]) if "|" in s else 0)  # noqa: E731
 	dong = [{"ma_hang": "H", "ten_banh": "Hết hẳn"}, {"ma_hang": "A16", "ten_banh": "Một|16", "cho_chot": 1}, {"ma_hang": "A12", "ten_banh": "Một|12"},
@@ -106,7 +106,7 @@ def _gop():
 	la("ảnh lấy cỡ nào có", r[0]["anh"], "/a.jpg")
 
 
-@ca("v1226 máy chủ: việc hiện ngay, khiếu nại thì không, Kiểm bánh lỗi thì gợi ý cũ còn nguyên")
+@ca("v1227 máy chủ: việc hiện ngay, khiếu nại thì không, Kiểm bánh lỗi thì gợi ý cũ còn nguyên")
 def _may_chu():
 	from vagabond import hop_thu_don as D
 
@@ -122,7 +122,7 @@ def _may_chu():
 			la("Kiểm bánh lỗi: trợ lý vẫn chạy", B.mon_cho_ai(), None)
 
 
-@ca("v1226 trợ lý soạn: nhận số Kiểm bánh ở phần đổi theo lượt; nêu bánh đang có thì chờ Sales duyệt")
+@ca("v1227 trợ lý soạn: nhận số Kiểm bánh ở phần đổi theo lượt; nêu bánh đang có thì chờ Sales duyệt")
 def _soan():
 	from vagabond.khung.kiem_thu import thu_tro_ly_810 as T
 
@@ -144,9 +144,9 @@ def _soan():
 	dung("không đọc được Kiểm bánh thì chạy như cũ", any("Panettone" in str(x) for x in chay(cau, None)) and "BÁNH CÓ SẴN" not in thay[-1][1])
 
 
-@ca("v1226 màn: nút trong Gợi ý mở Gửi món đã tick sẵn; bảng Bánh có sẵn")
+@ca("v1227 màn: nút trong Gợi ý mở Gửi món đã tick sẵn; bảng Bánh có sẵn")
 def _man():
-	tep = os.path.join(os.path.dirname(__file__), "hanh_vi", "tra_banh_1226.js")
+	tep = os.path.join(os.path.dirname(__file__), "hanh_vi", "tra_banh_1227.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	dung("node chạy được: " + (r.stderr or "")[-300:], r.returncode == 0)
 	kq = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"loi": 1}

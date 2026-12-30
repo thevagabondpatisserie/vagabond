@@ -1,4 +1,4 @@
-/* v1226: việc Gửi bánh có sẵn trong Gợi ý, bảng Bánh có sẵn của màn Đơn hàng. Chạy THẬT 97-hop-thu.js trên DOM giả, API giả. */
+/* v1227: việc Gửi bánh có sẵn trong Gợi ý, bảng Bánh có sẵn của màn Đơn hàng. Chạy THẬT 97-hop-thu.js trên DOM giả, API giả. */
 'use strict';
 var fs = require('fs');
 var path = require('path');

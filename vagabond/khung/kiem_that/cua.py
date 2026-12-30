@@ -451,5 +451,5 @@ from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
 # v1211 tên tệp phiếu chi, ngày ghi sổ phiếu trả trước, việc chờ chuyển tiền.
 from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
-# v1226 tra bánh có sẵn từ Kiểm bánh cho Đơn hàng, Madeleine.
-from vagabond.khung.kiem_that import thu_tra_banh_1226  # noqa: F401,E402
+# v1227 tra bánh có sẵn từ Kiểm bánh cho Đơn hàng, Madeleine.
+from vagabond.khung.kiem_that import thu_tra_banh_1227  # noqa: F401,E402

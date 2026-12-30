@@ -1,5 +1,5 @@
-/* v1226 Bánh có sẵn từ Kiểm bánh trong màn Đơn hàng và Madeleine: chụp bằng ĐÚNG app_bep.js, dữ liệu bịa.
- *   VGB_ANH_MON=<tệp JSON mảng data URI> node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1226_tra_banh.cjs --che-do bat --khung 390x844,1366x768 --ra /tmp/anh1226
+/* v1227 Bánh có sẵn từ Kiểm bánh trong màn Đơn hàng và Madeleine: chụp bằng ĐÚNG app_bep.js, dữ liệu bịa.
+ *   VGB_ANH_MON=<tệp JSON mảng data URI> node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1227_tra_banh.cjs --che-do bat --khung 390x844,1366x768 --ra /tmp/anh1227
  */
 'use strict';
 function sao(x) { return JSON.parse(JSON.stringify(x)); }
@@ -38,8 +38,8 @@ async function kiem(t) {
 function don(ten, lam) { return Object.assign({}, goc, { ten: ten, du_lieu: DON, kiem: kiem, mo: async function (t) { await goc.mo(t); if (lam) await lam(t); await t.waitForTimeout(600); } }); }
 async function bang(t) { await t.click('[data-sddbanh]'); await t.waitForSelector('.hk-bcs .shi'); }
 module.exports = [
-  don('1226-don-hang'), don('1226-banh-co-san', bang),
-  don('1226-banh-tim', async function (t) { await bang(t); await t.fill('.sh input', 'tiramisu'); }),
-  { ten: '1226-goi-y', cho: '.gwrap', du_lieu: CHAT, kiem: kiem, mo: chat },
-  { ten: '1226-gui-mon', cho: '.gwrap', du_lieu: CHAT, kiem: kiem, mo: async function (t) { await chat(t); await t.click('[data-gyv="0"]'); await t.waitForSelector('.hk-gm .shi.on'); await t.waitForTimeout(500); } }
+  don('1227-don-hang'), don('1227-banh-co-san', bang),
+  don('1227-banh-tim', async function (t) { await bang(t); await t.fill('.sh input', 'tiramisu'); }),
+  { ten: '1227-goi-y', cho: '.gwrap', du_lieu: CHAT, kiem: kiem, mo: chat },
+  { ten: '1227-gui-mon', cho: '.gwrap', du_lieu: CHAT, kiem: kiem, mo: async function (t) { await chat(t); await t.click('[data-gyv="0"]'); await t.waitForSelector('.hk-gm .shi.on'); await t.waitForTimeout(500); } }
 ];

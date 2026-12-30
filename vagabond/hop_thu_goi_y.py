@@ -266,7 +266,7 @@ def cho_hoi_thoai(h):
 		may = []
 	from vagabond import tra_banh
 
-	# v1226 (anh Việt 30/12/2026): khách hỏi bánh có sẵn thì tra Kiểm bánh, mở Gửi món tick sẵn.
+	# v1227 (anh Việt 30/12/2026): khách hỏi bánh có sẵn thì tra Kiểm bánh, mở Gửi món tick sẵn.
 	ten = G.doc_luu(h.get("goi_y")).get("ten_mon")
 	ra["viec"] = (may + tra_banh.them_viec(h["name"], h.get("loai_chat") or "", ra["viec"], ten))[:G.TRAN_VIEC]
 	return ra

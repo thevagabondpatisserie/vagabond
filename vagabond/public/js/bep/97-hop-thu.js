@@ -1727,7 +1727,7 @@ function htkLamViec(el, ht, o, v) {
   if (v.ma === 'hoan_don') return dhMo(v.don, function () { htkHienTinVuaGui(ht); });
   if (v.ma === 'lap_lai') return htkLapLai(el, ht, o);
   if (v.ma === 'gui_mon') return htkGuiMon(el, ht, o, mo, v.tim || '');
-  /* v1226: khách hỏi bánh có sẵn, máy tra Kiểm bánh rồi tick sẵn; Sales xem lại, bấm Gửi. */
+  /* v1227: khách hỏi bánh có sẵn, máy tra Kiểm bánh rồi tick sẵn; Sales xem lại, bấm Gửi. */
   if (v.ma === 'co_san') return htkGuiMon(el, ht, o, mo, '', (v.mon || []).length ? HTK_CO_SAN : '', v.mon);
   /* v1131: đánh dấu ô soạn có câu từ Gợi ý; gửi đi thì máy chủ ghi câu gốc để học chỗ Sales sửa. */
   if (v.ma === 'hoi_thieu') { if (ta) { htkChen(ta, v.cau || ''); if (!ta.disabled) ta.hkGoiY = 1; } return; }
@@ -1895,7 +1895,7 @@ function htkGuiMon(el, ht, o, mo, timSan, nhomSan, chonSan) {
       var r = await api(HTK_D + 'mon_de_gui', { tim: inp.value.trim(), nhom: st.nhom });
       if (n !== luot) return;
       ds = (r && r.ds) || []; tran = (r && r.tran) || 10;
-      /* v1226: tick sẵn một lần theo số vừa đọc; bánh vừa hết thì tự rơi ra. */
+      /* v1227: tick sẵn một lần theo số vừa đọc; bánh vừa hết thì tự rơi ra. */
       if (chonSan && chonSan.length) { st.chon = ds.filter(function (x) { return chonSan.indexOf(x.ma) >= 0; }).slice(0, tran); st.khoa = null; st.chu = null; }
       chonSan = null;
       veChip(r || {}); veDs();
@@ -1961,7 +1961,7 @@ async function htkGuiMenu(el, ht, o, mo) {
   };
 }
 
-/* v1226 (anh Việt 30/12/2026: Kiểm bánh tích hợp vào màn quản lý đơn hàng cho Sales). Bảng tra gọn từ Kiểm bánh hôm nay,
+/* v1227 (anh Việt 30/12/2026: Kiểm bánh tích hợp vào màn quản lý đơn hàng cho Sales). Bảng tra gọn từ Kiểm bánh hôm nay,
    chỉ xem và chép tin; nhập số, đếm bánh vẫn ở màn Kiểm bánh. Trong Madeleine việc này nằm ở Gửi món, chip Đang có.
    Màn mới: đã so với kbTuVan của trang Kiểm bánh và htkGuiMon, anh Việt chọn 30/12/2026 (Tra bánh ngay trong hai màn). */
 var HTK_BCS = [{ k: 'co', ten: 'Có sẵn', rong: 'Hôm nay không còn bánh có sẵn.' }, { k: 'mai', ten: 'Giao từ mai', rong: 'Không có bánh nào hết hôm nay mà nhận giao ngày mai.' }, { k: 'het', ten: 'Hết', rong: 'Không có bánh nào hết.' }];

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1226 Tra bánh có sẵn: một nguồn cho màn Đơn hàng và Madeleine, đọc từ bảng Kiểm bánh hôm nay.
+"""v1227 Tra bánh có sẵn: một nguồn cho màn Đơn hàng và Madeleine, đọc từ bảng Kiểm bánh hôm nay.
 
 Anh Việt 30/12/2026: khách hỏi "hôm nay bánh nào có sẵn" thì máy phải tra Kiểm bánh để Sales gửi nhanh bằng Gửi món.
 Trước bản này nút Gửi món (chip Đang có) và Gửi menu đã đọc Kiểm bánh, còn trợ lý thì không được đưa số bánh nào.

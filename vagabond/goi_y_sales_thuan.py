@@ -568,7 +568,7 @@ def lay_lai_don(p):
 
 
 # ---------------------------------------------------------------- khách hỏi bánh có sẵn
-# v1226 (anh Việt 30/12/2026): khách hỏi "hôm nay bánh nào có sẵn" thì máy tra Kiểm bánh ngay, không chờ trợ lý đọc.
+# v1227 (anh Việt 30/12/2026): khách hỏi "hôm nay bánh nào có sẵn" thì máy tra Kiểm bánh ngay, không chờ trợ lý đọc.
 # Xét trên chữ bỏ dấu. Nhận câu hỏi CHUNG (loại nào, gì, còn bánh không); hỏi đích danh một món thì trợ lý lo.
 _SAN = r"(co san|san khong|dang co|hien co|con san|hien tai|bay gio|gio nay|hom nay|hnay|bua nay|nay|chieu nay|toi nay|sang nay|trua nay|giao lien|giao ngay|ship lien|ship ngay|lay lien|lay ngay|mua lien|trong ngay|kip)"
 _BANH = r"(banh|mau|loai|o banh|dong)"

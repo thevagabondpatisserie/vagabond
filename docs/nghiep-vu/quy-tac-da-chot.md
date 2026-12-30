@@ -728,7 +728,7 @@
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
 
-## Bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026, v1226)
+## Bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026, v1227)
 - Nguyên văn: "ví dụ khách hỏi em ơi hôm nay bánh nào có sẵn thì phải tra cứu bảng này để gợi ý cho sales gửi nhanh bằng nút gửi món". Anh chọn "Tra bánh ngay trong hai màn": Kiểm bánh vẫn là nơi nhập số, đếm bánh; thu ngân giữ như cũ.
 - Máy chỉ chọn sẵn, Sales bấm mới gửi. Không nói số còn cho khách. Câu trợ lý nói một bánh đang có luôn chờ Sales duyệt.
 - Một phép số còn: `kiem_banh.con_tung_dong`, dùng cho trang đặt bánh, bảng tra và gợi ý. Cách làm: [banh-co-san-30-12-2026.md](banh-co-san-30-12-2026.md).

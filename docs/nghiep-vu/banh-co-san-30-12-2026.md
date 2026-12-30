@@ -1,4 +1,4 @@
-# Bánh có sẵn từ Kiểm bánh: đưa vào Đơn hàng và Madeleine (v1226)
+# Bánh có sẵn từ Kiểm bánh: đưa vào Đơn hàng và Madeleine (v1227)
 
 ## Vấn đề
 Khách hỏi "hôm nay bánh nào có sẵn" rất nhiều. Gửi món (chip Đang có) và Gửi menu đã đọc Kiểm bánh, nhưng Gợi ý cho Sales và câu trợ lý soạn chỉ được đưa mã, tên, giá món, không có số bánh còn. Màn Đơn hàng không có chỗ tra, Sales phải rời màn sang Kiểm bánh.

@@ -216,7 +216,7 @@ def soan(ht, ep=0):
 		tu_lieu = "Hôm nay: %s.\n" % bay_gio.strftime("%d/%m/%Y %H:%M")
 		from vagabond import tra_banh
 
-		# v1226: số Kiểm bánh đổi từng phút nên nằm ở phần đổi theo lượt, không đụng phần đọc cache.
+		# v1227: số Kiểm bánh đổi từng phút nên nằm ở phần đổi theo lượt, không đụng phần đọc cache.
 		co_san = tra_banh.mon_cho_ai()
 		if co_san is not None:
 			tu_lieu += tra_banh.khoi_ai(co_san) + tra_banh.LUAT_SOAN

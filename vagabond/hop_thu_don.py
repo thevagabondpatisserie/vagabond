@@ -284,7 +284,7 @@ def mon_de_gui(tim=None, nhom=None):
 		chip.append({"ma": nhom, "ten": nhom, "so": dict(dem).get(nhom, 0)})
 	from vagabond import tra_banh
 
-	# v1226: bánh có trên Kiểm bánh mà hết thì ghi hết, để Sales không gửi nhầm.
+	# v1227: bánh có trên Kiểm bánh mà hết thì ghi hết, để Sales không gửi nhầm.
 	het = {m for m, n in tra_banh.con_theo_ma().items() if n <= 0}
 	return {"ds": [dict(x, con=con[x["ma"]]) if x["ma"] in con else dict(x, het=1) if x["ma"] in het else x for x in _the_tu_item(rows)], "nhom": chip,
 		"tong": sum(so for _g, so in dem), "tran": t.TRAN_THE, "co_san": len(con)}

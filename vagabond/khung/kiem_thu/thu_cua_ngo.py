@@ -1144,7 +1144,7 @@ CUA_NGO = {
 	"gop_kenh.py": ["gop", "khong_gop"],
 	"khach_cho.py": ["tiep"],
 	# v772 Gợi ý cho Sales: doi_loai (Sales chọn loại chat), ai_cho (thẻ Tạo đơn hỏi phần tự điền); cả hai kiểm vai Sales. v777 #716: don_truoc (nút Dùng lại đơn trước).
-	# v1226 nút Bánh có sẵn ở màn Đơn hàng: chỉ đọc Kiểm bánh, cùng nhóm người với Đơn hàng (so_don._kiem_quyen).
+	# v1227 nút Bánh có sẵn ở màn Đơn hàng: chỉ đọc Kiểm bánh, cùng nhóm người với Đơn hàng (so_don._kiem_quyen).
 	"tra_banh.py": ["bang_tra"],
 	"hop_thu_goi_y.py": ["ai_cho", "doi_loai", "don_truoc"],
 	"goi_y_sales_thuan.py": [],
