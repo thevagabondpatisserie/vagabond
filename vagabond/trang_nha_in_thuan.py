@@ -66,8 +66,9 @@ def _e(s):
 
 def dung_html(x=None):
 	"""THUẦN: cả trang. x None là link không mở được."""
+	from vagabond import xem_truoc_link
 	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "nha_in.html"), encoding="utf-8") as f:
-		khung = f.read()
+		khung = xem_truoc_link.chen(f.read(), "bao_gia_in")
 	tua = "Yêu cầu báo giá in"
 	if not x:
 		than = '<section class="kinh"><h2>Không mở được yêu cầu này</h2><p>%s</p></section>' % CAU_HET
@@ -87,7 +88,7 @@ def dung_html(x=None):
 	else:
 		than += '<section class="kinh"><h2>Đã ngưng nhận báo giá</h2><p>The Vagabond đã chọn xong báo giá cho yêu cầu này. Trân trọng cảm ơn Quý đơn vị.</p></section>'
 	# Thay THAN sau cùng: chữ người dùng gõ không bị hiểu thành chỗ thay.
-	return khung.replace("{{TUA}}", tua).replace("{{TEN}}", _e(x["ten"]), 2).replace("{{THAN}}", than)
+	return khung.replace("{{TUA}}", tua).replace("{{TEN}}", _e(x["ten"]), 1).replace("{{THAN}}", than)
 
 
 FORM = """<section class="kinh" id="khungGia"><h2>Gửi báo giá</h2><form id="f" novalidate>

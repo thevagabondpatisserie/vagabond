@@ -1800,6 +1800,23 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
 - Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
 
+## Đếm một món bánh trên bảng Kiểm bánh
+Từ khoá: đếm một món, kiểm tay, đếm tiếp, xem cả danh sách, tìm lại món, nhảy món, đếm lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), ô Kiểm tay của món | [[Đếm tiếp]] |
+
+**Các bước**
+1. Ở bảng của quầy, bấm ô Kiểm tay của món. Màn chỉ hiện đúng món vừa bấm, gõ số rồi bấm Enter.
+2. Món báo lệch thì chọn lý do ngay dưới món.
+3. Bấm [[Đếm tiếp]] để sang món chưa đếm kế tiếp, không phải tìm.
+4. Bấm [[Xem cả danh sách]] nếu muốn thấy mọi món. Món vừa đếm được tô nền.
+
+**Lưu ý**
+- Ở tab Sales, món đã đếm có dòng "Đếm lúc". Bấm dòng đó để đếm lại đúng món.
+- Đếm cả tủ cuối ngày thì bấm [[Đếm bánh]] như cũ.
+
 ## Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
 Từ khoá: đợt nhập, đợt 1, nhận bánh, cùng chuyến, chuyến khác, gõ hai lần, số nhận bánh
 
@@ -3338,7 +3355,25 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 - Khách báo không nhận tin: mở đơn trong Vagabond Don Web trên Desk, xem mục Tin Zalo đang giao hàng. Cần thì chép link theo dõi ở chi tiết vận đơn gửi khách.
 - Đơn khách tự lấy, đơn đã huỷ thì không gửi.
 - Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
-- Trạng thái Chua ro: đã gọi Zalo nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
+- Khách không dùng Zalo hoặc chặn tin: hệ thống gửi qua WhatsApp, ô Lý do ghi rõ. Meta chưa duyệt mẫu vgb_dang_giao thì đơn ghi Lỗi, Sales chép link gửi khách.
+- Trạng thái Chua ro: đã gọi Zalo hoặc WhatsApp nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
+
+## Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Từ khoá: đơn chat, khung chat hết hạn, nhóm chat, link theo dõi, tin đang giao, Zalo dự phòng, WhatsApp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng | [[Phân công giao hàng]] |
+
+**Hệ thống gửi thế nào**
+- Phân công xong, link theo dõi gửi trong khung chat trước, không tốn phí.
+- Khung chat hết hạn nhắn, kênh từ chối, nhóm chat hoặc đơn không gắn khung chat: hệ thống gửi Zalo tới số người đặt, khoảng 400đ một tin. Khách không dùng Zalo thì gửi WhatsApp.
+- Mỗi đơn chỉ đi một đường, không gửi cả hai.
+
+**Lưu ý**
+- Khung chat có dòng ghi đã gửi qua Zalo hoặc WhatsApp thì Sales không cần gửi lại link.
+- Tắt tin đang giao trong Cài đặt trợ lý thì Zalo cũng không gửi.
+- Đơn thiếu số người đặt thì không gửi: Sales chép link theo dõi ở chi tiết vận đơn gửi khách.
 
 ## Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh
 Từ khoá: dĩa giấy, nĩa gỗ, dụng cụ ăn tặng kèm, tối đa, size nhỏ, Đã chọn tối đa số lượng cho phép
