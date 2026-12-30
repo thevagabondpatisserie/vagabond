@@ -4,8 +4,11 @@ Không biến kiểm bánh thành chứng từ. Dấu chính sách chỉ cấp c
 phiếu cũ không tự bật kho khi migrate, huỷ hoặc tính lại giá vốn.
 """
 import frappe
-import math
 from frappe.utils import cint, flt
+
+# Ô Cài đặt: đơn tặng ghi từ ngày này mới tự xuất kho (v1262).
+O_BAT = 'hang_tang_xuat_kho_that'
+O_TU = 'hang_tang_xuat_kho_tu'
 
 TRUONG = {
     'Sales Invoice': [
@@ -62,11 +65,57 @@ def kiem_lo_da_chon(doc):
                 % (d.idx, d.item_code, d.batch_no, ma_lo or 'không còn tồn tại'))
 
 
+def dang_bat(ngay, bat, tu):
+    """Đơn tặng ghi ngày này có tự xuất kho không. Ô ngày trống thì theo riêng ô bật. THUẦN."""
+    from vagabond.hach_toan_kho import ap_dung
+    return bool(cint(bat) and (not tu or ap_dung(ngay, tu)))
+
+
+def _moc_bat():
+    from vagabond.hach_toan_kho import _moc
+    return _moc(O_TU)
+
+
+def _go_64181(doc):
+    for d in doc.items:
+        if d.get('expense_account') and frappe.get_cached_value('Account', d.expense_account, 'account_number') == '64181':
+            d.expense_account = None
+
+
+def _hang_xuat(doc):
+    """Dòng phải xuất kho: món theo dõi tồn, và bộ sản phẩm (lõi xuất theo từng thành phần)."""
+    from vagabond.hach_toan_kho import _la_bo
+    return [d for d in doc.items if frappe.get_cached_value('Item', d.item_code, 'is_stock_item') or _la_bo(d.item_code)]
+
+
+def tk_gia_von(kho, cong_ty):
+    """Tài khoản giá vốn hàng tặng 64181 nếu kho và tài khoản dùng được; chưa được thì ném kèm việc cần làm."""
+    from vagabond.hang_tang_so_cai import tai_khoan
+    from erpnext import is_perpetual_inventory_enabled
+    kiem_kho(kho, cong_ty)
+    if not is_perpetual_inventory_enabled(cong_ty):
+        frappe.throw('Kế toán bật kế toán kho liên tục cho công ty trước khi ghi giá vốn hàng tặng.')
+    return tai_khoan(cong_ty, '64181', 'Expense')
+
+
+def _kho_va_tk(doc):
+    from vagabond.hach_toan_kho import _kho_diem_ban
+    kho = _kho_diem_ban(doc)
+    if not kho:
+        frappe.throw('Điểm bán chưa khai kho xuất (Cài đặt > Điểm bán).')
+    return kho, tk_gia_von(kho, doc.company)
+
+
 def chuan_bi(doc):
     """Gọi sau set_missing_values, trước core kiểm kho và tính giá.
 
-    Không tin marker client. Chỉ SI mới sau patch nhận chính sách mới;
-    bản sao là chứng từ mới, SI đã ghi sổ luôn giữ dấu đã lưu.
+    Không tin marker client. Ô ngày trống: chỉ SI tạo sau khi bật nhận chính
+    sách mới. Có ngày (v1262): mọi tờ nháp ghi từ ngày đó, như bán trừ kho
+    v542. SI đã ghi sổ luôn giữ dấu đã lưu.
+
+    v1262: kho, tài khoản chưa khai đúng thì KHÔNG chặn lưu (anh Việt
+    23/12/2026: ghi sổ và xuất hoá đơn không bao giờ được chặn). Tờ đi tiếp
+    không trừ kho, truoc_ghi_so ghi lý do và để trừ bù.
     """
     if not doc.meta.has_field('vgb_tang_kho_moi'):
         return
@@ -86,90 +135,105 @@ def chuan_bi(doc):
             # Đổi đơn nháp từ tặng sang bán thường phải trả lại luồng cũ.
             # Không để 64181 và cờ xuất kho tự động đi theo bill thu tiền.
             doc.update_stock = 0
-            for d in doc.items:
-                if d.get('expense_account') and frappe.get_cached_value('Account', d.expense_account, 'account_number') == '64181':
-                    d.expense_account = None
+            _go_64181(doc)
             doc.vgb_tang_kho = None
-    bat_kho = cint(frappe.db.get_single_value('Vagabond Settings', 'hang_tang_xuat_kho_that'))
-    doc.vgb_tang_kho_moi = (1 if doc.is_new() else cint(cu and cu.vgb_tang_kho_moi)) if bat_kho else 0
-    if not bat_kho and la_hang_tang(doc):
+    tu = _moc_bat()
+    bat_kho = dang_bat(doc.get('posting_date'), frappe.db.get_single_value('Vagabond Settings', O_BAT), tu)
+    doc.vgb_tang_kho_moi = (1 if doc.is_new() or tu else cint(cu and cu.vgb_tang_kho_moi)) if bat_kho else 0
+    if not la_hang_tang(doc) or (bat_kho and not doc.vgb_tang_kho_moi):
+        return
+    if not bat_kho:
         # #290: kho chưa được nhập đủ thì chỉ ghi VAT, chờ giá vốn như luồng cũ.
         # Không sửa dấu của tờ đã ghi sổ/huỷ, để core vẫn đảo đúng SLE lịch sử.
         doc.update_stock = 0
         doc.vgb_tang_kho = None
-        for d in doc.items:
-            if d.get('expense_account') and frappe.get_cached_value('Account', d.expense_account, 'account_number') == '64181':
-                d.expense_account = None
-        return
-    if not doc.vgb_tang_kho_moi or not la_hang_tang(doc):
+        _go_64181(doc)
         return
     if doc.get('is_return') or doc.get('is_debit_note'):
         frappe.throw('Hàng tặng cần xử lý huỷ đúng hoá đơn gốc, không tạo phiếu trả hàng độc lập.')
-    if doc.get('packed_items') or any(frappe.db.exists('Product Bundle', d.item_code) for d in doc.items):
-        frappe.throw('Đơn tặng có bộ sản phẩm. Tách thành các món tồn kho thực giao trước khi duyệt '
-            'để ghi đúng lượng và giá vốn từng món.')
-    hang = [d for d in doc.items if frappe.get_cached_value('Item', d.item_code, 'is_stock_item')]
-    doc.update_stock = int(bool(hang))
-    if not hang:
-        doc.vgb_tang_kho = None
-        return
-    from vagabond import diem_ban
-    ma = diem_ban.ma_theo_quay(doc.get('vgb_quay'))
-    diem = diem_ban.theo_ma(ma)
-    kho = diem and diem.get('kho_tang')
-    if not kho:
-        frappe.throw('Điểm bán %s chưa có Kho xuất hàng tặng. Kế toán vào Cài đặt > Điểm bán, '
-            'chọn kho điểm bán đang xuất hàng rồi lưu lại hoá đơn.' % ma)
-    kiem_kho(kho, doc.company)
-    from vagabond.hang_tang_so_cai import tai_khoan
-    tk = tai_khoan(doc.company, '64181', 'Expense')
-    doc.vgb_tang_kho = kho
+    hang = _hang_xuat(doc)
+    doc.update_stock = 0
+    doc.vgb_tang_kho = None
     for d in hang:
         if d.get('delivery_note') or d.get('is_fixed_asset'):
             frappe.throw('Dòng %s đã có phiếu giao hàng hoặc tài sản. Kế toán đối chiếu chứng từ gốc trước.' % d.idx)
-        if d.warehouse and d.warehouse != kho and (d.get('batch_no') or d.get('serial_and_batch_bundle')):
-            frappe.throw('Dòng %s đổi kho xuất: chọn lại lô tại %s trước khi lưu.' % (d.idx, kho))
-        d.warehouse = kho
+    if not hang or doc.flags.get('vgb_lui_tru_kho'):
+        # Cờ lùi: lõi vừa từ chối trừ kho, HoaDonHangTang._save đang ghi sổ lại không trừ kho.
+        return
+    try:
+        kho, tk = _kho_va_tk(doc)
+    except Exception:
+        frappe.clear_last_message()
+        _go_64181(doc)
+        return
+    doc.update_stock = 1
+    doc.vgb_tang_kho = kho
+    for d in hang:
+        if d.warehouse != kho:
+            # Lô chọn ở kho khác không dùng được cho kho này: máy chia lại lô lúc ghi sổ, như bán hàng.
+            d.warehouse = kho
+            d.batch_no = None
+            d.serial_and_batch_bundle = None
         d.expense_account = tk
         d.cost_center = d.cost_center or doc.cost_center or frappe.get_cached_value('Company', doc.company, 'cost_center')
         d.allow_zero_valuation_rate = 0
 
 
-def truoc_ghi_so(doc):
-    """SellingController.update_stock_ledger rồi StockController.get_gl_entries.
+def _vi_sao_chua_tru(doc, hang):
+    """Vì sao tờ này không tự xuất kho được, '' là xuất được."""
+    try:
+        kho, tk = _kho_va_tk(doc)
+    except Exception as loi:
+        frappe.clear_last_message()
+        return 'Cấu hình kho hoặc tài khoản hàng tặng chưa hợp lệ: %s' % loi
+    # Hook thanh_toan_nhieu đặt lại phương thức sau validate của core, và kho
+    # của điểm bán có thể vừa đổi: tờ mang kho cũ không được xuất theo kho cũ.
+    if not doc.update_stock or doc.get('vgb_tang_kho') != kho or any(
+            d.warehouse != kho or d.expense_account != tk for d in hang):
+        return 'Phương thức thanh toán, kho hoặc tài khoản hàng tặng đổi ngay lúc ghi sổ.'
+    return ''
 
-    Giữ lõi chọn/kiểm lô, không cho lượng âm dù cấu hình chung đang cho phép.
-    Khoá Bin theo thứ tự cố định trước khi kiểm tổng của các dòng trùng mã.
+
+def truoc_ghi_so(doc):
+    """before_submit của đơn tặng luồng mới: trừ được thì hoá đơn tự trừ, chưa được thì ghi sổ rồi trừ bù.
+
+    v1262: KHÔNG chặn ghi sổ vì kho. Đủ hàng: hoá đơn xuất kho, giá vốn lấy
+    từ SLE vào 64181. Thiếu hàng, thiếu lô, kho chưa khai: tờ vẫn ghi VAT,
+    mang dấu Chưa trừ kho, tru_kho_bu lập phiếu xuất bù vào 64181. Phép đếm
+    tồn, khoá Bin và chia lô dùng chung với hoá đơn bán (hach_toan_kho.xet_ton).
     """
     if not doc.get('vgb_tang_kho_moi'):
         return
-    # Hook thanh_toan_nhieu đặt lại phương thức sau validate của core.
-    # Không cho thay loại muộn khiến phiếu tặng bỏ qua kiểm kho bên trên.
-    hang = [d for d in doc.items if frappe.get_cached_value('Item', d.item_code, 'is_stock_item')]
-    if hang and (not doc.update_stock or not doc.get('vgb_tang_kho')):
-        frappe.throw('Phương thức thanh toán vừa đổi sang Hàng tặng. Lưu lại đơn nháp để máy '
-            'kiểm kho xuất và giá vốn trước khi ghi sổ.')
-    from vagabond.hang_tang_so_cai import tai_khoan
-    if hang:
-        tk = tai_khoan(doc.company, '64181', 'Expense')
-        kiem_kho(doc.vgb_tang_kho, doc.company)
-        if any(d.warehouse != doc.vgb_tang_kho or d.expense_account != tk for d in hang):
-            frappe.throw('Kho hoặc tài khoản hàng tặng vừa thay đổi. Lưu lại đơn nháp để kiểm cấu hình trước khi ghi sổ.')
-    from erpnext import is_perpetual_inventory_enabled
-    if doc.update_stock and not is_perpetual_inventory_enabled(doc.company):
-        frappe.throw('Kế toán bật kế toán kho liên tục cho công ty trước khi ghi giá vốn hàng tặng.')
-    nhom = {}
-    for d in doc.items:
-        if frappe.get_cached_value('Item', d.item_code, 'is_stock_item'):
-            nhom[(d.item_code, d.warehouse)] = nhom.get((d.item_code, d.warehouse), 0) + flt(d.stock_qty)
-    from erpnext.stock.utils import get_stock_balance
-    for (ma, kho), sl in sorted(nhom.items()):
-        frappe.db.sql('select name from `tabBin` where item_code=%s and warehouse=%s for update', (ma, kho))
-        ton = get_stock_balance(ma, kho, doc.posting_date, doc.posting_time)
-        if not math.isfinite(sl) or sl <= 0 or flt(ton) + 0.000001 < sl:
-            frappe.throw('Món %s tại %s còn %s, cần %s. Nhập hoặc chuyển hàng thật vào đúng kho rồi ghi sổ; '
-                'không xuất âm hàng tặng.' % (ma, kho, ton, sl))
-    chia_lo_xuat(doc, nhom)
+    from vagabond import hach_toan_kho as hk
+    doc.vgb_tru_kho_ban = 1
+    hang = _hang_xuat(doc)
+    if doc.flags.get('vgb_lui_tru_kho'):
+        doc.update_stock = 0
+    elif not hang:
+        doc.update_stock = 0
+        doc.vgb_chua_tru_kho = 0
+    else:
+        doc.vgb_chua_tru_kho = 0
+        doc.vgb_ly_do_chua_tru_kho = None
+        ly_do = _vi_sao_chua_tru(doc, hang)
+        if ly_do:
+            hk._bo_tru_kho(doc, ly_do)
+        else:
+            hk.xet_ton(doc)
+    doc.vgb_tang_cho_gia_von = cint(doc.get('vgb_chua_tru_kho'))
+
+
+def doi_sang_ban(doc):
+    """Đơn vừa đổi từ tặng sang bán ngay lúc ghi sổ: không xuất theo kho và 64181 của đơn tặng, để trừ bù vào 632."""
+    from vagabond import hach_toan_kho as hk
+    doc.vgb_tang_kho = None
+    doc.vgb_tang_kho_moi = 0
+    _go_64181(doc)
+    if hk.ban_tru_kho_dang_bat(doc.company, doc.get('posting_date')):
+        doc.vgb_tru_kho_ban = 1
+        hk._bo_tru_kho(doc, 'Phương thức thanh toán đổi từ Hàng tặng sang bán ngay lúc ghi sổ.')
+    else:
+        doc.update_stock = 0
 
 
 def chia_lo_xuat(doc, nhom):
@@ -251,6 +315,10 @@ def chan_xuat_tay(doc, method=None):
     phiếu dùng 64181 phải dẫn về hoá đơn; SI mới tự xuất thì không xuất lại.
     """
     if doc.docstatus == 2:
+        return
+    if doc.flags.get('vgb_may_tru_bu'):
+        # Phiếu trừ bù do máy lập cho đúng phần còn thiếu của hoá đơn (tru_kho_bu._lap_phieu).
+        # Cờ chỉ nằm trong bộ nhớ của lượt lập, người dùng và API không gửi được.
         return
     tk = {d.expense_account for d in doc.items if d.get('s_warehouse') and d.get('expense_account')}
     la_tang = any(frappe.get_cached_value('Account', t, 'account_number') == '64181' for t in tk)

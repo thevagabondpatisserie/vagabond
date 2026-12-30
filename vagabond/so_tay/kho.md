@@ -886,6 +886,25 @@ Màn này cho biết hàng của bếp đang ở chặng nào: Nguyên liệu, B
 - Phiếu chuyển lập ra là NHÁP, chuyển hết số nằm sai. Quản lý xem lại trên máy tính rồi mới ghi sổ.
 - Máy chỉ nhắc, không chặn hàng nằm sai kho.
 
+## Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Từ khoá: hàng tặng trừ kho, xuất kho hàng tặng, giá vốn hàng tặng, 64181, phiếu xuất hàng tặng, chờ giá vốn, trừ bù hàng tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Quản lý cửa hàng | Hoá đơn chưa trừ kho (/hoa-don-chua-tru-kho) | [[Trừ bù]] |
+
+Giám đốc duyệt và đơn ghi sổ xong thì máy trừ kho của điểm bán, giá mua vào 64181. Không ai phải lập phiếu xuất.
+
+- Bộ sản phẩm trừ theo từng món trong bộ. Món nước pha tại quầy trừ nguyên liệu theo công thức như lúc bán.
+- Kho chưa có hàng, hoặc điểm bán chưa khai kho: đơn vẫn ghi sổ. Máy trừ phần đang có, hàng về thì trừ nốt, vẫn vào 64181.
+- Đơn còn chờ nằm ở Hoá đơn chưa trừ kho, chung với đơn bán, có ghi lý do.
+- Huỷ đơn thì hàng về lại kho.
+- Đơn ghi trước 01/01/2027 giữ nguyên, máy không trừ bù.
+
+**Đổi ngày hoặc tắt**
+
+Mở [[Cài đặt]], tab Bán hàng, mục tự động hoá: ô Hàng tặng xuất kho thật và ô Hàng tặng xuất kho từ ngày. Tắt thì đơn tặng chỉ ghi thuế và chờ giá vốn. Đơn đã ghi sổ không đổi.
+
 ## Hoá đơn chưa trừ kho và trừ bù
 Từ khoá: hoá đơn chưa trừ kho, chưa trừ kho, trừ bù, trừ kho bù, trừ kho sau, bán khi kho chưa có hàng, đã trừ một phần, phiếu bù, giá vốn hoá đơn bán
 
@@ -915,6 +934,7 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 | Nợ | Có | Khi nào |
 |---|---|---|
 | 632 Giá vốn hàng bán | Tài khoản kho điểm bán | Mỗi lần trừ bù (máy lập phiếu PXD gắn hoá đơn) |
+| 64181 Chi phí hàng biếu tặng | Tài khoản kho điểm bán | Trừ bù cho đơn Hàng tặng ghi từ 01/01/2027 |
 
 **Lưu ý**
 - Chip trạng thái: Chưa trừ kho, Đã trừ một phần, Đã trừ bù, Phiếu bù bị gỡ tay. Chip tồn: Kho đủ để trừ bù, Kho đủ một phần, Kho chưa có hàng.

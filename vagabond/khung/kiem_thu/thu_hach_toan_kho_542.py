@@ -222,6 +222,20 @@ def _bo_san_pham():
 	la("chỉ dịch vụ thì không trừ kho", hd2.update_stock, 0)
 
 
+@ca("v1262 quà 0 đ kèm đơn mua: giá vốn vào 632 như món bán, kể cả khi Cài đặt đã khai tài khoản biếu tặng và nháp cũ đang mang 64181")
+def _qua_kem_mua():
+	import unittest.mock as m
+	from types import SimpleNamespace
+	tk = "64181 - Chi phí biếu tặng - TV"
+	hd = _Tho(posting_date="2026-12-30", company="C", items=[_Dong(item_code="HOP"),
+		_Dong(item_code="KHAN", is_free_item=1, expense_account=tk)])
+	with m.patch("vagabond.lib.cfg", lambda: {"tk_chi_phi_qua_tang": tk}), \
+			m.patch.object(hk.frappe, "db", SimpleNamespace(exists=lambda *a, **k: True), create=True):
+		_chay_chuan_bi(hd, ton=("HOP", "KHAN"))
+	la("trừ kho cả hai", hd.update_stock, 1)
+	la("hộp và khăn cùng 632", [d.expense_account for d in hd["items"]], ["632 - GV - TV"] * 2)
+
+
 @ca("v542 Codex #395 F4: nháp lỡ đánh dấu Chưa trừ kho vì cấu hình, sửa cấu hình rồi lưu lại thì trừ kho")
 def _tinh_lai_nhap():
 	hd = _chay_chuan_bi(_Tho(posting_date="2026-10-01", company="C",
@@ -442,7 +456,7 @@ def _diem_luu_chia_lo():
 	import os
 	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 	s = open(os.path.join(goc, "hach_toan_kho.py"), encoding="utf-8").read()
-	i = s.index("def ban_truoc_ghi_so(")
+	i = s.index("def xet_ton(")
 	than = s[i:s.index("\ndef ", i + 10)]
 	dung("có điểm lưu trước chia lô", than.index("frappe.db.savepoint(moc)") < than.index("chia_lo_xuat(doc, set(nhom))"))
 	dung("quay về điểm lưu trước khi lùi", than.index("frappe.db.rollback(save_point=moc)") < than.index('_bo_tru_kho(doc, "Lô không đủ'))

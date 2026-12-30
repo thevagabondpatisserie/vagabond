@@ -61,6 +61,8 @@ class HoaDonHangTang(SalesInvoice):
 			try:
 				return self.submit()
 			finally:
+				# Chỉ dùng cho đúng lượt ghi lại này; người ghi lại sau trên cùng bản thì đếm tồn lại.
+				self.flags.vgb_lui_tru_kho = False
 				frappe.db._disable_transaction_control += 1
 		finally:
 			frappe.db._disable_transaction_control -= 1
@@ -75,6 +77,16 @@ class HoaDonHangTang(SalesInvoice):
 		from vagabond.hach_toan_kho import ban_chuan_bi
 		ban_chuan_bi(self)
 		return ket_qua
+
+	def update_packing_list(self):
+		# ERPNext v16.28.0 sales_invoice.py xoá packed_items khi update_stock = 0. Tờ chờ trừ bù mà mất
+		# thành phần bộ thì trừ bù thấy "không còn thiếu gì" và đóng dấu đã trừ. Giữ thành phần cho tờ đó.
+		from vagabond.minvoice_an_toan import la_hang_tang
+		if not self.update_stock and (self.get("vgb_chua_tru_kho")
+				or (self.get("vgb_tang_kho_moi") and la_hang_tang(self))):
+			from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
+			return make_packing_list(self)
+		return super().update_packing_list()
 
 	def set_taxes_and_charges(self):
 		from vagabond.hoa_don_thue_vnd import nap_mau_thue

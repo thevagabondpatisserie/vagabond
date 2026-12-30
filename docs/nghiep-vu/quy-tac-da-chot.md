@@ -563,8 +563,13 @@
 - Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Lỡ thêm ở đơn mới thì máy đổi món đó sang 0 đ, không vừa tính tiền vừa tặng (anh Việt 28/12/2026 17:56: "Vẫn hiện giá tiền"). Quà không bao giờ chặn đơn. Riêng món Sales tự thêm đã đổi sang quà mà lượt cuối vừa hết lúc bấm Tạo đơn: máy trả món về dòng tính tiền và dừng đúng một lần cho Sales chọn, vì tiền khách trả khác đi. Đơn đã ghi sổ hoá đơn thì phần quà không đổi nữa.
 - Tặng món: mỗi đơn một phần. Mua X tặng Y: theo bộ. Đơn đã có quà thì giữ dù chương trình hết hạn; huỷ hoặc bỏ món phải mua thì trả lượt.
 - Giới hạn theo số món quà (anh Việt 29/12/2026: "gia hạn quà thành 150 hộp đầu tiên không cần tính ngày", "tính theo hộp", chọn mỗi hộp một khăn; v1179): ô Tổng số món quà, đơn cuối nhận phần còn lại, quà đơn đang giữ không bị lấy lại. Quầy, đơn web, đơn Sales, đơn Pancake cũ và câu trên web cùng đọc một phép `khuyen_mai.qua_con`. Ca chốt `thu_so_qua_1179` (khung và bench).
-- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
+- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào giá vốn 632 cùng món bán. Anh Việt chọn trên thẻ 30/12/2026, theo câu trả lời của kế toán trưởng, thay cách ghi chi phí biếu tặng 64181 của v1161: quà này chỉ có khi khách mua. Đơn Hàng tặng không kèm mua vẫn ghi 64181. Tờ đã ghi sổ giữ nguyên (v1262).
 - Ca chốt `thu_qua_tang_1161` (khung và bench).
+
+## Đơn Hàng tặng tự trừ kho từ 01/01/2027 (anh Việt 30/12/2026 "Làm đi", v1262)
+- Kế toán trưởng trả lời 30/12/2026: từ 01/01/2027 bật xuất kho tự động cho hàng tặng. Đơn ghi trước ngày đó không trừ bù.
+- Ghi sổ thì trừ kho điểm bán, giá vốn vào 64181 theo sổ kho. Thiếu hàng, thiếu lô, chưa khai kho đều KHÔNG chặn ghi sổ (luật 23/12/2026): đơn mang dấu Chưa trừ kho, trừ bù đi chung đường với hoá đơn bán (`tru_kho_bu`), khác mỗi tài khoản.
+- Phép đếm tồn, chia lô dùng chung `hach_toan_kho.xet_ton`. Ca chốt `thu_kho_tang_243` (khung), `thu_hang_tang_kho_243` (bench).
 
 ## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1144)
 - Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.

@@ -435,7 +435,7 @@ def _():
 		la("khách lẻ quét bill rồi có quà", (r["ok"], frappe.db.get_value(Q.DT, {"don": a}, "khach_goc") or ""), (1, ""))
 
 
-@ca("v1218 bench: ghi sổ đơn đặt có quà ví: xuất kho đủ món, giá vốn món quà vào chi phí biếu tặng, món mua vào 632, sổ cân, đối soát ra đúng giá vốn thật")
+@ca("v1218 bench: ghi sổ đơn đặt có quà ví: xuất kho đủ món, giá vốn món mua và món quà cùng vào 632, sổ cân, đối soát ra đúng giá vốn thật")
 def _ghi_so_ca():
 	nen._boc_rieng(_ghi_so, ("Vagabond Settings", "Stock Settings"))()
 
@@ -443,7 +443,6 @@ def _ghi_so_ca():
 def _ghi_so():
 	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
-	from vagabond import hach_toan_kho as hk
 	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as H
 
 	banh, khan = (H._mon_thu("KT1218-%s-%s" % (x, frappe.generate_hash(length=8))) for x in "BK")
@@ -451,12 +450,13 @@ def _ghi_so():
 		ct, kho, _a, _b, tk632 = H._nen("KT1218-")
 		frappe.db.set_single_value("Vagabond Settings", "pancake_shop_id", "1218")  # dòng khoá giữ bánh, ca chạy trên Cài đặt trống
 		tk_tang = H._tk(ct, "64181", "Chi phí biếu tặng khách hàng", "Expense")
+		frappe.db.set_single_value("Vagabond Settings", "tk_chi_phi_qua_tang", tk_tang)  # có khai thì quà kèm đơn mua vẫn vào 632
 		for ma, von, gia in ((banh, 40000, 108000), (khan, 25000, 60000)):
 			ph = make_stock_entry(item_code=ma, qty=10, company=ct, to_warehouse=kho, rate=von, do_not_save=True)
 			H._luu(ph)
 			ph.submit()
 			frappe.db.set_value("Item", ma, {"standard_rate": gia, "is_sales_item": 1}, update_modified=False)
-		with _canh(), patch.object(hk, "_tk_mon_tang", lambda cty: tk_tang):
+		with _canh():
 			_ct(khan)
 			goc = _don(banh)
 			la("giá vốn ước theo sổ kho", flt(Q.cap(goc).gia_von_uoc), 25000)
@@ -477,7 +477,7 @@ def _ghi_so():
 			gl = H._gl("Sales Invoice", hd.name)
 			la("khách trả đúng tiền bánh", round(hd.grand_total), 108000)
 			la("xuất kho", {d.item_code: d.actual_qty for d in frappe.get_all("Stock Ledger Entry", filters={"voucher_no": hd.name, "is_cancelled": 0}, fields=["item_code", "actual_qty"])}, {banh: -1, khan: -1})
-			la("Nợ 632, Nợ biếu tặng, sổ cân", (H._so(gl, tk632), H._so(gl, tk_tang), round(sum(d.debit - d.credit for d in gl), 2)), (40000, 25000, 0))
+			la("632 gồm bánh và quà, biếu tặng không phát sinh, sổ cân", (H._so(gl, tk632), H._so(gl, tk_tang), round(sum(d.debit - d.credit for d in gl), 2)), (65000, 0, 0))
 			q = Q.cua_don(goc)
 			la("đối soát", (Q.soat(q.name), frappe.db.get_value(Q.DT, q.name, ["hoa_don_doi", "don_doi", "gia_von_that", "ngoai_le"])), (T.DA_DUNG, (hd.name, o["id"], 25000, "")))
 			la("mã nối hoá đơn", frappe.db.get_value(Q.VC, r["ma"], "hoa_don"), hd.name)

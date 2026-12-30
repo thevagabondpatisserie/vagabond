@@ -9,6 +9,7 @@
   "tu_xuat_hddt",
   "col_cd_1",
   "hang_tang_xuat_kho_that",
+  "hang_tang_xuat_kho_tu",
   "sec_tt",
   "ngan_hang_bin",
   "ngan_hang_stk",
@@ -309,10 +310,17 @@
   },
   {
    "default": "0",
-   "description": "Chỉ bật khi kho điểm bán đã có tồn thực tế. Tắt: ghi VAT hàng tặng, chờ giá vốn và không sinh sổ kho; không thay chứng từ đã ghi sổ.",
+   "description": "Bật: đơn tặng ghi sổ thì trừ kho điểm bán, giá mua vào 64181. Thiếu hàng vẫn ghi sổ, máy trừ bù khi hàng về. Tắt: chỉ ghi VAT, chờ giá vốn. Không đổi chứng từ đã ghi sổ.",
    "fieldname": "hang_tang_xuat_kho_that",
    "fieldtype": "Check",
    "label": "Hàng tặng xuất kho thật"
+  },
+  {
+   "depends_on": "hang_tang_xuat_kho_that",
+   "description": "Chỉ đơn tặng ghi từ ngày này mới trừ kho, đơn cũ không trừ bù. Để trống: áp cho mọi đơn lập sau khi bật.",
+   "fieldname": "hang_tang_xuat_kho_tu",
+   "fieldtype": "Date",
+   "label": "Hàng tặng xuất kho từ ngày"
   },
   {
    "description": "Tài khoản dự phòng cho trang thanh toán web và tin nhắn yêu cầu thanh toán.",
@@ -1906,7 +1914,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-30 19:40:00.000000",
+ "modified": "2026-12-30 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

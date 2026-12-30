@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1262
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Quà 0 đ kèm đơn mua, như khăn hộp Tết, ghi giá mua vào giá vốn 632. Đơn Hàng tặng không kèm mua vẫn vào chi phí biếu tặng. | Quà tặng kèm đơn trên hoá đơn và sổ kho
+- Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Mới: Từ 01/01/2027 đơn Hàng tặng ghi sổ thì tự trừ kho điểm bán, giá mua vào 64181. Thiếu hàng vẫn ghi sổ, hàng về máy trừ bù. | Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Việc Kế toán / Thu mua: Từ 01/01/2027 không lập phiếu xuất tay cho đơn Hàng tặng. Đơn còn chờ hàng xem ở Hoá đơn chưa trừ kho. | Đơn Hàng tặng tự trừ kho từ 01/01/2027
+
 ## v1260
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Madeleine: gửi link trả thẻ cho đơn
