@@ -1,4 +1,4 @@
-/* v1247 (cửa hàng báo 30/12/2026): bấm đếm một món ở Kiểm bánh thì sổ ra danh sách món khác, phải tìm lại.
+/* v1249 (cửa hàng báo 30/12/2026): bấm đếm một món ở Kiểm bánh thì sổ ra danh sách món khác, phải tìm lại.
    Đo trên Chromium thật vì DOM giả không có vị trí cuộn, không mất con trỏ khi ô bị thay.
    Chuỗi bấm bằng chuột, bàn phím thật. Dữ liệu giả, chặn mọi mạng ngoài. NODE_PATH trỏ tới Playwright.
    VGB_JS=<tệp kiem-banh.js khác>, VGB_BTP=<tệp btp.js khác> để chạy trên mã cũ; VGB_ANH=<thư mục> để chụp màn. */

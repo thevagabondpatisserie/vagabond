@@ -249,32 +249,42 @@ ca('go ten KHONG DAU thi loc dung banh, go ma cung ra', async function () {
   bang('xoa chu thi hien lai du', maTrenLuoi(m).length, 5);
 });
 
-ca('bam chip nhom Banh lanh thi chi con banh lanh, chip mang so dem dung', async function () {
+/* v1249: mỗi bộ lọc là một chip sổ (select) trên một hàng, theo cách của app. */
+function chon(m, k, v) {
+  var hop = m.tai.getElementById('kb-loc-chip');
+  var o = hop.querySelectorAll('select').filter(function (e) { return e.getAttribute('data-loc') === k; })[0];
+  dung('co hop chon ' + k, !!o);
+  hop.onchange({ target: { getAttribute: function (a) { return o.getAttribute(a); }, value: v } });
+}
+function cacChon(m, k) {
+  return chipCo(m, 'data-loc', k).querySelectorAll('option').map(function (e) { return e.textContent.trim(); });
+}
+
+ca('chon nhom Banh lanh thi chi con banh lanh, dong chon mang so dem dung', async function () {
   var m = await moMan({ bang: function () { return bangCua(BANG); } });
-  var c = chipCo(m, 'data-lcn', 'lanh');
-  dung('co chip Banh lanh', !!c);
-  dung('chip ghi so 2, duoc ' + c.textContent, /2/.test(c.textContent));
-  c.click();
+  dung('Moi nhom 5, Banh lanh 2, duoc ' + cacChon(m, 'nhom'), cacChon(m, 'nhom')[0] === 'Mọi nhóm (5)' && cacChon(m, 'nhom').indexOf('Bánh lạnh (2)') > 0);
+  chon(m, 'nhom', 'lanh');
   bang('chi banh lanh', maTrenLuoi(m).join(','), 'BAEN00012,BAEN00020');
-  dung('chip dang chon', (chipCo(m, 'data-lcn', 'lanh').className || '').indexOf('on') >= 0);
+  dung('chip dang loc to dam', (chipCo(m, 'data-loc', 'nhom').className || '').split(' ').indexOf('on') >= 0);
+  dung('co nut Bo loc dau hang', !!m.tai.getElementById('kb-loc-chip').querySelector('[data-boloc]'));
 });
 
-ca('chip trang thai: Het, Khach cho chot, Co huy loc dung dong', async function () {
+ca('chon trang thai: Het, Khach cho chot, Co huy loc dung dong', async function () {
   var m = await moMan({ bang: function () { return bangCua(BANG); } });
-  chipCo(m, 'data-lct', 'het').click();
+  chon(m, 'tt', 'het');
   bang('het: Tiramisu (1-1) va Pate (0)', maTrenLuoi(m).join(','), 'BANU00003,BAEN00020');
-  chipCo(m, 'data-lct', 'cho').click();
+  chon(m, 'tt', 'cho');
   bang('khach cho chot', maTrenLuoi(m).join(','), 'BACF00007');
-  chipCo(m, 'data-lct', 'huy').click();
+  chon(m, 'tt', 'huy');
   bang('co huy', maTrenLuoi(m).join(','), 'BAEN00020');
 });
 
 ca('ba bo loc chong nhau, loc ra rong thi noi ro va co nut Bo loc', async function () {
   var m = await moMan({ bang: function () { return bangCua(BANG); } });
-  chipCo(m, 'data-lcn', 'kho').click();
+  chon(m, 'nhom', 'kho');
   go(m, 'tiramisu');
   bang('khong dong nao', maTrenLuoi(m).length, 0);
-  var nut = m.tai.querySelector('[data-boloc]');
+  var nut = m.tai.getElementById('kb-luoi').querySelector('[data-boloc]');
   dung('co nut Bo loc', !!nut);
   nut.click();
   bang('bo loc thi hien lai du', maTrenLuoi(m).length, 5);

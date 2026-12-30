@@ -6,10 +6,10 @@ const dau = src.indexOf('/* Nút lùi về đúng phân hệ vừa mở');
 if (dau < 0) throw new Error('khong thay khoi nut lui');
 const khoi = src.slice(dau, src.indexOf('\n})();', dau) + 6);
 function mo(tu, kho) {
-  const a = { href: '/phan-he-ban-hang', textContent: null, setAttribute(k, v) { this[k] = v; } };
+  const a = { href: '/phan-he-ban-hang', 'aria-label': null, setAttribute(k, v) { this[k] = v; } };
   vm.runInNewContext(khoi, { window: {}, sessionStorage: kho,
     document: { readyState: 'complete', referrer: tu, querySelector: q => (q === '.kb-back' ? a : null) } });
-  return [a.href, a.textContent];
+  return [a.href, a['aria-label']];
 }
 const kho = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; };
 const X = 'https://app.x', k = kho();

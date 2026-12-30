@@ -117,7 +117,7 @@ function nap() {
   a = nap(); a.db.dong[0].lo[0].so = 5; a.db.dong[0].ket = { dem: 5, may: 5, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '' };
   await a.g.DEM_BANH.mo('SALES', '2026-12-29', 'BA3'); await nghi();
   la('mở đúng món thì con trỏ nằm ở ô của món đó', a.mon('BA3').querySelector('[data-o]')._daFocus, true);
-  /* v1247: mở từ ô của một món thì chỉ hiện đúng món đó, có đường sang món kế và về cả danh sách. */
+  /* v1249: mở từ ô của một món thì chỉ hiện đúng món đó, có đường sang món kế và về cả danh sách. */
   var dsMon = function () { return a.lop().querySelectorAll('[data-mon]').map(function (n) { return n.getAttribute('data-mon'); }); };
   la('mở từ một món: chỉ có món đó, không có nút ghi 0 hàng loạt', [dsMon(), !!a.lop().querySelector('[data-het]')], [['BA3'], false]);
   await a.bam(a.lop().querySelector('[data-ke]'));
