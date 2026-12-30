@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1265 Kịch bản quay trong brief loại Video (anh Việt 30/12/2026).
+"""v1269 Kịch bản quay trong brief loại Video (anh Việt 30/12/2026).
 
 Trước đây người giao gửi link Instagram qua tin nhắn, bảo dùng nhạc đó, người quay tự nghĩ góc. Ở đây một
 brief Video mang đủ: kênh đăng, video tham khảo kèm HỌC GÌ ở video đó, nhạc và đoạn dùng, giọng đọc,

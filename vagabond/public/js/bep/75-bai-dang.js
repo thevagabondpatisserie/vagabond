@@ -2613,7 +2613,7 @@ async function brfNopBan() {
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
 }
 
-/* ================= v1265 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
+/* ================= v1269 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
 
    Phần của form Brief mới khi chọn Video, và phiếu quay trong màn xem brief: không có màn riêng.
    Form giữ BRF.f.kich_ban (kbvForm); máy chủ chuẩn lại ở kich_ban_video.chuan. Người quay tích cảnh,
@@ -3077,7 +3077,7 @@ async function dinInLai(d) {
       brfNho('in_lai_don', d, don);
     }
   }
-  var v = await hoiChu('In lại mẫu này', 'Dùng đúng file đã duyệt, vào thẳng bước báo giá. Ghi chất liệu và số lượng lần này.', brfNho('in_lai', d) || d.chat_lieu, { goi_y: 'Ví dụ: giấy ivory 300, 2.000 hộp', bat_buoc: 1, nut: 'Chọn ngày cần hàng' });
+  var v = await hoiChu('In lại mẫu này', (d.dat_in.nen_dat ? d.dat_in.nen_dat + ' ' : '') + 'Dùng đúng file đã duyệt, vào thẳng bước báo giá. Ghi chất liệu và số lượng lần này.', brfNho('in_lai', d) || d.chat_lieu, { goi_y: 'Ví dụ: giấy ivory 300, 2.000 hộp', bat_buoc: 1, nut: 'Chọn ngày cần hàng' });
   if (!v || BRF.d !== d) return;
   brfNho('in_lai', d, v);
   var n = await hoiNgay(brfCong(today(), 14), 'Cần có hàng trước ngày nào');

@@ -1,4 +1,4 @@
-"""v1265 Kịch bản quay trong brief Video: phép thuần và màn /bep chạy thật trong node (dữ liệu giả)."""
+"""v1269 Kịch bản quay trong brief Video: phép thuần và màn /bep chạy thật trong node (dữ liệu giả)."""
 import json
 import os
 import subprocess
@@ -20,14 +20,14 @@ def _d(**x):
 	return B.chuan(dict({"loai": B.L_VIDEO, "ten": "Reel mẫu", "co": ["v916"], "han": "2027-01-02", "thoi_luong": "30", "kenh": K.KENH_TED, "kich_ban": _kb()}, **x))
 
 
-@ca("v1265 link tham khảo bỏ phần theo dõi, giữ tham số cần để mở đúng video")
+@ca("v1269 link tham khảo bỏ phần theo dõi, giữ tham số cần để mở đúng video")
 def _link():
 	la("instagram", K.gon_link("https://www.instagram.com/reel/GIA/?igsh=abc&utm_source=x"), "https://www.instagram.com/reel/GIA/")
 	la("youtube giữ v", K.gon_link("https://www.youtube.com/watch?v=GIA&si=abc&t=10"), "https://www.youtube.com/watch?v=GIA&t=10")
 	la("link xấu", [K.gon_link(x) for x in ("javascript:alert(1)", "https://a b", "", None)], [""] * 4)
 
 
-@ca("v1265 kịch bản được chuẩn: cắt trần, bỏ rác, không nhận phần của người quay từ form")
+@ca("v1269 kịch bản được chuẩn: cắt trần, bỏ rác, không nhận phần của người quay từ form")
 def _chuan():
 	d = _d()
 	kb = json.loads(d["kich_ban"])
@@ -45,7 +45,7 @@ def _chuan():
 	dung("form không ghi được dấu đã quay, góc hay cảnh của người quay", "xong" not in f["canh"][0] and "y_quay" not in f["canh"][0] and "canh_them" not in f)
 
 
-@ca("v1265 người giao lưu form cũ không làm mất dấu đã quay, góc quay và cảnh thêm")
+@ca("v1269 người giao lưu form cũ không làm mất dấu đã quay, góc quay và cảnh thêm")
 def _ghep():
 	cu = K.day_du(json.loads(_d()["kich_ban"]))
 	la("ghi", [K.ghi_vao(cu, "xong", "a1", "1"), K.ghi_vao(cu, "goc", "a2", "máy sát mặt bánh"), K.ghi_vao(cu, "them", "", "Hơi nóng bay lên")], ["", "", ""])
@@ -64,7 +64,7 @@ def _ghep():
 	la("brief cũ chưa có kịch bản", B.khac(dict(_d(), kich_ban=None, kenh=None), _d(kich_ban=None, kenh="")), [])
 
 
-@ca("v1265 thao tác của người quay: đúng một cảnh, cảnh lạ thì báo lại, thêm và bỏ cảnh có trần")
+@ca("v1269 thao tác của người quay: đúng một cảnh, cảnh lạ thì báo lại, thêm và bỏ cảnh có trần")
 def _ghi():
 	kb = K.day_du(_kb())
 	dung("cảnh lạ", "vừa được đổi" in K.ghi_vao(kb, "xong", "khong-co", 1))
@@ -101,7 +101,7 @@ def _ghi():
 	dung("tóm góc nói cảnh mấy", K.tom_goc(kb).startswith("Cảnh 2: từ trên; Thêm: Cảnh 0"))
 
 
-@ca("v1265 thiếu nhạc, nơi quay chỉ nhắc, không chặn gửi; lời dài hơn video thì nhắc")
+@ca("v1269 thiếu nhạc, nơi quay chỉ nhắc, không chặn gửi; lời dài hơn video thì nhắc")
 def _nhac():
 	la("video không bắt chữ", B.thieu(_d(), HN), [])
 	la("video chưa có kịch bản vẫn gửi được", B.thieu(_d(kich_ban=None, kenh=""), HN), [])
@@ -113,7 +113,7 @@ def _nhac():
 	la("không giọng đọc thì không tính lời", K.nhac_them(dict(dai, giong=K.KHONG_GIONG), 60), [])
 
 
-@ca("v1265 quyền quay, chỗ đang giữ và chữ thông báo của brief Video")
+@ca("v1269 quyền quay, chỗ đang giữ và chữ thông báo của brief Video")
 def _quyen():
 	def q(user, tt, loai=B.L_VIDEO):
 		return B.quyen({"trang_thai": tt, "nguoi_lam": "quay", "loai": loai}, user, user == "mkt", user == "mkt", False)["quay"]
@@ -125,7 +125,7 @@ def _quyen():
 	dung("tin góc quay", B.tin("goc", _d(), "Cảnh 1: x") == ("Góc quay cần xem: Reel mẫu", ["Cảnh 1: x"]))
 
 
-@ca("v1265 AI soạn cảnh: chỉ gửi điều trong brief, bỏ cảnh hỏng, không giọng đọc thì không có lời")
+@ca("v1269 AI soạn cảnh: chỉ gửi điều trong brief, bỏ cảnh hỏng, không giọng đọc thì không có lời")
 def _ai():
 	c = K.cau_hoi(_d(ten="Reel <b>mẫu"), "Video dọc")
 	dung("đủ dữ kiện, không thẻ lạ", all(x in c for x in ("Pastry Monk Ted", "học: Nhạc", "nhịp nhanh", "0:15 tới 0:45", "Dao cắt bánh", "30 giây")) and "<b>" not in c)
@@ -138,9 +138,9 @@ def _ai():
 	dung("lời dặn cấm bịa câu nói", "Không gán câu nói" in K.HE and "KHÔNG xem được video" in K.HE)
 
 
-@ca("v1265 màn /bep: form Quay video, AI soạn cảnh, phiếu của người quay, ghép khi hai bên cùng đổi")
+@ca("v1269 màn /bep: form Quay video, AI soạn cảnh, phiếu của người quay, ghép khi hai bên cùng đổi")
 def _man():
-	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "kich_ban_video_1265.js")], capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "kich_ban_video_1269.js")], capture_output=True, text=True, timeout=120)
 	dung("chạy được: %s" % r.stderr[-900:], r.returncode == 0)
 	k = json.loads(r.stdout)
 	la("có nút Quay video; Thu mua, người quay thì không", k["nut"], [True, False, False])

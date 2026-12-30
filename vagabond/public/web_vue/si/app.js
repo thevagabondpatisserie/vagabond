@@ -11,8 +11,8 @@ import {BieuTuong} from '../banh/bieu-tuong.js';
 import {AnhMon, RailCuon} from '../banh/thanh-phan.js';
 import {OPhuong} from '../banh/o-phuong.js';
 import {ChanTrang} from '../banh/chan-trang.js';
-import {SI, LOAI_HINH, LUONG, NHU_CAU, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, chonNgay, datSl, cong,
-  datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac, PHUONG} from './kho-si.js';
+import {SI, LOAI_HINH, LUONG, NHU_CAU, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, phiDon, chonNgay, datSl, cong,
+  datLai, guiDon, moQrNo, moQrDon, moLaiTrang, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac, PHUONG} from './kho-si.js';
 
 const anToan = u => typeof u === 'string' && !/[\s\\]/.test(u) && !u.startsWith('/private/') && ((u[0] === '/' && u[1] !== '/') || /^https:\/\/[^/@]+(?:\/|$)/.test(u));
 const nut = (lop, chu, bam, them) => h('button', Object.assign({class: lop, type: 'button', onClick: bam}, them || {}), chu);
@@ -188,8 +188,18 @@ function theMon(m) {
       h('input', {inputmode: 'numeric', 'aria-label': t('bsi_so_luong', 'Số lượng'), value: String(sl), 'data-si-sl': m.ma, onInput: e => datSl(m.ma, e.target.value)}),
       nut('', [h(BieuTuong, {ten: 'cong'})], () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])]);
 }
+/* v1255: dòng Phí giao và câu điều khoản trong Tóm tắt đơn. */
+function chuPhi(p) {
+  return p.tt === 'mien_phi' ? t('bsi1255_mien_phi', 'Miễn phí') : p.tt === 'co_phi' ? tienVN(p.phi) : p.tt === 'dang' ? t('bsi1255_dang_tinh', 'Đang tính...')
+    : p.tt === 'cho_dia_chi' ? t('bsi1255_cho_dia_chi', 'Điền địa chỉ để xem phí') : t('bsi1255_sales_bao', 'Sales báo phí sau');
+}
+function cauPhi(p) {
+  if (p.nguong === null || p.tt === 'mien_phi') return null;
+  return p.tt ? t('bsi1255_con_thieu', 'Đặt thêm {thieu} để được miễn phí giao hàng (đơn từ {muc}).', {thieu: tienVN(p.thieu), muc: tienVN(p.nguong)})
+    : t('bsi1255_dieu_khoan', 'Đơn từ {muc} được miễn phí giao hàng. Đơn dưới mức này tính phí giao theo quãng đường.', {muc: tienVN(p.nguong)});
+}
 function veDat() {
-  const toi = SI.toi, mon = toi.mon || [], tt = tamTinh(), ngay = dsNgay(toi.ngay_som, toi.hom_nay);
+  const toi = SI.toi, mon = toi.mon || [], tt = tamTinh(), phi = phiDon(), ngay = dsNgay(toi.ngay_som, toi.hom_nay);
   if (!mon.length) return h('main', {class: 'wrap si-main', id: 'siDat'}, [
     dauMan(toi.ten, t('bsi_khach_si', 'Khách sỉ')),
     h('p', {class: 'si-the', 'data-si-rong': '1'}, t('bsi_chua_gia', 'Sales chưa mở giá món nào cho quý khách. Nhắn Zalo cho chúng tôi để Sales gửi bảng giá.'))]);
@@ -226,9 +236,11 @@ function veDat() {
       muc(t('bsi1244_tom_tat', 'Tóm tắt đơn'), 'D'),
       h('div', {class: 'si-sum', 'data-si-tong': '1'}, [
         h('div', null, [h('span', null, t('bsi_so_cai', '{so} cái, {mon} món', {so: tt.so_cai, mon: tt.so_mon})), h('span', null, tienVN(tt.tong))]),
+        phi.tt ? h('div', {'data-si-phi': phi.tt}, [h('span', null, t('bsi1255_phi_giao', 'Phí giao')), h('span', null, chuPhi(phi))]) : null,
         h('div', null, [h('span', null, t('bsi770_ngay_muon', 'Ngày muốn nhận')), h('span', null, SI.ngay ? thu(SI.ngay) + ' ' + dm(SI.ngay) : '')]),
-        h('div', {class: 't'}, [h('span', null, t('bsi_tong_tam', 'Tạm tính (đã gồm VAT)')), h('b', {'data-si-tam': '1'}, tienVN(tt.tong))]),
+        h('div', {class: 't'}, [h('span', null, t('bsi_tong_tam', 'Tạm tính (đã gồm VAT)')), h('b', {'data-si-tam': '1'}, tienVN(tt.tong + phi.phi))]),
         h('div', null, [h('span', null, t('bsi_thanh_toan', 'Thanh toán')), h('span', null, toi.cuoi_ky ? t('bsi_tt_cuoi_ky', 'Cuối kỳ ({so} ngày)', {so: toi.ky_no}) : t('bsi_tt_truoc', 'Chuyển khoản qua QR sau khi đặt'))])]),
+      cauPhi(phi) ? h('p', {class: 'si-note', 'data-si-dieu-khoan': '1'}, cauPhi(phi)) : null,
       h('button', {class: 'si-btn', type: 'button', disabled: SI.dangGui, 'data-si-gui': '1', onClick: guiDon},
         SI.dangGui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi1188_gui_don', 'Gửi đơn')),
       SI.loi ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi': '1'}, SI.loi) : null,
@@ -251,13 +263,14 @@ function veXong() {
   return h('main', {class: 'wrap si-main', id: 'siXong'}, [
     h('div', {class: 'meta'}, [h('span', null, t('bsi_ma_don', 'Mã đơn {ma}', {ma: k.ma})), h('span', null, t('bsi770_muon_ngay', 'Muốn nhận {ngay}', {ngay: dm(k.ngay_muon || k.ngay)}))]),
     haiCot([
-      h('p', {class: 'si-tt ' + (cho ? 'cho' : 'ok'), role: 'status', 'data-si-tt': SI.trangThai},
-        cho ? t('bsi_cho_tt', 'Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.')
+      h('p', {class: 'si-tt ' + (cho || k.cu ? 'cho' : 'ok'), role: 'status', 'data-si-tt': SI.trangThai},
+        k.cu ? t('bsi1256_dang_cap_nhat', 'Số tiền của đơn vừa thay đổi. Mã QR mới đang được cập nhật, Quý khách vui lòng chờ trong giây lát.') : cho ? t('bsi_cho_tt', 'Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.')
           : (k.tra_truoc ? t('bsi_da_tt', 'Đã nhận tiền. Sales xác nhận ngày giao với quý khách.') : t('bsi_da_nhan_no', 'Đơn đã nhận, thanh toán cuối kỳ. Sales xác nhận ngày giao với quý khách.'))),
-      cho && k.qr ? veQr(k.qr, t('bsi_qr_alt', 'Mã QR chuyển khoản đơn sỉ')) : null], [
-      h('div', {class: 'si-sum'}, [
+      k.cu ? nut('si-btn2', t('bsi1256_thu_lai', 'Cập nhật lại'), () => moLaiTrang(), {'data-si-cap-nhat': '1'}) : cho && k.qr ? veQr(k.qr, t('bsi_qr_alt', 'Mã QR chuyển khoản đơn sỉ')) : null], [
+      k.cu ? null : h('div', {class: 'si-sum'}, [
         ...(k.dong || []).map(d => h('div', null, [h('span', null, d.ten + ' x ' + d.sl), h('span', null, tienVN(d.tien))])),
-        h('div', null, [h('span', null, t('bsi_chua_vat', 'Tiền hàng chưa VAT')), h('span', null, tienVN(k.chua_vat))]),
+        k.phi_tt ? h('div', {'data-si-kq-phi': k.phi_tt}, [h('span', null, t('bsi1255_phi_giao', 'Phí giao')), h('span', null, chuPhi({tt: k.phi_tt, phi: k.phi_giao}))]) : null,
+        h('div', null, [h('span', null, k.phi_giao ? t('bsi1255_chua_vat', 'Tiền hàng và phí giao chưa VAT') : t('bsi_chua_vat', 'Tiền hàng chưa VAT')), h('span', null, tienVN(k.chua_vat))]),
         h('div', null, [h('span', null, t('bsi_vat', 'VAT')), h('span', {'data-si-vat': '1'}, tienVN(k.vat))]),
         h('div', {class: 't'}, [h('span', null, t('bsi_tong_don', 'Tổng đơn (đã gồm VAT)')), h('b', {'data-si-kq-tong': '1'}, tienVN(k.tong))])]),
       nut('si-btn2', t('bsi_ve_dat', 'Đặt đơn khác'), () => sangMan('dat'), {'data-si-ve-dat': '1'}),
@@ -356,5 +369,6 @@ export function khoiDong(goc = '#app') {
   if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; if (Array.isArray(moi.chinh_sach)) SI.cauHinh = {chinh_sach: moi.chinh_sach}; }
   napNoiDung(window);
   khoiDongKho();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) moLaiTrang(); });
   return createApp(TrangSi).mount(goc);
 }

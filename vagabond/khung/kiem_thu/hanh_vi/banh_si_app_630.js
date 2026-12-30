@@ -724,6 +724,37 @@ async function moGia() {
     } finally { delete o.giao; delete o.van_don; delete TRA['vagabond.van_don.danh_sach']; delete TRA['vagabond.banh_si.xep_lich']; }
   });
 
+  await ca('v1255 phí giao trong đơn sỉ: ba tình trạng, đơn trước luật không hiện gì; chưa có phí thì máy tra sẵn, lưu đúng số, nhắc trước khi xuất hoá đơn', async function () {
+    var o = DON['SO-1'], cu = Object.assign({}, o);
+    try {
+      var m = await moCt('SO-1');
+      dung('đơn trước luật: không dòng phí, không nút', !q(m.khung, '[data-bsiphitt]') && !q(m.khung, '[data-bsiphi]'));
+      Object.assign(o, { phi_tt: 'co_phi', phi_giao: 45000, tien_hang: o.tong - 45000, xep_duoc: 1 });
+      m = await moCt('SO-1');
+      bang('có phí', [chu(q(m.khung, '[data-bsiphitt]')), chu(q(m.khung, '[data-bsiphi]'))], ['45.000đ', 'Đổi phí giao']);
+      Object.assign(o, { phi_tt: 'mien_phi', phi_giao: 0, tien_hang: o.tong });
+      m = await moCt('SO-1');
+      bang('miễn phí', chu(q(m.khung, '[data-bsiphitt]')), 'Miễn phí');
+      o.phi_tt = 'chua_ro';
+      TRA['vagabond.si_phi_giao.goi_y'] = { trang_thai: 'chinh_xac', phi: 52000, nguong: 3000000 };
+      TRA['vagabond.si_phi_giao.dat_phi'] = { ok: 1, nhac: '' };
+      m = await moCt('SO-1');
+      bam(q(m.khung, '[data-bsiphi]')); await tick(); await tick();
+      var s = sheet(m);
+      dung('máy tra và điền sẵn', String(q(s, '#bsiPhi').value).replace(/\D/g, '') === '52000' && chu(s).indexOf('52.000đ theo quãng đường') >= 0);
+      bam(q(s, '[data-bsiphiok]')); await tick(); await tick();
+      bang('lưu', m.goi.filter(function (x) { return /dat_phi/.test(x.duong); }).map(function (x) { return x.ts; }), [{ name: 'SO-1', phi: '52000' }]);
+      m = await moCt('SO-1');
+      m.g.bsiSheetGiao(o);
+      dung('nhắc trước khi xuất hoá đơn', !!q(sheet(m), '[data-bsinhacphi]'));
+      bam(q(sheet(m), '[data-bsiphi]')); await tick(); await tick();
+      dung('điền phí ngay tại chỗ', !!q(sheet(m), '#bsiPhi') && !q(sheet(m), '[data-bsigiaook]'));
+      bang('chưa xuất hoá đơn', m.goi.filter(function (x) { return /giao_hang/.test(x.duong); }).length, 0);
+      o.xep_duoc = 0; m = await moCt('SO-1');
+      dung('không phải Sales: thấy phí, không có nút', !!q(m.khung, '[data-bsiphitt]') && !q(m.khung, '[data-bsiphi]'));
+    } finally { Object.keys(o).forEach(function (k) { if (!(k in cu)) delete o[k]; }); Object.assign(o, cu); delete TRA['vagabond.si_phi_giao.goi_y']; delete TRA['vagabond.si_phi_giao.dat_phi']; }
+  });
+
   await ca('cửa quyền thật: bỏ BGSI chặn trước API, thêm BGSI chỉ mở đọc', async function () {
     var m = dungMoi([]), cu = GS_SUA;
     m.g.S.user = 'thu-quyen@example.invalid';

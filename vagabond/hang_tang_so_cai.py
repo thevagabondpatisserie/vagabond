@@ -91,8 +91,8 @@ def truoc_khi_ghi_so(doc, method=None):
 		doc.set(o["fieldname"], None if o["fieldtype"] == "Link" else 0)
 	if not la_hang_tang(doc):
 		if doc.get('vgb_tang_kho_moi') and doc.get('vgb_tang_kho'):
-			frappe.throw('Phương thức thanh toán vừa đổi từ Hàng tặng sang bán thường. Lưu lại đơn nháp '
-				'để trả về luồng kho và tài khoản của đơn bán trước khi ghi sổ.')
+			from vagabond.hang_tang_kho import doi_sang_ban
+			doi_sang_ban(doc)
 		return
 	if (doc.currency != "VND" or frappe.get_cached_value("Company", doc.company, "default_currency") != "VND"
 		or flt(doc.conversion_rate) != 1):
@@ -128,7 +128,7 @@ def truoc_khi_ghi_so(doc, method=None):
 	doc.vgb_tang_thue_suat = ts
 	doc.vgb_tang_tien_thue = sum(d[1] for d in chia)
 	doc.vgb_tang_so_cai = 1
-	doc.vgb_tang_cho_gia_von = 0 if doc.get('vgb_tang_kho_moi') else 1
+	doc.vgb_tang_cho_gia_von = 1
 	# Chỉ chính sách mới đi kho. Phiếu cũ giữ luồng đã ghi, không backfill.
 	if doc.get('vgb_tang_kho_moi'):
 		from vagabond.hang_tang_kho import truoc_ghi_so

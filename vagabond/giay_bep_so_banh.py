@@ -155,6 +155,7 @@ def doc(ngay=None, anh=None):
 		frappe.throw("Bảng của ngày này chưa có món nào.")
 	tep = _anh(anh)
 	kq = T.ghep(_goi_ai(tep, banh), banh, [k for _b, _l, k in tep], ngay, nay)
+	T.nhac_trung_trong_luot(kq["dong"])
 	dong, du = _soat(kq, ngay, nay, duoc)
 	return {"ngay": str(ngay), "dong": dong, "la": kq["la"], "khac": kq["khac"], "du": du}
 

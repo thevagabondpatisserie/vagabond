@@ -373,6 +373,9 @@ def _ton(cap, khoa=False):
 
 def _ghi_hd(si, gia_tri):
 	"""Ghi trạng thái lên hoá đơn đã ghi sổ, cả bản trong bộ nhớ nếu có."""
+	if si.get("vgb_tang_so_cai") and "vgb_chua_tru_kho" in gia_tri:
+		# Đơn tặng: dấu Chờ giá vốn đi cùng dấu Chưa trừ kho (v1262).
+		gia_tri = dict(gia_tri, vgb_tang_cho_gia_von=cint(gia_tri["vgb_chua_tru_kho"]))
 	frappe.db.set_value("Sales Invoice", si.name, gia_tri, update_modified=False)
 	for k, v in gia_tri.items():
 		si.set(k, v)
@@ -385,7 +388,16 @@ def _tt_chi_phi(si):
 	return si.get("cost_center") or frappe.get_cached_value("Company", si.company, "cost_center")
 
 
-def _lap_phieu(si, kho, tk632, lay, nguon):
+def tk_gia_von(si, kho):
+	"""Tài khoản nhận giá vốn của phiếu bù: đơn tặng 64181, hoá đơn bán 632. Chưa khai đúng thì ném."""
+	if si.get("vgb_tang_so_cai"):
+		from vagabond.hang_tang_kho import tk_gia_von as tk_tang
+		return tk_tang(kho, si.company)
+	from vagabond.hach_toan_kho import _kiem_cau_hinh
+	return _kiem_cau_hinh(kho, si.company)
+
+
+def _lap_phieu(si, kho, tk, lay, nguon):
 	se = frappe.new_doc("Stock Entry")
 	se.stock_entry_type = "Material Issue"
 	se.purpose = "Material Issue"
@@ -398,14 +410,15 @@ def _lap_phieu(si, kho, tk632, lay, nguon):
 	for (ma, k), sl in sorted(lay.items()):
 		dvt = frappe.get_cached_value("Item", ma, "stock_uom")
 		se.append("items", {"item_code": ma, "s_warehouse": k, "qty": sl, "uom": dvt, "stock_uom": dvt,
-			"conversion_factor": 1, "transfer_qty": sl, "expense_account": tk632, "cost_center": tt})
+			"conversion_factor": 1, "transfer_qty": sl, "expense_account": tk, "cost_center": tt})
 	se.flags.ignore_permissions = True
+	se.flags.vgb_may_tru_bu = 1
 	se.insert()
 	se.submit()
 	return se.name
 
 
-def _lap_cac_phieu(si, kho, tk632, lay, nguon):
+def _lap_cac_phieu(si, kho, tk, lay, nguon):
 	"""Lập phiếu bù cho cả nhóm món; lõi từ chối thì thử TỪNG MÓN một.
 
 	Một món lỗi lô (lô tắt, lô không đủ) không được kéo các món khác về
@@ -417,7 +430,7 @@ def _lap_cac_phieu(si, kho, tk632, lay, nguon):
 		moc = "vgb_bp_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(moc)
 		try:
-			return _lap_phieu(si, kho, tk632, phan, nguon), None
+			return _lap_phieu(si, kho, tk, phan, nguon), None
 		except Exception as loi:
 			lui_diem_luu(moc)
 			frappe.clear_last_message()
@@ -469,7 +482,7 @@ def tru_bu(ten_si, nguon="máy", tay=False, tran=None, vua_lam=None):
 		if not kho:
 			return {"ok": 0, "loi": "Điểm bán chưa khai kho xuất (Cài đặt > Điểm bán)."}
 		try:
-			tk632 = hk._kiem_cau_hinh(kho, si.company)
+			tk = tk_gia_von(si, kho)
 		except Exception as loi:
 			frappe.clear_last_message()
 			return {"ok": 0, "loi": "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi}
@@ -487,7 +500,7 @@ def tru_bu(ten_si, nguon="máy", tay=False, tran=None, vua_lam=None):
 		if tran:
 			ton = {k: min(v, flt(tran[k])) if k in tran else v for k, v in ton.items()}
 		lay = ke_hoach(thieu, ton)
-		phieu, da_lay, cac_loi = _lap_cac_phieu(si, kho, tk632, lay, nguon) if lay else ([], {}, [])
+		phieu, da_lay, cac_loi = _lap_cac_phieu(si, kho, tk, lay, nguon) if lay else ([], {}, [])
 		con = con_thieu(thieu, da_lay)
 		con.update(cho_dem)
 		if phieu or not con:
