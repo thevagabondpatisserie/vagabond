@@ -36,9 +36,9 @@ def tham_chieu(nguon):
 	return {t for t in ra if t.startswith("vagabond.")}
 
 
-# Tệp có ca chỉ xanh khi ca khác chạy trước (thử từng tệp một mình trên bench 28/12/2026: 305/306 tệp
+# Tệp có ca chỉ xanh khi ca khác chạy trước (thử từng tệp một mình trên bench 30/12/2026: 353/355 tệp
 # tự đứng được). Chạy sớm thì đỏ oan nên để hai lượt đầy đủ kiểm. Sửa ca cho tự đứng được thì gỡ tên ở đây.
-CA_CAN_THU_TU = {"thu_noi_tien_don_1124"}
+CA_CAN_THU_TU = {"thu_noi_tien_don_1124", "thu_tk_rieng_1145"}
 
 
 def chon(tep_doi, nguon_ca, ten_doctype=None):

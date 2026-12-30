@@ -30,7 +30,7 @@ Trước hai lượt đầy đủ có bước `Chay som ca lien quan diff` (`cha
 
 - `chon_ca.py` lấy diff từ chỗ rẽ nhánh với main, chọn tệp ca của chính PR trước, rồi tệp ca có gọi mô đun hoặc doctype vừa đổi.
 - Có ca đỏ thì dừng job ngay. Xanh ở bước này KHÔNG phải là đạt, hai lượt đầy đủ vẫn chạy sau.
-- Đã thử từng tệp ca chạy một mình trên bench (28/12/2026): 305/306 tệp tự đứng được. Tệp còn lại ghi ở `CA_CAN_THU_TU`, không chạy sớm vì sẽ đỏ oan, hai lượt đầy đủ vẫn chạy nó.
+- Đã thử từng tệp ca chạy một mình trên bench (30/12/2026): 353/355 tệp tự đứng được. Hai tệp còn lại ghi ở `CA_CAN_THU_TU`, không chạy sớm vì sẽ đỏ oan, hai lượt đầy đủ vẫn chạy chúng.
 - Trần 180 giây. Ca chưa kịp chạy được ghi là để lại cho lượt đầy đủ.
 - Không chọn được ca (không lấy được lịch sử, PR chỉ đổi trang web) thì đi thẳng hai lượt đầy đủ, không chặn.
 
