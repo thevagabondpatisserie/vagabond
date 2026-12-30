@@ -52,8 +52,10 @@ CHUA_TEP_PY = {"mau_chuan.py"}
 # v967: CHU_DAP_LOI (zalo_tro_ly_thuan.py) là các chữ nhân viên nhắn để đáp lời, dùng để nhận ra, không hiện ra.
 # v1192: LUAT_SOAN_ZALO (zalo_gd_thuan.py) dặn mô hình soạn câu giám đốc nhắn trên Zalo của mình, không phải hệ thống tự xưng.
 # XUNG_HO_DAU_TEN là danh sách chữ xưng hô đứng đầu tên khách để không ghép trùng, không phải câu hiện ra.
+# v1219: NHOM_NHAC_KHACH là câu Sales gửi khách hỏi dở (nhac_khach_thuan.py); CHU_TIEM_HEN_BAO, CHU_KHACH_THOI,
+# CHU_KHACH_XEM_LAI là mẫu nhận ra câu khách, câu Sales đã nhắn, không hiện ra. Cùng lý do như trên.
 CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "LUAT_THEM",
-	"CAU_MON_MOI_MAU", "XUNG_HO_DAU_TEN", "CHU_DAP_LOI", "LUAT_SOAN_ZALO")
+	"CAU_MON_MOI_MAU", "XUNG_HO_DAU_TEN", "CHU_DAP_LOI", "LUAT_SOAN_ZALO", "NHOM_NHAC_KHACH", "CHU_TIEM_HEN_BAO", "CHU_KHACH_THOI", "CHU_KHACH_XEM_LAI")
 
 CAU_SALES_GUI_KHACH = {
 	"Anh chị xem giúp em phần Điều 2 rồi phản hồi trước thứ Sáu ạ.",
