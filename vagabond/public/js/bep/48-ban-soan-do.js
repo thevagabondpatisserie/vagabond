@@ -1219,6 +1219,7 @@ scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
 scrDgtv = sdBoc('thu_viec', 'scrDgtv', scrDgtv);
 scrYc = sdBoc('yeu_cau_ns', 'scrYc', scrYc);
 scrBdTao = sdBoc('bien_dong', 'scrBdTao', scrBdTao);
+/* Màn con của scrBienDong: lập phiếu phạt, bọc lưu nháp như phiếu biến động. */
 scrPpTao = sdBoc('phieu_phat', 'scrPpTao', scrPpTao);
 scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
