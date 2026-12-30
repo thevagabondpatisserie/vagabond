@@ -125,17 +125,18 @@
 .hc-hop p{margin:0}.hc-hop .hc-hc{font-size:15px;line-height:1.5;text-wrap:balance}
 .hc-hop .hc-hc:empty,.hc-hop .hc-loi:empty{display:none}.hc-hop .hc-loi{margin:14px 0 0;font-size:15px;color:#FFD9A8}
 .tv .hc-dong{position:absolute;right:12px;top:14px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--paper);display:grid;place-items:center;z-index:1}.hc-dong svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.hc-mon{display:grid;gap:8px;margin-top:20px}.hc-hang{display:flex;gap:8px;height:min(330px,42vh)}.hc-hang:not(:only-child){height:min(196px,25vh)}
-.tv .hc-m,.hc-hop.tv button.hc-m[aria-pressed=true]{position:relative;box-sizing:border-box;flex:1 1 0;min-width:44px;height:100%;min-height:44px;padding:0;border:0;border-radius:18px;overflow:hidden;background:#F5F1E8;cursor:pointer;transition:flex-grow .45s cubic-bezier(.22,.9,.24,1)}
-.hc-hop.tv button.hc-m[aria-pressed=true]{flex-grow:3.4}
-.hc-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s}
-.hc-m[aria-pressed=false] img,.hc-m[aria-pressed=false] i{opacity:.62}.tv .hc-m[aria-pressed=false]{background:#1a1a1a}.hc-m.het img{filter:grayscale(1);opacity:.4}
-.hc-m i{position:absolute;inset:0;background:#F5F1E8}.hc-m i:before{content:"";position:absolute;inset:0;margin:auto;width:min(96px,60%);aspect-ratio:1;background:#1a1a1a;-webkit-mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat;mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat}
-.tv .hc-m:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-.hc-hop .hc-ten{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:16px}.hc-ten strong{font:400 32px/1.12 'Vagabond Sans',var(--sans);letter-spacing:.035em;text-transform:uppercase;color:var(--paper)}.hc-ten small{font-size:15px;color:#FFD9A8}
+.hc-mon{display:grid;gap:18px 10px;margin-top:20px}.hc-mon.mot{max-width:240px}
+.tv .hc-m,.hc-hop.tv button.hc-m[aria-pressed=true]{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:12px;width:100%;min-width:0;height:auto;padding:0;border:0;border-radius:18px;background:none;color:var(--paper);text-align:left;text-transform:none;letter-spacing:0}
+.tv button.hc-m{cursor:pointer}.tv button.hc-m:disabled{opacity:1;cursor:default}
+.hc-ph{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#F5F1E8}
+.hc-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.hc-ph i:before{content:"";position:absolute;inset:24%;background:#1a1a1a;-webkit-mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat;mask:url("/assets/vagabond/images/ui/hoa-tiet-14b.svg") center/contain no-repeat}
+.hc-ten{display:grid;gap:4px}.hc-ten strong{font:400 20px/1.15 'Vagabond Sans',var(--sans);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:break-word}.hc-ten small{font-size:14px;color:#FFD9A8}
+.hc-m.het .hc-ph{filter:grayscale(1);opacity:.45}
+.hc-m[aria-pressed=true] .hc-ph{box-shadow:0 0 0 3px #000,0 0 0 6px var(--cyan)}.hc-m[aria-pressed=true] .hc-ten strong{color:var(--cyan)}
+.tv .hc-m:focus-visible{outline:none}.hc-m:focus-visible .hc-ph{box-shadow:0 0 0 3px #000,0 0 0 6px var(--paper)}
+@media(min-width:560px){.hc-mon{column-gap:14px}.hc-ten strong{font-size:24px}}
 .tv .hc-nhan{width:100%;margin-top:18px;border:0;border-radius:99px;background:var(--cyan);color:#000;font-size:15px}.tv .hc-nhan:disabled{background:#1f1f1f;color:var(--paper);cursor:default}
-.hc-hop .hc-ghi{margin-top:12px;font-size:14px;line-height:1.5;color:var(--fog);text-wrap:balance}
-@media(prefers-reduced-motion:reduce){.tv .hc-m,.hc-m img{transition:none!important}}
 .trang-dich-vu .hc-luat{margin:16px 0 0;font-size:14px;line-height:1.55}
 @media(min-width:900px){.hc-khoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);grid-template-rows:auto 1fr;column-gap:56px}.hc-khoi .hc-dau{flex-direction:column;align-items:flex-start;gap:32px;margin-bottom:18px}.hc-bia{width:190px}.hc-ban{grid-column:2;grid-row:1/3;align-self:start}.hc-chu .hc-so{font-size:60px}
 .hc-o time{font-size:20px;padding:3px 10px 2px}.hc-trong{font-size:34px}.hc-ban.day .hc-trong{font-size:24px}.trang-dich-vu .hc-dich b{font-size:26px;padding:6px 16px 4px}}

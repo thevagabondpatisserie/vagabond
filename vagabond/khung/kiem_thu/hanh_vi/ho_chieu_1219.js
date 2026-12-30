@@ -67,11 +67,7 @@ async function trang(h, them) {
     var t = await trang(chonQua(7)), sao = t.hc.querySelectorAll('.hc-dich')[0];
     bang('trước khi bấm', [sao.querySelectorAll('img').length, chu(t.hc).indexOf('Bánh Giả') >= 0, !!hop(t), chu(t.hc).indexOf('Còn 3 hành tinh nữa để chọn 1 trong 3 món quà.') >= 0], [0, false, false, true]);
     sao.onclick(); var h = hop(t);
-    bang('trong hộp', [h.querySelectorAll('.hc-mon')[0].querySelectorAll('img').map(function (a) { return a.src; }), h.querySelectorAll('.hc-m').map(function (x) { return x.getAttribute('aria-label').replace(/\s/g, ' '); }), h.querySelectorAll('.hc-nhan').length], [['/files/m1.jpg', '/files/m2.jpg'], ['Bánh Giả Một', '2 Bánh Giả Hai', 'Bánh Giả Ba, Tạm hết'], 0]);
-    var xem = function () { return [chu(h.querySelectorAll('.hc-ten')[0]), h.querySelectorAll('.hc-m').map(function (x) { return x.getAttribute('aria-pressed'); }).indexOf('true')]; };
-    bang('mở ra thấy món một', xem(), ['Bánh Giả Một', 0]);
-    h.querySelectorAll('.hc-m')[1].onclick(); bang('bấm món hai', xem(), ['2 Bánh Giả Hai', 1]);
-    h.querySelectorAll('.hc-m')[2].onclick(); bang('món hết vẫn xem được', xem(), ['Bánh Giả BaTạm hết', 2]);
+    bang('trong hộp: đủ ảnh và tên mọi món cùng lúc, ba cột', [h.querySelectorAll('img').map(function (a) { return a.src; }), h.querySelectorAll('.hc-m').map(chu), h.querySelectorAll('.hc-nhan').length, h.querySelectorAll('.hc-mon')[0].style.gridTemplateColumns], [['/files/m1.jpg', '/files/m2.jpg'], ['Bánh Giả Một', '2 Bánh Giả Hai', 'Bánh Giả BaTạm hết'], 0, 'repeat(3,minmax(0,1fr))']);
     h.querySelectorAll('.hc-dong')[0].onclick(); bang('đóng', !!hop(t), false);
   });
   await ca('đủ hành tinh: không tự xin quà; chọn một món, đổi ý được, bấm Nhận quà mới gửi đúng món và đúng chuyến; món hết không chọn được; lỗi thì hộp còn nguyên và nói rõ', async function () {
@@ -80,7 +76,7 @@ async function trang(h, them) {
     bang('không tự xin', t.cac('cap_vi_tv').length, 0);
     var mo = t.hc.querySelectorAll('.hc-chu')[0].querySelectorAll('button')[0]; bang('nút', chu(mo), 'Chọn quà'); mo.onclick();
     var h = hop(t), m = h.querySelectorAll('.hc-m'), nhan = h.querySelectorAll('.hc-nhan')[0];
-    m[2].onclick(); bang('món hết thì không nhận được', nhan.disabled, true);
+    bang('chưa chọn', [nhan.disabled, m.map(function (x) { return !!x.disabled; })], [true, [false, false, true]]);
     m[1].onclick(); m[0].onclick(); bang('chỉ một món được chọn', [m.slice(0, 2).map(function (x) { return x.getAttribute('aria-pressed'); }), nhan.disabled], [['true', 'false'], false]);
     await nhan.onclick(); bang('món vừa hết', [chu(h.querySelectorAll('.hc-loi')[0]), !!hop(t), nhan.disabled], ['Món quà này vừa hết. Quý khách vui lòng chọn món khác.', true, false]);
     await nhan.onclick();
