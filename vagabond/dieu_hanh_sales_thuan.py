@@ -1,0 +1,116 @@
+# -*- coding: utf-8 -*-
+"""v1229 Trưởng phòng Sales ảo: phần THUẦN. Chọn ai nhận việc, khi nào nhắc, khi nào chuyển quản lý, năm dòng báo cáo.
+
+Số và người nhận tính bằng luật cố định, không gọi AI: hết trần chi AI thì việc và báo cáo vẫn chạy.
+Máy không chấm điểm, không xếp hạng ai.
+"""
+
+import datetime
+
+TAT, HIEN, GIAO = "tat", "hien", "giao"
+CHE_DO = ((HIEN, "Chỉ hiện"), (GIAO, "Tự giao"), (TAT, "Tắt"))
+THU_NGAY = 14          # chạy thử chừng này ngày rồi mới gợi ý bật Tự giao
+TRAN_MOI_NGUOI = 3     # mỗi người mỗi ngày máy giao tối đa chừng này việc
+NHAC_SAU = 120         # giao quá chừng này phút mà chưa bấm Đang làm thì nhắc một lần
+LEN_SAU = 60           # nhắc rồi thêm chừng này phút vẫn vậy thì chuyển quản lý
+GIO_TU, GIO_DEN = 8, 21
+GIO_QUAN_LY = 10       # trước giờ này mà chưa Sales nào vào ca thì chờ, không dồn việc sáng cho quản lý
+VI_HET_NGUOI = "không còn ai trong ca nhận được"
+LUAT_SALES = ("mua_dem_cu", "mua_thua", "mua_web_dong")
+LUAT_QUAN_LY = ("mua_lech",)
+LUAT_TU_XONG = {"mua_dem_cu": "đã đếm lại", "mua_lech": "số đếm đã được nhận hoặc đếm lại", "mua_web_dong": "web đã mở lại hoặc bánh gần hết"}
+
+
+def lay(tho):
+	"""Cài đặt đã lưu. Chưa lưu gì hay chế độ lạ thì là Chỉ hiện: máy không tự giao khi chưa ai bật."""
+	tho = tho if isinstance(tho, dict) else {}
+	cd = tho.get("che_do")
+	return {"che_do": cd if cd in (TAT, HIEN, GIAO) else HIEN, "tu": str(tho.get("tu") or "")}
+
+
+def chia(viec, trong_ca, quan_ly, da_giu):
+	"""Ai nhận việc nào. Trả [{khoa, nguoi, vi}], nguoi rỗng là chưa có ai nhận được.
+
+	trong_ca, quan_ly: tài khoản đã lọc đủ điều kiện, theo thứ tự ưu tiên. da_giu: {tài khoản: số việc máy đã giao hôm nay}."""
+	giu, ra = dict(da_giu or {}), []
+	for x in viec or []:
+		nguoi, vi = "", "chưa có ai nhận được"
+		if x["luat"] not in LUAT_QUAN_LY:
+			ung = [u for u in trong_ca if giu.get(u, 0) < TRAN_MOI_NGUOI]
+			if ung:
+				nguoi, vi = min(ung, key=lambda u: (giu.get(u, 0), trong_ca.index(u))), "đang trong ca, ít việc nhất"
+		if not nguoi and quan_ly:
+			nguoi, vi = quan_ly[0], "việc của quản lý" if x["luat"] in LUAT_QUAN_LY else VI_HET_NGUOI
+		if nguoi:
+			giu[nguoi] = giu.get(nguoi, 0) + 1
+		ra.append({"khoa": x["khoa"], "nguoi": nguoi, "vi": vi})
+	return ra
+
+
+def buoc_tiep(v, dang_ca, bay_gio):
+	"""Việc máy đã giao mà còn mở thì làm gì tiếp: "nhac", "len" hoặc "". Mỗi việc nhắc một lần, chuyển quản lý một lần.
+
+	v: {giao_luc, dang_lam, nhac, len, nguoi: [tài khoản]}; dang_ca: tập tài khoản đang trong ca."""
+	if v.get("len") or not GIO_TU <= bay_gio.hour < GIO_DEN:
+		return ""
+	if not any(u in dang_ca for u in v.get("nguoi") or []):
+		return "len"
+	if v.get("dang_lam"):
+		return ""
+	if not v.get("nhac"):
+		return "nhac" if bay_gio - v["giao_luc"] >= datetime.timedelta(minutes=NHAC_SAU) else ""
+	return "len" if bay_gio - v["nhac"] >= datetime.timedelta(minutes=LEN_SAU) else ""
+
+
+def _ke(ds, n=2):
+	return ", ".join(ds[:n]) + (" và %d món nữa" % (len(ds) - n) if len(ds) > n else "")
+
+
+def nam_dong(d):
+	"""Năm dòng cuối ngày. d: phần nào đọc hỏng thì None, dòng đó nói thẳng là chưa đọc được, không ghi 0."""
+	mua, don, khach, viec = d.get("mua"), d.get("don"), d.get("khach"), d.get("viec")
+	hong = {"chu": "Chưa đọc được", "mau": "x"}
+	if mua is None:
+		b1 = b2 = hong
+	elif not mua:
+		b1, b2 = {"chu": "Không có mùa nào đang bán", "mau": "x"}, {"chu": "Không có", "mau": "g"}
+	else:
+		cu = [x["ten"] for x in mua if x["dem_cu"] or x["cho_chot"]]
+		thua = [x for x in mua if x["thua"] and not x["dem_cu"] and not x["cho_chot"]]
+		b1 = {"chu": "%s món, còn bán %s cái%s" % (len(mua), sum(max(0, x["con"]) for x in mua), ". %d món số chưa chắc, cần đếm lại" % len(cu) if cu else ""), "mau": "y" if cu else "g"}
+		b2 = {"chu": _ke(["%s thừa %d" % (x["ten"], x["thua"]) for x in sorted(thua, key=lambda x: -x["thua"])]) if thua else "Không có món nào", "mau": "r" if thua else "g"}
+	b3 = hong if don is None else {"chu": "%d đơn, %d chưa phân công, %d chưa trả tiền" % (don["tong"], don["gan"], don["tra"]), "mau": "y" if don["gan"] or don["tra"] else "g"}
+	b4 = hong if khach is None else {"chu": "%d khách đang chờ trả lời quá 2 giờ" % khach if khach else "Không khách nào chờ quá 2 giờ", "mau": "r" if khach else "g"}
+	if viec is None:
+		b5 = hong
+	elif d.get("che_do") == GIAO:
+		b5 = {"chu": "Máy giao %d, xong %d, còn mở %d" % (viec["giao"], viec["xong"], viec["mo"]), "mau": "y" if viec["mo"] else "g"}
+	else:
+		b5 = {"chu": "Máy định giao %d việc, chưa giao ai" % viec["dinh"], "mau": "b" if viec["dinh"] else "g"}
+	return [dict(b1, ten="Bánh mùa", mo="/kiem-banh-theo-mua"), dict(b2, ten="Đang thừa", mo="/kiem-banh-theo-mua"), dict(b3, ten="Đơn giao hôm nay", mo="/quan-ly-don-hang-dat-truoc"),
+		dict(b4, ten="Khách chờ", mo="/chat-tu-van-khach"), dict(b5, ten="Việc của Sales", mo="/viec-hom-nay")]
+
+
+def can_quyet(d, hom_nay):
+	"""Việc chỉ anh quyết được. Rỗng là không có gì."""
+	ra = []
+	for x in sorted(d.get("mua") or [], key=lambda x: -x["thua"]):
+		# Còn ít ngày mà thừa nhiều thì mời khách thêm không kịp, phải quyết giảm giá hay ngưng làm.
+		if x["thua"] and x["ngay_con"] <= 3 and not x["dem_cu"] and not x["cho_chot"]:
+			ra.append({"chu": "%s còn %d cái, còn %d ngày bán, có thể thừa %d. Giảm giá, đem tặng hay để vậy?" % (x["ten"], x["con"], x["ngay_con"], x["thua"]), "mo": "/kiem-banh-theo-mua"})
+	khong = [x for x in d.get("dinh") or [] if not x["nguoi"]]
+	if khong:
+		ra.append({"chu": "%d việc của Sales chưa có ai nhận: không ai đang trong ca và chưa có quản lý Sales. Giao cho ai?" % len(khong), "mo": "/viec-hom-nay"})
+	tu = str(d.get("tu") or "")[:10]
+	if d.get("che_do") == HIEN and tu:
+		n = (hom_nay - datetime.date.fromisoformat(tu)).days
+		if n >= THU_NGAY:
+			ra.append({"chu": "Máy đã chạy thử %d ngày. Xem danh sách bên dưới, thấy đúng thì bật Tự giao." % n, "mo": ""})
+	return ra[:4]
+
+
+def tin_toi(dong, quyet):
+	"""(tiêu đề, thân) của thông báo tối. iPhone chỉ hiện chừng 20 chữ ở tiêu đề."""
+	xau = [x for x in dong if x["mau"] in ("r", "y", "x")]
+	than = ". ".join("%s: %s" % (x["ten"], x["chu"]) for x in (xau or dong)[:3])
+	return "Sales hôm nay" + (": %d việc cần anh" % len(quyet) if quyet else ""), than[:220]

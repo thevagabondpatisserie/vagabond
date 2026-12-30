@@ -1517,6 +1517,9 @@ scheduler_events.setdefault("cron", {}).setdefault("3,18,33,48 * * * *", []).app
 # Chưa nối Google thì không làm gì. Hàng đợi dài vì lượt đầu có thể đọc nhiều trang.
 scheduler_events.setdefault("cron", {}).setdefault("11,26,41,56 * * * *", []).append("vagabond.danh_gia_google.quet_nen")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
+# v1229 trưởng phòng Sales ảo: 30 phút một lần tính lại bánh mùa ở Việc hôm nay; chế độ Tự giao mới giao, nhắc (mặc định Chỉ hiện).
+scheduler_events.setdefault("cron", {}).setdefault("9,39 8-20 * * *", []).append("vagabond.dieu_hanh_sales.quet")
+scheduler_events.setdefault("cron", {}).setdefault("5 21 * * *", []).append("vagabond.dieu_hanh_sales.gui_toi")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])
     doc_events["Journal Entry"][_event] = ([_old] if isinstance(_old, str) else list(_old)) + ["vagabond.chi_phi_242.kiem_je"]

@@ -243,6 +243,8 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 				ra["cai_dat"][k] = 1 if du["cai_dat"][k] else 0
 	if cu.get("he_thong"):
 		ra["he_thong"] = cu["he_thong"]
+	if cu.get("dieu_hanh_sales"):  # v1229: công tắc của trưởng phòng Sales ảo, đổi ở Hôm nay của giám đốc
+		ra["dieu_hanh_sales"] = cu["dieu_hanh_sales"]
 	if "he_thong" in du:
 		from vagabond import viec_he_thong
 		loi, ra["he_thong"] = viec_he_thong.doi(cu.get("he_thong"), du["he_thong"], bay_gio or hom_nay + " 00:00:00")

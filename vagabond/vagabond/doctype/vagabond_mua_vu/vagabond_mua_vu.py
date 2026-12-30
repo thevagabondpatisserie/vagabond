@@ -130,7 +130,7 @@ class VagabondMuaVu(Document):
 				d.trong_hop,
 			)
 
-		# v1228: món đã đếm thì số còn bán của cả mùa đi theo lần đếm gần nhất, trước khi tính số hộp ghép được.
+		# v1229: món đã đếm thì số còn bán của cả mùa đi theo lần đếm gần nhất, trước khi tính số hộp ghép được.
 		from vagabond.mua_vu_dem import bu_theo_dem
 
 		bu = bu_theo_dem(self)

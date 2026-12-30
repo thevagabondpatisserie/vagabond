@@ -1,0 +1,175 @@
+# -*- coding: utf-8 -*-
+"""v1229 Trưởng phòng Sales ảo: báo bánh mùa, nhắc trước khi xin làm gấp, Marketing nên đăng gì, ai nhận việc, báo cáo tối.
+
+Bẫy: số đếm chưa chắc mà báo thừa thì Marketing đăng bài cho bánh không còn; phần đọc hỏng mà ghi 0 thì giám đốc tưởng yên;
+quét lại mỗi nửa giờ mà không nhớ đã giao thì một người nhận mười việc giống nhau. Dữ liệu giả."""
+
+import datetime
+import unittest.mock as um
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+
+import frappe as _fr  # noqa: E402
+
+from vagabond import dieu_hanh_sales as S, dieu_hanh_sales_thuan as T, mua_vu_dem_thuan as D, phan_tich as pt  # noqa: E402
+
+NAY = datetime.date(2026, 12, 20)
+
+
+def _t(gio):
+	return datetime.datetime.fromisoformat("2026-12-20 %s:00" % gio)
+
+
+def _mon(ten, con, **k):
+	return dict({"mua": "MUA", "ten_mua": "Mùa thử", "ma": "MA-" + ten, "ten": ten, "hinh": "", "con": con, "nhip": 5.0, "thua": 0, "ngay_con": 5,
+		"den_ngay": "2026-12-24", "dem_cu": "", "cho_chot": 0, "tren_web": 1}, **k)
+
+
+@ca("v1229 bốn luật bánh mùa: số chưa chắc thì chỉ báo đếm lại hay chờ nhận số, không báo thừa; lệch và đếm cũ gom một việc cho cả mùa")
+def _luat():
+	nd = pt.nhan_dinh_mua([_mon("A", 80, thua=55), _mon("B", 80, thua=55, dem_cu="đã 3 ngày chưa đếm lại"), _mon("C", 80, thua=55, cho_chot=1, dem_cu="x"),
+		_mon("D", 30, tren_web=0), _mon("E", 9, tren_web=0), _mon("F", 20), _mon("G", 7, dem_cu="chưa đếm lần nào")])
+	la("đúng các luật", sorted((x["luat"], x["doi"]["ma"]) for x in nd), [("mua_dem_cu", "MUA"), ("mua_lech", "MUA"), ("mua_thua", "MA-A"), ("mua_web_dong", "MA-D")])
+	cu = [x for x in nd if x["luat"] == "mua_dem_cu"][0]
+	la("đếm cũ gom hai món", cu["so_lieu"]["mon"], ["MA-B", "MA-G"])
+	dung("câu có vì sao: " + cu["cau"], "đã 3 ngày chưa đếm lại" in cu["cau"])
+	la("không có mùa thì không có gì", pt.nhan_dinh_mua([]), [])
+	for x in nd:
+		dung("có nút mở chỗ làm " + x["luat"], pt._gan_cho([x])[0]["mo"]["duong"].startswith("/"))
+
+
+@ca("v1229 nhắc trước khi xin làm gấp: chỉ món đang xin; món đếm mới, khớp, không thừa thì im")
+def _xin():
+	ds = [_mon("A", 40, thua=30), _mon("B", 3), _mon("C", 9, dem_cu="chưa đếm lần nào"), _mon("D", 9, cho_chot=1), _mon("E", 90, thua=80)]
+	kq = D.cau_truoc_xin(ds, ["MA-A", "MA-B", "MA-C", "MA-D", "LA"])
+	la("ba câu", [k.split(":")[0] for k in kq], ["A", "C", "D"])
+	dung(kq[0], "còn 40 cái" in kq[0] and "thừa 30" in kq[0])
+	la("không xin món mùa nào", D.cau_truoc_xin(ds, []), [])
+
+
+@ca("v1229 Marketing: hết hay web tắt thì ngưng, số chưa chắc thì chờ, đang thừa thì đẩy, sắp hết trong ngày thì ngưng")
+def _dang():
+	for ten, d, mong in (("hết", _mon("A", 0), "ngung"), ("web tắt dù thừa", _mon("A", 50, thua=40, tren_web=0), "ngung"), ("đếm cũ dù thừa", _mon("A", 50, thua=40, dem_cu="x"), "dem"),
+			("lệch", _mon("A", 50, cho_chot=1), "dem"), ("thừa", _mon("A", 50, thua=40), "day"), ("còn ít hơn một ngày bán", _mon("A", 4), "ngung"),
+			("bán đều", _mon("A", 20), "ban"), ("chưa đủ ngày để biết nhịp", _mon("A", 4, nhip=None), "ban")):
+		la(ten, D.nen_dang(d), mong)
+
+
+@ca("v1229 chia việc: người trong ca ít việc nhất, tối đa ba việc một người, hết người thì quản lý, số lệch luôn là của quản lý")
+def _chia():
+	v = lambda n, luat="mua_thua": [{"khoa": "K%d" % i, "luat": luat} for i in range(n)]
+	la("chia đều", [x["nguoi"] for x in T.chia(v(4), ["a", "b"], ["q"], {})], ["a", "b", "a", "b"])
+	la("tính cả việc máy đã giao sáng nay", [x["nguoi"] for x in T.chia(v(3), ["a", "b"], ["q"], {"a": 2})], ["b", "b", "a"])
+	la("đủ ba việc thì sang quản lý", [x["nguoi"] for x in T.chia(v(2), ["a"], ["q"], {"a": 2})], ["a", "q"])
+	la("số lệch", [(x["nguoi"], x["vi"]) for x in T.chia(v(1, "mua_lech"), ["a"], ["q"], {})], [("q", "việc của quản lý")])
+	la("không ai cả", [x["nguoi"] for x in T.chia(v(1), [], [], {})], [""])
+
+
+@ca("v1229 nhắc một lần rồi chuyển quản lý một lần; người đã ra ca thì chuyển luôn; ngoài giờ không nhắn")
+def _buoc():
+	g = {"giao_luc": _t("09:00"), "dang_lam": False, "nhac": None, "len": None, "nguoi": ["a"]}
+	for ten, them, gio, trong, mong in (("chưa tới giờ", {}, "10:59", {"a"}, ""), ("quá hai giờ", {}, "11:00", {"a"}, "nhac"), ("đang làm thì thôi", {"dang_lam": True}, "15:00", {"a"}, ""),
+			("nhắc rồi, chưa đủ một giờ", {"nhac": _t("11:00")}, "11:59", {"a"}, ""), ("nhắc rồi vẫn vậy", {"nhac": _t("11:00")}, "12:00", {"a"}, "len"),
+			("đã ra ca", {}, "09:10", set(), "len"), ("đang làm mà ra ca", {"dang_lam": True}, "14:00", set(), "len"),
+			("đã chuyển rồi", {"len": _t("12:00")}, "18:00", set(), ""), ("21 giờ", {}, "21:00", {"a"}, "")):
+		la(ten, T.buoc_tiep(dict(g, **them), trong, _t(gio)), mong)
+
+
+@ca("v1229 năm dòng: phần đọc hỏng nói thẳng là chưa đọc được, không ghi 0; thừa chỉ kể món số đã chắc")
+def _dong():
+	mua = [_mon("A", 80, thua=55), _mon("B", 50, thua=40, dem_cu="x"), _mon("C", 9)]
+	d = T.nam_dong({"mua": mua, "don": {"tong": 12, "gan": 2, "tra": 0}, "khach": 0, "viec": {"giao": 0, "xong": 0, "mo": 0, "dinh": 3}, "che_do": T.HIEN})
+	la("đủ năm, đúng màu", [x["mau"] for x in d], ["y", "r", "y", "g", "b"])
+	dung(d[1]["chu"], "A thừa 55" in d[1]["chu"] and "B" not in d[1]["chu"])
+	la("hỏng hết", {x["chu"] for x in T.nam_dong({"che_do": T.HIEN})}, {"Chưa đọc được"})
+	la("hết mùa khác với hỏng", T.nam_dong({"mua": [], "che_do": T.HIEN})[0]["chu"], "Không có mùa nào đang bán")
+	la("số âm không kéo tổng xuống", "còn bán 9 cái" in T.nam_dong({"mua": [_mon("A", -5), _mon("C", 9)]})[0]["chu"], True)
+
+
+@ca("v1229 việc cần quyết: thừa khi sắp hết mùa, việc không ai nhận, chạy thử đủ 14 ngày; mới lên thì không giục bật")
+def _quyet():
+	q = lambda **k: [x["chu"] for x in T.can_quyet(dict({"che_do": T.HIEN}, **k), NAY)]
+	la("còn nhiều ngày thì chưa hỏi", q(mua=[_mon("A", 80, thua=55, ngay_con=4)]), [])
+	dung("còn ba ngày", "có thể thừa 55" in q(mua=[_mon("A", 80, thua=55, ngay_con=3)])[0])
+	la("số chưa chắc thì không hỏi", q(mua=[_mon("A", 80, thua=55, ngay_con=3, dem_cu="x")]), [])
+	la("việc không người nhận", len(q(dinh=[{"nguoi": ""}, {"nguoi": "a"}])), 1)
+	la("13 ngày, 14 ngày", (q(tu="2026-12-07 09:00:00"), len(q(tu="2026-12-06 23:00:00"))), ([], 1))
+	la("đang tự giao thì không giục", T.can_quyet({"che_do": T.GIAO, "tu": "2026-01-01"}, NAY), [])
+
+
+@ca("v1229 cài đặt: chưa lưu gì hay giá trị lạ thì Chỉ hiện; lưu phần khác của Cài đặt công việc không làm mất công tắc")
+def _cd():
+	la("mặc định", [T.lay(x)["che_do"] for x in (None, {}, "x", {"che_do": "la"}, {"che_do": "tat"})], ["hien"] * 4 + ["tat"])
+	from vagabond import cong_viec as cv
+	cu = {"dieu_hanh_sales": {"che_do": "giao", "tu": "2026-12-01 08:00:00"}}
+	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_ra": 1}}, cu, {}, "2026-12-20")
+	la("còn nguyên công tắc", (loi, kq and kq.get("dieu_hanh_sales")), ("", cu["dieu_hanh_sales"]))
+
+
+def _quet(che_do, gio="11:00", viec=None, ca=("a",), ql=("q",), da=()):
+	"""Chạy thật S.quet, thay phần đọc hệ. Trả danh sách (khoá, người) máy đã giao."""
+	giao, nd = [], pt.nhan_dinh_mua(viec if viec is not None else [_mon("A", 80, thua=55), _mon("D", 30, tren_web=0)])
+	tao = lambda x, ds, han, may=0, ghi_xuong=True, **k: giao.append((x["luat"], ds[0], may)) or {"so_nguoi": 1}
+	may = [_fr._dict(name=k, vgb_goi_y_khoa=k, nguoi=["a"], status="Completed") for k in da]
+	with um.patch.object(S, "cai_dat", lambda: {"che_do": che_do, "tu": "2026-12-01 08:00:00"}), um.patch.object(S, "now_datetime", lambda: _t(gio)), \
+			um.patch.object(pt, "lam_moi_mua", lambda: {"nhan_dinh": nd}), um.patch.object(pt, "_viec_bang_sang", lambda: []), um.patch.object(pt, "_hom_nay", lambda: NAY), \
+			um.patch.object(S, "_viec_may", lambda **k: list(may)), um.patch.object(S, "_tu_xong", lambda b: 0), um.patch.object(S, "_nhac_va_len", lambda b: 0), \
+			um.patch.object(S, "nguoi", lambda b=None: (list(ca), list(ql))), um.patch.object(pt, "_tao_viec", tao), um.patch.object(S, "nowdate", lambda: str(NAY)):
+		S.quet(ghi_xuong=False)
+	return giao, nd
+
+
+@ca("v1229 quét: Chỉ hiện và Tắt không giao gì; Tự giao mới giao; việc máy giao hôm nay rồi thì không giao lại dù số chưa đổi")
+def _may():
+	la("Chỉ hiện", _quet(T.HIEN)[0], [])
+	la("Tắt", _quet(T.TAT)[0], [])
+	giao, nd = _quet(T.GIAO)
+	la("Tự giao, đánh dấu máy giao", sorted(giao), [("mua_thua", "a", 1), ("mua_web_dong", "a", 1)])
+	la("quét lại trong ngày", _quet(T.GIAO, da=[x["khoa"] for x in nd])[0], [])
+	la("ngoài giờ bán", _quet(T.GIAO, gio="21:10")[0], [])
+	la("9 giờ chưa Sales nào vào ca: chờ, không dồn cho quản lý", _quet(T.GIAO, gio="09:00", ca=())[0], [])
+	la("10 giờ vẫn không ai: quản lý nhận", {x[1] for x in _quet(T.GIAO, gio="10:00", ca=())[0]}, {"q"})
+	la("số lệch thì giao quản lý ngay từ sáng", _quet(T.GIAO, gio="09:00", viec=[_mon("C", 5, cho_chot=1)])[0], [("mua_lech", "q", 1)])
+
+
+@ca("v1229 việc theo ca của Sales: chỉ bộ phận Sales, chỉ người về sau cùng, không giữ ai lại")
+def _ca_sales():
+	from vagabond import viec_he_thong as ht
+	don = [{"con_phut": 30, "con_phut_tra": None, "vdo": {"name": "V1"}}, {"con_phut": 300, "con_phut_tra": -5, "vdo": {"name": "V2"}}, {"con_phut": None, "con_phut_tra": 9999, "vdo": {"name": "V3"}}, {"con_phut": 5, "vdo": None}]
+	b = _fr._dict(nay=str(NAY), don=don)
+	with um.patch.object(ht, "_la_bp", lambda b, x: x == "Sales"), um.patch.object(ht, "_con_nguoi", lambda b, moi_diem=False: False):
+		la("phân công", ht._phan_cong(b, "")["con"], ["V1"])
+		la("chờ trả", ht._cho_tra(b, "")["con"], ["V2"])
+		with um.patch("vagabond.mua_vu_dem.con_phai_dem", lambda n: (["A"], ["B"])):
+			la("đếm mùa", ht._dem_mua(b, "")["con"], ["A"])
+		with um.patch("vagabond.mua_vu_dem.con_phai_dem", lambda n: ([], [])):
+			la("không có mùa thì không hiện", ht._dem_mua(b, ""), None)
+	for ten, bp, con in (("bộ phận khác", False, False), ("còn đồng nghiệp ở lại", True, True)):
+		with um.patch.object(ht, "_la_bp", lambda b, x: bp), um.patch.object(ht, "_con_nguoi", lambda b, moi_diem=False: con):
+			la(ten, [ht.NGUON[m](b, "") for m in ht.MA_SALES], [None] * 3)
+	dung("không khoá được việc nào", not set(ht.MA_SALES) & set(ht.KHOA_DUOC))
+
+
+@ca("v1229 chuyển việc và công tắc: chỉ quản lý chuyển được, chỉ Giám đốc đổi được chế độ")
+def _quyen():
+	def loi(ham, *a):
+		try:
+			with um.patch.object(_fr, "PermissionError", type("PermissionError", (Exception,), {}), create=True):
+				ham(*a)
+		except Exception as e:
+			return str(e)
+		return ""
+	with um.patch.object(pt, "_lay_viec", lambda n, ghi=False: (_fr._dict(subject="x"), "nguoi_nhan")), um.patch.object(pt, "_chuyen") as c:
+		dung("người nhận không tự chuyển", "Chỉ quản lý" in loi(pt.chuyen, "T1", "b"))
+		la("chưa đụng gì", c.call_count, 0)
+	with um.patch.object(S, "la_giam_doc", lambda: False), um.patch.object(S, "_luu") as g:
+		dung("Sales không đổi được", "Giám đốc" in loi(S.dat_che_do, "giao"))
+		la("chưa ghi", g.call_count, 0)
+	with um.patch.object(S, "la_giam_doc", lambda: True), um.patch.object(S, "_luu") as g:
+		dung("chế độ lạ", "ba" in loi(S.dat_che_do, "x"))
+		la("chưa ghi gì", g.call_count, 0)
+	import vagabond.hooks as hooks
+	cron = hooks.scheduler_events["cron"]
+	dung("có hai lịch", "vagabond.dieu_hanh_sales.quet" in cron["9,39 8-20 * * *"] and "vagabond.dieu_hanh_sales.gui_toi" in cron["5 21 * * *"])

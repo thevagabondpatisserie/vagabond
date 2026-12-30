@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1228 Đếm bánh mùa cuối ngày: số đếm trừ đúng đơn chưa giao, không trừ hai lần, đơn đổi thì tính lại.
+"""v1229 Đếm bánh mùa cuối ngày: số đếm trừ đúng đơn chưa giao, không trừ hai lần, đơn đổi thì tính lại.
 
 Bẫy đã gặp ở bản thiết kế: trừ luôn đơn ngày mai vào số đếm thì lịch theo ngày trừ thêm lần nữa; lưu sẵn kết
 quả đã trừ thì khách huỷ hay dời ngày là số sai mà không ai biết. Dữ liệu giả."""
@@ -30,7 +30,7 @@ def _con(dem, don, giu, ma="B", dm=(), doi=(), them=None):
 	return M.cuon_ton_theo_ngay([D, MAI, MOT], {ma: 999}, them or {}, cam, dm, {(ma, MAI): dau}, doi)[MOT][ma]["co_the_ban"]
 
 
-@ca("v1228 đếm 100, 10 cái quá hẹn chưa giao, 20 cái giao mai: còn bán 70, và mọi cách đơn đổi sau đó đều ra đúng")
+@ca("v1229 đếm 100, 10 cái quá hẹn chưa giao, 20 cái giao mai: còn bán 70, và mọi cách đơn đổi sau đó đều ra đúng")
 def _():
 	cu, mai = _don("CU", "2026-12-19", 10), _don("MAI", MAI, 20)
 	giu = {"CU", "MAI"}
@@ -44,7 +44,7 @@ def _():
 	la("tính lại lần hai không đổi", _con(100, [cu, mai], giu), 70)
 
 
-@ca("v1228 đơn mới, giao sớm, đơn đã giao trước lúc đếm")
+@ca("v1229 đơn mới, giao sớm, đơn đã giao trước lúc đếm")
 def _():
 	da_di = _don("DI", D, 5, tt=3)
 	la("đã giao trước lúc đếm thì không trừ", _con(100, [da_di], set()), 100)
@@ -57,7 +57,7 @@ def _():
 	la("đếm được 0 là 0", _con(0, [], set()), 0)
 
 
-@ca("v1228 hộp đang giữ thì trừ luôn ruột bên trong một lần, đúng ruột đã khai đổi")
+@ca("v1229 hộp đang giữ thì trừ luôn ruột bên trong một lần, đúng ruột đã khai đổi")
 def _():
 	cu, mai = _don("CU", "2026-12-19", 3, mon="HOP"), _don("MAI", MAI, 5, mon="HOP")
 	giu = {"CU", "MAI"}
@@ -69,7 +69,7 @@ def _():
 	la("hộp dời sang mai", _con(100, [dict(cu, ngay=MAI), mai], giu, ma="LE", dm=DM), 84)
 
 
-@ca("v1228 đơn nào còn giữ bánh lúc đếm: đã nhận, quá hẹn lâu, chưa có vận đơn, bill quầy")
+@ca("v1229 đơn nào còn giữ bánh lúc đếm: đã nhận, quá hẹn lâu, chưa có vận đơn, bill quầy")
 def _():
 	don = [_don("CHUA", D, 1), _don("NHAN", D, 1, tt=3), _don("GUI", D, 1, tt=2), _don("LAU", "2026-12-10", 1), _don("QUA", "2026-12-18", 1), _don("MAI", MAI, 1),
 		_don("HD", D, 1, bill=1), _don("HDM", MAI, 1, bill=1), _don("CHO", D, 1, tt=0)]
@@ -83,7 +83,7 @@ def _():
 	la("dòng chốt tay kiểu cũ không có danh sách", (T.doc_giu(None), T.doc_giu("[]")), (None, set()))
 
 
-@ca("v1228 báo đang thừa chỉ khi đủ 7 ngày thật sự mở bán, chia đúng những ngày đó")
+@ca("v1229 báo đang thừa chỉ khi đủ 7 ngày thật sự mở bán, chia đúng những ngày đó")
 def _():
 	mo = ["2026-12-%02d" % n for n in range(10, 17)]
 	dat = {n: 4 for n in mo}
@@ -96,7 +96,7 @@ def _():
 	la("chưa đủ dữ liệu thì không báo", T.du_kien_thua(100, None, 5), 0)
 
 
-@ca("v1228 số đếm đã cũ: chưa đếm, bếp ghi thêm, hay quá hai ngày")
+@ca("v1229 số đếm đã cũ: chưa đếm, bếp ghi thêm, hay quá hai ngày")
 def _():
 	la("chưa đếm", T.dem_cu("", 0, 0, D, 0), "chưa đếm lần nào")
 	dung("bếp ghi thêm", "30 cái" in T.dem_cu(D, 100, 130, D, 0))
@@ -104,7 +104,7 @@ def _():
 	dung("hai ngày", "2 ngày" in T.dem_cu(D, 100, 100, MOT, 2))
 
 
-@ca("v1228 nhắc bán lố đi theo số đếm: phần chỉnh cộng vào, không tính lại từ sản lượng")
+@ca("v1229 nhắc bán lố đi theo số đếm: phần chỉnh cộng vào, không tính lại từ sản lượng")
 def _():
 	dong = [{"ma_hang": "B", "san_xuat": 100, "da_dat": 60, "bu_dem": -35}]
 	la("còn 5, bán thêm 6 là lố 1", M.con_sau_khi_them(dong, [], "B", 6), (-1, [("B", -1)]))

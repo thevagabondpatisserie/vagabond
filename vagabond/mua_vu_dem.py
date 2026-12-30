@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1228 Đếm bánh mùa cuối ngày: phần chạm hệ. Phép tính ở mua_vu_dem_thuan.py.
+"""v1229 Đếm bánh mùa cuối ngày: phần chạm hệ. Phép tính ở mua_vu_dem_thuan.py.
 
 Không có màn riêng: bánh mùa nằm chung tấm Đếm bánh của tab Sales (kiem_cuoi_ngay), nên người đếm chỉ mở
 một chỗ. Số đếm ghi vào bảng chot_ton của mùa, dòng của ngày hôm sau. Lệch thì chờ quản lý Sales bấm chốt mới
@@ -166,6 +166,15 @@ def mua_nay(ngay):
 def ma_dem(doc):
 	"""Món nào của mùa phải đếm: món đã có hàng vào. Món chỉ có trong danh mục mà chưa làm thì không bắt đếm."""
 	return {d.ma_hang for d in doc.dong if cint(d.san_xuat) > 0 or cint(d.nha_in_giao) > 0}
+
+
+def con_phai_dem(ngay):
+	"""(món mùa chưa đếm, món đã đếm) của ngày này."""
+	con, xong = [], []
+	for doc in mua_nay(ngay):
+		for ma in sorted(ma_dem(doc)):
+			(con if _dong_dem(doc, ma, ngay) is None else xong).append(ma)
+	return con, xong
 
 
 def _dong_dem(doc, ma, ngay):
@@ -396,6 +405,18 @@ def bo_giu(ngay, ma, don):
 
 # ------------------------------------ còn bán bao nhiêu, cho mọi màn khác
 
+@frappe.whitelist()
+def nhac_xin(ma=None):
+	"""Trước khi gửi phiếu xin sản xuất: bánh mùa nào nên đếm lại đã. Chỉ đọc, không chặn."""
+	if not frappe.has_permission("Material Request", "create"):
+		frappe.throw("Bạn chưa có quyền lập phiếu yêu cầu.", frappe.PermissionError)
+	ds = frappe.parse_json(ma) if isinstance(ma, str) else ma
+	return {"ds": T.cau_truoc_xin(tinh_hinh(), [str(x) for x in ds or []])}
+
+
+def ten_nguoi(u):
+	return frappe.db.get_value("User", u, "full_name") or "" if u else ""
+
 def tinh_hinh(doc=None):
 	"""Một bản số cho Việc hôm nay, Kế hoạch marketing, xin sản xuất, báo cáo tối:
 	[{mua, ma, ten, hinh, con, da_ban, da_giao_tinh, dem_luc, dem_boi, dem_cu, thua, nhip, ngay_con, tren_web}]. Chỉ đọc."""
@@ -420,7 +441,7 @@ def tinh_hinh(doc=None):
 			sx_dem = sx_toi(doc, str(getdate(x.dem_ngay))).get(d.ma_hang, 0) if x else sx.get(d.ma_hang, 0)
 			ra.append({"mua": doc.name, "ten_mua": doc.ten_mua, "ma": d.ma_hang, "ten": d.ten_banh or d.ma_hang, "hinh": d.hinh or "", "la_hop": 1 if d.ma_hang in la_hop else 0,
 				"con": cint(d.con_thuc_te), "da_ban": cint(d.da_dat) + cint(d.cho_chot) + cint(d.don_khac), "den_ngay": str(doc.den_ngay),
-				"dem_ngay": str(x.dem_ngay) if x else "", "dem_luc": str(x.luc_chot or "")[:16] if x else "", "dem_boi": x.nguoi_chot if x else "", "cho_chot": cint(x.cho_chot) if x else 0,
+				"dem_ngay": str(x.dem_ngay) if x else "", "dem_luc": str(x.luc_chot or "")[:16] if x else "", "dem_boi": ten_nguoi(x.nguoi_chot) if x else "", "cho_chot": cint(x.cho_chot) if x else 0,
 				"dem_cu": T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
 				"nhip": round(nhip, 1) if nhip is not None else None, "ngay_con": con_ngay, "thua": T.du_kien_thua(cint(d.con_thuc_te), nhip, con_ngay),
 				"tren_web": 0 if cint((tat.get(d.ma_hang) or {}).get("tat")) else 1})

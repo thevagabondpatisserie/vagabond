@@ -1812,12 +1812,52 @@ function hngdBonSo(b) {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h(x.ghi) + '</div></div>';
   }).join('') + '</div>' + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 4px 0">' + h('Máy tính lúc ' + String(b.luc || '').slice(11, 16) + ' ngày ' + dmy(String(b.luc || '').slice(0, 10))) + '</div>';
 }
+/* v1229 Trưởng phòng Sales ảo (anh Việt 30/12/2026): một khối của màn này, không phải màn mới. Năm dòng cuối ngày, việc cần
+   anh quyết, việc máy định giao cho ai, và một công tắc. Máy chủ: vagabond.dieu_hanh_sales. */
+var hngdSl = null;
+function hslChe(d) {
+  return '<div style="display:flex;flex-direction:row;gap:8px;padding:10px 0;border-top:1px solid #f2f4f7">' + (d.chon || []).map(function (x) {
+    var on = d.che_do === x.k;
+    return '<button type="button" data-hslche="' + h(x.k) + '" aria-pressed="' + on + '" style="flex:1;min-width:0;min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid ' + (on ? '#0d9488' : '#d0d5dd') + ';background:' + (on ? '#0d9488' : '#fff') + ';color:' + (on ? '#fff' : '#344054') + '">' + h(x.ten) + '</button>';
+  }).join('') + '</div><div style="font-size:13px;line-height:1.45;color:#475467;padding-bottom:12px">' + h(d.che_do === 'giao' ? 'Máy giao việc cho Sales đang trong ca, nhắc một lần, vẫn chưa xong thì chuyển quản lý Sales.' : d.che_do === 'tat' ? 'Đang tắt: không giao việc, không báo cáo tối.' : 'Máy chỉ hiện việc định giao, chưa giao và chưa nhắn ai. Báo cáo tối gửi lúc 21 giờ.') + '</div>';
+}
+function hslKhoi() {
+  var d = hngdSl, dau = hngdTieuDe('Phòng Sales', d && d.luc ? 'Số đọc lúc ' + d.luc + '. Bấm một dòng để mở đúng màn' : 'Bánh mùa, đơn hôm nay, khách chờ, việc của Sales');
+  if (!d) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Đang đọc số của Sales...</div>';
+  if (d.loi) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">' + h(d.loi) + '</div>';
+  var quyet = (d.quyet || []).map(function (x) {
+    return '<div ' + (x.mo ? 'role="button" tabindex="0" data-phim="1" data-hslmo="' + h(x.mo) + '" ' : '') + 'style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;padding:8px 12px;margin-top:10px;border-radius:12px;background:#fffaeb;color:#93370d;font-size:14px;line-height:1.45;' + (x.mo ? 'cursor:pointer' : '') + '"><div style="flex:1;min-width:0"><b>Cần anh quyết: </b>' + h(x.chu) + '</div>' + (x.mo ? '<span aria-hidden="true">›</span>' : '') + '</div>';
+  }).join('');
+  var dong = (d.dong || []).map(function (x, i) {
+    return '<div role="button" tabindex="0" data-phim="1" data-hslmo="' + h(x.mo) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+      '<span aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:99px;background:' + CC_MAU[x.mau][1] + '"></span><div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">' + h(x.ten) + '</div>' +
+      '<div style="font-size:15px;font-weight:600;line-height:1.4;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.chu) + '</div></div><span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
+  }).join('');
+  var dinh = (d.dinh || []).length ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('Máy định giao ' + d.dinh.length + ' việc cho ai') + '</summary>' +
+    d.dinh.map(function (x) { return '<div style="padding:6px 0 10px;font-size:14px;line-height:1.45;color:#344054"><b>' + h(x.tieu_de) + '</b><br>' + h((x.nguoi || 'Chưa có người nhận') + ' · ' + x.vi) + '</div>'; }).join('') + '</details>' : '';
+  return dau + '<div class="card" style="padding:4px 16px 0">' + quyet + dong + dinh + hslChe(d) + '</div>';
+}
+function hslVe() { var o = document.getElementById('hngdSales'); if (o) o.innerHTML = hslKhoi(); }
+async function hslTai() {
+  var con = vgbManNay();
+  try { hngdSl = await api('vagabond.dieu_hanh_sales.bao_cao', {}); } catch (e) { hngdSl = { loi: errMsg(e) }; }
+  if (con()) hslVe();
+}
+async function hslDoi(k) {
+  var con = vgbManNay();
+  if (!hngdSl || hngdSl.che_do === k) return;
+  if (k === 'giao' && !(await confirmSheet('Bật Tự giao?', 'Máy sẽ giao việc và gửi thông báo cho Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Tắt lại lúc nào cũng được.', 'Bật Tự giao'))) return;
+  busy(1);
+  try { hngdSl = await api('vagabond.dieu_hanh_sales.dat_che_do', { che_do: k }); busy(0); toast('Đã đổi chế độ'); } catch (e) { busy(0); return toast(errMsg(e), 5000); }
+  if (con()) hslVe();
+}
 function hngdVe() {
   var kq = hngdKq || {}, d = kq.dau || {}, c = kq.cho_anh || {};
   var html = '<div class="hngd" style="padding-bottom:24px"><style>.hngd .btn{width:auto!important;margin:0!important;padding-left:16px!important;padding-right:16px!important;flex:none!important}</style>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 4px 10px">' + h(hngdNgay() + ' · số đọc lúc ' + String(kq.luc || '').slice(11, 16)) + '</div>' +
     hngdBaSo(d) +
     hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
+    '<div id="hngdSales">' + hslKhoi() + '</div>' +
     '<div id="hngdZalo">' + hzlKhoi() + '</div>' +
     '<div id="hngdThu">' + hthKhoi() + '</div>' +
     hngdBonSo(kq.bon_so) +
@@ -1846,6 +1886,10 @@ function hngdBam(e) {
   if (t.closest('[data-hzltai]')) return hzlTai();
   if (t.closest('[data-hzlhet]')) { hzlHet = 1; return hzlVe(); }
   if (hthBam(t)) return;
+  var sl = t.closest('[data-hslche]');
+  if (sl) return hslDoi(sl.dataset.hslche);
+  sl = t.closest('[data-hslmo]');
+  if (sl) { location.href = sl.dataset.hslmo; return; }
   var v = t.closest('[data-hngdvcl]');
   if (v) return vclMo(((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]);
   var g = t.closest('[data-hngdgo]');
@@ -1860,8 +1904,9 @@ async function scrHomNayGd() {
   frame('Hôm nay của giám đốc', ccCho('Đang gom việc của anh...'));
   try { hngdKq = await api('vagabond.hom_nay_gd.tong_hop', {}); }
   catch (e) { var k0 = frame('Hôm nay của giám đốc', ccLoi(errMsg(e), 'data-hngdthu="1"')); k0.onclick = hngdBam; return; }
-  hngdZl = null; hzlHet = 0; hthDl = null; hthHet = 0;
+  hngdZl = null; hzlHet = 0; hthDl = null; hthHet = 0; hngdSl = null;
   hngdVe();
+  hslTai();
   hzlTai();
   hthTai();
 }

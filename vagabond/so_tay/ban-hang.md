@@ -2216,6 +2216,32 @@ Từ v676 (giám đốc duyệt 19/11/2026).
 **Lưu ý**
 - Đơn cũ đã chọn tiền mặt vẫn giữ nguyên trên biên nhận.
 
+## Đếm bánh mùa cuối ngày, nhận số lệch
+Từ khoá: đếm panettone, đếm khúc cây, bánh mùa, hộp Tết, số đếm lệch, nhận số đếm, bánh thừa, đếm lại, còn bao nhiêu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales đếm, quản lý Sales nhận số lệch | Kiểm bánh hôm nay (/kiem-banh), tab Sales | [[Đếm bánh]] |
+
+Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán trên web đi theo lần đếm này.
+
+**Các bước**
+1. Mở tab Sales, bấm [[Đếm bánh]].
+2. Đếm hết bánh mùa trong tủ, gồm cả bánh khách đặt chưa lấy. Bánh ở quầy hệ thống tự cộng.
+3. Khớp thì số còn bán đổi ngay.
+4. Lệch: bấm [[Xem chỗ lệch]], chọn lý do. Quản lý Sales xem rồi bấm [[Nhận số đếm này]].
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
+| Lệch mà chưa ai nhận số | Web vẫn bán theo số cũ |
+| Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
+| Xin bếp làm thêm món số đếm đã cũ hoặc đang thừa | Hệ thống hỏi Đếm lại trước hay Vẫn gửi bếp, chọn cách nào cũng được |
+
+**Lưu ý**
+- Số đếm không ghi sổ kho, không chặn bán, không chặn hoá đơn.
+
 ## Kiểm bánh theo mùa (Trung thu, Tết, panettone)
 Từ khoá: kiểm bánh theo mùa, bánh theo mùa, mùa vụ, trung thu, bánh Tết, panettone, bán lố, sắp hết, còn bán, hạn mức, ngưng nhận đơn, seasonal
 

@@ -2097,6 +2097,12 @@ window.MON_SAN = (function () {
 		};
 	}
 
+	function moTamDem(lan) {
+		var n = document.getElementById("kb-dem");
+		if (n && n.offsetParent) return n.click();
+		if (lan > 0) setTimeout(function () { moTamDem(lan - 1); }, 300);
+	}
+
 	function boot() {
 		if (!document.getElementById("kb-tabs")) return;
 		API("diem_ds").then(function (ds) {
@@ -2110,6 +2116,8 @@ window.MON_SAN = (function () {
 			if (link) cu = link[1];
 			if (cu && !DIEM.filter(function (d) { return d.ma === cu; }).length) cu = "";
 			chonTab(cu);
+			/* v1229: việc "đếm lại bánh mùa" mở thẳng tấm Đếm bánh, không bắt tìm nút. */
+			if (/[?&]dem=1(?:&|$)/.test((window.location && window.location.search) || "")) moTamDem(20);
 			if (NHIP) clearInterval(NHIP);
 			NHIP = setInterval(function () {
 				if (DIEM_CHON && !DANG_SUA && document.visibilityState === "visible") tai();
@@ -2196,7 +2204,7 @@ window.DEM_BANH = (function () {
 		if (!k) return DANG[x.ma] ? "Đang lưu..." : CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : (MAY[x.ma] ? '<span class="vang">Máy đọc từ ảnh. Xem lại rồi bấm Lưu.</span>' : "");
 		var ai = " · " + h(k.luc + (k.boi ? " " + k.boi : "")), sau = k.sau ? " · sau đó đã đi " + k.sau : "";
 		var loiLuu = CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : "";
-		/* v1228 bánh mùa: số cộng từ quầy, số còn bán theo lần đếm, và nút của quản lý Sales khi lệch. */
+		/* v1229 bánh mùa: số cộng từ quầy, số còn bán theo lần đếm, và nút của quản lý Sales khi lệch. */
 		sau += (k.con_ban == null ? "" : " · còn bán " + k.con_ban) + (k.phu ? "<br>" + h(k.phu) : "");
 		if (!k.lech) return loiLuu + '<span class="xanh">Khớp</span>' + ai + sau;
 		if (k.cho) sau += '<div class="db-chot">' + (k.duoc_chot && DL.sua ? '<button type="button" data-chotmua>Nhận số đếm này</button>' : '<span class="vang">Chờ quản lý Sales nhận số đếm</span>') + "</div>";

@@ -452,3 +452,5 @@ from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
 # v1211 tên tệp phiếu chi, ngày ghi sổ phiếu trả trước, việc chờ chuyển tiền.
 from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
+# v1229 Trưởng phòng Sales ảo: đếm bánh mùa đổi số cả mùa, quản lý nhận số lệch; máy giao, chuyển việc bằng Task thật.
+from vagabond.khung.kiem_that import thu_truong_phong_sales_1229  # noqa: F401,E402

@@ -162,7 +162,7 @@ def _bang(diem, doc):
 				x["ten"], x["size"] = T.tach_size(h["ten"])
 	if sales:
 		sua = 0 if doc.tinh_trang == "Da chot" or ngay < getdate() else 1
-		# v1228: bánh mùa đếm chung tấm này nhưng số nằm ở mùa. Món của mùa mà bảng ngày cũng có thì chỉ hiện một lần.
+		# v1229: bánh mùa đếm chung tấm này nhưng số nằm ở mùa. Món của mùa mà bảng ngày cũng có thì chỉ hiện một lần.
 		mua = _dong_mua(ngay)
 		dong = [x for x in dong if x["ma"] not in mua] + list(mua.values())
 	else:
@@ -305,7 +305,7 @@ def luu_dem(diem=None, ngay=None, dong=None):
 
 
 def _luu_mua(ngay, dong):
-	"""v1228: tách và ghi phần bánh mùa. Trả (các dòng còn lại của bảng ngày, mã đã ghi). Chưa commit: bảng ngày hỏng thì lùi cả hai."""
+	"""v1229: tách và ghi phần bánh mùa. Trả (các dòng còn lại của bảng ngày, mã đã ghi). Chưa commit: bảng ngày hỏng thì lùi cả hai."""
 	from vagabond import mua_vu_dem
 
 	mua, con, gui = _dong_mua(ngay), [], {}
@@ -323,7 +323,7 @@ def _luu_mua(ngay, dong):
 
 @frappe.whitelist(methods=["POST"])
 def chot_mua(diem=None, ngay=None, ma_hang=None):
-	"""v1228: quản lý Sales nhận số đếm đang lệch của một món bánh mùa. Số còn bán đổi theo từ lúc này."""
+	"""v1229: quản lý Sales nhận số đếm đang lệch của một món bánh mùa. Số còn bán đổi theo từ lúc này."""
 	from vagabond import mua_vu_dem
 
 	_chan_xem(diem)
@@ -334,7 +334,7 @@ def chot_mua(diem=None, ngay=None, ma_hang=None):
 
 @frappe.whitelist(methods=["POST"])
 def bo_giu(diem=None, ngay=None, ma_hang=None, don=None):
-	"""v1228: quản lý Sales xác nhận bánh của đơn này đã đi trước lúc đếm, máy thôi giữ."""
+	"""v1229: quản lý Sales xác nhận bánh của đơn này đã đi trước lúc đếm, máy thôi giữ."""
 	from vagabond import mua_vu_dem
 
 	_chan_xem(diem)

@@ -479,6 +479,8 @@ Mỗi sáng máy đọc số bán, lô sắp hết hạn, bánh có thể thiế
 4. Không cần làm: bấm [[Bỏ qua]], chọn lý do và ngày nhắc lại.
 5. Theo dõi ở thẻ [[Đã giao]], [[Xong]], [[Bỏ qua]].
 6. Người nhận mở việc, bấm [[Đang làm]], xong bấm [[Báo đã xong]] và ghi ngắn kết quả.
+7. Giao nhầm người: quản lý mở việc, bấm [[Chuyển người]].
+8. Việc bánh mùa có nút [[Mở Đếm bánh]] hoặc [[Mở Bánh mùa]] để tới thẳng chỗ làm.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1455,6 +1457,31 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 - Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
+
+## Phòng Sales trên Hôm nay của giám đốc
+Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | [[Tự giao]] |
+
+Năm dòng về Sales: bánh mùa, món đang thừa, đơn giao hôm nay, khách chờ quá 2 giờ, việc của Sales. 21 giờ hệ thống gửi một thông báo tóm tắt.
+
+**Ba chế độ**
+| Nút | Máy làm gì |
+|---|---|
+| [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao ai, chưa nhắn ai. Mới lên là chế độ này |
+| [[Tự giao]] | Giao cho Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc một lần, thêm 1 giờ thì chuyển quản lý Sales |
+| [[Tắt]] | Không giao việc, không báo cáo tối |
+
+**Các bước**
+1. Bấm một dòng để mở đúng màn của số đó.
+2. Bấm dòng Máy định giao để xem việc nào, cho ai, vì sao.
+3. Thấy máy chọn đúng nhiều ngày thì bấm [[Tự giao]].
+
+**Lưu ý**
+- Bật Tự giao thì thẻ Việc của ca của Sales có thêm đếm bánh mùa, phân công đơn sắp tới giờ, nhắc khách trả tiền. Ba việc này chỉ nhắc, không giữ người ở lại, không tính điểm.
+- Dòng ghi Chưa đọc được là máy chưa đọc được số, không phải bằng 0.
 
 ## Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
 Từ khoá: thư giám đốc, hộp thư giám đốc, đọc mail mỗi ngày, tóm tắt thư, tìm thư, nối hộp thư, mail spam

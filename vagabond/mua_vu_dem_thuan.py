@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1228 Đếm bánh mùa cuối ngày: phần THUẦN (không chạm Frappe).
+"""v1229 Đếm bánh mùa cuối ngày: phần THUẦN (không chạm Frappe).
 
 Trước bản này số đếm tay của bánh mùa chỉ đổi bảng theo ngày, còn số cả mùa mà web, cảnh báo và gợi ý
 sản xuất đọc thì vẫn là số máy cộng trừ. Đếm sai một lần là xin làm gấp rồi thừa.
@@ -136,6 +136,36 @@ def du_kien_thua(con, nhip, ngay_con_ban):
 		return 0
 	thua = int(_i(con) - nhip * max(0, _i(ngay_con_ban)))
 	return thua if thua >= THUA_IT_NHAT and thua >= THUA_PHAN * _i(con) else 0
+
+
+def cau_truoc_xin(tinh_hinh, cac_ma):
+	"""Câu nhắc trước khi xin bếp làm thêm bánh mùa, mỗi món một câu. Món đếm mới, đang khớp, không thừa thì không nhắc."""
+	ra, can = [], set(cac_ma or [])
+	for d in tinh_hinh or []:
+		if d["ma"] not in can:
+			continue
+		if _i(d.get("cho_chot")):
+			ra.append("%s: số đếm đang lệch, chưa ai nhận số" % d["ten"])
+		elif d.get("dem_cu"):
+			ra.append("%s: %s, máy đang ghi còn %d" % (d["ten"], d["dem_cu"], _i(d["con"])))
+		elif _i(d.get("thua")):
+			ra.append("%s: còn %d cái, hết mùa có thể thừa %d" % (d["ten"], _i(d["con"]), _i(d["thua"])))
+	return ra
+
+
+NEN = (("day", "Nên đăng bài"), ("ban", "Đang bán đều"), ("dem", "Chờ đếm lại, khoan đăng"), ("ngung", "Nên ngưng đăng"))
+
+
+def nen_dang(d):
+	"""Marketing nên làm gì với món này: đẩy, bán đều, chờ đếm lại hay ngưng. Một chỗ quyết định, màn chỉ vẽ."""
+	con, nhip = _i(d.get("con")), d.get("nhip")
+	if con <= 0 or not _i(d.get("tren_web")):
+		return "ngung"
+	if _i(d.get("cho_chot")) or d.get("dem_cu"):
+		return "dem"
+	if _i(d.get("thua")):
+		return "day"
+	return "ngung" if nhip is not None and con < nhip else "ban"
 
 
 def dem_cu(ngay_dem, sx_luc_dem, sx_nay, hom_nay, so_ngay):

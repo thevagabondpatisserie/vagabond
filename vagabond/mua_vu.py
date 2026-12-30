@@ -493,7 +493,7 @@ def con_sau_khi_them(dong, dinh_muc, ma_hang, so_them, doi_ruot=None):
 		cho, khac = d.get("cho_chot"), d.get("don_khac")
 		con_truoc = con_ban_duoc(sx, dat, cho, khac, trong_truoc.get(ma, 0))
 		con_sau = con_ban_duoc(sx, dat, cho, khac, trong_sau.get(ma, 0))
-		# v1228: phần chỉnh theo số đếm cộng như nhau vào cả hai mốc.
+		# v1229: phần chỉnh theo số đếm cộng như nhau vào cả hai mốc.
 		con_truoc, con_sau = con_truoc + cint(d.get("bu_dem")), con_sau + cint(d.get("bu_dem"))
 		if ma == ma_hang:
 			con_sau -= so_them
@@ -899,7 +899,7 @@ def _dem_kenh_khac_ngay(tu_ngay, den_ngay, tung_bill=None):
 
 	Tra ve {(ma, "YYYY-MM-DD"): {"so": n, "mo_ta": ["GrabFood #GF-441 (2)", ..]}}
 
-	tung_bill (v1228): danh sách để nhận thêm từng dòng [{id, tao, ma, sl, ngay}] cho phép trừ theo số đếm.
+	tung_bill (v1229): danh sách để nhận thêm từng dòng [{id, tao, ma, sl, ngay}] cho phép trừ theo số đếm.
 	Đọc hỏng thì danh sách nhận {"loi": 1}: không biết khác với không có bill nào.
 
 	Mot nguon duy nhat cho ca hai bang: tong ca mua o tren CONG tu day ra chu
@@ -1216,7 +1216,7 @@ def _keo_that(doc, mua, c, k):
 	dau, cuoi = _khoang_unix(doc.tu_ngay, doc.den_ngay)
 	luc_doc = now_datetime().replace(microsecond=0)
 	dons = _keo_don(c, k, dau, cuoi)
-	# v1228: kéo đơn mất vài giây tới vài chục giây. Trong lúc đó người khác có thể vừa lưu số đếm hay sản lượng:
+	# v1229: kéo đơn mất vài giây tới vài chục giây. Trong lúc đó người khác có thể vừa lưu số đếm hay sản lượng:
 	# giữ khoá rồi đọc lại bản ghi, không lưu bản đọc từ trước khi kéo.
 	doc = frappe.get_doc(DT, doc.name, for_update=True)
 	dem_chot, dem_cho, theo_ngay, ten, hinh = _dem(dons)
@@ -1312,7 +1312,7 @@ def _keo_that(doc, mua, c, k):
 			},
 		)
 
-	# v1228: cất đơn cho lần đếm cuối ngày, tính lại tồn đầu theo số đếm. Hỏng thì giữ số cũ, đơn vẫn về đủ.
+	# v1229: cất đơn cho lần đếm cuối ngày, tính lại tồn đầu theo số đếm. Hỏng thì giữ số cũ, đơn vẫn về đủ.
 	from vagabond import mua_vu_dem
 
 	try:
@@ -1419,7 +1419,7 @@ def bang(mua=None):
 	from vagabond import mua_vu_dem, qua_tang_don
 
 	_dem_gan = {
-		ma: {"ngay": str(x.dem_ngay), "luc": str(x.luc_chot or "")[:16], "nguoi": x.nguoi_chot or "", "so": cint(x.dem_tu) + cint(x.dem_quay), "cho_chot": cint(x.cho_chot)}
+		ma: {"ngay": str(x.dem_ngay), "luc": str(x.luc_chot or "")[:16], "nguoi": mua_vu_dem.ten_nguoi(x.nguoi_chot), "so": cint(x.dem_tu) + cint(x.dem_quay), "cho_chot": cint(x.cho_chot)}
 		for ma, x in mua_vu_dem.dem_moi_nhat(doc).items()
 	}
 	return {
@@ -1617,7 +1617,7 @@ def _chot_ton_tu_doc(doc, trong_khoang=None):
 		ng = str(getdate(x.ngay))
 		if trong_khoang is not None and ng not in trong_khoang:
 			continue
-		# v1228: số đếm đang lệch, chờ quản lý Sales chốt thì chưa đổi số nào.
+		# v1229: số đếm đang lệch, chờ quản lý Sales chốt thì chưa đổi số nào.
 		if cint(x.get("cho_chot")):
 			continue
 		ra[(x.ma_hang, ng)] = cint(x.so_luong)
@@ -1707,7 +1707,7 @@ def bang_ngay(mua=None, ngay=None):
 		cac_ngay, mo_so, them_ngay, cam, dm, chot,
 		[x.as_dict() for x in doc.get("doi_ruot") or []],
 	)
-	# v1228: tối đã đếm thì số còn bán của ngày đó đi theo số đếm, không đợi sang ngày mai mới đổi.
+	# v1229: tối đã đếm thì số còn bán của ngày đó đi theo số đếm, không đợi sang ngày mai mới đổi.
 	mai = str(ng + timedelta(days=1))
 	dem_toi = {x.ma_hang: x for x in doc.get("chot_ton") or [] if x.get("dem_ngay") and not cint(x.cho_chot) and str(getdate(x.ngay)) == mai}
 	for ma, o in (cuon.get(str(ng)) or {}).items():
@@ -1900,7 +1900,7 @@ def dat_ton_dau(mua=None, ngay=None, ma_hang=None, so_luong=0, go=0):
 			ten = d.ten_banh or ""
 			break
 
-	# v1228: sửa đúng dòng của ô này, không dựng lại cả bảng: các dòng khác mang số đếm gốc và danh sách đơn đang giữ.
+	# v1229: sửa đúng dòng của ô này, không dựng lại cả bảng: các dòng khác mang số đếm gốc và danh sách đơn đang giữ.
 	co = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and getdate(x.ngay) == ng]
 	if bo and not co:
 		frappe.throw("Ô này đang do máy cuộn ra, chưa ai chốt tay nên không có gì để gỡ.")
