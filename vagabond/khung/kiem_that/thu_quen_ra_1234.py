@@ -76,7 +76,9 @@ def _chan():
 		la("chọn ca, xin giờ ra", gui(lich_ca=a, gio_ra="14:30"), qr.CAU_TRA)
 		la("không chọn ca, khai cả hai giờ", gui(tu_ngay=str(h.ngay[0]), gio_vao="06:00", gio_ra="14:30"), qr.CAU_TRA)
 		la("đã ra rồi vào lại", gui(lich_ca=d, gio_ra="16:30"), qr.CAU_GIU)
-		la("vẫn đủ công tới lần ra đã bấm", (h.tinh(d)["k"], h.tinh(d)["cong"]), ("dung_gio", 1.0))
+		# h.tinh đọc lúc 23:00 của chính ngày này, khi ca còn trong hạn bấm ra; đọc sáng hôm sau mới là đã quên.
+		sau = cc.tinh_nhieu(cc.dong_lich({"name": d}), h.cd, _sang(h, 2))[0][1]
+		la("vẫn đủ công tới lần ra đã bấm", (sau["k"], sau["cong"]), ("dung_gio", 1.0))
 		la("chưa đơn nào sinh ra", frappe.db.count(yc.DT, {"nhan_vien": h.nv[0]}), 0)
 		la("quên Vào ca vẫn gửi", gui(lich_ca=c, gio_vao="06:00"), "")
 		x = frappe.get_all(yc.DT, filters={"nhan_vien": h.nv[0]}, fields=["name", "trang_thai"])
