@@ -5,6 +5,7 @@ Bẫy: số đếm chưa chắc mà báo thừa thì Marketing đăng bài cho b
 quét lại mỗi nửa giờ mà không nhớ đã giao thì một người nhận mười việc giống nhau. Dữ liệu giả."""
 
 import datetime
+import types
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
@@ -12,6 +13,7 @@ from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 gia_lap()
 
 import frappe as _fr  # noqa: E402
+import vagabond  # noqa: E402
 
 from vagabond import dieu_hanh_sales as S, dieu_hanh_sales_thuan as T, mua_vu_dem_thuan as D, phan_tich as pt  # noqa: E402
 
@@ -20,6 +22,12 @@ NAY = datetime.date(2026, 12, 20)
 
 def _t(gio):
 	return datetime.datetime.fromisoformat("2026-12-20 %s:00" % gio)
+
+
+def _so_don(an):
+	m = types.ModuleType("vagabond.so_don")
+	m.danh_sach = lambda tu, den: {"rows": [{"o": ["gan"]}, {"o": ["huy", "tra"]}], "nguon": [{"k": "web", "ten": "Web"}], "an": an}
+	return m
 
 
 def _mon(ten, con, **k):
@@ -85,6 +93,12 @@ def _dong():
 	dung(d[1]["chu"], "A thừa 55" in d[1]["chu"] and "B" not in d[1]["chu"])
 	la("hỏng hết", {x["chu"] for x in T.nam_dong({"che_do": T.HIEN})}, {"Chưa đọc được"})
 	la("hết mùa khác với hỏng", T.nam_dong({"mua": [], "che_do": T.HIEN})[0]["chu"], "Không có mùa nào đang bán")
+	thieu = T.nam_dong({"don": {"tong": 0, "gan": 0, "tra": 0, "thieu": ["Web", "Sỉ"]}})[2]
+	la("nguồn đơn đọc hỏng thì nói thiếu, không ghi số 0 như số đủ", (thieu["chu"], thieu["mau"]), ("Chưa đọc đủ, thiếu đơn Web, Sỉ. Mới thấy 0 đơn, 0 chưa phân công, 0 chưa trả tiền", "x"))
+	with um.patch.object(vagabond, "so_don", _so_don(an=[{"nguon": "web", "ly_do": "chưa đọc được"}]), create=True), um.patch.object(S, "nowdate", lambda: str(NAY)):
+		la("đọc đúng nguồn thiếu từ màn Đơn hàng", S.don_hom_nay(), {"thieu": ["Web"], "tong": 1, "gan": 1, "tra": 0})
+	with um.patch.object(vagabond, "so_don", _so_don(an=[]), create=True), um.patch.object(S, "nowdate", lambda: str(NAY)):
+		la("đủ nguồn", S.don_hom_nay()["thieu"], [])
 	la("số âm không kéo tổng xuống", "còn bán 9 cái" in T.nam_dong({"mua": [_mon("A", -5), _mon("C", 9)]})[0]["chu"], True)
 
 
@@ -194,6 +208,6 @@ def _quyen():
 	with um.patch.object(S, "la_giam_doc", lambda: True), um.patch.object(S, "_luu") as g:
 		dung("chế độ lạ", "ba" in loi(S.dat_che_do, "x"))
 		la("chưa ghi gì", g.call_count, 0)
-	import vagabond.hooks as hooks
+	from vagabond import hooks
 	cron = hooks.scheduler_events["cron"]
 	dung("có hai lịch", "vagabond.dieu_hanh_sales.quet" in cron["9,39 8-20 * * *"] and "vagabond.dieu_hanh_sales.gui_toi" in cron["5 21 * * *"])

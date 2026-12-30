@@ -227,12 +227,13 @@ def _thu(ham):
 
 
 def don_hom_nay():
-	"""Đơn giao hôm nay theo đúng ô số của màn Đơn hàng."""
+	"""Đơn giao hôm nay theo đúng ô số của màn Đơn hàng. thieu: tên nguồn đơn chưa đọc được, để báo cáo không coi số thiếu là số đủ."""
 	from vagabond import so_don
 
 	nay = nowdate()
-	rows = [r for r in so_don.danh_sach(nay, nay)["rows"] if "huy" not in (r.get("o") or [])]
-	return {"tong": len(rows), "gan": sum("gan" in r["o"] for r in rows), "tra": sum("tra" in r["o"] for r in rows)}
+	kq = so_don.danh_sach(nay, nay)
+	rows, ten = [r for r in kq["rows"] if "huy" not in (r.get("o") or [])], {x["k"]: x["ten"] for x in kq["nguon"]}
+	return {"thieu": [ten.get(x["nguon"], x["nguon"]) for x in kq["an"]], "tong": len(rows), "gan": sum("gan" in r["o"] for r in rows), "tra": sum("tra" in r["o"] for r in rows)}
 
 
 def khach_cho_lau(chi=None):

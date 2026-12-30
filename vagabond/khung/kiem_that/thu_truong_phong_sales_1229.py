@@ -242,7 +242,7 @@ def _bao_cao():
 			patch.object(M, "mua_dang_chay", lambda *a: []), patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a) + str(k))):
 		kq = _la_nguoi(gd, lambda: khong_nem("báo cáo", S.bao_cao)) or {}
 		la("không phần nào đọc hỏng", loi, [])
-		la("đủ năm dòng, không dòng nào hỏng", (len(kq.get("dong") or []), [x["ten"] for x in kq.get("dong") or [] if x["chu"] == "Chưa đọc được"]), (5, []))
+		la("đủ năm dòng, không dòng nào hỏng", (len(kq.get("dong") or []), [(x["ten"], x["chu"]) for x in kq.get("dong") or [] if x["chu"].startswith("Chưa đọc")]), (5, []))
 		dung("Sales không mở được", _la_nguoi(sales, lambda: _chan(S.bao_cao)))
 		dung("Sales không đổi được công tắc", "Giám đốc" in _la_nguoi(sales, lambda: _chan(S.dat_che_do, "giao")))
 	la("không sinh việc, bút toán", (frappe.db.count("Task"), _so_cai()), truoc)

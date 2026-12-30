@@ -102,6 +102,8 @@ def nam_dong(d):
 		b1 = {"chu": "%s món, còn bán %s cái%s" % (len(mua), sum(max(0, x["con"]) for x in mua), ". %d món số chưa chắc, cần đếm lại" % len(cu) if cu else ""), "mau": "y" if cu else "g"}
 		b2 = {"chu": _ke(["%s thừa %d" % (x["ten"], x["thua"]) for x in sorted(thua, key=lambda x: -x["thua"])]) if thua else "Không có món nào", "mau": "r" if thua else "g"}
 	b3 = hong if don is None else {"chu": "%d đơn, %d chưa phân công, %d chưa trả tiền" % (don["tong"], don["gan"], don["tra"]), "mau": "y" if don["gan"] or don["tra"] else "g"}
+	if don and don.get("thieu"):
+		b3 = {"chu": "Chưa đọc đủ, thiếu đơn %s. Mới thấy %s" % (", ".join(don["thieu"]), b3["chu"]), "mau": "x"}
 	b4 = hong if khach is None else {"chu": "%d khách đang chờ trả lời quá 2 giờ" % khach if khach else "Không khách nào chờ quá 2 giờ", "mau": "r" if khach else "g"}
 	if viec is None:
 		b5 = hong
