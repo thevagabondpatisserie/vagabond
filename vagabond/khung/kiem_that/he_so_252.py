@@ -411,3 +411,22 @@ def _pr_tra_lich_su():
     la('giá trị nhập trả triệt tiêu', round(sum(d.stock_value_difference for d in sle), 2), 0)
     _bi_chan(lambda: _luu(phieu()), 'PR mới vẫn phải theo master1000')
     la('PR nguồn vẫn550', frappe.db.get_value('Purchase Receipt Item', pr.items[0].name, 'conversion_factor'), 550)
+
+
+@ca('v1221 hệ số thật: đơn vị NCC viết dấu tách rời lấy đúng quy đổi của Món, tiền và lượng kho đúng')
+def _dau_tach_roi():
+    import unicodedata
+    from vagabond import minvoice_chung_tu as mc
+    mon, _lon = _nen()
+    ten = 'Túi252-' + frappe.generate_hash(length=8)
+    _luu(frappe.get_doc(dict(doctype='UOM', uom_name=ten)))
+    mon.append('uoms', dict(uom=ten, conversion_factor=2500))
+    mon.save(ignore_permissions=True)
+    roi = unicodedata.normalize('NFD', ten)
+    dung('chuỗi thử khác byte', roi != ten)
+    uom, hs = mc.don_vi_theo_ma(mon.name, roi)
+    la('đơn vị và hệ số của Món', (uom, hs), (ten, 2500))
+    hd = _luu(_pi(mon, uom, hs)); hd.reload()
+    la('lượng kho', hd.items[0].stock_qty, 2500)
+    la('tổng tiền không đổi', hd.grand_total, 55000)
+    la('đơn vị chưa khai vẫn bị chặn', mc.quy_doi_theo_ma(mon.name, unicodedata.normalize('NFD', 'Thùng252-lạ')), None)
