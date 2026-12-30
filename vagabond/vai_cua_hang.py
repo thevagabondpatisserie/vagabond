@@ -114,6 +114,9 @@ BANG_VAI = (
 	# trong các chat giám đốc đã chọn.
 	# Tên khớp zalo_gd_hen.VAI_SOAN (ca thu_zalo_gd_hen_1222 chốt).
 	{"vai": "VGB - Soạn Zalo giám đốc", "ho_so": "", "them_san": (), "desk": 0},
+	# v1251 (anh Việt 30/12/2026): tài khoản máy đưa hình designer nộp vào chat cho giám đốc duyệt, ghi câu trả lời vào brief.
+	# Tên khớp duyet_hinh_chat.VAI_DUA (ca thu_duyet_hinh_chat_1251 chốt).
+	{"vai": "VGB - Đưa hình giám đốc duyệt", "ho_so": "", "them_san": (), "desk": 0},
 )
 
 

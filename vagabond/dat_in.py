@@ -218,7 +218,7 @@ def _ten_nha(r):
 
 
 def _bao(doc, viec, nguoi, them=""):
-	"""Zalo riêng cho người tới lượt, link mở đúng brief. Việc in đã sang bước khác thì tin chờ gửi bị bỏ."""
+	"""Báo người tới lượt, link mở đúng brief: Designer và người giao qua thông báo app, Thu mua duyệt giá qua Zalo riêng. Việc in đã sang bước khác thì tin chờ gửi bị bỏ."""
 	nguoi = [u for u in dict.fromkeys(nguoi or []) if u and u != frappe.session.user]
 	if not nguoi:
 		return
@@ -230,7 +230,7 @@ def _bao(doc, viec, nguoi, them=""):
 	if viec == "xin":
 		kenh_zalo.bao("viec", "cong_no", td, [them] if them else [], ma_tin="tm_gia_in", **chung)
 	else:
-		kenh_zalo.bao("viec", "don_web", td, [them] if them else [], ma_tin="mkt_brief", **chung)
+		kenh_zalo.bao("viec", "don_web", td, [them] if them else [], ma_tin="mkt_brief", chi_app=1, **chung)
 
 
 def _dong_duyet(doc):

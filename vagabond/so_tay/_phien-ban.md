@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1252
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Giám đốc xem và duyệt hình ngay trong chat với trợ lý, brief trên app tự đổi trạng thái. | Góp ý và duyệt bản thiết kế
+Sửa: Tin về brief thiết kế chỉ báo qua app, không gửi Zalo riêng nữa. | Nhận brief, nộp bản thiết kế
+Việc Marketing: Designer nộp hình ở Brief thiết kế, không gửi qua Zalo. Mọi người bật thông báo của app trên điện thoại. | Nhận brief, nộp bản thiết kế
+
 ## v1251
 - Không đổi thao tác: ảnh và câu xem trước khi dán link Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng vào Zalo.
 
