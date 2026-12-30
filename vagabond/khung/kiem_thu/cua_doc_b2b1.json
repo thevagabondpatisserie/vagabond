@@ -11,6 +11,7 @@
         "vagabond.phan_tich.bang_sang",
         "vagabond.phan_tich.bo_qua",
         "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.chuyen",
         "vagabond.phan_tich.giao",
         "vagabond.phan_tich.hien_lai",
         "vagabond.phan_tich.nguoi_de_giao",
@@ -30,6 +31,7 @@
         "vagabond.phan_tich.bang_sang",
         "vagabond.phan_tich.bo_qua",
         "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.chuyen",
         "vagabond.phan_tich.giao",
         "vagabond.phan_tich.hien_lai",
         "vagabond.phan_tich.nguoi_de_giao",
@@ -358,6 +360,7 @@
         "vagabond.phan_tich.bang_sang",
         "vagabond.phan_tich.bo_qua",
         "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.chuyen",
         "vagabond.phan_tich.giao",
         "vagabond.phan_tich.hien_lai",
         "vagabond.phan_tich.nguoi_de_giao",
@@ -2307,6 +2310,10 @@
       "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
     },
     "vagabond.phan_tich.cap_nhat_viec": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.chuyen": {
       "loai": "thao_tac",
       "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
     },

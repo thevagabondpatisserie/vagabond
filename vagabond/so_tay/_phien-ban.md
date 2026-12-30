@@ -12,6 +12,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1241
+- Đếm bánh mùa cuối ngày, nhận số lệch
+- Bánh mùa còn bán: biết nên đăng món nào
+- Phòng Sales trên Hôm nay của giám đốc
+- Việc hôm nay: xem nhận định và giao việc
+Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Kế hoạch marketing có khối Bánh mùa còn bán: món nào nên đăng, món nào khoan đăng, bấm là có bài nháp. | Bánh mùa còn bán: biết nên đăng món nào
+Mới: Hôm nay của giám đốc có khối Phòng Sales: bốn ô số, thanh bánh mùa đã bán và còn, bảng cột việc Sales, báo cáo lúc 21 giờ. | Phòng Sales trên Hôm nay của giám đốc
+Mới: Việc giao nhầm người thì quản lý chuyển được sang người khác. | Việc hôm nay: xem nhận định và giao việc
+Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Marketing: Trước khi soạn bài bánh mùa, xem nhãn ở khối Bánh mùa còn bán trong Kế hoạch marketing. | Bánh mùa còn bán: biết nên đăng món nào
+
 ## v1240
 - Chấm công: vào ca, ra ca
 Sửa: Nút Vào ca, Ra ca vẽ thành cánh cửa. Cửa mở là chưa vào ca, chấm xong cửa đóng; Ra ca xong cửa mở lại. Có 10 mẫu, mỗi ngày tự đổi một mẫu. | Chấm công: vào ca, ra ca

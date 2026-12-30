@@ -364,6 +364,29 @@ Từ khoá: lịch tháng, lịch quý, ngày trống, chưa lên bài, lịch �
 - Ngày trống tính theo bài có giờ hẹn hoặc đã đăng. Bài nháp chưa hẹn giờ không nằm trên lịch.
 - Xem riêng từng thương hiệu: bấm [[The Vagabond]] hoặc [[Sonneto]].
 
+## Bánh mùa còn bán: biết nên đăng món nào
+Từ khoá: bánh nào còn, còn bao nhiêu bánh, nên đăng bài gì, panettone, khúc cây, hộp Tết, bánh thừa, ngưng đăng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, người soạn kế hoạch | Kế hoạch marketing (/ke-hoach-marketing) | [[Soạn bài nháp]] |
+
+Khối Bánh mùa còn bán chỉ hiện khi có mùa đang bán và món đã có số bếp làm.
+
+| Nhãn | Nghĩa |
+|---|---|
+| Nên đăng bài | Đang dự kiến thừa khi hết mùa |
+| Đang bán đều | Đăng được, không gấp |
+| Chờ đếm lại, khoan đăng | Số đếm đã cũ hoặc đang lệch, đợi Sales đếm |
+| Nên ngưng đăng | Hết bánh, web đang tắt, hoặc còn chưa đủ bán một ngày |
+
+**Các bước**
+1. Xem nhãn và số còn bán của từng món.
+2. Bấm [[Soạn bài nháp]]: bài nháp mở sẵn tên món và ngày nhận đặt. Sửa, xin duyệt như mọi bài.
+
+**Lưu ý**
+- Số đi theo lần đếm bánh gần nhất của Sales. Không ghi số còn lại vào bài.
+
 ## Làm việc và ghi khoản chi trong kế hoạch marketing
 Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brief, viết bài, khoản chi, duyệt ngân sách, trả lại
 

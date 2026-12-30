@@ -40,7 +40,12 @@ VIEC = (
 	("xuat_nhap", "Xử lý phiếu xuất còn nháp", 0, "phiếu", "Phiếu xuất ở kho mình giữ còn nháp: người có quyền thì ghi sổ hoặc bỏ phiếu."),
 	("khach_cho", "Trả lời khách đang chờ", 0, "khách", "Khách nhắn quá %d giờ mà tin chưa ai đọc. Khách chưa ai nhận là của Sales về sau cùng." % CHO_KHACH_GIO),
 	("thu_mua", "Đặt mua và theo đơn mua quá hẹn", 0, "phiếu", "Yêu cầu mua quá ngày cần chưa đặt đủ, đơn mua quá hẹn chưa nhập đủ."),
+	# v1229 trưởng phòng Sales ảo: bật tắt cùng công tắc ở Hôm nay của giám đốc, chỉ hiện trên thẻ, không tính điểm.
+	("dem_mua", "Đếm bánh mùa cuối ngày", 0, "món", "Sales về sau cùng đếm bánh mùa ở tấm Đếm bánh. Không tính điểm."),
+	("phan_cong", "Phân công đơn sắp tới giờ", 0, "đơn", "Đơn hôm nay còn một giờ tới hẹn mà chưa ai nhận giao. Không tính điểm."),
+	("cho_tra", "Nhắc khách trả tiền", 0, "đơn", "Đơn hôm nay gần giờ giao mà khách chưa trả. Không tính điểm."),
 )
+MA_SALES = ("dem_mua", "phan_cong", "cho_tra")
 MA = tuple(v[0] for v in VIEC)
 TEN = {v[0]: v[1] for v in VIEC}
 KHOA_DUOC = {v[0] for v in VIEC if v[2]}
@@ -91,7 +96,7 @@ def doi(cu, gui, bay_gio):
 
 def mac_dinh(bay_gio):
 	"""THUẦN: lúc mới lên bản này, đúng lựa chọn của anh Việt: khoá 3, nhắc 5."""
-	return {ma: {"che_do": KHOA if ma in KHOA_DUOC else NHAC, "tu": str(bay_gio)[:19]} for ma in MA}
+	return {ma: {"che_do": KHOA if ma in KHOA_DUOC else NHAC, "tu": str(bay_gio)[:19]} for ma in MA if ma not in MA_SALES}
 
 
 def con_nguoi_sau(toi, nhom, bay_gio):
@@ -433,8 +438,44 @@ TRUONG_MOI = {"Purchase Receipt": [
 ]}
 
 
+def _sales_sau_cung(b):
+	"""Việc chung của ca Sales: người về trước không bị nhắc khi còn đồng nghiệp ở lại."""
+	return _la_bp(b, "Sales") and not _con_nguoi(b, moi_diem=True)
+
+
+def _dem_mua(b, tu):
+	from vagabond import mua_vu_dem
+
+	if not _sales_sau_cung(b):
+		return None
+	con, xong = mua_vu_dem.con_phai_dem(b.nay)
+	return {"con": con, "xong": xong, "mo": {"loai": "dem_mua"}} if con or xong else None
+
+
+def _don_gan_gio(b, o, som):
+	"""Đơn hôm nay đã tới lúc phải làm, cùng luật với thông báo của nhac_phan_cong."""
+	from vagabond import so_don
+
+	if not _sales_sau_cung(b):
+		return None
+	if b.get("don") is None:
+		b.don = so_don.danh_sach(b.nay, b.nay)["rows"]
+	con = [r["vdo"]["name"] for r in b.don if r.get(o) is not None and r[o] <= som and (r.get("vdo") or {}).get("name")]
+	return {"con": con, "mo": {"loai": "don_hang"}}
+
+
+def _phan_cong(b, tu):
+	from vagabond import nhac_phan_cong as n
+	return _don_gan_gio(b, "con_phut", n.NHAC_PHUT)
+
+
+def _cho_tra(b, tu):
+	from vagabond import nhac_phan_cong as n
+	return _don_gan_gio(b, "con_phut_tra", n.NHAC_TRA_PHUT)
+
+
 NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
-	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua}
+	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua, "dem_mua": _dem_mua, "phan_cong": _phan_cong, "cho_tra": _cho_tra}
 
 
 def con_treo(ma, cac_ma):
@@ -523,7 +564,7 @@ def doc(r, cd, user=None, bay_gio=None, het=None):
 	bay_gio = _ra_luc(bay_gio) or _ra_luc(frappe.utils.now_datetime())
 	b, ra = None, {}
 	for ma in MA:
-		if ma not in bat:
+		if ma not in bat or (het and ma in MA_SALES):
 			continue
 		try:
 			b = b or _boi_canh(r, user or frappe.session.user, bay_gio, het)
@@ -616,7 +657,7 @@ def ghi_ket_qua(dong, cd, user=None, bay_gio=None, co=None):
 	try:
 		cu = _da_ghi(dong)
 		for ma, x in (doc(r, cd, user, bay_gio) if co is None else co).items():
-			tt = ket_qua_moi(cu.get(ma), x["con"], bay_gio)
+			tt = None if ma in MA_SALES else ket_qua_moi(cu.get(ma), x["con"], bay_gio)
 			if not tt:
 				continue
 			gt = {"trang_thai": tt, "gia_tri": json.dumps(x["con"]), "ly_do": ""}

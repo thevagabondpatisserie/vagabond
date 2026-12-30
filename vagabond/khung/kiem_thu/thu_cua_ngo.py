@@ -220,7 +220,7 @@ CUA_NGO = {
 	# Link gửi nhà in: khách vãng lai, mã 12 ký tự ngẫu nhiên, chỉ tên miền supplier, 20 lượt một giờ.
 	"trang_nha_in.py": ["gui_gia"],
 	# v954 Kế hoạch marketing: quyền theo ke_hoach_marketing.quyen ở máy chủ (người lập, đúng người được giao việc, giám đốc).
-	"ke_hoach_marketing.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "ghi_chi", "huy", "lich", "lich_ky", "luu_viec", "sua", "tao", "tao_bai", "tra_lai", "xoa_chi", "xoa_viec"],
+	"ke_hoach_marketing.py": ["banh_con", "cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "ghi_chi", "huy", "lich", "lich_ky", "luu_viec", "soan_bai_banh", "sua", "tao", "tao_bai", "tra_lai", "xoa_chi", "xoa_viec"],
 	# v958 Giảm giá Food App: xem như Lãi và quảng cáo Food App, lập Marketing, duyệt giám đốc.
 	"giam_gia_app.py": ["chi_tiet", "da_cai", "danh_sach", "de_xuat", "dung_som", "duyet", "gui", "huy", "tra_lai"],
 	# v956 Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc (tim_khach_si._kiem).
@@ -398,7 +398,7 @@ CUA_NGO = {
 	# nuoi tab In store cua trang dat banh. Chi doc, chi tra ten-anh-gia-so con.
 	# v1200 Kiểm bánh cuối ngày: đọc danh sách đếm (không kèm số máy của món chưa đếm), ghi số đếm,
 	# ghi lý do lệch, trả lời đợt Nhận bánh cùng chuyến hay không, xem chỗ lệch, đọc ảnh phiếu.
-	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
+	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "chot_mua", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
 		"luu_o", "xoa_dong", "mo_lai", "con_tren_quay_web",
@@ -643,7 +643,7 @@ CUA_NGO = {
 	"ton_chang.py": ["gom_chang", "tao_phieu_ve_dung_kho", "ton_theo_chang"],
 	# v513: man Tra ton kho doc qua may chu (anh Viet 20/09/2026).
 	"tra_ton.py": ["chi_tiet_ma", "ton_kho"],
-	"phan_tich.py": ["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"],
+	"phan_tich.py": ["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "chuyen", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"],
 	# Ban thanh pham tren mon, chot 04/09/2026. Bay ham nay da chay tren app
 	# tu truoc ma chua ai chot danh sach, nen mot decorator bam nham la khong
 	# ai biet. `quyen_btp` chi DOC quyen, van phai co ten o day.
@@ -928,6 +928,8 @@ CUA_NGO = {
 	# duy nhat. Them cua thu hai vao day thi phai hoi lai: mot man goi y ma
 	# ghi duoc vao he la sai thiet ke.
 	"goi_y_ycsx.py": ["goi_y"],
+	"mua_vu_dem.py": ["nhac_xin"],
+	"dieu_hanh_sales.py": ["bao_cao", "dat_che_do"],
 	# So nhan banh dau ngay cua cua hang, them 23/08/2026. Mo dun nay ghi vao
 	# SO RIENG, khong dung ton kho ERPNext va khong sinh but toan nao. Them
 	# cua moi vao day thi phai tu hoi: cua do co lo dong vao Stock Entry

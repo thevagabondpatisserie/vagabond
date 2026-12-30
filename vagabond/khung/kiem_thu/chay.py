@@ -109,7 +109,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lech_mot_dong_502,
 	thu_minvoice_chung_tu,
 	thu_mo_lai_ngay_va_gan_nguoi_ban,
-	thu_mua_dich_vu, thu_mua_vu_ngay, thu_chay_lai_1099,
+	thu_mua_dich_vu, thu_mua_vu_ngay, thu_mua_vu_dem_1229, thu_dieu_hanh_sales_1229, thu_chay_lai_1099,
 	thu_ngay_don_mua,
 	thu_ngay_pancake, thu_nhip_pancake_va_tat_web,
 	thu_nguoi_ban_va_kiem_kho,
