@@ -1780,26 +1780,36 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 | Sales, Bếp trưởng, Bếp phó | Kiểm bánh hôm nay (/kiem-banh) | [[Số từ giấy bếp]] |
 
 **Các bước**
-1. Bếp làm bánh xong thì ghi cột Số thành phẩm và cột Hỏng, bỏ trên Sổ lệnh sản xuất. Tờ này in ở màn In giấy cho bếp, có sẵn tên bánh. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
-2. Bếp chụp giấy gửi vào nhóm Zalo của bếp như mọi ngày. Khoảng 15 phút sau, nút [[Số từ giấy bếp]] ở Kiểm bánh hiện số món chờ ghi.
-3. Chọn đúng ngày của bánh, bấm [[Số từ giấy bếp]]. Bấm Xem giấy dưới món để so số với ảnh. Món hệ thống chắc thì đã tích sẵn. Món có chữ cam thì đọc lý do, đúng mới tích, sai thì sửa số.
-4. Bấm nút Ghi ở cuối tấm (nút có ghi số món đã tích). Sổ lệnh vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.
-5. Giấy chưa gửi nhóm thì bấm [[Chụp giấy trên tay]], chọn ảnh. Mỗi lần tối đa 6 ảnh, một tờ hai phần thì chụp đủ hai phần.
+1. Bếp làm bánh xong thì ghi cột Số thành phẩm, cột Hỏng, bỏ trên Sổ lệnh sản xuất. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
+2. Bếp chụp giấy gửi nhóm Zalo của bếp như mọi ngày. Khoảng 15 phút sau, nút [[Số từ giấy bếp]] hiện số món chờ ghi.
+3. Chọn đúng ngày của bánh, bấm [[Số từ giấy bếp]]. Bấm Xem giấy để so số với ảnh. Món chắc đã tích sẵn, món chữ cam thì đọc lý do rồi mới tích.
+4. Bấm nút Ghi ở cuối tấm. Sổ lệnh vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.
+5. Giấy chưa gửi nhóm thì bấm [[Chụp giấy trên tay]], mỗi lần tối đa 6 ảnh.
 
 **Lưu ý**
-- Số chỉ hiện khi giám đốc đã chọn nhóm bếp ở Cài đặt của Tin Zalo. Xem mục "Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy".
+- Giám đốc chọn nhóm bếp ở Cài đặt của Tin Zalo thì số mới tự hiện.
 - Hệ thống không tự ghi. Chưa ai bấm Ghi thì bảng giữ nguyên.
-- Sales ghi được cả Bếp làm và BTP sẵn từ giấy trong nhóm. Phiếu cân mẻ chụp tay thì BTP sẵn vẫn do Bếp ghi.
-- Bếp gửi lại Sổ lệnh cùng ngày thì tờ sau thay tờ trước, không cộng hai lần. Hai tờ ghi khác nhau thì món hiện chữ cam.
-- Phiếu cân mẻ chỉ hiện ở bảng hôm nay, lấy giấy hôm nay và hôm qua.
-- Cái hỏng trên Sổ lệnh vẫn tính là Bếp làm và tự sang ô Huỷ, vì đã dùng một vỏ BTP.
-- Ô Huỷ đang có số thì hệ thống không cộng thêm cái hỏng, chỉ ghi Bếp làm và nhắc. Xem lại ô Huỷ rồi sửa tay.
-- Bếp làm đã đúng mà ô Huỷ thiếu cái hỏng ghi trên giấy thì món hiện chữ cam, không tích được. Sửa ở ô Huỷ trên bảng.
-- Tên trên giấy khớp nhiều bánh, hoặc thiếu cỡ, thì hệ thống không tích sẵn. Ghi đủ tên và cỡ thì khỏi phải chọn lại.
-- Bếp vừa đếm lại tủ trong lúc đang xem thì phiếu đó không cộng nữa. Mở lại để xem số mới.
-- Cùng một ảnh phiếu cân mẻ chỉ cộng một lần. Chụp lại tờ đã cộng thì hệ thống nhắc.
+- Sales ghi được cả BTP sẵn từ giấy trong nhóm. Phiếu cân mẻ chụp tay thì BTP sẵn do Bếp ghi.
+- Món hiện chữ cam thì xem mục "Số từ giấy bếp: món hiện chữ cam".
+
+## Số từ giấy bếp: món hiện chữ cam
+Từ khoá: chữ cam, không tích sẵn, giấy ghi khác, cái hỏng, ô Huỷ, phiếu đã cộng, chụp lại giấy, hai tờ khác nhau
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Bếp trưởng, Bếp phó | Kiểm bánh hôm nay (/kiem-banh) | [[Số từ giấy bếp]] |
+
+**Các bước**
+1. Đọc lý do dưới món, bấm Xem giấy.
+2. Số đúng thì tích. Số sai thì sửa số rồi tích.
+
+**Lưu ý**
+- Bếp gửi lại Sổ lệnh cùng ngày thì tờ sau thay tờ trước, không cộng hai lần.
+- Phiếu cân mẻ chỉ hiện ở bảng hôm nay, lấy giấy hôm nay và hôm qua. Mỗi ảnh chỉ cộng một lần.
+- Cái hỏng trên Sổ lệnh tính vào Bếp làm và sang ô Huỷ. Ô Huỷ đang có số thì hệ thống không cộng thêm, xem lại rồi sửa tay.
+- Tên khớp nhiều bánh hoặc thiếu cỡ thì không tích sẵn. Ghi đủ tên và cỡ trên giấy thì khỏi phải chọn lại.
+- Bếp vừa đếm lại tủ thì phiếu đang xem không cộng nữa. Mở lại để xem số mới.
 - Ảnh giấy giữ 14 ngày. Ảnh khác trong nhóm không lưu.
-- Bánh hỏng ở quầy và bánh còn trong tủ vẫn đếm tay.
 
 ## Đếm một món bánh trên bảng Kiểm bánh
 Từ khoá: đếm một món, kiểm tay, đếm tiếp, xem cả danh sách, tìm lại món, nhảy món, đếm lại

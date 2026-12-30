@@ -38,31 +38,36 @@
    "fieldname": "banh",
    "fieldtype": "Long Text",
    "label": "Danh sách bánh lúc đọc",
-   "read_only": 1
+   "read_only": 1,
+   "ignore_xss_filter": 1
   },
   {
    "fieldname": "kq",
    "fieldtype": "Long Text",
    "label": "Số đọc được",
-   "read_only": 1
+   "read_only": 1,
+   "ignore_xss_filter": 1
   },
   {
    "fieldname": "khoa",
    "fieldtype": "Long Text",
    "label": "Khoá từng ảnh",
-   "read_only": 1
+   "read_only": 1,
+   "ignore_xss_filter": 1
   },
   {
    "fieldname": "anh",
    "fieldtype": "Long Text",
    "label": "Tệp ảnh",
-   "read_only": 1
+   "read_only": 1,
+   "ignore_xss_filter": 1
   },
   {
    "fieldname": "xong",
    "fieldtype": "Long Text",
    "label": "Dòng đã ghi",
-   "read_only": 1
+   "read_only": 1,
+   "ignore_xss_filter": 1
   }
  ],
  "index_web_pages_for_search": 0,
