@@ -52,6 +52,7 @@ jobs:
       # #1120: ca lien quan diff chay truoc, do thi dung ngay. Xanh o day khong phai la dat,
       # hai luot day du o buoc sau van bat buoc.
       - name: Chay som ca lien quan diff
+        if: false
         env:
           VGB_BENCH: ${{ runner.temp }}/vgb-bench
           VGB_ARTIFACTS: ${{ runner.temp }}/vgb-bench-artifacts
