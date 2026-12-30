@@ -21,10 +21,11 @@ from vagabond.khung.kiem_that.thu_tru_kho_bu_550 import _bu, _sle_bu, _ton, _vie
 def _dung_don(ten, cuoi_ky, sl):
 	"""Đơn sỉ đã chốt ngày, kho xuất là kho MỚI của ca (không phải kho điểm bán, chưa có bánh)."""
 	ct, kho_diem, _a, _b, tk632 = _nen_kho("KT1255D-")
-	cty, ma, _kho, kh = _nen(cuoi_ky, ten)
-	la("cùng công ty", cty, ct)
+	# Tạo kho TRƯỚC lần nhập tồn đầu tiên: ERPNext nhớ bản đồ kho, tài khoản suốt request (warehouse_account_map).
 	kho = _luu(frappe.get_doc(dict(doctype="Warehouse", warehouse_name="KT1255-" + frappe.generate_hash(length=9), company=ct,
 		account=frappe.db.get_value("Warehouse", kho_diem, "account")))).name
+	cty, ma, _kho, kh = _nen(cuoi_ky, ten)
+	la("cùng công ty", cty, ct)
 	so = _lap(kh, ma, sl)
 	if so:
 		_chot(so)
