@@ -14,8 +14,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1228
 - In cờ cắm bánh, xếp sẵn trang A4
-Sửa: Tờ in cờ bỏ mảng bóng vẽ sẵn, mỗi lá một màu, có nét đứt chỉ chỗ gấp. Đuôi cờ in dài thêm phần giấy để gấp, gấp xong vừa đúng cỡ đã chọn. | In cờ cắm bánh, xếp sẵn trang A4
-Việc Sales / Quầy: Cắt theo mép cờ, gấp nét gần chữ ra sau, nét kế bên gấp ngược lại. Thử một lá trước khi cắt cả tờ. | In cờ cắm bánh, xếp sẵn trang A4
+Sửa: Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không vẽ bóng hay nếp gấp sẵn. Hình trên màn giống hệt tờ in. | In cờ cắm bánh, xếp sẵn trang A4
+Việc Sales / Quầy: Cắt theo mép cờ rồi bẻ hai đầu ra sau. Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. | In cờ cắm bánh, xếp sẵn trang A4
 
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.

@@ -4350,7 +4350,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
 ## In cờ cắm bánh, xếp sẵn trang A4
-Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ, gấp cờ, bóng cờ
+Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ, gấp cờ, bẻ cờ, bóng cờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4364,14 +4364,14 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
 4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
 5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
-6. Gấp hai đầu theo nét đứt: nét gần chữ gấp ra sau, nét kế bên gấp ngược lại ra trước. Gấp xong hai nét đứt nằm sau thân cờ.
+6. Cắt xong bẻ hai đầu cờ ra sau. Tờ in chỉ có lá cờ một màu, không vẽ bóng hay dấu gấp.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
 | Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
 | Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn. Chỉ một lá thì bấm [[Sửa chữ, màu, cỡ]] rồi chọn cỡ |
-| Cờ trên giấy dài hơn cỡ đã chọn | Đúng rồi, phần dư để gấp. Gấp xong thì vừa cỡ đã chọn |
+| Bẻ hai đầu xong thấy cờ ngắn lại | Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. Cần cờ dài hơn thì chọn cỡ lớn hơn |
 | Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, cờ tự ra 18 cm |
 | Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
 

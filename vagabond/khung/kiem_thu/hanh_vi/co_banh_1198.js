@@ -64,8 +64,8 @@ function app(vai) {
   const t = a.in[0], trang = t.split('<svg class="t"').slice(1);
   assert.equal(trang.length, 1);
   assert(/@page\{size:A4 portrait;margin:0\}/.test(t) && /print-color-adjust:exact/.test(t), 'A4, giữ màu nền');
-  assert.equal((t.match(/fill="#7d1db5"/g) || []).length, 6, 'hai lá Obon cùng đổi màu tím, mỗi lá thân và hai đuôi');
-  assert.equal((t.match(/fill="#f2b01e"/g) || []).length, 3);
+  assert.equal((t.match(/fill="#7d1db5"/g) || []).length, 2, 'hai lá Obon cùng đổi màu tím, mỗi lá một mảnh liền');
+  assert.equal((t.match(/fill="#f2b01e"/g) || []).length, 1);
   assert(/MỪNG THỌ/.test(t) && /mừng tân gia/.test(t), 'viết hoa hết là mặc định, giữ nguyên chữ thì giữ');
   assert(t.indexOf('<b>') < 0 && t.indexOf('<B>') < 0, 'chữ của khách không thành thẻ HTML');
   assert(t.indexOf('🖤') > 0 && t.indexOf('❤') < 0, 'tim đen trên cờ vàng chữ đen');
@@ -79,43 +79,32 @@ function app(vai) {
   /* Bản đo: cờ nằm trọn trong A4, hai lá liền nhau không chồng lên nhau, chữ không tràn thân cờ. */
   const g = a.g;
   g.CO_CO.forEach(c => {
-    const k = g.coKhuon(c.r), so = 400, tren = [], duoi = [];
+    const k = g.coKhuon(c.r);
     assert(g.coXep(Array(4).fill(c.r)).trang.length === 1, c.k + ' một trang không đủ 4 lá');
-    for (let i = 0; i < so; i++) {
-      const X = -k.rong / 2 + (i + 0.5) * k.rong / so, ax = Math.abs(X);
-      let t1 = Infinity, d1 = -Infinity;
-      for (let j = 0; j <= 600; j++) {
-        const th = k.e * j / 600;
-        [[k.ro, 0, k.a], [k.ri, 0, k.a], [k.ro - k.s, k.a, k.e], [k.ri - k.s, k.a + k.g, k.e]].forEach(v => {
-          if (th < v[1] || th > v[2] || Math.abs(v[0] * Math.sin(th) - ax) > k.rong / so) return;
-          const y = -v[0] * Math.cos(th); t1 = Math.min(t1, y); d1 = Math.max(d1, y);
-        });
-      }
-      if (t1 < Infinity) { tren.push(t1); duoi.push(d1); assert(d1 - t1 < k.nhip - 0.5, c.k + ' chồng nhau ở x=' + X); }
-    }
+    assert(k.nhip - k.b >= 4, c.k + ' chữ nhỏ dưới cờ đè lên lá kế');
     ['A', 'Happy Birthday', 'Chúc mừng sinh nhật bé Bắp 5 tuổi', 'Rất dài '.repeat(30).trim(), 'dòng một\ndòng hai\ndòng ba'].forEach(s => {
       const v = g.coVua(g.coChu({ chu: s }, false), k, g.coDoRong), n = v.ds.length;
-      assert(n * 0.95 * v.c <= (k.ro - k.ri) * 0.85, 'cao quá thân cờ');
-      v.ds.forEach((d, i) => { const r = (k.ro + k.ri) / 2 + ((n - 1) / 2 - i) * 0.95 * v.c - 0.33 * v.c; assert(g.coDoRong(d) * v.c <= 2 * k.a * r - 0.069 * c.r + 0.01, 'dòng tràn: ' + d); });
+      assert(n * 0.95 * v.c <= k.b * 0.85, 'cao quá thân cờ');
+      v.ds.forEach(d => assert(g.coDoRong(d) * v.c <= 0.58 * c.r + 0.01, 'chữ lấn vào phần để bẻ: ' + d));
     });
   });
-  /* Hình phẳng để cắt và gấp: một màu, không bóng; nét gấp đủ bốn, gấp xong (đuôi xoay vào 2g) ra đúng bề ngang đã chọn. Hình xem trên màn vẫn là cờ đã gấp. */
+  /* Theo mẫu anh gửi: một mảnh liền, một màu, không bóng, không dấu gấp, hai đầu khoét đuôi én, rộng đúng cỡ đã chọn. Màn xem và tờ in cùng một hình. */
+  const diem = r => { const k = g.coKhuon(r), y = x => -Math.sqrt(k.ro * k.ro - x * x), t = [], d = []; for (let j = 0; j <= 120; j++) { const x = -r / 2 + r * j / 120; t.push([x, y(x)]); d.push([x, y(x) + k.b]); } return t.concat(d); };
   g.CO_CO.forEach(c => {
-    const nen = { nen: '#e60046', chu: '#ffffff' }, k = g.coKhuon(c.r), mau = x => [...new Set(x.match(/fill="#[0-9a-f]{6}"/g))].sort();
-    const in1 = g.coVe({ chu: 'Anna' }, c.r, nen, 'a', '', 1).g, xem = g.coVe({ chu: 'Anna' }, c.r, nen, 'b').g;
-    assert.deepEqual(thuong(mau(in1)), ['fill="#e60046"', 'fill="#ffffff"'], 'tờ in còn mảng bóng'); assert.equal(in1.split('data-conep').length - 1, 4);
-    assert(mau(xem).length === 4 && !/data-conep/.test(xem), 'hình xem là cờ đã gấp');
-    assert(Math.abs(2 * (k.ro - k.s) * Math.sin(k.e - 2 * k.g) - c.r) < 0.01, 'gấp xong không ra đúng cỡ ' + c.r);
-    assert(k.g * k.ri >= 3, 'dải gấp hẹp quá, khó gấp tay');
+    const nen = { nen: '#e60046', chu: '#ffffff' }, hinh = g.coVe({ chu: 'Anna' }, c.r, nen, 'a').g, vien = /data-cola="1" fill="#e60046" d="([^"]+)"/.exec(hinh)[1];
+    assert.deepEqual([...new Set(hinh.match(/fill="#[0-9a-f]{6}"/g))].sort(), ['fill="#e60046"', 'fill="#ffffff"'], 'còn mảng bóng'); assert(!/dasharray/.test(hinh), 'còn nét gấp');
+    assert.equal(hinh.split('data-cola').length - 1, 1); assert.equal((vien.match(/M/g) || []).length, 1, 'phải một mảnh liền'); assert.equal((vien.match(/L/g) || []).length, 3, 'khoét hai đầu');
+    const so = vien.replace(/A[\d.]+ [\d.]+ 0 0 [01] /g, 'L').match(/-?[\d.]+ -?[\d.]+/g).map(x => x.split(' ').map(Number)), xs = so.map(x => x[0]);
+    assert(Math.abs(Math.max(...xs) - Math.min(...xs) - c.r) < 0.02, 'không đúng cỡ ' + c.r);
+    assert(Math.abs(so[2][0] - 0.4 * c.r) < 0.02 && so[2][1] > so[1][1] && so[2][1] < so[3][1], 'chỗ khoét sai: ' + so[2]);
   });
   /* Xếp trang: mọi cách trộn cỡ đều đủ lá, trong lề, không lá nào đè lá nào (đo bằng các điểm trên viền hai lá). */
-  const vien = r => { const k = g.coKhuon(r), p = []; for (let j = 0; j <= 60; j++) [[k.ro, 0, k.a], [k.ri, 0, k.a + k.g], [k.ro - k.s, k.a, k.e], [k.ri - k.s, k.a + k.g, k.e]].forEach(v => { const th = v[1] + (v[2] - v[1]) * j / 60; [-1, 1].forEach(d => p.push([d * v[0] * Math.sin(th), -v[0] * Math.cos(th)])); }); return p; };
-  const trong = (r, x, y) => { const k = g.coKhuon(r), R = Math.hypot(x, y), th = Math.abs(Math.atan2(x, -y)); return th <= k.a ? R > k.ri + 0.01 && R < k.ro - 0.01 : th <= k.e && R > (th < k.a + k.g ? k.ri : k.ri - k.s) + 0.01 && R < k.ro - k.s - 0.01; };
+  const trong = (r, x, y) => { const k = g.coKhuon(r), t = Math.abs(x) < r / 2 ? y + Math.sqrt(k.ro * k.ro - x * x) : -1; return t > 0.01 && t < k.b - 0.01; };
   [Array(9).fill(152), Array(30).fill(98), [200, 98, 152, 98, 180, 130, 152, 98, 98, 98, 200], [98, 200], [180, 180, 180, 98], [130, 98, 98, 98, 130, 98]].forEach(rs => {
     const x = g.coXep(rs), co = [].concat(...x.trang);
     assert.deepEqual(thuong(co.map(p => p.i)).sort((m, n) => m - n), rs.map((_, i) => i), 'đủ lá, không trùng');
     x.trang.forEach(tr => tr.forEach(p => {
-      const v = vien(rs[p.i]);
+      const v = diem(rs[p.i]);
       v.forEach(q => assert(p.x + q[0] >= 5.9 && p.x + q[0] <= x.R - 5.9 && p.y + q[1] >= 5.9 && p.y + q[1] <= x.C - 5.9, 'ra ngoài lề: ' + rs));
       tr.forEach(o => { if (o !== p) v.forEach(q => assert(!trong(rs[o.i], p.x + q[0] - o.x, p.y + q[1] - o.y), 'hai lá đè nhau: ' + rs)); });
     }));
