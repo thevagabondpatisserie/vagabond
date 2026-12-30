@@ -103,6 +103,18 @@ def _hen(t, bp):
 		return "không còn ngày nào" in _loi(dx.de_xuat, str(t), "d-km", bp)
 
 
+@ca("v1234 (Codex 1265) đề xuất lại giữa tuần: đã làm ba ca đầu tuần thì thêm tối đa ba ca, người toàn thời gian còn một ngày nghỉ")
+def _giua_tuan():
+	hs, _nv, bp, _ho, cd, t, them, dong = _bo(1)
+	frappe.db.set_value(hs_m.DT, hs[0], "loai_nv", dx.TOAN_TG)
+	them(-7, 0, "sang-km", cc.DA_GUI)
+	for i in range(3):
+		them(i, 0, "sang-km", cc.DA_GUI)
+	with patch.object(cc, "_cd", lambda: cd), patch.object(tl, "_tai_khoan", lambda nvs: []), patch.object(tl, "_bao", lambda *a: None), patch.object(cc, "_hom_nay", lambda: t + NGAY * 2):
+		r = dx.de_xuat(str(t), "d-km", bp)
+	la("sáu ca, sáu ngày khác nhau", (r["da"], len({x.ngay for x in dong()}), len(dong())), (3, 6, 6))
+
+
 @ca("v1234 chỗ còn thiếu sau khi gửi: còn nháp thì chưa hiện, gửi hết mới hiện; Chọn người xếp vào là Đã gửi ngay, đủ rồi thì chặn, người nghỉ và người báo bận không hiện")
 def _con_thieu():
 	_hs, nv, bp, _ho, cd, t, them, _dong = _bo(3)
@@ -127,16 +139,24 @@ def _con_thieu():
 		dung("đủ rồi", "đủ người" in _loi(lt.xep_vao, bp, d, "sang-km", "d-km", nv[0]))
 
 
-@ca("v1234 bản vá: chỉ ca Nháp sinh lúc máy lặp cũ mới mang dấu máy đề xuất; ca xếp tay sau đó, ca đã gửi không đụng; chạy hai lần như một")
+@ca("v1234 bản vá: chỉ ca Nháp sinh lúc máy lặp cũ mới mang dấu máy đề xuất; ca xếp tay và ca vừa đổi ngay trong lúc máy lặp, ca đã gửi không đụng (Codex 1265); chạy hai lần như một")
 def _ban_va():
 	_hs, _nv, bp, _ho, _cd1, t, them, _dong = _bo(2)
-	may, gui, tay = them(0, 0, "sang-km", cc.NHAP), them(1, 0, "sang-km", cc.DA_GUI), them(2, 1, "sang-km", cc.NHAP)
+	may, gui, tay, sua = them(0, 0, "sang-km", cc.NHAP), them(1, 0, "sang-km", cc.DA_GUI), them(2, 1, "sang-km", cc.NHAP), them(3, 1, "sang-km", cc.NHAP)
 	luc = frappe.utils.now_datetime().replace(microsecond=0)
-	so = frappe.get_doc({"doctype": "Vagabond Tuan Lich", "khoa": "%s|%s" % (t, bp), "bo_phan": bp, "tuan": t, "lap_luc": luc})
+	so = frappe.get_doc({"doctype": "Vagabond Tuan Lich", "khoa": "%s|%s" % (t, bp), "bo_phan": bp, "tuan": t, "lap_luc": luc, "lap_so": 2})
 	so.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("Vagabond Tuan Lich", so.name))
-	frappe.db.sql("update `tabVagabond Lich Ca` set creation=%s where name in (%s, %s)", (luc, may, gui))
-	frappe.db.sql("update `tabVagabond Lich Ca` set creation=%s where name=%s", (luc + datetime.timedelta(hours=1), tay))
+
+	def dat(ten, chu, sinh, sua_luc):
+		frappe.db.sql("update `tabVagabond Lich Ca` set owner=%s, creation=%s, modified=%s where name=%s", (chu, sinh, sua_luc, ten))
+	phut = datetime.timedelta(minutes=1)
+	dat(may, "Administrator", luc, luc)
+	dat(gui, "Administrator", luc, luc)
+	dat(tay, "ql-1234@example.com", luc + phut, luc + phut)
+	dat(sua, "Administrator", luc, luc + phut)
 	la("đúng một ca", va.execute([so.name]), 1)
-	la("dấu", [frappe.db.get_value(cc.DT_LICH, x, "de_xuat") for x in (may, gui, tay)], [1, 0, 0])
+	la("dấu", [frappe.db.get_value(cc.DT_LICH, x, "de_xuat") for x in (may, gui, tay, sua)], [1, 0, 0, 0])
 	la("chạy lại", (va.execute([so.name]), va.execute([])), (1, 0))
+	frappe.db.set_value("Vagabond Tuan Lich", so.name, "lap_so", 0)
+	la("nhiều hơn số sổ ghi thì để nguyên", va.execute([so.name]), 0)

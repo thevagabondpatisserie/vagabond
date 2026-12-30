@@ -63,6 +63,15 @@ def kiem_ban(moi, cu, tuan, da_gui, dang_ky):
 	return "", sorted(moi)
 
 
+def con_xep(tg, co, tu, den, muc):
+	"""THUẦN: số ca còn xếp thêm được cho một người. co: các ca đã có trong tuần, KỂ CẢ ca đã làm trước ngày tu.
+	Người toàn thời gian tối đa sáu ca cả tuần (giữ một ngày nghỉ) và không nhiều hơn số ngày còn lại chưa có ca."""
+	if not tg:
+		return max(0, muc - len(co))
+	sau = {str(cc.ngay(r["ngay"])) for r in co if cc.ngay(r["ngay"]) >= tu}
+	return max(0, min(SO_NGAY_LAM - len(co), (den - tu).days + 1 - len(sau)))
+
+
 def _khung(r):
 	return cc.khung_ca(r["ngay"], r["gio_vao"], r["gio_ra"])
 
@@ -327,10 +336,8 @@ def _nguoi(cd, bo_phan, diem, tuan, cho, tu):
 		for r in truoc:
 			theo[cc.dau_tuan(r.ngay)] = theo.get(cc.dau_tuan(r.ngay), 0) + 1
 		quen = {r.ca for r in truoc}
-		# Ngày đã qua trong tuần đang chạy không còn xếp được, nên không bắt đủ sáu ca trong mấy ngày còn lại.
-		muc = min(SO_NGAY_LAM, (den - tu).days + 1 if tu > tuan else SO_NGAY_LAM) if tg else max(theo.values())
 		nhan = set() if not tg and ma not in bao else {i for i, x in enumerate(cho) if (tg or x["ca"] in quen) and not tl.ly_do_khong_nhan(x, lich[ma], nghi.get(ma))}
-		ra.append({"ma": ma, "tg": tg, "toi_da": max(0, muc - len([r for r in co if cc.ngay(r["ngay"]) >= tu or not tg])), "nhan": nhan, "co": lich[ma], "nghi": set(map(str, nghi.get(ma) or [])),
+		ra.append({"ma": ma, "tg": tg, "toi_da": con_xep(tg, co, tu, den, max(theo.values())), "nhan": nhan, "co": lich[ma], "nghi": set(map(str, nghi.get(ma) or [])),
 			"chua_bao": not tg and ma not in bao, "cuoi_tuan": sum(1 for r in truoc if cc.ngay(r.ngay).weekday() >= 5)})
 	return ra, nv, chua, la
 

@@ -86,6 +86,20 @@ def _ban_tg():
 	la("đủ người rồi", dx.giai([_ng("E1", cho)], cho, 48), [])
 
 
+@ca("v1234 (Codex 1265) đề xuất giữa tuần: ca đã làm đầu tuần vẫn tính vào sáu ca, toàn thời gian luôn còn một ngày nghỉ; không đòi nhiều hơn số ngày còn lại; bán thời gian theo mức quen làm")
+def _giua_tuan():
+	den = T + datetime.timedelta(days=6)
+
+	def con(so_co, tu, tg=1, muc=3):
+		return dx.con_xep(tg, [{"ngay": T + datetime.timedelta(days=i)} for i in so_co], T + datetime.timedelta(days=tu), den, muc)
+	la("làm Hai tới Tư, xếp từ Thứ Năm", con((0, 1, 2), 3), 3)
+	la("cả tuần trống", con((), 0), 6)
+	la("đầu tuần chưa làm, còn ba ngày", con((), 4), 3)
+	la("đã có ca trong các ngày còn lại", con((0, 4, 5), 4), 1)
+	la("đủ sáu", con(range(6), 6), 0)
+	la("bán thời gian", (con((0, 1), 3, 0), con((0, 1, 2, 3), 4, 0)), (1, 0))
+
+
 @ca("v1234 báo bận: hạn hết Thứ Sáu tuần trước, qua năm mới vẫn đúng; ngày ngoài tuần, ngày đã có ca, đang đăng ký ca thì nói cách gỡ; báo rỗng là làm được cả tuần")
 def _bao():
 	la("hạn", [str(dx.han_ban(d)) for d in (T, T + datetime.timedelta(days=6), datetime.date(2027, 1, 4))], ["2026-12-25", "2026-12-25", "2027-01-01"])
