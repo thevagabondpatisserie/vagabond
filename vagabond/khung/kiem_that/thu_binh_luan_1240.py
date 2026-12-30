@@ -76,7 +76,7 @@ class Trang:
 			yield self
 
 	def doc(self, dem=None):
-		return B._quet_kenh("fb", dem or {}, True, now_datetime())
+		return B._quet_kenh("fb", dem or {}, True, now_datetime(), [d.name for d in self.dong().values()])
 
 	def dong(self):
 		ds = frappe.get_all(B.DT, filters={"ma_bai": self.bai}, fields=B.COT + ["da_bao"], limit_page_length=0)
@@ -209,6 +209,20 @@ def _():
 		la("lượt sau không gửi lại", (B._tu_gui(nay, chi), len(t.gui)), (0, 1))
 		la("một chuông gom hai bình luận", (B._bao(nay, chi), len(chuong), B._bao(nay, chi)), (2, 1, 0))
 		dung("chê đứng đầu, mở đúng chỗ", chuong[0][1] == "1 bình luận chê" and chuong[0][3] == "/bep/chat-tu-van-khach?mo=binh-luan")
+
+
+@ca("1240 tự gửi (Codex PR 1276): bình luận quá 3 ngày còn tồn không chiếm hết lượt của bình luận mới")
+def _():
+	with Trang().noi() as t:
+		for i in range(B.GUI_MOI_LUOT + 1):
+			t.them("Bánh xinh %d" % i, -5000 + i, "Khách %d" % i)
+		moi = t.them("Bánh xinh quá", -30, "Khách Mới")
+		t.doc()
+		B._ghi_o(B.O_MUC, {"fb": {"muc": T.GUI, "tu": _gio(-9000), "boi": "GĐ Giả", "luc": _gio(-9000)}})
+		chi = [x.name for x in t.dong().values()]
+		for ten in chi:
+			frappe.db.set_value(B.DT, ten, {"nhap": "The Vagabond cảm ơn Quý khách.", "nhap_boi": T.MAY}, update_modified=False)
+		la("gửi đúng câu mới", (B._tu_gui(now_datetime(), chi), [x[0] for x in t.gui]), (1, [moi + "/comments"]))
 
 
 @ca("1240 màn: đếm, lọc, tìm đúng bản ghi của ca; vai bếp không vào; chỉ giám đốc đổi mức và ghi tên")

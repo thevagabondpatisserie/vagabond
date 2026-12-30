@@ -39,7 +39,10 @@ _HUA = re.compile(r"hoàn tiền|đền bù|bồi thường|miễn phí|giảm g
 	r"|còn (?:bánh|hàng|đủ|nhiều|\d)|hết hàng|đã hết|sắp hết|hôm nay|ngày mai|tối nay|sáng mai|chiều nay|refund|free of charge|for free|discount|guarantee|in stock|sold out|today|tomorrow", re.I)
 CHU_SUONG_SA = re.compile(r"\b(?:nha|nhé|nhá|shop|tiệm em|bên em|bên mình|mình|ạ)\b", re.I)
 _TIEN = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(k|nghìn|ngàn|tr|triệu|đ|₫|vnd|đồng)?(?![\w.,]*\d)", re.I)
-_SO = re.compile(r"(?<!\w)(\d+(?:[.,:/]\d+)*|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|two|three|four|five|six|seven|eight|nine|ten|twelve|dozen)\s*([^\W\d_]*)", re.I)
+# Số viết bằng chữ số hay bằng chữ, kể cả đơn vị tiền ("một triệu"). Chữ sau chỉ nhìn, không nuốt: "hai ba bánh" ra đủ hai cặp.
+_SO = re.compile(r"(?<!\w)(\d+(?:[.,:/]\d+)*|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|bẩy|tám|chín|mười|mươi|chục|trăm|nghìn|ngàn|vạn|triệu|tỷ|tỉ|rưỡi|nửa|tá|cặp|đôi|vài|mấy"
+	r"|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|half|couple|several)(?![^\W\d_])(?=[\s-]*([^\W\d_]*))", re.I)
+_CHUC = re.compile(r"\bchúc quý khách (?:có )?(?:một|những) (?:ngày|buổi|tuần|mùa|năm)\b|\b(?:have|wish you) a \w+ (?:day|week|year)\b", re.I)
 _DUOI = ".,;:!?"
 
 
@@ -193,7 +196,9 @@ def _bo_tien(s):
 
 def _cap_so(s):
 	"""{(số, chữ đứng ngay sau)}: "9 bánh", "7 ngày", "hai tầng". Số đúng mà đi với chữ khác là điều khác."""
-	return {(a, b) for a, b in _SO.findall(chuan(_bo_tien(s)).lower()) if not (a == "năm" and (b in ("mới", "nay", "nào", "sau") or not b))}
+	s = _CHUC.sub(" ", chuan(_bo_tien(s)).lower())
+	ra = {(c, "") for c in s if unicodedata.category(c) in ("No", "Nl")}  # ½, ①, Ⅸ
+	return ra | {(a, b) for a, b in _SO.findall(s) if not (a == "năm" and (b in ("mới", "nay", "nào", "sau") or not b))}
 
 
 def mon_trong(chu, ten):
@@ -280,12 +285,16 @@ def vi_sao_giu(chu, tu_lieu, loi_khach="", mon=(), bai="", mien=("thevagabondpat
 	return "" if len(chu) <= 480 else "Câu dài"
 
 
+def moc_tu_gui(cd, bay_gio):
+	"""Bình luận viết từ lúc nào thì được tự gửi: từ lúc giám đốc bật, và không quá 3 ngày. Câu lấy từ bảng cũng lọc
+	đúng mốc này, để bình luận quá hạn không chiếm hết lượt của bình luận mới."""
+	return max(str(cd["tu"]), str(datetime.strptime(str(bay_gio)[:19], "%Y-%m-%d %H:%M:%S") - timedelta(days=NGAY_SOAN)))
+
+
 def can_tu_gui(d, cd, bay_gio):
 	"""Máy có được tự gửi câu soạn sẵn không? cd: mức của kênh này {muc, tu}. Người đã đụng vào câu thì không."""
 	cd = cd or {}
-	luc = str(d.get("luc") or "")
-	han = str(datetime.strptime(str(bay_gio)[:19], "%Y-%m-%d %H:%M:%S") - timedelta(days=NGAY_SOAN))
-	return bool(cd.get("muc") == GUI and cd.get("tu") and luc >= str(cd["tu"]) and luc >= han and d.get("trang_thai") == CHUA and d.get("nhap_boi") == MAY
+	return bool(cd.get("muc") == GUI and cd.get("tu") and str(d.get("luc") or "") >= moc_tu_gui(cd, bay_gio) and d.get("trang_thai") == CHUA and d.get("nhap_boi") == MAY
 		and str(d.get("nhap") or "").strip() and not loi_cau(d["nhap"], d["kenh"]))
 
 

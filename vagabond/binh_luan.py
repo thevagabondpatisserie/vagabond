@@ -163,7 +163,7 @@ def _ghi_bai(kenh, bai, ds, luc_doc):
 	return n
 
 
-def _quet_kenh(kenh, dem, du, bay_gio):
+def _quet_kenh(kenh, dem, du, bay_gio, chi=None):
 	"""Một kênh. dem: {mã bài: số bình luận lần đọc trước}. Trả ({mã bài: số}, câu báo). Lỗi thì ném LoiDang."""
 	tk = M.nguon(kenh)
 	if not tk:
@@ -171,7 +171,7 @@ def _quet_kenh(kenh, dem, du, bay_gio):
 	from vagabond import mxh
 
 	hong = ""
-	dang = set(frappe.get_all(DT, filters={"kenh": kenh, "trang_thai": T.DANG}, pluck="ma_bai", limit_page_length=0))
+	dang = set(frappe.get_all(DT, filters=dict(_loc_ca(chi), kenh=kenh, trang_thai=T.DANG), pluck="ma_bai", limit_page_length=0))
 	moi, gan = {}, str(add_to_date(bay_gio, days=-NGAY_TH))[:19]
 	for b in _bai(kenh, tk, bay_gio):
 		can = du or b["ma"] in dang or (b["luc"] >= gan if b["so"] is None else dem.get(b["ma"]) != b["so"])
@@ -333,7 +333,7 @@ def _tu_gui(bay_gio, chi=None):
 		cd = muc_kenh(k)
 		if cd["muc"] != T.GUI:
 			continue
-		for d in frappe.get_all(DT, filters=dict(_loc_ca(chi), kenh=k, trang_thai=T.CHUA, nhap_boi=T.MAY, luc=[">=", cd["tu"]]), fields=COT, order_by="luc asc", limit_page_length=GUI_MOI_LUOT):
+		for d in frappe.get_all(DT, filters=dict(_loc_ca(chi), kenh=k, trang_thai=T.CHUA, nhap_boi=T.MAY, luc=[">=", T.moc_tu_gui(cd, bay_gio)]), fields=COT, order_by="luc asc", limit_page_length=GUI_MOI_LUOT):
 			if not T.can_tu_gui(d, cd, bay_gio):
 				continue
 			frappe.db.commit()

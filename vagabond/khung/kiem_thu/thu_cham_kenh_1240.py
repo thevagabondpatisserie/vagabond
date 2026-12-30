@@ -124,12 +124,13 @@ def _giu_dung_mon():
 	g = lambda chu, loi="Hộp Mẫu và Bánh Khác giá bao nhiêu?", bai="": T.vi_sao_giu(chu, tl, loi, mon, bai)
 	for chu in ("Hộp Mẫu có giá 820.000 đ.", "Hộp Mẫu có giá 820.000 đ. Bánh Khác có giá 95.000 đ.", "Hộp Mẫu gồm 9 bánh.", "Hộp Mẫu ngon nhất trong 7 ngày.", "The Vagabond mở cửa 8:00 tới 22:00.",
 			"Bánh Cỡ có giá từ 500.000 đ.", "Bánh Cỡ 20cm có giá 700.000 đ.", "Hộp Mẫu gồm 9 bánh. Kính mời Quý khách đặt tại https://thevagabondpatisserie.com/in-season/hop-mau.",
-			"Cảm ơn Quý khách. The Vagabond chúc Quý khách năm mới an lành."):
+			"Cảm ơn Quý khách. The Vagabond chúc Quý khách năm mới an lành.", "Kính chúc Quý khách một ngày an lành."):
 		la("đủ chắc: " + chu[:60], g(chu), "")
 	la("số khách tự nói", bool(g("Hộp gồm 37 bánh.", "Hộp có 37 bánh không?")) and bool(g("Hộp Mẫu gồm 37 bánh.", "Hộp Mẫu có 37 bánh không?")), True)
 	la("giá khách tự nói", bool(g("Hộp Mẫu có giá 600.000 đ.", "Hộp Mẫu 600.000 đ phải không?")), True)
 	for chu in ("Hộp Mẫu có giá 95.000 đ.", "Hộp Mẫu và Bánh Khác có giá 820.000 đ và 95.000 đ.", "Hộp Mẫu và Bánh Khác có giá 820.000 đ.", "Hộp có giá 820.000 đ.", "Bánh Cỡ có giá 700.000 đ.", "Bánh Cỡ có giá 500.000 đ.", "Hộp Mẫu gồm 4 bánh.", "Hộp gồm 4 bánh.",
-			"Hộp Mẫu gồm bốn bánh.", "Bánh Khác ngon nhất trong 7 ngày.", "Hộp Mẫu gồm 7 bánh.", "Mời Quý khách đặt Hộp Mẫu tại https://thevagabondpatisserie.com/banh/khac."):
+			"Hộp Mẫu gồm bốn bánh.", "Hộp Mẫu gồm một bánh.", "Hộp Mẫu có giá một triệu đồng.", "Hộp Mẫu có giá tám trăm nghìn đồng.", "Hộp Mẫu giá 1,2 triệu.", "Hộp Mẫu gồm nửa tá bánh.", "Hộp Mẫu gồm vài bánh.", "Hộp Mẫu gồm trăm bánh.", "Hộp Mẫu gồm nửa ổ.",
+			"Hộp Mẫu gồm hai ba bánh.", "Hộp Mẫu has eleven cakes.", "Hộp Mẫu gồm ① bánh.", "Hộp Mẫu có giá 30 USD.", "Bánh Khác ngon nhất trong 7 ngày.", "Hộp Mẫu gồm 7 bánh.", "Mời Quý khách đặt Hộp Mẫu tại https://thevagabondpatisserie.com/banh/khac."):
 		dung("chờ người: " + chu, bool(g(chu)))
 	la("số trong bài đăng chỉ nói một món thì dùng được", g("Hộp Mẫu có 3 vị.", bai="Hộp Mẫu năm nay có 3 vị."), "")
 	dung("bài đăng nói hai món thì chờ người", bool(g("Hộp Mẫu có 3 vị.", bai="Bánh Khác có 3 vị, tặng cùng Hộp Mẫu.")))
@@ -144,6 +145,7 @@ def _can():
 	la("mức khác", [T.can_tu_gui(d(), c, NAY) for c in ({}, None, {"muc": T.SOAN, "tu": cd["tu"]}, {"muc": T.TAT}, {"muc": T.GUI, "tu": ""})], [False] * 5)
 	la("không đủ", [T.can_tu_gui(d(**k), cd, NAY) for k in ({"luc": "2026-12-28 07:59:59"}, {"trang_thai": T.DANG}, {"trang_thai": T.XONG}, {"nhap_boi": T.MAY_NGUOI}, {"nhap_boi": T.BAM},
 		{"nhap_boi": "Nhân Viên Mẫu"}, {"nhap": " "}, {"kenh": "th", "nhap": "x" * 481})], [False] * 8)
+	la("mốc lấy từ bảng", [T.moc_tu_gui({"tu": x}, NAY) for x in ("2026-12-01 00:00:00", "2026-12-29 08:00:00")], ["2026-12-27 09:00:00", "2026-12-29 08:00:00"])
 	dung("quá 3 ngày", not T.can_tu_gui(d(luc="2026-12-28 08:30:00"), cd, NAY + datetime.timedelta(days=1, hours=1)))
 	m = T.doi_muc({}, T.GUI, "2026-12-30 09:00:00", "GĐ Mẫu")
 	la("bấm lại không dời mốc; tắt rồi bật thì mốc mới", (T.doi_muc(m, T.GUI, "2026-12-30 10:00:00", "A")["tu"], T.doi_muc(T.doi_muc(m, T.TAT, "2026-12-30 10:00:00", "A"), T.GUI, "2026-12-30 11:00:00", "A")["tu"]),
