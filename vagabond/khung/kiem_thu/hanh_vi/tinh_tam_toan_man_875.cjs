@@ -167,7 +167,8 @@ test('Biên độ mõ 0,8, hạt 0,28, chuông 0,2',()=>{
 const TM = require('../../../public/js/tinh_tam_toan_man.js');
 test('Bộ tiếng: đủ tệp MP3, mọi lần chạm trỏ đúng một đoạn có trong tệp, đoạn không đè nhau', () => {
   const path = require('node:path'), goc = path.resolve(__dirname, '..', '..', '..', 'public', 'am_thanh', 'go_mo');
-  assert.deepEqual(Object.keys(TM.BO_TIENG), ['go', 'techno', 'nhip', 'lofi', 'handpan', 'mua', 'lo_suoi']);
+  assert.deepEqual(Object.keys(TM.BO_TIENG), ['go', 'techno', 'nhip', 'lofi', 'handpan', 'satie']);
+  assert.match(TM.GHI_CONG, /Erik Satie.*Kevin MacLeod.*CC BY 3\.0.*đã cắt ngắn/, 'nhạc CC BY phải ghi công');
   const canCo = [];
   for (const [k, b] of Object.entries(TM.BO_TIENG)) {
     assert.ok(b.ten && b.goi, k); if (k === 'go') continue;
@@ -222,19 +223,20 @@ async function kiemBang() {
   const che = man.children[0], bang = che.children[0], cau = () => bang.children[1].textContent, nut = k => loc(bang, c => c.dataset.tieng === k)[0];
   const xong = ten => cho.filter(c => new RegExp('/' + ten + '(-nen)?\\.mp3').test(c.u)).forEach(c => c.xong());
   assert.equal(hang.children[1].textContent, 'Đổi tiếng'); assert.equal(t.dangDung(), 'go'); assert.equal(cho.length, 0, 'mõ gỗ không tải gì'); assert.ok(!('vgb_tieng_mo' in kho));
-  // Chọn lofi rồi đổi ý sang mưa trước khi lofi về: lofi về sau không được giành chỗ.
-  nut('lofi').onclick(); assert.match(cau(), /Đang tải tiếng Lofi/); nut('mua').onclick(); xong('mua'); await nghi(); xong('lofi'); await nghi();
-  assert.equal(t.dangDung(), 'mua'); assert.equal(kho.vgb_tieng_mo, 'mua');
-  const nen = () => phat.filter(n => n.loop && !n.dung); assert.equal(nen().length, 1, 'đúng một nhạc nền'); assert.match(nen()[0].buffer.ten, /mua-nen/);
-  assert.ok(Math.abs(nen()[0].loopEnd - nen()[0].loopStart - 12) < 1e-9);
+  assert.ok(loc(bang, c => c.textContent === TM.GHI_CONG).length === 1, 'dòng ghi công nằm trong bảng');
+  // Chọn lofi rồi đổi ý sang piano trước khi lofi về: lofi về sau không được giành chỗ.
+  nut('lofi').onclick(); assert.match(cau(), /Đang tải tiếng Lofi/); nut('satie').onclick(); xong('satie'); await nghi(); xong('lofi'); await nghi();
+  assert.equal(t.dangDung(), 'satie'); assert.equal(kho.vgb_tieng_mo, 'satie');
+  const nen = () => phat.filter(n => n.loop && !n.dung); assert.equal(nen().length, 1, 'đúng một nhạc nền'); assert.match(nen()[0].buffer.ten, /satie-nen/);
+  assert.ok(Math.abs(nen()[0].loopEnd - nen()[0].loopStart - 63.091043) < 1e-9);
   // Tải hỏng: giữ tiếng đang có, nói rõ, bấm lại thì tải lại được.
   nut('nhip').onclick(); cho.filter(c => /nhip/.test(c.u)).forEach(c => c.hong()); await nghi();
-  assert.match(cau(), /Chưa tải được tiếng Techno nhịp nền/); assert.equal(t.dangDung(), 'mua'); assert.equal(kho.vgb_tieng_mo, 'mua'); assert.equal(nen().length, 1);
+  assert.match(cau(), /Chưa tải được tiếng Techno nhịp nền/); assert.equal(t.dangDung(), 'satie'); assert.equal(kho.vgb_tieng_mo, 'satie'); assert.equal(nen().length, 1);
   cho.length = 0; nut('nhip').onclick(); xong('nhip'); await nghi(); assert.equal(t.dangDung(), 'nhip'); assert.equal(nen().length, 1); assert.match(nen()[0].buffer.ten, /nhip-nen/);
   // Codex #1274: chọn tiếng rồi rời app trước khi tải xong thì không được tự kêu; quay lại chạm mới có nhạc nền.
-  nut('go').onclick(); await nghi(); phat.length = 0; the.document.hidden = true; nut('lo_suoi').onclick(); xong('lo_suoi'); await nghi();
-  assert.equal(t.dangDung(), 'lo_suoi'); assert.equal(kho.vgb_tieng_mo, 'lo_suoi'); assert.equal(phat.length, 0, 'app đang ẩn thì im lặng');
-  the.document.hidden = false; V.play('mo'); assert.equal(nen().length, 1); assert.match(nen()[0].buffer.ten, /lo_suoi-nen/);
+  nut('go').onclick(); await nghi(); phat.length = 0; the.document.hidden = true; nut('lofi').onclick(); xong('lofi'); await nghi();
+  assert.equal(t.dangDung(), 'lofi'); assert.equal(kho.vgb_tieng_mo, 'lofi'); assert.equal(phat.length, 0, 'app đang ẩn thì im lặng');
+  the.document.hidden = false; V.play('mo'); assert.equal(nen().length, 1); assert.match(nen()[0].buffer.ten, /lofi-nen/);
   // Về mõ gỗ: nhạc nền tắt. Đóng màn khi đang tải: tiếng về muộn không được kêu.
   nut('go').onclick(); await nghi(); assert.equal(nen().length, 0); assert.equal(kho.vgb_tieng_mo, 'go');
   nut('handpan').onclick(); t.go(); xong('handpan'); await nghi(); assert.equal(kho.vgb_tieng_mo, 'go'); assert.equal(nen().length, 0); assert.equal(man.children.length, 0); assert.equal(hang.children.length, 2);

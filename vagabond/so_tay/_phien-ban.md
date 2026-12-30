@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1243
 - Góc tĩnh: đổi tiếng gõ mõ
-Mới: Màn Gõ mõ có nút Đổi tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Mưa rơi, Lò sưởi. Điện thoại nhớ tiếng đã chọn. | Góc tĩnh: đổi tiếng gõ mõ
+Mới: Màn Gõ mõ có nút Đổi tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Piano Satie. Điện thoại nhớ tiếng đã chọn. | Góc tĩnh: đổi tiếng gõ mõ
 
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.

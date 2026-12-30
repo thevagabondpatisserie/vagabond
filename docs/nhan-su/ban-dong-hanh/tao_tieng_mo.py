@@ -2,15 +2,18 @@
 
     python3 docs/nhan-su/ban-dong-hanh/tao_tieng_mo.py vagabond/public/am_thanh/go_mo
 
-Mọi tiếng tổng hợp bằng toán, không dùng bản thu hay nhạc có sẵn. Cần numpy và ffmpeg.
+Techno, Lofi, Handpan tổng hợp bằng toán. Piano Satie là nhạc có sẵn giấy phép CC BY 3.0, xem README.md.
+Cần numpy, ffmpeg và mạng.
 Mỗi bộ có <bộ>.mp3 (các tiếng chạm nối nhau) và có thể có <bộ>-nen.mp3 (nhạc nền lặp).
 In ra vị trí từng tiếng để chép vào BO_TIENG trong tinh_tam_toan_man.js.
 App tự dò chỗ bắt đầu có tiếng nên phần đệm của MP3 không làm trễ tiếng hay lệch nhịp.
 """
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import urllib.request
 import wave
 
 import numpy as np
@@ -124,48 +127,16 @@ def handpan():
     t=[don((0,pan(m),.55,.35),(0,mo(),.12),tre=.42,fb=.4,d=2.8) for m in(62,69,65,72,57,67,74,64)]
     t+=[don((0,pan(50),.5,.3),(0,chuong(hz(81)/888.9),.1),tre=.42,fb=.4,d=4.)]
     bo('handpan',t,to=.7)
-def tron(n,lo,hi,doc=0.):  # tiếng ồn khép vòng, nối đầu đuôi không hở; doc: độ dốc giảm theo tần số
-    f=np.fft.rfftfreq(n,1/SR);g=1/(1+(f/hi)**4)*(1-1/(1+(f/lo)**4))/np.maximum(f,20)**doc
-    return chuan(np.fft.irfft(np.fft.rfft(R.normal(size=n))*g,n))
-def cham_nhe(cao,hi):  # mõ bọc vải: trầm, cụt, không ngân
-    t=T(.5);f=640*cao
-    x=np.sin(2*np.pi*f*t)*np.exp(-t/.02)+.35*np.sin(2*np.pi*f*.5*t)*np.exp(-t/.05)
-    return chuan(duoi(loc(x*(1-np.exp(-t/.0012)),0,hi)))
-def lach(d,lo,hi):  # một tiếng lách tách không cao độ
-    t=T(max(.012,d*7));return chuan(duoi(loc(R.normal(size=len(t)),lo,hi)*np.exp(-t/d)))
-def mua():
-    """Mưa ngoài hiên: tiếng ồn tự nhiên và hạt mưa không cao độ. Chạm thứ 5 là một cơn mưa lướt qua, 20 chạm mới có một tiếng sấm xa. Không giọt "tõm", không vang, không chuông
-    (bản đầu bị anh Việt chê giống phim Tây Du Ký, 30/12/2026)."""
-    L=12.;n=int(L*SR);t=np.arange(n)/SR;s=Ban(L)
-    for _ in range(1500):s.dat(R.random()*L,lach(R.uniform(.0012,.004),R.uniform(900,2500),R.uniform(4000,9000)),.02+.10*R.random()**4)
-    for _ in range(90):s.dat(R.random()*L,lach(R.uniform(.006,.014),180,R.uniform(500,1100)),.05+.09*R.random()**2)  # mưa gõ mái hiên
-    con=1+.16*np.sin(2*np.pi*t/L)+.09*np.sin(2*np.pi*3*t/L+1)
-    x=vong(s,L)+(tron(n,250,7500,.45)*.34+tron(n,70,300)*.07)*con
-    k=4.5;tt=T(k);sam=loc(R.normal(size=len(tt)),35,150)*(1-np.exp(-tt/.35))*np.exp(-tt/1.1)
-    sam=chuan(sam*(1+.6*np.sin(2*np.pi*1.7*tt+.5)*np.exp(-tt/1.5)));sam=chuan(np.tanh(2.2*sam))  # sấm xa
-    tieng=[don((0,cham_nhe(c,1800),.62),d=.5) for c in(.8,.72,.86,.76)]
-    tg=T(1.6);con_mua=sum(don((float(R.uniform(.1,1.3)),lach(R.uniform(.0012,.004),R.uniform(900,2500),7000),.12),d=1.6) for _ in range(60))
-    tieng+=[duoi(chuan(loc(R.normal(size=len(tg)),400,5000))*np.sin(np.pi*tg/1.6)**2*.3+con_mua,.1),duoi(.42*sam,1.2)]
-    bo('mua',tieng,x,.6)
-def lo_suoi():
-    """Lò sưởi: hơi lửa trầm phập phồng, củi nổ tí tách từng chùm. Chạm thứ 5 thì củi sụp, tàn lửa bung."""
-    L=14.;n=int(L*SR);s=Ban(L)
-    def no(to):  # một tiếng nổ củi: nhát sắc rồi thân gỗ rất ngắn
-        a=lach(R.uniform(.0008,.003),R.uniform(1200,2600),R.uniform(5000,11000));b=lach(R.uniform(.004,.009),300,R.uniform(900,1800))
-        x=np.zeros(max(len(a),len(b)));x[:len(a)]+=a;x[:len(b)]+=.55*b*(to>.25);return to*x
-    luc=0.
-    while luc<L:
-        for _ in range(int(R.integers(1,9))):s.dat((luc+R.exponential(.09))%L,no(.05+.5*R.random()**3.2),.8)
-        luc+=R.exponential(.42)
-    for _ in range(260):s.dat(R.random()*L,no(.02+.05*R.random()),1)
-    pp=np.clip(1+.5*tron(n,.2,5),.4,1.7)
-    x=vong(s,L)+tron(n,45,420,.5)*.26*pp+tron(n,500,3500,.5)*.035*pp
-    def chum(so,rong,to):
-        l=[(0,no(to),1)]+[(float(R.exponential(rong)),no(to*R.uniform(.2,.8)),1) for _ in range(so)];return l
-    tieng=[don((0,cham_nhe(c,2200),.62),*chum(5,.05,.4),d=.7) for c in(.62,.7,.58,.66)]
-    tt=T(1.8);phung=chuan(loc(R.normal(size=len(tt)),60,700)*(1-np.exp(-tt/.12))*np.exp(-tt/.4))
-    tieng+=[don((0,phung,.45),(0,cham_nhe(.4,900),.5),*chum(34,.35,.6),d=2.6)]
-    bo('lo_suoi',tieng,x,.8)
+def satie():
+    """Gymnopédie số 1 của Erik Satie, bản Kevin MacLeod. Cắt một vòng chỗ hai đầu giống nhau nhất, mõ gỗ khẽ đặt lên trên."""
+    tep='/tmp/satie-50943.mp3'
+    if not os.path.exists(tep):urllib.request.urlretrieve('https://huggingface.co/datasets/Lucasgitguy-co/FMA-CC-BY-Text-to-Music/resolve/main/audio/50943.mp3',tep)
+    with open(tep,'rb') as f:assert hashlib.sha256(f.read()).hexdigest()=='205774774f70c12f431059408a63e0590d05a49aa39fd91661041f75b3b2555d','tệp nhạc đã đổi, kiểm lại giấy phép'
+    x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',tep,'-ac','1','-ar',str(SR),'-f','f32le','-'],check=True,stdout=subprocess.PIPE).stdout,'<f4').astype(float)
+    a,L=1591296,2782315;k=int(.35*SR);w=np.linspace(0,np.pi/2,k)
+    y=x[a:a+L].copy();y[:k]=y[:k]*np.sin(w)+x[a+L:a+L+k]*np.cos(w)
+    y=y*.085/np.sqrt(np.mean(y**2));y=.9*np.tanh(y/.9)
+    bo('satie',[mo()*.3,duoi(chuong(),2.)*.06],y,.4)
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
-    for f in(techno,nhip,lofi,handpan,mua,lo_suoi):f()
+    for f in(techno,nhip,lofi,handpan,satie):f()
