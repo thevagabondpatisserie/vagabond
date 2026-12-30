@@ -325,6 +325,30 @@ Mã bao bì ghi sẵn là phần nào của bộ, ai giữ, nhà cung cấp đó
 - Lần sau đặt cùng nhà cung cấp, cùng phần của bộ, hệ thống điền lại câu đã sửa, kể cả khi mã mùa mới khác mã cũ.
 - Khối Đặt theo bộ chỉ hiện khi mã đã khai Thuộc bộ.
 
+## Số nên đặt của từng món ở Gom yêu cầu mua
+Từ khoá: nên đặt, mua bao nhiêu, đặt dư, mua dư, mua thừa, chưa cần mua, đặt vượt, lý do đặt thêm, chưa tính được
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua); Đơn mua hàng | [[Lấy số này]], [[Chốt đơn]] |
+
+Dưới mỗi món có khung Nên đặt, kèm lý do: kho đang có bao nhiêu, mỗi ngày dùng bao nhiêu, bao lâu hàng về.
+
+**Các bước**
+1. Đọc khung dưới món. Khung vàng là đang mua nhiều hơn số cần, khung xanh là hợp lý.
+2. Muốn mua đúng số hệ thống tính thì bấm [[Lấy số này]].
+3. Bấm [[Chốt đơn]]. Còn món đặt nhiều hơn thì chọn một lý do, đơn vẫn lập như thường.
+
+**Tính thế nào**
+- Nguyên liệu: cùng cách với mục Tồn tối thiểu. Bao bì, vật tư, món dùng thưa: đo lượng kho xuất trong 90 ngày, mua đủ dùng khoảng 30 ngày.
+- Đã cộng hàng đang về, trừ phần bộ phận đang xin, làm tròn lên theo gói mua.
+- Món 90 ngày qua kho xuất chưa tới 4 ngày thì ghi chưa tính được.
+- Hộp, cup bánh mùa tính riêng tới hết mùa, xem mục dưới.
+
+**Lưu ý**
+- Hệ thống chỉ nhắc, không chặn. Xác nhận đơn ở màn Đơn mua hàng cũng hỏi như vậy.
+- Kho không ghi phiếu xuất thì số dùng thấp hơn thật.
+
 ## Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
 Từ khoá: hộp Panettone, hộp Tết, hộp Noel, cup giấy, in dư hộp, in thừa, đặt dư, nên đặt, chưa khai bánh, đặt vượt, lý do đặt thêm, đặt thêm hộp
 
@@ -336,13 +360,12 @@ Hệ thống lấy số bánh còn phải bán tới hết mùa, trừ hộp đa
 
 **Các bước**
 1. Khai một lần cho mỗi hộp, túi: ở Gom yêu cầu mua bấm [[Chọn bánh]], hoặc ở Danh mục sản phẩm bấm [[Sửa thông tin mua]]. Chọn ở ô Dùng cho bánh rồi lưu. Cup đã nằm trong công thức bánh thì không cần khai.
-2. Mở Gom yêu cầu mua, xem khung Nên đặt dưới từng món. Khung vàng là đang mua nhiều hơn số cần, khung xanh là vừa đủ.
-3. Muốn mua đúng số nên đặt thì bấm nút Lấy số trong khung đó.
-4. Bấm [[Chốt đơn]]. Còn món đặt nhiều hơn số cần thì chọn một lý do, đơn vẫn lập như thường.
-5. Xem lại: mở đơn ở màn Đơn mua hàng, đầu đơn ghi ai đặt nhiều hơn và lý do.
+2. Mở Gom yêu cầu mua, xem khung Nên đặt dưới từng món rồi làm như mục Số nên đặt của từng món.
+3. Bấm [[Chốt đơn]].
+4. Xem lại: mở đơn ở màn Đơn mua hàng, đầu đơn ghi ai đặt nhiều hơn và lý do.
 
 **Lưu ý**
-- Hệ thống chỉ nhắc, không chặn. Xác nhận đơn soạn từ báo giá cũng hỏi như vậy. Đơn xác nhận trên Desk thì hiện câu nhắc.
+- Đơn xác nhận trên Desk thì hiện câu nhắc, không chặn.
 - Chip Chưa có dự bán: Sales nhập Dự bán của bánh ở Kế hoạch mua hàng thì mới tính được.
 - Có người xin mua thì hệ thống tự mở phiếu đếm đúng mấy mã đó cho kho đang giữ. Kho đếm xong là số nên đặt đổi theo (chương Kho, mục Đếm hộp, cup bánh mùa trước khi đặt thêm).
 - Khung ghi "Số đang có là ước" nghĩa là có bánh giao đúng ngày đếm hoặc các kho đếm khác lúc. Đếm lại sau lần giao cuối trong ngày thì số chắc.

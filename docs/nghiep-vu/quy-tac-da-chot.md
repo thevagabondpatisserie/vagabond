@@ -585,6 +585,7 @@
 - "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Chỉ khi Zalo từ chối riêng số đó; chưa rõ đã gửi chưa thì không gửi thêm.
 - Khách bấm nhận đúng giờ thì đơn hiện chip "Khách đồng ý giao", không ghi kênh, ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy để khỏi gọi (anh Việt 28/12/2026 23:12, 23:58).
 - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
+- Giờ hỏi (anh Việt 30/12/2026, v1244): "đơn hàng đang được giao thì phải gửi trong ngày giao thôi", không hỏi từ hôm trước vì khách có khi tới ngày đó mới biết mình bận. 14:33 cùng ngày: "nhắn trước cái khung giờ đấy khoảng 1 tiếng", "Rải ra chứ không phải nhắn hết lúc 8 giờ sáng". Máy hỏi trước khung 90 phút, vì đúng một tiếng thì đơn đã phân công tới lượt tin đang giao và không được hỏi. Khung 8h hỏi 6h45, khung 7h nhân viên gọi, không có khung thì hỏi 8h. Số nằm ở đầu `hoi_truoc_giao_thuan`.
 - Đơn đã tới lượt tin đang giao thì máy thôi hỏi, khách không nhận hai tin một lúc. Hỏi thẳng phép `tin_tu_dong_thuan.tin_giao_can_gui`, không tự tính lại mốc giờ.
 - Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).
 
@@ -771,9 +772,17 @@
 ## Không chắc bánh làm trước hay sau lúc đếm kho: máy tự suy (anh Việt chọn 29/12/2026, PR 1167)
 - Anh Việt chọn "Cho lên, máy tự suy": máy so số đếm hụt với định mức để suy phần bánh làm trước lần đếm. Chỗ nào nhiều cách giải thích gần ngang nhau thì chờ, không đoán. Một nguồn `may_ghi_sx.truoc_dem`.
 
-## Đặt hộp, cup bánh mùa nhiều hơn số cần: chỉ nhắc, có lý do (anh Việt chọn 30/12/2026, v1248)
+## Phiếu hoàn tiền: hệ thống tự nối chat và soát, thiếu thì nhắc (anh Việt 30/12/2026, v1239)
+- Nguyên văn: "Máy can thiệp luôn để soát được không? Bắt nối bằng chứng với chat trong Madeleine chưa?" Anh chọn "Máy tự nối, thiếu thì nhắc".
+- Không chặn Sales gửi, không chặn Kế toán chi, không tự chi. Chỉ hai mức Nên chi, Cần xem.
+- Tiền khách đã trả của phiếu hoàn chỉ tính ở một hàm `hoan_tien.nguon_tien` (sao kê, OnePay, quẹt thẻ, tiền mặt).
+- Chat Zalo riêng của nhân viên không được đọc, không chép vào phiếu. Ca chốt `thu_soat_hoan_tien_1239` (khung và bench).
+
+## Đặt hàng nhiều hơn số cần: chỉ nhắc, có lý do, áp cho mọi món (anh Việt chọn 30/12/2026, v1248)
 - Anh Việt nêu việc các bộ phận đổ cho nhau chuyện in dư hộp, và chọn: "Làm luôn, vượt thì chỉ nhắc". Không chặn, không chờ duyệt. Người đặt chọn lý do, đơn giữ lý do và tên người đặt.
-- Nên đặt = số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho, trừ hộp đang chờ về kịp mùa. Một nguồn `nen_dat.tinh`, mọi chỗ đặt cùng gọi, không nơi nào tự tính.
+- Anh Việt 30/12/2026, khi thấy bản đầu chỉ tính hộp, cup: "Nghe nó chuyên biệt quá vậy, không mang tính phổ quát cho toàn tất cả các món." Phép tính, câu nhắc dùng cho việc mua hàng phải chạy cho mọi món, không làm riêng cho một loại hàng.
+- Hàng dùng quanh năm (`nen_dat_deu.py`): theo lượng kho xuất thật, cùng phép với tồn tối thiểu mỗi sáng (`ton_toi_thieu.gop_so`). Nguyên liệu đo 28 ngày; món khác và món xuất thưa đo 90 ngày. Xuất dưới 4 ngày thì ghi chưa tính được, không đoán. Chỉ hỏi lý do khi đặt quá mức đủ dùng, không hỏi vì làm tròn gói.
+- Hộp, cup, túi bánh mùa: nên đặt = số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho, trừ hộp đang chờ về kịp mùa. Một nguồn `nen_dat.tinh`, mọi chỗ đặt cùng gọi, không nơi nào tự tính.
 - Hộp không bị trừ kho khi bán bánh, nên tồn trên sổ của quầy không phải số thật: dùng số đếm gần nhất, chưa đếm thì lấy số đã nhận trừ bánh đã giao.
 - Có người xin mua thì hệ thống tự mở phiếu đếm đúng mã đó ở kho đang giữ. Phiếu này không khoá nhập xuất và không tự ghi sổ.
 - Phép tính hỏng thì đơn mua vẫn đi tiếp. Ca chốt `thu_nen_dat`, có cả ca bench.

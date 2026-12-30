@@ -218,7 +218,8 @@ async function nenDat() {
   const nd = o => Object.assign({ chua_biet: 0, nen: 20, it_nhat: 0, giai: 'Còn cần 60 cái tới 14/01, đang có 40 (đếm 09:10 29/12).' }, o);
   const ds = { so_phieu: 1, bao_bi: { cai: Object.assign({ banh: [{ ma: 'B1', ten: 'Bánh giả lớn' }, { ma: 'B2', ten: 'Bánh giả nhỏ' }] }, CAI), bo: {} }, nhom: [{ ncc: 'NCC-A', ten_ncc: 'Bao bì Giả A', so_mon: 4, so_phieu: 1, vuong: [], mon: [
     mon('H1', 'Hộp giả lớn', 78, { phan: '', bo: '', so: 0 }, { nen_dat: nd() }), mon('H2', 'Hộp giả nhỏ', 5, { phan: '', bo: '', so: 0 }, { nen_dat: nd({ nen: 0 }) }),
-    mon('H3', 'Hộp giả Noel', 9, { phan: '', bo: '', so: 0 }, { nen_dat: { chua_biet: 1 } }), mon('BOT', 'Bột mì giả', 7, null)] }] };
+    mon('H3', 'Hộp giả Noel', 9, { phan: '', bo: '', so: 0 }, { nen_dat: { chua_biet: 1 } }), mon('BOT', 'Bột mì giả', 7, null),
+    mon('DUONG', 'Đường giả', 9000, null, { dvt: 'Gram', nen_dat: nd({ nen: 5000, muc: 9000, giai: 'dùng đều' }) }), mon('KEO', 'Kéo giả', 2, null, { nen_dat: { chua_biet: 3 } })] }] };
   const vuot = { vuot: [{ ma: 'H1', ten: 'Hộp giả lớn', dvt: 'Cái', dat: 78, nen: 20, giai: 'x' }], ly_do: [{ k: 'Để dành mùa sau', mo_ta: '' }, { k: 'Khác', mo_ta: '' }] };
   const a = app({ 'vagabond.gom_mua.ds': ds, 'vagabond.nen_dat.xem': vuot, 'vagabond.gom_mua.chot': { ghi_chu: 'xong', don: '' },
     'vagabond.bao_bi.xem': { ma: 'H3', ten: 'Hộp giả Noel', v: { phan: '', bo: '', so: 0, giu: '', dong: '', ngay: 0, it_nhat: 0, banh: 'CU9' }, ten_banh: { CU9: 'Bánh mùa cũ' }, tu: '', cai: ds.bao_bi.cai }, 'vagabond.bao_bi.luu': { ok: 1 } });
@@ -226,6 +227,11 @@ async function nenDat() {
   const chip = m => a.tim('[data-gmchips="' + m + '"]').innerHTML, khoi = m => a.tim('[data-gmnenk="' + m + '"]').innerHTML;
   assert(/Nên đặt 20/.test(khoi('H1')) && /Chưa khai bánh/.test(khoi('H3')) && !a.tim('[data-gmnenk="BOT"]'), 'khối số nên đặt');
   assert(!/Kho tổng/.test(chip('H1')) && /Kho tổng/.test(chip('BOT')), 'có số nên đặt thì không nhắc riêng Kho tổng');
+  /* Món nào cũng có số nên đặt, không riêng bao bì. Tới mức đủ dùng thì chưa nhắc, quá mới nhắc. */
+  assert(/Nên đặt 5 kg/.test(khoi('DUONG')) && !/#fff6e5/.test(khoi('DUONG')) && !a.tim('[data-gmnen="DUONG"]'), 'nguyên liệu có số nên đặt, còn trong mức thì khung xanh');
+  await a.go('[data-gmsl="DUONG"]', '9001');
+  assert(/#fff6e5/.test(khoi('DUONG')) && a.tim('[data-gmnen="DUONG"]'), 'quá mức thì nhắc');
+  assert(/Chưa tính được/.test(khoi('KEO')) && !/Nên đặt \d/.test(khoi('KEO')) && /Kho tổng/.test(chip('KEO')), 'chưa đủ số liệu thì nói thẳng');
   assert(!/class="st/.test(chip('BOT')) && /Cần 20\/01 · Kho tổng hết/.test(chip('BOT')) && !/VAT/.test(chip('BOT')) && /1 phiếu ▾/.test(a.tim('[data-gmmon="BOT"]').innerHTML), 'thông tin thường là một dòng chữ, không phải chip');
   assert(/#fff6e5/.test(khoi('H1')) && a.tim('[data-gmnen="H1"]'), 'vượt thì nói vì sao và có nút lấy số');
   assert(/Chưa cần mua thêm/.test(khoi('H2')) && !a.tim('[data-gmnen="H2"]'), 'nên đặt 0 thì không có nút điền 0');

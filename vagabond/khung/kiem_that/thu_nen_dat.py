@@ -47,7 +47,7 @@ def _tron():
 	la("mở lại thấy bánh đã khai", (bb.xem(hop)["v"]["banh"], bb.xem(hop)["ten_banh"]), (w.banh, {w.banh: "Bánh giả " + w.chu}))
 	_phieu(w.ct, w.kho, hop, 100, "Material Receipt", 1000)
 	d = nen_dat.tinh([hop, thuong])
-	la("cần 50, đang có 100, bao bì không gắn bánh mùa thì không tính", (sorted(d), d[hop]["can"], d[hop]["co"], d[hop]["nen"], d[hop]["dem_luc"]), ([hop], 50.0, 100.0, 0.0, None))
+	la("cần 50, đang có 100; dây ruy băng chưa xuất lần nào thì ghi chưa đủ số liệu", (d[thuong]["chua_biet"], d[hop]["can"], d[hop]["co"], d[hop]["nen"], d[hop]["dem_luc"]), (3, 50.0, 100.0, 0.0, None))
 	x = nen_dat.xem([{"ma": hop, "sl": 78}, {"ma": thuong, "sl": 5}])
 	la("màn hỏi lý do đúng một món", [(v["ma"], v["dat"], v["nen"]) for v in x["vuot"]], [(hop, 78.0, 0.0)])
 
@@ -120,3 +120,51 @@ def _cong_thuc():
 	finally:
 		nen_dat._mot_ma = cu
 	la("phép tính hỏng thì đơn vẫn ghi sổ", (po.docstatus, po.get(nen_dat.O_AI) or ""), (1, ""))
+
+
+@ca("nên đặt thật cho mọi món: nguyên liệu dùng quanh năm có số từ phiếu xuất kho, khớp số máy soạn; đơn đang về, đơn nháp được trừ; đặt quá mức chỉ nhắc")
+def _deu():
+	from unittest import mock as um
+
+	from vagabond import ton_toi_thieu as tt
+	from vagabond.khung.kiem_that.thu_ton_toi_thieu_1019 import _dung, _tinh
+
+	w = _dung()
+	may = _tinh(w)["mua"][0]
+	so_may, kho = may["sl"] * may["he_so"], {w.mon: [w.kho]}
+	so = lambda: (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"))  # noqa: E731
+	truoc = so()
+	with um.patch.object(tt, "_nhom", lambda: [w.nhom]), um.patch("vagabond.nen_dat_deu._so_ngay_cai", lambda: (3, 7)):
+		tinh = lambda **k: nen_dat.tinh([w.mon], **dict({"kho_nhan": kho}, **k))[w.mon]  # noqa: E731
+		d = tinh()
+		la("khớp số máy soạn mỗi sáng, có lý do", (d["chua_biet"], d["nen"], "còn 200" in d["giai"]), (0, so_may, True))
+		dung("mức đủ dùng không thấp hơn số nên đặt", d["muc"] >= d["nen"] > 0)
+		la("kho khác chưa xuất lần nào thì không đoán", tinh(kho_nhan={w.mon: [w.bep]})["chua_biet"], 3)
+
+		phieu = tt.lap_phieu([dict(may, sl=may["sl"] + 5000)], kho=w.kho, bo_phan=tt.BO_PHAN_KE_HOACH)
+		ten = getattr(phieu, "name", phieu)
+		la("kế hoạch sản xuất đang thiếu nhiều hơn thì theo kế hoạch", tinh()["nen"], (may["sl"] + 5000) * may["he_so"])
+		frappe.db.sql("update `tabMaterial Request Item` set ordered_qty = stock_qty where parent = %s", ten)
+		la("phiếu kế hoạch đã lên đơn thì không cộng lại", tinh()["nen"], so_may)
+
+		def don(sl, ghi):
+			po = frappe.get_doc({"doctype": "Purchase Order", "supplier": w.a, "company": w.ct, "transaction_date": today(), "schedule_date": today(),
+				"items": [{"item_code": w.mon, "qty": sl, "uom": w.nho, "conversion_factor": 1, "rate": 100, "warehouse": w.kho, "schedule_date": today()}]})
+			po.flags.ignore_permissions = True
+			_luu(po)
+			if ghi:
+				po.submit()
+			po.reload()
+			return po
+		po = don(3000, 0)
+		la("đơn nháp đã đủ dùng thì chưa cần mua, chính đơn đó thì không tự trừ mình", (tinh()["nen"], tinh(bo_qua_don=po.name)["nen"]), (0.0, so_may))
+		frappe.delete_doc("Purchase Order", po.name, force=1, ignore_permissions=True)
+		po = don(d["muc"], 1)
+		la("mua tới mức đủ dùng: không dấu vượt", (po.docstatus, po.get(nen_dat.O_AI) or "", po.items[0].get(nen_dat.O_NEN)), (1, "", so_may))
+		po.cancel()
+		frappe.clear_messages()
+		po = don(d["muc"] + 1, 1)
+		la("quá mức: vẫn ghi sổ, có dấu vượt", (po.docstatus, bool(po.get(nen_dat.O_AI))), (1, True))
+		dung("có nhắc", any("nên đặt" in str(m) for m in frappe.local.message_log))
+		la("đơn đang về được trừ", tinh()["nen"], 0.0)
+	la("không ghi sổ cái, sổ kho", so(), truoc)

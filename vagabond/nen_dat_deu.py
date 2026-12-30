@@ -53,13 +53,13 @@ def tinh_mon(xuat, hom_nay, la_nvl, cho, co, han=0, du_phong=3, du_dung=7):
 
 def cau(d):
 	"""Vì sao ra số này, một kho nhận. THUẦN."""
-	ra = "%s đang có %s" % (d["ten_kho"], chu_so(d["ton"], d["dvt"]))
+	ra = "%s còn %s" % (d["ten_kho"], chu_so(d["ton"], d["dvt"]))
 	if d["cho_ve"] > EPS:
 		ra += ", đang về %s" % chu_so(d["cho_ve"], d["dvt"])
 	if d["xin"] > EPS:
 		ra += ", bộ phận đang xin %s" % chu_so(d["xin"], d["dvt"])
 	con = max(d["ton"] + d["cho_ve"] - d["xin"], 0) / d["dung"]
-	return ra + ", đủ khoảng %d ngày. Mỗi ngày dùng khoảng %s, nhà cung cấp giao trong %d ngày." % (int(con), chu_so(d["dung"], d["dvt"]), d["cho"])
+	return ra + ": đủ khoảng %d ngày. Mỗi ngày dùng %s, đặt %d ngày thì về." % (int(con), chu_so(d["dung"], d["dvt"]), d["cho"])
 
 
 def gop_kho(cac):
@@ -81,10 +81,10 @@ def _so_ngay_cai():
 
 
 def _ke_hoach_xin(cac_ma):
-	"""{mã: số} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt."""
-	return {r[0]: flt(r[1]) for r in frappe.db.sql("""select mri.item_code, sum(mri.stock_qty) from `tabMaterial Request Item` mri
+	"""{mã: số chưa lên đơn} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt."""
+	return {r[0]: flt(r[1]) for r in frappe.db.sql("""select mri.item_code, sum(mri.stock_qty - mri.ordered_qty) from `tabMaterial Request Item` mri
 			join `tabMaterial Request` mr on mr.name = mri.parent
-		where mr.docstatus = 1 and mr.material_request_type = 'Purchase' and mr.bo_phan_yeu_cau = %(bp)s and mri.item_code in %(ma)s
+		where mr.docstatus = 1 and mr.status != 'Stopped' and mri.stock_qty > mri.ordered_qty and mr.material_request_type = 'Purchase' and mr.bo_phan_yeu_cau = %(bp)s and mri.item_code in %(ma)s
 			and mr.transaction_date >= %(tu)s group by mri.item_code""", {"bp": tt.BO_PHAN_KE_HOACH, "ma": tuple(cac_ma),
 		"tu": add_days(nowdate(), -tt.SO_NGAY_NGHI)})}
 

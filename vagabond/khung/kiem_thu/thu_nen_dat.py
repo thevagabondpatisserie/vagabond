@@ -141,7 +141,7 @@ def _don(sl, ly_do=""):
 
 
 def _kq(nen):
-	return {"H1": {"ma": "H1", "ten": "Hộp <giả>", "chua_biet": 0, "nen": nen, "it_nhat": 0, "giai": "vì sao"}}
+	return {"H1": {"ma": "H1", "ten": "Hộp <giả>", "dvt": "Cái", "chua_biet": 0, "nen": nen, "it_nhat": 0, "giai": "vì sao"}}
 
 
 @ca("nên đặt: ghi sổ đơn mua giữ số, người đặt, lý do; vượt chỉ nhắc, tính hỏng thì đơn vẫn đi")
@@ -253,3 +253,55 @@ def _ca_ngay_dem():
 		(((_luc(-1, 7), 100), _n(-1, 20)), ((_luc(-1, 21), 80), _n(-1, 20)), ((_luc(-1, 13), 100), _n(-2, 20)))], [False] * 3)
 	dung("đếm ngay hôm nay giữa giờ giao cũng là ước", "ngày 20/12 có 5 cái" in tinh((_luc(0, 14), 100), _n(0, 5), con)["giai"])
 	la("hai kho đếm hai ngày, chỉ nêu ngày có giao", nd.giao_ngay_dem([_luc(-2, 9), _luc(-1, 9), _luc(-1, 15)], lambda ng: 4 if ng == _luc(-1).date() else 0), [(_luc(-1).date(), 4.0)])
+
+
+# ---------------------------------------------------- hàng dùng quanh năm
+
+
+def _deu(*cap):
+	from datetime import timedelta
+	return {str((_luc(0, 0) - timedelta(days=n)).date()): sl for n, sl in cap}
+
+
+@ca("nên đặt mọi món: mức dùng thật, xuất ít ngày thì không đoán, hôm nay và quá 90 ngày không đếm")
+def _ca_dung_cham():
+	from vagabond import nen_dat_deu as nu
+
+	la("90 ngày đều", round(nu.dung_cham(_deu((5, 30), (30, 30), (60, 30), (90, 30)), NAY), 3), round(120 / 90, 3))
+	la("ba ngày xuất: chưa đủ", nu.dung_cham(_deu((5, 30), (30, 30), (60, 30)), NAY), 0.0)
+	la("hôm nay và ngày 91 không đếm", nu.dung_cham(_deu((0, 30), (5, 30), (30, 30), (60, 30), (91, 30)), NAY), 0.0)
+	la("món mới dùng 20 ngày không bị chia cho 90", nu.dung_cham(_deu((5, 10), (10, 10), (15, 10), (20, 10)), NAY), 2.0)
+	la("mới dùng vài ngày thì chia ít nhất 14 ngày", nu.dung_cham(_deu((1, 7), (2, 7), (3, 7), (4, 7)), NAY), 2.0)
+	la("bốn tuần gần đây tăng thì lấy mức gần", nu.dung_cham(_deu((5, 28), (10, 28), (60, 1), (90, 1)), NAY), 2.0)
+
+
+@ca("nên đặt mọi món: nguyên liệu khớp phép tồn tối thiểu, hàng khác trữ dài hơn, hạn dùng ngắn thì mua ít lại")
+def _ca_tinh_mon():
+	from vagabond import nen_dat_deu as nu, ton_toi_thieu as tt
+
+	x = _deu((1, 70), (9, 70), (13, 70), (17, 70))
+	for co in (0, 30, 79, 80, 500, -20):
+		la("nguyên liệu, có %s" % co, nu.tinh_mon(x, NAY, True, 5, co)["nen"], tt.can_mua(co, 10.0, 5, 3, 7)[1])
+	d = nu.tinh_mon(x, NAY, True, 5, 30)
+	la("trần là đủ ngày mua cộng dự phòng", (d["dung"], d["tran"]), (10.0, 120.0))
+	la("còn nhiều thì chưa cần", [nu.tinh_mon(x, NAY, True, 5, 200)[k] for k in ("nen", "tran")], [0.0, 0.0])
+	la("vừa trên mức tối thiểu: nên 0 mà mua trong trần không bị hỏi", [nu.tinh_mon(x, NAY, True, 5, 100)[k] for k in ("nen", "tran")], [0.0, 50.0])
+	y = _deu((5, 30), (30, 30), (60, 30), (90, 30))
+	la("bao bì trữ 30 ngày", round(nu.tinh_mon(y, NAY, False, 5, 0)["nen"], 2), 40.0)
+	la("nguyên liệu xuất thưa cũng có số", nu.tinh_mon(y, NAY, True, 5, 0) is not None, True)
+	dung("hạn 7 ngày mua ít hơn", nu.tinh_mon(x, NAY, True, 1, 0, 7)["nen"] < nu.tinh_mon(x, NAY, True, 1, 0)["nen"])
+	la("không xuất", nu.tinh_mon({}, NAY, False, 5, 0), None)
+
+
+@ca("nên đặt mọi món: ngưỡng hỏi lý do, số chữ, gộp nhiều kho")
+def _ca_deu_chu():
+	from vagabond import nen_dat_deu as nu
+
+	la("trong trần không hỏi, quá trần hỏi", [nd.la_vuot(x, 50, 0, 80) for x in (50, 80, 81)], [False, False, True])
+	la("nên 0, trần 40", [nd.la_vuot(x, 0, 100, 40) for x in (40, 41)], [False, True])
+	la("chữ số", [nd.chu_so(*x) for x in ((1500, "Gram"), (999, "Gram"), (2500, "ml"), (12, "Cái"), (0.5, "Cuộn"), (0, "Gram"))], ["1,5 kg", "999 g", "2,5 lít", "12 cái", "0,5 cuộn", "0 g"])
+	d = {"ten_kho": "Kho giả", "ton": 6000, "cho_ve": 5000, "xin": 500, "dung": 1500, "cho": 5, "dvt": "Gram"}
+	la("câu", nu.cau(d), "Kho giả còn 6 kg, đang về 5 kg, bộ phận đang xin 500 g: đủ khoảng 7 ngày. Mỗi ngày dùng 1,5 kg, đặt 5 ngày thì về.")
+	mot = {"nen": 5, "muc": 9, "giai": "A."}
+	la("hai kho cộng lại", nu.gop_kho([mot, dict(mot, giai="B.")]), {"nen": 10, "muc": 18, "giai": "A. B."})
+	la("một kho chưa đủ số liệu thì cả món chưa tính được", nu.gop_kho([mot, None]), None)
