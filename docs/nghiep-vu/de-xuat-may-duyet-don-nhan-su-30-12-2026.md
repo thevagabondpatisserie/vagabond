@@ -3,7 +3,7 @@
 Anh Việt 30/12/2026: "bàn với codex luôn đi để làm sao hạn chế đơn người duyệt. Máy duyệt là chính. Như kiểu đi làm phải đủ 8
 tiếng,... còn điều kiện gì nữa thì em học từ mớ đơn và hành vi của nhân sự để nêu lên".
 
-Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. Chưa có mã. Các ngưỡng ở mục 3 chờ anh Việt chốt.
+Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. Chưa có mã. Quên Ra ca anh Việt đã chốt; các ngưỡng khác ở mục 3 đã trình anh.
 
 ## 1. Số liệu đọc trên site (03/12 tới sáng 30/12/2026, chỉ số gộp)
 
@@ -41,16 +41,11 @@ Trạng thái: ĐỀ XUẤT, bản 2, đã sửa theo năm góp ý của Codex. 
 
 Thử bản 1 trên 19 đơn thật: máy duyệt 12, trả lại 1, người xem 6. Bản 2 thêm quỹ chung của ngày và T6, sẽ thử lại khi viết mã.
 
-### Quên Ra ca (bổ sung công)
-- B1. Có Vào ca thật đã đạt, ca có trong lịch, chưa có Ra ca. Máy bỏ qua giờ vào nếu đơn gửi kèm, không sửa giờ vào.
-- B1b. Có dấu vết về sớm (bấm nghỉ mà không quay lại, hoặc đã Ra ca rồi bấm Vào lại; `cham_cong.ra_du_phong()`): về quản lý.
-- B2. Giờ ra máy ghi là giờ hết ca, không theo giờ nhân viên khai, không sinh tăng ca.
-- B3. Gửi trong 24 giờ sau khi hết ca.
-- B4. Tối đa 2 lần một tháng thì máy duyệt; từ lần thứ 3 về quản lý kèm số lần trong tháng.
-- Quên Vào ca, hoặc cả ngày không có lượt bấm nào: luôn về quản lý.
-- Điểm vướng: ngày 25/12 anh Việt nói quên Vào ca, Ra ca "không được tha thứ". B4 là mức nới, phải anh chốt.
-- Rủi ro còn lại: người Vào ca rồi về sớm, không bấm gì, vẫn được ghi đủ ca tối đa 2 lần một tháng. Hệ thống không có dữ liệu nào
-  chứng minh giờ về. Muốn chặn hẳn thì chọn mọi đơn quên Ra ca về quản lý.
+### Quên Ra ca (anh Việt CHỐT 30/12/2026: "Không tha, máy trả lại hết")
+- B1. Đơn bổ sung công vì quên Ra ca: máy trả lại ngay, ca đó không có công, không ai phải duyệt. Đúng lời 25/12/2026 "Quên check in
+  hoặc quên check out đều không được tha thứ".
+- B2. Áp cho ca từ ngày bản này lên app. Đơn và ca cũ giữ nguyên, không sửa lại.
+- B3. Đơn quên Ra ca không gửi lại cho quản lý như các đơn máy trả lại khác (ngoại lệ của mục 2 điều 4).
 
 ### Lượt chấm chờ xác nhận
 - X1. Giữ luật đang chạy: đúng Wifi tiệm, đúng điện thoại, có ảnh.
