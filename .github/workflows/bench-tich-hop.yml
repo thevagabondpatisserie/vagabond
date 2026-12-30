@@ -57,6 +57,12 @@ jobs:
           VGB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -o pipefail
+          # Workflow lay tu ban gop voi main, con ma lay dung head cua PR. PR mo truoc #1267
+          # chua co tep nay thi di thang hai luot day du, khong do oan.
+          if [ ! -f "$GITHUB_WORKSPACE/vagabond/khung/bench_thu/chay_som.py" ]; then
+            echo "Nhanh chua co buoc chay som, di thang hai luot day du."
+            exit 0
+          fi
           cd "$VGB_BENCH/sites"
           ../env/bin/python -m vagabond.khung.bench_thu.chay_som 2>&1 | tee "$VGB_ARTIFACTS/chay-som.log"
       - name: Chay ca tich hop hai luot trong cung tien trinh
