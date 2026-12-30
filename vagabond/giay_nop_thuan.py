@@ -88,68 +88,61 @@ def goc_bep(chu):
 def khop(giay, luc, cac_to):
 	"""Tên (name) các tờ phải nộp mà lượt ảnh `giay` chứng minh đã nộp.
 
-	cac_to: MỌI tờ phải nộp của các ngày gần đó, kể cả tờ đã nộp: [{name, ngay, ngay_nhan, bep, loai, mon: [{ma, ten}], nop_luc, bo_luc}].
-	Ảnh cũ được so lại mỗi lượt chạy, nên ảnh đã thuộc về tờ hôm qua thì không được ăn sang tờ cùng món của hôm nay. Tờ chụp còn trống thì không tính.
-	Có mã in trên giấy thì theo mã. Chỉ có tên mà hợp nhiều tờ thì không đoán: để người đánh dấu tay còn hơn báo đủ sai."""
-	con, ra, da = list(cac_to), [], set()
+	cac_to: MỌI tờ phải nộp của các ngày gần đó, kể cả tờ đã nộp: [{name, ngay, ngay_nhan, bep, loai, mon: [{ma, ten}], creation, nop_luc, bo_luc}].
+	Một luật cho mọi loại giấy: mục đọc được chỉ chứng minh tờ DUY NHẤT có thể chứa nó. Mục nằm được trên hai tờ thì không chứng minh tờ nào,
+	để quản lý đánh dấu tay còn hơn báo đủ sai. Không chia theo ảnh, vì một ảnh có thể chụp nhiều tờ và một tờ có thể nằm trên hai ảnh.
+	Ảnh cũ được so lại mỗi lượt chạy, nên tờ đã nộp vẫn nằm trong phép so để giữ chỗ. Tờ chụp còn trống thì không tính."""
+	ra = []
 	hom = (luc - timedelta(hours=6)).date()  # gửi quá nửa đêm vẫn là giấy của ngày vừa làm
 	for g in giay or []:
 		if not isinstance(g, dict) or g.get("loai") not in (SO_LENH, CAN_ME) or g.get("viet") is False:
 			continue
-		if g["loai"] == CAN_ME and _ma(g) and _ma(g) in da:
-			continue  # mục khác của tờ vừa tính, hay chụp trùng
 		bep = _chuan(g.get("bep"))
 		# Ảnh gửi trước lúc in thì không thể là tờ đó.
-		hop = lambda t: t["loai"] == g["loai"] and (not bep or _tu(bep) <= _tu(t["bep"])) and not (t.get("creation") and t["creation"] > luc)  # noqa: E731
-		if g["loai"] == SO_LENH:
-			ra += [t["name"] for t in _so_lenh(g, hom, [t for t in cac_to if hop(t)]) if not t.get("nop_luc") and not t.get("bo_luc") and t["name"] not in ra]
-			continue
-		t = _can_me(g, hom, [t for t in con if hop(t)])
-		if t:
-			if not t.get("nop_luc") and not t.get("bo_luc"):
-				ra.append(t["name"])
-			con.remove(t)
-			da |= {str(m["ma"]).upper() for m in t["mon"]}
+		ds = [t for t in cac_to if t["loai"] == g["loai"] and (not bep or _tu(bep) <= _tu(t["bep"])) and not (t.get("creation") and t["creation"] > luc)]
+		ra += [t["name"] for t in (_so_lenh if g["loai"] == SO_LENH else _can_me)(g, hom, ds, luc) if not t.get("nop_luc") and not t.get("bo_luc") and t["name"] not in ra]
 	return ra
 
 
-def _ma(g):
-	return str(g.get("ma_btp") or "").strip().upper()
+def _cung_ngay(g, hom, ds, luc):
+	"""Các tờ hợp ngày trên giấy. Giấy không ghi ngày mà gửi buổi sáng thì có thể là giấy hôm qua nộp muộn: tờ hôm qua chưa có ảnh nào trước đó vẫn tính là hợp."""
+	d = doc_ngay(g.get("ngay"), hom)
+	if d:
+		return [t for t in ds if t["ngay"] == d]
+	qua = hom - timedelta(days=1)
+	return [t for t in ds if t["ngay"] == hom or (t["ngay"] == qua and luc <= han_nop(qua) and not (t.get("nop_luc") and t["nop_luc"] < luc))]
 
 
-def _mot(ds):
-	return ds[0] if len(ds) == 1 else None
-
-
-def _so_lenh(g, hom, ds):
-	"""Các tờ Sổ lệnh có trên ảnh. Ngày đó chỉ một tờ thì là tờ đó. Nhiều tờ thì phải có món đã ghi số CHỈ nằm trên tờ nào
-	mới tính tờ đó: máy đọc có thể gộp hai trang chụp liền nhau thành một, mà chụp một trang thì không được tính trang kia.
-	Món từng nằm trên hai trang vì phiếu đổi rồi in lại thì không chứng minh được trang nào."""
+def _so_lenh(g, hom, ds, luc):
+	"""Các tờ Sổ lệnh có trên ảnh. Chỉ một tờ hợp ngày thì là tờ đó. Nhiều tờ thì phải có món đã ghi số CHỈ nằm trên tờ nào mới tính tờ đó:
+	máy đọc có thể gộp hai trang chụp liền nhau thành một, mà chụp một trang thì không được tính trang kia."""
 	can = doc_ngay(g.get("can_cho"), hom)
-	d = doc_ngay(g.get("ngay"), hom) or hom
-	ds = [t for t in ds if (t.get("ngay_nhan") == can if can else t["ngay"] == d)]
+	ds = [t for t in ds if t.get("ngay_nhan") == can] if can else _cung_ngay(g, hom, ds, luc)
 	if len(ds) <= 1:
 		return ds
-	dong = [x for x in (g.get("dong") if isinstance(g.get("dong"), list) else []) if isinstance(x, dict)]
-	ma, ten = {str(x.get("ma") or "").strip().upper() for x in dong} - {""}, {_chuan(x.get("ten")) for x in dong if not x.get("ma")} - {""}
-	thay = [(t, {str(m["ma"]).upper() for m in t["mon"][1:]} & ma, {_chuan(m["ten"]) for m in t["mon"][1:]} & ten) for t in ds]
-	return [t for t, a, b in thay if a - set().union(*[x for u, x, _y in thay if u is not t]) or b - set().union(*[y for u, _x, y in thay if u is not t])]
+	ra = []
+	for x in g.get("dong") if isinstance(g.get("dong"), list) else []:
+		if isinstance(x, dict):
+			t = _chua(ds, str(x.get("ma") or "").strip().upper(), _chuan(x.get("ten")))
+			ra += [y for y in t if len(t) == 1 and y not in ra]
+	return ra
 
 
-def _can_me(g, hom, ds):
-	d = doc_ngay(g.get("ngay"), hom) or hom
-	ma = _ma(g)
+def _can_me(g, hom, ds, luc):
+	ma, ten = str(g.get("ma_btp") or "").strip().upper(), _chuan(g.get("ten"))
+	co = _chua(_cung_ngay(g, hom, ds, luc), ma, ten)
+	d = doc_ngay(g.get("ngay"), hom)
+	if not co and ma and d:
+		# Bếp hay ghi lệch một ngày: mã in trên giấy đã đúng thì nhận tờ hôm trước hay hôm sau.
+		co = _chua([t for t in ds if abs((t["ngay"] - d).days) == 1], ma, "")
+	return co if len(co) == 1 else []
+
+
+def _chua(ds, ma, ten):
+	"""Các tờ có món này. Có mã trên giấy thì chỉ theo mã; không có mã thì tên phải đúng hẳn, không đoán theo vài chữ chung."""
 	if ma:
-		# Bếp hay ghi lệch một ngày: mã đã đúng thì lấy tờ gần ngày nhất, không quá một ngày.
-		co = sorted((abs((t["ngay"] - d).days), 0 if t.get("nop_luc") else 1, t["name"]) for t in ds if ma in {str(m["ma"]).upper() for m in t["mon"]})
-		if co:
-			return next(t for t in ds if t["name"] == co[0][2]) if co[0][0] <= 1 else None
-	ten = _chuan(g.get("ten"))
-	ds = [t for t in ds if t["ngay"] == d]
-	dung = [t for t in ds if ten and any(_chuan(m["ten"]) == ten for m in t["mon"])]
-	if dung or len(_tu(ten)) < 2:
-		return _mot(dung)
-	return _mot([t for t in ds if any(_tu(ten) <= _tu(m["ten"]) for m in t["mon"])])
+		return [t for t in ds if any(str(m["ma"]).upper() == ma for m in t["mon"])]
+	return [t for t in ds if ten and any(_chuan(m["ten"]) == ten for m in t["mon"])]
 
 
 def dem_ngay(cac_to, ngay, bay_gio):
