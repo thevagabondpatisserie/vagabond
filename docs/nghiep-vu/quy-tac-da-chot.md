@@ -364,6 +364,8 @@
 ## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
 - Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
 - Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
+- (anh Việt 30/12/2026, v1258) Người làm Ca phát sinh là chính (quản lý bộ phận, văn phòng, kho) phải được báo tháng này còn phải làm bao nhiêu tiếng: trên màn Chấm công, sau mỗi lần chấm, và trên điện thoại sau Ra ca. Chỉ chính người đó và giám đốc nhận số này, không gửi nhóm. Báo từ tháng 1/2027. Chỉ nhắc, không chặn. Một nguồn: `gio_thang.py`, số lấy từ `cham_cong.tong_hop`; ca chốt `thu_gio_thang_1252` (khung và bench).
+- (anh Việt 30/12/2026, v1258) Chuẩn tháng của Ca phát sinh theo số ngày nghỉ mỗi tuần của TỪNG người, áp từ tháng 1/2027: nghỉ hai ngày thì đếm Thứ Hai tới Thứ Sáu, nghỉ một ngày thì trừ các Chủ Nhật, khớp cột Công chuẩn của bảng lương Adecco. Tháng 12/2026 về trước giữ (số ngày của tháng trừ 4). Một nguồn: `nghi_tuan_ns.py`; Kế toán, giám đốc khai ở Bảng chấm công, chip Tháng; tháng đã khoá kỳ thì chặn đổi.
 - Tên nhân viên đứng đầu tin, một mình ở tiêu đề để điện thoại không cắt (anh Việt 27/12/2026, v1088).
 
 ## Tên người đặt ở thẻ Tạo đơn tự điền (anh Việt 26/12/2026 23:30, v1082)
@@ -482,6 +484,12 @@
 - Cách trả của đơn theo tiền thật đã về (`trang_don_thuan.cach_da_tra`). Trả cả hai kênh thì hoá đơn nháp có hai dòng; trả hai lần thì kế toán nhận tin hoàn (`cua_don._bao_tra_hai_lan`).
 - Số tiền là thứ to nhất trên trang; đồng hồ đếm ngược chỉ nằm trong một khung nhỏ.
 - Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085` (khung và bench).
+
+## Link OnePay chỉ nhận thẻ (anh Việt 30/12/2026, v1260)
+- Trang OnePay để trống loại thẻ thì hiện cả mã VietQR riêng của OnePay. Khách chuyển khoản vào đó: tiệm mất phí, tiền về chậm, SePay không thấy.
+- Mọi link app tạo đều gửi cổng đúng một loại thẻ: quốc tế hoặc ATM nội địa, khách chọn trước khi sang OnePay. Một nguồn `onepay.card_list_cua`, `onepay.tham_so_tra` không bao giờ để trống. Chuyển khoản chỉ dùng mã QR SePay của đơn.
+- Link tạo tay trên trang quản lý OnePay nằm ngoài app, app không khoá được.
+- Ca chốt `thu_link_chi_the_1258`.
 
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
@@ -790,3 +798,26 @@
 - Không điền Bếp làm từ số yêu cầu sản xuất hay số bán: web nhận đơn và phần ghi sản xuất ban đêm đọc ô đó.
 - Ảnh lấy thẳng từ hai nhóm Zalo bếp (anh chọn 30/12/2026: "Bếp gửi như đang gửi", "chỉ hai nhóm này. Sales xem số rồi bấm Ghi"). Vì vậy Sales ghi được BTP sẵn, nhưng chỉ cho phiếu hệ thống lấy từ nhóm; phiếu chụp tay vẫn do Bếp ghi. Nút chụp giữ để dự phòng. Chỉ lấy ảnh, chỉ lưu tờ là giấy bếp, 14 ngày; phần đọc nhóm ở `giay_bep_zalo.py`.
 - Máy chỉ đề nghị, người bấm Ghi. Một phiếu cân mẻ chỉ cộng một lần. Một nguồn `giay_bep_so_banh.py`; ca chốt `thu_giay_bep_so_banh_1249` (khung và bench).
+
+## Khách sỉ trả công nợ thì đơn sỉ là đơn công nợ (anh Việt 30/12/2026, v1253)
+- Nguyên văn: khách "thuộc hệ công nợ" thì đơn không để "chờ chuyển khoản"; "sản phẩm cũng phải liệt kê ra"; màn đơn sỉ "làm gọn lại cho nó đồng bộ với lại màn đơn hàng hiện có".
+- Bật Trả cuối kỳ thì mọi đơn đang chờ của khách đổi theo, không chỉ đơn sau. Một hàm `banh_si.sang_cong_no`. Đơn đã có phiếu thu, kể cả nháp, giữ Trả trước để tiền cấn đúng hoá đơn của đơn.
+- Đổi cách trả không ghi sổ. Bút toán chỉ có khi người bán bấm Giao hàng và xuất hoá đơn, như trước.
+- Thẻ đơn sỉ liệt kê đủ món, không gộp "và N bánh nữa". Chi tiết đơn sỉ vẽ ở một chỗ `bsiThanCt`, màn nào mở đơn sỉ cũng gọi hàm này.
+- 17:37 cùng ngày anh chọn "Gom vào Đơn hàng": Sales, quản lý, kế toán làm đơn sỉ ở một màn Đơn hàng, ô Đơn sỉ web mở màn này lọc sẵn nguồn Sỉ. Bếp, Kho không có màn Đơn hàng thì vẫn xem màn sỉ riêng.
+
+## Đơn event gom vào màn Đơn hàng (anh Việt 30/12/2026, v1254)
+- Nguyên văn 17:37: "Còn đơn tiệc, event,... gom luôn được không?". Đơn event đã lên hiện ở màn Đơn hàng với chip Event; báo giá, hợp đồng chưa thành đơn và việc của các bộ phận vẫn ở màn Đơn event.
+- Đơn event là nguồn của ngày, giờ, nơi giao, món. Vận đơn (`event_van_don.py`, ô `don_event`, mỗi đơn một tờ) chỉ chép theo, không thu hộ, không ghi sổ.
+
+## Đơn sỉ xuất hoá đơn cả khi kho thiếu tồn (anh Việt chọn 30/12/2026 18:14, v1255)
+- Câu hỏi "Cho đơn sỉ xuất hoá đơn luôn cả khi kho thiếu tồn, như bán lẻ?", anh chọn "Cho, làm như bán lẻ": bấm giao là ra hoá đơn, kho trừ phần đang có, phần thiếu trừ bù khi có hàng. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
+- Kho đủ hàng: vẫn phiếu giao rồi hoá đơn như cũ. Kho thiếu hay lô không đủ: hoá đơn lập thẳng từ phiếu đặt, đi chung đường bán lẻ (`hach_toan_kho`, `tru_kho_bu`), Nợ 632 bằng giá vốn sổ kho. Không có đường trừ kho riêng cho đơn sỉ.
+- Kho người bán chọn ghi ở ô `vgb_kho_xuat` của hoá đơn. Mọi nơi hỏi "hoá đơn này trừ kho nào" gọi `hach_toan_kho._kho_diem_ban`.
+- Chưa bật Bán trừ kho từ ngày thì giữ chặn thiếu tồn như cũ, vì hoá đơn đó sẽ không có dấu giá vốn.
+
+## Giá hợp đồng sỉ chờ duyệt: hệ thống soát giá vốn rồi đề xuất, Kế toán vẫn là người duyệt (anh Việt yêu cầu 30/12/2026, v1259)
+- Kế toán duyệt là giá áp luôn, giám đốc không xác nhận thêm (giữ luật 17/12/2026, v890). Đề xuất không tự duyệt, không chặn nút nào.
+- So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.
+- Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
+- Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1257` (khung và bench).

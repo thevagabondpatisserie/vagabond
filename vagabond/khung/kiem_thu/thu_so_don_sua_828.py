@@ -54,12 +54,12 @@ var sdd = { daMo: {}, dangGhi: {}, kq: { hom_nay: '2026-12-16' } };
 """
 
 MAN = ["sddLyDoKhoa", "sddGc", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
-	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddLucDat", "sddNguonCt", "sddDemMoi", "sddChuSapMoi", "sddGhiMo", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddNutCo1", "sddChipCo", "coNut", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
+	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddLucDat", "sddNguonNhan", "sddChipNguon", "sddTienEvent", "sddChuThieuDc", "sddNguonCt", "sddDemMoi", "sddChuSapMoi", "sddGhiMo", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddNutCo1", "sddChipCo", "coNut", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
 	"sddCoDoi", "sddRoiForm"]
 
 
 def _ma_man():
-	return NEN + _bien("63-don-dat-truoc.js", "SDD_KHOA_SUA") + _bien("12-van-don.js", "VD_GC_MAU") + _js("12-van-don.js", "vdGcHang", "vdSl", "vdGcKem", "vdGcBanh", "vdGcDau", "vdGcCuoi", "vdGcDu") + _js("00-nen.js", "anhMon", "addDays") + \
+	return NEN + _bien("63-don-dat-truoc.js", "SDD_KHOA_SUA") + _bien("12-van-don.js", "VD_GC_MAU") + _js("12-van-don.js", "vdGcHang", "vdSoLuong", "vdSl", "vdGcKem", "vdGcBanh", "vdGcDau", "vdGcCuoi", "vdGcDu") + _js("00-nen.js", "anhMon", "addDays") + \
 		_js("97-hop-thu.js", "htkTomSua") + _js("63-don-dat-truoc.js", *MAN)
 
 

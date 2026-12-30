@@ -45,7 +45,7 @@ VIEC = {"dung_gio": DUNG_GIO, "xin_doi": XIN_DOI, "nguoi_khac": NGUOI_KHAC}
 
 O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi", "xn_kenh", "sdt_dat")
 # Ô Vận đơn cần đọc để tính dòng xác nhận (kem_xn) ở mọi danh sách.
-O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "ngay_giao",
+O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "don_event", "ngay_giao",
 	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
 
 TRAN_LAN = 3  # số lần máy hỏi tối đa cho một vận đơn
@@ -111,8 +111,8 @@ def dau(vd):
 
 
 def la_don_giao(vd):
-	"""Đơn giao tận nơi cho khách lẻ. Điều chuyển, khách tự lấy, đơn sỉ không hỏi."""
-	return not (vd.get("la_dieu_chuyen") or vd.get("diem_pickup") or vd.get("don_si")
+	"""Đơn giao tận nơi cho khách lẻ. Điều chuyển, khách tự lấy, đơn sỉ, đơn event không hỏi."""
+	return not (vd.get("la_dieu_chuyen") or vd.get("diem_pickup") or vd.get("don_si") or vd.get("don_event")
 		or vd.get("kenh") == "Khách tự lấy" or vd.get("cach_nhan") == "Tự lấy")
 
 

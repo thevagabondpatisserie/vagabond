@@ -91,13 +91,16 @@ def luu_nhom(ks=None):
 # ---------------------------------------------------------------- lượt chạy
 
 def quet():
-	"""Cron 10 phút. Chưa chọn nhóm hay đang tắt thì dừng ngay."""
-	if frappe.flags.get("vagabond_kiem_that") or not cint(frappe.db.get_single_value(Z.DT, "bat")) or not frappe.db.get_single_value(Z.DT, "giay_nhom"):
+	"""Cron 10 phút. Tờ quá hạn thì lượt nào cũng dọn; chưa chọn nhóm hay đang tắt thì dọn xong là dừng, không đọc chat."""
+	if frappe.flags.get("vagabond_kiem_that"):
 		return 0
 	khoa = ("%s:%s" % (KHOA, frappe.local.site))[:64]
 	if not cint((frappe.db.sql("select get_lock(%s, 0)", (khoa,)) or [[0]])[0][0]):
 		return 0
 	try:
+		_don_cu()  # trước mọi điều kiện bật, tắt: tắt đọc nhóm rồi thì ảnh cũ vẫn phải xoá đúng hẹn
+		if not cint(frappe.db.get_single_value(Z.DT, "bat")) or not frappe.db.get_single_value(Z.DT, "giay_nhom"):
+			return 0
 		return _mot_luot()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
@@ -113,7 +116,6 @@ def _mot_luot():
 	c = Z._cd()
 	if not cint(c.bat) or not Z._chu_con_dung(c.chu):
 		return 0
-	_don_cu()
 	trang, tok, nho = c.trang, Z._tok(c), _nho(c)
 	n = 0
 	for v in nhom(c).values():

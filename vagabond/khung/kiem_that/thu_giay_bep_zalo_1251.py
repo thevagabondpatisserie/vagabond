@@ -13,7 +13,7 @@ from frappe.utils import add_to_date, getdate, now_datetime
 from vagabond import giay_bep_so_banh as G, giay_bep_zalo as Q, zalo_gd as Z
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
-from vagabond.khung.kiem_that.thu_giay_bep_so_banh_1249 import _btp, _la, btp_rieng
+from vagabond.khung.kiem_that.thu_giay_bep_so_banh_1249 import _btp, _la, btp_rieng, chi_btp
 from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
 from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
 
@@ -91,7 +91,7 @@ def _chay(b, goc, ma):
 
 
 def _xem_ghi(ma, ngay, moi, tep_ds, sales, bep, ngoai):
-	dong = lambda ai: [x for x in _la(ai, lambda: Q.cho(str(ngay)))["dong"] if x["ma"] == ma]  # noqa: E731
+	dong = lambda ai: [x for x in _la(ai, lambda: chi_btp(ma, lambda: Q.cho(str(ngay))))["dong"] if x["ma"] == ma]  # noqa: E731
 	r = dong(sales)
 	dung("Sales thấy Bếp làm, ghi được", any(x["o"] == "sx" and (x["so"], x["hong"], x["duoc"]) == (4, 1, 1) for x in r))
 	la("đọc không ghi gì", _btp(ma), 10)

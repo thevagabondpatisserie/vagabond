@@ -127,12 +127,12 @@ export function taoTrang(D, mt = {}) {
     }
     if (canHoi() && st.lan < SO_LAN_HOI) hen(hoiLai, NHIP_HOI);
   }
-  async function traThe() {
+  async function traThe(loai) {
     const th = st.tt && st.tt.the;
     if (!th || st.dangTra) return;
     st.dangTra = true; st.loiThe = '';
     let m = null;
-    try { m = await ghi('vagabond.onepay.tao_gd', {ma: th.ma, k: th.k}); } catch (_) { m = null; }
+    try { m = await ghi('vagabond.onepay.tao_gd', typeof loai === 'string' ? {ma: th.ma, k: th.k, the: loai} : {ma: th.ma, k: th.k}); } catch (_) { m = null; }
     if (m && typeof m.url === 'string' && /^https:\/\//.test(m.url)) { dieuHuong(m.url); return; }
     let cau = '';
     try { cau = JSON.parse(JSON.parse(m._server_messages)[0]).message || ''; } catch (_) {}
@@ -206,9 +206,12 @@ export function taoTrang(D, mt = {}) {
       h('button', {type: 'button', role: 'radio', 'data-cach': x[0], 'aria-checked': (st.cachTra === x[0]) ? 'true' : 'false', class: {on: st.cachTra === x[0]}, onClick: () => { st.cachTra = x[0]; }}, x[1]))));
     else con.push(h('p', {class: 'bn6-cach'}, [logoCach(k.the ? 'the' : 'bank'), h('span', giaTri(bn.thanh_toan))]));
     if (traBangThe) {
-      con.push(h('button', {type: 'button', class: 'bn6-nut', id: 'nut-the', disabled: st.dangTra, onClick: traThe},
-        [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'})]),
-          st.dangTra ? chu('bien_nhan_tt_dang_chuyen', 'Đang chuyển sang OnePay...') : chu('bn684_nut_onepay', 'THANH TOÁN QUA ONEPAY')]));
+      /* v1258 (anh Việt 30/12/2026): cổng OnePay chỉ mở đúng loại thẻ. Đơn qua form chưa hỏi loại thẻ nên có hai nút; đơn web đã chọn lúc đặt thì một nút. */
+      (haiCach ? [['nut-the', 'card', chu('bn1258_the_qt', 'THẺ QUỐC TẾ')], ['nut-atm', 'atm', chu('bn1258_the_atm', 'THẺ ATM NỘI ĐỊA')]]
+        : [['nut-the', null, chu('bn684_nut_onepay', 'THANH TOÁN QUA ONEPAY')]]).forEach(x => con.push(
+        h('button', {type: 'button', class: 'bn6-nut', id: x[0], disabled: st.dangTra, onClick: () => traThe(x[1])},
+          [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'})]),
+            st.dangTra ? chu('bien_nhan_tt_dang_chuyen', 'Đang chuyển sang OnePay...') : x[2]])));
       con.push(h('p', {class: 'bn6-phu'}, chu('bien_nhan_tt_the_mo', 'Quý khách được chuyển sang trang bảo mật của OnePay để nhập thẻ và mã OTP.')));
       if (st.loiThe) con.push(h('p', {class: 'bn6-loi', role: 'status'}, st.loiThe));
     } else if (k.ck) {

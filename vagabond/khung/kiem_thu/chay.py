@@ -42,7 +42,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tach_marketing_1101,
 	thu_tach_thu_ngan_1217,
 	thu_xem_truoc_link_1226,
-	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
+	thu_ghi_moc_1076, thu_bao_cham_cong_1079, thu_gio_thang_1252,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,
 	thu_man_treo_913,
@@ -287,6 +287,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mot_man_don_hang_1090,
 	thu_chong_nham_1090,
 	thu_si_van_don_1102,
+	thu_si_cong_no_1253,
+	thu_don_event_gom_1254,
+	thu_si_xuat_thieu_1255,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
@@ -330,6 +333,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
 	thu_gia_si_890,
+	thu_de_xuat_gia_si_1257,
 	thu_si_ngung_ban_899,
 	thu_gop_ma_si_1083,
 	thu_them_quan_si_1099,
@@ -833,7 +837,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_tep_950,
 	thu_khoa_van_don_1047,
 	thu_toc_do_1053,
-	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
+	thu_ghi_moc_1076, thu_bao_cham_cong_1079, thu_gio_thang_1252,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,
 	# v913 màn đứng mãi ở đồng hồ cát khi máy chủ báo lỗi (Test chấm công 20/12/2026).
@@ -962,6 +966,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hoi_truoc_giao_1142,
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
+	thu_link_chi_the_1258,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,

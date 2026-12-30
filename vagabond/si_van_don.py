@@ -12,7 +12,7 @@ Luật:
 2. Địa chỉ nằm trong Sổ địa chỉ khách có sẵn, chép vào từng đơn lúc đặt. Đơn chưa có địa chỉ
    vẫn có vận đơn, màn chỉ nhắc.
 3. Vận đơn chỉ lo việc giao: không thu hộ, không lập phiếu giao hàng, không xuất hoá đơn. Hai
-   việc đó vẫn do người bấm ở màn Đơn sỉ web (banh_si.giao_hang).
+   việc đó vẫn do người bấm trong đơn, ở màn Đơn hàng (banh_si.giao_hang).
 """
 
 import json
@@ -67,6 +67,12 @@ def duoc_giao(lich, trang_thai):
 	"""Đơn còn được chở đi không. Hoá đơn xuất lúc bánh rời kho nên đơn có hoá đơn vẫn có thể đang
 	trên đường. THUẦN."""
 	return can_van_don(lich, trang_thai) or (lich == "da_chot" and trang_thai == "da_giao")
+
+
+def nhac_xe_cu(kenh, ma_chuyen):
+	"""Mở lại vận đơn đã từng gọi xe: huỷ vận đơn trên app không huỷ chuyến bên hãng, mà mã chuyến sắp gỡ khỏi vận đơn, nên
+	phải nói ngay cho người bấm. Dùng chung đơn sỉ, đơn event. THUẦN."""
+	return "Vận đơn cũ đã gọi xe %s, chuyến %s. Huỷ chuyến đó trên ứng dụng của hãng trước khi gọi xe mới." % (kenh or "của hãng", ma_chuyen) if ma_chuyen else ""
 
 
 def viec_dong_bo(t, vd):
@@ -216,6 +222,7 @@ def dong_bo(so_name, mo_lai=0):
 			frappe.get_doc(VD, vd.name).add_comment("Comment", "Mở lại vận đơn, gỡ chuyến %s cũ %s." % (vd.kenh or "", vd.booking_id))
 		frappe.db.set_value(VD, vd.name, {"trang_thai": "Chờ giao", "ngay_giao": t["ngay_hen"], "shipper": None,
 			"kenh": "Shipper nội bộ", "chuyen": "", "thu_tu": 0, "ly_do_loi": "", "ban_chup": "", "booking_id": "", "tracking_url": ""})
+		nhac = nhac_xe_cu(vd.kenh, vd.booking_id)
 	if viec in ("huy", "dung", "ngay") and vd.booking_id:
 		nhac = "Đã gọi xe %s cho đơn này, đổi hoặc huỷ chuyến trên ứng dụng của hãng." % (vd.kenh or "")
 	elif viec in ("huy", "dung") and vd.shipper:
@@ -247,7 +254,7 @@ def _khong_thi_noi(t):
 	if t["lich"] == "cho_khach":
 		return "Đơn %s đang chờ khách đồng ý ngày giao mới. Khách đồng ý thì đơn tự vào danh sách giao." % t["ma"]
 	if t["lich"] != "da_chot":
-		return "Đơn %s chưa chốt ngày giao. Chốt ngày ở màn Đơn sỉ web rồi phân công." % t["ma"]
+		return "Đơn %s chưa chốt ngày giao. Mở đơn, bấm Chốt ngày giao rồi phân công." % t["ma"]
 	return "Đơn %s trả trước, chưa nhận đủ tiền. Tiền về thì đơn tự vào danh sách giao." % t["ma"]
 
 

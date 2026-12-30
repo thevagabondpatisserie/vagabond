@@ -1256,6 +1256,34 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 **Lưu ý**
 - Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng; tin Bếp không ghi giá.
 
+## Phân công giao đơn event ở màn Đơn hàng
+Từ khoá: giao đơn event, phân công event, giao tea break, vận đơn event, chip Event, còn thu, đơn tiệc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, giám đốc | Đơn hàng | [[Phân công giao hàng]], [[Gọi xe]], [[Mở đơn event]] |
+
+Đơn event, tea break, bánh công ty đã lên thì nằm chung màn Đơn hàng với đơn lẻ, có chip Event. Báo giá, hợp đồng chưa thành đơn thì chưa hiện ở đây.
+
+**Các bước**
+1. Mở Đơn hàng, lọc nguồn Event nếu chỉ muốn xem đơn event.
+2. Xem trên thẻ: giờ giao, đủ món, nơi giao, số tiền còn thu hoặc trả sau.
+3. Bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
+4. Đổi món, ngày, nơi giao, giá, thu tiền: mở đơn, bấm [[Mở đơn event]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn đã huỷ, không phân công giao | Lên đơn event mới |
+| Đơn chưa có nơi giao | Mở đơn event, ghi Địa điểm rồi lưu |
+| Vận đơn chưa đổi theo đơn | Bấm [[Phân công giao hàng]] để làm lại ngay, hoặc chờ 5 phút máy tự làm |
+
+**Lưu ý**
+- Lưu bản mới của đơn event thì vận đơn tự đổi theo ngày, giờ, nơi giao, món. Huỷ đơn thì vận đơn tự huỷ.
+- Đã gọi xe của hãng thì máy nhắc, đổi hoặc huỷ chuyến trên ứng dụng của hãng.
+- Người giao không thu tiền đơn event. Khách trả thì ghi ở đơn event.
+- Đơn giao trước khi có phần này hiện là Đã qua ngày giao, không cần làm gì.
+
 ## Lên đơn bánh công ty làm từ món có sẵn (cắt nhỏ, đổi cỡ, in logo)
 Từ khoá: bánh công ty, bánh sỉ, Bûche cắt nhỏ, đổi cỡ, cỡ 1/2, 1/3, 1/4, hộp, in logo, thiệp, bánh quà tặng doanh nghiệp
 
@@ -2849,7 +2877,7 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 **Các bước**
 1. Mở Đơn bánh thiết kế riêng, bấm một đơn để xem Chi tiết đơn đặt trước.
 2. Bấm [[Thu phần còn lại]], chọn cách trả: tiền mặt, chuyển khoản QR hoặc Thẻ OnePay.
-3. Thẻ: khách quét mã bằng điện thoại, bấm Thanh toán bằng thẻ trên trang OnePay. OnePay báo thành công là tự ghi tiền.
+3. Thẻ: khách quét mã bằng điện thoại, bấm "Thẻ quốc tế" hoặc "Thẻ ATM nội địa", điền thẻ trên trang OnePay. OnePay báo thành công là tự ghi tiền.
 4. Khách chuyển khoản: bấm [[Khách đã chuyển, kiểm tiền về]].
 5. Giao bánh: bấm [[Giao bánh và xuất hoá đơn]].
 
@@ -2858,30 +2886,30 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
+Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
-
-Quán đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
+| Sales | Khách sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Khách này trả công nợ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
 **Các bước**
 1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: bấm [[＋ Thêm quán]].
-2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
-3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
-4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
-5. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
-6. Đơn hàng và Sales, ô Đơn hàng: bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
-7. Bấm [[Giao hàng và xuất hoá đơn]] để trừ kho và xuất hoá đơn. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
+2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ).
+3. Mở Đơn hàng, chọn nguồn Sỉ (ô Đơn sỉ web mở sẵn bộ lọc này). Bấm một đơn, [[Chốt ngày giao]].
+4. Khách trả công nợ mà đơn ghi Chờ chuyển khoản: bấm [[Khách này trả công nợ]]. Mọi đơn đang chờ của khách đổi theo.
+5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
+6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
+7. Bấm [[Phân công giao hàng]] hoặc Gọi xe.
+8. Bấm [[Giao hàng và xuất hoá đơn]]. Kho thiếu bánh vẫn xuất được, hàng về máy tự trừ. Giao rồi chưa xuất thì nằm ở Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
 - Quán điền nơi giao lúc đặt web, lần sau tự điền.
+- Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
-- Người giao không thu tiền đơn sỉ.
-- Đơn sỉ web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
+- Người giao không thu tiền.
+- Bếp, Kho xem ở Đơn sỉ web.
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ theo số lượng, mua nhiều giảm nhiều, bảng giá quán mới, mức sàn
@@ -2991,21 +3019,32 @@ Bánh sỉ dùng chung mã với bánh lẻ. Giá riêng của quán là giá h�
 - Đơn khách tự đặt trên web luôn giá niêm yết; quán sỉ tự đặt ở trang Bánh sỉ.
 
 ## Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
-Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ
+Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ, giá sỉ so với giá vốn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán | Giá hợp đồng sỉ, Việc cần làm | Duyệt giá, [[Trả lại]] |
 
-Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì phải chờ Kế toán duyệt. Giám đốc không duyệt việc này.
+Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì phải chờ Kế toán duyệt. Món chưa có giá ở bảng mức sàn cũng chờ duyệt. Kế toán duyệt là giá áp luôn, giám đốc không xác nhận thêm.
 
 **Các bước**
 1. Mở Kế toán > Công nợ > Giá hợp đồng sỉ (hoặc dòng Giá hợp đồng sỉ chờ duyệt ở Việc cần làm).
 2. Mỗi thẻ ghi quán, món, giá xin, mức sàn và số chênh.
-3. Đồng ý: bấm nút Duyệt giá, xác nhận. Quán trả giá này từ ngày áp dụng.
-4. Không đồng ý: bấm [[Trả lại]], gõ lý do để Sales sửa.
+3. Đọc khung Hệ thống đề xuất. Bấm Xem chi tiết so giá để xem phần còn lại, giá bán lẻ, giá quán khác.
+4. Đồng ý: bấm nút Duyệt giá, xác nhận. Quán trả giá này từ ngày áp dụng.
+5. Không đồng ý: bấm [[Trả lại]]. Câu lý do có thể đã soạn sẵn, sửa lại rồi gửi.
+
+| Đề xuất | Nghĩa là |
+|---|---|
+| Nên duyệt | Giá vốn trong mức cho phép |
+| Cần xem | Vượt mức cho phép, giá vốn thấp khác thường, hoặc chưa đặt mức |
+| Nên trả lại | Giá xin không đủ bù tiền nguyên liệu |
+| Chưa đủ số | Món chưa có công thức hoặc công thức thiếu giá |
 
 **Lưu ý**
+- Hệ thống chỉ đề xuất, không tự duyệt.
+- Giá vốn chỉ gồm nguyên liệu, chưa có công thợ, điện, mặt bằng. Chỉ Kế toán và giám đốc thấy.
+- Mức cho phép đang là 40% giá chưa thuế, đổi ở Cài đặt, ô "Giá vốn tối đa trên giá sỉ (%)".
 - Nhóm Zalo kế toán nhận tin khi có giá chờ duyệt (có số tiền).
 - Hợp đồng đã hết hạn thì không duyệt được: trả lại để Sales gửi giá mới.
 
@@ -3014,12 +3053,12 @@ Từ khoá: ngày muốn nhận, ngày giao xác nhận, dời ngày giao sỉ, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Bếp | Đơn sỉ web, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
+| Sales, Bếp | Đơn hàng, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
 
 Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày giao xác nhận trên cùng đơn, khách không đặt lại.
 
 **Các bước**
-1. Đơn sỉ web: mở đơn có chip Chờ xếp lịch, xem thẻ Lịch giao.
+1. Đơn hàng, nguồn Sỉ: mở đơn có nút Chốt ngày giao, xem khối Nhận bánh.
 2. Bấm [[Chốt ngày giao]], chọn ngày Bếp làm kịp, bấm [[Lưu ngày giao]].
 3. Trùng ngày khách muốn: đơn chốt ngay. Khác ngày: đơn sang Chờ khách đồng ý, nhắn Zalo để khách vào Tài khoản bấm Đồng ý.
 4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới. Vận đơn của đơn tự đổi ngày theo.
@@ -3037,7 +3076,7 @@ Từ khoá: ngày làm sỉ, làm trước ngày giao, đổi ngày làm, đơn 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, Sales | Kiểm bánh, Đơn sỉ web | [[Đổi ngày làm]], [[Lưu ngày làm]] |
+| Bếp, Sales | Kiểm bánh, Đơn hàng | [[Đổi ngày làm]], [[Lưu ngày làm]] |
 
 Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp làm trước ngày giao 1 ngày: đơn giao thứ Sáu hiện ở Kiểm bánh thứ Năm.
 
@@ -3053,7 +3092,7 @@ Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp
 - Khách trả tiền sau ngày làm dự kiến: Kiểm bánh hôm nay hiện đơn ở mục Ngày làm dự kiến đã qua, chưa cộng vào số phải làm. Kiểm tra tủ, chưa có bánh thì bấm [[Đổi ngày làm]] chọn hôm nay. Chưa đủ tiền thì chờ tiền về. Quá ngày giao thì Sales hẹn lại với khách.
 - Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
 - Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
-- Màn Đơn sỉ web (thẻ Lịch giao) có dòng Bếp làm để Sales xem.
+- Mở đơn sỉ ở màn Đơn hàng, khối Nhận bánh có dòng Bếp làm để Sales xem.
 - Bảng ngày cũ chỉ xem, không đổi ngày làm được.
 
 ## Tin Zalo Bánh có sẵn hôm nay
@@ -4097,12 +4136,12 @@ Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ ngân hàng", "Theo dõi tài xế" |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ quốc tế", "Thẻ ATM nội địa", "Theo dõi tài xế" |
 
-Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
+Sales đọc để trả lời khách. Mỗi đơn một link, trang tự đổi theo đơn.
 
 **Khách thấy gì**
-1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ ở trang OnePay). Trang mở sẵn cách Sales đã chọn.
+1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR), "Thẻ quốc tế" hoặc "Thẻ ATM nội địa" (trang OnePay). Trang mở sẵn cách Sales đã chọn.
 2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
 3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
 4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
@@ -4113,7 +4152,7 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 
 **Lưu ý**
 - Khách trả cách nào thì đơn và hoá đơn nháp ghi cách đó. Trả cả hai cách thì hoá đơn có hai dòng.
-- Không có "Thẻ ngân hàng": còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
+- Không có hai dòng thẻ: còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
 - Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Tiền về trễ thì đơn vẫn nhận.
 - Link gửi trước bản này không có hạn.
 
@@ -4151,13 +4190,15 @@ Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, �
 **Các bước**
 1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
 2. Tin Xác nhận đơn kèm link tự gửi khách. Tin đang tắt thì bấm [[Gửi link thẻ]] ở khối Đơn của khách.
-3. Khách mở link, chọn "Thẻ ngân hàng", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
+3. Khách mở link, chọn "Thẻ quốc tế" hoặc "Thẻ ATM nội địa", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
 4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện mã QR và link, bấm [[Chép link gửi khách]].
 
 **Lưu ý**
 - Khách trả hai lần, trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
 - Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
 - Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
+- Trang OnePay mở từ link này chỉ nhận thẻ (từ v1260). Khách muốn chuyển khoản thì chọn "Chuyển khoản" trên link của đơn.
+- Không tạo link trên trang quản lý OnePay để gửi khách: link đó có mã QR của OnePay, khách chuyển khoản vào thì tiệm mất phí, tiền về chậm và đơn không tự nhận tiền.
 
 ## Madeleine: Điền từ chat
 Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này, chat tư vấn khách
