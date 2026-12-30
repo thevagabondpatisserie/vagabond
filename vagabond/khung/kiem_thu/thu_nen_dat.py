@@ -319,3 +319,14 @@ def _ca_dung_it():
 	d = {"can": 60, "co": 40, "dvt": "Cái", "het_mua": "2026-12-31", "ve": "2026-12-22", "dung_it": (50, 100)}
 	dung("câu", "Tới lần đếm mới dùng 50, trong khi bánh đã giao cần 100: có thể đặt ít hơn." in nd.cau_giai(d))
 	dung("không gửi ô thô về màn", "dung_it" not in nd._ra_man(d))
+
+
+@ca("nên đặt: phần kế hoạch đang thiếu tính cả khi chưa đủ số liệu xuất (góp ý PR 1275)")
+def _ca_ke_hoach_thieu():
+	from vagabond import nen_dat_deu as nu
+
+	k = {"nen": 50, "muc": 80, "giai": "A."}
+	la("chưa có lịch sử xuất mà kế hoạch thiếu 100", nu.them_ke_hoach(None, 100, "Gram"), {"nen": 100.0, "muc": 100.0, "giai": "Kế hoạch sản xuất đang thiếu 100 g."})
+	la("không có kế hoạch thì giữ nguyên", [nu.them_ke_hoach(x, 0, "Gram") for x in (None, k)], [None, k])
+	la("kế hoạch cần nhiều hơn, ít hơn", [nu.them_ke_hoach(k, x, "Gram")["nen"] for x in (100, 40)], [100.0, 50])
+	la("kế hoạch nằm trong mức đủ dùng thì mức giữ nguyên", nu.them_ke_hoach(k, 60, "Gram")["muc"], 80)

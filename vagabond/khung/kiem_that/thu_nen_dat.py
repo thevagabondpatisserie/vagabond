@@ -141,9 +141,13 @@ def _deu():
 		dung("mức đủ dùng không thấp hơn số nên đặt", d["muc"] >= d["nen"] > 0)
 		la("kho khác chưa xuất lần nào thì không đoán", tinh(kho_nhan={w.mon: [w.bep]})["chua_biet"], 3)
 
-		phieu = tt.lap_phieu([dict(may, sl=may["sl"] + 5000)], kho=w.kho, bo_phan=tt.BO_PHAN_KE_HOACH)
-		ten = getattr(phieu, "name", phieu)
+		ten = tt.lap_phieu([dict(may, sl=may["sl"] + 5000)], kho=w.kho, bo_phan=tt.BO_PHAN_KE_HOACH)
 		la("kế hoạch sản xuất đang thiếu nhiều hơn thì theo kế hoạch", tinh()["nen"], (may["sl"] + 5000) * may["he_so"])
+		la("kế hoạch thiếu ở kho này không làm kho khác phải mua", tinh(kho_nhan={w.mon: [w.bep]})["chua_biet"], 3)
+		ten_bep = tt.lap_phieu([dict(may, sl=may["sl"] + 7)], kho=w.bep, bo_phan=tt.BO_PHAN_KE_HOACH)
+		la("kho chưa có lịch sử xuất vẫn biết phần kế hoạch thiếu", (tinh(kho_nhan={w.mon: [w.bep]})["nen"], tinh()["nen"]),
+			((may["sl"] + 7) * may["he_so"], (may["sl"] + 5000) * may["he_so"]))
+		frappe.get_doc("Material Request", ten_bep).cancel()
 		frappe.db.sql("update `tabMaterial Request Item` set ordered_qty = stock_qty where parent = %s", ten)
 		la("phiếu kế hoạch đã lên đơn thì không cộng lại", tinh()["nen"], so_may)
 

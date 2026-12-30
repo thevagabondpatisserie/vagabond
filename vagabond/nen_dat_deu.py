@@ -62,6 +62,18 @@ def cau(d):
 	return ra + ": đủ khoảng %d ngày. Mỗi ngày dùng %s, đặt %d ngày thì về." % (int(con), chu_so(d["dung"], d["dvt"]), d["cho"])
 
 
+def them_ke_hoach(k, can, dvt):
+	"""Thêm phần kế hoạch sản xuất đang thiếu ở ĐÚNG kho này. k: {"nen", "muc", "giai"} hoặc None khi chưa đủ số liệu xuất.
+	Thiếu cho kế hoạch là số đã biết, nên có nó thì không còn là chưa tính được (Codex PR 1275). THUẦN."""
+	can = flt(can)
+	if can <= EPS or (k and can <= k["nen"] + EPS):
+		return k
+	cau_kh = "Kế hoạch sản xuất đang thiếu %s." % chu_so(can, dvt)
+	if not k:
+		return {"nen": can, "muc": can, "giai": cau_kh}
+	return {"nen": can, "muc": max(k["muc"], can), "giai": k["giai"] + " " + cau_kh}
+
+
 def gop_kho(cac):
 	"""Một món nhận về nhiều kho: cộng số từng kho. Một kho chưa đủ số liệu thì cả món chưa tính được. THUẦN."""
 	if not cac or any(x is None for x in cac):
@@ -81,11 +93,11 @@ def _so_ngay_cai():
 
 
 def _ke_hoach_xin(cac_ma):
-	"""{mã: số chưa lên đơn} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt."""
-	return {r[0]: flt(r[1]) for r in frappe.db.sql("""select mri.item_code, sum(mri.stock_qty - mri.ordered_qty) from `tabMaterial Request Item` mri
+	"""{(mã, kho): số chưa lên đơn} máy vừa soạn vì kế hoạch sản xuất thiếu: phải mua, không coi là vượt."""
+	return {(r[0], r[1]): flt(r[2]) for r in frappe.db.sql("""select mri.item_code, mri.warehouse, sum(mri.stock_qty - mri.ordered_qty) from `tabMaterial Request Item` mri
 			join `tabMaterial Request` mr on mr.name = mri.parent
 		where mr.docstatus = 1 and mr.status != 'Stopped' and mri.stock_qty > mri.ordered_qty and mr.material_request_type = 'Purchase' and mr.bo_phan_yeu_cau = %(bp)s and mri.item_code in %(ma)s
-			and mr.transaction_date >= %(tu)s group by mri.item_code""", {"bp": tt.BO_PHAN_KE_HOACH, "ma": tuple(cac_ma),
+			and mr.transaction_date >= %(tu)s group by mri.item_code, mri.warehouse""", {"bp": tt.BO_PHAN_KE_HOACH, "ma": tuple(cac_ma),
 		"tu": add_days(nowdate(), -tt.SO_NGAY_NGHI)})}
 
 
@@ -125,20 +137,18 @@ def tinh(cac_ma, kho_nhan=None, bo_qua_don=None, hom_nay=None):
 			g = bang[kho].get(chung.get(m) if chung.get(m) in bang[kho] and mon[chung[m]].stock_uom == i.stock_uom else m)
 			cho = tt.ngay_cho_hang(g["giao"])
 			s = tinh_mon(g["xuat"], hom_nay, i.item_group in nvl, cho, g["ton"] + g["cho_ve"] - g["xin"], i.shelf_life_in_days, *cai)
+			can = sum(ke_hoach.get((x, kho), 0) for x in {m, *g["cac_ma"]})
 			if s is None:
-				cac.append(None)
+				cac.append(them_ke_hoach(None, can, i.stock_uom))
 				continue
 			hs = he_so.get((m, i.purchase_uom)) if i.purchase_uom and not i.vgb_hang_can else 0
 			goi = lambda v, hs=hs or 1.0: tt.chan_goi(v, hs) * hs  # noqa: E731
-			cac.append({"nen": goi(s["nen"]), "muc": goi(s["tran"]), "giai": cau({"ten_kho": kiem_ke.ten_noi_dem(kho), "ton": g["ton"],
-				"cho_ve": g["cho_ve"], "xin": g["xin"], "dung": s["dung"], "cho": cho, "dvt": i.stock_uom})})
+			cac.append(them_ke_hoach({"nen": goi(s["nen"]), "muc": goi(s["tran"]), "giai": cau({"ten_kho": kiem_ke.ten_noi_dem(kho), "ton": g["ton"],
+				"cho_ve": g["cho_ve"], "xin": g["xin"], "dung": s["dung"], "cho": cho, "dvt": i.stock_uom})}, can, i.stock_uom))
 		k = gop_kho(cac)
 		d = {"ma": m, "ten": i.item_name or m, "dvt": i.stock_uom, "nguon": "deu"}
 		if not k:
 			ra[m] = dict(d, chua_biet=3)
 			continue
-		can = ke_hoach.get(m, 0)
-		if can > k["nen"] + EPS:
-			k["giai"] += " Kế hoạch sản xuất đang thiếu %s." % chu_so(can, i.stock_uom)
-		ra[m] = dict(d, chua_biet=0, nen=max(k["nen"], can), muc=max(k["muc"], can), it_nhat=flt(i.get(bao_bi.O_IT)), giai=k["giai"])
+		ra[m] = dict(d, chua_biet=0, nen=k["nen"], muc=k["muc"], it_nhat=flt(i.get(bao_bi.O_IT)), giai=k["giai"])
 	return ra
