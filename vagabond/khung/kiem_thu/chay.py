@@ -978,6 +978,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_the_don_1216,
 	# v1227 bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026).
 	thu_tra_banh_1227,
+	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
+	thu_may_soan_sao_ke_1230,
 )
 
 

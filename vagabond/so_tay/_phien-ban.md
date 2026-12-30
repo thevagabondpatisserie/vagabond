@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1230
+- Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Mới: Một nút Duyệt ở Sao kê chưa có chứng từ làm thêm được lô chi MB, hồ sơ APP, thẻ Visa, và lập phiếu thu nháp khi khách ghi số hoá đơn. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Sửa: Tin 08:00 không còn bắt làm khoản chưa tới lúc: quảng cáo Meta trong tháng và tiền khách đặt trước trong 14 ngày. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Việc Kế toán / Thu mua: Mở Sao kê chưa có chứng từ, bấm nút Duyệt khoản máy soạn sẵn, xem lại danh sách rồi duyệt một lần. Khoản chưa làm được có ghi lý do trên từng dòng. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+
 ## v1229
 - Sức khoẻ hệ thống trên Hôm nay của giám đốc
 Sửa: Sức khoẻ hệ thống chỉ đưa lên việc cần người làm. Lỗi của bản cũ chưa lặp lại và lỗi kỹ thuật gom một dòng riêng, bấm mới mở. | Sức khoẻ hệ thống trên Hôm nay của giám đốc

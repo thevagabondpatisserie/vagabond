@@ -980,6 +980,30 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
+## Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Từ khoá: máy soạn sẵn, duyệt cả loạt, lô chi LC, thẻ Visa MB, Zalo Ads, số hoá đơn, phiếu thu nháp, tin 08:00
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Duyệt N khoản máy soạn sẵn]] |
+
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, bấm [[Duyệt N khoản máy soạn sẵn]]. Mỗi dòng ghi rõ máy sẽ làm gì.
+2. Bấm [[Duyệt N khoản]], xác nhận. Kết quả hiện trên từng dòng, khoản chưa ghi có lý do.
+
+Máy làm giúp:
+- Lô chi MB, hồ sơ APP: ghi nhận đã thanh toán khi giám đốc đã duyệt và có uỷ nhiệm chi. Hồ sơ chờ duyệt giữ nguyên, duyệt xong bấm lại.
+- Thẻ Visa MB, trừ quảng cáo Meta: ghi Nợ tài khoản mọi lần trước của đơn vị đó, Có ngân hàng. Đơn vị mới: phần mềm ghi 6417, còn lại ghi 3311 chờ hoá đơn. Sai tài khoản thì lập bút toán tay ở khoản đó.
+- Lãi tiền gửi: Có 515.
+- Khách ghi đúng số hoá đơn, đúng số còn nợ: lập phiếu thu nháp. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ, tab Tiền đã về.
+
+Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền khách đặt trước trong 14 ngày.
+
+**Vì sao không thấy**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Các lần trước ghi vào nhiều tài khoản | Lập bút toán, chọn tài khoản |
+| Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
+
 ## Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
 Từ khoá: trả nợ thẻ, thẻ tín dụng Shinhan, tự trừ ngày 10, 3411, dư nợ thẻ, đến hạn thanh toán
 

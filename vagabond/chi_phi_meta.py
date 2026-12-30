@@ -72,6 +72,9 @@ MAU_KHONG = re.compile(r"ANNUAL|THUONG\s*NIEN|THƯỜNG\s*NIÊN|INTEREST|\bLAI\b
 # Trạng thái từng giao dịch trên màn đối soát
 MOC_MB = "2026-11-01"
 MAU_MB = re.compile(r"RETAIL\s*VISA\w*-(\d+)-([\d.,]+)-([A-Z]{3})-(\d+)-(.*?)-\s*THE\s*(\d+)\s*$", re.I)
+# v1230: quẹt thẻ tại quầy, trường thứ hai là số thẻ đã che chứ không phải tiền gốc và loại tiền:
+# "POSRETAIL-<số>-<thẻ đã che>-<mã>-<đơn vị>-The <thẻ>".
+MAU_MB_POS = re.compile(r"POS\s*RETAIL-(\d+)-[\dX*]+-(\d+)-(.*?)-\s*THE\s*(\d+)\s*$", re.I)
 NGUON_MB = "mb"
 
 GD_VAO = "Vào bút toán"
@@ -137,7 +140,9 @@ def tach_mb(mo_ta):
 	"""Đọc một dòng sao kê thẻ Visa MB. THUẦN. None nếu không phải dạng đó."""
 	m = MAU_MB.search(str(mo_ta or "").strip())
 	if not m:
-		return None
+		p = MAU_MB_POS.search(str(mo_ta or "").strip())
+		return {"so": p.group(1), "tien_goc": "", "tien_te": "VND", "ma": p.group(2),
+			"dv": chuan_dv(p.group(3)), "the4": p.group(4)[-4:]} if p else None
 	return {"so": m.group(1), "tien_goc": m.group(2), "tien_te": m.group(3).upper(), "ma": m.group(4),
 		"dv": chuan_dv(m.group(5)), "the4": m.group(6)[-4:]}
 
