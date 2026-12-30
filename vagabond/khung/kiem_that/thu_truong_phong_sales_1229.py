@@ -142,6 +142,19 @@ def _dem():
 			d.set("chot_ton", [])
 			d.save()
 		dung("trên Desk cũng vậy", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(tren_desk)))
+
+		def sua_so():
+			d = frappe.get_doc(M.DT, doc.name)
+			d.chot_ton[0].so_luong = 999
+			d.save()
+		dung("sửa riêng số trên Desk cũng chặn", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(sua_so)))
+
+		def ghi_chu():
+			d = frappe.get_doc(M.DT, doc.name)
+			d.dong[0].ghi_chu = "KT1229"
+			d.save()
+		_la_nguoi(sales, lambda: khong_nem("Sales sửa ô khác trên Desk vẫn lưu được", ghi_chu))
+		_la_nguoi(sales, lambda: khong_nem("Sales bấm Đồng bộ vẫn được", dong_bo))
 		la("số còn nguyên", (cint(_dong(doc).con_thuc_te), dem()), (60, 1))
 		_la_nguoi(sales, lambda: khong_nem("Sales gõ ô ngày khác", lambda: M.dat_ton_dau(doc.name, str(add_days(ngay, 3)), ma, 999)))
 		la("ô Sales gõ chỉ đổi bảng ngày, không đổi số cả mùa", cint(_dong(doc).con_thuc_te), 60)

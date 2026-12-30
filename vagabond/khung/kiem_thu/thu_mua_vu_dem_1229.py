@@ -223,6 +223,17 @@ def _():
 		doc.get_doc_before_save = lambda: cu
 		doc.flags.vgb_dem = False
 		MD.chan_sua_dem(doc)
+		x = doc.chot_ton[0]
+		for o, moi in (("so_luong", 999), ("cho_chot", 1), ("dem_tu", 5), ("giu", "[]"), ("ap_mua", 0), ("chot_boi", "")):
+			cu_o = getattr(x, o)
+			setattr(x, o, moi)
+			dung("Desk đổi riêng ô %s thì chặn" % o, bi_chan(lambda: MD.chan_sua_dem(doc)))
+			setattr(x, o, cu_o)
+		don = doc["don_mua"]
+		doc["don_mua"] = "{}"
+		dung("đổi bản đơn đã cất cũng chặn", bi_chan(lambda: MD.chan_sua_dem(doc)))
+		doc["don_mua"] = don
+		MD.chan_sua_dem(doc)
 		giu = list(doc.chot_ton)
 		doc["chot_ton"][:] = []
 		dung("Desk xoá dòng thì chặn", bi_chan(lambda: MD.chan_sua_dem(doc)))

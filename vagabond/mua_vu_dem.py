@@ -24,11 +24,16 @@ def la_quan_ly():
 
 
 def _moc_dem(doc):
-	return {(x.ma_hang, str(getdate(x.ngay)), cint(x.dem_tu), cint(x.dem_quay), cint(x.cho_chot), x.chot_boi or "") for x in (doc.get("chot_ton") if doc else None) or [] if x.ma_hang and x.ngay and cint(x.ap_mua)}
+	"""Mọi thứ quyết định số còn bán theo lần đếm: từng dòng có hiệu lực hay chờ nhận, và bản đơn đã cất để tính lại."""
+	if not doc:
+		return [], "", ""
+	return sorted((x.ma_hang, str(getdate(x.ngay)), str(x.dem_ngay or "")[:10], cint(x.so_luong), cint(x.dem_tu), cint(x.dem_quay), cint(x.dem_may), cint(x.dem_sx), cint(x.cho_chot), x.chot_boi or "",
+		x.giu or "", str(x.moc_don or "")[:19], str(x.luc_chot or "")[:19]) for x in doc.get("chot_ton") or [] if x.ma_hang and x.ngay and cint(x.ap_mua)), doc.get("don_mua") or "", str(doc.get("don_doc_luc") or "")[:19]
 
 
 def chan_sua_dem(doc):
-	"""Số đếm và số quản lý đã nhận chỉ đổi qua tấm Đếm bánh hoặc bởi quản lý Sales. Gọi khi lưu mùa nên chặn cả Desk (Codex #1253)."""
+	"""Số đếm và số quản lý đã nhận chỉ đổi qua tấm Đếm bánh hoặc bởi quản lý Sales. Gọi khi lưu mùa nên chặn cả Desk (Codex #1253).
+	Máy tính lại theo đơn mới (đồng bộ) và lưu đếm thì tự đặt cờ vgb_dem trên bản ghi vừa mở ở máy chủ; cờ không gửi được từ trình duyệt."""
 	if getattr(doc.flags, "vgb_dem", 0) or la_quan_ly() or _moc_dem(doc) == _moc_dem(doc.get_doc_before_save()):
 		return
 	frappe.throw(CAU_CHAN_SUA, frappe.PermissionError)
@@ -102,6 +107,7 @@ def sau_dong_bo(doc, don, luc_doc):
 	mo[hom_nay] = sorted(set(mo.get(hom_nay) or []) | _dang_mo_ban(doc))
 	doc.don_mua = json.dumps({"don": [T.don_goi(x) for x in don if x["ngay"] >= gan], "dat": dat, "mo": mo}, ensure_ascii=False, separators=(",", ":"))
 	doc.don_doc_luc = luc_doc
+	doc.flags.vgb_dem = True
 	tinh_lai(doc, don)
 
 
