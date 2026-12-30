@@ -4057,6 +4057,32 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Tin Xác nhận đơn tự kèm link thanh toán khi đơn trả chuyển khoản. Có lời chúc thì tin ghi lại lời chúc để khách soát chính tả. Đơn Tạm thì chưa gửi.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
 
+## Madeleine: nhắn lại khách hỏi dở
+Từ khoá: nhắn lại khách, bám đuôi, khách im, khách chưa chốt, nên nhắn lại, chưa thanh toán, như Botcake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales | Madeleine, bánh răng, mục Nhắn lại khách hỏi dở | công tắc, [[Sửa chữ]], [[Lưu cài đặt]] |
+| Sales | Madeleine, chip lọc Nên nhắn lại | [[Gửi]], [[Sửa]], [[Bỏ]] |
+
+**Trước đây**: khách hỏi rồi im thì Sales phải tự nhớ để nhắn lại.
+**Từ nay**: khách im 3 giờ thì hệ thống soạn sẵn một câu theo đúng chỗ khách dừng. Sales xem rồi bấm Gửi, hệ thống không tự gửi.
+
+**Quản lý Sales bật** (mặc định tắt)
+1. Bật Gợi ý cho Sales trước, vì năm trong bảy nhóm cần đọc tin khách.
+2. Bật Hệ thống soạn, Sales bấm gửi, rồi bật từng nhóm. Bấm [[Lưu cài đặt]].
+3. Dưới mỗi nhóm có số 7 ngày: đã gửi, khách nhắn lại, có đơn.
+
+**Sales làm mỗi ngày**
+1. Lọc chip Nên nhắn lại, hoặc xem Cần làm hôm nay.
+2. Đọc câu soạn: đúng thì [[Gửi]], cần đổi thì [[Sửa]], không nên nhắn thì [[Bỏ]] (khách đó không bị nhắc nữa cho tới khi nhắn lại).
+3. Hội thoại có dòng nội bộ "Khách đang chờ" là tiệm còn nợ câu trả lời, khách công ty, bánh đã hết hoặc khách đã đủ thông tin mà chưa có đơn: Sales tự xử lý.
+
+**Lưu ý**
+- Mỗi khách tối đa hai tin trong 7 ngày, chỉ từ 8 giờ tới 21 giờ và trong giờ kênh cho nhắn.
+- Khách trả lời, đã mua, đã trả tiền, khiếu nại, nói thôi, nói đã đặt nơi khác hoặc nhắc dị ứng thì không soạn, câu đang chờ tự bỏ.
+- Không áp cho Zalo riêng, nhóm chat và chat Facebook, Instagram của Sonneto.
+
 ## Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
 Từ khoá: chat tư vấn khách, link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới
 
@@ -4391,8 +4417,8 @@ Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, 
 Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, xếp kín trang A4. Không cần Figma.
 
 **Các bước**
-1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
-2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu]].
+1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]: chỉ các đơn chưa in được đưa vào. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
+2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu, cỡ]].
 3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
 4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
 5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
@@ -4401,8 +4427,32 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 | Việc | Cách làm |
 |---|---|
 | Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
-| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn |
+| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn. Chỉ một lá thì bấm [[Sửa chữ, màu, cỡ]] rồi chọn cỡ |
+| Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, cờ tự ra 18 cm |
 | Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
+
+## Xem đơn nào chưa in cờ
+Từ khoá: chưa in cờ, đã in cờ, thiếu cờ, in lại cờ, đổi lời chúc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[Chưa in cờ]], [[Đã in cờ]] |
+
+Đơn có lời chúc thì trên dòng đơn có nhãn báo tình trạng cờ. Đơn không cần cờ thì không có nhãn.
+
+**Các bước**
+1. Ở đầu màn Đơn hàng, bấm [[Chưa in cờ]] để chỉ còn đơn thiếu cờ. Bấm lại lần nữa để bỏ lọc.
+2. Bấm [[In cờ]], rồi bấm in ở đáy màn. Trang in mở ra là các đơn đó được ghi Đã in cờ.
+3. In hỏng thì bấm [[Đã in cờ]], rồi [[In lại cờ]].
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Nhãn Đổi lời chúc, in lại cờ | Lời chúc hoặc bánh đã đổi sau khi in. Bỏ lá cờ cũ, in lá mới |
+| Cờ làm tay, làm bằng Tạo cờ nhanh | Mở đơn, bấm [[Đánh dấu đã có cờ]] |
+| Đơn hai lá mà mới in một lá | Đơn vẫn là Chưa in cờ. In nốt lá kia, hoặc không cần thì bấm [[Đánh dấu đã có cờ]] |
+| Bấm in rồi mà không in ra giấy | Mở đơn, bấm [[Đánh dấu chưa in cờ]] |
+| Muốn biết ai in, lúc nào | Mở đơn, xem dòng trên nút in cờ |
 
 **Lưu ý**
 - Sửa chữ ở đây chỉ đổi lá cờ sắp in, lời chúc trên đơn giữ nguyên.
@@ -4418,15 +4468,19 @@ Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nh�
 
 **Các bước**
 1. Ở Đơn hàng hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
-2. Gõ mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm: Very Cherry: Happy Birthday Anna. Dán nguyên ghi chú đơn cũng được.
-3. Bấm [[Tạo cờ]], nhìn lại rồi in như thường.
+2. Gõ lời chúc, hoặc bấm câu có sẵn rồi gõ thêm tên. Lá cờ hiện ngay ở trên.
+3. Bấm chọn màu. Hoặc bấm tên bánh thì cờ tự ra màu của bánh đó.
+4. Bấm [[+]] nếu cần nhiều lá giống nhau. Cần lá khác thì bấm [[Thêm cờ khác]].
+5. Bấm [[Xem và in ... cờ]], nhìn lại rồi in như thường.
+
+Có sẵn nhiều lời chúc thì bấm [[Dán nhiều lời chúc]]: mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm. Ví dụ Very Cherry: Happy Birthday Anna.
 
 **Màu cờ**
 | Việc | Cách làm |
 |---|---|
-| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
+| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu, cỡ]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
 | Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
-| Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
+| Khách dặn giữ chữ thường | Bấm [[Giữ nguyên chữ]], ở đây hoặc trong [[Sửa chữ, màu, cỡ]] |
 
 ## Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
 Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lượng, màu bánh, ghi chú đơn, đọc đơn, đồ kèm, không cắm cờ
@@ -4484,7 +4538,7 @@ Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa ph�
 | Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | Dòng đỏ có thể quên giao ở đầu màn |
 
 **Các bước**
-1. Thấy dòng đỏ thì bấm vào: danh sách chỉ còn các đơn đó.
+1. Thấy dòng đỏ ghi số đơn có thể quên giao thì bấm [[Xem]]: danh sách chỉ còn các đơn đó.
 2. Chưa ai đi giao: bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
 3. Đã giao rồi: mở đơn, ghi đúng người giao hoặc hãng xe và trạng thái. Đơn tự ra khỏi dòng đỏ.
 
