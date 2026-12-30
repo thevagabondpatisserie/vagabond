@@ -119,7 +119,8 @@ def _nguon_cua_ca():
 	kq = S.ap_luot(qs, bay_gio, chi_ten=[])
 	nen._DA_TAO.extend((S.DT, t) for t in kq["ten"])
 	k = S.cho_man(bay_gio, chi_ten=kq["ten"])
-	la("lỗi bản cũ: không vào danh sách việc phải làm, không nhãn Mới", ([d["pham_vi"] for d in k["su_co"]], [(d["pham_vi"], d["tt"], d["moi"]) for d in k["ky_thuat"]]),
+	# Site bench tắt bộ hẹn giờ thì màn tự thêm dòng "hẹn giờ tắt" (phạm vi rỗng), không phải sự cố của ca.
+	la("lỗi bản cũ: không vào danh sách việc phải làm, không nhãn Mới", ([d["pham_vi"] for d in k["su_co"] if d["pham_vi"]], [(d["pham_vi"], d["tt"], d["moi"]) for d in k["ky_thuat"]]),
 		([], [("ca793_nguon", T.THEO_DOI, 0)]))
 	moc = S._moc_ban()
 	dung("mốc cập nhật app đọc được trên bảng thật (chỉ đọc), hoặc chưa có", moc is None or isinstance(moc, datetime))
