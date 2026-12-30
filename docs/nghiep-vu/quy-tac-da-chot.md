@@ -727,3 +727,9 @@
 ## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
+
+## Sao kê chưa có chứng từ: máy ghi một lượt, xem lại rồi mới cho chạy hằng ngày (anh Việt 30/12/2026, v1230)
+- Nguyên văn: "Lên kế hoạch cho máy chạy hết mấy cái này đi". Anh chọn "Một lượt này, rồi xem lại": KHÔNG có lịch tự ghi sổ hằng ngày cho tới khi anh xem kết quả và chọn lại.
+- Một lượt là người có quyền ghi sổ bấm nút Duyệt sẵn có trên màn. Máy chỉ soạn khi khớp chắc; không chắc thì nói lý do, để người xem. Một nguồn `may_soan_sao_ke.py`.
+- Lô chi và hồ sơ APP đi đúng cửa cũ: phải có giám đốc duyệt và uỷ nhiệm chi. Khách trả theo số hoá đơn chỉ lập phiếu thu nháp.
+- Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.

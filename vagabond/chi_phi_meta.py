@@ -71,7 +71,7 @@ MAU_KHONG = re.compile(r"ANNUAL|THUONG\s*NIEN|THƯỜNG\s*NIÊN|INTEREST|\bLAI\b
 
 # Trạng thái từng giao dịch trên màn đối soát
 MOC_MB = "2026-11-01"
-MAU_MB = re.compile(r"RETAIL\s*VISA\w*-(\d+)-([\d.,]+)-([A-Z]{3})-(\d+)-(.*?)-\s*THE\s*(\d+)\s*$", re.I)
+MAU_MB = re.compile(r"RETAIL\s*(?:VISA)?\w*-(\d+)-([\d.,]+)-([A-Z]{3})-(\d+)-(.*?)-\s*THE\s*(\d+)\s*$", re.I)
 NGUON_MB = "mb"
 
 GD_VAO = "Vào bút toán"
