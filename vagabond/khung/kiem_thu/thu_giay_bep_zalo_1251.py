@@ -76,6 +76,18 @@ def _phieu_sua():
 	la("mẻ hôm qua và mẻ hôm nay thì không nhắc", [z["nhac"] for z in _gop(_luot("L1", _me(_dong(1, 19), ngay="29/12"), luc=HQ), _luot("L2", y, khoa=K))["dong"]], [[], []])
 
 
+@ca("chụp tay trong một lượt hai phiếu cùng bánh khác số: cũng nhắc cả hai, như giấy trong nhóm")
+def _tay_hai_phieu():
+	to, thay = [_me(_dong(1, 19), anh=1), _me(_dong(1, 17), anh=2)], []
+	with um.patch.object(G, "_duoc", lambda: {"sx": 1, "btp": 1}), um.patch.object(G, "_bang", lambda ngay: Doi(dong=[Doi(ma_hang=b["ma"], ten_banh=b["ten"]) for b in BANH])), \
+			um.patch.object(G.frappe, "get_single", lambda *a: Doi(dong=[])), um.patch.object(G, "getdate", lambda *a: NAY), \
+			um.patch.object(G, "_anh", lambda ds: [(b"", "image/jpeg", K1), (b"", "image/jpeg", K2)]), um.patch.object(G, "_goi_ai", lambda tep, banh: {"to": to}), \
+			um.patch.object(G, "_soat", lambda kq, *a: (thay.extend(kq["dong"]), 0)):
+		G.doc("2026-12-30", "[]")
+	la("cả hai phiếu bị nhắc", [(x["so"], "chỉ tích phiếu" in " ".join(x["nhac"])) for x in thay], [(19, True), (17, True)])
+	la("không phiếu nào tích sẵn", [T.soat_btp(x, 0, None, False, False, NAY)["chac"] for x in thay], [0, 0])
+
+
 @ca("v1251 lọc tin: chỉ ảnh, không chữ, không tin trích, không tin đã gỡ, không trước mốc; gom lô theo người, chờ ngừng gửi")
 def _loc():
 	anh = lambda u="https://a.test/1.jpg": {"type": "photo", "url": u}  # noqa: E731
