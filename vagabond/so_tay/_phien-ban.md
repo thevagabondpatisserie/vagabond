@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1238
+- Không đổi thao tác: dấu huyền, dấu sắc của phông chữ trên trang khách vẽ dốc hơn cho dễ đọc.
+
 ## v1237
 - Nhắc sinh nhật sắp tới qua Zalo
 Mới: Nhắc sinh nhật trước 14, 7, 3 ngày và đúng ngày, tự dừng khi khách đã đặt bánh. Đang tắt, có nút Mô phỏng để xem trước. | Nhắc sinh nhật sắp tới qua Zalo
