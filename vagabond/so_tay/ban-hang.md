@@ -558,6 +558,25 @@ Khách trả OnePay cả đơn rồi huỷ bớt món, món còn lại sang số
 | Tiền OnePay của đơn ... đã dùng cho phiếu ... | Một khoản chỉ trả lại một lần, xem phiếu đó |
 | Đơn ... còn hoá đơn ... của chính nó | Tiền thuộc hoá đơn đó, lập phiếu từ hoá đơn đó |
 
+## Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Từ khoá: quẹt thẻ dư, cà thẻ dư, tiền mặt dư, đã nhận 0 đ, bấm nhầm hoàn tiền, bằng chứng chat, đính đoạn chat
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, thu ngân | Doanh số (/doanh-so), màn Chi tiết đơn | [[Chuyển lại tiền dư]] |
+
+Khách trả dư mà vẫn nhận đủ bánh thì bấm [[Chuyển lại tiền dư]], doanh thu giữ nguyên. Phần dư tính cả chuyển khoản, OnePay, quẹt thẻ và tiền mặt.
+
+**Các bước**
+1. Mở đơn, bấm [[Chuyển lại tiền dư]], kiểm số dư hệ thống tính.
+2. Điền tài khoản nhận của khách, bấm [[Gửi duyệt]].
+3. Hệ thống tự tìm chat của khách, đính đoạn khách xin hoàn vào phiếu cho Kế toán.
+
+**Lưu ý**
+- Bấm nhầm Hoàn tiền thì form nhắc khách đang trả dư và có nút chuyển sang đúng chỗ.
+- Quẹt thẻ thì chờ báo cáo máy cà thẻ về, thường hôm sau mới thấy dư.
+- Không tìm thấy chat vẫn gửi được, phiếu ghi Cần xem và Kế toán sẽ hỏi thêm.
+
 ## Hoàn tiền đơn Pancake đã huỷ
 Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, tiền giữ hộ, hoàn tiền đơn huỷ, đơn không có hoá đơn, chờ hoàn, hoàn cọc
 
@@ -4884,7 +4903,7 @@ Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, ch�
 |---|---|---|
 | Sales; nhân viên giao hàng | Đơn hàng; Vận đơn | [[Đã sắp xếp]] |
 
-Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đặt một link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
+Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
 
 **Các bước**
 1. Đơn ghi "Khách xin đổi": mở đơn, đọc yêu cầu, sửa đơn, báo lại khách rồi bấm [[Đã sắp xếp]].
@@ -4903,9 +4922,8 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 **Lưu ý**
 - Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
 - Đơn ngoài khung chat cần mẫu Zalo được duyệt, số người đặt. Zalo hỏng thì gửi WhatsApp.
-- Trang khách không có giá.
-- Hệ thống chỉ nhắn người đặt.
-- Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
+- Trang khách không có giá. Chỉ nhắn người đặt.
+- Đơn đổi giờ, địa chỉ sau khi khách xác nhận thì hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 
 ## Đơn hàng: giao nhiều đơn cùng lúc

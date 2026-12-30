@@ -336,11 +336,21 @@ def _onepay_da_ve(si, don_cu="", cong_ty=None):
 		return 0.0, []
 
 
+def nguon_tien(si, don_cu="", cong_ty=None):
+	"""Tiền khách đã trả cho đơn theo từng nguồn. MỘT nguồn cho màn xem, lúc lập phiếu, màn kế toán và phần soát phiếu:
+	SePay, OnePay theo bảng kê, v1239 thêm quẹt thẻ theo báo cáo máy cà thẻ và tiền mặt quầy ghi (Sales báo
+	30/12/2026: khách quẹt thẻ dư mà nút Chuyển lại tiền dư báo đã nhận 0 đ)."""
+	from vagabond import soat_hoan_tien as soat
+
+	kw = {"cong_ty": cong_ty} if cong_ty is not None else {}
+	ra = {"sepay": flt(_tien_da_nhan(si, **kw)), "onepay": flt(_onepay_da_ve(si, don_cu, **kw)[0]), "the": flt(soat.tien_the(si, **kw))}
+	ra["tien_mat"] = flt(soat.tien_mat(si, sum(ra.values())))
+	return ra
+
+
 def _tien_da_nhan_tien_du(si, don_cu="", cong_ty=None):
-	"""Tiền khách đã trả cho đơn, dùng cho phiếu NỘP THỪA: SePay cộng OnePay
-	theo bảng kê. MỘT nguồn cho màn xem, lúc lập phiếu và màn kế toán."""
-	the, _ma = (_onepay_da_ve(si, don_cu, cong_ty=cong_ty) if cong_ty is not None else _onepay_da_ve(si, don_cu))
-	return round(flt((_tien_da_nhan(si, cong_ty=cong_ty) if cong_ty is not None else _tien_da_nhan(si))) + flt(the), 0)
+	"""Tổng tiền khách đã trả cho đơn, dùng cho phiếu NỘP THỪA (nguon_tien)."""
+	return round(sum((nguon_tien(si, don_cu, cong_ty=cong_ty) if cong_ty is not None else nguon_tien(si, don_cu)).values()), 0)
 
 
 def _sdt_don_pancake(ma_don):
@@ -1458,10 +1468,14 @@ def _bao_ke_toan(ho_so, si):
 		tong = "{:,.0f}".format(flt(si.grand_total)).replace(",", ".")
 		phan = "toàn bộ đơn" if flt(ho_so.so_tien) >= flt(si.grand_total) - 0.5 else "một phần đơn"
 		ly_do = (ho_so.ly_do or "") + ((": " + ho_so.dien_giai) if ho_so.dien_giai else "")
+		# v1239: đính đoạn chat vào phiếu và nói luôn kết quả soát trong tin (không có số tài khoản, không có nội dung chat).
+		from vagabond import soat_hoan_tien
+
+		soat = soat_hoan_tien.luc_gui(ho_so.name)
 		ten = kenh_zalo.bao_hoac_ghi_loi(
 			"viec", "cong_no", "Yêu cầu hoàn tiền %s đ chờ chi: %s" % (tien, ho_so.name),
 			["Hoá đơn gốc %s (tổng %s đ), hoàn %s" % (si.name, tong, phan),
-				"Lý do: %s" % (ly_do or "chưa ghi"),
+				"Lý do: %s" % (ly_do or "chưa ghi")] + (["Hệ thống soát: %s" % soat] if soat else []) + [
 				"Người gửi: %s" % (ho_so.nguoi_duyet or ""),
 				"Nội dung CK: %s" % (ho_so.noi_dung_ck or ""),
 				"Mở link bên dưới để xem tài khoản nhận, ảnh khách gửi và xuất thông tin chuyển khoản MB Biz.",
@@ -3105,7 +3119,10 @@ def tinh_trang(si_name=None):
 	# ho so hoan tien cu cua khach nay chu khong doan.
 	goi_y = {}
 	kh = frappe.db.get_value(SI, si_name, "customer")
-	if kh:
+	from vagabond.khach_hang import la_khach_gop
+
+	# v1239: "Khách lẻ Online" là giỏ dùng chung, tài khoản lần trước ở đó là của người khác.
+	if kh and not la_khach_gop(kh):
 		cu = frappe.db.get_value(
 			DT, {"khach": kh, "so_tk": ["is", "set"]}, ["ten_tk", "so_tk", "ngan_hang"],
 			as_dict=True, order_by="creation desc",
@@ -3118,9 +3135,25 @@ def tinh_trang(si_name=None):
 		"so_tien": flt(d.grand_total),
 		"ly_do_co_the": list(LY_DO),
 		"goi_y_tk": goi_y,
+		# v1239: phần khách trả dư, để form Hoàn tiền nhắc dùng đúng nút Chuyển lại tiền dư.
+		"tien_du": _phan_du(si_name),
 		"khach": _khach_tren_don(si_name, kh),
 		"canh_bao_hddt": (d.get("custom_hddt_so") or "").strip(),
 	}
+
+
+def _phan_du(si_name):
+	"""Phần khách trả vượt tổng đơn, 0 khi không dư. Chỉ để nhắc: đọc hỏng thì coi như không có gì để nhắc."""
+	try:
+		si = frappe.get_doc(SI, si_name)
+		return tran_tien_du(_tien_da_nhan_tien_du(si), flt(si.grand_total))[1]
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "hoan_tien: doc phan du")
+		return 0.0
 
 
 KHACH_LE = "Khách lẻ Online"
@@ -3355,6 +3388,7 @@ def _doc_ds(trang_thai="", so_dong=100, tim="", cong_ty=None, chi_doc=False):
 				frappe.db.set_value(DT, d["name"], "so_hddt", that, update_modified=False)
 			d["so_hddt"] = that
 	if chi_doc:
+		_bo_anh_chat(ds_, "anh")
 		for d in ds_:
 			_che_doc(d)
 			_tep_doc(d, "anh")
@@ -3560,6 +3594,7 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	ra["don"] = None
 	if d.hoa_don and frappe.db.exists(SI, d.hoa_don):
 		si = frappe.get_doc(SI, d.hoa_don)
+		nguon = nguon_tien(si, d.get("don_tra_tien") or "", cong_ty=cong_ty) if chi_doc else nguon_tien(si, d.get("don_tra_tien") or "")
 		ra["don"] = {
 			"name": si.name,
 			"ngay": str(si.posting_date or ""),
@@ -3567,12 +3602,14 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 			# nhan va tong don. Voi phieu tien nop thua thi chenh lech giua
 			# hai con so nay chinh la can cu duy nhat, khong co anh chup nao
 			# thay the duoc.
-			"da_nhan_sepay": (_tien_da_nhan(si, cong_ty=cong_ty) if chi_doc else _tien_da_nhan(si)),
-			# v667: tiền OnePay theo bảng kê (cả đơn Pancake cũ ghi trên phiếu)
-			# và phần nộp thừa máy tính, cùng một hàm với lúc Sales lập phiếu.
+			"da_nhan_sepay": nguon["sepay"],
+			# v667: tiền OnePay theo bảng kê (cả đơn Pancake cũ ghi trên phiếu), v1239 quẹt thẻ, tiền mặt,
+			# và phần nộp thừa, cùng một hàm với lúc Sales lập phiếu.
 			"don_tra_tien": d.get("don_tra_tien") or "",
-			"da_nhan_onepay": (_onepay_da_ve(si, d.get("don_tra_tien") or "", cong_ty=cong_ty) if chi_doc else _onepay_da_ve(si, d.get("don_tra_tien") or ""))[0],
-			"nop_thua": tran_tien_du((_tien_da_nhan_tien_du(si, d.get("don_tra_tien") or "", cong_ty=cong_ty) if chi_doc else _tien_da_nhan_tien_du(si, d.get("don_tra_tien") or "")), flt(si.grand_total))[1],
+			"da_nhan_onepay": nguon["onepay"],
+			"da_nhan_the": nguon["the"],
+			"da_nhan_tien_mat": nguon["tien_mat"],
+			"nop_thua": tran_tien_du(round(sum(nguon.values()), 0), flt(si.grand_total))[1],
 			"tong": flt(si.grand_total),
 			"da_thu": flt(si.grand_total) - flt(si.outstanding_amount),
 			# Ma don Pancake (anh Viet 19/08/2026: *"bo sung luon truong ma
@@ -3657,6 +3694,7 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	# không có chỗ nào để đính (v523, HT-2026-02900).
 	ra["sinh_lai_duoc"] = 1 if (_duoc_tu_choi() and ket_chung_tu(d)) else 0
 	if chi_doc:
+		_bo_anh_chat([ra], "anh", "unc")
 		_che_doc(ra)
 		_tep_doc(ra, "anh")
 		_tep_doc(ra, "unc")
@@ -4730,6 +4768,24 @@ def _che_doc(d):
 			d[k] = 0
 
 
+# Ảnh khung chat hệ thống chép vào phiếu (soat_hoan_tien.dinh_chat, huy_don.bang_chung_chat), nhận ra bằng đầu tên tệp.
+DAU_ANH_CHAT = "khung-chat-"
+
+
+def _bo_anh_chat(ds, *cot):
+	"""v1239: người chỉ xem (số tài khoản đã che) không nhận ảnh khung chat, vì khách hay nhắn đủ số tài khoản trong đó.
+	Áp cho cả bản chép sang phiếu chi. Đường tải tệp chặn ở _tep_ht."""
+	tep = sorted({f["tep"] for d in ds for k in cot for f in d.get(k) or []})
+	if not tep:
+		return
+	chat = {f.name for f in frappe.get_all("File", filters={"name": ["in", tep]}, fields=["name", "file_name"], limit_page_length=0)
+		if str(f.file_name or "").startswith(DAU_ANH_CHAT)}
+	for d in ds:
+		for k in cot:
+			if d.get(k):
+				d[k] = [f for f in d[k] if f["tep"] not in chat]
+
+
 def _tep_doc(d, cot):
 	from urllib.parse import urlencode
 	for f in d.get(cot) or []:
@@ -4748,6 +4804,8 @@ def _tep_ht(ho_so, tep):
 		f = frappe.db.get_value("File", {"name": tep, "attached_to_doctype": dt, "attached_to_name": ma},
 			["name", "file_name", "file_url"], as_dict=True)
 		if f:
+			if ct is not None and str(f.file_name or "").startswith(DAU_ANH_CHAT):
+				frappe.throw("Ảnh khung chat chỉ Sales và Kế toán xem được.", frappe.PermissionError)
 			return f
 	frappe.throw("Tệp không thuộc phiếu hoàn tiền đang xem.", frappe.PermissionError)
 
