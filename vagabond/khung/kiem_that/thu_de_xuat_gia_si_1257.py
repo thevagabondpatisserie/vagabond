@@ -8,6 +8,7 @@ from unittest.mock import patch
 import frappe
 
 from vagabond import gia_si as gs
+from vagabond import thue_ban_ra
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, chu_thu, dung, la
 from vagabond.khung.kiem_that.thu_banh_si_630 import _khach
@@ -29,7 +30,8 @@ def _():
 	_bom(thieu, [(nl, 5000), (trong, 10)])
 	kh = _khach("Khách sỉ kiểm 1257", 1).name
 	kh2 = _khach("Khách sỉ kiểm 1257 khác", 1).name
-	with patch.object(gs, "san_cua_mon", lambda ma, hn=None: None), patch.object(gs, "_nguong_von", lambda: 35.0):
+	with patch.object(gs, "san_cua_mon", lambda ma, hn=None: None), patch.object(gs, "_nguong_von", lambda: 35.0), \
+			patch.object(thue_ban_ra, "han_8", lambda: thue_ban_ra.HAN_8_LUAT):  # khung bench giữ 8% mãi, ca này cần mốc thật
 		a = gs.gui_gia_hd(kh, banh, 44000, tu_ngay=frappe.utils.nowdate(), den_ngay="2027-06-30")
 		b = gs.gui_gia_hd(kh, thieu, 44000)
 		la("món chưa có mức sàn thì chờ", (a["trang_thai"], b["trang_thai"]), (gs.TT_CHO, gs.TT_CHO))
