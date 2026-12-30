@@ -162,7 +162,8 @@ def _deu():
 			return po
 		po = don(3000, 0)
 		la("đơn nháp đã đủ dùng thì chưa cần mua, chính đơn đó thì không tự trừ mình", (tinh()["nen"], tinh(bo_qua_don=po.name)["nen"]), (0.0, so_may))
-		frappe.delete_doc("Purchase Order", po.name, force=1, ignore_permissions=True)
+		frappe.db.set_value("Purchase Order", po.name, "vgb_huy", 1)
+		la("đơn nháp đã Huỷ phiếu thì không tính là đang về", tinh()["nen"], so_may)
 		po = don(d["muc"], 1)
 		la("mua tới mức đủ dùng: không dấu vượt", (po.docstatus, po.get(nen_dat.O_AI) or "", po.items[0].get(nen_dat.O_NEN)), (1, "", so_may))
 		po.cancel()
