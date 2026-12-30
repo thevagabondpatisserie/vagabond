@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1226
+- Không đổi thao tác: ảnh và câu xem trước khi dán link Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng vào Zalo.
+
 ## v1218
 - Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 Sửa: Ô Bán hàng trên trang chủ tách thành hai ô: Đơn hàng và Sales, Thu ngân POS. Màn bên trong, link và quyền không đổi. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS

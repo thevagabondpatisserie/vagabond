@@ -991,6 +991,8 @@ doc_events = {
 update_website_context = [
 	"vagabond.hooks._dinh_tuyen_ten_mien",
 	"vagabond.lib.og_theo_ten_mien",
+	# v1226: thẻ xem trước của trang đơn hàng, thanh toán gửi khách.
+	"vagabond.xem_truoc_link.ngu_canh",
 	# v664: thẻ Google Analytics cho các trang khách (chỉ trang chèn {{ vgb_ga_head }}).
 	"vagabond.do_luong_ga.ngu_canh",
 	# UI Nghệ sĩ công nghệ (PR 1): trạng thái giao diện mới của trang app /bep,

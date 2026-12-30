@@ -41,6 +41,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_toc_do_1053,
 	thu_tach_marketing_1101,
 	thu_tach_thu_ngan_1217,
+	thu_xem_truoc_link_1226,
 	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,

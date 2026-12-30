@@ -447,8 +447,9 @@ def cac_cong_cua(email):
 # ------------------------------------------------------------- dựng trang
 
 def dung_html():
+	from vagabond import xem_truoc_link
 	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "cong_ncc.html"), encoding="utf-8") as f:
-		return f.read()
+		return xem_truoc_link.chen(f.read(), "ncc")
 
 
 try:
