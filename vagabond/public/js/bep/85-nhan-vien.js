@@ -221,6 +221,7 @@ function nvMo(r) {
   if (r.ho_so && r.nhan_vien && r.nhom !== 'nghi') {
     viec.push({ value: 'bdnghi', label: 'Báo nghỉ việc', phu: 'Ngày làm cuối, lý do, ngày nhân viên báo; Kế toán duyệt', icon: '📝' });
     viec.push({ value: 'bddoi', label: 'Đổi lương, cấp quản lý', phu: 'Lương, phụ cấp, cấp quản lý, loại nhân viên, bộ phận, địa điểm; Kế toán duyệt', icon: '🔁' });
+    viec.push({ value: 'bdphat', label: 'Phiếu phạt', phu: 'Ghi lỗi để đánh giá, không trừ tiền, không trừ phép', icon: '⚠️' });
   }
   if (typeof coMoCaiDatNs === 'function' && coMoCaiDatNs() && (r.ho_so || r.nhan_vien)) viec.push({ value: 'quyenbp', label: 'Bộ phận kiêm nhiệm và ngoại lệ', phu: 'Soạn đề xuất quyền của người này, chưa áp dụng', icon: '🔐' });
   if (!viec.length) {
@@ -236,6 +237,7 @@ function nvMo(r) {
     else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
     else if (it.value === 'tk') nvMoiTk(r);
     else if (it.value === 'bdnghi' || it.value === 'bddoi') { bdMoPhieu(r.ho_so, r.ho_ten, it.value === 'bdnghi' ? 'Nghỉ việc' : 'Thay đổi'); }
+    else if (it.value === 'bdphat') go(function () { return scrPpTao({ ho_so: r.ho_so, ho_ten: r.ho_ten }); });
     else if (it.value === 'tvct' || it.value === 'tvnghi') nvGhiTv(r, it.value === 'tvct' ? 'chinh_thuc' : 'nghi');
   });
 }

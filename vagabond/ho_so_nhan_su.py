@@ -1269,6 +1269,7 @@ def _cho_man(doc):
 		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
 		# v889 (anh Việt 17/12/2026): bàn giao tài sản xong thì hồ sơ có tài sản đang giữ, bấm sang máy.
 		"tai_san": _tai_san(doc),
+		"phieu_phat": _phieu_phat(doc),
 		# v917: phần Công việc ở tiệm của hồ sơ mời bằng số (None khi không có).
 		"cong_viec": _cong_viec_cho_man(doc, tt, tra, la_chu, bo_sung),
 		# v944: hồ sơ đã duyệt, chính chủ tự sửa liên hệ và gửi tài khoản nhận lương mới (lich_su_ns).
@@ -1296,6 +1297,18 @@ def _cong_viec_cho_man(doc, tt, tra, la_chu, bo_sung=False):
 		ra["chon"] = {"bo_phan": mnv._ds_bo_phan(), "diem": [{"k": k, "ten": t} for k, t in mnv._diem_co().items()],
 			"loai_nv": list(mnv.LOAI_NV)}
 	return ra
+
+
+def _phieu_phat(doc):
+	"""v1265: phiếu phạt đã duyệt, chỉ chính chủ thấy ở hồ sơ của mình; quản lý xem ở Biến động nhân sự."""
+	if not _la_chu(doc) or not doc.nhan_vien:
+		return []
+	try:
+		from vagabond import phieu_phat_ns
+		return phieu_phat_ns.cua_nguoi(doc.nhan_vien)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: phiếu phạt")
+		return []
 
 
 def _tai_san(doc):
