@@ -4370,9 +4370,10 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 | Việc | Cách làm |
 |---|---|
 | Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
-| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn. Chỉ một lá thì bấm [[Sửa chữ, màu, cỡ]] rồi chọn cỡ |
+| Lá cờ dài bao nhiêu | Bánh 16, 18, 20 cm cờ 19 cm. Bánh 12 cm cờ 12 cm. Máy tự chọn |
+| Muốn cỡ khác | Cả lượt in: bấm [[Chọn cỡ khác]] ở đầu màn. Chỉ một lá: bấm [[Sửa chữ, màu, cỡ]] rồi chọn, từ 10 tới 22 cm |
 | Bẻ hai đầu xong thấy cờ ngắn lại | Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. Cần cờ dài hơn thì chọn cỡ lớn hơn |
-| Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, cờ tự ra 18 cm |
+| Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, bánh 12 cm ra cờ 15 cm, bánh lớn hơn ra cờ 22 cm |
 | Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
 
 ## Xem đơn nào chưa in cờ

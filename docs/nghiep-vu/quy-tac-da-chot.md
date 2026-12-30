@@ -727,3 +727,7 @@
 ## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
+
+## Cờ cắm bánh (anh Việt 30/12/2026, v1228)
+- Bánh 16, 18, 20 cm dùng cờ dài 19 cm, bánh 12 cm dùng cờ dài 12 cm. Sales vẫn chọn được cỡ khác. Một nguồn: `coTheoBanh` trong `63-don-dat-truoc.js`.
+- Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không bóng, không nét gấp. Nhân viên cắt rồi tự bẻ.
