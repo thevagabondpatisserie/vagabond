@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1235
+- Chấm công: vào ca, ra ca
+Sửa: Nút Vào ca, Ra ca vẽ thành cánh cửa. Cửa mở là chưa vào ca, chấm xong cửa đóng; Ra ca xong cửa mở lại. Có 10 mẫu, mỗi ngày tự đổi một mẫu. | Chấm công: vào ca, ra ca
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 
