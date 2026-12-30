@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1244
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Tin hỏi khách trước khi giao gửi trong ngày giao, trước khung giờ của từng đơn 1 tiếng rưỡi, sớm nhất 6h45. Không hỏi từ hôm trước nữa. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1243
 - Góc tĩnh: đổi tiếng gõ mõ
 Mới: Màn Gõ mõ có nút Đổi tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Piano Satie. Điện thoại nhớ tiếng đã chọn. | Góc tĩnh: đổi tiếng gõ mõ
