@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1247
+## v1249
 - Đếm một món bánh trên bảng Kiểm bánh
 - Đếm bánh cuối ngày ở quầy và tủ Sales
 Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó để gõ số, không sổ ra cả danh sách. Có nút Đếm tiếp sang món chưa đếm kế tiếp. | Đếm một món bánh trên bảng Kiểm bánh

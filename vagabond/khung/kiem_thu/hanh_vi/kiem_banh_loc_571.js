@@ -249,7 +249,7 @@ ca('go ten KHONG DAU thi loc dung banh, go ma cung ra', async function () {
   bang('xoa chu thi hien lai du', maTrenLuoi(m).length, 5);
 });
 
-/* v1247: mỗi bộ lọc là một chip sổ (select) trên một hàng, theo cách của app. */
+/* v1249: mỗi bộ lọc là một chip sổ (select) trên một hàng, theo cách của app. */
 function chon(m, k, v) {
   var hop = m.tai.getElementById('kb-loc-chip');
   var o = hop.querySelectorAll('select').filter(function (e) { return e.getAttribute('data-loc') === k; })[0];

@@ -276,7 +276,7 @@ def _quyen():
 	la("cửa ghi hỏi quyền ghi", [x[1] for x in hoi], ["write"] * 3 + ["read"] * 2)
 
 
-@ca("v1247 trang riêng Kiểm bánh, bán thành phẩm bánh ổ theo giao diện mới của app (giám đốc chê 30/12/2026, lần hai trong ngày)")
+@ca("v1249 trang riêng Kiểm bánh, bán thành phẩm bánh ổ theo giao diện mới của app (giám đốc chê 30/12/2026, lần hai trong ngày)")
 def _giao_dien():
 	app = (GOC / "vagabond/public/js/bep/81-ui-b.js").read_text(encoding="utf-8").lower()
 	for ten, goc in (("kiem-banh", "kb"), ("btp", "bt")):

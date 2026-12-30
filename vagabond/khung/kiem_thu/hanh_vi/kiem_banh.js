@@ -717,7 +717,7 @@ ca('#793 hop Them banh: nut Dong that co chu, Escape dong va tra tieu diem ve nu
   bang('hop khai modal', hop[0].getAttribute('aria-modal'), 'true');
   var nut = hop[0].querySelector('[data-dong]');
   dung('nut Dong la button', nut && String(nut.tagName).toUpperCase() === 'BUTTON');
-  bang('nut Dong noi ro ten (v1247: dau x nhu tam truot cua app)', nut.getAttribute('aria-label').indexOf('Đóng hộp'), 0);
+  bang('nut Dong noi ro ten (v1249: dau x nhu tam truot cua app)', nut.getAttribute('aria-label').indexOf('Đóng hộp'), 0);
   dung('nut Dong 44 x 44', /\.vkb-dau button\{width:44px;height:44px/.test(CSS_TRANG));
   bang('nghe dung mot phim', phim.so(), 1);
   phim.bam('Enter');

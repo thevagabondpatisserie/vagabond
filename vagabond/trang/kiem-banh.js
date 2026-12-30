@@ -96,7 +96,7 @@ var KB_LOC = (function () {
 			oTim.value = st.tim || "";
 			oTim.oninput = function () { doi("tim", oTim.value); };
 		}
-		/* v1247: mỗi bộ lọc một chip trên một hàng, bấm mới sổ (cách của app). Đang mở hộp chọn thì không thay ô. */
+		/* v1249: mỗi bộ lọc một chip trên một hàng, bấm mới sổ (cách của app). Đang mở hộp chọn thì không thay ô. */
 		var tongN = 0;
 		NHOM.forEach(function (n) { tongN += kq.demN[n.k] || 0; });
 		var x = '<div class="kb-hang">'
@@ -1868,7 +1868,7 @@ window.MON_SAN = (function () {
 		KB_LOC.chiaNhom(kq.ds).forEach(function (nh) {
 		x += KB_LOC.tieuDe(nh.ten, nh.ds.length);
 		nh.ds.forEach(function (d) {
-			/* v1247: thẻ quầy cùng khuôn thẻ của Sales: tên trước, số Còn to kèm phép tính, rồi ô sửa, đợt nhập, kiểm tay. */
+			/* v1249: thẻ quầy cùng khuôn thẻ của Sales: tên trước, số Còn to kèm phép tính, rồi ô sửa, đợt nhập, kiểm tay. */
 			x += '<div class="kb-the"><div class="kb-ten">' + anhMon(d.hinh)
 				+ '<div class="kb-tenchu"><span>' + h(d.ten_banh || d.ma_hang) + "</span><b>" + h(d.ma_hang) + "</b></div>"
 				+ (sua && !d.ton_dau && !d.tong_nhap && !d.da_ban && !d.hong && !d.dieu_chinh
