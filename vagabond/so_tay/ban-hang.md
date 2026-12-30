@@ -1788,6 +1788,9 @@ Từ khoá: chụp giấy bếp, sổ lệnh sản xuất, phiếu cân mẻ, m�
 **Lưu ý**
 - Bếp làm do Sales ghi, BTP sẵn do Bếp ghi, như trước. Món không thuộc phần của mình thì hiện nhưng không tích được.
 - Cái hỏng trên Sổ lệnh vẫn tính là Bếp làm và tự sang ô Huỷ, vì đã dùng một vỏ BTP.
+- Bếp làm đã đúng mà ô Huỷ thiếu cái hỏng ghi trên giấy thì món hiện chữ cam, không tích được. Sửa ở ô Huỷ trên bảng.
+- Tên trên giấy khớp nhiều bánh, hoặc thiếu cỡ, thì hệ thống không tích sẵn. Ghi đủ tên và cỡ thì khỏi phải chọn lại.
+- Bếp vừa đếm lại tủ sau khi chụp thì phiếu đó không cộng nữa. Chụp lại để xem số mới.
 - Cùng một ảnh phiếu cân mẻ chỉ cộng một lần. Chụp lại tờ đã cộng thì hệ thống nhắc.
 - Bánh hỏng ở quầy và bánh còn trong tủ vẫn đếm tay.
 

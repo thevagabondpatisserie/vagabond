@@ -8,7 +8,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import getdate
 
-from vagabond import giay_bep_so_banh as G
+from vagabond import btp, giay_bep_so_banh as G
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cau_loi, dung, la
 from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
 from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
@@ -68,4 +68,11 @@ def _():
 	la("BTP 5 cộng 19", _btp(ma), 24)
 	la("nhật ký", frappe.get_all("Nhat Ky BTP", filters={"ma_hang": ma, "ly_do": "giay_bep"}, fields=["truoc", "sau", "nguon", "nguoi"], limit_page_length=0),
 		[{"truoc": "5", "sau": "24", "nguon": K1, "nguoi": bep}])
+	# Bếp đếm lại tủ giữa lúc xem và lúc ghi: giữ số đếm, chụp lại (mốc mới) thì cộng được. Bếp làm sửa về 0 được.
+	dung("Bếp đếm lại", not str(_la(bep, lambda: btp.luu_btp(ma, 30))).startswith("CHẶN"))
+	la("mốc đếm cũ thì bỏ", (_la(bep, lambda: G.ghi(ngay, json.dumps([dict(me, khoa=K2, so=4)])))["xong"], _btp(ma)), (0, 30))
+	with patch.object(G, "_anh", lambda ds: [(b"", "image/jpeg", K2)]), patch.object(G, "_goi_ai", lambda anh, banh: {"to": tra["to"][1:]}):
+		moi = _la(bep, lambda: G.doc(ngay, "[]"))["dong"][0]
+	la("mốc mới thì cộng", (_la(bep, lambda: G.ghi(ngay, json.dumps([dict(moi, so=4)])))["xong"], _btp(ma)), (1, 34))
+	la("Bếp làm 5 về 0, vỏ trả lại", (_la(sales, lambda: G.ghi(ngay, json.dumps([dict(sx, so=0, hong=0, hien=5)])))["xong"], dong()[0], _btp(ma)), (1, 0, 39))
 	la("không sinh dòng sổ cái, sổ kho", so(), truoc)

@@ -39,7 +39,7 @@ function nap(kq) {
 }
 
 (async function () {
-  var a = nap({ dong: [mon({ hong: 1 }), mon({ ma: 'BA2', ten: 'Bánh <b>', chac: 0, nhac: ['Số trên giấy chưa đọc rõ'], so: 0 }), mon({ o: 'btp', ma: 'BA3', khoa: 'giay:1', so: 19, duoc: 0 })], la: [{ ten: 'Lạ <i>', so: 2 }], du: 1, khac: 1 });
+  var a = nap({ dong: [mon({ hong: 1 }), mon({ ma: 'BA2', ten: 'Bánh <b>', chac: 0, nhac: ['Số trên giấy chưa đọc rõ'], so: 0, mo: 1 }), mon({ o: 'btp', ma: 'BA3', khoa: 'giay:1', so: 19, duoc: 0 })], la: [{ ten: 'Lạ <i>', so: 2 }], du: 1, khac: 1 });
   await a.g.GIAY_BEP.chup([{}, {}]); await nghi();
   la('tải hai ảnh rồi đọc một lần', [a.tep, a.goi.length, a.goi[0]], [2, 1, ['doc', { ngay: '2026-12-30', anh: '["/private/files/1.jpg","/private/files/2.jpg"]' }]]);
   la('chỉ tích sẵn món chắc và có quyền', a.el('gy-ghi').textContent, 'Ghi 1 món đã tích');
@@ -48,10 +48,17 @@ function nap(kq) {
   a.tich(1, true); await a.bam('gy-ghi');
   la('món chưa có số thì không gửi', [a.goi.length, a.el('gy-bao').className], [1, 'gy-bao loi']);
   a.go(1, '6'); await a.bam('gy-ghi');
-  la('gửi đúng món đã tích', a.goi[1][1].dong && JSON.parse(a.goi[1][1].dong), [{ o: 'sx', ma: 'BA1', so: 4, hong: 1, hien: 0, khoa: '' }, { o: 'sx', ma: 'BA2', so: 6, hong: 0, hien: 0, khoa: '' }]);
+  la('gửi đúng món đã tích', a.goi[1][1].dong && JSON.parse(a.goi[1][1].dong), [{ o: 'sx', ma: 'BA1', so: 4, hong: 1, hien: 0, khoa: '', moc: '' }, { o: 'sx', ma: 'BA2', so: 6, hong: 0, hien: 0, khoa: '', moc: '' }]);
   la('ghi xong thì bảng tải lại, món bỏ qua có lý do', [a.xong, a.el('gy-ds').textContent.indexOf('đã cộng rồi') >= 0], [1, true]);
   await a.bam('gy-dong');
   la('đóng không hỏi khi đã ghi', [a.hoi, !!a.el('gy-lop')], [0, false]);
+
+  a = nap({ dong: [mon({ so: 0, hien: 5, chac: 0, nhac: ['Bảng đang ghi 5. Tích là thay bằng 0'] }), mon({ ma: 'BA4', hien: 5, hong: 1, chac: 0, khoa_lai: 1, nhac: ['Sửa ở ô Huỷ'] }), mon({ o: 'btp', ma: 'BA5', khoa: 'giay:1', moc: 'nk1', chac: 1, so: 3 })], la: [], du: 0, khac: 0 });
+  await a.g.GIAY_BEP.chup([{}]); await nghi();
+  a.tich(0, true); a.tich(1, true); a.go(2, '0'); await a.bam('gy-ghi');
+  la('BTP số 0 thì không gửi', a.goi.length, 1);
+  a.go(2, '3'); await a.bam('gy-ghi');
+  la('Bếp làm về 0 gửi được, dòng chỉ để sửa Huỷ thì không, BTP kèm mốc đếm', JSON.parse(a.goi[1][1].dong).map(function (x) { return [x.ma, x.so, x.moc]; }), [['BA1', 0, ''], ['BA5', 3, 'nk1']]);
 
   a = nap({ dong: [mon({})], la: [], du: 0, khac: 0 });
   await a.g.GIAY_BEP.chup([1, 2, 3, 4, 5, 6, 7]); await nghi();

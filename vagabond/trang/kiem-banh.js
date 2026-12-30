@@ -2587,8 +2587,8 @@ window.GIAY_BEP = (function () {
 	function goi(m, b) {
 		return fetch("/api/method/vagabond.giay_bep_so_banh." + m, { method: "POST", headers: D.dau(1), credentials: "same-origin", body: JSON.stringify(b) }).then(D.doc);
 	}
-	function so(x) { var t = String(x.go).trim(); return /^\d{1,3}$/.test(t) && Number(t) + x.hong > 0 ? Number(t) : null; }
-	function chon() { return DS.filter(function (x) { return x.tich && x.duoc; }); }
+	function so(x) { var t = String(x.go).trim(); return /^\d{1,3}$/.test(t) && (x.o === "sx" || Number(t) > 0) ? Number(t) : null; }
+	function chon() { return DS.filter(function (x) { return x.tich && x.duoc && !x.khoa_lai; }); }
 	function chuSo(x) {
 		var n = so(x);
 		if (n === null) return "Gõ số cái";
@@ -2596,10 +2596,10 @@ window.GIAY_BEP = (function () {
 			: "BTP sẵn " + Math.max(0, x.hien) + " cộng " + n;
 	}
 	function veDong(x, i) {
-		return '<div class="gy-mon' + (x.nhac.length ? " xem" : "") + '"><label><input type="checkbox" data-tich="' + i + '"' + (x.tich ? " checked" : "") + (x.duoc ? "" : " disabled") + ' aria-label="Ghi ' + h(x.ten) + '">'
+		return '<div class="gy-mon' + (x.nhac.length ? " xem" : "") + '"><label><input type="checkbox" data-tich="' + i + '"' + (x.tich ? " checked" : "") + (x.duoc && !x.khoa_lai ? "" : " disabled") + ' aria-label="Ghi ' + h(x.ten) + '">'
 			+ (x.hinh ? '<img src="' + h(x.hinh) + '" alt="" loading="lazy">' : "<i></i>")
 			+ "<span><b>" + h(x.ten) + '</b><em>Giấy ghi: ' + h(x.viet || x.ma) + "</em></span></label>"
-			+ '<input type="text" inputmode="numeric" data-so="' + i + '" value="' + h(x.go) + '"' + (x.duoc ? "" : " disabled") + ' aria-label="Số cái ' + h(x.ten) + '">'
+			+ '<input type="text" inputmode="numeric" data-so="' + i + '" value="' + h(x.go) + '"' + (x.duoc && !x.khoa_lai ? "" : " disabled") + ' aria-label="Số cái ' + h(x.ten) + '">'
 			+ '<div class="gy-phu"><span data-chu="' + i + '">' + h(chuSo(x)) + "</span>"
 			+ x.nhac.map(function (n) { return "<u>" + h(n) + "</u>"; }).join("")
 			+ (x.duoc ? "" : "<u>" + (x.o === "sx" ? "Ô Bếp làm do Sales ghi" : "BTP sẵn do Bếp ghi") + "</u>") + "</div></div>";
@@ -2638,7 +2638,7 @@ window.GIAY_BEP = (function () {
 		}, Promise.resolve()).then(function () { return con() ? goi("doc", { ngay: NGAY, anh: JSON.stringify(url) }) : null; }).then(function (m) {
 			if (!con() || !m) return;
 			BAN = 0;
-			DS = (m.dong || []).map(function (x) { return Object.assign({}, x, { go: x.so ? String(x.so) : x.hong ? "0" : "", tich: !!(x.chac && x.duoc) }); });
+			DS = (m.dong || []).map(function (x) { return Object.assign({}, x, { go: x.mo && !x.so ? "" : String(x.so), tich: !!(x.chac && x.duoc) }); });
 			ve(m);
 			var xem = DS.filter(function (x) { return x.nhac.length; }).length;
 			bao(DS.length ? "So lại với giấy rồi bấm Ghi." + (xem ? " " + xem + " món chưa chắc, xem rồi mới tích." : "") : "");
@@ -2648,9 +2648,9 @@ window.GIAY_BEP = (function () {
 		var ds = chon(), lan = LAN;
 		if (BAN || !ds.length) return Promise.resolve();
 		var sai = ds.filter(function (x) { return so(x) === null; })[0];
-		if (sai) { bao("Số của " + sai.ten + " phải là số nguyên từ 1 trở lên.", true); return Promise.resolve(); }
+		if (sai) { bao("Số của " + sai.ten + " phải là số nguyên" + (sai.o === "btp" ? " từ 1 trở lên." : " từ 0 trở lên."), true); return Promise.resolve(); }
 		BAN = 2; veNut(); bao("");
-		return goi("ghi", { ngay: NGAY, dong: JSON.stringify(ds.map(function (x) { return { o: x.o, ma: x.ma, so: so(x), hong: x.hong, hien: x.hien, khoa: x.khoa }; })) }).then(function (m) {
+		return goi("ghi", { ngay: NGAY, dong: JSON.stringify(ds.map(function (x) { return { o: x.o, ma: x.ma, so: so(x), hong: x.hong, hien: x.hien, khoa: x.khoa, moc: x.moc || "" }; })) }).then(function (m) {
 			var xong = XONG; BAN = 0;
 			if (xong) xong();
 			if (lan !== LAN || !LOP) return;

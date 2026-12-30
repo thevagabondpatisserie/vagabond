@@ -52,20 +52,29 @@ def _so():
 
 @ca("v1249 Sổ lệnh: số thành phẩm vào Bếp làm, cái hỏng cộng thêm, ghép theo mã in; mã và tên cãi nhau thì chưa chắc")
 def _so_lenh():
-	r = _g(_lenh({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 4, "hong": 1}, {"stt": None, "ma": C.lower(), "ten": "Mây", "so": "2", "hong": None},
-		{"stt": 2, "ma": "", "ten": "trống", "so": 0, "hong": 0}))
+	r = _g(_lenh({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 4, "hong": 1}, {"stt": None, "ma": C.lower(), "ten": "Mây", "so": "2", "hong": 0}))
 	la("hai món", [(x["ma"], x["so"], x["hong"], x["nhac"]) for x in r["dong"]], [(A, 4, 1, []), (C, 2, 0, [])])
 	la("ngày lấy theo bánh cần cho ngày, không theo ngày làm", r["dong"][0]["ngay"], NAY)
 	la("cùng món làm hai lần thì cộng", [(x["so"], x["viet"]) for x in _g(_lenh({"stt": 1, "ten": "x", "so": 4}, {"stt": 1, "ten": "x", "so": 3}))["dong"]], [(7, "x")])
-	xau = _g(_lenh({"stt": 2, "ma": A, "ten": "Hoa Trà", "so": 4}))["dong"][0]
+	def nhac(**k):
+		return _g(_lenh(dict({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 4, "hong": 0}, **k)))["dong"][0]["nhac"]
+	la("số hỏng: 0 rõ thì yên, null hay thiếu thì nhắc", [nhac(hong=x) for x in (0, None, "?", "")], [[]] + [["Số hỏng chưa đọc rõ"]] * 3)
+	la("không có mã: đúng tên đúng cỡ thì chắc", nhac(ma=""), [])
+	la("không có mã: thiếu tên, thiếu cỡ, sai cỡ thì nhắc", [len(nhac(ma="", ten=x)) for x in ("", "Hoa Trà", "Hoa Trà 18", "Mây 12")], [1] * 4)
+	r0 = _g(_lenh({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 0, "hong": 0}))["dong"][0]
+	la("giấy ghi rõ 0: bảng đang 5 thì đề nghị về 0, để người tích", (T.soat_sx(r0, 5)["moi"], T.soat_sx(r0, 5)["chac"], T.soat_sx(r0, 5)["mo"]), (0, 0, 0))
+	la("giấy ghi rõ 0, bảng cũng 0: không hiện", T.soat_sx(r0, 0), None)
+	xau = _g(_lenh({"stt": 2, "ma": A, "ten": "Hoa Trà", "so": 4, "hong": 0}))["dong"][0]
 	la("mã in thắng số máy đoán, kèm nhắc", (xau["ma"], len(xau["nhac"])), (A, 1))
 	la("mã lạ không tự ghép sang bánh máy đoán", _g(_lenh({"stt": 1, "ma": "BANU99999", "ten": "Lạ", "so": 4})), {"dong": [], "la": [{"ten": "Lạ", "so": 4}], "khac": 0})
-	for ten, to in (("ngày khác bảng", _lenh({"stt": 1, "so": 4}, can_cho="29/12")), ("không ngày", _lenh({"stt": 1, "so": 4}, can_cho=None, ngay=None)),
-			("số mờ", _lenh({"stt": 1, "so": None})), ("một trong hai dòng mờ", _lenh({"stt": 1, "so": 4}, {"stt": 1, "so": None})), ("số hỏng mờ", _lenh({"stt": 1, "so": 4, "hong": "?"}))):
-		dung(ten + " thì không tích sẵn", T.soat_sx(_g(to)["dong"][0], 0)["chac"] == 0)
-	x = _g(_lenh({"stt": 1, "so": 4, "hong": 1}))["dong"][0]
+	for ten, to in (("ngày khác bảng", _lenh({"stt": 1, "ma": A, "so": 4, "hong": 0}, can_cho="29/12")), ("không ngày", _lenh({"stt": 1, "ma": A, "so": 4, "hong": 0}, can_cho=None, ngay=None)),
+			("số mờ", _lenh({"stt": 1, "ma": A, "so": None, "hong": 0})), ("một trong hai dòng mờ", _lenh({"stt": 1, "ma": A, "so": 4, "hong": 0}, {"stt": 1, "ma": A, "so": None, "hong": 0})), ("số hỏng mờ", _lenh({"stt": 1, "ma": A, "so": 4, "hong": "?"}))):
+		la(ten + " thì không tích sẵn, đúng một lý do", (T.soat_sx(_g(to)["dong"][0], 0)["chac"], len(_g(to)["dong"][0]["nhac"])), (0, 1))
+	x = _g(_lenh({"stt": 1, "ma": A, "so": 4, "hong": 1}))["dong"][0]
 	la("bảng trống: tích sẵn, Bếp làm 5", (T.soat_sx(x, 0)["chac"], T.soat_sx(x, 0)["moi"]), (1, 5))
-	la("bảng đã đúng: không hiện", T.soat_sx(x, 5), None)
+	la("bảng đã đúng cả Huỷ: không hiện", T.soat_sx(x, 5, 1), None)
+	y = T.soat_sx(x, 5, 0)
+	la("Bếp làm đúng mà Huỷ thiếu cái hỏng: hiện để sửa Huỷ, không cho ghi lại", (y["chac"], y["khoa_lai"], "ô Huỷ đang ghi 0" in y["nhac"][0]), (0, 1, True))
 	la("bảng có số khác: để người xem", (T.soat_sx(x, 3)["chac"], T.soat_sx(x, 3)["hien"]), (0, 3))
 
 
@@ -79,6 +88,13 @@ def _can_me():
 	dung("giấy không ghi cỡ mà bánh có cỡ thì không tích sẵn", _g(_me({"stt": 1, "ten": "hũ", "so": 49}))["dong"][0]["nhac"])
 	dung("chỉ chung một chữ với tên bánh thì không tích sẵn", _g(_me({"stt": 1, "ten": "size 12", "so": 7}, ten="Hoa Sen Mousse"))["dong"][0]["nhac"])
 	la("đúng tên, đúng cỡ thì không nhắc", _g(_me({"stt": 1, "ten": "size 12", "so": 7}))["dong"][0]["nhac"], [])
+	sen = [{"ma": A, "ten": "Bánh Ổ Hoa Trà, size 12cm"}, {"ma": B, "ten": "Bánh Ổ Hoa Sen, size 12cm"}]
+	for ds in (sen, sen[::-1]):
+		def lay(ten):
+			return T.ghep({"to": [_me({"stt": 1, "ten": "size 12", "so": 7}, ten=ten)]}, ds, [K1, K2], NAY, NAY)["dong"][0]["nhac"]
+		dung("tên rút gọn khớp hai bánh cùng cỡ thì không tích sẵn", "khớp nhiều bánh" in "".join(lay("Hoa Mousse")))
+		la("tên đầy đủ thì chắc", lay(ds[0]["ten"].replace("Bánh Ổ ", "").split(",")[0] + " Mousse"), [])
+	la("mã BTP in trên phiếu không phải mã bánh, vẫn ghép theo tên", [(x["ma"], x["nhac"]) for x in _g(_me({"stt": 1, "ma": "BTPB99999", "ten": "size 12", "so": 7}))["dong"]], [(A, [])])
 	dung("mousse của bánh khác", _g(_me({"stt": 1, "ten": "size 12", "so": 19}, ten="Mây Mousse"))["dong"][0]["nhac"])
 	la("không biết ảnh nào thì không cộng được", _g(_me({"stt": 1, "ten": "size 12", "so": 19}, anh=9))["dong"], [])
 	la("một ảnh thì khỏi cần số ảnh", _g(_me({"stt": 1, "ten": "size 12", "so": 19}, anh=None), khoa=(K1,))["dong"][0]["khoa"], K1)
@@ -110,7 +126,8 @@ def _hong(ds):
 def _gui():
 	s, m = {"o": "sx", "ma": A, "so": 4, "hong": 1, "hien": 0}, {"o": "btp", "ma": A, "so": 4, "khoa": K1}
 	la("nhận", len(T.doc_dong_ghi([s, m, dict(m, khoa=K2)])), 3)
-	sai = [None, [], ["x"], [dict(s, o="huy")], [dict(s, so=-1)], [dict(s, so=1.5)], [dict(s, so=0, hong=0)], [dict(s, hien=None)], [dict(m, khoa="")], [dict(m, khoa="giay:x' or 1")], [s, s], [m, m], [dict(s, ma="")]]
+	sai = [None, [], ["x"], [dict(s, o="huy")], [dict(s, so=-1)], [dict(s, so=1.5)], [dict(m, so=0)], [dict(s, hien=None)], [dict(m, khoa="")], [dict(m, khoa="giay:x' or 1")], [s, s], [m, m], [dict(s, ma="")]]
+	la("Bếp làm về 0 thì nhận", T.doc_dong_ghi([dict(s, so=0, hong=0, hien=5)])[0]["so"], 0)
 	la("từ chối", [_hong(x) for x in sai], [True] * len(sai))
 
 
@@ -127,9 +144,16 @@ def _kho():
 def _ghi(nay, cua, dong, sx=True, bep=True):
 	with cua, BangBTP(cua.btp.dong) as b:
 		b.nhat_ky = nay.__dict__.setdefault("nk_chung", [])
-		co = lambda dt_, loc=None, *a, **k: any(all(r.get(x) == y for x, y in loc.items()) for r in b.nhat_ky) if isinstance(loc, dict) else loc in cua.bang  # noqa: E731
+		co = lambda dt_, loc=None, *a, **k: loc in cua.bang  # noqa: E731
+
+		def lay(dt_, loc=None, o=None, **k):
+			if dt_ != btp.DT_NK:
+				return None
+			assert k.get("for_update"), "đọc nhật ký sau khoá phải đọc có khoá"
+			ds = [i for i, r in enumerate(b.nhat_ky) if all(r.get(x) == y for x, y in loc.items())]
+			return "nk-%d" % ds[-1] if ds else None
 		with um.patch.object(btp, "_duoc_sua_btp", lambda: bep), um.patch.object(G.quyen_kiem_banh, "phien_sua_bep_lam", lambda: sx), \
-				um.patch.object(frappe.db, "exists", co), um.patch.object(frappe.db, "get_value", lambda *a, **k: None):
+				um.patch.object(frappe.db, "exists", co), um.patch.object(frappe.db, "get_value", lay):
 			return G.ghi("2026-08-15", json.dumps(dong))
 
 
@@ -149,6 +173,20 @@ def _ghi_that():
 	la("bấm lại: không món nào ghi thêm", (r["xong"], len(r["bo"]), _o(cua, A), d.sx, d.huy), (0, 2, 24, 5, 1))
 	la("nhật ký mang khoá ảnh và lý do", [(x["chenh"], x["nguon"]) for x in nay.nk_chung if x["ly_do"] == "giay_bep"], [(19, K1)])
 	la("phiếu khác vẫn cộng", (_ghi(nay, cua, [dict(ds[1], khoa=K2, so=1)])["xong"], _o(cua, A)), (1, 25))
+
+
+@ca("v1249 ghi: Bếp đếm lại tủ giữa lúc xem và lúc ghi thì giữ số đếm, không cộng chồng; Bếp làm sửa về 0 được")
+def _dem_lai():
+	nay, cua = _kho()
+	nay.__dict__["nk_chung"] = nk = [{"ma_hang": A, "truong": "so_btp", "ly_do": "nhap_tay", "nguon": None, "chenh": 0}]
+	me = {"o": "btp", "ma": A, "so": 4, "khoa": K1, "moc": "nk-0"}
+	cua.btp.dong[0]["so_btp"] = 14
+	nk.append({"ma_hang": A, "truong": "so_btp", "ly_do": "nhap_tay", "nguon": None, "chenh": 4})
+	r = _ghi(nay, cua, [me])
+	la("đếm lại 14: bỏ qua, giữ 14", (r["xong"], len(r["bo"]), _o(cua, A)), (0, 1, 14))
+	la("xem lại với mốc mới thì cộng", (_ghi(nay, cua, [dict(me, moc="nk-1")])["xong"], _o(cua, A)), (1, 18))
+	la("Bếp làm 2 về 0, vỏ trả lại", (_ghi(nay, cua, [{"o": "sx", "ma": B, "so": 0, "hien": 2}])["xong"], nay.dong[1].sx, _o(cua, B)), (1, 0, 12))
+	la("số 0 cho bánh chưa có dòng: không thêm dòng", (_ghi(nay, cua, [{"o": "sx", "ma": C, "so": 0, "hien": 0}])["xong"], len(nay.dong)), (0, 2))
 
 
 @ca("v1249 ghi: số vừa bị người khác đổi thì giữ; bánh chưa có dòng hôm nay thì tự thêm; thay số cũ không đụng Huỷ")

@@ -112,18 +112,25 @@ def _goi_ai(anh, banh):
 	return v
 
 
+def _moc_dem(ma):
+	"""Dòng nhật ký Bếp gõ BTP sẵn lần cuối của mã. Gọi SAU khi đã khoá dòng BTP; đọc có khoá để thấy cả lần đếm vừa lưu
+	trong lúc chờ khoá (đọc thường chỉ thấy số lúc bắt đầu lượt)."""
+	return frappe.db.get_value(btp.DT_NK, {"ma_hang": ma, "truong": "so_btp", "ly_do": "nhap_tay"}, "name", order_by="creation desc", for_update=True) or ""
+
+
 def _dem_tay(ma):
-	"""{mã: ngày Bếp gõ BTP sẵn lần cuối}."""
+	"""{mã: (ngày, tên dòng nhật ký) Bếp gõ BTP sẵn lần cuối}."""
 	ra = {}
 	for r in frappe.get_all(btp.DT_NK, filters={"ma_hang": ["in", ma], "truong": "so_btp", "ly_do": "nhap_tay"},
-			fields=["ma_hang", "luc"], order_by="creation desc", limit_page_length=0, ignore_permissions=True) if ma else []:
+			fields=["name", "ma_hang", "luc"], order_by="creation desc", limit_page_length=0, ignore_permissions=True) if ma else []:
 		if r.luc:
-			ra.setdefault(r.ma_hang, getdate(get_datetime(r.luc)))
+			ra.setdefault(r.ma_hang, (getdate(get_datetime(r.luc)), r.name))
 	return ra
 
 
 def _da_cong(ma, khoa):
-	return bool(frappe.db.exists(btp.DT_NK, {"ma_hang": ma, "ly_do": T.LY_DO, "nguon": khoa}))
+	"""Đọc có khoá, cùng lý do với _moc_dem: hai người ghi cùng một phiếu thì người sau phải thấy lượt người trước."""
+	return bool(frappe.db.get_value(btp.DT_NK, {"ma_hang": ma, "ly_do": T.LY_DO, "nguon": khoa}, "name", for_update=True))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -141,18 +148,22 @@ def doc(ngay=None, anh=None):
 		frappe.throw("Bảng của ngày này chưa có món nào.")
 	tep = _anh(anh)
 	kq = T.ghep(_goi_ai(tep, banh), banh, [k for _b, _l, k in tep], ngay, nay)
+	# Máy đọc ảnh mất cả phút: lấy lại số trên bảng. Mốc đếm tay đọc TRƯỚC số BTP để không bao giờ mới hơn số đang hiện.
 	dem = _dem_tay([x["ma"] for x in kq["dong"] if x["o"] == "btp"])
+	tu = {d.ma_hang: d for d in frappe.get_single("BTP Banh O").dong if d.ma_hang}
+	tren = {d.ma_hang: d for d in _bang(ngay).dong if d.ma_hang}
 	dong, du = [], 0
 	for x in kq["dong"]:
 		d = tren.get(x["ma"])
 		if x["o"] == "sx":
-			y = T.soat_sx(x, cint(d.get("sx")) if d else 0)
+			y = T.soat_sx(x, cint(d.get("sx")) if d else 0, cint(d.get("huy")) if d else 0)
 		elif x["ma"] not in tu:
 			kq["la"].append({"ten": "%s (chưa có trên bảng BTP)" % x["viet"], "so": x["so"]})
 			continue
 		else:
 			giong = frappe.db.exists(btp.DT_NK, {"ma_hang": x["ma"], "ly_do": T.LY_DO, "chenh": x["so"], "creation": [">=", add_days(nay, -3)]})
-			y = T.soat_btp(x, cint(tu[x["ma"]].so_btp), dem.get(x["ma"]), _da_cong(x["ma"], x["khoa"]), bool(giong), nay)
+			luc, moc = dem.get(x["ma"]) or (None, "")
+			y = T.soat_btp(dict(x, moc=moc), cint(tu[x["ma"]].so_btp), luc, _da_cong(x["ma"], x["khoa"]), bool(giong), nay)
 		if y is None:
 			du += 1
 			continue
@@ -182,6 +193,9 @@ def ghi(ngay=None, dong=None):
 	doi = 0
 	for x in sx:
 		d = theo.get(x["ma"])
+		if d is None and not x["so"] + x["hong"]:
+			bo.append({"ma": x["ma"], "chu": "Bảng chưa có món này, số 0 không cần ghi"})
+			continue
 		if d is None:
 			# Bánh có vỏ trên bảng BTP nhưng hôm nay chưa có dòng: thêm dòng như nút Thêm mã.
 			t = btp._khoa_dong(x["ma"])
@@ -206,6 +220,9 @@ def ghi(ngay=None, dong=None):
 			continue
 		if _da_cong(x["ma"], x["khoa"]):
 			bo.append({"ma": x["ma"], "chu": "Phiếu này đã cộng rồi"})
+			continue
+		if _moc_dem(x["ma"]) != x["moc"]:
+			bo.append({"ma": x["ma"], "chu": "Bếp vừa đếm lại tủ thành %d, có thể đã gồm phiếu này. Chụp lại để xem số mới" % cint(d.so_btp)})
 			continue
 		btp._ghi_o(d, {"so_btp": cint(d.so_btp) + x["so"]}, T.LY_DO, nguon=x["khoa"])
 		xong += 1

@@ -26,12 +26,12 @@ HOI = """Danh sách bánh, mỗi dòng: số thứ tự | mã | tên và cỡ.
 Có %d ảnh, đánh số từ 1 theo thứ tự gửi. Một tờ giấy có thể nằm trên hai ảnh liền nhau (nửa trên và nửa dưới, hoặc hai mặt): gộp thành một tờ. Cùng một tờ chụp hai lần thì chỉ chép một lần.
 
 Có hai loại tờ:
-- "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ.
+- "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên bán thành phẩm viết trên giấy>", "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu trống>}]}]}
+{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên bán thành phẩm viết trên giấy>", "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -73,13 +73,33 @@ def doc_ngay(chu, nay):
 _CHUNG = frozenset("banh o size cm mousse cheesecake the la le de du a au btp hop cai va vi".split())
 
 
+def _tu(s):
+	return {x for x in re.findall(r"[a-z]{3,}", bo_dau(s)) if x not in _CHUNG}
+
+
 def cung_ten(ten_giay, ten_banh):
 	"""Mọi chữ riêng trên phiếu cân mẻ đều có trong tên bánh ("Hannari Mousse" với "Bánh Ổ Hannari").
 
 	Chung một chữ là chưa đủ: "Raspberry cherry mousse" không chắc là của "Very Cherry"."""
-	tu = lambda s: {x for x in re.findall(r"[a-z]{3,}", bo_dau(s)) if x not in _CHUNG}  # noqa: E731
-	giay = tu(ten_giay)
-	return bool(giay) and giay <= tu(ten_banh)
+	giay = _tu(ten_giay)
+	return bool(giay) and giay <= _tu(ten_banh)
+
+
+def nhac_ten(ten_giay, co_giay, ma, banh):
+	"""Lý do chưa chắc giấy nói về đúng bánh `ma` khi trên giấy không có mã bánh, [] là chắc.
+
+	Tên giấy phải chỉ ra MỘT bánh cùng cỡ: "Hoa Mousse" mà bảng có Hoa Trà và Hoa Sen thì chưa đủ."""
+	ten = next(b["ten"] for b in banh if b["ma"] == ma)
+	if not cung_ten(ten_giay, ten):
+		return ["Giấy ghi %s, chưa chắc là bánh này" % (ten_giay or "không có tên")]
+	co, cg = co_banh(ten), _co(co_giay)
+	if co and not cg:
+		return ["Giấy không ghi cỡ bánh"]
+	if co and co != cg:
+		return ["Cỡ trên giấy khác cỡ bánh"]
+	hop = [b for b in banh if cung_ten(ten_giay, b["ten"]) and co_banh(b["ten"]) == co]
+	hop = [b for b in hop if _tu(b["ten"]) == _tu(ten_giay)] or hop
+	return [] if [b["ma"] for b in hop] == [ma] else ["Tên trên giấy khớp nhiều bánh: %s" % ", ".join(b["ten"] for b in hop[:3])]
 
 
 def _co(s):
@@ -135,29 +155,29 @@ def ghep(v, banh, khoa, ngay, nay):
 				continue
 			so, viet = doc_so(d.get("so")), _chu(d.get("ten"))
 			viet = " ".join(x for x in ((ten_to, viet) if me else (viet,)) if x)
+			if me and _chu(d.get("ma"), 20).upper() not in theo_ma:
+				# Phiếu cân mẻ in mã BTP, không phải mã bánh.
+				d = dict(d, ma="")
 			ma, chac = _tim(d, banh, theo_ma)
-			if so == 0 and (me or not doc_so(d.get("hong"))):
+			if so == 0 and me:
 				continue
 			if not ma or (me and not kh):
 				if viet or d.get("ma"):
 					la.append({"ten": viet or _chu(d.get("ma")), "so": so})
 				continue
-			ten = theo_ma[ma.upper()]["ten"]
 			nhac = [] if chac else ["Mã và tên trên giấy không khớp nhau"]
 			if so is None:
 				nhac.append("Số trên giấy chưa đọc rõ")
 			if me:
-				if not cung_ten(ten_to, ten) or "mousse" not in bo_dau(ten_to) and "cheesecake" not in bo_dau(ten_to):
-					nhac.append("Phiếu ghi %s, chưa chắc là BTP của bánh này" % (ten_to or "không có tên"))
-				if co_banh(ten) and not _co(d.get("ten")):
-					nhac.append("Giấy không ghi cỡ bánh")
-				elif co_banh(ten) and _co(d.get("ten")) != co_banh(ten):
-					nhac.append("Cỡ trên giấy khác cỡ bánh")
+				nhac += nhac_ten(ten_to, d.get("ten"), ma, banh)
+				if "mousse" not in bo_dau(ten_to) and "cheesecake" not in bo_dau(ten_to):
+					nhac.append("Phiếu ghi %s, chưa chắc là vỏ BTP" % (ten_to or "không có tên"))
 				o = btp.setdefault((ma, kh), {"o": "btp", "ma": ma, "khoa": kh, "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 			else:
+				if not _chu(d.get("ma")):
+					nhac += nhac_ten(viet, viet, ma, banh)
+				# Ô trống là 0. null, chữ lạ hay thiếu hẳn là chưa đọc rõ, không tự coi là không hỏng.
 				hong = d.get("hong")
-				if hong in (None, ""):
-					hong = 0
 				if doc_so(hong) is None:
 					nhac.append("Số hỏng chưa đọc rõ")
 				hong = doc_so(hong) or 0
@@ -168,6 +188,7 @@ def ghep(v, banh, khoa, ngay, nay):
 				o = sx.setdefault(ma, {"o": "sx", "ma": ma, "khoa": "", "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 				o["hong"] += hong
 			o["so"] += so or 0
+			o["mo"] = 1 if so is None else o.get("mo", 0)
 			o["viet"].append(viet)
 			o["nhac"] += [x for x in nhac if x not in o["nhac"]]
 	dong = []
@@ -177,15 +198,19 @@ def ghep(v, banh, khoa, ngay, nay):
 	return {"dong": dong, "la": la[:20], "khac": khac}
 
 
-def soat_sx(x, dang):
+def soat_sx(x, dang, huy=0):
 	"""Thêm số đang có trên bảng cho một dòng Bếp làm. Trả dòng để hiện, hoặc None khi bảng đã đúng số đó."""
 	moi = x["so"] + x["hong"]
-	if dang == moi and moi and not x["nhac"]:
-		return None
 	nhac = list(x["nhac"])
+	if dang == moi and not nhac:
+		if huy >= x["hong"]:
+			return None
+		# Bếp làm đúng rồi, không còn gì để ghi. Ô Huỷ gồm cả bánh huỷ ở quầy nên để người sửa.
+		return dict(x, hien=dang, moi=moi, chac=0, khoa_lai=1,
+			nhac=["Bếp làm đã đúng, nhưng giấy có %d cái hỏng mà ô Huỷ đang ghi %d. Sửa ở ô Huỷ" % (x["hong"], huy)])
 	if dang and dang != moi:
 		nhac.append("Bảng đang ghi %d. Tích là thay bằng %d" % (dang, moi))
-	if x["hong"] and dang:
+	if dang and huy < x["hong"]:
 		nhac.append("Giấy có %d cái hỏng, xem lại ô Huỷ" % x["hong"])
 	return dict(x, hien=dang, moi=moi, nhac=nhac, chac=0 if nhac else 1)
 
@@ -218,8 +243,8 @@ def doc_dong_ghi(ds):
 		if not isinstance(d, dict) or d.get("o") not in ("sx", "btp"):
 			raise ValueError("Danh sách món gửi lên bị hỏng. Chụp lại.")
 		ma, so, hong, hien = _chu(d.get("ma"), 20), doc_so(d.get("so")), doc_so(d.get("hong") or 0), d.get("hien")
-		if not ma or so is None or hong is None or (so == 0 and not hong):
-			raise ValueError("Số của mã %s phải là số nguyên từ 1 tới %d." % (ma or "(trống)", SO_TOI_DA))
+		if not ma or so is None or hong is None or (so == 0 and d["o"] == "btp"):
+			raise ValueError("Số của mã %s phải là số nguyên từ %d tới %d." % (ma or "(trống)", 1 if d["o"] == "btp" else 0, SO_TOI_DA))
 		if d["o"] == "btp" and not RE_KHOA.match(str(d.get("khoa") or "")):
 			raise ValueError("Danh sách món gửi lên bị hỏng. Chụp lại.")
 		if d["o"] == "sx" and (not isinstance(hien, int) or isinstance(hien, bool)):
@@ -228,5 +253,5 @@ def doc_dong_ghi(ds):
 		if k in co:
 			raise ValueError("Mã %s bị lặp trong danh sách." % ma)
 		co.add(k)
-		ra.append({"o": d["o"], "ma": ma, "so": so, "hong": hong if d["o"] == "sx" else 0, "hien": hien, "khoa": k[2]})
+		ra.append({"o": d["o"], "ma": ma, "so": so, "hong": hong if d["o"] == "sx" else 0, "hien": hien, "khoa": k[2], "moc": _chu(d.get("moc"), 140)})
 	return ra
