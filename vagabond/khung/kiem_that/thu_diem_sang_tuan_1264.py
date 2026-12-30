@@ -54,7 +54,7 @@ def _hoa_don_that():
 	la("một khách, lần đầu mua", D.khach_mua(tu, den, chi_hd=ten), (1, 0))
 	dat(b.name, posting_date=add_days(today(), -40))
 	la("từng mua 40 ngày trước: khách quen", D.khach_mua(tu, den, chi_hd=ten), (1, 1))
-	dat(b.name, customer=frappe.db.get_value("Customer", {"name": ["!=", khach.name]}, "name"), vgb_khach_no=khach.name)
+	dat(b.name, customer=a.customer, vgb_khach_no=khach.name)
 	la("lần trước mua bằng ô khách thành viên vẫn nhận ra", D.khach_mua(tu, den, chi_hd=ten), (1, 1))
 	dat(b.name, vgb_huy=1)
 	la("lần trước đã huỷ thì không tính là quen", D.khach_mua(tu, den, chi_hd=ten), (1, 0))
@@ -81,12 +81,32 @@ def _bang_khac():
 	la("câu khen", (D.khen(tu, den, chi=ds), D.khen(tu, den, chi=[ds[2]])), ("Bánh siêu ngon", ""))
 
 
-@ca("điểm sáng tuần: cả lượt tính chạy trên bảng thật, ghi rồi đọc lại đúng, không lọt vào thông tin nạp cho mọi người dùng")
+@ca("điểm sáng tuần: cả lượt tính trên bản ghi giả của ca, ghi vào chỗ lưu riêng rồi đọc lại đúng; kết quả thật của màn giữ nguyên")
+@_sach
 def _ca_luot():
-	truoc = frappe.db.sql("select count(*) from `tabDefaultValue` where parent=%s", D.NOI_LUU)[0][0]
-	kq = D.tinh_va_luu()
-	la("đọc lại đúng thứ vừa ghi", D._doc(), json.loads(json.dumps(kq, ensure_ascii=False)))
-	la("ghi đè, không chồng dòng", frappe.db.sql("select count(*) from `tabDefaultValue` where parent=%s", D.NOI_LUU)[0][0], max(1, truoc))
+	noi, dem = "__kt1264_" + frappe.generate_hash(length=8), lambda n: frappe.db.sql("select count(*) from `tabDefaultValue` where parent=%s", n)[0][0]
+	that = frappe.db.sql("select name, modified, md5(defvalue) from `tabDefaultValue` where parent=%s", D.NOI_LUU)
+	ct, *_ = _nen("KT1264-")
+	mon = _mon_thu("KT1264C" + nen.chu_thu(6).upper())
+	a, b = _hoa_don(ct, mon, 2), _hoa_don(ct, mon, 1)
+	if not khong_nem("ghi sổ hai hoá đơn", lambda: (a.submit(), b.submit()) and True):
+		return
+	# Dời ngày về năm 2001: tuần 02/03 tới 08/03, không trùng ngày bán thật nào.
+	for x, n in ((a, "2001-03-03"), (b, "2001-02-25")):
+		frappe.db.set_value("Sales Invoice", x.name, "posting_date", n, update_modified=False)
+	luc = "2001-03-02 09:00:00"
+	pv = {"hd": [a.name, b.name], "mon": [mon],
+		"dg": [_tho(G.DT, khoa=frappe.generate_hash(length=16), sao=5, trang_thai=G.T.CHUA, tao_luc=luc, noi_dung="Bánh siêu ngon")],
+		"giao": [_tho("Van Don", ma_don="KT", trang_thai="Đã giao", ngay_giao="2001-03-02", giao_luc=luc)],
+		"tin": [_tho("Vagabond Tin Nhan", chieu="Ra", nguon="Sales", trang_thai="Đã gửi", loai="Chữ", luc=luc)]}
+	kq = D.tinh_va_luu("2001-03-09", pv, noi)
+	d = kq["d"] or {}
+	la("đúng tuần, đếm đúng bản ghi của ca", [d.get(k) for k in ("tu", "den", "sao", "giao", "giao_cu", "tin", "tin_cu", "viec")],
+		["2001-03-02", "2001-03-08", 1, 1, 0, 1, 0, []])
+	la("doanh thu nằm đúng ngày", [round(o["t"] * 1e6, -4) for o in d.get("ngay") or []], [0, round(flt(a.base_grand_total), -4), 0, 0, 0, 0, 0])
+	la("đọc lại đúng thứ vừa ghi", D._doc(noi), json.loads(json.dumps(kq, ensure_ascii=False)))
+	D.tinh_va_luu("2001-03-09", pv, noi)
+	la("ghi đè, không chồng dòng", dem(noi), 1)
+	la("không kê bản ghi nào thì không đọc gì", D.tinh("2001-03-09", {}), None)
+	la("kết quả thật của màn giữ nguyên", frappe.db.sql("select name, modified, md5(defvalue) from `tabDefaultValue` where parent=%s", D.NOI_LUU), that)
 	dung("không nằm trong defaults chung", D.KHOA not in (frappe.defaults.get_defaults() or {}))
-	x = D.cho_man()
-	dung("màn nhận được khối hoặc tuần không bán", x is None or x.get("den") == kq["den"])

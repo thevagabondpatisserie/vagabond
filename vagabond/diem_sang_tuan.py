@@ -54,9 +54,12 @@ def khach_mua(tu, den, chi_hd=None):
 	return len(ds), len(quen)
 
 
-def khong_phai_banh():
+def khong_phai_banh(chi=None):
 	from vagabond.goi_mon_ban import NHOM_NUOC
-	return set(frappe.get_all("Item", filters={"item_group": ["in", list(NHOM_NUOC)]}, pluck="name", limit_page_length=0))
+	loc = {"item_group": ["in", list(NHOM_NUOC)]}
+	if chi is not None:
+		loc["name"] = ["in", chi or ["__khong__"]]
+	return set(frappe.get_all("Item", filters=loc, pluck="name", limit_page_length=0))
 
 
 def danh_gia(tu, den, chi=None):
@@ -93,32 +96,34 @@ def viec_ca(tu, den, chi=None):
 	return [{"bo_phan": (b or "").rsplit(" - ", 1)[0].strip(), "xong": cint(x), "tong": cint(t)} for b, x, t in r]
 
 
-def tinh(hom=None):
-	"""Số của tuần trọn gần nhất. None khi tuần đó không bán được gì."""
+def tinh(hom=None, pv=None):
+	"""Số của tuần trọn gần nhất. None khi tuần đó không bán được gì.
+	pv (ca kiểm): {hd, mon, dg, giao, tin, viec: [tên bản ghi]}, chỉ đọc đúng các bản ghi này; nguồn nào không kê thì coi như rỗng."""
 	from vagabond import bon_so_lai
+	c = (lambda k: None) if pv is None else (lambda k: list(pv.get(k) or []))
 	tu, den = T.khoang(hom or nowdate())
 	tu0, den0 = T.truoc(tu)
-	khach, quen = khach_mua(tu, den)
-	gg, sao, tra_loi = danh_gia(tu, den)
+	khach, quen = khach_mua(tu, den, c("hd"))
+	gg, sao, tra_loi = danh_gia(tu, den, c("dg"))
 	return T.dung(tu, den, {
-		"hd": hoa_don(tu, den), "hd_cu": hoa_don(tu0, den0),
-		"banh": T.banh_tang(bon_so_lai.dong_ban(tu, den), bon_so_lai.dong_ban(tu0, den0), khong_phai_banh()),
-		"khach": khach, "quen": quen, "khach_cu": khach_mua(tu0, den0)[0],
-		"gg": gg, "sao": sao, "gg_tra_loi": tra_loi, "sao_cu": danh_gia(tu0, den0)[1],
-		"giao": giao_xong(tu, den), "giao_cu": sum(giao_xong(tu0, den0).values()),
-		"tin": tin_sales(tu, den), "tin_cu": tin_sales(tu0, den0), "viec": viec_ca(tu, den)})
+		"hd": hoa_don(tu, den, c("hd")), "hd_cu": hoa_don(tu0, den0, c("hd")),
+		"banh": T.banh_tang(bon_so_lai.dong_ban(tu, den, c("hd")), bon_so_lai.dong_ban(tu0, den0, c("hd")), khong_phai_banh(c("mon"))),
+		"khach": khach, "quen": quen, "khach_cu": khach_mua(tu0, den0, c("hd"))[0],
+		"gg": gg, "sao": sao, "gg_tra_loi": tra_loi, "sao_cu": danh_gia(tu0, den0, c("dg"))[1],
+		"giao": giao_xong(tu, den, c("giao")), "giao_cu": sum(giao_xong(tu0, den0, c("giao")).values()),
+		"tin": tin_sales(tu, den, c("tin")), "tin_cu": tin_sales(tu0, den0, c("tin")), "viec": viec_ca(tu, den, c("viec"))})
 
 
-def tinh_va_luu():
-	"""Lịch 05:20 mỗi sáng, và lượt nền khi mở màn mà số đã cũ."""
-	den = T.khoang(nowdate())[1]
-	kq = {"luc": str(now_datetime())[:16], "den": str(den), "d": tinh()}
-	frappe.db.set_default(KHOA, json.dumps(kq, ensure_ascii=False), parent=NOI_LUU)
+def tinh_va_luu(hom=None, pv=None, noi=NOI_LUU):
+	"""Lịch 05:20 mỗi sáng, và lượt nền khi mở màn mà số đã cũ. Ba tham số chỉ ca kiểm dùng: ngày, bản ghi được đọc, chỗ lưu riêng."""
+	hom = hom or nowdate()
+	kq = {"luc": str(now_datetime())[:16], "den": str(T.khoang(hom)[1]), "d": tinh(hom, pv)}
+	frappe.db.set_default(KHOA, json.dumps(kq, ensure_ascii=False), parent=noi)
 	return kq
 
 
-def _doc():
-	r = frappe.db.sql("select defvalue from `tabDefaultValue` where parent=%s and defkey=%s order by creation desc limit 1", (NOI_LUU, KHOA))
+def _doc(noi=NOI_LUU):
+	r = frappe.db.sql("select defvalue from `tabDefaultValue` where parent=%s and defkey=%s order by creation desc limit 1", (noi, KHOA))
 	return json.loads(r[0][0]) if r and r[0][0] else None
 
 
