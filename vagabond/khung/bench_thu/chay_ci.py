@@ -10,20 +10,22 @@ import socket
 import subprocess
 import sys
 import traceback
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
 import frappe
 
+from vagabond.khung.bench_thu import bao_do
 
-def chay():
+
+@contextmanager
+def kiem_moi_truong():
+	"""Mở site thử của CI, từ chối mọi nơi khác. Xong thì lùi và đóng."""
 	if os.environ.get("GITHUB_ACTIONS") != "true":
 		raise RuntimeError("Chỉ chạy trên GitHub Actions, không dùng với site thật.")
-	tep = Path(os.environ["VGB_ARTIFACTS"])
-	tep.mkdir(parents=True, exist_ok=True)
 	frappe.init(site="bench-ci.localhost", sites_path=".")
 	frappe.connect()
-	ket = []
 	try:
 		if not frappe.conf.get("vagabond_bench_thu"):
 			raise RuntimeError("Thiếu khoá bench thử.")
@@ -86,9 +88,114 @@ def chay():
 	except Exception:
 		(tep / "loi.txt").write_text(traceback.format_exc(), encoding="utf-8")
 		raise
+		yield
 	finally:
 		frappe.db.rollback()
 		frappe.destroy()
+
+
+def cam_ra_ngoai():
+	"""Không có worker/scheduler chạy. Chặn kết nối ra ngoài kể cả hook quên
+	đọc cờ thử; MariaDB/Redis nằm ở loopback và vẫn chạy thật."""
+	ket_noi = socket.socket.connect
+
+	def chi_noi_bo(sock, dia_chi):
+		if isinstance(dia_chi, tuple) and dia_chi[0] not in ("127.0.0.1", "::1", "localhost"):
+			raise RuntimeError("Bench cấm kết nối ra ngoài: %s" % dia_chi[0])
+		return ket_noi(sock, dia_chi)
+	return patch.object(socket.socket, "connect", chi_noi_bo)
+
+
+def hai_luot(nen, chay_cua, so, ghi):
+	"""Hai lượt trong cùng tiến trình. Trả về danh sách kết quả từng lượt.
+
+	Lượt một xanh thì lượt hai chạy ĐỦ mọi ca để bắt trạng thái còn sót. Lượt một đỏ thì job
+	chắc chắn đỏ, lượt hai chỉ chạy lại các ca đỏ: đỏ lại là lỗi thật, xanh lại là lỗi do
+	trạng thái hoặc thứ tự (#1120: 14 lượt đỏ gần nhất, lượt hai đỏ y hệt lượt một).
+	"""
+	ket = []
+	du = len(nen.CA)
+	for luot in (1, 2):
+		do = set(bao_do.ca_do(ket[0])) if ket else set()
+		with bao_do.theo_doi(nen, so, luot, chi=(lambda ten, ham: ten in do) if do else None):
+			phai_chay = len(nen.CA)
+			kq = chay_cua(im=0)
+		kq["chi_chay_lai_ca_do"] = bool(do)
+		ket.append(kq)
+		ghi(luot, kq)
+		if not kq.get("sach") or kq.get("mat_diem_luu") or kq.get("chung_tu_con_sot") or kq.get("so_luong_lech"):
+			raise RuntimeError("Mất an toàn hoàn nguyên, không chạy lượt sau.")
+		if kq.get("chua_chay") or kq.get("da_chay") != phai_chay or (not do and phai_chay != du):
+			raise RuntimeError("Bộ kiểm chưa chạy đủ ca.")
+	return ket
+
+
+def dat_hai_luot(ket, du):
+	"""Chỉ đạt khi cả hai lượt chạy đủ `du` ca và không ca nào đỏ."""
+	return len(ket) == 2 and all(kq.get("da_chay") == du and not kq.get("hong") for kq in ket)
+
+
+def chay():
+	tep = Path(os.environ["VGB_ARTIFACTS"])
+	tep.mkdir(parents=True, exist_ok=True)
+	try:
+		with kiem_moi_truong():
+			return _chay(tep)
+	except Exception:
+		(tep / "loi.txt").write_text(traceback.format_exc(), encoding="utf-8")
+		raise
+
+
+def _chay(tep):
+	from vagabond.khung.kiem_that.cua import chay as chay_cua
+	from vagabond.khung.kiem_that import nen
+
+	co_243 = [ten for ten, _ in nen.CA if ten.startswith("#243 ")]
+	if len(co_243) != 12:
+		raise RuntimeError("Phải đăng ký đủ 12 ca #243, nhận %s" % len(co_243))
+	ket = []
+
+	def ghi(luot, kq):
+		ket.append(kq)
+		(tep / ("luot-%s.json" % luot)).write_text(
+			json.dumps(kq, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+		print("Lượt %s: %s" % (luot, json.dumps(kq, ensure_ascii=False, default=str)), flush=True)
+
+	du, so = len(nen.CA), bao_do.SoGio()
+	try:
+		with cam_ra_ngoai():
+			hai_luot(nen, chay_cua, so, ghi)
+	finally:
+		loi = {d["ca"]: d["loi"] for kq in ket for d in kq["ket_qua"] if not d["dat"]}
+		bao_do.luu(tep, "hai-luot", so, bao_do.tom_tat("Hai lượt đầy đủ", so, loi, bao_do.cach_chay_lai))
+	# Không bỏ qua lỗi cũ: bất kỳ ca đỏ nào vẫn làm job đỏ.
+	dat_bo = dat_hai_luot(ket, du)
+	for ten in (set(bao_do.ca_do(ket[0])) - set(bao_do.ca_do(ket[1]))):
+		print("Đỏ lượt một, xanh khi chạy lại (phụ thuộc trạng thái hoặc thứ tự): " + ten, flush=True)
+	print("PASS: hai lượt đầy đủ, không còn chứng từ thử." if dat_bo
+		else "FAIL: có ca đỏ, không còn chứng từ thử.")
+	# Hai cửa phát hành dùng SI riêng; chỉ HTTP cuối được giả lập.
+	from vagabond.khung.bench_thu.kiem_minvoice_243 import chay as chay_minvoice
+	try:
+		with cam_ra_ngoai():
+			kq = chay_minvoice()
+	except Exception:
+		kq = {"dat": False, "loi": traceback.format_exc()}
+	(tep / "minvoice-243.json").write_text(
+		json.dumps(kq, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+	print("M-Invoice: " + json.dumps(kq, ensure_ascii=False, default=str), flush=True)
+	# #266 vòng 2: năm finding của Codex chạy thật qua Server Script với
+	# HTTP giả, gồm thứ tự ngày cũ, đồng thời, backlog và phạm vi phát hành.
+	from vagabond.khung.bench_thu.kiem_hddt_266 import chay as chay_hddt266
+	try:
+		with cam_ra_ngoai():
+			kq266 = chay_hddt266()
+	except Exception:
+		kq266 = {"dat": False, "loi": traceback.format_exc()}
+	(tep / "hddt-266.json").write_text(
+		json.dumps(kq266, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+	print("HĐĐT #266: " + json.dumps(kq266, ensure_ascii=False, default=str), flush=True)
+	return dat_bo and bool(kq.get("dat")) and bool(kq266.get("dat"))
 
 
 if __name__ == "__main__":

@@ -974,6 +974,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_the_don_1216,
 	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.
 	thu_mau_loi_1120,
+	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.
+	thu_bench_som_1120,
 )
 
 
