@@ -115,12 +115,12 @@ def ghep(ds, so, tu=None, den=None):
 	def luot(ung_vien, ghi):
 		"""ung_vien(i) trả [khoá rổ]; mọi dòng sổ trong rổ đều hợp với dòng i."""
 		nonlocal con
-		xong, ro_cua = set(), {i: ung_vien(i) for i in con}
+		# xong: dòng -> vị trí dòng sổ; chu: chiều ngược lại. Hết lượt mới ghi ra kết quả.
+		xong, chu, ro_cua, da_truoc = {}, {}, {i: ung_vien(i) for i in con}, frozenset(da)
 
 		def chot_cap(i, j):
-			xong.add(i)
+			xong[i], chu[j] = j, i
 			da.add(j)
-			ghi(i, so[j])
 		# Nội dung y hệt ghép trước: phần lớn dòng xong ở đây, không phải chấm điểm.
 		y_het = {}
 		for k in {k for ro in ro_cua.values() for k in ro}:
@@ -152,13 +152,49 @@ def ghep(ds, so, tu=None, den=None):
 					if i not in xong and j not in da:
 						chot_cap(i, j)
 				continue
-			for i in ii:
+			# Ngày cũ trước, lấy rổ cũ trước: hai ngày không tranh hết dòng của nhau.
+			for i in sorted(ii, key=lambda x: (ds[x]["ngay"], x)):
 				for k in ro_cua[i]:
 					while conlai[k] and conlai[k][0] in da:
 						conlai[k].pop(0)
 					if conlai[k]:
 						chot_cap(i, conlai[k].pop(0))
 						break
+		# Còn dòng chưa có cặp thì thử đổi cặp dây chuyền: chỉ báo thiếu khi không cách nào
+		# ghép thêm được, vì dòng bị báo thiếu sẽ được ghi thêm vào sổ (Codex #1307).
+		tham, tham_ro = set(), set()
+		for i in con:
+			if i in xong:
+				continue
+			cho, tu_dau, dich = [i], {}, None
+			for x in cho:
+				for k in ro_cua[x]:
+					if k in tham_ro:
+						continue
+					tham_ro.add(k)
+					for j in ro_lay(k):
+						if j in tham or j in da_truoc:
+							continue
+						tham.add(j)
+						tu_dau[j] = x
+						if j not in chu:
+							dich = j
+							break
+						cho.append(chu[j])
+					if dich is not None:
+						break
+				if dich is not None:
+					break
+			if dich is None:
+				continue  # rổ đã dò mà bí thì các dòng sau khỏi dò lại
+			while dich is not None:
+				x = tu_dau[dich]
+				truoc = xong.get(x)
+				chot_cap(x, dich)
+				dich = truoc
+			tham, tham_ro = set(), set()
+		for i in sorted(xong):
+			ghi(i, so[xong[i]])
 		con = [i for i in con if i not in xong]
 
 	ro_ma = {}

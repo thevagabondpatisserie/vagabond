@@ -167,3 +167,34 @@ def _qua_tran():
 	finally:
 		P.SO_CAP_CHU, P._giong = cu, giong
 	la("không chấm điểm", goi, [])
+
+
+@ca("v1265: hai ngày lệch cùng tranh dòng sổ thì vẫn ghép đủ, không báo thiếu khoản đã có, dù trong hay quá trần so chữ (Codex #1307)")
+def _du_cap():
+	def d(ngay, k, nd):
+		return {"ngay": ngay, "tien_vao": 5000, "tien_ra": 0, "so_gd": "", "noi_dung": nd, "so_du": k, "co_so_du": 1}
+	n = 30
+	ds = [d("2026-12-03", i, "KHACH %d MUA" % i) for i in range(n)] + [d("2026-12-01", n + i, "KHACH %d MUA" % (n + i)) for i in range(n)]
+	so = [_so("S%d" % i, "2026-12-04" if i < n else "2026-12-02", vao=5000, mo_ta="IBFT KHACH %d MUA" % i) for i in range(2 * n)]
+	cu = P.SO_CAP_CHU
+	try:
+		for tran in (cu, 0):
+			P.SO_CAP_CHU = tran
+			for x in (ds, list(reversed(ds))):
+				g = P.ghep(x, so)
+				la("đủ 60 cặp, mỗi dòng sổ một lần", (len(g["lech_ngay"]), len({c[1] for c in g["lech_ngay"]}), g["thieu"], g["thua"]), (2 * n, 2 * n, [], []))
+			# Nội dung kéo dòng 03/12 về dòng sổ 02/12 trong khi dòng 01/12 chỉ có dòng đó.
+			g = P.ghep([d("2026-12-03", 1, "KHACH AN"), d("2026-12-01", 2, "KHACH BINH")],
+				[_so("A", "2026-12-02", vao=5000, mo_ta="KHACH AN"), _so("B", "2026-12-04", vao=5000, mo_ta="XYZ")])
+			la("đổi cặp để không báo thiếu", ([c[:2] for c in g["lech_ngay"]], g["thieu"]), ([(0, "B"), (1, "A")], []))
+			ten = ["AN", "BINH", "CUC"]
+			g = P.ghep([d("2026-12-03", i, "KHACH " + t) for i, t in enumerate(ten)] + [d("2026-12-01", 9 + i, "KHACH X%d" % i) for i in range(3)],
+				[_so("A%d" % i, "2026-12-02", vao=5000, mo_ta="KHACH " + t) for i, t in enumerate(ten)] + [_so("B%d" % i, "2026-12-04", vao=5000, mo_ta="XYZ") for i in range(3)])
+			la("đổi nhiều cặp liên tiếp", (len({c[1] for c in g["lech_ngay"]}), g["thieu"]), (6, []))
+			g = P.ghep([d("2026-12-01", 1, "KHACH AN"), d("2026-12-02", 2, "KHACH BINH")], [_so("A", "2026-12-02", vao=5000, mo_ta="XYZ")])
+			la("dòng sổ đã ghép cùng ngày không dùng lại", (g["cap"], g["lech_ngay"], g["thieu"]), ([(1, "A")], [], [0]))
+			ba = [("FT26000000001", 1), ("FT26000000002", 2)]
+			g = P.ghep([dict(d("2026-12-01", k, "KHACH AN"), so_gd=m) for m, k in ba], [_so("A", "2026-12-20", vao=5000, mo_ta="KHACH AN %s %s" % (ba[0][0], ba[1][0])), _so("B", "2026-12-21", vao=5000, ref=ba[0][0])])
+			la("chung mã cũng vậy", (g["cap"], g["thieu"]), ([(0, "B"), (1, "A")], []))
+	finally:
+		P.SO_CAP_CHU = cu
