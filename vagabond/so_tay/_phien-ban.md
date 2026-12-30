@@ -11,6 +11,19 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1250
+- Trả lời bình luận Facebook, Instagram, Threads
+- Bài Threads viết riêng, gọn trong một bài
+- Xem số của từng bài đăng, bài nào ra đơn
+- Tuần này nên đăng gì
+- Chân bài (CTA) theo chủ đề
+Mới: Bình luận dưới bài Facebook, Instagram, Threads về Madeleine, có câu soạn sẵn, bấm là gửi. Giám đốc bật thì câu có đủ dữ liệu hệ thống tự trả lời. | Trả lời bình luận Facebook, Instagram, Threads
+Mới: Mỗi bài đã đăng hiện lượt xem, tương tác và số đơn web đến từ đúng bài đó. | Xem số của từng bài đăng, bài nào ra đơn
+Mới: Sáng thứ Hai hệ thống đề xuất tối đa ba bài cho tuần, bấm Viết bài là có bài nháp. | Tuần này nên đăng gì
+Sửa: AI viết Threads riêng, một ý, gọn trong một bài, không còn cắt khúc bài Facebook. | Bài Threads viết riêng, gọn trong một bài
+Việc Sales / Quầy: Mở Madeleine, bấm nút hình bong bóng, đọc câu soạn sẵn rồi gửi. | Trả lời bình luận Facebook, Instagram, Threads
+Việc Marketing: Sáng thứ Hai mở Kế hoạch marketing, mục Ý tưởng, bấm Viết bài ở khối Tuần này nên đăng. | Tuần này nên đăng gì
+
 ## v1249
 - Đếm một món bánh trên bảng Kiểm bánh
 - Đếm bánh cuối ngày ở quầy và tủ Sales
@@ -28,19 +41,6 @@ Sửa: Trang Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt
 - Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
 Mới: Khung chat không gửi được thì link theo dõi giao hàng tự gửi qua Zalo tới số người đặt. | Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
 Mới: Khách đặt web không dùng Zalo thì tin link theo dõi giao hàng tự gửi qua WhatsApp. Chạy sau khi Meta duyệt mẫu tin. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
-
-## v1250
-- Trả lời bình luận Facebook, Instagram, Threads
-- Bài Threads viết riêng, gọn trong một bài
-- Xem số của từng bài đăng, bài nào ra đơn
-- Tuần này nên đăng gì
-- Chân bài (CTA) theo chủ đề
-Mới: Bình luận dưới bài Facebook, Instagram, Threads về Madeleine, có câu soạn sẵn, bấm là gửi. Giám đốc bật thì câu có đủ dữ liệu hệ thống tự trả lời. | Trả lời bình luận Facebook, Instagram, Threads
-Mới: Mỗi bài đã đăng hiện lượt xem, tương tác và số đơn web đến từ đúng bài đó. | Xem số của từng bài đăng, bài nào ra đơn
-Mới: Sáng thứ Hai hệ thống đề xuất tối đa ba bài cho tuần, bấm Viết bài là có bài nháp. | Tuần này nên đăng gì
-Sửa: AI viết Threads riêng, một ý, gọn trong một bài, không còn cắt khúc bài Facebook. | Bài Threads viết riêng, gọn trong một bài
-Việc Sales / Quầy: Mở Madeleine, bấm nút hình bong bóng, đọc câu soạn sẵn rồi gửi. | Trả lời bình luận Facebook, Instagram, Threads
-Việc Marketing: Sáng thứ Hai mở Kế hoạch marketing, mục Ý tưởng, bấm Viết bài ở khối Tuần này nên đăng. | Tuần này nên đăng gì
 
 ## v1246
 - Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
