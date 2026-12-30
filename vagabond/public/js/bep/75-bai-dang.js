@@ -38,7 +38,7 @@ var BD_KENH = [
   { k: 'ig', ten: 'Instagram', anh: '/assets/vagabond/images/kenh-mxh/instagram.svg', cham: '#DD2A7B', tran: 2200, web: 'https://www.instagram.com/',
     giai: 'Bài hoặc Story trên tài khoản Instagram của tiệm. Nhiều ảnh thành băng chuyền 4:5, tối đa 10 ảnh.' },
   { k: 'th', ten: 'Threads', anh: '/assets/vagabond/images/kenh-mxh/threads.svg', cham: '#101828', tran: 500, tong: 4000, web: 'https://www.threads.net/',
-    giai: 'Giọng trò chuyện, tối đa 20 ảnh. Chữ quá 500 ký tự thì hệ thống tự tách thành chuỗi bài nối tiếp. Threads không có Story.' },
+    giai: 'Giọng trò chuyện, tối đa 20 ảnh. AI viết riêng một ý dưới 500 ký tự, không kèm chân bài; bạn tự viết dài hơn thì hệ thống tách thành chuỗi bài nối tiếp. Threads không có Story.' },
   { k: 'zl', ten: 'Zalo OA', anh: '/assets/vagabond/web_order/logo-kenh/zalo.png', cham: '#0068FF', tran: 5000, web: 'https://oa.zalo.me/',
     giai: 'Bài viết trên trang Zalo OA, có tiêu đề. Không gửi tin cho khách, không tốn phí tin. Zalo OA không có Story.' },
   /* v672 (anh Việt duyệt 18/11/2026): bài Google Posts trên Google Business Profile của tiệm. Bài mới không bật sẵn. */
@@ -481,7 +481,7 @@ async function bdSheetChuDe(ma, xong) {
     '<div style="font-size:13px;color:#667085;margin:0 2px 6px;line-height:1.45">Bài trong chủ đề này đăng lên kênh của thương hiệu nào, và AI viết theo giọng của thương hiệu đó.</div>' +
     '<div id="bdCdHieu">' + veHieu() + '</div>' +
     '<div style="font-size:14px;font-weight:700;margin:12px 2px 2px">Chân bài (CTA) mẫu</div>' +
-    '<div style="font-size:13px;color:#667085;margin:0 2px 6px;line-height:1.45">Mỗi dòng một câu. Khi soạn bài thuộc chủ đề này, các câu hiện sẵn để tích thêm vào cuối chữ mọi kênh.</div>' +
+    '<div style="font-size:13px;color:#667085;margin:0 2px 6px;line-height:1.45">Mỗi dòng một câu. Khi soạn bài thuộc chủ đề này, các câu hiện sẵn để tích thêm vào cuối chữ từng kênh, trừ Threads.</div>' +
     '<textarea class="nt" id="bdCdCta" rows="5" style="font-size:15px">' + h((cd.cta || []).join('\n')) + '</textarea>' +
     '<button class="btn" data-bdcdluu="1" style="margin:12px 0 0">' + (ma ? 'Lưu chủ đề' : 'Tạo chủ đề') + '</button></div>');
   ov.onclick = async function (e) {
@@ -695,9 +695,12 @@ function bdViecDangTay(bai) {
         x.tt === 'Đã hẹn giờ' ? (x.tu ? 'Hệ thống tự đăng ' + (bai.hen_luc ? 'lúc ' + bdLucChu(bai.hen_luc) : 'ngay') : 'Đến giờ hẹn hệ thống nhắn nhóm Marketing') :
         x.loi ? 'Hệ thống chưa tự đăng được' : 'Đăng tay trong app';
       return '<div style="border-top:1px solid #f2f4f7"><div style="display:flex;gap:10px;align-items:center;padding:8px 0;min-height:52px">' + bdAvatar(x.k, 32, x.tt) +
-        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + kn.ten + '</div><div style="font-size:13px;color:#667085">' + h(phu) + '</div></div>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + kn.ten + '</div><div style="font-size:13px;color:#667085">' + h(phu) + '</div>' +
+        /* v1250: số của đúng bài này trên đúng kênh, hệ thống đọc mỗi sáng. */
+        (x.so ? '<div style="font-size:13px;font-weight:600;color:var(--ui-ink,#101828)">' + h(x.so) + '</div>' : '') + '</div>' +
         (x.link ? '<a href="' + h(x.link) + '" target="_blank" rel="noopener" style="min-height:44px;display:flex;align-items:center;flex:none;font-size:14px;font-weight:700;color:#0B7C93;text-decoration:none">Xem bài ›</a>' :
           x.tt === 'Đã đăng' ? '<button class="btn gh" data-bdthemlink="' + x.k + '" style="margin:0;width:auto;flex:none;min-height:44px;padding:0 12px;font-size:14px">Thêm link</button>' : '') + '</div>' +
+        (x.do_loi && !x.loi ? '<div style="margin:0 0 8px 42px;font-size:13px;line-height:1.45;color:#93370d">' + h(x.do_loi) + '</div>' : '') +
         (x.loi && x.tt === 'Chờ đăng tay' ? '<div style="margin:0 0 8px 42px;background:#fef3f2;color:#b42318;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45">' + h(x.loi) + '</div>' : '') +
         /* v672: Threads nhiều phần, phần đầu đã lên mà phần sau chưa: kênh vẫn Đã đăng, ghi chú vàng. */
         (x.loi && x.tt === 'Đã đăng' ? '<div style="margin:0 0 8px 42px;background:#fffaeb;color:#93370d;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45">' + h(x.loi) + '</div>' : '') +
@@ -812,7 +815,7 @@ async function bdDongBoGoc(cach) {
   bdVeLai(dl);
 }
 /* v666: chân bài (CTA). Câu mẫu của chủ đề cộng câu bài đang dùng; tích là thêm vào cuối
-   chữ mọi kênh, bỏ tích là gỡ. Máy chủ đổi chữ (một nguồn), màn vẽ lại bằng chữ trả về. */
+   chữ các kênh trừ Threads, bỏ tích là gỡ. Máy chủ đổi chữ (một nguồn), màn vẽ lại bằng chữ trả về. */
 function bdCacCta(bai) {
   var ds = ((bai.chu_de || {}).cta || []).slice();
   (bai.chan_bai || []).forEach(function (x) { if (ds.indexOf(x) < 0) ds.push(x); });
@@ -822,7 +825,7 @@ function bdTheCta(bai) {
   var ds = bdCacCta(bai), dang = bai.chan_bai || [];
   var moiTrongMau = dang.filter(function (x) { return ((bai.chu_de || {}).cta || []).indexOf(x) < 0; }).length;
   return '<div style="font-size:13px;font-weight:800;color:#667085;margin:14px 2px 2px">CHÂN BÀI (CTA)</div>' +
-    '<div style="font-size:13px;color:#667085;margin:0 2px 6px;line-height:1.45">Tích để thêm vào cuối chữ mọi kênh' + (bai.chu_de ? '. Gợi ý theo chủ đề ' + h(bai.chu_de.ten) : '. Chọn chủ đề để có câu mẫu') + '.</div>' +
+    '<div style="font-size:13px;color:#667085;margin:0 2px 6px;line-height:1.45">Tích để thêm vào cuối chữ từng kênh, trừ Threads' + (bai.chu_de ? '. Gợi ý theo chủ đề ' + h(bai.chu_de.ten) : '. Chọn chủ đề để có câu mẫu') + '.</div>' +
     '<div class="card" style="padding:6px 8px">' +
     ds.map(function (x, i) {
       var on = dang.indexOf(x) >= 0;
@@ -3170,11 +3173,21 @@ function kmkDongY(y) {
     '<div class="brf-c" style="margin-top:8px"><button class="btn gh brf-nho" data-kmkyv="' + h(y.k) + '">' + (y.viet ? 'Viết bài nữa' : 'Viết bài') + '</button>' +
     (y.bo ? '<button class="btn gh brf-nho" data-kmkyb="' + h(y.k) + '">Bỏ ý này</button>' : '') + '</div></div></div>';
 }
+/* v1250: đề xuất của tuần, hệ thống lập sáng thứ Hai (de_xuat_tuan.py). Bấm Viết bài thì cả phòng chung một bài nháp. */
+function kmkTuan(t) {
+  if (!t || (!t.y.length && !t.ket_luan)) return '';
+  return '<div class="brf-n" style="margin:16px 2px 8px">Tuần này nên đăng</div><div class="card" style="padding:2px 14px">' + t.y.map(function (y) {
+    return '<div class="brf-r" style="align-items:center">' + anhMon(y.anh) + '<div style="flex:1;min-width:0"><div class="brf-t">' + h(y.ten) + '</div><div class="brf-p" style="margin-top:2px">' + h(y.mo) + '</div>' +
+      '<div class="brf-p" style="margin-top:2px">' + h(y.viet ? 'Đã có bài nháp' : y.hen ? 'Nên đăng ' + bdLucChu(y.hen) : 'Bạn tự chọn giờ đăng') + '</div></div>' +
+      '<button class="btn gh brf-nho" data-kmkyv="' + h(y.k) + '">' + (y.viet ? 'Mở bài' : 'Viết bài') + '</button></div>';
+  }).join('') + (t.y.length ? '' : '<div class="brf-p" style="padding:12px 0">Bánh mùa còn bán đều vừa có bài, tuần này chưa cần thêm.</div>') +
+    (t.ket_luan ? '<div class="brf-p" style="padding:4px 0 12px">' + h(t.ket_luan) + '</div>' : '') + '</div>';
+}
 function kmkVeY() {
   var d = KMKY.d, f = KMKY.f, nh = d.nam.filter(function (g) { return g.k === KMKY.nhom; })[0] || d.nam[0];
   var the = function (ds) { return '<div class="card" style="padding:2px 14px">' + ds.map(kmkDongY).join('') + '</div>'; };
   var dau = function (t) { return '<div class="brf-n" style="margin:16px 2px 8px">' + h(t) + '</div>'; };
-  var html = kmkMuc('y') + (f ? '<div class="card" style="padding:14px;border:1.5px solid #0d9488">' + kmkO('kmkYTen', 'Ý tưởng mới', f.ten, 'Ví dụ: Quay cảnh khách mở hộp quà') +
+  var html = kmkMuc('y') + kmkTuan(d.tuan) + (f ? '<div class="card" style="padding:14px;border:1.5px solid #0d9488">' + kmkO('kmkYTen', 'Ý tưởng mới', f.ten, 'Ví dụ: Quay cảnh khách mở hộp quà') +
       kmkO('kmkYMo', 'Cách làm (nếu có)', f.mo, 'Dạng bài, cảnh cần quay') +
       '<div class="brf-f" style="margin-top:12px"><button class="btn gh" id="kmkYThoi">Thôi</button><button class="btn" id="kmkYLuu">Lưu ý tưởng</button></div></div>' : '') +
     (d.luu.length ? dau('Ý đã lưu (' + d.luu.length + ')') + the(d.luu) : '') +
@@ -3208,7 +3221,7 @@ async function kmkYLam(viec, tham) {
   KMKY.dang = 0; busy(false);
   if (viec === 'luu') KMKY.f = null;
   if (S.stack[S.stack.length - 1] !== top) return;
-  if (viec === 'viet_bai') { if (r.da_co) toast('Bạn còn bài nháp từ ý này, mở lại bài đó.'); return go(function () { return scrBaiDangSoan(r.bai); }); }
+  if (viec === 'viet_bai') { if (r.da_co) toast('Đã có bài từ ý này, mở lại bài đó.'); return go(function () { return scrBaiDangSoan(r.bai); }); }
   toast(viec === 'luu' ? 'Đã lưu ý tưởng.' : 'Đã bỏ ý tưởng.');
   KMKY.d = r;
   kmkVeY();

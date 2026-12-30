@@ -652,7 +652,6 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Threads dài 519/500 ký tự | Rút gọn chữ Threads tới 500 ký tự |
 | Instagram nhận tối đa 10 ảnh một bài | Bớt ảnh hoặc tắt Instagram |
 | Giờ hẹn đã qua | Chọn giờ mới hoặc Ngay khi duyệt |
 | Zalo OA chưa có tiêu đề bài viết | Gõ tiêu đề ở thẻ Zalo OA |
@@ -833,16 +832,16 @@ Từ khoá: CTA, chân bài, footer, lời mời đặt bánh, đặt trước 4
 |---|---|---|
 | Marketing | Bài đăng, thẻ Chân bài (CTA) dưới Nội dung gốc | [[Thêm]] |
 
-Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ mọi kênh, bỏ tích là gỡ ra.
+Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ các kênh trừ Threads, bỏ tích là gỡ ra.
 
 **Các bước**
 1. Chọn Chủ đề cho bài: các câu chân bài mẫu của chủ đề hiện sẵn.
-2. Tích câu cần dùng. Chữ của Facebook, Instagram, Threads, Zalo OA có ngay câu đó ở cuối.
+2. Tích câu cần dùng. Chữ của Facebook, Instagram, Zalo OA có ngay câu đó ở cuối.
 3. Cần câu khác: gõ vào ô Thêm câu chân bài khác rồi bấm [[Thêm]]. Muốn bài sau dùng lại thì bấm Lưu thành mẫu của chủ đề.
 
 **Lưu ý**
 - AI soạn chữ cũng tự gắn chân bài đã tích, không viết lặp lời mời đặt bánh.
-- Threads chỉ 500 ký tự: chân bài dài thì bảng Kiểm báo đỏ, bỏ bớt câu cho kênh đó.
+- Threads không gắn chân bài: xem mục Bài Threads viết riêng, gọn trong một bài.
 
 ## Chữ đậm, nghiêng và biểu tượng trong chữ đăng
 Từ khoá: chữ đậm, chữ nghiêng, YayText, ký tự đặc biệt, biểu tượng, emoji
@@ -921,6 +920,60 @@ Trước đây chưa ưng chữ AI thì chỉ có nút Soạn lại (thay hết 
 - Muốn AI học giọng một bài hay: mở bài đó, bật Gắn sao. Bài gắn sao được ưu tiên làm mẫu.
 - Mỗi lần sửa hay gợi ý câu mở tính một lượt AI.
 - Giọng The Vagabond và Sonneto lưu riêng; chỉ Marketing và giám đốc sửa được.
+
+## Bài Threads viết riêng, gọn trong một bài
+Từ khoá: Threads, viết riêng Threads, 500 ký tự, một ý, không chân bài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng, xem trước Threads | [[Duyệt]] |
+
+AI viết Threads riêng: một ý, giọng trò chuyện, dưới 500 ký tự, không địa chỉ, không chân bài. Không còn chép bài Facebook sang rồi cắt khúc.
+
+**Các bước**
+1. Bấm AI soạn chữ như cũ, đọc chữ Threads ở phần xem trước.
+2. Muốn bài dài thì ghi vào ô Muốn AI viết thế nào, hoặc tự gõ thêm.
+
+**Lưu ý**
+- Người soạn tự viết dài hơn 500 ký tự thì hệ thống vẫn tách thành chuỗi bài nối tiếp.
+- Bản 1240.
+
+## Xem số của từng bài đăng, bài nào ra đơn
+Từ khoá: lượt xem, tương tác, đơn web từ bài đăng, đo bài đăng, hiệu quả bài đăng, link đo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Bài đăng mạng xã hội, mở một bài đã đăng | Không cần bấm |
+
+Mỗi sáng hệ thống đọc lượt xem, tương tác của bài đăng trong 30 ngày và đếm đơn web đến từ đúng bài đó.
+
+**Các bước**
+1. Mở bài đã đăng, xem dòng chữ đậm dưới tên từng kênh.
+
+**Lưu ý**
+- Link trang đặt bánh trong bài Facebook, Threads, Google được hệ thống gắn dấu riêng lúc đăng, không cần làm gì thêm. Link trong bài Instagram và Zalo OA không bấm được nên không đếm đơn.
+- Bài đăng tay ngoài app thì không có lượt xem.
+- Dòng màu nâu nói kênh nào chưa cấp quyền đọc số và ai gỡ.
+- Bản 1240.
+
+## Tuần này nên đăng gì
+Từ khoá: đề xuất bài đăng, tuần này đăng gì, bánh mùa chưa có bài, ý tưởng bài đăng, lịch tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống chọn tối đa ba bánh mùa còn bán mà lâu chưa có bài, kèm lý do và giờ đăng gợi ý.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Tuần này nên đăng ở đầu màn.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Cả phòng chung một bài nháp: người sau thấy nút [[Mở bài]].
+- Không tự đăng gì. Không có bánh mùa đang bán thì khối này chỉ còn câu về kênh.
+- Chưa đủ 5 bài có số ở mỗi kênh thì hệ thống nói thẳng là chưa kết luận được kênh nào hơn.
+- Bản 1240.
 
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời
