@@ -10,7 +10,7 @@ from vagabond.dong_bo_ten_bom import ten_cac_dong
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
 	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, don_vi_in, gom_ma_chung, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
-	html_danh_muc_nvl, html_danh_muc_tp, html_tinh, html_so_kho_ycsx, html_so_lenh_ycsx, chia_so_lenh, la_btp_can, la_dem_cai, la_thanh_pham,
+	html_danh_muc_nvl, html_danh_muc_tp, html_tinh, html_so_kho_ycsx, html_so_lenh_ycsx, chia_so_lenh, CHUA_KHAI_BEP, la_btp_can, la_dem_cai, la_thanh_pham,
 	mo_cong_thuc, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
 )
@@ -196,7 +196,7 @@ def tep_in(loai, ma=None, so_to=1):
 	if loai not in LOAI_MAU:
 		frappe.throw("Chưa có mẫu giấy này.")
 	if loai == "so_lenh":
-		giay_nop.ghi_so_lenh([""])
+		giay_nop.ghi_so_lenh()
 		return {"html": html_tinh(MAU_SO_LENH)}
 	if loai == "so_kho":
 		return {"html": html_tinh(MAU_SO_KHO)}
@@ -409,7 +409,7 @@ def tep_ycsx(ngay, phan):
 			frappe.throw("Ngày này không có thành phẩm nào trên phiếu Yêu cầu sản xuất.")
 		kq = {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
 			"so_to": len(chia_so_lenh(lenh))}
-		giay_nop.ghi_so_lenh(sorted({x["bep"] for x in lenh if x["bep"]}), k["ngay"])
+		giay_nop.ghi_so_lenh([t for t in chia_so_lenh(lenh) if t[0] != CHUA_KHAI_BEP], k["ngay"])
 		return kq
 	if phan == "trong":
 		so_to = so_to_trong(len(k["khong_mon"]))

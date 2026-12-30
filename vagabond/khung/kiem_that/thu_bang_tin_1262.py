@@ -68,6 +68,15 @@ def _giay():
 		with patch.object(N, "cac_to", lambda tu, den, bep_=None: goc(tu, den, [bep])):
 			la("khớp một tờ, chạy lại không khớp nữa", (N.khop_gan_day([g.name]), N.khop_gan_day([g.name])), (1, 0))
 		la("lúc nộp là lúc gửi ảnh, có dấu lượt ảnh", frappe.db.get_value(N.DT, to[T.CAN_ME], "giay"), g.name)
+		mon = [{"ma": "TP-GIA-%02d" % i, "ten": "Bánh giả %02d" % i} for i in range(15)]
+		mot = nay + datetime.timedelta(days=5)
+		for _i in range(2):
+			N.ghi_so_lenh([(bep, mon[:14]), (bep, mon[14:])], mot)
+		_don(N.DT, {"bep": bep})
+		trang = [t for t in N.cac_to(nay, nay, [bep]) if t.ngay_nhan == mot]
+		la("Sổ lệnh hai trang, in lại vẫn hai tờ", sorted(len(t.mon) for t in trang), [2, 15])
+		N.ghi_so_lenh([(bep, mon[1:])], mot)
+		la("phiếu đổi, in lại thì tờ một theo món mới", [len(t.mon) for t in N.cac_to(nay, nay, [bep]) if t.name == max(trang, key=lambda x: len(x.mon)).name], [15])
 	with patch.object(N, "bep_cua_toi", lambda: []):
 		_la_ai(a, lambda: _chan("bếp khác", lambda: N.danh_dau(to[T.SO_LENH], "nhan"), "Không thấy"))
 	_chan("tạo tờ thẳng", lambda: frappe.get_doc({"doctype": N.DT, "ngay": nay, "bep": bep}).insert(ignore_permissions=True))
@@ -94,14 +103,18 @@ def _thuong():
 			return [frappe._dict(nhan_vien=nv[0], vao_luc="2001-03-05 06:00:00", sua_vao=None), frappe._dict(nhan_vien=nv[1], vao_luc=None, sua_vao="06:00"), frappe._dict(nhan_vien=nv[2], vao_luc=None, sua_vao=None)]
 		return goc(dt, *a, **k)
 
-	gd = _tk("gd1262", ["Giám đốc"])
+	gd = _tk("gd1262", ["AP Giám đốc"])
 	with nen.singles_rieng(N.DT_TH), patch.object(N, "cac_bep", lambda: [bep]), patch.object(N, "_ten_bep", lambda x: bep if x == bp else ""), patch.object(N.frappe, "get_all", ds), \
 			patch.object(N, "now_datetime", lambda: datetime.datetime(2001, 3, 12, 9)), patch.object(ttnb_thuong, "nowdate", lambda: "2001-03-12"):
 		la("ba người trong bếp", len(N.nguoi_bep([bep])), 3)
 		la("bật", _la_ai(gd, lambda: N.luu_thuong(1, str(t2), 2, 50000, 150000, 5))["du_tru"], 300000)
 		_la_ai(_tk("nv1262", ["Employee"]), lambda: _chan("người thường xem", N.thuong, "giám đốc"))
 		_la_ai(gd, lambda: _chan("tuần sau chưa hết hạn", lambda: N.soan_phieu("2001-03-12"), "chưa hết hạn"))
-		p = _la_ai(gd, lambda: N.soan_phieu(str(t2)))
+		luot, that = [], frappe.db.commit
+		dem = lambda: (frappe.db.count(dc.DT, {"nguoi_tao": gd}), len(N.cai_dat()["da_soan"]))  # noqa: E731
+		with patch.object(frappe.db, "commit", lambda *a, **k: (luot.append(dem()), that(*a, **k))):
+			p = _la_ai(gd, lambda: N.soan_phieu(str(t2)))
+		la("mỗi lượt ghi: có phiếu thì có dấu tuần, không lúc nào phiếu nằm lại một mình", sorted(set(luot)), [(0, 0), (1, 1)])
 		_DA_TAO.append((dc.DT, p["phieu"]))
 		doc = frappe.get_doc(dc.DT, p["phieu"])
 		la("nháp, đúng loại, chưa vào lương", (doc.trang_thai, doc.loai_nghiep_vu, doc.thang_luong or ""), (dc.TT_NHAP, dc.NV_THUONG, ""))

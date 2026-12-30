@@ -62,6 +62,13 @@ def ghi_in(cac, ngay_nhan=None):
 		dang = cac_to(ngay, ngay)
 		for x in cac:
 			bep = T.ghep_bep(x.get("bep") or next((cua_mon.get(m["ma"]) for m in x["mon"]), ""), moi) or cua
+			if bep and x["loai"] == T.SO_LENH:
+				cu = T.so_lenh_cu(x, nhan, [t for t in dang if t.bep == bep and t.loai == T.SO_LENH and not t.bo_luc])
+				if not cu:
+					_them(ngay, nhan, bep, x)
+				elif len(x["mon"]) > 1 and not cu.nop_luc:  # in lại sau khi phiếu đổi: theo tờ mới nhất
+					frappe.db.set_value(DT, cu.name, {"ten": x["ten"], "mon": json.dumps(x["mon"], ensure_ascii=False), "ngay_nhan": nhan})
+				continue
 			if not bep or T.da_co(x["mon"], [t for t in dang if t.bep == bep and t.loai == x["loai"] and not t.bo_luc]):
 				continue
 			_them(ngay, nhan, bep, x)
@@ -76,11 +83,12 @@ def ghi_in(cac, ngay_nhan=None):
 
 
 def _them(ngay, nhan, bep, x):
-	khoa = T.khoa_to(ngay, bep, x["loai"], [m["ma"] for m in x["mon"]])
+	# Sổ lệnh: khoá theo trang và ngày nhận, món trên trang có thể đổi khi in lại.
+	khoa = T.khoa_to(ngay, bep, x["loai"], [x["mon"][0]["ma"], str(nhan or "")] if x["loai"] == T.SO_LENH else [m["ma"] for m in x["mon"]])
 	cu = frappe.db.get_value(DT, {"khoa": khoa}, ["name", "bo_luc"], as_dict=True)
 	if cu:
 		if cu.bo_luc:  # tờ đã bỏ mà in lại là có làm
-			frappe.db.set_value(DT, cu.name, {"bo_luc": None, "bo_boi": None, "bo_ly_do": None})
+			frappe.db.set_value(DT, cu.name, {"bo_luc": None, "bo_boi": None, "bo_ly_do": None, "ten": x["ten"][:140], "mon": json.dumps(x["mon"], ensure_ascii=False)})
 		return
 	try:
 		d = frappe.get_doc({"doctype": DT, "ngay": ngay, "ngay_nhan": nhan, "bep": bep, "loai": x["loai"], "ten": x["ten"][:140],
@@ -111,9 +119,12 @@ def ghi_bo(cac, ngay_nhan):
 	ghi_in([dict(x, loai=T.CAN_ME) for x in cac], ngay_nhan)
 
 
-def ghi_so_lenh(cac_bep_in, ngay_nhan=None):
-	"""Sổ lệnh sản xuất: mỗi bếp một tờ mỗi ngày."""
-	ghi_in([{"loai": T.SO_LENH, "ten": T.TEN_SO_LENH, "bep": b, "mon": [{"ma": "so_lenh", "ten": T.TEN_SO_LENH}]} for b in cac_bep_in], ngay_nhan)
+def ghi_so_lenh(cac_trang=None, ngay_nhan=None):
+	"""Sổ lệnh sản xuất. cac_trang: [(bếp, [món])] đúng như chia_so_lenh đã in, mỗi trang giấy một tờ phải nộp. Không có là tờ trống của bếp mình."""
+	gom = {}
+	for b, ds in cac_trang or [("", [])]:
+		gom.setdefault(T.goc_bep(b), (b, []))[1].append(ds)  # "Pastry" và "Bếp Pastry" là một bếp, đánh số trang chung
+	ghi_in([dict(x, bep=b) for b, ds in gom.values() for x in T.trang_so_lenh(ds, getdate(ngay_nhan) if ngay_nhan else None)], ngay_nhan)
 
 
 # ---------------------------------------------------------------- đọc
@@ -306,8 +317,15 @@ def nhac():
 
 # ---------------------------------------------------------------- thưởng
 
+def xem_thuong():
+	"""Đúng tập vai giám đốc của Thanh toán nội bộ: thấy phần này thì phải soạn và duyệt được phiếu thưởng."""
+	from vagabond.de_nghi_chi import VAI_GIAM_DOC
+
+	return bool(set(frappe.get_roles()) & VAI_GIAM_DOC)
+
+
 def _kiem_gd():
-	if not la_giam_doc():
+	if not xem_thuong():
 		frappe.throw("Phần thưởng chỉ giám đốc xem và soạn.", frappe.PermissionError)
 
 
@@ -398,9 +416,9 @@ def soan_phieu(tuan=None):
 		if loi:
 			frappe.throw(loi)
 		cuoi = t + datetime.timedelta(days=5)
-		kq = dc.tao({"loai_nghiep_vu": dc.NV_THUONG, "ngay_su_kien": str(cuoi), "dien_giai": "Bếp nộp đủ giấy tuần %s tới %s" % (t.strftime("%d/%m"), cuoi.strftime("%d/%m")),
-			"cac_khoan": [{"nhan_vien": x["nv"], "noi_dung": x["ten"], "so_tien": cd["muc"]} for x in ng]})
-		ma = kq.get("ma") or kq.get("name")
+		# Phiếu và dấu tuần vào CÙNG một lượt ghi: hỏng giữa chừng thì không còn phiếu nào nằm lại ngoài mức trần.
+		ma = dc.lap_phieu({"loai_nghiep_vu": dc.NV_THUONG, "ngay_su_kien": str(cuoi), "dien_giai": "Bếp nộp đủ giấy tuần %s tới %s" % (t.strftime("%d/%m"), cuoi.strftime("%d/%m")),
+			"cac_khoan": [{"nhan_vien": x["nv"], "noi_dung": x["ten"], "so_tien": cd["muc"]} for x in ng]}).name
 		frappe.db.set_single_value(DT_TH, "da_soan", json.dumps(dict(cd["da_soan"], **{str(t): ma})), update_modified=False)
 		frappe.db.commit()
 		return {"phieu": ma, "cu": 0}

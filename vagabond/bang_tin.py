@@ -198,7 +198,7 @@ def lay():
 	to = []
 	for viec in (_to_don, _to_ho_so, _to_ca, _to_lich, _to_le):
 		to += _an_toan(viec, hs, bg)
-	return {"giay": _an_toan(giay_nop.cho_bang), "to": xep(_an_toan(_tin, hs, cua) + to), "ghim": _ghim_duoc(cua), "thuong": 1 if giay_nop.la_giam_doc() else 0}
+	return {"giay": _an_toan(giay_nop.cho_bang), "to": xep(_an_toan(_tin, hs, cua) + to), "ghim": _ghim_duoc(cua), "thuong": 1 if giay_nop.xem_thuong() else 0}
 
 
 @frappe.whitelist(methods=["POST"])

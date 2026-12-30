@@ -78,6 +78,27 @@ def _so_lenh():
 	la("ngày nhận khác", T.khop([g(can_cho="09/01", bep="Pastry")], _luc(18), [p, b]), [])
 
 
+@ca("v1262 Sổ lệnh 15 món in hai trang là hai tờ phải nộp: ảnh một trang KHÔNG tính trang kia, ảnh gộp hai trang tính đủ, in lại nhận ra trang cũ")
+def _nhieu_trang():
+	from vagabond.giay_bep_thuan import chia_so_lenh
+
+	nhan = NAY + timedelta(days=1)
+	mon = [{"ma": "TP%03d" % i, "ten": "Bánh %02d" % i, "can": 1, "bep": "Pastry"} for i in range(15)]
+	trang = T.trang_so_lenh([ds for _b, ds in chia_so_lenh(mon)], nhan)
+	la("hai tờ, tên", [x["ten"] for x in trang], ["Sổ lệnh sản xuất cho ngày 06/01, tờ 1", "Sổ lệnh sản xuất cho ngày 06/01, tờ 2"])
+	to = [_to(str(i), loai="so_lenh", mon=x["mon"]) for i, x in enumerate(trang, 1)]
+	g = lambda *ma, **k: _g(**dict({"loai": "so_lenh", "ngay": None, "can_cho": "06/01", "bep": "Pastry", "dong": [{"ma": m, "ten": "", "so": 1} for m in ma]}, **k))  # noqa: E731
+	k = lambda *gs, to=to: T.khop(list(gs), _luc(18), to)  # noqa: E731
+	la("trang một, chụp hai lần", k(g("TP000", "TP003"), g("TP000")), ["1"])
+	la("trang hai", k(g("TP014")), ["2"])
+	la("máy đọc gộp hai trang", k(g("TP001", "TP014")), ["1", "2"])
+	la("không đọc được món nào thì không đoán", k(g()), [])
+	la("chỉ có tên", k(g(dong=[{"ma": "", "ten": "bánh 14", "so": 2}])), ["2"])
+	la("trang một nộp rồi, gửi lại ảnh trang một", k(g("TP000"), to=[dict(to[0], nop_luc=_luc(15)), to[1]]), [])
+	la("in lại cùng ngày nhận, ngày nhận khác, tờ trống", [(T.so_lenh_cu(trang[1], d, to) or {}).get("name") for d in (nhan, nhan + timedelta(days=1), None)], ["2", None, "2"])
+	la("một bếp hai cách ghi", T.goc_bep("Bếp Pastry"), T.goc_bep("Pastry"))
+
+
 @ca("v1262 ngày đủ giấy: nộp hết trước 12 giờ trưa hôm sau; nộp trễ, ngày không in tờ nào thì KHÔNG đủ; tờ quản lý đã bỏ thì không tính")
 def _du():
 	mai = NAY + timedelta(days=1)
