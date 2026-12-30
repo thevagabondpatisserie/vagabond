@@ -10371,6 +10371,12 @@
     "mac_dinh": "",
     "anh": true
   },
+  "anh_tv_bellboy": {
+    "ten": "Trang Thành viên: hình bellboy ở banner Birthday Concierge (ảnh ngang 1000 x 720, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
   "bsi769_anh_1": {
     "ten": "Bánh sỉ: Chú thích dưới ảnh croissant",
     "nhom": "banh_si",

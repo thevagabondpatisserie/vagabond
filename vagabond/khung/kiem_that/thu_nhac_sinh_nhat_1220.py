@@ -280,6 +280,13 @@ def _():
 		la("mẫu không có ô tên dịp: chỉ sinh nhật được xếp", (_tin(a)[0][1], _tin(b)[0][1]), ("Chờ gửi", "Bỏ qua"))
 		dung("lý do: %s" % _loi(b), "ten_dip" in _loi(b))
 		la("trang không hứa Zalo", N.cho_trang(b, None)["kenh"], "trang")
+	frappe.db.delete(Z.DT_TIN, {"khach": ["in", [a, b]]})
+	with _canh(bat=1) as goi:
+		la("mẫu đủ tham số: xếp cả hai", N.quet(nay, [a, b]), 2)
+		frappe.db.set_value(Z.DT_KB, N.MA, "mau_tham_so", frappe.as_json([{"name": "ten_khach", "type": "STRING", "maxLength": 60, "require": True}]), update_modified=False)
+		_gui([a, b])
+		la("đổi mẫu sau lúc xếp hàng: chỉ tin sinh nhật được gửi", ([g[0] for g in goi], _tin(a)[0][1], _tin(b)[0][1]), ([SDT[0][1:]], "Đã gửi", "Bỏ qua"))
+		dung("lý do lúc gửi: %s" % _loi(b), "ten_dip" in _loi(b))
 
 
 @ca("v1225 bench: những ngày đã đặt bánh lấy từ hoá đơn thật: gom theo ngày tháng, bỏ hoá đơn trả hết, huỷ, hàng tặng, món không phải bánh nguyên ổ; không lẫn khách khác")
@@ -314,16 +321,25 @@ def _ngay_mua():
 	hd(kh, 23, vgb_pt_thanh_toan="Hàng tặng")
 	frappe.db.set_value("Sales Invoice Item", {"parent": hd(kh, 25)}, "amount", 0, update_modified=False)  # bánh 0 đ là quà kèm
 	hd(khac, 24)
+	from vagabond import hoan_tien
+
+	giu = hd(kh, 0)  # chỉ hoàn lại một phần tiền, khách vẫn giữ bánh
+	si = frappe.get_doc("Sales Invoice", giu)
+	tr = hoan_tien._lap_hoa_don_tra(si, si.items[0].warehouse, "Khac", "KT1225", 20000)
+	hs = frappe.new_doc("Vagabond Hoan Tien")
+	hs.update({"name": "KT1225-" + frappe.generate_hash(length=8), "hoa_don": giu, "so_tien": 20000, "ly_do": "Khac", "trang_thai": "Hoan thanh", "hoa_don_tra": tr.name})
+	hs.db_insert()
+	frappe.db.set_value("Sales Invoice", giu, "posting_date", add_days(nowdate(), -26), update_modified=False)
 	tra = make_sales_return(hd(kh, 0))
 	tra.flags.ignore_permissions = True
 	H._luu(tra)
 	tra.submit()
-	d = getdate(add_days(nowdate(), -20))
+	d, e = getdate(add_days(nowdate(), -20)), getdate(add_days(nowdate(), -26))
 	with _canh():
 		x = N.cho_trang(kh, None)["da_mua"]
-		la("một ngày", [(r["ngay"], r["thang"], r["nam"], r["banh"], r["dang_nhac"]) for r in x], [(d.day, d.month, [d.year], "Bánh Thử 1225", 0)])
+		la("hai ngày, có ngày chỉ hoàn một phần tiền", sorted((r["ngay"], r["thang"], r["nam"], r["banh"], r["dang_nhac"]) for r in x), sorted((n.day, n.month, [n.year], "Bánh Thử 1225", 0) for n in (d, e)))
 		N.them_ngay(kh, d.day, d.month, "")
-		la("bấm Nhắc: ngày đó đang nhắc, tên mặc định", (N.cho_trang(kh, None)["da_mua"][0]["dang_nhac"], _ngay(kh)), (1, [(d.day, d.month, "Ngày đáng nhớ")]))
+		la("bấm Nhắc: ngày đó đang nhắc, tên mặc định", ([r["dang_nhac"] for r in N.cho_trang(kh, None)["da_mua"] if r["ngay"] == d.day and r["thang"] == d.month][0], _ngay(kh)), (1, [(d.day, d.month, "Ngày đáng nhớ")]))
 
 
 @ca("v1220 bench: đọc đúng danh mục thật của trang đặt bánh; cài đặt: mốc sai bị từ chối, bật gửi thật thì mô phỏng tự tắt, dòng cũ đang bật giữ một mốc cũ")

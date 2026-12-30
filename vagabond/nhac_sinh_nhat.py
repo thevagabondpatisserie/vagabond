@@ -53,14 +53,15 @@ def ngay_khach(khach):
 
 
 def lich_su_ngay(khach):
-	"""Mọi ngày khách đã mua bánh nguyên ổ, gom theo ngày và tháng. Bỏ hoá đơn huỷ, hàng tặng, hoá đơn đã trả hết."""
+	"""Mọi ngày khách đã mua bánh nguyên ổ, gom theo ngày và tháng. Bỏ hoá đơn huỷ, hàng tặng, hoá đơn đã trả hết. Chỉ hoàn một phần tiền thì khách vẫn giữ bánh, ngày đó vẫn tính."""
 	from vagabond.ghi_so_dieu_kien import HANG_TANG
+	from vagabond.lai_khach import sql_hoan_tien
 
 	return T.gom_ngay(frappe.db.sql("""select s.posting_date, i.item_name from `tabSales Invoice` s join `tabSales Invoice Item` i on i.parent = s.name
 		where s.customer = %s and s.docstatus = 1 and s.is_return = 0 and ifnull(s.vgb_huy, 0) = 0 and ifnull(s.vgb_pt_thanh_toan, '') != %s
 		and i.item_code like 'BAW%%' and i.amount > 0
 		and i.qty + ifnull((select sum(ti.qty) from `tabSales Invoice Item` ti join `tabSales Invoice` t on t.name = ti.parent
-			where t.return_against = s.name and t.is_return = 1 and t.docstatus = 1 and ti.item_code = i.item_code), 0) > 0.0001
+			where t.return_against = s.name and t.is_return = 1 and t.docstatus = 1 and ti.item_code = i.item_code and not """ + sql_hoan_tien("t", "s") + """), 0) > 0.0001
 		order by s.posting_date desc, i.idx""", (khach, HANG_TANG)))
 
 
@@ -171,6 +172,9 @@ def khoa(khach, nam, moc, mo_phong=False, rieng=None):
 	return "%s%s" % ("MP:" if mo_phong else "", Z.khoa_tin(MA, khach, moc="%s%s:%s" % ("%02d%02d-" % rieng if rieng else "", moc, nam)))
 
 
+LY_THIEU_TEN_DIP = "Mẫu Zalo chưa có tham số %s nên chưa nhắc được ngày khách tự thêm." % THAM_SO_DIP
+
+
 def _mau_co_ten_dip(c):
 	return any(p.get("name") == THAM_SO_DIP for p in Z.doc_tham_so((c or {}).get("mau_tham_so")))
 
@@ -196,7 +200,7 @@ def quet(nay, chi=None):
 		hs = Z._ho_so(kh)
 		ly = T.vi_sao_khong(hs, con, da_dat(kh, hs.get("sdt84"), dip), banh[dip][1], _tin_qua(kh, dip, nay))
 		if not ly and rieng and not _mau_co_ten_dip(c):
-			ly = "Mẫu Zalo chưa có tham số %s nên chưa nhắc được ngày khách tự thêm." % THAM_SO_DIP
+			ly = LY_THIEU_TEN_DIP
 		if not ly and not hs.get("sdt84"):
 			ly = "Khách chưa có số điện thoại."
 		if not ly and T.doi_chung(kh, c.get("doi_chung")):
@@ -229,6 +233,8 @@ def gia_tri(row, kh):
 	if not ly or ly.startswith("Khách đã đặt bánh"):  # các điều kiện của khách đều đạt thì mới đọc đơn và tồn
 		ngay, ds = tim_banh(dip, bay)
 		ly = T.vi_sao_khong(kh, con, da_dat(row.khach, kh.get("sdt84"), dip), ds, _tin_qua(row.khach, dip, bay.date()))
+	if not ly and rieng and not _mau_co_ten_dip(Z._cau_hinh(MA)):  # mẫu có thể vừa đổi sau lúc xếp hàng
+		ly = LY_THIEU_TEN_DIP
 	if ly:
 		return None, ly
 	return {"ten_khach": kh["ten"], "hang": kh.get("hang") or "Thành viên", "tong_diem": Z.so_dep(float(kh.get("diem") or 0)), "ma_khach": row.khach,

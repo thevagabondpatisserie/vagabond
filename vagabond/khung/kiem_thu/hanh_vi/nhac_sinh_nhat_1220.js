@@ -47,6 +47,13 @@ async function trang(s, them, kenh) { return K.dungTrang(Object.assign({ san_san
     nut('tien', 1000000).onclick(); await K.nghi(6); t.g.fetch = goc;
     bang('lỗi mạng: trả về đúng lựa chọn của danh sách đang hiện', [nut('nguoi', 12), nut('tien', 0)].map(function (b) { return b.getAttribute('aria-pressed'); }), ['true', 'true']);
   });
+  await ca('hình bellboy: Marketing thay được ở trình biên tập; ảnh lạ thì về hình có sẵn', async function () {
+    var xem = async function (v) { var t = await trang(sn(), { __nhan: { anh_tv_bellboy: v } }); return t.tim('sinh-nhat').querySelectorAll('img')[0].src; };
+    var san = '/assets/vagabond/web_order/hoa-tiet/bellboy.webp?v=1225';
+    bang('ảnh', [await xem('/files/moi.webp'), await xem(''), await xem('https://evil.example/a.png'), await xem('/files/a.svg')], ['/files/moi.webp', san, san, san]);
+    var m = await import('../../../public/web_vue/banh/du-lieu.js');
+    bang('ảnh có sẵn ở trình biên tập đúng là ảnh trang đang dùng', m.ANH_O_MAC_DINH.anh_tv_bellboy, san);
+  });
   await ca('đã đặt thì chỉ báo đã nhận đơn; không có dịp thì không hiện khối', async function () {
     var t = await trang(sn({ da_dat: 'đơn web, nhận 01/01/2027', banh: undefined }));
     bang('đã đặt', [/đã nhận đơn bánh/.test(chu(t.tim('sinh-nhat'))), t.tim('sinh-nhat').querySelectorAll('a').length], [true, 0]);

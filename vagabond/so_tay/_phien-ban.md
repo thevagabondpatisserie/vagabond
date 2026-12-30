@@ -17,6 +17,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Nhắc sinh nhật trước 14, 7, 3 ngày và đúng ngày, tự dừng khi khách đã đặt bánh. Đang tắt, có nút Mô phỏng để xem trước. | Nhắc sinh nhật sắp tới qua Zalo
 Mới: Trang Thành viên có trợ lý nhắc tiệc: khách thấy những ngày đã đặt bánh, bấm Nhắc hoặc tự thêm ngày. | Nhắc sinh nhật sắp tới qua Zalo
 Việc Marketing: Bấm Mô phỏng ở thẻ Nhắc sinh nhật sắp tới, vài ngày sau xem danh sách sẽ nhắc. | Nhắc sinh nhật sắp tới qua Zalo
+Việc Marketing: Muốn thay hình bellboy trên trang Thành viên thì đổi ở trình biên tập web, mục Ảnh trên trang. | Nhắc sinh nhật sắp tới qua Zalo
 
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.

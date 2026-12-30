@@ -8,6 +8,8 @@
   if (window.vgbChuSanSang) await window.vgbChuSanSang;
   const tim = id => document.getElementById(id);
   const C = (k, md, thay) => chuWeb(k, md, thay);
+  /* Ảnh trang trí Marketing thay ở trình biên tập (thẻ Trang và chữ, nhóm Ảnh trên trang). Cùng luật với anhWeb của trang đặt bánh. */
+  const anhO = (k, md) => { const v = C(k, ''); return /^\/files\/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:png|jpe?g|webp)$/.test(v) ? v : md; };
   const thamSo = (function () {
     try { return new URLSearchParams((typeof location !== 'undefined' && location.search) || ''); }
     catch (e) { return { get: () => '' }; }
@@ -302,7 +304,7 @@
     /* Banner Birthday Concierge: cụm chữ, dịp gần nhất còn bao nhiêu ngày, bellboy ôm hộp bánh. */
     const bia = tao('div', '', 'sn-bia'), ten = tao('span', '', 'ten-ct concierge'), hinhBia = tao('img'), ngay = String(s.ngay || '').slice(0, 5);
     ten.setAttribute('role', 'img'); ten.setAttribute('aria-label', 'Birthday Concierge');
-    hinhBia.src = '/assets/vagabond/web_order/hoa-tiet/bellboy.webp?v=1225'; hinhBia.alt = ''; hinhBia.width = 1000; hinhBia.height = 720;
+    hinhBia.src = anhO('anh_tv_bellboy', '/assets/vagabond/web_order/hoa-tiet/bellboy.webp?v=1225'); hinhBia.alt = ''; hinhBia.width = 1000; hinhBia.height = 720;
     g.append(bia); bia.append(ten, tao('p', !s.nhac.length ? C('tv1225_moi', 'Quý khách thêm ngày, The Vagabond nhớ giúp')
       : s.con ? (s.ten ? C('tv1225_con_dip', 'Còn {con} ngày tới {ten} {ngay}', { con: s.con, ten: s.ten, ngay }) : C('tv1220_con', 'Còn {con} ngày tới sinh nhật {ngay}', { con: s.con, ngay }))
         : s.ten ? C('tv1225_nay_dip', 'Hôm nay là {ten}', { ten: s.ten }) : C('tv1220_nay', 'Chúc mừng sinh nhật Quý khách')), hinhBia);
