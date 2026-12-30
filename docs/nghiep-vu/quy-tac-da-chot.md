@@ -788,3 +788,9 @@
 ## Đơn event gom vào màn Đơn hàng (anh Việt 30/12/2026, v1254)
 - Nguyên văn 17:37: "Còn đơn tiệc, event,... gom luôn được không?". Đơn event đã lên hiện ở màn Đơn hàng với chip Event; báo giá, hợp đồng chưa thành đơn và việc của các bộ phận vẫn ở màn Đơn event.
 - Đơn event là nguồn của ngày, giờ, nơi giao, món. Vận đơn (`event_van_don.py`, ô `don_event`, mỗi đơn một tờ) chỉ chép theo, không thu hộ, không ghi sổ.
+
+## Đơn sỉ xuất hoá đơn cả khi kho thiếu tồn (anh Việt chọn 30/12/2026 18:14, v1255)
+- Câu hỏi "Cho đơn sỉ xuất hoá đơn luôn cả khi kho thiếu tồn, như bán lẻ?", anh chọn "Cho, làm như bán lẻ": bấm giao là ra hoá đơn, kho trừ phần đang có, phần thiếu trừ bù khi có hàng. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
+- Kho đủ hàng: vẫn phiếu giao rồi hoá đơn như cũ. Kho thiếu hay lô không đủ: hoá đơn lập thẳng từ phiếu đặt, đi chung đường bán lẻ (`hach_toan_kho`, `tru_kho_bu`), Nợ 632 bằng giá vốn sổ kho. Không có đường trừ kho riêng cho đơn sỉ.
+- Kho người bán chọn ghi ở ô `vgb_kho_xuat` của hoá đơn. Mọi nơi hỏi "hoá đơn này trừ kho nào" gọi `hach_toan_kho._kho_diem_ban`.
+- Chưa bật Bán trừ kho từ ngày thì giữ chặn thiếu tồn như cũ, vì hoá đơn đó sẽ không có dấu giá vốn.

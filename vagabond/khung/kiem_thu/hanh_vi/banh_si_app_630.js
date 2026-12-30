@@ -271,6 +271,23 @@ async function moGia() {
     bang('nhớ kho', m.kho.vgb_bsi_kho, 'Kho Sỉ - VGB');
   });
 
+  await ca('v1255 kho thiếu bánh vẫn giao được: báo món chờ, chi tiết đơn hiện món chờ; trừ đủ thì không hiện', async function () {
+    var m = await moCt('SO-1');
+    m.kho.vgb_bsi_kho = 'Kho TCV - VGB';
+    var goc = m.g.api;
+    m.g.api = function (ten, ts) { return /giao_hang$/.test(ten) ? Promise.resolve({ ok: 1, nhac: 'Đã xuất hoá đơn HD-1. Kho chưa đủ: Bánh A 2 cái.' }) : goc(ten, ts); };
+    bam(m.g.document.getElementById('bsiChinh'));
+    var s = sheet(m);
+    dung('sheet nói trước là thiếu vẫn xuất được', s.innerHTML.indexOf('Kho chưa đủ hàng vẫn xuất được') >= 0);
+    bam(q(s, '[data-bsigiaook]')); await tick();
+    dung('báo món chờ', m.toast.join('|').indexOf('Bánh A 2 cái') >= 0);
+    dung('sheet đóng', m.tai.body.children.indexOf(s) < 0);
+    var r = { tong: 1000, vat: 0, trang_thai: 'da_giao', hoa_don: 'HD-1', cho_hang: ['Bánh <A> 2 cái'] };
+    dung('chi tiết: món chờ', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ: Bánh &lt;A&gt; 2 cái') >= 0);
+    r.cho_hang = [];
+    dung('trừ đủ thì thôi', m.g.bsiKhoiTien(r).indexOf('Kho chưa đủ') < 0);
+  });
+
   await ca('giao hỏng ở máy chủ: câu máy chủ hiện ra, sheet còn, nút bấm lại được', async function () {
     var m = await moCt('SO-1');
     m.kho.vgb_bsi_kho = 'Kho TCV - VGB';

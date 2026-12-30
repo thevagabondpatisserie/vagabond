@@ -2841,8 +2841,8 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 4. Khách trả công nợ mà đơn ghi Chờ chuyển khoản: bấm [[Khách này trả công nợ]]. Mọi đơn đang chờ của khách đổi theo.
 5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
 6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
-7. Bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
-8. Bấm [[Giao hàng và xuất hoá đơn]]. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
+7. Bấm [[Phân công giao hàng]] hoặc Gọi xe.
+8. Bấm [[Giao hàng và xuất hoá đơn]]. Kho thiếu bánh vẫn xuất được, hàng về máy tự trừ. Giao rồi chưa xuất thì nằm ở Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
@@ -2850,8 +2850,8 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 - Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
-- Người giao không thu tiền đơn sỉ.
-- Bếp, Kho xem ở ô Đơn sỉ web.
+- Người giao không thu tiền.
+- Bếp, Kho xem ở Đơn sỉ web.
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 Từ khoá: bảng giá sỉ, sỉ chung, sỉ thường, sỉ lớn, giá sỉ theo số lượng, mua nhiều giảm nhiều, bảng giá quán mới, mức sàn

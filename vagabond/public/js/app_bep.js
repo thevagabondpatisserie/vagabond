@@ -33146,7 +33146,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1254';
+var APPVER = '1255';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -89861,7 +89861,7 @@ function bsiSheetGiao(r) {
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Kho xuất hàng</div>' +
     '<button class="card" data-bsichonkho="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;min-height:48px;text-align:left;cursor:pointer">' +
     '<span style="font-size:20px">🏬</span><span style="flex:1"><b id="bsiKhoTen">' + h(kho ? (dsKho.filter(function (k) { return k.ma === kho; })[0] || {}).ten : 'Chọn kho') + '</b>' +
-    '<div style="font-size:12px;color:#98a2b3">Phiếu giao trừ kho và ghi giá vốn ở kho này</div></span><span>›</span></button>' +
+    '<div style="font-size:13px;color:#475467">Kho chưa đủ hàng vẫn xuất được, phần thiếu máy tự trừ khi hàng về</div></span><span>›</span></button>' +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Người nhận bên khách (không bắt buộc)</div>' +
     '<input class="nt" id="bsiNguoiNhan" maxlength="140" placeholder="Ví dụ: chị Lan, quản lý quầy" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box">' +
     '<div style="font-size:12.5px;color:#475467;margin:10px 0 12px;line-height:1.5">' +
@@ -89882,7 +89882,7 @@ function bsiSheetGiao(r) {
       if (!kho) { toast('Chọn kho xuất hàng.', 3000); return; }
       t.disabled = true;
       var ok = await bsiGoi('vagabond.banh_si.giao_hang', { name: r.name, kho: kho, nguoi_nhan: ov.querySelector('#bsiNguoiNhan').value.trim() },
-        'Đã giao ' + r.ma + ', lập phiếu giao hàng và hoá đơn', r);
+        'Đã giao ' + r.ma + ' và xuất hoá đơn', r);
       if (ok) ov.remove(); else t.disabled = false;
     }
   });
@@ -89981,6 +89981,7 @@ function bsiKhoiTien(r) {
         '<span style="text-align:right"><b>' + money(p.so_tien) + 'đ</b>' + (cho && keToan ? '<br><label class="btn gh" style="margin:4px 0 0;min-height:44px;padding:10px 12px;font-size:13px;display:inline-block;box-sizing:border-box">Đính giấy báo Có, ghi sổ<input type="file" accept="image/*,application/pdf" data-bsighiso="' + i + '" style="display:none"></label>' : '') + '</span></div>';
     }).join('') +
     sddDongXem('Hoá đơn', r.hoa_don ? h(r.hoa_don) + (r.han_no ? ' · hạn trả ' + h(bsiDdMm(r.han_no)) : '') : '') +
+    ((r.cho_hang || []).length ? '<div data-bsichohang="1" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#fffaeb;color:#b45309;font-size:13.5px;line-height:1.5">Kho chưa đủ: ' + h(r.cho_hang.join(', ')) + '. Hàng về là máy tự trừ.</div>' : '') +
     (r.trang_thai === 'cho_tt' && r.xep_duoc && !(r.phieu || []).length ? '<button type="button" class="btn gh" data-bsicongno="1" style="margin:8px 0 0;width:100%;min-height:44px">Khách này trả công nợ</button>' : ''));
 }
 /* Thân chi tiết một đơn sỉ, dùng chung cho màn Đơn hàng và màn Đơn sỉ web. giao: khối GIAO HÀNG của nơi gọi. */

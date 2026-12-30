@@ -2179,6 +2179,7 @@ def xem_don(name):
 
 	t["kho"] = [{"ma": k.name, "ten": k.warehouse_name or k.name} for k in xuat_kho._kho_that(_cong_ty())]
 	t["la_ke_toan"] = 1 if _la_ke_toan() else 0
+	t["cho_hang"] = _con_cho_hang(t["hoa_don"]) if t.get("hoa_don") else []
 	t["loi_giao"] = (loi_giao_lich(t.get("lich")) or loi_giao(t["tra_truoc"], t["con_lai"], t["phieu"])) \
 		if t["trang_thai"] in ("cho_tt", "cho_giao") else ""
 	t["xep_duoc"] = 1 if (t["trang_thai"] in ("cho_tt", "cho_giao") and set(QUYEN_SALES_SI) & _vai()) else 0
@@ -2236,15 +2237,50 @@ def _nguoi_mua(khach):
 		"vgb_xhd_email": email}
 
 
+def _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc):
+	"""Phiếu giao hàng từ phiếu đặt, trừ kho và ghi giá vốn ngay."""
+	from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+	from vagabond import xuat_ban
+	from vagabond.thu_tien import _giu_chu
+
+	dn = make_delivery_note(name)
+	dn.posting_date = hn
+	dn.set_warehouse = kho
+	for it in dn.items:
+		it.warehouse = kho
+	dn.vgb_nguoi_nhan = nguoi_nhan
+	dn.set(xuat_ban.O_DIEN_GIAI, xuat_ban.dien_giai(t["khach"], nguoi_nhan, "Đơn sỉ web %s" % t["ma"]))
+	dn.flags.ignore_permissions = True
+	dn.insert(ignore_permissions=True)
+	dn.submit()
+	_giu_chu(dn, goc)
+	return dn
+
+
+def _con_cho_hang(ten_si):
+	"""Món của hoá đơn kho chưa có để trừ: ["Bánh A 2 cái"]. Rỗng là đã trừ đủ."""
+	from vagabond import tru_kho_bu as tb
+
+	si = frappe.get_doc(SI, ten_si)
+	kho = tb._kho_diem_ban(si)
+	if not int(si.get("vgb_chua_tru_kho") or 0) or not kho:
+		return []
+	return ["%s %g %s" % (frappe.get_cached_value("Item", ma, "item_name") or ma, sl,
+		(frappe.get_cached_value("Item", ma, "stock_uom") or "").lower())
+		for (ma, _k), sl in sorted(tb.con_thieu(tb.can_cua(si, kho), tb.da_tru_cua(ten_si)).items())]
+
+
 @frappe.whitelist(methods=["POST"])
 def giao_hang(name, kho, nguoi_nhan=""):
-	"""Giao đơn sỉ và xuất hoá đơn. Phiếu giao hàng lập TỪ phiếu đặt (trừ kho,
-	giá vốn), hoá đơn lập TỪ phiếu giao (không trừ kho lần hai). Công nợ: hạn
-	+15 ngày. Trả trước: cấn ĐÚNG các phiếu thu đã ghi sổ của đơn."""
+	"""Giao đơn sỉ và xuất hoá đơn. Kho đủ hàng: phiếu giao hàng lập TỪ phiếu đặt
+	(trừ kho, giá vốn), hoá đơn lập TỪ phiếu giao (không trừ kho lần hai).
+
+	v1255 (anh Việt chọn 30/12/2026 "Cho, làm như bán lẻ"): kho thiếu hàng hay lô không đủ thì
+	KHÔNG chặn. Hoá đơn lập thẳng từ phiếu đặt, ghi kho người bán chọn, đi đúng đường của hoá đơn
+	bán lẻ (hach_toan_kho, tru_kho_bu): trừ phần đang có, phần thiếu trừ bù khi hàng về, Nợ 632.
+	Công nợ: hạn +15 ngày. Trả trước: cấn ĐÚNG các phiếu thu đã ghi sổ của đơn."""
 	_kiem_quyen_giao()
-	from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
-	from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
-	from vagabond import xuat_ban, xuat_kho
+	from vagabond import hach_toan_kho, xuat_kho
 	from vagabond.thu_tien import _giu_chu, nang_quyen_lap_phieu
 	from vagabond.ung_truoc_don import cap_ung_truoc
 
@@ -2264,28 +2300,42 @@ def giao_hang(name, kho, nguoi_nhan=""):
 	cty = _cong_ty()
 	if not any(k.name == kho for k in xuat_kho._kho_that(cty)):
 		frappe.throw("Chọn kho xuất hàng.")
-	ton = [{"ma": d["ma"], "sl": d["sl"]} for d in t["dong"] if frappe.db.get_value("Item", d["ma"], "is_stock_item")]
-	if ton:
-		xuat_kho._chan_qua_ton(kho, ton)
-	so = frappe.get_doc(SO, name)
 	hn = _hom_nay()
+	ton = [{"ma": d["ma"], "sl": d["sl"]} for d in t["dong"] if frappe.db.get_value("Item", d["ma"], "is_stock_item")]
+	# Chưa bật bán trừ kho thì hoá đơn thiếu hàng không để lại dấu giá vốn: giữ chặn như cũ.
+	bu_duoc = hach_toan_kho.ban_tru_kho_dang_bat(cty, hn)
+	if ton and not bu_duoc:
+		xuat_kho._chan_qua_ton(kho, ton)
+	thang = bool(ton and bu_duoc and xuat_kho.thieu_ton(kho, ton))
+	so = frappe.get_doc(SO, name)
 	nguoi_nhan = re.sub(r"\s+", " ", str(nguoi_nhan or "")).strip()[:140]
 	moc = "bsi_giao_" + frappe.generate_hash(length=8)
 	frappe.db.savepoint(moc)
 	try:
 		with nang_quyen_lap_phieu() as goc:
-			dn = make_delivery_note(name)
-			dn.posting_date = hn
-			dn.set_warehouse = kho
-			for it in dn.items:
-				it.warehouse = kho
-			dn.vgb_nguoi_nhan = nguoi_nhan
-			dn.set(xuat_ban.O_DIEN_GIAI, xuat_ban.dien_giai(t["khach"], nguoi_nhan, "Đơn sỉ web %s" % t["ma"]))
-			dn.flags.ignore_permissions = True
-			dn.insert(ignore_permissions=True)
-			dn.submit()
-			_giu_chu(dn, goc)
-			si = make_sales_invoice(dn.name)
+			dn = None
+			if not thang:
+				try:
+					dn = _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc)
+				except frappe.ValidationError as e:
+					# Lô hết hạn, lô không đủ, thành phần bộ thiếu: phép đếm tồn ở trên không thấy.
+					if not bu_duoc or hach_toan_kho.loi_khong_lui(e):
+						raise
+					frappe.db.rollback(save_point=moc)
+					frappe.clear_last_message()
+			if dn:
+				from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
+
+				si = make_sales_invoice(dn.name)
+			else:
+				from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+
+				# Hàng đi theo hoá đơn, không có phiếu giao: phiếu đặt xong khi hoá đơn xong, thôi giữ tồn.
+				frappe.db.set_value(SO, name, "skip_delivery_note", 1)
+				si = make_sales_invoice(name, ignore_permissions=True)
+				si.set(hach_toan_kho.O_KHO_XUAT, kho)
+				for it in si.items:
+					it.warehouse = kho
 			si.posting_date = hn
 			si.set_posting_time = 1
 			si.update_stock = 0
@@ -2296,7 +2346,8 @@ def giao_hang(name, kho, nguoi_nhan=""):
 			si.custom_pancake_display_id = t["ma"]
 			for k, v in _nguoi_mua(so.customer).items():
 				si.set(k, v)
-			si.remarks = ("Đơn sỉ web %s, phiếu đặt %s, phiếu giao %s." % (t["ma"], so.name, dn.name)
+			si.remarks = ("Đơn sỉ web %s, phiếu đặt %s, %s." % (t["ma"], so.name, "phiếu giao " + dn.name if dn
+				else "xuất từ %s, kho thiếu hàng thì trừ bù sau%s" % (kho, ", người nhận " + nguoi_nhan if nguoi_nhan else ""))
 				+ ((" Ghi chú: " + t["ghi_chu"]) if t["ghi_chu"] else ""))[:1000]
 			# Hạn công nợ đặt thẳng ở ô due_date (site chưa có Payment Terms
 			# Template); bỏ mẫu điều khoản của khách nếu có, không thì lõi
@@ -2322,7 +2373,9 @@ def giao_hang(name, kho, nguoi_nhan=""):
 		frappe.throw("Chưa giao được đơn %s: %s. Chưa có phiếu giao hay hoá đơn nào được lập, bấm lại sau khi xử lý."
 			% (t["ma"], frappe.utils.strip_html(str(e))[:300]))
 	frappe.db.commit()
-	return {"ok": 1, "phieu_giao": dn.name, "hoa_don": si.name, "don": tom_tat(name)}
+	cho = [] if dn else _con_cho_hang(si.name)
+	return {"ok": 1, "phieu_giao": dn.name if dn else "", "hoa_don": si.name, "don": tom_tat(name), "cho_hang": cho,
+		"nhac": ("Đã xuất hoá đơn %s. Kho chưa đủ: %s. Hàng về là máy tự trừ, không cần làm gì thêm." % (si.name, ", ".join(cho))) if cho else ""}
 
 
 @frappe.whitelist(methods=["POST"])

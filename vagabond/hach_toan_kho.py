@@ -87,6 +87,7 @@ O_BAN_TU = "vgb_ban_tru_kho_tu"
 # v877: món không theo dõi tồn có công thức (món nước pha tại quầy) thì bán ra
 # trừ thẳng nguyên liệu theo công thức (tru_nvl_cong_thuc.py).
 O_CT_TU = "vgb_tru_nvl_ct_tu"
+O_KHO_XUAT = "vgb_kho_xuat"
 
 
 def _ngay(v):
@@ -262,6 +263,9 @@ TRUONG_MOI = {
 		# v877: nguyên liệu theo công thức CHỐT lúc ghi sổ, để trừ bù về sau không đọc lại công thức đã đổi.
 		dict(fieldname="vgb_nvl_ct", label="Nguyên liệu công thức đã chốt (v877)", fieldtype="Long Text",
 			read_only=1, no_copy=1, hidden=1, insert_after="vgb_ly_do_chua_tru_kho"),
+		dict(fieldname=O_KHO_XUAT, label="Kho xuất của đơn sỉ", fieldtype="Link", options="Warehouse",
+			read_only=1, no_copy=1, search_index=1, ignore_user_permissions=1, insert_after="vgb_nvl_ct",
+			description="Kho người bán chọn lúc giao đơn sỉ. Có thì trừ kho và trừ bù ở kho này, không ở kho điểm bán."),
 	],
 	"Stock Entry Detail": [
 		dict(fieldname=O_MAY_GAN, label="Máy gắn 621/154 (v544)", fieldtype="Check",
@@ -396,7 +400,10 @@ def _sx_gan_moi(doc):
 # ------------------------------------------------------------ bán hàng
 
 def _kho_diem_ban(doc):
+	"""Kho trừ hàng của một hoá đơn: kho người bán chọn (đơn sỉ, v1255), không có thì kho của điểm bán."""
 	from vagabond import diem_ban
+	if doc.get(O_KHO_XUAT):
+		return doc.get(O_KHO_XUAT)
 	d = diem_ban.theo_ma(diem_ban.ma_theo_quay(doc.get("vgb_quay")))
 	return (d or {}).get("kho_tang") or ""
 
@@ -427,6 +434,11 @@ def _bo_tru_kho(doc, ly_do):
 def _la_tang(doc):
 	from vagabond.minvoice_an_toan import la_hang_tang
 	return la_hang_tang(doc)
+
+
+def ban_tru_kho_dang_bat(cong_ty, ngay):
+	"""Hoá đơn bán ghi ngày này có tự trừ kho và trừ bù không. Chưa bật thì hoá đơn không trừ kho sẽ mất dấu giá vốn."""
+	return bool(ap_dung(ngay, _moc(O_BAN_TU)) and _ghi_so_lien_tuc(cong_ty))
 
 
 def _ghi_so_lien_tuc(cong_ty):
@@ -576,8 +588,10 @@ def co_the_lui(doc, loi):
 	"""Được ghi sổ lại một lần không trừ kho sau lỗi của lõi hay không."""
 	if not doc.get("vgb_tru_kho_ban") or not cint(doc.get("update_stock")) or doc.get("vgb_chua_tru_kho"):
 		return False
-	ten = type(loi).__name__
-	if ten in ("QueryDeadlockError", "QueryTimeoutError", "TimestampMismatchError",
-			"PermissionError", "DocstatusTransitionError"):
-		return False
-	return True
+	return not loi_khong_lui(loi)
+
+
+def loi_khong_lui(loi):
+	"""Lỗi khoá, quyền, trạng thái: không phải chuyện thiếu hàng hay lô, ghi sổ lại kiểu khác cũng sai. THUẦN."""
+	return type(loi).__name__ in ("QueryDeadlockError", "QueryTimeoutError", "TimestampMismatchError",
+		"PermissionError", "DocstatusTransitionError")
