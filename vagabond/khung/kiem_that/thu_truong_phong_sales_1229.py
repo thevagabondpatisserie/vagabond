@@ -21,6 +21,9 @@ from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
 from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
 
 
+XA = "2041-03-05"  # ngày không bản ghi nào của site có
+
+
 def _so_cai():
 	return frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry")
 
@@ -130,7 +133,20 @@ def _dem():
 		D.luu(ngay, {ma: None})
 		la("bỏ lần đang chờ thì còn nguyên số đã nhận", (cint(_dong(doc).con_thuc_te), D.phieu(ngay)[ma]["ket"]["dem"], dem()), (60, 90, 1))
 		dung("Sales không xoá được số quản lý đã nhận", "quản lý nhận" in _la_nguoi(sales, lambda: _chan(D.luu, ngay, {ma: None})))
-		D.luu(ngay, {ma: 90})
+		mai = str(add_days(ngay, 1))
+		for go in (0, 1):
+			dung("Sales không sửa, không gỡ được số đã nhận ở ô Tồn đầu", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(M.dat_ton_dau, doc.name, mai, ma, 999, go)))
+
+		def tren_desk():
+			d = frappe.get_doc(M.DT, doc.name)
+			d.set("chot_ton", [])
+			d.save()
+		dung("trên Desk cũng vậy", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(tren_desk)))
+		la("số còn nguyên", (cint(_dong(doc).con_thuc_te), dem()), (60, 1))
+		_la_nguoi(sales, lambda: khong_nem("Sales gõ ô ngày khác", lambda: M.dat_ton_dau(doc.name, str(add_days(ngay, 3)), ma, 999)))
+		la("ô Sales gõ chỉ đổi bảng ngày, không đổi số cả mùa", cint(_dong(doc).con_thuc_te), 60)
+		_la_nguoi(sales, lambda: khong_nem("Sales gỡ ô mình gõ", lambda: M.dat_ton_dau(doc.name, str(add_days(ngay, 3)), ma, 0, 1)))
+		_la_nguoi(sales, lambda: khong_nem("Sales đếm và lưu bình thường", lambda: D.luu(ngay, {ma: 90})))
 		dung("đếm lại đúng số đã nhận thì vẫn là số đã nhận", "quản lý nhận" in _la_nguoi(sales, lambda: _chan(D.luu, ngay, {ma: None})))
 		la("vẫn 60", (cint(_dong(doc).con_thuc_te), dem()), (60, 1))
 		D.luu(ngay, {ma: 110})
@@ -158,11 +174,16 @@ def _giao():
 	dung("Task có ba ô mới", all(meta.has_field(f) for f in ("vgb_may_giao", "vgb_may_nhac", "vgb_may_len")))
 	nd, tin, nay = _bang_sang(ma), [], now_datetime().replace(hour=11, minute=0)
 	khoa = nd[0]["khoa"]
-	that = pt._viec_bang_sang
+	that, doc_ds = pt._viec_bang_sang, frappe.get_all
+
+	def viec_cua_ca():
+		"""Câu đọc thật, thu hẹp về đúng khoá của ca ngay trong câu lọc."""
+		with patch.object(frappe, "get_all", lambda dt, **k: doc_ds(dt, **dict(k, filters=dict(k["filters"], vgb_goi_y_khoa=khoa)))):
+			return that()
 	goc = S._viec_may
 	with patch.object(S, "cai_dat", lambda: {"che_do": "giao", "tu": "2026-12-01 08:00:00"}), patch.object(S, "now_datetime", lambda: nay), \
-			patch.object(pt, "lam_moi_mua", lambda: {"nhan_dinh": nd}), patch.object(pt, "_viec_bang_sang", lambda: [x for x in that() if x.get("khoa") == khoa]), \
-			patch.object(S, "_viec_may", lambda **k: [x for x in goc(**k) if x.vgb_goi_y_khoa == khoa]), \
+			patch.object(pt, "lam_moi_mua", lambda: {"nhan_dinh": nd}), patch.object(pt, "_viec_bang_sang", viec_cua_ca), \
+			patch.object(S, "_viec_may", lambda **k: goc(**dict(k, vgb_goi_y_khoa=khoa))), \
 			patch.object(S, "nguoi", lambda b=None: ([a], [q])), patch.object(S, "_dang_ca", lambda b: [a]), patch.object(thong_bao, "gui", lambda u, *k, **kw: tin.append(u) or {"gui": 1}):
 		la("giao một việc", S.quet(ghi_xuong=False)["giao"], 1)
 		viec = frappe.get_all("Task", filters={"vgb_goi_y_khoa": khoa}, pluck="name")
@@ -185,7 +206,7 @@ def _giao():
 
 	mon = {"mua": "KT1229", "ma": ma, "con": 60, "dem_cu": "", "cho_chot": 0, "tren_web": 0}
 	khoa_web = "mua_web_dong|%s|KT1229" % ma
-	with patch.object(S, "_viec_may", lambda **k: [x for x in goc(**k) if x.name == viec[0]]), patch.object(D, "tinh_hinh", lambda: [mon]):
+	with patch.object(S, "_viec_may", lambda **k: goc(**dict(k, name=viec[0]))), patch.object(D, "tinh_hinh", lambda: [mon]):
 		la("thừa thì phải có người báo xong, máy không tự đóng", S._tu_xong(), 0)
 		frappe.db.set_value("Task", viec[0], {"vgb_goi_y_luat": "mua_web_dong", "vgb_goi_y_khoa": khoa_web}, update_modified=False)
 		mon["dem_cu"] = "đã 2 ngày chưa đếm lại"
@@ -202,12 +223,14 @@ def _giao():
 def _bao_cao():
 	sales, gd = _nguoi("s1229", ["Sales User"]), _nguoi("gd1229", ["Giám đốc"])
 	truoc = frappe.db.count("Task"), _so_cai()
-	loi = []
-	with patch.object(M, "mua_dang_chay", lambda *a: []), patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a) + str(k))):
+	loi, goc, khach = [], S._viec_may, S.khach_cho_lau
+	# Chỉ đọc phạm vi của ca: ngày xa chưa có đơn nào, hội thoại và Task mang khoá không ai có. Cột, vai, câu SQL vẫn là thật.
+	with patch.object(S, "nowdate", lambda: XA), patch.object(S, "khach_cho_lau", lambda: khach(chi=["KT1229-khong-co"])), patch.object(S, "_viec_may", lambda **k: goc(**dict(k, vgb_goi_y_khoa="KT1229|khong|co"))), \
+			patch.object(M, "mua_dang_chay", lambda *a: []), patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a) + str(k))):
 		kq = _la_nguoi(gd, lambda: khong_nem("báo cáo", S.bao_cao)) or {}
 		la("không phần nào đọc hỏng", loi, [])
 		la("đủ năm dòng, không dòng nào hỏng", (len(kq.get("dong") or []), [x["ten"] for x in kq.get("dong") or [] if x["chu"] == "Chưa đọc được"]), (5, []))
 		dung("Sales không mở được", _la_nguoi(sales, lambda: _chan(S.bao_cao)))
 		dung("Sales không đổi được công tắc", "Giám đốc" in _la_nguoi(sales, lambda: _chan(S.dat_che_do, "giao")))
 	la("không sinh việc, bút toán", (frappe.db.count("Task"), _so_cai()), truoc)
-	dung("hàm chọn người chạy trên bảng lịch thật", isinstance(khong_nem("người nhận", S.nguoi), tuple))
+	dung("hàm chọn người chạy trên bảng lịch thật", isinstance(khong_nem("người nhận", lambda: S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00"))), tuple))

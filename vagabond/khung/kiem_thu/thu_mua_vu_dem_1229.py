@@ -4,6 +4,7 @@
 Bẫy đã gặp ở bản thiết kế: trừ luôn đơn ngày mai vào số đếm thì lịch theo ngày trừ thêm lần nữa; lưu sẵn kết
 quả đã trừ thì khách huỷ hay dời ngày là số sai mà không ai biết. Dữ liệu giả."""
 
+import copy
 import json
 
 from vagabond import mua_vu as M, mua_vu_dem_thuan as T
@@ -116,19 +117,20 @@ class _Mua(dict):
 	def __init__(self):
 		import frappe
 		super().__init__(don_mua=json.dumps({"don": [T.don_goi(_don("CU", "2026-12-19", 10)), T.don_goi(_don("MAI", MAI, 20))]}), don_doc_luc=MOC, chot_ton=[])
+		self.name, self.flags, self.tu_ngay, self.den_ngay = "MUA", frappe._dict(), "2026-12-01", "2026-12-24"
 		self.don_doc_luc, self.dong = MOC, [frappe._dict(ma_hang="B", ten_banh="Bánh B", san_xuat=100, nha_in_giao=0, co_the_ban=70, don_khac=0)]
 
 	chot_ton = property(lambda self: self["chot_ton"])
 
 	def append(self, bang, dong):
 		import frappe
-		self[bang].append(frappe._dict(dong))
+		self[bang].append(frappe._dict(dict({"ghi_chu": "", "chot_boi": "", "dem_ngay": "", "dem_tu": 0, "dem_quay": 0, "cho_chot": 0}, **dong)))
 
 	def remove(self, x):
 		self["chot_ton"][:] = [y for y in self["chot_ton"] if y is not x]
 
 	def save(self, **k):
-		hl = [x for x in self["chot_ton"] if not x.cho_chot]
+		hl = [x for x in self["chot_ton"] if not x.cho_chot and x.ap_mua]
 		assert len(hl) < 2, "hai dòng cùng có hiệu lực"
 		self.dong[0].co_the_ban = hl[0].so_luong - 20 if hl else 70
 
@@ -140,6 +142,8 @@ class _Mua(dict):
 def _dem_gia(ham):
 	"""Chạy luu, chot thật trên mùa giả. ham(mùa, lưu, chốt, đặt vai)."""
 	import datetime
+	import sys
+	import types
 	import unittest.mock as um
 
 	import frappe
@@ -154,11 +158,14 @@ def _dem_gia(ham):
 	with um.patch.object(MD, "getdate", ngay), um.patch.object(MD, "now_datetime", lambda: datetime.datetime.fromisoformat(DEM)), um.patch.object(M, "mua_dang_chay", lambda *a: ["MUA"]), \
 			um.patch.object(frappe, "get_doc", lambda *a, **k: doc, create=True), um.patch.object(frappe, "throw", nem, create=True), \
 			um.patch.object(frappe, "session", frappe._dict(user="nguoi"), create=True), um.patch.object(MD, "_so_quay", lambda *a: ({}, {})), um.patch.object(MD, "_bill_nay", lambda d: []), \
-			um.patch.object(MD, "_van_don", lambda ds: {}), um.patch.object(MD, "sx_toi", lambda d, n: {"B": 100}), um.patch.object(MD, "la_quan_ly", lambda: ql[0]):
+			um.patch.object(MD, "_van_don", lambda ds: {}), um.patch.object(MD, "sx_toi", lambda d, n: {"B": 100}), um.patch.object(MD, "la_quan_ly", lambda: ql[0]), \
+			um.patch.object(M, "_ban_ghi_mua", lambda m: doc), um.patch.object(M, "bang_ngay", lambda *a: {}), um.patch.object(M, "getdate", ngay), um.patch.object(M, "now_datetime", lambda: DEM), \
+			um.patch.object(frappe, "PermissionError", ValueError, create=True), um.patch.dict(sys.modules, {"vagabond.ban_hang": types.SimpleNamespace(_kiem_quyen=lambda *a: None)}), um.patch.object(frappe, "db", um.Mock(), create=True):
 		def chot():
 			ql[0] = True
 			MD.chot(D, "B")
 			ql[0] = False
+		doc.mo = lambda so, go=0, ngay=MAI: M.dat_ton_dau("MUA", ngay, "B", so, go)
 		ham(doc, lambda n: MD.luu(D, {"B": n}), chot, lambda v: ql.__setitem__(0, v), lambda: MD._dong_dem(doc, "B", D))
 
 
@@ -189,4 +196,42 @@ def _():
 		vai(True)
 		luu(None)
 		la("quản lý xoá thì về số máy", (doc.web, len(doc.chot_ton)), (70, 0))
+	_dem_gia(chay)
+
+
+@ca("v1229 ô Tồn đầu mang số đếm: Sales không sửa, không gỡ được; ô khác Sales gõ thì chỉ đổi bảng ngày; quản lý sửa được; lưu ở Desk cũng bị chặn")
+def _():
+	def chay(doc, luu, chot, vai, dang):
+		def bi_chan(ham):
+			try:
+				ham()
+			except ValueError as e:
+				return "quản lý Sales" in str(e)
+			return False
+		luu(90)
+		dung("số còn chờ nhận cũng không gỡ được bằng đường này", bi_chan(lambda: doc.mo(0, 1)))
+		chot()
+		dung("không gỡ được", bi_chan(lambda: doc.mo(0, 1)))
+		dung("không gõ đè được", bi_chan(lambda: doc.mo(999)))
+		la("còn nguyên", (doc.web, len(doc.chot_ton)), (60, 1))
+		doc.mo(999, ngay=MOT)
+		la("ô chưa có số đếm: Sales gõ được, không vào số cả mùa", (doc.web, [x.ap_mua for x in doc.chot_ton]), (60, [1, 0]))
+		doc.mo(0, 1, ngay=MOT)
+		from vagabond import mua_vu_dem as MD
+		cu = _Mua()
+		cu["chot_ton"] = [copy.copy(x) for x in doc.chot_ton]
+		doc.get_doc_before_save = lambda: cu
+		doc.flags.vgb_dem = False
+		MD.chan_sua_dem(doc)
+		giu = list(doc.chot_ton)
+		doc["chot_ton"][:] = []
+		dung("Desk xoá dòng thì chặn", bi_chan(lambda: MD.chan_sua_dem(doc)))
+		doc.flags.vgb_dem = True
+		MD.chan_sua_dem(doc)
+		doc["chot_ton"][:] = giu
+		vai(True)
+		doc.mo(80)
+		la("quản lý sửa được, vào số cả mùa", (doc.web, len(doc.chot_ton)), (60, 1))
+		doc.mo(0, 1)
+		la("quản lý gỡ thì về số máy", doc.web, 70)
 	_dem_gia(chay)

@@ -33,6 +33,10 @@ class VagabondMuaVu(Document):
 
 		giu_du_ban(self)
 
+		from vagabond.mua_vu_dem import chan_sua_dem
+
+		chan_sua_dem(self)
+
 		# 28/12/2026: khai mức miễn phí giao theo số hộp thiếu thì báo ngay lúc sửa.
 		if any(self.has_value_changed(o) for o in ("mp_ma_hang", "mp_tu_so", "mp_ten")):
 			import frappe

@@ -235,13 +235,13 @@ def don_hom_nay():
 	return {"tong": len(rows), "gan": sum("gan" in r["o"] for r in rows), "tra": sum("tra" in r["o"] for r in rows)}
 
 
-def khach_cho_lau():
-	"""Số khách chờ quá hai giờ. Chỉ đếm, không đọc nội dung; chat riêng bị loại."""
+def khach_cho_lau(chi=None):
+	"""Số khách chờ quá hai giờ. Chỉ đếm, không đọc nội dung; chat riêng bị loại. chi: chỉ xét các hội thoại này (ca bench)."""
 	from vagabond import hop_thu_khach as H, khach_cho, viec_he_thong as ht
 
 	bg = now_datetime()
 	den = bg - datetime.timedelta(hours=ht.CHO_KHACH_GIO)
-	cho = [x["ht"] for x in khach_cho._ds(H.cd(), bg) if get_datetime(x["tu"]) <= den]
+	cho = [x["ht"] for x in khach_cho._ds(H.cd(), bg, chi) if get_datetime(x["tu"]) <= den]
 	return frappe.db.count(H.DT_HT, {"name": ["in", cho], "kenh": ["!=", H.t.P.RIENG]}) if cho else 0
 
 

@@ -23,6 +23,20 @@ def la_quan_ly():
 	return bool(VAI_CHOT & set(frappe.get_roles()))
 
 
+def _moc_dem(doc):
+	return {(x.ma_hang, str(getdate(x.ngay)), cint(x.dem_tu), cint(x.dem_quay), cint(x.cho_chot), x.chot_boi or "") for x in (doc.get("chot_ton") if doc else None) or [] if x.ma_hang and x.ngay and cint(x.ap_mua)}
+
+
+def chan_sua_dem(doc):
+	"""Số đếm và số quản lý đã nhận chỉ đổi qua tấm Đếm bánh hoặc bởi quản lý Sales. Gọi khi lưu mùa nên chặn cả Desk (Codex #1253)."""
+	if getattr(doc.flags, "vgb_dem", 0) or la_quan_ly() or _moc_dem(doc) == _moc_dem(doc.get_doc_before_save()):
+		return
+	frappe.throw(CAU_CHAN_SUA, frappe.PermissionError)
+
+
+CAU_CHAN_SUA = "Số này lấy từ lần đếm bánh cuối ngày, chỉ quản lý Sales sửa tay được. Đếm sai thì mở Kiểm bánh, tab Sales, tấm Đếm bánh rồi lưu số đúng."
+
+
 # ------------------------------------------------ đơn, đọc lúc đồng bộ
 
 def gio_vn(v):
@@ -288,7 +302,7 @@ def luu(ngay, cac_dong):
 				# Còn lần đếm chờ nhận thì chỉ bỏ lần đó, số đã nhận trước vẫn có hiệu lực.
 				if not cho and nhan_boi and not la_quan_ly():
 					frappe.throw("Số đếm của %s đã được quản lý nhận. Đếm sai thì gõ số đúng rồi lưu lại." % (d.ten_banh or ma))
-				for x in cho or hieu_luc:
+				for x in cho or [x for x in hieu_luc if x.get("dem_ngay")]:
 					doc.remove(x)
 				continue
 			tong_sx = cint(d.san_xuat) + cint(d.nha_in_giao)
@@ -303,6 +317,7 @@ def luu(ngay, cac_dong):
 				"so_luong": T.ton_sang_mai(dem, ngay, ma, don, giu, doc.don_doc_luc, luc, *dm_doi)})
 			if dem == may:
 				_bo_anh_chup_cu(doc, ma, mai)
+		doc.flags.vgb_dem = True
 		doc.save(ignore_permissions=True)
 	return xong
 

@@ -1907,12 +1907,18 @@ def dat_ton_dau(mua=None, ngay=None, ma_hang=None, so_luong=0, go=0):
 	if bo and not co:
 		frappe.throw("Ô này đang do máy cuộn ra, chưa ai chốt tay nên không có gì để gỡ.")
 	ghi_chu = next((x.ghi_chu for x in co if x.ghi_chu), "")
+	# Ô mang số đếm thì chỉ quản lý sửa tay. Người khác gõ ô thường vẫn được, nhưng chỉ đổi bảng theo ngày, không đổi số cả mùa trên web.
+	from vagabond import mua_vu_dem
+
+	ql = mua_vu_dem.la_quan_ly()
+	if not ql and any(cint(x.ap_mua) for x in co):
+		frappe.throw(mua_vu_dem.CAU_CHAN_SUA, frappe.PermissionError)
 	for x in co:
 		doc.remove(x)
 	if not bo:
 		doc.append("chot_ton", {
 			"ngay": ng, "ma_hang": ma, "ten_banh": ten, "so_luong": so, "nguoi_chot": frappe.session.user,
-			"luc_chot": now_datetime(), "ghi_chu": ghi_chu, "ap_mua": 1,
+			"luc_chot": now_datetime(), "ghi_chu": ghi_chu, "ap_mua": 1 if ql else 0,
 		})
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
