@@ -166,20 +166,27 @@ def _bep_dang_xin(kho, cac_ma):
 		phieu_xin.dong_con(kho_xuat=kho, cac_ma=cac_ma, tu_ngay=add_days(nowdate(), -SO_NGAY_GAN))))
 
 
-def _don_nhap(kho, cac_ma, bo_qua_don=None):
-	"""Lượng nằm trong đơn mua NHÁP về kho này. Chốt đơn mà chưa xác nhận được (thiếu giá, thiếu ngày)
-	thì đơn nằm nháp, dòng xin đã rời Gom: không đếm ở đây là sáng sau soạn trùng.
+def dong_don_nhap(cac_ma, bo_qua_don=None, kho=None):
+	"""Từng dòng đơn mua NHÁP còn hiệu lực: [{ma, sl (đơn vị kho), hen}]. Chốt đơn mà chưa xác nhận được (thiếu giá,
+	thiếu ngày) thì đơn nằm nháp, dòng xin đã rời Gom: không đếm ở đây là lần sau đặt trùng.
 
 	Dòng còn hiện ở Gom chỉ mang phần CHƯA nằm trong đơn nháp nên không đếm hai lần. Bỏ đơn nháp quá lâu không ai xác nhận.
-	bo_qua_don: đơn đang được hỏi, không tính chính nó."""
+	bo_qua_don: đơn đang được hỏi, không tính chính nó. kho None là mọi kho."""
 	from vagabond.gom_mua import SO_NGAY_DA_DUYET
 
-	ra = {}
-	for r in frappe.db.sql("""select poi.item_code as ma, poi.qty * poi.conversion_factor as sl
+	if not cac_ma:
+		return []
+	dk = " and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s" if kho else ""
+	return frappe.db.sql("""select poi.item_code as ma, poi.qty * poi.conversion_factor as sl, coalesce(poi.schedule_date, po.schedule_date) as hen
 			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
-			where po.docstatus = 0 and coalesce(po.vgb_huy, 0) = 0 and po.name != %(bo)s and po.creation >= %(tu)s and poi.item_code in %(ma)s
-				and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s""", {"kho": kho, "ma": tuple(cac_ma),
-			"bo": bo_qua_don or "", "tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}, as_dict=True):
+			where po.docstatus = 0 and coalesce(po.vgb_huy, 0) = 0 and po.name != %(bo)s and po.creation >= %(tu)s and poi.item_code in %(ma)s""" + dk,
+		{"kho": kho, "ma": tuple(cac_ma), "bo": bo_qua_don or "", "tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}, as_dict=True)
+
+
+def _don_nhap(kho, cac_ma, bo_qua_don=None):
+	"""{mã: lượng nằm trong đơn mua nháp về kho này}."""
+	ra = {}
+	for r in dong_don_nhap(cac_ma, bo_qua_don, kho):
 		ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
 	return ra
 

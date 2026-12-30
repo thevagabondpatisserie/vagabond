@@ -62,6 +62,20 @@ def _tron():
 	la("đơn đang về được trừ, chính đơn đó thì không tự trừ mình", (nen_dat.tinh([hop])[hop]["dang_ve"], nen_dat.tinh([hop], bo_qua_don=po.name)[hop]["dang_ve"]), (78.0, 0.0))
 	po.cancel()
 
+	# Đơn mua nháp cũng là đã đặt, kể cả hẹn về kho khác Kho tổng (Codex 30/12/2026, PR 1305).
+	can = nen_dat.tinh([hop])[hop]["can"]
+	nhap = frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": today(), "schedule_date": today(),
+		"items": [{"item_code": hop, "qty": 60, "uom": w.dvt, "conversion_factor": 1, "rate": 1000, "warehouse": w.kho, "schedule_date": today()}]})
+	nhap.flags.ignore_permissions = True
+	_luu(nhap)
+	la("đơn nháp được trừ như đơn đang về, chính đơn đó thì không tự trừ mình",
+		(can, nen_dat.tinh([hop])[hop]["dang_ve"], nen_dat.tinh([hop], bo_qua_don=nhap.name)[hop]["dang_ve"]), (50.0, 60.0, 0.0))
+	frappe.db.set_value("Purchase Order Item", nhap.items[0].name, "schedule_date", add_days(today(), 40))
+	la("đơn nháp hẹn sau ngày hết mùa thì không tính", nen_dat.tinh([hop])[hop]["dang_ve"], 0.0)
+	frappe.db.set_value("Purchase Order Item", nhap.items[0].name, "schedule_date", today())
+	frappe.db.set_value("Purchase Order", nhap.name, "vgb_huy", 1)
+	la("đơn nháp đã Huỷ phiếu thì không tính", nen_dat.tinh([hop])[hop]["dang_ve"], 0.0)
+
 	_xin(w, [(hop, 40)])
 	ten = nen_dat.mo_phieu_dem([hop, thuong], chot=0)
 	nen._DA_TAO.extend(("Phieu Kiem Ke", t) for t in ten)
