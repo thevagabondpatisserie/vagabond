@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1268
+- Đơn bánh mùa trên bảng Kiểm bánh ngày
+Mới: Kiểm bánh có khung Bánh mùa giao ngày này, liệt kê đơn bánh mùa của ngày đang xem. Khung chỉ để xem, không trừ vào Bán được. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Sửa: Bánh hết BTP sẵn và không có đơn thì ô Web nhận hiện 0, không còn số âm lạ. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Việc Bếp / Kho: Mở Kiểm bánh, xem khung Bánh mùa giao ngày này. Món nào phải làm thì bấm Thêm vào bảng để Sales ghi Bếp làm. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+
 ## v1265
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Quà 0 đ kèm đơn mua, như khăn hộp Tết, ghi giá mua vào giá vốn 632. Đơn Hàng tặng không kèm mua vẫn vào chi phí biếu tặng. | Quà tặng kèm đơn trên hoá đơn và sổ kho
