@@ -158,6 +158,10 @@ def _dang_giu(don, khoa=False):
 		% (LUOT, " for update" if khoa else ""), (don,)) if r[1]}
 
 
+def _ma_cua_luot(luot):
+	return frappe.db.get_value(LUOT, luot, "voucher") if luot else None
+
+
 def _hop_le(km, o, luc, khoa):
 	"""Điều kiện ngoài món mua: thời gian theo lúc đặt, kênh, đối tượng khách, số lượt."""
 	from vagabond import khuyen_mai as K
@@ -193,7 +197,7 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 	chon = None if don or tt in DA_GIAO else qua_qr.cho_don(o)
 	if chon and (chi is not None and chon.ctkm not in chi or chon.ctkm in dang_chay):
 		chon = None
-	giu_banh = _con_hang(o, mua, tien, chon.ctkm) if chon else None
+	giu_banh = _con_hang(o, mua, tien, chon) if chon else None
 	if giu_banh is None:
 		chon = None  # hết hàng: đơn vẫn đi, quà ở lại ví
 	if not (giu or dang_chay or chon):
@@ -204,7 +208,8 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 		K.khoa_ctkm(ten)
 		giu = _dang_giu(don, True)
 		ten |= set(giu)
-	ds = sorted((K._doc_ctkm(x) for x in ten if frappe.db.exists(KM, x)), key=lambda k: (k["name"] not in giu, bool(chon) and k["name"] == chon.ctkm, cint(k.get("uu_tien")), k["name"]))
+	ma_cua = lambda x: chon.name if chon and x == chon.ctkm else _ma_cua_luot(giu.get(x))  # noqa: E731
+	ds = sorted((K.doc_ctkm_cua_ma(x, ma_cua(x)) for x in ten if frappe.db.exists(KM, x)), key=lambda k: (k["name"] not in giu, bool(chon) and k["name"] == chon.ctkm, cint(k.get("uu_tien")), k["name"]))
 	ra = []
 	for km in ds:
 		cua_vi = bool(chon) and km["name"] == chon.ctkm
@@ -223,12 +228,12 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 	return ra
 
 
-def _con_hang(o, mua, tien, ctkm):
+def _con_hang(o, mua, tien, chon):
 	"""Quà khách chọn trong ví còn hàng cho ngày nhận không, None là không (qua_qr.con_hang). Xét trước khi khoá chương trình, cùng thứ tự khoá với đơn web."""
 	from vagabond import qua_qr
-	from vagabond.khuyen_mai import _doc_ctkm
+	from vagabond.khuyen_mai import doc_ctkm_cua_ma
 
-	qua = qua_cua(_doc_ctkm(ctkm), mua, tien)
+	qua = qua_cua(doc_ctkm_cua_ma(chon.ctkm, chon.name), mua, tien)
 	return qua_qr.con_hang(o, qua) if qua else None
 
 
@@ -518,11 +523,11 @@ def _qua_con_thieu(o):
 	giu = _dang_giu(don)
 	if not giu:
 		return []
-	from vagabond.khuyen_mai import _doc_ctkm
+	from vagabond.khuyen_mai import doc_ctkm_cua_ma
 
 	mua, tien = mua_cua(o.get("items"))
 	qua = []
-	for km in (_doc_ctkm(x) for x in sorted(giu)):
+	for km in (doc_ctkm_cua_ma(x, _ma_cua_luot(giu[x])) for x in sorted(giu)):
 		qua += vua(km, qua_cua(km, mua, tien), _bo_dang_giu(km, giu[km["name"]], cint(o.get("status")) in DA_GIAO)).items()
 	co, thieu = tang_tay(o, {m for m, _sl in qua}), []
 	for m, sl in qua:
@@ -551,7 +556,7 @@ def mon_van_don(o):
 def soat_don_cu(dons):
 	"""Đơn Pancake cũ đang giữ lượt: huỷ hoặc bỏ món phải mua thì trả lượt, đổi số món mua thì đếm lại số quà. Đơn giữ lượt
 	trước được trước. dons: đơn lượt đồng bộ vừa đọc. Trả số lượt đã trả."""
-	from vagabond.khuyen_mai import _doc_ctkm, khoa_ctkm
+	from vagabond.khuyen_mai import doc_ctkm_cua_ma, khoa_ctkm
 
 	theo = {str(o.get("id")): o for o in dons or [] if o.get("id") and not S.la_ma(o.get("id"))}
 	if not theo:
@@ -561,7 +566,7 @@ def soat_don_cu(dons):
 	for r in frappe.db.sql("select name, ctkm, don, so_qua " + loc + " order by luc, name for update", (list(theo),), as_dict=True):
 		if not r.ctkm:
 			continue
-		o, km = theo[r.don], _doc_ctkm(r.ctkm)
+		o, km = theo[r.don], doc_ctkm_cua_ma(r.ctkm, _ma_cua_luot(r.name))
 		qua = {} if cint(o.get("status")) in S.DA_HUY else qua_cua(km, *mua_cua(o.get("items")))
 		if not qua:
 			_tra(r.name, r.ctkm)

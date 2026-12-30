@@ -36032,11 +36032,11 @@ function kmHtmlQuaChung(k) {
     kmOQr('PHẦN TRĂM KHÁCH ĐỐI CHỨNG', 'kmQrDc', kmSoQr(k.qr_doi_chung, 10), 'Nhóm khách không nhận quà, để so xem quà có làm khách quay lại nhiều hơn không.') +
     (k.name ? '<div id="kmQrSo" data-km="' + h(k.name) + '" style="' + KM_VI_GIAI + '">Đang đọc số liệu</div>' : '');
 }
-/* v1219 Le Passeport Vagabond: cứ mỗi số tiền một dấu, đủ dấu đổi quà rồi đi vòng mới. Dấu đếm từ hoá đơn thật, không ai đóng tay. */
+/* v1219 Le Passeport Vagabond: cứ mỗi số tiền một hành tinh, đủ hành tinh đổi quà rồi đi vòng mới. Đếm từ hoá đơn thật, không ai nhập tay. */
 var KM_HC = [
   { k: 'Tat', nhan: 'Tắt', mo: 'Đang tắt. Khách chưa có hộ chiếu bánh.' },
-  { k: 'Mo phong', nhan: 'Mô phỏng', mo: 'Hệ thống chỉ tính bao nhiêu khách đủ dấu, tốn bao nhiêu giá vốn. Khách chưa thấy gì.' },
-  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Khách thấy bản đồ hành tinh ở trang Thành viên, mỗi dấu một hành tinh. Đủ dấu thì quà tự vào Ví quà.' }
+  { k: 'Mo phong', nhan: 'Mô phỏng', mo: 'Hệ thống chỉ tính bao nhiêu khách đủ hành tinh, tốn bao nhiêu giá vốn. Khách chưa thấy gì.' },
+  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Khách thấy bản đồ hành tinh ở trang Thành viên, bấm ngôi sao để xem quà. Đủ hành tinh thì quà vào Ví quà.' }
 ];
 function kmHtmlHc(k) {
   var m = kmViMuc(KM_HC, k.hc_che_do);
@@ -36045,9 +36045,11 @@ function kmHtmlHc(k) {
     KM_HC.map(function (x) { return posChipNut('data-kmhc="' + x.k + '"', x.nhan, m.k === x.k); }).join('') + '</div>' +
     '<div style="' + KM_VI_GIAI + '">' + m.mo + '</div>';
   if (m.k === 'Tat') return html;
-  return html + kmOQr('MỖI DẤU ỨNG VỚI BAO NHIÊU TIỀN (đ)', 'kmHcTien', kmSoQr(k.hc_moi_dau, 100000), 'Tính tiền bánh sau giảm giá, không gồm phí giao. Phần lẻ cộng dồn sang đơn sau.') +
-    kmOQr('ĐỦ BAO NHIÊU DẤU THÌ ĐỔI QUÀ', 'kmHcMoc', kmSoQr(k.hc_moc, 10), 'Đổi xong thì khách đi lại từ đầu, đủ dấu lại đổi tiếp.') +
-    kmOQr('ĐẾM HOÁ ĐƠN TỪ NGÀY', 'kmHcTu', k.hc_tu_ngay || '', 'Để trống thì đếm từ ngày lưu. Chọn ngày cũ hơn thì đơn khách đã mua cũng được đóng dấu.', true) +
+  var qua = (k.dong_mon || []).length;
+  html += '<div data-kmhcqua style="' + KM_VI_GIAI + '">' + (qua > 1 ? '<b>Khách tự chọn 1 trong ' + qua + ' món</b> đã khai ở mục Ưu đãi. Ảnh món hiện khi khách bấm ngôi sao.' : 'Muốn khách tự chọn quà thì thêm từ 2 tới 6 món ở mục Ưu đãi, ví dụ 3 món. Một món thì quà tự vào Ví.') + '</div>';
+  return html + kmOQr('MỘT HÀNH TINH ỨNG VỚI BAO NHIÊU TIỀN HOÁ ĐƠN (đ)', 'kmHcTien', kmSoQr(k.hc_moi_dau, 100000), 'Tính giá trị hoá đơn sau giảm giá, không gồm phí giao. Phần lẻ cộng dồn sang đơn sau.') +
+    kmOQr('ĐỦ BAO NHIÊU HÀNH TINH THÌ ĐỔI QUÀ', 'kmHcMoc', kmSoQr(k.hc_moc, 10), 'Đổi xong thì khách đi lại từ đầu, đủ hành tinh lại đổi tiếp.') +
+    kmOQr('ĐẾM HOÁ ĐƠN TỪ NGÀY', 'kmHcTu', k.hc_tu_ngay || '', 'Để trống thì đếm từ ngày lưu. Chọn ngày cũ hơn thì đơn khách đã mua cũng được tính hành tinh.', true) +
     kmHtmlQuaChung(k);
 }
 function kmHtmlQr(k) {

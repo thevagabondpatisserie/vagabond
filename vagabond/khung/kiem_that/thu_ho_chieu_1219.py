@@ -74,7 +74,8 @@ def _tra(hd, sl=None):
 
 
 def _ct(qua, moc=2, **k):
-	return G._ct([], [(qua, 1)], **dict({"ten": "Hộ chiếu kiểm 1219", "tu_them": 0, "cach_ma": "Ma dung mot lan", "hc_che_do": "Tu chay", "hc_moc": moc, "hc_moi_dau": 100000,
+	"""qua: một mã, hoặc danh sách mã để khách tự chọn."""
+	return G._ct([], [(q, 1) for q in (qua if isinstance(qua, list) else [qua])], **dict({"ten": "Hộ chiếu kiểm 1219", "tu_them": 0, "cach_ma": "Ma dung mot lan", "hc_che_do": "Tu chay", "hc_moc": moc, "hc_moi_dau": 100000,
 		"hc_tu_ngay": add_days(nowdate(), -10), "qr_ngan_sach": 1000000, "qr_doi_chung": 0, "vi_han_ngay": 7}, **k))
 
 
@@ -190,7 +191,7 @@ def _():
 		_tra(hd2)
 		Q.quet(chi=[])
 		d = _dong(km, kh2)
-		dung("ngoại lệ: %s" % d.ngoai_le, d.trang_thai == T.DA_DUNG and "không còn đủ dấu" in (d.ngoai_le or ""))
+		dung("ngoại lệ: %s" % d.ngoai_le, d.trang_thai == T.DA_DUNG and "không còn đủ hành tinh" in (d.ngoai_le or ""))
 		s = Q.so_lieu(km)
 		la("số liệu trên phiếu, ghi tên khách chứ không ghi mã trong máy", (s["doi"], s["ngoai_le"], s["cac_le"][0]["don"]), (1, 1, frappe.db.get_value("Customer", kh2, "customer_name")))
 
@@ -219,3 +220,75 @@ def _():
 		for ten, k in (("không số dấu", {"hc_moc": 0}), ("không số tiền", {"hc_moi_dau": 0}), ("mở cả hai", {"qr_che_do": "Tu chay", "qr_don_tu": 1})):
 			E.nem("khai sai: " + ten, lambda: _ct(khan, **k))
 		la("tắt thì thôi", (frappe.db.set_value(Q.KM, km, "hc_che_do", "Tat"), P.quet(chi=ds), P.cho_trang(ds[0]))[1:], (0, None))
+
+
+@ca("v1224 bench: chương trình nhiều món thì không tự phát; khách chọn một món, bấm lại hay đổi món vẫn đúng một quà; ví, đơn đặt, quầy chỉ ra món đã chọn; sửa phiếu sau đó không đổi quà; thu hồi rồi chọn lại được")
+def _():
+	that, nhom = _that(), _nhom("Banh")
+	a, nuoc = _banh("Tarte Thử", nhom), _banh("Trà Thử", nhom)
+	q1, q2, q3 = (_banh("Quà Thử %d" % i, nhom, 60000, von) for i, von in ((1, 10000), (2, 25000), (3, 40000)))
+	kh, kh2 = _khach(SDT[0]), _khach(SDT[1])
+	with _canh():
+		km = _ct([q1, q2, q3])
+		bam = lambda mon, vong=1, sdt=SDT[0], ct=km: B18._goi(P.chon_qua, sdt, ct=ct, mon=mon, vong=vong)  # noqa: E731
+		hd = _hd(kh, (a, 1, 100000))
+		d = P.cho_trang(kh)["duong"][0]
+		la("trang: ba món, chưa có chuyến để chọn", ([m["ma"] for m in d["mon"]], [m["het"] for m in d["mon"]], d["vong"], d["tu_chon"]), ([q1, q2, q3], [0, 0, 0], 0, 1))
+		la("chưa đủ hành tinh thì không nhận được", (bam(q2)["ok"], frappe.db.count(Q.VC, {"ctkm": km})), (0, 0))
+		_hd(kh, (a, 2, 100000))
+		t = P.cho_trang(kh)
+		la("đủ: mở trang và lượt quét đều không tự phát", (t["cho"], t["duong"][0]["vong"], _mo_trang(SDT[0]), P.xet(kh)), (0, 1, [], []))
+		la("chưa đăng nhập, sai món, sai chương trình, sai chuyến", [bam(q2, sdt="")["ok"], bam(a)["ly_do"], bam(q2, ct="KHONG CO")["ok"], bam(q2, 2)["ok"], bam(q2, 0)["ok"], bam(q2, sdt=SDT[1])["ok"]], [0, "qua_doi_mon", 0, 0, 0, 0])
+		la("không lần nào sinh mã", frappe.db.count(Q.VC, {"ctkm": km}), 0)
+		r = bam(q2)
+		la("chọn món thứ hai", (r["ok"], r["qua"], frappe.db.get_value(Q.VC, r["ma"], "mon_chon")), (1, "1 Quà Thử 2", q2))
+		la("bấm lại, đổi món: vẫn quà cũ", [(x["ma"], x["qua"]) for x in (bam(q2), bam(q3))], [(r["ma"], r["qua"])] * 2)
+		la("giữ ngân sách theo món đã chọn", (frappe.db.get_value(Q.DT, _dong(km, kh).name, ["gia_von_uoc", "so_mon"]), frappe.db.count(Q.VC, {"ctkm": km}), _co(kh)), ((25000, 1), 1, [(1, 1)]))
+		la("vé trong ví", [[m["ten"] for m in x["mon"]] for x in tv._vi(kh, getdate(nowdate())) if x["ma"] == r["ma"]], [["Quà Thử 2"]])
+		B18._goi(Q.chon, SDT[0], ma=r["ma"])
+		o = G._dat((nuoc, 1), bill_phone_number=SDT[0])
+		la("đơn đặt chỉ có món đã chọn", (G._hang(o), o["total_price_after_sub_discount"]), ([(nuoc, 1), (q2, 1)], 100000))
+		la("đối soát theo giá vốn món đã chọn", (Q.soat(_dong(km, kh).name), _dong(km, kh).ngoai_le or ""), (T.DA_DUNG, ""))
+		# Khách thứ hai: chọn món một, phiếu đổi món sau đó, trả hàng rồi chọn lại món khác.
+		hd2 = _hd(kh2, (a, 2, 100000))
+		v = bam(q1, sdt=SDT[1])["ma"]
+		doc = frappe.get_doc(Q.KM, km)
+		doc.dong_mon = [m for m in doc.dong_mon if m.item_code != q1]
+		doc.save(ignore_permissions=True)
+		from vagabond import khuyen_mai as K
+
+		la("món đã rút khỏi phiếu vẫn là quà của khách", ([(m["item_code"], m["so_luong"]) for m in K.doc_ctkm_cua_ma(km, v)["dong_mon"]], [[m["ten"] for m in x["mon"]] for x in tv._vi(kh2, getdate(nowdate())) if x["ma"] == v]), ([(q1, 1)], [["Quà Thử 1"]]))
+		quay = K.tinh([{"item_code": nuoc, "qty": 1, "rate": 100000}], ma=v, khach=kh2)
+		la("quầy: mã chỉ tặng món đã chọn", [(x["item_code"], x["qty"]) for x in quay["them_mon"]], [(q1, 1)])
+		_tra(hd2)
+		Q.quet(chi=[])
+		la("trả hàng thì thu hồi", _dong(km, kh2).trang_thai, T.THU_HOI)
+		_hd(kh2, (a, 2, 100000))
+		la("đủ lại: chờ chọn, cùng dòng sổ", (P.cho_trang(kh2)["duong"][0]["vong"], bam(q3, sdt=SDT[1])["qua"], frappe.db.count(Q.DT, {"ctkm": km})), (1, "1 Quà Thử 3", 2))
+		dung("hoá đơn đầu còn nguyên", frappe.db.get_value("Sales Invoice", hd, "docstatus") == 1)
+	la("quyền, mã thật giữ nguyên", _that(), that)
+
+
+@ca("v1224 bench: món vượt ngân sách hiện tạm hết, món rẻ hơn vẫn chọn được; nhiều chuyến chọn từng chuyến; món hết kho bị từ chối; mô phỏng tính theo món đắt nhất; khai trùng món, quá sáu món bị chặn")
+def _():
+	nhom = _nhom("Banh")
+	a = _banh("Tarte Thử", nhom)
+	q1, q2, q3 = (_banh("Quà Thử %d" % i, nhom, 60000, von) for i, von in ((1, 10000), (2, 25000), (3, 0)))
+	kh, kh2 = _khach(SDT[0]), _khach(SDT[1])
+	with _canh():
+		km = _ct([q1, q2, q3], qr_ngan_sach=30000)
+		bam = lambda mon, vong=1: B18._goi(P.chon_qua, SDT[0], ct=km, mon=mon, vong=vong)  # noqa: E731
+		_hd(kh, (a, 6, 100000))
+		het = lambda: ([m["het"] for m in P.cho_trang(kh)["duong"][0]["mon"]], P.cho_trang(kh)["duong"][0]["vong"])  # noqa: E731
+		la("món chưa biết giá vốn thì tạm hết", (het(), bam(q3)["ly_do"]), (([0, 0, 1], 1), "qua_mon_het"))
+		with patch.object(Q, "_du_kho", lambda mon: False):
+			la("hết kho", (het()[0], bam(q1)["ly_do"]), ([1, 1, 1], "qua_mon_het"))
+		la("chuyến một món 10.000: còn 20.000 thì món 25.000 tạm hết", (bam(q1)["ok"], het(), bam(q2, 2)["ly_do"]), (1, ([0, 1, 1], 2), "qua_mon_het"))
+		la("chuyến hai chọn lại món một, chuyến một không sinh thêm", (bam(q1, 2)["ok"], bam(q1, 1)["ma"] == _dong(km, kh, 1).voucher, frappe.db.count(Q.VC, {"ctkm": km})), (1, True, 2))
+		la("còn 10.000: chuyến ba, rồi hết hẳn", (bam(q1, 3)["ok"], P.cho_trang(kh)["duong"][0]["het"]), (1, 1))
+		_hd(kh2, (a, 2, 100000))
+		mp = _ct([q1, q2], hc_che_do="Mo phong")
+		P.xet(kh2)
+		la("mô phỏng", (frappe.db.get_value(Q.DT, _dong(mp, kh2).name, ["trang_thai", "gia_von_uoc", "cau_qua"]), frappe.db.count(Q.VC, {"ctkm": mp})), ((T.MO_PHONG, 25000, "1 trong 2 món quà"), 0))
+		E.nem("khai trùng món", lambda: _ct([q1, q1]))
+		E.nem("quá sáu món", lambda: _ct([_banh("Quà Thử", nhom, 60000, 1000) for _i in range(7)]))

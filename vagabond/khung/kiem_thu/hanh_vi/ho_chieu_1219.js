@@ -27,7 +27,7 @@ async function trang(h, them) {
     var t = await trang(hc(7)), o = t.hc.querySelectorAll('li');
     bang('mười ô', o.map(chu), ['01/12', '02/12', '03/12', '04/12', '05/12', '06/12', '07/12', '8', '9', '10']);
     bang('đóng dấu, kế tiếp', [t.hc.querySelectorAll('.co').length, t.hc.querySelectorAll('.ke').map(chu)], [7, ['8']]);
-    var c = chu(t.hc); bang('câu', ['7/10 dấu', 'Còn 3 dấu nữa để nhận 1 Bánh Giả.', 'Mỗi 100.000đ tiền bánh', 'Đã nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, false]);
+    var c = chu(t.hc); bang('câu', ['7/10 hành tinh', 'Còn 3 hành tinh nữa để nhận 1 Bánh Giả.', 'Một hành tinh tương đương 100.000đ giá trị hoá đơn', 'Đã nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, false]);
     bang('không xin quà', t.cac('cap_vi_tv').length, 0);
   });
   await ca('13 hình hộ chiếu: Marketing thay được ở trình biên tập; để trống hay ảnh lạ thì về hình có sẵn', async function () {
@@ -55,10 +55,34 @@ async function trang(h, them) {
       });
     }
   });
-  await ca('đủ dấu: trang tự xin quà một lần, khách không bấm gì; xong thì đi chuyến mới và ghi đã nhận', async function () {
+  await ca('đủ hành tinh: trang tự xin quà một lần, khách không bấm gì; xong thì đi chuyến mới và ghi đã nhận', async function () {
     var da = 0, t = await trang(null, { toi: function () { return toi(da ? hc(2, { da_doi: 1 }) : hc(10)); }, cap_vi_tv: function () { da = 1; return { ok: 1, moi: [{ ma: 'QGIA02' }] }; } });
     bang('gọi một lần', t.cac('cap_vi_tv').length, 1);
     bang('chặng mới', [t.hc.querySelectorAll('.co').length, chu(t.hc).indexOf('Đã nhận 1 phần quà') >= 0], [2, true]);
+  });
+  var MON = [{ ma: 'M1', ten: 'Bánh Giả Một', sl: 1, anh: '/files/m1.jpg', het: 0 }, { ma: 'M2', ten: 'Bánh Giả Hai', sl: 2, anh: '/files/m2.jpg', het: 0 }, { ma: 'M3', ten: 'Bánh Giả Ba', sl: 1, anh: '', het: 1 }];
+  var chonQua = function (co, them) { return Object.assign(hc(co, Object.assign({ tu_chon: 1, ct: 'KM1', vong: co >= 10 ? 1 : 0, mon: MON }, them || {})), { cho: 0 }); };
+  var hop = function (t) { return t.tl.body.querySelectorAll('.hc-hop')[0]; };
+  await ca('ngôi sao đích không có ảnh món; bấm mới mở hộp có ảnh; chưa đủ hành tinh thì chỉ xem, không có nút nhận; bấm Đóng là gỡ hộp', async function () {
+    var t = await trang(chonQua(7)), sao = t.hc.querySelectorAll('.hc-dich')[0];
+    bang('trước khi bấm', [sao.querySelectorAll('img').length, chu(t.hc).indexOf('Bánh Giả') >= 0, !!hop(t), chu(t.hc).indexOf('Còn 3 hành tinh nữa để chọn 1 trong 3 món quà.') >= 0], [0, false, false, true]);
+    sao.onclick(); var h = hop(t);
+    bang('trong hộp', [h.querySelectorAll('img').map(function (a) { return a.src; }), h.querySelectorAll('.hc-m').map(chu), h.querySelectorAll('button').map(chu)], [['/files/m1.jpg', '/files/m2.jpg'], ['Bánh Giả Một', '2 Bánh Giả Hai', 'Bánh Giả BaTạm hết'], ['Đóng']]);
+    h.querySelectorAll('.hc-dong')[0].onclick(); bang('đóng', !!hop(t), false);
+  });
+  await ca('đủ hành tinh: không tự xin quà; chọn một món, đổi ý được, bấm Nhận quà mới gửi đúng món và đúng chuyến; món hết không chọn được; lỗi thì hộp còn nguyên và nói rõ', async function () {
+    var da = 0, lan = 0, t = await trang(null, { toi: function () { return toi(da ? chonQua(0, { da_doi: 1 }) : chonQua(10)); },
+      'ho_chieu.chon_qua': function () { lan++; if (lan === 1) return { ok: 0, ly_do: 'qua_mon_het' }; da = 1; return { ok: 1, ma: 'QGIA04', qua: '1 Bánh Giả Một' }; } });
+    bang('không tự xin', t.cac('cap_vi_tv').length, 0);
+    var mo = t.hc.querySelectorAll('.hc-chu')[0].querySelectorAll('button')[0]; bang('nút', chu(mo), 'Chọn quà'); mo.onclick();
+    var h = hop(t), m = h.querySelectorAll('.hc-m'), nhan = h.querySelectorAll('.hc-nhan')[0];
+    bang('chưa chọn', [nhan.disabled, m.map(function (x) { return !!x.disabled; })], [true, [false, false, true]]);
+    m[1].onclick(); m[0].onclick(); bang('chỉ một món được chọn', [m.slice(0, 2).map(function (x) { return x.getAttribute('aria-pressed'); }), nhan.disabled], [['true', 'false'], false]);
+    await nhan.onclick(); bang('món vừa hết', [chu(h.querySelectorAll('.hc-loi')[0]), !!hop(t), nhan.disabled], ['Món quà này vừa hết. Quý khách vui lòng chọn món khác.', true, false]);
+    await nhan.onclick();
+    bang('gửi', t.cac('ho_chieu.chon_qua').map(function (x) { return x.a; }), [{ ct: 'KM1', mon: 'M1', vong: 1 }, { ct: 'KM1', mon: 'M1', vong: 1 }]);
+    t.hc = t.tl.body.querySelectorAll('[data-ho-chieu]')[0];
+    bang('xong', [!!hop(t), chu(t.hc).indexOf('0/10 hành tinh') >= 0, chu(t.tl.body).indexOf('Quà 1 Bánh Giả Một đã vào Ví của Quý khách.') >= 0], [false, true, true]);
   });
   await ca('hết quà: nói thẳng, không hứa tiếp, không ô nào mời đi tiếp', async function () {
     var t = await trang(hc(4, { het: 1, da_doi: 1 })), c = chu(t.hc);
@@ -72,6 +96,12 @@ async function trang(h, them) {
   await ca('chưa có chương trình hay khách đối chứng: không có khối hộ chiếu, ví như cũ', async function () {
     var t = await trang(null);
     bang('không khối', [t.hc === undefined, t.cac('cap_vi_tv').length], [true, 0]);
+  });
+  await ca('phiếu chương trình: khai nhiều món thì nói khách chọn 1, khai một món thì chỉ cách thêm', async function () {
+    var g = { console: console, document: domGia.taiLieuGia(), setTimeout: setTimeout, clearTimeout: clearTimeout }; g.window = g; g.h = g.money = String;
+    vm.createContext(g); vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g); g.posChipNut = function () { return ''; };
+    var x = function (n) { return g.kmHtmlHc({ hc_che_do: 'Tu chay', dong_mon: MON.slice(0, n) }); };
+    bang('câu', [x(3).indexOf('Khách tự chọn 1 trong 3 món') >= 0, x(1).indexOf('Khách tự chọn 1') >= 0, x(1).indexOf('thêm từ 2 tới 6 món') >= 0], [true, false, true]);
   });
   await ca('phiếu chương trình: tắt thì gọn; mở thì đủ ô, ngân sách chung chỉ một ô; hai mục không cùng mở', async function () {
     var g = { console: console, document: domGia.taiLieuGia(), setTimeout: setTimeout, clearTimeout: clearTimeout }; g.window = g; g.h = g.money = String;

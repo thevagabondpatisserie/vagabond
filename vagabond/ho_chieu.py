@@ -4,12 +4,13 @@ Khai ở phiếu Chương trình khuyến mãi, mục Hộ chiếu bánh: mỗi 
 mới. Ba nấc Tắt, Mô phỏng, Tự chạy, cùng ngân sách, đối chứng, sổ quyền và ví với Quà trên mã QR (qua_qr).
 
   1. Dấu đếm lại từ hoá đơn đã ghi sổ của khách, mọi kênh, trừ hàng trả. Không có sổ dấu nên không có gì để lệch.
-  2. Đủ dấu thì quà vào thẳng Ví của khách, không ai bấm. Khoá hồ sơ khách rồi khoá chương trình, nên hai lượt cùng lúc ra một quà.
+  2. Đủ dấu: phiếu khai một món thì quà vào thẳng Ví; từ hai món thì khách tự chọn một ở ngôi sao đích rồi quà mới vào Ví. Khoá hồ sơ khách rồi khoá chương trình, nên hai lượt cùng lúc ra một quà.
   3. Trả hàng làm thiếu dấu: quà chưa dùng bị thu hồi, quà đã dùng thì ghi ngoại lệ (qua_qr.soat).
 
 Chỉ cấp cho khách đã đăng nhập trang Thành viên bằng OTP và số đó ra đúng một hồ sơ. Không tự gộp hồ sơ."""
 
 import frappe
+from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
 from vagabond import ho_chieu_thuan as T
@@ -76,8 +77,24 @@ def _doi_chung(khach, km):
 	return QT.la_doi_chung("ho-chieu", khach, km.get("qr_doi_chung"))
 
 
-def xet(khach):
-	"""Cấp quà của mọi vòng khách vừa đủ dấu. Nơi gọi đã biết khách xác minh số điện thoại. Gọi bao nhiêu lần cũng một quà mỗi vòng.
+def _cho_cap(ten, khach, km, chay):
+	"""Các vòng đã đủ dấu mà chưa cấp, vòng cũ trước."""
+	co = _da_co(ten, khach)
+	return [v for v in range(1, len(dau(khach, km)) // cint(km.get("hc_moc")) + 1) if T.nen_cap(co.get(v), chay)]
+
+
+def _phan(km):
+	"""Các phần quà khách có thể nhận: [(chương trình thu về phần đó, [món], giá vốn)]. Nhiều món là nhiều phần để chọn."""
+	from vagabond import khuyen_mai as K
+
+	mon = Q._mon(km)
+	cac = [K.chi_mon(km, m["ma"]) for m in mon] if T.tu_chon(mon) else [km]
+	return [(k, Q._mon(k), Q._von_phan(Q._mon(k))) for k in cac]
+
+
+def xet(khach, chon=None):
+	"""Cấp quà của mọi vòng khách vừa đủ dấu. chon: (chương trình, mã món, vòng) khách vừa bấm; chương trình nhiều món thì chỉ cấp
+	đúng phần khách bấm, chưa bấm thì chờ. Nơi gọi đã biết khách xác minh số điện thoại. Gọi bao nhiêu lần cũng một quà mỗi vòng.
 	Không tự commit. Trả các mã mới: [{ma, ten, uu_dai, han}]."""
 	from vagabond.zalo_kich_ban import ngay_vn
 	from vagabond import khuyen_mai as K
@@ -97,29 +114,35 @@ def xet(khach):
 		chay, can = km["hc_che_do"] == "Tu chay", cint(km.get("hc_moc"))
 		if can <= 0 or not K._hop_thoi_gian(km)[0]:
 			continue
-		co = _da_co(ten, khach)
-		cho = [v for v in range(1, len(dau(khach, km)) // can + 1) if T.nen_cap(co.get(v), chay)][:T.VONG_TOI_DA]
+		phan, dc = _phan(km), _doi_chung(khach, km)
+		cho = _cho_cap(ten, khach, km, chay)[:T.VONG_TOI_DA]
+		tu_chon = len(phan) > 1
+		if tu_chon and chay and not dc:
+			phan = [p for p in phan if chon and chon[0] == ten and p[1][0]["ma"] == chon[1]]
+			cho = [v for v in cho[:1] if phan and v == chon[2]]
 		han = tv.han_ma_vi(km, tv._hom_nay(), None) if cho else None
 		if not han:
 			continue
-		mon = Q._mon(km)
-		von = Q._von_phan(mon)
+		km1, mon, von = max(phan, key=lambda p: p[2])  # chưa biết khách chọn món nào thì ước theo món đắt nhất
+		cau = QT.cau_qua(mon) if len(phan) == 1 else "1 trong %d món quà" % len(phan)
+		if any(p[2] <= 0 for p in phan):
+			von = 0  # có món chưa biết giá vốn thì chưa giữ được ngân sách
 		tv.khoa_ho_so(khach)
 		for vong in cho:
 			don = T.khoa(ten, khach, vong)
 			cu = frappe.db.get_value(Q.DT, {"don": don}, ["name", "trang_thai"], as_dict=True, for_update=True) or frappe._dict()
 			if not T.nen_cap(cu.trang_thai, chay):
 				continue
-			if not Q.con_ngan_sach(ten, km, von, chay):
+			if not Q.con_ngan_sach(ten, km1, von, chay):
 				break
-			tt = QT.MO_PHONG if not chay else QT.DOI_CHUNG if _doi_chung(khach, km) else QT.DA_NHAN
+			tt = QT.MO_PHONG if not chay else QT.DOI_CHUNG if dc else QT.DA_NHAN
 			vc = ""
 			if tt == QT.DA_NHAN:
-				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh")
-				moi.append({"ma": vc, "ten": km.get("ten") or "", "uu_dai": QT.cau_qua(mon), "han": ngay_vn(han)})
+				vc = Q.tao_ma(km, khach, nd, han, "Hộ chiếu bánh", mon[0]["ma"] if tu_chon else None)
+				moi.append({"ma": vc, "ten": km.get("ten") or "", "uu_dai": cau, "han": ngay_vn(han)})
 			luc = now_datetime()
 			o = {"ctkm": ten, "ten_ctkm": km.get("ten"), "don": don, "trang_thai": tt, "luc": luc, "kiem_luc": luc, "nhan_luc": luc if vc else None,
-				"cau_qua": QT.cau_qua(mon)[:140], "so_mon": sum(m["sl"] for m in mon), "gia_von_uoc": von, "muc_don": km.get("hc_moi_dau"),
+				"cau_qua": cau[:140], "so_mon": sum(m["sl"] for m in mon), "gia_von_uoc": von, "muc_don": km.get("hc_moi_dau"),
 				"khach_goc": khach, "khach": khach if vc else None, "voucher": vc, "ngoai_le": ""}
 			if cu.name:
 				frappe.db.set_value(Q.DT, cu.name, o)
@@ -130,11 +153,11 @@ def xet(khach):
 	return moi
 
 
-def xet_lai(khach):
+def xet_lai(khach, chon=None):
 	"""xet, ghi luôn. Thua khoá của lượt chạy cùng lúc thì làm lại từ đầu trên số mới, tối đa ba lần."""
 	for lan in range(3):
 		try:
-			ra = xet(khach)
+			ra = xet(khach, chon)
 			frappe.db.commit()
 			return ra
 		except (frappe.QueryDeadlockError, frappe.DuplicateEntryError):
@@ -142,6 +165,33 @@ def xet_lai(khach):
 			frappe.clear_messages()
 			if lan == 2:
 				raise
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=600)
+def chon_qua(ct=None, mon=None, vong=None):
+	"""Khách đủ dấu bấm chọn một món quà ở ngôi sao đích. vong là chuyến trang đang hiện: bấm hai lần hay gửi lại vẫn một quà."""
+	from vagabond import thanh_vien as tv
+	from vagabond.zalo_kich_ban import ngay_vn
+
+	tv._khong_cache()
+	_nd, kh, ly = Q._phien()
+	if not kh:
+		return {"ok": 0, "ly_do": ly or "chua_dang_nhap"}
+	ct, mon, vong = str(ct or "")[:140], str(mon or "")[:140], cint(vong)
+	if vong < 1 or ct not in _cac_ct():
+		return {"ok": 0, "ly_do": "qua_het_han"}
+	from vagabond.khuyen_mai import _doc_ctkm
+
+	m = next((m for m in Q._mon(_doc_ctkm(ct)) if m["ma"] == mon), None)
+	if not m:
+		return {"ok": 0, "ly_do": "qua_doi_mon"}
+	if Q._du_kho({m["ma"]: m["sl"]}):
+		xet_lai(kh["name"], (ct, mon, vong))
+	r = frappe.db.get_value(Q.DT, {"don": T.khoa(ct, kh["name"], vong)}, ["trang_thai", "voucher", "cau_qua"], as_dict=True)
+	if r and r.trang_thai == QT.DA_NHAN and r.voucher:
+		return {"ok": 1, "ma": r.voucher, "qua": r.cau_qua, "han": ngay_vn(frappe.db.get_value(Q.VC, r.voucher, "han_dung"))}
+	return {"ok": 0, "ly_do": "qua_mon_het"}
 
 
 def quet(chi=None):
@@ -162,7 +212,8 @@ def quet(chi=None):
 
 
 def cho_trang(khach):
-	"""Cuốn hộ chiếu trên Trang chính: {duong: [{can, co, ngay: [ngày từng dấu], qua, anh, da_doi, moi_dau, het}], cho}. cho 1 là đủ dấu mà quà chưa vào ví.
+	"""Cuốn hộ chiếu trên Trang chính: {duong: [{can, co, ngay: [ngày từng dấu], qua, da_doi, moi_dau, het, ct, vong, tu_chon, mon: [{ma, ten, sl, anh, het}]}], cho}.
+	cho 1 là đủ dấu mà quà chưa vào ví và không cần khách chọn. vong khác 0 là chuyến đang chờ khách chọn quà.
 	None là không có gì để hiện. Chỉ đọc."""
 	from vagabond import khuyen_mai as K
 	from vagabond.zalo_kich_ban import ngay_vn
@@ -175,14 +226,19 @@ def cho_trang(khach):
 			if km["hc_che_do"] != "Tu chay" or can <= 0 or not K._hop_thoi_gian(km)[0] or _doi_chung(khach, km):
 				continue
 			xong = sum(1 for tt in _da_co(ten, khach).values() if tt in (QT.DA_NHAN, QT.DA_DUNG, QT.HET_HAN))
-			mon = Q._mon(km)
-			het = not Q.con_ngan_sach(ten, km, Q._von_phan(mon), True, khoa=False)
+			phan = _phan(km)
+			con = [Q.con_ngan_sach(ten, k, von, True, khoa=False) for k, _m, von in phan]
+			het, tu_chon = not any(con), len(phan) > 1
 			if het and not xong:
 				continue  # hết ngân sách thì không hứa quà với khách mới nữa
 			co, ngay = T.con_duong(dau(khach, km), can, xong)
-			duong.append({"can": can, "co": co, "ngay": [ngay_vn(n) for n in ngay], "qua": QT.cau_qua(mon), "anh": next(filter(None, (frappe.db.get_value("Item", m["ma"], "image") for m in mon)), ""), "da_doi": xong,
-				"moi_dau": flt(km.get("hc_moi_dau")), "het": 1 if het else 0})
-		return {"duong": duong, "cho": 1 if any(d["co"] >= d["can"] and not d["het"] for d in duong) else 0} if duong else None
+			mon = Q.anh_ten_mon(ten)
+			con_mon = {m[0]["ma"]: c for (_k, m, _v), c in zip(phan, con) if m}
+			for m in mon if tu_chon else []:
+				m["het"] = 0 if con_mon.get(m["ma"]) and Q._du_kho({m["ma"]: m["sl"]}) else 1
+			duong.append({"can": can, "co": co, "ngay": [ngay_vn(n) for n in ngay], "qua": QT.cau_qua(phan[0][1]), "da_doi": xong, "moi_dau": flt(km.get("hc_moi_dau")),
+				"het": 1 if het else 0, "ct": ten, "vong": (_cho_cap(ten, khach, km, True) or [0])[0] if tu_chon and co >= can else 0, "tu_chon": 1 if tu_chon else 0, "mon": mon})
+		return {"duong": duong, "cho": 1 if any(d["co"] >= d["can"] and not d["het"] and not d["tu_chon"] for d in duong) else 0} if duong else None
 	except Exception:
 		frappe.log_error(title="Hộ chiếu bánh: chưa đọc được dấu của khách", message=frappe.get_traceback())
 		return None

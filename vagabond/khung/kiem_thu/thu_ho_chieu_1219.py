@@ -30,7 +30,8 @@ def _d(tien, hd="HD1", ngay="2026-12-01"):
 def _():
 	la("đủ, mô phỏng, tắt, bản ghi cũ", [H.loi_khai(x) for x in (_km(), _km(hc_che_do="Mo phong"), {"hc_che_do": "Tat"}, {})], ["", "", "", ""])
 	for k in ({"cach_thuc": "Mua X tang Y"}, {"cach_ma": "Khong can ma"}, {"qr_che_do": "Mo phong"}, {"vi_phat": 1}, {"tu_them": 1}, {"can_otp": 1}, {"doi_tuong": "Sinh nhat"},
-			{"hc_moc": 0}, {"hc_moc": 31}, {"hc_moi_dau": 0}, {"hc_moi_dau": 999}, {"qr_ngan_sach": 0}, {"qr_doi_chung": 51}, {"dong_mon": [{"vai_tro": "Dieu kien", "item_code": "HOP"}]}):
+			{"hc_moc": 0}, {"hc_moc": 31}, {"hc_moi_dau": 0}, {"hc_moi_dau": 999}, {"qr_ngan_sach": 0}, {"qr_doi_chung": 51}, {"dong_mon": [{"vai_tro": "Dieu kien", "item_code": "HOP"}]},
+			{"dong_mon": [{"vai_tro": "Uu dai", "item_code": "M%d" % i} for i in range(7)]}, {"dong_mon": [{"vai_tro": "Uu dai", "item_code": "M1"}] * 2}):
 		dung("báo khi %s" % k, bool(H.loi_khai(_km(**k))))
 
 
@@ -49,6 +50,16 @@ def _():
 def _():
 	n = list(range(1, 24))
 	la("23 dấu", [H.con_duong(n, 10, x) for x in (0, 1, 2, 3)], [(10, n[:10]), (10, n[10:20]), (3, [21, 22, 23]), (0, [])])
+
+
+@ca("v1224 món khách chọn: chương trình thu về đúng một món, giữ dòng điều kiện, giữ số lượng; món đã rút khỏi phiếu vẫn được một phần; không chọn thì nguyên vẹn, bản gốc không đổi")
+def _():
+	from vagabond.khuyen_mai import chi_mon
+
+	km = _km(dong_mon=[{"vai_tro": "Dieu kien", "item_code": "HOP"}, {"vai_tro": "Uu dai", "item_code": "A", "so_luong": 1}, {"vai_tro": "Uu dai", "item_code": "B", "so_luong": 2}])
+	rut = lambda mon: [(m["item_code"], m.get("so_luong"), m["vai_tro"]) for m in chi_mon(km, mon)["dong_mon"]]  # noqa: E731
+	la("B, đã rút", (rut("B"), rut("C")), ([("HOP", None, "Dieu kien"), ("B", 2, "Uu dai")], [("HOP", None, "Dieu kien"), ("C", 1, "Uu dai")]))
+	la("nguyên vẹn", (chi_mon(km, None) is km, len(km["dong_mon"]), H.tu_chon([1]), H.tu_chon([1, 2])), (True, 3, False, True))
 
 
 @ca("v1219 cấp lại: đã phát, đã dùng, hết hạn, đối chứng thì không bao giờ; thu hồi thì được; mô phỏng chỉ lên thật khi Tự chạy; khoá đọc ngược được")

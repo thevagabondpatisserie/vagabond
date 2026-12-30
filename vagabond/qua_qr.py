@@ -91,14 +91,14 @@ def con_ngan_sach(ten, km, von, chay, khoa=True):
 	return T.vua_ngan_sach(km.get("qr_ngan_sach"), sum(flt(r.gia_von_uoc) for r in giu), von) and T.con_luot(km, len(giu), K.mon_moi_bo(km))
 
 
-def tao_ma(km, khach, sdt, han, nguon_ma):
-	"""Mã trong ví của đúng một khách. Trả mã."""
+def tao_ma(km, khach, sdt, han, nguon_ma, mon_chon=None):
+	"""Mã trong ví của đúng một khách. mon_chon: món khách tự chọn trong các món của chương trình. Trả mã."""
 	from vagabond import khuyen_mai as K
 	from vagabond.zalo_kich_ban import cat
 
 	vc = K._sinh_ma_moi(1)[0]
 	frappe.get_doc({"doctype": VC, "ma": vc, "ctkm": km["name"], "ten_ctkm": cat(km.get("ten"), 140), "trang_thai": "Chua dung", "han_dung": han,
-		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma,
+		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma, "mon_chon": mon_chon,
 		"chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
 	return vc
 
@@ -368,12 +368,14 @@ def chon_duoc(km):
 	return (km or {}).get("cach_thuc") in T.CACH_TANG and not cint((km or {}).get("can_otp"))
 
 
-def anh_ten_mon(ctkm):
-	"""Món quà cho trang khách: [{ten, sl, anh}]."""
+def anh_ten_mon(ctkm, chi=None):
+	"""Món quà cho trang khách: [{ma, ten, sl, anh}]. chi: món khách đã chọn, chỉ trả món đó."""
 	mon = frappe.get_all("Vagabond CTKM Mon", filters={"parent": ctkm, "parenttype": KM, "vai_tro": ["!=", "Dieu kien"]}, fields=["item_code", "so_luong"],
 		order_by="idx asc", limit_page_length=0)
+	if chi:
+		mon = [m for m in mon if m.item_code == chi] or [frappe._dict(item_code=chi, so_luong=1)]
 	it = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", [m.item_code for m in mon] or [""]]}, fields=["name", "item_name", "image"], limit_page_length=0)}
-	return [{"ten": (it.get(m.item_code) or {}).get("item_name") or m.item_code, "sl": flt(m.so_luong) or 1, "anh": (it.get(m.item_code) or {}).get("image") or ""} for m in mon]
+	return [{"ma": m.item_code, "ten": (it.get(m.item_code) or {}).get("item_name") or m.item_code, "sl": flt(m.so_luong) or 1, "anh": (it.get(m.item_code) or {}).get("image") or ""} for m in mon]
 
 
 def con_chon(luc):
@@ -497,7 +499,7 @@ def qua_cho_quay(khach=None, sdt=None, quay=None, nguon=None):
 	v = ma_da_chon(khach)
 	if not v:
 		return {}
-	km = K._doc_ctkm(v.ctkm)
+	km = K.doc_ctkm_cua_ma(v.ctkm, v.name)
 	if not cint(km.get("bat")) or not K._hop_thoi_gian(km)[0] or not K._hop_kenh(km, nguon, quay)[0]:
 		return {}
 	mon = _mon(km)
@@ -548,9 +550,9 @@ def soat(ten):
 	hc = H.la_khoa(q.don)
 	tt, huy_ma, loi = T.buoc_tiep(q, v, _con_dat(q.don, q.muc_don), nowdate())
 	if loi and hc:
-		loi = "Khách trả bánh sau khi dùng quà hộ chiếu, không còn đủ dấu"
+		loi = "Khách trả bánh sau khi dùng quà hộ chiếu, không còn đủ hành tinh"
 	if huy_ma:
-		frappe.db.set_value(VC, q.voucher, {"trang_thai": "Da huy", "ghi_chu": "Khách trả bánh, không còn đủ dấu" if hc else "Đơn gốc đã huỷ hoặc hoàn tiền"})
+		frappe.db.set_value(VC, q.voucher, {"trang_thai": "Da huy", "ghi_chu": "Khách trả bánh, không còn đủ hành tinh" if hc else "Đơn gốc đã huỷ hoặc hoàn tiền"})
 	moi = {"trang_thai": tt, "ngoai_le": loi, "kiem_luc": now_datetime()}
 	if tt == T.DA_DUNG:
 		from vagabond import khuyen_mai as K
@@ -561,7 +563,7 @@ def soat(ten):
 		if h and (cint(h.vgb_huy) or h.docstatus == 2):
 			moi["ngoai_le"] = loi or "Hoá đơn đổi quà đã huỷ mà mã chưa trả về ví"
 		elif h and h.docstatus == 1:
-			moi["gia_von_that"], thieu = gia_von_that(hd, _mon(K._doc_ctkm(q.ctkm)))
+			moi["gia_von_that"], thieu = gia_von_that(hd, _mon(K.doc_ctkm_cua_ma(q.ctkm, q.voucher)))
 			if thieu and getdate(h.posting_date) < getdate(add_days(nowdate(), -SO_NGAY_KHO)):
 				moi["ngoai_le"] = loi or "Món quà chưa trừ đủ kho trên hoá đơn đổi quà"
 	frappe.db.set_value(DT, ten, moi)

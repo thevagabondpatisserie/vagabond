@@ -10923,9 +10923,9 @@
     "mac_dinh": "Nhận quà"
   },
   "tv1224_so_dau": {
-    "ten": "Hộ chiếu bánh: số dấu",
+    "ten": "Hộ chiếu bánh: số hành tinh",
     "nhom": "thanh_vien",
-    "mac_dinh": "{co}/{can} dấu"
+    "mac_dinh": "{co}/{can} hành tinh"
   },
   "tv1219_ten": {
     "ten": "Hộ chiếu bánh",
@@ -10933,24 +10933,104 @@
     "mac_dinh": "Hộ chiếu bánh"
   },
   "tv1219_du": {
-    "ten": "Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví.",
+    "ten": "Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví."
+    "mac_dinh": "Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví."
   },
   "tv1219_con": {
-    "ten": "Còn {con} dấu nữa để nhận {qua}.",
+    "ten": "Còn {con} hành tinh nữa để nhận {qua}.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Còn {con} dấu nữa để nhận {qua}."
+    "mac_dinh": "Còn {con} hành tinh nữa để nhận {qua}."
   },
   "tv1219_qua": {
-    "ten": "Quà",
+    "ten": "Xem quà",
     "nhom": "thanh_vien",
-    "mac_dinh": "Quà"
+    "mac_dinh": "Xem quà"
   },
   "tv1219_ghi": {
-    "ten": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại củ",
+    "ten": "Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn ",
     "nhom": "thanh_vien",
-    "mac_dinh": "Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chuyến mới."
+    "mac_dinh": "Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn qua các hoá đơn mang số điện thoại của Quý khách. Đủ {can} hành tinh, Quý khách nhận quà và bắt đầu chuyến mới."
+  },
+  "tv1224_doi_mon": {
+    "ten": "Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại."
+  },
+  "tv1224_vua_het": {
+    "ten": "Món quà này vừa hết. Quý khách vui lòng chọn món khác.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Món quà này vừa hết. Quý khách vui lòng chọn món khác."
+  },
+  "tv1224_xem_qua": {
+    "ten": "Xem quà của hộ chiếu",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xem quà của hộ chiếu"
+  },
+  "tv1224_nhan": {
+    "ten": "Nhận quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhận quà"
+  },
+  "tv1224_chon": {
+    "ten": "Chọn 1 món quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chọn 1 món quà"
+  },
+  "tv1224_qua_cua": {
+    "ten": "Quà của hộ chiếu",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà của hộ chiếu"
+  },
+  "tv1224_dong": {
+    "ten": "Đóng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đóng"
+  },
+  "tv1224_mon_het": {
+    "ten": "Tạm hết",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tạm hết"
+  },
+  "tv1224_moi_chon": {
+    "ten": "Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được."
+  },
+  "tv1224_xem": {
+    "ten": "Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà."
+  },
+  "tv1224_xem_mot": {
+    "ten": "Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách."
+  },
+  "tv1224_loi_chon": {
+    "ten": "Chưa nhận được quà. Quý khách vui lòng thử lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa nhận được quà. Quý khách vui lòng thử lại."
+  },
+  "tv1224_da_nhan": {
+    "ten": "Quà {qua} đã vào Ví của Quý khách.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà {qua} đã vào Ví của Quý khách."
+  },
+  "tv1224_du_chon": {
+    "ten": "Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà."
+  },
+  "tv1224_con_chon": {
+    "ten": "Còn {con} hành tinh nữa để chọn 1 trong {so} món quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa để chọn 1 trong {so} món quà."
+  },
+  "tv1224_nut_chon": {
+    "ten": "Chọn quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chọn quà"
   },
   "tv1223_ve": {
     "ten": "Ví quà: chữ dọc trên cuống vé",

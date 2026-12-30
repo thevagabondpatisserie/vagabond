@@ -42,6 +42,8 @@
     get khach_cu(){return C('tv659_ly_khach_cu', 'Quà chào mừng dành cho thành viên mới đăng ký. Quý khách đã là thành viên: hoàn thiện hồ sơ để nhận quà sinh nhật.');},
     get ho_so_thieu(){return C('tv6_ly_ho_so', 'Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.');},
     get qua_khong_thay(){return C('tv1218_qua_khong_thay', 'Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.');},
+    get qua_doi_mon(){return C('tv1224_doi_mon', 'Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại.');},
+    get qua_mon_het(){return C('tv1224_vua_het', 'Món quà này vừa hết. Quý khách vui lòng chọn món khác.');},
     get qua_het_han(){return C('tv1218_qua_het_han', 'Phần quà này đã hết hạn.');},
     get qua_thu_hoi(){return C('tv1218_qua_thu_hoi', 'Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực.');},
     get qua_nguoi_khac(){return C('tv1218_qua_nguoi_khac', 'Phần quà này đã có người nhận.');},
@@ -244,12 +246,52 @@
       } else li.append(tao('span', String(i + 1), 'hc-trong'));
       ds.append(li);
     }
-    const dich = dat(tao('div', '', 'hc-dich'), H.sao[0], H.sao[1]);
+    const dich = dat(tao('button', '', 'hc-dich'), H.sao[0], H.sao[1]);
+    dich.type = 'button'; dich.setAttribute('aria-haspopup', 'dialog'); dich.setAttribute('aria-label', C('tv1224_xem_qua', 'Xem quà của hộ chiếu'));
+    dich.onclick = () => moQuaHc(d);
     dich.style.backgroundImage = 'url("' + anhO('anh_hc_sao', ANH_HC + 'sao.webp?v=1224') + '")';
-    if (/^\/(files|assets)\//.test(d.anh || '')) { const a = tao('img'); a.src = d.anh; a.alt = ''; dich.append(a); } else dich.append(tao('i'));
-    dich.append(tao('b', C('tv1219_qua', 'Quà')));
+    dich.append(tao('b', d.tu_chon && d.vong && !d.het ? C('tv1224_nut_chon', 'Chọn quà') : C('tv1219_qua', 'Xem quà')));
     ban.append(ve, ds, dich);
     return ban;
+  }
+  /* Hộp quà của ngôi sao đích (anh Việt yêu cầu 30/12/2026): bấm mới thấy ảnh món. Chương trình có từ hai món thì khách chọn một; chưa đủ hành tinh thì chỉ xem. */
+  function moQuaHc(d) {
+    const mon = d.mon || [], chon = !!(d.tu_chon && d.vong && !d.het), con = d.can - d.co, hop = tao('dialog', '', 'tv hc-hop'), ds = tao('div', '', 'hc-mon'), nut = tao('button', C('tv1224_nhan', 'Nhận quà'), 'hc-nhan'), loi = tao('p', '', 'hc-loi');
+    const tieu = tao('h3', chon ? C('tv1224_chon', 'Chọn 1 món quà') : C('tv1224_qua_cua', 'Quà của hộ chiếu')), dong = tao('button', C('tv1224_dong', 'Đóng'), 'hc-dong');
+    let ma = '';
+    const bo = () => { if (hop.close && hop.open) hop.close(); hop.remove(); };
+    tieu.id = 'hc-hop-ten'; hop.setAttribute('aria-labelledby', tieu.id); loi.setAttribute('role', 'alert');
+    dong.type = nut.type = 'button'; dong.onclick = bo;
+    hop.addEventListener('close', () => hop.remove());
+    hop.addEventListener('click', e => { if (e.target === hop) bo(); });
+    mon.forEach(m => {
+      const o = tao(chon ? 'button' : 'div', '', 'hc-m' + (m.het ? ' het' : '')), chu = tao('span', '', 'hc-mt');
+      if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img'); a.src = m.anh; a.alt = ''; o.append(a); } else o.append(tao('i'));
+      chu.append(tao('strong', (m.sl > 1 ? so(m.sl) + '\u00a0' : '') + m.ten));
+      if (m.het) chu.append(tao('small', C('tv1224_mon_het', 'Tạm hết')));
+      o.append(chu); ds.append(o);
+      if (!chon) return;
+      o.type = 'button'; o.disabled = !!m.het; o.setAttribute('aria-pressed', 'false');
+      o.onclick = () => { ma = m.ma; nut.disabled = false; ds.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === o ? 'true' : 'false')); };
+    });
+    hop.append(tieu, tao('p', d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : chon ? C('tv1224_moi_chon', 'Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được.')
+      : con <= 0 ? '' : d.tu_chon ? C('tv1224_xem', 'Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà.', { con, so: mon.length }) : C('tv1224_xem_mot', 'Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách.', { con }), 'hc-hc'), ds, loi);
+    if (chon) {
+      nut.disabled = true;
+      nut.onclick = async () => {
+        nut.disabled = true; loi.textContent = '';
+        try {
+          const r = await api('ho_chieu.chon_qua', { ct: d.ct, mon: ma, vong: d.vong });
+          if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1224_loi_chon', 'Chưa nhận được quà. Quý khách vui lòng thử lại.'));
+          bo();
+          const m = await api('toi'); if (m.ok) veHoSo(m);
+          moTab('vi'); bao(C('tv1224_da_nhan', 'Quà {qua} đã vào Ví của Quý khách.', { qua: r.qua }));
+        } catch (e) { nut.disabled = false; loi.textContent = e.message; }
+      };
+      hop.append(nut);
+    }
+    hop.append(dong); document.body.append(hop);
+    if (hop.showModal) hop.showModal(); else hop.setAttribute('open', '');
   }
   function veHoChieu(h, o) {
     if (!o) return;
@@ -261,12 +303,13 @@
       const dau = tao('div', '', 'hc-dau'), chu = tao('div', '', 'hc-chu'), khoi = tao('div', '', 'hc-khoi');
       if (!i) { const hinh = tao('img', '', 'hc-bia'); hinh.src = anhO('anh_hc_bia', ANH_HC + 'bia.webp?v=1224'); hinh.alt = 'Le Passeport Vagabond'; hinh.width = 720; hinh.height = 1000; dau.append(hinh); }
       const con = d.can - d.co;
-      chu.append(tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'), tao('p', C('tv1224_so_dau', '{co}/{can} dấu', { co: d.co, can: d.can }), 'hc-so'),
-        tao('p', con <= 0 ? (d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : C('tv1219_du', 'Quý khách đã đủ {can} dấu. Quà {qua} đang được chuyển vào Ví.', { can: d.can, qua }))
-          : d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : C('tv1219_con', 'Còn {con} dấu nữa để nhận {qua}.', { con, qua })));
+      chu.append(tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'), tao('p', C('tv1224_so_dau', '{co}/{can} hành tinh', { co: d.co, can: d.can }), 'hc-so'),
+        tao('p', con <= 0 ? (d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : d.tu_chon ? C('tv1224_du_chon', 'Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà.', { can: d.can, so: (d.mon || []).length }) : C('tv1219_du', 'Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví.', { can: d.can, qua }))
+          : d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : d.tu_chon ? C('tv1224_con_chon', 'Còn {con} hành tinh nữa để chọn 1 trong {so} món quà.', { con, so: (d.mon || []).length }) : C('tv1219_con', 'Còn {con} hành tinh nữa để nhận {qua}.', { con, qua })));
       if (d.da_doi) chu.append(tao('p', C('tv1224_da_doi', 'Đã nhận {so} phần quà', { so: so(d.da_doi) }), 'hc-doi'));
+      if (d.tu_chon && d.vong && !d.het) { const b = tao('button', C('tv1224_nut_chon', 'Chọn quà'), 'nut-vien cyan'); b.type = 'button'; b.onclick = () => moQuaHc(d); chu.append(b); }
       dau.append(chu);
-      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Mỗi {tien}đ tiền bánh là một con dấu, cộng dồn qua các đơn mang số điện thoại của Quý khách. Đủ {can} dấu, quà tự vào Ví và Quý khách bắt đầu chuyến mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
+      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn qua các hoá đơn mang số điện thoại của Quý khách. Đủ {can} hành tinh, Quý khách nhận quà và bắt đầu chuyến mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
       s1.append(khoi);
     });
     o.append(s1);

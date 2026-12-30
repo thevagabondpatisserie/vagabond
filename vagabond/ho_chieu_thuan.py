@@ -1,7 +1,7 @@
 """Phần THUẦN của Hộ chiếu bánh, Le Passeport Vagabond (v1219, #760 mục 2). Không chạm Frappe.
 
 Luật chơi anh Việt chốt 30/12/2026: cứ mỗi số tiền (100.000 đ) một dấu, phần lẻ cộng dồn sang đơn sau; đủ dấu (10) thì đổi một phần quà
-rồi đi vòng mới.
+rồi đi vòng mới. Phiếu khai từ hai món quà trở lên thì khách tự chọn MỘT món; khai một món thì quà tự vào ví.
 Dấu KHÔNG lưu riêng: mỗi lần đều đếm lại từ hoá đơn thật của khách, nên sự kiện tới trễ, tới hai lần hay sai thứ tự đều ra cùng một
 số dấu. Chỉ phần thưởng là được ghi, mỗi khách mỗi chương trình mỗi vòng đúng một dòng."""
 
@@ -9,6 +9,7 @@ from vagabond import qua_qr_thuan as T
 
 DAU_KHOA = "HC:"  # khoá "đơn gốc" của phần thưởng hộ chiếu trong sổ Vagabond Qua QR
 MOC_TOI_DA = 30
+MON_TOI_DA = 6  # số món quà để khách chọn trong một chương trình
 VONG_TOI_DA = 20  # số vòng cấp trong một lượt xét, còn nữa thì lượt sau cấp tiếp
 
 
@@ -34,10 +35,15 @@ def loi_khai(km):
 		return "Hộ chiếu bánh tính theo hồ sơ khách, chọn Đối tượng là Mọi khách."
 	if any(m.get("vai_tro") == "Dieu kien" for m in km.get("dong_mon") or []):
 		return "Hộ chiếu bánh không dùng món Điều kiện. Dấu tính theo tiền bánh khách đã trả."
+	ma = [m.get("item_code") for m in km.get("dong_mon") or []]
+	if len(ma) > MON_TOI_DA:
+		return "Hộ chiếu bánh để khách chọn tối đa %d món quà." % MON_TOI_DA
+	if len(set(ma)) < len(ma):
+		return "Món quà của Hộ chiếu bánh đang khai trùng. Mỗi món chỉ một dòng."
 	if not 1 <= int(T.so(km.get("hc_moc"))) <= MOC_TOI_DA:
-		return "Điền Đủ bao nhiêu dấu thì đổi quà, từ 1 tới %d." % MOC_TOI_DA
+		return "Điền Đủ bao nhiêu hành tinh thì đổi quà, từ 1 tới %d." % MOC_TOI_DA
 	if T.so(km.get("hc_moi_dau")) < 1000:
-		return "Điền Mỗi dấu ứng với bao nhiêu tiền."
+		return "Điền Một hành tinh ứng với bao nhiêu tiền hoá đơn."
 	if T.so(km.get("qr_ngan_sach")) <= 0:
 		return "Điền Ngân sách quà theo giá vốn. Đủ ngân sách thì hệ thống ngừng cấp."
 	if not 0 <= T.so(km.get("qr_doi_chung")) <= T.DOI_CHUNG_TOI_DA:
@@ -76,6 +82,11 @@ def con_duong(ngay, can, xong):
 	"""Vòng khách đang đi: (số dấu của vòng này, ngày từng dấu). xong là số phần quà đã nhận, mỗi phần tốn một vòng dấu."""
 	con = ngay[can * xong:][:can]
 	return len(con), con
+
+
+def tu_chon(mon):
+	"""Từ hai món quà thì khách tự chọn một."""
+	return len(mon or []) > 1
 
 
 def nen_cap(cu, chay):

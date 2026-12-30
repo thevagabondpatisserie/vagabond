@@ -4,7 +4,7 @@
 'use strict';
 var KM = { name: 'KM-MAU', ten: 'Hộ chiếu bánh', cach_thuc: 'Tang mon', pham_vi: 'Ca hoa don', doi_tuong: 'Moi khach', cach_ma: 'Ma dung mot lan', cong_don: 1, uu_tien: 10, bat: 1,
   hc_che_do: 'Mo phong', hc_moc: 10, hc_moi_dau: 100000, hc_tu_ngay: '2026-12-01', qr_ngan_sach: 2000000, qr_doi_chung: 10, vi_han_ngay: 30,
-  dong_mon: [{ vai_tro: 'Uu dai', item_code: 'TPM-90009', ten: 'Quà mẫu', so_luong: 1 }], dong_bac: [] };
+  dong_mon: [1, 2, 3].map(function (i) { return { vai_tro: 'Uu dai', item_code: 'TPM-9000' + i, ten_mon: 'Bánh mẫu ' + ['một', 'hai', 'ba'][i - 1], so_luong: 1 }; }), dong_bac: [] };
 var SO = { message: { cap: 0, nhan: 0, doi: 0, ngoai_le: 0, mo_phong: 48, von_mo_phong: 720000, giu_ngan_sach: 0, von_doi: 0, cac_le: [], so_sanh: null } };
 function kiem(t) {
   return t.evaluate(function () {
