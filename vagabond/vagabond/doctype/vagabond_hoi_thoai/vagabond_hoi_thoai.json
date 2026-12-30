@@ -75,6 +75,7 @@
   "cho_tra_loi",
   "so_chua_doc",
   "co_du_thao",
+  "cho_nhac",
   "goi_y",
   "goi_y_cho",
   "tl_trang_thai",
@@ -332,6 +333,13 @@
    "fieldtype": "Check",
    "label": "Trợ lý đã soạn",
    "read_only": 1
+  },
+  {
+   "fieldname": "cho_nhac",
+   "fieldtype": "Check",
+   "label": "Có câu nhắn lại chờ Sales",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "goi_y",

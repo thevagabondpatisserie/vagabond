@@ -332,7 +332,7 @@ def _tu_lieu(cau):
 	if T.nhay_cam(cau):
 		return ""
 	try:
-		r = tro_ly.tra_cuu(cau, kenh="Zalo")
+		r = tro_ly.tra_cuu(cau, kenh="Zalo", rieng=1)
 		if r["loai"] == "so_tay" and not ZT.nen_chuyen(r["tra_loi"]):
 			return ZT.thanh_chu(r["tra_loi"], lien_ket_app.goc_app()).replace("<", " ").replace(">", " ")
 	except Exception:

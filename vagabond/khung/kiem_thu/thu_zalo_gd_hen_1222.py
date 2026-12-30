@@ -341,6 +341,7 @@ def _():
 	def tra(kq):
 		def ham(cau, **k):
 			hoi.append(cau)
+			la("Zalo riêng: không ghi nội dung vào nhật ký dùng chung", k.get("rieng"), 1)
 			if isinstance(kq, Exception):
 				raise kq
 			return kq

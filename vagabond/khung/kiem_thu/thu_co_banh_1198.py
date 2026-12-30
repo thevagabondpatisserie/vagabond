@@ -5,6 +5,7 @@ Các dạng ghi chú dưới đây dựng theo đúng cách web và Sales đang 
 Vẽ cờ, xếp trang A4, bấm trên màn: hanh_vi/co_banh_1198.js. Chạy trên ERPNext thật: kiem_that/thu_co_banh_1198.
 """
 import json
+import re
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -144,8 +145,109 @@ def _():
 
 	with patch.object(so_don, "_kiem_quyen", cam):
 		nem("lay chặn người ngoài", lambda: h.lay('["V1"]'))
+		nem("chon_banh chặn người ngoài", h.chon_banh)
 		nem("tao_nhanh chặn người ngoài", lambda: h.tao_nhanh("A"))
 		nem("nho_mau chặn người ngoài", lambda: h.nho_mau("Epi", "do"))
+
+
+@ca("v1214 dòng web Sales đã sửa tay và các dòng việc cần làm: cờ chỉ có lời chúc")
+def _():
+	r = lambda ghi: [(c["ten"], c["chu"], c["so"]) for c in t.tach(ghi, [EPI])]  # noqa: E731
+	for ghi in ("19h30 / Epi Ø12cm | lời chúc: Mừng Mẫu", "19h30\nEpi Ø12cm | lời chúc: Mừng Mẫu", "BÁNH TẶNG - KHÔNG KÈM HOÁ ĐƠN 1. Epi Ø12cm | lời chúc: Mừng Mẫu",
+			"LÀM HOÀN TIỀN\nlời chúc: Mừng Mẫu | thiệp bûche: Chúc bạn vui"):
+		la(ghi, r(ghi), [("Epi", "Mừng Mẫu", 1)])
+	for ghi in ("BÁNH TẶNG - KHÔNG KÈM HOÁ ĐƠN / ko cờ\n1. Epi Ø12cm", "BÁNH TẶNG - KHÔNG KÈM HOÁ ĐƠN\nko cờ\n1. Epi Ø12cm"):
+		la(ghi, r(ghi), [])
+	la("bánh có cờ vẫn giữ dù có dòng ko cờ", r("ko cờ\n1. Epi Ø12cm | lời chúc: Mừng Mẫu"), [("Epi", "Mừng Mẫu", 1)])
+	viec = ("mcc 000000", "Giveaway tháng 12", "give away", "COD 100k", "không thu tiền", "Bánh của chị Mẫu", "Bánh Obon gửi tặng", "In thiệp giúp khách", "Nón cho bé", "- Ghi chú thêm: gọi trước")
+	la("dòng việc", [t.bo_viec(x + "\nMừng Mẫu") for x in viec], ["Mừng Mẫu"] * len(viec))
+	la("lời chúc thật không bị bỏ", [t.bo_viec(x) for x in ("Mừng bé", "Cô dâu chú rể", "Code là đam mê", "Bánh cho mẹ")], ["Mừng bé", "Cô dâu chú rể", "Code là đam mê", "Bánh cho mẹ"])
+
+
+@ca("v1214 khách xin cờ to trong ngoặc: ra cỡ cờ, chữ trong ngoặc không lên cờ; giờ ghi bằng chữ đến")
+def _():
+	r = lambda ghi: [(c["chu"], c["r"], c["xin"]) for c in t.tach(ghi, [EPI])][0]  # noqa: E731
+	la("xin cỡ", [r(x) for x in ("Mừng bé (cờ to)", "Mừng bé (cho cờ 18cm)", "Mừng bé (cờ nhỏ)", "Mừng bé (cờ to màu xanh dương)", "Mừng bé (Tôm)", "Mừng bé")],
+		[("Mừng bé", 180, ""), ("Mừng bé", 180, ""), ("Mừng bé", 98, ""), ("Mừng bé", 180, "xanh_duong"), ("Mừng bé (Tôm)", 0, ""), ("Mừng bé", 0, "")])
+	la("dòng web", [(c["chu"], c["r"]) for c in t.tach("1. Epi Ø12cm | lời chúc: Mừng bé (cờ to)", [EPI])], [("Mừng bé", 180)])
+	la("giờ", r("15h đến 16h\nMừng bé")[0], "Mừng bé")
+	js = (Path(__file__).resolve().parents[2] / "public" / "js" / "bep" / "63-don-dat-truoc.js").read_text(encoding="utf-8")
+	la("cỡ cờ hai bên trùng nhau", tuple(int(x) for x in re.findall(r"r: (\d+)", js[js.index("var CO_CO = ["):].split("\n")[0])), t.CO_CO)
+
+
+@ca("v1214 bánh cho Tạo cờ nhanh: gom các cỡ một dòng, bánh đặt nhiều đứng trước, màu theo quy luật hoặc đã nhớ, bỏ bánh không cắm cờ")
+def _():
+	mon = [Doi(name=n, item_name=x, image=a) for n, x, a in (("B1", "Bánh Ổ Epi, size 12cm", ""), ("B2", "Bánh Ổ Epi, size 16cm", "/a.png"), ("B3", "Bánh Ổ OBON, size 12cm", ""),
+		("B4", "Classic Panettone 680gr", ""), ("B5", "", ""))]
+	ds = t.gom_banh(mon, {"B1": 2, "B2": 1, "B3": 9}, {"obon": "tim"})
+	la("gom", [(x["ten"], x["anh"], x["mau"], x["tu"]) for x in ds], [("Obon", "", "tim", "nho"), ("Epi", "/a.png", "vang", "quy_luat")])
+	la("không có gì", t.gom_banh(None, None), [])
+
+
+@ca("v1214 dấu đã in cờ: đổi giờ, đổi màu thì vẫn là đã in; đổi lời chúc, thêm bánh có cờ thì phải in lại")
+def _():
+	d = lambda ghi, *b: t.dau_in(t.tach(ghi, list(b)))  # noqa: E731
+	goc = d("18h\nMừng bé", EPI)
+	la("đổi giờ nhận, COD", [d("9h - 11h\nMừng bé", EPI), d("COD\nMừng  bé", EPI)], [goc, goc])
+	la("đổi chữ, đổi bánh, đổi cỡ đều khác", len({goc, d("Mừng mẹ", EPI), d("Mừng bé", CHERRY), d("Mừng bé", dict(EPI, ten="Bánh Ổ Epi, size 16cm"))}), 4)
+	w = lambda sl: t.dau_in(t.tach("1. Epi Ø12cm%s | lời chúc: Mừng Mẫu" % sl, [EPI]))  # noqa: E731
+	la("thêm số cờ thì phải in lại", (w("") == w(" x1"), w(" x1") == w(" x2")), (True, False))
+	la("không cần cờ", [d("18h", EPI), d("", EPI), d("Quà tặng", PANE), t.dau_in(None)], [""] * 4)
+	la("trạng thái", [t.tinh_trang_in(*x) for x in (("a", None, None), ("", None, None), ("a", "2026", "a"), ("a", "2026", "b"), ("a", "2026", None), ("", "2026", "a"))],
+		["chua", "", "roi", "doi", "doi", "roi"])
+
+
+@ca("v1214 cửa ghi đã in cờ: kiểm quyền trước, giữ dấu của lúc đọc đơn, bỏ dấu được, không đổi mốc sửa vận đơn; màn Đơn hàng đọc lại đúng")
+def _():
+	from vagabond import don_ve_erp, so_don
+
+	vd = {n: Doi(name=n, ma_don=n, ghi_chu_in=g, pancake_id="", co_in_luc=None, co_in_boi=None, co_in_dau=None) for n, g in (("V1", "Mừng bé"), ("V2", "Mừng mẹ"), ("V3", "18h"))}
+	ghi, quyen = [], []
+
+	def doc(dt, filters=None, pluck=None, **k):
+		if dt == "Van Don":
+			ds = [vd[n] for n in vd if n in filters["name"][1]]
+			return [x.name for x in ds] if pluck else ds
+		if dt == "Van Don Mon":
+			return [Doi(parent=n, ma_hang="BAWC1", ten="Bánh Ổ Epi, size 12cm", so_luong=1) for n in vd]
+		return [Doi(name="sales@vi-du.test", full_name="Người Bán Giả")] if dt == "User" else []
+
+	def dat(dt, ten, o, **k):
+		ghi.append((dt, ten, k))
+		vd[ten].update(o)
+
+	def dong(n, **k):
+		return dict({"nhom": "gan", "nguon": "pancake", "vdo": {"name": n}, "mon": []}, **k)
+
+	with patch.object(so_don, "_kiem_quyen", lambda: quyen.append(1)), patch.object(frappe, "get_all", doc), patch.object(frappe, "session", SimpleNamespace(user="sales@vi-du.test")), \
+			patch.object(don_ve_erp, "mon_bep_lam", lambda ds: {m: Doi(item_name=m, image="") for m in ds}), patch.object(frappe, "db", SimpleNamespace(set_value=dat)), \
+			patch.object(frappe.utils, "now_datetime", lambda: "2026-12-30 08:05:00", create=True), patch.object(frappe.utils, "cint", lambda x: int(x or 0), create=True):
+		def xem(*ds):
+			h.gan(list(ds))
+			return [r.get("co_in") for r in ds]
+
+		cu = h._doc(["V2"])[0][1]
+		la("lúc đầu", xem(dong("V1"), dong("V2"), dong("V3"), dong("V1", nhom="huy"), dong("V1", nguon="si"), dong("V1", nhom="xong")), ["chua", "chua", None, None, None, None])
+		la("đơn chưa có vận đơn", xem(dong("", vdo=None, loi_chuc="Mừng bé", mon=[{"ma": "BAWC1", "ten": "Bánh Ổ Epi", "sl": 1}, {"ma": "N", "ten": "Nến", "sl": 1, "kem": 1}]),
+			dong("", vdo=None, loi_chuc="")), ["chua", None])
+		vd["V2"].ghi_chu_in = "Mừng bà"  # đơn đổi chữ giữa lúc đọc và lúc bấm in
+		la("ghi hai đơn thật, bỏ mã lạ", h.da_in(json.dumps([{"vd": "V1"}, {"vd": "V2", "dau": t.dau_in(cu)}, {"vd": "LA"}])), {"so": 2})
+		la("không đổi mốc sửa", ghi, [("Van Don", n, {"update_modified": False}) for n in ("V1", "V2")])
+		r1 = dong("V1")
+		la("đổi chữ giữa chừng thì phải in lại; bánh đã giao thì thôi", xem(r1, dong("V2"), dong("V2", nhom="xong"), dong("V1", nhom="xong")), ["roi", "doi", None, "roi"])
+		la("ai in, lúc nào", (r1["co_in_luc"], r1["co_in_ten"]), ("2026-12-30 08:05", "Người Bán Giả"))
+		h.da_in([{"vd": "V1"}], bo="1")
+		la("bỏ dấu", (xem(dong("V1")), vd["V1"].co_in_luc, vd["V1"].co_in_dau), (["chua"], None, None))
+		nem("không đơn nào", lambda: h.da_in("[]"))
+		nem("quá nhiều", lambda: h.da_in([{"vd": str(i)} for i in range(h.DANH_DAU_TOI_DA + 1)]))
+		la("lần nào cũng kiểm quyền", len(quyen), 4)
+		la("không có đơn", h.gan([]), None)
+
+	def cam():
+		raise frappe.PermissionError("cấm")
+
+	with patch.object(so_don, "_kiem_quyen", cam):
+		nem("da_in chặn người ngoài", lambda: h.da_in('[{"vd": "V1"}]'))
 
 
 @ca("v1198 nạp cả màn: bấm In cờ, sửa chữ, đổi màu, trang A4 đủ cờ không đè nhau (hanh_vi/co_banh_1198.js)")

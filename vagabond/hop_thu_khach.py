@@ -233,7 +233,12 @@ def ghi_tin(tin, nguon="Meta"):
 	except frappe.DuplicateEntryError:
 		return ""
 	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt",
-		"xung_ho"], as_dict=True) or {}
+		"xung_ho", "cho_nhac", "hua_nhan_lai", "hen_luc"], as_dict=True) or {}
+	if cint(h.get("cho_nhac")):
+		# v1219: khách hay tiệm vừa nhắn thêm thì câu nhắn lại đang chờ hết hợp.
+		from vagabond import nhac_khach
+
+		nhac_khach.bo_nhap(ht)
 	moi_nhat = not h.get("tin_cuoi_luc") or get_datetime(h["tin_cuoi_luc"]) <= luc
 	cap = {}
 	if moi_nhat:
@@ -265,6 +270,10 @@ def ghi_tin(tin, nguon="Meta"):
 				cap["sdt"] = so
 	elif moi_nhat:
 		cap["cho_tra_loi"] = 0
+		if cint(h.get("hua_nhan_lai")):
+			from vagabond import nhac_khach
+
+			nhac_khach.sales_da_nhan(ht, h)
 	if tin.get("quang_cao"):
 		cap["nguon_qc"] = tin["quang_cao"]
 	if tin.get("ten") and moi:
@@ -832,14 +841,24 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	if ht_cap:
 		frappe.db.set_value(DT_HT, ht, chat_rieng.cap_tin_cuoi(ht_cap, chu_rieng), update_modified=True)
 	_tinh_du_thao(ht)
+	if not du_thao and cint(h.get("cho_nhac")):
+		# v1219: Sales tự nhắn tin khác thì câu nhắn lại đang chờ bỏ luôn, khách không nhận hai câu.
+		from vagabond import nhac_khach
+
+		nhac_khach.bo_nhap(ht)
+	if nguoi and cint(h.get("hua_nhan_lai")):
+		from vagabond import nhac_khach
+
+		nhac_khach.sales_da_nhan(ht, h)
 	frappe.db.commit()
 	bao_man(ht)
 	return {"ok": 1, "tin": d.name, "loi": ""}
 
 
 def _tinh_du_thao(ht):
-	co = 1 if frappe.db.exists(DT_TIN, {"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}) else 0
-	frappe.db.set_value(DT_HT, ht, "co_du_thao", co, update_modified=False)
+	"""MỘT nơi tính hội thoại còn câu soạn chờ Sales không, và có phải câu nhắn lại khách (v1219)."""
+	cho = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}, pluck="nhac_lai", limit_page_length=0)
+	frappe.db.set_value(DT_HT, ht, {"co_du_thao": 1 if cho else 0, "cho_nhac": 1 if any(cho) else 0}, update_modified=False)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -852,6 +871,10 @@ def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None, goi_y=None):
 	_kiem(ht)
 	du_thao = str(du_thao or "") or None
 	chat_rieng.kiem_tin(du_thao)
+	if du_thao:
+		from vagabond import nhac_khach
+
+		nhac_khach.truoc_khi_gui(ht, du_thao)
 	ban_goi_y = ""
 	if cint(goi_y) and not du_thao:
 		from vagabond import tro_ly_tu_lieu_thuan as TLT
@@ -979,7 +1002,7 @@ def _ds_dong(r, bay_gio_giay):
 
 COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach", "sdt", "sales", "giai_doan",
 	"hua_nhan_lai", "hen_luc", "tin_cuoi", "tin_cuoi_luc", "tin_cuoi_chieu", "han_nhan", "cho_tra_loi",
-	"so_chua_doc", "co_du_thao", "loai_chat", "ma_khach_kenh", "chu_rieng", "tin_cuoi_kin")
+	"so_chua_doc", "co_du_thao", "cho_nhac", "loai_chat", "ma_khach_kenh", "chu_rieng", "tin_cuoi_kin")
 
 
 def _dem_khach(where, ts, gop):
@@ -1141,7 +1164,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
 	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
-		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia"], order_by="luc desc",
+		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia", "nhac_lai"], order_by="luc desc",
 		limit_page_length=3)
 	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ["in", cac_ht], "chieu": "Nội bộ"},
 		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
@@ -1418,7 +1441,7 @@ def giai_doan(kenh="", so_ngay=7):
 	can = frappe.db.sql(
 		"""select %s from `tab%s` h where %s and (
 			(h.hua_nhan_lai = 1 and (h.hen_luc is null or h.hen_luc <= %%s))
-			or (h.giai_doan = 'Thanh toán' and h.tin_cuoi_luc <= %%s)
+			or (h.giai_doan = 'Thanh toán' and h.tin_cuoi_luc <= %%s) or h.cho_nhac = 1
 			or (%s))
 		order by (%s) desc, h.hen_luc asc, h.tin_cuoi_luc desc limit 100"""
 		% (", ".join("h." + x for x in COT_DS), DT_HT, w2, t.DK_CHUA_DOC, t.DK_CHUA_DOC),
@@ -1594,11 +1617,15 @@ def cai_dat():
 	ma_che_do = dict((v, k) for k, v in t.TEN_CHE_DO.items()).get(c.get("che_do") or "", t.CHE_DO_MAC_DINH)
 	from vagabond import tin_tu_dong
 
+	from vagabond import nhac_khach
+
 	tin_td, link_dg = tin_tu_dong.cho_man_cai_dat(c)
 	return {
 		"bat": cint(c.get("bat")),
 		# v757: mục Tin tự động gửi khách (câu hẹn ngoài giờ nằm trong đây).
 		"tin_tu_dong": tin_td, "link_danh_gia": link_dg,
+		# v1219: mục Nhắn lại khách hỏi dở (máy soạn, Sales bấm gửi).
+		"nhan_lai": nhac_khach.cho_man_cai_dat(c),
 		# v761: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
 		"form_khach": _form_cai_dat(c),
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
@@ -1865,6 +1892,10 @@ def luu_cai_dat(du_lieu=None):
 		from vagabond import tin_tu_dong
 
 		tin_tu_dong.luu_tu_man(c, d.get("tin_tu_dong"), d.get("link_danh_gia"))
+	if d.get("nhan_lai") is not None:
+		from vagabond import nhac_khach
+
+		nhac_khach.luu_tu_man(c, d["nhan_lai"])
 	if d.get("form_khach") is not None:
 		from vagabond import form_khach
 

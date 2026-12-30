@@ -187,7 +187,7 @@ _BO_QUA = {
 	"52-doi-soat-vendor.js": {"Trạng thái": _IT},
 	"58-crm.js": {"Mọi mẫu": _IT, "Tất cả crmDyLoc": _IT, "Tất cả crmHqTt": _IT},
 	"56-doi-soat-ck.js": {"Mọi bill": _IT},
-	"63-don-dat-truoc.js": {"Mọi cách nhận": _IT, "Mọi lúc lên đơn": "khoảng ngày"},
+	"63-don-dat-truoc.js": {"Mọi cách nhận": _IT, "Mọi đơn": _IT, "Mọi lúc lên đơn": "khoảng ngày"},
 	"64-banh-si.js": {"Mọi người": _IT},
 	"67-hoa-hong-gioi-thieu.js": {"Phạm vi": _IT},
 	"70-gom-mua.js": {"Trạng thái": _TAM, "Nguồn": _IT},

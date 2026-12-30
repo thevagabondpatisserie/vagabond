@@ -16,6 +16,8 @@ function app(vai) {
     { vd: 'VD-A2', ma: 'A2', khach: 'Khách A2', ngay: '2026-11-20', gio: '9h - 11h', ghi: '18h', co: [co('Obon', '', 'do', 'chua')] },
     { vd: 'VD-A1', ma: 'A1', khach: 'Khách A1', ngay: '2026-11-20', gio: '15h - 17h', ghi: 'Mừng bé <b>', co: [co('Epi', 'Happy Birthday <b>Bé</b> ❤️', 'vang'), co('Obon', 'Mừng thọ', 'do', 'chua')] }] };
   a.g.location.origin = 'https://app.vi-du.test';
+  a.g.anhNhoTai = async () => {}; a.g.anhNhoThe = u => '<img src="' + u + '">';
+  const nho = {}; a.g.localStorage = { getItem: k => (k in nho ? nho[k] : null), setItem: (k, v) => { nho[k] = String(v); }, removeItem: k => { delete nho[k]; } };
   a.in = [];
   a.g.open = () => ({ document: { open() {}, close() {}, write(x) { a.in.push(x); } } });
   a.q = s => a.tl.querySelector(s);
@@ -67,6 +69,7 @@ function app(vai) {
   assert(/MỪNG THỌ/.test(t) && /mừng tân gia/.test(t), 'viết hoa hết là mặc định, giữ nguyên chữ thì giữ');
   assert(t.indexOf('<b>') < 0 && t.indexOf('<B>') < 0, 'chữ của khách không thành thẻ HTML');
   assert(t.indexOf('🖤') > 0 && t.indexOf('❤') < 0, 'tim đen trên cờ vàng chữ đen');
+  assert(/<text font-size="[\d.]+" fill="#1c1a17" stroke="#1c1a17" stroke-width="0\.\d+"/.test(t), 'nét chữ dày thêm, cùng màu chữ');
   assert(/A1 · 15h - 17h · Epi 12cm/.test(t), 'chân cờ ghi của đơn nào');
 
   /* Trình duyệt chặn cửa sổ thì phải nói. */
@@ -76,8 +79,8 @@ function app(vai) {
   /* Bản đo: cờ nằm trọn trong A4, hai lá liền nhau không chồng lên nhau, chữ không tràn thân cờ. */
   const g = a.g;
   g.CO_CO.forEach(c => {
-    const k = g.coKhuon(c.r), x = g.coXep(c.r), so = 400, tren = [], duoi = [];
-    assert(x.moi >= 5, c.k + ' xếp được ' + x.moi + ' lá');
+    const k = g.coKhuon(c.r), so = 400, tren = [], duoi = [];
+    assert(g.coXep(Array(4).fill(c.r)).trang.length === 1, c.k + ' một trang không đủ 4 lá');
     for (let i = 0; i < so; i++) {
       const X = -c.r / 2 + (i + 0.5) * c.r / so, ax = Math.abs(X);
       let t1 = Infinity, d1 = -Infinity;
@@ -90,16 +93,25 @@ function app(vai) {
       }
       if (t1 < Infinity) { tren.push(t1); duoi.push(d1); assert(d1 - t1 < k.nhip - 0.5, c.k + ' chồng nhau ở x=' + X); }
     }
-    const cuoi = x.cho(x.moi - 1), dau = x.cho(0);
-    assert(dau[0] - c.r / 2 >= 5.9 && cuoi[0] + c.r / 2 <= x.R - 5.9 && dau[1] - k.ro >= 5.9 && cuoi[1] - k.ro + k.cao <= x.C - 5.9, c.k + ' ra ngoài lề giấy');
     ['A', 'Happy Birthday', 'Chúc mừng sinh nhật bé Bắp 5 tuổi', 'Rất dài '.repeat(30).trim(), 'dòng một\ndòng hai\ndòng ba'].forEach(s => {
       const v = g.coVua(g.coChu({ chu: s }, false), k, g.coDoRong), n = v.ds.length;
       assert(n * 0.95 * v.c <= (k.ro - k.ri) * 0.85, 'cao quá thân cờ');
       v.ds.forEach((d, i) => { const r = (k.ro + k.ri) / 2 + ((n - 1) / 2 - i) * 0.95 * v.c - 0.33 * v.c; assert(g.coDoRong(d) * v.c <= 2 * k.a * r - 0.069 * c.r + 0.01, 'dòng tràn: ' + d); });
     });
   });
-  const moi = g.coXep(130).moi;
-  assert.equal(g.coTrang(Array.from({ length: moi + 1 }, () => ({ c: { chu: 'A', mau: 'do', ten: 'E' }, d: { ma: 'M', gio: '' } })), 130).split('<svg class="t"').length - 1, 2, 'đầy trang thì sang trang');
+  /* Xếp trang: mọi cách trộn cỡ đều đủ lá, trong lề, không lá nào đè lá nào (đo bằng các điểm trên viền hai lá). */
+  const vien = r => { const k = g.coKhuon(r), p = []; for (let j = 0; j <= 60; j++) [[k.ro, 0, k.a], [k.ri, 0, k.a], [k.ro - k.s, k.a, k.a + k.t], [k.ri - k.s, k.a, k.a + k.t]].forEach(v => { const th = v[1] + (v[2] - v[1]) * j / 60; [-1, 1].forEach(d => p.push([d * v[0] * Math.sin(th), -v[0] * Math.cos(th)])); }); return p; };
+  const trong = (r, x, y) => { const k = g.coKhuon(r), R = Math.hypot(x, y), th = Math.abs(Math.atan2(x, -y)); return th <= k.a ? R > k.ri + 0.01 && R < k.ro - 0.01 : th <= k.a + k.t && R > k.ri - k.s + 0.01 && R < k.ro - k.s - 0.01; };
+  [Array(9).fill(152), Array(30).fill(98), [200, 98, 152, 98, 180, 130, 152, 98, 98, 98, 200], [98, 200], [180, 180, 180, 98], [130, 98, 98, 98, 130, 98]].forEach(rs => {
+    const x = g.coXep(rs), co = [].concat(...x.trang);
+    assert.deepEqual(thuong(co.map(p => p.i)).sort((m, n) => m - n), rs.map((_, i) => i), 'đủ lá, không trùng');
+    x.trang.forEach(tr => tr.forEach(p => {
+      const v = vien(rs[p.i]);
+      v.forEach(q => assert(p.x + q[0] >= 5.9 && p.x + q[0] <= x.R - 5.9 && p.y + q[1] >= 5.9 && p.y + q[1] <= x.C - 5.9, 'ra ngoài lề: ' + rs));
+      tr.forEach(o => { if (o !== p) v.forEach(q => assert(!trong(rs[o.i], p.x + q[0] - o.x, p.y + q[1] - o.y), 'hai lá đè nhau: ' + rs)); });
+    }));
+  });
+  assert(g.coXep(Array(5).fill(152)).trang.length === 1 && g.coXep(Array(5).fill(130)).trang.length === 1);
   assert.deepEqual(thuong(g.coChia('HAPPY BIRTHDAY MY SWEETHEART', 2, x => x.length)), ['HAPPY BIRTHDAY', 'MY SWEETHEART']);
   assert.deepEqual(thuong(g.coChia('CHÚC MỪNG NGÀY CƯỚI BỐ MẸ, CẢ NHÀ YÊU BỐ MẸ NHIỀU', 2, x => x.length)), ['CHÚC MỪNG NGÀY CƯỚI BỐ MẸ,', 'CẢ NHÀ YÊU BỐ MẸ NHIỀU'], 'không cắt đôi từ ghép');
   assert.deepEqual(thuong(g.coChu({ chu: ' Mẹ  yêu \n\n 25/12 ' }, false)), ['MẸ YÊU', '25/12']);
@@ -122,7 +134,9 @@ assert(/13 đơn chưa lên cờ/.test(bao()) && !/A3|T\d/.test(bao()), 'chỉ m
   /* Không đơn nào có ghi chú thì không có nút. */
   a = app(); a.ds.forEach(r => { r.loi_chuc = ''; }); await a.mo(); assert(!a.q('[data-sddinco]'));
   /* Tạo cờ nhanh: không cần đơn nào, gõ xong ra cờ; bấm tiếp trong màn In cờ thì nối thêm, giữ cờ cũ. */
-  const nhanh = async chu => { await a.bam(a.q('[data-conhanh]')); const o = a.tl.getElementById('coNhanhChu'); o.value = chu; await a.bam(a.tl.getElementById('coNhanhOk')); };
+  const nhanh = async chu => { await a.bam(a.q('[data-conhanh]')); await a.bam(a.tl.querySelectorAll('[data-cntab]').filter(x => x.getAttribute('data-cntab') === 'dan').pop()); const o = a.tl.getElementById('coNhanhChu'); o.value = chu; await a.bam(a.tl.getElementById('coNhanhOk')); };
+  const BANH = [['Very Cherry', 'do'], ['Epi', 'vang'], ['Obon', 'tim'], ['Bánh Bốn', 'do'], ['Bánh Năm', 'do'], ['Bánh Sáu', 'do'], ['Đậu Đỏ', 'tim']].map(x => ({ ten: x[0], khoa: x[0].toLowerCase(), anh: '', mau: x[1], tu: 'quy_luat' }));
+  a.dap['co_banh.chon_banh'] = { banh: BANH, mau: MAU };
   a.dap['co_banh.tao_nhanh'] = { mau: MAU, bo: 1, co: [co('Very Cherry', 'Mừng Mẫu', 'do'), Object.assign(co('', 'Mừng bé', 'do', 'chua'), { co: '', khoa: '' })] };
   await nhanh(''); assert.equal(a.goi.filter(x => x[0] === 'co_banh.tao_nhanh').length, 0, 'trống thì không gọi máy chủ');
   a.tl.querySelectorAll('.sh').forEach(x => x.remove());
@@ -130,5 +144,84 @@ assert(/13 đơn chưa lên cờ/.test(bao()) && !/A3|T\d/.test(bao()), 'chỉ m
   assert.equal(a.dinh(), 'scrInCo'); assert.equal(a.q('#coIn').textContent, 'In 2 cờ · 1 trang A4'); assert(/bỏ 1 dòng/.test(a.toast.pop()));
   await nhanh('thêm'); assert.equal(a.q('#coIn').textContent, 'In 4 cờ · 1 trang A4'); assert.equal(a.dinh(), 'scrInCo');
   await a.bam(a.q('#coIn')); assert.equal((a.in[0].match(/MỪNG MẪU/g) || []).length, 2);
+
+  /* v1214: Tạo cờ nhanh bằng nút: chọn bánh ra màu, đổi màu, số cờ, câu mẫu; ô đang gõ không bị thay; không gọi máy chủ để tạo cờ. */
+  a = app(); a.dap['co_banh.chon_banh'] = { banh: BANH, mau: MAU }; await a.mo(); await a.bam(a.q('[data-conhanh]'));
+  const cn = k => a.q('[data-cn="' + k + '"]'), go1 = async (id, chu) => { const e = a.q('#' + id); e.value = chu; e.dispatchEvent({ type: 'input', target: e, bubbles: true }); await nghi(); }, mauCn = k => a.tl.querySelectorAll('[data-cnmau]').filter(x => x.getAttribute('data-k') === k)[0];
+  assert(!/Đậu Đỏ/.test(cn('luoi').textContent), 'chưa tìm thì chỉ hiện sáu bánh hay đặt');
+  assert.equal(a.q('[data-cnxong]').textContent, 'Xem và in');
+  await a.bam(a.q('[data-cnxong]')); assert.notEqual(a.dinh(), 'scrInCo', 'chưa có chữ thì chưa in được');
+  const oChu = a.q('#cnChu');
+  await go1('cnChu', 'Anna'); await a.bam(a.q('[data-cncau="0"]')); assert.equal(a.q('#cnChu').value, 'Happy Birthday Anna');
+  await a.bam(a.q('[data-cncau="1"]')); assert.equal(a.q('#cnChu').value, 'Chúc mừng sinh nhật Anna', 'đổi câu mẫu vẫn giữ tên');
+  await go1('cnTim', 'dau do'); assert(/Đậu Đỏ/.test(cn('luoi').textContent) && !/Epi/.test(cn('luoi').textContent));
+  await a.bam(a.q('[data-cnbanh="đậu đỏ"]')); assert.equal(mauCn('tim').getAttribute('aria-pressed'), 'true');
+  assert(cn('hinh').innerHTML.indexOf('#7d1db5') > 0 && /NHẬT ANNA|ANNA/.test(cn('hinh').textContent), 'lá cờ xem trước đúng màu, đúng chữ');
+  assert(a.q('#cnChu') === oChu, 'ô đang gõ không bị thay');
+  await a.bam(mauCn('vang')); await a.bam(a.q('[data-cnso="1"]')); await a.bam(a.tl.querySelectorAll('[data-cnhoa]').filter(x => x.getAttribute('data-k') === '1')[0]);
+  assert(/Xem và in 2 cờ/.test(cn('cuoi').textContent));
+  const coCn = k => a.tl.querySelectorAll('[data-cnco]').filter(x => x.getAttribute('data-k') === k)[0];
+  assert.equal(coCn('chuan').getAttribute('aria-pressed'), 'true'); await a.bam(coCn('rat_to')); assert.equal(coCn('rat_to').getAttribute('aria-pressed'), 'true');
+  await a.bam(a.q('[data-cnthem]')); assert.equal(coCn('chuan').getAttribute('aria-pressed'), 'true', 'lá sau về cỡ chung'); assert.equal(a.q('#cnChu').value, ''); assert(/Anna x2/.test(cn('daco').textContent));
+  await go1('cnChu', 'Bỏ đi'); await a.bam(a.q('[data-cnthem]')); await a.bam(a.q('[data-cnbo="1"]'));
+  await go1('cnChu', 'Mừng thọ'); await a.bam(a.q('[data-cnxong]'));
+  assert.equal(a.dinh(), 'scrInCo'); assert.equal(a.q('#coIn').textContent, 'In 3 cờ · 1 trang A4'); assert.equal(a.goi.filter(x => x[0] === 'co_banh.tao_nhanh').length, 0);
+  /* Cỡ từng lá: hiện số cm, đổi cỡ chung không đụng lá đã chọn cỡ riêng, chọn trùng cỡ chung thì lại đi theo. */
+  const cm = () => thuong(a.tl.querySelectorAll('[data-cocm]').map(x => x.textContent)), nutCo = (t, k) => a.tl.querySelectorAll('[' + t + ']').filter(x => x.getAttribute('data-k') === k)[0];
+  assert.deepEqual(cm(), ['Cờ 20 cm, cỡ riêng', 'Cờ 15 cm']);
+  await a.bam(nutCo('data-coco', 'vua')); assert.deepEqual(cm(), ['Cờ 20 cm, cỡ riêng', 'Cờ 13 cm']);
+  await a.bam(a.q('[data-como="0_0"]')); await a.bam(nutCo('data-cocola="0_0"', 'vua')); assert.deepEqual(cm(), ['Cờ 13 cm', 'Cờ 13 cm']);
+  await a.bam(nutCo('data-cocola="0_0"', 'to')); await a.bam(nutCo('data-coco', 'chuan')); assert.deepEqual(cm(), ['Cờ 18 cm, cỡ riêng', 'Cờ 15 cm']);
+  await a.bam(a.q('#coIn')); assert.equal((a.in[0].match(/Anna/g) || []).length, 2, 'giữ nguyên chữ thường'); assert(/MỪNG THỌ/.test(a.in[0]), 'cờ sau trở lại viết hoa');
+  { const k = [180, 180, 152].map(r => g.coKhuon(r).ro.toFixed(2)); assert(k.every(r => a.in[0].indexOf('A' + (+r) + ' ' + (+r)) > 0), 'trang in vẽ đúng cỡ từng lá'); }
+  assert.equal(a.goi.filter(x => x[0] === 'co_banh.da_in').length, 0, 'cờ không thuộc đơn nào thì không ghi');
+
+  /* v1214: chip Chưa in cờ, Đã in cờ; nút In cờ chỉ lấy phần còn thiếu; in xong thì ghi. */
+  const co4 = async () => {
+    const x = app(); x.dap['co_banh.da_in'] = { so: 1 };
+    x.ds[0].co_in = 'doi'; Object.assign(x.ds[1], { co_in: 'roi', co_in_luc: '2026-11-20 08:05', co_in_ten: 'Người Bán', co_dau: 'd2' }); x.ds[2].co_in = 'chua'; Object.assign(x.ds[4], { co_in: 'roi' });
+    await x.mo(); return x;
+  };
+  const thay = x => x.tl.querySelectorAll('[data-sddthe]').map(o => o.getAttribute('data-sddthe').split(':')[1]).sort();
+  a = await co4();
+  const chip = (x, k) => x.q('[data-sddco="' + k + '"]');
+  assert(/Chưa in cờ 2$/.test(chip(a, 'chua').textContent.trim()) && /Đã in cờ 2$/.test(chip(a, 'roi').textContent.trim()), chip(a, 'chua').textContent + chip(a, 'roi').textContent);
+  assert(/In cờ · 2 đơn/.test(a.q('[data-sddinco]').textContent), a.q('[data-sddinco]').textContent);
+  assert(/Đổi lời chúc, in lại cờ/.test(a.the('A1').textContent) && /Đã in cờ/.test(a.the('A2').textContent) && !a.the('A4').querySelector('[data-sddcotrang]'));
+  await a.bam(chip(a, 'chua')); assert.deepEqual(thay(a), ['A1', 'A3']); assert.equal(chip(a, 'chua').getAttribute('aria-pressed'), 'true');
+  assert(/Đã in cờ 2$/.test(chip(a, 'roi').textContent.trim()), 'đang lọc thì chip kia vẫn giữ số');
+  await a.bam(chip(a, 'roi')); assert.deepEqual(thay(a), ['A2', 'F1']); assert(/In lại cờ · 1 đơn/.test(a.q('[data-sddinco]').textContent));
+  await a.bam(chip(a, 'roi')); assert(thay(a).length > 4, 'bấm lại là bỏ lọc');
+  a.dap['co_banh.lay'].don[1].dau = 'd1';
+  await a.bam(a.q('[data-sddinco]'));
+  assert.deepEqual(JSON.parse(a.goi.filter(x => x[0] === 'co_banh.lay')[0][1].names), ['VD-A1'], 'đơn đã in không vào lượt in này');
+  const ghi = x => x.goi.filter(y => y[0] === 'co_banh.da_in').map(y => [JSON.parse(y[1].don), y[1].bo || 0]);
+  assert.equal(ghi(a).length, 0, 'mới xem thì chưa ghi');
+  await a.bam(a.q('#coIn'));
+  assert.deepEqual(thuong(ghi(a)), [[[{ vd: 'VD-A1', dau: 'd1' }], 0]], 'chỉ đơn có lá cờ được in, kèm dấu lúc đọc');
+  assert(/Đã ghi 1 đơn/.test(a.toast.pop()));
+  a.dap['co_banh.da_in'] = null; a.g.open = () => null; await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 1, 'cửa sổ in bị chặn thì không ghi');
+
+  /* In thiếu một lá thì đơn vẫn là chưa in; in nốt lá còn lại mới ghi. Bớt số lá hay xoá chữ cũng là thiếu (Codex #1236). */
+  for (const bot of [async x => { await x.bam(x.q('[data-cobot="0_1"]')); }, async x => { await x.bam(x.q('[data-como="0_1"]')); await x.go('0_1', ''); }]) {
+    a = await co4(); a.dap['co_banh.lay'].don[1].dau = 'd1'; await a.bam(a.q('[data-sddinco]')); await bot(a);
+    await a.bam(a.q('#coIn')); assert.equal(a.in.length, 1); assert.equal(ghi(a).length, 0, 'mới in một trong hai lá'); assert(/1 đơn chưa in đủ cờ/.test(a.toast.pop()));
+    if (a.q('[data-cochu="0_1"]')) await a.go('0_1', 'Mừng thọ'); else await a.bam(a.q('[data-cothem="0_1"]'));
+    await a.bam(a.q('[data-cobot="0_0"]')); await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 1, 'in nốt lá kia thì đủ');
+  }
+  a = await co4(); a.dap['co_banh.lay'].don[1].co[0].so = 2; await a.bam(a.q('[data-sddinco]')); await a.bam(a.q('[data-cobot="0_0"]')); await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 0, 'cần hai lá giống nhau, mới in một');
+  await a.bam(a.q('[data-cobot="0_1"]')); await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 1);
+
+  /* Đánh dấu tay trên đơn: hai chiều, gửi dấu của chữ đang thấy. */
+  a = await co4(); await a.bam(a.the('A2'));
+  assert(/In lúc 8h05 20\/11, Người Bán/.test(a.tl.querySelectorAll('[data-sddcoai]').pop().textContent), a.tl.querySelectorAll('[data-sddcoai]').pop().textContent);
+  await a.bam(a.tl.querySelectorAll('[data-sddcodau]').pop());
+  assert.deepEqual(thuong(ghi(a)), [[[{ vd: 'VD-A2', dau: 'd2' }], 1]]);
+  a = await co4(); await a.bam(a.the('A1')); await a.bam(a.tl.querySelectorAll('[data-sddcodau]').pop()); assert.equal(ghi(a)[0][1], 0);
+
+  /* Quá 60 đơn: đọc nối tiếp từng phần, không báo lỗi, không sót. */
+  a = app(); a.ds = Array.from({ length: 75 }, (_, i) => don('N' + i, 'gan', {}, { loi_chuc: 'Mừng', co_in: 'chua' })); await a.mo(); await a.bam(a.q('[data-sddinco]'));
+  const lan = a.goi.filter(x => x[0] === 'co_banh.lay').map(x => JSON.parse(x[1].names));
+  assert.deepEqual(lan.map(x => x.length), [60, 15]); assert.equal(new Set([].concat(...lan)).size, 75); assert.equal(a.dinh(), 'scrInCo');
   console.log('co_banh_1198: đạt');
 })().catch(e => { console.error(e); process.exitCode = 1; });
