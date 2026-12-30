@@ -321,6 +321,19 @@ def _ca_dung_it():
 	dung("không gửi ô thô về màn", "dung_it" not in nd._ra_man(d))
 
 
+@ca("nên đặt CỔNG CHẶN: hai mã theo hãng của cùng một món phải cộng lại mới so, mỗi mã trong mức mà cả đơn vượt thì vẫn nhắc (Codex PR 1304)")
+def _ca_cong_nhom():
+	k = lambda ten, nhom, **t: dict({"ma": ten, "ten": ten, "dvt": "Cái", "chua_biet": 0, "nen": 100, "muc": 150, "it_nhat": 0, "giai": "A.", "nhom": nhom}, **t)  # noqa: E731
+	ds = {"A": k("A", "C|K1"), "B": k("B", "C|K1", muc=160), "D": k("D", "D|K1"), "E": k("E", "C|K2"), "M": k("M", None, muc=0), "N": dict(k("N", "N|K1"), chua_biet=3)}
+	rut = lambda dat: [(d["ten"], d["dat"], d["muc"]) for d in nd.tim_vuot(dat, ds)]  # noqa: E731
+	la("cùng món, cùng kho: cộng lại, một dòng nhắc", rut({"A": 150, "B": 150}), [("A, B", 300.0, 160.0)])
+	la("cộng lại vẫn trong mức thì không nhắc", rut({"A": 80, "B": 80}), [])
+	la("khác món, khác kho thì so riêng", rut({"A": 150, "D": 150, "E": 150}), [])
+	la("một mã vượt thì giữ tên và câu của nó", [(d["ten"], d["giai"]) for d in nd.tim_vuot({"D": 151}, ds)], [("D", "A.")])
+	la("bao bì mùa không có nhóm; chưa đủ số liệu thì bỏ qua", rut({"M": 101, "N": 999, "X": 5}), [("M", 101.0, 0.0)])
+	dung("mã nhóm không gửi về màn", "nhom" not in nd._ra_man(ds["A"]))
+
+
 @ca("nên đặt: phần kế hoạch đang thiếu tính cả khi chưa đủ số liệu xuất (góp ý PR 1275)")
 def _ca_ke_hoach_thieu():
 	from vagabond import nen_dat_deu as nu

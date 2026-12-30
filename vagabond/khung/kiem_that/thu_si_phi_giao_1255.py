@@ -62,7 +62,7 @@ def _phieu_thu(cty, kh, so, tien, so_ct):
 def _cong_no():
 	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1255 A")
 	r, so, hoi = _dat(kh, ma, 3, 1, 45000, phi_giao=30000)
-	la("phí khác số quán thấy: chưa có đơn nào", (r, so, frappe.db.count("Sales Order", {"customer": kh.name})), ({"ok": 0, "ly_do": "phi_doi", "phi": 45000}, None, 0))
+	la("phí khác số quán thấy: chưa có đơn nào", ({k: r[k] for k in ("ok", "ly_do", "phi")}, so, frappe.db.count("Sales Order", {"customer": kh.name})), ({"ok": 0, "ly_do": "phi_doi", "phi": 45000}, None, 0))
 	r, so, hoi = _dat(kh, ma, 3, 1, 45000, phi_giao=45000)
 	if not so:
 		return

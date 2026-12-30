@@ -127,7 +127,7 @@ def _dat_duoi():
 	la("đơn", (kq["ok"], lap[0]["tong"], lap[0]["phi_giao"]), (1, 300000, {"trang_thai": "chinh_xac", "phi": 45000, "nguong": 3000000}))
 	bam = lap[0]["bam"]
 	kq, lap, _v = _dat(_raw(10, phi_giao=30000), BAO)
-	la("số cũ", (kq, lap), ({"ok": 0, "ly_do": "phi_doi", "phi": 45000}, []))
+	la("số cũ", (kq, lap), ({"ok": 0, "ly_do": "phi_doi", "phi": 45000, "nguong": 3000000}, []))
 	_k, lap, _v = _dat(_raw(10, phi_giao=None), {"ok": 0})
 	la("hãng hỏng vẫn nhận đơn", lap[0]["phi_giao"]["trang_thai"], "chua_ro")
 	la("số phí không đổi mã băm của đơn", lap[0]["bam"], bam)

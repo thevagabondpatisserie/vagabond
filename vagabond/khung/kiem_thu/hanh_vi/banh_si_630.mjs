@@ -513,6 +513,17 @@ await ca('v1255 phí giao: dưới 3 triệu cộng phí vào tạm tính và n�
   la('đủ đúng 3 triệu', [oPhi(), tam(), tim(ve(), co('data-si-dieu-khoan')).length, VET.filter(v => v[0] === PHI).length], [['mien_phi', 'Phí giaoMiễn phí'], '3.000.000 đ', 0, 1]);
 });
 
+await ca('v1255 mức miễn phí tăng lúc quán đang mở trang: báo phí rồi trang thôi hiện Miễn phí, bấm lại thì gửi đúng phí (Codex PR 1308)', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000, mon: [{ma: 'BANU00001', ten: 'Croissant bơ', gia: 35000, anh: '', dvt: 'Cái', nhom: 'Bánh mì'}]}));
+  goSl(100); await chayHen();
+  la('đang miễn phí', oPhi()[0], 'mien_phi');
+  TRA['vagabond.banh_si.dat'] = {ok: 0, ly_do: 'phi_doi', phi: 45000, nguong: 4000000};
+  await bamGui();
+  la('hiện phí theo mức mới', [oPhi(), tam()], [['co_phi', 'Phí giao45.000 đ'], '3.545.000 đ']);
+  await bamGui();
+  la('lần đầu trống, lần sau đúng phí', VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1].du_lieu.phi_giao), [null, 45000]);
+});
+
 await ca('v1255 gửi đơn kèm số phí đang thấy; máy chủ tính ra số khác thì chưa có đơn, trang hiện số mới, bấm lại cùng mã lần gửi', async () => {
   await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
   TRA[PHI] = {ok: 1, phi: 45000};

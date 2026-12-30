@@ -223,6 +223,8 @@ export async function guiDon() {
       ...(p.nguong === null ? {} : {phi_giao: p.tt === 'co_phi' ? p.phi : null}),
       dong: dongChon().map(d => ({ma: d.ma, sl: d.sl}))}});
     if (kq && kq.ly_do === 'phi_doi') {
+      /* Mức miễn phí có thể vừa đổi lúc quán đang mở trang: nhận cùng số phí, không thì trang vẫn hiện Miễn phí. */
+      if (SI.toi && kq.nguong != null) SI.toi.phi_nguong = kq.nguong;
       Object.assign(SI.phi, {khoa: khoaPhi(), so: kq.phi == null ? null : Number(kq.phi)});
       SI.loi = kq.phi == null ? t('bsi1255_phi_chua_ro', 'Phí giao hiện chưa báo được. Quý khách bấm Gửi đơn lần nữa, Sales sẽ báo phí sau.') : cauPhiDoi(kq.phi);
       return;

@@ -1397,7 +1397,7 @@ def dat(du_lieu, ma_lan_gui):
 	if not si_phi_giao.quan_da_thay(raw, don["phi_giao"]):
 		if "phi_giao" not in raw:
 			frappe.throw("Đơn này có phí giao. Quý khách vui lòng tải lại trang để xem phí trước khi gửi.")
-		return {"ok": 0, "ly_do": "phi_doi", "phi": don["phi_giao"]["phi"]}
+		return {"ok": 0, "ly_do": "phi_doi", "phi": don["phi_giao"]["phi"], "nguong": don["phi_giao"]["nguong"]}
 	don["bam"] = dau
 	if don.get("giao"):
 		# Chép cả phường, toạ độ của dòng trong sổ để xếp tuyến và gọi xe.

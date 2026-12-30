@@ -139,8 +139,10 @@ def tinh(cac_ma, kho_nhan=None, bo_qua_don=None, hom_nay=None):
 	ra = {}
 	for m in hoi:
 		i, cac = mon[m], []
+		# Mã theo hãng cùng đơn vị kho với mã chung thì tính chung một nhu cầu; "nhom" để nơi so lượng đặt cộng lại.
+		goc = chung[m] if chung.get(m) in mon and mon[chung[m]].stock_uom == i.stock_uom else m
 		for kho in kho_cua[m]:
-			g = bang[kho].get(chung.get(m) if chung.get(m) in bang[kho] and mon[chung[m]].stock_uom == i.stock_uom else m)
+			g = bang[kho].get(goc if goc in bang[kho] else m)
 			cho = tt.ngay_cho_hang(g["giao"])
 			s = tinh_mon(g["xuat"], hom_nay, i.item_group in nvl, cho, g["ton"] + g["cho_ve"] - g["xin"], i.shelf_life_in_days, *cai)
 			can = sum(ke_hoach.get((x, kho), 0) for x in {m, *g["cac_ma"]})
@@ -152,7 +154,7 @@ def tinh(cac_ma, kho_nhan=None, bo_qua_don=None, hom_nay=None):
 			cac.append(them_ke_hoach({"nen": goi(s["nen"]), "muc": goi(s["tran"]), "giai": cau({"ten_kho": kiem_ke.ten_noi_dem(kho), "ton": g["ton"],
 				"cho_ve": g["cho_ve"], "xin": g["xin"], "dung": s["dung"], "cho": cho, "dvt": i.stock_uom})}, can, i.stock_uom))
 		k = gop_kho(cac)
-		d = {"ma": m, "ten": i.item_name or m, "dvt": i.stock_uom, "nguon": "deu"}
+		d = {"ma": m, "ten": i.item_name or m, "dvt": i.stock_uom, "nguon": "deu", "nhom": "|".join([goc] + kho_cua[m])}
 		if not k:
 			ra[m] = dict(d, chua_biet=3)
 			continue
