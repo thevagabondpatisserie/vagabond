@@ -438,6 +438,7 @@ from vagabond.khung.kiem_that import thu_don_moi_1186  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
 # v1192 Zalo của giám đốc: bảng thật, quyền, mã hoá, đọc tới gửi.
 from vagabond.khung.kiem_that import thu_zalo_gd_1192  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_zalo_gd_hen_1222  # noqa: F401,E402
 # v1213 Thư của giám đốc: Cài đặt thật, mật khẩu mã hoá, quyền.
 from vagabond.khung.kiem_that import thu_thu_gd_1213  # noqa: F401,E402
 # v1200 đặt in: báo giá, Thu mua duyệt giá, in lại, nối đơn mua, chỉ xem hoá đơn.

@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1222
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+- Tin Zalo của giám đốc: tin soạn sẵn
+Mới: Nhân viên nhắn Zalo giám đốc hỏi cách dùng app thì máy tự trả lời. Tiền, lương, nhân sự, xin duyệt vẫn chờ giám đốc. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Mới: Tin báo app có bản mới, tin bàn tính năng mới tự gửi từ Zalo của giám đốc tới các chat nhân viên đã chọn. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Sửa: Câu máy soạn trả lời trên Zalo giám đốc xưng đúng vai, không soạn trả lời tin do bot gửi trong nhóm. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 
@@ -169,9 +177,9 @@ Mới: Mẫu tin Zalo gắn được hình đầu tin thay logo, dùng cho tin �
 Việc Sales / Quầy: Soạn mẫu có nút mở trang riêng của khách thì dán link ảnh demo, tin khuyến mãi thì dán link chương trình vào Ghi chú cho Zalo, thiếu link hệ thống chưa cho gửi. | Xem, gửi thử và tạo mẫu tin Zalo
 
 ## v1195
-- Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
-Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
-Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
 
 ## v1194
 - Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn

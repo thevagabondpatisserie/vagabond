@@ -1489,14 +1489,14 @@ Mỗi sáng từ 7 giờ hệ thống đọc thư mới ở Hộp thư đến v�
 - Đổi mật khẩu hộp thư thì vào [[Cài đặt]] nhập lại. Bấm [[Tắt]] là xoá mật khẩu đã lưu.
 - Tệp đính kèm chỉ hiện tên, mở ở ứng dụng thư.
 
-## Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+## Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
 Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu trả lời, nối zalo pancake, trả lời zalo thay giám đốc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi. Tin ở đây không vào Madeleine.
+Hệ thống đọc Zalo của giám đốc qua Pancake, soạn sẵn câu trả lời cho tin đang chờ. Bấm [[Gửi]] mới gửi. Không vào Madeleine.
 
 **Nối lần đầu**
 1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
@@ -1520,6 +1520,59 @@ Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin 
 - Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
 - Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
 - Tin tới trước lúc bật không hiện.
+- Tin bot trong nhóm không tính là chờ.
+
+## Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo | [[Cài đặt]], [[Chọn chat nhân viên]] |
+
+Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc. Tin báo sau khi app có bản mới, tin bàn tính năng mới cũng tự gửi. Không phải mở máy tính.
+
+**Bật, làm một lần**
+1. Ở phần Tin Zalo, bấm [[Cài đặt]], rồi [[Chọn chat nhân viên]].
+2. Chat có tên bắt đầu bằng VGB được tích sẵn. Bỏ tích hoặc tích thêm, rồi bấm [[Lưu]].
+3. Muốn tắt thì bấm [[Bỏ chọn tất cả]], [[Lưu]].
+
+**Máy tự gửi khi nào**
+| Việc | Máy làm |
+|---|---|
+| Hỏi cách dùng app | Trả lời theo sổ tay |
+| Hỏi việc đã có câu trả lời trong cuộc chat | Trả lời luôn |
+| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, chờ giám đốc |
+| Tin do bot gửi trong nhóm | Bỏ qua |
+| Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ giám đốc hoặc người soạn tin |
+| Chat không nằm trong danh sách đã chọn | Không gửi, chờ giám đốc |
+
+**Lưu ý**
+- Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Mỗi chat tối đa 10 câu tự trả lời một ngày.
+- Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
+- Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
+- Xem lại tin máy đã gửi ở phần Máy đã tự gửi.
+
+## Tin Zalo của giám đốc: tin soạn sẵn
+Từ khoá: tin soạn sẵn, duyệt tin zalo, sắp tự gửi, chưa rõ đã gửi, tài khoản soạn tin zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin soạn sẵn | [[Duyệt]], [[Duyệt cả ... tin]], [[Không gửi]] |
+
+Phần này chỉ hiện khi có tin đang chờ. Bấm một tin để xem người nhận, giờ gửi, câu chữ. Sửa được cả ba.
+
+| Chip | Nghĩa |
+|---|---|
+| Sắp tự gửi | Máy tự gửi trong vài phút. Đổi ý thì mở tin, bấm [[Không gửi]] |
+| Chờ duyệt | Chưa gửi cho tới khi giám đốc bấm [[Duyệt]] |
+| Đã duyệt | Tới giờ máy chủ gửi |
+| Đang gửi | Đang gửi dở, không rút lại được |
+| Chưa rõ | Mất phản hồi giữa chừng. Mở Zalo kiểm lại, thiếu đoạn nào thì gửi trên Zalo |
+
+**Lưu ý**
+- Mỗi đoạn cách nhau một dòng trống là một tin riêng.
+- Lần đầu gửi cho ai thì chọn đúng khung chat, lần sau hệ thống nhớ.
+- Tài khoản soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ đọc được câu nhân viên đang hỏi trong các chat đã chọn, không đọc được cuộc khác.
 
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp
