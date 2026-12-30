@@ -45455,13 +45455,13 @@ function spkSoPhu(p) {
       p.can ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
     spkHang('Số dư đầu kỳ', p.dau) + spkHang('Tiền vào', p.vao, '#047857') + spkHang('Tiền ra', p.ra, '#b3261e') + spkHang('Số dư cuối kỳ', p.cuoi) +
     (p.lech_can ? spkNho('Đầu kỳ cộng vào trừ ra lệch số dư cuối ' + money(Math.abs(p.lech_can)) + ' đ. Vui lòng tải lại sổ phụ đủ kỳ.', '#b3261e') : '') +
-    (p.dut || []).map(function (d) { return spkNho('Ngày ' + dmy(d.ngay) + ' số dư không nối tiếp, lệch ' + money(Math.abs(d.lech)) + ' đ: ' + h(d.noi_dung), '#b3261e'); }).join('') +
+    (p.dut || []).slice(0, 2).map(function (d) { return spkNho('Ngày ' + dmy(d.ngay) + ' số dư không nối tiếp, lệch ' + money(Math.abs(d.lech)) + ' đ: ' + h(d.noi_dung), '#b3261e'); }).join('') +
+    ((p.dut || []).length > 2 ? spkNho('Còn chỗ khác nữa. Vui lòng tải lại sổ phụ đủ kỳ.', '#b3261e') : '') +
     '</div>' +
     '<div class="card" style="padding:13px 15px">' +
     spkDauThe('So với giao dịch SePay báo', du ? 'Khớp đủ' : 'Có lệch', du ? 'khop' : 'lech') +
     '<div style="display:flex;gap:10px;text-align:center">' + skO('Khớp', p.so_khop + p.so_lech_ngay, '#047857') + skO('App thiếu', p.so_thieu, '#b3261e') + skO('Sổ phụ không có', p.so_thua, '#b3261e') + '</div>' +
-    ((p.thua || []).length ? spkNho('<b>Khoản có trong app mà sổ phụ không có</b> (' + p.so_thua + '): kiểm lại tệp có đủ kỳ không, rồi báo kế toán trưởng.') + p.thua.map(skDong).join('') : '') +
-    ((p.lech_ngay || []).length ? spkNho('<b>Khớp tiền, lệch một ngày</b> (' + p.so_lech_ngay + '): không cần làm gì.') + p.lech_ngay.slice(0, 10).map(skDong).join('') : '') +
+    (p.so_thua ? spkNho('Xem khoản sổ phụ không có ở mục Chi tiết cuối phần này.') : '') +
     '</div>';
   var a = p.app, c = p.so_cai, l = c && c.lech;
   if (a) html += '<div class="card" style="padding:13px 15px">' +
@@ -45478,6 +45478,19 @@ function spkSoPhu(p) {
     : '<button class="btn gh" id="spkChot" style="margin:0;width:100%;min-height:48px">Chốt số dư ngày ' + dmy(p.den) + '</button>' +
       spkNho('Màn Tiền hiện có sẽ tính từ ' + money(p.cuoi) + ' đ. Không ghi gì vào sổ cái.', '#475467')) + '</div>';
   return html;
+}
+
+/* THUẦN: danh sách chỉ để đọc, thu về một dòng đếm số, nằm dưới các nút xử lý. */
+function spkGon(nhan, tong, ds, giai) {
+  if (!tong) return '';
+  return '<details class="card" style="padding:0 15px"><summary style="min-height:48px;line-height:48px;cursor:pointer;font-size:14px;font-weight:700;color:#3a404e">' + h(nhan) + ' (' + tong + ')</summary>' +
+    '<div style="padding-bottom:12px">' + (giai ? spkNho(h(giai)) : '') + ds.map(skDong).join('') +
+    (tong > ds.length ? spkNho('Và ' + (tong - ds.length) + ' khoản nữa.') : '') + '</div></details>';
+}
+function spkChiTiet(p) {
+  var s = !p ? '' : spkGon('Có trong app, sổ phụ không có', p.so_thua, p.thua || [], 'Kiểm lại tệp có đủ kỳ không, rồi báo kế toán trưởng.') +
+    spkGon('Khớp tiền, lệch một ngày', p.so_lech_ngay, p.lech_ngay || [], 'Không cần làm gì.');
+  return s && '<div class="sec">Chi tiết</div>' + s;
 }
 
 async function spkChot() {
@@ -45570,9 +45583,8 @@ function skVeKq() {
     'Tiền vào sẽ thêm: <b>' + money(x.tien_vao) + ' đ</b><br>' +
     'Tiền ra sẽ thêm: <b>' + money(x.tien_ra) + ' đ</b></div>' +
     (x.mau_them && x.mau_them.length
-      ? '<div style="font-size:13px;color:#667085;margin-top:10px;font-weight:700">DÒNG SẼ THÊM (' +
-        x.mau_them.length + (x.se_them > x.mau_them.length ? ' trên ' + x.se_them : '') + ')</div>' +
-        x.mau_them.map(skDong).join('')
+      ? '<div style="font-size:13px;color:#667085;margin-top:10px;font-weight:700">DÒNG SẼ THÊM</div>' + x.mau_them.slice(0, 3).map(skDong).join('') +
+        (x.se_them > 3 ? spkNho('Và ' + (x.se_them - 3) + ' dòng nữa, xem ở mục Dòng sẽ thêm bên dưới.') : '')
       : '<div style="font-size:13px;color:#047857;margin-top:10px">' +
         'Sổ đã đủ, không dòng nào thiếu. Không cần ghi gì thêm.</div>') +
     '</div>' +
@@ -45581,7 +45593,7 @@ function skVeKq() {
         'Ghi ' + x.se_them + ' dòng vào sổ</button>' +
         '<div style="font-size:13px;color:#475467;margin-top:7px;line-height:1.55;text-align:center">' +
         'Ghi rồi thì dòng nằm trong sổ ngân hàng thật. Muốn bỏ phải huỷ từng dòng trên Desk.</div></div>'
-      : '');
+      : '') + (x.se_them > 3 ? spkGon('Dòng sẽ thêm', x.se_them, x.mau_them) : '') + spkChiTiet(x.so_phu);
   var n = document.getElementById('skGhi');
   if (n) n.onclick = skGhi;
   var c = document.getElementById('spkChot');

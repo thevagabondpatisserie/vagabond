@@ -9,14 +9,15 @@ màn Tiền hiện có (tai_chinh.ghi_moc), khi Kế toán bấm. Khoản chênh
 quyết cách ghi."""
 
 import re
+from bisect import bisect_right
 from datetime import date, timedelta
-from difflib import SequenceMatcher
 
 BT = "Bank Transaction"
 NHAN_DAU = ("so du dau", "opening balance", "beginning balance", "so du ban dau")
 NHAN_CUOI = ("so du cuoi", "closing balance", "ending balance")
 GHI_CHU = "Sổ phụ ngân hàng"
 MAU = 60  # số dòng mỗi danh sách gửi ra màn
+SO_CAP_CHU = 300000  # tối đa chừng này cặp được so chữ mỗi lượt đối chiếu, quá thì ghép theo thứ tự
 
 
 # ================================================================ THUẦN
@@ -44,14 +45,38 @@ def _chu(x):
 	return re.sub(r"[^a-z0-9]", "", bo_dau(x))
 
 
-def _cung_ma(d, s):
-	"""Số giao dịch trong tệp có nằm trên dòng sổ không. Mã ngắn không dò trong nội dung."""
-	m = gon_ma(d.get("so_gd")).upper()
-	if not m:
-		return False
-	if m == gon_ma(s.get("ref")).upper() or gon_ma(s.get("tid")).upper() in (m, "OCBSK-" + m):
-		return True
-	return len(m) >= 10 and m in gon_ma(s.get("mo_ta")).upper()
+def _ba_chu(x):
+	"""Các cụm ba ký tự của nội dung: so độ giống bằng tập hợp, nhanh hơn so từng ký tự."""
+	return frozenset(x[i:i + 3] for i in range(max(len(x) - 2, 1))) if x else frozenset()
+
+
+def _giong(a, b):
+	return 2.0 * len(a & b) / (len(a) + len(b)) if a and b else 0.0
+
+
+def _tim_theo_ma(so):
+	"""Trả hàm mã -> [vị trí dòng sổ mang mã đó] (số tham chiếu, khoá SePay, hoặc nằm trong
+	nội dung). Dò nội dung trên một chuỗi gộp nên không phải quét từng cặp."""
+	theo, dau, gop, dai = {}, [], [], 0
+	for j, s in enumerate(so):
+		tid = gon_ma(s.get("tid")).upper()
+		for m in {gon_ma(s.get("ref")).upper(), tid, tid[6:] if tid.startswith("OCBSK-") else ""} - {""}:
+			theo.setdefault(m, []).append(j)
+		x = gon_ma(s.get("mo_ta")).upper()
+		dau.append(dai)
+		gop.append(x)
+		dai += len(x) + 1
+	chuoi = "\n".join(gop)
+
+	def tim(m):
+		ra = set(theo.get(m, ()))
+		if len(m) >= 10:  # mã ngắn không dò trong nội dung
+			k = chuoi.find(m)
+			while k >= 0:
+				ra.add(bisect_right(dau, k) - 1)
+				k = chuoi.find(m, k + 1)
+		return sorted(ra)
+	return tim
 
 
 def ghep(ds, so, tu=None, den=None):
@@ -72,50 +97,93 @@ def ghep(ds, so, tu=None, den=None):
 		if k in thay:
 			trung.append(i)
 		thay.add(k)
-	con = [i for i in range(len(ds)) if i not in set(trung)]
-	theo = {}
-	for s in so:
-		theo.setdefault((dong(s.get("vao")), dong(s.get("ra"))), []).append(s)
-	da, cap, lech = set(), [], []
+	bo_trung = set(trung)
+	con = [i for i in range(len(ds)) if i not in bo_trung]
+	tien_d = [(dong(d["tien_vao"]), dong(d["tien_ra"])) for d in ds]
+	tien_s = [(dong(s.get("vao")), dong(s.get("ra"))) for s in so]
+	chu_d, chu_s = [_chu(d.get("noi_dung")) for d in ds], [_chu(s.get("mo_ta")) for s in so]
+	theo_ngay, tim = {}, _tim_theo_ma(so)
+	for j, s in enumerate(so):
+		theo_ngay.setdefault((tien_s[j], s["ngay"]), []).append(j)
+	da, cap, lech, ba, cap_con = set(), [], [], {}, [SO_CAP_CHU]
 
-	def luot(hop, ghi):
+	def chu3(loai, k, x):
+		if (loai, k) not in ba:
+			ba[(loai, k)] = _ba_chu(x)
+		return ba[(loai, k)]
+
+	def luot(ung_vien, ghi):
+		"""ung_vien(i) trả [khoá rổ]; mọi dòng sổ trong rổ đều hợp với dòng i."""
 		nonlocal con
-		uv = []
-		for i in con:
-			d = ds[i]
-			for s in theo.get((dong(d["tien_vao"]), dong(d["tien_ra"])), ()):
-				if s["name"] not in da and hop(d, s):
-					uv.append((i, s))
-		# Nhiều dòng cùng tiền: nội dung giống nhau nhất ghép trước, để dòng bị báo
-		# thiếu đúng là dòng thiếu. Chỉ một ứng viên thì khỏi so chữ.
-		dem_i, dem_s = {}, {}
-		for i, s in uv:
-			dem_i[i] = dem_i.get(i, 0) + 1
-			dem_s[s["name"]] = dem_s.get(s["name"], 0) + 1
-		chu = {}
+		xong, ro_cua = set(), {i: ung_vien(i) for i in con}
 
-		def giong(i, s):
-			if dem_i[i] == 1 and dem_s[s["name"]] == 1:
-				return 1.0
-			for k, v in ((i, ds[i].get("noi_dung")), (s["name"], s.get("mo_ta"))):
-				if k not in chu:
-					chu[k] = _chu(v)
-			return SequenceMatcher(None, chu[i], chu[s["name"]], autojunk=False).ratio()
-		xong = set()
-		for _g, i, _n, s in sorted(((-giong(i, s), i, s["name"], s) for i, s in uv), key=lambda x: x[:3]):
-			if i in xong or s["name"] in da:
-				continue
+		def chot_cap(i, j):
 			xong.add(i)
-			da.add(s["name"])
-			ghi(i, s)
+			da.add(j)
+			ghi(i, so[j])
+		# Nội dung y hệt ghép trước: phần lớn dòng xong ở đây, không phải chấm điểm.
+		y_het = {}
+		for k in {k for ro in ro_cua.values() for k in ro}:
+			for j in ro_lay(k):
+				if chu_s[j] and j not in da:
+					y_het.setdefault((k, chu_s[j]), []).append(j)
+		for i in con:
+			for k in ro_cua[i]:
+				j = next((x for x in y_het.get((k, chu_d[i]), ()) if x not in da), None)
+				if j is not None:
+					y_het[(k, chu_d[i])].remove(j)
+					chot_cap(i, j)
+					break
+		# Còn lại: nội dung giống nhau nhất ghép trước, để dòng bị báo thiếu đúng là dòng
+		# thiếu. Nhóm quá đông thì ghép theo thứ tự: số khoản thiếu vẫn đúng.
+		conlai = {k: [j for j in ro_lay(k) if j not in da] for k in {k for i in con if i not in xong for k in ro_cua[i]}}
+		nhom = {}
+		for i in con:
+			if i not in xong:
+				nhom.setdefault(tien_d[i], []).append(i)
+		for ii in nhom.values():
+			so_cap = sum(len(conlai[k]) for i in ii for k in ro_cua[i])
+			if so_cap <= cap_con[0]:
+				uv = [(i, j) for i in ii for k in ro_cua[i] for j in conlai[k]]
+				if len(uv) > 1:
+					cap_con[0] -= so_cap
+					uv = [x[1:] for x in sorted((-_giong(chu3("d", i, chu_d[i]), chu3("s", j, chu_s[j])), i, j) for i, j in uv)]
+				for i, j in uv:
+					if i not in xong and j not in da:
+						chot_cap(i, j)
+				continue
+			for i in ii:
+				for k in ro_cua[i]:
+					while conlai[k] and conlai[k][0] in da:
+						conlai[k].pop(0)
+					if conlai[k]:
+						chot_cap(i, conlai[k].pop(0))
+						break
 		con = [i for i in con if i not in xong]
 
-	luot(_cung_ma, lambda i, s: cap.append((i, s["name"])))
-	luot(lambda d, s: d["ngay"] == s["ngay"], lambda i, s: cap.append((i, s["name"])))
-	luot(lambda d, s: abs((_ngay(d["ngay"]) - _ngay(s["ngay"])).days) == 1,
-		lambda i, s: lech.append((i, s["name"], s["ngay"])))
+	ro_ma = {}
+
+	def ro_lay(k):
+		return ro_ma[k] if k in ro_ma else theo_ngay.get(k, ())
+
+	def theo_ma(i):
+		m = gon_ma(ds[i].get("so_gd")).upper()
+		if not m:
+			return []
+		k = ("ma", tien_d[i], m)
+		if k not in ro_ma:
+			ro_ma[k] = [j for j in tim(m) if tien_s[j] == tien_d[i]]
+		return [k]
+
+	def ngay_lech(i):
+		n = _ngay(ds[i]["ngay"])
+		return [(tien_d[i], str(n + timedelta(days=x))) for x in (-1, 1)]
+
+	luot(theo_ma, lambda i, s: cap.append((i, s["name"])))
+	luot(lambda i: [(tien_d[i], ds[i]["ngay"])], lambda i, s: cap.append((i, s["name"])))
+	luot(ngay_lech, lambda i, s: lech.append((i, s["name"], s["ngay"])))
 	return {"cap": sorted(cap), "lech_ngay": sorted(lech), "thieu": con, "trung_tep": trung,
-		"thua": sorted((s for s in so if s["name"] not in da and tu <= s["ngay"] <= den),
+		"thua": sorted((s for j, s in enumerate(so) if j not in da and tu <= s["ngay"] <= den),
 			key=lambda s: (s["ngay"], s["name"]))}
 
 
@@ -414,7 +482,7 @@ def soat_hang_ngay():
 	from vagabond import tai_chinh, thong_bao
 	from vagabond.viec_can_lam import VAI_KE_TOAN
 
-	hom, moc, ds = nowdate(), tai_chinh._cac_moc(), []
+	hom, moc, ds, da_bao = nowdate(), tai_chinh._cac_moc(), [], 0
 	for n in tai_chinh._cac_nguon(tai_chinh._sepay_so_bao()):
 		if n["loai"] != tai_chinh.LOAI_NH or not n["dong_bo"]:
 			continue
@@ -427,8 +495,11 @@ def soat_hang_ngay():
 			continue
 		ds.append((k, n["ten"], kq["lech"]))
 	for k, ten, lech in ds:
-		thong_bao.bao_cho_vai(VAI_KE_TOAN, "Số dư %s lệch" % ten,
+		kq = thong_bao.bao_cho_vai(VAI_KE_TOAN, "Số dư %s lệch" % ten,
 			"App %s ngân hàng %s đ. Thả sổ phụ vào Nhập sao kê, máy chỉ đúng khoản thiếu."
 			% ("cao hơn" if lech > 0 else "thấp hơn", "{:,}".format(abs(dong(lech))).replace(",", ".")), "/nhap-sao-ke", tag=k)
-		frappe.cache().set_value(k, dong(lech), expires_in_sec=30 * 86400)
-	return len(ds)
+		# Chưa tới máy nào thì không đánh dấu đã báo: sáng hôm sau thử lại.
+		if cint((kq or {}).get("gui")):
+			da_bao += 1
+			frappe.cache().set_value(k, dong(lech), expires_in_sec=30 * 86400)
+	return da_bao

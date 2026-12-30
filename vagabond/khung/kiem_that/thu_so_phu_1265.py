@@ -115,8 +115,12 @@ def _bao_so_du():
 	h1, h3 = add_days(nowdate(), -3), add_days(nowdate(), -1)
 	_bt(a, nowdate(), vao=200000)
 	bang = _tep(a, [(h1, "", 500000, 0, "MID 1"), (h3, "", 0, 100000, "PHI")], 0)
-	tin = []
-	with _TepGia(bang, [a], bao=700000), um.patch("vagabond.thong_bao.bao_cho_vai", lambda *x, **k: tin.append(x[1:3])):
+	tin, may = [], [0]
+
+	def gia(*x, **k):
+		tin.append(x[1:3])
+		return {"gui": may[0]}
+	with _TepGia(bang, [a], bao=700000), um.patch("vagabond.thong_bao.bao_cho_vai", gia):
 		x = N.bang_so_du(h3)["ds"][0]
 		la("700.000 hôm nay trừ 200.000 vào sau ngày xem", x["that"], 500000)
 		la("chưa chốt thì chưa báo", P.soat_hang_ngay(), 0)
@@ -126,6 +130,9 @@ def _bao_so_du():
 		_DA_TAO.extend((TC.DT_MOC, m["name"]) for m in TC._cac_moc())
 		k = "vgb_sp_lech_%s" % a.name
 		frappe.cache().delete_value(k)
+		la("chưa máy nào nhận thì hôm sau thử lại, không coi là đã báo", (P.soat_hang_ngay(), P.soat_hang_ngay(), len(tin)), (0, 0, 2))
+		may[0] = 1
+		del tin[:]
 		la("app 600.000, ngân hàng 700.000", (P.soat_hang_ngay(), P.soat_hang_ngay()), (1, 0))
 		dung("nói đúng chiều và số: %s" % (tin,), len(tin) == 1 and "thấp hơn" in tin[0][1] and "100.000" in tin[0][1])
 		la("bảng nêu số lệch với ngân hàng báo", N.bang_so_du(nowdate())["ds"][0].get("lech_bao"), 100000)

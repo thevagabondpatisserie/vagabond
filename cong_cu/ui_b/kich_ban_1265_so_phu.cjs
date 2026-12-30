@@ -28,4 +28,4 @@ function canh(ten, lech, cuon) {
       await t.waitForTimeout(700);
     } };
 }
-module.exports = [canh('mo', 0), canh('chon-tk', 0), canh('lech', 1, '3. Kết quả'), canh('lech-2', 1, 'So với màn'), canh('khop', 0, 'So với sổ cái'), canh('chot', 0), canh('ngay', 0), canh('bang', 0, 'Số dư ngân hàng')];
+module.exports = [canh('mo', 0), canh('chon-tk', 0), canh('lech', 1, '3. Kết quả'), canh('lech-2', 1, 'So với màn'), canh('chi-tiet', 1, 'Chi tiết'), canh('khop', 0, 'So với sổ cái'), canh('chot', 0), canh('ngay', 0), canh('bang', 0, 'Số dư ngân hàng')];

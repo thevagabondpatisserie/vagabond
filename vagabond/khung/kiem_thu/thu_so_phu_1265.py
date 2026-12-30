@@ -119,3 +119,51 @@ def _ngay():
 	from vagabond import hooks
 
 	dung("lịch", "vagabond.so_phu.soat_hang_ngay" in hooks.scheduler_events["cron"]["15 7 * * *"])
+
+
+@ca("v1265: rất nhiều giao dịch cùng ngày cùng tiền vẫn ghép xong nhanh, đúng số khoản thiếu (Codex #1307)")
+def _nhom_dong():
+	import time
+
+	ds = [{"ngay": "2026-12-02", "tien_vao": 50000, "tien_ra": 0, "so_gd": "FT%012d" % i, "so_du": i, "co_so_du": 1,
+		"noi_dung": "KHACH SO %04d CHUYEN TIEN BANH MA DON %04d TAI CUA HANG THU NGHIEM" % (i, i * 7)} for i in range(500)]
+	so = [_so("S%04d" % i, "2026-12-02", vao=50000, ref="SP%08d" % i, mo_ta="IBFT " + ds[i]["noi_dung"]) for i in range(500) if i != 300]
+	t = time.time()
+	g = P.ghep(ds, so)
+	dung("500 dòng dưới 5 giây", time.time() - t < 5)
+	la("chỉ đúng khoản thiếu", (g["thieu"], len(g["cap"]), g["thua"]), ([300], 499, []))
+	dung("ghép đúng cặp", all(n == "S%04d" % i for i, n in g["cap"]))
+	cu, P.SO_CAP_CHU = P.SO_CAP_CHU, 100
+	try:
+		g = P.ghep(ds, so)
+	finally:
+		P.SO_CAP_CHU = cu
+	la("quá trần so chữ: vẫn một-một, đúng số khoản thiếu", (len(g["thieu"]), len({n for _i, n in g["cap"]}), g["thua"]), (1, 499, []))
+
+
+@ca("v1265: mã nằm trong nội dung SePay vẫn ghép; lệch một ngày ưu tiên đúng nội dung dù hai ngày cùng tranh một dòng")
+def _ghep_uu_tien():
+	d = lambda n, nd, ma="": {"ngay": n, "tien_vao": 5000, "tien_ra": 0, "so_gd": ma, "noi_dung": nd, "so_du": 0, "co_so_du": 0}
+	g = P.ghep([d("2026-12-01", "x", "FT26000000009")], [_so("A", "2026-12-20", vao=5000, mo_ta="CK FT 26000000009 abc"), _so("B", "2026-12-01", vao=5000)])
+	la("mã trong nội dung", (g["cap"], [s["name"] for s in g["thua"]]), ([(0, "A")], ["B"]))
+	g = P.ghep([d("2026-12-01", "KHACH AN"), d("2026-12-03", "KHACH BINH")], [_so("S", "2026-12-02", vao=5000, mo_ta="IB KHACH BINH")])
+	la("đúng dòng của khách Bình", (g["lech_ngay"], g["thieu"]), ([(1, "S", "2026-12-02")], [0]))
+
+
+@ca("v1265: quá trần so chữ: nội dung y hệt vẫn ghép đúng, không chấm điểm cặp nào; một dòng sổ mang hai mã chỉ ghép một lần")
+def _qua_tran():
+	d = lambda nd, ma="": {"ngay": "2026-12-01", "tien_vao": 5000, "tien_ra": 0, "so_gd": ma, "noi_dung": nd, "so_du": 0, "co_so_du": 0}
+	goi, cu, giong = [], P.SO_CAP_CHU, P._giong
+	P.SO_CAP_CHU, P._giong = 0, lambda *x: goi.append(1) or giong(*x)
+	m1, m2 = "FT26000000001", "FT26000000002"
+	try:
+		g = P.ghep([d("KHACH A"), d("KHACH B"), d("KHACH C")], [_so("C", "2026-12-01", vao=5000, mo_ta="khach c"), _so("B", "2026-12-01", vao=5000, mo_ta="KHACH B")])
+		la("thiếu đúng khách A", (g["cap"], g["thieu"]), ([(1, "B"), (2, "C")], [0]))
+		hai_ma = [_so("S", "2026-12-20", vao=5000, mo_ta="%s va %s" % (m1, m2))]
+		for nd in ("%s va %s" % (m1, m2), "khac"):
+			g = P.ghep([d(nd, m1), d(nd, m2)], hai_ma)
+			la("một dòng sổ một lần", (g["cap"], g["thieu"]), ([(0, "S")], [1]))
+		P.ghep([d("x"), d("y")], [_so("1", "2026-12-01", vao=5000, mo_ta="z"), _so("2", "2026-12-01", vao=5000, mo_ta="t")])
+	finally:
+		P.SO_CAP_CHU, P._giong = cu, giong
+	la("không chấm điểm", goi, [])
