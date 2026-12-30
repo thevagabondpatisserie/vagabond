@@ -7772,7 +7772,10 @@ def pos_link_xhd(name, tao_moi=0):
 	_chan_phieu_xhd(si)
 	if not cint(tao_moi):
 		duong = "/xhd?" + urlencode({"d": name, "t": _xhd_token(name)})
-		return {"url": link_khach(duong), "duong": duong}
+		from vagabond import qua_qr
+
+		# v1218: bill đủ điều kiện thì in kèm mã QR quà. In lại ra đúng mã cũ.
+		return {"url": link_khach(duong), "duong": duong, "qua": qua_qr.cho_khach(name, cap_moi=True)}
 	if da_gui(si):
 		frappe.throw("Hoá đơn đã gửi hoặc đang chờ đối chiếu M-Invoice. Kế toán kiểm kết quả trước khi sửa thông tin.")
 	bay_gio = now_datetime()

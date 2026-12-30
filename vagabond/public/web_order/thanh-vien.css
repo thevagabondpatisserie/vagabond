@@ -89,21 +89,15 @@
 .the-tv{background:#1A1A1A;border-radius:18px;padding:18px;position:relative;overflow:hidden;margin-top:14px}
 .the-tv:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1.1px,transparent 1.3px);background-size:9px 9px;pointer-events:none}
 .the-tv>*{position:relative}
+.the-tv-hinh{display:block;width:100%;height:auto;aspect-ratio:1088/686;border-radius:4.6%/7.3%}
+.the-tv-hinh[hidden]{display:none}
+.tv-club .the-tv.co-hinh,.the-tv.co-hinh{background:none;border:0;border-radius:0;padding:0;max-width:430px;margin-left:auto;margin-right:auto}
+.the-tv.co-hinh:before,.the-tv.co-hinh .the-tv-dau{display:none}
 .the-tv-dau{display:flex;justify-content:space-between;align-items:center}
 .qr{width:184px;height:184px;margin:18px auto 12px;background:#fff;padding:12px}
 .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .the-tv-ma{text-align:center;font-family:'Vagabond Sans',var(--sans);font-size:24px;letter-spacing:.24em}
 .the-tv p{text-align:center;margin-top:6px}
-.ve{display:grid;grid-template-columns:112px 1fr;background:#161616;position:relative;min-height:118px;margin-top:14px}
-.ve:before,.ve:after{content:"";position:absolute;left:103px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
-.ve:before{top:-9px}.ve:after{bottom:-9px}
-.ve-trai{border-right:1.5px dashed rgba(255,255,255,.18);display:flex;align-items:center;padding:12px}
-.ve-trai b{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:26px;line-height:1}
-.ve-phai{padding:14px 14px 12px 16px;min-width:0}
-.ve-phai h3{font:13px var(--qualy);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
-.ve-chan{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
-.ve-chan code{font:15px var(--qualy);letter-spacing:.2em}
-.ve.mo{opacity:.45}
 .chip-tt{font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px}
 .chip-tt.xanh{border-color:var(--cyan-dim);color:var(--cyan-bright)}.chip-tt.xam{color:var(--fog)}
 .diem-ve{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -389,3 +383,34 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .tv .hai-nut-ma{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
 .tv .hai-nut-ma button{width:100%}
 .tv .hai-nut-ma button[hidden]{display:none}
+/* Tên chương trình vẽ thành cụm chữ (anh Việt 30/12/2026): chữ đã thành nét trong svg, màu lấy theo chỗ đặt. */
+.ten-ct{display:block;background:currentColor;-webkit-mask:var(--ten) left center/contain no-repeat;mask:var(--ten) left center/contain no-repeat}
+.ten-ct.cadeau{--ten:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg");aspect-ratio:185/106}
+/* Vé trong ví (mẫu anh Việt gửi 30/12/2026): giấy sáng, mép răng cưa, cuống xé, chấm tròn, một vé lót phía sau. */
+.ve{--cuong:74px;--giay:#F5F1E8;--cham:#4FDBF2;--muc:#1A1A1A;margin:22px 0 30px;max-width:560px}
+.ve-giay,.ve-lop:before{-webkit-mask:radial-gradient(circle at 0 6px,transparent 3.4px,#000 3.9px) 0 0/100% 12px,radial-gradient(circle 11px at calc(100% - var(--cuong)) 0,transparent 10.5px,#000 11px),radial-gradient(circle 11px at calc(100% - var(--cuong)) 100%,transparent 10.5px,#000 11px);-webkit-mask-composite:source-in;mask:radial-gradient(circle at 0 6px,transparent 3.4px,#000 3.9px) 0 0/100% 12px,radial-gradient(circle 11px at calc(100% - var(--cuong)) 0,transparent 10.5px,#000 11px),radial-gradient(circle 11px at calc(100% - var(--cuong)) 100%,transparent 10.5px,#000 11px);mask-composite:intersect}
+.ve-lop{position:relative;isolation:isolate}
+.ve-lop:before{content:"";position:absolute;z-index:-1;inset:0;background:var(--cham);transform:rotate(1.6deg)}
+.ve-giay{display:grid;grid-template-columns:minmax(0,1fr) var(--cuong);min-height:176px;color:var(--muc);background:radial-gradient(circle 13px at 56% 0,var(--cham) 12.5px,transparent 13px),radial-gradient(circle 13px at 34% 100%,var(--cham) 12.5px,transparent 13px),radial-gradient(circle 13px at calc(100% - 14px) 100%,var(--cham) 12.5px,transparent 13px),radial-gradient(circle 13px at calc(100% - var(--cuong) + 30px) 0,var(--cham) 12.5px,transparent 13px),var(--giay)}
+.ve-than{min-width:0;padding:20px 14px 18px 20px;display:flex;flex-direction:column}
+.ve-dau2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ve-ten{flex:1;min-width:0;margin:0}
+.trang-dich-vu .ve-ten{font:400 30px/1 'Vagabond Sans',var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--muc);overflow-wrap:break-word}
+.ve-ten .ten-ct{width:min(100%,144px)}
+.ve-anh{flex:none;width:84px;height:84px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 3px var(--giay),0 0 0 6px var(--cham)}
+.ve-mon{font:17px/1.35 var(--qualy);margin:12px 0 2px}
+.ve .ve-dk{font:13px/1.5 var(--qualy);color:rgba(26,26,26,.74);margin:0}
+.ve-chan{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:12px}
+.ve-chan code{font:15px var(--qualy);letter-spacing:.1em;white-space:nowrap}
+.tv-club .ve .chip-tt,.tv-club .ve .chip-tt.xanh{background:var(--muc);border-color:var(--muc);color:var(--cham)}
+.ve-cuong{border-left:1.5px dashed rgba(26,26,26,.5);margin:12px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ve-cuong div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;text-align:center}
+.ve-cuong b{display:block;font:400 44px/1 'Vagabond Sans',var(--sans);letter-spacing:.05em;text-transform:uppercase}
+.ve-cuong small{display:block;font:13px/1.3 var(--qualy);margin-right:3px}
+.ve.mo{--giay:#A9A6A0;--cham:#6E6C68}
+.ve.mo .ve-anh{filter:grayscale(1)}
+.tv-club .ve.mo .chip-tt{background:transparent;color:var(--muc);border:2px solid var(--muc);border-radius:4px;transform:rotate(-7deg);text-transform:uppercase;letter-spacing:.08em}
+.ve-dung{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.ve-dung p{flex-basis:100%}
+@media(min-width:900px){#vi{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}}
+@media(max-width:350px){.ve{--cuong:58px}.ve-anh{width:68px;height:68px}.ve-cuong b{font-size:34px}}

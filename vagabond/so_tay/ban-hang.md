@@ -303,6 +303,64 @@ Khách thuộc đối tượng mở trang thành viên là tự thấy mã trong
 - Số điện thoại nhân viên không nhận, trừ chương trình đối tượng Nhân viên.
 - Phát cho ai, giảm bao nhiêu: việc này do giám đốc quyết.
 
+## Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+Từ khoá: petit cadeau, quà qr, quà trên mã qr, quét mã nhận quà, mã quà trên hoá đơn, mô phỏng, nhóm đối chứng, ngân sách quà, giá vốn quà
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị | Khuyến mãi (/khuyen-mai), phiếu chương trình | [[Mô phỏng]], [[Tự chạy]] |
+
+Đơn trả đủ tiền từ mức đã khai thì có một mã QR quà. Khách quét, đăng nhập bằng số điện thoại, quà vào Ví.
+
+**Các bước**
+1. Tạo chương trình Tặng món, thêm món quà ở mục Ưu đãi. Không thêm món Điều kiện.
+2. CÁCH PHÁT MÃ chọn [[Mã dùng một lần]] thì mục QUÀ TRÊN MÃ QR hiện ra.
+3. Chọn [[Mô phỏng]], điền các ô, bật chương trình, bấm [[Lưu chương trình]].
+4. Vài ngày sau mở lại phiếu đọc số liệu. Giám đốc duyệt thì đổi sang [[Tự chạy]], bấm Lưu.
+
+**Hệ thống tự làm**
+- In mã QR quà cuối hoá đơn quầy; hiện nút Nhận quà ở trang đơn và biên nhận web của khách.
+- Giữ giá vốn từng phần quà, chạm ngân sách thì ngừng phát. Món chưa có giá vốn thì không phát.
+- Quét lại ra đúng quà cũ, người khác không lấy được. Đơn gốc huỷ hay trả hàng thì thu hồi quà chưa dùng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Món quà chưa có giá vốn nên hệ thống chưa phát. | Kế toán kiểm giá vốn của món quà |
+| Quà trên mã QR không đi cùng Ví quà tự phát hay Máy tự thêm vào đơn đặt. | Tắt mục kia trong cùng phiếu |
+
+**Lưu ý**
+- Mặc định Tắt. Mô phỏng thì khách chưa thấy gì.
+- Dòng Cần xử lý trên phiếu là ca người phải xem.
+- Đơn app giao đồ ăn và Khách sỉ không có mã quà.
+- Tặng món gì, ngân sách bao nhiêu do giám đốc quyết.
+
+## Khách dùng quà trong ví tại quầy và trên đơn đặt
+Từ khoá: dùng cho đơn kế tiếp, quà trong ví, khách dùng quà, ví quà, món quà tự vào hoá đơn, quà hết hàng, bỏ quà
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | (tự áp khi gắn khách) |
+| Sales | Tạo đơn, Sửa đơn | Chỉ xem |
+
+Khách mở Ví quà, bấm Dùng cho đơn kế tiếp. Trong 24 giờ sau, món quà tự có trên đơn hoặc hoá đơn kế tiếp của khách.
+
+**Tại quầy**
+1. Gắn khách vào hoá đơn như mọi lần (số điện thoại, mã thành viên).
+2. Món quà tự vào giỏ, dòng khuyến mãi trừ đúng giá món đó. Thu tiền như thường.
+3. Khách đổi ý thì bấm dấu x ở dòng mã ưu đãi. Quà ở lại ví.
+
+**Vì sao không thấy món quà**
+| Hiện tượng | Cách gỡ |
+|---|---|
+| Khách chưa bấm Dùng cho đơn kế tiếp, hoặc bấm quá 24 giờ | Khách bấm lại trong Ví quà, chờ vài giây rồi chạm vào giỏ hàng |
+| Báo quà đang hết hàng | Bán như thường, quà vẫn giữ trong ví |
+| Đơn web đặt bằng số khác số đăng nhập | Khách đăng nhập đúng số đặt đơn |
+
+**Lưu ý**
+- Mỗi mã dùng một lần, ở quầy hoặc trên đơn đặt. Huỷ đơn đặt thì quà về ví.
+- Quà là bánh làm tại bếp: hệ thống chưa đếm được bánh còn trên tủ quầy, hết bánh thì bấm dấu x bỏ quà.
+
 ## In hoá đơn, in tạm tính, phiếu làm món và tem món
 Từ khoá: in bill, in hoá đơn, in lại, tạm tính, in tạm, phiếu làm món, phiếu pha chế, tem, nhãn ly, máy in, không in được, QZ Tray, căn tem, khổ giấy, printer, bill treo chờ trả
 

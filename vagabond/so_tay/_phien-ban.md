@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1236
+- Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+- Khách dùng quà trong ví tại quầy và trên đơn đặt
+Mới: Chương trình khuyến mãi có mục Quà trên mã QR: hoá đơn quầy, trang đơn và biên nhận web tự có mã nhận quà khi đơn đủ tiền, hệ thống tự giữ ngân sách và không phát trùng. | Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+Mới: Khách bấm Dùng cho đơn kế tiếp trong Ví quà thì món quà tự có trên hoá đơn quầy hoặc đơn đặt, thu ngân không gõ mã. | Khách dùng quà trong ví tại quầy và trên đơn đặt
+Việc Marketing: Muốn chạy thì chọn Mô phỏng trước để xem sẽ tốn bao nhiêu, giám đốc duyệt rồi mới bật Tự chạy. Mặc định đang Tắt. | Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+
 ## v1235
 - Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
 Mới: Lượt ghi đêm tự chuyển nguyên liệu món nước quầy District 1 đã dùng về kho quầy, rồi trừ kho cho hoá đơn đang chờ. Hàng Kho tổng đi nguyên hộp, nguyên chai. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm

@@ -185,19 +185,31 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 	dang_chay = set(frappe.get_all(KM, filters=loc, pluck="name", limit_page_length=0))
 	mua, tien = mua_cua(o.get("items"))
 	tt = cint(o.get("status"))
-	if tt in S.DA_HUY or not mua or not (giu or dang_chay):
+	if tt in S.DA_HUY or not mua:
 		return []
-	ten = set(giu) | (set() if tt in DA_GIAO else dang_chay)
+	# v1218: mã tặng món khách đã bấm Dùng cho đơn kế tiếp trong Ví quà. Chỉ đơn mới; đơn đang giữ lượt thì đi như mọi quà khác.
+	from vagabond import qua_qr
+
+	chon = None if don or tt in DA_GIAO else qua_qr.cho_don(o)
+	if chon and (chi is not None and chon.ctkm not in chi or chon.ctkm in dang_chay):
+		chon = None
+	giu_banh = _con_hang(o, mua, tien, chon.ctkm) if chon else None
+	if giu_banh is None:
+		chon = None  # hết hàng: đơn vẫn đi, quà ở lại ví
+	if not (giu or dang_chay or chon):
+		return []
+	ten = set(giu) | (set() if tt in DA_GIAO else dang_chay) | ({chon.ctkm} if chon else set())
 	if khoa:
 		# Khoá chương trình trước, dòng lượt sau, mọi đường cùng thứ tự: đơn cũ đang sửa và đơn mới không chờ vòng nhau.
 		K.khoa_ctkm(ten)
 		giu = _dang_giu(don, True)
 		ten |= set(giu)
-	ds = sorted((K._doc_ctkm(x) for x in ten if frappe.db.exists(KM, x)), key=lambda k: (k["name"] not in giu, cint(k.get("uu_tien")), k["name"]))
+	ds = sorted((K._doc_ctkm(x) for x in ten if frappe.db.exists(KM, x)), key=lambda k: (k["name"] not in giu, bool(chon) and k["name"] == chon.ctkm, cint(k.get("uu_tien")), k["name"]))
 	ra = []
 	for km in ds:
+		cua_vi = bool(chon) and km["name"] == chon.ctkm
 		qua = qua_cua(km, mua, tien)
-		if not qua:
+		if not qua or cua_vi and not cint(km.get("bat")):
 			continue
 		if km["name"] not in giu:
 			# Hai chương trình tặng cùng đơn chỉ khi cả hai cho cộng dồn.
@@ -207,8 +219,26 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 		if tt in DA_GIAO:
 			qua = khong_them(qua, [x for x in o.get("items") or [] if x.get("qua_cho") == km["name"]])
 		if qua:
-			ra.append({"km": km, "qua": qua, "luot": giu.get(km["name"]) or ""})
+			ra.append({"km": km, "qua": qua, "luot": giu.get(km["name"]) or "", "voucher": chon.name if cua_vi else "", "giu": giu_banh if cua_vi else None})
 	return ra
+
+
+def _con_hang(o, mua, tien, ctkm):
+	"""Quà khách chọn trong ví còn hàng cho ngày nhận không, None là không (qua_qr.con_hang). Xét trước khi khoá chương trình, cùng thứ tự khoá với đơn web."""
+	from vagabond import qua_qr
+	from vagabond.khuyen_mai import _doc_ctkm
+
+	qua = qua_cua(_doc_ctkm(ctkm), mua, tien)
+	return qua_qr.con_hang(o, qua) if qua else None
+
+
+def _tieu_ma(x, o):
+	"""Tiêu mã trong ví dưới khoá, sau khi đọc lại khách còn chọn mã đó. Quầy vừa dùng mất thì đơn này không có quà."""
+	from vagabond import qua_qr
+	from vagabond.khuyen_mai import giu_ma_mot_lan
+
+	lai = qua_qr.ma_da_chon(qua_qr._khach_cua_sdt(_sdt(o)), khoa_ma=x["voucher"])
+	return bool(lai) and giu_ma_mot_lan(x["voucher"], "Đơn đặt")
 
 
 def _bo_cho(km, luot, khoa=False):
@@ -244,6 +274,12 @@ def ap(o, luc, don=None):
 	sp = dict(_san_pham([m for x in ds for m in x["qua"]]), **cu)
 	# Món tặng vừa ngưng dùng: đơn khách vẫn đi, chỉ không có phần quà đó.
 	ds = [x for x in ds if all(m in sp for m in x["qua"])]
+	ds = [x for x in ds if not x.get("voucher") or _tieu_ma(x, o)]
+	for x in ds:
+		if x.get("giu") and o.get("don_web"):
+			from vagabond import qua_qr
+
+			qua_qr.giu_cho_qua(o["don_web"], x["giu"])
 	con, moi = {x["km"]["name"] for x in ds}, []
 	for km, luot in _dang_giu(don, True).items():
 		if km not in con:
@@ -253,7 +289,7 @@ def ap(o, luc, don=None):
 		if x["luot"]:
 			frappe.db.set_value(LUOT, x["luot"], {"tien_giam": tien, "so_qua": so_qua}, update_modified=False)
 		else:
-			moi.append(ghi_luot(x["km"], don, _kenh(o), _sdt(o), o.get("bill_full_name"), tien, so_qua=so_qua))
+			moi.append(ghi_luot(x["km"], don, _kenh(o), _sdt(o), o.get("bill_full_name"), tien, so_qua=so_qua, voucher=x.get("voucher") or ""))
 	return S.dat_qua(o, [(m, sl, x["km"]["name"]) for x in ds for m, sl in x["qua"].items()], sp), moi
 
 
@@ -262,12 +298,12 @@ def da_ghi_so(don):
 	return frappe.db.exists("Sales Invoice", {"custom_pancake_id": don, "docstatus": ["in", [1, 2]]})
 
 
-def ghi_luot(km, don, kenh, sdt, khach, tien, luc=None, so_qua=1):
+def ghi_luot(km, don, kenh, sdt, khach, tien, luc=None, so_qua=1, voucher=""):
 	"""km: chương trình đã đọc (dict) hoặc chứng từ Vagabond CTKM (bản vá), nên chỉ đọc bằng .get."""
 	luc = luc or now_datetime()
 	d = frappe.get_doc({"doctype": LUOT, "ngay": str(getdate(luc)), "luc": luc, "loai": "CTKM", "ctkm": km.get("name"), "ten_ctkm": km.get("ten"),
 		"tien_giam": tien, "so_qua": so_qua, "thu_ngan": frappe.session.user, "kenh": kenh, "khach": str(khach or "")[:140], "sdt": sdt,
-		"cach_duyet": "Máy tự thêm", "don": don or "", "ghi_chu": "Quà kèm đơn đặt"}).insert(ignore_permissions=True)
+		"cach_duyet": "Khách chọn trong ví" if voucher else "Máy tự thêm", "voucher": voucher, "don": don or "", "ghi_chu": "Quà kèm đơn đặt"}).insert(ignore_permissions=True)
 	frappe.db.sql("update `tab%s` set da_dung = ifnull(da_dung, 0) + 1 where name = %%s" % KM, (km.get("name"),))
 	return d.name
 
@@ -275,6 +311,11 @@ def ghi_luot(km, don, kenh, sdt, khach, tien, luc=None, so_qua=1):
 def _tra(luot, km):
 	"""Trả lượt, không xoá dòng (QT-20). Gọi khi đã khoá dòng lượt."""
 	frappe.db.set_value(LUOT, luot, "da_tra", 1)
+	ma = frappe.db.get_value(LUOT, luot, "voucher")
+	if ma:
+		from vagabond.khuyen_mai import tra_ma_mot_lan
+
+		tra_ma_mot_lan(ma, "Đơn đặt đã huỷ hoặc bớt món, mã về lại ví")
 	frappe.db.sql("update `tab%s` set da_dung = greatest(ifnull(da_dung, 0) - 1, 0) where name = %%s" % KM, (km,))
 
 
@@ -540,5 +581,7 @@ def khi_ghi_so_hoa_don(doc, method=None):
 		ma = [str(x).strip() for x in (doc.get("custom_pancake_id"), doc.get("custom_pancake_display_id")) if str(x or "").strip()]
 		if ma and not doc.get("is_return"):
 			frappe.db.sql("update `tab%s` set hoa_don = %%s where don in %%s and ifnull(hoa_don, '') = '' and ifnull(da_tra, 0) = 0" % LUOT, (doc.name, ma))
+			frappe.db.sql("update `tabVagabond Voucher` v join `tab%s` s on s.voucher = v.name set v.hoa_don = %%s, v.tien_giam = s.tien_giam "
+				"where s.don in %%s and ifnull(s.da_tra, 0) = 0 and v.trang_thai = 'Da dung' and v.hoa_don is null" % LUOT, (doc.name, ma))
 	except Exception:
 		frappe.log_error(title="Vagabond: chưa nối lượt quà tặng với hoá đơn", message=frappe.get_traceback())

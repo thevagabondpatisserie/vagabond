@@ -18,6 +18,8 @@
      số đặt bánh máy chủ đọc từ đơn, trang chỉ thấy ba số cuối; xong thì quay về đúng đơn. */
   const maDon = String(thamSo.get('don') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   let soDon = '';
+  /* v1218 Le Petit Cadeau: mã QR trên bill, trang đơn mở /thanh-vien?mo-qua=<mã>. Đăng nhập xong quà tự vào Ví. */
+  const maQua = String(thamSo.get('mo-qua') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   /* v821 (anh Việt chọn A 15/12/2026): khách vào từ lời mời Club (#ho-so) thì
      đăng nhập xong mở thẳng tab Hồ sơ, câu mời trên trang đăng nhập nói việc thêm ngày sinh. */
   const tuLoiMoi = (function () { try { return typeof location !== 'undefined' && String(location.hash || '') === '#ho-so'; } catch (e) { return false; } })();
@@ -37,9 +39,17 @@
     get nhan_vien(){return C('tv6_ly_nhan_vien', 'Số của nhân viên Vagabond không nhận quà chào mừng.');},
     get khach_cu(){return C('tv659_ly_khach_cu', 'Quà chào mừng dành cho thành viên mới đăng ký. Quý khách đã là thành viên: hoàn thiện hồ sơ để nhận quà sinh nhật.');},
     get ho_so_thieu(){return C('tv6_ly_ho_so', 'Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.');},
+    get qua_khong_thay(){return C('tv1218_qua_khong_thay', 'Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.');},
+    get qua_het_han(){return C('tv1218_qua_het_han', 'Phần quà này đã hết hạn.');},
+    get qua_thu_hoi(){return C('tv1218_qua_thu_hoi', 'Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực.');},
+    get qua_nguoi_khac(){return C('tv1218_qua_nguoi_khac', 'Phần quà này đã có người nhận.');},
+    get qua_nhan_vien(){return C('tv1218_qua_nhan_vien', 'Số điện thoại của nhân viên The Vagabond không nhận quà này.');},
+    get qua_het_luot(){return C('tv1218_qua_het_luot', 'Quý khách đã nhận đủ số quà của chương trình này.');},
+    get qua_da_dung(){return C('tv1218_qua_da_dung', 'Phần quà này đã được dùng.');},
+    get can_doi_chieu(){return C('tv1218_doi_chieu', 'Số điện thoại này đang nằm ở nhiều hồ sơ. The Vagabond cần kiểm tra lại trước khi trao quà.');},
     get khong_tao_duoc(){return C('tv6_ly_tao', 'Chưa tạo được hồ sơ. Nhắn Zalo cho chúng tôi để được hỗ trợ.');}};
   function bao(s,loi){const o=tim('trang-thai');o.textContent=s;o.classList.toggle('loi',!!loi);if(loi&&o.scrollIntoView)o.scrollIntoView({block:'center',behavior:'smooth'});}
-  async function api(ham,noiDung){const c={credentials:'same-origin',cache:'no-store'};if(noiDung){c.method='POST';c.headers={'Content-Type':'application/json','X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content};c.body=JSON.stringify(noiDung);}const r=await fetch('/api/method/vagabond.'+(maDon&&(ham==='gui_ma'||ham==='xac_thuc')?'diem_don.':'thanh_vien.')+ham,c);const d=await r.json();if(!r.ok||!d.message)throw new Error((chuWeb("thanh_vien_dd35ada44", "Chưa kết nối được. Thử lại sau ít phút.")));return d.message;}
+  async function api(ham,noiDung){const c={credentials:'same-origin',cache:'no-store'};if(noiDung){c.method='POST';c.headers={'Content-Type':'application/json','X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content};c.body=JSON.stringify(noiDung);}const r=await fetch('/api/method/vagabond.'+(ham.indexOf('.')>0?'':maDon&&(ham==='gui_ma'||ham==='xac_thuc')?'diem_don.':'thanh_vien.')+ham,c);const d=await r.json();if(!r.ok||!d.message)throw new Error((chuWeb("thanh_vien_dd35ada44", "Chưa kết nối được. Thử lại sau ít phút.")));return d.message;}
   function tao(the,chu,lop){const e=document.createElement(the);e.textContent=chu==null?'':chu;if(lop)e.className=lop;return e;}
   function an(el, co) { if (!el) return; if (co) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); }
   const so = v => Number(v || 0).toLocaleString('vi-VN');
@@ -164,13 +174,51 @@
       const n = NHAN_VC[v.trang_thai] || NHAN_VC.dung_duoc;
       const ve = tao('article', '', 've' + (v.trang_thai === 'dung_duoc' ? '' : ' mo'));
       ve.setAttribute('data-vc', v.ma);
-      const trai = tao('div', '', 've-trai'); trai.append(tao('b', v.uu_dai || '', 'vang'));
-      const phai = tao('div', '', 've-phai');
-      phai.append(tao('h3', v.ten || ''), tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
-        : (v.dieu_kien || '') + (v.han ? ' · ' + C('tv6_vc_han', 'Hạn {han}', { han: v.han }) : ''), 'phu nho'));
+      const giay = tao('div', '', 've-giay'), phai = tao('div', '', 've-than'), dau = tao('div', '', 've-dau2'), cuong = tao('div', '', 've-cuong');
+      const chuCuong = tao('div'); chuCuong.append(tao('b', C('tv1223_ve', 'Voucher')), tao('small', C('tv1223_ve_club', 'The Vagabond Club')));
+      cuong.setAttribute('aria-hidden', 'true'); cuong.append(chuCuong); dau.append(tenVe(v));
+      phai.append(dau);
+      if (!(v.mon && v.mon.length)) phai.append(tao('p', v.uu_dai || '', 've-mon'));
+      phai.append(tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
+        : [v.dieu_kien, v.han && C('tv6_vc_han', 'Hạn {han}', { han: v.han })].filter(Boolean).join(' · '), 've-dk'));
       const chan = tao('div', '', 've-chan'); chan.append(tao('code', v.ma), tao('span', C(n[0], n[1]), 'chip-tt ' + n[2]));
-      phai.append(chan); ve.append(trai, phai); g.append(ve);
+      phai.append(chan);
+      const lop = tao('div', '', 've-lop'); giay.append(phai, cuong); lop.append(giay); ve.append(lop);
+      if (v.mon && v.mon.length) veQuaMon(v, ve, dau, phai);
+      g.append(ve);
     });
+  }
+  /* Tên chương trình là cụm chữ đã vẽ; trình đọc màn hình đọc đúng tên. Chương trình khác thì ghi tên như thường. */
+  const TEN_VE = { cadeau: 'Le Petit Cadeau' };
+  function cumTen(k) { const e = tao('span', '', 'ten-ct ' + k); e.setAttribute('role', 'img'); e.setAttribute('aria-label', TEN_VE[k]); return e; }
+  function tenVe(v) {
+    const h = tao('h3', TEN_VE[v.hieu] ? '' : v.ten || '', 've-ten');
+    if (TEN_VE[v.hieu]) h.append(cumTen(v.hieu));
+    return h;
+  }
+  /* Quà là món: ảnh món, và nút để hệ thống tự đưa món vào đơn kế tiếp. Thu ngân không gõ mã. */
+  function veQuaMon(v, ve, dau, phai) {
+    const m = v.mon[0];
+    if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img', '', 've-anh'); a.src = m.anh; a.alt = m.ten; dau.append(a); }
+    phai.insertBefore(tao('p', v.mon.map(x => so(x.sl) + ' ' + x.ten).join(', '), 've-mon'), phai.children[1] || null);
+    if (v.trang_thai !== 'dung_duoc') return;
+    const o = tao('div', '', 've-dung');
+    if (v.chon) {
+      o.append(tao('p', C('tv1218_da_chon', 'Đã chọn. Trong 24 giờ tới, món quà tự có trong đơn đặt trên web hoặc hoá đơn tại cửa hàng của Quý khách.'), 'phu nho'));
+      const di = tao('a', C('tv1218_dat_banh', 'Đặt bánh'), 'nut-vien cyan'); di.href = '/'; o.append(di);
+    }
+    const b = tao('button', v.chon ? C('tv1218_de_sau', 'Để dùng sau') : C('tv1218_dung', 'Dùng cho đơn kế tiếp'), 'nut-vien' + (v.chon ? '' : ' cyan'));
+    b.type = 'button'; b.setAttribute('data-chon', v.ma);
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const r = await api('qua_qr.chon', { ma: v.ma, bat: v.chon ? 0 : 1 });
+        if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1218_loi_chon', 'Chưa chọn được phần quà. Quý khách vui lòng thử lại.'));
+        const d = await api('toi'); if (d.ok) { duLieu = d; veVi(d); }
+        bao('');
+      } catch (e) { b.disabled = false; bao(e.message, true); }
+    };
+    o.append(b); ve.append(o);
   }
 
   /* ---------- The Vagabond Club (v658, anh Việt chốt thiết kế 14/11/2026) ----------
@@ -544,10 +592,18 @@
     }
     tim('diem-vi').textContent = so(d.diem);
     tim('the-tv-hang').textContent = tim('hang-chip').textContent;
+    /* Ảnh thẻ quản lý chọn ở Cài đặt hạng thành viên được dùng trước, rồi tới mẫu The Vagabond đã thiết kế, rồi tới thẻ chữ. */
+    const maHang = String((hang && hang.ten_hang) || '').trim().toLowerCase(), hinhThe = tim('the-tv-hinh');
+    const anhHang = /^\/files\//.test((hang && hang.anh) || '') ? hang.anh : HANG_CO_THE.indexOf(maHang) >= 0 ? '/assets/vagabond/web_order/the-hang/' + maHang + '.webp?v=1223' : '', coThe = !!anhHang;
+    if (coThe) { hinhThe.src = anhHang; hinhThe.alt = C('tv1223_the_hang', 'Thẻ thành viên {hang}', { hang: hang.ten_hang }); }
+    else hinhThe.removeAttribute('src');
+    an(hinhThe, !coThe); tim('the-tv').classList.toggle('co-hinh', coThe);
     tim('the-tv-ma').textContent = d.ma_tv || '';
     tim('the-tv-ten').textContent = [hs.ten || d.ten || '', d.sdt ? String(d.sdt).slice(0, 4) + ' *** ' + String(d.sdt).slice(-3) : ''].filter(Boolean).join(' · ');
     if (d.ma_tv) veQr(tim('qr-tv'), d.ma_tv);
   }
+
+  const HANG_CO_THE = ['explorer', 'voyager', 'vagabonder', 'ambassador', 'family'];
 
   /* ---------- biểu mẫu hồ sơ (dùng cho cả tab Hồ sơ và bước quà) ---------- */
   function oNhap(nhan, id, gt, kieu, them) {
@@ -656,14 +712,37 @@
       return n ? C('tv6_vi_moi', 'Quý khách vừa nhận {so} quà mới trong Ví quà, đưa mã cho thu ngân khi thanh toán.', { so: n }) : '';
     } catch (e) { return ''; }
   }
+  /* Nhận quà của mã QR vừa quét. Máy chủ trả lại đúng quà cũ khi quét lại nên gọi mấy lần cũng một phần quà. */
+  let loiQua = '', daHoiQua = false;
+  async function moQua() {
+    loiQua = '';
+    if (daHoiQua) return '';
+    const r = await api('qua_qr.nhan', { ma: maQua });
+    daHoiQua = r.ly_do !== 'chua_dang_nhap';
+    if (!r.ok) { loiQua = lyDo[r.ly_do] || C('tv1218_loi_nhan', 'Chưa nhận được quà. Quý khách vui lòng tải lại trang.'); return ''; }
+    if (r.trang_thai === 'da_dung') { loiQua = lyDo.qua_da_dung; return ''; }
+    if (r.trang_thai === 'het_han') { loiQua = lyDo.qua_het_han; return ''; }
+    return r.cu ? C('tv1218_qua_cu', 'Quà {qua} đã nằm trong Ví của Quý khách, dùng đến hết {han}.', { qua: r.qua || '', han: r.han || '' })
+      : C('tv1218_qua_moi', 'Quý khách đã nhận quà {qua}, dùng đến hết {han}.', { qua: r.qua || '', han: r.han || '' });
+  }
+  /* Trước khi đăng nhập: khách thấy ngay quà là gì, còn hạn tới bao giờ. */
+  async function gioiThieuQua() {
+    const r = await api('qua_qr.xem?ma=' + encodeURIComponent(maQua));
+    if (!r.ok) { bao(lyDo[r.ly_do] || lyDo.qua_khong_thay, true); return; }
+    const cau = document.querySelector('.cl-cau');
+    if (cau) cau.textContent = r.da_nhan ? C('tv1218_moi_da_nhan', 'Quà {qua} đã được nhận. Đăng nhập đúng số điện thoại đã nhận để xem lại trong Ví.', { qua: r.qua || '' })
+      : C('tv1218_moi_mo', 'Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}.', { qua: r.qua || '', han: r.han || '' });
+  }
   async function hoSo() {
     let d = await api('toi');
     if (!d.ok) { moDangNhap(); if (d.ly_do !== 'chua_dang_nhap') bao(lyDo[d.ly_do] || (chuWeb("thanh_vien_a6daf06ad", "Không đọc được hồ sơ.")), true); return false; }
     if (quayQua) return buocQua(d);
-    viBao = await capVi(d);
+    const cauQua = maQua ? await moQua() : '';
+    viBao = [cauQua, await capVi(d)].filter(Boolean).join(' ');
     if (viBao) d = await api('toi');
     veHoSo(d);
     if (viBao) { moTab('vi'); bao(viBao); }
+    else if (loiQua) { moTab('vi'); bao(loiQua, true); }
     else if (tuLoiMoi && ((d.muc || {}).thieu_qua || []).length) moTab('ho-so');
     return true;
   }
@@ -834,7 +913,8 @@
       if (!sanSang.otp) { nutMa().forEach(n => n.disabled = true); bao(lyDo.chua_mo); }
       /* v658: trang đăng nhập Club đã có câu mời riêng (khối CLUB), dòng trạng thái để trống tới khi có việc cần báo. */
       else if (!maDon) bao(quayQua ? C('tv767_qua_bat_dau', 'Nhập số điện thoại để nhận quà.') : '');
-      if (tuLoiMoi && !quayQua) {
+      if (maQua && !quayQua) await gioiThieuQua();
+      else if (tuLoiMoi && !quayQua) {
         const cau = document.querySelector('.cl-cau');
         if (cau) cau.textContent = C('tv821_cau_moi', 'Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.');
       }

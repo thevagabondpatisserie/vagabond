@@ -18,6 +18,7 @@ function posKmChuKy() {
 }
 
 async function posTinhKm() {
+  await posQuaVi();
   /* v607 (anh Viet 21/10/2026): da chon khach (go so dien thoai hoac chon
      khach cong no) thi cung phai hoi may chu: khach hang Ambassador, Family...
      duoc giam theo hang ngay ca khi khong chon chuong trinh nao. */
@@ -39,12 +40,62 @@ async function posTinhKm() {
     });
     kq.ck = ck;
     posDon.kmKq = kq;
+    /* Quà ví không còn đủ điều kiện (vừa bớt món, vừa chọn chương trình không cộng dồn): rút món quà ra, không để tính tiền khách. */
+    if (posDon.quaVi && posDon.quaVi.ma && posDon.quaVi.ma === posDon.maVc &&
+        !(kq.ap || []).some(function (a) { return a.voucher === posDon.maVc; })) {
+      posThoiQuaVi();
+      return posTinhKm();
+    }
   } catch (e) {
+    /* Quà ví máy tự áp mà không dùng được thì máy tự rút, thu ngân không phải xử. */
+    if (posDon.quaVi && posDon.quaVi.ma && posDon.quaVi.ma === posDon.maVc) { posThoiQuaVi(); return posTinhKm(); }
     /* Ma voucher hong thi go han ra khoi bill, khong de ket man hinh. */
     posDon.kmKq = null;
     posDon.maVc = '';
     toast((e && e.message) || 'Không tính được khuyến mãi', 4200);
   }
+}
+
+/* v1218 Le Petit Cadeau: hoá đơn vừa gắn khách thì hỏi máy chủ khách có đang chọn dùng quà trong ví không, có thì tự áp mã.
+   Thu ngân đã bỏ mã, đang dùng mã khác, hay khách không có quà thì thôi. Hỏi lại sau 20 giây vì khách có thể vừa bấm chọn. */
+async function posQuaVi() {
+  var kh = (posDon.khach_no && posDon.khach_no.ma) || posDon.khach_ma || '', d = posDon;
+  if (d.quaVi && d.quaVi.kh !== kh) posBoQuaVi();
+  /* Thu ngân vừa đổi sang mã khác hay xoá mã: món quà của mã cũ phải rời giỏ, nếu không khách bị tính tiền món không đặt. */
+  if (d.quaVi && d.quaVi.ma && d.maVc !== d.quaVi.ma) { posBoQuaVi(); d.quaVi = { kh: kh, bo: 1, luc: Date.now() }; }
+  if (!kh || !(d.mon || []).length || d.maVc || (d.quaVi && (d.quaVi.bo || Date.now() - d.quaVi.luc < 20000))) return;
+  d.quaVi = { kh: kh, luc: Date.now(), bao: (d.quaVi || {}).bao };
+  try {
+    var r = await api('vagabond.qua_qr.qua_cho_quay', { khach: kh, quay: (posQuay && posQuay.ma) || '', nguon: posNguonThuc() });
+    if (posDon !== d || d.maVc || !d.quaVi || d.quaVi.kh !== kh) return;
+    if (r && r.ma) {
+      /* Món quà vào giỏ như một dòng riêng của đơn, tính giá bán rồi trừ đúng bằng đó: bếp và kho thấy món như mọi món khác. */
+      d.maVc = r.ma; d.quaVi.ma = r.ma; d.quaVi.them = r.mon || []; d.kmKq = null;
+      posThemMonTang(d.quaVi.them);
+      toast('Khách dùng quà trong ví: ' + r.ten, 3500);
+    } else if (r && r.het && !d.quaVi.bao) { d.quaVi.bao = 1; toast('Quà trong ví của khách đang hết hàng: ' + r.ten + '. Quà vẫn giữ cho lần sau.', 4500); }
+  } catch (e) { /* Không hỏi được thì bán như thường, thu ngân vẫn gõ mã được. */ }
+}
+/* Bỏ quà ví khỏi hoá đơn: rút đúng số món máy đã thêm, không đụng món khách mua. */
+function posBoQuaVi() {
+  var q = posDon.quaVi;
+  posDon.quaVi = null;
+  if (!q || !q.ma) return;
+  if (posDon.maVc === q.ma) posDon.maVc = '';
+  (q.them || []).forEach(function (t) {
+    var i = posDon.mon.map(function (m) { return m.item_code; }).lastIndexOf(t.item_code);
+    if (i < 0) return;
+    posDon.mon[i].qty -= t.qty;
+    if (posDon.mon[i].qty <= 0) posDon.mon.splice(i, 1);
+  });
+  posDon.kmKq = null;
+}
+/* Thu ngân tự bỏ mã quà ví: không tự áp lại cho hoá đơn này nữa. */
+function posThoiQuaVi() {
+  var q = posDon.quaVi;
+  if (!q || !q.ma || posDon.maVc !== q.ma) return;
+  posBoQuaVi();
+  posDon.quaVi = { kh: q.kh, bo: 1, luc: Date.now() };
 }
 
 function posKhoiKm() {
@@ -99,6 +150,17 @@ function posGiaTang(t) {
   var g = posQuay && posQuay.gia_rieng;
   return (g && Object.prototype.hasOwnProperty.call(g, t.item_code)) ? (+g[t.item_code] || t.rate) : t.rate;
 }
+function posThemMonTang(ds) {
+  (ds || []).forEach(function (t) {
+    var i = -1;
+    posDon.mon.forEach(function (m, k) { if (m.item_code === t.item_code) i = k; });
+    if (i >= 0) { posDon.mon[i].qty += t.qty; return; }
+    /* Món tặng tính theo giá quầy đang bán (giá điểm, không có thì giá chung)
+       như mọi món khác, vì máy chủ đối chiếu đúng hai giá đó (v631). */
+    var x = (typeof dsItemsCache !== 'undefined' && dsItemsCache || []).filter(function (y) { return y.name === t.item_code; })[0] || {};
+    posDon.mon.push({ item_code: t.item_code, ten: x.item_name || t.ten || t.item_code, qty: t.qty, rate: posGiaTang(t), anh: x.image || '', nhom: '', tc: [], gc: '' });
+  });
+}
 function posNoiKm() {
   var n = document.getElementById('posKmChon');
   if (n) n.onclick = function () { posDoc(); posSheetChonKm(); };
@@ -107,14 +169,7 @@ function posNoiKm() {
   n = document.getElementById('posKmThemTang');
   if (n) n.onclick = function () {
     posDoc();
-    ((posDon.kmKq && posDon.kmKq.them_mon) || []).forEach(function (t) {
-      var i = -1;
-      posDon.mon.forEach(function (m, k) { if (m.item_code === t.item_code) i = k; });
-      if (i >= 0) posDon.mon[i].qty += t.qty;
-      /* Món tặng tính theo giá quầy đang bán (giá điểm, không có thì giá chung)
-         như mọi món khác, vì máy chủ đối chiếu đúng hai giá đó (v631). */
-      else posDon.mon.push({ item_code: t.item_code, ten: t.item_code, qty: t.qty, rate: posGiaTang(t), anh: '', nhom: '', tc: [], gc: '' });
-    });
+    posThemMonTang((posDon.kmKq && posDon.kmKq.them_mon) || []);
     posDon.kmKq = null;
     go(scrPosQuay, true);
   };
@@ -124,6 +179,7 @@ function posNoiKm() {
     if (!t) return;
     posDoc();
     var ma = t.getAttribute('data-kmbo');
+    if (posDon.quaVi && posDon.quaVi.ma && ((posDon.kmKq && posDon.kmKq.ap) || []).some(function (a) { return a.ma === ma && a.voucher === posDon.quaVi.ma; })) posThoiQuaVi();
     if (t.getAttribute('data-l') === 'combo') {
       posDon.combo = (posDon.combo || []).filter(function (c) { return c.ma !== ma; });
     } else {
@@ -307,7 +363,7 @@ function posSheetMaVc() {
   o.onkeydown = function (e) { if (e.key === 'Enter') ap(); };
   ov.onclick = function (e) {
     if (e.target === ov || e.target.hasAttribute('data-n')) return ov.remove();
-    if (e.target.hasAttribute('data-x')) { posDon.maVc = ''; posDon.kmKq = null; ov.remove(); return go(scrPosQuay, true); }
+    if (e.target.hasAttribute('data-x')) { posThoiQuaVi(); posDon.maVc = ''; posDon.kmKq = null; ov.remove(); return go(scrPosQuay, true); }
     if (e.target.hasAttribute('data-y')) ap();
     var vm = e.target.closest('[data-vcma]');
     if (vm) { o.value = vm.getAttribute('data-vcma'); ap(); }
@@ -1308,7 +1364,7 @@ async function kmSheetCtkm(ma) {
         .map(function (d) { return posChipNut('data-kmcm="' + d[0] + '"', d[1], k.cach_ma === d[0]); }).join('') + '</div>';
     if (k.cach_ma === 'Ma co dinh') html += kmO('MÃ CỐ ĐỊNH', 'kmMaCd', k.ma_co_dinh, 'VAGABOND10', 'text', 'Cashier gõ mã này khi tính tiền. Dùng bao nhiêu lần cũng được, chỉ bị chặn bởi hạn mức bên dưới.');
     if (k.cach_ma === 'Ma dung mot lan') html += kmO('HẠN DÙNG MẶC ĐỊNH CỦA MÃ', 'kmHanMa', k.han_ma, '', 'date', 'Lưu chương trình xong, qua thẻ <b>Lô mã</b> để xuất mã và gửi qua email.');
-    if (k.cach_ma === 'Ma dung mot lan') html += kmHtmlVi(k);
+    if (k.cach_ma === 'Ma dung mot lan') html += kmHtmlVi(k) + (k.cach_thuc === 'Tang mon' ? kmHtmlQr(k) : '');
 
     /* --- chong gian lan --- */
     html += '<div style="font-size:12.5px;color:#b3261e;font-weight:700;margin:14px 0 6px">CHỐNG GIAN LẬN</div>' +
@@ -1358,6 +1414,9 @@ async function kmSheetCtkm(ma) {
     if (document.getElementById('kmMaCd')) k.ma_co_dinh = kmV('kmMaCd');
     if (document.getElementById('kmHanMa')) k.han_ma = kmV('kmHanMa');
     if (document.getElementById('kmViHan')) k.vi_han_ngay = kmN('kmViHan');
+    [['kmQrTu', 'qr_don_tu'], ['kmQrNs', 'qr_ngan_sach'], ['kmQrQuet', 'qr_quet_ngay'], ['kmQrDc', 'qr_doi_chung'], ['kmQrHan', 'vi_han_ngay']].forEach(function (x) {
+      if (document.getElementById(x[0])) k[x[1]] = kmN(x[0]);
+    });
     if (document.getElementById('kmTran')) k.giam_toi_da = kmN('kmTran');
     if (document.getElementById('kmLanNgay')) k.lan_moi_ngay = kmN('kmLanNgay');
     if (document.getElementById('kmLanCa')) k.lan_moi_ca = kmN('kmLanCa');
@@ -1382,6 +1441,8 @@ async function kmSheetCtkm(ma) {
   function noiSuKien() {
     box.querySelector('.x').onclick = function () { ov.remove(); };
     bat('[data-kmc]', function (o) { kmSua.cach_thuc = o.getAttribute('data-kmc'); if (!kmLaTang(kmSua)) kmSua.tu_them = 0; });
+    bat('[data-kmqr]', function (o) { kmSua.qr_che_do = o.getAttribute('data-kmqr'); });
+    kmTaiSoQr(box);
     bat('[data-kmtt]', function () {
       kmSua.tu_them = kmSua.tu_them ? 0 : 1;
       if (kmSua.tu_them) { kmSua.cach_ma = 'Khong can ma'; kmSua.can_otp = 0; kmSua.vi_phat = 0; }
@@ -1554,6 +1615,53 @@ function kmHtmlVi(k) {
   return html + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#ecfdf3;color:#067647">' +
     'Ai nhận: theo mục Đối tượng khách ở trên. Mã chỉ dùng cho chính người nhận, thu ngân áp như mã quà chào mừng. ' +
     'Tin Zalo cùng chương trình gửi lại đúng mã trong ví, không phát mã thứ hai.</div>';
+}
+/* v1218 Le Petit Cadeau: đơn đủ tiền tự có mã QR quà. Mặc định Tắt; Mô phỏng chỉ đếm, khách không thấy gì. */
+var KM_QR = [
+  { k: 'Tat', nhan: 'Tắt', mo: 'Đang tắt. Không đơn nào có mã QR quà.' },
+  { k: 'Mo phong', nhan: 'Mô phỏng', mo: 'Hệ thống chỉ tính sẽ phát bao nhiêu quà, tốn bao nhiêu giá vốn. Khách chưa thấy gì.' },
+  { k: 'Tu chay', nhan: 'Tự chạy', mo: 'Hoá đơn quầy in thêm mã QR, trang đơn và biên nhận của khách có nút Nhận quà. Khách quét, đăng nhập, quà vào ví; khách chọn dùng thì món quà tự có trong đơn kế tiếp.' }
+];
+function kmHtmlQr(k) {
+  var m = kmViMuc(KM_QR, k.qr_che_do);
+  var o = function (nhan, id, gt, mo) {
+    return '<div style="margin-bottom:11px"><div style="' + KM_VI_TIEU.replace('8px 0 6px', '0 0 5px') + '">' + nhan + '</div>' +
+      '<input class="tin" id="' + id + '" type="text" data-oso="1" value="' + h(gt) + '" placeholder="0">' +
+      '<div style="' + KM_VI_GIAI.replace('margin-bottom:10px', 'margin-top:4px') + '">' + mo + '</div></div>';
+  };
+  var html = '<div style="' + KM_VI_TIEU.replace('8px 0', '14px 0') + '">QUÀ TRÊN MÃ QR</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px">' +
+    KM_QR.map(function (x) { return posChipNut('data-kmqr="' + x.k + '"', x.nhan, m.k === x.k); }).join('') + '</div>' +
+    '<div style="' + KM_VI_GIAI + '">' + m.mo + '</div>';
+  if (m.k === 'Tat') return html;
+  var so = function (v, mac) { return v == null || v === '' ? mac : v; };
+  html += o('ĐƠN TỪ BAO NHIÊU TIỀN (đ)', 'kmQrTu', so(k.qr_don_tu, 0), 'Tính trên tiền bánh khách trả sau giảm giá.') +
+    o('NGÂN SÁCH GIÁ VỐN (đ)', 'kmQrNs', so(k.qr_ngan_sach, 0), 'Hệ thống giữ giá vốn từng phần quà, chạm ngân sách thì tự ngừng phát.') +
+    o('QUÉT NHẬN TRONG BAO NHIÊU NGÀY', 'kmQrQuet', so(k.qr_quet_ngay, 30), 'Tính từ ngày đơn trả đủ tiền.') +
+    (k.vi_phat ? '' : o('NHẬN RỒI DÙNG TRONG BAO NHIÊU NGÀY', 'kmQrHan', so(k.vi_han_ngay, 30), 'Không quá ngày kết thúc chương trình.')) +
+    o('PHẦN TRĂM KHÁCH ĐỐI CHỨNG', 'kmQrDc', so(k.qr_doi_chung, 10), 'Nhóm khách không nhận quà, để so xem quà có làm khách quay lại nhiều hơn không.');
+  return html + (k.name ? '<div id="kmQrSo" data-km="' + h(k.name) + '" style="' + KM_VI_GIAI + '">Đang đọc số liệu</div>' : '');
+}
+function kmQrSoSanh(s) {
+  if (!s.du) return '<div style="padding-top:6px">Đang gom số khách quay lại: ' + money(s.n_qua) + ' khách có quà, ' + money(s.n_doi_chung) + ' khách đối chứng. Mỗi nhóm đủ 30 khách thì có kết luận.</div>';
+  return '<div style="padding-top:6px">Quay lại trong 30 ngày: khách có quà ' + String(s.tl_qua).replace('.', ',') + '%, đối chứng ' + String(s.tl_doi_chung).replace('.', ',') + '%. Lãi tăng thêm sau khi trừ giá vốn quà: <b>' + money(s.lai_them) + ' đ</b>.</div>';
+}
+/* goc là tờ phiếu: lúc mở lần đầu tờ phiếu chưa nằm trong trang nên không tìm theo document. */
+async function kmTaiSoQr(goc) {
+  var o = goc.querySelector('#kmQrSo');
+  if (!o) return;
+  var dong = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eef0f3"><span>' + a + '</span><b style="color:#101828;text-align:right">' + b + '</b></div>'; };
+  try {
+    var r = await api('vagabond.qua_qr.so_lieu', { ctkm: o.getAttribute('data-km') });
+    if (!o.isConnected) return;
+    var s = r.so_sanh;
+    o.innerHTML = (r.thieu_von ? '<div style="color:#b3261e;margin-bottom:6px">Món quà chưa có giá vốn nên hệ thống chưa phát. Kế toán kiểm giá vốn của món.</div>' : '') +
+      (r.mo_phong ? dong('Mô phỏng: sẽ phát', money(r.mo_phong) + ' phần, ' + money(r.von_mo_phong) + ' đ giá vốn') : '') +
+      dong('Đã phát', money(r.cap) + ' phần') + dong('Khách đã nhận', money(r.nhan) + ' phần') + dong('Đã dùng', money(r.doi) + ' phần, ' + money(r.von_doi) + ' đ giá vốn') +
+      dong('Đang giữ ngân sách', money(r.giu_ngan_sach) + ' đ') + dong('Cần xử lý', money(r.ngoai_le) + ' trên ' + money(r.cap) + ' phần') +
+      (r.cac_le || []).map(function (x) { return '<div style="color:#b3261e;padding:6px 0">' + h(x.hoa_don || x.don) + ': ' + h(x.ly_do) + '</div>'; }).join('') +
+      (s ? kmQrSoSanh(s) : '<div style="padding-top:6px">Sau 30 ngày có số khách quay lại và lãi tăng thêm so với nhóm đối chứng.</div>');
+  } catch (e) { if (o.isConnected) o.textContent = 'Chưa đọc được số liệu. Mở lại phiếu để thử lại.'; }
 }
 /* v630: câu lỗi máy chủ gửi kèm (ảnh quá lớn, sai định dạng) thay cho câu chung. */
 function vgbLoiTaiAnh(j) {

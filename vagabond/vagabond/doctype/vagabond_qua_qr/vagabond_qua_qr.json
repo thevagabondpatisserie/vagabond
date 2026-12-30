@@ -1,0 +1,232 @@
+{
+ "actions": [],
+ "autoname": "QQR-.#######",
+ "creation": "2026-12-30 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ctkm",
+  "ten_ctkm",
+  "don",
+  "khach_goc",
+  "trang_thai",
+  "cb1",
+  "ma",
+  "luc",
+  "han_quet",
+  "muc_don",
+  "kiem_luc",
+  "sb_qua",
+  "cau_qua",
+  "so_mon",
+  "cb2",
+  "gia_von_uoc",
+  "gia_von_that",
+  "sb_doi",
+  "khach",
+  "nhan_luc",
+  "voucher",
+  "cb3",
+  "don_doi",
+  "hoa_don_doi",
+  "ngoai_le"
+ ],
+ "fields": [
+  {
+   "fieldname": "ctkm",
+   "fieldtype": "Link",
+   "label": "Chương trình",
+   "read_only": 1,
+   "options": "Vagabond CTKM",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_ctkm",
+   "fieldtype": "Data",
+   "label": "Tên chương trình",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "don",
+   "fieldtype": "Data",
+   "label": "Đơn gốc",
+   "read_only": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Mã đơn đặt hoặc số hoá đơn quầy đã sinh quyền nhận quà. Mỗi đơn một quyền."
+  },
+  {
+   "fieldname": "khach_goc",
+   "fieldtype": "Link",
+   "label": "Khách mua đơn gốc",
+   "read_only": 1,
+   "options": "Customer",
+   "description": "Chỉ có khi số điện thoại ra đúng một hồ sơ."
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Mo phong\nDoi chung\nCho nhan\nDa nhan\nDa dung\nHet han\nThu hoi",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ma",
+   "fieldtype": "Data",
+   "label": "Mã trên QR",
+   "read_only": 1,
+   "hidden": 1,
+   "permlevel": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc cấp",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "han_quet",
+   "fieldtype": "Date",
+   "label": "Quét tới hết ngày",
+   "read_only": 1
+  },
+  {
+   "fieldname": "muc_don",
+   "fieldtype": "Currency",
+   "label": "Mức đơn lúc cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kiem_luc",
+   "fieldtype": "Datetime",
+   "label": "Lần soát gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_qua",
+   "fieldtype": "Section Break",
+   "label": "Món quà"
+  },
+  {
+   "fieldname": "cau_qua",
+   "fieldtype": "Data",
+   "label": "Quà",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_mon",
+   "fieldtype": "Float",
+   "label": "Số món",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gia_von_uoc",
+   "fieldtype": "Currency",
+   "label": "Giá vốn ước lúc cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gia_von_that",
+   "fieldtype": "Currency",
+   "label": "Giá vốn thật trên sổ kho",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_doi",
+   "fieldtype": "Section Break",
+   "label": "Nhận và đổi"
+  },
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Người nhận quà",
+   "read_only": 1,
+   "options": "Customer",
+   "search_index": 1
+  },
+  {
+   "fieldname": "nhan_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nhận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "voucher",
+   "fieldtype": "Data",
+   "label": "Mã trong ví",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "don_doi",
+   "fieldtype": "Data",
+   "label": "Đơn đã đổi quà",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hoa_don_doi",
+   "fieldtype": "Link",
+   "label": "Hoá đơn đã đổi quà",
+   "read_only": 1,
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "ngoai_le",
+   "fieldtype": "Small Text",
+   "label": "Ngoại lệ cần xử",
+   "read_only": 1,
+   "in_standard_filter": 0
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Qua QR",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "luc",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "don",
+ "track_changes": 0,
+ "description": "v1218 #760: quyền nhận quà trên mã QR. Hệ thống ghi, người chỉ xem."
+}

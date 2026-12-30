@@ -1194,6 +1194,8 @@ scheduler_events.setdefault("hourly_long", []).append("vagabond.doi_soat_vendor.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.don_hang.tra_uu_dai_don_huy")
 # v1117: đơn chat đã huỷ hoặc quá ngày nhận mà chưa trả tiền, còn giữ điểm khách dùng trên link thì trả lại.
 scheduler_events["cron"]["*/15 * * * *"].append("vagabond.diem_don.quet_tra_diem")
+# v1218: quà trên mã QR, bù đơn còn sót, hết hạn, thu hồi, đối chiếu giá vốn. Chưa chương trình nào bật thì gần như không làm gì.
+scheduler_events["cron"]["*/15 * * * *"].append("vagabond.qua_qr.quet")
 
 # Bộ sao kê chỉ được ghi qua cửa có khóa và kiểm quyền, không từ payload Desk.
 for _dt_bo_sk in ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry",

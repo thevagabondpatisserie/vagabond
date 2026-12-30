@@ -1008,3 +1008,4 @@ vagabond.patches.dong_bo_cau_truc #v1233
 vagabond.patches.v1234_nhap_may_de_xuat
 vagabond.patches.dong_bo_cau_truc #v1234
 vagabond.patches.dong_bo_cau_truc #v1235
+vagabond.patches.dong_bo_cau_truc #v1236

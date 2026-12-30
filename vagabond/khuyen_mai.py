@@ -626,7 +626,7 @@ def _tinh_mot(km, gio, tong_hd):
 		# -25.000", va de bao cao biet nhan vien da tang di bao nhieu TIEN.
 		# Neu them dong gia 0 thi moi mon tang deu ghi nhan 0d, ai tang bao
 		# nhieu cung khong soi ra duoc.
-		them.append({"item_code": ma, "qty": n, "rate": _gia_ban(ma), "tang": 1})
+		them.append({"item_code": ma, "qty": n, "rate": _gia_ban(ma), "tang": 1, "ten": _ten_mon(ma)})
 		ten_uu_dai.append("được tặng %s x%g (chưa có trong đơn)" % (_ten_mon(ma), n))
 
 	if not giam and not them:
@@ -840,7 +840,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			"tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 			"doi_tuong", "hang_khach", "nhom_khach", "nhom_mon", "da_dung",
 			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da", "so_qua_toi_da",
-			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them",
+			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them", "qr_che_do",
 		] + THU_TRONG_TUAN,
 		order_by="uu_tien asc, ten asc",
 		limit_page_length=0,
@@ -1098,6 +1098,10 @@ def _tra_ma(ma, quay=None, nguon=None):
 		frappe.throw("Mã %s đã bị huỷ." % ma)
 	if v.han_dung and getdate(v.han_dung) < getdate(nowdate()):
 		frappe.throw("Mã %s hết hạn ngày %s." % (ma, v.han_dung))
+	from vagabond import qua_qr
+
+	if not qua_qr.goc_con_dat(ma):
+		frappe.throw("Quà %s không còn dùng được vì đơn tặng quà đã huỷ hoặc đã hoàn tiền." % ma)
 	km = _doc_ctkm(v.ctkm)
 	if not cint(km.get("bat")):
 		frappe.throw("Chương trình của mã %s đang tắt." % ma)
@@ -1701,6 +1705,7 @@ TRUONG_CTKM = [
 	"han_ma", "can_otp", "lan_moi_ngay", "lan_moi_ca", "lan_moi_khach",
 	"so_lan_toi_da", "so_qua_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
 	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "tu_them", "ten_qua_web",
+	"qr_che_do", "qr_don_tu", "qr_ngan_sach", "qr_quet_ngay", "qr_doi_chung",
 ] + THU_TRONG_TUAN
 
 

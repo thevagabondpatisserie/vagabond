@@ -1001,6 +1001,8 @@ def tao_don(don=None):
 	if cua_don.bat():
 		# v1161: chương trình tặng kèm chọn kênh Website đọc dấu này. Pancake không nhận ô lạ nên chỉ gửi vào sổ đơn ERP.
 		body["tu_web"] = 1
+		if diem_web.phien_dung_so(dien_thoai):
+			body["khach_phien"] = 1
 	nguon = str(c.pancake_order_source_id or "").strip()
 	if nguon:
 		try:
@@ -1267,6 +1269,8 @@ def tao_don(don=None):
 	# NGOAI LE DUY NHAT (v598): Pancake tra loi ro rang la chan THE ("[tags]"),
 	# tuc chua tao don. Khi do gui lai MOT lan, chi giu the khung gio, ghi cac the
 	# con lai vao ghi chu, de mot cau hinh the ben Pancake khong lam hong ca don.
+	if cua_don.bat():
+		body["don_web"] = ban_ghi.name  # v1218: quà trong ví là bánh thì giữ suất vào chính đơn web này
 	ma_http, du_lieu, loi_mang = _gui_pancake(shop_id, k, body, ban_ghi.name)
 	if la_loi_the(ma_http, du_lieu) and len(body.get("tags") or []) > 1:
 		giu, chu = bot_the(body["tags"])
