@@ -474,12 +474,12 @@ def toi():
 
 def _khoi_sinh_nhat(kh, nguoi=0, ngan_sach=0):
 	"""v1220: khối Sinh nhật sắp tới. Đọc hỏng thì ẩn khối, không làm hỏng trang thành viên."""
-	if not (kh or {}).get('vgb_sinh_nhat'):
+	if not (kh or {}).get('name'):
 		return None
 	try:
 		from vagabond import nhac_sinh_nhat
 
-		return nhac_sinh_nhat.cho_trang(kh['name'], kh['vgb_sinh_nhat'], nguoi, ngan_sach)
+		return nhac_sinh_nhat.cho_trang(kh['name'], kh.get('vgb_sinh_nhat'), nguoi, ngan_sach)
 	except Exception:
 		frappe.log_error(title="Trang thành viên: gợi ý bánh sinh nhật", message=frappe.get_traceback())
 		return None
@@ -497,6 +497,38 @@ def goi_y_sinh_nhat(nguoi=0, ngan_sach=0):
 	if ly:
 		return {'ok':0,'ly_do':ly}
 	return {'ok':1, 'sinh_nhat':_khoi_sinh_nhat(kh, nguoi, ngan_sach)}
+
+
+def _doi_ngay_nhac(viec):
+	"""Khách lấy theo phiên đã xác thực, không nhận mã khách từ trình duyệt. `viec(khách)` trả mã lỗi, rỗng là xong."""
+	_khong_cache()
+	so = _so_phien()
+	if not so:
+		return {'ok':0,'ly_do':'chua_dang_nhap'}
+	kh, ly = _khach_cua_so(_dn()._sdt_noi_dia(so))
+	ly = ly or ('can_doi_chieu' if not kh else viec(kh['name']))
+	if ly:
+		return {'ok':0,'ly_do':ly}
+	frappe.db.commit()
+	return {'ok':1, 'sinh_nhat':_khoi_sinh_nhat(kh)}
+
+
+@frappe.whitelist(allow_guest=True, methods=['POST'])
+@rate_limit(limit=30, seconds=600)
+def them_ngay_nhac(ngay=None, thang=None, ten=None):
+	"""v1225: khách thêm một ngày để được nhắc đặt bánh mỗi năm."""
+	from vagabond import nhac_sinh_nhat
+
+	return _doi_ngay_nhac(lambda k: nhac_sinh_nhat.them_ngay(k, ngay, thang, ten))
+
+
+@frappe.whitelist(allow_guest=True, methods=['POST'])
+@rate_limit(limit=30, seconds=600)
+def bo_ngay_nhac(ma=None):
+	"""v1225: khách bỏ một ngày của chính mình."""
+	from vagabond import nhac_sinh_nhat
+
+	return _doi_ngay_nhac(lambda k: nhac_sinh_nhat.bo_ngay(k, ma))
 
 
 def _lich_su(khach, noi_dia, bat_dau=0):

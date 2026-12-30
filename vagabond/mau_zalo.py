@@ -88,6 +88,7 @@ O_SAN = (
 	{"ten": "diem_hoan", "nhan": "Điểm được hoàn", "kieu": "10", "vd": "20000"},
 	{"ten": "diem_het_han", "nhan": "Điểm sắp hết hạn", "kieu": "10", "vd": "12000"},
 	{"ten": "ngay_het_han", "nhan": "Ngày điểm hết hạn", "kieu": "11", "vd": "31/01/2027"},
+	{"ten": "ten_dip", "nhan": "Tên dịp (Sinh nhật, hoặc tên khách đặt)", "kieu": "9", "vd": "Sinh nhật"},
 	{"ten": "ngay_sinh_nhat", "nhan": "Ngày sinh nhật", "kieu": "11", "vd": "20/01/2027"},
 	{"ten": "so_ngay_con", "nhan": "Còn mấy ngày tới sinh nhật", "kieu": "10", "vd": "14"},
 	{"ten": "ngay_nhan", "nhan": "Ngày nhận bánh gợi ý", "kieu": "11", "vd": "20/01/2027"},

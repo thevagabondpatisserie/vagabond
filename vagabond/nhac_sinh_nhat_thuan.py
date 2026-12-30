@@ -15,6 +15,42 @@ NGUOI_THEO_CO = {12: (2, 4), 16: (6, 8), 18: (8, 10), 20: (10, 12)}
 NGUOI = (0, 4, 8, 12, 20)            # 0 là chưa chọn
 NGAN_SACH = (0, 700000, 1000000, 1500000)
 SO_GOI_Y = 4
+NGAY_TOI_DA = 20     # số ngày một khách thêm được
+TEN_DIP_DAI = 40
+NGAY_THANG = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+
+def doc_ngay(ngay, thang):
+	"""Ngày, tháng khách chọn, None khi không có thật. 29/02 hợp lệ, năm thường nhắc vào 28/02."""
+	try:
+		n, t = int(ngay), int(thang)
+	except (TypeError, ValueError):
+		return None
+	return (n, t) if 1 <= t <= 12 and 1 <= n <= NGAY_THANG[t - 1] else None
+
+
+def doc_ten_dip(chu):
+	"""Tên dịp khách gõ: một dòng, gọn, để trống thì là Ngày đáng nhớ."""
+	x = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f<>]", " ", str(chu or ""))).strip()
+	return x[:TEN_DIP_DAI].strip() or "Ngày đáng nhớ"
+
+
+def gom_ngay(dong):
+	"""Các lần mua bánh nguyên ổ [(ngày mua, tên bánh)] gom theo ngày và tháng: {(ngày, tháng): {nam: [mới nhất trước], banh: tên bánh lần mới nhất}}."""
+	ra = {}
+	for d, ten in sorted(dong, key=lambda x: str(x[0]), reverse=True):
+		o = ra.setdefault((d.day, d.month), {"nam": [], "banh": ten})
+		if d.year not in o["nam"]:
+			o["nam"].append(d.year)
+	return ra
+
+
+def tach_khoa(khoa):
+	"""Khoá tin thành (năm, (ngày, tháng) của ngày khách thêm hoặc None khi là sinh nhật)."""
+	p = str(khoa or "").split(":")
+	nam = int(p[-1]) if p[-1].isdigit() else 0
+	m = re.fullmatch(r"(\d{2})(\d{2})-\d+", p[-2]) if len(p) > 1 else None
+	return nam, (int(m.group(1)), int(m.group(2))) if m else None
 
 
 def doc_moc(chu):
@@ -67,7 +103,7 @@ def vi_sao_khong(kh, con_lai, da_dat, co_banh, tin_qua=False):
 	if not kh.get("dong_y"):
 		return "Khách không còn đồng ý nhận tin Zalo."
 	if con_lai is None or con_lai < 0:
-		return "Khách đã qua sinh nhật hoặc không còn ngày sinh, không gửi lời nhắc muộn."
+		return "Khách đã qua sinh nhật (hoặc ngày nhờ nhắc), hoặc không còn ngày sinh, không gửi lời nhắc muộn."
 	if da_dat:
 		return "Khách đã đặt bánh cho dịp này: %s." % da_dat
 	if tin_qua:

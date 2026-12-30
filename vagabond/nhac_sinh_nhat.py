@@ -19,7 +19,9 @@ from vagabond import zalo_kich_ban as Z
 MA = "nhac_sinh_nhat"
 MP = "Mô phỏng"
 O_KENH = "kenh_nhac_sn"
-NGAY_HIEN = 30       # trang Thành viên hiện gợi ý từ 30 ngày trước sinh nhật
+DT_NGAY = "Vagabond Ngay Nhac"
+THAM_SO_DIP = "ten_dip"   # mẫu Zalo phải có ô này thì mới nhắc được ngày khách tự thêm, không thì tin gọi nhầm là sinh nhật
+NGAY_HIEN = 30       # trang Thành viên hiện gợi ý bánh từ 30 ngày trước dịp
 LUI = (0, 1, 2)      # đúng ngày hết bánh thì tìm ngày nhận sớm hơn một, hai ngày
 
 
@@ -36,6 +38,30 @@ def sinh_nhat_toi(sn, nay):
 	nay = getdate(nay)
 	d = Z.sinh_nhat_nam(sn, nay.year)
 	return Z.sinh_nhat_nam(sn, nay.year + 1) if d and d < nay else d
+
+
+def _nam_thang(ngay, thang):
+	return "2000-%02d-%02d" % (thang, ngay)
+
+
+def ngay_khach(khach):
+	"""[(mã, tên dịp, ngày, tháng)] khách tự thêm. Hai hồ sơ gộp lại có thể trùng ngày, chỉ lấy dòng thêm trước."""
+	ra = {}
+	for r in frappe.get_all(DT_NGAY, filters={"khach": khach}, fields=["name", "ten_dip", "ngay", "thang"], order_by="creation, name"):
+		ra.setdefault((r.ngay, r.thang), (r.name, r.ten_dip, r.ngay, r.thang))
+	return list(ra.values())
+
+
+def lich_su_ngay(khach):
+	"""Mọi ngày khách đã mua bánh nguyên ổ, gom theo ngày và tháng. Bỏ hoá đơn huỷ, hàng tặng, hoá đơn đã trả hết."""
+	from vagabond.ghi_so_dieu_kien import HANG_TANG
+
+	return T.gom_ngay(frappe.db.sql("""select s.posting_date, i.item_name from `tabSales Invoice` s join `tabSales Invoice Item` i on i.parent = s.name
+		where s.customer = %s and s.docstatus = 1 and s.is_return = 0 and ifnull(s.vgb_huy, 0) = 0 and ifnull(s.vgb_pt_thanh_toan, '') != %s
+		and i.item_code like 'BAW%%' and i.amount > 0
+		and i.qty + ifnull((select sum(ti.qty) from `tabSales Invoice Item` ti join `tabSales Invoice` t on t.name = ti.parent
+			where t.return_against = s.name and t.is_return = 1 and t.docstatus = 1 and ti.item_code = i.item_code), 0) > 0.0001
+		order by s.posting_date desc, i.idx""", (khach, HANG_TANG)))
 
 
 # ---------------------------------------------------------------- khách đã đặt chưa
@@ -116,22 +142,37 @@ def che_do(c):
 	return "chay" if cint(c.get("bat")) else ("mo_phong" if cint(c.get("mo_phong")) else "tat")
 
 
+DK_KHACH = """ifnull(c.disabled, 0) = 0 and ifnull(h.dy_zalo, '') = 'Đồng ý' and ifnull(h.khong_quang_cao, 0) = 0 and ifnull(h.la_gop, 0) = 0
+	and ifnull(h.kenh_nhac_sn, '') in ('', %s)"""
+
+
 def _ung_vien(nay, moc):
-	"""[(khách, ngày sinh nhật, còn mấy ngày, mốc)] của mọi mốc hôm nay, kể cả mốc lỡ được bù."""
-	ra = []
+	"""[(khách, ngày của dịp, còn mấy ngày, mốc, (ngày, tháng) khách tự thêm hoặc None)] của mọi mốc hôm nay, kể cả mốc lỡ được bù.
+	Ngày tự thêm trùng sinh nhật thì chỉ nhắc một lần, theo sinh nhật."""
+	ra, co = [], set()
 	for con in T.cac_con(moc):
 		dip = nay + timedelta(days=con)
 		for thang, ngay in Z.ngay_sinh_can_quet(dip):
 			for r in frappe.db.sql("""select c.name from `tabCustomer` c join `tabVagabond Ho So CRM` h on h.name = c.name
-					where ifnull(c.disabled, 0) = 0 and month(c.vgb_sinh_nhat) = %s and day(c.vgb_sinh_nhat) = %s
-					and ifnull(h.dy_zalo, '') = 'Đồng ý' and ifnull(h.khong_quang_cao, 0) = 0 and ifnull(h.la_gop, 0) = 0
-					and ifnull(h.kenh_nhac_sn, '') in ('', %s) order by c.name""", (thang, ngay, T.KENH_ZALO)):
-				ra.append((r[0], dip, con, T.moc_cua(con, moc)))
+					where month(c.vgb_sinh_nhat) = %s and day(c.vgb_sinh_nhat) = %s and """ + DK_KHACH + " order by c.name", (thang, ngay, T.KENH_ZALO)):
+				ra.append((r[0], dip, con, T.moc_cua(con, moc), None))
+				co.add((r[0], dip))
+		for thang, ngay in Z.ngay_sinh_can_quet(dip):
+			for r in frappe.db.sql("""select distinct c.name from `tabVagabond Ngay Nhac` n join `tabCustomer` c on c.name = n.khach
+					join `tabVagabond Ho So CRM` h on h.name = c.name where n.thang = %s and n.ngay = %s and """ + DK_KHACH + " order by c.name", (thang, ngay, T.KENH_ZALO)):
+				if (r[0], dip) not in co:
+					ra.append((r[0], dip, con, T.moc_cua(con, moc), (ngay, thang)))
+					co.add((r[0], dip))
 	return ra
 
 
-def khoa(khach, nam, moc, mo_phong=False):
-	return "%s%s" % ("MP:" if mo_phong else "", Z.khoa_tin(MA, khach, moc="%s:%s" % (moc, nam)))
+def khoa(khach, nam, moc, mo_phong=False, rieng=None):
+	"""rieng: (ngày, tháng) khách tự thêm, để hai dịp của một khách không chặn nhau."""
+	return "%s%s" % ("MP:" if mo_phong else "", Z.khoa_tin(MA, khach, moc="%s%s:%s" % ("%02d%02d-" % rieng if rieng else "", moc, nam)))
+
+
+def _mau_co_ten_dip(c):
+	return any(p.get("name") == THAM_SO_DIP for p in Z.doc_tham_so((c or {}).get("mau_tham_so")))
 
 
 def quet(nay, chi=None):
@@ -142,25 +183,27 @@ def quet(nay, chi=None):
 		return 0
 	mp, moc, bay = nac == "mo_phong", cac_moc(c), Z._bay_gio()
 	ton, banh, n = None, {}, 0
-	for kh, dip, con, m in _ung_vien(getdate(nay), moc):
+	for kh, dip, con, m, rieng in _ung_vien(getdate(nay), moc):
 		if (chi is not None and kh not in chi) or Z._la_khach_gop(kh):
 			continue
-		k = khoa(kh, dip.year, m, mp)
+		k = khoa(kh, dip.year, m, mp, rieng)
 		# Khoá không kèm mốc là tin đã gửi bởi bản trước v1220 trong cùng năm: khách đó đã được nhắc rồi.
-		if frappe.db.exists(Z.DT_TIN, {"khoa": ["in", [k, Z.khoa_tin(MA, kh, moc=dip.year)]]}):
+		if frappe.db.exists(Z.DT_TIN, {"khoa": ["in", [k] if rieng else [k, Z.khoa_tin(MA, kh, moc=dip.year)]]}):
 			continue
 		if dip not in banh:
 			ton = ton or _ton()
 			banh[dip] = tim_banh(dip, bay, ton=ton)
 		hs = Z._ho_so(kh)
 		ly = T.vi_sao_khong(hs, con, da_dat(kh, hs.get("sdt84"), dip), banh[dip][1], _tin_qua(kh, dip, nay))
+		if not ly and rieng and not _mau_co_ten_dip(c):
+			ly = "Mẫu Zalo chưa có tham số %s nên chưa nhắc được ngày khách tự thêm." % THAM_SO_DIP
 		if not ly and not hs.get("sdt84"):
 			ly = "Khách chưa có số điện thoại."
 		if not ly and T.doi_chung(kh, c.get("doi_chung")):
 			ly = "%s: %d%% khách không nhận tin này để đo hiệu quả." % (Z.LY_DO_DOI_CHUNG, cint(c.get("doi_chung")))
 		if mp:
 			ngay, ds = banh[dip]
-			cau = ("Sẽ không nhắc. " + ly) if ly else "Sẽ nhắc qua Zalo, còn %d ngày tới sinh nhật. Nhận bánh %s: %s." % (con, Z.ngay_vn(ngay), ", ".join(x["ten"] for x in ds))
+			cau = ("Sẽ không nhắc. " + ly) if ly else "Sẽ nhắc qua Zalo, còn %d ngày tới %s. Nhận bánh %s: %s." % (con, "ngày khách nhờ nhắc" if rieng else "sinh nhật", Z.ngay_vn(ngay), ", ".join(x["ten"] for x in ds))
 			n += 1 if Z._ghi_cho(MA, k, kh, trang_thai=MP, loi=cau) else 0
 		else:
 			n += 1 if Z._ghi_cho(MA, k, kh, trang_thai=Z.TT_BO if ly else Z.TT_CHO, loi=ly) else 0
@@ -176,8 +219,11 @@ def _tin_qua(khach, dip, nay):
 def gia_tri(row, kh):
 	"""Xem lại NGAY TRƯỚC khi gửi: kênh, đồng ý, ngày sinh, đơn đã đặt, bánh còn nhận. Trả (tham số mẫu, lý do bỏ)."""
 	bay = Z._bay_gio()
-	nam = Z.so_nguyen(str(row.khoa or "").rsplit(":", 1)[-1])
-	dip = Z.sinh_nhat_nam(kh.get("sinh_nhat"), nam) if nam else None
+	nam, rieng = T.tach_khoa(row.khoa)
+	ten = "Sinh nhật"
+	if rieng:
+		ten = next((x[1] for x in ngay_khach(row.khach) if x[2:] == rieng), "")
+	dip = Z.sinh_nhat_nam(_nam_thang(*rieng) if rieng else kh.get("sinh_nhat"), nam) if nam and ten else None
 	con = (dip - bay.date()).days if dip else None
 	ly = T.vi_sao_khong(kh, con, True, True)
 	if not ly or ly.startswith("Khách đã đặt bánh"):  # các điều kiện của khách đều đạt thì mới đọc đơn và tồn
@@ -186,27 +232,78 @@ def gia_tri(row, kh):
 	if ly:
 		return None, ly
 	return {"ten_khach": kh["ten"], "hang": kh.get("hang") or "Thành viên", "tong_diem": Z.so_dep(float(kh.get("diem") or 0)), "ma_khach": row.khach,
-		"ngay_sinh_nhat": Z.ngay_vn(dip), "so_ngay_con": str(con), "ngay_nhan": Z.ngay_vn(ngay), "goi_y_banh": ", ".join(x["ten"] for x in ds[:2])}, ""
+		THAM_SO_DIP: ten, "ngay_sinh_nhat": Z.ngay_vn(dip), "so_ngay_con": str(con), "ngay_nhan": Z.ngay_vn(ngay), "goi_y_banh": ", ".join(x["ten"] for x in ds[:2])}, ""
 
 
 # ---------------------------------------------------------------- trang Thành viên
 
+def _kenh_trang(hs):
+	"""Trang nói đúng nơi khách sẽ được nhắc: chỉ hứa Zalo khi việc gửi đang chạy thật và mẫu nhắc được ngày khách tự thêm."""
+	c = Z._cau_hinh(MA) or {}
+	if che_do(c) != "chay" or not _mau_co_ten_dip(c) or T.kenh(hs.get(O_KENH)) != T.KENH_ZALO:
+		return "trang"
+	return "zalo" if hs.get("dy_zalo") == "Đồng ý" else "can_dong_y"
+
+
 def cho_trang(khach, sinh_nhat, nguoi=0, ngan_sach=0):
-	"""Khối Sinh nhật ở trang Thành viên. None là không hiện: chưa khai ngày, còn xa, hay khách đã chọn ngừng nhắc."""
+	"""Khối Birthday Concierge ở trang Thành viên: các ngày đang nhắc, mọi ngày khách từng đặt bánh, gợi ý bánh cho dịp gần nhất trong 30 ngày.
+	None là khách đã chọn ngừng nhắc."""
 	bay = Z._bay_gio()
-	dip = sinh_nhat_toi(sinh_nhat, bay.date())
-	if not dip or (dip - bay.date()).days > NGAY_HIEN:
-		return None
-	hs = frappe.db.get_value("Vagabond Ho So CRM", khach, ["sdt", O_KENH], as_dict=True) or {}
+	nay = bay.date()
+	hs = frappe.db.get_value("Vagabond Ho So CRM", khach, ["sdt", "dy_zalo", O_KENH], as_dict=True) or {}
 	if T.kenh(hs.get(O_KENH)) == T.KENH_TAT:
 		return None
-	so = hs.get("sdt") or frappe.db.get_value("Customer", khach, "mobile_no")
 	nguoi, ngan_sach = T.chon_so(nguoi, T.NGUOI), T.chon_so(ngan_sach, T.NGAN_SACH)
-	ra = {"ngay": Z.ngay_vn(dip), "con": (dip - bay.date()).days, "nguoi": nguoi, "ngan_sach": ngan_sach, "da_dat": da_dat(khach, so, dip), "banh": []}
-	if not ra["da_dat"]:
-		ngay, ds = tim_banh(dip, bay, nguoi, ngan_sach)
-		ra.update(nhan=Z.ngay_vn(ngay), banh=[{k: x[k] for k in ("ten", "cm", "gia", "anh", "link", "nguoi")} for x in ds])
+	nhac, co = [], set()
+	d = sinh_nhat_toi(sinh_nhat, nay)
+	if d:
+		nhac.append({"ma": "", "ten": "", "dip": d})
+		sn = getdate(sinh_nhat)
+		co.add((sn.day, sn.month))
+	for ma, ten, ng, th in ngay_khach(khach):
+		if (ng, th) not in co:
+			nhac.append({"ma": ma, "ten": ten, "dip": sinh_nhat_toi(_nam_thang(ng, th), nay)})
+			co.add((ng, th))
+	nhac.sort(key=lambda x: x["dip"])
+	cu = [dict(v, ngay=ng, thang=th, dang_nhac=1 if (ng, th) in co else 0, dip=sinh_nhat_toi(_nam_thang(ng, th), nay)) for (ng, th), v in lich_su_ngay(khach).items()]
+	cu.sort(key=lambda x: x["dip"])
+	hien = lambda x: dict({k: v for k, v in x.items() if k != "dip"}, ngay_hien="%02d/%02d" % (x["dip"].day, x["dip"].month), con=(x["dip"] - nay).days)  # noqa: E731
+	ra = {"nhac": [hien(x) for x in nhac], "da_mua": [dict(hien(x), ngay_hien="%02d/%02d" % (x["ngay"], x["thang"])) for x in cu], "them_duoc": 1 if len(nhac) < T.NGAY_TOI_DA else 0,
+		"kenh": _kenh_trang(hs), "ten": "", "ngay": "", "con": None, "nguoi": nguoi, "ngan_sach": ngan_sach, "da_dat": "", "gan": 0, "banh": []}
+	if not nhac:
+		return ra
+	dip = nhac[0]["dip"]
+	ra.update(ten=nhac[0]["ten"], ngay=Z.ngay_vn(dip), con=(dip - nay).days, gan=1 if (dip - nay).days <= NGAY_HIEN else 0)
+	if ra["gan"]:
+		ra["da_dat"] = da_dat(khach, hs.get("sdt") or frappe.db.get_value("Customer", khach, "mobile_no"), dip)
+		if not ra["da_dat"]:
+			ngay, ds = tim_banh(dip, bay, nguoi, ngan_sach)
+			ra.update(nhan=Z.ngay_vn(ngay), banh=[{k: x[k] for k in ("ten", "cm", "gia", "anh", "link", "nguoi")} for x in ds])
 	return ra
+
+
+def them_ngay(khach, ngay, thang, ten):
+	"""Khách thêm một ngày. Bấm hai lần hay hai máy cùng thêm vẫn là một dòng (khoá duy nhất), lần sau đổi tên dịp. Trả mã lỗi, rỗng là xong."""
+	x = T.doc_ngay(ngay, thang)
+	if not x:
+		return "ngay_nhac_khong_dung"
+	frappe.db.sql("select name from `tabCustomer` where name = %s for update", khach)  # đếm trần sau khoá
+	ten = T.doc_ten_dip(ten)
+	cu = frappe.db.get_value(DT_NGAY, {"khach": khach, "ngay": x[0], "thang": x[1]}, "name")
+	if cu:
+		frappe.db.set_value(DT_NGAY, cu, "ten_dip", ten)
+		return ""
+	if frappe.db.count(DT_NGAY, {"khach": khach}) >= T.NGAY_TOI_DA:
+		return "ngay_nhac_du"
+	frappe.get_doc({"doctype": DT_NGAY, "khach": khach, "ngay": x[0], "thang": x[1], "ten_dip": ten, "khoa": "%s:%02d%02d" % (khach, x[0], x[1])}).insert(ignore_permissions=True)
+	return ""
+
+
+def bo_ngay(khach, ma):
+	"""Khách bỏ một ngày của CHÍNH mình. Bỏ cả dòng trùng ngày còn lại sau khi gộp hồ sơ."""
+	r = frappe.db.get_value(DT_NGAY, {"name": str(ma or ""), "khach": khach}, ["ngay", "thang"], as_dict=True)
+	if r:
+		frappe.db.delete(DT_NGAY, {"khach": khach, "ngay": r.ngay, "thang": r.thang})
 
 
 # ---------------------------------------------------------------- cài đặt, số liệu
@@ -238,7 +335,9 @@ def so_lieu(nay=None):
 	nhan, dc = set(), set()
 	for r in frappe.db.sql("""select t.khach, t.khoa, t.trang_thai, t.loi, c.vgb_sinh_nhat sn from `tabVagabond Tin Zalo Khach` t join `tabCustomer` c on c.name = t.khach
 			where t.kich_ban = %s and t.trang_thai in (%s, %s) and t.creation >= %s""", (MA, Z.TT_GUI, Z.TT_BO, nay - timedelta(days=180)), as_dict=True):
-		dip = Z.sinh_nhat_nam(r.sn, Z.so_nguyen(str(r.khoa or "").rsplit(":", 1)[-1])) if r.sn else None
+		nam, rieng = T.tach_khoa(r.khoa)
+		goc = _nam_thang(*rieng) if rieng else r.sn
+		dip = Z.sinh_nhat_nam(goc, nam) if goc and nam else None
 		if not dip or dip + timedelta(days=T.SAU_DIP) >= nay:
 			continue
 		if r.trang_thai == Z.TT_GUI:

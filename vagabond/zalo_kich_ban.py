@@ -2528,7 +2528,7 @@ MAU_THU = {
 	"diem_tich": "9.000", "tong_diem": "25.400", "hang": "EXPLORER", "ten_uu_dai": "Giảm 10%",
 	"dieu_kien": "Dùng 1 lần cho 1 hoá đơn", "han_dung": "30/11/2026", "ma_voucher": "THUTHU",
 	"diem_het_han": "12.000", "ngay_het_han": "31/01/2027", "diem_hoan": "20.000", "ma_don": "DW-2611-00123",
-	"ma_khach": "KH-THU-0001", "ngay_sinh_nhat": "12/11/2026", "so_ngay_con": "14", "ngay_nhan": "12/11/2026", "goi_y_banh": "Bánh thử A, Bánh thử B",
+	"ma_khach": "KH-THU-0001", "ten_dip": "Sinh nhật", "ngay_sinh_nhat": "12/11/2026", "so_ngay_con": "14", "ngay_nhan": "12/11/2026", "goi_y_banh": "Bánh thử A, Bánh thử B",
 }
 
 
