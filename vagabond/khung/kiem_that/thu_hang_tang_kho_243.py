@@ -9,7 +9,7 @@ from unittest.mock import patch
 from frappe.utils import flt
 from vagabond import hang_tang, diem_ban
 from vagabond.khung.kiem_that import nen
-from vagabond.khung.kiem_that.nen import ca, cong_ty, la, dung
+from vagabond.khung.kiem_that.nen import ca, la, dung
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu, _bom_thu, _lo_thu
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen as _nen_thue
 from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl
@@ -330,3 +330,7 @@ def _insert_ghi_so():
     else:
         nen._DA_TAO.append((moi.doctype,moi.name));dung('phải chặn',False)
     la('không thêm SI',frappe.db.count('Sales Invoice'),truoc)
+
+
+# Codex #1301: mọi ca của tệp dùng Cài đặt riêng, khung kiểm Cài đặt nền giữ nguyên ngay trong ca.
+nen.cai_dat_rieng_cho_tep(__name__,'Vagabond Settings','Stock Settings','Accounts Settings')
