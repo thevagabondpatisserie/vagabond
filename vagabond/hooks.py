@@ -1579,8 +1579,6 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cham_cong.bao_mang_doi")
 # v953: ca đang nhường sắp tới giờ mà chưa ai nhận thì báo người phụ trách (chỉ bộ phận bật tự lo lịch mới có).
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
-# v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.
-scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
 # Nhắc người phụ trách duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026); 08:30 báo giám đốc đơn đã quá hạn.
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.nhac_duyet_ns.quet")
 scheduler_events.setdefault("cron", {}).setdefault("30 8 * * *", []).append("vagabond.nhac_duyet_ns.bao_giam_doc")

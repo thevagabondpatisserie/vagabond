@@ -730,7 +730,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_lo_lich_953,
 	thu_lich_tu_chay_955,
 	thu_so_nguoi_bo_phan_976,
-	thu_can_bang_lich_1008,
+	thu_de_xuat_lich_1234,
 	thu_lich_moi_quyen_1008,
 	thu_tang_ca_957,
 	# v1022 chấm công hỏi một câu khi bấm lệch, vào lại nối tiếp ca, 4G cho nhân viên giao hàng (anh Việt chọn 24/12/2026).

@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1234
+- Đề xuất lịch: hệ thống soạn nháp cả tuần
+- Đăng ký ca
+- Số người mỗi ca của từng bộ phận
+- Xếp lịch làm việc theo tuần
+Mới: Xếp lịch có nút Đề xuất lịch: hệ thống soạn nháp cả tuần, chia đều ca sáng tối, tránh ngày nhân viên báo bận, kể ca còn thiếu và vì sao. | Đề xuất lịch: hệ thống soạn nháp cả tuần
+Mới: Nhân viên báo ngày không làm được ở Đăng ký ca, trễ nhất hết Thứ Sáu tuần trước. | Đăng ký ca
+Sửa: Bỏ phần lịch tuần trước tự lặp và tự gửi. Lịch chỉ tới nhân viên khi người phụ trách bấm Gửi lịch cả tuần. | Đề xuất lịch: hệ thống soạn nháp cả tuần
+Việc Sales / Quầy: Trước tối Thứ Sáu, mở Đăng ký ca báo ngày bận tuần sau, rảnh cả tuần cũng bấm báo một lần. | Đăng ký ca
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 
@@ -1227,11 +1237,11 @@ Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm củ
 
 ## v1008
 - Nhân viên tự nhận ca, nhường ca
-- Lịch tự chạy mỗi tuần
+- Đề xuất lịch: hệ thống soạn nháp cả tuần
 - Lịch làm việc và gửi yêu cầu
 - Bật thông báo trên điện thoại
 Mới: Nhân viên đủ 48 giờ trong tuần vẫn tự nhận thêm ca, miễn hôm đó chưa có ca. | Nhân viên tự nhận ca, nhường ca
-Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, người phụ trách không phải dời tay. | Lịch tự chạy mỗi tuần
+Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, người phụ trách không phải dời tay. | Đề xuất lịch: hệ thống soạn nháp cả tuần
 Mới: Có lịch tuần mới thì Việc cần làm của từng người hiện dòng Đã có lịch tuần, mở xem là hết. | Lịch làm việc và gửi yêu cầu
 Mới: Mở app trên điện thoại còn thiếu quyền thông báo, vị trí thì hiện hộp hỏi, bấm Cho phép là xong. | Bật thông báo trên điện thoại
 Mới: Mọi nhân viên có hồ sơ nhân sự đều bật thông báo được, không cần quyền bán hàng. | Bật thông báo trên điện thoại
@@ -1446,9 +1456,9 @@ Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca ở Cài đặ
 Việc Sales / Quầy: Ở lại làm thêm thì chỉ chấm Ra ca lúc về thật, rồi bấm Gửi tăng ca ngay trên màn Chấm công. | Tăng ca: gửi, duyệt và vào tệp tính lương
 
 ## v970
-- Lịch tự chạy mỗi tuần
-Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Lịch tự chạy mỗi tuần
-Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Lịch tự chạy mỗi tuần và chọn ngày giờ gửi. | Lịch tự chạy mỗi tuần
+- Đề xuất lịch: hệ thống soạn nháp cả tuần
+Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Đề xuất lịch: hệ thống soạn nháp cả tuần
+Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Đề xuất lịch: hệ thống soạn nháp cả tuần và chọn ngày giờ gửi. | Đề xuất lịch: hệ thống soạn nháp cả tuần
 
 ## v969
 - Email gửi đi có banner theo từng loại
