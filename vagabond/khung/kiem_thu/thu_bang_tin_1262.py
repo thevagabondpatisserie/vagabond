@@ -52,7 +52,19 @@ def _khop():
 	a, b = _to("a", ("BTPM00001", "BTPM00002")), _to("b", ("BTPM00003",))
 	k = lambda *g, to=(a, b), luc=_luc(18): T.khop(list(g), luc, list(to))  # noqa: E731
 	la("hai mục cùng tờ chỉ tính một tờ", k(_g(ma_btp="BTPM00001"), _g(ma_btp="btpm00002")), ["a"])
-	la("chụp hai lần không ăn sang tờ khác", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00001"), to=(a, b, _to("c", ("BTPM00001",)))), ["a"])
+	la("chụp hai lần chỉ tính một tờ", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00001")), ["a"])
+	for ten in ("0", "z"):  # tên bản ghi đứng trước hay sau đều không được phân xử
+		ac = _to(ten, ("BTPM00001", "BTPM00009"))
+		la("ảnh tờ A+B, tờ A+C VẪN thiếu", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00002"), to=(a, ac)), ["a"])
+		la("so lại sau khi A+B đã nộp", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00002"), to=(dict(a, nop_luc=_luc(18)), ac)), [])
+		la("chỉ thấy món chung thì không tính tờ nào", k(_g(ma_btp="BTPM00001"), to=(a, ac)), [])
+		la("chụp cả hai tờ trong một ảnh", sorted(k(*[_g(ma_btp="BTPM0000%d" % i, anh=1) for i in (1, 2, 1, 9)], to=(a, ac))), sorted(["a", ten]))
+	hq, mai = _to("hq", ngay=NAY - timedelta(days=1)), _to("mai", ngay=NAY + timedelta(days=1))
+	sang = lambda *to, luc=_luc(8): k(_g(ma_btp="BTPM00001", ngay=None), to=to, luc=luc)  # noqa: E731
+	la("sáng nay gửi giấy không ghi ngày: hai ngày cùng món thì không đoán; hôm qua đã nộp trước đó, hay đã quá trưa, thì là của hôm nay", [sang(hq, a), sang(dict(hq, nop_luc=_luc(7)), a), sang(hq, a, luc=_luc(13)), sang(hq)], [[], ["a"], ["a"], ["hq"]])
+	la("chính ảnh đã nộp cho hôm qua so lại thì không ăn sang hôm nay", sang(dict(hq, nop_luc=_luc(8)), a), [])
+	la("ghi lệch ngày mà hôm trước hôm sau đều có thì không đoán", k(_g(ma_btp="BTPM00001"), to=(hq, mai)), [])
+	la("mã khác hẳn thì không ghép theo tên", k(_g(ma_btp="BTPM00077", ten="Món BTPM00001")), [])
 	la("lệch một ngày", k(_g(ma_btp="BTPM00003", ngay="04/01")), ["b"])
 	la("lệch hai ngày thì không", k(_g(ma_btp="BTPM00003", ngay="03/01")), [])
 	la("tờ còn trống", k(_g(ma_btp="BTPM00003", viet=False)), [])
