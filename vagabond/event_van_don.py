@@ -51,6 +51,8 @@ def khac(cu, moi):
 import frappe  # noqa: E402
 from frappe.utils import flt, nowdate  # noqa: E402
 
+from vagabond.si_van_don import nhac_xe_cu  # noqa: E402
+
 
 def _van_don(ten, khoa=False):
 	return frappe.db.get_value(VD, {"don_event": ten}, ["name", "trang_thai", "booking_id", "kenh", "shipper", "ma_don", "khach",
@@ -96,7 +98,7 @@ def dong_bo(doc, mo_lai=0):
 		frappe.db.set_value(VD, vd.name, {"trang_thai": "Chờ giao", "shipper": None, "kenh": "Shipper nội bộ", "chuyen": "", "thu_tu": 0,
 			"ly_do_loi": "", "ban_chup": "", "booking_id": "", "tracking_url": ""})
 		_ghi(vd, moi, mon)
-		return ""
+		return nhac_xe_cu(vd.kenh, vd.booking_id)
 	viec = viec_dong_bo(huy, vd, moi or _mon_khac(vd.name, mon))
 	if viec == "huy":
 		frappe.db.set_value(VD, vd.name, {"trang_thai": HUY, "chuyen": "", "thu_tu": 0, "ly_do_loi": DON_HUY})

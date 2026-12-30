@@ -440,6 +440,12 @@ if (require.main === module) (async function () {
   var apiEv = evm.g.api; evm.g.api = function (m, ts) { if (/event_van_don\.lap/.test(m)) evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; return apiEv(m, ts); };
   evm.ghi(); await evm.bam(evm.nut('E2'));
   la('v1254 phân công lập vận đơn cho đúng đơn event, không đồng bộ Pancake', evm.ghi().slice(0, 1), [['event_van_don.lap', { name: 'HD-E2' }]]);
+  /* Chuyến xe cũ (góp ý Codex, PR 1290): hỏi trước, không đồng ý thì không mở bảng phân công. */
+  var hoiXe = []; evm.ds[1].vdo = undefined; await evm.mo(); evm.g.confirmSheet = function (a, b) { hoiXe.push(b); return Promise.resolve(hoiXe.length > 1); };
+  var apiXe = evm.g.api; evm.g.api = function (m, ts) { return apiXe(m, ts).then(function (x) { return /event_van_don\.lap/.test(m) ? { name: 'VD-E2', nhac: 'Còn chuyến CX-1' } : x; }); };
+  evm.sheet = []; await evm.bam(evm.nut('E2')); var lan1 = evm.sheet.length;
+  evm.ds[1].vdo = undefined; await evm.mo(); evm.sheet = []; await evm.bam(evm.nut('E2'));
+  la('v1254 còn chuyến xe cũ thì hỏi, chưa rõ thì dừng, đã rõ thì phân công tiếp', [hoiXe, lan1, evm.sheet.length], [['Còn chuyến CX-1', 'Còn chuyến CX-1'], 0, 1]);
   await evm.g.sddXem(evm.ds[0], evm.g.sdd.kq); await nghi();
   var shEv = evm.tl.querySelectorAll('.sh').pop();
   la('v1254 trong đơn: giá gói, đã trả, còn phải thu', ['Giá gói12.000.000 đ', 'Khách đã trả6.000.000 đ', 'Còn phải thu6.000.000 đ'].map(function (x) { return shEv.textContent.indexOf(x) >= 0; }), [true, true, true]);

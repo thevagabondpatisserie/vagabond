@@ -81,6 +81,27 @@ def _viec():
 	la("chưa có vận đơn", ev.viec_dong_bo(0, None, 1), "")
 
 
+@ca("v1254 mở lại vận đơn từng gọi xe (đơn event và đơn sỉ): người bấm được nhắc đúng chuyến cũ; chưa gọi xe thì không nhắc")
+def _xe_cu():
+	from vagabond import si_van_don as sv
+
+	fr = mock.MagicMock()
+	fr._dict = dict
+	doc = mock.MagicMock()
+	doc.name, doc.trang_thai = "HD-1", "Đang thực hiện"
+	for ma, mong in (("CX-1", True), ("", False)):
+		vd = mock.MagicMock(trang_thai="Huỷ", booking_id=ma, kenh="BE", shipper=None)
+		vd.name = "VD-1"
+		with mock.patch.object(ev, "frappe", fr), mock.patch.object(ev, "_van_don", lambda *a, **k: vd), mock.patch.object(ev, "_ghi"), \
+				mock.patch.object(de, "_tom_tat", lambda d, h: DON), mock.patch.object(ev, "khac", lambda *a: {}):
+			la("event " + ma, "CX-1" in ev.dong_bo(doc, mo_lai=1), mong)
+		bs = mock.MagicMock()
+		bs.tom_tat.return_value = {"lich": "da_chot", "trang_thai": "cho_giao", "ngay_hen": HOM}
+		vd.ly_do_loi, vd.get = "", lambda k, d=None: {"trang_thai": "Huỷ", "ly_do_loi": ""}.get(k, d)
+		with mock.patch.object(sv, "frappe", fr), mock.patch.object(sv, "_van_don", lambda *a, **k: vd), mock.patch.object(sv, "_bs", lambda: bs):
+			la("sỉ " + ma, "CX-1" in sv.dong_bo("SO-1", mo_lai=1)["nhac"], mong)
+
+
 @ca("v1254 nhắc người giao có tính đơn event; máy không tự nhắn khách của đơn event trước giờ giao; đơn Sales lên không treo nhãn Chưa xem")
 def _nhac():
 	r = _dong(tien={"con": 0})

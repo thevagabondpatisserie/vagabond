@@ -1663,11 +1663,11 @@ function sddMoSheetCt(html) {
 /* Tìm vận đơn của đơn rồi mới làm tiếp. Đơn vừa lên chưa vào giao hàng thì đồng bộ ngày của đơn, đọc lại đúng dòng đó. */
 async function sddCoVd(r, lam) {
   if (r.vdo && r.vdo.name) return lam(r.vdo);
-  var con = vgbManNay(), v = null;
+  var con = vgbManNay(), v = null, kqLap = null;
   busy(true);
   try {
-    if (r.nguon === 'si') await api('vagabond.si_van_don.lap', { name: r.mo });
-    else if (r.nguon === 'event') await api('vagabond.event_van_don.lap', { name: r.mo });
+    if (r.nguon === 'si') kqLap = await api('vagabond.si_van_don.lap', { name: r.mo });
+    else if (r.nguon === 'event') kqLap = await api('vagabond.event_van_don.lap', { name: r.mo });
     else await api('vagabond.van_don.dong_bo_pancake', { ngay: r.ngay });
     var kq = await api('vagabond.so_don.danh_sach', { tu: r.ngay, den: r.ngay });
     v = ((kq.rows || []).filter(function (x) { return x.khoa === r.khoa; })[0] || {}).vdo;
@@ -1676,6 +1676,9 @@ async function sddCoVd(r, lam) {
   if (!con()) return;
   if (!v) return toast('Đơn này chưa vào danh sách giao hàng. Kiểm ngày nhận, địa chỉ của đơn rồi bấm lại sau ít phút.', 7000);
   r.vdo = v;
+  /* Mở lại vận đơn từng gọi xe: chuyến cũ bên hãng còn đó, người bấm phải biết trước khi gọi xe mới. */
+  if (kqLap && kqLap.nhac && !await confirmSheet('Còn chuyến xe cũ', kqLap.nhac, 'Đã rõ, làm tiếp')) return;
+  if (!con()) return;
   return lam(v);
 }
 /* Đơn chờ khách trả tiền mà cũng không thu hộ: chữ để nhắc trước khi giao, rỗng là không cần nhắc. */

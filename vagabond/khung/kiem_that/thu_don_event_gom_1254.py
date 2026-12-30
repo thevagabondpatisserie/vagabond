@@ -53,11 +53,13 @@ def _ca_doi():
 			(str(add_days(hom, 12)), "9 Đường Giả Mới", "Administrator", "", 0, 0.0, [(ma, 120.0)]))
 		la("chưa gọi xe thì không nhắc gì", (b or {}).get("nhac_giao"), "")
 		# Sales tự huỷ vận đơn: lưu đơn không tự mở, bấm Phân công mới mở.
-		frappe.db.set_value("Van Don", d.name, "trang_thai", "Huỷ")
+		frappe.db.set_value("Van Don", d.name, {"trang_thai": "Huỷ", "booking_id": "CHUYEN-GIA-1254", "kenh": "BE"})
 		moi["dia_diem"] = "10 Đường Giả Mới"
 		de.luu(moi, ten=ten, ban_so=2)
 		la("không tự mở lại", _vd(ten)[0].trang_thai, "Huỷ")
-		khong_nem("phân công lại", lambda: ev.lap(ten))
+		k = khong_nem("phân công lại", lambda: ev.lap(ten))
+		dung("nhắc chuyến xe cũ, kèm mã chuyến", "CHUYEN-GIA-1254" in (k or {}).get("nhac", "") and "BE" in k["nhac"])
+		la("mã chuyến cũ đã gỡ để gọi xe mới", frappe.db.get_value("Van Don", d.name, "booking_id") or "", "")
 		v = _vd(ten)
 		la("mở lại đúng tờ cũ, đúng địa chỉ mới, bỏ người cũ", [(x.name, x.trang_thai, x.dia_chi, x.shipper) for x in v], [(d.name, "Chờ giao", "10 Đường Giả Mới", None)])
 		khong_nem("huỷ đơn", lambda: de.huy(ten, "Khách giả huỷ"))
