@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1230
+- Điện thoại chưa bật thông báo thì app bị khoá
+- Bật thông báo trên điện thoại
+- Hạn duyệt đơn 24 giờ và nhắc duyệt
+Mới: Điện thoại chưa bật thông báo thì chỉ Vào ca, Ra ca được, các màn khác khoá tới khi bật xong. Màn khoá chỉ từng bước bật. | Điện thoại chưa bật thông báo thì app bị khoá
+Mới: Mở phân hệ Nhân sự là thấy ngay các đơn đang chờ mình duyệt, bấm một đơn là mở đúng đơn đó. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Việc mọi bộ phận: Mở app trên điện thoại, làm theo các bước trên màn để bật thông báo. iPhone phải thêm app ra màn hình chính trước. | Điện thoại chưa bật thông báo thì app bị khoá
+
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
 

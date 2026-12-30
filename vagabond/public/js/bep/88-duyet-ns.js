@@ -179,3 +179,45 @@ function dyHop(dong) {
   };
   return k;
 }
+
+/* ===== Đơn chờ duyệt ngay đầu phân hệ Nhân sự (anh Việt 30/12/2026: "Đưa vào việc cần làm trong màn Nhân sự của mỗi quản lý") =====
+   Khối trong scrNhom, không phải màn mới: chỉ các đơn CHÍNH người này phải duyệt, cùng nguồn với hộp nhắc (nhac_duyet_ns.cua_toi).
+   Bấm một dòng là mở Cấp quản lý duyệt đơn với đơn đó đứng đầu. Ai không có đơn thì không thấy khối. */
+var DY_KHOI_TOI_DA = 3, dyKhoiSo = -1;
+function dyKhoiKhung(tre, than) {
+  return '<div class="sec">Việc cần làm' + (tre ? '<i style="color:#b42318">' + tre + ' đơn quá 24 giờ</i>' : '') + '</div><div class="card">' + than + '</div>';
+}
+/* THUẦN: các đơn gấp nhất và nút xem hết. */
+function dyKhoiHtml(dong) {
+  var tre = dong.filter(function (x) { return x.han && +x.han.tre; }).length;
+  return dyKhoiKhung(tre, dong.slice(0, DY_KHOI_TOI_DA).map(function (r, i) {
+    return '<div role="button" tabindex="0" data-phim="1" data-dymo="' + h(r.ma) + '" style="display:flex;flex-direction:row;gap:10px;align-items:center;min-height:64px;padding:10px 16px;cursor:pointer' + (i ? ';border-top:1px solid #f2f4f7' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ho_ten) + '</div>' +
+      '<div style="font-size:14px;line-height:1.4;color:var(--ui-text-2,#475467)">' + h(r.ten_loai + ' · ' + r.ten_ngay) + '</div></div>' +
+      (r.han ? ccChip(r.han.chu, r.han.mau) : '') + '<span aria-hidden="true" style="color:#475467">›</span></div>';
+  }).join('') + '<div style="padding:4px 16px 14px"><button type="button" class="btn" data-dykhoi="1" style="width:100%;margin:0;min-height:48px">' +
+    (dong.length > 1 ? 'Duyệt cả ' + dong.length + ' đơn' : 'Mở đơn để duyệt') + '</button></div>');
+}
+/* Giữ chỗ trước khi có số, để các ô bên dưới không tụt xuống đúng lúc đang bấm. */
+function dyKhoiNs() {
+  var so = dyKhoiSo >= 0 ? dyKhoiSo : +((S.chamCong || {}).cho_duyet) || 0;
+  return '<div id="dyKhoi">' + (so ? dyKhoiKhung(0, '<div style="padding:16px;box-sizing:border-box;font-size:14px;color:var(--ui-text-2,#475467);min-height:' + (Math.min(so, DY_KHOI_TOI_DA) * 65 + 66) + 'px">Đang đọc đơn chờ bạn duyệt...</div>') : '') + '</div>';
+}
+async function dyKhoiTai() {
+  var o = document.getElementById('dyKhoi'), r = null;
+  try { r = await api('vagabond.nhac_duyet_ns.cua_toi', {}); } catch (e) { }
+  /* Đã sang màn khác hoặc màn vừa vẽ lại thì bỏ, lượt đọc sau lo. */
+  if (!o || !o.isConnected) return;
+  if (!r) { if (o.innerHTML) o.innerHTML = dyKhoiKhung(0, '<div style="padding:6px 16px 14px"><div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0">Chưa đọc được đơn chờ duyệt.</div><button type="button" class="btn gh" data-dykhoi="1" style="width:100%;margin:0;min-height:48px">Mở màn duyệt đơn</button></div>'); return; }
+  var dong = r.dong || [];
+  dyKhoiSo = dong.length;
+  o.innerHTML = dong.length ? dyKhoiHtml(dong) : '';
+}
+function dyKhoiBam(e) {
+  var t = e.target.closest('[data-dymo]');
+  if (!t && !e.target.closest('[data-dykhoi]')) return 0;
+  dyS = { tt: 'cho', nhom: '', khoang: '' };
+  dyMo = t ? t.getAttribute('data-dymo') : '';
+  vgbGo('NSDY');
+  return 1;
+}

@@ -67,7 +67,9 @@ async function bam(m, q) {
   const n = m.tl.querySelector(q); if (!n) throw new Error('không thấy ' + q);
   const p = n.closest('.shb').onclick({ target: n }); await nghi(); return p;
 }
-(async function () {
+/* Ca khác mượn app giả này: require('./nhac_duyet_1196.js'). */
+module.exports = { moApp, nghi, bang, don, nha };
+if (require.main === module) (async function () {
   await ca('hộp nhắc: đơn gấp nhất trước, Duyệt xong tới đơn kế, hết đơn thì đóng', async function () {
     const m = await moApp('/bep', '', { tra: { [HOP]: { nhan: 1, dong: [don('Y1'), don('Y2')] }, [XU]: { tt: 'Đã duyệt' } } });
     nha(m); m.chay('dyNhac()'); await nghi();

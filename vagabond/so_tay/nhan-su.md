@@ -1166,6 +1166,7 @@ Từ khoá: nhắc duyệt đơn, quá 24 giờ, hạn duyệt, đơn chờ bạ
 - Mọi loại đơn phải duyệt hoặc từ chối trong 24 giờ kể từ lúc gửi. Thẻ ghi Còn mấy giờ hoặc Quá hạn mấy giờ, đơn gửi trước đứng trước. Mở màn là thấy mọi đơn còn chờ, kể cả đơn tuần trước.
 - Có đơn là điện thoại người phụ trách bộ phận báo ngay. Chưa xử lý thì 3 giờ nhắc lại, quá 24 giờ thì mỗi giờ, từ 7:00 tới 21:00. Bấm thông báo mở đúng đơn.
 - Vào app có hộp "đơn chờ bạn duyệt": bấm [[Duyệt]] hoặc [[Từ chối]] ngay trên hộp. [[Để sau]] thì 15 phút nữa nhắc lại. Hộp chỉ nhắc, không khoá app.
+- Mở phân hệ Nhân sự là thấy mục Việc cần làm: các đơn đang chờ chính bạn duyệt, đơn gấp nhất đứng trên. Bấm một đơn để mở đúng đơn đó, bấm [[Duyệt cả N đơn]] để mở hết. Không có đơn thì mục này không hiện.
 - Bộ phận chưa chọn người phụ trách thì người phụ trách điểm làm nhận, không có nữa thì giám đốc nhận. Chọn người phụ trách ở Cài đặt chấm công.
 - Chưa bật thông báo mà đã nối Zalo thì nhận Zalo riêng, nhiều nhất hai tin một ngày. 8:30 sáng giám đốc nhận số đơn đã quá 24 giờ theo bộ phận.
 
