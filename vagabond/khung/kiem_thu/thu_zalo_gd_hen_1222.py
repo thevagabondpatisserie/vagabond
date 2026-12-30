@@ -473,8 +473,27 @@ def _():
 
 @ca("v1222 bộ lọc việc giám đốc quyết: có dấu, không dấu, số tiền; câu hỏi kho thường ngày không bị chặn oan")
 def _():
-	for x in ("Lương em sao", "luong em sao", "THƯỞNG tết", "em xin nghi mai", "2 triệu", "1.500.000đ", "50k", "gửi stk cho em", "hợp đồng khách", "công nợ bên kia", "cho em ứng tiền"):
+	for x in ("Lương em sao", "luong em sao", "THƯỞNG tết", "em xin nghi mai", "2 triệu", "1.500.000đ", "50k", "gửi stk cho em", "hợp đồng khách", "công nợ bên kia", "cho em ứng tiền",
+			"Anh dong y ung tien cho em mua bột", "đồng y nhé", "số lượng đủ rồi, con luong thì sao", "anh chuyen khoan rồi", "xin nghi một buổi"):
 		dung("chặn: " + x, T.nhay_cam(x))
-	for x in ("Số lượng bánh ở màn nào", "so luong banh o dau", "chất lượng bột kém", "Phiếu nhập 6 trang", "Bấm Duyệt không được", "kem 35 độ", "10kg bột", "phần mềm phát hành hôm qua"):
+	for x in ("Số lượng bánh ở màn nào", "so luong banh o dau", "chất lượng bột kém", "Phiếu nhập 6 trang", "Bấm Duyệt không được", "kem 35 độ", "10kg bột", "phần mềm phát hành hôm qua", "Tuyến giao hàng số 2", "so luong bột còn ít", "bánh thường ngày"):
 		la("không chặn: " + x, T.nhay_cam(x), False)
 	la("giờ gửi", [str(T.gio_gui(NAY.replace(hour=g))) for g in (6, 7, 21, 22)], ["2026-12-29 07:00:00", "2026-12-29 07:00:00", "2026-12-29 21:00:00", "2026-12-30 07:00:00"])
+
+
+@ca("v1222 Codex #1243: tin tự gửi thêm lúc 21:59, lượt chạy 22:01 thì chờ 7 giờ sáng, không gửi đêm, không bị coi là quá hạn; tin chủ đã duyệt thì theo giờ chủ chọn")
+def _():
+	kho = KhoHen()
+	_khung(kho, "Người Giả A")
+	_chon(kho, "Người Giả A")
+	kho.nay = NAY.replace(hour=21, minute=59)
+	ma = _them(kho, chu="tin muộn", hen=None)
+	_quet(kho, 7 * 60 + 1)
+	la("22:01 chưa gửi", (kho.gui, kho.hen[ma]["trang_thai"], str(kho.hen[ma]["hen"])), ([], T.DA_DUYET, "2026-12-30 07:00:00"))
+	_quet(kho, 16 * 60)
+	la("7 giờ gửi", [g[1] for g in kho.gui], ["tin muộn"])
+	kho.nay = NAY
+	ma = _them(kho, chu="Tháng này thưởng cho em", hen="2026-12-29 22:30")
+	_duyet(kho, ma, hen="2026-12-29 22:30")
+	_quet(kho, 7 * 60 + 31)
+	la("chủ duyệt giờ nào gửi giờ đó", len(kho.gui), 2)

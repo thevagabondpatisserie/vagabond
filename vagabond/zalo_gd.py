@@ -343,11 +343,9 @@ def _tu_lieu(cau):
 
 def _tu_gui(c):
 	"""Gửi các câu đã xếp tự gửi. Kiểm lại mọi điều kiện ngay trước khi gửi: chủ có thể vừa bỏ chọn khung chat này."""
-	if not T.trong_gio(now_datetime()):
-		return 0
 	n, han = 0, time.monotonic() + TRAN_GIAY
 	for x in frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_DUYET, "muc": T.TRA_LOI, "khong_doc": 0}, fields=["name", "kin"], order_by="luc asc", limit_page_length=0):
-		if time.monotonic() > han:
+		if time.monotonic() > han or not T.trong_gio(now_datetime()):
 			break
 		if not cint(_mo(x.kin, c.chu).get("tu")):
 			continue

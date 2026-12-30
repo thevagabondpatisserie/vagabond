@@ -74,7 +74,8 @@ _TIEN = r"\d[\d.,]*\s*(?:đồng|vnđ|vnd|đ|triệu|tr|tỷ|tỉ|nghìn|ngàn|k
 
 
 def _bo_dau(s):
-	return "".join(c for c in unicodedata.normalize("NFD", s.replace("đ", "d")) if not unicodedata.combining(c))
+	"""Bỏ dấu từng chữ, giữ nguyên độ dài để đối chiếu được với câu gốc."""
+	return "".join("d" if c == "đ" else unicodedata.normalize("NFD", c)[0] for c in s)
 
 
 RE_NHAY = re.compile(r"(?<!\w)(?:%s)(?!\w)|%s" % (_NHAY, _TIEN))
@@ -82,9 +83,12 @@ RE_NHAY_KHONG_DAU = re.compile(r"(?<!\w)(?:%s)(?!\w)|%s" % (_bo_dau(_NHAY).repla
 
 
 def nhay_cam(chu):
-	"""Tin có chạm tiền, lương, nhân sự, duyệt không. Câu gõ không dấu thì so chữ không dấu: thà để giám đốc xem thừa."""
+	"""Tin có chạm tiền, lương, nhân sự, duyệt không. Chữ gõ thiếu dấu, kể cả chỉ thiếu vài chữ trong câu, cũng tính: thà để giám đốc
+	xem thừa. Chữ gõ đủ dấu mà là chữ khác (phát hành, tuyến giao) thì không tính."""
 	s = re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(chu or "")).lower())
-	return bool(RE_NHAY.search(s) or (_bo_dau(s) == s and RE_NHAY_KHONG_DAU.search(s)))
+	if RE_NHAY.search(s):
+		return True
+	return any(_bo_dau(x) == x for m in RE_NHAY_KHONG_DAU.finditer(_bo_dau(s)) for x in s[m.start():m.end()].split())
 
 
 def chua_dap(tin):
