@@ -285,6 +285,8 @@ from vagabond.khung.kiem_that import thu_tai_san_ban_giao_889  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_duyet_chi_truoc_871  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_tru_the_890  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_brief_thiet_ke_949  # noqa: F401,E402
+# v1251 giám đốc duyệt hình trong chat: vai máy, đúng bản, khoá quyền.
+from vagabond.khung.kiem_that import thu_duyet_hinh_chat_1251  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ke_hoach_marketing_954  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lich_ky_964  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tim_khach_si_956  # noqa: F401,E402
@@ -406,6 +408,8 @@ from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402
 # v1127 đánh giá Google: doctype thật, đọc nhiều trang, gửi không đè, mã kết nối không mất.
 from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
+# v1250 bình luận mạng xã hội, số của bài, đề xuất tuần trên bảng thật.
+from vagabond.khung.kiem_that import thu_binh_luan_1240  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402
 # v1133 kế hoạch sản xuất: mã đã gộp, đã tắt trên phiếu yêu cầu cũ không làm hỏng cả phiếu.
 from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E402

@@ -33,6 +33,8 @@ GOOGLE_SHOPPING = "Google Shopping"
 GOOGLE_ADS = "Google Ads"
 GOOGLE_TIM = "Google tìm kiếm"
 FACEBOOK = "Facebook, Instagram"
+THREADS = "Threads"
+GOOGLE_BAI = "Bài đăng Google"
 ZALO = "Zalo"
 TIKTOK = "TikTok"
 TIM_KHAC = "Máy tìm kiếm khác"
@@ -41,11 +43,43 @@ FORM_CHAT = "Form Chat tư vấn"
 CHUA_RO = "Chưa rõ"
 
 # Thứ tự hiện trong báo cáo khi bằng số đơn.
-NHAN_CO_DINH = (GOOGLE_SHOPPING, GOOGLE_ADS, GOOGLE_TIM, FACEBOOK, ZALO, TIKTOK,
+NHAN_CO_DINH = (GOOGLE_SHOPPING, GOOGLE_ADS, GOOGLE_TIM, GOOGLE_BAI, FACEBOOK, THREADS, ZALO, TIKTOK,
 	TIM_KHAC, FORM_CHAT, VAO_THANG, CHUA_RO)
 
 _SACH = re.compile(r"[^a-z0-9._\-]+")
 _TRAN = 60
+
+
+# Dấu riêng của từng bài đăng (?b=f2612...): chữ đầu là kênh, sau là phần số của mã bài BD-YY-MM-n.
+KENH_DAU = {"fb": "f", "th": "t", "gg": "g"}
+_NHAN_DAU = {"f": FACEBOOK, "t": THREADS, "g": GOOGLE_BAI}
+_DAU = re.compile(r"^[ftg]\d{6,14}$")
+_LINK_TIEM = re.compile(r"(?<![\w@./-])(?:https?://)?(?:www\.)?thevagabondpatisserie\.com(?![\w-]|\.\w)(?:[/?#][^\s<>\"'”)\]]*)?", re.I)
+
+
+def dau_cua(kenh, ma_bai):
+	"""Dấu của một bài trên một kênh; kênh có link không bấm được (Instagram, Zalo OA) thì trống. THUẦN."""
+	d = KENH_DAU.get(kenh, "") + re.sub(r"\D", "", str(ma_bai or ""))
+	return d if _DAU.match(d) else ""
+
+
+def gan_dau(chu, dau):
+	"""Gắn dấu vào mọi link trang đặt bánh trong chữ của bài. THUẦN, gắn lại không đổi gì.
+	Không đụng tệp tải về, tên miền phụ, địa chỉ thư, link người soạn đã tự gắn b=."""
+	if not dau:
+		return chu
+
+	def _mot(m):
+		goc = m.group(0)
+		link = goc.rstrip(".,;:!?…")
+		duoi = goc[len(link):]
+		than, thang, neo = link.partition("#")
+		than, hoi, tham = than.partition("?")
+		duong = re.sub(r"^(?:https?://)?[^/]*", "", than, flags=re.I)
+		if duong.startswith(("/files/", "/assets/", "/api/")) or re.search(r"(?:^|&)b=", tham):
+			return goc
+		return "%s%s?%s%s%s" % (than, "" if duong else "/", (tham + "&" if tham else "") + "b=" + dau, thang + neo, duoi)
+	return _LINK_TIEM.sub(_mot, str(chu or ""))
 
 
 def _chu(v, tran=_TRAN):
@@ -78,6 +112,9 @@ def chuan_dau(d):
 		v = _chu(d.get(k))
 		if v:
 			ra[k] = v
+	b = _chu(d.get("b"))
+	if _DAU.match(b):
+		ra["b"] = b
 	r = _chu(d.get("r"), 80)
 	if r:
 		ra["r"] = r
@@ -93,8 +130,10 @@ def _theo_mien(host):
 		return None
 	if host.startswith("google.") or ".google." in host or host == "googleadservices.com":
 		return GOOGLE_TIM
-	if _la_mien(host, "facebook.com", "fb.com", "instagram.com", "messenger.com", "fb.me", "threads.net"):
+	if _la_mien(host, "facebook.com", "fb.com", "instagram.com", "messenger.com", "fb.me"):
 		return FACEBOOK
+	if _la_mien(host, "threads.net", "threads.com"):
+		return THREADS
 	if _la_mien(host, "zalo.me", "zaloapp.com", "zalo.vn"):
 		return ZALO
 	if _la_mien(host, "tiktok.com"):
@@ -111,8 +150,10 @@ def _theo_utm(us, um):
 		if um in ("cpc", "ppc", "paid", "paidsearch", "paid_search", "pmax"):
 			return GOOGLE_ADS
 		return GOOGLE_TIM
-	if us in ("facebook", "fb", "ig", "instagram", "meta", "messenger", "threads"):
+	if us in ("facebook", "fb", "ig", "instagram", "meta", "messenger"):
 		return FACEBOOK
+	if us in ("threads", "th"):
+		return THREADS
 	if us in ("zalo", "zalo_oa", "zalooa", "zns"):
 		return ZALO
 	if us in ("tiktok", "tt"):
@@ -125,7 +166,7 @@ def phan_loai(d, form=False):
 
 	form: đơn gửi từ link form Chat tư vấn (Sales gửi khách), luôn là FORM_CHAT.
 	Không có dấu (trình duyệt chặn lưu, đơn từ bản trang cũ) là CHUA_RO.
-	Thứ tự: Google Ads (gclid) > Google Shopping (srsltid) > utm_source >
+	Thứ tự: Google Ads (gclid) > Google Shopping (srsltid) > dấu bài đăng > utm_source >
 	fbclid > tên miền trang trước > Vào thẳng."""
 	if form:
 		return FORM_CHAT
@@ -141,6 +182,8 @@ def phan_loai(d, form=False):
 		return GOOGLE_ADS
 	if d.get("s"):
 		return GOOGLE_SHOPPING
+	if d.get("b"):
+		return _NHAN_DAU[d["b"][0]]
 	if d.get("us"):
 		return _theo_utm(d["us"], d.get("um") or "")
 	if d.get("f"):
@@ -183,6 +226,7 @@ var q=new URLSearchParams(w.location.search),o={},c=function(v){return String(v|
 if(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))o.g=1;
 if(q.get('srsltid'))o.s=1;if(q.get('fbclid'))o.f=1;
 var us=c(q.get('utm_source')),um=c(q.get('utm_medium')),uc=c(q.get('utm_campaign'));
+var b=c(q.get('b'));if(/^[ftg][0-9]{6,14}$/.test(b))o.b=b;
 if(us){o.us=us;if(um)o.um=um;if(uc)o.uc=uc;}
 var r=d.referrer||'';if(r){var h=new URL(r).hostname.toLowerCase();
 if(h&&h!==w.location.hostname&&!/(^|\\.)thevagabondpatisserie\\.com$/.test(h)&&!/onepay|vnpay|napas|momo|sepay|zalopay|payoo|vietqr/.test(h))o.r=h.slice(0,80);}
@@ -196,3 +240,11 @@ def tu_don(don, form=False):
 		return phan_loai((don or {}).get(O_NGUON) if isinstance(don, dict) else None, form=bool(form))[:140]
 	except Exception:
 		return CHUA_RO
+
+
+def dau_don(don):
+	"""Dấu bài đăng của đơn, để đếm bài nào ra đơn. THUẦN, không ném."""
+	try:
+		return (chuan_dau((don or {}).get(O_NGUON)) or {}).get("b", "")
+	except Exception:
+		return ""
