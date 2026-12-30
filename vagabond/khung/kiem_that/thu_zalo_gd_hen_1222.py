@@ -126,3 +126,23 @@ def _():
 			frappe.db.delete(H.DT, {"chu": chu})
 			frappe.db.delete(Z.DT_TIN, {"chu": chu})
 			frappe.db.sql("delete from `__Auth` where doctype = %s and name = %s and name != %s", (Z.DT, ban_do[Z.DT], Z.DT))
+
+
+@ca("1222 người giám đốc gọi là chị: ô mới có thật, lưu bản mã, đọc lại được, xưng lại anh thì bỏ, đổi số giữa chừng thì không ghi")
+def _():
+	trang = "pzl_7%d" % int(time.time())
+	with nen.singles_rieng(Z.DT) as ban_do, patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		d = frappe.get_doc(Z.DT)
+		d.name = ban_do[Z.DT]
+		d.update_single(dict(d.get_valid_dict(), chu="kt1222@example.test", trang=trang, goi_chi=""))
+		c = Z._cd()
+		khong_nem("học", lambda: Z._hoc_goi(c, "Người Giả", [{"ra": 1, "chu": "Nhờ chị kiểm phiếu"}]))
+		tho = frappe.db.get_single_value(Z.DT, "goi_chi", cache=False) or ""
+		la("lưu bản mã", (len(tho) > 20, "người giả" in tho.lower()), (True, False))
+		la("đọc lại", Z.goi_chi(Z._cd()), {"người giả": 1})
+		cu = Z._cd()
+		cu.trang = "pzl_1"
+		Z._hoc_goi(cu, "Người Khác", [{"ra": 1, "chu": "Chị ơi"}])
+		la("đã đổi số thì không ghi", Z.goi_chi(Z._cd()), {"người giả": 1})
+		Z._hoc_goi(Z._cd(), "Người Giả", [{"ra": 1, "chu": "Báo anh nhé"}])
+		la("xưng lại anh thì bỏ", Z.goi_chi(Z._cd()), {})

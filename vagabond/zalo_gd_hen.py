@@ -140,6 +140,8 @@ def tra_loi(ma=None, dau=None, chu=None):
 	nd = _doc_duoc(c, d, Z.nhan_vien(c)) if d else None
 	if not nd or d.tin_cuoi != dau:
 		frappe.throw("Cuộc này đã có tin mới, đã trả lời, hoặc cần giám đốc trả lời.")
+	if T.sai_xung(cau, T.xung_ho(nd.get("tin"), nd.get("ten"), cint(d.la_nhom), Z.goi_chi(c), 1)):
+		frappe.throw("Câu này sai vai xưng hô của giám đốc với người nhận.")
 	Z._luu(d.name, {"kin": Z._dong(dict(nd, soan=cau, loi="", tu=1), c.chu)})
 	frappe.db.commit()
 	return {"ok": 1}

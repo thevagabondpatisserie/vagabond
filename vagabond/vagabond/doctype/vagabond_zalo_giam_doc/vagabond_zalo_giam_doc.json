@@ -13,7 +13,8 @@
   "moc",
   "danh_ba",
   "nhan_vien",
-  "nhat_ky"
+  "nhat_ky",
+  "goi_chi"
  ],
  "fields": [
   {
@@ -71,11 +72,17 @@
    "fieldtype": "Long Text",
    "label": "Tin máy đã gửi, đã mã hoá",
    "read_only": 1
+  },
+  {
+   "fieldname": "goi_chi",
+   "fieldtype": "Long Text",
+   "label": "Người giám đốc gọi là chị, đã mã hoá",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 08:00:00.000000",
+ "modified": "2026-12-30 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Zalo Giam Doc",

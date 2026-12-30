@@ -1496,7 +1496,7 @@ Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu tr�
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Giám đốc bấm mới gửi. Tin ở đây không vào Madeleine.
+Hệ thống đọc Zalo của giám đốc qua Pancake, soạn sẵn câu trả lời cho tin đang chờ. Bấm [[Gửi]] mới gửi. Không vào Madeleine.
 
 **Nối lần đầu**
 1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
@@ -1520,6 +1520,7 @@ Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin 
 - Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
 - Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
 - Tin tới trước lúc bật không hiện.
+- Tin bot trong nhóm không tính là chờ.
 
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc
@@ -1540,13 +1541,15 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 |---|---|
 | Hỏi cách dùng app | Trả lời theo sổ tay |
 | Hỏi việc đã có câu trả lời trong cuộc chat | Trả lời luôn |
-| Tiền, lương, thưởng, nghỉ phép, xin duyệt, hợp đồng, khiếu nại | Không gửi, chờ giám đốc |
+| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, chờ giám đốc |
+| Tin do bot gửi trong nhóm | Bỏ qua |
 | Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ giám đốc hoặc người soạn tin |
 | Chat không nằm trong danh sách đã chọn | Không gửi, chờ giám đốc |
 
 **Lưu ý**
 - Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Mỗi chat tối đa 10 câu tự trả lời một ngày.
 - Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
+- Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
 - Xem lại tin máy đã gửi ở phần Máy đã tự gửi.
 
 ## Tin Zalo của giám đốc: tin soạn sẵn

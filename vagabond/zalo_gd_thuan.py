@@ -40,15 +40,17 @@ Xếp cuộc chat theo tin mới nhất chưa được giám đốc trả lời,
 {"muc": "quyet" | "tra_loi" | "de_biet", "tom_tat": "một câu dưới 25 chữ nói người ta cần gì", "hoi_app": "câu hỏi cách dùng phần mềm"}
 - quyet: xin duyệt, hỏi ý kiến, tiền, lương, giá, hợp đồng, nhân sự, sự cố, khiếu nại, việc gấp, chuyện gia đình cần giám đốc.
 - tra_loi: câu hỏi hay lời nhắn chờ chính giám đốc đáp, không gấp.
-- de_biet: chào hỏi, cảm ơn, đã nhận, quảng cáo, tin trao đổi giữa những người khác trong nhóm, không ai chờ giám đốc.
+- de_biet: chào hỏi, cảm ơn, đã nhận, quảng cáo, tin máy tự gửi theo mẫu (dòng ghi "Tin máy tự gửi"), tin trao đổi giữa những người khác trong nhóm, không ai chờ giám đốc.
 Trong nhóm chat, chỉ xếp quyet hay tra_loi khi tin nhắm tới giám đốc hoặc cần giám đốc quyết. Phân vân thì xếp mức cao hơn.
 hoi_app: chỉ điền khi người ta hỏi cách thao tác trên phần mềm của tiệm (app, ERP); viết lại thành một câu hỏi đủ nghĩa, không tên người.
 Không phải vậy thì để chuỗi rỗng."""
 
 LUAT_SOAN_ZALO = LUAT_CHUNG + """
 Soạn MỘT câu trả lời để giám đốc xem rồi tự bấm gửi. Chỉ trả về câu đó, không giải thích, không ngoặc kép bao quanh.
-- Tiếng Việt tự nhiên như nhắn Zalo, ngắn, đúng cách xưng hô giám đốc đang dùng trong cuộc chat. Chưa rõ thì xưng "anh", gọi "em".
-- Người mà giám đốc gọi là chị: xưng "em", chỉ gọi "chị". Không thêm chữ "ạ" khi giám đốc không dùng chữ đó trong cuộc chat.
+- Bạn viết THAY giám đốc, gửi cho người nhắn. Không viết như người nhắn đang thưa lại giám đốc. Cuối tin có dòng "Xưng hô" thì theo đúng dòng đó;
+không có thì theo cách giám đốc đang dùng trong cuộc chat, chưa rõ thì xưng "anh", gọi "em".
+- Tiếng Việt tự nhiên như nhắn Zalo, ngắn. Không "dạ", không "ạ" với nhân viên.
+- Trả lời điều người ta hỏi, không chép lại ý người ta vừa nhắn. Người ta báo thiếu, báo lỗi mà chưa rõ chỗ nào thì hỏi lại đúng điều còn thiếu.
 - Không nêu tên người nhận. Không dùng gạch ngang dài.
 - Chỉ dùng điều có trong cuộc chat. Không bịa số liệu, ngày giờ, tiến độ.
 - KHÔNG tự hứa, tự duyệt, tự từ chối, tự cho số tiền, lương, giá, ngày. Cần quyết thì soạn câu ghi nhận và hẹn giám đốc xem lại,
@@ -62,15 +64,37 @@ Người nhắn là nhân viên của tiệm. Câu của bạn được GỬI TH
 số liệu, phải đi hỏi, phải hứa, phải xem lại thì du là false.
 - du là false khi việc cần giám đốc quyết: duyệt, tiền, lương, thưởng, phạt, nhân sự, nghỉ phép, giá, hợp đồng, khách, nhà cung cấp, khiếu nại,
 chuyện riêng.
-- Viết như giám đốc nhắn Zalo: xưng "anh", gọi "em" (người giám đốc gọi là chị thì xưng "em", gọi "chị"), rất ngắn, vào thẳng việc, không chào,
+- Viết như giám đốc nhắn Zalo, xưng hô theo dòng "Xưng hô" ở cuối, rất ngắn, vào thẳng việc, không chào,
 không câu kết xã giao, không in đậm, không gạch đầu dòng. Nhiều bước thì mỗi bước một dòng, đánh số.
+- Trả lời điều người ta hỏi, không chép lại ý người ta vừa nhắn.
 - Tên màn, tên nút, địa chỉ link giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài."""
 
 # Chữ chạm việc chỉ giám đốc quyết. Có một chữ là máy không tự gửi, dù mô hình xếp mức nào.
-_NHAY = (r"lương|thưởng|phạt|tạm ứng|ứng tiền|ứng trước|vay tiền|mượn tiền|nghỉ việc|thôi việc|xin nghỉ|nghỉ phép|kỷ luật|kỉ luật|sa thải|đuổi việc|tuyển"
-	r"|xin duyệt|nhờ duyệt|chờ duyệt|anh duyệt|sếp duyệt|duyệt giúp|duyệt cho|duyệt chi|đồng ý|cho phép|chuyển khoản|số tài khoản|stk|mật khẩu|otp|mã xác"
-	r"|hợp đồng|giảm giá|chiết khấu|công nợ|khiếu nại|bồi thường|tai nạn|công an|thanh tra")
+CHU_DE_NHAY = (r"lương|thưởng|phạt|tạm ứng|ứng tiền|ứng trước|vay tiền|mượn tiền|nghỉ việc|thôi việc|xin nghỉ|nghỉ phép|kỷ luật|kỉ luật|sa thải|đuổi việc|tuyển"
+	r"|chuyển khoản|số tài khoản|stk|mật khẩu|otp|mã xác|hợp đồng|giảm giá|chiết khấu|công nợ|khiếu nại|bồi thường|tai nạn|công an|thanh tra")
+# Chữ thay giám đốc quyết một việc: câu soạn sẵn cũng không được có, kể cả khi chủ còn đọc lại.
+CHU_QUYET = (r"duyệt|đồng ý|cho phép|chấp nhận|chấp thuận|phê chuẩn|đã thông qua|từ chối|anh chốt|đã chốt|anh quyết|anh hứa|cam kết|anh ok|ok em"
+	r"|cứ (?:làm|mua|chi|đặt|bán|nghỉ)|cho em (?:nghỉ|mua|chi|làm|bán|tăng)")
 _TIEN = r"\d[\d.,]*\s*(?:đồng|vnđ|vnd|đ|triệu|tr|tỷ|tỉ|nghìn|ngàn|k)(?!\w)"
+
+
+# Chữ "duyệt" luôn là việc giám đốc quyết, trừ hai chỗ: "trình duyệt", và câu chỉ người ta bấm nút hay mở mục có chữ Duyệt trên app.
+# Câu nói chính người gửi đã bấm, hay bấm xong rồi, là xác nhận đã duyệt nên không được trừ (Codex #1243).
+_RE_TRINH = re.compile(r"(?<!\w)trình duyệt(?!\w)")
+_RE_CHI_NUT = re.compile(r"(?<!\w)((?:bấm|nhấn|chọn|mở|vào|nút|mục|màn|tab)\s+(?:vào\s+)?(?:(?:nút|mục|màn|tab)\s+)?[\"“']?(?:chờ\s+)?)duyệt(?!\w)")
+_RE_NGUOI_GUI = re.compile(r"(?<!\w)(?:anh|chị|sếp|mình|đã|vừa|mới)(?!\w)")
+_RE_XONG = re.compile(r"(?<!\w)(?:rồi|xong|giúp|hộ|cho|hôm qua|nãy|sáng nay)(?!\w)")
+
+
+def _bo_chi_nut(s):
+	"""Bỏ chữ "duyệt" trong câu chỉ thao tác, xét từng câu một."""
+	ra = []
+	for cau in re.split(r"([.!?\n;])", _RE_TRINH.sub("trình", s)):
+		def thay(m, cau=cau):
+			ve = re.split(r",", cau[m.end():], maxsplit=1)[0]
+			return m.group(0) if _RE_NGUOI_GUI.search(cau[:m.start()]) or _RE_XONG.search(ve) else m.group(1)
+		ra.append(_RE_CHI_NUT.sub(thay, cau))
+	return "".join(ra)
 
 
 def _bo_dau(s):
@@ -78,26 +102,111 @@ def _bo_dau(s):
 	return "".join("d" if c == "đ" else unicodedata.normalize("NFD", c)[0] for c in s)
 
 
-RE_NHAY = re.compile(r"(?<!\w)(?:%s)(?!\w)|%s" % (_NHAY, _TIEN))
-RE_NHAY_KHONG_DAU = re.compile(r"(?<!\w)(?:%s)(?!\w)|%s" % (_bo_dau(_NHAY).replace("luong", "(?<!so )(?<!chat )(?<!dinh )luong", 1), _bo_dau(_TIEN)))
+def _hai_re(chu):
+	return (re.compile(r"(?<!\w)(?:%s)(?!\w)|%s" % (chu, _TIEN)),
+		re.compile(r"(?<!\w)(?:%s)(?!\w)|%s" % (_bo_dau(chu).replace("luong", "(?<!so )(?<!chat )(?<!dinh )luong", 1), _bo_dau(_TIEN))))
+
+
+RE_NHAY, RE_QUYET = _hai_re(CHU_DE_NHAY + "|" + CHU_QUYET), _hai_re(CHU_QUYET)
+
+
+def _cham(chu, res):
+	s = re.sub(r"\s+", " ", _bo_chi_nut(unicodedata.normalize("NFC", str(chu or "")).lower()))
+	if res[0].search(s):
+		return True
+	return any(_bo_dau(x) == x for m in res[1].finditer(_bo_dau(s)) for x in s[m.start():m.end()].split())
 
 
 def nhay_cam(chu):
 	"""Tin có chạm tiền, lương, nhân sự, duyệt không. Chữ gõ thiếu dấu, kể cả chỉ thiếu vài chữ trong câu, cũng tính: thà để giám đốc
 	xem thừa. Chữ gõ đủ dấu mà là chữ khác (phát hành, tuyến giao) thì không tính."""
-	s = re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(chu or "")).lower())
-	if RE_NHAY.search(s):
-		return True
-	return any(_bo_dau(x) == x for m in RE_NHAY_KHONG_DAU.finditer(_bo_dau(s)) for x in s[m.start():m.end()].split())
+	return _cham(chu, RE_NHAY)
+
+
+def tu_quyet(chu):
+	"""Câu có nêu số tiền, hay nói thay giám đốc là đã duyệt, chưa duyệt, đồng ý, từ chối."""
+	return _cham(chu, RE_QUYET)
+
+
+# ---------------------------------------------------------------- tin máy tự gửi (anh Việt 30/12/2026: "tin tự động nên không cần trả lời")
+# Zalo bắt mọi bot đặt tên bắt đầu bằng "Bot". Dòng đầu là khuôn kenh_zalo.soan_tin, phòng khi Pancake không trả tên người gửi.
+RE_TEN_BOT = re.compile(r"^\s*bot(?![^\W_])", re.I)
+RE_DAU_BOT = re.compile(r"^\s*(?:ℹ️?|✅|🚨)\s*(?:THÔNG BÁO|VIỆC CẦN LÀM|CẢNH BÁO)\s*:")
+GIU_TIN_MAY = 3
+
+
+def la_may(x):
+	"""Tin do bot gửi: không ai chờ trả lời."""
+	return not x.get("ra") and bool(RE_TEN_BOT.search(str(x.get("ai") or "")) or RE_DAU_BOT.search(str(x.get("chu") or "")))
+
+
+# ---------------------------------------------------------------- xưng hô (anh Việt 30/12/2026: câu soạn gọi nhầm nhân viên là anh)
+XUNG_ANH, XUNG_CHI = "anh", "chi"
+LOI_XUNG = {XUNG_ANH: 'Xưng hô: giám đốc tự xưng "anh", gọi người nhận là "em". Không "dạ", không "ạ".',
+	XUNG_CHI: 'Xưng hô: giám đốc tự xưng "em", gọi người nhận là "chị". Không "dạ", không "ạ", không nêu tên.'}
+CAU_HEN = {XUNG_ANH: "Để anh xem rồi nhắn em", XUNG_CHI: "Để em xem rồi nhắn chị"}
+_HOA = "A-ZÀ-ÖØ-ÝĂĐĨŨƠƯ" + "".join(chr(c) for c in range(0x1EA0, 0x1EFA, 2))
+_KHONG_KEM = r"(?!\s+(?:kế|bếp|bên|ấy|đó|nào|kia|thu mua|sales|quản|trưởng|em|[%s]))" % _HOA
+# Câu của chính giám đốc cho biết đang gọi người nhận là gì.
+RE_GOI_CHI = re.compile(r"^\s*[Cc]hị(?!\w)%s|(?<!\w)(?:[Nn]hờ|[Bb]áo|[Gg]ửi|[Nn]hắn|[Cc]ảm ơn|[Vv]ới|[Cc]ho) chị(?!\w)%s|(?<!\w)chị ơi|(?<!\w)chị(?!\w)%s[^.!?\n]{0,40}giúp em(?!\w)" % (_KHONG_KEM, _KHONG_KEM, _KHONG_KEM), re.M)
+RE_TU_ANH = re.compile(r"(?<!\w)(?:giúp|báo|gửi|nhắn|để|cho|với|của) anh(?!\w)|^\s*anh(?!\w)", re.M | re.I)
+# Người nhắn tự xưng em, gọi giám đốc là anh.
+RE_THUA_ANH = re.compile(r"(?s)(?=.*(?<!\w)em(?!\w))(?=.*(?<!\w)(?:anh|sếp)(?!\w))")
+SAI_KHI_ANH = re.compile(r"(?<!\w)(?:dạ|ạ|vâng|thưa|sếp|nhờ anh|anh ơi|giúp em|giùm em|hộ em|em hiểu rồi|em hiểu ý|cho em hỏi|để em|em sẽ(?! thấy| có| được| nhận)|em xin|em cảm ơn|em cám ơn|em nhờ)(?!\w)")
+SAI_KHI_CHI = re.compile(r"(?<!\w)(?:dạ|ạ|vâng|thưa|anh|em ơi|em nhé|em nha|giúp chị)(?!\w)")
+
+
+def hoc_goi_chi(tin):
+	"""1: giám đốc đang gọi người này là chị. 0: đang xưng anh. None: chưa có câu nào cho biết. Chỉ dùng cho chat riêng."""
+	cau = [unicodedata.normalize("NFC", x["chu"]) for x in tin or [] if x["ra"]]
+	if any(RE_TU_ANH.search(x) for x in cau):
+		return 0
+	return 1 if any(RE_GOI_CHI.search(x) for x in cau) else None
+
+
+def xung_ho(tin, ten, nhom, goi_chi, nhan_vien=0):
+	"""Vai trong câu trả lời. goi_chi: tên đã gọn của những người giám đốc gọi là chị. "" khi không biết: để mô hình theo cuộc chat."""
+	moi = chua_dap(tin)
+	if not moi:
+		return ""
+	hoc = None if nhom else hoc_goi_chi(tin)
+	if hoc == 1 or (hoc is None and gon_ten(moi[-1]["ai"] or ten) in (goi_chi or ())):
+		return XUNG_CHI
+	s = " ".join(unicodedata.normalize("NFC", x["chu"]).lower() for x in moi)
+	if hoc == 0 or nhan_vien or RE_THUA_ANH.match(s):
+		return XUNG_ANH
+	return ""
+
+
+def sai_xung(chu, vai):
+	s = unicodedata.normalize("NFC", str(chu or "")).lower()
+	return bool({XUNG_ANH: SAI_KHI_ANH, XUNG_CHI: SAI_KHI_CHI}[vai].search(s)) if vai else False
+
+
+def chep_lai(chu, tin):
+	"""Câu dài mà phần lớn chữ lấy từ chính tin người ta vừa nhắn: nhắc lại, không phải trả lời."""
+	tu = lambda s: re.findall(r"\w+", unicodedata.normalize("NFC", str(s or "")).lower())  # noqa: E731
+	cau, nguon = tu(chu), set(tu(" ".join(x["chu"] for x in chua_dap(tin))))
+	return len(cau) >= 15 and sum(1 for x in cau if x in nguon) >= 0.6 * len(cau)
+
+
+def loi_cau(chu, vai, tin):
+	"""Vì sao câu soạn không dùng được, "" là dùng được. Câu này đưa lại cho mô hình soạn lần nữa."""
+	if sai_xung(chu, vai):
+		return "sai vai xưng hô"
+	if tu_quyet(chu):
+		return "nêu số tiền hoặc nói thay giám đốc chuyện duyệt, đồng ý, từ chối"
+	return "chép lại ý người nhắn, chưa trả lời" if chep_lai(chu, tin) else ""
 
 
 def chua_dap(tin):
-	"""Các tin tới sau câu cuối của giám đốc."""
+	"""Các tin NGƯỜI nhắn tới sau câu cuối của giám đốc. Tin của bot không tính là chờ."""
 	ra = []
 	for x in reversed(tin or []):
 		if x["ra"]:
 			break
-		ra.append(x)
+		if not la_may(x):
+			ra.append(x)
 	return ra[::-1]
 
 
@@ -107,11 +216,11 @@ def tu_gui_duoc(tin):
 	return bool(moi) and not any(nhay_cam(x["chu"]) or x["chu"].lstrip().startswith("[") for x in moi)
 
 
-def doc_tu_gui(chu):
-	"""Câu tự gửi, "" khi mô hình không chắc hoặc câu chạm việc giám đốc quyết."""
+def doc_tu_gui(chu, vai="", tin=None):
+	"""Câu tự gửi, "" khi mô hình không chắc, câu chạm việc giám đốc quyết, sai vai xưng hô hay chỉ chép lại tin."""
 	d = _json(chu)
 	s = gon(d.get("tra_loi"))[:DAI_GUI] if d and d.get("du") is True and isinstance(d.get("tra_loi"), str) else ""
-	return "" if nhay_cam(s) else s
+	return "" if nhay_cam(s) or loi_cau(s, vai, tin) else s
 
 
 def gio_gui(nay):
@@ -133,23 +242,23 @@ def dau(ma_tin):
 
 def rut_tin(ds):
 	"""Tin từ pancake_tin_thuan.doc_tin (cũ trước) thành dạng gọn để cất: {ma, ra, ai, chu, ms}."""
-	return [{"ma": x["ma_tin"], "ra": 1 if x["chieu"] == "Ra" else 0, "ai": x.get("nguoi_gui") or x.get("ten") or "",
-		"chu": str(x.get("noi_dung") or "[%s]" % (x.get("loai") or "Tin"))[:DAI_TIN], "ms": x["luc_ms"]} for x in ds or []][-SO_TIN:]
+	ra = [{"ma": x["ma_tin"], "ra": 1 if x["chieu"] == "Ra" else 0, "ai": x.get("nguoi_gui") or x.get("ten") or "",
+		"chu": str(x.get("noi_dung") or "[%s]" % (x.get("loai") or "Tin"))[:DAI_TIN], "ms": x["luc_ms"]} for x in ds or []]
+	# Bot nhắn dày không được đẩy câu người hỏi ra khỏi phần giữ lại: đếm riêng.
+	may = [x for x in ra if la_may(x)]
+	bo = {id(x) for x in may[:-GIU_TIN_MAY]} | {id(x) for x in [y for y in ra if not la_may(y)][:-SO_TIN]}
+	return [x for x in ra if id(x) not in bo]
 
 
 def can_xem(tin, tu_ms):
-	"""Cuộc chat đang chờ: tin cuối là của người khác và tới sau lúc bật."""
-	return bool(tin) and not tin[-1]["ra"] and tin[-1]["ms"] >= tu_ms
+	"""Cuộc chat đang chờ: có người nhắn sau câu cuối của giám đốc và sau lúc bật."""
+	moi = chua_dap(tin)
+	return bool(moi) and moi[-1]["ms"] >= tu_ms
 
 
 def cho_tu_ms(tin):
 	"""Lúc của tin đầu tiên chưa được trả lời."""
-	ms = tin[-1]["ms"]
-	for x in reversed(tin):
-		if x["ra"]:
-			break
-		ms = x["ms"]
-	return ms
+	return chua_dap(tin)[0]["ms"]
 
 
 def toi_luot(luc, cho_tu, nay):
@@ -167,7 +276,7 @@ def _sach(s):
 
 
 def loi_nguoi(ten, nhom, tin):
-	dong = ["%s: %s" % ("Giám đốc" if x["ra"] else (_sach(x["ai"]) or _sach(ten) or "Người nhắn"), _sach(x["chu"])) for x in tin]
+	dong = ["%s: %s" % ("Giám đốc" if x["ra"] else "Tin máy tự gửi" if la_may(x) else (_sach(x["ai"]) or _sach(ten) or "Người nhắn"), _sach(x["chu"])) for x in tin]
 	return "%s: %s\n<cuoc_chat>\n%s\n</cuoc_chat>" % ("Nhóm chat" if nhom else "Chat riêng với", _sach(ten), "\n".join(dong))
 
 

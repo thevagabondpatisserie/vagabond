@@ -102,6 +102,28 @@ def nhan_vien(c):
 	return {k: v for k, v in _mo(c.get("nhan_vien"), c.chu).items() if isinstance(v, dict)}
 
 
+def goi_chi(c):
+	"""Tên những người giám đốc gọi là chị, học từ chính câu giám đốc nhắn trong chat riêng."""
+	return _mo(c.get("goi_chi"), c.chu)
+
+
+def _hoc_goi(c, ten, tin):
+	"""Nhớ hay bỏ nhớ người này. Chỉ ghi khi đổi. Hai lượt đọc không chạy cùng lúc (get_lock), nhưng chủ có thể vừa đổi số nên đọc sau khoá."""
+	moi, k = T.hoc_goi_chi(tin), T.gon_ten(ten)
+	if moi is None or not k or (k in goi_chi(c)) == bool(moi):
+		return
+	frappe.db.sql("select value from tabSingles where doctype = %s for update", (DT,))
+	if frappe.db.get_single_value(DT, "chu", cache=False) != c.chu or frappe.db.get_single_value(DT, "trang", cache=False) != c.trang:
+		return
+	d = _mo(frappe.db.get_single_value(DT, "goi_chi", cache=False), c.chu)
+	if moi:
+		d[k] = 1
+	else:
+		d.pop(k, None)
+	c.goi_chi = _dong(d, c.chu)
+	frappe.db.set_single_value(DT, "goi_chi", c.goi_chi, update_modified=False)
+
+
 def con_luot(k):
 	return cint(frappe.cache().get_value(_khoa_dem(k))) < T.TRAN_TU_GUI
 
@@ -238,6 +260,9 @@ def _ghi_cuoc(c, trang, tok, h, ten):
 	lui = int(time.time()) - LUI_NGU_CANH
 	ds, _dau = PT._tin_cua(trang, tok, h["id"], max(cint(c.tu), int(time.time()) - 86400))
 	tin = T.rut_tin(P.doc_tin(P.RIENG, trang, h, ds, lui))
+	nhom = 1 if P.ma_nhom(h) else 0
+	if not nhom:
+		_hoc_goi(c, P.ten_khach(h, trang), tin)
 	cu = _khoa_dong(ten, c.chu)
 	if cu and cint(cu.khong_doc):
 		return True
@@ -247,15 +272,15 @@ def _ghi_cuoc(c, trang, tok, h, ten):
 		if cu and cu.trang_thai != T.XONG:
 			_luu(ten, _don())
 		return True
-	dau = T.dau(tin[-1]["ma"])
+	cuoi = T.chua_dap(tin)[-1]
+	dau = T.dau(cuoi["ma"])
 	if cu and cu.tin_cuoi == dau:
 		return True
-	nhom = 1 if P.ma_nhom(h) else 0
 	nay, gio = now_datetime(), time.time()
 	# Đổi giây của tin sang giờ hệ thống bằng khoảng cách tới bây giờ, khỏi phụ thuộc múi giờ máy chủ.
 	luc = lambda ms: add_to_date(nay, seconds=-max(0, int(gio - ms / 1000)))  # noqa: E731
 	cap = {"trang_thai": T.CHO_SOAN, "muc": "", "la_nhom": nhom, "da_bao": 0, "lan_loi": 0, "gui_luc": None, "tin_cuoi": dau,
-		"luc": luc(tin[-1]["ms"]), "cho_tu": luc(T.cho_tu_ms(tin)),
+		"luc": luc(cuoi["ms"]), "cho_tu": luc(T.cho_tu_ms(tin)),
 		"kin": _dong({"ma": h["id"], "ten": P.ten_khach(h, trang) or ("Nhóm chat" if nhom else "Người nhắn"), "tin": tin}, c.chu)}
 	if cu:
 		_luu(ten, cap)
@@ -297,10 +322,11 @@ def _soan(c):
 			continue
 		n += 1
 		d = _mo(x.kin, c.chu)
-		nd = T.loi_nguoi(d.get("ten"), x.la_nhom, d.get("tin") or [])
+		tin = d.get("tin") or []
+		nd, vai = T.loi_nguoi(d.get("ten"), x.la_nhom, tin), T.xung_ho(tin, d.get("ten"), cint(x.la_nhom), goi_chi(c), x.name in nv)
 		chon = T.doc_chon(_ai(mo_hinh_ai.MO_HINH_DOC_ANH, T.LUAT_CHON, nd, 300))
-		tu = _soan_tu_gui(nd, chon) if chon and chon["muc"] == T.TRA_LOI and x.name in nv and T.tu_gui_duoc(d.get("tin")) else ""
-		soan = tu or (T.doc_soan(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_SOAN_ZALO, nd, 600)) if chon and chon["muc"] != T.DE_BIET else "")
+		tu = _soan_tu_gui(nd, chon, vai, tin) if chon and chon["muc"] == T.TRA_LOI and x.name in nv and T.tu_gui_duoc(tin) else ""
+		soan = tu or (_soan_cho_chu(nd, vai, tin) if chon and chon["muc"] != T.DE_BIET else "")
 		# Gọi mô hình mất chừng chục giây: đọc lại dưới khoá, có tin mới hay đã xử lý thì bỏ bản vừa soạn.
 		nay = _khoa_dong(x.name, c.chu)
 		if not nay or nay.trang_thai != T.CHO_SOAN or nay.tin_cuoi != x.tin_cuoi or cint(nay.khong_doc):
@@ -317,12 +343,26 @@ def _soan(c):
 	return n
 
 
-def _soan_tu_gui(nd, chon):
+def _soan_cho_chu(nd, vai, tin):
+	"""Câu để chủ đọc rồi bấm Gửi. Sai vai, nói thay chuyện tiền hay duyệt, chép lại tin thì soạn lại một lần, vẫn sai thì dùng câu hẹn."""
+	from vagabond import mo_hinh_ai
+
+	them = "\n" + T.LOI_XUNG[vai] if vai else ""
+	for _i in range(2):
+		s = T.doc_soan(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_SOAN_ZALO, nd + them, 600))
+		loi = T.loi_cau(s, vai, tin) if s else ""
+		if not loi:
+			return s
+		them = "%s\nCâu soạn trước bị loại vì %s. Soạn lại câu khác." % ("\n" + T.LOI_XUNG[vai] if vai else "", loi)
+	return T.CAU_HEN[vai or T.XUNG_ANH]
+
+
+def _soan_tu_gui(nd, chon, vai, tin):
 	"""Câu máy gửi thẳng cho nhân viên. "" khi không chắc: cuộc đó nằm lại chờ người."""
 	from vagabond import mo_hinh_ai
 
 	tl = _tu_lieu(chon["hoi_app"]) if chon.get("hoi_app") else ""
-	return T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else ""), 900))
+	return T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else "") + ("\n" + T.LOI_XUNG[vai] if vai else ""), 900), vai, tin)
 
 
 def _tu_lieu(cau):
@@ -406,6 +446,8 @@ def _goi_man(c):
 		fields=["name", "tin_cuoi", "la_nhom", "muc", "trang_thai", "luc", "kin"], order_by="luc desc", limit_page_length=0)
 	from vagabond import zalo_gd_hen as H
 
+	# Dòng bản cũ đã xếp chờ chỉ vì tin của bot: không hiện nữa.
+	ds = [x for x in ds if x.trang_thai != T.CHO_DUYET or T.chua_dap(_mo(x.kin, c.chu).get("tin"))]
 	ds.sort(key=lambda x: 0 if x.muc == T.QUYET else 1)
 	bo = frappe.get_all(DT_TIN, filters={"chu": c.chu, "khong_doc": 1}, fields=["name", "kin"], order_by="modified desc", limit_page_length=0)
 	return {"bat": cint(c.bat), "trang": c.trang or "", "co_ma": 1 if _tok(c) else 0, "tt": frappe.cache().get_value(KHOA_TT) or {},
@@ -438,7 +480,7 @@ def luu(trang=None, ma=None, bat=None):
 			# Người nhận, tin hẹn của số cũ cũng bỏ: gửi từ số khác là sai người gửi.
 			for bang in (DT_TIN, "Vagabond Zalo Giam Doc Hen"):
 				frappe.db.delete(bang, {"chu": d.chu or u})
-			d.danh_ba = d.nhan_vien = d.nhat_ky = ""
+			d.danh_ba = d.nhan_vien = d.nhat_ky = d.goi_chi = ""
 		d.trang, d.ma, d.moc = "" if d.chu != u else d.trang, "", 0
 	if trang:
 		if not P.RE_TRANG_ZCN.match(trang):
@@ -498,6 +540,9 @@ def _con_dung(c, nd, dau):
 	trang = c.trang
 	ds, _d = PT._tin_cua(trang, _tok(c), nd["ma"], int(time.time()) - 3600)
 	ms = [m for m in ds if not m.get("is_removed") and not P.khong_phai_tin(m)]
+	# Bot nhắn chen sau câu người hỏi thì câu đó vẫn đang chờ, vẫn trả lời được.
+	ten = lambda m: (m.get("from") or {}).get("name") or (m.get("from") or {}).get("displayName") if isinstance(m.get("from"), dict) else ""  # noqa: E731
+	ms = [m for m in ms if P.la_tin_trang(m, trang) or not T.la_may({"ai": ten(m), "chu": P.chu_tin(m)})]
 	cuoi = max(ms, key=lambda m: P.giay_utc(m.get("inserted_at")), default=None)
 	if not cuoi or P.la_tin_trang(cuoi, trang):
 		return False
