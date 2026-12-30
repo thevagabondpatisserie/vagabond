@@ -91,6 +91,8 @@ VON_THAP_LA = 8.0
 # cuối tháng 12 gần như cả đời chịu mức thuế của năm sau.
 NGAY_XET_THUE = 30
 TRUONG_NGUONG = "gia_si_von_toi_da"
+# Anh Việt chọn 30/12/2026. Bản vá v1256_nguong_gia_si đặt một lần; đổi mức thì đổi ở Cài đặt.
+NGUONG_DAT_SAN = 40
 
 TIN_HD_CHO = "kt_gia_hd_si_cho"
 TIN_HD_KQ = "bh_si_gia_hd"

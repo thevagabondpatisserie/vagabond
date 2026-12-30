@@ -781,5 +781,5 @@
 ## Giá hợp đồng sỉ chờ duyệt: hệ thống soát giá vốn rồi đề xuất, Kế toán vẫn là người duyệt (anh Việt yêu cầu 30/12/2026, v1256)
 - Kế toán duyệt là giá áp luôn, giám đốc không xác nhận thêm (giữ luật 17/12/2026, v890). Đề xuất không tự duyệt, không chặn nút nào.
 - So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.
-- Mức giá vốn tối đa là chính sách của giám đốc, đặt ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
+- Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
 - Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1256` (khung và bench).

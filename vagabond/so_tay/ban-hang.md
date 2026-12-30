@@ -2959,7 +2959,7 @@ Sales gửi giá hợp đồng thấp hơn bảng mức sàn (Sỉ lớn) thì p
 **Lưu ý**
 - Hệ thống chỉ đề xuất, không tự duyệt.
 - Giá vốn chỉ gồm nguyên liệu, chưa có công thợ, điện, mặt bằng. Chỉ Kế toán và giám đốc thấy.
-- Mức cho phép: Cài đặt, ô "Giá vốn tối đa trên giá sỉ (%)". Để trống thì hệ thống chỉ nêu số.
+- Mức cho phép đang là 40% giá chưa thuế, đổi ở Cài đặt, ô "Giá vốn tối đa trên giá sỉ (%)".
 - Nhóm Zalo kế toán nhận tin khi có giá chờ duyệt (có số tiền).
 - Hợp đồng đã hết hạn thì không duyệt được: trả lại để Sales gửi giá mới.
 

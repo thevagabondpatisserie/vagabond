@@ -1,13 +1,14 @@
 """v1256 đề xuất giá hợp đồng sỉ: ca tích hợp trên ERPNext thật.
 
-Ca tự dựng nguyên liệu, món, công thức, khách; mức giá vốn thay bằng patch nên ô Cài đặt
-thật không bị đọc hay sửa. Chỉ đọc phiếu của ca. Savepoint của nen.py, không commit.
+Ca tự dựng nguyên liệu, món, công thức, khách; Cài đặt đi sang tên giả (cai_dat_rieng_cho_tep)
+nên ô Cài đặt thật không bị sửa. Chỉ đọc phiếu của ca. Savepoint của nen.py, không commit.
 """
 from unittest.mock import patch
 
 import frappe
 
 from vagabond import gia_si as gs
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, chu_thu, dung, la
 from vagabond.khung.kiem_that.thu_banh_si_630 import _khach
 from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import vao_nhom_nl
@@ -55,3 +56,24 @@ def _():
 			except frappe.PermissionError:
 				bi_chan = True
 		dung("Sales bị chặn", bi_chan)
+
+
+@ca("v1256 bench: bản vá execute() đặt mức 40% khi ô còn trống, hàm đọc mức thấy đúng; chạy lại hay giám đốc đã đặt số khác thì giữ")
+def _ban_va():
+	from vagabond.patches import v1256_nguong_gia_si as vp
+
+	def dat(so):
+		frappe.db.set_single_value(vp.SETTINGS, gs.TRUONG_NGUONG, so)
+		frappe.clear_document_cache(vp.SETTINGS, vp.SETTINGS)
+
+	dat(0)
+	la("còn trống thì chưa có mức", gs._nguong_von(), None)
+	la("đặt", vp.execute(), 1)
+	frappe.clear_document_cache(vp.SETTINGS, vp.SETTINGS)
+	la("hàm đọc thấy 40", gs._nguong_von(), 40.0)
+	la("chạy lại không đổi", vp.execute(), 0)
+	dat(33)
+	la("đã đặt 33 thì giữ", (vp.execute(), gs._nguong_von()), (0, 33.0))
+
+
+nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings")
