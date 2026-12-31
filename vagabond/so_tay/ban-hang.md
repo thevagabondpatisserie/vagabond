@@ -3711,7 +3711,7 @@ Thay nhóm Zalo "Tạo code món mới". Phần của Kế toán ở mục Kế 
 1. Sản xuất, nhóm Công thức, bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
 2. Chụp ảnh, gõ tên món, không ghi size vào tên. Chạm nhóm hệ thống gợi ý, hoặc chọn Nhóm món.
 3. Mục Size và giá: chạm mọi size sẽ bán, mỗi size ra một dòng để ghi giá. Size chưa có nút thì bấm [[＋ Size khác]]. Món chỉ có một cỡ thì chạm [[Một cỡ]].
-4. Chưa chắc giá thì chạm số ở cột Gợi ý. Muốn nhanh hơn, bấm [[Lấy]] ở một món tương tự để lấy sẵn size và giá rồi sửa.
+4. Chưa chắc giá thì chạm số ở cột Gợi ý. Muốn nhanh hơn, bấm [[Chép size và giá của món này]] ở một món tương tự: size và giá món đó chép xuống phiếu, rồi sửa.
 5. Bấm [[Chọn thành phần]], tìm và chọn. Tên chưa có thì bấm [[＋ Tên chưa có]].
 6. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
 

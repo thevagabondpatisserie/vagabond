@@ -118015,11 +118015,11 @@ function dxmHtmlGiong() {
   if (k.loi) return '<div style="' + DXM_CHU + ';color:#b3261e;margin-top:12px">Chưa tìm được món tương tự: ' + h(k.loi) + '</div>';
   var ds = (k.mon || []).slice(0, 2);
   if (!ds.length) return '';
-  return '<div style="font-size:13px;color:#4b5563;margin:14px 0 5px;font-weight:700">MÓN TƯƠNG TỰ ĐANG BÁN <span style="font-weight:400;color:#6b7280">(lấy size, giá)</span></div>' +
+  return '<div style="font-size:13px;color:#4b5563;margin:14px 0 5px;font-weight:700">MÓN TƯƠNG TỰ ĐANG BÁN</div>' +
     ds.map(function (m, i) {
-      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f2f4f7">' + anhMon(m.anh) +
+      return '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="display:flex;align-items:center;gap:10px">' + anhMon(m.anh) +
         '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + h(m.ten) + '</div><div class="mut" style="' + DXM_CHU + '">' + h(dxmKeSize(m)) + '</div></div>' +
-        dxmNutNho('data-dxmlay="' + i + '"', 'Lấy') + '</div>';
+        '</div><button class="btn gh" data-dxmlay="' + i + '" style="margin:8px 0 0;' + DXM_NUT + '">Chép size và giá của món này</button></div>';
     }).join('') + (k.so_mon > ds.length ? '<button class="btn gh" data-dxmthem="1" style="margin:6px 0 0;' + DXM_NUT + '">Chọn món khác trong ' + k.so_mon + ' món cùng nhóm</button>' : '');
 }
 function dxmKeSize(m) {
@@ -118091,7 +118091,7 @@ function dxmDatSize(ds) {
   DXM.f.size_cu = '';
   dxmGhiOGia();
 }
-/* Giá đổi bằng nút (Lấy, Dùng giá gợi ý) phải chép ra ô đang hiện: dxmDoc đọc ngược ô trước
+/* Giá đổi bằng nút (Chép size và giá, Dùng giá gợi ý) phải chép ra ô đang hiện: dxmDoc đọc ngược ô trước
    mỗi lần vẽ, ô còn giá cũ thì đè mất giá vừa chọn. */
 function dxmGhiOGia() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-dxmgia]'), function (o) {
@@ -118132,11 +118132,11 @@ function dxmSizeKhac() {
 async function dxmLay(m) {
   dxmDoc();
   var f = DXM.f;
-  if (dxmCoGia() && !(await confirmSheet('Lấy size và giá của ' + m.ten + '?', 'Size và giá đang ghi sẽ được thay bằng của món này.', 'Lấy size và giá'))) return;
+  if (dxmCoGia() && !(await confirmSheet('Chép size và giá của ' + m.ten + '?', 'Size và giá đang ghi sẽ được thay bằng của món này.', 'Chép size và giá'))) return;
   if (DXM.f !== f) return;
   var co = (DXM.goiY || {}).da_co || {}, ds = m.sizes || [], coSize = ds.some(function (s) { return s.k; });
   dxmDatSize(ds.filter(function (s) { return !co[s.k] && (s.k || !coSize); }).map(function (s) { return { k: s.k, gia_ban: s.gia ? money(s.gia) : '' }; }));
-  toast('Đã lấy size và giá. Sửa giá nếu món mới khác giá.');
+  toast('Đã chép size và giá. Sửa giá nếu món mới khác giá.');
   dxmDoiXong();
 }
 async function dxmChonGiong() {
