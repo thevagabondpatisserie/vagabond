@@ -62,7 +62,7 @@ def _dang_ca(bay_gio):
 
 	nay = bay_gio.date()
 	dong = [r for r in cc.dong_lich({"ngay": ["between", [nay - datetime.timedelta(days=1), nay]], "trang_thai": cc.DA_GUI})
-		if r.vao_luc and not r.ra_luc and str(r.bo_phan or "").split(" - ")[0].strip() == "Sales"
+		if r.vao_luc and not r.ra_luc and T.la_sales(r.bo_phan)
 		and bay_gio < cc.khung_ca(r.ngay, r.gio_vao, r.gio_ra)[1]]
 	if not dong:
 		return []
@@ -76,11 +76,23 @@ def _theo_vai(vai):
 		where u.enabled = 1 and u.user_type = 'System User' and u.name not in ('Administrator', 'Guest') and r.role in %(vai)s""", {"vai": tuple(vai)})}
 
 
+def _quan_ly_sales(gd):
+	"""Tài khoản quản lý phòng Sales, đọc bộ phận và quyền ở Nhân sự. Cùng nguồn với tin vào ca, ra ca."""
+	from vagabond import bao_cham_cong, cham_cong as cc, ho_so_nhan_su as hs
+
+	co_vai = sorted(_theo_vai(("Sales Manager",)) - gd)
+	bp, cd = {u: hs.bo_phan_cua_tk(u) for u in co_vai}, cc._cd()
+	quan = set()
+	for ten in {x for x in list(bp.values()) + list(cd.get("bo_phan") or {}) if T.la_sales(x)}:
+		quan |= bao_cham_cong.nguoi_quan_ly(cd, ten, None)
+	return T.quan_ly_that(co_vai, bp, quan)
+
+
 def nguoi(bay_gio=None):
 	"""(Sales đang trong ca có đủ quyền, quản lý Sales). Giám đốc có vai quản lý cũng không bị máy giao việc."""
 	pt, ca = _pt(), _dang_ca(bay_gio or now_datetime())
 	gd, lam = _theo_vai(pt.VAI_GIAM_DOC), _theo_vai(("Sales User",))
-	ql = _theo_vai(("Sales Manager",)) - gd
+	ql = _quan_ly_sales(gd)
 	return [u for u in ca if u in lam and u not in gd and u not in ql], sorted(ql, key=lambda u: (u not in ca, u))
 
 

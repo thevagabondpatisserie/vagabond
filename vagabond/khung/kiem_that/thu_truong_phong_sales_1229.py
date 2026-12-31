@@ -282,6 +282,20 @@ def _giao():
 	dung("đã đóng thì không chuyển nữa", "vừa đóng" in _chan(pt.chuyen, viec[0], json.dumps([q])))
 
 
+@ca("v1327 vai Sales Manager cấp cho nhiều bộ phận: việc chỉ chuyển người quản phòng Sales, không ghi gì")
+def _quan_ly_that():
+	from vagabond import cham_cong as cc, ho_so_nhan_su as hs
+	mk, nv, ql = _nguoi("mk1327", ["Sales Manager"]), _nguoi("nv1327", ["Sales User", "Sales Manager"]), _nguoi("ql1327", ["Sales User", "Sales Manager"])
+	bp, truoc = {mk: "Marketing - KT", nv: "Sales - KT", ql: "Sales - KT"}, frappe.db.count("Task")
+	cd = {"bo_phan": {}, "diem": [], "quyen": {ql: {"bang_cong": 1, "bo_phan": ["Sales - KT"]}}}
+	# Vai và tài khoản là thật; bộ phận, quyền nhân sự là của ca nên người thật giữ vai này không lọt vào kết quả.
+	with patch.object(cc, "_cd", lambda: cd), patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), patch.object(S, "_dang_ca", lambda b: [nv, ql, mk]):
+		co = S._theo_vai(("Sales Manager",))
+		la("cả ba đều giữ vai trên app", {mk, nv, ql} <= set(co), True)
+		la("chỉ người quản phòng Sales nhận việc chuyển lên", S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00")), ([nv], [ql]))
+	la("không sinh việc", frappe.db.count("Task"), truoc)
+
+
 @ca("v1229 báo cáo của giám đốc chạy được trên cột thật, đủ năm dòng, không ghi gì; Sales không mở và không đổi công tắc được")
 def _bao_cao():
 	sales, gd = _nguoi("s1229", ["Sales User"]), _nguoi("gd1229", ["Giám đốc"])
