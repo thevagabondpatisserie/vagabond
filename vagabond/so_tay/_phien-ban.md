@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1329
+## v1331
 - Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 Mới: Tự thêm, sửa, tắt lỗi trong phiếu phạt ở Cài đặt nhân sự, lưu xong là áp dụng ngay. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
