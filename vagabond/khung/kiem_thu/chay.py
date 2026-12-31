@@ -982,6 +982,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,
 	thu_sonneto_chat_1212,
+	thu_chip_hieu_1289,
 	# v1220 nhắc sinh nhật nhiều mốc, gợi ý bánh, dừng khi đã đặt (#760 mục 3).
 	thu_nhac_sinh_nhat_1220,
 	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).

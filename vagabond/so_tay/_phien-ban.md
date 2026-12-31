@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1289
+- Madeleine: phân biệt khách Vagabond, khách Sonneto
+- Madeleine: trả lời khách Sonneto
+Mới: Mỗi khách trong Madeleine có nhãn dọc cạnh trái ghi Vagabond hoặc Sonneto. Đầu hàng lọc có hai chip kèm số khách, bấm để xem riêng từng hiệu. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+Việc Sales / Quầy: Nhìn nhãn dọc trước khi trả lời. Muốn trả lời riêng khách Sonneto thì bấm chip Sonneto. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
