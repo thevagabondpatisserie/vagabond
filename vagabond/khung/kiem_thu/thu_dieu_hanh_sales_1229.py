@@ -148,6 +148,25 @@ def _mo_tai_cho():
 	la("không nút nào dẫn sang Việc hôm nay", "/viec-hom-nay" in html, False)
 
 
+@ca("v1270 bánh mùa trước còn bán mà chưa ghi số làm: phải đếm, hiện là chưa rõ còn bao nhiêu, không báo xanh, không ghi số âm")
+def _chua_so():
+	d = lambda **k: dict({"san_xuat": 0, "nha_in_giao": 0, "da_dat": 0, "cho_chot": 0, "don_khac": 0, "khong_tran": 0}, **k)
+	la("món nào phải đếm", [D.phai_dem(x) for x in (d(), d(san_xuat=5), d(nha_in_giao=5), d(da_dat=1), d(cho_chot=1), d(don_khac=1), d(don_khac=9, khong_tran=1), d(san_xuat=1, khong_tran=1))],
+		[False, True, True, True, True, True, False, True])
+	pan = _mon("Pan", 0, da_ban=34, chua_so=1, dem_cu="chưa đếm lần nào", nhip=None)
+	o = T.o_so({"mua": [pan]})
+	la("ô số không báo xanh", [(x["so"], x["phu"], x["mau"]) for x in o[:2]], [(0, "1 món cần đếm lại", "y"), ("?", "Còn 1 món chưa đếm", "y")])
+	la("có món chắc rồi thì nói thêm món chưa đếm", [(x["so"], x["phu"], x["mau"]) for x in T.o_so({"mua": [pan, _mon("A", 9)]})[1:2]], [(0, "Còn 1 món chưa đếm", "y")])
+	la("tin tối cũng vậy", (T.nam_dong({"mua": [pan]})[1]["chu"], T.nam_dong({"mua": [pan]})[1]["mau"]), ("Chưa chắc, còn 1 món cần đếm", "y"))
+	th = T.thanh_banh([pan, dict(pan, ten="Cho", cho_chot=1)])
+	la("thanh sọc xám, không nói bán quá", [(x["ten"], x["chip"], x["p_ban"], x["p_con"], x["ngo"], x["chua_so"]) for x in th], [("Pan", "Cần đếm", 0, 100, 1, 1), ("Cho", "Chờ nhận số", 0, 100, 1, 1)])
+	html = _ve({"che_do": T.HIEN, "o": o, "quyet": [], "chon": [], "thanh": th, "cot": T.cot_viec([], [])})
+	dung("màn ghi dấu hỏi và số đã bán", ">?</div>" in html and "Đã bán 34" in html and "còn chưa rõ" in html)
+	la("Marketing khoan đăng, không phải hết bánh", (D.nen_dang(pan), D.nen_dang(dict(pan, cho_chot=1))), ("dem", "dem"))
+	la("xin bếp làm thêm thì nhắc", D.cau_truoc_xin([pan], ["MA-Pan"]), ["Pan: chưa đếm lần nào, chưa biết còn bao nhiêu"])
+	la("gom vào việc đếm lại", [x["luat"] for x in pt.nhan_dinh_mua([pan])], ["mua_dem_cu"])
+
+
 @ca("v1229 việc cần quyết: thừa khi sắp hết mùa, việc không ai nhận, chạy thử đủ 14 ngày; mới lên thì không giục bật")
 def _quyet():
 	q = lambda **k: [x["chu"] for x in T.can_quyet(dict({"che_do": T.HIEN}, **k), NAY)]

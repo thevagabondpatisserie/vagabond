@@ -170,6 +170,34 @@ def _dem():
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
 
 
+@ca("v1270 bánh mùa trước còn bán sang mùa này, chưa ai ghi số làm: có trong tấm đếm, đếm rồi nhận thì ra số còn thật; đếm hết sạch thì thôi nhắc")
+def _mua_truoc():
+	doc, ma, ngay = _mua()
+	so_cai, mai = _so_cai(), str(add_days(ngay, 1))
+	d = frappe.get_doc(M.DT, doc.name)
+	d.dong[0].sx_dau_mua = 0
+	d.save(ignore_permissions=True)
+	with _Ngay(doc, ngay):
+		d = frappe.get_doc(M.DT, doc.name, for_update=True)
+		D.sau_dong_bo(d, _don(ma, ngay), ngay + " 20:50:00")
+		d.save(ignore_permissions=True)
+		xem = lambda: {x["ma"]: x for x in D.tinh_hinh()}[ma]
+		la("số máy là số đã bán đổi dấu", cint(_dong(doc).con_thuc_te), -30)
+		la("vẫn phải đếm, chưa rõ còn bao nhiêu", (D.con_phai_dem(ngay), ma in D.phieu(ngay), xem()["chua_so"], xem()["con"], xem()["dem_cu"]), (([ma], []), True, 1, 0, "chưa đếm lần nào"))
+		D.luu(ngay, {ma: 35})
+		k = D.phieu(ngay)[ma]["ket"]
+		dung("lần đầu nói rõ vì sao lệch", k["cho"] == 1 and "chưa ghi số bánh làm" in (k.get("phu") or ""))
+		la("chưa nhận thì vẫn chưa rõ", (xem()["chua_so"], xem()["cho_chot"]), (1, 1))
+		D.chot(ngay, ma)
+		la("nhận rồi: 35 trừ 30 đang giữ", (cint(_dong(doc).con_thuc_te), xem()["con"], xem()["chua_so"], xem()["dem_cu"]), (5, 5, 0, ""))
+		la("món không mở bán trên web mùa này thì không nói đang bán trên web", xem()["tren_web"], 0)
+		la("ngày mai còn bánh thì vẫn nhắc đếm", D.con_phai_dem(mai), ([ma], []))
+		D.luu(ngay, {ma: 30})
+		D.chot(ngay, ma)
+		la("hết sạch thì mai thôi nhắc, tấm đếm vẫn mở được món", (cint(_dong(doc).con_thuc_te), D.con_phai_dem(mai), ma in D.phieu(mai)), (0, ([], []), True))
+	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
+
+
 def _bang_sang(ma):
 	return pt.nhan_dinh_mua([{"mua": "KT1229", "ten_mua": "Mùa thử", "ma": ma, "ten": "Bánh mùa thử", "hinh": "", "con": 60, "nhip": 2.0, "thua": 50, "ngay_con": 5,
 		"den_ngay": nowdate(), "dem_cu": "", "cho_chot": 0, "tren_web": 1}])

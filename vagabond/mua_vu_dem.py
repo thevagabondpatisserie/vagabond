@@ -184,16 +184,31 @@ def mua_nay(ngay):
 
 
 def ma_dem(doc):
-	"""Món nào của mùa phải đếm: món đã có hàng vào. Món chỉ có trong danh mục mà chưa làm thì không bắt đếm."""
-	return {d.ma_hang for d in doc.dong if cint(d.san_xuat) > 0 or cint(d.nha_in_giao) > 0}
+	"""Món nào của mùa phải đếm: món đã có hàng vào, và món chưa ai ghi số làm mà vẫn có người mua (v1270: Panettone, khúc cây
+	làm cho Noel còn bán sang mùa Tết). Món chỉ có trong danh mục, chưa làm, chưa bán thì không bắt đếm."""
+	return {d.ma_hang for d in doc.dong if T.phai_dem(d)}
+
+
+def _da_co_so(doc, ma):
+	"""Món đã có số đếm hay số chốt tay đang có hiệu lực cho cả mùa chưa."""
+	return any(x.ma_hang == ma and cint(x.get("ap_mua")) and not cint(x.get("cho_chot")) for x in doc.get("chot_ton") or [])
+
+
+def _ban_het(doc, d):
+	"""Bánh mùa trước còn sót lại nay đã đếm hết sạch: thôi nhắc đếm mỗi ngày. Có số làm mới thì nhắc lại như thường."""
+	return not T.co_nguon(d) and _da_co_so(doc, d.ma_hang) and cint(d.co_the_ban) <= 0
 
 
 def con_phai_dem(ngay):
 	"""(món mùa chưa đếm, món đã đếm) của ngày này."""
 	con, xong = [], []
 	for doc in mua_nay(ngay):
+		het = {d.ma_hang for d in doc.dong if _ban_het(doc, d)}
 		for ma in sorted(ma_dem(doc)):
-			(con if _dong_dem(doc, ma, ngay) is None else xong).append(ma)
+			if _dong_dem(doc, ma, ngay) is not None:
+				xong.append(ma)
+			elif ma not in het:
+				con.append(ma)
 	return con, xong
 
 
@@ -318,7 +333,7 @@ def luu(ngay, cac_dong):
 			for x in cho + (hieu_luc if dem == may else []):
 				doc.remove(x)
 			doc.append("chot_ton", {"ngay": mai, "ma_hang": ma, "ten_banh": d.ten_banh or "", "dem_ngay": ngay, "dem_tu": cint(n), "dem_quay": so_quay.get(ma, 0),
-				"dem_ghi": ghi_quay.get(ma, "")[:500], "dem_may": may, "dem_sx": sx.get(ma, 0), "giu": json.dumps(sorted(giu)), "moc_don": doc.don_doc_luc,
+				"dem_ghi": ". ".join(c for c in (ghi_quay.get(ma, ""), "" if T.co_nguon(d) or _da_co_so(doc, ma) else T.CAU_CHUA_SO) if c)[:500], "dem_may": may, "dem_sx": sx.get(ma, 0), "giu": json.dumps(sorted(giu)), "moc_don": doc.don_doc_luc,
 				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 1 if dem != may else 0, "chot_boi": nhan_boi if dem == may else "",
 				"so_luong": T.ton_sang_mai(dem, ngay, ma, don, giu, doc.don_doc_luc, luc, *dm_doi)})
 			if dem == may:
@@ -454,13 +469,13 @@ def ten_nguoi(u):
 def tinh_hinh(doc=None):
 	"""Một bản số cho Việc hôm nay, Kế hoạch marketing, xin sản xuất, báo cáo tối:
 	[{mua, ma, ten, hinh, con, da_ban, da_giao_tinh, dem_luc, dem_boi, dem_cu, thua, nhip, ngay_con, tren_web}]. Chỉ đọc."""
-	from vagabond import mua_vu as M, tat_ban_web
+	from vagabond import mua_vu as M, mua_vu_web, tat_ban_web
 
 	ra, hom_nay = [], getdate()
 	for doc in [doc] if doc is not None else mua_nay(hom_nay):
 		cat, moi, sx = _doc_cat(doc), dem_moi_nhat(doc), sx_toi(doc, str(hom_nay))
 		la_hop = M.ma_la_hop(_khai(doc)[0])
-		tat = tat_ban_web.bang([d.ma_hang for d in doc.dong])
+		tat, loai = tat_ban_web.bang([d.ma_hang for d in doc.dong]), mua_vu_web.loai_cua_mua(doc)
 		mo = {}
 		for n, ds in (cat.get("mo") or {}).items():
 			for ma in ds:
@@ -472,11 +487,14 @@ def tinh_hinh(doc=None):
 			x, dat = moi.get(d.ma_hang), (cat.get("dat") or {}).get(d.ma_hang) or {}
 			nhip, con_ngay = T.nhip_ban(dat, mo.get(d.ma_hang) or []), max(0, (getdate(doc.den_ngay) - hom_nay).days + 1)
 			so_ngay = (hom_nay - getdate(x.dem_ngay)).days if x else 0
+			# Chưa ghi số làm, chưa đếm: số máy chỉ là số đã bán đổi dấu, không phải số còn.
+			chua_so = 0 if T.co_nguon(d) or _da_co_so(doc, d.ma_hang) else 1
+			con = 0 if chua_so else cint(d.con_thuc_te)
 			sx_dem = sx_toi(doc, str(getdate(x.dem_ngay))).get(d.ma_hang, 0) if x else sx.get(d.ma_hang, 0)
 			ra.append({"mua": doc.name, "ten_mua": doc.ten_mua, "ma": d.ma_hang, "ten": d.ten_banh or d.ma_hang, "hinh": d.hinh or "", "la_hop": 1 if d.ma_hang in la_hop else 0,
-				"con": cint(d.con_thuc_te), "da_ban": cint(d.da_dat) + cint(d.cho_chot) + cint(d.don_khac), "den_ngay": str(doc.den_ngay),
+				"con": con, "chua_so": chua_so, "da_ban": cint(d.da_dat) + cint(d.cho_chot) + cint(d.don_khac), "den_ngay": str(doc.den_ngay),
 				"dem_ngay": str(x.dem_ngay) if x else "", "dem_luc": str(x.luc_chot or "")[:16] if x else "", "dem_boi": ten_nguoi(x.nguoi_chot) if x else "", "cho_chot": cint(x.cho_chot) if x else 0,
-				"dem_cu": T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
-				"nhip": round(nhip, 1) if nhip is not None else None, "ngay_con": con_ngay, "thua": T.du_kien_thua(cint(d.con_thuc_te), nhip, con_ngay),
-				"tren_web": 0 if cint((tat.get(d.ma_hang) or {}).get("tat")) else 1})
+				"dem_cu": "" if _ban_het(doc, d) and not (x and cint(x.cho_chot)) else T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
+				"nhip": round(nhip, 1) if nhip is not None else None, "ngay_con": con_ngay, "thua": T.du_kien_thua(con, nhip, con_ngay),
+				"tren_web": 1 if not cint((tat.get(d.ma_hang) or {}).get("tat")) and mua_vu_web.co_ban_tren_web(d.as_dict(), d.ma_hang in la_hop, loai.get(d.ma_hang)) else 0})
 	return ra
