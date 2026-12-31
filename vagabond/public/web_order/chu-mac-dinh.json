@@ -6045,9 +6045,9 @@
     "nhieu_dong": true
   },
   "o2o_chao": {
-    "ten": "Gọi món tại bàn: Hôm nay Quý khách dùng gì?",
+    "ten": "Gọi món tại bàn: Lựa bánh gì đây cho tâm trạng hôm nay?",
     "nhom": "dat_banh",
-    "mac_dinh": "Hôm nay Quý khách dùng gì?",
+    "mac_dinh": "Lựa bánh gì đây cho tâm trạng hôm nay?",
     "nhieu_dong": true
   },
   "o2o_chi_con": {

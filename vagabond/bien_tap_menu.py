@@ -361,17 +361,18 @@ GHI_CHU_THEO_TEN = (
 )
 
 
-def ghi_chu_pha(ten, goc, tc):
+def ghi_chu_pha(ten, goc, tc, da_khai=None):
 	"""Các chip ghi chú của một món nước, cùng dạng nhóm tuỳ chọn, thêm cờ gc. Món không
-	hỏi tuỳ chọn nào (chai, lon, món quản lý tắt hết) thì không có. Nhóm hay mức đã khai
-	ở Biên tập menu thì bỏ ở đây để không hiện hai lần. THUẦN."""
+	hỏi tuỳ chọn nào (chai, lon, món quản lý tắt hết) thì không có. da_khai: mọi nhóm tuỳ chọn
+	của menu. Nhóm hay mức đã khai ở Biên tập menu thì Biên tập menu quyết, kể cả khi quản lý
+	tắt cho món này: ở đây không thêm lại. THUẦN."""
 	if not tc:
 		return []
 	ds = [GHI_CHU_THEO_NHOM[goc]] if goc in GHI_CHU_THEO_NHOM else []
 	ds += [(nhom, muc) for chu, nhom, muc in GHI_CHU_THEO_TEN if chu in str(ten or "").lower()]
 	ds += [("Đường để riêng", ("Đường riêng",)), ("Mang đi", ("Mang đi",))]
-	co_nhom = {n["nhom"] for n in tc}
-	co_muc = {x for n in tc for x in n["lua_chon"]}
+	co_nhom = {n.get("ten") for n in da_khai or []}
+	co_muc = {x for n in da_khai or [] for x in n.get("muc") or []}
 	ra = []
 	for nhom, muc in ds:
 		muc = [x for x in muc if x not in co_muc]
@@ -433,7 +434,7 @@ def ap_menu(menu, do_uong, kenh=KENH_TAI_BAN):
 			y["nhom_hien"] = g["ma"]
 			y["tc"] = tc_cua_mon(menu, ma, x.get("nhom_goc"), kp)
 			# Ghi chú hay gặp đi cùng tuỳ chọn: trang khách và cửa nhận đơn đọc chung danh sách này.
-			y["tc"] += ghi_chu_pha(x.get("ten"), x.get("nhom_goc"), y["tc"])
+			y["tc"] += ghi_chu_pha(x.get("ten"), x.get("nhom_goc"), y["tc"], menu.get("tuy_chon"))
 			y["tp"] = tp_cua_mon(menu, ma, x.get("nhom_goc"), kp)
 			mo_ta = ((menu.get("mon") or {}).get(ma) or {}).get("mo_ta")
 			if mo_ta:

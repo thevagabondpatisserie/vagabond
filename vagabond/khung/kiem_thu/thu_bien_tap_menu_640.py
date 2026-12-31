@@ -109,8 +109,16 @@ def _ghi_chu():
 	la("trà sữa trân châu", muc("Trà Sữa Trân Châu", "Trà"), [["Ít trà", "Đậm trà"], ["Không trân châu"], ["Đường riêng"], ["Mang đi"]])
 	la("kem", muc("Kem Vani", "Ice Cream - Kem"), [["Đường riêng"], ["Mang đi"]])
 	la("không hỏi tuỳ chọn nào thì không có ghi chú", muc("Trà chai", "Trà", []), [])
-	la("quản lý đã khai Đường riêng thì không hiện hai lần", muc("Latte", "Cà phê", tc + [{"nhom": "Đường", "lua_chon": ["Đường riêng"], "mac_dinh": ""}]),
+	la("quản lý đã khai Đường riêng thì không hiện hai lần", [n["lua_chon"] for n in btm.ghi_chu_pha("Latte", "Cà phê", tc, [{"ten": "Đường", "muc": ["Đường riêng"]}])],
 		[["Ít cà phê", "Nhiều cà phê"], ["Mang đi"]])
+	# Codex #1386: nhóm đã khai ở Biên tập menu thì Biên tập menu quyết, tắt riêng cho món hay bỏ áp cho nhóm đều không được hiện lại.
+	for cach in ("tắt riêng món", "không áp nhóm nào"):
+		c = _menu()
+		c["tuy_chon"].append({"ten": "Cà phê đậm nhạt", "muc": ["Ít cà phê", "Nhiều cà phê"], "mac_dinh": "", "ap": ["n-ca-phe"] if cach == "tắt riêng món" else []})
+		if cach == "tắt riêng món":
+			c["mon"] = {"NUCF00003": {"tat_tc": ["Cà phê đậm nhạt"]}}
+		y = [u for u in btm.ap_menu(c, UONG)[1] if u["ma"] == "NUCF00003"][0]
+		la("nhóm quản lý đã tắt không hiện lại: " + cach, [t["nhom"] for t in y["tc"] if t.get("gc")], ["Đường để riêng", "Mang đi"])
 	_nhom, uong = btm.ap_menu(_menu(), UONG)
 	x = [u for u in uong if u["ma"] == "NUCF00003"][0]
 	bang = {"NUCF00003": {"ten": x["ten"], "gia": 50000, "loai": "nuoc", "nhom_goc": "Cà phê", "tc": x["tc"]}}
