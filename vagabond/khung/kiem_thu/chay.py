@@ -775,8 +775,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tra_truoc_tu_dong_1198,
 	thu_ten_tep_phieu_chi_1211,
 	thu_giay_de_nghi_tra_truoc_1300,
-	# v1311 khuôn chung giấy A4 và chữ ký từng người (anh Việt chốt mẫu 3 ngày 31/12/2026).
-	thu_mau_giay_1311,
+	# v1315 khuôn chung giấy A4 và chữ ký từng người (anh Việt chốt mẫu 3 ngày 31/12/2026).
+	thu_mau_giay_1315,
 	thu_ke_toan_loi_839,
 	# v868 hoàn cọc khách vào TK cá nhân Giám đốc (anh Việt duyệt ảnh 16/12/2026).
 	thu_hoan_coc_851,

@@ -1263,14 +1263,15 @@ function sddToMon(rows, kq, luc) {
         return '<tr><td class="ma">' + h(m.ma || '') + '</td><td>' + h(t[0]) + '</td><td class="co">' + h(t[1]) + '</td><td class="so"><b>' + vdSoLuong(m.sl) + (m.dvt ? ' ' + h(m.dvt) : '') + '</b></td><td></td><td></td></tr>';
       }).join('') + '</tbody></table>';
   };
-  return '<h1>Món theo đơn</h1>' +
+  return '<img class="logo" src="/assets/vagabond/mau_in/logo-giay.png" alt=""><h1>Món theo đơn</h1>' +
     '<p class="dau">Ngày nhận: <b>' + (cacNgay.length > 1 ? vn(cacNgay[0]) + ' tới ' + vn(cacNgay[cacNgay.length - 1]) : vn(cacNgay[0] || '')) + '</b><br>' +
     'Điểm bán: <b>' + Object.keys(diem).sort().map(h).join(', ') + '</b><br>Số đơn: <b>' + rows.length + '</b>, tính cả đơn đã giao, không tính đơn huỷ<br>In lúc ' + h(luc) + '</p>' +
     (thieu.length ? '<p class="thieu">Tờ này CHƯA ĐỦ: hệ thống chưa đọc được đơn ' + h(thieu.join(', ')) + '. Tải lại màn Đơn hàng rồi in lại.</p>' : '') +
     bang(mon.filter(function (m) { return !m.kem; }), 'Bánh') + bang(mon.filter(function (m) { return m.kem; }), 'Đồ kèm') +
     '<p class="ky"><span>Người kiểm</span><span>Ký tên</span></p>';
 }
-var SDD_IN_CSS = '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:0;font-size:11pt}h1{font-size:18pt;margin:0 0 6px}' +
+var SDD_IN_CSS = '@font-face{font-family:"Vagabond Giay Web";src:url(/assets/vagabond/mau_in/VagabondGiay-Regular.woff2)}@font-face{font-family:"Vagabond Giay Web";font-weight:700;src:url(/assets/vagabond/mau_in/VagabondGiay-Bold.woff2)}@font-face{font-family:"Vagabond Giay Dam Web";src:url(/assets/vagabond/mau_in/VagabondGiayDam-Regular.woff2)}' +
+  '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:"Vagabond Giay Web",Arial,Helvetica,sans-serif;color:#101214;margin:0;font-size:11pt}h1{font-family:"Vagabond Giay Dam Web",Arial,sans-serif;font-weight:400;font-size:30pt;line-height:1.1;letter-spacing:-.035em;text-transform:lowercase;border-top:2.4mm solid #101214;padding-top:2mm;margin:0 0 6px}.logo{float:right;width:34mm;margin-top:5mm}' +
   'h2{font-size:13pt;margin:16px 0 6px}h2 span{font-weight:400;font-size:10pt}.dau{line-height:1.5;margin:0}.thieu{border:2px solid #000;padding:6px 8px;font-weight:700}' +
   'table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th{font-size:10pt}' +
   '.ma{width:25mm;font-size:9.5pt}.co{width:16mm;text-align:center}.so{width:18mm;text-align:center}.tr{width:24mm;text-align:center}.ky{display:flex;justify-content:space-between;margin:20px 20mm 24mm;font-size:10pt}';

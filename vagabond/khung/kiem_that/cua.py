@@ -485,8 +485,8 @@ from vagabond.khung.kiem_that import thu_nhac_sinh_nhat_1220  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
 # v1300 giấy đề nghị thanh toán của phiếu trả trước.
 from vagabond.khung.kiem_that import thu_giay_de_nghi_tra_truoc_1300  # noqa: F401,E402
-# v1311 khuôn chung giấy A4 và chữ ký từng người.
-from vagabond.khung.kiem_that import thu_mau_giay_1311  # noqa: F401,E402
+# v1315 khuôn chung giấy A4 và chữ ký từng người.
+from vagabond.khung.kiem_that import thu_mau_giay_1315  # noqa: F401,E402
 # v1227 tra bánh có sẵn từ Kiểm bánh cho Đơn hàng, Madeleine.
 from vagabond.khung.kiem_that import thu_tra_banh_1227  # noqa: F401,E402
 # v1230 máy tự chuyển nguyên liệu món pha tại quầy về kho quầy mỗi đêm.

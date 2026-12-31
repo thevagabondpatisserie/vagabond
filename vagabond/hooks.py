@@ -32,12 +32,15 @@ jinja = {
 		# v1183: Nhãn hiệu, Xuất xứ, Quy cách dưới từng món; số trên bản in có dấu chấm hàng nghìn.
 		"vagabond.dac_diem_hang.vgb_dac_diem_in",
 		"vagabond.in_don_mua.vgb_so_in",
-		# v1311: chữ ký của đúng người đã bấm trên app.
+		# v1315: chữ ký của đúng người đã bấm trên app.
 		"vagabond.chu_ky_nguoi.vgb_chu_ky",
-		# v1311: mẫu Đơn đặt hàng theo khuôn chung giấy tờ A4.
+		# v1315: mẫu Đơn đặt hàng theo khuôn chung giấy tờ A4.
 		"vagabond.don_dat_hang.vgb_giay_don_mua",
 		"vagabond.giay_noi_bo.vgb_giay_nhap_kho",
 		"vagabond.giay_noi_bo.vgb_giay_chi_tien",
+		"vagabond.giay_noi_bo.vgb_giay_noi_bo",
+		"vagabond.giay_noi_bo.vgb_giay_ke_hoach",
+		"vagabond.mau_giay.vgb_phong_dau",
 	]
 }
 
@@ -1752,5 +1755,5 @@ scheduler_events.setdefault("cron", {}).setdefault("5 7 * * *", []).append("vaga
 # v1159: đơn sắp tới giờ mà chưa phân công thì báo Sales trong ca. Chỉ báo điện thoại, mỗi đơn một lần.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.nhac_phan_cong.quet")
 
-# v1311: chữ ký gắn tay trên Desk từng để tệp công khai, đưa về riêng tư. Sau truong_tu_them (ô chữ ký).
+# v1315: chữ ký gắn tay trên Desk từng để tệp công khai, đưa về riêng tư. Sau truong_tu_them (ô chữ ký).
 after_migrate.append("vagabond.chu_ky_nguoi.dua_ve_rieng_tu")

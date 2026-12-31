@@ -1,4 +1,4 @@
-"""Hai phiếu gửi khách theo khuôn chung `mau_giay` (v1311): đề nghị thanh toán công nợ và thanh toán hợp đồng.
+"""Hai phiếu gửi khách theo khuôn chung `mau_giay` (v1315): đề nghị thanh toán công nợ và thanh toán hợp đồng.
 
 THUẦN: `cong_no._phieu_html` và `thu_hop_dong._phieu_html` đọc hệ rồi gọi vào đây. Khách nhận bản điện tử nên có khối xanh."""
 

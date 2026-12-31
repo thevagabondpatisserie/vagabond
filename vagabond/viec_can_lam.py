@@ -72,7 +72,7 @@ VAI_MKT = {VAI_MARKETING}
 # Thứ tự ở đây CHÍNH LÀ thứ tự chip trên màn: việc gấp và việc tiền đứng
 # trước, việc giấy tờ đứng sau.
 LOAI_PHIEU = (
-	# v1311: người lập, duyệt giấy tờ chưa có chữ ký (chu_ky_nguoi.viec, tự lọc theo người).
+	# v1315: người lập, duyệt giấy tờ chưa có chữ ký (chu_ky_nguoi.viec, tự lọc theo người).
 	("chu_ky", "Chữ ký của bạn", "✍️"),
 	("lich_tuan", "Lịch làm việc", "📅"),
 	("chuyen_kho", "Chuyển kho", "📦"),
@@ -873,7 +873,7 @@ def _viec_don_event(nguoi, vai):
 
 
 def _viec_chu_ky(nguoi):
-	"""v1311: người lập, duyệt giấy tờ chưa có chữ ký trên app (chu_ky_nguoi.viec)."""
+	"""v1315: người lập, duyệt giấy tờ chưa có chữ ký trên app (chu_ky_nguoi.viec)."""
 	from vagabond import chu_ky_nguoi
 	return chu_ky_nguoi.viec(nguoi)
 

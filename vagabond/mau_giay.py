@@ -1,4 +1,4 @@
-"""Khuôn chung cho giấy tờ khổ A4 của The Vagabond (v1311).
+"""Khuôn chung cho giấy tờ khổ A4 của The Vagabond (v1315).
 
 Anh Việt 31/12/2026 chốt mẫu "Khối chữ lớn" cho toàn bộ giấy A4: tên giấy chữ thật lớn bên trái, logo bên phải,
 kẻ ngang, không khung ô. Hai bản: bản gửi điện tử có khối xanh, bản in nền trắng một vạch đen (mảng màu in ra máy
@@ -69,6 +69,11 @@ CSS = (
 	".vgb-g .g-chan{border-top:.25mm solid %(d)s;margin-top:3mm}.vgb-g .g-chan td{font-size:9pt;padding-top:1.8mm !important}.vgb-g .g-chan td.p{text-align:right}"
 	".vgb-g .g-quoc{text-align:center;font-size:10.5pt;height:14mm}"
 	".vgb-g .g-doan{margin-top:3mm}.vgb-g .g-the{font-size:12pt;font-weight:700}"
+	".vgb-g .g-en{font-style:italic;color:%(n)s;font-size:.9em}"
+	".vgb-g .g-muc{margin-top:6mm;font-size:14pt;font-weight:700;line-height:1.25;page-break-after:avoid}.vgb-g .g-muc i{font-size:10pt;margin-left:1mm}"
+	".vgb-g .g-gach{margin-top:1.4mm;padding-left:4mm;text-indent:-4mm}.vgb-g .g-thut{margin:.4mm 0 0 4mm}"
+	".vgb-g .g-ben{margin-top:4mm}.vgb-g .g-ben td.o{border-top:.9mm solid %(d)s;padding:2mm 0 0 !important}.vgb-g .g-ben .d{margin-top:.8mm}"
+	".vgb-g .g-mau td{padding:.7mm 0 !important}"
 	".vgb-g .g-tra{margin-top:4mm;page-break-inside:avoid}.vgb-g .g-tra td.o{border-top:.9mm solid %(d)s;padding-top:2mm !important}"
 	".vgb-g .g-tra td.a{width:33mm;padding-top:1.5mm !important}.vgb-g .g-tra td.a img{width:30mm !important;height:30mm !important;display:block}"
 	".vgb-g .g-tra td.x{padding-top:1mm !important;font-size:10pt;line-height:1.42}.vgb-g .g-tra b.l{font-size:11.5pt}.vgb-g .g-tra td.x i{display:block;font-size:9pt;margin-top:.8mm}"
@@ -139,10 +144,10 @@ def co_so(chu):
 	return 46 if n <= 13 else 38 if n <= 16 else 30
 
 
-def tong(vi, en, so, don_vi="đ"):
+def tong(vi, en, so, don_vi="đ", co=0):
 	chu = "%s %s" % (tien(so), don_vi) if not isinstance(so, str) else so
 	return '<table class="g-to"><tr><td style="width:50mm"><b>%s</b><i>%s</i></td><td class="s g-dam" style="font-size:%dpt">%s</td></tr></table>' % (
-		e(vi), e(en), co_so(chu), e(chu))
+		e(vi), e(en), co or co_so(chu), e(chu))
 
 
 def bang_chu(chu):
@@ -172,6 +177,29 @@ QUOC_HIEU = ('<div class="g-quoc"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT N
 def doan(vi, chu, en=""):
 	"""Một đoạn có nhãn đậm đứng đầu: ghi chú, diễn giải. Rỗng thì không in. `chu` là HTML đã an toàn."""
 	return '<div class="g-doan"><b>%s.</b>%s %s</div>' % (e(vi), " <i>%s</i>" % e(en) if en else "", chu) if chu else ""
+
+
+def muc(vi, en=""):
+	"""Tựa một phần trong tờ dài."""
+	return '<div class="g-muc">%s</div>' % nhan(vi, en)
+
+
+def xuong_dong(chu):
+	return e(str("" if chu is None else chu).strip()).replace("\n", "<br>")
+
+
+def hai_tieng(vi, en=""):
+	"""Tiếng Việt trên, tiếng Anh nghiêng nhạt bên dưới. Hai chuỗi là HTML đã an toàn."""
+	return "<div>%s</div>%s" % (vi, '<div class="g-en">%s</div>' % en if en else "")
+
+
+def ben(ds):
+	"""Các bên đứng cạnh nhau. ds: [(tiếng Việt, tiếng Anh, [(nhãn, nhãn Anh, chữ)])]; ô rỗng thì bỏ dòng."""
+	o = []
+	for vi, en, dong in ds:
+		o.append('<td class="o"><div class="g-the">%s</div>%s</td>' % (nhan(vi, en), "".join(
+			'<div class="d">%s <b>%s</b></div>' % (nhan(a, b, True), xuong_dong(c)) for a, b, c in dong if str(c or "").strip())))
+	return '<table class="g-ben"><tr>%s</tr></table>' % '<td style="width:6mm"></td>'.join(o)
 
 
 def o_tra(tieu, anh, dong, ghi=""):
@@ -213,13 +241,14 @@ def chia_trang(cao_than, cao_cuoi):
 	return (True, round(con, 1)) if con >= 0 else (False, 0)
 
 
-def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999), tren=""):
+def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999), tren="", gon=None, css=True):
 	"""Ghép một tờ. ten: một hoặc hai dòng tên giấy (chữ thường); co: (cỡ hai dòng, cỡ một dòng) pt; cao: ước mm của
-	(thông tin và bảng, khối cuối); tren: quốc hiệu của biên bản, nằm trên đầu giấy."""
-	gon, cach = chia_trang(*cao)
-	return ('<style>%s</style><div class="vgb-g%s%s">%s<div class="g-dau"><div class="g-khoi"></div><div class="g-ten g-dam" style="font-size:%spt">%s</div>'
+	(thông tin và bảng, khối cuối); tren: quốc hiệu của biên bản, nằm trên đầu giấy; gon: ép đầu giấy một dòng hay hai dòng,
+	bỏ trống thì máy tự chọn theo `cao`; css: xấp nhiều tờ thì chỉ tờ đầu mang kiểu."""
+	gon, cach = chia_trang(*cao) if gon is None else (gon, 0)
+	return ('%s<div class="vgb-g%s%s">%s<div class="g-dau"><div class="g-khoi"></div><div class="g-ten g-dam" style="font-size:%spt">%s</div>'
 		'<div class="g-logo">%s</div></div>%s%s%s<div class="g-cuoi">%s</div></div>') % (
-		CSS, " g-in" if ban_in else "", " g-gon" if gon else "", tren, co[1 if gon else 0], (" " if gon else "<br>").join(e(x) for x in ten),
+		"<style>%s</style>" % CSS if css else "", " g-in" if ban_in else "", " g-gon" if gon else "", tren, co[1 if gon else 0], (" " if gon else "<br>").join(e(x) for x in ten),
 		'<img src="%s">' % logo if logo else "", tin, than, '<div style="height:%smm"></div>' % cach if cach else "", cuoi)
 
 
@@ -251,6 +280,12 @@ def la_ban_in(mac_dinh=False):
 	if duong.startswith("/printview") or "printview.get_html_and_style" in duong or "printview.get_html_and_style" in str((frappe.local.form_dict or {}).get("cmd") or ""):
 		return True
 	return mac_dinh
+
+
+def vgb_phong_dau():
+	"""Hàm jinja cho mẫu giữ bố cục riêng (tờ dán bếp): phông và logo của khuôn chung."""
+	phong = "@font-face" + CSS.split("@font-face", 1)[1].split(".vgb-g", 1)[0]
+	return {"phong": to_safe(phong), "chu": to_safe(NGAN_XEP_GIAY), "dam": to_safe(NGAN_XEP_DAM), "logo": logo_uri()}
 
 
 def to_safe(html):

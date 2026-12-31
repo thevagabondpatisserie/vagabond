@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1311 chạy THẬT: chữ ký từng người (tệp riêng tư, chỉ chính mình, giữ bản cũ), đơn đặt hàng theo khuôn chung, đổi mẫu in cũ.
+"""v1315 chạy THẬT: chữ ký từng người (tệp riêng tư, chỉ chính mình, giữ bản cũ), đơn đặt hàng theo khuôn chung, đổi mẫu in cũ.
 
 Tài khoản, tệp, đơn mua, mẫu in đều do ca tự tạo; Cài đặt chạy trên bản riêng của ca. Không ghi sổ."""
 import base64
@@ -28,7 +28,7 @@ def _net(dich=0):
 
 
 def _tai_khoan(vai):
-	return _luu(frappe.get_doc({"doctype": "User", "email": "kt1311-%s@example.com" % frappe.generate_hash(length=8), "first_name": "KT1311",
+	return _luu(frappe.get_doc({"doctype": "User", "email": "kt1315-%s@example.com" % frappe.generate_hash(length=8), "first_name": "KT1315",
 		"send_welcome_email": 0, "roles": [{"role": v} for v in vai]})).name
 
 
@@ -50,7 +50,7 @@ def _don_tep(*nguoi):
 			nen.xoa_tep_thu(t)
 
 
-@ca("v1311 thật: mỗi người chỉ lưu chữ ký của chính mình, tệp riêng tư, người khác không đọc được; ký lại thì giấy cũ giữ chữ ký cũ; ảnh sai dạng bị từ chối")
+@ca("v1315 thật: mỗi người chỉ lưu chữ ký của chính mình, tệp riêng tư, người khác không đọc được; ký lại thì giấy cũ giữ chữ ký cũ; ảnh sai dạng bị từ chối")
 def _chu_ky():
 	a, b = _tai_khoan(["Accounts Manager"]), _tai_khoan(["Accounts User"])
 	try:
@@ -85,11 +85,11 @@ def _chu_ky():
 		_don_tep(a, b)
 
 
-@ca("v1311 thật: tệp chữ ký gắn tay đang công khai được chuyển riêng tư, ô trên tài khoản đổi theo, giấy vẫn ra chữ ký; chạy lại không đổi gì")
+@ca("v1315 thật: tệp chữ ký gắn tay đang công khai được chuyển riêng tư, ô trên tài khoản đổi theo, giấy vẫn ra chữ ký; chạy lại không đổi gì")
 def _rieng_tu():
 	a = _tai_khoan(["Accounts User"])
 	try:
-		f = frappe.get_doc({"doctype": "File", "file_name": "kt1311-%s.png" % frappe.generate_hash(length=8), "is_private": 0,
+		f = frappe.get_doc({"doctype": "File", "file_name": "kt1315-%s.png" % frappe.generate_hash(length=8), "is_private": 0,
 			"content": base64.b64decode(_net().split(",", 1)[1]), "attached_to_doctype": "User", "attached_to_name": a, "attached_to_field": ck.O}).insert(ignore_permissions=True)
 		frappe.db.set_value("User", a, ck.O, f.file_url, update_modified=False)
 		la("đang công khai", f.file_url.startswith("/files/"), True)
@@ -103,7 +103,7 @@ def _rieng_tu():
 		_don_tep(a)
 
 
-@ca("v1311 thật: đơn đặt hàng in theo khuôn chung đúng số tiền, thuế, địa chỉ kho theo ô cài đặt, chữ ký người lập; nháp không có chữ ký; in không đổi đơn")
+@ca("v1315 thật: đơn đặt hàng in theo khuôn chung đúng số tiền, thuế, địa chỉ kho theo ô cài đặt, chữ ký người lập; nháp không có chữ ký; in không đổi đơn")
 def _don():
 	w = _dung()
 	with nen.singles_rieng("Vagabond Settings"):
@@ -131,12 +131,12 @@ def _don():
 			_don_tep(u)
 
 
-@ca("v1311 thật: đổi mẫu đơn đặt hàng cũ chép địa chỉ sang cài đặt, cất mẫu cũ ở trạng thái tắt; chạy lại không đè cài đặt; mẫu không đọc được địa chỉ thì giữ nguyên")
+@ca("v1315 thật: đổi mẫu đơn đặt hàng cũ chép địa chỉ sang cài đặt, cất mẫu cũ ở trạng thái tắt; chạy lại không đè cài đặt; mẫu không đọc được địa chỉ thì giữ nguyên")
 def _doi_mau():
 	cu = '{% if "KA" in wh %}{% set wh_dc = "1 Đường Giả" %}{% endif %}<td>Người nhận: Người Giả · 0900 000 000<br></td>'
 
 	def mau(html):
-		ten = "KT1311 mẫu " + frappe.generate_hash(length=8)
+		ten = "KT1315 mẫu " + frappe.generate_hash(length=8)
 		p = frappe.get_doc({"doctype": "Print Format", "doc_type": "Purchase Order", "standard": "No", "custom_format": 1, "print_format_type": "Jinja", "html": html})
 		p.name = ten
 		p.insert(ignore_permissions=True, set_name=ten)

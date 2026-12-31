@@ -13,7 +13,7 @@
    SỐ THỰC NHẬN (Thu mua xin 10/12/2026): phiếu đã nhập kho thì cột SL thực
    nhận và HSD in sẵn số kho đã xác nhận trên app; phiếu nháp giữ ô trống để
    ghi tay lúc kiểm hàng. Số lấy từ pnk_so_in() trong vagabond/mau_in/phieu_nhap.py.
-   Trình bày theo khuôn chung giấy tờ A4 (v1311): vagabond/giay_noi_bo.py, hàm nhap_kho.
+   Trình bày theo khuôn chung giấy tờ A4 (v1315): vagabond/giay_noi_bo.py, hàm nhap_kho.
 #}
 {% set ncc_ma = frappe.db.get_value("Supplier", doc.supplier, "custom_ma_ipos") %}
 {% set ncc_dc = frappe.db.get_value("Supplier", doc.supplier, "custom_dia_chi_ipos") %}

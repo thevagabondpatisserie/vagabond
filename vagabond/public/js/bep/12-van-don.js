@@ -1251,7 +1251,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1311';
+var APPVER = '1315';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1420,139 +1420,6 @@ function vdNutPhanCong(d) {
   }
   if (!b.length) return '';
   return '<div style="display:flex;gap:8px;margin-top:10px">' + b.join('') + '</div>';
-}
-
-var VD_CSS = ''
-  + '@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap");'
-  + '*{margin:0;padding:0;box-sizing:border-box}'
-  + 'body{font-family:Inter,sans-serif;color:#1f1c19;background:#e9e5de;padding:8mm 0}'
-  + '.p{width:190mm;margin:0 auto 5mm;background:#fff;border:1.5px solid #1f1c19;page-break-inside:avoid;break-inside:avoid}'
-  + '.hd{background:#f2efe9;border-bottom:1.5px solid #1f1c19;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:14px}'
-  + '.bd{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#1f1c19}'
-  + '.dt{font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:4px;text-transform:uppercase;font-weight:700;color:#1f1c19}'
-  + '.stt{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#6b645b}'
-  + '.qr{width:21mm;height:21mm;flex:0 0 auto}'
-  + '.qr svg{width:100%;height:100%;display:block}'
-  + '.gr{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:10px 14px;border-bottom:1px solid #d9d3c9}'
-  + '.f{padding:3px 0}'
-  + '.l{text-transform:uppercase;letter-spacing:1px;font-size:8.5px;color:#6b645b;font-weight:700}'
-  + '.v{font-size:13px;font-weight:500;line-height:1.45;color:#1f1c19}'
-  + '.v.big{font-size:15px;font-weight:700}'
-  + '.v .mo{color:#8a8279;font-weight:400}'
-  + '.wide{grid-column:1 / -1}'
-  + '.the{display:inline-block;border:1.2px solid #1f1c19;border-radius:3px;padding:1px 7px;font-size:10px;font-weight:700;margin:3px 5px 0 0;text-transform:uppercase;letter-spacing:.5px}'
-  + '.note{margin:9px 14px;background:#f4f2ed;border-left:3px solid #1f1c19;padding:8px 11px;font-size:12.5px;white-space:pre-wrap;line-height:1.5}'
-  + '.note b{display:block;text-transform:uppercase;letter-spacing:1px;font-size:8.5px;color:#6b645b;margin-bottom:3px}'
-  + 'table{width:100%;border-collapse:collapse;font-size:12px}'
-  + 'thead th{background:#f2efe9;color:#3d372f;text-transform:uppercase;letter-spacing:1px;font-size:8.5px;font-weight:700;padding:6px 8px;text-align:left;border-bottom:1px solid #1f1c19}'
-  + 'th.q,th.a,td.q,td.a{text-align:right}'
-  + 'tbody td{padding:5px 8px;border-bottom:1px solid #e6e1d8;vertical-align:top}'
-  + 'td.n{color:#8a8279;width:20px}'
-  + '.code{color:#8a8279;font-size:10px}'
-  + '.cod{padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1.5px solid #1f1c19}'
-  + '.dan{font-size:11.5px;line-height:1.45;color:#3d372f;flex:1}'
-  + '.cod .so{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700;color:#1f1c19;white-space:nowrap}'
-  + '.sig{display:flex;gap:18px;padding:10px 14px 4px}'
-  + '.sig div{flex:1;text-align:center;font-size:9.5px;color:#6b645b;text-transform:uppercase;letter-spacing:1px}'
-  + '.sig span{display:block;border-top:1px dotted #8a8279;margin-top:32px;padding-top:4px}'
-  + '.ft{background:#f2efe9;border-top:1.5px solid #1f1c19;color:#3d372f;padding:6px 14px;font-size:9.5px;letter-spacing:.3px;text-align:center}'
-  + '.ft b{color:#1f1c19}'
-  + '@page{size:A4;margin:7mm}'
-  + '@media print{body{background:#fff;padding:0}.p{margin:0 auto 3mm;width:100%}}';
-
-function vdO(nhan, giatri, to) {
-  if (!giatri) return '';
-  return '<div class="f"><div class="l">' + nhan + '</div><div class="v' + (to ? ' big' : '') + '">' + giatri + '</div></div>';
-}
-var VD_DAN = 'Quý khách vui lòng kiểm tra bánh khi nhận, bảo quản ngăn mát tủ lạnh và dùng hết trong ngày.';
-function vdPhieuHtml(d) {
-  var s = '<div class="p">';
-  var laDC = !!d.la_dieu_chuyen;
-  s += '<div class="hd"><div><div class="bd">The Vagabond Pâtisserie</div>'
-    + '<div class="stt">' + h(d.name || '') + (d.nguoi_tao ? ' · lập bởi ' + h(d.nguoi_tao) : '') + '</div></div>'
-    + '<div style="text-align:right"><div class="dt">' + (laDC ? 'Phiếu điều chuyển nội bộ' : 'Phiếu giao hàng') + '</div>'
-    + '<div class="stt">' + h(d.trang_thai || '') + '</div></div>'
-    + (d.qr ? '<div class="qr">' + d.qr + '</div>' : '')
-    + '</div>';
-
-  if (laDC) {
-    /* GOP PHIEU DIEU CHUYEN VAO CHINH TO VAN DON (anh Viet 04/09/2026).
-       Truoc day phai in hai to roi ghim lai: to van don khong co bang hang,
-       to phieu dieu chuyen khong co ten shipper. Nay mot to A5 du ca hai. */
-    s += '<div class="gr">';
-    s += vdO('Phiếu điều chuyển', h(d.chung_tu_goc || d.ma_don || ''), true);
-    s += vdO('Ngày giao', h(String(d.ngay_giao || '').split('-').reverse().join('/')), true);
-    s += '<div class="f wide"><div class="l">Kho xuất · nơi lấy hàng</div><div class="v big">' +
-      h(d.ten_kho_xuat || d.kho_xuat || '') + '</div><div>' + h(d.dia_chi_lay || '') + '</div></div>';
-    s += '<div class="f wide"><div class="l">Kho nhận · nơi giao hàng</div><div class="v big">' +
-      h(d.ten_kho_nhan || d.kho_nhan || '') + '</div><div>' + h(d.dia_chi || '') + '</div></div>';
-    var tenDC = d.ten_shipper || (d.shipper ? String(d.shipper).split('@')[0] : '');
-    s += vdO('Shipper giao', (tenDC ? h(tenDC) : '<span class="mo">chưa phân công</span>') + (d.chuyen ? ' · ' + h(d.chuyen) : ''), true);
-    s += vdO('Số kiện / thùng', d.so_kien ? d.so_kien + ' kiện' : '<span class="mo">chưa đếm</span>');
-    s += vdO('Người giao (kho xuất)', (d.nguoi_giao ? h(d.nguoi_giao) : '<span class="mo">.....................</span>') + (d.sdt_giao ? ' · ' + h(d.sdt_giao) : ''));
-    s += vdO('Người nhận (kho nhận)', (d.nguoi_nhan ? h(d.nguoi_nhan) : '<span class="mo">.....................</span>') + (d.sdt_nhan ? ' · ' + h(d.sdt_nhan) : ''));
-    if (d.bao_quan && d.bao_quan !== 'Thường') {
-      s += '<div class="f wide"><div class="l">Điều kiện bảo quản</div><div class="v big">' +
-        (d.bao_quan === 'Đông' ? '🧊 HÀNG ĐÔNG' : '❄️ HÀNG MÁT') +
-        (d.phut_ngoai_lanh ? ' · tối đa ' + d.phut_ngoai_lanh + ' phút ngoài lạnh' : '') + '</div></div>';
-    }
-    s += '</div>';
-    if (d.ma_vach) s += '<div style="text-align:center;margin:6px 0 2px">' + d.ma_vach + '</div>';
-  } else {
-  s += '<div class="gr">';
-  s += vdO('Số đơn', h(d.ma_don || d.name || ''), true);
-  s += vdO('Ngày giao', h(String(d.ngay_giao || '').split('-').reverse().join('/')) + (d.tag_gio ? ' · ' + h(d.tag_gio) : (d.gio_giao ? ' · ' + h(d.gio_giao) : '')), true);
-  s += vdO('Người đặt', h(d.khach || '') + (d.sdt ? ' · ' + h(d.sdt) : ''));
-  s += vdO('Người nhận', (d.nguoi_nhan ? h(d.nguoi_nhan) : '<span class="mo">như người đặt</span>') + (d.sdt_nhan ? ' · ' + h(d.sdt_nhan) : ''));
-  s += '<div class="f wide"><div class="l">Địa chỉ giao</div><div class="v big">' + h(d.dia_chi || '') + '</div></div>';
-  s += vdO('Phường / Xã', h(d.phuong || '') || '<span class="mo">chưa rõ</span>');
-  var ten = d.ten_shipper || (d.shipper ? String(d.shipper).split('@')[0] : '');
-  s += vdO('Shipper giao', (ten ? h(ten) : '<span class="mo">chưa phân công</span>') + (d.chuyen ? ' · ' + h(d.chuyen) : '') + (d.thu_tu ? ' · điểm số ' + d.thu_tu : ''), true);
-  s += vdO('Kênh giao', h(d.kenh || '') + (d.booking_id ? ' · ' + h(d.booking_id) : ''));
-  s += vdO('Giờ dự kiến đến', h(d.gio_du_kien || '') + (d.km_chang ? ' · ' + d.km_chang + ' km' : ''));
-  s += vdO('Hoá đơn', h(d.hoa_don || ''));
-  var the = [];
-  if (d.goi_truoc) the.push('Gọi trước khi giao');
-  if (d.chup_truoc) the.push('Chụp ảnh gửi trước khi giao');
-  (String(d.the_don || '').split(', ')).forEach(function (x) { x = x.trim(); if (x && the.indexOf(x) < 0) the.push(x); });
-  if (the.length) s += '<div class="f wide"><div class="l">Lưu ý khi giao</div><div>' + the.map(function (x) { return '<span class="the">' + h(x) + '</span>'; }).join('') + '</div></div>';
-  s += '</div>';
-  }
-
-  if (d.mon && d.mon.length) {
-    /* Don dieu chuyen khong mang gia: hang di trong noi bo, in tien ra chi
-       lam nguoi cam to giay tuong day la don ban. Thay cot tien bang o TICK
-       de kho nhan dem tay tung mon luc nhan. */
-    s += '<table><thead><tr><th style="width:20px">#</th><th>Sản phẩm</th><th class="q" style="width:42px">SL</th>'
-      + '<th class="a" style="width:92px">' + (laDC ? 'Đơn vị · nhận đủ' : 'Thành tiền') + '</th></tr></thead><tbody>';
-    d.mon.forEach(function (m, i) {
-      s += '<tr><td class="n">' + (i + 1) + '</td><td>' + h(m.item_name || m.item_code || '')
-        + (m.item_code ? '<div class="code">' + h(m.item_code) + '</div>' : '') + '</td>'
-        + '<td class="q">' + (m.qty != null ? m.qty : '') + '</td>'
-        + '<td class="a">' + (laDC
-            ? h(m.ghi_chu || '') + ' &nbsp;<span style="display:inline-block;width:13px;height:13px;border:1.4px solid #1A1A1A;vertical-align:-2px"></span>'
-            : (Number(m.amount) ? money(m.amount) + ' đ' : '-')) + '</td></tr>';
-    });
-    s += '</tbody></table>';
-  }
-
-  if (d.ghi_chu_in) s += '<div class="note"><b>Ghi chú giao hàng</b>' + h(d.ghi_chu_in) + '</div>';
-  if (d.ghi_chu) s += '<div class="note" style="border-left-color:#8a8279"><b>Ghi chú nội bộ</b>' + h(d.ghi_chu) + '</div>';
-
-  if (!laDC) {
-    s += '<div class="cod"><div class="dan">' + VD_DAN + '</div>'
-      + '<div style="text-align:right"><div class="l">Tiền thu hộ (COD)</div>'
-      + '<div class="so">' + (Number(d.tien_thu_ho) ? money(d.tien_thu_ho) + ' đ' : 'Không thu') + '</div></div></div>';
-  }
-  /* Hai dong ky, moi ben mot GIO rieng. Hang lanh ma khong biet roi kho luc
-     may gio va toi kho luc may gio thi khong ai truy duoc lo hang hong o
-     chang nao. */
-  s += laDC
-    ? '<div class="sig"><div><span>Người giao · giờ ....... : .......</span></div>' +
-      '<div><span>Người nhận ký · giờ ....... : .......</span></div></div>'
-    : '<div class="sig"><div><span>Người giao</span></div><div><span>Người nhận ký</span></div></div>';
-  s += '<div class="ft"><b>THE VAGABOND PÂTISSERIE</b> · 307/1 Nguyễn Văn Trỗi &amp; 9 Trần Cao Vân · Cảm ơn Quý khách đã tin chọn</div>';
-  return s + '</div>';
 }
 
 // Logo Google Maps ve bang SVG cho net o moi co, khong phai tai anh ngoai.
@@ -1913,10 +1780,11 @@ async function vdInPhieu(names) {
   catch (e) { busy(false); baoTin((e && e.message) || 'Không lấy được dữ liệu để in'); return; }
   busy(false);
   if (!ds || !ds.length) { toast('Không có đơn nào để in.'); return; }
-  var body = ds.map(vdPhieuHtml).join('');
+  /* Tờ giấy do máy chủ dựng theo khuôn chung (giay_ban_hang.phieu_giao), ở đây chỉ ghép xấp để in. */
+  var body = ds.map(function (d, i) { return '<div class="to"' + (i ? ' style="page-break-before:always"' : '') + '>' + d.html + '</div>'; }).join('');
   var doc = '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">'
     + '<title>Phiếu giao hàng - The Vagabond Pâtisserie</title>'
-    + '<style>' + VD_CSS + '</style></head><body>' + body
+    + '<style>body{margin:0}@media screen{.to{width:180mm;margin:12mm auto}}</style></head><body>' + body
     + '<script>window.onload=function(){setTimeout(function(){window.print();},600);};<\/script>'
     + '</body></html>';
   var w = window.open('', '_blank');

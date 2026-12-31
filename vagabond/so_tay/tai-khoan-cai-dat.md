@@ -239,13 +239,15 @@ Từ khoá: in đơn đặt hàng, mẫu giấy tờ, bản in trắng, bản xa
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, Kho, Kế toán, Sales | Nút in, xuất PDF, gửi email có sẵn ở từng màn | Không có nút mới |
+| Thu mua, Kho, Bếp, Kế toán, Sales | Nút in, xuất PDF, gửi email có sẵn ở từng màn | Không có nút mới |
 
-Đơn đặt hàng, Giấy đề nghị thanh toán, Phiếu công nợ, Phiếu thanh toán hợp đồng, Phiếu nhập kho, Chứng từ thanh toán, Biên bản bàn giao tiền, đối chiếu công nợ và bàn giao tài sản dùng chung một mẫu.
+Đơn đặt hàng, Giấy đề nghị thanh toán, Phiếu công nợ, Phiếu thanh toán hợp đồng, Phiếu nhập kho, Chứng từ thanh toán, Biên bản bàn giao tiền, đối chiếu công nợ, bàn giao tài sản, báo giá, hợp đồng mua bán và phụ lục, phiếu giao hàng cho khách, phiếu giao hàng nội bộ, kế hoạch sản xuất dùng chung một mẫu. Giấy dùng trong bếp (phiếu cân mẻ, sổ lệnh, sổ kho, hướng dẫn chế biến, tờ Món theo đơn) đổi đầu giấy và kiểu chữ, các ô ghi giữ nguyên.
 
 **Lưu ý**
 - Giấy gửi nhà cung cấp, gửi khách là bản điện tử có khối xanh. Giấy nội bộ để in và ký có nền trắng, chỉ một vạch đen ở đầu nên không tốn mực.
 - Đơn đặt hàng: bấm In trên máy tính ra bản nền trắng, tải PDF hoặc gửi email ra bản có khối xanh.
+- Hợp đồng để trống ô ký cho hai bên ký tay và đóng dấu. Báo giá có chữ ký khi tên người lập trên tờ đúng là người đã lập.
+- Phiếu giao hàng nội bộ in đúng số lẻ (0,5 kg), hai liên: kho giao giữ một, liên kia đi theo hàng.
 - Đơn dài tự sang trang, đầu bảng lặp lại ở mỗi trang.
 - Địa chỉ từng kho và người nhận trên Đơn đặt hàng: quản trị hệ thống sửa ở Vagabond Settings, ô Địa chỉ giao trên đơn đặt hàng, mỗi dòng một kho.
 

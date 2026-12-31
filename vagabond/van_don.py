@@ -1637,7 +1637,16 @@ def phieu_in(names):
 	_chup_in(da_in)
 	# giu dung thu tu tuyen de shipper cam xap giay la chay theo thu tu
 	ra.sort(key=lambda x: (x.get("chuyen") or "", x.get("thu_tu") or 999, x.get("tag_gio") or ""))
+	from vagabond import giay_ban_hang, mau_giay
+
+	logo = mau_giay.logo_uri()
+	for i, d in enumerate(ra):
+		d["html"] = giay_ban_hang.phieu_giao(d, _ngay_vn_in, logo, dau=not i)
 	return ra
+
+
+def _ngay_vn_in(ngay):
+	return "/".join(reversed(str(ngay or "")[:10].split("-")))
 
 
 @frappe.whitelist()

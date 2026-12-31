@@ -250,7 +250,7 @@ def bien_ban_html(bg, may, cong_ty, chu_ky=lambda nguoi, luc: ""):
 	"""Biên bản bàn giao tài sản máy tự lập khi người nhận bấm Nhận (ảnh duyệt 8/8, PDF mẫu 17/12).
 	bg: dòng bàn giao (dict), may: dòng máy (dict), cong_ty: tên pháp nhân. Mọi chữ đều escape. THUẦN.
 	chu_ky(người, lúc bấm): ảnh chữ ký của chính người đã bấm Giao, bấm Nhận; chưa có thì ô trống.
-	Trình bày theo khuôn chung giấy tờ A4 (`mau_giay`, v1311)."""
+	Trình bày theo khuôn chung giấy tờ A4 (`mau_giay`, v1315)."""
 	from vagabond import mau_giay as mg
 	e = lambda x: escape(str(x if x is not None else ""))
 	nhan, giao = str(bg.get("nhan_luc") or ""), bg.get("ten_nguoi_giao") or bg.get("nguoi_giao")

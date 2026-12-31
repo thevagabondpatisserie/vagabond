@@ -1,4 +1,4 @@
-"""Bốn giấy còn lại theo khuôn chung `mau_giay` (v1311): biên bản bàn giao tiền mặt, biên bản đối chiếu nhà cung cấp,
+"""Bốn giấy còn lại theo khuôn chung `mau_giay` (v1315): biên bản bàn giao tiền mặt, biên bản đối chiếu nhà cung cấp,
 phiếu nhập kho, chứng từ thanh toán. Phần dựng THUẦN; hai hàm `vgb_giay_*` cuối tệp là cửa cho mẫu in Jinja.
 
 Dữ liệu vẫn đọc ở nơi cũ (`nop_quy`, `doi_chieu_ncc`, `mau_in/*.html`), ở đây chỉ trình bày."""
@@ -125,7 +125,7 @@ def nhap_kho(doc, so, d, ban_in=True, logo=""):
 		cao += max(15.5, mg.cao_hang([(r.get("item_name"), 38, 10.5), (x["hsd"], 21, 10.5)]))
 	ghi = ("kho đã nhập", "theo lô") if so["da_nhap"] else ("ghi tay", "ghi tay")
 	bang = mg.bang((("#", "", 7, ""), ("Mã hàng", "Code", 42, "v"), ("Tên hàng", "Item", None, ""), ("ĐVT", "Unit", 13, ""), ("SL đặt", "Ordered", 18, "p"), ("Thực nhận", ghi[0], 21, "p"), ("HSD", ghi[1], 25, "p"),
-		("Ghi chú", "Note", 18, "")), hang)
+		("Ghi chú", "Note", 18, "p")), hang)
 	cong = [("Tổng số lượng đặt", "Ordered", mg.tien(so["tong_dat"], 3))] + ([("Tổng thực nhận", "Received", mg.tien(so["tong_nhan"], 3))] if so["da_nhap"] else [])
 	luu = ("Thực nhận là số kho đã xác nhận trên máy, hạn sử dụng theo lô đã ghi. Hàng nhận thiếu còn treo trên đơn mua để nhận đợt sau." if so["da_nhap"] else
 		"Thực nhận và hạn sử dụng ghi tay khi kiểm đếm. Quét mã vạch trên phiếu cho hàng không có mã của nhà sản xuất. Phiếu chỉ nhập máy sau khi hai bên ký.")
@@ -172,6 +172,74 @@ def ky_chi(doc, chu_ky, ten, ngay):
 
 
 # ------------------------------------------------------------ phần chạm hệ
+
+# ------------------------------------------------------------ phiếu giao hàng nội bộ (chuyển kho)
+
+def kho_ngan(ten):
+	"""Bỏ đuôi viết tắt công ty: "Kho Mẫu - TV" thành "Kho Mẫu"."""
+	return str(ten or "").rsplit(" - ", 1)[0]
+
+
+def giao_noi_bo(doc, d, logo=""):
+	"""Hai liên của một phiếu chuyển kho. d: {ngay, nguoi_soan}. Số nhận để TRỐNG cho kho nhận ghi tay."""
+	e, dong = mg.e, doc.get("items") or []
+	dau = dong[0] if dong else {}
+	hang = [["%02d" % i, "<b>%s</b> <i>%s</i>" % (e(r.get("item_name")), e(r.get("item_code"))), e(r.get("uom")), "<b>%s</b>" % mg.tien(r.get("qty"), 3), "&nbsp;", "&nbsp;"] for i, r in enumerate(dong, 1)]
+	dvt = {str(r.get("uom") or "") for r in dong}
+	# Cộng gram với cái ra một số vô nghĩa: khác đơn vị thì chỉ ghi số dòng.
+	cong = ("Tổng cộng", "Total", "%s %s" % (mg.tien(sum(_so(r.get("qty")) for r in dong), 3), next(iter(dvt)))) if len(dvt) == 1 else ("Tổng cộng", "Total", "%d mặt hàng" % len(dong))
+	bang = mg.bang((("#", "", 9, ""), ("Tên hàng", "Item", None, ""), ("ĐVT", "Unit", 18, ""), ("SL giao", "Sent", 24, "p"), ("SL nhận", "ghi tay", 26, "p"), ("Ghi chú", "Note", 32, "p")), hang)
+	tin = mg.cot_tin([("Số", "No.", ["<b>%s</b>" % e(doc.get("name")), e(d.get("ngay")), "Phiếu nháp, chưa chốt" if doc.get("docstatus") == 0 else ""], 48), ("Kho xuất", "From", ["<b>%s</b>" % e(kho_ngan(dau.get("s_warehouse"))), "Người soạn: %s" % e(d.get("nguoi_soan"))], None),
+		("Kho nhận", "To", ["<b>%s</b>" % e(kho_ngan(dau.get("t_warehouse"))), "Người nhận: ..............................."], None), ("Theo yêu cầu", "Request", [e(dau.get("material_request"))], 36) if dau.get("material_request") else None])
+	luu = "Người nhận đếm đủ số lượng rồi ghi cột SL nhận và ký. Nếu thiếu so với SL giao, ghi rõ ở cột Ghi chú và báo ngay cho quản lý kho, không sửa số trên phiếu. Sau khi ký, người nhận vào app bấm Xác nhận đã nhận hàng để kết thúc phiếu."
+	ky = mg.ky([{"nhan": "Người soạn hàng", "ten": d.get("nguoi_soan")}, {"nhan": "Người vận chuyển"}, {"nhan": "Người nhận hàng"}])
+	ra = []
+	for i, lien in enumerate(("Liên 1, kho giao giữ", "Liên 2, đi theo hàng, kho nhận giữ")):
+		to = mg.to_giay(("phiếu giao hàng", "nội bộ"), (30, 30), tin, bang, mg.cong([cong]) + mg.doan("Lưu ý", luu) + ky + mg.chan(doc.get("name"), lien), True, logo, gon=True, css=not i)
+		ra.append('<div style="page-break-inside:avoid%s">%s</div>' % (";padding-top:8mm" if i else "", to))
+	return "".join(ra)
+
+
+# ------------------------------------------------------------ kế hoạch sản xuất
+
+def ke_hoach(doc, d, logo="", ban_in=True):
+	"""Tờ dán bếp. d: {ngay_bep, ngay_lap, nguoi_lap, chu_ky, ten_mon(mã)}. Ba bảng theo thứ tự bếp làm: thành phẩm, bán thành
+	phẩm, nguyên liệu. KHÔNG in cột tồn đầu ngày của thành phẩm: giấy nằm cả ngày, số cũ sau một giờ."""
+	e = mg.e
+	so = lambda v, dv="": "%s %s" % (mg.tien(v, 3), e(dv)) if dv else mg.tien(v, 3)
+	ten = lambda t, ma: "<b>%s</b> <i>%s</i>" % (e(t or ma), e(ma))
+	yc = [x.get("material_request") for x in doc.get("material_requests") or [] if x.get("material_request")]
+	tin = mg.cot_tin([("Ngày bếp làm", "Date", ["<b>%s</b>" % e(d.get("ngay_bep"))], 44), ("Phiếu", "No.", ["<b>%s</b>" % e(doc.get("name")), "BẢN NHÁP, CHƯA CHỐT" if doc.get("docstatus") == 0 else ""], 56),
+		("Gom từ", "From", ["%d phiếu yêu cầu sản xuất" % len(yc) if yc else "", "gồm %s phiếu quá hạn" % e(doc.get("vgb_qua_han")) if doc.get("vgb_qua_han") else "", '<span class="g-nho">%s</span>' % ", ".join('<span style="display:inline;white-space:nowrap;font-size:9.5pt">%s</span>' % e(x) for x in yc) if yc else ""], None)])
+	than = mg.muc("1. Thành phẩm phải ra") + mg.bang((("Tên món", "", None, ""), ("Kho nhập", "", 46, ""), ("Đã ra lệnh", "", 26, "p"), ("Cần", "", 32, "p")),
+		[[ten(d["ten_mon"](r.get("item_code")), r.get("item_code")), e(kho_ngan(r.get("warehouse"))), so(r.get("ordered_qty")), so(r.get("planned_qty"), r.get("stock_uom"))] for r in doc.get("po_items") or []])
+	than += mg.muc("2. Bán thành phẩm phải làm") + mg.bang((("Tên món", "", None, ""), ("Cấp", "", 13, "p"), ("Tồn", "", 28, "p"), ("Đã ra lệnh", "", 26, "p"), ("Cần", "", 34, "p")),
+		[[ten(r.get("item_name"), r.get("production_item")), str(int(_so(r.get("bom_level")))), so(r.get("actual_qty")), so(r.get("ordered_qty")), so(r.get("qty"), r.get("stock_uom") or r.get("uom"))] for r in doc.get("sub_assembly_items") or []])
+	than += mg.muc("3. Nguyên liệu cần chuẩn bị") + mg.bang((("Tên nguyên liệu", "", None, ""), ("Kho nhận", "", 46, ""), ("Tồn bếp", "", 28, "p"), ("Cần", "", 34, "p")),
+		[[ten(r.get("item_name"), r.get("item_code")), e(kho_ngan(r.get("warehouse"))), so(r.get("actual_qty")), so(r.get("quantity"), r.get("uom"))] for r in doc.get("mr_items") or []])
+	cuoi = mg.ky([{"nhan": "Bếp trưởng"}, {"nhan": "Người lập", "ten": d.get("nguoi_lap"), "anh": d.get("chu_ky"), "luc": d.get("ngay_lap")}]) + mg.chan(doc.get("name"))
+	return mg.to_giay(("kế hoạch", "sản xuất"), (62, 40), tin, than, cuoi, ban_in, logo)
+
+
+def vgb_giay_noi_bo(doc):
+	"""Hàm jinja của mẫu in Phiếu giao hàng nội bộ."""
+	from frappe.utils import formatdate, get_fullname
+
+	return mg.to_safe(giao_noi_bo(doc, {"ngay": formatdate(doc.get("posting_date"), "dd/MM/yyyy"), "nguoi_soan": get_fullname(doc.get("owner"))}, mg.logo_uri()))
+
+
+def vgb_giay_ke_hoach(doc):
+	"""Hàm jinja của mẫu in Kế hoạch sản xuất."""
+	import frappe
+	from frappe.utils import formatdate, get_fullname
+
+	from vagabond.chu_ky_nguoi import vgb_chu_ky
+
+	return mg.to_safe(ke_hoach(doc, {
+		"ngay_bep": formatdate(doc.get("vgb_ngay_bep") or doc.get("posting_date"), "dd/MM/yyyy"), "ngay_lap": formatdate(doc.get("posting_date"), "dd/MM/yyyy"),
+		"nguoi_lap": get_fullname(doc.get("owner")), "chu_ky": vgb_chu_ky(doc.get("owner"), doc.get("creation")) if doc.get("docstatus") == 1 else "",
+		"ten_mon": lambda ma: frappe.db.get_value("Item", ma, "item_name") or ma}, mg.logo_uri(), mg.la_ban_in(True)))
+
 
 def vgb_giay_nhap_kho(doc, so, d):
 	"""Hàm jinja của mẫu in Phiếu nhập kho."""

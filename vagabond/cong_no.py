@@ -1476,7 +1476,7 @@ def _chu_so_tien(so):
 
 
 def _phieu_html(name):
-	"""Tờ phiếu đề nghị thanh toán gửi khách sỉ (anh Việt 14/08/2026 đặt; v1311 theo khuôn chung giấy tờ A4).
+	"""Tờ phiếu đề nghị thanh toán gửi khách sỉ (anh Việt 14/08/2026 đặt; v1315 theo khuôn chung giấy tờ A4).
 
 	Khác giấy đề nghị bên ho_so_tt (nội bộ xin duyệt chi): tờ này ra ngoài, có cách thanh toán và số tiền bằng chữ.
 	Bật thu thẻ OnePay thì khách có hai cách, xem `giay_khach.cach_tra`."""
