@@ -135,7 +135,7 @@ export const MAU_GOI_BAN_NOI = `
           </div>
         </div>
         <template v-if="gb.cheDo.value!=='giao'">
-        <goi-y-mua id-khoi="gyBan" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','ĂN KÈM CHO HỢP') : t('gy_tieu_uong','UỐNG KÈM CHO HỢP')"
+        <goi-y-mua id-khoi="gyBan" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','ĂN KÈM CHO HỢP') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
           :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay"/>
         <div class="fld"><label for="gb-ghi"><span>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</span></label>
           <textarea id="gb-ghi" rows="2" maxlength="300" :placeholder="t('goi_ban_ghi_chu_goi','Ví dụ: mang trà ra trước, bánh để sau')" v-model="G.ghiChu"></textarea></div>
@@ -151,7 +151,7 @@ export const MAU_GOI_BAN_NOI = `
         </div>
         </template>
         <template v-else>
-          <goi-y-mua id-khoi="gyQuay" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','ĂN KÈM CHO HỢP') : t('gy_tieu_uong','UỐNG KÈM CHO HỢP')"
+          <goi-y-mua id-khoi="gyQuay" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','ĂN KÈM CHO HỢP') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
             :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay" :thanh="gb.thanhMienPhiQuay.value"/>
           <div class="seg" id="gbWebCach" role="group" :aria-label="t('web_giao_cach','Cách nhận')">
             <button type="button" :class="{on: !G.web.tuLay}" :aria-pressed="String(!G.web.tuLay)" @click="G.web.tuLay=false; gb.xemGiaWeb()"><b>{{ t('web_giao_tan_noi','Giao tận nơi') }}</b><span>{{ t('web_giao_tan_noi_mo','Quầy gọi xe GreenSM khi đóng gói xong') }}</span></button>
