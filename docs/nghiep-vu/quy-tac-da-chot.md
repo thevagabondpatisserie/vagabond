@@ -895,7 +895,7 @@
 
 ## Hôm nay của giám đốc: chỉ việc tới lượt giám đốc, việc nào cũng có đề xuất (anh Việt 31/12/2026, v1306)
 - Anh Việt: "Quyết gì mà lắm thế dài quá. Kế toán duyệt mà cũng báo anh làm gì"; "Màn này bắt đầu lắm việc rồi mà không có đề xuất hành động".
-- Khối Anh cần quyết chỉ có việc chính giám đốc phải bấm. Bước của Kế toán, Thu mua, quản lý bộ phận chỉ đếm một dòng chữ nhỏ. Nơi sinh việc ghi ô `cho_ai`; không ghi thì coi là việc của người xem, không giấu.
+- Khối Anh cần quyết chỉ có việc chính giám đốc phải bấm. Bước của Kế toán, Thu mua, quản lý bộ phận chỉ đếm một dòng chữ nhỏ. Nơi sinh việc ghi ô `ben_cho`; không ghi thì coi là việc của người xem, không giấu.
 - Mỗi việc, mỗi con số vàng, đỏ của bộ phận kèm câu Nên làm. Thêm loại việc hay chỉ số mới thì phải thêm câu (`NEN_LAM`, `DE_XUAT_BP`), ca kiểm chặn nếu thiếu.
 - Hồ sơ hệ thống rà đạt gom một dòng để duyệt một lần; hồ sơ có điểm phải xem thì đứng riêng kèm lý do. Hệ thống không tự duyệt.
 - Ca chốt `thu_viec_giam_doc_1306` (khung), `thu_hom_nay_gd_822` (bench).

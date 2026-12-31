@@ -595,7 +595,7 @@ def viec(vai, nguoi=None):
 			continue
 		d = vtd.dong_viec("de_xuat_mon", r.name, r.trang_thai,
 			"%s · %s · %s" % (r.ten_mon or "", r.nhom or "", _ten(r.nguoi_de_xuat)), str(r.modified)[:10], False)
-		d["cho_ai"] = "Kế toán" if r.trang_thai == TT_CHO else ""
+		d["ben_cho"] = "Kế toán" if r.trang_thai == TT_CHO else ""
 		ra.append(d)
 	return ra
 

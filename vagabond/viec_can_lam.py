@@ -581,12 +581,12 @@ def _viec_tang_qua(vai, nguoi):
 
 
 # v1306 (anh Việt 31/12/2026: "Kế toán duyệt mà cũng báo anh làm gì"): dòng nào đang tới lượt người KHÁC bấm thì nơi
-# sinh dòng ghi ô `cho_ai` là tên bên đó; không có ô này là việc của chính người xem. Màn Việc cần làm vẫn hiện đủ, chỉ
+# sinh dòng ghi ô `ben_cho` là tên bên đó; không có ô này là việc của chính người xem. Màn Việc cần làm vẫn hiện đủ, chỉ
 # khối Anh cần quyết của Hôm nay của giám đốc đọc ô này (hom_nay_gd_thuan.tach_luot).
 KE_TOAN, THU_MUA = "Kế toán", "Thu mua"
 
 
-def cho_ai_ho_so(trang_thai, nguoi_tao="", nguoi=""):
+def ben_cho_ho_so(trang_thai, nguoi_tao="", nguoi=""):
 	"""THUẦN: hồ sơ thanh toán ở bước này đang chờ bên nào. Rỗng: chờ giám đốc, hoặc bản nháp của chính người xem."""
 	from vagabond import ho_so_tt as hs
 
@@ -654,7 +654,7 @@ def _viec_ho_so_tt(vai):
 			"ngay": str(x.get("han_tra_som_nhat") or ""),
 			"buoc": buoc,
 			"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,
-			"cho_ai": cho_ai_ho_so(x["trang_thai"], x.get("nguoi_tao"), frappe.session.user),
+			"ben_cho": ben_cho_ho_so(x["trang_thai"], x.get("nguoi_tao"), frappe.session.user),
 		})
 
 	# PHIEU TRA TRUOC cung nam o hang doi nay.
@@ -675,7 +675,7 @@ def _viec_lo_thieu_unc():
 	from vagabond import lo_chi
 
 	return [{
-		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC", "cho_ai": KE_TOAN,
+		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC", "ben_cho": KE_TOAN,
 		"phu": "Thiếu %d/%d tờ UNC, tải tệp zip từ BIZ MBBank" % (x["thieu"], x["so_dong"]),
 		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "tre_hen" if _tre(x["ngay"]) else "cho_chi",
 	} for x in lo_chi.viec_thieu_unc()]
@@ -722,7 +722,7 @@ def _viec_tra_truoc(vai):
 			"tien": float(o.get("tong_tien") or 0),
 			"ngay": str(o.get("ngay") or ""),
 			"buoc": b,
-			"cho_ai": "" if o.get("buoc_phieu_chi") == tt.TT_CHO_GD else KE_TOAN,
+			"ben_cho": "" if o.get("buoc_phieu_chi") == tt.TT_CHO_GD else KE_TOAN,
 			# Nam cho qua mot tuan thi coi nhu tre: tien da hua voi nha cung
 			# cap tu luc dat don, giu phieu lai chi lam don giao cham.
 			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else b,
@@ -750,7 +750,7 @@ def _viec_nop_quy(vai):
 		ra.append({
 			"loai": "nop_quy", "ma": x["name"],
 			# Điểm bán đã ghi giao cho ai thì chờ đúng người đó ký; bỏ trống thì Kế toán nhận.
-			"cho_ai": "" if x.get("nguoi_nhan_du_kien") == frappe.session.user else "Người nhận tiền" if x.get("nguoi_nhan_du_kien") else KE_TOAN,
+			"ben_cho": "" if x.get("nguoi_nhan_du_kien") == frappe.session.user else "Người nhận tiền" if x.get("nguoi_nhan_du_kien") else KE_TOAN,
 			"nhom": "Chờ ký nhận tiền",
 			"phu": "%s · %s giao" % (x.get("ten_diem_ban") or "",
 				x.get("ten_nguoi_giao") or ""),

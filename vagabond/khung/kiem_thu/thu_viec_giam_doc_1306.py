@@ -30,16 +30,16 @@ def _ra(ma, muc, *cau, ky=1):
 
 @ca("v1306 bước hồ sơ thanh toán: chỉ bước chờ giám đốc và bản nháp của chính người xem là việc của giám đốc")
 def _buoc():
-	la("từng bước", [vcl.cho_ai_ho_so(t, "tm@example.test", "gd@example.test") for t in (hs.TT_NHAP, hs.TT_CHO_FIN, hs.TT_CHO_GD, hs.TT_DA_DUYET)],
+	la("từng bước", [vcl.ben_cho_ho_so(t, "tm@example.test", "gd@example.test") for t in (hs.TT_NHAP, hs.TT_CHO_FIN, hs.TT_CHO_GD, hs.TT_DA_DUYET)],
 		["Thu mua", "Kế toán", "", "Kế toán"])
-	la("nháp của chính mình", vcl.cho_ai_ho_so(hs.TT_NHAP, "gd@example.test", "gd@example.test"), "")
-	la("nháp không rõ người lập", vcl.cho_ai_ho_so(hs.TT_NHAP, "", ""), "Thu mua")
+	la("nháp của chính mình", vcl.ben_cho_ho_so(hs.TT_NHAP, "gd@example.test", "gd@example.test"), "")
+	la("nháp không rõ người lập", vcl.ben_cho_ho_so(hs.TT_NHAP, "", ""), "Thu mua")
 
 
 @ca("v1306 khối Anh cần quyết: việc của Kế toán, Thu mua không vào danh sách, chỉ đếm một dòng; việc không ghi bên chờ thì giữ lại")
 def _luot():
-	c = H.cho_anh([_hs("A", cho_ai="Kế toán"), _hs("B", cho_ai="Kế toán"), {"loai": "du_chi", "ma": "C", "cho_ai": "Thu mua"},
-		{"loai": "loai_la", "ma": "D", "ngay": "2026-12-01"}, {"loai": "bai_dang", "ma": "E", "ngay": "2026-12-02", "cho_ai": ""}], [])
+	c = H.cho_anh([_hs("A", ben_cho="Kế toán"), _hs("B", ben_cho="Kế toán"), {"loai": "du_chi", "ma": "C", "ben_cho": "Thu mua"},
+		{"loai": "loai_la", "ma": "D", "ngay": "2026-12-01"}, {"loai": "bai_dang", "ma": "E", "ngay": "2026-12-02", "ben_cho": ""}], [])
 	la("còn hai việc", [(x["ma"], x["de_xuat"]) for x in c["ds"]], [("D", H.NEN_LAM_CHUNG), ("E", H.NEN_LAM["bai_dang"])])
 	la("đếm bên khác, nhiều trước", (c["tong"], c["khac"], c["khac_ai"]), (2, 3, ["Kế toán", "Thu mua"]))
 	la("không có gì", H.cho_anh([], [], {}), {"ds": [], "tong": 0, "hien": 5, "khac": 0, "khac_ai": []})
@@ -89,7 +89,7 @@ def _cua():
 		la("rà và đếm đều hỏng, không bảo duyệt", [(x["ma"], x["de_xuat"][:10]) for x in G._cho_anh()["ds"]], [("D1", "Chưa rà đượ"[:10]), ("D2", "Chưa rà đượ"[:10]), ("nghi", "Mở danh sách"[:10])])
 	with um.patch.object(vcl, "danh_sach", hong):
 		la("danh sách hỏng", G._cho_anh()["loi"], 1)
-	with um.patch.object(vcl, "danh_sach", lambda: {"ds": [_hs("A", cho_ai="Kế toán")]}), um.patch.object(ra_app, "ds", hong), um.patch.object(G, "_im_lang", wraps=G._im_lang) as im:
+	with um.patch.object(vcl, "danh_sach", lambda: {"ds": [_hs("A", ben_cho="Kế toán")]}), um.patch.object(ra_app, "ds", hong), um.patch.object(G, "_im_lang", wraps=G._im_lang) as im:
 		G._cho_anh()
 		la("không hồ sơ nào chờ mình thì không rà", im.call_count, 1)
 

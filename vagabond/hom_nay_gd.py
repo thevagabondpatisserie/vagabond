@@ -132,7 +132,7 @@ def _cho_anh():
 
 def _ra_ho_so(ds):
 	"""Kết quả rà hồ sơ chờ giám đốc, cùng nguồn với màn Rà hồ sơ chờ duyệt. Không có hồ sơ chờ thì không rà."""
-	if not any(x.get("loai") == "ho_so_tt" and not x.get("phieu_chi") and not x.get("cho_ai") for x in ds):
+	if not any(x.get("loai") == "ho_so_tt" and not x.get("phieu_chi") and not x.get("ben_cho") for x in ds):
 		return []
 	from vagabond import ra_app
 	ok, kq = _im_lang(lambda: ra_app.ds()["rows"])

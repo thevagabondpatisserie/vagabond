@@ -134,7 +134,7 @@ def _quyen():
 
 
 @ca("v1306 thật: hồ sơ thanh toán và phiếu nộp quỹ trên doctype thật ghi đúng bên đang chờ; hồ sơ chờ giám đốc rà bằng ra_app thật thì có đề xuất")
-def _cho_ai_that():
+def _ben_cho_that():
 	from vagabond import hom_nay_gd_thuan as T
 	from vagabond import ho_so_tt as hs
 	from vagabond import nop_quy as nq
@@ -156,7 +156,7 @@ def _cho_ai_that():
 		frappe.set_user(gd)
 		vai = vcl.vai_cua(gd)
 		dong = [x for x in vcl._viec_ho_so_tt(vai) + vcl._viec_nop_quy(vai) if str(x["ma"]).startswith(tag)]
-		la("từng dòng chờ ai", {x["ma"][len(tag) + 1:]: x["cho_ai"] for x in dong}, {"NHAP": "Thu mua", "NHAPGD": "", "FIN": "Kế toán", "GD": "", "CHI": "Kế toán",
+		la("từng dòng chờ ai", {x["ma"][len(tag) + 1:]: x["ben_cho"] for x in dong}, {"NHAP": "Thu mua", "NHAPGD": "", "FIN": "Kế toán", "GD": "", "CHI": "Kế toán",
 			"QGD": "", "QKHAC": "Người nhận tiền", "QTRONG": "Kế toán"})
 		r = ra_app.mot(tag + "-GD")["row"]
 		c = T.cho_anh(dong, [r], {})

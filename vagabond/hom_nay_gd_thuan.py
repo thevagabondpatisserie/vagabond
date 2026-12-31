@@ -120,11 +120,11 @@ def bo_phan(so_lieu, viec_ca_hom_nay=None, kiem_banh_ngay=None):
 def tach_luot(ds):
 	"""THUẦN (anh Việt 31/12/2026: "Kế toán duyệt mà cũng báo anh làm gì"): (việc tới lượt người xem, {bên khác: số việc}).
 
-	Nơi sinh dòng ghi `cho_ai` khi đang chờ người khác bấm. Dòng không ghi thì coi là việc của người xem: thà hiện dư một
+	Nơi sinh dòng ghi `ben_cho` khi đang chờ người khác bấm. Dòng không ghi thì coi là việc của người xem: thà hiện dư một
 	dòng còn hơn giấu mất một việc thật đang chờ giám đốc."""
 	cua, khac = [], {}
 	for x in ds or []:
-		ai = str(x.get("cho_ai") or "").strip()
+		ai = str(x.get("ben_cho") or "").strip()
 		if ai:
 			khac[ai] = khac.get(ai, 0) + 1
 		else:
@@ -142,7 +142,7 @@ def don_nhan_su(ds, dem):
 	for x in ds or []:
 		if x.get("loai") == "yeu_cau_ns" and x.get("mo") == "duyet":
 			n = int(dem.get(x.get("ma")) or 0)
-			x = dict(x, phu="%d đơn" % n) if n else dict(x, cho_ai="Quản lý bộ phận")
+			x = dict(x, phu="%d đơn" % n) if n else dict(x, ben_cho="Quản lý bộ phận")
 		ra.append(x)
 	return ra
 

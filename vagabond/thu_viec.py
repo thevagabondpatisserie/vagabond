@@ -958,13 +958,13 @@ def viec(nguoi, vai, chi_ma=None):
 	F = ["name", "ho_ten", "ten_bo_phan", "het_thu_viec", "trang_thai", "ket_qua", "nguoi_danh_gia", "ly_do_tra_lai", "modified"]
 	ra, da = [], set()
 
-	def them(r, nhom, phu, tt, cho_ai=""):
+	def them(r, nhom, phu, tt, ben_cho=""):
 		if (r.name, nhom) in da:
 			return
 		da.add((r.name, nhom))
 		d = vtd.dong_viec("thu_viec", r.name, nhom, phu, str(r.het_thu_viec or "")[:10], False)
 		d["tt"] = tt
-		d["cho_ai"] = "Kế toán" if tt in ("cho_gui", "cho_pns") else cho_ai
+		d["ben_cho"] = "Kế toán" if tt in ("cho_gui", "cho_pns") else ben_cho
 		ra.append(d)
 
 	def phu(r, them_chu=""):
@@ -1045,7 +1045,7 @@ def viec_tv_ipos(chi_hs=None):
 			" · ".join(x for x in (h.ho_ten, h.ten_bo_phan, "iPOS ghi " + ("đang thử việc" if h.tv_ipos == "Đang thử việc" else "chưa có dữ liệu thử việc")) if x),
 			str(h.ngay_bat_dau or "")[:10], False)
 		d["tt"] = "cho_pns"
-		d["cho_ai"] = "Kế toán"
+		d["ben_cho"] = "Kế toán"
 		# v828: mở màn Ghi chính thức hàng loạt (máy tính ngày, xem trước rồi bấm một lần).
 		d["mo"] = "ghi_ct"
 		ra.append(d)
