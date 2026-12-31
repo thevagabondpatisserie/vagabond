@@ -868,3 +868,9 @@
 - Phần suy luận của người làm, đổi được: cần từ 30% một mẻ hoặc chưa có công thức mới phải ghi; phiếu gửi từ 17 giờ là việc ngày mai; bánh thành phẩm chỉ ghi số làm được, số hỏng.
 - Không đoán: tên viết tay hợp hai món thì để quản lý bếp đánh dấu tay. Thiếu giấy không chặn Ra ca.
 - Một nguồn `giay_nop.lap_mon`, bung công thức chung với màn In giấy cho bếp (`giay_bep.bung_mon`). Ca chốt `thu_bang_tin_1262` (khung và bench).
+
+## Phiếu làm món: mỗi lượt gọi chỉ in món của lượt đó (anh Việt 31/12/2026, v1278)
+- Món nước đã ra phiếu thì không tự in lại: khách vào sau quét QR gọi thêm, quầy thêm món, in hoá đơn tính tiền, in ở máy khác đều chỉ in phần chưa in. Tờ của lượt sau ghi GỌI THÊM.
+- In lại cả bill chỉ khi người bấm nút và đồng ý, tờ giấy ghi IN LẠI. Không chặn in.
+- Màn bill quầy hiện chip "Đã in phiếu làm món x1, x2" ngay dưới tên món nước, x là số ly đã ra phiếu (anh Việt 31/12/2026 08:27).
+- Nhớ theo từng dòng của bill, không theo tên món. Một nguồn `phieu_mon`. Ca chốt `thu_phieu_mon_1272` (khung và bench).

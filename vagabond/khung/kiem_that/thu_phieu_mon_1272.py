@@ -1,0 +1,125 @@
+"""v1272: phiếu làm món chỉ in món chưa in, chạy trên ERPNext thật.
+
+Khách (Guest) gọi hai lượt qua QR, thu ngân nhận cả hai vào một phiếu tạm tính, rồi
+đi đúng cửa màn quầy: `phieu_mon.lay` khi in hoá đơn, sửa bill thêm và bớt món bằng
+`ban_hang.pos_sua_don`, giấy không ra bằng `phieu_mon.khong_ra`. Không ghi sổ."""
+import json
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import flt
+
+from vagabond import ban_hang, diem_ban
+from vagabond import goi_mon_ban as g
+from vagabond import phieu_mon as p
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
+from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
+from vagabond.khung.kiem_that.thu_goi_mon_ban_638 import _nhom_tra
+
+
+def _tra(ten, gia):
+	d = frappe.get_doc(dict(doctype="Item", item_code="KT1272-" + frappe.generate_hash(length=8), item_name=ten,
+		item_group=_nhom_tra(), stock_uom=frappe.db.get_value("UOM", {}, "name"), is_stock_item=0, is_sales_item=1,
+		standard_rate=gia))
+	d.insert(ignore_permissions=True)
+	_DA_TAO.append((d.doctype, d.name))
+	return d.name
+
+
+@ca("v1272 hai lượt QR vào một bill: lần in hoá đơn không ra lại món nào; thêm món chỉ ra món thêm một lần; giấy không ra thì in bù; bớt rồi gọi lại vẫn ra phiếu")
+def _():
+	cty, _tk, _mau = _nen()
+	quay = next((d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon(g.NGUON_TAO)), None)
+	dung("có điểm bán có quầy nhận Tại chỗ", quay)
+	a, b = _tra("Trà nhài kiểm 1272", 45000), _tra("Sữa gạo kiểm 1272", 40000)
+	ban, k = 88, g.khoa_ban(g._bi_mat(), quay["ma"], 88)
+	kh = frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
+
+	def goi(ma, sl):
+		truoc = frappe.session.user
+		try:
+			frappe.set_user("Guest")
+			r = g.goi(diem=quay["ma"], ban=ban, k=k, nonce="KT1272" + frappe.generate_hash(length=24), mon=json.dumps([{"ma": ma, "sl": sl}]))
+		finally:
+			frappe.set_user(truoc)
+		_DA_TAO.append((g.DT, r["ma"]))
+		kq = g.nhan(r["ma"])
+		return r["ma"], kq
+
+	def lay(si):
+		r = p.lay(si)
+		if r["lo"]:
+			_DA_TAO.append((p.DT, r["lo"]))
+		return r, [(m["item_code"], flt(m["qty"])) for m in r["mon"]]
+
+	def sua(si, sl, tc=None, them=()):
+		"""Sửa bill đúng cửa màn quầy: giữ dong_goc, đổi số lượng, đổi tuỳ chọn, thêm dòng mới."""
+		d = frappe.get_doc("Sales Invoice", si)
+		items = [{"item_code": x.item_code, "qty": sl.get(x.name, x.qty), "rate": x.rate, "dong_goc": x.name,
+			"tuy_chon": (tc or {}).get(x.name, ", ".join(p.doc_mo_ta(x.description)[0]))} for x in d.items if sl.get(x.name, x.qty)]
+		gia = {x.item_code: x.rate for x in d.items}
+		items += [{"item_code": ma, "qty": n, "rate": gia[ma], "tuy_chon": c} for ma, n, c in them]
+		with patch.object(ban_hang, "_otp_la_sep", return_value=True):
+			ban_hang.pos_sua_don(si, items=items)
+		don_so(si)
+
+	def don_so(si):
+		for ten in frappe.get_all(p.DT, filters={"hoa_don": si}, pluck="name"):
+			if (p.DT, ten) not in _DA_TAO:
+				_DA_TAO.append((p.DT, ten))
+
+	with patch.object(g, "_gio_mo_cua", return_value={"dang_mo": True, "gio": "7:00 - 22:00"}), \
+			patch.object(ban_hang, "_cong_ty", return_value=cty), patch.object(ban_hang, "_khach_le", return_value=kh):
+		_m1, k1 = goi(a, 2)
+		luot2, k2 = goi(b, 1)
+		si = k1["hoa_don"]
+		_DA_TAO.append(("Sales Invoice", si))
+		la("cùng một bill; phiếu lúc nhận lượt hai chỉ có món lượt hai", (k2["hoa_don"], [(m["item_code"], m["qty"]) for m in k2["phieu"]["mon"]]), (si, [(b, 1)]))
+		r, mon = lay(si)
+		la("in hoá đơn: không món nào ra lại", (mon, r["da_co"], r["lo"]), ([], 1, ""))
+		la("chip: đã ra 2 ly và 1 ly", sorted(p.tinh_trang(si).values()), [1.0, 2.0])
+		p.khong_ra(luot=luot2)
+		r, mon = lay(si)
+		la("lượt hai không ra giấy: in bù đúng lượt hai", mon, [(b, 1.0)])
+		la("lấy lần nữa (máy khác bấm sau): không còn", lay(si)[1], [])
+		p.khong_ra(lo=r["lo"])
+		la("tờ in bù cũng hỏng: vẫn in bù được", lay(si)[1], [(b, 1.0)])
+
+		dong = {x.item_code: x.name for x in frappe.get_doc("Sales Invoice", si).items}
+		sua(si, {dong[a]: 3})
+		la("thêm một ly: chỉ ra một ly", lay(si)[1], [(a, 1.0)])
+		dong = {x.item_code: x.name for x in frappe.get_doc("Sales Invoice", si).items}
+		sua(si, {dong[a]: 1})
+		la("bớt hai ly: không ra tờ nào", lay(si)[1], [])
+		goi(a, 1)
+		la("khách gọi lại qua QR: đã in lúc nhận", lay(si)[1], [])
+		dong = [x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == a]
+		sua(si, {dong[0]: 2})
+		la("thêm lại ở quầy: ra đúng một ly", lay(si)[1], [(a, 1.0)])
+		# Codex PR #1322: ly đã in đổi sang Không đá, thêm một ly như ly cũ.
+		dong = next(x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == b)
+		sua(si, {}, tc={dong: "Không đá"}, them=[(b, 1, "")])
+		r, mon = lay(si)
+		la("ra đúng ly mới thêm, không phải ly đã đổi", (mon, [m["tc"] for m in r["mon"]]), ([(b, 1.0)], [[]]))
+		# Vòng 2: máy khác sửa bill trong lúc tờ này đang in, rồi giấy không ra.
+		sua(si, {}, them=[(a, 1, "Nóng")])
+		r, mon = lay(si)
+		la("ly nóng", mon, [(a, 1.0)])
+		dong = next(x.name for x in frappe.get_doc("Sales Invoice", si).items if "Nóng" in (x.description or ""))
+		sua(si, {}, tc={dong: "Ấm"})
+		p.khong_ra(lo=r["lo"])
+		r, mon = lay(si)
+		la("in bù đúng ly đã đổi", (mon, [m["tc"] for m in r["mon"]]), ([(a, 1.0)], [["Ấm"]]))
+		don_so(si)
+		# Vòng 3: lượt QR nhận trước v1272 (chưa có bản ghi), bớt một ly rồi gọi lại.
+		luot, _k = goi(b, 2)
+		lay(si)
+		don_so(si)
+		frappe.db.delete(p.DT, {"luot": luot})
+		dong = [x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == b][-1]
+		sua(si, {dong: 1})
+		la("lượt cũ, bớt: không ra tờ", lay(si)[1], [])
+		dong = [x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == b][-1]
+		sua(si, {dong: 2})
+		la("lượt cũ, gọi lại: ra đúng một ly", lay(si)[1], [(b, 1.0)])
+		don_so(si)

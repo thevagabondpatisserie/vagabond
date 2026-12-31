@@ -2363,7 +2363,7 @@ function posQrSheet(soPhieu, tien, siName, nguon, maDiem, pt) {
       clearInterval(pid); ov.remove(); posHomNayTxt = null; go(scrPosDs, true);
       return;
     }
-    if (e.target.hasAttribute('data-pm')) { if (posBillVua) posInPhieuMon(posBillVua); return; }
+    if (e.target.hasAttribute('data-pm')) { if (posBillVua) posPhieuMonMoi(posBillVua); return; }
     if (e.target.hasAttribute('data-tem')) { if (posBillVua) posInTemLy(posBillVua); return; }
     if (!e.target.hasAttribute('data-y')) return;
     var ghiSo = !!(e.target.hasAttribute('data-gs') && siName);
@@ -2563,7 +2563,7 @@ async function posLuuDon() {
   document.body.appendChild(ov);
   ov.onclick = function (e) {
     if (e.target.hasAttribute('data-in')) { posInBill(posBillVua); ov.remove(); go(scrPosDs, true); return; }
-    if (e.target.hasAttribute('data-pm')) { posInPhieuMon(posBillVua); return; }
+    if (e.target.hasAttribute('data-pm')) { posPhieuMonMoi(posBillVua); return; }
     if (e.target.hasAttribute('data-tem')) { posInTemLy(posBillVua); return; }
     if (e.target.hasAttribute('data-ds')) { ov.remove(); go(scrPosDs, true); return; }
     if (e.target === ov || e.target.hasAttribute('data-y')) { ov.remove(); go(scrPosQuay, true); }
