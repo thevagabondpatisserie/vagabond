@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1314
+- Nhận brief, nộp bản thiết kế
+- Nhận brief quay video, ghi góc quay
+- Góp ý và duyệt bản thiết kế
+Sửa: Brief đã duyệt không còn khoá: người làm nộp thêm ảnh gốc, video gốc để đăng ngay trong brief, bản đã duyệt giữ nguyên. | Nhận brief, nộp bản thiết kế
+Mới: Tạo bài đăng tự lấy ảnh gốc nếu brief đã có. | Góp ý và duyệt bản thiết kế
+Việc Marketing: Duyệt mẫu xong, Designer mở lại đúng brief, bấm Chọn tệp ở khung Ảnh gốc để đăng, không gửi ảnh gốc qua Zalo. | Nhận brief, nộp bản thiết kế
+
 ## v1313
 - Đổi cách trả của đơn đã lên
 Mới: Lên nhầm cách trả thì mở đơn, khối Thanh toán, bấm Đổi. Không phải huỷ đơn lên lại, link gửi khách giữ nguyên. | Đổi cách trả của đơn đã lên
