@@ -17,6 +17,15 @@
   "lan_ve_sinh_truoc",
   "tho",
   "tai_san",
+  "ma_hang",
+  "nha_cung_cap",
+  "don_mua",
+  "phieu_nhap",
+  "phieu_nhap_dong",
+  "khoa_nhap",
+  "ngay_mua",
+  "thue_suat",
+  "ngung_theo",
   "anh",
   "anh_tem",
   "hang",
@@ -100,6 +109,69 @@
    "options": "Asset"
   },
   {
+   "fieldname": "ma_hang",
+   "fieldtype": "Link",
+   "label": "Mã hàng",
+   "options": "Item",
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nha_cung_cap",
+   "fieldtype": "Link",
+   "label": "Nhà cung cấp",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "don_mua",
+   "fieldtype": "Data",
+   "label": "Đơn mua",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phieu_nhap",
+   "fieldtype": "Data",
+   "label": "Phiếu nhập kho",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "phieu_nhap_dong",
+   "fieldtype": "Data",
+   "label": "Dòng phiếu nhập",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "khoa_nhap",
+   "fieldtype": "Data",
+   "label": "Khoá chiếc nhập",
+   "read_only": 1,
+   "hidden": 1,
+   "unique": 1,
+   "no_copy": 1,
+   "description": "Dòng phiếu nhập và số thứ tự chiếc, để một chiếc không sinh hai dòng"
+  },
+  {
+   "fieldname": "ngay_mua",
+   "fieldtype": "Date",
+   "label": "Ngày nhận hàng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thue_suat",
+   "fieldtype": "Data",
+   "label": "Thuế GTGT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngung_theo",
+   "fieldtype": "Data",
+   "label": "Ngưng theo chứng từ",
+   "read_only": 1,
+   "description": "Hệ thống tự ngưng khi phiếu nhập huỷ hoặc trả nhà cung cấp"
+  },
+  {
    "fieldname": "anh",
    "fieldtype": "Data",
    "label": "Ảnh máy"
@@ -153,7 +225,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-17 19:00:00.000000",
+ "modified": "2026-12-31 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

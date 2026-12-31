@@ -1,0 +1,103 @@
+# -*- coding: utf-8 -*-
+"""v1287: máy soạn sẵn mã cho dòng báo giá, hàng về tự có dòng thiết bị. Phần thuần và hành vi màn. Dữ liệu giả."""
+import json
+import os
+import subprocess
+
+from vagabond.khung.kiem_thu.nen import ca, dung, la, gia_lap
+
+gia_lap()
+
+from vagabond import bao_gia_mua as bg, bao_tri as bt, quy_tac_ma as qt, soan_ma as sm, thiet_bi_mua as tbm  # noqa: E402
+
+HANG = ("Vibra", "Hoshizaki", "Chefmade")
+
+
+def _d(viet, **k):
+	return dict({"viet": viet, "goi": "", "hang": "", "model": "", "quy_cach": "", "loai": "", "dvt_viet": "cái", "gia": 1000000}, **k)
+
+
+@ca("v1287 soạn mã: hãng, model, cách đóng gói ra khỏi tên, về đúng ô; tên soạn ra qua được chính bộ luật tên mã")
+def _ten():
+	s = sm.soan(_d("Tủ đông đứng 2 cánh Hoshizaki HF-127MA (bảo hành 12 tháng)", loai="thiet_bi", quy_cach="1200 lít"), HANG)
+	la("tủ", (s["ten"], s["loai"], s["nhom"], s["quy_cach"], s["thuong_hieu"]),
+		("Tủ đông đứng 2 cánh", qt.THIET_BI, "Công cụ Dụng cụ", "HF-127MA, 1200 lít", "Hoshizaki"))
+	s = sm.soan(_d("Cân đếm Vibra ALC-30 30kg", goi="Cân đếm 30kg", hang="Vibra", model="ALC-30", loai="thiet_bi"), HANG)
+	la("cân", (s["ten"], s["quy_cach"], s["thuong_hieu"], s["loi"]), ("Cân đếm 30 kg", "ALC-30", "Vibra", ""))
+	la("cách đóng gói", [sm.lam_sach_ten(x) for x in ("Găng tay nitrile size M hộp 100 cái", "Túi zip 20x30cm (gói 100 cái)")],
+		["Găng tay nitrile size M", "Túi zip 20x30 cm"])
+	for ten in ("Tủ đông đứng 2 cánh", "Cân đếm 30 kg", "Găng tay nitrile size M"):
+		la("luật tên: " + ten, qt.loi_ten(sm.soan(_d(ten, loai="thiet_bi"), HANG)["nhom"], ten, list(HANG)), [])
+
+
+@ca("v1287 soạn mã KHÔNG được soạn: nguyên liệu, món không rõ loại; từ 30 triệu nhường Kế toán; chữ đầu của tên thắng loại AI đoán")
+def _khong():
+	la("nguyên liệu", sm.soan(_d("Bột mì số 13", loai="nguyen_lieu")), None)
+	la("khác", sm.soan(_d("Phí lắp đặt", loai="khac")), None)
+	la("không rõ loại", sm.soan(_d("Phới dẹt")), None)
+	la("tên rỗng", sm.soan(_d("", loai="thiet_bi")), None)
+	may = lambda gia, ten="Máy trộn bột 20 lít": sm.soan(_d(ten, loai="thiet_bi", gia=gia))["tai_san"]  # noqa: E731
+	la("mốc tài sản", [may(29999999), may(30000000), may(None)], [0, 1, 0])
+	la("vật tư đắt không thành tài sản", sm.soan(_d("Màng bọc thực phẩm", loai="tieu_hao", gia=40000000))["tai_san"], 0)
+	la("lý do cần mã riêng có thật ở luật trùng mã", [x[0] for x in sm.ma_trung.LY_DO].count(sm.LY_DO), 1)
+	la("AI đoán sai", sm.soan(_d("Tủ mát 4 cánh", loai="van_phong"))["loai"], qt.THIET_BI)
+
+
+@ca("v1287 báo giá: bảo hành đọc và sửa tay chỉ nhận 1 tới 120 tháng, đi tới bản lưu; ô mới thiếu thì vẫn đọc được")
+def _bao_hanh():
+	la("tháng", [bg.thang_bh(x) for x in (12, "24", 0, None, "", 121, "một năm", -3)], [12, 24, None, None, None, None, None, None])
+	d = bg.doc_tra_loi(json.dumps({"ncc": "N", "dong": [{"ten": "Cân", "sl": 1, "gia": 5, "bh": 12, "hang": " Hãng  Giả "}, {"ten": "B", "sl": 1, "gia": 5}]}))["dong"]
+	la("đọc", [(x["bh"], x["hang"], x["loai"]) for x in d], [(12, "Hãng Giả", ""), (None, "", "")])
+	b = bg.kiem_nhap({"ncc": "N", "ngay_can": "2027-01-05", "thue": "8%", "mon": [{"viet": "Cân", "ma": "M", "dvt": "Cái", "sl": 1, "gia": 5, "bh": 24},
+		{"viet": "Túi", "ma": "M", "dvt": "Cái", "sl": 1, "gia": 5}]})[0]
+	la("lưu", [m["bh"] for m in b["mon"]], [24, 0])
+
+
+@ca("v1287 hàng về: chỉ thiết bị từ 500.000 đ, tối đa 30 chiếc một dòng; hãng ghi nhiều thì không đoán")
+def _chiec():
+	n = lambda sl, gia, ten="Cân đếm 30 kg", nhom="Công cụ Dụng cụ": tbm.so_chiec(nhom, ten, sl, gia)  # noqa: E731
+	la("số chiếc", [n(2, 500000), n(1, 499999), n(30, 1e6), n(31, 1e6), n(0.5, 1e6), n(0, 1e6), n(1, None)], [2, 0, 30, 0, 0, 0, 0])
+	la("không phải thiết bị", [n(1, 1e6, "Khuôn tròn 20 cm"), n(1, 1e6, "Bột mì", "Nguyên vật liệu Thô")], [0, 0])
+	la("loại", [tbm.doan_loai(x) for x in ("Tủ đông đứng 2 cánh", "Cân đếm 30 kg", "Máy lạ", "Cândy", "")], ["Tủ đông", "Cân điện tử", "Khác", "Khác", "Khác"])
+	la("hãng", [tbm.tu_ten(*x)[0] for x in (("Tủ Hoshizaki", "", "Vibra; Hoshizaki"), ("Tủ đông", "", "Vibra; Hoshizaki"), ("Tủ đông", "", "Vibra"))],
+		["Hoshizaki", "", "Vibra"])
+
+
+@ca("v1287 trả hàng, huỷ phiếu: ngưng đúng số chiếc, chiếc chưa có tem trước; không đoán chiếc đã có tem; người tự ngưng thì hệ thống không bật lại")
+def _ke_hoach():
+	m = lambda t, ngung=0, theo="", moi=1: {"name": t, "ngung": ngung, "ngung_theo": theo, "moi": moi}  # noqa: E731
+	k = lambda co, can: tuple(tbm.ke_hoach(co, can).values())  # noqa: E731
+	la("không trả", k([m("A"), m("B")], 0), ([], [], 0))
+	la("trả một", k([m("A"), m("B"), m("C", moi=0)], 1), (["B"], [], 0))
+	la("đều có tem, trả một", k([m("A", moi=0), m("B", moi=0)], 1), ([], [], 1))
+	la("trả hết", k([m("A", moi=0), m("B", moi=0)], 2), (["A", "B"], [], 0))
+	la("chạy lại", k([m("A"), m("B", 1, "TRA")], 1), ([], [], 0))
+	la("huỷ phiếu trả", k([m("A"), m("B", 1, "TRA")], 0), ([], ["B"], 0))
+	la("người tự ngưng", k([m("A"), m("B", 1, "")], 0), ([], [], 0))
+	la("trả nhiều hơn số có", k([m("A")], 5), (["A"], [], 0))
+
+
+@ca("v1287 Chờ chụp tem chỉ dành cho máy từ phiếu nhập còn thiếu; báo hỏng và ngưng thắng; đủ hồ sơ thì về lịch vệ sinh")
+def _cho_tem():
+	du = {"phieu_nhap": "P", "diem": "Q", "bo_phan_dung": "B", "anh_tem": "/a", "so_seri": ""}
+	la("thiếu", [bt.cho_tem(dict(du, **x)) for x in ({}, {"diem": ""}, {"bo_phan_dung": None}, {"anh_tem": ""}, {"anh_tem": "", "so_seri": "S"}, {"phieu_nhap": None, "diem": ""})],
+		[False, True, True, True, False, False])
+	goc = {"ngung": 0, "chu_ky_ngay": 30, "vs_cuoi": None, "lan_ve_sinh_truoc": None, "ngay_khai": "2026-01-01 09:00:00", "hong_luc": "", "sua_luc": "", "cho_tem": True}
+	tt = lambda **k: bt.trang_thai_may(dict(goc, **k), "2026-12-31")["tt"]  # noqa: E731
+	la("trạng thái", [tt(), tt(ngung=1), tt(hong_luc="2026-12-30 09:00"), tt(cho_tem=False)], [bt.TT_CHO_TEM, bt.TT_NGUNG, bt.TT_HONG, bt.TT_QUA_HAN])
+
+
+@ca("v1287 màn: bản nháp mã, lý do, tạo mã, Chờ chụp tem, Mua lại, nối mã máy cũ")
+def _man():
+	js = os.path.join(os.path.dirname(__file__), "hanh_vi", "may_soan_1287.js")
+	r = subprocess.run(["node", js], capture_output=True, text=True, timeout=120)
+	dung("chạy được: " + r.stderr[-300:], r.returncode == 0)
+	k = json.loads(r.stdout.strip().split("\n")[-1] or "{}")
+	T, F = True, False
+	for ten, mong in {
+		"nhap": [T] * 5, "co_ma": [F, T], "tai_san": [T, F, F], "con_loi": [T, F, T], "thoat": F, "hang_thuong": [F, F],
+		"tao": ["", "CC-GIA-9", None, 1, 2300000, 12], "gui": [1, "Cân đếm 30 kg", "cái"], "thoi": [None, "", 1, ["Loại hàng khác hẳn"]],
+		"ly_do": "Loại hàng khác hẳn", "hong": ["Tên chưa đúng", "", T], "gui_bh": 24, "cho_tem": [T, F, T, T, T, T, F, F, F], "thu_mua_mo_don": T,
+		"khong_quyen": [F, T], "ngung": [T, F], "gan_nhat": [T, F, F, T], "chua_noi": T, "noi": [["TB-00099", "CC-GIA-1"], T],
+		"xep": ["Đang hỏng", "Chờ chụp tem", "Quá hạn"], "can_lam": T}.items():
+		la(ten, k.get(ten), mong)

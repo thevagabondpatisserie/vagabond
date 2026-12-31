@@ -887,3 +887,10 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Máy soạn mã và dòng thiết bị khi mua (anh Việt chọn 31/12/2026 "Máy soạn cả mã và thiết bị", v1287)
+- Anh Việt 23/12/2026: mã TB riêng không khớp mã hàng và đơn mua, "lúc mà muốn mua lại đúng cái món đó, cái tủ lạnh đó thì làm sao?" Mã TB vẫn là số tem từng chiếc; mỗi chiếc nay nối mã hàng, đơn mua, phiếu nhập, nhà cung cấp.
+- Báo giá có món chưa có mã: `soan_ma.py` soạn nháp cho bảy loại của QT-37, Thu mua đồng ý mới mở qua `danh_muc.mo_ma`. Đây là hàm soạn mã duy nhất, chỗ khác cần thì gọi lại. Nguyên liệu không soạn. Từ 30 triệu là tài sản cố định, Kế toán mở mã.
+- Phiếu nhập ghi sổ, huỷ, trả hàng: `thiet_bi_mua.dong_bo` đưa sổ thiết bị theo chứng từ, chạy nền, không chặn nhận hàng, không ghi sổ kho hay sổ cái. Chỉ thiết bị từ 500.000 đ một chiếc. Huỷ, trả thì ngưng, không xoá.
+- Chỉ đọc phiếu mới, không tự lập dòng cho phiếu nhập cũ.
+- Ca chốt `thu_may_soan_1287` (khung và bench).

@@ -24,7 +24,7 @@ TEP_TOI_DA = 5
 BYTE_TOI_DA = 4 * 1024 * 1024
 MON_TOI_DA = 60
 TRAN_THANG = 300
-TOKEN_TRA_LOI = 6000
+TOKEN_TRA_LOI = 12000  # 60 dòng, mỗi dòng thêm tên gọi, hãng, model, bảo hành (v1287)
 CHO_GIAY = 120
 VIEC_AI = "doc_bao_gia_mua"
 GIU_KET_QUA = 2 * 86400
@@ -40,7 +40,12 @@ HOI = (
 	'{"ncc": "<tên bên bán>", "mst": "<mã số thuế bên bán, không có thì rỗng>", "so": "<số báo giá>", '
 	'"ngay": "<ngày báo giá YYYY-MM-DD, không có thì rỗng>", "ngay_giao": "<ngày hẹn giao YYYY-MM-DD, không có thì rỗng>", '
 	'"dong": [{"ten": "<tên hàng đúng như ghi>", "dvt": "<đơn vị>", "sl": <số lượng>, "gia": <đơn giá>, '
-	'"tien": <thành tiền>, "thue": <thuế suất % của dòng, không ghi thì null>, "chac": <true nếu đọc rõ>}], '
+	'"tien": <thành tiền>, "thue": <thuế suất % của dòng, không ghi thì null>, "chac": <true nếu đọc rõ>, '
+	'"goi": "<tên gọi chung bằng tiếng Việt của món này, bỏ hãng, model, cách đóng gói, ví dụ Tủ đông đứng 2 cánh>", '
+	'"hang": "<hãng, thương hiệu của món nếu có ghi>", "model": "<model, ký hiệu máy nếu có ghi>", '
+	'"quy_cach": "<kích thước, công suất, sức chứa nếu có ghi>", '
+	'"loai": "<một trong: thiet_bi, noi_that, khuon_khay, dung_cu, tieu_hao, bao_bi, van_phong, nguyen_lieu, khac>", '
+	'"bh": <số tháng bảo hành, không ghi thì null>}], '
 	'"thue_chung": <thuế suất % ghi chung cho cả tờ, không ghi thì null>, '
 	'"khong_chiu_thue": <true nếu tờ ghi rõ không chịu thuế, không có VAT, KCT; không ghi thì false>, '
 	'"gia_gom_thue": <true nếu tờ ghi đơn giá đã gồm VAT, false nếu ghi chưa gồm, không ghi thì null>, '
@@ -75,6 +80,12 @@ def so_vn(x):
 		except ValueError:
 			return None
 	return round(v, 4) if 0 <= v < 1e12 else None
+
+
+def thang_bh(x):
+	"""THUẦN: số tháng bảo hành, 1 tới 120; ngoài khoảng đó hoặc không ghi thì None."""
+	v = so_vn(x)
+	return int(v) if v and 1 <= v <= 120 else None
 
 
 def _ngay(s):
@@ -112,7 +123,8 @@ def doc_tra_loi(chu):
 		if d.get("chac") is False:
 			nhac.append("Chữ trên báo giá không rõ, so lại với tờ gốc.")
 		dong.append({"viet": ten, "dvt_viet": str(d.get("dvt") or "").strip()[:20], "sl": sl or 0, "gia": gia,  # None là chưa đọc được, khác 0 đ
-			"thue": so_vn(d.get("thue")), "nhac": nhac})
+			"thue": so_vn(d.get("thue")), "nhac": nhac, "bh": thang_bh(d.get("bh")),
+			**{k: " ".join(str(d.get(k) or "").split())[:140] for k in ("goi", "hang", "model", "quy_cach", "loai")}})
 	if not dong:
 		raise ValueError("Hệ thống không thấy dòng hàng nào trên tệp. Kiểm lại đúng tệp báo giá chưa.")
 	khac = [str(x).strip()[:120] for x in v.get("khac") or [] if str(x).strip()] if isinstance(v.get("khac"), list) else []
@@ -265,7 +277,7 @@ def kiem_nhap(d):
 		if not loi and gia is None:
 			loi = "%s: chưa có đơn giá." % ten
 		ra["mon"].append({"viet": ten, "ma": str(m.get("ma") or ""), "dvt": str(m.get("dvt") or ""), "sl": sl or 0,
-			"gia": gia or 0, "thue": muc if chon == thue.NHIEU else ""})
+			"gia": gia or 0, "thue": muc if chon == thue.NHIEU else "", "bh": thang_bh(m.get("bh")) or 0})
 	return ra, loi
 
 
@@ -274,11 +286,14 @@ def kiem_nhap(d):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, nowdate  # noqa: E402
 
-from vagabond import tep_dinh_kem, ten_ho_so  # noqa: E402
+from vagabond import soan_ma, tep_dinh_kem, ten_ho_so  # noqa: E402
 from vagabond.quyen_phan_he import chan_neu_khong_thu_mua  # noqa: E402
 
 PO = "Purchase Order"
 KHO_MAC_DINH = "Kho tổng 307 - TV"
+O_BH = "vgb_bao_hanh_thang"
+TRUONG_MOI = {"Purchase Order Item": [{"fieldname": O_BH, "label": "Bảo hành (tháng)", "fieldtype": "Int", "insert_after": "vgb_hang_mua",
+	"non_negative": 1, "description": "Theo báo giá. Hàng về thì hệ thống tính ngày hết bảo hành cho dòng thiết bị."}]}
 
 
 def _quyen(viec="lập đơn mua hàng"):
@@ -426,7 +441,7 @@ def soan(bg):
 		limit_page_length=0)
 	theo = {s.name: s for s in ds}
 	n = khop_ncc(bg["ncc"], bg["mst"], ds)
-	mon = _khop_cac_mon(bg["dong"], n["ma"])
+	mon = soan_ma.gan(_khop_cac_mon(bg["dong"], n["ma"]), bg["dong"])
 	t = goi_y_thue(bg, bool(n["ma"]) and theo[n["ma"]].supplier_type == "Individual")
 	for m, muc in zip(mon, t["dong"]):
 		m["thue"] = muc
@@ -482,7 +497,7 @@ def mon_da_chon(ma, dvt_viet=""):
 	if not i:
 		frappe.throw("Mã này không mua được nữa. Chọn mã khác.")
 	u = {"ten": i.item_name or i.name, "dvt": i.purchase_uom or i.stock_uom, "kho": i.stock_uom}
-	return dict(_dat_mon(str(dvt_viet or "")[:20], u, _don_vi([i.name]).get(i.name)), ma=i.name)
+	return dict(_dat_mon(str(dvt_viet or "")[:20], u, _don_vi([i.name]).get(i.name)), ma=i.name, tb=int(bool(soan_ma.la_thiet_bi([i.name]))))
 
 
 def _kho_cua(ma, cong_ty):
@@ -516,7 +531,7 @@ def _dung_don(b):
 			frappe.throw("%s: đơn vị %s chưa khai trên mã hàng." % (m["viet"], dvt))
 		po.append("items", {"item_code": m["ma"], "item_name": i.item_name, "qty": m["sl"], "uom": dvt, "stock_uom": i.stock_uom,
 			"conversion_factor": cf, "rate": m["gia"], "price_list_rate": m["gia"], "schedule_date": can,
-			"warehouse": _kho_cua(m["ma"], ct), O_HANG: m["viet"], thue.O_DONG: m["thue"]})
+			"warehouse": _kho_cua(m["ma"], ct), O_HANG: m["viet"], thue.O_DONG: m["thue"], O_BH: m["bh"]})
 	return po
 
 

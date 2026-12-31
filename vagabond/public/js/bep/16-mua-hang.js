@@ -731,7 +731,7 @@ function bgmGui() {
   var d = BGM.d;
   return { ncc: d.ncc, ngay_can: d.ngay_can, thue: d.thue, gom: d.gom, so: d.so, tong_doc: d.tong_doc, tong_xem: d.tong_xem,
     tep: BGM.tep.map(function (t) { return { url: t.url, loai: 'bao-gia' }; }),
-    mon: d.mon.map(function (m) { return { viet: m.viet, ma: m.ma, dvt: m.dvt, sl: m.sl, gia: m.gia, thue: m.thue }; }) };
+    mon: d.mon.map(function (m) { return { viet: m.viet, ma: m.ma, dvt: m.dvt, sl: m.sl, gia: m.gia, thue: m.thue, bh: m.bh || 0 }; }) };
 }
 var bgmLuotTien = 0, bgmHenTien = 0;
 /* Hỏi máy chủ tổng mới sau khi sửa. Trả lời muộn của lượt cũ thì bỏ. */
@@ -769,6 +769,52 @@ function bgmVeTien() {
   if (b) b.innerHTML = bgmSoHtml();
   if (n) n.disabled = !(BGM && BGM.tien && !BGM.tien.loi);
 }
+/* v1287 (anh Việt chọn 31/12/2026 "Máy soạn cả mã và thiết bị"): dòng chưa có mã thì hệ thống soạn sẵn
+   mã, Thu mua bấm đồng ý mới mở. Máy chủ: vagabond/soan_ma.py. m.soan là bản nháp, có mã rồi thì thôi. */
+function bgmSoanHtml(m, i) {
+  var s = m.soan;
+  if (m.ma || !s) return '';
+  var dau = '<div style="margin-top:10px;padding:11px 12px;border-radius:12px;background:#fff;border:1px solid #d5dae1;font-size:14px;line-height:1.5">';
+  if (s.tai_san) return dau + '<b>Món từ 30 triệu là tài sản cố định.</b><br>Nhờ Kế toán mở mã, rồi bấm Chọn mã.</div>';
+  var phu = [s.quy_cach ? 'Quy cách: ' + h(s.quy_cach) : '', s.thuong_hieu ? 'Hãng: ' + h(s.thuong_hieu) : '', h(s.loai) + ', tính theo ' + h(String(s.dvt).toLowerCase())].filter(Boolean);
+  return dau + '<div style="font-size:13px;color:#4b5563">Mã mới soạn sẵn</div><b style="font-size:15px;overflow-wrap:anywhere">' + h(s.ten) + '</b>' +
+    '<div style="color:#4b5563;font-size:13.5px;overflow-wrap:anywhere">' + phu.join('<br>') + '</div>' +
+    (s.loi ? '<div style="color:#92400e;font-size:13.5px;margin-top:6px">' + h(s.loi) + '</div>' : '') +
+    '<div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="btn gh" data-bgmsoansua="' + i + '" style="flex:1;margin:0;min-height:46px;padding:0 10px;font-size:15px">Sửa</button>' +
+    (s.loi ? '' : '<button type="button" class="btn" data-bgmsoantao="' + i + '" style="flex:2;margin:0;min-height:46px;padding:0 10px;font-size:15px">Tạo mã này</button>') + '</div></div>';
+}
+/* Mở mã từ bản nháp s. Trả câu lỗi để hộp Sửa còn giữ chữ đang gõ; xong thì gắn mã vào dòng. */
+async function bgmSoanTao(m, s) {
+  var ly = '';
+  if (s.can_ly_do) {
+    ly = await hoiChon('Đã có mã gần giống', 'Chỉ khác hãng hoặc model thì bấm Thôi rồi chọn mã cũ ở phần "Có phải là". Cần mã riêng thì chọn lý do.',
+      s.ly_do_ds.map(function (x) { return { k: x[0], nhan: x[0], mo_ta: x[1] }; }), null);
+    if (!ly) return null;
+  }
+  var bgm = BGM, r;
+  busy(1);
+  try { r = await api('vagabond.soan_ma.tao', { du_lieu: JSON.stringify(Object.assign({}, s, { ly_do: ly, ly_do_ds: undefined })), dvt_viet: m.dvt_viet || '' }); }
+  catch (e) { return errMsg(e); } finally { busy(0); }
+  Object.assign(m, r, { soan: null });
+  toast((r.da_co ? 'Mã này đã có: ' : 'Đã tạo mã ') + r.ma, 4000);
+  if (BGM === bgm && S.stack[S.stack.length - 1] === scrDonBaoGia) { bgmTinh(1); scrDonBaoGia(); }
+  return '';
+}
+function bgmSoanSua(m) {
+  var s = Object.assign({}, m.soan), o = [['ten', 'Tên mã', 'Chỉ ghi tên hàng, không ghi hãng, model'], ['quy_cach', 'Quy cách', 'Model, công suất, cách đóng gói'], ['thuong_hieu', 'Hãng', 'Nhiều hãng thì cách nhau bằng dấu chấm phẩy']];
+  var k = hopKhung('Sửa mã mới', '<div style="font-size:13.5px;line-height:1.5;color:#4b5563;overflow-wrap:anywhere">Trên báo giá: ' + h(m.viet) + '</div>' + o.map(function (x) {
+    return '<label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-top:12px">' + x[1] + '<input type="text" class="nt" maxlength="' + (x[0] === 'ten' ? 100 : x[0] === 'quy_cach' ? 140 : 60) + '" data-soan="' + x[0] + '" placeholder="' + x[2] + '" value="' + h(s[x[0]]) + '" style="height:48px;margin-top:5px"></label>';
+  }).join('') + '<div data-soanloi role="alert" style="font-size:14px;line-height:1.5;color:#a1201a;margin-top:10px">' + h(s.loi || '') + '</div>',
+    '<button type="button" class="btn gh" data-soanthoi style="flex:1;margin:0">Thôi</button><button type="button" class="btn" data-soantao style="flex:2;margin:0">Tạo mã này</button>');
+  k.box.onclick = async function (e) {
+    if (e.target.closest('.x,[data-soanthoi]')) return k.dong();
+    if (!e.target.closest('[data-soantao]')) return;
+    k.box.querySelectorAll('[data-soan]').forEach(function (n) { s[n.getAttribute('data-soan')] = n.value.trim(); });
+    var loi = await bgmSoanTao(m, s);
+    if (loi === '') return k.dong();
+    if (loi) k.box.querySelector('[data-soanloi]').textContent = String(loi).replace(/<[^>]+>/g, ' ');
+  };
+}
 function bgmMonHtml(m, i) {
   var nhac = (m.nhac || []).concat(m.ma && m.nhac_dvt ? [m.nhac_dvt] : []), vang = !m.ma || nhac.length;
   return '<div class="card" style="padding:13px 14px;' + (vang ? 'border:1.5px solid #f5c451;background:#fffbeb' : '') + '">' +
@@ -776,10 +822,12 @@ function bgmMonHtml(m, i) {
     '<div style="font-size:13.5px;color:#4b5563;line-height:1.45;margin-top:2px;overflow-wrap:anywhere">Trên báo giá: ' + h(m.viet) + '</div></div>' +
     '<button type="button" class="btn gh" data-bgmma="' + i + '" style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px;flex:none">' + (m.ma ? 'Đổi mã' : 'Chọn mã') + '</button></div>' +
     (!m.ma && (m.chon || []).length ? '<div style="font-size:13.5px;color:#4b5563;margin-top:9px">Có phải là</div><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:4px 0 0">' +
-      m.chon.map(function (c) { return '<button type="button" class="chip" data-bgmgy="' + i + '|' + h(c.ma) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') +
+      m.chon.map(function (c) { return '<button type="button" class="chip" data-bgmgy="' + i + '|' + h(c.ma) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') + bgmSoanHtml(m, i) +
     '<div style="display:flex;gap:10px;margin-top:10px"><label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Số lượng' + (m.dvt ? ' (' + h(m.dvt.toLowerCase()) + ')' : '') +
     '<input type="text" inputmode="decimal" data-sl="1" data-bgmsl="' + i + '" value="' + h(slChuoi(m.sl || '')) + '" style="' + BGM_O + '"></label>' +
     '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Đơn giá (đ)<input type="text" inputmode="decimal" data-sl="1" data-bgmgia="' + i + '" value="' + h(slChuoi(m.gia)) + '" style="' + BGM_O + '"></label></div>' +
+    (m.tb || m.bh ? '<label style="display:block;font-size:13px;color:#4b5563;margin-top:10px">Bảo hành (tháng)' +
+      '<input type="text" inputmode="numeric" data-oso="tien" data-bgmbh="' + i + '" maxlength="3" placeholder="Báo giá không ghi" value="' + h(m.bh || '') + '" style="' + BGM_O + '"></label>' : '') +
     ((m.dvts || []).length > 1 ? '<div class="chips" style="flex-wrap:wrap;overflow:visible;padding:9px 0 0">' + m.dvts.map(function (u) { return bgmChip('bgmdvt', i + '|' + u, u, u === m.dvt); }).join('') + '</div>' : '') +
     (nhac.length ? '<div style="font-size:13.5px;color:#92400e;line-height:1.5;margin-top:9px">' + nhac.map(h).join('<br>') + '</div>' : '') +
     '<button type="button" data-bgmbo="' + i + '" style="border:0;background:none;padding:0;margin:4px 0 -6px;min-height:44px;font:inherit;font-size:13.5px;font-weight:700;color:#b3261e;cursor:pointer">Bỏ dòng này</button></div>';
@@ -822,6 +870,7 @@ async function scrDonBaoGia() {
   var b = frame('Soạn đơn từ báo giá', html, { footer: '<button type="button" class="btn" id="bgmLuu" style="margin:0"' + (BGM.tien && !BGM.tien.loi ? '' : ' disabled') + '>Lưu nháp đơn mua ' + d.mon.length + ' món</button>' });
   b.oninput = function (e) {
     var o = e.target, sl = o.hasAttribute('data-bgmsl'), i = Number(o.getAttribute(sl ? 'data-bgmsl' : 'data-bgmgia'));
+    if (o.hasAttribute('data-bgmbh')) { d.mon[Number(o.getAttribute('data-bgmbh'))].bh = Number(o.value) || 0; return; }
     if (!sl && !o.hasAttribute('data-bgmgia')) return;
     var v = slDoc(o.value);
     d.mon[i][sl ? 'sl' : 'gia'] = v == null || isNaN(v) ? null : v;
@@ -833,6 +882,8 @@ async function scrDonBaoGia() {
     if (t('bgmncc')) { n = await gmChonNcc(); if (n) { d.ncc = n.ncc; d.ten_ncc = n.ten; bgmTinh(1); scrDonBaoGia(); } return; }
     if ((n = t('bgmnccgy'))) { p = d.ncc_chon.filter(function (x) { return x.ncc === n.getAttribute('data-bgmnccgy'); })[0]; d.ncc = p.ncc; d.ten_ncc = p.ten; bgmTinh(1); return scrDonBaoGia(); }
     if (t('bgmngay')) { n = await hoiNgay(d.ngay_can || addDays(today(), 7), 'Cần hàng ngày nào?'); if (n) { d.ngay_can = n; bgmTinh(1); scrDonBaoGia(); } return; }
+    if ((n = t('bgmsoansua'))) return bgmSoanSua(d.mon[Number(n.getAttribute('data-bgmsoansua'))]);
+    if ((n = t('bgmsoantao'))) { p = d.mon[Number(n.getAttribute('data-bgmsoantao'))]; n = await bgmSoanTao(p, p.soan); if (n) baoTin(n); return; }
     if ((n = t('bgmma'))) return bgmChonMa(d.mon[Number(n.getAttribute('data-bgmma'))]);
     if ((n = t('bgmgy'))) { p = n.getAttribute('data-bgmgy').split('|'); return bgmDatMa(d.mon[Number(p[0])], p.slice(1).join('|')); }
     if ((n = t('bgmdvt'))) { p = n.getAttribute('data-bgmdvt').split('|'); d.mon[Number(p[0])].dvt = p.slice(1).join('|'); d.mon[Number(p[0])].nhac_dvt = ''; bgmTinh(1); return scrDonBaoGia(); }
