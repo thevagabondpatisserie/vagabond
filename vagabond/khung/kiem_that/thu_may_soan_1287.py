@@ -46,6 +46,7 @@ def _hang(sl=3):
 	b, loi = bg.kiem_nhap(d)
 	la("bản nhập hợp lệ", loi, "")
 	po = bg._dung_don(b)
+	po.transaction_date = add_days(today(), -2)
 	po.flags.ignore_permissions = True
 	_luu(po)
 	bg.xac_nhan(po.name)
@@ -186,9 +187,7 @@ def _chup_tem():
 def _tao_ma():
 	chu = chu_thu()
 	_tk_242()
-	nhom = _nhom("Công cụ Dụng cụ")
-	if not danh_muc.tien_to_nhom(nhom):
-		frappe.db.set_value("Item Group", nhom, "custom_ma_master", "KTMS", update_modified=False)
+	_nhom("Công cụ Dụng cụ")
 	dong = [{"viet": "Cân đếm %s Hãng Giả GG-30X" % chu, "goi": "Cân đếm " + chu, "hang": "Hãng Giả", "model": "GG-30X", "quy_cach": "", "loai": "thiet_bi", "dvt_viet": "", "gia": GIA, "bh": 12}]
 	dem = frappe.db.count("Item")
 	m = sm.gan([{"ma": "", "chon": []}], dong)[0]
@@ -204,7 +203,8 @@ def _tao_ma():
 	with patch.object(bg, "chan_neu_khong_thu_mua", cam):
 		la("không thuộc Thu mua", _loi(lambda: sm.tao(json.dumps(s))), "không có quyền")
 	la("bị chặn thì không có mã", frappe.db.count("Item"), dem)
-	mot = sm.tao(json.dumps(s))
+	with patch.object(danh_muc, "_tien_to_khai", lambda nhom: "KTMS"):  # site thử chưa khai tiền tố nhóm
+		mot = sm.tao(json.dumps(s))
 	nen._DA_TAO.append(("Item", mot["ma"]))
 	hai = sm.tao(json.dumps(s))
 	la("bấm hai lần một mã", (hai["ma"], mot["da_co"], hai["da_co"], frappe.db.count("Item")), (mot["ma"], 0, 1, dem + 1))
