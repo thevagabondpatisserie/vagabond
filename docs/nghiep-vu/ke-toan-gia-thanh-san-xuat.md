@@ -64,6 +64,8 @@ Làm đủ từng dòng. Dòng nào không làm được thì ghi rõ trong câu
 | Phiếu Đếm hôm nay | Máy lập, bếp và kho đếm | Tự vào sổ |
 | Kiểm kê cả kho, cuối tháng | Kế toán giá thành soát | Kế toán trưởng |
 
+Tự truy trước, hỏi sau: chứng từ, sổ kho, người lập, mẻ cũ, hoá đơn đều đọc được trên hệ thống. Chỉ hỏi bếp số phải cân, phải đếm tận tay; gom một lần, đúng người đang giữ việc.
+
 Trợ lý AI được đọc, tính, đối chiếu, soạn sẵn. Ghi lên hệ thống chỉ khi giám đốc cho đúng việc đó. Không tự ghi sổ kế toán, không sửa chứng từ quá khứ đã ghi sổ: thấy sai thì liệt kê kèm số tiền ảnh hưởng. Không đưa giá vốn, công thức cho bộ phận bán hàng, quán sỉ hay lên repo công khai.
 
 ## 5. Mã hàng
@@ -127,10 +129,12 @@ Hỏi gọn một lần, theo từng món: mã nào; cân trước hay sau nư�
 ## 9. Sản xuất, trừ kho, chuyển kho
 
 - Bếp ghi mẻ, phiếu sản xuất trừ nguyên liệu theo công thức và nhập thành phẩm. Hàng đi giữa các kho phải có phiếu chuyển ngay trong ngày.
-- Từ 01/01/2027 máy tự ghi phần còn thiếu lúc 23:35. Sáng sau đọc bảng lý do chưa ghi: chưa đủ nguyên liệu, bánh nằm kho khác, còn lệnh mở, chưa rõ trước hay sau khi đếm, chưa có công thức. Không chạy bù cho ngày trước 01/01/2027.
-- Phiếu máy ghi là theo công thức, không phải số cân. Không dùng nó để kết luận bếp làm đúng định lượng. Chỉ kiểm kê mới đo được hao.
+- Máy tự ghi phần còn thiếu lúc 23:35, chỉ khi ô "Máy tự ghi sản xuất từ ngày" trong Cài đặt đã có ngày và ngày đó đã tới; ô trống là tắt. Kế hoạch bật là 01/01/2027: đọc ô này và nhật ký đêm trước rồi mới tin là máy đã ghi. Sáng sau đọc bảng lý do chưa ghi: chưa đủ nguyên liệu, bánh nằm kho khác, còn lệnh mở, chưa rõ trước hay sau khi đếm, chưa có công thức. Không chạy bù cho ngày trước 01/01/2027: đây là luật giám đốc chốt, tách khỏi ngày bật máy.
+- Phiếu máy ghi là theo công thức, không phải số cân. Với phiếu bếp hoàn tất, hai ô kế hoạch và thực tế bằng nhau chưa chứng minh bếp không cân: so số nhập kho với số trên lệnh. Không dùng nó để kết luận bếp làm đúng định lượng. Chỉ kiểm kê mới đo được hao.
 - Hoá đơn thiếu hàng vẫn ghi doanh thu, đánh dấu chưa trừ kho, máy trừ bù khi có hàng. Không chặn bán, ghi sổ hay xuất hoá đơn.
 - Trước khi lập lệnh bù: xem đã đếm kho chưa. Đếm xong rồi mới bù cho lúc trước khi đếm là trừ hai lần.
+- Phiếu ghi lùi ngày: tồn và lô xét theo ngày ghi sổ, không theo hôm nay.
+- Bếp xin từ kho tổng theo nguyên chai, nguyên bao; kho giao bao nhiêu ghi bấy nhiêu, không ghi phần lẻ công thức cần.
 - Không lập phiếu gộp cuối tháng cho món đã trừ từng ly.
 - Bao bì, bán thành phẩm khai ở Xuất kho phục vụ bán hàng chỉ cho phần chưa được công thức trừ.
 - Thử công thức cho bếp, chụp ảnh, mời khách, hàng tặng, xuất huỷ đều có phiếu riêng, đúng lý do, có ảnh khi huỷ.
@@ -138,11 +142,12 @@ Hỏi gọn một lần, theo từng món: mã nào; cân trước hay sau nư�
 ## 10. Kiểm kê và hao hụt
 
 - Người đếm không được thấy tồn sổ. Đếm 0 là số 0, bỏ trống là chưa đếm.
-- Phiếu Đếm hôm nay tự vào sổ. Phiếu lập tay do kế toán ghi, theo đúng giờ đếm: đặt lại ngày giờ khi ghi trễ, nếu không sẽ cộng trùng với phiếu chuyển sau đó.
+- Phiếu Đếm hôm nay tự vào sổ khi kho đó đã có tài khoản chênh lệch kế toán từng chọn; chưa có thì phiếu chờ kế toán một lần. Phiếu lập tay do kế toán ghi, theo đúng giờ đếm: đặt lại ngày giờ khi ghi trễ, nếu không sẽ cộng trùng với phiếu chuyển sau đó.
 - Phiếu kiểm kê đang mở khoá nhập xuất đúng mã, đúng kho. Xử xong sớm.
-- Thiếu và thừa ghi riêng từng dòng, không bù trừ.
+- Thiếu ghi Nợ 1381, thừa ghi Có 3381, không bù trừ. App chỉ tự chia hai tài khoản cho phiếu Đếm hôm nay. Phiếu lập tay dùng một tài khoản chênh lệch cho cả hai chiều: phiếu có cả thiếu lẫn thừa thì dừng, đưa kế toán trưởng chọn cách ghi trước khi ghi sổ; chốt tháng phải đọc lại bút toán của các phiếu này.
 - Đếm sai mà đã ghi sổ thì đếm lại bằng phiếu mới, không sửa phiếu cũ.
-- Giá kiểm kê lấy theo thời điểm phiếu, không lấy giá hôm nay cho ngày cũ.
+- Giá kiểm kê lấy theo thời điểm phiếu, không lấy giá hôm nay cho ngày cũ. Không có giá tới mốc đó thì kế toán nhập giá đã xác minh.
+- Muốn biết bếp đã đếm món nào thì đọc phiếu kiểm kê. Phiếu điều chỉnh tồn bỏ các món khớp sổ nên không đủ dòng.
 
 Khi thấy thiếu lớn, tìm theo thứ tự: đơn vị hoặc quy đổi; đếm nhầm gói thành gram; dùng mà chưa ghi sản xuất; món bán chưa có công thức; chưa lập phiếu chuyển; huỷ chưa khai; mã thay thế; công thức sai; sau cùng mới tới hao thật hoặc mất.
 
@@ -165,9 +170,10 @@ Khi thấy thiếu lớn, tìm theo thứ tự: đơn vị hoặc quy đổi; đ
 | Thử công thức cho bếp | 6278 | Kho |
 | Chào khách, làm mẫu | 6418 | Kho |
 | Hàng tặng không kèm mua | 64181 | Kho |
-| Kiểm kê thiếu, thừa | 1381 / Kho | Kho / 3381 |
+| Kiểm kê thiếu | 1381 | Kho |
+| Kiểm kê thừa | Kho | 3381 |
 
-Xuất huỷ không chuyển sang 811 (kế toán trưởng chốt 29/12/2026).
+Bảng này là luật. App đi đúng bảng hay không còn tuỳ ngày bật hạch toán kho trong Cài đặt và loại phiếu, nên chốt tháng đọc bút toán thật, không suy từ bảng. Xuất huỷ không chuyển sang 811 (kế toán trưởng chốt 29/12/2026).
 
 ### Công thức tính
 - Giá thành sản xuất trong kỳ = dở dang đầu kỳ + chi phí phát sinh trong kỳ - dở dang cuối kỳ - phế liệu thu hồi - phần vượt mức bình thường.
@@ -207,7 +213,7 @@ Khi còn nhiều hoá đơn chưa trừ kho, lãi gộp tính từ giá vốn tr
 - Giá đề xuất trên app = giá vốn × hệ số nhóm, làm tròn lên nghìn. Đây là gợi ý; giám đốc chốt.
 - Giá vốn còn tạm tính thì không đề nghị tăng giảm giá bán.
 - Thuế từ 01/01/2027 đổi 8 lên 10 phần trăm cho hàng đang 8, giữ nguyên giá bán. Doanh thu thuần vì vậy giảm: tính lại tỷ lệ vốn.
-- Giá sỉ: so vốn nguyên liệu với giá sỉ trước thuế, tối đa theo Cài đặt (đang là 40 phần trăm). Giá không dưới mức sàn Sỉ lớn. Tính thêm bao bì, giao hàng, công nợ, đổi trả khi khách lấy ít.
+- Giá sỉ: so vốn nguyên liệu với giá sỉ trước thuế, tối đa theo Cài đặt (đang là 40 phần trăm). Giá hợp đồng thấp hơn mức sàn (bảng Sỉ lớn), hoặc món chưa có giá ở bảng đó, thì Kế toán duyệt trước. Tính thêm bao bì, giao hàng, công nợ, đổi trả khi khách lấy ít.
 - Bánh sỉ dùng chung mã và công thức với bánh lẻ, chỉ khác giá. Bánh sỉ khác khối lượng thật thì mới là mã riêng.
 - Đề xuất nào tốn tiền phải kèm tổng chi phí ước tính.
 
