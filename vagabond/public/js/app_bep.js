@@ -32007,7 +32007,7 @@ async function scrHdPhieu(ma) {
       var ht = await api('vagabond.thu_hop_dong.xem_truoc', { name: ma });
       busy(false);
       var hop = hopKhung('Phiếu ' + (d.ma_phieu || ma),
-        '<div style="background:#fff;padding:4px">' + ht.html + '</div>',
+        '<div id="hdPhTo" style="background:#fff;padding:4px;overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="width:180mm">' + ht.html + '</div></div>',
         '<button class="btn" id="hdPhDong" style="margin:0;flex:1">Đóng</button>');
       hop.box.querySelector('.x').onclick = hop.dong;
       hop.box.querySelector('#hdPhDong').onclick = hop.dong;
@@ -33597,7 +33597,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1300';
+var APPVER = '1311';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

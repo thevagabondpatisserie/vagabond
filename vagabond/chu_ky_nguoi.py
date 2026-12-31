@@ -232,7 +232,9 @@ def vgb_chu_ky(nguoi, luc=None):
 	if not nguoi or "@" not in str(nguoi):
 		return ""
 	khoa = "vgb_chu_ky:%s:%s" % (nguoi, luc or "")
-	nho = frappe.local.__dict__.setdefault("vgb_chu_ky", {})
+	nho = getattr(frappe.local, "vgb_chu_ky", None)
+	if nho is None:
+		nho = frappe.local.vgb_chu_ky = {}
 	if khoa not in nho:
 		ten = ban_theo_luc(_tep(nguoi), luc)
 		png = _noi_dung(ten) if ten else b""
@@ -298,7 +300,7 @@ def luu_cho(nguoi, anh):
 	f.flags.ignore_permissions = True
 	f.insert(ignore_permissions=True)
 	frappe.db.set_value("User", nguoi, O, f.file_url, update_modified=False)
-	frappe.local.__dict__.pop("vgb_chu_ky", None)
+	frappe.local.vgb_chu_ky = None
 	frappe.clear_cache(user=nguoi)
 	return {"anh": data_url(png)}
 
@@ -309,11 +311,13 @@ def luu(anh):
 	return luu_cho(_nguoi(), anh)
 
 
-def dua_ve_rieng_tu():
-	"""after_migrate: tệp chữ ký gắn tay trên Desk từng để công khai, ai có đường dẫn cũng tải được. Chuyển về riêng tư."""
+def dua_ve_rieng_tu(nguoi=None):
+	"""after_migrate: tệp chữ ký gắn tay trên Desk từng để công khai, ai có đường dẫn cũng tải được. Chuyển về riêng tư.
+	nguoi: chỉ xét một tài khoản (ca bench chỉ chạm tài khoản giả của ca)."""
 	n = 0
 	try:
-		for u in frappe.get_all("User", filters={O: ["like", "/files/%"]}, fields=["name", O], limit_page_length=0):
+		loc = dict({O: ["like", "/files/%"]}, **({"name": nguoi} if nguoi else {}))
+		for u in frappe.get_all("User", filters=loc, fields=["name", O], limit_page_length=0):
 			ten = frappe.db.get_value("File", {"file_url": u[O], "attached_to_doctype": "User", "attached_to_name": u.name}, "name")
 			if not ten:
 				continue

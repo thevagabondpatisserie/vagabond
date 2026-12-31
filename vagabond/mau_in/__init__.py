@@ -84,7 +84,12 @@ def dong_bo():
 		if tep == "don_dat_hang.html":
 			from vagabond import don_dat_hang
 
-			if not don_dat_hang.chuyen_tu_mau_cu():
+			try:
+				duoc = don_dat_hang.chuyen_tu_mau_cu()
+			except Exception:  # giữ mẫu cũ, không làm dừng việc đồng bộ các mẫu khác
+				frappe.log_error(frappe.get_traceback(), "don_dat_hang: đổi mẫu đơn đặt hàng")
+				duoc = False
+			if not duoc:
 				ra["giu_nguyen"].append(ten)
 				continue
 		frappe.db.set_value("Print Format", ten, "html", moi, update_modified=False)

@@ -1,0 +1,155 @@
+# -*- coding: utf-8 -*-
+"""v1311 chạy THẬT: chữ ký từng người (tệp riêng tư, chỉ chính mình, giữ bản cũ), đơn đặt hàng theo khuôn chung, đổi mẫu in cũ.
+
+Tài khoản, tệp, đơn mua, mẫu in đều do ca tự tạo; Cài đặt chạy trên bản riêng của ca. Không ghi sổ."""
+import base64
+import io
+import re
+
+import frappe
+from frappe.utils import add_days, flt, now_datetime, today
+
+from vagabond import chu_ky_nguoi as ck
+from vagabond import don_dat_hang as ddh
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_gom_theo_kho_1142 import _dung
+from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu
+
+
+def _net(dich=0):
+	from PIL import Image, ImageDraw
+
+	anh = Image.new("RGBA", (500, 200), (0, 0, 0, 0))
+	ImageDraw.Draw(anh).line([(60, 150), (150, 40 + dich), (240, 160), (330, 60 + dich), (440, 140)], fill=(0, 0, 0, 255), width=8)
+	b = io.BytesIO()
+	anh.save(b, "PNG")
+	return ck.data_url(b.getvalue())
+
+
+def _tai_khoan(vai):
+	return _luu(frappe.get_doc({"doctype": "User", "email": "kt1311-%s@example.com" % frappe.generate_hash(length=8), "first_name": "KT1311",
+		"send_welcome_email": 0, "roles": [{"role": v} for v in vai]})).name
+
+
+def _tep(u):
+	return [frappe.get_doc("File", t) for t in frappe.get_all("File", filters={"attached_to_doctype": "User", "attached_to_name": u}, order_by="creation", pluck="name")]
+
+
+def _nem(viec):
+	try:
+		viec()
+	except Exception as e:
+		return str(e) or type(e).__name__
+	return ""
+
+
+def _don_tep(*nguoi):
+	for u in nguoi:
+		for t in _tep(u):
+			nen.xoa_tep_thu(t)
+
+
+@ca("v1311 thật: mỗi người chỉ lưu chữ ký của chính mình, tệp riêng tư, người khác không đọc được; ký lại thì giấy cũ giữ chữ ký cũ; ảnh sai dạng bị từ chối")
+def _chu_ky():
+	a, b = _tai_khoan(["Accounts Manager"]), _tai_khoan(["Accounts User"])
+	try:
+		viec_truoc = ck.viec(a)
+		la("người duyệt chi chưa ký thì có việc", [d["tieu_de"] for d in viec_truoc], ["Tạo chữ ký"])
+		la("người ngoài danh sách thì không", ck.viec(b), [])
+		frappe.set_user(a)
+		try:
+			ck.luu(_net())
+			dung("đọc lại được của mình", ck.cua_toi()["anh"].startswith("data:image/png;base64,"))
+			loi = _nem(lambda: ck.luu("data:image/svg+xml;base64,AAAA"))
+			frappe.set_user(b)
+			la("người khác không thấy ở màn của họ", ck.cua_toi()["anh"], "")
+			f = _tep(a)[0]
+			la("người khác không mở được tệp", bool(frappe.has_permission("File", "read", doc=f, user=b)), False)
+		finally:
+			frappe.set_user("Administrator")
+		dung("ảnh sai dạng: " + loi, "không đúng dạng" in loi)
+		la("một tệp, riêng tư, đúng người", [(t.is_private, t.file_url.startswith("/private/files/"), t.attached_to_name) for t in _tep(a)], [(1, True, a)])
+		la("ô trên tài khoản trỏ đúng tệp", frappe.db.get_value("User", a, ck.O), _tep(a)[0].file_url)
+		la("người kia vẫn trống", frappe.db.get_value("User", b, ck.O) or "", "")
+		la("ký rồi thì hết việc", ck.viec(a), [])
+		cu = ck.vgb_chu_ky(a)
+		frappe.db.set_value("File", _tep(a)[0].name, "creation", add_days(now_datetime(), -10), update_modified=False)
+		ck.luu_cho(a, _net(30))
+		moi = ck.vgb_chu_ky(a)
+		dung("ký lại ra ảnh khác", moi and moi != cu)
+		la("giấy ký tuần trước vẫn chữ ký cũ", ck.vgb_chu_ky(a, add_days(now_datetime(), -5)) == cu, True)
+		la("chưa có chữ ký thì trống", (ck.vgb_chu_ky(b), ck.vgb_chu_ky(""), ck.vgb_chu_ky("Administrator")), ("", "", ""))
+	finally:
+		frappe.set_user("Administrator")
+		_don_tep(a, b)
+
+
+@ca("v1311 thật: tệp chữ ký gắn tay đang công khai được chuyển riêng tư, ô trên tài khoản đổi theo, giấy vẫn ra chữ ký; chạy lại không đổi gì")
+def _rieng_tu():
+	a = _tai_khoan(["Accounts User"])
+	try:
+		f = frappe.get_doc({"doctype": "File", "file_name": "kt1311-%s.png" % frappe.generate_hash(length=8), "is_private": 0,
+			"content": base64.b64decode(_net().split(",", 1)[1]), "attached_to_doctype": "User", "attached_to_name": a, "attached_to_field": ck.O}).insert(ignore_permissions=True)
+		frappe.db.set_value("User", a, ck.O, f.file_url, update_modified=False)
+		la("đang công khai", f.file_url.startswith("/files/"), True)
+		la("chuyển một tệp", ck.dua_ve_rieng_tu(a), 1)
+		t = _tep(a)[0]
+		la("riêng tư, ô theo tệp mới", (t.is_private, frappe.db.get_value("User", a, ck.O)), (1, t.file_url))
+		dung("đường dẫn riêng tư", t.file_url.startswith("/private/files/"))
+		dung("giấy vẫn đọc được", ck.vgb_chu_ky(a).startswith("data:image/png;base64,"))
+		la("chạy lại", ck.dua_ve_rieng_tu(a), 0)
+	finally:
+		_don_tep(a)
+
+
+@ca("v1311 thật: đơn đặt hàng in theo khuôn chung đúng số tiền, thuế, địa chỉ kho theo ô cài đặt, chữ ký người lập; nháp không có chữ ký; in không đổi đơn")
+def _don():
+	w = _dung()
+	with nen.singles_rieng("Vagabond Settings"):
+		frappe.db.set_single_value("Vagabond Settings", ddh.O_GIAO, "%s: 9 Đường Giả\n%s: Người Giả · 0900 000 000" % (w.k1, ddh.NHAN_NGUOI), update_modified=False)
+		han = add_days(today(), 1)
+		po = _luu(frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": today(), "schedule_date": han,
+			"items": [{"item_code": m, "qty": s, "rate": 12500, "warehouse": w.k1, "schedule_date": han} for m, s in ((w.a, 2.5), (w.b, 3))]}))
+		u = _tai_khoan(["Purchase User"])
+		try:
+			ck.luu_cho(u, _net())
+			po.db_set("owner", u, update_modified=False)
+			nhap = str(ddh.vgb_giay_don_mua(po))
+			dung("nháp ghi rõ, không chữ ký", "Bản nháp, chưa gửi" in nhap and ck.vgb_chu_ky(u) not in nhap)
+			po.submit()
+			truoc = frappe.db.get_value("Purchase Order", po.name, ["modified", "docstatus", "grand_total"])
+			s = frappe.render_template("{{ %s }}" % ddh.GOI, {"doc": po})
+			chu = re.sub(r"\s+", " ", re.sub(r"<style>.*?</style>|<[^>]+>", " ", s, flags=re.S))
+			for x in (po.name, "9 Đường Giả", "0900 000 000", "2,5", "12.500", ddh.mg.tien(po.grand_total)):
+				dung("trên giấy có " + str(x), str(x) in chu)
+			tong = sum(flt(str(c).replace(".", "").replace("-", "")) * (-1 if str(c).startswith("-") else 1) for a, b, c in ddh.dong_tien(po) if a not in ("Tiền hàng", "Giảm giá"))
+			dung("các dòng cộng bằng tổng đơn: %s, %s" % (tong, po.grand_total), abs(tong - flt(po.grand_total)) <= 1)
+			la("chữ ký người lập đúng một ô", s.count(ck.vgb_chu_ky(u)), 1)
+			la("in không đổi đơn", frappe.db.get_value("Purchase Order", po.name, ["modified", "docstatus", "grand_total"]), truoc)
+		finally:
+			_don_tep(u)
+
+
+@ca("v1311 thật: đổi mẫu đơn đặt hàng cũ chép địa chỉ sang cài đặt, cất mẫu cũ ở trạng thái tắt; chạy lại không đè cài đặt; mẫu không đọc được địa chỉ thì giữ nguyên")
+def _doi_mau():
+	cu = '{% if "KA" in wh %}{% set wh_dc = "1 Đường Giả" %}{% endif %}<td>Người nhận: Người Giả · 0900 000 000<br></td>'
+
+	def mau(html):
+		ten = "KT1311 mẫu " + frappe.generate_hash(length=8)
+		p = frappe.get_doc({"doctype": "Print Format", "doc_type": "Purchase Order", "standard": "No", "custom_format": 1, "print_format_type": "Jinja", "html": html})
+		p.name = ten
+		p.insert(ignore_permissions=True, set_name=ten)
+		nen._DA_TAO.append(("Print Format", ten))
+		return ten
+	with nen.singles_rieng("Vagabond Settings"):
+		la_mau = mau("<p>Mẫu lạ</p>")
+		la("mẫu lạ thì không đè", (ddh.chuyen_tu_mau_cu(la_mau), ddh.cai_dat_giao()), (False, ""))
+		m = mau(cu)
+		la("đè được", ddh.chuyen_tu_mau_cu(m), True)
+		la("đã chép cài đặt", ddh.doc_giao(ddh.cai_dat_giao(), "Kho KA"), ("1 Đường Giả", "Người Giả · 0900 000 000"))
+		cat = m + " (mẫu cũ 2026)"
+		nen._DA_TAO.append(("Print Format", cat))
+		la("bản cất: tắt, nguyên văn", frappe.db.get_value("Print Format", cat, ["disabled", "html"]), (1, cu))
+		frappe.db.set_single_value("Vagabond Settings", ddh.O_GIAO, "KA: Địa chỉ đã sửa", update_modified=False)
+		la("chạy lại", (ddh.chuyen_tu_mau_cu(m), ddh.cai_dat_giao()), (True, "KA: Địa chỉ đã sửa"))

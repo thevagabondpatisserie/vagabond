@@ -131,11 +131,12 @@ def vgb_giay_don_mua(doc):
 	}, ban_in=mg.la_ban_in(), logo=mg.logo_uri()))
 
 
-def chuyen_tu_mau_cu():
-	"""Chạy một lần trước khi thân mẫu mới đè lên: chép địa chỉ, người nhận sang cài đặt và cất mẫu cũ. True là đè được."""
+def chuyen_tu_mau_cu(mau=MAU_IN):
+	"""Chạy một lần trước khi thân mẫu mới đè lên: chép địa chỉ, người nhận sang cài đặt và cất mẫu cũ. True là đè được.
+	mau: tên bản ghi mẫu in (ca bench dùng mẫu giả)."""
 	import frappe
 
-	cu = frappe.db.get_value("Print Format", MAU_IN, "html") or ""
+	cu = frappe.db.get_value("Print Format", mau, "html") or ""
 	if GOI in cu or not cu.strip():
 		return True
 	if not cai_dat_giao():
@@ -144,9 +145,9 @@ def chuyen_tu_mau_cu():
 			frappe.log_error("Chưa đọc được địa chỉ kho trong mẫu in cũ, giữ nguyên mẫu cũ.", "don_dat_hang: đổi mẫu đơn đặt hàng")
 			return False
 		frappe.db.set_single_value("Vagabond Settings", O_GIAO, chu, update_modified=False)
-	ten = MAU_IN + " (mẫu cũ 2026)"
+	ten = mau + " (mẫu cũ 2026)"
 	if not frappe.db.exists("Print Format", ten):
-		goc = frappe.get_doc("Print Format", MAU_IN)
+		goc = frappe.get_doc("Print Format", mau)
 		luu = frappe.copy_doc(goc)
 		luu.name, luu.html, luu.disabled = ten, cu, 1
 		luu.flags.ignore_permissions = True

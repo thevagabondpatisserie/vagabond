@@ -37,3 +37,10 @@ Toan van giay phep o `OFL.txt` canh day.
 
 Chi chay khi can nang len ban Liberation moi hon. Binh thuong khong dong
 den.
+
+# Bộ phông Vagabond Giay (v1311)
+
+Bốn tệp `VagabondGiay-*.ttf`, `VagabondGiayDam-Regular.ttf` dùng cho khuôn chung giấy tờ A4 (`vagabond/mau_giay.py`).
+Là bản cắt gọn, đổi tên của **Inter**, bản quyền (c) 2016 The Inter Project Authors (https://github.com/rsms/inter),
+phát hành theo SIL Open Font License 1.1, toàn văn ở `OFL.txt` cạnh đây. Chỉ giữ chữ Latin, tiếng Việt, số và dấu câu
+để tệp in nhẹ. Dựng lại bằng `dung_phong_giay.py`.

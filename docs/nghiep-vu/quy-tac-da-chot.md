@@ -892,3 +892,10 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Mẫu giấy tờ A4 và chữ ký (anh Việt chốt 31/12/2026, v1311)
+- Toàn bộ giấy A4 theo một mẫu "khối chữ lớn": tên giấy thật to, một màu nhấn, bảng thẳng cột. Bản gửi điện tử có khối xanh; bản để in nền trắng, chỉ một vạch đen ("cái dải xanh này in ra thì chắc đen thui").
+- Chữ trong bảng từ 10,5 pt, nhỏ nhất 9 pt ("chữ bé thế nhỉ"). Luôn có dòng thuế. Ô ký của nhà cung cấp, của khách để trống.
+- App tự đặt chữ ký đúng người vào ô ký. Chỉ hiện khi chính người đó đã bấm lập hoặc duyệt trên app; không ai ký thay; phiếu nháp, trả lại, huỷ không mang chữ ký. Ảnh chữ ký lưu riêng tư.
+- Mỗi người tự làm chữ ký: ký trên màn hình hoặc chụp để hệ thống bỏ nền. Người lập, duyệt chi và phụ trách bộ phận, điểm trong Cài đặt nhân sự chưa có thì được nhắc ở Việc cần làm.
+- Một nguồn: `mau_giay` (khuôn), `chu_ky_nguoi` (chữ ký). Giấy A4 mới phải dựng từ khuôn này. Ca chốt `thu_mau_giay_1311` (khung và bench).

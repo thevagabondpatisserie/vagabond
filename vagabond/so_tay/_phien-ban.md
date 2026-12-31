@@ -11,6 +11,15 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1311
+- Tạo chữ ký của bạn để in trên phiếu
+- Giấy tờ A4: bản để in và bản để gửi
+Mới: Ký trên màn hình hoặc chụp chữ ký một lần, app tự đặt chữ ký vào phiếu bạn lập và duyệt. | Tạo chữ ký của bạn để in trên phiếu
+Sửa: Mọi giấy tờ A4 theo một mẫu mới, bản gửi có khối xanh, bản in nền trắng. | Giấy tờ A4: bản để in và bản để gửi
+Việc Kế toán: Vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Kế toán / Thu mua: Mở một đơn mua, xem lại địa chỉ giao trên bản in. | Giấy tờ A4: bản để in và bản để gửi
+Việc Bếp / Kho: Quản lý vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+
 ## v1300
 - Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 Sửa: Phiếu trả trước in ra Giấy đề nghị thanh toán cùng mẫu với mọi hồ sơ thanh toán khác, không còn mẫu Chứng từ thanh toán riêng. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán

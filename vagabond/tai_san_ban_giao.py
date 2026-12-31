@@ -246,9 +246,10 @@ def _dmy(v, gio=False):
 	return ("%s %s" % (s[11:16], r)) if gio and len(s) >= 16 else r
 
 
-def bien_ban_html(bg, may, cong_ty):
+def bien_ban_html(bg, may, cong_ty, chu_ky=lambda nguoi, luc: ""):
 	"""Biên bản bàn giao tài sản máy tự lập khi người nhận bấm Nhận (ảnh duyệt 8/8, PDF mẫu 17/12).
 	bg: dòng bàn giao (dict), may: dòng máy (dict), cong_ty: tên pháp nhân. Mọi chữ đều escape. THUẦN.
+	chu_ky(người, lúc bấm): ảnh chữ ký của chính người đã bấm Giao, bấm Nhận; chưa có thì ô trống.
 	Trình bày theo khuôn chung giấy tờ A4 (`mau_giay`, v1311)."""
 	from vagabond import mau_giay as mg
 	e = lambda x: escape(str(x if x is not None else ""))
@@ -259,7 +260,10 @@ def bien_ban_html(bg, may, cong_ty):
 	hang += [["%02d" % i, e(m), "Kèm máy", "1", ""] for i, m in enumerate(mon, 2)]
 	ngay = _ngay(nhan) or _ngay(bg.get("giao_luc"))
 	ngay_chu = ("ngày %02d tháng %02d năm %d" % (ngay.day, ngay.month, ngay.year)) if ngay else ""
-	danh_sach = lambda tieu, ds, the: '<div class="g-doan"><b>%s</b><%s style="margin:1mm 0 0 5mm;padding:0">%s</%s></div>' % (e(tieu), the, "".join("<li>%s</li>" % e(x) for x in ds), the)
+	def o_ky(nhan_o, en, nguoi, ten, luc):
+		anh = chu_ky(nguoi, luc) if nguoi and luc else ""
+		return {"nhan": nhan_o, "en": en, "ten": ten or "", "anh": anh, "luc": "Ký trên app %s" % _dmy(luc, True) if anh else ""}
+	danh_sach = lambda tieu, ds, the: '<div class="g-doan" style="page-break-inside:avoid"><b>%s</b><%s style="margin:1mm 0 0 5mm;padding:0">%s</%s></div>' % (e(tieu), the, "".join("<li>%s</li>" % e(x) for x in ds), the)
 	tin = mg.cot_tin([("Số", "No.", ["<b>%s</b>" % e(bg.get("name")), "TP.HCM, %s" % e(ngay_chu)], 52), ("Bên giao", "Handed over by", ["<b>%s</b>" % e(cong_ty), "Đại diện: %s" % e(giao)], 62),
 		("Bên nhận", "Received by", ["<b>%s</b>" % e(bg.get("ho_ten")), "Mã nhân viên %s" % e(bg.get("nhan_vien")), "Bộ phận %s" % e(bg.get("bo_phan")) if bg.get("bo_phan") else ""], None)])
 	than = (danh_sach("Căn cứ", CAN_CU, "ul") + '<div class="g-doan"><b>Điều 1. Tài sản bàn giao</b></div>'
@@ -271,7 +275,7 @@ def bien_ban_html(bg, may, cong_ty):
 	cuoi = ('<div class="g-doan"><b>Xác nhận điện tử</b><br>Bên giao: %s, tài khoản %s, gửi lúc %s.<br>Bên nhận: %s, tài khoản %s, bấm "Nhận tài sản" lúc %s, đã kiểm đủ %d món, '
 		'đã đồng ý cam kết (phiên bản %s).<br>Mã kiểm tra: <b>%s</b> (đối chiếu trên ứng dụng, dòng bàn giao %s).</div>') % (
 		e(giao), e(bg.get("nguoi_giao")), e(_dmy(bg.get("giao_luc"), True)), e(bg.get("ho_ten")), e(bg.get("nguoi_nhan")), e(_dmy(nhan, True)), 1 + len(mon),
-		e(bg.get("phien_ban_cam_ket") or PHIEN_BAN_CAM_KET), e(bg.get("ma_kiem")), e(bg.get("name"))) + mg.ky([{"nhan": "Bên giao", "en": "Handed over by"}, {"nhan": "Bên nhận", "en": "Received by"}]) + mg.chan(bg.get("name"))
+		e(bg.get("phien_ban_cam_ket") or PHIEN_BAN_CAM_KET), e(bg.get("ma_kiem")), e(bg.get("name"))) + mg.ky([o_ky(*x) for x in (("Bên giao", "Handed over by", bg.get("nguoi_giao"), giao, bg.get("giao_luc")), ("Bên nhận", "Received by", bg.get("nguoi_nhan"), bg.get("ho_ten"), nhan))]) + mg.chan(bg.get("name"))
 	return '<!doctype html><html><head><meta charset="utf-8"><title>Biên bản bàn giao %s</title></head><body style="margin:0">%s</body></html>' % (
 		e(bg.get("name")), mg.to_giay(("biên bản bàn giao", "tài sản và cam kết"), (47, 23), tin, than, cuoi, True, mg.logo_uri(), tren=mg.QUOC_HIEU[0]))
 
@@ -632,7 +636,8 @@ def _bien_ban(r):
 	r = dict(r)
 	r["bo_phan"] = (frappe.db.get_value("Employee", r.get("nhan_vien"), "department") or "").split(" - ")[0]
 	cong_ty = frappe.defaults.get_global_default("company") or "The Vagabond Pâtisserie"
-	return bien_ban_html(r, dict(m), cong_ty)
+	from vagabond.chu_ky_nguoi import vgb_chu_ky
+	return bien_ban_html(r, dict(m), cong_ty, vgb_chu_ky)
 
 
 def _email_ke_toan():
