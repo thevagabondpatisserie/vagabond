@@ -522,6 +522,16 @@ export function chonSanUd(ds, hienTai) {
   return dung.length ? khoaUd(dung.slice().sort((a, b) => (Number(b.giam) || 0) - (Number(a.giam) || 0))[0]) : '';
 }
 
+/* Trang web không tự nối wifi được (iPhone, Android đều không cho). Android cho trình duyệt thật
+   mở thẳng trang Wifi của máy; trình duyệt nằm trong Zalo, Facebook thì không, bấm vào là ra trang lỗi. */
+export const LINK_CAI_DAT_WIFI = 'intent:#Intent;action=android.settings.WIFI_SETTINGS;end';
+export function mayVaoWifi(ua) {
+  const s = String(ua || '');
+  if (/iPhone|iPad|iPod/.test(s)) return 'ios';
+  if (/Android/.test(s) && /Chrome\//.test(s) && !/; wv\)|Version\/\d|Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|musical_ly|TikTok/i.test(s)) return 'android';
+  return 'khac';
+}
+
 export function taoGoiBan(moiTruong, S) {
   const {t, doc, ghi, luuTru = null, ngauNhien = null, hen = (f, ms) => setTimeout(f, ms), huyHen = id => clearTimeout(id),
     timKiem = () => '', toast = () => {}} = moiTruong;
@@ -536,6 +546,7 @@ export function taoGoiBan(moiTruong, S) {
     ghiChu: '', ten: '', gt: '', gtHien: '',
     nonce: '', dangGui: false, loi: '',
     don: [],             // [{ma, token, tt}]
+    wifi: {mo: false, chep: ''},   // dòng Wifi trên trang quét QR: chep '' | 'xong' | 'loi'
     chuong: {mo: false, lyDo: '', chiTiet: '', dangGui: false, loi: '', xong: null, nonce: '', nonceNd: ''},
     moDon: false,        // v642: màn "Đơn của bàn"
     tra: {mo: false, cach: '', hd: '', dangGui: false, loi: '', xong: null, nonce: '', nonceNd: '',
@@ -924,6 +935,27 @@ export function taoGoiBan(moiTruong, S) {
     toast(loai === 'stk' ? t('goi_ban_ck_da_chep_stk', 'Đã chép số tài khoản') : t('goi_ban_ck_da_chep_nd', 'Đã chép nội dung chuyển khoản'));
     return true;
   }
+  /* Dòng Wifi: một lần bấm là chép mật khẩu, mở phần chỉ cách vào và (Android) mở luôn trang Wifi của máy.
+     Chỉ báo Đã chép khi máy chép được thật; không được thì chỉ khách giữ vào mật khẩu để chép. */
+  const mayWifi = mayVaoWifi(moiTruong.ua ? moiTruong.ua() : (typeof navigator !== 'undefined' ? navigator.userAgent : ''));
+  async function chepWifi() {
+    const w = G.ban && G.ban.wifi;
+    if (!w || !w.mk) return false;
+    let ok = false;
+    try {
+      const kq = moiTruong.chep ? moiTruong.chep(String(w.mk)) : null;
+      if (kq) { await kq; ok = true; }
+    } catch (e) { ok = false; }
+    G.wifi.chep = ok ? 'xong' : 'loi';
+    return ok;
+  }
+  async function vaoWifi() {
+    if (!(G.ban && G.ban.wifi)) return false;
+    G.wifi.mo = true;
+    const ok = await chepWifi();
+    if (mayWifi === 'android' && (ok || !G.ban.wifi.mk) && moiTruong.diToi) moiTruong.diToi(LINK_CAI_DAT_WIFI);
+    return ok;
+  }
   /* App không tự điền thì chép sẵn nội dung trước khi mở, để khách dán vào. */
   function moApp(a) { if (a && !Number(a.tu_dien)) chepCk('nd'); return true; }
 
@@ -1290,5 +1322,6 @@ export function taoGoiBan(moiTruong, S) {
     chonTc, chonTp, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
     moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra,
     chonCach, napCk, hoiCk, chepCk, moApp,
+    vaoWifi, chepWifi, mayWifi,
     moUd, dongUd, napUd, ganTv, guiMaUd, suaSoUd, xacThucUd, dungUd, boUd, doiDiem, udHienTai};
 }
