@@ -5,7 +5,7 @@
     NGƯỜI ĐẶT một link. Đơn từ chat nhắn trong khung chat (tin "Hỏi trước khi
     giao", bật ở Cài đặt trợ lý); đơn khác, hoặc khung chat không nhận được, thì
     tin Zalo theo mẫu (ô mã mẫu ở Cài đặt, trống là không gửi). Zalo từ chối riêng
-    số đó, hoặc cả tài khoản Zalo hỏng quá 10 phút, thì gửi WhatsApp. Cả hai đang tắt thì lịch không làm gì.
+    số đó, hoặc cả tài khoản Zalo hỏng gần 10 phút, thì gửi WhatsApp. Cả hai đang tắt thì lịch không làm gì.
   - `tra_loi`: khách bấm trên trang theo dõi giao hàng.
   - `da_sap_xep`: Sales đã xử yêu cầu đổi của khách.
 
@@ -25,7 +25,7 @@ from vagabond.thanh_toan_web_thuan import CHO_XN
 
 DT = "Van Don"
 O_MAU = H.O_MAU
-KHONG_KENH = "Đơn không có khung chat hoặc số người đặt để nhắn."
+KHONG_KENH = H.KHONG_KENH
 CHAT_TU_CHOI = "Khung chat không nhận được tin."
 PHUT_CHO_CHAT = 60  # kênh chat từ chối thì chừng này phút sau mới thử lại
 GIAY_MOT_LUOT = 200  # lịch chạy tối đa chừng này rồi nhường, đơn còn lại để lượt sau
@@ -68,7 +68,7 @@ def _don_chat(vd):
 	return d, bool(x.get("tam")) or hop_thu_don.da_huy(x)
 
 
-def _gui_zalo(vd, so, mau, ma, lan, bay_gio):
+def _gui_zalo(vd, so, mau, ma, lan, cho_tu, bay_gio):
 	"""("gui" | "cho" | "loi", lý do, kênh khách nhận). "cho" là chắc chắn chưa gửi, lượt sau thử lại."""
 	from vagabond import kenh_khach
 	from vagabond.lib import cfg
@@ -77,7 +77,7 @@ def _gui_zalo(vd, so, mau, ma, lan, bay_gio):
 	if kq in ("gui", "loi"):
 		return kq, cau, "Zalo"
 	# Khách chắc chắn chưa nhận qua Zalo, dù lỗi của riêng số này hay của cả tài khoản (anh Việt 31/12/2026: "gửi Zalo không được thì gửi qua WhatsApp").
-	if kq == "cho" and not (H.het_cho_zalo(vd, bay_gio) and kenh_khach.wa_khai(cfg())):
+	if kq == "cho" and not (H.het_cho_zalo(get_datetime(cho_tu), bay_gio) and kenh_khach.wa_khai(cfg())):
 		return "cho", cau, ""
 	ok, loi_wa = kenh_khach.gui_du_phong(cfg(), so, "hoi_giao", H.gia_tri_zalo(vd, ma))
 	return ("gui", "", "WhatsApp") if ok else ("loi", "%s. WhatsApp: %s" % (cau, loi_wa), "")
@@ -194,7 +194,7 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 			frappe.db.rollback()
 		return "khong_kenh"
 	ma = theo_doi_giao.ma_cua(vd)
-	lan, dau = cint(vd.get("xn_so_lan")) + 1, H.dau(vd)
+	lan, dau, cho_tu = cint(vd.get("xn_so_lan")) + 1, H.dau(vd), H.cho_zalo_tu(vd, bay_gio)
 	_ghi(name, {"xn_tt": H.DA_HOI, "xn_dau": dau, "xn_hoi_luc": now_datetime(), "xn_so_lan": lan, "xn_loi": "",
 		"xn_luc": None, "xn_noi_dung": "", "xn_ten": "", "xn_sdt": "", "xn_kenh": ""})
 	frappe.db.commit()
@@ -207,7 +207,7 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 			kenh = ten_kenh if kq in ("gui", "loi") else ""
 		# Kênh chat báo "loi" là không rõ khách đã nhận chưa: không nhắn thêm qua Zalo.
 		if so and (kq == "chan" or not (bat_chat and d)):
-			kq, ly_do, kenh = _gui_zalo(vd, so, mau, ma, lan, bay_gio)
+			kq, ly_do, kenh = _gui_zalo(vd, so, mau, ma, lan, cho_tu, bay_gio)
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Hỏi trước khi giao: %s" % name, message=frappe.get_traceback())
@@ -217,16 +217,16 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 		frappe.db.commit()
 	if kq == "gui":
 		return "gui"
-	_chua_nhan(name, dau, lan, kq, ly_do)
+	_chua_nhan(name, dau, lan, kq, ly_do, cho_tu)
 	return kq
 
 
-def _chua_nhan(name, dau, lan, kq, ly_do):
+def _chua_nhan(name, dau, lan, kq, ly_do, cho_tu):
 	"""Tin không đi được. Khách đã kịp trả lời thì giữ câu trả lời."""
 	x = _khoa(name)
 	if x and x.xn_tt == H.DA_HOI and x.xn_dau == dau:
 		if kq != "loi":  # chắc chắn khách chưa nhận: để trống cho lượt sau thử lại, app hiện Cần gọi khách
-			_ghi(name, {"xn_tt": "", "xn_so_lan": lan - 1, "xn_loi": str(ly_do)[:500]})
+			_ghi(name, {"xn_tt": "", "xn_so_lan": lan - 1, "xn_loi": str(ly_do)[:500], "xn_hoi_luc": cho_tu})
 		else:
 			_ghi(name, {"xn_tt": H.KHONG_NHAN, "xn_loi": str(ly_do)[:500]})
 	frappe.db.commit()

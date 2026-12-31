@@ -151,8 +151,8 @@ def _whatsapp(vd, luc):
 			patch.object(zalo, "gui_mau", lambda *a: {"error": -115}), patch.object(whatsapp, "cau_hinh", lambda c: {"phone_id": "1", "ngon_ngu": "vi"}), \
 			patch("vagabond.lib.key", lambda *a: "x"), patch.object(whatsapp, "gui_mau", lambda c, so, *a, **k: wa.append((so,)) or (True, "")):
 		v = vd("X")
-		la("tài khoản Zalo hết tiền: lượt đầu chờ, sau 10 phút qua WhatsApp một lần",
-			[G.gui(v, x, True, "M1") for x in (luc, luc + timedelta(minutes=5), luc + timedelta(minutes=10))] + [len(wa)], ["cho", "gui", "thoi", 2])
+		la("tài khoản Zalo hết tiền: lượt đầu chờ, gần 10 phút sau qua WhatsApp một lần",
+			[G.gui(v, x, True, "M1") for x in (luc, luc + timedelta(minutes=5), luc + timedelta(minutes=10), luc + timedelta(minutes=15))] + [len(wa)], ["cho", "cho", "gui", "thoi", 2])
 	la("nút mở đúng trang, tin không giá", (wa[0][2][1]["parameters"][0]["text"], "780" in json.dumps(wa[0][2])), (x.ma_theo_doi, False))
 
 

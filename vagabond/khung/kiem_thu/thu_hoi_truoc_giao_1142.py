@@ -153,7 +153,13 @@ def _whatsapp():
 
 	goi = []
 
-	muon = LUC_HOI + dt.timedelta(minutes=5)  # khung 14h: 12h30 hỏi, từ 12h40 thôi chờ Zalo
+	muon = LUC_HOI + dt.timedelta(minutes=8)
+
+	def dang_cho(luc=LUC_HOI, **k):
+		"""Đơn mà lượt lúc `luc` đã thử Zalo hỏng."""
+		v = _vd(xn_loi="Zalo hỏng", xn_hoi_luc=luc, **k)
+		v.xn_dau = H.dau(v)
+		return v
 
 	def chay(zalo_ma, wa=(True, ""), v=None, luc=LUC_HOI, khai=True, **k):
 		goi.clear()
@@ -173,16 +179,27 @@ def _whatsapp():
 		la("Zalo chưa rõ đã gửi chưa: không gửi thêm", chay(-1, luc=luc)[:3], ("loi", 0, H.KHONG_NHAN))
 	for ma in (-115, -131, -144, -1122):
 		la("Zalo hỏng cả lượt mã %s: lượt đầu chờ Zalo" % ma, chay(ma)[:2], ("cho", 0))
-		r = chay(ma, luc=muon)
+		r = chay(ma, luc=muon, v=dang_cho())
 		la("mã %s sau 10 phút: WhatsApp một lần" % ma, (r[:5], r[6]), (("gui", 1, H.DA_HOI, "thoi", 1), "WhatsApp"))
-		la("mã %s, WhatsApp chưa khai: vẫn chờ Zalo" % ma, chay(ma, luc=muon, khai=False)[:2], ("cho", 0))
-	la("chưa đọc được mẫu Zalo, sau 10 phút", chay(0, luc=muon, mau_ok=0)[:2], ("gui", 1))
+		la("mã %s, WhatsApp chưa khai: vẫn chờ Zalo" % ma, chay(ma, luc=muon, v=dang_cho(), khai=False)[:2], ("cho", 0))
+	la("chưa đọc được mẫu Zalo, sau 10 phút", chay(0, luc=muon, v=dang_cho(), mau_ok=0)[:2], ("gui", 1))
 	la("số bị Zalo từ chối mà WhatsApp chưa khai: gọi khách, không thử lại mãi", chay(-118, wa=(False, "WhatsApp chưa khai"), khai=False)[:3], ("loi", 1, H.KHONG_NHAN))
-	for tag, gio in (("8h - 10h", (6, 55)), ("14h - 16h", (12, 40)), ("", (8, 10))):
-		v = _vd(tag_gio=tag, trang_thai="Đang giao", shipper="a@x")
-		luc = dt.datetime(2026, 12, 29, *gio)
-		la("khung %r: đúng lúc sang WhatsApp, đơn đã phân công vẫn còn được hỏi" % tag,
-			(H.het_cho_zalo(v, luc), H.het_cho_zalo(v, luc - dt.timedelta(minutes=1)), H.can_hoi(v, luc) if tag else True), (True, False, True))
+	# Codex #1319: đơn chỉ đủ điều kiện hỏi muộn (đặt lúc 9h45) thì lượt đầu vẫn phải chờ Zalo, đủ 8 phút tính từ lượt đó.
+	la("lượt đầu muộn", chay(-115, luc=muon + dt.timedelta(minutes=5))[:2], ("cho", 0))
+	kq = []
+	with Moi(_vd(), chat=None, zalo=-115), um.patch.object(kk, "gui_du_phong", lambda *a: (True, "")), um.patch.object(kk, "wa_khai", lambda c: True):
+		for p in (10, 14, 18, 22):
+			kq.append(G.gui("VD-1", LUC_HOI + dt.timedelta(minutes=p), True, "M1"))
+	la("lịch bốn phút một lượt: lượt thứ ba sang WhatsApp, một lần", kq, ["cho", "cho", "gui", "thoi"])
+	v = dang_cho()
+	v.tag_gio = "14h - 17h"
+	la("đơn đổi giờ thì chờ Zalo lại từ đầu", chay(-115, luc=muon, v=v)[:2], ("cho", 0))
+	v = dang_cho()
+	v.xn_loi = H.KHONG_KENH
+	la("trước đó không có kênh thì chưa tính là đã chờ Zalo", chay(-115, luc=muon, v=v)[:2], ("cho", 0))
+	som = dt.datetime(2026, 12, 29, 6, 49)
+	v = dang_cho(som, tag_gio="8h - 10h", trang_thai="Đang giao", shipper="a@x")
+	la("khung 8h đã phân công: kịp sang WhatsApp trước lượt tin đang giao", chay(-115, luc=som + dt.timedelta(minutes=8), v=v)[:2], ("gui", 1))
 	r = chay(0)
 	la("Zalo gửi được thì thôi", (r[:2], r[6]), (("gui", 0), "Zalo"))
 	la("app không nhận tên kênh", H.kem_xn(_vd(xn_tt=H.DUNG_GIO, xn_dau=H.dau(_vd()), xn_kenh="Zalo")), {"k": "dung_gio", "thieu_sdt": 0})
