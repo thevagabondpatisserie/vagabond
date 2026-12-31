@@ -1545,49 +1545,36 @@ Mỗi sáng từ 7 giờ hệ thống đọc thư mới ở Hộp thư đến v�
 - Tệp đính kèm chỉ hiện tên, mở ở ứng dụng thư.
 
 ## Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
-Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu trả lời, nối zalo pancake, trả lời zalo thay giám đốc
+Từ khoá: zalo giám đốc, nối zalo pancake, trả lời zalo thay giám đốc, không đọc cuộc này
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), dòng Zalo của giám đốc ở cuối màn | [[Nối Zalo]], [[Cài đặt]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake, soạn sẵn câu trả lời cho tin đang chờ. Bấm [[Gửi]] mới gửi. Không vào Madeleine.
+**Trước đây:** tin chờ trả lời, tin soạn sẵn nằm trên màn Hôm nay, điện thoại rung gọi vào duyệt.
+**Từ nay (v1306):** không còn gì phải duyệt trên màn. Hệ thống vẫn đọc tin và tự trả lời chat nhân viên đã chọn. Không vào Madeleine.
 
 **Nối lần đầu**
 1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
 2. Ở Pancake, vào Cài đặt trang, Công cụ, tạo mã ở ô Public API access token.
-3. Mở Hôm nay của giám đốc, bấm [[Nối Zalo]], dán Mã trang (pzl_ và dãy số) và Mã truy cập trang, bấm [[Lưu và bật]].
-
-**Mỗi ngày**
-1. Tin cần quyết thì điện thoại báo, từ 7 giờ tới 22 giờ. Tin đêm báo lúc 7 giờ sáng.
-2. Bấm một dòng để đọc mấy tin cuối và câu đã soạn. Sửa nếu cần rồi bấm [[Gửi]].
-3. Không cần trả lời thì bấm [[Không trả lời]]. Trả lời thẳng trên điện thoại thì dòng đó tự hết.
-
-**Chip**
-| Chip | Nghĩa |
-|---|---|
-| Cần quyết | Xin duyệt, tiền, nhân sự, sự cố, việc gấp |
-| Chờ trả lời | Có người chờ câu trả lời, không gấp |
-| Chưa rõ đã gửi | Mất phản hồi lúc gửi. Mở Zalo kiểm lại rồi trả lời trên đó |
+3. Mở Hôm nay của giám đốc, kéo xuống cuối, bấm [[Nối Zalo]], dán Mã trang (pzl_ và dãy số) và Mã truy cập trang, bấm [[Lưu và bật]].
 
 **Lưu ý**
-- Chỉ chủ số Zalo thấy phần này.
-- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
-- Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
-- Tin tới trước lúc bật không hiện.
-- Tin bot trong nhóm không tính là chờ.
+- Chỉ chủ số Zalo thấy dòng này. Chữ đỏ là máy chưa đọc được tin, làm theo câu ghi ở đó.
+- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư đang có tin chưa trả lời thì vào [[Cài đặt]], bấm [[Thêm cuộc không đọc]]. Đọc lại cũng ở đó.
+- Tin máy không tự trả lời được thì trả lời thẳng trên Zalo. Tin bot trong nhóm không tính là chờ.
 
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo | [[Cài đặt]], [[Chọn chat nhân viên]] |
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), dòng Zalo của giám đốc ở cuối màn | [[Cài đặt]], [[Chọn chat nhân viên]] |
 
 Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc. Tin báo sau khi app có bản mới, tin bàn tính năng mới cũng tự gửi. Không phải mở máy tính.
 
 **Bật, làm một lần**
-1. Ở phần Tin Zalo, bấm [[Cài đặt]], rồi [[Chọn chat nhân viên]].
+1. Ở dòng Zalo của giám đốc cuối màn, bấm [[Cài đặt]], rồi [[Chọn chat nhân viên]].
 2. Chat có tên bắt đầu bằng VGB được tích sẵn. Bỏ tích hoặc tích thêm, rồi bấm [[Lưu]].
 3. Muốn tắt thì bấm [[Bỏ chọn tất cả]], [[Lưu]].
 
@@ -1596,26 +1583,26 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 |---|---|
 | Hỏi cách dùng app | Trả lời theo sổ tay |
 | Hỏi việc đã có câu trả lời trong cuộc chat | Trả lời luôn |
-| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, chờ giám đốc |
+| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, giám đốc trả lời trên Zalo |
 | Tin do bot gửi trong nhóm | Bỏ qua |
-| Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ giám đốc hoặc người soạn tin |
-| Chat không nằm trong danh sách đã chọn | Không gửi, chờ giám đốc |
+| Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ người soạn tin |
+| Chat không nằm trong danh sách đã chọn | Không gửi, giám đốc trả lời trên Zalo |
 
 **Lưu ý**
 - Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Mỗi chat tối đa 10 câu tự trả lời một ngày.
 - Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
 - Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
-- Xem lại tin máy đã gửi ở phần Máy đã tự gửi.
+- Xem lại tin máy đã gửi ngay trong khung chat Zalo.
 
 ## Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
 Từ khoá: nhóm bếp gửi giấy, ảnh giấy bếp, sổ lệnh sản xuất, phiếu cân mẻ, chọn nhóm zalo, kiểm bánh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc | Hôm nay của giám đốc, khối Tin Zalo, nút Cài đặt | [[Lưu nhóm bếp]] |
+| Giám đốc | Hôm nay của giám đốc, dòng Zalo của giám đốc ở cuối màn, nút Cài đặt | [[Lưu nhóm bếp]] |
 
 **Các bước**
-1. Ở khối Tin Zalo, bấm Cài đặt, kéo tới phần Nhóm bếp gửi giấy.
+1. Ở dòng Zalo của giám đốc, bấm Cài đặt, kéo tới phần Nhóm bếp gửi giấy.
 2. Bấm [[Chọn nhóm bếp]], tích nhóm bếp hay gửi ảnh Sổ lệnh sản xuất và phiếu cân mẻ.
 3. Bấm [[Lưu nhóm bếp]]. Hệ thống lấy ảnh từ đầu ngày hôm nay, khoảng 10 phút xem nhóm một lần.
 4. Số đọc được nằm ở Kiểm bánh, nút Số từ giấy bếp.
@@ -1627,26 +1614,17 @@ Từ khoá: nhóm bếp gửi giấy, ảnh giấy bếp, sổ lệnh sản xu�
 - Tắt Tin Zalo hay đổi sang số Zalo khác thì thôi lấy ảnh. Đổi số thì phải chọn lại nhóm.
 
 ## Tin Zalo của giám đốc: tin soạn sẵn
-Từ khoá: tin soạn sẵn, duyệt tin zalo, sắp tự gửi, chưa rõ đã gửi, tài khoản soạn tin zalo
+Từ khoá: tin soạn sẵn, sắp tự gửi, tài khoản soạn tin zalo
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin soạn sẵn | [[Duyệt]], [[Duyệt cả ... tin]], [[Không gửi]] |
+| Tài khoản soạn tin | Không có màn | Không có nút: máy tự gửi |
 
-Phần này chỉ hiện khi có tin đang chờ. Bấm một tin để xem người nhận, giờ gửi, câu chữ. Sửa được cả ba.
+Tài khoản có vai VGB - Soạn Zalo giám đốc đưa tin vào, máy chủ tự gửi cho chat nhân viên đã chọn. Từ v1306 không còn phần duyệt trên màn Hôm nay của giám đốc.
 
-| Chip | Nghĩa |
-|---|---|
-| Sắp tự gửi | Máy tự gửi trong vài phút. Đổi ý thì mở tin, bấm [[Không gửi]] |
-| Chờ duyệt | Chưa gửi cho tới khi giám đốc bấm [[Duyệt]] |
-| Đã duyệt | Tới giờ máy chủ gửi |
-| Đang gửi | Đang gửi dở, không rút lại được |
-| Chưa rõ | Mất phản hồi giữa chừng. Mở Zalo kiểm lại, thiếu đoạn nào thì gửi trên Zalo |
-
-**Lưu ý**
+- Tin chạm tiền, lương, nhân sự, duyệt, hoặc gửi cho chat chưa chọn thì máy không gửi.
 - Mỗi đoạn cách nhau một dòng trống là một tin riêng.
-- Lần đầu gửi cho ai thì chọn đúng khung chat, lần sau hệ thống nhớ.
-- Tài khoản soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ đọc được câu nhân viên đang hỏi trong các chat đã chọn, không đọc được cuộc khác.
+- Vai này chỉ đọc được câu nhân viên đang hỏi trong các chat đã chọn, không đọc được cuộc khác.
 
 ## Điểm sáng trong tuần trên Hôm nay của giám đốc
 Từ khoá: điểm sáng trong tuần, báo cáo tuần, báo cáo thứ Sáu, nhìn lại một tuần, bánh tăng mạnh nhất

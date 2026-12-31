@@ -899,3 +899,4 @@
 - Mỗi việc, mỗi con số vàng, đỏ của bộ phận kèm câu Nên làm. Thêm loại việc hay chỉ số mới thì phải thêm câu (`NEN_LAM`, `DE_XUAT_BP`), ca kiểm chặn nếu thiếu.
 - Hồ sơ hệ thống rà đạt gom một dòng để duyệt một lần; hồ sơ có điểm phải xem thì đứng riêng kèm lý do. Hệ thống không tự duyệt.
 - Ca chốt `thu_viec_giam_doc_1306` (khung), `thu_hom_nay_gd_822` (bench).
+- Không để tin Zalo chờ giám đốc duyệt trên màn này. Nguyên văn 31/12/2026 17:10: "tắt cái tính năng này ở màn giám đốc luôn đi, anh không vào duyệt đâu, cho em tự quyết". Màn chỉ còn dòng Zalo của giám đốc ở cuối, dẫn vào Cài đặt; điện thoại không rung gọi vào duyệt. Máy chủ vẫn đọc tin, tự trả lời chat nhân viên đã chọn (`zalo_gd.quet`); chữ chạm tiền, lương, nhân sự, duyệt vẫn không tự gửi.

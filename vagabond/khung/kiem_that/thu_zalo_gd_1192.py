@@ -69,7 +69,7 @@ def _():
 
 			frappe.set_user("Administrator")
 			la("một lượt", khong_nem("chạy", Z._mot_luot), 1)
-			la("chuông tới đúng chủ, chưa gửi gì", ([c[0] for c in chuong], gui), ([chu], []))
+			la("không rung gọi vào duyệt (v1306), chưa gửi gì", (chuong, gui), ([], []))
 			tho = json.dumps(frappe.db.sql("select * from `tab%s` where name = %%s" % Z.DT_TIN, ten, as_dict=True), ensure_ascii=False, default=str)
 			la("bảng không có chữ trần", (len(tho) > 200, bi_mat in tho, "Người Nhắn" in tho, "Câu soạn" in tho), (True, False, False, False))
 

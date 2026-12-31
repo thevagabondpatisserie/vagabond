@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1192: khối Tin Zalo của màn Hôm nay của giám đốc (phần v1192 trong 58-crm.js).
+/* Ca kiểm HÀNH VI v1192: dòng Zalo của giám đốc cuối màn Hôm nay của giám đốc (phần v1192 trong 58-crm.js).
  * Nạp THẬT phần v1192 cùng hopKhung thật vào DOM giả; máy chủ giả trả đúng hình dạng của zalo_gd. Tên, tin là dữ liệu giả.
  * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/zalo_gd_1192.js */
 'use strict';
@@ -18,14 +18,14 @@ var MAN = CRM.slice(CRM.indexOf('/* ===== v1192'), CRM.indexOf('/* =============
 function cuoc(i, them) { return Object.assign({ ma: 'M' + i, dau: 'd' + i, ten: 'Người ' + i, nhom: 0, muc: 'quyet', tt: 'Chờ duyệt', luc: '2026-12-29 15:00', tom_tat: 'Tóm ' + i, soan: 'Soạn ' + i, loi: '', tin: [{ ra: 0, ai: 'A', chu: 'Hỏi ' + i }] }, them || {}); }
 function man(ds, them) { return Object.assign({ bat: 1, trang: 'pzl_800000000000000009', co_ma: 1, tt: { luc: '2026-12-29 15:01', ok: 1 }, ds: ds, bo: [] }, them || {}); }
 function dungMoi(tra) {
-  var tai = dg.taiLieuGia(), khoi = new dg.ElementGia('div'), goi = [], toast = [];
+  var tai = dg.taiLieuGia(), khoi = new dg.ElementGia('div'), goi = [], toast = [], hoi = [];
   khoi.id = 'hngdZalo'; khoi.setAttribute('id', 'hngdZalo'); khoi.parentNode = tai.body; tai.body.children.push(khoi);
   var g = { document: tai, console: console, setTimeout: function () { return 0; }, vgbManNay: function () { return function () { return true; }; }, ccChip: function (c) { return '<span class="chip">' + c + '</span>'; },
-    errMsg: function (e) { return e.message; }, toast: function (m) { toast.push(m); }, confirmSheet: function () { return Promise.resolve(true); },
+    errMsg: function (e) { return e.message; }, toast: function (m) { toast.push(m); }, confirmSheet: function () { return Promise.resolve(true); }, hoiChon: function (a, b, ds) { hoi.push(ds.map(function (x) { return x.k; })); return Promise.resolve(g.chonK); },
     api: function (d, ts) { var t = d.replace('vagabond.zalo_gd.', ''); goi.push([t, ts]); var r = tra[t]; return r instanceof Error ? Promise.reject(r) : new Promise(function (x) { setImmediate(function () { x(JSON.parse(JSON.stringify(r))); }); }); } };
   g.window = g;
   vm.runInNewContext(HAM + '\n' + MAN, g, { filename: '58-crm.js (v1192)' });
-  return { g: g, tai: tai, khoi: khoi, goi: goi, toast: toast };
+  return { g: g, tai: tai, khoi: khoi, goi: goi, toast: toast, hoi: hoi };
 }
 var dat = 0, hong = 0;
 function bang(mo, a, b) { var x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(mo + ': duoc ' + x + ', mong ' + y); }
@@ -39,32 +39,24 @@ function bam(m, c) { var el = q(m, c)[0]; if (!el) throw new Error('khong co nut
   await ca('người khác (máy chủ trả rỗng): khối trống hoàn toàn', async function () {
     var m = dungMoi({ cho_man: null }); await m.g.hzlTai(); bang('trống', chu(m.khoi), '');
   });
-  await ca('chưa ai khai: chỉ có lời mời Nối Zalo', async function () {
-    var m = dungMoi({ cho_man: { khai: 1 } }); await m.g.hzlTai(); dung('nút', chu(m.khoi).indexOf('Nối Zalo') >= 0 && q(m, '[data-hzlmo]').length === 0);
+  await ca('chưa ai khai: chỉ có lời mời Nối Zalo, bấm vào Cài đặt', async function () {
+    var m = dungMoi({ cho_man: { khai: 1 } }); await m.g.hzlTai(); dung('nút', chu(m.khoi).indexOf('Nối Zalo') >= 0 && q(m, '[data-hzlcai]').length === 1);
   });
-  await ca('đủ 5 cuộc, 3 cuộc đầu hiện ngay, còn lại thu gọn; chữ trong tin không thành thẻ HTML', async function () {
-    var ds = [0, 1, 2, 3, 4].map(function (i) { return cuoc(i); }); ds[0].tom_tat = '<b class="xau">x</b>';
-    var m = dungMoi({ cho_man: man(ds) }); await m.g.hzlTai();
-    bang('số dòng', q(m, '[data-hzlmo]').length, 3); dung('còn 2', chu(m.khoi).indexOf('Xem 2 cuộc nữa') >= 0); m.g.hzlHet = 1; m.g.hzlVe(); bang('đủ', q(m, '[data-hzlmo]').length, 5); bang('thẻ lạ', q(m, '.xau').length, 0);
+  await ca('v1306: có tin chờ, tin soạn sẵn, tin máy đã gửi thì màn cũng không đòi duyệt: một dòng, một nút Cài đặt, không lộ chữ trong tin', async function () {
+    var m = dungMoi({ cho_man: man([cuoc(1), cuoc(2)], { nv: 9, hen: [{ ma: 'H1', tt: 'Chờ duyệt', chu: 'Tin hẹn', nguoi: 'X', k: '', hen: '2026-12-30 08:00' }], da_gui: [{ luc: '2026-12-30 08:00', ten: 'Y', chu: 'Đã đáp' }] }) }); await m.g.hzlTai();
+    var c = chu(m.khoi); bang('nút', [q(m, 'button').length, q(m, '[data-hzlcai]').length], [1, 1]);
+    ['Tóm 1', 'Soạn 1', 'Người 1', 'Tin hẹn', 'Đã đáp', 'Duyệt', 'chờ trả lời'].forEach(function (x) { dung('không có ' + x, c.indexOf(x) < 0); });
+    dung('nói máy đang làm gì', c.indexOf('Máy tự trả lời 9 chat nhân viên. Đọc tin lần cuối 15:01') >= 0); bang('chỉ gọi một lần', m.goi.length, 1);
   });
-  await ca('bấm Gửi hai lần liền: một lời gọi, đúng mã, đúng dấu, đúng câu đã sửa; xong thì đóng và vẽ lại', async function () {
-    var m = dungMoi({ cho_man: man([cuoc(1)]), gui: { ok: 1, bao: '', man: man([]) } }); await m.g.hzlTai(); m.g.hzlMo(0);
-    var o = m.tai.getElementById('hzlSoan'); o.value = 'Câu sửa'; if (o.oninput) o.oninput();
-    bam(m, '[data-hzlgui]'); bam(m, '[data-hzlgui]'); await cho();
-    bang('gọi', m.goi.filter(function (x) { return x[0] === 'gui'; }), [['gui', { ma: 'M1', dau: 'd1', chu: 'Câu sửa' }]]);
-    bang('đóng', q(m, '.shb').length, 0); dung('hết việc', chu(m.khoi).indexOf('Không có tin nào đang chờ') >= 0); bang('báo', m.toast, ['Đã gửi']);
+  await ca('v1306: đọc tin hỏng, đang tắt, chưa chọn chat, tải lỗi đều nói rõ', async function () {
+    for (var x of [[man([], { tt: { luc: '2026-12-29 15:01', ok: 0, chu: 'Mã hết hạn' } }), 'Mã hết hạn'], [man([], { bat: 0 }), 'Đang tắt'], [man([], { nv: 0 }), 'Chưa chọn chat nhân viên']]) { var m = dungMoi({ cho_man: x[0] }); await m.g.hzlTai(); dung(x[1], chu(m.khoi).indexOf(x[1]) >= 0); }
+    m = dungMoi({ cho_man: new Error('Mất mạng') }); await m.g.hzlTai(); dung('lỗi', chu(m.khoi).indexOf('Mất mạng') >= 0 && q(m, '[data-hzltai]').length === 1);
   });
-  await ca('đóng tấm rồi mở lại: câu đang sửa còn nguyên; gửi lỗi thì tấm không đóng', async function () {
-    var m = dungMoi({ cho_man: man([cuoc(1)]), gui: new Error('Vừa có tin mới') }); await m.g.hzlTai(); m.g.hzlMo(0);
-    var o = m.tai.getElementById('hzlSoan'); o.value = 'Đang gõ dở'; o.oninput(); bam(m, '.x'); m.g.hzlVe(); m.g.hzlMo(0);
-    bang('còn chữ', m.g.hngdZl.ds[0].soan, 'Đang gõ dở'); bam(m, '[data-hzlgui]'); await cho();
-    bang('còn mở', q(m, '.shb').length, 1); bang('báo', m.toast, ['Vừa có tin mới']);
-  });
-  await ca('Đang gửi, Chưa rõ: không có ô gõ, không có nút Gửi', async function () {
-    for (var t of ['Đang gửi', 'Chưa rõ']) { var m = dungMoi({ cho_man: man([cuoc(1, { tt: t })]) }); await m.g.hzlTai(); m.g.hzlMo(0); bang(t, [q(m, '[data-hzlgui]').length, q(m, 'textarea').length], [0, 0]); }
-  });
-  await ca('Không đọc cuộc này nữa gửi đúng cờ; Không trả lời gửi cờ 0', async function () {
-    for (var c of [['[data-hzltat]', 1], ['[data-hzlbo]', 0]]) { var m = dungMoi({ cho_man: man([cuoc(1)]), bo_qua: man([]) }); await m.g.hzlTai(); m.g.hzlMo(0); bam(m, c[0]); await cho(); bang(c[0], m.goi[1], ['bo_qua', { ma: 'M1', dau: 'd1', khong_doc: c[1] }]); }
+  await ca('v1306 Cài đặt, Thêm cuộc không đọc: chọn trong các cuộc đang chờ, một lời gọi, đúng mã, đúng dấu; bỏ chọn thì không gọi', async function () {
+    var m = dungMoi({ cho_man: man([cuoc(1), cuoc(2)]), bo_qua: man([cuoc(1)]) }); await m.g.hzlTai(); m.g.hzlCai();
+    bam(m, '[data-hzlche]'); await cho(); bang('chưa chọn', m.goi.length, 1);
+    m.g.chonK = 'M2'; bam(m, '[data-hzlche]'); await cho(); await cho(); bang('danh sách', m.hoi[1], ['M1', 'M2']); bang('gọi', m.goi.slice(1), [['bo_qua', { ma: 'M2', dau: 'd2', khong_doc: 1 }]]);
+    bang('đóng', q(m, '.shb').length, 0);
   });
   await ca('Cài đặt: Lưu gửi mã một lần rồi tự thử; Tắt không gửi kèm mã; mã cũ không hiện', async function () {
     var m = dungMoi({ cho_man: man([]), luu: man([]), thu: { so: 4, du: 0 } }); await m.g.hzlTai(); m.g.hzlCai();

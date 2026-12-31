@@ -6,12 +6,12 @@ nhân viên nhắn đến thôi, hoặc sau khi deploy, hoặc bàn bạc khi l�
 
 KHOÁ
 1. Tài khoản có vai VAI_SOAN đưa tin vào. Gửi tới khung chat chủ đã chọn làm Chat nhân viên, chữ không chạm tiền, lương, nhân sự, duyệt thì
-   máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi cho tới khi chủ bấm.
+   máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi. Từ v1306 màn Hôm nay không còn chỗ duyệt (anh Việt 31/12/2026).
 2. Vai đó chỉ đọc được câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên, chỉ các tin chưa được đáp.
    Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
 3. Chỉ chủ số Zalo chọn Chat nhân viên và duyệt. Duyệt đúng chữ, đúng khung chat, đúng giờ đang thấy trên màn.
 4. Mỗi đoạn ghi Đang gửi và lưu TRƯỚC khi gọi Pancake; mất phản hồi thì dừng ở Chưa rõ, không gửi lại.
-5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng trong Máy đã gửi để chủ xem lại."""
+5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng nhật ký đã mã hoá."""
 
 import json
 import time
@@ -366,19 +366,3 @@ def _gui_mot(c, ma):
 		Z.ghi_nhat_ky(c, nd.get("ten"), chua)
 	frappe.db.commit()
 	return 1
-
-
-def bao(c):
-	"""Chuông cho chủ: có tin chờ duyệt, hay tin hẹn chưa gửi được. Không ghi nội dung, không ghi người nhận."""
-	from vagabond import thong_bao
-
-	if not T.trong_gio(now_datetime()):
-		return 0
-	cac = frappe.get_all(DT, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)], "da_bao": 0}, pluck="name", limit_page_length=0)
-	if not cac:
-		return 0
-	for x in cac:
-		_luu(x, {"da_bao": 1})
-	frappe.db.commit()
-	thong_bao.gui(c.chu, "Tin Zalo soạn sẵn", "%d tin cần xem. Mở để duyệt." % len(cac), "/hom-nay-giam-doc", tag="zalo-giam-doc-hen")
-	return len(cac)

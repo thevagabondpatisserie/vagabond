@@ -187,11 +187,9 @@ def _():
 		("Người Giả", "quyet", T.CHO_DUYET, "Xin duyệt mua máy", "Để anh xem rồi trả lời em nhé", [BI_MAT]))
 	tho = json.dumps(kho.dong, ensure_ascii=False, default=str)
 	la("bảng không có chữ trần", [c in tho for c in (BI_MAT, "Người Giả", "Xin duyệt", "pzl_u_")], [False] * 4)
-	la("chuông tới đúng chủ, tên người lên đầu", [(a[0], a[1]) for a, k in kho.chuong], [(CHU, "Người Giả")])
-	dung("chuông không có nội dung", BI_MAT not in str(kho.chuong) and "máy" not in str(kho.chuong))
 	with _gia(kho):
 		Z.quet()
-	la("lượt sau không báo lại, không gọi AI lại", (len(kho.chuong), kho.viec.count("ai")), (1, 2))
+	la("không rung điện thoại gọi vào duyệt (v1306), lượt sau không gọi AI lại", (kho.chuong, kho.viec.count("ai")), ([], 2))
 	dung("mọi đường gửi đều đi qua _dang()", _chi_gui_goi_post())
 
 
@@ -473,10 +471,9 @@ def _():
 	kho.nay = NAY.replace(hour=23)
 	with _gia(kho):
 		Z.quet()
-		la("đêm không rung", kho.chuong, [])
 		kho.nay = NAY.replace(hour=7) + dt.timedelta(days=1)
 		Z.quet()
-	la("sáng rung một lần", len(kho.chuong), 1)
+	la("đêm, sáng đều không rung (v1306)", kho.chuong, [])
 
 
 @ca("v1192 hai bảng không cấp quyền cho vai nào, không ghi vào bảng của Madeleine, không ai tự gọi AI ngoài sổ chi phí")

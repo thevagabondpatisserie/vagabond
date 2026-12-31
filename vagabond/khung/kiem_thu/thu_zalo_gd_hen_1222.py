@@ -175,7 +175,7 @@ def _():
 			x = Z.cho_man()["hen"][0]
 		la("dừng ngay đoạn hỏng", ([g[1] for g in kho.gui], x["tt"], x["chu"]), (["một", "hai"], tt, "hai\n\nba"))
 		dung("nói rõ đã gửi mấy đoạn", "Đã gửi 1 trên 3 đoạn" in x["loi"])
-		la("chuông: báo chủ, không có nội dung", (len(kho.chuong) >= 1, kho.chuong[-1][0][0], "hai" in str(kho.chuong), "Người Giả" in str(kho.chuong)), (True, CHU, False, False))
+		la("không rung điện thoại gọi vào duyệt (v1306)", kho.chuong, [])
 		if tt == T.CHUA_RO:
 			la("Chưa rõ thì không duyệt lại được", _thu(_duyet, kho, ma)[0], "loi")
 	kho = KhoHen()

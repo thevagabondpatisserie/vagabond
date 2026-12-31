@@ -8,7 +8,8 @@ KHOÁ RIÊNG TƯ (trong Zalo này có tin gia đình)
 1. Chỉ chủ số Zalo, tức tài khoản có vai Giám đốc đã khai mã, thấy phần này. Người khác hỏi thì hệ thống trả về rỗng.
 2. Hai bảng không cấp quyền cho vai nào. Nội dung, tên người nhắn, mã cuộc chat lưu dạng MÃ HOÁ kèm tên chủ (chat_rieng.dong).
 3. Cuộc chat đã xong hay đã tắt đọc thì xoá nội dung ngay, chỉ giữ dấu băm.
-4. Nhật ký lỗi chỉ ghi loại lỗi. Chuông điện thoại chỉ ghi tên người nhắn, không ghi nội dung.
+4. Nhật ký lỗi chỉ ghi loại lỗi. Từ v1306 không còn chuông điện thoại và không còn danh sách chờ duyệt trên màn Hôm nay (anh Việt
+   31/12/2026: "anh không vào duyệt đâu"): cuộc máy không tự trả lời được nằm lại cho người soạn, chủ trả lời thẳng trên Zalo.
 5. Tin đi bằng hai đường. Chủ bấm Gửi. Hoặc máy TỰ GỬI (v1222, anh Việt 30/12/2026: "anh chỉ cần em tự gửi tin đi trao đổi mỗi khi có
    nhân viên nhắn đến"), khi đủ cả: khung chat nằm trong danh sách Chat nhân viên chủ đã chọn, chữ không chạm tiền, lương, nhân sự, duyệt
    (T.nhay_cam), trong giờ, chưa quá T.TRAN_TU_GUI tin một ngày. Thiếu một điều thì nằm lại chờ chủ. Danh sách trống là không tự gửi gì.
@@ -182,7 +183,7 @@ def _mot_luot():
 	n = 0
 	from vagabond import zalo_gd_hen as H
 
-	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("tự trả lời nhân viên", lambda: _tu_gui(c)), ("báo điện thoại", lambda: _bao(c)), ("báo tin hẹn", lambda: H.bao(c))):
+	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("tự trả lời nhân viên", lambda: _tu_gui(c))):
 		try:
 			so = ham()
 			n += so if viec == "đọc tin" else 0
@@ -409,24 +410,6 @@ def _tu_gui(c):
 			frappe.db.commit()
 			n += 1
 	return n
-
-
-def _bao(c):
-	"""Chuông riêng cho cuộc phải quyết, trong giờ. Tin đêm để tới sáng."""
-	from vagabond import thong_bao
-
-	if not T.trong_gio(now_datetime()):
-		return 0
-	ds = frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_DUYET, "muc": T.QUYET, "da_bao": 0}, fields=["name", "kin"], limit_page_length=0)
-	if not ds:
-		return 0
-	for x in ds:
-		_luu(x.name, {"da_bao": 1})
-	frappe.db.commit()
-	ten = str(_mo(ds[0].kin, c.chu).get("ten") or "Zalo")[:60]
-	thong_bao.gui(c.chu, ten if len(ds) == 1 else "%s và %d cuộc nữa" % (ten[:30], len(ds) - 1), "Tin Zalo cần giám đốc quyết. Mở để xem câu trả lời đã soạn.",
-		"/hom-nay-giam-doc", tag="zalo-giam-doc")
-	return len(ds)
 
 
 # ---------------------------------------------------------------- màn Hôm nay của giám đốc
