@@ -59,9 +59,9 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 **Các bước**
 1. Chọn điểm bán, chọn nguồn đơn: Tại chỗ, Mang về hoặc tên app.
 2. Tại chỗ thì chọn số bàn, hoặc bấm [[Mang đi]].
-3. Bấm [[Thêm món]], tìm theo tên, mã hoặc quét mã vạch.
+3. Máy tính, iPad để ngang: chạm ô món bên trái. Món có hai loại thì bấm [[Đá]] hoặc [[Nóng]]. Điện thoại, iPad để dọc: bấm [[Thêm món]]. Tìm theo tên, mã hoặc quét mã vạch.
 4. Món nước bấm [[Chọn đá / đường]]; ghi chú riêng từng món bấm [[Ghi chú món]] (in lên phiếu làm món và tem).
-5. Chọn phương thức. Tiền mặt gõ ô KHÁCH ĐƯA để máy tính tiền thối. Công nợ bấm [[Chọn khách công nợ]].
+5. Chọn phương thức; trên máy tính bấm [[Cách khác]] để thấy đủ. Tiền mặt gõ ô KHÁCH ĐƯA để máy tính tiền thối. Công nợ bấm [[Chọn khách công nợ]].
 6. Gõ khách, số điện thoại, ghi chú bill nếu cần.
 7. Bấm [[Thu tiền]], đọc lại hộp xác nhận rồi bấm [[Thu tiền, lưu hoá đơn]]. Đơn app thì nút là [[Lưu hoá đơn]].
 
@@ -75,6 +75,7 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 
 **Lưu ý**
 - Máy cảnh báo có bill cùng số tiền vừa lưu chưa đầy 2 phút: kiểm danh sách, dễ là bấm trùng.
+- Trên máy tính, phí giao và giảm giá nằm ở [[Giảm giá, phí giao]]; số điện thoại, ghi chú, hoá đơn công ty ở [[Khách, ghi chú, hoá đơn]].
 - Phí giao gõ SỐ TIỀN ở ô phí giao thu của khách.
 - Bill đã thu nằm yên 4 tiếng là máy tự ghi sổ và xuất hoá đơn điện tử, không chờ cuối ngày.
 - Mức giảm giá tay và cho khách nào nợ: việc này do giám đốc quyết.
@@ -2812,7 +2813,7 @@ Từ khoá: gọi món tại bàn, QR bàn, order tại bàn, chuông gọi nhâ
 
 Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền kèm tin Zalo nhóm Bán hàng. Từ v655 đang ở màn khác (Hoá đơn hôm nay, mở một bill) vẫn thấy dải báo nổi trên cùng màn và nghe chuông, tên tab ghi "(N) Đơn mới".
 
-Trang khách gọi món có hai nút lớn Bánh và Đồ uống; chọn Bánh thì chia tiếp Bánh lạnh, Bánh nướng, Bánh khô theo nhóm món trong danh mục.
+Trang khách gọi món dạng thẻ ảnh hai cột, đầu trang có hàng nhóm món chạy theo khi cuộn. Món có đá và nóng chung một thẻ, khách chọn trong bảng món. Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy; có từ ba món bán được, có ảnh mới hiện. Nút gọi nhân viên nằm ở đầu trang.
 
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.

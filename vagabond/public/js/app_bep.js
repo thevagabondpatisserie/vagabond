@@ -33908,7 +33908,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1282';
+var APPVER = '1284';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -35729,6 +35729,7 @@ function posNoiTimKhach() {
   function neo(el) {
     var r = o.getBoundingClientRect();
     var duoi = window.innerHeight - r.bottom;
+    el.style.boxSizing = 'border-box';
     el.style.position = 'fixed';
     el.style.left = r.left + 'px';
     el.style.width = r.width + 'px';

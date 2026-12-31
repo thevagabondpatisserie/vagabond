@@ -108,7 +108,7 @@ html.o2o body .gb-sheet .gb-dau-bang::after{left:0;right:0;background:var(--line
 html.o2o body .gb-sheet .gb-dau-chu small{letter-spacing:0;text-transform:none;margin-bottom:2px}
 html.o2o body .gb-sheet .gb-dau-chu h2{font-size:28px;line-height:1.12;letter-spacing:0;text-transform:none;color:var(--paper)}
 html.o2o body .gb-sheet .gb-x{border:1px solid var(--line);background:var(--bg-2);color:var(--paper);box-shadow:none}
-html.o2o .gb-anh{width:min(100%,44vh);margin-top:8px;border:0;border-radius:20px}
+html.o2o .gb-anh{width:min(100%,40vh);margin-top:8px;border:0;border-radius:20px}
 html.o2o body :is(.gb-nhom-dau h3,.gb-sec h3,.gy-tieu){font:400 16px/1.4 var(--qualy);letter-spacing:0;text-transform:none;color:var(--paper)}
 html.o2o body .gb-sec .n{color:var(--fog)}
 html.o2o .gb-gia{color:var(--cyan)}
@@ -161,6 +161,6 @@ html.o2o body :is(.seg button,button.pick).on{background:#E6F9FC;border-color:#0
 html.o2o .toast{background:#1A1A1A;color:#fff;border-color:#1A1A1A;box-shadow:0 8px 24px rgba(26,26,26,.28)}
 html.o2o .toast::before{background-color:var(--o2o-xanh)}
 
-@media(min-width:680px){.oo-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}.oo-bang .oo-the{flex-basis:230px}}
+@media(min-width:680px){.oo-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}.oo-bang .oo-the{flex-basis:230px}.oo-bang .oo-the:only-child{flex:0 0 min(100%,440px)}}
 @media(max-width:359px){.oo-chuong span{display:none}.oo-chuong{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){.oo-anh img{transition:none}}

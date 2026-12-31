@@ -51,7 +51,9 @@ function quay() {
     await c.route('**/web_moi/banh?*', async r => { const x = await r.fetch(); r.fulfill({response: x, body: (await x.text()).replace(/\{%[\s\S]*?%\}|\{\{[\s\S]*?\}\}/g, '')}); });
     const Q = quay();
     await c.route('**/api/method/vagabond.kiem_kho.con_tren_quay_web*', J(Q));
-    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: 1, gio: '', gioi_thieu: 0}));
+    let mo = 1;
+    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', r => J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: mo, gio: '7:00 - 22:00', gioi_thieu: 0})(r));
+    await c.route('**/api/method/vagabond.goi_y_mua.cap_quay*', J({bat: 1, toi_da: 4, nguong: 3, thanh_mien_phi: 0, cap: Q.quay[0].do_uong.slice(4, 8).map((m, i) => ({mon_goc: Q.quay[0].mon[1].ma, mon_goi_y: m.ma, ly_do_vn: 'Hợp dùng cùng', uu_tien: i})), ly_do_nhom: {'Bánh trên tủ': ['Ngon khi dùng cùng nước', ''], 'Đồ uống': ['Hợp dùng cùng bánh', '']}}));
     await c.route('**/api/method/vagabond.goi_mon_ban.goi', J({ok: 1, ma: 'GMB-THU-1', token: 'x'}));
     const p = await c.newPage(); const loi = []; p.on('pageerror', e => { loi.push(e.message); console.log('LỖI TRANG', e.message.slice(0, 400)); }); p.on('console', m => { if (/error|warn/.test(m.type()) && !/ERR_FAILED|404/.test(m.text())) console.log(m.text().slice(0, 300)); }); p.setDefaultTimeout(6000);
     const chup = async t => { await p.waitForTimeout(450); await p.screenshot({path: path.join(RA, t + '-' + W + '.png')}); };
@@ -81,6 +83,8 @@ function quay() {
     await p.click('#gbXemDon'); await chup('7-don-ban'); await do_('don ban'); await p.click('#gbDonTra'); await chup('10-thanh-toan'); await do_('thanh toan'); await p.click('#gbTra .gb-x'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('.gb-sheet.open .gb-x')?.click()); await p.waitForTimeout(300);
     await p.click('#gbChuongNut'); await chup('8-goi-nhan-vien'); await do_('goi nhan vien'); await p.click('#gbChuong .gb-x');
     await p.fill('#gbTimO', 'tra'); await chup('9-tim'); await do_('tim');
+    mo = 0; const p2 = await c.newPage(); await p2.goto(url + '/web_moi/banh?diem=TCV&ban=A5&k=0123456789abcdef#/in-store'); await p2.waitForSelector('#gbNgoaiGio'); await p2.waitForTimeout(900);
+    await p2.screenshot({path: path.join(RA, '11-ngoai-gio-' + W + '.png')});
     if (loi.length) console.log('LỖI JS', loi);
   } finally { if (br) await br.close(); sv.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });
