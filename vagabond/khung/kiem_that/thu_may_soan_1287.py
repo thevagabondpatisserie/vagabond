@@ -32,7 +32,7 @@ def _dau(ten=None):
 	return sorted((r.name, str(r.modified)) for r in frappe.get_all(bt.DT_MAY, fields=["name", "modified"], limit_page_length=0) if r.name not in (ten or ()))
 
 
-def _hang(sl=3):
+def _hang(sl=3, hai_dong=0):
 	"""Đơn mua một máy, một khuôn, một đồ rẻ đã xác nhận."""
 	w = _the_gioi()
 	_nam_tai_chinh()
@@ -43,6 +43,8 @@ def _hang(sl=3):
 	d = {"ncc": w.ncc, "ngay_can": today(), "thue": tm.KCT, "gom": 0, "tep": [], "so": "", "mon": [
 		{"viet": "Cân Hãng Giả GG-30X", "ma": w.can, "dvt": w.dvt, "sl": sl, "gia": GIA, "bh": 12},
 		{"viet": "Khuôn", "ma": khuon, "dvt": w.dvt, "sl": 2, "gia": 900000}, {"viet": "Cân tay", "ma": re, "dvt": w.dvt, "sl": 2, "gia": 90000}]}
+	if hai_dong:
+		d["mon"] = [d["mon"][0], {"viet": "Cân Hãng Giả GG-60X", "ma": w.can, "dvt": w.dvt, "sl": 1, "gia": GIA + 700000, "bh": 24}]
 	b, loi = bg.kiem_nhap(d)
 	la("bản nhập hợp lệ", loi, "")
 	po = bg._dung_don(b)
@@ -162,6 +164,34 @@ def _tra_huy():
 		[(str(m.ngay_mua), getdate(m.bao_hanh_toi)) for m in _may(moi.name)],
 		[(str(moi.posting_date), getdate("2030-01-01") if not i else getdate(add_months(getdate(moi.posting_date), 12))) for i in range(3)])
 	la("phiếu cũ chạy lại không đụng dòng đã chuyển", (tbm.dong_bo(pr.name)["ngung"], len(_may(pr.name))), ([], 0))
+
+
+@ca("v1294 thật: phiếu có hai dòng cùng mã, lập lại đảo thứ tự dòng thì từng chiếc vẫn giữ đúng seri, giá, bảo hành của dòng đơn mua mình")
+def _dao_dong():
+	w = _hang(1, 1)
+	pr = _nhap(w)
+	tbm.dong_bo(pr.name)
+	doc = lambda p: sorted((m.so_seri, flt(m.gia_tri), str(m.bao_hanh_toi), cint(m.ngung)) for m in _may(p))  # noqa: E731
+	for m in _may(pr.name):
+		tbm._ghi(m.name, so_seri="SR-GIA-%d" % flt(m.gia_tri))
+	truoc = doc(pr.name)
+	la("hai chiếc hai giá", [(x[0], x[1]) for x in truoc], [("SR-GIA-%d" % g, flt(g)) for g in (GIA, GIA + 700000)])
+	pr.reload()
+	pr.flags.ignore_permissions = True
+	pr.cancel()
+	tbm.dong_bo(pr.name)
+	moi = frappe.copy_doc(pr)
+	moi.items = moi.items[::-1]
+	for i, d in enumerate(moi.items, 1):
+		d.idx = i
+	moi.amended_from = pr.name
+	moi.docstatus = 0
+	moi.flags.ignore_permissions = True
+	_luu(moi)
+	moi.submit()
+	la("dòng đã đảo", [flt(d.rate) for d in moi.items], [flt(GIA + 700000), flt(GIA)])
+	la("không thêm dòng", tbm.dong_bo(moi.name)["them"], [])
+	la("từng chiếc giữ đúng nguồn", doc(moi.name), truoc)
 
 
 @ca("v1294 thật: Kho chụp tem, chọn chỗ đặt thì hết chờ mà mã, đơn mua còn nguyên; máy từ phiếu nhập không đổi mã được; máy khai tay nối mã thì thấy lần mua gần nhất")

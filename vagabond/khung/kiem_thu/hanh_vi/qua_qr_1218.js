@@ -95,7 +95,7 @@ var BANH = ['BANH', 1, 100000], KHAN = ['KHAN', 1, 60000];
   await ca('quầy: khách đang mua đúng món được tặng thì được thêm một phần, không mất phần nào khi gỡ khách', async function () {
     var g = quay({}); g.posDon.mon.push({ item_code: 'KHAN', ten: 'Khăn Giả', qty: 1, rate: 60000 });
     await g.posTinhKm();
-    bang('hai phần', g.gio(), [BANH, ['KHAN', 2, 60000]]);
+    bang('hai phần, quà là dòng riêng', g.gio(), [BANH, KHAN, KHAN]);
     g.posDon.khach_ma = ''; await g.posTinhKm();
     bang('gỡ khách: còn đúng món khách mua', [g.gio(), g.posDon.maVc], [[BANH, KHAN], '']);
   });

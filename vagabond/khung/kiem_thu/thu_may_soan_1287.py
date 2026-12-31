@@ -68,6 +68,15 @@ def _chiec():
 
 @ca("v1294 trả hàng, huỷ phiếu: ngưng đúng số chiếc, chiếc chưa có tem trước; không đoán chiếc đã có tem; người tự ngưng thì hệ thống không bật lại")
 def _ke_hoach():
+	d = lambda ten, don, ma="CAN": {"name": ten, "item_code": ma, "purchase_order_item": don}  # noqa: E731
+	g = lambda moi, cu: [tbm.dong_nguon(r, moi, cu) for r in moi]  # noqa: E731
+	la("đảo thứ tự: theo dòng đơn mua", g([d("m1", "B"), d("m2", "A")], [d("c1", "A"), d("c2", "B")]), ["c2", "c1"])
+	la("mỗi mã một dòng, đơn mua đã đổi hoặc không có", g([d("m1", "Z"), d("m2", "", "TU")], [d("c1", "A"), d("c2", "", "TU")]), ["c1", "c2"])
+	la("không phân biệt được thì không đoán", [g([d("m1", x), d("m2", x)], [d("c1", x), d("c2", x)]) for x in ("A", "")], [["", ""], ["", ""]])
+	la("tách một dòng thành hai", g([d("m1", "A"), d("m2", "A")], [d("c1", "A")]), ["", ""])
+	c = lambda ten, moi: {"name": ten, "moi": moi}  # noqa: E731
+	la("bớt số lượng: chiếc có tem đi trước; có tem nhiều hơn thì chuyển hết và hỏi", [tbm.nhan_chiec([c("1", 1), c("2", 0), c("3", 0)], n) for n in (3, 2, 1)],
+		[(["2", "3", "1"], 0), (["2", "3"], 0), (["2", "3"], 1)])
 	la("phiếu cũ không tự sinh dòng, phiếu mới thêm đúng phần thiếu", [tbm.can_them(a, 3, n) for a, n in ((0, "2026-12-30"), (0, "2026-12-31"), (2, "2027-01-02"), (3, "2027-01-02"))],
 		[[], [1, 2, 3], [3], []])
 	m = lambda t, ngung=0, theo="", moi=1: {"name": t, "ngung": ngung, "ngung_theo": theo, "moi": moi}  # noqa: E731
