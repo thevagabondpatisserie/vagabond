@@ -62,3 +62,22 @@ Không tải video người khác. Không thêm bước duyệt kịch bản. Kh
 - https://milanote.com/templates/video-creative-brief-template
 - https://www.epidemicsound.com/blog/brands-using-music-on-social-media/
 - https://developers.facebook.com/docs/instagram-platform/oembed
+
+## Bổ sung 31/12/2026: nộp và duyệt video ngay trong brief
+
+**Giám đốc hỏi:** người quay nộp thẳng video tối đa khoảng 50 MB để duyệt trong app được không, xoá nhanh cho nhẹ; hay tải lên OneDrive rồi xem từ app.
+
+**Điều đã kiểm:**
+- Frappe v16 nhận tệp theo khúc (`frappe/handler.py`, `chunk_index`), mặc định cả tệp tối đa 25 MB (`get_max_file_size`). App nay chưa nhận video ở màn brief.
+- Tệp riêng tư được máy chủ web phát thẳng qua `X-Accel-Redirect`, có `Accept-Ranges`, nên xem video không nạp cả tệp qua Python.
+- Tệp nằm ở ổ đĩa, trần riêng với cơ sở dữ liệu. Sao lưu hằng ngày của Frappe Cloud có gồm tệp riêng tư.
+- Kết nối OneDrive hiện có là tài khoản cá nhân, muốn máy chủ đọc phải giữ đăng nhập uỷ quyền của một người. Microsoft báo bắt đầu bỏ link tải ký sẵn của SharePoint, OneDrive từ 01/04/2027 (chưa rõ có áp cho tài khoản cá nhân).
+
+**Đề xuất:** tải thẳng vào app theo từng khúc, không qua OneDrive.
+1. Chỉ brief loại Video, MP4 hoặc MOV, tối đa 50 MB một video, 3 video một lần nộp. Khúc 5 MB, rớt mạng thì gửi lại đúng khúc đó. Nặng hơn thì xuất lại 1080p hoặc dán link như cũ.
+2. Máy chủ ghi nối khúc vào tệp tạm theo người và mã lượt, kiểm đúng vị trí, kiểm ruột tệp, đủ byte mới tạo File riêng tư. Quyền xem theo brief.
+3. Xem ngay trong brief bằng trình phát của máy. Nút Góp ý ở giây đang dừng ghi sẵn phút giây; bấm góp ý thì video nhảy tới đúng chỗ.
+4. Việc nền mỗi đêm xoá: video của bản cũ khi đã có bản mới; video của brief đã duyệt hoặc đã huỷ quá 7 ngày; video tải lên mà quá 1 ngày không nộp; khúc tạm bỏ dở. Bản đang chờ duyệt không bao giờ tự xoá. Dòng bản nộp và góp ý giữ nguyên, ghi video đã xoá.
+5. Người quay tự giữ bản gốc; màn nộp nói rõ số ngày.
+
+**Xin Codex phản biện:** luật xoá ở mục 4 có làm mất video còn cần không; ghi nối khúc còn đường tranh chấp hay lộ tệp nào; có cách nào nhẹ hơn mà không cần thêm dịch vụ ngoài.
