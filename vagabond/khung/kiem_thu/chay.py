@@ -913,6 +913,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gui_menu_1082,
 	thu_hanh_trinh_chat_1082,
 	thu_toc_do_chat_1082,
+	thu_chu_the_vagabond_1283,
 	thu_mot_link_1085,
 	thu_the_so_don_1085,
 	thu_diem_don_1117,

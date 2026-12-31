@@ -33538,7 +33538,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1284';
+var APPVER = '1288';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -81602,7 +81602,7 @@ function dbSheetXacNhan(r) {
   var coMail = !!String(r.email || '').trim();
   var ov = dbMoSheet(dbDauSheet(r, 'Xác nhận đặt bàn', true) +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Lời nhắn gửi khách (không bắt buộc)</div>' +
-    '<textarea class="nt" id="dbLoiNhan" rows="3" maxlength="500" placeholder="Ví dụ: Tiệm đã ghi chú bánh sinh nhật, sẽ chuẩn bị nến cho anh chị."></textarea>' +
+    '<textarea class="nt" id="dbLoiNhan" rows="3" maxlength="500" placeholder="Ví dụ: The Vagabond đã ghi chú bánh sinh nhật, sẽ chuẩn bị nến cho Quý khách."></textarea>' +
     '<div style="display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px">' + dbCongTac('dbGuiMail', coMail, !coMail) +
     '<span>' + dbCauEmail(r, 'xac_nhan') + '</span></div>' +
     '<div style="font-size:13px;color:#475467;line-height:1.55;margin-bottom:12px">Máy cũng nhắn nhóm Zalo Bán hàng: bàn đã xác nhận, ngày giờ, tên, số điện thoại, số khách, người xác nhận.</div>' +
@@ -84506,7 +84506,7 @@ function mzVe() {
       (m.anh ? '<button type="button" class="btn gh" data-mzboanh="1" style="margin:0;flex:1;min-height:44px;font-size:14px">Bỏ hình, dùng logo</button>' : '') + '</div>' : '') +
     mzNhan('TIÊU ĐỀ', mzDem('tieu_de', 65)) + o1('tieu_de', 'Ví dụ: Bánh của bạn đã sẵn sàng') + chen('tieu_de') +
     m.doan.map(function (x, i) {
-      return mzNhan('ĐOẠN ' + (i + 1), mzDem('doan.' + i, 400)) + '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + o2('doan.' + i, 'Ví dụ: Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại tiệm.') + '</div>' + (m.doan.length > 1 ? bo('data-mzbodoan="' + i + '"', 'Bỏ đoạn này') : '') + '</div>' + chen('doan.' + i);
+      return mzNhan('ĐOẠN ' + (i + 1), mzDem('doan.' + i, 400)) + '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + o2('doan.' + i, 'Ví dụ: Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại The Vagabond.') + '</div>' + (m.doan.length > 1 ? bo('data-mzbodoan="' + i + '"', 'Bỏ đoạn này') : '') + '</div>' + chen('doan.' + i);
     }).join('') + (m.doan.length < 3 ? them('data-mzthemdoan="1"', '+ Thêm đoạn') : '') +
     mzNhan('BẢNG THÔNG TIN (KHÔNG BẮT BUỘC)') + (m.bang.length ? '' : mzGhi('Bảng hai cột như Mã đơn, Tổng tiền. Có thì từ 2 tới 8 dòng.')) +
     m.bang.map(function (b, i) {
@@ -89610,7 +89610,7 @@ function sddFormSua(r, kq, d) {
   function veHd() {
     var vat = !!Number(gt('vat'));
     return sddONhap('loi_chuc', 'Lời chúc viết lên bánh', gt('loi_chuc'), 1) +
-      sddONhap('ghi_chu', 'Ghi chú cho tiệm', gt('ghi_chu'), 1) +
+      sddONhap('ghi_chu', 'Ghi chú cho The Vagabond', gt('ghi_chu'), 1) +
       '<button type="button" data-sddvat="1" style="display:flex;flex-direction:row;width:100%;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 0;min-height:52px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer">' +
       '<span><b style="font-size:14.5px">Xuất hoá đơn VAT</b><span style="display:block;font-size:13px;color:#475467">' + (vat ? 'Có, điền thông tin công ty bên dưới' : 'Không xuất') + '</span></span>' +
       '<span style="flex:none;width:52px;height:30px;border-radius:999px;position:relative;background:' + (vat ? '#0b2a33' : '#d0d5dd') + '"><span style="position:absolute;top:3px;' + (vat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></span></button>' +
@@ -120498,8 +120498,8 @@ async function htkBanhCoSan() {
 
 function htkCauKemMon(el, n) {
   var x = ((el.hkM || {}).xung || 'anh/chị');
-  return 'Dạ tiệm gửi ' + x + ' ' + n + ' món ạ. ' + x.charAt(0).toUpperCase() + x.slice(1) + ' bấm "' + HTK_NUT_WEB + '" để đặt online, hoặc "' +
-    HTK_NUT_DAT + '" để tiệm lên đơn giúp ' + x + ' nha.';
+  return 'Dạ The Vagabond gửi ' + x + ' ' + n + ' món ạ. ' + x.charAt(0).toUpperCase() + x.slice(1) + ' bấm "' + HTK_NUT_WEB + '" để đặt online, hoặc "' +
+    HTK_NUT_DAT + '" để The Vagabond lên đơn cho ' + x + '.';
 }
 
 /* THUẦN (BL-04, kiểm thử Sales 11/12): Chọn lại đổi số món thì câu máy soạn theo số mới; câu Sales đã sửa giữ nguyên. */

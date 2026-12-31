@@ -296,7 +296,7 @@ def ten_cac_mon(ds_ten):
 CAU_MON_MOI_MAU = (
 	"Dạ em chào %s ạ.\n"
 	"%s, em gửi %s xem ảnh trước ạ.\n"
-	"%s thích thì nhắn em giữ bánh, tiệm giao tận nơi cho %s nhé."
+	"%s thích thì nhắn em giữ bánh, The Vagabond giao tận nơi cho %s nhé."
 )
 
 
@@ -1195,7 +1195,7 @@ MAU_NAP_SAN = (
 		"noi_dung": (
 			"The Vagabond kính chúc {xung_ho} {ten_khach} và gia đình một mùa "
 			"trăng đoàn viên thật an lành, và gởi lời tri ân {xung_ho} đã luôn "
-			"ủng hộ tiệm bánh.\n\n"
+			"ủng hộ The Vagabond.\n\n"
 			"Từ đội ngũ của The Vagabond."
 		),
 	},

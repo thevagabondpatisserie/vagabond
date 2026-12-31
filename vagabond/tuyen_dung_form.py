@@ -97,7 +97,7 @@ CAU_HOI_MAC_DINH = [
 	_cau("luong", "Tổng thu nhập mà bạn cảm thấy xứng đáng với năng lực?", "so_tien", True, 3,
 		"Cứ ghi đúng mong muốn của bạn."),
 	_cau("biet_tin", "Tin tuyển dụng này bay đến với bạn bằng cách nào?", "chon_mot", True, 3, "",
-		["Mạng xã hội", "Đã biết tiệm từ trước", "Trang web tuyển dụng", "Bạn bè giới thiệu"], ai=False),
+		["Mạng xã hội", "Đã biết The Vagabond từ trước", "Trang web tuyển dụng", "Bạn bè giới thiệu"], ai=False),
 	_cau("nguoi_gioi_thieu", "Tri ân người giới thiệu", "chu", False, 3,
 		"Nếu có nhân sự của The Vagabond giới thiệu bạn ứng tuyển, hãy cho chúng tôi biết.", ai=False),
 	_cau("nhan_them", "Hãy nói thêm ở đây!", "doan", False, 3,
