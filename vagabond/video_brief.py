@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1284 Video của brief quay: nộp thẳng vào app, xem và góp ý theo giây, tự xoá (anh Việt 31/12/2026).
+"""v1288 Video của brief quay: nộp thẳng vào app, xem và góp ý theo giây, tự xoá (anh Việt 31/12/2026).
 
 Anh Việt: "Nếu mà Vũ xuất luôn video rồi gửi lên đây cho anh duyệt thì có được hay không? ... chắc phải tầm 50 MB là tối đa.
 Và cài đặt cho xóa nhanh để đỡ đầy bộ nhớ của phần mềm."

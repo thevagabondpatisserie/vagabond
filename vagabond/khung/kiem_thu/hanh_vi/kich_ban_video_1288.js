@@ -1,5 +1,5 @@
-/* v1284: kịch bản quay trong brief Video chạy THẬT trên nguyên app_bep.js, máy chủ giả ghi lại lời gọi.
- * Dữ liệu giả. In JSON; ca Python thu_kich_ban_video_1284.py chốt.
+/* v1288: kịch bản quay trong brief Video chạy THẬT trên nguyên app_bep.js, máy chủ giả ghi lại lời gọi.
+ * Dữ liệu giả. In JSON; ca Python thu_kich_ban_video_1288.py chốt.
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');

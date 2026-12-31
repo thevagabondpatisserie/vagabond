@@ -2744,7 +2744,7 @@ async function brfNopBan() {
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
 }
 
-/* ================= v1284 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
+/* ================= v1288 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
 
    Phần của form Brief mới khi chọn Video, và phiếu quay trong màn xem brief: không có màn riêng.
    Form giữ BRF.f.kich_ban (kbvForm); máy chủ chuẩn lại ở kich_ban_video.chuan. Người quay tích cảnh,

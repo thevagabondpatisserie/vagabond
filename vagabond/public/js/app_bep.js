@@ -4623,9 +4623,9 @@ function roiPhieuDo(dich) {
    hai thẻ rồi bấm lùi là về phân hệ, không phải lùi qua từng lần bấm. */
 var VGB_THAY_NAC = false;
 /* v940: THUẦN. Mã phiếu trong link tin Zalo `<đường màn>?mo=<mã>`; null nếu link không phải của màn đó
-   hoặc mã lạ. Mỗi màn đọc một lần lúc nạp trang (TTNB_MO, HT_MO), mở thẳng phiếu rồi bỏ. */
+   hoặc mã lạ. Đường có /bep ở đầu (link chuông điện thoại) là cùng màn. Mỗi màn đọc một lần lúc nạp trang (TTNB_MO, HT_MO), mở thẳng phiếu rồi bỏ. */
 function vgbMoTuDiaChi(tim, duong, duongMan) {
-  if (String(duong || '').replace(/\/+$/, '') !== duongMan) return null;
+  if (vgbBoBep(duong).replace(/\/+$/, '') !== duongMan) return null;
   var q;
   try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
   var mo = String(q.get('mo') || '').trim();
@@ -33538,7 +33538,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1284';
+var APPVER = '1288';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -103324,7 +103324,7 @@ async function brfNopBan() {
   if (r) { BRF.nop = { ma: d.name, tep: [], link: '' }; BRF.xem = null; brfVe(r); }
 }
 
-/* ================= v1284 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
+/* ================= v1288 Kịch bản quay trong brief Video (anh Việt 30/12/2026) =================
 
    Phần của form Brief mới khi chọn Video, và phiếu quay trong màn xem brief: không có màn riêng.
    Form giữ BRF.f.kich_ban (kbvForm); máy chủ chuẩn lại ở kich_ban_video.chuan. Người quay tích cảnh,

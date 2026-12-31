@@ -1,4 +1,4 @@
-"""v1284 Brief quay video: ca tích hợp THẬT trên ERPNext.
+"""v1288 Brief quay video: ca tích hợp THẬT trên ERPNext.
 
 Hỏi điều bản giả không trả lời được: hai ô mới có lưu và đọc lại đúng không, người quay không vai có ghi được
 góc quay của brief mình (và chỉ của mình) không, người giao lưu từ form mở trước đó có làm mất dấu đã quay không,
@@ -29,7 +29,7 @@ def _video(w, khoa, **x):
 	return d
 
 
-@ca("v1284 brief quay video: giao đủ kịch bản, người quay ghi góc và tích cảnh, người giao lưu form cũ không làm mất, duyệt như cũ")
+@ca("v1288 brief quay video: giao đủ kịch bản, người quay ghi góc và tích cảnh, người giao lưu form cũ không làm mất, duyệt như cũ")
 def _video_ca():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])
@@ -83,7 +83,7 @@ def _video_ca():
 	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
-@ca("v1284 AI soạn cảnh: chỉ người soạn gọi được, đúng tên việc tính tiền, không lưu gì")
+@ca("v1288 AI soạn cảnh: chỉ người soạn gọi được, đúng tên việc tính tiền, không lưu gì")
 def _ai():
 	from vagabond import mo_hinh_ai
 	w, gui = _the_gioi(), []
@@ -122,7 +122,7 @@ def _mp4(tag, so, byte):
 	return dau + b"\x00" * (byte - len(dau))
 
 
-@ca("v1284 video brief: nộp thẳng tệp trên 25 MB, đúng người xem được, góp ý theo giây, đêm xoá đúng bản hết việc")
+@ca("v1288 video brief: nộp thẳng tệp trên 25 MB, đúng người xem được, góp ý theo giây, đêm xoá đúng bản hết việc")
 def _video_nop():
 	w, tin, dia = _the_gioi(), [], []
 	that = _dem_that(w["tag"])
