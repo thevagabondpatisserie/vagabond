@@ -85,7 +85,7 @@ MAU = (
 	# delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm.
 	# v1136: câu chữ không nói bánh đã rời tiệm, vì máy tự gửi lúc đơn vừa có người giao, chưa chắc bánh đã đi.
 	("dang_giao", "Đã phân công giao, kèm link theo dõi",
-		"Tự gửi khi đơn lên từ chat đã phân công cho nhân viên giao hàng của tiệm, sớm nhất một tiếng trước khung giờ nhận. "
+		"Tự gửi khi đơn lên từ chat đã phân công cho nhân viên giao hàng của The Vagabond, sớm nhất một tiếng trước khung giờ nhận. "
 		"Đơn đi xe hãng dùng tin Đã gọi xe.",
 		"tu_dong", 1, ("[Link theo dõi]",), ("[Mã đơn]", "[Giờ nhận]", "[Link theo dõi]"),
 		"Đơn hàng [Mã đơn] đã được phân công cho nhân viên giao hàng của The Vagabond.\n"
@@ -414,7 +414,7 @@ def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
 		"[Giờ nhận]": str(p.get("khung_gio") or "").strip(),
 		"[Ngày nhận]": ngay_dd_mm(p.get("ngay")),
 		"[Địa chỉ]": "" if tai_quay else str(p.get("dia_chi") or "").strip(),
-		"[Tổng tiền]": so_tien(tong),
+		"[Tổng tiền]": "0" if p.get("thanh_toan") == t.TANG else so_tien(tong),
 		"[Thanh toán]": dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), ""),
 		"[Cửa hàng]": ten_cua_hang or "",
 	}

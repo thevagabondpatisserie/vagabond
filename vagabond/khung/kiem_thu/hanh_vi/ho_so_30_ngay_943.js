@@ -119,12 +119,12 @@ function hoSo(them) {
 }
 
 (async function () {
-  await ca('Chấm công: thẻ nhắc ở đầu màn, nút chấm vẫn bấm được; bấm thẻ mở đúng hồ sơ; đủ rồi thì không còn thẻ', async function () {
+  await ca('Chấm công: thẻ nhắc ngay dưới nút (v1295), nút chấm vẫn bấm được; bấm thẻ mở đúng hồ sơ; đủ rồi thì không còn thẻ', async function () {
     TRA_THEO = { 'vagabond.cham_cong.cua_toi': cc(NHAC), 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '05:52' }, 'vagabond.ho_so_nhan_su.xem': hoSo() };
     var m = dungMoi([]);
     await m.g.scrCc(); await tick();
     var c = chu(m.khung);
-    dung('thẻ đứng trước nút chấm', c.indexOf('Hồ sơ còn thiếu 2 mục') >= 0 && c.indexOf('Hồ sơ còn thiếu') < c.indexOf('Vào ca'));
+    dung('nút chấm đứng trước, thẻ ngay sau, trước lời chào', c.indexOf('Vào ca') < c.indexOf('Hồ sơ còn thiếu 2 mục') && c.indexOf('Hồ sơ còn thiếu 2 mục') < c.indexOf('Chào'));
     dung('có hạn', c.indexOf('Còn 19 ngày') >= 0);
     bam(q(m, '[data-cccham]')); await tick(); await tick(); await tick();
     bang('nhắc không chặn chấm công', goiCua(m, 'vagabond.cham_cong.cham').length, 1);

@@ -1200,7 +1200,7 @@ def _node(tep, so_toi_thieu):
 
 @ca("v638 trang khách Vue (node, Vue thật): link có k hiện chế độ gọi món, thêm món, chọn đá đường, giỏ, gọi món gửi đúng dữ liệu, xem trạng thái")
 def _vue():
-	_node("goi_mon_ban_638.mjs", 14)
+	_node("goi_mon_ban_638.mjs", 38)
 
 
 @ca("v638 màn quầy và màn In QR (node, mã nguồn thật): dải chờ hiện khi có đơn, nhận đơn gọi đúng cửa và in phiếu, từ chối bắt lý do, in đủ tờ")

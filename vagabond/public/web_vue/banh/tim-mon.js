@@ -12,7 +12,7 @@ import {h, ref, watch, nextTick, onBeforeUnmount} from '../lib/vue.esm-browser.p
 import {t, tMon, tagline, taglineDong} from '../kho/chu.js';
 import {tkrTuGia} from '../kho/thuan.js';
 import {AnhMon} from './thanh-phan.js';
-import {khopTim, dungQuayHien} from './kho-goi-ban.js';
+import {khopTim, chuTimCua, dungQuayHien} from './kho-goi-ban.js';
 import {theMon} from './dac-biet-tuan.js';
 import {xepMuc} from './menu-muc.js';
 
@@ -53,7 +53,7 @@ export function gomMon(kho, muc, tacPham = []) {
         ((x && x.mon) || []).forEach(m => {
           const khoa = m.loai + m.ma; if (da.has(khoa)) return; da.add(khoa);
           const nuoc = m.loai === 'nuoc', het = !nuoc && !(Number(m.con) > 0);
-          ra.push({khoa, ten: m.loai === 'banh' ? tMon(m.ma, 'ten', m.ten) : m.ten, moTa: noi([m.ten, m.mo_ta]), gia: m.gia ? ((m.bienThe || []).length > 1 ? tu : '') + tien(m.gia) : '', anh: m.anh,
+          ra.push({khoa, ten: m.loai === 'banh' ? tMon(m.ma, 'ten', m.ten) : m.ten, moTa: noi([chuTimCua(m), m.mo_ta]), gia: m.gia ? ((m.bienThe || []).length > 1 ? tu : '') + tien(m.gia) : '', anh: m.anh,
             chip: nuoc ? t('quay_chip_nuoc', 'Đồ uống') : het ? t('dat_banh_053152152', 'Tạm hết') : m.loai === 'combo' ? t('goi_ban_chip_combo', 'Combo') : t('dat_banh_75f5cf26e', 'Còn') + ' ' + m.con,
             mo: het, phu: q === chon ? '' : q.ten, di: {duong: '#/in-store', quay: q.ma, ma: m.ma}});
         });

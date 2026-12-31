@@ -32,7 +32,7 @@ MAN_LAP_PHIEU = [
 	"scrNccTao", "scrDeNghiChi", "scrHoSoTTTao", "scrHoanUngTao", "scrChiCongTyTao",
 	"scrBtLap", "scrNopQuyTao", "scrNopQuySua", "scrCongThucSua", "scrTraTruocTao",
 	"scrTiecXuat", "scrEvSua", "scrTqSua", "scrTqLenDon", "scrTqLapDot", "scrBntTao", "scrKPITuKhai",
-	"scrXkNbNew", "scrXkTraNew", "scrXkSiNew", "scrXkPvNew", "scrRecvDoc",
+	"scrXkNbNew", "scrXkTraNew", "scrXkPvNew", "scrRecvDoc",
 	"scrNhpDon", "scrMfgDeclare", "scrCntTruocErp",
 	"gvtManPhieu",  # v600 Codex #486: phiếu tính giá thử R&D, tên không theo mẫu scr*
 	"hoanMoForm", "hoanMoFormDu", "hoanMoFormHuy", "dhMo", "kmSheetCtkm",

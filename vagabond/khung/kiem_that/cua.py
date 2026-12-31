@@ -290,6 +290,7 @@ from vagabond.khung.kiem_that import thu_tai_san_ban_giao_889  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_duyet_chi_truoc_871  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_tru_the_890  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_brief_thiet_ke_949  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_kich_ban_video_1288  # noqa: F401,E402
 # v1251 giám đốc duyệt hình trong chat: vai máy, đúng bản, khoá quyền.
 from vagabond.khung.kiem_that import thu_duyet_hinh_chat_1251  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ke_hoach_marketing_954  # noqa: F401,E402
@@ -498,3 +499,5 @@ from vagabond.khung.kiem_that import thu_so_phu_1268  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_logo_dip_1271  # noqa: F401,E402
 # v1271 bill quầy ngày cũ không nằm trong Hôm nay; khoản chuyển khoản gắn tay, bill giữ dư nhả khoản.
 from vagabond.khung.kiem_that import thu_bill_cu_hom_nay_1271  # noqa: F401,E402
+# v1294 mở mã từ báo giá, hàng về tự có dòng thiết bị nối đơn mua.
+from vagabond.khung.kiem_that import thu_may_soan_1287  # noqa: F401,E402

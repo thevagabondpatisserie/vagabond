@@ -40,7 +40,7 @@ vao so cai thi van phai qua phieu kiem ke that, va do la viec rieng.
 import json
 
 import frappe
-from frappe.utils import add_days, cint, getdate, now_datetime
+from frappe.utils import add_days, cint, flt, getdate, now_datetime
 
 from vagabond import kiem_cuoi_ngay_thuan
 
@@ -872,6 +872,17 @@ def gop_combo_kenh(tai_ban, giao):
 	return [tuple(v) for v in theo.values()]
 
 
+GOI_NHIEU_TOI_DA = 24        # số mã gửi ra trang; trang chỉ bày vài món có ảnh, còn bán
+
+
+def xep_goi_nhieu(da_ban, ma_dang_ban):
+	"""THUẦN: mã đang bán của quầy, món bán nhiều nhất trước; bằng nhau thì theo mã. Chỉ trả
+	thứ tự, không trả số bán vì trang này ai cũng mở được."""
+	co = set(ma_dang_ban or [])
+	ds = [(ma, sl) for ma, sl in (da_ban or {}).items() if ma in co and flt(sl) > 0]
+	return [ma for ma, _ in sorted(ds, key=lambda x: (-flt(x[1]), x[0]))][:GOI_NHIEU_TOI_DA]
+
+
 @frappe.whitelist(allow_guest=True)
 def con_tren_quay_web():
 	"""Trang đặt bánh gọi mỗi phút trên mọi trình duyệt đang mở: kết quả giống
@@ -1006,4 +1017,10 @@ def _con_tren_quay_web_tinh():
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "kiem_kho: combo tai quay loi")
 			q["combo"] = []
+		# 31/12/2026: mục Được gọi nhiều của trang quét QR trên bàn, theo hoá đơn thật.
+		try:
+			q["hot"] = xep_goi_nhieu(diem_ban.da_ban_nho(d), [m["ma"] for m in q["mon"] + q["do_uong"]])
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "kiem_kho: goi nhieu tai quay loi")
+			q["hot"] = []
 	return ra

@@ -108,6 +108,9 @@ async function moTrang(trinh, khung, bat, thieu, taiHong) {
       if (fs.existsSync(tep)) return route.fulfill({ status: 200, contentType: LOAI[path.extname(tep)] || 'application/octet-stream', body: fs.readFileSync(tep) });
       return route.fulfill({ status: 404, body: '' });
     }
+    /* Muốn thấy ảnh món thật trên màn lưới: đặt VGB_ANH_THU là thư mục ảnh trên máy (không đưa vào repo). */
+    var anhThu = process.env.VGB_ANH_THU && p.indexOf('/files/') === 0 ? path.join(process.env.VGB_ANH_THU, path.basename(p)) : '';
+    if (anhThu && fs.existsSync(anhThu)) return route.fulfill({ status: 200, contentType: LOAI[path.extname(anhThu).toLowerCase()] || 'image/jpeg', body: fs.readFileSync(anhThu) });
     if (/\.(png|jpe?g|webp|gif|ico)$/i.test(p) || p.indexOf('/files/') === 0) return route.fulfill({ status: 200, contentType: 'image/png', body: ANH_TRONG });
     if (p === '/sw.js') return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: trangHtml(bat) });

@@ -50,6 +50,7 @@ TEN_VIEC = {
 	"dien_don": "Điền đơn từ chat",
 	"soan_bai": "AI soạn bài đăng",
 	"chu_len_hinh": "AI gợi ý chữ lên hình",
+	"kich_ban_video": "AI soạn cảnh quay video",
 	"ho_so_ung_vien": "Đọc hồ sơ ứng viên",
 	"tro_ly_huong_dan": "Trợ lý hướng dẫn",
 	"bo_de": "Bộ đề thử trợ lý",

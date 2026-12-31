@@ -187,7 +187,7 @@ def _mo_lai_ban_soan():
 		return tu[:tu.index("\n}\n") + 3]
 
 	khoa = sd[sd.index("function sdKieu("):sd.index("function sdPhat(")]
-	chay = "var h=function(x){return String(x)},slChuoi=h,BGM_O='',bgmChip=function(){return ''},SD_BO_KIEU={};" + ham(js, "bgmMonHtml") + khoa + ham(sd, "sdApO") + """
+	chay = "var h=function(x){return String(x)},slChuoi=h,BGM_O='',bgmChip=function(){return ''},SD_BO_KIEU={};" + ham(js, "bgmSoanHtml") + ham(js, "bgmMonHtml") + khoa + ham(sd, "sdApO") + """
 	var man=function(ds){
 		var o=(ds.map(bgmMonHtml).join('').match(/<input[^>]*>/g)||[]).map(function(t){
 			var a=[],r=/([\\w-]+)="([^"]*)"/g,m,e={};
@@ -226,8 +226,8 @@ def _gia_trong():
 	gui = lambda x: bg.kiem_nhap({"ncc": "N", "ngay_can": "2027-01-05", "thue": "8%", "mon": [dict(x, ma="M", dvt="Cái")]})[1]  # noqa: E731
 	la("lưu được không", [gui(x) for x in d[:3]], ["A: chưa có đơn giá.", "", ""])
 	js = (GOI / "public/js/bep/16-mua-hang.js").read_text(encoding="utf-8")
-	tu = js[js.index("function bgmMonHtml("):]
-	chay = "var h=function(x){return String(x)},slChuoi=function(x){return x==null||x===''?'':String(x)},BGM_O='',bgmChip=function(){return ''};" + tu[:tu.index("\n}\n") + 3] + \
+	tu = js[js.index("function bgmSoanHtml("):js.index("/* Mở mã từ bản nháp s.")] + js[js.index("function bgmMonHtml("):]
+	chay = "var h=function(x){return String(x)},slChuoi=function(x){return x==null||x===''?'':String(x)},BGM_O='',bgmChip=function(){return ''};" + tu[:tu.index("\n}\n", tu.index("function bgmMonHtml(")) + 3] + \
 		"console.log(JSON.stringify(%s.map(function(m,i){return /data-bgmgia=\"\\d+\" value=\"([^\"]*)\"/.exec(bgmMonHtml(m,i))[1]})))" % json.dumps(d[:3])
 	r = subprocess.run(["node", "-e", chay], capture_output=True, text=True, timeout=30)
 	la("ô đơn giá trên màn", json.loads(r.stdout or json.dumps(r.stderr[:300])), ["", "0", "0"])

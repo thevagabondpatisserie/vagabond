@@ -651,10 +651,6 @@ html body .gb-chips button{flex:none;white-space:nowrap;font-family:var(--sans);
 .gb-xong{margin-top:16px;padding:14px;border:1px solid var(--cyan-dim);background:rgba(79,219,242,.08);font-family:var(--qualy)}
 .gb-xong b{display:block;color:var(--cyan);font-size:15px;font-weight:400;line-height:1.45}
 .gb-xong span{display:block;color:var(--fog);font-size:13.5px;margin-top:6px;line-height:1.5}
-/* nút chuông nổi dưới nút Nhắn Zalo (kenh-noi.js) */
-.kenh-bong.kenh-chuong{background:var(--amber);color:#140b03;border-color:var(--amber);font-weight:600;cursor:pointer}
-.kenh-bong.kenh-chuong:hover{background:#E8913F}
-.kenh-bong.kenh-chuong .kenh-icon{color:#140b03}
 
 /* v640 (anh Việt chụp iPhone 05/11/2026, duyệt 6 mẫu): bảng chọn món, giỏ, bảng
    Gọi nhân viên dựng lại bằng lớp RIÊNG (gb-khung, gb-dau-bang, gb-x, gb-step,
@@ -730,8 +726,6 @@ html body .sheet.gb-sheet{display:block!important;padding:0!important;overflow-y
 .gb-ly.on .gb-ly-ic{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
 .gb-ly.on .gb-ly-chon{border:6px solid var(--cyan)}
 .gb-ly.on b{color:var(--cyan-bright)}
-.kenh-bong.kenh-chuong .kenh-icon-chuong{width:30px;height:30px;border-radius:50%;background:#0b1416;display:grid;place-items:center;color:var(--cyan)}
-.kenh-icon-chuong svg{width:18px;height:18px}
 /* v640: thanh giỏ của trang gọi món tại bàn cùng lề 20px với bảng chọn; nút
    Xem giỏ bo tròn như nút Thêm, không dính mép phải màn hình. */
 html body .bar.gb-bar>.wrap.in{width:100%;max-width:none;margin:0;padding:10px 20px max(10px,env(safe-area-inset-bottom))}

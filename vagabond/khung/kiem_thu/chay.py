@@ -59,7 +59,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_kich_ban_video_1288, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_phi_book_app,
@@ -808,6 +808,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,
+	thu_may_soan_1287,
 	# v930 trái cây tươi (Hàng cân) xin, đặt, nhận, hoá đơn theo kí (anh Việt chọn A 21/12/2026).
 	thu_hang_can_930,
 	thu_tai_san_ban_giao_889,
@@ -914,6 +915,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gui_menu_1082,
 	thu_hanh_trinh_chat_1082,
 	thu_toc_do_chat_1082,
+	thu_chu_the_vagabond_1283,
 	thu_mot_link_1085,
 	thu_the_so_don_1085,
 	thu_diem_don_1117,
@@ -974,6 +976,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bill_cu_hom_nay_1271,
 	# Hỏi khách xác nhận trước khi giao (anh Việt chọn 28/12/2026).
 	thu_hoi_truoc_giao_1142,
+	# v1297 Hàng tặng ngay ở màn Tạo đơn (anh Việt 31/12/2026).
+	thu_hang_tang_tao_don_1296,
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
@@ -1018,6 +1022,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mau_loi_1120,
 	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.
 	thu_bench_som_1120,
+	# v1296 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
+	thu_man_ban_hang_1296,
 )
 
 
