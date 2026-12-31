@@ -1185,7 +1185,7 @@ def chu_so_tien(so):
 
 
 def _html_bien_ban(d):
-	"""Biên bản bàn giao tiền mặt theo khuôn chung (`giay_noi_bo.ban_giao_tien`, v1315). THUẦN: chỉ đọc dict `d`.
+	"""Biên bản bàn giao tiền mặt theo khuôn chung (`giay_noi_bo.ban_giao_tien`, v1322). THUẦN: chỉ đọc dict `d`.
 
 	Hai chữ ký là chữ ký tay ghi trên chính phiếu lúc giao, lúc nhận. Chưa ai ký nhận thì ghi tên người dự kiến
 	kèm chữ "(dự kiến)" để không ai đọc nhầm thành đã nhận."""

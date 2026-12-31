@@ -291,3 +291,41 @@ def _giao_dien():
 		la(ten + " không dùng hình cảm xúc thay biểu tượng", re.findall("[\U0001F300-\U0001FAFF]", h + js), [])
 		la(ten + " không dùng hộp xổ của trình duyệt (luật 2b.2)", re.findall(r"<select|<option|createElement\(.select", h + js), [])
 		la(ten + " tấm trượt không viết kiểu thẳng trong mã", js.count("cssText"), 0)
+
+
+@ca("v1299 từ 20:00 món chưa đếm ở quầy: số Còn, Đã bán không rời máy chủ; đếm món nào hiện món đó (anh Việt chọn 31/12/2026)")
+def _an_con():
+	from datetime import datetime as D
+	from types import SimpleNamespace as N
+	from unittest.mock import patch
+
+	class R(dict):
+		__getattr__ = dict.get
+
+	r = R(ma_hang="BA1", ton_dau=5, nhap_1=2, da_ban=3, co_the_ban=4, theo_doi=1)
+	ngay, toi, trua = "2026-12-31", D(2026, 12, 31, 20, 0), D(2026, 12, 31, 19, 59, 59)
+	an = lambda luc, chot=False, **k: kiem_kho.an_con(R(r, **k), ngay, luc, chot)
+	la("19:59:59 còn hiện, 20:00 và 23:59 giấu", [an(x) for x in (trua, toi, D(2026, 12, 31, 23, 59))], [False, True, True])
+	la("đã đếm thì hiện, kể cả đếm được 0", an(toi, da_kiem=1, kiem_tay=0), False)
+	la("món không có số nào thì không cần đếm", an(toi, ton_dau=0, nhap_1=0, da_ban=0, co_the_ban=0), False)
+	la("món bán lố ra số 0 vẫn giấu", an(toi, da_ban=7, co_the_ban=0), True)
+	mai = D(2027, 1, 1, 9, 0)
+	la("phiếu hôm qua: mở lại thì giấu, đã chốt thì xem được", (an(mai), an(mai, True)), (True, False))
+	la("chốt trong tối rồi vẫn giấu tới hết ngày", an(D(2026, 12, 31, 22, 0), True), True)
+	la("phiếu ngày mai mở trước", kiem_kho.an_con(r, "2027-01-01", toi), False)
+
+	doc = N(ngay=ngay, tinh_trang=kiem_kho.TT_BAN)
+	with patch.object(kiem_kho, "now_datetime", lambda: toi):
+		o = kiem_kho._ra_dong(r, doc)
+		la("câu trả lời không có số", (o["an_con"], o["co_the_ban"], o["da_ban"], o["ton_dau"]), (1, None, None, 5))
+		la("không còn khoá nào mang số Còn hay Đã bán", [k for k, v in o.items() if v in (3, 4) and not isinstance(v, bool)], [])
+		o = kiem_kho._ra_dong(R(r, da_kiem=1, kiem_tay=4), doc)
+		la("đếm xong hiện ngay", (o["an_con"], o["co_the_ban"], o["da_ban"]), (0, 4, 3))
+	with patch.object(kiem_kho, "now_datetime", lambda: trua):
+		la("ban ngày như cũ", (kiem_kho._ra_dong(r, doc)["co_the_ban"], kiem_kho.ma_an_con("Q", ngay)), (4, set()))
+
+
+@ca("v1299 bấm trên màn Kiểm bánh của quầy: món đang giấu không có số Còn, phép tính, không lọt vào chip Còn hàng hay Hết")
+def _an_con_man():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/an_so_con_1296.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
+	la("node: " + (r.stdout + r.stderr)[-1500:], r.returncode, 0)

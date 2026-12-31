@@ -72,7 +72,7 @@ VAI_MKT = {VAI_MARKETING}
 # Thứ tự ở đây CHÍNH LÀ thứ tự chip trên màn: việc gấp và việc tiền đứng
 # trước, việc giấy tờ đứng sau.
 LOAI_PHIEU = (
-	# v1315: người lập, duyệt giấy tờ chưa có chữ ký (chu_ky_nguoi.viec, tự lọc theo người).
+	# v1322: người lập, duyệt giấy tờ chưa có chữ ký (chu_ky_nguoi.viec, tự lọc theo người).
 	("chu_ky", "Chữ ký của bạn", "✍️"),
 	("lich_tuan", "Lịch làm việc", "📅"),
 	("chuyen_kho", "Chuyển kho", "📦"),
@@ -582,6 +582,21 @@ def _viec_tang_qua(vai, nguoi):
 	return vtq.gom(phieu, dot, nowdate(), nguoi, rong_tam_mat)
 
 
+# v1310 (anh Việt 31/12/2026: "Kế toán duyệt mà cũng báo anh làm gì"): dòng nào đang tới lượt người KHÁC bấm thì nơi
+# sinh dòng ghi ô `ben_cho` là tên bên đó; không có ô này là việc của chính người xem. Màn Việc cần làm vẫn hiện đủ, chỉ
+# khối Anh cần quyết của Hôm nay của giám đốc đọc ô này (hom_nay_gd_thuan.tach_luot).
+KE_TOAN, THU_MUA = "Kế toán", "Thu mua"
+
+
+def ben_cho_ho_so(trang_thai, nguoi_tao="", nguoi=""):
+	"""THUẦN: hồ sơ thanh toán ở bước này đang chờ bên nào. Rỗng: chờ giám đốc, hoặc bản nháp của chính người xem."""
+	from vagabond import ho_so_tt as hs
+
+	if trang_thai == hs.TT_NHAP:
+		return "" if nguoi_tao and nguoi_tao == nguoi else THU_MUA
+	return KE_TOAN if trang_thai in (hs.TT_CHO_FIN, hs.TT_DA_DUYET) else ""
+
+
 def _viec_ho_so_tt(vai):
 	"""Hồ sơ thanh toán, CHỈ những bước đúng vai người đang xem.
 
@@ -609,9 +624,9 @@ def _viec_ho_so_tt(vai):
 		filters={"trang_thai": ["in", buoc]},
 		fields=[
 			"name", "trang_thai", "ten_ncc", "ten_nguoi_ung",
-			"tong_tien", "con_lai", "han_tra_som_nhat",
+			"tong_tien", "con_lai", "han_tra_som_nhat", "nguoi_tao",
 		],
-		order_by="han_tra_som_nhat asc", limit_page_length=60,
+		order_by="han_tra_som_nhat asc", limit_page_length=0,  # v1310: khối của giám đốc báo hết việc theo danh sách này
 	):
 		# HAI o khac nhau, dung lan.
 		#
@@ -641,6 +656,7 @@ def _viec_ho_so_tt(vai):
 			"ngay": str(x.get("han_tra_som_nhat") or ""),
 			"buoc": buoc,
 			"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,
+			"ben_cho": ben_cho_ho_so(x["trang_thai"], x.get("nguoi_tao"), frappe.session.user),
 		})
 
 	# PHIEU TRA TRUOC cung nam o hang doi nay.
@@ -661,7 +677,7 @@ def _viec_lo_thieu_unc():
 	from vagabond import lo_chi
 
 	return [{
-		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC",
+		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC", "ben_cho": KE_TOAN,
 		"phu": "Thiếu %d/%d tờ UNC, tải tệp zip từ BIZ MBBank" % (x["thieu"], x["so_dong"]),
 		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "tre_hen" if _tre(x["ngay"]) else "cho_chi",
 	} for x in lo_chi.viec_thieu_unc()]
@@ -708,6 +724,7 @@ def _viec_tra_truoc(vai):
 			"tien": float(o.get("tong_tien") or 0),
 			"ngay": str(o.get("ngay") or ""),
 			"buoc": b,
+			"ben_cho": "" if o.get("buoc_phieu_chi") == tt.TT_CHO_GD else KE_TOAN,
 			# Nam cho qua mot tuan thi coi nhu tre: tien da hua voi nha cung
 			# cap tu luc dat don, giu phieu lai chi lam don giao cham.
 			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else b,
@@ -729,11 +746,13 @@ def _viec_nop_quy(vai):
 		"Vagabond Nop Quy",
 		filters={"trang_thai": nq.TT_CHO_KY},
 		fields=["name", "ngay", "ten_diem_ban", "tong_thuc_nhan",
-			"ten_nguoi_giao", "lech"],
-		order_by="ngay asc", limit_page_length=60,
+			"ten_nguoi_giao", "lech", "nguoi_nhan_du_kien"],
+		order_by="ngay asc", limit_page_length=0,
 	):
 		ra.append({
 			"loai": "nop_quy", "ma": x["name"],
+			# Điểm bán đã ghi giao cho ai thì chờ đúng người đó ký; bỏ trống thì Kế toán nhận.
+			"ben_cho": "" if x.get("nguoi_nhan_du_kien") == frappe.session.user else "Người nhận tiền" if x.get("nguoi_nhan_du_kien") else KE_TOAN,
 			"nhom": "Chờ ký nhận tiền",
 			"phu": "%s · %s giao" % (x.get("ten_diem_ban") or "",
 				x.get("ten_nguoi_giao") or ""),
@@ -755,11 +774,13 @@ def _viec_hang_tang(vai):
 	ra = []
 	# v1183: đơn người lập chưa khai xong chưa phải việc của giám đốc.
 	for x in ht.don_cho_giam_doc(["creation", "posting_date", "customer_name", "grand_total",
-			"custom_pancake_display_id"])[:60]:
+			"custom_pancake_display_id"]):
 		so_ngay, keu = ht.cho_bao_lau(ht.TT_CHO, x.get("creation"))
 		ra.append({
 			"loai": "hang_tang", "ma": x["name"],
 			"nhom": "Chờ giám đốc duyệt",
+			# Còn ở bậc quản lý duyệt tại quầy thì chưa tới lượt giám đốc, trừ khi chính người xem là quản lý được xin.
+			"ben_cho": "Quản lý tại quầy" if ht.chuoi(x.get("vgb_tang_ql_tt")) == ht.QL_CHO and x.get("vgb_tang_ql") != frappe.session.user else "",
 			"phu": "%s · %s" % (
 				x.get("customer_name") or "Khách lẻ",
 				ht.NHAN_LOAI.get((x.get("vgb_tang_loai") or "").strip(), "Chưa chọn loại"),
@@ -873,7 +894,7 @@ def _viec_don_event(nguoi, vai):
 
 
 def _viec_chu_ky(nguoi):
-	"""v1315: người lập, duyệt giấy tờ chưa có chữ ký trên app (chu_ky_nguoi.viec)."""
+	"""v1322: người lập, duyệt giấy tờ chưa có chữ ký trên app (chu_ky_nguoi.viec)."""
 	from vagabond import chu_ky_nguoi
 	return chu_ky_nguoi.viec(nguoi)
 
@@ -983,7 +1004,7 @@ NHAN_TT = {
 	# và hồ sơ nhân sự.
 	"cho_gui": "chờ gửi", "cho_pns": "chờ Nhân sự", "tra_lai": "bị trả lại", "sap_han": "sắp tới hạn",
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
-	"dang_hong": "đang hỏng",
+	"dang_hong": "đang hỏng", "cho_tem": "chờ chụp tem",
 	"chua_xem": "chưa xem",
 	# v1171: đánh giá Google.
 	"cho_tra_loi": "chờ trả lời", "gg_tu_choi": "Google từ chối",
@@ -994,7 +1015,7 @@ MAU_TT = {
 	"ban_nhap": "#8a8f98", "cho_chi": "#b3261e", "cho_ket_thuc": "#0a8a4a",
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
 	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
-	"dang_hong": "#c0392b", "chua_xem": "#c77700",
+	"dang_hong": "#c0392b", "cho_tem": "#c77700", "chua_xem": "#c77700",
 	"cho_tra_loi": "#c77700", "gg_tu_choi": "#c0392b",
 }
 

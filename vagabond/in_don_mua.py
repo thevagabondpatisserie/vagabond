@@ -116,7 +116,7 @@ def sua_mau_in_tren_site(ten=MAU_IN):
 	try:
 		cu = frappe.db.get_value("Print Format", ten, "html")
 		if not cu or "vgb_giay_don_mua" in cu:
-			return 0  # v1315: thân mẫu nằm trong mã nguồn (don_dat_hang.py)
+			return 0  # v1322: thân mẫu nằm trong mã nguồn (don_dat_hang.py)
 		moi = sua_mau_in(cu)
 		if moi is None:
 			frappe.log_error("Mẫu in %s không còn đủ bốn chỗ tính thuế, bản in vẫn lấy thuế theo tên mẫu." % ten, "in_don_mua: mẫu in đơn mua")

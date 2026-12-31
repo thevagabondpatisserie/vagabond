@@ -292,7 +292,7 @@ def _phong_dejavu():
 		mc.PHONG.index("DejaVu Sans") < mc.PHONG.index("Arial"))
 
 
-@ca("to de nghi: dung khuon chung mau_giay, khong tu ve bang rieng (v1315)")
+@ca("to de nghi: dung khuon chung mau_giay, khong tu ve bang rieng (v1322)")
 def _to_de_nghi_dung_khuon():
 	s = _doc("ho_so_tt.py")
 	i = s.find("def _to_app_html(")

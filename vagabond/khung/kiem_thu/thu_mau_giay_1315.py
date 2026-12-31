@@ -1,4 +1,4 @@
-"""v1315: mọi giấy A4 theo khuôn chung `mau_giay`, chữ ký chỉ của chính người đã bấm (anh Việt chốt 31/12/2026).
+"""v1322: mọi giấy A4 theo khuôn chung `mau_giay`, chữ ký chỉ của chính người đã bấm (anh Việt chốt 31/12/2026).
 
 Phần thuần, dữ liệu giả. Tệp, quyền và mẫu in thật ở kiem_that cùng tên."""
 import io
@@ -33,7 +33,7 @@ def _bc(so):
 
 # ---------------------------------------------------------------- chữ ký
 
-@ca("v1315 chữ ký: ký lại không đổi giấy cũ, giấy ký lúc nào lấy bản đang dùng lúc đó; ký trước khi có chữ ký thì lấy bản đầu; chưa có thì trống")
+@ca("v1322 chữ ký: ký lại không đổi giấy cũ, giấy ký lúc nào lấy bản đang dùng lúc đó; ký trước khi có chữ ký thì lấy bản đầu; chưa có thì trống")
 def _ban():
 	ban = [("2027-02-01 08:00:00", "moi"), ("2027-01-01 08:00:00", "cu")]
 	la("giữa hai bản", ck.ban_theo_luc(ban, "2027-01-15 09:00:00"), "cu")
@@ -43,21 +43,21 @@ def _ban():
 	la("chưa có", ck.ban_theo_luc([], "2027-01-15"), None)
 
 
-@ca("v1315 chữ ký: người phải có là phụ trách bộ phận, phụ trách điểm trong Cài đặt nhân sự và người lập, duyệt chi; không gồm Administrator, Guest, ô trống")
+@ca("v1322 chữ ký: người phải có là phụ trách bộ phận, phụ trách điểm trong Cài đặt nhân sự và người lập, duyệt chi; không gồm Administrator, Guest, ô trống")
 def _phai():
 	cd = {"bo_phan": {"A": {"phu_trach": ["a@gia.test", ""]}, "B": {}}, "diem": [{"phu_trach": "b@gia.test"}, {"phu_trach": None}]}
 	la("gộp", ck.phai_co(cd, ["c@gia.test", "a@gia.test", "Administrator", "Guest"]), {"a@gia.test", "b@gia.test", "c@gia.test"})
 	la("chưa cài gì", ck.phai_co({}, []), set())
 
 
-@ca("v1315 chữ ký: chỉ nhận ảnh PNG dạng data URL; dạng khác, quá lớn, mã hỏng thì từ chối")
+@ca("v1322 chữ ký: chỉ nhận ảnh PNG dạng data URL; dạng khác, quá lớn, mã hỏng thì từ chối")
 def _dang():
 	la("đi về", ck.doc_data_url(ck.data_url(b"abc")), b"abc")
 	for x in (None, "", "https://gia.test/a.png", "data:image/svg+xml;base64,AAAA", "data:image/png;base64,@@@", "data:image/png;base64," + "A" * (2 * 1024 * 1024)):
 		la("từ chối " + str(x)[:24], ck.doc_data_url(x), None)
 
 
-@ca("v1315 chữ ký: ảnh chụp trên giấy ngả màu, có bóng thì ra nét đen nền trong; ảnh trắng, tối đen, không phải ảnh đều báo lỗi (máy có Pillow)")
+@ca("v1322 chữ ký: ảnh chụp trên giấy ngả màu, có bóng thì ra nét đen nền trong; ảnh trắng, tối đen, không phải ảnh đều báo lỗi (máy có Pillow)")
 def _tach():
 	try:
 		from PIL import Image, ImageDraw
@@ -93,7 +93,7 @@ def _tach():
 
 # ---------------------------------------------------------------- không ai ký thay
 
-@ca("v1315 chứng từ thanh toán: chữ ký chỉ hiện khi đúng người đã bấm; bản nháp chưa gửi, chưa duyệt, đã huỷ không ai có chữ ký")
+@ca("v1322 chứng từ thanh toán: chữ ký chỉ hiện khi đúng người đã bấm; bản nháp chưa gửi, chưa duyệt, đã huỷ không ai có chữ ký")
 def _ky_chi():
 	doc = {"docstatus": 0, "owner": "lap@gia.test", "creation": "2027-01-01", "custom_fin_verified_by": "", "custom_approved_by": "gd@gia.test",
 		"custom_approved_on": "2027-01-03", "workflow_state": "Chờ giám đốc"}
@@ -109,7 +109,7 @@ def _ky_chi():
 	la("chưa có ảnh thì ô trống, vẫn có tên", [(x["anh"], x["luc"], x["ten"]) for x in o], [("", "", a) for a in ("lap@gia.test", "kt@gia.test", "gd@gia.test")])
 
 
-@ca("v1315 giấy đề nghị: thiếu lúc bấm hay thiếu người thì ô trống; hồ sơ nháp, từ chối, huỷ không mang chữ ký")
+@ca("v1322 giấy đề nghị: thiếu lúc bấm hay thiếu người thì ô trống; hồ sơ nháp, từ chối, huỷ không mang chữ ký")
 def _ky_de_nghi():
 	hs = {"nguoi_tao": "a@gia.test", "nguoi_tao_ten": "A", "tao_luc": "2027-01-01", "fin_boi": "b@gia.test", "fin_ten": "B", "fin_luc": "", "gd_boi": "", "gd_ten": "", "gd_luc": "", "trang_thai": "Cho giam doc"}
 	la("chỉ người đã bấm", [o["anh"] for o in gd.o_ky(hs, _anh_cua, _nv)], ["anh:a@gia.test", "", ""])
@@ -117,7 +117,7 @@ def _ky_de_nghi():
 		la(t, [o["anh"] for o in gd.o_ky(dict(hs, trang_thai=t, fin_luc="2027-01-02"), _anh_cua, _nv)], ["", "", ""])
 
 
-@ca("v1315 biên bản tài sản: chữ ký đúng người giao, người nhận theo lúc bấm; không truyền thì ô để ký tay")
+@ca("v1322 biên bản tài sản: chữ ký đúng người giao, người nhận theo lúc bấm; không truyền thì ô để ký tay")
 def _ky_tai_san():
 	bg = {"name": "BG-GIA", "ho_ten": "Nhận Giả", "nguoi_nhan": "n@gia.test", "nguoi_giao": "g@gia.test", "ten_nguoi_giao": "Giao Giả", "giao_luc": "2027-01-01 08:00:00", "nhan_luc": "2027-01-01 09:00:00", "gia_tri": 1000}
 	goi = []
@@ -129,7 +129,7 @@ def _ky_tai_san():
 
 # ---------------------------------------------------------------- khuôn giấy
 
-@ca("v1315 khuôn: vừa trang thì khối cuối sát đáy, hơi thừa thì đầu giấy gọn, dài thì chảy sang trang; bản in không khối màu; chữ người dùng đều được escape")
+@ca("v1322 khuôn: vừa trang thì khối cuối sát đáy, hơi thừa thì đầu giấy gọn, dài thì chảy sang trang; bản in không khối màu; chữ người dùng đều được escape")
 def _khuon():
 	gon, dem = mg.chia_trang(50, 80)
 	la("vừa", (gon, dem > 0), (False, True))
@@ -147,7 +147,7 @@ def _khuon():
 	la("dựng tờ nào cũng chép phông trước", goi, [1])
 
 
-@ca("v1315 khuôn: bộ dựng co trang thì phóng 1,25, giữ đúng cỡ thì không phóng; đo một lần rồi nhớ; đo hỏng thì theo site")
+@ca("v1322 khuôn: bộ dựng co trang thì phóng 1,25, giữ đúng cỡ thì không phóng; đo một lần rồi nhớ; đo hỏng thì theo site")
 def _phong_to():
 	import types
 	from unittest.mock import patch
@@ -179,7 +179,7 @@ def _phong_to():
 	dung("số tổng dài thì nhỏ dần: %s" % co, co == sorted(co, reverse=True) and co[-1] < co[0])
 
 
-@ca("v1315 khuôn: ước chiều cao theo bề ngang thật của chữ; số chứng từ dài, dòng phụ nhiều mục phải tính đủ dòng để ô ký không rơi sang trang hai")
+@ca("v1322 khuôn: ước chiều cao theo bề ngang thật của chữ; số chứng từ dài, dòng phụ nhiều mục phải tính đủ dòng để ô ký không rơi sang trang hai")
 def _uoc_cao():
 	la("số chứng từ xuống dòng", mg.so_dong("ACC-PINV-2026-00012", 36), 2)
 	la("chữ ngắn một dòng", mg.so_dong("Bơ lạt", 56), 1)
@@ -200,7 +200,7 @@ def _cong(ds):
 	return sum((-1 if s.startswith("-") else 1) * int(re.sub(r"\D", "", s)) for vi, en, s in ds if vi != "Tiền hàng" and vi != "Giảm giá")
 
 
-@ca("v1315 đơn đặt hàng: tạm tính, thuế, phí cộng đúng bằng tổng đơn; luôn có dòng thuế, đơn không thuế ghi rõ; giảm giá hiện riêng")
+@ca("v1322 đơn đặt hàng: tạm tính, thuế, phí cộng đúng bằng tổng đơn; luôn có dòng thuế, đơn không thuế ghi rõ; giảm giá hiện riêng")
 def _tien_don():
 	la("thường", [(a, c) for a, b, c in ddh.dong_tien(_don())], [("Tạm tính", "1.000.000"), ("Thuế GTGT 8%", "80.000")])
 	phi = _don(grand_total=1130000, taxes=_don()["taxes"] + [{"account_head": "6417 - Giả", "tax_amount": 50000}])
@@ -220,7 +220,7 @@ def _tien_don():
 D = {"dac_diem": lambda r: [], "ngay": "01/01/2027", "ngay_can": "02/01/2027", "ten_kho": "Kho Giả", "dia_chi": "9 Đường Giả", "nguoi_nhan": "Người Giả (Kho) · 0900 000 000", "nguoi_lap": "Lập Giả", "ngay_ky": "01/01/2027"}
 
 
-@ca("v1315 đơn đặt hàng: đủ số đơn, món, địa chỉ, tổng; nhà cung cấp luôn để ô trống; nháp và huỷ ghi rõ trên giấy")
+@ca("v1322 đơn đặt hàng: đủ số đơn, món, địa chỉ, tổng; nhà cung cấp luôn để ô trống; nháp và huỷ ghi rõ trên giấy")
 def _don_giay():
 	s = ddh.dung(_don(), dict(D, chu_ky="anh:lap"))
 	c = _chu(s)
@@ -231,7 +231,7 @@ def _don_giay():
 	dung("huỷ", "Đơn đã huỷ" in _chu(ddh.dung(_don(docstatus=2), D)))
 
 
-@ca("v1315 đổi mẫu cũ: chép địa chỉ từng kho và người nhận sang ô cài đặt, đọc lại đúng kho; kho lạ hay mẫu lạ thì rỗng, không đoán")
+@ca("v1322 đổi mẫu cũ: chép địa chỉ từng kho và người nhận sang ô cài đặt, đọc lại đúng kho; kho lạ hay mẫu lạ thì rỗng, không đoán")
 def _mau_cu():
 	cu = ('{% if "KA" in wh %}{% set wh_dc = "1 Đường Giả &amp; 2" %}{% elif "KB" in wh %}{% set wh_dc = "3 Đường Giả" %}{% endif %}'
 		'<td>Người nhận: <b>Người Giả</b> (Kho) · 0900 000 000<br></td>')
@@ -243,7 +243,7 @@ def _mau_cu():
 	la("mẫu lạ", ddh.tu_mau_cu("<td>Người nhận: Ai đó</td>"), "")
 
 
-@ca("v1315 giấy gửi khách: đã nhận một phần thì số lớn là phần còn lại; thu đủ là 0; hợp đồng cùng cách; đủ thông tin chuyển khoản")
+@ca("v1322 giấy gửi khách: đã nhận một phần thì số lớn là phần còn lại; thu đủ là 0; hợp đồng cùng cách; đủ thông tin chuyển khoản")
 def _khach():
 	t = {"ngan_hang": "Ngân hàng Giả", "stk": "0000 0000", "ten": "CONG TY GIA", "noi_dung": "GIA 1", "tien": 700000, "anh": "", "loi": ""}
 	d = {"ma_phieu": "CN-GIA", "khach": "K1", "ten_khach": "Khách Giả", "ngay_tao": "2027-01-01", "han_qr": "2027-01-10", "tong_tien": 1000000, "sepay": 300000,
@@ -258,7 +258,7 @@ def _khach():
 	la("hợp đồng còn", lon(gk.hop_dong(h, t, _nv, _bc)), "1500000")
 
 
-@ca("v1315 biên bản bàn giao tiền và chứng từ: số thực nhận, chênh lệch thừa thiếu, trừ tạm ứng đúng số")
+@ca("v1322 biên bản bàn giao tiền và chứng từ: số thực nhận, chênh lệch thừa thiếu, trừ tạm ứng đúng số")
 def _noi_bo():
 	d = {"ma": "NQ-GIA", "ngay": "2027-01-01", "ca": [{"ca": "CA-1", "quay": "Q", "ngay": "2027-01-01", "tien_mat_dem": 900000}], "menh_gia": [{"menh_gia": 500000, "so_to": 1, "thanh_tien": 500000}],
 		"tien_le_giu_lai": 100000, "tien_ky_vong": 800000, "tong_thuc_nhan": 500000, "lech": -300000, "ly_do_lech": "Lý do giả", "ten_nguoi_giao": "Giao Giả"}
@@ -284,7 +284,7 @@ def _to_bao_gia(song_ngu, chu_ky=""):
 	return gb.bao_gia(d, {"ten_ban": "Công ty Giả", "web_ban": "web.gia"}, {}, lambda u: "", _nv, _bc, ("Ngày Giả", "Fake day"), chu_ky)
 
 
-@ca("v1315 báo giá: đủ dòng tiền và thuế, số lẻ giữ nguyên, bản tiếng Việt không lẫn phần dịch, chữ ký chỉ khi truyền vào")
+@ca("v1322 báo giá: đủ dòng tiền và thuế, số lẻ giữ nguyên, bản tiếng Việt không lẫn phần dịch, chữ ký chỉ khi truyền vào")
 def _bao_gia():
 	hai, viet = _to_bao_gia(1), _to_bao_gia(0)
 	for h in (hai, viet):
@@ -297,20 +297,20 @@ def _bao_gia():
 	la("có thì đúng một lần", _to_bao_gia(0, "data:image/png;base64,KYGIA").count("KYGIA"), 1)
 
 
-@ca("v1315 dòng thuế: không chịu thuế, thuế 0 vẫn phải in dòng thuế")
+@ca("v1322 dòng thuế: không chịu thuế, thuế 0 vẫn phải in dòng thuế")
 def _thue():
 	for t in (0, None):
 		dung("có dòng thuế", any("huế" in "".join(map(str, x)) for x in gb.dong_thue({"theo_muc": [{"thue_pt": t, "tien_hang": 1000, "tien_thue": 0}], "tien_hang": 1000, "tien_thue": 0, "tong_cong": 1000})))
 
 
-@ca("v1315 hợp đồng: ô ký luôn để trống cho hai bên ký tay, đóng dấu; chữ lạ trong tên không thành mã trang")
+@ca("v1322 hợp đồng: ô ký luôn để trống cho hai bên ký tay, đóng dấu; chữ lạ trong tên không thành mã trang")
 def _hop_dong_ky():
 	h = gb.ky_hd([("ĐẠI DIỆN BÊN A", "Party A", "Tên <b>Lạ</b>", "Giám đốc"), ("ĐẠI DIỆN BÊN B", "Party B", "Bán Giả", "Giám đốc")])
 	dung("không ảnh", "<img" not in h)
 	dung("an toàn", "<b>Lạ</b>" not in h and "Bán Giả" in h)
 
 
-@ca("v1315 phiếu giao hàng cho khách và nội bộ: đủ người, địa chỉ, mã; không dùng chữ shipper")
+@ca("v1322 phiếu giao hàng cho khách và nội bộ: đủ người, địa chỉ, mã; không dùng chữ shipper")
 def _giao():
 	d = {"name": "VD-GIA", "ma_don": "DH-GIA", "ngay_giao": "2027-01-01", "tag_gio": "14:00", "khach": "Khách Giả", "sdt": "0900 000 000", "nguoi_nhan": "Nhận Giả", "sdt_nhan": "0900 000 001",
 		"dia_chi": "1 Đường Giả", "ten_shipper": "Giao Giả", "mon": [{"item_name": "Bánh Giả", "qty": 3}]}
@@ -323,7 +323,7 @@ def _giao():
 	dung("không shipper", "shipper" not in (khach + nb).lower())
 
 
-@ca("v1315 phiếu giao hàng nội bộ của phiếu chuyển kho: hai liên, số lẻ không bị làm tròn, khác đơn vị thì không cộng, ô nhận để trống; nháp ghi rõ")
+@ca("v1322 phiếu giao hàng nội bộ của phiếu chuyển kho: hai liên, số lẻ không bị làm tròn, khác đơn vị thì không cộng, ô nhận để trống; nháp ghi rõ")
 def _chuyen_kho():
 	dong = [{"item_code": "MA-1", "item_name": "Bơ Giả", "uom": "Kg", "qty": 0.5, "s_warehouse": "Kho A - TV", "t_warehouse": "Kho B - TV", "material_request": "YC-GIA"},
 		{"item_code": "MA-2", "item_name": "Hộp <i>Giả</i>", "uom": "Kg", "qty": 2}]
@@ -340,7 +340,7 @@ def _chuyen_kho():
 	dung("nháp", "Phiếu nháp, chưa chốt" in c2)
 
 
-@ca("v1315 kế hoạch sản xuất: ba bảng đủ số, nói rõ gom từ phiếu nào, quá hạn, bản nháp; số 0 vẫn in")
+@ca("v1322 kế hoạch sản xuất: ba bảng đủ số, nói rõ gom từ phiếu nào, quá hạn, bản nháp; số 0 vẫn in")
 def _ke_hoach():
 	doc = {"name": "KH-GIA", "docstatus": 0, "vgb_qua_han": 2, "material_requests": [{"material_request": "YC-1"}, {"material_request": "YC-2"}],
 		"po_items": [{"item_code": "TP", "planned_qty": 12, "ordered_qty": 0, "stock_uom": "Cái", "warehouse": "Thành phẩm Giả - TV"}],
@@ -352,7 +352,7 @@ def _ke_hoach():
 	dung("chốt rồi thì không ghi nháp", "NHÁP" not in _chu(gn.ke_hoach(dict(doc, docstatus=1), {"ten_mon": lambda m: m})))
 
 
-@ca("v1315 chữ ký gắn tay từ trước: ảnh JPG, WEBP vẫn hiện trên giấy; tệp không phải ảnh thì trống, không vỡ tờ")
+@ca("v1322 chữ ký gắn tay từ trước: ảnh JPG, WEBP vẫn hiện trên giấy; tệp không phải ảnh thì trống, không vỡ tờ")
 def _nhung():
 	try:
 		from PIL import Image
@@ -366,7 +366,7 @@ def _nhung():
 	la("không phải ảnh", [ck.nhung(x) for x in (b"", None, b"<svg/>", b"%PDF-1.4")], ["", "", "", ""])
 
 
-@ca("v1315 giấy đề nghị hoàn ứng nhiều nhà cung cấp: ghi tên nhà ở từng dòng; một nhà thì không lặp")
+@ca("v1322 giấy đề nghị hoàn ứng nhiều nhà cung cấp: ghi tên nhà ở từng dòng; một nhà thì không lặp")
 def _nhieu_nha():
 	hs = {"ma": "HU-GIA", "ngay": "2027-01-01", "ten_nhan": "Người Ứng Giả", "tong_tien": 300000, "trang_thai": "Nhap"}
 	dong = [{"noi_dung": "Khoản 1", "ben_ban": "Nhà Giả Một", "so_tien": 100000}, {"noi_dung": "Khoản 2", "ben_ban": "Nhà Giả Hai", "so_tien": 200000}]
@@ -376,7 +376,7 @@ def _nhieu_nha():
 	dung("một nhà thì không ghi Bên bán", "Bên bán" not in _chu(gd.dung({"ho_so": hs, "dong": dong[:1]}, True, _nv, _bc)))
 
 
-@ca("v1315 báo giá: tờ nháp không mang chữ ký; đã gửi khách, bản đính thư gửi khách mới có; tên in khác người lập thì trống")
+@ca("v1322 báo giá: tờ nháp không mang chữ ký; đã gửi khách, bản đính thư gửi khách mới có; tên in khác người lập thì trống")
 def _bao_gia_nhap():
 	import frappe
 	from vagabond import bao_gia as bg, chu_ky_nguoi as ck

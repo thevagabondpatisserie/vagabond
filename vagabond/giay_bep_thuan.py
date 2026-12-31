@@ -44,7 +44,7 @@ _GOI_IN = ('<script>window.onload=function(){var f=document.fonts&&document.font
 # v975: máy in công ty in đen trắng và trình duyệt mặc định bỏ màu nền khi in. Mọi mẫu giấy bếp
 # không dựa vào màu nền: tiêu đề cột chữ đen nền trắng, ô bắt buộc là viền đậm có dấu ★,
 # lời dặn cách điền là chữ xám nghiêng ngay trong ô (class goi). Gắn vào cuối CSS của mọi mẫu.
-# v1315 (anh Việt 31/12/2026, mẫu "Khối chữ lớn"): giấy bếp chỉ đổi phông và đầu giấy. Mọi ô ghi, cỡ ô, thứ tự cột giữ
+# v1322 (anh Việt 31/12/2026, mẫu "Khối chữ lớn"): giấy bếp chỉ đổi phông và đầu giấy. Mọi ô ghi, cỡ ô, thứ tự cột giữ
 # nguyên vì bếp đã quen và máy đọc số viết tay theo đúng các ô này.
 _CSS_DAU_GIAY = """
 @font-face { font-family:"Vagabond Giay Web"; src:url(/assets/vagabond/mau_in/VagabondGiay-Regular.woff2) format("woff2"); }

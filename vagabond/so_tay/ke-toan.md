@@ -577,6 +577,7 @@ Khách sỉ, khách VIP gom nhiều hoá đơn trả một lần. Màn có ba th
 | Tài khoản ngân hàng nhận tiền (MB: 11211) | 131 (khách, gắn hoá đơn) | Phiếu thu được ghi sổ |
 
 **Lưu ý**
+- Hoá đơn khách trả ngay một phần (chuyển khoản, thẻ, tiền mặt), còn lại công nợ: gom như hoá đơn khác, phiếu và QR chỉ đòi phần còn nợ.
 - Khách chuyển đúng QR thì SePay tự khớp và tự xoá nợ.
 - Tiền đã về mà phiếu thu chưa ghi sổ thì sổ cái vẫn tính là nợ.
 
@@ -2249,6 +2250,35 @@ Máy KHÔNG tự soát lúc tạo hay duyệt APP. Máy soát khi kế toán gom
 - Một lô chỉ chi từ MỘT tài khoản MB. Hồ sơ chi từ tài khoản khác tài khoản chung của lô, hay từ ngân hàng khác MB, bị chặn: bỏ khỏi lô, lập lô riêng hoặc chuyển tay.
 - Hoàn ứng: máy soát tài khoản nhận với tài khoản đã khai của chính người ứng.
 - Khoản không hoá đơn kèm chứng từ (hoàn ứng, TK công ty) máy chỉ nhắc; khoản chờ hoá đơn đến sau là Cần xem.
+
+## Lô chi MB cho phiếu hoàn tiền khách
+Từ khoá: hoàn tiền vào lô, chuyển hoàn tiền theo lô, phiếu hoàn trong lô chi, uỷ nhiệm chi hoàn tiền theo lô, lô chi hoàn tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] | [[Lập lô chi mới]], [[Ghi nhận các dòng đã khớp]] |
+
+Phiếu hoàn tiền Chờ chi đi chung lô với hồ sơ nhà cung cấp, không phải chuyển lẻ từng khách.
+
+**Các bước**
+1. Bấm [[Lập lô chi mới]], chọn Loại hồ sơ là Hoàn tiền, tích phiếu cùng các hồ sơ khác, bấm [[Lập lô]].
+2. Đọc cột kiểm. Cần xem là hệ thống thấy chỗ phải đọc lại trên phiếu hoàn: bấm lệnh, bấm [[Mở phiếu hoàn]].
+3. Duyệt, xuất tệp và chuyển trên BIZ MBBank như lô thường.
+4. Tải kết quả và tệp zip UNC từ MB vào lô. Mỗi tờ tự vào đúng phiếu.
+5. Bấm [[Ghi nhận các dòng đã khớp]]. Phiếu hoàn sang Hoàn thành, Sales nhận tin để gửi UNC cho khách.
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 131 (khách) | Tài khoản ngân hàng chi | Ghi nhận các dòng đã khớp |
+
+**Lưu ý**
+- Lô cần từ hai lệnh trở lên mới xuất được tệp. Chỉ có một phiếu thì chuyển lẻ như cũ.
+- Phiếu đang nằm trong lô thì màn phiếu hoàn có dòng vàng "Tiền đi theo lô, không chuyển lẻ".
+- Nội dung chuyển khoản trong lô có thêm mã phiếu HT ở cuối. Giữ nguyên để tiền tự khớp đúng phiếu.
+- Bị chặn: phiếu đã chuyển lẻ, đã bị từ chối, thiếu số tài khoản, hoặc ngân hàng của khách MB không nhận.
+- Từ chối phiếu đang ở trong lô: bỏ phiếu khỏi lô. Đã tải tệp lên MB thì huỷ lệnh đó trên MB trước khi duyệt OTP.
+- Phiếu có mã kiểu cũ (HT kèm năm bốn chữ số) thì chuyển lẻ.
 
 ## Lô chi MB cho phiếu trả trước nhà cung cấp
 Từ khoá: trả trước nhà cung cấp, đặt cọc nhà cung cấp, ứng trước đơn mua, phiếu trả trước vào lô, trả trước không vào lô chi, chi hai lần, lô chi

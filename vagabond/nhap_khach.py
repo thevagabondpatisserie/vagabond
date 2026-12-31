@@ -221,7 +221,9 @@ def _cap_nhat_mot(ma, d, bang_hang):
 		hien = cu.get(k)
 		if hien in (None, "", 0) or (isinstance(hien, str) and not hien.strip()):
 			dat[k] = v
-	if not cu.get("vgb_hang"):
+	from vagabond.gia_si_don import khach_si
+
+	if not cu.get("vgb_hang") and not khach_si(ma):
 		h = _hang_theo_tien(bang_hang, flt(dat.get("vgb_chi_tieu_cu") or cu.get("vgb_chi_tieu_cu")))
 		if h:
 			dat["vgb_hang"] = h

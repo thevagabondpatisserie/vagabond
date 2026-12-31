@@ -1648,7 +1648,7 @@ function nqKyTay(tuaDe) {
       '<button class="btn gh" data-nqxoa style="flex:1;margin:0">Ký lại</button>' +
       '<button class="btn" data-nqok style="flex:2;margin:0">Xong, lưu chữ ký</button>');
     var cv = document.getElementById('nqCv'), cx = cv.getContext('2d');
-    /* v1315: khung vẽ đúng tỉ lệ khung nhìn (trước đây 560 x 200 cố định nên chữ ký bị kéo dẹt), nét cong mềm. */
+    /* v1322: khung vẽ đúng tỉ lệ khung nhìn (trước đây 560 x 200 cố định nên chữ ký bị kéo dẹt), nét cong mềm. */
     var kr = cv.getBoundingClientRect();
     if (kr.width > 0) { cv.width = Math.round(kr.width * 2.5); cv.height = Math.round(kr.height * 2.5); }
     cx.lineWidth = Math.max(3, cv.height / 58); cx.lineCap = cx.lineJoin = 'round'; cx.strokeStyle = '#101828';

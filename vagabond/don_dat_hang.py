@@ -1,4 +1,4 @@
-"""Đơn đặt hàng gửi nhà cung cấp theo khuôn chung `mau_giay` (v1315).
+"""Đơn đặt hàng gửi nhà cung cấp theo khuôn chung `mau_giay` (v1322).
 
 Trước bản này mẫu "Vagabond - Đơn đặt hàng" chỉ nằm trong cơ sở dữ liệu. Nay thân mẫu ở đây, bản ghi Print Format chỉ
 còn một dòng gọi `vgb_giay_don_mua(doc)`. Địa chỉ từng kho và người nhận hàng là dữ liệu của The Vagabond, không nằm

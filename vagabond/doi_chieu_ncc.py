@@ -484,7 +484,7 @@ def _dong_bang_chung(bb):
 
 
 def html_bien_ban(bb, khoi, ncc, cty, hom_nay):
-	"""Biên bản đối chiếu theo khuôn chung (`giay_noi_bo.doi_chieu`, v1315): hai bên, từng chứng từ, số dư, ô ký. Không chạm hệ."""
+	"""Biên bản đối chiếu theo khuôn chung (`giay_noi_bo.doi_chieu`, v1322): hai bên, từng chứng từ, số dư, ô ký. Không chạm hệ."""
 	from vagabond import giay_noi_bo, mau_chuan, mau_giay
 	from vagabond.thu_khung import h
 	xong = bb.get("trang_thai") == t.XONG

@@ -330,16 +330,16 @@ def _mo_ta_ma(km_cache, ctkm):
 
 	if ctkm not in km_cache:
 		km_cache[ctkm] = frappe.db.get_value("Vagabond CTKM", ctkm,
-			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_tu_ngay"], as_dict=True) or {}
+			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_tu_ngay", "vi_phat", "doi_tuong"], as_dict=True) or {}
 	return mo_ta_uu_dai(km_cache[ctkm])
 
 
 def _vi(khach, hom_nay):
 	from vagabond.zalo_kich_ban import ngay_vn
 
-	from vagabond import qua_qr
+	from vagabond import khuyen_mai, qua_qr
 
-	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua"]
+	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua", "gui_cho", "chi_nguoi_nhan"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
 	# đã dùng hay đã huỷ (tin Zalo thử lại phát rồi huỷ) không được đẩy mã còn
 	# hạn ra khỏi ví (Codex PR #517 vòng 11). Chỉ phần lịch sử bị giới hạn.
@@ -349,8 +349,11 @@ def _vi(khach, hom_nay):
 		fields=cot, order_by="creation desc", limit_page_length=VI_LICH_SU)
 	ds = list(con) + list(cu)
 	km, ra = {}, []
+	si = _la_khach_si(khach)
 	for v in ds:
 		ten_ud, dk = _mo_ta_ma(km, v.ctkm)
+		if si and v.trang_thai == "Chua dung" and khuyen_mai.la_qua_thanh_vien(km[v.ctkm], v) and not khuyen_mai.cai_dich_danh(km[v.ctkm]):
+			continue  # v1287: quầy sẽ từ chối mã này, đừng bày ra ví
 		ra.append({"ma": v.ma, "ten": v.ten_ctkm or "", "uu_dai": ten_ud, "dieu_kien": dk,
 			"han": ngay_vn(v.han_dung) if v.han_dung else "", "trang_thai": trang_thai_voucher(v, hom_nay),
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
@@ -479,6 +482,8 @@ def toi():
 	# web) thì khối điểm trên trang không mời "Đặt bánh và dùng điểm".
 	from vagabond.diem_web import HANG_CAM_TIEU
 	ra['diem_dung_duoc'] = 0 if str((hang or {}).get('ten_hang') or kh.get('vgb_hang') or '').strip().upper() in HANG_CAM_TIEU else 1
+	if kh and _la_khach_si(kh['name']):
+		ra.update(hang=None, diem_dung_duoc=0)
 	return ra
 
 
@@ -633,8 +638,12 @@ def _phan_moi(kh, noi_dia):
 	vi = _vi(kh["name"], hn)
 	if _qua_da_cap(kh["name"], noi_dia, tv.get("qua_chao_mung")):
 		qua["da_nhan"] = 1
+	si = _la_khach_si(kh["name"])
+	if si:
+		# mo 0, da_nhan 1: trang không mời nhận quà chào mừng hay quà sinh nhật theo hạng.
+		qua.update(mo=0, da_nhan=1)
 	tao = kh.get("creation")
-	return {"ho_so": ho_so, "anh": anh, "muc": muc, "vi": vi, "qua": qua, "tien_do": _tien_do(kh["name"]),
+	return {"ho_so": ho_so, "anh": anh, "muc": muc, "vi": vi, "qua": qua, "tien_do": None if si else _tien_do(kh["name"]),
 		"vi_cho": len(vi_du_dieu_kien(kh, noi_dia, hn)),
 		"ma_tv": kh["name"], "tu_nam": str(tao)[:4] if tao else "", "tu_thang": thang_nam(tao)}
 
@@ -913,6 +922,8 @@ def nhan_qua(quay=None):
 	if ly or not kh:
 		return {'ok':0, 'ly_do':ly or 'ho_so_thieu', 'thieu':[] if ly else ['ten', 'sinh_nhat', 'dong_y']}
 	khach = kh["name"]
+	if _la_khach_si(khach):
+		return {'ok':0, 'ly_do':'khach_si'}
 	crm._ho_so(khach, tao=True)
 	frappe.db.sql("select name from `tabVagabond Ho So CRM` where name = %s for update", (khach,))
 	tv = _ho_so_tv(khach)
@@ -1053,6 +1064,12 @@ LY_VI = {
 	"chua_co_sinh_nhat": "khách chưa khai ngày sinh",
 	"chua_toi_thang_sinh_nhat": "chưa tới tháng sinh nhật của khách",
 }
+
+
+def _la_khach_si(khach):
+	from vagabond.gia_si_don import khach_si
+
+	return khach_si(khach)
 
 
 def xet_vi(km, khach, sinh_nhat, sdt, hom_nay, la_nv=None):

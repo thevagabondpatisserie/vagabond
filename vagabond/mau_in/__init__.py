@@ -44,7 +44,7 @@ MAU_IN = {
 		"Vagabond Huong Dan Che Bien"),
 	# To ke hoach san xuat A4 dan bep, them 28/08/2026. In tren chinh
 	# Production Plan cua ERPNext nen ban Desk va ban app in ra giong nhau.
-	# v1315: thân mẫu ở vagabond/don_dat_hang.py. Trước khi đè lần đầu phải chép địa chỉ kho sang cài đặt.
+	# v1322: thân mẫu ở vagabond/don_dat_hang.py. Trước khi đè lần đầu phải chép địa chỉ kho sang cài đặt.
 	"Vagabond - Đơn đặt hàng": ("don_dat_hang.html", "Purchase Order"),
 	"Vagabond - Phiếu giao hàng nội bộ": ("phieu_giao_noi_bo.html", "Stock Entry"),
 	"Vagabond - Kế hoạch sản xuất": ("ke_hoach_san_xuat.html", "Production Plan"),
@@ -63,7 +63,7 @@ def doc_mau(ten_tep):
 		return f.read()
 
 
-# Mẫu trước v1315 chỉ nằm trên site, git chưa từng giữ: cất nguyên văn (tắt) trước lần đè đầu tiên.
+# Mẫu trước v1322 chỉ nằm trên site, git chưa từng giữ: cất nguyên văn (tắt) trước lần đè đầu tiên.
 CHI_TREN_SITE = {"phieu_giao_noi_bo.html": "vgb_giay_noi_bo"}
 
 

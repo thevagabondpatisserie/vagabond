@@ -7,6 +7,7 @@ import datetime
 import re
 
 from vagabond import so_don_erp_thuan as S
+from vagabond.hoi_truoc_giao_thuan import sales_da_chon
 from vagabond.so_don_thuan import diem_theo_dia_chi, diem_theo_ten
 
 # Thẻ yêu cầu Sales bấm trên màn. Mã theo don_hang.TEN_THE (một nguồn tên thẻ).
@@ -79,6 +80,7 @@ def ra_man(o, giao_vn, ds_ch):
 	the = {x.get("id") for x in o.get("tags") or []}
 	return {"ten": ten, "sdt": sdt, "ten_nhan": nhan, "sdt_nhan": sdt_nhan,
 		"nhan_rieng": 1 if (nhan and nhan != ten) or (sdt_nhan and sdt_nhan != sdt) else 0,
+		"nhan_chac": 1 if sa.get("nhan_chac") else 0,
 		"tu_lay": 1 if o.get("received_at_shop") else 0, "cua_hang": diem_theo_ten(ch, ds_ch) or (diem_theo_dia_chi(sa.get("address"), ds_ch) if o.get("received_at_shop") else ""),
 		"dia_chi": "" if o.get("received_at_shop") else sa.get("full_address") or sa.get("address") or "",
 		"ngay": giao_vn.strftime("%Y-%m-%d") if giao_vn else "", "khung_gio": khung_cua(o, giao_vn),
@@ -101,7 +103,9 @@ def ra_the(m):
 	"""Các ô của đơn -> ô của thẻ Tạo đơn."""
 	p = {k: m.get(k) for k in O_CHUNG}
 	p.update({"nguoi_nhan_la_nguoi_dat": 0 if m.get("nhan_rieng") else 1, "tai_quay": m.get("tu_lay") or 0, "vat": m.get("hd") or 0,
-		"mien_phi": 0, "ly_do_giam": "", "sales": "", "thanh_toan": "", "the": [], "mon": [dict(x) for x in m.get("mon") or []]})
+		"mien_phi": 0, "ly_do_giam": "", "sales": "", "thanh_toan": "", "the": [], "mon": [dict(x) for x in m.get("mon") or []],
+		# Mở lại đơn đã chốt người nhận: thẻ nhớ lựa chọn đó, dán hay lưu địa chỉ có số lạ không tự đổi (Codex #1342).
+		"sales_chon": ["nguoi_nhan_la_nguoi_dat"] if m.get("nhan_chac") and not m.get("nhan_rieng") else []})
 	return p
 
 
@@ -112,6 +116,8 @@ def tu_the(p, m_cu, mon_hop_le):
 	m = {k: p.get(k) for k in O_CHUNG}
 	m.update({"nhan_rieng": 0 if p.get("nguoi_nhan_la_nguoi_dat") else 1, "tu_lay": 1 if p.get("tai_quay") else 0, "hd": 1 if p.get("vat") else 0,
 		"the": m_cu.get("the") or []})
+	# Codex #1347: Sales tự bấm người nhận là người đặt thì vận đơn không đoán lại theo số trong ô địa chỉ.
+	m["nhan_chac"] = 0 if m["nhan_rieng"] else 1 if sales_da_chon(p) or m_cu.get("nhan_chac") else 0
 	if p.get("mien_phi") or m["tu_lay"]:
 		m["phi_giao"] = 0
 	if _so_dt(m["mst"]) == _so_dt(m_cu.get("mst")):
@@ -220,7 +226,8 @@ def than_don(p, cu, ds_ch, hoa_don=None):
 	giu = [x for x in (cu or {}).get("tags") or [] if x.get("id") not in THE_CHON + (THE_HD,) and not S.RE_THE_GIO.match(x.get("name") or "")]
 	ma_gio = next((k for k, v in S.THE_GIO.items() if v == khung), 0)
 	than = {"bill_full_name": ten, "bill_phone_number": sdt,
-		"shipping_address": {"full_name": nhan, "phone_number": sdt_nhan, "address": dia_chi, "full_address": dia_chi},
+		"shipping_address": {"full_name": nhan, "phone_number": sdt_nhan, "address": dia_chi, "full_address": dia_chi,
+			"nhan_chac": 1 if p.get("nhan_chac") else 0},
 		"note": "\n".join(ghi), "note_print": _chu(p.get("loi_chuc"), 1000), "received_at_shop": tu_lay,
 		"shipping_fee": 0 if tu_lay else int(S.so(p.get("phi_giao"))), "total_discount": int(S.so(p.get("giam"))),
 		"estimate_delivery_date": S.utc_iso(moc_giao(p.get("ngay"), khung)),
@@ -262,6 +269,32 @@ def ly_do_khoa_tra(tt, vd="", hoa_don_ghi_so=0):
 	return "Đơn đã giao, không ghi tiền ở đây nữa. Báo Kế toán." if khoa.startswith("Đơn đang giao") else khoa
 
 
+# Khách bấm sang cổng thẻ rồi bỏ dở thì cổng không báo về: quá ngần này phút không còn coi là đang trả.
+PHUT_CONG_THE = 15
+
+
+def dang_o_cong(nhat_ky, bay_gio):
+	"""Giờ khách sang cổng trả thẻ mà chưa có kết quả, "" là không có ai đang trả. nhat_ky: ô onepay_gd của đơn."""
+	tu = (bay_gio - datetime.timedelta(minutes=PHUT_CONG_THE)).strftime("%Y-%m-%d %H:%M:%S")
+	return max((str(g.get("tao_luc") or "") for g in nhat_ky or [] if g.get("trang_thai") == "cho" and str(g.get("tao_luc") or "") >= tu), default="")
+
+
+def khoa_doi_cach(tt_cu, khoa, da_tra, cong, hd):
+	"""Vì sao chưa đổi được cách trả của đơn đã lên, rỗng là đổi được. khoa: ly_do_khoa_tra (huỷ, đã giao, đã ghi sổ hoá đơn).
+	hd: hoá đơn nháp {pt, do_may}. Đơn thẻ và chuyển khoản dùng chung một link nên đổi không làm hỏng link đã gửi khách."""
+	if khoa:
+		return khoa
+	if tt_cu == "hang_tang":
+		return "Đơn hàng tặng thì đổi cách trả ở Doanh số."
+	if S.so(da_tra) > 0:
+		return "Khách đã trả %s, không đổi cách trả nữa. Trả thêm bằng cách khác thì bấm Ghi đã trả." % S.vnd(da_tra)
+	if cong:
+		return "Khách đang ở trang trả thẻ từ %s. Chờ có kết quả, tối đa %d phút." % (cong[11:16], PHUT_CONG_THE)
+	if (hd or {}).get("pt") and not int(hd.get("do_may") or 0):
+		return "Hoá đơn nháp đã được chọn tay cách trả %s. Đổi ở Doanh số." % hd["pt"]
+	return ""
+
+
 def loi_doi_tt(tu, sang, ly_do, khoa):
 	if khoa:
 		return khoa
@@ -286,6 +319,8 @@ def thay_doi(a, b):
 		ra.append("Xuất hoá đơn VAT: %s" % ("không thành có" if b.get("hd") else "có thành không"))
 	if bool(a.get("tu_lay")) != bool(b.get("tu_lay")):
 		ra.append("Đổi sang khách tự lấy" if b.get("tu_lay") else "Đổi sang giao tận nơi")
+	if b.get("nhan_chac") and not a.get("nhan_chac"):
+		ra.append("Chốt người nhận là người đặt")
 	if a.get("cua_hang") != b.get("cua_hang"):
 		ra.append("Đổi cửa hàng")
 	for k, ten in (("phi_giao", "Phí giao"), ("giam", "Giảm giá")):

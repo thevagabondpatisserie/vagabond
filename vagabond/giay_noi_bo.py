@@ -1,4 +1,4 @@
-"""Bốn giấy còn lại theo khuôn chung `mau_giay` (v1315): biên bản bàn giao tiền mặt, biên bản đối chiếu nhà cung cấp,
+"""Bốn giấy còn lại theo khuôn chung `mau_giay` (v1322): biên bản bàn giao tiền mặt, biên bản đối chiếu nhà cung cấp,
 phiếu nhập kho, chứng từ thanh toán. Phần dựng THUẦN; hai hàm `vgb_giay_*` cuối tệp là cửa cho mẫu in Jinja.
 
 Dữ liệu vẫn đọc ở nơi cũ (`nop_quy`, `doi_chieu_ncc`, `mau_in/*.html`), ở đây chỉ trình bày."""

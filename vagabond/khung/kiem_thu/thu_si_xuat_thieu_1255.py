@@ -30,14 +30,19 @@ class PermissionError_(_fr.ValidationError):
 PermissionError_.__name__ = "PermissionError"
 
 
-def _chay(thieu=(), bat=True, loi_dn=None, tra_truoc=False, cho=("Bánh A 2 cái",)):
-	"""giao_hang thật trên Frappe giả. thieu: câu thiếu tồn; bat: bán trừ kho đã bật; loi_dn: lỗi lúc ghi phiếu giao."""
-	vet = {"dn": 0, "chan": 0, "lui": 0, "cap": None, "skip": []}
+def _chay(thieu=(), bat=True, loi_dn=None, tra_truoc=False, cho=("Bánh A 2 cái",), kho=KHO, kho_mon=None):
+	"""giao_hang thật trên Frappe giả. thieu: câu thiếu tồn; bat: bán trừ kho đã bật; loi_dn: lỗi lúc ghi phiếu giao.
+	kho_mon (v1287): {mã: kho} khai trên phiếu đặt, để món ở nhiều kho; thieu nhận cả hàm (kho, dòng)."""
+	mon = kho_mon or {"BANU00001": "Kho cũ"}
+	vet = {"ton": [], "dn": 0, "chan": 0, "lui": 0, "cap": None, "skip": []}
 	t = {"name": "SO-1", "ma": "BSI26110001", "trang_thai": "cho_giao", "nhan": "", "khach": "Quán Thử", "con_lai": 0.0,
 		"tra_truoc": 1 if tra_truoc else 0, "phieu": [{"name": "PE-1", "docstatus": 1}] if tra_truoc else [], "ghi_chu": "",
-		"dong": [{"ma": "BANU00001", "sl": 30}], "hoa_don": ""}
-	dn, si_dn, si_so = _Doc(doctype="Delivery Note", items=[_fr._dict(warehouse="Kho cũ")]), \
-		_Doc(doctype="Sales Invoice", items=[_fr._dict(warehouse=KHO)]), _Doc(doctype="Sales Invoice", items=[_fr._dict(warehouse="Kho cũ")])
+		"dong": [{"ma": ma, "sl": 30} for ma in mon], "hoa_don": ""}
+	def hang(k=None):
+		return [_fr._dict(item_code=ma, warehouse=k or "Kho cũ") for ma in mon]
+	dn, si_dn, si_so = _Doc(doctype="Delivery Note", items=hang()), _Doc(doctype="Sales Invoice", items=hang(KHO)), \
+		_Doc(doctype="Sales Invoice", items=hang())
+	vet["dong_dn"] = dn
 	goc_submit = dn.submit
 
 	def ghi_dn(*a, **k):
@@ -60,6 +65,10 @@ def _chay(thieu=(), bat=True, loi_dn=None, tra_truoc=False, cho=("Bánh A 2 cái
 		if thieu:
 			raise _fr.ValidationError("Số lượng xuất vượt quá tồn kho")
 
+	def thieu_ton(k, ds):
+		vet["ton"].append((k, [d["ma"] for d in ds]))
+		return thieu(k, ds) if callable(thieu) else list(thieu)
+
 	def cap(s, ds):
 		vet["cap"] = list(ds)
 	ps = [mock.patch.dict(sys.modules, mods), mock.patch.object(bs, "tom_tat", lambda n, khoa=False: dict(t)),
@@ -68,12 +77,15 @@ def _chay(thieu=(), bat=True, loi_dn=None, tra_truoc=False, cho=("Bánh A 2 cái
 		mock.patch.object(bs, "_quay", lambda: "SALES"), mock.patch.object(bs, "_kiem_quyen_giao", lambda: None),
 		mock.patch.object(bs, "_nguoi_mua", lambda k: {}), mock.patch.object(bs, "_con_cho_hang", lambda n: list(cho)),
 		mock.patch.object(hk, "ban_tru_kho_dang_bat", lambda c, n: bat),
-		mock.patch.object(xuat_kho, "_kho_that", lambda c: [_fr._dict(name=KHO)]),
-		mock.patch.object(xuat_kho, "_chan_qua_ton", chan), mock.patch.object(xuat_kho, "thieu_ton", lambda k, d: list(thieu)),
+		mock.patch.object(xuat_kho, "_kho_that", lambda c: [_fr._dict(name=k) for k in [KHO] + sorted(set((kho_mon or {}).values()) - {KHO, "Kho đã đóng"})]),
+		mock.patch.object(_fr, "get_all", lambda dt, **k: [_fr._dict(item_code=ma, warehouse=w) for ma, w in mon.items()], create=True),
+		mock.patch.object(_fr, "get_cached_value", lambda dt, n, f=None: 0 if n.startswith("DV") else 1, create=True),
+		mock.patch.object(bs, "_kho_mac_dinh", lambda ma, c: ""),
+		mock.patch.object(xuat_kho, "_chan_qua_ton", chan), mock.patch.object(xuat_kho, "thieu_ton", thieu_ton),
 		mock.patch.object(thu_tien, "nang_quyen_lap_phieu", lambda: contextlib.nullcontext("x")),
 		mock.patch.object(thu_tien, "_giu_chu", lambda d, g: None), mock.patch.object(utd, "cap_ung_truoc", cap),
 		mock.patch.object(_fr, "get_doc", lambda dt, n=None: _fr._dict(name="SO-1", customer="SI1")),
-		mock.patch.object(_fr.db, "get_value", lambda dt, n, f=None, **k: 1 if f == "is_stock_item" else None),
+		mock.patch.object(_fr.db, "get_value", lambda dt, n, f=None, **k: (0 if n.startswith("DV") else 1) if f == "is_stock_item" else None),
 		mock.patch.object(_fr.db, "set_value", lambda *a, **k: vet["skip"].append(a), create=True),
 		mock.patch.object(_fr.db, "rollback", lambda **k: vet.__setitem__("lui", vet["lui"] + 1), create=True),
 		mock.patch.object(_fr, "clear_last_message", lambda: None, create=True),
@@ -81,7 +93,7 @@ def _chay(thieu=(), bat=True, loi_dn=None, tra_truoc=False, cho=("Bánh A 2 cái
 	for p in ps:
 		p.start()
 	try:
-		return bs.giao_hang("SO-1", KHO), vet, si_dn, si_so
+		return bs.giao_hang("SO-1", kho), vet, si_dn, si_so
 	finally:
 		for p in reversed(ps):
 			p.stop()
@@ -93,7 +105,12 @@ def _thieu():
 	la("không phiếu giao, có hoá đơn", (kq["phieu_giao"], vet["dn"], si.docstatus, si_dn.get("docstatus") or 0), ("", 0, 1, 0))
 	la("kho xuất trên hoá đơn và từng dòng", (si.vgb_kho_xuat, [d.warehouse for d in si.items]), (KHO, [KHO]))
 	la("công nợ hạn 15 ngày, không tự cấn", (si.vgb_pt_thanh_toan, str(si.due_date), si.allocate_advances_automatically), ("Công nợ", "2026-11-20", 0))
-	la("mã đơn giữ như cũ", (si.custom_pancake_id, si.vgb_quay), ("BSI-BSI26110001", "SALES"))
+	la("mã đơn giữ như cũ", (si.custom_pancake_id, si.vgb_quay), ("BSI-BSI26110001", ""))
+	from vagabond import hddt_cho_xuat as hx
+	hd = {"custom_nguon": si.custom_nguon, "vgb_quay": si.vgb_quay}
+	la("vào đúng lượt xuất hoá đơn điện tử 23:00 và phép đếm tờ sót", (hx.nguon_con_thieu([hd], ["Pancake"], ["@", "D1"]),
+		hx.thuoc_diem_dang_xuat(hd, ["Pancake", "Khách sỉ"], ["@", "D1"])), (["Khách sỉ"], True))
+	la("tắt xuất ở Sales Online thì tờ này cũng tắt", hx.thuoc_diem_dang_xuat(hd, ["Pancake", "Khách sỉ"], ["D1"]), False)
 	la("phiếu đặt không chờ phiếu giao nữa", vet["skip"], [("Sales Order", "SO-1", "skip_delivery_note", 1)])
 	dung("người bấm biết món nào chờ", "Bánh A 2 cái" in kq["nhac"] and "tự trừ" in kq["nhac"])
 
@@ -138,7 +155,8 @@ def _mot_kho():
 	with mock.patch.object(diem_ban, "ma_theo_quay", lambda q: "D1" if q == "D1" else "SALES"), \
 			mock.patch.object(diem_ban, "theo_ma", lambda m: {"kho_tang": "Kho " + m}), \
 			mock.patch.object(hk, "_moc", lambda o: None), mock.patch.object(M, "moc_hieu_luc", lambda: None), \
-			mock.patch.object(_fr, "get_all", get_all, create=True):
+			mock.patch.object(_fr, "get_all", get_all, create=True), \
+			mock.patch.object(tb, "_kho_tren_dong", lambda ds: {t: {KHO} for t in ds}):
 		la("kho của từng tờ", [hk._kho_diem_ban(r) for r in hd], [KHO, "Kho SALES", "Kho D1"])
 		la("hàng về kho sỉ", tb._hd_cho(KHO), ["A"])
 		la("hàng về kho điểm", tb._hd_cho("Kho SALES"), ["B"])

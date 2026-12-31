@@ -112,7 +112,7 @@ def _dong_danh_sach_du_hai_dau():
 
 
 def _to_noi_bo(**them):
-	"""Từ v1315 tờ in do máy chủ dựng: kiểm trên chính tờ giấy, không dò chữ trong tệp JS."""
+	"""Từ v1322 tờ in do máy chủ dựng: kiểm trên chính tờ giấy, không dò chữ trong tệp JS."""
 	from vagabond.giay_ban_hang import phieu_giao
 
 	d = {"name": "VD-GIA", "la_dieu_chuyen": 1, "chung_tu_goc": "DC-GIA", "ten_kho_xuat": "Kho Xuất Giả", "dia_chi_lay": "1 Đường Lấy", "ten_kho_nhan": "Kho Nhận Giả",

@@ -472,7 +472,7 @@ def ghi_da_thu(name=None, so_tien=None, ma_giao_dich="", ngay=None):
 
 
 def _phieu_html(name):
-	"""Tờ A4 gửi khách, cùng khuôn với phiếu công nợ (`giay_khach`, v1315).
+	"""Tờ A4 gửi khách, cùng khuôn với phiếu công nợ (`giay_khach`, v1322).
 
 	Ba hàm định dạng gọi sang `cong_no` để tiền, ngày và số tiền bằng chữ chỉ có MỘT cách viết trong cả hệ."""
 	from vagabond import giay_khach, mau_giay

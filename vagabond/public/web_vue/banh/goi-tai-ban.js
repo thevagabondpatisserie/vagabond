@@ -98,12 +98,12 @@ export const MAU_GOI_BAN_NOI = `
       <header class="gb-dau-bang"><div class="gb-dau-chu"><small v-if="G.chon.m.nhomTen">{{ G.chon.m.nhomTen }}</small><h2 id="gb-chon-ten">{{ G.chon.m.ten }}</h2></div>
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="G.chon=null"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
-        <div class="gb-anh" v-if="G.chon.m.anh"><anh-mon :src="G.chon.m.anh"/></div>
+        <div class="gb-anh" v-if="G.chon.bt.anh || G.chon.m.anh"><anh-mon :src="G.chon.bt.anh || G.chon.m.anh"/></div>
         <div class="gb-gia" id="gbGiaChon">{{ tien(gb.giaChon.value) }}</div>
         <p class="gb-mo-ta" v-if="G.chon.m.mo_ta">{{ G.chon.m.mo_ta }}</p>
         <div class="gb-nhom" id="gbSize" v-if="G.chon.m.bienThe.length > 1">
-          <div class="gb-nhom-dau"><h3>{{ t('goi_ban_size','Size') }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
-          <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)">{{ bt.size || bt.ten }}<small>{{ tien(bt.gia) }}</small></button></div>
+          <div class="gb-nhom-dau"><h3>{{ G.chon.m.bienThe.some(b => b.nhiet) ? t('o2o_da_hay_nong','Đá hay nóng') : t('goi_ban_size','Size') }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
+          <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)">{{ gb.nhanBienThe(bt) }}<small>{{ tien(bt.gia) }}</small></button></div>
         </div>
         <div class="gb-nhom" v-for="n in G.chon.nhomTc" :key="n.nhom">
           <div class="gb-nhom-dau"><h3>{{ n.nhom }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
@@ -115,7 +115,7 @@ export const MAU_GOI_BAN_NOI = `
             <i class="gb-cb" aria-hidden="true"><bieu-tuong ten="tick"/></i><span>{{ x.ten }}</span><b>+{{ tien(x.gia) }}</b></button>
         </div>
       </div>
-      <footer class="gb-day">
+      <footer class="gb-day" v-if="gb.cheDo.value!=='dong'">
         <div class="gb-step"><button type="button" :aria-label="t('goi_ban_bot','Bớt một')" @click="gb.doiSlChon(-1)"><bieu-tuong ten="tru"/></button><span id="gbSlChon">{{ G.chon.sl }}</span><button type="button" :aria-label="t('goi_ban_them','Thêm một')" @click="gb.doiSlChon(1)"><bieu-tuong ten="cong"/></button></div>
         <button type="button" class="gb-cta" id="gbThemLy" @click="gb.xongChon()">{{ t('goi_ban_c7d1e2f3a','Thêm · {tien}',{tien: tien(gb.tongChon.value)}) }}</button>
       </footer>
@@ -135,6 +135,8 @@ export const MAU_GOI_BAN_NOI = `
           </div>
         </div>
         <template v-if="gb.cheDo.value!=='giao'">
+        <goi-y-mua id-khoi="gyBan" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','DÙNG CHUNG NÂNG VỊ') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
+          :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay"/>
         <div class="fld"><label for="gb-ghi"><span>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</span></label>
           <textarea id="gb-ghi" rows="2" maxlength="300" :placeholder="t('goi_ban_ghi_chu_goi','Ví dụ: mang trà ra trước, bánh để sau')" v-model="G.ghiChu"></textarea></div>
         <div class="fld"><label for="gb-ten"><span>{{ t('goi_ban_ten','Tên để quầy gọi (không bắt buộc)') }}</span></label>
@@ -149,7 +151,7 @@ export const MAU_GOI_BAN_NOI = `
         </div>
         </template>
         <template v-else>
-          <goi-y-mua id-khoi="gyQuay" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','ĂN KÈM CHO HỢP') : t('gy_tieu_uong','UỐNG KÈM CHO HỢP')"
+          <goi-y-mua id-khoi="gyQuay" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','DÙNG CHUNG NÂNG VỊ') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
             :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay" :thanh="gb.thanhMienPhiQuay.value"/>
           <div class="seg" id="gbWebCach" role="group" :aria-label="t('web_giao_cach','Cách nhận')">
             <button type="button" :class="{on: !G.web.tuLay}" :aria-pressed="String(!G.web.tuLay)" @click="G.web.tuLay=false; gb.xemGiaWeb()"><b>{{ t('web_giao_tan_noi','Giao tận nơi') }}</b><span>{{ t('web_giao_tan_noi_mo','Quầy gọi xe GreenSM khi đóng gói xong') }}</span></button>

@@ -1,4 +1,4 @@
-"""Giấy đề nghị thanh toán, hoàn ứng theo khuôn chung `mau_giay` (v1315). THUẦN: chỉ đọc dữ liệu đã có.
+"""Giấy đề nghị thanh toán, hoàn ứng theo khuôn chung `mau_giay` (v1322). THUẦN: chỉ đọc dữ liệu đã có.
 
 `ho_so_tt._to_app_html` đọc hồ sơ rồi gọi `dung`; phiếu trả trước đi cùng cửa nên ra cùng tờ."""
 

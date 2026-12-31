@@ -1,4 +1,4 @@
-/* v1315: Chữ ký của tôi ở màn Tài khoản: ký trên màn hình, chụp chữ ký để máy bỏ nền. Dữ liệu giả, chữ ký là nét vẽ bằng máy.
+/* v1322: Chữ ký của tôi ở màn Tài khoản: ký trên màn hình, chụp chữ ký để máy bỏ nền. Dữ liệu giả, chữ ký là nét vẽ bằng máy.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1315_chu_ky.cjs --che-do bat --khung 390x844 --ra <thư mục> */
 'use strict';
 var P = 'vagabond.chu_ky_nguoi.';

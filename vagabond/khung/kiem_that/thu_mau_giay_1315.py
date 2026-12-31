@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1315 chạy THẬT: chữ ký từng người (tệp riêng tư, chỉ chính mình, giữ bản cũ), đơn đặt hàng theo khuôn chung, đổi mẫu in cũ.
+"""v1322 chạy THẬT: chữ ký từng người (tệp riêng tư, chỉ chính mình, giữ bản cũ), đơn đặt hàng theo khuôn chung, đổi mẫu in cũ.
 
 Tài khoản, tệp, đơn mua, mẫu in đều do ca tự tạo; Cài đặt chạy trên bản riêng của ca. Không ghi sổ."""
 import base64
@@ -50,7 +50,7 @@ def _don_tep(*nguoi):
 			nen.xoa_tep_thu(t)
 
 
-@ca("v1315 thật: mỗi người chỉ lưu chữ ký của chính mình, tệp riêng tư, người khác không đọc được; ký lại thì giấy cũ giữ chữ ký cũ; ảnh sai dạng bị từ chối")
+@ca("v1322 thật: mỗi người chỉ lưu chữ ký của chính mình, tệp riêng tư, người khác không đọc được; ký lại thì giấy cũ giữ chữ ký cũ; ảnh sai dạng bị từ chối")
 def _chu_ky():
 	a, b = _tai_khoan(["Accounts Manager"]), _tai_khoan(["Accounts User"])
 	try:
@@ -85,7 +85,7 @@ def _chu_ky():
 		_don_tep(a, b)
 
 
-@ca("v1315 thật: tệp chữ ký gắn tay đang công khai được chuyển riêng tư, ô trên tài khoản đổi theo, giấy vẫn ra chữ ký; chạy lại không đổi gì")
+@ca("v1322 thật: tệp chữ ký gắn tay đang công khai được chuyển riêng tư, ô trên tài khoản đổi theo, giấy vẫn ra chữ ký; chạy lại không đổi gì")
 def _rieng_tu():
 	a = _tai_khoan(["Accounts User"])
 	try:
@@ -113,7 +113,7 @@ def _rieng_tu():
 		_don_tep(a)
 
 
-@ca("v1315 thật: đơn đặt hàng in theo khuôn chung đúng số tiền, thuế, địa chỉ kho theo ô cài đặt, chữ ký người lập; nháp không có chữ ký; in không đổi đơn")
+@ca("v1322 thật: đơn đặt hàng in theo khuôn chung đúng số tiền, thuế, địa chỉ kho theo ô cài đặt, chữ ký người lập; nháp không có chữ ký; in không đổi đơn")
 def _don():
 	w = _dung()
 	with nen.singles_rieng("Vagabond Settings"):
@@ -141,7 +141,7 @@ def _don():
 			_don_tep(u)
 
 
-@ca("v1315 thật: đổi mẫu đơn đặt hàng cũ chép địa chỉ sang cài đặt, cất mẫu cũ ở trạng thái tắt; chạy lại không đè cài đặt; mẫu không đọc được địa chỉ thì giữ nguyên")
+@ca("v1322 thật: đổi mẫu đơn đặt hàng cũ chép địa chỉ sang cài đặt, cất mẫu cũ ở trạng thái tắt; chạy lại không đè cài đặt; mẫu không đọc được địa chỉ thì giữ nguyên")
 def _doi_mau():
 	cu = '{% if "KA" in wh %}{% set wh_dc = "1 Đường Giả" %}{% endif %}<td>Người nhận: Người Giả · 0900 000 000<br></td>'
 
@@ -165,7 +165,7 @@ def _doi_mau():
 		la("chạy lại", (ddh.chuyen_tu_mau_cu(m), ddh.cai_dat_giao()), (True, "KA: Địa chỉ đã sửa"))
 
 
-@ca("v1315 thật: mẫu phiếu giao nội bộ chỉ có trên site được cất nguyên văn ở trạng thái tắt trước khi đổi; đồng bộ lần hai không đè bản đã cất")
+@ca("v1322 thật: mẫu phiếu giao nội bộ chỉ có trên site được cất nguyên văn ở trạng thái tắt trước khi đổi; đồng bộ lần hai không đè bản đã cất")
 def _cat_mau():
 	from unittest.mock import patch
 
@@ -187,7 +187,7 @@ def _cat_mau():
 		la("bản cất giữ nguyên", doc(cat), (1, cu))
 
 
-@ca("v1315 thật: phiếu giao nội bộ và kế hoạch sản xuất dựng được qua đúng mẫu in khai trong repo")
+@ca("v1322 thật: phiếu giao nội bộ và kế hoạch sản xuất dựng được qua đúng mẫu in khai trong repo")
 def _mau_moi():
 	from vagabond.mau_in import doc_mau
 
@@ -201,7 +201,7 @@ def _mau_moi():
 	dung("kế hoạch", "MA-GIA" in h and "12 Nos" in h and "CHƯA CHỐT" in h)
 
 
-@ca("v1315 thật: chữ ký gắn tay không ghi thuộc ô nào, ký lại trên app thì giấy cũ vẫn ra chữ ký cũ, giấy mới ra chữ ký mới; tệp khác của tài khoản không lọt vào")
+@ca("v1322 thật: chữ ký gắn tay không ghi thuộc ô nào, ký lại trên app thì giấy cũ vẫn ra chữ ký cũ, giấy mới ra chữ ký mới; tệp khác của tài khoản không lọt vào")
 def _gan_tay():
 	from PIL import Image
 
@@ -228,7 +228,7 @@ def _gan_tay():
 		_don_tep(a)
 
 
-@ca("v1315 thật: máy tự đo đúng cỡ của bộ dựng PDF, tờ một dòng ra đúng một trang")
+@ca("v1322 thật: máy tự đo đúng cỡ của bộ dựng PDF, tờ một dòng ra đúng một trang")
 def _mot_trang():
 	from frappe.utils.pdf import get_pdf
 	from pypdf import PdfReader
@@ -244,7 +244,7 @@ def _mot_trang():
 	dung("đã nhớ cỡ", frappe.cache().get_value("vgb_phong_to_giay") in ("1", "1.25"))
 
 
-@ca("v1315 thật: báo giá nháp xem và tải đều không có chữ ký; bản đính thư gửi khách và bản sau khi gửi có đúng chữ ký người lập")
+@ca("v1322 thật: báo giá nháp xem và tải đều không có chữ ký; bản đính thư gửi khách và bản sau khi gửi có đúng chữ ký người lập")
 def _bao_gia():
 	from vagabond import bao_gia as bg
 	from vagabond.khung.kiem_that import thu_thue_bao_gia_1055 as tb

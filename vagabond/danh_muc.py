@@ -33,7 +33,7 @@ from frappe.model.naming import getseries
 from frappe.utils import cint, flt
 
 from vagabond import bao_bi as mua_bao_bi
-from vagabond import diem_ban, ma_trung
+from vagabond import diem_ban, ma_trung, size_mon
 
 QUYEN_TAO = {
 	"System Manager",
@@ -231,7 +231,8 @@ def _ten_day_du(loai, ten, quy_cach):
 	ten = " ".join(str(ten or "").split())
 	qc = " ".join(str(quy_cach or "").split())
 	if qc and loai["ban"]:
-		return "%s, %s" % (ten, qc)
+		# v1307: "12cm" viết về "size 12cm", kiểu chữ web đọc ra cỡ bánh.
+		return "%s, %s" % (ten, size_mon.chuan_quy_cach(qc))
 	return ten
 
 
@@ -332,6 +333,8 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None, thuong_hieu=None):
 	kq = ma_trung.tim(ten_moi, nhom) if len(chuan_ten(ten_moi)) >= 3 else {"trung": [], "gan": []}
 	chan, gan = kq["trung"], kq["gan"]
 	loi = _loi_ten_loai(nhom, ten_moi, thuong_hieu) if len(chuan_ten(ten_moi)) >= 3 else ""
+	if not loi and l["ban"] and size_mon.nhieu_size(qc):
+		loi = size_mon.cau_gop(qc)
 	if loi:
 		canh_bao.append(loi)
 	if gan:
@@ -512,6 +515,9 @@ def mo_ma(
 	if len(ten) < 3:
 		frappe.throw("Tên mặt hàng ngắn quá, vui lòng gõ đủ tên.")
 	qc = " ".join(str(quy_cach or "").split())
+	# v1307: mỗi size một mã một giá. Ô gộp "12, 14, 16cm" ra đúng một mã sai.
+	if l["ban"] and size_mon.nhieu_size(qc):
+		frappe.throw(size_mon.cau_gop(qc))
 	day_du = _ten_day_du(l, ten, qc)
 
 	# v992: cùng phép kiểm với hook của Item, chạy sớm để chưa cấp số đã báo.

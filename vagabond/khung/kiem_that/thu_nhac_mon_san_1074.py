@@ -56,6 +56,9 @@ def _danh_dau():
 		_DA_TAO.append((g.DT, ten))
 		la("chỉ sàn, điểm vừa bấm", [nhom("KTA", "grab"), nhom("KTA", "shopee"), nhom("KTB", "grab")], [["da_tat"], ["tat"], ["tat"]])
 		frappe.db.set_value(g.DT, ten, "luc", "2026-12-26 08:01:02")
+		from vagabond import kiem_kho
+		with patch.object(kiem_kho, "ma_an_con", lambda d, n: {ma} if d == "KTA" else set()):
+			la("v1299 quầy đang giấu số: vẫn nhắc, không in số còn", [[(y["ma"], y["con"]) for y in g.bang(d)["kenh"][-1]["tat"]] for d in ("KTA", "KTB")], [[(ma, None)], [(ma, 1)]])
 		g.danh_dau("KTA", "grab", [ma], 1)
 		la("bấm lại giữ giờ đầu", str(frappe.db.get_value(g.DT, ten, "luc")), "2026-12-26 08:01:02")
 		la("một dòng", frappe.db.count(g.DT, {"ma_hang": ma}), 1)

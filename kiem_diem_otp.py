@@ -1492,7 +1492,7 @@ def _phong_gia():
 
 
 def _nap_khuon_giay():
-	"""Khuon giay A4 THAT (mau_giay, giay_ban_hang, v1315), chi thay logo vi logo doc qua frappe."""
+	"""Khuon giay A4 THAT (mau_giay, giay_ban_hang, v1322), chi thay logo vi logo doc qua frappe."""
 	import importlib
 	import sys
 	cu = sys.modules.get("vagabond.phong_chu")
@@ -2197,7 +2197,7 @@ la("nhanh moi dung chung phep bang_thue", "bang_thue(" in _than_tinh, True)
 la("dong moi lay muc thue cua to lam mac dinh", "else flt(doc.thue_pt)" in _bg2_src, True)
 la("bang tom tat tinh luc doc, khong luu", "def tom_tat_thue(doc):" in _bg2_src, True)
 la("bang tom tat khong nam trong doctype", '"fieldname": "tom_tat_thue"' in _bgto, False)
-# v1315: soi tren chinh to in, khong do chuoi trong ma nguon.
+# v1322: soi tren chinh to in, khong do chuoi trong ma nguon.
 if _ns_full:
 	_to_t = _dung_to({"tom_tat_thue": {"theo_muc": [{"thue_pt": 8, "tien_hang": 10000000, "tien_thue": 800000},
 		{"thue_pt": 10, "tien_hang": 13563636, "tien_thue": 1356364}], "tien_hang": 23563636, "tien_thue": 2156364, "tong_cong": 25720000}}) or ""
@@ -3969,7 +3969,7 @@ la("thu bao NCC bi chan voi ho so hoan ung",
 la("moi dong luu ten nha cung cap cua rieng no",
    '"ben_ban": hd.supplier_name or hd.supplier or "",' in _hs35, True)
 la("chi tiet tra ve so nha cung cap", '"so_ncc": len({' in _hs35, True)
-# v1315: ten nha tren to in dung that o khung/kiem_thu/thu_mau_giay_1315.py (ca hoan ung nhieu nha).
+# v1322: ten nha tren to in dung that o khung/kiem_thu/thu_mau_giay_1315.py (ca hoan ung nhieu nha).
 _gd35 = open("vagabond/giay_de_nghi.py", encoding="utf-8").read()
 la("to in ghi ten nha cung cap trong bang khi gom nhieu nha", "if nhieu_nha and ben:" in _gd35, True)
 

@@ -265,7 +265,7 @@ def to_de_nghi(name, cong_ty=None, chi_doc=False):
 		hs.update(ten_nhan=hs["ten_ncc"], stk_nhan="", ngan_hang_nhan="")
 	ky = {b["ma"]: b["ai"] for b in hs["chuoi"] if b["xong"]}
 	hs.update(nguoi_tao_ten=ky.get("lap") or "", fin_ten=ky.get("fin") or "", gd_ten=ky.get("gd") or "")
-	# Chữ ký trên giấy lấy theo đúng tài khoản đã bấm và lúc bấm (v1315).
+	# Chữ ký trên giấy lấy theo đúng tài khoản đã bấm và lúc bấm (v1322).
 	hs.update(nguoi_tao=pe.owner, tao_luc=str(pe.creation or ""))
 	for b in hs["chuoi"]:
 		if b["ma"] in ("fin", "gd"):

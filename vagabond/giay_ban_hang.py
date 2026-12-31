@@ -1,4 +1,4 @@
-"""Giấy tờ bán hàng theo khuôn chung `mau_giay` (v1315): báo giá, đầu và ô ký của hợp đồng mua bán, phiếu giao hàng.
+"""Giấy tờ bán hàng theo khuôn chung `mau_giay` (v1322): báo giá, đầu và ô ký của hợp đồng mua bán, phiếu giao hàng.
 
 THUẦN: `bao_gia._html`, `hop_dong_pdf._html`, `van_don.phieu_in` đọc hệ rồi gọi vào đây."""
 

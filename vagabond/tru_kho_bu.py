@@ -252,8 +252,24 @@ def tat_ca_kho_diem():
 def kho_cho_rieng(kho_ds):
 	"""Trong các kho này, kho nào có hoá đơn đơn sỉ (kho người bán chọn, v1255) đang chờ hàng."""
 	kho_ds = sorted({k for k in kho_ds or [] if k})
-	return set(frappe.get_all("Sales Invoice", filters={"vgb_kho_xuat": ["in", kho_ds], "docstatus": 1,
-		"vgb_tru_kho_ban": 1, "vgb_chua_tru_kho": 1}, pluck="vgb_kho_xuat", limit_page_length=0)) if kho_ds else set()
+	if not kho_ds:
+		return set()
+	loc = {"docstatus": 1, "vgb_tru_kho_ban": 1, "vgb_chua_tru_kho": 1}
+	ra = set(frappe.get_all("Sales Invoice", filters=dict(loc, vgb_kho_xuat=["in", kho_ds]), pluck="vgb_kho_xuat",
+		limit_page_length=0))
+	# v1287: mỗi món của đơn sỉ ở kho của nó, không chỉ kho ghi ở đầu hoá đơn.
+	cho = frappe.get_all("Sales Invoice", filters=dict(loc, vgb_kho_xuat=["is", "set"]), pluck="name", limit_page_length=0)
+	return ra | {k for ds in _kho_tren_dong(cho).values() for k in ds if k in kho_ds}
+
+
+def _kho_tren_dong(ten_ds):
+	"""{hoá đơn: tập kho trên các dòng hàng} của các hoá đơn sỉ."""
+	ra = {}
+	for lo in _lo(ten_ds):
+		for r in frappe.db.sql("""select distinct parent, warehouse from `tabSales Invoice Item`
+			where parenttype = 'Sales Invoice' and parent in %(ten)s and ifnull(warehouse, '') != ''""", {"ten": tuple(lo)}):
+			ra.setdefault(r[0], set()).add(r[1])
+	return ra
 
 
 def _la_hang_ton(ma):
@@ -261,12 +277,12 @@ def _la_hang_ton(ma):
 
 
 def can_cua(si, kho):
-	"""Lượng phải trừ theo (mã, kho điểm bán), đúng đơn vị kho của lõi."""
+	"""Lượng phải trừ theo (mã, kho), đúng đơn vị kho của lõi."""
 	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho, si.get("posting_date"),
-		si.get("vgb_nvl_ct"))
+		si.get("vgb_nvl_ct"), si=si)
 
 
-def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None, moc=None):
+def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None, moc=None, si=None):
 	"""Một nguồn cho số cần trừ: dùng cho cả một tờ (can_cua) lẫn cả lô (_dung).
 
 	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
@@ -275,12 +291,15 @@ def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None, moc=None):
 	ct_luu: số nguyên liệu công thức đã chốt lúc ghi sổ (ô vgb_nvl_ct); có thì
 	dùng đúng số đó, không đọc lại công thức mặc định hiện tại (Codex #833 P1).
 	moc: ngày bật đã đọc sẵn khi tính cả lô; None thì tự đọc (nút Trừ bù).
+	si: hoá đơn, để biết từng dòng trừ ở kho nào (hach_toan_kho.kho_cua_dong); thành phần bộ theo kho dòng bộ.
 	"""
-	from vagabond.hach_toan_kho import nhu_cau_kho
+	from vagabond.hach_toan_kho import kho_cua_dong, nhu_cau_kho
 	from vagabond.tru_nvl_cong_thuc import can_cong_thuc, doc_luu
-	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho, stock_qty=d.get("stock_qty"))
+	si = si or {}
+	kho_bo = {d.get("name"): kho_cua_dong(si, d, kho) for d in items if d.get("name")}
+	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho_cua_dong(si, d, kho), stock_qty=d.get("stock_qty"))
 		for d in items if _la_hang_ton(d.get("item_code"))]
-	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho, qty=p.get("qty"))
+	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho_bo.get(p.get("parent_detail_docname")) or kho, qty=p.get("qty"))
 		for p in packed if _la_hang_ton(p.get("item_code"))]
 	chot = doc_luu(ct_luu)
 	if chot is None:
@@ -340,11 +359,11 @@ def _dong_hang_nhieu(ten_ds):
 	"""({hoá đơn: [dòng hàng]}, {hoá đơn: [thành phần bộ]}) đọc theo lô."""
 	items, packed = {}, {}
 	for lo in _lo(ten_ds):
-		for r in frappe.db.sql("""select parent, item_code, stock_qty from `tabSales Invoice Item`
+		for r in frappe.db.sql("""select parent, name, item_code, stock_qty, warehouse from `tabSales Invoice Item`
 			where parenttype = 'Sales Invoice' and parent in %(ten)s order by parent, idx""",
 				{"ten": tuple(lo)}, as_dict=True):
 			items.setdefault(r.parent, []).append(r)
-		for r in frappe.db.sql("""select parent, item_code, qty from `tabPacked Item`
+		for r in frappe.db.sql("""select parent, item_code, qty, parent_detail_docname from `tabPacked Item`
 			where parenttype = 'Sales Invoice' and parent in %(ten)s order by parent, idx""",
 				{"ten": tuple(lo)}, as_dict=True):
 			packed.setdefault(r.parent, []).append(r)
@@ -411,7 +430,8 @@ def _lap_phieu(si, kho, tk, lay, nguon):
 	se.stock_entry_type = "Material Issue"
 	se.purpose = "Material Issue"
 	se.company = si.company
-	se.from_warehouse = kho
+	cac_kho = {k for _ma, k in lay}
+	se.from_warehouse = cac_kho.pop() if len(cac_kho) == 1 else kho
 	se.vgb_hd_tru_bu = si.name
 	se.remarks = ("Trừ kho bù cho hoá đơn %s (bán lúc kho chưa có hàng, hoặc nguyên liệu theo công thức món "
 		"không theo dõi tồn). Lập bởi: %s." % (si.name, nguon))[:1000]
@@ -500,6 +520,12 @@ def tru_bu(ten_si, nguon="máy", tay=False, tran=None, vua_lam=None):
 			return {"ok": 0, "loi": "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi}
 		da = da_tru_cua(si.name)
 		thieu = con_thieu(can_cua(si, kho), da)
+		try:
+			for k in sorted({k for _ma, k in thieu} - {kho}):
+				tk_gia_von(si, k)
+		except Exception as loi:
+			frappe.clear_last_message()
+			return {"ok": 0, "loi": "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi}
 		from vagabond import moc_dem
 		ban_luc = moc_dem.luc_ban(si)
 		dem = {k: v for k, v in moc_dem.dem_sau(thieu, ban_luc).items() if k not in (vua_lam or ())}
@@ -592,7 +618,9 @@ def _hd_cho(kho=None, tu_dong=True, diem=None):
 		return [r.name for r in ds]
 	# diem: nút Trừ bù cả điểm gồm cả đơn sỉ của điểm đó xuất từ kho khác (v1255), đúng tập màn đang hiện.
 	from vagabond import diem_ban
-	return [r.name for r in ds if _kho_diem_ban(r) == kho
+	# v1287: hàng về kho nào thì gọi cả đơn sỉ có MÓN chờ ở kho đó.
+	tren_dong = _kho_tren_dong([r.name for r in ds if r.get("vgb_kho_xuat") and r.vgb_kho_xuat != kho])
+	return [r.name for r in ds if _kho_diem_ban(r) == kho or kho in tren_dong.get(r.name, ())
 		or (diem and r.get("vgb_kho_xuat") and (diem_ban.ma_theo_quay(r.vgb_quay) or "SALES") == diem)]
 
 
@@ -779,7 +807,7 @@ def _dung(rows):
 			kho_quay[q] = _kho_diem_ban(r)
 		kho = kho_quay[q]
 		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho, r.get("posting_date"),
-			r.get("vgb_nvl_ct"), moc) if kho else {}
+			r.get("vgb_nvl_ct"), moc, si=r) if kho else {}
 		cap_ton.update(can)
 		tam.append((r, kho, can, da_ds.get(r.name, {})))
 	ton = _ton(cap_ton)
@@ -787,7 +815,7 @@ def _dung(rows):
 	for r, kho, can, da in tam:
 		dong = []
 		for (ma, k) in sorted(can):
-			dong.append({"ma": ma, "ten": frappe.get_cached_value("Item", ma, "item_name") or ma,
+			dong.append({"ma": ma, "kho": k, "ten": frappe.get_cached_value("Item", ma, "item_name") or ma,
 				"dvt": frappe.get_cached_value("Item", ma, "stock_uom") or "",
 				"can": can[(ma, k)], "da_tru": flt(da.get((ma, k))), "ton": ton.get((ma, k), 0),
 				"nhan": nhan_dong(can[(ma, k)], da.get((ma, k)), ton.get((ma, k)))})

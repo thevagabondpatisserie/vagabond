@@ -110,7 +110,7 @@ def _tao():
 			la("bảng chỉ gồm hai ảnh làm được", sorted(b), ["/files/to.jpg", "/files/trong.png"])
 			nho = {u: os.path.join(g, "public", v.lstrip("/")) for u, v in b.items()}
 			with Image.open(nho["/files/to.jpg"]) as i:
-				la("cạnh dài về 144, giữ tỉ lệ", i.size, (144, 108))
+				la("cạnh dài về 360, giữ tỉ lệ", i.size, (360, 270))
 			with Image.open(nho["/files/trong.png"]) as i:
 				dung("nền trong thành trắng", min(i.getpixel((5, 5))) > 250)
 			la("chạy lại không làm lại", an.tao_thieu()[0], 0)

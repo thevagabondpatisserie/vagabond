@@ -1,4 +1,4 @@
-"""Khuôn chung cho giấy tờ khổ A4 của The Vagabond (v1315).
+"""Khuôn chung cho giấy tờ khổ A4 của The Vagabond (v1322).
 
 Anh Việt 31/12/2026 chốt mẫu "Khối chữ lớn" cho toàn bộ giấy A4: tên giấy chữ thật lớn bên trái, logo bên phải,
 kẻ ngang, không khung ô. Hai bản: bản gửi điện tử có khối xanh, bản in nền trắng một vạch đen (mảng màu in ra máy
