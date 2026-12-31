@@ -10,12 +10,11 @@ from vagabond.dong_bo_ten_bom import ten_cac_dong
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
 	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, don_vi_in, gom_ma_chung, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
-	html_danh_muc_nvl, html_danh_muc_tp, html_tinh, html_so_kho_ycsx, html_so_lenh_ycsx, chia_so_lenh, CHUA_KHAI_BEP, la_btp_can, la_dem_cai, la_thanh_pham,
+	html_danh_muc_nvl, html_danh_muc_tp, html_tinh, html_so_kho_ycsx, html_so_lenh_ycsx, chia_so_lenh, la_btp_can, la_dem_cai, la_thanh_pham,
 	mo_cong_thuc, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
 )
-from vagabond import giay_nop
-from vagabond.giay_bep_bo import html_bo, soan_bo, to_phai_nop, tom_tat_bo
+from vagabond.giay_bep_bo import html_bo, soan_bo, tom_tat_bo
 from vagabond.ten_btp import la_ma_btp
 
 
@@ -196,7 +195,6 @@ def tep_in(loai, ma=None, so_to=1):
 	if loai not in LOAI_MAU:
 		frappe.throw("Chưa có mẫu giấy này.")
 	if loai == "so_lenh":
-		giay_nop.ghi_so_lenh()
 		return {"html": html_tinh(MAU_SO_LENH)}
 	if loai == "so_kho":
 		return {"html": html_tinh(MAU_SO_KHO)}
@@ -232,9 +230,7 @@ def tep_in(loai, ma=None, so_to=1):
 	if not 1 <= so_to <= TOI_DA_TO:
 		frappe.throw("Số tờ mỗi món từ 1 tới %d." % TOI_DA_TO)
 	cac_btp = _cac_phieu(cac_ma, "Chọn lại trong danh sách.")
-	kq = {"html": html_can_me_in_san(cac_btp, so_to), "so_to": len(cac_btp) * so_to}
-	giay_nop.ghi_can_me(cac_btp)
-	return kq
+	return {"html": html_can_me_in_san(cac_btp, so_to), "so_to": len(cac_btp) * so_to}
 
 
 def _ngay_ycsx(ngay):
@@ -286,7 +282,13 @@ def _ycsx(ngay):
 		join `tabMaterial Request Item` mi on mi.parent = mr.name
 		where mr.material_request_type = 'Manufacture' and mr.docstatus = 1 and mr.status != 'Stopped'
 			and mi.schedule_date = %s""", (d,))[0][0]
-	mon = {r.item_code: r.sl for r in dong}
+	k = bung_mon({r.item_code: r.sl for r in dong})
+	return dict(k, ngay=d, so_phieu=so_phieu, so_mon=len(k["mon"]), khong_mon=[{"ten": x["ten"], "anh": x["anh"]} for x in k["khong_mon"]])
+
+
+def bung_mon(mon):
+	"""Bung công thức của mon {mã: lượng theo đơn vị kho}: {mon, chac, nho, khong_mon, bom_cua}. Màn In giấy cho bếp và
+	danh sách món phải ghi giấy (giay_nop.py) dùng chung một phép."""
 	boms = frappe.get_all("BOM", filters={"is_default": 1, "is_active": 1, "docstatus": 1},
 		fields=["name", "item", "quantity"], limit_page_length=0)
 	bom_cua, ten_bom = {}, {}
@@ -311,14 +313,14 @@ def _ycsx(ngay):
 			continue
 		b = bom_cua.get(m)
 		if not b:
-			khong_btp.append({"ten": "%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name), "anh": it.image or ""})
+			khong_btp.append({"ma": m, "ten": "%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name), "anh": it.image or ""})
 			continue
 		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"], "anh": it.image or ""})
 	# Món chưa có công thức, một nguồn cho cả tên trên màn, trên Sổ kho và số tờ trống gợi ý.
-	khong_mon = sorted(({"ten": items[m].item_name if m in items else m, "anh": (items[m].image if m in items else "") or ""}
+	khong_mon = sorted(({"ma": m, "ten": items[m].item_name if m in items else m, "anh": (items[m].image if m in items else "") or ""}
 		for m in khong), key=lambda x: x["ten"]) + khong_btp
 	chac, nho = chia_ycsx(sap_ycsx(ds))
-	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon, "bom_cua": bom_cua}
+	return {"mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon, "bom_cua": bom_cua}
 
 
 def _du_lieu_bo(k):
@@ -374,7 +376,6 @@ def tep_bo_banh(ngay, ma, bep=""):
 	h, so = html_bo(cac_bo, frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
 	if not so:
 		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
-	giay_nop.ghi_bo(to_phai_nop(cac_bo, (bep or "").strip()), k["ngay"])
 	return {"html": h, "so_to": so}
 
 
@@ -407,10 +408,8 @@ def tep_ycsx(ngay, phan):
 		lenh = _mon_so_lenh(k["mon"])
 		if not lenh:
 			frappe.throw("Ngày này không có thành phẩm nào trên phiếu Yêu cầu sản xuất.")
-		kq = {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
+		return {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
 			"so_to": len(chia_so_lenh(lenh))}
-		giay_nop.ghi_so_lenh([t for t in chia_so_lenh(lenh) if t[0] != CHUA_KHAI_BEP], k["ngay"])
-		return kq
 	if phan == "trong":
 		so_to = so_to_trong(len(k["khong_mon"]))
 		if not so_to:
@@ -420,9 +419,7 @@ def tep_ycsx(ngay, phan):
 	if not cac:
 		frappe.throw("Ngày này không có bán thành phẩm nào trong tệp này.")
 	cac_btp = [_phieu_btp(b) for b in cac]
-	kq = {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
-	giay_nop.ghi_can_me(cac_btp, k["ngay"])
-	return kq
+	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
 
 
 @frappe.whitelist()
@@ -444,6 +441,4 @@ def tep_can_me_chon(ma=None, so_trong=0, ngay=None):
 	if len(cac_ma) > TOI_DA_CHON:
 		frappe.throw("Mỗi lần in tối đa %d món. Bỏ bớt rồi in đợt sau." % TOI_DA_CHON)
 	cac_btp = _cac_phieu(cac_ma, "Soạn lại rồi chọn lại.")
-	kq = {"html": html_can_me_chon(cac_btp, so_trong), "so_to": len(cac_btp) + so_trong}
-	giay_nop.ghi_can_me(cac_btp, _ngay_ycsx(ngay) if ngay else None)
-	return kq
+	return {"html": html_can_me_chon(cac_btp, so_trong), "so_to": len(cac_btp) + so_trong}

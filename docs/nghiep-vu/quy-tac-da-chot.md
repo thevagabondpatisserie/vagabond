@@ -861,3 +861,10 @@
 - Vẽ cùng nét bút với tranh Vào ca, Ra ca. Ba bìa phố, vũ trụ, đoàn tàu xoay mỗi tuần; cao thấp, to nhỏ đúng theo doanh thu từng ngày.
 - 08:00 thứ Sáu gửi tóm tắt vào nhóm Zalo Ban giám đốc (anh yêu cầu 30/12/2026), mỗi tuần một tin, loại Bản tin tuần, tháng.
 - Giảm thì ghi giảm. Đơn rất lớn làm lệch phép so thì nói rõ. Không đếm chat riêng của nhân viên.
+
+## Món phải ghi giấy trên Bảng thông báo của bếp (anh Việt 31/12/2026, v1276)
+- Anh dặn: bảng của Bếp Pastry và Bếp Baker liệt kê luôn món nào hôm nay phải ghi giấy, món nào không cần, dài thì Xem thêm; không chờ kế toán in giấy; ghi vào phiếu, sổ tay hay giấy nào cũng được, miễn có ghi.
+- Anh chọn "Mỗi món ghi một lần một tuần": hệ thống chia đều từ thứ Hai tới thứ Bảy, tối đa 15 món một bếp một ngày.
+- Phần suy luận của người làm, đổi được: cần từ 30% một mẻ hoặc chưa có công thức mới phải ghi; phiếu gửi từ 17 giờ là việc ngày mai; bánh thành phẩm chỉ ghi số làm được, số hỏng.
+- Không đoán: tên viết tay hợp hai món thì để quản lý bếp đánh dấu tay. Thiếu giấy không chặn Ra ca.
+- Một nguồn `giay_nop.lap_mon`, bung công thức chung với màn In giấy cho bếp (`giay_bep.bung_mon`). Ca chốt `thu_bang_tin_1262` (khung và bench).

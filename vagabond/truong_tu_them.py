@@ -413,6 +413,9 @@ def dung():
 	from vagabond import don_ve_erp
 
 	_dung_nhom(don_ve_erp.TRUONG_MOI, "don_ve_erp")
+	# v1271: lúc gửi phiếu Yêu cầu sản xuất. SAU don_ve_erp (chèn sau ô của nó).
+	from vagabond import giay_nop
+	_dung_nhom(giay_nop.TRUONG_MOI, "giay_nop")
 	# Nhet phuong thuc thanh toan moi cua ma nguon vao cau hinh DA LUU tren
 	# site. Khong co buoc nay thi them mot dong vao MAC_DINH chi co tac dung
 	# tren site trong - xem `pt_thanh_toan.bo_sung_mac_dinh`.

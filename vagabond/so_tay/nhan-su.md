@@ -1868,26 +1868,29 @@ Từ khoá: bảng thông báo, ghim tin, tin công ty, nhắc nhở, việc ri�
 - Quản lý ghim trong bộ phận mình phụ trách. Tin cho cả công ty do giám đốc ghim.
 - Tin chọn Một nhân viên thì chỉ người đó và người ghim thấy, app báo lên điện thoại của họ. Không ghi tiền, lương lên bảng.
 
-## Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
-Từ khoá: giấy bếp, tờ còn thiếu, xung phong, nộp giấy, phiếu cân mẻ, sổ lệnh sản xuất, bếp thiếu giấy
+## Giấy bếp hôm nay: món nào phải ghi, món nào không
+Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Nhân viên bếp, quản lý bếp | Nhân sự, Bảng thông báo | [[Xung phong nhận tờ này]] |
+| Nhân viên bếp, quản lý bếp | Nhân sự, Bảng thông báo | [[Xung phong]] |
 
 **Các bước**
-1. In giấy ở màn In giấy cho bếp như mọi ngày. In tờ nào thì cả bếp phải nộp lại tờ đó.
-2. Ai làm mẻ nào thì ghi phiếu mẻ đó rồi chụp gửi nhóm Zalo của bếp. Khoảng 20 phút sau, bảng tự đếm tờ đã nộp.
-3. Bảng còn tờ thiếu thì bấm [[Xung phong nhận tờ này]] để mọi người biết bạn đang làm. Bận quá thì bấm Thôi nhận.
-4. Gửi ảnh rồi mà bảng vẫn báo thiếu, hoặc hôm nay không làm món đó: quản lý bếp bấm nút ⋯ ở tờ đó, chọn Đã nộp rồi hoặc Hôm nay không làm món này.
+1. Đầu ca mở Nhân sự, xem Bảng thông báo. Phần Phải ghi là các món cả bếp cần ghi giấy hôm nay. Danh sách dài thì bấm Xem thêm.
+2. Bấm [[Xung phong]] ở món bạn làm để mọi người biết. Bận quá thì bấm Thôi nhận.
+3. Ghi vào phiếu cân mẻ, sổ tay hay giấy trắng đều được, không cần chờ in: tên món, số cân từng thứ và mẻ ra bao nhiêu.
+4. Chụp gửi nhóm Zalo của bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
+5. Gửi rồi mà vẫn báo thiếu, hoặc hôm nay không làm: quản lý bếp bấm nút ⋯, chọn Đã ghi rồi hoặc Hôm nay không làm món này.
 
 **Lưu ý**
-- Một ngày đủ giấy khi mọi tờ đã in được nộp trước 12 giờ trưa hôm sau.
-- Hàng T2 tới T7: dấu tích là đủ giấy, dấu chéo là còn thiếu, gạch ngang là ngày đó không in tờ nào.
-- Mỗi ca app nhắc hai lần: giữa ca và 30 phút trước khi hết ca. Đủ giấy thì không nhắc. Lời nhắc không nêu tên ai.
-- Thiếu giấy không chặn Ra ca.
-- Ảnh chụp tờ còn trống thì không tính là đã nộp. Phiếu cân mẻ thành phẩm và tờ trống viết tay chưa được đếm.
-- Bảng chỉ tự đếm khi giám đốc đã chọn nhóm bếp ở Cài đặt của Tin Zalo.
+- Danh sách tự soạn từ phiếu Yêu cầu sản xuất đã gửi. Mỗi món ghi một lần một tuần, từ thứ Hai tới thứ Bảy, mỗi bếp tối đa 15 món một ngày.
+- Món cần dưới 30% một mẻ thì không bắt ghi.
+- Phiếu gửi từ 17 giờ là việc của ngày mai.
+- Viết tên món đúng như trên bảng, tiếng Anh hay tiếng Việt đều được. Tên giống hai món thì hệ thống không đoán, quản lý bếp đánh dấu tay.
+- Một ngày đủ giấy khi mọi món phải ghi được nộp trước 12 giờ trưa hôm sau.
+- Hàng T2 tới T7: dấu tích là đủ giấy, dấu chéo là còn thiếu, gạch ngang là ngày đó không tính.
+- Mỗi ca app nhắc hai lần, không nêu tên ai. Thiếu giấy không chặn Ra ca.
+- Hệ thống chỉ tự đánh dấu khi giám đốc đã chọn nhóm bếp ở Cài đặt của Tin Zalo.
 
 ## Thưởng bếp nộp đủ giấy
 Từ khoá: thưởng nộp giấy, thưởng bếp, thưởng tuần, mức trần thưởng, dự trù thưởng
@@ -1905,4 +1908,4 @@ Từ khoá: thưởng nộp giấy, thưởng bếp, thưởng tuần, mức tr�
 - Thưởng cho mọi người của bếp đạt có chấm công trong tuần, không tính giám đốc.
 - Hệ thống không tự chi và không soạn phiếu vượt tổng tiền tối đa.
 - Mỗi tuần một phiếu. Huỷ phiếu thì soạn lại được.
-- Màn ghi rõ số tờ quản lý bếp đánh dấu tay và số tờ đã bỏ trong tuần để đối chiếu.
+- Màn ghi rõ số món quản lý bếp đánh dấu tay và số món đã bỏ trong tuần để đối chiếu.

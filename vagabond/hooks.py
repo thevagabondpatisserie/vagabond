@@ -1352,6 +1352,8 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	("Material Request", "on_submit", "vagabond.don_ve_erp.khi_ycsx"),
 	("Material Request", "on_cancel", "vagabond.don_ve_erp.khi_ycsx"),
 	("Material Request", "on_trash", "vagabond.don_ve_erp.khi_ycsx"),
+	# v1271: lúc gửi phiếu, để biết bếp làm hôm nay hay ngày mai (danh sách món phải ghi giấy).
+	("Material Request", "before_submit", "vagabond.giay_nop.ghi_luc_gui"),
 	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
 	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
 	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
