@@ -90,7 +90,7 @@ export function khoiDong(goc = '#app') {
          lạc sang đặt bánh trước; link QR đã in vẫn dùng được, không in lại. */
       const coQr = computed(() => !!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok));
       const laO2O = computed(() => coQr.value && S.tab === 'store');
-      /* Nền sáng của trang gọi món tại bàn (o2o.css) bật ngay khi link có mã bàn, để trang
+      /* Kiểu riêng của trang gọi món tại bàn (o2o.css) bật ngay khi link có mã bàn, để trang
          không nháy từ đen sang sáng; máy chủ báo mã sai thì trả về giao diện chung. */
       watch(() => !!kho.goiBan.G.link && (!kho.goiBan.G.daKiem || laO2O.value), v => document.documentElement.classList.toggle('o2o', v), {immediate: true});
       /* v722: các mục của bảng chọn mục (menu-muc.js) = các tab đang hiện, cùng điều

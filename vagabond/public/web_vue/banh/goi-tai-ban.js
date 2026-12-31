@@ -103,7 +103,7 @@ export const MAU_GOI_BAN_NOI = `
         <p class="gb-mo-ta" v-if="G.chon.m.mo_ta">{{ G.chon.m.mo_ta }}</p>
         <div class="gb-nhom" id="gbSize" v-if="G.chon.m.bienThe.length > 1">
           <div class="gb-nhom-dau"><h3>{{ G.chon.m.bienThe.some(b => b.nhiet) ? t('o2o_da_hay_nong','Đá hay nóng') : t('goi_ban_size','Size') }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
-          <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)"><bieu-tuong v-if="bt.nhiet" :ten="bt.nhiet"/>{{ gb.nhanBienThe(bt) }}<small>{{ tien(bt.gia) }}</small></button></div>
+          <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)">{{ gb.nhanBienThe(bt) }}<small>{{ tien(bt.gia) }}</small></button></div>
         </div>
         <div class="gb-nhom" v-for="n in G.chon.nhomTc" :key="n.nhom">
           <div class="gb-nhom-dau"><h3>{{ n.nhom }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>

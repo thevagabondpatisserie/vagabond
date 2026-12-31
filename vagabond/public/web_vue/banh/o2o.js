@@ -28,7 +28,6 @@ export const TheMonO2o = {
     <button type="button" class="oo-anh" :aria-label="t('o2o_xem_mon','Xem {ten}',{ten})" @click="gb.xemMon(m)"><anh-mon :src="m.anh"/></button>
     <span class="oo-nhan it" v-if="it">{{ t('o2o_chi_con','Chỉ còn {so}',{so: m.con}) }}</span>
     <span class="oo-nhan" v-else-if="tietKiem">{{ t('o2o_tiet_kiem','Tiết kiệm {tien}',{tien: tietKiem}) }}</span>
-    <span class="oo-nhiet" v-if="hienNhiet" :aria-label="nhiet.map(gb.nhanNhiet).join(', ')"><i v-for="n in nhiet" :key="n" :class="n"><bieu-tuong :ten="n"/></i></span>
     <div class="oo-dem" v-if="goi" :class="{nhieu: sl > 0}">
       <template v-if="sl > 0"><button type="button" class="oo-tru" :data-bot="m.ma" :aria-label="t('o2o_bot_mon','Bớt một {ten}',{ten})" @click="gb.bot(m)"><bieu-tuong ten="tru"/></button><b aria-live="polite">{{ sl }}</b></template>
       <button type="button" class="oo-cong" :data-them="m.ma" :aria-label="t('goi_ban_them_mon','Thêm {ten} vào giỏ gọi món',{ten})" @click="gb.bamThem(m)"><bieu-tuong ten="cong"/></button>
@@ -37,7 +36,7 @@ export const TheMonO2o = {
   <button type="button" class="oo-chu" @click="gb.xemMon(m)">
     <b>{{ ten }}</b>
     <small v-if="phu">{{ phu }}</small>
-    <span class="oo-gia"><i v-if="tu">{{ t('mv_gia_tu','từ') }}</i>{{ tien(m.gia) }}<s v-if="m.gocHien">{{ tien(m.gocHien) }}</s></span>
+    <span class="oo-gia"><i v-if="tu">{{ t('mv_gia_tu','từ') }}</i>{{ tien(m.gia) }}<s v-if="m.gocHien">{{ tien(m.gocHien) }}</s><em class="oo-loai" v-if="nhiet.length">{{ nhiet.map(gb.nhanNhiet).join(' · ') }}</em></span>
   </button>
 </article>`,
   setup(props) {
@@ -51,11 +50,9 @@ export const TheMonO2o = {
     const het = computed(() => con.value <= 0);
     const tietKiem = computed(() => { const k = (Number(m.value.gocHien) || 0) - (Number(m.value.gia) || 0); return m.value.loai === 'combo' && k > 0 ? tien(k) : ''; });
     const nhiet = computed(() => cacNhiet(m.value));
-    /* Đang có bộ đếm thì nhường chỗ cho nó: thẻ hẹp không đủ cho cả hai. */
-    const hienNhiet = computed(() => nhiet.value.length > 0 && !sl.value);
     const tu = computed(() => new Set((m.value.bienThe || []).map(b => b.gia)).size > 1);
     const phu = computed(() => (m.value.loai === 'combo' ? moTaCombo(m.value.thanh_phan || m.value.thanhPhan || []) : ''));
-    return {t, tien, ten, goi, sl, it, het, tietKiem, nhiet, hienNhiet, tu, phu};
+    return {t, tien, ten, goi, sl, it, het, tietKiem, nhiet, tu, phu};
   }
 };
 
