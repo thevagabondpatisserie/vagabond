@@ -59,6 +59,7 @@ DUONG_KHACH = {
 	"/dat-ban": "dat_ban", "/thanh-vien": "club", "/banh-si": "banh_si", "/web_moi/banh-si": "banh_si",
 	"/bang-gia-si": "bang_gia_si", "/tra-the": "tra_the", "/xhd": "xhd", "/ung-tuyen": "ung_tuyen",
 	"/chinh-sach-bao-mat": "chinh_sach", "/dieu-khoan": "chinh_sach", "/giao-hang-doi-tra": "chinh_sach",
+	"/web_moi/chinh-sach-bao-mat": "chinh_sach", "/web_moi/dieu-khoan": "chinh_sach", "/web_moi/giao-hang-doi-tra": "chinh_sach",
 }
 
 

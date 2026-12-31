@@ -179,6 +179,25 @@ def _mau_www():
 		la(x, (dau.count('{{ vgb_xem_truoc or "" }}'), dau.count("og:")), (1, 0))
 
 
+@ca("v1285 mọi đường khai trong hooks dẫn tới trang www có chỗ đặt thẻ đều có loại (bản Vue của ba trang chính sách từng bị sót)")
+def _duong_hooks():
+	from vagabond import hooks
+	www, thay = os.path.join(GOC, "vagabond", "www"), []
+	for r in hooks.website_route_rules:
+		tep = os.path.join(www, r["to_route"] + ".html")
+		if not os.path.exists(tep):
+			continue
+		with open(tep, encoding="utf-8") as f:
+			if "vgb_xem_truoc" not in f.read():
+				continue
+		d = r["from_route"].split("/<")[0]
+		thay.append(d)
+		dung(r["from_route"] + " có loại", X.loai_theo_duong(d) in X.LOAI)
+	for d in ("dieu-khoan", "chinh-sach-bao-mat", "giao-hang-doi-tra"):
+		la(d, [X.loai_theo_duong(g + d) for g in ("/", "/web_moi/")], ["chinh_sach"] * 2)
+		dung("đọc được đường bản Vue từ hooks: " + d, "/web_moi/" + d in thay)
+
+
 @ca("v1285 trang 404 dùng chung một bản lưu đệm: link hỏng đầu tiên không được để lại hình của mình cho link hỏng khác")
 def _404():
 	cu = {"og:title": "404"}
