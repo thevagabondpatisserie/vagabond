@@ -82,6 +82,7 @@ class So:
 	def sua(self, *moi):
 		"""moi: [(tên dòng cũ hay "", dòng)], lập lại mọi dòng với tên mới như pos_sua_don."""
 		cu = [t for t, _d in moi]
+		p.neo_luot_cu("HD1")
 		self.bill = [dict(d, name=self._ten("d")) for _t, d in moi]
 		p.ghi_sua("HD1", [[t, d["name"], d["qty"]] for t, d in zip(cu, self.bill) if t])
 		return [d["name"] for d in self.bill]
@@ -197,6 +198,25 @@ def _():
 		duoi = s.bill[-1]["name"]
 		s.sua((tren, KO), (duoi, IT))
 		la("ra ly trên", s.lay()[1], [TRA_KO])
+
+
+@ca("1272 Codex PR #1322 vòng 3: lượt QR nhận trước bản này, bớt ly rồi gọi lại, hay bỏ hẳn rồi bấm lại thì ly mới vẫn ra phiếu; chỉ đổi tuỳ chọn thì không; giờ in giữ giờ nhận đơn")
+def _():
+	for ghi in (True, False):
+		with _may() as s:
+			s.nhan("L1", [_luot("NUTR01", 2, ["Ít đá"])], ghi)
+			a, = s.sua((s.bill[0]["name"], IT))
+			la("bớt: không ra tờ", s.lay()[1], [])
+			a, = s.sua((a, _dong("NUTR01", 2, "Ít đá")))
+			la("gọi lại: ra một", s.lay()[1], [TRA_IT])
+			a, = s.sua((a, _dong("NUTR01", 2, "Không đá")))
+			la("chỉ đổi tuỳ chọn", s.lay()[1], [])
+			s.sua(("", IT))
+			la("bỏ hẳn, bấm lại", s.lay()[1], [TRA_IT])
+	with _may() as s:
+		s.nhan("L1", [_luot("NUTR01", 1, ["Ít đá"])], False)
+		s.sua((s.bill[0]["name"], KO))
+		la("giờ nhận đơn", s.lay()[0]["luc"], "09:00")
 
 
 @ca("1272 Codex PR #1322 vòng 2: máy A đang in, máy B sửa bill, rồi máy A báo giấy không ra: ly đã đổi vẫn chưa ra phiếu nên phải in bù; giấy ra được thì không in lại")

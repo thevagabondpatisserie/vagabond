@@ -111,3 +111,15 @@ def _():
 		r, mon = lay(si)
 		la("in bù đúng ly đã đổi", (mon, [m["tc"] for m in r["mon"]]), ([(a, 1.0)], [["Ấm"]]))
 		don_so(si)
+		# Vòng 3: lượt QR nhận trước v1272 (chưa có bản ghi), bớt một ly rồi gọi lại.
+		luot, _k = goi(b, 2)
+		lay(si)
+		don_so(si)
+		frappe.db.delete(p.DT, {"luot": luot})
+		dong = [x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == b][-1]
+		sua(si, {dong: 1})
+		la("lượt cũ, bớt: không ra tờ", lay(si)[1], [])
+		dong = [x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == b][-1]
+		sua(si, {dong: 2})
+		la("lượt cũ, gọi lại: ra đúng một ly", lay(si)[1], [(b, 1.0)])
+		don_so(si)

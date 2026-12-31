@@ -20,7 +20,7 @@ function layBien(src, ten) { return new RegExp('var ' + ten + ' = [\\s\\S]*?;\\n
 var MA = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
   layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') + layBien(BILL, 'POS_PM_KHOA') +
   ['posPmDaIn', 'posCanInKemPhieuMon', 'posTenKmIn', 'posLaKmGrab', 'inSoMm', 'posInBill', 'inKho', 'inMau', 'posLaNuoc', 'posMonNuoc',
-    'posInPhieuMon', 'posGhiChuGoiThem', 'pbChipPhieuHtml', 'pbChipPhieu', 'posPhieuMonMoi'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
+    'posInPhieuMon', 'posGhiChuGoiThem', 'pbChipPhieuHtml', 'pbOChipPhieu', 'pbMonCoNhom', 'pbChipPhieu', 'posPhieuMonMoi'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(GMB, 'gmbCoNuoc') + '\n' + layHam(GMB, 'gmbNhan');
 /* Tầng in THẬT của 27, chỉ giả QZ và trình duyệt. */
 var MA_IN = ['inThemLenhIn', 'inQuaTrinhDuyet', 'inSanSang', 'inMoCuaSoNeuCan', 'inTo', 'inGiay'].map(function (t) { return layHam(IN, t); }).join('\n');
@@ -185,6 +185,14 @@ var HET = { mon: [], da_co: 1, luc: '09:15', huy: 0, lo: '' };
     await m.g.posPhieuMonMoi(bill());
     await new Promise(function (r) { setTimeout(r, 5); });
     bang('chữ', ds.map(function (x) { return x.innerHTML.replace(/<[^>]+>/g, ''); }), ['Đã in phiếu làm món x2', 'Đã in phiếu làm món x1, còn x2', '', '']);
+  });
+  await ca('Codex PR #1322 vòng 3: kem ra phiếu mà mã không phải NU: có chỗ đặt chip; món thêm chưa lưu thì không; bill chỉ có kem in lại vẫn ra tờ có kem', async function () {
+    var m = app({ tra: [HET], dongY: 1 });
+    dung('chỗ đặt chip', /data-pmdong="k1" data-pmbill="HDB-1" data-pmsl="2"/.test(m.g.pbOChipPhieu({ item_code: 'KEM01', dong_goc: 'k1', qty: 2 }, 'HDB-1')));
+    bang('món chưa lưu', m.g.pbOChipPhieu({ item_code: 'KEM01', qty: 1 }, 'HDB-1'), '');
+    var mon = m.g.pbMonCoNhom([{ item_code: 'KEM01', ten: 'Kem mẫu', qty: 1, tc: [], gc: '' }], [{ item_group: 'Ice Cream - Kem' }]);
+    await m.g.posPhieuMonMoi(Object.assign(bill(), { mon: mon }));
+    dung('tờ in lại có kem', /Kem mẫu/.test(m.phieu()[0] || ''));
   });
   await ca('In thử mẫu (bill không mã) in thẳng, không gọi máy chủ; bill cũ máy này đã in trước v1272 thì in lại hoá đơn không ra phiếu', async function () {
     var m = app({ tra: [] });

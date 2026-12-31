@@ -24915,7 +24915,7 @@ async function scrPosBill(name) {
     html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
       '<div style="flex:1;min-width:0"><div style="font-size:14px">' + h(m.ten) + '</div>' +
       ((m.tc || []).length ? '<div style="color:#0f766e;font-size:12px;margin-top:2px">⚙ ' + h(m.tc.join(', ')) + '</div>' : '') +
-      (m.dong_goc && posLaNuoc(m) ? '<div data-pmdong="' + h(m.dong_goc) + '" data-pmbill="' + h(d.name) + '" data-pmsl="' + Number(m.qty || 0) + '"></div>' : '') + '</div>' +
+      pbOChipPhieu(m, d.name) + '</div>' +
       (suaMon
         ? '<button data-sbot="' + i + '" style="' + NUT + '">&minus;</button>' +
           '<b style="min-width:20px;text-align:center">' + money(m.qty) + '</b>' +
@@ -25653,11 +25653,11 @@ async function scrPosBill(name) {
   };
 
   /* ----- in ----- */
-  function pbBillObj() {
+  function pbBillObj(choPhieu) {
     return {
       name: d.name, bill: maBill, tam_tinh: tamTinh ? 1 : 0, so_ban: soBan, quay: d.vgb_quay || '', nguon: d.custom_nguon || '',
       huy: d.vgb_huy ? 1 : 0, huy_ly_do: d.vgb_huy_ly_do || '',
-      mon: monTuDoc(),
+      mon: choPhieu ? pbMonCoNhom(monTuDoc(), d.items) : monTuDoc(),
       tong: (d.items || []).reduce(function (t, m) { return t + (m.amount || 0); }, 0),
       giam: d.discount_amount || 0, thu: d.grand_total,
       /* v680: in lại cũng có dòng khuyến mãi và mã GD- như lúc in lúc chốt. */
@@ -25667,12 +25667,12 @@ async function scrPosBill(name) {
   }
   var ni = document.getElementById('pbIn');
   if (ni) ni.onclick = function () {
-    posInBill(pbBillObj());
+    posInBill(pbBillObj(1));
     go(scrPosDs, true);
   };
   pbChipPhieu(d.name);
   var nPm = document.getElementById('pbPhieuMon');
-  if (nPm) nPm.onclick = function () { posPhieuMonMoi(pbBillObj()); };
+  if (nPm) nPm.onclick = function () { posPhieuMonMoi(pbBillObj(1)); };
   var nTem = document.getElementById('pbTemLy');
   if (nTem) nTem.onclick = function () { posInTemLy(pbBillObj()); };
 }
@@ -25938,6 +25938,18 @@ function pbChipPhieuHtml(daIn, sl) {
   return '<span style="display:inline-block;margin-top:3px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;' +
     (con > 0 ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' +
     'Đã in phiếu làm món x' + money(daIn) + (con > 0 ? ', còn x' + money(con) : '') + '</span>';
+}
+
+/* Chỗ đặt chip của một dòng đã lưu. Dòng nào có chip do MÁY CHỦ quyết (kem cũng ra
+   phiếu mà mã không bắt đầu bằng NU), màn không tự lọc lại. THUẦN. */
+function pbOChipPhieu(m, bill) {
+  return m.dong_goc ? '<div data-pmdong="' + h(m.dong_goc) + '" data-pmbill="' + h(bill) + '" data-pmsl="' + Number(m.qty || 0) + '"></div>' : '';
+}
+
+/* Món đọc từ bill đã lưu, thêm nhóm món để kem cũng được coi là món của quầy bar. THUẦN. */
+function pbMonCoNhom(mon, items) {
+  mon.forEach(function (m, i) { m.nhom = ((items || [])[i] || {}).item_group || ''; });
+  return mon;
 }
 
 /* Hỏi máy chủ rồi điền chip vào các dòng món đang hiện. Màn đã sang bill khác thì bỏ

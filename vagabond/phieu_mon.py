@@ -178,6 +178,11 @@ def _dong_bill(name):
 
 def _con_in(name):
 	"""(các dòng món nước của bill, `con` là số ly chưa ra phiếu; lần ra phiếu gần nhất)."""
+	return _doc_so(name)[:2]
+
+
+def _doc_so(name):
+	"""Như _con_in, kèm các lượt QR chưa có bản ghi: [(lượt, giờ nhận, [[dòng, số ly]])]."""
 	from vagabond import goi_mon_ban as g
 
 	so = frappe.get_all(DT, filters={"hoa_don": name}, fields=["cach", "trang_thai", "luc", "luot", "mon"],
@@ -193,10 +198,9 @@ def _con_in(name):
 	cu = [r for r in frappe.get_all(g.DT, filters={"hoa_don": name, "trang_thai": g.TT_NHAN},
 		fields=["name", "mon", "nhan_luc"], order_by="nhan_luc desc", limit_page_length=0, ignore_permissions=True)
 		if r.get("name") not in co]
-	for r in cu:
-		chia_luot(dong, mon_cua_luot(_doc_json(r.get("mon"))))
+	chia = [(r["name"], r.get("nhan_luc"), chia_luot(dong, mon_cua_luot(_doc_json(r.get("mon"))))) for r in cu]
 	luc = max([str(x) for x in [r.get("luc") for r in in_] + [r.get("nhan_luc") for r in cu] if x] or [""])
-	return dong, luc
+	return dong, luc, chia
 
 
 class _khoa_bill:
@@ -234,8 +238,8 @@ class _khoa_bill:
 		self.giu = []
 
 
-def _ghi(name, cach, mon, luot="", trang_thai=TT_DA_IN):
-	d = frappe.get_doc({"doctype": DT, "hoa_don": name, "luc": now_datetime(), "nguoi": frappe.session.user,
+def _ghi(name, cach, mon, luot="", trang_thai=TT_DA_IN, luc=None):
+	d = frappe.get_doc({"doctype": DT, "hoa_don": name, "luc": luc or now_datetime(), "nguoi": frappe.session.user,
 		"cach": cach, "trang_thai": trang_thai, "luot": luot, "mon": json.dumps(mon, ensure_ascii=False)})
 	d.insert(ignore_permissions=True)
 	return d.name
@@ -304,6 +308,17 @@ def ghi_luot(name, luot, mon):
 			_ghi(name, CACH_QR, ds, luot)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "phieu_mon: nhận đơn %s" % luot)
+
+
+def neo_luot_cu(name):
+	"""ban_hang.pos_sua_don gọi TRƯỚC khi lập lại các dòng: lượt QR chưa có bản ghi (nhận
+	trước v1272) được ghi vào đúng dòng đang mang nó. Để tới sau khi sửa thì phần đã in
+	bị chia lại từ đầu, ly bớt rồi gọi lại không ra phiếu (Codex PR #1322 vòng 3)."""
+	try:
+		for luot, luc, ds in _doc_so(name)[2]:
+			_ghi(name, CACH_QR, ds, luot, luc=luc)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "phieu_mon: lượt cũ %s" % name)
 
 
 def ghi_sua(name, cap):

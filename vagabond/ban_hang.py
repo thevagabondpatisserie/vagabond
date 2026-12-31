@@ -7408,6 +7408,7 @@ def pos_sua_don(
 		rows = _pg.gom(rows, 0)
 		if not rows:
 			frappe.throw("Hoá đơn phải còn ít nhất một món.")
+		phieu_mon.neo_luot_cu(si.name)
 		si.set("items", [])
 		giu_lai = []
 		for d in rows:
