@@ -1735,8 +1735,7 @@ Từ khoá: phiếu phạt, ghi lỗi, vi phạm, kỷ luật, đi muộn, ngh�
 - Chạm một phiếu thấy số phiếu đã duyệt trong năm của người đó, dùng khi đánh giá và xét thưởng Tết.
 - Kế toán, giám đốc tự lập thì phiếu được ghi nhận ngay. Không ai lập, duyệt hay huỷ phiếu của chính mình.
 - Quên Ra ca, quên Vào ca có luật riêng ở phần Chấm công, không lập phiếu phạt.
-- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn trên 5 phút, về sớm, hoặc có lịch mà không chấm công, và không có đơn. Ca còn đơn chờ duyệt thì chưa hiện. Số phút đổi ở Cài đặt nhân sự, nhóm Phiếu phạt.
-- Người có lịch mà không chấm công có thể do lịch ca chưa sửa. Xem lại lịch trước khi lập phiếu.
+- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn trên 5 phút, về sớm, hoặc có lịch mà không chấm công, và không có đơn. Ca còn đơn chờ duyệt thì chưa hiện. Có thể do lịch ca chưa sửa: xem lại lịch trước khi lập phiếu.
 
 ## Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
 Từ khoá: cài đặt phiếu phạt, thêm lỗi phạt, danh sách lỗi, đi muộn bao nhiêu phút, tắt gợi ý, sửa tên lỗi
