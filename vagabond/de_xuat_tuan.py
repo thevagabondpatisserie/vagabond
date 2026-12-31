@@ -159,14 +159,14 @@ def _mon_mua():
 	return ra, d.get("den_ngay") or ""
 
 
-def _bai_gan(bay_gio):
-	"""Bài 30 ngày qua và bài đang chờ, đã hẹn của The Vagabond, mới trước, kèm số đơn web của bài."""
+def _bai_gan(bay_gio, chi=None):
+	"""Bài 30 ngày qua và bài đang chờ, đã hẹn của The Vagabond, mới trước, kèm số đơn web của bài. chi: chỉ những bài này (ca bench)."""
 	from vagabond import bai_dang as bd
 
 	ds = frappe.db.sql("""select b.name, b.tieu_de, b.y_chinh, b.chu_de, b.y_tuong, coalesce(b.hen_luc, b.duyet_luc, b.creation) luc,
 			(select sum(k.so_don) from `tab%s` k where k.parent = b.name) don
-		from `tab%s` b where b.trang_thai != %%s and coalesce(b.hen_luc, b.duyet_luc, b.creation) >= %%s order by luc desc""" % (bd.DT_KENH, bd.DT),
-		(bd.TT_HUY, bay_gio - timedelta(days=SO.SO_NGAY)), as_dict=True)
+		from `tab%s` b where b.trang_thai != %%s and coalesce(b.hen_luc, b.duyet_luc, b.creation) >= %%s%s order by luc desc""" % (bd.DT_KENH, bd.DT, "" if chi is None else " and b.name in %s"),
+		(bd.TT_HUY, bay_gio - timedelta(days=SO.SO_NGAY)) + (() if chi is None else (tuple(chi) or ("",),)), as_dict=True)
 	return [{"chu": "%s\n%s" % (d.tieu_de or "", d.y_chinh or ""), "luc": min(str(d.luc), str(bay_gio)), "don": d.don or 0, "y": d.y_tuong or ""} for d in ds if bd.hieu_chu_de(d.chu_de) == bd.HIEU_VGB]
 
 
