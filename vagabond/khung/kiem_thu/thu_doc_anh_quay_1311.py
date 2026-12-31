@@ -33,6 +33,8 @@ def _don_app():
 	for nhan, d in (("số 0", {"sl": 0}), ("số lẻ", {"sl": 1.5}), ("số âm", {"sl": -1}), ("quá lớn", {"sl": 5000}), ("chữ", {"sl": "hai"}), ("đúng sai", {"sl": True}), ("món ngoài danh sách", {"sl": 1, "stt": 4}), ("món số 0", {"sl": 1, "stt": 0})):
 		r = _app([dict({"ten": "A", "stt": 1}, **d)])
 		la(nhan + " thì không tự vào giỏ", (r["mon"], len(r["la"])), ([], 1))
+	r = _app([{"sl": 1}, "hỏng"] + [{"ten": "Trà", "sl": 1, "stt": 3}] * 45)
+	la("dòng không đọc được, dòng quá trần không mất âm thầm", ([x["ten"] for x in r["la"]], r["mon"][0]["qty"]), (["Dòng chưa đọc được tên"] * 2 + ["Các món từ dòng 41 của đơn"], 38))
 
 
 @ca("v1315 mã đơn app: gõ tắt thì thêm đầu mã, sai dạng thì bỏ trống chứ không điền sai")

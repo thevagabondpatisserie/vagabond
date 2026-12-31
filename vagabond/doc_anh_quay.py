@@ -97,25 +97,26 @@ def ghep_app(mon, v, bang):
 	if san and not _khop_mau((bang or {}).get(san), ma):
 		ma = ""
 	chac, la = [], []
-	for d in (v.get("dong") if isinstance(v.get("dong"), list) else [])[:DONG_TOI_DA]:
-		if not isinstance(d, dict):
-			continue
+	dong = v.get("dong") if isinstance(v.get("dong"), list) else []
+	for d in dong[:DONG_TOI_DA]:
+		d = d if isinstance(d, dict) else {}
 		ten, gc, sl = _chu(d.get("ten"), 100), _chu(d.get("ghi_chu"), 100), _so_nguyen(d.get("sl"), 1, SL_TOI_DA)
 		m = _stt(d.get("stt"), mon)
-		if not ten and not m:
-			continue
+		ten = ten or (m["ten"] if m else "Dòng chưa đọc được tên")
 		if m and sl:
 			cu = next((x for x in chac if x["item_code"] == m["ma"] and x["gc"] == gc), None)
 			if cu:
 				cu["qty"] += sl
 			else:
-				chac.append({"item_code": m["ma"], "qty": sl, "gc": gc, "viet": ten or m["ten"]})
+				chac.append({"item_code": m["ma"], "qty": sl, "gc": gc, "viet": ten})
 			continue
 		gan = []
 		for x in [m] + [_stt(s, mon) for s in (d.get("gan") if isinstance(d.get("gan"), list) else [])]:
 			if x and x["ma"] not in [g["item_code"] for g in gan]:
 				gan.append({"item_code": x["ma"], "ten": x["ten"]})
-		la.append({"ten": ten or m["ten"], "qty": sl, "gc": gc, "gan": gan[:3]})
+		la.append({"ten": ten, "qty": sl, "gc": gc, "gan": gan[:3]})
+	if len(dong) > DONG_TOI_DA:
+		la.append({"ten": "Các món từ dòng %d của đơn" % (DONG_TOI_DA + 1), "qty": None, "gc": "", "gan": []})
 	return {"loai": "don_app", "san": san, "ma": ma, "tong": _so_nguyen(v.get("tong_mon"), 1, 10000) or 0, "mon": chac, "la": la}
 
 

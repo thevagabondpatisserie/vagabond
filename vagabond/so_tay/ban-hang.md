@@ -89,7 +89,7 @@ Từ khoá: chụp đơn, chụp đơn app, chụp bill thẻ, đọc ảnh, t�
 **Đơn app**
 1. Mở đơn trên máy của app, thấy đủ tên món và số lượng. Ở khối Nguồn đơn bấm [[Chụp đơn app, tự điền món]].
 2. Hệ thống điền nguồn đơn, mã đơn, món. Dòng Trên đơn dưới tên món là tên app ghi, so lại cho đúng.
-3. Khung vàng còn món chưa chắc: bấm món đúng, hoặc [[Tìm món khác]], [[Bỏ dòng này]].
+3. Khung vàng còn món chưa chắc: bấm món đúng, hoặc [[Tìm món khác]], [[Bỏ dòng này]]. Món chưa đọc được số lượng thì hệ thống hỏi, nhập số ghi trên đơn.
 4. Đơn dài thì chụp tiếp ảnh thứ hai, chọn Thêm vào bill.
 5. Bấm [[Lưu hoá đơn]].
 

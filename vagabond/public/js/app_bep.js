@@ -24027,11 +24027,11 @@ function posDienThe(d, r) {
 /* THUẦN: các câu cần nhìn lại của phần điền từ ảnh, dùng cho cả màn lẫn hộp xác nhận lưu. */
 function posAnhNhac(d, phaiThu) {
   var ra = [], a = d.anhApp, t = d.anhThe;
+  if (a && a.la.length && d.mon.length) ra.push('Còn ' + a.la.length + ' món trên ảnh chưa chọn.');
   if (a && posLaApp(d) && d.mon.length) {
     var gio = d.mon.reduce(function (s, m) { return s + (posLaPhiGiao(m.item_code) ? 0 : m.qty); }, 0);
     if (a.khac) ra.push('Ảnh vừa thêm là đơn ' + a.khac + ', khác đơn đang nhập ' + [d.che_do, d.ma].filter(Boolean).join(' ') + '. Kiểm lại có gộp nhầm hai đơn không.');
-    if (a.la.length) ra.push('Còn ' + a.la.length + ' món trên ảnh chưa chọn.');
-    else if (a.tong && a.tong !== gio) ra.push('Đơn trên ảnh ghi ' + money(a.tong) + ' món, bill đang có ' + money(gio) + '.');
+    if (!a.la.length && a.tong && a.tong !== gio) ra.push('Đơn trên ảnh ghi ' + money(a.tong) + ' món, bill đang có ' + money(gio) + '.');
   }
   if (t && posLaThe(d.pt) && d.mtc === t.ma && t.tien && Math.abs(t.tien - phaiThu) >= 1) ra.push('Bill cà thẻ ghi ' + money(t.tien) + ' đ, phải thu ' + money(phaiThu) + ' đ.');
   return ra;
@@ -24049,7 +24049,7 @@ function posAnhKhoiApp(d) {
   if (nhac.length) than += '<br>' + nhac.map(h).join('<br>');
   a.la.forEach(function (x, i) {
     than += '<div style="margin-top:10px;padding-top:9px;border-top:1px solid #fcd34d"><b>' + h(x.ten) + '</b> x' + (x.qty || '?') + (x.gc ? ' · ' + h(x.gc) : '') +
-      (x.ko_gia ? '<br>Món này chưa có giá bán ở đây.' : !x.qty ? '<br>Chưa đọc được số lượng, chọn món rồi sửa số.' : '') +
+      (x.ko_gia ? '<br>Món này chưa có giá bán ở đây.' : !x.qty ? '<br>Chưa đọc được số lượng, chọn món rồi nhập số.' : '') +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
       x.gan.map(function (g, k) { return '<button type="button" class="btn gh" data-anhgan="' + i + '-' + k + '" style="margin:0;width:auto;min-height:44px;font-size:14px;padding:8px 12px">' + h(g.ten) + '</button>'; }).join('') +
       '<button type="button" class="btn gh" data-anhtim="' + i + '" style="margin:0;width:auto;min-height:44px;font-size:14px;padding:8px 12px">Tìm món khác</button>' +
@@ -24063,11 +24063,17 @@ function posAnhKhoiThe(d, phaiThu) {
   var nhac = posAnhNhac(Object.assign({}, d, { anhApp: null }), phaiThu);
   return posAnhKhung(nhac.length, '<b>Đã điền mã ' + h(t.ma) + ' từ ảnh.</b> ' + (nhac.length ? h(nhac[0]) : 'So lại với bill' + (t.tien ? ', số tiền đã khớp.' : '.')));
 }
-/* Chọn món cho một dòng máy chưa chắc. */
-function posAnhChon(i, ma) {
-  var a = posDon.anhApp, x = a && a.la[i];
+/* Chọn món cho một dòng máy chưa chắc. Ảnh không đọc được số lượng thì hỏi, không tự để 1 (Codex PR 1375). */
+async function posAnhChon(i, ma) {
+  var d = posDon, a = d.anhApp, x = a && a.la[i], sl = x && x.qty;
   if (!x) return;
-  if (!posThemTuAnh(posDon, { item_code: ma, qty: x.qty || 1, gc: x.gc, viet: x.ten })) return toast('Món này chưa có giá bán ở đây. Nhờ Sales đặt giá rồi bấm lại.', 4500);
+  if (!sl) {
+    sl = posSoTien(await hoiSo('Số lượng trên đơn', h(x.ten), ''));
+    i = d.anhApp === a ? a.la.indexOf(x) : -1;
+    if (posDon !== d || i < 0) return;
+    if (!sl) return toast('Chưa có số lượng nên chưa thêm "' + x.ten + '".', 4500);
+  }
+  if (!posThemTuAnh(d, { item_code: ma, qty: sl, gc: x.gc, viet: x.ten })) return toast('Món này chưa có giá bán ở đây. Nhờ Sales đặt giá rồi bấm lại.', 4500);
   a.la.splice(i, 1);
   return go(scrPosQuay, true);
 }

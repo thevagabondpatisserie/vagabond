@@ -59,6 +59,26 @@ exports.main = async function () {
   eq([J('posDon.mon.map(function(m){return [m.item_code,m.qty,m.gc];})'), tl.querySelectorAll('.sh').length], [[['M3', 2, 'gói riêng']], 0], 'chọn xong bảng đóng');
   await bam('[data-anhbo="0"]'); eq(J('posDon.anhApp.la'), []);
 
+  /* 4b. Codex PR 1375: ảnh không đọc được số lượng thì hỏi số, không tự để 1. Đóng hộp, để trống hay gõ 0 thì dòng còn nguyên. */
+  kq = DON({ mon: [dong('M1', 1)], la: [{ ten: 'Trà <i>', qty: null, gc: '', gan: [{ item_code: 'M3', ten: mon.M3[0] }] }] });
+  await moi(); await bam('[data-chup="app"]');
+  for (const go of [null, '', '0']) {
+    await bam('[data-anhgan="0-0"]'); assert(mot('.sh').innerHTML.includes('Trà &lt;i&gt;'), 'chữ từ ảnh không thành mã trang');
+    if (go === null) await bam('[data-hqx]'); else { mot('#hqIn').value = go; await bam('[data-hqok]'); }
+    eq(J('[posDon.mon.length,posDon.anhApp.la.length]'), [1, 1], 'chưa có số thì chưa thêm'); assert(than().includes('Còn 1 món trên ảnh chưa chọn'));
+  }
+  await bam('[data-anhgan="0-0"]'); mot('#hqIn').value = '3'; await bam('[data-hqok]');
+  eq(J('[posDon.mon[1].item_code,posDon.mon[1].qty,posDon.anhApp.la.length]'), ['M3', 3, 0]);
+  await moi(); await bam('[data-chup="app"]'); await bam('[data-anhtim="0"]');
+  const l2 = tl.body.querySelector('.shl'); l2.onclick({ target: l2.querySelectorAll('.shi').filter(o => o.innerHTML.includes('Trà mẫu'))[0] }); await cho();
+  mot('#hqIn').value = '2'; await bam('[data-hqok]'); eq([J('posDon.mon[1].qty'), tl.querySelectorAll('.sh').length], [2, 0], 'chọn trong bảng cũng hỏi số');
+  await moi(); await bam('[data-chup="app"]'); await bam('[data-anhgan="0-0"]'); run('posDon=posMoi();'); mot('#hqIn').value = '3'; await bam('[data-hqok]');
+  eq(J('posDon.mon'), [], 'đã sang bill khác thì không thêm');
+
+  /* 4c. Chưa rõ app nên bill còn ở Tại chỗ: hộp thu tiền vẫn nhắc món chưa chọn. */
+  kq = DON({ san: '', ma: '', mon: [dong('M1', 1)], la: [{ ten: 'Món lạ', qty: 1, gc: '', gan: [] }] });
+  await moi('posDon.pt="Tiền mặt";'); await bam('[data-chup="app"]'); await bam('#posLuu'); assert(run('window.hoi[0]').includes('Còn 1 món trên ảnh chưa chọn'));
+
   /* 5. Món chưa có giá không vào giỏ. */
   kq = DON({ mon: [dong('M4', 1), dong('KHONG-CO', 1)] }); await moi(); await bam('[data-chup="app"]');
   eq([J('posDon.mon'), J('posDon.anhApp.la.length')], [[], 2]); assert(than().includes('chưa có giá bán'));
