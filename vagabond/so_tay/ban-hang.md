@@ -317,7 +317,7 @@ Khách thuộc nhóm Khách sỉ đã có giá sỉ riêng, nên hệ thống t�
 | Khách sỉ hưởng giá sỉ riêng nên không áp điểm, hạng, quà của khách lẻ. | Khách này là quán sỉ. Nhóm khách khai nhầm thì nhờ Kế toán đổi nhóm |
 
 **Lưu ý**
-- Điểm quán đã có từ trước vẫn nằm trong sổ, chỉ không dùng được.
+- Điểm và mã quà thành viên quán đã có từ trước vẫn nằm trong sổ, chỉ không dùng được.
 - Mã đền bù, chương trình cài riêng cho nhóm khách sỉ hay đúng tên quán thì vẫn dùng được.
 - Khách lẻ, công ty có giá hợp đồng vài món mà không ở nhóm Khách sỉ thì vẫn tích điểm như thường.
 - Khách sỉ mới mang mã KS và sáu số. Mã SI cũ vẫn tìm được cho tới khi đổi sang KS.

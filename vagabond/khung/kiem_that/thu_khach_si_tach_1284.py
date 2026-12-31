@@ -3,10 +3,10 @@
 Khách, món, hoá đơn đều GIẢ của ca, lùi về điểm lưu. Không chạy xet_lai(ap=1) vì hàm đó đụng khách thật trên site.
 """
 import frappe
-from frappe.utils import flt, today
+from frappe.utils import add_days, flt, getdate, today
 
 from vagabond import banh_si as bs
-from vagabond import diem_otp, gia_si_don, khach_hang, ma_khach
+from vagabond import diem_otp, gia_si_don, khach_hang, khuyen_mai, ma_khach, thanh_vien
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
 from vagabond.khung.kiem_that.thu_goi_mon_ban_638 import _tra
@@ -72,6 +72,26 @@ def _tach():
 	la("thẻ trên đơn không hiện", khach_hang.the_tren_don(si, 1000000), {"co": 0})
 
 
+@ca("v1284 mã Ví quà đã cấp từ trước: khách sỉ dán mã ở quầy không được giảm, ví không bày; khuyến mãi chung một mã cùng mức vẫn giảm; khách lẻ dùng được cả hai")
+def _ma_cu():
+	_nen()
+	bs.dam_bao()
+	le_nhom = frappe.db.get_value("Customer Group", {"is_group": 0, "name": ["!=", bs.NHOM_KHACH]}, "name")
+	si, le, ma_mon = _khach("Quán Mẫu mã cũ KT1284", bs.NHOM_KHACH), _khach("Khách Mẫu mã cũ KT1284", le_nhom), _tra(500000)
+	gio = [{"item_code": ma_mon, "qty": 1, "rate": 500000}]
+	for vi, mong_si in ((1, 0), (0, 50000)):
+		ct = frappe.get_doc({"doctype": "Vagabond CTKM", "ten": "Kiểm 1284 ví %d" % vi, "cach_thuc": "Giam tong hoa don", "kieu_giam": "Phan tram", "gia_tri": 10,
+			"pham_vi": "Ca hoa don", "doi_tuong": "Moi khach", "cach_ma": "Ma dung mot lan", "bat": 1, "vi_phat": vi}).insert(ignore_permissions=True)
+		_DA_TAO.append((ct.doctype, ct.name))
+		for k, mong in ((si, mong_si), (le, 50000)):
+			v = frappe.get_doc({"doctype": "Vagabond Voucher", "ma": "KT1284" + frappe.generate_hash(length=8).upper(), "ctkm": ct.name, "ten_ctkm": ct.ten,
+				"trang_thai": "Chua dung", "han_dung": add_days(today(), 30), "danh_cho": k, "chi_nguoi_nhan": vi}).insert(ignore_permissions=True)
+			_DA_TAO.append((v.doctype, v.name))
+			r = khuyen_mai.tinh(gio, ma=v.ma, khach=k)
+			la("giảm khi ví %d, khách %s" % (vi, k[:2]), sum(flt(x.get("giam")) for x in r["ap"] if x.get("loai") == "ctkm"), float(mong))
+			la("bày trong ví %d, khách %s" % (vi, k[:2]), v.ma in [x["ma"] for x in thanh_vien._vi(k, getdate())], bool(mong))
+
+
 @ca("v1284 đổi mã SI sang KS cho quán đã có hoá đơn ghi sổ: hoá đơn, sổ cái, công nợ trỏ mã mới, số tiền và tài khoản y nguyên; khách kế tiếp không trùng số")
 def _doi_ma():
 	cty, _tk, _mau = _nen()
@@ -87,6 +107,10 @@ def _doi_ma():
 		return
 	truoc, no = _so_cai(hd.name), flt(hd.outstanding_amount)
 	dung("có dòng phải thu đứng tên quán", any(r[1] == cu for r in truoc))
+	# Frappe nhớ "bảng nào trỏ tới Customer" theo lượt gọi và trong redis 12 giờ. Bench trống chưa có sổ cái của khách nào lúc đổi mã lần đầu,
+	# nên phải đọc lại. Site thật mỗi lượt đổi mã là một lượt gọi riêng và sổ cái đã có khách từ lâu.
+	frappe.local.dynamic_link_map = None
+	frappe.cache.delete_keys("dynamic_link_map::")
 	khong_nem("đổi mã", lambda: frappe.rename_doc("Customer", cu, moi, force=True, show_alert=False))
 	_DA_TAO.append(("Customer", moi))
 	x = frappe.db.get_value("Sales Invoice", hd.name, ["customer", "outstanding_amount", "docstatus"], as_dict=True)

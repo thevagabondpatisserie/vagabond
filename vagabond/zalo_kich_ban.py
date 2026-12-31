@@ -1810,6 +1810,13 @@ def _la_doi_chung(c, kb, row):
 TIN_KHACH_SI = ("hoan_diem", "dat_som_tet")
 
 
+def _cai_dich_danh(c):
+	"""Kịch bản phát mã gắn chương trình cài riêng cho nhóm hay tên khách thì khách sỉ được chọn vẫn nhận tin."""
+	from vagabond import khuyen_mai
+
+	return khuyen_mai.cai_dich_danh(_doc_ctkm(c.get("ctkm")))
+
+
 def _gui_mot(c, row):
 	"""Gửi một dòng chờ. Trả mã lỗi Zalo (0 là được, None là lỗi riêng dòng
 	đã ghi sổ không cần dừng lượt)."""
@@ -1819,7 +1826,7 @@ def _gui_mot(c, row):
 	if not kh["sdt84"]:
 		_xong(row.name, TT_BO, "Khách chưa có số điện thoại.")
 		return None
-	if kh.get("si") and kb.get("kieu") != "co_san" and ma_kb not in TIN_KHACH_SI:
+	if kh.get("si") and kb.get("kieu") != "co_san" and ma_kb not in TIN_KHACH_SI and not (kb["km"] and _cai_dich_danh(c)):
 		_xong(row.name, TT_BO, "Khách sỉ không nhận tin điểm, quà của khách lẻ.")
 		return None
 	ma_v = None

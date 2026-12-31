@@ -185,7 +185,7 @@ def _tieu():
 @ca("v1284 quà: Ví quà, quà theo đơn, hộ chiếu, tin Zalo đều bỏ qua khách sỉ; chương trình cài đích danh nhóm sỉ và mã đền bù vẫn tới")
 def _qua():
 	with _Va(thanh_vien, km, qua_qr, ho_chieu):
-		ct = D(name="VI1", bat=1, doi_tuong="Moi khach", vi_dip="Moi luc", cach_ma="Ma dung mot lan")
+		ct = D(name="VI1", bat=1, vi_phat=1, doi_tuong="Moi khach", vi_dip="Moi luc", cach_ma="Ma dung mot lan")
 		hn = __import__("datetime").date(2026, 12, 31)
 		with mock.patch.object(thanh_vien, "ky_vi", lambda *a: (True, "", None)), mock.patch.object(thanh_vien, "han_ma_vi", lambda *a: hn):
 			la("Ví quà", [bool(thanh_vien.xet_vi(ct, k, None, "", hn, False)[0]) for k in (SI, LE)], [False, True])
@@ -196,6 +196,28 @@ def _qua():
 		dem = []
 		with mock.patch.object(ho_chieu, "_cac_ct", lambda: ["HC"]), mock.patch.object(thanh_vien, "sdt_chuan", lambda s: dem.append(1) or ""):
 			la("hộ chiếu không xét khách sỉ, có xét khách lẻ", (ho_chieu.xet(SI), len(dem), ho_chieu.xet(LE), len(dem)), ([], 0, [], 1))
+
+
+@ca("v1284 mã quà cấp cho khách sỉ TRƯỚC bản này: quầy và web từ chối, ví không bày; khuyến mãi chung, mã đền bù, chương trình cài riêng vẫn dùng; khách lẻ như cũ")
+def _ma_cu():
+	hn = __import__("datetime").date(2026, 12, 31)
+	CT = {"QUA-CHAO-MUNG": {}, "VI": {"vi_phat": 1}, "QR": {"qr_tu_luc": "2026-12-01 00:00:00"}, "HC": {"hc_tu_ngay": "2026-12-01"},
+		"CHUNG": {}, "RIENG": {"vi_phat": 1, "doi_tuong": "Theo nhom khach", "nhom_khach": "Khách sỉ B2B"}}
+	CT = {k: D(dict({"name": k, "ten": k, "doi_tuong": "Moi khach"}, **v)) for k, v in CT.items()}
+
+	def gv(dt, ten, truong=None, as_dict=False, **k):
+		return CT[ten] if dt == "Vagabond CTKM" else _gv(dt, ten, truong, as_dict)
+
+	def ds(dt, filters=None, **k):
+		if filters["trang_thai"] == "Chua dung":
+			return [D(ma="M-" + c, ctkm=c, ten_ctkm=c, trang_thai="Chua dung", han_dung=None, ngay_dung=None, chon_dung=0, mon_hua="") for c in CT]
+		return [D(ma="CU", ctkm="VI", ten_ctkm="VI", trang_thai="Da dung", han_dung=None, ngay_dung=None, chon_dung=0, mon_hua="")]
+	with _Va(thanh_vien, km, get_all=ds) as fr, mock.patch.object(zk, "mo_ta_uu_dai", lambda *a: ("Quà", "")), mock.patch.object(qua_qr, "chon_duoc", lambda c: False):
+		fr.db.get_value = gv
+		la("cửa tiêu mã, khách sỉ", [c for c in CT if km._hop_doi_tuong(CT[c], SI, None)[0]], ["CHUNG", "RIENG"])
+		la("cửa tiêu mã, khách lẻ", [c for c in CT if km._hop_doi_tuong(CT[c], LE, None)[0]], ["QUA-CHAO-MUNG", "VI", "QR", "HC", "CHUNG"])
+		la("ví khách sỉ còn đúng mã dùng được, lịch sử giữ nguyên", sorted(v["ma"] for v in thanh_vien._vi(SI, hn)), ["CU", "M-CHUNG", "M-RIENG"])
+		la("ví khách lẻ đủ", len(thanh_vien._vi(LE, hn)), 7)
 
 
 @ca("v1284 quà theo đơn và quà chào mừng: đơn của khách sỉ không sinh quyền, khách sỉ quét mã hay bấm nhận đều bị từ chối có lý do")
@@ -245,10 +267,18 @@ def _tin():
 	def _di(*a, **k):
 		raise Dung()
 
-	def chay(ma, si):
+	def chay(ma, si, dt="Moi khach"):
 		del xong[:]
+		doc = []
+
+		def _ct(ten):
+			# Lần đầu là câu hỏi "cài riêng cho khách sỉ không", lần sau là đã đi tiếp vào phần phát mã.
+			doc.append(ten)
+			if si and len(doc) == 1:
+				return D(name="X", doi_tuong=dt)
+			raise Dung()
 		with mock.patch.object(zk, "_ho_so", lambda k: {"sdt84": "84900000000", "dong_y": 1, "ten": "A", "si": si}), \
-				mock.patch.object(zk, "_xong", lambda *a, **k: xong.append(a[1])), mock.patch.object(zk, "_doc_ctkm", _di), \
+				mock.patch.object(zk, "_xong", lambda *a, **k: xong.append(a[1])), mock.patch.object(zk, "_doc_ctkm", _ct), \
 				mock.patch.object(zk, "_voucher_con_dung", _di), mock.patch.object(zk, "_da_nhan_km_tuan", lambda k: False), \
 				mock.patch.object(zk, "qua_sinh_nhat", lambda *a: False), mock.patch.object(zk, "_gia_tri_sau_mua", _di), \
 				mock.patch.object(zk, "_gia_tri_bao_diem", _di), mock.patch.object(zk, "_gia_tri_hoan_diem", _di):
@@ -259,4 +289,7 @@ def _tin():
 		return "bỏ" if xong == [zk.TT_BO] else str(xong)
 	la("khách sỉ", {m: chay(m, 1) for m in ("sau_mua", "bao_diem", "sinh_nhat", "den_bu_nhe", "hoan_diem")},
 		{"sau_mua": "bỏ", "bao_diem": "bỏ", "sinh_nhat": "bỏ", "den_bu_nhe": "đi tiếp", "hoan_diem": "đi tiếp"})
+	la("chương trình cài riêng cho nhóm sỉ hay đúng tên quán thì tin sinh nhật vẫn đi", [chay("sinh_nhat", 1, x) for x in ("Theo nhom khach", "Khach chi dinh", "Theo hang khach")],
+		["đi tiếp", "đi tiếp", "bỏ"])
+	la("tin không mang mã thì cài gì cũng không gửi", chay("bao_diem", 1, "Theo nhom khach"), "bỏ")
 	la("khách lẻ như cũ", [chay(m, 0) for m in ("sau_mua", "bao_diem", "sinh_nhat")], ["đi tiếp"] * 3)

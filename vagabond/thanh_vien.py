@@ -330,14 +330,14 @@ def _mo_ta_ma(km_cache, ctkm):
 
 	if ctkm not in km_cache:
 		km_cache[ctkm] = frappe.db.get_value("Vagabond CTKM", ctkm,
-			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_tu_ngay"], as_dict=True) or {}
+			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_tu_ngay", "vi_phat", "doi_tuong"], as_dict=True) or {}
 	return mo_ta_uu_dai(km_cache[ctkm])
 
 
 def _vi(khach, hom_nay):
 	from vagabond.zalo_kich_ban import ngay_vn
 
-	from vagabond import qua_qr
+	from vagabond import khuyen_mai, qua_qr
 
 	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
@@ -349,8 +349,11 @@ def _vi(khach, hom_nay):
 		fields=cot, order_by="creation desc", limit_page_length=VI_LICH_SU)
 	ds = list(con) + list(cu)
 	km, ra = {}, []
+	si = _la_khach_si(khach)
 	for v in ds:
 		ten_ud, dk = _mo_ta_ma(km, v.ctkm)
+		if si and v.trang_thai == "Chua dung" and khuyen_mai.la_qua_thanh_vien(km[v.ctkm]) and not khuyen_mai.cai_dich_danh(km[v.ctkm]):
+			continue  # v1284: quầy sẽ từ chối mã này, đừng bày ra ví
 		ra.append({"ma": v.ma, "ten": v.ten_ctkm or "", "uu_dai": ten_ud, "dieu_kien": dk,
 			"han": ngay_vn(v.han_dung) if v.han_dung else "", "trang_thai": trang_thai_voucher(v, hom_nay),
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
@@ -1063,10 +1066,6 @@ LY_VI = {
 }
 
 
-# Người cài đã chọn đúng nhóm hay đúng tên khách thì khách sỉ vẫn nhận.
-DOI_TUONG_DICH_DANH = ("Theo nhom khach", "Khach chi dinh")
-
-
 def _la_khach_si(khach):
 	from vagabond.gia_si_don import khach_si
 
@@ -1083,8 +1082,6 @@ def xet_vi(km, khach, sinh_nhat, sdt, hom_nay, la_nv=None):
 	ok, ly, cuoi = ky_vi(km, sinh_nhat, hom_nay)
 	if not ok:
 		return None, LY_VI.get(ly, ly)
-	if _la_khach_si(khach) and (km.get("doi_tuong") or "Moi khach") not in DOI_TUONG_DICH_DANH:
-		return None, "khách sỉ không nhận quà của khách lẻ"
 	if la_nv is None:
 		la_nv = khuyen_mai._la_sdt_nhan_vien(sdt)
 	# Số nhân viên không nhận quà khách (giống quà chào mừng), trừ chương

@@ -241,8 +241,30 @@ def _hop_kenh(km, nguon, quay):
 	return True, ""
 
 
+# Người cài đã chọn đúng nhóm hay đúng tên khách thì khách sỉ vẫn nhận, vẫn dùng.
+DOI_TUONG_DICH_DANH = ("Theo nhom khach", "Khach chi dinh")
+
+
+def cai_dich_danh(km):
+	"""THUẦN. Chương trình cài riêng cho nhóm hay tên khách."""
+	return ((km or {}).get("doi_tuong") or "Moi khach") in DOI_TUONG_DICH_DANH
+
+
+def la_qua_thanh_vien(km):
+	"""THUẦN. Quà của chương trình thành viên: chào mừng, Ví quà, quà trên mã QR, hộ chiếu bánh. qr_tu_luc và hc_tu_ngay còn lại sau khi tắt, nên mã
+	đã phát vẫn nhận ra. Khuyến mãi chung và mã đền bù không phải loại này."""
+	km = km or {}
+	return bool(ma_rang_buoc(km) or km.get("qr_tu_luc") or km.get("hc_tu_ngay"))
+
+
 def _hop_doi_tuong(km, khach, sdt):
 	dt = km.get("doi_tuong") or "Moi khach"
+	if khach and la_qua_thanh_vien(km) and not cai_dich_danh(km):
+		# v1284: chặn ở cửa TIÊU, nên mã quà cấp trước bản này cũng thôi dùng cho khách sỉ.
+		from vagabond.gia_si_don import khach_si
+
+		if khach_si(khach):
+			return False, "khách sỉ hưởng giá sỉ riêng, không dùng quà thành viên của khách lẻ"
 	if dt == "Moi khach":
 		return True, ""
 	if dt == "Nhan vien":
