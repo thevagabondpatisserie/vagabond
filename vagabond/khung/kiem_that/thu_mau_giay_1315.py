@@ -228,6 +228,22 @@ def _gan_tay():
 		_don_tep(a)
 
 
+@ca("v1315 thật: máy tự đo đúng cỡ của bộ dựng PDF, tờ một dòng ra đúng một trang")
+def _mot_trang():
+	from frappe.utils.pdf import get_pdf
+	from pypdf import PdfReader
+
+	from vagabond import mau_giay as mg
+
+	than = mg.bang((("#", "", 8, ""), ("Tên hàng", "Item", None, "")), [["01", "Món thử"]])
+	for gon in (False, True):
+		s = mg.to_giay(("đơn", "thử"), (60, 40), "", than + '<div style="height:%dmm"></div>' % (150 if not gon else 180), mg.chan("THU"), True, mg.logo_uri(), gon=gon)
+		pdf = PdfReader(io.BytesIO(get_pdf(s, options={"page-size": "A4", "orientation": "Portrait"})))
+		chu = "".join(t.extract_text() or "" for t in pdf.pages)
+		la("số trang, đủ chữ chân giấy", (len(pdf.pages), "THU" in chu), (1, True))
+	dung("đã nhớ cỡ", frappe.cache().get_value("vgb_phong_to_giay") in ("1", "1.25"))
+
+
 @ca("v1315 thật: báo giá nháp xem và tải đều không có chữ ký; bản đính thư gửi khách và bản sau khi gửi có đúng chữ ký người lập")
 def _bao_gia():
 	from vagabond import bao_gia as bg

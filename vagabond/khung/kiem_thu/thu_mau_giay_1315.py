@@ -145,6 +145,30 @@ def _khuon():
 	finally:
 		phong_chu.bao_dam_phong = cu
 	la("dựng tờ nào cũng chép phông trước", goi, [1])
+
+
+@ca("v1315 khuôn: bộ dựng co trang thì phóng 1,25, giữ đúng cỡ thì không phóng; đo một lần rồi nhớ; đo hỏng thì theo site")
+def _phong_to():
+	import types
+	from unittest.mock import patch
+
+	import frappe
+
+	nho, goi = {}, []
+	kho = types.SimpleNamespace(get_value=nho.get, set_value=lambda k, v, **o: nho.update({k: v}))
+	pdf, pypdf = types.ModuleType("frappe.utils.pdf"), types.ModuleType("pypdf")
+	pdf.get_pdf = lambda html, **k: goi.append(html) or b""
+	with patch.dict("sys.modules", {"frappe.utils.pdf": pdf, "pypdf": pypdf}), patch.object(frappe, "cache", lambda: kho, create=True):
+		for trang, to in ((1, "1.25"), (2, "1")):
+			nho.clear()
+			pypdf.PdfReader = lambda f, trang=trang: types.SimpleNamespace(pages=[0] * trang)
+			la("%d trang" % trang, (mg.phong_to(), mg.phong_to()), (to, to))
+			to_giay = mg.to_giay(("đơn", "mẫu"), (60, 40), "", "", "")
+			dung("vào kiểu của tờ", ".vgb-g{zoom:%s}@supports" % to in to_giay)
+		la("mỗi loại chỉ đo một lần", len(goi), 2)
+		nho.clear()
+		pypdf.PdfReader = lambda f: 1 / 0
+		la("đo hỏng", mg.phong_to(), "1.25")
 	xanh, trang = (mg.to_giay(("đơn", "mẫu"), (60, 40), "", "", "", b) for b in (False, True))
 	dung("bản gửi", 'class="vgb-g"' in xanh)
 	dung("bản in", 'class="vgb-g g-in' in trang)

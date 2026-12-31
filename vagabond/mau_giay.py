@@ -9,7 +9,7 @@ Mọi tờ gọi `to_giay`. Đổi cách trình bày thì đổi ở đây, khô
 wkhtmltopdf trên máy chủ là trình dựng cũ: chỉ dùng bảng và khối thường, không flex, không grid. Mẫu in của Frappe ép
 đệm ô bằng !important nên mọi đệm ô ở đây cũng phải có !important.
 
-Tệp này THUẦN trừ `la_ban_in` và `logo_uri`.
+Tệp này THUẦN trừ `la_ban_in`, `logo_uri` và `phong_to` (không có Frappe thì trả cỡ mặc định).
 """
 
 import base64
@@ -78,7 +78,7 @@ CSS = (
 	".vgb-g .g-tra td.a{width:33mm;padding-top:1.5mm !important}.vgb-g .g-tra td.a img{width:30mm !important;height:30mm !important;display:block}"
 	".vgb-g .g-tra td.x{padding-top:1mm !important;font-size:10pt;line-height:1.42}.vgb-g .g-tra b.l{font-size:11.5pt}.vgb-g .g-tra td.x i{display:block;font-size:9pt;margin-top:.8mm}"
 	".vgb-g .g-hang td.v img{margin:0 !important;max-width:39mm !important}"
-	# wkhtmltopdf co cả trang còn 80% nên phải phóng lại đúng cỡ; nó không hiểu @supports, trình duyệt thì hiểu.
+	# wkhtmltopdf trên site co cả trang còn 80% nên phải phóng lại đúng cỡ, xem `phong_to`; nó không hiểu @supports, trình duyệt thì hiểu.
 	".vgb-g{zoom:1.25}@supports (display:grid){.vgb-g{zoom:1}}"
 	"@media screen{body>.vgb-g{width:180mm;margin:12mm auto}}"
 ) % {"p": NGAN_XEP_GIAY, "q": NGAN_XEP_DAM, "d": DEN, "n": NHAT, "x": XANH, "w": PHONG_WEB}
@@ -286,7 +286,7 @@ def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999), tren=
 	gon, cach = chia_trang(*cao) if gon is None else (gon, 0)
 	return ('%s<div class="vgb-g%s%s">%s<div class="g-dau"><div class="g-khoi"></div><div class="g-ten g-dam" style="font-size:%spt">%s</div>'
 		'<div class="g-logo">%s</div></div>%s%s%s<div class="g-cuoi">%s</div></div>') % (
-		"<style>%s</style>" % CSS if css else "", " g-in" if ban_in else "", " g-gon" if gon else "", tren, co[1 if gon else 0], (" " if gon else "<br>").join(e(x) for x in ten),
+		"<style>%s</style>" % CSS.replace("zoom:1.25", "zoom:" + phong_to()) if css else "", " g-in" if ban_in else "", " g-gon" if gon else "", tren, co[1 if gon else 0], (" " if gon else "<br>").join(e(x) for x in ten),
 		'<img src="%s">' % logo if logo else "", tin, than, '<div style="height:%smm"></div>' % cach if cach else "", cuoi)
 
 
@@ -305,6 +305,33 @@ def logo_uri():
 			return "data:image/png;base64," + base64.b64encode(f.read()).decode()
 	except OSError:
 		return thuong_hieu.logo()
+
+
+# Cao 300 mm: bộ dựng co 80% thì còn 240 mm, vừa một trang; bộ dựng giữ đúng cỡ thì sang trang hai.
+TO_DO = '<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="height:300mm">dau</div><div>cuoi</div></body></html>'
+
+
+def phong_to():
+	"""Hệ số phóng cho bộ dựng PDF đang chạy: "1.25" nếu nó co trang còn 80%, "1" nếu giữ đúng cỡ.
+
+	Hai bản wkhtmltopdf cùng số hiệu vẫn khác nhau vì cờ co trang do Frappe đặt, nên đo thẳng bằng một tờ thử rồi nhớ một ngày."""
+	khoa = "vgb_phong_to_giay"
+	try:
+		import io
+
+		import frappe
+		from frappe.utils.pdf import get_pdf
+		from pypdf import PdfReader
+
+		nho = frappe.cache().get_value(khoa)
+		if nho in ("1", "1.25"):
+			return nho
+		so = len(PdfReader(io.BytesIO(get_pdf(TO_DO, options={"page-size": "A4", "orientation": "Portrait"}))).pages)
+		to = "1.25" if so == 1 else "1"
+		frappe.cache().set_value(khoa, to, expires_in_sec=86400)
+		return to
+	except Exception:
+		return "1.25"
 
 
 def la_ban_in(mac_dinh=False):
