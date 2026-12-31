@@ -897,4 +897,5 @@
 - Hai ly cùng món mà dặn khác nhau thì là hai dòng. Nút "Tách riêng 1 ly" nằm ngay dòng món ở màn Tính tiền và Sửa hoá đơn, không có màn riêng.
 - Chọn lại một món chỉ cộng vào dòng chưa dặn gì; dòng đã có đá, đường, ghi chú thì ly mới là dòng riêng.
 - Ly tách giữ đúng giá đã lưu trên máy chủ, tổng bill không đổi, ly đã ra phiếu làm món không in lại.
+- Tách ly không đổi tiền giảm: mức giảm riêng của một món tính trên tổng các dòng cùng món, áp một lần (`khuyen_mai._tinh_mot`).
 - Món trong combo chưa tách được. Ca chốt `thu_phieu_mon_1272` (khung và bench), `hanh_vi/tach_ly.js`.

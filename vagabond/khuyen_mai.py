@@ -543,12 +543,16 @@ def _tinh_mot(km, gio, tong_hd):
 		}
 		giam = 0.0
 		goc_chung = 0.0
+		# v1289: một món nằm ở nhiều dòng (tách từng ly, khách gọi thêm) thì mức
+		# riêng của món cũng chỉ áp MỘT lần, như khi còn chung một dòng.
+		tien_rieng = {}
 		for d in dong:
-			r = rieng.get(d["item_code"])
-			if r:
-				giam += _giam_theo_kieu(r.get("kieu_giam"), r.get("gia_tri"), d["tien"])
+			if d["item_code"] in rieng:
+				tien_rieng[d["item_code"]] = tien_rieng.get(d["item_code"], 0.0) + d["tien"]
 			else:
 				goc_chung += d["tien"]
+		for ma, tien in tien_rieng.items():
+			giam += _giam_theo_kieu(rieng[ma].get("kieu_giam"), rieng[ma].get("gia_tri"), tien)
 		if goc_chung > 0:
 			giam += _giam_theo_kieu(kieu, gt, goc_chung)
 		nen = "cả hoá đơn" if (km.get("pham_vi") or "Ca hoa don") == "Ca hoa don" else "%d món trong phạm vi" % len(dong)
