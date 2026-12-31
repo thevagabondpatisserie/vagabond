@@ -827,13 +827,6 @@
 - Mức giá vốn tối đa: anh Việt chọn 40% giá trước thuế (30/12/2026). Đổi ở Cài đặt (`gia_si_von_toi_da`). Để trống thì chỉ nêu số, không bao giờ ghi Nên duyệt.
 - Giá vốn chỉ Kế toán và giám đốc thấy. Câu trả lại gửi Sales và tin nhóm không nêu giá vốn, tỉ lệ. Ca chốt `thu_de_xuat_gia_si_1257` (khung và bench).
 
-<<<<<<< HEAD
-## Điểm sáng trong tuần (anh Việt duyệt bản vẽ 30/12/2026, v1270)
-- Hệ thống tự làm mỗi thứ Sáu trong màn Hôm nay của giám đốc, không thêm màn. Tuần là thứ Sáu tới hết thứ Năm, bảy ngày trọn.
-- Vẽ cùng nét bút với tranh Vào ca, Ra ca. Ba bìa phố, vũ trụ, đoàn tàu xoay mỗi tuần; cao thấp, to nhỏ đúng theo doanh thu từng ngày.
-- 08:00 thứ Sáu gửi tóm tắt vào nhóm Zalo Ban giám đốc (anh yêu cầu 30/12/2026), mỗi tuần một tin, loại Bản tin tuần, tháng.
-- Giảm thì ghi giảm. Đơn rất lớn làm lệch phép so thì nói rõ. Không đếm chat riêng của nhân viên.
-=======
 ## Đơn sỉ dưới 3 triệu thu phí giao (anh Việt 30/12/2026, v1261)
 - Nguyên văn: "phải thu thêm tiền ship cho đơn hàng sỉ mà tổng giá trị dưới 3 triệu. Còn trên 3 triệu thì sẽ miễn phí ship". Anh chọn cách thu "Theo quãng đường, như web bán lẻ".
 - Cách hiểu khi làm: đúng 3.000.000 đ là miễn phí; so trên tiền hàng đã gồm VAT; áp cho mọi khách sỉ, đơn đặt mới; đơn đã đặt giữ nguyên; không xét bán kính 7 km của khách lẻ.
@@ -848,4 +841,15 @@
 - Hộp không bị trừ kho khi bán bánh, nên tồn trên sổ của quầy không phải số thật: dùng số đếm gần nhất, chưa đếm thì lấy số đã nhận trừ bánh đã giao.
 - Có người xin mua thì hệ thống tự mở phiếu đếm đúng mã đó ở kho đang giữ. Phiếu này không khoá nhập xuất và không tự ghi sổ.
 - Phép tính hỏng thì đơn mua vẫn đi tiếp. Ca chốt `thu_nen_dat`, có cả ca bench.
->>>>>>> origin/main
+
+## Hoá đơn bán từ 01/01/2027: 5112, 5113 và phải thu theo kênh (anh Việt chọn 30/12/2026 "Cố cả hai trước 1/1", v1266)
+- Kế toán trưởng trả lời 30/12/2026: bánh tự làm 5112, tiệc và dịch vụ 5113; hoá đơn ghi thẳng 1311 tới 1317 theo kênh. Phần xếp đồ uống, combo vào 5112, phí giao và workshop vào 5113, nến và thiệp vào 5111 là suy luận của người làm, đổi được ở Món hoặc Nhóm hàng.
+- Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
+- Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
+- Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).
+
+## Điểm sáng trong tuần (anh Việt duyệt bản vẽ 30/12/2026, v1270)
+- Hệ thống tự làm mỗi thứ Sáu trong màn Hôm nay của giám đốc, không thêm màn. Tuần là thứ Sáu tới hết thứ Năm, bảy ngày trọn.
+- Vẽ cùng nét bút với tranh Vào ca, Ra ca. Ba bìa phố, vũ trụ, đoàn tàu xoay mỗi tuần; cao thấp, to nhỏ đúng theo doanh thu từng ngày.
+- 08:00 thứ Sáu gửi tóm tắt vào nhóm Zalo Ban giám đốc (anh yêu cầu 30/12/2026), mỗi tuần một tin, loại Bản tin tuần, tháng.
+- Giảm thì ghi giảm. Đơn rất lớn làm lệch phép so thì nói rõ. Không đếm chat riêng của nhân viên.

@@ -931,6 +931,8 @@ doc_events = {
 			# v607: cấn phần trả bằng số dư vào phiếu nạp của khách, cũ trước.
 			"vagabond.tra_truoc_khach.can_tru_khi_ghi_so",
 			"vagabond.hang_tang_so_cai.truoc_khi_ghi_so",
+			# v1266: khách trả qua Grab, thẻ... thì ghi Nợ đối tác. CUỐI cùng: cần dư nợ sau cấn ứng trước.
+			"vagabond.hach_toan_ban.dat_phai_thu",
 		],
 		# Tich diem cho khach theo hang. Dat o on_submit chu khong o
 		# before_submit: chi cong diem khi hoa don da that su vao so.
