@@ -38,6 +38,8 @@ function quay(o) {
   g.posDon = { khach_ma: 'KH-A', maVc: '', ctkm: [], combo: [], mon: [{ item_code: 'BANH', ten: 'Bánh Giả', qty: 1, rate: 100000 }], sdt: '' };
   vm.createContext(g);
   vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g);
+  /* v1289: phép chọn dòng THẬT của 09-tinh-tien-quay.js. */
+  vm.runInContext(/^function posDongCong[\s\S]*?\n\}/m.exec(fs.readFileSync(path.join(BEP, '09-tinh-tien-quay.js'), 'utf8'))[0], g);
   g.gio = function () { return g.posDon.mon.map(function (m) { return [m.item_code, m.qty, m.rate]; }); };
   return g;
 }
