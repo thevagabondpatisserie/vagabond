@@ -220,6 +220,43 @@ def _ma_cu():
 		la("ví khách lẻ đủ", len(thanh_vien._vi(LE, hn)), 7)
 
 
+@ca("v1284 tin nhắc hạn và danh sách chương trình ở quầy đọc đủ ô để nhận ra quà thành viên, chỉ trả đúng cột được hỏi như ERPNext thật")
+def _du_cot():
+	CT = {"VI": {"vi_phat": 1}, "QR": {"qr_tu_luc": "2026-12-01 00:00:00"}, "HC": {"hc_tu_ngay": "2026-12-01"}, "CHUNG": {},
+		"RIENG": {"qr_tu_luc": "2026-12-01 00:00:00", "doi_tuong": "Theo nhom khach", "nhom_khach": "Khách sỉ B2B"}}
+	CT = {k: dict({"name": k, "ten": k, "doi_tuong": "Moi khach", "bat": 1}, **v) for k, v in CT.items()}
+
+	def cot(c, fields):
+		return D({f: CT[c].get(f) for f in fields})
+
+	def gv(dt, ten, truong=None, as_dict=False, **k):
+		return cot(ten, truong) if dt == "Vagabond CTKM" else _gv(dt, ten, truong, as_dict)
+
+	def gui(ma, si):
+		xong = []
+
+		def _qua_cua(*a):
+			raise StopIteration
+		with mock.patch.object(zk, "_ho_so", lambda k: {"sdt84": "84900000000", "dong_y": 1, "ten": "A", "si": si}), \
+				mock.patch.object(zk, "_xong", lambda *a, **k: xong.append(a[1])), mock.patch.object(zk, "_voucher_con_dung", lambda v: (D(ma="M", ctkm=ma), "")), \
+				mock.patch.object(zk, "ly_do_khong_gui_lai", lambda *a: ""), mock.patch.object(zk, "_la_doi_chung", _qua_cua), \
+				mock.patch.object(zk, "_da_nhan_km_tuan", lambda k: False):
+			try:
+				zk._gui_mot({"ma": "nhac_han", "ma_mau": "1"}, D(name="T", khach=SI if si else LE, khoa="a:b", voucher="M"))
+			except StopIteration:
+				return True
+		la("bỏ qua có ghi lý do", xong, [zk.TT_BO])
+		return False
+	with _Va(zk, km, get_all=lambda dt, fields=None, **k: [cot(c, fields) for c in CT]) as fr:
+		fr.db.get_value = gv
+		la("nhắc hạn, khách sỉ", [c for c in CT if gui(c, 1)], ["CHUNG", "RIENG"])
+		la("nhắc hạn, khách lẻ", [c for c in CT if gui(c, 0)], ["VI", "QR", "HC", "CHUNG"])
+		with mock.patch.object(km, "_kiem_quyen", lambda *a: None), mock.patch.object(km, "_hop_thoi_gian", lambda k: (True, "")), \
+				mock.patch.object(km, "_hop_han_muc", lambda *a, **k: (True, "")), mock.patch.object(km, "ly_do_khong_web", lambda k: ""):
+			la("danh sách ở quầy, khách sỉ", [x["name"] for x in km.ds_ctkm(khach=SI)["km"] if x["dung_duoc"]], ["CHUNG", "RIENG"])
+			la("danh sách ở quầy, khách lẻ", [x["name"] for x in km.ds_ctkm(khach=LE)["km"] if x["dung_duoc"]], ["VI", "QR", "HC", "CHUNG"])
+
+
 @ca("v1284 quà theo đơn và quà chào mừng: đơn của khách sỉ không sinh quyền, khách sỉ quét mã hay bấm nhận đều bị từ chối có lý do")
 def _qua_don():
 	bh = types.ModuleType("vagabond.ban_hang")

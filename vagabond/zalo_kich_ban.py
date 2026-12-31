@@ -1723,7 +1723,7 @@ def _gia_tri_sau_mua(row, kh):
 
 COT_CTKM = ["name", "ten", "cach_ma", "bat", "cach_thuc", "kieu_giam", "gia_tri", "gia_dong", "giam_toi_da", "hd_toi_thieu", "sl_toi_thieu",
 	"tu_ngay", "den_ngay", "han_ma",
-	"doi_tuong", "hang_khach", "nhom_khach", "vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay"]
+	"doi_tuong", "hang_khach", "nhom_khach", "vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "qr_tu_luc", "hc_tu_ngay"]
 
 
 def _doc_ctkm(ten):
