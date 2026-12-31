@@ -1,4 +1,4 @@
-"""Vagabond Huong Dan May (v1318): bộ bài hướng dẫn Kho đã sửa, dùng chung cho máy cùng hãng, model và loại. Ghi qua bao_tri.luu_huong_dan."""
+"""Vagabond Huong Dan May (v1319): bộ bài hướng dẫn Kho đã sửa, dùng chung cho máy cùng hãng, model và loại. Ghi qua bao_tri.luu_huong_dan."""
 import frappe
 from frappe.model.document import Document
 

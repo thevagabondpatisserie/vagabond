@@ -32,7 +32,7 @@ MAN_LAP_PHIEU = [
 	"scrNccTao", "scrDeNghiChi", "scrHoSoTTTao", "scrHoanUngTao", "scrChiCongTyTao",
 	"scrBtLap", "scrNopQuyTao", "scrNopQuySua", "scrCongThucSua", "scrTraTruocTao",
 	"scrTiecXuat", "scrEvSua", "scrTqSua", "scrTqLenDon", "scrTqLapDot", "scrBntTao", "scrKPITuKhai",
-	"scrXkNbNew", "scrXkTraNew", "scrXkSiNew", "scrXkPvNew", "scrRecvDoc",
+	"scrXkNbNew", "scrXkTraNew", "scrXkPvNew", "scrRecvDoc",
 	"scrNhpDon", "scrMfgDeclare", "scrCntTruocErp",
 	"gvtManPhieu",  # v600 Codex #486: phiếu tính giá thử R&D, tên không theo mẫu scr*
 	"hoanMoForm", "hoanMoFormDu", "hoanMoFormHuy", "dhMo", "kmSheetCtkm",
@@ -59,7 +59,7 @@ MAN_LAP_PHIEU = [
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
 	"scrSaoKeChoTraTruoc",  # v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê (21, trước 48)
 	"scrTbiSua", "scrTbiGhi",  # v838: khai, sửa máy; ghi Vệ sinh, Báo hỏng, Đã sửa (sổ Thiết bị và bảo trì)
-	"scrTbiHd",  # v1318: sửa hướng dẫn máy (bài, bước, ảnh)
+	"scrTbiHd",  # v1319: sửa hướng dẫn máy (bài, bước, ảnh)
 	"scrTsGiao", "scrTsThu",  # v889 Codex #846: Bàn giao tài sản, Thu về Kho
 	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
 	"qmtHoSo",  # v890 Codex #850: hồ sơ trừ tiền Meta, ghi chú Marketing gõ trước khi Gửi duyệt (80, sau 48)

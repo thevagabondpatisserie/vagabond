@@ -209,6 +209,8 @@ def ht_nen():
                     kq=getattr(obj,fn)(**args)
                     # v1239: hai ô mới của khối đơn gốc, chỉ thêm, mọi ô cũ giữ nguyên.
                     for o in ('da_nhan_the','da_nhan_tien_mat'):(kq.get('don') or {}).pop(o,None)
+                    # v1303: phiếu nói mình đang ở lô chi nào, chỉ thêm.
+                    if fn=='chi_tiet':kq.pop('lo_chi',None)
                     out.append((kq,calls))
             assert out[0]==out[1],(fn,out)
             assert any(c[0]=='write' for c in out[0][1]),fn

@@ -734,6 +734,7 @@ def viec(nguoi, vai):
 				"mon_thieu"], limit_page_length=0):
 			d = vtd.dong_viec("tai_san", r.name, "Tài sản trả thiếu", "%s trả thiếu: %s" % (r.ho_ten, ", ".join(doc_ds(r.mon_thieu))[:120]),
 				str(r.tra_luc or "")[:10], True)
+			d["ben_cho"] = "Kế toán"
 			d["tieu_de"] = r.ten_may
 			d["may"] = r.thiet_bi
 			ra.append(d)

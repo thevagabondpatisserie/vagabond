@@ -59,7 +59,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_kich_ban_video_1288, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_phi_book_app,
@@ -252,6 +252,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_ghi_nhan_727,
 	# v732 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
 	thu_de_xuat_mon_732,
+	thu_mon_nhieu_size_1293,
 	# v729 Chat tư vấn khách đa kênh (anh Việt duyệt 07/12/2026).
 	thu_hop_thu_729,
 	thu_tu_noi_771,
@@ -290,6 +291,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_si_cong_no_1253,
 	thu_don_event_gom_1254,
 	thu_si_xuat_thieu_1255,
+	# v1292 hoá đơn trả ngay một phần, còn lại công nợ, gom được vào phiếu đòi nợ.
+	thu_gom_no_hon_hop_1292,
+	thu_si_kho_tung_mon_1287,
+	thu_khach_si_tach_1287,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
@@ -431,8 +436,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v1310 khối Anh cần quyết chỉ giữ việc tới lượt giám đốc, mỗi việc kèm đề xuất nên làm gì.
+	thu_viec_giam_doc_1306,
 	# v1200 Kiểm bánh cuối ngày: đếm kín, bánh trong tủ của Sales, nối Nhận bánh, chỉ chỗ lệch.
-	thu_kiem_cuoi_ngay_1200,
+	thu_kiem_cuoi_ngay_1200, thu_khay_banh_1316,
 	# v1249 máy đọc giấy bếp, điền Bếp làm và BTP sẵn.
 	thu_giay_bep_so_banh_1249,
 	thu_giay_bep_zalo_1251,
@@ -497,6 +504,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	thu_nhan_du_1053,
+	# v1308 Kho ghi sổ phiếu nhập thì báo riêng người đặt hàng (anh Việt 31/12/2026).
+	thu_bao_nguoi_dat_1298,
 	# v1026 máy tự xin Kho tổng chuyển nguyên liệu kho bếp còn thiếu (anh Việt 24/12/2026).
 	thu_nguyen_lieu_ke_hoach_1026,
 	# v1069 phiếu máy xin chuyển chỉ còn món Kho tổng có, món hết sang Thu mua (anh Việt 26/12/2026).
@@ -695,6 +704,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_ho_so_976,
 	# v1026 Lô chi nhận phiếu trả trước nhà cung cấp, một khoản không chi hai lần (kế toán 24/12/2026).
 	thu_lo_chi_tra_truoc_1020,
+	# v1303 Lô chi nhận phiếu hoàn tiền khách (kế toán hỏi 31/12/2026, anh Việt: "Lô cũng được").
+	thu_lo_chi_hoan_tien_1303,
 	# v886 Lô chi: ô UNC cả lô nhận tệp zip UNC của BIZ MBBank (anh Việt 17/12/2026).
 	thu_lo_chi_886,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
@@ -749,6 +760,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lich_tu_chay_955,
 	thu_so_nguoi_bo_phan_976,
 	thu_de_xuat_lich_1234,
+	thu_loc_chi_nhanh_1300,
+	thu_bo_loc_bang_cong_1305,
 	thu_lich_moi_quyen_1008,
 	thu_tang_ca_957,
 	# v1022 chấm công hỏi một câu khi bấm lệch, vào lại nối tiếp ca, 4G cho nhân viên giao hàng (anh Việt chọn 24/12/2026).
@@ -806,10 +819,11 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,
+	thu_may_soan_1287,
 	# v930 trái cây tươi (Hàng cân) xin, đặt, nhận, hoá đơn theo kí (anh Việt chọn A 21/12/2026).
 	thu_hang_can_930,
 	thu_tai_san_ban_giao_889,
-	thu_huong_dan_may_1318,
+	thu_huong_dan_may_1319,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
@@ -892,6 +906,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1010 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
 	thu_ho_pancake_1004,
 	thu_tien_khach_lay_1024,
+	# v1298 nút Khách đã lấy trên thẻ Thu tại quầy (anh Việt 31/12/2026).
+	thu_khach_da_lay_1293,
+	thu_nham_pt_1307,
 	thu_con_phai_thu_1004,
 	# v1035 máy làm thay ba việc: đính UNC tự ghi nhận, một tin gộp cho giám đốc, đơn mua 0 đ (anh Việt 24/12/2026).
 	thu_may_lam_thay_1035,
@@ -904,6 +921,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bot_tin_nhom_1071,
 	# v1232 tin Marketing báo đúng người qua app, nhóm Zalo thôi nhận (anh Việt 30/12/2026).
 	thu_tin_marketing_1232,
+	# v1311 kho story, Dùng lại, đăng tay để gắn sticker (anh Việt 31/12/2026).
+	thu_kho_story_1310,
 	# v1251 hình designer: tin qua app, giám đốc duyệt trong chat (anh Việt 30/12/2026).
 	thu_duyet_hinh_chat_1251,
 	thu_chat_ban_phim_1072,
@@ -974,6 +993,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bill_cu_hom_nay_1271,
 	# Hỏi khách xác nhận trước khi giao (anh Việt chọn 28/12/2026).
 	thu_hoi_truoc_giao_1142,
+	# v1297 Hàng tặng ngay ở màn Tạo đơn (anh Việt 31/12/2026).
+	thu_hang_tang_tao_don_1296,
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
@@ -984,6 +1005,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,
 	thu_sonneto_chat_1212,
+	thu_chip_hieu_1289,
 	# v1220 nhắc sinh nhật nhiều mốc, gợi ý bánh, dừng khi đã đặt (#760 mục 3).
 	thu_nhac_sinh_nhat_1220,
 	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
@@ -1018,6 +1040,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mau_loi_1120,
 	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.
 	thu_bench_som_1120,
+	# v1296 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
+	thu_man_ban_hang_1296,
+	thu_chong_nham_1309,
+	thu_doi_cach_tra_1310,
 )
 
 

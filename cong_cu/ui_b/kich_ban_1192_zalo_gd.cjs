@@ -1,4 +1,4 @@
-/* v1192 khối Tin Zalo trên màn Hôm nay của giám đốc. Dữ liệu bịa, không lấy từ Zalo hay site thật.
+/* v1192, v1310 dòng Zalo của giám đốc cuối màn Hôm nay của giám đốc. Dữ liệu bịa, không lấy từ Zalo hay site thật.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1192_zalo_gd.cjs --che-do bat --khung 390x844 --ra /tmp/anh1191 */
 'use strict';
 var nen = require('./kich_ban_822_hom_nay_gd.cjs').filter(function (k) { return k.ten === 'v822-hom-nay-gd'; })[0].du_lieu;
@@ -20,5 +20,5 @@ function mo(bam) {
   };
 }
 function k(ten, m, bam) { return { ten: ten, cho: '.gwrap', mo: mo(bam), du_lieu: Object.assign({}, nen, { 'vagabond.zalo_gd.cho_man': m }) }; }
-module.exports = [k('v1192-1-khoi', man(DS)), k('v1192-2-tra-loi', man(DS), '[data-hzlmo="0"]'), k('v1192-3-cai-dat', man(DS), '[data-hzlcai]'),
+module.exports = [k('v1192-1-khoi', man(DS)), k('v1192-3-cai-dat', man(DS), '[data-hzlcai]'),
   k('v1192-4-khong-co-tin', man([])), k('v1192-5-chua-noi', { message: { khai: 1 } }), k('v1192-6-loi-pancake', man([], { tt: { luc: '2026-12-29 15:01', ok: 0, chu: 'Pancake không nhận Mã truy cập trang. Lấy lại mã ở Pancake, Cài đặt trang, Công cụ, ô Public API access token rồi dán vào Cài đặt.' } }))];

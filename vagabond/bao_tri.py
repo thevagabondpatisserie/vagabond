@@ -119,11 +119,13 @@ TT_SAP = "Sắp tới hạn"
 TT_DUNG = "Đúng hạn"
 TT_KHONG_NHAC = "Không nhắc lịch"
 TT_NGUNG = "Ngưng dùng"
-TRANG_THAI = (TT_HONG, TT_QUA_HAN, TT_SAP, TT_DUNG, TT_KHONG_NHAC, TT_NGUNG)
+# v1294: dòng máy tự sinh lúc hàng về (thiet_bi_mua), còn thiếu ảnh tem, điểm đặt hoặc bộ phận dùng.
+TT_CHO_TEM = "Chờ chụp tem"
+TRANG_THAI = (TT_HONG, TT_CHO_TEM, TT_QUA_HAN, TT_SAP, TT_DUNG, TT_KHONG_NHAC, TT_NGUNG)
 # Màu chip từng dòng (luật màn 2b điều 3): đỏ cần xử, vàng chờ, xanh xong, xám ngưng.
-MAU_TT = {TT_HONG: "r", TT_QUA_HAN: "r", TT_SAP: "w", TT_DUNG: "g", TT_KHONG_NHAC: "n", TT_NGUNG: "n"}
+MAU_TT = {TT_HONG: "r", TT_CHO_TEM: "w", TT_QUA_HAN: "r", TT_SAP: "w", TT_DUNG: "g", TT_KHONG_NHAC: "n", TT_NGUNG: "n"}
 # Trạng thái "cần làm": hiện ở Việc cần làm và chip Cần làm của màn.
-CAN_LAM = (TT_HONG, TT_QUA_HAN, TT_SAP)
+CAN_LAM = (TT_HONG, TT_CHO_TEM, TT_QUA_HAN, TT_SAP)
 SAP_TOI_NGAY = 7
 
 TOI_DA_TEN = 80
@@ -379,6 +381,11 @@ def han_ve_sinh(moc, chu_ky):
 	return m + datetime.timedelta(days=int(chu_ky))
 
 
+def cho_tem(m):
+	"""THUẦN: máy mua về chưa đủ hồ sơ. Máy Kho tự khai (không có phiếu nhập) không bao giờ rơi vào đây."""
+	return bool(m.get("phieu_nhap") and not (m.get("diem") and m.get("bo_phan_dung") and (m.get("anh_tem") or m.get("so_seri"))))
+
+
 def trang_thai_may(may, hom_nay):
 	"""MỘT nguồn trạng thái của một máy. THUẦN.
 
@@ -396,6 +403,8 @@ def trang_thai_may(may, hom_nay):
 		tt = TT_NGUNG
 	elif dang_hong(may.get("hong_luc"), may.get("sua_luc")):
 		tt = TT_HONG
+	elif may.get("cho_tem"):
+		tt = TT_CHO_TEM
 	elif han is None:
 		tt = TT_KHONG_NHAC
 	elif con < 0:
@@ -412,6 +421,8 @@ def cau_han(t):
 	con = t.get("con_ngay")
 	if t.get("tt") == TT_NGUNG:
 		return "đã ngưng dùng"
+	if t.get("tt") == TT_CHO_TEM:
+		return "mới về, chờ chụp tem"
 	if con is None:
 		return "không nhắc lịch vệ sinh"
 	if con < 0:
@@ -494,6 +505,9 @@ def dong_tin_sang(ds):
 	ra = []
 	for m in hong:
 		ra.append("Đang hỏng: %s, %s" % (m["ten_may"], m.get("ten_diem") or ""))
+	for m in ds:
+		if m["tt"] == TT_CHO_TEM:
+			ra.append("Mới về, chờ chụp tem: %s (%s)" % (m["ten_may"], m["name"]))
 	for m in qua + sap:
 		ra.append("%s, %s: %s" % (m["ten_may"], m.get("ten_diem") or "", cau_han(m)))
 	return ra
@@ -622,12 +636,13 @@ def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None):
 	dong_bp = bp.get(m.bo_phan_dung) or {}
 	vao = {"ngung": cint(m.ngung), "chu_ky_ngay": cint(m.chu_ky_ngay), "vs_cuoi": g.get("vs_cuoi"),
 		"lan_ve_sinh_truoc": m.lan_ve_sinh_truoc, "ngay_khai": m.creation,
-		"hong_luc": str(g.get("hong_luc") or ""), "sua_luc": str(g.get("sua_luc") or "")}
+		"hong_luc": str(g.get("hong_luc") or ""), "sua_luc": str(g.get("sua_luc") or ""), "cho_tem": cho_tem(m)}
 	t = trang_thai_may(vao, hom_nay)
 	nhom = m.get("nhom") if m.get("nhom") in NHOM_TEN else nhom_cua(m.loai)
 	dung = thoi_gian_dung((sk or {}).get(m.name) or [], bay or now_datetime())
 	return {
-		"name": m.name, "ten_may": m.ten_may, "loai": m.loai, "nhom": nhom, "diem": m.diem, "ten_diem": m.ten_diem or m.diem,
+		"name": m.name, "ten_may": m.ten_may, "loai": m.loai, "nhom": nhom, "diem": m.diem or "", "ten_diem": m.ten_diem or m.diem or "",
+		"ma_hang": m.get("ma_hang") or "", "don_mua": m.get("don_mua") or "",
 		"bo_phan_dung": m.bo_phan_dung or "", "bo_phan_cu": m.get("bo_phan_cu") or "",
 		"ten_bo_phan": dong_bp.get("ten") or m.get("bo_phan_cu") or "",
 		"nhom_tin": nhom_tin_may(dong_bp.get("nhom_tin"), m.get("bo_phan_cu")),
@@ -646,7 +661,7 @@ def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None):
 
 
 TRUONG_MAY = ["name", "ten_may", "loai", "nhom", "diem", "ten_diem", "bo_phan_dung", "bo_phan_cu", "cho_dat", "chu_ky_ngay", "anh",
-	"anh_tem", "hang", "model", "cong_suat", "so_seri", "bao_hanh_toi", "gia_tri", "ngung", "lan_ve_sinh_truoc", "creation", "tho", "tai_san", "ghi_chu"]
+	"anh_tem", "hang", "model", "cong_suat", "so_seri", "bao_hanh_toi", "gia_tri", "ngung", "ma_hang", "don_mua", "phieu_nhap", "lan_ve_sinh_truoc", "creation", "tho", "tai_san", "ghi_chu"]
 
 
 def tinh_ca_so(hom_nay=None, ten_may=None):
@@ -725,10 +740,12 @@ def danh_sach():
 @frappe.whitelist()
 def chi_tiet(name):
 	_kiem_dang_nhap()
+	from vagabond import thiet_bi_mua
 	if not name or not frappe.db.exists(DT_MAY, name):
 		frappe.throw("Không thấy máy %s." % (name or ""))
 	d = tinh_ca_so(ten_may=[name])[0]
-	m = frappe.db.get_value(DT_MAY, name, ["tho", "tai_san", "ghi_chu", "lan_ve_sinh_truoc"], as_dict=True)
+	m = frappe.db.get_value(DT_MAY, name, ["tho", "tai_san", "ghi_chu", "lan_ve_sinh_truoc", "ma_hang", "nha_cung_cap",
+		"don_mua", "phieu_nhap", "ngay_mua", "thue_suat", "ngung_theo"], as_dict=True)
 	from vagabond.huong_dan_may import buoc_ve_sinh_cua
 	hd = huong_dan_cua([name])[name]
 	ghi = frappe.get_all(DT_GHI, filters={"thiet_bi": name}, fields=["name", "loai_ghi", "ngay", "luc", "ho_ten",
@@ -742,6 +759,7 @@ def chi_tiet(name):
 		# Các bước ở phiếu Đã vệ sinh và bài vệ sinh của hướng dẫn máy là một.
 		"buoc": buoc_ve_sinh_cua(hd["bai"]) or buoc_ve_sinh(d["loai"], d["nhom"]),
 		"con_bao_hanh": 1 if con_bao_hanh(d["bao_hanh_toi"], nowdate()) else 0,
+		"mua": thiet_bi_mua.nguon_mua(m), "ngung_theo": m.ngung_theo or "",
 		"ban_giao": _ban_giao_cua(name), "co_tem": tai_san_ban_giao_mod().co_tem_cua(d["nhom"])["k"],
 		"ghi": [dict(g, luc=str(g.luc or "")[:16], ngay=str(g.ngay or ""), so_tien=flt(g.so_tien)) for g in ghi]})
 	return d
@@ -822,6 +840,8 @@ def luu_may(du_lieu=None, name=None):
 	else:
 		doc = frappe.new_doc(DT_MAY)
 	doc.update(p)
+	if not p["ngung"]:
+		doc.ngung_theo = None
 	doc.flags.vgb_bao_tri = True
 	if doc.is_new():
 		doc.insert(ignore_permissions=True)
@@ -1013,12 +1033,14 @@ def viec(vai, ten_may=None):
 	for m in tinh_ca_so(ten_may=ten_may):
 		if m["tt"] not in CAN_LAM:
 			continue
-		phu = "%s · %s" % (m["ten_diem"], ("báo hỏng " + m["hong_luc"][5:16]) if m["tt"] == TT_HONG else m["cau_han"])
-		d = vtd.dong_viec("bao_tri", m["name"], "Bảo trì máy", phu, m["han"] or m["hong_luc"][:10], m["tt"] != TT_SAP)
+		phu = "%s · %s" % (m["ten_diem"] or m["name"], ("báo hỏng " + m["hong_luc"][5:16]) if m["tt"] == TT_HONG else m["cau_han"])
+		d = vtd.dong_viec("bao_tri", m["name"], "Bảo trì máy", phu, (m["moc"] if m["tt"] == TT_CHO_TEM else m["han"]) or m["hong_luc"][:10], m["tt"] not in (TT_SAP, TT_CHO_TEM))
 		if m["tt"] == TT_SAP:
 			d["tt"] = "sap_han"
 		elif m["tt"] == TT_HONG:
 			d["tt"] = "dang_hong"
+		elif m["tt"] == TT_CHO_TEM:
+			d["tt"] = "cho_tem"
 		d["tieu_de"] = m["ten_may"]
 		ra.append(d)
 	return ra

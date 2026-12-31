@@ -10,6 +10,8 @@ Bao bì, In ấn ĐÃ DUYỆT, ngay trên màn của brief, không có màn riê
   Chờ báo giá -> Chờ duyệt giá -> Đã duyệt giá -> Đã đặt in
        ^              |                |
        +- Chưa đồng ý +--- Đổi giá ----+          (Không in: đóng lại, có lý do)
+  Đổi file, kích thước (v1304): từ ba bước đầu quay về Cần sửa của brief, duyệt lại mẫu rồi báo giá lại. Link đã gửi
+  nhà in giữ nguyên, trong lúc sửa trang chỉ báo đang cập nhật.
 
   - Người làm brief, người giao hoặc Thu mua gửi nhà in một link xem file, quy cách (trang_nha_in.py); nhà in
     điền giá ngay trên link, hoặc ba người trên ghi báo giá tay. Một việc in có nhiều báo giá của nhiều nhà.
@@ -18,6 +20,9 @@ Bao bì, In ấn ĐÃ DUYỆT, ngay trên màn của brief, không có màn riê
     đơn từ báo giá (bao_gia_mua.luu), tiền vẫn đi Hồ sơ thanh toán. Ở đây chỉ nối mã đơn và cho xem
     hoá đơn đã về, lệch giá đã duyệt bao nhiêu.
   - In lại: chép brief cũ cùng tệp đã duyệt, vào thẳng bước báo giá.
+
+Chờ duyệt giá thì hệ thống soát từng báo giá với giá cũ và nhà khác, soạn sẵn mức nên thương lượng (soat_gia_in.py, anh
+Việt 31/12/2026). Chỉ nhắc, không chặn duyệt.
 
 Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau. Trạng thái brief (brief_thiet_ke) giữ nguyên Đã duyệt.
 """
@@ -30,8 +35,11 @@ IN_MO = (IN_BG, IN_DG, IN_OK)
 
 BG_CHO, BG_DUYET, BG_CHE, BG_KHONG, BG_THAY = "Chờ duyệt", "Đã duyệt", "Chưa đồng ý", "Không chọn", "Đã thay"
 
-TIEM, KHACH = "Tiệm dùng", "In cho đơn khách"
-DUNG_CHO = (TIEM, KHACH)
+TIEM, KHACH, TANG = "Tiệm dùng", "In cho đơn khách", "In để tặng"
+DUNG_CHO = (TIEM, TANG, KHACH)
+# TANG (31/12/2026): đơn mua dùng mã chung ghi thẳng chi phí 6418, không nhập kho (in_tang.py).
+# Nhóm mã của đồ in: chỉ tìm mặt hàng gần giống, gợi ý mã ở đây. Tìm cả danh mục thì "decal" ra muỗng, cây cạo bột.
+NHOM_HANG_IN = ("Bao bì", "Văn phòng phẩm")
 
 TOI_DA_GIA = 12
 TIEN_TOI_DA = 10 ** 11
@@ -48,6 +56,20 @@ def buoc(d):
 	return (d.get("in_tt") or IN_BG) if la_in(d) else ""
 
 
+def dang_sua_mau(d):
+	"""THUẦN: brief in đã từng duyệt mẫu, đang quay lại sửa file hay kích thước (sua_mau)."""
+	from vagabond import brief_thiet_ke as b
+	return bool(d.get("loai") in b.LOAI_IN and d.get("in_tt") and d.get("trang_thai") in b.TT_MO)
+
+
+def het_mau_cu(bao_gia, ly_do):
+	"""THUẦN: đổi mẫu thì mọi báo giá đang có, kể cả Không chọn, Chưa đồng ý, là của quy cách cũ: không được làm mốc so cho mẫu mới."""
+	for x in bao_gia:
+		if x.trang_thai != BG_THAY:
+			x.ly_do = "; ".join(s for s in ("%s: %s" % (x.trang_thai, x.ly_do) if x.ly_do else "", "Mẫu đã đổi: %s" % ly_do) if s)[:500]
+			x.trang_thai = BG_THAY
+
+
 def giu(tt):
 	"""THUẦN: việc in đang ở tay ai."""
 	return {IN_BG: "Designer", IN_DG: "Thu mua", IN_OK: "Designer"}.get(tt, "")
@@ -61,6 +83,7 @@ def quyen(d, user, soan, tm, gd):
 		"them_gia": bool(trong and tt in (IN_BG, IN_DG)),
 		"duyet_gia": bool(tt == IN_DG and (tm or gd)),
 		"doi_gia": bool(trong and tt == IN_OK),
+		"sua_mau": bool(trong and tt in IN_MO),
 		"da_dat": bool(trong and tt == IN_OK),
 		"don_mua": bool((tm or gd) and tt in (IN_OK, IN_XONG) and not d.get("don_mua")),
 		"khong_in": bool((soan or tm or gd) and tt in IN_MO),
@@ -136,6 +159,20 @@ def gon_doc(kq):
 		"so_luong": (mon[0].get("sl") or 0) if len(mon) == 1 else 0, "tong": tong, "ngay_giao": kq.get("ngay_can") or "",
 		"ma_hang": (mon[0].get("ma") or "") if len(mon) == 1 else "",
 		"dong": [{"ten": m.get("viet") or "", "sl": m.get("sl") or 0, "gia": m.get("gia") or 0} for m in mon[:12]], "nhac": nhac}
+
+
+def ban_soan(r, ten, hang, chon, ncc, thue_chon, ly_do, hom_nay, mac_dinh):
+	"""THUẦN: báo giá đã duyệt thành bản soạn đơn mua cùng khuôn với bao_gia_mua.soan, không cần đọc lại tờ giấy.
+
+	r: {so_luong, tong, ngay_giao}, tong đã gồm thuế nên đơn giá cũng đã gồm (gom=1). hang: mặt hàng đã nối (ma, ten, dvt, dvts,
+	nhac_dvt) hoặc {}. ncc: {ma, ten, viet, chon}. Ngày giao trống hay đã qua thì dùng mac_dinh."""
+	sl, tong = float(r.get("so_luong") or 0), float(r.get("tong") or 0)
+	giao = str(r.get("ngay_giao") or "")
+	mon = {"viet": ten, "dvt_viet": "cái", "sl": sl or 1, "gia": round(tong / (sl or 1), 4), "thue": "", "ma": "", "ten": "", "dvt": "", "dvts": [],
+		"chon": chon, "nhac": [] if sl else ["Báo giá không ghi số lượng: đang để 1 cái, đơn giá là cả tổng tiền. Biết số lượng thì sửa cả hai ô."]}
+	return {"ncc": ncc["ma"], "ten_ncc": ncc["ten"], "ncc_viet": ncc["viet"], "mst_viet": "", "ncc_chon": ncc["chon"], "so": "", "ngay": "",
+		"ngay_can": giao if giao >= str(hom_nay) else str(mac_dinh), "mon": [dict(mon, **(hang or {}))], "thue": thue_chon, "gom": 1, "thue_ly_do": ly_do,
+		"thue_chac": 0 if ly_do else 1, "tong_doc": tong, "khac": [], "qua_nhieu": 0}
 
 
 def khop_hoa_don(ds, tong):
@@ -237,43 +274,130 @@ def _dong_duyet(doc):
 	return next((r for r in reversed(doc.bao_gia) if r.trang_thai == BG_DUYET), None)
 
 
+def dau_nguon(doc, r):
+	"""THUẦN: dấu của đúng báo giá đã duyệt và mẫu mà bản soạn đơn lấy số từ đó. Đổi giá, đổi nhà in hay đổi mẫu thì khác dấu."""
+	import hashlib
+
+	from vagabond import trang_nha_in_thuan
+	o = [r.get("name"), r.get("nha_in"), r.get("ten_nha_in"), float(r.get("so_luong") or 0), float(r.get("tong") or 0), r.get("ngay_giao"), r.get("file_url"),
+		doc.get("dung_cho"), trang_nha_in_thuan.dau_trang(doc)] if r else []
+	return hashlib.sha256("\x1f".join(str(x or "") for x in o).encode()).hexdigest()[:16] if o else ""
+
+
+def _kiem_nguon(doc, nguon):
+	"""Bản soạn mở từ trước, giá hay mẫu đã đổi và duyệt lại trên máy khác: số trên màn là của báo giá cũ. Gọi SAU khi khoá việc in."""
+	if str(nguon or "") != dau_nguon(doc.as_dict(), _dong_duyet(doc)):
+		frappe.throw("Giá hoặc mẫu của việc in %s đã đổi sau khi mở bản soạn này. Đơn chưa lưu. Mở lại brief rồi bấm Soạn đơn mua để lấy số mới." % doc.ten)
+
+
 def sau_duyet_thiet_ke(doc):
 	"""brief_thiet_ke.duyet gọi ngay trước khi lưu: Bao bì, In ấn vừa duyệt xong thì mở bước báo giá."""
 	if doc.loai in _b().LOAI_IN and not doc.in_tt:
 		doc.in_tt = IN_BG
 
 
+def sau_sua_yeu_cau(doc, kho_cu):
+	"""brief_thiet_ke.sua gọi trước khi lưu: kích thước đổi thì mặt hàng đã nối để so giá không còn chắc đúng, Thu mua chọn lại."""
+	if dang_sua_mau(doc.as_dict()) and _b().chu_kho(doc.as_dict()) != kho_cu:
+		doc.ma_hang = None
+
+
 def _goc(doc):
 	return doc.get("mau_goc") or doc.name
 
 
-def lan_truoc(doc):
-	"""Giá lần trước của đúng mẫu này: việc in cùng mẫu đã duyệt giá gần nhất, không có thì đơn mua gần nhất
-	của mã hàng đã chọn. Đơn giá đều đã gồm thuế."""
+def lich_su(doc):
+	"""Mọi lần đã mua đúng mẫu này, mới nhất đứng đầu, đơn giá đều đã gồm thuế: việc in cùng mẫu đã duyệt giá và đơn mua
+	của mã hàng đã chọn. Đơn mua soạn từ chính các việc in đó không đếm hai lần."""
 	b = _b()
-	r = frappe.db.sql("""select g.nha_in, g.ten_nha_in, g.so_luong, g.tong, b.gia_luc as luc, b.name as brief
+	ds = [{"nha_in": _ten_nha(r), "ma_nha": r.nha_in or "", "so_luong": float(r.so_luong or 0), "tong": float(r.tong or 0), "don_gia": don_gia(r.tong, r.so_luong),
+		"ngay": str(b.ngay(r.luc) or ""), "brief": r.brief, "po": r.don_mua or ""} for r in frappe.db.sql("""select g.nha_in, g.ten_nha_in, g.so_luong, g.tong, b.gia_luc as luc, b.name as brief, b.don_mua, b.loai, b.co_khac, b.dai, b.rong, b.cao
 		from `tabVagabond Brief Bao Gia` g join `tab%s` b on b.name = g.parent and g.parenttype = %%(dt)s
 		where (b.name = %%(goc)s or b.mau_goc = %%(goc)s) and b.name != %%(ma)s and g.trang_thai = %%(ok)s
 			and b.creation < %%(tao)s
-		order by b.gia_luc desc limit 1""" % b.DT, {"dt": b.DT, "goc": _goc(doc), "ma": doc.name, "ok": BG_DUYET, "tao": doc.creation}, as_dict=True)
-	if r:
-		r = r[0]
-		return {"nha_in": _ten_nha(r), "so_luong": float(r.so_luong or 0), "tong": float(r.tong or 0), "don_gia": don_gia(r.tong, r.so_luong),
-			"ngay": str(b.ngay(r.luc) or ""), "brief": r.brief}
-	if not doc.get("ma_hang"):
-		return None
-	p = frappe.db.sql("""select p.name, p.supplier_name, p.transaction_date, i.stock_qty, i.amount, p.grand_total, p.total
-		from `tabPurchase Order Item` i join `tabPurchase Order` p on p.name = i.parent
-		where i.item_code = %(ma)s and p.docstatus = 1 and p.name != %(bo)s and p.transaction_date <= %(ngay)s
-		order by p.transaction_date desc, p.creation desc limit 1""",
-		{"ma": doc.ma_hang, "bo": doc.don_mua or "", "ngay": b.ngay(doc.gia_luc) or b._hom_nay()}, as_dict=True)
-	if not p:
-		return None
-	p = p[0]
-	he = float(p.grand_total or 0) / float(p.total) if float(p.total or 0) else 1
-	tong = float(p.amount or 0) * he
-	return {"nha_in": p.supplier_name, "so_luong": float(p.stock_qty or 0), "tong": round(tong), "don_gia": don_gia(tong, p.stock_qty),
-		"ngay": str(p.transaction_date or ""), "don": p.name}
+		order by b.gia_luc desc""" % b.DT, {"dt": b.DT, "goc": _goc(doc), "ma": doc.name, "ok": BG_DUYET, "tao": doc.creation}, as_dict=True)
+		# In lại rồi đổi kích thước thì giá của kích thước cũ không phải giá của mẫu này.
+		if b.chu_kho(r) == b.chu_kho(doc.as_dict())]
+	if doc.get("ma_hang"):
+		bo = {doc.don_mua or ""} | {x["po"] for x in ds}
+		ds += [x for x in _da_mua("i.item_code = %(ma)s and p.transaction_date <= %(ngay)s", {"ma": doc.ma_hang, "ngay": b.ngay(doc.gia_luc) or b._hom_nay()}) if x["don"] not in bo]
+	return sorted(ds, key=lambda x: x["ngay"], reverse=True)
+
+
+def _da_mua(dk, gt):
+	"""Các dòng đơn mua đã xác nhận theo điều kiện, mới nhất đứng đầu. Tiền chia theo tỉ lệ tổng phải trả của đơn nên đã gồm thuế."""
+	ra = []
+	for p in frappe.db.sql("""select p.name, p.supplier, p.supplier_name, p.transaction_date, i.item_code, t.item_name, sum(i.stock_qty) as stock_qty, sum(i.amount) as amount, p.grand_total, p.total
+		from `tabPurchase Order Item` i join `tabPurchase Order` p on p.name = i.parent join `tabItem` t on t.name = i.item_code
+		where p.docstatus = 1 and """ + dk + """ group by p.name, i.item_code
+		order by p.transaction_date desc, p.creation desc""", gt, as_dict=True):
+		tong = float(p.amount or 0) * (float(p.grand_total or 0) / float(p.total) if float(p.total or 0) else 1)
+		ra.append({"nha_in": p.supplier_name, "ma_nha": p.supplier, "so_luong": float(p.stock_qty or 0), "tong": round(tong), "don_gia": don_gia(tong, p.stock_qty),
+			"ngay": str(p.transaction_date or ""), "don": p.name, "ma": p.item_code, "ten": p.item_name})
+	return ra
+
+
+def lan_truoc(doc, ls=None):
+	"""Lần mua đúng mẫu này gần nhất."""
+	return next(iter(lich_su(doc) if ls is None else ls), None)
+
+
+def _gan_giong(doc):
+	"""Hàng in, bao bì gần giống đã mua, mỗi mã hay mỗi mẫu lấy lần gần nhất. Chỉ để tham khảo khi mẫu chưa có giá cũ."""
+	from vagabond import in_tang, soat_gia_in
+	b, ds, thay = _b(), [], set()
+	for x in _da_mua("t.item_group in %(nhom)s and t.disabled = 0 and t.is_purchase_item = 1 and t.name != %(tang)s", {"nhom": NHOM_HANG_IN, "tang": in_tang.MA}):
+		if x["ma"] not in thay:
+			thay.add(x["ma"])
+			ds.append(x)
+	for r in frappe.db.sql("""select b.name, b.mau_goc, b.ten, b.loai, b.co_khac, b.dai, b.rong, b.cao, b.gia_luc, g.nha_in, g.ten_nha_in, g.so_luong, g.tong
+		from `tabVagabond Brief Bao Gia` g join `tab%s` b on b.name = g.parent and g.parenttype = %%s
+		where g.trang_thai = %%s and b.name != %%s order by b.gia_luc desc""" % b.DT, (b.DT, BG_DUYET, doc.name), as_dict=True):
+		if (r.mau_goc or r.name) not in thay:
+			thay.add(r.mau_goc or r.name)
+			ds.append({"ten": r.ten, "kho": b.chu_kho(r), "nha_in": _ten_nha(r), "so_luong": float(r.so_luong or 0), "tong": float(r.tong or 0), "don_gia": don_gia(r.tong, r.so_luong), "ngay": str(b.ngay(r.gia_luc) or ""), "ma": ""})
+	return soat_gia_in.gan_giong(doc.ten, b.chu_kho(doc.as_dict()), [x for x in ds if x["don_gia"]])
+
+
+def _soat(doc, ls=None):
+	"""Soát mọi báo giá đang chờ duyệt: {mã dòng: kết quả soat_gia_in.soat}."""
+	from vagabond import soat_gia_in
+	b, ls = _b(), lich_su(doc) if ls is None else ls
+	o = lambda r: {"nha_in": _ten_nha(r), "ma_nha": r.nha_in or "", "so_luong": float(r.so_luong or 0), "tong": float(r.tong or 0), "don_gia": don_gia(r.tong, r.so_luong), "ghi_chu": r.ghi_chu or "", "ngay_giao": str(r.ngay_giao or "")}
+	# Giá theo mẫu cũ (Đã thay) khác quy cách nên không đem so.
+	con = [r for r in doc.bao_gia if r.trang_thai != BG_THAY]
+	yc = "%s ; %s" % (doc.chat_lieu or "", doc.co_khac or "")
+	ra = {}
+	for r in con:
+		if r.trang_thai == BG_CHO:
+			g = o(r)
+			khac = [x for x in map(o, (y for y in con if y is not r)) if not soat_gia_in.cung_nha(x, g)]
+			ra[r.name] = soat_gia_in.soat(g, ls, khac, yc, str(b.ngay(doc.han) or ""), str(b._hom_nay()))
+	return ra
+
+
+def _soat_cho_man(doc, ls):
+	"""Phần soát giá trên màn của người duyệt giá. Hỏng thì ghi lỗi và báo chưa soát được, không cản việc duyệt."""
+	try:
+		return {"gia": _soat(doc, ls), "lich_su": ls[:8], "so_lan": len(ls), "gan_giong": [] if ls or doc.ma_hang else _gan_giong(doc)}
+	except frappe.QueryDeadlockError:
+		raise
+	except Exception:
+		frappe.log_error(title="Đặt in: soát báo giá", message=frappe.get_traceback())
+		return {"loi": 1, "gia": {}, "lich_su": [], "so_lan": 0, "gan_giong": []}
+
+
+def _tin_xin(doc, r, cau):
+	"""Chữ trong tin báo Thu mua có báo giá mới, kèm điểm đáng nói nhất hệ thống soát được."""
+	from vagabond import soat_gia_in
+	try:
+		nhac = soat_gia_in.cau_tin(_soat(doc).get(r.name) or {})
+	except frappe.QueryDeadlockError:
+		raise
+	except Exception:
+		frappe.log_error(title="Đặt in: soát báo giá", message=frappe.get_traceback())
+		nhac = ""
+	return cau + (". " + nhac if nhac else "")
 
 
 def _hoa_don(doc, r, don):
@@ -302,7 +426,8 @@ def cho_man(doc):
 	tt = buoc(d)
 	if not tt:
 		return None
-	q, cu, r0 = quyen_cua(d), lan_truoc(doc), _dong_duyet(doc)
+	q, ls, r0 = quyen_cua(d), lich_su(doc), _dong_duyet(doc)
+	cu = lan_truoc(doc, ls)
 	ds = []
 	for r in doc.bao_gia:
 		dg = don_gia(r.tong, r.so_luong)
@@ -314,11 +439,11 @@ def cho_man(doc):
 	hd = _hoa_don(doc, r0, don) if duoc_thu_mua() else []
 	po = frappe.db.get_value("Purchase Order", don, ["docstatus", "grand_total"], as_dict=True) if don else None
 	from vagabond import nen_dat
-	return {"nen_dat": nen_dat.cau_cho_ma(doc.ma_hang) if q["in_lai"] else "", "tt": tt, "giu": giu(tt), "quyen": q, "bao_gia": ds, "lan_truoc": cu, "ly_do": doc.in_ly_do or "", "ngay_giao": str(doc.ngay_giao_in or ""),
+	return {"nen_dat": nen_dat.cau_cho_ma(doc.ma_hang) if q["in_lai"] else "", "tt": tt, "giu": giu(tt), "quyen": q, "soat": _soat_cho_man(doc, ls) if q["duyet_gia"] else None, "bao_gia": ds, "lan_truoc": cu, "ly_do": doc.in_ly_do or "", "ngay_giao": str(doc.ngay_giao_in or ""),
 		"nguoi_duyet": _b()._ten(doc.gia_nguoi), "duyet_luc": str(doc.gia_luc or ""), "don_mua": don,
 		"don_tt": {0: "Nháp", 1: "Đã xác nhận"}.get(po.docstatus, "") if po else "", "don_tong": float(po.grand_total or 0) if po else 0,
 		"hoa_don": hd, "xem_mua": int(duoc_thu_mua()), "ma_hang": doc.ma_hang or "", "ten_hang": (frappe.db.get_value("Item", doc.ma_hang, "item_name") or "") if doc.ma_hang else "",
-		"link": trang_nha_in.cho_man(doc), "link_loi": doc.link_loi or "", "doc_duoc": int(_doc_duoc(r0)), "in_lai_tu": doc.in_lai_tu or ""}
+		"link": trang_nha_in.cho_man(doc), "link_loi": doc.link_loi or "", "doc_duoc": int(_doc_duoc(r0)), "mo_don": int(bool(q["duyet_gia"] or q["don_mua"]) and frappe.session.user in nguoi_duyet_gia()), "in_lai_tu": doc.in_lai_tu or ""}
 
 
 # ---------------------------------------------------------------- đọc báo giá
@@ -339,7 +464,7 @@ def doc_gia(ma=None, tep=None):
 	f = _tep_moi(tep)
 	luot = frappe.generate_hash(length=20)
 	frappe.cache().set_value(bg._khoa_kq(luot), {"trang_thai": bg.AI_DANG, "nguoi": frappe.session.user}, expires_in_sec=bg.GIU_KET_QUA)
-	frappe.enqueue("vagabond.bao_gia_mua.chay", queue="long", timeout=300, enqueue_after_commit=True, ma=luot, tep=[f.name], nguoi=frappe.session.user)
+	frappe.enqueue("vagabond.bao_gia_mua.chay", queue="long", timeout=300, enqueue_after_commit=True, ma=luot, tep=[f.name], nguoi=frappe.session.user, in_an=1)
 	return {"luot": luot}
 
 
@@ -398,7 +523,7 @@ def them_gia(ma=None, ban_luu=None, du_lieu=None, tep=None):
 	b._luu(doc, "Báo giá in: %s, %s" % (_ten_nha(r), _tien(r.tong)))
 	duyet = nguoi_duyet_gia()
 	if frappe.session.user not in duyet:
-		_bao(doc, "xin", duyet, "%s, %s" % (_ten_nha(r), _tien(r.tong)))
+		_bao(doc, "xin", duyet, _tin_xin(doc, r, "%s, %s" % (_ten_nha(r), _tien(r.tong))))
 	return b._cho_man(doc)
 
 
@@ -443,7 +568,7 @@ def nhan_tu_link(doc, d):
 	r = doc.append("bao_gia", dict(d, nha_in=None, trang_thai=BG_CHO, nguoi=None, luc=b._bay_gio(), tu_link=1))
 	doc.in_tt, doc.in_ly_do = IN_DG, ""
 	b._luu(doc, "%s gửi báo giá qua link, %s" % (_ten_nha(r), _tien(r.tong)))
-	_bao(doc, "xin", nguoi_duyet_gia(), "%s gửi qua link, %s" % (_ten_nha(r), _tien(r.tong)))
+	_bao(doc, "xin", nguoi_duyet_gia(), _tin_xin(doc, r, "%s gửi qua link, %s" % (_ten_nha(r), _tien(r.tong))))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -505,6 +630,21 @@ def chua_dong_y(ma=None, ban_luu=None, ly_do=None):
 
 
 @frappe.whitelist(methods=["POST"])
+def gan_ma(ma=None, ban_luu=None, ma_hang=None):
+	"""Thu mua xác nhận việc in này là mặt hàng đã từng mua để hệ thống so đúng giá cũ. ma_hang rỗng là bỏ nối."""
+	doc, tra = _mo(ma, ban_luu, "duyet_gia", "Chỉ Thu mua hoặc giám đốc chọn mặt hàng để so giá.")
+	if tra:
+		return tra
+	from vagabond import in_tang
+	b, ma_hang = _b(), str(ma_hang or "").strip()
+	if ma_hang == in_tang.MA or ma_hang and not frappe.db.exists("Item", {"name": ma_hang, "item_group": ["in", NHOM_HANG_IN], "is_purchase_item": 1, "disabled": 0}):
+		frappe.throw("Mặt hàng này không còn dùng. Tải lại màn rồi chọn lại.")
+	doc.ma_hang = ma_hang or None
+	b._luu(doc, "So giá theo mặt hàng %s" % frappe.db.get_value("Item", ma_hang, "item_name") if ma_hang else "Bỏ so giá theo mặt hàng")
+	return b._cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
 def doi_gia(ma=None, ban_luu=None, ly_do=None):
 	"""Nhà in đổi giá, đổi số lượng sau khi đã duyệt: mở lại để xin duyệt giá mới."""
 	doc, tra = _mo(ma, ban_luu, "doi_gia", "Việc in này không ở bước Đã duyệt giá.")
@@ -521,6 +661,27 @@ def doi_gia(ma=None, ban_luu=None, ly_do=None):
 			x.trang_thai, x.ly_do = BG_THAY, ly_do
 	doc.in_tt, doc.in_ly_do, doc.gia_nguoi, doc.gia_luc, doc.don_mua = IN_BG, ly_do, None, None, None
 	b._luu(doc, "Đổi giá in, xin duyệt lại: %s" % ly_do)
+	return b._cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def sua_mau(ma=None, ban_luu=None, ly_do=None):
+	"""Đổi file, kích thước khi chưa đặt in: brief về Cần sửa để sửa yêu cầu, nộp bản mới và duyệt lại mẫu. Báo giá theo
+	mẫu cũ thôi dùng; mã link giữ nguyên để khỏi gửi lại nhà in."""
+	doc, tra = _mo(ma, ban_luu, "sua_mau", "Việc in này đã đặt hoặc đã đóng. Bấm In lại mẫu này để in với file khác.")
+	if tra:
+		return tra
+	b, ly_do = _b(), str(ly_do or "").strip()[:500]
+	if not ly_do:
+		frappe.throw("Ghi cần đổi gì, ví dụ: kích thước 20 x 12 cm.")
+	don = don_mua(doc)
+	if don:
+		frappe.throw("Đã có đơn mua %s theo mẫu này. Huỷ đơn đó trước rồi mới đổi mẫu." % don)
+	het_mau_cu(doc.bao_gia, ly_do)
+	doc.in_tt, doc.in_ly_do = IN_BG, "Mẫu đã đổi: %s" % ly_do if doc.bao_gia else ""
+	doc.gia_nguoi, doc.gia_luc, doc.don_mua, doc.ly_do_tra = None, None, None, ly_do
+	b._luu(doc, "Đổi file, kích thước: %s" % ly_do, b.TT_SUA)
+	b._bao(doc, "tra", [doc.nguoi_lam], ly_do[:200])
 	return b._cho_man(doc)
 
 
@@ -593,7 +754,7 @@ def in_lai(ma=None, chat_lieu=None, han=None, khoa_tao=None, dung_cho=None, don_
 	if cu.dung_cho == KHACH:
 		cho, don = str(dung_cho or ""), " ".join(str(don_khach or "").split())[:b.TRAN["don_khach"]]
 		if cho not in DUNG_CHO:
-			frappe.throw("Chọn lần này in cho ai: tiệm dùng hay in cho đơn khách.")
+			frappe.throw("Chọn lần này in cho ai: tiệm dùng, để tặng hay in cho đơn khách.")
 		if cho == KHACH and not don:
 			frappe.throw("Ghi đơn của khách lần này.")
 		don = don if cho == KHACH else ""
@@ -626,19 +787,111 @@ def in_lai(ma=None, chat_lieu=None, han=None, khoa_tao=None, dung_cho=None, don_
 # ---------------------------------------------------------------- nối đơn mua
 
 
+def _thue_lan_truoc(ncc):
+	"""Thuế suất của đơn đã xác nhận gần nhất với nhà này, và câu nói rõ lấy từ đâu. Chưa có đơn thì không đoán."""
+	from vagabond import thue_don_mua as thue
+	if not ncc:
+		return thue.CHUA_CHON, ""
+	cu = frappe.get_all("Purchase Order", filters={"supplier": ncc, "docstatus": 1, thue.O_CHON: ["in", list(thue.MUC) + [thue.KCT]]},
+		fields=["transaction_date", "%s as chon" % thue.O_CHON], order_by="transaction_date desc, creation desc", limit_page_length=1)
+	if cu:
+		return cu[0].chon, "Theo đơn gần nhất với nhà này, ngày %s. Báo giá lần này khác thì đổi." % frappe.utils.formatdate(cu[0].transaction_date, "dd/MM/yyyy")
+	if frappe.db.get_value("Supplier", ncc, "supplier_type") == "Individual":
+		return thue.KCT, "Nhà cung cấp là cá nhân. Kiểm lại trước khi lưu."
+	return thue.CHUA_CHON, "Chưa có đơn cũ với nhà này để theo. Giá duyệt đã gồm thuế, chọn thuế suất thì tổng tiền giữ nguyên."
+
+
+def _ma_goi_y(doc):
+	"""Mặt hàng in có tên gần giống việc này, kể cả mã chưa mua lần nào."""
+	from vagabond import in_tang, soat_gia_in
+	ds = [{"ma": x.name, "ten": x.item_name or x.name} for x in frappe.get_all("Item", filters={"item_group": ["in", NHOM_HANG_IN], "is_purchase_item": 1,
+		"disabled": 0, "has_variants": 0, "name": ["!=", in_tang.MA]}, fields=["name", "item_name"], limit_page_length=0)]
+	return [{"ma": x["ma"], "ten": x["ten"]} for x in soat_gia_in.gan_giong(doc.ten, _b().chu_kho(doc.as_dict()), ds, 4)]
+
+
+@frappe.whitelist()
+def soan_don(ma=None):
+	"""Đơn mua soạn sẵn từ giá vừa duyệt (anh Việt 31/12/2026: duyệt giá xong lên đơn ngay, ít bấm nhất). Chỉ đọc, không ghi gì:
+	số tiền, nhà in, ngày giao lấy từ báo giá đã duyệt nên không phải đọc lại tờ giấy. Lưu, xác nhận vẫn qua bao_gia_mua."""
+	from vagabond import bao_gia_mua as bg, danh_muc, in_tang
+	b = _b()
+	if not ma or not frappe.db.exists(b.DT, ma):
+		frappe.throw("Không thấy brief %s." % (ma or ""))
+	doc = frappe.get_doc(b.DT, ma)
+	_kiem(doc, "don_mua", "Việc in này chưa duyệt giá hoặc đã có đơn mua.")
+	r = _dong_duyet(doc)
+	if not r:
+		frappe.throw("Việc in này không còn báo giá nào đã duyệt. Tải lại màn.")
+	theo = {s.name: s for s in frappe.get_all("Supplier", filters={"disabled": 0}, fields=["name", "supplier_name", "tax_id"], limit_page_length=0)}
+	k = {"ma": r.nha_in, "chon": []} if r.nha_in in theo else bg.khop_ncc(_ten_nha(r), "", list(theo.values()))
+	ten = lambda x: theo[x].supplier_name or x  # noqa: E731
+	ncc = {"ma": k["ma"], "ten": ten(k["ma"]) if k["ma"] else "", "viet": _ten_nha(r), "chon": [{"ncc": x, "ten": ten(x)} for x in k["chon"]]}
+	hang, tang = {}, doc.dung_cho != KHACH and in_tang.dung_duoc()
+	if doc.dung_cho == TANG and tang:
+		hang = bg.mon_da_chon(in_tang.MA, "cái")
+	elif doc.ma_hang and frappe.db.exists("Item", {"name": doc.ma_hang, "is_purchase_item": 1, "disabled": 0, "has_variants": 0}):
+		hang = bg.mon_da_chon(doc.ma_hang, "cái")
+	nay = b._hom_nay()
+	d = ban_soan(r, doc.ten, hang, [] if hang else _ma_goi_y(doc), ncc, *_thue_lan_truoc(ncc["ma"]), nay, frappe.utils.add_days(nay, 7))
+	return {"d": d, "tep": [{"url": r.file_url, "ten": r.ten_tep or "Báo giá"}] if r.file_url else [], "ten": doc.ten, "doc_duoc": int(_doc_duoc(r)),
+		"tao_ma": int(danh_muc._duoc_tao()), "nhom": "Bao bì" if doc.loai == b.L_BAO_BI else "Văn phòng phẩm", "kho": b.chu_kho(doc.as_dict()),
+		"tang": in_tang.MA if tang else "", "nguon": dau_nguon(doc.as_dict(), r)}
+
+
 @frappe.whitelist(methods=["POST"])
-def tep_soan_don(ma=None):
-	"""Thu mua bấm Soạn đơn mua: bản sao tờ báo giá đã duyệt, chưa gắn vào đâu, để màn Soạn đơn từ báo giá đọc
+def tep_soan_don(ma=None, nguon=None):
+	"""Báo giá nhiều mặt hàng: bản sao tờ báo giá đã duyệt, chưa gắn vào đâu, để màn Soạn đơn từ báo giá đọc
 	và giữ làm hồ sơ của đơn. Tờ gốc vẫn nằm trong brief."""
 	from vagabond import tep_dinh_kem
 	b = _b()
 	doc = b._doc_khoa(ma)
 	_kiem(doc, "don_mua", "Việc in này chưa duyệt giá hoặc đã có đơn mua.")
+	_kiem_nguon(doc, nguon)
 	r = _dong_duyet(doc)
 	if not _doc_duoc(r):
 		frappe.throw("Báo giá đã duyệt không kèm ảnh hay PDF. Mở Đơn mua hàng để lập đơn tay.")
 	f = _chep_tep(_tep_goc(doc, r.file_url), tep_dinh_kem.ten_luu(r.ten_tep, "datin"))
 	return {"tep": [{"url": f.file_url, "ten": r.ten_tep}]}
+
+
+def don_da_co(ma, nguon=None):
+	"""bao_gia_mua.luu gọi trước khi lập đơn: khoá việc in rồi mới đọc, bấm hai lần hay hai người cùng bấm thì lượt sau nhận
+	đúng đơn của lượt trước. Chưa có đơn thì trả rỗng, người bấm phải được lập đơn cho việc in này, và bản soạn (nguon) phải lấy
+	số từ đúng báo giá đang duyệt."""
+	doc = _b()._doc_khoa(ma)
+	don = don_mua(doc)
+	if not don or not _dong_duyet(doc):
+		_kiem(doc, "don_mua", "Việc in %s chưa duyệt giá. Mở lại brief để xem." % doc.ten)
+	if not don:
+		_kiem_nguon(doc, nguon)
+	return don
+
+
+def tep_cho_don(ma):
+	"""Bản sao tờ báo giá đã duyệt cho hồ sơ của đơn, của người đang lưu. Báo giá không kèm tệp thì rỗng."""
+	from vagabond import tep_dinh_kem
+	doc = frappe.get_doc(_b().DT, ma)
+	r = _dong_duyet(doc)
+	if not r or not r.file_url:
+		return []
+	return [{"url": _chep_tep(_tep_goc(doc, r.file_url), tep_dinh_kem.ten_luu(r.ten_tep, "datin")).file_url, "loai": "bao-gia"}]
+
+
+def cua_don(don):
+	"""Việc in đứng sau các đơn mua này: [{ma, ten, cho, don_khach, muc_dich}], cho Thu mua, Kế toán biết in để làm gì. Đơn sửa lại
+	(amended) thì lần về đơn gốc brief đang giữ."""
+	ra, xem = [], [x for x in don or [] if x]
+	for x in list(xem):
+		for _i in range(10):
+			x = frappe.db.get_value("Purchase Order", x, "amended_from")
+			if not x:
+				break
+			xem.append(x)
+	if not xem:
+		return ra
+	for r in frappe.get_all(_b().DT, filters={"don_mua": ["in", xem]}, fields=["name", "ten", "dung_cho", "don_khach", "muc_dich"], order_by="creation asc", limit_page_length=0):
+		ra.append({"ma": r.name, "ten": r.ten or "", "cho": r.dung_cho or "", "don_khach": r.don_khach or "", "muc_dich": r.muc_dich or ""})
+	return ra
 
 
 def noi_don(ma, don):
@@ -647,8 +900,16 @@ def noi_don(ma, don):
 	doc = b._doc_khoa(ma)
 	_kiem(doc, "don_mua", "Việc in %s đã có đơn mua hoặc chưa duyệt giá. Mở lại brief để xem." % doc.ten)
 	doc.don_mua = don
-	hang = frappe.get_all("Purchase Order Item", filters={"parent": don, "parenttype": "Purchase Order"}, pluck="item_code", limit_page_length=2)
-	if len(hang) == 1 and not doc.ma_hang:
+	r, ncc = _dong_duyet(doc), frappe.db.get_value("Purchase Order", don, "supplier")
+	if r and not r.nha_in:
+		# Nhà in gửi giá qua link chỉ ghi tên: đơn đã chọn đúng hồ sơ thì nhớ lại, hoá đơn và giá lần sau mới khớp.
+		r.nha_in = doc.nha_in = ncc
+	from vagabond import in_tang
+	hang = frappe.get_all("Purchase Order Item", filters={"parent": don, "parenttype": "Purchase Order"}, pluck="item_code", limit_page_length=0)
+	if in_tang.tat_ca_khong_kho(hang):
+		# Thu mua bấm Hàng để tặng ngay trên đơn: brief ghi theo để Kế toán đọc đúng.
+		doc.dung_cho = TANG
+	elif len(hang) == 1 and not doc.ma_hang:
 		doc.ma_hang = hang[0]
 	b._luu(doc, "Soạn đơn mua %s từ giá đã duyệt" % don)
 

@@ -251,7 +251,7 @@
     h += theDiem(d) + theQua(d);
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
-      '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
+      (Number(k.an_gia) ? '' : '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div>') + '</div>' +
       '<div class="the">' + dongTk(don.tai_quay ? 'Nhận tại cửa hàng' : 'Giao tới', don.noi_nhan) + dongTk('Thời gian', [don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' +
       '<div class="cuoi">Quý khách vui lòng lưu link này<br>để theo dõi đơn hàng</div>';
     $('#than').innerHTML = h;

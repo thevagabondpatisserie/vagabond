@@ -620,40 +620,6 @@ Trả hàng lỗi, giao sai về nhà cung cấp, neo vào phiếu nhập gốc 
 - Một món nằm hai dòng trên phiếu nhập thì gõ số trả ở đúng dòng, mỗi dòng một giá.
 - Phiếu ghi sổ ngay, tồn giảm cùng lúc. Không dùng Xuất huỷ cho hàng trả nhà cung cấp.
 
-## Xuất bán sỉ, lập phiếu giao hàng cho khách doanh nghiệp
-Từ khoá: xuất bán sỉ, bán sỉ, wholesale, giao hàng khách doanh nghiệp, phiếu giao hàng, delivery note, giao đơn sỉ, PGH, biên bản giao nhận, trừ kho hai lần
-
-| Ai dùng | Màn hình | Nút chính |
-|---|---|---|
-| Sales, Kho, Kế toán | Xuất bán sỉ (/xuat-ban-si) | [[Lưu và ghi sổ phiếu giao]] |
-
-Phiếu giao hàng cho khách sỉ trừ kho thật và ghi giá vốn ngay khi ghi sổ.
-
-**Các bước**
-1. Mở Xuất bán sỉ, bấm nút +.
-2. Đọc khung cảnh báo vàng ở đầu màn.
-3. Chọn Khách hàng và kho xuất.
-4. Bấm [[+ Thêm hàng]], chọn món, gõ số lượng.
-5. Ghi Người nhận hàng (người ký nhận bên khách) và Ghi chú.
-6. Bấm [[Lưu và ghi sổ phiếu giao]], rồi [[Ghi sổ]].
-
-**Vì sao bị chặn**
-| Máy báo | Cách gỡ |
-|---|---|
-| Chưa chọn khách hàng / Chưa chọn kho xuất | Chọn đủ |
-| Có ... món vượt tồn | Sửa số |
-| Màn xuất bán sỉ chỉ mở cho Sales, kho và kế toán | Báo quản lý cấp quyền |
-
-**Hạch toán**
-| Nợ | Có | Khi nào |
-|---|---|---|
-| 632 Giá vốn hàng bán | Tài khoản kho xuất | Khi ghi sổ phiếu giao |
-
-**Lưu ý**
-- Hoá đơn của đơn sỉ phải lập từ chính phiếu giao này (trên Desk mở phiếu, bấm [[desk:Tạo]], chọn [[desk:Hóa đơn bán hàng]]). Hoá đơn nối với phiếu giao thì máy không trừ kho lần hai.
-- Hoá đơn lập rời, không nối phiếu giao, thì từ 01/10/2026 máy coi như bán thường và có thể trừ kho lần nữa. Gặp tờ như vậy báo kế toán.
-- Hoá đơn trộn dòng lấy từ phiếu giao với dòng gõ thêm thì dòng gõ thêm không trừ kho, tờ hiện "Chưa trừ kho" để kế toán xử lý.
-
 ## Ghi sổ hoặc bỏ phiếu xuất đang chờ
 Từ khoá: ghi sổ phiếu xuất, duyệt phiếu xuất huỷ, duyệt xuất dùng, phiếu chờ ghi sổ, bỏ phiếu, huỷ phiếu nháp, xoá phiếu xuất, lập nhầm phiếu
 
@@ -1047,7 +1013,7 @@ Mã có dạng MÃ-NĂM-SỐ, ví dụ PNK-2026-00054. Nhìn tiền tố là bi�
 | PSX | Phiếu sản xuất |
 | KK | Phiếu kiểm kê trên app (phiếu đếm) |
 | PKK | Phiếu điều chỉnh tồn khi ghi sổ kiểm kê |
-| PGH | Phiếu giao hàng (xuất bán sỉ); trên Desk gọi là Phiếu xuất kho |
+| PGH | Phiếu giao hàng của đơn sỉ (làm ở Đơn sỉ web); trên Desk gọi là Phiếu xuất kho |
 | HDB | Hoá đơn bán |
 
 **Lưu ý**
@@ -1251,6 +1217,27 @@ Từ khoá: mã máy, mã TB, số seri, số series, model, hãng, công suất
 - Mã máy (dạng TB-00001) hiện in đậm ngay dưới tên máy, và trên từng dòng danh sách máy. Mã này cũng in trên tem QR, gõ vào ô tìm là ra đúng máy.
 - Người không có quyền sửa máy chỉ thấy câu nhắc Kho hoặc quản lý bổ sung.
 - Máy khai trước khi có ô ảnh tem (trước 17/12/2026) thường chỉ có tên và hãng: Kho nên đi một vòng chụp tem bổ sung.
+
+## Máy mới về: chụp tem, và mua lại đúng máy cũ
+Từ khoá: máy mới về, chờ chụp tem, thiết bị mới, mua lại, mã hàng của máy, đơn mua của máy, nhà cung cấp của máy, trả máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì, chip Chờ chụp tem | [[Chụp tem, chọn chỗ đặt]] |
+| Thu mua | Kiểm kê > Thiết bị và bảo trì > chi tiết máy, khung Mua lại | [[Mở đơn mua]] |
+
+Từ 31/12/2026, nhập kho một máy từ 500.000 đồng thì hệ thống tự thêm máy đó vào Thiết bị và bảo trì, mỗi chiếc một dòng. Tên, giá, thuế, bảo hành, mã hàng, đơn mua, nhà cung cấp đã có sẵn.
+
+**Các bước**
+1. Nhập kho như thường. Vài phút sau máy hiện ở chip Chờ chụp tem và ở Việc cần làm của Kho.
+2. Mở máy, bấm [[Chụp tem, chọn chỗ đặt]]. Chụp tem, chọn điểm đặt và bộ phận dùng, rồi lưu. Máy không có tem thì chụp mặt sau máy.
+3. Muốn mua thêm đúng máy đó: mở máy, xem khung Mua lại. Thu mua bấm [[Mở đơn mua]] để xem lại giá và nhà cung cấp.
+
+**Lưu ý**
+- Huỷ phiếu nhập hoặc trả nhà cung cấp thì hệ thống tự ngưng máy tương ứng, không xoá.
+- Trả một phần mà các máy đều đã có tem thì hệ thống ghi vào Ghi chú để Kho tự ngưng đúng chiếc.
+- Máy khai tay trước đây: bấm [[Chọn mã hàng]] trong khung Mua lại để nối. Khung sẽ hiện lần mua gần nhất của mã đó.
+- Máy nhập kho trước bản này không tự thêm.
 
 ## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu

@@ -130,7 +130,7 @@ def _vong_doi():
 	la("dòng bàn giao thật giữ nguyên", sorted(moi), that)
 
 
-@ca("v1317 thật: Employee để trống user_id như trên app thì ô Người nhận vẫn có người theo hồ sơ nhân sự; tài khoản web tự nhận, xem được biên bản; người khoá tài khoản, đã nghỉ không chọn được; chuông chấm công và nhắc phiếu thưởng tìm đúng người")
+@ca("v1318 thật: Employee để trống user_id như trên app thì ô Người nhận vẫn có người theo hồ sơ nhân sự; tài khoản web tự nhận, xem được biên bản; người khoá tài khoản, đã nghỉ không chọn được; chuông chấm công và nhắc phiếu thưởng tìm đúng người")
 def _khong_user_id():
 	from vagabond import bao_cham_cong, bao_tri as bt, ho_so_nhan_su as hs_m, tai_san_ban_giao as ts, ttnb_thuong
 	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi as _ho_so
@@ -215,7 +215,7 @@ def _cau(fn, loai=frappe.ValidationError):
 	return ""
 
 
-@ca("v1318 thật: Kho sửa bài thì máy cùng model, bước vệ sinh và màn nhận cùng đổi; mở bản cũ không ghi đè; tài khoản web đọc được trước và sau khi nhận, không sửa được")
+@ca("v1319 thật: Kho sửa bài thì máy cùng model, bước vệ sinh và màn nhận cùng đổi; mở bản cũ không ghi đè; tài khoản web đọc được trước và sau khi nhận, không sửa được")
 def _huong_dan():
 	from vagabond import bao_tri as bt, ho_so_nhan_su as hs_m, tai_san_ban_giao as ts
 	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi as _ho_so

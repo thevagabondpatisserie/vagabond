@@ -160,14 +160,16 @@ def bang(diem=None):
 	d, ds_kenh = _diem(diem)
 	if not d or not _duoc():
 		return {"hien": 0}
-	from vagabond.kiem_kho import _ho_so_hang
+	from vagabond.kiem_kho import _ho_so_hang, ma_an_con
 
 	con, viec = _tinh(d, ds_kenh, nowdate())
+	# Buổi tối món chưa đếm: vẫn nhắc tắt, mở để không cản bán, chỉ không in số còn (kiem_kho.an_con).
+	an = ma_an_con(d["ma"], nowdate()) if d["quay"] else ()
 	ho_so = _ho_so_hang([m for _, _, nhom in viec for ds in nhom for m in ds])
 
 	def dong(m, da):
 		h = ho_so.get(m) or {}
-		return {"ma": m, "ten": h.get("ten") or m, "hinh": h.get("hinh") or "", "con": con.get(m),
+		return {"ma": m, "ten": h.get("ten") or m, "hinh": h.get("hinh") or "", "con": None if m in an else con.get(m),
 			"luc": str(da[m].luc)[11:16] if m in da else ""}
 
 	return {"hien": 1, "diem": d["ma"], "ten": d["ten_ngan"], "kenh": [

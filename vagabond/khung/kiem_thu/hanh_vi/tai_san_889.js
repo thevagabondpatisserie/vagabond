@@ -194,7 +194,7 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   };
   kq.web_xem_lai = [await lai(0, 'TB-00004'), await lai(0, 'TB-00009'), await lai(1, 'TB-00004')];
   kq.nhan_web = [w.chay('window.__mo'), w.chay('window.__hs')];
-  /* v1318: hướng dẫn máy trên màn Nhận tài sản, chi tiết máy, màn Sửa hướng dẫn. */
+  /* v1319: hướng dẫn máy trên màn Nhận tài sản, chi tiết máy, màn Sửa hướng dẫn. */
   {
     const HD = [
       { k: 'dem', ten: 'Đếm <b>', khi: 'Khi giả', can: ['khay'], buoc: [

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bài hướng dẫn soạn sẵn cho lò nướng, máy trộn bột, máy cán bột, và tên chất tẩy rửa dùng chung cho mọi bài (v1318).
+"""Bài hướng dẫn soạn sẵn cho lò nướng, máy trộn bột, máy cán bột, và tên chất tẩy rửa dùng chung cho mọi bài (v1319).
 
 Anh Việt 31/12/2026 19:28: "Lò nướng các thứ nữa, em có chất tẩy rửa lò, lò sàn, lò đối lưu. Máy trộn bột công suất lớn, bàn máy
 cán bột ngàn lớp"; 19:29: "Ghi nước tẩy rửa trung tính nhé. em tra toàn bộ mã hàng chất tẩy rửa mà mình mua vào ấy để sử dụng tên

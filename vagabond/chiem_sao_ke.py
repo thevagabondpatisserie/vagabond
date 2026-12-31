@@ -173,6 +173,17 @@ def danh_dau_nhieu_ma(theo_ma, bo_qua, dong):
 	return theo_ma
 
 
+def tien_theo_tk(ds_gd):
+	"""[(Bank Account, số tiền)] của các giao dịch ngân hàng đã khớp một bill."""
+	import frappe
+
+	ds_gd = tach_gd("\n".join(str(x or "") for x in (ds_gd or [])))
+	if not ds_gd:
+		return []
+	return [(r[0], r[1]) for r in frappe.db.sql(
+		"select bank_account, deposit from `tabBank Transaction` where name in %(ds)s", {"ds": tuple(ds_gd)})]
+
+
 def phan_ro(g):
 	"""(tiền rõ, các dòng rõ, có dòng ghi nhiều mã không). Kết quả từ đường khớp khác không có dấu thì coi là rõ. THUẦN."""
 	g = g or {}

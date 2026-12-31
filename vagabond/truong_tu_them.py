@@ -293,6 +293,9 @@ def dung():
 	# v1056: ô chọn thuế suất trên đơn mua, phiếu nhập kho.
 	from vagabond import thue_don_mua
 	_dung_nhom(thue_don_mua.TRUONG_MOI, "thue_don_mua")
+	# v1294: số tháng bảo hành theo báo giá.
+	from vagabond import bao_gia_mua
+	_dung_nhom(bao_gia_mua.TRUONG_MOI, "bao_gia_mua")
 	# v1056: tên hồ sơ của tệp đính kèm, một quy ước cho cả app.
 	from vagabond import ten_ho_so
 	_dung_nhom(ten_ho_so.TRUONG_MOI, "ten_ho_so")

@@ -217,7 +217,7 @@ def _tin():
 	la("đã gỡ", (tin(khac), frappe.db.get_value(B.DT, ma, "go_boi")), ([], gd))
 
 
-@ca("v1299 thật: Employee để trống user_id thì ô chọn Một nhân viên vẫn có người theo hồ sơ nhân sự, tin tới đúng người, đúng bộ phận; bếp đang trong ca được đếm để nhắc; tài khoản đã khoá, người đã nghỉ, bộ phận khác không lọt")
+@ca("v1301 thật: Employee để trống user_id thì ô chọn Một nhân viên vẫn có người theo hồ sơ nhân sự, tin tới đúng người, đúng bộ phận; bếp đang trong ca được đếm để nhắc; tài khoản đã khoá, người đã nghỉ, bộ phận khác không lọt")
 def _tai_khoan():
 	from vagabond import ho_so_nhan_su as hs_m
 

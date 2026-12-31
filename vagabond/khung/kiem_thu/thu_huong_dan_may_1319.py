@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1318: hướng dẫn máy dạng bài có hình từng bước; người nhận xem trước khi bấm Nhận tài sản.
+"""v1319: hướng dẫn máy dạng bài có hình từng bước; người nhận xem trước khi bấm Nhận tài sản.
 
 Phần THUẦN của huong_dan_may và màn thật trong app_bep.js với máy chủ giả. Dữ liệu giả.
 """
@@ -27,7 +27,7 @@ def _js():
 	return _NHO
 
 
-@ca("v1318 hướng dẫn: đúng model thì có ba bài soạn sẵn, bước nào cũng có hình; model khác chỉ có bài vệ sinh theo loại máy")
+@ca("v1319 hướng dẫn: đúng model thì có ba bài soạn sẵn, bước nào cũng có hình; model khác chỉ có bài vệ sinh theo loại máy")
 def _bai():
 	r = hd.bai_san(CAN, ("Lau.",))
 	la("chia theo việc", [x["ten"] for x in r], ["Đếm hàng", "Kiểm cân đầu ca", "Lau cân cuối ca"])
@@ -43,7 +43,7 @@ def _bai():
 	la("không có gì thì rỗng", (hd.bai_san({}), hd.buoc_ve_sinh_cua([])), ([], []))
 
 
-@ca("v1318 tủ đông, tủ mát: hãng nào cũng có bốn bài theo nhịp làm, đủ hình, có cảnh báo của hãng; Kho sửa thì bài Kho thắng")
+@ca("v1319 tủ đông, tủ mát: hãng nào cũng có bốn bài theo nhịp làm, đủ hình, có cảnh báo của hãng; Kho sửa thì bài Kho thắng")
 def _tu():
 	for loai, muc, sai in (("Tủ đông", "-18 độ", "2 tới 4 độ"), ("Tủ mát", "2 tới 4 độ", "-18 độ")):
 		r = hd.bai_san({"loai": loai, "hang": "HÃNG GIẢ"}, ("Lau.",))
@@ -61,7 +61,7 @@ def _tu():
 	la("hai lần gọi không dùng chung danh sách", hd.bai_san({"loai": "Tủ mát"}) is hd.bai_san({"loai": "Tủ mát"}), False)
 
 
-@ca("v1318 lò nướng, máy trộn, máy cán: đủ bài có hình, ngắt điện trước khi lau; máy khai theo tên cũng nhận ra; máy khác không nhận nhầm")
+@ca("v1319 lò nướng, máy trộn, máy cán: đủ bài có hình, ngắt điện trước khi lau; máy khai theo tên cũng nhận ra; máy khác không nhận nhầm")
 def _bep():
 	bon = {"Lò đối lưu": "Tắt lò", "Lò tầng": "Tắt lò", "Máy trộn bột": "Tắt máy", "Máy cán bột": "Tắt máy"}
 	for loai, tat in bon.items():
@@ -80,7 +80,7 @@ def _bep():
 	la("máy khác", (bai("Khác", "Máy đánh trứng cầm tay"), bai("Khác", "Máy cán cắt mì")), (["Vệ sinh máy"], ["Vệ sinh máy"]))
 
 
-@ca("v1318 chất tẩy rửa: mọi bài ghi Nước tẩy rửa trung tính kèm mã; hoá chất mạnh chỉ xuất hiện trong câu cấm")
+@ca("v1319 chất tẩy rửa: mọi bài ghi Nước tẩy rửa trung tính kèm mã; hoá chất mạnh chỉ xuất hiện trong câu cấm")
 def _chat():
 	for loai, ds in hd.BAI_LOAI.items():
 		co = 0
@@ -91,7 +91,7 @@ def _chat():
 		dung(loai + " có ghi mã", co >= 2)
 
 
-@ca("v1318 hướng dẫn: cùng hãng và model là một khoá, thiếu model thì riêng từng máy; bản đổi khi nội dung đổi; chữ hỏng thì về rỗng")
+@ca("v1319 hướng dẫn: cùng hãng và model là một khoá, thiếu model thì riêng từng máy; bản đổi khi nội dung đổi; chữ hỏng thì về rỗng")
 def _khoa():
 	la("không phân biệt hoa thường, khoảng trắng", hd.khoa_cua(CAN), hd.khoa_cua({"name": "TB-GIA-2", "hang": " Vibra ", "model": "alc-30"}))
 	dung("thiếu model thì hai máy không chung bài", hd.khoa_cua({"name": "A", "hang": "X"}) != hd.khoa_cua({"name": "B", "hang": "X"}))
@@ -105,7 +105,7 @@ def _khoa():
 	la("chữ hỏng", (hd.doc_bai("{hỏng"), hd.doc_bai(None), hd.doc_bai('{"a":1}')), ([], [], []))
 
 
-@ca("v1318 hướng dẫn: thêm bài, bỏ bài đầu rồi thêm nữa vẫn cấp mã mới, bài cũ giữ mã")
+@ca("v1319 hướng dẫn: thêm bài, bỏ bài đầu rồi thêm nữa vẫn cấp mã mới, bài cũ giữ mã")
 def _ma_bai():
 	moi, bai = {"k": "", "ten": "Bài thêm", "buoc": [{"ten": "Lau"}]}, hd.bai_san(CAN)
 	for lan in range(8):
@@ -121,7 +121,7 @@ def _ma_bai():
 	la("mã trùng gửi lên", len({x["k"] for x in hd.chuan_bai([dict(moi, k="a"), dict(moi, k="a"), moi, dict(moi, k="bai_1")])}), 4)
 
 
-@ca("v1318 hướng dẫn: dài quá, nhiều quá, thiếu tên thì báo đúng chỗ, không tự cắt chữ người dùng gõ")
+@ca("v1319 hướng dẫn: dài quá, nhiều quá, thiếu tên thì báo đúng chỗ, không tự cắt chữ người dùng gõ")
 def _loi():
 	def bai(**k):
 		return dict({"ten": "Bài giả", "buoc": [{"ten": "Lau"}]}, **k)
@@ -136,7 +136,7 @@ def _loi():
 	la("không phải danh sách", len(hd.loi_bai({"a": 1})), 1)
 
 
-@ca("v1318 màn: Nhận tài sản xem được bài có hình, vuốt ngang từng bước hoặc cuộn dọc, quay lại không mất dấu tích; máy không có bài thì như cũ")
+@ca("v1319 màn: Nhận tài sản xem được bài có hình, vuốt ngang từng bước hoặc cuộn dọc, quay lại không mất dấu tích; máy không có bài thì như cũ")
 def _man():
 	k = _js()
 	la("ba bước", k["buoc"], ["Bước 1 · Kiểm đủ món", "Bước 2 · Xem cách dùng, vệ sinh", "Bước 3 · Cam kết khi nhận"])
@@ -153,7 +153,7 @@ def _man():
 	la("tài khoản web mở lại được biên bản và bài", k["web"], ["bb", 0, 1, True])
 
 
-@ca("v1318 màn Kho: chụp ảnh thật ngay lúc xem; sửa bài đổi thứ tự, đánh số trên ảnh, thêm bước, bỏ bài; gửi kèm bản đang xem")
+@ca("v1319 màn Kho: chụp ảnh thật ngay lúc xem; sửa bài đổi thứ tự, đánh số trên ảnh, thêm bước, bỏ bài; gửi kèm bản đang xem")
 def _kho():
 	k = _js()
 	la("chi tiết máy; người không có quyền sửa không thấy nút chụp", k["may"], [True, True, False, False])

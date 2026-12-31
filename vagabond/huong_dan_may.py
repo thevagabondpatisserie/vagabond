@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Hướng dẫn máy có hình, chia bài theo việc (v1318, anh Việt 31/12/2026).
+"""Hướng dẫn máy có hình, chia bài theo việc (v1319, anh Việt 31/12/2026).
 
 Anh Việt: "Khi mà Kiên nhận trên app thì sẽ đọc hướng dẫn sử dụng, vệ sinh, quy trình máy"; xem bản đầu chỉ có chữ:
 "không có tính thiết kế gì cả và cũng không khoa học... vẽ luôn được cả hình ảnh minh họa thì càng tốt. Máy tự vẽ

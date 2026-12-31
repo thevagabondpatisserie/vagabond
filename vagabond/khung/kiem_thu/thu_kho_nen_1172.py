@@ -95,22 +95,22 @@ def _song_song():
 	dung("mã sai dạng", "sai dạng" in _nem(lambda: s.chay(lambda: s.cua()(ma_gui="x"))))
 
 
-@ca("v1172 bảy cửa lập phiếu kho đều nhận mã lần gửi, app gửi đúng bảy cửa đó")
+@ca("v1172 sáu cửa lập phiếu kho đều nhận mã lần gửi, app gửi đúng sáu cửa đó")
 def _bay_cua():
 	import inspect
 	import io
 	import os
 
-	from vagabond import nhan_hang, tiec, tra_ncc, xuat_ban, xuat_noi_bo
+	from vagabond import nhan_hang, tiec, tra_ncc, xuat_noi_bo
 	cac = {"xuat_kho.luu_xuat_huy": xuat_kho.luu_xuat_huy, "xuat_kho.luu_dieu_chuyen": xuat_kho.luu_dieu_chuyen,
-		"xuat_noi_bo.luu": xuat_noi_bo.luu, "xuat_ban.luu": xuat_ban.luu, "tra_ncc.luu": tra_ncc.luu,
+		"xuat_noi_bo.luu": xuat_noi_bo.luu, "tra_ncc.luu": tra_ncc.luu,
 		"nhan_hang.tao_phieu": nhan_hang.tao_phieu, "tiec.xuat_nvl": tiec.xuat_nvl}
 	js = io.open(os.path.join(os.path.dirname(xuat_kho.__file__), "public/js/bep/48-ban-soan-do.js"), encoding="utf-8").read()
 	khai = js.split("var SD_GUI = {")[1].split("};")[0]
 	for ten, ham in cac.items():
 		dung(ten, "ma_gui" in inspect.signature(ham).parameters)
 		dung("app: " + ten, "'vagabond.%s'" % ten in khai)
-	la("không khai cửa chưa bọc", khai.count("'vagabond."), 7)
+	la("không khai cửa chưa bọc", khai.count("'vagabond."), 6)
 
 
 @ca("v1172 mốc đếm: đếm sau lúc hàng đi mới tính là đã gồm; giờ bán lấy theo ngày bán gốc")
