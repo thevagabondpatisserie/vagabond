@@ -11,13 +11,29 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1269
+## v1284
 - Giao brief quay video, reel
 - Nhận brief quay video, ghi góc quay
 - Góp ý và duyệt bản thiết kế
 Mới: Brief quay video có link tham khảo, nhạc, giọng đọc, nơi quay và từng cảnh. AI soạn sẵn cảnh quay để sửa lại. | Giao brief quay video, reel
 Mới: Người quay ghi góc quay của mình, đánh dấu từng cảnh đã quay, chép lời đọc ngay trong brief. | Nhận brief quay video, ghi góc quay
 Việc Marketing: Giao quay video, reel cho The Vagabond và Pastry Monk Ted bằng nút Quay video trong Brief thiết kế, không gửi link lẻ qua Zalo. | Giao brief quay video, reel
+
+## v1273
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+- Phiếu phạt: nhân viên xem và gửi ý kiến
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
+
+## v1266
+- Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Việc Kế toán / Thu mua: Với hoá đơn từ 01/01/2027 không lập bút toán chuyển từ 131 sang tài khoản đối tác. Tiền đối tác về vẫn ghi Có 1311 tới 1317 như đang làm. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
 
 ## v1265
 - Quà tặng kèm đơn trên hoá đơn và sổ kho

@@ -1,5 +1,5 @@
-/* v1269: brief quay video (form, từng cảnh, phiếu của người quay), chụp bằng ĐÚNG app_bep.js với máy chủ giả. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1269_quay_video.cjs --che-do bat --khung 390x844 --ra /tmp/anh1269
+/* v1284: brief quay video (form, từng cảnh, phiếu của người quay), chụp bằng ĐÚNG app_bep.js với máy chủ giả. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1284_quay_video.cjs --che-do bat --khung 390x844 --ra /tmp/anh1284
  */
 'use strict';
 function ngay(cong) { var d = new Date(); d.setDate(d.getDate() + cong); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -46,11 +46,11 @@ function cuon(t, q) { return t.evaluate(function (x) { var o = document.querySel
 async function xem(t) { await ds(t); await t.click('[data-brf="BTK-GIA-3"]'); await t.waitForSelector('[data-brfxem]'); await t.waitForTimeout(400); }
 var QUAY = brief({}, { nop: true, quay: true });
 module.exports = [
-  { ten: 'v1269-1-danh-sach', cho: '.gwrap', du_lieu: sach(QUAY), mo: ds },
-  { ten: 'v1269-2-form', cho: '.gwrap', du_lieu: sach(QUAY), mo: form },
-  { ten: 'v1269-3-form-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await form(t); await t.click('#kbvAi'); await t.waitForSelector('[data-kbvmo]'); await cuon(t, '#kbv_quay_mon'); await t.waitForTimeout(400); } },
-  { ten: 'v1269-4-sua-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await form(t); await t.click('#kbvAi'); await t.waitForSelector('[data-kbvmo]'); await t.click('[data-kbvmo]'); await t.waitForSelector('#kbv_canh_0_hinh'); await cuon(t, 'label[for="kbv_canh_0_hinh"]'); await t.waitForTimeout(400); } },
-  { ten: 'v1269-5-phieu-quay', cho: '.gwrap', du_lieu: sach(QUAY), mo: xem },
-  { ten: 'v1269-6-phieu-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await xem(t); await cuon(t, '[data-kbvgoc]'); await t.waitForTimeout(300); } },
-  { ten: 'v1269-7-nguoi-giao', cho: '.gwrap', du_lieu: sach(brief({ nhac_quay: ['Chưa ghi nơi quay'] }, { sua: true, huy: true })), mo: xem }
+  { ten: 'v1284-1-danh-sach', cho: '.gwrap', du_lieu: sach(QUAY), mo: ds },
+  { ten: 'v1284-2-form', cho: '.gwrap', du_lieu: sach(QUAY), mo: form },
+  { ten: 'v1284-3-form-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await form(t); await t.click('#kbvAi'); await t.waitForSelector('[data-kbvmo]'); await cuon(t, '#kbv_quay_mon'); await t.waitForTimeout(400); } },
+  { ten: 'v1284-4-sua-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await form(t); await t.click('#kbvAi'); await t.waitForSelector('[data-kbvmo]'); await t.click('[data-kbvmo]'); await t.waitForSelector('#kbv_canh_0_hinh'); await cuon(t, 'label[for="kbv_canh_0_hinh"]'); await t.waitForTimeout(400); } },
+  { ten: 'v1284-5-phieu-quay', cho: '.gwrap', du_lieu: sach(QUAY), mo: xem },
+  { ten: 'v1284-6-phieu-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await xem(t); await cuon(t, '[data-kbvgoc]'); await t.waitForTimeout(300); } },
+  { ten: 'v1284-7-nguoi-giao', cho: '.gwrap', du_lieu: sach(brief({ nhac_quay: ['Chưa ghi nơi quay'] }, { sua: true, huy: true })), mo: xem }
 ];

@@ -91,6 +91,7 @@ from vagabond.khung.kiem_that import kiem_ke_472  # noqa: F401,E402
 from vagabond.khung.kiem_that import gia_von_kiem_ke_547  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ngay_ban_573  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hach_toan_kho_542  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hach_toan_ban_1266  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tru_kho_bu_550  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tru_nvl_cong_thuc_877  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tai_chinh_626  # noqa: F401,E402
@@ -255,6 +256,8 @@ from vagabond.khung.kiem_that import thu_lo_chi_886  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lo_chi_tra_truoc_1020  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_ipos_793  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_phan_2_794  # noqa: F401,E402
+# v1273 phiếu phạt chỉ ghi lỗi: quyền theo bộ phận, nhân viên xem của mình.
+from vagabond.khung.kiem_that import thu_phieu_phat_1273  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cham_cong_823  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_vai_cai_dat_ns_800  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_ho_quay_801  # noqa: F401,E402
@@ -285,7 +288,7 @@ from vagabond.khung.kiem_that import thu_tai_san_ban_giao_889  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_duyet_chi_truoc_871  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_tru_the_890  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_brief_thiet_ke_949  # noqa: F401,E402
-from vagabond.khung.kiem_that import thu_kich_ban_video_1269  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_kich_ban_video_1284  # noqa: F401,E402
 # v1251 giám đốc duyệt hình trong chat: vai máy, đúng bản, khoá quyền.
 from vagabond.khung.kiem_that import thu_duyet_hinh_chat_1251  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ke_hoach_marketing_954  # noqa: F401,E402

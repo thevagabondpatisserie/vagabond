@@ -519,7 +519,8 @@ def _pt_thu_tien_mat(ten_pt):
 
 
 # Cac o cua hoa don ma phep tinh tien thu khi giao can.
-COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may"]
+COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may",
+	"vgb_tien_doi_tac"]
 
 
 def _may_dien_theo_coc(o, si, web=0):
@@ -1074,8 +1075,10 @@ def _thu_khi_giao(o, si, thu, web=0):
 	if si and cint(si.get("docstatus")):
 		# Da ghi so thi so con no la that (ke toan ghi thu trong ERP khong sua don Pancake). Don tang tien sau
 		# khi ghi so thi phan tang chua nam trong hoa don.
+		from vagabond.hach_toan_ban import con_no_ke_ca_doi_tac
+
 		tang = max(0.0, gia_pancake.tong_khach_tra(o) - flt(si.get("grand_total")))
-		con = min(con, max(0.0, flt(si.get("outstanding_amount"))) + tang)
+		con = min(con, max(0.0, con_no_ke_ca_doi_tac(si)) + tang)
 	return con
 
 
