@@ -3424,7 +3424,7 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 **Lưu ý**
 - Tin chỉ chạy khi ô **Mã mẫu ZNS đang giao hàng cho đơn web** trong Vagabond Settings có mã mẫu Zalo đã duyệt. Để trống là không gửi.
 - Khách báo không nhận tin: mở đơn trong Vagabond Don Web trên Desk, xem mục Tin Zalo đang giao hàng. Cần thì chép link theo dõi ở chi tiết vận đơn gửi khách.
-- Đơn khách tự lấy, đơn đã huỷ thì không gửi.
+- Đơn khách tự lấy, đơn đã huỷ thì không gửi. Khách hẹn tự lấy rồi đổi sang giao tận nơi thì có gửi.
 - Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
 - Khách không dùng Zalo hoặc chặn tin: hệ thống gửi qua WhatsApp, ô Lý do ghi rõ. Meta chưa duyệt mẫu vgb_dang_giao thì đơn ghi Lỗi, Sales chép link gửi khách.
 - Trạng thái Chua ro: đã gọi Zalo hoặc WhatsApp nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.

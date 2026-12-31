@@ -68,6 +68,12 @@ def can_gui(vd, bay_gio):
 	return trong_gio(bay_gio) and T.tin_giao_can_gui(vd, vd.get("tag_gio"), bay_gio) in ("goi_xe", "dang_giao")
 
 
+def tu_lay_that(tu_lay, kenh):
+	"""Khách tới tiệm lấy thật: đơn web hẹn tự lấy và Vận đơn vẫn là Khách tự lấy. Khách đổi sang giao tận nơi thì đơn web
+	vẫn ghi tự lấy, Vận đơn đã đi BE hay nhân viên tiệm: vẫn gửi link. THUẦN."""
+	return bool(tu_lay) and (kenh or "Khách tự lấy") == "Khách tự lấy"
+
+
 def gia_tri(don, vd, ma):
 	"""Ô điền vào mẫu của đơn web. THUẦN."""
 	try:
@@ -184,13 +190,13 @@ def gui(ten, ten_vd, mau, tham_so):
 	v = frappe.db.get_value("Van Don", ten_vd, O_VD, as_dict=True, for_update=True)
 	d = frappe.db.get_value(DT, ten, ["name", "trang_thai", "tu_lay", "ho_ten", "dien_thoai", "snapshot", "pancake_id",
 		"pancake_display_id", "vgb_cho_xn", O_TT], as_dict=True, for_update=True)
-	if not d or d.get(O_TT) or d.trang_thai not in DON_CON or d.tu_lay:
+	if not d or d.get(O_TT) or d.trang_thai not in DON_CON:
 		frappe.db.rollback()
 		return "khong_cho"
 	if d.get("vgb_cho_xn") == CHO_XN:
 		frappe.db.rollback()  # Sales chưa xác nhận: để trống cho nhịp sau. Không dựa vào đơn chat vì có lúc chưa ghi được (Codex #1141)
 		return "khong_cho"
-	if not v or v.pancake_id != d.pancake_id or not can_gui(v, _bay_gio()):
+	if not v or v.pancake_id != d.pancake_id or tu_lay_that(d.tu_lay, v.kenh) or not can_gui(v, _bay_gio()):
 		frappe.db.rollback()
 		return "khong_cho"
 	chat = tin_chat(v, _bay_gio())
@@ -334,8 +340,9 @@ def quet(chi=None):
 		loc["name"] = ["in", list(chi)]
 	giao = frappe.get_all("Van Don", filters=loc, fields=O_VD, limit_page_length=0)
 	vds = {v.pancake_id: v for v in giao if v.pancake_id and can_gui(v, bay_gio)}
-	dons = [d for d in frappe.get_all(DT, filters={"pancake_id": ["in", list(vds)], "tu_lay": 0, "trang_thai": ["in", list(DON_CON)]},
-		fields=["name", "pancake_id", "vgb_kenh", O_TT], limit_page_length=0) if not d.get(O_TT) and (d.vgb_kenh or "") != don_quay.KENH] if vds else []
+	dons = [d for d in frappe.get_all(DT, filters={"pancake_id": ["in", list(vds)], "trang_thai": ["in", list(DON_CON)]},
+		fields=["name", "pancake_id", "vgb_kenh", "tu_lay", O_TT], limit_page_length=0) if not d.get(O_TT)
+		and not tu_lay_that(d.tu_lay, vds[d.pancake_id].kenh) and (d.vgb_kenh or "") != don_quay.KENH] if vds else []
 	viec = [(gui, (d.name, vds[d.pancake_id].name)) for d in dons] + [(gui_don_chat, (v.name,)) for v in giao if _can_du_phong(v)]
 	if not viec:
 		return 0

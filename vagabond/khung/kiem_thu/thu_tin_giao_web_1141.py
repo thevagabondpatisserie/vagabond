@@ -75,13 +75,25 @@ def _khong_gui():
 	khong("sớm hơn một tiếng trước khung", gio=GIO.replace(hour=7, minute=59))
 	khong("đơn huỷ", {"trang_thai": "Da huy"})
 	khong("Pancake chưa nhận", {"trang_thai": "Cho doi soat"})
-	khong("tự lấy", {"tu_lay": 1})
+	khong("tự lấy", {"tu_lay": 1}, vd={"kenh": "Khách tự lấy", "trang_thai": "Chờ khách lấy", "shipper": None})
+	khong("tự lấy, vận đơn bị ghi Đang giao", {"tu_lay": 1}, vd={"kenh": "Khách tự lấy"})
+	khong("tự lấy, vận đơn trống kênh", {"tu_lay": 1}, vd={"kenh": ""})
 	khong("đơn giao ngay của quầy", {"vgb_kenh": "WEBORDER"})
 	khong("chưa có người giao", vd={"shipper": None})
 	khong("Chờ giao", vd={"trang_thai": "Chờ giao"})
 	khong("ngày mai", vd={"ngay_giao": "2026-12-23"})
 	khong("xe chở ra quầy", vd={"diem_pickup": "Q3"})
 	khong("số sai", {"dien_thoai": "123"})
+
+
+@ca("v1276 đơn web hẹn tự lấy rồi đổi sang giao tận nơi: đi BE hay nhân viên tiệm đều nhận link; đổi lại tự lấy giữa lúc quét thì không gửi")
+def _doi_sang_giao():
+	la("BE", _chay(_kho_web({"tu_lay": 1}, {"kenh": "BE", "shipper": None}), lan=2)[0], 1)
+	la("nhân viên tiệm", _chay(_kho_web({"tu_lay": 1}), lan=2)[0], 1)
+
+	def doi_lai(k):
+		k.bang["Van Don"]["VD-9"]["kenh"] = "Khách tự lấy"
+	la("đổi lại tự lấy trước khi khoá đơn", _chay(_kho_web({"tu_lay": 1}), giua=doi_lai), (0, []))
 
 
 @ca("v1141 Codex #1134: đơn web từ khung chat chỉ bỏ Zalo khi tin chat đã tới khách; đang chờ thì đợi; tin chat tắt, hỏng, bị chặn, nhóm chat thì đi Zalo; không trùng hai đường")
