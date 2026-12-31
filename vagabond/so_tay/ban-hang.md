@@ -1963,6 +1963,36 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
 - Sales đếm trong hôm nay. Quầy đếm khi bảng chưa chốt.
 
+## Chụp khay bánh, hệ thống điền số đếm
+Từ khoá: chụp khay, chụp tủ bánh, đếm bằng ảnh, đếm bánh bằng ảnh, ảnh khay, tự đếm, đếm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), tấm [[Đếm bánh]] | [[Chụp khay bánh]] |
+
+Chụp từng khay, hệ thống nhận ra món, đếm và điền sẵn. Người đếm so lại với khay rồi mới lưu.
+
+**Các bước**
+1. Mở tab của nơi mình, bấm [[Đếm bánh]], bấm [[Chụp khay bánh]].
+2. Kéo khay ra, chụp thẳng từ trên xuống, thấy đủ bốn góc khay. Mỗi khay một ảnh, mỗi lần chọn tối đa 6 ảnh.
+3. Chờ khoảng nửa phút mỗi khay. Màn chỉ còn món có trên khay, số đã điền sẵn.
+4. So từng số với khay, sai thì gõ lại. Bấm Lưu.
+5. Chụp khay tiếp theo trước khi lưu thì số tự cộng dồn.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Ô trống, có câu Tự ghi số | Món nhiều cỡ, nhiều ngày làm, hoặc nhìn giống món khác. Tự gõ số |
+| Chụp nhầm, chụp hai lần một khay | Bấm [[Bỏ]] ở khay đó, số tự trừ lại |
+| Món đã lưu rồi mới chụp thêm khay | Số không tự cộng, gõ lại tổng |
+| Báo bánh chưa có trong bảng | Bấm [[Thêm mã]] rồi đếm |
+| Bánh che nhau, nằm trong hộp | Đếm bằng mắt |
+
+**Lưu ý**
+- Hệ thống đếm từ ảnh, không nhìn số Còn.
+- Món không thấy trên ảnh thì để trống, không tự ghi 0.
+- Ảnh khay được giữ trên bảng của ngày.
+
 ## Số từ giấy bếp: điền Bếp làm và BTP sẵn
 Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ lệnh sản xuất, phiếu cân mẻ, máy đọc giấy, bếp làm, BTP sẵn, bếp không nhập số
 

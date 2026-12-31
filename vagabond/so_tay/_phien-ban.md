@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1316
+- Chụp khay bánh, hệ thống điền số đếm
+Mới: Đếm bánh cuối ngày bằng ảnh: chụp từng khay, hệ thống nhận ra món và điền số, người đếm xem lại rồi lưu. | Chụp khay bánh, hệ thống điền số đếm
+Việc Sales / Quầy: Mở Đếm bánh, bấm Chụp khay bánh, chụp thẳng từ trên xuống, mỗi khay một ảnh. So lại từng số rồi bấm Lưu. | Chụp khay bánh, hệ thống điền số đếm
+
 ## v1314
 - Nhận brief, nộp bản thiết kế
 - Nhận brief quay video, ghi góc quay
