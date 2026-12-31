@@ -606,7 +606,7 @@ Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video t�
 | Video này đã tự xoá cho nhẹ app | Hỏi người quay bản gốc |
 
 **Lưu ý**
-- Video tự xoá 7 ngày sau khi duyệt hoặc huỷ, 30 ngày nếu brief bỏ dở. Bản cũ xoá sớm hơn khi góp ý đã sửa hết. Bản đang chờ duyệt không bao giờ tự xoá.
+- Video tự xoá 7 ngày sau khi duyệt hoặc huỷ, 30 ngày nếu brief bỏ dở. Bản cũ xoá sớm hơn, khi bản sửa đã nộp và có thêm một bản sau nữa. Bản đang chờ duyệt không bao giờ tự xoá.
 
 ## Góp ý và duyệt bản thiết kế
 Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng

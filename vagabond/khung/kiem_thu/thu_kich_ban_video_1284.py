@@ -192,6 +192,8 @@ def _xoa():
 	la("đang chờ duyệt: giữ bản mới và bản ngay trước", x(B.TT_DUYET, []), ["b1"])
 	la("bản 1 còn góp ý chưa sửa thì giữ để so", x(B.TT_GD, [g(1)]), [])
 	la("góp ý đã sửa thì thôi giữ", x(B.TT_SUA, [g(1, 2)]), ["b1"])
+	la("vừa đánh dấu đã sửa mà chưa nộp bản sau (còn bỏ dấu được) thì giữ", x(B.TT_SUA, [g(1, 4)]), [])
+	la("bản sửa đang chờ duyệt thì giữ bản có góp ý để so", x(B.TT_DUYET, [g(1, 3)]), [])
 	la("chờ duyệt lâu mấy cũng không xoá bản đang chờ", x(B.TT_GD, [], "2027-06-01"), ["b1"])
 	la("bỏ dở 30 ngày", (x(B.TT_SUA, [g(1)], "2027-01-18"), x(B.TT_SUA, [g(1)], "2027-01-19")), ([], ["b1", "b2", "b3"]))
 	d = {"duyet_luc": "2026-12-28 23:59:00", "doi_luc": "2026-12-29 08:00:00"}

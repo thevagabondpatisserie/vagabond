@@ -48,7 +48,8 @@ def can_xoa(d, tep, gop_y, bay_gio):
 	"""THUẦN: mã các dòng tệp có video hết việc trên brief d.
 
 	Đã duyệt hay đã huỷ quá GIU_SAU_DUYET ngày: xoá hết. Đang chờ duyệt: không bao giờ đụng bản đang chờ và bản ngay trước.
-	Brief còn mở: giữ thêm mọi bản còn góp ý chưa sửa, để mở lại đúng giây mà so (Codex #1306). Bị bỏ dở ở tay người quay
+	Brief còn mở: giữ thêm mọi bản có góp ý chưa sửa, hoặc mới sửa ở bản đang chờ hay bản sắp nộp (dấu còn bỏ được), để mở lại
+	đúng giây mà so (#1306). Bị bỏ dở ở tay người quay
 	quá GIU_BO_DO ngày thì xoá hết."""
 	from datetime import timedelta
 
@@ -62,7 +63,7 @@ def can_xoa(d, tep, gop_y, bay_gio):
 		return [t["name"] for t in co]
 	if tt in (B.TT_XONG, B.TT_HUY):
 		return []
-	giu = {vong, vong - 1} | {int(g.get("vong") or 0) for g in B.gop_y_mo(gop_y)}
+	giu = {vong, vong - 1} | {int(g.get("vong") or 0) for g in gop_y or [] if not int(g.get("sua_vong") or 0) or int(g["sua_vong"]) >= vong}
 	return [t["name"] for t in co if int(t["vong"]) not in giu]
 
 
