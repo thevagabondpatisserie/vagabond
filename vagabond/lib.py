@@ -184,22 +184,12 @@ def cache_set(k, val, ttl):
 # roi doi bo the og khi ten mien bat dau bang "app.". Trang order giu nguyen.
 # ---------------------------------------------------------------------------
 
-# Anh Việt 30/12/2026: "Dare to Know" chỉ cho link nội bộ này. Link gửi người ngoài: xem_truoc_link.py.
+# Anh Việt 30/12/2026: "Dare to Know" chỉ cho link nội bộ này, 31/12: mỗi loại việc một hình (hinh_link_app.py).
+# Link gửi người ngoài: xem_truoc_link.py.
 
-OG_APP_ANH = "/files/og-vagabond-app.jpg"
+OG_APP_ANH = "/assets/vagabond/images/xem_truoc/app/%s.png"
 OG_APP_TITLE = "The Vagabond Pâtisserie"
 OG_APP_MOTA = "Trang nội bộ cho nhân viên The Vagabond. Đăng nhập để mở."
-
-
-def ten_man_app(duong):
-	"""THUẦN: tên màn của một đường app (/cong-no-phai-tra, /bep/cong-no-phai-tra); không phải màn thì ""."""
-	from vagabond.duong_app import DUONG, MAN
-
-	p = [x for x in str(duong or "").split("?")[0].split("/") if x]
-	if p and p[0] == "bep":
-		p = p[1:]
-	khoa = DUONG.get(p[0]) if p else None
-	return next((ten for k, ten, _ in MAN if k == khoa), "") if khoa else ""
 
 
 def og_theo_ten_mien(context=None):
@@ -211,14 +201,17 @@ def og_theo_ten_mien(context=None):
 		host = (req.host or "").split(":")[0].lower()
 	except Exception:
 		return context
-	if not host.startswith("app."):
+	from vagabond import hinh_link_app, xem_truoc_link
+
+	if not host.startswith("app.") or xem_truoc_link.la_trang_404(context):
 		return context
 
 	try:
-		tua = ten_man_app(req.path) or OG_APP_TITLE
+		hinh, tua = hinh_link_app.the_app(req.path, getattr(req, "args", None))
 	except Exception:
-		tua = OG_APP_TITLE
-	anh = "https://" + host + OG_APP_ANH
+		hinh, tua = hinh_link_app.CHUNG, ""
+	tua = tua or OG_APP_TITLE
+	anh = "https://" + host + OG_APP_ANH % hinh
 	tags = context.get("metatags") or {}
 	tags["og:image"] = anh
 	tags["og:image:width"] = "1200"
