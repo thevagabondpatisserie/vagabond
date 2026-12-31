@@ -1483,7 +1483,7 @@ Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang
 |---|---|---|
 | Nhân viên giao hàng; Sales | Chi tiết vận đơn (/van-don) | [[Đã lấy bánh, bắt đầu giao]], [[Chép link theo dõi gửi khách]] |
 
-Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước Tiệm đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
+Mỗi đơn giao có một link delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước The Vagabond đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
 
 **Các bước (nhân viên giao hàng)**
 1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, trang của khách chuyển sang đang giao. Tin kèm link đã tự gửi khách đơn chat từ lúc phân công.

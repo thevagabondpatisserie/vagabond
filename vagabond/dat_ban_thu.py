@@ -59,7 +59,7 @@ def thu_xac_nhan(d, loi_nhan="", goc_anh="", cac_quay=None):
 	"""HTML thư xác nhận. d: các ô của phiếu đặt bàn kèm ten_co_so, dia_chi."""
 	than = (
 		tk.doan("Chào %s," % tk.h(d.get("ten")))
-		+ tk.doan("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. Tiệm đã giữ bàn "
+		+ tk.doan("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. The Vagabond đã giữ bàn "
 			"cho Quý khách theo thông tin dưới đây.")
 		+ tk.cap(_cap_dat_ban(d))
 	)
@@ -67,10 +67,10 @@ def thu_xac_nhan(d, loi_nhan="", goc_anh="", cac_quay=None):
 		than += tk.nhan_hoa("Lời nhắn từ cửa hàng") + tk.doan(tk.h(loi_nhan.strip()), 14)
 	than += tk.o_canh_bao(
 		"Quý khách đến trễ, muốn đổi giờ hoặc không đến được, xin gọi "
-		"<b>%s</b> để tiệm sắp xếp lại bàn kịp thời." % tk.h(tk.HOTLINE))
-	than += tk.doan("Hẹn gặp Quý khách tại tiệm.", 4)
+		"<b>%s</b> để The Vagabond sắp xếp lại bàn kịp thời." % tk.h(tk.HOTLINE))
+	than += tk.doan("Hẹn gặp Quý khách tại The Vagabond.", 4)
 	nut = tk.nut("https://www.google.com/maps/search/?api=1&query=" + _q(d.get("dia_chi") or ""),
-		"Xem đường đến tiệm", goc_anh=goc_anh)
+		"Xem đường đến The Vagabond", goc_anh=goc_anh)
 	return tk.khung_thuan("Bàn của Quý khách đã được giữ", than, nut, "khach",
 		"Xác nhận đặt bàn", goc_anh, cac_quay, banner="dat_ban_thanh_cong")
 
@@ -80,14 +80,14 @@ def thu_huy(d, ly_do, goc_anh="", cac_quay=None):
 	than = (
 		tk.doan("Chào %s," % tk.h(d.get("ten")))
 		+ tk.doan("Cảm ơn Quý khách đã gửi yêu cầu đặt bàn tại The Vagabond Pâtisserie. "
-			"Rất tiếc, lần này tiệm chưa giữ được bàn cho Quý khách.")
+			"Rất tiếc, lần này The Vagabond chưa giữ được bàn cho Quý khách.")
 		+ tk.cap(_cap_dat_ban(d)[:4] + [("Lý do", tk.h((ly_do or "").strip()))])
 		+ tk.doan("Quý khách có thể chọn một khung giờ khác trên trang đặt bàn, hoặc gọi "
-			"<b>%s</b> để tiệm tư vấn giờ còn chỗ." % tk.h(tk.HOTLINE))
+			"<b>%s</b> để The Vagabond tư vấn giờ còn chỗ." % tk.h(tk.HOTLINE))
 		+ tk.doan("Mong sớm được đón Quý khách.", 4)
 	)
 	nut = tk.nut(WEB_DAT_BAN, "Chọn giờ khác", goc_anh=goc_anh)
-	return tk.khung_thuan("Tiệm chưa giữ được bàn lần này", than, nut, "khach",
+	return tk.khung_thuan("The Vagabond chưa giữ được bàn lần này", than, nut, "khach",
 		"Đặt bàn", goc_anh, cac_quay, banner="dat_ban_hen_lai")
 
 
