@@ -172,6 +172,27 @@ def _nhan_trong_dia_chi():
 		la("chỉ nhắn số người đặt", (G.gui("VD-1", LUC_HOI, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
 	la("dặn người đặt chuyển link", H.khac_nguoi_nhan(v), True)
 
+	# Codex #1347: Sales đã tự chọn "Người nhận là người đặt" thì vận đơn không đoán lại theo số trong ô địa chỉ.
+	hoi = []
+
+	def chon(luu, co_ma=True, **sa):
+		o = {"bill_full_name": "Khách Thử", "bill_phone_number": DAT,
+			"shipping_address": dict({"full_name": "Khách Thử", "phone_number": DAT, "full_address": "9 Đường Mẫu, bảo vệ 0900000002"}, **sa)}
+		if co_ma:
+			o["id"] = 101
+		with um.patch.object(V.frappe.db, "get_value", lambda dt_, loc, cot: hoi.append(loc) or luu, create=True):
+			return V._nguoi_nhan(o)
+	CHON, GIU, DOAN = ["nguoi_nhan_la_nguoi_dat"], ("Khách Thử", DAT), ("Khách Thử", NHAN)
+	la("Sales tự chọn trên thẻ thì giữ người đặt", chon(json.dumps({"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": CHON})), GIU)
+	la("tìm đúng đơn", hoi, [{"don_pancake": "101"}])
+	la("dấu trên sổ đơn ERP thì giữ, không tìm thẻ", (chon(None, nhan_chac=1), len(hoi)), (GIU, 1))
+	for ten, luu in (("chưa tự chọn", {"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": []}), ("chọn mục khác", {"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": ["tai_quay"]}),
+			("chọn người nhận riêng", {"nguoi_nhan_la_nguoi_dat": 0, "sales_chon": CHON})):
+		la(ten + ": vẫn lấy người trong địa chỉ", chon(json.dumps(luu)), DOAN)
+	la("đơn không lên từ thẻ, thẻ hỏng, đơn chưa có mã", [chon(None), chon("{hỏng"), chon("", co_ma=False)], [DOAN] * 3)
+	n = len(hoi)
+	la("địa chỉ không có số lạ thì không phải tìm thẻ", (chon(None, full_address="9 Đường Mẫu"), len(hoi)), (GIU, n))
+
 
 @ca("Tạo đơn (anh Việt chọn 31/12/2026): dán địa chỉ có tên, số khác thì chuyển sang ô người nhận; thẻ Quà tặng tự mở ô người nhận; lựa chọn Sales đã bấm và người nhận đã điền thì giữ (hanh_vi/nguoi_nhan_1292.js)")
 def _tao_don_nhan():
