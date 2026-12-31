@@ -274,7 +274,7 @@ async function posInBill(d) {
      hai ten KHAC nhau, khoi to hoa don lap hai lan mot cai ten. */
   if (d.nguoi_ban && d.nguoi_ban !== d.thu_ngan) maDon.push('Người bán: ' + h(d.nguoi_ban));
   /* Wifi cho khách (anh Việt 31/12/2026): chỉ in chữ, không in mã QR. Ô nhập ở Mẫu in ấn, theo điểm bán. */
-  var dongWifi = function (nhan, chu) { return '<div class="f"><span style="flex:none">' + nhan + '</span><span style="min-width:0;overflow-wrap:anywhere">' + h(chu) + '</span></div>'; };
+  var dongWifi = function (nhan, chu) { return '<div class="f"><span style="flex:none">' + nhan + '</span><span style="min-width:0;white-space:pre-wrap;overflow-wrap:anywhere">' + h(chu) + '</span></div>'; };
   var wifi = M.wifi_ten && !d.huy ? dongWifi('Wifi', M.wifi_ten) + (M.wifi_mk ? dongWifi('Mật khẩu wifi', M.wifi_mk) : '') : '';
   var inToBill = ('<html><head><meta charset="utf-8"><title>' + inTieuDe + '</title><style>' + P +
     '@page{size:' + inKho('hoa_don').css + ';margin:0}' + K.css +
