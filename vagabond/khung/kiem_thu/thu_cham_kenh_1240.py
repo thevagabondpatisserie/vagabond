@@ -367,6 +367,21 @@ def _tuan():
 	dung("ý chính có giá, hạn đặt", "Giá: 100.000 đ" in W.y_chinh(mon[0], "2027-02-01") and "01/02" in W.y_chinh(mon[0], "2027-02-01"))
 
 
+@ca("v1268 đề xuất tuần: món có tên riêng trong ngoặc kép, bài chỉ nhắc tên riêng vẫn là đã có bài; món đã có người viết thì rút khỏi màn")
+def _ten_rieng():
+	ten = 'Hộp bánh Giả 2027 "Gió Mùa"'
+	bai = [{"chu": "HỘP QUÀ “GIÓ MÙA” cho doanh nghiệp", "luc": "2026-12-26 09:00:00", "don": 0, "y": ""}]
+	mon = [{"ma": "H", "ten": ten, "con": 9, "gia": 1, "mo_ta": ""}]
+	la("vừa có bài thì không đề xuất", W.chon_mon(mon, bai, NAY, "2027-02-01"), [])
+	la("bài không nhắc thì vẫn đề xuất", len(W.chon_mon(mon, [dict(bai[0], chu="gió đầu mùa")], NAY, "2027-02-01")), 1)
+	la("tên thường không đổi", W.bai_cua_mon("Bánh Bê", bai), None)
+	y = {"k": "t1", "ten": ten}
+	la("rút khi có bài khác, giữ khi là bài của chính đề xuất hay bài đã lâu", [W.vua_co_bai(y, b, NAY) for b in (bai, [dict(bai[0], y="t1")], [dict(bai[0], luc="2026-12-10 09:00:00")], [])], [True, False, False, False])
+	d = {"tuan": W.thu_hai(NAY), "ket_luan": "K", "y": [y, {"k": "t2", "ten": "Bánh Bê"}]}
+	with um.patch.object(W, "doc", lambda: d), um.patch.object(W, "_bai_gan", lambda t: bai), um.patch.object(frappe.utils, "now_datetime", lambda: NAY, create=True):
+		la("màn", [x["k"] for x in W.cho_man()["y"]], ["t2"])
+
+
 @ca("v1250 lịch chạy và ô cài đặt đã nối")
 def _noi():
 	h = open(os.path.join(GOC, "vagabond", "hooks.py"), encoding="utf-8").read()
