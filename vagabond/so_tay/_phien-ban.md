@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1271
+- Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+Sửa: Ngày bếp không in tờ nào hiện gạch ngang, không còn dấu chéo như ngày thiếu giấy. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+
 ## v1270
 - Nhập tệp sao kê ngân hàng
 - Số dư ngân hàng so với sổ cái

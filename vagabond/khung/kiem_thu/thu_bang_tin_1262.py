@@ -142,6 +142,8 @@ def _tuan():
 	to = lambda n: [_to(str(i), ngay=t2 + timedelta(days=i), nop_luc=_luc(15, t2 + timedelta(days=i))) for i in n]  # noqa: E731
 	cn = t2 + timedelta(days=6)
 	la("năm ngày đạt", (T.tuan(to(range(5)), t2, _luc(13, cn), 5)["so"], T.tuan(to(range(5)), t2, _luc(13, cn), 5)["dat"]), (5, 1))
+	ba = T.tuan(to((0,)) + [_to("thiếu", ngay=t2 + timedelta(days=2))], t2, _luc(13, t2 + timedelta(days=3)), 5)["ngay"]
+	la("đủ, không in, thiếu, còn hạn", [(x["du"], x["in"]) for x in ba[:4]], [(1, 1), (0, 0), (0, 1), (None, 0)])
 	la("bốn ngày cộng Chủ Nhật không đạt", T.tuan(to((0, 1, 2, 3, 6)), t2, _luc(13, cn), 5)["dat"], 0)
 	la("mốc chốt", [T.tuan_chot_duoc(t2, _luc(12, cn)), T.tuan_chot_duoc(t2, _luc(12, cn) + timedelta(seconds=1))], [False, True])
 	la("câu", [T.cau_tuan(3, 0), T.cau_tuan(3, 5), T.cau_tuan(5, 5)], ["Tuần này đủ giấy 3 ngày", "Đủ giấy 3 ngày, còn cần 2 ngày", "Đủ giấy 5 ngày, tuần này đạt"])
@@ -227,11 +229,11 @@ def _man():
 	ma = s[s.index("var BTB_MAU ="):s.index("var btbS =")]
 	js = """function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')} var CC_CUA={hinh:function(){return '<path/>'}};
 %s
-function G(sua){return {bep:'B',xong:1,tong:7,doc:1,sua:sua,cau:'c',tuan:[],thieu:[{ma:'1',ten:'<b>x</b>',nhan:''},{ma:'2',ten:'y',nhan:'N',cua_toi:0},{ma:'3',ten:'z',nhan:'T',cua_toi:1},{ma:'4',ten:'a'},{ma:'5',ten:'b'},{ma:'6',ten:'c'}]}}
+function G(sua){return {bep:'B',xong:1,tong:7,doc:1,sua:sua,cau:'c',tuan:[{t:'T2',du:0,in:0},{t:'T3',du:0,in:1}],thieu:[{ma:'1',ten:'<b>x</b>',nhan:''},{ma:'2',ten:'y',nhan:'N',cua_toi:0},{ma:'3',ten:'z',nhan:'T',cua_toi:1},{ma:'4',ten:'a'},{ma:'5',ten:'b'},{ma:'6',ten:'c'}]}}
 function T(n){var r=[];for(var i=0;i<n;i++)r.push({ma:'t'+i,nhan:'n',ten:'<i>',phu:'',mau:'trang',dinh:'#000'});return r}
 function D(s,k){return s.split(k).length-1}
 var M={het:0,giay:{}},a=btbBang({giay:[G(0)],to:T(7)},M),b=btbBang({giay:[G(1)],to:T(7)},{het:1,giay:{B:1}}),c=btbBang({giay:[],to:[]},M);
-console.log(JSON.stringify([D(a,'data-btbto='),D(a,'còn 3 tờ'),D(a,'data-btblam='),D(a,'data-btbthoi='),D(a,'data-btbsua='),D(a,'Xem cả 6 tờ'),D(b,'data-btbto='),D(b,'data-btblam='),D(b,'data-btbsua='),D(a+b,'<b>x')+D(a+b,'<i>'),D(c,'chưa có tin nào'),D(c,'data-btbghim')]));""" % ma
+console.log(JSON.stringify([D(a,'data-btbto='),D(a,'còn 3 tờ'),D(a,'data-btblam='),D(a,'data-btbthoi='),D(a,'data-btbsua='),D(a,'Xem cả 6 tờ'),D(b,'data-btbto='),D(b,'data-btblam='),D(b,'data-btbsua='),D(a+b,'<b>x')+D(a+b,'<i>'),D(c,'chưa có tin nào'),D(c,'data-btbghim'),D(a,'không in tờ nào'),D(a,'"chưa đủ giấy"')]));""" % ma
 	r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
 	dung("chạy được: %s" % r.stderr[-300:], r.returncode == 0)
-	la("đếm", json.loads(r.stdout), [4, 1, 2, 1, 0, 1, 7, 4, 6, 0, 1, 0])
+	la("đếm", json.loads(r.stdout), [4, 1, 2, 1, 0, 1, 7, 4, 6, 0, 1, 0, 1, 1])

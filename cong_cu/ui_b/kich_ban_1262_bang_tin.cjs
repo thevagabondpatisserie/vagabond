@@ -1,9 +1,9 @@
 /* Bảng thông báo ở phân hệ Nhân sự: bảng, hộp Ghim tin, hộp Thưởng nộp giấy. Dữ liệu giả. */
 var K = require('./kich_ban_ban_dong_hanh.cjs')[0].du_lieu;
 var T = function (ma, ten, nhan, toi) { return { ma: ma, ten: ten, nhan: nhan || '', cua_toi: toi || 0 }; };
-var LAY = { ghim: 1, thuong: 1, giay: [{ bep: 'Bếp Pastry', xong: 6, tong: 9, doc: 1, sua: 1, cau: 'Đủ giấy 2 ngày, còn cần 3 ngày',
+var LAY = { ghim: 1, thuong: 1, giay: [{ bep: 'Bếp Pastry', xong: 6, tong: 9, doc: 1, sua: 1, cau: 'Đủ giấy 1 ngày, còn cần 4 ngày',
   thieu: [T('a', 'Kem trứng'), T('b', 'Bánh Ổ Mẫu Dâu, tờ 1/2', 'Nguyễn Văn Mẫu'), T('c', 'Sổ lệnh sản xuất', 'Trần Thị Mẫu', 1)],
-  tuan: [{ t: 'T2', du: 1 }, { t: 'T3', du: 1 }, { t: 'T4', du: 0 }, { t: 'T5', du: null }, { t: 'T6', du: null }, { t: 'T7', du: null }] }],
+  tuan: [{ t: 'T2', du: 0, in: 0 }, { t: 'T3', du: 1, in: 1 }, { t: 'T4', du: 0, in: 1 }, { t: 'T5', du: null }, { t: 'T6', du: null }, { t: 'T7', du: null }] }],
   to: [{ ma: 'tin:1', tin: '1', nhan: 'Thông báo', ai: 'Cả công ty', ten: 'Họp toàn công ty', phu: 'Thứ Bảy, 15:00, tầng hai', mau: 'trang', dinh: '#3E8EDE', boi: 'Nguyễn Văn Mẫu', den: '2027-01-02', go: 1 },
     { ma: 'duyet', nhan: 'Chờ bạn duyệt', ten: 'Đơn nhân sự', phu: 'Nghỉ phép 2 đơn, Sửa giờ công 1 đơn', mau: 'xanh', dinh: '#E0533D', mo: { loai: 'yeu_cau_ns', mo: 'duyet' } },
     { ma: 'hs', nhan: 'Hồ sơ của bạn', ten: 'Hồ sơ của bạn còn thiếu', phu: 'Còn thiếu ảnh căn cước · hạn 05/01/2027', mau: 'hong', dinh: '#E0533D', mo: {} },

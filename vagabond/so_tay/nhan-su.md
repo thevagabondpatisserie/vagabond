@@ -1883,6 +1883,7 @@ Từ khoá: giấy bếp, tờ còn thiếu, xung phong, nộp giấy, phiếu c
 
 **Lưu ý**
 - Một ngày đủ giấy khi mọi tờ đã in được nộp trước 12 giờ trưa hôm sau.
+- Hàng T2 tới T7: dấu tích là đủ giấy, dấu chéo là còn thiếu, gạch ngang là ngày đó không in tờ nào.
 - Mỗi ca app nhắc hai lần: giữa ca và 30 phút trước khi hết ca. Đủ giấy thì không nhắc. Lời nhắc không nêu tên ai.
 - Thiếu giấy không chặn Ra ca.
 - Ảnh chụp tờ còn trống thì không tính là đã nộp. Phiếu cân mẻ thành phẩm và tờ trống viết tay chưa được đếm.
