@@ -25,7 +25,9 @@ def nap(tep, ten, g):
         g.setdefault('pt_ck', _pt_ck)
         g.setdefault('chiem_sao_ke', _csk)
         g.setdefault('_kiem_tk_ck', lambda si, pt, gd: None)
-        for phu in ('_can_ck','_gan_can_ck'):
+        # v1271: khoản gắn tay cho bill khác có ca riêng (thu_bill_cu_hom_nay_1271); ca nạp lẻ coi như không có.
+        g.setdefault('_bo_khoan_gan_noi_khac', lambda si, kq: (kq, ''))
+        for phu in ('_can_ck','_gan_can_ck') + (('_bill_cua_ngay',) if ten in ('pos_ds_bill','pos_chot_ca') else ()):
             if phu not in g:
                 nap(tep, phu, g)
     return g[ten]

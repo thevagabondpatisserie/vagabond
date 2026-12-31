@@ -160,3 +160,14 @@ def _():
 	bat2 = [m.group(0) for m in re.finditer(r"[^\n]*\[:10\][^\n]*", sach)
 		if any(t in m.group(0) for t in TRUONG)]
 	dung("dòng code đúng thì hàng rào im", not bat2)
+
+
+@ca("giờ Pancake ra giờ Việt Nam; đơn chỉ có ngày thì trống; van_don dùng đúng hàm này")
+def _():
+	from vagabond.ngay_pancake import gio_tu_iso
+
+	la("giờ", [gio_tu_iso(x) for x in ("2026-12-31T04:00:00", "2026-12-31T05:30:00.000000", "2026-12-31T11:00:00+07:00", "2026-12-31 04:00:00",
+		"2026-12-30T17:00:00", "2026-12-31", "", None)], ["11:00", "12:30", "11:00", "11:00", "", "", "", ""])
+	from vagabond import van_don
+
+	la("van_don", van_don._gio_tu_iso("2026-12-31T04:00:00"), "11:00")

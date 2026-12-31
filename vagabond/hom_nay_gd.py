@@ -133,7 +133,7 @@ def _cho_anh():
 def tong_hop():
 	"""Toàn bộ số cho màn Hôm nay của giám đốc. Chỉ đọc."""
 	_kiem()
-	from vagabond import bon_so_lai, chi_phi_ai, suc_khoe
+	from vagabond import bon_so_lai, chi_phi_ai, diem_sang_tuan, suc_khoe
 	cho = _cho_anh()
 	vc = _viec_ca()
 	bp = T.bo_phan(so_lieu(), vc, _kiem_banh())
@@ -143,6 +143,8 @@ def tong_hop():
 	ok_sk, sk = _im_lang(suc_khoe.cho_man)
 	# v1046 Bốn số lãi: máy tính sẵn mỗi sáng, đây chỉ đọc kết quả theo quyền người xem.
 	ok_bs, bs = _im_lang(bon_so_lai.cho_man)
+	# Điểm sáng trong tuần: máy tính sẵn, đọc hỏng thì None, màn bỏ khối này.
+	ok_ds, ds = _im_lang(diem_sang_tuan.cho_man)
 	return {"dau": T.dau_trang(cho, bp, vc), "cho_anh": cho, "bo_phan": bp,
-		"chi_phi_ai": ai if ok else None, "suc_khoe": sk if ok_sk else None, "bon_so": bs if ok_bs else None,
+		"chi_phi_ai": ai if ok else None, "suc_khoe": sk if ok_sk else None, "bon_so": bs if ok_bs else None, "diem_sang": ds if ok_ds else None,
 		"luc": str(frappe.utils.now_datetime())[:16]}

@@ -160,7 +160,7 @@ def _vi_du():
 	la("bản cũ để so", _bang(cua, kb)["con_nhan"], 8)
 
 
-@ca("v649 bếp làm nhiều hơn số đã đếm: màn hiện 0 chứ không hiện số âm, Còn nhận vẫn báo thiếu")
+@ca("v649 bếp làm nhiều hơn số đã đếm: màn hiện 0 chứ không hiện số âm; v1268 không có đơn thì Còn nhận cũng 0, có đơn thì âm đúng số đơn")
 def _am():
 	from vagabond.khung.kiem_thu.thu_refill_646 import HN
 
@@ -170,7 +170,12 @@ def _am():
 	la("số lưu giữ phần âm để sửa bớt cộng lại đúng", _o(cua), (-2, -2))
 	d = _bang(cua, {"KB-%s" % HN: [{"ma_hang": EPI, "da_dat": 0, "phat_sinh": 0, "cho_chot": 0, "sx": 3}]})
 	la("màn hiện 0", (d["so_btp"], d["so_decor"]), (0, 0))
-	dung("Còn nhận 3 ngày âm (báo thiếu)", d["con_nhan"] < 0)
+	la("không có đơn: Còn nhận 0 (trước v1268: âm vì phần bếp làm quá số khai)", (d["con_nhan"], d["web"][1][1]), (0, 0))
+	from datetime import timedelta
+
+	mai = "KB-%s" % (HN + timedelta(days=1))
+	d = _bang(cua, {mai: [{"ma_hang": EPI, "da_dat": 2, "phat_sinh": 0, "cho_chot": 1, "sx": 0}]})
+	la("ngày mai có 3 đơn mà BTP hết: báo thiếu đúng 3", (d["con_nhan"], d["web"][1][1], d["dang_giu"]), (-3, -3, 3))
 
 
 @ca("v649 Codex #552 vòng 4: ghi phần Đủ decor đã trừ theo Bếp làm (cộng, sửa bớt thì bớt); bếp nhập lại Đủ decor thì về 0 (gốc mới)")

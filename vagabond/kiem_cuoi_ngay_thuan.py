@@ -84,6 +84,49 @@ def don_cua_ngay(dons, ma_can, bo_qua):
 	return ra
 
 
+def don_mua(dons, dong_phieu, tien_to, bo_qua):
+	"""v1268: bánh mùa của các đơn giao trong ngày, cho khối chỉ xem ở Kiểm bánh ngày. THUẦN.
+	dons: đơn Pancake và sổ đơn; dong_phieu: dòng phiếu đặt tại quầy đã tính số còn phải giao [{ma, sl, don}].
+	[{ma, ten, hinh, so, cho, don: [[mã đơn, số, chờ chốt]]}], xếp theo mã. Không mang tên hay số điện thoại khách."""
+	ra = {}
+
+	def cong(ma, sl, don, cho):
+		if sl <= 0 or not ma.startswith(tien_to):
+			return None
+		m = ra.setdefault(ma, {"ma": ma, "ten": "", "hinh": "", "so": 0, "cho": 0, "don": []})
+		m["so"] += sl
+		m["cho"] += sl if cho else 0
+		cu = next((x for x in m["don"] if x[0] == don), None)
+		if cu:
+			cu[1] += sl
+		else:
+			m["don"].append([don, sl, cho])
+		return m
+
+	for o in dons or []:
+		if o.get("status") in bo_qua:
+			continue
+		for it in o.get("items") or []:
+			vi = it.get("variation_info") or {}
+			m = cong(str(vi.get("display_id") or it.get("variation_id") or "").strip().upper(), _i(it.get("quantity")),
+				str(o.get("id") or ""), 1 if o.get("status") == 0 else 0)
+			if m:
+				anh = vi.get("images") or []
+				m["ten"] = m["ten"] or str(vi.get("name") or "")
+				m["hinh"] = m["hinh"] or str((anh[0] if anh else "") or "")
+	for d in dong_phieu or []:
+		cong(str(d.get("ma") or "").strip().upper(), _i(d.get("sl")), str(d.get("don") or ""), 0)
+	return [ra[ma] for ma in sorted(ra)]
+
+
+def doc_mua(v):
+	try:
+		ds = json.loads(v or "[]")
+	except (TypeError, ValueError):
+		return []
+	return [x for x in ds if isinstance(x, dict) and x.get("ma")] if isinstance(ds, list) else []
+
+
 def doc_don(v):
 	try:
 		ds = json.loads(v or "[]")

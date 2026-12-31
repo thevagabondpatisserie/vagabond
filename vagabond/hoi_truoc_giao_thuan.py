@@ -54,6 +54,8 @@ TRAN_LAN = 3  # số lần máy hỏi tối đa cho một vận đơn
 # đơn phân công sẵn mà hỏi đúng một tiếng thì đã tới lượt tin đang giao, máy thôi hỏi.
 PHUT_TRUOC_KHUNG = 90
 PHUT_SOM_NHAT = 6 * 60 + 45  # không nhắn khách trước 6h45; đơn khung 8h hỏi lúc này
+PHUT_CHO_ZALO = 8  # cả tài khoản Zalo trục trặc thì thử lại chừng này phút (hai tới ba lượt lịch) rồi sang WhatsApp, kịp trước lượt tin đang giao
+KHONG_KENH = "Đơn không có khung chat hoặc số người đặt để nhắn."
 PHUT_CON_LAI = 45  # sát khung hơn mức này thì thôi, để người gọi
 GIO_HOI_KHONG_KHUNG = 8  # đơn không có khung giờ thì hỏi từ giờ này
 GIO_CUOI_KHONG_KHUNG = 12  # đơn không có khung giờ thì chỉ hỏi tới trưa ngày giao
@@ -158,6 +160,17 @@ def phut_hoi(vd):
 	return max(k[0] - PHUT_TRUOC_KHUNG, PHUT_SOM_NHAT) if k else GIO_HOI_KHONG_KHUNG * 60
 
 
+def cho_zalo_tu(vd, bay_gio):
+	"""Lúc bắt đầu chờ Zalo của lần hỏi này: lượt hỏng đầu tiên, giữ ở xn_hoi_luc. Chưa hỏng lần nào, hoặc đơn đã đổi, thì là bây giờ."""
+	dang_cho = not vd.get("xn_tt") and vd.get("xn_loi") and vd.get("xn_loi") != KHONG_KENH and vd.get("xn_dau") == dau(vd)
+	return (dang_cho and vd.get("xn_hoi_luc")) or bay_gio
+
+
+def het_cho_zalo(tu, bay_gio):
+	"""Đã thử lại Zalo đủ lâu, giờ gửi WhatsApp. Không sang ngay ở lượt đầu: Zalo hỏng thoáng qua thì lượt sau vẫn tới được khách."""
+	return bay_gio - tu >= timedelta(minutes=PHUT_CHO_ZALO)
+
+
 def can_hoi(vd, bay_gio):
 	"""Lúc này máy có nên nhắn hỏi đơn này không."""
 	if not la_don_giao(vd) or not con_cho(vd) or da_roi(vd) or tinh_trang(vd):
@@ -235,9 +248,8 @@ def khoi_trang(vd, bay_gio):
 		chi_tiet = vd.get("xn_noi_dung") or ""
 	elif k == "nguoi_khac":
 		chi_tiet = "%s, %s" % (vd.get("xn_ten") or "", vd.get("xn_sdt") or "")
-	tg = chu_thoi_gian(vd)
 	return {"dau": dau(vd), "k": k if k in CHU_DA else "", "chu": CHU_DA.get(k, ""), "chi_tiet": chi_tiet,
-		"thoi_gian": tg[:1].upper() + tg[1:], "dia_chi": str(vd.get("dia_chi") or "").strip()}
+		"dia_chi": str(vd.get("dia_chi") or "").strip()}
 
 
 def phai_goi(vd):

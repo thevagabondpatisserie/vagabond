@@ -121,6 +121,23 @@ def _ghep():
 	la("ghi chú riêng của đơn", [g.ghep([epi()], "HPBD", k).get("con") for k in ("Gọi trước", "hpbd", "")], ["Gọi trước", None, None])
 
 
+@ca("v1268 tên web khác tên mã hàng, giờ đứng trước số thứ tự: vẫn về đúng bánh, chữ giống nhau hiện một lần")
+def _hop_tet():
+	hop = lambda sl, n=9: {"ten": "Hộp bánh tết Hoa Giả, năm 2027, Hộp %d cái" % n, "sl": sl}
+	dong = lambda n, thiep="để trắng", w='Hộp bánh dứa Tết 2027 "Hoa Giả" Hộp 9 bánh': "\n".join("%d. %s | thiệp Tết: %s" % (i + 1, w, thiep) for i in range(n))
+	doc = lambda mon, ghi: [(b["o"], b.get("sl")) for b in g.ghep(mon, ghi)["banh"]]
+	la("hai hộp cùng chữ", doc([hop(2)], dong(2)), [(0, 2)])
+	la("một mã hai dòng: đủ dòng đầu mới sang dòng sau", doc([hop(10), hop(5)], dong(15)), [(0, 10), (1, 5)])
+	la("chữ khác nhau thì để riêng", doc([hop(2)], dong(1, "Gửi A") + "\n" + dong(1, "Gửi B").replace("1.", "2.", 1)), [(0, None), (0, None)])
+	la("hộp 6 không nhận ghi chú của hộp 9", doc([hop(2, 6)], dong(2)), [(None, 2)])
+	la("tên riêng khác thì không nhận", doc([hop(1)], dong(1, w='Hộp bánh dứa Tết 2027 "Lá Giả" Hộp 9 bánh')), [(None, None)])
+	epi = {"ten": "Bánh Ổ Epi, size 12cm", "sl": 2}
+	la("chiếc có đồ kèm để riêng", doc([dict(epi)], "1. Epi Ø12cm | kèm: Nến số 7\n2. Epi Ø12cm | kèm: Nến số 7"), [(0, None), (0, None)])
+	for dau in ("13h ", "13h, ", "13h - "):
+		x = g.ghep([dict(epi)], dau + "1. Epi Ø12cm | lời chúc: A")
+		la("giờ trước số thứ tự: " + dau, (x["banh"][0]["o"], x["banh"][0]["ten"], x["con"]), (0, "Epi", "13h"))
+
+
 @ca("v1216 sổ đơn: trả gc tách từ chữ nguyên văn (không cắt 200), đơn web không bày hai bản ghi chú, không lộ ô nội bộ")
 def _so_don():
 	b = sd._bang_pancake()

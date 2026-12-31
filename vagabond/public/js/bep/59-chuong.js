@@ -37,11 +37,20 @@ function vgbChuongHoi(moi) {
     CH_CHO = null;
     CH_SO = { luc: Date.now(), kq: kq };
     chVeSo(kq);
+    pwaSoGoc((kq && kq.tong) || 0);
     return kq;
   }, function (e) { CH_CHO = null; throw e; });
   return CH_CHO;
 }
 window.vgbChuongHoi = vgbChuongHoi;
+
+/* Quay lại app thì số ở góc biểu tượng phải theo kịp: vừa xử xong việc, hay vừa có tin đẩy tới.
+   Chỉ máy có lệnh đặt số mới hỏi, và không hỏi dày hơn một lần mỗi phút. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible' || !navigator.setAppBadge) return;
+  if (!S.user || S.user === 'Guest' || Date.now() - CH_SO.luc < 60000) return;
+  vgbChuongHoi(true).catch(function () { });
+});
 
 /* Gắn nút và đeo số. Hỏi máy chủ tối đa một lần mỗi phút; hỏng thì im lặng. */
 async function vgbGanChuong() {
@@ -152,6 +161,7 @@ async function scrChuong() {
   try {
     await api('vagabond.chuong.da_xem', { den: kq.moc_moi || '' });
     CH_SO = { luc: Date.now(), kq: { tong: (dem && dem.viec) || 0, viec: (dem && dem.viec) || 0, tin: 0 } };
+    if (dem) pwaSoGoc(dem.viec || 0);
   } catch (e) { }
 }
 
