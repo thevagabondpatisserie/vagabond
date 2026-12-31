@@ -108,6 +108,7 @@ var AI_DC = 'Toà Nhà Thử, 32A Đường Mới, Phường Thử Hai';
     await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }),
     await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }, 1),
     await dan('KH-1', DAN, null, 1),
-    await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }, 1, '0900000007')];
+    await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }, 1, '0900000007'),
+    await dan('KH-1', DAN, { sales_chon: ['nguoi_nhan_la_nguoi_dat'] })];
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });
