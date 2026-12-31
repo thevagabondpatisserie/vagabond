@@ -2236,7 +2236,7 @@ def _doc_chi_tiet(name, cong_ty=None, chi_doc=False, cua_tep="apptt"):
 			"da_tam_ung": flt(doc.da_tam_ung), "con_lai": flt(doc.con_lai),
 			"vgb_can_ung": doc.get("vgb_can_ung") or "", "tk_nhan": doc.get("tk_nhan") or "",
 			"han_tra_som_nhat": str(doc.han_tra_som_nhat or ""),
-			"nguoi_tao": doc.nguoi_tao, "nguoi_tao_ten": _ten_nguoi(doc.nguoi_tao), "tao_luc": str(doc.creation or ""),
+			"nguoi_tao": doc.nguoi_tao, "nguoi_tao_ten": _ten_nguoi(doc.nguoi_tao),
 			"fin_boi": doc.fin_boi, "fin_ten": _ten_nguoi(doc.fin_boi),
 			"fin_luc": str(doc.fin_luc or ""),
 			"gd_boi": doc.gd_boi, "gd_ten": _ten_nguoi(doc.gd_boi),
@@ -4164,7 +4164,9 @@ def _doc_xuat_ho_so(name, cong_ty=None, chi_doc=False, cua_tep="apptt"):
 	def _in_html(dt, dn, nhan):
 		if chi_doc:
 			return False
+		cu = frappe.flags.get("vgb_ban_in")
 		try:
+			frappe.flags.vgb_ban_in = True  # bộ hồ sơ in ra giấy để lưu nên dùng bản nền trắng
 			noi = frappe.get_print(dt, dn)
 			phan.append(NGAT + '<div style="font-family:' + mc.PHONG + '">' + noi + "</div>")
 			muc_luc.append("%s %s" % (nhan, dn))
@@ -4173,6 +4175,8 @@ def _doc_xuat_ho_so(name, cong_ty=None, chi_doc=False, cua_tep="apptt"):
 			hong.append("%s %s" % (nhan, dn))
 			frappe.log_error(frappe.get_traceback(), "ho_so_tt: in %s %s" % (dt, dn))
 			return False
+		finally:
+			frappe.flags.vgb_ban_in = cu
 
 	# BAN IN HOA DON CUA ERPNEXT: chi in khi ho so KHONG co ban the hien that.
 	#
@@ -4349,6 +4353,9 @@ def _to_app_html(name, du_lieu=None):
 	from vagabond.chu_ky_nguoi import vgb_chu_ky
 
 	d = chi_tiet(name) if du_lieu is None else du_lieu
+	if "tao_luc" not in d["ho_so"]:
+		# Lúc lập chỉ dùng để chọn đúng chữ ký của người đề nghị tại thời điểm đó, không trả ra màn hồ sơ.
+		d = dict(d, ho_so=dict(d["ho_so"], tao_luc=str(frappe.db.get_value("Vagabond Ho So TT", name, "creation") or "")))
 	# Giấy nội bộ, in ra để lưu: mặc định bản trắng.
 	return giay_de_nghi.dung(d, d["ho_so"]["loai"] in (LOAI_HU, LOAI_HU_HD), _ngay_vn, nop_quy.chu_so_tien, vgb_chu_ky,
 		ban_in=True, logo=mau_giay.logo_uri())

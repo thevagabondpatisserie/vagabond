@@ -30,7 +30,7 @@ def _bo_the(s):
 def _o_bang(html):
 	"""Cac o Noi dung trong bang chi tiet, da bo the."""
 	return [_bo_the(k.split("</td>")[0])
-		for k in (html or "").split('<td class="nd">')[1:]]
+		for k in (html or "").split('<span class="nd">')[1:]]
 
 
 def _render(pe):
@@ -126,12 +126,11 @@ def _ma_doi_tac():
 	if not html:
 		return
 	ten = frappe.db.get_value("Supplier", pe.party, "supplier_name") or ""
-	i = html.find("Vendor code")
+	i = html.find("Mã nhà cung cấp: ")
 	dung("van con o Ma NCC tren ban in", i > -1)
 	if i < 0:
 		return
-	khuc = _bo_the(html[i:i + 500])
-	gia_tri = khuc.split("Vendor code:")[-1].strip()[:120]
+	gia_tri = _bo_the(html[i:].split("<")[0]).split(": ", 1)[-1][:120]
 	dung("o ma co gia tri", len(gia_tri) > 0)
 	dung("o ma khong phai ten cong ty (%s)" % gia_tri[:60],
 		not gia_tri.startswith(ten[:30]) if ten else True)
@@ -222,14 +221,14 @@ def _pnk_so_thuc_nhan():
 	nhap = khong_nem("dựng bản in PNK nháp", lambda: _render_pnk(_pnk_gia(0)))
 	if not xong or not nhap:
 		return
-	dung("da nhap: co dau da nhap kho", "ĐÃ NHẬP KHO" in xong)
-	dung("da nhap: so le 2.5 in dung", "<b>2.5</b>" in xong)
-	dung("da nhap: tong thuc nhan 6.5", "<b>6.5</b>" in xong)
+	dung("da nhap: co dau da nhap kho", "Đã nhập kho" in xong)
+	dung("da nhap: so le 2.5 in dung", "<b>2,5</b>" in xong)
+	dung("da nhap: tong thuc nhan 6.5", ">6,5<" in xong)
 	dung("da nhap: ghi phan tra lai", "Trả lại 1" in xong)
-	dung("da nhap: khong con chu ghi tay", "(ghi tay)" not in xong)
-	dung("nhap: con chu ghi tay", "(ghi tay)" in nhap)
-	dung("nhap: khong in so thuc nhan", "<b>2.5</b>" not in nhap)
+	dung("da nhap: khong con chu ghi tay", "ghi tay" not in xong)
+	dung("nhap: con chu ghi tay", "ghi tay" in nhap)
+	dung("nhap: khong in so thuc nhan", "<b>2,5</b>" not in nhap)
 	tra = khong_nem("dựng bản in phiếu trả NCC đã ghi sổ", lambda: _render_pnk(_pnk_gia(1, la_tra=1)))
 	if tra:
-		dung("phieu tra (Codex #706): khong dau da nhap kho", "ĐÃ NHẬP KHO" not in tra)
-		dung("phieu tra: khong in so am vao cot thuc nhan", "<b>-2.5</b>" not in tra)
+		dung("phieu tra (Codex #706): khong dau da nhap kho", "Đã nhập kho" not in tra)
+		dung("phieu tra: khong in so am vao cot thuc nhan", "<b>-2,5</b>" not in tra)

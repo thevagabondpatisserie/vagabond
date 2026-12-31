@@ -36,6 +36,8 @@ jinja = {
 		"vagabond.chu_ky_nguoi.vgb_chu_ky",
 		# v1311: mẫu Đơn đặt hàng theo khuôn chung giấy tờ A4.
 		"vagabond.don_dat_hang.vgb_giay_don_mua",
+		"vagabond.giay_noi_bo.vgb_giay_nhap_kho",
+		"vagabond.giay_noi_bo.vgb_giay_chi_tien",
 	]
 }
 

@@ -156,8 +156,12 @@ def _():
 	noi = _re.sub(r"\{#.*?#\}", "", _io.open(tep, encoding="utf-8").read(), flags=_re.S)
 	dung("không còn @font-face", "@font-face" not in noi)
 	dung("không còn trỏ LibreBarcode39.ttf", "LibreBarcode39" not in noi)
-	dung("gọi hàm sinh mã vạch", "code39_img(" in noi)
-	dung("có khai lề trang", "@page" in noi)
+	# v1311: phần trình bày ở giay_noi_bo, lề trang ở khuôn chung mau_giay.
+	from vagabond import mau_giay
+
+	ve = _io.open(os.path.join(goc, "giay_noi_bo.py"), encoding="utf-8").read()
+	dung("gọi hàm sinh mã vạch", "vgb_giay_nhap_kho(" in noi and "code39_img(" in ve)
+	dung("có khai lề trang", "@page{size:A4 portrait;margin:15mm}" in mau_giay.CSS)
 
 
 # ---------------------------------------------------------------- vân tay

@@ -480,40 +480,20 @@ def _dong_bang_chung(bb):
 	from vagabond import xac_minh_ncc as x
 	noi = str(bb.get("xn_noi") or "")
 	che = x.che_email(noi) if "@" in noi else x.che_sdt(noi[1:])
-	return "<p>Xác nhận bằng mã một lần gửi tới %s.</p>" % che if che else ""
+	return "Mã xác nhận một lần gửi tới %s." % che if che else ""
 
 
 def html_bien_ban(bb, khoi, ncc, cty, hom_nay):
-	"""Một tờ A4: hai bên, số tổng, từng chứng từ, ô ký. Không chạm hệ."""
-	from vagabond.hop_dong_pdf import khung_style
+	"""Biên bản đối chiếu theo khuôn chung (`giay_noi_bo.doi_chieu`, v1311): hai bên, từng chứng từ, số dư, ô ký. Không chạm hệ."""
+	from vagabond import giay_noi_bo, mau_chuan, mau_giay
 	from vagabond.thu_khung import h
 	xong = bb.get("trang_thai") == t.XONG
-	p = ["<html><head><meta charset='utf-8'><style>@page{margin:14mm 12mm}%s body{margin:0;font-size:12px;color:#1a1a1a}h1{font-size:18px;text-align:center;margin:14px 0 4px}"
-		"table{width:100%%;border-collapse:collapse;margin:8px 0 14px}td,th{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1ede5}"
-		".s{text-align:right;white-space:nowrap}.d td{font-weight:bold}tr{page-break-inside:avoid}.k td{border:0;text-align:center;height:110px;width:50%%}</style></head><body>" % khung_style()]
-	p.append("<h1>BIÊN BẢN ĐỐI CHIẾU VÀ XÁC NHẬN CÔNG NỢ</h1><p style='text-align:center;margin:0 0 12px'>Từ %s đến hết %s</p>" % (t.ngay_vn(bb.tu_ngay), t.ngay_vn(bb.den_ngay)))
-	for nhan, x, ten in (("Bên mua", cty, cty.get("company_name")), ("Bên bán", ncc, ncc.get("supplier_name"))):
-		p.append("<p style='margin:3px 0'><b>%s:</b> %s%s</p>" % (nhan, h(ten or ""), ", mã số thuế %s" % h(x.get("tax_id")) if x.get("tax_id") else ""))
-	if not xong and not t.het_ky(bb.den_ngay, hom_nay):
-		p.append("<p><b>Số tạm tính đến %s, kỳ chưa kết thúc.</b></p>" % t.ngay_vn(hom_nay))
-	for o in khoi:
-		tt = o["tien_te"]
-		p.append("<table>" + "".join("<tr%s><td>%s</td><td class='s'>%s</td></tr>" % (" class='d'" if c == "cuoi" else "", chu, t.tien(o[c], tt)) for c, chu in (
-			("dau", "Số dư đầu kỳ (bên mua còn phải trả)"), ("phat_sinh", "Phát sinh trong kỳ"), ("thanh_toan", "Đã thanh toán"),
-			("dieu_chinh", "Điều chỉnh, cấn trừ"), ("cuoi", "Số dư còn lại đến %s" % t.ngay_vn(bb.den_ngay)))) + "</table>")
-		if o["dong"]:
-			p.append("<table><tr><th>Ngày</th><th>Nội dung</th><th class='s'>Phát sinh</th><th class='s'>Thanh toán</th><th class='s'>Điều chỉnh</th></tr>")
-			for d in o["dong"]:
-				p.append("<tr><td>%s</td><td>%s%s<br><span style='color:#666'>%s</span></td>%s</tr>" % (t.ngay_vn(d["ngay_goc"] or d["ngay"]), h(d["loai"]),
-					" số %s" % h(d["so_hd"]) if d["so_hd"] else "", h(d["ma"]), "".join("<td class='s'>%s</td>" % (t.tien(d[c], tt) if d[c] else "") for c in ("phat_sinh", "thanh_toan", "dieu_chinh"))))
-			p.append("</table>")
-	if not khoi:
-		p.append("<p>Không có công nợ hay phát sinh trong kỳ.</p>")
+	tam = "" if xong or t.het_ky(bb.den_ngay, hom_nay) else "Số tính đến %s, kỳ chưa kết thúc." % t.ngay_vn(hom_nay)
+	xn = ""
 	if xong:
-		p.append("<p>Bên bán đã xác nhận trên trang đối chiếu công nợ lúc %s %s, người xác nhận: %s%s.</p>" % (str(bb.tra_loi_luc)[11:16], t.ngay_vn(bb.tra_loi_luc),
-			h(bb.ten_nguoi or ""), ", " + h(bb.chuc_vu) if bb.chuc_vu else "") + _dong_bang_chung(bb))
-	p.append("<table class='k'><tr><td><b>ĐẠI DIỆN BÊN MUA</b><br>(ký, đóng dấu)</td><td><b>ĐẠI DIỆN BÊN BÁN</b><br>(ký, đóng dấu)</td></tr></table></body></html>")
-	return "".join(p)
+		xn = "Bên bán đã xác nhận trên trang đối chiếu công nợ lúc %s %s, người xác nhận: %s%s. %s" % (str(bb.tra_loi_luc)[11:16], t.ngay_vn(bb.tra_loi_luc),
+			h(bb.ten_nguoi or ""), ", " + h(bb.chuc_vu) if bb.chuc_vu else "", _dong_bang_chung(bb))
+	return mau_chuan.khung_trang(giay_noi_bo.doi_chieu(bb, khoi, ncc, cty, t.ngay_vn, t.tien, tam, xn, logo=mau_giay.logo_uri()), "Đối chiếu công nợ %s" % (bb.get("ky") or ""), le="15mm")
 
 
 # ------------------------------------------------------------- báo Thu mua

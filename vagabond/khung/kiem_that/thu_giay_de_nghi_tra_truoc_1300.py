@@ -28,7 +28,7 @@ def _in():
 		cu = frappe.db.get_value(PE, pe.name, ["modified", "workflow_state", "docstatus"])
 		s = _chu(hs.xem_to_app(pe.name)["html"])
 		stk = frappe.db.get_value("Bank Account", pe.party_bank_account, "bank_account_no")
-		for x in ("GIẤY ĐỀ NGHỊ THANH TOÁN", pe.name, po.name, stk, "1.870.000", "3.740.000 đ", "Chưa có hoá đơn"):
+		for x in ("giấy đề nghị", pe.name, po.name, stk, "1.870.000", "3.740.000 đ", "Chưa có hoá đơn"):
 			dung("trên tờ có " + str(x), str(x) in s)
 		d = ptt.to_de_nghi(pe.name)
 		la("tổng các dòng bằng số tiền phiếu", sum(x["so_tien"] for x in d["dong"]), flt(pe.paid_amount))

@@ -67,6 +67,12 @@ CSS = (
 	".vgb-g .g-ky i{margin-left:1.4mm}.vgb-g .g-ky .o{height:15mm;padding-top:1mm;overflow:hidden}.vgb-g .g-ky .o img{max-height:13.5mm !important;max-width:46mm !important;width:auto;height:auto}"
 	".vgb-g .g-ky .t{font-weight:700;min-height:4.8mm}.vgb-g .g-ky .l{font-size:9pt;color:%(n)s}"
 	".vgb-g .g-chan{border-top:.25mm solid %(d)s;margin-top:3mm}.vgb-g .g-chan td{font-size:9pt;padding-top:1.8mm !important}.vgb-g .g-chan td.p{text-align:right}"
+	".vgb-g .g-quoc{text-align:center;font-size:10.5pt;height:14mm}"
+	".vgb-g .g-doan{margin-top:3mm}.vgb-g .g-the{font-size:12pt;font-weight:700}"
+	".vgb-g .g-tra{margin-top:4mm;page-break-inside:avoid}.vgb-g .g-tra td.o{border-top:.9mm solid %(d)s;padding-top:2mm !important}"
+	".vgb-g .g-tra td.a{width:33mm;padding-top:1.5mm !important}.vgb-g .g-tra td.a img{width:30mm !important;height:30mm !important;display:block}"
+	".vgb-g .g-tra td.x{padding-top:1mm !important;font-size:10pt;line-height:1.42}.vgb-g .g-tra b.l{font-size:11.5pt}.vgb-g .g-tra td.x i{display:block;font-size:9pt;margin-top:.8mm}"
+	".vgb-g .g-hang td.v img{margin:0 !important;max-width:39mm !important}"
 	# wkhtmltopdf co cả trang còn 80% nên phải phóng lại đúng cỡ; nó không hiểu @supports, trình duyệt thì hiểu.
 	".vgb-g{zoom:1.25}@supports (display:grid){.vgb-g{zoom:1}}"
 	"@media screen{body>.vgb-g{width:180mm;margin:12mm auto}}"
@@ -160,6 +166,26 @@ def chan(so, them=""):
 		e(c["ten"]), c["mst"], e(c["dia_chi"]), c["web"], e(so), "<br>" + e(them) if them else "")
 
 
+QUOC_HIEU = ('<div class="g-quoc"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br>Độc lập - Tự do - Hạnh phúc</div>', 14)
+
+
+def doan(vi, chu, en=""):
+	"""Một đoạn có nhãn đậm đứng đầu: ghi chú, diễn giải. Rỗng thì không in. `chu` là HTML đã an toàn."""
+	return '<div class="g-doan"><b>%s.</b>%s %s</div>' % (e(vi), " <i>%s</i>" % e(en) if en else "", chu) if chu else ""
+
+
+def o_tra(tieu, anh, dong, ghi=""):
+	"""Một cách thanh toán: mã QR bên trái, chữ bên phải. dong: [(nhãn, chữ)]; thiếu mã QR thì `ghi` nói vì sao."""
+	chu = "".join('<div>%s: <b%s>%s</b></div>' % (e(a), ' class="l"' if a in ("Số tài khoản", "Số tiền", "Nội dung") else "", e(b)) for a, b in dong if b)
+	return '<div class="g-the">%s</div><table><tr>%s<td class="x">%s%s</td></tr></table>' % (
+		e(tieu), '<td class="a"><img src="%s"></td>' % anh if anh else "", chu, "<i>%s</i>" % ghi if ghi else "")
+
+
+def cach_tra(o):
+	"""Một hoặc hai ô cách thanh toán đứng cạnh nhau."""
+	return '<table class="g-tra"><tr>%s</tr></table>' % '<td style="width:5mm"></td>'.join('<td class="o">%s</td>' % x for x in o)
+
+
 # ------------------------------------------------------------ đẩy phần tổng xuống đáy trang
 
 def so_dong(chu, rong_mm, co=10.5):
@@ -187,13 +213,13 @@ def chia_trang(cao_than, cao_cuoi):
 	return (True, round(con, 1)) if con >= 0 else (False, 0)
 
 
-def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999)):
+def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999), tren=""):
 	"""Ghép một tờ. ten: một hoặc hai dòng tên giấy (chữ thường); co: (cỡ hai dòng, cỡ một dòng) pt; cao: ước mm của
-	(thông tin và bảng, khối cuối)."""
+	(thông tin và bảng, khối cuối); tren: quốc hiệu của biên bản, nằm trên đầu giấy."""
 	gon, cach = chia_trang(*cao)
-	return ('<style>%s</style><div class="vgb-g%s%s"><div class="g-dau"><div class="g-khoi"></div><div class="g-ten g-dam" style="font-size:%spt">%s</div>'
+	return ('<style>%s</style><div class="vgb-g%s%s">%s<div class="g-dau"><div class="g-khoi"></div><div class="g-ten g-dam" style="font-size:%spt">%s</div>'
 		'<div class="g-logo">%s</div></div>%s%s%s<div class="g-cuoi">%s</div></div>') % (
-		CSS, " g-in" if ban_in else "", " g-gon" if gon else "", co[1 if gon else 0], (" " if gon else "<br>").join(e(x) for x in ten),
+		CSS, " g-in" if ban_in else "", " g-gon" if gon else "", tren, co[1 if gon else 0], (" " if gon else "<br>").join(e(x) for x in ten),
 		'<img src="%s">' % logo if logo else "", tin, than, '<div style="height:%smm"></div>' % cach if cach else "", cuoi)
 
 

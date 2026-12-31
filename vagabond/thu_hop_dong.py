@@ -472,193 +472,21 @@ def ghi_da_thu(name=None, so_tien=None, ma_giao_dich="", ngay=None):
 
 
 def _phieu_html(name):
-	"""Tờ A4 gửi khách, dùng đúng khuôn bản in của phiếu công nợ.
+	"""Tờ A4 gửi khách, cùng khuôn với phiếu công nợ (`giay_khach`, v1311).
 
-	Dùng lại khuôn có sẵn chứ không vẽ khuôn thứ hai: khách sỉ đã nhận
-	phiếu công nợ theo mẫu đó rồi, tờ này nhìn lệch đi là họ tưởng của
-	một bên khác. Ba hàm định dạng cũng gọi thẳng sang `cong_no`, để
-	tiền, ngày và số tiền bằng chữ chỉ có MỘT cách viết trong cả hệ.
-	"""
-	from vagabond.cong_no import (
-		TEN_NGAN_HANG_DAY_DU, _chu_so_tien, _ngay_vn, _tien_vn,
-	)
-	from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
+	Ba hàm định dạng gọi sang `cong_no` để tiền, ngày và số tiền bằng chữ chỉ có MỘT cách viết trong cả hệ."""
+	from vagabond import giay_khach, mau_giay
+	from vagabond.cong_no import TEN_NGAN_HANG_DAY_DU, _chu_so_tien, _ngay_vn
+	from vagabond.qr_chuyen_khoan import anh_qr, cau_loi_qr
 
 	d = xem_phieu(name)
-	qr = d.get("qr") or {}
-	esc = frappe.utils.escape_html
-
-	# Xâu phông lấy từ một nơi duy nhất, xem vagabond/phong_chu.py.
-	from vagabond.mau_chuan import PHONG
-	VIEN = "1px solid #c9c4bd"
-	o_th = (
-		'style="border:%s;padding:6px 7px;background:#f3f0ec;font-size:10.5px;'
-		'font-weight:bold;text-align:center"' % VIEN
-	)
-
-	def _td(noi, canh="left", dam=False, khong_ngat=False):
-		return (
-			'<td style="border:%s;padding:5px 7px;font-size:10.5px;text-align:%s;%s%s">%s</td>'
-			% (VIEN, canh, "font-weight:bold;" if dam else "",
-			   "white-space:nowrap;" if khong_ngat else "", noi)
-		)
-
-	hang = []
-	for x in d.get("dot") or []:
-		dang = x.get("tinh_trang") == "Đang thu"
-		hang.append(
-			"<tr>"
-			+ _td(str(x.get("stt")), "center")
-			+ _td(esc(x.get("noi_dung") or ""))
-			+ _td(esc(x.get("ty_le") or ""), "center", khong_ngat=True)
-			+ _td(_tien_vn(x.get("so_tien")), "right", dam=dang, khong_ngat=True)
-			+ _td(esc(x.get("tinh_trang") or ""), "center", dam=dang, khong_ngat=True)
-			+ "</tr>"
-		)
-
-	gt = flt(d.get("gia_tri_hd"))
-	tien = flt(d.get("so_tien"))
-	da_thu = flt(d.get("da_thu"))
-	con_thieu = max(0.0, tien - da_thu)
-
-	cuoi = (
-		'<tr><td colspan="3" style="border:%s;padding:6px 7px;font-size:11px;'
-		'text-align:right;font-weight:bold">GIÁ TRỊ HỢP ĐỒNG</td>'
-		'<td style="border:%s;padding:6px 7px;font-size:11.5px;text-align:right;'
-		'white-space:nowrap;font-weight:bold">%s</td>'
-		'<td style="border:%s"></td></tr>' % (VIEN, VIEN, _tien_vn(gt), VIEN)
-	)
-	cuoi += (
-		'<tr><td colspan="3" style="border:%s;padding:6px 7px;font-size:11.5px;'
-		'text-align:right;font-weight:bold">SỐ TIỀN PHẢI THANH TOÁN LẦN NÀY</td>'
-		'<td style="border:%s;padding:6px 7px;font-size:12.5px;text-align:right;'
-		'white-space:nowrap;font-weight:bold">%s</td>'
-		'<td style="border:%s"></td></tr>' % (VIEN, VIEN, _tien_vn(tien), VIEN)
-	)
-	if da_thu > 0:
-		cuoi += (
-			'<tr><td colspan="3" style="border:%s;padding:6px 7px;font-size:11px;'
-			'text-align:right">Đã nhận</td>'
-			'<td style="border:%s;padding:6px 7px;font-size:11px;text-align:right;'
-			'white-space:nowrap">%s</td><td style="border:%s"></td></tr>'
-			'<tr><td colspan="3" style="border:%s;padding:6px 7px;font-size:11.5px;'
-			'text-align:right;font-weight:bold">CÒN PHẢI THANH TOÁN</td>'
-			'<td style="border:%s;padding:6px 7px;font-size:12.5px;text-align:right;'
-			'white-space:nowrap;font-weight:bold">%s</td><td style="border:%s"></td></tr>'
-			% (VIEN, VIEN, _tien_vn(da_thu), VIEN, VIEN, VIEN, _tien_vn(con_thieu), VIEN)
-		)
-
-	def _o_tt(nhan, gt_, to=False, nho=False):
-		return (
-			'<tr><td style="border:none;padding:3px 0;font-size:11px;color:#555;'
-			'width:38%%;vertical-align:top">%s</td>'
-			'<td style="border:none;padding:3px 0;font-size:%s;font-weight:bold;'
-			'vertical-align:top">%s</td></tr>'
-			% (nhan, "14px" if to else ("10px" if nho else "11.5px"), gt_)
-		)
-
-	nd_ck = d.get("noi_dung_ck") or ""
-	anh_qr = _qr_data_uri(qr, con_thieu, nd_ck)
-	o_qr = (
-		'<td style="border:none;width:170px;text-align:center;vertical-align:top;'
-		'padding-left:12px">'
-		'<img src="%s" width="150" height="150" '
-		'style="width:150px !important;height:150px !important">'
-		'<div style="font-size:9.5px;color:#555;margin-top:4px">Quét mã để chuyển khoản</div>'
-		"</td>" % anh_qr
-	) if anh_qr else ""
-
-	khoi_ck = (
-		'<div style="border:2px solid #1c1a17;padding:12px 14px;margin-top:14px">'
-		'<div style="font-size:11px;font-weight:bold;letter-spacing:.5px;'
-		'margin-bottom:7px">THÔNG TIN CHUYỂN KHOẢN</div>'
-		'<table style="width:100%;border:none;border-collapse:collapse"><tr>'
-		'<td style="border:none;vertical-align:top">'
-		'<table style="width:100%;border:none;border-collapse:collapse">'
-		+ _o_tt("Ngân hàng:", esc(
-			TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or "...............")
-		))
-		+ _o_tt("Số tài khoản:", esc(qr.get("stk") or "..............."), to=True)
-		+ _o_tt("Tên tài khoản:", esc(qr.get("ten") or "..............."))
-		+ _o_tt("Số tiền:", _tien_vn(con_thieu) + " đ", to=True)
-		+ _o_tt("Nội dung chuyển khoản:", esc(nd_ck), nho=True)
-		+ "</table></td>"
-		+ o_qr
-		+ "</tr></table>"
-		'<div style="font-size:10px;color:#555;margin-top:8px;line-height:1.5">'
-		"Quý khách vui lòng giữ nguyên nội dung chuyển khoản để hệ thống đối soát "
-		"tự động. Sau khi nhận được tiền, chúng tôi sẽ xuất hoá đơn giá trị gia tăng "
-		"và gửi qua email trong vòng 24 giờ làm việc.</div></div>"
-	)
-
-	ben_nhan = (
-		'<table style="width:100%;border:none;border-collapse:collapse">'
-		+ _o_tt("Kính gửi:", esc(d.get("ten_khach") or ""), to=True)
-		+ (_o_tt("Mã số thuế:", esc(d.get("ma_so_thue") or "")) if d.get("ma_so_thue") else "")
-		+ (_o_tt("Người liên hệ:", esc(d.get("nguoi_lien_he") or "")) if d.get("nguoi_lien_he") else "")
-		+ _o_tt("Theo hợp đồng số:", esc(d.get("so_hop_dong") or ""))
-		+ (_o_tt("Nội dung:", esc(d.get("ten_hop_dong") or "")) if d.get("ten_hop_dong") else "")
-		+ _o_tt("Hạn thanh toán:", _ngay_vn(d.get("han_tt")) or "...............")
-		+ "</table>"
-	)
-
-	ghi_chu = ""
-	if (d.get("ghi_chu") or "").strip():
-		ghi_chu = (
-			'<div style="margin-top:12px;font-size:11px"><b>Ghi chú:</b> %s</div>'
-			% esc(d["ghi_chu"])
-		)
-
-	return (
-		'<div style="font-family:%s;color:#1c1a17;font-size:12px;line-height:1.45">'
-		'<table style="width:100%%;border:none;border-collapse:collapse"><tr>'
-		'<td style="border:none;width:45%%;vertical-align:middle">'
-		'<img src="/files/vagabond_logo_print.png" width="150" height="62" '
-		'style="width:150px !important;height:62px !important;object-fit:contain">'
-		"</td>"
-		'<td style="border:none;text-align:right;vertical-align:middle;font-size:9.5px;'
-		'color:#444;line-height:1.5">'
-		'<b style="font-size:10.5px;color:#1c1a17">CÔNG TY TNHH PATISSERIE VAGABOND</b><br>'
-		"MST: 0318561568<br>"
-		"9 Trần Cao Vân, Phường Sài Gòn, TP.HCM<br>"
-		"www.thevagabondpatisserie.com"
-		"</td></tr></table>"
-		'<div style="text-align:center;margin:14px 0 2px">'
-		'<div style="font-size:19px;font-weight:bold;letter-spacing:1px">'
-		"PHIẾU THANH TOÁN HỢP ĐỒNG</div>"
-		'<div style="font-size:11px;color:#555;margin-top:3px">'
-		"Số: <b>%s</b> &nbsp;·&nbsp; Ngày %s</div></div>"
-		"%s"
-		'<table style="width:100%%;border-collapse:collapse;margin-top:12px">'
-		"<tr><th %s>Đợt</th><th %s>Nội dung</th><th %s>Tỷ lệ</th>"
-		"<th %s>Số tiền</th><th %s>Tình trạng</th></tr>%s%s</table>"
-		'<div style="margin-top:8px;font-size:11px">Số tiền bằng chữ: '
-		"<i>%s</i></div>"
-		"%s%s"
-		'<table style="width:100%%;border:none;border-collapse:collapse;margin-top:26px">'
-		'<tr><td style="border:none;width:50%%;text-align:center;font-size:11px">'
-		'<b>ĐẠI DIỆN BÊN MUA</b><div style="font-size:10px;color:#666;margin-top:2px">'
-		"(Ký, ghi rõ họ tên)</div>"
-		'<div style="height:58px"></div></td>'
-		'<td style="border:none;width:50%%;text-align:center;font-size:11px">'
-		"<b>THE VAGABOND PÂTISSERIE</b>"
-		'<div style="font-size:10px;color:#666;margin-top:2px">(Ký, ghi rõ họ tên)</div>'
-		'<div style="height:58px"></div>'
-		'<div style="font-size:10.5px">%s</div></td></tr></table>'
-		'<div style="margin-top:14px;font-size:9.5px;color:#777;text-align:center">'
-		"Phiếu này được lập từ hệ thống The Vagabond Pâtisserie. "
-		"Mọi thắc mắc xin liên hệ bộ phận kinh doanh.</div>"
-		"</div>"
-	) % (
-		PHONG,
-		esc(d.get("ma_phieu") or name), _ngay_vn(d.get("ngay_tao")),
-		ben_nhan,
-		o_th, o_th, o_th, o_th, o_th,
-		"".join(hang), cuoi,
-		_chu_so_tien(con_thieu),
-		khoi_ck, ghi_chu,
-		esc(frappe.db.get_value("User", d.get("nguoi_tao") or frappe.session.user, "full_name") or ""),
-	)
+	qr, nd = d.get("qr") or {}, d.get("noi_dung_ck") or ""
+	con_thieu = max(0.0, flt(d.get("so_tien")) - flt(d.get("da_thu")))
+	anh = anh_qr(qr, con_thieu, nd)
+	ck = {"ngan_hang": TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or ""), "stk": qr.get("stk"), "ten": qr.get("ten"), "noi_dung": nd, "tien": con_thieu,
+		"anh": anh, "loi": "" if anh else cau_loi_qr(qr, con_thieu, nd)}
+	return giay_khach.hop_dong(dict(d, ma_phieu=d.get("ma_phieu") or name), ck, _ngay_vn, _chu_so_tien,
+		frappe.db.get_value("User", d.get("nguoi_tao") or frappe.session.user, "full_name") or "", mau_giay.logo_uri())
 
 
 @frappe.whitelist()
@@ -678,7 +506,7 @@ def xuat_pdf(name=None):
 	# phông cho cả tờ. Xem vagabond/phong_chu.py.
 	from vagabond import mau_chuan
 
-	khung = mau_chuan.khung_trang(_phieu_html(name), name, le="12mm 10mm")
+	khung = mau_chuan.khung_trang(_phieu_html(name), name, le="15mm")
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
 		"ten_file": "Phieu-thanh-toan-%s.pdf" % name,

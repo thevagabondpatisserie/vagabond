@@ -43,10 +43,10 @@ def _mot_khuon():
 	tt, hd = _to(True), _to(False)
 	nhan = lambda s: re.findall(r"<th[^>]*>(.*?)</th>", s, re.S)  # noqa: E731
 	sach = lambda s: re.sub(r"<[^>]*>", "|", s)  # noqa: E731
-	la("số cột", (len(nhan(tt)), len(nhan(hd))), (7, 7))
+	la("số cột", (len(nhan(tt)), len(nhan(hd))), (6, 6))
 	la("cột khác nhau", [i for i, (a, b) in enumerate(zip(nhan(tt), nhan(hd))) if a != b], [1, 2])
-	for x in ("GIẤY ĐỀ NGHỊ THANH TOÁN", "Kính gửi", "Đề nghị thanh toán cho:", "Mã nhà cung cấp:", "Số tài khoản:", "Nội dung chuyển khoản:", "TỔNG CỘNG",
-			"NGƯỜI ĐỀ NGHỊ", "KẾ TOÁN TRƯỞNG", "GIÁM ĐỐC", "Người Lập", "Kế Toán", "000111222", "2.500.000"):
+	for x in ("giấy đề nghị", "thanh toán", "Kính gửi", "Thanh toán cho:", "Mã nhà cung cấp:", "Tài khoản nhận:", "Nội dung chuyển khoản:", "Tổng cộng",
+			"Người đề nghị", "Kế toán trưởng", "Giám đốc", "Người Lập", "Kế Toán", "000111222", "2.500.000"):
 		dung("cả hai tờ có: " + x, x in sach(tt) and x in sach(hd))
 	dung("trả trước in số đơn mua", "DMH-GIA-1" in tt)
 	dung("không còn mẫu cũ", "CHỨNG TỪ THANH TOÁN" not in tt)
