@@ -3554,7 +3554,7 @@ def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 	from vagabond.bao_cao_ns import loc_theo_chi
 	from vagabond.onboard import _ten_bp
 	try:
-		chi, loc = (json.loads(x) if isinstance(x, str) and x else (x or None) for x in (chi, loc))
+		chi, loc = (json.loads(x) if isinstance(x, str) and x else (None if x == "" else x) for x in (chi, loc))
 	except ValueError:
 		frappe.throw("Bộ lọc gửi lên không đúng. Tải lại màn rồi xuất lại.")
 	chu = chu_bo_loc(loc, ten_bp=_ten_bp)

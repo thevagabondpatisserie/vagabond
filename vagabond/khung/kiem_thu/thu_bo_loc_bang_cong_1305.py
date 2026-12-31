@@ -54,6 +54,8 @@ def _xuat():
 		la("tên tệp", [x["ten"] for x in (het, loc, tuan)], ["bang-cong-2027-01.xlsx", "bang-cong-2027-01-da-loc.xlsx", "bang-cong-tuan-2027-01-04-da-loc.xlsx"])
 		la("dòng trong tệp: người ngoài phạm vi gửi kèm không lọt", ghi, [["A", "B", "C"], ["B"], []])
 		la("đọc đúng kỳ", hoi, [("thang", None, "2027-01")] * 2 + [("tuan", "2027-01-06", None)])
+		cc.xuat("2027-01", chi=[], loc={"ten": "zz"})
+		la("danh sách rỗng gửi dạng danh sách: tệp rỗng, không thành đủ người", ghi[-1], [])
 		for sai in ({"chi": "{"}, {"chi": '"A"'}, {"tuan": "hôm qua"}):
 			try:
 				cc.xuat("2027-01", **sai)
