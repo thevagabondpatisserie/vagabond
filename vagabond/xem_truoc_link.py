@@ -4,7 +4,9 @@
 Anh Việt 30/12/2026: "mấy link supplier với link hr hay link delivery là em phải sửa những cái này sao cho đẹp, hợp
 với link đó nhé, dare to know là khẩu hiệu cho nhân viên nội bộ thôi, ai lại đi quảng cáo ra ngoài".
 
-  - Link gửi ra ngoài: mỗi loại một dòng ở LOAI, ảnh 1200x630 trong public/images/xem_truoc, cùng bộ với banner email.
+  - Link gửi ra ngoài: mỗi loại một dòng ở LOAI, ảnh 1200x630 trong public/images/xem_truoc/khach, cùng
+    mẫu với hình link app (31/12/2026). Đổi hình thì ĐỔI TÊN TỆP: Zalo, Messenger giữ ảnh cũ theo địa chỉ ảnh.
+    Năm tệp .jpg ở thư mục trên là ảnh của các link đã gửi trước v1285, giữ để tin cũ còn hình.
   - Link app nội bộ (tên miền app): mỗi loại việc một hình, tiêu đề là tên màn. Xem hinh_link_app.py.
   - Câu chữ là CHUNG cho mọi người nhận: ứng dụng nhắn tin lưu lại thẻ này nên không ghi tên công ty, tên khách, số tiền.
 
@@ -16,37 +18,37 @@ import html
 
 TIEM = "The Vagabond Pâtisserie"
 # Ảnh luôn lấy ở tên miền chính: mọi máy đọc link đều mở được, không theo tên miền đang mở trang.
-GOC_ANH = "https://thevagabondpatisserie.com/assets/vagabond/images/xem_truoc/"
+GOC_ANH = "https://thevagabondpatisserie.com/assets/vagabond/images/xem_truoc/khach/"
 DAU = "{{XEM_TRUOC}}"
 
 # loại: (tệp ảnh, tiêu đề, mô tả)
 LOAI = {
-	"ncc": ("ncc.jpg", "Cổng hợp tác nhà cung cấp",
+	"ncc": ("ncc.png", "Cổng hợp tác nhà cung cấp",
 		"Quý công ty xem đơn mua hàng, đối chiếu công nợ và các khoản đã thanh toán. Đăng nhập bằng mã gửi qua email."),
-	"bao_gia_in": ("bao-gia-in.jpg", "Yêu cầu báo giá in",
+	"bao_gia_in": ("bao-gia-in.png", "Yêu cầu báo giá in",
 		"Quý đơn vị xem quy cách, tải file in và gửi báo giá ngay trên trang này."),
-	"nhan_su": ("nhan-su.jpg", "Bức tranh nhân sự",
+	"nhan_su": ("nhan-su.png", "Bức tranh nhân sự",
 		"Dành cho Phòng Nhân sự: nhân viên mới, nghỉ việc, thay đổi và ngày phép. Đăng nhập bằng email được cấp."),
-	"giao_hang": ("giao-hang.jpg", "Theo dõi giao hàng",
+	"giao_hang": ("giao-hang.png", "Theo dõi giao hàng",
 		"Quý khách xem đơn bánh đang ở bước nào và giờ giao dự kiến."),
-	"don_hang": ("don-hang.jpg", "Quản lý đơn đặt hàng",
+	"don_hang": ("don-hang.png", "Quản lý đơn đặt hàng",
 		"Quý khách xem bánh đã đặt, thanh toán và theo dõi đơn trên cùng một trang."),
 	# v1285 (anh Việt 31/12/2026: "vẽ thumbnail cho chúng nó hết nhé, gửi đi cho đẹp"): trang khách trước đây chưa có thẻ.
-	"dat_ban": ("dat-ban.jpg", "Đặt bàn",
+	"dat_ban": ("dat-ban.png", "Đặt bàn",
 		"Quý khách chọn ngày, giờ và chỗ ngồi tại The Vagabond."),
-	"club": ("club.jpg", "The Vagabond Club",
+	"club": ("club.png", "The Vagabond Club",
 		"Quý khách xem điểm tích luỹ, hạng thành viên và ưu đãi của mình."),
-	"banh_si": ("banh-si.jpg", "Hợp tác bánh sỉ",
+	"banh_si": ("banh-si.png", "Hợp tác bánh sỉ",
 		"Bánh Pháp thủ công cho quán cà phê, khách sạn, nhà hàng. Quý đơn vị đăng ký hợp tác tại đây."),
-	"bang_gia_si": ("bang-gia-si.jpg", "Bảng giá bánh sỉ",
+	"bang_gia_si": ("bang-gia-si.png", "Bảng giá bánh sỉ",
 		"Quý đơn vị xem bảng giá sỉ do The Vagabond gửi riêng."),
-	"tra_the": ("tra-the.jpg", "Thanh toán bằng thẻ",
+	"tra_the": ("tra-the.png", "Thanh toán bằng thẻ",
 		"Quý khách thanh toán phiếu bằng thẻ trên cổng thanh toán của ngân hàng."),
-	"xhd": ("xhd.jpg", "Thông tin xuất hoá đơn",
+	"xhd": ("xhd.png", "Thông tin xuất hoá đơn",
 		"Quý khách điền thông tin để The Vagabond xuất hoá đơn điện tử."),
-	"chinh_sach": ("chinh-sach.jpg", "Chính sách khách hàng",
+	"chinh_sach": ("chinh-sach.png", "Chính sách khách hàng",
 		"Điều khoản, giao hàng, đổi trả và bảo mật thông tin tại The Vagabond."),
-	"ung_tuyen": ("ung-tuyen.jpg", "Nộp hồ sơ ứng tuyển",
+	"ung_tuyen": ("ung-tuyen.png", "Nộp hồ sơ ứng tuyển",
 		"Xem vị trí đang tuyển và nộp hồ sơ vào The Vagabond."),
 }
 

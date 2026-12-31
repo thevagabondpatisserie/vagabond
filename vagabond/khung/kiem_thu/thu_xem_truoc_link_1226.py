@@ -79,24 +79,18 @@ def _mau():
 @ca("v1226 ảnh có thật, đúng 1200x630, dưới 300 KB; câu chữ mỗi loại khác nhau, không anh chị, không shipper")
 def _anh():
 	for loai, (anh, tua, mt) in X.LOAI.items():
-		with open(os.path.join(GOC, "vagabond", "public", "images", "xem_truoc", anh), "rb") as f:
+		with open(os.path.join(GOC, "vagabond", "public", "images", "xem_truoc", "khach", anh), "rb") as f:
 			b = f.read()
 		dung(loai + " nhẹ", len(b) < 300 * 1024)
-		la(loai + " khổ", _kho_jpeg(b), (1200, 630))
+		la(loai + " khổ", _kho_png(b), (1200, 630))
 		c = (tua + " " + mt).lower()
 		dung(loai + " chữ", not any(x in c for x in ("anh/chị", "anh chị", "shipper", "nội bộ", "dare to know")))
 	la("không loại nào trùng ảnh, tiêu đề", [len({v[i] for v in X.LOAI.values()}) for i in (0, 1, 2)], [len(X.LOAI)] * 3)
 
 
-def _kho_jpeg(b):
-	"""Khổ ảnh đọc từ khối SOF của JPEG (máy CI không có PIL)."""
-	i = 2
-	while i < len(b):
-		m, dai = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
-		if m in (0xC0, 0xC1, 0xC2):
-			return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
-		i += 2 + dai
-	return None
+def _kho_png(b):
+	"""Khổ ảnh đọc từ đầu tệp PNG (máy CI không có PIL)."""
+	return (int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")) if b[:8] == b"\x89PNG\r\n\x1a\n" else None
 
 
 def _hook(host, duong, tags=None, **them):
@@ -119,7 +113,7 @@ def _don():
 	cu = {"og:image": "logo.png", "og:title": "Thông tin thanh toán đơn hàng", "og:type": "website"}
 	for d in ("/don-hang/ABC-1", "/thanh-toan-don/ABC", "/tt"):
 		t = _hook("thevagabondpatisserie.com", d, cu)
-		la(d, (t["og:image"], t["og:title"], t["twitter:image"]), (X.GOC_ANH + "don-hang.jpg", "Quản lý đơn đặt hàng · " + X.TIEM, X.GOC_ANH + "don-hang.jpg"))
+		la(d, (t["og:image"], t["og:title"], t["twitter:image"]), (X.GOC_ANH + "don-hang.png", "Quản lý đơn đặt hàng · " + X.TIEM, X.GOC_ANH + "don-hang.png"))
 	for d in ("/", "/banh", "/tt-khac", "/don-hangx", "/mon/A1"):
 		la("giữ nguyên " + d, _hook("thevagabondpatisserie.com", d, cu), cu)
 
