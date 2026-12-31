@@ -26,12 +26,13 @@ function hopKhung(tuaDe, thanHtml, chanHtml) {
 
 /* Chon mot trong nhieu lua chon, moi cai mot chip bam duoc.
    luaChon: [{k, nhan, mo_ta}]. Tra ve k, hoac null neu thoi. */
-function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
+/* boTim: danh sách ngắn quen mặt (cách trả tiền) thì bỏ ô tìm, để máy bảng không bật bàn phím che nút. */
+function hoiChon(tuaDe, moTa, luaChon, kDangChon, boTim) {
   return new Promise(function (xong) {
     var than = (moTa ? '<div style="font-size:var(--ui-fs-15,13.5px);line-height:1.6;color:var(--ui-text-2,#4b5563);margin-bottom:12px">' + moTa + '</div>' : '');
     /* Danh sach dai thi them o tim. Hop chon tai khoan, chon nha cung cap,
        chon nhom tai san deu di qua day, nen mot cho nay lo cho nhieu man. */
-    than += vgbOTim('hcTim', (luaChon || []).length, '🔎 Gõ để tìm nhanh');
+    if (!boTim) than += vgbOTim('hcTim', (luaChon || []).length, '🔎 Gõ để tìm nhanh');
     (luaChon || []).forEach(function (x) {
       var chon = kDangChon != null && x.k === kDangChon;
       than += '<div data-hc="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;border:1px solid #d5dae1;'
@@ -48,7 +49,7 @@ function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
     var k = hopKhung(tuaDe, than, '<button class="btn gh" data-hcx style="flex:1;margin:0">Thôi</button>');
     /* Loc theo ca nhan lan mo ta: nho gia von hay so tai khoan nam trong mo
        ta thi go so cung ra. */
-    vgbNoiOTim(k.box, 'hcTim', '[data-hc]');
+    if (!boTim) vgbNoiOTim(k.box, 'hcTim', '[data-hc]');
     try { var _ot = k.box.querySelector('#hcTim'); if (_ot) _ot.focus(); } catch (e) { }
     var tra = function (v) { k.dong(); xong(v); };
     k.box.onclick = function (e) {

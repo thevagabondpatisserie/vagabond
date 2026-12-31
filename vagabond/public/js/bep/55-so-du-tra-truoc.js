@@ -830,6 +830,17 @@ async function sdtKhoiDon(px, d, dsPt, sauLuu) {
       var om2 = document.getElementById(px + 'SdtMtc');
       st.mtc = om2 ? om2.value : st.mtc;
       if (con > 0 && !st.ptCon) return toast('Chọn phương thức trả phần còn lại ' + money(con) + ' đ.', 4000);
+      if (con > 0) {
+        var xn = await nhamHoi({ pt: st.ptCon, ma: st.mtc || '', name: d.name, dong: JSON.stringify([{ pt: 'Số dư trả trước', so_tien: tru }, { pt: st.ptCon, so_tien: con }]) },
+          function (y) { return !y.nguon && dsPt.indexOf(y.pt) >= 0; });
+        if (xn.k === 'sua') return;
+        if (xn.k === 'doi') {
+          st.ptCon = xn.doi.pt;
+          if (posLaCk(st.ptCon)) st.mtc = '';
+          toast('Đã đổi sang ' + st.ptCon + '. Kiểm lại rồi lưu.', 4000);
+          return sdtKhoiDon(px, d, dsPt, sauLuu);
+        }
+      }
       busy(true);
       try {
         await api('vagabond.tra_truoc_khach.ap_dung', {

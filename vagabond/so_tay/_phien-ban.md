@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1317
+- Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Gõ mã của cách trả khác, tiền đã về mà chọn cách khác, đơn app lưu lần hai, khách đang có bill tạm tính: hệ thống nhắc, có nút đổi giúp, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Màn Tính tiền không chọn sẵn Tiền mặt, Nhập đơn tay không chọn sẵn GrabFood. Chưa chọn mà bấm lưu thì hệ thống hỏi. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Mỗi bill bấm đúng cách khách trả. Thấy hộp Có chọn nhầm không, Có lưu trùng không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+
 ## v1316
 - Chụp khay bánh, hệ thống điền số đếm
 Mới: Đếm bánh cuối ngày bằng ảnh: chụp từng khay, hệ thống nhận ra món và điền số, người đếm xem lại rồi lưu. | Chụp khay bánh, hệ thống điền số đếm
