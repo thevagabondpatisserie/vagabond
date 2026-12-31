@@ -574,9 +574,10 @@ def xem_thu(du_lieu):
 
 
 @frappe.whitelist(methods=["POST"])
-def luu(du_lieu, brief=None):
+def luu(du_lieu, brief=None, nguon=None):
 	"""Lưu bản soạn thành đơn mua NHÁP, kèm tệp báo giá. Bấm hai lần chỉ ra một đơn.
-	brief: việc in đã duyệt giá mà đơn này soạn từ đó (dat_in.noi_don), cùng một lượt lưu."""
+	brief: việc in đã duyệt giá mà đơn này soạn từ đó (dat_in.noi_don), cùng một lượt lưu.
+	nguon: dấu của báo giá mà bản soạn lấy số (dat_in.dau_nguon); giá đã đổi thì không lưu."""
 	_quyen()
 	b, loi = kiem_nhap(du_lieu)
 	if loi:
@@ -584,7 +585,7 @@ def luu(du_lieu, brief=None):
 	if brief:
 		from vagabond import dat_in
 
-		co = dat_in.don_da_co(brief)
+		co = dat_in.don_da_co(brief, nguon)
 		if co:
 			return {"don": co, "da_co": 1}
 		if not b["tep"]:

@@ -274,6 +274,22 @@ def _dong_duyet(doc):
 	return next((r for r in reversed(doc.bao_gia) if r.trang_thai == BG_DUYET), None)
 
 
+def dau_nguon(doc, r):
+	"""THUẦN: dấu của đúng báo giá đã duyệt và mẫu mà bản soạn đơn lấy số từ đó. Đổi giá, đổi nhà in hay đổi mẫu thì khác dấu."""
+	import hashlib
+
+	from vagabond import trang_nha_in_thuan
+	o = [r.get("name"), r.get("nha_in"), r.get("ten_nha_in"), float(r.get("so_luong") or 0), float(r.get("tong") or 0), r.get("ngay_giao"), r.get("file_url"),
+		doc.get("dung_cho"), trang_nha_in_thuan.dau_trang(doc)] if r else []
+	return hashlib.sha256("\x1f".join(str(x or "") for x in o).encode()).hexdigest()[:16] if o else ""
+
+
+def _kiem_nguon(doc, nguon):
+	"""Bản soạn mở từ trước, giá hay mẫu đã đổi và duyệt lại trên máy khác: số trên màn là của báo giá cũ. Gọi SAU khi khoá việc in."""
+	if str(nguon or "") != dau_nguon(doc.as_dict(), _dong_duyet(doc)):
+		frappe.throw("Giá hoặc mẫu của việc in %s đã đổi sau khi mở bản soạn này. Đơn chưa lưu. Mở lại brief rồi bấm Soạn đơn mua để lấy số mới." % doc.ten)
+
+
 def sau_duyet_thiet_ke(doc):
 	"""brief_thiet_ke.duyet gọi ngay trước khi lưu: Bao bì, In ấn vừa duyệt xong thì mở bước báo giá."""
 	if doc.loai in _b().LOAI_IN and not doc.in_tt:
@@ -819,17 +835,18 @@ def soan_don(ma=None):
 	d = ban_soan(r, doc.ten, hang, [] if hang else _ma_goi_y(doc), ncc, *_thue_lan_truoc(ncc["ma"]), nay, frappe.utils.add_days(nay, 7))
 	return {"d": d, "tep": [{"url": r.file_url, "ten": r.ten_tep or "Báo giá"}] if r.file_url else [], "ten": doc.ten, "doc_duoc": int(_doc_duoc(r)),
 		"tao_ma": int(danh_muc._duoc_tao()), "nhom": "Bao bì" if doc.loai == b.L_BAO_BI else "Văn phòng phẩm", "kho": b.chu_kho(doc.as_dict()),
-		"tang": in_tang.MA if tang else ""}
+		"tang": in_tang.MA if tang else "", "nguon": dau_nguon(doc.as_dict(), r)}
 
 
 @frappe.whitelist(methods=["POST"])
-def tep_soan_don(ma=None):
+def tep_soan_don(ma=None, nguon=None):
 	"""Báo giá nhiều mặt hàng: bản sao tờ báo giá đã duyệt, chưa gắn vào đâu, để màn Soạn đơn từ báo giá đọc
 	và giữ làm hồ sơ của đơn. Tờ gốc vẫn nằm trong brief."""
 	from vagabond import tep_dinh_kem
 	b = _b()
 	doc = b._doc_khoa(ma)
 	_kiem(doc, "don_mua", "Việc in này chưa duyệt giá hoặc đã có đơn mua.")
+	_kiem_nguon(doc, nguon)
 	r = _dong_duyet(doc)
 	if not _doc_duoc(r):
 		frappe.throw("Báo giá đã duyệt không kèm ảnh hay PDF. Mở Đơn mua hàng để lập đơn tay.")
@@ -837,13 +854,16 @@ def tep_soan_don(ma=None):
 	return {"tep": [{"url": f.file_url, "ten": r.ten_tep}]}
 
 
-def don_da_co(ma):
+def don_da_co(ma, nguon=None):
 	"""bao_gia_mua.luu gọi trước khi lập đơn: khoá việc in rồi mới đọc, bấm hai lần hay hai người cùng bấm thì lượt sau nhận
-	đúng đơn của lượt trước. Chưa có đơn thì trả rỗng, và người bấm phải được lập đơn cho việc in này."""
+	đúng đơn của lượt trước. Chưa có đơn thì trả rỗng, người bấm phải được lập đơn cho việc in này, và bản soạn (nguon) phải lấy
+	số từ đúng báo giá đang duyệt."""
 	doc = _b()._doc_khoa(ma)
 	don = don_mua(doc)
 	if not don or not _dong_duyet(doc):
 		_kiem(doc, "don_mua", "Việc in %s chưa duyệt giá. Mở lại brief để xem." % doc.ten)
+	if not don:
+		_kiem_nguon(doc, nguon)
 	return don
 
 

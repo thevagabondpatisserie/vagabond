@@ -730,7 +730,7 @@ Từ khoá: đơn mua in, soạn đơn mua, in để tặng, hàng tặng, 6418,
 | Kế toán | Đối chiếu hoá đơn mua | Khung Đặt in ở đầu màn |
 
 **Các bước**
-1. Duyệt giá xong thì đơn mua soạn sẵn hiện ngay: nhà in, số lượng, giá, ngày giao đã điền. Xem lại rồi bấm [[Xác nhận đơn mua]]. Đóng nhầm thì mở lại brief, bấm [[Soạn đơn mua]].
+1. Duyệt giá xong thì đơn mua soạn sẵn hiện ngay: nhà in, số lượng, giá, ngày giao đã điền. Xem lại rồi bấm [[Xác nhận đơn mua]]. Đóng nhầm hay giá vừa đổi thì mở lại brief, bấm [[Soạn đơn mua]].
 2. Chưa có mặt hàng thì chọn ở dòng Có phải là, bấm [[Chọn mã]], hoặc [[Chưa có mã, tạo mã mới]].
 3. Báo giá nhiều món thì bấm [[Thêm mặt hàng]] hoặc [[Đọc từng dòng báo giá]].
 4. Tờ rơi, decal, thiệp đi kèm hộp bánh: chọn In để tặng lúc giao việc thì đơn điền sẵn mã In ấn để tặng. Việc cũ chưa chọn thì bấm [[Đồ tặng kèm hộp bánh, không nhập kho]] trên đơn.
@@ -740,8 +740,8 @@ Từ khoá: đơn mua in, soạn đơn mua, in để tặng, hàng tặng, 6418,
 - Đồ tặng kèm hộp bánh ghi thẳng chi phí 6418, không nhập kho, lúc tặng không xuất hoá đơn. Hoá đơn nhà in về, Kế toán gắn mã In ấn để tặng cho dòng hàng rồi ghi sổ.
 - Lịch, túi, ly tặng riêng theo cách của bánh tặng: có xuất hoá đơn, giá vốn vào 64181. Lên đơn không thấy món thì nhờ Kế toán bật bán cho mã đó.
 - Đơn mua và màn đối chiếu hoá đơn mua đều ghi in cho ai, mục đích gì.
-- Thuế suất điền theo đơn gần nhất với nhà in đó, khác thì đổi.
-- Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
+- Thuế suất theo đơn gần nhất với nhà in đó, khác thì đổi.
+- Hoá đơn nhà in về hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 
 ## Tin việc Marketing báo qua app, không vào nhóm Zalo
 Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin

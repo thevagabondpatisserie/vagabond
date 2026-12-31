@@ -40569,7 +40569,7 @@ async function bgmTuBrief(ma) {
   busy(1);
   try { r = await api('vagabond.dat_in.soan_don', { ma: ma }); } catch (e) { return baoTin(errMsg(e)); } finally { busy(0); }
   if (S.stack[S.stack.length - 1] !== top) return;
-  BGM = { ma: 'in:' + ma, tep: r.tep, tt: 'xong', loi: '', d: r.d, brief: ma, san: 1, soan: { ten: r.ten, doc_duoc: r.doc_duoc, tao_ma: r.tao_ma, nhom: r.nhom, kho: r.kho, tang: r.tang, chon: r.d.mon[0].chon } };
+  BGM = { ma: 'in:' + ma, tep: r.tep, tt: 'xong', loi: '', d: r.d, brief: ma, san: 1, soan: { ten: r.ten, doc_duoc: r.doc_duoc, tao_ma: r.tao_ma, nhom: r.nhom, kho: r.kho, tang: r.tang, nguon: r.nguon, chon: r.d.mon[0].chon } };
   go(scrDonBaoGia);
 }
 function bgmThemMon() {
@@ -40770,7 +40770,7 @@ async function scrDonBaoGia() {
     if (t('bgmdocdong')) {
       var ma = BGM.brief, so = BGM.soan;
       busy(1);
-      try { n = await api('vagabond.dat_in.tep_soan_don', { ma: ma }); } catch (er) { return baoTin(errMsg(er)); } finally { busy(0); }
+      try { n = await api('vagabond.dat_in.tep_soan_don', { ma: ma, nguon: so.nguon }); } catch (er) { return baoTin(errMsg(er)); } finally { busy(0); }
       return bgmDoc(n.tep, ma, so);
     }
     if ((n = t('bgmtang'))) return bgmDatMa(d.mon[Number(n.getAttribute('data-bgmtang'))], BGM.soan.tang);
@@ -40812,7 +40812,7 @@ async function bgmLuuDon(xn) {
   var r;
   busy(1);
   try {
-    r = await api('vagabond.bao_gia_mua.luu', { du_lieu: JSON.stringify(bgmGui()), brief: BGM.brief || '' });
+    r = await api('vagabond.bao_gia_mua.luu', { du_lieu: JSON.stringify(bgmGui()), brief: BGM.brief || '', nguon: (BGM.soan || {}).nguon || '' });
     BGM = null; poXem = r.don;
     if (r.da_co || !xn) toast(r.da_co ? 'Báo giá này đã có đơn ' + r.don : 'Đã lưu nháp đơn ' + r.don, 5000);
     go(scrDonMuaXem, true);
