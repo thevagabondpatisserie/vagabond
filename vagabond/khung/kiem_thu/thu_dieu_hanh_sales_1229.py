@@ -161,7 +161,7 @@ def _chua_so():
 	th = T.thanh_banh([pan, dict(pan, ten="Cho", cho_chot=1)])
 	la("thanh sọc xám, không nói bán quá", [(x["ten"], x["chip"], x["p_ban"], x["p_con"], x["ngo"], x["chua_so"]) for x in th], [("Pan", "Cần đếm", 0, 100, 1, 1), ("Cho", "Chờ nhận số", 0, 100, 1, 1)])
 	html = _ve({"che_do": T.HIEN, "o": o, "quyet": [], "chon": [], "thanh": th, "cot": T.cot_viec([], [])})
-	dung("màn ghi dấu hỏi và số đã bán", ">?</div>" in html and "Đã bán 34" in html and "còn chưa rõ" in html)
+	dung("màn ghi dấu hỏi và số đã bán", html.count(">?</div>") == 5 and "Đã bán 34" in html and "còn chưa rõ" in html)
 	la("Marketing khoan đăng, không phải hết bánh", (D.nen_dang(pan), D.nen_dang(dict(pan, cho_chot=1))), ("dem", "dem"))
 	la("xin bếp làm thêm thì nhắc", D.cau_truoc_xin([pan], ["MA-Pan"]), ["Pan: chưa đếm lần nào, chưa biết còn bao nhiêu"])
 	la("gom vào việc đếm lại", [x["luat"] for x in pt.nhan_dinh_mua([pan])], ["mua_dem_cu"])
