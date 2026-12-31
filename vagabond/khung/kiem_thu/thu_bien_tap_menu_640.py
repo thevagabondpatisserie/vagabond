@@ -101,7 +101,7 @@ def _ap():
 	la("món chưa xếp: màn Tính tiền vẫn hỏi theo nhóm gốc", [t["nhom"] for t in btm.tc_cua_mon(m, "NUTR00031", "Trà")], ["Đá", "Đường", "Tuỳ chọn khác"])
 
 
-@ca("v1320 chip ghi chú pha chế: theo nhóm món và tên món, hai ý trái nhau chung một nhóm; chai, món tắt hết tuỳ chọn thì không có; trùng mức đã khai thì bỏ; cửa nhận đơn nhận đúng chip, chặn chữ lạ; màn Tính tiền không đổi")
+@ca("v1321 chip ghi chú pha chế: theo nhóm món và tên món, hai ý trái nhau chung một nhóm; chai, món tắt hết tuỳ chọn thì không có; trùng mức đã khai thì bỏ; cửa nhận đơn nhận đúng chip, chặn chữ lạ; màn Tính tiền không đổi")
 def _ghi_chu():
 	tc = [{"nhom": "Đá", "lua_chon": ["Bình thường", "50% đá"], "mac_dinh": "Bình thường"}]
 	muc = lambda ten, goc, t=tc: [n["lua_chon"] for n in btm.ghi_chu_pha(ten, goc, t)]

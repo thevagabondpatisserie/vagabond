@@ -224,7 +224,7 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   dung('dòng món của đơn sau khi mở', chu(theoId(goc, 'gbDon')).includes('2 Trà Hoa Lài (Ít đá)'));
 });
 
-await ca('v1320: chip Ghi chú pha chế đi cùng tuỳ chọn của ly; ly nóng không hỏi mức đá; bấm + ở khối gợi ý thì mở bảng chọn, thêm xong mới tính là gợi ý đã mua', async () => {
+await ca('v1321: chip Ghi chú pha chế đi cùng tuỳ chọn của ly; ly nóng không hỏi mức đá; bấm + ở khối gợi ý thì mở bảng chọn, thêm xong mới tính là gợi ý đã mua', async () => {
   const {goc, kho, vet} = await moTrang();
   const gb = kho.goiBan, G = gb.G;
   const tc = [{nhom: 'Đá', lua_chon: ['Bình thường', '50% đá'], mac_dinh: 'Bình thường'}, {nhom: 'Đường', lua_chon: ['50% đường']},
