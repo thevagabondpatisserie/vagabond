@@ -790,6 +790,7 @@
         "vagabond.ban_hang.pos_sua_don",
         "vagabond.ban_hang.pos_tien_bill",
         "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.soi_nham",
         "vagabond.ban_hang.tai_bien_ban_thay_the",
         "vagabond.ban_hang.tao_don_tay",
         "vagabond.ban_hang.tim_don",
@@ -1289,6 +1290,7 @@
         "vagabond.ban_hang.luu_xhd",
         "vagabond.ban_hang.otp_hien_tai",
         "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.soi_nham",
         "vagabond.ban_hang.tai_bien_ban_thay_the",
         "vagabond.ban_hang.tao_don_tay",
         "vagabond.ban_hang.tim_don",
@@ -1433,6 +1435,7 @@
         "vagabond.ban_hang.luu_xhd",
         "vagabond.ban_hang.otp_hien_tai",
         "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.soi_nham",
         "vagabond.ban_hang.tai_bien_ban_thay_the",
         "vagabond.ban_hang.tao_don_tay",
         "vagabond.ban_hang.tim_don",
@@ -1562,6 +1565,7 @@
         "vagabond.ban_hang.luu_xhd",
         "vagabond.ban_hang.otp_hien_tai",
         "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.soi_nham",
         "vagabond.ban_hang.tai_bien_ban_thay_the",
         "vagabond.ban_hang.tao_don_tay",
         "vagabond.ban_hang.tim_don",
@@ -1697,6 +1701,7 @@
         "vagabond.ban_hang.luu_xhd",
         "vagabond.ban_hang.otp_hien_tai",
         "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.soi_nham",
         "vagabond.ban_hang.tai_bien_ban_thay_the",
         "vagabond.ban_hang.tao_don_tay",
         "vagabond.ban_hang.tim_don",
@@ -3090,6 +3095,10 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.ban_hang.pos_xoa": {
+      "loai": "giu_cu",
+      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+    },
+    "vagabond.ban_hang.soi_nham": {
       "loai": "giu_cu",
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },

@@ -16,6 +16,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Gõ mã của phương thức khác, hoặc ngân hàng đã nhận tiền mà đang chọn cách trả khác, hệ thống hỏi có chọn nhầm không và có nút đổi giúp. Chỉ nhắc, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 Việc Sales / Quầy: Thấy hộp Có chọn nhầm không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 
+## v1306
+- Madeleine: phân biệt khách Vagabond, khách Sonneto
+- Madeleine: trả lời khách Sonneto
+Mới: Mỗi khách trong Madeleine có nhãn dọc cạnh trái ghi Vagabond hoặc Sonneto. Đầu hàng lọc có hai chip kèm số khách, bấm để xem riêng từng hiệu. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+Việc Sales / Quầy: Nhìn nhãn dọc trước khi trả lời. Muốn trả lời riêng khách Sonneto thì bấm chip Sonneto. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+
+## v1305
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Mới: Bảng chấm công xem được ngày, tuần bất kỳ; lọc theo bộ phận, ca làm, loại nhân viên, từng vấn đề và tìm tên; Xuất Excel theo đúng bộ lọc, có thêm tệp tuần. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
 ## v1304
 - Đặt in: hệ thống soát báo giá giúp Thu mua
 - Đổi file, kích thước khi đang xin báo giá in

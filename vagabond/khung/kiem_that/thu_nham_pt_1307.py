@@ -21,7 +21,7 @@ def _loai(**k):
 
 @ca("v1307 thật: tiền đã về mà chọn tiền mặt, mã sàn, mã trùng thì nhắc; bill đúng thì im; hoá đơn không đổi")
 def _soi():
-	ba, (a, ma_a), (b, _b) = tai_khoan(), _bill(), _bill()
+	ba, (a, ma_a), b = tai_khoan(), _bill(), _bill()[0]
 	tong = frappe.db.get_value(SI, a, "grand_total")
 	the = "KT" + frappe.generate_hash(length=8).upper()
 	frappe.db.set_value(SI, b, {"vgb_pt_thanh_toan": "Thẻ - Payoo", "vgb_ma_tham_chieu": the, "posting_date": nowdate(), "vgb_huy": 0}, update_modified=False)
