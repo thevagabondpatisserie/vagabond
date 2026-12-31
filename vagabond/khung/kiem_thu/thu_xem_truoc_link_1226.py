@@ -99,17 +99,19 @@ def _kho_jpeg(b):
 	return None
 
 
-def _hook(host, duong, tags=None):
+def _hook(host, duong, tags=None, **them):
 	"""Chạy hai hook thật theo đúng thứ tự trong hooks.py."""
 	import unittest.mock as um
 
 	import frappe
 
 	from vagabond import lib
-	ctx = {"metatags": dict(tags or {})}
-	loc = types.SimpleNamespace(request=types.SimpleNamespace(host=host, path=duong))
+	hoi = them.pop("args", {})
+	ctx = {"metatags": dict(tags or {}), **them}
+	loc = types.SimpleNamespace(request=types.SimpleNamespace(host=host, path=duong, args=hoi))
 	with um.patch.object(frappe, "local", loc), um.patch.object(lib.frappe, "local", loc):
-		return X.ngu_canh(lib.og_theo_ten_mien(ctx))["metatags"]
+		ra = X.ngu_canh(lib.og_theo_ten_mien(ctx))
+		return ra["metatags"] if not them.get("lay") else ra
 
 
 @ca("v1226 trang đơn của khách thay ảnh logo trắng bằng thẻ riêng ở mọi đường; trang khác của tên miền khách giữ nguyên")
@@ -118,17 +120,74 @@ def _don():
 	for d in ("/don-hang/ABC-1", "/thanh-toan-don/ABC", "/tt"):
 		t = _hook("thevagabondpatisserie.com", d, cu)
 		la(d, (t["og:image"], t["og:title"], t["twitter:image"]), (X.GOC_ANH + "don-hang.jpg", "Quản lý đơn đặt hàng · " + X.TIEM, X.GOC_ANH + "don-hang.jpg"))
-	for d in ("/", "/xhd", "/tt-khac", "/don-hangx"):
+	for d in ("/", "/banh", "/tt-khac", "/don-hangx", "/mon/A1"):
 		la("giữ nguyên " + d, _hook("thevagabondpatisserie.com", d, cu), cu)
 
 
-@ca("v1226 link app nội bộ giữ ảnh Dare to Know, tiêu đề là đúng tên màn, đường lạ thì tên tiệm")
+@ca("v1285 link app nội bộ: mỗi loại việc một hình, tiêu đề là đúng tên màn; đường lạ, đăng nhập thì hình chung")
 def _app():
-	for d, tua in (("/cong-no-phai-tra", "Công nợ phải trả"), ("/bep/cong-no-phai-tra", "Công nợ phải trả"), ("/bep", X.TIEM), ("/duong-la", X.TIEM)):
+	for d, hinh, tua in (("/cong-no-phai-tra", "cong-no", "Công nợ phải trả"), ("/bep/cong-no-phai-tra", "cong-no", "Công nợ phải trả"),
+			("/nhap-kho", "nhap-kho", "Nhập kho"), ("/kiem-ke", "kiem-ke", "Kiểm kê"), ("/kiem-banh", "kiem-banh", "Kiểm bánh"),
+			("/hang-chuyen-ve-kho-toi", "chuyen-kho", "Hàng chuyển về kho tôi"), ("/phan-he-nhan-su", "nhan-su", "Nhân sự"),
+			("/tra-cuu-kho-hang", "danh-muc", "Kho hàng"), ("/bep", "chung", X.TIEM), ("/login", "chung", X.TIEM), ("/duong-la", "chung", X.TIEM)):
 		t = _hook("app.thevagabondpatisserie.com", d)
 		la(d, (t["og:title"], t["twitter:title"]), (tua, tua))
-		dung(d + " ảnh nội bộ", t["og:image"].endswith("/files/og-vagabond-app.jpg"))
+		la(d + " hình", (t["og:image"], t["twitter:image"]), ("https://app.thevagabondpatisserie.com/assets/vagabond/images/xem_truoc/app/%s.png" % hinh,) * 2)
+	t = _hook("app.thevagabondpatisserie.com", "/bep", args={"vd": "BIMAT-1"})
+	la("link vận đơn cũ", (t["og:title"], t["og:image"].split("/")[-1]), ("Vận đơn", "giao-hang.png"))
+	dung("mã phiếu trên link không lọt vào thẻ", "BIMAT" not in str(t) + str(_hook("app.thevagabondpatisserie.com", "/kiem-ke", args={"mo": "BIMAT-2"})))
 	import io
 	with io.open(os.path.join(GOC, "vagabond", "hooks.py"), encoding="utf-8") as f:
 		s = f.read()
 	dung("hook đăng ký sau hook tên miền", 0 < s.index('"vagabond.lib.og_theo_ten_mien"') < s.index('"vagabond.xem_truoc_link.ngu_canh"'))
+
+
+@ca("v1285 mọi màn, phân hệ của app đều đã xếp vào đúng một hình, hình nào cũng có tệp 1200x630: thêm màn mới mà quên là đỏ")
+def _du_man():
+	from vagabond import hinh_link_app as H
+	from vagabond.duong_app import DUONG, MAN, PHAN_HE
+	khai = [k for ds in H.HINH.values() for k in ds]
+	can = [k for k, _, _ in MAN] + ["PH:" + k for k, _ in PHAN_HE]
+	la("màn chưa có hình (thêm khoá vào hinh_link_app.HINH)", sorted(set(can) - set(khai)), [])
+	la("khoá không còn màn nào", sorted(set(khai) - set(can)), [])
+	la("khoá khai hai lần", len(khai), len(set(khai)))
+	dung("bốn họ đường đều ra tên", all(H.the_app("/" + s)[1] for s in DUONG))
+	thu_muc = os.path.join(GOC, "vagabond", "public", "images", "xem_truoc", "app")
+	la("tệp ảnh khớp bảng", sorted(os.listdir(thu_muc)), sorted(k + ".png" for k in list(H.HINH) + [H.CHUNG]))
+	for x in os.listdir(thu_muc):
+		with open(os.path.join(thu_muc, x), "rb") as f:
+			b = f.read()
+		la(x, (b[:8], int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"), len(b) < 300 * 1024), (b"\x89PNG\r\n\x1a\n", 1200, 630, True))
+	for hinh, _ in H.TRANG.values():
+		dung("trang ngoài bảng có hình " + hinh, hinh in H.HINH)
+
+
+@ca("v1285 trang khách nào cũng có thẻ riêng, cả khi mở trên tên miền app (mã QR cũ của /xhd); không trang nào dính hình nội bộ")
+def _trang_khach():
+	from vagabond.duong_app import DUONG
+	for d, loai in X.DUONG_KHACH.items():
+		dung(d + " không trùng màn app", d.strip("/") not in DUONG)
+		for host in ("thevagabondpatisserie.com", "app.thevagabondpatisserie.com"):
+			for duong in (d, d + "/MA-1"):
+				r = _hook(host, duong, lay=1)
+				la(host + duong, (r["metatags"]["og:image"], r["metatags"]["og:title"]), (X.the(loai)["og:image"], X.the(loai)["og:title"]))
+				t = _doc("<head>%s</head>" % r["vgb_xem_truoc"])
+				la("đoạn thẻ " + duong, (t.get("og:image"), t.get("description")), ([X.the(loai)["og:image"]], None))
+	la("mỗi loại đều có trang dùng", sorted(set(X.LOAI) - set(X.DUONG_KHACH.values())), ["bao_gia_in", "giao_hang", "ncc", "nhan_su"])
+
+
+@ca("v1285 trang khách trong www tự viết head thì có đúng một chỗ đặt thẻ, nằm trong head, và không tự viết og riêng")
+def _mau_www():
+	www = os.path.join(GOC, "vagabond", "www")
+	for x in ("dat-ban", "thanh-vien", "ung-tuyen", "tra-the", "chinh-sach", "bang-gia-si", "banh/xong", "web_moi/banh-si", "web_moi/chinh-sach", "web_moi/xong"):
+		with open(os.path.join(www, x + ".html"), encoding="utf-8") as f:
+			dau = f.read().split("</head>")[0]
+		la(x, (dau.count('{{ vgb_xem_truoc or "" }}'), dau.count("og:")), (1, 0))
+
+
+@ca("v1285 trang 404 dùng chung một bản lưu đệm: link hỏng đầu tiên không được để lại hình của mình cho link hỏng khác")
+def _404():
+	cu = {"og:title": "404"}
+	for host, d in (("thevagabondpatisserie.com", "/don-hang"), ("app.thevagabondpatisserie.com", "/khong-co"), ("app.thevagabondpatisserie.com", "/kiem-ke/x")):
+		r = _hook(host, d, cu, path="404", lay=1)
+		la(host + d, (r["metatags"], r.get("vgb_xem_truoc")), (cu, None))
