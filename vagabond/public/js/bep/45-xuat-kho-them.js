@@ -1478,10 +1478,23 @@ async function tbiMo(name) {
   var dau = tbiDau(true);
   busy(1);
   try { await tbiCai(); var r = await api('vagabond.bao_tri.chi_tiet', { name: name }); busy(0); }
-  catch (e) { busy(0); if (tbiConDung(dau)) toast(errMsg(e), 6000); return; }
+  catch (e) { return tsCuaToi(name, e, dau); }
   if (!tbiConDung(dau)) return;
   TBI.d = r;
   go(scrTbiCt);
+}
+/* Codex #1379: tài khoản web không mở được sổ máy. Bấm máy của chính mình ở hồ sơ, hay quét tem QR, thì mở phần của
+   mình: máy chờ nhận vào màn Nhận tài sản, máy đã nhận thì xem lại biên bản. Không phải máy của mình thì báo lỗi gốc. */
+async function tsCuaToi(name, loi, dau) {
+  var kq = null;
+  try { kq = await api('vagabond.tai_san_ban_giao.cua_toi', {}); } catch (e) { }
+  busy(0);
+  if (!tbiConDung(dau)) return;
+  var tim = function (ds) { return ((kq && kq.xem_may === 0 && ds) || []).filter(function (x) { return x.may === name; })[0]; };
+  var cho = tim(kq && kq.cho_nhan), cu = tim(kq && kq.dang_giu) || tim(kq && kq.da_tra);
+  if (cho) return tsMoNhan({ ma: cho.ma }, null);
+  if (!cu || !cu.nhan_luc) return toast(errMsg(loi), 6000);
+  sheet(cu.ten_may, [{ value: 'bb', label: 'Xem biên bản bàn giao', phu: 'Nhận ' + tsNgay(cu.nhan_luc), icon: '📄' }], '', function () { tsBienBan(cu.ma); });
 }
 
 /* Lưu xong mà người dùng đã rời form (Back trên mạng chậm, Codex #804): không vẽ đè, không xoá
