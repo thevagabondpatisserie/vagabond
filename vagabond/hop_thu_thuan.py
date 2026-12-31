@@ -117,7 +117,7 @@ QUAN_TRONG_LUON = ("giam_gia",)
 DON_LON = 3000000
 
 GIO_LAM_MAC_DINH = ("08:00", "21:00")
-CAU_HEN_MAC_DINH = ("Dạ tiệm đã nhận tin của mình. Ngoài giờ làm việc nên sáng mai từ 8 giờ "
+CAU_HEN_MAC_DINH = ("Dạ The Vagabond đã nhận tin của mình. Ngoài giờ làm việc nên sáng mai từ 8 giờ "
 	"Sales sẽ trả lời mình ngay ạ. Cảm ơn mình đã nhắn The Vagabond ❤️")
 
 # Hình thức thanh toán của thẻ Tạo đơn (giá trị lưu, chữ chip, giải thích).
@@ -1749,7 +1749,7 @@ def chu_menu_banh(nhom, link, kenh=""):
 		return ""
 	for n in range(len(dong), 0, -1):
 		giua = dong[:n] + (["- Và %d loại khác" % (len(dong) - n)] if n < len(dong) else [])
-		chu = "Dạ hôm nay tiệm đang có sẵn:\n%s\n\nXem ảnh và đặt bánh tại: %s" % ("\n".join(giua), link)
+		chu = "Dạ hôm nay The Vagabond đang có sẵn:\n%s\n\nXem ảnh và đặt bánh tại: %s" % ("\n".join(giua), link)
 		if _vua(kenh, chu):
 			return chu
 	return ""
@@ -1802,7 +1802,7 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 		nut = [{"title": _cat("Xem " + (m.get("ten") or "") + " trên web", 100), "type": "oa.open.url",
 			"payload": {"url": m["link"]}} for m in co_link]
 		nut.append({"title": NUT_DAT, "type": "oa.query.show", "payload": _payload_dat(", ".join(m.get("ten") or "" for m in mon))})
-		chu = chu_kem or "Dạ tiệm gửi %d món ạ." % len(mon)
+		chu = chu_kem or "Dạ The Vagabond gửi %d món ạ." % len(mon)
 		ra.append({"vai": "nut", "loai": "Chữ", "chu": chu, "the": [], "msg": {"text": chu, "attachment": {"type": "template",
 			"payload": {"buttons": nut}}}})
 		return ra

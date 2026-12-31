@@ -284,7 +284,7 @@ def _seo_trang():
 	la("title", {d: _seo(d)["title"] for d in ("/", "/banh", "/dat-truoc", "/uu-dai", "/tuyen-dung", "/in-store", "/in-season")}, {
 		"/": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn", "/banh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn",
 		"/dat-truoc": "Đặt bánh trước · The Vagabond Pâtisserie", "/uu-dai": "Ưu đãi · The Vagabond Pâtisserie", "/tuyen-dung": "Tuyển dụng · The Vagabond Pâtisserie",
-		"/in-store": "Giao bánh tại tiệm · The Vagabond Pâtisserie", "/in-season": "Bánh mùa"})
+		"/in-store": "Giao bánh tại The Vagabond · The Vagabond Pâtisserie", "/in-season": "Bánh mùa"})
 	mt = {d: _seo(d)["description"] for d in ("/", "/dat-truoc", "/uu-dai", "/tuyen-dung")}
 	dung("bốn trang bốn mô tả khác nhau, đúng mô tả trong sổ nhãn", len(set(mt.values())) == 4 and mt["/uu-dai"] == noi_dung_web.NHAN["seo_mt_uu_dai"]["mac_dinh"])
 	la("H1 khi chưa in sẵn", {d: _seo(d)["h1"] for d in ("/", "/dat-truoc", "/uu-dai", "/tuyen-dung")}, {

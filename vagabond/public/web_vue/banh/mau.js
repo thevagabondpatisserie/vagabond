@@ -52,7 +52,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="store"><khoi-noi-dung vi-tri="store"/></div>
   <section class="wrap">
     <div class="store-hd">
-      <div class="meta"><span class="num"><span>{{ boSo(t('dat_banh_289234b8c','00 / Giao bánh tại tiệm')) }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
+      <div class="meta"><span class="num"><span>{{ boSo(t('dat_banh_289234b8c','00 / Giao bánh tại The Vagabond')) }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
       <h1 class="h1"><tieu-de-muc vi-tri="store" :dong="['Bánh trên tủ','tại quầy']"/></h1>
     </div>
     <div id="storeBody">

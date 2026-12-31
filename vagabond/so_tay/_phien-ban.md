@@ -17,6 +17,13 @@ Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn �
 Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
 Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
 
+## v1288
+- Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
+
+## v1287
+- Gửi khách link theo dõi giao hàng
+Sửa: Trang, thư và tin gửi khách ghi The Vagabond, không còn ghi tiệm. Trang xuất hoá đơn gọi Quý khách. | Gửi khách link theo dõi giao hàng
+
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay

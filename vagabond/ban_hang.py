@@ -7784,7 +7784,7 @@ def _xhd_kiem_han(creation):
 	if tuoi > XHD_HAN_GIO * 3600:
 		frappe.throw(
 			"Mã QR này đã quá hiệu lực %s tiếng kể từ lúc in bill. "
-			"Anh chị liên hệ tiệm (nhắn fanpage hoặc gọi quầy) để nhân viên "
+			"Quý khách vui lòng liên hệ The Vagabond (nhắn fanpage hoặc gọi quầy) để nhân viên "
 			"điền thông tin xuất hoá đơn giúp mình trước 22h hôm nay."
 			% XHD_HAN_GIO
 		)
@@ -7913,14 +7913,14 @@ def _kiem_link_xhd(name, t, e=None):
 	if e:
 		bi_mat = frappe.local.conf.get("encryption_key")
 		if not bi_mat or not link_hop_le(name, e, t, bi_mat, now_datetime().timestamp()):
-			frappe.throw("Link không hợp lệ hoặc đã hết hạn. Anh chị liên hệ tiệm để lấy link mới.")
+			frappe.throw("Link không hợp lệ hoặc đã hết hạn. Quý khách vui lòng liên hệ The Vagabond để nhận link mới.")
 	elif not str(t or "").isascii() or not hmac.compare_digest(str(t or ""), _xhd_token(name)):
 		frappe.throw("Đường dẫn không hợp lệ.")
 
 
 def _chan_phieu_xhd(si):
 	if cint(si.get("docstatus")) == 2 or cint(si.get("vgb_huy")) or cint(si.get("is_return")):
-		frappe.throw("Bill này đã huỷ hoặc là phiếu trả hàng. Anh chị liên hệ tiệm để kiểm lại bill.")
+		frappe.throw("Bill này đã huỷ hoặc là phiếu trả hàng. Quý khách vui lòng liên hệ The Vagabond để kiểm lại bill.")
 
 
 @frappe.whitelist()
@@ -8005,7 +8005,7 @@ def xhd_khach_luu(d=None, t=None, ten=None, mst=None, dia_chi=None, email=None, 
 	if not e:
 		_xhd_kiem_han(si.creation)
 	if da_gui(si):
-		frappe.throw("Bill này đã xuất hoá đơn điện tử rồi, không sửa được nữa. Cần điều chỉnh thì liên hệ tiệm.")
+		frappe.throw("Bill này đã xuất hoá đơn điện tử rồi, không sửa được nữa. Nếu cần điều chỉnh, Quý khách vui lòng liên hệ The Vagabond.")
 	so_mst, loi_mst = hoa_don_vat.doc_mst(mst)
 	if loi_mst:
 		frappe.throw("Mã số thuế phải có 10, 12 hoặc 13 chữ số. Đơn vị không có mã số thuế vui lòng để trống ô này.")
@@ -8076,13 +8076,13 @@ def _xhd_mail_tiep_nhan(name, email, ten, so_mst):
 		+ _tk.doan(
 			"Hoá đơn điện tử sẽ được phát hành và gửi về đúng địa chỉ email này "
 			"<b>trong ngày</b>. Quá 24 giờ chưa thấy, xin Quý khách kiểm mục thư rác, "
-			"hoặc nhắn lại cho tiệm qua fanpage."
+			"hoặc nhắn lại cho The Vagabond qua fanpage."
 		)
 		+ _tk.o_canh_bao(
-			"Thông tin có sai sót, xin Quý khách báo lại <b>trước 22h hôm nay</b> để tiệm "
+			"Thông tin có sai sót, xin Quý khách báo lại <b>trước 22h hôm nay</b> để The Vagabond "
 			"kịp sửa trước khi phát hành."
 		)
-		+ _tk.doan("Cảm ơn Quý khách đã ghé tiệm!", cach=0)
+		+ _tk.doan("Trân trọng cảm ơn Quý khách đã ghé The Vagabond.", cach=0)
 	)
 	noi_dung = _tk.khung("Đã nhận thông tin xuất hoá đơn", than, chan="khach", nhan="Hoá đơn điện tử", banner="hoa_don_dien_tu")
 	frappe.sendmail(
