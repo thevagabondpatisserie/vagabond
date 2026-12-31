@@ -62,16 +62,23 @@ async function ca(ten, f) { await f(); xong++; console.log('  DAT   ' + ten); }
     vm.runInNewContext(layHam(Q, 'posMoTuyChon'), c);
     assert.equal(await c.posMoTuyChon(0, [m()], function () {}, 'q'), false);
   });
-  await ca('Quà ví và món tặng đi cùng ly đã tách: thêm vào dòng chưa dặn, rút đúng số quà, không đụng ly khách dặn', function () {
-    var K13 = doc('13-khuyen-mai.js'), c = { posDon: { mon: [m({ qty: 1 }), m({ qty: 1, tc: ['Ít đá'] })] }, dsItemsCache: [], posGiaTang: function () { return 65000; } };
+  await ca('Quà ví và món tặng đi cùng ly đã tách: quà là dòng riêng, rút đúng phần quà còn lại, không đụng món khách mua', function () {
+    var K13 = doc('13-khuyen-mai.js'), QUA = [{ item_code: 'NUTR01', qty: 1 }], c = { dsItemsCache: [], posGiaTang: function () { return 65000; } };
     vm.runInNewContext(layHam(Q, 'posDongCong') + layHam(K13, 'posThemMonTang') + layHam(K13, 'posBoQuaVi'), c);
-    var sl = function () { return JSON.stringify(c.posDon.mon.map(function (x) { return [x.qty, (x.tc || []).join()]; })); };
-    c.posThemMonTang([{ item_code: 'NUTR01', qty: 1 }]); assert.equal(sl(), '[[2,""],[1,"Ít đá"]]');
-    c.posDon.quaVi = { ma: 'Q', them: [{ item_code: 'NUTR01', qty: 1 }] }; c.posBoQuaVi(); assert.equal(sl(), '[[1,""],[1,"Ít đá"]]');
-    c.posDon.mon = [m({ qty: 1, gc: 'x' })]; c.posThemMonTang([{ item_code: 'NUTR01', qty: 2 }]); assert.equal(c.posDon.mon.length, 2);
-    c.posDon.mon = [m({ qty: 1, tc: ['Ít đá'] }), m({ qty: 1, tc: ['Nóng'] }), m({ qty: 1 })];
-    c.posDon.quaVi = { ma: 'Q', them: [{ item_code: 'NUTR01', qty: 2 }] }; c.posBoQuaVi(); assert.equal(sl(), '[[1,"Ít đá"]]');
-    c.posDon.quaVi = { ma: 'Q', them: [{ item_code: 'NUTR01', qty: 5 }] }; c.posBoQuaVi(); assert.equal(sl(), '[]');
+    var sl = function () { return JSON.stringify(c.posDon.mon.map(function (x) { return [x.qty, (x.tc || []).join() || x.gc || '', x.qua || 0]; })); };
+    var gio = function (mon, qua) { c.posDon = { mon: mon, quaVi: { ma: 'Q', them: qua || QUA } }; c.posThemMonTang(c.posDon.quaVi.them, 1); };
+    /* Món tặng của chương trình thường vẫn cộng vào dòng chưa dặn như trước. */
+    c.posDon = { mon: [m({ qty: 1 }), m({ qty: 1, tc: ['Ít đá'] })] }; c.posThemMonTang(QUA); assert.equal(sl(), '[[2,"",0],[1,"Ít đá",0]]');
+    gio([m({ qty: 1 })]); assert.equal(sl(), '[[1,"",0],[1,"",1]]');
+    assert.equal(g.posDongCong(c.posDon.mon, 'NUTR01'), 0); /* khách mua thêm không cộng vào dòng quà */
+    c.posBoQuaVi(); assert.equal(sl(), '[[1,"",0]]');
+    /* Thu ngân đã xoá dòng quà rồi mới bỏ mã: món khách mua còn nguyên. */
+    gio([m({ qty: 1, gc: 'x' }), m({ item_code: 'BA', qty: 1 })]); c.posDon.mon.splice(2, 1); c.posBoQuaVi(); assert.equal(sl(), '[[1,"x",0],[1,"",0]]');
+    /* Hai phần quà, tách ly rồi xoá một: chỉ rút phần còn lại; thêm một phần mua trên dòng quà thì giữ phần mua. */
+    gio([m({ qty: 1 })], [{ item_code: 'NUTR01', qty: 2 }]); g.posTachLy(c.posDon.mon, 1); assert.equal(sl(), '[[1,"",0],[1,"",1],[1,"",1]]');
+    c.posDon.mon.splice(1, 1); c.posDon.mon[1].qty = 2; c.posBoQuaVi(); assert.equal(sl(), '[[1,"",0],[1,"",0]]');
+    /* Dòng quà có thêm phần mua, tách ly: dấu quà không nhân đôi. */
+    gio([]); c.posDon.mon[0].qty = 2; g.posTachLy(c.posDon.mon, 0); assert.equal(sl(), '[[1,"",1],[1,"",0]]');
   });
   console.log(xong + ' ca dat, 0 ca hong');
 })().catch(function (e) { console.error(e); process.exit(1); });

@@ -10,7 +10,7 @@ const bam = async o => { (typeof o === 'string' ? mot(o) : o).click(); await cho
 const than = () => tl.getElementById('vgbBody').innerHTML;
 /* Máy chủ ghi lời dặn vào mô tả dòng: [đá, đường] rồi ※ ghi chú, đúng dạng màn đọc lại. */
 const mon = { NUTR90002: ['Trà sữa mẫu', 'Trà', 65000], BAWC90001: ['Bánh mẫu dâu', 'Entremet', 90000] };
-let goi = [], so = 0, bill = null;
+let goi = [], so = 0, bill = null, hetHan = false;
 const dong = x => ({ name: 'dong-' + (++so), item_code: x.item_code, item_name: mon[x.item_code][0], item_group: mon[x.item_code][1], qty: x.qty, rate: x.rate, amount: x.qty * x.rate,
   description: mon[x.item_code][0] + (x.tuy_chon ? '\n[' + x.tuy_chon + ']' : '') + (x.ghi_chu ? '\n※ ' + x.ghi_chu : '') });
 const ghi = ds => { bill.items = ds.map(dong); bill.grand_total = bill.net_total = bill.items.reduce((t, x) => t + x.amount, 0); };
@@ -23,6 +23,8 @@ g.reply = async (m, a) => {
   if (t === 'pos_sua_don') { ghi(JSON.parse(a.items)); return { ok: 1 }; }
   if (m === 'frappe.client.get') return JSON.parse(JSON.stringify(bill));
   if (m === 'frappe.client.get_list') return a && a.doctype === 'Item' ? Object.keys(mon).map(k => ({ name: k, item_name: mon[k][0], item_group: mon[k][1], standard_rate: mon[k][2] })) : [];
+  if (t === 'qua_cho_quay') return { ma: 'QMAU1', ten: 'Quà mẫu', mon: [{ item_code: 'BAWC90001', ten: 'Bánh mẫu dâu', qty: 1, rate: 90000 }] };
+  if (t === 'xem_truoc') { const co = a.ma && !hetHan && JSON.parse(a.items).some(x => x.item_code === 'BAWC90001'); return co ? { tong_giam: 90000, ap: [{ ma: 'KM', loai: 'ctkm', ten: 'Quà mẫu', voucher: a.ma, giam: 90000 }], them_mon: [] } : { tong_giam: 0, ap: [], them_mon: [] }; }
   if (t === 'pos_ds_bill') return { bill: [], tam_cu: [] };
   return {};
 };
@@ -76,6 +78,24 @@ exports.main = async function () {
   await run('go(function(){return scrPosBill("HD-MAU-1");})'); await cho();
   await bam('#pbSua'); await bam('#pbLuuSua');
   assert.deepStrictEqual(gon(gui('pos_sua_don')), truoc, 'mở lại giữ đúng từng ly');
+
+  /* Quà ví cùng mã món khách mua (Codex PR #1339): xoá dòng quà rồi bỏ mã, hoặc mã tự mất hiệu lực,
+     thì bánh khách mua còn nguyên lời dặn, tiền đủ. */
+  for (const cach of ['bỏ mã', 'mất hiệu lực', 'bớt rồi bỏ mã']) {
+    goi = []; hetHan = false;
+    run('posDon=posMoi();posDon.pt="Tiền mặt";posDon.khach_ma="KH-MAU";posDon.mon=[{item_code:"BAWC90001",ten:"Bánh mẫu dâu",qty:1,rate:90000,anh:"",nhom:"",tc:[],gc:"Cắt sẵn"},{item_code:"NUTR90002",ten:"Trà sữa mẫu",qty:1,rate:65000,anh:"",nhom:"Trà",tc:[],gc:""}];');
+    await run('go(scrPosQuay,true)'); await cho();
+    assert.deepStrictEqual(tomTat('posDon.mon').map(x => [x[0], x[1], x[3]]), [['BAWC90001', 1, 'Cắt sẵn'], ['NUTR90002', 1, ''], ['BAWC90001', 1, '']], 'quà vào dòng riêng');
+    assert.strictEqual(than().split('Quà trong ví của khách').length, 2, 'đúng một dòng ghi là quà');
+    if (cach === 'mất hiệu lực') hetHan = true;
+    await bam(cach === 'bớt rồi bỏ mã' ? '[data-bot="2"]' : '[data-x="2"]');
+    if (cach !== 'mất hiệu lực') { await bam('[data-kmbo]'); }
+    assert.strictEqual(run('posDon.maVc'), '', cach + ': mã đã gỡ');
+    await bam('#posLuu');
+    assert.deepStrictEqual(gon(gui('tao_don_tay')), [['BAWC90001', 1, 90000, '', 'Cắt sẵn'], ['NUTR90002', 1, 65000, '', '']], cach + ': đủ món khách mua');
+    assert.strictEqual(bill.grand_total, 155000, cach + ': đủ tiền');
+    await bam('[data-y]');
+  }
   console.log('tach_ly_trang: đạt');
 };
 if (require.main === module) exports.main().catch(e => { console.error(e); process.exitCode = 1; });

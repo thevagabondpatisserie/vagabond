@@ -57,6 +57,7 @@ Sửa: Bỏ màn Xuất bán sỉ trong phân hệ Xuất kho vì chưa ai dùng
 - Tách riêng từng ly, từng cái cùng món
 Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn đá, đường, ghi chú riêng cho ly đó. Có ở màn Tính tiền và khi Sửa hoá đơn. | Tách riêng từng ly, từng cái cùng món
 Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
+Sửa: Quà trong ví nằm dòng riêng, ghi rõ là quà. Xoá quà hay bỏ mã không làm mất món khách mua cùng loại. | Khách dùng quà trong ví tại quầy và trên đơn đặt
 Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
 
 ## v1288

@@ -32,6 +32,9 @@ function goc(i) { return MON[i].item_name.replace(/,\s*(Đá|Nóng)\s*\/.*$/, ''
 function man(ten, viec, dsBill) {
   return { ten: ten, cho: '.gwrap', du_lieu: { 'vagabond.ca_quay.tinh_trang': { message: { dang_mo: null } }, 'vagabond.ban_hang.cau_hinh_ban_hang': CFG, 'vagabond.ban_hang.pos_ds_bill': dsBill || BILL,
     'vagabond.kiem_kho.con_lai': { message: CON }, 'vagabond.khuyen_mai.ds_combo': { message: { combo: [] } }, 'vagabond.anh_nho.ds': { message: {} },
+    'vagabond.cong_no.tim_khach': { message: { khach: [{ name: 'KH-MAU-1', customer_name: 'Khách mẫu', mobile_no: '0900000001' }] } },
+    'vagabond.khuyen_mai.xem_truoc': function () { var g = MON[0].standard_rate; return { message: { ap: [{ ma: 'CT-MAU', ten: 'Quà mẫu', voucher: 'QUA-MAU', giam: g }], tong_giam: g, giam: g } }; },
+    'vagabond.qua_qr.qua_cho_quay': { message: { ma: 'QUA-MAU', ten: 'Quà mẫu', mon: [{ item_code: MON[0].name, qty: 1, rate: MON[0].standard_rate }] } },
     'frappe.client.get_list': function (than) { return than.doctype === 'Item' ? { message: MON } : { message: [] }; } },
   mo: async function (t) {
     await t.click('.gt[data-nhom="TN"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500);
@@ -81,6 +84,17 @@ module.exports = [
     var d = await t.$$eval('.posx .posmon', function (ds) { return ds.map(function (x) { return x.getAttribute('data-mon') + ':' + x.querySelector('.pm-dem b').textContent + (x.textContent.indexOf('Ít đá') >= 0 ? ':dặn' : ''); }); });
     console.log('TÁCH LY ' + JSON.stringify(d));
     if (d.filter(function (x) { return x.indexOf(MON[0].name + ':2') === 0; }).length !== 1 || d.filter(function (x) { return x === MON[0].name + ':1:dặn'; }).length !== 1) throw new Error('tách ly sai dòng');
+  }),
+  man('1283-10-qua-vi', async function (t) {
+    if (!(await RONG(t))) return;
+    await them(t, goc(0), 'da'); await them(t, goc(0), 'da');
+    /* Gắn khách theo số điện thoại (số bịa), máy chủ giả báo khách có quà: quà ra dòng riêng, chọn lại món không cộng vào dòng quà. */
+    await t.click('#posxKhach'); await t.fill('#posSdt', '0900000001'); await t.$eval('#posSdt', function (o) { o.dispatchEvent(new Event('change', { bubbles: true })); }); await t.waitForTimeout(1500);
+    await t.waitForTimeout(900);
+    await t.waitForTimeout(400); await them(t, goc(0), 'da');
+    var d = await t.$$eval('.posx .posmon', function (ds) { return ds.map(function (x) { return x.getAttribute('data-mon') + ':' + x.querySelector('.pm-dem b').textContent + (x.textContent.indexOf('Quà trong ví') >= 0 ? ':quà' : ''); }); });
+    console.log('QUÀ VÍ ' + JSON.stringify(d));
+    if (d.join() !== MON[0].name + ':3,' + MON[0].name + ':1:quà') throw new Error('quà trong ví sai dòng');
   }),
   man('1283-8-dang-go', async function (t) {
     if (!(await RONG(t))) return;

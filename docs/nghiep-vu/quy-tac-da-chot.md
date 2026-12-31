@@ -898,6 +898,7 @@
 - Chọn lại một món chỉ cộng vào dòng chưa dặn gì; dòng đã có đá, đường, ghi chú thì ly mới là dòng riêng.
 - Ly tách giữ đúng giá đã lưu trên máy chủ, tổng bill không đổi, ly đã ra phiếu làm món không in lại.
 - Tách ly không đổi tiền giảm: mức giảm riêng của một món tính trên tổng các dòng cùng món, áp một lần (`khuyen_mai._tinh_mot`).
+- Quà trong ví là dòng riêng có dấu `qua` ở giỏ quầy; bỏ mã chỉ rút phần quà còn trên dòng đó, không đụng món khách mua cùng mã.
 - Món trong combo chưa tách được. Ca chốt `thu_phieu_mon_1272` (khung và bench), `hanh_vi/tach_ly.js`.
 
 ## Bỏ màn Xuất bán sỉ (anh Việt 31/12/2026, v1290)
