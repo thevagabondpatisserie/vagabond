@@ -16,6 +16,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Việc Bếp / Kho: Đếm như mọi ngày. Vài ngày đầu gặp nhiều nguyên liệu chính, cân thật rồi nhập đúng gram. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 
+## v1273
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+- Phiếu phạt: nhân viên xem và gửi ý kiến
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+
 ## v1269
 - Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
 
