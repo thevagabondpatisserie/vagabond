@@ -165,6 +165,9 @@ def _():
 		dung("không có dòng wifi", "wifi" not in to.split("<body>")[1].lower())
 	c = _chu(_in(_bill(), {"mau_in": {"hoa_don": {"wifi_ten": "Mở"}}}))
 	dung("wifi mở không in dòng mật khẩu", "Wifi Mở" in c and "Mật khẩu wifi" not in c)
+	to = _in(_bill(), {"mau_in": {"hoa_don": {"wifi_ten": "Mẫu  A", "wifi_mk": "Demo  2026"}}})
+	for x in ("Mẫu  A", "Demo  2026"):
+		dung("giữ hai dấu cách: " + x, re.search(r'white-space:pre-wrap[^>]*>%s<' % x, to))
 	het = mau_in_quay.chuan_het({"diem": {"d1": {"hoa_don": {"wifi_ten": " Mẫu ", "wifi_mk": "mk1"}}}})
 	doc = lambda ma: mau_in_quay.wifi_cua(mau_in_quay.mau_cho(het, ma))
 	la("đúng điểm", doc("D1"), {"ten": "Mẫu", "mk": "mk1"})
