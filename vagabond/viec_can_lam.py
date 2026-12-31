@@ -72,6 +72,8 @@ VAI_MKT = {VAI_MARKETING}
 # Thứ tự ở đây CHÍNH LÀ thứ tự chip trên màn: việc gấp và việc tiền đứng
 # trước, việc giấy tờ đứng sau.
 LOAI_PHIEU = (
+	# v1311: người lập, duyệt giấy tờ chưa có chữ ký (chu_ky_nguoi.viec, tự lọc theo người).
+	("chu_ky", "Chữ ký của bạn", "✍️"),
 	("lich_tuan", "Lịch làm việc", "📅"),
 	("chuyen_kho", "Chuyển kho", "📦"),
 	("san_xuat", "Yêu cầu sản xuất", "🎂"),
@@ -170,12 +172,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_THEO_NGUOI = ("chu_ky", "lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
+VIEC_KHONG_CAN_BAN_HANG = ("chu_ky", "lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -870,6 +872,12 @@ def _viec_don_event(nguoi, vai):
 	return don_event.viec(nguoi, set(vai))
 
 
+def _viec_chu_ky(nguoi):
+	"""v1311: người lập, duyệt giấy tờ chưa có chữ ký trên app (chu_ky_nguoi.viec)."""
+	from vagabond import chu_ky_nguoi
+	return chu_ky_nguoi.viec(nguoi)
+
+
 def _viec_bao_tri(vai):
 	"""v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh (bao_tri.viec)."""
 	from vagabond import bao_tri
@@ -1005,13 +1013,14 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai) or _viec_chu_ky(nguoi)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
 	bp = _bo_phan(nguoi)
 
 	nguon = [
+		("chu_ky", lambda: _viec_chu_ky(nguoi)),
 		("lich_tuan", lambda: _viec_lich_tuan()),
 		("chuyen_kho", lambda: _viec_chuyen_kho(vai, kho)),
 		("san_xuat", lambda: _viec_san_xuat(vai, bp)),

@@ -32,6 +32,8 @@ jinja = {
 		# v1183: Nhãn hiệu, Xuất xứ, Quy cách dưới từng món; số trên bản in có dấu chấm hàng nghìn.
 		"vagabond.dac_diem_hang.vgb_dac_diem_in",
 		"vagabond.in_don_mua.vgb_so_in",
+		# v1311: chữ ký của đúng người đã bấm trên app.
+		"vagabond.chu_ky_nguoi.vgb_chu_ky",
 	]
 }
 
@@ -1745,3 +1747,6 @@ scheduler_events.setdefault("cron", {}).setdefault("5 7 * * *", []).append("vaga
 
 # v1159: đơn sắp tới giờ mà chưa phân công thì báo Sales trong ca. Chỉ báo điện thoại, mỗi đơn một lần.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.nhac_phan_cong.quet")
+
+# v1311: chữ ký gắn tay trên Desk từng để tệp công khai, đưa về riêng tư. Sau truong_tu_them (ô chữ ký).
+after_migrate.append("vagabond.chu_ky_nguoi.dua_ve_rieng_tu")

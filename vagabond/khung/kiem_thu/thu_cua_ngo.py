@@ -162,6 +162,7 @@ CUA_NGO = {
 	"chuyen_ho_so.py": ["chay_thu", "chuyen_that", "moi_tai_khoan", "chay_thu_tv", "nhap_tv", "chay_thu_duyet", "duyet_ipos",
 		"loai_phep", "chay_thu_phep", "nhap_phep"],
 	"anh_dai_dien.py": ["doi_anh", "anh_toi"],
+	"chu_ky_nguoi.py": ["cua_toi", "tach_anh", "luu"],
 	"moi_nhan_vien.py": ["danh_sach", "moi", "gui_lai", "chep_zalo", "huy"],
 	# v891 nhân viên đăng nhập bằng số điện thoại + mã Zalo (allow_guest, rate_limit, chặn tài
 	# khoản quản trị và tài khoản tắt; mã đối bằng dang_nhap.kiem_ma).

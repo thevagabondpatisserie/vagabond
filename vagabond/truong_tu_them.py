@@ -592,6 +592,10 @@ def dung():
 	from vagabond import ke_hoach_mua
 
 	_dung_nhom(ke_hoach_mua.TRUONG_MOI, "ke_hoach_mua")
+	# v1311: ô chữ ký của tài khoản từng tạo tay trên Desk (07/2026), nay mã nguồn khai.
+	from vagabond import chu_ky_nguoi
+
+	_dung_nhom(chu_ky_nguoi.TRUONG_MOI, "chu_ky_nguoi")
 	# Duong duyet phieu chi: tach buoc duyet ra khoi buoc ghi so.
 	try:
 		duyet_chi.dung_workflow()
