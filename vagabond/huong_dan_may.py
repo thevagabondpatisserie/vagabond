@@ -5,7 +5,8 @@ Anh Việt: "Khi mà Kiên nhận trên app thì sẽ đọc hướng dẫn sử
 "không có tính thiết kế gì cả và cũng không khoa học... vẽ luôn được cả hình ảnh minh họa thì càng tốt. Máy tự vẽ
 hoặc là có hình chụp thật". Thiết kế và nguồn đối chiếu: docs/nghiep-vu/huong-dan-may-sop-31-12-2026.md.
 
-Một máy có nhiều BÀI, mỗi bài là một việc: {k, ten, khi, can[], buoc[], dat[], loi[{gap, lam}]}.
+Một máy có nhiều BÀI, mỗi bài là một việc: {k, ten, khi, can[], buoc[], dat[], loi[{gap, lam}], nhap}. `nhap` = 1: máy soạn theo máy cùng loại,
+chưa ai đối chiếu với máy thật; màn ghi rõ cho người đọc, Kho tích Đã đối chiếu ở màn Sửa hướng dẫn thì hết.
 Một bước: {ten, mo_ta, can_than, hinh, anh, anh_ban, dau[{x, y, chu}]}. `hinh` là tên hình nét vẽ sẵn (HDM_HINH trong
 45-xuat-kho-them.js), `anh` là ảnh Kho chụp, có ảnh thì ảnh thắng. `anh_ban` là ảnh lúc bẩn để so. `dau` là dấu số trên hình, x y theo phần trăm.
 
@@ -16,7 +17,7 @@ máy (tủ đông, tủ mát; lò nướng, máy trộn, máy cán ở huong_dan
 import hashlib
 import json
 
-from vagabond.huong_dan_may_bep import BAI_BEP, HINH_BEP, KHAN, NUOC_AM, PHA, TRUNG_TINH, loai_theo_ten
+from vagabond.huong_dan_may_bep import BAI_BEP, HINH_BEP, KHAN, KHET, NUOC_AM, PHA, TRUNG_TINH, loai_theo_ten
 
 TOI_DA = {"bai": 12, "buoc": 15, "dau": 4, "can": 10, "dat": 8, "loi": 10}
 HINH = ("dat_ban", "bat_can", "tru_bi", "lay_mau", "dem", "doi_mon", "rut_dien", "lau_mat", "lau_phim", "khe", "can_thu", "don_can", "bao_hong",
@@ -38,7 +39,7 @@ BAI = (
 			{"ten": "Đổ hết hàng vào khay, đọc số", "mo_ta": "Số trên màn hình là số món. So với phiếu giao rồi nhập vào phiếu nhập trên app.", "hinh": "dem", "can_than": "Không đặt quá sức cân ghi trên tem máy, tính cả khay."},
 			{"ten": "Sang món khác thì lấy mẫu lại", "mo_ta": "Tắt cân bật lại cũng phải lấy mẫu lại. Gõ nhầm số thì bấm CE.", "hinh": "doi_mon"}],
 			"dat": ["Nhấc hàng và khay ra, đặt lại khay trống thì màn hình về 0.", "Đếm tay thử 10 món, cân cũng ra 10."],
-			"loi": [{"gap": "Số nhảy liên tục", "lam": "Tắt quạt gần đó, dời cân ra chỗ không rung."}, {"gap": "Đếm lệch vài món", "lam": "Lấy mẫu lại, lần này dùng nhiều món mẫu hơn, ví dụ 20."}]},
+			"loi": [{"gap": "Số nhảy liên tục", "lam": "Tắt quạt gần đó, dời cân ra chỗ không rung."}, {"gap": "Đếm lệch vài món", "lam": "Lấy mẫu lại, lần này dùng nhiều món mẫu hơn, ví dụ 20."}, KHET]},
 		{"k": "dau_ca", "ten": "Kiểm cân đầu ca", "khi": "Đầu ca, trước món đầu tiên", "can": ["một vật đã biết chắc khối lượng"], "buoc": [
 			{"ten": "Xem cân đứng phẳng, chắc", "mo_ta": "Bàn không lung lay, không có quạt thổi thẳng vào.", "hinh": "dat_ban"},
 			{"ten": "Bật cân, bấm ZERO", "mo_ta": "Để trống mặt cân.", "hinh": "bat_can"},
@@ -74,7 +75,7 @@ def _bai_tu(dong):
 			"dat": ["Màn hình tủ về đúng %s." % muc, "Cửa hít kín, không thấy hơi lạnh thoát ra."],
 			"loi": [{"gap": "Tủ ấm hơn mức trên", "lam": "Xem cửa có hở, hàng có che quạt không. Sau 30 phút chưa xuống thì chuyển hàng, bấm Báo hỏng."},
 				{"gap": "Màn hình hiện dEF", "lam": "Tủ Hoshizaki đang tự xả đá, không phải lỗi."},
-				{"gap": "Màn hình hiện chữ khác, ví dụ E1", "lam": "Chụp màn hình, bấm Báo hỏng."}]},
+				{"gap": "Màn hình hiện chữ khác, ví dụ E1", "lam": "Chụp màn hình, bấm Báo hỏng."}, KHET]},
 		{"k": "moi_tuan", "ten": "Lau gioăng và thân tủ", "khi": "Mỗi tuần một lần", "can": [KHAN, NUOC_AM, TRUNG_TINH], "buoc": [
 			{"ten": "Lau gioăng cửa", "mo_ta": "Lau cả vòng gioăng và mặt tủ chỗ gioăng áp vào. Vén nếp gioăng, lau khô bên trong.", "hinh": "gioang", "can_than": "Không kéo mạnh, gioăng dễ rách. Vụn đồ ăn để lại làm gioăng mau lão hoá."},
 			{"ten": "Lau thân tủ, tay nắm", "mo_ta": PHA + ". Vắt khăn khô rồi lau, sau đó lau lại bằng khăn nước sạch.", "hinh": "tu_ngoai", "can_than": "Không dùng cồn, chất tẩy mạnh, cọ sắt."}],
@@ -152,7 +153,7 @@ def chuan_bai(ds):
 		if not k or k in thay:
 			k = next(m for m in ("bai_%d" % n for n in range(1, len(co) + len(thay) + 2)) if m not in co and m not in thay)
 		thay.add(k)
-		ra.append({"k": k, "ten": ten, "khi": _gon(x.get("khi"), 80), "can": [c for c in (_gon(c, 60) for c in _ds(x.get("can"))) if c][:TOI_DA["can"]],
+		ra.append({"k": k, "nhap": 1 if x.get("nhap") else 0, "ten": ten, "khi": _gon(x.get("khi"), 80), "can": [c for c in (_gon(c, 60) for c in _ds(x.get("can"))) if c][:TOI_DA["can"]],
 			"buoc": buoc[:TOI_DA["buoc"]], "dat": [c for c in (_gon(c, 160) for c in _ds(x.get("dat"))) if c][:TOI_DA["dat"]],
 			"loi": [{"gap": _gon(d.get("gap"), 100), "lam": _gon(d.get("lam"), 200)} for d in _ds(x.get("loi"))
 				if isinstance(d, dict) and _gon(d.get("gap")) and _gon(d.get("lam"))][:TOI_DA["loi"]]})
@@ -167,7 +168,7 @@ def bai_san(may, buoc_vs=(), loai_rieng=()):
 		san = BAI_LOAI.get(loai_theo_ten("%s %s" % (may.get("loai") or "", may.get("ten_may") or "")))
 	if san is None:
 		san = [{"k": VE_SINH, "ten": "Vệ sinh máy", "khi": "Theo lịch vệ sinh", "buoc": [{"ten": str(b).rstrip(".")} for b in buoc_vs]}]
-	return chuan_bai(san)
+	return chuan_bai([dict(x, nhap=1) for x in san])
 
 
 def buoc_ve_sinh_cua(ds):

@@ -1281,9 +1281,10 @@ Mỗi máy có vài bài theo việc, mỗi bước một hình.
 
 **Lưu ý**
 - Máy cùng hãng, model và loại dùng chung bài: sửa một máy là đổi hết.
-- Cân đếm Vibra ALC có sẵn ba bài. Hình do máy vẽ: máy thật khác thì sửa theo sách kèm máy.
-- Tủ đông, tủ mát có sẵn bốn bài: mỗi ngày, mỗi tuần, rửa lưới lọc hai lần một tháng, vệ sinh lớn mỗi tháng.
-- Lò đối lưu, lò sàn, máy trộn bột, máy cán bột có sẵn ba bài: cách dùng, lau cuối ca, vệ sinh lớn mỗi tháng. Máy khác có bài vệ sinh theo loại; thêm thì bấm [[Thêm bài mới]].
+- Bài ghi Chưa đối chiếu với máy thật: Kho so với sách kèm máy, sửa, rồi tích [[Đã đối chiếu bài này]].
+- Mùi khét, khói: dừng hẳn, bấm [[Báo hỏng]].
+- Cân đếm Vibra ALC có sẵn ba bài.
+- Tủ đông, tủ mát có sẵn bốn bài. Lò, máy trộn, máy cán có sẵn ba bài. Máy khác có bài vệ sinh theo loại; thêm thì bấm [[Thêm bài mới]].
 - Chất tẩy là Nước tẩy rửa trung tính (CCDC00257). Không dùng javel.
 - Bài Lau cân cuối ca, Vệ sinh lớn, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
 - Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.

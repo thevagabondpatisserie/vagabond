@@ -67,7 +67,12 @@ Mỗi loại ba bài: cách dùng, làm cuối ca, vệ sinh lớn mỗi tháng.
 | Máy trộn: rút điện, không xịt nước, không javel, không cọ sắt; dừng rồi mới đổi số | [Globe SP20](https://cdn.shopify.com/s/files/1/0091/3152/4151/files/Globe_SP20_Product_Manual.pdf) |
 | Máy cán: chất tẩy pH 6 tới 8; chải khô mỗi ngày; băng vải giặt mỗi tháng dưới 40 độ; dao gạt bén; không thổi hơi, không xịt nước | [Rondo Econom](https://www.webstaurantstore.com/documents/pdf/econom_4000_stm_sso_be505402_ba_en.pdf) |
 
-Tiệm tự ghi thêm, không có trong các sách trên: mốc 40 độ mới lau lò, đắp khăn 10 phút, chạy không 10 phút, đá lò nứt khi gặp nước, đem bột vào tủ mát khi bơ chảy.
+Tiệm tự ghi thêm, không có trong các sách trên: mốc 40 độ mới lau lò, đá lò nứt khi gặp nước, đem bột vào tủ mát khi bơ chảy.
+
+## An toàn và bài chưa đối chiếu
+- Mùi khét, khói, tia lửa đứng riêng, không gộp với lỗi quá tải: dừng ngay, ngắt điện nếu tới được an toàn, báo hỏng, không chạy lại khi thợ chưa kiểm.
+- Thời gian đắp chất tẩy theo nhãn can; nhiệt độ, thời gian chạy không và cách thử chụp che theo sách kèm máy. Không ghi cứng con số chưa có nguồn.
+- Bài máy soạn mang dấu Chưa đối chiếu với máy thật, hiện ở danh sách bài và trong từng bài, mở bằng tem QR hay lúc Nhận tài sản đều thấy. Kho tích Đã đối chiếu ở màn Sửa hướng dẫn thì dấu mất.
 
 ## Chất tẩy rửa
 Anh Việt 19:29: "Ghi nước tẩy rửa trung tính nhé. em tra toàn bộ mã hàng chất tẩy rửa mà mình mua vào ấy để sử dụng tên sản phẩm, mã sản phẩm cho đúng trong tài liệu."

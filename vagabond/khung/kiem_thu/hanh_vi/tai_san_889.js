@@ -197,7 +197,7 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   /* v1319: hướng dẫn máy trên màn Nhận tài sản, chi tiết máy, màn Sửa hướng dẫn. */
   {
     const HD = [
-      { k: 'dem', ten: 'Đếm <b>', khi: 'Khi giả', can: ['khay'], buoc: [
+      { k: 'dem', nhap: 1, ten: 'Đếm <b>', khi: 'Khi giả', can: ['khay'], buoc: [
         { ten: 'Bật máy', mo_ta: 'Chờ số.', can_than: 'Coi chừng', hinh: 'bat_can', dau: [{ x: 20, y: 30, chu: 'Màn hình' }] },
         { ten: 'Lau khe', hinh: 'khe', anh: '/files/that.jpg', anh_ban: '/files/ban.jpg', dau: [{ x: 60, y: 70, chu: 'Góc này' }] }],
         dat: ['Về 0'], loi: [{ gap: 'Số nhảy', lam: 'Tắt quạt' }] },
@@ -209,12 +209,12 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     const n = appMoi(khoMoi(), false), r = { ma: 'X', may: 'TB-00004', ten_may: 'Cân giả', mon_kem: ['Sạc'], huong_dan: HD };
     const nhan = () => n.chay('TS.nhan = ' + JSON.stringify({ r: r, cam_ket: ['Điều giả'], dong_y: 0 }) + '; go(scrTsNhan);');
     n.chay(go); nhan();
-    let t = cuoi(n); const o = { buoc: cacBuoc(t), thoat: [t.indexOf('Đếm &lt;b&gt;') >= 0, t.indexOf('Đếm <b>') >= 0], tich: /đã kiểm đủ món và đồng ý/i.test(t) };
+    let t = cuoi(n); const CD = 'Chưa đối chiếu với máy thật'; const o = { chua: [t.indexOf(CD) >= 0], buoc: cacBuoc(t), thoat: [t.indexOf('Đếm &lt;b&gt;') >= 0, t.indexOf('Đếm <b>') >= 0], tich: /đã kiểm đủ món và đồng ý/i.test(t) };
     const tk = n.chay('document.querySelector("#tsDy")'); tk.checked = true; tk.onchange();
     /* mở bài: mặc định từng bước, vuốt ngang: mọi bước nằm sẵn trên một dải, bấm hay vuốt chỉ đổi chữ, không vẽ lại màn */
     const chu = id => { const x = n.chay('document.getElementById("' + id + '")'); return x.textContent; };
     const soVe = () => n.chay('window.VE.length');
-    bamDl(n, 'hdbai', '0'); t = cuoi(n); const v0 = soVe();
+    bamDl(n, 'hdbai', '0'); t = cuoi(n); o.chua.push(t.indexOf(CD) >= 0); const v0 = soVe();
     o.ngang = [/id="hdRay"[^>]*scroll-snap-type:x mandatory/.test(t), chu('hdDem'), chu('hdTiep')];
     bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'));
     bam(n, 'hdLui'); o.ngang.push(chu('hdDem')); bam(n, 'hdTiep');
@@ -227,12 +227,12 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     n.chay('window.__ray = function (r, g) { Array.from(r.children).forEach(function (c, i) { Object.defineProperty(c, "offsetLeft", { configurable: true, value: 24 + i * g.rong }); }); Object.defineProperty(r, "clientWidth", { configurable: true, value: 390 }); Object.defineProperty(r, "scrollWidth", { configurable: true, value: 1100 }); r.scrollLeft = g.trai; r.onscroll(); }')(ray, gia);
     if (hen) hen(); n.g.setTimeout = () => 0; o.ngang.push(chu('hdDem'));
     /* cả bài cuộn dọc, đủ mọi bước, Đạt khi, Nếu gặp */
-    bam(n, 'hdCa'); t = cuoi(n);
+    bam(n, 'hdCa'); t = cuoi(n); o.chua.push(t.indexOf(CD) >= 0);
     o.ca_bai = ['Bật máy', 'Lau khe', 'Đạt khi', 'Về 0', 'Nếu gặp', 'Tắt quạt', 'Khi giả', 'khay', 'Coi chừng', 'Xem từng bước'].filter(x => t.indexOf(x) < 0);
     o.anh = [/<svg/.test(t), t.indexOf('src="/files/that.jpg"') >= 0, /Lúc bẩn/.test(t), t.indexOf('left:60%;top:70%') >= 0, /data-hdmchup/.test(t)];
     bam(n, 'hdLui'); t = cuoi(n); o.ve = [/Xem cách dùng, vệ sinh · 1\/2/.test(t), n.chay('TS.nhan.dong_y')];
     /* lựa chọn cả bài được nhớ cho bài sau */
-    bamDl(n, 'hdbai', '1'); o.nho = /Xem từng bước/.test(cuoi(n));
+    bamDl(n, 'hdbai', '1'); o.nho = /Xem từng bước/.test(cuoi(n)); o.chua.push(cuoi(n).indexOf(CD) >= 0);
     delete r.huong_dan; nhan(); t = cuoi(n); o.khong = [cacBuoc(t), /Xem cách dùng/i.test(t)];
     /* chi tiết máy, chụp ảnh thật ngay lúc xem, sửa bài */
     const m = appMoi(khoMoi(), true);
@@ -250,13 +250,14 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     ve(d); bam(m, 'tbiSuaHd'); await nghi();
     let sh = m.chay('window.SH[window.SH.length - 1]'); o.chon = sh.items.map(x => x.value); sh.onPick(sh.items[0]);
     const dat = (id, v) => { m.chay('document.getElementById("' + id + '")').value = v; };
+    o.chua.push(/id="tbiHdDoi"[^>]* checked/.test(cuoi(m)));
     dat('tbiHdTen', 'Đếm hàng'); dat('tbiHdDat', 'Một\n\n Hai '); dat('tbiHdLoi', 'Kêu bíp: tháo bớt: nhẹ tay'); dat('tbiHdD1_0', 'Góc mới');
     bamDl(m, 'hdsua', 'xuong:0');
     m.chay('Array.from(document.querySelectorAll("[data-hddau]"))[0]').getBoundingClientRect = function () { return { left: 0, top: 0, width: 200, height: 100 }; };
-    bamDl(m, 'hddau', '0'); dat('tbiHdD0_1', 'Chỗ hai'); bamDl(m, 'hdsua', 'them'); dat('tbiHdB2', 'Cất máy');
+    bamDl(m, 'hddau', '0'); dat('tbiHdD0_1', 'Chỗ hai'); bamDl(m, 'hdsua', 'them'); dat('tbiHdB2', 'Cất máy'); m.chay('document.getElementById("tbiHdDoi")').checked = true; /* DOM giả không đọc thuộc tính checked */
     bam(m, 'tbiHdOk'); await nghi(); await nghi();
     g1 = gui(); const b0 = g1 && g1.bai[0];
-    o.sua = b0 && [g1.ban, b0.ten, b0.buoc.map(x => x.ten), b0.buoc[0].dau, b0.dat, b0.loi, g1.bai.length];
+    o.chua.push(b0 && b0.nhap); o.sua = b0 && [g1.ban, b0.ten, b0.buoc.map(x => x.ten), b0.buoc[0].dau, b0.dat, b0.loi, g1.bai.length];
     ve(d); bam(m, 'tbiSuaHd'); sh = m.chay('window.SH[window.SH.length - 1]'); sh.onPick(sh.items[1]); bamDl(m, 'hdsua', 'bobai'); await nghi(); await nghi(); await nghi();
     g1 = gui(); o.bo_bai = g1 && g1.bai.map(x => x.k);
     m.chay('TBI.hd = null; tbiHdKhoiPhuc = { may: "TB-00004", ten: "Cân", model: "", ban: "B1", i: 0, bai: [{ ten: "nháp giữ", buoc: [{ ten: "a" }] }] }; scrTbiHd("TB-00004")');
@@ -266,7 +267,7 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     w.g.__chiTietLoi = 'Không có quyền'; w.g.__cuaToi = { xem_may: 0, cho_nhan: [], da_tra: [], dang_giu: [{ ma: 'BG-GIA-1', may: 'TB-00004', ten_may: 'Cân giả', nhan_luc: '2026-12-31 18:00', huong_dan: HD }] };
     w.chay('tbiMo("TB-00004")'); await nghi(); await nghi(); await nghi();
     sh = w.chay('window.SH[window.SH.length - 1]'); o.web = sh && sh.items.map(x => x.value);
-    if (sh) { sh.onPick(sh.items[1]); o.web.push(cuoi(w).indexOf('Bật máy') >= 0); }
+    if (sh) { sh.onPick(sh.items[1]); o.chua.push(cuoi(w).indexOf(CD) >= 0); o.web.push(cuoi(w).indexOf('Bật máy') >= 0); }
     o.hinh = n.chay('Object.keys(HDM_HINH)');
     kq.huong_dan = o;
   }

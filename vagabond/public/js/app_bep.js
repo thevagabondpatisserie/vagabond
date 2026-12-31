@@ -74183,8 +74183,12 @@ function hdmHinh(b, nho) {
   }).join('') + '</div>';
 }
 /* Danh sách bài của một máy: mỗi việc một thẻ có hình. THUẦN. xem: { mã bài: 1 }. */
+/* Bài máy soạn, chưa đối chiếu máy thật: nói rõ ở cả danh sách lẫn trong bài. THUẦN. */
+function hdmNhap(co) {
+  return co ? '<div style="padding:10px 12px;margin:8px 0;border-radius:14px;background:#FFF1DC;color:#7A3306;font-size:14px;line-height:1.45"><b>Chưa đối chiếu với máy thật.</b> Khác sách kèm máy hoặc nhãn chất tẩy thì làm theo sách, nhãn.</div>' : '';
+}
 function hdmDanhSach(hd, xem) {
-  return (hd || []).map(function (x, i) {
+  return hdmNhap((hd || []).some(function (x) { return x.nhap; })) + (hd || []).map(function (x, i) {
     var da = xem && xem[x.k], b0 = (x.buoc || []).filter(function (b) { return b.anh || b.hinh; })[0] || (x.buoc || [])[0];
     return '<div role="button" tabindex="0" data-phim="1" data-hdbai="' + i + '" style="display:flex;gap:12px;align-items:center;min-height:76px;padding:9px 0;cursor:pointer' + (i ? ';border-top:1px solid rgba(18,22,25,.10)' : '') + '">' +
       '<div style="flex:none;width:88px;border-radius:12px;overflow:hidden">' + hdmHinh(b0, 1) + '</div>' +
@@ -74241,7 +74245,7 @@ function scrHdmXem() {
   var s = HDMX; if (!s) return back();
   var x = s.hd[s.i], ds = x.buoc || [], n = ds.length, b = '';
   var dong = function (nhan, v) { return v ? '<div style="font-size:14px;line-height:1.5;color:#4B5359;padding-top:6px"><b style="color:#121619">' + nhan + ':</b> ' + h(v) + '</div>' : ''; };
-  var can = dong('Khi nào', x.khi) + dong('Cần có', (x.can || []).join(', '));
+  var can = hdmNhap(x.nhap) + dong('Khi nào', x.khi) + dong('Cần có', (x.can || []).join(', '));
   var doi = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 16px 8px;min-height:44px"><div id="hdDem" style="font-size:14px;font-weight:700;color:#4B5359">' + n +
     ' bước</div><button type="button" id="hdCa" style="min-height:44px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#0A7186;padding:0 4px">' + (s.ca ? 'Xem từng bước' : 'Xem cả bài') + '</button></div>';
   if (s.ca) {
@@ -74327,6 +74331,7 @@ function tbiDocHd() {
   var f = TBI.hd; if (!f || !document.getElementById('tbiHdTen')) return;
   var x = f.bai[f.i], v = function (id) { var o = document.getElementById(id); return o ? o.value : ''; };
   x.ten = v('tbiHdTen'); x.khi = v('tbiHdKhi'); x.can = v('tbiHdCan').split(',').map(function (c) { return c.trim(); }).filter(Boolean);
+  var doi = document.getElementById('tbiHdDoi'); if (doi) x.nhap = doi.checked ? 0 : 1;
   x.dat = tbiHdTach(v('tbiHdDat'));
   x.loi = tbiHdTach(v('tbiHdLoi')).map(function (c) { var k = c.indexOf(':'); return k < 0 ? { gap: c, lam: '' } : { gap: c.slice(0, k).trim(), lam: c.slice(k + 1).trim() }; });
   x.buoc.forEach(function (b, i) {
@@ -74348,7 +74353,8 @@ function scrTbiHd(may) {
   var b = '<div class="card" style="padding:12px 14px">' + (f.model ? '<div style="font-size:13.5px;color:#4B5359;line-height:1.5">Áp cho mọi máy ' + h(f.model) + '.</div>' : '') +
     tbiNhan('Tên bài', 'một việc, bắt đầu bằng động từ') + o('tbiHdTen', x.ten, 'Ví dụ: Lau cân cuối ca', 60) +
     tbiNhan('Khi nào làm') + o('tbiHdKhi', x.khi, 'Ví dụ: Cuối ca, hoặc khi dính bột', 80) +
-    tbiNhan('Cần có', 'ngăn bằng dấu phẩy') + o('tbiHdCan', (x.can || []).join(', '), 'Ví dụ: khăn mềm, cọ nhỏ', 400) + '</div>';
+    tbiNhan('Cần có', 'ngăn bằng dấu phẩy') + o('tbiHdCan', (x.can || []).join(', '), 'Ví dụ: khăn mềm, cọ nhỏ', 400) +
+    (x.nhap == null ? '' : '<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-size:15px;line-height:1.4"><input type="checkbox" id="tbiHdDoi" style="width:24px;height:24px;flex:none"' + (x.nhap ? '' : ' checked') + '> Đã đối chiếu bài này với máy thật, sách kèm máy</label>') + '</div>';
   b += x.buoc.map(function (d, i) {
     return '<div class="sec">Bước ' + (i + 1) + '</div><div class="card" style="padding:12px 14px">' +
       '<div data-hddau="' + i + '" style="border-radius:14px;overflow:hidden' + (d.anh ? ';cursor:crosshair' : '') + '">' + hdmHinh(d) + '</div>' +

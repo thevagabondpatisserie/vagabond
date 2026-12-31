@@ -12,7 +12,7 @@ KHAN = "Khăn lau đa năng (CCDC00065)"
 GANG = "Găng tay cao su (CCDC00055, CCDC00056)"
 GANG_NONG = "Găng tay chịu nhiệt (CCDC00078)"
 NUOC_AM = "Nước ấm dưới 40 độ"
-PHA = "Pha 20 ml nước tẩy rửa trung tính với 1 lít nước ấm"
+PHA = "Pha nước tẩy rửa trung tính theo nhãn can, vết nhẹ khoảng 20 ml với 1 lít nước ấm"
 CAM = "Không dùng javel (CCDC00063), nước tẩy bồn cầu (CCDC00057), bột chà, cọ sắt."
 
 HINH_BEP = ("lo_nguoi", "lo_dang", "lo_khay", "lo_mo", "lo_long", "lo_kinh", "lo_gioang", "lo_quat", "ls_nguoi", "ls_dang", "ls_mo", "ls_quet", "ls_lau",
@@ -20,7 +20,9 @@ HINH_BEP = ("lo_nguoi", "lo_dang", "lo_khay", "lo_mo", "lo_long", "lo_kinh", "lo
 	"cb_truc", "cb_than", "cb_thu")
 
 _HOI = "Hơi nóng phả ra trước. Đứng sang bên, mang găng chịu nhiệt."
-_CHAY = {"gap": "Cháy, khét, có khói lạ", "lam": "Không mở cửa lò. Tắt lò, ngắt aptomat, gọi quản lý ca."}
+# Mùi khét, khói: ngừng hẳn, không thử lại. Để riêng, không gộp với lỗi quá tải (góp ý an toàn trên PR 1380).
+KHET = {"gap": "Mùi khét, có khói, tia lửa", "lam": "Dừng máy ngay. Tới được an toàn thì ngắt điện. Gọi quản lý ca, bấm Báo hỏng. Không chạy lại khi thợ chưa kiểm xong."}
+_CHAY = {"gap": "Cháy, khét, có khói lạ", "lam": "Không mở cửa lò. Tắt lò, tới được an toàn thì ngắt aptomat. Gọi quản lý ca, bấm Báo hỏng. Không nướng lại khi thợ chưa kiểm xong."}
 
 
 def _lo_doi_luu():
@@ -43,11 +45,11 @@ def _lo_doi_luu():
 		{"k": "ve_sinh", "ten": "Vệ sinh lớn", "khi": "Mỗi tháng một lần, theo lịch app nhắc", "can": [TRUNG_TINH, NUOC_AM, KHAN, GANG, "Miếng rửa chén (CCDC00241)"], "buoc": [
 			tat,
 			{"ten": "Tháo khay, giá, rửa sạch", "mo_ta": "Rửa ở bồn bằng nước ấm pha nước tẩy rửa trung tính, xả hết bọt, lau khô.", "hinh": "ke_rua"},
-			{"ten": "Làm mềm vết cháy", "mo_ta": "Pha 100 ml nước tẩy rửa trung tính với 1 lít nước ấm. Đắp khăn ẩm lên vết cháy 10 phút, lau ra, rồi lau lại bằng nước sạch.", "hinh": "lo_long", "can_than": CAM},
+			{"ten": "Làm mềm vết cháy", "mo_ta": "Pha theo mức vết bám nặng trên nhãn can. Đắp khăn đã pha lên vết cháy, để đúng thời gian nhãn ghi, lau ra, rồi lau lại bằng nước sạch.", "hinh": "lo_long", "can_than": CAM},
 			{"ten": "Xem quạt trong lò", "mo_ta": "Nhìn cánh quạt có mỡ bám không. Lau tấm che bằng khăn vắt khô.", "hinh": "lo_quat", "can_than": "Không xịt nước vào quạt. Không tự tháo tấm che."},
 			{"ten": "Lau gioăng cửa", "mo_ta": "Lau cả vòng gioăng, xem có rách, xẹp không.", "hinh": "lo_gioang", "can_than": "Không kéo mạnh, không chà."},
 			kinh,
-			{"ten": "Lắp lại, chạy không 10 phút", "mo_ta": "Lò hết mùi mới nướng bánh. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "lo_dang"}],
+			{"ten": "Lắp lại, chạy không cho khô", "mo_ta": "Nhiệt độ, thời gian theo sách kèm máy. Lò khô, hết mùi mới nướng bánh. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "lo_dang"}],
 			"dat": ["Lòng lò sạch, khô, không còn mùi.", "Cửa đóng kín đều cả vòng gioăng."],
 			"loi": [{"gap": "Mỡ bám dày trên cánh quạt", "lam": "Bấm Báo hỏng để gọi thợ tháo ra làm sạch."},
 				{"gap": "Gioăng rách, xẹp", "lam": "Chụp hình chỗ rách, bấm Báo hỏng để thay."},
@@ -76,7 +78,7 @@ def _lo_san():
 			{"ten": "Cạo nhẹ vết cháy trên sàn", "mo_ta": "Cạo nằm ngang mặt đá, rồi quét, hút hết bụi ở góc.", "hinh": "ls_quet", "can_than": "Không dùng chất tẩy trên sàn đá: đá hút vào rồi ám lên bánh."},
 			{"ten": "Lau sàn và lòng lò", "mo_ta": "Khăn nước sạch, vắt thật khô, quấn vào đầu chổi để lau sâu bên trong.", "hinh": "ls_lau"},
 			kinh,
-			{"ten": "Chạy không 10 phút cho khô", "mo_ta": "Lò hết mùi mới nướng bánh. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "ls_dang"}],
+			{"ten": "Chạy không cho khô", "mo_ta": "Nhiệt độ, thời gian theo sách kèm máy. Lò khô, hết mùi mới nướng bánh. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "ls_dang"}],
 			"dat": ["Sàn lò khô, phẳng, không còn mảng đen dày.", "Cửa từng tầng đóng kín."],
 			"loi": [{"gap": "Sàn đá nứt, vỡ", "lam": "Ngừng dùng tầng đó, chụp hình, bấm Báo hỏng."},
 				{"gap": "Sàn lò bằng thép, không phải đá", "lam": "Lau như lòng lò, khăn ẩm có pha nước tẩy rửa trung tính, rồi lau lại nước sạch."},
@@ -94,7 +96,8 @@ def _tron():
 			{"ten": "Chờ cối đứng hẳn, lấy bột ra", "mo_ta": "Mở chụp, dùng cây vét nhựa lấy bột.", "hinh": "tr_vet", "can_than": "Không thò tay, không đưa cây vét vào khi máy còn quay. Buộc tóc, tháo trang sức, xắn tay áo."}],
 			"dat": ["Bột mịn, cối gần sạch bột bám.", "Máy chạy êm, không giật."],
 			"loi": [{"gap": "Bấm mà máy không chạy", "lam": "Xem chụp che đã hạ hết, cối đã vào khớp, nút dừng khẩn đã nhả chưa."},
-				{"gap": "Máy ì, kêu to, có mùi khét", "lam": "Tắt ngay, bớt nửa bột. Vẫn vậy thì rút điện, bấm Báo hỏng."}]},
+				{"gap": "Máy ì, kêu to", "lam": "Tắt máy, so mẻ bột với sức trộn ghi trên tem máy, quá sức thì chia mẻ. Đúng sức mà vẫn ì thì rút điện, bấm Báo hỏng."},
+				KHET]},
 		{"k": "cuoi_ca", "ten": "Rửa cối, móc trộn", "khi": "Sau mẻ cuối, hoặc khi đổi loại bột", "can": [TRUNG_TINH, NUOC_AM, KHAN, "cây vét nhựa"], "buoc": [
 			rut,
 			{"ten": "Vét hết bột bám", "mo_ta": "Vét thành cối, móc, trục giữa khi bột còn mềm.", "hinh": "tr_vet"},
@@ -102,12 +105,12 @@ def _tron():
 			{"ten": "Lau lại, để khô", "mo_ta": "Lau hai lần bằng khăn nước sạch cho hết bọt, rồi lau khô.", "hinh": "tr_lau"},
 			{"ten": "Lau chụp che và thân máy", "mo_ta": PHA + ", vắt khăn thật khô.", "hinh": "tr_than", "can_than": "Không xịt nước, không dội vòi vào máy."}],
 			"dat": ["Cối, móc khô, không còn bột ở chân móc.", "Chụp che nhìn trong, đóng mở nhẹ."],
-			"loi": [{"gap": "Bột khô cứng ở chân móc", "lam": "Đắp khăn ấm 10 phút rồi vét bằng cây nhựa, không dùng dao."}]},
+			"loi": [{"gap": "Bột khô cứng ở chân móc", "lam": "Đắp khăn ấm cho bột mềm rồi vét bằng cây nhựa, không dùng dao."}]},
 		{"k": "ve_sinh", "ten": "Vệ sinh lớn", "khi": "Mỗi tháng một lần, theo lịch app nhắc", "can": [TRUNG_TINH, NUOC_AM, KHAN, "cọ mềm khô", "máy hút bụi"], "buoc": [
 			rut, rua,
 			{"ten": "Hút bột ở khe và sau máy", "mo_ta": "Quét, hút khe gió, gầm máy, chân máy.", "hinh": "tr_than", "can_than": "Không thổi hơi: bột chui vào động cơ và bay mù."},
 			{"ten": "Xem dầu ở đầu trộn", "mo_ta": "Lau khô quanh trục móc rồi nhìn xem có dầu rỉ ra không.", "hinh": "tr_lau", "can_than": "Thấy dầu nhỏ xuống cối thì ngừng dùng máy ngay."},
-			{"ten": "Chạy thử không tải", "mo_ta": "Hạ chụp, chạy số chậm một phút. Mở chụp ra máy phải tự dừng. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "tr_thu"}],
+			{"ten": "Chạy thử không tải", "mo_ta": "Cối trống, hạ chụp, chạy số chậm. Thử chụp che theo sách kèm máy: mở chụp là máy phải tự dừng. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "tr_thu", "can_than": "Không đưa tay vào cối khi thử."}],
 			"dat": ["Mở chụp che là máy dừng.", "Không rỉ dầu, không tiếng lạ."],
 			"loi": [{"gap": "Mở chụp mà máy vẫn quay", "lam": "Rút điện, treo giấy Không dùng, bấm Báo hỏng."}, {"gap": "Rỉ dầu, dây đai kêu rít", "lam": "Bấm Báo hỏng để gọi thợ."}]},
 	)
@@ -125,7 +128,7 @@ def _can_bot():
 			"dat": ["Miếng bột dày đều hai mép.", "Lớp bơ không vỡ, không lòi ra."],
 			"loi": [{"gap": "Bột nhăn, gợn sóng", "lam": "Giảm khe quá nhiều một lượt. Mở lại, giảm từng chút."},
 				{"gap": "Bột dính trục", "lam": "Dừng máy, rắc thêm bột áo, xem dao gạt còn áp sát trục không."},
-				{"gap": "Bơ chảy, lòi ra", "lam": "Đem bột vào tủ mát nghỉ rồi cán tiếp."}]},
+				{"gap": "Bơ chảy, lòi ra", "lam": "Đem bột vào tủ mát nghỉ rồi cán tiếp."}, KHET]},
 		{"k": "cuoi_ca", "ten": "Làm sạch sau khi cán", "khi": "Cuối ca, hoặc khi đổi loại bột", "can": ["chổi mềm khô", "cây vét nhựa", TRUNG_TINH, KHAN], "buoc": [
 			rut,
 			{"ten": "Chải khô băng tải", "mo_ta": "Chải bột từ giữa ra hai đầu, hứng bằng khay.", "hinh": "cb_choi", "can_than": "Không xịt nước, không thổi hơi."},
@@ -140,7 +143,7 @@ def _can_bot():
 			{"ten": "Làm sạch trục cán", "mo_ta": "Vét, lau trục trên, trục dưới và hai đầu trục.", "hinh": "cb_truc"},
 			dao,
 			{"ten": "Hút bột gầm máy, lau thân", "mo_ta": "Lau nút bấm bằng khăn vắt khô.", "hinh": "cb_than", "can_than": "Không để nước chảy vào nút bấm, tủ điện."},
-			{"ten": "Chạy thử không bột", "mo_ta": "Băng chạy giữa, không lệch. Nhấc chụp che là máy dừng. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "cb_thu"}],
+			{"ten": "Chạy thử không bột", "mo_ta": "Băng chạy giữa, không lệch. Thử chụp che theo sách kèm máy: nhấc chụp là máy phải tự dừng. Chụp ảnh sau, bấm Đã vệ sinh.", "hinh": "cb_thu", "can_than": "Không đưa tay gần trục khi thử."}],
 			"dat": ["Băng khô, chạy giữa, không trượt.", "Nhấc chụp che là máy dừng."],
 			"loi": [{"gap": "Băng lệch, trượt hoặc sờn mép", "lam": "Bấm Báo hỏng để thợ căng lại hoặc thay."}, {"gap": "Nhấc chụp mà máy vẫn chạy", "lam": "Rút điện, treo giấy Không dùng, bấm Báo hỏng."},
 				{"gap": "Băng bằng vải", "lam": "Tháo ra giặt dưới 40 độ, phơi căng cho khô rồi mới lắp."}]},

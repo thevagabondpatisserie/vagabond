@@ -61,6 +61,21 @@ def _tu():
 	la("hai lần gọi không dùng chung danh sách", hd.bai_san({"loai": "Tủ mát"}) is hd.bai_san({"loai": "Tủ mát"}), False)
 
 
+@ca("v1319 an toàn: mùi khét, khói là ngừng hẳn, không bảo chạy thử lại; không ghi cứng thời gian chưa có nguồn; bài máy soạn ghi rõ chưa đối chiếu")
+def _an_toan():
+	for may in [dict(CAN)] + [{"loai": l} for l in hd.BAI_LOAI]:
+		r, ten = hd.bai_san(may, ("Lau.",)), may.get("loai") or "cân"
+		khet = [d for x in r for d in x["loi"] if "khét" in d["gap"].lower() or "khói" in d["gap"].lower()]
+		dung(ten + ": có dòng mùi khét, khói", khet)
+		for d in khet:
+			dung(ten + ": ngừng, báo hỏng, không chạy lại khi chưa kiểm: " + d["lam"], all(c in d["lam"] for c in ("an toàn", "ngắt", "Báo hỏng", "Không", "lại khi thợ chưa kiểm")) and "bớt" not in d["lam"] and "ì" not in d["gap"].split())
+		la(ten + ": bài nào cũng là bản chưa đối chiếu", [x["nhap"] for x in r], [1] * len(r))
+		chu = json.dumps(r, ensure_ascii=False)
+		la(ten + ": thời gian, liều chưa có nguồn", [c for c in ("10 phút", "một phút", "100 ml") if c in chu], [])
+	la("Kho xác nhận rồi thì giữ, bài tự thêm không bị gắn", [x["nhap"] for x in hd.chuan_bai([{"ten": "A", "nhap": 0, "buoc": [{"ten": "a"}]}, {"ten": "B", "buoc": [{"ten": "b"}]}, {"ten": "C", "nhap": 1, "buoc": [{"ten": "c"}]}])], [0, 0, 1])
+	la("màn: danh sách, từng bước, cả bài, bài đã đối chiếu, ô tích, lưu, tài khoản web", _js()["chua"], [True, True, True, False, False, 0, True])
+
+
 @ca("v1319 lò nướng, máy trộn, máy cán: đủ bài có hình, ngắt điện trước khi lau; máy khai theo tên cũng nhận ra; máy khác không nhận nhầm")
 def _bep():
 	bon = {"Lò đối lưu": "Tắt lò", "Lò tầng": "Tắt lò", "Máy trộn bột": "Tắt máy", "Máy cán bột": "Tắt máy"}
