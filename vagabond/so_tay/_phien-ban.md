@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1329
+- Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Tự thêm, sửa, tắt lỗi trong phiếu phạt ở Cài đặt nhân sự, lưu xong là áp dụng ngay. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Sửa: Hệ thống chỉ gợi ý lập phiếu khi đi muộn trên 5 phút. Số phút đổi được trong Cài đặt nhân sự. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Việc Kế toán: Mở Cài đặt nhân sự, nhóm Phiếu phạt, xem lại danh sách lỗi cho đúng nội quy. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

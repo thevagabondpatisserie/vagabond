@@ -1735,7 +1735,27 @@ Từ khoá: phiếu phạt, ghi lỗi, vi phạm, kỷ luật, đi muộn, ngh�
 - Chạm một phiếu thấy số phiếu đã duyệt trong năm của người đó, dùng khi đánh giá và xét thưởng Tết.
 - Kế toán, giám đốc tự lập thì phiếu được ghi nhận ngay. Không ai lập, duyệt hay huỷ phiếu của chính mình.
 - Quên Ra ca, quên Vào ca có luật riêng ở phần Chấm công, không lập phiếu phạt.
-- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn, về sớm hoặc nghỉ mà không có đơn. Ca còn đơn chờ duyệt thì chưa hiện.
+- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn trên 5 phút, về sớm, hoặc có lịch mà không chấm công, và không có đơn. Ca còn đơn chờ duyệt thì chưa hiện. Số phút đổi ở Cài đặt nhân sự, nhóm Phiếu phạt.
+- Người có lịch mà không chấm công có thể do lịch ca chưa sửa. Xem lại lịch trước khi lập phiếu.
+
+## Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Từ khoá: cài đặt phiếu phạt, thêm lỗi phạt, danh sách lỗi, đi muộn bao nhiêu phút, tắt gợi ý, sửa tên lỗi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su), nhóm Phiếu phạt | [[+ Thêm lỗi]] [[Lưu cài đặt]] |
+
+**Các bước**
+1. Vào Cài đặt nhân sự, nhóm Phiếu phạt, chạm Danh sách lỗi và gợi ý lập phiếu.
+2. Thêm lỗi: bấm [[+ Thêm lỗi]], ghi tên và một câu giải thích ngắn.
+3. Sửa hoặc tắt lỗi: chạm lỗi đó, sửa chữ hoặc gạt Đang dùng.
+4. Đổi mức gợi ý: ghi số phút ở ô đi muộn, về sớm. Gạt tắt nếu không muốn gợi ý người có lịch mà không chấm công.
+5. Bấm [[Lưu cài đặt]]. Áp dụng ngay cho phiếu lập sau đó.
+
+**Lưu ý**
+- Phiếu đã lập giữ nguyên tên lỗi cũ.
+- Bốn lỗi Đi muộn không xin phép, Về sớm không xin phép, Nghỉ không phép, Lỗi khác không đổi tên, không xoá được vì hệ thống dùng tên này. Ba lỗi đầu tắt được.
+- Mức mặc định: đi muộn trên 5 phút, về sớm trên 0 phút. Phút cho phép của ca và đơn đã duyệt được trừ trước.
 
 ## Phiếu phạt: nhân viên xem và gửi ý kiến
 Từ khoá: xem phiếu phạt của tôi, ý kiến về phiếu phạt, bị ghi lỗi, phiếu phạt sai

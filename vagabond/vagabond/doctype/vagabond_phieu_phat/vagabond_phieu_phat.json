@@ -1,7 +1,7 @@
 {
  "actions": [],
  "autoname": "PP-.YY.-.MM.-.####",
- "creation": "2026-12-30 23:30:00.000000",
+ "creation": "2026-12-31 23:50:00.000000",
  "description": "Phiếu phạt nhân sự: chỉ ghi lỗi để đánh giá, không trừ tiền, không trừ phép (phieu_phat_ns.py). Chuyện riêng của từng người nên chỉ quản trị hệ thống đọc trên Desk.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -77,9 +77,8 @@
   },
   {
    "fieldname": "loi",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "label": "Lỗi",
-   "options": "Đi muộn không xin phép\nVề sớm không xin phép\nNghỉ không phép\nSai trang phục\nKhông xong việc của ca\nVệ sinh, an toàn thực phẩm\nLàm hỏng, thất thoát\nThái độ, ứng xử\nLỗi khác",
    "reqd": 1,
    "in_list_view": 1
   },
@@ -149,7 +148,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 23:30:00.000000",
+ "modified": "2026-12-31 23:50:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Phieu Phat",
