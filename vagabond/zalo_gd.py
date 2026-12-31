@@ -342,7 +342,7 @@ def _soan(c):
 		tin = d.get("tin") or []
 		nd, vai = T.loi_nguoi(d.get("ten"), x.la_nhom, tin), T.xung_ho(tin, d.get("ten"), cint(x.la_nhom), goi_chi(c), x.name in nv)
 		chon = T.doc_chon(_ai(mo_hinh_ai.MO_HINH_DOC_ANH, T.LUAT_CHON, nd, 300))
-		tu = _soan_tu_gui(nd, chon, vai, tin) if chon and chon["muc"] == T.TRA_LOI and x.name in nv and T.tu_gui_duoc(tin) else ""
+		tu = _soan_tu_gui(nd, chon, vai, tin) if chon and chon["muc"] == T.TRA_LOI and T.dang_hoi(tin) and T.tu_gui_duoc(tin) else ""
 		soan = tu or (_soan_cho_chu(nd, vai, tin) if chon and chon["muc"] != T.DE_BIET else "")
 		# Gọi mô hình mất chừng chục giây: đọc lại dưới khoá, có tin mới hay đã xử lý thì bỏ bản vừa soạn.
 		nay = _khoa_dong(x.name, c.chu)

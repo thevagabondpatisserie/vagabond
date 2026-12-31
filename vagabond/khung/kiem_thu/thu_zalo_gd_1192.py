@@ -140,7 +140,15 @@ def _gia(kho, nguoi=CHU, vai=("Giám đốc",), ho=None):
 def _tra(kho, luat, nd):
 	kho.viec.append("ai")
 	r = kho.ai.pop(0) if kho.ai else ""
-	return r(kho) if callable(r) else r
+	return _chep_cau(luat, nd, r(kho) if callable(r) else r)
+
+
+def _chep_cau(luat, nd, r):
+	"""Mô hình giả làm đúng lời dặn: chép dòng cuối của người nhắn trong phần đang chờ. Ca nào tự ghi cau_hoi thì giữ nguyên."""
+	if luat != T.LUAT_TU_GUI or '"du": true' not in r or "cau_hoi" in r:
+		return r
+	dong = [x.split(": ", 1)[1] for x in nd.split("<dang_cho>")[1].split("</dang_cho>")[0].strip().split("\n") if x.startswith("Người Giả: ")]
+	return json.dumps(dict(json.loads(r), cau_hoi=dong[-1] if dong else ""), ensure_ascii=False)
 
 
 def _tin(ma, chu, truoc=300, ra=0, **k):

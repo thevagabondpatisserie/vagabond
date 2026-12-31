@@ -12,7 +12,7 @@ import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
-from vagabond.khung.kiem_thu.thu_zalo_gd_1192 import BI_MAT, CHU, DAY, KHAC, NAY, TR, Kho, _cuoc, _gia, _la_nv, _thu, _tin
+from vagabond.khung.kiem_thu.thu_zalo_gd_1192 import BI_MAT, CHU, DAY, KHAC, NAY, TR, Kho, _chep_cau, _cuoc, _gia, _la_nv, _thu, _tin
 from vagabond import pancake_tin as PT, vai_cua_hang, zalo_gd as Z, zalo_gd_hen as H, zalo_gd_thuan as T
 
 MAY = "may-soan@vi-du.test"
@@ -280,6 +280,8 @@ def _():
 
 HOI = '{"muc": "tra_loi", "tom_tat": "Hỏi cách làm", "hoi_app": "%s"}'
 DU = '{"du": true, "tra_loi": "%s"}'
+_DU_HOI = '{"cau_hoi": "có cần đếm nữa không", "du": true, "tra_loi": "%s"}'
+_HOI_DEM = [{"ma": "h", "ra": 0, "ai": "Người Giả", "chu": "Em có cần đếm nữa không anh", "ms": 1}]
 
 
 def _chon(kho, *ten):
@@ -368,7 +370,7 @@ def _():
 		nd = []
 		kho, ten = _nv(ai=[HOI % "Đếm bánh ở màn nào"])
 		with _g(kho), um.patch.object(vagabond, "tro_ly", types.SimpleNamespace(tra_cuu=tra(kq)), create=True), um.patch("vagabond.lien_ket_app.goc_app", lambda: "https://vi-du.test"), \
-				um.patch.object(Z, "_ai", lambda mo, luat, n, dai: nd.append((luat, n)) or (kho.ai.pop(0) if kho.ai else "")):
+				um.patch.object(Z, "_ai", lambda mo, luat, n, dai: nd.append((luat, n)) or _chep_cau(luat, n, kho.ai.pop(0) if kho.ai else "")):
 			Z.quet()
 		n = [x[1] for x in nd if x[0] == T.LUAT_TU_GUI]
 		la("tư liệu %s" % (kq,), (len(n), "<tu_lieu>" in n[0], 'Mở "Kiểm bánh"' in n[0]), (1, co, co))
@@ -485,7 +487,7 @@ def _():
 	def ai(mo, luat, n, dai):
 		if luat == T.LUAT_CHON:
 			return HOI % ""
-		return DU % "Em mở màn Kiểm bánh" if luat == T.LUAT_TU_GUI and "Đếm bánh" in n else '{"du": false}' if luat == T.LUAT_TU_GUI else "x"
+		return _chep_cau(luat, n, DU % "Em mở màn Kiểm bánh") if luat == T.LUAT_TU_GUI and "Đếm bánh" in n else '{"du": false}' if luat == T.LUAT_TU_GUI else "x"
 	with _g(kho), um.patch.object(Z, "_ai", ai):
 		Z.quet()
 	kho.hen["H1"] = {"name": "H1", "chu": CHU, "trang_thai": T.CHUA_RO, "hen": NAY, "kin": "", "gui_luc": None}
@@ -535,8 +537,8 @@ def _():
 	for vao, ra in (("Cái đó k cần làm nữa", "Cái đó không cần làm nữa"), ("K cần em nhé", "Không cần em nhé"), ("Em ko phải bấm. Ko sao", "Em không phải bấm. Không sao"), ("làm k?", "làm không?"),
 			("vitamin K có ở kho", "vitamin K có ở kho"), ("mã KEM-k 12", "mã KEM-k 12"), ("kem khô", "kem khô"), ("Kho nhận đi", "Kho nhận đi"), ("còn 50 k", "còn 50 k")):
 		la(vao, T.du_chu_khong(vao), ra)
-	la("đường tự gửi", T.doc_tu_gui(DU % "Em k cần đếm nữa", T.XUNG_ANH), "Em không cần đếm nữa")
-	la("số tiền vẫn chặn", T.doc_tu_gui(DU % "Em trả 50 k", T.XUNG_ANH), "")
+	la("đường tự gửi", T.doc_tu_gui(_DU_HOI % "Em k cần đếm nữa", T.XUNG_ANH, _HOI_DEM), "Em không cần đếm nữa")
+	la("số tiền vẫn chặn", T.doc_tu_gui(_DU_HOI % "Em trả 50 k", T.XUNG_ANH, _HOI_DEM), "")
 
 
 @ca("v1222 chọn chat nhân viên: chỉ nhận khung Pancake trả về; khung đã chọn mà Pancake không trả nữa vẫn hiện để bỏ; đang tắt thì không tự gửi; đổi số Zalo thì xoá")
@@ -604,7 +606,7 @@ def _():
 		"Anh từ chối phiếu này", "Cho em nghỉ mai", "Ok em", "anh ok rồi", "Anh hứa tuần sau có", "Em bấm Duyệt giá. Anh duyệt phiếu kia rồi")
 	for x in CAM:
 		dung("chặn: " + x, T.nhay_cam(x))
-		la("mô hình soạn ra thì bỏ: " + x, T.doc_tu_gui('{"du": true, "tra_loi": "%s"}' % x), "")
+		la("mô hình soạn ra thì bỏ: " + x, T.doc_tu_gui(_DU_HOI % x, "", _HOI_DEM), "")
 	DI = ("Em mở phiếu, bấm Duyệt giá", "Bấm Duyệt không được thì tải lại màn", "Vào mục Chờ duyệt, bấm vào phiếu", 'Bấm nút "Duyệt giá", cao quá thì bấm "Chưa đồng bộ"', "Mở bằng trình duyệt Chrome",
 		"Đếm xong bấm Chốt phiếu", "Anh chờ số của em", "App mới lên, em thử màn Kho")
 	for x in DI:
@@ -632,7 +634,7 @@ TIN_BOT = "✅ VIỆC CẦN LÀM: Yêu cầu hoàn tiền giả chờ chi\nPhụ
 
 def _ghi_ai(kho, nd):
 	"""Nhớ lời đưa cho mô hình."""
-	return um.patch.object(Z, "_ai", lambda mo, luat, n, dai: nd.append((luat, n)) or (kho.ai.pop(0) if kho.ai else ""))
+	return um.patch.object(Z, "_ai", lambda mo, luat, n, dai: nd.append((luat, n)) or _chep_cau(luat, n, kho.ai.pop(0) if kho.ai else ""))
 
 
 def _quet_ghi(kho, phut=0):
@@ -795,3 +797,33 @@ def _():
 def _voi(kho, ai, vai, ham):
 	with _g(kho, ai, vai):
 		return ham()
+
+
+@ca("v1306 máy KHÔNG trả lời lại câu hỏi cũ đã xong (gặp trên site 31/12/2026): chỉ đáp hai chữ về video thì không soạn câu tự gửi; mô hình chỉ vào câu cũ thì bỏ; câu mới thật thì vẫn trả lời")
+def _():
+	CU, DAP_CU = "Khai mã mới hay thêm kích thước vào mã cũ vậy anh", "Bước 1 mở màn Tạo mã"
+	truoc = [_tin("a1", CU, 9000), _tin("a2", "Thêm vào mã cũ em nhé", 8900, ra=1), _tin("a3", "[Video]", 400, ra=1)]
+	cau = '{"cau_hoi": "%s", "du": true, "tra_loi": "%s"}'
+	for viec, tin, ai, gui in (
+			("đáp hai chữ", ["dễ huông"], [HOI % "Tạo mã thế nào", "s"], []),
+			("mặt cười", [":))"], [HOI % "", "s"], []),
+			("dạ anh", ["dạ anh"], [HOI % "", "s"], []),
+			("có câu mới mà mô hình trả lời câu cũ", ["Túi giấy còn không anh"], [HOI % "", cau % (CU, DAP_CU), "s"], []),
+			("mô hình bịa câu hỏi", ["Túi giấy còn không anh"], [HOI % "", cau % ("Tạo mã ở đâu", DAP_CU), "s"], []),
+			("mô hình không chép câu nào", ["Túi giấy còn không anh"], [HOI % "", cau % ("", DAP_CU), "s"], []),
+			("mô hình chép chữ không phải câu hỏi", ["dễ huông", "Túi giấy còn không anh"], [HOI % "", cau % ("dễ huông", DAP_CU), "s"], []),
+			("câu mới thật", ["dễ huông", "Đếm bánh ở màn nào vậy anh"], [HOI % "", cau % ("đếm bánh ở màn nào", "Em mở màn Kiểm bánh")], ["Em mở màn Kiểm bánh"])):
+		kho = KhoHen()
+		ten = _cuoc(kho, truoc + [_tin("b%d" % i, x, 300 - i) for i, x in enumerate(tin)])
+		_la_nv(kho, ten)
+		kho.ai = list(ai)
+		nd, _ds = _quet_ghi(kho)
+		nd += _quet_ghi(kho, 5)[0]
+		la(viec, [x[1] for x in kho.gui], gui)
+		if len(tin) == 1 and not T.co_hoi(tin[0]):
+			la("%s: không gọi mô hình soạn câu tự gửi, không tra sổ tay" % viec, [x[0] == T.LUAT_TU_GUI for x in nd].count(True), 0)
+		xong, cho = nd[0][1].split("<dang_cho>")
+		la("%s: câu cũ nằm trong phần đã xong" % viec, (CU in xong, CU in cho, all(x in cho for x in tin)), (True, False, True))
+	for chu, mong in (("Đếm bánh ở đâu", True), ("dem banh o dau", True), ("Anh ơi em không mở được màn này", True), ("chỉ em với", True), ("ok?", True), ("dạ anh", False), ("dễ huông", False), ("", False), ("Tuyệt vời", False)):
+		la("đang hỏi: " + chu, T.co_hoi(chu), mong)
+	la("chưa có câu nào của giám đốc thì cả cuộc là đang chờ", T.loi_nguoi("A", 0, [{"ra": 0, "ai": "B", "chu": "x"}]).split("<dang_cho>")[1].count("B: x"), 1)
