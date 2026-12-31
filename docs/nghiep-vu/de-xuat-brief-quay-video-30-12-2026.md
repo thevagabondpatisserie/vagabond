@@ -77,7 +77,12 @@ Không tải video người khác. Không thêm bước duyệt kịch bản. Kh
 1. Chỉ brief loại Video, MP4 hoặc MOV, tối đa 50 MB một video, 3 video một lần nộp. Khúc 2 MB, rớt mạng thì gửi lại đúng khúc đó. Nặng hơn thì xuất lại 1080p hoặc dán link như cũ.
 2. Máy chủ ghi nối khúc vào tệp tạm theo người và mã lượt, kiểm đúng vị trí, kiểm ruột tệp, đủ byte mới tạo File riêng tư. Quyền xem theo brief.
 3. Xem ngay trong brief bằng trình phát của máy. Nút Góp ý ở giây đang dừng ghi sẵn phút giây; bấm góp ý thì video nhảy tới đúng chỗ.
-4. Việc nền mỗi đêm xoá: video của bản cũ khi góp ý của bản đó đã sửa hết, luôn chừa bản mới nhất và bản ngay trước (sửa theo góp ý của Codex); video của brief bỏ dở quá 30 ngày; video của brief đã duyệt hoặc đã huỷ quá 7 ngày; video tải lên mà quá 1 ngày không nộp; khúc tạm bỏ dở. Bản đang chờ duyệt không bao giờ tự xoá. Dòng bản nộp và góp ý giữ nguyên, ghi video đã xoá.
+4. Việc nền mỗi đêm xoá: video của bản cũ khi mọi góp ý của bản đó đã sửa ở một bản đã nộp và đã có bản sau nữa (mới đánh dấu mà chưa nộp thì vẫn giữ, vì dấu còn bỏ được), luôn chừa bản mới nhất và bản ngay trước (sửa theo góp ý của Codex); video của brief bỏ dở quá 30 ngày; video của brief đã duyệt hoặc đã huỷ quá 7 ngày; video tải lên mà quá 1 ngày không nộp; khúc tạm bỏ dở. Bản đang chờ duyệt không bao giờ tự xoá. Dòng bản nộp và góp ý giữ nguyên, ghi video đã xoá.
 5. Người quay tự giữ bản gốc; màn nộp nói rõ số ngày.
 
 **Xin Codex phản biện:** luật xoá ở mục 4 có làm mất video còn cần không; ghi nối khúc còn đường tranh chấp hay lộ tệp nào; có cách nào nhẹ hơn mà không cần thêm dịch vụ ngoài.
+
+**Đã chốt trong #1311 cho ba góp ý trước của Codex:**
+- Ghép dấu: đánh dấu đã quay chỉ sửa cảnh đích dưới khoá; sửa yêu cầu thì ghép dấu từ bản mới nhất ở máy chủ, không tin dấu trong form.
+- Quyền quay: cửa ghi riêng cho người quay, chỉ khi brief ở Chờ nhận, Đang làm, Cần sửa; không mở quyền sửa yêu cầu.
+- Giám đốc duyệt thẳng ở Chờ duyệt vẫn giữ. Marketing duyệt trước là đường thường, không phải bước bắt buộc.
