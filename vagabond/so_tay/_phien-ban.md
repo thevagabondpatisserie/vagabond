@@ -11,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1283
+- Không đổi thao tác: bấm chuông bình luận khách, chuông đánh giá Google trên điện thoại thì mở đúng bình luận, đúng đánh giá thay vì mở màn danh sách. Tuần này nên đăng không gợi ý món vừa có bài nhắc tên riêng của món.
+
 ## v1282
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Sửa: Trang khách xác nhận hiện ngày giao, giờ giao thành hai chip, bánh chỉ còn tên và mã. Đơn không có khung giờ ghi Trong ngày, không còn hiện sai giờ. Zalo trục trặc thì tin gửi qua WhatsApp. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
