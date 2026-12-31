@@ -218,7 +218,7 @@ CUA_NGO = {
 	# v949 Brief thiết kế: quyền theo brief_thiet_ke.quyen ở máy chủ (người soạn, người duyệt, đúng người được giao).
 	"brief_thiet_ke.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "sua", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
 	# v1200 Đặt in: quyền theo dat_in.quyen ở máy chủ (người làm, người giao, Thu mua, giám đốc).
-	"dat_in.py": ["bo_gia", "chua_dong_y", "da_dat", "doc_gia", "doi_gia", "duyet_gia", "gan_ma", "gui_nha_in", "in_lai", "ket_qua_doc", "khong_in", "sua_mau", "tat_link", "tep_soan_don", "them_gia"],
+	"dat_in.py": ["bo_gia", "chua_dong_y", "da_dat", "doc_gia", "doi_gia", "duyet_gia", "gan_ma", "gui_nha_in", "in_lai", "ket_qua_doc", "khong_in", "soan_don", "sua_mau", "tat_link", "tep_soan_don", "them_gia"],
 	# Link gửi nhà in: khách vãng lai, mã 12 ký tự ngẫu nhiên, chỉ tên miền supplier, 20 lượt một giờ.
 	"trang_nha_in.py": ["gui_gia"],
 	# v954 Kế hoạch marketing: quyền theo ke_hoach_marketing.quyen ở máy chủ (người lập, đúng người được giao việc, giám đốc).

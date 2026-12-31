@@ -16,9 +16,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đổi file, kích thước khi đang xin báo giá in
 - Gửi nhà in và ghi báo giá in
 - Đặt in: duyệt giá, in lại
+- Đặt in: đơn mua, hàng in để tặng
 Mới: Báo giá in chờ duyệt có sẵn điểm bất thường, giá các lần mua trước, mức nên đề nghị và lời nhắn thương lượng để gửi nhà in. | Đặt in: hệ thống soát báo giá giúp Thu mua
-Mới: Mẫu in đã duyệt mà cần đổi file hay kích thước thì bấm Đổi file, kích thước, không phải tạo lại brief; link đã gửi nhà in giữ nguyên. | Đổi file, kích thước khi đang xin báo giá in
-Mới: Nút Chia sẻ link mở thẳng bảng chia sẻ của điện thoại để chọn Zalo. | Gửi nhà in và ghi báo giá in
+Mới: Mẫu in đã duyệt mà cần đổi file hay kích thước thì bấm Đổi file, kích thước, khỏi tạo lại brief; link đã gửi giữ nguyên, bấm Chia sẻ link để chọn Zalo. | Đổi file, kích thước khi đang xin báo giá in
+Mới: Thu mua duyệt giá in xong thì đơn mua soạn sẵn hiện ngay, xem lại rồi bấm Xác nhận đơn mua là xong. | Đặt in: đơn mua, hàng in để tặng
+Mới: Hàng in để tặng chọn In để tặng: đơn mua ghi thẳng chi phí 6418, Kho không phải nhập kho. | Đặt in: đơn mua, hàng in để tặng
+Mới: Đơn mua và hoá đơn mua của việc đặt in ghi rõ in cho ai, mục đích gì. | Đặt in: đơn mua, hàng in để tặng
+Việc Kế toán: Đối chiếu hoá đơn nhà in thì đọc khung Đặt in trên cùng để biết in cho tiệm hay cho đơn khách nào. | Đặt in: đơn mua, hàng in để tặng
+Việc Kế toán: Hoá đơn nhà in của hàng để tặng: gắn mã In ấn để tặng cho dòng hàng, tài khoản tự về 6418, kiểm rồi ghi sổ. | Đặt in: đơn mua, hàng in để tặng
 Việc Thu mua: Mở báo giá in chờ duyệt, đọc các dòng nhắc, bấm So giá ở đúng mặt hàng đã từng mua nếu mẫu chưa có giá cũ. | Đặt in: hệ thống soát báo giá giúp Thu mua
 
 ## v1282

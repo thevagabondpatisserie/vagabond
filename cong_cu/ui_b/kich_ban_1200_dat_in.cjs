@@ -33,6 +33,25 @@ var GAN = { gia: { G1: { dau: [{ muc: 'w', ngan: 'Chưa có giá để so', chu:
   gan_giong: [{ ten: 'Túi giấy kraft trắng 2 bánh 280x230x125 mm', nha_in: 'Nhà in Mẫu A', so_luong: 5000, don_gia: 5594, ngay: ngay(-60), ma: 'BP-MAU', cung_co: 1 }, { ten: 'Túi 4 bánh 250x220x220 mm, Ivory 180gsm', nha_in: 'Nhà in Mẫu B', so_luong: 620, don_gia: 19872, ngay: ngay(-90), ma: 'BP-MAU-2', cung_co: 0 }] };
 var CAN_SUA = brief('', '', {}, [], {}, { trang_thai: 'Cần sửa', giu: 'Designer', dat_in: null, sua_in: 1, ly_do_tra: 'Kích thước 20 x 12 x 28 cm', quyen: Object.assign({}, XEM, { sua: true, nop: true, huy: true }) });
 async function chiaSe(t) { await t.evaluate(function () { navigator.share = navigator.share || function () { return Promise.resolve(); }; }); }
+var OK_TM = brief('Đã duyệt giá', 'Designer', { da_dat: true, don_mua: true, doi_gia: true, khong_in: true, sua_mau: true }, [gia('G2', 'Nhà in Mẫu B', 5000000, -3.5, { tt: 'Đã duyệt' })], { nguoi_duyet: 'Thu mua Mẫu', duyet_luc: ngay(0) + ' 11:00:00', mo_don: 1 });
+function DON(co) {
+  var thue = { chon: '8%', nhan: '8%', tien: 370370, phi: 0, thieu: 0, gom: 1 };
+  return { 'vagabond.dat_in.soan_don': { message: { ten: 'Túi giấy 2 bánh', doc_duoc: 1, tao_ma: 1, tang: 'IN-TANG', nhom: 'Bao bì', kho: 'Hộp 24 x 12 x 28 cm', tep: [{ url: '/x.pdf', ten: 'bao-gia-tui-2-banh.pdf' }],
+    d: { ncc: 'NCC-MAU', ten_ncc: 'Nhà in Mẫu B', ncc_viet: 'Nhà in Mẫu B', mst_viet: '', ncc_chon: [], so: '', ngay_can: ngay(9), thue: '8%', gom: 1, thue_ly_do: 'Theo đơn gần nhất với nhà này, ngày 02/09/2026. Báo giá lần này khác thì đổi.', thue_chac: 0, tong_doc: 5000000, khac: [], qua_nhieu: 0,
+      mon: [Object.assign({ viet: 'Túi giấy 2 bánh', dvt_viet: 'cái', sl: 1000, gia: 5000, thue: '', nhac: [], nhac_dvt: '' }, co ? { ma: 'BP-MAU', ten: 'Túi giấy kraft 2 bánh', dvt: 'Cái', dvts: ['Cái'], chon: [] } : { ma: '', ten: '', dvt: '', dvts: [], chon: [{ ma: 'BP-A', ten: 'Túi giấy kraft trắng 2 bánh' }, { ma: 'BP-B', ten: 'Túi 4 bánh Ivory' }] })] } } },
+    'vagabond.bao_gia_mua.xem_thu': { message: co ? { tien_hang: 4629630, thue: thue, tong: 5000000, ngay_can: ngay(9), doi_10: 0, so: { khop: 1, lech: 0 } } : { loi: 'Túi giấy 2 bánh: chưa chọn mã hàng.' } },
+    'vagabond.bao_gia_mua.luu': { message: { don: 'DMH-MAU-020' } }, 'vagabond.nen_dat.xem': { message: { vuot: [] } }, 'vagabond.bao_gia_mua.xac_nhan': { message: { don: 'DMH-MAU-020', docstatus: 1 } },
+    'vagabond.mua_hang.xem_po': { message: { name: 'DMH-MAU-020', ncc: 'NCC-MAU', ten_ncc: 'Nhà in Mẫu B', ngay: ngay(0), hen: ngay(9), da_nhan: 0, da_hoa_don: 0, con_nhan: 1000, so_mon_con: 1, docstatus: 1, nhom: 'cho_nhan', tre_ngay: 0, mon: [{ dong: 'd0', ma: 'BP-MAU', ten: 'Túi giấy kraft 2 bánh', sl: 1000, dvt: 'Cái', gia: 5000, tien: 5000000, da_nhan: 0, con_lai: 1000, thue: '' }],
+      tong_hang: 4629630, thue: 370370, tong: 5000000, thue_dong: thue, ho_so: [], lich_su_nhan: [], phieu_nhap: [], hoa_don: [], gui_thu: {}, viec_in: [{ ma: 'BTK-GIA-1', ten: 'Túi giấy 2 bánh', cho: 'In cho đơn khách', don_khach: 'EV-MAU-01', muc_dich: 'Đựng bánh tặng khách bàn tiệc' }] } } };
+}
+function TANG() {
+  var x = DON(1), s = x['vagabond.dat_in.soan_don'].message, p = x['vagabond.mua_hang.xem_po'].message, ten = 'Thiệp chúc Tết tặng khách';
+  s.ten = s.d.mon[0].viet = ten; s.tang = s.d.mon[0].ma = 'IN-TANG'; s.d.mon[0].ten = 'In ấn để tặng';
+  Object.assign(p, { khong_kho: 1, con_nhan: 0, so_mon_con: 0, da_nhan: 100, nhom: 'cho_hoa_don', viec_in: [{ ma: 'BTK-GIA-1', ten: ten, cho: 'In để tặng', don_khach: '', muc_dich: 'Kèm hộp quà Tết' }] });
+  Object.assign(p.mon[0], { ma: 'IN-TANG', ten: 'In ấn để tặng', hang: ten, da_nhan: 1000, con_lai: 0 });
+  return x;
+}
+async function soanDon(t) { await xem(t); await t.click('#dinDon'); await t.waitForSelector('#bgmXong'); await t.waitForTimeout(500); }
 module.exports = [
   { ten: 'v1200-1-danh-sach', cho: '.gwrap', du_lieu: sach(), mo: ds },
   { ten: 'v1200-2-cho-bao-gia', cho: '.gwrap', du_lieu: sach(brief('Chờ báo giá', 'Designer', { them_gia: true }, [gia('G0', 'Nhà in Mẫu C', 8200000, 58.3, { tt: 'Chưa đồng ý', ly_do: 'Cao quá, hỏi thêm nhà khác' })], { ly_do: 'Cao quá, hỏi thêm nhà khác' })), mo: xem },
@@ -50,6 +69,15 @@ module.exports = [
   { ten: 'v1284-2-gan-giong', cho: '.gwrap', du_lieu: sach(brief('Chờ duyệt giá', 'Thu mua', { duyet_gia: true, them_gia: true, khong_in: true, sua_mau: true }, [gia('G1', 'Nhà in Mẫu A', 6960000, null)], { lan_truoc: null, soat: GAN }), { thu_mua: 1 }), mo: async function (t) { await xem(t); await t.evaluate(function () { document.getElementById('dinGg').open = true; }); await t.waitForTimeout(200); } },
   { ten: 'v1284-3-chia-se', cho: '.gwrap', du_lieu: sach(brief('Chờ báo giá', 'Designer', { them_gia: true, khong_in: true, sua_mau: true }, [], LINK)), mo: async function (t) { await chiaSe(t); await xem(t); } },
   { ten: 'v1284-4-can-sua', cho: '.gwrap', du_lieu: sach(CAN_SUA), mo: xem },
+  { ten: 'v1284-5-don-soan-san', cho: '.gwrap', du_lieu: Object.assign(sach(OK_TM, { thu_mua: 1 }), DON(1)), mo: soanDon },
+  { ten: 'v1284-6-don-chua-ma', cho: '.gwrap', du_lieu: Object.assign(sach(OK_TM, { thu_mua: 1 }), DON(0)), mo: soanDon },
+  { ten: 'v1284-7-sau-duyet', cho: '.gwrap', du_lieu: sach(OK_TM, { thu_mua: 1 }), mo: xem },
+  { ten: 'v1284-8-don-mua', cho: '.gwrap', du_lieu: Object.assign(sach(OK_TM, { thu_mua: 1 }), DON(1)), mo: async function (t) { await soanDon(t); await t.click('#bgmXong'); await t.waitForSelector('[data-bgmthem]'); await t.waitForTimeout(500); } },
+  { ten: 'v1284-9-don-de-tang', cho: '.gwrap', du_lieu: Object.assign(sach(OK_TM, { thu_mua: 1 }), TANG()), mo: soanDon },
+  { ten: 'v1284-10-don-tang-xong', cho: '.gwrap', du_lieu: Object.assign(sach(OK_TM, { thu_mua: 1 }), TANG()), mo: async function (t) { await soanDon(t); await t.click('#bgmXong'); await t.waitForSelector('[data-bgmthem]'); await t.waitForTimeout(500); } },
+  { ten: 'v1284-11-form-de-tang', cho: '.gwrap', du_lieu: sach(null, { soan: 0, thu_mua: 1, loai_tao: ['Bao bì', 'In ấn'] }), mo: async function (t) {
+    await ds(t); await t.click('#brfMoi'); await t.waitForSelector('#brfTen'); await t.click('[data-brfloai="In ấn"]'); await t.click('[data-brfcho="In để tặng"]'); await t.waitForTimeout(200);
+    await t.evaluate(function () { document.getElementById('brfCokhac').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } },
   { ten: 'v1200-8-form', cho: '.gwrap', du_lieu: sach(null, { soan: 0, thu_mua: 1, loai_tao: ['Bao bì', 'In ấn'] }), mo: async function (t) {
     await ds(t); await t.click('#brfMoi'); await t.waitForSelector('#brfTen'); await t.click('[data-brfloai="In ấn"]'); await t.click('[data-brfcho="In cho đơn khách"]'); await t.click('[data-brfcofile="1"]'); await t.waitForTimeout(200);
     await t.evaluate(function () { document.getElementById('brfCokhac').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); } }

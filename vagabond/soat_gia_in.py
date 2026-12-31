@@ -21,7 +21,7 @@ _DON_VI = r"(?:hop|tui|cai|to|tem|nhan|bo|cuon|thiep|chiec|ly|cup|de|bao|the|pho
 _SO_YC = re.compile(r"(?:(?:sl|so luong)\s*:?\s*(\d[\d.,]*))|(?:(\d[\d.,]*)\s*%s\b)" % _DON_VI)
 _KICH = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:mm|cm)?\s*[x*]\s*(\d+(?:[.,]\d+)?)(?:\s*(?:mm|cm)?\s*[x*]\s*(\d+(?:[.,]\d+)?))?\s*(mm|cm)?")
 # Loại vật: phải cùng loại mới gọi là gần giống.
-_LOAI = (("phong bi", "phong bi"), ("nhan", "nhan"), ("tem", "nhan"), ("sticker", "nhan"), ("hop", "hop"), ("tui", "tui"), ("thiep", "thiep"),
+_LOAI = (("phong bi", "phong bi"), ("nhan", "nhan"), ("tem", "nhan"), ("sticker", "nhan"), ("decal", "nhan"), ("hop", "hop"), ("tui", "tui"), ("thiep", "thiep"),
 	("card", "thiep"), ("cup", "cup"), ("ly", "ly"), ("de", "de"), ("menu", "menu"), ("khan", "khan"), ("bao", "bao"))
 _BO = set("in giay mau size mm cm gsm vgb logo banh the vagabond kich thuoc mat cho cua va moi file xanh den trang nau duong".split())
 

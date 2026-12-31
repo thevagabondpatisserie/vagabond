@@ -705,6 +705,8 @@
 - Duyệt giá: Thu mua hoặc giám đốc. Phần này không ghi sổ, không chi tiền; đơn mua, hoá đơn, thanh toán đi đường cũ.
 - Soát giá (anh Việt 31/12/2026, v1284): hệ thống nêu "những điểm bất thường" để Thu mua "đi thương lượng lại giá", vì Thu mua không nhớ được lịch sử mua hàng. Mô đun `soat_gia_in.py`, chỉ nhắc, không chặn duyệt. Mốc thương lượng là giá có thật với số lượng không nhiều hơn lần này quá 20%.
 - Đổi file, kích thước giữa chừng (v1284): không tạo lại brief. Link nhà in giữ nguyên mã; giá gửi từ trang mở trước khi đổi thì máy chủ từ chối.
+- Duyệt giá xong lên đơn mua ngay (anh Việt 31/12/2026: "chắc làm luôn màn lên đơn mua nếu được duyệt giá ở màn duyệt hả? Làm sao cho thao tác nhanh nhất nhỉ", v1284): bản soạn dựng từ báo giá đã duyệt (`dat_in.soan_don`), mở trên màn Soạn đơn từ báo giá có sẵn. Thu mua vẫn là người xác nhận, hệ thống không tự xác nhận đơn.
+- Hàng in để TẶNG thì ghi thẳng chi phí, không nhập kho (anh Việt 31/12/2026: "nhập chi phí"), tài khoản 6418 (kế toán trưởng 31/12/2026). Mô đun `in_tang.py`: một mã mua chung không quản kho, đơn xác nhận xong là không còn gì phải nhận, Kế toán vẫn là người ghi sổ hoá đơn. Bánh tặng giữ 64181. Lúc đem tặng có phải xuất hoá đơn không: đang hỏi lại kế toán trưởng, CHƯA thành luật. Chỉ áp cho hàng để tặng: tem nhãn trên bao bì và hàng in cho đơn khách giữ cách cũ.
 
 ## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)
 - Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.

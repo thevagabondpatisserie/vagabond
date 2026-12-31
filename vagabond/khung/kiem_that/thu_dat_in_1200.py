@@ -168,7 +168,7 @@ def _don():
 			# Tờ khác, để qua được lớp chặn cùng tệp và tới đúng lớp chặn của brief.
 			nhap2 = dict(nhap, tep=[{"url": _to_bao_gia(w).file_url, "loai": "bao-gia"}])
 			frappe.db.savepoint("kt1200")
-			_nem("đơn thứ hai từ cùng việc in", lambda: bg.luu(json.dumps(nhap2), brief=ma), frappe.PermissionError)
+			la("lưu lần nữa từ cùng việc in thì nhận lại đơn cũ", bg.luu(json.dumps(nhap2), brief=ma), {"don": don, "da_co": 1})
 			frappe.db.rollback(save_point="kt1200")
 			la("không thêm đơn", (frappe.db.count("Purchase Order"), B.chi_tiet(ma)["dat_in"]["don_mua"]), (so, don))
 		po = frappe.get_doc("Purchase Order", don)
@@ -190,6 +190,168 @@ def _don():
 		with _Doi(w["ds"]):
 			la("designer không thấy hoá đơn mua", B.chi_tiet(ma)["dat_in"]["hoa_don"], [])
 		la("xem brief không ghi sổ hoá đơn", frappe.db.get_value("Purchase Invoice", pi.name, "docstatus"), 0)
+
+
+@ca("v1284 thật: duyệt giá xong đơn mua soạn sẵn, lưu kèm tờ báo giá, xác nhận; bấm hai lần một đơn; giá chia lẻ không báo lệch; hoá đơn, đơn mua thấy in cho ai; không sinh bút toán")
+def _don_soan_san():
+	from vagabond import doi_chieu_mua, mua_hang
+	m = _mua()
+	mon = _dung(m, 8)
+	w = _w()
+	frappe.get_doc("User", w["tm"]).add_roles("Purchase User")
+	so_sach = lambda: (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"), frappe.db.count("Payment Entry"))
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w), um.patch.object(D, "nguoi_duyet_gia", lambda: [w["tm"]]):
+		truoc = so_sach()
+		d = _in(w, dung_cho=D.KHACH, don_khach="EV-GIA", muc_dich="Quà bàn tiệc giả")
+		ma = d["name"]
+		with _Doi(w["ds"]):
+			# 1.000.000 đ chia 3.000 cái ra 333,3333 đ: đơn giá phải làm tròn.
+			d = D.them_gia(ma, d["ban_luu"], json.dumps({"nha_in": m.ncc, "so_luong": 3000, "tong": 1000000, "ngay_giao": str(add_days(today(), 4))}), _to_bao_gia(w).name)
+			_nem("designer không soạn đơn", lambda: D.soan_don(ma), frappe.PermissionError)
+		with _Doi(w["tm"]):
+			_nem("chưa duyệt giá thì chưa có đơn", lambda: D.soan_don(ma), frappe.PermissionError)
+			d = D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][0]["ma"])
+			la("màn được bảo mở đơn ngay", (d["dat_in"]["mo_don"], d["dat_in"]["quyen"]["don_mua"]), (1, True))
+			po_truoc = frappe.db.count("Purchase Order")
+			s = D.soan_don(ma)
+			la("soạn chỉ đọc, chưa lập đơn nào", frappe.db.count("Purchase Order"), po_truoc)
+			x = s["d"]
+			la("điền sẵn từ báo giá đã duyệt", (x["ncc"], x["ngay_can"], x["tong_doc"], x["gom"], x["mon"][0]["sl"], x["mon"][0]["ma"]), (m.ncc, str(add_days(today(), 4)), 1000000.0, 1, 3000.0, ""))
+			x["mon"][0].update(ma=mon[0], dvt=m.dvt)
+			x["thue"] = "10%"
+			gui = json.dumps(dict(x, tep=[]))
+			xem = bg.xem_thu(gui)
+			la("tổng sau thuế đúng giá đã duyệt, lệch vì làm tròn thì không báo", (xem["so"]["khop"], abs(xem["tong"] - 1000000) < 50, xem["thue"]["tien"] > 0), (1, True, True))
+			don = bg.luu(gui, brief=ma)["don"]
+			la("bấm lần hai nhận lại đúng đơn đó", (bg.luu(gui, brief=ma), frappe.db.count("Purchase Order")), ({"don": don, "da_co": 1}, po_truoc + 1))
+			la("tờ báo giá tự nằm trong hồ sơ của đơn", frappe.db.count("File", {"attached_to_doctype": "Purchase Order", "attached_to_name": don}), 1)
+			la("tờ gốc còn trong brief", frappe.db.count("File", {"attached_to_doctype": B.DT, "attached_to_name": ma, "file_url": s["tep"][0]["url"]}), 1)
+			la("xác nhận", bg.xac_nhan(don)["docstatus"], 1)
+			doi = [{"ma": ma, "ten": d["ten"], "cho": D.KHACH, "don_khach": "EV-GIA", "muc_dich": "Quà bàn tiệc giả"}]
+			la("đơn mua nói in cho ai", mua_hang.xem_po(don)["viec_in"], doi)
+			la("đơn khác không bị gắn nhầm", D.cua_don(["KHONG-CO"]), [])
+		la("lập, xác nhận đơn không sinh bút toán nào", so_sach(), truoc)
+		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
+		pi = make_purchase_invoice(don)
+		pi.bill_no = "HD-%s" % w["tag"]
+		pi.insert(ignore_permissions=True)
+		la("hoá đơn của đơn cũng nói in cho ai", doi_chieu_mua._viec_in(pi.name), doi)
+
+
+def _tk_6418():
+	from vagabond import in_tang as T
+	ct = nen.cong_ty()
+	tk = frappe.db.get_value("Account", {"company": ct, "account_number": T.SO_TK, "is_group": 0, "disabled": 0}, "name")
+	if tk:
+		return tk
+	cha = frappe.db.get_value("Account", {"company": ct, "root_type": "Expense", "is_group": 1}, "name")
+	return frappe.get_doc(dict(doctype="Account", company=ct, account_name="KT1284 Chi phí khác", account_number=T.SO_TK, parent_account=cha,
+		account_currency=frappe.get_cached_value("Company", ct, "default_currency"), is_group=0)).insert(ignore_permissions=True).name
+
+
+@ca("v1284 thật: hàng in để tặng: đơn mua tự điền mã chung, xác nhận xong không ai phải nhận hàng; hoá đơn điện tử Nợ 6418 đúng tiền, Có phải trả, không sổ kho; tem nhãn cùng nhà in vẫn đi kho; huỷ đơn được")
+def _don_de_tang():
+	from vagabond import in_tang as T, mua_hang, nhan_hang
+	from vagabond.khung.kiem_that.he_so_252 import _luu
+	from vagabond.khung.kiem_that.thu_mua_hddt_227 import _nguon, _phieu
+	m = _mua()
+	hop = _dung(m, 8)[0]
+	w = _w()
+	ct = nen.cong_ty()
+	tk = _tk_6418()
+	la("tạo mã chung, chạy lại vẫn một mã", (T.dam_bao(), T.dam_bao(), frappe.db.count("Item Default", {"parent": T.MA, "company": ct})), (T.MA, T.MA, 1))
+	it = frappe.get_doc("Item", T.MA)
+	la("không quản kho, không bán, mua được", (it.is_stock_item, it.is_sales_item, it.is_purchase_item, it.is_fixed_asset), (0, 0, 1, 0))
+	# Kế toán đổi tài khoản trên mã thì lượt cập nhật sau không ghi đè.
+	dong = next(d for d in it.item_defaults if d.company == ct)
+	goc_tk = dong.expense_account
+	khac = frappe.db.get_value("Account", {"company": ct, "root_type": "Expense", "is_group": 0, "disabled": 0, "name": ["!=", goc_tk]}, "name")
+	frappe.db.set_value("Item Default", dong.name, "expense_account", khac)
+	T.dam_bao()
+	la("giữ tài khoản Kế toán chọn", frappe.db.get_value("Item Default", dong.name, "expense_account"), khac)
+	frappe.db.set_value("Item Default", dong.name, "expense_account", tk)
+	frappe.clear_document_cache("Item", T.MA)
+	frappe.get_doc("User", w["tm"]).add_roles("Purchase User")
+	so_sach = lambda: (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"))  # noqa: E731
+	def viec(cho, soan=None):
+		"""Việc in tới đơn mua đã xác nhận: (brief, đơn, bản soạn)."""
+		d = _in(w, khoa="khoa-" + frappe.generate_hash(length=6), dung_cho=cho)
+		with _Doi(w["tm"]):
+			d = D.them_gia(d["name"], d["ban_luu"], json.dumps({"nha_in": m.ncc, "so_luong": 100, "tong": 650000}))
+			d = D.duyet_gia(d["name"], d["ban_luu"], d["dat_in"]["bao_gia"][0]["ma"])
+			s = D.soan_don(d["name"])
+			x = dict(s["d"], thue=tm.KCT, tep=[])
+			if soan:
+				soan(x["mon"], s)
+			don = bg.luu(json.dumps(x), brief=d["name"])["don"]
+			bg.xac_nhan(don)
+		return d["name"], don, s
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w):
+		truoc = so_sach()
+		ma, don, s = viec(D.TANG)
+		la("mã chung điền sẵn, tên thật của món in vẫn trên dòng", (s["d"]["mon"][0]["ma"], s["d"]["mon"][0]["viet"]), (T.MA, frappe.db.get_value(B.DT, ma, "ten")))
+		po = frappe.get_doc("Purchase Order", don)
+		la("không còn gì phải nhận", (flt(po.per_received), po.items[0].received_qty, po.status, nhan_hang.con_lai_theo_don([don])[don]["sl_con"]), (100.0, 100.0, "To Bill", 0.0))
+		la("màn đơn mua nói không nhập kho", mua_hang.xem_po(don)["khong_kho"], 1)
+		la("xác nhận đơn không sinh bút toán", so_sach(), truoc)
+		la("mã chung không làm mốc so giá, không gợi ý, không nối vào brief", (T.MA in [x["ma"] for x in D._ma_goi_y(frappe.get_doc(B.DT, ma))], T.MA in [x["ma"] for x in bg.tim_mon()["ds"]],
+			T.MA in [x["ma"] for x in bg.tim_mon("", 1)["ds"]], frappe.db.get_value(B.DT, ma, "ma_hang") or ""), (False, False, True, ""))
+		# Brief ghi Tiệm dùng, Thu mua bấm Hàng để tặng ngay trên đơn.
+		def bam_tang(mon, s):
+			la("việc thường không tự điền mã chung, nhưng có nút", (mon[0]["ma"], s["tang"]), ("", T.MA))
+			mon[0].update(ma=T.MA, dvt=it.stock_uom)
+		ma2, _don2, _s = viec(D.TIEM, bam_tang)
+		la("brief ghi theo là để tặng", frappe.db.get_value(B.DT, ma2, "dung_cho"), D.TANG)
+		# Đơn lẫn hàng tồn kho: chỉ dòng để tặng khỏi nhận, hộp vẫn chờ Kho.
+		def them_hop(mon, s):
+			mon[0].update(sl=50, gia=1000)
+			mon.append(dict(mon[0], ma=hop, dvt=m.dvt, sl=6, gia=100000, viet="Hộp"))
+		_ma3, don3, _s = viec(D.TANG, lambda mon, s: them_hop(mon, s))
+		la("hộp vẫn phải nhận", (nhan_hang.con_lai_theo_don([don3])[don3]["sl_con"], frappe.db.get_value("Purchase Order", don3, "status"), mua_hang.xem_po(don3)["khong_kho"]), (6.0, "To Receive and Bill", 0))
+		p3 = frappe.get_doc("Purchase Order", don3)
+		p3.flags.ignore_permissions = True
+		p3.cancel()
+		la("huỷ đơn được", p3.docstatus, 2)
+	# Hoá đơn điện tử của nhà in về, Kế toán gắn mã chung, ghi sổ.
+	ten = "Thiệp ca kiểm " + w["tag"]
+	goc = _nguon([dict(ten=ten, sluong=100, dgia=6500, thtien=650000, dvtinh=it.stock_uom, tchat=1)], 0, 650000)
+	hd = _phieu([(ten, 100, 6500)], mon=T.MA)
+	_luu(hd)
+	hd.custom_minvoice_id = goc.name
+	hd.save()
+	hd.submit()
+	gl = nen.so_cai_cua(hd)
+	la("Nợ 6418 đúng số trên hoá đơn", sum(d.debit - d.credit for d in gl if d.account == tk), 650000)
+	la("Có phải trả nhà cung cấp", [(d.account, d.credit - d.debit) for d in gl if d.account == hd.credit_to], [(hd.credit_to, 650000)])
+	la("chỉ hai tài khoản, cân", ({d.account for d in gl}, sum(d.debit - d.credit for d in gl)), ({tk, hd.credit_to}, 0))
+	la("không sổ kho", frappe.db.count("Stock Ledger Entry", {"voucher_type": hd.doctype, "voucher_no": hd.name}), 0)
+	la("không nhớ tên hàng này vào mã chung", frappe.db.count("MInvoice NCC Map", {"item_code": T.MA}), 0)
+
+
+@ca("v1284 thật: giá nhà in gửi qua link, không kèm tờ nào: vẫn lên đơn được, brief nhớ nhà cung cấp đã chọn; thuế theo đơn gần nhất của nhà đó; mã gợi ý chỉ trong nhóm đồ in")
+def _don_khong_to():
+	m = _mua()
+	mon = _dung(m, 8)
+	w = _w()
+	frappe.get_doc("User", w["tm"]).add_roles("Purchase User")
+	la("nhà chưa có đơn cũ thì không đoán thuế", D._thue_lan_truoc(None)[0], tm.CHUA_CHON)
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w):
+		d = _in(w)
+		ma = d["name"]
+		with _Doi(w["tm"]):
+			d = D.them_gia(ma, d["ban_luu"], json.dumps({"ten_nha_in": "Nhà lạ %s" % w["tag"], "so_luong": 0, "tong": 300000}))
+			d = D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][0]["ma"])
+			s = D.soan_don(ma)
+			la("nhà lạ để người chọn, không tệp", (s["d"]["ncc"], s["tep"], s["d"]["mon"][0]["sl"], s["d"]["mon"][0]["gia"]), ("", [], 1, 300000.0))
+			gui = dict(s["d"], ncc=m.ncc, thue=tm.KCT, tep=[])
+			gui["mon"][0].update(ma=mon[0], dvt=m.dvt)
+			don = bg.luu(json.dumps(gui), brief=ma)["don"]
+			bg.xac_nhan(don)
+			la("brief nhớ nhà cung cấp", (frappe.db.get_value(B.DT, ma, "nha_in"), frappe.db.get_value("Vagabond Brief Bao Gia", {"parent": ma}, "nha_in")), (m.ncc, m.ncc))
+			_nem("đơn không từ việc in thì vẫn phải có tờ báo giá", lambda: bg.luu(json.dumps(gui)), frappe.ValidationError)
+			la("lần sau thuế theo đơn này", D._thue_lan_truoc(m.ncc)[0], tm.KCT)
+			nhom = {frappe.db.get_value("Item", x["ma"], "item_group") for x in D._ma_goi_y(frappe.get_doc(B.DT, ma))}
+			dung("gợi ý chỉ trong nhóm đồ in", nhom <= set(D.NHOM_HANG_IN))
 
 
 @ca("v1200 thật: Thu mua lập được brief in, không lập được brief mạng xã hội; không thấy brief mạng xã hội")

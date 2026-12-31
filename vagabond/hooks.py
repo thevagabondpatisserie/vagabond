@@ -435,6 +435,8 @@ doc_events = {
 			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung",
 			# 30/12/2026: hộp, cup bánh mùa đặt vượt số cần thì giữ lý do, người đặt; chỉ nhắc, không chặn.
 			"vagabond.nen_dat.ghi_vet_don_mua"],
+		# v1284: hàng in để tặng không nhập kho, xác nhận xong là không còn gì phải nhận (in_tang.py).
+		"on_submit": "vagabond.in_tang.khi_xac_nhan_don",
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -1585,6 +1587,8 @@ after_migrate.append("vagabond.bao_bi.them_vao_mau_in")
 after_migrate.append("vagabond.in_don_mua.sua_mau_in_tren_site")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
+# v1284 (31/12/2026): mã mua chung cho hàng in để tặng, ghi thẳng chi phí 6418.
+after_migrate.append("vagabond.in_tang.sau_cap_nhat")
 # v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
 # (Custom Field tạo trên Desk). Chỉ chèn lựa chọn thiếu, không đổi giá trị nào.
 after_migrate.append("vagabond.bep_phu_trach.dung")

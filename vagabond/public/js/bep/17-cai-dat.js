@@ -1893,6 +1893,9 @@ function posSheetChonCombo(c, xong) {
 
    Man nay chi hoi BAY thu. Ma hang, ba co mua/ban/ton kho va don vi tinh
    thi may tu dat theo LOAI HANG. */
+/* dmSau: dòng hàng của đơn mua đang chờ mã mới (bgmMoMa). */
+var dmSau = null;
+function dmChoDon() { return dmSau && S.stack[S.stack.length - 2] === scrDonBaoGia && BGM && BGM.d && BGM.d.mon.indexOf(dmSau) >= 0; }
 var dmCai = null, dmVe = null, dmTre = null, dmVuaTao = null, dmNangCao = 0;
 var dmTimTu = '', dmTimTre = null, dmTimDs = null, dmTimTrang = 1;
 
@@ -1927,7 +1930,7 @@ function dmDraw(giuCuon) {
   var html = '<div class="card" style="padding:13px 14px">' +
     '<div style="font-size:13px;color:#98a2b3">MỞ MÃ HÀNG MỚI</div>' +
     '<div style="font-size:13.5px;color:#374151;line-height:1.6;margin-top:4px">' +
-    'Chỉ điền bảy ô. Mã hàng, đơn vị tính và ba cờ mua - bán - tồn kho thì máy tự đặt theo loại hàng.</div></div>';
+    'Chỉ điền bảy ô. Mã hàng, đơn vị tính và ba cờ mua - bán - tồn kho thì máy tự đặt theo loại hàng.' + (dmChoDon() ? ' <b>Tạo xong tự quay lại đơn mua đang soạn.</b>' : '') + '</div></div>';
 
   html += '<div class="card" style="padding:4px 14px 14px">';
 
@@ -2509,6 +2512,7 @@ async function dmTao() {
   dmVe.bb = null;
   dmKq = null;
   toast('Đã mở mã ' + r.ma);
+  if (dmChoDon()) { var m = dmSau; dmSau = null; back(); return bgmDatMa(m, r.ma); }
   dmDraw();
 }
 

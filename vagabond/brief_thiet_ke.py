@@ -39,6 +39,7 @@ LOAI = (L_MXH, L_BAO_BI, L_VIDEO, L_IN)
 LOAI_GIAM_DOC = (L_BAO_BI, L_VIDEO)
 # Duyệt thiết kế xong còn đi nhà in: báo giá, Thu mua duyệt giá, đặt in (dat_in.py).
 LOAI_IN = (L_BAO_BI, L_IN)
+CHO_AI = ("Tiệm dùng", "In để tặng", "In cho đơn khách")
 
 TT_CHO_NHAN, TT_LAM, TT_DUYET, TT_SUA = "Chờ nhận", "Đang làm", "Chờ duyệt", "Cần sửa"
 TT_GD, TT_XONG, TT_HUY = "Chờ giám đốc", "Đã duyệt", "Đã huỷ"
@@ -114,7 +115,7 @@ def chuan(d):
 	if loai not in LOAI_IN:
 		ra["chat_lieu"] = ""
 	# In ấn phải chọn; bao bì gần như luôn của tiệm nên để trống là Tiệm dùng.
-	ra["dung_cho"] = d.get("dung_cho") if loai in LOAI_IN and d.get("dung_cho") in ("Tiệm dùng", "In cho đơn khách") else ("Tiệm dùng" if loai == L_BAO_BI else "")
+	ra["dung_cho"] = d.get("dung_cho") if loai in LOAI_IN and d.get("dung_cho") in CHO_AI else ("Tiệm dùng" if loai == L_BAO_BI else "")
 	if ra["dung_cho"] != "In cho đơn khách":
 		ra["don_khach"] = ""
 	if loai != L_IN:
@@ -142,7 +143,7 @@ def thieu(d, hom_nay, han_cu=None):
 	if d["loai"] == L_IN and not d.get("co_khac"):
 		ra.append("Điền khổ cần in")
 	if d["loai"] == L_IN and not d.get("dung_cho"):
-		ra.append("Chọn In cho ai: tiệm dùng hay in cho đơn khách")
+		ra.append("Chọn In cho ai: tiệm dùng, để tặng hay in cho đơn khách")
 	if not d.get("chu_bat_buoc"):
 		ra.append("Điền Chữ bắt buộc có (không có chữ thì ghi Không có chữ)")
 	n = ngay(d.get("han"))

@@ -2288,8 +2288,8 @@ function scrBrfSoan(ma) {
   if (f.loai === 'In ấn') html += brfO('co_khac', 'Khổ cần in', '', 'Ví dụ: A5 dọc, in hai mặt');
   if (brfLoaiIn(f.loai)) {
     var cho = f.dung_cho || (f.loai === 'Bao bì' ? 'Tiệm dùng' : '');
-    html += '<div class="brf-n">In cho ai</div><div class="brf-c">' + ['Tiệm dùng', 'In cho đơn khách'].map(function (x) { return chip('data-brfcho="' + x + '"', x, cho === x); }).join('') + '</div>' +
-      '<div class="brf-g">' + (cho === 'In cho đơn khách' ? 'Tiền in tính vào đơn của khách và lên hoá đơn xuất cho khách.' : 'Tiền in là chi phí của tiệm.') + '</div>' +
+    html += '<div class="brf-n">In cho ai</div><div class="brf-c">' + ['Tiệm dùng', 'In để tặng', 'In cho đơn khách'].map(function (x) { return chip('data-brfcho="' + x + '"', x, cho === x); }).join('') + '</div>' +
+      '<div class="brf-g">' + (cho === 'In cho đơn khách' ? 'Tiền in tính vào đơn của khách và lên hoá đơn xuất cho khách.' : cho === 'In để tặng' ? 'Mua về để tặng: tiền in ghi thẳng chi phí, không nhập kho.' : 'Tiền in là chi phí của tiệm.') + '</div>' +
       (cho === 'In cho đơn khách' ? brfO('don_khach', 'Đơn của khách', '(mã đơn hoặc tên khách)', 'Ví dụ: mã đơn event') : '');
     var ni = (c.nha_in || []).filter(function (x) { return x.name === f.nha_in; })[0];
     html += '<div class="brf-n">Nhà in <span>(nếu đã biết)</span></div>' + brfOChon('brfNhaIn', ni ? ni.ten : '', 'Chọn nhà cung cấp') +
@@ -2697,7 +2697,6 @@ function dinKhoi(d) {
     return '<div class="brf-tep"><span aria-hidden="true">📄</span><span style="flex:1;min-width:0">Hoá đơn ' + brfNgay(r.ngay) + ', ' + money(r.tong) + ' đ<br><span class="brf-g"' + (Math.abs(lech) > 1 ? ' style="color:#a82626"' : '') + '>' +
       (Math.abs(lech) <= 1 ? 'Khớp giá đã duyệt' : (lech > 0 ? 'Cao' : 'Thấp') + ' hơn giá đã duyệt ' + money(Math.abs(lech)) + ' đ') + '</span></span><span class="st brf-tt ' + (r.tt === 'Đã trả đủ' ? 'g' : 'w') + '">' + h(r.tt) + '</span></div>';
   }).join('');
-  if (q.don_mua && !x.doc_duoc) ht += '<div class="brf-g">Báo giá đã duyệt không kèm ảnh hay PDF: lập đơn mua ở màn Đơn mua hàng.</div>';
   var nut = [];
   if (q.them_gia && x.tt === 'Chờ duyệt giá') nut.push('<button class="btn gh brf-nho" id="dinThem">＋ Báo giá khác</button>');
   if (q.them_gia && (x.link || x.tt === 'Chờ duyệt giá')) nut.push('<button class="btn gh brf-nho" id="dinGui">' + (x.link ? 'Sửa quy cách gửi nhà in' : 'Gửi nhà in khác') + '</button>');
@@ -2714,8 +2713,8 @@ function dinChan(d) {
   var x = d.dat_in, q = x.quyen;
   if (q.duyet_gia) return '<div class="brf-f"><button class="btn gh" id="dinChe">Chưa đồng ý</button><button class="btn" id="dinDuyet">Duyệt giá</button></div>';
   if (q.them_gia && x.tt === 'Chờ báo giá') return x.link ? '<button class="btn" id="dinThem1" style="margin:0">Ghi báo giá</button>' : '<div class="brf-f"><button class="btn gh" id="dinThem1">Ghi báo giá</button><button class="btn" id="dinGui1">Gửi nhà in</button></div>';
-  var don = q.don_mua && x.doc_duoc ? '<button class="btn' + (q.da_dat ? ' gh' : '') + '" id="dinDon" style="margin:0">Soạn đơn mua</button>' : '', dat = q.da_dat ? '<button class="btn" id="dinDat" style="margin:0">Đã đặt in</button>' : '';
-  return don && dat ? '<div class="brf-f">' + don + dat + '</div>' : don || dat;
+  var don = q.don_mua ? '<button class="btn' + (q.da_dat && !x.mo_don ? ' gh' : '') + '" id="dinDon" style="margin:0">Soạn đơn mua</button>' : '', dat = q.da_dat ? '<button class="btn' + (don && x.mo_don ? ' gh' : '') + '" id="dinDat" style="margin:0">Đã đặt in</button>' : '';
+  return don && dat ? '<div class="brf-f">' + (x.mo_don ? dat + don : don + dat) + '</div>' : don || dat;
 }
 function dinNoi(b, d) {
   var x = d.dat_in, t = { ma: d.name, ban_luu: d.ban_luu };
@@ -2751,12 +2750,7 @@ function dinNoi(b, d) {
     if (n && BRF.d === d) brfLam('da_dat', Object.assign({ ngay_giao: n }, t), 'Đã ghi đặt in.', DIN_P);
   });
   brfNut(b, 'dinLai', function () { dinInLai(d); });
-  brfNut(b, 'dinDon', async function () {
-    var r, top = S.stack[S.stack.length - 1];
-    busy(1);
-    try { r = await api('vagabond.dat_in.tep_soan_don', { ma: d.name }); } catch (e) { return baoTin(errMsg(e)); } finally { busy(0); }
-    if (S.stack[S.stack.length - 1] === top && BRF.d === d) bgmDoc(r.tep, d.name);
-  });
+  brfNut(b, 'dinDon', function () { bgmTuBrief(d.name); });
   brfNut(b, 'dinMoDon', function () { poXem = x.don_mua; go(scrDonMuaXem); });
 }
 async function dinChep(d) { toast(await bdChepChu(dinLoiNho(d)) ? (navigator.share ? 'Đã chép. Dán vào Zalo, hoặc bấm Chia sẻ link.' : 'Đã chép. Mở Zalo, dán vào khung chat với nhà in.') : 'Máy không cho chép. Bấm Xem như nhà in rồi chép địa chỉ.', 4000); }
@@ -2790,8 +2784,10 @@ function dinGuiNhaIn(d) {
 async function dinDuyetGia(d, ma, chac) {
   var g = d.dat_in.bao_gia.filter(function (x) { return x.ma === ma; })[0]; if (!g) return;
   var khac = d.dat_in.bao_gia.filter(function (x) { return x.tt === 'Chờ duyệt' && x.ma !== ma; }).length;
-  if (!chac && !(await confirmSheet('Duyệt giá ' + money(g.tong) + ' đ?', g.nha_in + (g.lech != null ? ', đơn giá ' + dinLech(g.lech) : '') + '.' + (khac ? ' ' + khac + ' báo giá kia thành Không chọn.' : '') + ' Designer nhận tin để đặt in.', 'Duyệt giá'))) return;
-  if (BRF.d === d) brfLam('duyet_gia', { ma: d.name, ban_luu: d.ban_luu, dong: ma }, 'Đã duyệt giá, designer nhận tin đặt in.', DIN_P);
+  if (!chac && !(await confirmSheet('Duyệt giá ' + money(g.tong) + ' đ?', g.nha_in + (g.lech != null ? ', đơn giá ' + dinLech(g.lech) : '') + '.' + (khac ? ' ' + khac + ' báo giá kia thành Không chọn.' : '') + ' Designer nhận tin để đặt in.' + (d.dat_in.mo_don ? ' Đơn mua soạn sẵn hiện ngay sau đó.' : ''), 'Duyệt giá'))) return;
+  if (BRF.d !== d) return;
+  var r = await brfLam('duyet_gia', { ma: d.name, ban_luu: d.ban_luu, dong: ma }, 'Đã duyệt giá, designer nhận tin đặt in.', DIN_P);
+  if (r && r.dat_in && r.dat_in.mo_don && r.dat_in.quyen.don_mua) return bgmTuBrief(d.name);
 }
 /* Bấm trong thân màn. Trả 1 khi đã nhận. */
 function dinBam(e, d) {
@@ -2895,7 +2891,7 @@ async function dinInLai(d) {
   /* Mẫu từng in cho đơn khách: hỏi đơn lần này, brief mới duyệt sẵn nên không sửa lại được. */
   var cho = d.dung_cho, don = '';
   if (cho === 'In cho đơn khách') {
-    cho = await hoiChon('Lần này in cho ai', '', [{ k: 'In cho đơn khách', nhan: 'Đơn khách khác', mo_ta: 'Ghi mã đơn ở bước sau' }, { k: 'Tiệm dùng', nhan: 'Tiệm dùng', mo_ta: 'Chi phí của tiệm' }]);
+    cho = await hoiChon('Lần này in cho ai', '', [{ k: 'In cho đơn khách', nhan: 'Đơn khách khác', mo_ta: 'Ghi mã đơn ở bước sau' }, { k: 'Tiệm dùng', nhan: 'Tiệm dùng', mo_ta: 'Chi phí của tiệm' }, { k: 'In để tặng', nhan: 'In để tặng', mo_ta: 'Ghi thẳng chi phí, không nhập kho' }]);
     if (!cho || BRF.d !== d) return;
     if (cho === 'In cho đơn khách') {
       don = await hoiChu('Đơn của khách lần này', 'Lần trước in cho ' + (d.don_khach || 'đơn chưa ghi mã') + '.', brfNho('in_lai_don', d), { goi_y: 'Mã đơn hoặc tên sự kiện', bat_buoc: 1, nut: 'Tiếp' });

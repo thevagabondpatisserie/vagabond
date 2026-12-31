@@ -629,19 +629,18 @@ Báo giá chờ duyệt nào hệ thống cũng soát sẵn, điểm đáng nói
 - Lần trước in nhiều hơn hẳn thì hệ thống không lấy giá đó làm mức đề nghị.
 
 ## Đặt in: duyệt giá, in lại
-Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách, đơn mua in
+Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]], [[Soạn đơn mua]] |
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]] |
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Đã đặt in]], [[In lại mẫu này]] |
 
 **Các bước**
-1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm (Designer nhận thông báo app). Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
+1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
 2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại. Kế toán không duyệt giá in, chỉ thanh toán khi có hoá đơn.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
-4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
-5. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
+4. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -651,8 +650,27 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 
 **Lưu ý**
 - In cho đơn khách: đơn của khách phải có dòng tiền in thì hoá đơn xuất cho khách mới có khoản này.
-- Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 - Tìm file, giá cũ: chọn loại Bao bì hoặc In ấn, trạng thái [[Đã đặt in]].
+
+## Đặt in: đơn mua, hàng in để tặng
+Từ khoá: đơn mua in, soạn đơn mua, in để tặng, hàng tặng, 6418, hoá đơn nhà in, tạo mã bao bì
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Soạn đơn mua]], [[Xác nhận đơn mua]] |
+| Kế toán | Đối chiếu hoá đơn mua | Khung Đặt in ở đầu màn |
+
+**Các bước**
+1. Duyệt giá xong thì đơn mua soạn sẵn hiện ngay: nhà in, số lượng, giá, ngày giao đã điền. Xem lại rồi bấm [[Xác nhận đơn mua]]. Đóng nhầm thì mở lại brief, bấm [[Soạn đơn mua]].
+2. Chưa có mặt hàng thì chọn ở dòng Có phải là, bấm [[Chọn mã]], hoặc [[Chưa có mã, tạo mã mới]].
+3. Báo giá nhiều món thì bấm [[Thêm mặt hàng]] hoặc [[Đọc từng dòng báo giá]].
+4. Hàng in để tặng: chọn In để tặng lúc giao việc thì đơn điền sẵn mã In ấn để tặng. Việc cũ chưa chọn thì bấm [[Hàng để tặng, không nhập kho]] trên đơn.
+
+**Lưu ý**
+- Hàng in để tặng ghi thẳng chi phí 6418, không có phiếu nhập kho. Hoá đơn nhà in về, Kế toán gắn mã In ấn để tặng cho dòng hàng rồi ghi sổ. Bánh tặng vẫn theo cách cũ.
+- Đơn mua và màn đối chiếu hoá đơn mua đều ghi in cho ai, mục đích gì.
+- Thuế suất điền theo đơn gần nhất với nhà in đó. Báo giá lần này khác thì đổi, tổng tiền vẫn đúng giá đã duyệt.
+- Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 
 ## Tin việc Marketing báo qua app, không vào nhóm Zalo
 Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin

@@ -73,7 +73,7 @@ function may(d, cai) {
   const s = { goi: [], tra: {} };
   s.goiHam = function (m, a) {
     const v = m.replace(/^vagabond\./, ''); s.goi.push({ v: v, a: JSON.parse(JSON.stringify(a || {})) });
-    if (s.tra[v]) return s.tra[v]();
+    if (s.tra[v]) return s.tra[v](a || {});
     if (v === 'brief_thiet_ke.cai_dat') return Promise.resolve(Object.assign({ soan: 0, thu_mua: 0, loai_tao: [], nguoi: NGUOI, nha_in: [{ name: 'NCC-MAU', ten: 'In Mẫu' }], kho: [] }, cai || {}));
     return Promise.resolve(d);
   };
@@ -173,10 +173,47 @@ function may(d, cai) {
   s.tra['dat_in.tep_soan_don'] = () => Promise.resolve({ tep: [{ url: '/private/files/bg.pdf', ten: 'bg.pdf' }] });
   s.tra['bao_gia_mua.doc_bao_gia'] = () => Promise.resolve({ ma: 'L2' });
   s.tra['bao_gia_mua.luu'] = () => Promise.resolve({ don: 'PO-GIA' });
+  s.tra['bao_gia_mua.xem_thu'] = () => Promise.resolve({ tong: 5000000, tien_hang: 4629630, thue: { nhan: '8%', tien: 370370, chon: '8%' }, so: { khop: 1, lech: 0 } });
+  s.tra['nen_dat.xem'] = () => Promise.resolve({ vuot: [] });
+  s.tra['bao_gia_mua.mon_da_chon'] = x => Promise.resolve({ ma: x.ma, ten: 'Decal mẫu', dvt: 'Cái', dvts: ['Cái'], nhac_dvt: '' });
+  s.tra['danh_muc.tao'] = () => Promise.resolve({ ma: 'VVPP-MOI', ten: 'Decal mới', nhom: 'Văn phòng phẩm', dvt: 'Cái' });
+  s.tra['dat_in.soan_don'] = () => Promise.resolve({ ten: 'Hộp mẫu', doc_duoc: 1, tao_ma: 1, nhom: 'Văn phòng phẩm', kho: 'A5', tep: [{ url: '/private/files/goc.pdf', ten: 'goc.pdf' }],
+    d: { ncc: 'N1', ten_ncc: 'In G1', ncc_viet: 'In G1', ncc_chon: [], ngay_can: '2027-01-05', thue: '8%', gom: 1, thue_ly_do: '', thue_chac: 1, tong_doc: 5000000, so: '', khac: [],
+      mon: [{ viet: 'Hộp mẫu', dvt_viet: 'cái', sl: 1000, gia: 5000, thue: '', ma: '', ten: '', dvt: '', dvts: [], nhac: [], chon: [{ ma: 'HI1', ten: 'Decal mẫu' }] }] } });
   await a.mo('go(function () { return scrBrfXem("' + MA + '"); })'); await a.bam('#dinDon');
-  ra.don = [JSON.parse(s.lan('bao_gia_mua.doc_bao_gia')[0].a.urls)[0], a.chay('BGM.brief')];
-  a.chay('BGM.tt = "xong"; BGM.d = { thue: "8%", mon: [], so: "" }; bgmLuuDon()'); await nghi();
-  ra.don_luu = s.lan('bao_gia_mua.luu')[0].a.brief;
+  ra.don = [s.lan('dat_in.soan_don').length, s.lan('bao_gia_mua.doc_bao_gia').length, a.chay('BGM.brief')];
+  /* Chưa có mã: mở màn Danh mục điền sẵn, tạo xong quay lại đơn với đúng mã mới. */
+  a.chay('bgmMoMa(BGM.d.mon[0])'); await nghi();
+  ra.don_tao_ma = JSON.parse(a.chay('JSON.stringify([dmVe.nhom, dmVe.loai, dmVe.ten, dmVe.quy_cach, dmChoDon()])'));
+  a.chay('dmCai = { nhom: [], loai: [{ k: "nvl", mua: 1, ban: 0, ton: 1 }], bao_bi: { bo: [] } }; dmDoc = function () {}; dmTao()'); await nghi(); await nghi();
+  ra.don_ma_moi = [a.chay('BGM.d.mon[0].ma'), a.chay('S.stack[S.stack.length - 1] === scrDonBaoGia'), a.chay('dmSau')];
+  a.chay('bgmThemMon()'); ra.don_them = [a.chay('BGM.d.mon.length'), a.chay('BGM.d.mon[1].chon.length'), a.chay('BGM.d.mon[1].gia')];
+  a.chay('BGM.d.mon.pop(); BGM.d.mon[0].ma = "HI1"');
+  ra.don_nhap = JSON.parse(a.chay('JSON.stringify((function (v) { return [v.brief, v.san, !!v.soan]; })(SD_MAN.don_bao_gia.lay()))'));
+  a.g.__hoi.length = 0; a.chay('BGM.tien = { so: { khop: 1 } }; scrDonBaoGia()'); await a.bam('#bgmXong'); await nghi();
+  const l1 = s.lan('bao_gia_mua.luu')[0].a;
+  ra.don_luu = [l1.brief, JSON.parse(l1.du_lieu).tep, s.lan('bao_gia_mua.xac_nhan').map(x => x.a.name), a.g.__hoi.length];
+
+  /* Lưu nháp thì không tự xác nhận. */
+  a.chay('bgmTuBrief("' + MA + '")'); await nghi(); a.chay('BGM.d.mon[0].ma = "HI1"; BGM.tien = { so: { khop: 1 } }; bgmLuuDon()'); await nghi(); await nghi();
+  ra.don_chi_nhap = [s.lan('bao_gia_mua.luu').length, s.lan('bao_gia_mua.xac_nhan').length];
+
+  /* Hàng in để tặng: nút trên dòng chưa có mã, chọn xong thì nói không nhập kho; không có mã chung thì không có nút. */
+  const dong = (m, t) => a.chay('bgmMonHtml(' + JSON.stringify(Object.assign({ viet: 'x', nhac: [], dvts: [] }, m)) + ', 0, 1, ' + JSON.stringify(t) + ')');
+  ra.tang = [dong({}, 'IN-TANG').indexOf('data-bgmtang') > 0, dong({}, '').indexOf('data-bgmtang') < 0, dong({ ma: 'IN-TANG', ten: 'In ấn để tặng' }, 'IN-TANG').indexOf('Kho không phải nhập kho') > 0, dong({ ma: 'HI1' }, 'IN-TANG').indexOf('nhập kho') < 0];
+  ra.la_tang = JSON.parse(a.chay('JSON.stringify((function () { BGM = { soan: { tang: "IN-TANG" } }; var r = [bgmLaTang([{ ma: "IN-TANG" }]), bgmLaTang([{ ma: "IN-TANG" }, { ma: "HI1" }])]; BGM = { soan: { tang: "" } }; r.push(bgmLaTang([{ ma: "" }])); return r; })())'));
+
+  /* Duyệt giá xong thì đơn mua soạn sẵn mở luôn cho Thu mua; người chỉ xem giá thì ở lại brief. */
+  ra.duyet_mo = [];
+  for (const mo of [1, 0]) {
+    const s2 = may(brief('Chờ duyệt giá', { duyet_gia: true }, [gia('G1', 5000000, null)], {}, { mo_don: mo }), TM), a2 = appMoi(s2, 'tm@vagabond.invalid');
+    s2.tra['dat_in.soan_don'] = s.tra['dat_in.soan_don']; s2.tra['bao_gia_mua.xem_thu'] = s.tra['bao_gia_mua.xem_thu'];
+    s2.tra['dat_in.duyet_gia'] = () => Promise.resolve(brief('Đã duyệt giá', { don_mua: true, da_dat: true }, [], {}, { mo_don: mo }));
+    await a2.mo('go(function () { return scrBrfXem("' + MA + '"); })'); await a2.bam('#dinDuyet'); await nghi();
+    ra.duyet_mo.push([s2.lan('dat_in.soan_don').length, a2.chay('S.stack[S.stack.length - 1] === scrDonBaoGia')]);
+  }
+  ra.vin = [a.chay('vinKhoi([])'), a.chay('vinKhoi([{ ten: "Decal <b>", cho: "In cho đơn khách", don_khach: "EV-1", muc_dich: "" }])').indexOf('In cho đơn khách, EV-1') > 0];
+  ra.tron = [2, 0].map(l => a.chay('BGM = { d: { tong_doc: 5 }, san: 1, tien: { tong: 7, so: { khop: 1, lech: ' + l + ' } } }; bgmSoHtml()').indexOf('làm tròn') > 0);
 
   s = may(brief('Chờ báo giá', {}), { thu_mua: 1, loai_tao: ['Bao bì', 'In ấn'] }); a = appMoi(s, 'tm@vagabond.invalid');
   await a.mo('brfMoi()'); await nghi();

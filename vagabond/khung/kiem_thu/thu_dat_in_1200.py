@@ -56,6 +56,48 @@ def _so():
 	la("hai tờ cùng tiền thì không đoán", D.khop_hoa_don(hd + [{"name": "C", "tong": 100000}], 100000), [])
 
 
+@ca("v1284 đơn mua soạn sẵn từ giá đã duyệt: đơn giá đã gồm thuế, ngày giao đã qua thì lấy ngày mặc định, thiếu số lượng thì nhắc")
+def _soan_san():
+	ncc = {"ma": "N1", "ten": "In A", "viet": "In A", "chon": []}
+	r = {"so_luong": 1000, "tong": 5000000, "ngay_giao": "2027-01-05"}
+	s = lambda r, hang=None: D.ban_soan(r, "Decal mẫu", hang, [{"ma": "X", "ten": "x"}], ncc, "8%", "", "2026-12-31", "2027-01-07")  # noqa: E731
+	d = s(r, {"ma": "HI1", "ten": "Decal", "dvt": "Cái", "dvts": ["Cái"], "nhac_dvt": ""})
+	la("đủ ô", (d["ncc"], d["ngay_can"], d["gom"], d["tong_doc"], d["thue"], d["thue_chac"]), ("N1", "2027-01-05", 1, 5000000.0, "8%", 1))
+	la("dòng hàng", [d["mon"][0][k] for k in ("viet", "ma", "sl", "gia", "nhac")], ["Decal mẫu", "HI1", 1000.0, 5000.0, []])
+	la("ngày giao đã qua, chưa ghi", [s(dict(r, ngay_giao=x))["ngay_can"] for x in ("2026-12-30", "2026-12-31", None)], ["2027-01-07", "2026-12-31", "2027-01-07"])
+	k = s(dict(r, so_luong=0))["mon"][0]
+	la("không ghi số lượng", (k["sl"], k["gia"], len(k["nhac"]), k["ma"]), (1, 5000000.0, 1, ""))
+
+
+@ca("v1284 in để tặng: brief nhận lựa chọn mới; tài khoản Kế toán đã khai thì giữ; đơn lẫn hàng tồn kho thì vẫn phải nhận")
+def _in_tang():
+	from vagabond import brief_thiet_ke as B, in_tang as T, ma_trung
+	la("ba lựa chọn một nguồn", set(B.CHO_AI), set(D.DUNG_CHO))
+	la("brief giữ In để tặng, bỏ đơn khách", [B.chuan({"loai": "In ấn", "dung_cho": x, "don_khach": "EV"})[k] for x, k in ((D.TANG, "dung_cho"), (D.TANG, "don_khach"), ("lạ", "dung_cho"))], [D.TANG, "", ""])
+	tk = {"A": "6418 - A", "B": "6418 - B", "C": None}
+	la("chỉ thêm chỗ trống", T.con_thieu([{"company": "A", "expense_account": "6417 - A"}, {"company": "B", "expense_account": ""}], tk), [("B", "6418 - B")])
+	la("chạy lại không đổi", T.con_thieu([{"company": "A", "expense_account": "x"}, {"company": "B", "expense_account": "y"}], tk), [])
+	la("đơn toàn hàng tặng", [T.tat_ca_khong_kho(x) for x in ([T.MA], [T.MA, "HI1"], [])], [True, False, False])
+	la("mã cố định, không bị luật tên mã chặn", ma_trung.la_ma_he_thong(T.MA), True)
+
+
+@ca("v1284 tổng đơn lệch vì làm tròn đơn giá thì vẫn khớp, lệch thật thì vẫn báo")
+def _lam_tron():
+	from vagabond import bao_gia_mua as bg
+	mon, dong = [{"gia": 333.3333, "sl": 3000}], [{"rate": 333}]
+	t = bg.lech_tron(mon, dong)
+	la("phần làm tròn", 999 < t < 1001, True)
+	la("999 đ là làm tròn, 5.000 đ là lệch", (bg.so_tong(999000, 1000000, t)["khop"], bg.so_tong(995000, 1000000, t)["khop"]), (1, 0))
+	la("đơn giá chẵn thì vẫn chỉ cho 1 đ", bg.so_tong(1000005, 1000000, bg.lech_tron([{"gia": 1000, "sl": 1000}], [{"rate": 1000}]))["khop"], 0)
+
+
+@ca("v1284 decal chỉ gần giống decal, tem, nhãn; không ra muỗng hay cây cạo")
+def _decal():
+	from vagabond import soat_gia_in as S
+	ds = [{"ma": x, "ten": x, "ngay": ""} for x in ("Muỗng nhựa sữa", "Cây cạo bột nhựa", "Decal nhựa sữa A5", "Decal trong logo")]
+	la("đúng loại", [x["ma"] for x in S.gan_giong("Decal nhựa sữa", "", ds)], ["Decal nhựa sữa A5"])
+
+
 def _g(dg, sl=1000, nha="In A", ngay="2026-10-05", **x):
 	return dict({"nha_in": nha, "ma_nha": "", "so_luong": sl, "tong": dg * sl, "don_gia": dg if sl else 0, "ngay": ngay}, **x)
 
@@ -164,8 +206,17 @@ def _man():
 	la("Chia sẻ link đưa đúng lời nhắn; người dùng đóng bảng thì thôi, hỏng thì chép", k["share"], [[LOI], [LOI, LOI], [LOI, LOI, LOI], [0, 0, 1]])
 	la("in lại mẫu của đơn khách thì hỏi đơn lần này, không mang đơn cũ", k["in_lai_khach"], [["In cho đơn khách", "EV-MOI", "500 thiệp"], ["Tiệm dùng", "", "500 thiệp"]])
 	la("in lại gửi hỏng rồi gửi lại cùng một khoá", k["in_lai"], [2, True, "2.000 hộp"])
-	la("soạn đơn mua mang mã brief", k["don"], ["/private/files/bg.pdf", "BTK-1"])
-	la("lưu đơn gửi kèm brief", k["don_luu"], "BTK-1")
+	la("Soạn đơn mua mở thẳng bản soạn từ giá đã duyệt, không đọc lại tờ giấy", k["don"], [1, 0, "BTK-1"])
+	la("chưa có mã thì mở màn danh mục điền sẵn", k["don_tao_ma"], ["Văn phòng phẩm", "nvl", "Hộp mẫu", "A5", True])
+	la("tạo mã xong quay lại đơn với mã mới", k["don_ma_moi"], ["VVPP-MOI", True, None])
+	la("thêm mặt hàng: dòng trống, chưa có giá", k["don_them"], [2, 1, None])
+	la("bản soạn cất tạm còn nhớ việc in", k["don_nhap"], ["BTK-1", 1, True])
+	la("một lần bấm: lưu kèm brief, máy chủ tự lấy tệp, xác nhận luôn, không hỏi thêm", k["don_luu"], ["BTK-1", [], ["PO-GIA"], 0])
+	la("duyệt giá xong mở đơn cho Thu mua, giám đốc thì không", k["duyet_mo"], [[1, True], [0, False]])
+	la("mục đích in trên đơn mua, hoá đơn", k["vin"], ["", True])
+	la("Lưu nháp chỉ lưu, không xác nhận", k["don_chi_nhap"], [2, 1])
+	la("nút Hàng để tặng chỉ hiện khi chưa có mã và có mã chung; chọn rồi thì nói không nhập kho", (k["tang"], k["la_tang"]), ([True] * 4, [True, False, False]))
+	la("lệch do làm tròn đơn giá thì nói rõ", k["tron"], [True, False])
 	la("form của Thu mua chỉ có hai loại in", k["loai_tm"], ["Bao bì", "In ấn"])
 	la("in ấn thiếu In cho ai, thiếu file in", k["thieu"], ["In cho ai", "File in"])
 	dung("đơn khách có câu nhắc hoá đơn", k["nhac_khach"])
