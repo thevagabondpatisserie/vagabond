@@ -325,17 +325,10 @@ def _bill_tien_mat(diem, tu, den):
 	# thì số kỳ vọng ngày bán hụt đi và ngày ghi sổ đòi thêm khoản đã nộp.
 	from vagabond import ngay_ban
 
-	# Đổi ngày chỉ đi về sau, nên bill bán trong khoảng luôn mang posting_date từ ngày đầu trở đi (dùng chỉ mục).
-	ds = frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=[">=", tu]),
-		or_filters={"posting_date": khoang, ngay_ban.TRUONG: khoang},
-		fields=truong + [ngay_ban.TRUONG], limit_page_length=0)
-	ra = []
+	ds = ngay_ban.bill_quay(loc, tu, den, truong)
 	for r in ds:
-		ng = ngay_ban.ngay_dem(r)
-		if str(tu)[:10] <= ng <= str(den)[:10]:
-			r["posting_date"] = ng
-			ra.append(r)
-	return ra
+		r["posting_date"] = ngay_ban.ngay_dem(r)
+	return ds
 
 
 def _tien_mat_co_thu_ho(ma_diem, tu, den):

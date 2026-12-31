@@ -6967,15 +6967,10 @@ def _bill_cua_ngay(loc, ngay, truong):
 
 	ngay = str(ngay)[:10]
 	loc = dict(loc, docstatus=["<", 2])
-	truong = list(truong) + ["posting_date", ngay_ban.TRUONG]
 	if not isinstance(loc.get("vgb_quay"), str):
-		return frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=ngay), fields=truong,
+		return frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=ngay), fields=list(truong) + ["posting_date", ngay_ban.TRUONG],
 			order_by="creation desc", limit_page_length=0)
-	# Đổi ngày chỉ đi về sau, nên bill bán ngày này luôn mang posting_date từ ngày đó trở đi (dùng chỉ mục).
-	ds = frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=[">=", ngay]),
-		or_filters={"posting_date": ngay, ngay_ban.TRUONG: ngay}, fields=truong,
-		order_by="creation desc", limit_page_length=0)
-	return [r for r in ds if ngay_ban.thuoc_ngay(r, ngay)]
+	return ngay_ban.bill_quay(loc, ngay, ngay, truong)
 
 
 @frappe.whitelist()
@@ -7564,7 +7559,7 @@ def _bo_khoan_gan_noi_khac(si, g):
 	if not gd:
 		return g, ""
 	cua_minh = _tc_gon(si.get("vgb_ma_tham_chieu"))
-	dong = frappe.get_all("Bank Transaction", filters={"name": ["in", gd]},
+	dong = frappe.get_all("Bank Transaction", filters={"name": ["in", gd], "docstatus": ["<", 2]},
 		fields=["name", "deposit", "withdrawal", "reference_number"], limit_page_length=0)
 	tc = {_tc_gon(d.reference_number): d for d in dong}
 	tim = sorted(k for k in tc if k and k != cua_minh and RE_MA_NGAN_HANG.fullmatch(k))
@@ -7585,8 +7580,8 @@ def _nha_khoan_du(ma_gd, si):
 
 	Chỉ khi: mã tham chiếu của `si` đúng là khoản này; ngoài một bill đó không chứng từ nào giữ; bỏ khoản này
 	bill đó vẫn đủ tiền và chưa có phiếu hoàn tiền. Chỉ đổi ô đối soát, không đụng bút toán hay số tiền."""
-	g = frappe.db.get_value("Bank Transaction", ma_gd, ["reference_number", "allocated_amount"], as_dict=True)
-	if not g or not _tc_gon(g.reference_number) or _tc_gon(g.reference_number) != _tc_gon(si.get("vgb_ma_tham_chieu")) \
+	g = frappe.db.get_value("Bank Transaction", ma_gd, ["reference_number", "allocated_amount", "docstatus"], as_dict=True)
+	if not g or cint(g.docstatus) == 2 or not _tc_gon(g.reference_number) or _tc_gon(g.reference_number) != _tc_gon(si.get("vgb_ma_tham_chieu")) \
 			or flt(g.allocated_amount):
 		return False
 	ds = [r.name for r in frappe.get_all("Sales Invoice", filters={"vgb_gd_sepay": ["like", "%" + ma_gd + "%"],
@@ -7600,19 +7595,18 @@ def _nha_khoan_du(ma_gd, si):
 			"Vagabond Hoan Tien", {"hoa_don": ds[0], "trang_thai": ["!=", "Da huy"]}):
 		return False
 	# Khoá rồi đọc lại: hai bill cùng đòi một khoản thì người sau thấy số đã đổi.
-	cu = frappe.db.get_value("Sales Invoice", ds[0], ["name", "grand_total", "vgb_gd_sepay", "vgb_ghi_chu_doi_soat"],
-		as_dict=True, for_update=True)
+	cu = frappe.db.get_value("Sales Invoice", ds[0], ["name", "grand_total", "vgb_gd_sepay"], as_dict=True, for_update=True)
 	giu = chiem_sao_ke.tach_gd(cu.vgb_gd_sepay)
+	# Khoản đã huỷ không có trong `tien`, nên nha_duoc từ chối (Codex #1321).
 	tien = {d.name: flt(d.deposit) - flt(d.withdrawal) for d in frappe.get_all("Bank Transaction",
-		filters={"name": ["in", giu]}, fields=["name", "deposit", "withdrawal"], limit_page_length=0)}
+		filters={"name": ["in", giu], "docstatus": ["<", 2]}, fields=["name", "deposit", "withdrawal"], limit_page_length=0)}
 	if not chiem_sao_ke.nha_duoc(giu, tien, ma_gd, _can_ck(cu)):
 		return False
 	vet = "Khoản %s đ (số tham chiếu %s) giữ dư đã chuyển sang bill %s lúc %s." % (
 		_tien(tien.get(ma_gd)), _tc_gon(g.reference_number), si.name, str(now_datetime())[:16])
-	frappe.db.set_value("Sales Invoice", cu.name, {
-		"vgb_gd_sepay": chiem_sao_ke.gom_gd([x for x in giu if x != ma_gd]),
-		"vgb_ghi_chu_doi_soat": " | ".join(x for x in ((cu.vgb_ghi_chu_doi_soat or "").strip(), vet) if x),
-	}, update_modified=False)
+	frappe.db.set_value("Sales Invoice", cu.name, {"vgb_gd_sepay": chiem_sao_ke.gom_gd([x for x in giu if x != ma_gd])},
+		update_modified=False)
+	_ghi_vet(cu.name, vet, "nhả khoản giữ dư")
 	return True
 
 

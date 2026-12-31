@@ -7,11 +7,11 @@ Cổng kế toán H10.5: thao tác duyệt là nút ghi sổ của kế toán v�
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import flt
+from frappe.utils import add_days, flt
 
 from vagabond import ban_hang
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
-from vagabond.khung.kiem_that.thu_bill_quay_cu_1229 import QUAY, _bill, _sao_ke
+from vagabond.khung.kiem_that.thu_bill_quay_cu_1229 import QUAY, _bill, _sao_ke, _tien_mat
 from vagabond.khung.kiem_that.thu_don_hom_truoc_1132 import NAY, QUA
 from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
@@ -38,9 +38,9 @@ def _xem(ngay):
 	return sorted(r["name"] for r in ds), chot["tong_bill"], flt(chot["tong_tien"])
 
 
-def _doi_ngay(ten):
+def _doi_ngay(ten, ngay=NAY):
 	si = frappe.get_doc(SI, ten)
-	ban_hang._doi_ngay_ban_nhap(si, NAY, "ca kiểm 1271", "ca kiểm")
+	ban_hang._doi_ngay_ban_nhap(si, ngay, "ca kiểm 1271", "ca kiểm")
 	return si
 
 
@@ -56,6 +56,17 @@ def _hom_nay():
 	la("ngày hoá đơn là hôm nay", (hd.docstatus, str(hd.posting_date), str(hd.vgb_ngay_ban)), (1, str(NAY), str(QUA)))
 	la("Hôm nay không đổi", _xem(NAY), truoc_nay)
 	la("ngày bán có đủ bill và tiền", _xem(QUA), (sorted(truoc_qua[0] + [hd.name]), truoc_qua[1] + 1, truoc_qua[2] + flt(hd.grand_total)))
+
+
+@ca("v1271 bench: kế toán đổi lùi ngày hoá đơn thì bill vẫn ở danh sách, Chốt ca, nộp quỹ của ngày bán (Codex #1321)")
+def _lui():
+	hd = _bill(pt="Tiền mặt")
+	ngay_ban = str(hd.posting_date)
+	truoc, quy = _xem(ngay_ban), _tien_mat(ngay_ban)
+	_doi_ngay(hd.name, add_days(ngay_ban, -1))
+	la("đã lùi ngày", str(frappe.db.get_value(SI, hd.name, "posting_date")), str(add_days(ngay_ban, -1)))
+	la("ngày bán giữ nguyên", (_xem(ngay_ban), _tien_mat(ngay_ban)), (truoc, quy))
+	dung("bill có trong danh sách", hd.name in truoc[0])
 
 
 @ca("v1271 bench: một mã QR nhận tiền hai khách; bill trước giữ dư thì nhả khoản quản lý đã gắn, bill sau ghi sổ đúng tiền, sổ bill trước giữ nguyên")
@@ -76,7 +87,7 @@ def _nha():
 	sau.reload()
 	la("bill sau đã ghi sổ, giữ khoản của mình", (sau.docstatus, sau.vgb_gd_sepay), (1, gd[1]))
 	la("bill trước còn đúng khoản đủ tiền", frappe.db.get_value(SI, truoc.name, "vgb_gd_sepay"), gd[0])
-	dung("bill trước có vết", sau.name in (frappe.db.get_value(SI, truoc.name, "vgb_ghi_chu_doi_soat") or ""))
+	dung("bill trước có vết", any(sau.name in (c or "") for c in frappe.get_all("Comment", filters={"reference_doctype": SI, "reference_name": truoc.name}, pluck="content")))
 	la("sổ cái bill trước giữ nguyên", _so(truoc), so_cu)
 	dong = frappe.get_all("GL Entry", filters={"voucher_no": sau.name, "is_cancelled": 0}, fields=["account", "debit", "credit"], limit_page_length=0)
 	la("sổ cái bill sau cân", flt(sum(d.debit for d in dong) - sum(d.credit for d in dong), 2), 0)

@@ -7,7 +7,9 @@ import os
 import re
 import subprocess
 from types import SimpleNamespace as NS
+from unittest.mock import patch
 
+import frappe
 from vagabond import chiem_sao_ke
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_su_co_290 import D, nap
@@ -19,7 +21,7 @@ NAY, CU, TRUOC = "2026-12-31", "2026-10-03", "2026-12-30"
 def _khop(v, dk):
 	if isinstance(dk, (list, tuple)):
 		op, x = dk
-		return {"<": lambda: v < x, ">=": lambda: v >= x, "!=": lambda: v != x, "in": lambda: v in x,
+		return {"between": lambda: v is not None and x[0] <= v <= x[1], "<": lambda: v < x, ">=": lambda: v >= x, "!=": lambda: v != x, "in": lambda: v in x,
 			"like": lambda: x.strip("%") in str(v or "")}[op]()
 	return v == dk
 
@@ -34,20 +36,21 @@ def _bang(kho):
 
 
 def _bill(ten, ngay=NAY, ban=None, quay="QKT", ds=1, **kw):
-	return dict(dict(name=ten, posting_date=ngay, vgb_ngay_ban=ban, vgb_quay=quay, docstatus=ds, vgb_huy=0, grand_total=100000,
+	return dict(dict(name=ten, creation=(ban or ngay) + " 09:00:00", posting_date=ngay, vgb_ngay_ban=ban, vgb_quay=quay, docstatus=ds, vgb_huy=0, grand_total=100000,
 		vgb_ma_tham_chieu="", vgb_gd_sepay="", custom_nguon="Tại chỗ"), **kw)
 
 
 @ca("v1271 quầy: Hôm nay chỉ có bill bán hôm nay; bill cũ ghi sổ bù nằm ở ngày bán; điểm không quầy vẫn theo ngày hoá đơn")
 def _ngay():
 	kho = {"Sales Invoice": [_bill("MOI"), _bill("CU", ban=CU), _bill("CUNG", ban=NAY), _bill("QUA", ngay=TRUOC), _bill("HUY", ds=2),
-		_bill("KHAC", quay="Q2"), _bill("SALES", quay="", ban=CU)]}
+		_bill("KHAC", quay="Q2"), _bill("SALES", quay="", ban=CU), _bill("LUI", ngay=TRUOC, ban=NAY, creation=NAY + " 10:00:00")]}
 	g = dict(frappe=NS(get_all=_bang(kho)))
 	xem = nap("ban_hang.py", "_bill_cua_ngay", g)
 
 	def ten(ngay, loc=None):
-		return [r.name for r in xem(loc or {"vgb_quay": "QKT"}, ngay, ["name"])]
-	la("hôm nay", ten(NAY), ["MOI", "CUNG"])
+		with patch.object(frappe, "get_all", _bang(kho), create=True):
+			return [r.name for r in xem(loc or {"vgb_quay": "QKT"}, ngay, ["name"])]
+	la("hôm nay, bill mới trước, có bill bị đổi lùi ngày hoá đơn (Codex #1321)", ten(NAY), ["LUI", "MOI", "CUNG"])
 	la("ngày bán gốc", ten(CU), ["CU"])
 	la("hôm qua", ten(TRUOC), ["QUA"])
 	la("Sales Online theo ngày hoá đơn", (ten(NAY, {"vgb_quay": ["in", ["", None]]}), ten(CU, {"vgb_quay": ["in", ["", None]]})), (["SALES"], []))
@@ -80,8 +83,8 @@ def _phep_nha():
 
 def _he(bill, gd, hoan=()):
 	"""Chạy THẬT _bo_khoan_gan_noi_khac, _nha_khoan_du, _chiem_gd_bill trên bảng trong bộ nhớ."""
-	kho = {"Sales Invoice": bill, "Bank Transaction": [dict(dict(withdrawal=0, allocated_amount=0), **x) for x in gd]}
-	vet = NS(khoa=[], ghi=[])
+	kho = {"Sales Invoice": bill, "Bank Transaction": [dict(dict(withdrawal=0, allocated_amount=0, docstatus=1), **x) for x in gd]}
+	vet = NS(khoa=[], ghi=[], cau=[])
 
 	def lay(dt, ten, cot, as_dict=False, for_update=False):
 		if for_update:
@@ -99,7 +102,7 @@ def _he(bill, gd, hoan=()):
 	g = dict(frappe=NS(get_all=_bang(kho), throw=nem, db=NS(get_value=lay, set_value=dat,
 			exists=lambda dt, f: f["hoa_don"] in hoan)), re=re, cint=lambda x: int(x or 0), flt=lambda x: float(x or 0),
 		_tien=lambda x: str(int(x or 0)), RE_MA_NGAN_HANG=re.compile(r"[A-Z0-9]{6,40}"), now_datetime=lambda: NAY + " 08:00:00",
-		chiem_sao_ke=chiem_sao_ke, _can_ck=lambda r: r.get("grand_total"))
+		_ghi_vet=lambda ten, viec, cach: vet.cau.append((ten, viec)), chiem_sao_ke=chiem_sao_ke, _can_ck=lambda r: r.get("grand_total"))
 	for h in ("_tc_gon", "_bo_khoan_gan_noi_khac", "_nha_khoan_du", "_chiem_gd_bill"):
 		nap("ban_hang.py", h, g)
 	return g, vet, {r["name"]: r for r in bill}
@@ -108,7 +111,6 @@ def _he(bill, gd, hoan=()):
 def _chay(g, fn, *a):
 	"""Hàm thật nạp `doi_soat_sepay` trong thân: thay đúng phép hỏi chủ."""
 	import sys
-	from unittest.mock import patch
 	import vagabond
 
 	mo = NS(chu_cua_giao_dich=g["chu_cua"])
@@ -170,13 +172,15 @@ def _nha():
 			return str(e), si, vet, b
 	loi, si, vet, b = lam()
 	la("chuyển được", (loi, si.vgb_gd_sepay, b["TRUOC"]["vgb_gd_sepay"], vet.khoa), ("", "G2", "G1", ["TRUOC"]))
-	dung("vết trên bill cũ", "SAU" in b["TRUOC"]["vgb_ghi_chu_doi_soat"] and "FTKT000002" in b["TRUOC"]["vgb_ghi_chu_doi_soat"])
+	dung("vết trên bill cũ", len(vet.cau) == 1 and vet.cau[0][0] == "TRUOC" and "SAU" in vet.cau[0][1] and "FTKT000002" in vet.cau[0][1])
 	for nhan, doi, kw in (
 		("bill cũ cần cả hai khoản", lambda t, s, g, b: t.update(grand_total=740000), {}),
 		("không ai gắn tay, chỉ trùng mã QR", lambda t, s, g, b: s.update(vgb_ma_tham_chieu="QKTAAAAA"), {}),
 		("bill cũ có phiếu hoàn tiền", None, {"hoan": ("TRUOC",)}),
 		("khoản đã khớp chứng từ trong Đối chiếu ngân hàng", lambda t, s, g, b: g[1].update(allocated_amount=370000), {}),
 		("chứng từ khác cũng đang giữ", None, {"chu": {"G2": "phiếu công nợ PCN-1"}}),
+		("khoản còn lại của bill cũ đã huỷ trên sao kê (Codex #1321)", lambda t, s, g, b: g[0].update(docstatus=2), {}),
+		("chính khoản đang chuyển đã huỷ", lambda t, s, g, b: g[1].update(docstatus=2), {}),
 		("hai bill cùng giữ", lambda t, s, g, b: b.append(_bill("BA", vgb_gd_sepay="G2")), {}),
 	):
 		loi, si, vet, b = lam(doi, **kw)
