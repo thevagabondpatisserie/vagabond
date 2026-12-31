@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1282
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Trang khách xác nhận hiện ngày giao, giờ giao thành hai chip, bánh chỉ còn tên và mã. Đơn không có khung giờ ghi Trong ngày, không còn hiện sai giờ. Zalo trục trặc thì tin gửi qua WhatsApp. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Khách muốn đổi giờ: mở đơn, chọn chip khung giờ, bấm Lưu thay đổi, hệ thống hỏi lại khách theo giờ mới. Đơn nào thiếu khung giờ thì chọn khung trước ngày giao. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1281
 - Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
 - Khách sau quét nhầm mã QR của hoá đơn trước

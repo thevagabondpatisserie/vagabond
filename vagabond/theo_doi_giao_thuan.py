@@ -185,13 +185,20 @@ def khung_gio(chu):
 	return "khung giờ %s - %s" % (g(m.group(1), m.group(2)), g(m.group(3), m.group(4)))
 
 
-_TIEN = re.compile(r"\d{1,3}(?:[.,]\d{3})+|\d\s*(?:k|đ|₫|vnd|vnđ|đồng|ngàn|nghìn|triệu)(?!\w)", re.I)
+def lich(vd):
+	"""Ngày và giờ giao cho hai chip trên trang khách. THUẦN.
 
-
-def bo_tien(chu):
-	"""Bỏ đoạn có số tiền khỏi ghi chú món: người nhận nhiều khi là người được tặng (anh Việt 28/12/2026). THUẦN."""
-	return "; ".join(x.strip() for x in re.split(r"[;\n·]|,\s", str(chu or "")) if x.strip() and not _TIEN.search(x)) \
-		if _TIEN.search(str(chu or "")) else str(chu or "").strip()
+	Giờ lẻ dạng "04:00" trong `gio_giao` là giờ Pancake ghi kèm ngày, không phải giờ hẹn khách (31/12/2026: khách
+	thấy "khung giờ 04:00" vì ô này còn theo giờ quốc tế). Đơn không có khung thì ghi "Trong ngày", đúng chữ tin Zalo.
+	Đơn event ghi đủ ngày và giờ Việt Nam thì hiện giờ đó."""
+	s, g = str(vd.get("tag_gio") or "").strip(), str(vd.get("gio_giao") or "").strip()
+	if not s:
+		m = re.match(r"^\d{4}-\d{2}-\d{2}[ T](\d{2}):(\d{2})", g)
+		if m:
+			s = "%dh%s" % (int(m.group(1)), m.group(2) if m.group(2) != "00" else "") if m.group(1) + m.group(2) != "0000" else ""
+		elif not re.match(r"^\d{1,2}:\d{2}(:\d{2})?$", g):
+			s = g
+	return {"ngay": _ngay(vd.get("ngay_giao")), "gio": khung_gio(s).replace("khung giờ ", "", 1) or "Trong ngày"}
 
 
 def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
@@ -212,7 +219,6 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 	# Hãng xe: có tài xế (đã gọi xe xong) là đang vận chuyển.
 	dang_chay = not da_giao and (bool(roi) or (hang_xe and bool(vd.get("tracking_url")))
 		or (kenh in KENH_TU_DAT and tt == "Đang giao"))
-	khung = khung_gio(vd.get("tag_gio") or vd.get("gio_giao"))
 
 	if da_giao:
 		tieu_de = "Bánh đã tới tay quý khách"
@@ -225,11 +231,9 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 			tieu_de = "Bánh đang tới chỗ quý khách" if ke_tiep else "Bánh đang trên đường giao"
 			du = str(vd.get("gio_du_kien") or "").strip()
 			phu = ("Dự kiến tới <b>%s</b>" % html.escape(du)) if du else "Nhân viên giao hàng đã nhận bánh lúc <b>%s</b>" % _gio(roi)
-		if khung:
-			phu += " · " + html.escape(khung)
 	else:
 		tieu_de = "Tiệm đang chuẩn bị bánh"
-		phu = "Giao %s" % _ngay(vd.get("ngay_giao")) + (" · " + html.escape(khung) if khung else "")
+		phu = ""
 
 	buoc = []
 	moc = [
@@ -267,15 +271,14 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 
 	ds_mon = []
 	for m in mon or []:
-		gc = bo_tien(m.get("ghi_chu"))
+		# Chỉ tên và mã (anh Việt 31/12/2026): ghi chú món hay là cả đoạn mô tả bánh, có khi kèm số tiền.
 		ds_mon.append({"ten": m.get("ten") or m.get("ma_hang") or "",
 			"phu": ("Mã %s" % m["ma_hang"]) if m.get("ma_hang") else "",
-			"anh": m.get("anh") or "", "so_luong": _so(m.get("so_luong")),
-			"ex": gc})
+			"anh": m.get("anh") or "", "so_luong": _so(m.get("so_luong"))})
 	return {
 		"het_han": 0,
 		"nhan": "Đơn %s · %s" % (vd.get("ma_don") or "", _ngay(vd.get("ngay_giao"))),
-		"tieu_de": tieu_de, "phu": phu, "buoc": buoc, "the": the, "mon": ds_mon,
+		"tieu_de": tieu_de, "phu": phu, "lich": None if da_giao else lich(vd), "buoc": buoc, "the": the, "mon": ds_mon,
 		"dia_chi": str(vd.get("dia_chi") or "").strip(),
 		"nhan_tiem": 1 if da_giao else 0, "chu_nhan_tiem": CHU_NHAN_TIEM if da_giao else "",
 		"lam_moi": 0 if da_giao else 1,
