@@ -99,6 +99,8 @@ def _ro_viec(chu):
 	thieu = [x for x in Z._lien_ket([{"chu": chu}]).values() if x not in T.cac_link(chu)]
 	if thieu:
 		frappe.throw("Câu nhắc tới phiếu mà thiếu link. Thêm vào cuối tin: " + " ".join(thieu))
+	if T.thieu_link(chu):
+		frappe.throw("Câu nhắc tới một phiếu mà chưa có link. Ghi mã phiếu và dán link mở đúng phiếu vào cuối tin.")
 
 
 def _nhan_vien_ten(c, nguoi):

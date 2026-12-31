@@ -181,7 +181,8 @@ _RE_URL = re.compile(r"https?://[^\s<>\"']+")
 _DUOI = ".,;:!?)]}"
 _LOAI_PHIEU = r"(?:phiếu|đơn|hồ sơ|hoá đơn|hóa đơn|đề nghị|yêu cầu)"
 _RE_CHUNG = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:chị|em|anh)(?:\s+(?:xử lý|xử lí|nhé|nha|đó|đấy|nè|đây))*\s*(?=$|[.,!?;:\n(]|http)" % _LOAI_PHIEU, re.I)
-_RE_PHIEU_CHO = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:chị|em|duyệt)(?!\w)" % _LOAI_PHIEU, re.I)
+# Nói về MỘT phiếu cụ thể: phiếu đang chờ ai đó, hay phiếu này, đơn kia, hồ sơ của em. Câu chỉ cách dùng app ("bấm Tạo phiếu") thì không tính.
+_RE_PHIEU_CU_THE = re.compile(r"(?<!\w)%s(?!\w)(?:[^.!?\n;]*(?<!\w)(?:chờ|đợi)(?!\w)|(?:\s+\w+){0,4}\s+(?:này|đó|kia|đấy|ấy|nãy|của (?:em|chị)|hôm (?:nay|qua)|vừa rồi)(?!\w))" % _LOAI_PHIEU, re.I)
 
 
 def ma_phieu(chu):
@@ -203,13 +204,18 @@ def noi_chung(chu):
 	return bool(_RE_CHUNG.search(unicodedata.normalize("NFC", str(chu or ""))))
 
 
+def thieu_link(chu):
+	"""Nhắc mã phiếu hay một phiếu cụ thể mà không có link nào."""
+	return not cac_link(chu) and bool(ma_phieu(chu) or _RE_PHIEU_CU_THE.search(unicodedata.normalize("NFC", str(chu or ""))))
+
+
 def loi_link(chu, lien_ket, nguon):
 	"""True khi câu tự gửi nhắc phiếu mà thiếu link đúng phiếu, hoặc có link không lấy từ nguồn nào đã đưa cho mô hình."""
 	co, lk = cac_link(chu), lien_ket or {}
 	cho = set(lk.values()) | {x for n in nguon for x in cac_link(n)}
 	if any(x not in cho for x in co) or any(lk.get(m) not in co for m in ma_phieu(chu)):
 		return True
-	return bool(_RE_PHIEU_CHO.search(unicodedata.normalize("NFC", str(chu or "")))) and not co
+	return thieu_link(chu)
 
 
 def khoi_lien_ket(lien_ket):

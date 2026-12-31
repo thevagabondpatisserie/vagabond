@@ -617,7 +617,7 @@ def _():
 	ma = _them(kho, "Người Giả A", CAM[0], None)
 	cu = _them(kho, "Người Giả A", "câu thường", None)
 	# Dòng đã nằm sẵn trong hàng đợi với câu cam kết (thêm từ bản lọc cũ): lúc gửi vẫn phải chặn.
-	with um.patch.object(T, "nhay_cam", lambda chu: False):
+	with um.patch.object(T, "nhay_cam", lambda chu: False), um.patch.object(H, "_ro_viec", lambda chu: None):
 		san = _them(kho, "Người Giả A", CAM[2], None)
 	la("lúc thêm", [kho.hen[x]["trang_thai"] for x in (ma, cu, san)], [T.CHO_DUYET, T.DA_DUYET, T.DA_DUYET])
 	for i in (1, 2, 3):
@@ -877,6 +877,10 @@ def _():
 		la("phiếu không có thật, mã lạ thì không có link", Z._lien_ket([{"chu": hoi + " PXD-261201-000001"}]), {})
 		kho.phieu = {("Purchase Order", MA_DON)}
 		la("mã gõ thường, lặp lại", Z._lien_ket([{"chu": MA_DON.lower()}, {"chu": MA_DON}]), {MA_DON: LINK_DON})
+	for chu in ("Em nhận hàng cho phiếu này nhé", "Hồ sơ đang chờ kế toán ghi sổ", "Đơn mua hôm qua em ghi sổ nhé", "Phiếu nhập kho của em thiếu ảnh", "Phiếu PXD-261201-000001 em ghi sổ nhé"):
+		la("một phiếu cụ thể mà không link thì không gửi: " + chu, (T.loi_link(chu, {}, []), T.loi_link(chu.split(" PXD")[0] + " này " + LINK_DON, {MA_DON: LINK_DON}, [])), (True, False))
+	for chu in ("Em bấm Tạo phiếu rồi chọn kho", "Vào Đơn mua hàng, bấm Lưu", "Đính hoá đơn ở cuối màn nhé"):
+		la("chỉ cách dùng app thì không cần link: " + chu, T.loi_link(chu, {}, []), False)
 	la("mã trong link không tính là nhắc phiếu", T.ma_phieu(LINK_DON), [])
 
 
@@ -889,7 +893,11 @@ def _():
 	with _goc():
 		r = _thu(_them, kho, "Người Giả A", "Đơn %s đang chờ em nhận hàng" % MA_DON, None)
 		la("thiếu link: báo kèm link", (r[0], LINK_DON in r[1]), ("loi", True))
-		la("nói chung chung", _thu(_them, kho, "Người Giả A", "Có đơn đang chờ em nhé", None)[0], "loi")
+		la("nói chung chung, có link vẫn trả lại", _thu(_them, kho, "Người Giả A", "Đơn %s đang chờ em %s" % (MA_DON, LINK_DON), None)[0], "loi")
+		for chu in ("Đơn đang chờ em duyệt", "Hồ sơ đang chờ kế toán ghi sổ", "Em nhận hàng cho phiếu này nhé", "Phiếu PXD-261201-000001 em ghi sổ nhé"):
+			la("không mã hay mã lạ, không link: " + chu, _thu(_them, kho, "Người Giả A", chu, None)[0], "loi")
+			with _g(kho, MAY, (H.VAI_SOAN,)):
+				dung("trả lời câu hỏi cũng vậy: " + chu, "link" in _thu(H.tra_loi, "x", "y", chu)[1])
 		ma = _them(kho, "Người Giả A", "Đơn %s đang chờ em duyệt %s." % (MA_DON, LINK_DON), None)
 		la("đủ thì gửi thẳng", kho.hen[ma]["trang_thai"], T.DA_DUYET)
 		_quet(kho, 1)
