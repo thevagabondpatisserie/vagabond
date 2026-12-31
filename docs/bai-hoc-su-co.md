@@ -3398,3 +3398,6 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 ## Màn bày hoá đơn mà cửa gom từ chối (31/12/2026, v1292)
 - Màn Công nợ quét hai đường (cờ, dòng thanh toán công nợ), cửa lập phiếu tự đọc riêng một ô nên tờ trả hỗn hợp bị chặn. Danh sách và cửa ghi phải hỏi chung một hàm: `thu_tien.loc_hd_cong_no`.
 - Tờ trả hỗn hợp có hai khoản: phần trả ngay (phiếu thu nháp khoá `ghi_so|`) và phần nợ. Trừ tiền đã về hay đọc dư nợ sổ cái mà không tách hai khoản là đòi thiếu hoặc đòi lại. Nhận từng phiếu thu theo dấu `vgb_thu_luc_ghi_so` hay phiếu đòi nợ của nó (`tach_phieu_thu`), không suy từ chênh lệch sổ cái: phiếu phần trả ngay có khi chưa từng lập được.
+
+## Hoá đơn đơn sỉ mang mã "SALES" nên lượt xuất hoá đơn điện tử bỏ sót, cảnh báo cũng im (31/12/2026, v1292)
+- Đơn online để TRỐNG ô `vgb_quay` trên hoá đơn; "SALES" là mã điểm bán, chỉ dùng tra tài khoản nhận tiền và trên phiếu thu. Hoá đơn ghi "SALES" thì bộ lọc điểm bán (dấu @ là quầy trống) loại cả lúc xuất lẫn lúc đếm tờ sót. Ca của mọi đường lập hoá đơn mới phải hỏi `hddt_cho_xuat.thuoc_diem_dang_xuat`.

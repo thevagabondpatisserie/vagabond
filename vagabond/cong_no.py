@@ -776,17 +776,30 @@ def _hd_chua_co_phieu_thu(cac_si):
 	cac_si = [x for x in set(cac_si or []) if x]
 	if not cac_si:
 		return set()
-	con = {r.name: flt(r.outstanding_amount) for r in frappe.get_all("Sales Invoice",
-		filters={"name": ["in", cac_si], "docstatus": 1, "outstanding_amount": [">", 0.5]},
-		fields=["name", "outstanding_amount"], limit_page_length=0)}
+	con, ngay = _no_so_cai(cac_si)
 	if not con:
 		return set()
 	xm = tt.gom_tien_da_ve(tt.phieu_thu_nhap(cac_si=list(con)))
-	# v1292: tờ trả hỗn hợp còn phiếu thu nháp của phần khách trả ngay lúc mua.
-	# Phần đó không thuộc phiếu đòi nợ, đừng báo phiếu đòi nợ thiếu phiếu thu.
-	ngay = {k: v["nhap_tra_ngay"] for k, v in tt.tach_phieu_thu(list(con)).items()}
-	return {k for k, v in con.items() if tt.con_chua_phu(v,
-		tt.ve_vao_no(xm.get(k), ngay.get(k)) + sum((ngay.get(k) or {}).values())) > 0.5}
+	return {k for k, v in con.items() if tt.con_chua_phu(v, tt.ve_vao_no(xm.get(k), ngay.get(k))) > 0.5}
+
+
+def _no_so_cai(cac_si):
+	"""Phần CÔNG NỢ còn trên sổ cái của từng hoá đơn đã ghi sổ: ({hoá đơn: tiền}, {hoá đơn: phiếu thu nháp phần trả
+	ngay}). Tờ hết nợ không có mặt.
+
+	v1292: tờ khách trả ngay một phần thì phần trả ngay (phiếu thu còn nháp, hay chưa từng lập được) không thuộc phiếu
+	đòi nợ. Hỏi chính phép của màn Công nợ (tinh_con_doi), không đọc cả dư sổ cái. Tờ không có dòng thanh
+	toán: dư sổ cái như trước."""
+	from vagabond import thu_tien as tt
+
+	rows = frappe.get_all("Sales Invoice", filters={"name": ["in", list(cac_si)], "docstatus": 1, "outstanding_amount": [">", 0.5]},
+		fields=TRUONG_NO, limit_page_length=0)
+	bang_dong = tt.bang_dong_cua([r.name for r in rows]) if rows else {}
+	hon_hop = [r for r in rows if bang_dong.get(r.name)]
+	if hon_hop:
+		tinh_con_doi(hon_hop)  # gán con_no và nhap_tra_ngay
+	con = {r.name: flt(r.con_no if bang_dong.get(r.name) else r.outstanding_amount) for r in rows}
+	return {k: v for k, v in con.items() if v > 0.5}, {r.name: r.nhap_tra_ngay for r in hon_hop}
 
 
 @frappe.whitelist()
@@ -1866,12 +1879,11 @@ def _thu_da_nhan_html(doc, ds_dong):
 
 
 def _hd_con_no_so_cai(doc):
-	"""Hoá đơn của phiếu còn nợ TRÊN SỔ CÁI (phiếu thu nháp chưa trừ vào đây)."""
+	"""Hoá đơn của phiếu còn CÔNG NỢ trên sổ cái (phiếu thu nháp của khoản nợ chưa trừ vào đây)."""
 	cac = [d.hoa_don for d in (doc.dong or []) if d.hoa_don]
 	if not cac:
 		return []
-	return frappe.get_all("Sales Invoice", filters={"name": ["in", cac], "docstatus": 1,
-		"outstanding_amount": [">", 0.5]}, pluck="name", limit_page_length=0)
+	return sorted(_no_so_cai(cac)[0])
 
 
 def _gui_thu_khi_sach(doc, xep_hang=False):

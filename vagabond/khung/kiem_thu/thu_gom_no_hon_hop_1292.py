@@ -112,7 +112,7 @@ def _khong_doi_lai():
 	with mock.patch.object(tt, "phieu_thu_nhap", lambda **k: []):
 		la("phiếu đòi nợ không báo thiếu phiếu thu", _chay(g, lambda cn: cn._hd_chua_co_phieu_thu(["SI-H"])), set())
 		g.pe = []
-		la("không có phiếu nháp thì vẫn báo", _chay(g, lambda cn: cn._hd_chua_co_phieu_thu(["SI-H"])), {"SI-H"})
+		la("không có phiếu nháp, khoản nợ chưa có phiếu nào: vẫn báo", _chay(g, lambda cn: cn._hd_chua_co_phieu_thu(["SI-H"])), {"SI-H"})
 
 
 @ca("v1292 khách sỉ bấm Thanh toán qua QR: tờ trả hỗn hợp vào phiếu cùng tờ công nợ, QR đòi đúng phần còn nợ")
@@ -139,6 +139,19 @@ def _thieu_phieu_tra_ngay():
 		la("đã ghi sổ " + ref[:6], _chay(_HonHop([_to(700000)], [pe]), _no), None)
 		pe = pe[:4] + (100000,) + pe[5:]
 		la("ghi sổ một phần " + ref[:6], _chay(_HonHop([_to(900000)], [pe]), _no)["tien"], 200000.0)
+	# Phiếu đòi nợ đã thu đủ: không báo thiếu phiếu thu, không báo chờ ghi sổ, sổ của khoản nợ đã sạch nên thư nhận tiền đi được.
+	from vagabond import thu_tien as tt
+	phieu = _fr._dict(dong=[_fr._dict(hoa_don="SI-H")])
+	for tra, thieu in ((300000, []), (100000, ["SI-H"])):
+		g = _HonHop([_to(1000000 - tra)], [("PE-2", "FTGIA0002", 0, "SI-H", tra, 1, 0, "CN-1")])
+		with mock.patch.object(tt, "phieu_thu_nhap", lambda **k: []):
+			la("trả %d: thiếu phiếu thu, còn nợ trên sổ" % tra, _chay(g, lambda cn: (sorted(cn._hd_chua_co_phieu_thu(["SI-H"])),
+				cn._hd_con_no_so_cai(phieu))), (thieu, thieu))
+	g = _HonHop([_to()], [("PE-2", "FTGIA0002", 0, "SI-H", 300000, 0, 0, "CN-1")])
+	with mock.patch.object(tt, "phieu_thu_nhap", lambda **k: [{"pe": "PE-2", "tien": 300000, "gd": "BT", "ma_gd": "FTGIA0002",
+			"da_xac_minh": 1, "hd": [("SI-H", 300000)]}]):
+		la("nháp đã xác minh: đủ phiếu thu nhưng sổ còn nợ", _chay(g, lambda cn: (cn._hd_chua_co_phieu_thu(["SI-H"]),
+			cn._hd_con_no_so_cai(phieu))), (set(), ["SI-H"]))
 	pe = ("PE-3", "FTGIA0003", 0, "SI-H", 700000, 1)
 	la("phiếu không rõ nguồn: theo sổ cái như trước", _chay(_HonHop([_to(300000)], [pe]), _no)["tien"], 300000.0)
 

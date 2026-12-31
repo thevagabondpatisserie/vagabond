@@ -7,7 +7,7 @@ from frappe.utils import add_days, flt, getdate, today
 
 from vagabond import banh_si as bs
 from vagabond import diem_otp, gia_si_don, khach_hang, khuyen_mai, ma_khach, thanh_vien
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cai_dat_rieng_cho_tep, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
 from vagabond.khung.kiem_that.thu_goi_mon_ban_638 import _tra
 
@@ -132,3 +132,7 @@ def _doi_ma():
 	# Bộ đếm lùi về trước số vừa đổi: mã kế tiếp phải nhảy qua, không trùng.
 	frappe.db.sql("update `tabSeries` set current = %s where name = 'KS'", (int(moi[2:]) - 1,))
 	dung("mã kế tiếp không trùng", ma_khach.ma_moi(bs.NHOM_KHACH) != moi)
+
+
+# _nen() của ca thuế ghi hai ô Accounts Settings: chạy trên Cài đặt riêng, Cài đặt thật không bị chạm.
+cai_dat_rieng_cho_tep(__name__, "Accounts Settings")

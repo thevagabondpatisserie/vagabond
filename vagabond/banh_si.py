@@ -2462,7 +2462,9 @@ def giao_hang(name, kho="", nguoi_nhan=""):
 			si.posting_date = hn
 			si.set_posting_time = 1
 			si.update_stock = 0
-			si.vgb_quay = _quay()
+			# Ô quầy để TRỐNG như mọi đơn online (diem_ban.ma_theo_quay đọc trống là Sales Online). Ghi mã "SALES" thì
+			# bộ lọc hoá đơn điện tử (dấu @ là quầy trống) bỏ sót cả lúc xuất 23:00 lẫn lúc cảnh báo 23:55.
+			si.vgb_quay = ""
 			si.custom_nguon = NGUON
 			si.vgb_ma_tham_chieu = t["ma"]
 			si.custom_pancake_id = "%s-%s" % (TIEN_TO_MA, t["ma"])

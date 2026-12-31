@@ -104,6 +104,9 @@ def _hai_kho():
 	si = frappe.get_doc("Sales Invoice", g["hoa_don"])
 	la("hoá đơn từ phiếu đặt, dòng nào kho nấy", (g["phieu_giao"], si.docstatus, si.update_stock, [(d.item_code, d.warehouse) for d in si.items]),
 		("", 1, 0, [(x.m1, x.ka), (x.m2, x.kb)]))
+	from vagabond import hddt_cho_xuat as hx
+	la("đọc lại từ hệ: vào lượt xuất hoá đơn điện tử của Sales Online", (si.vgb_quay or "", hx.nguon_con_thieu([si], ["Pancake"], ["@"]),
+		hx.thuoc_diem_dang_xuat(si, ["Khách sỉ"], ["@"])), ("", ["Khách sỉ"], True))
 	la("người mua là công ty, khách vẫn là quán", (si.vgb_xhd_ten, si.vgb_xhd_mst, si.customer, si.customer_name,
 		frappe.db.get_value("Customer", x.kh.name, "customer_name")),
 		("HỘ KINH DOANH KIỂM THỬ", "079000000000", x.kh.name, "Quán kiểm 1287 A", "Quán kiểm 1287 A"))
@@ -190,4 +193,4 @@ def _mot_kho():
 
 
 # Ca đổi ngày bật, kho điểm bán và Stock Settings: dựng, chạy, dọn đều trên Cài đặt riêng.
-cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")
+cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings", "Accounts Settings")

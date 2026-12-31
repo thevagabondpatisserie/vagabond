@@ -117,6 +117,8 @@ def _thieu_phieu():
 	frappe.db.sql("update `tabPayment Entry Reference` set docstatus=1 where parent=%s", pe[0])
 	frappe.db.set_value("Sales Invoice", hd.name, "outstanding_amount", 700000)
 	la("đã ghi sổ: không đòi lại", _no(kh), [])
+	la("phiếu đòi nợ không báo thiếu phiếu thu, không báo chờ ghi sổ", (cn._hd_chua_co_phieu_thu([hd.name]),
+		cn._hd_con_no_so_cai(frappe.get_doc("Vagabond Cong No", p))), (set(), []))
 
 
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Accounts Settings")

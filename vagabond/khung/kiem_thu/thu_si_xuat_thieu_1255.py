@@ -105,7 +105,12 @@ def _thieu():
 	la("không phiếu giao, có hoá đơn", (kq["phieu_giao"], vet["dn"], si.docstatus, si_dn.get("docstatus") or 0), ("", 0, 1, 0))
 	la("kho xuất trên hoá đơn và từng dòng", (si.vgb_kho_xuat, [d.warehouse for d in si.items]), (KHO, [KHO]))
 	la("công nợ hạn 15 ngày, không tự cấn", (si.vgb_pt_thanh_toan, str(si.due_date), si.allocate_advances_automatically), ("Công nợ", "2026-11-20", 0))
-	la("mã đơn giữ như cũ", (si.custom_pancake_id, si.vgb_quay), ("BSI-BSI26110001", "SALES"))
+	la("mã đơn giữ như cũ", (si.custom_pancake_id, si.vgb_quay), ("BSI-BSI26110001", ""))
+	from vagabond import hddt_cho_xuat as hx
+	hd = {"custom_nguon": si.custom_nguon, "vgb_quay": si.vgb_quay}
+	la("vào đúng lượt xuất hoá đơn điện tử 23:00 và phép đếm tờ sót", (hx.nguon_con_thieu([hd], ["Pancake"], ["@", "D1"]),
+		hx.thuoc_diem_dang_xuat(hd, ["Pancake", "Khách sỉ"], ["@", "D1"])), (["Khách sỉ"], True))
+	la("tắt xuất ở Sales Online thì tờ này cũng tắt", hx.thuoc_diem_dang_xuat(hd, ["Pancake", "Khách sỉ"], ["D1"]), False)
 	la("phiếu đặt không chờ phiếu giao nữa", vet["skip"], [("Sales Order", "SO-1", "skip_delivery_note", 1)])
 	dung("người bấm biết món nào chờ", "Bánh A 2 cái" in kq["nhac"] and "tự trừ" in kq["nhac"])
 
