@@ -1,0 +1,35 @@
+# Hướng dẫn máy dạng SOP có hình (31/12/2026)
+
+## Anh Việt chốt
+- "Khi mà Kiên nhận trên app thì sẽ đọc hướng dẫn sử dụng, vệ sinh, quy trình máy." (18:40)
+- Xem bản đầu (ba chip chữ Cách dùng, Vệ sinh, Quy trình): "Không có tính thiết kế gì cả và cũng không khoa học", ba phần đó
+  "là anh nghĩ và nói đại thôi, chứ em đi tra mấy phần mềm lớn xem họ làm cái SOP cho phần này như thế nào", "vẽ luôn được cả
+  hình ảnh minh họa thì càng tốt. Máy tự vẽ hoặc là có hình chụp thật", "có những cái bộ phận đặc thù vệ sinh rất khó, nên
+  phải chụp hình" (18:55).
+- Ba ảnh anh gửi: khung SOP (mục đích, ai làm, khi nào làm, cần có, các bước có hình, kiểm đạt, khi gặp lỗi, ngày cập nhật),
+  dải bước 1 tới 4 mỗi bước một hình nét, và chín mục của một SOP (Whatfix).
+
+## Phần mềm lớn làm thế nào
+| Nguồn | Rút ra |
+|---|---|
+| [iFixit / Dozuki](https://about.ifixit.com/Wiki/Work_Instruction_Creation_Tips) | Mỗi bước một tên rõ và một ảnh; bước khó có ảnh toàn cảnh và ảnh gần; dấu trên ảnh khớp với dòng chữ |
+| [Dozuki](https://www.dozuki.com/blog/feature-spotlight-photo-markup-and-special-bullets) | Màu dấu trên ảnh trùng màu dòng chữ; Cẩn thận, Lưu ý là ký hiệu riêng, dùng ít |
+| [SwipeGuide](https://medium.com/@Swipeguide/how-to-write-a-good-instruction-manual-creating-digital-work-instructions-81892904793d) | Máy, chủ đề, bài, bước; mỗi bài tối đa 10 tới 12 bước, cần nhớ thì 5 tới 7; câu bắt đầu bằng động từ; tách riêng cảnh báo và cách xử lý lỗi |
+| [MaintainX](https://getmaintainx.com/blog/tips-for-writing-maintenance-standard-operating-procedures) | Có ngày cập nhật, an toàn, người đọc xác nhận đã đọc và hiểu |
+
+## Thiết kế đề nghị
+1. **Chia theo việc, không chia theo loại chữ.** Cân: Đếm hàng, Lau cân cuối ca, Kiểm cân đầu ca, Cân báo sai thì làm gì.
+   Mỗi việc một thẻ: hình, tên, khi nào làm, mấy bước, cần có gì.
+2. **Làm theo từng bước.** Mở một việc là xem từng bước: hình to trên cùng có dấu số, tên bước là động từ, một hai câu, tối đa một
+   dòng Cẩn thận. Nút Trước, Tiếp ở chân màn, vạch tiến độ. Có nút Xem cả bài để lướt một mạch.
+3. **Cuối bài là Đạt khi và Nếu gặp.** Đạt khi: dấu hiệu nhìn thấy được. Nếu gặp: lỗi và cách xử, có nút Báo hỏng.
+4. **Hình.** Ảnh Kho chụp thật tại máy luôn thắng; chưa có ảnh thì dùng hình nét máy vẽ sẵn (SVG trong app, không tải thêm).
+   Bộ phận khó vệ sinh: thêm bước riêng, chụp ảnh gần, chạm lên ảnh để đặt dấu số.
+5. **Dùng lại theo model.** Máy cùng hãng và model dùng chung bài đã sửa gần nhất, khỏi soạn lại.
+6. **Màn Nhận tài sản.** Bước 2 là danh sách việc có hình, bấm vào đọc, đọc xong hiện Đã xem. Chỉ nhắc, không chặn bấm nhận.
+
+Dữ liệu: một ô JSON trên `Vagabond Thiet Bi`, mọi đường ghi đi qua `bao_tri.luu_huong_dan`; ảnh theo đường tải ảnh của bảo trì.
+Không doctype mới, không phân hệ mới: hai màn con của chi tiết máy (xem bài, sửa bài).
+
+## Cần quyết
+Chờ Codex góp ý thiết kế, rồi gửi ảnh màn thật cho anh Việt chọn trước khi gộp vào đợt lên app.
