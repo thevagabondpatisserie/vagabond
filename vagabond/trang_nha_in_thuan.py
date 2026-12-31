@@ -97,7 +97,8 @@ def dung_html(x=None):
 		("Loại", x["loai"]), ("Kích thước", x["kho"]), ("Chất liệu, số lượng", x["chat_lieu"]), ("Quy cách, lưu ý", x["loi"]), ("Cần hàng trước", x["han"])) if v)
 	tep = ""
 	for t in x["tep"]:
-		dc = _e(t["link"]) if t["link"] else "/%s/%s/%d" % (DUONG, _e(x["ma"]), t["so"])
+		# Link giữ nguyên khi đổi mẫu, tệp được trình duyệt giữ 10 phút: địa chỉ tệp mang dấu bản mẫu để không hiện file cũ.
+		dc = _e(t["link"]) if t["link"] else "/%s/%s/%d?b=%s" % (DUONG, _e(x["ma"]), t["so"], _e(x["dau"]))
 		tep += '<div class="tep">' + ('<a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" loading="lazy"></a>' % (dc, dc, _e(t["ten"])) if t["anh"] and not t["link"] else "") + \
 			'<div class="td"><span>%s</span><a class="vien" href="%s" %s>%s</a></div></div>' % (_e(t["ten"] or "Link file in"), dc,
 				'target="_blank" rel="noopener noreferrer"' if t["link"] else "download", "Mở link" if t["link"] else "Tải tệp")

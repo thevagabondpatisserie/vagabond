@@ -69,6 +69,16 @@ def _soan_san():
 	la("không ghi số lượng", (k["sl"], k["gia"], len(k["nhac"]), k["ma"]), (1, 5000000.0, 1, ""))
 
 
+@ca("v1304 bản soạn đơn mang dấu báo giá đã duyệt: đổi giá, số lượng, nhà in, tờ báo giá hay mẫu thì khác dấu")
+def _nguon():
+	doc, r = {"ten": "Hộp mẫu", "loai": "In ấn", "vong": 1, "dung_cho": "Tiệm dùng"}, {"name": "G1", "nha_in": "N1", "so_luong": 1000, "tong": 5000000, "file_url": "/a"}
+	n = D.dau_nguon(doc, r)
+	la("cùng nguồn thì cùng dấu, kiểu số khác vẫn vậy", D.dau_nguon(dict(doc, ban_luu=9), dict(r, tong=5000000.0, ly_do="x")), n)
+	la("nguồn đổi thì khác dấu", [k for k in ({"name": "G2"}, {"nha_in": "N2"}, {"so_luong": 900}, {"tong": 4000000}, {"file_url": "/b"}) if D.dau_nguon(doc, dict(r, **k)) == n], [])
+	la("mẫu, mục đích đổi thì khác dấu", [k for k in ({"vong": 2}, {"dung_cho": "In để tặng"}) if D.dau_nguon(dict(doc, **k), r) == n], [])
+	la("không còn giá đã duyệt", D.dau_nguon(doc, None), "")
+
+
 @ca("v1304 in để tặng: brief nhận lựa chọn mới; tài khoản Kế toán đã khai thì giữ; đơn lẫn hàng tồn kho thì vẫn phải nhận")
 def _in_tang():
 	from vagabond import brief_thiet_ke as B, in_tang as T, ma_trung
@@ -212,6 +222,7 @@ def _man():
 	la("thêm mặt hàng: dòng trống, chưa có giá", k["don_them"], [2, 1, None])
 	la("bản soạn cất tạm còn nhớ việc in", k["don_nhap"], ["BTK-1", 1, True])
 	la("một lần bấm: lưu kèm brief, máy chủ tự lấy tệp, xác nhận luôn, không hỏi thêm", k["don_luu"], ["BTK-1", [], ["PO-GIA"], 0])
+	la("mọi đường lưu đều gửi dấu báo giá, kể cả sau khi đọc từng dòng, cất rồi mở lại", k["don_nguon"], ["NG1", "NG1", "NG1", "NG1"])
 	la("duyệt giá xong mở đơn cho Thu mua, giám đốc thì không", k["duyet_mo"], [[1, True], [0, False]])
 	la("mục đích in trên đơn mua, hoá đơn", k["vin"], ["", True])
 	la("Lưu nháp chỉ lưu, không xác nhận", k["don_chi_nhap"], [2, 1])
@@ -258,6 +269,11 @@ def _link_nha_in():
 	la("dấu trang đổi khi đổi file, kích thước, chất liệu, lưu ý; giữ nguyên khi chỉ có báo giá hay gia hạn", [T.dau_trang(dict(d, **k)) == x["dau"] for k in
 		({"vong": 3}, {"co_khac": "A4"}, {"chat_lieu": "giấy 250"}, {"link_loi": ""}, {"in_tt": D.IN_BG, "link_het": "2027-02-01", "ban_luu": 9})], [False] * 4 + [True])
 	la("trang mang đúng dấu", 'data-ban="%s"' % x["dau"] in T.dung_html(x), True)
+	import re
+	tep = lambda **k: re.findall(r'(?:href|src)="(/bao-gia-in/[^"]+)"', T.dung_html(T.cong_khai(dict(d, **k))))  # noqa: E731
+	cu, moi = tep(), tep(vong=3, tep=[dict(t, vong=3) for t in d["tep"]])
+	la("đổi mẫu thì mọi địa chỉ tệp trên trang đổi theo, không lấy lại file cũ trình duyệt đang giữ", (len(set(cu)), len(set(moi)) >= 2, set(cu) & set(moi)), (2, True, set()))
+	la("chưa đổi mẫu thì địa chỉ giữ nguyên, máy chủ vẫn đọc đúng tệp", (tep(link_het="2027-02-01") == cu, T.tach_duong(cu[0].split("?")[0])), (True, (ma, 1)))
 	la("tên tệp tải xuống sạch", T.ten_tep_an_toan('a"\r\nX: 1/b.pdf'), "a X: 1 b.pdf")
 
 

@@ -154,12 +154,13 @@ def _don():
 		with _Doi(w["tm"]):
 			_nem("chưa duyệt giá thì chưa soạn đơn", lambda: D.tep_soan_don(ma), frappe.PermissionError)
 			d = D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][0]["ma"])
-			url = D.tep_soan_don(ma)["tep"][0]["url"]
+			ng = D.soan_don(ma)["nguon"]
+			url = D.tep_soan_don(ma, ng)["tep"][0]["url"]
 			dong = tep_dinh_kem.dong_tep(url)
 			la("tệp để soạn đơn đang treo, của Thu mua", (dong.owner, dong.attached_to_name), (w["tm"], None))
 			nhap = {"ncc": m.ncc, "ngay_can": str(add_days(today(), 3)), "thue": tm.KCT, "gom": 0, "tep": [{"url": url, "loai": "bao-gia"}],
 				"mon": [{"viet": "Hộp", "ma": mon[0], "dvt": m.dvt, "sl": 2, "gia": 100000}]}
-			don = bg.luu(json.dumps(nhap), brief=ma)["don"]
+			don = bg.luu(json.dumps(nhap), brief=ma, nguon=ng)["don"]
 			x = B.chi_tiet(ma)["dat_in"]
 			la("brief nối đơn, nhớ mã hàng", (x["don_mua"], x["don_tt"], x["don_tong"], x["ma_hang"], x["quyen"]["don_mua"]), (don, "Nháp", 200000.0, mon[0], False))
 			la("tờ báo giá vẫn còn trong brief", frappe.db.count("File", {"file_url": url, "attached_to_doctype": B.DT, "attached_to_name": ma}), 1)
@@ -222,8 +223,8 @@ def _don_soan_san():
 			gui = json.dumps(dict(x, tep=[]))
 			xem = bg.xem_thu(gui)
 			la("tổng sau thuế đúng giá đã duyệt, lệch vì làm tròn thì không báo", (xem["so"]["khop"], abs(xem["tong"] - 1000000) < 50, xem["thue"]["tien"] > 0), (1, True, True))
-			don = bg.luu(gui, brief=ma)["don"]
-			la("bấm lần hai nhận lại đúng đơn đó", (bg.luu(gui, brief=ma), frappe.db.count("Purchase Order")), ({"don": don, "da_co": 1}, po_truoc + 1))
+			don = bg.luu(gui, brief=ma, nguon=s["nguon"])["don"]
+			la("bấm lần hai nhận lại đúng đơn đó", (bg.luu(gui, brief=ma, nguon=s["nguon"]), frappe.db.count("Purchase Order")), ({"don": don, "da_co": 1}, po_truoc + 1))
 			la("tờ báo giá tự nằm trong hồ sơ của đơn", frappe.db.count("File", {"attached_to_doctype": "Purchase Order", "attached_to_name": don}), 1)
 			la("tờ gốc còn trong brief", frappe.db.count("File", {"attached_to_doctype": B.DT, "attached_to_name": ma, "file_url": s["tep"][0]["url"]}), 1)
 			la("xác nhận", bg.xac_nhan(don)["docstatus"], 1)
@@ -283,7 +284,7 @@ def _don_de_tang():
 			x = dict(s["d"], thue=tm.KCT, tep=[])
 			if soan:
 				soan(x["mon"], s)
-			don = bg.luu(json.dumps(x), brief=d["name"])["don"]
+			don = bg.luu(json.dumps(x), brief=d["name"], nguon=s["nguon"])["don"]
 			bg.xac_nhan(don)
 		return d["name"], don, s
 	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w):
@@ -345,7 +346,7 @@ def _don_khong_to():
 			la("nhà lạ để người chọn, không tệp", (s["d"]["ncc"], s["tep"], s["d"]["mon"][0]["sl"], s["d"]["mon"][0]["gia"]), ("", [], 1, 300000.0))
 			gui = dict(s["d"], ncc=m.ncc, thue=tm.KCT, tep=[])
 			gui["mon"][0].update(ma=mon[0], dvt=m.dvt)
-			don = bg.luu(json.dumps(gui), brief=ma)["don"]
+			don = bg.luu(json.dumps(gui), brief=ma, nguon=s["nguon"])["don"]
 			bg.xac_nhan(don)
 			la("brief nhớ nhà cung cấp", (frappe.db.get_value(B.DT, ma, "nha_in"), frappe.db.get_value("Vagabond Brief Bao Gia", {"parent": ma}, "nha_in")), (m.ncc, m.ncc))
 			_nem("đơn không từ việc in thì vẫn phải có tờ báo giá", lambda: bg.luu(json.dumps(gui)), frappe.ValidationError)
@@ -566,3 +567,47 @@ def _ban_va():
 		la("tích một nhóm rồi thôi", (v.execute(), v.execute()), (1, 0))
 	la("đúng tin", [frappe.db.get_value("Vagabond Kenh Zalo", n, "tin_nhan") for n in ten], ["%s, tm_gia_in" % kenh_zalo.TIN_MOC["tm_gia_in"], "kt_kiem_ke_lech"])
 	la("nhóm thật giữ nguyên", doc(ten), that)
+
+
+@ca("v1304 thật: bản soạn đơn mở trước khi đổi mẫu, đổi giá thì không lưu được, không chép tờ báo giá mới; soạn lại thì lưu đúng giá mới, đúng một đơn")
+def _soan_cu():
+	m = _mua()
+	mon = _dung(m, 8)
+	w = _w()
+	frappe.get_doc("User", w["tm"]).add_roles("Purchase User")
+	dem = lambda: (frappe.db.count("Purchase Order"), frappe.db.count("File"))  # noqa: E731
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w):
+		ma = _in(w)["name"]
+
+		def duyet(tong):
+			"""Ghi và duyệt một giá có tờ báo giá, trả bản soạn đơn của giá đó."""
+			d = D.them_gia(ma, B.chi_tiet(ma)["ban_luu"], json.dumps({"nha_in": m.ncc, "so_luong": 100, "tong": tong}), _to_bao_gia(w).name)
+			D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][-1]["ma"])
+			return D.soan_don(ma)
+
+		def gui(s):
+			x = dict(s["d"], thue=tm.KCT, tep=[])
+			x["mon"][0].update(ma=mon[0], dvt=m.dvt)
+			return json.dumps(x)
+		with _Doi(w["tm"]):
+			s1 = duyet(500000)
+			D.doi_gia(ma, B.chi_tiet(ma)["ban_luu"], "Nhà in báo lại")
+			s2 = duyet(400000)
+			truoc = dem()
+			_nem("số trên màn là của giá cũ thì không lưu", lambda: bg.luu(gui(s1), brief=ma, nguon=s1["nguon"]), frappe.ValidationError)
+			_nem("app cũ không gửi dấu cũng không lưu", lambda: bg.luu(gui(s1), brief=ma), frappe.ValidationError)
+			_nem("đọc từng dòng từ bản soạn cũ cũng dừng", lambda: D.tep_soan_don(ma, s1["nguon"]), frappe.ValidationError)
+			la("không đơn nào, không tệp nào được tạo", dem(), truoc)
+			D.sua_mau(ma, B.chi_tiet(ma)["ban_luu"], "Kích thước A4")
+		with _Doi(w["ds"]):
+			d = B.nop(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([_tep(w["tag"], 9)]))
+		with _Doi(w["mkt"]):
+			B.duyet(ma, d["ban_luu"])
+		with _Doi(w["tm"]):
+			s3 = duyet(400000)
+			truoc = dem()
+			_nem("cùng số tiền nhưng mẫu đã đổi thì cũng phải soạn lại", lambda: bg.luu(gui(s2), brief=ma, nguon=s2["nguon"]), frappe.ValidationError)
+			la("vẫn chưa có đơn", dem(), truoc)
+			don = bg.luu(gui(s3), brief=ma, nguon=s3["nguon"])["don"]
+			la("soạn lại thì lưu đúng giá đang duyệt", (flt(frappe.db.get_value("Purchase Order", don, "grand_total")), dem()[0]), (400000.0, truoc[0] + 1))
+			la("đơn đã có thì bản soạn cũ nhận lại đúng đơn đó", bg.luu(gui(s1), brief=ma, nguon=s1["nguon"]), {"don": don, "da_co": 1})
