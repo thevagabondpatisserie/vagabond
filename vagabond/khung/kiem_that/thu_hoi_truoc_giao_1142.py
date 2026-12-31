@@ -147,6 +147,12 @@ def _whatsapp(vd, luc):
 		la("gửi một lần", (G.gui(v, luc, True, "M1"), G.gui(v, luc, True, "M1"), [x[:2] for x in wa]), ("gui", "thoi", [("84900001142", "vgb_hoi_giao")]))
 	x = frappe.db.get_value("Van Don", v, ["xn_tt", "xn_kenh", "ma_theo_doi"], as_dict=True)
 	la("đã hỏi, ghi rõ đường gửi", (x.xn_tt, x.xn_kenh), ("Đã hỏi", "WhatsApp"))
+	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), patch.object(zalo, "token", lambda c: "x"), \
+			patch.object(zalo, "gui_mau", lambda *a: {"error": -115}), patch.object(whatsapp, "cau_hinh", lambda c: {"phone_id": "1", "ngon_ngu": "vi"}), \
+			patch("vagabond.lib.key", lambda *a: "x"), patch.object(whatsapp, "gui_mau", lambda c, so, *a, **k: wa.append((so,)) or (True, "")):
+		v = vd("X")
+		la("tài khoản Zalo hết tiền: lượt đầu chờ, sau 10 phút qua WhatsApp một lần",
+			[G.gui(v, x, True, "M1") for x in (luc, luc + timedelta(minutes=5), luc + timedelta(minutes=10))] + [len(wa)], ["cho", "gui", "thoi", 2])
 	la("nút mở đúng trang, tin không giá", (wa[0][2][1]["parameters"][0]["text"], "780" in json.dumps(wa[0][2])), (x.ma_theo_doi, False))
 
 

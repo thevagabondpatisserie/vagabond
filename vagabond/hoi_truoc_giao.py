@@ -5,7 +5,7 @@
     NGƯỜI ĐẶT một link. Đơn từ chat nhắn trong khung chat (tin "Hỏi trước khi
     giao", bật ở Cài đặt trợ lý); đơn khác, hoặc khung chat không nhận được, thì
     tin Zalo theo mẫu (ô mã mẫu ở Cài đặt, trống là không gửi). Zalo từ chối riêng
-    số đó thì gửi WhatsApp. Cả hai đang tắt thì lịch không làm gì.
+    số đó, hoặc cả tài khoản Zalo hỏng quá 10 phút, thì gửi WhatsApp. Cả hai đang tắt thì lịch không làm gì.
   - `tra_loi`: khách bấm trên trang theo dõi giao hàng.
   - `da_sap_xep`: Sales đã xử yêu cầu đổi của khách.
 
@@ -68,34 +68,46 @@ def _don_chat(vd):
 	return d, bool(x.get("tam")) or hop_thu_don.da_huy(x)
 
 
-def _gui_zalo(vd, so, mau, ma, lan):
+def _gui_zalo(vd, so, mau, ma, lan, bay_gio):
 	"""("gui" | "cho" | "loi", lý do, kênh khách nhận). "cho" là chắc chắn chưa gửi, lượt sau thử lại."""
-	from vagabond import kenh_khach, zalo, zalo_kich_ban
+	from vagabond import kenh_khach
+	from vagabond.lib import cfg
+
+	kq, cau = _thu_zalo(vd, so, mau, ma, lan)
+	if kq in ("gui", "loi"):
+		return kq, cau, "Zalo"
+	# Khách chắc chắn chưa nhận qua Zalo, dù lỗi của riêng số này hay của cả tài khoản (anh Việt 31/12/2026: "gửi Zalo không được thì gửi qua WhatsApp").
+	if kq == "cho" and not (H.het_cho_zalo(vd, bay_gio) and kenh_khach.wa_khai(cfg())):
+		return "cho", cau, ""
+	ok, loi_wa = kenh_khach.gui_du_phong(cfg(), so, "hoi_giao", H.gia_tri_zalo(vd, ma))
+	return ("gui", "", "WhatsApp") if ok else ("loi", "%s. WhatsApp: %s" % (cau, loi_wa), "")
+
+
+def _thu_zalo(vd, so, mau, ma, lan):
+	"""(kết quả, lý do):
+	  gui      khách đã nhận;
+	  tu_choi  Zalo từ chối riêng số này (không dùng Zalo, chặn tin), thử lại cũng vậy;
+	  cho      chắc chắn chưa gửi vì lỗi của cả tài khoản, lượt sau có thể được;
+	  loi      không rõ đã gửi chưa, không gửi thêm đường nào."""
+	from vagabond import zalo, zalo_kich_ban
 	from vagabond.lib import cfg
 	from vagabond.tin_xac_nhan_don import nen_du_phong
 
 	info = zalo.doc_mau(mau)
 	if not info.get("ok"):
-		return "cho", "Chưa đọc được mẫu Zalo: %s" % info.get("loi"), ""
-	gt = H.gia_tri_zalo(vd, ma)
-	data, thieu = zalo_kich_ban.du_lieu_mau(gt, info.get("tham_so"))
+		return "cho", "Chưa đọc được mẫu Zalo: %s" % info.get("loi")
+	data, thieu = zalo_kich_ban.du_lieu_mau(H.gia_tri_zalo(vd, ma), info.get("tham_so"))
 	if thieu:
-		return "cho", "Mẫu Zalo đòi tham số máy không có: %s." % ", ".join(thieu), ""
+		return "cho", "Mẫu Zalo đòi tham số máy không có: %s." % ", ".join(thieu)
 	try:
 		zalo.token(cfg())  # xin khoá trước: gui_mau gom lỗi này vào mã -1, không phân biệt được với mạng đứt giữa chừng
 	except Exception as e:
-		return "cho", "Chưa lấy được khoá Zalo: %s" % str(e)[:200], ""
+		return "cho", "Chưa lấy được khoá Zalo: %s" % str(e)[:200]
 	loi, cau = zalo_kich_ban.y_nghia_loi(zalo.gui_mau(cfg(), so, mau, data, "vgb-hg-%s-%s" % (vd.name, lan)))
 	if loi == 0:
-		return "gui", "", "Zalo"
-	if nen_du_phong(loi, zalo_kich_ban.LOI_DUNG_LUOT):
-		# Zalo từ chối riêng số này (không dùng Zalo, chặn tin): chắc chắn khách chưa nhận.
-		ok, loi_wa = kenh_khach.gui_du_phong(cfg(), so, "hoi_giao", gt)
-		if ok:
-			return "gui", "", "WhatsApp"
-		return "loi", "%s. WhatsApp: %s" % (cau, loi_wa), ""
+		return "gui", ""
 	# Mã -1 là mạng đứt giữa chừng, không biết Zalo đã nhận chưa: không gửi lại, không sang WhatsApp.
-	return ("loi", cau, "Zalo") if loi == -1 else ("cho", cau, "")
+	return "loi" if loi == -1 else "tu_choi" if nen_du_phong(loi, zalo_kich_ban.LOI_DUNG_LUOT) else "cho", cau
 
 
 def _chat_dong(ht, chu):
@@ -195,7 +207,7 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 			kenh = ten_kenh if kq in ("gui", "loi") else ""
 		# Kênh chat báo "loi" là không rõ khách đã nhận chưa: không nhắn thêm qua Zalo.
 		if so and (kq == "chan" or not (bat_chat and d)):
-			kq, ly_do, kenh = _gui_zalo(vd, so, mau, ma, lan)
+			kq, ly_do, kenh = _gui_zalo(vd, so, mau, ma, lan, bay_gio)
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Hỏi trước khi giao: %s" % name, message=frappe.get_traceback())
@@ -248,8 +260,6 @@ def quet(chi=None, bay_gio=None):
 			continue
 		if kq == "gui":
 			n += 1
-		if kq == "cho":
-			mau = ""  # Zalo đang hỏng cả lượt (hết hạn mức, mẫu chưa duyệt): đơn khác chỉ thử khung chat, không có thì vào Cần gọi khách
 	return n
 
 

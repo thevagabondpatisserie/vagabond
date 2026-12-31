@@ -54,6 +54,7 @@ TRAN_LAN = 3  # số lần máy hỏi tối đa cho một vận đơn
 # đơn phân công sẵn mà hỏi đúng một tiếng thì đã tới lượt tin đang giao, máy thôi hỏi.
 PHUT_TRUOC_KHUNG = 90
 PHUT_SOM_NHAT = 6 * 60 + 45  # không nhắn khách trước 6h45; đơn khung 8h hỏi lúc này
+PHUT_CHO_ZALO = 10  # cả tài khoản Zalo trục trặc thì thử lại chừng này phút rồi sang WhatsApp, kịp trước lượt tin đang giao
 PHUT_CON_LAI = 45  # sát khung hơn mức này thì thôi, để người gọi
 GIO_HOI_KHONG_KHUNG = 8  # đơn không có khung giờ thì hỏi từ giờ này
 GIO_CUOI_KHONG_KHUNG = 12  # đơn không có khung giờ thì chỉ hỏi tới trưa ngày giao
@@ -156,6 +157,11 @@ def phut_hoi(vd):
 	"""Phút trong ngày giao mà máy bắt đầu hỏi đơn này."""
 	k = khung(vd)
 	return max(k[0] - PHUT_TRUOC_KHUNG, PHUT_SOM_NHAT) if k else GIO_HOI_KHONG_KHUNG * 60
+
+
+def het_cho_zalo(vd, bay_gio):
+	"""Đã thử lại Zalo đủ lâu, giờ gửi WhatsApp. Không sang ngay ở lượt đầu: Zalo hỏng thoáng qua thì lượt sau vẫn tới được khách."""
+	return bay_gio.hour * 60 + bay_gio.minute >= phut_hoi(vd) + PHUT_CHO_ZALO
 
 
 def can_hoi(vd, bay_gio):
