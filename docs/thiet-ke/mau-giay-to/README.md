@@ -27,8 +27,11 @@ Ngày 31/12/2026 anh Việt muốn làm lại toàn bộ giấy tờ của The V
 - Đơn 25 dòng: cả bốn mẫu đều tràn trang đầu. Mẫu ảnh chỉ dựng cho một trang; bản thật phải có đầu trang gọn cho trang 2 trở đi, lặp lại đầu bảng, tổng tiền và ô ký nằm ở trang cuối.
 
 ## Mẫu 3 bản sửa (sau góp ý của Codex)
-![Mẫu 3 bản sửa](mau-3-sua.jpg)
-![Mẫu 3 bản sửa, đơn hai trang](mau-3-sua-hai-trang.jpg)
+![Bản điện tử](mau-3-dien-tu.jpg)
+![Bản in](mau-3-ban-in.jpg)
+![Đơn hai trang](mau-3-dien-tu-hai-trang.jpg)
+
+- Anh Việt góp ý 31/12/2026: chữ bé, mảng xanh in ra sẽ đen. Tên hàng nay 12 pt, quy cách 10,5 pt, chữ nhỏ nhất 9 pt. Có hai bản: điện tử có khối xanh, bản in nền trắng một vạch đen.
 
 - Nằm trọn vùng in 180 x 267 mm theo lề 15 mm đã chốt trong `vagabond/mau_in/le_in.py`.
 - Bỏ cột xanh suốt trang, bảng dùng hết chiều ngang; xanh chỉ còn một khối sau tên giấy.
