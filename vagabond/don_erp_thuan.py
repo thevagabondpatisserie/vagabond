@@ -103,7 +103,9 @@ def ra_the(m):
 	"""Các ô của đơn -> ô của thẻ Tạo đơn."""
 	p = {k: m.get(k) for k in O_CHUNG}
 	p.update({"nguoi_nhan_la_nguoi_dat": 0 if m.get("nhan_rieng") else 1, "tai_quay": m.get("tu_lay") or 0, "vat": m.get("hd") or 0,
-		"mien_phi": 0, "ly_do_giam": "", "sales": "", "thanh_toan": "", "the": [], "mon": [dict(x) for x in m.get("mon") or []]})
+		"mien_phi": 0, "ly_do_giam": "", "sales": "", "thanh_toan": "", "the": [], "mon": [dict(x) for x in m.get("mon") or []],
+		# Mở lại đơn đã chốt người nhận: thẻ nhớ lựa chọn đó, dán hay lưu địa chỉ có số lạ không tự đổi (Codex #1342).
+		"sales_chon": ["nguoi_nhan_la_nguoi_dat"] if m.get("nhan_chac") and not m.get("nhan_rieng") else []})
 	return p
 
 
