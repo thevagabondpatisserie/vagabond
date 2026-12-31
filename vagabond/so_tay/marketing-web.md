@@ -666,7 +666,7 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 - Ô đỏ khi chọn giờ: kênh đó có bài trong 2 giờ. Ô mờ: đã có bài đúng giờ, không chọn được.
 - Facebook xếp lưới theo ảnh số 1 (lưới trên màn là dự kiến).
 
-- Story không có chữ kèm. Story hệ thống tự đăng không có sticker; cần sticker link, nhạc, bình chọn thì xem mục Đăng tay story để gắn sticker.
+- Story không có chữ kèm. Cần sticker: xem mục Đăng tay story để gắn sticker.
 - Người không có quyền duyệt bấm [[Gửi Marketing duyệt]].
 
 ## Đăng tay bài đã duyệt và ghi Đã đăng
@@ -724,15 +724,24 @@ Story mất khỏi kênh sau 24 giờ nhưng hình vẫn nằm lại trong app. 
 3. Bấm [[🔁 Dùng lại]]: hệ thống tạo bản nháp mới, chép sẵn hình, tên, món, hạn dùng, kênh.
 4. Xem lại hình, chọn Lúc đăng, rồi duyệt như thường.
 
-**Ghi món và hạn dùng cho story**
-1. Mở story (nháp hay đã đăng đều được), chạm dòng Món, chọn món trong hình. Hình không gian, lời chúc thì chọn Không gắn món.
-2. Chạm Hạn dùng lại: Dùng quanh năm khi hình không ghi ngày, giá, ưu đãi; Dùng tới ngày khi hình có ghi.
-
 **Lưu ý**
 - Chỉ story đăng từ màn này mới có trong kho. Story đăng thẳng bằng điện thoại không tự vào; tải hình lên màn này rồi bật Đăng tay để hình nằm lại.
 - Bấm Dùng lại hai lần chỉ ra một bản nháp. Bỏ hình ở bản nháp thì story cũ còn nguyên hình.
 - Cùng một hình đăng nhiều lần thì hiện một dòng, ghi đã đăng mấy lần.
 - Hình hết hạn vẫn dùng lại được, hệ thống chỉ hỏi lại và nhắc ở bảng Kiểm.
+
+## Ghi món và hạn dùng cho story
+Từ khoá: món trong hình, hạn dùng lại, chưa kiểm hạn, hết hạn, story hết hạn, không gắn món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Hạn dùng lại]] |
+
+Ghi một lần để sau này lọc được story theo món và biết hình nào còn dùng được.
+
+**Các bước**
+1. Mở story (nháp hay đã đăng đều được), chạm dòng Món, chọn món trong hình. Hình không gian, lời chúc thì chọn Không gắn món.
+2. Chạm Hạn dùng lại: Dùng quanh năm khi hình không ghi ngày, giá, ưu đãi; Dùng tới ngày khi hình có ghi.
 
 ## Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA
 Từ khoá: tự đăng, đăng tự động, kết nối kênh, thử lại, đang đăng, token Meta, Facebook, Instagram, Threads, Zalo OA, bài viết OA
