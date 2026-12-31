@@ -506,3 +506,5 @@ from vagabond.khung.kiem_that import thu_may_soan_1287  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_khach_da_lay_1293  # noqa: F401,E402
 # v1306 chip Vagabond, Sonneto trong Madeleine: số chip bằng số dòng khi lọc.
 from vagabond.khung.kiem_that import thu_chip_hieu_1289  # noqa: F401,E402
+# v1309 hẹn giao lại đơn không giao được qua một nhịp đồng bộ, nhờ Sales kiểm lại tiền, chuông cho Sales.
+from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402

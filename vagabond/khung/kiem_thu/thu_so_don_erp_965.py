@@ -143,7 +143,7 @@ def _nhac_the():
 	from vagabond import hop_thu_thuan as T
 
 	luc = datetime.datetime(2027, 1, 3, 11, 0)
-	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "mon": list(mon)}  # noqa: E731
+	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "phi_giao": 30000, "mon": list(mon)}  # noqa: E731
 	la("đã qua", [[o for o, _c in T.moc_da_qua(x, luc)] for x in (p("2027-01-02"), p(kg="9h - 11h"), p(kg="10h - 12h"), p("2027-01-04", "9h - 11h"), p(""), p(kg=""))],
 		[["ngay"], ["khung_gio"], [], [], [], []])
 	la("không có chuyện", T.nhac_don(p(), luc, [], {}), [])

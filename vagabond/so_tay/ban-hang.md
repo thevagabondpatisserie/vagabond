@@ -1517,7 +1517,7 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 1. Mở đơn, bấm [[Nhận đơn]]. Trước khi đi, bấm [[Kiểm hộp, chụp ảnh]].
 2. Giao xong bấm [[Đã giao]], chụp ảnh.
 3. Mời khách ký ở [[Khách ký nhận]], hoặc [[Khách không ký]] kèm lý do.
-4. Không giao được: bấm [[Không giao được]], ghi lý do.
+4. Không giao được: bấm [[Không giao được]], ghi lý do. Sales trong ca nhận chuông.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1529,6 +1529,28 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 **Lưu ý**
 - Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
+
+## Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+Từ khoá: không giao được, khách không nghe máy, giao lại, đổi ngày giao, thu nhầm tiền, khách nói đã trả rồi, số phải thu sai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Hẹn giao lại]], [[Nhờ Sales kiểm lại tiền]] |
+
+**Hẹn giao lại (Sales)**
+1. Sales trong ca nhận chuông khi có đơn không giao được. Bấm chuông mở thẳng vận đơn, đọc lý do, gọi khách.
+2. Bấm [[Hẹn giao lại]], chọn ngày, khung giờ.
+3. Đơn đổi sang ngày mới, về Cần phân công. Phân công như đơn mới. Cần bánh mới thì báo Bếp.
+
+**Khách nói đã trả tiền rồi**
+1. Nhân viên giao hàng mở vận đơn, bấm [[Nhờ Sales kiểm lại tiền]]. Khoan thu tiền, chờ trả lời.
+2. Sales mở đơn xem: khách đã trả thì ghi khách đã trả ở Đơn hàng, số phải thu tự đổi. Số đang đúng thì bấm [[Đã kiểm, số đang đúng]].
+3. Nhân viên giao hàng nhận chuông kèm số cuối cùng.
+
+**Lưu ý**
+- Hẹn giao lại không đổi tiền, không đụng hoá đơn.
+- Đơn lên từ Pancake thì đổi ngày trên Pancake, không có nút này.
+- Đổi người nhận sau khi phân công cũng hiện "Đổi sau khi phân công", như đổi giờ, địa chỉ.
 
 ## Shipper chỉ thấy vận đơn của mình
 Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở được đơn, đơn người khác, phân công giao hàng, quyền shipper
@@ -5160,7 +5182,7 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 |---|---|
 | 2 đơn cùng số | Một khách đặt nhiều đơn trong ngày |
 | Trùng tên khách | Hai khách tên giống nhau, nhìn bốn số cuối để phân biệt |
-| Đổi sau khi phân công, in phiếu | Giờ, địa chỉ, món, lời chúc hoặc tiền thu đã khác |
+| Đổi sau khi phân công, in phiếu | Giờ, địa chỉ, người nhận, món, lời chúc hoặc tiền thu đã khác |
 | Bánh đổi sau khi kiểm hộp | Mở hộp kiểm lại |
 
 **Lưu ý**
@@ -5281,6 +5303,11 @@ Từ khoá: đơn trùng, giao gấp, thiếu bánh, ngày đã qua, hoa hồng,
 | Số điện thoại đã có đơn nhận cùng ngày | Nhắc mã đơn đã có |
 | Nhận hôm nay, còn dưới 3 giờ | Nhắc hỏi cửa hàng làm kịp chưa |
 | Nhận hôm nay, Kiểm bánh không đủ số | Nhắc còn mấy cái, cần mấy cái |
+| Quà tặng chưa có số người nhận | Nhắc hỏi tên, số người nhận |
+| Đơn quà chọn Tiền mặt | Nhắc người nhận sẽ bị thu tiền |
+| Giao tận nơi, phí giao 0 | Nhắc kiểm lại phí |
+| Ngày nhận khác ngày khách nhắn | Nhắc cả hai ngày |
+| Khách có nhiều công ty | Nhắc đọc lại tên công ty, mã số thuế, email |
 
 1. Đọc bảng "Đọc lại trước khi tạo đơn". Đúng ý khách thì bấm [[Vẫn tạo đơn]].
 2. Cần sửa thì bấm [[Huỷ]] trên bảng. Đơn chưa tạo, thẻ còn nguyên.

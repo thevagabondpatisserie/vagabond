@@ -830,6 +830,7 @@ function sddDauNham(r, trongDon) {
   if (r.quen === 'khong_gio') d.push(dong('#b42318', '⚠️ Đơn không ghi giờ, chưa có người giao'));
   if (r.quen === 'hom_qua') d.push(dong('#b42318', '⚠️ Đơn hôm qua, chưa có ai nhận giao'));
   if (sddThieuDiaChi(r)) d.push(dong('#b42318', '📍 ' + sddChuThieuDc(r)));
+  if (v.tien) d.push(dong('#93370d', '💰 Người giao nhờ kiểm lại tiền'));
   if (v.doi && !trongDon) d.push(dong('#93370d', '🔁 Đổi sau khi ' + h(v.doi.viec) + ': ' + v.doi.ds.map(function (x) { return h(x.nhan.toLowerCase()); }).join(', ')));
   if (Number(r.tra_lai) > 0) d.push(dong('#b42318', '💸 Trả lại khách ' + money(r.tra_lai) + ' đ'));
   if (r.con_phut_tra !== undefined && r.con_phut_tra !== null) d.push(dong('#b42318', '💳 ' + (r.con_phut === undefined || r.con_phut === null ? sddConPhut(Number(r.con_phut_tra)) + ', khách' : 'Khách') + ' chưa trả tiền'));
@@ -1703,6 +1704,7 @@ function sddLam(r, k) {
   if (k === 'hop') return sddCoVd(r, function () { vdKiemHop(sddDoiChieu(r), sddTaiLai); });
   if (k === 'td') return vdChepLinkTheoDoi(r.vdo.name);
   if (k === 'duong') return vdMoDuong(vdDich(r.vdo && (r.vdo.dia_chi || r.vdo.lat) ? r.vdo : r));
+  if (k === 'henlai') return vdHenLai(r.vdo.name, r.vdo.ly_do_loi, sddTaiLai);
   if (k === 'in') return sddCoVd(r, function (v) { return vdInPhieu([v.name]); });
   if (k === 'ct') return sddCoVd(r, function (v) { go(function () { return scrVdView(v.name); }); });
   if (k === 'xe') return sddCoVd(r, async function (v) {
@@ -1728,8 +1730,9 @@ function sddKhoiGiao(r) {
   if (sddRieng(r) || (!v && !con)) return '';
   var b = v ? buocVanDon(v) : { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Phân công' }, { ten: 'Đang giao' }, { ten: 'Đã giao' }], hienTai: 0 };
   v = v || {};
-  var nut = [];
-  if (con && isSales() && !r.cho_hoa_don) nut.push(sddNut('gan', '🛵 ' + (r.nhom === 'lay' ? 'Đổi điểm, đổi sang giao' : ai.ten ? 'Đổi người giao' : 'Phân công giao hàng'), 1));
+  var nut = [], henLai = v.trang_thai === 'Không giao được' && r.don_erp && isSales();
+  if (henLai) nut.push(sddNut('henlai', '📅 Hẹn giao lại', 1));
+  if (con && isSales() && !r.cho_hoa_don) nut.push(sddNut('gan', '🛵 ' + (r.nhom === 'lay' ? 'Đổi điểm, đổi sang giao' : ai.ten ? 'Đổi người giao' : 'Phân công giao hàng'), henLai ? 0 : 1));
   if (con && isSales() && !v.booking_id && !r.cho_hoa_don) nut.push(sddNut('xe', '🚕 Gọi xe'));
   if (v.dia_chi || v.lat || r.dia_chi) nut.push(sddNut('duong', '🗺️ Chỉ đường'));
   if (v.name) nut.push(sddNut('in', '🖨️ In phiếu'));

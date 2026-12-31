@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1309
+- Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+- Tạo vận đơn và giao bánh cho khách
+Mới: Đơn không giao được thì Sales trong ca nhận chuông, bấm Hẹn giao lại là đơn sang ngày mới. Nhân viên giao hàng thấy số phải thu chưa đúng thì bấm Nhờ Sales kiểm lại tiền. | Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+Mới: Trước khi tạo đơn, bảng nhắc thêm năm chỗ hay nhầm: quà chưa có người nhận, quà mà thu tiền khi giao, phí giao 0, khác ngày khách nhắn, khách nhiều công ty. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Nhận chuông "không giao được" thì gọi khách rồi bấm Hẹn giao lại, không lên đơn mới. | Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+
 ## v1306
 - Madeleine: phân biệt khách Vagabond, khách Sonneto
 - Madeleine: trả lời khách Sonneto

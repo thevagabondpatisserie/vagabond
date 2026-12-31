@@ -298,7 +298,7 @@ def tra_loi(ma=None, viec=None, dau=None, noi_dung=None, ten=None, sdt=None):
 
 def bao_sales(name):
 	"""Khách xin đổi: chuông tới Sales đang trong ca, bấm mở thẳng vận đơn; đơn chat thì thêm dòng nội bộ."""
-	from vagabond import chuong_chat, hop_thu_khach, thong_bao, tin_tu_dong
+	from vagabond import chuong_chat, hop_thu_khach, tin_tu_dong
 
 	vd = frappe.db.get_value(DT, name, "*", as_dict=True)
 	if not vd or vd.xn_tt != H.XIN_DOI:
@@ -318,10 +318,7 @@ def bao_sales(name):
 	if not chuong_chat.GIO_TU <= bay_gio.hour < chuong_chat.GIO_DEN:
 		return 0  # khách trả lời ban đêm: bao_dem báo lúc sáng
 	tieu_de, than = H.tin_sales(vd)
-	n = 0
-	for u in chuong_chat.chon_nguoi(chuong_chat._sales(), chuong_chat._dang_lam(bay_gio), set()):
-		n += (thong_bao.gui(u, tieu_de, than, "/bep?vd=" + name, "xn-" + name) or {}).get("gui", 0)
-	return n
+	return chuong_chat.bao_ca(tieu_de, than, "/bep?vd=" + name, "xn-" + name)
 
 
 def bao_dem():

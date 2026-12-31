@@ -933,3 +933,9 @@
 - Anh Việt: "Làm chip Sonneto, chip Vagabond để phân loại chat nhé... làm dọc cái cạnh trái của ô chat". Xem hai bản vẽ, chọn "A: nhãn dọc từng khách".
 - Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
 - Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.
+
+## Chống nhầm đơn đợt 2: hẹn giao lại, kiểm lại tiền, nhắc trước khi tạo (anh Việt 31/12/2026, v1309)
+- Anh Việt: "cả quầy, cả sales, còn những chỗ nào dễ nhầm nữa em làm luôn". Mọi chỗ mới chỉ nhắc, không chặn.
+- Hẹn giao lại đổi ngày, khung giờ ở ĐƠN rồi vận đơn theo (nhịp đồng bộ đọc từ đơn); giữ nguyên tiền và hoá đơn. Chỉ Sales bấm, vận đơn phải đang Không giao được. Khách được hỏi lại trước giờ giao mới.
+- Nhân viên giao hàng không tự sửa số phải thu, chỉ nhờ Sales kiểm. Số đổi hay Sales báo đúng thì người giao được báo lại.
+- Bảng "Đọc lại trước khi tạo đơn" có thêm năm câu, một nguồn `hop_thu_thuan._nhac_nham`. Ca chốt `thu_chong_nham_1309` (khung), `thu_giao_lai_1309` (bench).
