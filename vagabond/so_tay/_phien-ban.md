@@ -18,6 +18,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày, nhận số lệch
 Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
 
+## v1266
+- Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Việc Kế toán / Thu mua: Với hoá đơn từ 01/01/2027 không lập bút toán chuyển từ 131 sang tài khoản đối tác. Tiền đối tác về vẫn ghi Có 1311 tới 1317 như đang làm. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+
 ## v1265
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Quà 0 đ kèm đơn mua, như khăn hộp Tết, ghi giá mua vào giá vốn 632. Đơn Hàng tặng không kèm mua vẫn vào chi phí biếu tặng. | Quà tặng kèm đơn trên hoá đơn và sổ kho
