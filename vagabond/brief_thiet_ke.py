@@ -41,6 +41,8 @@ LOAI = (L_MXH, L_BAO_BI, L_VIDEO, L_IN)
 LOAI_GIAM_DOC = (L_BAO_BI, L_VIDEO)
 # Duyệt thiết kế xong còn đi nhà in: báo giá, Thu mua duyệt giá, đặt in (dat_in.py).
 LOAI_IN = (L_BAO_BI, L_IN)
+# Nộp thêm được ảnh gốc, video gốc sau khi duyệt. Không gồm loại đem in: file in phải đúng bản đã duyệt, đổi thì đi đường sửa mẫu (dat_in.py).
+LOAI_DANG = (L_MXH, L_VIDEO)
 CHO_AI = ("Tiệm dùng", "In để tặng", "In cho đơn khách")
 
 TT_CHO_NHAN, TT_LAM, TT_DUYET, TT_SUA = "Chờ nhận", "Đang làm", "Chờ duyệt", "Cần sửa"
@@ -66,7 +68,7 @@ NHAN_O = {"ten": "Tên việc", "loai": "Loại", "muc_dich": "Để làm gì, c
 	"nha_in": "Nhà in", "chat_lieu": "Chất liệu, số lượng",
 	"dung_cho": "In cho ai", "don_khach": "Đơn của khách", "thoi_luong": "Thời lượng", "kenh": "Kênh đăng", "kich_ban": "Kịch bản quay", "han": "Cần xong trước"}
 TOI_DA_TEP = 10
-# Tệp người làm nộp thêm sau khi duyệt, để đăng hay để in. Đứng riêng với bản nộp: bản đã duyệt không đổi (v1309).
+# Tệp người làm nộp thêm sau khi duyệt, để đăng. Đứng riêng với bản nộp: bản đã duyệt không đổi (v1309).
 T_NOP, T_GOC = "Bản nộp", "Bản gốc"
 TOI_DA_GOC = 30
 TOI_DA_GOP_Y = 40
@@ -215,7 +217,7 @@ def quyen(d, user, soan, duyet, gd, tm=False):
 		# Marketing nộp giúp khi designer gửi tệp qua đường khác.
 		"nop": bool((lam or duyet) and tt in TT_CUA_NGUOI_LAM),
 		# Duyệt trên ảnh ghép xem trước xong mới xuất ảnh gốc đúng cỡ (anh Việt 31/12/2026).
-		"nop_goc": bool((lam or duyet) and tt == TT_XONG),
+		"nop_goc": bool((lam or duyet) and tt == TT_XONG and d.get("loai") in LOAI_DANG),
 		"danh_dau": bool((lam or duyet) and tt == TT_SUA),
 		# Tích cảnh đã quay, ghi góc quay của mình (kich_ban_video.ghi_quay).
 		"quay": bool(lam and tt in TT_CUA_NGUOI_LAM and d.get("loai") == L_VIDEO),

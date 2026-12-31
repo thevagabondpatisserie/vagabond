@@ -202,7 +202,7 @@ async function cham(a) {
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_mkt = [co('#brfNTep'), co('#brfBai')]; await a.bam('#brfNopGiup'); ra.goc_mkt.push(co('#brfNTep'));
   s = may(xong({ tep: xong().tep.concat([GOC]) }, {}), 0); a = appMoi(s, 'khac@vagabond.invalid');
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_xem = [String(a.tl.body.innerHTML).indexOf('goc.jpg') > 0, co('#brfNTep'), co('[data-brfgocbo]')];
-  ra.goc_loai = JSON.parse(a.chay('JSON.stringify(["Mạng xã hội", "Video", "Bao bì", "In ấn"].map(brfTenGoc))'));
+  ra.goc_loai = JSON.parse(a.chay('JSON.stringify(["Mạng xã hội", "Video"].map(brfTenGoc))'));
   s = may(xong({ loai: 'Video', tep: [{ ma: 'V9', vong: 1, loai: 'Bản gốc', ten: 'g.mp4', url: '/private/files/g.mp4', video: 1, xoa: '2027-01-07' }] }), 0); a = appMoi(s, 'ds@vagabond.invalid');
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_video = [co('[data-brfvid="V9"]'), String(a.tl.body.innerHTML).indexOf('App tự xoá video ' + a.chay('brfNgay("2027-01-07")') + '') > 0];
   console.log(JSON.stringify(ra));

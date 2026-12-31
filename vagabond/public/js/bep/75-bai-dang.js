@@ -2012,9 +2012,9 @@ function brfIcon(loai) {
 }
 /* Tệp của một bản (vong 0 là ảnh mẫu của brief). THUẦN. */
 function brfTepCua(d, vong) { return (d.tep || []).filter(function (t) { return +t.vong === +vong && t.loai !== 'Bản gốc'; }); }
-/* Tệp gốc nộp thêm sau khi duyệt bản này, để đăng hay để in (v1309). THUẦN. */
+/* Tệp gốc nộp thêm sau khi duyệt bản này, để đăng (v1309). THUẦN. */
 function brfGocCua(d, vong) { return (d.tep || []).filter(function (t) { return +t.vong === +vong && t.loai === 'Bản gốc'; }); }
-function brfTenGoc(loai) { return loai === 'Video' ? 'Video gốc để đăng' : brfLoaiIn(loai) ? 'Tệp gốc để in' : 'Ảnh gốc để đăng'; }
+function brfTenGoc(loai) { return loai === 'Video' ? 'Video gốc để đăng' : 'Ảnh gốc để đăng'; }
 /* Góp ý cần xem khi đứng ở một bản: góp ý ghi cho bản đó, và góp ý của các bản trước mà
    tới lúc nộp bản này còn mở hoặc vừa được sửa trong bản này. THUẦN. */
 function brfGopYCua(d, vong) {

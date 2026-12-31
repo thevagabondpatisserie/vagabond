@@ -777,7 +777,7 @@ def in_lai(ma=None, chat_lieu=None, han=None, khoa_tao=None, dung_cho=None, don_
 		if t.file_url:
 			# Dòng File thứ hai trỏ cùng một tệp: người làm mở được từ brief mới, ổ đĩa không nhân đôi.
 			_chep_tep(_tep_goc(cu, t.file_url), t.ten_tep, doc.name)
-		doc.append("tep", {"loai": t.loai, "vong": 1, "ten_tep": t.ten_tep, "file_url": t.file_url, "link": t.link, "nguoi": t.nguoi, "luc": t.luc})
+		doc.append("tep", {"loai": "Bản nộp", "vong": 1, "ten_tep": t.ten_tep, "file_url": t.file_url, "link": t.link, "nguoi": t.nguoi, "luc": t.luc})
 	b._luu(doc, "In lại từ %s, dùng bản đã duyệt" % cu.name)
 	b._chia_se(doc)
 	_bao(doc, "cho_gia", [doc.nguoi_lam], "In lại mẫu cũ, tệp đã có sẵn trong brief")

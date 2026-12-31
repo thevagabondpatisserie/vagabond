@@ -580,7 +580,7 @@ Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là m�
 3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
 4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
 5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
-6. Đã duyệt mà còn ảnh gốc đúng cỡ để đăng: mở lại brief, ở khung Ảnh gốc để đăng bấm [[＋ Chọn tệp]], rồi bấm Nộp ảnh gốc để đăng. Không phải duyệt lại. Brief in thì khung tên là Tệp gốc để in.
+6. Đã duyệt mà còn ảnh gốc đúng cỡ để đăng: mở lại brief, ở khung Ảnh gốc để đăng bấm [[＋ Chọn tệp]], rồi bấm Nộp ảnh gốc để đăng. Không phải duyệt lại. Khung này chỉ có ở brief mạng xã hội và video.
 
 **Lưu ý**
 - Tệp gửi nguyên gốc, không nén, không cắt.

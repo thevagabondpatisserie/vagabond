@@ -45,7 +45,8 @@ def _quyen():
 	dung("giám đốc tự làm vẫn duyệt được", "duyet" in q(B.TT_DUYET, "ds", gd=1))
 	dung("Marketing không duyệt bước giám đốc", "duyet" not in q(B.TT_GD, loai=B.L_BAO_BI))
 	la("đã duyệt mạng xã hội", q(B.TT_XONG), ["nop_goc", "tao_bai", "xem"])
-	la("đã duyệt bao bì không tạo bài", q(B.TT_XONG, loai=B.L_BAO_BI), ["nop_goc", "xem"])
+	la("đã duyệt bao bì không tạo bài", q(B.TT_XONG, loai=B.L_BAO_BI), ["xem"])
+	la("v1309 bao bì, in ấn đã duyệt không nhận tệp ngoài bản duyệt, video thì nhận", ["nop_goc" in q(B.TT_XONG, "ds", loai=x) for x in B.LOAI], [True, False, True, False])
 	la("v1309 designer đã được duyệt: chỉ nộp thêm tệp gốc, không nộp bản mới", q(B.TT_XONG, "ds", soan=0, duyet=0), ["nop_goc", "xem"])
 	la("v1309 người ngoài không nộp được tệp gốc", q(B.TT_XONG, "khac", soan=0, duyet=0), [])
 	la("v1309 chưa duyệt thì chưa có ô tệp gốc", [x for x in B.TRANG_THAI if "nop_goc" in q(x, "ds")], [B.TT_XONG])
@@ -127,7 +128,7 @@ def _man():
 	la("v1309 bỏ tệp nộp nhầm", k["goc_bo"], "G1")
 	la("v1309 Marketing bấm nộp giúp mới mở ô, vẫn có Tạo bài đăng", k["goc_mkt"], [False, True, True])
 	la("v1309 người chỉ xem: thấy tệp, không có nút sửa", k["goc_xem"], [True, False, False])
-	la("v1309 tên theo loại", k["goc_loai"], ["Ảnh gốc để đăng", "Video gốc để đăng", "Tệp gốc để in", "Tệp gốc để in"])
+	la("v1309 tên theo loại", k["goc_loai"], ["Ảnh gốc để đăng", "Video gốc để đăng"])
 	la("v1309 video gốc phát được, báo ngày xoá", k["goc_video"], [True, True])
 
 
