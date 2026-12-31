@@ -25653,11 +25653,11 @@ async function scrPosBill(name) {
   };
 
   /* ----- in ----- */
-  function pbBillObj(choPhieu) {
+  function pbBillObj() {
     return {
       name: d.name, bill: maBill, tam_tinh: tamTinh ? 1 : 0, so_ban: soBan, quay: d.vgb_quay || '', nguon: d.custom_nguon || '',
       huy: d.vgb_huy ? 1 : 0, huy_ly_do: d.vgb_huy_ly_do || '',
-      mon: choPhieu ? pbMonCoNhom(monTuDoc(), d.items) : monTuDoc(),
+      mon: pbMonCoNhom(monTuDoc(), d.items),
       tong: (d.items || []).reduce(function (t, m) { return t + (m.amount || 0); }, 0),
       giam: d.discount_amount || 0, thu: d.grand_total,
       /* v680: in lại cũng có dòng khuyến mãi và mã GD- như lúc in lúc chốt. */
@@ -25667,14 +25667,15 @@ async function scrPosBill(name) {
   }
   var ni = document.getElementById('pbIn');
   if (ni) ni.onclick = function () {
-    posInBill(pbBillObj(1));
+    posInBill(pbBillObj());
     go(scrPosDs, true);
   };
   pbChipPhieu(d.name);
   var nPm = document.getElementById('pbPhieuMon');
-  if (nPm) nPm.onclick = function () { posPhieuMonMoi(pbBillObj(1)); };
+  if (nPm) nPm.onclick = function () { posPhieuMonMoi(pbBillObj()); };
   var nTem = document.getElementById('pbTemLy');
-  if (nTem) nTem.onclick = function () { posInTemLy(pbBillObj()); };
+  /* Tem giữ món không kèm nhóm như trước: có nhóm thì tem kem in thêm đường, đá. */
+  if (nTem) nTem.onclick = function () { var o = pbBillObj(); o.mon = monTuDoc(); posInTemLy(o); };
 }
 
 
