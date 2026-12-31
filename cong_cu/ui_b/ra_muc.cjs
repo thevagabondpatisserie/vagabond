@@ -71,8 +71,7 @@ var HAM_THAT = ['vagabond.ban_hang.cau_hinh_ban_hang', 'vagabond.bao_cao.danh_sa
   'vagabond.khuyen_mai.ds_ctkm', 'vagabond.mua_vu.danh_sach', 'vagabond.nhan_banh.bang', 'vagabond.nhan_hang.danh_sach',
   'vagabond.nhap_sao_ke.danh_sach_tai_khoan', 'vagabond.tai_khoan.danh_sach', 'vagabond.tang_qua.danh_muc', 'vagabond.tang_qua.thu_boc_sdt',
   'vagabond.tra_ncc.ds_phieu', 'vagabond.tra_ncc.khoi_dong', 'vagabond.tru_kho_bu.dem_chua_tru_kho', 'vagabond.van_don.bo_loc',
-  'vagabond.van_don.danh_sach', 'vagabond.van_don.ds_diem_pickup', 'vagabond.van_don.ds_shipper', 'vagabond.viec_can_lam.dem',
-  'vagabond.xuat_ban.ds_phieu'];
+  'vagabond.van_don.danh_sach', 'vagabond.van_don.ds_diem_pickup', 'vagabond.van_don.ds_shipper', 'vagabond.viec_can_lam.dem'];
 function dungFix() {
   var CDL = layCdl();
   var that = JSON.parse(cp.execFileSync('python3', ['-B', path.join(__dirname, 'du_lieu_that.py'), GOC, JSON.stringify(HAM_THAT)], { encoding: 'utf8', maxBuffer: 1 << 26 }));
@@ -111,7 +110,6 @@ var MAN = {
   hdtao: { mo: 'go(scrHdTao)' },
   mfg: { mo: 'go(scrMfgNew)' },
   vdtao: { mo: 'go(scrVdTao)' },
-  xksi: { mo: 'go(scrXkSiList)' },
   xktra: { mo: 'go(scrXkTraList)' },
   rnd: { mo: 'go(scrRndNew)' },
   tq: { mo: 'go(scrTqSua)' },
@@ -140,7 +138,7 @@ var MUC = [
   ['UI42', 'A', 'pos', 'emoji', ['🏬', '🥡']], ['UI43', 'A', 'pos', 'emoji', ['🥡']], ['UI44', 'A', 'pos', 'emoji', ['💵', '🏦', '💳']],
   ['UI45', 'A', 'pos', 'emoji', ['🎫', '🎟']], ['UI46', 'A', 'pos', 'emoji', ['🧾']], ['UI47', 'A', 'pos_mon', 'emoji', ['📷']],
   ['UI33', 'A', 'hdtao', 'emoji', ['📅']], ['UI38', 'A', 'mfg', 'emoji', ['🧂', '🎂', '📷']], ['UI36', 'A', 'vdtao', 'emoji', ['📅']],
-  ['UI31', 'A', 'xksi', 'emoji', ['🔍', '🟡', '🟢']], ['UI32', 'A', 'xktra', 'emoji', ['🔍', '🟡', '🟢']],
+  ['UI32', 'A', 'xktra', 'emoji', ['🔍', '🟡', '🟢']],
   ['UI35', 'A', 'rnd', 'emoji', ['🧪', '📅', '📝', '📷']],
   ['UI50', 'B', 'cdl_bh', 'gay', 'Đổi'], ['UI48', 'B', 'cdl_nhom', 'gay', 'Chọn tin nhận'], ['UI49', 'B', 'cdl_nhom', 'gay', 'Chọn nhóm đã nhắn bot'],
   ['UI51', 'B', 'tq', 'gay', 'Lưu và thêm khách tiếp theo'], ['UI52', 'B', 'lich', 'gay', 'Chọn nhà cung cấp'],
@@ -149,16 +147,16 @@ var MUC = [
   ['UI66', 'C', 'bt', 'dinh', 'Lưu nháp|Lưu và ghi sổ'], ['UI61', 'C', 'ph', 'nho', 'Mọi điểm bán'],
   ['UI53', 'C', 'rcv', 'nho', 'Quét|📷|camera'], ['UI54', 'C', 'stock', 'nho', 'Quét|📷|camera'],
   ['UI63', 'C', 'pos', 'nho', 'Bàn 1|Mang đi'], ['UI64', 'C', 'pos', 'nho', 'Chương trình|Nhập mã'], ['UI65', 'C', 'pos_mon', 'nho', 'Tất cả|Xong'],
-  ['UI58', 'C', 'xksi', 'nho', '*chip'], ['UI59', 'C', 'xktra', 'nho', '*chip'],
+  ['UI59', 'C', 'xktra', 'nho', '*chip'],
   ['UI67', 'D', 'cdl', 'chu', ''], ['UI70', 'D', 'tdh', 'chu', ''], ['UI68', 'D', 'dm', 'chu', ''], ['UI71', 'D', 'hhgt', 'chu', ''],
   ['UI73', 'D', 'km', 'chu', ''], ['UI72', 'D', 'muavu', 'chu', ''], ['UI74', 'D', 'nbanh', 'chu', ''], ['UI75', 'D', 'sk', 'chu', ''],
   ['UI82', 'D', 'cdl_bot', 'chu', ''], ['UI76', 'D', 'stock', 'chu', ''], ['UI69', 'D', 'tk', 'chu', ''], ['UI81', 'D', 'pos', 'chu', ''],
-  ['UI80', 'D', 'vdtao', 'chu', ''], ['UI77', 'D', 'xksi', 'chu', ''], ['UI78', 'D', 'xktra', 'chu', ''], ['UI79', 'D', 'rnd', 'chu', ''],
+  ['UI80', 'D', 'vdtao', 'chu', ''], ['UI78', 'D', 'xktra', 'chu', ''], ['UI79', 'D', 'rnd', 'chu', ''],
   ['UI86', 'E', 'dm', 'select', ''], ['UI87', 'E', 'sk', 'select', ''], ['UI85', 'E', 'tk', 'select', ''],
   ['UI83', 'E', 'cdl_nhom', 'co', 'zgr-0123456789012345'], ['UI84', 'E', 'cdl_nhom', 'phai', 'Bot chính|Máy tự chọn khi lưu|(số '],
   ['UI88', 'E', 'tq', 'co', 'Title riêng'], ['UI89', 'E', 'lich', 'phai', 'Số tiền mỗi tháng (đ)|Số tiền mỗi tháng (VNĐ)|đ/tháng'],
   ['UI95', 'F', 'dm', 'mau', ''], ['UI92', 'F', 'hhgt', 'mau', ''], ['UI90', 'F', 'km', 'mau', ''], ['UI91', 'F', 'stock', 'mau', ''],
-  ['UI97', 'F', 'pos', 'mau', ''], ['UI98', 'F', 'pos_mon', 'mau', ''], ['UI93', 'F', 'xksi', 'mau', ''], ['UI94', 'F', 'xktra', 'mau', ''],
+  ['UI97', 'F', 'pos', 'mau', ''], ['UI98', 'F', 'pos_mon', 'mau', ''], ['UI94', 'F', 'xktra', 'mau', ''],
   ['UI96', 'F', 'dgq', 'mau', ''],
   /* Việc còn tồn PR #614 tự ghi: hàng chip lọc Vận đơn xếp dọc. */
   ['VD-CHIP', 'B', 'vd', 'doc', '']

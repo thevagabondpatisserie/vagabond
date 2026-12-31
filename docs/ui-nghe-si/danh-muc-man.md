@@ -183,9 +183,6 @@ Cách đọc cột: **Thành phần** là khung dùng chung màn đó dùng (PR 
 | scrXkTraList | Xuất trả nhà cung cấp | Xuất kho | 45 | nút nổi, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrXkTraNew | Lập phiếu trả hàng | Xuất kho | 45 | ảnh món, ô nhập | baoTin, sheet, xacNhan | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrXkTraView | Phiếu trả hàng | Xuất kho | 45 | ảnh món, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
-| scrXkSiList | Xuất bán sỉ | Xuất kho | 45 | nút nổi, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
-| scrXkSiNew | Lập phiếu giao hàng | Xuất kho | 45 | ảnh món, ô nhập | baoTin, sheet, xacNhan (+1) | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
-| scrXkSiView | Phiếu giao hàng | Xuất kho | 45 | ảnh món, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrXkPvList | Xuất kho phục vụ bán hàng | Xuất kho | 46 | nút nổi, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrXkPvNew | Chốt kho điểm bán | Xuất kho | 46 | ảnh món, ô nhập | sheet, xacNhan | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrXkPvView | Phiếu xuất kho phục vụ bán hàng | Xuất kho | 46 | ảnh món, ô nhập | hoiChu, xacNhan | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |

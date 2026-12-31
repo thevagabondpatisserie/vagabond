@@ -5560,7 +5560,7 @@ function diemDonDem(st) {
   st.dongHo = setInterval(nhip, 250);
 }
 
-var TC_DU_PHONG = {"nhom": [{"k": "DH", "ten": "Đặt hàng", "icon": "🛒", "nhom": [{"t": "Xin hàng", "p": "việc hàng ngày", "keys": ["Purchase", "Transfer"]}, {"t": "Khác", "p": "", "keys": ["RND", "DNC"]}], "keys": ["Purchase", "Transfer", "RND", "DNC"]}, {"k": "SX", "ten": "Sản xuất", "icon": "🧑‍🍳", "nhom": [{"t": "Việc bếp hôm nay", "p": "", "keys": ["KIT", "Manufacture", "MFG", "INGIAY", "BILLBEP"]}, {"t": "Kế hoạch", "p": "", "keys": ["KHSX", "TIEC", "EVSAP"]}, {"t": "Công thức", "p": "", "keys": ["CTBOM", "DXCT", "BTPO", "DXMON"]}], "keys": ["Manufacture", "KIT", "MFG", "KHSX", "INGIAY", "BILLBEP", "BTPO", "CTBOM", "DXCT", "TIEC", "EVSAP", "DXMON"]}, {"k": "NK", "ten": "Nhập kho", "icon": "📥", "keys": ["RCV", "NHANDC", "NBANH"]}, {"k": "XK", "ten": "Xuất kho", "icon": "📤", "nhom": [{"t": "Xuất nội bộ", "p": "trong nhà, không ra ngoài", "keys": ["XKD", "XKNB", "XKPV"]}, {"t": "Xuất ra ngoài", "p": "", "keys": ["XKSI", "XKTRA"]}, {"t": "Xuất bỏ", "p": "", "keys": ["XKH"]}], "keys": ["XKH", "XKNB", "XKPV", "XKD", "XKTRA", "XKSI"]}, {"k": "KK", "ten": "Kiểm kê", "icon": "🧮", "keys": ["KK", "STOCK", "TONCHANG", "BMH", "TBI"]}, {"k": "BH", "ten": "Đơn hàng và Sales", "icon": "🎂", "nhom": [{"t": "Đơn khách", "p": "nhận và theo dõi đơn", "keys": ["HTK", "QLDT", "KBD", "EVT", "DDT", "TQV", "DATBAN", "KSK"]}, {"t": "Bánh sỉ", "p": "quán, khách sạn, khách trả sau", "keys": ["BSI", "BSIKH", "CN", "HDG"]}, {"t": "Tiền của khách", "p": "trả trước, hoàn tiền, đơn treo", "keys": ["SODU", "PHHUY", "DTREO", "SOTANG"]}, {"t": "Menu và khuyến mãi", "p": "web và quầy", "keys": ["BTM", "KM"]}], "keys": ["HTK", "QLDT", "KBD", "EVT", "DDT", "TQV", "DATBAN", "KSK", "BSI", "BSIKH", "CN", "HDG", "SODU", "PHHUY", "DTREO", "SOTANG", "BTM", "KM"]}, {"k": "TN", "ten": "Thu ngân POS", "icon": "🏪", "an_khi_chi_co": ["KBD"], "nhom": [{"t": "Bán tại quầy", "p": "việc hằng ngày của quầy", "keys": ["POS", "KBD", "DGQ", "DATBAN", "KSK", "OTP"]}, {"t": "Cuối ca, đối soát", "p": "nộp tiền, tra soát", "keys": ["BNTM", "DTREO", "DSCK", "PHHUY", "SODU", "SOTANG"]}], "keys": ["POS", "KBD", "DGQ", "DATBAN", "KSK", "OTP", "BNTM", "DTREO", "DSCK", "PHHUY", "SODU", "SOTANG"]}, {"k": "KHG", "ten": "Khách hàng", "icon": "💝", "nhom": [{"t": "Việc hôm nay", "p": "", "keys": ["HOMNAY", "CRMGOI", "DGGOOG"]}, {"t": "Hồ sơ khách", "p": "", "keys": ["KH"]}, {"t": "Khách sỉ mới", "p": "", "keys": ["TIMSI"]}], "keys": ["HOMNAY", "CRMGOI", "DGGOOG", "KH", "TIMSI"]}, {"k": "MKT", "ten": "Marketing", "icon": "📣", "nhom": [{"t": "Kế hoạch, thiết kế", "p": "", "keys": ["KHMKT", "BRIEF"]}, {"t": "Chiến dịch", "p": "", "keys": ["CRMNHOM", "CRMDY", "CRMCD", "CRMHQ"]}, {"t": "Tin tự động", "p": "", "keys": ["CRMZL", "MAUZL"]}, {"t": "Mạng xã hội", "p": "", "keys": ["BAIDANG", "QCMETA"]}, {"t": "Food App", "p": "", "keys": ["GRABLAI", "GIAMGIA"]}, {"t": "Web đặt bánh", "p": "", "keys": ["MONDK"]}], "keys": ["CRMNHOM", "CRMDY", "CRMCD", "CRMHQ", "CRMZL", "MAUZL", "KHMKT", "BRIEF", "BAIDANG", "QCMETA", "GRABLAI", "GIAMGIA", "MONDK"]}, {"k": "GH", "ten": "Giao hàng", "icon": "🚚", "nhom": [{"t": "Vận đơn", "p": "việc hàng ngày", "keys": ["VD"]}, {"t": "Tiền giao hàng", "p": "đối soát", "keys": ["DSCOD", "PHIAPP", "CPX", "CBTT"]}], "keys": ["VD", "CPX", "DSCOD", "PHIAPP", "CBTT"]}, {"k": "BC", "ten": "Báo cáo", "icon": "📈", "nhom": [{"t": "Xem hàng ngày", "p": "", "keys": ["BCSANG", "BCHUB"]}, {"t": "Doanh thu", "p": "", "keys": ["BC:BC03", "BC:BC04", "BC:BC08"]}, {"t": "Kiểm soát", "p": "", "keys": ["BC:BC05", "BC:BC07"]}], "keys": ["BCSANG", "BCHUB", "BC:BC03", "BC:BC04", "BC:BC05", "BC:BC08", "BC:BC07"]}, {"k": "TM", "ten": "Thu mua", "icon": "🧾", "nhom": [{"t": "Mua hàng", "p": "việc hàng ngày", "keys": ["GOMMUA", "PO", "KHMUA"]}, {"t": "Nhà cung cấp", "p": "", "keys": ["NCC", "BGIA", "CNPT", "DUCHI"]}], "keys": ["GOMMUA", "PO", "KHMUA", "CNPT", "DUCHI", "NCC", "BGIA"]}, {"k": "KT", "ten": "Kế toán", "icon": "🧮", "nhom": [{"t": "Hoá đơn", "p": "làm hàng ngày", "keys": ["HDBAN", "DSCK", "TRUKHO", "HDMUA", "DCM", "DSVN", "BC:BC05"]}, {"t": "Công nợ", "p": "ai nợ ai", "keys": ["CN", "CNPT", "GHDSI", "DUCHI"]}, {"t": "Chi tiền", "p": "duyệt và trả", "keys": ["APPTT", "DSTTNB", "PAY", "HT", "NQ", "TCQUY"]}, {"t": "Tổng hợp và tài sản", "p": "cuối tháng", "keys": ["BT", "SKCHO", "TS", "CP242", "DSMETA", "DUYETTANG"]}, {"t": "Giá thành", "p": "định giá bán", "keys": ["GVT"]}], "keys": ["HDBAN", "DSCK", "TRUKHO", "HDMUA", "DCM", "DSVN", "CN", "CNPT", "GHDSI", "DUCHI", "HT", "APPTT", "DSTTNB", "PAY", "TS", "CP242", "DSMETA", "NQ", "TCQUY", "BT", "SKCHO", "DUYETTANG", "BC:BC05", "GVT"]}, {"k": "TC", "ten": "Tài chính", "icon": "💰", "nhom": [{"t": "Tiền", "p": "xem hàng ngày", "keys": ["TCTQ", "TCTIEN", "TCDONG", "TCDB"]}, {"t": "Lãi lỗ", "p": "cuối tuần, cuối tháng", "keys": ["TCLL", "TCTL"]}, {"t": "Công nợ và chờ chi", "p": "ai nợ ai", "keys": ["TCPT", "TCPTR", "TCCHO", "TCTT"]}, {"t": "Cài đặt", "p": "", "keys": ["TCCD"]}], "keys": ["TCTQ", "TCTIEN", "TCDONG", "TCDB", "TCLL", "TCTL", "TCPT", "TCPTR", "TCCHO", "TCTT", "TCCD"]}, {"k": "NS", "ten": "Nhân sự", "icon": "👥", "keys": ["TD", "KPI", "KPICD", "KPITOI", "HHGT", "NSNV", "NSMOI", "NSCD", "HSNS", "NSCC", "NSLV", "NSDY", "NSXL", "NSCV", "NSBC", "NSCDC", "NSDK", "NSQ", "NSBAO", "NSBD"]}, {"k": "DM", "ten": "Danh mục", "icon": "📚", "nhom": [{"t": "Sản phẩm và kho", "p": "", "keys": ["DM:DMSP", "DM:DMNSP", "DM:DMDVT", "DM:DMQD", "DM:DMKHO", "DM:DMBOM"]}, {"t": "Nhà cung cấp và giá mua", "p": "", "keys": ["DM:DMNCC", "DM:DMNNCC", "DM:DMGIA"]}, {"t": "Khách hàng", "p": "", "keys": ["DM:DMKH", "DM:DMNKH"]}, {"t": "Kế toán và thanh toán", "p": "", "keys": ["DM:DMPT", "DM:DMNH", "DM:DMTK", "DM:DMTHUE", "DM:DMTHUEM"]}], "keys": ["DM:DMSP", "DM:DMNSP", "DM:DMDVT", "DM:DMQD", "DM:DMKHO", "DM:DMBOM", "DM:DMNCC", "DM:DMNNCC", "DM:DMGIA", "DM:DMKH", "DM:DMNKH", "DM:DMPT", "DM:DMNH", "DM:DMTK", "DM:DMTHUE", "DM:DMTHUEM"]}, {"k": "KHAC", "ten": "Cài đặt", "icon": "⚙️", "nhom": [{"t": "Lõi hệ thống", "p": "", "keys": ["CDLOI", "CDTDH"]}, {"t": "Cửa hàng và bán hàng", "p": "", "keys": ["CDDB", "BGDB", "CDPT", "CDQQ", "CDHT", "CDCN", "CDWEB"]}, {"t": "Kho và sản phẩm", "p": "", "keys": ["CDSP", "CDKHO", "STOCK", "TONCHANG", "PTCH"]}, {"t": "Kế toán và ngân hàng", "p": "", "keys": ["CDKS", "CDTK", "CDSE", "NHAPSK", "PTDON"]}, {"t": "In ấn và nhắc việc", "p": "", "keys": ["CDMI", "CDMU", "CDTB", "CDZR", "CDZRDS", "CDTL"]}, {"t": "Người dùng", "p": "", "keys": ["QLND", "QLQ", "ACC"]}], "keys": ["CDLOI", "CDTDH", "CDDB", "BGDB", "CDKS", "CDPT", "CDTK", "CDSP", "CDMI", "CDMU", "CDQQ", "CDHT", "CDCN", "CDKHO", "CDTL", "CDSE", "NHAPSK", "CDTB", "CDZR", "CDZRDS", "CDWEB", "PTDON", "PTCH", "QLND", "QLQ", "ACC", "STOCK", "TONCHANG"]}], "chung": ["Purchase", "Transfer", "DNC", "Manufacture", "DXMON", "NHANDC", "NBANH", "XKH", "XKNB", "XKPV", "XKD", "XKTRA", "XKSI", "KK", "STOCK", "TONCHANG", "BMH", "TBI", "KBD", "KPITOI", "HHGT", "NSCC", "NSLV", "NSDK", "CDTB", "CDZR", "ACC", "KBM", "VCL", "SOTAY"], "ten": {"Purchase": "Yêu cầu mua hàng", "Transfer": "Yêu cầu điều chuyển nội bộ", "RND": "Yêu cầu mua hàng phát sinh", "DNC": "Thanh toán nội bộ", "Manufacture": "Phiếu yêu cầu sản xuất", "KIT": "Bảng bếp hôm nay", "MFG": "Lệnh sản xuất", "KHSX": "Lập kế hoạch sản xuất", "INGIAY": "In giấy cho bếp", "BILLBEP": "Bill bếp", "BTPO": "Bán thành phẩm", "CTBOM": "Danh mục công thức", "DXCT": "Đề xuất công thức", "TIEC": "Đơn tiệc / B2B", "EVSAP": "Event sắp tới", "DXMON": "Đề xuất món mới", "RCV": "Nhập kho", "NHANDC": "Hàng chuyển về kho tôi", "NBANH": "Nhận bánh đầu ngày", "XKH": "Xuất huỷ", "XKNB": "Xuất dùng nội bộ", "XKPV": "Xuất kho phục vụ bán hàng", "XKD": "Xuất điều chuyển nội bộ", "XKTRA": "Xuất trả nhà cung cấp", "XKSI": "Xuất bán sỉ", "KK": "Kiểm kê kho", "STOCK": "Tra tồn kho", "TONCHANG": "Tồn kho theo chặng", "BMH": "Báo máy hỏng", "TBI": "Thiết bị và bảo trì", "HTK": "Madeleine", "QLDT": "Đơn hàng", "EVT": "Đơn event, bánh công ty", "DDT": "Đơn bánh thiết kế riêng", "TQV": "Tặng quà khách VIP", "POS": "Tính tiền - hoá đơn bán hàng", "KBD": "Kiểm bánh hôm nay", "DGQ": "Đơn giao của quầy", "DATBAN": "Thông tin đặt bàn", "KSK": "Khách sự kiện", "BNTM": "Biên nhận nộp tiền mặt", "OTP": "Mã OTP quản lý", "BSI": "Đơn sỉ web", "BSIKH": "Khách sỉ web", "CN": "Công nợ phải thu", "HDG": "Quản lý hợp đồng mua bán", "DTREO": "Đơn còn treo", "DSCK": "Đối soát chuyển khoản", "PHHUY": "Danh sách phiếu hoàn tiền", "SODU": "Số dư trả trước của khách", "SOTANG": "Sổ hàng tặng", "BTM": "Biên tập menu", "KM": "Chương trình khuyến mãi - combo", "HOMNAY": "Hôm nay", "CRMGOI": "Danh sách gọi của tôi", "DGGOOG": "Đánh giá Google", "KH": "Tra cứu khách hàng", "TIMSI": "Tìm khách sỉ", "CRMNHOM": "Nhóm khách", "CRMDY": "Sổ đồng ý nhận tin", "CRMCD": "Chiến dịch", "CRMHQ": "Hiệu quả chiến dịch", "CRMZL": "Tin Zalo tự động", "MAUZL": "Mẫu tin Zalo", "KHMKT": "Kế hoạch marketing", "BRIEF": "Brief thiết kế", "BAIDANG": "Bài đăng mạng xã hội", "QCMETA": "Quảng cáo Meta", "GRABLAI": "Lãi và quảng cáo Food App", "GIAMGIA": "Giảm giá Food App", "MONDK": "Món đi kèm", "VD": "Vận đơn", "CPX": "Chi phí xăng xe - sửa xe", "DSCOD": "Đối soát COD", "PHIAPP": "Phí giao hàng book app", "CBTT": "Cảnh báo thanh toán", "BCSANG": "Việc hôm nay", "BCHUB": "Báo cáo tổng hợp", "BC:BC03": "Doanh thu theo nguồn đơn", "BC:BC04": "Phương thức thanh toán", "BC:BC05": "Đối soát hoá đơn điện tử", "BC:BC08": "Món bán chạy", "BC:BC07": "Sửa và huỷ hoá đơn", "GOMMUA": "Gom yêu cầu mua", "PO": "Đơn mua hàng", "KHMUA": "Kế hoạch mua hàng", "CNPT": "Công nợ phải trả", "DUCHI": "Dự chi công nợ", "NCC": "Danh mục nhà cung cấp", "BGIA": "Bảng giá mua", "HDBAN": "Hoá đơn bán ra", "TRUKHO": "Hoá đơn chưa trừ kho", "HDMUA": "Hoá đơn mua vào", "DCM": "Đối chiếu hoá đơn mua", "DSVN": "Đối soát nhà cung cấp", "GHDSI": "Giá hợp đồng sỉ", "HT": "Danh sách Phiếu hoàn tiền (Cash-back)", "APPTT": "Tạo APP - Hồ sơ thanh toán", "DSTTNB": "Danh sách thanh toán nội bộ", "PAY": "Duyệt phiếu chi", "TS": "Tài sản và công cụ dụng cụ", "CP242": "Bảng kê chi phí trả trước 242", "DSMETA": "Đối soát chi phí Meta", "NQ": "Biên nhận nộp tiền mặt", "TCQUY": "Quỹ tiền mặt công ty", "BT": "Bút toán tay", "SKCHO": "Sao kê chưa có chứng từ", "DUYETTANG": "Duyệt đơn hàng tặng", "GVT": "Giá vốn tạm tính", "TCTQ": "Tổng quan tài chính", "TCTIEN": "Tiền hiện có", "TCDONG": "Dòng tiền", "TCDB": "Dự báo 30 ngày", "TCLL": "Lãi lỗ tháng", "TCTL": "Tỉ lệ giá vốn và hao hụt", "TCPT": "Khách nợ mình", "TCPTR": "Mình nợ nhà cung cấp", "TCCHO": "Chờ chi", "TCTT": "Tiền khách gửi trước", "TCCD": "Cài đặt tài chính", "TD": "Tuyển dụng", "KPI": "Duyệt KPI và hoa hồng", "KPICD": "Bảng chỉ tiêu và bậc hoa hồng", "KPITOI": "Điểm KPI của tôi", "HHGT": "Hoa hồng giới thiệu", "NSNV": "Nhân viên", "NSMOI": "Mời nhân viên", "NSCD": "Cài đặt nhân sự", "HSNS": "Hồ sơ nhân sự của tôi", "NSCC": "Chấm công", "NSLV": "Lịch làm việc", "NSDY": "Cấp quản lý duyệt đơn", "NSXL": "Xếp lịch", "NSCV": "Công việc", "NSBC": "Bảng chấm công", "NSCDC": "Cài đặt chấm công", "NSDK": "Đăng ký ca", "NSQ": "Quyền nhân sự", "NSBAO": "Báo cáo nhân sự", "NSBD": "Biến động nhân sự", "DM:DMSP": "Danh mục sản phẩm", "DM:DMNSP": "Nhóm sản phẩm", "DM:DMDVT": "Đơn vị tính", "DM:DMQD": "Quy đổi đơn vị tính", "DM:DMKHO": "Kho hàng", "DM:DMBOM": "Công thức định mức", "DM:DMNCC": "Nhà cung cấp", "DM:DMNNCC": "Nhóm nhà cung cấp", "DM:DMGIA": "Bảng giá mua vào", "DM:DMKH": "Danh mục khách hàng", "DM:DMNKH": "Nhóm khách hàng", "DM:DMPT": "Phương thức thanh toán", "DM:DMNH": "Danh mục ngân hàng", "DM:DMTK": "Tài khoản kế toán", "DM:DMTHUE": "Thuế bán ra", "DM:DMTHUEM": "Thuế mua vào", "CDLOI": "Cài đặt lõi và API", "CDTDH": "Cài đặt tự động hoá", "CDDB": "Điểm bán", "BGDB": "Bảng giá theo điểm bán", "CDKS": "Khoá sổ", "CDPT": "Phương thức thanh toán", "CDTK": "Tài khoản nhận tiền", "CDSP": "Danh mục sản phẩm", "CDMI": "Máy in", "CDMU": "Mẫu in ấn", "CDQQ": "Quyền tại quầy", "CDHT": "Hạng thành viên", "CDCN": "Cuối ngày: ghi sổ và xuất hoá đơn", "CDKHO": "Ngưỡng kho", "CDTL": "Trợ lý hướng dẫn dùng app", "CDSE": "SePay: nhận giao dịch ngân hàng", "NHAPSK": "Nhập tệp sao kê ngân hàng", "CDTB": "Thông báo trên điện thoại", "CDZR": "Nhận tin việc qua Zalo", "CDZRDS": "Ai đã nhận tin Zalo", "CDWEB": "Trang đặt bánh web", "PTDON": "Dọn chứng từ thử", "PTCH": "Chuyển bán thành phẩm sang Phantom", "QLND": "Quản lý người dùng", "QLQ": "Quản lý quyền", "ACC": "Tài khoản", "KBM": "Kiểm bánh theo mùa", "GMBQR": "In QR tại bàn", "TDW": "Thu tại quầy", "BGSI": "Bảng giá sỉ", "VCL": "Việc cần làm", "SOTAY": "Sổ tay", "HNGD": "Hôm nay của giám đốc", "ATAPP": "App"}};
+var TC_DU_PHONG = {"nhom": [{"k": "DH", "ten": "Đặt hàng", "icon": "🛒", "nhom": [{"t": "Xin hàng", "p": "việc hàng ngày", "keys": ["Purchase", "Transfer"]}, {"t": "Khác", "p": "", "keys": ["RND", "DNC"]}], "keys": ["Purchase", "Transfer", "RND", "DNC"]}, {"k": "SX", "ten": "Sản xuất", "icon": "🧑‍🍳", "nhom": [{"t": "Việc bếp hôm nay", "p": "", "keys": ["KIT", "Manufacture", "MFG", "INGIAY", "BILLBEP"]}, {"t": "Kế hoạch", "p": "", "keys": ["KHSX", "TIEC", "EVSAP"]}, {"t": "Công thức", "p": "", "keys": ["CTBOM", "DXCT", "BTPO", "DXMON"]}], "keys": ["Manufacture", "KIT", "MFG", "KHSX", "INGIAY", "BILLBEP", "BTPO", "CTBOM", "DXCT", "TIEC", "EVSAP", "DXMON"]}, {"k": "NK", "ten": "Nhập kho", "icon": "📥", "keys": ["RCV", "NHANDC", "NBANH"]}, {"k": "XK", "ten": "Xuất kho", "icon": "📤", "nhom": [{"t": "Xuất nội bộ", "p": "trong nhà, không ra ngoài", "keys": ["XKD", "XKNB", "XKPV"]}, {"t": "Xuất ra ngoài", "p": "", "keys": ["XKTRA"]}, {"t": "Xuất bỏ", "p": "", "keys": ["XKH"]}], "keys": ["XKH", "XKNB", "XKPV", "XKD", "XKTRA"]}, {"k": "KK", "ten": "Kiểm kê", "icon": "🧮", "keys": ["KK", "STOCK", "TONCHANG", "BMH", "TBI"]}, {"k": "BH", "ten": "Đơn hàng và Sales", "icon": "🎂", "nhom": [{"t": "Đơn khách", "p": "nhận và theo dõi đơn", "keys": ["HTK", "QLDT", "KBD", "EVT", "DDT", "TQV", "DATBAN", "KSK"]}, {"t": "Bánh sỉ", "p": "quán, khách sạn, khách trả sau", "keys": ["BSI", "BSIKH", "CN", "HDG"]}, {"t": "Tiền của khách", "p": "trả trước, hoàn tiền, đơn treo", "keys": ["SODU", "PHHUY", "DTREO", "SOTANG"]}, {"t": "Menu và khuyến mãi", "p": "web và quầy", "keys": ["BTM", "KM"]}], "keys": ["HTK", "QLDT", "KBD", "EVT", "DDT", "TQV", "DATBAN", "KSK", "BSI", "BSIKH", "CN", "HDG", "SODU", "PHHUY", "DTREO", "SOTANG", "BTM", "KM"]}, {"k": "TN", "ten": "Thu ngân POS", "icon": "🏪", "an_khi_chi_co": ["KBD"], "nhom": [{"t": "Bán tại quầy", "p": "việc hằng ngày của quầy", "keys": ["POS", "KBD", "DGQ", "DATBAN", "KSK", "OTP"]}, {"t": "Cuối ca, đối soát", "p": "nộp tiền, tra soát", "keys": ["BNTM", "DTREO", "DSCK", "PHHUY", "SODU", "SOTANG"]}], "keys": ["POS", "KBD", "DGQ", "DATBAN", "KSK", "OTP", "BNTM", "DTREO", "DSCK", "PHHUY", "SODU", "SOTANG"]}, {"k": "KHG", "ten": "Khách hàng", "icon": "💝", "nhom": [{"t": "Việc hôm nay", "p": "", "keys": ["HOMNAY", "CRMGOI", "DGGOOG"]}, {"t": "Hồ sơ khách", "p": "", "keys": ["KH"]}, {"t": "Khách sỉ mới", "p": "", "keys": ["TIMSI"]}], "keys": ["HOMNAY", "CRMGOI", "DGGOOG", "KH", "TIMSI"]}, {"k": "MKT", "ten": "Marketing", "icon": "📣", "nhom": [{"t": "Kế hoạch, thiết kế", "p": "", "keys": ["KHMKT", "BRIEF"]}, {"t": "Chiến dịch", "p": "", "keys": ["CRMNHOM", "CRMDY", "CRMCD", "CRMHQ"]}, {"t": "Tin tự động", "p": "", "keys": ["CRMZL", "MAUZL"]}, {"t": "Mạng xã hội", "p": "", "keys": ["BAIDANG", "QCMETA"]}, {"t": "Food App", "p": "", "keys": ["GRABLAI", "GIAMGIA"]}, {"t": "Web đặt bánh", "p": "", "keys": ["MONDK"]}], "keys": ["CRMNHOM", "CRMDY", "CRMCD", "CRMHQ", "CRMZL", "MAUZL", "KHMKT", "BRIEF", "BAIDANG", "QCMETA", "GRABLAI", "GIAMGIA", "MONDK"]}, {"k": "GH", "ten": "Giao hàng", "icon": "🚚", "nhom": [{"t": "Vận đơn", "p": "việc hàng ngày", "keys": ["VD"]}, {"t": "Tiền giao hàng", "p": "đối soát", "keys": ["DSCOD", "PHIAPP", "CPX", "CBTT"]}], "keys": ["VD", "CPX", "DSCOD", "PHIAPP", "CBTT"]}, {"k": "BC", "ten": "Báo cáo", "icon": "📈", "nhom": [{"t": "Xem hàng ngày", "p": "", "keys": ["BCSANG", "BCHUB"]}, {"t": "Doanh thu", "p": "", "keys": ["BC:BC03", "BC:BC04", "BC:BC08"]}, {"t": "Kiểm soát", "p": "", "keys": ["BC:BC05", "BC:BC07"]}], "keys": ["BCSANG", "BCHUB", "BC:BC03", "BC:BC04", "BC:BC05", "BC:BC08", "BC:BC07"]}, {"k": "TM", "ten": "Thu mua", "icon": "🧾", "nhom": [{"t": "Mua hàng", "p": "việc hàng ngày", "keys": ["GOMMUA", "PO", "KHMUA"]}, {"t": "Nhà cung cấp", "p": "", "keys": ["NCC", "BGIA", "CNPT", "DUCHI"]}], "keys": ["GOMMUA", "PO", "KHMUA", "CNPT", "DUCHI", "NCC", "BGIA"]}, {"k": "KT", "ten": "Kế toán", "icon": "🧮", "nhom": [{"t": "Hoá đơn", "p": "làm hàng ngày", "keys": ["HDBAN", "DSCK", "TRUKHO", "HDMUA", "DCM", "DSVN", "BC:BC05"]}, {"t": "Công nợ", "p": "ai nợ ai", "keys": ["CN", "CNPT", "GHDSI", "DUCHI"]}, {"t": "Chi tiền", "p": "duyệt và trả", "keys": ["APPTT", "DSTTNB", "PAY", "HT", "NQ", "TCQUY"]}, {"t": "Tổng hợp và tài sản", "p": "cuối tháng", "keys": ["BT", "SKCHO", "TS", "CP242", "DSMETA", "DUYETTANG"]}, {"t": "Giá thành", "p": "định giá bán", "keys": ["GVT"]}], "keys": ["HDBAN", "DSCK", "TRUKHO", "HDMUA", "DCM", "DSVN", "CN", "CNPT", "GHDSI", "DUCHI", "HT", "APPTT", "DSTTNB", "PAY", "TS", "CP242", "DSMETA", "NQ", "TCQUY", "BT", "SKCHO", "DUYETTANG", "BC:BC05", "GVT"]}, {"k": "TC", "ten": "Tài chính", "icon": "💰", "nhom": [{"t": "Tiền", "p": "xem hàng ngày", "keys": ["TCTQ", "TCTIEN", "TCDONG", "TCDB"]}, {"t": "Lãi lỗ", "p": "cuối tuần, cuối tháng", "keys": ["TCLL", "TCTL"]}, {"t": "Công nợ và chờ chi", "p": "ai nợ ai", "keys": ["TCPT", "TCPTR", "TCCHO", "TCTT"]}, {"t": "Cài đặt", "p": "", "keys": ["TCCD"]}], "keys": ["TCTQ", "TCTIEN", "TCDONG", "TCDB", "TCLL", "TCTL", "TCPT", "TCPTR", "TCCHO", "TCTT", "TCCD"]}, {"k": "NS", "ten": "Nhân sự", "icon": "👥", "keys": ["TD", "KPI", "KPICD", "KPITOI", "HHGT", "NSNV", "NSMOI", "NSCD", "HSNS", "NSCC", "NSLV", "NSDY", "NSXL", "NSCV", "NSBC", "NSCDC", "NSDK", "NSQ", "NSBAO", "NSBD"]}, {"k": "DM", "ten": "Danh mục", "icon": "📚", "nhom": [{"t": "Sản phẩm và kho", "p": "", "keys": ["DM:DMSP", "DM:DMNSP", "DM:DMDVT", "DM:DMQD", "DM:DMKHO", "DM:DMBOM"]}, {"t": "Nhà cung cấp và giá mua", "p": "", "keys": ["DM:DMNCC", "DM:DMNNCC", "DM:DMGIA"]}, {"t": "Khách hàng", "p": "", "keys": ["DM:DMKH", "DM:DMNKH"]}, {"t": "Kế toán và thanh toán", "p": "", "keys": ["DM:DMPT", "DM:DMNH", "DM:DMTK", "DM:DMTHUE", "DM:DMTHUEM"]}], "keys": ["DM:DMSP", "DM:DMNSP", "DM:DMDVT", "DM:DMQD", "DM:DMKHO", "DM:DMBOM", "DM:DMNCC", "DM:DMNNCC", "DM:DMGIA", "DM:DMKH", "DM:DMNKH", "DM:DMPT", "DM:DMNH", "DM:DMTK", "DM:DMTHUE", "DM:DMTHUEM"]}, {"k": "KHAC", "ten": "Cài đặt", "icon": "⚙️", "nhom": [{"t": "Lõi hệ thống", "p": "", "keys": ["CDLOI", "CDTDH"]}, {"t": "Cửa hàng và bán hàng", "p": "", "keys": ["CDDB", "BGDB", "CDPT", "CDQQ", "CDHT", "CDCN", "CDWEB"]}, {"t": "Kho và sản phẩm", "p": "", "keys": ["CDSP", "CDKHO", "STOCK", "TONCHANG", "PTCH"]}, {"t": "Kế toán và ngân hàng", "p": "", "keys": ["CDKS", "CDTK", "CDSE", "NHAPSK", "PTDON"]}, {"t": "In ấn và nhắc việc", "p": "", "keys": ["CDMI", "CDMU", "CDTB", "CDZR", "CDZRDS", "CDTL"]}, {"t": "Người dùng", "p": "", "keys": ["QLND", "QLQ", "ACC"]}], "keys": ["CDLOI", "CDTDH", "CDDB", "BGDB", "CDKS", "CDPT", "CDTK", "CDSP", "CDMI", "CDMU", "CDQQ", "CDHT", "CDCN", "CDKHO", "CDTL", "CDSE", "NHAPSK", "CDTB", "CDZR", "CDZRDS", "CDWEB", "PTDON", "PTCH", "QLND", "QLQ", "ACC", "STOCK", "TONCHANG"]}], "chung": ["Purchase", "Transfer", "DNC", "Manufacture", "DXMON", "NHANDC", "NBANH", "XKH", "XKNB", "XKPV", "XKD", "XKTRA", "KK", "STOCK", "TONCHANG", "BMH", "TBI", "KBD", "KPITOI", "HHGT", "NSCC", "NSLV", "NSDK", "CDTB", "CDZR", "ACC", "KBM", "VCL", "SOTAY"], "ten": {"Purchase": "Yêu cầu mua hàng", "Transfer": "Yêu cầu điều chuyển nội bộ", "RND": "Yêu cầu mua hàng phát sinh", "DNC": "Thanh toán nội bộ", "Manufacture": "Phiếu yêu cầu sản xuất", "KIT": "Bảng bếp hôm nay", "MFG": "Lệnh sản xuất", "KHSX": "Lập kế hoạch sản xuất", "INGIAY": "In giấy cho bếp", "BILLBEP": "Bill bếp", "BTPO": "Bán thành phẩm", "CTBOM": "Danh mục công thức", "DXCT": "Đề xuất công thức", "TIEC": "Đơn tiệc / B2B", "EVSAP": "Event sắp tới", "DXMON": "Đề xuất món mới", "RCV": "Nhập kho", "NHANDC": "Hàng chuyển về kho tôi", "NBANH": "Nhận bánh đầu ngày", "XKH": "Xuất huỷ", "XKNB": "Xuất dùng nội bộ", "XKPV": "Xuất kho phục vụ bán hàng", "XKD": "Xuất điều chuyển nội bộ", "XKTRA": "Xuất trả nhà cung cấp", "KK": "Kiểm kê kho", "STOCK": "Tra tồn kho", "TONCHANG": "Tồn kho theo chặng", "BMH": "Báo máy hỏng", "TBI": "Thiết bị và bảo trì", "HTK": "Madeleine", "QLDT": "Đơn hàng", "EVT": "Đơn event, bánh công ty", "DDT": "Đơn bánh thiết kế riêng", "TQV": "Tặng quà khách VIP", "POS": "Tính tiền - hoá đơn bán hàng", "KBD": "Kiểm bánh hôm nay", "DGQ": "Đơn giao của quầy", "DATBAN": "Thông tin đặt bàn", "KSK": "Khách sự kiện", "BNTM": "Biên nhận nộp tiền mặt", "OTP": "Mã OTP quản lý", "BSI": "Đơn sỉ web", "BSIKH": "Khách sỉ web", "CN": "Công nợ phải thu", "HDG": "Quản lý hợp đồng mua bán", "DTREO": "Đơn còn treo", "DSCK": "Đối soát chuyển khoản", "PHHUY": "Danh sách phiếu hoàn tiền", "SODU": "Số dư trả trước của khách", "SOTANG": "Sổ hàng tặng", "BTM": "Biên tập menu", "KM": "Chương trình khuyến mãi - combo", "HOMNAY": "Hôm nay", "CRMGOI": "Danh sách gọi của tôi", "DGGOOG": "Đánh giá Google", "KH": "Tra cứu khách hàng", "TIMSI": "Tìm khách sỉ", "CRMNHOM": "Nhóm khách", "CRMDY": "Sổ đồng ý nhận tin", "CRMCD": "Chiến dịch", "CRMHQ": "Hiệu quả chiến dịch", "CRMZL": "Tin Zalo tự động", "MAUZL": "Mẫu tin Zalo", "KHMKT": "Kế hoạch marketing", "BRIEF": "Brief thiết kế", "BAIDANG": "Bài đăng mạng xã hội", "QCMETA": "Quảng cáo Meta", "GRABLAI": "Lãi và quảng cáo Food App", "GIAMGIA": "Giảm giá Food App", "MONDK": "Món đi kèm", "VD": "Vận đơn", "CPX": "Chi phí xăng xe - sửa xe", "DSCOD": "Đối soát COD", "PHIAPP": "Phí giao hàng book app", "CBTT": "Cảnh báo thanh toán", "BCSANG": "Việc hôm nay", "BCHUB": "Báo cáo tổng hợp", "BC:BC03": "Doanh thu theo nguồn đơn", "BC:BC04": "Phương thức thanh toán", "BC:BC05": "Đối soát hoá đơn điện tử", "BC:BC08": "Món bán chạy", "BC:BC07": "Sửa và huỷ hoá đơn", "GOMMUA": "Gom yêu cầu mua", "PO": "Đơn mua hàng", "KHMUA": "Kế hoạch mua hàng", "CNPT": "Công nợ phải trả", "DUCHI": "Dự chi công nợ", "NCC": "Danh mục nhà cung cấp", "BGIA": "Bảng giá mua", "HDBAN": "Hoá đơn bán ra", "TRUKHO": "Hoá đơn chưa trừ kho", "HDMUA": "Hoá đơn mua vào", "DCM": "Đối chiếu hoá đơn mua", "DSVN": "Đối soát nhà cung cấp", "GHDSI": "Giá hợp đồng sỉ", "HT": "Danh sách Phiếu hoàn tiền (Cash-back)", "APPTT": "Tạo APP - Hồ sơ thanh toán", "DSTTNB": "Danh sách thanh toán nội bộ", "PAY": "Duyệt phiếu chi", "TS": "Tài sản và công cụ dụng cụ", "CP242": "Bảng kê chi phí trả trước 242", "DSMETA": "Đối soát chi phí Meta", "NQ": "Biên nhận nộp tiền mặt", "TCQUY": "Quỹ tiền mặt công ty", "BT": "Bút toán tay", "SKCHO": "Sao kê chưa có chứng từ", "DUYETTANG": "Duyệt đơn hàng tặng", "GVT": "Giá vốn tạm tính", "TCTQ": "Tổng quan tài chính", "TCTIEN": "Tiền hiện có", "TCDONG": "Dòng tiền", "TCDB": "Dự báo 30 ngày", "TCLL": "Lãi lỗ tháng", "TCTL": "Tỉ lệ giá vốn và hao hụt", "TCPT": "Khách nợ mình", "TCPTR": "Mình nợ nhà cung cấp", "TCCHO": "Chờ chi", "TCTT": "Tiền khách gửi trước", "TCCD": "Cài đặt tài chính", "TD": "Tuyển dụng", "KPI": "Duyệt KPI và hoa hồng", "KPICD": "Bảng chỉ tiêu và bậc hoa hồng", "KPITOI": "Điểm KPI của tôi", "HHGT": "Hoa hồng giới thiệu", "NSNV": "Nhân viên", "NSMOI": "Mời nhân viên", "NSCD": "Cài đặt nhân sự", "HSNS": "Hồ sơ nhân sự của tôi", "NSCC": "Chấm công", "NSLV": "Lịch làm việc", "NSDY": "Cấp quản lý duyệt đơn", "NSXL": "Xếp lịch", "NSCV": "Công việc", "NSBC": "Bảng chấm công", "NSCDC": "Cài đặt chấm công", "NSDK": "Đăng ký ca", "NSQ": "Quyền nhân sự", "NSBAO": "Báo cáo nhân sự", "NSBD": "Biến động nhân sự", "DM:DMSP": "Danh mục sản phẩm", "DM:DMNSP": "Nhóm sản phẩm", "DM:DMDVT": "Đơn vị tính", "DM:DMQD": "Quy đổi đơn vị tính", "DM:DMKHO": "Kho hàng", "DM:DMBOM": "Công thức định mức", "DM:DMNCC": "Nhà cung cấp", "DM:DMNNCC": "Nhóm nhà cung cấp", "DM:DMGIA": "Bảng giá mua vào", "DM:DMKH": "Danh mục khách hàng", "DM:DMNKH": "Nhóm khách hàng", "DM:DMPT": "Phương thức thanh toán", "DM:DMNH": "Danh mục ngân hàng", "DM:DMTK": "Tài khoản kế toán", "DM:DMTHUE": "Thuế bán ra", "DM:DMTHUEM": "Thuế mua vào", "CDLOI": "Cài đặt lõi và API", "CDTDH": "Cài đặt tự động hoá", "CDDB": "Điểm bán", "BGDB": "Bảng giá theo điểm bán", "CDKS": "Khoá sổ", "CDPT": "Phương thức thanh toán", "CDTK": "Tài khoản nhận tiền", "CDSP": "Danh mục sản phẩm", "CDMI": "Máy in", "CDMU": "Mẫu in ấn", "CDQQ": "Quyền tại quầy", "CDHT": "Hạng thành viên", "CDCN": "Cuối ngày: ghi sổ và xuất hoá đơn", "CDKHO": "Ngưỡng kho", "CDTL": "Trợ lý hướng dẫn dùng app", "CDSE": "SePay: nhận giao dịch ngân hàng", "NHAPSK": "Nhập tệp sao kê ngân hàng", "CDTB": "Thông báo trên điện thoại", "CDZR": "Nhận tin việc qua Zalo", "CDZRDS": "Ai đã nhận tin Zalo", "CDWEB": "Trang đặt bánh web", "PTDON": "Dọn chứng từ thử", "PTCH": "Chuyển bán thành phẩm sang Phantom", "QLND": "Quản lý người dùng", "QLQ": "Quản lý quyền", "ACC": "Tài khoản", "KBM": "Kiểm bánh theo mùa", "GMBQR": "In QR tại bàn", "TDW": "Thu tại quầy", "BGSI": "Bảng giá sỉ", "VCL": "Việc cần làm", "SOTAY": "Sổ tay", "HNGD": "Hôm nay của giám đốc", "ATAPP": "App"}};
 /* ---------- 5. Home ----------
 
    PR B (vòng 2 kiểm giao diện, 22/11/2026): bấm Trang chủ từ màn nào cũng
@@ -7015,10 +7015,6 @@ function vgbGomNhom() {
       html: vgbODong('DSTTNB', '🧾', 'Danh sách thanh toán nội bộ', 'Mọi phiếu ứng tiền và đề nghị chi, lọc theo trạng thái')
     };
   }
-  VGB_HUB.XKSI = {
-    cnt: 0,
-    html: vgbODong('XKSI', '🚚', 'Xuất bán sỉ', 'Phiếu giao hàng cho khách sỉ và doanh nghiệp')
-  };
   /* Phân hệ Danh mục. VGB_KHUNG_CO là danh bạ máy chủ trả về, chỉ gồm các
      màn tài khoản này đủ quyền xem. Ô nào không có trong đó thì không dựng,
      nên người không đủ quyền không nhìn thấy ô. */
@@ -8369,7 +8365,7 @@ var VGB_DUONG = {
   'viec-duoc-nhac': 'VDN',
   'viec-hom-nay': 'BCSANG',
   'xep-lich': 'NSXL',
-  'xuat-ban-si': 'XKSI',
+  'xuat-ban-si': 'BSI',
   'xuat-dieu-chuyen': 'XKD',
   'xuat-dung-noi-bo': 'XKNB',
   'xuat-huy': 'XKH',
@@ -8805,7 +8801,6 @@ function vgbGo(k) {
   if (k === 'XKPV') return go(scrXkPvList);
   if (k === 'XKD') return go(scrXkCkList);
   if (k === 'XKTRA') return go(scrXkTraList);
-  if (k === 'XKSI') return go(scrXkSiList);
   if (k === 'Manufacture') return go(function () { return scrMRList(TYPES.Manufacture); }); /* v1073: có địa chỉ riêng cho link tin. */
   go(function () { return scrMRList(TYPES[k]); });
   } finally {
@@ -33587,7 +33582,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1289';
+var APPVER = '1290';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -71496,6 +71491,9 @@ giong nhat. Dat trong tep RIENG chu khong nhet vao 03-kho-chung-tu.js: tep
 do dang la 1.184 dong va cac phien khac hay sua no, tach ra la bot mot cho
 de dung nhau.
 
+31/12/2026 (v1290) anh Viet bo man Xuat ban si: chua lap phieu nao, don si di
+qua Don si web (banh_si.py). Phieu giao hang cua don si do banh_si lap.
+
 DUNG LAI 03/09/2026 (v396), anh Viet chup hai man nay va noi: *"giao dien
 phan xuat kho dang khong dong bo voi giao dien dep cua app thi ca, lai bi rat
 tho so"*. Ban dau tien dung bay o `<select>` xo danh sach, dong hang khong co
@@ -71518,11 +71516,8 @@ var XKT = {
   nb: { gio: [], kho: '', mucDich: '', boPhan: '', ghiChu: '', anh: '', cachPb: null, soKy: null, tab: 'cho', nhom: '', ngay: 30, tim: '' },
   /* Trang thai man Tra nha cung cap */
   tra: { ncc: '', tenNcc: '', phieu: '', tenPhieu: '', lyDo: '', ghiChu: '', anh: '', dong: [], tab: '', nhom: '', ngay: 30, tim: '' },
-  /* Trang thai man Xuat ban si */
-  si: { gio: [], kho: '', khach: '', tenKhach: '', nguoiNhan: '', ghiChu: '', tab: '', nhom: '', ngay: 90, tim: '' },
   bootNb: null,
-  bootTra: null,
-  bootSi: null
+  bootTra: null
 };
 
 /* ==================================================================
@@ -71789,7 +71784,7 @@ var XKT_TT = [{ k: '', ten: 'Tất cả' }, { k: 'cho', ten: 'Chờ ghi sổ', i
 
 /* KHOI BAO LOI DO khi may chu khong tra duoc danh sach.
 
-   Ban v387 nuot loi im lang (catch rong), nen khi xuat_ban.ds_phieu do vi doc
+   Ban v387 nuot loi im lang (catch rong), nen khi man Xuat ban si (da bo o v1290) do vi doc
    cot `remarks` khong co tren Delivery Note, man chi hien "Chua co phieu nao"
    nhu binh thuong. Loi nam do ba ngay khong ai biet (03/09/2026). Tu nay may
    chu do thi noi ro, va bao chup man gui anh Viet. */
@@ -72434,216 +72429,7 @@ async function scrXkTraView(name) {
 }
 
 /* ==================================================================
-   3. XUAT BAN SI
-   ================================================================== */
-
-async function xktBootSi() {
-  if (!XKT.bootSi) XKT.bootSi = await api('vagabond.xuat_ban.khoi_dong');
-  return XKT.bootSi;
-}
-
-async function scrXkSiList() {
-  xktCss();
-  frame('Xuất bán sỉ', '<div class="emp"><div class="e1">⏳</div></div>');
-  await xktBootSi();
-  var loiDs = '';
-  var ds = [];
-  try { ds = (await api('vagabond.xuat_ban.ds_phieu', { gioi_han: 200, so_ngay: 365 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
-  var khs = {};
-  ds.forEach(function (x) { if (x.customer) khs[x.customer] = x.customer_name || x.customer; });
-  xktManDanhSach({
-    tieuDe: 'Xuất bán sỉ',
-    st: XKT.si,
-    ds: ds,
-    loi: loiDs,
-    moTa: 'Phiếu giao hàng cho khách sỉ và khách doanh nghiệp. Phiếu này <b>trừ kho thật</b> và ghi giá vốn.',
-    tenPhieu: 'phiếu giao',
-    nhoms: Object.keys(khs).map(function (k) { return { k: k, ten: khs[k], ic: '🏢' }; }),
-    nhomTatCa: 'Mọi khách',
-    nhomCua: function (x) { return x.customer || ''; },
-    tienCua: function (x) { return x.grand_total; },
-    timCua: function (x) { return [x.name, x.customer_name, x.customer, x.nguoi_tao, x.remarks].join(' '); },
-    timNhac: 'Tìm số phiếu, tên khách, người lập...',
-    rong: 'Chưa có phiếu giao hàng nào. Bấm nút + để lập phiếu.',
-    row: function (x) {
-      return xktTheRow(x, x.customer_name || x.customer || x.name,
-        [x.name, x.posting_date, x.so_dong ? x.so_dong + ' món' : '', x.nguoi_tao].filter(Boolean).join(' · '),
-        x.grand_total);
-    },
-    xem: scrXkSiView,
-    onFab: function () {
-      XKT.si.gio = []; XKT.si.khach = ''; XKT.si.tenKhach = '';
-      XKT.si.nguoiNhan = ''; XKT.si.ghiChu = '';
-      go(scrXkSiNew);
-    }
-  });
-}
-
-/* Sheet tim khach hoi MAY CHU theo tu khoa (danh muc khach hon vai nghin,
-   khong tai het ve). Cho go xong hang cai roi moi hoi. */
-function xktSheetTimKhach(tieuDe, cur, onPick) {
-  var ov = document.createElement('div'); ov.className = 'sh';
-  var box = document.createElement('div'); box.className = 'shb';
-  box.innerHTML = '<div class="shh"><b>' + h(tieuDe) + '</b><div class="x">&times;</div></div>' +
-    '<div style="flex:0 0 auto;padding:10px 14px 4px"><input class="nt" id="xktKhTim" placeholder="Gõ tên hoặc mã khách..." style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div>' +
-    '<div class="shl"><div class="emp"><div class="e2">Gõ vài chữ tên khách để tìm.</div></div></div>';
-  var lst = box.querySelector('.shl');
-  var ds = [];
-  function ve() {
-    lst.innerHTML = ds.length ? ds.map(function (x, i) {
-      return '<div class="shi' + (x.name === cur ? ' on' : '') + '" data-i="' + i + '"><span>🏢</span>' +
-        '<span style="flex:1;min-width:0">' + h(x.customer_name || x.name) +
-        '<div style="color:#a0a6b4;font-size:12px;margin-top:2px">' + h(x.name) + '</div></span>' +
-        (x.name === cur ? '<span>&#10003;</span>' : '') + '</div>';
-    }).join('') : '<div class="emp"><div class="e2">Không tìm thấy khách nào. Kế toán tạo khách bên Next trước nhé.</div></div>';
-  }
-  ov.appendChild(box); document.body.appendChild(ov);
-  var inp = box.querySelector('#xktKhTim');
-  var hen = null;
-  inp.oninput = function () {
-    clearTimeout(hen);
-    var tu = this.value;
-    hen = setTimeout(async function () {
-      try { ds = (await api('vagabond.xuat_ban.tim_khach', { tu_khoa: tu })) || []; } catch (e) { ds = []; }
-      ve();
-    }, 350);
-  };
-  function close() { ov.remove(); }
-  ov.onclick = function (e) { if (e.target === ov) close(); };
-  box.querySelector('.x').onclick = close;
-  lst.onclick = function (e) {
-    var r = e.target.closest('.shi'); if (!r) return;
-    close(); onPick(ds[+r.dataset.i]);
-  };
-  setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
-  return close;
-}
-
-async function scrXkSiNew() {
-  xktCss();
-  if (!XKT.si.kho) { try { XKT.si.kho = localStorage.getItem('vgbKhoXuat') || ''; } catch (e) { } }
-  frame('Lập phiếu giao hàng', '<div class="emp"><div class="e1">⏳</div></div>');
-  var b = await xktBootSi();
-  var st = XKT.si;
-  xktKeoGioVe(st);
-
-  function ve() {
-    var kho = xktKhoHtml('sikho', b.kho, st.kho);
-    return '<div class="vxf">' +
-      /* Canh bao nay den tu may chu chu khong go cung o day: co ca kiem chot
-         rang cau nay con ton tai. Bo no di la nguoi lap khong con biet vi sao
-         ton kho cua don si di khac ban le tai quay. */
-      '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;margin-bottom:12px;font-size:12.5px;color:#92400e;line-height:1.6">⚠️ ' + h(b.canh_bao || '') + '</div>' +
-      xktOChon('sikhach', '🏢', 'Khách hàng', st.khach ? { ten: st.tenKhach || st.khach, phu: st.khach, ic: '🏢' } : null,
-        { batBuoc: 1, nhac: 'Chạm để tìm khách' }) +
-      kho.html +
-      '<div class="vf" id="sigioO">' +
-      '<div class="vfh"><span class="ic">📦</span><b>Hàng giao</b><span class="bat">Bắt buộc</span></div>' +
-      '<div id="vxDong">' + xktDongHtml(st.gio, { khoaTon: 1 }) + '</div>' +
-      '<button class="vxb o" id="sithem" style="margin-top:8px">+ Thêm hàng</button>' +
-      '</div>' +
-      '<div class="vf"><div class="vfh"><span class="ic">✍️</span><b>Người nhận hàng</b></div>' +
-      '<input class="vfi" id="sinn" placeholder="Tên người ký nhận bên khách" value="' + h(st.nguoiNhan) + '">' +
-      '<div class="vfm" style="margin-top:8px">Ghi tên để sau này còn đối chiếu khi có tranh chấp.</div></div>' +
-      '<div class="vf"><div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div>' +
-      '<input class="vfi" id="sigc" placeholder="Ví dụ: giao đợt 1 của hợp đồng tháng 9" value="' + h(st.ghiChu) + '"></div>' +
-      xktNutChinh('siluu', 'Lưu và ghi sổ phiếu giao', 'Phiếu ghi sổ ngay: hàng lên xe rồi thì chờ duyệt là sai tồn trong lúc chờ.') +
-      '</div>';
-  }
-
-  var body = frame('Lập phiếu giao hàng', ve());
-
-  function doiKho(k) {
-    if (st.kho && k !== st.kho && st.gio.length) { st.gio = []; toast('Đổi kho nên phải chọn lại hàng.'); }
-    st.kho = k;
-    try { localStorage.setItem('vgbKhoXuat', st.kho); } catch (e) { }
-    veLai();
-  }
-
-  function noi() {
-    xktNoiSuKien(body, st.gio, { khoaTon: 1 });
-    body.querySelector('#sinn').oninput = function () { st.nguoiNhan = this.value; };
-    body.querySelector('#sigc').oninput = function () { st.ghiChu = this.value; };
-    var kho = xktKhoHtml('sikho', b.kho, st.kho);
-    if (!kho.chip) {
-      body.querySelector('#sikho').onclick = function () {
-        xktSheetTim('Chọn kho xuất', kho.items.map(function (k) { return { value: k.k, label: k.ten, phu: k.k, icon: '🏬' }; }), st.kho, function (it) { doiKho(it.value); });
-      };
-    }
-    body.querySelector('#sikhach').onclick = function () {
-      xktSheetTimKhach('Tìm khách hàng', st.khach, function (x) {
-        st.khach = x.name; st.tenKhach = x.customer_name || x.name; veLai();
-      });
-    };
-    body.querySelector('#sithem').onclick = function () {
-      if (!st.kho) { toast('Chọn kho xuất trước đã.'); xktBaoThieu(body, [['sikho', 1]]); return; }
-      var kho2 = st.kho;
-      XK.gio = st.gio.slice();
-      st.dangChon = true;
-      go(function () { return scrXkChonHang(kho2, null); });
-    };
-    body.querySelector('#siluu').onclick = luu;
-  }
-
-  function veLai() {
-    var vb = body.querySelector('.vxf'); if (vb) vb.outerHTML = ve();
-    noi();
-  }
-
-  body.onclick = function (e) {
-    var t = e.target.closest('[data-sikho]');
-    if (t) doiKho(t.getAttribute('data-sikho'));
-  };
-
-  async function luu() {
-    if (xktBaoThieu(body, [['sikhach', !st.khach], ['sikho', !st.kho], ['sigio', !st.gio.length]])) {
-      toast(!st.khach ? 'Chưa chọn khách hàng.' : (!st.kho ? 'Chưa chọn kho xuất.' : 'Chưa có món nào.'));
-      return;
-    }
-    var qua = st.gio.filter(function (d) { return d.ton != null && Number(d.sl) > Number(d.ton) + 1e-9; });
-    if (qua.length) { toast('Có ' + qua.length + ' món vượt tồn, sửa số lượng trước.'); return; }
-    if (st.gio.some(function (d) { return !(Number(d.sl) > 0); })) { toast('Có món số lượng 0, bỏ món đó hoặc gõ số.'); return; }
-    if (!await xacNhan('Giao ' + st.gio.length + ' món cho ' + st.tenKhach + '?\n\nPhiếu ghi sổ ngay, tồn kho trừ thật và ghi giá vốn.', 'Ghi sổ phiếu giao', 'Ghi sổ')) return;
-    this.disabled = true;
-    try {
-      var r = await api('vagabond.xuat_ban.luu', {
-        khach: st.khach, kho: st.kho, nguoi_nhan: st.nguoiNhan, ghi_chu: st.ghiChu,
-        dong: JSON.stringify(st.gio.map(function (d) { return { ma: d.ma, sl: d.sl }; }))
-      });
-      st.gio = []; st.ghiChu = '';
-      toast('Đã ghi sổ phiếu giao ' + r.name);
-      go(function () { return scrXkSiView(r.name); }, true);
-    } catch (e) {
-      this.disabled = false;
-      baoTin(errMsg(e) || 'Không ghi sổ được phiếu giao.');
-    }
-  }
-
-  noi();
-}
-
-async function scrXkSiView(name) {
-  xktCss();
-  frame('Phiếu giao hàng', '<div class="emp"><div class="e1">⏳</div></div>');
-  var d;
-  try { d = await api('vagabond.xuat_ban.chi_tiet', { name: name }); }
-  catch (e) { return frame('Phiếu giao hàng', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e) || 'Không mở được phiếu này. Lùi lại rồi thử lại.') + '</div></div>'); }
-  frame('Phiếu giao hàng',
-    '<div class="vxf">' +
-    xktDauPhieu(d, (d.ten_khach || d.khach) + (d.tong_tien ? ' · ' + vxSo(d.tong_tien) + ' đ' : '')) +
-    '<div class="vf">' +
-    '<div class="vfh"><span class="ic">🏬</span><b>Kho xuất</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.kho || '') + '</div>' +
-    (d.nguoi_nhan ? '<div class="vfh"><span class="ic">✍️</span><b>Người nhận</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.nguoi_nhan) + '</div>' : '') +
-    (d.hop_dong ? '<div class="vfh"><span class="ic">📑</span><b>Hợp đồng</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.hop_dong) + '</div>' : '') +
-    (d.ghi_chu ? '<div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div><div style="font-size:14px;padding:2px 0 8px">' + h(d.ghi_chu) + '</div>' : '') +
-    '</div>' +
-    '<div class="vxl">Hàng đã giao (' + d.dong.length + ' món)</div>' + xktDongXem(d.dong) +
-    (d.tong_tien ? '<div style="text-align:right;font-weight:800;margin-top:4px">Giá trị: ' + vxSo(d.tong_tien) + ' đ</div>' : '') +
-    xktVet(d) + '</div>');
-}
-
-/* ==================================================================
-   4. XAC NHAN NHAN HANG DIEU CHUYEN (anh Viet chot phuong an A 02/09/2026)
+   3. XAC NHAN NHAN HANG DIEU CHUYEN (anh Viet chot phuong an A 02/09/2026)
    ==================================================================
 
    MAN NAY KHONG DUNG TOI SO KHO. Day la cho de hieu nham nhat, nen noi ro
@@ -75465,7 +75251,7 @@ function sdMoLai(k) {
    quá tải), kể cả sau khi tải lại trang; bỏ khi máy chủ đã trả lời rõ, dù được hay bị từ chối. */
 var SD_GUI = {
   'vagabond.xuat_kho.luu_xuat_huy': '', 'vagabond.xuat_kho.luu_dieu_chuyen': '', 'vagabond.xuat_noi_bo.luu': '',
-  'vagabond.xuat_ban.luu': '', 'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
+  'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
 };
 var SD_GUI_NHO = {};
 function sdMaGui(m, a) {
@@ -75737,10 +75523,6 @@ sdKhai('tra_ncc', 'scrXkTraNew', {
   ten: 'Phiếu trả hàng NCC',
   lay: function () { return sdChon(XKT.tra, ['ncc', 'tenNcc', 'phieu', 'tenPhieu', 'lyDo', 'ghiChu', 'anh', 'dong']); },
   dat: function (v) { sdGan(XKT.tra, v); }, tieuDe: sdTieuDe('tenNcc', 'ncc'), luu: ['vagabond.tra_ncc.luu']
-});
-sdKhai('xuat_ban_si', 'scrXkSiNew', {
-  ten: 'Phiếu giao hàng', lay: function () { return sdChon(XKT.si, ['gio', 'kho', 'khach', 'tenKhach', 'nguoiNhan', 'ghiChu']); },
-  dat: function (v) { sdGan(XKT.si, v); }, tieuDe: sdTieuDe('tenKhach', 'khach'), luu: ['vagabond.xuat_ban.luu']
 });
 sdKhai('chot_kho_diem', 'scrXkPvNew', {
   ten: 'Chốt kho điểm bán', lay: function () { return { st: sdChon(XPV.st, ['kho', 'boPhan', 'ghiChu']), con: XPV.con }; },
@@ -76136,7 +75918,6 @@ scrBntTao = sdBoc('bien_nhan_tien', 'scrBntTao', scrBntTao);
 scrKPITuKhai = sdBoc('kpi_tu_khai', 'scrKPITuKhai', scrKPITuKhai);
 scrXkNbNew = sdBoc('xuat_noi_bo', 'scrXkNbNew', scrXkNbNew);
 scrXkTraNew = sdBoc('tra_ncc', 'scrXkTraNew', scrXkTraNew);
-scrXkSiNew = sdBoc('xuat_ban_si', 'scrXkSiNew', scrXkSiNew);
 scrXkPvNew = sdBoc('chot_kho_diem', 'scrXkPvNew', scrXkPvNew);
 scrRecvDoc = sdBoc('nhap_kho', 'scrRecvDoc', scrRecvDoc);
 scrNhpDon = sdBoc('nhan_hang', 'scrNhpDon', scrNhpDon);

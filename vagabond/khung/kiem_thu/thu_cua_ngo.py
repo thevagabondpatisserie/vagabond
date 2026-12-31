@@ -1130,7 +1130,6 @@ CUA_NGO = {
 		"chi_tiet", "dong_cua_phieu", "ds_phieu", "khoi_dong", "luu",
 		"phieu_cua_ncc",
 	],
-	"xuat_ban.py": ["chi_tiet", "ds_phieu", "khoi_dong", "luu", "tim_khach"],
 	# `xac_nhan` KHONG dung toi so kho, no chi ghi loi khai cua nguoi nhan.
 	# `da_doi_chieu` chi quan ly kho goi duoc.
 	"nhan_dieu_chuyen.py": [

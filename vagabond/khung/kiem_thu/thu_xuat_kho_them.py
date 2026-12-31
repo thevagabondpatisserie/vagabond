@@ -272,26 +272,19 @@ def _khong_dung_parent():
 # ========================================================= xuất bán sỉ
 
 
-@ca("xuat ban si: thieu gi bao du")
-def _thieu_si():
-	la("du het", xuat_ban.thieu_gi("KH-001", "Kho tổng", 2), [])
-	la("thieu khach", len(xuat_ban.thieu_gi("", "Kho tổng", 2)), 1)
-	la("thieu kho", len(xuat_ban.thieu_gi("KH-001", "", 2)), 1)
-	la("khong co dong", len(xuat_ban.thieu_gi("KH-001", "Kho tổng", 0)), 1)
-	la("thieu ca ba", len(xuat_ban.thieu_gi("", "", 0)), 3)
+@ca("v1290 bỏ màn Xuất bán sỉ: hết ô, hết cửa máy chủ; link cũ và phiếu giao mở Đơn sỉ web")
+def _bo_xuat_ban_si():
+	import inspect
 
+	from vagabond import danh_ba_o, duong_app, lien_ket_app
 
-@ca("xuat ban si: cau canh bao tru kho hai lan VAN CON")
-def _canh_bao():
-	# Bo cau nay di la nguoi lap khong con biet vi sao ton kho cua don si
-	# di khac ban le tai quay. Hoa don ban hien deu update_stock = 0.
-	c = xuat_ban.canh_bao_trung_kho()
-	dung("noi ro la tru kho that", "TRỪ KHO" in c)
-	dung("nhac ke toan dung bat Cap nhat kho", "Cập nhật kho" in c)
-	dung("noi ro hau qua", "hai lần" in c)
-	# Man hinh phai do cau nay tu may chu, khong go cung mot ban thu hai.
-	j = _js("45-xuat-kho-them.js")
-	dung("man hinh do tu may chu", "h(b.canh_bao || '')" in j)
+	dung("không còn ô trên trang chủ", "XKSI" not in {o["ma"] for o in danh_ba_o.DANH_BA})
+	la("link cũ mở Đơn sỉ web", duong_app.DUONG.get("xuat-ban-si"), "BSI")
+	la("link phiếu giao trong tin Zalo", lien_ket_app.duong_app("/app/delivery-note/DN-1"), "/don-si-web")
+	la("đường đó là màn thật", duong_app.DUONG.get("don-si-web"), "BSI")
+	la("máy chủ không còn cửa lập phiếu giao rời", [t for t, _h in inspect.getmembers(xuat_ban, inspect.isfunction)], ["dien_giai"])
+	for tep in ("02-trang-chu.js", "45-xuat-kho-them.js", "48-ban-soan-do.js"):
+		dung("%s không còn mã của màn" % tep, not any(x in _js(tep) for x in ("XKSI", "scrXkSi", "xuat_ban.", "XKT.si", "bootSi")))
 
 
 @ca("xuat ban si: dien giai phieu giao")
@@ -715,26 +708,23 @@ def _man_noi_ro():
 	dung("dien san theo so giao", "nhan: x.giao" in than)
 
 
-@ca("xuat kho them: ba man moi deu co trong bang duong dan")
+@ca("xuat kho them: hai man moi deu co trong bang duong dan")
 def _co_duong():
 	j = _js("02-trang-chu.js")
-	for khoa in ("XKNB", "XKTRA", "XKSI"):
+	for khoa in ("XKNB", "XKTRA"):
 		dung("%s co trong nhom Xuat kho" % khoa, "'%s'" % khoa in j)
 	dung("XKNB co dinh tuyen", "if (k === 'XKNB') return go(scrXkNbList);" in j)
 	dung("XKTRA co dinh tuyen", "if (k === 'XKTRA') return go(scrXkTraList);" in j)
-	dung("XKSI co dinh tuyen", "if (k === 'XKSI') return go(scrXkSiList);" in j)
 	dung("duong dan xuat dung noi bo", "'xuat-dung-noi-bo': 'XKNB'" in j)
 	dung("duong dan xuat tra ncc", "'xuat-tra-nha-cung-cap': 'XKTRA'" in j)
-	dung("duong dan xuat ban si", "'xuat-ban-si': 'XKSI'" in j)
 
 
-@ca("xuat kho them: ba man deu co ham dung o phan 45")
+@ca("xuat kho them: hai man deu co ham dung o phan 45")
 def _co_ham():
 	j = _js("45-xuat-kho-them.js")
 	for ten in (
 		"scrXkNbList", "scrXkNbNew", "scrXkNbView",
 		"scrXkTraList", "scrXkTraNew", "scrXkTraView",
-		"scrXkSiList", "scrXkSiNew", "scrXkSiView",
 		"scrNhanDcXacNhan",
 	):
 		dung("co %s" % ten, "function %s(" % ten in j)
@@ -754,9 +744,9 @@ def _khong_doi_chu_ky():
 	# v399: man chon hang cua 03 goi back() chu khong goi ham quay ve, nen
 	# man lap phieu phai tu keo XK.gio ve o dau ham. Loi v397 tren site that:
 	# chon mon xong ve man van "Chua co mon nao".
-	dung("hai man lap phieu deu keo gio ve o dau ham", j.count("xktKeoGioVe(st);") == 2)
-	dung("cam co dang chon truoc khi mo man chon hang", j.count("st.dangChon = true;") == 2)
-	dung("khong con tin vao ham quay ve cua man chon hang", "return scrXkNbNew(); });" not in j and "return scrXkSiNew(); });" not in j)
+	dung("man lap phieu keo gio ve o dau ham", j.count("xktKeoGioVe(st);") == 1)
+	dung("cam co dang chon truoc khi mo man chon hang", j.count("st.dangChon = true;") == 1)
+	dung("khong con tin vao ham quay ve cua man chon hang", "return scrXkNbNew(); });" not in j)
 	# Man chon hang: mon chua co anh thi o 🍰 giu hang, khong o chu cai
 	# (nguyen tac 4, AGENTS.md muc 2b).
 	dung("man chon hang khong ve o chu cai thay anh", "charAt(0).toUpperCase()" not in c[c.find("function scrXkChonHang"):c.find("function scrXkChonHang") + 12000])
@@ -782,7 +772,7 @@ def _khai_cua_ngo():
 	# cong tra ve 0, chi lo khi co nguoi bam vao man hinh.
 	from vagabond.khung.kiem_thu import thu_cua_ngo
 
-	for tep in ("bo_phan.py", "xuat_noi_bo.py", "tra_ncc.py", "xuat_ban.py",
+	for tep in ("bo_phan.py", "xuat_noi_bo.py", "tra_ncc.py",
 			"nhan_dieu_chuyen.py"):
 		dung("%s da khai" % tep, tep in thu_cua_ngo.CUA_NGO)
 
