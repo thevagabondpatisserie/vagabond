@@ -85,6 +85,9 @@ class HoaDonHangTang(SalesInvoice):
 		# v542: hoá đơn bán thường từ ngày cắt tự trừ kho điểm bán, giá vốn 632.
 		from vagabond.hach_toan_kho import ban_chuan_bi
 		ban_chuan_bi(self)
+		# v1266: tài khoản doanh thu 5111, 5112, 5113 theo món, từ ngày khai ở Cài đặt.
+		from vagabond.hach_toan_ban import dat_doanh_thu
+		dat_doanh_thu(self)
 		return ket_qua
 
 	def update_packing_list(self):
@@ -119,7 +122,8 @@ class HoaDonHangTang(SalesInvoice):
 
 	def get_gl_entries(self, inventory_account_map=None):
 		if not self.get("vgb_tang_so_cai"):
-			return super().get_gl_entries(inventory_account_map)
+			from vagabond.hach_toan_ban import doi_so_cai
+			return doi_so_cai(self, super().get_gl_entries(inventory_account_map))
 		# accounts/party.py validate_account_party_type: party chỉ được gắn
 		# vào Receivable/Payable/Equity. Hai dòng này KHÔNG mang Customer.
 		tien = flt(self.vgb_tang_tien_thue)
