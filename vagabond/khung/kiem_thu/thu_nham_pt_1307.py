@@ -153,6 +153,9 @@ def _trung():
 	la("mã sàn đã được giữ nguyên lúc lưu thì mở lại không hỏi nữa", cu(pt="Thẻ - Payoo", ma="GF-689", name="HD-1"), [])
 	la("sửa mã mới thì soi", goi(pt="Thẻ - Payoo", ma="249854", name="HD-1"), [("ma_da_dung", [])])
 	la("trừ chính bill đang mở", vet.loc[0]["name"], ["!=", "HD-1"])
+	ngay_cu, vet = _cua(bill=dict(luu, posting_date="2026-12-30"), khac=khac)
+	ngay_cu(pt="Thẻ - Payoo", ma="249854", name="HD-1", ngay="2026-12-31")
+	la("sửa bill ngày cũ thì dò theo ngày của bill đó, không phải hôm nay (Codex PR 1361)", [x["posting_date"] for x in vet.loc], ["2026-12-30"])
 	la("nguồn, mã bill lấy từ hoá đơn, không tin màn gửi lên", goi(pt="Thẻ - Payoo", ma=MA, name="HD-1", bill="KHAC", nguon="GrabFood"), [("ma_bill", [("Chuyển khoản", "")])])
 
 

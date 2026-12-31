@@ -771,7 +771,7 @@ def soi_nham(pt=None, ma=None, nguon=None, bill=None, name=None, an_ma=0, chi_ma
 	dong = frappe.parse_json(dong) if dong else []
 	if name:
 		si = frappe.get_doc("Sales Invoice", name)
-		nguon, bill = si.custom_nguon, si.custom_pancake_display_id
+		nguon, bill, ngay = si.custom_nguon, si.custom_pancake_display_id, si.posting_date
 		giu_nguyen = pt == (si.vgb_pt_thanh_toan or "").strip() and (not (ma or "").strip()
 			or luat_thanh_toan.chuan_ma(pt, ma) == luat_thanh_toan.gon_ma(si.vgb_ma_tham_chieu))
 		dong = dong or thanh_toan_nhieu.dong_cua(si.name)

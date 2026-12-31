@@ -3,7 +3,7 @@
 Bill, sao kê, tài khoản ngân hàng đều GIẢ, của riêng ca và lùi lại."""
 
 import frappe
-from frappe.utils import nowdate
+from frappe.utils import add_days, nowdate
 
 from vagabond import ban_hang as bh
 from vagabond.khung.kiem_that.nen import ca, dung, la
@@ -34,6 +34,11 @@ def _soi():
 	la("chọn nhầm chuyển khoản Shinhan", _loai(pt="Chuyển khoản - Shinhan", name=a), ["sai_ngan_hang"])
 	la("mã thẻ đã nằm ở bill khác", _loai(pt="Thẻ - Payoo", ma=the, nguon="Tại chỗ"), ["ma_da_dung"])
 	la("không tính chính bill đang mở", _loai(pt="Thẻ - Payoo", ma=the, name=b), [])
+	c = _bill()[0]
+	frappe.db.set_value(SI, c, "posting_date", add_days(nowdate(), -1), update_modified=False)
+	la("bill ngày khác dùng lại mã thì không phải trùng", _loai(pt="Thẻ - Payoo", ma=the, name=c), [])
+	frappe.db.set_value(SI, c, "posting_date", nowdate(), update_modified=False)
+	la("cùng ngày thì nhắc", _loai(pt="Thẻ - Payoo", ma=the, name=c), ["ma_da_dung"])
 	tien_b = frappe.db.get_value(SI, b, "grand_total")
 	cau = bh.soi_nham(pt="Thẻ - Payoo", ma=the, nguon="Tại chỗ", tien=tien_b, chi_ma=1)["nhac"][0]["cau"]
 	dung("cùng mã, cùng tiền thì nói nhiều khả năng đã lưu", "nhiều khả năng" in cau)
