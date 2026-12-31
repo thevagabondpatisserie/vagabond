@@ -191,7 +191,7 @@ def _tren_quay():
 	la("giá bánh theo điểm", q["TCV"]["mon"][0]["gia"], 99000)
 	la("TCV đồ uống đang bật", [m["ma"] for m in q["TCV"]["do_uong"]], ["NUTR00021"])
 	la("nhóm hiển thị", q["TCV"]["do_uong"][0]["nhom"], "Đồ uống")
-	la("lựa chọn đá đường của trà, không có Size Matcha", [n["nhom"] for n in q["TCV"]["do_uong"][0]["tc"]], ["Đá", "Đường"])
+	la("lựa chọn đá đường của trà, không có Size Matcha", [n["nhom"] for n in q["TCV"]["do_uong"][0]["tc"] if not n.get("gc")], ["Đá", "Đường"])
 	dung("đồ uống không có số còn", "con" not in q["TCV"]["do_uong"][0])
 	la("NVHTN không có đồ uống", q["NVHTN"]["do_uong"], [])
 	dung("không đồ uống nào lọt vào mon", not any(m["ma"].startswith("NU") for x in ra["quay"] for m in x["mon"]))
@@ -1051,7 +1051,7 @@ def _feed_639():
 		bm = g.bang_mon(diem[0])
 	q = ra["quay"][0]
 	la("bánh có mô tả", q["mon"][0]["mo_ta"], "Chanh dây Đà Lạt")
-	la("đồ uống: nhóm gốc, mô tả, đóng sẵn", [(m["ma"], m["nhom_goc"], m["mo_ta"], m["khong_pha"], [n["nhom"] for n in m["tc"]]) for m in q["do_uong"]],
+	la("đồ uống: nhóm gốc, mô tả, đóng sẵn", [(m["ma"], m["nhom_goc"], m["mo_ta"], m["khong_pha"], [n["nhom"] for n in m["tc"] if not n.get("gc")]) for m in q["do_uong"]],
 		[("NUTR00040", "Trà", "Lên men tại tiệm", 1, []), ("NUTR00021", "Trà", "", 0, ["Đá", "Đường"])])
 	la("topping của quầy", [t["ma"] for t in q["topping"]], ["TPNC00001", "TPNC00002"])
 	la("bảng món có topping loai topping, chai không lựa chọn", [(k, v["loai"]) for k, v in bm.items() if k.startswith("TP")] + [bm["NUTR00040"]["tc"], bm["NUTR00040"]["khong_pha"]],

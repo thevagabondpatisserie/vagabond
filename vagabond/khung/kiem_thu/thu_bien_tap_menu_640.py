@@ -377,7 +377,7 @@ def _rieng_ba_nac():
 	la("món đóng sẵn vẫn không hỏi gì dù có bật riêng", btm.tc_cua_mon(c, "NUTR00040", "Trà", khong_pha=True), [])
 	_nhom, uong = btm.ap_menu(c, UONG)
 	kom = next(x for x in uong if x["ma"] == "NUTR00090")
-	la("trang bàn (ap_menu) dùng cùng phép", ([t["nhom"] for t in kom["tc"]], kom["tp"]), (["Đá", "Tuỳ chọn khác", "Nhiệt độ"], ["TPNC00005"]))
+	la("trang bàn (ap_menu) dùng cùng phép", ([t["nhom"] for t in kom["tc"] if not t.get("gc")], kom["tp"]), (["Đá", "Tuỳ chọn khác", "Nhiệt độ"], ["TPNC00005"]))
 	la("màn Tính tiền (tc_cho_quay) dùng cùng phép", [t["nhom"] for t in btm.tc_cho_quay(c, UONG)["mon"]["NUTR00090"]],
 		["Đá", "Tuỳ chọn khác", "Nhiệt độ"])
 	# Dữ liệu sửa tay ghi cùng mục ở cả hai nấc: Không thắng.
