@@ -86,7 +86,7 @@ def _khong_gui():
 	khong("số sai", {"dien_thoai": "123"})
 
 
-@ca("v1276 đơn web hẹn tự lấy rồi đổi sang giao tận nơi: đi BE hay nhân viên tiệm đều nhận link; đổi lại tự lấy giữa lúc quét thì không gửi")
+@ca("v1283 đơn web hẹn tự lấy rồi đổi sang giao tận nơi: đi BE hay nhân viên tiệm đều nhận link; đổi lại tự lấy giữa lúc quét thì không gửi")
 def _doi_sang_giao():
 	la("BE", _chay(_kho_web({"tu_lay": 1}, {"kenh": "BE", "shipper": None}), lan=2)[0], 1)
 	la("nhân viên tiệm", _chay(_kho_web({"tu_lay": 1}), lan=2)[0], 1)

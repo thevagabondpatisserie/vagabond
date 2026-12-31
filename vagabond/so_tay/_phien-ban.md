@@ -11,11 +11,19 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1276
+## v1283
 - Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 - Tin tự động: Zalo không gửi được thì gửi WhatsApp
 Mới: Khách không dùng Zalo nhận tin mời thêm ngày sinh, nhắc sinh nhật, đặt sớm hộp Tết qua WhatsApp. | Tin tự động: Zalo không gửi được thì gửi WhatsApp
 Mới: Đơn web hẹn tự lấy rồi đổi sang giao tận nơi, khách cũng tự nhận link theo dõi giao hàng. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+
+## v1273
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+- Phiếu phạt: nhân viên xem và gửi ý kiến
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 
 ## v1269
 - Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
