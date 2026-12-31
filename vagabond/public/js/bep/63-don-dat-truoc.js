@@ -645,7 +645,7 @@ function sddMonThe(r) {
   var cua = function (i) { return ds.filter(function (b) { return b.o === i; }); }, thay = hien.map(function (x) { return x.i; });
   /* Đơn 20 chiếc, 20 lời chúc: thẻ chỉ hiện hai phần đầu của mỗi bánh, còn lại đếm số, để nút việc không bị đẩy đi xa. */
   var gon = function (ds, ten) {
-    return ds.slice(0, 2).map(function (b) { return vdGcBanh(b, 2, ten); }).join('') + (ds.length > 2 ? '<div data-sddgcthem style="font-size:13.5px;color:#475467;margin-top:5px">và ghi chú của ' + (ds.length - 2) + ' chiếc nữa, bấm để xem đủ</div>' : '');
+    return ds.slice(0, 2).map(function (b) { return vdGcBanh(b, 2, ten); }).join('') + (ds.length > 2 ? '<div data-sddgcthem style="font-size:13.5px;color:#475467;margin-top:5px">và ghi chú của ' + ds.slice(2).reduce(function (n, b) { return n + (b.sl || 1); }, 0) + ' chiếc nữa, bấm để xem đủ</div>' : '');
   };
   return vdGcDau(gc) + (mon.length ? '' : '<div style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:6px">' + anhMon(r.anh) + '<span style="font-size:14px;color:#1d2939">Chưa có món</span></div>') +
     hien.map(function (x, k) {

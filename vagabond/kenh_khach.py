@@ -174,16 +174,21 @@ def gui_uu_dai(c, so84, ten, noi_dung, han, dong_y):
 	return w.gui_mau(c, so84, h["mau_uu_dai"], None, h["ngon_ngu"], components=w.comp_uu_dai(ten, noi_dung, han))
 
 
+def wa_khai(c):
+	"""WhatsApp đã khai số gửi và token chưa."""
+	from vagabond.lib import key
+
+	return bool(_wa().cau_hinh(c)["phone_id"] and key(c, "wa_token"))
+
+
 def gui_du_phong(c, so84, loai, gt):
 	"""v772: Zalo đã hỏng riêng khách này với tin tự động `loai` thì gửi mẫu
 	WhatsApp tương ứng. Trả (được, lỗi). Không tự đổi kênh cho mã xác thực
 	(khách chọn) hay ưu đãi (gui_uu_dai, cần đồng ý)."""
-	from vagabond.lib import key
-
+	if not wa_khai(c):
+		return False, "WhatsApp chưa khai"
 	w = _wa()
 	h = w.cau_hinh(c)
-	if not (h["phone_id"] and key(c, "wa_token")):
-		return False, "WhatsApp chưa khai"
 	ten_mau, comp = tham_so_wa(loai, gt)
 	if not ten_mau:
 		return False, comp

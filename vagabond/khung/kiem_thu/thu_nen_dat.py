@@ -60,6 +60,31 @@ def _can():
 	la("phần cần sau ngày hàng về", (nd.can_banh(deu, MUA, 500, NAY, "2026-12-29")["so"], nd.can_banh(deu, MUA, 500, NAY, "2027-01-02")["so"]), (30.0, 0.0))
 
 
+@ca("nên đặt CỔNG CHẶN: bánh mùa vừa hết bán tiếp sang mùa sau thì không lấy nhịp dịp cao điểm nhân tới hết mùa; hết mùa thì không nên đặt thêm")
+def _ca_keo_sang():
+	import frappe
+
+	D, NAY2 = frappe._dict, dt.date(2026, 12, 31)
+	TET = ("2026-12-25", "2027-02-01")
+	lich = {NAY2 - dt.timedelta(days=i): {"chot": 40, "cho": 0} for i in range(1, 8)} | {NAY2: {"chot": 2, "cho": 0}, dt.date(2027, 1, 5): {"chot": 0, "cho": 3}}
+	la("chưa nhập dự bán, hay nhập 0: chỉ đơn đã đặt", [nd.can_banh(lich, TET, x, NAY2, None, True) for x in (None, 0)], [{"so": 5, "dat": 5, "cach": "keo_sang"}] * 2)
+	la("sau ngày hàng về chỉ còn đơn sau ngày đó", nd.can_banh(lich, TET, None, NAY2, "2027-01-03", True)["so"], 3)
+	la("nhập dự bán thì theo dự bán; bánh của chính mùa này vẫn theo nhịp", [nd.can_banh(lich, TET, *x)["cach"] for x in ((400, NAY2, None, True), (None, NAY2))], ["du_ban", "nhip"])
+
+	noel = D(name="N", ten_mua="Giáng sinh 2026", den_ngay="2026-12-24")
+	mua, dong = {"T": D(name="T", ten_mua="Tết 2027", tu_ngay=TET[0], den_ngay=TET[1])}, [D(parent="T", ma_hang="B")]
+	r = D(name="CUP", item_name="Cup giả", stock_uom="Cái", lead_time_days=0)
+	d = nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "cong_thuc"}, {GOC: _kho(1, (dt.datetime(2026, 12, 30, 22), 1))}, {"B": lich}, {"B": {}}, dong, mua, {}, {}, [], NAY2, GOC, {"B": noel})
+	la("cần đúng số khách đặt", (d["can"], d["nen"], d["keo_sang"]), (5.0, 4.0, "Giáng sinh 2026"))
+	r["lead_time_days"] = 3
+	la("hàng 3 ngày mới về thì chỉ đặt cho đơn sau ngày đó", nd._mot_ma(r, {"banh": {"B": 1.0}, "nguon": "khai"}, {GOC: _kho(1, (dt.datetime(2026, 12, 30, 22), 1))}, {"B": lich}, {"B": {}}, dong, mua, {}, {}, [], NAY2, GOC, {"B": noel})["nen"], 3.0)
+	dung("nói rõ vì sao", "Bánh Giáng sinh 2026 bán tiếp chưa có dự bán nên chỉ tính đơn khách đã đặt." in d["giai"] and "nhịp" not in d["giai"])
+
+	het = lambda banh, ten, nam=2026: (nd.mua_da_het(banh, ten, {"B": noel}, {("noel", 2026): noel}, nam) or {}).get("name")  # noqa: E731
+	la("bánh của mùa vừa hết, đọc tên bánh, sang năm mới vẫn nhận", [het(["B"], ""), het([], "Hộp panettone nhỏ"), het([], "Túi Buche 2026"), het([], "Hộp Noel", 2027)], ["N"] * 4)
+	la("còn bánh khác, tên mùa khác, dùng quanh năm", [het(["B", "C"], "Hộp panettone"), het([], "Hộp con Tết 2027"), het([], "Dây ruy băng"), het([], "Hộp panettone 2025")], [None] * 4)
+
+
 def _kho(ton, dem=None, dong=()):
 	return {"ton": ton, "dem": {"luc": dem[0], "so": dem[1]} if dem else None, "dong": list(dong)}
 

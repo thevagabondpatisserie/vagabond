@@ -1,0 +1,95 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Phieu Mon",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "creation": "2026-12-31 08:00:00.000000",
+ "modified": "2026-12-31 09:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "field_order": [
+  "hoa_don",
+  "luc",
+  "cach",
+  "trang_thai",
+  "nguoi",
+  "luot",
+  "mon"
+ ],
+ "fields": [
+  {
+   "fieldname": "hoa_don",
+   "fieldtype": "Link",
+   "label": "Hoá đơn",
+   "read_only": 1,
+   "options": "Sales Invoice",
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc in",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cach",
+   "fieldtype": "Select",
+   "label": "Cách ghi",
+   "read_only": 1,
+   "options": "In phiếu\nNhận đơn QR\nSửa món trên bill",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Đã in\nKhông ra giấy",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Người in",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luot",
+   "fieldtype": "Data",
+   "label": "Đơn gọi món QR",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "mon",
+   "fieldtype": "Long Text",
+   "label": "Dòng món",
+   "read_only": 1,
+   "ignore_xss_filter": 1,
+   "description": "Lần in: dòng trên bill và số lượng. Sửa món: dòng cũ, dòng mới, số lượng mới."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "luc",
+ "sort_order": "DESC",
+ "title_field": "hoa_don",
+ "description": "Món nước đã ra phiếu làm món của từng bill (v1272), để mỗi lần in chỉ in món chưa in."
+}
