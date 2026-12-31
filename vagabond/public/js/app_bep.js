@@ -73414,6 +73414,91 @@ function hdmChau(giua) {
     hdmDa([[-68, -38, n], [68, -38, n], [68, 38, n], [-68, 38, n]], '#C9F3FA') + giua + hdmDa([[-74, 38, 8], [74, 38, 8], [74, 44, 8], [-74, 44, 8]], '#fff') + hdmDa([[68, -44, 8], [74, -44, 8], [74, 44, 8], [68, 44, 8]], '#fff') + hdmMatY(-74, 74, 44, -46, 8, '#fff') + hdmMatX(74, -44, 44, -46, 8, '#E3EAEB');
 }
 function hdmGiot(ds) { return ds.map(function (d) { return '<path d="M' + d[0] + ' ' + d[1] + 'c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.3"/>'; }).join(''); }
+/* Bếp (v1318): lò đối lưu, lò sàn, máy trộn bột, máy cán bột. Cùng phép chiếu với tủ. */
+var HDM_BONG = 'rgba(31,42,48,.10)', HDM_BANH = ['#FFE2B8', '#F6C98A', '#E0A95C'];
+function hdmDich(x, y, b) { return '<g transform="translate(' + x + ' ' + y + ')">' + b + '</g>'; }
+function hdmKhanO(p, x, y, z) { return hdmDich(p, 0, hdmKhan(x, y, z)); }
+/* Biển cấm: 'nuoc' giọt nước, 'tay' bàn tay. */
+function hdmCam(x, y, chu) {
+  return hdmDich(x, y, '<circle r="25" fill="#fff" stroke="#C2361F" stroke-width="4"/>' + (chu === 'tay' ? '<path d="M-9 13V-2c0-4 5-4 5 0v-9c0-4 5-4 5 0v8-10c0-4 5-4 5 0v11-6c0-4 5-4 5 0v13c0 6-4 9-9 9h-3c-5 0-6-3-8-5z" fill="#E3EAEB" stroke="' + HDM_NET + '" stroke-width="1.5" stroke-linejoin="round"/>'
+    : '<path d="M0-15c8 10 11 15 11 20a11 11 0 0 1-22 0c0-5 3-10 11-20z" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.6"/>') + '<path d="M-17-17L17 17" stroke="#C2361F" stroke-width="4"/>');
+}
+/* Lò đối lưu: thân trên chân, cột nút bên phải, một cửa kính. o = { mo, khay, long, kinh, gio, quat, man, so, dx }. */
+function hdmLo(o) {
+  var i, b = hdmDa([[-44, -30, -58], [60, -30, -58], [60, 34, -58], [-44, 34, -58]], HDM_BONG, 'none') + hdmHop(-44, -32, -58, 88, 54, 8, ['#DDE6E7', '#C9D5D7', '#B9C6C8']) + hdmHop(-50, -36, -50, 100, 60, 100);
+  b += hdmMatY(27, 45, 24, 26, 42, o.man ? HD_NHAN : '#D9EFE6', HDM_NET, 1.2) + (o.so === '' ? '' : hdmChuTruoc(36, 24, 29, '°C', 13));
+  [10, -8].forEach(function (z) { var p = hdmP(36, 24, z); b += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="6" ry="7" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.4"/>' + hdmNet([[36, 24, z], [36, 24, z + 6]], 1.6); });
+  if (!o.mo) return hdmDich(o.dx || 0, 0, b + hdmMatY(-46, 22, 24, -46, 46, '#fff') + hdmMatY(-37, 11, 24, -34, 34, o.kinh ? HD_NHAN : o.man ? '#FFE2B8' : '#DDE6E7', HDM_NET, 1.3) + (o.kinh ? '' : hdmNet([[-28, 24, 8], [-14, 24, 24]], 2, '#fff')) + hdmNet([[17, 24, -18], [17, 24, 18]], 4));
+  b += '<clipPath id="hdmLo"><polygon points="' + [[-46, -46], [22, -46], [22, 46], [-46, 46]].map(function (d) { return hdmP(d[0], 24, d[1]).join(','); }).join(' ') + '"/></clipPath>' + hdmMatY(-46, 22, 24, -46, 46, '#DDE6E7') + '<g clip-path="url(#hdmLo)">' +
+    hdmMatY(-46, 22, -30, -46, 46, o.long ? '#7FE6F6' : '#DDE6E7', HDM_NET, 1) + hdmMatX(-46, -30, 24, -46, 46, o.long ? HD_NHAN : '#EEF3F3') + hdmDa([[-46, -30, -46], [22, -30, -46], [22, 24, -46], [-46, 24, -46]], o.long ? '#A9ECF7' : '#F8FAFA');
+  if (o.quat) {
+    var q = hdmP(-40, 6, 6), r = 19;
+    b += '<g transform="translate(' + q[0] + ' ' + (q[1] - 4) + ')"><ellipse rx="' + (r + 5) + '" ry="' + (r + 9) + '" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.6"/>';
+    for (i = 0; i < 6; i++) b += '<ellipse cx="0" cy="-15" rx="6" ry="11" transform="rotate(' + i * 60 + ')" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.3"/>';
+    b += '<circle r="5" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.5"/></g>';
+  }
+  if (o.khay) [-32, -8, 16].forEach(function (z) { b += hdmHop(-43, -28, z, 62, 50, 3, ['#EEF3F3', '#fff', '#DDE6E7']); [-36, -14].forEach(function (x) { b += hdmHop(x, -4, z + 3, 15, 18, 9, HDM_BANH); }); });
+  b += '</g>' + hdmMatY(-46, 22, 24, -46, 46, 'none', o.gio ? HD_NHAN : HDM_NET, o.gio ? 5 : 1.6) + hdmMatX(-46, 24, 92, -46, 46, '#fff') + hdmMatX(-46, 33, 83, -34, 34, o.kinh ? HD_NHAN : '#DDE6E7', HDM_NET, 1.4) + hdmNet([[-46, 88, -14], [-46, 88, 14]], 4);
+  return hdmDich(o.dx || 0, 0, b);
+}
+/* Lò sàn hai tầng: mỗi tầng một cửa lật xuống. o = { mo (mở tầng trên), da (tô sàn đá), kinh, man, khay, dx }. */
+function hdmLoSan(o) {
+  var b = hdmDa([[-60, -34, -58], [78, -34, -58], [78, 40, -58], [-60, 40, -58]], HDM_BONG, 'none') + hdmHop(-64, -40, -56, 128, 70, 100);
+  [-52, -4].forEach(function (z, tren) {
+    var Z = z + 42, mo = o.mo && tren;
+    b += hdmMatY(38, 60, 30, z + 22, z + 38, o.man ? HD_NHAN : '#D9EFE6', HDM_NET, 1.2) + hdmChuTruoc(49, 30, z + 25, '°C', 13);
+    [43, 54].forEach(function (x) { var p = hdmP(x, 30, z + 10); b += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="4" ry="5" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.3"/>'; });
+    if (!mo) { b += hdmMatY(-60, 32, 30, z + 4, Z - 2, '#fff') + hdmMatY(-48, 20, 30, z + 11, Z - 13, o.kinh ? HD_NHAN : o.man ? '#FFE2B8' : '#DDE6E7', HDM_NET, 1.3) + hdmNet([[-40, 30, Z - 7], [12, 30, Z - 7]], 3.6); return; }
+    b += '<clipPath id="hdmLs"><polygon points="' + [[-60, z + 4], [32, z + 4], [32, Z - 2], [-60, Z - 2]].map(function (d) { return hdmP(d[0], 30, d[1]).join(','); }).join(' ') + '"/></clipPath>' + hdmMatY(-60, 32, 30, z + 4, Z - 2, '#C9D5D7') + '<g clip-path="url(#hdmLs)">' +
+      hdmMatX(-60, -40, 30, z + 4, Z, '#DDE6E7') + hdmDa([[-60, -40, z + 6], [32, -40, z + 6], [32, 30, z + 6], [-60, 30, z + 6]], o.da ? HD_NHAN : '#EFE3D2') + (o.khay ? hdmHop(-46, -22, z + 7, 62, 44, 3, ['#EEF3F3', '#fff', '#DDE6E7']) + [-40, -20, 0].map(function (x) { return hdmHop(x, 0, z + 10, 13, 16, 8, HDM_BANH); }).join('') : '') + '</g>' +
+      hdmMatY(-60, 32, 30, z + 4, Z - 2, 'none') + hdmDa([[-60, 30, z + 4], [32, 30, z + 4], [32, 58, z - 4], [-60, 58, z - 4]], '#fff') + hdmDa([[-48, 36, z + 2.3], [20, 36, z + 2.3], [20, 51, z - 2], [-48, 51, z - 2]], '#DDE6E7', HDM_NET, 1.2);
+  });
+  return hdmDich(o.dx || 0, 0, b);
+}
+/* Chổi cán dài thò vào tầng trên của lò sàn. */
+function hdmChoi(khan) {
+  var a = hdmP(-14, 14, 6), c = hdmP(-14, 128, 26);
+  return '<path d="M' + a.join(' ') + 'L' + c.join(' ') + '" stroke="' + HDM_NET + '" stroke-width="7" stroke-linecap="round"/><path d="M' + a.join(' ') + 'L' + c.join(' ') + '" stroke="#F6C98A" stroke-width="4" stroke-linecap="round"/>' +
+    (khan ? hdmDich(a[0], a[1], '<path d="M-26-6c12-10 30-8 46 8 8 8 2 16-8 14-16-2-30-8-38-12-6-4-4-8 0-10z" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.6"/>') : hdmHop(-34, 8, 2, 40, 7, 8, [HD_NHAN, HD_NHAN, '#23A9C2']));
+}
+/* Hình trụ đứng, tâm (0, y), bán kính r, từ z tới Z; nap: vẽ miệng. */
+function hdmTru(y, r, z, Z, to, trong) {
+  var p = hdmP(0, y, Z), q = hdmP(0, y, z), a = (r * 1.225).toFixed(1), c = (r * 0.707).toFixed(1);
+  return '<path d="M' + (p[0] - a) + ' ' + p[1] + 'V' + q[1] + 'A' + a + ' ' + c + ' 0 0 0 ' + (p[0] + +a) + ' ' + q[1] + 'V' + p[1] + 'z" fill="' + to + '" stroke="' + HDM_NET + '" stroke-width="1.6"/><ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + a + '" ry="' + c + '" fill="' + trong + '" stroke="' + HDM_NET + '" stroke-width="1.6"/>';
+}
+function hdmMoc(x, y, to) { var d = 'M0-46V-26C22-24 24-10 2-8C-20-6-20 8 2 10C20 12 18 24 0 26'; return hdmDich(x, y, '<path d="' + d + '" fill="none" stroke="' + HDM_NET + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + (to || '#fff') + '" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>'); }
+/* Máy trộn bột: cột sau, đầu máy vươn ra trên cối, móc xoắn, chụp che. o = { chup (tô), bot, coi (tô lòng cối), than (tô thân), man, dx }. */
+function hdmMayTron(o) {
+  var t = o.than ? [HD_NHAN, '#8FEAF8', '#23A9C2'] : null, m = hdmP(0, 22, 14), v = hdmP(0, 22, 4), i, g, c = '',
+    b = hdmDa([[-34, -50, -52], [54, -50, -52], [54, 70, -52], [-34, 70, -52]], HDM_BONG, 'none') + hdmHop(-40, -56, -52, 80, 118, 10, t || ['#EEF3F3', '#DDE6E7', '#C9D5D7']) + hdmHop(-30, -56, -42, 60, 32, 92, t);
+  b += hdmTru(22, 37, -38, 2, '#F4F7F7', o.coi ? HD_NHAN : '#DDE6E7');
+  if (o.bot) b += '<ellipse cx="' + v[0] + '" cy="' + (v[1] + 7) + '" rx="37" ry="17" fill="#FFE2B8" stroke="' + HDM_NET + '" stroke-width="1.3"/>';
+  b += '<g transform="translate(' + m[0] + ' ' + (m[1] - 4) + ') scale(.72)">' + hdmMoc(0, 6) + '</g>';
+  if (o.chup) {
+    for (i = 0; i < 10; i++) { g = Math.PI * i / 9; c += 'M' + (v[0] - 45 * Math.cos(g)).toFixed(1) + ' ' + (v[1] + 26 * Math.sin(g)).toFixed(1) + 'L' + (v[0] - 32 * Math.cos(g)).toFixed(1) + ' ' + (v[1] - 24 + 17 * Math.sin(g)).toFixed(1); }
+    b += '<path d="' + c + '" stroke="' + HDM_NET + '" stroke-width="5" stroke-linecap="round"/><path d="' + c + '" stroke="' + HD_NHAN + '" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="' + v[0] + '" cy="' + v[1] + '" rx="45" ry="26" fill="none" stroke="' + HDM_NET + '" stroke-width="2.4"/>';
+  }
+  b += hdmHop(-24, -56, 42, 48, 98, 18, t) + hdmMatX(24, -34, -4, 45, 57, o.man ? HD_NHAN : '#D9EFE6', HDM_NET, 1.2);
+  return hdmDich(o.dx || 0, 0, b);
+}
+/* Máy cán bột: đế, đầu cán ở giữa, hai bàn băng tải. o = { gap (gập bàn), bot, ap (bột áo), truc (tô trục), bang (tô băng), num (tô núm khe), than, dx }. */
+function hdmMayCan(o) {
+  var i, t = o.than ? [HD_NHAN, '#8FEAF8', '#23A9C2'] : null, bg = o.bang ? [HD_NHAN, '#fff', '#E3EAEB'] : ['#EEF3F3', '#fff', '#DDE6E7'], b = hdmDa([[-18, -28, -52], [36, -28, -52], [36, 34, -52], [-18, 34, -52]], HDM_BONG, 'none');
+  b += o.gap ? hdmHop(-32, -24, 2, 7, 48, 74, bg) : hdmHop(-98, -24, -2, 82, 48, 6, bg);
+  if (o.ap && !o.gap) b += hdmDich(0, 0, [[-84, -8], [-70, 10], [-58, -12], [-46, 6], [-34, -8], [-76, 0], [-50, 14]].map(function (d) { var p = hdmP(d[0], d[1], 5); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.2" fill="#E0A95C"/>'; }).join(''));
+  b += hdmHop(-18, -30, -52, 36, 62, 50, t) + hdmHop(-18, -30, -2, 36, 62, 46, t) + hdmMatX(18, -24, 26, 2, 30, '#DDE6E7', HDM_NET, 1.4);
+  [18, 5].forEach(function (z) { b += hdmMatX(18, -24, 26, z, z + 8, o.truc ? HD_NHAN : '#fff', HDM_NET, 1.3); });
+  var p = hdmP(0, 32, 24); b += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="11" ry="13" fill="' + (o.num ? HD_NHAN : '#fff') + '" stroke="' + HDM_NET + '" stroke-width="1.6"/>' + hdmNet([[0, 32, 24], [5, 32, 34]], 2.6);
+  b += hdmMatY(-9, 9, 32, -24, -12, '#D9EFE6', HDM_NET, 1.2);
+  if (o.gap) b += hdmHop(24, -24, 2, 7, 48, 74, bg);
+  else {
+    b += hdmHop(18, -24, -2, 82, 48, 6, bg);
+    if (o.bot) b += hdmHop(18, -15, 4, 62, 30, 5, HDM_BANH);
+    if (o.bang) for (i = 0; i < 5; i++) b += hdmNet([[28 + i * 15, -24, 4], [28 + i * 15, 24, 4]], 0.8);
+  }
+  return hdmDich(o.dx || 0, o.dy || 0, b);
+}
+function hdmCo(x, y) { return hdmDich(x, y, '<path d="M6 6L58-34" stroke="' + HDM_NET + '" stroke-width="11" stroke-linecap="round"/><path d="M6 6L58-34" stroke="#F6C98A" stroke-width="7.6" stroke-linecap="round"/><path d="M-14-10L18 20" stroke="' + HDM_NET + '" stroke-width="13" stroke-linecap="round"/><path d="M-14-10L18 20" stroke="' + HD_NHAN + '" stroke-width="9.6" stroke-linecap="round"/><path d="M-20-4l-6 8M-12 3l-6 8M-4 11l-6 8M4 19l-6 8" stroke="' + HDM_NET + '" stroke-width="2.4" stroke-linecap="round"/>'); }
 var HDM_HINH = {
   tu_xem: function () { return hdmTu({ man: 1, dx: -30 }) + hdmPhim(262, 60, '°C', [[142, 88], [176, 60], [236, 60]]); },
   tu_xep: function () { return hdmTu({ mo: 1, hang: 1, dx: 20 }); },
@@ -73432,6 +73517,38 @@ var HDM_HINH = {
   khay_xa: function () { return hdmDa([[-60, -40, -30], [80, -40, -30], [80, 50, -30], [-60, 50, -30]], 'rgba(31,42,48,.10)', 'none') + hdmDa([[-66, -44, -30], [66, -44, -30], [66, 44, -30], [-66, 44, -30]], '#C9F3FA') + hdmMatY(-66, 66, -44, -30, -8, '#EEF3F3') + hdmMatX(-66, -44, 44, -30, -8, '#fff') + hdmKhan(0, 0, -18) + hdmMatY(-66, 66, 44, -30, -8, 'rgba(255,255,255,.86)') + hdmMatX(66, -44, 44, -30, -8, 'rgba(227,234,235,.9)') + hdmMui('M112 78C140 60 178 60 206 80'); },
   tu_ngoai: function () { return hdmTu({ dx: -10 }) + hdmKhan(0, 25, -8).replace('translate(', 'translate(-10 0) translate(') + hdmMui('M92 176C104 190 122 200 142 204'); },
   da_bam: function () { return hdmTu({ mo: 1, da: 1, so: '', dx: 0 }) + hdmGiot([[150, 118], [172, 138], [194, 146]]) + '<g transform="translate(264 66)"><circle r="26" fill="#fff" stroke="#C2361F" stroke-width="4"/><path d="M-10 12L6-12l5 4L-5 16z" fill="#E3EAEB" stroke="' + HDM_NET + '" stroke-width="1.6"/><path d="M-18-18L18 18" stroke="#C2361F" stroke-width="4"/></g>'; },
+  lo_nguoi: function () { return hdmLo({ mo: 1, so: '', dx: 0 }) + hdmPhich(252, 184) + hdmNhan(236, 24, 'Dưới 40°C'); },
+  lo_dang: function () { return hdmLo({ man: 1, dx: -28 }) + hdmPhim(262, 66, '°C', [[164, 94], [196, 66], [236, 66]]); },
+  lo_khay: function () { return hdmLo({ mo: 1, khay: 1, dx: 18 }); },
+  lo_mo: function () { return hdmLo({ mo: 1, khay: 1, dx: 26 }) + hdmMui('M58 92C48 80 62 70 52 56') + hdmMui('M78 78C68 66 82 56 72 42'); },
+  lo_long: function () { return hdmLo({ mo: 1, long: 1, dx: 18 }) + hdmKhanO(18, -14, 10, -30); },
+  lo_kinh: function () { return hdmLo({ mo: 1, kinh: 1, dx: 26 }) + hdmKhanO(26, -46, 58, 0).replace(HD_NHAN, '#fff'); },
+  lo_gioang: function () { return hdmLo({ mo: 1, gio: 1, dx: 18 }) + hdmKhanO(18, 22, 24, 6); },
+  lo_quat: function () { return hdmLo({ mo: 1, quat: 1, so: '', dx: 10 }) + hdmCam(270, 48, 'nuoc'); },
+  ls_nguoi: function () { return hdmLoSan({ mo: 1, dx: -4 }) + hdmPhich(258, 192) + hdmNhan(236, 24, 'Dưới 40°C'); },
+  ls_dang: function () { return hdmLoSan({ man: 1, dx: -6 }); },
+  ls_mo: function () { return hdmLoSan({ mo: 1, khay: 1, man: 1, dx: 14 }) + hdmMui('M52 132L84 114'); },
+  ls_quet: function () { return hdmDich(20, 0, hdmLoSan({ mo: 1, da: 1 }) + hdmChoi().split('#4FDBF2').join('#fff')); },
+  ls_lau: function () { return hdmDich(20, 0, hdmLoSan({ mo: 1 }) + hdmChoi(1)) + hdmCam(274, 34, 'nuoc'); },
+  ls_kinh: function () { return hdmLoSan({ kinh: 1, dx: 4 }) + hdmKhanO(4, -14, 30, 18).replace(HD_NHAN, '#fff'); },
+  tr_rut: function () { return hdmMayTron({ dx: -16 }) + hdmPhich(244, 184); },
+  tr_do: function () { return hdmMayTron({ coi: 1, dx: 22 }) + '<g transform="translate(66 64) rotate(28)"><path d="M-24-26h48l-6 52h-36z" fill="#C9F3FA" stroke="' + HDM_NET + '" stroke-width="1.8" stroke-linejoin="round"/><ellipse cy="-26" rx="24" ry="8" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.8"/></g>' + hdmMui('M90 62C108 62 116 72 122 92') + hdmNhan(72, 128, 'Nước trước'); },
+  tr_chup: function () { return hdmMayTron({ chup: 1, bot: 1, dx: 0 }) + hdmMui('M62 62V108'); },
+  tr_vet: function () { return hdmMayTron({ bot: 1, dx: 22 }) + '<g transform="translate(134 122) rotate(-38)"><path d="M-8-4H-66" stroke="' + HDM_NET + '" stroke-width="8" stroke-linecap="round"/><path d="M-8-4H-66" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M-10-16h22c8 0 8 24 0 24h-22z" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.6"/></g>'; },
+  tr_lau: function () { return hdmMayTron({ dx: 0 }) + hdmKhanO(-6, 0, 30, 4) + hdmMui('M78 150C92 172 140 182 176 162'); },
+  tr_moc: function () { return hdmChau('') + hdmMoc(130, 78, HD_NHAN) + hdmDich(196, 90, '<ellipse rx="34" ry="19" fill="#DDE6E7" stroke="' + HDM_NET + '" stroke-width="1.6"/><path d="M-34 0c2 22 12 32 34 32s32-10 34-32c-6 25-62 25-68 0z" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.6"/>') + hdmGiot([[92, 40], [232, 44], [158, 26]]); },
+  tr_than: function () { return hdmMayTron({ than: 1, dx: -6 }) + hdmCam(264, 44, 'nuoc'); },
+  cb_rut: function () { return hdmMayCan({ dx: -2, dy: -8 }) + hdmPhich(250, 192); },
+  cb_phu: function () { return hdmMayCan({ ap: 1, bot: 1 }) + hdmMui('M52 44C70 34 88 46 92 66'); },
+  cb_khe: function () { return hdmMayCan({ num: 1, dy: 4 }) + hdmPhim(56, 190, 'Độ dày', [[127, 112], [98, 150], [72, 174]]); },
+  cb_dua: function () { return hdmMayCan({ bot: 1 }) + hdmMui('M196 182L240 206') + hdmMui('M226 192L182 168') + hdmCam(262, 60, 'tay'); },
+  cb_gap: function () { return hdmMayCan({ gap: 1, dy: 6 }) + hdmMui('M258 128C258 92 240 70 214 58') + hdmMui('M46 120C48 84 72 54 100 44'); },
+  cb_choi: function () { return hdmMayCan({ bang: 1 }) + hdmCo(212, 148) + hdmCam(56, 180, 'nuoc'); },
+  cb_dao: function () { return hdmMayCan({ dx: -30, dy: 8 }) + hdmDich(66, -48, hdmHop(-6, -40, 0, 5, 78, 16, [HD_NHAN, '#23A9C2', HD_NHAN])) + hdmMui('M168 88C172 68 180 60 192 56') + hdmNhan(248, 100, 'Lưỡi bén'); },
+  cb_truc: function () { return hdmMayCan({ truc: 1, dy: 4 }) + hdmKhanO(0, 40, 6, 22).replace(HD_NHAN, '#fff'); },
+  cb_than: function () { return hdmMayCan({ than: 1, gap: 1 }) + hdmCam(264, 180, 'nuoc'); },
+  tr_thu: function () { return hdmMayTron({ chup: 1, dx: 0 }) + hdmMui('M62 62V108'); },
+  cb_thu: function () { return hdmMayCan({ bang: 1 }) + hdmMui('M196 182L240 206') + hdmMui('M226 192L182 168') + hdmCam(262, 60, 'tay'); },
   dat_ban: function () { return hdmHop(-86, -80, -12, 172, 190, 10, ['#fff', '#EEF3F3', '#DDE6E7']) + hdmCan(); },
   bat_can: function () { return hdmCan({ man: 1 }) + hdmPhim(262, 182, 'ZERO', [[150, 158], [186, 182], [232, 182]]); },
   tru_bi: function () { var k = hdmKhay(); return hdmCan({ man: 1 }) + k.sau + k.truoc + hdmPhim(262, 182, 'TARE', [[150, 158], [186, 182], [232, 182]]); },

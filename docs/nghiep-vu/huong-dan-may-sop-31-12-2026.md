@@ -52,3 +52,34 @@ Bốn bài theo nhịp làm: mỗi ngày, mỗi tuần, hai lần một tháng, 
 
 Tiệm tự ghi thêm, không có trong sách hãng: mức nhiệt độ 2 tới 4 độ và -18 độ, mốc chờ 30 phút, kẹp giấy thử gioăng. Lòng tủ
 hãng khuyên lau mỗi tuần; bài mỗi tuần mới lau gioăng và thân ngoài, lòng tủ nằm ở bài mỗi tháng vì phải dỡ hết hàng, Kho thấy bẩn thì lau sớm hơn.
+
+## Bài cho lò nướng, máy trộn bột, máy cán bột
+Anh Việt 19:28: "Lò nướng các thứ nữa, em có chất tẩy rửa lò, lò sàn, lò đối lưu. Máy trộn bột công suất lớn, bàn máy cán bột ngàn lớp."
+Mỗi loại ba bài: cách dùng, làm cuối ca, vệ sinh lớn mỗi tháng. Chưa tìm được sách đúng model máy của tiệm, nên dựng từ sách máy cùng loại; máy nào có sách kèm thì Kho đối chiếu rồi sửa trên app.
+
+| Việc | Nguồn |
+|---|---|
+| Lò đối lưu: lau mỗi ngày khi đã nguội, khăn mềm hơi ẩm; không tia nước, không bột chà | [Unox XVC](https://www.manualslib.com/manual/902532/Unox-Xvc.html?page=72) |
+| Lò đối lưu: nước ấm và chất tẩy nhẹ, không clo, không xút, không cọ sắt; xem mỡ bám cánh quạt | [Sách lò đối lưu AIB0072](https://cdn.abicart.com/shop/ws67/38067/art53/207868953-438bcc-CierreAIB0072-GB-manual_202501.pdf) |
+| Lò sàn đá: quét trong ngày; khăn hơi ẩm quấn đầu chổi; đợi nguội hẳn mới lau | [PizzaMaster](https://manualedistruzioni.it/pizzamaster/kitchen-appliance/pm-732ed/user-manual/1cekb) |
+| Lò sàn: kính nguội hẳn mới lau; hút góc, cạo vết bám mỗi tháng | [Empire Bakery Equipment](https://empirebake.com/blog/2025/05/28/deck-oven-maintenance-keep-your-oven-in-top-baking-condition) |
+| Máy trộn xoắn: nước trước, bột sau, số chậm trước; chụp che phải hạ; lau cuối ngày, tránh đọng nước trong cối | [Estella SM40, SM60](https://www.webstaurantstore.com/documents/pdf/348sm40-60_manualv2.pdf) |
+| Máy trộn: rút điện, không xịt nước, không javel, không cọ sắt; dừng rồi mới đổi số | [Globe SP20](https://cdn.shopify.com/s/files/1/0091/3152/4151/files/Globe_SP20_Product_Manual.pdf) |
+| Máy cán: chất tẩy pH 6 tới 8; chải khô mỗi ngày; băng vải giặt mỗi tháng dưới 40 độ; dao gạt bén; không thổi hơi, không xịt nước | [Rondo Econom](https://www.webstaurantstore.com/documents/pdf/econom_4000_stm_sso_be505402_ba_en.pdf) |
+
+Tiệm tự ghi thêm, không có trong các sách trên: mốc 40 độ mới lau lò, đắp khăn 10 phút, chạy không 10 phút, đá lò nứt khi gặp nước, đem bột vào tủ mát khi bơ chảy.
+
+## Chất tẩy rửa
+Anh Việt 19:29: "Ghi nước tẩy rửa trung tính nhé. em tra toàn bộ mã hàng chất tẩy rửa mà mình mua vào ấy để sử dụng tên sản phẩm, mã sản phẩm cho đúng trong tài liệu."
+Mã lấy từ bảng rà mã ngày 23/12/2026, chưa đọc lại trên site.
+
+| Mã | Tên trên app | Dùng trong bài |
+|---|---|---|
+| CCDC00257 | Nước rửa chén (Hygi) | Chất tẩy của mọi bài, ghi là Nước tẩy rửa trung tính. [Hygi ghi loại không mùi](https://hygi.vn/san-pham/nuoc-rua-chen-bat-dung-cu-nha-bep-hygi-neutral-detergent-khong-mui-khong-mau-ph-trung-tinh/) có pH 6 tới 8, vết nhẹ pha 1:50, vết vừa 1:10. Kho đối chiếu nhãn can |
+| CCDC00063 | Nước tẩy trắng (javel) | Cấm |
+| CCDC00057 | Nước tẩy bồn cầu | Cấm |
+| CCDC00066 | Cồn thực phẩm 70 độ | Không dùng lên nhựa, gioăng, băng tải |
+| CCDC00068 | Nước giặt tẩy dầu mỡ | Đồ giặt, không dùng cho máy |
+| CCDC00256 | Nước lau sàn | Không dùng cho máy |
+
+Chưa có mã nước tẩy chuyên cho lò. Mua loại nào thì hỏi hãng lò trước, rồi thêm vào bài Vệ sinh lớn.

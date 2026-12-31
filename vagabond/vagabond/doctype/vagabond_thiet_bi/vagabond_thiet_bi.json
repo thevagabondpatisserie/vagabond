@@ -157,6 +157,7 @@
   {
    "fieldname": "huong_dan",
    "fieldtype": "Long Text",
+   "ignore_xss_filter": 1,
    "label": "Hướng dẫn máy (JSON)",
    "read_only": 1
   },

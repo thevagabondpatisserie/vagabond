@@ -1278,14 +1278,14 @@ Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nh�
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
 
 ## Hướng dẫn máy có hình từng bước
-Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, tủ đông, tủ mát, lưới lọc, dàn nóng, Hoshizaki, cân đếm, chụp ảnh từng bước, sách hướng dẫn
+Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, tủ đông, tủ mát, lưới lọc, dàn nóng, Hoshizaki, lò nướng, lò sàn, máy trộn bột, máy cán bột, chất tẩy rửa, cân đếm, chụp ảnh từng bước, sách hướng dẫn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kho, quản lý | Kiểm kê > Thiết bị và bảo trì > chi tiết máy > Hướng dẫn máy | [[Sửa hướng dẫn]], [[Chụp ảnh thật thay hình vẽ]] |
 | Người nhận máy | Việc cần làm > Nhận tài sản | Bấm vào từng bài |
 
-Mỗi máy có vài bài theo việc, ví dụ Đếm hàng, Lau cân cuối ca. Mỗi bước một hình.
+Mỗi máy có vài bài theo việc, mỗi bước một hình.
 
 **Các bước**
 1. Bấm một bài, vuốt ngang để xem từng bước. Muốn đọc một mạch thì bấm [[Xem cả bài]].
@@ -1294,9 +1294,10 @@ Mỗi máy có vài bài theo việc, ví dụ Đếm hàng, Lau cân cuối ca.
 
 **Lưu ý**
 - Máy cùng hãng và model dùng chung bài: sửa một máy là đổi hết.
-- Cân đếm Vibra ALC có sẵn ba bài, hình do máy vẽ nên vị trí phím có thể khác máy thật. Cân về thì đối chiếu với sách kèm máy, khác thì sửa theo sách.
-- Tủ đông, tủ mát có sẵn bốn bài: mỗi ngày, mỗi tuần, rửa lưới lọc hai lần một tháng, vệ sinh lớn mỗi tháng. Lần rửa lưới đầu tiên Kho chụp ảnh thật chỗ đặt lưới.
-- Máy khác có sẵn bài vệ sinh theo loại; bài cách dùng thì Kho bấm [[Thêm bài mới]].
+- Cân đếm Vibra ALC có sẵn ba bài. Hình do máy vẽ: máy thật khác thì sửa theo sách kèm máy.
+- Tủ đông, tủ mát có sẵn bốn bài: mỗi ngày, mỗi tuần, rửa lưới lọc hai lần một tháng, vệ sinh lớn mỗi tháng.
+- Lò đối lưu, lò sàn, máy trộn bột, máy cán bột có sẵn ba bài: cách dùng, lau cuối ca, vệ sinh lớn mỗi tháng. Máy khác có bài vệ sinh theo loại; thêm thì bấm [[Thêm bài mới]].
+- Chất tẩy là Nước tẩy rửa trung tính (CCDC00257). Không dùng javel.
 - Bài Lau cân cuối ca, Vệ sinh lớn, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
 - Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
 

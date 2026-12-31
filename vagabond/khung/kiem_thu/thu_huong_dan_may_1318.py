@@ -60,6 +60,36 @@ def _tu():
 	la("hai lần gọi không dùng chung danh sách", hd.bai_san({"loai": "Tủ mát"}) is hd.bai_san({"loai": "Tủ mát"}), False)
 
 
+@ca("v1318 lò nướng, máy trộn, máy cán: đủ bài có hình, ngắt điện trước khi lau; máy khai theo tên cũng nhận ra; máy khác không nhận nhầm")
+def _bep():
+	bon = {"Lò đối lưu": "Tắt lò", "Lò tầng": "Tắt lò", "Máy trộn bột": "Tắt máy", "Máy cán bột": "Tắt máy"}
+	for loai, tat in bon.items():
+		r = hd.bai_san({"loai": loai, "hang": "HÃNG GIẢ"}, ("Lau.",))
+		la(loai + " số bài", (len(r), r[1]["k"], r[2]["k"]), (3, "cuoi_ca", "ve_sinh"))
+		la(loai + " qua được cửa lưu", hd.loi_bai(r), [])
+		la(loai + " bước thiếu hình", [b["ten"] for x in r for b in x["buoc"] if b["hinh"] not in _js()["hinh"]], [])
+		for x in r[1:]:
+			dung(loai + ", " + x["ten"] + ": bước đầu là tắt và ngắt điện", x["buoc"][0]["ten"].startswith(tat) and "điện" in x["buoc"][0]["ten"])
+	def bai(loai, ten):
+		return [x["ten"] for x in hd.bai_san({"loai": loai, "ten_may": ten}, ("Lau.",), ("Tủ ủ bột", "Lò vi sóng"))]
+	for ten, loai in (("Lò Nướng Sàn", "Lò tầng"), ("Lò Nướng  Đối Lưu", "Lò đối lưu"), ("Lò Nướng Xoay", "Lò đối lưu"), ("Máy Trộn Bột", "Máy trộn bột"), ("Cối Đánh Trứng", "Máy trộn bột"), ("Máy Cán Bột", "Máy cán bột")):
+		la(ten, bai("Khác", ten), [x["ten"] for x in hd.bai_san({"loai": loai})])
+	la("loại tự gõ", len(bai("Lò nướng sàn 2 tầng", "Lò số 1")), 3)
+	la("loại có sẵn khác thì theo loại", bai("Tủ ủ bột", "Tủ ủ cạnh máy trộn bột"), ["Vệ sinh máy"])
+	la("máy khác", (bai("Khác", "Máy đánh trứng cầm tay"), bai("Khác", "Máy cán cắt mì")), (["Vệ sinh máy"], ["Vệ sinh máy"]))
+
+
+@ca("v1318 chất tẩy rửa: mọi bài ghi Nước tẩy rửa trung tính kèm mã; hoá chất mạnh chỉ xuất hiện trong câu cấm")
+def _chat():
+	for loai, ds in hd.BAI_LOAI.items():
+		co = 0
+		for x in ds:
+			chu = json.dumps([x["can"], [(b["ten"], b["mo_ta"]) for b in x["buoc"]], x["dat"]], ensure_ascii=False).lower()
+			la(loai + ", " + x["ten"] + ": không bảo dùng", [c for c in ("nước rửa chén", "javel", "bồn cầu", "cồn", "dầu mỡ") if c in chu], [])
+			co += "Nước tẩy rửa trung tính (CCDC00257)" in x["can"]
+		dung(loai + " có ghi mã", co >= 2)
+
+
 @ca("v1318 hướng dẫn: cùng hãng và model là một khoá, thiếu model thì riêng từng máy; bản đổi khi nội dung đổi; chữ hỏng thì về rỗng")
 def _khoa():
 	la("không phân biệt hoa thường, khoảng trắng", hd.khoa_cua(CAN), hd.khoa_cua({"name": "TB-GIA-2", "hang": " Vibra ", "model": "alc-30"}))

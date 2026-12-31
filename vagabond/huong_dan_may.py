@@ -10,16 +10,18 @@ Một bước: {ten, mo_ta, can_than, hinh, anh, anh_ban, dau[{x, y, chu}]}. `hi
 45-xuat-kho-them.js), `anh` là ảnh Kho chụp, có ảnh thì ảnh thắng. `anh_ban` là ảnh lúc bẩn để so. `dau` là dấu số trên hình, x y theo phần trăm.
 
 Thứ tự lấy bài: bài Kho sửa gần nhất cho hãng và model đó (mọi máy cùng model dùng chung), bài soạn sẵn theo model rồi theo loại
-máy (tủ đông, tủ mát), cuối cùng là một bài vệ sinh dựng từ các bước theo loại máy (bao_tri.buoc_ve_sinh). Cả tệp THUẦN.
+máy (tủ đông, tủ mát; lò nướng, máy trộn, máy cán ở huong_dan_may_bep), cuối cùng là một bài vệ sinh dựng từ các bước theo loại máy (bao_tri.buoc_ve_sinh). Cả tệp THUẦN.
 """
 
 import hashlib
 import json
 
+from vagabond.huong_dan_may_bep import BAI_BEP, HINH_BEP, KHAN, NUOC_AM, PHA, TRUNG_TINH, loai_theo_ten
+
 TOI_DA = {"bai": 12, "buoc": 15, "dau": 4, "can": 10, "dat": 8, "loi": 10}
 HINH = ("dat_ban", "bat_can", "tru_bi", "lay_mau", "dem", "doi_mon", "rut_dien", "lau_mat", "lau_phim", "khe", "can_thu", "don_can", "bao_hong",
 	"tu_xem", "tu_xep", "tu_dong", "tu_chuyen", "tu_rut", "tu_cam", "luoi_rut", "luoi_rua", "luoi_kho", "luoi_lap", "dan_nong", "gioang", "tu_long",
-	"ke_rua", "khay_xa", "tu_ngoai", "da_bam")
+	"ke_rua", "khay_xa", "tu_ngoai", "da_bam") + HINH_BEP
 VE_SINH = "ve_sinh"
 
 # Cân đếm ALC: tên phím và cách lấy mẫu theo hướng dẫn của hai nơi bán cân này (canducphat.com, cantudongviet.com, đọc
@@ -73,15 +75,15 @@ def _bai_tu(dong):
 			"loi": [{"gap": "Tủ ấm hơn mức trên", "lam": "Xem cửa có hở, hàng có che quạt không. Sau 30 phút chưa xuống thì chuyển hàng, bấm Báo hỏng."},
 				{"gap": "Màn hình hiện dEF", "lam": "Tủ Hoshizaki đang tự xả đá, không phải lỗi."},
 				{"gap": "Màn hình hiện chữ khác, ví dụ E1", "lam": "Chụp màn hình, bấm Báo hỏng."}]},
-		{"k": "moi_tuan", "ten": "Lau gioăng và thân tủ", "khi": "Mỗi tuần một lần", "can": ["khăn mềm", "nước ấm dưới 40 độ", "nước rửa chén loại thường"], "buoc": [
+		{"k": "moi_tuan", "ten": "Lau gioăng và thân tủ", "khi": "Mỗi tuần một lần", "can": [KHAN, NUOC_AM, TRUNG_TINH], "buoc": [
 			{"ten": "Lau gioăng cửa", "mo_ta": "Lau cả vòng gioăng và mặt tủ chỗ gioăng áp vào. Vén nếp gioăng, lau khô bên trong.", "hinh": "gioang", "can_than": "Không kéo mạnh, gioăng dễ rách. Vụn đồ ăn để lại làm gioăng mau lão hoá."},
-			{"ten": "Lau thân tủ, tay nắm", "mo_ta": "Khăn vắt khô với nước ấm pha nước rửa chén, rồi lau lại bằng khăn sạch.", "hinh": "tu_ngoai", "can_than": "Không dùng cồn, chất tẩy mạnh, cọ sắt."}],
+			{"ten": "Lau thân tủ, tay nắm", "mo_ta": PHA + ". Vắt khăn khô rồi lau, sau đó lau lại bằng khăn nước sạch.", "hinh": "tu_ngoai", "can_than": "Không dùng cồn, chất tẩy mạnh, cọ sắt."}],
 			"dat": ["Gioăng sạch, mềm, không rách.", "Kẹp tờ giấy vào cửa rồi kéo, thấy nặng tay là cửa kín."],
 			"loi": [{"gap": "Gioăng rách, hở hoặc cứng", "lam": "Chụp hình chỗ rách, bấm Báo hỏng để thay."}]},
-		{"k": "luoi_loc", "ten": "Rửa lưới lọc bụi", "khi": "Hai lần một tháng, hoặc khi tủ hiện cH", "can": ["nước ấm dưới 40 độ", "nước rửa chén loại thường", "khăn khô", "tua vít"], "buoc": [
+		{"k": "luoi_loc", "ten": "Rửa lưới lọc bụi", "khi": "Hai lần một tháng, hoặc khi tủ hiện cH", "can": [NUOC_AM, TRUNG_TINH, KHAN, "tua vít"], "buoc": [
 			_RUT,
 			{"ten": "Mở mặt trước, rút lưới lọc", "mo_ta": "Lưới nhựa nằm ngay trước dàn nóng. Tủ đứng thường ở phía trên, tủ bàn ở một bên. Có tủ phải tháo một con vít.", "hinh": "luoi_rut"},
-			{"ten": "Rửa lưới bằng nước ấm", "mo_ta": "Pha chút nước rửa chén, xả nhẹ tới khi mắt lưới thông.", "hinh": "luoi_rua", "can_than": "Không dùng nước nóng trên 40 độ, không cho vào máy rửa chén: lưới sẽ cong."},
+			{"ten": "Rửa lưới bằng nước ấm", "mo_ta": PHA + ". Rửa nhẹ tay, rồi xả cho hết bọt.", "hinh": "luoi_rua", "can_than": "Không dùng nước nóng trên 40 độ, máy rửa chén, xà phòng bột hay chất tẩy mạnh: lưới sẽ hỏng."},
 			{"ten": "Phơi lưới khô hẳn", "mo_ta": "Vẩy nước, thấm khăn, để ráo.", "hinh": "luoi_kho"},
 			{"ten": "Lắp lưới lại đúng chiều", "mo_ta": "Hai tai lưới gài vào khe như cũ, rồi đóng mặt trước.", "hinh": "luoi_lap", "can_than": "Không chạy tủ khi thiếu lưới: bụi vào dàn nóng là hỏng máy."},
 			{"ten": "Cắm điện, xem tủ chạy", "mo_ta": "Nghe quạt chạy đều, màn hình hiện nhiệt độ.", "hinh": "tu_cam"}],
@@ -89,14 +91,14 @@ def _bai_tu(dong):
 			"loi": [{"gap": "Lắp lại vẫn hiện cH", "lam": "Dàn nóng còn bụi. Làm bài Vệ sinh lớn. Vẫn còn thì bấm Báo hỏng."},
 				{"gap": "Lưới rách", "lam": "Lắp tạm lưới cũ, bấm Báo hỏng để mua lưới mới."},
 				{"gap": "Tủ không có lưới lọc", "lam": "Có dòng tủ không có lưới. Bỏ bài này, hút bụi dàn nóng mỗi tháng."}]},
-		{"k": VE_SINH, "ten": "Vệ sinh lớn", "khi": "Mỗi tháng một lần, theo lịch app nhắc", "can": ["tủ khác để gửi hàng", "máy hút bụi hoặc cọ mềm", "khăn mềm", "nước ấm dưới 40 độ", "nước rửa chén loại thường"], "buoc": [
+		{"k": VE_SINH, "ten": "Vệ sinh lớn", "khi": "Mỗi tháng một lần, theo lịch app nhắc", "can": ["tủ khác để gửi hàng", "máy hút bụi hoặc cọ mềm", KHAN, NUOC_AM, TRUNG_TINH], "buoc": [
 			{"ten": "Chuyển hàng sang tủ khác", "mo_ta": "Chụp ảnh tủ trước khi làm.", "hinh": "tu_chuyen"},
 			_RUT,
 			{"ten": "Hút bụi dàn nóng", "mo_ta": "Rút lưới lọc ra trước. Hút hoặc chải nhẹ dọc theo lá nhôm, từ trên xuống.", "hinh": "dan_nong", "can_than": "Không xịt nước vào khoang máy, không chải ngang làm cong lá nhôm."},
-			{"ten": "Rửa lưới lọc", "mo_ta": "Nước ấm dưới 40 độ, phơi khô hẳn rồi mới lắp lại.", "hinh": "luoi_rua"}] + ([
+			{"ten": "Rửa lưới lọc", "mo_ta": "Nước ấm dưới 40 độ pha nước tẩy rửa trung tính, xả hết bọt, phơi khô hẳn rồi mới lắp lại.", "hinh": "luoi_rua"}] + ([
 			{"ten": "Để đá bám tự tan", "mo_ta": "Mở cửa, lót khăn hứng nước.", "hinh": "da_bam", "can_than": "Không cạy đá bằng dao hay vật nhọn: thủng dàn lạnh là xì gas."}] if dong else []) + [
-			{"ten": "Tháo kệ, rửa sạch", "mo_ta": "Rửa bằng nước ấm và nước rửa chén, lau khô.", "hinh": "ke_rua"},
-			{"ten": "Lau lòng tủ", "mo_ta": "Lau từ trên xuống bằng khăn vắt khô, rồi lau lại cho hết nước rửa chén.", "hinh": "tu_long", "can_than": "Không xịt nước vào quạt trong tủ."},
+			{"ten": "Tháo kệ, rửa sạch", "mo_ta": "Rửa bằng nước ấm pha nước tẩy rửa trung tính, xả hết bọt, lau khô.", "hinh": "ke_rua"},
+			{"ten": "Lau lòng tủ", "mo_ta": "Lau từ trên xuống bằng khăn vắt khô, rồi lau lại bằng khăn nước sạch.", "hinh": "tu_long", "can_than": "Không xịt nước vào quạt trong tủ."},
 			{"ten": "Lau khay nước xả", "mo_ta": "Thấm hết nước đọng, lau sạch khay.", "hinh": "khay_xa"},
 			{"ten": "Lau gioăng cửa", "mo_ta": "Lau cả vòng gioăng và mặt tủ chỗ gioăng áp vào.", "hinh": "gioang"},
 			{"ten": "Lắp lại, cắm điện, chờ đủ lạnh", "mo_ta": "Tủ về %s mới xếp hàng vào. Chụp ảnh sau, bấm Đã vệ sinh." % muc, "hinh": "tu_cam"}],
@@ -107,7 +109,7 @@ def _bai_tu(dong):
 	)
 
 
-BAI_LOAI = {"Tủ đông": _bai_tu(1), "Tủ mát": _bai_tu(0)}
+BAI_LOAI = dict({"Tủ đông": _bai_tu(1), "Tủ mát": _bai_tu(0)}, **BAI_BEP)
 
 
 def _gon(s, dai=300):
@@ -156,10 +158,12 @@ def chuan_bai(ds):
 	return ra
 
 
-def bai_san(may, buoc_vs=()):
-	"""Bài soạn sẵn theo model, rồi theo loại máy; không có thì một bài vệ sinh dựng từ các bước; không có nữa thì []. THUẦN."""
+def bai_san(may, buoc_vs=(), loai_rieng=()):
+	"""Bài soạn sẵn theo model, rồi theo loại máy, rồi theo tên máy (trừ các loại có sẵn trong loai_rieng); không có thì một bài vệ sinh dựng từ các bước; không có nữa thì []. THUẦN."""
 	chu = _gon(" ".join(str(may.get(k) or "") for k in ("hang", "model", "ten_may"))).lower()
 	san = next((b["bai"] for b in BAI if all(k in chu for k in b["khop"])), None) or BAI_LOAI.get(may.get("loai"))
+	if san is None and may.get("loai") not in (loai_rieng or ()):
+		san = BAI_LOAI.get(loai_theo_ten("%s %s" % (may.get("loai") or "", may.get("ten_may") or "")))
 	if san is None:
 		san = [{"k": VE_SINH, "ten": "Vệ sinh máy", "khi": "Theo lịch vệ sinh", "buoc": [{"ten": str(b).rstrip(".")} for b in buoc_vs]}]
 	return chuan_bai(san)

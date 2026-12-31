@@ -762,7 +762,7 @@ def huong_dan_cua(ds_may, khoa_dong=False):
 	ra = {}
 	for m in ds:
 		cu = sua.get(khoa[m.name])
-		bai = hd.doc_bai(cu) if cu else hd.bai_san(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom)))
+		bai = hd.doc_bai(cu) if cu else hd.bai_san(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom)), [l for l in LOAI_MAY if l != NHOM_KHAC])
 		ra[m.name] = {"bai": bai, "ban": hd.ban_cua(bai)}
 	return ra
 
