@@ -6,6 +6,7 @@ có mã, phiếu cũ ghi gộp nhiều size đều bị chặn. Dữ liệu gi�
 
 import json
 import unittest.mock as um
+from contextlib import contextmanager
 
 import frappe
 
@@ -21,6 +22,28 @@ def _phieu(w, gia, ten=None):
 		"cac_size": [{"k": k, "gia_ban": g} for k, g in gia.items()]})
 
 
+@contextmanager
+def _chi_cua_ca(nhom):
+	"""Hai nguồn gợi ý của de_xuat_mon (danh mục mã, thành phần các đề xuất) chỉ đọc nhóm riêng của ca, chặn ngay ở câu
+	truy vấn nên bản ghi ngoài ca không bao giờ được đọc (Codex #1372). Trả sổ đếm từng nguồn đã thu hẹp."""
+	sql, get_all, dem = frappe.db.sql, frappe.get_all, {"ma": 0, "phieu": 0}
+
+	def sql_hep(cau, *a, **k):
+		if isinstance(cau, str) and "`tabItem` i" in cau and "where i.disabled = 0" in cau:
+			cau = cau.replace("where i.disabled = 0", "where i.disabled = 0 and i.item_group = " + frappe.db.escape(nhom), 1)
+			dem["ma"] += 1
+		return sql(cau, *a, **k)
+
+	def get_all_hep(dt, *a, **k):
+		if dt == dx.DT and k.get("pluck") == "thanh_phan":
+			k["filters"] = dict(k.get("filters") or {}, nhom=nhom)
+			dem["phieu"] += 1
+		return get_all(dt, *a, **k)
+
+	with um.patch.object(frappe.db, "sql", sql_hep), um.patch.object(frappe, "get_all", get_all_hep):
+		yield dem
+
+
 def _gia(ma):
 	return [float(g) for g in frappe.get_all("Item Price", filters={"item_code": ma, "selling": 1}, pluck="price_list_rate")]
 
@@ -31,13 +54,15 @@ def _bon_size():
 	truoc = _dem_that(w["tag"])
 	gia = {"cm:12": 420000, "cm:14": 520000, "cm:16": 620000, "cm:18": 750000}
 	tin = []
-	with um.patch("vagabond.kenh_zalo.bao_hoac_ghi_loi", lambda loai, nhom, tieu_de, dong, **k: tin.append((k.get("ma_tin"), "\n".join(dong)))):
+	with um.patch("vagabond.kenh_zalo.bao_hoac_ghi_loi", lambda loai, nhom, tieu_de, dong, **k: tin.append((k.get("ma_tin"), "\n".join(dong)))), _chi_cua_ca(w["nhom"]) as hep:
 		with _Doi("Guest"):
 			_nem("khách vãng lai không đọc được danh sách thành phần", dx.thanh_phan_goi_y, frappe.PermissionError)
 		with _Doi(w["nguoi"]):
 			name = dx.gui(_phieu(w, dict(reversed(list(gia.items())))))["name"]
 			dung("tin Kế toán ghi giá từng size", "- 18 cm: 750.000 đ" in tin[0][1])
-			dung("thành phần đã ghi hiện lại để chọn", "bơ giả" in dx.thanh_phan_goi_y())
+			truoc_hep = dict(hep)
+			la("thành phần đã ghi hiện lại để chọn, chỉ của ca", set(dx.thanh_phan_goi_y()), {"Bột giả", "bơ giả"})
+			la("cả hai nguồn đều đọc hẹp theo ca", (hep["ma"] - truoc_hep["ma"], hep["phieu"] - truoc_hep["phieu"]), (1, 1))
 			g = dx.goi_y(nhom=w["nhom"], ten=w["du_lieu"]["ten_mon"], cac_size=json.dumps([{"k": "cm:12", "gia_ban": 5}]))
 			la("nhóm chưa có món: không bịa gợi ý", (g["mon"], g["size"], g["gia_size"], g["da_co"], set(g["thanh_phan"])), ([], [], {}, {}, {"Bột giả", "bơ giả"}))
 		tin.clear()
@@ -71,7 +96,7 @@ def _tat_ca_hoac_khong():
 	w = _the_gioi()
 	ten = w["du_lieu"]["ten_mon"]
 	dem = lambda: frappe.db.count("Item", {"item_group": w["nhom"]})
-	with um.patch("vagabond.kenh_zalo.bao_hoac_ghi_loi", lambda *a, **k: None):
+	with um.patch("vagabond.kenh_zalo.bao_hoac_ghi_loi", lambda *a, **k: None), _chi_cua_ca(w["nhom"]):
 		with _Doi(w["nguoi"]):
 			name = dx.gui(_phieu(w, {"cm:12": 420000, "cm:14": 520000}))["name"]
 		with _Doi(w["ke_toan"]):
