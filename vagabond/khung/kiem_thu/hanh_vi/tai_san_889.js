@@ -245,6 +245,8 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     ve(Object.assign({}, d, { sua: 0 })); bamDl(m, 'hdbai', '0'); o.may.push(/data-hdmchup/.test(cuoi(m)));
     ve(d); bamDl(m, 'hdbai', '0'); bamDl(m, 'hdmchup', '0'); await nghi(); await nghi(); await nghi();
     let g1 = gui(); o.chup = g1 && [g1.name, g1.ban, g1.bai.length, g1.bai[0].buoc[0].anh, g1.bai[0].buoc[0].mo_ta, g1.bai[0].buoc[0].dau, cuoi(m).indexOf('src="/files/tem-gia.jpg"') >= 0, m.chay('TBI.d.huong_dan_ban')];
+    /* chụp lại ảnh thật: chữ của số không mất; dồn không vừa 300 chữ thì giữ số để đặt lại */
+    o.chup_lai = m.chay('[["a", "b"], ["' + 'x'.repeat(296) + '", "chữ dài"]].map(function (x) { var b = tbiHdGanAnh({ mo_ta: x[0], anh: "/files/cu.jpg", dau: [{ x: 1, y: 2, chu: x[1] }] }, "/files/moi.jpg"); return [b.anh, b.mo_ta.length, b.dau.map(function (v) { return v.chu; })]; })');
     ve(d); bam(m, 'tbiSuaHd'); await nghi();
     let sh = m.chay('window.SH[window.SH.length - 1]'); o.chon = sh.items.map(x => x.value); sh.onPick(sh.items[0]);
     const dat = (id, v) => { m.chay('document.getElementById("' + id + '")').value = v; };

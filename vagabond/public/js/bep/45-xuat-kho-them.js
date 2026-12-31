@@ -2254,8 +2254,10 @@ async function tbiHdLuu(may, bai, ban, dau) {
 }
 /* THUẦN: gắn ảnh thật vào bước. Dấu số của hình vẽ không khớp ảnh nên bỏ, chữ của dấu dồn vào cách làm. */
 function tbiHdGanAnh(b, u) {
-  if (!b.anh && (b.dau || []).length) b.mo_ta = [b.mo_ta].concat(b.dau.map(function (x) { return x.chu; })).filter(Boolean).join(' ');
-  b.dau = []; b.anh = u;
+  /* Ảnh mới thì vị trí số không còn đúng: chữ của số dồn vào cách làm. Dồn không vừa thì giữ nguyên số để Kho đặt lại. */
+  var chu = [b.mo_ta].concat((b.dau || []).map(function (x) { return x.chu; })).filter(Boolean).join(' ');
+  if (chu.length <= 300) { b.mo_ta = chu; b.dau = []; }
+  b.anh = u;
   return b;
 }
 /* Đang xem bài mà bấm Chụp ảnh thật: chụp xong lưu luôn, khỏi mở màn sửa. */

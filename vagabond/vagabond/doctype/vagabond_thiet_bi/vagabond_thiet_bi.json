@@ -26,10 +26,7 @@
   "bao_hanh_toi",
   "gia_tri",
   "ngung",
-  "ghi_chu",
-  "huong_dan",
-  "huong_dan_khoa",
-  "huong_dan_luc"
+  "ghi_chu"
  ],
  "fields": [
   {
@@ -153,30 +150,10 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chú"
-  },
-  {
-   "fieldname": "huong_dan",
-   "fieldtype": "Long Text",
-   "ignore_xss_filter": 1,
-   "label": "Hướng dẫn máy (JSON)",
-   "read_only": 1
-  },
-  {
-   "fieldname": "huong_dan_khoa",
-   "fieldtype": "Data",
-   "label": "Hướng dẫn: hãng và model",
-   "read_only": 1,
-   "search_index": 1
-  },
-  {
-   "fieldname": "huong_dan_luc",
-   "fieldtype": "Datetime",
-   "label": "Hướng dẫn: lưu lúc",
-   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-31 19:00:00.000000",
+ "modified": "2026-12-17 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

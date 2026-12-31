@@ -1293,7 +1293,7 @@ Mỗi máy có vài bài theo việc, mỗi bước một hình.
 3. Chỗ khó lau: bấm [[Sửa hướng dẫn]], chọn bài, chụp ảnh gần, chạm lên ảnh để đánh số, thêm [[Ảnh lúc bẩn]], bấm [[Lưu hướng dẫn]].
 
 **Lưu ý**
-- Máy cùng hãng và model dùng chung bài: sửa một máy là đổi hết.
+- Máy cùng hãng, model và loại dùng chung bài: sửa một máy là đổi hết.
 - Cân đếm Vibra ALC có sẵn ba bài. Hình do máy vẽ: máy thật khác thì sửa theo sách kèm máy.
 - Tủ đông, tủ mát có sẵn bốn bài: mỗi ngày, mỗi tuần, rửa lưới lọc hai lần một tháng, vệ sinh lớn mỗi tháng.
 - Lò đối lưu, lò sàn, máy trộn bột, máy cán bột có sẵn ba bài: cách dùng, lau cuối ca, vệ sinh lớn mỗi tháng. Máy khác có bài vệ sinh theo loại; thêm thì bấm [[Thêm bài mới]].

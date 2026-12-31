@@ -263,5 +263,26 @@ def _huong_dan():
 			la("sửa từ máy kia thì bản mới nhất thắng", bt.chi_tiet(m["name"])["buoc"], ["Lau ẩm."])
 			bt.luu_huong_dan(name=m["name"], du_lieu="[]", ban=bt.chi_tiet(m["name"])["huong_dan_ban"])
 			la("bỏ hết bài", bt.chi_tiet(hai["name"])["huong_dan"], [])
+			# QA PR 1380: đổi loại không kéo theo bài cũ; đổi model rồi lưu bài mới không làm mất bài của model cũ.
+			doi = lambda m, **k: bt.luu_may(du_lieu=dict(khai, **k), name=m["name"])  # noqa: E731
+			for co_model in ("", model + "T"):
+				tu = bt.luu_may(du_lieu=dict(khai, ten_may="Tủ kiểm 1318", loai="Tủ mát", model=co_model))
+				bai = doc_(tu)
+				bai[0]["buoc"][0]["anh"] = anh
+				luu = bt.luu_huong_dan(name=tu["name"], du_lieu=frappe.as_json(bai), ban=tu["huong_dan_ban"])
+				dong = doi(tu, ten_may="Tủ kiểm 1318", loai="Tủ đông", model=co_model)
+				chu = json.dumps(dong["huong_dan"], ensure_ascii=False)
+				la("tủ đông hiện đúng độ lạnh", ("-18 độ" in chu, "2 tới 4 độ" in chu), (True, False))
+				loi = _cau(lambda: bt.luu_huong_dan(name=tu["name"], du_lieu=frappe.as_json(bai), ban=luu["huong_dan_ban"]))
+				dung("nháp bài tủ mát không lưu vào tủ đông: " + loi, "Có người vừa sửa" in loi)
+			a, b = (bt.luu_may(du_lieu=dict(khai, ten_may="Cân " + c, model=model + "X")) for c in "ab")
+			bai = doc_(a)
+			bai[0]["ten"] = "Bài của X"
+			bt.luu_huong_dan(name=a["name"], du_lieu=frappe.as_json(bai), ban=a["huong_dan_ban"])
+			y = doi(a, ten_may="Cân a", model=model + "Y")
+			bai[0]["ten"] = "Bài của Y"
+			bt.luu_huong_dan(name=a["name"], du_lieu=frappe.as_json(bai), ban=y["huong_dan_ban"])
+			la("hai model hai bản", [bt.chi_tiet(m["name"])["huong_dan"][0]["ten"] for m in (a, b)], ["Bài của Y", "Bài của X"])
+			dung("không ghi tay trên Desk", "chỉ sửa trên app" in _cau(lambda: frappe.get_last_doc(bt.DT_HD).save(ignore_permissions=True)))
 	finally:
 		frappe.set_user(goc)

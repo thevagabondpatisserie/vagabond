@@ -6,6 +6,7 @@ Phần THUẦN của huong_dan_may và màn thật trong app_bep.js với máy c
 import json
 import os
 import subprocess
+import sys
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la, gia_lap
 
@@ -94,12 +95,29 @@ def _chat():
 def _khoa():
 	la("không phân biệt hoa thường, khoảng trắng", hd.khoa_cua(CAN), hd.khoa_cua({"name": "TB-GIA-2", "hang": " Vibra ", "model": "alc-30"}))
 	dung("thiếu model thì hai máy không chung bài", hd.khoa_cua({"name": "A", "hang": "X"}) != hd.khoa_cua({"name": "B", "hang": "X"}))
+	dung("đổi tủ mát thành tủ đông thì khác khoá, có hay không có model", all(hd.khoa_cua(dict(m, loai="Tủ mát")) != hd.khoa_cua(dict(m, loai="Tủ đông")) for m in (CAN, {"name": "A"})))
+	la("mã bản ghi theo khoá", (hd.ma_cua("a|b|c") == hd.ma_cua("a|b|c"), hd.ma_cua("a|b|c") != hd.ma_cua("a|b|d")), (True, True))
 	a = hd.bai_san(CAN)
 	b = json.loads(json.dumps(a))
 	la("đọc lại cùng bản", hd.ban_cua(hd.doc_bai(json.dumps(b))), hd.ban_cua(a))
 	b[0]["buoc"][0]["dau"][0]["chu"] = "Khác"
 	dung("đổi một chữ thì khác bản", hd.ban_cua(b) != hd.ban_cua(a))
 	la("chữ hỏng", (hd.doc_bai("{hỏng"), hd.doc_bai(None), hd.doc_bai('{"a":1}')), ([], [], []))
+
+
+@ca("v1318 hướng dẫn: thêm bài, bỏ bài đầu rồi thêm nữa vẫn cấp mã mới, bài cũ giữ mã")
+def _ma_bai():
+	moi, bai = {"k": "", "ten": "Bài thêm", "buoc": [{"ten": "Lau"}]}, hd.bai_san(CAN)
+	for lan in range(8):
+		cu = [x["k"] for x in bai]
+		# Đứng yên trong vòng lặp thì ca chết theo hạn giờ của khung, nên kiểm bằng tiến trình riêng.
+		r = subprocess.run([sys.executable, "-B", "-c", "import json,sys\nfrom vagabond import huong_dan_may as h\nprint(json.dumps(h.chuan_bai(json.loads(sys.argv[1]))))",
+			json.dumps(bai + [moi])], capture_output=True, text=True, timeout=20, cwd=os.path.abspath(os.path.join(O, "..", "..", "..")))
+		bai = json.loads(r.stdout)
+		la("lần %d: bài cũ giữ mã" % lan, [x["k"] for x in bai[:-1]], cu)
+		la("lần %d: mã không trùng" % lan, len({x["k"] for x in bai}), len(bai))
+		bai = bai[1:]
+	la("mã trùng gửi lên", len({x["k"] for x in hd.chuan_bai([dict(moi, k="a"), dict(moi, k="a"), moi, dict(moi, k="bai_1")])}), 4)
 
 
 @ca("v1318 hướng dẫn: dài quá, nhiều quá, thiếu tên thì báo đúng chỗ, không tự cắt chữ người dùng gõ")
@@ -139,6 +157,7 @@ def _kho():
 	k = _js()
 	la("chi tiết máy; người không có quyền sửa không thấy nút chụp", k["may"], [True, True, False, False])
 	la("chụp lưu luôn, chữ của số cũ dồn vào cách làm", k["chup"], ["TB-00004", "B1", 2, "/files/tem-gia.jpg", "Chờ số. Màn hình", [], True, "B2"])
+	la("chụp lại ảnh thật không mất chữ của số", k["chup_lai"], [["/files/moi.jpg", 3, []], ["/files/moi.jpg", 296, ["chữ dài"]]])
 	la("chọn bài", k["chon"], [0, 1, -1])
 	la("sửa", k["sua"], ["B1", "Đếm hàng", ["Lau khe", "Bật máy", "Cất máy"], [{"x": 60, "y": 70, "chu": "Góc mới"}, {"x": 25, "y": 30, "chu": "Chỗ hai"}],
 		["Một", "Hai"], [{"gap": "Kêu bíp", "lam": "tháo bớt: nhẹ tay"}], 2])

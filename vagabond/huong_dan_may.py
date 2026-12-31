@@ -9,7 +9,7 @@ Một máy có nhiều BÀI, mỗi bài là một việc: {k, ten, khi, can[], b
 Một bước: {ten, mo_ta, can_than, hinh, anh, anh_ban, dau[{x, y, chu}]}. `hinh` là tên hình nét vẽ sẵn (HDM_HINH trong
 45-xuat-kho-them.js), `anh` là ảnh Kho chụp, có ảnh thì ảnh thắng. `anh_ban` là ảnh lúc bẩn để so. `dau` là dấu số trên hình, x y theo phần trăm.
 
-Thứ tự lấy bài: bài Kho sửa gần nhất cho hãng và model đó (mọi máy cùng model dùng chung), bài soạn sẵn theo model rồi theo loại
+Thứ tự lấy bài: bài Kho đã sửa cho hãng, model và loại đó (mọi máy cùng khoá dùng chung), bài soạn sẵn theo model rồi theo loại
 máy (tủ đông, tủ mát; lò nướng, máy trộn, máy cán ở huong_dan_may_bep), cuối cùng là một bài vệ sinh dựng từ các bước theo loại máy (bao_tri.buoc_ve_sinh). Cả tệp THUẦN.
 """
 
@@ -130,7 +130,8 @@ def _phan_tram(v):
 def chuan_bai(ds):
 	"""Bài màn gửi lên hoặc đọc từ sổ ra đúng khuôn, bỏ dòng trống, có trần. THUẦN."""
 	ra, thay = [], set()
-	for i, x in enumerate(_ds(ds)):
+	co = {_gon(x.get("k"), 40) for x in _ds(ds) if isinstance(x, dict)}
+	for x in _ds(ds):
 		if not isinstance(x, dict) or len(ra) >= TOI_DA["bai"]:
 			continue
 		buoc = []
@@ -148,8 +149,8 @@ def chuan_bai(ds):
 		if not (ten and buoc):
 			continue
 		k = _gon(x.get("k"), 40)
-		while not k or k in thay:
-			k = "bai_%d_%d" % (i + 1, len(thay))
+		if not k or k in thay:
+			k = next(m for m in ("bai_%d" % n for n in range(1, len(co) + len(thay) + 2)) if m not in co and m not in thay)
 		thay.add(k)
 		ra.append({"k": k, "ten": ten, "khi": _gon(x.get("khi"), 80), "can": [c for c in (_gon(c, 60) for c in _ds(x.get("can"))) if c][:TOI_DA["can"]],
 			"buoc": buoc[:TOI_DA["buoc"]], "dat": [c for c in (_gon(c, 160) for c in _ds(x.get("dat"))) if c][:TOI_DA["dat"]],
@@ -176,10 +177,15 @@ def buoc_ve_sinh_cua(ds):
 
 
 def khoa_cua(may):
-	"""Khoá dùng chung hướng dẫn: cùng hãng và model là một; thiếu một trong hai thì riêng máy đó. Khoá ghi kèm bài lúc
-	lưu, nên đổi model của máy thì bài cũ vẫn thuộc model cũ. THUẦN."""
-	h, m = (_gon(may.get(k)).lower() for k in ("hang", "model"))
-	return ("%s|%s" % (h, m))[:140] if h and m else "may|%s" % (may.get("name") or "")
+	"""Khoá dùng chung hướng dẫn: cùng hãng, model và loại là một; thiếu hãng hoặc model thì riêng máy đó. Loại nằm trong
+	khoá để đổi tủ mát thành tủ đông thì không hiện bài cũ sai nhiệt độ; đổi model thì bản của model cũ vẫn còn. THUẦN."""
+	h, m, l = (_gon(may.get(k)).lower() for k in ("hang", "model", "loai"))
+	return "|".join((h, m, l) if h and m else ("may", str(may.get("name") or ""), l))
+
+
+def ma_cua(khoa):
+	"""Tên bản ghi của một khoá. THUẦN."""
+	return "HD-" + hashlib.sha256(khoa.encode("utf-8")).hexdigest()[:20]
 
 
 def doc_bai(v):

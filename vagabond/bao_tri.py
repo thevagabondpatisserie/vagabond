@@ -32,6 +32,7 @@ import re
 # ------------------------------------------------------------ phần thuần
 
 DT_MAY = "Vagabond Thiet Bi"
+DT_HD = "Vagabond Huong Dan May"
 DT_GHI = "Vagabond Bao Tri"
 
 # "Máy lạnh" là dàn lạnh trong phòng. Dàn nóng ngoài trời khai thành một máy riêng, tem QR riêng,
@@ -747,21 +748,19 @@ def chi_tiet(name):
 
 
 def huong_dan_cua(ds_may, khoa_dong=False):
-	"""{mã máy: {bai, ban}}. Chi tiết máy và màn Nhận tài sản cùng đọc ở đây (người gọi tự kiểm quyền). Máy cùng hãng và
-	model dùng chung bài sửa gần nhất; chưa ai sửa thì bài soạn sẵn. khoa_dong: đọc có khoá, lấy đúng bản người khác vừa
+	"""{mã máy: {bai, ban}}. Chi tiết máy và màn Nhận tài sản cùng đọc ở đây (người gọi tự kiểm quyền). Máy cùng hãng,
+	model và loại dùng chung một bản; chưa ai sửa thì bài soạn sẵn. khoa_dong: đọc có khoá, lấy đúng bản người khác vừa
 	ghi chứ không phải ảnh chụp cũ của phiên (luật 1)."""
 	from vagabond import huong_dan_may as hd
 	if not ds_may:
 		return {}
 	ds = frappe.get_all(DT_MAY, filters={"name": ["in", list(ds_may)]}, fields=["name", "ten_may", "hang", "model", "loai", "nhom"], limit_page_length=0)
 	khoa = {m.name: hd.khoa_cua(m) for m in ds}
-	sua = {}
-	for r in frappe.db.sql("select huong_dan_khoa, huong_dan from `tab%s` where huong_dan_khoa in %%s order by huong_dan_luc asc, name asc%s"
-			% (DT_MAY, " for update" if khoa_dong else ""), (sorted(set(khoa.values())) or [""],), as_dict=True):
-		sua[r.huong_dan_khoa] = r.huong_dan
+	sua = {r.name: r.bai for r in frappe.db.sql("select name, bai from `tab%s` where name in %%s%s" % (DT_HD, " for update" if khoa_dong else ""),
+		(sorted({hd.ma_cua(k) for k in khoa.values()}) or [""],), as_dict=True)}
 	ra = {}
 	for m in ds:
-		cu = sua.get(khoa[m.name])
+		cu = sua.get(hd.ma_cua(khoa[m.name]))
 		bai = hd.doc_bai(cu) if cu else hd.bai_san(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom)), [l for l in LOAI_MAY if l != NHOM_KHAC])
 		ra[m.name] = {"bai": bai, "ban": hd.ban_cua(bai)}
 	return ra
@@ -769,14 +768,17 @@ def huong_dan_cua(ds_may, khoa_dong=False):
 
 @frappe.whitelist(methods=["POST"])
 def luu_huong_dan(name=None, du_lieu=None, ban=None):
-	"""Kho sửa hướng dẫn, áp cho mọi máy cùng hãng và model. ban: bản lúc mở màn, khác bản đang có thì không ghi đè."""
+	"""Kho sửa hướng dẫn, áp cho mọi máy cùng hãng, model và loại. ban: bản lúc mở màn, khác bản đang có thì không ghi đè."""
 	_kiem_sua()
 	from vagabond import huong_dan_may as hd
-	m = frappe.db.get_value(DT_MAY, name, ["name", "hang", "model"], as_dict=True) if name else None
+	m = frappe.db.get_value(DT_MAY, name, ["name", "hang", "model", "loai"], as_dict=True) if name else None
 	if not m:
 		frappe.throw("Không thấy máy %s." % (name or ""))
 	# Hai người sửa ở hai máy cùng model cũng phải đi nối nhau (luật 1).
 	frappe.db.sql("select name from `tab%s` where name=%%s or (hang=%%s and model=%%s) order by name for update" % DT_MAY, (name, m.hang or "", m.model or ""))
+	# Ai đó vừa đổi hãng, model, loại lúc mình chờ khoá thì bài đang cầm là của loại cũ.
+	if frappe.db.get_value(DT_MAY, name, ["name", "hang", "model", "loai"], as_dict=True, for_update=True) != m:
+		frappe.throw("Máy này vừa được sửa thông tin. Mở lại máy rồi sửa hướng dẫn.")
 	if str(ban or "") != huong_dan_cua([name], khoa_dong=True)[name]["ban"]:
 		frappe.throw("Có người vừa sửa hướng dẫn này. Mở lại máy để xem bản mới rồi sửa tiếp.")
 	tho = frappe.parse_json(du_lieu)
@@ -788,10 +790,13 @@ def luu_huong_dan(name=None, du_lieu=None, ban=None):
 	if not all(anh_hop_le(a) for a in anh):
 		frappe.throw("Ảnh phải chụp và tải trong app.")
 	_kiem_anh_co(anh)
-	doc = frappe.get_doc(DT_MAY, name)
-	doc.update({"huong_dan": frappe.as_json(bai), "huong_dan_khoa": hd.khoa_cua(m), "huong_dan_luc": now_datetime()})
+	khoa = hd.khoa_cua(m)
+	ma = hd.ma_cua(khoa)
+	co = frappe.db.exists(DT_HD, ma)
+	doc = frappe.get_doc(DT_HD, ma) if co else frappe.get_doc({"doctype": DT_HD, "name": ma})
+	doc.update({"khoa": khoa, "hang": m.hang, "model": m.model, "loai": m.loai, "bai": frappe.as_json(bai)})
 	doc.flags.vgb_bao_tri = True
-	doc.save(ignore_permissions=True)
+	doc.save(ignore_permissions=True) if co else doc.insert(ignore_permissions=True)
 	return chi_tiet(name)
 
 
