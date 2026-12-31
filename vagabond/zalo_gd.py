@@ -391,7 +391,9 @@ def _lien_ket(tin):
 	for ma in T.ma_phieu("\n".join(x["chu"] for x in reversed(tin or [])))[:T.TRAN_PHIEU]:
 		loai, man = T.MAN_PHIEU.get(ma.split("-")[0], ("", ""))
 		if loai and frappe.db.exists(loai, ma):
-			ra[ma] = lien_ket_app.link("%s?mo=%s" % (man, ma))
+			d = lien_ket_app.link("%s?mo=%s" % (man, ma))
+			if d.startswith("http"):  # chưa có địa chỉ app thì link() trả đường cụt, bấm trong Zalo không mở được
+				ra[ma] = d
 	return ra
 
 

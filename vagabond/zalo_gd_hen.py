@@ -14,7 +14,9 @@ KHOÁ
 5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng nhật ký đã mã hoá."""
 
 import json
+import re
 import time
+from urllib.parse import unquote, urlsplit
 
 import frappe
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
@@ -96,11 +98,27 @@ def _ro_viec(chu):
 	"""Anh Việt 31/12/2026: câu nhắn thay phải nói đúng việc phải làm, kèm link mở thẳng phiếu. Trả lại cho người soạn viết lại, kèm link cần dán."""
 	if T.noi_chung(chu):
 		frappe.throw("Câu mới báo có phiếu đang chờ. Ghi rõ việc phải làm, ví dụ đang chờ chị duyệt.")
-	thieu = [x for x in Z._lien_ket([{"chu": chu}]).values() if x not in T.cac_link(chu)]
+	lk, co, thieu = Z._lien_ket([{"chu": chu}]), T.cac_link(chu), []
+	for ma in T.ma_phieu(chu):
+		if ma in lk:
+			thieu += [] if lk[ma] in co else [lk[ma]]
+		elif not _link_tay(ma, co):
+			frappe.throw("Chưa có link mở phiếu %s, hoặc không có phiếu này. Kiểm lại mã, rồi dán link của đúng phiếu đó trên app vào cuối tin." % ma)
 	if thieu:
 		frappe.throw("Câu nhắc tới phiếu mà thiếu link. Thêm vào cuối tin: " + " ".join(thieu))
 	if T.thieu_link(chu):
 		frappe.throw("Câu nhắc tới một phiếu mà chưa có link. Ghi mã phiếu và dán link mở đúng phiếu vào cuối tin.")
+
+
+def _link_tay(ma, co):
+	"""Phiếu máy chưa dựng được link: người soạn dán link trên chính app, có đúng mã đó. Loại đã có trong bảng mà không ra link là phiếu không có thật
+	(trừ APP: tiền tố này còn dùng cho loại phiếu chi khác)."""
+	from vagabond import lien_ket_app
+
+	if ma.split("-")[0] in T.MAN_PHIEU and not ma.startswith("APP-"):
+		return False
+	may = {x.lower() for x in lien_ket_app.may_cua_site()}
+	return any((urlsplit(x).hostname or "").lower() in may and re.search(r"[/=]%s(?![\w-])" % re.escape(ma), unquote(x), re.I) for x in co)
 
 
 def _nhan_vien_ten(c, nguoi):

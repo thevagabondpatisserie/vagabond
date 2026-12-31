@@ -150,7 +150,7 @@ def _():
 		la("xưng lại anh thì bỏ", Z.goi_chi(Z._cd()), {})
 
 
-@ca("v1322 link phiếu: loại chứng từ trong bảng có thật; mã không có phiếu thật thì không có link")
+@ca("v1324 link phiếu: loại chứng từ trong bảng có thật; mã không có phiếu thật thì không có link")
 def _():
 	for tien_to, (loai, _man) in T.MAN_PHIEU.items():
 		dung("%s: %s" % (tien_to, loai), frappe.db.exists("DocType", loai))

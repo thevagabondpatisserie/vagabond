@@ -178,6 +178,7 @@ MAN_PHIEU = {
 TRAN_PHIEU = 10
 _RE_MA = re.compile(r"(?<![\w-])[A-Z]{2,6}-(?:\d{6}|\d{4}|\d{2}-\d{2})-\d{3,8}(?:-\d{1,3})?(?![\w-])", re.I)
 _RE_URL = re.compile(r"https?://[^\s<>\"']+")
+_RE_LINK_PHIEU = re.compile(r"[?&]mo=[^&]|/app/[^/?#]+/[^/?#]|[/=][A-Z]{2,6}-\d[\d-]{6,}", re.I)
 _DUOI = ".,;:!?)]}"
 _LOAI_PHIEU = r"(?:phiếu|đơn|hồ sơ|hoá đơn|hóa đơn|đề nghị|yêu cầu)"
 _RE_CHUNG = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:chị|em|anh)(?:\s+(?:xử lý|xử lí|nhé|nha|đó|đấy|nè|đây))*\s*(?=$|[.,!?;:\n(]|http)" % _LOAI_PHIEU, re.I)
@@ -205,8 +206,8 @@ def noi_chung(chu):
 
 
 def thieu_link(chu):
-	"""Nhắc mã phiếu hay một phiếu cụ thể mà không có link nào."""
-	return not cac_link(chu) and bool(ma_phieu(chu) or _RE_PHIEU_CU_THE.search(unicodedata.normalize("NFC", str(chu or ""))))
+	"""Nhắc mã phiếu hay một phiếu cụ thể mà không có link nào mở một bản ghi (link trang hướng dẫn, trang danh sách thì chưa đủ)."""
+	return not any(_RE_LINK_PHIEU.search(x) for x in cac_link(chu)) and bool(ma_phieu(chu) or _RE_PHIEU_CU_THE.search(unicodedata.normalize("NFC", str(chu or ""))))
 
 
 def loi_link(chu, lien_ket, nguon):
