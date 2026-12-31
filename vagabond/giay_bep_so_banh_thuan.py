@@ -35,7 +35,7 @@ Có hai loại tờ:
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -104,6 +104,14 @@ def nhac_ten(ten_giay, co_giay, ma, banh):
 	hop = [b for b in banh if cung_ten(ten_giay, b["ten"]) and co_banh(b["ten"]) == co]
 	hop = [b for b in hop if _tu(b["ten"]) == _tu(ten_giay)] or hop
 	return [] if [b["ma"] for b in hop] == [ma] else ["Tên trên giấy khớp nhiều bánh: %s" % ", ".join(b["ten"] for b in hop[:3])]
+
+
+def nhac_ma_lech(viet, ten):
+	"""Giấy có mã: tên viết trên giấy là của bánh khác, hay cỡ khác thì nhắc. Tên tắt thiếu cỡ mà đúng chữ thì yên."""
+	if _tu(viet) and not cung_ten(viet, ten):
+		return ["Giấy ghi %s, chưa chắc là bánh này" % viet]
+	co, cg = co_banh(ten), _co(viet)
+	return ["Cỡ trên giấy khác cỡ bánh"] if co and cg and co != cg else []
 
 
 def _co(s):
@@ -191,6 +199,9 @@ def ghep(v, banh, khoa, ngay, nay):
 			else:
 				if not ma_that(d.get("ma")):
 					nhac += nhac_ten(viet, viet, ma, banh)
+				elif viet and not nhac:
+					# Máy có lúc tự điền mã từ danh sách dù giấy chỉ ghi tên (31/12/2026): có mã vẫn phải hợp tên và cỡ trên giấy.
+					nhac += nhac_ma_lech(viet, theo_ma[ma.upper()]["ten"])
 				# Ô trống là 0. null, chữ lạ hay thiếu hẳn là chưa đọc rõ, không tự coi là không hỏng.
 				hong = d.get("hong")
 				if doc_so(hong) is None:

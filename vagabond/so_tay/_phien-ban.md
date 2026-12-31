@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1326
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Tên hoặc cỡ viết trên Sổ lệnh khác với mã bánh hệ thống nhận ra thì món hiện chữ cam, không tích sẵn. | Số từ giấy bếp: món hiện chữ cam
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
