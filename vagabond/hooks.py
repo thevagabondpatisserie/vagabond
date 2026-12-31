@@ -1671,6 +1671,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("7-59/10 * * * *", []).append("vagabond.giay_bep_zalo.quet")
 # Giấy bếp phải nộp: 10 phút so ảnh vừa đọc với tờ đã in, nhắc bếp đang trong ca hai lần mỗi ca. Chưa bật đọc ảnh thì không nhắc.
 scheduler_events.setdefault("cron", {}).setdefault("2-59/10 * * * *", []).append("vagabond.giay_nop.quet")
+# Bảng thông báo: 9 giờ sáng nhắc riêng người còn việc tới hạn hôm nay, ngày mai. Không có tin nào có hạn thì dừng ngay.
+scheduler_events.setdefault("cron", {}).setdefault("0 9 * * *", []).append("vagabond.bang_tin.nhac_han")
 # v1213 Thư của giám đốc: mỗi sáng đọc thư mới (chỉ đọc) và tóm tắt. Xong trong ngày rồi, hay chưa bật, thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("5 7-12 * * *", []).append("vagabond.thu_gd.chay_sang")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.

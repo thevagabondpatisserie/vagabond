@@ -2286,10 +2286,17 @@ function btbKhung(mau, s, w, lui) {
 }
 /* THUẦN: một tờ giấy ghim. o: mau, dinh, s (hạt nét), nghieng, noi, khoa, rong */
 function btbTo(o) {
-  return '<div ' + (o.khoa ? 'role="button" tabindex="0" data-phim="1" ' + o.khoa : '') + ' style="position:relative;min-width:0;' + (o.rong ? 'grid-column:1/-1;' : '') + 'padding:22px 12px 12px;transform:rotate(' + o.nghieng + 'deg);cursor:pointer;color:#121619">' +
+  return '<div ' + (o.lac ? 'data-btblac="' + o.lac + '" ' : '') + (o.khoa ? 'role="button" tabindex="0" data-phim="1" ' + o.khoa : '') + ' style="position:relative;min-width:0;' + (o.rong ? 'grid-column:1/-1;' : '') + 'padding:22px 12px 12px;' + (o.lac ? '--ng:' + o.nghieng + 'deg;transform-origin:50% 0;animation:btblac' + o.lac + (o.lac > 1 ? ' 2.6s' : ' 5s') + ' ease-in-out infinite;' : '') + 'transform:rotate(' + o.nghieng + 'deg);cursor:pointer;color:#121619">' +
     btbKhung(BTB_MAU[o.mau], o.s, 1.9, 2) +
     '<span aria-hidden="true" style="position:absolute;left:50%;top:-13px;margin-left:-15px">' + btbDinh(o.dinh, o.s) + '</span><div style="position:relative">' + o.noi + '</div></div>';
 }
+/* Tờ còn nợ việc thì đung đưa quanh đinh ghim: 1 là chưa đọc (nhẹ, thưa), 2 là việc tới hạn mà chưa xong (mạnh, dày). Máy đặt giảm chuyển động thì đứng yên, vẫn còn chip chữ. */
+var BTB_LAC = '<style>@keyframes btblac1{0%,16%,100%{transform:rotate(var(--ng))}4%{transform:rotate(calc(var(--ng) - 2deg))}8%{transform:rotate(calc(var(--ng) + 1.6deg))}12%{transform:rotate(calc(var(--ng) - .8deg))}}@keyframes btblac2{0%,40%,100%{transform:rotate(var(--ng))}6%,20%{transform:rotate(calc(var(--ng) - 3.6deg))}13%,27%{transform:rotate(calc(var(--ng) + 3.6deg))}34%{transform:rotate(calc(var(--ng) - 1.2deg))}}@media (prefers-reduced-motion:reduce){[data-btblac]{animation:none!important}}</style>';
+var BTB_CHIP = { do: ['#C0341D', '#fff'], vang: ['#FFD23F', '#121619'], xanh: ['#14683A', '#fff'] };
+/* THUẦN: chip trạng thái của một thông báo. */
+function btbTt(chu, mau) { var m = BTB_CHIP[mau] || BTB_CHIP.vang; return chu ? '<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.4;background:' + m[0] + ';color:' + m[1] + '">' + h(chu) + '</span>' : ''; }
+/* THUẦN: mã tờ được lắc: mỗi lúc một tờ, việc tới hạn trước, rồi tới tin chưa đọc đứng đầu. */
+function btbToLac(ds) { var c = ds.filter(function (x) { return +x.lac; }).sort(function (a, b) { return b.lac - a.lac; })[0]; return c ? c.ma : ''; }
 function btbDau(chu) { return '<div style="font-size:13px;font-weight:700;color:#3b434a;margin-bottom:4px">' + h(chu) + '</div>'; }
 /* THUẦN: hàng dấu, mỗi tờ giấy một ô: tô rồi là đã nộp. */
 function btbO(xong, tong) {
@@ -2345,18 +2352,18 @@ function btbGiayBep(g, mo) {
 var BTB_TOI_DA = 5;
 /* THUẦN: cả bảng từ câu trả lời của bang_tin.lay. m: {het: bày mọi tờ, giay: {khoá: 1} danh sách đang bày hết} */
 function btbBang(b, m) {
-  var gb = (b.giay || []), ds = b.to || [], con = Math.max(1, BTB_TOI_DA - gb.length), an = m.het ? 0 : Math.max(0, ds.length - con);
+  var gb = (b.giay || []), ds = b.to || [], con = Math.max(1, BTB_TOI_DA - gb.length), an = m.het ? 0 : Math.max(0, ds.length - con), hien, lac;
   var to = gb.map(function (g, i) {
     return btbTo({ mau: 'vang', dinh: '#FF7F50', s: 7 + i * 13, nghieng: -.4, rong: 1, khoa: '', noi: btbGiayBep(g, m.giay) });
-  }).concat((an ? ds.slice(0, con) : ds).map(function (x, i, het) {
+  }).concat((hien = an ? ds.slice(0, con) : ds, lac = btbToLac(hien), hien).map(function (x, i, het) {
     var le = het.length % 2 && i === het.length - 1;
-    return btbTo({ mau: x.mau, dinh: x.dinh, s: 11 + i * 17, nghieng: le ? -.4 : [-.8, 1, -1.1, .7][i % 4], rong: le, khoa: 'data-btbto="' + h(x.ma) + '"',
+    return btbTo({ mau: x.mau, dinh: x.dinh, s: 11 + i * 17, nghieng: le ? -.4 : [-.8, 1, -1.1, .7][i % 4], rong: le, lac: x.ma === lac ? +x.lac : 0, khoa: 'data-btbto="' + h(x.ma) + '"',
       noi: btbDau(x.nhan + (x.ai ? ' · ' + x.ai : '')) + '<div style="font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere">' + h(x.ten) + '</div>' +
-        (x.tin ? (x.phu ? '<div style="font-size:14px;font-weight:700;margin-top:8px;color:#1F3FA8;text-decoration:underline;text-underline-offset:3px">Bấm để đọc</div>' : '')
+        (x.chip ? '<div style="margin-top:8px">' + btbTt(x.chip, x.chip_mau) + '</div>' : '') + (x.tin ? (x.phu || x.html || x.viec ? '<div style="font-size:14px;font-weight:700;margin-top:8px;color:#1F3FA8;text-decoration:underline;text-underline-offset:3px">Bấm để đọc</div>' : '')
           : x.phu ? '<div style="font-size:14px;line-height:1.45;margin-top:4px;color:#3b434a;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">' + h(x.phu) + '</div>' : '') });
   })).join('');
   var nut = (+b.thuong ? '<button type="button" data-btbthuong="1" style="' + BTB_NHE + '">Thưởng nộp giấy</button>' : '') + (+b.ghim ? '<button type="button" data-btbghim="1" style="' + BTB_NUT + '">Ghim tin</button>' : '');
-  return '<div role="region" aria-label="Bảng thông báo" style="position:relative;margin:4px 0 18px;padding:0!important">' +
+  return BTB_LAC + '<div role="region" aria-label="Bảng thông báo" style="position:relative;margin:4px 0 18px;padding:0!important">' +
     btbKhung('#C98A5B', 5, 2.6, 2) + btbKhung('#F6DDB4', 8, 2, 13) +
     '<div style="position:relative;padding:26px 26px 20px"><h2 style="margin:0;font-size:20px;font-weight:700;color:#121619">Bảng thông báo</h2>' +
     (nut ? '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:10px">' + nut + '</div>' : '') + '</div>' +
@@ -2364,6 +2371,9 @@ function btbBang(b, m) {
     (to || '<div style="grid-column:1/-1;font-size:15px;line-height:1.5;color:#121619">Hôm nay chưa có tin nào cho bạn.</div>') +
     (an ? '<button type="button" data-btbhet="" style="' + BTB_NHE + ';grid-column:1/-1;justify-self:center">Xem tất cả, còn ' + an + ' tờ</button>' : '') + '</div></div>';
 }
+/* Bấm thông báo trên điện thoại: /phan-he-nhan-su?mo=<tin> thì bảng tải xong mở luôn tin đó. */
+var BTB_MO = null;
+try { BTB_MO = vgbMoTuDiaChi(location.search, location.pathname, '/phan-he-nhan-su'); } catch (eBtbMo) { BTB_MO = null; }
 var btbS = { kq: null, het: 0, giay: {}, lan: 0 };
 function btbVe() {
   var o = document.getElementById('btbCho');
@@ -2375,6 +2385,7 @@ async function btbTai() {
     var kq = await api('vagabond.bang_tin.lay', {});
     if (lan !== btbS.lan || u !== S.user) return;
     btbS.kq = kq; btbS.u = u; btbVe();
+    if (BTB_MO) { var mo = btbTo1('tin:' + BTB_MO); BTB_MO = null; if (mo) btbXemTin(mo); else toast('Thông báo này đã gỡ khỏi bảng.', 3000); }
   } catch (e) {
     var o = document.getElementById('btbCho');
     if (lan === btbS.lan && o && !btbS.kq) o.innerHTML = '<button type="button" class="btn gh" data-btbtai="1" style="min-height:48px;margin:4px 0 14px">Chưa tải được Bảng thông báo. Bấm để tải lại</button>';
@@ -2435,7 +2446,7 @@ function btbHop(tua, ve, bam) {
   var hop = { dong: function () { ov.remove(); }, tim: function (q) { return ov.querySelector(q); }, song: function () { return ov.isConnected; },
     ve: function () { var v = ve(); ov.querySelector('[data-than]').innerHTML = v.than; ov.querySelector('[data-chan]').innerHTML = v.chan; } };
   document.body.appendChild(ov); hop.ve();
-  ov.onclick = function (e) { if (e.target === ov || e.target.closest('.x')) return hop.dong(); bam(e, hop); };
+  ov.onclick = function (e) { if (e.target === ov || e.target.closest('.x')) return hop.hoiDong ? hop.hoiDong() : hop.dong(); bam(e, hop); };
   return hop;
 }
 /* Nội dung tin có định dạng: chỉ giữ các thẻ thanh soạn thảo tạo ra, bỏ mọi thứ khác (kể cả chữ dán từ Word, Zalo). Máy chủ lọc lại lần nữa. */
@@ -2454,29 +2465,91 @@ function btbSach(html) {
       Array.from(c.attributes).forEach(function (a) { c.removeAttribute(a.name); });
       if (mau) { c.style.color = mau; if (!BTB_MAUCHU.some(function (m) { var t = document.createElement('i'); t.style.color = m[0]; return t.style.color === c.style.color; })) c.style.color = ''; }
       if (giua) c.style.textAlign = 'center';
-      if (c.tagName === 'A' && /^(https?:\/\/|\/)/.test(href)) { c.setAttribute('href', href); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); }
-      if (c.tagName === 'IMG') { if (/^\/(private\/)?files\//.test(src)) c.setAttribute('src', src); else c.remove(); }
+      if (c.tagName === 'A' && /^(https?:\/\/|\/(?![\/\\]))/.test(href)) { c.setAttribute('href', href); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); }
+      if (c.tagName === 'IMG') { if (/^\/files\//.test(src)) c.setAttribute('src', src); else c.remove(); }
     });
   })(d);
   return d.innerHTML;
 }
 /* Kiểu chữ dùng chung cho ô soạn và màn đọc, để soạn thế nào người đọc thấy y vậy. */
 var BTB_CSS = '<style>.btbnd{font-size:16px;line-height:1.6;color:#121619;overflow-wrap:anywhere}.btbnd p,.btbnd div{margin:0 0 10px}.btbnd h3{font-size:20px;line-height:1.35;font-weight:700;margin:14px 0 6px}.btbnd ul,.btbnd ol{margin:0 0 10px;padding-left:24px}.btbnd ul{list-style:disc}.btbnd ol{list-style:decimal}.btbnd li{margin:0 0 4px;display:list-item}.btbnd a{color:#1F3FA8;text-decoration:underline}.btbnd img{display:block;max-width:100%;height:auto;border-radius:12px;margin:8px 0}.btbnd b,.btbnd strong{font-weight:700}.btbnd i,.btbnd em{font-style:italic}.btbsoan:empty:before{content:attr(data-goi);color:#6b7280}.btbsoan:focus{outline:none}</style>';
-/* THUẦN: thân màn đọc đủ một tin. x: ten, html hoặc phu, boi, ai, den */
+/* THUẦN: thân màn đọc đủ một tin. Việc phải làm đứng trên cùng, trước cả nội dung. x: ten, html hoặc phu, boi, ai, den, viec, han */
 function btbDocTin(x) {
   return BTB_CSS + '<div style="font-size:24px;font-weight:700;line-height:1.3;overflow-wrap:anywhere">' + h(x.ten) + '</div>' +
-    '<div style="font-size:14px;line-height:1.5;margin:6px 0 14px;padding-bottom:12px;border-bottom:1.5px solid #e4e7ec;color:#4b5563">' + h(x.boi) + (x.luc ? ' · ' + h(x.luc) : '') + ' · ' + h(x.ai) + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;margin:6px 0 14px;color:#4b5563">' + h(x.boi) + (x.luc ? ' · ' + h(x.luc) : '') + ' · ' + h(x.ai) + '</div>' +
+    (x.viec ? '<div style="background:#FFF3BF;border-radius:14px;padding:12px 14px;margin-bottom:14px"><div style="font-size:14px;font-weight:700;color:#3b434a">Việc cần làm' + (x.han ? ' · Xong trước hết ngày ' + dmy(x.han) : '') + '</div><div style="font-size:18px;font-weight:700;line-height:1.4;margin-top:3px;overflow-wrap:anywhere">' + h(x.viec) + '</div>' + (x.chip ? '<div style="margin-top:8px">' + btbTt(x.chip, x.chip_mau) + '</div>' : '') + '</div>' : '') +
     (x.html ? '<div class="btbnd">' + btbSach(x.html) + '</div>' : x.phu ? '<div class="btbnd" style="white-space:pre-line">' + h(x.phu) + '</div>' : '') +
+    (x.hoi ? '<div style="border-top:1.5px solid #e4e7ec;margin-top:14px;padding-top:12px;font-size:15px;line-height:1.5"><b>Bạn hỏi:</b> ' + h(x.hoi) + '<br>' + (x.dap ? '<b>Trả lời:</b> ' + h(x.dap) : '<span style="color:#4b5563">Đang chờ người đăng trả lời.</span>') + '</div>' : '') +
     '<div style="font-size:14px;line-height:1.5;margin-top:16px;color:#4b5563">Tự gỡ khỏi bảng sau ngày ' + dmy(x.den) + '</div>';
 }
 function btbXemTin(x) {
+  var xin = !+x.cua_minh, moi = x;
   btbHop(x.nhan, function () {
-    return { than: btbDocTin(x),
-      chan: +x.go ? '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-go1="1" style="margin:0;min-height:48px;flex:1">Gỡ khỏi bảng</button><button type="button" class="btn" data-sua1="1" style="margin:0;min-height:48px;flex:1">Sửa</button></div>' : '<button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px">Đã đọc</button>' };
+    x = moi;
+    var hoi = '<button type="button" class="btn gh" data-hoi1="1" style="margin:0;min-height:48px;flex:1;padding:0 8px">Chưa rõ, hỏi lại</button>';
+    return { than: btbDocTin(x) + (+x.go ? '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" data-ai1="1" style="' + BTB_NHE + '">Ai đã đọc, đã làm</button><button type="button" data-sua1="1" style="' + BTB_NHE + '">Sửa</button><button type="button" data-go1="1" style="' + BTB_NHE + '">Gỡ khỏi bảng</button></div>' : ''),
+      chan: '<div style="display:flex;flex-direction:row;gap:8px">' + (!xin ? '<button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px;flex:1">Đóng</button>'
+        : !x.viec ? hoi + '<button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px;flex:1">Đã hiểu</button>'
+        : +x.xong ? '<button type="button" class="btn gh" data-chua1="1" style="margin:0;min-height:48px;flex:1;padding:0 8px">Bấm nhầm, chưa xong</button><button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px;flex:1">Đóng</button>'
+        : hoi + '<button type="button" class="btn" data-xong1="1" style="margin:0;min-height:48px;flex:1;padding:0 8px">Đã làm xong</button>') + '</div>' };
   }, async function (e, hop) {
+    var t = function (q) { return e.target.closest('[data-' + q + ']'); };
+    if (t('dong')) return hop.dong();
+    if (t('ai1')) return btbTheoDoi(x);
+    if (t('sua1')) { hop.dong(); return btbGhim(x); }
+    if (t('go1')) { if (await confirmSheet('Gỡ thông báo này?', 'Mọi người không còn thấy trên bảng. Muốn hiện lại thì phải soạn tin mới.', 'Gỡ khỏi bảng', true) && await btbGoi('vagabond.bang_tin.go', { ma: x.tin }, 'Đã gỡ tin.')) hop.dong(); return; }
+    if (t('xong1') || t('chua1')) {
+      var xong = !!t('xong1');
+      if (await btbGoi('vagabond.bang_tin.tra', { ma: x.tin, viec: xong ? 'xong' : 'chua' }, xong ? 'Đã ghi là làm xong.' : 'Đã đổi lại là chưa xong.')) { if (xong) hop.dong(); else { moi = btbTo1(x.ma) || x; hop.ve(); } }
+      return;
+    }
+    if (t('hoi1')) {
+      var c = await promptSheet('Bạn chưa rõ chỗ nào?', 'Ví dụ: Bếp Baker có phải dự không');
+      if (c && await btbGoi('vagabond.bang_tin.tra', { ma: x.tin, viec: 'hoi', chu: c }, 'Đã gửi câu hỏi tới người đăng.') && hop.song()) { moi = btbTo1(x.ma) || x; hop.ve(); }
+    }
+  });
+  if (xin && !+x.xem) api('vagabond.bang_tin.xem', { ma: x.tin }).then(function () {
+    var c = btbTo1(x.ma);
+    if (!c) return;
+    c.xem = 1; if (+c.lac === 1) c.lac = 0; if (!c.viec) c.chip = '';
+    btbVe();
+  }, function () { /* Chưa ghi được là đã đọc thì tờ còn lắc, lần mở sau ghi lại. */ });
+}
+/* Màn con của scrNhom: người đăng xem ai chưa đọc, chưa làm, đang hỏi; nhắc đúng những người đó. */
+async function btbTheoDoi(x) {
+  var d, loc = 'no', ham = 'vagabond.bang_tin.';
+  try { d = await api(ham + 'theo_doi', { ma: x.tin }); } catch (e) { return toast(errMsg(e), 4000); }
+  var no = function (r) { return !+r.xem || (d.viec && !+r.xong); }, hoi = function (r) { return !!r.hoi; }, roi = function (r) { return !no(r); };
+  btbHop('Ai đã đọc, đã làm', function () {
+    var LOC = { no: no, hoi: hoi, xong: roi }, ds = d.dong.filter(LOC[loc]), n = function (k) { return d.dong.filter(LOC[k]).length; };
+    var so = function (a, chu) { return '<div style="flex:1;background:#f4f6fb;border-radius:14px;padding:10px 12px"><div style="font-size:24px;font-weight:700">' + a + '<span style="font-size:15px;font-weight:600;color:#4b5563"> / ' + d.tong + '</span></div><div style="font-size:14px;color:#4b5563">' + chu + '</div></div>'; };
+    return { than: '<div style="font-size:17px;font-weight:700;line-height:1.35;margin-bottom:10px">' + h(x.ten) + '</div><div style="display:flex;flex-direction:row;gap:8px;margin-bottom:12px">' + so(d.xem, 'đã đọc') + (d.viec ? so(d.xong, 'đã làm xong') : '') + '</div>' +
+      btbHang([['no', d.viec ? 'Chưa xong' : 'Chưa đọc'], ['hoi', 'Có hỏi'], ['xong', d.viec ? 'Đã xong' : 'Đã đọc']].map(function (k) { return btbChip('data-tl="' + k[0] + '"', k[1] + ' ' + n(k[0]), loc === k[0]); }).join('')) +
+      '<div style="margin-top:6px">' + (ds.map(function (r) {
+        var tt = !+r.xem ? ['Chưa đọc', 'do'] : d.viec && !+r.xong ? ['Đã đọc, chưa làm', 'vang'] : [d.viec ? 'Đã làm xong' : 'Đã đọc', 'xanh'];
+        return '<div style="padding:10px 0;border-bottom:1px solid #e4e7ec"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;overflow-wrap:anywhere">' + h(r.ten) + '</div><div style="font-size:13px;color:#4b5563">' + h(r.bo_phan) + '</div></div>' + btbTt(tt[0], tt[1]) + '</div>' +
+          (r.hoi ? '<div style="font-size:15px;line-height:1.45;margin-top:6px"><b>Hỏi:</b> ' + h(r.hoi) + (r.dap ? '<br><b>Trả lời:</b> ' + h(r.dap) : '') + '</div>' + (r.dap ? '' : '<button type="button" data-dap="' + h(r.u) + '" style="' + BTB_NHE + ';margin-top:8px">Trả lời</button>') : '') + '</div>';
+      }).join('') || '<div style="font-size:15px;padding:16px 0;color:#4b5563">Không có ai trong mục này.</div>') + '</div>' +
+      (+d.khong_tk ? '<div style="font-size:14px;line-height:1.5;margin-top:12px;color:#4b5563">Còn ' + d.khong_tk + ' nhân viên chưa có tài khoản app nên không nhận được, cần báo trực tiếp.</div>' : ''),
+      chan: n('no') ? '<button type="button" class="btn" data-nhac1="1" style="margin:0;min-height:48px">Nhắc ' + n('no') + ' người ' + (d.viec ? 'chưa xong' : 'chưa đọc') + '</button>' : '<button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px">Đóng</button>' };
+  }, async function (e, hop) {
+    var n;
     if (e.target.closest('[data-dong]')) return hop.dong();
-    if (e.target.closest('[data-sua1]')) { hop.dong(); return btbGhim(x); }
-    if (e.target.closest('[data-go1]') && await btbGoi('vagabond.bang_tin.go', { ma: x.tin }, 'Đã gỡ tin.')) hop.dong();
+    if ((n = e.target.closest('[data-tl]'))) { loc = n.getAttribute('data-tl'); return hop.ve(); }
+    try {
+      if ((n = e.target.closest('[data-dap]'))) {
+        var c = await promptSheet('Trả lời câu hỏi', 'Người hỏi nhận trên điện thoại');
+        if (!c) return;
+        d = await api(ham + 'dap', { ma: x.tin, nguoi: n.getAttribute('data-dap'), chu: c });
+        if (hop.song()) hop.ve();
+        return toast('Đã gửi câu trả lời.', 3000);
+      }
+      if (!(n = e.target.closest('[data-nhac1]')) || n.disabled) return;
+      n.disabled = true;
+      var kq = await api(ham + 'nhac', { ma: x.tin });
+      toast(+kq.gui ? 'Đã nhắc ' + kq.gui + ' người.' + (+kq.vua ? ' ' + kq.vua + ' người vừa được nhắc trong 3 giờ qua.' : '') : 'Mọi người chưa xong đều vừa được nhắc trong 3 giờ qua.', 4000);
+    } catch (er) { toast(errMsg(er), 4000); }
+    if (n) n.disabled = false;
   });
 }
 function btbChip(attr, chu, dang) {
@@ -2504,7 +2577,7 @@ function btbThanh() {
 async function btbGhim(cu) {
   var k;
   try { k = await api('vagabond.bang_tin.khung_ghim', {}); } catch (e) { return toast(errMsg(e), 4000); }
-  var f = Object.assign({ loai: 'chung', pham_vi: +k.cong_ty ? 'cong_ty' : 'bo_phan', bo_phan: k.bo_phan.length === 1 ? k.bo_phan[0].ma : '', nguoi: '', bao: 1, den_ngay: addDays(today(), 7), thu: {} }, cu && cu.sua);
+  var f = Object.assign({ loai: 'chung', pham_vi: +k.cong_ty ? 'cong_ty' : 'bo_phan', bo_phan: k.bo_phan.length === 1 ? k.bo_phan[0].ma : '', nguoi: '', bao: 1, han: '', den_ngay: addDays(today(), 7), thu: {} }, cu && cu.sua);
   function ten(ds, ma) { return (ds.filter(function (x) { return x.ma === ma; })[0] || {}).ten || ''; }
   /* Phần chọn vẽ lại mỗi lần bấm; tiêu đề và ô soạn đứng yên để không mất con trỏ, không đứt bộ gõ tiếng Việt. */
   function tuy() {
@@ -2520,10 +2593,26 @@ async function btbGhim(cu) {
   var vung = null, hop = btbHop(cu ? 'Sửa thông báo' : 'Soạn thông báo', function () {
     return { than: BTB_CSS + btbNhom('Tiêu đề', '<input class="nt" data-gtua maxlength="80" value="' + h(cu ? cu.ten : '') + '" placeholder="Ví dụ: Lịch nghỉ Tết" style="margin:0;min-height:48px;padding:0 12px;font-size:17px;font-weight:700">') +
       btbNhom('Nội dung', '<div style="border:1.5px solid #d0d5dd;border-radius:13px;background:#fff">' + btbThanh() + '<div class="btbnd btbsoan" data-gnd contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung thông báo" data-goi="Viết nội dung thông báo" style="min-height:190px;padding:12px 14px">' + (cu ? btbSach(cu.html || h(cu.phu || '').replace(/\n/g, '<br>')) : '') + '</div></div>') +
+      '<div style="background:#FFF3BF;border-radius:14px;padding:12px 14px;margin-top:14px"><div style="font-size:15px;font-weight:700">Việc cần làm</div><div style="font-size:13px;line-height:1.45;margin:2px 0 8px;color:#3b434a">Ghi một việc, bắt đầu bằng động từ. Tin chỉ để biết thì bỏ trống.</div>' +
+        '<input class="nt" data-gviec maxlength="140" value="' + h(f.viec || '') + '" placeholder="Ví dụ: Bấm nhận ca họp thứ Bảy" aria-label="Việc cần làm" style="margin:0;min-height:48px;padding:0 12px;font-size:16px"><div style="display:flex;flex-direction:row;gap:8px;margin-top:8px"><button type="button" class="btn gh" data-ghan="1" style="margin:0;min-height:48px;flex:1;padding:0 8px"></button><button type="button" class="btn gh" data-ggon="1" style="margin:0;min-height:48px;flex:1;padding:0 8px">Viết gọn giúp</button></div></div>' +
       '<div data-tuy>' + tuy() + '</div>',
       chan: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-gxem="1" style="margin:0;min-height:48px;flex:1">Xem trước</button><button type="button" class="btn" data-gok="1" style="margin:0;min-height:48px;flex:1.4">' + (cu ? 'Lưu thay đổi' : 'Ghim lên bảng') + '</button></div>' };
   }, async function (e, hop) {
-    var n, ve = function () { hop.tim('[data-tuy]').innerHTML = tuy(); };
+    var n, ve = function () { hop.tim('[data-tuy]').innerHTML = tuy(); nutHan(); };
+    if (e.target.closest('[data-ghan]')) return pickDate(f.han || addDays(today(), 1), function (v) { f.han = v || ''; if (v && f.den_ngay < v) f.den_ngay = addDays(v, 2); ve(); }, 'Hạn làm xong');
+    if ((n = e.target.closest('[data-ggon]'))) {
+      if (n.disabled) return;
+      n.disabled = true; n.textContent = 'Đang đọc...';
+      try {
+        var gon = await api('vagabond.bang_tin.viet_gon', { tieu_de: tin().tieu_de, noi_dung: tin().noi_dung });
+        if (!hop.song()) return;
+        if (!tin().tieu_de) hop.tim('[data-gtua]').value = gon.tieu_de;
+        if (gon.viec) { hop.tim('[data-gviec]').value = gon.viec; if (gon.han) { f.han = gon.han; if (f.den_ngay < f.han) f.den_ngay = addDays(f.han, 2); } }
+        toast(gon.viec ? 'Đã điền việc và hạn. Đọc lại trước khi ghim.' : 'Thông báo này chỉ để biết, chưa thấy việc nào phải làm.', 4000); ve();
+      } catch (er) { toast(errMsg(er), 4000); }
+      n.disabled = false; n.textContent = 'Viết gọn giúp';
+      return;
+    }
     if ((n = e.target.closest('[data-dd]'))) return dinhDang(n.getAttribute('data-dd'));
     if ((n = e.target.closest('[data-dm]'))) { hop.tim('[data-hangmau]').hidden = true; return lenh('foreColor', n.getAttribute('data-dm')); }
     if ((n = e.target.closest('[data-gl]'))) { f.loai = n.getAttribute('data-gl'); return ve(); }
@@ -2533,19 +2622,24 @@ async function btbGhim(cu) {
     if (e.target.closest('[data-gbp]')) return sheet('Chọn bộ phận', k.bo_phan.map(function (x) { return { value: x.ma, label: x.ten }; }), f.bo_phan, function (it) { f.bo_phan = it.value; ve(); }, 'tim');
     if (e.target.closest('[data-gng]')) return sheet('Chọn nhân viên', k.nguoi.map(function (x) { return { value: x.ma, label: x.ten, phu: x.bo_phan }; }), f.nguoi, function (it) { f.nguoi = it.value; ve(); }, 'tim');
     if (e.target.closest('[data-gden]')) return pickDate(f.den_ngay, function (v) { if (v) { f.den_ngay = v; ve(); } }, 'Ngày cuối còn hiện');
-    if (e.target.closest('[data-gxem]')) { var t = tin(); return t.tieu_de ? btbHop('Xem trước', function () { return { than: btbDocTin({ ten: t.tieu_de, html: t.noi_dung, boi: 'Bạn', ai: f.pham_vi === 'cong_ty' ? 'Cả công ty' : ten(k.bo_phan, f.bo_phan) || ten(k.nguoi, f.nguoi), den: f.den_ngay }), chan: '<button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px">Quay lại sửa</button>' }; }, function (e2, h2) { if (e2.target.closest('[data-dong]')) h2.dong(); }) : toast('Ghi tiêu đề thông báo.', 3000); }
+    if (e.target.closest('[data-gxem]')) { var t = tin(); return t.tieu_de ? btbHop('Xem trước', function () { return { than: btbDocTin({ ten: t.tieu_de, html: t.noi_dung, boi: 'Bạn', ai: f.pham_vi === 'cong_ty' ? 'Cả công ty' : ten(k.bo_phan, f.bo_phan) || ten(k.nguoi, f.nguoi), den: f.den_ngay, viec: t.viec, han: t.han }), chan: '<button type="button" class="btn" data-dong="1" style="margin:0;min-height:48px">Quay lại sửa</button>' }; }, function (e2, h2) { if (e2.target.closest('[data-dong]')) h2.dong(); }) : toast('Ghi tiêu đề thông báo.', 3000); }
     if (!(n = e.target.closest('[data-gok]')) || n.disabled) return;
     var g = tin();
     if (!g.tieu_de) return toast('Ghi tiêu đề thông báo.', 3000);
     if (f.pham_vi === 'bo_phan' && !f.bo_phan) return toast('Chọn bộ phận nhận thông báo.', 3000);
     if (f.pham_vi === 'nguoi' && !f.nguoi) return toast('Chọn nhân viên nhận thông báo.', 3000);
     n.disabled = true;
-    var ok = await btbGoi('vagabond.bang_tin.ghim', { loai: f.loai, pham_vi: f.pham_vi, bo_phan: f.bo_phan, nguoi: f.nguoi, tieu_de: g.tieu_de, noi_dung: g.noi_dung, den_ngay: f.den_ngay,
-      thu: Object.keys(f.thu).filter(function (i) { return f.thu[i]; }).join(',') }, 'Đã ghim lên bảng.');
+    var ok = await btbGoi('vagabond.bang_tin.ghim', { loai: f.loai, pham_vi: f.pham_vi, bo_phan: f.bo_phan, nguoi: f.nguoi, tieu_de: g.tieu_de, noi_dung: g.noi_dung, den_ngay: f.den_ngay, viec: g.viec, han: g.han, bao: f.bao ? 1 : 0, dinh_dang: 1, ma: cu ? cu.tin : '',
+      thu: Object.keys(f.thu).filter(function (i) { return f.thu[i]; }).join(',') }, cu ? 'Đã lưu thay đổi.' : 'Đã ghim lên bảng.');
     if (ok) hop.dong(); else n.disabled = false;
   });
   var o = hop.tim('[data-gnd]'), th = hop.tim('[data-thanh]');
-  function tin() { return { tieu_de: hop.tim('[data-gtua]').value.trim(), noi_dung: btbSach(o.innerHTML) }; }
+  function tin() { var v = hop.tim('[data-gviec]').value.trim(); return { tieu_de: hop.tim('[data-gtua]').value.trim(), noi_dung: btbSach(o.innerHTML), viec: v, han: v ? f.han : '' }; }
+  function nutHan() { hop.tim('[data-ghan]').textContent = f.han ? 'Hạn ' + dmy(f.han) : 'Chọn hạn'; }
+  nutHan();
+  var dau = JSON.stringify(tin());
+  /* Chạm nhầm ra ngoài thì không mất bài đang soạn. */
+  hop.hoiDong = async function () { if (JSON.stringify(tin()) === dau || await confirmSheet('Bỏ bản đang soạn?', 'Phần vừa viết chưa ghim lên bảng sẽ mất.', 'Bỏ bản này', true)) hop.dong(); };
   function giuVung() { var s = getSelection(); if (s.rangeCount && o.contains(s.anchorNode)) vung = s.getRangeAt(0).cloneRange(); }
   function lenh(ten, gt) {
     o.focus({ preventScroll: true });
@@ -2559,7 +2653,7 @@ async function btbGhim(cu) {
     if (v === 'to') return lenh('formatBlock', String(document.queryCommandValue('formatBlock')).toLowerCase() === 'h3' ? 'p' : 'h3');
     if (v === 'giua') return lenh(document.queryCommandState('justifyCenter') ? 'justifyLeft' : 'justifyCenter');
     if (v === 'link') { if (!vung || vung.collapsed) return toast('Bôi đen chữ cần gắn liên kết rồi bấm lại.', 3000); var u = await promptSheet('Dán địa chỉ liên kết', 'https://'); return u ? lenh('createLink', u) : 0; }
-    if (v === 'anh') return toast('Bản xem thử chưa tải hình.', 3000);
+    if (v === 'anh') return kmChonAnhWeb(function (url) { if (hop.song()) lenh('insertImage', url); }, { ten: 'thong-bao', bao: 'Đã thêm hình.' });
     lenh(v);
   }
   /* Giữ vùng đang bôi đen khi chạm thanh định dạng. */

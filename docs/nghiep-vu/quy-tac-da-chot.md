@@ -976,3 +976,10 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## Thông báo có việc cần làm, tờ ghim biết lắc (anh Việt 31/12/2026, v1330)
+- Anh Việt: "ghim cái tiêu đề thông báo lên bảng ghim... khi bấm vào sẽ nhảy ra full cái thông báo, có màn để soạn thảo thông báo (chữ đậm, in nghiêng,...)"; "Nhiều khi cứ thông báo hết mà cũng chả đứa nào đọc... thông báo cũng không tạo ra được cái action cho nhân viên".
+- Tờ chỉ lắc khi người xem còn nợ: chưa đọc (nhẹ), việc còn tối đa một ngày tới hạn mà chưa xong (mạnh). Mỗi lúc một tờ. Một nguồn `bang_tin_thuan.lac`.
+- Nhắc đúng người còn nợ, không nhắc cả nhóm: người đăng bấm, hoặc máy tự nhắc 9 giờ sáng, mỗi hạn một lần. Chỉ nhắc, không chặn chấm công hay việc khác.
+- Đổi việc hay đổi hạn thì mọi người đọc lại; sửa chữ thì không.
+- Nội dung lọc ở máy chủ bằng `bang_tin_thuan.sach_html`. Ca chốt `thu_thong_bao_viec_1330` (khung và bench).

@@ -65,6 +65,7 @@ TEN_VIEC = {
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",
 	"atelier_app_ai": "App AI của Vagabond Atelier",
 	"zalo_giam_doc": "Đọc và soạn trả lời Zalo của giám đốc",
+	"bang_tin_viet_gon": "Rút việc cần làm từ thông báo nội bộ",
 	"thu_giam_doc": "Tóm tắt thư của giám đốc",
 	"khac": "Việc khác",
 }

@@ -180,7 +180,7 @@ def _thay():
 def _kiem():
 	d = {"loai": "chung", "pham_vi": "cong_ty", "tieu_de": " Họp  chung ", "noi_dung": "", "den_ngay": NAY}
 	la("gọn chữ", B.kiem_tin(d, NAY)["tieu_de"], "Họp chung")
-	for nhan, x in (("tiêu đề", {"tieu_de": " "}), ("dài", {"tieu_de": "a" * 81}), ("nội dung", {"noi_dung": "a" * 501}), ("quá hạn", {"den_ngay": NAY - timedelta(days=1)}), ("không ngày", {"den_ngay": None}),
+	for nhan, x in (("tiêu đề", {"tieu_de": " "}), ("dài", {"tieu_de": "a" * 81}), ("nội dung", {"noi_dung": "a" * 5001}), ("quá hạn", {"den_ngay": NAY - timedelta(days=1)}), ("không ngày", {"den_ngay": None}),
 			("60 ngày", {"den_ngay": NAY + timedelta(days=61)}), ("loại", {"loai": "x"}), ("phạm vi", {"pham_vi": "x"}), ("thứ", {"loai": "nhac", "thu": "4"})):
 		nem(nhan, lambda x=x: B.kiem_tin(dict(d, **x), NAY), ValueError)
 	la("thứ lạ bị bỏ", B.kiem_tin(dict(d, loai="nhac", thu="1,9,x"), NAY)["thu"], "1")

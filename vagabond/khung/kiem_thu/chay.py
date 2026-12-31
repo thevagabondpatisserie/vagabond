@@ -998,6 +998,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
 	thu_bang_tin_1262,
+	thu_thong_bao_viec_1330,
 	# v1271 logo app theo dịp, số thông báo ở góc biểu tượng app (anh Việt 31/12/2026).
 	thu_logo_dip_1271,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).

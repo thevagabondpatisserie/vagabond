@@ -11,6 +11,17 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1330
+- Bảng thông báo ở phân hệ Nhân sự
+- Soạn thông báo, giao việc và nhắc người chưa làm
+Mới: Thông báo soạn được chữ đậm, nghiêng, màu, danh sách, hình. Bảng ghim chỉ hiện tiêu đề, bấm vào ra đủ nội dung. | Soạn thông báo, giao việc và nhắc người chưa làm
+Mới: Thông báo ghi được Việc cần làm và Hạn. Tờ ghim lắc khi chưa đọc hoặc sắp tới hạn mà chưa xong. | Bảng thông báo ở phân hệ Nhân sự
+Mới: Người đăng xem được ai chưa đọc, ai chưa xong, ai đang hỏi và nhắc riêng những người đó. | Soạn thông báo, giao việc và nhắc người chưa làm
+Việc Sales / Quầy: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Bếp / Kho: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Marketing: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Kế toán / Thu mua: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

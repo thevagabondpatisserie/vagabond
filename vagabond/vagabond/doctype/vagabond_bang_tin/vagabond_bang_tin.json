@@ -8,6 +8,11 @@
   "loai",
   "tieu_de",
   "noi_dung",
+  "noi_dung_html",
+  "viec",
+  "han",
+  "bao",
+  "ban",
   "pham_vi",
   "bo_phan",
   "nguoi",
@@ -36,6 +41,38 @@
    "fieldname": "noi_dung",
    "fieldtype": "Small Text",
    "label": "Nội dung",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung_html",
+   "fieldtype": "Long Text",
+   "label": "Nội dung có định dạng",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "viec",
+   "fieldtype": "Data",
+   "label": "Việc cần làm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "han",
+   "fieldtype": "Date",
+   "label": "Hạn làm xong",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "bao",
+   "fieldtype": "Check",
+   "label": "Báo lên điện thoại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban",
+   "fieldtype": "Int",
+   "label": "Lần đổi việc hoặc hạn",
    "read_only": 1
   },
   {
@@ -102,7 +139,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 23:00:00.000000",
+ "modified": "2027-01-01 01:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bang Tin",

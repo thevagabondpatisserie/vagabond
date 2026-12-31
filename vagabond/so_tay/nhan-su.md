@@ -1906,23 +1906,42 @@ Giám đốc hoặc Chủ công ty bấm [[Áp dụng]], xem người thêm/bớ
 Trong [[Lịch sử]], chọn [[Quay lại bản này]] hoặc [[Tắt áp dụng]], xem trước rồi xác nhận. Tắt trở về quyền theo gói, máy vẫn không cấp lại quyền đã gỡ. Không thay quyền lập, duyệt, chi. Người khác nhận quyền khi mở lại app.
 
 ## Bảng thông báo ở phân hệ Nhân sự
-Từ khoá: bảng thông báo, ghim tin, tin công ty, nhắc nhở, việc riêng, thông báo chung, gỡ tin
+Từ khoá: bảng thông báo, tin công ty, nhắc nhở, việc riêng, thông báo chung, tờ ghim lắc, đã làm xong, chưa rõ, hỏi lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên; ghim tin: giám đốc, quản lý bộ phận | Nhân sự, dưới nút Chấm công | [[Ghim tin]] |
+| Mọi nhân viên | Nhân sự, dưới nút Chấm công | [[Đã làm xong]] |
 
 **Các bước**
 1. Mở phân hệ Nhân sự. Hệ thống tự ghim việc của bạn: ca sắp tới, hồ sơ còn thiếu, đơn chờ bạn duyệt, lịch mới, ngày lễ sắp tới.
 2. Bấm vào tờ nào thì mở đúng màn để làm việc đó. Làm xong thì tờ tự gỡ.
-3. Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
-4. Giám đốc, quản lý bấm [[Ghim tin]], chọn Thông báo hay Nhắc nhở, chọn ai thấy tin, ghi tiêu đề, chọn ngày cuối còn hiện rồi bấm [[Ghim lên bảng]].
+3. Tờ Thông báo chỉ hiện tiêu đề. Bấm vào để đọc đủ. Khung vàng trên cùng là việc bạn phải làm và hạn.
+4. Làm xong thì bấm [[Đã làm xong]]. Chưa hiểu thì bấm [[Chưa rõ, hỏi lại]], câu hỏi tới thẳng người đăng, câu trả lời hiện ngay trong thông báo đó.
 
 **Lưu ý**
-- Chỉ ghim điều app không tự biết. Tin tự gỡ sau ngày cuối đã chọn, tối đa 60 ngày.
-- Nhắc nhở chỉ hiện vào những thứ đã chọn.
-- Quản lý ghim trong bộ phận mình phụ trách. Tin cho cả công ty do giám đốc ghim.
-- Tin chọn Một nhân viên thì chỉ người đó và người ghim thấy, app báo lên điện thoại của họ. Không ghi tiền, lương lên bảng.
+- Tờ lắc nhẹ là bạn chưa đọc. Tờ lắc mạnh, có nhãn đỏ là việc còn tối đa một ngày tới hạn mà chưa xong. Mỗi lúc chỉ một tờ lắc.
+- Còn một ngày tới hạn mà chưa xong thì 9 giờ sáng điện thoại của bạn được nhắc một lần.
+- Bấm nhầm Đã làm xong thì mở lại thông báo, bấm Bấm nhầm, chưa xong.
+- Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
+
+## Soạn thông báo, giao việc và nhắc người chưa làm
+Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc cần làm, hạn, ai chưa đọc, nhắc nhân viên, gỡ tin, sửa thông báo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản lý bộ phận | Nhân sự, Bảng thông báo | [[Ghim tin]] |
+
+**Các bước**
+1. Bấm [[Ghim tin]], ghi tiêu đề và nội dung. Bôi đen chữ rồi bấm nút trên thanh để làm đậm, nghiêng, đổi màu, tạo danh sách, gắn liên kết, thêm hình.
+2. Ghi một việc vào ô Việc cần làm, chọn hạn. Bấm [[Viết gọn giúp]] thì hệ thống đọc nội dung và điền sẵn hai ô này, bạn đọc lại.
+3. Chọn ai nhận, có báo lên điện thoại không, ngày cuối còn hiện. Bấm Xem trước rồi [[Ghim lên bảng]].
+4. Mở lại thông báo, bấm [[Ai đã đọc, đã làm]] để xem ai chưa đọc, ai chưa xong, ai đang hỏi. Bấm nút Nhắc để báo điện thoại đúng những người đó.
+
+**Lưu ý**
+- Tin chỉ để biết thì bỏ trống Việc cần làm. Theo thứ trong tuần thì mỗi ngày hiện là một lượt đọc, làm mới.
+- Sửa chữ thì người nhận không bị báo lại. Đổi việc hay đổi hạn thì mọi người phải đọc và làm lại.
+- Mỗi người được nhắc cách nhau ít nhất 3 giờ. Tin tối đa 60 ngày.
+- Quản lý ghim trong bộ phận mình phụ trách, tin cả công ty do giám đốc ghim. Không ghi tiền, lương lên bảng.
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không
 Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy

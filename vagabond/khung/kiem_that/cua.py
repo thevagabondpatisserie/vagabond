@@ -499,6 +499,7 @@ from vagabond.khung.kiem_that import thu_chuyen_ve_quay_1230  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_truong_phong_sales_1229  # noqa: F401,E402
 # v1262 Bảng thông báo, giấy bếp phải nộp, phiếu thưởng nháp không vượt trần.
 from vagabond.khung.kiem_that import thu_bang_tin_1262  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_thong_bao_viec_1330  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_loc_chi_nhanh_1300  # noqa: F401,E402
 # v1268 đối chiếu sổ phụ ngân hàng với sao kê và sổ cái.
 from vagabond.khung.kiem_that import thu_so_phu_1268  # noqa: F401,E402
