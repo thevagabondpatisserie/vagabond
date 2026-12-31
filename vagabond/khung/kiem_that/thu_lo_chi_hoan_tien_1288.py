@@ -31,9 +31,9 @@ PE, SI = "Payment Entry", "Sales Invoice"
 
 @contextlib.contextmanager
 def _tk(ba):
-	"""Tài khoản chi hoàn tiền là Bank Account của ca; không gửi tin cho nhóm nào."""
+	"""Tài khoản chi hoàn tiền là Bank Account của ca, coi như đã nối SePay (bench chưa khai bản đồ SePay); không gửi tin cho nhóm nào."""
 	with patch.object(ht, "tk_chi", lambda cong_ty=None: ba), patch.object(ht, "_bao_sales_da_hoan", lambda ho_so: None), \
-			patch.object(lc, "_vet", lambda *a, **k: None):
+			patch.object(lc, "_vet", lambda *a, **k: None), patch("vagabond.doi_soat_sepay.tai_khoan_duoc_khop", lambda: {ba}):
 		yield
 
 

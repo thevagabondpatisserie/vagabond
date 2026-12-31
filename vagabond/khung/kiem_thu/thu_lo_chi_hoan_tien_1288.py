@@ -167,4 +167,4 @@ def _webhook():
 def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "lo_chi_hoan_tien_1288.js")], capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
-	dung("đủ 3 ca", "3 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 4 ca", "4 ca dat, 0 ca hong" in r.stdout)

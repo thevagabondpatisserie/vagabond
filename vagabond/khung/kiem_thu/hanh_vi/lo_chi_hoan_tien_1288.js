@@ -1,93 +1,90 @@
-/* v1288: phiếu hoàn tiền khách trong Lô chi, chạy THẬT mã màn.
- * Nạp lcVeTao, lcXemDong (19-ho-so-tt.js), pvTheLo (04-tao-phieu.js), htCtVe (11-khach-ca-hop-dong.js). Dữ liệu giả.
+/* v1288: phiếu hoàn tiền khách trong Lô chi. Chạy NGUYÊN app_bep.js (Codex #1338): bấm từ danh sách lô tới
+ * phiếu hoàn, từ Lập lô chi tới lọc Hoàn tiền; điều hướng, hộp thoại, màn phiếu hoàn đều là mã thật.
+ * Chỉ máy chủ là giả, dữ liệu giả.
  *   node vagabond/khung/kiem_thu/hanh_vi/lo_chi_hoan_tien_1288.js
- */
+ *   NGUON_APP=/tmp/app_bep_khac.js node ...     chạy trên app ghép bản khác để thấy đỏ */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const dg = require('./dom_gia.js');
-const BEP = path.resolve(__dirname, '../../../public/js/bep');
-const doc = t => fs.readFileSync(path.join(BEP, t), 'utf8');
-const HS = doc('19-ho-so-tt.js'), HOP = doc('07-hop-thoai.js'), NEN = doc('00-nen.js'), PV = doc('04-tao-phieu.js'), HT = doc('11-khach-ca-hop-dong.js');
+const assert = require('assert/strict');
+const { moApp, nghi } = require('./o_so_app_1085.js');
+const HT = 'HT-990101-000001', APP = 'APP-990101-000002', LO = 'LC-990101-001';
+const Q = { fin: true, gd: false, lap: true };
 
-function layHam(src, ten) {
-  const dau = src.indexOf('\nfunction ' + ten + '(') + 1;
-  if (!dau) throw new Error('Khong thay ham ' + ten);
-  let sau = 0;
-  for (let j = src.indexOf('{', dau); j < src.length; j++) {
-    if (src[j] === '{') sau++;
-    else if (src[j] === '}') { sau--; if (!sau) return src.slice(dau, j + 1); }
-  }
-  throw new Error('Ham ' + ten + ' khong dong ngoac');
+const ROWS = [
+  { ho_so: HT, ten_ncc: 'KHACH GIA', so_tien: 90000, nhom: 'ht', loai_nhan: 'Hoàn tiền khách', nhan: 'Chờ chi', trang_thai: 'Da duyet', co_tk: true, tk_chi: '' },
+  { ho_so: APP, ten_ncc: 'Công ty Mẫu', so_tien: 1000000, nhom: 'ncc', loai_nhan: 'Nhà cung cấp', nhan: 'Đã duyệt', trang_thai: 'Da duyet', co_tk: true, tk_chi: '' }];
+function dong(hs, them) {
+  return Object.assign({ ho_so: hs, ten_ncc: 'KHACH GIA', ten_nhan: 'KHACH GIA', stk4: '0011', ngan_hang: 'MB', so_tien: 90000, noi_dung: 'NOI DUNG ' + hs,
+    ket_qua: 'Dat', nhan_kq: 'Đạt', ly_do: [], nhac: [], nhan_hs: 'Chờ chi', sau_chi: 'chua', nhan_sau_chi: 'Chưa thấy tiền ra', co_unc: 1, unc: 'khong_email' }, them);
 }
-function layBien(src, ten) {
-  const a = src.indexOf('\nvar ' + ten + ' = ');
-  if (a < 0) throw new Error('Khong thay bien ' + ten);
-  return src.slice(a + 1, src.indexOf('\n};', a) + 3);
+function mayChu(them) {
+  return Object.assign({
+    'vagabond.lo_chi.ds': { rows: [{ name: LO, ban: 1, ngay: '01/01/2099', so_dong: 2, tong: 1090000, trang_thai: 'Da xuat', nhan_tt: 'Đã xuất tệp', so_chan: 0, so_xem: 0 }], quyen: Q, nhan: {} },
+    'vagabond.lo_chi.ung_vien': { rows: ROWS },
+    'vagabond.lo_chi.chi_tiet': { ma: LO, ban: 1, trang_thai: 'Da xuat', nhan_tt: 'Đã xuất tệp', so_dong: 2, tong: 1090000, chi_tu: 'MB mẫu', quyen: Q, chua_duyet: [], unc_lo: {}, mb: null, dot: [],
+      dong: [dong(HT, { la_hoan_tien: 1 }), dong(APP, { ten_ncc: 'Công ty Mẫu', ten_nhan: 'CONG TY MAU', so_tien: 1000000 })] },
+    'vagabond.hoan_tien.chi_tiet': phieu(LO, 'Cho chi')
+  }, them || {});
 }
-const MA = [
-  require('./tim_chung.js'), layHam(NEN, 'h'), layHam(NEN, 'money'),
-  'var VGB_NGUONG_TIM = 7;', layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(HOP, 'vgbNoiOTim'), layHam(HOP, 'hopKhung'),
-  layBien(HS, 'LC_MAU'), layBien(HS, 'LC_UNC'), layHam(HS, 'lcChip'), layHam(HS, 'lcSauChi'), layHam(HS, 'lcChiaSeDuoc'),
-  layHam(HS, 'lcVeTao'), layHam(HS, 'lcXemDong'), layHam(PV, 'pvTheLo'), layHam(HT, 'htCtDong'), layHam(HT, 'htCtVe')
-].join('\n;\n');
-
-function dung() {
-  const tai = dg.taiLieuGia(), m = { tai, khung: '', mo: [] };
-  const that = {
-    document: tai, console, Math, JSON, Date, String, Number, Array, Object, RegExp, Promise, Error, setTimeout, clearTimeout,
-    LC: { uvTt: '', uvLoai: '', uvTim: '', chon: {} },
-    locTim: (ds, k) => ds.find(x => x.k === k) || ds[0],
-    locHang: (ds, k, thuoc, rows) => ds.map(x => '<i ' + thuoc + '="' + x.k + '">' + x.nhan + ' ' + rows.filter(x.loc).length + '</i>').join(''),
-    locGon: ds => ds.map(x => x.html).join(''), posChipNut: (a, b) => '<b ' + a + '>' + b + '</b>', vgbKhop: () => true,
-    frame: (t, html) => { m.khung = html; const b = tai.createElement('div'); b.id = 'vgbBody'; b.innerHTML = html; tai.body.appendChild(b); return b; },
-    busy() {}, toast() {}, go: fn => fn(), back() {}, scrHoSoTTView: t => m.mo.push(['hs', t]), scrPayView: t => m.mo.push(['pc', t]),
-    htChiTiet: t => m.mo.push(['ht', t]), scrLoChiXem: t => m.mo.push(['lo', t]),
-    htDsTen: t => t, htLyDoTen: t => t, htCtTep: () => '', htSoatVe() {}, htCtData: null, htCtHoaDon: () => '', htDsUnc: () => ''
-  };
-  that.globalThis = that;
-  /* Màn phiếu hoàn gọi nhiều hàm phụ không liên quan: hàm nào chưa nạp thì trả chuỗi rỗng. */
-  const vo = new Proxy(that, { has: () => true, get: (o, k) => (k in o || typeof k === 'symbol' ? o[k] : (k in globalThis ? globalThis[k] : (o[k] = () => ''))) });
-  m.g = new Function('vo', 'with (vo) {' + MA + '\n;return { lcVeTao, lcXemDong, lcChiaSeDuoc, pvTheLo, htCtVe }; }')(vo);
-  m.that = that;
+function phieu(lo, tt) {
+  return { ma: HT, name: HT, so_tien: 90000, trang_thai: tt, nhan: 'Chờ chi', lo_chi: lo, don: 'HDB-99-01-00001', khach: 'Khách giả', ly_do: 'Khac', anh: [], unc: [], quyen: { fin: true } };
+}
+const trang = m => m.tl.body.innerHTML;
+async function bam(m, chon) {
+  const el = m.nut(chon) || (chon[0] === '#' && m.o(chon.slice(1)));
+  assert(el, 'thiếu nút ' + chon);
+  el.click();
+  await nghi();
+}
+async function moLo(them) {
+  const m = moApp(mayChu(them));
+  m.chay('go(scrLoChi)'); await nghi();
+  await bam(m, '[data-lc="' + LO + '"]');
   return m;
 }
-const ROWS = [
-  { ho_so: 'HT-990101-000001', ten_ncc: 'KHACH GIA', so_tien: 90000, nhom: 'ht', loai_nhan: 'Hoàn tiền khách', nhan: 'Chờ chi', trang_thai: 'Da duyet', co_tk: true },
-  { ho_so: 'APP-GIA-2', ten_ncc: 'Công ty Mẫu', so_tien: 1000000, nhom: 'ncc', nhan: 'Đã duyệt', trang_thai: 'Da duyet', co_tk: true }];
-const DONG = { ho_so: 'HT-990101-000001', ten_nhan: 'KHACH GIA', stk4: '0011', ngan_hang: 'MB', so_tien: 90000, noi_dung: '', ket_qua: 'Dat', ly_do: [], nhac: [], nhan_hs: '', nhan_sau_chi: '' };
-const LO = { ma: 'LC-GIA-1', ban: 1, trang_thai: 'Nhap', quyen: { fin: true } };
+
 let dat = 0, hong = 0;
-function ca(ten, f) {
-  try { f(); dat++; console.log('  DAT   ' + ten); }
-  catch (e) { hong++; console.log('  HONG  ' + ten + '\n        ' + (e && e.stack || e).toString().split('\n').slice(0, 4).join('\n        ')); }
+async function ca(ten, f) {
+  try { await f(); dat++; console.log('  DAT   ' + ten); }
+  catch (e) { hong++; console.log('  HONG  ' + ten + '\n        ' + (e && e.stack || e).toString().split('\n').slice(0, 5).join('\n        ')); }
 }
-ca('chip Hoan tien dem dung, loc dung', () => {
-  const m = dung();
-  m.g.lcVeTao(ROWS);
-  assert(m.khung.includes('data-uvloai="lo_ht">Hoàn tiền 1<'), m.khung.slice(0, 900));
-  m.that.LC.uvLoai = 'lo_ht';
-  m.g.lcVeTao(ROWS);
-  assert(m.khung.includes('data-uv="HT-990101-000001"') && !m.khung.includes('data-uv="APP-GIA-2"'));
-});
-ca('lenh hoan tien mo phieu hoan, khong moi Chia se UNC cho nha cung cap', () => {
-  const m = dung(), d = Object.assign({}, DONG, { la_hoan_tien: 1 });
-  m.g.lcXemDong(LO, d, true);
-  const nut = m.tai.body.querySelector('[data-lcmo]');
-  assert.equal(nut.textContent, 'Mở phiếu hoàn');
-  nut.click();
-  assert.deepStrictEqual(m.mo, [['ht', 'HT-990101-000001']]);
-  const co = { co_unc: 1, unc: 'khong_email' };
-  assert.equal(m.g.lcChiaSeDuoc(co, { fin: true }), true);
-  assert.equal(m.g.lcChiaSeDuoc(Object.assign({}, co, { la_hoan_tien: 1 }), { fin: true }), false);
-});
-ca('phieu hoan dang o lo co dong nhac; xong, tu choi, ngoai lo thi khong', () => {
-  for (const [lo, tt, co] of [['LC-GIA-1', 'Cho chi', true], ['', 'Cho chi', false], ['LC-GIA-1', 'Hoan thanh', false], ['LC-GIA-1', 'Da huy', false]]) {
-    const m = dung();
-    m.that.htCtData = { name: 'HT-990101-000001', so_tien: 90000, trang_thai: tt, lo_chi: lo, anh: [], unc: [] };
-    m.g.htCtVe();
-    assert.equal(m.khung.includes('nằm trong lô LC-GIA-1') && m.khung.includes('không chuyển lẻ'), co, tt + ' ' + lo);
-    assert(!m.khung.includes('data-pvlo='), 'Sales khong vao duoc Lo chi, khong moi bam');
-  }
-});
-console.log('\n  v1288 Hoan tien trong lo chi: ' + dat + ' ca dat, ' + hong + ' ca hong');
-process.exit(hong ? 1 : 0);
+(async function () {
+  await ca('Lap lo chi: chip Hoan tien dem dung, bam thi chi con phieu hoan', async () => {
+    const m = moApp(mayChu());
+    m.chay('go(scrLoChi)'); await nghi();
+    await bam(m, '#lcMoi');
+    assert(m.nut('[data-uv="' + HT + '"]') && m.nut('[data-uv="' + APP + '"]'), 'du hai loai');
+    assert.match(m.nut('[data-uvloai="lo_ht"]').innerHTML, /^Hoàn tiền <span[^>]*>1<\/span>/);
+    await bam(m, '[data-uvloai="lo_ht"]');
+    assert(m.nut('[data-uv="' + HT + '"]') && !m.nut('[data-uv="' + APP + '"]'), 'loc con phieu hoan');
+  });
+  await ca('tu danh sach lo bam toi phieu hoan: dung phieu, co dong nhac khong chuyen le', async () => {
+    const m = await moLo();
+    await bam(m, '[data-lcd="' + HT + '"]');
+    const nut = m.nut('[data-lcmo]');
+    assert.equal(nut.textContent, 'Mở phiếu hoàn');
+    assert(!m.nut('[data-lccs]'), 'phieu hoan khong moi chia se cho nha cung cap');
+    nut.click(); await nghi();
+    assert.deepEqual(m.gui('vagabond.hoan_tien.chi_tiet'), [{ ho_so: HT }]);
+    assert.equal(m.gui('vagabond.ho_so_tt.chi_tiet').length, 0, 'khong mo nham man ho so nha cung cap');
+    assert(trang(m).includes('nằm trong lô ' + LO) && trang(m).includes('không chuyển lẻ'), trang(m).slice(0, 600));
+    assert(!m.nut('[data-pvlo]'), 'Sales khong vao duoc Lo chi, khong moi bam');
+  });
+  await ca('ho so nha cung cap cung lo van mo ho so, van co nut chia se', async () => {
+    const m = await moLo();
+    await bam(m, '[data-lcd="' + APP + '"]');
+    assert.equal(m.nut('[data-lcmo]').textContent, 'Mở hồ sơ');
+    assert(m.nut('[data-lccs]'), 'nha cung cap van chia se duoc');
+    await bam(m, '[data-lcmo]');
+    assert.equal(m.gui('vagabond.hoan_tien.chi_tiet').length, 0);
+  });
+  await ca('phieu da xong, da huy hoac ngoai lo thi khong nhac', async () => {
+    for (const [lo, tt] of [['', 'Cho chi'], [LO, 'Hoan thanh'], [LO, 'Da huy']]) {
+      const m = await moLo({ 'vagabond.hoan_tien.chi_tiet': phieu(lo, tt) });
+      await bam(m, '[data-lcd="' + HT + '"]'); await bam(m, '[data-lcmo]');
+      assert(trang(m).includes(HT), 'phieu mo duoc ' + tt);
+      assert(!m.nut('[data-pvlodoc]'), tt + ' ' + lo);
+    }
+  });
+  console.log('\n  v1288 Hoan tien trong lo chi: ' + dat + ' ca dat, ' + hong + ' ca hong');
+  process.exit(hong ? 1 : 0);
+})();
