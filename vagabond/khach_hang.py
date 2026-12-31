@@ -14,6 +14,8 @@ deploy.
 import frappe
 from frappe.utils import add_months, cint, flt, getdate, nowdate
 
+from vagabond.gia_si_don import LY_SI, khach_si
+from vagabond.gia_si_don import la_nhom_si as _la_si
 from vagabond.ban_hang import _kiem_quyen_ban
 from vagabond.lib import sdt
 
@@ -45,14 +47,6 @@ def ds_khach_gop():
 	from vagabond.ban_hang import KHACH_LE
 
 	return sorted(KHACH_GOP | {KHACH_LE})
-
-# Nhom khach ben ERPNext nao duoc coi la khach SI. Nhan dien theo TEN nhom
-# chu khong liet ke cung, vi ke toan hay them nhom moi (hien co "Khach si
-# B2B", truoc do la "Khach si"). Con lai la khach le.
-def _la_si(nhom):
-	n = (nhom or "").strip().lower()
-	return ("sỉ" in n) or ("si b2b" in n) or ("wholesale" in n) or ("b2b" in n)
-
 
 def _nhom_si():
 	"""Danh sach ten nhom khach duoc coi la si, doc that tu danh muc."""
@@ -223,6 +217,8 @@ def dat_hang(khach=None, hang=None):
 	hang = (hang or "").strip().upper()
 	if not khach or not frappe.db.exists("Customer", khach):
 		frappe.throw("Không có khách hàng %s." % (khach or "(trống)"))
+	if hang and khach_si(khach):
+		frappe.throw(LY_SI)
 	if la_khach_gop(khach):
 		frappe.throw(
 			"\"%s\" là giỏ dùng chung cho khách vãng lai, không phải một người "
@@ -273,7 +269,10 @@ SO_DIEM = "Vagabond So Diem"
 
 
 def _hang_cua(khach):
-	"""Cau hinh hang cua mot khach, lay ca hang dang tat de doc hoa don cu."""
+	"""Cau hinh hang cua mot khach, lay ca hang dang tat de doc hoa don cu.
+	Khách sỉ không có hạng: hook cộng điểm, tin báo điểm và thẻ trên đơn đều đọc hàm này."""
+	if khach_si(khach):
+		return None
 	h = frappe.db.get_value("Customer", khach, "vgb_hang")
 	if not h:
 		return None
@@ -678,7 +677,7 @@ def xet_lai(ap=0, so_khach=500):
 	khach = frappe.get_all(
 		"Customer",
 		filters={"disabled": 0},
-		fields=["name", "customer_name", "vgb_hang"],
+		fields=["name", "customer_name", "vgb_hang", "customer_group"],
 		limit_page_length=0,
 	)
 	ct = _chi_tieu([k["name"] for k in khach], so_thang)
@@ -691,6 +690,11 @@ def xet_lai(ap=0, so_khach=500):
 		if dang and dang in tay:
 			continue
 		tien = flt((ct.get(k["name"]) or {}).get("tien"))
+		if _la_si(k.get("customer_group")):
+			# Khách sỉ không xét hạng; hạng máy đã xếp trước đây thì gỡ.
+			if dang:
+				doi.append({"ma": k["name"], "ten": k.get("customer_name") or k["name"], "tu": dang, "sang": "", "tien": tien, "len": 0})
+			continue
 		nen = ""
 		for h in bang:
 			if tien >= flt(h.get("chi_tieu_tu")):
@@ -725,7 +729,7 @@ def xet_lai(ap=0, so_khach=500):
 	da_ap = 0
 	if ap:
 		for x in doi:
-			frappe.db.set_value("Customer", x["ma"], "vgb_hang", x["sang"])
+			frappe.db.set_value("Customer", x["ma"], "vgb_hang", x["sang"] or None)
 			da_ap += 1
 		frappe.db.commit()
 		_ghi_vet_hang("Xét lại hạng hàng loạt: đổi %d khách (chu kỳ %d tháng)" % (da_ap, so_thang))
@@ -781,7 +785,7 @@ def dat_hang_nhieu(khach=None, hang=None):
 	for k in ds:
 		if not frappe.db.exists("Customer", k):
 			continue
-		if la_khach_gop(k):
+		if la_khach_gop(k) or (h and khach_si(k)):
 			bo_qua.append(k)
 			continue
 		frappe.db.set_value("Customer", k, "vgb_hang", h or None)
@@ -952,6 +956,7 @@ def ho_so(khach=None):
 		"khach": d,
 		"lien_he": lh,
 		"la_gop": 1 if la_khach_gop(khach) else 0,
+		"ly_si": LY_SI if _la_si(d.get("customer_group")) else "",
 		"hang": hd,
 		"the": {
 			"tien_ky": tien_ky,
@@ -1126,7 +1131,7 @@ def the_tren_don(khach=None, tien=0, hoa_don=None):
 	"""
 	_kiem_quyen_ban()
 	khach = (khach or "").strip()
-	if not khach:
+	if not khach or khach_si(khach):
 		return {"co": 0}
 
 	kh = frappe.db.get_value(

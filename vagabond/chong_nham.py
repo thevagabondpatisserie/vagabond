@@ -94,7 +94,9 @@ def _so(v):
 
 def chup(d, mon):
 	"""Những điều người giao và tờ phiếu dựa vào. mon: [{ma, ten, sl}]."""
+	# Người nhận trống thì chính người đặt nhận: điền thêm đúng người đó không phải là đổi người nhận.
 	return {
+		"nhan": " · ".join(x for x in (_chu(d.get("nguoi_nhan")) or _chu(d.get("khach")), _chu(d.get("sdt_nhan")) or _chu(d.get("sdt"))) if x),
 		"ngay": str(d.get("ngay_giao") or "")[:10],
 		"gio": _chu(d.get("tag_gio")) or gio_tu_datetime(d.get("gio_giao")) or _chu(d.get("gio_giao")),
 		"dia_chi": _chu(d.get("dia_chi")),
@@ -172,11 +174,13 @@ def _ds_mon(v):
 	return ", ".join("%s x%s" % (m[1], m[2]) for m in v or [])
 
 
-O_CHUP = (("ngay", "Ngày giao", _ngay), ("gio", "Giờ giao", str), ("dia_chi", "Địa chỉ", str), ("mon", "Món", _ds_mon),
+O_CHUP = (("ngay", "Ngày giao", _ngay), ("gio", "Giờ giao", str), ("dia_chi", "Địa chỉ", str), ("nhan", "Người nhận", str), ("mon", "Món", _ds_mon),
 	("loi_chuc", "Lời chúc", str), ("thu", "Thu khi giao", _tien))
 
 
 def _khac_o(k, a, b):
+	if k == "nhan" and a is None:
+		return False  # bản chụp trước v1309 chưa có ô người nhận: không có gì để so, không báo đổi nhầm
 	if k == "mon":
 		# Món so theo mã và số lượng: đổi cách gọi tên không phải đổi bánh. Lúc chụp chưa có món thì chưa có gì để so.
 		return bool(a) and [[m[0], m[2]] for m in a] != [[m[0], m[2]] for m in b or []]
@@ -207,6 +211,45 @@ def hop(ban_chup, nay):
 		return 0
 	a = c.get("anh") or {}
 	return 2 if _khac_o("mon", a.get("mon"), nay.get("mon")) or _khac_o("loi_chuc", a.get("loi_chuc"), nay.get("loi_chuc")) else 1
+
+
+def loi_hen_lai(ngay, khung, bay_gio, ds_khung):
+	"""Ngày, khung giờ hẹn giao lại có dùng được không; rỗng là được."""
+	try:
+		d = datetime.date.fromisoformat(str(ngay or ""))
+	except ValueError:
+		return "Chọn ngày giao lại."
+	if d < bay_gio.date():
+		return "Ngày giao lại đã qua, chọn ngày khác."
+	if khung not in ds_khung:
+		return "Chọn khung giờ giao lại."
+	if d == bay_gio.date() and phut_gio(khung.partition("-")[2].strip()) <= bay_gio.hour * 60 + bay_gio.minute:
+		return "Khung giờ %s hôm nay đã qua, chọn khung khác." % khung
+	return ""
+
+
+# ---------------------------------------------------------------- nhờ Sales kiểm lại tiền (v1309)
+
+def nho_tien(cu, luc, boi, thu):
+	"""Người giao thấy số phải thu chưa đúng: ghi lúc nhờ, ai nhờ, số lúc đó."""
+	return json.dumps(dict(doc_chup(cu), tien={"luc": str(luc)[:19], "boi": boi, "thu": _so(thu)}), ensure_ascii=False)
+
+
+def xong_tien(cu):
+	"""Sales đã trả lời: thôi nhắc Sales, người giao thấy câu trả lời."""
+	ra = doc_chup(cu)
+	if ra.get("tien"):
+		ra["tien"]["xong"] = 1
+	return json.dumps(ra, ensure_ascii=False) if ra else ""
+
+
+def tien(cu, thu):
+	"""Việc nhờ kiểm tiền đang tới đâu: cho (chờ Sales), doi (số đã đổi), dung (Sales báo số đúng). None là chưa ai nhờ."""
+	x = doc_chup(cu).get("tien")
+	if not x:
+		return None
+	khac = abs((x.get("thu") or 0) - _so(thu)) >= 1
+	return {"tt": "doi" if khac else "dung" if x.get("xong") else "cho", "luc": x.get("luc") or "", "boi": x.get("boi") or "", "cu": x.get("thu") or 0, "xong": 1 if x.get("xong") else 0}
 
 
 # ---------------------------------------------------------------- dấu trên dòng

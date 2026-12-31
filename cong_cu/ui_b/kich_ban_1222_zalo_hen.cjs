@@ -1,4 +1,4 @@
-/* v1222 Tin soạn sẵn, Máy đã tự gửi, Chat nhân viên trên màn Hôm nay của giám đốc. Dữ liệu bịa.
+/* v1222 Cài đặt Chat nhân viên trên màn Hôm nay của giám đốc. Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1222_zalo_hen.cjs --che-do bat --khung 390x844 --ra /tmp/anh1222 */
 'use strict';
 var nen = require('./kich_ban_822_hom_nay_gd.cjs').filter(function (k) { return k.ten === 'v822-hom-nay-gd'; })[0].du_lieu;
@@ -11,8 +11,8 @@ var MAN = { message: { bat: 1, trang: 'pzl_800000000000000009', co_ma: 1, tt: { 
 function mo(bam) {
   return async function (t) {
     await t.goto('http://vgb.thu/hom-nay-giam-doc');
-    await t.waitForSelector('[data-hzhmo]');
-    await t.$eval('[data-hzhmo]', function (e) { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -170); });
+    await t.waitForSelector('#hngdZalo .card');
+    await t.$eval('#hngdZalo .card', function (e) { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -170); });
     if (bam) { await t.click(bam); await t.waitForSelector('.sh'); }
     await t.waitForTimeout(900);
   };
@@ -20,6 +20,4 @@ function mo(bam) {
 function k(ten, bam) { return { ten: ten, cho: '.gwrap', mo: mo(bam), du_lieu: Object.assign({}, nen, { 'vagabond.zalo_gd.cho_man': MAN, 'vagabond.zalo_gd_hen.khung': { message: { du: 1, ds: ['VGB Mẫu Thu mua', 'VGB Mẫu Kế toán', 'VGB • BP • Mẫu Bán hàng', 'Khách Mẫu', 'Người nhà Mẫu', 'VGB Mẫu Bếp'].map(function (t, i) { return { k: 'x' + i, ten: t, nhom: i === 2 ? 1 : 0, nv: 0 }; }) } } }) }; }
 var nv = k('v1222-5-chat-nhan-vien', '[data-hzlcai]'), mo5 = nv.mo;
 nv.mo = async function (t) { await mo5(t); await t.click('[data-hznmo]'); await t.waitForSelector('#hznDem'); await t.click('[data-hznd] input'); await t.click('[data-hznd] >> nth=4'); await t.$eval('#hzlNv', function (e) { e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(500); };
-var dg = k('v1222-6-da-gui'), mo6 = dg.mo;
-dg.mo = async function (t) { await mo6(t); await t.$eval('[data-hzlhet2]', function (e) { e.scrollIntoView({ block: 'end' }); window.scrollBy(0, 120); }); await t.waitForTimeout(400); };
-module.exports = [nv, dg, k('v1222-1-khoi'), k('v1222-2-tin', '[data-hzhmo="H1"]'), k('v1222-3-duyet-ca', '[data-hzhca]'), k('v1222-4-chua-ro', '[data-hzhmo="H5"]')];
+module.exports = [nv, k('v1222-1-khoi')];

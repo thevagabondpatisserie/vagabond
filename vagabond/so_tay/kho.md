@@ -1247,7 +1247,7 @@ Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên b
 | Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[Bàn giao]], [[Chuyển người khác]], [[Thu về Kho]] |
 | Người nhận | Việc cần làm, hoặc Hồ sơ nhân sự > Tài sản đang giữ | [[Nhận tài sản]] |
 
-Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
+Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
 
 **Các bước**
 1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
@@ -1255,11 +1255,13 @@ Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người 
 3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
 4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
 5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
-6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc nhận việc xử lý.
+6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc xử lý.
 
 **Lưu ý**
 - Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
-- Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
+- Ô Người nhận có mọi nhân viên đang làm và có tài khoản app. Không thấy tên: chưa được mời vào app, hoặc tài khoản đang khoá.
+- Xem lại biên bản của mình: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
+- Chỉ người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp

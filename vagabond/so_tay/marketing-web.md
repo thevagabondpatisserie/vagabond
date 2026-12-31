@@ -563,9 +563,10 @@ Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời
 - Mỗi video tối đa 50 MB, mỗi lần nộp tối đa 3 video. Nặng hơn thì xuất lại 1080p, hoặc bấm [[Dán link]] Drive và mở quyền xem cho người có link.
 - Giữ màn hình mở tới khi tải xong. Luôn giữ bản gốc: app tự xoá video sau khi duyệt 7 ngày.
 - Bị trả lại: bấm mốc giây ở góp ý (▶ 0:12) để xem đúng chỗ cần sửa. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+- Đã duyệt mà còn bản nét hơn để đăng: mở lại brief, ở khung Video gốc để đăng bấm [[＋ Chọn video]] rồi Nộp video gốc để đăng. App giữ 7 ngày từ lúc nộp.
 
 ## Nhận brief, nộp bản thiết kế
-Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
+Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2, ảnh gốc, tệp gốc, đã duyệt, nộp thêm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -579,11 +580,13 @@ Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là m�
 3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
 4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
 5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
+6. Đã duyệt mà còn ảnh gốc đúng cỡ để đăng: mở lại brief, ở khung Ảnh gốc để đăng bấm [[＋ Chọn tệp]], rồi bấm Nộp ảnh gốc để đăng. Không phải duyệt lại. Khung này chỉ có ở brief mạng xã hội và video.
 
 **Lưu ý**
 - Tệp gửi nguyên gốc, không nén, không cắt.
 - Link phải mở quyền xem cho người có link.
 - Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
+- Ảnh gốc phải đúng mẫu đã duyệt. Muốn đổi mẫu thì nhờ người giao lập brief mới. Nộp nhầm tệp thì bấm Bỏ ở đúng tệp đó.
 
 ## Xem, góp ý và duyệt video
 Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video tự xoá, reel
@@ -615,7 +618,7 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
@@ -623,7 +626,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 3. Video: xem mục Xem, góp ý và duyệt video.
 4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
 5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh. Có ảnh gốc thì bài lấy ảnh gốc. Bài tối đa 20 ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -632,7 +635,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 | Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
 
 **Lưu ý**
-- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại. Hình tới giám đốc có thể chậm khoảng một giờ.
+- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại.
 - Bản mạng xã hội Marketing đã duyệt mà chưa tạo bài đăng thì giám đốc vẫn trả lại được. Phần này chạy từ khi quản trị bật tài khoản trợ lý; chưa bật thì giám đốc nhận thông báo app như cũ.
 
 ## Gửi nhà in và ghi báo giá in
@@ -791,7 +794,7 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 - Ô đỏ khi chọn giờ: kênh đó có bài trong 2 giờ. Ô mờ: đã có bài đúng giờ, không chọn được.
 - Facebook xếp lưới theo ảnh số 1 (lưới trên màn là dự kiến).
 
-- Story không có chữ kèm, không có sticker.
+- Story không có chữ kèm. Cần sticker: xem mục Đăng tay story để gắn sticker.
 - Người không có quyền duyệt bấm [[Gửi Marketing duyệt]].
 
 ## Đăng tay bài đã duyệt và ghi Đã đăng
@@ -813,6 +816,60 @@ Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống 
 - Chỉ bấm Đã đăng khi bài đã hiện trên kênh. Đủ kênh thì bài chuyển Đã đăng.
 - Muốn sửa bài đã duyệt mà chưa kênh nào lên: bấm [[Trả về nháp để sửa]], rồi duyệt lại.
 - Huỷ bài (biểu tượng thùng rác trên đầu màn) chỉ được khi chưa kênh nào lên.
+
+## Đăng tay story để gắn sticker
+Từ khoá: story, sticker, link story, nhạc story, bình chọn, đăng tay story, chép link
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Đăng tay để gắn sticker]] |
+
+Sticker link, nhạc, bình chọn chỉ gắn được trong app Instagram, Facebook trên điện thoại. Story nào cần sticker thì bật Đăng tay: hệ thống không tự đăng, tới giờ hẹn nhắn Marketing.
+
+**Các bước**
+1. Mở story, bật [[Đăng tay để gắn sticker]].
+2. Chạm Link cần gắn. Story đã ghi món có trang trên web thì hệ thống điền sẵn link; chưa có thì dán vào.
+3. Chọn Lúc đăng, bấm Duyệt. Các kênh chuyển sang Chờ đăng tay khi tới giờ.
+4. Bấm link trong tin nhắc: mở thẳng đúng story. Bấm [[📋 Chép và mở app]]: hình sang app, link đã chép sẵn.
+5. Trong app: thêm sticker Link rồi dán, chọn nhạc, đăng. Quay lại bấm [[Đã đăng]].
+
+**Lưu ý**
+- Tắt Đăng tay thì story tự đăng như cũ. Story đã duyệt muốn đổi thì bấm Trả về nháp để sửa trước.
+- Cần chép lại link: bấm [[📋 Chép link]] ngay trên story.
+
+## Kho story: tìm story đã đăng và Dùng lại
+Từ khoá: kho story, story cũ, dùng lại, xào lại, đăng lại story, hạn dùng, món trong hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, Bản thảo, chủ đề Story, thẻ Đã đăng | [[🔁 Dùng lại]] |
+
+Story mất khỏi kênh sau 24 giờ nhưng hình vẫn nằm lại trong app. Muốn đăng lại thì bấm một nút, khỏi tìm tệp.
+
+**Các bước**
+1. Mở Bài đăng mạng xã hội, chạm Bản thảo, chọn chủ đề Story, chạm thẻ Đã đăng.
+2. Tìm theo tên hay món, hoặc lọc: Hạn dùng, Món, Đăng gần nhất.
+3. Bấm [[🔁 Dùng lại]]: hệ thống tạo bản nháp mới, chép sẵn hình, tên, món, hạn dùng, kênh.
+4. Xem lại hình, chọn Lúc đăng, rồi duyệt như thường.
+
+**Lưu ý**
+- Chỉ story đăng từ màn này mới có trong kho. Story đăng thẳng bằng điện thoại không tự vào; tải hình lên màn này rồi bật Đăng tay để hình nằm lại.
+- Bấm Dùng lại hai lần chỉ ra một bản nháp. Bỏ hình ở bản nháp thì story cũ còn nguyên hình.
+- Cùng một hình đăng nhiều lần thì hiện một dòng, ghi đã đăng mấy lần.
+- Hình hết hạn vẫn dùng lại được, hệ thống chỉ hỏi lại và nhắc ở bảng Kiểm.
+
+## Ghi món và hạn dùng cho story
+Từ khoá: món trong hình, hạn dùng lại, chưa kiểm hạn, hết hạn, story hết hạn, không gắn món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Hạn dùng lại]] |
+
+Ghi một lần để sau này lọc được story theo món và biết hình nào còn dùng được.
+
+**Các bước**
+1. Mở story (nháp hay đã đăng đều được), chạm dòng Món, chọn món trong hình. Hình không gian, lời chúc thì chọn Không gắn món.
+2. Chạm Hạn dùng lại: Dùng quanh năm khi hình không ghi ngày, giá, ưu đãi; Dùng tới ngày khi hình có ghi.
 
 ## Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA
 Từ khoá: tự đăng, đăng tự động, kết nối kênh, thử lại, đang đăng, token Meta, Facebook, Instagram, Threads, Zalo OA, bài viết OA

@@ -685,7 +685,7 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 
 **Các bước**
 1. Mở Đơn mua hàng. Chọn khoảng ngày (30 ngày, 60 ngày, 6 tháng) và nhóm, hoặc gõ ô tìm.
-2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng, Đã nối với, Thư gửi nhà cung cấp.
+2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng (có ảnh phiếu giao, chạm để xem to), Đã nối với, Thư gửi nhà cung cấp.
 3. Mục Đã nối với ghi hoá đơn đã ghi sổ và hoá đơn chờ Kế toán ghi sổ. Hoá đơn nối vào phiếu nhập kho của đơn cũng hiện ở đây.
 
 **Trạng thái thư**
@@ -835,6 +835,26 @@ Từ 01/01/2027 mức 8% thành 10%. Hệ thống tự đổi theo ngày, không
 - Món 0%, 5%, 10% và đơn không thuế giữ nguyên.
 - Thuế trên đơn mua là số dự kiến. Hoá đơn mua ghi theo hoá đơn nhà cung cấp gửi, lệch với đơn thì theo hoá đơn.
 - Có văn bản gia hạn 8%: Kế toán đổi ngày ở Cài đặt cuối ngày, đơn mua đổi theo.
+
+## Hàng bạn đặt đã nhập kho: app báo ngay
+Từ khoá: hàng về, đã nhận hàng, đã nhận đủ, báo người đặt, thông báo nhập kho, còn thiếu, ảnh phiếu giao, chuông
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, người lập đơn mua | Thông báo điện thoại, chuông trong app, Đơn mua hàng (/don-mua-hang) | Bấm vào thông báo |
+
+Kho ghi sổ phiếu nhập xong thì app báo ngay cho người lập đơn mua. Kho không cần nhắn tay vào nhóm; nhóm chỉ còn dùng khi hàng thiếu, sai hoặc chưa có phiếu.
+
+**Các bước**
+1. Đọc tiêu đề: Nhận đủ, Thiếu mấy món, hoặc Hàng có vấn đề, kèm tên nhà cung cấp.
+2. Bấm thông báo, đơn mua mở ra. Xem mục Các đợt đã nhận hàng, chạm ảnh phiếu giao để xem to.
+3. Còn thiếu thì gọi nhà cung cấp hẹn giao nốt.
+
+**Lưu ý**
+- Thông báo chỉ nằm trong app, không vào nhóm Zalo. Điện thoại không rung thì bật thông báo của app; tin vẫn nằm ở chuông.
+- Người lập đơn tự ghi sổ phiếu nhập thì app không báo lại.
+- Người lập đơn đã nghỉ việc thì tin nằm ở chuông của Thu mua.
+- Hàng bộ phận nhận thẳng mà chưa có đơn mua, chưa có phiếu nhập thì app chưa biết để báo.
 
 ## Duyệt phần nhà cung cấp giao dư
 Từ khoá: giao dư, giao thừa, phần dư, đơn bổ sung, duyệt hàng dư, nhập kho phần dư, trả nhà cung cấp, vượt số đặt, over delivery

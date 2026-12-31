@@ -831,6 +831,19 @@
 - Kho người bán chọn ghi ở ô `vgb_kho_xuat` của hoá đơn. Mọi nơi hỏi "hoá đơn này trừ kho nào" gọi `hach_toan_kho._kho_diem_ban`.
 - Chưa bật Bán trừ kho từ ngày thì giữ chặn thiếu tồn như cũ, vì hoá đơn đó sẽ không có dấu giá vốn.
 
+## Đơn sỉ: mỗi món trừ kho của nó, tên trên hoá đơn tách khỏi tên quán (31/12/2026, v1287, chờ anh Việt duyệt)
+- Giao đơn sỉ không chọn kho thì mỗi món trừ ở kho ghi trên phiếu đặt (kho khai của món). Chọn hẳn một kho thì mọi món lấy ở đó, chỉ cho lần đó. Chưa món nào khai kho thì mới hỏi.
+- Kho của từng món nằm ở dòng hoá đơn, đọc qua một hàm `hach_toan_kho.kho_cua_dong`. Hoá đơn bán lẻ vẫn luôn trừ kho điểm bán. Hoá đơn sỉ cũ mọi dòng cùng một kho nên giữ nguyên cách trừ, không sửa dữ liệu.
+- Nguyên liệu theo công thức của món pha tại chỗ vẫn trừ ở kho đầu hoá đơn (`vgb_kho_xuat`).
+- Người mua trên hoá đơn sỉ lấy theo thứ tự: công ty Mặc định trong sổ công ty của khách (chung với Madeleine), công ty duy nhất trong sổ khi hồ sơ chưa có mã số thuế, hồ sơ khách, rồi Bán cho người tiêu dùng. Không đổi tên quán để ra đúng hoá đơn.
+
+## Khách sỉ tách hẳn khỏi ưu đãi khách lẻ, mã khách sỉ là KS (anh Việt chọn 31/12/2026, v1287)
+- Anh hỏi: "Hay đặt là KS (Khách sỉ) cho giống KL? Mà KS có được dùng những ưu đãi của KL không". Anh chọn "Không, tách hẳn khách sỉ" và "Đổi cả 5 quán đang có".
+- Khách sỉ là khách thuộc NHÓM khách sỉ, một nguồn `gia_si_don.khach_si`. Khách lẻ, công ty có giá hợp đồng vài món vẫn là khách lẻ, giữ điểm và hạng.
+- Không tích điểm, không xét hạng, không giảm theo hạng, không dùng điểm, không nhận Ví quà, quà chào mừng, quà theo đơn, hộ chiếu, tin điểm. Hạng máy từng xếp thì lượt xét đêm gỡ.
+- Điểm đã cộng giữ nguyên trong sổ, chờ anh Việt quyết. Khuyến mãi chung cho mọi khách, mã đền bù, chương trình cài đích danh nhóm sỉ vẫn áp.
+- Mã khách sỉ mới là KS và sáu số. Đổi mã SI đang có là việc làm tay trên site sau khi lên bản, số tiền trên chứng từ không đổi.
+
 ## Giá hợp đồng sỉ chờ duyệt: hệ thống soát giá vốn rồi đề xuất, Kế toán vẫn là người duyệt (anh Việt yêu cầu 30/12/2026, v1259)
 - Kế toán duyệt là giá áp luôn, giám đốc không xác nhận thêm (giữ luật 17/12/2026, v890). Đề xuất không tự duyệt, không chặn nút nào.
 - So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.
@@ -933,3 +946,33 @@
 - Anh Việt: "Làm chip Sonneto, chip Vagabond để phân loại chat nhé... làm dọc cái cạnh trái của ô chat". Xem hai bản vẽ, chọn "A: nhãn dọc từng khách".
 - Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
 - Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.
+
+## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1307)
+- Anh Việt: "làm sao để máy có thể gợi ý được phần này nữa, gợi ý từ những mã tương tự, rồi để cho người ta hạn chế tối đa chuyện nhầm lẫn, không cho viết tự do, làm thành các field rõ ràng."
+- Một đề xuất nhiều size, mỗi size một giá và một mã. Size chỉ chọn trong khuôn `size_mon.py`; chữ gắn vào tên mã do máy viết ("size 12cm", web đọc được). Ô quy cách ghi gộp nhiều size thì không mở được mã ở mọi đường của `danh_muc.mo_ma`.
+- Nhóm, size, giá, thành phần gợi ý từ món đang bán. Size chưa món nào có thì nói chưa có gợi ý, không bịa số. Giá lệch nhiều chỉ nhắc, không chặn.
+- Duyệt là tất cả hoặc không: hỏng một size thì không mã nào được tạo. Ca chốt `thu_mon_nhieu_size_1293` (khung và bench).
+
+## Kho ghi sổ phiếu nhập thì báo ngay người đặt hàng (anh Việt duyệt 31/12/2026, v1308)
+- Báo riêng người lập đơn mua, ngay lúc phiếu nhập vào sổ: số nhận, phần còn thiếu theo đơn, số ảnh phiếu giao. Link mở thẳng đơn đó.
+- Chỉ thông báo điện thoại và chuông trong app. Không thêm tin máy vào nhóm Zalo. Nhật ký 22:00 của Kho giữ nguyên.
+- Không báo: phiếu trả hàng, phiếu không có đơn mua, phần giao dư Thu mua vừa tự duyệt, người đặt tự ghi sổ. Tin hỏng không bao giờ được chặn phiếu nhập.
+- Ca chốt `thu_bao_nguoi_dat_1298` (khung và bench).
+
+## Hôm nay của giám đốc: chỉ việc tới lượt giám đốc, việc nào cũng có đề xuất (anh Việt 31/12/2026, v1310)
+- Anh Việt: "Quyết gì mà lắm thế dài quá. Kế toán duyệt mà cũng báo anh làm gì"; "Màn này bắt đầu lắm việc rồi mà không có đề xuất hành động".
+- Khối Anh cần quyết chỉ có việc chính giám đốc phải bấm. Bước của Kế toán, Thu mua, quản lý bộ phận chỉ đếm một dòng chữ nhỏ. Nơi sinh việc ghi ô `ben_cho`; không ghi thì coi là việc của người xem, không giấu.
+- Mỗi việc, mỗi con số vàng, đỏ của bộ phận kèm câu Nên làm. Thêm loại việc hay chỉ số mới thì phải thêm câu (`NEN_LAM`, `DE_XUAT_BP`), ca kiểm chặn nếu thiếu.
+- Hồ sơ hệ thống rà đạt gom một dòng để duyệt một lần; hồ sơ có điểm phải xem thì đứng riêng kèm lý do. Hệ thống không tự duyệt.
+- Ca chốt `thu_viec_giam_doc_1306` (khung), `thu_hom_nay_gd_822` (bench).
+- Không để tin Zalo chờ giám đốc duyệt trên màn này. Nguyên văn 31/12/2026 17:10: "tắt cái tính năng này ở màn giám đốc luôn đi, anh không vào duyệt đâu, cho em tự quyết". Màn chỉ còn dòng Zalo của giám đốc ở cuối, dẫn vào Cài đặt; điện thoại không rung gọi vào duyệt. Máy chủ vẫn đọc tin, tự trả lời chat nhân viên đã chọn (`zalo_gd.quet`); chữ chạm tiền, lương, nhân sự, duyệt vẫn không tự gửi. Giờ làm từ 7 giờ tới 19 giờ ("từ 7AM đến 7PM"); chat chưa chọn thì không đưa AI đọc; `zalo_gd_hen.tong_hop` cho số liệu bản tổng hợp mỗi giờ. Câu máy viết đủ chữ "không", không viết "k".
+
+## Chống nhầm đơn đợt 2: hẹn giao lại, kiểm lại tiền, nhắc trước khi tạo (anh Việt 31/12/2026, v1312)
+- Anh Việt: "cả quầy, cả sales, còn những chỗ nào dễ nhầm nữa em làm luôn". Mọi chỗ mới chỉ nhắc, không chặn.
+- Hẹn giao lại đổi ngày, khung giờ ở ĐƠN rồi vận đơn theo (nhịp đồng bộ đọc từ đơn); giữ nguyên tiền và hoá đơn. Chỉ Sales bấm, vận đơn phải đang Không giao được. Khách được hỏi lại trước giờ giao mới.
+- Nhân viên giao hàng không tự sửa số phải thu, chỉ nhờ Sales kiểm. Số đổi hay Sales báo đúng thì người giao được báo lại.
+- Bảng "Đọc lại trước khi tạo đơn" có thêm năm câu, một nguồn `hop_thu_thuan._nhac_nham`. Ca chốt `thu_chong_nham_1309` (khung), `thu_giao_lai_1309` (bench).
+
+## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
+- Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
+- Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).

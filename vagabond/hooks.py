@@ -783,6 +783,8 @@ doc_events = {
 			# doi no (khoa GO:THU:) khong ghi so duoc, khong doi khoa lai duoc.
 			# Doc thu_tien.chan_nhap_da_go.
 			"vagabond.thu_tien.chan_nhap_da_go",
+			# v1292: giu dau phieu thu phan khach tra ngay luc ghi so hoa don.
+			"vagabond.thu_tien.giu_dau_ghi_so",
 		],
 		"before_submit": [
 			# Chung tu qua NGAN HANG phai co Uy nhiem chi dinh kem. Chi Dung
@@ -1311,6 +1313,8 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	# v1294: hàng về thì tự có dòng thiết bị; chỉ xếp việc nền, không chặn nhận hàng.
 	("Purchase Receipt", "on_submit", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
 	("Purchase Receipt", "on_cancel", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
+	# v1308: báo ngay người đặt hàng, chỉ trong app.
+	("Purchase Receipt", "on_submit", "vagabond.tin_kho.bao_nguoi_dat_da_nhap"),
 	("Stock Entry", "after_insert", "vagabond.tin_kho.khi_lap_phieu_kho"),
 	("Stock Entry", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_kho"),
 	# v668: phiếu chuyển từ bếp ra cửa hàng làm tồn bếp dưới Mức giữ cho đơn web: cảnh báo, không chặn.

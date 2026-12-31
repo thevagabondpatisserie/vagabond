@@ -1813,6 +1813,17 @@ def tai_khoan_nv(ds_nv):
 	return {nv: u for nv, u in ra.items() if u in bat}
 
 
+def nv_cua_tk(u):
+	"""Mã nhân viên đang làm đứng tên tài khoản này, hồ sơ mới nhất đứng đầu. Ngược chiều với tai_khoan_nv và luôn
+	khớp với hàm đó: chỉ trả người mà tai_khoan_nv cũng chỉ về đúng tài khoản này."""
+	if not u:
+		return []
+	nv = frappe.get_all(DT, filters={"nguoi_dung": u, "nhan_vien": ["is", "set"]}, pluck="nhan_vien", order_by="creation desc", limit_page_length=0)
+	con = frappe.get_all("Employee", filters={"status": "Active"}, or_filters={"name": ["in", nv or [""]], "user_id": u}, pluck="name", limit_page_length=0)
+	tk = tai_khoan_nv(con)
+	return [x for x in dict.fromkeys(nv + sorted(con)) if tk.get(x) == u]
+
+
 def bo_phan_cua_tk(u):
 	"""Bộ phận của nhân viên đang làm đứng tên tài khoản này, "" nếu không có."""
 	if not u:
@@ -2154,13 +2165,14 @@ def viec(nguoi, vai, chi_ma=None):
 		"ung_vien", "onboard", "kham_sk_het_han", "chung_chi", "nguon"]
 	ra, da = [], set()
 
-	def them(r, nhom, phu, tt, mo, ngay=None):
+	def them(r, nhom, phu, tt, mo, ngay=None, ben_cho=""):
 		if (r.name, nhom) in da:
 			return
 		da.add((r.name, nhom))
 		d = vtd.dong_viec("ho_so_nv", r.name, nhom, phu, str(ngay or r.ngay_bat_dau or "")[:10], False)
 		d["tt"] = tt
 		d["mo"] = mo
+		d["ben_cho"] = ben_cho
 		d["ung_vien"] = r.ung_vien
 		d["onboard"] = r.onboard
 		ra.append(d)
@@ -2221,7 +2233,7 @@ def viec(nguoi, vai, chi_ma=None):
 			for ten, hh in giay_sap_het_han(hs, cd["nhac_het_han_ngay"], hn):
 				ai = "" if r.nguoi_dung == nguoi else (r.ho_ten or "") + " · "
 				them(r, "Giấy tờ sắp hết hạn: %s" % ten, "%shết hạn %s" % (ai, _dmy(hh)),
-					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh)
+					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh, ben_cho="Kế toán" if ai else "")
 	return ra
 
 

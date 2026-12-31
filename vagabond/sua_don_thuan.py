@@ -18,7 +18,7 @@ LECH = 1  # đồng: lệch làm tròn giữa tổng đơn và tiền đã trả
 PANCAKE_SUA_DUOC = (0, 1)
 
 # Ô không đổi được khi sửa đơn: cách trả quyết định đường tiền (mã QR, link thẻ, tiền mặt) đã
-# gửi cho khách; muốn đổi cách trả thì huỷ đơn, lên đơn mới.
+# gửi cho khách; đơn trong sổ đơn ERP đổi cách trả bằng don_erp.doi_cach, đơn khác thì huỷ, lên đơn mới.
 O_GIU = ("thanh_toan", "don_web", "tang_ma", "tang_them")
 
 TRAN_LICH_SU = 20
@@ -82,7 +82,7 @@ def doi_khong_duoc(p_cu, p_moi, nguon_don, tam=0, so_erp=True):
 		if tt_moi == "hang_tang" and not so_erp:
 			ra.append("Hàng tặng chỉ dùng cho đơn nằm trong ERP. Chọn cách trả khác.")
 	elif tt_cu != tt_moi:
-		ra.append("Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
+		ra.append("Không đổi cách trả ở thẻ Sửa đơn. Đổi ở màn Đơn hàng, mở đơn, mục Thanh toán." if so_erp else "Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
 	if not tam and tt_cu == tt_moi == "hang_tang" and _ly_do_tang(p_cu) != _ly_do_tang(p_moi):
 		ra.append("Đơn tặng đã xác nhận thì đổi lý do tặng ở Doanh số, không đổi khi sửa đơn.")
 	if nguon_don == "ERP" and _so(p_cu.get("giam")) != _so(p_moi.get("giam")):

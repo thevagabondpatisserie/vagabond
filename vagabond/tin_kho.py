@@ -459,6 +459,84 @@ def khi_ghi_so_phieu_nhap(doc, method=None):
 		_ghi_loi("đã nhập hàng")
 
 
+def tin_nguoi_dat(dong, con, ncc, van_de="", so_anh=0):
+	"""THUẦN, v1308: tin cho người đặt hàng khi Kho ghi sổ phiếu nhập. Trả (tiêu đề, các dòng).
+
+	dong: dòng phiếu nhập thuộc đơn của người đó, [{"goc", "ten", "sl", "dvt", "loai"}].
+	con: mọi dòng của các đơn đó SAU khi ghi sổ, [{"goc", "ten", "dvt", "con"}]; con âm là nhận dư.
+	Tiêu đề iPhone chỉ hiện khoảng 20 chữ nên thiếu hay đủ đứng đầu, tên nhà cung cấp theo sau."""
+	con_theo = {d["goc"]: d for d in con}
+	gom = {}
+	for d in dong:
+		g = gom.setdefault(d["goc"], dict(d, sl=0.0, loai=0.0))
+		g["sl"] += flt(d["sl"])
+		g["loai"] += flt(d.get("loai"))
+	thieu = [d for d in con if flt(d["con"]) > 0.0005]
+
+	def duoi(d):
+		c = con_theo.get(d["goc"])
+		phan = ["không nhận %s" % so(d["loai"]) if d["loai"] > 0.0005 else "", cau_lech_don(d, flt(c["con"]) if c else None)]
+		return ", ".join(p for p in phan if p)
+	ds = sorted(gom.values(), key=lambda d: -flt((con_theo.get(d["goc"]) or {}).get("con")))
+	ra = dong_hang(ds, them=duoi)
+	chua = [d for d in thieu if d["goc"] not in gom]
+	if chua:
+		ra.append("Chưa giao: " + "; ".join("%s %s" % (d["ten"], " ".join(x for x in (so(d["con"]), d["dvt"]) if x)) for d in chua[:3])
+			+ ("; +%d món khác" % (len(chua) - 3) if len(chua) > 3 else ""))
+	if van_de:
+		ra.append("Kho ghi vấn đề: %s" % van_de)
+	ra.append("Có %d ảnh phiếu giao, mở đơn để xem" % so_anh if so_anh else "Kho chưa chụp phiếu giao")
+	if thieu:
+		dau = "Thiếu %d món" % len(thieu)
+	elif van_de or any(d["loai"] > 0.0005 for d in gom.values()):
+		dau = "Hàng có vấn đề"
+	else:
+		dau = "Nhận đủ"
+	return "%s: %s" % (dau, ncc), ra
+
+
+def bao_nguoi_dat_da_nhap(doc, method=None):
+	"""Hook Purchase Receipt on_submit, v1308 (anh Việt 31/12/2026): báo NGAY, riêng cho người đặt hàng. Chỉ thông báo
+	điện thoại và chuông trong app, không vào nhóm Zalo nào. Tin kho_da_nhap của Kho giữ nguyên lịch 22:00.
+
+	Người đặt tự ghi sổ thì thôi. Đơn phần giao dư do chính Thu mua duyệt nên không báo lại. Người đặt đã nghỉ hoặc đơn
+	do máy lập thì tin nằm ở chuông của Thu mua (kenh_zalo._ghi_hop_thu)."""
+	try:
+		if cint(doc.get("is_return")):
+			return
+		don = sorted({r.get("purchase_order") for r in doc.get("items") or [] if r.get("purchase_order")})
+		if not don:
+			return
+		from vagabond import bao_bi, nhan_du
+
+		o_du = [nhan_du.O_TU_PHIEU] if nhan_du.co_o("Purchase Order", nhan_du.O_TU_PHIEU) else []
+		theo = {}
+		for p in frappe.get_all("Purchase Order", filters={"name": ["in", don]}, fields=["name", "owner"] + o_du, order_by="name", limit_page_length=0):
+			if p.owner != frappe.session.user and not (o_du and p.get(o_du[0])):
+				theo.setdefault(p.owner, []).append(p.name)
+		if not theo:
+			return
+		dat = frappe.get_all("Purchase Order Item", filters={"parent": ["in", [x for ds in theo.values() for x in ds]]},
+			fields=["name", "parent", "item_name", "item_code", "uom", "qty", "received_qty"], order_by="parent, idx", limit_page_length=0)
+		van_de = "; ".join(str(doc.get(o) or "").strip() for o in (bao_bi.O_VUONG, bao_bi.O_VUONG_GHI) if str(doc.get(o) or "").strip())
+		so_anh = len([o for o in nhan_du.O_ANH if doc.get(o)])
+		ncc = doc.get("supplier_name") or doc.get("supplier") or ""
+		for u, ds in sorted(theo.items()):
+			con = [{"don": r.parent, "goc": r.name, "ten": r.item_name or r.item_code, "dvt": r.uom or "", "con": flt(r.qty) - flt(r.received_qty)}
+				for r in dat if r.parent in ds]
+			dong = [{"goc": r.get("purchase_order_item") or r.get("name"), "ten": r.get("item_name") or r.get("item_code"), "sl": r.get("qty"),
+				"dvt": r.get("uom") or r.get("stock_uom") or "", "loai": r.get("rejected_qty")} for r in doc.get("items") if r.get("purchase_order") in ds]
+			td, than = tin_nguoi_dat(dong, con, ncc, van_de, so_anh)
+			mo = next((r["don"] for r in con if r["con"] > 0.0005), ds[0])
+			kenh_zalo.bao("thong_bao", "kho", td, ["Đơn %s, phiếu nhập %s" % (", ".join(ds), doc.name)] + than, link=_app("/don-mua-hang?mo=%s" % mo),
+				khoa="pnk-dat:%s:%s" % (doc.name, u), nguon=doc.name, ma_tin="tm_hang_da_nhap", chi_app=1, day=(td, ". ".join(than)),
+				nguoi_giu=None if u in ("Administrator", "Guest") else [[u]])
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("báo người đặt hàng đã nhập")
+
+
 def khi_lap_phieu_kho(doc, method=None):
 	"""Hook Stock Entry after_insert: phiếu xuất huỷ còn nháp, chờ ghi sổ."""
 	try:

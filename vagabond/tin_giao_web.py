@@ -38,7 +38,7 @@ LUOT_CHET = "Lượt gửi trước dừng giữa chừng, không biết Zalo đ
 DA_BAO = (TT_DANG, TT_GUI, TT_CHUA_RO)
 DON_CON = ("Da nhan", "Da ghi so")  # Pancake đã nhận, chưa huỷ
 O_VD = ["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup", "la_dieu_chuyen",
-	"tag_gio", "ma_theo_doi", "khach", "sdt_dat", VD_TT, VD_LUC]
+	"tag_gio", "ma_theo_doi", "khach", "sdt_dat", "giao_lai", VD_TT, VD_LUC]
 
 TRUONG_MOI = {
 	DT: [
@@ -116,9 +116,9 @@ def tin_chat(vd, bay_gio):
 	d = tin_tu_dong.don_cua_van_don(vd)
 	if not d:
 		return ""
-	co = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": ["like", "td:gx:%s:%%" % vd.name]},
+	co = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": ["like", "td:gx:%s:%%" % tin_tu_dong.ma_luot(vd)]},
 		fields=["chieu", "trang_thai", "luc"], limit_page_length=0)
-	co += frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": "td:dg:%s" % vd.name},
+	co += frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": tin_tu_dong.khoa_van_don("dang_giao", vd)},
 		fields=["chieu", "trang_thai", "luc"], limit_page_length=0)
 	ra = [x for x in co if x.chieu == "Ra"]
 	if any(x.trang_thai == "Đã gửi" for x in ra):
@@ -303,7 +303,7 @@ def gui_don_chat(ten_vd, mau, tham_so):
 		try:  # Sales mở khung chat là biết khách đã có link, khỏi gửi tay
 			tin_tu_dong._ghi_noi_bo(d.hoi_thoai, "Khung chat không gửi được nên link theo dõi giao hàng đã gửi qua Zalo tới số người đặt."
 				if not frappe.db.get_value("Van Don", ten_vd, VD_LOI) else
-				"Khung chat và Zalo không gửi được nên link theo dõi giao hàng đã gửi qua WhatsApp tới số người đặt.", "td:zl:%s" % ten_vd)
+				"Khung chat và Zalo không gửi được nên link theo dõi giao hàng đã gửi qua WhatsApp tới số người đặt.", "td:zl:%s" % tin_tu_dong.ma_luot(v))
 			frappe.db.commit()
 		except Exception:
 			frappe.db.rollback()

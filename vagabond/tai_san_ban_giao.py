@@ -365,12 +365,25 @@ def _dang_mo(may):
 
 def _nhan_vien(ma):
 	"""Nhân viên còn làm, có tài khoản app (người nhận phải tự bấm Nhận)."""
-	r = frappe.db.get_value("Employee", ma, ["name", "employee_name", "user_id", "status", "department"], as_dict=True)
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
+	r = frappe.db.get_value("Employee", ma, ["name", "employee_name", "status", "department"], as_dict=True)
 	if not r or r.status != "Active":
 		frappe.throw("Không thấy nhân viên đang làm %s." % (ma or ""))
-	if not r.user_id:
-		frappe.throw("%s chưa có tài khoản app nên chưa tự bấm nhận được. Mời tạo tài khoản trước." % r.employee_name)
+	r.tai_khoan = tai_khoan_nv([r.name]).get(r.name)
+	if not r.tai_khoan:
+		frappe.throw("%s chưa có tài khoản app đang bật nên chưa tự bấm nhận được. Mời tạo tài khoản trước." % r.employee_name)
 	return r
+
+
+def _kiem_nguoi_nhan():
+	"""Cửa của người nhận: nhân viên giao hàng, người mới mời là tài khoản web (Website User) vẫn chọn được ở ô
+	Người nhận, nên phải bấm nhận và xem được biên bản của mình. Các cửa giao, thu vẫn theo bao_tri."""
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+
+	u = frappe.session.user
+	if not u or u == "Guest" or not nv_cua_tk(u):
+		_bt()._kiem_dang_nhap()
 
 
 def _nk(doc, viec, ghi=""):
@@ -445,12 +458,16 @@ def cho_chi_tiet_may(may):
 
 @frappe.whitelist()
 def ds_nhan_vien():
-	"""Người nhận: nhân viên đang làm có tài khoản app (ô chọn có tìm trên màn Bàn giao)."""
+	"""Người nhận: nhân viên đang làm có tài khoản app (ô chọn có tìm trên màn Bàn giao). Tài khoản đọc ở hồ sơ
+	nhân sự: user_id của Nhân viên cố ý để trống, lọc theo ô đó thì danh sách không có ai (31/12/2026)."""
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
 	_bt()._kiem_dang_nhap()
-	ds = frappe.get_all("Employee", filters={"status": "Active", "user_id": ["is", "set"]},
+	ds = frappe.get_all("Employee", filters={"status": "Active"},
 		fields=["name", "employee_name", "department", "designation"], order_by="employee_name asc", limit_page_length=0)
+	tk = tai_khoan_nv([r.name for r in ds])
 	return [{"ma": r.name, "ten": r.employee_name, "phu": " · ".join(x for x in (
-		(r.department or "").split(" - ")[0], r.designation or "") if x)} for r in ds]
+		(r.department or "").split(" - ")[0], r.designation or "") if x)} for r in ds if r.name in tk]
 
 
 @frappe.whitelist(methods=["POST"])
@@ -477,7 +494,7 @@ def ban_giao(may=None, du_lieu=None):
 	nv = _nhan_vien(p["nhan_vien"])
 	bt._kiem_anh_co([p["anh_giao_1"], p["anh_giao_2"]])
 	doc = frappe.new_doc(DT)
-	doc.update({"thiet_bi": may, "ten_may": m.ten_may, "nhan_vien": nv.name, "ho_ten": nv.employee_name, "nguoi_nhan": nv.user_id,
+	doc.update({"thiet_bi": may, "ten_may": m.ten_may, "nhan_vien": nv.name, "ho_ten": nv.employee_name, "nguoi_nhan": nv.tai_khoan,
 		"trang_thai": CHO, "mon_kem": json.dumps(p["mon_kem"], ensure_ascii=False), "gia_tri": flt(m.gia_tri),
 		"anh_giao_1": p["anh_giao_1"], "anh_giao_2": p["anh_giao_2"], "han_tra": p["han_tra"],
 		"tu_ban_giao": cu.get("name") if cu else None, "nguoi_giao": frappe.session.user,
@@ -507,7 +524,7 @@ def huy(ma=None):
 def nhan(ma=None, dong_y=None):
 	"""Người nhận tự bấm Nhận tài sản: đồng ý cam kết là ký điện tử (Luật Giao dịch điện tử 2023).
 	CHỈ đúng tài khoản của nhân viên được giao, kể cả giám đốc không bấm thay được."""
-	_bt()._kiem_dang_nhap()
+	_kiem_nguoi_nhan()
 	if str(dong_y) not in ("1", "true", "True"):
 		frappe.throw("Đọc cam kết và tích Tôi đã kiểm đủ và đồng ý trước khi nhận.")
 	doc = _doc_khoa(ma)
@@ -516,8 +533,9 @@ def nhan(ma=None, dong_y=None):
 		frappe.throw("Chỉ chính người được giao mới bấm nhận được.", frappe.PermissionError)
 	if doc.trang_thai != CHO:
 		frappe.throw("Lần giao này đã %s." % (doc.trang_thai or "").lower())
-	nv = frappe.db.get_value("Employee", doc.nhan_vien, ["user_id", "status"], as_dict=True)
-	if not nv or nv.status != "Active" or nv.user_id != u:
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+
+	if doc.nhan_vien not in nv_cua_tk(u):
 		frappe.throw("Tài khoản này không còn gắn với nhân viên được giao. Báo Kho giao lại.", frappe.PermissionError)
 	cu = None
 	if doc.tu_ban_giao:
@@ -604,11 +622,12 @@ def xu_ly_thieu(ma=None, ghi_chu=None):
 
 
 def cua_nhan_vien(nhan_vien):
-	"""Tài sản của một nhân viên: đang giữ, chờ nhận, đã trả (10 lần gần nhất). Hồ sơ nhân sự và
-	phiếu nghỉ việc cùng đọc ở đây."""
+	"""Tài sản của một nhân viên (hoặc danh sách mã nhân viên cùng một tài khoản): đang giữ, chờ nhận, đã trả
+	(10 lần gần nhất). Hồ sơ nhân sự và phiếu nghỉ việc cùng đọc ở đây."""
 	if not nhan_vien:
 		return {"dang_giu": [], "cho_nhan": [], "da_tra": [], "tong_gia_tri": 0}
-	ds = frappe.get_all(DT, filters={"nhan_vien": nhan_vien, "trang_thai": ["!=", HUY]}, fields=TRUONG,
+	ma = [nhan_vien] if isinstance(nhan_vien, str) else list(nhan_vien)
+	ds = frappe.get_all(DT, filters={"nhan_vien": ["in", ma], "trang_thai": ["!=", HUY]}, fields=TRUONG,
 		order_by="creation desc", limit_page_length=0)
 	dang = [dong_ra(r) for r in ds if r.trang_thai == GIU]
 	return {"dang_giu": dang, "cho_nhan": [dong_ra(r) for r in ds if r.trang_thai == CHO],
@@ -631,15 +650,19 @@ def con_giu_theo_nv(ds_nv):
 @frappe.whitelist()
 def cua_toi():
 	"""Tài sản của chính người đang đăng nhập, kèm cam kết để bấm nhận."""
-	_bt()._kiem_dang_nhap()
-	nv = frappe.db.get_value("Employee", {"user_id": frappe.session.user, "status": "Active"}, "name")
-	return dict(cua_nhan_vien(nv), cam_ket=list(CAM_KET), phien_ban=PHIEN_BAN_CAM_KET)
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+
+	_kiem_nguoi_nhan()
+	u = frappe.session.user
+	return dict(cua_nhan_vien(nv_cua_tk(u)), cam_ket=list(CAM_KET), phien_ban=PHIEN_BAN_CAM_KET,
+		# Màn chi tiết máy chỉ mở cho System User; người nhận là tài khoản web thì nhận xong về hồ sơ của mình.
+		xem_may=1 if frappe.db.get_value("User", u, "user_type") == "System User" else 0)
 
 
 @frappe.whitelist()
 def bien_ban(ma=None):
 	"""HTML biên bản để xem, in. Người nhận, Kho, Kế toán, giám đốc."""
-	_bt()._kiem_dang_nhap()
+	_kiem_nguoi_nhan()
 	r = frappe.db.get_value(DT, ma, TRUONG, as_dict=True)
 	if not r or not r.nhan_luc:
 		frappe.throw("Lần bàn giao này chưa có biên bản (người nhận chưa bấm nhận).")
@@ -706,6 +729,7 @@ def viec(nguoi, vai):
 				"mon_thieu"], limit_page_length=0):
 			d = vtd.dong_viec("tai_san", r.name, "Tài sản trả thiếu", "%s trả thiếu: %s" % (r.ho_ten, ", ".join(doc_ds(r.mon_thieu))[:120]),
 				str(r.tra_luc or "")[:10], True)
+			d["ben_cho"] = "Kế toán"
 			d["tieu_de"] = r.ten_may
 			d["may"] = r.thiet_bi
 			ra.append(d)

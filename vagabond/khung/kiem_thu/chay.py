@@ -252,6 +252,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_ghi_nhan_727,
 	# v732 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
 	thu_de_xuat_mon_732,
+	thu_mon_nhieu_size_1293,
 	# v729 Chat tư vấn khách đa kênh (anh Việt duyệt 07/12/2026).
 	thu_hop_thu_729,
 	thu_tu_noi_771,
@@ -290,6 +291,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_si_cong_no_1253,
 	thu_don_event_gom_1254,
 	thu_si_xuat_thieu_1255,
+	# v1292 hoá đơn trả ngay một phần, còn lại công nợ, gom được vào phiếu đòi nợ.
+	thu_gom_no_hon_hop_1292,
+	thu_si_kho_tung_mon_1287,
+	thu_khach_si_tach_1287,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
@@ -431,8 +436,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v1310 khối Anh cần quyết chỉ giữ việc tới lượt giám đốc, mỗi việc kèm đề xuất nên làm gì.
+	thu_viec_giam_doc_1306,
 	# v1200 Kiểm bánh cuối ngày: đếm kín, bánh trong tủ của Sales, nối Nhận bánh, chỉ chỗ lệch.
-	thu_kiem_cuoi_ngay_1200,
+	thu_kiem_cuoi_ngay_1200, thu_khay_banh_1316,
 	# v1249 máy đọc giấy bếp, điền Bếp làm và BTP sẵn.
 	thu_giay_bep_so_banh_1249,
 	thu_giay_bep_zalo_1251,
@@ -497,6 +504,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	thu_nhan_du_1053,
+	# v1308 Kho ghi sổ phiếu nhập thì báo riêng người đặt hàng (anh Việt 31/12/2026).
+	thu_bao_nguoi_dat_1298,
 	# v1026 máy tự xin Kho tổng chuyển nguyên liệu kho bếp còn thiếu (anh Việt 24/12/2026).
 	thu_nguyen_lieu_ke_hoach_1026,
 	# v1069 phiếu máy xin chuyển chỉ còn món Kho tổng có, món hết sang Thu mua (anh Việt 26/12/2026).
@@ -912,6 +921,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bot_tin_nhom_1071,
 	# v1232 tin Marketing báo đúng người qua app, nhóm Zalo thôi nhận (anh Việt 30/12/2026).
 	thu_tin_marketing_1232,
+	# v1311 kho story, Dùng lại, đăng tay để gắn sticker (anh Việt 31/12/2026).
+	thu_kho_story_1310,
 	# v1251 hình designer: tin qua app, giám đốc duyệt trong chat (anh Việt 30/12/2026).
 	thu_duyet_hinh_chat_1251,
 	thu_chat_ban_phim_1072,
@@ -1031,6 +1042,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bench_som_1120,
 	# v1296 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
 	thu_man_ban_hang_1296,
+	thu_chong_nham_1309,
+	thu_doi_cach_tra_1310,
 )
 
 

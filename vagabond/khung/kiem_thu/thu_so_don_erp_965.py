@@ -135,7 +135,7 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (13, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (14, [], 0))
 
 
 @ca("v975 thẻ Tạo đơn: ngày giờ đã qua thì chặn; nhắc đơn trùng, giao gấp dưới 3 giờ, thiếu bánh hôm nay; đơn ngày khác không nhắc gấp hay thiếu bánh")
@@ -143,7 +143,7 @@ def _nhac_the():
 	from vagabond import hop_thu_thuan as T
 
 	luc = datetime.datetime(2027, 1, 3, 11, 0)
-	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "mon": list(mon)}  # noqa: E731
+	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "phi_giao": 30000, "mon": list(mon)}  # noqa: E731
 	la("đã qua", [[o for o, _c in T.moc_da_qua(x, luc)] for x in (p("2027-01-02"), p(kg="9h - 11h"), p(kg="10h - 12h"), p("2027-01-04", "9h - 11h"), p(""), p(kg=""))],
 		[["ngay"], ["khung_gio"], [], [], [], []])
 	la("không có chuyện", T.nhac_don(p(), luc, [], {}), [])

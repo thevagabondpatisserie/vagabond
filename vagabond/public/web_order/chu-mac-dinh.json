@@ -3680,6 +3680,12 @@
     "mac_dinh": "Số của nhân viên Vagabond không nhận quà chào mừng.",
     "nhieu_dong": true
   },
+  "tv1287_ly_khach_si": {
+    "ten": "Quý khách đang hưởng giá sỉ riêng nên chương trình quà thành viên không áp dụng.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đang hưởng giá sỉ riêng nên chương trình quà thành viên không áp dụng.",
+    "nhieu_dong": true
+  },
   "tv6_ly_ho_so": {
     "ten": "Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.",
     "nhom": "thanh_vien",

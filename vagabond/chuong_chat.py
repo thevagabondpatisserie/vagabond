@@ -116,6 +116,14 @@ def _dang_lam(bay_gio, chi=None):
 		{"tu": bay_gio - datetime.timedelta(hours=CA_TOI_DA_GIO), "den": bay_gio, "chi": tuple(chi or ())}))
 
 
+def bao_ca(tieu_de, than, duong, tag, tru=""):
+	"""Chuông một việc giao hàng cho Sales đang trong ca (không ai trong ca thì cả vai Sales), trừ người vừa bấm. Trả số máy nhận."""
+	from vagabond import thong_bao
+
+	return sum((thong_bao.gui(u, tieu_de, than, duong, tag) or {}).get("gui") or 0
+		for u in chon_nguoi(_sales(), _dang_lam(now_datetime()), {tru}))
+
+
 def _da_tat(u):
 	return cint(frappe.defaults.get_user_default(KHOA_TAT, u))
 

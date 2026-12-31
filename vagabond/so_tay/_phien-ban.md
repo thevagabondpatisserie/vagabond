@@ -11,17 +11,91 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1315
+## v1323
 - Chụp đơn app, bill thẻ: hệ thống tự điền
 Mới: Màn Tính tiền có nút Chụp đơn app: chụp đơn Grab, ShopeeFood là hệ thống điền nguồn, mã đơn, từng món. Xem lại rồi lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
 Mới: Trả bằng thẻ thì bấm Chụp bill thẻ, hệ thống điền mã và so số tiền trên bill với số phải thu. | Chụp đơn app, bill thẻ: hệ thống tự điền
 Việc Sales / Quầy: Đơn app từ 2 món trở lên và bill cà thẻ thì bấm Chụp thay vì gõ. Điền xong so lại từng món, mã với đơn rồi mới lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
 
-## v1307
+## v1318
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Việc Bếp / Kho: Giao máy, cân, laptop cho ai thì mở máy, bấm Bàn giao, chọn người nhận. Người nhận mở Việc cần làm, bấm Nhận tài sản. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+
+## v1317
 - Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 Mới: Gõ mã của cách trả khác, tiền đã về mà chọn cách khác, đơn app lưu lần hai, khách đang có bill tạm tính: hệ thống nhắc, có nút đổi giúp, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 Mới: Màn Tính tiền không chọn sẵn Tiền mặt, Nhập đơn tay không chọn sẵn GrabFood. Chưa chọn mà bấm lưu thì hệ thống hỏi. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 Việc Sales / Quầy: Mỗi bill bấm đúng cách khách trả. Thấy hộp Có chọn nhầm không, Có lưu trùng không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+
+## v1316
+- Chụp khay bánh, hệ thống điền số đếm
+Mới: Đếm bánh cuối ngày bằng ảnh: chụp từng khay, hệ thống nhận ra món và điền số, người đếm xem lại rồi lưu. | Chụp khay bánh, hệ thống điền số đếm
+Việc Sales / Quầy: Mở Đếm bánh, bấm Chụp khay bánh, chụp thẳng từ trên xuống, mỗi khay một ảnh. So lại từng số rồi bấm Lưu. | Chụp khay bánh, hệ thống điền số đếm
+
+## v1314
+- Nhận brief, nộp bản thiết kế
+- Nhận brief quay video, ghi góc quay
+- Góp ý và duyệt bản thiết kế
+Sửa: Brief đã duyệt không còn khoá: người làm nộp thêm ảnh gốc, video gốc để đăng ngay trong brief, bản đã duyệt giữ nguyên. | Nhận brief, nộp bản thiết kế
+Mới: Tạo bài đăng tự lấy ảnh gốc nếu brief đã có. | Góp ý và duyệt bản thiết kế
+Việc Marketing: Duyệt mẫu xong, Designer mở lại đúng brief, bấm Chọn tệp ở khung Ảnh gốc để đăng, không gửi ảnh gốc qua Zalo. | Nhận brief, nộp bản thiết kế
+
+## v1313
+- Đổi cách trả của đơn đã lên
+Mới: Lên nhầm cách trả thì mở đơn, khối Thanh toán, bấm Đổi. Không phải huỷ đơn lên lại, link gửi khách giữ nguyên. | Đổi cách trả của đơn đã lên
+Việc Sales / Quầy: Khách đổi ý cách trả thì đổi trên đơn, không huỷ đơn. | Đổi cách trả của đơn đã lên
+
+## v1312
+- Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+- Tạo vận đơn và giao bánh cho khách
+Mới: Đơn không giao được thì Sales trong ca nhận chuông, bấm Hẹn giao lại là đơn sang ngày mới. Nhân viên giao hàng thấy số phải thu chưa đúng thì bấm Nhờ Sales kiểm lại tiền. | Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+Mới: Trước khi tạo đơn, bảng nhắc thêm năm chỗ hay nhầm: quà chưa có người nhận, quà mà thu tiền khi giao, phí giao 0, khác ngày khách nhắn, khách nhiều công ty. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Nhận chuông "không giao được" thì gọi khách rồi bấm Hẹn giao lại, không lên đơn mới. | Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+
+## v1311
+- Kho story: tìm story đã đăng và Dùng lại
+- Ghi món và hạn dùng cho story
+- Đăng tay story để gắn sticker
+- Soạn và duyệt bài đăng mạng xã hội
+Mới: Story đã đăng nằm lại trong app, lọc theo món và hạn dùng, bấm Dùng lại là có bản nháp mới. | Kho story: tìm story đã đăng và Dùng lại
+Mới: Story cần sticker link, nhạc thì bật Đăng tay; tới giờ có tin nhắc mở thẳng story, link chép sẵn. | Đăng tay story để gắn sticker
+Việc Marketing: Từ nay đăng story qua màn Bài đăng để hình nằm lại. Mỗi story chạm Món và Hạn dùng lại một lần. | Ghi món và hạn dùng cho story
+
+## v1310
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Sửa: Khối Anh cần quyết chỉ còn việc tới lượt giám đốc bấm, hồ sơ duyệt được gom một dòng, mỗi việc và mỗi con số vàng, đỏ của bộ phận kèm câu Nên làm. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Bỏ danh sách tin Zalo chờ duyệt và chuông gọi vào duyệt khỏi màn Hôm nay của giám đốc. Máy vẫn đọc tin, tự trả lời chat nhân viên đã chọn. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Sửa: Máy tự trả lời nhân viên từ 7 giờ tới 19 giờ, chat chưa chọn thì không đưa AI đọc. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
+
+## v1309
+- Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ: tên trên hoá đơn khác tên quán
+- Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+Mới: Hoá đơn khách trả ngay một phần, còn lại công nợ, giờ gom được vào phiếu yêu cầu thanh toán; phiếu và QR chỉ đòi phần còn nợ. | Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+Mới: Giao đơn sỉ không phải chọn kho, mỗi món tự trừ ở kho của nó. Hàng về kho nào thì món chờ ở kho đó tự trừ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Hoá đơn của đơn sỉ tự xuất hoá đơn điện tử lúc 23:00 cùng đơn online, tờ sót thì có cảnh báo. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Khai tên công ty hay hộ kinh doanh đứng tên hoá đơn riêng cho từng quán, tên quán giữ nguyên. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Việc Sales / Quầy: Mở Khách sỉ web, quán nào ghi Chưa khai ở dòng Hoá đơn đứng tên thì bấm vào khai mã số thuế. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Mới: Khách sỉ không tích điểm, không xét hạng, không nhận quà và voucher thành viên. Điểm đã có giữ nguyên trong sổ. Khách sỉ mới mang mã KS. | Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+
+## v1308
+- Hàng bạn đặt đã nhập kho: app báo ngay
+Mới: Kho ghi sổ phiếu nhập thì điện thoại người đặt hàng báo ngay: đủ hay thiếu, số nhận, phần còn thiếu. Chi tiết đơn mua có ảnh phiếu giao từng đợt. | Hàng bạn đặt đã nhập kho: app báo ngay
+Việc Kế toán / Thu mua: Bấm vào thông báo để mở đúng đơn, xem số nhận và ảnh. Muốn điện thoại rung thì bật thông báo của app. | Hàng bạn đặt đã nhập kho: app báo ngay
+Việc Bếp / Kho: Chụp phiếu giao lúc nhận hàng rồi ghi sổ như mọi ngày. Hàng nhập từ đơn mua thì không cần nhắn tay "đã nhận đủ" vào nhóm. | Hàng bạn đặt đã nhập kho: app báo ngay
+
+## v1307
+- Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
+Mới: Một đề xuất ghi được nhiều size, mỗi size một giá, duyệt ra mỗi size một mã. Size chọn bằng nút, hệ thống gợi ý nhóm, size, giá và thành phần từ các món tương tự đang bán. | Đề xuất món mới và Kế toán tạo mã
+Việc Bếp / Kho: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
+Việc Marketing: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
+Việc Kế toán / Thu mua: Xem giá từng size cạnh giá gợi ý, bấm Duyệt và tạo mã một lần cho mọi size. Phiếu cũ ghi gộp nhiều size thì Trả lại. | Kế toán duyệt đề xuất món mới
 
 ## v1306
 - Madeleine: phân biệt khách Vagabond, khách Sonneto
@@ -130,6 +204,7 @@ Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn �
 Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
 Sửa: Quà trong ví nằm dòng riêng, ghi rõ là quà. Xoá quà hay bỏ mã không làm mất món khách mua cùng loại. | Khách dùng quà trong ví tại quầy và trên đơn đặt
 Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
+
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
