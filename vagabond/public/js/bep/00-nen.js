@@ -1619,6 +1619,16 @@ function pwaDatMau() {
     if (m.content !== mau) m.content = mau;
   } catch (e) { }
 }
+/* Số ở góc biểu tượng app ngoài màn hình (anh Việt 31/12/2026: "giống như là các app chat").
+   Cùng con số với chuông. iPhone từ 16.4 (đã thêm app ra màn hình chính, đã cho thông báo) và máy
+   tính Chrome, Edge có lệnh này; Android không có, máy tự hiện dấu khi còn thông báo chưa mở. */
+function pwaSoGoc(n) {
+  try {
+    if (!navigator.setAppBadge) return;
+    var p = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+    if (p && p.catch) p.catch(function () { });
+  } catch (e) { }
+}
 var PWA_DA_GAN = 0;         /* de bo kiem thu doc duoc rang ham DA CHAY */
 
 function pwaGan() {

@@ -43,8 +43,23 @@ self.addEventListener('push', function (e) {
   };
   /* Nút trên thông báo: Android hiện, iPhone bỏ qua. */
   if (d.nut && d.nut.length) tuy.actions = d.nut;
-  e.waitUntil(self.registration.showNotification(tieu, tuy));
+  e.waitUntil(self.registration.showNotification(tieu, tuy).then(soGoc));
 });
+
+/* Số ở góc biểu tượng app lúc app đang đóng. Máy không có lệnh này (Android) thì không hỏi máy chủ.
+   Lấy số lớn hơn giữa số của chuông và số thông báo chưa mở: có tin đẩy không nằm trong chuông. Không
+   hỏi được máy chủ (mất mạng, hết phiên) thì dùng số thông báo. Hỏng gì cũng không ảnh hưởng thông báo. */
+function soGoc() {
+  if (!self.navigator || !self.navigator.setAppBadge) return;
+  var hoi = fetch('/api/method/vagabond.chuong.dem', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { return Number(j && j.message && j.message.tong) || 0; })
+    .catch(function () { return 0; });
+  var hetGio = new Promise(function (xong) { setTimeout(function () { xong(0); }, 8000); });
+  return Promise.all([Promise.race([hoi, hetGio]), self.registration.getNotifications()]).then(function (k) {
+    return self.navigator.setAppBadge(Math.max(k[0], k[1].length, 1));
+  }).catch(function () { });
+}
 
 /* Từ khi mỗi màn có địa chỉ riêng, tab của app thường đứng ở /cham-cong, /hoa-don chứ không ở /bep. Cả tên miền app. là của
    app; tên miền khác thì chỉ nhận /bep. Mấy trang riêng dưới đây không nằm trong app nên không nghe lời nhắn. */

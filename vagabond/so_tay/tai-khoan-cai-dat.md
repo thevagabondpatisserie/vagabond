@@ -538,6 +538,25 @@ Còn thiếu quyền thì mở app là hiện hộp Bật quyền cho điện th
 | Phải thêm app ra màn hình chính trước đã. | Làm bước 1 |
 | Trình duyệt này không có Web Push. | Dùng Safari trên iPhone hoặc Chrome trên Android |
 
+## Số thông báo ở góc biểu tượng app
+Từ khoá: số ở góc app, số đỏ trên biểu tượng app, huy hiệu, badge, số thông báo ngoài màn hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Thông báo (/thong-bao) | [[Bật thông báo trên máy này]] |
+
+Biểu tượng app ngoài màn hình hiện số việc đang chờ cộng tin chưa đọc, cùng số với chuông trong app.
+
+**Các bước**
+1. iPhone từ iOS 16.4: làm đủ mục Bật thông báo trên điện thoại. Không phải bật gì thêm.
+2. Số cập nhật khi có thông báo mới và khi mở app.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Có thông báo mà không thấy số | iPhone vào Cài đặt > Thông báo > ERP The Vagabond, bật Huy hiệu |
+| Android không có số | Android không cho app web đặt số, máy tự hiện dấu chấm khi còn thông báo chưa mở |
+
 ## Nhận tin việc qua Zalo riêng
 Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, link nối Zalo, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo
 
@@ -1276,7 +1295,7 @@ Con số trên mỗi ô lớn là số việc đang chờ trong phân hệ đó 
 - Con số chỉ để nhắc việc. Muốn biết chắc còn bao nhiêu phiếu, mở màn danh sách trong phân hệ.
 
 ## Mở app trên điện thoại
-Từ khoá: mở app, cài app, tải app, điện thoại, iPhone, Android, thêm vào màn hình chính, add to home screen, đường dẫn app, link app, PWA
+Từ khoá: mở app, cài app, tải app, logo app, biểu tượng app, logo Tết, đầu dê, điện thoại, iPhone, Android, thêm vào màn hình chính, add to home screen, đường dẫn app, link app, PWA
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1292,6 +1311,9 @@ App chạy trên trình duyệt, không cần tải từ kho ứng dụng.
 
 **Lưu ý**
 - Trên iPhone phải thêm ra màn hình chính thì mới bật được thông báo.
+- Dịp lễ, logo app tự đổi rồi tự về logo thường. Tết 2027: đầu dê trên hộp Tết, từ 31/12/2026 tới hết 20/02/2027, có cả ở đầu Trang chủ.
+- iPhone giữ logo của lúc thêm app ra màn hình chính. Đừng xoá app để lấy logo mới: phải đăng nhập lại và chấm công có thể báo máy lạ.
+- Android: Chrome bản mới có thể hỏi cập nhật biểu tượng, bấm đồng ý là đổi.
 
 ## Kích hoạt WhatsApp và hộp thư hoá đơn
 Từ khoá: WhatsApp, kích hoạt số, PIN, App Secret, Verify token, webhook, hoadon@, mật khẩu hộp thư

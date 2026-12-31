@@ -490,3 +490,5 @@ from vagabond.khung.kiem_that import thu_truong_phong_sales_1229  # noqa: F401,E
 from vagabond.khung.kiem_that import thu_bang_tin_1262  # noqa: F401,E402
 # v1268 đối chiếu sổ phụ ngân hàng với sao kê và sổ cái.
 from vagabond.khung.kiem_that import thu_so_phu_1268  # noqa: F401,E402
+# v1271 logo app theo dịp, số thông báo ở góc biểu tượng app.
+from vagabond.khung.kiem_that import thu_logo_dip_1271  # noqa: F401,E402

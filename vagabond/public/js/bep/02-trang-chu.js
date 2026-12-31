@@ -1359,6 +1359,17 @@ function vgbCapNhatSo(html) {
   }
 }
 
+/* Logo theo dịp: máy chủ chèn meta vgb-dip khi đang trong dịp (vagabond/logo_dip.py). */
+function pwaHinhDip() {
+  try {
+    var m = document.querySelector('meta[name="vgb-dip"]');
+    var ma = (m && m.getAttribute('content')) || '';
+    if (!/^[a-z0-9-]+$/.test(ma)) return '';
+    return '<img src="/assets/vagabond/pwa/dip/' + ma + '/dau.png" alt="' + h(m.getAttribute('data-ten') || '') +
+      '" width="48" height="48" style="flex:none;width:48px;height:48px;object-fit:contain" onerror="this.remove()">';
+  } catch (e) { return ''; }
+}
+
 function vgbGomNhom() {
   tcCuaQuyen();
   vgbCss();
@@ -1557,7 +1568,8 @@ function vgbGomNhom() {
     /* Chi thay phan duoi. O nhap va moi thu dinh toi no giu nguyen. */
     document.getElementById('vgbDuoi').innerHTML = g;
   } else {
-    body.innerHTML = '<div class="vgbtimw">' +
+    var dip = pwaHinhDip();
+    body.innerHTML = '<div class="vgbtimw"' + (dip ? ' style="display:flex;align-items:center;gap:10px"' : '') + '>' + dip +
       '<input id="vgbTim" class="vgbtim" type="search" autocomplete="off" ' +
       'placeholder="T\u00ecm nghi\u1ec7p v\u1ee5: c\u00f4ng n\u1ee3, ki\u1ec3m k\u00ea, ph\u00ed app...">' +
       '</div><div id="vgbDuoi">' + g + '</div>';
