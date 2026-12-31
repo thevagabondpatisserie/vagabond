@@ -719,7 +719,7 @@ function locGon(ho, them) {
   ho = ho.map(locTapThem);
   var man = locLuuMan(ho, them.ma);
   return '<div class="lcg" data-lcg="1"' + (man ? ' data-lcgman="' + h(man) + '"' : '') + (them.bo ? ' data-lcgma="' + h(them.bo) + '"' : '') + (them.boHien ? ' data-lcghien="1"' : '') + '>' +
-    (ho.length || them.nut ? '<div class="cuon-ngang lcg-h"><span class="lcg-c">' + locGonHang(ho, them.bo, hien, man) + '</span>' + (them.nut || '') + '</div>' : '') +
+    (ho.length || them.nut ? '<div class="cuon-ngang lcg-h">' + (them.truoc || '') + '<span class="lcg-c">' + locGonHang(ho, them.bo, hien, man) + '</span>' + (them.nut || '') + '</div>' : '') +
     ho.map(function (f, i) {
       return '<div class="lcg-o" data-lcgo="' + i + '" data-lcgten="' + h(f.ten) + '"' + (f.ngay ? ' data-lcgngay="1"' : '') + (f.nhieu ? ' data-lcgnhieu="1"' : '') + (f.chon ? ' data-lcgchon="1"' : '') + (f.phai ? ' data-lcgphai="1"' : '') + (f.mac ? ' data-lcgmac="' + (+f.mac) + '"' : '') +
         (f.chu ? ' data-lcgchu="' + h(f.chu) + '"' : '') + ' role="group" aria-label="' + h(f.ten) + '" hidden>' + f.html + '</div>';

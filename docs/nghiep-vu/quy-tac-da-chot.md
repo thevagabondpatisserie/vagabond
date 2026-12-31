@@ -928,3 +928,8 @@
 - Nội dung chuyển khoản giữ cú pháp THE VAGABOND HOAN TIEN kèm mã hoá đơn, thêm mã phiếu HT ở cuối, vì một hoá đơn có thể có hai phiếu hoàn. Dòng tiền mang mã phiếu khác không tính cho phiếu này.
 - Đã chuyển lẻ thì lô chặn. Từ chối phiếu đang ở trong lô: chỉ nhắc.
 - Một nguồn `lo_chi_hoan_tien.py`; ca chốt `thu_lo_chi_hoan_tien_1303` (khung và bench).
+
+## Chip Vagabond, chip Sonneto trong Madeleine (anh Việt chọn 31/12/2026, v1306)
+- Anh Việt: "Làm chip Sonneto, chip Vagabond để phân loại chat nhé... làm dọc cái cạnh trái của ô chat". Xem hai bản vẽ, chọn "A: nhãn dọc từng khách".
+- Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
+- Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.

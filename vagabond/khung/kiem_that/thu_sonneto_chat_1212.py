@@ -6,6 +6,7 @@ import time
 from unittest.mock import patch
 
 import frappe
+import requests
 
 from vagabond import hop_thu_khach as H, hop_thu_thuan as t, kenh_sonneto as SO, mxh, tin_tu_dong as TD, tro_ly_hoc
 from vagabond.khung.kiem_that import nen
@@ -30,7 +31,7 @@ def _():
 		return {"object": vat, "entry": [{"id": m, "messaging": [{"sender": {"id": "9%d" % bay}, "recipient": {"id": m}, "timestamp": bay * 1000,
 			"message": {"mid": "kt1212-%s-%s" % (vat, m), "text": "Bánh còn không, số 0398000212"}}]} for m in ds]}
 	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
-			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.dict("sys.modules", {"requests": Req}), \
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(requests, "post", Req.post), patch.object(requests, "get", side_effect=AssertionError("ca không được gọi mạng")), \
 			patch.object(mxh, "_trang_hieu", lambda c, h: {"id": trang, "ten": "Trang Giả", "token": "x", "ig": {"id": ig, "username": "gia"}}), \
 			patch.object(H, "_gui_kenh", lambda h, *a, **k: da_gui.append(h.kenh) or "ra-%d-%d" % (bay, len(da_gui))):
 		la("đăng ký", (khong_nem("đăng ký", lambda: H.dang_ky_trang("sonneto")) or {}).get("ok"), 1)

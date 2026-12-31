@@ -10,6 +10,7 @@
 - Có phép kiểm chứng minh bản ghi thật giữ nguyên trạng thái ban đầu.
 - Mô tả, tên, số tài khoản trong ca là dữ liệu GIẢ cùng dạng.
 - Đổi thuế, giá vốn, thanh toán: theo cổng kế toán [H10.5](/docs/van-hanh-agent/nghiem-thu-va-ra.md).
+- Không giả mô đun bằng `patch.dict("sys.modules", ...)`: ra khỏi khối là mọi mô đun nạp lần đầu trong khối bị gỡ, lớp doctype thành hai bản và ca SAU đỏ "Can't pickle ... not the same object" (31/12/2026, #1341). Vá đúng hàm: `patch.object(requests, "post", ...)`.
 
 <!-- Chuyển nguyên văn ngày 22/11/2026 (PR luật gọn), từ AGENTS.md dòng 538 tới 586. Luật gốc: [AGENTS.md](/AGENTS.md). -->
 
