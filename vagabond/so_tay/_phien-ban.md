@@ -14,8 +14,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1306
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 - Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Sửa: Khối Anh cần quyết chỉ còn việc tới lượt giám đốc bấm, hồ sơ duyệt được gom một dòng, mỗi việc và mỗi con số vàng, đỏ của bộ phận kèm câu Nên làm. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 Sửa: Bỏ danh sách tin Zalo chờ duyệt và chuông gọi vào duyệt khỏi màn Hôm nay của giám đốc. Máy vẫn đọc tin, tự trả lời chat nhân viên đã chọn. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Sửa: Máy tự trả lời nhân viên từ 7 giờ tới 19 giờ, chat chưa chọn thì không đưa AI đọc. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.

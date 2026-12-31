@@ -133,12 +133,13 @@ def _khoa_dem(k):
 	return "%s:%s:%s" % (KHOA_DEM, k, str(now_datetime())[:10])
 
 
-def ghi_nhat_ky(c, ten, cau):
-	"""Tin máy tự gửi: giữ mấy dòng gần nhất (đã mã hoá) để chủ xem lại. Gọi sau khi tin đã đi."""
+def ghi_nhat_ky(c, ten, cau, k):
+	"""Tin máy tự gửi: giữ một ngày gần nhất (đã mã hoá) cho bản tổng hợp. k là khung chat. Gọi sau khi tin đã đi."""
 	frappe.db.sql("select value from tabSingles where doctype = %s for update", (DT,))
 	cu = _mo(frappe.db.get_single_value(DT, "nhat_ky"), c.chu).get("ds") or []
-	moi = [{"luc": str(now_datetime())[:16], "ten": ten, "chu": cau}] + cu
-	frappe.db.set_single_value(DT, "nhat_ky", _dong({"ds": moi[:T.SO_NHAT_KY]}, c.chu), update_modified=False)
+	nay = now_datetime()
+	ds = T.ghep_nhat_ky(cu, {"luc": str(nay)[:19], "ten": ten, "chu": cau, "k": k}, nay)
+	frappe.db.set_single_value(DT, "nhat_ky", _dong({"ds": ds}, c.chu), update_modified=False)
 
 
 def _luu(ten, cap):
@@ -311,15 +312,21 @@ def _ai(mo_hinh, luat, nd, dai):
 
 
 def _soan(c):
-	"""Mô hình rẻ xếp mức trước; chỉ cuộc cần giám đốc mới gọi mô hình soạn. Hỏng ba lần thì vẫn hiện, để giám đốc tự viết."""
+	"""Mô hình rẻ xếp mức trước; chỉ cuộc cần giám đốc mới gọi mô hình soạn. Hỏng ba lần thì vẫn hiện, để giám đốc tự viết.
+	v1306 (anh Việt 31/12/2026, hỏi tốn token): chỉ chạy trong giờ, và chỉ Chat nhân viên đã chọn mới gửi cho AI."""
 	from vagabond import mo_hinh_ai
 
+	if not T.trong_gio(now_datetime()):
+		return 0
 	n, han, nv = 0, time.monotonic() + TRAN_GIAY, nhan_vien(c)
 	for x in frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_SOAN, "khong_doc": 0},
 			fields=["name", "tin_cuoi", "luc", "cho_tu", "lan_loi", "la_nhom", "kin"], order_by="lan_loi asc, cho_tu asc", limit_page_length=0):
 		if n >= SOAN_MOI_LUOT or time.monotonic() > han:
 			break
 		if not T.toi_luot(x.luc, x.cho_tu, now_datetime()):
+			continue
+		if x.name not in nv:
+			_de_chu(c, x)
 			continue
 		n += 1
 		d = _mo(x.kin, c.chu)
@@ -342,6 +349,14 @@ def _soan(c):
 			_luu(x.name, {"lan_loi": cint(nay.lan_loi) + 1})
 		frappe.db.commit()
 	return n
+
+
+def _de_chu(c, x):
+	"""Chat ngoài danh sách: không đưa AI đọc. Ghi mức cần quyết để chọn chat này về sau thì tài khoản soạn cũng không đọc được tin cũ."""
+	nay = _khoa_dong(x.name, c.chu)
+	if nay and nay.trang_thai == T.CHO_SOAN and nay.tin_cuoi == x.tin_cuoi:
+		_luu(x.name, {"trang_thai": T.CHO_DUYET, "muc": T.QUYET})
+	frappe.db.commit()
 
 
 def _soan_cho_chu(nd, vai, tin):
@@ -406,7 +421,7 @@ def _tu_gui(c):
 		kq, _b = _gui_dong(c, d, cau)
 		if kq == T.XONG:
 			frappe.cache().set_value(_khoa_dem(d.name), cint(frappe.cache().get_value(_khoa_dem(d.name))) + 1, expires_in_sec=2 * 86400)
-			ghi_nhat_ky(c, nd.get("ten"), cau)
+			ghi_nhat_ky(c, nd.get("ten"), cau, d.name)
 			frappe.db.commit()
 			n += 1
 	return n

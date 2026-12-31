@@ -1561,7 +1561,7 @@ Từ khoá: zalo giám đốc, nối zalo pancake, trả lời zalo thay giám �
 
 **Lưu ý**
 - Chỉ chủ số Zalo thấy dòng này. Chữ đỏ là máy chưa đọc được tin, làm theo câu ghi ở đó.
-- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư đang có tin chưa trả lời thì vào [[Cài đặt]], bấm [[Thêm cuộc không đọc]]. Đọc lại cũng ở đó.
+- Chỉ tin của chat nhân viên đã chọn mới gửi cho AI (v1306). Cuộc không muốn hệ thống đọc thì vào [[Cài đặt]], bấm [[Thêm cuộc không đọc]]. Đọc lại cũng ở đó.
 - Tin máy không tự trả lời được thì trả lời thẳng trên Zalo. Tin bot trong nhóm không tính là chờ.
 
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
@@ -1589,7 +1589,7 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 | Chat không nằm trong danh sách đã chọn | Không gửi, giám đốc trả lời trên Zalo |
 
 **Lưu ý**
-- Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Mỗi chat tối đa 10 câu tự trả lời một ngày.
+- Máy chỉ tự gửi từ 7 giờ tới 19 giờ (v1306), tin sau 19 giờ trả lời lúc 7 giờ sáng. Mỗi chat tối đa 10 câu tự trả lời một ngày.
 - Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
 - Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
 - Xem lại tin máy đã gửi ngay trong khung chat Zalo.

@@ -66,6 +66,8 @@ def _():
 			kin = frappe.get_doc(Z.DT).get_password("ma")
 			la("ô khoá là bản mã", (kin.startswith(R.DAU), "ma-gia-1192" in kin), (True, False))
 			frappe.db.set_single_value(Z.DT, "tu", bay - 1000, update_modified=False)
+			# v1306: chỉ Chat nhân viên đã chọn mới được AI xếp mức, soạn.
+			frappe.db.set_single_value(Z.DT, "nhan_vien", Z._dong({ten: {"ma": hoi["id"], "ten": "Người Nhắn Giả", "nhom": 0}}, chu), update_modified=False)
 
 			frappe.set_user("Administrator")
 			la("một lượt", khong_nem("chạy", Z._mot_luot), 1)
