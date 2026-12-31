@@ -58,6 +58,9 @@ def _doi_ca_nguon():
 		return _doi(L.nghi_nham(pt, ma, nguon, BANG, rong, ma_bill=MA, pt_ck=pt_ck.DS_CK))
 	la("bill Tại chỗ gõ mã Grab", doi("Thẻ - ShinhanBank", "GF-123", "Tại chỗ"), [("GrabFood", "GrabFood")])
 	la("đang đúng nguồn GrabFood mà chọn thẻ", doi("Thẻ - ShinhanBank", "GF-123", "GrabFood"), [("GrabFood", "")])
+	# Tắt Tiền mặt ở Cài đặt thì Khách sỉ (Chuyển khoản, Tiền mặt) cũng chỉ còn một cách trả, nhưng không phải nguồn của sàn.
+	si = [{"v": "Khách sỉ", "pt": ["Chuyển khoản"], "rieng": 1}]
+	la("còn mỗi chuyển khoản ở Khách sỉ: giữ nguồn Tại chỗ", _doi(L.nghi_nham("Thẻ - ShinhanBank", MA, "Tại chỗ", BANG, si + rong, ma_bill=MA, pt_ck=pt_ck.DS_CK)), [("Chuyển khoản", "")])
 	la("đơn GrabFood mà mã OnePay thì về Tại chỗ", doi("GrabFood", "PL_VAGABOND_260801143012", "GrabFood"), [("OnePay", "Tại chỗ")])
 
 

@@ -183,9 +183,10 @@ def _duong_doi(pt, nguon, bang_nguon):
 	theo = {n["v"]: n for n in bang_nguon or []}
 	# Cách trả của sàn đi theo đúng nguồn của sàn. Cài đặt có thể bật GrabFood cả cho Tại chỗ,
 	# đổi mỗi cách trả thì bill thành đơn Tại chỗ trả bằng GrabFood (thấy trên site 31/12/2026).
-	san = next((n["v"] for n in bang_nguon or [] if n.get("rieng") and list(n.get("pt") or []) == [pt]), "")
-	if san:
-		return {"pt": pt, "nguon": "" if san == nguon else san}
+	# Nguồn của sàn trùng tên cách trả; Khách sỉ cũng có danh sách riêng nhưng không phải sàn.
+	san = theo.get(pt) or {}
+	if san.get("rieng") and pt in (san.get("pt") or []):
+		return {"pt": pt, "nguon": "" if pt == nguon else pt}
 	if pt in ((theo.get(nguon) or {}).get("pt") or []):
 		return {"pt": pt, "nguon": ""}
 	for n in bang_nguon or []:
