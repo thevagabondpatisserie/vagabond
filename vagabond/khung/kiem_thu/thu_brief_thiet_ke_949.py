@@ -139,6 +139,7 @@ def _tep_goc():
 	ten = lambda ds: [x["name"] for x in B.anh_dang(ds, 2)]
 	la("chưa có ảnh gốc thì lấy ảnh duyệt", ten([duyet, cu]), ["d"])
 	la("có ảnh gốc thì chỉ lấy ảnh gốc", ten([duyet, cu, goc]), ["g"])
+	la("tệp gốc của đúng bản đã duyệt, không gồm bản cũ", [x["name"] for x in B.tep_goc([duyet, cu, goc, psd], 2)], ["g", "p"])
 	la("chỉ có tệp PSD thì vẫn lấy ảnh duyệt", ten([duyet, psd]), ["d"])
 	d = {"trang_thai": B.TT_XONG, "vong": 2, "duyet_luc": "2026-12-20 10:00:00", "doi_luc": "2026-12-20 10:00:00"}
 	vd = [t("v2", 2, B.T_NOP, "a.mp4"), t("vg", 2, B.T_GOC, "g.mp4", "2026-12-28 23:59:00")]

@@ -19,8 +19,6 @@ Sửa: Brief đã duyệt không còn khoá: người làm nộp thêm ảnh g�
 Mới: Tạo bài đăng tự lấy ảnh gốc nếu brief đã có. | Góp ý và duyệt bản thiết kế
 Việc Marketing: Duyệt mẫu xong, Designer mở lại đúng brief, bấm Chọn tệp ở khung Ảnh gốc để đăng, không gửi ảnh gốc qua Zalo. | Nhận brief, nộp bản thiết kế
 
-## v1288
-
 ## v1306
 - Madeleine: phân biệt khách Vagabond, khách Sonneto
 - Madeleine: trả lời khách Sonneto
