@@ -102,6 +102,8 @@ def o_mau(anh):
 
 def bang_mau(o):
 	"""[(số, JPEG của ô)] thành các tấm lưới COT x HANG, dưới mỗi ô in số của món. Trả [JPEG]."""
+	if not o:
+		return []  # chưa món nào có ảnh mẫu: khỏi cần Pillow, máy so theo tên
 	from io import BytesIO
 
 	from PIL import Image, ImageDraw, ImageFont
