@@ -496,7 +496,7 @@ async function tcDungHtml(can) {
   if (tcCoBatKy(["KHMKT","BRIEF","TIMSI"])) {
     html += '<div class="sec">Kế hoạch, thiết kế</div><div class="card">' +
       (tcCoBatKy(["KHMKT"]) ? card('🗓️', 'Kế hoạch marketing', 'Lịch các dịp, việc lùi ngày từ Ngày chính, ai làm, hạn nào, ngân sách', 0, 'KHMKT') : '') +
-      (tcCoBatKy(["BRIEF"]) ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, xem đang tới đâu, góp ý trên ảnh và duyệt', 0, 'BRIEF') : '') +
+      (tcCoBatKy(["BRIEF"]) ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, người quay video, xem đang tới đâu, góp ý và duyệt', 0, 'BRIEF') : '') +
       (tcCoBatKy(["TIMSI"]) ? card('📞', 'Tìm khách sỉ', 'Quán đang chào bánh: ai phụ trách, đã nói gì, hôm nay gọi lại quán nào', 0, 'TIMSI') : '') + '</div>';
   }
   /* Anh Viet 14/08/2026: doi ten nut 'Hop dong event, catering' thanh

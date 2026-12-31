@@ -216,7 +216,7 @@ CUA_NGO = {
 	# v668 Gợi ý mua thêm: hai cửa cho trang khách, các cửa màn Món đi kèm.
 	"goi_y_mua.py": ["bao_cao_goi_y", "cap_quay", "danh_muc", "dat_muc_giu", "doi_nhieu", "duoi_muc_giu", "goi_y_dat_truoc", "luu_cai_dat", "luu_cap", "man_hinh"],
 	# v949 Brief thiết kế: quyền theo brief_thiet_ke.quyen ở máy chủ (người soạn, người duyệt, đúng người được giao).
-	"brief_thiet_ke.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "sua", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
+	"brief_thiet_ke.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "sua", "tai_video", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
 	# v1200 Đặt in: quyền theo dat_in.quyen ở máy chủ (người làm, người giao, Thu mua, giám đốc).
 	"dat_in.py": ["bo_gia", "chua_dong_y", "da_dat", "doc_gia", "doi_gia", "duyet_gia", "gui_nha_in", "in_lai", "ket_qua_doc", "khong_in", "tat_link", "tep_soan_don", "them_gia"],
 	# Link gửi nhà in: khách vãng lai, mã 12 ký tự ngẫu nhiên, chỉ tên miền supplier, 20 lượt một giờ.
@@ -228,6 +228,7 @@ CUA_NGO = {
 	# v956 Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc (tim_khach_si._kiem).
 	"tim_khach_si.py": ["cai_dat", "chi_tiet", "danh_sach", "lien_he", "sua", "tao"],
 	"chu_len_hinh.py": ["goi_y"],
+	"kich_ban_video.py": ["goi_y", "ghi_quay", "gui_goc"],
 	"y_tuong_marketing.py": ["bo", "danh_sach", "luu", "viet_bai"],
 	"bai_dang.py": ["cai_dat", "da_dang", "doi_moc", "dong_bo_goc", "duyet", "gio_trong", "gui_duyet", "huy", "lich", "luu", "nhap_tep", "soan_ai",
 		"tao", "them_anh", "thu_lai", "tra_ve", "xem", "xoa_anh",

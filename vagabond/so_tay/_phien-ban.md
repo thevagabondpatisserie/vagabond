@@ -11,6 +11,17 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1291
+- Giao brief quay video, reel
+- Nhận brief quay video, ghi góc quay
+- Xem, góp ý và duyệt video
+- Góp ý và duyệt bản thiết kế
+Mới: Brief quay video có link tham khảo, nhạc, giọng đọc, nơi quay và từng cảnh. AI soạn sẵn cảnh quay để sửa lại. | Giao brief quay video, reel
+Mới: Người quay ghi góc quay của mình, đánh dấu từng cảnh đã quay, chép lời đọc ngay trong brief. | Nhận brief quay video, ghi góc quay
+Mới: Người quay nộp video tới 50 MB ngay trong brief. Người duyệt xem trên app, dừng ở giây nào góp ý đúng giây đó. | Xem, góp ý và duyệt video
+Mới: Video tự xoá 7 ngày sau khi duyệt để app nhẹ. Người quay giữ bản gốc. | Xem, góp ý và duyệt video
+Việc Marketing: Giao quay video, reel cho The Vagabond và Pastry Monk Ted bằng nút Quay video trong Brief thiết kế, không gửi link lẻ qua Zalo. | Giao brief quay video, reel
+
 ## v1290
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 Sửa: Bỏ màn Xuất bán sỉ trong phân hệ Xuất kho vì chưa ai dùng. Giao hàng cho khách sỉ làm ở Đơn sỉ web, link cũ tự mở sang đó. | Đơn sỉ web: duyệt khách sỉ và giao đơn
