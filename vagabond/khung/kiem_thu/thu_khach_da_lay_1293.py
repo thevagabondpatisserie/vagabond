@@ -32,7 +32,7 @@ def _():
 		{"trang_thai": "Không giao được"}, {"trang_thai": "Huỷ"})], [None] * 5)
 
 
-@ca("v1293 gắn đúng vận đơn cho đúng dòng, một lượt đọc, bản mới nhất thắng")
+@ca("v1293 gắn đúng vận đơn cho đúng dòng, một lượt đọc")
 def _():
 	from unittest.mock import patch
 
@@ -45,7 +45,7 @@ def _():
 
 	def get_all(dt, **k):
 		hoi.append((dt, k["filters"]["pancake_id"]))
-		return [frappe._dict(_vd(name="VD-MOI", pancake_id="VGB2612E0001")), frappe._dict(_vd(name="VD-CU", pancake_id="VGB2612E0001")),
+		return [frappe._dict(_vd(name="VD-MOI", pancake_id="VGB2612E0001")), frappe._dict(_vd(name="VD-CU", pancake_id="VGB2612E0001", trang_thai="Đã giao")),
 			frappe._dict(_vd(name="VD-WEB", pancake_id="900777"))]
 	the = [{"ma": "PC-VGB2612E0001"}, {"ma": "DW-1"}, {"ma": "DW-2"}, {"ma": "DW-3"}]
 	with patch.object(frappe, "get_all", get_all, create=True), patch.object(van_don, "loc_don_khach", lambda f: f), \
@@ -54,6 +54,61 @@ def _():
 		q._gan_trao_banh([{"ma": "DW-3"}], {"DW-3": ""})
 	la("đúng dòng", [(x.get("lay") or {}).get("vd") for x in the], ["VD-MOI", "VD-WEB", None, None])
 	la("đọc một lượt, không mã thì không đọc", hoi, [("Van Don", ["in", ["900777", "900888", "VGB2612E0001"]])])
+
+
+@ca("v1293 đơn có nhiều vận đơn: còn cái chờ khách lấy thì vẫn có nút, lấy hết mới ghi đã lấy")
+def _():
+	from vagabond.thu_ho_quay import gop_trao_banh, trao_banh
+
+	da, cho, cho2 = (trao_banh(_vd(**k), NAY) for k in ({"trang_thai": "Đã giao"}, {"name": "VD-B"}, {"name": "VD-C"}))
+	la("một đã lấy, một còn chờ", [gop_trao_banh([da, cho]), gop_trao_banh([cho, da])], [cho, cho])
+	la("hai cái cùng chờ", gop_trao_banh([cho, cho2, da]), dict(cho, con=2))
+	la("lấy hết", gop_trao_banh([da, da])["da"], 1)
+	la("một đã lấy, một giao tận nơi còn dở: không báo xong", gop_trao_banh([da, None]), None)
+	la("không có vận đơn", gop_trao_banh([]), None)
+
+
+@ca("v1293 máy chủ khoá rồi kiểm lại: đơn vừa đổi sang giao tận nơi thì không ghi khách đã lấy")
+def _():
+	from unittest.mock import patch
+
+	import frappe
+	import frappe.utils
+
+	from vagabond import van_don
+
+	class Doc(dict):
+		__getattr__ = dict.get
+
+		def save(self):
+			raise AssertionError("đã ghi")
+
+	class Chan(Exception):
+		pass
+
+	def nem(cau, *a, **k):
+		raise Chan(cau)
+
+	khoa = []
+
+	def thu(**k):
+		def get_doc(dt, ten, for_update=False):
+			khoa.append(for_update)
+			return Doc(_vd(flags=frappe._dict(), **k))
+		with patch.object(frappe, "get_doc", get_doc, create=True), patch.object(frappe, "throw", nem, create=True), \
+				patch.object(van_don, "_kiem_quyen_xem", lambda: None), patch.object(van_don, "_kiem_don", lambda d: None), \
+				patch.object(van_don, "_la_shipper", lambda: False), patch.object(van_don, "now_datetime", lambda: None), \
+				patch.object(van_don, "nowdate", lambda: NAY):
+			try:
+				van_don.giao_xong("VD-GIA-1", khach_lay=1)
+			except Chan as e:
+				return str(e)[:10]
+			except AssertionError as e:
+				return str(e)
+	la("đổi sang giao tận nơi", thu(cach_nhan="Giao tận nơi", diem_pickup="", trang_thai="Chờ giao"), "Đơn đã đổi")
+	la("đang trên xe", thu(diem_pickup="", trang_thai="Đang giao", shipper="a@example.com"), "Đơn đã đổi")
+	la("còn tự lấy thì tới bước ghi", thu(nguoi_trao="a@example.com"), "đã ghi")
+	la("lần nào cũng khoá dòng", khoa, [True] * 3)
 
 
 _DAU = r"""
@@ -92,7 +147,7 @@ def _():
 	k.goi = goi; k.trao = hoiTrao; k.no = hoiNo.length; k.ve = veLai; k.tin = tin;
 	""")
 	if k:
-		la("gọi máy chủ", k["goi"], [["danh_sach", {"diem": "QA", "khoang": "dat1", "tim": "900001"}], ["giao_xong", {"name": "VD-GIA-1"}]])
+		la("gọi máy chủ", k["goi"], [["danh_sach", {"diem": "QA", "khoang": "dat1", "tim": "900001"}], ["giao_xong", {"name": "VD-GIA-1", "khach_lay": 1}]])
 		la("đối chiếu đúng khách", [(x["name"], x["ma"], x["khach"], x["sdt"]) for x in k["trao"]], [("VD-GIA-1", "900001", "Khách Giả", "0900000123")])
 		la("không hỏi tiền, tải lại một lần", [k["no"], k["ve"], k["tin"]], [0, 1, ["Đã ghi: khách đã lấy bánh."]])
 
@@ -107,7 +162,10 @@ def _():
 	moi(); dangO = false; await c.tdwKhachLay(tra_online()); k.roi = [ten(), hoiTrao.length];
 	moi(); tra.danh_sach = kq([tra_online({ con_them: 100000 })]); vanTrao = false; await c.tdwKhachLay(tra_online()); k.no = [hoiNo, ten()];
 	moi(); tra.danh_sach = kq([don({ lay: lay(), con_them: 40000 })]); await c.tdwKhachLay(tra_online()); k.van = [hoiNo, ten()];
-	moi(); tra.danh_sach = new Error('Mất mạng giả'); await c.tdwKhachLay(tra_online()); k.hong = [ten(), hoiTrao.length];
+	moi(); tra.danh_sach = new Error('Mất mạng giả'); await c.tdwKhachLay(tra_online()); k.hong = [ten(), hoiTrao.length, tin];
+	moi(); tra.danh_sach = kq([]); await c.tdwKhachLay(tra_online()); k.mat = [ten(), hoiTrao.length, tin.length, veLai];
+	moi(); tra.danh_sach = kq([tra_online({ lay: lay({ con: 2 }) })]); await c.tdwKhachLay(tra_online()); k.nhieu = tin;
+	moi(); tra.danh_sach = kq([tra_online()]); tra.giao_xong = { toi_quay: 1 }; await c.tdwKhachLay(tra_online()); k.quay = tin;
 	moi(); tra.danh_sach = kq([tra_online()]); tra.giao_xong = new Error('Đơn đã ở trạng thái Đã giao.'); await c.tdwKhachLay(tra_online()); k.trung = [tin, veLai];
 	""")
 	if k:
@@ -116,5 +174,8 @@ def _():
 		la("đã rời màn thì thôi", k["roi"], [["danh_sach"], 0])
 		la("khách vừa đặt thêm: nhắc, quay lại được", k["no"], [["Khách còn phải trả 100.000 đ"], ["danh_sach"]])
 		la("vẫn trao được khi còn nợ", k["van"], [["Khách còn phải trả 600.000 đ"], ["danh_sach", "giao_xong"]])
-		la("đọc lại hỏng thì không giữ khách chờ", k["hong"], [["danh_sach", "giao_xong"], 1])
+		la("đọc lại hỏng thì không ghi theo thẻ cũ", k["hong"], [["danh_sach"], 0, ["Chưa đọc lại được đơn nên chưa ghi. Kiểm mạng rồi bấm lại."]])
+		la("không thấy lại đơn thì không ghi", k["mat"], [["danh_sach"], 0, 1, 1])
+		la("còn vận đơn khác thì nhắc", k["nhieu"], ["Đã ghi. Đơn này còn 1 vận đơn chưa trao, bấm Khách đã lấy tiếp."])
+		la("chặng bỏ hàng về quầy thì nói đúng", k["quay"], ["Mới ghi bánh đã về quầy, chưa ghi khách lấy. Nhờ người bán hàng bấm Khách đã lấy."])
 		la("hai người bấm: máy chủ báo, màn tải lại", k["trung"], [["Đơn đã ở trạng thái Đã giao."], 1])

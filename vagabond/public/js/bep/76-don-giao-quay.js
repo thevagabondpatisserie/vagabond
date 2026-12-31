@@ -357,10 +357,11 @@ async function tdwKhachLay(don) {
   var con = vgbManNay(), ma = don.pc || don.ma, x = null;
   busy(true);
   try { x = tdwVdDon(await api('vagabond.thu_ho_quay.danh_sach', { diem: TDW_DIEM, khoang: TDW_KHOANG, tim: ma }), ma); }
-  catch (e) {} /* đọc hỏng thì dùng thẻ đang hiện, không giữ khách chờ; máy chủ vẫn chặn ghi hai lần */
-  busy(false);
+  catch (e) { if (con()) toast('Chưa đọc lại được đơn nên chưa ghi. Kiểm mạng rồi bấm lại.', 6000); return; }
+  finally { busy(false); }
   if (!con()) return;
-  x = x || don;
+  /* Không thấy lại đơn thì không ghi theo thẻ cũ: Sales có thể vừa đổi sang giao tận nơi. */
+  if (!x) { toast('Chưa tìm lại được đơn ' + ma + ' nên chưa ghi. Bấm lại sau khi tải xong, vẫn không được thì hỏi Sales.', 7000); return scrThuDonWeb(); }
   if (!x.lay || x.lay.da || x.tt === 'da_huy') {
     toast(x.tt === 'da_huy' ? 'Đơn đã huỷ, không trao bánh.' : x.lay ? 'Đơn này đã ghi khách lấy bánh rồi.' : 'Đơn đã đổi, không còn là đơn khách tự lấy. Hỏi Sales trước khi trao.', 6000);
     return scrThuDonWeb();
@@ -368,7 +369,11 @@ async function tdwKhachLay(don) {
   if (tdwConNo(x) > 0 && !await confirmSheet('Khách còn phải trả ' + dqTien(tdwConNo(x)), 'Đơn ' + ma + ' chưa thu đủ tiền. Nên thu trước rồi mới trao bánh.', 'Vẫn trao bánh')) return;
   if (!await vdHoiTrao({ name: x.lay.vd, khach: x.ten, ma: ma, sdt: x.sdt, mon: x.mon })) return;
   busy(true);
-  try { await api('vagabond.van_don.giao_xong', { name: x.lay.vd }); toast('Đã ghi: khách đã lấy bánh.', 3000); }
+  try {
+    var kq = await api('vagabond.van_don.giao_xong', { name: x.lay.vd, khach_lay: 1 }), nua = (x.lay.con || 1) - 1;
+    toast(kq && kq.toi_quay ? 'Mới ghi bánh đã về quầy, chưa ghi khách lấy. Nhờ người bán hàng bấm Khách đã lấy.'
+      : nua ? 'Đã ghi. Đơn này còn ' + nua + ' vận đơn chưa trao, bấm Khách đã lấy tiếp.' : 'Đã ghi: khách đã lấy bánh.', kq && kq.toi_quay || nua ? 7000 : 3000);
+  }
   catch (e) { toast(errMsg(e), 7000); }
   finally { busy(false); }
   if (con()) scrThuDonWeb();

@@ -31,13 +31,26 @@ def _khach_da_lay():
 		la("có nút, đúng vận đơn còn hiệu lực, chưa tới ngày", the(), {"vd": vd, "da": 0, "toi": 0})
 		# Mã giả không có trên Pancake: gỡ trước khi ghi đã giao để ca không gọi ra ngoài, xong gắn lại.
 		frappe.db.set_value("Van Don", vd, "pancake_id", "", update_modified=False)
-		khong_nem("quầy ghi khách đã lấy", lambda: van_don.giao_xong(vd))
+		giao = {"cach_nhan": "Giao tận nơi", "kenh": "Grab", "trang_thai": "Chờ giao"}
+		frappe.db.set_value("Van Don", vd, giao, update_modified=False)
+		try:
+			van_don.giao_xong(vd, khach_lay=1)
+		except frappe.ValidationError:
+			frappe.local.message_log = []
+		else:
+			dung("đơn vừa đổi sang giao tận nơi phải bị chặn", False)
+		la("vẫn chờ giao", frappe.db.get_value("Van Don", vd, "trang_thai"), "Chờ giao")
+		frappe.db.set_value("Van Don", vd, chung, update_modified=False)
+		khong_nem("quầy ghi khách đã lấy", lambda: van_don.giao_xong(vd, khach_lay=1))
 		frappe.db.set_value("Van Don", vd, "pancake_id", ma, update_modified=False)
 		k = the() or {}
 		la("thẻ quầy ghi đã lấy", (k.get("vd"), k.get("da")), (vd, 1))
 		dung("có giờ lấy", len(k.get("luc") or "") == 16)
+		frappe.db.set_value("Van Don", khac, "pancake_id", ma, update_modified=False)
+		la("đơn còn vận đơn khác chờ lấy thì vẫn có nút", the(), {"vd": khac, "da": 0, "toi": 0})
+		frappe.db.set_value("Van Don", khac, "pancake_id", ma + "X", update_modified=False)
 		try:
-			van_don.giao_xong(vd)
+			van_don.giao_xong(vd, khach_lay=1)
 		except frappe.ValidationError:
 			frappe.local.message_log = []
 		else:

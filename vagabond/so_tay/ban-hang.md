@@ -5338,6 +5338,8 @@ Khách đặt trước tới quầy lấy bánh thì ghi đã lấy ngay ở mà
 - Đơn chưa thu đủ tiền thì có câu nhắc. Vẫn trao được khi cần, bấm [[Vẫn trao bánh]].
 - Đơn giao tận nơi, đơn chưa vào danh sách giao hàng thì không có nút này.
 - Ghi đã lấy rồi thì không mở lại được, nên đối chiếu tên khách và mã đơn trước khi bấm.
+- Mạng chập chờn hoặc Sales vừa đổi đơn sang giao tận nơi thì màn báo và không ghi. Tải lại rồi xem đơn trước khi trao.
+- Đơn tách nhiều vận đơn thì bấm lần lượt từng cái, màn báo còn mấy cái chưa trao.
 
 ## Khách của Sales trả tiền tại quầy
 Từ khoá: phương thức thanh toán ở quầy, khách tới lấy trả tiền, đơn Zalo trả tại quầy, đơn Instagram, đơn Facebook, đơn Pancake trả tại quầy, thu hộ Sales

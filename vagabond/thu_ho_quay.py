@@ -444,6 +444,15 @@ def trao_banh(d, hom_nay):
 	return None
 
 
+def gop_trao_banh(ds):
+	"""Kết quả chung của mọi vận đơn còn hiệu lực trong một đơn. Còn cái nào chờ khách lấy thì nút dành cho cái đó,
+	`con` là số cái còn chờ khi nhiều hơn một. Chỉ ghi khách đã lấy khi mọi cái đều đã lấy. THUẦN."""
+	cho = [k for k in ds if k and not k["da"]]
+	if cho:
+		return dict(cho[0], con=len(cho)) if len(cho) > 1 else cho[0]
+	return ds[0] if ds and all(ds) else None
+
+
 def _gan_trao_banh(the, ma_vd):
 	"""Gắn ô `lay` cho các dòng của màn. ma_vd: {mã dòng: mã đơn trên vận đơn}. Một lượt đọc cho cả danh sách."""
 	from frappe.utils import nowdate
@@ -458,10 +467,9 @@ def _gan_trao_banh(the, ma_vd):
 	theo = {}
 	for d in frappe.get_all("Van Don", filters=loc, fields=sorted(set(O_VAN_DON) | {"name", "pancake_id", "ngay_giao", "giao_luc"}),
 			order_by="modified desc", limit_page_length=0):
-		theo.setdefault(str(d.pancake_id).upper(), d)
+		theo.setdefault(str(d.pancake_id).upper(), []).append(trao_banh(d, nowdate()))
 	for x in the:
-		d = theo.get(ma_vd.get(x["ma"]) or "")
-		k = trao_banh(d, nowdate()) if d else None
+		k = gop_trao_banh(theo.get(ma_vd.get(x["ma"]) or "") or [])
 		if k:
 			x["lay"] = k
 

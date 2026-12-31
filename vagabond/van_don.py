@@ -1711,14 +1711,22 @@ def nhan_don(name, thay=None):
 
 
 @frappe.whitelist()
-def giao_xong(name, file_url=None):
+def giao_xong(name, file_url=None, khach_lay=None):
 	"""Shipper bao giao thanh cong, kem anh da upload (file_url).
-	Tu day trang thai da nhan sang Pancake neu co pancake_id."""
+	Tu day trang thai da nhan sang Pancake neu co pancake_id.
+	khach_lay=1: quầy ghi khách tự lấy (v1293). Khoá dòng rồi kiểm lại đơn còn trao tại quầy, vì Sales có thể
+	vừa đổi sang giao tận nơi trong lúc quầy đang đối chiếu bánh."""
 	_kiem_quyen_xem()
-	doc = frappe.get_doc("Van Don", name)
+	khach_lay = cint(khach_lay)
+	doc = frappe.get_doc("Van Don", name, for_update=True) if khach_lay else frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
 	if doc.trang_thai in ("Đã giao", "Huỷ"):
 		frappe.throw("Đơn đã ở trạng thái %s." % doc.trang_thai)
+	if khach_lay:
+		from vagabond import thu_ho_quay
+
+		if not thu_ho_quay.trao_banh(doc, nowdate()):
+			frappe.throw("Đơn đã đổi, không còn là đơn khách tự lấy. Hỏi Sales trước khi trao bánh.")
 	# Chang noi bo cua don pickup: banh lam o 307 duoc cho ra quay, khach
 	# CHUA cam duoc hop nao ca. Truoc day ban shipper bam "Da giao" luc bo
 	# hang xuong quay la don dong lai va Pancake bao khach da nhan, trong
