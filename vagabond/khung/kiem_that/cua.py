@@ -497,3 +497,5 @@ from vagabond.khung.kiem_that import thu_so_phu_1268  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_logo_dip_1271  # noqa: F401,E402
 # v1271 bill quầy ngày cũ không nằm trong Hôm nay; khoản chuyển khoản gắn tay, bill giữ dư nhả khoản.
 from vagabond.khung.kiem_that import thu_bill_cu_hom_nay_1271  # noqa: F401,E402
+# v1303 giảm giờ máy: tra đường dẫn bằng bảng giữ sẵn ra đúng như Frappe, đọc bộ sao kê của phiếu thu theo lô.
+from vagabond.khung.kiem_that import thu_gio_may_1303  # noqa: F401,E402
