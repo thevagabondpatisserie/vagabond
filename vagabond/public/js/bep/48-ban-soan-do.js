@@ -1101,6 +1101,11 @@ sdKhai('bien_dong', 'scrBdTao', {
   dat: function (v) { bdKhoiPhuc = v; }, ma: function (a) { return (a[0] || '') + ':' + (a[2] || ''); },
   tieuDe: function (v) { return v ? (v.loai || '') + ' · ' + (v.ho_ten || '') : ''; }, luu: ['vagabond.bien_dong_ns.tao']
 });
+/* v1273: lập phiếu phạt. Mã bản nháp theo hồ sơ. */
+sdKhai('phieu_phat', 'scrPpTao', {
+  ten: 'Phiếu phạt', phat: 1, lay: function () { return ppTay; }, dat: function (v) { ppKhoiPhuc = v; },
+  ma: function (a) { return (a[0] || {}).ho_so || ''; }, tieuDe: function (v) { return v ? (v.ho_ten || '') + (v.loi ? ' · ' + v.loi : '') : ''; }, luu: ['vagabond.phieu_phat_ns.tao']
+});
 sdKhai('thu_viec', 'scrDgtv', {
   ten: 'Đánh giá thử việc', phat: 1, lay: function () { return dgTay; }, dat: function (v) { dgKhoiPhuc = v; },
   ma: function (a) { return a[0] || a[1] || ''; }, tieuDe: sdTieuDe('ho_ten'), luu: ['vagabond.thu_viec.luu']
@@ -1214,6 +1219,8 @@ scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
 scrDgtv = sdBoc('thu_viec', 'scrDgtv', scrDgtv);
 scrYc = sdBoc('yeu_cau_ns', 'scrYc', scrYc);
 scrBdTao = sdBoc('bien_dong', 'scrBdTao', scrBdTao);
+/* Màn con của scrBienDong: lập phiếu phạt, bọc lưu nháp như phiếu biến động. */
+scrPpTao = sdBoc('phieu_phat', 'scrPpTao', scrPpTao);
 scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);

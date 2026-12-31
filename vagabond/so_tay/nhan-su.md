@@ -1714,6 +1714,60 @@ Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lư�
 - Phiếu đã áp nằm ở trang Biến động trong tháng của tệp tính lương.
 - Tài khoản giám đốc, quản trị không bị tắt khi nghỉ việc: tắt tay trên Desk.
 
+## Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Từ khoá: phiếu phạt, ghi lỗi, vi phạm, kỷ luật, đi muộn, nghỉ không phép, sai trang phục, xét thưởng Tết, đánh giá nhân viên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý lập; Kế toán hoặc giám đốc duyệt | Nhân sự, Biến động nhân sự (/bien-dong-nhan-su) | [[+ Đề xuất mới]] [[Phiếu phạt]] [[Gửi Kế toán duyệt]] [[Duyệt]] |
+
+**Các bước**
+1. Ở Biến động nhân sự bấm [[+ Đề xuất mới]], chọn người, chọn [[Phiếu phạt]]. Hoặc chạm tên người ở ô Nhân viên.
+2. Chọn lỗi, ngày xảy ra, ghi ngắn sự việc rồi bấm [[Gửi Kế toán duyệt]].
+3. Có thẻ "lỗi giờ giấc chưa lập phiếu" thì chạm thẻ, chọn một dòng: phiếu đã điền sẵn lỗi, ngày và sự việc.
+4. Kế toán hoặc giám đốc chạm phiếu, bấm [[Duyệt]] hoặc [[Từ chối]] (ghi lý do). Duyệt xong nhân viên mới nhận thông báo.
+5. Lập sai mà đã duyệt thì Kế toán hoặc giám đốc bấm [[Huỷ phiếu]], ghi lý do. Nhân viên được báo phiếu không còn tính.
+
+**Lưu ý**
+- Phiếu chỉ ghi lỗi. Không trừ tiền, không trừ phép, không vào tệp tính lương.
+- Chạm một phiếu thấy số phiếu đã duyệt trong năm của người đó, dùng khi đánh giá và xét thưởng Tết.
+- Kế toán, giám đốc tự lập thì phiếu được ghi nhận ngay. Không ai lập, duyệt hay huỷ phiếu của chính mình.
+- Quên Ra ca, quên Vào ca có luật riêng ở phần Chấm công, không lập phiếu phạt.
+- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn, về sớm hoặc nghỉ mà không có đơn. Ca còn đơn chờ duyệt thì chưa hiện.
+
+## Phiếu phạt: nhân viên xem và gửi ý kiến
+Từ khoá: xem phiếu phạt của tôi, ý kiến về phiếu phạt, bị ghi lỗi, phiếu phạt sai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên có phiếu | Nhân sự, Hồ sơ nhân sự của tôi (/ho-so-nhan-su) | [[Đã xem]] [[Gửi ý kiến]] |
+
+**Các bước**
+1. Bấm thông báo "Bạn có phiếu phạt", hoặc mở Việc cần làm, dòng Bạn có phiếu phạt chưa xem.
+2. Đọc lỗi, ngày và sự việc ở thẻ Phiếu phạt của tôi.
+3. Bấm [[Đã xem]]. Thấy chưa đúng thì bấm [[Gửi ý kiến]], ghi lý do. Quản lý, Kế toán và giám đốc đọc được ngay trên phiếu.
+4. Xem lại phiếu cũ: kéo xuống dưới phần hồ sơ, chạm dòng Phiếu phạt đã xem, đã huỷ.
+
+**Lưu ý**
+- Thẻ ở đầu màn chỉ hiện khi còn phiếu chưa xem, mỗi lần tối đa hai phiếu. Nhân viên khác không xem được phiếu của bạn.
+- Phiếu không trừ tiền, không trừ phép.
+
+## Phiếu thưởng: lập từ màn Biến động nhân sự
+Từ khoá: phiếu thưởng, thưởng nhân viên, thưởng nóng, thưởng sự kiện
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Kế toán, Mua hàng | Nhân sự, Biến động nhân sự (/bien-dong-nhan-su) | [[+ Đề xuất mới]] [[Phiếu thưởng]] |
+
+**Các bước**
+1. Bấm [[+ Đề xuất mới]], chọn người, chọn [[Phiếu thưởng]].
+2. Màn Đề nghị chi mở sẵn loại Thưởng nhân viên với người vừa chọn. Ghi thưởng cho việc gì, số tiền; cần thêm người thì bấm [[Thêm, bớt người]].
+3. Bấm [[Gửi giám đốc duyệt]]. Duyệt xong tiền cộng vào kỳ lương.
+
+**Lưu ý**
+- Phiếu thưởng xem lại ở Thanh toán nội bộ, không hiện trong danh sách Biến động nhân sự.
+- Người không có quyền lập phiếu thưởng thì không thấy lựa chọn này.
+
 ## Trang nhân sự cho Phòng Nhân sự
 Từ khoá: trang nhân sự, hr, Adecco xem nhân sự, cấp quyền xem, link Phòng Nhân sự, còn thiếu thông tin, lịch sử sửa hồ sơ
 
