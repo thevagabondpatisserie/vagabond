@@ -855,7 +855,6 @@ def khi_ghi_so_giao_si(doc, method=None):
 	"""Hook Delivery Note on_submit: hàng xuất giao khách sỉ."""
 	try:
 		# Codex #495 vòng 5: phiếu khách trả hàng (is_return) là hàng VỀ, không báo xuất giao
-		# (cùng điều kiện xuat_ban.ds_phieu đang lọc).
 		if cint(doc.get("is_return")):
 			return
 		dong = ["Phiếu %s, khách %s, từ kho %s%s" % (doc.name, doc.get("customer_name") or doc.get("customer") or "",

@@ -80,8 +80,8 @@ DK_DANG_QUAN_TAM = (
 # Câu thu ngân đọc khi hỏi khách. Dòng nhật ký lưu NGUYÊN câu đã đọc, vì đó
 # là bằng chứng khách biết rõ nội dung và cách thức (Điều 21 NĐ 13/2023).
 CAU_HOI_DONG_Y = (
-	"Dạ anh/chị có muốn tiệm báo món mới và ưu đãi dịp lễ qua Zalo hoặc gọi điện "
-	"không ạ? Anh/chị đổi ý lúc nào cũng được."
+	"Dạ Quý khách có muốn The Vagabond báo món mới và ưu đãi dịp lễ qua Zalo hoặc gọi điện "
+	"không ạ? Quý khách đổi ý lúc nào cũng được."
 )
 
 # Câu khách tự tích trên trang đặt bánh (v617). Ô để TRỐNG sẵn: khách phải tự

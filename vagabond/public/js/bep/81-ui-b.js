@@ -1164,7 +1164,7 @@ function uiBCss() {
     'doto-latin-800-normal.woff2) format("woff2");unicode-range:U+0020,U+0025,U+002B-002E,U+0030-0039,U+2212}';
 
   /* Các khung bo tròn có ô gõ KHÔNG viền bên trong: ô tìm chung, ô tìm Chat tư vấn khách, nút cộng trừ, ô tiền. */
-  var UIB_KHUNG_GO = ':is(.srch,.hk-tim,.stp,.otd .ow)';
+  var UIB_KHUNG_GO = ':is(.srch,.hk-tim,.stp,.otd .ow,.posx-tim)';
 
   var bien = 'html.ui-b{' +
     '--ui-paper:#F3EFE7;--ui-glass:rgba(255,255,255,.72);--ui-glass-solid:#FEFEFD;' +

@@ -18,7 +18,7 @@ from urllib.parse import unquote
 
 import frappe
 
-CANH = 144            # 36 điểm trên màn ba lần điểm ảnh, dư một ít cho ô lớn hơn
+CANH = 360            # ô ảnh món trên lưới Tính tiền khoảng 100 x 140 điểm, màn hai tới ba lần điểm ảnh
 THU_MUC = "vgb_nho"
 DUOI_NHAN = (".jpg", ".jpeg", ".png", ".webp")
 

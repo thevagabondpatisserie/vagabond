@@ -81,6 +81,10 @@ async function open(app,c,typing,mode,ui){
  before.html=before.html.replace(bh,'<div class="gn">Đơn hàng và Sales</div><div class="gs">'+tach[0]+' nghiệp vụ</div></div></div>'+
   (tach[1]?'<div class="gt" data-nhom="TN"><div class="gi">🏪</div><div><div class="gn">Thu ngân POS</div><div class="gs">'+tach[1]+' nghiệp vụ</div></div></div>':''));
 
+ // v1290 (anh Việt 31/12/2026): bỏ ô Xuất bán sỉ, vai nào có phân hệ Xuất kho thì bớt đúng một nghiệp vụ. Tập API không đổi.
+ const xk=/(<div class="gn">Xuất kho<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
+ before.html=before.html.replace(xk,(_,a,n,b)=>a+(+n-1)+b);
+
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');
  if(JSON.stringify([...new Set(after.calls)])!==JSON.stringify([...new Set(before.calls)])) console.error('EXTRA',after.calls.filter(x=>!before.calls.includes(x)),'MISSING',before.calls.filter(x=>!after.calls.includes(x)));

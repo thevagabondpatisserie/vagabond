@@ -159,7 +159,7 @@ Từ khoá: tất cả mục, thanh mục, menu trang đặt bánh, đổi mục
 
 **Trước đây:** các mục nằm trên vành nghiêng, phải vuốt ngang để đổi mục, nhiều khách thấy rối.
 **Từ nay (v722):** dưới dòng ngày có thanh ghi mục đang xem kèm số thứ tự, ví dụ "Đang xem · 03 / 08, Đặt bánh của mùa". Bấm tên mục hoặc nút [[Mục]] là mở bảng chọn phủ cả màn. Bảng chia hai nhóm:
-- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại tiệm;
+- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại The Vagabond;
 - Trải nghiệm: Vé sự kiện, Ưu đãi, Tuyển dụng.
 
 Mục đang xem có màu xanh. Chân bảng có Đặt bàn, Khách sỉ, Thành viên và nút Zalo. Thanh dính đầu màn khi cuộn xuống nên đổi mục lúc nào cũng được. Đặt bánh của mùa chỉ hiện khi có hàng mùa vụ, Đặc biệt tuần này chỉ hiện khi có đợt cuối tuần.
@@ -176,7 +176,7 @@ Từ khoá: kính lúp, tìm món, tìm bánh, chia sẻ bánh, gửi link bánh
 
 **Tìm món**
 1. Bấm kính lúp trên thanh Đang xem, gõ tên hoặc vị bánh, không dấu cũng được.
-2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại tiệm thì trang cuộn tới món, bấm + để thêm.
+2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại The Vagabond thì trang cuộn tới món, bấm + để thêm.
 
 **Chia sẻ**
 1. Mở bánh, bấm nút Chia sẻ cạnh nút Đóng, chọn nơi gửi. Máy không có bảng chia sẻ thì link được chép sẵn.
@@ -199,7 +199,7 @@ Từ khoá: link bánh có sẵn hôm nay, gửi link mục, chia sẻ mục, sh
 - Bánh ổ hôm nay: /banh-co-san-hom-nay
 - Đặt bánh ổ trước: /dat-truoc
 - Đặt bánh của mùa: /in-season
-- Giao bánh tại tiệm: /in-store
+- Giao bánh tại The Vagabond: /in-store
 - Thiết kế riêng: /thiet-ke-rieng
 - Vé sự kiện: /ve-su-kien
 - Ưu đãi: /uu-dai
@@ -649,7 +649,7 @@ Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đ
 
 **Các bước**
 1. Mở brief, bấm [[Gửi nhà in]]. Kiểm chất liệu, số lượng, quy cách rồi bấm [[Tạo link và chép]].
-2. Mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
+2. Trên điện thoại bấm [[Chia sẻ link]] rồi chọn Zalo; hoặc mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
 3. Nhà in mở link: xem quy cách, tải file in, điền giá, bấm Gửi báo giá. Giá vào thẳng brief, Thu mua nhận tin.
 4. Nhà in gửi báo giá qua Zalo thì bấm [[Ghi báo giá]], chọn ảnh hoặc PDF. Hệ thống đọc và điền giúp; so lại rồi bấm [[Gửi Thu mua duyệt]].
 
@@ -658,20 +658,58 @@ Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đ
 - Nhà in gửi trùng: bấm [[Bỏ báo giá]] ở dòng đó.
 - Tổng tiền là số phải trả, đã gồm thuế.
 
-## Đặt in: duyệt giá, in lại
-Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách, đơn mua in
+## Đổi file, kích thước khi đang xin báo giá in
+Từ khoá: đổi file in, sửa kích thước, sai kích thước, sửa brief in, làm lại brief, thay file nhà in
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]], [[Soạn đơn mua]] |
+| Designer, Marketing, Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Đổi file, kích thước]] |
+
+Mẫu đã duyệt mà cần sửa thì không đóng brief, không tạo lại.
+
+**Các bước**
+1. Mở brief, bấm [[Đổi file, kích thước]], ghi cần đổi gì.
+2. Đổi kích thước, chất liệu: người giao brief bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+3. Designer nộp file mới, mẫu được duyệt lại rồi xin báo giá tiếp.
+4. Nhắn nhà in mở lại đúng link cũ để xem file mới và gửi giá.
+
+**Lưu ý**
+- Báo giá theo mẫu cũ thôi dùng, kể cả giá đã duyệt.
+- Trong lúc sửa, link báo đang cập nhật file, nhà in không tải được file cũ.
+- Đã có đơn mua thì huỷ đơn trước. Đã đặt in thì bấm [[In lại mẫu này]].
+
+## Đặt in: hệ thống soát báo giá giúp Thu mua
+Từ khoá: soát giá in, giá in cao, giá bất thường, giá cũ, lịch sử mua, thương lượng giá in, trả giá nhà in, hàng gần giống
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Chép lời thương lượng]], [[So giá]] |
+
+Báo giá chờ duyệt nào hệ thống cũng soát sẵn, điểm đáng nói nhất nằm ngay trong tin Zalo.
+
+**Các bước**
+1. Dòng tóm tắt nằm ngay dưới báo giá; bấm dòng điểm cần hỏi để đọc đủ: cao hơn lần trước, nhà khác rẻ hơn, số lượng lệch, chưa gồm phí, giao trễ.
+2. Có dòng Đề nghị thì bấm [[Chép lời thương lượng]], dán vào Zalo gửi nhà in.
+3. Mẫu chưa có giá cũ: mở Hàng gần giống đã mua ở cuối khối. Đúng mặt hàng nào thì bấm [[So giá]] ở dòng đó để hệ thống soát lại.
+4. Xong thì [[Duyệt giá]] hoặc [[Chưa đồng ý]]. Hệ thống chỉ nhắc, không chặn duyệt.
+
+**Lưu ý**
+- Đơn giá đều đã gồm thuế, lấy từ việc in đã duyệt giá và đơn mua đã xác nhận.
+- Lần trước in nhiều hơn hẳn thì hệ thống không lấy giá đó làm mức đề nghị.
+
+## Đặt in: duyệt giá, in lại
+Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]] |
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Đã đặt in]], [[In lại mẫu này]] |
 
 **Các bước**
-1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm (Designer nhận thông báo app). Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
-2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
+1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
+2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại. Kế toán không duyệt giá in, chỉ thanh toán khi có hoá đơn.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
-4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
-5. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
+4. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -681,8 +719,29 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 
 **Lưu ý**
 - In cho đơn khách: đơn của khách phải có dòng tiền in thì hoá đơn xuất cho khách mới có khoản này.
-- Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 - Tìm file, giá cũ: chọn loại Bao bì hoặc In ấn, trạng thái [[Đã đặt in]].
+
+## Đặt in: đơn mua, hàng in để tặng
+Từ khoá: đơn mua in, soạn đơn mua, in để tặng, hàng tặng, 6418, hoá đơn nhà in, tạo mã bao bì
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Soạn đơn mua]], [[Xác nhận đơn mua]] |
+| Kế toán | Đối chiếu hoá đơn mua | Khung Đặt in ở đầu màn |
+
+**Các bước**
+1. Duyệt giá xong thì đơn mua soạn sẵn hiện ngay: nhà in, số lượng, giá, ngày giao đã điền. Xem lại rồi bấm [[Xác nhận đơn mua]]. Đóng nhầm thì mở lại brief, bấm [[Soạn đơn mua]].
+2. Chưa có mặt hàng thì chọn ở dòng Có phải là, bấm [[Chọn mã]], hoặc [[Chưa có mã, tạo mã mới]].
+3. Báo giá nhiều món thì bấm [[Thêm mặt hàng]] hoặc [[Đọc từng dòng báo giá]].
+4. Tờ rơi, decal, thiệp đi kèm hộp bánh: chọn In để tặng lúc giao việc thì đơn điền sẵn mã In ấn để tặng. Việc cũ chưa chọn thì bấm [[Đồ tặng kèm hộp bánh, không nhập kho]] trên đơn.
+5. Lịch, túi, ly để tặng riêng: chọn Tiệm dùng, đơn mua có mã hàng, Kho nhập kho. Khi tặng khách thì lập đơn, chọn Hàng tặng.
+
+**Lưu ý**
+- Đồ tặng kèm hộp bánh ghi thẳng chi phí 6418, không nhập kho, lúc tặng không xuất hoá đơn. Hoá đơn nhà in về, Kế toán gắn mã In ấn để tặng cho dòng hàng rồi ghi sổ.
+- Lịch, túi, ly tặng riêng theo cách của bánh tặng: có xuất hoá đơn, giá vốn vào 64181. Lên đơn không thấy món thì nhờ Kế toán bật bán cho mã đó.
+- Đơn mua và màn đối chiếu hoá đơn mua đều ghi in cho ai, mục đích gì.
+- Thuế suất điền theo đơn gần nhất với nhà in đó, khác thì đổi.
+- Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 
 ## Tin việc Marketing báo qua app, không vào nhóm Zalo
 Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin
@@ -1278,7 +1337,7 @@ Từ khoá: gợi ý mua thêm, giao kèm cùng chuyến, uống kèm, ăn kèm,
 
 **Trước đây:** giỏ hàng chỉ có bánh khách chọn, không gợi ý món giao kèm.
 
-**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối UỐNG KÈM CHO HỢP (giỏ có bánh) hoặc ĂN KÈM CHO HỢP (giỏ chỉ có đồ uống), lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
+**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối DÙNG CHUNG NÂNG VỊ: giỏ có bánh thì gợi ý đồ uống, giỏ chỉ có đồ uống thì gợi ý bánh, lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
 
 **Bạn cần làm**
 1. Marketing duyệt các cặp món ở màn Món đi kèm (mục dưới). Web chỉ dùng cặp Đã duyệt; món chưa có cặp thì gợi ý theo nhóm với câu chung.

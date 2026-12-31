@@ -185,8 +185,7 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 			dia_chi = sa.get("full_address") or sa.get("address") or ""
 			khach = khach or (o.get("bill_full_name") or "")
 			sdt = sdt or (o.get("bill_phone_number") or "")
-			nguoi_nhan = (sa.get("full_name") or "").strip()
-			sdt_nhan = (sa.get("phone_number") or "").strip()
+			nguoi_nhan, sdt_nhan = _nguoi_nhan(o)
 	from vagabond.xep_tuyen import buoi_tu_khung
 
 	tag_gio = (tag_gio or "").strip()
@@ -364,6 +363,23 @@ def _phuong(sa):
 	return (sa.get("commune_name") or sa.get("commnue_name") or "").strip()
 
 
+def _nguoi_nhan(o):
+	"""(tên, số) người nhận của đơn gốc, MỘT nơi cho mọi vận đơn. Người nhận gõ trong ô địa chỉ thì máy tự lấy, trừ khi
+	Sales đã tự chọn người nhận là người đặt: dấu trên sổ đơn ERP, hay lựa chọn lưu ở thẻ Tạo đơn (Codex #1347)."""
+	from vagabond.hoi_truoc_giao_thuan import nguoi_trong_dia_chi, sales_da_chon
+
+	sa = o.get("shipping_address") or {}
+	giu = (sa.get("full_name") or "").strip(), (sa.get("phone_number") or "").strip()
+	tach = nguoi_trong_dia_chi(sa.get("full_address") or sa.get("address"), o.get("bill_phone_number"), *giu)
+	if tach == giu or sa.get("nhan_chac"):
+		return giu
+	luu = frappe.db.get_value("Vagabond Don Hop Thu", {"don_pancake": str(o["id"])}, "du_lieu") if o.get("id") else ""
+	try:
+		return giu if sales_da_chon(json.loads(luu or "{}")) else tach
+	except ValueError:
+		return tach
+
+
 def _tu_pancake(o):
 	"""Gom cac truong lay tu don Pancake ve dang truong cua Van Don.
 
@@ -377,13 +393,14 @@ def _tu_pancake(o):
 
 	sa = o.get("shipping_address") or {}
 	gio, the = _tach_the(o)
+	ten_nhan, sdt_nhan = _nguoi_nhan(o)
 	return {
 		"khach": (o.get("bill_full_name") or sa.get("full_name") or "").strip(),
 		"sdt": (o.get("bill_phone_number") or sa.get("phone_number") or "").strip(),
 		# Số người đặt đúng như đơn gốc, trống là đơn không ghi. Ô sdt ở trên có lúc là số người nhận.
 		"sdt_dat": (o.get("bill_phone_number") or "").strip(),
-		"nguoi_nhan": (sa.get("full_name") or "").strip(),
-		"sdt_nhan": (sa.get("phone_number") or "").strip(),
+		"nguoi_nhan": ten_nhan,
+		"sdt_nhan": sdt_nhan,
 		"tag_gio": gio,
 		"buoi": buoi_tu_khung(gio),
 		"phuong": _phuong(sa),
@@ -1055,6 +1072,9 @@ def _thu_khi_giao(o, si, thu, web=0):
 		o["total_price_after_sub_discount"] = flt(si.get("grand_total"))
 	moc = max(flt(web), flt(thu.get("moc")))
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
+	if o.get("hang_tang") and pt and pt != "Hàng tặng":
+		# Bị từ chối tặng, Sales đổi hoá đơn sang cách trả khác: đơn thành đơn bán, phải thu như thường.
+		o["con_thu"] = max(0.0, gia_pancake.tong_khach_tra(o) - gia_pancake.da_tra(o))
 	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
 	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
 	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web if co_tra else moc):
@@ -1711,14 +1731,22 @@ def nhan_don(name, thay=None):
 
 
 @frappe.whitelist()
-def giao_xong(name, file_url=None):
+def giao_xong(name, file_url=None, khach_lay=None):
 	"""Shipper bao giao thanh cong, kem anh da upload (file_url).
-	Tu day trang thai da nhan sang Pancake neu co pancake_id."""
+	Tu day trang thai da nhan sang Pancake neu co pancake_id.
+	khach_lay=1: quầy ghi khách tự lấy (v1298). Khoá dòng rồi kiểm lại đơn còn trao tại quầy, vì Sales có thể
+	vừa đổi sang giao tận nơi trong lúc quầy đang đối chiếu bánh."""
 	_kiem_quyen_xem()
-	doc = frappe.get_doc("Van Don", name)
+	khach_lay = cint(khach_lay)
+	doc = frappe.get_doc("Van Don", name, for_update=True) if khach_lay else frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
 	if doc.trang_thai in ("Đã giao", "Huỷ"):
 		frappe.throw("Đơn đã ở trạng thái %s." % doc.trang_thai)
+	if khach_lay:
+		from vagabond import thu_ho_quay
+
+		if not thu_ho_quay.trao_banh(doc, nowdate()):
+			frappe.throw("Đơn đã đổi, không còn là đơn khách tự lấy. Hỏi Sales trước khi trao bánh.")
 	# Chang noi bo cua don pickup: banh lam o 307 duoc cho ra quay, khach
 	# CHUA cam duoc hop nao ca. Truoc day ban shipper bam "Da giao" luc bo
 	# hang xuong quay la don dong lai va Pancake bao khach da nhan, trong

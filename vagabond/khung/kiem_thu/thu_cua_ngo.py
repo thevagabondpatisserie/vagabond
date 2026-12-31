@@ -218,7 +218,7 @@ CUA_NGO = {
 	# v949 Brief thiết kế: quyền theo brief_thiet_ke.quyen ở máy chủ (người soạn, người duyệt, đúng người được giao).
 	"brief_thiet_ke.py": ["bo_goc", "cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "nop_goc", "sua", "tai_video", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
 	# v1200 Đặt in: quyền theo dat_in.quyen ở máy chủ (người làm, người giao, Thu mua, giám đốc).
-	"dat_in.py": ["bo_gia", "chua_dong_y", "da_dat", "doc_gia", "doi_gia", "duyet_gia", "gui_nha_in", "in_lai", "ket_qua_doc", "khong_in", "tat_link", "tep_soan_don", "them_gia"],
+	"dat_in.py": ["bo_gia", "chua_dong_y", "da_dat", "doc_gia", "doi_gia", "duyet_gia", "gan_ma", "gui_nha_in", "in_lai", "ket_qua_doc", "khong_in", "soan_don", "sua_mau", "tat_link", "tep_soan_don", "them_gia"],
 	# Link gửi nhà in: khách vãng lai, mã 12 ký tự ngẫu nhiên, chỉ tên miền supplier, 20 lượt một giờ.
 	"trang_nha_in.py": ["gui_gia"],
 	# v954 Kế hoạch marketing: quyền theo ke_hoach_marketing.quyen ở máy chủ (người lập, đúng người được giao việc, giám đốc).
@@ -745,6 +745,8 @@ CUA_NGO = {
 	"dat_san.py": ["luu_link"],
 	"sua_don_mua.py": ["xem", "sua"],
 	"dac_diem_hang.py": ["luu", "luu_quy_cach"],
+	"soan_ma.py": ["tao"],
+	"thiet_bi_mua.py": ["ds_ma_hang", "noi_ma"],
 	"bao_gia_mua.py": ["doc_bao_gia", "ket_qua", "tim_mon", "mon_da_chon", "xem_thu", "luu", "doi_thue", "xac_nhan", "them_ho_so", "tai_bo"],
 	"ten_ho_so.py": ["mo"],
 	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
@@ -1131,7 +1133,6 @@ CUA_NGO = {
 		"chi_tiet", "dong_cua_phieu", "ds_phieu", "khoi_dong", "luu",
 		"phieu_cua_ncc",
 	],
-	"xuat_ban.py": ["chi_tiet", "ds_phieu", "khoi_dong", "luu", "tim_khach"],
 	# `xac_nhan` KHONG dung toi so kho, no chi ghi loi khai cua nguoi nhan.
 	# `da_doi_chieu` chi quan ly kho goi duoc.
 	"nhan_dieu_chuyen.py": [

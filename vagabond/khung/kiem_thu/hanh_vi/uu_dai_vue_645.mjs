@@ -121,7 +121,7 @@ await ca('chi tiết thẻ mã cố định: bốn ô, mã kèm nút chép, Chi 
   la('nút quay lại', tim(ct, lop('td-lui'))[0].props.href, '#/uu-dai');
 });
 
-await ca('chi tiết quà sinh nhật (theo hạng, mã dùng một lần): Tại cửa hàng, tiệm gửi mã riêng, KHÔNG mời đặt trên web', async () => {
+await ca('chi tiết quà sinh nhật (theo hạng, mã dùng một lần): Tại cửa hàng, The Vagabond gửi mã riêng, KHÔNG mời đặt trên web', async () => {
   napXong(); UD.mo = 'erp-QUA-SINH-NHAT';
   const ct = tim(ve(), lop('ud-chi-tiet'))[0];
   const o = tim(ct, n => String(n.props.class || '').startsWith('td-o')).map(chu);
@@ -130,7 +130,7 @@ await ca('chi tiết quà sinh nhật (theo hạng, mã dùng một lần): Tạ
   la('không ô chép mã', tim(ct, lop('ud-ma')).length, 0);
   la('không nút đặt bánh', tim(ct, lop('td-ung')).length, 0);
   la('điều kiện không lặp dòng mức giảm', tim(ct, lop('td-muc'))[1].con[1].con.map(chu),
-    ['Mã dùng một lần, tiệm gửi riêng cho từng khách.', 'Chương trình theo hạng hoặc nhóm khách chỉ dùng tại cửa hàng.']);
+    ['Mã dùng một lần, The Vagabond gửi riêng cho từng khách.', 'Chương trình theo hạng hoặc nhóm khách chỉ dùng tại cửa hàng.']);
 });
 
 await ca('chi tiết thẻ Marketing soạn tay: liên kết riêng thay nút đặt bánh, chữ nút lấy từ thẻ, Sắp diễn ra', async () => {
@@ -243,7 +243,7 @@ await ca('phép thuần: tách mức giảm, thời gian, hạn (biên 0, 7, 8 n
   const hn = '2026-11-08';
   la('hạn', [hanUuDai({ket_thuc: '2026-11-08'}, hn), hanUuDai({ket_thuc: '2026-11-15'}, hn), hanUuDai({ket_thuc: '2026-11-16'}, hn),
     hanUuDai({bat_dau: '2026-11-09'}, hn), hanUuDai({}, hn)], ['Ngày cuối', 'Còn 7 ngày', '', 'Sắp diễn ra', '']);
-  la('ô mã', [oUuDai({ma_uu_dai: 'A1'})[3].chu, oUuDai({nguon: 'erp', dieu_kien: 'x\nMã dùng một lần, tiệm gửi'})[3].chu, oUuDai({})[3].chu],
+  la('ô mã', [oUuDai({ma_uu_dai: 'A1'})[3].chu, oUuDai({nguon: 'erp', dieu_kien: 'x\nMã dùng một lần, The Vagabond gửi'})[3].chu, oUuDai({})[3].chu],
     ['A1', 'The Vagabond gửi riêng từng khách', 'Không cần mã']);
   la('dung_web 0 mà không nói cửa hàng (kênh khác): không khẳng định Tại cửa hàng',
     oUuDai({nguon: 'erp', dung_web: 0, dieu_kien: 'x\nChương trình không mở cho kênh Website.'})[2].chu, 'Xem điều kiện bên dưới');

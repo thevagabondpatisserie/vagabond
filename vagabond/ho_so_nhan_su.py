@@ -1801,6 +1801,28 @@ def tra_lai(ma=None, phan=None, ly_do=None, ban_luu=None):
 	return _cho_man(doc)
 
 
+def tai_khoan_nv(ds_nv):
+	"""Tài khoản app đang bật của từng nhân viên: {mã nhân viên: tài khoản}. Đọc hồ sơ nhân sự trước (hồ sơ mới
+	nhất thắng), rồi mới tới user_id, vì _tao_nhan_vien cố ý để trống user_id."""
+	ds_nv = [x for x in ds_nv or [] if x] or [""]
+	ra = {e.name: e.user_id for e in frappe.get_all("Employee", filters={"name": ["in", ds_nv], "user_id": ["is", "set"]},
+		fields=["name", "user_id"], limit_page_length=0)}
+	ra.update({h.nhan_vien: h.nguoi_dung for h in frappe.get_all(DT, filters={"nhan_vien": ["in", ds_nv], "nguoi_dung": ["is", "set"]},
+		fields=["nhan_vien", "nguoi_dung"], order_by="creation asc", limit_page_length=0)})
+	bat = set(frappe.get_all("User", filters={"name": ["in", list(ra.values()) or [""]], "enabled": 1}, pluck="name", limit_page_length=0))
+	return {nv: u for nv, u in ra.items() if u in bat}
+
+
+def bo_phan_cua_tk(u):
+	"""Bộ phận của nhân viên đang làm đứng tên tài khoản này, "" nếu không có."""
+	if not u:
+		return ""
+	nv = frappe.get_all(DT, filters={"nguoi_dung": u, "nhan_vien": ["is", "set"]}, pluck="nhan_vien", order_by="creation desc", limit_page_length=0)
+	bp = {e.name: e.department for e in frappe.get_all("Employee", filters={"status": "Active"}, or_filters={"name": ["in", nv or [""]], "user_id": u},
+		fields=["name", "department"], limit_page_length=0)}
+	return next((bp[x] for x in nv + sorted(bp) if bp.get(x)), "")
+
+
 def _tao_nhan_vien(doc):
 	"""Hồ sơ Nhân viên (Employee) của ERPNext, tạo một lần. Chỉ ghi ô Employee bắt buộc
 	và bộ phận, không ghi giấy tờ, số tài khoản. Không gắn user_id: gắn thì ERPNext tự thêm

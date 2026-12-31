@@ -471,6 +471,15 @@ def _doi_o():
 	la("đổi mã", [(x["variation_id"], x["is_bonus_product"]) for x in F.than_don(F.tu_the(p3, m, {"B": "Bánh B"})[0], o, CH)["items"]], [("B", False)])
 	la("đổi sang món ngừng bán", len(F.tu_the(p3, m, {})[1]), 1)
 	la("tự lấy", F.tu_the(dict(p, tai_quay=1, phi_giao=30000), m, {})[0]["phi_giao"], 0)
+	# Codex #1347: Sales tự bấm "Người nhận là người đặt" thì dấu nằm trên đơn, vận đơn không đoán theo số trong ô địa chỉ.
+	chot = F.tu_the(dict(p, sales_chon=["nguoi_nhan_la_nguoi_dat"]), m, {})[0]
+	la("chốt người nhận: có thay đổi để lưu", F.thay_doi(m, chot), ["Chốt người nhận là người đặt"])
+	o3 = S.ap_than(o, F.than_don(chot, o, CH), SP, THE, GIO)
+	m3 = F.ra_man(o3, GIO, CH)
+	la("dấu ở lại đơn, sửa ô khác không mất", (m3["nhan_chac"], F.tu_the(F.ra_the(m3), m3, {})[0]["nhan_chac"], F.thay_doi(m3, F.tu_the(F.ra_the(m3), m3, {})[0])), (1, 1, []))
+	la("mở lại thẻ nhớ lựa chọn, đơn chưa chốt thì không", (F.ra_the(m3)["sales_chon"], F.ra_the(m)["sales_chon"]), (["nguoi_nhan_la_nguoi_dat"], []))
+	rieng = F.tu_the(dict(F.ra_the(m3), nguoi_nhan_la_nguoi_dat=0, ten_nhan="Ai Đó"), m3, {})[0]
+	la("đổi sang người nhận riêng thì bỏ dấu", S.ap_than(o3, F.than_don(rieng, o3, CH), SP, THE, GIO)["shipping_address"]["nhan_chac"], 0)
 	la("người nhận là người đặt", F.tu_the(dict(p, nguoi_nhan_la_nguoi_dat=1, ten_nhan="Ai Đó"), m, {})[0]["ten_nhan"], "Khách Giả")
 
 

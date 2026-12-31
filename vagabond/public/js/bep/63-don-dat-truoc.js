@@ -1882,7 +1882,7 @@ function sddFormSua(r, kq, d) {
   function veHd() {
     var vat = !!Number(gt('vat'));
     return sddONhap('loi_chuc', 'Lời chúc viết lên bánh', gt('loi_chuc'), 1) +
-      sddONhap('ghi_chu', 'Ghi chú cho tiệm', gt('ghi_chu'), 1) +
+      sddONhap('ghi_chu', 'Ghi chú cho The Vagabond', gt('ghi_chu'), 1) +
       '<button type="button" data-sddvat="1" style="display:flex;flex-direction:row;width:100%;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 0;min-height:52px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer">' +
       '<span><b style="font-size:14.5px">Xuất hoá đơn VAT</b><span style="display:block;font-size:13px;color:#475467">' + (vat ? 'Có, điền thông tin công ty bên dưới' : 'Không xuất') + '</span></span>' +
       '<span style="flex:none;width:52px;height:30px;border-radius:999px;position:relative;background:' + (vat ? '#0b2a33' : '#d0d5dd') + '"><span style="position:absolute;top:3px;' + (vat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></span></button>' +

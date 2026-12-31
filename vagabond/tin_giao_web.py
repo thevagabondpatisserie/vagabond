@@ -26,6 +26,7 @@ Luật:
 import json
 
 from vagabond import tin_tu_dong_thuan as T
+from vagabond.ten_goi import la_ten_nhom
 from vagabond.thanh_toan_web_thuan import CHO_XN
 from vagabond.tin_xac_nhan_don import DT, TT, TT_BO, TT_DANG, TT_GUI, TT_LOI, cat, nen_du_phong, treo, trong_gio
 
@@ -84,7 +85,7 @@ def _o_mau(ten, ma_don, vd, ma):
 	ngay = str(vd.get("ngay_giao") or "")[:10].split("-")
 	khung = " ".join(str(vd.get("tag_gio") or "").split())
 	return {
-		"ten_khach": cat(ten or "thân mến", 30),
+		"ten_khach": cat("thân mến" if la_ten_nhom(ten) else ten or "thân mến", 30),
 		"ma_don": str(ma_don or ""),
 		"khung_gio": ", ".join(x for x in (khung, "/".join(reversed(ngay))) if x),
 		"ma_theo_doi": str(ma or ""),

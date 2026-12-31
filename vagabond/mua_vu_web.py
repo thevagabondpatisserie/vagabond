@@ -526,7 +526,7 @@ def seo_mua(ten_mua, cac_loai=(), cac_nhom=(), tieu_de="", mo_ta=""):
 		td = dau + (": " + ", ".join(ds) if ds else "") + " · " + TEN_TIEM_SEO
 	mt = _gon(mo_ta)
 	if not mt:
-		mt = "%s%s tại %s, 9 Trần Cao Vân, TP.HCM. Đặt online, nhận tại tiệm hoặc giao tận nơi." % (
+		mt = "%s%s tại %s, 9 Trần Cao Vân, TP.HCM. Đặt online, nhận tại The Vagabond hoặc giao tận nơi." % (
 			dau, " (" + ", ".join(ds) + ")" if ds else "", TEN_TIEM_SEO)
 	# v712 (anh Việt 03/12/2026): dòng H1 của trang cho Bing và các máy không chạy JS,
 	# ví dụ "Bánh Giáng sinh 2026: Panettone và Bûche de Noël". Tự đổi theo mùa.

@@ -705,6 +705,10 @@
 - Làm nối tiếp trên brief Bao bì, In ấn, không có màn riêng. Bước in là ô riêng `in_tt`, trạng thái brief giữ Đã duyệt. Mô đun `dat_in.py`.
 - Gửi nhà in bằng link dán vào Zalo (anh Việt 29/12/2026: "share ra một cái link rồi gửi vào Zalo... có brief, có chất liệu, có quy cách để cho họ báo giá"). Trang `trang_nha_in.py` không cần đăng nhập nên chỉ có các ô ở `cong_khai`; không bao giờ hiện giá cũ, báo giá nhà khác, đơn khách. Đối chiếu công nợ vẫn bắt buộc đăng nhập.
 - Duyệt giá: Thu mua hoặc giám đốc. Phần này không ghi sổ, không chi tiền; đơn mua, hoá đơn, thanh toán đi đường cũ.
+- Soát giá (anh Việt 31/12/2026, v1304): hệ thống nêu "những điểm bất thường" để Thu mua "đi thương lượng lại giá", vì Thu mua không nhớ được lịch sử mua hàng. Mô đun `soat_gia_in.py`, chỉ nhắc, không chặn duyệt. Mốc thương lượng là giá có thật với số lượng không nhiều hơn lần này quá 20%.
+- Đổi file, kích thước giữa chừng (v1304): không tạo lại brief. Link nhà in giữ nguyên mã; giá gửi từ trang mở trước khi đổi thì máy chủ từ chối.
+- Duyệt giá xong lên đơn mua ngay (anh Việt 31/12/2026: "chắc làm luôn màn lên đơn mua nếu được duyệt giá ở màn duyệt hả? Làm sao cho thao tác nhanh nhất nhỉ", v1304): bản soạn dựng từ báo giá đã duyệt (`dat_in.soan_don`), mở trên màn Soạn đơn từ báo giá có sẵn. Thu mua vẫn là người xác nhận, hệ thống không tự xác nhận đơn.
+- Hàng in để TẶNG thì ghi thẳng chi phí, không nhập kho (anh Việt 31/12/2026: "nhập chi phí"), tài khoản 6418 (kế toán trưởng 31/12/2026). Mô đun `in_tang.py`: một mã mua chung không quản kho, đơn xác nhận xong là không còn gì phải nhận, Kế toán vẫn là người ghi sổ hoá đơn. Bánh tặng giữ 64181. Chia hai loại (anh Việt chọn 31/12/2026 12:34): tờ rơi, decal, thiệp đi kèm hộp bánh thì như trên và KHÔNG xuất hoá đơn lúc tặng; lịch, túi, ly tặng riêng thì XUẤT hoá đơn như bánh tặng, nhập kho và ghi 64181 (kế toán trưởng 31/12/2026: "Nếu xuất tặng thì nhập kho 64181 như bánh tặng"), nên brief chọn Tiệm dùng và lúc tặng lập đơn Hàng tặng. Chỉ áp cho hàng để tặng: tem nhãn trên bao bì và hàng in cho đơn khách giữ cách cũ.
 
 ## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)
 - Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
@@ -799,6 +803,9 @@
 - Link gửi người ngoài (Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng của khách) có ảnh, tiêu đề, mô tả riêng đúng việc của link đó, cùng bộ hình với banner email.
 - Chữ trên hình anh Việt chọn 30/12: "Cổng hợp tác nhà cung cấp", "Bức tranh nhân sự", "Quản lý đơn đặt hàng". Tên màn và tên trang bên trong giữ nguyên.
 - Câu chữ trên thẻ là chung, không ghi tên công ty, tên khách, số tiền: ứng dụng nhắn tin lưu lại thẻ.
+- 31/12/2026 (v1288), nguyên văn: "A nhé... em làm hết hình cho các link khác khi gửi phiếu nhập kho, phiếu kiểm kê,... còn các thể loại routing gì nữa em bàn với codex phân loại, vẽ thumbnail cho chúng nó hết nhé, gửi đi cho đẹp". Link app nội bộ thôi dùng nền xanh robin: hai màu xanh sáng #4fdbf2 và chàm #273995, khối chữ đậm kèm một chữ nghiêng, mỗi loại việc một hình ở `hinh_link_app.HINH`. Thêm màn mới thì xếp vào một hình có sẵn, chưa xếp là ca kiểm đỏ.
+- 31/12/2026 11:51, nguyên văn: "đừng cắt tròn hết graphic như vậy mà dùng nguyên graphic của bên GM trong design system". Hình có hoạ tiết vũ trụ thì để nguyên hoạ tiết, không cắt vào khung, không đè lên chữ, chỉ lấy hoạ tiết có trong design system. Áp cho cả link app và link gửi khách.
+- Đặt bàn, Club, Bánh sỉ, Bảng giá sỉ, Ứng tuyển, Trả thẻ, Xuất hoá đơn, Chính sách, biên nhận đặt bánh cũng có thẻ riêng (`xem_truoc_link.DUONG_KHACH`).
 - Một nguồn `xem_truoc_link.LOAI`. Ca chốt `thu_xem_truoc_link_1226`: thêm mẫu trang gửi ngoài mà quên thẻ là đỏ.
 
 ## Số bánh lấy từ giấy bếp chụp, bếp thôi gõ (anh Việt 30/12/2026, v1257)
@@ -889,3 +896,40 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Tách riêng từng ly cùng món (anh Việt duyệt 31/12/2026, v1289)
+- Hai ly cùng món mà dặn khác nhau thì là hai dòng. Nút "Tách riêng 1 ly" nằm ngay dòng món ở màn Tính tiền và Sửa hoá đơn, không có màn riêng.
+- Chọn lại một món chỉ cộng vào dòng chưa dặn gì; dòng đã có đá, đường, ghi chú thì ly mới là dòng riêng.
+- Ly tách giữ đúng giá đã lưu trên máy chủ, tổng bill không đổi, ly đã ra phiếu làm món không in lại.
+- Tách ly không đổi tiền giảm: mức giảm riêng của một món tính trên tổng các dòng cùng món, áp một lần (`khuyen_mai._tinh_mot`).
+- Quà trong ví là dòng riêng có dấu `qua` ở giỏ quầy; bỏ mã chỉ rút phần quà còn trên dòng đó, không đụng món khách mua cùng mã.
+- Món trong combo chưa tách được. Ca chốt `thu_phieu_mon_1272` (khung và bench), `hanh_vi/tach_ly.js`.
+
+## Bỏ màn Xuất bán sỉ (anh Việt 31/12/2026, v1290)
+- Nguyên văn: "Bỏ luôn". Từ ngày có màn chưa lập phiếu giao nào. Giao hàng cho khách sỉ chỉ làm ở Đơn sỉ web, phiếu giao do máy lập và hoá đơn nối từ phiếu giao đó.
+- Đường dẫn cũ `/xuat-ban-si` và link phiếu giao trong tin nhắn mở Đơn sỉ web. Không dựng lại cửa lập phiếu giao rời.
+
+## Máy soạn mã và dòng thiết bị khi mua (anh Việt chọn 31/12/2026 "Máy soạn cả mã và thiết bị", v1294)
+- Anh Việt 23/12/2026: mã TB riêng không khớp mã hàng và đơn mua, "lúc mà muốn mua lại đúng cái món đó, cái tủ lạnh đó thì làm sao?" Mã TB vẫn là số tem từng chiếc; mỗi chiếc nay nối mã hàng, đơn mua, phiếu nhập, nhà cung cấp.
+- Báo giá có món chưa có mã: `soan_ma.py` soạn nháp cho bảy loại của QT-37, Thu mua đồng ý mới mở qua `danh_muc.mo_ma`. Đây là hàm soạn mã duy nhất, chỗ khác cần thì gọi lại. Nguyên liệu không soạn. Từ 30 triệu là tài sản cố định, Kế toán mở mã.
+- Phiếu nhập ghi sổ, huỷ, trả hàng: `thiet_bi_mua.dong_bo` đưa sổ thiết bị theo chứng từ, chạy nền, không chặn nhận hàng, không ghi sổ kho hay sổ cái. Chỉ thiết bị từ 500.000 đ một chiếc. Huỷ, trả thì ngưng, không xoá.
+- Chỉ đọc phiếu mới, không tự lập dòng cho phiếu nhập cũ.
+- Ca chốt `thu_may_soan_1287` (khung và bench).
+
+## Hàng tặng chọn ngay lúc lên đơn (anh Việt 31/12/2026, v1297)
+- Anh Việt: "chưa có nút để đánh dấu là Hàng tặng ở màn lên đơn". Tạo đơn có cách trả Hàng tặng, dùng chung danh sách loại, lý do với Doanh số (`hang_tang_don.ds_ly_do`).
+- Đơn giữ nguyên giá, không giảm giá, khách còn phải trả 0 đ ở mọi nơi (`so_don_erp_thuan.tinh_tien`): Vận đơn, tin, trang của đơn. Trang của đơn tặng không hiện giá vì link có thể tới người được tặng.
+- Hoá đơn nháp tự vào luồng Hàng tặng, nguyên giá, Chờ duyệt. Máy không duyệt thay, không đè cách trả người đã chọn. Khách lỡ trả tiền hay đơn đổi sang cách trả khác thì thu như đơn bán.
+- Ca chốt `thu_hang_tang_tao_don_1296` (khung), v1297 trong `thu_so_don_erp_965` (bench).
+
+## Phiếu hoàn tiền khách đi chung Lô chi MB (anh Việt 31/12/2026, v1303)
+- Kế toán hỏi hoàn tiền có chuyển qua lô không, anh Việt: "Lô cũng được". Phiếu Chờ chi, tiền chưa ra thì chọn được vào lô.
+- Không có đường ghi sổ mới: Kế toán bấm Ghi nhận các dòng đã khớp thì từng phiếu đi đúng hai bước đang có trên phiếu hoàn (Khớp lệnh chi, Hoàn thành), bắt buộc có uỷ nhiệm chi. Giám đốc duyệt lô không ghi sổ phiếu hoàn.
+- Nội dung chuyển khoản giữ cú pháp THE VAGABOND HOAN TIEN kèm mã hoá đơn, thêm mã phiếu HT ở cuối, vì một hoá đơn có thể có hai phiếu hoàn. Dòng tiền mang mã phiếu khác không tính cho phiếu này.
+- Đã chuyển lẻ thì lô chặn. Từ chối phiếu đang ở trong lô: chỉ nhắc.
+- Một nguồn `lo_chi_hoan_tien.py`; ca chốt `thu_lo_chi_hoan_tien_1303` (khung và bench).
+
+## Chip Vagabond, chip Sonneto trong Madeleine (anh Việt chọn 31/12/2026, v1306)
+- Anh Việt: "Làm chip Sonneto, chip Vagabond để phân loại chat nhé... làm dọc cái cạnh trái của ô chat". Xem hai bản vẽ, chọn "A: nhãn dọc từng khách".
+- Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
+- Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.

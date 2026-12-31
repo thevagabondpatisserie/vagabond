@@ -100,7 +100,7 @@ def cay_chinh_sach(html):
 # sửa (Codex #491: nhãn chưa đăng ký trong noi_dung_web.NHAN thì Editor không lưu
 # được); muốn mở thì đăng ký nhãn và kiểm qua đường lưu thật của Editor.
 SEO_MO_TA = ("The Vagabond Pâtisserie, tiệm bánh ngọt Pháp tại 9 Trần Cao Vân, trung tâm TP.HCM. "
-	"Đặt bánh sinh nhật, entremet và bánh theo mùa online, nhận tại tiệm hoặc giao tận nơi.")
+	"Đặt bánh sinh nhật, entremet và bánh theo mùa online, nhận tại The Vagabond hoặc giao tận nơi.")
 SEO_ANH = "/assets/vagabond/web_order/og-banh.jpg"
 TEN_TIEM = "The Vagabond Pâtisserie"
 DIEN_THOAI = "+84931224334"

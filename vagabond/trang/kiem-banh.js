@@ -1905,8 +1905,8 @@ window.MON_SAN = (function () {
 	/* v571: bo loc rieng cho tab diem ban (o tim, nhom, trang thai). */
 	var LOC_KK = { tim: "", nhom: "", tt: "" };
 	var TT_KK = [
-		{ k: "con", ten: "Còn hàng", loc: function (d) { return d.co_the_ban > 0; } },
-		{ k: "het", ten: "Hết", loc: function (d) { return d.co_the_ban <= 0; } },
+		{ k: "con", ten: "Còn hàng", loc: function (d) { return !d.an_con && d.co_the_ban > 0; } },
+		{ k: "het", ten: "Hết", loc: function (d) { return !d.an_con && d.co_the_ban <= 0; } },
 		{ k: "lech", ten: "Lệch", loc: function (d) { return !!d.da_kiem && !!d.lech; } },
 		{ k: "chua_kiem", ten: "Chưa kiểm tay", loc: function (d) { return !d.da_kiem; } },
 		{ k: "chua_khai", ten: "Chưa khai tồn", loc: function (d) { return !d.theo_doi; } }
@@ -1948,7 +1948,8 @@ window.MON_SAN = (function () {
 		veNuoc();
 		if (!DL) { g.innerHTML = ""; return; }
 		document.getElementById("kk-phu").textContent =
-			DL.tinh_trang === "Da chot" ? "Ngày này đã chốt sổ" : "Đang bán";
+			(DL.tinh_trang === "Da chot" ? "Ngày này đã chốt sổ" : "Đang bán")
+			+ (DL.dong.some(function (d) { return d.an_con; }) ? " · Số Còn hiện sau khi đếm từng món" : "");
 		var daChot = DL.tinh_trang === "Da chot";
 		document.getElementById("kk-dachot").style.display = DL.sua_duoc ? "none" : "";
 		document.getElementById("kk-them").style.display = DL.sua_duoc ? "" : "none";
@@ -1974,14 +1975,15 @@ window.MON_SAN = (function () {
 			/* v1249: thẻ quầy cùng khuôn thẻ của Sales: tên trước, số Còn to kèm phép tính, rồi ô sửa, đợt nhập, kiểm tay. */
 			x += '<div class="kb-the"><div class="kb-ten">' + anhMon(d.hinh)
 				+ '<div class="kb-tenchu"><span>' + h(d.ten_banh || d.ma_hang) + "</span><b>" + h(d.ma_hang) + "</b></div>"
-				+ (sua && !d.ton_dau && !d.tong_nhap && !d.da_ban && !d.hong && !d.dieu_chinh
+				+ (sua && !d.an_con && !d.ton_dau && !d.tong_nhap && !d.da_ban && !d.hong && !d.dieu_chinh
 					? '<button type="button" class="kb-web" data-xoa="' + h(d.ma_hang) + '">Xoá dòng</button>' : "") + "</div>"
 				/* Dòng máy tự thêm vì có bán ra mà chưa ai khai tồn: màn tính tiền chưa vẽ chip còn/hết cho món này. */
 				+ (d.theo_doi ? "" : '<div class="kb-tts"><span class="kk-chuakhai">chưa khai tồn</span></div>')
 				+ '<div class="kb-khoi kb-k-quay"><div class="kb-ban-hang">'
-				+ o(d, "co_the_ban", "CÒN", d.co_the_ban, false, "kb-ban con " + (d.co_the_ban < 0 ? "am" : d.co_the_ban ? "duong" : ""))
+				/* Từ 20:00 món chưa đếm: máy chủ không gửi số Còn và Đã bán xuống (kiem_kho.an_con). */
+				+ o(d, "co_the_ban", "CÒN", d.an_con ? "" : d.co_the_ban, false, "kb-ban con " + (d.co_the_ban < 0 ? "am" : d.co_the_ban ? "duong" : ""))
 				+ '<div class="kb-phep">' + phepQuay(d) + '</div></div><div class="kb-so kb-l4 kk-ton">'
-				+ o(d, "ton_dau", "Tồn đầu", d.ton_dau, sua) + o(d, "da_ban", "Đã bán", d.da_ban, false)
+				+ o(d, "ton_dau", "Tồn đầu", d.ton_dau, sua) + o(d, "da_ban", "Đã bán", d.an_con ? "" : d.da_ban, false)
 				+ o(d, "hong", "Hỏng", d.hong, sua) + o(d, "dieu_chinh", "Điều chỉnh", d.dieu_chinh, sua)
 				+ '</div><div class="kb-kt kk-dot">Nhập trong ngày</div><div class="kb-so kk-nhap">'
 				+ d.nhap.map(function (n, i) { return o(d, "nhap_" + (i + 1), "Đợt " + (i + 1), n, sua, n ? "" : "khong"); }).join("")
@@ -1998,6 +2000,7 @@ window.MON_SAN = (function () {
 
 	/* Phép tính ra số Còn, cùng công thức co_the_ban của máy chủ; chỉ ghi phần khác 0. */
 	function phepQuay(d) {
+		if (d.an_con) return DL.sua_duoc ? "Đếm món này xong thì hiện số Còn." : "Món này chưa đếm.";
 		var c = "Tồn đầu " + (d.ton_dau || 0) + " + nhập " + (d.tong_nhap || 0) + " - đã bán " + (d.da_ban || 0);
 		if (d.hong) c += " - hỏng " + d.hong;
 		if (d.dieu_chinh) c += (d.dieu_chinh > 0 ? " + " : " - ") + "điều chỉnh " + Math.abs(d.dieu_chinh);

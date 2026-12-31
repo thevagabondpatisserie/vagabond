@@ -22,6 +22,7 @@ import {MAU} from './mau.js';
 import {ChanTrang, locChinhSach} from './chan-trang.js';
 import {ThietKeRieng, TKR, moTacPham, veDanhSach, dsTacPham} from './thiet-ke-rieng.js';
 import {GoiTaiBan, GoiTaiBanNoi} from './goi-tai-ban.js';
+import {ManO2o} from './o2o.js';
 import {dungQuayHien, tenQuayHaiDong} from './kho-goi-ban.js';
 import {MenuMuc, xepMuc, duongMuc} from './menu-muc.js';
 import {VeSuKien, dongSheet as dongSheetVe} from './ve-su-kien.js';
@@ -75,7 +76,7 @@ export function khoiDong(goc = '#app') {
 
   const app = createApp({
     template: MAU,
-    components: {DongChu, BieuTuong, AnhMon, RailCuon, OPhuong, KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, ChanTrang, ThietKeRieng, GoiTaiBan, GoiTaiBanNoi, MenuMuc, VeSuKien, DacBietTuan, GoiYMua, TimMon},
+    components: {DongChu, BieuTuong, AnhMon, RailCuon, OPhuong, KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, ChanTrang, ThietKeRieng, GoiTaiBan, GoiTaiBanNoi, ManO2o, MenuMuc, VeSuKien, DacBietTuan, GoiYMua, TimMon},
     setup() {
       const tab = computed(() => S.tab);
       const gioMo = computed(() => S.trang === 'gio');
@@ -88,6 +89,10 @@ export function khoiDong(goc = '#app') {
          Link QR đúng thì vành chỉ còn Tại quầy (menu của đúng quầy đó), khách không
          lạc sang đặt bánh trước; link QR đã in vẫn dùng được, không in lại. */
       const coQr = computed(() => !!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok));
+      const laO2O = computed(() => coQr.value && S.tab === 'store');
+      /* Kiểu riêng của trang gọi món tại bàn (o2o.css) bật ngay khi link có mã bàn, để trang
+         không nháy từ đen sang sáng; máy chủ báo mã sai thì trả về giao diện chung. */
+      watch(() => !!kho.goiBan.G.link && (!kho.goiBan.G.daKiem || laO2O.value), v => document.documentElement.classList.toggle('o2o', v), {immediate: true});
       /* v722: các mục của bảng chọn mục (menu-muc.js) = các tab đang hiện, cùng điều
          kiện ẩn hiện như Vành nghiêng v658 (In season, Tại quầy, Thiết kế riêng bật tắt
          theo dữ liệu), xếp theo thứ tự anh Việt duyệt (menu-muc.js THU_TU_MUC). Tên
@@ -95,7 +100,7 @@ export function khoiDong(goc = '#app') {
          mùa, Giao bánh tại tiệm. */
       const mucVanh = computed(() => xepMuc([
         {tab: 'season', nhan: t('mm_dat_banh_cua_mua', 'Đặt bánh của mùa'), hien: !!kho.coMua.value, lop: 'mua'},
-        {tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại tiệm'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'},
+        {tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại The Vagabond'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'},
         {tab: 'uu_dai', nhan: t('tab_uu_dai', 'Ưu đãi'), hien: true},
         /* Tab Tiệc nâng thành Vé sự kiện (anh Việt chọn A 14/11/2026): luôn hiện, chưa có sự kiện thì mời theo dõi tiệm. */
         {tab: 'tiec', nhan: t('tab_ve_su_kien', 'Vé sự kiện'), hien: true, moi: true},
@@ -109,13 +114,8 @@ export function khoiDong(goc = '#app') {
       /* v638: tab Tại quầy có bánh trên tủ và đồ uống; chip Tất cả, Bánh trên tủ,
          Đồ uống; mở từ QR một bàn thì chỉ còn quầy của bàn đó (kho-goi-ban.js). */
       const quayHien = computed(() => dungQuayHien(S, kho.goiBan.G, t));
-      /* v639: nút chuông nổi chỉ khi đang ở tab Tại quầy ở chế độ gọi món; banner
-         nhắc quét QR khi mở tab mà không có mã bàn (biểu thức && để ngoài khuôn). */
-      const chuongQuay = computed(() => (kho.goiBan.cheDo.value === 'goi' && S.tab === 'store') ? kho.goiBan.moChuong : null);
+      /* Banner nhắc quét QR khi mở tab mà không có mã bàn (biểu thức && để ngoài khuôn). */
       const nhacQr = computed(() => kho.goiBan.G.daKiem && !!quayHien.value);
-      /* v667 (anh Việt 17/11/2026): tab Tại quầy trên trang chủ (chế độ giao) bỏ khung chú
-         thích đầu tab; khung vẫn giữ cho gọi món tại bàn và ngoài giờ. */
-      const gbDauHien = computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao');
       const nhacQrHien = computed(() => nhacQr.value && !kho.goiBan.cheDo.value);
       const chinhSach = computed(() => locChinhSach(S.cauHinh && S.cauHinh.chinh_sach, location.pathname));
       const baoMat = computed(() => chinhSach.value.find(c => c.khoa === 'chinh_sach_bao_mat') || null);
@@ -228,7 +228,7 @@ export function khoiDong(goc = '#app') {
         return {man, the: theCuaMan(man, x, t)};
       });
       if (!ND.xemThu) watch(theMan, x => { if (x.man) theTrang.gan(x.man, x.the); }, {flush: 'post', immediate: true});
-      return {S, ND, TD, UD, tacPham, moTim, moMonTim, chiaSeBanh, kho, t, boSo, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
+      return {S, ND, TD, UD, tacPham, moTim, moMonTim, chiaSeBanh, kho, t, boSo, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, laO2O, nhacQr, nhacQrHien, chinhSach, baoMat,
         ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, vuotBat, vuotTha, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
         go, nav, navBack, hm: x => hrefMan(SACH, x), moBanh: c => nav('#/banh/' + kho.T.slug(c.k)), themNhanh, themVaoGio, suaDongGio, moGio, guiDon,
         moMua: g => nav('#/in-season/' + encodeURIComponent(g.khoa)), themTuMua, THIEP_MUA, tgl, gioMo2: () => nav('#/gio-hang'), mxh, chonNguoiNhan, cuonToi, dongYBo, nhapOMa, phimOMa, doiSoDt};

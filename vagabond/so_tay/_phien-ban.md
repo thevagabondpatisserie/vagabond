@@ -20,6 +20,94 @@ Mới: Tạo bài đăng tự lấy ảnh gốc nếu brief đã có. | Góp ý 
 Việc Marketing: Duyệt mẫu xong, Designer mở lại đúng brief, bấm Chọn tệp ở khung Ảnh gốc để đăng, không gửi ảnh gốc qua Zalo. | Nhận brief, nộp bản thiết kế
 
 ## v1288
+
+## v1306
+- Madeleine: phân biệt khách Vagabond, khách Sonneto
+- Madeleine: trả lời khách Sonneto
+Mới: Mỗi khách trong Madeleine có nhãn dọc cạnh trái ghi Vagabond hoặc Sonneto. Đầu hàng lọc có hai chip kèm số khách, bấm để xem riêng từng hiệu. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+Việc Sales / Quầy: Nhìn nhãn dọc trước khi trả lời. Muốn trả lời riêng khách Sonneto thì bấm chip Sonneto. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+
+## v1305
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Mới: Bảng chấm công xem được ngày, tuần bất kỳ; lọc theo bộ phận, ca làm, loại nhân viên, từng vấn đề và tìm tên; Xuất Excel theo đúng bộ lọc, có thêm tệp tuần. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v1304
+- Đặt in: hệ thống soát báo giá giúp Thu mua
+- Đổi file, kích thước khi đang xin báo giá in
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
+- Đặt in: đơn mua, hàng in để tặng
+Mới: Báo giá in chờ duyệt có sẵn điểm bất thường, giá các lần mua trước, mức nên đề nghị và lời nhắn thương lượng để gửi nhà in. | Đặt in: hệ thống soát báo giá giúp Thu mua
+Mới: Mẫu in đã duyệt mà cần đổi file hay kích thước thì bấm Đổi file, kích thước, khỏi tạo lại brief; link đã gửi giữ nguyên, bấm Chia sẻ link để chọn Zalo. | Đổi file, kích thước khi đang xin báo giá in
+Mới: Thu mua duyệt giá in xong thì đơn mua soạn sẵn hiện ngay, xem lại rồi bấm Xác nhận đơn mua là xong. | Đặt in: đơn mua, hàng in để tặng
+Mới: Tờ rơi, decal, thiệp tặng kèm hộp bánh chọn In để tặng: ghi thẳng chi phí 6418, Kho không phải nhập kho. | Đặt in: đơn mua, hàng in để tặng
+Mới: Đơn mua và hoá đơn mua của việc đặt in ghi rõ in cho ai, mục đích gì. | Đặt in: đơn mua, hàng in để tặng
+Việc Kế toán: Đối chiếu hoá đơn nhà in thì đọc khung Đặt in trên cùng để biết in cho tiệm hay cho đơn khách nào. | Đặt in: đơn mua, hàng in để tặng
+Việc Kế toán: Hoá đơn nhà in của đồ tặng kèm hộp bánh: gắn mã In ấn để tặng cho dòng hàng, tài khoản tự về 6418, kiểm rồi ghi sổ. | Đặt in: đơn mua, hàng in để tặng
+Việc Thu mua: Mở báo giá in chờ duyệt, đọc các dòng nhắc, bấm So giá ở đúng mặt hàng đã từng mua nếu mẫu chưa có giá cũ. | Đặt in: hệ thống soát báo giá giúp Thu mua
+
+## v1303
+- Lô chi MB cho phiếu hoàn tiền khách
+Mới: Phiếu hoàn tiền khách đi chung Lô chi MB với hồ sơ nhà cung cấp. Tiền ra thì hệ thống khớp, ghi sổ từng phiếu. | Lô chi MB cho phiếu hoàn tiền khách
+Việc Kế toán: Lập lô chi mới, chọn Loại hồ sơ Hoàn tiền, tích phiếu, rồi duyệt và xuất tệp như lô thường. | Lô chi MB cho phiếu hoàn tiền khách
+
+## v1302
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ thành phẩm chỉ ghi vỏ lấy ra nên không còn hiện để cộng vào BTP sẵn. Bếp ghi tên bánh vào cột Mã món thì dòng đó vẫn được đọc. | Số từ giấy bếp: món hiện chữ cam
+
+## v1301
+- Bảng thông báo ở phân hệ Nhân sự
+Sửa: Ghim tin, chọn Một nhân viên nay có đủ tên người đang làm có tài khoản app. | Bảng thông báo ở phân hệ Nhân sự
+Sửa: Nhân viên bếp đang trong ca nhận được lời nhắc giấy còn thiếu trên điện thoại. | Bảng thông báo ở phân hệ Nhân sự
+
+## v1300
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+Sửa: Bảng chấm công lọc được theo chi nhánh ở Hôm nay, Tuần, Tháng; Xuất Excel chỉ gồm ca ở chi nhánh đang chọn. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v1299
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Từ 20:00, món chưa đếm ở quầy không hiện số Còn. Đếm món nào hiện món đó. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Sau 20:00 đếm bánh trong tủ, gõ số từng món. Vẫn bán và chốt ngày bình thường. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
+## v1298
+- Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Mới: Thẻ Thu tại quầy có nút Khách đã lấy trên từng đơn khách tự lấy, bấm xong màn Đơn hàng của Sales thấy ngay. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Việc Sales / Quầy: Khách tới lấy bánh đặt trước: mở Đơn giao của quầy, thẻ Thu tại quầy, chọn Nhận hôm nay, đối chiếu rồi bấm Khách đã lấy. Không cần sang màn Đơn hàng. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+
+## v1297
+- Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Mới: Đơn tặng đánh dấu Hàng tặng ngay lúc lên đơn: chọn loại, lý do, người nhận. Khách không nhận tin đòi tiền, nhân viên giao hàng không thu tiền, hoá đơn tự vào Hàng tặng chờ duyệt. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Việc Sales / Quầy: Đơn The Vagabond tặng thì bấm Hàng tặng ở mục Thanh toán, không chọn tạm Tiền mặt nữa. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+
+## v1296
+- Màn Tính tiền trên máy tính, iPad để ngang
+- Trang khách quét QR trên bàn để chọn món
+Mới: Màn Tính tiền trên máy tính, iPad để ngang có lưới món ảnh lớn bên trái, hoá đơn và nút Thu tiền luôn nằm bên phải. Điện thoại giữ như cũ. | Màn Tính tiền trên máy tính, iPad để ngang
+Mới: Trang khách quét QR trên bàn dạng thẻ ảnh, có mục Được gọi nhiều, ô tìm món, chọn Đá hoặc Nóng ngay trong món. | Trang khách quét QR trên bàn để chọn món
+Việc Marketing: Món nào chưa có ảnh thì thêm ảnh ở Biên tập menu. Món không có ảnh không vào được mục Được gọi nhiều. | Trang khách quét QR trên bàn để chọn món
+
+## v1295
+- Chấm công: vào ca, ra ca
+- Bạn đồng hành trên màn Chấm công
+Sửa: Mở Chấm công là thấy trọn nút Vào ca, Ra ca, không phải cuộn. Bạn đồng hành, lời chào, giờ ca phát sinh và thẻ nhắc nằm ngay dưới nút. | Chấm công: vào ca, ra ca
+
+## v1294
+- Tạo mã hàng mới ngay trên báo giá
+- Máy mới về: chụp tem, và mua lại đúng máy cũ
+Mới: Báo giá có món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng. Thu mua xem rồi bấm Tạo mã này. | Tạo mã hàng mới ngay trên báo giá
+Mới: Nhập kho máy từ 500.000 đồng thì máy tự có trong Thiết bị và bảo trì, kèm mã hàng, đơn mua, bảo hành. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Bếp / Kho: Mở chip Chờ chụp tem, chụp tem và chọn chỗ đặt cho máy mới về. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Kế toán / Thu mua: Mua máy mới thì soạn đơn từ báo giá, kiểm ô Bảo hành rồi mới lưu. | Tạo mã hàng mới ngay trên báo giá
+
+## v1292
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Đơn tặng mà ô người nhận đang để số người đặt, còn số người nhận gõ trong ô địa chỉ, thì vận đơn tự lấy đúng tên, số người nhận. Tin gửi khách không còn gọi khách bằng tên nhóm chat. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+- Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Sửa: Tạo đơn: dán địa chỉ có kèm tên, số người nhận thì máy tự chuyển sang ô người nhận. Gắn thẻ Quà tặng thì ô người nhận tự mở. | Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Việc Sales / Quầy: Đơn tặng: xem lại tên, số ở ô người nhận trước khi bấm Tạo đơn. | Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+
+## v1291
 - Giao brief quay video, reel
 - Nhận brief quay video, ghi góc quay
 - Xem, góp ý và duyệt video
@@ -29,6 +117,24 @@ Mới: Người quay ghi góc quay của mình, đánh dấu từng cảnh đã 
 Mới: Người quay nộp video tới 50 MB ngay trong brief. Người duyệt xem trên app, dừng ở giây nào góp ý đúng giây đó. | Xem, góp ý và duyệt video
 Mới: Video tự xoá 7 ngày sau khi duyệt để app nhẹ. Người quay giữ bản gốc. | Xem, góp ý và duyệt video
 Việc Marketing: Giao quay video, reel cho The Vagabond và Pastry Monk Ted bằng nút Quay video trong Brief thiết kế, không gửi link lẻ qua Zalo. | Giao brief quay video, reel
+
+## v1290
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Bỏ màn Xuất bán sỉ trong phân hệ Xuất kho vì chưa ai dùng. Giao hàng cho khách sỉ làm ở Đơn sỉ web, link cũ tự mở sang đó. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v1289
+- Tách riêng từng ly, từng cái cùng món
+Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn đá, đường, ghi chú riêng cho ly đó. Có ở màn Tính tiền và khi Sửa hoá đơn. | Tách riêng từng ly, từng cái cùng món
+Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
+Sửa: Quà trong ví nằm dòng riêng, ghi rõ là quà. Xoá quà hay bỏ mã không làm mất món khách mua cùng loại. | Khách dùng quà trong ví tại quầy và trên đơn đặt
+Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
+
+## v1288
+- Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
+
+## v1287
+- Gửi khách link theo dõi giao hàng
+Sửa: Trang, thư và tin gửi khách ghi The Vagabond, không còn ghi tiệm. Trang xuất hoá đơn gọi Quý khách. | Gửi khách link theo dõi giao hàng
 
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay

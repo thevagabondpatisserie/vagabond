@@ -1422,9 +1422,9 @@
     "nhieu_dong": true
   },
   "dat_banh_289234b8c": {
-    "ten": "00 / Giao bánh tại tiệm",
+    "ten": "00 / Giao bánh tại The Vagabond",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / Giao bánh tại tiệm",
+    "mac_dinh": "00 / Giao bánh tại The Vagabond",
     "nhieu_dong": true
   },
   "dat_banh_3e8df5af5": {
@@ -5702,12 +5702,6 @@
     "mac_dinh": "Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn {ban}.",
     "nhieu_dong": true
   },
-  "goi_ban_huong_dan": {
-    "ten": "Gọi món tại bàn: Bấm + trên món để thêm vào giỏ, rồi bấm Gọi món. Thanh toán ",
-    "nhom": "dat_banh",
-    "mac_dinh": "Bấm + trên món để thêm vào giỏ, rồi bấm Gọi món. Thanh toán tại quầy khi dùng xong.",
-    "nhieu_dong": true
-  },
   "goi_ban_ngoai_gio": {
     "ten": "Gọi món tại bàn: Quầy đang ngoài giờ mở cửa ({gio}). Quý khách xem món, quầy ",
     "nhom": "dat_banh",
@@ -6042,6 +6036,90 @@
     "ten": "Gọi món tại bàn: Combo này hiện gọi được tối đa {so} bộ.",
     "nhom": "dat_banh",
     "mac_dinh": "Combo này hiện gọi được tối đa {so} bộ.",
+    "nhieu_dong": true
+  },
+  "o2o_bot_mon": {
+    "ten": "Gọi món tại bàn: Bớt một {ten}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bớt một {ten}",
+    "nhieu_dong": true
+  },
+  "o2o_chao": {
+    "ten": "Gọi món tại bàn: Hôm nay Quý khách dùng gì?",
+    "nhom": "dat_banh",
+    "mac_dinh": "Hôm nay Quý khách dùng gì?",
+    "nhieu_dong": true
+  },
+  "o2o_chi_con": {
+    "ten": "Gọi món tại bàn: Chỉ còn {so}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chỉ còn {so}",
+    "nhieu_dong": true
+  },
+  "o2o_cuoi": {
+    "ten": "Gọi món tại bàn: Số bánh trên tủ cập nhật liên tục theo từng hoá đơn tại quầy.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Số bánh trên tủ cập nhật liên tục theo từng hoá đơn tại quầy.",
+    "nhieu_dong": true
+  },
+  "o2o_da": {
+    "ten": "Gọi món tại bàn: Đá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đá",
+    "nhieu_dong": true
+  },
+  "o2o_da_hay_nong": {
+    "ten": "Gọi món tại bàn: Đá hay nóng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đá hay nóng",
+    "nhieu_dong": true
+  },
+  "o2o_dang_tai": {
+    "ten": "Gọi món tại bàn: Đang mở thực đơn...",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang mở thực đơn...",
+    "nhieu_dong": true
+  },
+  "o2o_goi_nhieu": {
+    "ten": "Gọi món tại bàn: Được gọi nhiều",
+    "nhom": "dat_banh",
+    "mac_dinh": "Được gọi nhiều",
+    "nhieu_dong": true
+  },
+  "o2o_het_mon": {
+    "ten": "Gọi món tại bàn: Quầy hiện chưa có món gọi được. Quý khách vui lòng hỏi nhân viên tại quầy.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quầy hiện chưa có món gọi được. Quý khách vui lòng hỏi nhân viên tại quầy.",
+    "nhieu_dong": true
+  },
+  "o2o_ket_qua": {
+    "ten": "Gọi món tại bàn: Kết quả tìm",
+    "nhom": "dat_banh",
+    "mac_dinh": "Kết quả tìm",
+    "nhieu_dong": true
+  },
+  "o2o_nhom": {
+    "ten": "Gọi món tại bàn: Nhóm món",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhóm món",
+    "nhieu_dong": true
+  },
+  "o2o_nong": {
+    "ten": "Gọi món tại bàn: Nóng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nóng",
+    "nhieu_dong": true
+  },
+  "o2o_tiet_kiem": {
+    "ten": "Gọi món tại bàn: Tiết kiệm {tien}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tiết kiệm {tien}",
+    "nhieu_dong": true
+  },
+  "o2o_xem_mon": {
+    "ten": "Gọi món tại bàn: Xem {ten}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem {ten}",
     "nhieu_dong": true
   },
   "goi_ban_0dc232137": {
@@ -7997,13 +8075,13 @@
     "nhom": "Gợi ý mua thêm"
   },
   "gy_tieu_uong": {
-    "ten": "Gợi ý mua thêm: UỐNG KÈM CHO HỢP",
-    "mac_dinh": "UỐNG KÈM CHO HỢP",
+    "ten": "Gợi ý mua thêm: DÙNG CHUNG NÂNG VỊ (giỏ có bánh, gợi ý đồ uống)",
+    "mac_dinh": "DÙNG CHUNG NÂNG VỊ",
     "nhom": "Gợi ý mua thêm"
   },
   "gy_tieu_an": {
-    "ten": "Gợi ý mua thêm: ĂN KÈM CHO HỢP",
-    "mac_dinh": "ĂN KÈM CHO HỢP",
+    "ten": "Gợi ý mua thêm: DÙNG CHUNG NÂNG VỊ (giỏ chỉ có đồ uống, gợi ý bánh)",
+    "mac_dinh": "DÙNG CHUNG NÂNG VỊ",
     "nhom": "Gợi ý mua thêm"
   },
   "gy_them": {
@@ -9835,9 +9913,9 @@
     "mac_dinh": "Đặt bánh của mùa"
   },
   "mm_giao_banh_tai_tiem": {
-    "ten": "Bảng chọn mục: Giao bánh tại tiệm (tab Tại quầy cũ)",
+    "ten": "Bảng chọn mục: Giao bánh tại The Vagabond (tab Tại quầy cũ)",
     "nhom": "dat_banh",
-    "mac_dinh": "Giao bánh tại tiệm"
+    "mac_dinh": "Giao bánh tại The Vagabond"
   },
   "mm_nhom_giao_hang": {
     "ten": "Bảng chọn mục: tên nhóm mua bánh",
@@ -10955,7 +11033,7 @@
     "mac_dinh": "Máy chưa cho chép link. Quý khách chép trên thanh địa chỉ."
   },
   "quay_ghi_chu_980": {
-    "ten": "Giao bánh tại tiệm: ghi chú cuối danh sách",
+    "ten": "Giao bánh tại The Vagabond: ghi chú cuối danh sách",
     "nhom": "dat_banh",
     "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
   },

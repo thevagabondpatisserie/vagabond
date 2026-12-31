@@ -110,7 +110,8 @@ def la_ma_he_thong(ma):
 	"""Mã cố định do phần mềm tự tạo một lần rồi tìm lại bằng đúng mã. THUẦN."""
 	from vagabond.phi_giao import MA_PHI_GIAO
 	from vagabond.tai_san import NHOM_MAU
-	return ma == MA_PHI_GIAO or ma in {"TSCD-" + n["k"].upper() for n in NHOM_MAU}
+	from vagabond.in_tang import MA as MA_IN_TANG
+	return ma in (MA_PHI_GIAO, MA_IN_TANG) or ma in {"TSCD-" + n["k"].upper() for n in NHOM_MAU}
 
 
 # -------------------------------------------------------------------- chạm hệ

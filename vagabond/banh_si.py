@@ -104,8 +104,8 @@ NHU_CAU_SALES = "Sales thêm"
 # Duyệt khách, bật công nợ, khai giá: Sales (anh Việt 06/10: "Sales giữ quyền
 # sửa bảng giá, khách hàng") và giám đốc.
 QUYEN_SALES_SI = ("Sales User", "Sales Manager", "System Manager", "Giám đốc")
-# Giao hàng, kiểm tiền về: như màn Đơn đặt trước, thêm kho (đường xuất bán sỉ
-# xuat_ban.QUYEN_BAN cho kho lập phiếu giao).
+# Giao hàng, kiểm tiền về: như màn Đơn đặt trước, thêm kho
+# (kho lập phiếu giao).
 QUYEN_GIAO_SI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
 	"Accounts User", "Accounts Manager", "Giám đốc", "Stock User", "Stock Manager")
 # Bếp xem danh sách theo ngày giao để lên kế hoạch, KHÔNG thấy tiền.

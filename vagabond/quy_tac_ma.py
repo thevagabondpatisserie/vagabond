@@ -78,9 +78,14 @@ def loai(nhom, ten):
 		return ""
 	if nhom in _LOAI_THEO_NHOM:
 		return _LOAI_THEO_NHOM[nhom]
+	return loai_theo_chu(ten) or DUNG_CU
+
+
+def loai_theo_chu(ten):
+	"""THUẦN: loại đọc được từ chữ đầu của tên, "" khi chữ đầu không nói lên loại nào."""
 	t = " ".join(str(ten or "").lower().split())
 	hop = [(len(c), k) for k, ds in _CHU_DAU.items() for c in ds if _dau(t, (c,))]
-	return max(hop)[1] if hop else DUNG_CU
+	return max(hop)[1] if hop else ""
 
 
 def _ky_hieu(ten):

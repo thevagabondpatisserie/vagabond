@@ -6,7 +6,7 @@ delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm, gi
 nhân viên giao hàng của tiệm hay gọi xe Ahamove, GreenSM đều dùng chung link này.
 
 Những điều anh đã chốt khi duyệt ảnh trang (giữ nguyên khi sửa):
-  - Ba bước: "Tiệm đã xác nhận đơn", "Đang vận chuyển", "Đã giao".
+  - Ba bước: "The Vagabond đã xác nhận đơn", "Đang vận chuyển", "Đã giao" (anh Việt đổi chữ 31/12/2026).
   - Tên đầy đủ người giao kèm "(Nhân viên giao hàng nội bộ)". Không dùng chữ "shipper".
   - Gọi khách là "quý khách". Không có nút gọi điện cho tiệm.
   - KHÔNG nói còn mấy điểm giao trước đơn này (khách sốt ruột vì thấy đơn mình bị
@@ -14,7 +14,7 @@ Những điều anh đã chốt khi duyệt ảnh trang (giữ nguyên khi sửa
     thì chỉ hiện người giao và giờ dự kiến.
   - Mục bánh dùng khung giỏ hàng của web, không hiện giá.
   - Đơn đang trên đường thì không có nút nhắn tiệm (không đổi giờ, địa chỉ được nữa);
-    nút "Nhắn tiệm qua Zalo" chỉ hiện khi đã giao.
+    nút "Nhắn The Vagabond qua Zalo" chỉ hiện khi đã giao.
   - Link hết hạn 24 giờ sau khi giao.
 """
 
@@ -40,7 +40,7 @@ KENH_NOI_BO = "Shipper nội bộ"
 KENH_HANG_XE = ("Ahamove", "GreenSM", "BE", "Grab", "Lalamove")
 # Đặt xe trên app của hãng, không có link tài xế: Vận đơn Đang giao nghĩa là Sales đã đặt xe (van_don.gan_shipper).
 KENH_TU_DAT = ("BE", "Grab", "Lalamove")
-BUOC = ("Tiệm đã xác nhận đơn", "Đang vận chuyển", "Đã giao")
+BUOC = ("The Vagabond đã xác nhận đơn", "Đang vận chuyển", "Đã giao")
 CHU_NHAN_TIEM = "Xin hãy nhắn tin cho The Vagabond nếu quý khách cần hỗ trợ về đơn hàng."
 
 
@@ -232,13 +232,13 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 			du = str(vd.get("gio_du_kien") or "").strip()
 			phu = ("Dự kiến tới <b>%s</b>" % html.escape(du)) if du else "Nhân viên giao hàng đã nhận bánh lúc <b>%s</b>" % _gio(roi)
 	else:
-		tieu_de = "Tiệm đang chuẩn bị bánh"
+		tieu_de = "The Vagabond đang\u00a0chuẩn\u00a0bị\u00a0bánh"  # khoảng trắng dính: xuống dòng sau The Vagabond, không cắt đôi "chuẩn bị"
 		phu = ""
 
 	buoc = []
 	moc = [
 		_ngay_gio(vd.get("xac_nhan_luc") or vd.get("creation")),
-		("Nhận bánh lúc %s" % _gio(roi)) if roi else ("Tài xế đã nhận đơn" if dang_chay else "Khi bánh rời tiệm"),
+		("Nhận bánh lúc %s" % _gio(roi)) if roi else ("Tài xế đã nhận đơn" if dang_chay else "Khi bánh rời The Vagabond"),
 		("%s · có ảnh giao hàng thành công" % _gio(vd.get("giao_luc")) if vd.get("anh_giao")
 			else _gio(vd.get("giao_luc"))) if da_giao else "Ảnh chụp khi trao bánh",
 	]

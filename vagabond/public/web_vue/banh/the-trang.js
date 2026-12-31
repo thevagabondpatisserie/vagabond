@@ -31,7 +31,7 @@ const moTa = (mau, chinh) => (gon(chinh).length >= SAN_MT ? catChu(chinh, TRAN_M
 export function theCuaMan(man, x, t) {
   const d = x || {}, m = chuanMan(man), ten = boChuBanh(d.ten);
   const thay = {ten, gia: d.gia || '', mua: d.mua || '', noi: d.noi || TIEM};
-  const moTaChung = t('seo_mt_trang_chu', 'Tiệm bánh ngọt Pháp thủ công tại 9 Trần Cao Vân, trung tâm Sài Gòn. Xem bánh có sẵn hôm nay, đặt bánh sinh nhật online, nhận tại tiệm hoặc giao tận nơi.');
+  const moTaChung = t('seo_mt_trang_chu', 'Tiệm bánh ngọt Pháp thủ công tại 9 Trần Cao Vân, trung tâm Sài Gòn. Xem bánh có sẵn hôm nay, đặt bánh sinh nhật online, nhận tại The Vagabond hoặc giao tận nơi.');
   if (ten && d.loai === 'banh') return {man: m, image: d.anh || '', title: tieuDe(t('seo_td_banh', 'Bánh {ten} · The Vagabond Pâtisserie', thay), ten),
     description: moTa(t('seo_mt_banh', 'Đặt bánh {ten} tại The Vagabond Pâtisserie, 9 Trần Cao Vân, Sài Gòn, giá từ {gia}.', thay), d.moTa)};
   if (ten && d.loai === 'mua') return {man: m, image: d.anh || '', title: tieuDe(t('seo_td_mua_banh', 'Đặt {ten} {mua} · The Vagabond Pâtisserie', thay), ten),
@@ -42,9 +42,9 @@ export function theCuaMan(man, x, t) {
     description: moTa(t('seo_mt_tuyen_ct', 'The Vagabond Pâtisserie tuyển {ten}, làm việc tại {noi}. Gửi hồ sơ trực tuyến trong 3 phút.', thay), d.moTa)};
   if (ten && d.loai === 'muc') return {man: m, image: d.anh || '', title: tieuDe(ten + ' · ' + TIEM, ten), description: gon(d.moTa) ? moTa(moTaChung, d.moTa) : moTaChung};
   if (m === MAN_HOM_NAY) return {man: m, image: '', title: t('seo_td_hom_nay', 'Bánh có sẵn hôm nay · The Vagabond Pâtisserie'),
-    description: t('seo_mt_hom_nay', 'Bánh sinh nhật, entremet có sẵn hôm nay tại The Vagabond Pâtisserie, trung tâm Sài Gòn. Chọn bánh, đặt ngay trên web, nhận tại tiệm hoặc giao tận nơi.')};
+    description: t('seo_mt_hom_nay', 'Bánh sinh nhật, entremet có sẵn hôm nay tại The Vagabond Pâtisserie, trung tâm Sài Gòn. Chọn bánh, đặt ngay trên web, nhận tại The Vagabond hoặc giao tận nơi.')};
   if (m === '/dat-truoc') return {man: m, image: '', title: t('seo_td_dat_truoc', 'Đặt bánh trước · The Vagabond Pâtisserie'),
-    description: t('seo_mt_dat_truoc', 'Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại tiệm ở trung tâm Sài Gòn hoặc giao tận nơi.')};
+    description: t('seo_mt_dat_truoc', 'Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại The Vagabond ở trung tâm Sài Gòn hoặc giao tận nơi.')};
   if (m === '/uu-dai') return {man: m, image: '', title: t('seo_td_uu_dai', 'Ưu đãi · The Vagabond Pâtisserie'),
     description: t('seo_mt_uu_dai', 'Ưu đãi và mã giảm giá đang áp dụng tại The Vagabond Pâtisserie, tiệm bánh ngọt Pháp ở trung tâm Sài Gòn. Xem điều kiện và thời gian từng chương trình.')};
   if (m === '/tuyen-dung') return {man: m, image: '', title: t('seo_td_tuyen_dung', 'Tuyển dụng · The Vagabond Pâtisserie'),

@@ -721,7 +721,29 @@ Thả báo giá vào, hệ thống đọc và soạn sẵn đơn. Thu mua chỉ 
 **Lưu ý**
 - Phí giao, giảm giá, đặt cọc ghi trên báo giá chỉ được nhắc ở đầu màn, chưa đưa vào đơn.
 - Hệ thống không tự gửi thư cho nhà cung cấp khi xác nhận.
-- Món chưa có mã thì tạo mã ở Danh mục sản phẩm trước, rồi quay lại chọn.
+- Món chưa có mã: xem mục Tạo mã hàng mới ngay trên báo giá.
+
+## Tạo mã hàng mới ngay trên báo giá
+Từ khoá: tạo mã từ báo giá, mã mới soạn sẵn, mua máy mới, mua thiết bị mới, chưa có mã, bảo hành, mua khuôn mới, mua dụng cụ mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng > [[Soạn đơn từ báo giá]] | [[Tạo mã này]], [[Sửa]] |
+
+Món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng, đơn vị. Thu mua xem đúng thì bấm một nút, không phải sang Danh mục sản phẩm.
+
+**Các bước**
+1. Nhìn phần "Có phải là" trước. Đúng món đã có mã thì chọn mã đó, kể cả khi khác hãng hoặc model.
+2. Món mới thật: xem khung Mã mới soạn sẵn. Đúng thì bấm [[Tạo mã này]], cần chỉnh thì bấm [[Sửa]].
+3. Đã có mã gần giống thì chọn thêm lý do cần mã riêng.
+4. Món là máy móc: kiểm ô Bảo hành (tháng) theo báo giá.
+5. Lưu và xác nhận đơn như thường.
+
+**Lưu ý**
+- Không bấm thì không có mã nào được tạo.
+- Nguyên liệu không soạn sẵn mã. Tạo ở Danh mục sản phẩm như cũ.
+- Máy móc, nội thất từ 30 triệu đồng một cái là tài sản cố định: nhờ Kế toán mở mã.
+- Hàng về, Kho nhập kho xong thì máy từ 500.000 đồng tự có trong Thiết bị và bảo trì, kèm mã hàng và đơn mua.
 
 ## Thuế suất và dòng thuế trên đơn mua
 Từ khoá: KCT, không chịu thuế, dòng thuế, thuế suất đơn mua, chưa chọn thuế, giá đã gồm VAT, mỗi món một mức

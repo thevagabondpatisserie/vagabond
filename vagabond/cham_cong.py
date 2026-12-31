@@ -1683,7 +1683,7 @@ def nhat_ky_goc(r):
 
 import frappe  # noqa: E402
 
-from vagabond import nghi_tuan_ns  # noqa: E402
+from vagabond import bo_loc_thuan, nghi_tuan_ns  # noqa: E402
 
 DT_LICH = "Vagabond Lich Ca"
 DT_LUOT = "Vagabond Luot Cham"
@@ -3217,14 +3217,45 @@ def xep_nhan_het(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 # ---------- Bảng chấm công
 
 @frappe.whitelist()
-def bang_cong(che_do="hom_nay", ngay_xem=None, thang=None):
+def bang_cong(che_do="hom_nay", ngay_xem=None, thang=None, diem=None):
 	_kiem_quan_ly("bang_cong")
-	return lam_bang_cong(che_do, ngay_xem, thang)
+	return _them_loc(lam_bang_cong(che_do, ngay_xem, thang, diem=diem))
 
 
-def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, pv=None):
+def _them_loc(kq):
+	"""v1305: hai thứ hàng lọc của màn cần mà bảng công không có: loại nhân viên (hồ sơ nhân sự) và tên bộ phận."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond.onboard import _ten_bp
+	dong = kq.get("dong") or kq.get("nguoi") or []
+	loai = {h.nhan_vien: h.loai_nv or "" for h in frappe.get_all(hs_m.DT, filters={"nhan_vien": ["in", sorted({x["nhan_vien"] for x in dong}) or [""]]},
+		fields=["nhan_vien", "loai_nv"], limit_page_length=0)}
+	for x in dong:
+		x["loai_nv"] = loai.get(x["nhan_vien"], "")
+	kq["ten_bp"] = {b: _ten_bp(b) for b in sorted({x.get("bo_phan") or "" for x in dong}) if b}
+	return kq
+
+
+# v1300: ca chưa ghi chi nhánh nào (người phụ trách không để sót khi lọc từng chi nhánh).
+DIEM_TRONG = "_trong"
+
+
+def ds_chi_nhanh(co, diem_cd, pv, dang=""):
+	"""THUẦN v1300: các chi nhánh để lọc Bảng chấm công. co: chi nhánh của những ca người xem ĐÃ được thấy
+	(rỗng là ca chưa ghi chi nhánh). Người xem cả tiệm thấy mọi chi nhánh đang dùng; người khác chỉ thấy
+	chi nhánh mình phụ trách và chi nhánh có ca trong phạm vi. dang: bộ lọc đang chọn (bo_loc_thuan), chi
+	nhánh đang chọn mà kỳ này không có ca, kể cả đã xoá, vẫn nằm trong hàng để bỏ chọn được."""
+	co, chon = {d or DIEM_TRONG for d in co}, set(bo_loc_thuan.tri(dang)[1])
+	ra = [{"ma": d["ma"], "ten": d.get("ten") or "Chi nhánh chưa đặt tên"} for d in diem_cd or []
+		if d["ma"] in co | chon or (d.get("hoat_dong") and (pv[0] or d["ma"] in pv[2]))]
+	ra += [{"ma": m, "ten": "Chi nhánh đã xoá"} for m in sorted((co | chon) - {x["ma"] for x in ra} - {DIEM_TRONG})]
+	return ra + ([{"ma": DIEM_TRONG, "ten": "Chưa ghi chi nhánh"}] if DIEM_TRONG in co | chon else [])
+
+
+def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, pv=None, diem=None):
 	"""pv: phạm vi (tất cả?, bộ phận, điểm); None là phạm vi của người đang xem. Việc nền khoá kỳ
-	và tệp tính lương (luong_ky) truyền (True, set(), set()) để đọc cả tiệm."""
+	và tệp tính lương (luong_ky) truyền (True, set(), set()) để đọc cả tiệm.
+	diem (v1300): chỉ lấy ca ở các chi nhánh này ("a", "a|b", "!a", đọc bằng bo_loc_thuan). Lọc SAU phạm vi nên chỉ thu hẹp, không bao giờ mở thêm;
+	tệp tính lương không truyền ô này."""
 	pv = quan_ly_cua(chuc="bang_cong") if pv is None else pv
 	cd = _cd()
 	bg = luc(bay_gio) or _bay_gio()
@@ -3241,7 +3272,22 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 		d0 = d1 = ngay(ngay_xem) or hn
 	ds = dong_lich({"ngay": ["between", [d0, d1]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]}, chi_ma)
 	ds = [r for r in ds if _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)]
+	diem = str(diem or "")
+	cn = ds_chi_nhanh([r.diem for r in ds], cd["diem"], pv, diem)
+	ten_cn = {d["ma"]: d["ten"] for d in cn}
+	# Mã không còn trong Cài đặt vẫn nhận (hàng lọc ghi "Chi nhánh đã xoá", bỏ chọn được); chỉ chặn chuỗi sai dạng.
+	if any(not RE_MA.match(x) for x in bo_loc_thuan.tri(diem)[1]):
+		frappe.throw("Không có chi nhánh này. Chọn lại chi nhánh trong Lọc.")
+	loc_diem = {"ds_diem": cn, "diem": diem, "ten_diem": bo_loc_thuan.chu_loc(diem, ten_cn)}
 	tinh = tinh_nhieu(ds, cd, bg)
+	ca_nguoi, can_sua = {}, 0
+	if diem and che_do in ("tuan", "thang"):
+		# Khoá kỳ là khoá cả tháng: số người Cần sửa trong câu hỏi khoá không được co lại theo chi nhánh.
+		for r, t in tinh:
+			ca_nguoi.setdefault(r.nhan_vien, []).append(t)
+		can_sua = sum(1 for x in ca_nguoi.values() if can_xem(tong_hop(x))[1] == "r")
+	if diem:
+		tinh = [(r, t) for r, t in tinh if bo_loc_thuan.khop_loc(diem, r.diem or DIEM_TRONG)]
 	ky = frappe.db.get_value(DT_KY, {"thang": str(d0)[:7]}, ["khoa", "khoa_luc", "khoa_boi", "ban", "tu_dong"], as_dict=True) if che_do == "thang" else None
 	if che_do == "hom_nay":
 		dong = [_cho_man_dong(r, t, hn) for r, t in tinh]
@@ -3255,7 +3301,7 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 		# đếm theo cờ của dòng, không theo trạng thái.
 		dem["phat_sinh"] = sum(1 for x in dong if x["phat_sinh"])
 		return {"che_do": che_do, "ngay": str(d0), "dong": dong, "dem": dem, "sua": 1, "sua_gio": _sua_gio_duoc(),
-			"gio_chuan_ps": gio_mot_cong_ps(cd)}
+			"hom_nay": str(hn), "gio_chuan_ps": gio_mot_cong_ps(cd), **loc_diem}
 	theo = {}
 	for r, t in tinh:
 		g = theo.setdefault(r.nhan_vien, {"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten, "bo_phan": r.bo_phan, "ds": [], "dong": []})
@@ -3265,15 +3311,18 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 	chuan = chuan_thang_ps(d0, cd) if che_do == "thang" else None
 	nghi = nghi_tuan_ns.cua(list(theo)) if che_do == "thang" else {}
 	for g in theo.values():
-		tt = tong_hop(g["ds"], chuan_thang_ps(d0, cd, nghi_tuan_ns.so_ngay(nghi.get(g["nhan_vien"]), str(d0)[:7])) if che_do == "thang" else None)
+		# Người có ca ở chi nhánh khác: chuẩn giờ tháng là của cả người, không đem so với phần giờ một chi nhánh.
+		mot_phan = bool(diem) and len(ca_nguoi[g["nhan_vien"]]) > len(g["ds"])
+		tt = tong_hop(g["ds"], chuan_thang_ps(d0, cd, nghi_tuan_ns.so_ngay(nghi.get(g["nhan_vien"]), str(d0)[:7])) if che_do == "thang" and not mot_phan else None)
 		chu, mau = can_xem(tt)
 		nguoi.append({"nhan_vien": g["nhan_vien"], "ho_ten": g["ho_ten"], "bo_phan": g["bo_phan"], "tong": tt, "chu": chu, "mau": mau,
-			"dong": g["dong"]})
+			"dong": g["dong"], "mot_phan": 1 if mot_phan else 0})
 		if "can_ps_gio" in tt:
 			nguoi[-1]["nghi"] = nghi_tuan_ns.cho_man(nghi.get(g["nhan_vien"]), str(d0)[:7], g["dong"], cd)
 	nguoi.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ho_ten"] or ""))
 	return {"che_do": che_do, "tu": str(d0), "den": str(d1), "nguoi": nguoi, "ky": ky or {}, "ke_toan": 1 if la_ke_toan_gd() else 0,
-		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc(), "gio_chuan_ps": gio_mot_cong_ps(cd), "chuan_ps": chuan}
+		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc(), "gio_chuan_ps": gio_mot_cong_ps(cd), "chuan_ps": chuan,
+		"can_sua": can_sua if diem else sum(1 for x in nguoi if x["mau"] == "r"), **loc_diem}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -3433,12 +3482,45 @@ COT_XUAT = (("Mã nhân viên", "ma"), ("Họ tên", "ho_ten"), ("Bộ phận", 
 	("Giờ tăng ca hệ số 1,5", "tc_15"), ("Giờ tăng ca hệ số 2", "tc_20"), ("Giờ tăng ca hệ số 3", "tc_30"))
 
 
-def ghi_chu_ky(thang, ky):
-	"""THUẦN: dòng đầu tệp bảng công tháng."""
+def ghi_chu_ky(thang, ky, ten_diem="", mot_phan=0, loc="", tuan=None):
+	"""THUẦN: dòng đầu tệp bảng công tháng. ten_diem (v1300): tệp chỉ gồm ca ở chi nhánh đang lọc thì ghi rõ,
+	để không bị dùng nhầm làm bảng công đủ; mot_phan: số người còn có ca ở chi nhánh khác. loc (v1305): chữ của
+	các bộ lọc khác đang áp (chu_bo_loc). tuan: (đầu, cuối) khi xuất một tuần."""
 	t = "%s/%s" % (str(thang)[5:7], str(thang)[:4])
+	duoi = " Chi nhánh: %s." % ten_diem if ten_diem else ""
+	if ten_diem and mot_phan:
+		duoi += " %d người còn có ca ở chi nhánh khác, số ở đây chỉ là phần làm tại chi nhánh đang lọc." % mot_phan
+	if loc:
+		duoi += " Đang lọc: %s. Tệp chỉ gồm người qua bộ lọc, không phải bảng công đủ." % loc
+	if tuan:
+		return "Bảng công tuần %s tới %s. Số theo tuần để xem, số chốt là bảng công tháng.%s" % (tuan[0], tuan[1], duoi)
 	if ky and int(ky.get("khoa") or 0):
-		return "Bảng công tháng %s. Đã khoá kỳ." % t
-	return "Bảng công tháng %s. Chưa khoá kỳ: số còn có thể đổi, chưa phải số chốt." % t
+		return "Bảng công tháng %s. Đã khoá kỳ.%s" % (t, duoi)
+	return "Bảng công tháng %s. Chưa khoá kỳ: số còn có thể đổi, chưa phải số chốt.%s" % (t, duoi)
+
+
+# v1305: bộ lọc của màn gửi kèm khi xuất, chỉ để GHI CHỮ vào tệp; dòng nào vào tệp do danh sách chi quyết.
+TEN_TINH_TRANG = {"da_vao": "Đã vào", "di_muon": "Đi muộn", "chua_cham": "Chưa chấm", "nghi_phep": "Nghỉ phép", "ve_som": "Về sớm", "quen_ra": "Quên chấm ra",
+	"phat_sinh": "Ca phát sinh", "nghi_khong_phep": "Nghỉ không phép", "quen_cham": "Quên chấm", "tang_ca": "Tăng ca", "thieu_gio": "Thiếu tiếng"}
+
+
+def chu_bo_loc(loc, ten_ca=None, ten_bp=None):
+	"""THUẦN v1305: chữ của các bộ lọc đang áp cho dòng đầu tệp Excel. loc: {bo_phan, loai, ca, tinh_trang, van_de, ten}
+	như màn gửi (bcLocGui). Khoá lạ bỏ qua, mục lạ ghi "mục khác" chứ không chép mã vào tệp."""
+	if not isinstance(loc, dict):
+		return ""
+	ten_bp = ten_bp or (lambda x: x)
+	doc = (("bo_phan", "Bộ phận", ten_bp), ("loai", "Loại nhân viên", lambda x: "Chưa ghi loại" if x == "_trong" else x),
+		("ca", "Ca", lambda x: "Ca phát sinh" if x == "_ps" else (ten_ca or {}).get(x, "mục khác")),
+		("tinh_trang", "Tình trạng", lambda x: TEN_TINH_TRANG.get(x, "mục khác")), ("van_de", "Vấn đề", lambda x: TEN_TINH_TRANG.get(x, "mục khác")))
+	ra = []
+	for k, nhan, ten in doc:
+		ds = bo_loc_thuan.tri(loc.get(k))[1]
+		if ds:
+			ra.append("%s: %s" % (nhan, bo_loc_thuan.chu_loc(loc.get(k), {x: ten(x) for x in ds})))
+	if str(loc.get("ten") or "").strip():
+		ra.append("Tên có chữ \"%s\"" % str(loc["ten"]).strip()[:60])
+	return "; ".join(ra)
 
 
 def bang_xuat(nguoi, ma_nv, ghi_chu=None):
@@ -3451,22 +3533,45 @@ def bang_xuat(nguoi, ma_nv, ghi_chu=None):
 	return ra
 
 
+def duoi_tep_diem(diem):
+	"""THUẦN v1300: phần đuôi tên tệp Excel theo chi nhánh đang lọc (mã chi nhánh vốn là chữ không dấu)."""
+	tru, ds = bo_loc_thuan.tri(diem)
+	return "".join(["-tru" if tru else ""] + ["-" + ("chua-ghi-chi-nhanh" if x == DIEM_TRONG else x) for x in ds])
+
+
 @frappe.whitelist(methods=["POST"])
-def xuat(thang=None):
+def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 	"""Xuất bảng công tháng (Excel). v712: ai mở được Bảng chấm công thì xuất được, tệp chỉ gồm
-	người trong phạm vi của người đó (lam_bang_cong lọc); Phòng Nhân sự vẫn xuất được như trước."""
+	người trong phạm vi của người đó (lam_bang_cong lọc); Phòng Nhân sự vẫn xuất được như trước.
+	diem (v1300): chỉ ca ở chi nhánh đang chọn trên màn, tên tệp và dòng đầu ghi rõ chi nhánh.
+	v1305: tuan (ngày bất kỳ trong tuần) thì xuất bảng công tuần. chi: những người đang qua bộ lọc của màn, chỉ thu hẹp
+	trong phạm vi đã lọc theo quyền; loc: các bộ lọc đó, để dòng đầu tệp ghi rõ."""
 	if not (la_ke_toan_gd() or VAI_PNS in _vai()):
 		_kiem_quan_ly("bang_cong")
-	kq = lam_bang_cong("thang", thang=thang)
+	if tuan and not ngay(tuan):
+		frappe.throw("Tuần không đúng. Chọn lại tuần trên màn Bảng chấm công.")
+	kq = lam_bang_cong("tuan", ngay_xem=tuan, diem=diem) if tuan else lam_bang_cong("thang", thang=thang, diem=diem)
+	from vagabond.bao_cao_ns import loc_theo_chi
 	from vagabond.onboard import _ten_bp
+	try:
+		chi, loc = (json.loads(x) if isinstance(x, str) and x else (None if x == "" else x) for x in (chi, loc))
+	except ValueError:
+		frappe.throw("Bộ lọc gửi lên không đúng. Tải lại màn rồi xuất lại.")
+	chu = chu_bo_loc(loc, ten_bp=_ten_bp)
+	loi, kq["nguoi"] = loc_theo_chi(kq["nguoi"], chi, "nhan_vien")
+	if loi:
+		frappe.throw(loi)
 	for n in kq["nguoi"]:
 		n["ten_bo_phan"] = _ten_bp(n["bo_phan"]) if n.get("bo_phan") else ""
 	ma = {e.name: e.employee_number for e in frappe.get_all("Employee", filters={"name": ["in", [n["nhan_vien"] for n in kq["nguoi"]] or [""]]},
 		fields=["name", "employee_number"], limit_page_length=0)}
 	from frappe.utils.xlsxutils import make_xlsx
 	import base64
-	x = make_xlsx(bang_xuat(kq["nguoi"], ma, ghi_chu_ky(kq["thang"], kq.get("ky"))), "Bang cong %s" % kq["thang"])
-	return {"ten": "bang-cong-%s.xlsx" % kq["thang"], "tep": base64.b64encode(x.getvalue()).decode()}
+	mot_phan = sum(n["mot_phan"] for n in kq["nguoi"])
+	ky_chu = tuple(ngay(kq[k]).strftime("%d/%m/%Y") for k in ("tu", "den")) if tuan else None
+	x = make_xlsx(bang_xuat(kq["nguoi"], ma, ghi_chu_ky(kq["thang"], kq.get("ky"), kq["ten_diem"], mot_phan, chu, ky_chu)), "Bang cong %s" % (kq["tu"] if tuan else kq["thang"]))
+	return {"ten": "bang-cong-%s%s%s.xlsx" % ("tuan-" + kq["tu"] if tuan else kq["thang"], duoi_tep_diem(kq["diem"]), "-da-loc" if chu or chi is not None else ""),
+		"tep": base64.b64encode(x.getvalue()).decode()}
 
 
 # ---------- việc nền

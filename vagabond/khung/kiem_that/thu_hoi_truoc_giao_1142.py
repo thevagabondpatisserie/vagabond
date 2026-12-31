@@ -131,7 +131,19 @@ def _don_qua(vd, luc):
 			o = {"bill_phone_number": dat, "shipping_address": {"full_name": "Người được tặng giả", "phone_number": "0900001144"}}
 			v = vd(so, **dict(van_don._tu_pancake(o), tag_gio="14h - 16h"))
 			la("đơn quà, số người đặt %r" % dat, (G.gui(v, luc, True, "M1"), zl), kq)
+			if dat:
+				_sales_chon(o, so)
 			la("dấu nhắc", frappe.utils.cint((van_don.dau_chong_nham(v)["xn"] or {}).get("thieu_dat")), 0 if dat else 1)
+
+
+def _sales_chon(o, so):
+	"""Codex #1347: thẻ Tạo đơn ghi Sales tự chọn người nhận là người đặt thì vận đơn giữ người đặt, đọc bảng thật."""
+	ma = "KIEM-1292-%s" % so
+	o = dict(o, id=ma, shipping_address={"full_name": "Khách giả", "phone_number": o["bill_phone_number"], "full_address": "9 Đường Giả, bảo vệ 0900001144"})
+	la("chưa có thẻ thì lấy số trong địa chỉ", van_don._tu_pancake(o)["sdt_nhan"], "0900001144")
+	frappe.get_doc({"doctype": "Vagabond Don Hop Thu", "trang_thai": "Đã lên đơn", "don_pancake": ma,
+		"du_lieu": json.dumps({"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": ["nguoi_nhan_la_nguoi_dat"]})}).insert(ignore_permissions=True)
+	la("Sales đã chọn thì giữ người đặt", van_don._tu_pancake(o)["sdt_nhan"], o["bill_phone_number"])
 
 
 def _whatsapp(vd, luc):

@@ -30,7 +30,7 @@ TRANG_THAI_HUY = "Đã huỷ"
 O_TUY = (
 	("nguoi_nhan", "Người nhận khác người đặt", "Khách tặng bánh thì điền tên, số người nhận."),
 	("hoa_don", "Hoá đơn công ty", "Khách cần hoá đơn đỏ thì điền mã số thuế."),
-	("ghi_chu", "Ghi chú cho tiệm", "Khách dặn thêm về giao, nến, hộp."),
+	("ghi_chu", "Ghi chú cho The Vagabond", "Khách dặn thêm về giao, nến, hộp."),
 )
 MA_O = tuple(a for a, _, _ in O_TUY)
 CHE_DO_O = ("hien", "an")
