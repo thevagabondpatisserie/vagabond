@@ -78,10 +78,13 @@ def _quyen():
 	la("cả tiệm thấy mọi chi nhánh đang dùng, chi nhánh ngưng thì ẩn", [d["ma"] for d in _bang("thang", None, ds=[])["ds_diem"]], ["mot", "hai"])
 	la("chọn nơi không có ca trong kỳ vẫn có tên", _bang("thang", "cu", ds=[])["ten_diem"], "Quầy Cũ")
 	try:
-		_bang("thang", "la")
-		dung("mã lạ phải bị chặn", False)
+		_bang("thang", "la/../x")
+		dung("chuỗi sai dạng phải bị chặn", False)
 	except frappe.ValidationError:
 		pass
+	xoa = _bang("hom_nay", "bo-roi", ds=[])
+	la("đang lọc chi nhánh đã xoá mà kỳ này không có ca: vẫn đọc được, còn mục để bỏ chọn", (xoa["dong"], xoa["ten_diem"], [d["ma"] for d in xoa["ds_diem"]]),
+		([], "Chi nhánh đã xoá", ["mot", "hai", "bo-roi"]))
 	la("chi nhánh đã xoá khỏi cài đặt: không lộ mã", cc.ds_chi_nhanh(["bo-roi"], CD, (False, set(), set())), [{"ma": "bo-roi", "ten": "Chi nhánh đã xoá"}])
 
 

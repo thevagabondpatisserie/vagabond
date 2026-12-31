@@ -560,6 +560,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('ba chip chi nhánh', m.khung.querySelectorAll('[data-bcdiem]').map(function (x) { return x.getAttribute('data-bcdiem'); }), ['', 'd1', 'd2']);
     bam(q(m, '[data-bcdiem="d2"]')); await tick(); await tick();
     bang('tải đúng chi nhánh', cuoi(), [2, 'thang', 'd2']);
+    dung('dòng ghi tên đủ của nơi đang xem', chu(m.khung).indexOf('Đang xem: Quầy Hai') >= 0);
     dung('nói rõ còn ca nơi khác', chu(m.khung).indexOf('còn ca ở chi nhánh khác') >= 0);
     bam(m.chan.querySelectorAll('[data-bcxuat]')[0]); await tick(); await tick();
     bang('xuất đúng chi nhánh', goiCua(m, 'vagabond.cham_cong.xuat').map(function (x) { return x.ts; }), [{ thang: '2026-12', diem: 'd2' }]);
@@ -572,6 +573,10 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('xuất ngày đúng chi nhánh', JSON.parse(goiCua(m, 'vagabond.bao_cao_ns.xuat_excel')[0].ts.tham_so), { ngay: HN, diem: 'd2', chi: [] });
     bam(q(m, '[data-bcdiem=""]')); await tick(); await tick();
     bang('bỏ lọc', [cuoi().slice(1), m.khung.querySelectorAll('[data-bcca]').length], [['hom_nay', ''], 1]);
+    bang('tên dài rút gọn dưới 16 ký tự, trùng thì giữ đuôi, tên ngắn giữ nguyên', [m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một']), m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một', 'Kiosk Đường Hoa Mẫu Số Hai']), m.g.bcTenChip('Quầy & Bếp')],
+      ['Kiosk Đường Hoa…', '…Hoa Mẫu Số Một', 'Quầy & Bếp']);
+    var dai = m.g.bcLocDiem({ diem: 'd2', ds_diem: [{ ma: 'd1', ten: 'Quầy <i>Thử</i>' }, { ma: 'd2', ten: 'Kiosk Đường Hoa Mẫu Số Một' }] }).html;
+    bang('chữ thoát, tên đủ còn đọc được', [dai.indexOf('<i>') < 0, dai.indexOf('title="Kiosk Đường Hoa Mẫu Số Một"') >= 0], [true, true]);
     bang('chỉ một chi nhánh thì không bày hàng lọc', m.g.bcLocDiem({ ds_diem: [DSD[0]], diem: '' }), null);
   });
 

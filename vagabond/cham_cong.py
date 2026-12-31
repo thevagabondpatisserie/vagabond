@@ -3230,11 +3230,11 @@ def ds_chi_nhanh(co, diem_cd, pv, dang=""):
 	"""THUẦN v1300: các chi nhánh để lọc Bảng chấm công. co: chi nhánh của những ca người xem ĐÃ được thấy
 	(rỗng là ca chưa ghi chi nhánh). Người xem cả tiệm thấy mọi chi nhánh đang dùng; người khác chỉ thấy
 	chi nhánh mình phụ trách và chi nhánh có ca trong phạm vi. dang: bộ lọc đang chọn (bo_loc_thuan), chi
-	nhánh đang chọn mà kỳ này không có ca vẫn nằm trong hàng để bỏ chọn được."""
+	nhánh đang chọn mà kỳ này không có ca, kể cả đã xoá, vẫn nằm trong hàng để bỏ chọn được."""
 	co, chon = {d or DIEM_TRONG for d in co}, set(bo_loc_thuan.tri(dang)[1])
 	ra = [{"ma": d["ma"], "ten": d.get("ten") or "Chi nhánh chưa đặt tên"} for d in diem_cd or []
 		if d["ma"] in co | chon or (d.get("hoat_dong") and (pv[0] or d["ma"] in pv[2]))]
-	ra += [{"ma": m, "ten": "Chi nhánh đã xoá"} for m in sorted(co - {x["ma"] for x in ra} - {DIEM_TRONG})]
+	ra += [{"ma": m, "ten": "Chi nhánh đã xoá"} for m in sorted((co | chon) - {x["ma"] for x in ra} - {DIEM_TRONG})]
 	return ra + ([{"ma": DIEM_TRONG, "ten": "Chưa ghi chi nhánh"}] if DIEM_TRONG in co | chon else [])
 
 
@@ -3262,7 +3262,8 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 	diem = str(diem or "")
 	cn = ds_chi_nhanh([r.diem for r in ds], cd["diem"], pv, diem)
 	ten_cn = {d["ma"]: d["ten"] for d in cn}
-	if any(x not in ten_cn for x in bo_loc_thuan.tri(diem)[1]):
+	# Mã không còn trong Cài đặt vẫn nhận (hàng lọc ghi "Chi nhánh đã xoá", bỏ chọn được); chỉ chặn chuỗi sai dạng.
+	if any(not RE_MA.match(x) for x in bo_loc_thuan.tri(diem)[1]):
 		frappe.throw("Không có chi nhánh này. Chọn lại chi nhánh trong Lọc.")
 	loc_diem = {"ds_diem": cn, "diem": diem, "ten_diem": bo_loc_thuan.chu_loc(diem, ten_cn)}
 	tinh = tinh_nhieu(ds, cd, bg)

@@ -114373,12 +114373,20 @@ async function scrBangCong() {
   bcVe();
 }
 
+/* THUẦN v1300: tên chi nhánh gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ); hai nơi cắt ra trùng nhau thì giữ
+   phần đuôi. Tên đầy đủ có ở dòng Đang xem khi lọc và trong tệp Excel. */
+function bcTenChip(ten, moi) {
+  var cat = function (s) { return s.length > 16 ? s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15) + '…' : s; };
+  var gon = cat(ten);
+  return gon !== ten && (moi || []).filter(function (x) { return cat(x) === gon; }).length > 1 ? '…' + ten.slice(-15).trim() : gon;
+}
 /* THUẦN v1300: hàng lọc Chi nhánh. Máy chủ chỉ trả chi nhánh người xem được thấy; chỉ có một thì không cần hàng này. */
 function bcLocDiem(kq) {
   var ds = kq.ds_diem || [], dang = kq.diem || '';
   if (ds.length < 2 && !dang) return null;
+  var moi = ds.map(function (d) { return d.ten; });
   return { ten: 'Chi nhánh', tap: dang, html: ccHang(ccNutChip('data-bcdiem=""', 'Mọi chi nhánh', null, !dang, '#0d9488') + ds.map(function (d) {
-    return ccNutChip('data-bcdiem="' + h(d.ma) + '"', d.ten, null, dang === d.ma, '#0d9488');
+    return ccNutChip('data-bcdiem="' + h(d.ma) + '" title="' + h(d.ten) + '"', h(bcTenChip(d.ten, moi)), null, dang === d.ma, '#0d9488');
   }).join('')) };
 }
 
@@ -114397,6 +114405,7 @@ function bcVe() {
   }
   var hDiem = bcLocDiem(kq), trongDiem = kq.diem ? 'Không có ca nào ở chi nhánh đang lọc (' + h(kq.ten_diem || '') + '). Chọn Mọi chi nhánh để xem tất cả.' : '';
   if (hDiem) hoLoc.push(hDiem);
+  var dongDiem = kq.diem ? '<div style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467)">Đang xem: <b>' + h(kq.ten_diem) + '</b></div>' : '';
   var footer = '';
   if (kq.che_do === 'hom_nay') {
     var dem = kq.dem || {}, dong = kq.dong || [];
@@ -114407,7 +114416,7 @@ function bcVe() {
     };
     hoLoc.push({ ten: 'Tình trạng khác', tap: s.loc, html: ccHang([['', 'Tất cả', dong.length], ['ve_som', 'Về sớm', dem.ve_som], ['quen_ra', 'Quên chấm ra', dem.quen_ra], ['phat_sinh', 'Ca phát sinh', dem.phat_sinh], ['nghi_khong_phep', 'Nghỉ không phép', dem.nghi_khong_phep]]
       .map(function (x) { return ccNutChip('data-bcloc="' + x[0] + '"', x[1], x[2] || 0, s.loc === x[0], '#4338ca'); }).join('')) });
-    html += locGon(hoLoc) + '<div style="display:flex;flex-direction:row;gap:6px">' + o('da_vao', 'Đã vào', dem.da_vao, '#067647') + o('di_muon', 'Đi muộn', dem.di_muon, '#b54708') +
+    html += locGon(hoLoc) + dongDiem + '<div style="display:flex;flex-direction:row;gap:6px">' + o('da_vao', 'Đã vào', dem.da_vao, '#067647') + o('di_muon', 'Đi muộn', dem.di_muon, '#b54708') +
       o('chua_cham', 'Chưa chấm', dem.chua_cham, '#b42318') + o('nghi_phep', 'Nghỉ phép', dem.nghi_phep, '#475467') + '</div></div>';
     var ds = bcLocNgay(dong, s.loc);
     html += !dong.length ? '<div class="emp"><div class="e1">🗓️</div><div>' + (trongDiem || 'Hôm nay chưa có ca nào trong lịch đã gửi.') + '</div></div>' :
@@ -114424,7 +114433,7 @@ function bcVe() {
     var bpDs = {};
     ng.forEach(function (x) { if (x.bo_phan) bpDs[x.bo_phan] = 1; });
     hoLoc.push({ ten: 'Trạng thái', html: ccHang(ccNutChip('data-bcloc=""', 'Cần xem', can.length, s.loc === '', '#b42318') + ccNutChip('data-bcloc="tat_ca"', 'Tất cả', ng.length, s.loc === 'tat_ca', '#0d9488')) }, { ten: 'Bộ phận', tap: s.bp || '', html: ccHang([ccNutChip('data-bcbp=""', 'Mọi bộ phận', null, !s.bp, '#4338ca')].concat(Object.keys(bpDs).sort().map(function (b) { return ccNutChip('data-bcbp="' + h(b) + '"', b, null, s.bp === b, '#4338ca'); })).join('')) });
-    html += locGon(hoLoc) + '</div>';
+    html += locGon(hoLoc) + dongDiem + '</div>';
     var ds2 = (s.loc === 'tat_ca' ? ng : can).filter(function (x) { return locKhop(s.bp, x.bo_phan); });
     html += bcPns && kq.che_do === 'thang' ? bcThePns(bcPns) :
       (kq.ky && +kq.ky.khoa ? '<div class="card" style="padding:10px 16px;font-size:13px;color:#067647">Kỳ công đã khoá lúc ' + h(String(kq.ky.khoa_luc || '').slice(0, 16)) + '.</div>' : '');
