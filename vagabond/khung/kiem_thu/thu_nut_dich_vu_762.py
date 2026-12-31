@@ -165,6 +165,15 @@ def _thu_tu_tep():
 	dung("nut-ve-tinh.css nạp sau", tep.index("web_vue/banh/nut-ve-tinh.css") > tep.index("web_order/cua-hang.css"))
 
 
+@ca("v1318 trang đặt bánh nạp đủ MỌI tệp kiểu của thư mục web_vue/banh, o2o.css sau nut-ve-tinh.css (lượt gộp 31/12 làm rơi dòng này, khách quét QR không thấy nút thêm món)")
+def _nap_du_tep_kieu():
+	tep, _ = _quy_tac_trang()
+	for t in sorted(os.listdir(os.path.join(GOI, "public", "web_vue", "banh"))):
+		if t.endswith(".css"):
+			dung("trang nạp " + t, "web_vue/banh/" + t in tep)
+	dung("o2o.css nạp sau", tep.index("web_vue/banh/o2o.css") > tep.index("web_vue/banh/nut-ve-tinh.css"))
+
+
 @ca("v762 viền vùng bấm của nút Đặt bàn, Khách sỉ, Thành viên trong suốt ở mọi trạng thái")
 def _vien_trong_suot():
 	_, qt = _quy_tac_trang()
@@ -184,12 +193,3 @@ def _bat_loi_cu():
 	la("độ ưu tiên .dich-vu a:hover", khop_nut(".dich-vu a:hover", {"hover"}), (0, 2, 1))
 	la("độ ưu tiên dòng sửa", khop_nut("html body nav.dich-vu a:is(:hover,:focus,:focus-visible,:active)", {"hover"}), (0, 2, 4))
 	dung("::before không tính là chính nút", khop_nut("html body nav.dich-vu a:hover::before", {"hover"}) is None)
-
-
-@ca("v1320 trang đặt bánh nạp o2o.css SAU nut-ve-tinh.css: dòng này từng rơi lúc ghép nhánh (31/12/2026), trang quét QR trên bàn mất kiểu và nút thêm món không hiện mà mọi ca vẫn xanh")
-def _nap_o2o_css_1320():
-	with open(TRANG, encoding="utf-8") as f:
-		nd = f.read()
-	tep = re.findall(r'<link rel="stylesheet" href="/assets/vagabond/([^"?]+)', nd)
-	la("nạp đúng một lần", tep.count("web_vue/banh/o2o.css"), 1)
-	dung("nạp sau nut-ve-tinh.css", tep.index("web_vue/banh/o2o.css") > tep.index("web_vue/banh/nut-ve-tinh.css"))
