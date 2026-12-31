@@ -106,6 +106,9 @@ TIN = {
 		"Ngay khi kế toán kiểm quỹ tiền mặt công ty mà lệch quá 2.000.000 đ: số máy, số đếm, lý do.", "viec", "cong_no"),
 	"bgd_tien_tuan": ("Ban giám đốc", "Bản tin tiền tuần (thứ Hai 08:00)",
 		"Thứ Hai 08:00: dòng tiền tuần trước, hàng huỷ, công nợ, phiếu chi chờ, tiền khách gửi trước, dự báo 30 ngày.", "ban_tin", "cong_no"),
+	# v1270 (anh Việt 30/12/2026): Điểm sáng trong tuần vào nhóm Ban giám đốc mỗi thứ Sáu (diem_sang_tuan.py).
+	"bgd_diem_sang_tuan": ("Ban giám đốc", "Điểm sáng trong tuần (thứ Sáu 08:00)",
+		"Doanh thu bảy ngày, bánh tăng mạnh, lời khách khen, đơn đã giao, việc đội làm được.", "ban_tin", "ban_hang"),
 	"bgd_lai_lo_thang": ("Ban giám đốc", "Lãi lỗ tháng (ngày 05, 08:00)",
 		"Ngày 05 hằng tháng: doanh thu, giá vốn, chi phí, lãi ròng tháng trước, so với tháng liền trước.", "ban_tin", "cong_no"),
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
@@ -160,7 +163,7 @@ TIN = {
 	"kt_hop_dong_dc": ("Hoá đơn, kế toán", "Hợp đồng vừa điều chỉnh",
 		"Sales vừa chốt một lần điều chỉnh hợp đồng so với bản gốc.", "thong_bao", "ban_hang"),
 	"kt_don_hom_truoc": ("Hoá đơn, kế toán", "Đơn hôm trước máy đã tự chuyển sang hôm nay để ghi sổ",
-		"Đơn đủ tiền sau nửa đêm: máy tự ghi sổ và xuất hoá đơn ngày mới. Chỉ để biết.", "thong_bao", "hoa_don"),
+		"Đơn Sales, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ và xuất hoá đơn ngày mới. Chỉ để biết.", "thong_bao", "hoa_don"),
 	"kt_xuat_huy_gia_von": ("Hoá đơn, kế toán", "Xuất huỷ đã ghi sổ, kèm giá vốn",
 		"Phiếu xuất huỷ vừa ghi sổ: kho, lý do, tên hàng và giá vốn đã trừ.", "thong_bao", "kho"),
 	# v1183: phiếu hoàn tất bị xoá dòng hộp, đế, túi thì kho và giá vốn thiếu (bao_bi_sx.py).
@@ -804,7 +807,10 @@ def soan_tin(loai, tieu_de, dong=None, link=None, nguoi=None, han=None):
 # tin của các bộ phận ngoài danh sách dưới đây không được mang số tiền. Nơi phát đã soạn
 # không tiền; cửa ghi sổ tin vẫn lọc lần cuối để một chỗ quên không lọt ra nhóm.
 BO_PHAN_DUOC_TIEN = ("Ban giám đốc", "Hoá đơn, kế toán", "Hệ thống")
-MAU_TIEN = re.compile(r"\d[\d.,]*\s*(?:đ|₫|vnđ|vnd)(?!\w)", re.I)
+# v1229: "12 Đ. Lê Lợi" (Đ. là Đường) từng bị coi là 12 đồng, cả dòng địa chỉ giao rơi khỏi tin Đơn web mới của Sales
+# (site 29/12/2026: hai đơn). Số nhà là số ngắn, không có dấu tách nghìn, theo sau là "Đ." hoặc "Đ" rồi tới tên đường.
+_SO_NHA_DUONG = r"(?<![\d.,])\d{1,4}\s*đ(?:\.\s*\w|\s+(?:số\b|(?-i:[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯẤẦẨẪẬẮẰẲẴẶẢẠẾỀỂỄỆẺẼẸỈỊỐỒỔỖỘỚỜỞỠỢỎỌỨỪỬỮỰỦỤỲỶỸỴ])))"
+MAU_TIEN = re.compile(r"(?<!\d)(?!%s)\d[\d.,]*\s*(?:đ|₫|vnđ|vnd)(?!\w)" % _SO_NHA_DUONG, re.I)
 
 
 def khong_duoc_tien(ma_tin):
@@ -1566,7 +1572,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None, chuong_giu=1, vao_nhom=1, chuong_rieng=None, vet=None, chi_giu=0):
+		tru_giu=None, chuong_giu=1, vao_nhom=1, chuong_rieng=None, vet=None, chi_giu=0, chi_app=0):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1592,6 +1598,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	vao_nhom=0 (v1071): không gửi vào nhóm Zalo nào, chỉ Zalo riêng và chuông app.
 	chi_giu=1 (v1183): tin viết cho đúng người giữ ("đơn của bạn"): người giữ hợp lệ mà chưa nối Zalo thì chỉ nhận
 	chuông app, KHÔNG gửi sang Zalo riêng của người khác cùng bộ phận. Không ai hợp lệ thì vẫn về bộ phận.
+	chi_app=1 (v1251): không gửi Zalo dưới mọi hình thức, kể cả Zalo riêng của người giữ: chỉ thông báo điện thoại và chuông app.
 	chuong_rieng (v1183): hàm trả {tài khoản: {"tieu_de", "dong", "noi_dung", "link"}}, chỉ gọi khi KHÔNG
 	nhóm Zalo nào nhận: tin vào chuông và thông báo điện thoại của đúng người đó. Tin không khai thì vào chuông của
 	bộ phận (chuong.py). Trước đây tin không nhóm nào nhận chỉ nằm ở Error Log, 29/12/2026 mạng Bếp đổi mà
@@ -1607,7 +1614,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
 			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom,
-			"chuong_rieng": chuong_rieng, "chi_giu": chi_giu}
+			"chuong_rieng": chuong_rieng, "chi_giu": chi_giu, "chi_app": chi_app}
 		if not nguoi_giu and not mang and not chi_chat:
 			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
 			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
@@ -1697,7 +1704,7 @@ def _ghi_hop_thu(tin):
 		# app SAU commit: chứng từ rollback thì không ai bị gọi vì một việc không có thật.
 		from vagabond import nguoi_giu as ng
 
-		nhan, chuong, bac = ng.chon(nhan, [n for n in tat_ca if n.get("rieng")], tin["bac"], tin.get("ma_tin"), GOP)
+		nhan, chuong, bac = ng.chon(nhan, [n for n in tat_ca if n.get("rieng") and not tin.get("chi_app")], tin["bac"], tin.get("ma_tin"), GOP)
 		if tin.get("chi_giu") and bac is None and chuong:
 			nhan = []
 		if chuong and not tin.get("khong_chuong"):
@@ -1705,6 +1712,8 @@ def _ghi_hop_thu(tin):
 			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh))
 	if not tin.get("vao_nhom", 1):
 		nhan = [n for n in nhan if n.get("rieng")]
+	if tin.get("chi_app"):
+		nhan = []
 	khoa = tin.get("khoa") or frappe.generate_hash(length=12)
 	trong_app = tin_gop.can_dong_trong_app(tin.get("ma_tin"), nhan)
 	if not trong_app and not nhan and not chuong and not chi and tin.get("ma_tin") in TIN:

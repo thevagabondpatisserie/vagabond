@@ -34,7 +34,7 @@ KHOA_VI_TRI = "vgb_vi_tri_giao"
 GIAY_GIU_VI_TRI = 30 * 60
 TRUONG = ["name", "trang_thai", "kenh", "ma_don", "ngay_giao", "gio_giao", "gio_du_kien", "dia_chi",
 	"lat", "lng", "roi_bep_luc", "giao_luc", "anh_giao", "tracking_url", "creation", "shipper",
-	"ma_theo_doi", "thu_tu", "tag_gio", "booking_id", "la_dieu_chuyen", "diem_pickup", "don_si", "cach_nhan"] + list(H.O_DOC)
+	"ma_theo_doi", "thu_tu", "tag_gio", "booking_id", "la_dieu_chuyen", "diem_pickup", "don_si", "don_event", "cach_nhan"] + list(H.O_DOC)
 
 
 # ---------------------------------------------------------------- mã và link
@@ -248,7 +248,8 @@ def _doc_mau():
 def dung_html(d, ma):
 	"""Ghép dữ liệu vào mẫu trang. JSON nhúng chặn "</" để không thoát khỏi thẻ script."""
 	js = json.dumps(d, ensure_ascii=False, default=str).replace("</", "<\\/")
-	return _doc_mau().replace("__DU_LIEU__", js).replace("__MA__", ma)
+	from vagabond import xem_truoc_link
+	return xem_truoc_link.chen(_doc_mau(), "giao_hang").replace("__DU_LIEU__", js).replace("__MA__", ma)
 
 
 def _anh_giao(ma):

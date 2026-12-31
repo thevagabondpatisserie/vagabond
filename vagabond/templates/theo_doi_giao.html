@@ -4,10 +4,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Theo dõi đơn - The Vagabond Pâtisserie</title>
+{{XEM_TRUOC}}
 <link rel="icon" href="/assets/vagabond/web_order/logo-trang.png">
 <style>
 @font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
-@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype");font-display:swap}
 :root{--bg:#000;--card:#0B0B0B;--cyan:#4FDBF2;--cyan-bright:#8EEAF8;--ink:#1A1A1A;--amber:#DB7E2A;--paper:#fff;
 --fog:rgba(255,255,255,.62);--fog-2:rgba(255,255,255,.52);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.08);
 --qualy:'Qualy Text',-apple-system,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -80,15 +81,17 @@ h1{font-family:'Vagabond Sans',var(--sans);font-weight:400;text-transform:upperc
 .cart .bd{min-width:0;overflow-wrap:anywhere}
 .cart .t{font-size:15px;letter-spacing:.01em}
 .cart .s{font-size:13px;color:var(--fog-2);margin-top:3px}
-.cart .ex{font-size:13px;color:var(--fog);margin-top:6px;line-height:1.65}
 .cart .dg-duoi{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .cart .sl{font-size:13px;color:var(--fog)}.cart .sl b{font-size:17px;font-weight:600;color:#fff;margin-left:6px}
 
+/* Ngày và giờ giao (anh Việt 31/12/2026): hai chip rõ để khách xác nhận. */
+.lich{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;list-style:none}
+.lich li{background:rgba(79,219,242,.16);border:1.5px solid var(--cyan);color:var(--paper);border-radius:999px;padding:9px 18px;font-family:var(--sans);font-size:18px;font-weight:600;line-height:1.4;white-space:nowrap}
 /* Xác nhận trước khi giao: dùng lại .the, .dia, .nut; ô gõ 16px để iPhone không tự phóng. */
 .xn{padding:18px}
 .xn .nut{margin-top:12px;width:100%;background:none;cursor:pointer}
 .xn .nut span{letter-spacing:.04em}
-.xn .dia{margin-top:10px}
+.xn .dia{margin-top:16px}
 .xn label{display:block;font-size:14px;color:var(--fog);margin-top:14px}
 .xn input,.xn textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#000;color:var(--paper);font-family:var(--sans);font-size:16px;line-height:1.5}
 .xn textarea{min-height:104px;resize:vertical}
@@ -108,13 +111,14 @@ h1{font-family:'Vagabond Sans',var(--sans);font-weight:400;text-transform:upperc
 var D = __DU_LIEU__, MA = "__MA__", ZALO = "https://zalo.me/thevagabondsaigon";
 function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
 function sec(n, t) { return '<div class="sec"><span class="n">' + n + '</span><h2>' + e(t) + '</h2><span class="r"></span></div>'; }
+function chipLich(l) { return l ? '<ul class="lich" aria-label="Ngày và giờ giao">' + [l.ngay, l.gio].filter(Boolean).map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ul>' : ''; }
 function trong(t, p) { return '<div class="trong"><h1>' + e(t) + '</h1><p>' + e(p) + '</p></div>'; }
 /* Khách trả lời trước khi giao. MO: phần đang mở ("" là ba nút, "doi", "nguoi", "lai" là chọn lại). Đang mở thì
    nhịp 30 giây không vẽ lại, chữ khách đang gõ không mất. */
 var MO = "", LOI = "", GUI = 0;
 function nutXn(viec, chu, chinh) { return '<button type="button" class="nut' + (chinh ? '' : ' phu2') + '" data-xn="' + viec + '"><span>' + chu + '</span></button>'; }
 function veXn(x) {
-  var h = '<div class="the xn" id="xn"><p class="dia" style="margin-top:0"><b>' + (x.k && !MO ? 'Lịch nhận bánh' : 'Vui lòng xác nhận lịch nhận bánh') + '</b>' + e(x.thoi_gian) + '</p>' +
+  var h = '<div class="the xn" id="xn"><p class="dia" style="margin-top:0"><b>' + (x.k && !MO ? 'Lịch nhận bánh' : 'Vui lòng xác nhận lịch nhận bánh') + '</b></p>' + chipLich(D.lich) +
     (x.dia_chi ? '<p class="dia"><b>Giao tới</b>' + e(x.dia_chi).replace(/Hồ Chí Minh/g, 'Hồ&nbsp;Chí&nbsp;Minh') + '</p>' : '');
   if (MO === "doi") {
     h += '<label for="xnNd">Giờ hoặc địa chỉ mới</label><textarea id="xnNd" maxlength="300" placeholder="Ví dụ: giao sau 17h, hoặc giao tới địa chỉ khác"></textarea>' +
@@ -164,15 +168,15 @@ function ve(d) {
   if (d.khong_co) { w.innerHTML = trong("Không tìm thấy đơn", "Link này không đúng hoặc đã bị đổi. Quý khách nhắn The Vagabond để được gửi lại link."); return; }
   if (d.het_han) { w.innerHTML = trong("Link đã hết hạn", "Link theo dõi chỉ mở được tới 24 giờ sau khi giao. Quý khách nhắn The Vagabond nếu cần hỗ trợ về đơn hàng."); return; }
   if (d.loi) { w.innerHTML = trong("Chưa tải được đơn", "Quý khách thử mở lại sau ít phút."); return; }
-  var h = '<div class="nhan">' + e(d.nhan) + '</div><h1>' + e(d.tieu_de) + '</h1><p class="phu">' + d.phu + '</p>';
-  if (d.xn) h += veXn(d.xn);
+  var h = '<div class="nhan">' + e(d.nhan) + '</div><h1>' + e(d.tieu_de) + '</h1>' + (d.phu ? '<p class="phu">' + d.phu + '</p>' : '');
+  h += d.xn ? veXn(d.xn) : chipLich(d.lich);
   var t = d.the;
   if (t && t.loai === "anh_giao") {
     h += '<div class="the"><img class="anh-giao" src="/theo-doi/' + MA + '/anh" alt="Ảnh chụp giao hàng thành công">' +
       '<div class="sp"><div class="t"><div>Ảnh chụp giao hàng thành công</div><div>' + e(t.phu) + '</div></div></div></div>';
   } else if (t && t.loai === "hang_xe") {
     h += '<div class="the"><div class="sp"><div class="av">' + e(t.hang.slice(0, 1)) + '</div><div class="t"><div>Tài xế ' + e(t.hang) + '</div>' +
-      '<div>Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.</div></div></div></div>';
+      '<div>' + (t.link ? 'Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.' : 'Tài xế đang mang bánh tới địa chỉ nhận.') + '</div></div></div></div>';
   } else if (t && t.loai === "nguoi") {
     h += '<div class="the">';
     if (t.ban_do) {
@@ -189,8 +193,7 @@ function ve(d) {
   if ((d.mon || []).length) {
     h += sec("02", "Bánh của quý khách") + '<ul class="cart">' + d.mon.map(function (m) {
       return '<li class="dg"><div class="dg-tren"><div class="im">' + (m.anh ? '<img src="' + e(m.anh) + '" alt="">' : '') + '</div>' +
-        '<div class="bd"><div class="t">' + e(m.ten) + '</div>' + (m.phu ? '<div class="s">' + e(m.phu) + '</div>' : '') +
-        (m.ex ? '<div class="ex">' + e(m.ex) + '</div>' : '') + '</div></div>' +
+        '<div class="bd"><div class="t">' + e(m.ten) + '</div>' + (m.phu ? '<div class="s">' + e(m.phu) + '</div>' : '') + '</div></div>' +
         '<div class="dg-duoi"><div class="sl">Số lượng<b>' + e(m.so_luong) + '</b></div></div></li>';
     }).join("") + '</ul>';
   }

@@ -40,6 +40,9 @@
   "xn_loi",
   "xn_kenh",
   "sdt_dat",
+  "tg_tt",
+  "tg_luc",
+  "tg_loi",
   "sec_giao",
   "anh_kiem_hop",
   "kiem_hop_luc",
@@ -55,6 +58,7 @@
   "ghi_chu",
   "pancake_id",
   "don_si",
+  "don_event",
   "loi_don_erp",
   "da_bao_pancake",
   "da_doi_soat",
@@ -327,6 +331,28 @@
    "no_copy": 1
   },
   {
+   "fieldname": "tg_tt",
+   "fieldtype": "Select",
+   "label": "Tin Zalo dự phòng khi khung chat không gửi được",
+   "options": "\nDang gui\nDa gui\nLoi\nBo qua\nChua ro",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi tin Zalo dự phòng lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_loi",
+   "fieldtype": "Small Text",
+   "label": "Lý do của tin Zalo dự phòng",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "sec_giao",
    "fieldtype": "Section Break",
    "label": "Ket qua giao"
@@ -431,6 +457,16 @@
    "no_copy": 1,
    "unique": 1,
    "description": "Máy điền khi đơn sỉ đã chốt ngày giao và đủ điều kiện tiền. Mỗi đơn sỉ một vận đơn."
+  },
+  {
+   "fieldname": "don_event",
+   "fieldtype": "Link",
+   "label": "Đơn event",
+   "options": "Hop Dong Ban Hang",
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "description": "Máy điền khi Sales phân công giao đơn event ở màn Đơn hàng. Mỗi đơn event một vận đơn."
   },
   {
    "fieldname": "loi_don_erp",
@@ -670,7 +706,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 00:30:00.000000",
+ "modified": "2026-12-30 18:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

@@ -116,7 +116,8 @@ function bsThe(x, i, tenBp) {
     '<b style="color:#0B7C93">Gợi ý:</b> ' + h(x.goi_y) + '</div>' +
     '<div style="display:flex;gap:8px;padding:12px 14px 14px">' +
     '<button class="btn gh" data-bsbq="' + i + '" style="flex:1;padding:12px 8px;font-size:15px;min-height:46px">Bỏ qua</button>' +
-    '<button class="btn" data-bsg="' + i + '" style="flex:2;padding:12px 8px;font-size:15px;min-height:46px">Giao việc</button>' +
+    (x.mo ? '<a class="btn gh" href="' + h(x.mo.duong) + '" style="flex:1.7;padding:12px 4px;font-size:15px;min-height:46px;box-sizing:border-box;text-align:center;text-decoration:none;white-space:nowrap">' + h(x.mo.chu) + '</a>' : '') +
+    '<button class="btn" data-bsg="' + i + '" style="flex:' + (x.mo ? 1.5 : 2) + ';padding:12px 8px;font-size:15px;min-height:46px">Giao việc</button>' +
     '</div></div>';
 }
 
@@ -512,7 +513,7 @@ async function scrViecGoiY(name) {
   }
   html += '<div class="card">' +
     '<div class="kv"><span>Người nhận</span><b>' + h((d.nguoi_nhan || []).join(', ') || 'Chưa có') + '</b></div>' +
-    '<div class="kv"><span>Người giao</span><b>' + h(d.giao_boi || '') + '</b></div>' +
+    '<div class="kv"><span>Người giao</span><b>' + h(d.may_giao ? 'Máy tự giao' : d.giao_boi || '') + '</b></div>' +
     '<div class="kv"><span>Giao lúc</span><b>' + h(bsNgay(d.giao_luc) + ' ' + String(d.giao_luc || '').slice(11, 16)) + '</b></div>' +
     '<div class="kv"><span>Hạn</span><b' + (d.tt === 'tre' ? ' style="color:#c93a3a"' : '') + '>' + h(bsNgay(d.han) || 'Không đặt') + '</b></div>' +
     (d.den_ngay ? '<div class="kv"><span>Số liệu tới hết</span><b>' + h(bsNgay(d.den_ngay)) + '</b></div>' : '') +
@@ -521,11 +522,17 @@ async function scrViecGoiY(name) {
     '</div>';
   var chan = '';
   if (d.sua_duoc) {
-    chan = '<div style="display:flex;gap:8px">' +
+    /* v1229: việc có chỗ làm thì có nút mở thẳng; quản lý bộ phận chuyển được cho người khác. */
+    chan = (d.mo || d.quyen === 'quan_ly' ? '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+      (d.mo ? '<a class="btn gh" href="' + h(d.mo.duong) + '" style="flex:1;margin:0;min-height:44px;box-sizing:border-box;text-align:center;text-decoration:none">' + h(d.mo.chu) + '</a>' : '') +
+      (d.quyen === 'quan_ly' ? '<button class="btn gh" id="bsvChuyen" style="flex:1;margin:0;min-height:44px">Chuyển người</button>' : '') + '</div>' : '') +
+      '<div style="display:flex;gap:8px">' +
       (d.tt !== 'dang_lam' ? '<button class="btn gh" id="bsvLam" style="flex:1">Đang làm</button>' : '') +
       '<button class="btn" id="bsvXong" style="flex:2">Báo đã xong</button></div>';
   }
   var b = frame('Việc được giao', html, chan ? { footer: chan } : {});
+  var nc = document.getElementById('bsvChuyen');
+  if (nc) nc.onclick = function () { bsChuyen(name); };
   var nl = document.getElementById('bsvLam');
   if (nl) nl.onclick = async function () {
     busy(true);
@@ -541,6 +548,21 @@ async function scrViecGoiY(name) {
     catch (e) { busy(false); toast(errMsg(e) || 'Chưa báo được'); }
   };
   return b;
+}
+
+async function bsChuyen(name) {
+  var ds;
+  busy(true);
+  try { ds = (await api('vagabond.phan_tich.nguoi_de_giao', { viec: name })).nguoi || []; }
+  catch (e) { busy(false); return toast(errMsg(e) || 'Không mở được danh sách người nhận'); }
+  busy(false);
+  sheet('Chuyển việc cho ai', ds.map(function (u) {
+    return { value: u.email, label: u.ten, phu: (u.goi_y ? 'Cùng bộ phận · ' : '') + u.email, img: u.anh || '', icon: '👤' };
+  }), '', async function (it) {
+    busy(true);
+    try { await api('vagabond.phan_tich.chuyen', { name: name, nguoi: JSON.stringify([it.value]) }); busy(false); toast('Đã chuyển cho ' + it.label); go(function () { return scrViecGoiY(name); }, true); }
+    catch (e) { busy(false); toast(errMsg(e) || 'Chưa chuyển được'); }
+  }, true);
 }
 
 /* O "Viec hom nay" tren trang chu: dong phu noi so viec can giao va so viec

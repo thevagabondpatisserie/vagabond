@@ -117,6 +117,21 @@ function nap() {
   a = nap(); a.db.dong[0].lo[0].so = 5; a.db.dong[0].ket = { dem: 5, may: 5, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '' };
   await a.g.DEM_BANH.mo('SALES', '2026-12-29', 'BA3'); await nghi();
   la('mở đúng món thì con trỏ nằm ở ô của món đó', a.mon('BA3').querySelector('[data-o]')._daFocus, true);
+  /* v1249: mở từ ô của một món thì chỉ hiện đúng món đó, có đường sang món kế và về cả danh sách. */
+  var dsMon = function () { return a.lop().querySelectorAll('[data-mon]').map(function (n) { return n.getAttribute('data-mon'); }); };
+  la('mở từ một món: chỉ có món đó, không có nút ghi 0 hàng loạt', [dsMon(), !!a.lop().querySelector('[data-het]')], [['BA3'], false]);
+  await a.bam(a.lop().querySelector('[data-ke]'));
+  la('Đếm tiếp: món chưa đếm kế tiếp, vòng lại từ đầu, bỏ qua món đã đếm', dsMon(), ['BA2']);
+  await a.bam(a.lop().querySelector('[data-tatca]'));
+  la('Xem cả danh sách: đủ món, món vừa đếm được tô nền', [dsMon(), a.mon('BA2').className], [['BA1', 'BA2', 'BA3', 'BA4'], 'db-mon dang']);
+  /* Safari iPhone: bấm nút khi ô vừa gõ còn con trỏ, trình duyệt không báo rời ô (Codex, PR 1282). */
+  var a0 = a;
+  for (var nut of [['[data-ke]', 'BA2'], ['[data-tatca]', 'BA1'], ['[data-dong]', null]]) {
+    a = nap(); await a.g.DEM_BANH.mo('SALES', '2026-12-29', 'BA1'); await nghi(); a.goi = [];
+    a.go('BA1', 'dem_sx', '4'); await a.bam(a.lop().querySelector(nut[0]));
+    la('ô còn con trỏ, bấm ' + nut[0] + ': số được lưu một lần rồi mới chuyển', [a.ghi(), a.lop() ? dsMon()[0] : null, a.hoi.length], [[[{ ma: 'BA1', so: { dem_sx: '4' } }]], nut[1], 0]);
+  }
+  a = a0;
   a.goi = []; i = a.go('BA3', 'dem_sx', '8'); a.focus = null;
   var oAnh = a.lop().querySelector('#db-anh'); oAnh.files = [{}]; oAnh.dispatchEvent({ type: 'change', target: oAnh }); await nghi();
   la('ảnh nén xuống 2000 điểm, tên tệp theo quy ước, để riêng tư', [a.canh, a.tep], [[2000, 1500], ['PHIEU-DEM-SALES-2026-12-29.jpg', ['is_private', '1']]]);
@@ -124,7 +139,7 @@ function nap() {
     a.mon('BA2').querySelector('[data-o]').value, /Lưu 1 món/.test(a.lop().querySelector('#db-day').textContent), a.goi.filter(function (x) { return x[0] === 'luu_dem'; }).length], ['5', '8', '3', true, 0]);
   la('dòng viết thêm được nói ra', /Bánh <lạ> \(2\)/.test(a.lop().querySelector('#db-bao').textContent), true);
   a.goi = [];
-  i = a.go('BA3', 'dem_sx', '9'); a.dongY = false; await a.bam(a.lop().querySelector('[data-dong]'));
+  i = a.go('BA3', 'dem_sx', '9'); a.focus = null; a.dongY = false; await a.bam(a.lop().querySelector('[data-dong]'));
   la('đóng khi còn số chưa lưu thì hỏi', [a.hoi.length, !!a.lop()], [1, true]);
   var xong = 0;
   await a.roi(i); i = a.go('BA2', 'dem_sx', '4'); await a.roi(i); await a.bam(a.lop().querySelector('[data-dong]'));
@@ -155,6 +170,14 @@ function nap() {
   var ly = a.goi.filter(function (x) { return x[0] === 'luu_ly_do'; }).map(function (x) { return [x[1].diem, x[1].ngay, x[1].ly_do]; });
   la('lý do vẫn ghi đúng điểm, đúng ngày lúc bấm', ly, [['SALES', '2026-12-29', 'hong']]);
   la('câu trả lời của tấm cũ không thay tấm mới', [a.lop().querySelector('#db-tieu').textContent, a.mon('BA1').querySelector('[data-lydo="hong"]').getAttribute('aria-pressed')], [truoc, 'false']);
+
+  /* v1270: bánh mùa đếm lần đầu, số đếm tình cờ bằng số máy mà quản lý chưa nhận: không nói Khớp, quản lý có nút nhận. */
+  for (var ql of [1, 0]) {
+    a = nap(); a.db.dong[0].lo[0].so = 0; a.db.dong[0].ket = { dem: 0, may: 0, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '', cho: 1, duoc_chot: ql, con_ban: null, phu: 'Chưa ghi số làm' };
+    await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+    la('đếm 0 còn chờ nhận, ' + (ql ? 'quản lý' : 'Sales'), [/Khớp/.test(a.kq('BA1')), /Đếm được 0/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('[data-chotmua]'), /Chờ quản lý Sales nhận/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('[data-lydo]')], [false, true, !!ql, !ql, false]);
+    la('đếm vào nhóm Lệch để quản lý tìm thấy', /Lệch 1/.test(a.lop().querySelector('#db-loc').textContent), true);
+  }
 
   la('không có lời hứa nào hỏng âm thầm', no, []);
   console.log('\nTong: ' + (dat + hong) + ' ca, dat ' + dat + ', hong ' + hong);

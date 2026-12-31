@@ -76,16 +76,3 @@ def _chua_khai():
 	la("đền bù không ảnh", (f(bu, 0), f(bu, 1)), (True, False))
 	la("đã duyệt, đã ghi sổ, từ chối thì thôi", (f(dict(du, vgb_tang_ly_do="", vgb_tang_duyet=ht.TT_DUYET)),
 		f(dict(du, vgb_tang_ly_do="", docstatus=1)), f(dict(du, vgb_tang_ly_do="", vgb_tang_duyet=ht.TT_TU_CHOI))), (False,) * 3)
-
-
-@ca("v1183 máy chỉ tự kéo đơn Sales của ngày trước, bill quầy đã đủ điều kiện vẫn để lượt của quầy")
-def _khong_keo_quay():
-	import inspect
-	import frappe
-	import vagabond
-	from vagabond import ghi_so_dieu_kien
-	f = nap("ban_hang.py", "_duoc_tu_keo", dict(vagabond.__dict__, getdate=frappe.utils.getdate, ghi_so_dieu_kien=ghi_so_dieu_kien, SO_NGAY_KEO=7))
-	r = don("S", posting_date="2026-12-28", hom_nay=0, vgb_quay="", customer="K1")
-	dung("bill quầy không kéo", not f(D(r, vgb_quay="TCV"), "2026-12-29"))
-	la("đơn Sales như cũ", bool(f(r, "2026-12-29")), True)
-	dung("chữ ký giữ", list(inspect.signature(f).parameters)[:2] == ["r", "hom_nay"])

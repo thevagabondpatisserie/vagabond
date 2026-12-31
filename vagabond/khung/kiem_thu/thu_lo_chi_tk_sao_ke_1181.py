@@ -49,9 +49,10 @@ def _can_doi():
 		la("%s ghi tài khoản theo từng khoản" % loai, _can(loai=loai), None)
 
 
-def _ghi(doi_tk, xet="", ghi_hong=False):
+def _ghi(doi_tk, xet="", ghi_hong=False, ho_so=None, da_tra=(), ra=None):
 	"""Lô hai hồ sơ: A đi từ thấu chi mà khai MB chính, B khai đúng."""
 	khai, ghi, doi, lui = {A: "CHINH", B: "CHINH"}, [], [], []
+	da_tra, ra = set(da_tra), {} if ra is None else ra
 	lo = fr._dict(name="LC-1", trang_thai=lc.TT_DA_XUAT, dong=[fr._dict(ho_so=A, so_tien=100), fr._dict(ho_so=B, so_tien=200)])
 	gop = {"ho_so": {A: 1, B: 1}, "bt_cua": {A: "BT-TC", B: "BT-CH"}}
 
@@ -59,6 +60,7 @@ def _ghi(doi_tk, xet="", ghi_hong=False):
 		if ghi_hong:
 			raise fr.ValidationError("ERPNext từ chối")
 		ghi.append((ten, khai[ten]))
+		da_tra.add(ten)
 		return {"but_toan": "PE-GIA"}
 
 	def doi_tk_chi(ten, tk, dong=(), vi_sao="", kiem=None):
@@ -69,16 +71,18 @@ def _ghi(doi_tk, xet="", ghi_hong=False):
 				(fr, "get_doc", lambda dt, ten=None, **k: lo if dt == lc.DT else fr._dict(name=ten, loai="NCC")),
 				(fr.db, "get_value", lambda dt, ten, o, **k: {"BT-TC": "THAUCHI", "BT-CH": "CHINH"}[ten] if dt == "Bank Transaction" else None),
 				(fr.db, "rollback", lambda **k: lui.append(1)),
-				(lc, "_chan", lambda *a: None), (lc, "_sepay_lo", lambda *a: ({}, gop)), (lc, "_kq_mb", lambda l: {}),
-				(lc, "_tt_ho_so", lambda *a: lc.HS_DA_DUYET), (lc, "_nguon_cua", lambda d: ({"tk": khai[d.name]}, "")),
+				(lc, "_chan", lambda *a: None), (lc, "_sepay_lo", lambda l, d: ra.update(chia=[x["ho_so"] for x in d]) or ({}, gop)), (lc, "_kq_mb", lambda l: {}),
+				(lc, "_tt_ho_so", lambda ten, *a: lc.HS_DA_TRA if ten in da_tra else lc.HS_DA_DUYET), (lc, "_nguon_cua", lambda d: ({"tk": khai[d.name]}, "")),
 				(lc, "_co_bo_giu", lambda d: False), (lc, "_xet_gop", lambda d, p: xet), (lc, "ngay_chi_ho_so", lambda *a: None),
-				(lc, "_mo", lambda ma: lo), (lc, "_luu", lambda l: None), (lc, "_vet", lambda *a: None), (lc, "_cho_man", lambda l: {}),
-				(lc, "_con_chua_ghi", lambda d: ["x"]), (lc, "_tk_ngan", lambda m: "MB ···" + m),
+				(lc, "_mo", lambda ma: lo), (lc, "_luu", lambda l: None), (lc, "_vet", lambda l, cau: ra.update(vet=cau)), (lc, "_cho_man", lambda l: {}),
+				(lc, "_con_chua_ghi", lambda d: [x for x in d if x not in da_tra]), (lc, "_tk_ngan", lambda m: "MB ···" + m),
 				(hs, "_so_phai_chuyen", lambda d, do=2: {"con": {A: 100, B: 200}[d.name]}), (hs, "_do_chinh_xac", lambda *a: 2),
 				(hs, "_doi_tk_chi", doi_tk_chi), (hs, "_ghi_nhan_da_tra", ghi_nhan), (hs, "_ghi_vet", lambda *a: None),
 				(tg, "_xet", lambda ten: "chưa thấy dòng riêng")):
 			s.enter_context(patch.object(vao, ten, ham))
-		kq = {x["ho_so"]: x for x in lc.ghi_nhan_khop("LC-1", doi_tk)["ket_qua"]}
+		r = lc.ghi_nhan_khop("LC-1", doi_tk, **({} if ho_so is None else {"ho_so": ho_so}))
+		ra.update(co_lo="lo" in r, trang_thai=lo.trang_thai)
+		kq = {x["ho_so"]: x for x in r["ket_qua"]}
 	return kq, ghi, doi, lui
 
 
@@ -100,6 +104,31 @@ def _lui():
 	la("thiếu UNC: không ghi, lùi cả hai", (ghi, [kq[x]["ok"] for x in (A, B)], len(lui)), ([], [0, 0], 2))
 	kq, ghi, _d, lui = _ghi({A: "THAUCHI"}, ghi_hong=True)
 	la("ghi hỏng: lùi", (ghi, len(lui)), ([], 2))
+
+
+@ca("v1244 Ghi nhận từng hồ sơ: chỉ ghi hồ sơ được gửi, dòng gộp vẫn chia trên cả lô, không dựng lại màn; hồ sơ cuối đóng lô; bấm lại không ghi lần hai; mã ngoài lô không ghi")
+def _tung_ho_so():
+	ra = {}
+	kq, ghi, _d, _l = _ghi(None, ho_so=json.dumps([B]), ra=ra)
+	la("chỉ ghi và chỉ báo B", (ghi, list(kq)), ([(B, "CHINH")], [B]))
+	la("dòng gộp chia trên cả lô", ra["chia"], [A, B])
+	la("không trả màn lô, lô chưa đóng", (ra["co_lo"], ra["trang_thai"]), (False, lc.TT_DA_XUAT))
+	dung("vết nêu đúng hồ sơ: %s" % ra["vet"], B in ra["vet"] and "PE-GIA" in ra["vet"])
+	kq, ghi, _d, _l = _ghi({A: "THAUCHI"}, ho_so=json.dumps([A]), da_tra=[B], ra=ra)
+	la("hồ sơ cuối: ghi từ tài khoản đã đồng ý, đóng lô", (ghi, ra["trang_thai"]), ([(A, "THAUCHI")], lc.TT_XONG))
+	kq, ghi, _d, _l = _ghi(None, ho_so=json.dumps([B]), da_tra=[B])
+	la("bấm lại: không ghi, báo đã ghi từ trước", (ghi, kq[B]["ok"], kq[B]["cau"]), ([], 1, "Đã ghi nhận từ trước."))
+	kq, ghi, _d, _l = _ghi(None, ho_so=json.dumps([C, B]))
+	la("mã ngoài lô bị từ chối, mã trong lô vẫn ghi", (ghi, kq[C]["ok"], kq[B]["ok"]), ([(B, "CHINH")], 0, 1))
+	for ten, gui in (("rỗng", "[]"), ("không phải danh sách", json.dumps(B))):
+		ra.clear()
+		try:
+			_ghi(None, ho_so=gui, ra=ra)
+			dung("%s: phải từ chối" % ten, False)
+		except Exception as e:
+			dung("%s: từ chối, không ghi cả lô: %s" % (ten, e), "không hợp lệ" in str(e) and "co_lo" not in ra)
+	_k, ghi, _d, _l = _ghi({A: "THAUCHI"}, ra=ra)
+	la("app cũ không gửi ho_so: ghi cả lô, có trả màn", ([x[0] for x in ghi], ra["co_lo"]), ([A, B], True))
 
 
 @ca("v1181 màn Lô chi: hộp xác nhận nêu rõ tiền đi từ đâu, gửi đúng cái vừa xem; lập lô bị tách thì báo từng lô (hanh_vi/lo_chi_tk_1181.js)")

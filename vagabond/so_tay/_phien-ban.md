@@ -11,26 +11,371 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-
-## v1234
+## v1290
+- Điện thoại chưa bật thông báo thì app bị khoá
+- Bật thông báo trên điện thoại
+- Hạn duyệt đơn 24 giờ và nhắc duyệt
+- Duyệt yêu cầu nhân sự
 - Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
 - Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
 - Đổi điện thoại, xác nhận bằng điện thoại cũ
-Mới: Từ ca 31/12/2026, quên Ra ca thì ca đó không có công. Màn Chấm công hỏi trừ 1 ngày phép hay nghỉ không lương, chọn xong là vào bảng công, không cần duyệt. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+Mới: Điện thoại chưa bật thông báo thì chỉ Vào ca, Ra ca được, các màn khác khoá tới khi bật xong. Màn khoá chỉ từng bước bật. | Điện thoại chưa bật thông báo thì app bị khoá
+Mới: Mở phân hệ Nhân sự là thấy ngay các đơn đang chờ mình duyệt, bấm một đơn là mở đúng đơn đó. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Cấp quản lý duyệt đơn mở ra chỉ có đơn thuộc phần mình, không lẫn đơn của bộ phận khác. Cần duyệt thay thì bấm Xem mọi bộ phận. | Duyệt yêu cầu nhân sự
+Việc mọi bộ phận: Mở app trên điện thoại, làm theo các bước trên màn để bật thông báo. iPhone phải thêm app ra màn hình chính trước. | Điện thoại chưa bật thông báo thì app bị khoá
+Mới: Từ ca 02/01/2027, quên Ra ca thì ca đó không có công. Màn Chấm công hỏi trừ 1 ngày phép hay nghỉ không lương, chọn xong là vào bảng công, không cần duyệt. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
 Mới: Làm thật quá 8 giờ thì tăng ca được duyệt ngay phần quá 8 giờ. Chưa đủ 8 giờ thì trả lại kèm lý do. | Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
 Mới: Đổi điện thoại thì bấm xác nhận trên điện thoại cũ là máy mới dùng được ngay. | Đổi điện thoại, xác nhận bằng điện thoại cũ
 Sửa: Người phụ trách chỉ còn duyệt đơn quá mức hoặc thiếu bằng chứng. Đơn hệ thống tự duyệt nằm ở chip Đã duyệt, thấy sai thì từ chối lại được. | Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
 Việc mọi bộ phận: Về nhớ bấm Ra ca. Quên thì mở Chấm công chọn trừ ngày phép hoặc nghỉ không lương, không gửi bù giờ được nữa. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
 
+## v1284
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Bếp / Kho: Đếm như mọi ngày. Vài ngày đầu gặp nhiều nguyên liệu chính, cân thật rồi nhập đúng gram. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1283
+- Không đổi thao tác: bấm chuông bình luận khách, chuông đánh giá Google trên điện thoại thì mở đúng bình luận, đúng đánh giá thay vì mở màn danh sách. Tuần này nên đăng không gợi ý món vừa có bài nhắc tên riêng của món.
+
+## v1282
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Trang khách xác nhận hiện ngày giao, giờ giao thành hai chip, bánh chỉ còn tên và mã. Đơn không có khung giờ ghi Trong ngày, không còn hiện sai giờ. Zalo trục trặc thì tin gửi qua WhatsApp. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Khách muốn đổi giờ: mở đơn, chọn chip khung giờ, bấm Lưu thay đổi, hệ thống hỏi lại khách theo giờ mới. Đơn nào thiếu khung giờ thì chọn khung trước ngày giao. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1281
+- Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
+- Khách sau quét nhầm mã QR của hoá đơn trước
+Sửa: Hoá đơn hôm nay và bảng Chốt ca của quầy chỉ tính hoá đơn bán hôm nay. Hoá đơn ngày cũ ghi sổ bù nằm ở danh sách của ngày bán. | Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
+Mới: Nhận đủ tiền thì mã QR tự ẩn. Mã đã nhận tiền mà hoá đơn đổi số thì hệ thống nhắc lưu rồi mở hoá đơn mới. | Khách sau quét nhầm mã QR của hoá đơn trước
+Sửa: Khoản chuyển khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó. | Khách sau quét nhầm mã QR của hoá đơn trước
+
+## v1280
+- Đếm bánh mùa cuối ngày, nhận số lệch
+- Bánh mùa còn bán: biết nên đăng món nào
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+
+## v1279
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Sửa: Bánh Giáng sinh bán tiếp sau mùa thì hộp, cup, túi chỉ tính theo đơn khách đã đặt, không nhân nhịp bán dịp lễ tới hết mùa Tết. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
+## v1278
+- Phiếu làm món chỉ ra món mới
+- In hoá đơn, in tạm tính, phiếu làm món và tem món
+- Nhận đơn khách gọi món tại bàn qua QR
+Sửa: Phiếu làm món chỉ in món chưa in. Khách gọi thêm hay tính tiền, món đã ra không in lại; muốn in lại thì bấm nút, tờ giấy ghi IN LẠI. | Phiếu làm món chỉ ra món mới
+Mới: Màn bill quầy có chip Đã in phiếu làm món x1, x2 ngay dưới tên món nước. | Phiếu làm món chỉ ra món mới
+Việc Sales / Quầy: Phiếu ghi GỌI THÊM chỉ có món mới, quầy bar pha đúng tờ đó. Phiếu ghi IN LẠI thì không pha thêm. | Phiếu làm món chỉ ra món mới
+
+## v1277
+- Mở app trên điện thoại
+Mới: Từ nay tới hết Rằm tháng Giêng 20/02/2027, logo app là đầu dê trên hộp Tết. iPhone đã cài app vẫn giữ logo cũ, không cần xoá app cài lại. | Mở app trên điện thoại
+- Số thông báo ở góc biểu tượng app
+Mới: Biểu tượng app trên iPhone hiện số việc và tin đang chờ, cùng số với chuông trong app. Cần đã bật thông báo. | Số thông báo ở góc biểu tượng app
+
+## v1276
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+- Thưởng bếp nộp đủ giấy
+Mới: Bảng thông báo liệt kê món nào hôm nay phải ghi giấy, món nào không cần, tính từ Yêu cầu sản xuất. Mỗi món ghi một lần một tuần. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Mới: Bếp ghi vào phiếu, sổ tay hay giấy trắng đều được, không chờ in. Chụp gửi nhóm Zalo bếp là hệ thống tự đánh dấu. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Đầu ca mở Nhân sự, xem Bảng thông báo, ghi giấy các món ở phần Phải ghi rồi chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
+## v1275
+- Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: Mỗi thứ Sáu, Hôm nay của giám đốc có Điểm sáng trong tuần: tranh vẽ doanh thu bảy ngày, bánh tăng mạnh, lời khách khen, đơn đã giao, việc đội làm được. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: 08:00 thứ Sáu, nhóm Zalo Ban giám đốc nhận tin Điểm sáng trong tuần. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+
+## v1274
+- Đơn bánh mùa trên bảng Kiểm bánh ngày
+Mới: Kiểm bánh có khung Bánh mùa giao ngày này, liệt kê đơn bánh mùa của ngày đang xem. Khung chỉ để xem, không trừ vào Bán được. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Sửa: Bánh hết BTP sẵn và không có đơn thì ô Web nhận hiện 0, không còn số âm lạ. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Việc Bếp / Kho: Mở Kiểm bánh, xem khung Bánh mùa giao ngày này. Món nào phải làm thì bấm Thêm vào bảng để Sales ghi Bếp làm. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+
+## v1273
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+- Phiếu phạt: nhân viên xem và gửi ý kiến
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+
+## v1272
+- Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Sửa: Thẻ đơn hộp Tết không lặp tên hộp nữa. Nhiều hộp cùng chữ thì hiện một lần, nhãn Áp cho ghi mấy cái. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+
+## v1271
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+Sửa: Ngày bếp không có món nào phải ghi hiện gạch ngang, không còn dấu chéo như ngày thiếu giấy. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
+## v1270
+- Nhập tệp sao kê ngân hàng
+- Số dư ngân hàng so với sổ cái
+Mới: Thả sổ phụ ngân hàng vào Nhập sao kê, máy so số dư và từng giao dịch với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch. | Nhập tệp sao kê ngân hàng
+Việc Kế toán: Đầu tháng tải sổ phụ từng tài khoản, thả vào Nhập sao kê, ghi dòng còn thiếu rồi bấm Chốt số dư. | Nhập tệp sao kê ngân hàng
+
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
+
+## v1266
+- Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Việc Kế toán / Thu mua: Với hoá đơn từ 01/01/2027 không lập bút toán chuyển từ 131 sang tài khoản đối tác. Tiền đối tác về vẫn ghi Có 1311 tới 1317 như đang làm. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+
+## v1265
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Quà 0 đ kèm đơn mua, như khăn hộp Tết, ghi giá mua vào giá vốn 632. Đơn Hàng tặng không kèm mua vẫn vào chi phí biếu tặng. | Quà tặng kèm đơn trên hoá đơn và sổ kho
+- Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Mới: Từ 01/01/2027 đơn Hàng tặng ghi sổ thì tự trừ kho điểm bán, giá mua vào 64181. Thiếu hàng vẫn ghi sổ, hàng về máy trừ bù. | Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Việc Kế toán / Thu mua: Từ 01/01/2027 không lập phiếu xuất tay cho đơn Hàng tặng. Đơn còn chờ hàng xem ở Hoá đơn chưa trừ kho. | Đơn Hàng tặng tự trừ kho từ 01/01/2027
+
+## v1264
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ bếp sửa số rồi gửi lại thì hệ thống nhắc cả hai phiếu và không tích sẵn, để khỏi cộng BTP sẵn hai lần. | Số từ giấy bếp: món hiện chữ cam
+
+## v1263
+- Số nên đặt của từng món ở Gom yêu cầu mua
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+- Đếm hộp, cup bánh mùa trước khi đặt thêm
+- Kế hoạch mua hàng cho bánh theo mùa
+Mới: Gom yêu cầu mua hiện số nên đặt cho mọi món, tính từ lượng kho xuất thật và hàng đang về. Đặt nhiều hơn vẫn được, hệ thống hỏi một lý do và ghi tên người đặt vào đơn. | Số nên đặt của từng món ở Gom yêu cầu mua
+Mới: Hộp, cup bánh mùa tính theo số bánh còn phải bán tới hết mùa. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Mới: Có người xin mua hộp, cup bánh mùa thì kho đang giữ nhận sẵn phiếu đếm, chỉ đúng mấy mã đó. | Đếm hộp, cup bánh mùa trước khi đặt thêm
+Sửa: Kế hoạch mua hàng trừ bao bì ở mọi kho, không đòi mua lại hộp đã chuyển sang quầy. | Kế hoạch mua hàng cho bánh theo mùa
+Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản phẩm, chọn bánh ở ô Dùng cho bánh cho từng hộp, túi bánh mùa đang dùng. Chưa chọn thì chưa có số nên đặt. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
+## v1262
+- Bảng thông báo ở phân hệ Nhân sự
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+- Thưởng bếp nộp đủ giấy
+Mới: Phân hệ Nhân sự có Bảng thông báo. Hệ thống tự ghim ca sắp tới, hồ sơ còn thiếu, đơn chờ duyệt, ngày lễ; giám đốc và quản lý ghim thêm tin. | Bảng thông báo ở phân hệ Nhân sự
+Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
+## v1261
+- Phí giao của đơn sỉ dưới 3 triệu
+Mới: Đơn sỉ dưới 3.000.000 đ tính phí giao theo quãng đường, từ 3.000.000 đ miễn phí. Quán thấy phí trước khi gửi, phí vào thẳng mã QR và hoá đơn. | Phí giao của đơn sỉ dưới 3 triệu
+Việc Sales / Quầy: Đơn ghi Chưa có phí giao thì mở đơn, bấm Điền phí giao trước khi xuất hoá đơn. Lên đơn hộ quán ở thẻ Tạo đơn thì làm theo câu nhắc phí giao. | Phí giao của đơn sỉ dưới 3 triệu
+
+## v1260
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Madeleine: gửi link trả thẻ cho đơn
+- Khách trả công nợ hoặc phiếu đề nghị thanh toán bằng thẻ OnePay
+Sửa: Link trả thẻ chỉ nhận thẻ. Khách chọn Thẻ quốc tế hoặc Thẻ ATM nội địa, trang OnePay không còn mã QR riêng nên tiền chuyển khoản luôn về thẳng tài khoản tiệm. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Việc Sales / Quầy: Gửi khách link của đơn trong app, không tạo link trên trang quản lý OnePay. | Madeleine: gửi link trả thẻ cho đơn
+
+## v1259
+- Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Mới: Giá hợp đồng sỉ chờ duyệt có sẵn giá vốn, phần còn lại, giá quán khác và đề xuất Nên duyệt, Cần xem hay Nên trả lại. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+Việc Kế toán: Mở Giá hợp đồng sỉ, đọc khung Hệ thống đề xuất trên từng giá rồi Duyệt hoặc Trả lại. Duyệt xong giá áp luôn, không cần giám đốc xác nhận. | Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
+
+## v1258
+- Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+- Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+- Thông báo khi nhân viên vào ca, ra ca
+Mới: Người chấm Ca phát sinh thấy ngay tháng này đã làm bao nhiêu, còn phải làm bao nhiêu tiếng: trên màn Chấm công, lúc bấm Vào ca, Ra ca, và trên điện thoại sau mỗi lần Ra ca. | Ca phát sinh: tháng này còn phải làm bao nhiêu tiếng
+Mới: Chuẩn tháng của Ca phát sinh tính theo từng người nghỉ một hay hai ngày một tuần, đếm ngày công như bảng lương Adecco, từ tháng 1/2027. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+Việc Kế toán: Bảng chấm công, chip Tháng: xem lại số ngày nghỉ mỗi tuần của người chấm Ca phát sinh trước khi khoá kỳ tháng 1. | Ca phát sinh: khai người nghỉ một hay hai ngày một tuần
+
+## v1257
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+- Số từ giấy bếp: món hiện chữ cam
+- Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
+Mới: Bếp gửi ảnh giấy trong nhóm Zalo như mọi ngày. Hệ thống đọc Sổ lệnh sản xuất và phiếu cân mẻ, để sẵn số ở Kiểm bánh, nút Số từ giấy bếp. Người xem lại rồi bấm Ghi. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: Mỗi ngày ghi Số thành phẩm trên Sổ lệnh sản xuất và ô Ra được trên phiếu cân mẻ, chụp gửi nhóm Zalo của bếp ngay khi làm xong. Không phải gõ số vào app. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Sales / Quầy: Ở Kiểm bánh, bấm Số từ giấy bếp, so số với ảnh giấy rồi bấm Ghi, thay vì gõ từng ô. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+
+## v1255
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Hoá đơn chưa trừ kho và trừ bù
+Sửa: Đơn sỉ giao rồi thì xuất được hoá đơn ngay cả khi kho chưa đủ bánh trên sổ: kho trừ phần đang có, phần thiếu máy tự trừ khi hàng về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Giao đơn sỉ xong bấm Giao hàng và xuất hoá đơn, không phải chờ Kho nhập đủ số. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Kế toán / Thu mua: Hoá đơn sỉ còn chờ hàng nằm ở Hoá đơn chưa trừ kho, điểm Sales; nút Trừ bù cả điểm này gồm cả đơn sỉ. | Hoá đơn chưa trừ kho và trừ bù
+
+## v1254
+- Phân công giao đơn event ở màn Đơn hàng
+Mới: Đơn event, tea break, bánh công ty nằm chung màn Đơn hàng: chip Event, đủ món, còn thu bao nhiêu, bấm Phân công giao hàng như đơn lẻ. | Phân công giao đơn event ở màn Đơn hàng
+Việc Sales / Quầy: Đơn event sắp giao thì mở Đơn hàng, lọc nguồn Event, bấm Phân công giao hàng. | Phân công giao đơn event ở màn Đơn hàng
+
+## v1253
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+- Đơn sỉ web: ngày làm của Bếp
+Sửa: Khách sỉ trả công nợ thì đơn đang chờ chuyển khoản tự đổi sang công nợ, trừ đơn đã có tiền về. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Đơn sỉ nằm chung màn Đơn hàng, thẻ liệt kê đủ món, chốt ngày, phân công, xuất hoá đơn ngay trong đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Quán quen trả cuối kỳ mà đơn còn ghi Chờ chuyển khoản thì mở đơn, bấm Khách này trả công nợ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v1252
+- Giao brief thiết kế cho Designer
+- Nhận brief, nộp bản thiết kế
+- Góp ý và duyệt bản thiết kế
+Mới: Giám đốc xem và duyệt hình ngay trong chat với trợ lý, brief trên app tự đổi trạng thái. | Góp ý và duyệt bản thiết kế
+Sửa: Tin về brief thiết kế chỉ báo qua app, không gửi Zalo riêng nữa. | Nhận brief, nộp bản thiết kế
+Việc Marketing: Designer nộp hình ở Brief thiết kế, không gửi qua Zalo. Mọi người bật thông báo của app trên điện thoại. | Nhận brief, nộp bản thiết kế
+
+## v1251
+- Không đổi thao tác: ảnh và câu xem trước khi dán link Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng vào Zalo.
+
+## v1250
+- Trả lời bình luận Facebook, Instagram, Threads
+- Bài Threads viết riêng, gọn trong một bài
+- Xem số của từng bài đăng, bài nào ra đơn
+- Tuần này nên đăng gì
+- Chân bài (CTA) theo chủ đề
+Mới: Bình luận dưới bài Facebook, Instagram, Threads về Madeleine, có câu soạn sẵn, bấm là gửi. Giám đốc bật thì câu có đủ dữ liệu hệ thống tự trả lời. | Trả lời bình luận Facebook, Instagram, Threads
+Mới: Mỗi bài đã đăng hiện lượt xem, tương tác và số đơn web đến từ đúng bài đó. | Xem số của từng bài đăng, bài nào ra đơn
+Mới: Sáng thứ Hai hệ thống đề xuất tối đa ba bài cho tuần, bấm Viết bài là có bài nháp. | Tuần này nên đăng gì
+Sửa: AI viết Threads riêng, một ý, gọn trong một bài, không còn cắt khúc bài Facebook. | Bài Threads viết riêng, gọn trong một bài
+Việc Sales / Quầy: Mở Madeleine, bấm nút hình bong bóng, đọc câu soạn sẵn rồi gửi. | Trả lời bình luận Facebook, Instagram, Threads
+Việc Marketing: Sáng thứ Hai mở Kế hoạch marketing, mục Ý tưởng, bấm Viết bài ở khối Tuần này nên đăng. | Tuần này nên đăng gì
+
+## v1249
+- Đếm một món bánh trên bảng Kiểm bánh
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Bấm ô Kiểm tay của món nào thì chỉ hiện đúng món đó để gõ số, không sổ ra cả danh sách. Có nút Đếm tiếp sang món chưa đếm kế tiếp. | Đếm một món bánh trên bảng Kiểm bánh
+Sửa: Danh sách đếm đứng yên khi món trên báo lệch; gõ số xong bấm nút lọc ăn ngay lần đầu. Bảng Kiểm bánh và Kiểm BTP không còn mất số đang gõ khi ô trước vừa lưu xong; bấm đổi ngày, đổi quầy hay nút khác ngay sau khi gõ thì số vẫn vào đúng chỗ. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Trang Kiểm bánh và trang Bán thành phẩm bánh ổ theo giao diện mới của app: số Còn to kèm phép tính, nút Đếm bánh ở đầu, lọc nhóm và trạng thái bấm mới sổ. Cách tính giữ nguyên. | Đếm một món bánh trên bảng Kiểm bánh
+Việc Sales / Quầy: Đếm lẻ một món thì bấm ô Kiểm tay của món đó. Đếm cả tủ thì bấm Đếm bánh như cũ. | Đếm một món bánh trên bảng Kiểm bánh
+
+## v1248
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ trên máy tính dàn hết bề ngang như trang đặt bánh: phần giới thiệu và thẻ đăng ký nằm cạnh nhau, món xếp thẻ ảnh bốn cột, tài khoản chia hai cột. Điện thoại vẫn một cột. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
+## v1247
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+- Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khung chat không gửi được thì link theo dõi giao hàng tự gửi qua Zalo tới số người đặt. | Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
+Mới: Khách đặt web không dùng Zalo thì tin link theo dõi giao hàng tự gửi qua WhatsApp. Chạy sau khi Meta duyệt mẫu tin. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+
+## v1246
+- Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+- Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Mới: Mở phiếu hoàn tiền Chờ chi là thấy ngay Nên chi hay Cần xem, kèm đoạn chat khách xin hoàn. Hệ thống tự tìm chat, không chặn ai, Kế toán vẫn là người quyết. | Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Sửa: Khách quẹt thẻ hoặc trả tiền mặt dư thì nút Chuyển lại tiền dư đã thấy phần dư, không còn báo đã nhận 0 đ. | Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+Việc Kế toán: Mở phiếu Chờ chi, đọc khung soát đầu phiếu. Báo chọn nhầm nút thì từ chối để Sales lập lại, đừng chi. | Hệ thống soát sẵn phiếu hoàn tiền trước khi chi
+Việc Sales / Quầy: Khách trả dư mà vẫn nhận đủ bánh thì bấm Chuyển lại tiền dư, không bấm Hoàn tiền. | Khách quẹt thẻ hoặc trả tiền mặt dư, hệ thống tự nối chat
+
+## v1245
+- Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+Mới: Bấm Ghi nhận các dòng đã khớp thì hệ thống ghi từng hồ sơ và hiện đang tới hồ sơ thứ mấy. Lỡ mất mạng giữa chừng thì bấm lại để làm tiếp, không ghi lần hai. | Lô chi MB: đang ghi nhận thì mất mạng, lỡ đóng màn
+
+## v1244
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Tin hỏi khách trước khi giao gửi trong ngày giao, trước khung giờ của từng đơn 1 tiếng rưỡi, sớm nhất 6h45. Không hỏi từ hôm trước nữa. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1243
+- Góc tĩnh: đổi tiếng gõ mõ
+Mới: Màn Gõ mõ có nút Đổi tiếng: Mõ gỗ, Techno theo tay, Techno nhịp nền, Lofi, Handpan, Piano Satie. Điện thoại nhớ tiếng đã chọn. | Góc tĩnh: đổi tiếng gõ mõ
+
+## v1242
+- Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Mới: Chương trình khuyến mãi có mục Hộ chiếu bánh: 100.000 đ hoá đơn là một hành tinh, đủ 10 thì khách tự chọn 1 món quà. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Marketing: Muốn chạy thì chọn Mô phỏng trước để xem bao nhiêu khách sẽ đủ hành tinh, giám đốc duyệt rồi mới bật Tự chạy. Mặc định đang Tắt. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Marketing: Khai từ 2 tới 6 món quà ở mục Ưu đãi để khách tự chọn 1, nhớ gắn ảnh cho từng món. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Marketing: Muốn thay bìa, nền trời, ngôi sao hay hành tinh thì đổi ở trình biên tập web, mục Ảnh trên trang. Để trống thì dùng hình có sẵn. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+
+## v1241
+- Đếm bánh mùa cuối ngày, nhận số lệch
+- Bánh mùa còn bán: biết nên đăng món nào
+- Phòng Sales trên Hôm nay của giám đốc
+- Việc hôm nay: xem nhận định và giao việc
+Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Kế hoạch marketing có khối Bánh mùa còn bán: món nào nên đăng, món nào khoan đăng, bấm là có bài nháp. | Bánh mùa còn bán: biết nên đăng món nào
+Mới: Hôm nay của giám đốc có khối Phòng Sales: bốn ô số, thanh bánh mùa đã bán và còn, bảng cột việc Sales, báo cáo lúc 21 giờ. | Phòng Sales trên Hôm nay của giám đốc
+Mới: Việc giao nhầm người thì quản lý chuyển được sang người khác. | Việc hôm nay: xem nhận định và giao việc
+Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Marketing: Trước khi soạn bài bánh mùa, xem nhãn ở khối Bánh mùa còn bán trong Kế hoạch marketing. | Bánh mùa còn bán: biết nên đăng món nào
+
+## v1240
+- Chấm công: vào ca, ra ca
+Sửa: Nút Vào ca, Ra ca vẽ thành cánh cửa. Cửa mở là chưa vào ca, chấm xong cửa đóng; Ra ca xong cửa mở lại. Có 10 mẫu, mỗi ngày tự đổi một mẫu. | Chấm công: vào ca, ra ca
+
+## v1239
+- Đơn hôm trước máy tự ghi sổ
+- Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Bill tại quầy của hôm trước nay đã đủ điều kiện được máy tự chuyển sang ngày mới, ghi sổ và xuất hoá đơn, như đơn của Sales. | Đơn hôm trước máy tự ghi sổ
+Mới: Tin đơn chưa ghi sổ lúc 23:55 chỉ nêu lỗi trong 24 giờ qua. Đơn 0 đồng có lý do riêng. Thứ Hai kèm số đơn nháp đã quá 14 ngày. | Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Bill chuyển khoản cũ đã gắn đúng khoản tiền không còn bị báo chưa thấy tiền sau 45 ngày. | Vì sao đơn còn treo, chưa ghi sổ được
+Việc Kế toán: Không phải kéo tay bill quầy "Đã đủ điều kiện" nữa. Bill bán năm 2026 còn nháp khi sang 2027 vẫn để Kế toán xem thuế suất rồi xử. | Đơn hôm trước máy tự ghi sổ
+
+## v1238
+- Không đổi thao tác: dấu huyền, dấu sắc của phông chữ trên trang khách vẽ dốc hơn cho dễ đọc.
+
+## v1237
+- Nhắc sinh nhật sắp tới qua Zalo
+Mới: Nhắc sinh nhật trước 14, 7, 3 ngày và đúng ngày, tự dừng khi khách đã đặt bánh. Đang tắt, có nút Mô phỏng để xem trước. | Nhắc sinh nhật sắp tới qua Zalo
+Mới: Trang Thành viên có trợ lý nhắc tiệc: khách thấy những ngày đã đặt bánh, bấm Nhắc hoặc tự thêm ngày. | Nhắc sinh nhật sắp tới qua Zalo
+Việc Marketing: Bấm Mô phỏng ở thẻ Nhắc sinh nhật sắp tới, vài ngày sau xem danh sách sẽ nhắc. | Nhắc sinh nhật sắp tới qua Zalo
+Việc Marketing: Muốn thay hình bellboy trên trang Thành viên thì đổi ở trình biên tập web, mục Ảnh trên trang. | Nhắc sinh nhật sắp tới qua Zalo
+
+## v1236
+- Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+- Khách dùng quà trong ví tại quầy và trên đơn đặt
+Mới: Chương trình khuyến mãi có mục Quà trên mã QR: hoá đơn quầy, trang đơn và biên nhận web tự có mã nhận quà khi đơn đủ tiền, hệ thống tự giữ ngân sách và không phát trùng. | Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+Mới: Khách bấm Dùng cho đơn kế tiếp trong Ví quà thì món quà tự có trên hoá đơn quầy hoặc đơn đặt, thu ngân không gõ mã. | Khách dùng quà trong ví tại quầy và trên đơn đặt
+Việc Marketing: Muốn chạy thì chọn Mô phỏng trước để xem sẽ tốn bao nhiêu, giám đốc duyệt rồi mới bật Tự chạy. Mặc định đang Tắt. | Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
+
+## v1235
+- Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu món nước quầy District 1 đã dùng về kho quầy, rồi trừ kho cho hoá đơn đang chờ. Hàng Kho tổng đi nguyên hộp, nguyên chai. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Sửa: Bếp lấy hàng rồi Kho tổng, Lab mới kiểm kê thì phiếu máy chuyển cho bếp ghi trước lần đếm, kho xuất không bị trừ lần hai. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Giao hàng cho quầy trong ngày thì lập phiếu điều chuyển ngay trong ngày. Phiếu có dấu "Máy tự ghi mỗi đêm" là hàng quầy đã nhận và dùng, không giao thêm, không lập phiếu lần nữa. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Việc Bếp: Lab làm xong túi sốt, trái cây thì hoàn tất lệnh trong ngày để máy có hàng chuyển cho quầy. | Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+
+## v1234
+- Đề xuất lịch: hệ thống soạn nháp cả tuần
+- Đăng ký ca
+- Số người mỗi ca của từng bộ phận
+- Xếp lịch làm việc theo tuần
+Mới: Xếp lịch có nút Đề xuất lịch: hệ thống soạn nháp cả tuần, chia đều ca sáng tối, tránh ngày nhân viên báo bận, kể ca còn thiếu và vì sao. | Đề xuất lịch: hệ thống soạn nháp cả tuần
+Mới: Nhân viên báo ngày không làm được ở Đăng ký ca, trễ nhất hết Thứ Sáu tuần trước. | Đăng ký ca
+Sửa: Bỏ phần lịch tuần trước tự lặp và tự gửi. Lịch chỉ tới nhân viên khi người phụ trách bấm Gửi lịch cả tuần. | Đề xuất lịch: hệ thống soạn nháp cả tuần
+Việc Sales / Quầy: Trước tối Thứ Sáu, mở Đăng ký ca báo ngày bận tuần sau, rảnh cả tuần cũng bấm báo một lần. | Đăng ký ca
+
+## v1233
+- Không đổi thao tác: tin báo khách đã chuyển khoản cho quầy và Sales không còn phải chờ hai việc nền nặng chạy đầu mỗi giờ.
+
+## v1232
+- Tin việc Marketing báo qua app, không vào nhóm Zalo
+Sửa: Tin bài đăng, bánh chờ ảnh, ưu đãi Zalo báo thẳng điện thoại từng người Marketing, không đổ vào nhóm Zalo Sales & Marketing nữa. | Tin việc Marketing báo qua app, không vào nhóm Zalo
+Việc Marketing: Bật thông báo của app trên điện thoại. Lỡ tin thì bấm chuông ở trang chủ để xem lại. | Tin việc Marketing báo qua app, không vào nhóm Zalo
+
 ## v1231
-- Điện thoại chưa bật thông báo thì app bị khoá
-- Bật thông báo trên điện thoại
-- Hạn duyệt đơn 24 giờ và nhắc duyệt
-- Duyệt yêu cầu nhân sự
-Mới: Điện thoại chưa bật thông báo thì chỉ Vào ca, Ra ca được, các màn khác khoá tới khi bật xong. Màn khoá chỉ từng bước bật. | Điện thoại chưa bật thông báo thì app bị khoá
-Mới: Mở phân hệ Nhân sự là thấy ngay các đơn đang chờ mình duyệt, bấm một đơn là mở đúng đơn đó. | Hạn duyệt đơn 24 giờ và nhắc duyệt
-Sửa: Cấp quản lý duyệt đơn mở ra chỉ có đơn thuộc phần mình, không lẫn đơn của bộ phận khác. Cần duyệt thay thì bấm Xem mọi bộ phận. | Duyệt yêu cầu nhân sự
-Việc mọi bộ phận: Mở app trên điện thoại, làm theo các bước trên màn để bật thông báo. iPhone phải thêm app ra màn hình chính trước. | Điện thoại chưa bật thông báo thì app bị khoá
+- Xem lại tin Zalo trong Chuông thông báo
+Sửa: Bộ phận Quản lý cửa hàng (thay cho Vận hành) thấy đủ tin Bán hàng, cửa hàng và Kho trong Chuông thông báo và Zalo riêng. | Xem lại tin Zalo trong Chuông thông báo
+
+## v1230
+- Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Mới: Một nút Duyệt ở Sao kê chưa có chứng từ làm thêm được lô chi MB, hồ sơ APP, thẻ Visa, và lập phiếu thu nháp khi khách ghi số hoá đơn. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Sửa: Tin 08:00 không còn bắt làm khoản chưa tới lúc: quảng cáo Meta trong tháng và tiền khách đặt trước trong 14 ngày. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Việc Kế toán / Thu mua: Mở Sao kê chưa có chứng từ, bấm nút Duyệt khoản máy soạn sẵn, xem lại danh sách rồi duyệt một lần. Khoản chưa làm được có ghi lý do trên từng dòng. | Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+
+## v1229
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Sức khoẻ hệ thống chỉ đưa lên việc cần người làm. Lỗi của bản cũ chưa lặp lại và lỗi kỹ thuật gom một dòng riêng, bấm mới mở. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Bánh tươi tồn quá 7 ngày nêu rõ tên bánh, số cái ở từng kho. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Tin Đơn web mới không còn rơi mất dòng địa chỉ khi khách ghi "12 Đ. ...". | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+
+## v1228
+- In cờ cắm bánh, xếp sẵn trang A4
+Sửa: Lá cờ in ra là một dải cong liền, một màu, hai đầu khoét đuôi én, không vẽ bóng hay nếp gấp sẵn. Hình trên màn giống hệt tờ in. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Cờ tự ra 19 cm cho bánh 16, 18, 20 cm và 12 cm cho bánh 12 cm. Muốn khác thì chọn từ 10 tới 22 cm. | In cờ cắm bánh, xếp sẵn trang A4
+Việc Sales / Quầy: Cắt theo mép cờ rồi bẻ hai đầu ra sau. Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. | In cờ cắm bánh, xếp sẵn trang A4
+
+## v1227
+- Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Mới: Khách hỏi hôm nay còn bánh gì, khung Gợi ý trong Madeleine hiện ngay nút Gửi bánh có sẵn, đã chọn sẵn theo Kiểm bánh. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Mới: Màn Đơn hàng có nút Bánh có sẵn hôm nay: còn mấy cái, giữ chỗ, mai nhận mấy cái. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+Việc Sales / Quầy: Khách nhắn hỏi bánh có sẵn thì bấm Gửi bánh có sẵn trong khung Gợi ý, bỏ bớt bánh không hợp rồi Gửi. Khách gọi điện thì bấm Bánh có sẵn hôm nay ở màn Đơn hàng. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+
+## v1222
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+- Tin Zalo của giám đốc: tin soạn sẵn
+Mới: Nhân viên nhắn Zalo giám đốc hỏi cách dùng app thì máy tự trả lời. Tiền, lương, nhân sự, xin duyệt vẫn chờ giám đốc. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Mới: Tin báo app có bản mới, tin bàn tính năng mới tự gửi từ Zalo của giám đốc tới các chat nhân viên đã chọn. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Sửa: Câu máy soạn trả lời trên Zalo giám đốc xưng đúng vai, không soạn trả lời tin do bot gửi trong nhóm. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
 
 ## v1221
 - Không đổi thao tác: hoá đơn mua ghi đơn vị kiểu chữ khác bộ gõ (dấu tách rời) vẫn nhận ra đơn vị đã khai ở mặt hàng, không báo thiếu quy đổi nhầm.
@@ -189,9 +534,9 @@ Mới: Mẫu tin Zalo gắn được hình đầu tin thay logo, dùng cho tin �
 Việc Sales / Quầy: Soạn mẫu có nút mở trang riêng của khách thì dán link ảnh demo, tin khuyến mãi thì dán link chương trình vào Ghi chú cho Zalo, thiếu link hệ thống chưa cho gửi. | Xem, gửi thử và tạo mẫu tin Zalo
 
 ## v1195
-- Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
-Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
-Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
 
 ## v1194
 - Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
@@ -1247,11 +1592,11 @@ Việc Bếp / Kho: Tạo thành phẩm mới thì chọn kho thành phẩm củ
 
 ## v1008
 - Nhân viên tự nhận ca, nhường ca
-- Lịch tự chạy mỗi tuần
+- Đề xuất lịch: hệ thống soạn nháp cả tuần
 - Lịch làm việc và gửi yêu cầu
 - Bật thông báo trên điện thoại
 Mới: Nhân viên đủ 48 giờ trong tuần vẫn tự nhận thêm ca, miễn hôm đó chưa có ca. | Nhân viên tự nhận ca, nhường ca
-Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, người phụ trách không phải dời tay. | Lịch tự chạy mỗi tuần
+Mới: Lịch tự chạy tự chuyển người từ ca dư sang ca trống, người phụ trách không phải dời tay. | Đề xuất lịch: hệ thống soạn nháp cả tuần
 Mới: Có lịch tuần mới thì Việc cần làm của từng người hiện dòng Đã có lịch tuần, mở xem là hết. | Lịch làm việc và gửi yêu cầu
 Mới: Mở app trên điện thoại còn thiếu quyền thông báo, vị trí thì hiện hộp hỏi, bấm Cho phép là xong. | Bật thông báo trên điện thoại
 Mới: Mọi nhân viên có hồ sơ nhân sự đều bật thông báo được, không cần quyền bán hàng. | Bật thông báo trên điện thoại
@@ -1466,9 +1811,9 @@ Việc Kế toán / Thu mua: Bật Cho nhân viên gửi tăng ca ở Cài đặ
 Việc Sales / Quầy: Ở lại làm thêm thì chỉ chấm Ra ca lúc về thật, rồi bấm Gửi tăng ca ngay trên màn Chấm công. | Tăng ca: gửi, duyệt và vào tệp tính lương
 
 ## v970
-- Lịch tự chạy mỗi tuần
-Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Lịch tự chạy mỗi tuần
-Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Lịch tự chạy mỗi tuần và chọn ngày giờ gửi. | Lịch tự chạy mỗi tuần
+- Đề xuất lịch: hệ thống soạn nháp cả tuần
+Mới: Bật Lịch tự chạy thì mỗi tuần lịch người toàn thời gian tự lặp, người chưa có ca được nhắc, tới giờ lịch tự gửi. Thiếu người mới báo người phụ trách. | Đề xuất lịch: hệ thống soạn nháp cả tuần
+Việc Sales / Quầy: Khi bộ phận đã quen tự nhận ca, nhờ Kế toán bật Đề xuất lịch: hệ thống soạn nháp cả tuần và chọn ngày giờ gửi. | Đề xuất lịch: hệ thống soạn nháp cả tuần
 
 ## v969
 - Email gửi đi có banner theo từng loại

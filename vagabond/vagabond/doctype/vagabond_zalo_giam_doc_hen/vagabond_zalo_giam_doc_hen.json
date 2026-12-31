@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 03:00:00.000000",
+ "description": "Tin hẹn gửi từ Zalo của giám đốc, nội dung đã mã hoá. Hệ thống ghi. Không vai nào mở được trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "chu",
+  "trang_thai",
+  "hen",
+  "gui_luc",
+  "da_bao",
+  "kin"
+ ],
+ "fields": [
+  {
+   "fieldname": "chu",
+   "fieldtype": "Link",
+   "label": "Chủ số Zalo",
+   "options": "User",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "hen",
+   "fieldtype": "Datetime",
+   "label": "Gửi lúc",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Bắt đầu gửi lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_bao",
+   "fieldtype": "Check",
+   "label": "Đã báo điện thoại",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kin",
+   "fieldtype": "Long Text",
+   "label": "Nội dung đã mã hoá",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Zalo Giam Doc Hen",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "autoname": "prompt",
+ "in_create": 1
+}

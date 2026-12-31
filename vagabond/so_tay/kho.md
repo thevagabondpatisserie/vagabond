@@ -713,6 +713,27 @@ Mỗi phiếu kiểm kê là một kho, một nhóm hàng. Phiếu tự lưu nê
 - Kho tổng 307 chỉ bộ phận Kho tổng 307 chốt số.
 - Chốt rồi vẫn bấm [[Mở lại để sửa]] được. Lập nhầm thì bấm [[Huỷ phiếu kiểm kê này]].
 
+## Đếm hộp, cup bánh mùa trước khi đặt thêm
+Từ khoá: đếm hộp, đếm cup, hộp Panettone, hộp Tết, phiếu đếm bao bì, đang đựng bánh, in dư hộp, đặt thêm hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, Sales, Bếp đang giữ hộp | Kiểm kê (/kiem-ke) | [[Chốt phiếu]] |
+
+Có người xin mua hộp, cup bánh mùa thì hệ thống tự mở phiếu đếm cho từng kho đang giữ, chỉ đúng mấy mã được xin.
+
+**Các bước**
+1. Mở phiếu từ việc được giao, hoặc ở màn Kiểm kê.
+2. Ô Số lượng thực đếm: ghi hộp, cup còn trống.
+3. Ô Đang đựng bánh chưa bán: ghi hộp, cup đang có bánh. Hai ô không cộng vào nhau.
+4. Đếm đủ mọi mã rồi bấm [[Chốt phiếu]]. Thu mua thấy số mới ngay.
+
+**Lưu ý**
+- Không còn cái nào thì gõ 0, đừng để trống.
+- Đang đếm vẫn nhập, xuất, chuyển kho được như thường.
+- Kho vừa đếm trong ba ngày thì hệ thống không mở phiếu nữa.
+- Kế toán ghi sổ phiếu này như phiếu kiểm kê thường, số tồn trên sổ chỉ đổi lúc đó.
+
 ## Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiểm kê sáng, kiểm kê bếp, 10 món, lịch xoay vòng, tin kiểm kê 7:30, bếp Pastry, bếp Baker, bếp Lab, Kho tổng 307
 
@@ -720,7 +741,7 @@ Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiể
 |---|---|---|
 | Bếp Pastry, Baker, Lab, bộ phận Kho | Kiểm kê (/kiem-ke) | Thẻ Đếm hôm nay của kho mình |
 
-Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn món: món đắt đếm mỗi tuần, món rẻ mỗi tháng, món chưa đếm bao giờ lên trước.
+Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn: món đắt mỗi tuần, món rẻ mỗi tháng. Ở bếp, món tồn máy cao vô lý lên trước.
 
 **Các bước**
 1. Mở Chấm công, bấm việc Đếm 10 món. Hoặc ở Kiểm kê, bấm thẻ kho mình ở mục Đếm hôm nay.
@@ -886,6 +907,25 @@ Màn này cho biết hàng của bếp đang ở chặng nào: Nguyên liệu, B
 - Phiếu chuyển lập ra là NHÁP, chuyển hết số nằm sai. Quản lý xem lại trên máy tính rồi mới ghi sổ.
 - Máy chỉ nhắc, không chặn hàng nằm sai kho.
 
+## Đơn Hàng tặng tự trừ kho từ 01/01/2027
+Từ khoá: hàng tặng trừ kho, xuất kho hàng tặng, giá vốn hàng tặng, 64181, phiếu xuất hàng tặng, chờ giá vốn, trừ bù hàng tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Quản lý cửa hàng | Hoá đơn chưa trừ kho (/hoa-don-chua-tru-kho) | [[Trừ bù]] |
+
+Giám đốc duyệt và đơn ghi sổ xong thì máy trừ kho của điểm bán, giá mua vào 64181. Không ai phải lập phiếu xuất.
+
+- Bộ sản phẩm trừ theo từng món trong bộ. Món nước pha tại quầy trừ nguyên liệu theo công thức như lúc bán.
+- Kho chưa có hàng, hoặc điểm bán chưa khai kho: đơn vẫn ghi sổ. Máy trừ phần đang có, hàng về thì trừ nốt. Phiếu trừ bù ghi Nợ 64181, Có tài khoản kho điểm bán.
+- Đơn còn chờ nằm ở Hoá đơn chưa trừ kho, chung với đơn bán, có ghi lý do.
+- Huỷ đơn thì hàng về lại kho.
+- Đơn ghi trước 01/01/2027 giữ nguyên, máy không trừ bù.
+
+**Đổi ngày hoặc tắt**
+
+Mở [[Cài đặt]], tab Bán hàng, mục tự động hoá: ô Hàng tặng xuất kho thật và ô Hàng tặng xuất kho từ ngày. Tắt thì đơn tặng chỉ ghi thuế và chờ giá vốn. Đơn đã ghi sổ không đổi.
+
 ## Hoá đơn chưa trừ kho và trừ bù
 Từ khoá: hoá đơn chưa trừ kho, chưa trừ kho, trừ bù, trừ kho bù, trừ kho sau, bán khi kho chưa có hàng, đã trừ một phần, phiếu bù, giá vốn hoá đơn bán
 
@@ -893,7 +933,7 @@ Từ khoá: hoá đơn chưa trừ kho, chưa trừ kho, trừ bù, trừ kho b�
 |---|---|---|
 | Kế toán, Quản lý cửa hàng, Giám đốc (Sales chỉ xem) | Hoá đơn chưa trừ kho (/hoa-don-chua-tru-kho) | [[Trừ bù]] |
 
-Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. Máy trừ ngay món đang có; món còn thiếu tự trừ bù khi hàng về kho điểm bán, và quét lại mỗi giờ.
+Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. Máy trừ ngay món đang có; món còn thiếu tự trừ bù khi hàng về kho điểm bán, và quét lại mỗi giờ. Đơn sỉ trừ ở kho đã chọn.
 
 **Các bước trừ bù tay**
 1. Mở Hoá đơn chưa trừ kho, lọc theo điểm bán, khoảng ngày, chip trạng thái.

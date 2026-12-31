@@ -79,10 +79,10 @@ def _tao_lo(ds):
 	return lo
 
 
-def _ghi(lo, doi_tk=None):
+def _ghi(lo, doi_tk=None, ho_so=None):
 	with patch.object(hs, "_tu_gui_thu_bao", return_value={"gui": 0, "vi_sao": "Chặn thư trong ca kiểm"}), \
 			patch.object(lc, "_vet", lambda *a, **k: None):
-		return lc.ghi_nhan_khop(lo["ma"], doi_tk)
+		return lc.ghi_nhan_khop(lo["ma"], doi_tk, ho_so)
 
 
 def _so_cai(h, g, hd, tien, ten):

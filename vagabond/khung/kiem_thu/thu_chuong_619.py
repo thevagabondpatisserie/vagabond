@@ -261,6 +261,8 @@ def _bang():
 	site = ["Bếp Baker - TV", "Bếp Pastry - TV", "Kế toán - TV", "Kho - TV", "Marketing - TV", "Pha chế - TV", "Sales - TV",
 		"Sonneto Lab - TV", "Thu mua - TV", "Thu ngân - TV", "Vận hành - TV"]
 	la("phòng ban site 28/10/2026 đều có tin", [p for p in site if not ch.bo_phan_cua(p)], [])
+	la("Quản lý cửa hàng thấy đúng tin bộ phận Vận hành cũ (30/12/2026)", (ch.bo_phan_cua("Quản lý cửa hàng - TV"), ch.bo_phan_cua("Quản lý cửa hàng")),
+		(("Bán hàng, cửa hàng", "Kho"),) * 2)
 	la("bộ phận có thật", sorted({b for v in ch.BO_PHAN_TIN.values() if v != ch.TAT_CA for b in v} - set(kz.BO_PHAN)), [])
 	dung("không ai ngoài giám đốc thấy tin Hệ thống", all("Hệ thống" not in v for v in ch.BO_PHAN_TIN.values() if v != ch.TAT_CA))
 	la("tin không có dòng Mở", ch.tach_tin("A\nB"), ("A", "B", ""))

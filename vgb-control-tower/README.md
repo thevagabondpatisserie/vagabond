@@ -39,6 +39,9 @@ python3 vgb-control-tower/scripts/vgb_control.py release-lock \
 `claim` là kiểm tra cục bộ bổ sung. Trước khi chạy, phải cập nhật GitHub Issue
 vì lock trong Issue mới được agent ở checkout khác nhìn thấy.
 
+`preflight` và `claim` in luôn các mẫu lỗi đã gặp áp cho phần đang sửa hoặc phạm
+vi vừa nhận, lấy từ [sổ mẫu lỗi chạy được](../docs/van-hanh-agent/so-mau-loi.md).
+
 ## Cổng an toàn
 
 - Không có Issue hoặc claim: không code.

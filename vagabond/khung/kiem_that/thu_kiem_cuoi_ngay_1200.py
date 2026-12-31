@@ -14,7 +14,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, cint, getdate, nowdate
 
-from vagabond import diem_ban, kiem_banh, kiem_cuoi_ngay as K, kiem_kho, nhan_banh as nb
+from vagabond import diem_ban, kiem_banh, kiem_cuoi_ngay as K, kiem_kho, mua_vu, nhan_banh as nb
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cau_loi, chu_thu, dung, la
 from vagabond.khung.kiem_that.thu_bao_bi_sx_1015 import _luu, _mon
 from vagabond.khung.kiem_that.thu_cong_thuc_hop_1073 import _nhom
@@ -112,7 +112,8 @@ def _sales():
 	_van_don(x2, ma, "Đã giao")
 	so_cai, ngay = _so_cai(), str(b.ngay)
 	# Bảng thử nằm ở ngày xa nên coi ngày đó là hôm nay của ca.
-	with patch.object(K, "getdate", lambda *a: getdate(*a) if a and a[0] is not None else getdate(ngay)):
+	# v1229: tấm Đếm bánh có thêm bánh mùa, ca này không được đọc mùa thật của site.
+	with patch.object(K, "getdate", lambda *a: getdate(*a) if a and a[0] is not None else getdate(ngay)), patch.object(mua_vu, "mua_dang_chay", lambda *a: []):
 		p = [x for x in K.phieu_dem("SALES", ngay)["dong"] if x["ma"] == ma][0]
 		la("chưa đếm: hai ngày làm, không số máy", (p["ket"], [x["o"] for x in p["lo"]]), (None, ["dem_d1", "dem_sx"]))
 		dung("thiếu một ngày làm thì chưa ghi", "nhiều ngày làm" in _chan(K.luu_dem, "SALES", ngay, json.dumps([{"ma": ma, "so": {"dem_sx": 5}}])))

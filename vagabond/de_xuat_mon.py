@@ -504,15 +504,17 @@ def _bo_phan_nguoi(user):
 	return chuong.bo_phan_cua(nguoi_dung._bo_phan_cua(user))
 
 
-def _bao_bo_phan(ma_tin, loai, tieu_de, dong, khoa, nguon):
+def _bao_bo_phan(ma_tin, loai, tieu_de, dong, khoa, nguon, nguoi=None):
 	"""Một tin cho nhóm Bán hàng, Marketing hoặc Bếp. Mỗi nhánh ghi mã tin bằng chữ:
-	ca thu_tin_zalo_604 dò mã nguồn để chốt mỗi tin có nơi phát thật."""
-	from vagabond import kenh_zalo, viec_tu_dong as vtd
+	ca thu_tin_zalo_604 dò mã nguồn để chốt mỗi tin có nơi phát thật.
+	nguoi (v1232): người đề xuất, tin Marketing trả lại báo đúng người đó; trống thì mọi người Marketing."""
+	from vagabond import kenh_zalo, nguoi_giu, viec_tu_dong as vtd
 	link = vtd._url("/de-xuat-mon-moi")
 	if ma_tin == "bep_mon_moi":
 		return kenh_zalo.bao_hoac_ghi_loi(loai, "ban_hang", tieu_de, dong, link=link, khoa=khoa, nguon=nguon, ma_tin="bep_mon_moi")
 	if ma_tin == "mkt_mon_moi":
-		return kenh_zalo.bao_hoac_ghi_loi(loai, "ban_hang", tieu_de, dong, link=link, khoa=khoa, nguon=nguon, ma_tin="mkt_mon_moi")
+		return kenh_zalo.bao_hoac_ghi_loi(loai, "ban_hang", tieu_de, dong, link=link, khoa=khoa, nguon=nguon, ma_tin="mkt_mon_moi",
+			nguoi_giu=[nguoi] if nguoi else nguoi_giu.nhom_marketing())
 	return kenh_zalo.bao_hoac_ghi_loi(loai, "ban_hang", tieu_de, dong, link=link, khoa=khoa, nguon=nguon, ma_tin="bh_mon_moi")
 
 
@@ -558,7 +560,8 @@ def tra_lai(name, ly_do=None):
 	doc.nguoi_duyet = frappe.session.user
 	_luu(doc)
 	_bao_bo_phan(tin_cho_bo_phan(_bo_phan_nguoi(doc.nguoi_de_xuat)), "viec", "Kế toán trả lại đề xuất món %s" % doc.ten_mon,
-		[ly_do, "Người đề xuất: %s" % _ten(doc.nguoi_de_xuat)], "dxm_tra:%s:%s" % (doc.name, doc.modified), doc.name)
+		[ly_do, "Người đề xuất: %s" % _ten(doc.nguoi_de_xuat)], "dxm_tra:%s:%s" % (doc.name, doc.modified), doc.name,
+		nguoi=doc.nguoi_de_xuat)
 	return _cho_man(doc)
 
 

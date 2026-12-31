@@ -535,7 +535,7 @@ def ds_bill_ck(ngay=None, diem=""):
 		# Bill đã ghi sổ là đủ tiền, khỏi hỏi sao kê theo số tham chiếu từng dòng
 		# (v646: điểm Sales có vài chục đơn mỗi ngày).
 		if cint(r.docstatus) == 0 and ma_tc and not bh.RE_MA_BILL.fullmatch(ma_tc):
-			nhan = max(nhan, flt((bh._sepay_theo_tham_chieu(ma_tc) or {}).get("nhan")))
+			nhan = max(nhan, flt((bh._sepay_theo_tham_chieu(ma_tc, so_ngay=bh._so_ngay_do_tien({"posting_date": ngay}, nowdate())) or {}).get("nhan")))
 		tt = TT_DU if cint(r.docstatus) == 1 else trang_thai_tien(nhan, bh._can_ck(r))
 		dem[tt] = dem.get(tt, 0) + 1
 		rows.append({

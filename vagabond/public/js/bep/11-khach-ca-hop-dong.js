@@ -1407,6 +1407,8 @@ function hoanMoForm(don) {
       return baoTin((t && t.vi_sao) || 'Đơn này không hoàn tiền được.', 'Không gửi được yêu cầu');
     }
     if (t.so_tien) { htF.tong = Number(t.so_tien); if (htF.muc) htF.tien = Math.round(htF.tong * htF.muc / 100); }
+    htF.tien_du = Number(t.tien_du || 0);
+    htF.mo_du = function () { htFDong(); return hoanMoFormDu(don); };
     htDoSanKhach(t);
     hoanVeForm();
   }).catch(function () { });
@@ -1651,6 +1653,13 @@ function hoanVeForm() {
       (du ? 'Chuyển lại tiền dư không đổi tờ hoá đơn đó.' : 'Hoàn tiền xong thì tờ đó phải xử lý riêng bên m-invoice, máy không tự làm.') +
       ' Nếu đây là bớt giá cho khách sau khi đã xuất thì hoá đơn vẫn mang số cũ: kế toán trưởng lập hoá đơn điều chỉnh bên m-invoice.</div>' : '') +
 
+    /* v1239: khách trả dư mà bấm Hoàn tiền thì doanh thu bị giảm sai (phiếu 30/12/2026). Chỉ nhắc, Sales vẫn gửi được. */
+    (!du && !huy && Number(f.tien_du || 0) > 0
+      ? '<div style="font-size:14px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5">' +
+        'Khách đang trả dư <b>' + money(f.tien_du) + '\u00a0đ</b>. Nếu chỉ trả lại phần dư, khách vẫn nhận bánh, thì dùng Chuyển lại tiền dư để doanh thu không bị giảm sai.' +
+        '<button id="htFSangDu" class="btn gh" style="min-height:44px;margin:9px 0 0">Chuyển lại tiền dư</button></div>'
+      : '') +
+
     rndLbl(du ? 'Số tiền chuyển lại' : huy ? 'Số tiền trả lại khách' : 'Mức hoàn tiền') +
     '<div style="display:flex;gap:7px;margin-bottom:9px">' +
     mucs.map(function (m) {
@@ -1734,6 +1743,8 @@ function hoanVeForm() {
   var box = htFHop.box;
   box.querySelector('.x').onclick = htFDong;
   box.querySelector('#htFThoi').onclick = htFDong;
+  var sangDu = box.querySelector('#htFSangDu');
+  if (sangDu) sangDu.onclick = f.mo_du;
 
   box.querySelectorAll('[data-htm]').forEach(function (n) {
     n.onclick = function () {
@@ -2129,6 +2140,7 @@ function htDsVe() {
                 'background-image:url(' + a.url + ');background-size:cover;background-position:center;border:1px solid #e3e6ec"></div>';
             }).join('') + '</div>'
           : '<div style="font-size:11px;color:#b3261e;margin-top:6px">Chưa có ảnh bằng chứng</div>') +
+        (d.chi_doc ? '' : '<div data-htsoat="' + h(x.name) + '"></div>') +
         (d.chi_doc || x.trang_thai === 'Da huy' ? '' :
         '<div style="display:flex;gap:7px;margin-top:8px">' +
         '<button class="htmb" data-ht="' + h(x.name) + '" style="flex:2;border:1.5px solid #0f766e;background:#ccfbf1;' +
@@ -2142,6 +2154,7 @@ function htDsVe() {
       (d.chi_doc ? '' : '<button class="btn gh" id="htDsSoat" style="margin:0;flex:2">🔄 Đối soát lệnh chi</button>') +
       '<button class="btn gh" id="htDsXls" style="margin:0;flex:1">📊 Xuất Excel</button></div>'
   });
+  if (!d.chi_doc) htSoatDs(b, ds);
   var oTim = document.getElementById('htTim');
   var chay = function () {
     htDsTim = (oTim && oTim.value || '').trim();
@@ -2237,6 +2250,89 @@ function htCtDong(nhan, gtri, dam) {
     ';word-break:break-all">' + h(gtri === 0 || gtri ? String(gtri) : '(chưa có)') + '</div></div>';
 }
 
+/* ---------- v1239: kết quả soát phiếu hoàn tiền ----------
+   Anh Việt 30/12/2026: "Máy can thiệp luôn để soát được không? Bắt nối bằng chứng với chat trong Madeleine
+   chưa?", chọn "Máy tự nối, thiếu thì nhắc". Máy chủ xếp (soat_hoan_tien), màn chỉ vẽ; không khoá nút nào.
+   Tải sau khi phiếu đã hiện để phiếu mở nhanh như cũ. */
+var HT_SOAT_MAU = { 'Dat': ['#047857', '✓'], 'Can xem': ['#b45309', '!'], 'Nhac': ['#4b5563', 'i'] };
+
+/* THUẦN: đoạn chat làm căn cứ, tin đậm viền là tin khách xin hoặc tin nhắc đúng số tiền. */
+function htSoatDoan(ds) {
+  return ds.map(function (x) {
+    return '<div style="display:flex;justify-content:' + (x.khach ? 'flex-start' : 'flex-end') + ';margin-top:8px"><div style="max-width:82%">' +
+      '<div style="font-size:13px;color:#6b7280">' + (x.khach ? 'Khách' : 'The Vagabond') + ' ' + h(x.luc) + '</div>' +
+      (x.tep
+        ? '<button data-htsanh="' + h(x.tep) + '" style="min-height:44px;margin-top:3px;padding:0 14px;border:1.5px solid #e5e7eb;border-radius:12px;background:#fff;font-size:14px;font-weight:600;color:#0e7490">Xem ảnh trong chat</button>'
+        : '<div style="margin-top:3px;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;background:' +
+          (x.khach ? '#f3f4f6' : '#ecfdf5') + ';border:1.5px solid ' + (x.dam ? '#f59e0b' : 'transparent') + '">' + h(x.loai === 'Chữ' ? x.chu : '[' + x.loai + ']') + '</div>') +
+      '</div></div>';
+  }).join('');
+}
+
+/* THUẦN: thân thẻ kết quả soát. */
+function htSoatThan(r) {
+  var dau = '<div style="font-size:13px;color:#6b7280">Hệ thống soát trước khi chuyển tiền</div>';
+  if (!r) return dau + '<div style="font-size:15px;font-weight:700;margin-top:6px">Đang soát phiếu...</div>';
+  var m = LC_MAU[r.muc] || LC_MAU['Can xem'];
+  return dau + '<b style="display:block;font-size:18px;margin-top:6px;color:' + m[2] + '">' + h(r.nhan) + '</b>' +
+    (r.dong || []).map(function (x) {
+      var k = HT_SOAT_MAU[x.muc] || HT_SOAT_MAU['Can xem'];
+      return '<div data-htsd="' + h(x.ma) + '" style="display:flex;gap:9px;padding:9px 0;border-top:1px solid #f2f4f7;margin-top:' + (x.ma === 'tien' ? '8px' : '0') + '">' +
+        '<span aria-hidden="true" style="flex:none;width:20px;height:20px;border-radius:50%;background:' + k[0] + ';color:#fff;font-size:13px;font-weight:800;line-height:20px;text-align:center">' + k[1] + '</span>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + h(x.ten) + '</div>' +
+        '<div style="font-size:14px;line-height:1.5;color:' + (x.muc === 'Can xem' ? '#92400e' : '#4b5563') + '">' + raCauHien(x.cau) + '</div></div></div>';
+    }).join('') +
+    ((r.doan || []).length
+      ? '<button data-htsmo="1" aria-expanded="false" style="display:block;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid #f2f4f7;background:none;text-align:left;font-size:14px;font-weight:600;color:#0e7490">Xem đoạn chat ›</button>' +
+        '<div data-htsdoan="1" style="display:none;padding-bottom:4px">' + htSoatDoan(r.doan) + '</div>'
+      : '');
+}
+
+/* o là đúng thẻ của lượt vẽ này: mở phiếu khác thì thẻ cũ đã rời trang, lời đáp muộn không đè lên. */
+async function htSoatTai(o, ma) {
+  if (!o) return;
+  o.innerHTML = htSoatThan(null);
+  try {
+    var r = (await api('vagabond.soat_hoan_tien.mot', { ho_so: ma })).row;
+    if (!r) { o.style.display = 'none'; return; }
+    o.innerHTML = htSoatThan(r);
+    var mo = o.querySelector('[data-htsmo]');
+    if (mo) mo.onclick = function () {
+      var k = o.querySelector('[data-htsdoan]'), dong = k.style.display === 'none';
+      k.style.display = dong ? '' : 'none'; mo.setAttribute('aria-expanded', String(dong));
+      mo.textContent = dong ? 'Ẩn đoạn chat' : 'Xem đoạn chat ›';
+    };
+    o.querySelectorAll('[data-htsanh]').forEach(function (n) { n.onclick = function () { rndXemAnh(n.getAttribute('data-htsanh')); }; });
+  } catch (e) {
+    o.innerHTML = '<div style="font-size:14px;line-height:1.5">Chưa soát được phiếu này. ' + h((e && e.message) || '') + '</div>' +
+      '<button class="btn gh" data-htslai="1" style="min-height:44px;margin:10px 0 0">Soát lại</button>';
+    o.querySelector('[data-htslai]').onclick = function () { htSoatTai(o, ma); };
+  }
+}
+
+/* Danh sách: soát từng lượt năm phiếu sau khi màn đã hiện. Rời màn thì dừng; hỏng thì dòng giữ nguyên, không chip. */
+async function htSoatDs(b, ds) {
+  var ma = ds.filter(function (x) { return x.trang_thai === 'Cho chi' && !x.da_doi_soat; }).map(function (x) { return x.name; });
+  for (var i = 0; i < ma.length; i += 5) {
+    var kq;
+    try { kq = (await api('vagabond.soat_hoan_tien.nhieu', { ds: JSON.stringify(ma.slice(i, i + 5)) })).ds || {}; } catch (e) { return; }
+    var con = false;
+    b.querySelectorAll('[data-htsoat]').forEach(function (n) {
+      if (!document.contains(n)) return;
+      con = true;
+      var r = kq[n.getAttribute('data-htsoat')];
+      if (r) n.innerHTML = htSoatDong(r);
+    });
+    if (!con) return;
+  }
+}
+/* THUẦN: chip và lý do trên một dòng danh sách. */
+function htSoatDong(r) {
+  var ly = r.cau.indexOf(': ') > 0 ? r.cau.slice(r.cau.indexOf(': ') + 2) : '';
+  return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px">' + lcChip(r.muc === 'Dat' ? 'Nên chi' : 'Cần xem', LC_MAU[r.muc]) +
+    (ly ? '<span style="font-size:13px;color:#92400e;line-height:1.45">' + h(ly.charAt(0).toUpperCase() + ly.slice(1)) + '</span>' : '') + '</div>';
+}
+
 function htCtVe() {
   var d = htCtData;
   var mau = d.trang_thai === 'Hoan thanh' ? '#065f46'
@@ -2250,6 +2346,8 @@ function htCtVe() {
     '<div style="text-align:right"><b style="font-size:18px">' + money(d.so_tien) + ' đ</b>' +
     '<div style="font-size:11.5px;font-weight:800;color:' + mau + '">' + h(htDsTen(d.trang_thai)) + '</div></div>' +
     '</div></div>';
+  var soat = !d.chi_doc && d.trang_thai === 'Cho chi' && !d.da_doi_soat;
+  if (soat) html += '<div class="card" id="htSoat" style="padding:13px 14px;margin-top:11px"></div>';
 
   if (d.trang_thai === 'Da huy') {
     html += '<div style="background:#f3f4f6;border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;' +
@@ -2322,11 +2420,15 @@ function htCtVe() {
         ? htCtDong('OnePay đã về (bảng kê)' + (d.don.don_tra_tien ? ' · đơn ' + d.don.don_tra_tien : ''),
             money(d.don.da_nhan_onepay) + ' đ', 1)
         : '') +
+      /* v1239: quẹt thẻ theo báo cáo máy cà thẻ, tiền mặt theo số quầy ghi. */
+      (Number(d.don.da_nhan_the || 0) > 0 ? htCtDong('Quẹt thẻ (máy cà thẻ)', money(d.don.da_nhan_the) + ' đ', 1) : '') +
+      (Number(d.don.da_nhan_tien_mat || 0) > 0 ? htCtDong('Tiền mặt quầy ghi', money(d.don.da_nhan_tien_mat) + ' đ', 1) : '') +
       (d.loai_hoan === 'Tien nop thua'
         ? htCtDong('Khách nộp thừa', money(d.don.nop_thua != null ? d.don.nop_thua
             : Math.max(0, Number(d.don.da_nhan_sepay || 0) - Number(d.don.tong || 0))) + ' đ', 1)
         : '') +
-      (Number(d.don.da_nhan_sepay || 0) <= 0 && Number(d.don.da_nhan_onepay || 0) <= 0 ? htCtSepayTrong(d) : '') +
+      (Number(d.don.da_nhan_sepay || 0) <= 0 && Number(d.don.da_nhan_onepay || 0) <= 0 &&
+        Number(d.don.da_nhan_the || 0) <= 0 && Number(d.don.da_nhan_tien_mat || 0) <= 0 ? htCtSepayTrong(d) : '') +
       htCtDong('Đã thu', money(d.don.da_thu) + ' đ') +
       (d.don.diem_ban ? htCtDong('Điểm bán', d.don.diem_ban) : '') +
       '<div style="padding:9px 0 0">' + (d.don.mon || []).map(function (m) {
@@ -2393,6 +2495,7 @@ function htCtVe() {
     chan += '<button class="btn" id="htCtTc" style="margin:0;flex:1;background:#b3261e;border-color:#b3261e">Từ chối hoàn tiền</button>';
   }
   var b = frame('Phiếu hoàn tiền', html, chan ? { footer: chan } : undefined);
+  if (soat) htSoatTai(document.getElementById('htSoat'), d.name);
 
   b.querySelectorAll('[data-htgoanh]').forEach(function (n) {
     n.onclick = function (e) {
@@ -3675,6 +3778,14 @@ function mvVeSanPham(ds) {
     '<div id="mvDsSp">' + mvDsSpHtml(ds) + '</div>';
 }
 
+/* v1229: món này đếm lần cuối lúc nào, ai đếm. Số "còn" bên phải đi theo lần đếm đó. */
+function mvDemChu(x) {
+  var d = x.dem;
+  if (!d) return '';
+  return '<div style="font-size:13px;line-height:1.4;color:' + (d.cho_chot ? '#b45309' : '#475467') + '">' + h('Đếm ' + dmy(d.ngay).slice(0, 5) + ' lúc ' + String(d.luc).slice(11, 16) + ' được ' + money(d.so) +
+    (d.nguoi ? ', ' + d.nguoi : '') + (d.cho_chot ? '. Đang lệch, chờ quản lý Sales nhận số' : '')) + '</div>';
+}
+
 function mvDsSpHtml(ds) {
   var loc = mvLocDs(ds);
   if (!loc.length) {
@@ -3704,7 +3815,7 @@ function mvDsSpHtml(ds) {
       '<div style="font-size:11px;color:#98a2b3">' + h(x.ma_hang) +
       (x.nhan_ngan ? ' · lịch ghi <b>' + h(x.nhan_ngan) + '</b>' : '') +
       (x.nhom_web || x.loai_web ? ' · web: ' + h([x.nhom_web, x.nhan_size, x.loai_web].filter(Boolean).join(', ')) : '') +
-      (x.tran_ngay ? ' · trần ' + money(x.tran_ngay) + '/ngày' : '') + '</div></div>' +
+      (x.tran_ngay ? ' · trần ' + money(x.tran_ngay) + '/ngày' : '') + '</div>' + mvDemChu(x) + '</div>' +
       '<div style="text-align:right"><b style="font-size:15px;color:' + mau + '">' + h(nhan) + '</b>' +
       '<div style="font-size:11px;color:#9ca3af">' +
       (theoHop ? 'không đặt trần' : 'trên ' + money(mvNguonCung(x))) + '</div></div></div>' +

@@ -289,7 +289,7 @@ def _luot_giu():
 	la("mở sự cố lỗi lặp", [r["pham_vi"] for r in b.ds.values()], ["kenh_zalo"])
 	# Lượt sau: không đọc được Error Log (dong=None, đọc site hỏng giả lập bằng nguồn thiếu).
 	cu = S._nguon_loi_lap
-	S._nguon_loi_lap = lambda bay_gio, dong=None: [T.quan_sat("loi_lap", T.THIEU_NGUON)]
+	S._nguon_loi_lap = lambda bay_gio, dong=None, moc_ban=None: [T.quan_sat("loi_lap", T.THIEU_NGUON)]
 	try:
 		kq = _luot(b, _gia(), 15)
 	finally:

@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Ho So CRM",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-30 08:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hồ sơ CRM của một khách: nhóm máy tự chia mỗi đêm và trạng thái đồng ý nhận tin từng kênh.",
@@ -41,6 +41,7 @@
   "kqc_ghi_chu",
   "sb_tv",
   "ten_goi",
+  "kenh_nhac_sn",
   "email_khach",
   "so_thich",
   "cb_tv",
@@ -242,6 +243,12 @@
    "fieldtype": "Data",
    "label": "Tên khách muốn được gọi",
    "read_only": 1
+  },
+  {
+   "fieldname": "kenh_nhac_sn",
+   "fieldtype": "Select",
+   "label": "Nhắc sinh nhật qua (khách tự chọn)",
+   "options": "\nZalo\nTrang thành viên\nKhông nhắc"
   },
   {
    "fieldname": "email_khach",

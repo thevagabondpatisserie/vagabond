@@ -856,7 +856,8 @@ def _chay_ds_bill_ck(hd, theo_don=None, diem=""):
 	bh = types.ModuleType("vagabond.ban_hang")
 	bh.RE_MA_BILL = ma_bill.RE_MA
 	bh._sepay_theo_ma_bill = lambda ds: ({"SOLACDEF": {"nhan": 200000}}, [])
-	bh._sepay_theo_tham_chieu = lambda ma: {}
+	bh._sepay_theo_tham_chieu = lambda ma, so_ngay=45: {}
+	bh._so_ngay_do_tien = lambda si, nay: 45
 	bh._sepay_theo_don = lambda shop, ds: {k: v for k, v in (theo_don or {}).items() if k in ds}
 	bh.cfg = lambda: types.SimpleNamespace(pancake_shop_id="S1")
 	# Một nguồn số tiền ngân hàng phải nhận (ban_hang._can_ck); bộ hoá đơn giả không có dòng chia tiền.

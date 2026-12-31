@@ -57,7 +57,7 @@ ca('còn việc chặn: nút Ra ca xám, ghi "Còn 1 việc", chip đỏ và câ
   var g = moi();
   g.ccKq = ccKq(BA); g.ccVe();
   var html = g.ra.html;
-  dung('nút xám', /data-cccham="1"[^>]*background:#d0d5dd/.test(html));
+  dung('nút xám', /data-cccham="1" data-ccmau="xam"[^>]*aria-disabled="true"/.test(html));
   dung('Còn 1 việc trên nút', html.indexOf('>Còn 1 việc<') >= 0);
   dung('chip đỏ', html.indexOf('✕ Còn 1 việc của ca') >= 0);
   dung('câu đỏ', html.indexOf('Xong hết việc của ca mới Ra ca được. Còn 1 việc ở ngay dưới.') >= 0);
@@ -102,7 +102,7 @@ ca('việc Không làm được không chặn (1A): hết việc chưa làm thì
   var g = moi(), xong = JSON.parse(JSON.stringify(BA));
   xong.con_chan = 0; xong.ds[1] = viec('b', 'Xong muộn', 'xong_muon', 'Xong muộn 22:41', 'y');
   g.ccKq = ccKq(xong); g.ccVe();
-  dung('nút cam', /data-cccham="1"[^>]*background:linear-gradient\([^;]*#c2410c/.test(g.ra.html));
+  dung('nút cam', /data-cccham="1" data-ccmau="cam"/.test(g.ra.html));
   dung('chip xanh', g.ra.html.indexOf('✓ Xong 2/3 việc') >= 0);
   dung('không có câu đỏ', g.ra.html.indexOf('Xong hết việc của ca mới') < 0);
 });
@@ -110,10 +110,10 @@ ca('việc Không làm được không chặn (1A): hết việc chưa làm thì
 ca('nút đang là Vào ca hay công tắc chung tắt: không chặn, không xám', function () {
   var g = moi();
   g.ccKq = ccKq(BA, 'vao'); g.ccVe();
-  dung('Vào ca xanh', /data-cccham="1"[^>]*background:linear-gradient\([^;]*#15803d/.test(g.ra.html));
+  dung('Vào ca xanh', /data-cccham="1" data-ccmau="xanh"/.test(g.ra.html));
   var tat = JSON.parse(JSON.stringify(BA)); tat.chan_bat = 0;
   g.ccKq = ccKq(tat); g.ccVe();
-  dung('tắt: cam', /data-cccham="1"[^>]*background:linear-gradient\([^;]*#c2410c/.test(g.ra.html));
+  dung('tắt: cam', /data-cccham="1" data-ccmau="cam"/.test(g.ra.html));
   dung('ccConViec 0', g.ccConViec(g.ccKq) === 0);
 });
 

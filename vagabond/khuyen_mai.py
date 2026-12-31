@@ -390,6 +390,33 @@ def _doc_ctkm(ma):
 	return o
 
 
+def ghi_hua(mon):
+	"""THUẦN. Món quà đã hứa với khách, để lưu cùng mã: "[[mã món, số lượng], ...]". mon: [{ma, sl}]."""
+	return json.dumps([[m["ma"], m["sl"]] for m in mon], ensure_ascii=False) if mon else ""
+
+
+def doc_hua(hua):
+	"""THUẦN. Ngược của ghi_hua. Mã phát theo đường khác hay phát trước khi có ô này thì rỗng."""
+	return [(m, flt(sl) or 1) for m, sl in json.loads(hua or "[]")]
+
+
+def chi_mon(km, hua):
+	"""THUẦN. Chương trình thu về đúng các món quà đã hứa với khách. hua: [(mã món, số lượng)], rỗng là giữ nguyên. Phiếu sửa số lượng,
+	đổi hay rút món sau đó thì quà đã hứa không đổi."""
+	if not hua:
+		return km
+	ds = km.get("dong_mon") or []
+	qua = [m for m in ds if m.get("vai_tro") != "Dieu kien"]
+	khac = dict(qua[0] if qua else {"vai_tro": "Uu dai"}, ten_mon="")
+	mau = {m.get("item_code"): m for m in qua}
+	return type(km)(km, dong_mon=[m for m in ds if m.get("vai_tro") == "Dieu kien"] + [type(km)(mau.get(ma) or khac, item_code=ma, so_luong=sl) for ma, sl in hua])
+
+
+def doc_ctkm_cua_ma(ma_ctkm, voucher=None):
+	"""Chương trình theo đúng mã trong ví. MỘT nơi biết mã đã hứa món nào, mấy phần: đơn đặt, quầy và đối soát đều đọc qua đây."""
+	return chi_mon(_doc_ctkm(ma_ctkm), doc_hua(frappe.db.get_value("Vagabond Voucher", voucher, "mon_hua")) if voucher else None)
+
+
 def _mon_theo_vai_tro(km, vai_tro):
 	return [d for d in (km.get("dong_mon") or []) if (d.get("vai_tro") or "") == vai_tro]
 
@@ -626,7 +653,7 @@ def _tinh_mot(km, gio, tong_hd):
 		# -25.000", va de bao cao biet nhan vien da tang di bao nhieu TIEN.
 		# Neu them dong gia 0 thi moi mon tang deu ghi nhan 0d, ai tang bao
 		# nhieu cung khong soi ra duoc.
-		them.append({"item_code": ma, "qty": n, "rate": _gia_ban(ma), "tang": 1})
+		them.append({"item_code": ma, "qty": n, "rate": _gia_ban(ma), "tang": 1, "ten": _ten_mon(ma)})
 		ten_uu_dai.append("được tặng %s x%g (chưa có trong đơn)" % (_ten_mon(ma), n))
 
 	if not giam and not them:
@@ -840,7 +867,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			"tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 			"doi_tuong", "hang_khach", "nhom_khach", "nhom_mon", "da_dung",
 			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da", "so_qua_toi_da",
-			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them",
+			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them", "qr_che_do", "hc_che_do",
 		] + THU_TRONG_TUAN,
 		order_by="uu_tien asc, ten asc",
 		limit_page_length=0,
@@ -1098,6 +1125,10 @@ def _tra_ma(ma, quay=None, nguon=None):
 		frappe.throw("Mã %s đã bị huỷ." % ma)
 	if v.han_dung and getdate(v.han_dung) < getdate(nowdate()):
 		frappe.throw("Mã %s hết hạn ngày %s." % (ma, v.han_dung))
+	from vagabond import qua_qr
+
+	if not qua_qr.goc_con_dat(ma):
+		frappe.throw("Quà %s không còn dùng được vì đơn tặng quà đã huỷ hoặc đã hoàn tiền." % ma)
 	km = _doc_ctkm(v.ctkm)
 	if not cint(km.get("bat")):
 		frappe.throw("Chương trình của mã %s đang tắt." % ma)
@@ -1214,7 +1245,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 		if not frappe.db.exists("Vagabond CTKM", c):
 			bo.append({"ten": c, "ly_do": "không có chương trình này"})
 			continue
-		ds_km.append(_doc_ctkm(c))
+		ds_km.append(doc_ctkm_cua_ma(c, ma if c == ma_ctkm_tu_voucher else None))
 	ds_km.sort(key=lambda k: (cint(k.get("uu_tien")), k.get("ten") or ""))
 
 	# Chuong trinh khong cho cong don thi phai dung mot minh.
@@ -1701,6 +1732,8 @@ TRUONG_CTKM = [
 	"han_ma", "can_otp", "lan_moi_ngay", "lan_moi_ca", "lan_moi_khach",
 	"so_lan_toi_da", "so_qua_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
 	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "tu_them", "ten_qua_web",
+	"qr_che_do", "qr_don_tu", "qr_ngan_sach", "qr_quet_ngay", "qr_doi_chung",
+	"hc_che_do", "hc_moc", "hc_moi_dau", "hc_tu_ngay",
 ] + THU_TRONG_TUAN
 
 

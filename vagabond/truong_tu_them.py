@@ -50,6 +50,9 @@ def dung():
 	# v1134: ngày bật máy tự ghi sản xuất, dấu phiếu máy ghi. SAU tru_kho_bu (chèn sau ô của nó).
 	from vagabond import may_ghi_sx
 	_dung_nhom(may_ghi_sx.TRUONG_MOI, "may_ghi_sx")
+	# v1266: tách doanh thu, phải thu theo kênh. SAU may_ghi_sx (chèn sau ô của nó).
+	from vagabond import hach_toan_ban
+	_dung_nhom(hach_toan_ban.TRUONG_MOI, "hach_toan_ban")
 	from vagabond import can_tru_san
 	_dung_nhom(can_tru_san.TRUONG_MOI, "can_tru_san")
 	from vagabond import tam_ung_app
@@ -82,6 +85,9 @@ def dung():
 	# v1013: thông tin mua bao bì trên Món, lời dặn trên dòng đơn mua, vướng trên phiếu nhập.
 	from vagabond import bao_bi
 	_dung_nhom(bao_bi.TRUONG_MOI, "bao_bi")
+	# 30/12/2026: số nên đặt, lý do đặt vượt trên đơn mua; hộp đang đựng bánh trên phiếu đếm. SAU bao_bi.
+	from vagabond import nen_dat
+	_dung_nhom(nen_dat.TRUONG_MOI, "nen_dat")
 	# v1021: ô Đã gom vào mã trên Món (ẩn mã theo hãng khi xin mua).
 	from vagabond import hang_duoc_mua
 	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")
@@ -407,6 +413,9 @@ def dung():
 	from vagabond import don_ve_erp
 
 	_dung_nhom(don_ve_erp.TRUONG_MOI, "don_ve_erp")
+	# v1271: lúc gửi phiếu Yêu cầu sản xuất. SAU don_ve_erp (chèn sau ô của nó).
+	from vagabond import giay_nop
+	_dung_nhom(giay_nop.TRUONG_MOI, "giay_nop")
 	# Nhet phuong thuc thanh toan moi cua ma nguon vao cau hinh DA LUU tren
 	# site. Khong co buoc nay thi them mot dong vao MAC_DINH chi co tac dung
 	# tren site trong - xem `pt_thanh_toan.bo_sung_mac_dinh`.
@@ -500,6 +509,11 @@ def dung():
 	from vagabond import danh_gia_google
 
 	_dung_nhom(danh_gia_google.TRUONG_MOI, "danh_gia_google")
+	# v1250: đề xuất bài của tuần, rồi trạng thái đọc bình luận mạng xã hội, đứng SAU nhóm đánh giá Google.
+	from vagabond import binh_luan, de_xuat_tuan
+
+	_dung_nhom(de_xuat_tuan.TRUONG_MOI, "de_xuat_tuan")
+	_dung_nhom(binh_luan.TRUONG_MOI, "binh_luan")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 

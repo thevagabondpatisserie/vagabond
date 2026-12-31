@@ -4594,6 +4594,40 @@ async function scrLoChiXem(ma) {
   lcVeLo(lo);
 }
 
+function lcBaoKetQua(kq, tuaDe, dau) {
+  var hong = kq.filter(function (x) { return !x.ok; });
+  /* Dòng chưa xong đứng trước, để không bị gập mất. */
+  lcBaoDs((dau || []).concat(hong.concat(kq.filter(function (x) { return x.ok; })).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; })),
+    tuaDe || (hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô'));
+}
+
+/* v1244 (anh Việt 30/12/2026): ghi TỪNG hồ sơ đã khớp, mỗi hồ sơ một lượt gọi, để kế toán thấy
+   tiến độ và lỡ đứt giữa chừng thì phần đã ghi vẫn còn nguyên. Hồ sơ chưa khớp đi chung một lượt
+   cuối: máy chủ soát lại và nói lý do như trước. Máy chủ không ghi một hồ sơ hai lần. */
+var LC_DANG_GHI = false;
+async function lcGhiTung(ma, dong, doi) {
+  if (LC_DANG_GHI) return;
+  LC_DANG_GHI = true;
+  var conMan = vgbManNay(), kq = [], loi = null;
+  var luot = dong.filter(function (d) { return d.sau_chi === 'khop'; }).map(function (d) { return [d.ho_so]; });
+  var tong = luot.length, con = dong.filter(function (d) { return d.sau_chi !== 'khop'; }).map(function (d) { return d.ho_so; });
+  if (con.length) luot.push(con);
+  try {
+    for (var i = 0; i < luot.length; i++) {
+      busyTienDo(i < tong ? 'Đang ghi nhận hồ sơ ' + (i + 1) + '/' + tong : 'Đang soát ' + con.length + ' hồ sơ còn lại', i, luot.length,
+        'Lỡ đóng màn thì mở lại lô, bấm Ghi nhận để làm tiếp.');
+      kq = kq.concat((await api('vagabond.lo_chi.ghi_nhan_khop', { ma: ma, doi_tk: JSON.stringify(doi), ho_so: JSON.stringify(luot[i]) })).ket_qua);
+    }
+  } catch (e) { loi = e; }
+  busy(false);
+  LC_DANG_GHI = false;
+  if (loi) {
+    lcBaoKetQua(kq, 'Dừng giữa chừng', [((loi && loi.message) || 'Mất kết nối máy chủ') + '. Dừng ở ' + luot[i].join(', ') + '.',
+      'Đã ghi nhận ' + kq.filter(function (x) { return x.ok; }).length + '/' + tong + ' hồ sơ. Bấm Ghi nhận các dòng đã khớp để làm tiếp, hồ sơ đã ghi không bị ghi lần hai.']);
+  } else lcBaoKetQua(kq);
+  if (conMan()) scrLoChiXem(ma);
+}
+
 /* Gọi một nút trên lô; máy chủ trả lô mới (hoặc {lo: ...}). */
 async function lcGoi(phuong, ts, cauXong) {
   busy(true);
@@ -4602,10 +4636,7 @@ async function lcGoi(phuong, ts, cauXong) {
     busy(false);
     if (r && r.b64) bcTaiVe(r.ten_file, r.b64);
     if (r && r.ket_qua) {
-      var hong = r.ket_qua.filter(function (x) { return !x.ok; });
-      /* Dòng chưa xong đứng trước, để không bị gập mất. */
-      lcBaoDs(hong.concat(r.ket_qua.filter(function (x) { return x.ok; })).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; }),
-        hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô');
+      lcBaoKetQua(r.ket_qua);
     } else if (r && r.nap) {
       var n = r.nap, dongs = [], nham = n.bo_tep || [];
       /* v1180 (anh Việt 29/12/2026): tải nhầm tệp thì cảnh báo ngay dòng đầu. */
@@ -4768,7 +4799,7 @@ function lcVeLo(lo) {
     /* v1181: tiền đi từ tài khoản khác tài khoản khai trên hồ sơ thì nói rõ trước, kế toán đồng ý mới đổi. */
     var doi = {}, cauDoi = lcCauDoiTk(dong, doi);
     hoiCo('Ghi nhận các dòng đã khớp', cauDoi + 'Máy ghi nhận Đã thanh toán cho hồ sơ đã duyệt, có UNC và đúng một dòng sao kê mang mã hồ sơ đúng số tiền, hoặc phần đúng số của hồ sơ trên dòng gộp cả lô. Dòng nào thiếu thì giữ nguyên và báo lý do.', 'Ghi nhận')
-      .then(function (ok) { if (ok) lcGoi('ghi_nhan_khop', { ma: lo.ma, doi_tk: JSON.stringify(doi) }); });
+      .then(function (ok) { if (ok) lcGhiTung(lo.ma, dong, doi); });
   });
   g('lcHuy', function () {
     hoiChu('Huỷ lô ' + lo.ma, 'Ghi lý do huỷ.' + (lo.xuat_ban ? ' Tệp đã xuất: kiểm trên MB Biz, lệnh nào chưa duyệt OTP thì huỷ trên MB.' : ''), '', { nhieu_dong: 1 })

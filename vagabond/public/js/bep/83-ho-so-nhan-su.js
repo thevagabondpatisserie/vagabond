@@ -134,6 +134,54 @@ function hsTaiSanHtml(ts, laChu) {
   return b + '</div>';
 }
 
+/* Phiếu phạt của tôi ở Hồ sơ nhân sự (v1273, phieu_phat_ns.cua_nguoi). Chưa có phiếu nào thì không vẽ.
+   Phiếu chưa xem nằm đầu màn, tối đa hai; phiếu còn lại thu về một dòng đếm số dưới phần hồ sơ, mở mỗi lần 10. */
+function ppLaMoi(r) { return r.tt === 'Đã duyệt' && !+r.da_xem; }
+function ppCuaToiDong(r) {
+  var huy = r.tt === 'Đã huỷ';
+  return '<div style="padding:12px 0;border-top:1px solid #f2f4f7"><div style="display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;overflow-wrap:anywhere">' + h(r.loi) + '</div>' +
+    hsChip(huy ? 'Đã huỷ' : (r.y_kien ? 'Đã gửi ý kiến' : (+r.da_xem ? 'Đã xem' : 'Chưa xem')), huy ? 'x' : (+r.da_xem ? 'g' : 'y')) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin-top:2px;overflow-wrap:anywhere">Ngày ' + hsDmy(r.ngay) + '. ' + h(r.mo_ta) + '</div>' +
+    (r.huy_vi ? '<div style="font-size:13px;margin-top:4px;overflow-wrap:anywhere">Lý do huỷ: ' + h(r.huy_vi) + '</div>' : '') +
+    (r.y_kien ? '<div style="font-size:13px;margin-top:4px;overflow-wrap:anywhere">Ý kiến của bạn: ' + h(r.y_kien) + '</div>' : '') +
+    (huy ? '' : '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + (+r.da_xem ? '' : '<button type="button" class="btn gh" data-ppxem="' + h(r.ma) + '" style="margin:0;flex:1 1 0;min-height:44px">Đã xem</button>') +
+      '<button type="button" class="btn gh" data-ppykien="' + h(r.ma) + '" style="margin:0;flex:1 1 0;min-height:44px">' + (r.y_kien ? 'Sửa ý kiến' : 'Gửi ý kiến') + '</button></div>') + '</div>';
+}
+function ppCuaToiHtml(ds) {
+  var moi = (ds || []).filter(ppLaMoi);
+  if (!moi.length) return '';
+  return '<div class="card" data-ppcuatoi="1" style="padding:12px 16px"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Phiếu phạt của tôi</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin:2px 0 8px">Chỉ ghi lỗi để đánh giá. Không trừ tiền, không trừ phép.</div>' + moi.slice(0, 2).map(ppCuaToiDong).join('') +
+    (moi.length > 2 ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding-top:10px;border-top:1px solid #f2f4f7">Còn ' + (moi.length - 2) + ' phiếu chưa xem, bấm Đã xem để tới phiếu kế tiếp.</div>' : '') + '</div>';
+}
+/* mo: số phiếu cũ đang mở ra, 0 là thu gọn. */
+function ppLichSuHtml(ds, mo) {
+  var cu = (ds || []).filter(function (r) { return !ppLaMoi(r); }), con = cu.length - (mo || 0);
+  if (!cu.length) return '';
+  return '<div class="card" data-pplichsu="1" style="padding:4px 16px"><div role="button" tabindex="0" data-phim="1" data-ppls="' + (mo ? 0 : 10) + '" aria-expanded="' + (mo ? 'true' : 'false') + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Phiếu phạt đã xem, đã huỷ</div><div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + cu.length + ' phiếu. ' + (mo ? 'Chạm để thu gọn' : 'Chạm để xem lại hoặc gửi ý kiến') + '</div></div>' +
+    '<span aria-hidden="true" style="color:var(--ui-text-3,#98a2b3);font-size:20px' + (mo ? ';transform:rotate(90deg)' : '') + '">›</span></div>' +
+    (mo ? cu.slice(0, mo).map(ppCuaToiDong).join('') + (con > 0 ? '<button type="button" class="btn gh" data-ppls="' + (mo + 10) + '" style="margin:4px 0 12px;min-height:44px">Xem thêm, còn ' + con + ' phiếu</button>' : '') : '') + '</div>';
+}
+/* Trả true khi cú bấm thuộc thẻ này. */
+async function ppCuaToiBam(e, kq) {
+  var t = e.target.closest('[data-ppxem]'), y = e.target.closest('[data-ppykien]'), yk = '';
+  var ls = e.target.closest('[data-ppls]');
+  if (ls) { kq.pp_mo = +ls.getAttribute('data-ppls') || 0; hsVe(kq); return true; }
+  if (!t && !y) return false;
+  var ma = (t || y).getAttribute(t ? 'data-ppxem' : 'data-ppykien'), r = (kq.phieu_phat || []).filter(function (x) { return x.ma === ma; })[0];
+  if (!r) return true;
+  if (y) {
+    yk = await hoiChu('Ý kiến về phiếu', 'Người lập phiếu, Kế toán và giám đốc đọc được', r.y_kien, { nhieu_dong: 1 });
+    if (yk == null) return true;
+    if (!String(yk).trim()) { toast('Ghi ý kiến trước khi gửi.', 3000); return true; }
+  }
+  busy(true);
+  try { kq.phieu_phat = (await api('vagabond.phieu_phat_ns.phan_hoi', { ma: ma, y_kien: yk, ban_luu: r.ban_luu })).phieu; busy(false); toast(y ? 'Đã gửi ý kiến.' : 'Đã ghi nhận bạn đã xem.', 3000); hsVe(kq); }
+  catch (er) { busy(false); toast(errMsg(er), 5000); }
+  return true;
+}
+
 function hsVe(kq) {
   hsKq = kq;
   var tt = kq.trang_thai, q = kq.quyen || {};
@@ -180,7 +228,7 @@ function hsVe(kq) {
       hsChip(n[0], n[1]) + '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
   }).join('');
   var than = '<div class="card" style="padding:4px 16px">' + hsCongViecDong(kq) + dong + '</div>' + (tt !== 'Đã duyệt' ? hsTuKiemHtml(kq.tu_kiem) : '');
-  than = hsTuSuaHtml(kq) + than + hsTaiSanHtml(kq.tai_san, +kq.la_chu);
+  than = ppCuaToiHtml(kq.phieu_phat) + hsTuSuaHtml(kq) + than + hsTaiSanHtml(kq.tai_san, +kq.la_chu) + ppLichSuHtml(kq.phieu_phat, kq.pp_mo);
   var ghiChu = '';
   var nut = [];
   var nutPhu = function (attr, chu) { return '<button type="button" class="btn gh" ' + attr + ' style="margin:0;flex:1 1 0;min-height:48px">' + chu + '</button>'; };
@@ -231,6 +279,7 @@ function hsVe(kq) {
   };
   var bam = async function (e) {
     var t;
+    if (await ppCuaToiBam(e, kq)) return;
     if (e.target.closest('[data-hscv]')) { hsCvTay = null; return go(function () { hsCongViecVe(hsKq); }); }
     if ((t = e.target.closest('[data-hsphan]'))) return go(function () { hsPhanVe(hsKq, t.getAttribute('data-hsphan')); });
     if ((t = e.target.closest('[data-hstsnhan]'))) return tsMoNhan({ ma: t.getAttribute('data-hstsnhan') }, null);

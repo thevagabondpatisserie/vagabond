@@ -29,11 +29,12 @@ def _bat(**cd):
 	return ht.lay({ma: {"che_do": k, "tu": TU} for ma, k in cd.items()})
 
 
-@ca("v1163: tám việc, khoá được đúng ba; lúc mới lên bản này là khoá 3, nhắc 5; chưa có mốc thì coi như tắt")
+@ca("v1163: tám việc, khoá được đúng ba; lúc mới lên bản này là khoá 3, nhắc 5; ba việc Sales của v1229 tắt sẵn; chưa có mốc thì coi như tắt")
 def _cai_dat():
-	la("tám việc, ba khoá", (len(ht.MA), sorted(ht.KHOA_DUOC), set(ht.NGUON) == set(ht.MA)), (8, ["chot_ket", "giao_hang", "nhan_hang"], True))
+	la("tám việc cộng ba việc Sales, ba khoá", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.KHOA_DUOC), set(ht.NGUON) == set(ht.MA)), (8, ["chot_ket", "giao_hang", "nhan_hang"], True))
 	md = ht.lay(ht.mac_dinh(BG))
-	la("mặc định", sorted(x["che_do"] for x in md.values()), [1] * 5 + [2] * 3)
+	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [1] * 5 + [2] * 3)
+	la("việc Sales tắt cho tới khi bật Tự giao", [md[ma]["che_do"] for ma in ht.MA_SALES], [0, 0, 0])
 	la("chưa bật bao giờ", {x["che_do"] for x in ht.lay(None).values()} | {x["che_do"] for x in cv.lay_cai_dat({})["he_thong"].values()}, {0})
 	la("thiếu mốc là tắt, chế độ lạ là tắt, việc nhắc không thành khoá",
 		[ht.lay({"nhan_hang": {"che_do": 2}})["nhan_hang"]["che_do"], _bat(nhan_hang=9)["nhan_hang"]["che_do"], _bat(khach_cho=2)["khach_cho"]["che_do"]], [0, 0, 1])
@@ -130,7 +131,10 @@ def _khoa():
 
 @ca("v1163: chuyển sang Chỉ nhắc hay Tắt thì không giữ ai nữa; tắt là không hiện, không tính điểm")
 def _tat():
-	for ma in ht.MA:
+	for ma in ht.MA_SALES:
+		ra, the, so, _n = _ra(_bat(**{ma: 1}), {ma: ["P1"]})
+		la(ma + " của v1229: hiện trên thẻ, vẫn ra ca, không ghi điểm ai", (ra, the["con_chan"], len(the["ds"]), so.dong), ("ra", 0, 1, {}))
+	for ma in [x for x in ht.MA if x not in ht.MA_SALES]:
 		ra, the, so, _n = _ra(_bat(**{ma: 1}), {ma: ["P1"]})
 		la(ma + " chỉ nhắc: vẫn ra, còn sót được ghi", (ra, the["con_chan"], the["chan_bat"], len(the["ds"]), so.dong[ma]["trang_thai"], ht.doc_ma(so.dong[ma]["gia_tri"])),
 			("ra", 0, 0, 1, cv.CHUA, ["P1"]))

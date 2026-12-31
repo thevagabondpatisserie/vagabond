@@ -173,11 +173,11 @@ function SK(rows, them) {
     bam(m.tai.getElementById('skcLoat')); await tick();
     bang('bày đủ 51 dòng chờ duyệt', m.khung.querySelectorAll('[data-skcl]').length, 51);
     bam(m.tai.getElementById('skcLoatOk')); await tick(); await tick(); await tick();
-    dung('hỏi lại nói tổng tiền', m.g._hoi[1].indexOf('51 bút toán') >= 0 && m.g._hoi[1].indexOf('51.000.000') >= 0);
+    dung('hỏi lại nói tổng tiền', m.g._hoi[1].indexOf('51 khoản') >= 0 && m.g._hoi[1].indexOf('51.000.000') >= 0);
     bang('hai lô 50 + 1', goiCua(m, 'vagabond.sao_ke_duyet.duyet_loat').map(function (x) { return JSON.parse(x.ts.ds).length; }), [50, 1]);
     dung('dòng lỗi ghi lý do', chu(m.tai.getElementById('skcL_BT-L-02')).indexOf('Khoản này đã thuộc về phiếu mẫu.') >= 0);
     dung('dòng đạt ghi mã', chu(m.tai.getElementById('skcL_BT-L-01')).indexOf('Đã ghi sổ PKT-BT-L-01') >= 0);
-    dung('báo 50 đạt, 1 chưa ghi', m.toast[m.toast.length - 1].indexOf('Đã ghi sổ 50 khoản, 1 khoản chưa ghi') === 0);
+    dung('báo 50 đạt, 1 chưa ghi', m.toast[m.toast.length - 1].indexOf('Đã làm xong 50 khoản, 1 khoản chưa ghi') === 0);
   });
 
   await ca('tiền khách trả trước: chỉ dòng Chưa rõ nguồn và người ghi sổ được mới có nút; chọn phiếu hợp đồng gợi ý thì lấy luôn khách; thiếu ảnh thì nhắc; đủ thì gửi đúng tham số và quay lại thấy đã ghi', async function () {

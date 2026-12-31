@@ -65,14 +65,16 @@ def _dong_ly_do(ds, ten_ly_do):
 		for ma, x in sorted(dem.items(), key=lambda t: (-len(t[1]), str(t[0])))]
 
 
-def soan_tin_toi(nhom, ten_ly_do, vi_sao=None, toi_da=8):
+def soan_tin_toi(nhom, ten_ly_do, vi_sao=None, toi_da=8, cu=(0, 0)):
 	"""Tin 23:55 cho Sales và Kế toán: (tiêu đề, dòng) hoặc None khi không còn việc của hai bộ phận này.
 
 	Tiêu đề đếm MỌI đơn chưa ghi sổ, bằng đúng số trên màn mà link mở ra; đơn tặng và đơn máy đang ghi có dòng
-	riêng nói rõ không phải việc của người đọc. vi_sao: {tên đơn: câu lỗi lần ghi sổ gần nhất} của đơn máy kẹt."""
+	riêng nói rõ không phải việc của người đọc. vi_sao: {tên đơn: câu lỗi lần ghi sổ gần nhất} của đơn máy kẹt.
+	cu: (số đơn, tiền) nháp đã quá 14 ngày, chỉ truyền vào thứ Hai."""
 	viec = [r for k in CUA_TIN_CHUNG for r in nhom[k]]
+	dong_cu = ["Mở màn Đơn còn treo, chọn 90 ngày để xem. Máy không tự ghi các đơn này, Kế toán xem từng đơn."]
 	if not viec:
-		return None
+		return ("Còn %d đơn nháp đã quá 14 ngày, %s đ" % (cu[0], hddt_bu._tien_vn(cu[1])), dong_cu) if cu[0] else None
 	tat_ca = [r for k in TAY for r in nhom[k]]
 	dong = []
 	for ten, hn in (("Hôm nay", 1), ("Ngày trước", 0)):
@@ -90,6 +92,8 @@ def soan_tin_toi(nhom, ten_ly_do, vi_sao=None, toi_da=8):
 		dong.append("%d đơn tặng: máy đã nhắc riêng người đang giữ việc." % tang)
 	if nhom["dang_ghi"]:
 		dong.append("%d đơn máy đang ghi, không cần làm gì." % len(nhom["dang_ghi"]))
+	if cu[0]:
+		dong.append("Ngoài ra còn %d đơn nháp đã quá 14 ngày, %s đ. %s" % (cu[0], hddt_bu._tien_vn(cu[1]), dong_cu[0]))
 	return "Còn %d đơn chưa ghi sổ, %s đ" % (len(tat_ca), hddt_bu._tien_vn(_tong(tat_ca))), dong
 
 

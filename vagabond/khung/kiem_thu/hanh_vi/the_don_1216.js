@@ -129,6 +129,9 @@ function napApp(vai, rong, kho) {
   for (var i = 0; i < 20; i++) nhieu.gc.banh.push({ ten: 'Epi', co: '12cm', chuc: 'Lời ' + i, o: 0, thiep: [{ loai: 'Thiệp nhỏ', chu: 'T' + i }] });
   d.innerHTML = g.sddMonThe(nhieu); la('thẻ có trần, nói còn bao nhiêu', [gc(d).length, chu(d.querySelector('[data-sddgcthem]'))], [4, 'và ghi chú của 18 chiếc nữa, bấm để xem đủ']);
   d.innerHTML = g.vdGcDu(nhieu.gc); la('bảng xem đơn đủ 20', gc(d).filter(function (x) { return /^chuc/.test(x); }).length, 20);
+  /* v1268: chiếc giống nhau hiện một lần kèm số chiếc, và được cộng đúng vào số chiếc chưa hiện. */
+  nhieu.gc = { banh: [{ ten: 'Hộp', chuc: 'A', o: 0, sl: 5 }, { ten: 'Hộp', chuc: 'B', o: 0 }, { ten: 'Hộp', chuc: 'C', o: 0, sl: 4 }] };
+  d.innerHTML = g.sddMonThe(nhieu); la('nhiều chiếc giống nhau', [gc(d), chu(d.querySelector('[data-sddgcthem]'))], [['ghi:Áp cho5 cái giống nhau', 'chuc:Lời chúcA', 'chuc:Lời chúcB'], 'và ghi chú của 4 chiếc nữa, bấm để xem đủ']);
   /* Anh Việt 30/12/2026: "Cái x2 x1 khó hiểu", "Đồ kèm cũng chia dòng ra chứ đừng gộp". */
   var dong = function (x) { return x.querySelectorAll('[data-gckem]').map(chu); }, nk = rows()[0];
   var kem = function (n) { var ds = [{ ten: 'Epi', ten_ngan: 'Epi', sl: 1 }]; for (var i = 1; i <= n; i++) ds.push({ ten: 'Đồ ' + i, sl: i, kem: 1 }); nk.mon = ds; d.innerHTML = g.sddMonThe(nk); return dong(d); };

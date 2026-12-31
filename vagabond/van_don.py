@@ -224,13 +224,10 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 
 
 def _gio_tu_iso(s):
-	"""Lay HH:mm tu chuoi ISO datetime cua Pancake, khong co thi tra rong."""
-	s = str(s or "")
-	if "T" in s and len(s) >= 16:
-		return s[11:16]
-	if " " in s and len(s) >= 16:
-		return s[11:16]
-	return ""
+	"""Giờ giao theo giờ Việt Nam. Một nguồn: vagabond/ngay_pancake.py."""
+	from vagabond.ngay_pancake import gio_tu_iso
+
+	return gio_tu_iso(s)
 
 
 def _mang():
@@ -519,7 +516,8 @@ def _pt_thu_tien_mat(ten_pt):
 
 
 # Cac o cua hoa don ma phep tinh tien thu khi giao can.
-COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may"]
+COT_HOA_DON_THU = ["name", "docstatus", "grand_total", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_pt_do_may",
+	"vgb_tien_doi_tac"]
 
 
 def _may_dien_theo_coc(o, si, web=0):
@@ -1074,8 +1072,10 @@ def _thu_khi_giao(o, si, thu, web=0):
 	if si and cint(si.get("docstatus")):
 		# Da ghi so thi so con no la that (ke toan ghi thu trong ERP khong sua don Pancake). Don tang tien sau
 		# khi ghi so thi phan tang chua nam trong hoa don.
+		from vagabond.hach_toan_ban import con_no_ke_ca_doi_tac
+
 		tang = max(0.0, gia_pancake.tong_khach_tra(o) - flt(si.get("grand_total")))
-		con = min(con, max(0.0, flt(si.get("outstanding_amount"))) + tang)
+		con = min(con, max(0.0, con_no_ke_ca_doi_tac(si)) + tang)
 	return con
 
 
@@ -1393,7 +1393,7 @@ TRUONG_DS = [
 	"la_dieu_chuyen", "chung_tu_goc", "tt_chung_tu", "kho_xuat", "kho_nhan",
 	"dia_chi_lay", "nguoi_giao", "sdt_giao", "so_kien", "bao_quan", "phut_ngoai_lanh",
 	# Khách xác nhận trước khi giao (hoi_truoc_giao.gan tính thành ô xn rồi bỏ ô thô).
-	"ngay_giao", "don_si",
+	"ngay_giao", "don_si", "don_event",
 ] + list(hoi_truoc_giao_thuan.O_DOC)
 
 

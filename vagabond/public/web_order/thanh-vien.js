@@ -8,6 +8,8 @@
   if (window.vgbChuSanSang) await window.vgbChuSanSang;
   const tim = id => document.getElementById(id);
   const C = (k, md, thay) => chuWeb(k, md, thay);
+  /* Ảnh trang trí Marketing thay ở trình biên tập (thẻ Trang và chữ, nhóm Ảnh trên trang). Cùng luật với anhWeb của trang đặt bánh. */
+  const anhO = (k, md) => { const v = C(k, ''); return /^\/files\/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:png|jpe?g|webp)$/.test(v) ? v : md; };
   const thamSo = (function () {
     try { return new URLSearchParams((typeof location !== 'undefined' && location.search) || ''); }
     catch (e) { return { get: () => '' }; }
@@ -18,6 +20,8 @@
      số đặt bánh máy chủ đọc từ đơn, trang chỉ thấy ba số cuối; xong thì quay về đúng đơn. */
   const maDon = String(thamSo.get('don') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   let soDon = '';
+  /* v1218 Le Petit Cadeau: mã QR trên bill, trang đơn mở /thanh-vien?mo-qua=<mã>. Đăng nhập xong quà tự vào Ví. */
+  const maQua = String(thamSo.get('mo-qua') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   /* v821 (anh Việt chọn A 15/12/2026): khách vào từ lời mời Club (#ho-so) thì
      đăng nhập xong mở thẳng tab Hồ sơ, câu mời trên trang đăng nhập nói việc thêm ngày sinh. */
   const tuLoiMoi = (function () { try { return typeof location !== 'undefined' && String(location.hash || '') === '#ho-so'; } catch (e) { return false; } })();
@@ -25,6 +29,8 @@
   function ghiCoHoSo(du) { try { if (window.localStorage) { if (du) window.localStorage.setItem('vgb_ho_so_du', '1'); else window.localStorage.removeItem('vgb_ho_so_du'); } } catch (e) { /* trình duyệt chặn bộ nhớ */ } }
   let soDaGui = '', duLieu = null, sanSang = null;
   const lyDo = {get chua_mo(){return chuWeb("thanh_vien_7df724744", "Chúng tôi đang hoàn thiện đăng nhập thành viên. Nhắn Zalo cho chúng tôi để tra điểm.");},get so_dien_thoai_khong_dung(){return chuWeb("thanh_vien_09fcbe5fb", "Kiểm tra lại số điện thoại.");},get gui_qua_nhieu(){return chuWeb("thanh_vien_c3f74f579", "Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.");},get khong_gui_duoc(){return chuWeb("tv767_tv_khong_gui", "Chưa gửi được mã. Chờ một chút hoặc gọi cho chúng tôi.");},get ma_het_han(){return chuWeb("thanh_vien_27c413c51", "Mã đã hết hạn. Gửi mã mới để tiếp tục.");},get ma_khong_dung(){return chuWeb("tv767_tv_sai_ma", "Mã chưa đúng. Kiểm tra tin nhắn vừa nhận.");},get sai_qua_nhieu(){return chuWeb("thanh_vien_aa07e7c30", "Đã nhập sai quá nhiều lần. Gửi mã mới để tiếp tục.");},get can_doi_chieu(){return chuWeb("thanh_vien_dd4609ef6", "Hồ sơ cần được chúng tôi đối chiếu. Nhắn Zalo cho chúng tôi để được hỗ trợ.");},
+    get ngay_nhac_khong_dung(){return C('tv1225_ly_ngay', 'Quý khách vui lòng chọn đúng ngày và tháng.');},
+    get ngay_nhac_du(){return C('tv1225_ly_du', 'Đã đủ 20 ngày nhắc. Quý khách vui lòng bỏ bớt một ngày trước khi thêm.');},
     get chua_dang_nhap(){return C('tv6_ly_chua_dn', 'Phiên đăng nhập đã hết. Nhập lại số điện thoại để tiếp tục.');},
     get thieu_ten(){return C('tv6_ly_thieu_ten', 'Quý khách điền tên để chúng tôi gọi đúng.');},
     get ten_khong_dung(){return C('tv6_ly_ten', 'Tên chưa đúng, quý khách kiểm tra lại.');},
@@ -37,9 +43,19 @@
     get nhan_vien(){return C('tv6_ly_nhan_vien', 'Số của nhân viên Vagabond không nhận quà chào mừng.');},
     get khach_cu(){return C('tv659_ly_khach_cu', 'Quà chào mừng dành cho thành viên mới đăng ký. Quý khách đã là thành viên: hoàn thiện hồ sơ để nhận quà sinh nhật.');},
     get ho_so_thieu(){return C('tv6_ly_ho_so', 'Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.');},
+    get qua_khong_thay(){return C('tv1218_qua_khong_thay', 'Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.');},
+    get qua_doi_mon(){return C('tv1224_doi_mon', 'Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại.');},
+    get qua_mon_het(){return C('tv1224_vua_het', 'Món quà này vừa hết. Quý khách vui lòng chọn món khác.');},
+    get qua_het_han(){return C('tv1218_qua_het_han', 'Phần quà này đã hết hạn.');},
+    get qua_thu_hoi(){return C('tv1218_qua_thu_hoi', 'Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực.');},
+    get qua_nguoi_khac(){return C('tv1218_qua_nguoi_khac', 'Phần quà này đã có người nhận.');},
+    get qua_nhan_vien(){return C('tv1218_qua_nhan_vien', 'Số điện thoại của nhân viên The Vagabond không nhận quà này.');},
+    get qua_het_luot(){return C('tv1218_qua_het_luot', 'Quý khách đã nhận đủ số quà của chương trình này.');},
+    get qua_da_dung(){return C('tv1218_qua_da_dung', 'Phần quà này đã được dùng.');},
+    get can_doi_chieu(){return C('tv1218_doi_chieu', 'Số điện thoại này đang nằm ở nhiều hồ sơ. The Vagabond cần kiểm tra lại trước khi trao quà.');},
     get khong_tao_duoc(){return C('tv6_ly_tao', 'Chưa tạo được hồ sơ. Nhắn Zalo cho chúng tôi để được hỗ trợ.');}};
   function bao(s,loi){const o=tim('trang-thai');o.textContent=s;o.classList.toggle('loi',!!loi);if(loi&&o.scrollIntoView)o.scrollIntoView({block:'center',behavior:'smooth'});}
-  async function api(ham,noiDung){const c={credentials:'same-origin',cache:'no-store'};if(noiDung){c.method='POST';c.headers={'Content-Type':'application/json','X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content};c.body=JSON.stringify(noiDung);}const r=await fetch('/api/method/vagabond.'+(maDon&&(ham==='gui_ma'||ham==='xac_thuc')?'diem_don.':'thanh_vien.')+ham,c);const d=await r.json();if(!r.ok||!d.message)throw new Error((chuWeb("thanh_vien_dd35ada44", "Chưa kết nối được. Thử lại sau ít phút.")));return d.message;}
+  async function api(ham,noiDung){const c={credentials:'same-origin',cache:'no-store'};if(noiDung){c.method='POST';c.headers={'Content-Type':'application/json','X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content};c.body=JSON.stringify(noiDung);}const r=await fetch('/api/method/vagabond.'+(ham.indexOf('.')>0?'':maDon&&(ham==='gui_ma'||ham==='xac_thuc')?'diem_don.':'thanh_vien.')+ham,c);const d=await r.json();if(!r.ok||!d.message)throw new Error((chuWeb("thanh_vien_dd35ada44", "Chưa kết nối được. Thử lại sau ít phút.")));return d.message;}
   function tao(the,chu,lop){const e=document.createElement(the);e.textContent=chu==null?'':chu;if(lop)e.className=lop;return e;}
   function an(el, co) { if (!el) return; if (co) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); }
   const so = v => Number(v || 0).toLocaleString('vi-VN');
@@ -158,19 +174,183 @@
     het_han: ['tv6_vc_het', 'Hết hạn', 'xam'], da_huy: ['tv6_vc_huy', 'Đã huỷ', 'xam'] };
   function veVi(d) {
     const g = tim('vi'); g.replaceChildren();
+    veHoChieu(d.ho_chieu, tim('ho-chieu'));
     const ds = d.vi || [];
     if (!ds.length) g.append(tao('p', C('tv6_vi_rong', 'Chưa có voucher nào. Quà sinh nhật và ưu đãi sẽ nằm ở đây.'), 'phu nho'));
     ds.forEach(v => {
       const n = NHAN_VC[v.trang_thai] || NHAN_VC.dung_duoc;
       const ve = tao('article', '', 've' + (v.trang_thai === 'dung_duoc' ? '' : ' mo'));
       ve.setAttribute('data-vc', v.ma);
-      const trai = tao('div', '', 've-trai'); trai.append(tao('b', v.uu_dai || '', 'vang'));
-      const phai = tao('div', '', 've-phai');
-      phai.append(tao('h3', v.ten || ''), tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
-        : (v.dieu_kien || '') + (v.han ? ' · ' + C('tv6_vc_han', 'Hạn {han}', { han: v.han }) : ''), 'phu nho'));
+      const giay = tao('div', '', 've-giay'), phai = tao('div', '', 've-than'), dau = tao('div', '', 've-dau2'), cuong = tao('div', '', 've-cuong');
+      const chuCuong = tao('div'); chuCuong.append(tao('b', C('tv1223_ve', 'Voucher')), tao('small', C('tv1223_ve_club', 'The Vagabond Club')));
+      cuong.setAttribute('aria-hidden', 'true'); cuong.append(chuCuong); dau.append(tenVe(v));
+      phai.append(dau);
+      if (!(v.mon && v.mon.length)) phai.append(tao('p', v.uu_dai || '', 've-mon'));
+      phai.append(tao('p', v.trang_thai === 'da_dung' && v.ngay_dung ? C('tv6_vc_dung_ngay', 'Đã dùng ngày {ngay}', { ngay: v.ngay_dung })
+        : [v.dieu_kien, v.han && C('tv6_vc_han', 'Hạn {han}', { han: v.han })].filter(Boolean).join(' · '), 've-dk'));
       const chan = tao('div', '', 've-chan'); chan.append(tao('code', v.ma), tao('span', C(n[0], n[1]), 'chip-tt ' + n[2]));
-      phai.append(chan); ve.append(trai, phai); g.append(ve);
+      phai.append(chan);
+      const lop = tao('div', '', 've-lop'); giay.append(phai, cuong); lop.append(giay); ve.append(lop);
+      if (v.mon && v.mon.length) veQuaMon(v, ve, dau, phai);
+      g.append(ve);
     });
+  }
+  /* v1219 Le Passeport Vagabond: chuyến du hành (anh Việt 30/12/2026). Cứ mỗi số tiền là tới một hành tinh, đủ hành tinh thì quà tự vào Ví
+     rồi đi chuyến mới. Số do máy chủ đếm từ hoá đơn. Nằm ở Trang chính, tách hẳn vé quà ở Ví quà. */
+  /* Bản đồ quỹ đạo cho số điểm dừng bất kỳ, THUẦN: các cung quanh ngôi sao đích, đi hết cung ngoài thì vòng vào cung trong.
+     Trả { rong, cao, sao, co (cỡ hành tinh), cung: [[rx, ry]], o: [[x, y]], doan(k): đường bay qua k điểm đầu }. */
+  function hinhQuyDao(n) {
+    const RONG = 360, CAO = 448, SX = 284, SY = 346, k = n <= 4 ? 1 : n <= 11 ? 2 : n <= 20 ? 3 : 4, buoc = k > 1 ? Math.min(92, 150 / (k - 1)) : 0;
+    const cung = [], dai = [], G0 = Math.PI * 1.02, G1 = Math.PI * 1.5;
+    for (let i = 0; i < k; i++) {
+      const rx = (k === 1 ? 205 : 246) - buoc * i, ry = (k === 1 ? 250 : 300) - buoc * i * 1.1, d = [0];
+      for (let t = 1; t <= 90; t++) { const a = G0 + (G1 - G0) * (t - 1) / 90, b = G0 + (G1 - G0) * t / 90; d.push(d[t - 1] + Math.hypot(rx * (Math.cos(b) - Math.cos(a)), ry * (Math.sin(b) - Math.sin(a)))); }
+      cung.push([rx, ry]); dai.push(d);
+    }
+    /* Chia điểm dừng theo độ dài từng cung để khoảng cách gần đều nhau. */
+    const tong = dai.reduce((a, d) => a + d[90], 0); let da = 0, luy = 0;
+    const o = [], diem = [], chia = dai.map((d, i) => { luy += d[90]; const c = i === k - 1 ? n - da : Math.round(n * luy / tong) - da; da += c; return c; });
+    const co = Math.max(34, Math.min(62, Math.min(...chia.map((c, i) => dai[i][90] / Math.max(1, c - 1))) - 8, k > 1 ? buoc - 6 : 62));
+    const tai = (i, g) => [SX + cung[i][0] * Math.cos(g), SY + cung[i][1] * Math.sin(g)];
+    chia.forEach((c, i) => {
+      const xuoi = i % 2 === 0;
+      for (let t = 0; t <= 90; t++) diem.push(tai(i, G0 + (G1 - G0) * (xuoi ? t : 90 - t) / 90));
+      const dau = diem.length - 91;
+      for (let m = 0; m < c; m++) {
+        const xa = dai[i][90] * (c === 1 ? .5 : m / (c - 1)); let t = 0; while (t < 90 && (xuoi ? dai[i][t] : dai[i][90] - dai[i][90 - t]) < xa - .01) t++;
+        o.push(diem[dau + t].concat(dau + t));
+      }
+      if (i < k - 1) {
+        const a = diem[diem.length - 1], b = tai(i + 1, xuoi ? G1 : G0), r = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        for (let t = 1; t < 16; t++) { const g = Math.PI * t / 16; diem.push(xuoi ? [mx + r * .8 * Math.sin(g), my - r * Math.cos(g)] : [mx - r * Math.cos(g), my + r * .8 * Math.sin(g)]); }
+      }
+    });
+    diem.push([SX, SY]);
+    const ve = (a, b) => 'M' + diem.slice(a, b).map(d => d[0].toFixed(1) + ' ' + d[1].toFixed(1)).join('L');
+    return { rong: RONG, cao: CAO, sao: [SX, SY], co, cung, o: o.map(d => d.slice(0, 2)), doan: c => c ? ve(0, o[c - 1][2] + 1) : '', con: c => ve(c ? o[c - 1][2] : 0) };
+  }
+  const ANH_HC = '/assets/vagabond/web_order/ho-chieu/';
+  function veDuong(d) {
+    const H = hinhQuyDao(d.can), ban = tao('div', '', 'hc-ban' + (H.co < 46 ? ' day' : '')), ve = tao('div', '', 'hc-ve'), ds = tao('ol', '', 'hc-o'), het = d.het && d.co < d.can;
+    const dat = (e, x, y) => { e.style.left = (x / H.rong * 100).toFixed(2) + '%'; e.style.top = (y / H.cao * 100).toFixed(2) + '%'; return e; };
+    const vong = (rx, ry, mo) => '<ellipse cx="' + H.sao[0] + '" cy="' + H.sao[1] + '" rx="' + rx + '" ry="' + ry + '" opacity="' + mo + '"/>';
+    ve.setAttribute('aria-hidden', 'true');
+    ban.style.backgroundImage = 'url("' + anhO('anh_hc_troi', ANH_HC + 'troi.webp?v=1224') + '")';
+    let quy = ''; for (let r = 62; r < 500; r += 46) if (!H.cung.some(c => Math.abs(c[0] - r) < 20)) quy += vong(r, 300 - 1.1 * (246 - r), .22);
+    ve.innerHTML = '<svg viewBox="0 0 ' + H.rong + ' ' + H.cao + '" fill="none"><g stroke="#F7F2CE" stroke-width="1">' + quy + H.cung.map(c => vong(c[0], c[1], .5)).join('') + '</g>'
+      + '<path d="' + H.con(d.co) + '" stroke="#F7F2CE" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>' + (d.co ? '<path d="' + H.doan(d.co) + '" stroke="#EE6A2B" stroke-width="3.5" stroke-linecap="round"/>' : '') + '</svg>';
+    for (let i = 0; i < d.can; i++) {
+      const co = i < d.co, li = dat(tao('li', '', co ? 'co' : i === d.co && !het ? 'ke' : ''), H.o[i][0], H.o[i][1]);
+      li.style.width = (H.co / H.rong * 100).toFixed(2) + '%';
+      if (co) {
+        const a = tao('img'); a.src = anhO('anh_hc_hanh_tinh_' + i % 10, ANH_HC + 'hanh-tinh-' + i % 10 + '.webp?v=1224'); a.alt = ''; a.width = a.height = 176;
+        li.append(a, tao('time', String(d.ngay[i] || '').slice(0, 5)));
+      } else li.append(tao('span', String(i + 1), 'hc-trong'));
+      ds.append(li);
+    }
+    const dich = dat(tao('button', '', 'hc-dich'), H.sao[0], H.sao[1]);
+    dich.type = 'button'; dich.setAttribute('aria-haspopup', 'dialog'); dich.setAttribute('aria-label', C('tv1224_xem_qua', 'Xem quà của hộ chiếu'));
+    dich.onclick = () => moQuaHc(d);
+    dich.style.backgroundImage = 'url("' + anhO('anh_hc_sao', ANH_HC + 'sao.webp?v=1224') + '")';
+    dich.append(tao('b', d.tu_chon && d.vong && !d.het ? C('tv1224_nut_chon', 'Chọn quà') : C('tv1219_qua', 'Xem quà')));
+    ban.append(ve, ds, dich);
+    return ban;
+  }
+  /* Hộp quà của ngôi sao đích (anh Việt yêu cầu 30/12/2026): bấm mới thấy ảnh món. Chương trình có từ hai món thì khách chọn một; chưa đủ hành tinh thì chỉ xem. */
+  function moQuaHc(d) {
+    const mon = d.mon || [], chon = !!(d.tu_chon && d.vong && !d.het), con = d.can - d.co, hop = tao('dialog', '', 'tv hc-hop'), nut = tao('button', C('tv1224_nhan', 'Nhận quà'), 'hc-nhan'), loi = tao('p', '', 'hc-loi');
+    const tieu = tao('h3', chon ? C('tv1224_chon', 'Chọn 1 món quà') : C('tv1224_qua_cua', 'Quà của hộ chiếu')), dong = tao('button', '', 'hc-dong');
+    /* Mọi món nằm gọn trong khung, cột bằng nhau, ảnh trên tên dưới như thẻ bánh ở trang đặt (anh Việt 30/12/2026). */
+    const ds = tao('div', '', 'hc-mon'), cot = mon.length === 4 ? 2 : Math.min(3, mon.length || 1), nutMon = [];
+    let ma = '';
+    const bo = () => { if (hop.close && hop.open) hop.close(); hop.remove(); };
+    tieu.id = 'hc-hop-ten'; hop.setAttribute('aria-labelledby', tieu.id); loi.setAttribute('role', 'alert');
+    dong.type = nut.type = 'button'; dong.onclick = bo; dong.setAttribute('aria-label', C('tv1224_dong', 'Đóng'));
+    dong.innerHTML = '<svg class="dau-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    hop.addEventListener('close', () => hop.remove());
+    hop.addEventListener('click', e => { if (e.target === hop) bo(); });
+    ds.style.gridTemplateColumns = 'repeat(' + cot + ',minmax(0,1fr))'; if (cot === 1) ds.className += ' mot';
+    mon.forEach(m => {
+      const o = tao(chon ? 'button' : 'div', '', 'hc-m' + (m.het ? ' het' : '')), khung = tao('span', '', 'hc-ph'), chu = tao('span', '', 'hc-ten');
+      if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img'); a.src = m.anh; a.alt = ''; khung.append(a); } else khung.append(tao('i'));
+      chu.append(tao('strong', (m.sl > 1 ? so(m.sl) + '\u00a0' : '') + m.ten));
+      if (m.het) chu.append(tao('small', C('tv1224_mon_het', 'Tạm hết')));
+      o.append(khung, chu); ds.append(o);
+      if (!chon) return;
+      o.type = 'button'; o.disabled = !!m.het; o.setAttribute('aria-pressed', 'false'); nutMon.push(o);
+      o.onclick = () => { ma = m.ma; nut.disabled = false; loi.textContent = ''; nutMon.forEach(b => b.setAttribute('aria-pressed', b === o ? 'true' : 'false')); };
+    });
+    hop.append(dong, tieu, tao('p', d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : chon ? C('tv1224_moi_chon', 'Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được.')
+      : con <= 0 ? '' : d.tu_chon ? C('tv1224_xem', 'Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà.', { con, so: mon.length }) : C('tv1224_xem_mot', 'Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách.', { con }), 'hc-hc'), ds, loi);
+    if (chon) {
+      nut.disabled = true;
+      nut.onclick = async () => {
+        nut.disabled = true; loi.textContent = '';
+        try {
+          const r = await api('ho_chieu.chon_qua', { ct: d.ct, mon: ma, vong: d.vong });
+          if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1224_loi_chon', 'Chưa nhận được quà. Quý khách vui lòng thử lại.'));
+          bo();
+          const m = await api('toi'); if (m.ok) veHoSo(m);
+          moTab('vi'); bao(C('tv1224_da_nhan', 'Quà {qua} đã vào Ví của Quý khách.', { qua: r.qua }));
+        } catch (e) { nut.disabled = false; loi.textContent = e.message; }
+      };
+      hop.append(nut);
+    }
+    document.body.append(hop);
+    if (hop.showModal) hop.showModal(); else hop.setAttribute('open', '');
+  }
+  function veHoChieu(h, o) {
+    if (!o) return;
+    o.replaceChildren(); an(o, !h);
+    if (!h) return;
+    const s1 = tao('section', '', 'hc'); s1.setAttribute('data-ho-chieu', '');
+    h.duong.forEach((d, i) => {
+      const qua = String(d.qua || '').replace(/(^|, )(\d+) /g, '$1$2\u00a0');
+      const dau = tao('div', '', 'hc-dau'), chu = tao('div', '', 'hc-chu'), khoi = tao('div', '', 'hc-khoi');
+      if (!i) { const hinh = tao('img', '', 'hc-bia'); hinh.src = anhO('anh_hc_bia', ANH_HC + 'bia.webp?v=1224'); hinh.alt = 'Le Passeport Vagabond'; hinh.width = 720; hinh.height = 1000; dau.append(hinh); }
+      const con = d.can - d.co;
+      chu.append(tao('p', C('tv1219_ten', 'Hộ chiếu bánh'), 'nhan'), tao('p', C('tv1224_so_dau', '{co}/{can} hành tinh', { co: d.co, can: d.can }), 'hc-so'),
+        tao('p', con <= 0 ? (d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : d.tu_chon ? C('tv1224_du_chon', 'Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà.', { can: d.can, so: (d.mon || []).length }) : C('tv1219_du', 'Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví.', { can: d.can, qua }))
+          : d.het ? C('tv1224_het', 'Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách.') : d.tu_chon ? C('tv1224_con_chon', 'Còn {con} hành tinh nữa để chọn 1 trong {so} món quà.', { con, so: (d.mon || []).length }) : C('tv1219_con', 'Còn {con} hành tinh nữa để nhận {qua}.', { con, qua })));
+      if (d.da_doi) chu.append(tao('p', C('tv1224_da_doi', 'Đã nhận {so} phần quà', { so: so(d.da_doi) }), 'hc-doi'));
+      if (d.tu_chon && d.vong && !d.het) { const b = tao('button', C('tv1224_nut_chon', 'Chọn quà'), 'nut-vien cyan'); b.type = 'button'; b.onclick = () => moQuaHc(d); chu.append(b); }
+      dau.append(chu);
+      khoi.append(dau, veDuong(d), tao('p', C('tv1219_ghi', 'Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn qua các hoá đơn mang số điện thoại của Quý khách. Đủ {can} hành tinh, Quý khách nhận quà và bắt đầu chuyến mới.', { tien: so(d.moi_dau), can: d.can }), 'hc-luat'));
+      s1.append(khoi);
+    });
+    o.append(s1);
+  }
+  /* Tên chương trình là cụm chữ đã vẽ; trình đọc màn hình đọc đúng tên. Chương trình khác thì ghi tên như thường. */
+  const TEN_VE = { cadeau: 'Le Petit Cadeau', passeport: 'Le Passeport Vagabond' };
+  function cumTen(k) { const e = tao('span', '', 'ten-ct ' + k); e.setAttribute('role', 'img'); e.setAttribute('aria-label', TEN_VE[k]); return e; }
+  function tenVe(v) {
+    const h = tao('h3', TEN_VE[v.hieu] ? '' : v.ten || '', 've-ten');
+    if (TEN_VE[v.hieu]) h.append(cumTen(v.hieu));
+    return h;
+  }
+  /* Quà là món: ảnh món, và nút để hệ thống tự đưa món vào đơn kế tiếp. Thu ngân không gõ mã. */
+  function veQuaMon(v, ve, dau, phai) {
+    const m = v.mon[0];
+    if (/^\/(files|assets)\//.test(m.anh || '')) { const a = tao('img', '', 've-anh'); a.src = m.anh; a.alt = m.ten; dau.append(a); }
+    phai.insertBefore(tao('p', v.mon.map(x => so(x.sl) + ' ' + x.ten).join(', '), 've-mon'), phai.children[1] || null);
+    if (v.trang_thai !== 'dung_duoc') return;
+    const o = tao('div', '', 've-dung');
+    if (v.chon) {
+      o.append(tao('p', C('tv1218_da_chon', 'Đã chọn. Trong 24 giờ tới, món quà tự có trong đơn đặt trên web hoặc hoá đơn tại cửa hàng của Quý khách.'), 'phu nho'));
+      const di = tao('a', C('tv1218_dat_banh', 'Đặt bánh'), 'nut-vien cyan'); di.href = '/'; o.append(di);
+    }
+    const b = tao('button', v.chon ? C('tv1218_de_sau', 'Để dùng sau') : C('tv1218_dung', 'Dùng cho đơn kế tiếp'), 'nut-vien' + (v.chon ? '' : ' cyan'));
+    b.type = 'button'; b.setAttribute('data-chon', v.ma);
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const r = await api('qua_qr.chon', { ma: v.ma, bat: v.chon ? 0 : 1 });
+        if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1218_loi_chon', 'Chưa chọn được phần quà. Quý khách vui lòng thử lại.'));
+        const d = await api('toi'); if (d.ok) { duLieu = d; veVi(d); }
+        bao('');
+      } catch (e) { b.disabled = false; bao(e.message, true); }
+    };
+    o.append(b); ve.append(o);
   }
 
   /* ---------- The Vagabond Club (v658, anh Việt chốt thiết kế 14/11/2026) ----------
@@ -219,6 +399,139 @@
       ra.push(['tv658_qsn_han', 'dùng trong {ngay}.', { ngay: (Number(q.han) || 1) + ' ' + C('tv658_ngay', 'ngày') }]);
     }
     return ra;
+  }
+
+  /* v1220 Birthday Concierge, trợ lý riêng nhắc tiệc (anh Việt 30/12/2026): các ngày đang nhắc, thêm ngày, mọi ngày khách từng đặt bánh
+     trong lịch sử mua, rồi gợi ý bánh cho dịp gần nhất. Khách đã đặt thì chỉ báo đã nhận đơn. */
+  let snVe = null, snChon = { nguoi: 0, ngan_sach: 0 }; /* lần vẽ gần nhất và lựa chọn khách vừa bấm, không chờ máy chủ trả về */
+  let snMoForm = false, snHet = false; /* đang mở ô thêm ngày; đang xem hết lịch sử */
+  const SN_DAU = 5;
+  function dongNgay(x, chinh, phu, nut) {
+    const li = tao('li', '', 'sn-dong'), chu = tao('div', '', 'sn-dong-chu');
+    chu.append(tao('b', chinh)); if (phu) chu.append(tao('span', phu));
+    li.append(tao('time', x.ngay_hien, 'sn-ngay'), chu); if (nut) li.append(nut);
+    return li;
+  }
+  function nutNgay(chuNut, thuoc, viec, ten) {
+    const b = tao('button', chuNut, 'nut-vien sn-nut'); b.type = 'button'; b.setAttribute(thuoc, ''); if (ten) b.setAttribute('aria-label', ten);
+    b.onclick = () => doiNgay(b, viec[0], viec[1]);
+    return b;
+  }
+  async function doiNgay(nut, viec, a) {
+    nut.disabled = true; const luot = ++luotSn;
+    try {
+      const r = await api(viec, a);
+      if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1225_loi', 'Chưa lưu được ngày này. Quý khách vui lòng thử lại.'));
+      if (viec === 'them_ngay_nhac') snMoForm = false;
+      if (luot === luotSn) veSinhNhat(r.sinh_nhat);
+      bao('');
+    } catch (e) { nut.disabled = false; bao(e.message, true); }
+  }
+  function formNgay() {
+    const f = tao('form', '', 'sn-form'), chon = (id, nhan, tu, den) => {
+      const l = tao('label'), o = tao('select'); o.id = id; l.append(tao('span', nhan, 'nhan'));
+      const dau = tao('option', nhan); dau.value = ''; o.append(dau);
+      for (let k = tu; k <= den; k++) { const c = tao('option', String(k)); c.value = String(k); o.append(c); }
+      l.append(o); return [l, o];
+    };
+    const ten = oNhap(C('tv1225_ten_dip', 'Tên dịp, ví dụ: Sinh nhật mẹ'), 'sn-ten', '', 'text', { maxlength: 40 }), oTen = ten.children[1];
+    const [lNgay, ngay] = chon('sn-ngay', C('tv1225_ngay', 'Ngày'), 1, 31), [lThang, thang] = chon('sn-thang', C('tv1225_thang', 'Tháng'), 1, 12);
+    const luu = tao('button', C('tv1225_luu', 'Lưu ngày này'), 'nut-vien cyan'); luu.type = 'submit';
+    const hang = tao('div', '', 'sn-hai'); hang.append(lNgay, lThang); f.append(ten, hang, luu);
+    f.onsubmit = e => {
+      e.preventDefault();
+      if (!ngay.value || !thang.value) { bao(lyDo.ngay_nhac_khong_dung, true); return; }
+      doiNgay(luu, 'them_ngay_nhac', { ngay: ngay.value, thang: thang.value, ten: oTen.value });
+    };
+    return f;
+  }
+  const conNgay = n => n > 0 ? C('tv1225_con', 'còn {con} ngày', { con: so(n) }) : C('tv1225_hom_nay', 'hôm nay');
+  function veCacNgay(s, g) {
+    if (s.nhac.length) {
+      const ds = tao('ul', '', 'sn-ds-ngay'); ds.setAttribute('data-dang-nhac', '');
+      s.nhac.forEach(x => ds.append(dongNgay(x, x.ma ? x.ten : C('tv1225_sn', 'Sinh nhật Quý khách'), conNgay(x.con),
+        x.ma ? nutNgay(C('tv1225_bo', 'Bỏ'), 'data-bo-ngay', ['bo_ngay_nhac', { ma: x.ma }], C('tv1225_bo_ngay', 'Bỏ nhắc {ten} {ngay}', { ten: x.ten, ngay: x.ngay_hien })) : null)));
+      g.append(ds);
+    } else g.append(tao('p', C('tv1225_rong', 'Chưa có ngày nào. Quý khách thêm sinh nhật người thân, ngày kỷ niệm để được nhắc trước mỗi năm.'), 'phu'));
+    if (s.them_duoc) {
+      const f = formNgay(), them = tao('button', C('tv1225_them', 'Thêm ngày để nhắc'), 'nut-vien cyan sn-them'); them.type = 'button'; them.setAttribute('data-them-ngay', '');
+      an(f, !snMoForm); an(them, snMoForm);
+      them.onclick = () => { snMoForm = true; an(f, false); an(them, true); };
+      g.append(them, f);
+    }
+    g.append(tao('p', s.kenh === 'zalo' ? C('tv1225_kenh_zalo', 'The Vagabond nhắc Quý khách qua Zalo trước mỗi dịp.')
+      : s.kenh === 'can_dong_y' ? C('tv1225_kenh_dong_y', 'Để được nhắc qua Zalo, Quý khách bật nhận tin Zalo trong mục Hồ sơ.')
+        : C('tv1225_kenh_trang', 'Lời nhắc và gợi ý bánh hiện tại trang này trước mỗi dịp 30 ngày.'), 'phu nho'));
+    if (!s.da_mua.length) return;
+    const ls = tao('ul', '', 'sn-ds-ngay'); ls.setAttribute('data-da-mua', '');
+    s.da_mua.slice(0, snHet ? undefined : SN_DAU).forEach(x => ls.append(dongNgay(x, x.banh, x.nam.join(', '),
+      x.dang_nhac ? tao('span', C('tv1225_dang', 'Đang nhắc'), 'chip-tt xanh')
+        : s.them_duoc ? nutNgay(C('tv1225_nhac', 'Nhắc'), 'data-nhac-ngay', ['them_ngay_nhac', { ngay: x.ngay, thang: x.thang, ten: '' }], C('tv1225_nhac_ngay', 'Nhắc ngày {ngay}', { ngay: x.ngay_hien })) : null)));
+    g.append(tao('h3', C('tv1225_da_mua', 'Những ngày Quý khách đã đặt bánh'), 'sn-tieu'), ls);
+    if (!snHet && s.da_mua.length > SN_DAU) {
+      const b = tao('button', C('tv1225_xem_het', 'Xem tất cả {so} ngày', { so: s.da_mua.length }), 'nut-vien sn-them'); b.type = 'button'; b.setAttribute('data-xem-het', '');
+      b.onclick = () => { snHet = true; veSinhNhat(snVe); }; g.append(b);
+    }
+  }
+  function veSinhNhat(s) {
+    const g = tim('sinh-nhat'); if (!g) return;
+    snVe = s; snChon = { nguoi: Number((s || {}).nguoi) || 0, ngan_sach: Number((s || {}).ngan_sach) || 0 };
+    an(g, !s); g.replaceChildren(); if (!s) return;
+    /* Banner Birthday Concierge: cụm chữ, dịp gần nhất còn bao nhiêu ngày, bellboy ôm hộp bánh. */
+    const bia = tao('div', '', 'sn-bia'), ten = tao('span', '', 'ten-ct concierge'), hinhBia = tao('img'), ngay = String(s.ngay || '').slice(0, 5);
+    ten.setAttribute('role', 'img'); ten.setAttribute('aria-label', 'Birthday Concierge');
+    hinhBia.src = anhO('anh_tv_bellboy', '/assets/vagabond/web_order/hoa-tiet/bellboy.webp?v=1225'); hinhBia.alt = ''; hinhBia.width = 1000; hinhBia.height = 720;
+    g.append(bia); bia.append(ten, tao('p', !s.nhac.length ? C('tv1225_moi', 'Quý khách thêm ngày, The Vagabond nhớ giúp')
+      : s.con ? (s.ten ? C('tv1225_con_dip', 'Còn {con} ngày tới {ten} {ngay}', { con: s.con, ten: s.ten, ngay }) : C('tv1220_con', 'Còn {con} ngày tới sinh nhật {ngay}', { con: s.con, ngay }))
+        : s.ten ? C('tv1225_nay_dip', 'Hôm nay là {ten}', { ten: s.ten }) : C('tv1220_nay', 'Chúc mừng sinh nhật Quý khách')), hinhBia);
+    g.append(tao('h2', C('tv1220_ten', 'Trợ lý riêng nhắc tiệc cho bạn')));
+    veCacNgay(s, g);
+    if (!s.gan) return;
+    if (s.da_dat) {
+      g.append(tao('h3', C('tv1220_da_dat', 'The Vagabond đã nhận đơn bánh cho dịp này'), 'sn-tieu'), tao('p', C('tv1220_da_dat_chu', 'Quý khách sẽ không nhận thêm lời nhắc cho dịp này.'), 'phu nho'));
+      return;
+    }
+    g.append(tao('h3', C('tv1225_goi_y', 'Gợi ý bánh cho ngày {ngay}', { ngay }), 'sn-tieu'));
+    const nhom = (khoa, nhan, ds) => {
+      const o = tao('div', '', 'chips');
+      ds.forEach(([v, chu]) => {
+        const b = tao('button', chu); b.type = 'button'; b.setAttribute('data-sn-' + khoa, v); b.setAttribute('aria-pressed', snChon[khoa === 'nguoi' ? 'nguoi' : 'ngan_sach'] === v ? 'true' : 'false');
+        b.onclick = () => {
+          snChon[khoa === 'nguoi' ? 'nguoi' : 'ngan_sach'] = v;
+          [...o.children].forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+          chonSinhNhat(snChon.nguoi, snChon.ngan_sach);
+        };
+        o.append(b);
+      });
+      g.append(tao('p', nhan, 'nhan'), o);
+    };
+    nhom('nguoi', C('tv1220_nguoi', 'Số người'), [[0, C('tv1220_tat_ca', 'Tất cả')]].concat([4, 8, 12, 20].map(n => [n, C('tv1220_toi', 'Tới {n} người', { n: n })])));
+    nhom('tien', C('tv1220_tien', 'Ngân sách'), [[0, C('tv1220_moi_gia', 'Mọi mức giá')]].concat([700000, 1000000, 1500000].map(n => [n, C('tv1220_duoi', 'Tới {tien}', { tien: dong(n) })])));
+    if (!s.banh.length) {
+      g.append(tao('p', C('tv1220_het', 'Chưa có bánh phù hợp còn nhận được cho dịp này. Quý khách vui lòng chọn số người hoặc ngân sách khác.'), 'phu'));
+      return;
+    }
+    g.append(tao('p', C('tv1220_nhan', 'Các bánh còn nhận đặt, nhận ngày {ngay}.', { ngay: s.nhan }), 'phu nho'));
+    const ds = tao('div', '', 'sn-ds');
+    s.banh.forEach(b => {
+      const a = tao('a', '', 'sn-banh'); a.href = b.link;
+      const hinh = tao('span', '', 'sn-hinh');
+      if (/^(https:\/\/|\/(files|assets)\/)/.test(b.anh || '')) { const i = tao('img'); i.src = b.anh; i.alt = ''; i.loading = 'lazy'; hinh.append(i); }
+      const chu = tao('span', '', 'sn-chu');
+      chu.append(tao('b', b.ten), tao('small', [b.cm ? b.cm + ' cm' : '', b.nguoi ? C('tv1220_phan', '{a} tới {b} người', { a: b.nguoi[0], b: b.nguoi[1] }) : ''].filter(Boolean).join(' · ')), tao('span', dong(b.gia), 'sn-gia'));
+      a.append(hinh, chu, tao('span', C('tv1220_dat', 'Đặt bánh'), 'sn-dat')); ds.append(a);
+    });
+    g.append(ds);
+  }
+  let luotSn = 0;
+  async function chonSinhNhat(nguoi, tien) {
+    const luot = ++luotSn;
+    try {
+      const r = await api('goi_y_sinh_nhat', { nguoi: nguoi, ngan_sach: tien });
+      if (luot !== luotSn) return; /* khách đã bấm lựa chọn khác, bỏ câu trả lời cũ */
+      if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1220_loi', 'Chưa tải được gợi ý bánh. Quý khách vui lòng thử lại sau.'));
+      veSinhNhat(r.sinh_nhat);
+    } catch (e) { if (luot === luotSn) { veSinhNhat(snVe); bao(e.message, true); } }
   }
 
   /* J1c: lõi ở góc, mỗi hạng theo chi tiêu một cung, hạng cao gần lõi nhất. */
@@ -503,6 +816,7 @@
     const sh = tl && tl.sap_het;
     an(tim('diem-het'), !(dungDuoc && sh && Number(sh.diem) > 0));
     if (sh && Number(sh.diem) > 0) ghepCum(tim('diem-het'), C('tv658_sap_het', '{diem} hết hạn ngày {ngay}. Dùng trước để không mất.', { diem: '{diem}', ngay: '{ngay}' }), { diem: so(sh.diem) + ' ' + C('tv658_diem', 'điểm'), ngay: sh.ngay || '' });
+    luotSn++; veSinhNhat(d.sinh_nhat);
     veT1(tim('the-le'), tl, hang, td);
     veU3(tim('dung-diem'), dungDuoc ? tl : null, d.diem, true);
     const muc = d.muc || { du: 0, tong: 5, thieu_qua: [] };
@@ -544,10 +858,18 @@
     }
     tim('diem-vi').textContent = so(d.diem);
     tim('the-tv-hang').textContent = tim('hang-chip').textContent;
+    /* Ảnh thẻ quản lý chọn ở Cài đặt hạng thành viên được dùng trước, rồi tới mẫu The Vagabond đã thiết kế, rồi tới thẻ chữ. */
+    const maHang = String((hang && hang.ten_hang) || '').trim().toLowerCase(), hinhThe = tim('the-tv-hinh');
+    const anhHang = /^\/files\//.test((hang && hang.anh) || '') ? hang.anh : HANG_CO_THE.indexOf(maHang) >= 0 ? '/assets/vagabond/web_order/the-hang/' + maHang + '.webp?v=1223' : '', coThe = !!anhHang;
+    if (coThe) { hinhThe.src = anhHang; hinhThe.alt = C('tv1223_the_hang', 'Thẻ thành viên {hang}', { hang: hang.ten_hang }); }
+    else hinhThe.removeAttribute('src');
+    an(hinhThe, !coThe); tim('the-tv').classList.toggle('co-hinh', coThe);
     tim('the-tv-ma').textContent = d.ma_tv || '';
     tim('the-tv-ten').textContent = [hs.ten || d.ten || '', d.sdt ? String(d.sdt).slice(0, 4) + ' *** ' + String(d.sdt).slice(-3) : ''].filter(Boolean).join(' · ');
     if (d.ma_tv) veQr(tim('qr-tv'), d.ma_tv);
   }
+
+  const HANG_CO_THE = ['explorer', 'voyager', 'vagabonder', 'ambassador', 'family'];
 
   /* ---------- biểu mẫu hồ sơ (dùng cho cả tab Hồ sơ và bước quà) ---------- */
   function oNhap(nhan, id, gt, kieu, them) {
@@ -610,13 +932,25 @@
     const chu = tao('span', ''); chu.append(tao('b', C('tv6_dy_tieu_de', 'Đồng ý nhận tin từ Vagabond qua Zalo')),
       tao('small', C('tv6_dy_mo_ta', 'Quà sinh nhật, voucher, báo đơn bánh. Tắt lúc nào cũng được trong trang thành viên.')));
     dy.append(ck, chu); f.append(dy);
+    if (cheDo !== 'qua') { /* v1220: khách chọn nơi nhận nhắc sinh nhật hoặc ngừng nhắc */
+      const o = tao('div', '', 'o-st'), ds = tao('div', '', 'chips');
+      o.append(tao('span', C('tv1220_kenh', 'Nhắc sinh nhật'), 'nhan'));
+      [['Zalo', C('tv1220_k_zalo', 'Qua Zalo')], ['Trang thành viên', C('tv1220_k_trang', 'Chỉ trên trang này')], ['Không nhắc', C('tv1220_k_tat', 'Không nhắc')]].forEach(([v, ten]) => {
+        const b = tao('button', ten); b.type = 'button'; b.setAttribute('data-kenh-nhac', v); b.setAttribute('aria-pressed', (hs.kenh_nhac || 'Zalo') === v ? 'true' : 'false');
+        b.onclick = () => ds.querySelectorAll('[data-kenh-nhac]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        ds.append(b);
+      });
+      o.append(ds, tao('small', C('tv1220_k_ghi', 'Nhắc qua Zalo cần bật ô đồng ý nhận tin ở trên. Lời nhắc tự dừng khi Quý khách đã đặt bánh.'), 'phu nho'));
+      f.append(o);
+    }
     const nut = tao('button', cheDo === 'qua' ? C('tv6_nhan_qua_nut', 'Nhận quà {uu_dai}', { uu_dai: soQua(d && d.qua && d.qua.uu_dai) }) : C('tv6_luu_ho_so', 'Lưu hồ sơ'), 'chinh rong');
     nut.id = cheDo === 'qua' ? 'nut-nhan-qua' : 'nut-luu-hs'; f.append(nut);
   }
   function docForm(f) {
     const gt = id => { const o = f.querySelector('#' + id); return o ? String(o.value || '').trim() : ''; };
     const ck = f.querySelector('#o-dong-y');
-    return { ten: gt('o-ten'), ngay: gt('o-ngay'), thang: gt('o-thang'), nam: gt('o-nam'), email: gt('o-email'),
+    const kn = Array.prototype.filter.call(f.querySelectorAll('[data-kenh-nhac]'), b => b.getAttribute('aria-pressed') === 'true')[0];
+    return { kenh_nhac: kn ? kn.getAttribute('data-kenh-nhac') : undefined, ten: gt('o-ten'), ngay: gt('o-ngay'), thang: gt('o-thang'), nam: gt('o-nam'), email: gt('o-email'),
       so_thich: Array.prototype.filter.call(f.querySelectorAll('[data-st]'), b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-st')),
       dong_y_zalo: !!(ck && ck.checked) };
   }
@@ -649,21 +983,44 @@
      có mã mới. Lỗi mạng không chặn trang hồ sơ. */
   let viBao = '';
   async function capVi(d) {
-    if (!d || !(Number(d.vi_cho) > 0)) return '';
+    if (!d || !(Number(d.vi_cho) > 0 || (d.ho_chieu && d.ho_chieu.cho))) return '';
     try {
       const r = await api('cap_vi_tv', {});
       const n = ((r && r.ok && r.moi) || []).length;
       return n ? C('tv6_vi_moi', 'Quý khách vừa nhận {so} quà mới trong Ví quà, đưa mã cho thu ngân khi thanh toán.', { so: n }) : '';
     } catch (e) { return ''; }
   }
+  /* Nhận quà của mã QR vừa quét. Máy chủ trả lại đúng quà cũ khi quét lại nên gọi mấy lần cũng một phần quà. */
+  let loiQua = '', daHoiQua = false;
+  async function moQua() {
+    loiQua = '';
+    if (daHoiQua) return '';
+    const r = await api('qua_qr.nhan', { ma: maQua });
+    daHoiQua = r.ly_do !== 'chua_dang_nhap';
+    if (!r.ok) { loiQua = lyDo[r.ly_do] || C('tv1218_loi_nhan', 'Chưa nhận được quà. Quý khách vui lòng tải lại trang.'); return ''; }
+    if (r.trang_thai === 'da_dung') { loiQua = lyDo.qua_da_dung; return ''; }
+    if (r.trang_thai === 'het_han') { loiQua = lyDo.qua_het_han; return ''; }
+    return r.cu ? C('tv1218_qua_cu', 'Quà {qua} đã nằm trong Ví của Quý khách, dùng đến hết {han}.', { qua: r.qua || '', han: r.han || '' })
+      : C('tv1218_qua_moi', 'Quý khách đã nhận quà {qua}, dùng đến hết {han}.', { qua: r.qua || '', han: r.han || '' });
+  }
+  /* Trước khi đăng nhập: khách thấy ngay quà là gì, còn hạn tới bao giờ. */
+  async function gioiThieuQua() {
+    const r = await api('qua_qr.xem?ma=' + encodeURIComponent(maQua));
+    if (!r.ok) { bao(lyDo[r.ly_do] || lyDo.qua_khong_thay, true); return; }
+    const cau = document.querySelector('.cl-cau');
+    if (cau) cau.textContent = r.da_nhan ? C('tv1218_moi_da_nhan', 'Quà {qua} đã được nhận. Đăng nhập đúng số điện thoại đã nhận để xem lại trong Ví.', { qua: r.qua || '' })
+      : C('tv1218_moi_mo', 'Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}.', { qua: r.qua || '', han: r.han || '' });
+  }
   async function hoSo() {
     let d = await api('toi');
     if (!d.ok) { moDangNhap(); if (d.ly_do !== 'chua_dang_nhap') bao(lyDo[d.ly_do] || (chuWeb("thanh_vien_a6daf06ad", "Không đọc được hồ sơ.")), true); return false; }
     if (quayQua) return buocQua(d);
-    viBao = await capVi(d);
+    const cauQua = maQua ? await moQua() : '';
+    viBao = [cauQua, await capVi(d)].filter(Boolean).join(' ');
     if (viBao) d = await api('toi');
     veHoSo(d);
     if (viBao) { moTab('vi'); bao(viBao); }
+    else if (loiQua) { moTab('vi'); bao(loiQua, true); }
     else if (tuLoiMoi && ((d.muc || {}).thieu_qua || []).length) moTab('ho-so');
     return true;
   }
@@ -834,7 +1191,8 @@
       if (!sanSang.otp) { nutMa().forEach(n => n.disabled = true); bao(lyDo.chua_mo); }
       /* v658: trang đăng nhập Club đã có câu mời riêng (khối CLUB), dòng trạng thái để trống tới khi có việc cần báo. */
       else if (!maDon) bao(quayQua ? C('tv767_qua_bat_dau', 'Nhập số điện thoại để nhận quà.') : '');
-      if (tuLoiMoi && !quayQua) {
+      if (maQua && !quayQua) await gioiThieuQua();
+      else if (tuLoiMoi && !quayQua) {
         const cau = document.querySelector('.cl-cau');
         if (cau) cau.textContent = C('tv821_cau_moi', 'Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.');
       }

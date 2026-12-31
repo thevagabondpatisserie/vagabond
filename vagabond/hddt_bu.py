@@ -216,7 +216,7 @@ def moc_bill_du_gio(bay_gio, so_gio=GIO_CHO_TRUOC_KHI_XUAT):
 
 
 LY_DO_BO_QUA_RAI = {
-	"chua_pt", "chua_thay_tien", "pt_sai_nguon", "thieu_ma", "thieu_khach_no",
+	"chua_pt", "chua_thay_tien", "don_0_dong", "pt_sai_nguon", "thieu_ma", "thieu_khach_no",
 	"tang_cho_duyet", "tang_tu_choi", "ngoai_chuoi",
 }
 

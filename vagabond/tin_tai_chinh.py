@@ -443,7 +443,7 @@ def nhac_tien_ra():
 		# v718: phép đọc dời về sao_ke_cho, cùng nguồn với màn Sao kê chưa có chứng từ.
 		from vagabond import sao_ke_cho
 
-		kq = tcc.soan_ra([dict(g, tien=g["con"]) for g in sao_ke_cho.tien_ra(GIO_CHUA_GAN)], GIO_CHUA_GAN)
+		kq = tcc.soan_ra([dict(g, tien=g["con"]) for g in sao_ke_cho.tien_ra(GIO_CHUA_GAN)], GIO_CHUA_GAN, hom_nay=nowdate())
 		if not kq:
 			return
 		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", kq[0], kq[1], link=_link("/sao-ke-chua-co-chung-tu"),

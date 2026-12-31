@@ -65,7 +65,8 @@ def _vong_doi():
 		dung("chờ trả, đếm ngược 24 giờ, có nút thẻ", h.get("tieu") == "Đang chờ thanh toán" and 86300 < (h.get("con_giay") or 0) <= 86400 and "/tra-the/" in h["tra_the"]["link"])
 		dung("không lộ địa chỉ", "Đường Giả" not in json.dumps(x, ensure_ascii=False))
 
-		dung("sang cổng OnePay", str((_khach_tao_gd(d) or {}).get("url")).startswith("https://mtf.onepay.vn/paygate/vpcpay.op?"))
+		url = str((_khach_tao_gd(d) or {}).get("url"))
+		dung("sang cổng OnePay, chỉ nhận thẻ (v1258)", url.startswith("https://mtf.onepay.vn/paygate/vpcpay.op?") and "vpc_CardList=INTERNATIONAL" in url)
 		gd = _nk(d)[0]
 		la("giao dịch chờ", (gd["ma"], gd["so_tien"], gd["trang_thai"]), (d + "-1", 200000.0, "cho"))
 		la("chữ ký giả bị từ chối", _goi_ipn(_ket_qua(d + "-1", 200000, khoa="FFFF" + KHOA[4:])), op.DAP_IPN_SAI)

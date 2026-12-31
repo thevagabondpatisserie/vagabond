@@ -191,15 +191,15 @@ def _doc_quay(tu, den):
 	return ra
 
 
-def _doc_van_don(tu, den, ds_diem):
+def _doc_van_don(tu, den, ds_diem, loc=None):
 	"""Van Don của khách trong khoảng; vận đơn kho cũ không hiện ở màn của Sales (v1102).
 	Mỗi bản mang sẵn dòng nguồn Pancake để gop_van_don dùng khi không thuộc đơn chat,
 	web nào, và khối vận đơn `vdo` để màn làm việc giao hàng."""
 	from vagabond import van_don
 
-	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]]}),
+	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach(loc or {"ngay_giao": ["between", [tu, den]]}),
 		fields=sorted(set(t.O_VAN_DON) | {"creation", "khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup", "don_si"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si", "don_event"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -209,6 +209,10 @@ def _doc_van_don(tu, den, ds_diem):
 	for d in ds:
 		if d.don_si:
 			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
+			continue
+		if d.don_event:
+			ra.append({"name": d.name, "don_event": d.don_event, "dong": _dong_vd_si(d, mon.get(d.name), "event", d.don_event),
+				"goc": d, "mon": mon.get(d.name)})
 			continue
 		tu_lay = t.hen_tu_lay(d)
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
@@ -241,10 +245,10 @@ def _khoi_vd(d, mon):
 	return v
 
 
-def _dong_vd_si(d, mon):
-	"""Vận đơn của đơn sỉ web. Quyền xem đơn sỉ có thì gop_si ghép vào dòng đơn; không thì đứng riêng."""
-	r = t.dong("si", d.ma_don or d.name, d.ngay_giao, d.khach, mon, gio=_gio_vd(d), tt=t.tt_van_don(d.trang_thai) or "cho_giao",
-		nhan_tt=d.trang_thai, mo=d.don_si, sdt=d.sdt, dia_chi=d.dia_chi)
+def _dong_vd_si(d, mon, nguon="si", mo=None):
+	"""Vận đơn của đơn sỉ web, đơn event. Có quyền xem đơn gốc thì gop_si, gop_event ghép vào dòng đơn; không thì đứng riêng."""
+	r = t.dong(nguon, d.ma_don or d.name, d.ngay_giao, d.khach, mon, gio=_gio_vd(d), tt=t.tt_van_don(d.trang_thai) or "cho_giao",
+		nhan_tt=d.trang_thai, mo=mo or d.don_si, sdt=d.sdt, dia_chi=d.dia_chi)
 	r.update({"vd": d.name, "vdo": _khoi_vd(d, mon)})
 	return r
 
@@ -283,7 +287,8 @@ def _doc_tkr(tu, den, ds_diem):
 	return ra
 
 
-def _doc_si(tu, den):
+def _doc_si(tu, den, ca_qua_han=False):
+	"""ca_qua_han: màn mở mặc định thì đơn sỉ còn mở mà quá hạn trước khoảng đọc vẫn phải thấy (chip Đơn cũ chưa xong)."""
 	from vagabond import banh_si
 	from vagabond.si_van_don import can_van_don, chua_toi
 
@@ -292,13 +297,18 @@ def _doc_si(tu, den):
 		# v770: đơn sỉ xếp theo ngày đang hẹn (ngày chốt, hoặc ngày khách muốn khi
 		# chưa chốt) và ghi rõ trạng thái lịch khi chưa chốt.
 		ngay = r.get("ngay_hen") or r.get("ngay")
-		if not t.trong_khoang(ngay, tu, den):
+		sot = ca_qua_han and ngay and str(ngay) < str(tu) and r.get("trang_thai") in ("cho_tt", "cho_giao")
+		if not sot and not t.trong_khoang(ngay, tu, den):
 			continue
 		mon = [{"ma": x.get("ma"), "ten": x.get("ten"), "sl": x.get("sl")} for x in r.get("dong") or []]
 		nhan = r.get("nhan") if r.get("lich", "da_chot") == "da_chot" else r.get("lich_nhan")
 		ra.append(t.dong("si", r.get("ma"), ngay, r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
 			nhan_tt=nhan, mo=r.get("name"), tien=r.get("tong")))
 		ra[-1]["tao"] = str(r.get("dat_luc") or "")[:16]
+		# Chữ Công nợ và nút Chốt ngày giao trên thẻ đọc hai cờ này.
+		ra[-1]["cong_no"] = 0 if r.get("tra_truoc") else 1
+		ra[-1]["cho_xep"] = 1 if r.get("lich") == "cho_xep" and r.get("trang_thai") == "cho_giao" else 0
+		ra[-1]["cho_phi"] = 1 if r.get("phi_tt") == "chua_ro" and r.get("trang_thai") in ("cho_tt", "cho_giao") else 0
 		ra[-1]["phan_cong"] = 1 if can_van_don(r.get("lich"), r.get("trang_thai")) else 0
 	# Hoá đơn xuất lúc bánh rời kho, vận đơn huỷ sau đó: bánh chưa tới quán, còn phải phân công lại.
 	con = chua_toi([r["mo"] for r in ra if r["tt"] == "da_giao"])
@@ -306,6 +316,29 @@ def _doc_si(tu, den):
 		if r["mo"] in con:
 			r.update({"chua_toi": 1, "phan_cong": 1})
 	return ra
+
+
+def _doc_event(tu, den, chi=None):
+	"""Đơn event, tea break, bánh công ty đã lên (Hop Dong Ban Hang có ma_event). Vận đơn đọc theo đơn, không theo khoảng
+	ngày: ngày giao của đơn event là nguồn duy nhất. Báo giá, hợp đồng chưa thành đơn thì không nằm ở đây.
+	`chi`: chỉ đọc các đơn này (ca bench không đụng đơn thật)."""
+	from vagabond import don_event as de, event_van_don
+
+	ra = []
+	loc = {"ma_event": ["is", "set"], "ngay_su_kien": ["between", [tu, den]]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi)]
+	ten = frappe.get_all(de.DT, filters=loc, pluck="name", limit_page_length=0)
+	vd = _doc_van_don(tu, den, [], {"don_event": ["in", ten]}) if ten else []
+	co, hom_nay = {v["don_event"]: v for v in vd}, nowdate()
+	for n in ten:
+		doc = frappe.get_doc(de.DT, n)
+		ev = dict(de._tom_tat(doc, hom_nay), tao=str(doc.creation or ""))
+		r = t.dong_event(ev, de._tien_don(doc), hom_nay, n in co)
+		if n in co and event_van_don.lech(ev, co[n]["goc"], co[n]["mon"]):
+			r["vd_lech"] = 1
+		ra.append(r)
+	return t.gop_event(ra, vd)
 
 
 def _anh(rows):
@@ -368,6 +401,7 @@ def danh_sach(tu=None, den=None):
 	hom_nay = nowdate()
 	gio_nay = now_datetime()
 	phut_nay = gio_nay.hour * 60 + gio_nay.minute
+	mac_dinh = not tu and not den
 	tu, den = t.chuan_khoang(tu, den, hom_nay, _ngay)
 	ds_diem = _ds_diem()
 	an = []
@@ -387,11 +421,20 @@ def danh_sach(tu=None, den=None):
 	ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
 	goc = t.chot_ngay(goc, ngay_vd, tu, den)
 	vd_si = [v for v in vd if v.get("don_si")]
-	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
+	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si") and not v.get("don_event")])
 	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
 	if _co_quyen(_quyen_tkr()):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
-	rows += t.gop_si(_thu("si", lambda: _doc_si(tu, den), an) if _co_quyen(_quyen_si()) else [], vd_si)
+	si = _thu("si", lambda: _doc_si(tu, den, mac_dinh), an) if _co_quyen(_quyen_si()) else []
+	cu = {r["mo"]: r["ngay"] for r in si if r["ngay"] < str(tu)}
+	if cu:
+		# Đơn sỉ quá hạn đứng ngoài khoảng: đọc đúng vận đơn của nó, không thì đơn đang giao hiện thành Cần phân công.
+		vd_si += [v for v in _thu("pancake", lambda: _doc_van_don(min(cu.values()), tu, ds_diem), an) if v.get("don_si") in cu]
+	rows += t.gop_si(si, vd_si)
+	from vagabond import don_event
+
+	rows += (_thu("event", lambda: _doc_event(tu, den), an) if don_event.xem_duoc()
+		else t.gop_event([], [v for v in vd if v.get("don_event")]))
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

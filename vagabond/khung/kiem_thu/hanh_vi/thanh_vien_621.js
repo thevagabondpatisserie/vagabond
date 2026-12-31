@@ -129,6 +129,17 @@ function hoSoDu(them) {
     dung('mã dùng được', chuOf(ve[1]).indexOf('Dùng được') >= 0 && chuOf(ve[1]).indexOf('Hạn 06/11/2026') >= 0);
   });
 
+  await ca('thẻ thành viên: mỗi hạng đúng mẫu thẻ của hạng đó và tệp ảnh có thật; hạng lạ hay chưa có hạng thì giữ thẻ chữ', async function () {
+    var fs = require('fs'), path = require('path'), goc = path.resolve(__dirname, '..', '..', '..', 'public', 'web_order', 'the-hang');
+    var xem = async function (ten, anh) { var t = await K.dungTrang({ san_sang: SS, toi: hoSoDu({ hang: ten && { ten_hang: ten, anh: anh || '' } }) }), h = t.tim('the-tv-hinh'); return K.an(h) ? '' : [String(h.src || h.getAttribute('src')).split('/').pop().split('?')[0], h.alt]; };
+    for (var h of ['EXPLORER', 'VOYAGER', 'VAGABONDER', 'AMBASSADOR', 'FAMILY']) {
+      bang(h, await xem(h), [h.toLowerCase() + '.webp', 'Thẻ thành viên ' + h]); dung('có tệp ' + h, fs.statSync(path.join(goc, h.toLowerCase() + '.webp')).size > 5000);
+    }
+    bang('ảnh thẻ chọn ở Cài đặt hạng được dùng trước, kể cả hạng tự đặt', [await xem('VOYAGER', '/files/the-moi.png'), await xem('HẠNG LẠ', '/files/la.png'), (await xem('VOYAGER', 'https://evil.example/a.png'))[0]],
+      [['the-moi.png', 'Thẻ thành viên VOYAGER'], ['la.png', 'Thẻ thành viên HẠNG LẠ'], 'voyager.webp']);
+    bang('hạng lạ, chưa có hạng', [await xem('HẠNG LẠ'), await xem(null)], ['', '']);
+  });
+
   await ca('hồ sơ: sửa tên, ngày sinh, món hay chọn, đồng ý Zalo rồi Lưu gửi đúng dữ liệu; hình bánh làm ảnh đại diện', async function () {
     var lan = 0;
     var t = await K.dungTrang({ san_sang: SS, toi: function () { lan++; return hoSoDu(); }, luu_ho_so: { ok: 1 } });
@@ -146,7 +157,7 @@ function hoSoDu(them) {
     await K.nghi(3);
     var l = t.cac('luu_ho_so');
     bang('một lần lưu', l.length, 1);
-    bang('đúng dữ liệu', l[0].a.dat, { ten: 'Lan Anh Nguyễn', ngay: '14', thang: '11', nam: '1990', email: '', so_thich: ['tart'], dong_y_zalo: false });
+    bang('đúng dữ liệu', l[0].a.dat, { kenh_nhac: "Zalo", ten: 'Lan Anh Nguyễn', ngay: '14', thang: '11', nam: '1990', email: '', so_thich: ['tart'], dong_y_zalo: false });
     dung('có mã chống giả mạo', l[0].csrf === 'csrf-gia');
     dung('đọc lại hồ sơ', lan >= 2);
     bang('đã nhận quà rồi: lưu hồ sơ không gọi nhận quà', t.cac('nhan_qua').length, 0);

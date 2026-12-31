@@ -27,6 +27,9 @@ def nap(ten, g):
 def _g():
 	g = dict(getdate=_ngay, ghi_so_dieu_kien=ghi_so_dieu_kien, SO_NGAY_KEO=14, TRAN_KEO_HOM_TRUOC=40)
 	nap("_duoc_tu_keo", g)
+	# Bill quầy có tệp ca riêng thu_bill_quay_cu_1229; ở đây chỉ đơn Sales nên phép soát không được hỏi đơn nào.
+	g["_hoi_cua_ghi_so"] = lambda ten: la("đơn Sales không đi phép soát bill quầy", ten, None)
+	nap("_soat_bill_quay_cu", g)
 	return g
 
 
@@ -88,6 +91,9 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 				dat(v)
 		if cu[0] is None:
 			sys.modules.pop("vagabond.kenh_zalo", None)
+		if cu[1] is None and "kenh_zalo" in vagabond.__dict__:
+			# Trả gói về như chưa nạp, không thì ca sau `from vagabond import kenh_zalo` ra None.
+			del vagabond.kenh_zalo
 	return so
 
 

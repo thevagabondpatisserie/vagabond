@@ -609,21 +609,21 @@ def dong_bo_tai_khoan(tk, cfg, ma, phien, bay_gio=None):
 
 
 def co_nhom_nhan():
-	"""Có nhóm Zalo nào đang nhận tin Meta lỗi không. Không có thì màn hiện cảnh
+	"""Có ai đang nhận tin Meta lỗi không: nhóm Zalo, hoặc (v1232) người Marketing nhận qua app. Không có thì màn hiện cảnh
 	báo cấu hình, không coi là đã báo."""
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	try:
 		if not kenh_zalo._bat():
 			return False
 		loai, chu_de = kenh_zalo.TIN[MA_TIN][3], kenh_zalo.TIN[MA_TIN][4]
-		return bool(kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), loai, chu_de, MA_TIN))
+		return bool(kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), loai, chu_de, MA_TIN) or nguoi_giu.nhom_marketing())
 	except Exception:
 		return False
 
 
 def _bao_loi(tk, loi):
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	_luu_trang_thai(tk, loi=CAU_LOI.get(loi.loai, ""), loai_loi=loi.loai, luc_loi=str(now_datetime()))
 	if loi.loai in LOI_TU_THU_LAI:
@@ -631,7 +631,8 @@ def _bao_loi(tk, loi):
 	kenh_zalo.bao(
 		"canh_bao", "he_thong", "Đọc chi phí quảng cáo Meta bị dừng",
 		dong=["Tài khoản quảng cáo %s" % tk, CAU_LOI.get(loi.loai, "")],
-		link="/chi-phi-quang-cao-meta", khoa="meta_loi:%s:%s:%s" % (tk, loi.loai, nowdate()), ma_tin="mkt_meta_loi")
+		link="/chi-phi-quang-cao-meta", khoa="meta_loi:%s:%s:%s" % (tk, loi.loai, nowdate()), ma_tin="mkt_meta_loi",
+		nguoi_giu=nguoi_giu.nhom_marketing())
 
 
 def dong_bo_tu_dong():

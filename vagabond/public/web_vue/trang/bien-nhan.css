@@ -64,6 +64,7 @@
 .bn6-tong{display:flex;justify-content:space-between;align-items:baseline;margin:12px -18px -16px;padding:14px 18px;background:linear-gradient(90deg,rgba(79,219,242,.18),rgba(79,219,242,.05))}
 .bn6-tong b{font-size:24px;color:#4FDBF2}
 .bn6-cuoi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.bn6-ten-qua{display:block;width:172px;height:100px;margin:0 0 12px;background:#4FDBF2;-webkit-mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat;mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat}
 .bn6-vien{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid rgba(79,219,242,.6);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:15px;line-height:1;text-decoration:none;cursor:pointer}
 @media print{.in-an,.bn6-cuoi,.bn6-luoi,.bn6-nut,.bn6-bang,.bn6-gach,.bn6-chep em,.bn-banner,header,footer{display:none!important}
   body{background:#fff!important;color:#000!important}.bn6-tt,.bn6-the{border-color:#999;background:none}.bn6-so,.bn6-tong b{color:#000}}

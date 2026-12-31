@@ -50,7 +50,7 @@ module.exports = [
       await t.click('#coIn'); require('fs').writeFileSync(process.env.VGB_CO_IN, await t.evaluate(function () { return window.__in || ''; }));
     }
   }),
-  canh('co-sua', async function (t) { await mo(t); await t.click('[data-como="3_0"]'); await t.click('[data-comau="3_0"][data-k="tim"]'); await t.click('[data-cocola="3_0"][data-k="to"]'); await t.evaluate(function () { document.querySelector('[data-cothe="3_0"]').scrollIntoView(); }); }),
+  canh('co-sua', async function (t) { await mo(t); await t.click('[data-como="3_0"]'); await t.click('[data-comau="3_0"][data-k="tim"]'); await t.click('[data-cocola="3_0"][data-k="200"]'); await t.evaluate(function () { document.querySelector('[data-cothe="3_0"]').scrollIntoView(); }); }),
   canh('co-them', async function (t) { await mo(t); await t.click('[data-como="1_1"]'); await t.type('[data-cochu="1_1"]', 'Mừng thọ bà ngoại'); await t.waitForTimeout(200);
     var o = await t.evaluate(function () { return [document.activeElement.getAttribute('data-cochu'), document.getElementById('coIn').textContent]; });
     if (o[0] !== '1_1' || !/In 9 cờ/.test(o[1])) throw new Error('gõ chữ mất ô hoặc đếm sai: ' + o.join(' ')); }),

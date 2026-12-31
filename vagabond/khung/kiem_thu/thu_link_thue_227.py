@@ -71,7 +71,8 @@ def _tao_link():
 		"link_khach": lambda x: "https://order.example" + x, "ky_link": ky_link,
 		"da_gui": da_gui, "now_datetime": lambda: gio,
 		"getdate": lambda x: datetime.fromisoformat(str(x)).date(),
-		"get_datetime": lambda x: x, "timedelta": timedelta, "_xhd_token": lambda n: "qr-cu"}
+		"get_datetime": lambda x: x, "timedelta": timedelta, "_xhd_token": lambda n: "qr-cu",
+		"qua_qr": SimpleNamespace(cho_khach=lambda *a, **k: None)}
 	exec(compile(ast.fix_missing_locations(ast.Module(body=cac, type_ignores=[])), "link-thuc", "exec"), ns)
 	goi = ns["pos_link_xhd"]
 	q = parse_qs(urlparse(goi("SI-227", 1)["url"]).query)

@@ -56,7 +56,7 @@ def _dong_web(d):
 		ten = _RE_DAU_DONG.sub("", manh[0], count=1)
 		g = co._RE_GIO.match(ten)
 		if g and re.search(r"\d", g.group(0)):
-			x["truoc"], ten = g.group(0).strip(_DAU_NGAN), ten[g.end():]
+			x["truoc"], ten = g.group(0).strip(_DAU_NGAN), _RE_DAU_DONG.sub("", ten[g.end():].lstrip(_DAU_NGAN), count=1)
 		x["ten"], x["co"] = co.ten_gon(ten)
 	cuoi = None
 	for manh_chu, b in list(zip(manh, bits))[0 if dau else 1:]:
@@ -270,6 +270,28 @@ def _bo_kem_da_co(ds, mon):
 		b["kem"] = [{k: v for k, v in x.items() if v is not None} for x, i, _n in cum if i not in du]
 
 
+def _cung_ten_rieng(ten, mon):
+	"""Tên trên web và tên mã hàng viết khác nhau nhưng cùng tên riêng trong ngoặc kép: 'Hộp bánh dứa Tết 2027 "Eau de Mùi" Hộp 9 bánh'
+	là "Hộp bánh tết Eau De Mùi, năm 2027, Hộp 9 cái". Mọi con số phải khớp, để hộp 9 không nhận nhầm là hộp 6."""
+	m = re.search(r"[\"“”]([^\"“”]{4,})[\"“”]", str(ten or ""))
+	rieng, co_ten = _chuan(m.group(1)) if m else "", " %s " % _chuan(mon)
+	return bool(rieng) and " %s " % rieng in co_ten and set(re.findall(r"\d+", _chuan(ten))) <= set(re.findall(r"\d+", co_ten))
+
+
+def _gop_giong(ds):
+	"""Nhiều chiếc cùng một bánh, cùng chữ (15 hộp cùng thiệp để trắng) thì hiện một lần kèm số chiếc ("sl").
+	Chiếc có đồ kèm thì để riêng, vì gộp lại không rõ đồ kèm là của một chiếc hay của mọi chiếc."""
+	ra = []
+	for b in ds:
+		co_chu = b["o"] is None or b["mau"] or b["khong_co"] or b["chuc"] or b["thiep"]
+		cu = next((x for x in ra if co_chu and not b["kem"] and {k: v for k, v in x.items() if k != "sl"} == b), None)
+		if cu:
+			cu["sl"] = cu.get("sl", 1) + 1
+		else:
+			ra.append(b)
+	return ra
+
+
 def ghep(mon, ghi, khac=""):
 	"""Gắn từng phần của ghi chú vào đúng bánh trên đơn, ghi thẳng vào mon (ten_ngan, co, mau, an) và trả khối "gc".
 
@@ -287,19 +309,24 @@ def ghep(mon, ghi, khac=""):
 		mon[candle[0]]["mau"] = ", ".join(c + (" %d cái" % m["sl"] if len(ds_mau) > 1 else "") for m, c in ds_mau)
 		for m, c in ds_mau:
 			m["an"] = 1
+	da_gan = {}
 	for b in gc["banh"]:
 		k, b["o"] = co.khoa(b["ten"]) if b["ten"] else "", None
-		cung = [i for i in banh if k and co.khoa(mon[i].get("ten")) == k]
+		cung = [i for i in banh if k and co.khoa(mon[i].get("ten")) == k] or [i for i in banh if k and _cung_ten_rieng(b["ten"], mon[i].get("ten"))]
 		dung = [i for i in cung if co.ten_gon(mon[i].get("ten"))[1] == b["co"]]
 		if k:
 			# Cùng tên mà khác cỡ là ghi chú cũ: vẫn gắn vào bánh, nhưng giữ cỡ trên ghi chú để người đọc thấy.
-			b["o"] = (dung or cung or [None])[0]
+			# Một mã nằm ở hai dòng (10 hộp và 5 hộp) thì đủ số dòng đầu mới sang dòng sau.
+			chon = dung or cung or [None]
+			b["o"] = next((i for i in chon if i is not None and da_gan.get(i, 0) < float(mon[i].get("sl") or 0)), chon[0])
+			da_gan[b["o"]] = da_gan.get(b["o"], 0) + 1
 			b["lech_co"] = 1 if cung and not dung and b["co"] else 0
 		elif len(banh) == 1:
 			b["o"] = banh[0]
 		if b["mau"] and b["o"] is not None and _chuan(b["mau"]) == _chuan(mon[b["o"]].get("mau")):
 			b["mau"] = ""
 	_bo_kem_da_co(gc["banh"], mon)
+	gc["banh"] = _gop_giong(gc["banh"])
 	# Đơn nhiều loại bánh: nơi xem ghi chú tách khỏi danh sách món phải ghi lời chúc nào của bánh nào.
 	gc["nhieu"] = 1 if gc["banh"] and len(banh) > 1 else 0
 	khac = str(khac or "").strip()

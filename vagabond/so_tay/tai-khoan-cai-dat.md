@@ -479,6 +479,8 @@ Mỗi sáng máy đọc số bán, lô sắp hết hạn, bánh có thể thiế
 4. Không cần làm: bấm [[Bỏ qua]], chọn lý do và ngày nhắc lại.
 5. Theo dõi ở thẻ [[Đã giao]], [[Xong]], [[Bỏ qua]].
 6. Người nhận mở việc, bấm [[Đang làm]], xong bấm [[Báo đã xong]] và ghi ngắn kết quả.
+7. Giao nhầm người: quản lý mở việc, bấm [[Chuyển người]].
+8. Việc bánh mùa có nút [[Mở Đếm bánh]] hoặc [[Mở Bánh mùa]] để tới thẳng chỗ làm.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -564,6 +566,25 @@ Từ khoá: bật thông báo để dùng app, app bị khoá, không vào đư�
 - Đang bị khoá vẫn chấm công được: bấm [[Vào ca, Ra ca]].
 - Máy tính, iPhone dưới iOS 16.4 và trình duyệt không nhận được thông báo thì không bị khoá.
 - Đã bật ở app trên màn hình chính rồi thì mở link từ Zalo bằng Safari không bị khoá.
+
+## Số thông báo ở góc biểu tượng app
+Từ khoá: số ở góc app, số đỏ trên biểu tượng app, huy hiệu, badge, số thông báo ngoài màn hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Thông báo (/thong-bao) | [[Bật thông báo trên máy này]] |
+
+Biểu tượng app ngoài màn hình hiện số việc đang chờ cộng tin chưa đọc, cùng số với chuông trong app.
+
+**Các bước**
+1. iPhone từ iOS 16.4: làm đủ mục Bật thông báo trên điện thoại. Không phải bật gì thêm.
+2. Số cập nhật khi có thông báo mới và khi mở app.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Có thông báo mà không thấy số | iPhone vào Cài đặt > Thông báo > ERP The Vagabond, bật Huy hiệu |
+| Android không có số | Android không cho app web đặt số, máy tự hiện dấu chấm khi còn thông báo chưa mở |
 
 ## Nhận tin việc qua Zalo riêng
 Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, link nối Zalo, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo
@@ -712,7 +733,7 @@ Chuông gộp hai thứ: tin Zalo đã gửi cho bộ phận của bạn, và Vi
 
 **Lưu ý**
 - Mở thẻ Thông báo là đã đọc tới tin mới nhất đang hiện. Tin tới sau vẫn là tin mới.
-- Tin theo phòng ban: bếp thấy tin Bếp; Kế toán thấy tin Hoá đơn, kế toán; Thu mua và Kho thấy tin của nhau; Sales, thu ngân, pha chế, Marketing thấy tin Bán hàng, cửa hàng; Vận hành thấy Bán hàng và Kho. Ban giám đốc thấy mọi tin.
+- Tin theo phòng ban: bếp thấy tin Bếp; Kế toán thấy tin Hoá đơn, kế toán; Thu mua và Kho thấy tin của nhau; Sales, thu ngân, pha chế, Marketing thấy tin Bán hàng, cửa hàng; Quản lý cửa hàng thấy Bán hàng và Kho. Ban giám đốc thấy mọi tin.
 - Có tin đã gửi, tin đã rút khỏi nhóm Zalo và tin rớt vì bot hết hạn mức tháng. Tin chờ, lỗi khác, việc đã xong thì không hiện.
 - Bot hết hạn mức thì người của bộ phận nhận thông báo đẩy trong app. Giám đốc được báo khi bot dùng tới 80% và 95%.
 
@@ -1303,7 +1324,7 @@ Con số trên mỗi ô lớn là số việc đang chờ trong phân hệ đó 
 - Con số chỉ để nhắc việc. Muốn biết chắc còn bao nhiêu phiếu, mở màn danh sách trong phân hệ.
 
 ## Mở app trên điện thoại
-Từ khoá: mở app, cài app, tải app, điện thoại, iPhone, Android, thêm vào màn hình chính, add to home screen, đường dẫn app, link app, PWA
+Từ khoá: mở app, cài app, tải app, logo app, biểu tượng app, logo Tết, đầu dê, điện thoại, iPhone, Android, thêm vào màn hình chính, add to home screen, đường dẫn app, link app, PWA
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1319,6 +1340,9 @@ App chạy trên trình duyệt, không cần tải từ kho ứng dụng.
 
 **Lưu ý**
 - Trên iPhone phải thêm ra màn hình chính thì mới bật được thông báo.
+- Dịp lễ, logo app tự đổi rồi tự về logo thường. Tết 2027: đầu dê trên hộp Tết, từ 31/12/2026 tới hết 20/02/2027, có cả ở đầu Trang chủ.
+- iPhone giữ logo của lúc thêm app ra màn hình chính. Đừng xoá app để lấy logo mới: phải đăng nhập lại và chấm công có thể báo máy lạ.
+- Android: Chrome bản mới có thể hỏi cập nhật biểu tượng, bấm đồng ý là đổi.
 
 ## Kích hoạt WhatsApp và hộp thư hoá đơn
 Từ khoá: WhatsApp, kích hoạt số, PIN, App Secret, Verify token, webhook, hoadon@, mật khẩu hộp thư
@@ -1485,6 +1509,38 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
 
+## Phòng Sales trên Hôm nay của giám đốc
+Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | [[Tự giao]] |
+
+**Màn có gì**
+| Phần | Đọc thế nào |
+|---|---|
+| Bốn ô số | Chấm đỏ là cần xử, dấu ? là chưa đọc được hoặc chưa đếm |
+| Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
+| Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
+
+Thanh tính theo tỉ lệ của từng món, số lượng đọc ở cuối dòng. 21 giờ hệ thống gửi một thông báo tóm tắt.
+
+**Ba chế độ**
+| Nút | Máy làm gì |
+|---|---|
+| [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao ai, chưa nhắn ai. Mới lên là chế độ này |
+| [[Tự giao]] | Giao Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc, thêm 1 giờ thì chuyển quản lý Sales |
+| [[Tắt]] | Không giao việc, không báo cáo tối |
+
+**Các bước**
+1. Bấm một ô số, một món hay một thẻ việc để mở đúng màn của nó.
+2. Xem cột Chờ giao: việc nào, cho ai, vì sao. Trên điện thoại bấm tên cột để đổi cột.
+3. Thấy máy chọn đúng nhiều ngày thì bấm [[Tự giao]].
+
+**Lưu ý**
+- Bật Tự giao thì thẻ Việc của ca của Sales có thêm đếm bánh mùa, phân công đơn sắp tới giờ, nhắc khách trả tiền. Ba việc này chỉ nhắc, không giữ người ở lại, không tính điểm.
+- Dòng ghi Chưa đọc được là máy chưa đọc được số, không phải bằng 0.
+
 ## Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
 Từ khoá: thư giám đốc, hộp thư giám đốc, đọc mail mỗi ngày, tóm tắt thư, tìm thư, nối hộp thư, mail spam
 
@@ -1518,14 +1574,14 @@ Mỗi sáng từ 7 giờ hệ thống đọc thư mới ở Hộp thư đến v�
 - Đổi mật khẩu hộp thư thì vào [[Cài đặt]] nhập lại. Bấm [[Tắt]] là xoá mật khẩu đã lưu.
 - Tệp đính kèm chỉ hiện tên, mở ở ứng dụng thư.
 
-## Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+## Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
 Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu trả lời, nối zalo pancake, trả lời zalo thay giám đốc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi. Tin ở đây không vào Madeleine.
+Hệ thống đọc Zalo của giám đốc qua Pancake, soạn sẵn câu trả lời cho tin đang chờ. Bấm [[Gửi]] mới gửi. Không vào Madeleine.
 
 **Nối lần đầu**
 1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
@@ -1549,6 +1605,106 @@ Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin 
 - Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
 - Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
 - Tin tới trước lúc bật không hiện.
+- Tin bot trong nhóm không tính là chờ.
+
+## Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo | [[Cài đặt]], [[Chọn chat nhân viên]] |
+
+Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc. Tin báo sau khi app có bản mới, tin bàn tính năng mới cũng tự gửi. Không phải mở máy tính.
+
+**Bật, làm một lần**
+1. Ở phần Tin Zalo, bấm [[Cài đặt]], rồi [[Chọn chat nhân viên]].
+2. Chat có tên bắt đầu bằng VGB được tích sẵn. Bỏ tích hoặc tích thêm, rồi bấm [[Lưu]].
+3. Muốn tắt thì bấm [[Bỏ chọn tất cả]], [[Lưu]].
+
+**Máy tự gửi khi nào**
+| Việc | Máy làm |
+|---|---|
+| Hỏi cách dùng app | Trả lời theo sổ tay |
+| Hỏi việc đã có câu trả lời trong cuộc chat | Trả lời luôn |
+| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, chờ giám đốc |
+| Tin do bot gửi trong nhóm | Bỏ qua |
+| Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ giám đốc hoặc người soạn tin |
+| Chat không nằm trong danh sách đã chọn | Không gửi, chờ giám đốc |
+
+**Lưu ý**
+- Máy chỉ tự gửi từ 7 giờ tới 22 giờ. Mỗi chat tối đa 10 câu tự trả lời một ngày.
+- Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
+- Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
+- Xem lại tin máy đã gửi ở phần Máy đã tự gửi.
+
+## Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
+Từ khoá: nhóm bếp gửi giấy, ảnh giấy bếp, sổ lệnh sản xuất, phiếu cân mẻ, chọn nhóm zalo, kiểm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Hôm nay của giám đốc, khối Tin Zalo, nút Cài đặt | [[Lưu nhóm bếp]] |
+
+**Các bước**
+1. Ở khối Tin Zalo, bấm Cài đặt, kéo tới phần Nhóm bếp gửi giấy.
+2. Bấm [[Chọn nhóm bếp]], tích nhóm bếp hay gửi ảnh Sổ lệnh sản xuất và phiếu cân mẻ.
+3. Bấm [[Lưu nhóm bếp]]. Hệ thống lấy ảnh từ đầu ngày hôm nay, khoảng 10 phút xem nhóm một lần.
+4. Số đọc được nằm ở Kiểm bánh, nút Số từ giấy bếp.
+
+**Lưu ý**
+- Hệ thống chỉ hỏi ảnh ở nhóm đã chọn. Không chọn nhóm nào là tắt phần này. Chat riêng một người không chọn được.
+- Sales và Bếp mở được ảnh giấy bếp, không thấy tin nhắn, không thấy tên nhóm. Ảnh khác trong nhóm không lưu. Ảnh giấy giữ 14 ngày.
+- Ảnh trong nhóm đã chọn được gửi cho AI để đọc số.
+- Tắt Tin Zalo hay đổi sang số Zalo khác thì thôi lấy ảnh. Đổi số thì phải chọn lại nhóm.
+
+## Tin Zalo của giám đốc: tin soạn sẵn
+Từ khoá: tin soạn sẵn, duyệt tin zalo, sắp tự gửi, chưa rõ đã gửi, tài khoản soạn tin zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin soạn sẵn | [[Duyệt]], [[Duyệt cả ... tin]], [[Không gửi]] |
+
+Phần này chỉ hiện khi có tin đang chờ. Bấm một tin để xem người nhận, giờ gửi, câu chữ. Sửa được cả ba.
+
+| Chip | Nghĩa |
+|---|---|
+| Sắp tự gửi | Máy tự gửi trong vài phút. Đổi ý thì mở tin, bấm [[Không gửi]] |
+| Chờ duyệt | Chưa gửi cho tới khi giám đốc bấm [[Duyệt]] |
+| Đã duyệt | Tới giờ máy chủ gửi |
+| Đang gửi | Đang gửi dở, không rút lại được |
+| Chưa rõ | Mất phản hồi giữa chừng. Mở Zalo kiểm lại, thiếu đoạn nào thì gửi trên Zalo |
+
+**Lưu ý**
+- Mỗi đoạn cách nhau một dòng trống là một tin riêng.
+- Lần đầu gửi cho ai thì chọn đúng khung chat, lần sau hệ thống nhớ.
+- Tài khoản soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ đọc được câu nhân viên đang hỏi trong các chat đã chọn, không đọc được cuộc khác.
+
+## Điểm sáng trong tuần trên Hôm nay của giám đốc
+Từ khoá: điểm sáng trong tuần, báo cáo tuần, báo cáo thứ Sáu, nhìn lại một tuần, bánh tăng mạnh nhất
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Điểm sáng trong tuần | [[Xem cả tuần]], [[Thu gọn]] |
+
+Hệ thống tự làm. Mỗi tuần từ thứ Sáu tới hết thứ Năm. Sáng thứ Sáu có tuần mới, mỗi tuần một bìa.
+
+1. Mở Hôm nay của giám đốc. Thứ Sáu phần này đứng đầu màn, ngày khác đứng dưới Anh cần quyết.
+2. Nhà, toa tàu càng cao hay hành tinh càng to thì ngày đó bán càng nhiều. Số ghi trên hình là triệu đồng.
+3. Bấm [[Xem cả tuần]] để xem bánh, khách, giao hàng và việc đội làm được.
+4. 08:00 thứ Sáu nhóm Zalo Ban giám đốc nhận tin tóm tắt.
+
+| Số | Lấy từ đâu |
+|---|---|
+| Doanh thu | Hoá đơn đã ghi sổ, tiền sau thuế, đã trừ hàng trả. Không tính tạm tính, đã huỷ, hàng tặng |
+| Bánh tăng mạnh nhất | Tiền bán tăng thêm so với tuần trước. Không tính đồ uống, phụ kiện, tiệc, khoá học |
+| Khách mua, khách quen | Khách có hồ sơ. Khách quen là khách đã có hoá đơn trên app trước tuần này |
+| Đơn đã giao xong | Phiếu giao hàng Đã giao. Không tính khách tự lấy, chuyển kho |
+| Tin Sales trả lời khách | Tin gửi từ Madeleine. Không đếm chat riêng của từng người |
+| Việc trong ca | Bộ phận có từ 10 việc và làm xong từ 90% |
+
+**Lưu ý**
+- Số tính lại lúc 05:20 mỗi sáng, nên hoá đơn ghi sổ trễ vẫn được cộng vào.
+- Tuần có đơn rất lớn thì phần Nhìn lại ghi thêm mức tăng, giảm khi không tính các đơn đó.
+- Phần nào tuần đó không có số thì không hiện.
 
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp
@@ -1603,9 +1759,8 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 
 **Các bước**
 1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
-2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
-3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Chữ Mới: mới, nặng lên hoặc tái phát.
-4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
+2. Mỗi sự cố ghi chuyện gì, lần gần nhất, bộ phận, tồn bao lâu và việc cần làm. Chữ Mới: mới, nặng lên hoặc tái phát.
+3. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
 
 **Chip**
 | Chip | Nghĩa |
@@ -1616,8 +1771,9 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 
 **Lưu ý**
 - Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại, ghi số lần tái phát.
-- "Mục máy chưa tự kiểm": không phải đang hỏng.
-- Lỗi "chưa rõ nguyên nhân" là việc của kỹ thuật.
+- Mục máy chưa tự kiểm: không phải hỏng.
+- Dòng "lỗi kỹ thuật máy đang theo dõi, không cần ai làm gì": bấm để xem. Kỹ thuật xử lý: chỉ kỹ thuật sửa được. Chưa lặp lại: hết từ lúc cập nhật app.
+- Lỗi ảnh hưởng bán hàng, tiền luôn hiện ở ngoài.
 - Chuyện vô hại chỉ hiện khi từ 30 lần một ngày.
 - Tin chưa có nhóm Zalo: thẻ nêu tên tin. Mở Cài đặt lõi và API, mục Nhóm nhận tin, chọn nhóm.
 - Tồn bánh tươi để lâu trong kho: 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.

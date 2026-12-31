@@ -41,7 +41,7 @@ def _hoi():
 	la("ca kia bỏ không làm thì vẫn hỏi", h([_r(), b(bam_vao=None)]), True)
 	la("ca kia ở ngày khác có công thì vẫn hỏi", h([_r(), _r("C", ngay="2027-01-04", bam_ra="14:31")]), True)
 	la("ca cũ, tắt công tắc, mã lạ", (h([_r(ngay=CU)]), h([_r()], cd=tat), h([_r()], ma="X")), (False, False, False))
-	la("đúng ngày bắt đầu", (qr.ap_dung(CD, "2026-12-31"), qr.ap_dung(CD, "2026-12-30")), (True, False))
+	la("đúng ngày bắt đầu", (qr.ap_dung(CD, "2027-01-02"), qr.ap_dung(CD, "2027-01-01")), (True, False))
 
 
 @ca("v1234 còn phép để trừ: cần đủ một ngày ở cả mức năm lẫn mức tháng, đang thử việc thì không")

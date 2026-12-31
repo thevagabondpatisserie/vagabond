@@ -25,6 +25,7 @@ from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
 
+from vagabond import nhac_sinh_nhat as nsn  # noqa: E402
 from vagabond import zalo_kich_ban as zk  # noqa: E402
 from vagabond.khung.kiem_thu.thu_zalo_kich_ban_621 import D, Moi, _cau  # noqa: E402
 
@@ -52,7 +53,7 @@ def _nhac_sn_kb():
 	la("chưa gắn mẫu (dòng mới luôn tắt)", kb["mau"], "")
 	la("tin chúc mừng kèm voucher giữ nguyên", (zk.kich_ban("sinh_nhat")["km"], zk.kich_ban("sinh_nhat")["so_ngay"]), (1, 3))
 	cau = zk.cau_bat_kich_ban(kb, {"ma": "nhac_sinh_nhat", "so_ngay": 10, "tran_ngay": 300})
-	dung("câu bật nói không voucher, số ngày, mỗi năm, trần", all(x in cau for x in ("không kèm voucher", "10 ngày", "mỗi năm", "tối đa 300 tin")))
+	dung("câu bật nói không voucher, số ngày (dòng chưa khai mốc giữ một mốc cũ), mỗi năm, trần", all(x in cau for x in ("không kèm voucher", "10 ngày", "mỗi năm", "tối đa 300 tin")))
 
 
 def _quet_sn(ma, cau_hinh, tra_sql, hom_nay=D8(2026, 12, 17)):
@@ -69,20 +70,13 @@ def _quet_sn(ma, cau_hinh, tra_sql, hom_nay=D8(2026, 12, 17)):
 	return n, ghi, sql
 
 
-@ca("v888 quét nhắc sinh nhật: đúng 7 ngày nữa (trống về 7, sửa được), khoá riêng theo kịch bản và năm, chỉ khách đồng ý và ngoài Danh sách không quảng cáo; tin voucher không bị đụng")
+@ca("v888 quét tin chúc mừng kèm voucher: giữ mặc định 3 ngày, khoá theo năm, chỉ khách đồng ý và ngoài Danh sách không quảng cáo (nhắc nhiều mốc: ca v1220)")
 def _nhac_sn_quet():
-	n, ghi, sql = _quet_sn("nhac_sinh_nhat", {"bat": 1, "so_ngay": ""}, ["K1"])
-	la("trống về 7 ngày: sinh nhật 24/12", sql[0][1], [12, 24])
-	la("khoá riêng theo kịch bản và năm", ghi, [("nhac_sinh_nhat", "nhac_sinh_nhat:K1:2026", "K1")])
-	q = sql[0][0]
-	dung("chỉ khách đồng ý Zalo", "h.dy_zalo, '') = 'Đồng ý'" in q)
-	dung("loại Danh sách không quảng cáo", "khong_quang_cao, 0) = 0" in q)
-	n, ghi, sql = _quet_sn("nhac_sinh_nhat", {"bat": 1, "so_ngay": 20}, ["K2"])
-	la("sửa 20 ngày: sinh nhật 06/01 năm sau, khoá năm sau", (sql[0][1], ghi[0][1]), ([1, 6], "nhac_sinh_nhat:K2:2027"))
-	n, ghi, sql = _quet_sn("nhac_sinh_nhat", {"bat": 0, "so_ngay": 7}, ["K1"])
-	la("tắt thì không đọc gì", (n, ghi, sql), (0, [], []))
 	n, ghi, sql = _quet_sn("sinh_nhat", {"bat": 1, "so_ngay": ""}, ["K1"])
-	la("tin chúc mừng kèm voucher giữ mặc định 3 ngày và khoá cũ", (sql[0][1], ghi[0][:2]), ([12, 20], ("sinh_nhat", "sinh_nhat:K1:2026")))
+	la("trống về 3 ngày, khoá năm", (sql[0][1], ghi[0][:2]), ([12, 20], ("sinh_nhat", "sinh_nhat:K1:2026")))
+	q = sql[0][0]
+	dung("chỉ khách đồng ý Zalo, ngoài Danh sách không quảng cáo", "h.dy_zalo, '') = 'Đồng ý'" in q and "khong_quang_cao, 0) = 0" in q)
+	la("tắt thì không đọc gì", _quet_sn("sinh_nhat", {"bat": 0, "so_ngay": 3}, ["K1"]), (0, [], []))
 
 
 @ca("v888 gửi nhắc sinh nhật: đúng ba tham số mẫu, không voucher; rút đồng ý, vào Danh sách không quảng cáo, sinh nhật đã qua thì bỏ")
@@ -92,7 +86,8 @@ def _nhac_sn_gui():
 	rows = [D(name="T%d" % i, khach="K%d" % i, khoa="nhac_sinh_nhat:K%d:2026" % i, trang_thai="Chờ gửi") for i in range(1, 5)]
 	m = Moi(c, rows, {"K1": _hs(sinh_nhat=sn), "K2": _hs(sinh_nhat=sn, dong_y=False), "K3": _hs(sinh_nhat=sn, kqc=1),
 		"K4": _hs(sinh_nhat=D8(1990, 10, 20))}, [])
-	m.chay(zk.gui_hang_doi)
+	with um.patch.object(nsn, "da_dat", lambda *a: ""), um.patch.object(nsn, "tim_banh", lambda dip, bay, *a, **k: (dip, [{"ten": "Bánh thử"}])):
+		m.chay(zk.gui_hang_doi)
 	la("chỉ gọi Zalo cho K1", [g[3] for g in m.goi], ["nhac_sinh_nhat:K1:2026"])
 	la("ba tham số mẫu", m.goi[0][2], {"ten_khach": "Lan Anh", "hang": "EXPLORER", "tong_diem": "25.400"})
 	la("trạng thái", m.tt(), {"T1": "Đã gửi", "T2": "Bỏ qua", "T3": "Bỏ qua", "T4": "Bỏ qua"})

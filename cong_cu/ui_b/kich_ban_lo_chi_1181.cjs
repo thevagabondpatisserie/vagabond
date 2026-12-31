@@ -15,7 +15,21 @@ async function tach(t) {
   await t.waitForSelector('#hsLoChi'); await t.click('#hsLoChi'); await t.waitForSelector('#lcMoi'); await t.click('#lcMoi');
   await t.waitForSelector('[data-uvall]'); await t.click('[data-uvall]'); await t.waitForTimeout(200); await t.click('#lcLap'); await t.waitForTimeout(900);
 }
+/* v1244: hồ sơ đầu ghi xong, lượt hai treo (màn tiến độ) hoặc đứt mạng (hộp Dừng giữa chừng). */
+function ghi(dut) {
+  return async function (t) {
+    var n = 0;
+    await mb.mo(t);
+    await t.route('**/api/method/vagabond.lo_chi.ghi_nhan_khop', function (r) {
+      if (++n === 1) return r.fulfill({ json: { message: { ket_qua: [{ ho_so: LO.dong[0].ho_so, ok: 1, cau: 'Đã ghi nhận, bút toán PE-GIA-0001.' }] } } });
+      return dut ? r.abort() : new Promise(function () {});
+    });
+    await t.click('#lcGhi'); await t.waitForTimeout(300); await t.click('.sh .btn:has-text("Ghi nhận")'); await t.waitForTimeout(900);
+  };
+}
 module.exports = [
+  { ten: 'v1244-tien-do', cho: '.gwrap', mo: ghi(0), du_lieu: L },
+  { ten: 'v1244-dut-mang', cho: '.gwrap', mo: ghi(1), du_lieu: L },
   { ten: 'v1181-ghi-nhan', cho: '.gwrap', mo: async function (t) { await mb.mo(t); await t.click('#lcGhi'); await t.waitForTimeout(600); }, du_lieu: L },
   { ten: 'v1181-tach-lo', cho: '.gwrap', mo: tach, du_lieu: DS }
 ];

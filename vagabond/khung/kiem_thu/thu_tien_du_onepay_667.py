@@ -214,8 +214,9 @@ def _khong_don_cu():
 def _ke_toan():
 	import inspect
 	than = inspect.getsource(ht._doc_chi_tiet)
-	dung("đọc OnePay theo đơn cũ ghi trên phiếu", '_onepay_da_ve(si, d.get("don_tra_tien")' in than)
-	dung("phần nộp thừa cùng một hàm", "_tien_da_nhan_tien_du(si" in than and "tran_tien_du(" in than)
+	dung("đọc theo đơn cũ ghi trên phiếu, một nguồn", 'nguon_tien(si, d.get("don_tra_tien")' in than and '_onepay_da_ve(' not in than)
+	dung("phần nộp thừa cùng nguồn", "tran_tien_du(round(sum(nguon.values())" in than)
+	dung("lúc Sales lập cũng nguồn đó", "nguon_tien(" in inspect.getsource(ht._tien_da_nhan_tien_du))
 
 
 @ca("v667 ô 'Đơn Pancake khách đã trả tiền' khai trong mã nguồn, có neo, chỉ đọc")

@@ -356,8 +356,9 @@ def don_dep():
 # ---------- dựng trang
 
 def dung_html():
+	from vagabond import xem_truoc_link
 	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "doi_tac_ns.html"), encoding="utf-8") as f:
-		return f.read()
+		return xem_truoc_link.chen(f.read(), "nhan_su")
 
 
 try:

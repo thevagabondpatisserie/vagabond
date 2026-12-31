@@ -191,7 +191,7 @@ if (require.main === module) (async () => {
     await a.moMan();
     const bam = async el => { assert(el, 'thiếu chỗ bấm'); await a.tl.getElementById('vgbBody').onclick({ target: el }); await nghi(); };
     const dong = a.tl.querySelector('[data-gmmo="BO"]');
-    assert(dong && /(^|\s)li(\s|$)/.test(dong.getAttribute('class') || ''), 'cả dòng món Bơ là vùng bấm');
+    assert(dong && dong.querySelector('.li') && dong.querySelector('[data-gmchips="BO"]'), 'cả dòng món Bơ và phần thông tin dưới tên là vùng bấm');
     assert(/min-height:\s*44px/.test(dong.getAttribute('style') || ''), 'dòng cao ít nhất 44 điểm');
     await bam(a.o('BO'));
     assert(!a.g.GM.mo.BO, 'bấm ô số mua không mở phiếu xin');

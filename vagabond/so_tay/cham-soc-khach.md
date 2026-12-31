@@ -316,6 +316,51 @@ Bật thì AI trả lời thẳng trên Google, thường trong vòng 15 phút. 
 - Muốn sửa câu đã lên Google thì mở đánh giá đó, sửa rồi bấm [[Gửi lên Google]].
 - Bản 1171.
 
+## Trả lời bình luận Facebook, Instagram, Threads
+Từ khoá: bình luận, comment, khách hỏi dưới bài đăng, trả lời bình luận, Facebook, Instagram, Threads, tự trả lời bình luận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Marketing, quản lý | Madeleine (/chat-tu-van-khach), nút Bình luận | [[Soạn lại]], [[Không cần trả lời]] |
+
+Hệ thống đọc bình luận dưới bài đăng 15 phút một lần và soạn sẵn câu trả lời theo dữ liệu trên web.
+
+**Các bước**
+1. Mở Madeleine, bấm nút hình bong bóng cạnh ô tìm. Số trên nút là bình luận chờ trả lời trong 7 ngày.
+2. Bấm một bình luận, đọc câu soạn sẵn, sửa cho đúng. Muốn câu khác thì bấm [[Soạn lại]].
+3. Bấm nút Gửi lên Facebook, Instagram hoặc Threads, đọc câu hỏi lại rồi xác nhận. Tên người gửi được ghi lại.
+4. Khách chỉ gắn tên bạn bè thì bấm [[Không cần trả lời]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Kênh chưa cấp quyền | Quản trị hệ thống mở Cài đặt lõi và API, mục Đăng bài mạng xã hội, tạo lại mã với các quyền ghi dưới ô của kênh đó |
+| Mất kết nối lúc gửi | Chờ khoảng 15 phút. Hệ thống đọc lại kênh xem câu đã lên chưa, đừng gửi lại ngay |
+| Khách vừa sửa bình luận | Đọc lại lời khách rồi gửi |
+
+**Lưu ý**
+- Trả lời bình luận không làm đổi hộp chat riêng của khách đó.
+- Dòng có nhãn Lộ số điện thoại: bấm Mở Facebook (Instagram, Threads) rồi ẩn bình luận.
+- Chuông gom: câu chê và câu hỏi quá 30 phút chưa ai đáp báo Marketing, quản lý Sales.
+- Sau 90 ngày hệ thống bỏ tên và lời của khách.
+- Bản 1240.
+
+## Bật tự trả lời bình luận
+Từ khoá: tự trả lời bình luận, bật tự gửi, tắt tự trả lời, chỉ soạn, bình luận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản trị hệ thống | Bình luận trong Madeleine, khung Tự trả lời | [[Tắt]], [[Chỉ soạn]], [[Tự gửi]] |
+
+**Các bước**
+1. Giám đốc bấm khung Tự trả lời ngay trên danh sách.
+2. Chọn [[Tự gửi]] cho từng kênh, đọc câu hỏi lại rồi xác nhận. Muốn dừng thì chọn [[Chỉ soạn]] hoặc [[Tắt]].
+
+**Lưu ý**
+- Mặc định là Chỉ soạn: hệ thống không tự gửi gì cho tới khi giám đốc bật.
+- Dù đã bật, khách chê, hỏi đơn đã đặt, dị ứng, giá sỉ, để số điện thoại hay câu chưa đủ dữ liệu vẫn chờ người đọc.
+- Bản 1240.
+
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI
 
@@ -480,24 +525,29 @@ Kịch bản Báo điểm Club đang có gửi khách có từ số điểm đã
 - Gửi cho bao nhiêu khách, mức điểm nào: việc này do giám đốc quyết.
 
 ## Nhắc sinh nhật sắp tới qua Zalo
-Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, trước sinh nhật 7 ngày, tin Zalo sinh nhật không voucher, đặt bánh sinh nhật sớm
+Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, 14 7 3 ngày, mô phỏng, gợi ý bánh sinh nhật, ngừng nhắc, thêm ngày để nhắc, ngày kỷ niệm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Cài đặt]], [[Gửi thử]] |
+| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Mô phỏng, chưa gửi ai]], [[Cài đặt]] |
 
-**Trước đây:** chỉ có tin Chúc mừng sinh nhật kèm voucher, không có lời nhắc sớm để khách đặt bánh trước.
+**Trước đây:** mỗi khách một lời nhắc trước 7 ngày, khách đã đặt bánh vẫn nhận tin.
 
-**Từ nay:** kịch bản Nhắc sinh nhật sắp tới gửi trước sinh nhật khách 7 ngày (sửa được) một lời nhắc không kèm voucher. Mỗi khách một tin mỗi năm, chạy riêng với tin chúc mừng kèm voucher. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo. Mặc định TẮT.
+**Từ nay:** nhắc trước 14, 7, 3 ngày và đúng ngày, không kèm voucher. Tự dừng khi khách đã đặt bánh ở bất kỳ kênh nào, chọn ngừng nhắc, hoặc web hết bánh cho dịp đó. Mặc định TẮT.
 
 **Bạn cần làm**
-1. Marketing đăng ký mẫu Zalo nhắc sinh nhật, chờ duyệt, lấy ID mẫu. Mẫu dùng các tham số ten_khach, hang, tong_diem.
-2. Bấm [[Tin Zalo tự động]], thẻ Nhắc sinh nhật sắp tới, bấm [[Cài đặt]], dán mã mẫu. Ô GỬI TRƯỚC SINH NHẬT (NGÀY): mặc định 7. Bấm [[Lưu cài đặt]].
+1. Ở thẻ Nhắc sinh nhật sắp tới bấm [[Mô phỏng, chưa gửi ai]]. Vài ngày sau bấm [[Tin đã gửi]] xem sẽ nhắc ai, bỏ qua ai và lý do.
+2. Bấm [[Cài đặt]], dán mã mẫu Zalo đã duyệt, xem ô CÁC MỐC NHẮC.
 3. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc.
 
 **Lưu ý**
-- Lúc gửi hệ thống xem lại: khách rút đồng ý, vào Danh sách không quảng cáo hay sinh nhật đã qua thì bỏ qua.
-- Hai tin chạy độc lập. Đặt cùng số ngày thì khách nhận hai tin trong cùng một ngày.
+- Tham số mẫu: ten_khach, ten_dip, hang, tong_diem, ngay_sinh_nhat, so_ngay_con, ngay_nhan, goi_y_banh. Nút trong mẫu dẫn tới trang Thành viên.
+- Khách tự thêm ngày cần nhắc (sinh nhật người thân, kỷ niệm) ở trang Thành viên. Trang liệt kê sẵn những ngày khách đã đặt bánh, bấm Nhắc là lưu.
+- Muốn nhắc ngày khách tự thêm qua Zalo thì mẫu phải có tham số ten_dip. Mẫu chưa có thì lời nhắc chỉ hiện ở trang Thành viên.
+- Khách xem gợi ý bánh theo số người, ngân sách ở trang Thành viên, và chọn nơi nhận nhắc ở mục Hồ sơ.
+- Một phần khách không nhận tin (NHÓM ĐỐI CHỨNG) để so hiệu quả.
+- Hôm nào khách có tin Chúc mừng kèm voucher thì không có thêm lời nhắc.
+- Bật gửi thật: việc này do giám đốc quyết.
 
 ## Mời khách thêm ngày sinh nhận quà qua Zalo
 Từ khoá: thêm ngày sinh, thiếu ngày sinh, mời thêm ngày sinh, quà sinh nhật theo hạng, hoàn thiện hồ sơ thành viên, tin Zalo ngày sinh

@@ -165,7 +165,7 @@ def _man():
 	la("gửi AI chỉ dòng đang nhận", k["nhap"]["mon_gui"], ["PNK-GIA-A-R1", "PNK-GIA-A-R2"])
 	la("dòng không có đơn mua vẫn dừng ở số trên phiếu", k["khong_don"], 10)
 	la("bốn mức câu dư", k["cau"], ["", "trong mức", "quá mức", "Dư ít"])
-	la("duyệt", k["duyet"]["goi"], {"don": "DMH-GIA-DU"})
+	la("duyệt", k["duyet"]["goi"], {"don": "DMH-GIA-DU", "ly_do_vuot": ""})
 	la("trả kèm lý do", k["duyet"]["tra"], {"don": "DMH-GIA-DU", "ly_do": "Nhà cung cấp giao nhầm"})
 	la("v1058: phần giao dư không có nút Xác nhận đơn mua, vì nút đó bỏ qua bước nhập kho", k["duyet"]["xac_nhan_rieng"], False)
 	la("không phải Thu mua thì không thấy nút", k["duyet"]["nguoi_khac"], [False, True])

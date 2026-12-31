@@ -73,7 +73,7 @@ def _doc():
 	mat = dict(r, sua_vao=NG + " 08:00:00")
 	la("không còn đủ 8 giờ", phut(mat, _q(mat)), 0)
 	la("không có quỹ, lịch ngắn", (phut(r, None), phut(_r("A", "06:00", "12:00", "06:00", "13:00"), _q(_r("A", "06:00", "12:00", "06:00", "13:00")))), (60, 60))
-	la("ngày áp dụng, công tắc", [md.ap_dung(c, n) for c, n in ((CD, "2026-12-30"), (CD, "2026-12-31"), (dict(CD, may_duyet_don=0), NG))], [False, True, False])
+	la("ngày áp dụng, công tắc", [md.ap_dung(c, n) for c, n in ((CD, "2027-01-01"), (CD, "2027-01-02"), (dict(CD, may_duyet_don=0), NG))], [False, True, False])
 
 
 @ca("v1234 đi muộn, về sớm: gửi trước giờ vào ca, trong mức phút và số lần thì duyệt; đúng giờ vào ca, quá phút, quá lần thì về người")

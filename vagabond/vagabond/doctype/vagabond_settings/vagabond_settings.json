@@ -9,6 +9,7 @@
   "tu_xuat_hddt",
   "col_cd_1",
   "hang_tang_xuat_kho_that",
+  "hang_tang_xuat_kho_tu",
   "sec_tt",
   "ngan_hang_bin",
   "ngan_hang_stk",
@@ -21,6 +22,7 @@
   "zns_template_moi_nv",
   "bang_gia_si_tu_gui",
   "bang_gia_si_so_thu",
+  "gia_si_von_toi_da",
   "pancake_qr_provider",
   "pancake_qr_account_id",
   "sec_onepay",
@@ -229,6 +231,7 @@
   "web_in_san_khac",
   "mien_phi_giao_tu",
   "mien_phi_giao_km",
+  "si_mien_phi_giao_tu",
   "web_dien_thoai",
   "web_email",
   "web_zalo",
@@ -308,10 +311,17 @@
   },
   {
    "default": "0",
-   "description": "Chỉ bật khi kho điểm bán đã có tồn thực tế. Tắt: ghi VAT hàng tặng, chờ giá vốn và không sinh sổ kho; không thay chứng từ đã ghi sổ.",
+   "description": "Bật: đơn tặng ghi sổ thì trừ kho điểm bán, giá mua vào 64181. Thiếu hàng vẫn ghi sổ, máy trừ bù khi hàng về. Tắt: chỉ ghi VAT, chờ giá vốn. Không đổi chứng từ đã ghi sổ.",
    "fieldname": "hang_tang_xuat_kho_that",
    "fieldtype": "Check",
    "label": "Hàng tặng xuất kho thật"
+  },
+  {
+   "depends_on": "hang_tang_xuat_kho_that",
+   "description": "Chỉ đơn tặng ghi từ ngày này mới trừ kho, đơn cũ không trừ bù. Để trống: áp cho mọi đơn lập sau khi bật.",
+   "fieldname": "hang_tang_xuat_kho_tu",
+   "fieldtype": "Date",
+   "label": "Hàng tặng xuất kho từ ngày"
   },
   {
    "description": "Tài khoản dự phòng cho trang thanh toán web và tin nhắn yêu cầu thanh toán.",
@@ -386,6 +396,12 @@
    "fieldname": "bang_gia_si_so_thu",
    "fieldtype": "Small Text",
    "label": "Số Zalo thử bảng giá sỉ"
+  },
+  {
+   "description": "Giá vốn nguyên liệu tối đa so với giá sỉ trước thuế, tính bằng phần trăm. Giá hợp đồng chờ duyệt không vượt mức này thì hệ thống ghi Nên duyệt; vượt thì ghi Cần xem kèm giá nên thương lượng. Chỉ là đề xuất, Kế toán vẫn quyết. Để trống hoặc 0: hệ thống chỉ nêu số.",
+   "fieldname": "gia_si_von_toi_da",
+   "fieldtype": "Percent",
+   "label": "Giá vốn tối đa trên giá sỉ (%)"
   },
   {
    "default": "mbbank",
@@ -1305,7 +1321,7 @@
    "fieldname": "mxh_token",
    "fieldtype": "Password",
    "label": "Token đăng bài Facebook, Instagram (System User, vĩnh viễn)",
-   "description": "Meta Business, Cài đặt doanh nghiệp, Người dùng hệ thống, Vagabond ERP, Tạo mã: chọn ứng dụng Vagabond ERP, hạn Không bao giờ, tích pages_manage_posts, pages_read_engagement, pages_show_list, instagram_basic, instagram_content_publish. Người dùng hệ thống phải được gán Trang của tiệm."
+   "description": "Meta Business, Cài đặt doanh nghiệp, Người dùng hệ thống, Vagabond ERP, Tạo mã: chọn ứng dụng Vagabond ERP, hạn Không bao giờ, tích pages_manage_posts, pages_read_engagement, pages_show_list, instagram_basic, instagram_content_publish. Đọc và trả lời bình luận: tích thêm pages_read_user_content, pages_manage_engagement, instagram_manage_comments. Đọc số của bài: thêm read_insights, instagram_manage_insights. Người dùng hệ thống phải được gán Trang của tiệm."
   },
   {
    "fieldname": "mxh_page_id",
@@ -1321,7 +1337,7 @@
    "fieldname": "th_token",
    "fieldtype": "Password",
    "label": "Token Threads (sống 60 ngày, hệ thống tự gia hạn)",
-   "description": "developers.facebook.com, ứng dụng Vagabond ERP, Trường hợp sử dụng, Truy cập vào API Threads, Cài đặt, Trình tạo mã người dùng, Tạo mã truy cập cho tài khoản Threads của tiệm. Tích thêm quyền threads_manage_replies để hệ thống tự đăng bài dài thành chuỗi bài nối tiếp."
+   "description": "developers.facebook.com, ứng dụng Vagabond ERP, Trường hợp sử dụng, Truy cập vào API Threads, Cài đặt, Trình tạo mã người dùng, Tạo mã truy cập cho tài khoản Threads của tiệm. Tích thêm threads_manage_replies để tự đăng bài dài thành chuỗi và trả lời bình luận, threads_read_replies để đọc bình luận, threads_manage_insights để đọc số của bài."
   },
   {
    "fieldname": "th_het_han",
@@ -1589,6 +1605,13 @@
    "fieldname": "mien_phi_giao_km",
    "fieldtype": "Float",
    "label": "Miễn phí giao trong bán kính (km)"
+  },
+  {
+   "default": "3000000",
+   "description": "Áp cho đơn khách sỉ đặt trên trang Bánh sỉ. Tổng tiền hàng đã gồm VAT từ mức này trở lên thì miễn phí giao, dưới mức thì cộng phí giao theo quãng đường vào đơn. Không xét bán kính. Để trống là 3.000.000. Điền 0 là mọi đơn sỉ đều miễn phí giao.",
+   "fieldname": "si_mien_phi_giao_tu",
+   "fieldtype": "Currency",
+   "label": "Đơn sỉ miễn phí giao từ (đ)"
   },
   {
    "fieldname": "web_dien_thoai",
@@ -1899,7 +1922,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 21:30:00.000000",
+ "modified": "2026-12-30 23:45:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

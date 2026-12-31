@@ -360,6 +360,13 @@ def goi_y(ngay=None):
 		ghi_chu.append("Không đọc được đơn đặt trước ERP")
 
 	dong = gop_theo_ma(tho)
+	# v1229: bánh mùa số đếm đã cũ hay đang thừa thì nói ngay trên bảng gợi ý. Chỉ nhắc, vẫn thêm vào phiếu được.
+	try:
+		from vagabond import mua_vu_dem
+
+		ghi_chu += mua_vu_dem.T.cau_truoc_xin(mua_vu_dem.tinh_hinh(), [d["ma_hang"] for d in dong])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "goi_y_ycsx dem banh mua")
 	return {
 		"ngay": str(ng),
 		"dong": dong,

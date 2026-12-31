@@ -27,6 +27,11 @@ function cho() { return new Promise(function (x) { setTimeout(x, 5); }); }
 function ok(m) { return function () { return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ message: m }); } }); }; }
 (async function () {
   assert(!/\d{3}\.\d{3}|đ</.test(man), 'trang có giá');
+  // Ngày và giờ là hai chip, chỉ hiện một chỗ (trong khối xác nhận khi có khối đó).
+  function chip() { return (man.match(/<li>[^<]*<\/li>/g) || []).join(''); }
+  var haiChip = '<li>' + D.lich.ngay + '</li><li>' + D.lich.gio + '</li>';
+  assert(D.lich.ngay && D.lich.gio, 'thiếu lịch');
+  assert.strictEqual(chip(), haiChip, 'chip ngày giờ sai');
   nut('doi'); go.xnNd = 'Giao sau 17h';
   nhip();
   assert.strictEqual(goi.length, 0, 'nhịp làm mới chạy khi khách đang gõ');
@@ -48,4 +53,16 @@ function ok(m) { return function () { return Promise.resolve({ ok: true, json: f
   nut('nguoi'); assert(man.indexOf('id="xnSdt"') >= 0, 'thiếu ô số');
   nut('quay'); assert(man.indexOf('id="xnSdt"') < 0, 'không quay lại');
   tra = ok(moi); nhip(); assert.strictEqual(goi.length, 4, 'nhịp làm mới không chạy lại');
+  await cho();
+  var kx = JSON.parse(JSON.stringify(moi)); kx.xn = null; tra = ok(kx); nhip(); await cho();
+  assert.strictEqual(chip(), haiChip, 'hết khối xác nhận thì mất chip');
+  // v1247: BE đặt ngoài app nên không có link bản đồ; trang không được bảo khách bấm một nút không có.
+  for (var link of ['', 'https://hang-xe.example/thu']) {
+    var xe = JSON.parse(JSON.stringify(moi)); xe.the = { loai: 'hang_xe', hang: 'BE', link: link };
+    tra = ok(xe); nhip(); await cho();
+    assert.strictEqual(chip(), haiChip, 'mất chip');
+    assert(man.indexOf('Tài xế BE') >= 0, 'không vẽ thẻ hãng xe');
+    assert.strictEqual(/Bấm nút dưới/.test(man), !!link, 'câu bấm nút sai khi link là "' + link + '"');
+    assert.strictEqual(man.indexOf('Xem tài xế BE') >= 0, !!link, 'nút xem tài xế sai khi link là "' + link + '"');
+  }
 })().catch(function (e) { console.error(e.stack); process.exit(1); });

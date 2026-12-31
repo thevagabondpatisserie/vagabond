@@ -45,13 +45,19 @@ VIEC = {"dung_gio": DUNG_GIO, "xin_doi": XIN_DOI, "nguoi_khac": NGUOI_KHAC}
 
 O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi", "xn_kenh", "sdt_dat")
 # Ô Vận đơn cần đọc để tính dòng xác nhận (kem_xn) ở mọi danh sách.
-O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "ngay_giao",
+O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "don_event", "ngay_giao",
 	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
 
 TRAN_LAN = 3  # số lần máy hỏi tối đa cho một vận đơn
-GIO_HOI_TRUOC = (16, 21)  # hôm trước ngày giao: hỏi trong khoảng giờ này
-GIO_HOI_NGAY = 8  # đúng ngày giao: hỏi từ giờ này
-PHUT_CON_LAI = 60  # sát giờ hơn mức này thì thôi, để người gọi
+# Chỉ hỏi trong ngày giao, không hỏi hôm trước (anh Việt 30/12/2026: "phải gửi trong ngày giao thôi").
+# Hỏi rải theo khung giờ của từng đơn (anh Việt 30/12/2026 14:33), sớm hơn tin đang giao (một tiếng trước khung) nửa tiếng:
+# đơn phân công sẵn mà hỏi đúng một tiếng thì đã tới lượt tin đang giao, máy thôi hỏi.
+PHUT_TRUOC_KHUNG = 90
+PHUT_SOM_NHAT = 6 * 60 + 45  # không nhắn khách trước 6h45; đơn khung 8h hỏi lúc này
+PHUT_CHO_ZALO = 8  # cả tài khoản Zalo trục trặc thì thử lại chừng này phút (hai tới ba lượt lịch) rồi sang WhatsApp, kịp trước lượt tin đang giao
+KHONG_KENH = "Đơn không có khung chat hoặc số người đặt để nhắn."
+PHUT_CON_LAI = 45  # sát khung hơn mức này thì thôi, để người gọi
+GIO_HOI_KHONG_KHUNG = 8  # đơn không có khung giờ thì hỏi từ giờ này
 GIO_CUOI_KHONG_KHUNG = 12  # đơn không có khung giờ thì chỉ hỏi tới trưa ngày giao
 GIO_SAU_KHI_DAT = 3  # khách vừa đặt xong thì chưa hỏi lại
 TRAN_NOI_DUNG, TRAN_TEN = 300, 60
@@ -107,8 +113,8 @@ def dau(vd):
 
 
 def la_don_giao(vd):
-	"""Đơn giao tận nơi cho khách lẻ. Điều chuyển, khách tự lấy, đơn sỉ không hỏi."""
-	return not (vd.get("la_dieu_chuyen") or vd.get("diem_pickup") or vd.get("don_si")
+	"""Đơn giao tận nơi cho khách lẻ. Điều chuyển, khách tự lấy, đơn sỉ, đơn event không hỏi."""
+	return not (vd.get("la_dieu_chuyen") or vd.get("diem_pickup") or vd.get("don_si") or vd.get("don_event")
 		or vd.get("kenh") == "Khách tự lấy" or vd.get("cach_nhan") == "Tự lấy")
 
 
@@ -148,6 +154,23 @@ def toi_luot_tin_giao(vd, khung_gio, bay_gio):
 	return bool(TT.tin_giao_can_gui(vd, khung_gio, bay_gio))
 
 
+def phut_hoi(vd):
+	"""Phút trong ngày giao mà máy bắt đầu hỏi đơn này."""
+	k = khung(vd)
+	return max(k[0] - PHUT_TRUOC_KHUNG, PHUT_SOM_NHAT) if k else GIO_HOI_KHONG_KHUNG * 60
+
+
+def cho_zalo_tu(vd, bay_gio):
+	"""Lúc bắt đầu chờ Zalo của lần hỏi này: lượt hỏng đầu tiên, giữ ở xn_hoi_luc. Chưa hỏng lần nào, hoặc đơn đã đổi, thì là bây giờ."""
+	dang_cho = not vd.get("xn_tt") and vd.get("xn_loi") and vd.get("xn_loi") != KHONG_KENH and vd.get("xn_dau") == dau(vd)
+	return (dang_cho and vd.get("xn_hoi_luc")) or bay_gio
+
+
+def het_cho_zalo(tu, bay_gio):
+	"""Đã thử lại Zalo đủ lâu, giờ gửi WhatsApp. Không sang ngay ở lượt đầu: Zalo hỏng thoáng qua thì lượt sau vẫn tới được khách."""
+	return bay_gio - tu >= timedelta(minutes=PHUT_CHO_ZALO)
+
+
 def can_hoi(vd, bay_gio):
 	"""Lúc này máy có nên nhắn hỏi đơn này không."""
 	if not la_don_giao(vd) or not con_cho(vd) or da_roi(vd) or tinh_trang(vd):
@@ -158,11 +181,7 @@ def can_hoi(vd, bay_gio):
 	if tao and bay_gio - tao < timedelta(hours=GIO_SAU_KHI_DAT):
 		return False
 	d = _ngay(vd)
-	if not d:
-		return False
-	if d == bay_gio.date() + timedelta(days=1):
-		return GIO_HOI_TRUOC[0] <= bay_gio.hour < GIO_HOI_TRUOC[1]
-	if d != bay_gio.date() or bay_gio.hour < GIO_HOI_NGAY or toi_luot_tin_giao(vd, vd.get("tag_gio"), bay_gio):
+	if d != bay_gio.date() or bay_gio.hour * 60 + bay_gio.minute < phut_hoi(vd) or toi_luot_tin_giao(vd, vd.get("tag_gio"), bay_gio):
 		return False
 	if not khung(vd):
 		return bay_gio.hour < GIO_CUOI_KHONG_KHUNG
@@ -229,9 +248,8 @@ def khoi_trang(vd, bay_gio):
 		chi_tiet = vd.get("xn_noi_dung") or ""
 	elif k == "nguoi_khac":
 		chi_tiet = "%s, %s" % (vd.get("xn_ten") or "", vd.get("xn_sdt") or "")
-	tg = chu_thoi_gian(vd)
 	return {"dau": dau(vd), "k": k if k in CHU_DA else "", "chu": CHU_DA.get(k, ""), "chi_tiet": chi_tiet,
-		"thoi_gian": tg[:1].upper() + tg[1:], "dia_chi": str(vd.get("dia_chi") or "").strip()}
+		"dia_chi": str(vd.get("dia_chi") or "").strip()}
 
 
 def phai_goi(vd):

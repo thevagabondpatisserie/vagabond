@@ -282,7 +282,13 @@ def _ycsx(ngay):
 		join `tabMaterial Request Item` mi on mi.parent = mr.name
 		where mr.material_request_type = 'Manufacture' and mr.docstatus = 1 and mr.status != 'Stopped'
 			and mi.schedule_date = %s""", (d,))[0][0]
-	mon = {r.item_code: r.sl for r in dong}
+	k = bung_mon({r.item_code: r.sl for r in dong})
+	return dict(k, ngay=d, so_phieu=so_phieu, so_mon=len(k["mon"]), khong_mon=[{"ten": x["ten"], "anh": x["anh"]} for x in k["khong_mon"]])
+
+
+def bung_mon(mon):
+	"""Bung công thức của mon {mã: lượng theo đơn vị kho}: {mon, chac, nho, khong_mon, bom_cua}. Màn In giấy cho bếp và
+	danh sách món phải ghi giấy (giay_nop.py) dùng chung một phép."""
 	boms = frappe.get_all("BOM", filters={"is_default": 1, "is_active": 1, "docstatus": 1},
 		fields=["name", "item", "quantity"], limit_page_length=0)
 	bom_cua, ten_bom = {}, {}
@@ -307,14 +313,14 @@ def _ycsx(ngay):
 			continue
 		b = bom_cua.get(m)
 		if not b:
-			khong_btp.append({"ten": "%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name), "anh": it.image or ""})
+			khong_btp.append({"ma": m, "ten": "%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name), "anh": it.image or ""})
 			continue
 		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"], "anh": it.image or ""})
 	# Món chưa có công thức, một nguồn cho cả tên trên màn, trên Sổ kho và số tờ trống gợi ý.
-	khong_mon = sorted(({"ten": items[m].item_name if m in items else m, "anh": (items[m].image if m in items else "") or ""}
+	khong_mon = sorted(({"ma": m, "ten": items[m].item_name if m in items else m, "anh": (items[m].image if m in items else "") or ""}
 		for m in khong), key=lambda x: x["ten"]) + khong_btp
 	chac, nho = chia_ycsx(sap_ycsx(ds))
-	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon, "bom_cua": bom_cua}
+	return {"mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon, "bom_cua": bom_cua}
 
 
 def _du_lieu_bo(k):
@@ -366,7 +372,8 @@ def tep_bo_banh(ngay, ma, bep=""):
 		frappe.throw("Phiếu Yêu cầu sản xuất hoặc công thức vừa đổi. Bấm Máy soạn phiếu lại rồi chọn bánh.")
 	chon = [m for m in mon if m["ma"] in cac_ma]
 	anh = _anh_in([m["anh"] for m in chon])
-	h, so = html_bo(soan_bo([dict(m, anh=anh(m["anh"])) for m in chon], *cong_thuc), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
+	cac_bo = soan_bo([dict(m, anh=anh(m["anh"])) for m in chon], *cong_thuc)
+	h, so = html_bo(cac_bo, frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
 	if not so:
 		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
 	return {"html": h, "so_to": so}
@@ -416,7 +423,7 @@ def tep_ycsx(ngay, phan):
 
 
 @frappe.whitelist()
-def tep_can_me_chon(ma=None, so_trong=0):
+def tep_can_me_chon(ma=None, so_trong=0, ngay=None):
 	"""Phiếu cân mẻ cho các bán thành phẩm bếp đánh dấu Làm hôm nay, thành phẩm trên phiếu, kèm số tờ trống, một lần in.
 
 	Món nào cũng phải có công thức đang dùng; không bắt món nằm trong danh sách máy soạn

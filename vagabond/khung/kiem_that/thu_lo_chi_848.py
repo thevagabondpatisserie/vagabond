@@ -271,6 +271,37 @@ def _gop_tung_ho_so():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
+@ca("v1244 lô chi: ghi TỪNG hồ sơ trên một dòng gộp: sau mỗi lượt chỉ đúng hồ sơ đó có bút toán, Nợ 331 đúng hoá đơn, Có đúng ngân hàng, dòng gộp cộng dồn đúng; gửi lại không ghi thêm; hồ sơ cuối đóng lô")
+def _gop_tung_luot():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1390000, 2535000, 3145000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _tao_lo([h.name for _hd, h in cap])
+	g = _dong_gop_gia(tk_ba[1], lo["ma"], sum(tien), len(tien))
+	tk_nh = frappe.db.get_value("Bank Account", tk_ba[1], "account")
+	for i, ((hd, h), t) in enumerate(zip(cap, tien)):
+		r = _ghi(lo, ho_so=frappe.as_json([h.name]))
+		la("lượt %d: chỉ báo đúng hồ sơ, không dựng lại màn" % (i + 1), ([(x["ho_so"], x["ok"]) for x in r["ket_qua"]], "lo" in r), ([(h.name, 1)], False))
+		bo = [hs._but_toan_cua_ho_so(x.name) for _h, x in cap]
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo[i])
+		la("lượt %d: số bút toán từng hồ sơ" % (i + 1), [len(x) for x in bo], [1] * (i + 1) + [0] * (len(cap) - i - 1))
+		gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[i][0]["doctype"], "voucher_no": bo[i][0]["name"], "is_cancelled": 0},
+			fields=["account", "debit", "credit", "party"])
+		la("%s Nợ 331 đúng hoá đơn, đúng số" % h.name,
+			[(x.account, float(x.debit), x.party) for x in gl if float(x.debit) > 0], [(hd.credit_to, float(t), hd.supplier)])
+		la("%s Có đúng ngân hàng, đúng số của hồ sơ" % h.name,
+			[(x.account, float(x.credit)) for x in gl if float(x.credit) > 0], [(tk_nh, float(t))])
+		la("%s hoá đơn hết nợ" % h.name, float(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+		g.reload()
+		la("lượt %d: dòng gộp đã nối đúng số" % (i + 1), sorted(float(x.allocated_amount) for x in g.payment_entries), sorted(float(x) for x in tien[:i + 1]))
+		la("lượt %d: lô đóng chưa" % (i + 1), frappe.db.get_value(lc.DT, lo["ma"], "trang_thai") == lc.TT_XONG, i == len(cap) - 1)
+		la("gửi lại cùng hồ sơ", [x["cau"] for x in _ghi(lo, ho_so=frappe.as_json([h.name]))["ket_qua"]], ["Đã ghi nhận từ trước."])
+		la("gửi lại không sinh thêm bút toán", len(hs._but_toan_cua_ho_so(h.name)), 1)
+	la("dòng gộp đối chiếu lõi đủ", g.status, "Reconciled")
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
 @ca("v976 lô chi: dòng gộp lệch tổng lô thì bấm trong hồ sơ cũng bị từ chối, câu báo nói đúng lô lệch, không sinh bút toán")
 def _gop_lech_tung_ho_so():
 	truoc = _dem_that()

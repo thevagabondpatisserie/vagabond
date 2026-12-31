@@ -107,6 +107,17 @@ def gd_dung_hai_lan(dang_giu, da_co_chu):
 	return sorted(ra)
 
 
+def nha_duoc(dang_giu, tien, ma, can):
+	"""Bill đang giữ các dòng `dang_giu` có nhả được dòng `ma` mà vẫn đủ `can` không. THUẦN (v1271).
+
+	Khách sau quét mã QR của bill trước nên một mã nhận hai lần tiền, bill trước giữ cả hai. Thiếu số tiền
+	của bất kỳ dòng nào thì không nhả: không đoán."""
+	con = [x for x in tach_gd("\n".join(str(x or "") for x in (dang_giu or []))) if x != ma]
+	if ma not in (dang_giu or []) or not con or any(x not in (tien or {}) for x in con):
+		return False
+	return float(can or 0) > 0 and sum(float(tien[x] or 0) for x in con) >= float(can) - 1
+
+
 def cong_tien(dong, ds_ma_muon, mau):
 	"""Cộng tiền theo mã, bỏ qua dòng nhập nhằng. Phép THUẦN của cả hai luồng.
 
@@ -168,6 +179,15 @@ def phan_ro(g):
 	if "ro" not in g:
 		return float(g.get("nhan") or 0), list(g.get("gd") or []), 0
 	return float(g["ro"] or 0), list(g.get("gd_ro") or []), int(g.get("nhieu_ma") or 0)
+
+
+def co_dong_chua_ro(dong, ma_tham_chieu):
+	"""Trong các dòng sao kê một bill sẽ nhận có dòng nào chưa rõ của bill nào không. THUẦN.
+
+	dong: [(nội dung, số tham chiếu ngân hàng)]. Dòng ghi hơn một mã là chưa rõ, trừ khi người đã gắn tay đúng số
+	tham chiếu của dòng đó vào bill: gắn tay là đã đối soát (luật 29/12/2026)."""
+	ma = re.sub(r"\s+", "", str(ma_tham_chieu or "")).upper()
+	return any(ghi_nhieu_ma(mo_ta) and not (ma and re.sub(r"\s+", "", str(so or "")).upper() == ma) for mo_ta, so in dong or [])
 
 
 def tien_so_don(theo_don, r, nhieu_ma):

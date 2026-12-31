@@ -84,6 +84,8 @@ TIEN_TO_MA = ("BAWC", "BAWS")
 # NU** do uong, NVLT nguyen lieu tho, CCDC cong cu, VVPP van phong pham,
 # KMCB combo khuyen mai, SLOP khoa hoc. Nhung thu do khong ai kiem dem o bang
 # banh, de vao chi lam danh sach tim kiem dai them ma khong dung duoc.
+# v1268: bánh theo mùa. Không tự thành dòng, chỉ hiện ở khối "Bánh mùa giao ngày này".
+TIEN_TO_MUA = ("BASS",)
 TIEN_TO_THEM_TAY = TIEN_TO_MA + ("BANU", "BAEN", "BACF", "BASS", "BTPB", "BTPN")
 
 # Man hinh tu goi dong bo lien tuc; chan doi lai Pancake day hon muc nay.
@@ -599,6 +601,33 @@ def dong_bo(ngay=None):
 	return _dong_bo_thu_lai(ngay)
 
 
+def _ghi_don_mua(doc, ngay, dons):
+	"""v1268: ghi khối chỉ xem "Bánh mùa giao ngày này". KHÔNG tự lưu, không đụng dòng nào của bảng, nên không đổi
+	Bán được, tồn, số web nhận. Trả True khi danh sách đổi. Đọc hỏng thì giữ danh sách cũ."""
+	from vagabond import dat_banh
+
+	try:
+		phieu = [{"ma": d.get("item_code"), "don": d.get("parent"),
+				"sl": dat_banh.con_giu_cho(d.get("qty"), d.get("delivered_qty"), d.get("da_xuat_hd"))}
+			for d in dat_banh.dong_phieu_dat(ngay) if str(d.get("item_code") or "").upper().startswith(TIEN_TO_MUA)]
+		ds = kiem_cuoi_ngay_thuan.don_mua(dons, phieu, TIEN_TO_MUA, BO_QUA_TT)
+		thieu = {m["ma"]: m for m in ds if not (m["ten"] and m["hinh"])}
+		for it in frappe.get_all("Item", filters={"name": ["in", sorted(thieu)]}, fields=["name", "item_name", "image"],
+				limit_page_length=0, ignore_permissions=True) if thieu else []:
+			m, anh = thieu.get(str(it.name).upper()), str(it.get("image") or "")
+			if m:
+				m["ten"] = m["ten"] or it.get("item_name") or ""
+				m["hinh"] = m["hinh"] or ("" if anh.startswith("/private") else anh)
+	except Exception:
+		frappe.log_error(title="Kiểm bánh: chưa đọc được đơn bánh mùa", message=frappe.get_traceback())
+		return False
+	moi = json.dumps(ds, ensure_ascii=False)
+	if moi == (getattr(doc, "don_mua", None) or "[]"):
+		return False
+	doc.don_mua = moi
+	return True
+
+
 def ma_dang_theo_doi(doc):
 	"""Tập mã (viết hoa) đang có dòng trên bảng. Một nguồn cho mọi phép đếm."""
 	return {str(d.ma_hang or "").upper() for d in doc.dong if d.ma_hang}
@@ -724,8 +753,9 @@ def _dong_bo_mot_lan(ngay=None):
 				d.ten_khach_cho = ", ".join(khach_cho.get(d.ma_hang, []))
 				doi_cho = True
 		doi = ghi_sau_chot(doc.dong, pc, khac, _giu_cho_bay_gio(ngay))
+		doi_mua = _ghi_don_mua(doc, ngay, giao_hom_nay)
 		doc.dong_bo_luc = now_datetime()
-		if doi or doi_cho:
+		if doi or doi_cho or doi_mua:
 			doc.save(ignore_permissions=True)
 		else:
 			frappe.db.set_value("Kiem Banh Ngay", ma_doc, "dong_bo_luc", doc.dong_bo_luc, update_modified=False)
@@ -808,6 +838,7 @@ def _dong_bo_mot_lan(ngay=None):
 	theo_doi = {str(x).upper() for x in dang_theo_doi}
 	doc.don_trong_ngay = json.dumps(kiem_cuoi_ngay_thuan.don_cua_ngay(chot_don,
 		lambda ma: ma.upper().startswith(TIEN_TO_MA) or ma.upper() in theo_doi, BO_QUA_TT))
+	_ghi_don_mua(doc, ngay, giao_hom_nay)
 	dat_chua_roi(doc)
 	doc.dong_bo_luc = now_datetime()
 	doc.save(ignore_permissions=True)
@@ -1118,12 +1149,13 @@ def bang(ngay=None):
 	ngay = getdate(ngay) if ngay else getdate()
 	ma = "KB-%s" % ngay
 	if not frappe.db.exists("Kiem Banh Ngay", ma):
-		return {"ngay": str(ngay), "co_so": 0, "dong": []}
+		return {"ngay": str(ngay), "co_so": 0, "dong": [], "don_mua": []}
 	from vagabond import kiem_cuoi_ngay
 
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
 	tat = tat_ban_web.bang([d.ma_hang for d in doc.dong], ngay)
 	ten = _ten_nguoi_sx({d.get("sx_nguoi") for d in doc.dong if d.get("sx_nguoi")})
+	co_dong = ma_dang_theo_doi(doc)
 	return {
 		"ngay": str(ngay),
 		"co_so": 1,
@@ -1132,6 +1164,8 @@ def bang(ngay=None):
 		"sua_sx": int(quyen_kiem_banh.phien_sua_bep_lam()),
 		"dong_bo_luc": str(doc.dong_bo_luc or ""),
 		"chot_luc": str(doc.chot_luc or ""),
+		# v1268: bánh mùa giao ngày này, chỉ để xem. co_dong: món đã có dòng trên bảng.
+		"don_mua": [dict(m, co_dong=int(m["ma"] in co_dong)) for m in kiem_cuoi_ngay_thuan.doc_mua(getattr(doc, "don_mua", None))],
 		"dong": [
 			{
 				"ma_hang": d.ma_hang, "ten_banh": d.ten_banh, "hinh": d.hinh or "",
@@ -1297,11 +1331,11 @@ def them_dong(ngay, ma_hang):
 		)
 	doc = _lay_hoac_tao(ngay)
 	if any(d.ma_hang == ma_hang for d in doc.dong):
-		frappe.throw("Ma nay da co trong bang")
+		frappe.throw("Mã này đã có trong bảng.")
 	if not _co_that(c, k, ma_hang):
 		frappe.throw(
 			"Không tìm thấy mã %s ở cả Pancake lẫn danh mục Hàng hoá bên Next. "
-			"Anh chị kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
+			"Kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
 		)
 	ten, anh = _tra_anh_ten(c, k, ma_hang)
 	doc.append("dong", dong_moi(ma_hang=ma_hang, ten_banh=ten, hinh=anh))
@@ -1869,8 +1903,7 @@ def _co_the_ban_hom_nay_tinh():
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
 	# v719 (Loan Anh báo 04/12/2026): số trên thẻ trừ luôn suất các đơn web đang
 	# giữ mà nhịp đếm chưa có, cùng phép với bước gửi đơn (giu_ton_web).
-	from vagabond import giu_ton_web
-	con_hn = dict(zip(map(id, doc.dong), con_sau_giu(doc.dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))))
+	con_hn = dict(zip(map(id, doc.dong), con_tung_dong(doc.dong, ngay)))
 	# Trang nay ban LE. Ma BAWS la banh si, chi bep va sales nam voi nhau
 	# ben man kiem banh, khong duoc bay len web (anh Viet 10/08/2026).
 	dong = [
@@ -2113,6 +2146,14 @@ def con_sau_giu(dong, giu):
 		con_giu[ma] = int(con_giu.get(ma, 0)) - tru
 		ra.append(n - tru)
 	return ra
+
+
+def con_tung_dong(dong, ngay):
+	"""[số] còn bán thật của từng dòng Kiểm bánh ngày này, đã trừ đơn web đang giữ. MỘT phép cho trang đặt bánh và
+	bảng tra bánh của Sales (tra_banh)."""
+	from vagabond import giu_ton_web
+
+	return con_sau_giu(dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))
 
 
 def _giu_web_chua_dem(ngay):

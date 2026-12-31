@@ -136,14 +136,13 @@ async function mo(k, tra) {
     await bam(m, '[data-xtdoi="2026-12-21"]'); bang('Thứ Hai lúc 5h', m.g.xtSoNguoi(k, '2026-12-21', 5), 1);
     await bam(m, '[data-xtca="N0"]'); dung('chỉ sang tuần trước', m.toast.join().indexOf('Mở tuần trước') >= 0 && !m.mo.length);
   });
-  function chay(them) { return kq(Object.assign({ tat_ca: 0, bo_phan: 'A', tu_chay: [{ bo_phan: 'A', ten: 'Pha chế', da_gui: 1, buoc: [{ k: 'lap', ten: 'Lặp lịch tuần trước', luc: '', so: 4, tt: 'xong' }, { k: 'nhac', ten: 'Nhắc', luc: '', so: 0, tt: 'bo_qua' }, { k: 'gui', ten: 'Gửi lịch', luc: 'Thứ Bảy 26/12, 09:00', so: 0, tt: 'cho' }],
+  function chay(them) { return kq(Object.assign({ tat_ca: 0, bo_phan: 'A', con_thieu: [{ bo_phan: 'A', ten: 'Pha chế',
     thieu: [1, 2, 3, 4].map(function (i) { return { ngay: '2026-12-2' + i, ten_ngay: 'Ngày ' + i, ca: 'ft', ten_ca: 'Full Tối', diem: 'd1', gio_vao: '14:00', gio_ra: '22:30', thieu: 1 }; }) }] }, them || {})); }
   async function moNgay(k, tra) { var m = dung1(Object.assign({ xep_lich_xem: k }, tra || {})); await m.g.go(m.g.scrXepLich); await tick(); return m; }
-  await ca('v955 lịch tự chạy: chỗ thiếu hiện hai dòng đầu, còn lại thu gọn; các bước là một dòng đóng sẵn; không bật thì không hiện gì', async function () {
+  await ca('v955 chỗ thiếu sau khi gửi: hiện hai dòng đầu, còn lại thu gọn; đủ người thì không hiện gì', async function () {
     var m = await moNgay(chay()), t = m.khung.innerHTML, gon = t.indexOf('Còn 2 ca thiếu người');
     dung('đếm và thu gọn', t.indexOf('còn 4 chỗ chưa ai nhận') >= 0 && t.slice(0, gon).split('data-tlcho').length === 3 && t.split('data-tlcho').length === 5);
-    dung('bước', chu(m.khung).indexOf('Đã lặp 4 ca cho người toàn thời gian') >= 0 && chu(m.khung).indexOf('Thứ Bảy 26/12, 09:00') >= 0 && !/<details[^>]* open/.test(t));
-    m = await moNgay(kq({ tat_ca: 0, bo_phan: 'A', tu_chay: [], thieu_sau: [] })); dung('tắt', m.khung.innerHTML.indexOf('Lịch tự chạy') < 0);
+    m = await moNgay(kq({ tat_ca: 0, bo_phan: 'A', con_thieu: [], thieu_sau: [] })); dung('đủ', m.khung.innerHTML.indexOf('chưa ai nhận') < 0);
   });
   await ca('v955 Chọn người: hỏi đúng chỗ thiếu, xếp vào đúng người rồi đọc lại; không còn ai thì nói cách làm; sang màn khác lúc đang hỏi thì không mở hộp chọn', async function () {
     var ts = { bo_phan: 'A', ngay_ca: '2026-12-22', ca: 'ft', diem: 'd1' };
@@ -159,6 +158,33 @@ async function mo(k, tra) {
     var m = await moNgay(kq({ thieu_sau: [{ bo_phan: 'B', ten: 'Phục vụ', diem: 'd1', so: 3 }] }));
     dung('chữ', chu(m.khung).indexOf('Tuần sau còn 3 chỗ chưa ai nhận') >= 0 && chu(m.khung).indexOf('Phục vụ · Điểm Một') >= 0);
     await bam(m, '[data-tlsau="0"]'); bang('mở', m.goi.pop()[1], { tuan: '2026-12-28', diem: 'd1', bo_phan: 'B', tat_ca: 0 });
+  });
+  var DX = { da: 5, bo: 0, nhan: 1, thieu: [{ ten_ca: 'Full Sáng', ten_ngay: 'Thứ Ba 22/12', thieu: 1, mod: 1, vi_sao: '1 người báo bận hoặc nghỉ', bo_phan: 'Thu ngân' }, { ten_ca: 'Full Tối', ten_ngay: 'Thứ Tư 23/12', thieu: 2, mod: 0, vi_sao: '2 người đã có ca hôm đó', bo_phan: 'Pha chế' }],
+    sat: [{ ten: 'Người E1', ngay: ['23/12'] }], chua_bao: ['Người E3'], chua_xep: [], chua_khai: ['Bếp'] };
+  await ca('v1234 Đề xuất lịch: hỏi lại trước, gửi đúng tuần, điểm, bộ phận; không tự gửi lịch; đọc lại rồi kể chỗ thiếu, MOD mở ca, tối rồi sáng, ai chưa báo', async function () {
+    for (var kieu of [0, 1]) {
+      var m = await moNgay(kq({ tat_ca: kieu, bo_phan: kieu ? '' : 'A', ban: { E2: ['2026-12-22'] } }), { de_xuat: DX }), hoi = [];
+      m.g.hoiCo = function (a, b) { hoi.push(a + ' ' + b); return Promise.resolve(true); };
+      await bam(m, '[data-xldx]'); await tick(); await tick();
+      dung('hỏi rõ', hoi[0].indexOf('nhân viên chưa thấy') > 0 && hoi[0].indexOf('1 người đã báo ngày bận') > 0);
+      bang('gọi', m.goi.filter(function (x) { return x[0] === 'de_xuat'; }).map(function (x) { return [x[1].tuan, x[1].diem, x[1].tat_ca ? 1 : 0]; }), [['2026-12-21', 'd1', kieu]]);
+      bang('không gửi', m.goi.filter(function (x) { return x[0] === 'gui_lich'; }).length, 0);
+      dung('đã đọc lại', m.goi.filter(function (x) { return x[0] === 'xep_lich_xem'; }).length === 2);
+      bang('kể lại', m.mo[0].ds.map(function (x) { return x.label; }), ['Quản lý ca (MOD) mở ca: Full Sáng, Thứ Ba 22/12', 'Thiếu 2: Full Tối, Thứ Tư 23/12', 'Người E1 làm tối rồi sáng hôm sau: 23/12', '1 người bán thời gian chưa báo ngày làm được', 'Chưa đề xuất được cho Bếp']);
+      bang('tên bộ phận chỉ khi xem tất cả', m.mo[0].ds[1].phu.indexOf('Pha chế') >= 0, !!kieu); bang('đầu đề', m.mo[0].t, 'Đã soạn 6 ca nháp. Cần xem lại');
+    }
+    m = await moNgay(kq({ tat_ca: 0, bo_phan: 'A' }), { de_xuat: DX }); m.g.hoiCo = function () { return Promise.resolve(false); };
+    await bam(m, '[data-xldx]'); bang('không đồng ý thì không soạn', m.goi.filter(function (x) { return x[0] === 'de_xuat'; }).length, 0);
+    m = await moNgay(kq({ tat_ca: 0, bo_phan: 'A' }), { de_xuat: new Error('Không có quyền') }); m.g.hoiCo = function () { return Promise.resolve(true); };
+    await bam(m, '[data-xldx]'); await tick(); dung('lỗi thì báo, bấm lại được', m.toast.join().indexOf('Không có quyền') >= 0 && !m.g.xepDang);
+  });
+  await ca('v1234 ngày báo bận: hiện ở bảng tuần, chọn tay vẫn được và có câu nhắc; tuần đã qua thì nút Đề xuất lịch mờ', async function () {
+    var m = await mo(kq({ ban: { E1: ['2026-12-21', '2026-12-22'] } }));
+    dung('ô trống thành Bận', chu(q(m, '[data-xttrong="E1|2026-12-21"]')) === 'Bận'); dung('chú thích', chu(m.khung).indexOf('Báo bận') >= 0);
+    await bam(m, '[data-xttrong="E1|2026-12-21"]'); bang('vẫn chọn được ca', m.mo.length, 1);
+    var ng = G.xepNguoiChoCa(kq({ ban: { E1: ['2026-12-21'] } }), { ma: 'fs', bo_phan: [], vao: '07:00', ra: '15:30' }, '2026-12-21').filter(function (x) { return x.value === 'E1'; })[0];
+    dung('câu nhắc: ' + JSON.stringify(ng), ng.label.indexOf('(báo bận)') > 0 && ng.phu.indexOf('Báo không làm được ngày này') === 0);
+    m = await mo(kq({ hom_nay: '2026-12-27' })); dung('hết ngày xếp', q(m, '[data-xldx]').getAttribute('disabled') != null || q(m, '[data-xldx]').disabled);
   });
   console.log('\n  v950 Xếp lịch cả tuần: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);

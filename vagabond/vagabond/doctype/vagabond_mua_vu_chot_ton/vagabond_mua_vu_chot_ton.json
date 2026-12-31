@@ -12,7 +12,19 @@
   "so_luong",
   "nguoi_chot",
   "luc_chot",
-  "ghi_chu"
+  "ghi_chu",
+  "ap_mua",
+  "dem_ngay",
+  "dem_tu",
+  "dem_quay",
+  "dem_may",
+  "dem_sx",
+  "cho_chot",
+  "chot_boi",
+  "ly_do_lech",
+  "dem_ghi",
+  "moc_don",
+  "giu"
  ],
  "fields": [
   {
@@ -58,11 +70,84 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Data",
    "label": "Ghi chu"
+  },
+  {
+   "fieldname": "ap_mua",
+   "fieldtype": "Check",
+   "label": "Áp cho số còn bán cả mùa",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dem_ngay",
+   "fieldtype": "Date",
+   "label": "Đếm cuối ngày",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dem_tu",
+   "fieldtype": "Int",
+   "label": "Số đếm ngoài quầy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dem_quay",
+   "fieldtype": "Int",
+   "label": "Số ở các quầy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dem_may",
+   "fieldtype": "Int",
+   "label": "Số máy lúc đếm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dem_sx",
+   "fieldtype": "Int",
+   "label": "Tổng đã vào lúc đếm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cho_chot",
+   "fieldtype": "Check",
+   "label": "Chờ quản lý Sales chốt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chot_boi",
+   "fieldtype": "Data",
+   "label": "Quản lý chốt lệch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_lech",
+   "fieldtype": "Data",
+   "label": "Lý do lệch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dem_ghi",
+   "fieldtype": "Small Text",
+   "label": "Chi tiết quầy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "moc_don",
+   "fieldtype": "Datetime",
+   "label": "Đọc đơn lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giu",
+   "fieldtype": "Long Text",
+   "label": "Đơn còn giữ bánh lúc đếm",
+   "hidden": 1,
+   "read_only": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-08-23 23:30:00.000000",
+ "modified": "2026-12-30 09:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu Chot Ton",

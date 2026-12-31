@@ -242,11 +242,13 @@ _RIENG = re.compile(r"(?:\+?84|0)(?:[ .-]?\d){8,10}|https?://|www\.|\S@\S", re.I
 _VIET = re.compile(r"[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)
 
 
-def cau_khen(s):
+def cau_khen(s, ngan=KHEN_NGAN):
 	"""Đoạn trích từ lời khách khen, trống nếu không hợp: tiếng Việt, có lời khen, không ý chê, không số điện thoại hay link.
-	Dài quá thì giữ trọn câu đầu, không cắt ngang câu."""
+	Dài quá thì giữ trọn câu đầu, không cắt ngang câu. ngan: ngắn nhất được bao nhiêu chữ cái."""
 	s = re.sub(r"[ \t]+", " ", unicodedata.normalize("NFC", str(s or ""))).strip().replace("\u2014", "-").replace("\u2013", "-")
-	if len(_VIET.findall(s)) < max(3, len(s) * 0.04) or _CHE.search(s) or _RIENG.search(s):
+	# Câu ngắn (chỉ khi được xin) có thể không có chữ thuần Việt nào, ví dụ "Bánh siêu ngon": từ khen tiếng Việt là đủ.
+	it = 0 if len(s) < KHEN_NGAN and ngan < KHEN_NGAN else max(3, len(s) * 0.04)
+	if len(_VIET.findall(s)) < it or _CHE.search(s) or _RIENG.search(s):
 		return ""
 	ra = ""
 	for c in re.split(r"(?<=[.!?…])\s+|\n+", s):
@@ -255,18 +257,18 @@ def cau_khen(s):
 			break
 		# Khách xuống dòng thay cho dấu chấm: thêm dấu chấm để hai ý không dính vào nhau.
 		ra = (ra + (" " if re.search(r"[.!?…,;:]$", ra) else ". ") + c) if ra and c else ra or c
-	return ra if len(ra) >= KHEN_NGAN and _KHEN.search(ra) else ""
+	return ra if len(ra) >= ngan and _KHEN.search(ra) else ""
 
 
 def _diem_ngay(khoa_dg, ngay):
 	return hashlib.sha256(("%s|%s" % (ngay, khoa_dg)).encode("utf-8")).hexdigest()
 
 
-def chon_khen(ds, hom_nay):
+def chon_khen(ds, hom_nay, ngan=KHEN_NGAN):
 	"""Câu khen của ngày: cùng ngày thì ai mở cũng một câu, sang ngày thì đổi, không lặp câu hôm qua.
 	ds: [{khoa, noi_dung, tao_luc, ten_dia_diem}] đã là đánh giá 5 sao; hom_nay: "YYYY-MM-DD"."""
 	d = datetime.datetime.strptime(str(hom_nay)[:10], "%Y-%m-%d")
-	co = [dict(x, cau=c) for x in ds or [] for c in [cau_khen(x.get("noi_dung"))] if c]
+	co = [dict(x, cau=c) for x in ds or [] for c in [cau_khen(x.get("noi_dung"), ngan)] if c]
 	gan = [x for x in co if str(x.get("tao_luc") or "") >= str(d - datetime.timedelta(days=KHEN_NGAY))]
 	if len(gan) >= KHEN_DU:
 		co = gan

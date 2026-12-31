@@ -14,7 +14,7 @@ import frappe
 
 from vagabond import cham_cong as cc
 
-TU_NGAY = datetime.date(2026, 12, 31)
+TU_NGAY = datetime.date(2027, 1, 2)
 HOI_NGAY = 7                       # hỏi các ca trong 7 ngày gần nhất, bằng khoảng màn Chấm công đang đọc
 PHEP, KHONG_LUONG = "phep_nam", "khong_luong"
 CHON = {"phep": PHEP, "khong_luong": KHONG_LUONG}

@@ -105,3 +105,20 @@ def _quyen():
 
 
 nen.cai_dat_rieng_cho_tep(__name__, S)
+
+
+@ca("v1222 trợ lý thật: câu từ Zalo riêng lưu một dòng không nội dung, vẫn tính lượt, không lên danh sách câu thiếu (Codex #1243)")
+def _rieng():
+	with _cach_ly():
+		for o, v in (("tro_ly_bat", 1), ("tro_ly_luot_ngay", 1000), ("tro_ly_luot_thang", 1000000)):
+			frappe.db.set_single_value(S, o, v)
+		frappe.clear_document_cache(S, S)
+		cau = "Kiem 1222 rieng " + frappe.generate_hash(length=8)
+		with patch.object(tro_ly, "_chon_bang_ai", lambda *a: {"muc": [], "man": [], "trong_app": True, "linh_vuc": ""}):
+			r = tro_ly.tra_cuu(cau, kenh="Zalo", rieng=1)
+		_MA.append(r["nhat_ky"])
+		_DA_TAO.append((tro_ly.NHAT_KY, r["nhat_ky"]))
+		d = frappe.db.get_value(tro_ly.NHAT_KY, r["nhat_ky"], ["cau_hoi", "tra_loi", "man", "nguon", "kenh"], as_dict=True)
+		la("không nội dung", [d.cau_hoi or "", d.tra_loi or "", d.man or "", d.nguon or "", d.kenh], ["", "", "", "", "Zalo"])
+		la("vẫn tính lượt", tro_ly._dem({}), 1)
+		la("không lên danh sách câu thiếu", tro_ly.cau_thieu(30)["ds"], [])

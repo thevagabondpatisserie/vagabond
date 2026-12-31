@@ -135,7 +135,7 @@ def _ghi_tat_ca():
 				raise PermissionError("ngoài phạm vi")
 			lam.append(ma)
 		with patch.object(cc, "_kiem_quan_ly", lambda chuc=None: None), patch.object(cc, "quan_ly_cua", lambda *a, **k: pv), patch.object(cc, "_cd", lambda: cd), \
-				patch.object(cc, "dong_lich", dong), patch.object(cc, "_xep_them", lambda n, ca_, nv, d: mot(nv)), patch.object(cc, "_nhan_mot", lambda ma, p: mot(ma)), \
+				patch.object(cc, "dong_lich", dong), patch.object(cc, "_xep_them", lambda n, ca_, nv, d, bo_ban=False: mot(nv)), patch.object(cc, "_nhan_mot", lambda ma, p: mot(ma)), \
 				patch.object(cc.frappe, "PermissionError", PermissionError, create=True), patch.object(cc.frappe, "clear_messages", lambda: None, create=True), \
 				patch.object(cc.frappe.db, "sql", lambda q, ts=None, *a, **k: mot(ts[2])):
 			kq = getattr(cc, ham)("2026-12-01", diem, "", 1)

@@ -134,7 +134,7 @@ def _tinh(ctkm, ma=None, khach=None, sdt="", voucher=None, hang=None):
 	class Fr:
 		db = types.SimpleNamespace(
 			get_value=lambda dt_, ten=None, truong=None, as_dict=False, **k: (
-				D(voucher[ten]) if dt_ == "Vagabond Voucher" and ten in voucher else
+				(D(voucher[ten]).get(truong) if isinstance(truong, str) else D(voucher[ten])) if dt_ == "Vagabond Voucher" and ten in voucher else
 				hang.get(ten) if dt_ == "Customer" and truong == "vgb_hang" else
 				D(name="VOYAGER", ten_hang="VOYAGER", giam_gia=10, bat=1) if dt_ == "Vagabond Hang Khach" and ten == "VOYAGER" else None),
 			exists=lambda dt_, ten=None: (dt_ == "Vagabond CTKM" and ten in ctkm) or (dt_ == "Vagabond Voucher" and ten in voucher),

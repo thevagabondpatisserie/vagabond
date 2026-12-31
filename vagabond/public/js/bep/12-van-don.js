@@ -373,7 +373,9 @@ function vdGcHang(k, chip, chu, gon, dam) {
       (gon ? '<span style="display:-webkit-box;-webkit-line-clamp:' + gon + ';-webkit-box-orient:vertical;overflow:hidden">' + h(chu) + '</span>' : h(chu)) + '</span>' : '') + '</div>';
 }
 /* Số lượng ghi bằng chữ ở mọi chỗ của màn Đơn hàng (anh Việt 30/12/2026: "Cái x2 x1 khó hiểu"). */
-function vdSl(n) { return (Number(n) || 0) + ' cái'; }
+/* Đơn event đặt số lẻ, đơn vị khác cái (1,5 kg) thì hiện đúng như đơn. */
+function vdSoLuong(n) { return String(Math.round((Number(n) || 0) * 1000) / 1000).replace('.', ','); }
+function vdSl(n, dvt) { return vdSoLuong(n) + ' ' + (dvt || 'cái'); }
 /* Đồ kèm: mỗi món một dòng, không nối bằng dấu phẩy (anh Việt 30/12/2026: "Đồ kèm cũng chia dòng ra chứ đừng gộp").
    ds: [{ten, sl}], sl bỏ trống khi số đã nằm trong chữ khách ghi. gon: thẻ đơn quá năm món thì hiện bốn dòng, còn lại đếm số. */
 function vdGcKem(chip, ds, gon) {
@@ -388,7 +390,7 @@ function vdGcKem(chip, ds, gon) {
 /* Phần của một chiếc bánh. ten: ghi tên bánh đứng đầu khi ghi chú không nằm ngay dưới đúng bánh đó. */
 function vdGcBanh(b, gon, ten) {
   var tb = [b.ten, b.co].filter(Boolean).join(' ');
-  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') +
+  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') + (b.sl > 1 ? vdGcHang('ghi', 'Áp cho', vdSl(b.sl) + ' giống nhau', '', 1) : '') +
     (b.mau ? vdGcHang('ghi', 'Màu bánh', b.mau, gon, 1) : '') +
     (b.chuc ? vdGcHang('chuc', 'Lời chúc', b.chuc, gon && 3, 1) : '') + (b.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : '') +
     (b.thiep || []).map(function (t) {
@@ -1249,7 +1251,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1234';
+var APPVER = '1290';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

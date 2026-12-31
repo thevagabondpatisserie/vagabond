@@ -407,13 +407,14 @@ def _ban_va():
 		frappe.db.set_single_value(cc.DT_CD, {"cong_viec": '{"cai_dat": {"chan_ra": 0, "muc_dat": 7}}', "ban_cong_viec": 4})
 		bv.execute()
 		x = cv.cai_dat()
-		la("khoá 3, nhắc 5, cài đặt cũ còn", (sorted(v["che_do"] for v in x["he_thong"].values()), x["cai_dat"]["chan_ra"], x["cai_dat"]["muc_dat"], cv._ban()),
+		la("khoá 3, nhắc 5, cài đặt cũ còn", (sorted(v["che_do"] for ma, v in x["he_thong"].items() if ma not in ht.MA_SALES), x["cai_dat"]["chan_ra"], x["cai_dat"]["muc_dat"], cv._ban()),
 			([1] * 5 + [2] * 3, 0, 7, 5))
 		moc = x["he_thong"]["chot_ket"]["tu"]
 		dung("mốc là lúc chạy: " + moc, moc[:10] == _nay())
 		kq = cv.cai_dat_luu({"he_thong": {"chot_ket": 0}}, 5)
 		la("tắt một việc, việc khác giữ nguyên", (kq["cv"]["he_thong"]["chot_ket"]["che_do"], kq["cv"]["he_thong"]["nhan_hang"], len(kq["viec_ht"])),
-			(0, {"che_do": 2, "tu": moc}, 8))
+			(0, {"che_do": 2, "tu": moc}, 8 + len(ht.MA_SALES)))
+		la("ba việc Sales tắt, chờ bật Tự giao", [x["he_thong"][ma]["che_do"] for ma in ht.MA_SALES], [0, 0, 0])
 		bv.execute()
 		la("chạy lại không bật lại việc đã tắt", (cv.cai_dat()["he_thong"]["chot_ket"]["che_do"], cv._ban()), (0, 6))
 

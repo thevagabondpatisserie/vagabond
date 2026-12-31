@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-04 12:00:00.000000",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-31 09:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "autoname": "format:TQ-{YY}{MM}{DD}-{####}",
@@ -139,6 +139,7 @@
    "fieldtype": "Link",
    "options": "Sales Invoice",
    "label": "Phiếu tạm tính",
+   "search_index": 1,
    "read_only": 1
   },
   {
