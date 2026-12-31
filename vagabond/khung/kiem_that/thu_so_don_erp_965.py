@@ -385,7 +385,10 @@ def _hang_tang():
 			khong_nem("đơn Tạm bỏ lý do để chọn lại", lambda: SD.cap_nhat_don(thieu.name, json.dumps(dict(mo["p"], tang_ma="", tang_them=""), default=str)))
 			la("sổ đơn không giữ lý do đã bỏ", C.doc(tam["ma_don"]).get("hang_tang"), None)
 			khong_nem("điền lại", lambda: SD.cap_nhat_don(thieu.name, dien))
-			khong_nem("đủ lý do thì xác nhận được", lambda: D.xac_nhan_don(thieu.name))
+			# van_don nạp cfg, key ở đầu tệp nên phải thay ngay tại đó, như _keo.
+			with patch.object(vd, "cfg", lambda: frappe._dict(pancake_shop_id="965")), patch.object(vd, "key", lambda *a: "THU"):
+				khong_nem("đủ lý do thì xác nhận được", lambda: D.xac_nhan_don(thieu.name))
+			la("đơn sang Đã xác nhận", C.doc(tam["ma_don"])["status"], 1)
 		x = _len(_p(ma, phi_giao=0, thanh_toan="hang_tang", tang_ma="V1", tang_them="Người Kiểm 965"))
 		if not x:
 			return
