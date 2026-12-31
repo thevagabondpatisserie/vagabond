@@ -71,9 +71,10 @@ def _dang_ca(bay_gio):
 	return list(dict.fromkeys(tk[r.nhan_vien] for r in sorted(dong, key=lambda r: str(r.vao_luc)) if r.nhan_vien in tk))
 
 
-def _theo_vai(vai):
+def _theo_vai(vai, chi=None):
+	"""chi: chỉ xét các tài khoản này (ca kiểm truyền vào để không đọc tài khoản thật)."""
 	return {r[0] for r in frappe.db.sql("""select distinct u.name from `tabUser` u join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'
-		where u.enabled = 1 and u.user_type = 'System User' and u.name not in ('Administrator', 'Guest') and r.role in %(vai)s""", {"vai": tuple(vai)})}
+		where u.enabled = 1 and u.user_type = 'System User' and u.name not in ('Administrator', 'Guest') and r.role in %(vai)s""" + (" and u.name in %(chi)s" if chi else ""), {"vai": tuple(vai), "chi": tuple(chi or ())})}
 
 
 def _quan_ly_sales(gd):
@@ -83,7 +84,9 @@ def _quan_ly_sales(gd):
 	co_vai = sorted(_theo_vai(("Sales Manager",)) - gd)
 	bp, cd = {u: hs.bo_phan_cua_tk(u) for u in co_vai}, cc._cd()
 	quan = set()
-	for ten in {x for x in list(bp.values()) + list(cd.get("bo_phan") or {}) if T.la_sales(x)}:
+	# Tên bộ phận có thể chỉ nằm trong phạm vi ở Quyền nhân sự, chưa khai ở thẻ bộ phận nào.
+	khai = {b for v in (cd.get("quyen") or {}).values() for b in (v or {}).get("bo_phan") or []}
+	for ten in {x for x in set(bp.values()) | set(cd.get("bo_phan") or {}) | khai if T.la_sales(x)}:
 		quan |= bao_cham_cong.nguoi_quan_ly(cd, ten, None)
 	return T.quan_ly_that(co_vai, bp, quan)
 

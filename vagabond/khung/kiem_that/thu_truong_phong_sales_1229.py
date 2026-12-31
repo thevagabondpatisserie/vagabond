@@ -288,10 +288,11 @@ def _quan_ly_that():
 	mk, nv, ql = _nguoi("mk1327", ["Sales Manager"]), _nguoi("nv1327", ["Sales User", "Sales Manager"]), _nguoi("ql1327", ["Sales User", "Sales Manager"])
 	bp, truoc = {mk: "Marketing - KT", nv: "Sales - KT", ql: "Sales - KT"}, frappe.db.count("Task")
 	cd = {"bo_phan": {}, "diem": [], "quyen": {ql: {"bang_cong": 1, "bo_phan": ["Sales - KT"]}}}
-	# Vai và tài khoản là thật; bộ phận, quyền nhân sự là của ca nên người thật giữ vai này không lọt vào kết quả.
-	with patch.object(cc, "_cd", lambda: cd), patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), patch.object(S, "_dang_ca", lambda b: [nv, ql, mk]):
+	# Câu SQL đọc vai là thật nhưng chỉ xét ba tài khoản giả của ca; bộ phận, quyền nhân sự cũng là của ca.
+	goc = S._theo_vai
+	with patch.object(S, "_theo_vai", lambda v: goc(v, chi=[mk, nv, ql])), patch.object(cc, "_cd", lambda: cd), patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), patch.object(S, "_dang_ca", lambda b: [nv, ql, mk]):
 		co = S._theo_vai(("Sales Manager",))
-		la("cả ba đều giữ vai trên app", {mk, nv, ql} <= set(co), True)
+		la("cả ba đều giữ vai trên app, không đọc thêm ai", set(co), {mk, nv, ql})
 		la("chỉ người quản phòng Sales nhận việc chuyển lên", S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00")), ([nv], [ql]))
 	la("không sinh việc", frappe.db.count("Task"), truoc)
 
@@ -311,4 +312,6 @@ def _bao_cao():
 		dung("Sales không mở được", _la_nguoi(sales, lambda: _chan(S.bao_cao)))
 		dung("Sales không đổi được công tắc", "Giám đốc" in _la_nguoi(sales, lambda: _chan(S.dat_che_do, "giao")))
 	la("không sinh việc, bút toán", (frappe.db.count("Task"), _so_cai()), truoc)
-	dung("hàm chọn người chạy trên bảng lịch thật", isinstance(khong_nem("người nhận", lambda: S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00"))), tuple))
+	theo_vai = S._theo_vai
+	with patch.object(S, "_theo_vai", lambda v: theo_vai(v, chi=[sales, gd])):
+		la("hàm chọn người chạy trên bảng lịch thật, chỉ xét tài khoản của ca", khong_nem("người nhận", lambda: S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00"))), ([], []))

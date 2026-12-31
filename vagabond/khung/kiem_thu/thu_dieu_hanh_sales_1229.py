@@ -92,6 +92,9 @@ def _quan_ly():
 	with um.patch.object(S, "_theo_vai", lambda v: set().union(*[vai_that.get(x, {"gd"} if x != "Sales User" else set()) for x in v])), um.patch.object(cc, "_cd", lambda: cd), \
 			um.patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), um.patch.object(S, "_dang_ca", lambda b: ["nv", "ban", "truong"]):
 		la("Sales có vai mà không quản phòng vẫn nhận việc như thường", S.nguoi(_t("11:00")), (["nv", "ban"], ["truong"]))
+		cd = {"bo_phan": {}, "diem": [], "quyen": {"an": {"bang_cong": 1, "bo_phan": ["Sales - X"]}}}
+		bp = {"an": "Marketing - X", "ke": "Kế toán - X"}
+		la("chỉ khai ở Quyền nhân sự, người quản ở bộ phận khác, phòng Sales chưa ai có vai", S._quan_ly_sales({"gd"}), ["an"])
 
 
 @ca("v1229 nhắc một lần rồi chuyển quản lý một lần; người đã ra ca thì chuyển luôn; ngoài giờ không nhắn")
