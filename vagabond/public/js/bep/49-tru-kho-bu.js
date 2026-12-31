@@ -73,7 +73,7 @@ function tkTheChip(m) {
     ';font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin:3px 5px 0 0;white-space:nowrap">' + m[2] + '</span>';
 }
 
-function tkBangMon(dong) {
+function tkBangMon(dong, coKho) {
   if (!dong || !dong.length) return '<div style="font-size:12.5px;color:#98a2b3">Hoá đơn không có món theo dõi tồn kho.</div>';
   return '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px">' +
     '<tr style="color:#98a2b3;text-align:right"><th style="text-align:left;font-weight:600">Món</th>' +
@@ -81,7 +81,9 @@ function tkBangMon(dong) {
     dong.map(function (d) {
       var n = NHAN_MON[d.nhan] || ['#374151', ''];
       return '<tr style="border-top:1px solid #f2f4f7;text-align:right">' +
-        '<td style="text-align:left;padding:5px 4px 5px 0">' + h(d.ten) + '<div style="color:#98a2b3;font-size:11px">' + h(d.ma) + '</div></td>' +
+        '<td style="text-align:left;padding:5px 4px 5px 0">' + h(d.ten) + '<div style="color:#98a2b3;font-size:11px">' + h(d.ma) + '</div>' +
+        /* v1287: đơn sỉ mỗi món trừ ở kho của nó. */
+        (coKho && d.kho ? '<div data-tkkho="1" style="color:#475467;font-size:13px">' + h(d.kho) + '</div>' : '') + '</td>' +
         '<td>' + tkSo(d.can) + '</td><td>' + tkSo(d.da_tru) + '</td><td>' + tkSo(d.ton) + ' ' + h(d.dvt || '') + '</td>' +
         '<td style="color:' + n[0] + ';font-weight:700;white-space:nowrap;padding-left:6px">' + n[1] + '</td></tr>';
     }).join('') + '</table>';
@@ -101,7 +103,7 @@ function tkThe(r, duocTru) {
     h(String(r.posting_date || '').split('-').reverse().join('/')) + ' ' + h(String(r.posting_time || '').slice(0, 5)) + '</span></div>' +
     '<div>' + c.join('') + '</div>' +
     (r.vgb_ly_do_chua_tru_kho ? '<div style="font-size:12px;color:#6b7280;margin-top:4px">' + h(r.vgb_ly_do_chua_tru_kho) + '</div>' : '') +
-    tkBangMon(r.dong) +
+    tkBangMon(r.dong, !!r.vgb_kho_xuat) +
     ((r.phieu || []).length ? '<div style="font-size:12px;color:#0f766e;margin-top:6px">Phiếu xuất dùng bù: ' + r.phieu.map(h).join(', ') + '</div>' : '') +
     nut + '</div>';
 }

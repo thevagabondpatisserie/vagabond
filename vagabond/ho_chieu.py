@@ -101,7 +101,9 @@ def xet(khach, chon=None):
 	from vagabond import thanh_vien as tv
 
 	ct = _cac_ct()
-	if not ct or not khach:
+	from vagabond.gia_si_don import khach_si
+
+	if not ct or not khach or khach_si(khach):
 		return []
 	kh = frappe.db.get_value("Customer", khach, ["disabled", "customer_name", "mobile_no"], as_dict=True)
 	nd = tv.sdt_chuan((kh or {}).get("mobile_no"))
@@ -216,9 +218,12 @@ def cho_trang(khach):
 	cho 1 là đủ dấu mà quà chưa vào ví và không cần khách chọn. vong khác 0 là chuyến đang chờ khách chọn quà.
 	None là không có gì để hiện. Chỉ đọc."""
 	from vagabond import khuyen_mai as K
+	from vagabond.gia_si_don import khach_si
 	from vagabond.zalo_kich_ban import ngay_vn
 
 	try:
+		if khach_si(khach):
+			return None
 		duong = []
 		for ten in _cac_ct():
 			km = K._doc_ctkm(ten)

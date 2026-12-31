@@ -12,6 +12,26 @@ KHACH_GOP = frozenset({"Khách lẻ Online", "Khách bán lẻ"})
 TRAN_TRUNG_SO = 200
 
 
+# Nhom khach ben ERPNext nao duoc coi la khach SI. Nhan dien theo TEN nhom
+# chu khong liet ke cung, vi ke toan hay them nhom moi (hien co "Khach si
+# B2B", truoc do la "Khach si"). Con lai la khach le.
+def la_nhom_si(nhom):
+	n = str(nhom or "").strip().lower()
+	return ("sỉ" in n) or ("si b2b" in n) or ("wholesale" in n) or ("b2b" in n)
+
+
+# v1287 (anh Việt 31/12/2026, chọn "Không, tách hẳn khách sỉ"): khách sỉ đã có giá sỉ nên
+# không tích điểm, không xét hạng, không dùng điểm, không nhận quà hay voucher thành viên.
+LY_SI = "Khách sỉ hưởng giá sỉ riêng nên không áp điểm, hạng, quà của khách lẻ."
+
+
+def khach_si(khach):
+	"""MỘT nguồn: khách này đứng ngoài ưu đãi của khách lẻ không. Xét theo NHÓM khách: khách
+	lẻ có vài giá hợp đồng (la_khach_si ở dưới) vẫn là khách lẻ, giữ điểm và hạng."""
+	khach = (khach or "").strip()
+	return bool(khach) and la_nhom_si(frappe.db.get_value("Customer", khach, "customer_group"))
+
+
 def la_khach_si(khach):
 	"""Khách được tính giá sỉ khi Sales lên đơn hộ (v1083): có giá hợp đồng, được gán bảng giá
 	sỉ, hoặc đã mở đặt sỉ web. Khách gộp (Khách lẻ Online...) không bao giờ là khách sỉ."""

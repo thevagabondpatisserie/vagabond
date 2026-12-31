@@ -217,21 +217,37 @@ function bsiDocAnh(tep) {
     fr.readAsDataURL(tep);
   });
 }
-/* Kho nhớ theo máy, lần chọn gần nhất (AGENTS 2b.9). */
-function bsiKhoNho() { try { return localStorage.getItem('vgb_bsi_kho') || ''; } catch (e) { return ''; } }
-function bsiNhoKho(k) { try { localStorage.setItem('vgb_bsi_kho', k); } catch (e) { } }
+/* v1287 THUẦN: "Baker 3 món, Pastry 1 món" của đơn khi để mỗi món theo kho của nó. */
+function bsiKhoMon(ds) { return (ds || []).map(function (k) { return k.ten + ' ' + money(k.so) + ' món'; }).join(', '); }
+/* v1287 THUẦN: dòng "Hoá đơn đứng tên" dùng ở sheet Giao hàng và màn Giá khách sỉ. */
+function bsiDungTen(x) {
+  if (!x) return '';
+  return x.le ? '<span style="color:#b45309">Chưa khai, hoá đơn sẽ ghi Bán cho người tiêu dùng</span>' : h(x.ten_cty) + (x.mst ? ' · MST ' + h(x.mst) : '');
+}
+/* Màn con của scrGiaSi: chọn công ty đứng tên hoá đơn sỉ của quán, thêm sửa bằng đúng sheet công ty của Madeleine. */
+function bsiSheetXhd(k, xong) {
+  var ds = k.cong_ty || [], x = k.xhd || {};
+  function mo(c) { htkFormCongTy(k.name, Object.assign({}, c, { mac_dinh: 1 }), xong); }
+  if (!ds.length) return mo(x.le ? {} : Object.assign({ moi: 1 }, x));
+  sheet('Hoá đơn đứng tên', ds.map(function (c, i) { return { label: c.ten_cty || 'Chưa có tên công ty', phu: c.mst ? 'MST ' + c.mst : 'Không có mã số thuế', value: String(i), icon: '🧾' }; })
+    .concat([{ label: 'Thêm công ty', phu: 'Gõ mã số thuế rồi bấm Tra để máy điền', value: 'them', icon: '＋' }]), null, function (it) { mo(it.value === 'them' ? {} : ds[+it.value]); }, ds.length > 7 ? 'tim' : '');
+}
 
 function bsiSheetGiao(r) {
-  var dsKho = r.kho || [], kho = bsiKhoNho();
-  if (!dsKho.some(function (k) { return k.ma === kho; })) kho = '';
+  /* v1287: mặc định mỗi món trừ ở kho của nó; chỉ món chưa khai kho mới phải chọn. Chọn một kho là cho riêng lần này. */
+  var dsKho = r.kho || [], theoMon = (r.kho_mon || []).length > 0, kho = '';
+  var TEN_MON = 'Kho của từng món', giaiKho = bsiKhoMon(r.kho_mon);
   var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 6px">Giao hàng và xuất hoá đơn</div>' +
     '<div style="font-size:14px;color:#475467;line-height:1.6">' + h(r.ma) + ' · ' + h(r.khach) + '<br>' + (r.dong || []).length + ' món · ' + money(r.so_cai) + ' cái · tổng ' + money(r.tong) + 'đ</div>' +
     (r.phi_tt === 'chua_ro' ? '<div data-bsinhacphi="1" style="font-size:14px;color:#b42318;font-weight:700;line-height:1.5;margin-top:6px">Đơn chưa có phí giao. Xuất hoá đơn rồi thì không cộng phí vào đơn này được nữa.</div>' +
       (r.xep_duoc ? '<button type="button" class="btn gh" data-bsiphi="1" style="margin:8px 0 0;width:100%;min-height:44px">Điền phí giao</button>' : '') : '') +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Kho xuất hàng</div>' +
     '<button class="card" data-bsichonkho="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;min-height:48px;text-align:left;cursor:pointer">' +
-    '<span style="font-size:20px">🏬</span><span style="flex:1"><b id="bsiKhoTen">' + h(kho ? (dsKho.filter(function (k) { return k.ma === kho; })[0] || {}).ten : 'Chọn kho') + '</b>' +
-    '<div style="font-size:13px;color:#475467">Kho chưa đủ hàng vẫn xuất được, phần thiếu máy tự trừ khi hàng về</div></span><span>›</span></button>' +
+    '<span style="font-size:20px">🏬</span><span style="flex:1"><b id="bsiKhoTen">' + (theoMon ? TEN_MON : 'Chọn kho') + '</b>' +
+    '<div id="bsiKhoGiai" style="font-size:13px;color:#475467">' + h(giaiKho) + '</div></span><span>›</span></button>' +
+    '<div style="font-size:13px;color:#475467;margin-top:6px">Kho chưa đủ hàng vẫn xuất được, phần thiếu máy tự trừ khi hàng về.</div>' +
+    (r.xhd ? '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 4px">Hoá đơn đứng tên</div><div data-bsixhdten="1" style="font-size:14px;line-height:1.5">' + bsiDungTen(r.xhd) + '</div>' +
+      (r.xhd.le && coQuyenBsiSales() ? '<button type="button" class="btn gh" data-bsixhd="1" style="margin:8px 0 0;width:100%;min-height:44px">Khai tên xuất hoá đơn</button>' : '') : '') +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Người nhận bên khách (không bắt buộc)</div>' +
     '<input class="nt" id="bsiNguoiNhan" maxlength="140" placeholder="Ví dụ: chị Lan, quản lý quầy" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box">' +
     '<div style="font-size:12.5px;color:#475467;margin:10px 0 12px;line-height:1.5">' +
@@ -243,14 +259,16 @@ function bsiSheetGiao(r) {
     if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
     if (e.target.closest('[data-bsiphi]')) { ov.remove(); bsiSheetPhi(r); return; }
     if (e.target.closest('[data-bsichonkho]')) {
-      sheet('Chọn kho xuất', dsKho.map(function (k) { return { label: k.ten, value: k.ma, icon: '🏬' }; }), kho, function (it) {
-        kho = it.value; bsiNhoKho(kho); ov.querySelector('#bsiKhoTen').textContent = it.label;
-      }, dsKho.length > 8);
+      sheet('Chọn kho xuất', (theoMon ? [{ label: TEN_MON, phu: giaiKho, value: '', icon: '🧁' }] : []).concat(dsKho.map(function (k) { return { label: k.ten, value: k.ma, icon: '🏬' }; })), kho, function (it) {
+        kho = it.value; ov.querySelector('#bsiKhoTen').textContent = it.label;
+        ov.querySelector('#bsiKhoGiai').textContent = kho ? 'Mọi món của đơn lấy ở kho này' : giaiKho;
+      }, dsKho.length > 7 ? 'tim' : '');
       return;
     }
+    if (e.target.closest('[data-bsixhd]')) { ov.remove(); htkFormCongTy(r.ma_khach, { mac_dinh: 1 }, function () { bsiVeLai(r); }); return; }
     var t = e.target.closest('[data-bsigiaook]');
     if (t) {
-      if (!kho) { toast('Chọn kho xuất hàng.', 3000); return; }
+      if (!kho && !theoMon) { toast('Chọn kho xuất hàng.', 3000); return; }
       t.disabled = true;
       var ok = await bsiGoi('vagabond.banh_si.giao_hang', { name: r.name, kho: kho, nguoi_nhan: ov.querySelector('#bsiNguoiNhan').value.trim() },
         'Đã giao ' + r.ma + ' và xuất hoá đơn', r);
@@ -976,6 +994,9 @@ async function scrGiaSi() {
     /* Tóm tắt tối đa hai dòng (luật màn: khối phụ không đẩy phần giá xuống); đủ danh sách ở sheet Người đặt hàng. */
     bsiTomNguoi(k.nguoi) +
     '</div></span><span>›</span></button>' +
+    /* v1287: tên quán giữ tên quen, tên trên hoá đơn khai riêng ở đây. */
+    '<button data-bsixhd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
+    '<span style="flex:1"><b style="font-size:14.5px">Hoá đơn đứng tên</b><div style="font-size:13px;color:#667085">' + bsiDungTen(k.xhd) + '</div></span><span>›</span></button>' +
     /* v1101: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */
     '<button data-bsigpkd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Giấy phép kinh doanh</b><div style="font-size:13px;color:' + (!k.vgb_si_gpkd && k.vgb_si_cuoi_ky ? '#b45309' : '#667085') + '">' +
@@ -1041,6 +1062,7 @@ async function scrGiaSi() {
       await bsiGoi('vagabond.gia_si.gan_bac', { khach: k.name, bang: bang }, 'Đã đổi bảng giá của quán thành ' + (bang || 'bảng quán mới'), scrGiaSi);
       return;
     }
+    if (e.target.closest('[data-bsixhd]')) { bsiSheetXhd(k, function () { go(scrGiaSi, true); }); return; }
     if (e.target.closest('[data-bsigpkd]')) { bsiSheetGpkd(k); return; }
     if (e.target.closest('[data-bsisdt]')) { bsiSheetNguoiDat(k, k.nguoi || []); return; }
     t = e.target.closest('[data-bsigiamon]');

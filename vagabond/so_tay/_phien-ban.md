@@ -13,7 +13,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1292
 - Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ: tên trên hoá đơn khác tên quán
+- Khách sỉ không dùng điểm, hạng, quà của khách lẻ
 Mới: Hoá đơn khách trả ngay một phần, còn lại công nợ, giờ gom được vào phiếu yêu cầu thanh toán; phiếu và QR chỉ đòi phần còn nợ. | Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+Mới: Giao đơn sỉ không phải chọn kho, mỗi món tự trừ ở kho của nó. Hàng về kho nào thì món chờ ở kho đó tự trừ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Khai tên công ty hay hộ kinh doanh đứng tên hoá đơn riêng cho từng quán, tên quán giữ nguyên. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Việc Sales / Quầy: Mở Khách sỉ web, quán nào ghi Chưa khai ở dòng Hoá đơn đứng tên thì bấm vào khai mã số thuế. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Mới: Khách sỉ không tích điểm, không xét hạng, không nhận quà và voucher thành viên. Điểm đã có giữ nguyên trong sổ. Khách sỉ mới mang mã KS. | Khách sỉ không dùng điểm, hạng, quà của khách lẻ
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.

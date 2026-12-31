@@ -89,7 +89,7 @@ def _luu(d):
 
 def _khach():
 	return _luu(frappe.get_doc({"doctype": "Customer", "customer_name": "Khách kiểm 747 " + frappe.generate_hash(length=6),
-		"customer_type": "Individual", "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
+		"customer_type": "Individual", "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0, "name": ["not like", "%sỉ%"]}, "name"),
 		"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")})).name
 
 

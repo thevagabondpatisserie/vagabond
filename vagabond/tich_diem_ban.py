@@ -182,6 +182,9 @@ def _xet_diem(si, khach, khoa=False):
 	da_tru = diem_otp._diem_da_tru(si.get("name"), khoa=khoa)
 	if da_tru > 0:
 		return the_diem(so_du, 0, da_tru, si.get("vgb_giam_diem")), c["quy_doi"]
+	ly_si = diem_otp._chan_si(khach)
+	if ly_si:
+		return the_diem(so_du, 0, 0, 0, ly_si), c["quy_doi"]
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in diem_otp.HANG_CAM_TIEU:
 		return the_diem(so_du, 0, 0, 0, "Hạng %s nhận giảm giá thẳng nên không dùng điểm." % hang), c["quy_doi"]
