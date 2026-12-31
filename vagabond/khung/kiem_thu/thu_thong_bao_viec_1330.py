@@ -69,6 +69,7 @@ def _nhac():
 	ds = [n("a", 0, 0), n("b", 1, 0), n("c", 1, 1), n("d", 0, 0, 2), n("e", 1, 0, 3)]
 	la("có việc", T.ai_can_nhac(ds, "v", bay), (["a", "b", "e"], ["d"]))
 	la("chỉ để biết", T.ai_can_nhac(ds, "", bay), (["a"], ["d"]))
+	la("giãn ba giờ, qua nửa đêm vẫn tính", [T.vua_bao(x and datetime(2027, 1, 5, 1) - timedelta(minutes=x), datetime(2027, 1, 5, 1)) for x in (1, 120, 179, 180, None)], [True, True, True, False, False])
 	la("câu", [T.cau_bao("Bấm nhận ca", D(1), "x"), T.cau_bao("", None, "a\nb"), T.cau_bao("", None, ""), len(T.cau_bao("", None, "chữ " * 90)) <= 120], ["Cần làm: Bấm nhận ca. Hạn 06/01", "a b", "Bấm để đọc trên Bảng thông báo.", True])
 
 

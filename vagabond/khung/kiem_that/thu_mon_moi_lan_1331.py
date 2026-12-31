@@ -63,7 +63,15 @@ def _lan():
 		t = frappe.db.get_value(B.DT, tin, B.O, as_dict=True)
 		la("thẻ đứng tên người đề xuất, hạn là ngày mở bán", (t.ghim_boi, getdate(t.han), t.pham_vi, t.mon), (w["nguoi"], ngay, B.CONG_TY, r["name"]))
 		la("bảy việc đếm lùi", [(v.viec, (getdate(v.han) - ngay).days) for v in M._viec(tin)], [(v[0], -v[3]) for v in T.VIEC])
-		r2, tin2 = _duyet(w, None, k="cm:16")
+		moc = lambda ma_: next(v for v in M._viec(tin) if v.viec == ma_)  # noqa: E731
+		dung("size đầu có ảnh, hệ thống tự đánh dấu", bool(moc("anh").xong_luc and moc("anh").may))
+		for x in ("hop_tem", "nem"):
+			frappe.db.set_value(M.DT, moc(x).name, {"xong_luc": frappe.utils.now_datetime(), "xong_boi": w["khac"]})
+		anh_that = M.da_xong_theo_app
+		with patch.object(M, "da_xong_theo_app", lambda v, mon: False if v == "anh" and len(mon["sizes"]) > 1 else anh_that(v, mon)):
+			r2, tin2 = _duyet(w, None, k="cm:16")
+		la("thêm size: việc theo từng mã mở lại, người đã làm giữ tiếp; việc của cả món giữ nguyên", (bool(moc("anh").xong_luc), bool(moc("hop_tem").xong_luc), moc("hop_tem").nguoi, bool(moc("nem").xong_luc)), (False, False, w["khac"], True))
+		frappe.db.set_value(M.DT, moc("nem").name, {"xong_luc": None, "xong_boi": None})
 		la("phiếu thứ hai của món không ra thẻ thứ hai, không báo lại", (tin2, bao, frappe.db.count(M.DT, {"tin": tin})), (tin, [tin], 7))
 		nv = _tk("nv1331", ["Employee"])
 		d = _la_ai(nv, lambda: M.the(tin))

@@ -475,7 +475,11 @@ def nhac_han(chi=None):
 			luot = bool(t.loai == NHAC and t.thu and cint(t.bao) and t.creation.date() < nay)
 			if not dung_thu(t, nay) or not (toi_han or luot):
 				continue
-			no = [x for x in _tinh_hinh(t)[0] if not x["xong"]]
+			# Vừa ghim có báo, hay quản lý vừa bấm Nhắc, thì sáng nay không báo dồn. Lượt bị hoãn không đánh dấu đã nhắc hạn.
+			bay = now_datetime()
+			if cint(t.bao) and T.vua_bao(t.creation, bay):
+				continue
+			no = [x for x in _tinh_hinh(t)[0] if not x["xong"] and not T.vua_bao(x["nhac_luc"], bay)]
 			han = [x["u"] for x in no if toi_han and (not x["nhac_han"] or getdate(x["nhac_han"]) != t.han)]
 			moi = [x["u"] for x in no if luot and not x["xem"] and x["u"] not in han and not (x["nhac_luc"] and x["nhac_luc"].date() == nay)]
 			_danh_dau_nhac(t, han, nhac_han=t.han)

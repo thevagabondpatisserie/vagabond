@@ -1940,7 +1940,7 @@ Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc c
 **Lưu ý**
 - Tin chỉ để biết thì bỏ trống Việc cần làm. Theo thứ trong tuần thì mỗi ngày hiện là một lượt đọc, làm mới; bật Báo lên điện thoại thì hệ thống báo lúc 9 giờ sáng ngày đó.
 - Sửa chữ thì người nhận không bị báo lại. Đổi việc hay đổi hạn thì mọi người phải đọc và làm lại.
-- Mỗi người được nhắc cách nhau ít nhất 3 giờ. Tin tối đa 60 ngày.
+- Mỗi người được nhắc cách nhau ít nhất 3 giờ, tính cả lượt tự nhắc 9 giờ sáng. Tin tối đa 60 ngày.
 - Quản lý ghim trong bộ phận mình phụ trách, tin cả công ty do giám đốc ghim. Không ghi tiền, lương lên bảng.
 
 ## Món mới: thẻ món, ba câu hỏi và việc mở bán
@@ -1961,6 +1961,7 @@ Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thàn
 - 9 giờ sáng hệ thống nhắc riêng người phụ trách, từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý bộ phận, trễ 3 ngày thêm giám đốc. Hệ thống chỉ nhắc, không chặn bán.
 - Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
 - Người đề xuất, Kế toán bấm [[Dời ngày]] để đổi ngày mở bán, hạn các việc chưa xong đổi theo.
+- Món có thêm size: công thức, ảnh, hộp đế tem, mở bán trên app đang Đã xong sẽ mở lại để làm tiếp cho mã mới.
 - Phiếu có mã từ trước: mở phiếu, bấm [[Báo món này cho cả công ty]].
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không

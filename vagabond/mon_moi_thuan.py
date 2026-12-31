@@ -24,6 +24,8 @@ VIEC = (
 	("app_giao", SALES, "Mở bán trên GrabFood và ShopeeFood", 0, 0, "Khách đã thấy món trên hai app thì bấm Đã xong."),
 )
 THEO_MA = {v[0]: v for v in VIEC}
+# Việc phải làm cho từng mã: món có thêm size thì làm tiếp cho mã mới. Nếm thử, web, bài đăng là việc của cả món.
+THEO_SIZE = ("cong_thuc", "anh", "hop_tem", "app_giao")
 MAC_DINH_NGAY = 7
 SAU_MO_BAN = 14
 SO_CHON = 4
@@ -40,6 +42,12 @@ def chu(s):
 def han_viec(ma, ngay_ban, nay):
 	"""THUẦN: hạn của một việc, đếm lùi từ ngày mở bán. Đã trễ mốc lùi thì hạn là hôm nay, không đặt hạn trong quá khứ."""
 	return max(nay, ngay_ban - datetime.timedelta(days=THEO_MA[ma][3]))
+
+
+def mo_lai(viec, ngay_ban, nay):
+	"""THUẦN: món vừa thêm mã. Các việc theo từng mã đã đánh dấu xong thì mở lại, người đã làm giữ tiếp. Việc đã bỏ thì thôi. Trả {mã dòng: ô phải ghi}."""
+	return {v["name"]: {"xong_luc": None, "xong_boi": None, "may": 0, "nhac_ngay": None, "nguoi": v.get("xong_boi") or v.get("nguoi"), "han": han_viec(v["viec"], ngay_ban, nay)}
+		for v in viec if v["viec"] in THEO_SIZE and v.get("xong_luc") and not v.get("bo")}
 
 
 def ngay_mo_ban(chon, nay):

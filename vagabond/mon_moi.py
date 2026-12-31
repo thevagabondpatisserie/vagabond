@@ -72,7 +72,7 @@ def phat_an_toan(doc):
 	diem = "vgb_mon_moi"
 	frappe.db.savepoint(diem)
 	try:
-		return _phat(doc)
+		return _phat(doc, 1)
 	except Exception:
 		frappe.db.rollback(save_point=diem)
 		frappe.log_error(frappe.get_traceback(), "mon_moi: phat %s" % doc.name)
@@ -86,11 +86,17 @@ def _the_dang_ghim(ten, khoa=0):
 			return r.name
 
 
-def _phat(doc):
+def _phat(doc, them_ma=0):
+	"""them_ma: Kế toán vừa tạo mã mới cho món (bấm Báo cả công ty thì không)."""
 	# Hai phiếu cùng một món (mỗi phiếu một size) duyệt cùng lúc vẫn ra một thẻ.
 	frappe.db.sql("select name from `tabDocType` where name=%s for update", (DT,))
 	co = _the_dang_ghim(doc.ten_mon, 1)
 	if co:
+		if them_ma:
+			t = B._chuan(frappe.db.get_value(B.DT, co, B.O, as_dict=True))
+			for ma, ghi in T.mo_lai(_viec(co), t.han, getdate()).items():
+				frappe.db.set_value(DT, ma, ghi)
+			_tu_kiem(t, _viec(co), du_lieu(doc.name))
 		return co
 	nay = getdate()
 	ngay = T.ngay_mo_ban(getdate(doc.ngay_ban) if doc.get("ngay_ban") else None, nay)[0]

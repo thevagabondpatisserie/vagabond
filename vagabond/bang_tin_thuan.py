@@ -136,10 +136,15 @@ def the_mon(muc, chip, xong, sai_nay):
 	return (KHONG, ("Mai trả lời lại", "vang")) if sai_nay else (max(muc, NHE), chip)
 
 
+def vua_bao(luc, bay, cach_gio=3):
+	"""THUẦN: lần báo trước còn trong vài giờ qua, chưa được báo nữa. Một luật cho cả nhắc tay lẫn lịch 9 giờ."""
+	return bool(luc) and bay - luc < datetime.timedelta(hours=cach_gio)
+
+
 def ai_can_nhac(dong, viec, bay, cach_gio=3):
 	"""THUẦN: tài khoản còn nợ (chưa đọc, hoặc có việc mà chưa xong) và chưa bị nhắc trong vài giờ qua. Trả (nhắc, vừa nhắc rồi)."""
 	no = [d for d in dong if not d["xem"] or (viec and not d["xong"])]
-	vua = [d["u"] for d in no if d.get("nhac_luc") and bay - d["nhac_luc"] < datetime.timedelta(hours=cach_gio)]
+	vua = [d["u"] for d in no if vua_bao(d.get("nhac_luc"), bay, cach_gio)]
 	return [d["u"] for d in no if d["u"] not in vua], vua
 
 

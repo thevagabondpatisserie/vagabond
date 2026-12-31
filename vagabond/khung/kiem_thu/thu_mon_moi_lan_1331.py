@@ -53,6 +53,14 @@ def _han():
 	la("mỗi việc có bộ phận", {v[1] for v in T.VIEC}, set(T.PHONG) & set(T.TEN_BP))
 
 
+@ca("v1331 món thêm size: việc theo từng mã đã xong thì mở lại, người đã làm giữ tiếp; việc của cả món, việc đã bỏ, việc chưa xong thì KHÔNG đụng")
+def _them():
+	v = lambda ma, **k: dict({"name": ma, "viec": ma, "xong_luc": 1, "xong_boi": None, "nguoi": None, "bo": None}, **k)  # noqa: E731
+	ra = T.mo_lai([v("cong_thuc"), v("hop_tem", xong_boi="a", nguoi="b"), v("app_giao", bo="x"), v("anh", xong_luc=None), v("nem", xong_boi="a"), v("web"), v("bai_dang")], D(7), NAY)
+	la("mở lại", {k: (x["xong_luc"], x["nguoi"], x["han"]) for k, x in ra.items()}, {"cong_thuc": (None, None, D(2)), "hop_tem": (None, "a", D(4))})
+	la("đã qua ngày mở bán thì hạn là hôm nay", T.mo_lai([v("anh")], D(-3), NAY)["anh"]["han"], NAY)
+
+
 @ca("v1331 nhắc: từ hai ngày trước hạn; trễ một ngày thêm quản lý; trễ ba ngày mới tới giám đốc; mỗi người một tin gộp")
 def _nhac():
 	la("bậc", [T.bac_nhac(D(n), NAY) for n in (3, 2, 1, 0, -1, -2, -3, -9)], [0, 1, 1, 1, 2, 2, 3, 3])
