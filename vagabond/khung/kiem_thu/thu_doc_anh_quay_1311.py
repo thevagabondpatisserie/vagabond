@@ -10,7 +10,8 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from vagabond import ban_hang, chi_phi_ai_thuan, doc_anh_quay as q, doc_so_cong_thuc as dsc, mo_hinh_ai, pt_thanh_toan
+import vagabond
+from vagabond import chi_phi_ai_thuan, doc_anh_quay as q, doc_so_cong_thuc as dsc, mo_hinh_ai, pt_thanh_toan
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 BANG = {p["ten"]: p for p in pt_thanh_toan.MAC_DINH}
@@ -83,9 +84,11 @@ def _goi():
 	def quyen():
 		vet.quyen += 1
 	luot = {"n": True}
+	bh = NS(_kiem_quyen_ban=quyen)  # ban_hang nạp requests ngay đầu tệp, máy CI không có
 	fr = NS(throw=nem)
 	rq = NS(exceptions=NS(RequestException=OSError))
-	with patch.object(q, "frappe", fr), patch.object(q, "_luot", lambda: luot["n"]), patch.object(q, "_ds_mon_nho", lambda: MON), patch.object(ban_hang, "_kiem_quyen_ban", quyen), \
+	with patch.object(q, "frappe", fr), patch.object(q, "_luot", lambda: luot["n"]), patch.object(q, "_ds_mon_nho", lambda: MON), patch.dict(sys.modules, {"vagabond.ban_hang": bh}), \
+			patch.object(vagabond, "ban_hang", bh, create=True), \
 			patch.object(dsc, "_khoa", lambda: "khoa-gia"), patch.object(mo_hinh_ai, "goi", goi_ai), patch.object(pt_thanh_toan, "bang_tham_chieu", lambda: BANG), patch.dict(sys.modules, {"requests": rq}):
 		def loi(*a):
 			try:
@@ -111,7 +114,7 @@ def _goi():
 		luot["n"] = True; vet.tra = "không đọc được"
 		dung("AI trả chữ thường", "nhập tay" in loi(JPG, "the"))
 		vet.tra = "{}"
-		with patch.object(ban_hang, "_kiem_quyen_ban", lambda: nem("chưa được cấp quyền")):
+		with patch.object(bh, "_kiem_quyen_ban", lambda: nem("chưa được cấp quyền")):
 			so = len(vet.than)
 			dung("không có quyền bán hàng thì dừng trước khi gọi", "quyền" in loi(JPG, "the") and len(vet.than) == so)
 
