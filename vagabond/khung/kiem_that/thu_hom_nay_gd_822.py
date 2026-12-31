@@ -142,7 +142,7 @@ def _ben_cho_that():
 	from vagabond import viec_can_lam as vcl
 
 	tag, cu = "KT1306-" + frappe.generate_hash(length=8), frappe.session.user
-	gd = _nguoi("kiem-1306-gd@example.test", ["Giám đốc"])
+	gd = _nguoi("kiem-1306-gd@example.test", ["AP Giám đốc"])
 
 	def tao(dt, ten, **o):
 		frappe.get_doc(dict(doctype=dt, name="%s-%s" % (tag, ten), **o)).db_insert()
