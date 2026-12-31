@@ -155,6 +155,9 @@ HO_SO = [
 	("KH-DAGUI", "Đồng ý", 0, 0, "0900000009", "2026-12-14"),   # đã nhận tin mùa này
 	("KH-DANGCHO", "Đồng ý", 0, 0, "0900000010", "2026-12-13"), # đang chờ gửi, còn hạn
 	("KH-LOI", "Đồng ý", 0, 0, "0900000011", "2026-12-12"),     # tin lỗi mùa này: không gửi lại
+	("KH-118", "Đồng ý", 0, 0, "0900000015", "2026-12-12"),     # v1271: không dùng Zalo, chưa thử WhatsApp: mời lại một lần
+	("KH-118WA", "Đồng ý", 0, 0, "0900000016", "2026-12-12"),   # v1271: đã thử cả WhatsApp: không gửi lại
+	("KH-118GUI", "Đồng ý", 0, 0, "0900000017", "2026-12-12"),  # v1271: có lỗi cũ nhưng đã gửi được qua WhatsApp: không gửi lại
 	("KH-BOQH", "Đồng ý", 0, 0, "0900000012", "2026-12-11"),    # bị bỏ vì quá hạn chờ: được
 	("KH-KETQH", "Đồng ý", 0, 0, "0900000013", "2026-12-10"),   # Chờ gửi quá 48 giờ: được
 	("KH-MUATRUOC", "Đồng ý", 0, 0, "0900000014", "2026-12-09"),# tin mùa trước: được
@@ -166,6 +169,10 @@ TIN = [
 	("KH-DAGUI", "dat_som_tet", "Đã gửi", "", "2026-12-01 09:00:00"),
 	("KH-DANGCHO", "dat_som_tet", "Chờ gửi", "", "2026-12-20 12:00:00"),
 	("KH-LOI", "dat_som_tet", "Lỗi", "Zalo từ chối", "2026-12-02 09:00:00"),
+	("KH-118", "dat_som_tet", "Lỗi", zk.y_nghia_loi({"error": -118})[1], "2026-12-02 09:00:00"),
+	("KH-118WA", "dat_som_tet", "Lỗi", zk.y_nghia_loi({"error": -118})[1] + ". WhatsApp: hỏng", "2026-12-02 09:00:00"),
+	("KH-118GUI", "dat_som_tet", "Lỗi", zk.y_nghia_loi({"error": -118})[1], "2026-12-02 09:00:00"),
+	("KH-118GUI", "dat_som_tet", "Đã gửi", "Zalo không gửi được (x), đã gửi qua WhatsApp.", "2026-12-03 09:00:00"),
 	("KH-BOQH", "dat_som_tet", "Bỏ qua", zk.LY_DO_QUA_HAN, "2026-12-03 09:00:00"),
 	("KH-KETQH", "dat_som_tet", "Chờ gửi", "", "2026-12-18 09:00:00"),
 	("KH-MUATRUOC", "dat_som_tet", "Đã gửi", "", "2025-12-20 09:00:00"),
@@ -201,12 +208,12 @@ def _quet_that():
 			um.patch.object(zk, "_la_khach_gop", lambda kh: False), \
 			um.patch.object(zk, "_ghi_cho", lambda ma, khoa, kh, **k: ghi.append(kh) or True):
 		n = zk.quet_dat_som_tet(D8(2026, 12, 21))
-		la("365 ngày: đúng tập và thứ tự", ghi, ["KH-MOI", "KH-BOQH", "KH-KETQH", "KH-MUATRUOC", "KH-CU"])
-		la("số dòng xếp", n, 5)
+		la("365 ngày: đúng tập và thứ tự", ghi, ["KH-MOI", "KH-118", "KH-BOQH", "KH-KETQH", "KH-MUATRUOC", "KH-CU"])
+		la("số dòng xếp", n, 6)
 		c["so_ngay"] = 0
 		del ghi[:]
 		zk.quet_dat_som_tet(D8(2026, 12, 21))
-		la("gõ 0: thêm khách mua xa", ghi, ["KH-MOI", "KH-BOQH", "KH-KETQH", "KH-MUATRUOC", "KH-CU", "KH-XA"])
+		la("gõ 0: thêm khách mua xa", ghi, ["KH-MOI", "KH-118", "KH-BOQH", "KH-KETQH", "KH-MUATRUOC", "KH-CU", "KH-XA"])
 
 
 def _hs(dong_y=True, kqc=0, ten="Lan Anh"):
