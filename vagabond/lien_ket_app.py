@@ -74,7 +74,7 @@ BANG = {
 	"purchase-order": _co_dinh("/don-mua-hang"),
 	"purchase-receipt": _co_dinh("/nhap-kho"),
 	"purchase-invoice": _co_dinh("/hoa-don-mua"),
-	"delivery-note": _co_dinh("/xuat-ban-si"),
+	"delivery-note": _co_dinh("/don-si-web"),
 	"phieu-kiem-ke": _co_dinh("/kiem-ke"),
 	"stock-reconciliation": _co_dinh("/kiem-ke"),
 	"batch": _co_dinh("/ton-kho"),

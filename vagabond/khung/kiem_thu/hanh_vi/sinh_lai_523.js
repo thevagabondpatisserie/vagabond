@@ -40,7 +40,7 @@ async function ca(ten, ham) {
 }
 
 var THAT = ['htCtVe', 'htCtDong', 'htCtKhopSepay', 'htSinhLai'];
-var GIA = ['htCtDonHuy', 'htCtHddt', 'htCtUnc', 'htCtSepayTrong', 'htLyDoTen', 'htDsTen', 'oTep',
+var GIA = ['pvTheLo', 'htCtDonHuy', 'htCtHddt', 'htCtUnc', 'htCtSepayTrong', 'htLyDoTen', 'htDsTen', 'oTep',
   'htMbBiz', 'htFormTuChoi', 'htFormGdVao', 'htKhopSepayTuDong', 'htFormGdRa', 'htGoAnhBangChung',
   'rndXemAnh', 'htUncGui', 'htUncPhongTo', 'htUncTaiTep', 'htUncNapAnh', 'htUncKetThuc', 'htUncGo',
   'htTtLuu', 'htTtGo', 'htHddtMo', 'htHddtChep'];

@@ -187,7 +187,7 @@ def _mot_nguon():
 	dung("đã quét đủ các chỗ gọi (>= 8, được %d)" % so_cho, so_cho >= 8)
 	la("chỉ mo_hinh_ai đặt tiêu đề khoá Anthropic", tieu_de, [])
 	dung("_goi_ai mặc định soạn bài", 'def _goi_ai(doc, noi, hieu, he=None, viec="soan_bai"' in (goc / "bai_dang.py").read_text(encoding="utf-8"))
-	for ten in ("bai_dang.py", "chu_len_hinh.py"):
+	for ten in ("bai_dang.py", "chu_len_hinh.py", "kich_ban_video.py"):
 		for n in ast.walk(ast.parse((goc / ten).read_text(encoding="utf-8"))):
 			if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) == "_goi_ai":
 				ma = [k.value.value for k in n.keywords if k.arg == "viec"] or (["soan_bai"] if ten == "bai_dang.py" else ["thiếu"])

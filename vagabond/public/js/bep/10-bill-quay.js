@@ -992,6 +992,14 @@ function pbNoiTv(d, veLai) {
   };
 }
 
+/* Hàng nút dưới mỗi món khi SỬA bill: đá đường, ghi chú, tách ly, cùng hộp với màn tính
+   tiền. Trước đây bill đã lưu chỉ đổi được số lượng (quầy bar báo 31/12/2026). */
+function pbDongDan(m, i) {
+  if (m.combo_tien != null || posLaPhiGiao(m.item_code)) return '';
+  function nut(k, chu) { return '<button data-' + k + '="' + i + '" style="min-height:44px;padding:4px 0;margin:0;border:0;background:none;font-family:inherit;cursor:pointer;max-width:100%"><span style="display:inline-block;background:#fff;color:#374151;border:1.5px solid #d7dce5;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600">' + chu + '</span></button>'; }
+  return '<div style="flex-basis:100%;display:flex;flex-wrap:wrap;column-gap:7px">' + (posLaNuoc(m) ? nut('stc', 'Đá, đường') : '') + nut('sgc', m.gc ? 'Ghi chú: ' + h(m.gc) : 'Ghi chú món') + posNutTach(m, i) + '</div>';
+}
+
 async function scrPosBill(name) {
   frame('Hoá đơn ' + name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -1079,18 +1087,19 @@ async function scrPosBill(name) {
   if (!mon.length) html += '<div style="padding:14px 0;color:#a0a6b4">Hoá đơn không còn món nào.</div>';
   mon.forEach(function (m, i) {
     var NUT = 'height:34px;width:34px;flex:none;border:1px solid #e5e7eb;background:#fff;border-radius:9px;font-size:17px;line-height:1;padding:0;cursor:pointer';
-    html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
-      '<div style="flex:1;min-width:0"><div style="font-size:14px">' + h(m.ten) + '</div>' +
+    html += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
+      '<div style="flex:1 1 ' + (suaMon ? 190 : 0) + 'px;min-width:0"><div style="font-size:14px">' + h(m.ten) + '</div>' +
       ((m.tc || []).length ? '<div style="color:#0f766e;font-size:12px;margin-top:2px">⚙ ' + h(m.tc.join(', ')) + '</div>' : '') +
       pbOChipPhieu(m, d.name) + '</div>' +
       (suaMon
-        ? '<button data-sbot="' + i + '" style="' + NUT + '">&minus;</button>' +
+        ? '<div style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-left:auto">' +
+          '<button data-sbot="' + i + '" style="' + NUT + '">&minus;</button>' +
           '<b style="min-width:20px;text-align:center">' + money(m.qty) + '</b>' +
           '<button data-scong="' + i + '" style="' + NUT + '">+</button>' +
           '<b style="min-width:66px;text-align:right">' + money((m.combo_tien != null ? m.combo_tien : m.qty * m.rate)) + '</b>' +
-          '<button aria-label="Xoá dòng" data-sxoa="' + i + '" style="' + NUT + ';color:#b3261e">✕</button>'
+          '<button aria-label="Xoá dòng" data-sxoa="' + i + '" style="' + NUT + ';color:#b3261e">✕</button></div>'
         : '<b style="white-space:nowrap">x' + money(m.qty) + '</b><b style="min-width:76px;text-align:right">' + money((m.combo_tien != null ? m.combo_tien : m.qty * m.rate)) + '</b>') +
-      '</div>';
+      (suaMon ? pbDongDan(m, i) : '') + '</div>';
   });
   if (suaMon) html += '<div style="padding:9px 0"><button class="btn gh" id="pbThemMon" style="width:100%;margin:0">➕ Thêm món</button></div>';
   if (giam) html += '<div style="display:flex;justify-content:space-between;padding:7px 0;color:#b45309"><span>Giảm giá</span><b>-' + money(giam) + '</b></div>';
@@ -1485,6 +1494,20 @@ async function scrPosBill(name) {
     };
   }
 
+  /* v1307: nhắc chọn nhầm trước mọi cửa lưu phương thức của màn này. Trả true là lưu tiếp. */
+  async function pbNham() {
+    if (!PB_PT) return true;
+    var nut = function (v) { return Array.prototype.filter.call(ptw ? ptw.querySelectorAll('.ptc') : [], function (b) { return b.getAttribute('data-pt') === v; })[0]; };
+    var x = await nhamHoi({ pt: PB_PT, ma: docO('pbMtc'), name: d.name }, function (y) { return !y.nguon && !!nut(y.pt); });
+    if (x.k === 'doi') {
+      var o = document.getElementById('pbMtc');
+      if (o && posLaCk(x.doi.pt)) o.value = '';
+      nut(x.doi.pt).click();
+      toast('Đã đổi sang ' + x.doi.pt + '. Kiểm lại rồi bấm lưu.', 4000);
+    }
+    return x.k === 'giu';
+  }
+
   /* ----- chot / ghi so (nghiep vu binh thuong, khong can OTP) ----- */
   async function luuVe(chot) {
     if (!PB_PT) return toast('Chọn phương thức thanh toán trước.');
@@ -1499,6 +1522,7 @@ async function scrPosBill(name) {
   }
   var nc = document.getElementById('pbChot');
   if (nc) nc.onclick = async function () {
+    if (!await pbNham()) return;
     var ok = await confirmSheet('Chốt hoá đơn ' + money(d.grand_total) + ' đ - ' + (PB_PT || 'chưa chọn'),
       'Khách đã thanh toán xong? Chốt xong hoá đơn thành doanh thu, ghi sổ được ngay.', 'Khách đã trả, chốt hoá đơn');
     if (ok) luuVe(false);
@@ -1508,6 +1532,7 @@ async function scrPosBill(name) {
   var nlp = document.getElementById('pbLuuPt');
   if (nlp) nlp.onclick = async function () {
     if (!PB_PT) return toast('Chọn phương thức thanh toán trước.');
+    if (!await pbNham()) return;
     busy(true);
     try {
       await api('vagabond.ban_hang.pos_chot', {
@@ -1522,6 +1547,7 @@ async function scrPosBill(name) {
   };
   var ng = document.getElementById('pbLuuDon');
   if (ng) ng.onclick = async function () {
+    if (!await pbNham()) return;
     var ok = await confirmSheet('Lưu đơn ' + money(d.grand_total) + ' đ',
       'Máy kiểm thông tin thanh toán rồi lưu nháp để xử lý theo lịch. Hàng tặng cần gửi Giám đốc duyệt trước.', 'Lưu đơn');
     if (ok) luuVe(true);
@@ -1587,7 +1613,7 @@ async function scrPosBill(name) {
       if (otp === null) return;
     }
     posSua = {
-      name: d.name, otp: otp, mon: monTuDoc(),
+      name: d.name, otp: otp, mon: pbMonCoNhom(monTuDoc(), d.items),
       giam: String(Math.max(0, (Number(d.discount_amount) || 0) - posGiamRieng(d)) || ''), pt: d.vgb_pt_thanh_toan || '',
       mtc: d.vgb_ma_tham_chieu || '', ghi_chu: d.vgb_ghi_chu || '', so_ban: d.vgb_so_ban || '',
       /* O TEN co y bo trong khi ten dang la cau mac dinh, de nguoi sua khong
@@ -1611,7 +1637,14 @@ async function scrPosBill(name) {
   /* ----- sua so luong / xoa mon / them mon ----- */
   b.onclick = async function (e) {
     if (!posSua) return;
-    var t = e.target.closest('[data-scong]');
+    var veSua = function () { go(function () { return scrPosBill(name); }, true); };
+    var t = e.target.closest('[data-tach]');
+    if (t) { hutSua(); return posTachRoiChon(posSua.mon, +t.getAttribute('data-tach'), veSua, d.vgb_quay); }
+    t = e.target.closest('[data-stc]');
+    if (t) { hutSua(); if ((await posMoTuyChon(+t.getAttribute('data-stc'), posSua.mon, veSua, d.vgb_quay)) === false) toast('Món này không có tuỳ chọn đá, đường. Dùng Ghi chú món.'); return; }
+    t = e.target.closest('[data-sgc]');
+    if (t) { hutSua(); return posMoGhiChuMon(+t.getAttribute('data-sgc'), posSua.mon, veSua); }
+    t = e.target.closest('[data-scong]');
     if (t) { hutSua(); if (posSua.mon[+t.getAttribute('data-scong')].combo_tien != null) return toast('Xóa bộ này rồi chọn lại combo để đổi số lượng.'); posSua.mon[+t.getAttribute('data-scong')].qty++; return go(function () { return scrPosBill(name); }, true); }
     t = e.target.closest('[data-sbot]');
     if (t) {
@@ -1668,15 +1701,12 @@ async function scrPosBill(name) {
         return 0;
       }
       if (!o.gia) { toast('Món ' + o.label + ' chưa có giá bán trong danh mục.', 4000); return 0; }
-      var vt = -1;
-      posSua.mon.forEach(function (m, k) { if (m.item_code === o.value && m.combo_tien == null) vt = k; });
-      if (vt >= 0) { posSua.mon[vt].qty += 1; return posSua.mon[vt].qty; }
+      var vt = posDongCong(posSua.mon, o.value);
+      if (vt >= 0) { posSua.mon[vt].qty += 1; return posSlMon(posSua.mon, o.value); }
       posSua.mon.push({ item_code: o.value, ten: o.label, qty: 1, rate: o.gia, nhom: o.nhom, tc: [], gc: '' });
-      return 1;
+      return posSlMon(posSua.mon, o.value);
     }, function () { go(function () { return scrPosBill(name); }, true); }, function (ma) {
-      var q = 0;
-      (posSua ? posSua.mon : []).forEach(function (m) { if (m.item_code === ma) q = m.qty; });
-      return q;
+      return posSlMon(posSua ? posSua.mon : [], ma);
     });
   };
 
@@ -1711,6 +1741,7 @@ async function scrPosBill(name) {
   if (nls) nls.onclick = async function () {
     hutSua();
     if (nhap && !posSua.mon.length) return toast('Hoá đơn phải còn ít nhất một món.');
+    if (nhap && posSua.pt && !await pbNham()) return;
     var goi = {
       name: d.name, otp: posSua.otp,
       ghi_chu: posSua.ghi_chu || '', so_ban: posSua.so_ban || '',
@@ -1719,7 +1750,7 @@ async function scrPosBill(name) {
     };
     if (nhap) {
       goi.items = JSON.stringify(posSua.mon.map(function (m) {
-        return { item_code: m.item_code, qty: m.qty, rate: m.rate, tuy_chon: (m.tc || []).join(', '), ghi_chu: m.gc || '', combo: m.combo || '', dong_goc: m.dong_goc || '' };
+        return { item_code: m.item_code, qty: m.qty, rate: m.rate, tuy_chon: (m.tc || []).join(', '), ghi_chu: m.gc || '', combo: m.combo || '', dong_goc: m.dong_goc || '', tach_tu: m.tach_tu || '' };
       }));
       goi.giam_gia = posSoTien(posSua.giam);
       goi.gia_theo_diem = 1;
@@ -2102,6 +2133,7 @@ function posGhiChuGoiThem(gc) {
    ngay dưới tên món để dễ nhận biết"). x là số ly đã ra phiếu. THUẦN. */
 function pbChipPhieuHtml(daIn, sl) {
   if (!(daIn > 0)) return '';
+  daIn = Math.min(daIn, sl);
   var con = sl - daIn;
   return '<span style="display:inline-block;margin-top:3px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;' +
     (con > 0 ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' +

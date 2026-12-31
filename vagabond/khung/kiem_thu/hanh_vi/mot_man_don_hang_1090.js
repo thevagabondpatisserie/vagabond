@@ -399,7 +399,7 @@ if (require.main === module) (async function () {
   async function nhip() { c.goi = []; c.g.sdd.luc = c.g.sdd.nenLuc = 0; await c.g.sddTaiNen(); await nghi(); return c.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; }).length; }
   c.ds[0].khach = 'Khách Vừa Đổi'; la('T2 đọc lại ở phía sau, thấy số mới', [await nhip(), /Khách Vừa Đổi/.test(chuThe('A1'))], [1, true]);
   c.goi = []; await c.g.sddTaiNen(); la('T2 chưa đủ một phút thì chưa đọc lại', c.goi, []);
-  /* v1303: màn mở để đó, không ai chạm quá 5 phút thì ba phút mới đọc một lần; chạm lại là về nhịp một phút. */
+  /* v1329: màn mở để đó, không ai chạm quá 5 phút thì ba phút mới đọc một lần; chạm lại là về nhịp một phút. */
   async function cu(giay) { c.goi = []; c.g.sdd.luc = c.g.sdd.nenLuc = Date.now() - giay * 1000; await c.g.sddTaiNen(); await nghi(); return c.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; }).length; }
   var chamCu = c.g.QD_CHAM; c.g.QD_CHAM = Date.now() - 290000; la('T2 vừa chạm dưới 5 phút: một phút đọc lại', await cu(61), 1);
   c.g.QD_CHAM = Date.now() - 310000; la('T2 không ai chạm: một phút thì chưa đọc, quá ba phút thì đọc', [await cu(61), await cu(170), await cu(181)], [0, 0, 1]);

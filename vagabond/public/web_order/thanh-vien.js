@@ -41,6 +41,7 @@
     get anh_qua_lon(){return C('tv6_ly_anh_lon', 'Ảnh quá lớn, quý khách chọn ảnh khác.');},
     get qua_chua_mo(){return C('tv6_ly_qua_mo', 'Chương trình quà chào mừng đang tạm dừng. Quý khách vẫn tích điểm như thường.');},
     get nhan_vien(){return C('tv6_ly_nhan_vien', 'Số của nhân viên Vagabond không nhận quà chào mừng.');},
+    get khach_si(){return C('tv1287_ly_khach_si', 'Quý khách đang hưởng giá sỉ riêng nên chương trình quà thành viên không áp dụng.');},
     get khach_cu(){return C('tv659_ly_khach_cu', 'Quà chào mừng dành cho thành viên mới đăng ký. Quý khách đã là thành viên: hoàn thiện hồ sơ để nhận quà sinh nhật.');},
     get ho_so_thieu(){return C('tv6_ly_ho_so', 'Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.');},
     get qua_khong_thay(){return C('tv1218_qua_khong_thay', 'Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.');},

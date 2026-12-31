@@ -1,4 +1,4 @@
-"""v1303 trên Frappe thật: tra đường dẫn bằng bảng giữ sẵn phải ra ĐÚNG như hàm gốc của Frappe.
+"""v1329 trên Frappe thật: tra đường dẫn bằng bảng giữ sẵn phải ra ĐÚNG như hàm gốc của Frappe.
 
 Chỉ đọc bộ luật, không đọc bản ghi nào."""
 import frappe
@@ -20,7 +20,7 @@ def _hoi(ham, duong):
 	return dich, dict(frappe.local.form_dict), frappe.local.no_cache
 
 
-@ca("v1303: mọi luật định tuyến của site tra ra đúng như Frappe, kể cả đường không có, đường thừa dấu gạch")
+@ca("v1329: mọi luật định tuyến của site tra ra đúng như Frappe, kể cả đường không có, đường thừa dấu gạch")
 def _nhu_goc():
 	from frappe.website import path_resolver as pr
 
@@ -31,10 +31,10 @@ def _nhu_goc():
 		luat = pr.get_website_rules()
 		dung("site có nhiều luật", len(luat) > 300)
 		import re
-		duong = [re.sub(r"<(?:[a-z]+:)?\w+>", "thu-1303", r["from_route"]).strip("/") for r in luat]
+		duong = [re.sub(r"<(?:[a-z]+:)?\w+>", "thu-1329", r["from_route"]).strip("/") for r in luat]
 		# Hàm gốc dựng lại bảng mỗi lượt nên ca lấy cách quãng, đủ mọi loại đường mà không chạy cả phút.
-		mau = duong[::7] + [re.sub(r"<(?:[a-z]+:)?\w+>", "thu-1303", r["from_route"]).strip("/") for r in luat if "<" in r["from_route"]][:40]
-		mau += ["favicon.ico", "sw.js", "robots.txt", "khong-co-1303", "khong//co-1303", "bep//1303", "a b/ơ-1303", "sitemap.xml"]
+		mau = duong[::7] + [re.sub(r"<(?:[a-z]+:)?\w+>", "thu-1329", r["from_route"]).strip("/") for r in luat if "<" in r["from_route"]][:40]
+		mau += ["favicon.ico", "sw.js", "robots.txt", "khong-co-1329", "khong//co-1329", "bep//1329", "a b/ơ-1329", "sitemap.xml"]
 		lech = [(d, a, b) for d in mau for a, b in [(_hoi(goc, d), _hoi(dt.tim_duong, d))] if a != b]
 		la("không đường nào lệch", lech[:5], [])
 		set_request(method="GET", path="/robots.txt")
@@ -50,7 +50,7 @@ def _nhu_goc():
 				delattr(frappe.local, k)
 
 
-@ca("v1303: hook gắn đúng chỗ, Frappe phục vụ /robots.txt của tiệm qua bảng giữ sẵn")
+@ca("v1329: hook gắn đúng chỗ, Frappe phục vụ /robots.txt của tiệm qua bảng giữ sẵn")
 def _phuc_vu():
 	from frappe.website import path_resolver as pr
 	from frappe.website.serve import get_response

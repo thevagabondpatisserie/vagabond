@@ -364,6 +364,11 @@ def giu_dong_sua(si, gui, dong, gia_diem=None):
     cu = next((x for x in si.items if x.name == gui.get('dong_goc')), None)
     if gui.get('dong_goc') and not cu:
         frappe.throw('Dòng bill gốc không còn tồn tại. Tải lại bill rồi sửa tiếp.')
+    # v1289 (Codex PR #1340): ly tách ra từ một dòng món lẻ đã lưu giữ giá đã chốt của dòng đó,
+    # không phải món thêm mới. Kiểm lại ngay tại đây, không tin dấu tách do màn gửi.
+    if not cu and any(x.name == gui.get('tach_tu') and not x.get('vgb_combo_luong') and x.item_code == dong['item_code']
+            and Decimal(str(x.rate)) == Decimal(str(dong['rate'])) for x in si.items if gui.get('tach_tu')):
+        return dong
     if not cu and any(x.item_code == dong['item_code'] and x.get('vgb_combo_luong') for x in si.items):
         gia_le = (gia_diem or {}).get(dong['item_code']) or frappe.db.get_value('Item',dong['item_code'],'standard_rate')
         if not gia_le or Decimal(str(dong['rate'])) != Decimal(str(gia_le)):

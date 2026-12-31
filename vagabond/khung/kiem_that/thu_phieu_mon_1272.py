@@ -142,4 +142,26 @@ def _():
 		sua(si, {dong: 2})
 		la("lượt cũ, gọi lại: ra đúng một ly", lay(si)[1], [(b, 1.0)])
 		don_so(si)
+		# Tách ly (quầy bar báo 31/12): hai ly đã ra phiếu, tách một ly dặn riêng.
+		d = frappe.get_doc("Sales Invoice", si)
+		tong, goc = flt(d.grand_total), next(x for x in d.items if x.name == [y.name for y in d.items if y.item_code == b][-1])
+		la("dòng để tách có hai ly", flt(goc.qty), 2.0)
+
+		def tach_ly(ten, chon):
+			d = frappe.get_doc("Sales Invoice", si)
+			items = [{"item_code": x.item_code, "qty": 1 if x.name == ten else x.qty, "rate": x.rate, "dong_goc": x.name,
+				"tuy_chon": ", ".join(p.doc_mo_ta(x.description)[0])} for x in d.items]
+			items.append({"item_code": b, "qty": 1, "rate": 1, "tach_tu": ten, "tuy_chon": chon})
+			with patch.object(ban_hang, "_otp_la_sep", return_value=True):
+				ban_hang.pos_sua_don(si, items=items)
+			don_so(si)
+		tach_ly(goc.name, "50% đường")
+		d = frappe.get_doc("Sales Invoice", si)
+		tach = [x for x in d.items if "50% đường" in (x.description or "")]
+		la("ly tách là dòng riêng, đúng giá dòng gốc, tổng bill không đổi", ([(x.item_code, flt(x.qty), flt(x.rate)) for x in tach], flt(d.grand_total)), ([(b, 1.0, flt(goc.rate))], tong))
+		la("tách ly đã in: không ra tờ nào", lay(si)[1], [])
+		# Dòng hai ly mới in một, tách ra: ly chưa in vẫn phải ra phiếu, đúng một lần.
+		sua(si, {[x.name for x in d.items if "50% đường" in (x.description or "")][0]: 2})
+		tach_ly([x.name for x in frappe.get_doc("Sales Invoice", si).items if "50% đường" in (x.description or "")][0], "30% đường")
+		la("tách dòng in dở: ra đúng một ly chưa in", (lay(si)[1], lay(si)[1]), ([(b, 1.0)], []))
 		la("bill có sẵn của quầy giữ nguyên", co_san(), truoc_ca)

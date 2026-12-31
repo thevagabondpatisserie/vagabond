@@ -21,7 +21,8 @@ def nap(tep, ten, g):
         # v678: phép thuần pt_ck (hai phương thức chuyển khoản). _kiem_tk_ck đọc
         # bảng sao kê thật; ca thu_shinhan_o2o_678 chạy hàm thật, ca cũ nạp lẻ thì
         # cho qua để giữ đúng điều mình đang kiểm.
-        from vagabond import chiem_sao_ke as _csk, pt_ck as _pt_ck
+        from vagabond import chiem_sao_ke as _csk, luat_thanh_toan as _ltt, pt_ck as _pt_ck
+        g.setdefault('luat_thanh_toan', _ltt)
         g.setdefault('pt_ck', _pt_ck)
         g.setdefault('chiem_sao_ke', _csk)
         g.setdefault('_kiem_tk_ck', lambda si, pt, gd: None)

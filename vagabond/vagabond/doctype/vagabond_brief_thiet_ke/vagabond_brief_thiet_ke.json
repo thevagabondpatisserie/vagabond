@@ -26,6 +26,8 @@
   "nha_in",
   "chat_lieu",
   "thoi_luong",
+  "kenh",
+  "kich_ban",
   "sb2",
   "tep",
   "gop_y",
@@ -211,6 +213,21 @@
    "read_only": 1
   },
   {
+   "fieldname": "kenh",
+   "fieldtype": "Select",
+   "label": "Kênh đăng (video)",
+   "options": "\nThe Vagabond\nPastry Monk Ted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kich_ban",
+   "ignore_xss_filter": 1,
+   "fieldtype": "Long Text",
+   "label": "Kịch bản quay",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
    "fieldname": "sb2",
    "fieldtype": "Section Break",
    "label": "Tệp và góp ý",
@@ -241,7 +258,7 @@
    "fieldtype": "Select",
    "label": "In cho ai",
    "read_only": 1,
-   "options": "\nTiệm dùng\nIn cho đơn khách"
+   "options": "\nTiệm dùng\nIn để tặng\nIn cho đơn khách"
   },
   {
    "fieldname": "don_khach",
@@ -426,7 +443,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-29 18:00:00.000000",
+ "modified": "2026-12-31 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Brief Thiet Ke",

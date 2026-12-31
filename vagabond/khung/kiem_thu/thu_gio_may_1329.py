@@ -1,4 +1,4 @@
-"""v1303: hai chỗ tốn giờ máy đo được ngày 31/12/2026.
+"""v1329: hai chỗ tốn giờ máy đo được ngày 31/12/2026.
 
 Frappe dựng lại bảng hơn 400 đường cho từng lượt mở trang; màn Công nợ hỏi cơ sở dữ liệu cho từng phiếu thu nháp."""
 import sys
@@ -61,7 +61,7 @@ def _gia(luat, dung_bang, local):
 		patch.object(dt, "_BANG", {}), patch.object(dt, "_GOC", {})]
 
 
-@ca("v1303 mở 50 trang chỉ dựng bảng đường dẫn một lần; đổi luật thì dựng bảng mới ngay, không tra bảng cũ")
+@ca("v1329 mở 50 trang chỉ dựng bảng đường dẫn một lần; đổi luật thì dựng bảng mới ngay, không tra bảng cũ")
 def _mot_lan():
 	luat, so, local = [dict(x) for x in LUAT], [], Doi(request=Doi(environ={"a": 1}), form_dict={}, no_cache=0)
 	pr, ds = _gia(luat, so, local)
@@ -92,7 +92,7 @@ def _mot_lan():
 			v.stop()
 
 
-@ca("v1303 bảng giữ trong máy không phình: quá trần thì bỏ bản cũ")
+@ca("v1329 bảng giữ trong máy không phình: quá trần thì bỏ bản cũ")
 def _tran():
 	so, local = [], Doi(request=Doi(environ={"a": 1}), form_dict={}, no_cache=0)
 	luat = [dict(x) for x in LUAT]
@@ -109,7 +109,7 @@ def _tran():
 			v.stop()
 
 
-@ca("v1303 thay hàm của Frappe một lần, giữ hàm gốc; lỗi thì nuốt để lượt gọi vẫn chạy")
+@ca("v1329 thay hàm của Frappe một lần, giữ hàm gốc; lỗi thì nuốt để lượt gọi vẫn chạy")
 def _gan():
 	pr, ds = _gia(LUAT, [], Doi(request=None))
 	for v in ds:
@@ -127,7 +127,7 @@ def _gan():
 	la("đã móc", ["vagabond.dinh_tuyen_nhanh.gan_vao_frappe" in hooks.before_request, "vagabond.dinh_tuyen_nhanh.sau_request" in hooks.after_request], [True, True])
 
 
-@ca("v1303 chỉ biểu tượng trang được trình duyệt nhớ một ngày; trang khác, trang lỗi giữ nguyên")
+@ca("v1329 chỉ biểu tượng trang được trình duyệt nhớ một ngày; trang khác, trang lỗi giữ nguyên")
 def _bieu_tuong():
 	def han(duong, ma=200):
 		r = Doi(status_code=ma, headers={})
@@ -138,7 +138,7 @@ def _bieu_tuong():
 	la("không có trả lời", dt.sau_request(response=None, request=Doi(path="/favicon.ico")), None)
 
 
-@ca("v1303 bộ sao kê của 1.200 phiếu thu nháp đọc theo lô, không hỏi từng phiếu, không cắt")
+@ca("v1329 bộ sao kê của 1.200 phiếu thu nháp đọc theo lô, không hỏi từng phiếu, không cắt")
 def _co_bo():
 	hoi = []
 
