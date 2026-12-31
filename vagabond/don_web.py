@@ -327,11 +327,11 @@ def tom_tat_bien_nhan(ban_ghi, snapshot):
 			("Quầy %s nhận đơn ngay khi tiền về và báo giờ xong. Quầy hết món thì The Vagabond hoàn tiền cho quý khách."
 				% ((snap.get("weborder") or {}).get("ten_diem") or "")).replace("Quầy  ", "Quầy ")
 			if snap.get("weborder") and tt != "Da huy" else
-			"Tiệm đã nhận yêu cầu, Sales sẽ gọi xác nhận trong ít phút. Không cần đặt lại."
+			"The Vagabond đã nhận yêu cầu, Sales sẽ gọi xác nhận trong ít phút. Không cần đặt lại."
 			if cho else (
-				"Đơn này đã được huỷ. Anh chị cần đặt lại thì nhắn tiệm qua Zalo hoặc Messenger bên dưới."
+				"Đơn này đã được huỷ. Nếu cần đặt lại, Quý khách vui lòng nhắn The Vagabond qua Zalo hoặc Messenger bên dưới."
 				if tt == "Da huy" else
-				"Tiệm đã nhận đơn. Sales sẽ gọi xác nhận trong ít phút."
+				"The Vagabond đã nhận đơn. Sales sẽ gọi xác nhận trong ít phút."
 			)
 		),
 		"ten": viet_tat_ten((snap.get("nguoi_dat") or {}).get("ho_ten")),

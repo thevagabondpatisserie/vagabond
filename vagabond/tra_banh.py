@@ -84,7 +84,7 @@ def khoi_ai(mon):
 		"không giữ chỗ. Khách hỏi ngày khác thì không dùng danh sách này.\n")
 
 
-LUAT_SOAN = ("Khách hỏi bánh có sẵn hôm nay: nêu 2 tới 4 tên bánh trong danh sách trên bằng câu mềm (\"hiện tiệm đang có ...\"), "
+LUAT_SOAN = ("Khách hỏi bánh có sẵn hôm nay: nêu 2 tới 4 tên bánh trong danh sách trên bằng câu mềm (\"hiện The Vagabond đang có ...\"), "
 	"đưa tối đa 3 mã vào \"mon\", hỏi khách thích loại nào, đặt can_nguoi = true.\n")
 
 
@@ -92,7 +92,7 @@ LUAT_SOAN = ("Khách hỏi bánh có sẵn hôm nay: nêu 2 tới 4 tên bánh t
 _RE_NOI_CON = re.compile(r"(?<!\w)(có|còn|sẵn|have|available|in stock)(?!\w)")
 # Câu nói còn hàng mà không cần nêu tên bánh: "Dạ còn ạ", "Dạ có ạ", "bên em đang có", "có sẵn".
 _RE_CON_NGAN = re.compile(r"(?<!\w)(đang có|hiện có|có sẵn|còn bánh|còn hàng|vẫn còn|available|in stock)(?!\w)"
-	r"|^\W*(dạ|vâng|yes|ok)?\W*(vâng\W*)?(bên \w+|tiệm|bánh|mẫu)?\W*(này|đó)?\W*(vẫn\s+)?(có|còn|we do|we have)(?!\w)")
+	r"|^\W*(dạ|vâng|yes|ok)?\W*(vâng\W*)?(bên \w+|tiệm|the vagabond|bánh|mẫu)?\W*(này|đó)?\W*(vẫn\s+)?(có|còn|we do|we have)(?!\w)")
 # Khách hỏi còn hàng: có dấu thì "còn", "sẵn"; gõ không dấu thì phải có đuôi hỏi, vì "con" còn là con cái.
 _RE_KHACH_HOI_CON = re.compile(r"(?<!\w)(còn|sẵn|available|in stock)(?!\w)|\bcon\b.{0,40}\b(khong|ko|k|kg|hong|hok|hem|hog)\b|\bco san\b|\bsan\s+(khong|ko|k)\b")
 
