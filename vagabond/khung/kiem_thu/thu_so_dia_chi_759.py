@@ -46,7 +46,12 @@ def _so_dia_chi():
 		{"don": don, "dc": dc, "so": []}, {"don": don, "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
 		{"don": [1, "", ""], "dc": "Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", "so": []},
 		# Codex #1342: đơn đã có người nhận riêng thì tên máy tách chỉ vào sổ.
-		{"don": [0, "Đã Chọn", "0900000009"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]}])
+		{"don": [0, "Đã Chọn", "0900000009"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		# Lưu lỗi mạng rồi bấm lại: vẫn giữ người nhận của đơn; đơn chưa có người nhận thì vẫn điền.
+		{"don": [0, "Đã Chọn", "0900000009"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		{"don": don, "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		# Sales tự sửa số trước khi bấm lại: đó là người Sales chọn, đơn theo sổ.
+		{"don": [0, "Thử Duyên", "0900000007"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000007"]]}])
 
 
 @ca("v759 món khách nhắc mà trợ lý chưa chọn mã: một món khớp thì thêm luôn, nhiều món thì gợi ý để Sales chọn, không món nào thì báo chưa khớp")
