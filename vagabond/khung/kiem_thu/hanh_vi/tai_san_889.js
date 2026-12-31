@@ -219,12 +219,12 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'));
     bam(n, 'hdLui'); o.ngang.push(chu('hdDem')); bam(n, 'hdTiep');
     o.xem_do = n.chay('Object.keys(TS.nhan.xem).length');
-    bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'), soVe() === v0);
+    bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'), soVe() === v0); o.xem_do = [o.xem_do, n.chay('Object.keys(TS.nhan.xem).length')];
     /* vuốt tay: dải dừng ở tấm nào thì số bước theo tấm đó */
     const ray = n.chay('document.getElementById("hdRay")');
     const gia = { rong: 340, trai: 340 };
     let hen = null; n.g.setTimeout = f => { hen = f; return 1; };
-    n.chay('window.__ray = function (r, g) { r.children = [0, 1, 2].map(function (i) { return { offsetLeft: 24 + i * g.rong }; }); Object.defineProperty(r, "clientWidth", { configurable: true, value: 390 }); Object.defineProperty(r, "scrollWidth", { configurable: true, value: 1100 }); r.scrollLeft = g.trai; r.onscroll(); }')(ray, gia);
+    n.chay('window.__ray = function (r, g) { Array.from(r.children).forEach(function (c, i) { Object.defineProperty(c, "offsetLeft", { configurable: true, value: 24 + i * g.rong }); }); Object.defineProperty(r, "clientWidth", { configurable: true, value: 390 }); Object.defineProperty(r, "scrollWidth", { configurable: true, value: 1100 }); r.scrollLeft = g.trai; r.onscroll(); }')(ray, gia);
     if (hen) hen(); n.g.setTimeout = () => 0; o.ngang.push(chu('hdDem'));
     /* cả bài cuộn dọc, đủ mọi bước, Đạt khi, Nếu gặp */
     bam(n, 'hdCa'); t = cuoi(n);

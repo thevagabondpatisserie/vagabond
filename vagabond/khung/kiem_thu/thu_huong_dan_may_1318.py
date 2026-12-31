@@ -97,7 +97,7 @@ def _man():
 	la("hình nét, ảnh thật, ảnh lúc bẩn, dấu số; người nhận không có nút chụp", k["anh"], [True, True, True, True, False])
 	la("vuốt ngang: bấm tới, lùi, tới trang kiểm lại, không vẽ lại màn, vuốt tay về bước 2", k["ngang"],
 		[True, "Bước 1 trên 2", "Bước tiếp", "Bước 2 trên 2", "Kiểm lại", "Bước 1 trên 2", "Kiểm lại", "Xong", True, "Bước 2 trên 2"])
-	la("chưa tới trang kiểm lại thì chưa ghi Đã xem", k["xem_do"], 0)
+	la("tới trang kiểm lại mới ghi Đã xem", k["xem_do"], [0, 1])
 	la("về danh sách: đã xem 1 trên 2, dấu tích còn", k["ve"], [True, 1])
 	la("nhớ cách xem", k["nho"], True)
 	la("không có hướng dẫn", k["khong"], [["Bước 1 · Kiểm đủ món", "Bước 2 · Cam kết khi nhận"], False])
