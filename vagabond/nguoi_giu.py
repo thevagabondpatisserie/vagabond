@@ -35,7 +35,7 @@ MANG = {
 	"kt_hoa_don": ("Hoá đơn, kế toán", "Hoá đơn và giá sỉ",
 		"Cảnh báo hoá đơn bán ra, giá hợp đồng sỉ chờ duyệt."),
 	"bh_menu_web": ("Bán hàng, cửa hàng", "Menu đặt trước trên web",
-		"Từ ngày 20 mỗi tháng: nhắc duyệt menu bánh khách đặt trước trên web của tháng sau."),
+		"Trước mỗi nửa tháng 7 ngày: nhắc duyệt menu bánh khách đặt trước trên web của nửa tháng tới."),
 }
 
 # v940 (bộ tin Kế toán trưởng, docs/nghiep-vu/bo-tin-theo-vi-tri/02): tin kế toán nơi phát KHÔNG tự

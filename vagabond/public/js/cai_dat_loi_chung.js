@@ -213,7 +213,7 @@ var VGB_ZALO_TIN = {
 	bh_hoan_tien_xong: ['Bán hàng, cửa hàng', 'Đã hoàn tiền cho khách', 'Kế toán đã chuyển xong tiền hoàn, Sales báo khách.'],
 	bh_banh_thieu_ngay_mai: ['Bán hàng, cửa hàng', 'Bánh khách đặt ngày mai còn thiếu', '17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ.'],
 	bh_mon_moi: ['Bán hàng, cửa hàng', 'Đề xuất món mới: đã có mã hoặc bị trả lại', 'Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.'],
-	bh_menu_dat_truoc: ['Bán hàng, cửa hàng', 'Menu đặt trước trên web chờ duyệt', '08:40, từ ngày 20 mỗi tháng, 3 ngày một lần: menu bánh khách đặt trước của tháng sau chưa duyệt.'],
+	bh_menu_dat_truoc: ['Bán hàng, cửa hàng', 'Menu đặt trước trên web chờ duyệt', '08:40, trước mỗi nửa tháng 7 ngày, 3 ngày một lần: menu bánh khách đặt trước của nửa tháng tới chưa duyệt.'],
 	bh_banh_co_san: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay, kèm ảnh bánh', 'Nhiều nhất 2 tin mỗi ngày, từ 09:00 và từ 15:00, khi số bán được đổi: ảnh từng bánh, số còn.'],
 	bh_bao_tri: ['Bán hàng, cửa hàng', 'Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh', 'Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).'],
 	bh_hang_cho_ve: ['Bán hàng, cửa hàng', 'Hàng cửa hàng xin đã đặt mà trễ hẹn (08:00)', '08:00 mỗi sáng: món cửa hàng đã xin, Thu mua đã đặt nhà cung cấp mà quá ngày hẹn chưa về.'],

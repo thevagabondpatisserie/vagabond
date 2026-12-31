@@ -49,7 +49,7 @@ def chuan(o):
 		raise LoiDatXa("cài đặt hỏng")
 	tran = d.get("tran")
 	menu = {str(t): {"ma": {str(m): int(so) for m, so in (v.get("ma") or {}).items()}, "nguoi": str(v.get("nguoi") or ""), "luc": str(v.get("luc") or ""),
-		"lan": int(v.get("lan") or 0)}
+		"lan": int(v.get("lan") or 0), "toi": str(v.get("toi") or "")}
 		for t, v in (d.get("menu") or {}).items()}
 	return {"den": refill.ngay(d.get("den")) if d.get("den") else None, "tran": MAC_DINH["tran"] if tran is None else int(tran),
 		"nguoi": str(d.get("nguoi") or ""), "luc": str(d.get("luc") or ""),
