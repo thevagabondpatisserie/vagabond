@@ -2236,7 +2236,7 @@ def _doc_chi_tiet(name, cong_ty=None, chi_doc=False, cua_tep="apptt"):
 			"da_tam_ung": flt(doc.da_tam_ung), "con_lai": flt(doc.con_lai),
 			"vgb_can_ung": doc.get("vgb_can_ung") or "", "tk_nhan": doc.get("tk_nhan") or "",
 			"han_tra_som_nhat": str(doc.han_tra_som_nhat or ""),
-			"nguoi_tao": doc.nguoi_tao, "nguoi_tao_ten": _ten_nguoi(doc.nguoi_tao),
+			"nguoi_tao": doc.nguoi_tao, "nguoi_tao_ten": _ten_nguoi(doc.nguoi_tao), "tao_luc": str(doc.creation or ""),
 			"fin_boi": doc.fin_boi, "fin_ten": _ten_nguoi(doc.fin_boi),
 			"fin_luc": str(doc.fin_luc or ""),
 			"gd_boi": doc.gd_boi, "gd_ten": _ten_nguoi(doc.gd_boi),
@@ -4344,166 +4344,14 @@ def xem_to_app(name):
 
 
 def _to_app_html(name, du_lieu=None):
-	"""Tờ đề nghị thanh toán, dựng theo đúng khuôn bản in Đơn mua hàng.
-
-	Anh Việt 14/08/2026: *"em làm theo cái mẫu PO của mình có logo, header,...
-	thì đẹp hơn. Em thử cấu hình lại nhé vì file hiện tại hơi đơn giản"*, và
-	khoanh đỏ yêu cầu **thêm một cột số hoá đơn NCC** tách khỏi cột số hoá
-	đơn nội bộ.
-
-	Dùng lại đúng dải logo, khối thông tin công ty và phông chữ của Print
-	Format "Vagabond - Đơn đặt hàng" để hai tờ đứng cạnh nhau trông cùng một
-	nhà. Phông DejaVu Sans đứng đầu danh sách là cố ý: wkhtmltopdf trên máy
-	chủ chỉ có phông đó dựng đủ dấu tiếng Việt.
-	"""
-	from vagabond import mau_chuan as mc
+	"""Giấy đề nghị thanh toán, hoàn ứng, khuôn chung `mau_giay` (anh Việt chốt 31/12/2026)."""
+	from vagabond import giay_de_nghi, mau_giay, nop_quy
+	from vagabond.chu_ky_nguoi import vgb_chu_ky
 
 	d = chi_tiet(name) if du_lieu is None else du_lieu
-	hs, dong = d["ho_so"], d["dong"]
-	h = frappe.utils.escape_html
-	la_hu = hs["loai"] in (LOAI_HU, LOAI_HU_HD)
-
-	# Lay tu khuon chuan, khong khai lai: khai lai la mo duong cho hai ban in
-	# lech phong nhau ma khong ai de y.
-	VIEN = mc.VIEN
-	def _td(noi, canh="left", dam=False, khong_ngat=False):
-		return (
-			'<td style="border:%s;padding:5px 7px;font-size:10.5px;text-align:%s;%s%s">%s</td>'
-			% (VIEN, canh, "font-weight:bold;" if dam else "",
-			   "white-space:nowrap;" if khong_ngat else "", noi)
-		)
-
-	nhieu_nha = len({(x["ben_ban"] or x["ncc_hd"] or "").strip() for x in dong
-	                 if (x["ben_ban"] or x["ncc_hd"] or "").strip()}) > 1
-	hang = []
-	for i, x in enumerate(dong, 1):
-		phan_bo = ""
-		if x.get("hoa_don"):
-			phan_bo = "<div style='font-size:9px;line-height:1.4'>" + h(
-				"Gốc: %s đ; đã giảm nợ trước khi lập: %s đ; chi đợt này: %s đ; còn nợ lúc in: %s đ." % (
-					_tien(x.get("tong_hd")), _tien(max(0, flt(x.get("tong_hd")) - flt(x.get("con_no_luc_lap")))),
-					_tien(x.get("so_tien")), _tien(x.get("con_no_hien_tai")))) + "</div>"
-			for lan in x.get("lich_su_chi") or []:
-				phan_bo += "<div style='font-size:9px'>" + h("%s - %s: %s đ%s" % (
-					_ngay_vn(lan.posting_date), lan.name, _tien(lan.allocated_amount),
-					(" - " + lan.vgb_ho_so_tt) if lan.vgb_ho_so_tt else "")) + "</div>"
-		hang.append(
-			"<tr>"
-			+ _td(str(i), "center")
-			+ _td(_ngay_vn(x["ngay_hd"]) or "-", "center", khong_ngat=True)
-			+ _td(h(x.get("so_ct") or x["hoa_don"] or "-"), khong_ngat=True)
-			+ _td(h(x["so_hd_ncc"] or "-"), "center", khong_ngat=True)
-			# Ho so gom nhieu nha thi ten nha cung cap phai nam TRONG bang,
-			# khong the chi ghi mot lan o dau to nhu truoc.
-			+ _td(h((("%s - " % (x["ben_ban"] or x["ncc_hd"])) if (nhieu_nha and (x["ben_ban"] or x["ncc_hd"])) else "")
-			        + (x["noi_dung"] or ("" if nhieu_nha else (x["ncc_hd"] or "")))) + phan_bo)
-			+ _td(_tien(x["so_tien"]), "right", dam=True, khong_ngat=True)
-			+ _td(h(x["ghi_chu"] or x["ben_ban"] or ""))
-			+ "</tr>"
-		)
-
-	def _dong_tong(nhan, tien, dam=True):
-		return (
-			'<tr><td colspan="5" style="border:%s;padding:6px 7px;font-size:11px;'
-			'text-align:right;%s">%s</td>'
-			'<td style="border:%s;padding:6px 7px;font-size:11.5px;text-align:right;'
-			'white-space:nowrap;%s">%s</td>'
-			'<td style="border:%s"></td></tr>'
-			% (VIEN, "font-weight:bold;" if dam else "", nhan,
-			   VIEN, "font-weight:bold;" if dam else "", tien, VIEN)
-		)
-
-	cuoi_bang = _dong_tong(mc.sn("TỔNG CỘNG", "TOTAL", co_en="9px"), _tien(hs["tong_tien"]))
-	if flt(hs.get("da_tam_ung")):
-		cuoi_bang += _dong_tong(mc.sn("Trừ số tiền đã tạm ứng", "Less advance paid", co_en="9px"), _tien(hs["da_tam_ung"]), dam=False)
-		cuoi_bang += _dong_tong(mc.sn("CÒN LẠI PHẢI CHUYỂN", "BALANCE TO TRANSFER", co_en="9px"), _tien(hs["con_lai"]))
-
-	def _o_tt(nhan, gt):
-		return (
-			'<tr><td style="border:none;padding:1px 0;font-size:11px;color:#555;'
-			'white-space:nowrap;width:34%%">%s</td>'
-			'<td style="border:none;padding:1px 0;font-size:11px;font-weight:bold">%s</td></tr>'
-			% (nhan, gt)
-		)
-
-	ben_nhan = (
-		'<table style="width:100%;border:none;border-collapse:collapse">'
-		+ _o_tt(mc.sn("Đề nghị thanh toán cho:", "Pay to", co_en="9px"),
-		        h(hs["ten_nhan"] or hs["ten_ncc"] or hs["ncc"]))
-		+ _o_tt(
-			mc.sn("Người được hoàn ứng:" if la_hu else "Mã nhà cung cấp:",
-			      "Settled to" if la_hu else "Supplier code", co_en="9px"),
-			h(hs.get("ten_nguoi_ung") or hs["ncc"]),
-		)
-		+ (_o_tt(mc.sn("Gồm nhà cung cấp:", "Suppliers included", co_en="9px"),
-		         "%d nhà, liệt kê trong bảng dưới" % hs.get("so_ncc", 0))
-		   if nhieu_nha else "")
-		+ _o_tt(mc.sn("Số tài khoản:", "Account no.", co_en="9px"),
-		        h(hs["stk_nhan"] or "..............."))
-		+ _o_tt(mc.sn("Ngân hàng:", "Bank", co_en="9px"),
-		        h(hs["ngan_hang_nhan"] or "..............."))
-		+ _o_tt(mc.sn("Nội dung chuyển khoản:", "Transfer remark", co_en="9px"),
-		        h(hs["noi_dung_ck"] or "..............."))
-		+ "</table>"
-	)
-
-	# KHONG ghep HTML tinh toan san vao chuoi dinh dang %.
-	#
-	# Ngay 22/08/2026 dung cai bay nay: `mc.dai_logo()` tra ve CSS co
-	# `width:45%;`, ghep vao giua mot chuoi dinh dang thi Python doc `%;`
-	# thanh mot lenh dinh dang va no "unsupported format character ';'".
-	# Ca nut Xuat bo ho so chet, ke toan bam ra loi 500.
-	#
-	# Nen o day dinh dang TRUOC roi moi noi chuoi, va moi manh HTML dong deu
-	# di qua %s chu khong ghep thang vao khuon.
-	tieu_de_vi = "GIẤY ĐỀ NGHỊ HOÀN ỨNG" if la_hu else "GIẤY ĐỀ NGHỊ THANH TOÁN"
-	tieu_de_en = "Advance Settlement Request" if la_hu else "Payment Request"
-
-	dau_trang = (
-		'<div style="text-align:center;margin:14px 0 2px">'
-		'<div style="font-size:19px;font-weight:bold;letter-spacing:1px">%s</div>'
-		'<div style="font-size:11.5px;font-style:italic;color:#666;margin-top:1px">%s</div>'
-		'<div style="font-size:11px;color:#555;margin-top:4px">'
-		"Số / No.: <b>%s</b> &nbsp;·&nbsp; Ngày / Date: <b>%s</b></div></div>"
-		'<div style="font-size:11px;margin:12px 0 3px">Kính gửi: <b>Ban Giám đốc</b>'
-		'<span style="font-style:italic;color:#777"> / To: Board of Directors</span></div>'
-	) % (h(tieu_de_vi), h(tieu_de_en), h(hs["ma"]), _ngay_vn(hs["ngay"]))
-
-	bang = (
-		'<table style="width:100%%;border-collapse:collapse;margin-top:10px">'
-		"<tr>%s%s%s%s%s%s%s</tr>%s%s</table>"
-	) % (
-		mc.o_th("STT", "No."),
-		# Phiếu trả trước chưa có hoá đơn: hai cột này là đơn mua hàng.
-		mc.o_th("Ngày chứng từ", "Document date") if hs.get("la_phieu_chi") else mc.o_th("Ngày hoá đơn", "Invoice date"),
-		mc.o_th("Số chứng từ", "Document no.") if hs.get("la_phieu_chi") else mc.o_th("Số hoá đơn", "Invoice no."),
-		mc.o_th("Số hoá đơn NCC", "Supplier invoice no."),
-		mc.o_th("Nội dung", "Description"),
-		mc.o_th("Số tiền", "Amount"),
-		mc.o_th("Ghi chú", "Remarks"),
-		"".join(hang), cuoi_bang,
-	)
-
-	# Khoi chu ky CHUAN CHUNG, dung tu vagabond/mau_chuan.py. Moi ho so
-	# thanh toan tren APP deu lay tu do ra, sua mot lan la ca he doi theo
-	# (anh Viet 22/08/2026).
-	chu_ky = mc.khoi_chu_ky({
-		"NGƯỜI ĐỀ NGHỊ": hs["nguoi_tao_ten"],
-		"KẾ TOÁN TRƯỞNG": hs["fin_ten"],
-		"GIÁM ĐỐC": hs["gd_ten"],
-	})
-
-	return (
-		'<div style="font-family:' + mc.PHONG + ';color:#1c1a17;font-size:12px;'
-		'line-height:1.45">'
-		+ mc.dai_logo()
-		+ dau_trang
-		+ ben_nhan
-		+ bang
-		+ chu_ky
-		+ "</div>"
-	)
-
+	# Giấy nội bộ, in ra để lưu: mặc định bản trắng.
+	return giay_de_nghi.dung(d, d["ho_so"]["loai"] in (LOAI_HU, LOAI_HU_HD), _ngay_vn, nop_quy.chu_so_tien, vgb_chu_ky,
+		ban_in=True, logo=mau_giay.logo_uri())
 
 
 # -------------------------------------------------------------------- Excel

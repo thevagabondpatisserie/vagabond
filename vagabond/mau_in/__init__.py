@@ -44,6 +44,8 @@ MAU_IN = {
 		"Vagabond Huong Dan Che Bien"),
 	# To ke hoach san xuat A4 dan bep, them 28/08/2026. In tren chinh
 	# Production Plan cua ERPNext nen ban Desk va ban app in ra giong nhau.
+	# v1311: thân mẫu ở vagabond/don_dat_hang.py. Trước khi đè lần đầu phải chép địa chỉ kho sang cài đặt.
+	"Vagabond - Đơn đặt hàng": ("don_dat_hang.html", "Purchase Order"),
 	"Vagabond - Kế hoạch sản xuất": ("ke_hoach_san_xuat.html", "Production Plan"),
 }
 
@@ -79,6 +81,12 @@ def dong_bo():
 		if cu.strip() == moi.strip():
 			ra["giu_nguyen"].append(ten)
 			continue
+		if tep == "don_dat_hang.html":
+			from vagabond import don_dat_hang
+
+			if not don_dat_hang.chuyen_tu_mau_cu():
+				ra["giu_nguyen"].append(ten)
+				continue
 		frappe.db.set_value("Print Format", ten, "html", moi, update_modified=False)
 		ra["da_sua"].append(ten)
 
