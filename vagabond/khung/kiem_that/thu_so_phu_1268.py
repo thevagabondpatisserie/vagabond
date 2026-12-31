@@ -1,0 +1,151 @@
+"""v1268 trên ERPNext thật: đối chiếu sổ phụ với sao kê và sổ cái (anh Việt 30/12/2026).
+
+Đối chiếu số dư sổ cái đúng tài khoản, đúng kỳ, đúng chiều; bù đúng dòng thiếu; chốt số dư chỉ thêm một mốc,
+KHÔNG sinh bút toán. Tài khoản, dòng sao kê, tệp đều là đồ GIẢ của riêng ca, không đọc bản ghi thật (#592)."""
+import unittest.mock as um
+
+import frappe
+from frappe.utils import add_days, flt, nowdate
+
+from vagabond import nhap_sao_ke as N
+from vagabond import so_phu as P
+from vagabond import tai_chinh as TC
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
+from vagabond.khung.kiem_that.thu_sao_ke_but_toan_718 import _but_toan, _hai_tk, _nem
+
+
+def _bt(ba, ngay, vao=0, ra=0, ref="", nd="KIEM THAT 1268"):
+	g = frappe.get_doc({"doctype": "Bank Transaction", "date": ngay, "bank_account": ba.name, "deposit": vao, "withdrawal": ra,
+		"currency": "VND", "description": nd, "reference_number": ref, "transaction_id": "KIEM-1268-" + frappe.generate_hash(length=12)})
+	g.insert(ignore_permissions=True)
+	_DA_TAO.append((g.doctype, g.name))
+	g.submit()
+	return g
+
+
+def _tep(ba, dong, dau):
+	so, ra = dau, []
+	for ngay, ma, vao, tra, nd in dong:
+		so += vao - tra
+		ra.append([ngay, ma, tra or None, vao or None, so, nd])
+	return [["Số tài khoản", ba.bank_account_no], ["Số dư đầu kỳ", dau],
+		["Ngày giao dịch", "Số bút toán", "Phát sinh nợ", "Phát sinh có", "Số dư", "Nội dung"]] + ra
+
+
+class _TepGia(object):
+	"""Tệp giả thay _doc_tep; danh sách nguồn tiền chỉ còn tài khoản của ca, SePay không gọi ra ngoài."""
+
+	def __init__(self, bang, cac_ba, bao=0):
+		nguon = [{"nguon": "nh:" + b.bank_account_no, "loai": TC.LOAI_NH, "ten": "TK thử ···" + b.bank_account_no[-4:],
+			"tam_ung": 0, "bank_account": b.name, "dong_bo": 1, "so_bao": bao} for b in cac_ba]
+		moc = TC._cac_moc
+		cua = {n["nguon"] for n in nguon}
+		self.va = [um.patch.object(N, "_doc_tep", lambda u: ([list(r) for r in bang], "")),
+			um.patch.object(TC, "_cac_nguon", lambda *a: [dict(n) for n in nguon]),
+			um.patch.object(TC, "_cac_moc", lambda: [m for m in moc() if m["nguon"] in cua]),
+			um.patch.object(TC, "_sepay_so_bao", lambda: {}), um.patch.object(P, "_da_noi", lambda: {b.name for b in cac_ba}),
+			um.patch("vagabond.de_nghi_chi.khi_co_giao_dich", lambda *a, **k: None)]
+
+	def __enter__(self):
+		for v in self.va:
+			v.start()
+
+	def __exit__(self, *a):
+		for v in self.va:
+			v.stop()
+
+
+@ca("v1268 bench: sổ phụ chỉ đúng khoản SePay sót, bù một dòng, bấm lại không thêm; chênh sổ cái tách đúng; chốt số dư không sinh bút toán")
+def _tron_luong():
+	a, b = _hai_tk()
+	a.reload()
+	b.reload()
+	h1, h2, h3 = add_days(nowdate(), -3), add_days(nowdate(), -2), add_days(nowdate(), -1)
+	ma = "FT" + frappe.generate_hash(length=10).upper()
+	bang = _tep(a, [(h1, ma + "1", 300000, 0, "KHACH A"), (h1, ma + "2", 300000, 0, "KHACH B"), (h3, ma + "3", 0, 100000, "TRA NCC")], 1000000)
+	g1 = _bt(a, h1, vao=300000, ref=ma + "1", nd="KHACH A")
+	_bt(a, h3, ra=100000, ref=ma + "3")
+	# Cùng mã FT ở tài khoản KIA (chuyển nội bộ một ngân hàng) không được coi là đã có ở tài khoản này.
+	_bt(b, h1, ra=300000, ref=ma + "2")
+	gl = frappe.db.count("GL Entry")
+	with _TepGia(bang, [a, b]):
+		r = N.xem_truoc("x", b.name)
+		p = r["so_phu"]
+		la("máy tự chọn đúng tài khoản ghi trên tệp", (r["tai_khoan"], r["doi_tai_khoan"]), (a.name, 1))
+		la("số dư, tự cân", (p["dau"], p["cuoi"], p["can"]), (1000000, 1500000, 1))
+		la("thiếu đúng khách B", ([d["noi_dung"] for d in r["mau_them"]], p["so_thua"], p["so_khop"]), (["KHACH B"], 0, 2))
+		dung("dòng đã có trỏ đúng", any(g1.name in d["vi_sao"] for d in r["mau_bo"]))
+		_nem("nạp vào tài khoản khác tệp", lambda: N.nap("x", b.name), "tài khoản khác")
+		with um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+			kq = N.nap("x", a.name)
+		moi = frappe.get_all("Bank Transaction", filters={"bank_account": a.name, "reference_number": ma + "2"},
+			fields=["name", "deposit", "docstatus", "date"])
+		_DA_TAO.extend(("Bank Transaction", m.name) for m in moi)
+		la("bù một dòng", (kq["da_them"], kq["hong"], [(flt(m.deposit), m.docstatus, str(m.date)) for m in moi]), (1, [], [(300000.0, 1, h1)]))
+		r = N.xem_truoc("x", a.name)
+		la("bấm lại không còn gì thêm", (r["se_them"], r["so_phu"]["so_thieu"]), (0, 0))
+		la("đọc tệp, bù sao kê không ghi sổ cái", frappe.db.count("GL Entry"), gl)
+
+		_but_toan(a.account, b.account, 300000)
+		sc = N.xem_truoc("x", a.name)["so_phu"]["so_cai"]
+		la("bút toán hôm nay ngoài kỳ sổ phụ, không tính", (sc["dau"], sc["no"], sc["co"]), (0.0, 0.0, 0.0))
+		la("ba phần chênh", sc["lech"], {"dau": 1000000, "vao": 600000, "ra": 100000, "cuoi": 1500000})
+		la("chờ gắn chứng từ", (sc["chua_gan"]["vao"], sc["chua_gan"]["ra"], sc["chua_gan"]["so"]), (600000.0, 100000.0, 3))
+
+		gl = frappe.db.count("GL Entry")
+		la("chốt", {k: v for k, v in N.chot_so_du("x", a.name).items() if k != "ok"}, {"da_co": 0, "ngay": h3, "so_du": 1500000})
+		la("chốt lần hai không thêm mốc", N.chot_so_du("x", a.name)["da_co"], 1)
+		moc = [m for m in TC._cac_moc()]
+		_DA_TAO.extend((TC.DT_MOC, m["name"]) for m in moc)
+		la("một mốc đúng số", [(str(m["ngay_chot"]), flt(m["so_du"])) for m in moc], [(h3, 1500000.0)])
+		la("chốt không sinh bút toán", frappe.db.count("GL Entry"), gl)
+		la("sau chốt, app khớp sổ phụ", N.xem_truoc("x", a.name)["so_phu"]["app"]["lech"], 0)
+
+		x = {d["ma"]: d for d in N.bang_so_du(nowdate())["ds"]}
+		la("bảng hôm nay: ngân hàng, sổ cái, lệch", (x[a.name]["that"], x[a.name]["so_cai"], x[a.name]["lech"]), (1500000, 300000.0, 1200000))
+		la("tài khoản chưa có số thật thì không kết luận", (x[b.name]["that"], x[b.name]["tt"], x[b.name]["so_cai"]), (None, "cho", -300000.0))
+		x = {d["ma"]: d for d in N.bang_so_du(h2)["ds"]}
+		la("lùi về trước ngày chốt: không bịa số", (x[a.name]["that"], x[a.name]["tt"]), (None, "cho"))
+
+
+@ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")
+def _bao_so_du():
+	a, _b = _hai_tk()
+	a.reload()
+	h1, h3 = add_days(nowdate(), -3), add_days(nowdate(), -1)
+	_bt(a, nowdate(), vao=200000)
+	bang = _tep(a, [(h1, "", 500000, 0, "MID 1"), (h3, "", 0, 100000, "PHI")], 0)
+	tin, may = [], [0]
+
+	def gia(*x, **k):
+		tin.append(x[1:3])
+		return {"gui": may[0]}
+	with _TepGia(bang, [a], bao=700000), um.patch("vagabond.thong_bao.bao_cho_vai", gia):
+		x = N.bang_so_du(h3)["ds"][0]
+		la("700.000 hôm nay trừ 200.000 vào sau ngày xem", x["that"], 500000)
+		la("chưa chốt thì chưa báo", P.soat_hang_ngay(), 0)
+		_bt(a, h1, vao=500000)
+		_bt(a, h3, ra=100000)
+		N.chot_so_du("x", a.name)
+		_DA_TAO.extend((TC.DT_MOC, m["name"]) for m in TC._cac_moc())
+		k = "vgb_sp_lech_%s" % a.name
+		frappe.cache().delete_value(k)
+		la("chưa máy nào nhận thì hôm sau thử lại, không coi là đã báo", (P.soat_hang_ngay(), P.soat_hang_ngay(), len(tin)), (0, 0, 2))
+		may[0] = 1
+		del tin[:]
+		la("app 600.000, ngân hàng 700.000", (P.soat_hang_ngay(), P.soat_hang_ngay()), (1, 0))
+		dung("nói đúng chiều và số: %s" % (tin,), len(tin) == 1 and "thấp hơn" in tin[0][1] and "100.000" in tin[0][1])
+		la("bảng nêu số lệch với ngân hàng báo", N.bang_so_du(nowdate())["ds"][0].get("lech_bao"), 100000)
+		frappe.cache().delete_value(k)
+
+
+@ca("v1268 bench: người chỉ có quyền Thu mua nhập được tệp nhưng không thấy số dư sổ cái, không chốt được")
+def _quyen():
+	a, _b = _hai_tk()
+	a.reload()
+	bang = _tep(a, [(add_days(nowdate(), -1), "", 500000, 0, "MID 1")], 0)
+	with _TepGia(bang, [a]), um.patch.object(frappe, "get_roles", lambda *x: ["AP Officer"]):
+		p = N.xem_truoc("x", a.name)["so_phu"]
+		la("không có số sổ cái, mốc", ("so_cai" in p, "app" in p), (False, False))
+		_nem("chốt", lambda: N.chot_so_du("x", a.name), "Kế toán và Giám đốc")
+		_nem("bảng số dư", lambda: N.bang_so_du(), "Kế toán và Giám đốc")

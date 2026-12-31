@@ -847,3 +847,10 @@
 - Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
 - Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
 - Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).
+
+## Đối chiếu sổ phụ ngân hàng (anh Việt chốt 30/12/2026 22:46, v1270)
+- Mỗi tháng kế toán thả sổ phụ vào màn Nhập sao kê đang có, không làm màn mới, không mua Misa. Máy so số dư đầu, cuối kỳ và từng giao dịch với SePay và sổ cái.
+- Máy không tự ghi bút toán, không sửa sổ đã ghi. Chênh lệch cũ (có sẵn từ trước kỳ) do kế toán trưởng quyết cách ghi, máy chỉ soạn bảng.
+- Ghép một-một: một dòng sổ phụ ứng với đúng một dòng trong sổ. Không coi "cùng ngày cùng tiền" là đã có cho cả nhóm. Một nguồn `so_phu.ghep` cho cả đối chiếu và bù dòng.
+- Chốt số dư chỉ khi tệp tự chứng minh được (số dư nối liền, đã qua ngày cuối kỳ, app không còn khoản sổ phụ không có). Chốt là thêm mốc của màn Tiền hiện có, không đụng sổ cái.
+- Số dư sổ cái và nút chốt chỉ Kế toán, Giám đốc thấy. Tài khoản ngân hàng báo số dư (Shinhan): so mỗi sáng, lệch mới báo.

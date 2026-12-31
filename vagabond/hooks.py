@@ -1110,6 +1110,8 @@ del _cu_bt
 # v851: hoàn cọc khách vào TK cá nhân Giám đốc. Mỗi giờ phút 47 dò sao kê tiền
 # ra có mã phiếu (lệch nhịp hoàn tiền phút 35, đề nghị chi phút 55).
 scheduler_events.setdefault("cron", {}).setdefault("47 * * * *", []).append("vagabond.hoan_coc.quet")
+# v1268: 7 giờ 15 sáng so số dư ngân hàng báo (Shinhan) với số app tính, lệch mới báo Kế toán.
+scheduler_events.setdefault("cron", {}).setdefault("15 7 * * *", []).append("vagabond.so_phu.soat_hang_ngay")
 # v536: mã khách kế toán (mã Fast) trên hoá đơn bán và cấp mã nối tiếp cho
 # khách hoặc NCC có MST mà chưa có mã. Nối vào chuỗi sẵn có, không thay hook
 # cũ. Đặt CUỐI dãy validate của Sales Invoice: ô Xuất HĐ cho đã qua các phép
