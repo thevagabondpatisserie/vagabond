@@ -446,7 +446,7 @@ def _dong_size(doc):
 		return [{"k": k, "nhan": size_mon.nhan(k), "ngan": size_mon.ngan(k), "gia_ban": None, "gia_goi_y": 0, "ma_mon": ""}
 			for k in sorted(ds, key=size_mon.thu_tu)], 1
 	k = size_mon.MOT_CO if ds == [] else (ds[0] if ds and len(ds) == 1 else None)
-	return [{"k": k, "nhan": doc.quy_cach or "", "ngan": size_mon.ngan(k) if k is not None else doc.quy_cach,
+	return [{"k": k, "nhan": size_mon.nhan(k) or doc.quy_cach or "", "ngan": size_mon.ngan(k) if k is not None else doc.quy_cach,
 		"gia_ban": cint(doc.gia_ban), "gia_goi_y": cint(doc.gia_goi_y), "ma_mon": doc.ma_mon or ""}], 0
 
 

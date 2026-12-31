@@ -39,7 +39,7 @@ def _bon_size():
 			dung("tin Kế toán ghi giá từng size", "- 18 cm: 750.000 đ" in tin[0][1])
 			dung("thành phần đã ghi hiện lại để chọn", "bơ giả" in dx.thanh_phan_goi_y())
 			g = dx.goi_y(nhom=w["nhom"], ten=w["du_lieu"]["ten_mon"], cac_size=json.dumps([{"k": "cm:12", "gia_ban": 5}]))
-			la("nhóm chưa có món: không bịa gợi ý", (g["mon"], g["size"], g["gia_size"], g["da_co"], g["thanh_phan"]), ([], [], {}, {}, ["Bột giả", "bơ giả"]))
+			la("nhóm chưa có món: không bịa gợi ý", (g["mon"], g["size"], g["gia_size"], g["da_co"], set(g["thanh_phan"])), ([], [], {}, {}, {"Bột giả", "bơ giả"}))
 		tin.clear()
 		with _Doi(w["ke_toan"]):
 			la("mã dự kiến đủ bốn khi đã có tiền tố", len(dx.chi_tiet(name)["cac_size"]), 4)

@@ -18,6 +18,7 @@ def _doc():
 			("110gr", ["gram:110"]), ("hộp 6 cái", ["cai:6"]), ("size nhỏ, size lớn", ["chu:nho", "chu:lon"]), ("", []),
 			("30 x 11 cm", None), ("16cm cao 8cm", None), ("nhân dâu", None), ("500 cm", None)):
 		la("đọc %r" % chu, sz.doc(chu), mong)
+	la("chỉ ô gộp mới bị chặn", [sz.nhieu_size(x) for x in ("12, 14cm", "size 16", "30 x 11 cm", "")], [True, False, False, False])
 	la("chữ gọn của phiếu đọc ngược lại được", sz.doc(sz.gop_ngan(["cm:12", "cm:18"])), ["cm:12", "cm:18"])
 
 
