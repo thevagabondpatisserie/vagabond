@@ -1028,13 +1028,15 @@ def _gui_wa_uu_dai(kh, gt):
 
 
 # v772: kịch bản tin chăm sóc (không voucher) có mẫu WhatsApp dự phòng.
-CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem")
+CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem", "them_ngay_sinh", "nhac_sinh_nhat", "dat_som_tet")
 
 
 def _gui_wa_cham_soc(kh, ma_kb, gt):
 	"""Đường phụ WhatsApp cho tin chăm sóc (kenh_khach, một nguồn). Trả (được, lỗi)."""
 	from vagabond import kenh_khach
 
+	if ma_kb in kenh_khach.MOI_MUA_WA and not kh.get("dong_y"):
+		return False, "khách chưa đồng ý nhận tin"
 	return kenh_khach.gui_du_phong(_cfg(), kh["sdt84"], ma_kb, gt)
 
 

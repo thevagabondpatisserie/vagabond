@@ -3158,21 +3158,21 @@ Trước đây: số không có Zalo không nhận được mã. Từ nay: máy 
 - Tin ưu đãi cũng rơi sang WhatsApp, chỉ với khách đã đồng ý nhận tin. Khách bấm Ngừng nhận ưu đãi trên WhatsApp thì máy tự gỡ đồng ý.
 
 ## Tin tự động: Zalo không gửi được thì gửi WhatsApp
-Từ khoá: tin xác nhận đơn, khách không có Zalo, WhatsApp, cảm ơn báo điểm, hoàn điểm, báo điểm, nhắc điểm, tin dự phòng
+Từ khoá: tin xác nhận đơn, khách không có Zalo, WhatsApp, cảm ơn báo điểm, hoàn điểm, báo điểm, nhắc điểm, thêm ngày sinh, nhắc sinh nhật, đặt sớm hộp Tết, tin dự phòng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Khách; Sales; Marketing | Tin của khách; Desk Vagabond Don Web; màn Tin Zalo tự động | Không có nút: máy tự gửi |
 
-**Trước đây:** khách không dùng Zalo không nhận được tin xác nhận đơn web và các tin chăm sóc.
-**Từ nay:** máy vẫn gửi Zalo trước. Zalo báo không gửi được cho riêng khách đó (không có Zalo, chặn tin) thì máy gửi tin WhatsApp cùng nội dung, khách không phải chọn:
+Máy gửi Zalo trước. Zalo báo không gửi được cho riêng khách đó (không có Zalo, chặn tin) thì máy gửi tin WhatsApp cùng nội dung:
 - Tin xác nhận đơn web, có nút Xem trạng thái đơn hàng mở đúng biên nhận.
-- Cảm ơn khi khách nhận đơn, báo điểm; Báo đã hoàn điểm; Báo điểm Club đang có; Nhắc điểm sắp hết hạn.
+- Cảm ơn khi khách nhận đơn, báo điểm; Báo đã hoàn điểm; Báo điểm Club đang có; Nhắc điểm sắp hết hạn; Mời thêm ngày sinh.
+- Nhắc sinh nhật sắp tới và Đặt sớm hộp Tết: chỉ khách đã đồng ý nhận tin. Khách bấm Ngừng nhận ưu đãi thì máy thôi gửi.
 - Tin ưu đãi có voucher giữ như cũ: chỉ gửi WhatsApp khi khách đã đồng ý nhận tin.
 
 **Lưu ý**
 - Zalo hỏng cả lượt (hết hạn mức, mất mạng, mẫu lệch) thì không gửi WhatsApp, tin chờ lượt sau.
-- Dòng đã gửi qua WhatsApp ghi "Zalo không gửi được (...), đã gửi qua WhatsApp", phí Zalo 0.
+- Dòng đã gửi ghi "đã gửi qua WhatsApp", phí Zalo 0.
 - Mẫu WhatsApp phải được Meta duyệt mới gửi được. Chưa duyệt thì dòng ghi Lỗi kèm câu của WhatsApp.
 - Mã xác thực không đổi: khách tự chọn Zalo hay WhatsApp.
 

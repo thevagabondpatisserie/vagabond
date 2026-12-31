@@ -74,9 +74,15 @@ MAU_WA = {
 	"hoan_diem": ("vgb_hoan_diem", ("ten_khach", "ma_don", "diem_hoan", "tong_diem", "hang")),
 	"bao_diem": ("vgb_bao_diem", ("ten_khach", "ma_khach", "tong_diem", "hang")),
 	"nhac_diem": ("vgb_nhac_diem", ("ten_khach", "diem_het_han", "ngay_het_han", "tong_diem", "hang")),
+	# Anh Việt 31/12/2026: "Hệ thống mà gửi Zalo không được thì gửi qua WhatsApp". Ba tin cuối còn thiếu, nút web là đường dẫn tĩnh.
+	"them_ngay_sinh": ("vgb_them_ngay_sinh", ("ten_khach", "ma_khach", "hang", "tong_diem")),
+	"nhac_sinh_nhat": ("vgb_nhac_sinh_nhat", ("ten_khach", "ten_dip", "ngay_sinh_nhat", "ngay_nhan", "goi_y_banh")),
+	"dat_som_tet": ("vgb_dat_som_tet", ("ten_khach",)),
 }
 # Mẫu có nút mở trang riêng của đơn: ô giữ phần đuôi của đường dẫn.
 NUT_WA = {"xac_nhan_don": "ma_xem", "hoi_giao": "ma_theo_doi", "dang_giao": "ma_theo_doi"}
+# Tin mời mua: chỉ khách đã đồng ý nhận tin, và mẫu có nút trả lời nhanh "Ngừng nhận ưu đãi" ở vị trí 1 (nút 0 là đường dẫn tĩnh).
+MOI_MUA_WA = ("nhac_sinh_nhat", "dat_som_tet")
 
 
 def tien_chu(v):
@@ -105,6 +111,8 @@ def tham_so_wa(loai, gt):
 	if nut:
 		comp.append({"type": "button", "sub_type": "url", "index": "0",
 			"parameters": [{"type": "text", "text": str(gt[nut]).strip()}]})
+	if loai in MOI_MUA_WA:
+		comp.append(_wa().comp_nut_ngung())
 	return ten_mau, comp
 
 
