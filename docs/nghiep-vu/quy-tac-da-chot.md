@@ -852,3 +852,7 @@
 - Anh chọn "Chỉ ghi lỗi, không tính tiền": phiếu lưu lỗi, nhân viên xem được, dùng khi đánh giá hoặc xét thưởng Tết. Không trừ tiền, không trừ phép, không vào công hay tệp tính lương. Điều 127 Bộ luật Lao động 2019 cấm phạt tiền, cắt lương thay kỷ luật.
 - Quên Ra ca đi theo luật riêng của chấm công, trừ phép được (anh nhắc lại 23:15 cùng ngày). Không gợi ý phiếu phạt cho lỗi này để khỏi phạt hai lần.
 - Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không dựng form thứ hai. Một nguồn `phieu_phat_ns.py`; ca chốt `thu_phieu_phat_1273` (khung và bench).
+
+## Bỏ màn Xuất bán sỉ (anh Việt 31/12/2026, v1286)
+- Nguyên văn: "Bỏ luôn". Từ ngày có màn chưa lập phiếu giao nào. Giao hàng cho khách sỉ chỉ làm ở Đơn sỉ web, phiếu giao do máy lập và hoá đơn nối từ phiếu giao đó.
+- Đường dẫn cũ `/xuat-ban-si` và link phiếu giao trong tin nhắn mở Đơn sỉ web. Không dựng lại cửa lập phiếu giao rời.

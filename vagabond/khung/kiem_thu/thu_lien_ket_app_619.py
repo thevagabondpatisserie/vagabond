@@ -58,7 +58,7 @@ def _bang():
 		("/app/purchase-order?status=To%20Receive%20and%20Bill", "/don-mua-hang"),
 		("/app/purchase-receipt?status=To%20Bill", "/nhap-kho"),
 		("/app/purchase-invoice/PI-1", "/hoa-don-mua"),
-		("/app/delivery-note/DN-1", "/xuat-ban-si"),
+		("/app/delivery-note/DN-1", "/don-si-web"),
 		("/app/phieu-kiem-ke/KK-1", "/kiem-ke"),
 		("/app/stock-reconciliation/SR-1", "/kiem-ke"),
 		("/app/batch", "/ton-kho"),
