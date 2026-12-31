@@ -308,6 +308,11 @@ def nguoi_trong_dia_chi(dia_chi, sdt_dat, ten_nhan, sdt_nhan):
 	return (m.group(1).strip() if m else ten_nhan), "0" + so9(ds[0].group())
 
 
+def sales_da_chon(p):
+	"""Sales đã tự bấm "Người nhận là người đặt" trên thẻ Tạo đơn (Codex #1347): số lạ trong ô địa chỉ không phải người nhận."""
+	return isinstance(p, dict) and bool(p.get("nguoi_nhan_la_nguoi_dat")) and "nguoi_nhan_la_nguoi_dat" in (p.get("sales_chon") or [])
+
+
 def khac_nguoi_nhan(vd):
 	"""Người nhận không chắc là người đặt (theo số điện thoại): dặn người đặt chuyển link."""
 	return len(_so9(vd, "sdt_nhan")) == 9 and _so9(vd, "sdt_dat") != _so9(vd, "sdt_nhan")
