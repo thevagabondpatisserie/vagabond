@@ -893,7 +893,7 @@
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
 
-## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1293)
+## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1296)
 - Anh Việt: "làm sao để máy có thể gợi ý được phần này nữa, gợi ý từ những mã tương tự, rồi để cho người ta hạn chế tối đa chuyện nhầm lẫn, không cho viết tự do, làm thành các field rõ ràng."
 - Một đề xuất nhiều size, mỗi size một giá và một mã. Size chỉ chọn trong khuôn `size_mon.py`; chữ gắn vào tên mã do máy viết ("size 12cm", web đọc được). Ô quy cách ghi gộp nhiều size thì không mở được mã ở mọi đường của `danh_muc.mo_ma`.
 - Nhóm, size, giá, thành phần gợi ý từ món đang bán. Size chưa món nào có thì nói chưa có gợi ý, không bịa số. Giá lệch nhiều chỉ nhắc, không chặn.

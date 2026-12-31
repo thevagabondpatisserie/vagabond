@@ -11,12 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1293
+## v1296
 - Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
 Mới: Một đề xuất ghi được nhiều size, mỗi size một giá, duyệt ra mỗi size một mã. Size chọn bằng nút, hệ thống gợi ý nhóm, size, giá và thành phần từ các món tương tự đang bán. | Đề xuất món mới và Kế toán tạo mã
 Việc Bếp / Kho: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
 Việc Marketing: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
-Việc Kế toán / Thu mua: Xem giá từng size cạnh giá gợi ý, bấm Duyệt và tạo mã một lần cho mọi size. Phiếu cũ ghi gộp nhiều size thì Trả lại. | Đề xuất món mới và Kế toán tạo mã
+Việc Kế toán / Thu mua: Xem giá từng size cạnh giá gợi ý, bấm Duyệt và tạo mã một lần cho mọi size. Phiếu cũ ghi gộp nhiều size thì Trả lại. | Kế toán duyệt đề xuất món mới
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
