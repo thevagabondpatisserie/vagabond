@@ -2727,6 +2727,10 @@ def luu_thanh_toan(si_name, pt=None, ma_tham_chieu=None, doi_pt=None):
 		frappe.db.set_value(
 			"Sales Invoice", si_name, {"vgb_pt_thanh_toan": pt, "vgb_ma_tham_chieu": ma, "vgb_pt_do_may": 0}
 		)
+		# set_value không chạy hook on_update: đơn Hàng tặng đổi sang cách trả khác thì đơn, link đổi theo ngay ở đây (Codex #1349).
+		from vagabond import hang_tang
+
+		hang_tang.khi_doi_cach_tra(frappe.get_doc("Sales Invoice", si_name))
 	frappe.db.commit()
 	return {"ok": 1, "pt": pt, "ma_tham_chieu": ma}
 

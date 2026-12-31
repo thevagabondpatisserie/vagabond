@@ -112,6 +112,41 @@ def _theo_hoa_don():
 		H.theo_hoa_don(o, dict(tang, vgb_tang_ly_do=G.soan_ly_do("V1", "Thử Duyên")[1]), False)], [None] * 7)
 
 
+@ca("v1297 mọi chỗ ghi cách trả của hoá đơn mà không lưu cả hoá đơn đều gọi phép đổi đơn theo; bấm Lưu ở Doanh số chạy tới phép đó")
+def _duong_ghi():
+	import ast
+	import types
+	import unittest.mock as um
+
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	so = 0
+	for thu_muc, _con, ds in os.walk(goc):
+		if any(x in thu_muc for x in ("khung", "patches", "public")):
+			continue
+		for tep in ds:
+			if tep.endswith(".py"):
+				with open(os.path.join(thu_muc, tep), encoding="utf-8") as f:
+					phan = f.read().split("set_value(")[1:]
+				so += sum('"vgb_pt_thanh_toan": ' in x[:x.find(")")] for x in phan)
+	la("chỉ một chỗ ghi thẳng", so, 1)
+	from vagabond import hang_tang, luat_thanh_toan
+
+	# ban_hang kéo requests ở đầu tệp (CI không có): lấy nguyên thân hàm ra chạy.
+	with open(os.path.join(goc, "ban_hang.py"), encoding="utf-8") as f:
+		nguon = f.read()
+	ham = next(x for x in ast.parse(nguon).body if isinstance(x, ast.FunctionDef) and x.name == "luu_thanh_toan")
+	ham.decorator_list = []
+	si, goi = {"name": "HD-1", "custom_nguon": "Zalo", "docstatus": 0, "vgb_pt_thanh_toan": "Hàng tặng", "vgb_ma_tham_chieu": ""}, []
+	doc = type("D", (dict,), {"__getattr__": dict.get})
+	db = types.SimpleNamespace(get_value=lambda *a, **k: doc(si), set_value=lambda dt, ten, v: si.update(v), commit=lambda: None)
+	moi = {"frappe": types.SimpleNamespace(db=db, get_doc=lambda *a: doc(si)), "cint": lambda x: int(x or 0), "luat_thanh_toan": luat_thanh_toan, "_kiem_quyen_doc_luu_don": lambda: None,
+		"_kiem_pt": lambda pt, n: pt, "_chuan_ma_tham_chieu": lambda *a, **k: "", "_la_so_du": lambda pt: False, "_co_dong_so_du": lambda x: False}
+	exec(compile(ast.Module([ham], []), "luu_thanh_toan", "exec"), moi)
+	with um.patch.object(hang_tang, "khi_doi_cach_tra", lambda d, m=None: goi.append(d["vgb_pt_thanh_toan"])):
+		moi["luu_thanh_toan"]("HD-1", pt="Tiền mặt", doi_pt=1)
+	la("đổi đơn theo cách trả mới", goi, ["Tiền mặt"])
+
+
 @ca("v1297 lời cho khách và Sales: chip Hàng tặng, không thu; trang của đơn không đòi tiền, không hiện giá; sửa đơn không mời gửi QR; đơn thường như cũ")
 def _loi():
 	la("chip tiền", [t.tt_tien("hang_tang", 0)[k] for k in ("ma",)], ["tang"])

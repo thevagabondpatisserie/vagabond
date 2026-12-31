@@ -415,14 +415,14 @@ def _hang_tang():
 
 		cach = lambda: json.loads(frappe.db.get_value(D.DT, {"don_pancake": d}, "du_lieu"))["thanh_toan"]  # noqa: E731
 		thu = lambda: (C.doc(d)["con_thu"], the_so_don.con_phai_tra(d), vd._thu_khi_giao(C.doc(d), frappe.get_doc("Sales Invoice", ds[0]), {}), cach())  # noqa: E731
-		giu = {k: si.get(k) for k in ("vgb_tang_loai", "vgb_tang_ma_ly_do", "vgb_tang_ly_do")}
+		khong_nem("bấm Lưu ở Doanh số với Tiền mặt", lambda: ban_hang.luu_thanh_toan(ds[0], pt="Tiền mặt", doi_pt=1))
+		la("link, Vận đơn, thẻ đơn cùng thu đủ", thu(), (216000, 216000, 216000, "tien_mat"))
+		khong_nem("bấm Lưu ở Doanh số với Hàng tặng", lambda: ban_hang.luu_thanh_toan(ds[0], pt="Hàng tặng", doi_pt=1))
+		la("cùng thôi thu", thu(), (0, 0, 0, "hang_tang"))
 		si = frappe.get_doc("Sales Invoice", ds[0])
 		si.vgb_pt_thanh_toan = "Tiền mặt"
-		khong_nem("đổi sang Tiền mặt", lambda: si.save(ignore_permissions=True))
-		la("link, Vận đơn, thẻ đơn cùng thu đủ", thu(), (216000, 216000, 216000, "tien_mat"))
-		si.update(dict(giu, vgb_pt_thanh_toan=hang_tang.PT_TANG))
-		khong_nem("đổi lại Hàng tặng", lambda: si.save(ignore_permissions=True))
-		la("cùng thôi thu", thu(), (0, 0, 0, "hang_tang"))
+		khong_nem("sửa thẳng trên hoá đơn", lambda: si.save(ignore_permissions=True))
+		la("cũng thu đủ", thu(), (216000, 216000, 216000, "tien_mat"))
 
 
 @ca("v1121 H10.5 cơ quan không có mã số thuế: thẻ Tạo đơn gõ 0 vẫn lên đơn; hoá đơn nháp mang đúng tên, địa chỉ, email, ô mã số thuế trống, tiền và thuế y như đơn không xin hoá đơn; không bút toán; khách được nhớ công ty")
