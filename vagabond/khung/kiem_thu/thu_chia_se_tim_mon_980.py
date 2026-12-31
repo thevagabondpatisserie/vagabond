@@ -52,6 +52,6 @@ def _may_chu():
 	la("thẻ", (s["title"], s["url"], s["khong_tim"]), ("Bánh có sẵn hôm nay · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/banh-co-san-hom-nay", 1))
 	la("trang chủ vẫn lên Google", (_seo("/", {})["url"], _seo("/", {})["khong_tim"]), ("https://thevagabondpatisserie.com/", 0))
 	la("tên mục", [_seo(d, {})["title"].split(" · ")[0] for d in ("/in-store", "/thiet-ke-rieng/x", "/ve-su-kien", "/tiec")],
-		["Giao bánh tại tiệm", "Thiết kế riêng", "Vé sự kiện", "Vé sự kiện"])
+		["Giao bánh tại The Vagabond", "Thiết kế riêng", "Vé sự kiện", "Vé sự kiện"])
 	dung("không nằm trong sơ đồ trang", "/banh-co-san-hom-nay" not in [d for d, _u in TRANG_CONG_KHAI])
 	dung("trang có thẻ noindex theo cờ", "{% if cong_khai and seo.khong_tim %}<meta name=\"robots\" content=\"noindex,follow\">" in (APP / "www/web_moi/banh.html").read_text(encoding="utf-8"))
