@@ -78,7 +78,7 @@ const STORE = {ngay: '2026-11-04', cap_nhat: '2026-11-04 10:00', quay: [
   {ma: 'NVHTN', ten: 'Nhà Văn Hóa Thanh Niên', ten_ngan: 'NVHTN', dia_chi: '21 Phạm Ngọc Thạch', mon: [], do_uong: []}]};
 
 function moiTruong({tim: timKiem = '?diem=TCV&ban=5&k=' + K, mo = {ok: 1, diem: 'TCV', ten: 'District 1', ban: 5, mo_cua: 1, gio: '7:00 - 22:00'},
-  goi = () => ({ok: 1, ma: 'TQ-261104-0001', token: 'a'.repeat(32)}), tt = () => ({ok: 1, trang_thai: 'Chờ nhận', mon: []})} = {}) {
+  them = {}, goi = () => ({ok: 1, ma: 'TQ-261104-0001', token: 'a'.repeat(32)}), tt = () => ({ok: 1, trang_thai: 'Chờ nhận', mon: []})} = {}) {
   const vet = [], hen = [];
   const mang = {
     'vagabond.kiem_kho.con_tren_quay_web': () => JSON.parse(JSON.stringify(STORE)),
@@ -93,7 +93,8 @@ function moiTruong({tim: timKiem = '?diem=TCV&ban=5&k=' + K, mo = {ok: 1, diem: 
     doc: async (p, th) => { vet.push(['GET', p, th]); return mang[p] ? mang[p](th) : {}; },
     ghi: async (p, th) => { vet.push(['POST', p, th]); return mang[p] ? mang[p](th) : {ok: true}; },
     luuTru: null, suKien: () => {}, nd: {nhan: {}}, timKiem: () => timKiem,
-    ngauNhien: n => Array.from({length: n}, () => Math.floor(Math.random() * 256))
+    ngauNhien: n => Array.from({length: n}, () => Math.floor(Math.random() * 256)),
+    ...them
   };
   const chayHen = async () => { await nextTick(); const ds = hen.splice(0); for (const x of ds) await x.f(); await cho(); };
   return {mt, vet, chayHen, mang};
@@ -1265,6 +1266,43 @@ await ca('v678 chuyển khoản ngay tại bàn (anh Việt 20/11/2026): chọn 
   dung('hỏi lại trạng thái đơn để bỏ lượt đã trả', vet.filter(x => x[1] === 'vagabond.goi_mon_ban.trang_thai').length > truoc);
   kho.goiBan.dongTra();
   dung('đóng bảng: thôi hẹn hỏi', !G.tra.mo);
+});
+
+await ca('v1320 wifi trên trang quét QR: một lần bấm là chép mật khẩu, Android mở thẳng trang Wifi, iPhone và trình duyệt trong Zalo chỉ chỉ cách; chép hỏng thì nói thật; điểm chưa nhập, link sai thì không có dòng wifi', async () => {
+  const UA = {
+    ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+    android: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+    zalo: 'Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 Zalo android/12345'};
+  const mo = wifi => ({ok: 1, diem: 'TCV', ten: 'District 1', ban: 5, mo_cua: 1, gio: '7:00 - 22:00', wifi});
+  const trang = async (ua, wifi, chepHong) => {
+    const chep = [], di = [];
+    const goc = await moTrang({mo: mo(wifi), them: {ua: () => ua, diToi: u => di.push(u), chep: s => { if (chepHong) return Promise.reject(new Error('chặn')); chep.push(s); return Promise.resolve(); }}});
+    return {...goc, chep, di};
+  };
+  const W = {ten: 'Wifi Mẫu', mk: 'matkhaumau'};
+  let p = await trang(UA.ios, W);
+  dung('chưa bấm: có tên wifi, chưa mở phần chỉ', chu(theoId(p.goc, 'gbWifiNut')).includes('Wifi Mẫu') && !theoId(p.goc, 'gbWifiChi'));
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('iPhone: chép, không chuyển trang', [p.chep, p.di], [['matkhaumau'], []]);
+  dung('iPhone: thấy mật khẩu, lời chỉ có tên wifi, không nút mở cài đặt', chu(theoId(p.goc, 'gbWifiMk')) === 'matkhaumau'
+    && /^Đã chép mật khẩu.*Wifi Mẫu.*Dán/.test(chu(theoId(p.goc, 'gbWifiBao'))) && !theoId(p.goc, 'gbWifiCaiDat'));
+  p = await trang(UA.android, W);
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('Android: chép rồi mở trang Wifi của máy', [p.chep, p.di], [['matkhaumau'], ['intent:#Intent;action=android.settings.WIFI_SETTINGS;end']]);
+  dung('Android: có nút mở lại', !!theoId(p.goc, 'gbWifiCaiDat'));
+  p = await trang(UA.zalo, W);
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('trong Zalo: chỉ chép, không mở link lạ', [p.chep, p.di, !!theoId(p.goc, 'gbWifiCaiDat')], [['matkhaumau'], [], false]);
+  p = await trang(UA.android, W, true);
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('chép hỏng: không báo đã chép, không rời trang khi khách chưa có mật khẩu', [chu(theoId(p.goc, 'gbWifiBao')).startsWith('Máy chưa chép được'), p.di], [true, []]);
+  p = await trang(UA.ios, {ten: 'Wifi Mẫu', mk: ''});
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('wifi không mật khẩu', [p.chep, !!theoId(p.goc, 'gbWifiMk'), chu(theoId(p.goc, 'gbWifiBao'))], [[], false, 'Vào Cài đặt, Wifi, chọn Wifi Mẫu.']);
+  p = await trang(UA.ios, null);
+  dung('điểm chưa nhập wifi: không có dòng wifi', !theoId(p.goc, 'gbWifi'));
+  const {goc} = await moTrang({mo: {ok: 0}});
+  dung('link sai: không có dòng wifi', !theoId(goc, 'gbWifi'));
 });
 
 console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

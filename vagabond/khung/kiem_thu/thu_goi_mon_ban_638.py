@@ -1373,3 +1373,31 @@ def _bill_ban_642():
 	la("thuần: tổng làm tròn đồng", g.the_bill("X", "140000.4"), {"khoa": g.the_bill("X", 0)["khoa"], "tong": 140000})
 	la("thuần: tổng 0 đ vẫn là số, không rỗng", g.the_bill("X", 0)["tong"], 0)
 	la("thuần: tổng lạ là rỗng", [g.the_bill("X", None)["tong"], g.the_bill("X", "abc")["tong"]], [None, None])
+
+
+@ca("v1320 wifi trên trang quét QR: chỉ trả khi link đúng và quầy đang mở, đúng điểm của bàn; chưa nhập thì None; đọc hỏng thì trang vẫn mở")
+def _wifi_1320():
+	import types
+	import vagabond
+	hoi = []
+
+	def mo(tra, k=None, dang_mo=True):
+		def wifi(diem):
+			hoi.append(diem)
+			if isinstance(tra, Exception):
+				raise tra
+			return tra
+		gia = types.SimpleNamespace(wifi=wifi)
+		with _he(Kho(), mo=dang_mo), patch.object(vagabond, "mau_in_quay", gia, create=True), \
+				patch.dict("sys.modules", {"vagabond.mau_in_quay": gia}), patch.object(_fr, "log_error") as nk:
+			return g.mo_ban("TCV", "5", _k() if k is None else k), nk.call_count
+
+	du = {"ten": "Wifi Mẫu", "mk": "matkhaumau"}
+	la("link đúng, đang mở", (mo(du)[0]["wifi"], hoi), (du, ["TCV"]))
+	la("wifi mở", mo({"ten": "Wifi Mẫu", "mk": None})[0]["wifi"], {"ten": "Wifi Mẫu", "mk": ""})
+	la("điểm chưa nhập", (mo(None)[0]["wifi"], mo({"ten": "", "mk": "x"})[0]["wifi"]), (None, None))
+	r, nk = mo(RuntimeError("hỏng"))
+	la("đọc hỏng: trang vẫn mở, có ghi lỗi", (r["ok"], r["mo_cua"], r["wifi"], nk), (1, 1, None, 1))
+	hoi.clear()
+	la("sai khoá: không lộ, không đọc", (mo(du, k="0" * 16)[0], hoi), ({"ok": 0}, []))
+	la("ngoài giờ: không trả, không đọc", (mo(du, dang_mo=False)[0]["wifi"], hoi), (None, []))
