@@ -36,3 +36,10 @@ Ngày 31/12/2026 anh Việt muốn làm lại toàn bộ giấy tờ của The V
 - Giấy đề nghị tách Tổng hồ sơ, Trừ đã tạm ứng, Đề nghị chuyển; thêm tên chủ tài khoản, mã số thuế nhà cung cấp, ký hiệu hoá đơn.
 - Đơn đặt hàng thêm hạn thanh toán và ghi rõ đơn giá chưa gồm thuế.
 - Bố cục chỉ dùng bảng và khối thường. Chưa chạy thử trên wkhtmltopdf; ngắt trang trong ảnh đặt tay theo số dòng. Hai việc này làm khi áp mẫu được chọn.
+
+## Phải giữ khi áp mẫu được chọn vào app
+- Thuế theo ngày cần hàng: từ 01/01/2027 máy tính 10%. Số 8% trong ảnh chỉ là số liệu giả.
+- Giấy đề nghị hoàn ứng: đổi tên giấy, in người được hoàn ứng, số nhà cung cấp, tên bên bán ở từng dòng.
+- Tên người lập và người duyệt đã lưu nằm dưới ô ký.
+- Ghi chú riêng của từng khoản nằm trong ô nội dung, có nhãn.
+- Chạy thật trên wkhtmltopdf với đơn 25 dòng, tên dài, tổng hàng tỷ.

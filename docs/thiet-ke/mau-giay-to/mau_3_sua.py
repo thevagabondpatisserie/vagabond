@@ -20,7 +20,7 @@ i{font-size:.88em;font-weight:400;color:#55504a}table{width:100%;border-collapse
 def css(vc,vd,vt,vs): return CSS.replace('@C@',str(vc)).replace('@D@',str(vd)).replace('@T@',str(vt)).replace('@S@',str(vs))
 def tin(x): return '<table class="tin"><tr>'+''.join(f'<td>'+''.join(f'<span>{a}: <i>{b}</i></span>{v}' for a,b,v in [o])+'</td>' for o in x)+'</tr></table>'
 def ky(x):
-    n=len(x);return '<table class="ky"><tr>'+'<td class="h" style="width:5mm"></td>'.join(f'<td><b>{a}</b><i>{b}</i><u>Ký, ghi rõ họ tên</u></td>' for a,b in x)+'</tr></table>'
+    return '<table class="ky"><tr>'+'<td class="h" style="width:5mm"></td>'.join(f'<td><b>{a}</b><i>{b}</i><u>Ký, ghi rõ họ tên</u></td>' for a,b in x)+'</tr></table>'
 def chan(so,t): return f'<table class="chan"><tr><td style="width:75%"><b>{CT["ten"]}</b>, MST {CT["mst"]}<br>{CT["dc"]}, {CT["web"]}</td><td>{so}<br>Trang {t}</td></tr></table>'
 def cong(x): return '<table class="cg">'+''.join(f'<tr><td>{a} <i>{b}</i></td><td>{c}</td></tr>' for a,b,c in x)+'</table>'
 def to(a,b,n): return f'<table class="to"><tr><td style="width:44mm"><b class="l">{a}</b><i>{b}</i></td><td class="so">{m(n)} đ</td></tr></table>'
