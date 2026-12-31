@@ -451,6 +451,30 @@ Từ khoá: in bill, in hoá đơn, in lại, tạm tính, in tạm, phiếu là
 - Phiếu tạm tính in kèm mã QR chuyển khoản đủ ba góc vuông (v655 sửa lỗi mã chỉ còn một góc); khách quét, SePay tự khớp theo mã bill.
 - Tạm tính còn treo hiện trong bảng chốt ca; cuối ca phải chốt hoặc huỷ.
 
+## Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Từ khoá: mẫu bill mới, mẫu hoá đơn, logo ký tự, chữ Vagabond, bill in ra khác, phông chữ, số bàn to, in thử, lề, tốn giấy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quầy; quản lý cửa hàng | Bán tại quầy; Cài đặt, Mẫu in ấn | [[In]], [[Tạm tính]], [[In phiếu làm món]]; In thử hoá đơn cho khách |
+
+Từ v1319 (giám đốc chốt 31/12/2026).
+
+**Từ nay:**
+- Đầu hoá đơn và phiếu tạm tính là tên Vagabond xếp bằng ký tự, thay logo hình.
+- Số bàn in to. Bill mang đi không có bàn thì mã bill in to để gọi khách.
+- Món số lượng 1 chỉ in thành tiền; số lượng khác 1 in thêm dòng đơn giá.
+- Mã QR nằm cạnh lời hướng dẫn, không nằm riêng một khối, nên tờ giấy không dài hơn mẫu cũ.
+- Phiếu làm món: số bàn, số ly in to; mỗi yêu cầu đá, đường một dòng riêng.
+
+**Bạn cần làm**
+1. Quầy: tải lại app một lần. Cách bấm in giữ nguyên.
+2. Quản lý cửa hàng: vào Cài đặt, Mẫu in ấn, chọn đúng điểm bán, bấm In thử hoá đơn cho khách và In thử phiếu làm món. Lệch lề thì sửa ô Lề trái (mm), Lề phải (mm) rồi bấm Lưu mẫu in.
+
+**Lưu ý**
+- Không thích tên xếp ký tự ở một điểm bán: tắt ô In logo đầu hoá đơn, tờ in ghi THE VAGABOND bằng chữ thường.
+- Tờ in ra chữ trơn, không có tên xếp ký tự: máy chưa tải được phông. Bill vẫn dùng được; tải lại app rồi in lại.
+
 ## Phiếu làm món chỉ ra món mới
 Từ khoá: phiếu làm món, phiếu pha chế, in lại phiếu, in trùng, gọi thêm, kẹt giấy, mất phiếu, GỌI THÊM, IN LẠI, quầy bar
 

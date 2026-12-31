@@ -78,8 +78,8 @@ VAI_TRO = [
 O = {
 	"hoa_don": [
 		{"k": "logo", "loai": "bat", "ten": "In logo đầu hoá đơn",
-		 "mo": "Tắt thì in tên tiệm bằng chữ, tốn ít giấy hơn."},
-		{"k": "dia_chi", "loai": "bat", "ten": "In tên quầy và địa chỉ"},
+		 "mo": "Tên Vagabond xếp bằng ký tự. Tắt thì in tên bằng chữ thường, tốn ít giấy hơn."},
+		{"k": "dia_chi", "loai": "bat", "ten": "In địa chỉ điểm bán"},
 		{"k": "co_chu", "loai": "so", "ten": "Cỡ chữ", "min": 9, "max": 16, "buoc": 0.5,
 		 "mo": "Chữ to thì dễ đọc nhưng tờ giấy dài ra."},
 		{"k": "le_trai", "loai": "so", "ten": "Lề trái (mm)", "min": 0, "max": 8, "buoc": 0.5,
@@ -87,7 +87,7 @@ O = {
 		{"k": "le_phai", "loai": "so", "ten": "Lề phải (mm)", "min": 0, "max": 8, "buoc": 0.5,
 		 "mo": "Chữ in sát mép phải thì tăng số này."},
 		{"k": "co_qr", "loai": "so", "ten": "Cỡ mã QR (mm)", "min": 20, "max": 34, "buoc": 1,
-		 "mo": "Mã nhỏ thì tờ giấy ngắn hơn. Từ 24mm trở lên điện thoại vẫn quét dễ."},
+		 "mo": "Mã nhỏ thì tờ giấy ngắn hơn. Từ 24mm trở lên điện thoại vẫn quét dễ. Mã chuyển khoản trên phiếu tạm tính in to hơn 4mm."},
 		{"k": "gop_mon", "loai": "bat", "ten": "Gộp các dòng cùng một món",
 		 "mo": "Bấm ba lần một món thì in một dòng số lượng 3, thay vì ba dòng."},
 		{"k": "an_mon_0d", "loai": "bat", "ten": "Ẩn món giá 0 đồng",
@@ -121,6 +121,10 @@ O = {
 	],
 }
 
+# Câu cảm ơn mặc định trước v1319. Bấm Lưu mẫu in là câu này nằm trong bản đã lưu của điểm bán dù
+# không ai gõ, nên đọc bản cũ thì đổi sang câu mới, không bắt từng quầy vào sửa tay.
+CHAN_TRANG_CU = "Cảm ơn quý khách!"
+
 # Chep tu chinh ma nguon ban in dang chay, xem ghi chu o dau tep.
 MAC_DINH = {
 	"hoa_don": {
@@ -139,7 +143,7 @@ MAC_DINH = {
 		"hien_tuy_chon": 1,
 		"qr_xhd": 1,
 		"khoi_diem": 1,
-		"chan_trang": "Cảm ơn quý khách!",
+		"chan_trang": "Trân trọng cảm ơn Quý khách",
 		"web": "thevagabondpatisserie.com",
 	},
 	"phieu_mon": {
@@ -193,7 +197,10 @@ def chuan_mot(vai, tho):
 			ra[k] = x
 		else:
 			x = md[k] if v is None else str(v)
-			ra[k] = x.strip()[: int(o.get("dai") or 80)]
+			x = x.strip()
+			if k == "chan_trang" and x == CHAN_TRANG_CU:
+				x = md[k]
+			ra[k] = x[: int(o.get("dai") or 80)]
 	return ra
 
 

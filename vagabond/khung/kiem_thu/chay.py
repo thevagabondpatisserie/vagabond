@@ -597,6 +597,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dia_nia_678,
 	# v680 mẫu in hoá đơn: bỏ (tiệm chịu ...), in mã GD-, lề ngang, QR nhỏ.
 	thu_in_hoa_don_680,
+	# v1319 mẫu bill in nhiệt mới: tên xếp ký tự, phông nhúng, các ca huỷ, tạm tính, làm món.
+	thu_bill_nhiet_1319,
 	# v680 mã chứng từ chung MÃ-yymmdd-nnnnnn từ 01/12/2026.
 	thu_ma_chung_tu_680,
 	# v681 lời chúc, cờ, thiệp theo từng chiếc bánh và ghi chú chọn nhanh của đơn web.
