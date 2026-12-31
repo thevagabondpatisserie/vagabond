@@ -486,6 +486,15 @@ def xem(name):
 	return _doc_xem(name=name, cong_ty=ct, chi_doc=ct is not None)
 
 
+def _viec_in(name):
+	"""Hoá đơn của đơn đặt in thì cho Kế toán thấy in để làm gì. Nối qua đơn mua ghi trên hoá đơn hoặc trên phiếu nhập của nó."""
+	from vagabond import dat_in
+
+	return dat_in.cua_don([r[0] for r in frappe.db.sql("""select distinct coalesce(nullif(i.purchase_order, ''), p.purchase_order)
+		from `tabPurchase Invoice Item` i left join `tabPurchase Receipt Item` p on p.name = i.pr_detail
+		where i.parent = %s""", name)])
+
+
 def _doc_xem(name, cong_ty=None, chi_doc=False):
 	"""Mot hoa don: dong hang, phieu nhap goi y, va chenh lech tung mon."""
 	if chi_doc:
@@ -587,6 +596,7 @@ def _doc_xem(name, cong_ty=None, chi_doc=False):
 			if nhan_du.co_o("Purchase Invoice", "vgb_may_noi") else 0,
 		"nhom": nhom,
 		"noi_cu": noi_cu,
+		"viec_in": _viec_in(name),
 		"ho_so_chi": ho_so_chi,
 		"lam_duoc": 1 if _lam_duoc() else 0,
 		# Man hinh phai biet de an nut "Khop va ghi so" di, khong thi Uyen
@@ -2502,7 +2512,10 @@ def gan_ma_hang(name, dong, item_code, nho=1, doi=0, he_so=None, he_so_cho=None,
 	# GHI NHO cho lan sau. Day moi la phan chua goc.
 	da_nho = 0
 	mst = _mst_cua_to(doc)
-	if cint(nho) and mst and ten_ncc:
+	from vagabond import in_tang
+
+	# Mã chung của hàng in để tặng không phải một mặt hàng: nhớ lại thì lần sau tem, nhãn cùng tên cũng bị ghi thẳng chi phí.
+	if cint(nho) and mst and ten_ncc and item_code != in_tang.MA:
 		cu = frappe.db.get_value(
 			"MInvoice NCC Map", {"supplier_mst": mst, "ten_ncc": ten_ncc[:140]}, "name"
 		)

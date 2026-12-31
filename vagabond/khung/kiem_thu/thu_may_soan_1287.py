@@ -101,6 +101,32 @@ def _cho_tem():
 	la("trạng thái", [tt(), tt(ngung=1), tt(hong_luc="2026-12-30 09:00"), tt(cho_tem=False)], [bt.TT_CHO_TEM, bt.TT_NGUNG, bt.TT_HONG, bt.TT_QUA_HAN])
 
 
+@ca("v1304 báo giá nhà in: giữ gợi ý mã đồ in, không soạn mã; báo giá thường vẫn soạn; mã In ấn để tặng không lọt vào gợi ý")
+def _nha_in():
+	from unittest.mock import patch
+
+	from vagabond import in_tang
+
+	b = {"ncc": "", "mst": "", "dong": [_d("Thiệp A5", loai="thiet_bi")], "so": "", "ngay": "", "ngay_giao": "", "tong": 0, "khac": [], "qua_nhieu": 0}
+	goi = []
+
+	def gan(mon, dong):
+		goi.append(len(dong))
+		return mon
+	with patch.object(bg.frappe, "get_all", lambda *a, **k: []), patch.object(bg, "_khop_cac_mon", lambda d, n, i=0: [{"ma": "", "chon": [{"ma": "DO-IN"}]}]), \
+			patch.object(bg, "goi_y_thue", lambda *a: {"dong": [""], "chon": "", "ly_do": "", "chac": 1, "gom": 0}), patch.object(sm, "gan", gan):
+		la("nhà in", (bg.soan(b, 1)["mon"][0]["chon"], goi), ([{"ma": "DO-IN"}], []))
+		bg.soan(b)
+		la("báo giá thường", goi, [1])
+	thay = []
+	hang = [{"ma": "DB-GIA", "ten": "Tủ đông", "nhom": "Công cụ Dụng cụ"}, {"ma": in_tang.MA, "ten": "Cân đếm 30 kg", "nhom": "Công cụ Dụng cụ"}]
+	with patch.object(sm.frappe, "get_all", lambda *a, **k: ["Cái"]), patch.object(sm.frappe.db, "sql", lambda *a, **k: hang, create=True), \
+			patch.object(qt, "ds_hang", lambda: HANG), patch.object(sm, "la_thiet_bi", lambda m: {}), \
+			patch.object(sm.ma_trung, "xet", lambda ten, ds, *a: thay.extend(x["ma"] for x in ds) or {"trung": [], "gan": []}):
+		sm.gan([{"ma": "", "chon": []}], [_d("Cân đếm 30kg", loai="thiet_bi")])
+	la("không gợi ý mã in để tặng", thay, ["DB-GIA"])
+
+
 @ca("v1294 màn: bản nháp mã, lý do, tạo mã, Chờ chụp tem, Mua lại, nối mã máy cũ")
 def _man():
 	js = os.path.join(os.path.dirname(__file__), "hanh_vi", "may_soan_1287.js")
