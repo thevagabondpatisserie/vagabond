@@ -12,7 +12,7 @@ from frappe.utils import flt
 from vagabond import ban_hang, diem_ban
 from vagabond import goi_mon_ban as g
 from vagabond import phieu_mon as p
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
+from vagabond.khung.kiem_that.nen import _DA_TAO, _boc_rieng, ca, dung, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
 from vagabond.khung.kiem_that.thu_goi_mon_ban_638 import _nhom_tra
 
@@ -27,6 +27,7 @@ def _tra(ten, gia):
 
 
 @ca("v1272 hai lượt QR vào một bill: lần in hoá đơn không ra lại món nào; thêm món chỉ ra món thêm một lần; giấy không ra thì in bù; bớt rồi gọi lại vẫn ra phiếu")
+@lambda ham: _boc_rieng(ham, ("Accounts Settings",))  # _nen() đổi hai ô thuế: chạy trên Cài đặt riêng của ca
 def _():
 	cty, _tk, _mau = _nen()
 	quay = next((d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon(g.NGUON_TAO)), None)
