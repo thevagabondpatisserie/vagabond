@@ -12265,7 +12265,7 @@ function payKhongCo(e) {
 
 /* v1026: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
 function pvTheLo(lo, chiDoc) {
-  /* v1298: phiếu hoàn tiền mở cho cả Sales, người không vào được Lô chi: chỉ báo, không mời bấm. */
+  /* v1299: phiếu hoàn tiền mở cho cả Sales, người không vào được Lô chi: chỉ báo, không mời bấm. */
   if (lo && chiDoc) return '<div class="card" data-pvlodoc style="padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ.</div>';
   return lo ? '<button type="button" class="card" data-pvlo="' + h(lo) + '" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5;min-height:44px;cursor:pointer"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ. Bấm mở lô.</button>' : '';
 }
@@ -33967,7 +33967,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1298';
+var APPVER = '1299';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -53538,7 +53538,7 @@ function lcVeTao(rows) {
     { k: 'lo_tt', nhan: 'Trả trước', loc: function (r) { return r.nhom === 'tt'; } },
     { k: 'lo_tkct', nhan: 'TK công ty', loc: function (r) { return r.nhom === 'tkct'; } },
     { k: 'lo_hu', nhan: 'Hoàn ứng', loc: function (r) { return r.nhom === 'hu'; } },
-    /* v1298: phiếu hoàn tiền khách (anh Việt 31/12/2026: "Lô cũng được"). */
+    /* v1299: phiếu hoàn tiền khách (anh Việt 31/12/2026: "Lô cũng được"). */
     { k: 'lo_ht', nhan: 'Hoàn tiền', loc: function (r) { return r.nhom === 'ht'; } }];
   var loc = rows.filter(locTim(TT, LC.uvTt).loc).filter(locTim(LOAI, LC.uvLoai).loc).filter(function (r) {
     return vgbKhop([r.ten_ncc, r.ho_so], LC.uvTim || '');
@@ -81802,7 +81802,7 @@ function dbThe(r, i) {
     dbKhoiGhi(ghi, i) + '</div>';
 }
 
-/* Codex #498 (4371298490), AGENTS 2b.17: khối chỉ để đọc
+/* Codex #498 (4371299490), AGENTS 2b.17: khối chỉ để đọc
    không lấn chỗ khối để bấm. Ghi chú nằm DƯỚI hàng nút; tối đa hai dòng ngắn
    thì hiện thẳng, dài hơn (khách được gõ tới 1.000 ký tự) thì thu về một dòng
    đếm số, bấm mới mở. */

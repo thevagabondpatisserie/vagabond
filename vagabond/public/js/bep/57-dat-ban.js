@@ -162,7 +162,7 @@ function dbThe(r, i) {
     dbKhoiGhi(ghi, i) + '</div>';
 }
 
-/* Codex #498 (4371298490), AGENTS 2b.17: khối chỉ để đọc
+/* Codex #498 (4371299490), AGENTS 2b.17: khối chỉ để đọc
    không lấn chỗ khối để bấm. Ghi chú nằm DƯỚI hàng nút; tối đa hai dòng ngắn
    thì hiện thẳng, dài hơn (khách được gõ tới 1.000 ký tự) thì thu về một dòng
    đếm số, bấm mới mở. */

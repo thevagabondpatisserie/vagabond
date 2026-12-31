@@ -257,7 +257,7 @@ def _loi_thieu_ton(loi_goc, doc, diem, phieu, kho_xuat, kho_nhan):
 	Sauce Cherry nên ERPNext ném câu dịch máy "Tỷ giá định giá cho Mặt hàng
 	... là bắt buộc".
 
-	Codex #498 (4371298484), tái hiện trên bench CI a4dda06: kho có 30, nhận
+	Codex #498 (4371299484), tái hiện trên bench CI a4dda06: kho có 30, nhận
 	50, câu báo ra "kho đang có 0". Bin đọc NGAY sau lỗi là Bin của giao dịch
 	dở (ERPNext đã trừ tồn trước khi ném lỗi). Phải lùi về điểm lưu TRƯỚC rồi
 	mới đọc tồn. Giữ đúng lớp lỗi gốc (NegativeStockError...) để màn Nhận

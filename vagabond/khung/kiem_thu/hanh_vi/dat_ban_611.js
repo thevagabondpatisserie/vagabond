@@ -291,7 +291,7 @@ async function mo(vai, loi, dat) {
     bang('không tải lại danh sách', goiTen(m, 'ds_dat_ban').length, 1);
   });
 
-  /* Codex #498 (4371298490), AGENTS 2b.17: khách gõ ghi chú tới 1.000 ký tự.
+  /* Codex #498 (4371299490), AGENTS 2b.17: khách gõ ghi chú tới 1.000 ký tự.
      Ghi chú phải nằm DƯỚI hàng nút, thu về một dòng đếm số, bấm mới mở. */
   await ca('ghi chú dài: nằm dưới hàng nút, thu về một dòng, bấm Xem mới mở, bấm lại thì đóng', async function () {
     GHI_DAI = 'Em muốn đặt góc gần cửa sổ, ' + new Array(40).join('tiệm chuẩn bị giúp em nến và thiệp, ') + 'cảm ơn tiệm.';

@@ -463,7 +463,7 @@ if (require.main === module) (async function () {
   evm.sheet = []; await evm.bam(evm.nut('E2')); var lechHong = [evm.g.api.n, evm.sheet.length];
   hongLap = 0; evm.ds[1].vd_lech = 0; evm.ghi(); evm.sheet = []; await evm.bam(evm.nut('E2'));
   la('v1254 vận đơn chưa đổi theo đơn: đồng bộ lại rồi mới phân công, còn hỏng thì dừng', [lechHong, evm.ghi().slice(0, 1).map(function (x) { return x[0]; }), evm.sheet.length], [[1, 0], ['event_van_don.lap'], 1]);
-  /* Chọn tất cả cũng phải bỏ vận đơn lệch (góp ý Codex, PR 1298); lệch sau lúc chọn thì nút cuối vẫn chặn. */
+  /* Chọn tất cả cũng phải bỏ vận đơn lệch (góp ý Codex, PR 1299); lệch sau lúc chọn thì nút cuối vẫn chặn. */
   evm.ds[1].vdo = { name: 'VD-E2', trang_thai: 'Chờ giao' }; evm.ds[1].vd_lech = 1; await evm.mo();
   var inEv = [], inCu = evm.g.vdInPhieu, gopCu = evm.g.vdGopChuyen, chonHet = function (de) { evm.g.sdd.chon = { de: de, ngay: '', ds: {} }; evm.g.sddBamTatCa(evm.g.sdd.kq.rows, true); return Object.keys(evm.g.sdd.chon.ds).sort(); };
   evm.g.vdInPhieu = evm.g.vdGopChuyen = function (t) { inEv.push(t); return Promise.resolve(); };
