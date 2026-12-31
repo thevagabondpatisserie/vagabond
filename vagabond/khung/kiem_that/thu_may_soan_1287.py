@@ -188,6 +188,8 @@ def _tao_ma():
 	chu = chu_thu()
 	_tk_242()
 	_nhom("Công cụ Dụng cụ")
+	if not frappe.db.exists("UOM", "Cái"):
+		_luu(frappe.get_doc({"doctype": "UOM", "uom_name": "Cái", "enabled": 1}))
 	dong = [{"viet": "Cân đếm %s Hãng Giả GG-30X" % chu, "goi": "Cân đếm " + chu, "hang": "Hãng Giả", "model": "GG-30X", "quy_cach": "", "loai": "thiet_bi", "dvt_viet": "", "gia": GIA, "bh": 12}]
 	dem = frappe.db.count("Item")
 	m = sm.gan([{"ma": "", "chon": []}], dong)[0]
