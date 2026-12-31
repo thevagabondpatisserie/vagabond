@@ -278,10 +278,15 @@ def _ghi_cuoc(c, trang, tok, h, ten):
 	dau = T.dau(cuoi["ma"])
 	if cu and cu.tin_cuoi == dau:
 		return True
+	# Ranh giới đọc chốt NGAY khi nhận tin, giờ nào cũng vậy: chat chưa chọn, hay tin gửi trước lúc chọn chat, thì chỉ của giám đốc.
+	chon = nhan_vien(c).get(ten)
+	duoc = chon is not None and cuoi["ms"] >= cint(chon.get("tu"))
+	if duoc:
+		tin = [x for x in tin if x["ms"] >= cint(chon.get("tu"))]
 	nay, gio = now_datetime(), time.time()
 	# Đổi giây của tin sang giờ hệ thống bằng khoảng cách tới bây giờ, khỏi phụ thuộc múi giờ máy chủ.
 	luc = lambda ms: add_to_date(nay, seconds=-max(0, int(gio - ms / 1000)))  # noqa: E731
-	cap = {"trang_thai": T.CHO_SOAN, "muc": "", "la_nhom": nhom, "da_bao": 0, "lan_loi": 0, "gui_luc": None, "tin_cuoi": dau,
+	cap = {"trang_thai": T.CHO_SOAN if duoc else T.CHO_DUYET, "muc": "" if duoc else T.QUYET, "la_nhom": nhom, "da_bao": 0, "lan_loi": 0, "gui_luc": None, "tin_cuoi": dau,
 		"luc": luc(cuoi["ms"]), "cho_tu": luc(T.cho_tu_ms(tin)),
 		"kin": _dong({"ma": h["id"], "ten": P.ten_khach(h, trang) or ("Nhóm chat" if nhom else "Người nhắn"), "tin": tin}, c.chu)}
 	if cu:
@@ -316,9 +321,14 @@ def _soan(c):
 	v1306 (anh Việt 31/12/2026, hỏi tốn token): chỉ chạy trong giờ, và chỉ Chat nhân viên đã chọn mới gửi cho AI."""
 	from vagabond import mo_hinh_ai
 
+	n, han, nv = 0, time.monotonic() + TRAN_GIAY, nhan_vien(c)
+	# Tin nhận từ bản cũ, hay chat vừa bỏ chọn: chốt là của giám đốc trước khi xét giờ, để chọn lại về sau không mở tin cũ.
+	for x in frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_SOAN, "khong_doc": 0}, fields=["name"], limit_page_length=0):
+		if x.name not in nv:
+			de_chu(c, x.name)
+	frappe.db.commit()
 	if not T.trong_gio(now_datetime()):
 		return 0
-	n, han, nv = 0, time.monotonic() + TRAN_GIAY, nhan_vien(c)
 	for x in frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_SOAN, "khong_doc": 0},
 			fields=["name", "tin_cuoi", "luc", "cho_tu", "lan_loi", "la_nhom", "kin"], order_by="lan_loi asc, cho_tu asc", limit_page_length=0):
 		if n >= SOAN_MOI_LUOT or time.monotonic() > han:
@@ -326,7 +336,6 @@ def _soan(c):
 		if not T.toi_luot(x.luc, x.cho_tu, now_datetime()):
 			continue
 		if x.name not in nv:
-			_de_chu(c, x)
 			continue
 		n += 1
 		d = _mo(x.kin, c.chu)
@@ -351,12 +360,11 @@ def _soan(c):
 	return n
 
 
-def _de_chu(c, x):
-	"""Chat ngoài danh sách: không đưa AI đọc. Ghi mức cần quyết để chọn chat này về sau thì tài khoản soạn cũng không đọc được tin cũ."""
-	nay = _khoa_dong(x.name, c.chu)
-	if nay and nay.trang_thai == T.CHO_SOAN and nay.tin_cuoi == x.tin_cuoi:
-		_luu(x.name, {"trang_thai": T.CHO_DUYET, "muc": T.QUYET})
-	frappe.db.commit()
+def de_chu(c, ten):
+	"""Chốt cuộc này chỉ của giám đốc: AI không đọc, chọn chat này về sau thì tài khoản soạn cũng không đọc được tin cũ. Người gọi tự commit."""
+	nay = _khoa_dong(ten, c.chu)
+	if nay and nay.trang_thai in (T.CHO_SOAN, T.CHO_DUYET):
+		_luu(ten, {"trang_thai": T.CHO_DUYET, "muc": T.QUYET})
 
 
 def _soan_cho_chu(nd, vai, tin):

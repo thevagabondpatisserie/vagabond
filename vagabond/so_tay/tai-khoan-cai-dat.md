@@ -1571,7 +1571,7 @@ Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã 
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), dòng Zalo của giám đốc ở cuối màn | [[Cài đặt]], [[Chọn chat nhân viên]] |
 
-Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc. Tin báo sau khi app có bản mới, tin bàn tính năng mới cũng tự gửi. Không phải mở máy tính.
+Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc. Tin báo app có bản mới, bàn tính năng mới cũng tự gửi.
 
 **Bật, làm một lần**
 1. Ở dòng Zalo của giám đốc cuối màn, bấm [[Cài đặt]], rồi [[Chọn chat nhân viên]].
@@ -1586,10 +1586,10 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 | Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, giám đốc trả lời trên Zalo |
 | Tin do bot gửi trong nhóm | Bỏ qua |
 | Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ người soạn tin |
-| Chat không nằm trong danh sách đã chọn | Không gửi, giám đốc trả lời trên Zalo |
+| Chat chưa chọn, tin gửi trước lúc chọn chat | Máy không đọc, giám đốc trả lời trên Zalo |
 
 **Lưu ý**
-- Máy chỉ tự gửi từ 7 giờ tới 19 giờ (v1306), tin sau 19 giờ trả lời lúc 7 giờ sáng. Mỗi chat tối đa 10 câu tự trả lời một ngày.
+- Máy chỉ tự gửi từ 7 giờ tới 19 giờ (v1306), tin sau 19 giờ chờ 7 giờ sáng. Mỗi chat tối đa 10 câu một ngày.
 - Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
 - Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
 - Xem lại tin máy đã gửi ngay trong khung chat Zalo.

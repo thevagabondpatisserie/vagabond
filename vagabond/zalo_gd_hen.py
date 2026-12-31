@@ -266,9 +266,13 @@ def luu_nhan_vien(ks=None):
 			x = cu.get(k) or _tim_khung(c, k)
 			if not x:
 				frappe.throw("Có khung chat không còn trên Pancake. Mở lại danh sách rồi chọn lại.")
-			moi[k] = {"ma": x["ma"], "ten": x["ten"], "nhom": cint(x.get("nhom"))}
+			# tu: chỉ tin gửi từ lúc chọn trở đi mới cho máy đọc. Khung đã chọn từ trước giữ mốc cũ của nó.
+			moi[k] = {"ma": x["ma"], "ten": x["ten"], "nhom": cint(x.get("nhom")), "tu": cint(cu[k].get("tu")) if k in cu else int(time.time() * 1000)}
 	except PT.LoiPancakeTin as e:
 		frappe.throw(Z._loi(e), title="Chưa đọc được danh sách chat")
+	for k in moi:
+		if k not in cu:
+			Z.de_chu(c, k)
 	frappe.db.set_single_value(Z.DT, "nhan_vien", Z._dong(moi, c.chu) if moi else "", update_modified=False)
 	frappe.db.commit()
 	return Z._goi_man(Z._cd())

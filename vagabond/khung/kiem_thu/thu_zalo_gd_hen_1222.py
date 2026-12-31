@@ -283,8 +283,16 @@ DU = '{"du": true, "tra_loi": "%s"}'
 
 
 def _chon(kho, *ten):
+	"""Coi như chủ đã chọn từ trước khi các tin của ca này tới; ca chọn SAU khi tin tới gọi thẳng H.luu_nhan_vien."""
 	with _g(kho):
-		return H.luu_nhan_vien(json.dumps([x["k"] for x in H.khung(1)["ds"] if x["ten"] in ten]))
+		r = H.luu_nhan_vien(json.dumps([x["k"] for x in H.khung(1)["ds"] if x["ten"] in ten]))
+		_chon_tu_truoc(kho)
+	return r
+
+
+def _chon_tu_truoc(kho):
+	nv = Z._mo(kho.cd["nhan_vien"], CHU)
+	kho.cd["nhan_vien"] = Z._dong({k: dict(x, tu=0) for k, x in nv.items()}, CHU) if nv else ""
 
 
 def _thanh_nhom(kho):
@@ -439,6 +447,7 @@ def _():
 	_chon(kho, "Người Giả")
 	with _g(kho):
 		H.luu_nhan_vien(json.dumps([ten, luong]))
+		_chon_tu_truoc(kho)
 	kho.ai = [HOI % "", '{"du": false}', "s"] + [HOI % "", "s"]
 	_quet(kho, 0)
 	la("chưa gửi gì", (kho.gui, kho.ai), ([], []))
@@ -749,3 +758,40 @@ def _():
 		for duoi, mong in (("", False), ("\nAnh ơi xem giúp em", True)):
 			tin = T.rut_tin(P.doc_tin(P.RIENG, TR, nhom, [_tin("g1", chu + duoi, **{"from": {"id": "pzl_u_9"}})], 0))
 			la("%s %s" % (chu[:22], bool(duoi)), T.can_xem(tin, 0), mong)
+
+
+@ca("v1306 Codex: chọn chat SAU khi tin đã tới thì AI và tài khoản soạn không bao giờ đọc được tin cũ, giờ nào cũng vậy; tin gửi sau lúc chọn thì trả lời như thường")
+def _():
+	CU = "chuyện riêng gửi trước khi chọn"
+	xem = lambda kho: _voi(kho, MAY, (H.VAI_SOAN,), lambda: (H.cau_hoi(), H.tong_hop()))  # noqa: E731
+	for viec, phut, doc_truoc, ban_cu in (("ban đêm", 13 * 60, 1, 0), ("ban ngày", 0, 1, 0), ("tin chưa kịp đọc về", 0, 0, 0), ("dòng của bản cũ đã soạn sẵn", 0, 1, 1)):
+		kho = KhoHen()
+		ten = _cuoc(kho, [_tin("a1", CU)])
+		nd = _quet_ghi(kho, phut)[0] if doc_truoc else []
+		if ban_cu:
+			kho.dong[ten].update(trang_thai=T.CHO_DUYET, muc=T.TRA_LOI)
+		with _g(kho):
+			H.luu_nhan_vien(json.dumps([ten]))
+		for p in (phut + 1, 24 * 60, 24 * 60 + 5):
+			nd += _quet_ghi(kho, p)[0]
+			cho, th = xem(kho)
+			la("%s: không đọc tin cũ" % viec, (nd, cho, CU in str(th), len(th["giam_doc"]), kho.gui), ([], [], False, 1, []))
+		_cuoc(kho, [_tin("a1", CU), _tin("a2", "Đếm bánh ở màn nào", -60)], doi="2")
+		kho.ai = [HOI % "", '{"du": false}', "Để anh xem"]
+		nd = _quet_ghi(kho, 24 * 60 + 70)[0] + _quet_ghi(kho, 24 * 60 + 80)[0]
+		cho, th = xem(kho)
+		la("%s: tin mới thì đọc" % viec, (len(nd) > 0, CU in str(nd), [[x["chu"] for x in c["tin"]] for c in cho], CU in str(th)), (True, False, [["Đếm bánh ở màn nào"]], False))
+		# Lưu lại danh sách khi khung vẫn được chọn thì giữ mốc cũ; bỏ rồi chọn lại thì mốc mới, câu đang chờ thành của giám đốc.
+		moc = lambda: Z._mo(kho.cd["nhan_vien"], CHU)[ten]["tu"]  # noqa: E731
+		with _g(kho):
+			cu = moc()
+			H.luu_nhan_vien(json.dumps([ten]))
+			la("giữ mốc", (moc(), len(_voi(kho, MAY, (H.VAI_SOAN,), H.cau_hoi))), (cu, 1))
+			H.luu_nhan_vien("[]")
+			H.luu_nhan_vien(json.dumps([ten]))
+			la("chọn lại: mốc mới", (moc() > cu, xem(kho)[0]), (True, []))
+
+
+def _voi(kho, ai, vai, ham):
+	with _g(kho, ai, vai):
+		return ham()
