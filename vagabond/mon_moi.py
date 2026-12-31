@@ -129,9 +129,11 @@ def bao_ca_cong_ty(phieu=None):
 # ------------------------------------------------------------- việc mở bán
 
 def _phong():
-	"""{mã bộ phận của việc: [Department]} theo tên phòng ban trên site."""
-	ds = {d: B._ten_bp(d) for d in frappe.get_all("Department", filters={"is_group": 0}, pluck="name", limit_page_length=0)}
-	return {bp: [d for d, ten in ds.items() if ten in ten_ds] for bp, ten_ds in T.PHONG.items()}
+	"""{mã bộ phận của việc: [phòng ban]} theo tên phòng ban trên site."""
+	from vagabond.bo_phan_chung import ds_bo_phan
+
+	ds = ds_bo_phan()
+	return {bp: [d["ma"] for d in ds if d["ten"] in ten_ds] for bp, ten_ds in T.PHONG.items()}
 
 
 def _viec(tin):
