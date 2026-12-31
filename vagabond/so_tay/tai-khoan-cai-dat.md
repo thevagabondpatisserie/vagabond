@@ -1585,7 +1585,7 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 | Hỏi việc đã có câu trả lời trong cuộc chat | Trả lời luôn |
 | Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, giám đốc trả lời trên Zalo |
 | Tin do bot gửi trong nhóm | Bỏ qua |
-| Có ảnh, tệp, hoặc máy không chắc | Không gửi, chờ người soạn tin |
+| Có ảnh, tệp, không có câu hỏi, hoặc máy không chắc | Không gửi, chờ người soạn tin |
 | Chat chưa chọn, tin gửi trước lúc chọn chat | Máy không đọc, giám đốc trả lời trên Zalo |
 
 **Lưu ý**
