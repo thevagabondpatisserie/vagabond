@@ -165,7 +165,7 @@ def _dong_bo():
 			_doan_thanh_toan=lambda *a: ("Tiền mặt", ""), _dien_dong_thanh_toan=lambda *a: None, _bu_dong_thanh_toan=lambda *a: None, _dien_the_pancake=lambda *a: None, nghi_cong_no=lambda *a: 0,
 			_pt_don_web=lambda *a: ("", ""), XHD_MAC_DINH="Khách lẻ",
 			TRUONG_XHD=("vgb_xhd_ten", "vgb_xhd_mst", "vgb_xhd_dia_chi", "vgb_xhd_email"))
-		for h in ("nguoi_mua_con_trong", "gop_nguoi_mua_dong_bo", "giu_ten_dong"):
+		for h in ("nguoi_mua_con_trong", "gop_nguoi_mua_dong_bo", "giu_ten_dong", "_nhan_don_tang"):
 			nap("ban_hang.py", h, g)
 		with um.patch.dict(sys.modules, {"vagabond.khach_hang": NS(la_khach_gop=lambda x: False)}):
 			nap("ban_hang.py", "_upsert_hoa_don", g)(dict({"id": "PK", "display_id": "90001"}, **don), "2026-12-12", "CT", "KH")

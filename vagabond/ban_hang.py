@@ -1632,6 +1632,23 @@ def giu_ten_dong(rows, ten_cu):
 	return ra
 
 
+def _nhan_don_tang(si, o, con_phai_tra, ten_khach):
+	"""v1272: đơn giảm hết tiền kèm lý do tặng thì đặt Hàng tặng và điền sẵn lý do. Chỉ khi chưa ai chọn phương
+	thức. Không duyệt thay: đơn vẫn đi qua luồng duyệt hàng tặng."""
+	from vagabond import hang_tang, tang_tu_giam
+	from vagabond import thanh_toan_nhieu as ttn
+
+	if (si.get("vgb_pt_thanh_toan") or "").strip() or si.get(ttn.BANG):
+		return
+	t = tang_tu_giam.nhan(o.get("note"), con_phai_tra, flt(o.get("prepaid")), ten_khach)
+	if not t:
+		return
+	si.vgb_pt_thanh_toan, si.vgb_pt_do_may = hang_tang.PT_TANG, 0
+	loai, ly, loi = hang_tang.soan_ly_do(t["ma"], t["them"]) if t["ma"] else ("", "", "thiếu")
+	if not loi:
+		si.vgb_tang_loai, si.vgb_tang_ly_do, si.vgb_tang_ma_ly_do = loai, ly, t["ma"]
+
+
 def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	"""Mot don Pancake = mot Sales Invoice nhap. Tra (trang_thai, ghi_chu)."""
 	pid = str(o.get("id") or "")
@@ -1873,6 +1890,7 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 		si.set(truong, gt)
 	for r in giu_ten_dong(rows, ten_dong_cu):
 		si.append("items", r)
+	_nhan_don_tang(si, o, sum(flt(r.get("qty")) * flt(r.get("rate")) for r in rows) - flt(si.discount_amount), ten_khach)
 	si.flags.ignore_permissions = True
 	si.save()
 	if not cu:

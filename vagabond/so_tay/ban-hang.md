@@ -916,6 +916,24 @@ Hoá đơn vẫn xuất nguyên giá, nguyên thuế. Quản lý duyệt rồi m
 - Đơn tặng luôn đủ giá bảng giá, không giảm giá. Điểm và mã khách đã dùng thì máy trả lại.
 - Khai chưa xong thì 23:55 người lập nhận tin nhắc riêng.
 
+## Đơn trong Chat giảm hết tiền thì thành Hàng tặng
+Từ khoá: giảm hết tiền, đơn 0 đồng, giveaway, minigame, tặng bánh, tạo đơn tặng trong chat, lý do giảm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn; Doanh số (/doanh-so) | [[Gửi quản lý duyệt]] |
+
+Đơn giảm hết tiền kèm lý do tặng thì máy tự đổi sang Hàng tặng, điền sẵn lý do. Nhờ vậy đơn không còn kẹt chưa ghi sổ.
+
+**Các bước**
+1. Lên đơn ở thẻ Tạo đơn, giảm hết tiền, ghi rõ Lý do giảm (ví dụ bánh giveaway).
+2. Mở Chi tiết đơn ở Doanh số, xem lại lý do máy điền.
+3. Chọn quản lý, bấm [[Gửi quản lý duyệt]].
+
+**Lưu ý**
+- Lý do ngắn dưới 10 ký tự mà máy không nhận ra thì phải tự chọn lý do.
+- Đơn còn phải trả tiền, hoặc đã chọn cách thanh toán, thì máy giữ nguyên.
+
 ## Quản lý duyệt hàng tặng tại quầy
 Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
 

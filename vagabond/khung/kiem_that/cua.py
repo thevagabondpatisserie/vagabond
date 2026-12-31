@@ -485,3 +485,5 @@ from vagabond.khung.kiem_that import thu_chuyen_ve_quay_1230  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_truong_phong_sales_1229  # noqa: F401,E402
 # v1262 Bảng thông báo, giấy bếp phải nộp, phiếu thưởng nháp không vượt trần.
 from vagabond.khung.kiem_that import thu_bang_tin_1262  # noqa: F401,E402
+# v1272 Đơn giảm hết tiền vì tặng thì là Hàng tặng, chờ duyệt.
+from vagabond.khung.kiem_that import thu_don_tang_tu_giam_1272  # noqa: F401,E402

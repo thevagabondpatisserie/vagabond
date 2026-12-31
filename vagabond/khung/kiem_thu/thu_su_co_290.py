@@ -95,6 +95,7 @@ def dong_bo_giu_tang():
     # v595: nhịp đồng bộ gọi luật người mua thật; nạp đúng hàm từ nguồn, không thay bằng hàm giả.
     nap('ban_hang.py','nguoi_mua_con_trong',g);nap('ban_hang.py','gop_nguoi_mua_dong_bo',g)
     nap('ban_hang.py','giu_ten_dong',g)  # v619: nhịp đồng bộ giữ tên dòng món cũ.
+    nap('ban_hang.py','_nhan_don_tang',g)  # v1272: đã chọn phương thức thì hàm này không đổi gì.
     truoc=[d.get(k) for k in ('vgb_tang_loai','vgb_tang_ly_do','vgb_tang_duyet','vgb_tang_nguoi_duyet','vgb_pt_thanh_toan')]
     import sys
     from unittest.mock import patch
