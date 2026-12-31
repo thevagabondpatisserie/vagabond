@@ -111,23 +111,31 @@ def _dong_danh_sach_du_hai_dau():
 	dung("huy hieu canh bao phieu goc da huy", "⛔ Phiếu gốc đã huỷ" in js)
 
 
+def _to_noi_bo(**them):
+	"""Từ v1315 tờ in do máy chủ dựng: kiểm trên chính tờ giấy, không dò chữ trong tệp JS."""
+	from vagabond.giay_ban_hang import phieu_giao
+
+	d = {"name": "VD-GIA", "la_dieu_chuyen": 1, "chung_tu_goc": "DC-GIA", "ten_kho_xuat": "Kho Xuất Giả", "dia_chi_lay": "1 Đường Lấy", "ten_kho_nhan": "Kho Nhận Giả",
+		"dia_chi": "2 Đường Giao", "ma_vach": "<svg id='mv'></svg>", "tien_thu_ho": 777000, "mon": [{"item_name": "Bơ Giả", "qty": 2.5, "ghi_chu": "Kg", "amount": 888000}]}
+	return phieu_giao(dict(d, **them), lambda x: str(x or ""))
+
+
 @ca("to in: gop phieu dieu chuyen vao chinh to van don")
 def _to_in_gop_phieu():
-	js = _js("12-van-don.js")
-	dung("doi tieu de to in", "Phiếu điều chuyển nội bộ" in js)
-	dung("in kho xuat kem dia chi lay", "Kho xuất · nơi lấy hàng" in js)
-	dung("in kho nhan kem dia chi giao", "Kho nhận · nơi giao hàng" in js)
-	dung("co ma vach so phieu", "d.ma_vach" in js)
-	dung("bo khoi COD khoi to dieu chuyen", "if (!laDC) {" in js)
-	dung("hai dong ky deu co gio", "Người nhận ký · giờ" in js)
+	h = _to_noi_bo()
+	for x in ("nội bộ", "Phiếu điều chuyển", "DC-GIA", "nơi lấy hàng", "Kho Xuất Giả", "1 Đường Lấy", "nơi giao hàng", "Kho Nhận Giả", "2 Đường Giao", "id='mv'"):
+		dung("tờ in có " + x, x in h)
+	dung("bo khoi COD khoi to dieu chuyen", "Tiền thu hộ" not in h and "777" not in h)
+	la("hai dong ky deu co gio", h.count("Giờ ......."), 2)
 
 
 @ca("to in: don dieu chuyen KHONG in gia tien")
 def _to_in_khong_in_gia():
 	# Hang di trong noi bo. In tien ra chi lam nguoi cam to giay tuong day la
 	# don ban, va lo mat gia von noi bo ra ngoai neu to giay di lac.
-	js = _js("12-van-don.js")
-	dung("cot cuoi doi thanh don vi va o tick", "'Đơn vị · nhận đủ' : 'Thành tiền'" in js)
+	h = _to_noi_bo()
+	dung("cot cuoi la don vi, khong phai tien", "Đơn vị, nhận đủ" in h and "Thành tiền" not in h and "888" not in h)
+	dung("don cho khach thi co tien", "888.000" in _to_noi_bo(la_dieu_chuyen=0))
 
 
 @ca("may chu: keo du cac o dieu chuyen ra danh sach va to in")

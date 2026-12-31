@@ -145,11 +145,7 @@ def chuyen_tu_mau_cu(mau=MAU_IN):
 			frappe.log_error("Chưa đọc được địa chỉ kho trong mẫu in cũ, giữ nguyên mẫu cũ.", "don_dat_hang: đổi mẫu đơn đặt hàng")
 			return False
 		frappe.db.set_single_value("Vagabond Settings", O_GIAO, chu, update_modified=False)
-	ten = mau + " (mẫu cũ 2026)"
-	if not frappe.db.exists("Print Format", ten):
-		goc = frappe.get_doc("Print Format", mau)
-		luu = frappe.copy_doc(goc)
-		luu.name, luu.html, luu.disabled = ten, cu, 1
-		luu.flags.ignore_permissions = True
-		luu.insert(set_name=ten)
+	from vagabond.mau_in import cat_ban_cu
+
+	cat_ban_cu(mau, cu)
 	return True

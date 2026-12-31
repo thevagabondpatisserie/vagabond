@@ -110,7 +110,7 @@ def _don():
 		frappe.db.set_single_value("Vagabond Settings", ddh.O_GIAO, "%s: 9 Đường Giả\n%s: Người Giả · 0900 000 000" % (w.k1, ddh.NHAN_NGUOI), update_modified=False)
 		han = add_days(today(), 1)
 		po = _luu(frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": today(), "schedule_date": han,
-			"items": [{"item_code": m, "qty": s, "rate": 12500, "warehouse": w.k1, "schedule_date": han} for m, s in ((w.a, 2.5), (w.b, 3))]}))
+			"items": [{"item_code": m, "qty": s, "rate": 12500, "warehouse": w.k1, "schedule_date": han} for m, s in ((w.a, 2), (w.b, 3))]}))
 		u = _tai_khoan(["Purchase User"])
 		try:
 			ck.luu_cho(u, _net())
@@ -121,7 +121,7 @@ def _don():
 			truoc = frappe.db.get_value("Purchase Order", po.name, ["modified", "docstatus", "grand_total"])
 			s = frappe.render_template("{{ %s }}" % ddh.GOI, {"doc": po})
 			chu = re.sub(r"\s+", " ", re.sub(r"<style>.*?</style>|<[^>]+>", " ", s, flags=re.S))
-			for x in (po.name, "9 Đường Giả", "0900 000 000", "2,5", "12.500", ddh.mg.tien(po.grand_total)):
+			for x in (po.name, "9 Đường Giả", "0900 000 000", "25.000", "12.500", ddh.mg.tien(po.grand_total)):
 				dung("trên giấy có " + str(x), str(x) in chu)
 			tong = sum(flt(str(c).replace(".", "").replace("-", "")) * (-1 if str(c).startswith("-") else 1) for a, b, c in ddh.dong_tien(po) if a not in ("Tiền hàng", "Giảm giá"))
 			dung("các dòng cộng bằng tổng đơn: %s, %s" % (tong, po.grand_total), abs(tong - flt(po.grand_total)) <= 1)
@@ -153,3 +153,39 @@ def _doi_mau():
 		la("bản cất: tắt, nguyên văn", frappe.db.get_value("Print Format", cat, ["disabled", "html"]), (1, cu))
 		frappe.db.set_single_value("Vagabond Settings", ddh.O_GIAO, "KA: Địa chỉ đã sửa", update_modified=False)
 		la("chạy lại", (ddh.chuyen_tu_mau_cu(m), ddh.cai_dat_giao()), (True, "KA: Địa chỉ đã sửa"))
+
+
+@ca("v1315 thật: mẫu phiếu giao nội bộ chỉ có trên site được cất nguyên văn ở trạng thái tắt trước khi đổi; đồng bộ lần hai không đè bản đã cất")
+def _cat_mau():
+	from unittest.mock import patch
+
+	from vagabond import mau_in
+
+	ten, cu = "KT1315 mẫu " + frappe.generate_hash(length=8), "<p>Mẫu nội bộ cũ</p>"
+	p = frappe.get_doc({"doctype": "Print Format", "doc_type": "Stock Entry", "standard": "No", "custom_format": 1, "print_format_type": "Jinja", "html": cu})
+	p.name = ten
+	p.insert(ignore_permissions=True, set_name=ten)
+	cat = ten + " (mẫu cũ 2026)"
+	nen._DA_TAO += [("Print Format", ten), ("Print Format", cat)]
+	doc = lambda n: frappe.db.get_value("Print Format", n, ["disabled", "html"])
+	with patch.object(mau_in, "MAU_IN", {ten: ("phieu_giao_noi_bo.html", "Stock Entry")}), patch("vagabond.mau_in.le_in.duoc_ap_le_chung", lambda *a: False):
+		mau_in.dong_bo()
+		la("đã đổi", "vgb_giay_noi_bo" in doc(ten)[1], True)
+		la("bản cất", doc(cat), (1, cu))
+		frappe.db.set_value("Print Format", ten, "html", "<p>Sửa tay lần hai</p>", update_modified=False)
+		mau_in.dong_bo()
+		la("bản cất giữ nguyên", doc(cat), (1, cu))
+
+
+@ca("v1315 thật: phiếu giao nội bộ và kế hoạch sản xuất dựng được qua đúng mẫu in khai trong repo")
+def _mau_moi():
+	from vagabond.mau_in import doc_mau
+
+	st = frappe.get_doc({"doctype": "Stock Entry", "name": "ST-GIA", "posting_date": today(), "owner": "Administrator",
+		"items": [{"item_code": "MA-GIA", "item_name": "Bơ Giả", "uom": "Kg", "qty": 0.5, "s_warehouse": "Kho A - TV", "t_warehouse": "Kho B - TV"}]})
+	h = frappe.render_template(doc_mau("phieu_giao_noi_bo.html"), {"doc": st})
+	dung("phiếu giao nội bộ", "Bơ Giả" in h and "0,5" in h and h.count("ST-GIA") == 4)
+	kh = frappe.get_doc({"doctype": "Production Plan", "name": "KH-GIA", "posting_date": today(), "owner": "Administrator",
+		"po_items": [{"item_code": "MA-GIA", "planned_qty": 12, "stock_uom": "Nos", "warehouse": "Kho A - TV"}]})
+	h = frappe.render_template(doc_mau("ke_hoach_san_xuat.html"), {"doc": kh})
+	dung("kế hoạch", "MA-GIA" in h and "12 Nos" in h and "CHƯA CHỐT" in h)

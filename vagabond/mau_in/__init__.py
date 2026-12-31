@@ -63,6 +63,21 @@ def doc_mau(ten_tep):
 		return f.read()
 
 
+# Mẫu trước v1315 chỉ nằm trên site, git chưa từng giữ: cất nguyên văn (tắt) trước lần đè đầu tiên.
+CHI_TREN_SITE = {"phieu_giao_noi_bo.html": "vgb_giay_noi_bo"}
+
+
+def cat_ban_cu(ten, cu):
+	"""Cất mẫu in cũ thành một bản ghi đã tắt, để còn đường xem lại. Chạy lại không tạo thêm, không đè bản đã cất."""
+	cat = ten + " (mẫu cũ 2026)"
+	if frappe.db.exists("Print Format", cat):
+		return
+	luu = frappe.copy_doc(frappe.get_doc("Print Format", ten))
+	luu.name, luu.html, luu.disabled = cat, cu, 1
+	luu.flags.ignore_permissions = True
+	luu.insert(set_name=cat)
+
+
 def dong_bo():
 	"""Đẩy mẫu in từ repo xuống cơ sở dữ liệu. Lặp lại được không giới hạn."""
 	ra = {"da_sua": [], "giu_nguyen": [], "chua_co": []}
@@ -91,6 +106,13 @@ def dong_bo():
 				frappe.log_error(frappe.get_traceback(), "don_dat_hang: đổi mẫu đơn đặt hàng")
 				duoc = False
 			if not duoc:
+				ra["giu_nguyen"].append(ten)
+				continue
+		if tep in CHI_TREN_SITE and cu.strip() and CHI_TREN_SITE[tep] not in cu:
+			try:
+				cat_ban_cu(ten, cu)
+			except Exception:  # chưa cất được thì chưa đè
+				frappe.log_error(frappe.get_traceback(), "mau_in: cất mẫu cũ " + ten)
 				ra["giu_nguyen"].append(ten)
 				continue
 		frappe.db.set_value("Print Format", ten, "html", moi, update_modified=False)
