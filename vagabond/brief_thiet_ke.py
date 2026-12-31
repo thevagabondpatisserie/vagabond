@@ -30,6 +30,7 @@ from datetime import date, datetime, timedelta
 import frappe
 
 from vagabond import kich_ban_video as kbv
+from vagabond import video_brief as vdb
 from vagabond.bo_loc_luu import dk_sql, tri, tri_sach
 
 DT = "Vagabond Brief Thiet Ke"
@@ -398,12 +399,16 @@ def _gan_tep(doc, ds, loai, vong):
 	ds = [x for x in dict.fromkeys(ds or []) if isinstance(x, str) and x]
 	if len(ds) > TOI_DA_TEP:
 		frappe.throw("Mỗi lần tối đa %d tệp." % TOI_DA_TEP)
+	so_video = 0
 	for ten in ds:
 		f = frappe.db.get_value("File", ten, ["name", "file_name", "file_url", "owner", "is_private", "attached_to_name"], as_dict=True)
 		# Chỉ nhận tệp của chính mình và chưa thuộc chứng từ nào: không mượn brief để mở tệp người khác.
 		if not f or f.owner != frappe.session.user or f.attached_to_name or not f.is_private:
 			frappe.throw("Tệp chưa tải lên xong. Bỏ tệp rồi chọn lại.")
-		if duoi(f.file_name) not in DUOI_NHAN:
+		so_video += int(vdb.la_video(f.file_name))
+		if so_video > vdb.TOI_DA_VIDEO:
+			frappe.throw("Mỗi lần nộp tối đa %d video." % vdb.TOI_DA_VIDEO)
+		if duoi(f.file_name) not in DUOI_NHAN + (vdb.DUOI_VIDEO if doc.loai == L_VIDEO and loai == "Bản nộp" else ()):
 			frappe.throw("Tệp %s không nhận được. Dùng JPG, PNG, WEBP, PDF, AI, PSD, SVG, ZIP hoặc dán link." % f.file_name)
 		frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": doc.name}, update_modified=False)
 		doc.append("tep", {"loai": loai, "vong": vong, "ten_tep": f.file_name, "file_url": f.file_url,
@@ -473,7 +478,7 @@ def _cho_man(doc, **them):
 	bac = _bac()
 	q = quyen(d, frappe.session.user, *bac, tm=_tm())
 	tep = [{"ma": t.name, "loai": t.loai, "vong": t.vong, "ten": t.ten_tep, "url": t.file_url, "link": t.link,
-		"anh": duoi(t.ten_tep) in DUOI_ANH, "nguoi": _ten(t.nguoi), "luc": str(t.luc or "")} for t in doc.tep]
+		"anh": duoi(t.ten_tep) in DUOI_ANH, "video": int(vdb.la_video(t.ten_tep)), "da_xoa": int(vdb.la_video(t.ten_tep) and not t.file_url), "nguoi": _ten(t.nguoi), "luc": str(t.luc or "")} for t in doc.tep]
 	gy = [{"ma": g.name, "vong": g.vong, "so": g.so, "tep": g.tep, "x": g.x, "y": g.y, "chu": g.chu, "nguoi": _ten(g.nguoi),
 		"sua_vong": int(g.sua_vong or 0), "xoa": int(q["duyet"] and g.nguoi == frappe.session.user and int(g.vong or 0) == int(doc.vong or 0))}
 		for g in doc.gop_y]
@@ -481,7 +486,7 @@ def _cho_man(doc, **them):
 		"ly_do_tra", "ly_do_huy", "co", "dang_o", "dai", "rong", "cao", "nha_in", "dung_cho", "thoi_luong", "kenh") + tuple(TRAN)}
 	if doc.loai == L_VIDEO:
 		kb = kbv.day_du(d.get("kich_ban"))
-		ra.update({"kich_ban": kb, "nhac_quay": kbv.nhac_them(kb, doc.thoi_luong)})
+		ra.update({"kich_ban": kb, "nhac_quay": kbv.nhac_them(kb, doc.thoi_luong), "xoa_video": str(vdb.hen_xoa(doc.trang_thai, doc.duyet_luc) or "")})
 	ra.update({"han": str(ngay(doc.han) or ""), "kho_chu": chu_kho(d), "giu": giu(doc.trang_thai, doc.loai), "qua_han": qua_han(doc.trang_thai, doc.han, _hom_nay()),
 		"ten_lam": _ten(doc.nguoi_lam), "ten_giao": _ten(doc.nguoi_giao), "ten_duyet": _ten(doc.nguoi_duyet),
 		"duyet_luc": str(doc.duyet_luc or ""), "tep": tep, "gop_y": gy, "quyen": q,
@@ -804,6 +809,13 @@ def nop(ma=None, ban_luu=None, tep=None, link=None):
 	return _cho_man(doc)
 
 
+@frappe.whitelist(methods=["POST"])
+def tai_video(ma=None, khoa=None, vi_tri=None, tong=None):
+	"""Một khúc video của bản sắp nộp (video_brief.tai_khuc)."""
+	khuc = frappe.request.files.get("khuc")
+	return vdb.tai_khuc(ma, khoa, vi_tri, tong, khuc.stream.read(vdb.TRAN_KHUC + 1) if khuc else b"")
+
+
 @frappe.whitelist()
 def gop_y(ma=None, vong=None, chu=None, tep=None, x=None, y=None):
 	"""Ghim một góp ý lên ảnh của bản mới nhất (hoặc góp ý chung khi không có toạ độ)."""
@@ -819,8 +831,9 @@ def gop_y(ma=None, vong=None, chu=None, tep=None, x=None, y=None):
 		frappe.throw("Một bản tối đa %d góp ý." % TOI_DA_GOP_Y)
 	px, py = _so(x), _so(y)
 	hop = {t.name for t in doc.tep if int(t.vong or 0) == int(doc.vong) and duoi(t.ten_tep) in DUOI_ANH}
+	quay = {t.name for t in doc.tep if int(t.vong or 0) == int(doc.vong) and vdb.la_video(t.ten_tep)}
 	ghim = tep in hop and px is not None and py is not None and px <= 100 and py <= 100
-	doc.append("gop_y", {"vong": doc.vong, "so": max([int(g.so or 0) for g in doc.gop_y] or [0]) + 1, "chu": chu, "tep": tep if ghim else "",
+	doc.append("gop_y", {"vong": doc.vong, "so": max([int(g.so or 0) for g in doc.gop_y] or [0]) + 1, "chu": chu, "tep": tep if ghim or tep in quay else "",
 		"x": px if ghim else 0, "y": py if ghim else 0, "nguoi": frappe.session.user, "luc": _bay_gio(), "sua_vong": 0})
 	_luu(doc)
 	return _cho_man(doc)
@@ -886,7 +899,8 @@ def duyet(ma=None, ban_luu=None):
 		from vagabond import duyet_hinh_chat
 		doc.ly_do_tra = ""
 		_luu(doc, "Duyệt bản %s, chuyển giám đốc duyệt" % doc.vong, TT_GD)
-		if not duyet_hinh_chat.dang_chay():
+		# Khung chat không phát được video: giám đốc vẫn nhận thông báo app để mở brief xem.
+		if doc.loai == L_VIDEO or not duyet_hinh_chat.dang_chay():
 			_bao(doc, "gd", _nguoi_gd())
 	else:
 		_duyet_xong(doc, "Duyệt bản %s" % doc.vong, "Bản %s được duyệt" % doc.vong)

@@ -5,12 +5,14 @@ góc quay của brief mình (và chỉ của mình) không, người giao lưu t
 và mặc định người vừa giao của video có tách khỏi thiết kế không. Dữ liệu giả, brief mang mã riêng của ca."""
 
 import json
+import os
 import unittest.mock as um
 
 import frappe
 
 from vagabond import brief_thiet_ke as B
 from vagabond import kich_ban_video as K
+from vagabond import video_brief as V
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_brief_thiet_ke_949 import _dem_that, _o, _the_gioi, _theo_vai_cua_ca
@@ -105,3 +107,94 @@ def _ai():
 			la("ra cảnh", [x["hinh"] for x in K.goi_y(dl)["canh"]], ["Cảnh AI giả"])
 	la("tên việc AI", gui[0][0], "kich_ban_video")
 	dung("gửi đúng brief", w["tag"] in gui[0][1] and "Cảnh giả một" in gui[0][1])
+
+
+def _tai(ma, khoa, b, khuc=8 * 1024 * 1024):
+	"""Gửi một video theo từng khúc như điện thoại, trả câu trả lời cuối."""
+	r = {"nhan": 0}
+	while "ma" not in r:
+		r = V.tai_khuc(ma, khoa, r["nhan"], len(b), b[r["nhan"]:r["nhan"] + khuc])
+	return r
+
+
+def _mp4(tag, so, byte):
+	dau = b"\x00\x00\x00\x18ftypmp42" + ("%s-%d" % (tag, so)).encode()
+	return dau + b"\x00" * (byte - len(dau))
+
+
+@ca("v1284 video brief: nộp thẳng tệp trên 25 MB, đúng người xem được, góp ý theo giây, đêm xoá đúng bản hết việc")
+def _video_nop():
+	w, tin, dia = _the_gioi(), [], []
+	that = _dem_that(w["tag"])
+	so_tep_that = lambda: frappe.db.sql("select count(*), coalesce(sum(file_size), 0) from tabFile where owner not like %s", ("%" + w["tag"] + "%",))[0]
+	tep_truoc = so_tep_that()
+	ghi = lambda loai, kenh, td, dong, **k: tin.append((td.split(":")[0], k["nguoi_giu"]))
+	con = lambda ma: [(t["vong"], t["da_xoa"]) for t in B.chi_tiet(ma)["tep"] if t["video"]]
+
+	def nop(ma, so, byte=300000):
+		r = _tai(ma, "%s%012d" % (w["tag"], so), _mp4(w["tag"], so, byte))
+		nen._DA_TAO.append(("File", r["ma"]))
+		dia.append(frappe.get_doc("File", r["ma"]).get_full_path())
+		return r["ma"], B.nop(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([r["ma"]]), "")
+	try:
+		with um.patch("vagabond.kenh_zalo.bao", ghi), _theo_vai_cua_ca(w), um.patch("vagabond.duyet_hinh_chat.dang_chay", lambda: True):
+			d = _video(w, "khoa-gia-v2")
+			ma, kh = d["name"], w["tag"] + "0" * 12
+			with _Doi(w["khac"]):
+				_nem("người ngoài không tải lên được", lambda: V.tai_khuc(ma, kh, 0, 100, _mp4("x", 0, 100)), frappe.PermissionError)
+			with _Doi(w["ds"]):
+				B.nhan(ma)
+				_nem("không phải video", lambda: V.tai_khuc(ma, kh, 0, 100, b"%PDF-" + b"0" * 95), frappe.ValidationError)
+				_nem("quá 50 MB", lambda: V.tai_khuc(ma, kh, 0, V.TRAN + 1, _mp4("x", 0, 100)), frappe.ValidationError)
+				with um.patch.object(V, "_dang_giu", lambda: V.TRAN_KHO):
+					_nem("kho đầy", lambda: V.tai_khuc(ma, kh, 0, 100, _mp4("x", 0, 100)), frappe.ValidationError)
+				f1, n = nop(ma, 1, 26 * 1024 * 1024)
+				la("đủ byte, riêng tư, đúng tên", frappe.db.get_value("File", f1, ["file_size", "is_private", "attached_to_name"]), (26 * 1024 * 1024, 1, ma))
+				dung("tên theo quy ước", frappe.db.get_value("File", f1, "file_name").startswith("video-brief-%s_ban-1_" % ma.lower()))
+				with open(dia[0], "rb") as f:
+					dung("ruột tệp y nguyên", f.read() == _mp4(w["tag"], 1, 26 * 1024 * 1024))
+				dung("người quay xem được", frappe.has_permission("File", "read", doc=frappe.get_doc("File", f1), user=w["ds"]))
+				_nem("đang chờ duyệt thì thôi tải thêm", lambda: V.tai_khuc(ma, kh, 0, 100, _mp4("x", 0, 100)), frappe.PermissionError)
+			dung("người ngoài không xem được", not frappe.has_permission("File", "read", doc=frappe.get_doc("File", f1), user=w["khac"]))
+			with _Doi(w["mkt"]):
+				v1 = [t["ma"] for t in n["tep"] if t["video"]][0]
+				g = B.gop_y(ma, 1, "0:12 cắt nhanh", v1)["gop_y"][0]
+				la("góp ý nhớ đúng video", (g["tep"], g["chu"]), (v1, "0:12 cắt nhanh"))
+				B.tra_lai(ma, B.chi_tiet(ma)["ban_luu"])
+			with _Doi(w["ds"]):
+				f2, _n = nop(ma, 2)
+			with _Doi(w["mkt"]):
+				B.tra_lai(ma, B.chi_tiet(ma)["ban_luu"], "Làm thêm bản nữa")
+			with _Doi(w["ds"]):
+				f3, _n = nop(ma, 3)
+			nay = frappe.utils.now_datetime()
+			la("bản 1 còn góp ý chưa sửa thì giữ", (V.don_dem(nay, [ma], []), con(ma)), (0, [(1, 0), (2, 0), (3, 0)]))
+			frappe.db.set_value("Vagabond Brief Gop Y", g["ma"], "sua_vong", 2)
+			la("góp ý sửa rồi thì xoá bản 1", (V.don_dem(nay, [ma], []), con(ma)), (1, [(1, 1), (2, 0), (3, 0)]))
+			la("chỉ mất đúng tệp bản 1", [bool(frappe.db.exists("File", x)) for x in (f1, f2, f3)], [False, True, True])
+			tin.clear()
+			with _Doi(w["mkt"]):
+				B.duyet(ma, B.chi_tiet(ma)["ban_luu"])
+			la("giám đốc vẫn nhận báo dù đang có đường đưa hình vào chat", [x[1] for x in tin], [[[w["gd"]]]])
+			with _Doi(w["gd"]):
+				r = B.duyet(ma, B.chi_tiet(ma)["ban_luu"])
+			la("báo ngày tự xoá", r["xoa_video"], str(frappe.utils.add_days(frappe.utils.nowdate(), V.GIU_SAU_DUYET)))
+			la("sáu ngày còn, bảy ngày hết", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), con(ma)), (0, 2, [(1, 1), (2, 1), (3, 1)]))
+			la("góp ý còn nguyên", [x["chu"] for x in B.chi_tiet(ma)["gop_y"]], ["0:12 cắt nhanh"])
+			la("chạy lại không xoá gì thêm", V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), 0)
+			# Tải lên mà không nộp; gửi lại khúc cuối không sinh tệp thứ hai.
+			d2 = _video(w, "khoa-gia-v3")
+			with _Doi(w["ds"]):
+				B.nhan(d2["name"])
+				b = _mp4(w["tag"], 9, 5000)
+				x = _tai(d2["name"], kh, b)
+				dia.append(frappe.get_doc("File", x["ma"]).get_full_path())
+				la("trả lại đúng tệp cũ", V.tai_khuc(d2["name"], kh, 0, len(b), b)["ma"], x["ma"])
+			la("chưa quá một ngày thì giữ", V.don_dem(nay, [], [x["ma"]]), 0)
+			la("quá một ngày thì xoá", (V.don_dem(frappe.utils.add_days(nay, 2), [], [x["ma"]]), frappe.db.exists("File", x["ma"])), (1, None))
+	finally:
+		for p in dia:
+			if os.path.exists(p):
+				os.remove(p)
+	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
+	la("tệp thật giữ nguyên", so_tep_that(), tep_truoc)

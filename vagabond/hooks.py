@@ -1717,6 +1717,9 @@ scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vag
 # v1093: 03:25 mỗi đêm xoá ảnh, video, tài liệu đã gửi khách trong chat quá 30 ngày (anh Việt 27/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vagabond.tep_khach.don_cu")
 
+# v1284: 03:40 mỗi đêm xoá video brief đã hết việc, giữ app nhẹ (anh Việt 31/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).append("vagabond.video_brief.don_dem")
+
 # v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")
 

@@ -45,6 +45,18 @@ async function form(t) {
 function cuon(t, q) { return t.evaluate(function (x) { var o = document.querySelector(x); if (o) o.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); }, q); }
 async function xem(t) { await ds(t); await t.click('[data-brf="BTK-GIA-3"]'); await t.waitForSelector('[data-brfxem]'); await t.waitForTimeout(400); }
 var QUAY = brief({}, { nop: true, quay: true });
+/* Video mẫu đặt ở biến VIDEO_MAU (tệp mp4 bất kỳ); không có thì khung phát hiện câu máy không phát được. */
+var MAU = process.env.VIDEO_MAU ? require('fs').readFileSync(process.env.VIDEO_MAU) : null;
+function vd(ma, vong, them) { return Object.assign({ ma: ma, loai: 'Bản nộp', vong: vong, ten: 'video-brief-btk-gia-3_ban-' + vong + '_a1b2c3d4.mp4', url: '/private/files/' + ma + '.mp4', link: '', anh: false, video: 1, da_xoa: 0 }, them || {}); }
+var GY = [{ ma: 'g1', vong: 1, so: 1, tep: 'v1', x: 0, y: 0, chu: '0:03 cắt nhanh hơn, vào cảnh chậm quá', nguoi: 'Marketing Mẫu', sua_vong: 2, xoa: 0 }, { ma: 'g2', vong: 2, so: 2, tep: 'v2', x: 0, y: 0, chu: '0:12 nhạc to hơn lời đọc', nguoi: 'Giám đốc Mẫu', sua_vong: 0, xoa: 1 }];
+var DUYET = brief({ trang_thai: 'Chờ giám đốc', giu: 'Giám đốc', vong: 2, tep: [vd('v1', 1), vd('v2', 2)], gop_y: GY }, { duyet: true });
+async function xemVideo(t) {
+  if (MAU) await t.route('**/private/files/*.mp4', function (r) {
+    var m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || ''), a = m ? +m[1] : 0, b = m && m[2] ? Math.min(+m[2], MAU.length - 1) : MAU.length - 1;
+    return r.fulfill({ status: m ? 206 : 200, contentType: 'video/mp4', headers: Object.assign({ 'accept-ranges': 'bytes' }, m ? { 'content-range': 'bytes ' + a + '-' + b + '/' + MAU.length } : {}), body: MAU.subarray(a, b + 1) });
+  });
+  await xem(t); await t.waitForTimeout(1500);
+}
 module.exports = [
   { ten: 'v1284-1-danh-sach', cho: '.gwrap', du_lieu: sach(QUAY), mo: ds },
   { ten: 'v1284-2-form', cho: '.gwrap', du_lieu: sach(QUAY), mo: form },
@@ -52,5 +64,19 @@ module.exports = [
   { ten: 'v1284-4-sua-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await form(t); await t.click('#kbvAi'); await t.waitForSelector('[data-kbvmo]'); await t.click('[data-kbvmo]'); await t.waitForSelector('#kbv_canh_0_hinh'); await cuon(t, 'label[for="kbv_canh_0_hinh"]'); await t.waitForTimeout(400); } },
   { ten: 'v1284-5-phieu-quay', cho: '.gwrap', du_lieu: sach(QUAY), mo: xem },
   { ten: 'v1284-6-phieu-canh', cho: '.gwrap', du_lieu: sach(QUAY), mo: async function (t) { await xem(t); await cuon(t, '[data-kbvgoc]'); await t.waitForTimeout(300); } },
-  { ten: 'v1284-7-nguoi-giao', cho: '.gwrap', du_lieu: sach(brief({ nhac_quay: ['Chưa ghi nơi quay'] }, { sua: true, huy: true })), mo: xem }
+  { ten: 'v1284-7-nguoi-giao', cho: '.gwrap', du_lieu: sach(brief({ nhac_quay: ['Chưa ghi nơi quay'] }, { sua: true, huy: true })), mo: xem },
+  { ten: 'v1284-8-nop-video', cho: '.gwrap', du_lieu: Object.assign(sach(QUAY), { 'vagabond.brief_thiet_ke.tai_video': { message: { nhan: 9 * 1048576 } } }), mo: async function (t) {
+    await xem(t);
+    var cho = t.waitForEvent('filechooser'); await t.click('#brfNTep'); var o = await cho;
+    /* Máy chủ giả luôn đáp đã nhận 9 MB nên thanh tiến độ đứng yên để chụp. */
+    await o.setFiles({ name: 'reel.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(20 * 1048576) });
+    await t.waitForSelector('#brfVdTai'); await t.waitForFunction(function () { return /45%/.test(document.getElementById('brfVdTai').textContent); });
+    await t.evaluate(function () { document.getElementById('brfNTep').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300);
+  } },
+  { ten: 'v1284-9-duyet-video', cho: '.gwrap', du_lieu: sach(DUYET), mo: xemVideo },
+  { ten: 'v1284-10-gop-y-giay', cho: '.gwrap', du_lieu: sach(DUYET), mo: async function (t) {
+    await xemVideo(t); await t.click('[data-brfden="g2"]'); await t.waitForTimeout(900); await t.click('[data-brfgiay="v2"]'); await t.waitForSelector('#hqIn'); await t.waitForTimeout(200); await t.keyboard.type('thêm tên bánh ở đây'); await t.waitForTimeout(300);
+  } },
+  { ten: 'v1284-11-gop-y', cho: '.gwrap', du_lieu: sach(DUYET), mo: async function (t) { await xemVideo(t); await cuon(t, '[data-brfgiay]'); await t.waitForTimeout(400); } },
+  { ten: 'v1284-12-da-xoa', cho: '.gwrap', du_lieu: sach(brief({ trang_thai: 'Đã duyệt', giu: '', vong: 2, duyet_luc: ngay(-9) + ' 10:00:00', tep: [vd('v1', 1, { da_xoa: 1, url: '' }), vd('v2', 2, { da_xoa: 1, url: '' })], gop_y: GY })), mo: xem }
 ];

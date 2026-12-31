@@ -11,6 +11,7 @@ const APP = process.env.NGUON_APP || path.resolve(__dirname, '../../../public/js
     try { return qsa.call(this, q); } catch (e) { if (/khong hieu/.test(e.message)) return []; throw e; }
   };
 }
+dom.ElementGia.prototype.scrollIntoView = dom.ElementGia.prototype.scrollIntoView || function () {};
 async function nghi() { for (let i = 0; i < 80; i++) await Promise.resolve(); await new Promise(r => setImmediate(r)); }
 
 let src = fs.readFileSync(APP, 'utf8');
@@ -142,5 +143,61 @@ function may(d, sv, soan) {
   a.chay('SD_MAN.brief.dat({ name: "", loai: "Video", ten: "Nháp cũ", co: ["v916"], tep: [], khoa: "khoa-gia-cu" })');
   await a.mo('go(function () { return scrBrfSoan(""); })'); ra.nhap_cu = !!a.tim('#kbvAi');
   ra.do_dai = JSON.parse(a.chay('JSON.stringify([[{canh:[{giay:"4",loi:"một hai ba"},{giay:"6",loi:"bốn năm sáu"}],giong:""},30],[{canh:[{giay:"40",loi:"' + 'một hai ba '.repeat(40) + '"}],giong:""},30],[{canh:[{giay:"40",loi:"một"}],giong:"Không có giọng đọc"},30]].map(function (x) { var d = kbvDoDai(x[0], x[1], 3); return [d.tong, d.doc, d.qua]; }))'));
+
+  /* ---- nộp video thẳng vào brief ---- */
+  s = may(brief({}, { nop: true, quay: true }), 0); a = appMoi(s, 'quay@vagabond.invalid');
+  const MB = 1048576, khuc = [];
+  a.g.FormData = class { constructor() { this.d = {}; } append(x, y) { this.d[x] = y; } };
+  const tep = (ten, byte) => ({ name: ten, size: byte, slice: (x, y) => ({ dai: y - x }) });
+  let nhan = 0, hong = 0, chan = '', giu = null, het = 0;
+  a.g.setTimeout = f => { Promise.resolve().then(f); return 0; };
+  a.g.fetch = async (u, o) => {
+    const x = o.body.d; khuc.push([+x.vi_tri, x.khuc ? x.khuc.dai : 0]);
+    if (giu) await giu;
+    if (het) throw new Error('mất mạng');
+    /* Khúc đã tới máy chủ mà câu trả lời rớt: máy phải hỏi lại rồi gửi tiếp, không gửi đè. */
+    if (hong && x.khuc) { hong--; nhan += x.khuc.dai; throw new Error('mất mạng'); }
+    if (chan) return { ok: false, status: 417, json: async () => ({ _server_messages: JSON.stringify([JSON.stringify({ message: chan })]) }) };
+    if (x.khuc && +x.vi_tri === nhan) nhan += x.khuc.dai;
+    const xong = nhan === +x.tong;
+    return { ok: true, status: 200, json: async () => ({ message: xong ? { nhan: nhan, ma: 'FILE1', ten: 'video-brief-gia.mp4', url: '/private/files/video-brief-gia.mp4' } : { nhan: nhan } }) };
+  };
+  const cho = async () => { for (let i = 0; i < 30; i++) await nghi(); };
+  const chon = async ds => { a.g.__ds = ds; a.chay('brfVdNhan(BRF.nop, window.__ds, function () { brfVe(BRF.d); })'); await cho(); };
+  await a.mo('scrBrfXem("' + MA + '")');
+  await chon([tep('nang.mp4', 51 * MB)]); ra.vd_nang = [khuc.length, a.g.__bao.slice(-1)[0]]; ra.vd_dan = String(a.tl.body.innerHTML);
+  let moKhoa; giu = new Promise(r => { moKhoa = r; });
+  await chon([tep('a.mp4', 5 * MB)]);
+  ra.vd_dang_tai = [!!a.tim('#brfVdTai'), a.tim('#brfNop').hasAttribute ? a.tim('#brfNop').hasAttribute('disabled') : null, String(a.tl.body.innerHTML).indexOf('disabled') > 0];
+  await a.mo('brfNopBan()'); ra.vd_chua_nop = s.lan('nop').length;
+  giu = null; hong = 1; moKhoa(); await cho();
+  ra.vd_khuc = khuc.slice(); ra.vd_xong = [nhan === 5 * MB, a.chay('BRF.nop.tep.length'), a.chay('BRF.nop.tai')];
+  await a.mo('brfNopBan()'); ra.vd_nop = JSON.parse(s.lan('nop')[0].a.tep);
+  a.chay('BRF.nop = { ma: BRF.d.name, tep: [], link: "" }'); nhan = 0; het = 1;
+  await chon([tep('b.mov', 3 * MB)]); ra.vd_dung = [!!a.tim('#brfVdTiep'), a.chay('BRF.nop.tai.loi').indexOf('Mất mạng') === 0];
+  het = 0; await a.bam('#brfVdTiep'); await cho(); ra.vd_tiep = a.chay('BRF.nop.tep.length');
+  chan = 'Chỗ chứa video đang đầy.'; nhan = 0; await chon([tep('c.mp4', MB)]); ra.vd_chan = [a.g.__bao.slice(-1)[0], a.chay('BRF.nop.tai')]; chan = '';
+  a.chay('BRF.nop = { ma: BRF.d.name, tep: [{ ten: "1.mp4" }, { ten: "2.mp4" }, { ten: "3.mov" }], link: "" }'); const truoc = khuc.length;
+  await chon([tep('d.mp4', MB)]); ra.vd_bon = khuc.length - truoc;
+  /* Rời sang brief khác giữa chừng: thôi gửi, không gắn nhầm vào brief kia. */
+  a.chay('BRF.nop = { ma: BRF.d.name, tep: [], link: "" }'); nhan = 0; let mo2; giu = new Promise(r => { mo2 = r; });
+  await chon([tep('e.mp4', 5 * MB)]); a.chay('BRF.nop = { ma: "KHAC", tep: [], link: "" }'); const luc = khuc.length; giu = null; mo2(); await cho();
+  ra.vd_roi = [khuc.length - luc, a.chay('BRF.nop.tep.length')];
+
+  /* ---- xem, góp ý theo giây ---- */
+  const T = (ma, vong, them) => Object.assign({ ma: ma, loai: 'Bản nộp', vong: vong, ten: ma + '.mp4', url: '/private/files/' + ma + '.mp4', link: '', anh: false, video: 1, da_xoa: 0 }, them || {});
+  const GY = [{ ma: 'g1', vong: 1, so: 1, tep: 'v1', chu: '0:12 <b>cắt nhanh', sua_vong: 0 }, { ma: 'g2', vong: 2, so: 2, tep: 'v2', chu: '1:05, nhạc to', sua_vong: 0 }, { ma: 'g3', vong: 2, so: 3, tep: '', chu: 'màu ấm hơn', sua_vong: 0 }];
+  s = may(brief({ trang_thai: 'Chờ giám đốc', vong: 2, tep: [T('v1', 1), T('v2', 2)], gop_y: GY }, { duyet: true }), 1); a = appMoi(s);
+  await a.mo('scrBrfXem("' + MA + '")'); const htm = String(a.tl.body.innerHTML);
+  ra.xem = [htm.indexOf('data-brfvid="v2"') > 0, htm.indexOf('data-brfvid="v1"') > 0, htm.indexOf('▶ 0:12') > 0, htm.indexOf('▶ 1:05') > 0, htm.indexOf('<b>cắt') < 0, htm.indexOf('data-brfden="g3"') < 0];
+  const vid = a.tim('[data-brfvid="v2"]'); let dung = 0; vid.pause = () => { dung++; }; vid.currentTime = 75.4;
+  let macDinh = ''; a.g.__bat = x => { macDinh = x; };
+  a.chay('hoiChu = function (t, n, m, o) { window.__bat([m, o.kiem("1:15"), o.kiem("1:15 cắt"), o.viet_tiep]); return Promise.resolve("1:15 cắt nhanh"); }');
+  await a.bam('[data-brfgiay="v2"]'); ra.gop = [dung, macDinh, s.lan('gop_y')[0].a.tep, s.lan('gop_y')[0].a.chu, String(a.tl.body.innerHTML).indexOf('v2.mp4#t=75.4') > 0];
+  await a.bam('[data-brfden="g1"]'); ra.den = [a.chay('BRF.xem'), String(a.tl.body.innerHTML).indexOf('v1.mp4#t=12') > 0];
+  s = may(brief({ trang_thai: 'Đã duyệt', vong: 1, xoa_video: '2027-01-07', tep: [T('v1', 1, { da_xoa: 1, url: '' })], gop_y: [GY[0]] }), 1); a = appMoi(s);
+  await a.mo('scrBrfXem("' + MA + '")'); const h2 = String(a.tl.body.innerHTML); ra.da_xoa = [h2.indexOf('đã tự xoá') > 0, h2.indexOf('<video') < 0, h2.indexOf('data-brfden') < 0, h2.indexOf('0:12') > 0];
+  ra.so_chung = JSON.parse(a.chay('JSON.stringify([BRF_VD.mb, BRF_VD.so, BRF_VD.khuc])'));
+  ra.moc = JSON.parse(a.chay('JSON.stringify([brfPhutGiay(75.4), brfPhutGiay(0), brfMoc("0:12 a").giay, brfMoc("12:345 a"), brfMoc("lúc 0:12")])'));
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e && e.stack); process.exit(1); });

@@ -161,4 +161,58 @@ def _man():
 	la("gửi góc", k["gui_goc"], 1)
 	dung("không vẽ chữ của người khác thành HTML", k["thoat"])
 	la("nháp cũ không có kịch bản vẫn mở được", k["nhap_cu"], True)
+	from vagabond import video_brief as V
+	MB = V.MB
+	la("màn và máy chủ cùng giới hạn", (k["so_chung"][:2], k["so_chung"][2] <= V.TRAN_KHUC), ([V.TRAN_MB, V.TOI_DA_VIDEO], True))
+	dung("màn nói đúng số ngày tự xoá", "Duyệt xong %d ngày app tự xoá video" % V.GIU_SAU_DUYET in k["vd_dan"])
+	la("nặng quá 50 MB thì không gửi khúc nào", (k["vd_nang"][0], "51 MB" in k["vd_nang"][1]), (0, True))
+	dung("đang tải thì thấy tiến độ, nút Nộp mờ", k["vd_dang_tai"][0] and k["vd_dang_tai"][2])
+	la("đang tải thì không nộp thiếu video", k["vd_chua_nop"], 0)
+	la("rớt câu trả lời thì hỏi lại rồi gửi tiếp đúng chỗ", k["vd_khuc"], [[0, 0], [0, 2 * MB], [0, 0], [2 * MB, 2 * MB], [4 * MB, MB]])
+	la("đủ video, nộp đúng tệp", (k["vd_xong"], k["vd_nop"]), ([True, 1, None], ["FILE1"]))
+	la("mất mạng hẳn thì có Tải tiếp, bấm là xong", (k["vd_dung"], k["vd_tiep"]), ([True, True], 1))
+	la("máy chủ chặn thì báo đúng câu", k["vd_chan"], ["Chỗ chứa video đang đầy.", None])
+	la("video thứ tư không gửi", k["vd_bon"], 0)
+	la("sang brief khác thì thôi, không gắn nhầm", k["vd_roi"], [0, 0])
+	la("xem bản mới, mốc giây thành nút, chữ không thành HTML", k["xem"], [True, False, True, True, True, True])
+	la("góp ý đúng giây, vẽ lại không về đầu video", k["gop"], [1, ["1:15 ", "Ghi thêm cần sửa gì ở giây này.", "", 1], "v2", "1:15 cắt nhanh", True])
+	la("mốc của bản cũ mở lại bản cũ", k["den"], [1, True])
+	la("video đã xoá: còn góp ý, không còn khung phát", k["da_xoa"], [True, True, True, True])
+	la("mốc giây", k["moc"], ["1:15", "0:00", 12, None, None])
 	la("độ dài", k["do_dai"], [[10, 2, False], [40, 40, True], [40, 0, True]])
+
+
+@ca("v1284 video brief: đêm nào xoá video nào, không đụng bản đang chờ và bản còn góp ý")
+def _xoa():
+	from vagabond import video_brief as V
+	t = lambda n, v, ten="a.MP4", url="/private/files/a.mp4": {"name": n, "vong": v, "ten_tep": ten, "file_url": url}
+	ba = [t("mau", 0), t("b1", 1), t("b2", 2), t("b3", 3), t("anh", 1, "a.jpg"), t("link", 1, "", ""), t("mat", 1, "a.mp4", "")]
+	g = lambda v, sua=0: {"vong": v, "sua_vong": sua}
+	x = lambda tt, gy, nay="2026-12-31", **k: V.can_xoa(dict({"trang_thai": tt, "vong": 3, "doi_luc": "2026-12-20 10:00:00", "duyet_luc": None}, **k), ba, gy, nay)
+	la("đang chờ duyệt: giữ bản mới và bản ngay trước", x(B.TT_DUYET, []), ["b1"])
+	la("bản 1 còn góp ý chưa sửa thì giữ để so", x(B.TT_GD, [g(1)]), [])
+	la("góp ý đã sửa thì thôi giữ", x(B.TT_SUA, [g(1, 2)]), ["b1"])
+	la("chờ duyệt lâu mấy cũng không xoá bản đang chờ", x(B.TT_GD, [], "2027-06-01"), ["b1"])
+	la("bỏ dở 30 ngày", (x(B.TT_SUA, [g(1)], "2027-01-18"), x(B.TT_SUA, [g(1)], "2027-01-19")), ([], ["b1", "b2", "b3"]))
+	d = {"duyet_luc": "2026-12-28 23:59:00", "doi_luc": "2026-12-29 08:00:00"}
+	la("duyệt xong: ngày 6 giữ, ngày 7 xoá hết", (x(B.TT_XONG, [], "2027-01-03", **d), x(B.TT_XONG, [g(1)], "2027-01-04", **d)), ([], ["b1", "b2", "b3"]))
+	la("màn báo đúng ngày xoá", (str(V.hen_xoa(B.TT_XONG, d["duyet_luc"])), V.hen_xoa(B.TT_DUYET, None)), ("2027-01-04", None))
+	la("huỷ", (x(B.TT_HUY, [], "2026-12-26"), x(B.TT_HUY, [], "2026-12-27")), ([], ["b1", "b2", "b3"]))
+
+
+@ca("v1284 video brief: khúc nối đúng chỗ, gửi lại không nối hai lần, tệp tạm bỏ dở được dọn")
+def _khuc():
+	import tempfile
+	from vagabond import video_brief as V
+	with tempfile.TemporaryDirectory() as td:
+		p = os.path.join(td, "a.khuc")
+		la("khúc đầu", V.ghi_khuc(p, 0, b"abc", 7), (3, True))
+		la("gửi lại khúc đầu", V.ghi_khuc(p, 0, b"abc", 7), (3, False))
+		la("nhảy cóc", V.ghi_khuc(p, 5, b"zz", 7), (3, False))
+		la("quá tổng", V.ghi_khuc(p, 3, b"defgh", 7), (3, False))
+		la("khúc cuối", V.ghi_khuc(p, 3, b"defg", 7), (7, True))
+		la("ruột tệp", open(p, "rb").read(), b"abcdefg")
+		open(os.path.join(td, "khac.txt"), "w").close()
+		moi = os.path.getmtime(p)
+		la("chưa quá một ngày thì giữ", V.don_tam(td, moi + 23 * 3600), 0)
+		la("quá một ngày thì xoá, không đụng tệp khác", (V.don_tam(td, moi + 25 * 3600), os.listdir(td)), (1, ["khac.txt"]))

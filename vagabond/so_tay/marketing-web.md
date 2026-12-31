@@ -557,11 +557,12 @@ Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời
 2. Có góc hay hơn thì bấm [[Ghi góc quay]] ở cảnh đó. Có cảnh mới thì bấm [[＋ Thêm cảnh của bạn]].
 3. Bấm [[Gửi góc quay]] để người giao xem trước. Không phải chờ trả lời.
 4. Lúc quay, xong cảnh nào bấm [[Đánh dấu đã quay]]. Cần thu giọng thì bấm [[Chép lời đọc]].
-5. Dựng xong bấm [[Dán link]], dán link Drive rồi bấm Nộp bản 1.
+5. Dựng xong bấm [[＋ Chọn video]], chọn video MP4 hoặc MOV, chờ tải xong rồi bấm Nộp bản 1. Mất mạng giữa chừng thì bấm [[Tải tiếp]].
 
 **Lưu ý**
-- Link phải mở quyền xem cho người có link.
-- Bị trả lại: góp ý ghi phút giây trước, ví dụ 0:12 cắt nhanh hơn. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+- Mỗi video tối đa 50 MB, mỗi lần nộp tối đa 3 video. Nặng hơn thì xuất lại 1080p, hoặc bấm [[Dán link]] Drive và mở quyền xem cho người có link.
+- Giữ màn hình mở tới khi tải xong. Luôn giữ bản gốc: app tự xoá video sau khi duyệt 7 ngày.
+- Bị trả lại: bấm mốc giây ở góp ý (▶ 0:12) để xem đúng chỗ cần sửa. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
 
 ## Nhận brief, nộp bản thiết kế
 Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
@@ -584,6 +585,29 @@ Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là m�
 - Link phải mở quyền xem cho người có link.
 - Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
 
+## Xem, góp ý và duyệt video
+Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video tự xoá, reel
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Góp ý ở giây đang dừng]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, bấm phát video của bản mới nhất.
+2. Dừng ở chỗ cần sửa, bấm [[Góp ý ở giây đang dừng]]. Mốc giây tự điền, chỉ ghi cần sửa gì.
+3. Bấm Trả lại (kèm số góp ý) để người quay sửa, hoặc [[Duyệt]]. Marketing duyệt trước, giám đốc duyệt cuối.
+4. Bản sau: bấm mốc giây ở góp ý cũ (▶ 0:12) để mở lại đúng chỗ đó ở bản cũ mà so.
+5. Cần đăng thì bấm [[Tải về]] trước ngày app tự xoá, ngày này ghi dưới video.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Máy này không phát được video | Bấm [[Tải về]], hoặc nhờ người quay xuất lại MP4 (H.264) |
+| Video này đã tự xoá cho nhẹ app | Hỏi người quay bản gốc |
+
+**Lưu ý**
+- Video tự xoá 7 ngày sau khi duyệt hoặc huỷ, 30 ngày nếu brief bỏ dở. Bản cũ xoá sớm hơn khi góp ý đã sửa hết. Bản đang chờ duyệt không bao giờ tự xoá.
+
 ## Góp ý và duyệt bản thiết kế
 Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng
 
@@ -596,7 +620,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Video: [[＋ Góp ý chung]], ghi phút giây trước (0:12).
+3. Video: xem mục Xem, góp ý và duyệt video.
 4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
 5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
 6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
