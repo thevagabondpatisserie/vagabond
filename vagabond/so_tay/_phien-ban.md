@@ -11,6 +11,18 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1309
+- Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ: tên trên hoá đơn khác tên quán
+- Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+Mới: Hoá đơn khách trả ngay một phần, còn lại công nợ, giờ gom được vào phiếu yêu cầu thanh toán; phiếu và QR chỉ đòi phần còn nợ. | Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+Mới: Giao đơn sỉ không phải chọn kho, mỗi món tự trừ ở kho của nó. Hàng về kho nào thì món chờ ở kho đó tự trừ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Hoá đơn của đơn sỉ tự xuất hoá đơn điện tử lúc 23:00 cùng đơn online, tờ sót thì có cảnh báo. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Khai tên công ty hay hộ kinh doanh đứng tên hoá đơn riêng cho từng quán, tên quán giữ nguyên. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Việc Sales / Quầy: Mở Khách sỉ web, quán nào ghi Chưa khai ở dòng Hoá đơn đứng tên thì bấm vào khai mã số thuế. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Mới: Khách sỉ không tích điểm, không xét hạng, không nhận quà và voucher thành viên. Điểm đã có giữ nguyên trong sổ. Khách sỉ mới mang mã KS. | Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+
 ## v1308
 - Hàng bạn đặt đã nhập kho: app báo ngay
 Mới: Kho ghi sổ phiếu nhập thì điện thoại người đặt hàng báo ngay: đủ hay thiếu, số nhận, phần còn thiếu. Chi tiết đơn mua có ảnh phiếu giao từng đợt. | Hàng bạn đặt đã nhập kho: app báo ngay
@@ -132,6 +144,7 @@ Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn �
 Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
 Sửa: Quà trong ví nằm dòng riêng, ghi rõ là quà. Xoá quà hay bỏ mã không làm mất món khách mua cùng loại. | Khách dùng quà trong ví tại quầy và trên đơn đặt
 Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
+
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.

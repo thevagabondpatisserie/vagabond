@@ -783,6 +783,8 @@ doc_events = {
 			# doi no (khoa GO:THU:) khong ghi so duoc, khong doi khoa lai duoc.
 			# Doc thu_tien.chan_nhap_da_go.
 			"vagabond.thu_tien.chan_nhap_da_go",
+			# v1292: giu dau phieu thu phan khach tra ngay luc ghi so hoa don.
+			"vagabond.thu_tien.giu_dau_ghi_so",
 		],
 		"before_submit": [
 			# Chung tu qua NGAN HANG phai co Uy nhiem chi dinh kem. Chi Dung

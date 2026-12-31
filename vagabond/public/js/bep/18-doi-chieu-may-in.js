@@ -1459,13 +1459,15 @@ function khCtVe() {
       ? '<div style="font-size:12.5px;color:#0f766e;font-weight:700;margin-top:5px">' + h(hg.ten_hang || hg.name) +
         (hg.giam_gia ? ' · giảm ' + money(hg.giam_gia) + '%' : '') +
         (hg.tich_diem ? ' · tích ' + money(hg.tich_diem) + '%' : '') + '</div>'
-      : '<div style="font-size:12.5px;color:#b45309;font-weight:700;margin-top:5px">Chưa xếp hạng</div>') +
+      : khHs.ly_si ? '' : '<div style="font-size:12.5px;color:#b45309;font-weight:700;margin-top:5px">Chưa xếp hạng</div>') +
     '</div></div>';
 
   if (khHs.la_gop) {
     html += '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;font-size:13px;color:#92400e;line-height:1.6">' +
       'Đây là giỏ dùng chung cho khách vãng lai, không phải một người thật. Không gắn hạng và không tích điểm cho bản ghi này.</div>';
   }
+  /* v1287: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. */
+  if (khHs.ly_si) html += '<div class="card" style="padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13.5px;color:#344054;line-height:1.6">' + h(khHs.ly_si) + '</div>';
 
   /* v614 CRM: nhóm khách, đồng ý nhận tin, món hay mua, nhật ký liên hệ.
      Đọc riêng sau khi vẽ (crmGanHoSo trong 58-crm.js) để màn hồ sơ không phải
@@ -1474,17 +1476,17 @@ function khCtVe() {
 
   /* --- The thanh vien --- */
   html += '<div class="sec">Thẻ thành viên</div><div class="card" style="padding:4px 14px 10px">' +
-    khO('Điểm hiện có', money(the.diem || 0) + ' điểm') +
+    khO('Điểm hiện có', money(the.diem || 0) + ' điểm') + (khHs.ly_si ? '' :
     khO('Chi tiêu trong kỳ xét', money(the.tien_ky || 0) + ' đ', (the.so_thang || 12) + ' tháng gần nhất, đã cộng phần tiêu bên Fabi') +
     khO('Hạng đủ điều kiện', the.hang_du_dieu_kien || '', the.hang_du_dieu_kien && hg.name && the.hang_du_dieu_kien !== hg.name ? 'khác hạng đang gắn' : '') +
     (the.hang_tiep
       ? khO('Còn thiếu để lên ' + the.hang_tiep, money(the.con_thieu) + ' đ')
       : khO('Hạng tiếp theo', '', 'đang ở hạng cao nhất theo chi tiêu')) +
-    khO('Hạng tính từ ngày', khNgay(d.vgb_hang_tu)) +
+    khO('Hạng tính từ ngày', khNgay(d.vgb_hang_tu))) +
     '</div>';
 
   /* --- Gan hang --- */
-  if (!khHs.la_gop) {
+  if (!khHs.la_gop && !khHs.ly_si) {
     html += '<div class="card" style="padding:11px 12px">' +
       '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin-bottom:8px">GẮN HẠNG</div>' +
       kmHangChip(khDsHang.map(function (x) {

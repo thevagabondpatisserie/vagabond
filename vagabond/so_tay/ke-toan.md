@@ -576,6 +576,7 @@ Khách sỉ, khách VIP gom nhiều hoá đơn trả một lần. Màn có ba th
 | Tài khoản ngân hàng nhận tiền (MB: 11211) | 131 (khách, gắn hoá đơn) | Phiếu thu được ghi sổ |
 
 **Lưu ý**
+- Hoá đơn khách trả ngay một phần (chuyển khoản, thẻ, tiền mặt), còn lại công nợ: gom như hoá đơn khác, phiếu và QR chỉ đòi phần còn nợ.
 - Khách chuyển đúng QR thì SePay tự khớp và tự xoá nợ.
 - Tiền đã về mà phiếu thu chưa ghi sổ thì sổ cái vẫn tính là nợ.
 

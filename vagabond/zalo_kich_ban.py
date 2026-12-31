@@ -1156,7 +1156,7 @@ def _voucher_con_dung(ma):
 	"""Mã riêng còn dùng được không. Trả (bản ghi, lý do không gửi)."""
 	if not ma:
 		return None, "Dòng tin không gắn mã."
-	v = frappe.db.get_value("Vagabond Voucher", ma, ["ma", "ctkm", "trang_thai", "han_dung", "danh_cho"], as_dict=True)
+	v = frappe.db.get_value("Vagabond Voucher", ma, ["ma", "ctkm", "trang_thai", "han_dung", "danh_cho", "gui_cho", "chi_nguoi_nhan"], as_dict=True)
 	if not v:
 		return None, "Không còn mã %s." % ma
 	if v.get("trang_thai") != "Chua dung":
@@ -1169,9 +1169,10 @@ def _voucher_con_dung(ma):
 
 def _ho_so(khach):
 	"""Thông tin khách cần để gửi: tên, số Zalo, đồng ý, điểm, hạng."""
+	from vagabond.gia_si_don import la_nhom_si as _la_si
 	from vagabond.lib import sdt84
 
-	cu = frappe.db.get_value("Customer", khach, ["customer_name", "mobile_no", "vgb_diem", "vgb_hang", "vgb_sinh_nhat"], as_dict=True) or {}
+	cu = frappe.db.get_value("Customer", khach, ["customer_name", "mobile_no", "vgb_diem", "vgb_hang", "vgb_sinh_nhat", "customer_group"], as_dict=True) or {}
 	hs = frappe.db.get_value("Vagabond Ho So CRM", khach, ["sdt", "dy_zalo", "khong_quang_cao", "kenh_nhac_sn"], as_dict=True) or {}
 	return {
 		"ten": ten_goi(cu.get("customer_name") or khach),
@@ -1180,6 +1181,7 @@ def _ho_so(khach):
 		"kqc": 1 if int(hs.get("khong_quang_cao") or 0) else 0,
 		"diem": cu.get("vgb_diem") or 0,
 		"hang": cu.get("vgb_hang") or "",
+		"si": 1 if _la_si(cu.get("customer_group")) else 0,
 		"sinh_nhat": cu.get("vgb_sinh_nhat"),
 		"kenh_nhac": hs.get("kenh_nhac_sn") or "",
 	}
@@ -1723,7 +1725,7 @@ def _gia_tri_sau_mua(row, kh):
 
 COT_CTKM = ["name", "ten", "cach_ma", "bat", "cach_thuc", "kieu_giam", "gia_tri", "gia_dong", "giam_toi_da", "hd_toi_thieu", "sl_toi_thieu",
 	"tu_ngay", "den_ngay", "han_ma",
-	"doi_tuong", "hang_khach", "nhom_khach", "vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay"]
+	"doi_tuong", "hang_khach", "nhom_khach", "vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "qr_tu_luc", "hc_tu_ngay"]
 
 
 def _doc_ctkm(ten):
@@ -1772,11 +1774,11 @@ def ghi_doi_tuong(km):
 	return "Chỉ áp cho %s, khách khác được bỏ qua" % ai
 
 
-def _hop_doi_tuong(km, khach, sdt):
+def _hop_doi_tuong(km, khach, sdt, v=None):
 	"""Cùng một phép kiểm đối tượng với quầy (một nguồn: khuyen_mai)."""
 	from vagabond import khuyen_mai
 
-	return khuyen_mai._hop_doi_tuong(km, khach, sdt)
+	return khuyen_mai._hop_doi_tuong(km, khach, sdt, v)
 
 
 def _huy_voucher(ma, ly_do):
@@ -1806,6 +1808,17 @@ def _la_doi_chung(c, kb, row):
 	return False
 
 
+# v1287: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. Vẫn nhận mã đền bù (kiểu co_san), tin hoàn điểm đã trừ và lời mời đặt Tết.
+TIN_KHACH_SI = ("hoan_diem", "dat_som_tet")
+
+
+def _cai_dich_danh(c):
+	"""Kịch bản phát mã gắn chương trình cài riêng cho nhóm hay tên khách thì khách sỉ được chọn vẫn nhận tin."""
+	from vagabond import khuyen_mai
+
+	return khuyen_mai.cai_dich_danh(_doc_ctkm(c.get("ctkm")))
+
+
 def _gui_mot(c, row):
 	"""Gửi một dòng chờ. Trả mã lỗi Zalo (0 là được, None là lỗi riêng dòng
 	đã ghi sổ không cần dừng lượt)."""
@@ -1814,6 +1827,9 @@ def _gui_mot(c, row):
 	kh = _ho_so(row.khach)
 	if not kh["sdt84"]:
 		_xong(row.name, TT_BO, "Khách chưa có số điện thoại.")
+		return None
+	if kh.get("si") and kb.get("kieu") != "co_san" and ma_kb not in TIN_KHACH_SI and not (kb["km"] and _cai_dich_danh(c)):
+		_xong(row.name, TT_BO, "Khách sỉ không nhận tin điểm, quà của khách lẻ.")
 		return None
 	ma_v = None
 	ma_huy = None  # chỉ huỷ mã do chính lượt này phát, không huỷ mã Ví quà đã có
@@ -1853,7 +1869,7 @@ def _gui_mot(c, row):
 			return None
 		# Codex PR 548 c02f2be: mã có sẵn cũng phải đúng đối tượng của chương
 		# trình, không thì quầy (khuyen_mai.tinh) từ chối mã đã hứa.
-		ok_dt, ly_dt = _hop_doi_tuong(km, row.khach, kh["sdt84"])
+		ok_dt, ly_dt = _hop_doi_tuong(km, row.khach, kh["sdt84"], v)
 		if not ok_dt:
 			_xong(row.name, TT_BO, "Khách không thuộc đối tượng của chương trình ưu đãi: %s." % ly_dt)
 			return None

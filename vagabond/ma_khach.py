@@ -13,8 +13,8 @@ la nguyen cai ten do. Ba cai gia phai tra:
      tay, chac chan co trung, co khoang trang thua, co viet hoa viet thuong
      lan lon - dung no lam khoa la nhan lay het mo hon do lam khoa.
 
-Nay moi khach moi mang mot ma ngan theo NHOM: KL cho khach le, SI cho khach
-si, DN cho khach doanh nghiep, SA cho san giao do an, NB cho noi bo. Nhin
+Nay moi khach moi mang mot ma ngan theo NHOM: KL cho khach le, KS cho khach
+si (truoc 31/12/2026 la SI), DN cho khach doanh nghiep, SA cho san giao do an, NB cho noi bo. Nhin
 ma la biet ngay khach thuoc dien nao ma khong phai mo ra xem.
 
 Khach CU giu nguyen ma cu. Doi ma cua 1.545 khach dang chay la doi khoa
@@ -39,18 +39,21 @@ from vagabond.lib import sdt_so as _so
 # cung thi nhom moi rot het xuong ma mac dinh ma khong ai biet.
 # Xet theo THU TU trong danh sach, khop cai dau tien thi dung lai.
 TIEN_TO = [
-	(("sỉ", "si b2b", "wholesale", "b2b"), "SI"),
+	(("sỉ", "si b2b", "wholesale", "b2b"), "KS"),
 	(("doanh nghiệp", "quà tặng", "corporate", "company"), "DN"),
 	(("sàn", "giao đồ ăn", "platform"), "SA"),
 	(("nội bộ", "nhân viên", "internal"), "NB"),
 	(("lẻ", "retail", "individual"), "KL"),
 ]
 MAC_DINH = "KH"
+# Dau ma tung dung: khong cap moi nua nhung van la ma dung khuon, de ho so cu
+# hay nhap lai khong bi doi ma. SI la khach si truoc v1287 (anh Viet 31/12/2026: "KS cho giong KL").
+TIEN_TO_CU = ("SI",)
 SO_CHU_SO = 6
 
 # Ma da dung khuon roi thi khong dat lai. De khi khoi phuc du lieu hoac
 # import lai mot khach cu, ma cua ho khong bi doi thanh mot ma khac.
-MAU_MA = re.compile(r"^(?:%s|%s)\d{%d}$" % ("|".join(t for _, t in TIEN_TO), MAC_DINH, SO_CHU_SO))
+MAU_MA = re.compile(r"^(?:%s|%s)\d{%d}$" % ("|".join([t for _, t in TIEN_TO] + list(TIEN_TO_CU)), MAC_DINH, SO_CHU_SO))
 
 
 def tien_to(nhom):
@@ -68,7 +71,11 @@ def ma_moi(nhom):
 	khong dung frappe.db.count: dem ban ghi vua cham vua dung nhau khi hai
 	nguoi cung tao khach mot luc, va import 50.000 dong thi de trung."""
 	tt = tien_to(nhom)
-	return "%s%s" % (tt, getseries(tt, SO_CHU_SO))
+	while True:
+		ma = "%s%s" % (tt, getseries(tt, SO_CHU_SO))
+		# v1287: quan si cu doi SI000002 thanh KS000002 thi so do da co chu, nhay tiep.
+		if not frappe.db.exists("Customer", ma):
+			return ma
 
 
 def dat_ma(doc, method=None):

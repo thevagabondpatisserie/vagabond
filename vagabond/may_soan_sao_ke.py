@@ -461,7 +461,8 @@ def ghi_thu(g, r):
 	"""Phiếu thu NHÁP, chưa vào sổ: ghi sổ ở Công nợ, Tiền đã về, sau khi có ảnh chuyển khoản khách gửi."""
 	from vagabond import thu_tien
 
-	kq = thu_tien.lap_phieu_thu_theo_gd([r["hoa_don"]], g, r["tien"], "Máy khớp theo số hoá đơn trong nội dung chuyển khoản.")
+	kq = thu_tien.lap_phieu_thu_theo_gd([r["hoa_don"]], g, r["tien"], "Máy khớp theo số hoá đơn trong nội dung chuyển khoản.",
+		ca_to=True)
 	cau = "Đã lập phiếu thu nháp %s, chờ ảnh chuyển khoản khách gửi" % kq["pe"]
 	return {"ok": 1, "ma": kq["pe"], "nhan": cau, "loi_nhan": cau + "."}
 

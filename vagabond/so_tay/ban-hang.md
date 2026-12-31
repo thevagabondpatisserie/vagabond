@@ -317,6 +317,31 @@ Khách thuộc hạng đang bật phần trăm giảm thì máy tự giảm ngay
 - Đơn GrabFood, BeFood, GreenSM Food, ShopeeFood và Khách sỉ không giảm theo hạng.
 - Phần trăm giảm của từng hạng: việc này do giám đốc quyết.
 
+## Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+Từ khoá: khách sỉ, mã KS, mã SI, điểm khách sỉ, hạng khách sỉ, quán sỉ tích điểm, voucher khách sỉ, KL, khách lẻ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Thu ngân | Khách hàng, Bán tại quầy | Không có nút riêng |
+
+Khách thuộc nhóm Khách sỉ đã có giá sỉ riêng, nên hệ thống tách khỏi chương trình thành viên.
+
+**Khách sỉ không có**
+- Tích điểm khi mua, dùng điểm ở quầy, trên web, trên link đơn.
+- Hạng thành viên và phần giảm theo hạng.
+- Quà chào mừng, quà sinh nhật, Ví quà, hộ chiếu bánh, tin Zalo báo điểm.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Khách sỉ hưởng giá sỉ riêng nên không áp điểm, hạng, quà của khách lẻ. | Khách này là quán sỉ. Nhóm khách khai nhầm thì nhờ Kế toán đổi nhóm |
+
+**Lưu ý**
+- Điểm và mã quà thành viên quán đã có từ trước vẫn nằm trong sổ, chỉ không dùng được.
+- Mã đền bù, chương trình cài riêng cho nhóm khách sỉ hay đúng tên quán thì vẫn dùng được.
+- Khách lẻ, công ty có giá hợp đồng vài món mà không ở nhóm Khách sỉ thì vẫn tích điểm như thường.
+- Khách sỉ mới mang mã KS và sáu số. Mã SI cũ vẫn tìm được cho tới khi đổi sang KS.
+
 ## Phát voucher vào Ví quà thành viên
 Từ khoá: ví quà, ví quà thành viên, voucher thành viên, quà sinh nhật, voucher tháng sinh nhật, phát vào ví quà, trang thành viên, mã dùng một lần, chỉ người nhận dùng, số lần nhận, mỗi năm một lần
 
@@ -3056,16 +3081,37 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
 6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
 7. Bấm [[Phân công giao hàng]] hoặc Gọi xe.
-8. Bấm [[Giao hàng và xuất hoá đơn]]. Kho thiếu bánh vẫn xuất được, hàng về máy tự trừ. Giao rồi chưa xuất thì nằm ở Cần xử lý.
+8. Bấm [[Giao hàng và xuất hoá đơn]]. Mỗi món tự trừ ở kho của nó. Kho thiếu vẫn xuất được, hàng về tự trừ.
 
 **Lưu ý**
-- Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
-- Quán điền nơi giao lúc đặt web, lần sau tự điền.
+- Giá sỉ, duyệt khách: giám đốc quyết.
+- Giao rồi chưa xuất hoá đơn thì nằm ở Cần xử lý. Hoá đơn điện tử tự xuất 23:00.
 - Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
 - Người giao không thu tiền.
 - Bếp, Kho xem ở đây.
+
+## Đơn sỉ: tên trên hoá đơn khác tên quán
+Từ khoá: hoá đơn đứng tên, tên pháp nhân khách sỉ, mã số thuế khách sỉ, hộ kinh doanh, xuất hoá đơn công ty cho quán, đổi tên quán, bán cho người tiêu dùng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Kế toán | Khách sỉ web, Đơn hàng | [[Khai tên xuất hoá đơn]], [[Tra]], [[Lưu]] |
+
+Quán vẫn hiện tên quen trên mọi màn. Tên công ty hay hộ kinh doanh chỉ in trên hoá đơn.
+
+**Các bước**
+1. Khách sỉ web, bấm vào quán, bấm dòng Hoá đơn đứng tên.
+2. Gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, thêm email nhận hoá đơn.
+3. Bật Đặt làm mặc định rồi bấm [[Lưu]]. Các đơn xuất hoá đơn từ lúc đó dùng tên này.
+4. Quên khai thì lúc giao hàng vẫn khai được: bấm [[Khai tên xuất hoá đơn]].
+
+**Lưu ý**
+- Không đổi tên quán để ra đúng hoá đơn.
+- Quán chưa khai mã số thuế thì hoá đơn ghi Bán cho người tiêu dùng.
+- Hoá đơn đã xuất giữ nguyên.
+- Danh sách công ty này dùng chung với Madeleine.
 
 ## Phí giao của đơn sỉ dưới 3 triệu
 Từ khoá: phí giao đơn sỉ, miễn phí giao đơn sỉ, tiền ship đơn sỉ, phí ship khách sỉ, đơn sỉ dưới 3 triệu, điền phí giao, đổi phí giao
