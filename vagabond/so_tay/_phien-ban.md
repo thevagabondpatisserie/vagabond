@@ -17,6 +17,14 @@ Mới: Kho ghi sổ phiếu nhập thì điện thoại người đặt hàng b�
 Việc Kế toán / Thu mua: Bấm vào thông báo để mở đúng đơn, xem số nhận và ảnh. Muốn điện thoại rung thì bật thông báo của app. | Hàng bạn đặt đã nhập kho: app báo ngay
 Việc Bếp / Kho: Chụp phiếu giao lúc nhận hàng rồi ghi sổ như mọi ngày. Hàng nhập từ đơn mua thì không cần nhắn tay "đã nhận đủ" vào nhóm. | Hàng bạn đặt đã nhập kho: app báo ngay
 
+## v1307
+- Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
+Mới: Một đề xuất ghi được nhiều size, mỗi size một giá, duyệt ra mỗi size một mã. Size chọn bằng nút, hệ thống gợi ý nhóm, size, giá và thành phần từ các món tương tự đang bán. | Đề xuất món mới và Kế toán tạo mã
+Việc Bếp / Kho: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
+Việc Marketing: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
+Việc Kế toán / Thu mua: Xem giá từng size cạnh giá gợi ý, bấm Duyệt và tạo mã một lần cho mọi size. Phiếu cũ ghi gộp nhiều size thì Trả lại. | Kế toán duyệt đề xuất món mới
+
 ## v1306
 - Madeleine: phân biệt khách Vagabond, khách Sonneto
 - Madeleine: trả lời khách Sonneto

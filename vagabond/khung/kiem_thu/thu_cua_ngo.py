@@ -578,7 +578,7 @@ CUA_NGO = {
 		"ghi_so", "lich_su", "nhat_ky", "ban_da_xoa", "sua_nhap", "tao_moi", "xuat_excel"],
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
-	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
+	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai", "thanh_phan_goi_y"],
 	# v838 sổ Thiết bị và bảo trì (hướng B #804): ghi, luu_may kiểm vai trong hàm, Báo hỏng mở cho mọi nhân viên.
 	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
 	"don_event.py": ["bep_da_xem", "bep_duyet_doi", "bo_phan_bam", "chi_tiet", "danh_sach", "huy", "luu", "tim_hop", "tim_khach", "tim_mon", "tinh_mon", "tra_sau"],

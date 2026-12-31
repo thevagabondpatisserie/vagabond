@@ -934,6 +934,12 @@
 - Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
 - Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.
 
+## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1307)
+- Anh Việt: "làm sao để máy có thể gợi ý được phần này nữa, gợi ý từ những mã tương tự, rồi để cho người ta hạn chế tối đa chuyện nhầm lẫn, không cho viết tự do, làm thành các field rõ ràng."
+- Một đề xuất nhiều size, mỗi size một giá và một mã. Size chỉ chọn trong khuôn `size_mon.py`; chữ gắn vào tên mã do máy viết ("size 12cm", web đọc được). Ô quy cách ghi gộp nhiều size thì không mở được mã ở mọi đường của `danh_muc.mo_ma`.
+- Nhóm, size, giá, thành phần gợi ý từ món đang bán. Size chưa món nào có thì nói chưa có gợi ý, không bịa số. Giá lệch nhiều chỉ nhắc, không chặn.
+- Duyệt là tất cả hoặc không: hỏng một size thì không mã nào được tạo. Ca chốt `thu_mon_nhieu_size_1293` (khung và bench).
+
 ## Kho ghi sổ phiếu nhập thì báo ngay người đặt hàng (anh Việt duyệt 31/12/2026, v1308)
 - Báo riêng người lập đơn mua, ngay lúc phiếu nhập vào sổ: số nhận, phần còn thiếu theo đơn, số ảnh phiếu giao. Link mở thẳng đơn đó.
 - Chỉ thông báo điện thoại và chuông trong app. Không thêm tin máy vào nhóm Zalo. Nhật ký 22:00 của Kho giữ nguyên.

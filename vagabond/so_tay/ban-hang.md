@@ -3791,31 +3791,44 @@ Trước đây: khách muốn bánh Candle màu khác phải nhắn Sales, Sales
 - Khách bấm Mua lại ở trang Thành viên thì giỏ giữ đúng màu của đơn cũ; màu đã ngừng bán thì về màu sẵn.
 
 ## Đề xuất món mới và Kế toán tạo mã
-Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuất món, BANU, nhóm Zalo tạo code
+Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuất món, BANU, nhóm Zalo tạo code, nhiều size, bốn size, mỗi size một giá, size khác
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên | Đề xuất món mới | [[Gửi Kế toán tạo mã]] |
-| Kế toán | Việc cần làm, dòng Món mới chờ mã | [[Duyệt và tạo mã]] |
 
-Thay nhóm Zalo "Tạo code món mới".
+Thay nhóm Zalo "Tạo code món mới". Phần của Kế toán ở mục Kế toán duyệt đề xuất món mới.
 
 **Người đề xuất**
 1. Sản xuất, nhóm Công thức, bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
-2. Chụp ảnh, gõ tên, chọn Nhóm món, ghi quy cách nếu có.
-3. Ghi giá bán, chưa chắc thì bấm [[Dùng giá gợi ý]]. Ghi thành phần, bấm [[Gửi Kế toán tạo mã]].
+2. Chụp ảnh, gõ tên món, không ghi size vào tên. Chạm nhóm hệ thống gợi ý, hoặc chọn Nhóm món.
+3. Mục Size và giá: chạm mọi size sẽ bán, mỗi size ra một dòng để ghi giá. Size chưa có nút thì bấm [[＋ Size khác]]. Món chỉ có một cỡ thì chạm [[Một cỡ]].
+4. Chưa chắc giá thì chạm số ở cột Gợi ý. Muốn nhanh hơn, bấm [[Chép size và giá của món này]] ở một món tương tự: size và giá món đó chép xuống phiếu, rồi sửa.
+5. Bấm [[Chọn thành phần]], tìm và chọn. Tên chưa có thì bấm [[＋ Tên chưa có]].
+6. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
 
-**Kế toán**
-1. Việc cần làm, chạm dòng Món mới chờ mã. Đổi nhóm nếu cần, xem Mã dự kiến.
-2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mã, đặt giá, gắn ảnh, báo Zalo.
-3. Bấm [[Đồng bộ mã này sang Pancake]], rồi [[Đưa lên web]] nếu bán trên web.
+**Lưu ý**
+- Bánh bốn size vẫn là một đề xuất, không lập bốn phiếu.
+- Thêm size mới cho món đang bán: đề xuất đúng tên món đó, chỉ chọn size chưa có. Size đã có mã thì hệ thống báo mã.
+- Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
+
+## Kế toán duyệt đề xuất món mới
+Từ khoá: duyệt món mới, tạo mã món, cấp mã, trả lại đề xuất món, mã dự kiến, tiền tố mã, nhiều size
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Việc cần làm, dòng Món mới chờ mã | [[Duyệt và tạo mã]] |
+
+1. Việc cần làm, chạm dòng Món mới chờ mã. Đổi nhóm nếu cần, xem giá từng size cạnh giá gợi ý và Mã dự kiến.
+2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mỗi size một mã, đặt giá, gắn ảnh, báo Zalo. Phiếu nhiều size thì nút ghi rõ số mã.
+3. Bấm [[Sang Pancake]], rồi [[Đưa lên web]] nếu bán trên web. Nhiều size thì có nút làm một lần cho tất cả.
 4. Sai giá hay thiếu thông tin thì bấm [[Trả lại người đề xuất]] và ghi lý do.
 
 **Lưu ý**
+- Phiếu cũ ghi gộp nhiều size vào một ô: Kế toán bấm [[Trả lại người đề xuất]] để ghi giá từng size.
 - Giá do người đề xuất chốt; Kế toán không sửa giá, sai thì Trả lại.
 - Báo "Đã có mã": món đã có rồi thì dùng mã cũ. Là món khác thì bấm [[Trả lại người đề xuất]] để đổi tên cho khác.
 - Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
-- Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
 ## Madeleine: gửi ảnh, video, báo giá cho khách
 Từ khoá: gửi ảnh, gửi video, gửi tài liệu, gửi file, đính kèm, xem ảnh to, phóng to ảnh, báo giá PDF, Word, Excel, chat tư vấn khách

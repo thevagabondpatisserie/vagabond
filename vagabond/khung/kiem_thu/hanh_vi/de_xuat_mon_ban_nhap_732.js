@@ -84,7 +84,7 @@ function appMoi(khoChung) {
 function doc(a) {
   const f = a.chay('DXM.f') || {};
   const ve = a.chay('window.VE');
-  return { co_phieu: !!a.chay('DXM.f'), name: f.name || '', ten: f.ten_mon || '', gia: String(f.gia_ban || ''), tt: f.trang_thai || null,
+  return { co_phieu: !!a.chay('DXM.f'), name: f.name || '', ten: f.ten_mon || '', gia: String(((f.cac_size || [])[0] || {}).gia_ban || ''), tt: f.trang_thai || null,
     sua: !!(f.quyen && f.quyen.sua), man: (ve[ve.length - 1] || '').split('|')[0], ve_ten: (ve[ve.length - 1] || '').indexOf(f.ten_mon || '@@') > 0 };
 }
 
@@ -104,7 +104,7 @@ const NO_NEN = [];
     const kho = khoMoi();
     const a = appMoi(kho);
     a.chay('dxmMoi()'); await nghi();
-    a.chay('DXM.f.ten_mon = "Bánh Giả Nháp Mới"; DXM.f.nhom = "Nhóm Giả"; DXM.f.gia_ban = "85.000"; sdLuuNgay();');
+    a.chay('DXM.f.ten_mon = "Bánh Giả Nháp Mới"; DXM.f.nhom = "Nhóm Giả"; DXM.f.cac_size = [{ k: "", gia_ban: "85.000" }]; sdLuuNgay();');
     kq.moi = await moLai(kho);
   }
   /* 2. Phiếu bị Trả lại, sửa dở, tải lại: đọc lại máy chủ, còn sửa được thì ghép nháp. */
@@ -113,7 +113,7 @@ const NO_NEN = [];
     const kho = khoMoi();
     const a = appMoi(kho);
     a.chay('dxmMo')('DXM-GIA-0001'); await nghi();
-    a.chay('DXM.f.ten_mon = "Bánh Giả Đã Sửa"; DXM.f.gia_ban = "95.000"; DXM.f.trang_thai = "Đã tạo mã"; DXM.f.name = "DXM-GIA-KHAC"; sdLuuNgay();');
+    a.chay('DXM.f.ten_mon = "Bánh Giả Đã Sửa"; DXM.f.cac_size = [{ k: "", gia_ban: "95.000" }]; DXM.f.trang_thai = "Đã tạo mã"; DXM.f.name = "DXM-GIA-KHAC"; sdLuuNgay();');
     kq.tra_lai = await moLai(kho);
     /* 3. Cùng bản nháp, nhưng phiếu đã được gửi lại ở máy khác (Chờ Kế toán): không ghép nháp. */
     MAY_CHU.tt = 'Chờ Kế toán';
