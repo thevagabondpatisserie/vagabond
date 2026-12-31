@@ -1271,25 +1271,25 @@ Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số ng
 - Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
-Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công, lọc chi nhánh
+Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công, lọc chi nhánh, lọc bộ phận, lọc ca, tìm nhân viên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý, Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Khoá kỳ tháng]], [[Xuất Excel]] |
 
 **Các bước**
-1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
+1. Chip Ngày: xem hôm nay, hôm qua hay chọn ngày. Bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
 2. Chạm một ca để mở màn Chi tiết ca (giờ máy chấm, giờ công, số công, nhật ký sửa giờ). Cần sửa thì chọn lý do ở thẻ Điều chỉnh giờ, sửa giờ vào, giờ ra, bấm [[Lưu điều chỉnh]]. Giờ sửa dùng để tính công.
 3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất Excel]] để gửi Phòng Nhân sự.
-4. Chip Hôm nay cũng có [[Xuất Excel]]: mỗi ca một dòng, có giờ chấm và giờ đã sửa.
-5. Xem một chi nhánh: bấm chip Chi nhánh, chọn D1, Nhà Văn Hóa hay Bếp Tổng, hoặc Chọn nhiều. [[Xuất Excel]] chỉ gồm ca ở đó, tên tệp và dòng đầu ghi chi nhánh.
+4. Lọc thêm: Chi nhánh, Bộ phận, Loại nhân viên, tìm tên. Ở Ngày có Ca làm; ở Tuần, Tháng có Vấn đề (đi muộn, quên chấm, tăng ca...).
+5. [[Xuất Excel]] có ở Ngày, Tuần, Tháng, chỉ gồm phần đang lọc; tên tệp và dòng đầu ghi rõ bộ lọc.
 
 **Lưu ý**
-- Khoá kỳ xong máy tự gửi tệp tính lương cho Phòng Nhân sự: xem mục Khoá kỳ tự động và gửi tệp tính lương.
-- Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
+- Khoá kỳ xong máy tự gửi tệp tính lương, luôn đủ người, không theo bộ lọc.
+- Tệp xuất không có ảnh, vị trí, lương.
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
-- Người làm nhiều chi nhánh: lọc nơi nào chỉ cộng ca nơi đó. Tính lương vẫn cộng đủ mọi chi nhánh.
+- Người làm nhiều chi nhánh: lọc nơi nào chỉ cộng ca nơi đó.
 
 ## Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, làm từ xa, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
@@ -1300,7 +1300,7 @@ Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, 
 
 **Các bước**
 1. Chấm khi chưa có lịch: bấm nút chấm như thường. Ca phát sinh ghi nhận ngay, không chờ duyệt.
-2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công; Ca phát sinh chỉ ghi số giờ. Chip Tháng ghi giờ phát sinh.
+2. Ở Bảng chấm công, chip Ngày, mỗi ca có dòng giờ công và số công; Ca phát sinh chỉ ghi số giờ. Chip Tháng ghi giờ phát sinh.
 3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công; Nhật ký sửa giờ nằm cuối màn, bấm [[Xem]] để mở.
 4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
 
