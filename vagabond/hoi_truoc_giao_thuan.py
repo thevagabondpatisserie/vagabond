@@ -248,9 +248,8 @@ def khoi_trang(vd, bay_gio):
 		chi_tiet = vd.get("xn_noi_dung") or ""
 	elif k == "nguoi_khac":
 		chi_tiet = "%s, %s" % (vd.get("xn_ten") or "", vd.get("xn_sdt") or "")
-	tg = chu_thoi_gian(vd)
 	return {"dau": dau(vd), "k": k if k in CHU_DA else "", "chu": CHU_DA.get(k, ""), "chi_tiet": chi_tiet,
-		"thoi_gian": tg[:1].upper() + tg[1:], "dia_chi": str(vd.get("dia_chi") or "").strip()}
+		"dia_chi": str(vd.get("dia_chi") or "").strip()}
 
 
 def phai_goi(vd):

@@ -12,7 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 ## v1271
-- Không đổi thao tác: tin hỏi khách trước khi giao gửi qua WhatsApp cả khi tài khoản Zalo của tiệm trục trặc, không chỉ khi khách không dùng Zalo. Chip và cách gọi khách giữ nguyên.
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Trang khách xác nhận hiện ngày giao, giờ giao thành hai chip, bánh chỉ còn tên và mã. Đơn không có khung giờ ghi Trong ngày, không còn hiện sai giờ. Zalo trục trặc thì tin gửi qua WhatsApp. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Khách muốn đổi giờ: mở đơn, chọn chip khung giờ, bấm Lưu thay đổi, hệ thống hỏi lại khách theo giờ mới. Đơn nào thiếu khung giờ thì chọn khung trước ngày giao. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
 
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh

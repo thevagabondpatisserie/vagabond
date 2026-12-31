@@ -230,14 +230,13 @@ def _hieu_luc():
 	la("xin đổi còn nguyên", (H.tinh_trang(x), H.can_hoi(x, LUC_HOI), H.kem_xn(x)["nd"]), ("xin_doi", False, "Giao sau 17h"))
 
 
-@ca("hỏi trước giao: trang khách và tin không có giá; ghi chú món có số tiền thì bỏ đoạn đó; tin dùng link theo dõi, không dùng link đơn hàng")
+@ca("hỏi trước giao: trang khách và tin không có giá; ghi chú món không ra trang; tin dùng link theo dõi, không dùng link đơn hàng")
 def _khong_gia():
 	v = _vd(tien_thu_ho=780000)
 	d = TD.dung_trang(v, [{"ten": "Bánh Thử", "so_luong": 1, "ghi_chu": "Chữ trên bánh: Chúc mừng; thu 780.000đ", "gia": 780000}], LUC_HOI)
 	d["xn"] = H.khoi_trang(v, LUC_HOI)
 	s = json.dumps(d, ensure_ascii=False)
-	dung("không lộ tiền", "780" not in s and "Chúc mừng" in s)
-	la("bỏ tiền", [TD.bo_tien(x) for x in ("120k", "Tặng 2 nến, 50.000 đ", "Số 5 trên bánh", "ít ngọt\n1,200,000 VND")], ["", "Tặng 2 nến", "Số 5 trên bánh", "ít ngọt"])
+	dung("không lộ tiền", "780" not in s and "Chúc mừng" not in s)
 	gt = H.gia_tri_tin(_vd(sdt_nhan="0900000002"), "VGB2612E0042", TD.link(MA))
 	chu = T.dien(T.mau("hoi_giao")[7], gt, "chị")
 	la("tin cho người đặt", chu, "Đơn hàng VGB2612E0042 của chị dự kiến giao khung giờ 14h - 16h, Thứ 3, 29/12. Vui lòng xác nhận thời gian và địa chỉ nhận bánh tại:\n"
