@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1292
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Đơn tặng mà ô người nhận đang để số người đặt, còn số người nhận gõ trong ô địa chỉ, thì vận đơn tự lấy đúng tên, số người nhận. Tin gửi khách không còn gọi khách bằng tên nhóm chat. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Đơn tặng: gõ tên, số người nhận vào đúng ô người nhận, không gõ vào ô địa chỉ. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay

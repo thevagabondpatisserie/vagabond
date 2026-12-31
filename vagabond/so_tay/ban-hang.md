@@ -5084,8 +5084,9 @@ Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), h�
 | Nhờ nhận hộ | Người khác nhận bánh |
 
 **Lưu ý**
-- Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
-- Đơn ngoài khung chat cần số người đặt. Zalo hỏng thì gửi WhatsApp.
+- Quản lý Sales bật, tắt tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách.
+- Đơn ngoài khung chat cần số người đặt.
+- Người nhận ghi ở ô riêng, không ghi vào địa chỉ.
 - Trang khách không giá. Đơn thiếu khung giờ ghi "Trong ngày".
 - Đơn đổi giờ, địa chỉ sau khi khách xác nhận thì hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.

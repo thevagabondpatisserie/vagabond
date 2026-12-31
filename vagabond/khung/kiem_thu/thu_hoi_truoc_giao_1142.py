@@ -136,6 +136,53 @@ def _don_qua():
 	la("đơn gốc xoá số người đặt thì xoá theo, phản hồi thiếu ô thì giữ", ["sdt_dat" in V._giu_truong_thieu(o, {"sdt_dat": ""}, False) for o in ({"bill_phone_number": ""}, {})], [True, False])
 
 
+@ca("hỏi trước giao (anh Việt 31/12/2026): đơn tặng để số người đặt ở ô người nhận, người nhận gõ trong ô địa chỉ thì vận đơn lấy đúng người nhận; tin vẫn chỉ tới người đặt; đơn không rõ thì giữ nguyên")
+def _nhan_trong_dia_chi():
+	from vagabond import van_don as V
+
+	DAT, NHAN = "0900000001", "0900000002"
+	NHOM = "Chị Mẫu Hãng Thử x Vagabond"
+
+	def tu_don(dia_chi, dat=DAT, ten_nhan=NHOM, nhan=DAT):
+		xt = types.SimpleNamespace(buoi_tu_khung=lambda g: "Chiều")
+		with um.patch.dict(sys.modules, {"vagabond.xep_tuyen": xt}), um.patch.object(V, "_tach_the", lambda o: ("14h - 16h", [])), \
+				um.patch.object(V, "_phuong", lambda sa: ""):
+			return _vd(**dict(V._tu_pancake({"bill_full_name": NHOM, "bill_phone_number": dat,
+				"shipping_address": {"full_name": ten_nhan, "phone_number": nhan, "full_address": dia_chi}}), dia_chi=dia_chi))
+
+	def nhan(*a, **k):
+		v = tu_don(*a, **k)
+		return v.nguoi_nhan, v.sdt_nhan
+
+	for dc, nen in (("Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, người nhận Thử Duyên (SĐT: 0900 000 002)", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, Phường Thử +84 900.000.002", (NHOM, NHAN)),
+			("NN: Thử Duyên 0900000002, gọi lại 0900000002", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, Phường Thử", (NHOM, DAT)), ("", (NHOM, DAT)), (None, (NHOM, DAT)),
+			("9 Đường Mẫu, gọi 0900000001", (NHOM, DAT)),
+			("9 Đường Mẫu 0900000002 hoặc 0900000003", (NHOM, DAT)),
+			("Căn hộ 09000000021234, Đường Mẫu", (NHOM, DAT))):
+		la("địa chỉ %r" % dc, nhan(dc), nen)
+	la("ô người nhận đã có số riêng thì giữ", nhan("9 Đường Mẫu 0900000003", nhan=NHAN, ten_nhan="Thử Duyên"), ("Thử Duyên", NHAN))
+	la("ô số người nhận trống thì lấy", nhan("Người nhận: Thử Duyên 0900000002", nhan=""), ("Thử Duyên", NHAN))
+	v = tu_don("9 Đường Mẫu 0900000002", dat="", nhan="")
+	la("đơn không ghi số người đặt thì không đoán", (v.sdt, v.sdt_dat, v.sdt_nhan), ("", "", ""))
+	v = tu_don("Người nhận: Thử Duyên - 0900000002, 9 Đường Mẫu")
+	with Moi(v, chat=None) as m:
+		la("chỉ nhắn số người đặt", (G.gui("VD-1", LUC_HOI, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
+	la("dặn người đặt chuyển link", H.khac_nguoi_nhan(v), True)
+
+
+@ca("tên khách trong tin (anh Việt 31/12/2026): tên nhóm chat có Vagabond không dùng để gọi khách, ở mọi tin Zalo; tên người thì giữ")
+def _ten_nhom():
+	from vagabond import tin_giao_web as W
+	from vagabond import zalo_kich_ban as Z
+
+	for ten, nhom in (("Chị Mẫu Hãng Thử x Vagabond", 1), ("VGB - Công ty Thử", 1), ("the vagabond hỗ trợ", 1), ("Chị Mẫu", 0), ("Công ty Thử", 0), ("Avgbert", 0)):
+		la(ten, [H.gia_tri_zalo(_vd(khach=ten), MA)["ten_khach"], W._o_mau(ten, "1", _vd(), MA)["ten_khach"], Z.ten_goi(ten)],
+			["Quý khách", "thân mến", "Quý khách"] if nhom else [ten] * 3)
+
+
 @ca("hỏi trước giao (Codex #1151): đơn khách tự điền mà Sales chưa xác nhận thì chưa hỏi, kể cả khi đơn chưa ghi được vào khung chat; xác nhận rồi thì hỏi")
 def _cho_sales():
 	from vagabond.thanh_toan_web_thuan import CHO_XN, DA_XN
