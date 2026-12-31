@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1287
+## v1295
 - Đặt in: hệ thống soát báo giá giúp Thu mua
 - Đổi file, kích thước khi đang xin báo giá in
 - Gửi nhà in và ghi báo giá in
@@ -25,6 +25,14 @@ Mới: Đơn mua và hoá đơn mua của việc đặt in ghi rõ in cho ai, m�
 Việc Kế toán: Đối chiếu hoá đơn nhà in thì đọc khung Đặt in trên cùng để biết in cho tiệm hay cho đơn khách nào. | Đặt in: đơn mua, hàng in để tặng
 Việc Kế toán: Hoá đơn nhà in của đồ tặng kèm hộp bánh: gắn mã In ấn để tặng cho dòng hàng, tài khoản tự về 6418, kiểm rồi ghi sổ. | Đặt in: đơn mua, hàng in để tặng
 Việc Thu mua: Mở báo giá in chờ duyệt, đọc các dòng nhắc, bấm So giá ở đúng mặt hàng đã từng mua nếu mẫu chưa có giá cũ. | Đặt in: hệ thống soát báo giá giúp Thu mua
+
+## v1294
+- Tạo mã hàng mới ngay trên báo giá
+- Máy mới về: chụp tem, và mua lại đúng máy cũ
+Mới: Báo giá có món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng. Thu mua xem rồi bấm Tạo mã này. | Tạo mã hàng mới ngay trên báo giá
+Mới: Nhập kho máy từ 500.000 đồng thì máy tự có trong Thiết bị và bảo trì, kèm mã hàng, đơn mua, bảo hành. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Bếp / Kho: Mở chip Chờ chụp tem, chụp tem và chọn chỗ đặt cho máy mới về. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Kế toán / Thu mua: Mua máy mới thì soạn đơn từ báo giá, kiểm ô Bảo hành rồi mới lưu. | Tạo mã hàng mới ngay trên báo giá
 
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
