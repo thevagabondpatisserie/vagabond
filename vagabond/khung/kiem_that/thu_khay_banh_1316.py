@@ -16,7 +16,7 @@ from frappe.utils import cint, nowdate
 
 from vagabond import dem_khay_banh as D, diem_ban, doc_so_cong_thuc, kiem_cuoi_ngay as K, kiem_kho, mo_hinh_ai, nhan_banh as nb
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, chu_thu, dung, la
-from vagabond.khung.kiem_that.thu_bao_bi_sx_1015 import _mon
+from vagabond.khung.kiem_that.thu_bao_bi_sx_1015 import _luu, _mon, _uom
 from vagabond.khung.kiem_that.thu_cong_thuc_hop_1073 import _nhom
 from vagabond.khung.kiem_that.thu_kiem_cuoi_ngay_1200 import _chan, _so_cai
 from vagabond.khung.kiem_that.thu_tem_nhan_banh_1091 import _kho
@@ -30,6 +30,11 @@ def _tep(mau, rieng):
 	f = frappe.get_doc({"doctype": "File", "file_name": "khay-thu-%s.jpg" % chu_thu(8), "content": b.getvalue(), "is_private": rieng}).insert(ignore_permissions=True)
 	_DA_TAO.append(("File", f.name))
 	return f
+
+
+def _banh(dau, ten):
+	return _luu(frappe.get_doc({"doctype": "Item", "item_code": dau + chu_thu(6).upper(), "item_name": "Bánh ngoài thử %s %s" % (ten, chu_thu()),
+		"item_group": _nhom(nb.GOC_HANG), "stock_uom": _uom(), "is_stock_item": 1, "is_sales_item": 1, "vgb_ly_do_ma_rieng": "Loại hàng khác hẳn"})).name
 
 
 @ca("v1316 chụp khay bánh ở quầy: điền sẵn đúng món, không ghi số nào vào bảng, ảnh nằm lại trên bảng của ngày làm bằng chứng")
@@ -64,5 +69,10 @@ def _khay():
 			frappe.db.set_value("File", khay.name, "owner", "Guest")
 			dung("ảnh của người khác thì từ chối", "Không thấy ảnh khay" in _chan(D.doc, q["ma"], ngay, khay.file_url))
 			la("không hỏi máy lần nào nữa", len(hoi), 1)
-		dung("câu tìm món ngoài bảng chạy được trên cơ sở dữ liệu thật", isinstance(D._mon_ngoai({"BAWC00000"}), list))
+		# Đầu mã riêng của ca, chưa món nào trên site dùng: câu tìm chỉ gặp đúng món ca vừa tạo.
+		dau = next(x for x in ("BAQ" + c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ") if not frappe.db.exists("Item", {"name": ["like", x + "%"]}))
+		co_anh, khong_anh, trong_bang = [_banh(dau, t) for t in ("có ảnh", "không ảnh", "trong bảng")]
+		for m in (co_anh, trong_bang):
+			frappe.db.set_value("Item", m, "image", mau.file_url)
+		la("món ngoài bảng: đúng món cùng đầu mã, có ảnh, chưa nằm trong bảng", [(x["ma"], x["hinh"], x["ngoai"]) for x in D._mon_ngoai({trong_bang})], [(co_anh, mau.file_url, 1)])
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
