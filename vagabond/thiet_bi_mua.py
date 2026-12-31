@@ -70,6 +70,28 @@ def can_them(da_co, n, ngay):
 	return list(range(da_co + 1, n + 1)) if str(ngay)[:10] >= TU_NGAY else []
 
 
+def dong_nguon(r, dong_moi, dong_cu):
+	"""THUẦN: dòng của phiếu đã huỷ ứng với dòng r của phiếu lập lại; không phân biệt được thì "" (Codex #1340).
+
+	Theo đúng dòng đơn mua trước, không theo thứ tự dòng. Mã chỉ có một dòng ở cả hai phiếu thì chính là nó."""
+	def loc(ds, theo_don):
+		return [d for d in ds if d["item_code"] == r["item_code"] and (not theo_don or d["purchase_order_item"] == r["purchase_order_item"])]
+	for theo_don in ((True, False) if r["purchase_order_item"] else (False,)):
+		cu = loc(dong_cu, theo_don)
+		if len(cu) == 1 and len(loc(dong_moi, theo_don)) == 1:
+			return cu[0]["name"]
+	return ""
+
+
+def nhan_chiec(ds, n):
+	"""THUẦN: (các chiếc chuyển sang phiếu lập lại có n chiếc, số thừa phải hỏi). Chiếc đã có tem, seri đi trước;
+	số đã có tem nhiều hơn n thì chuyển hết chứ không đoán chiếc nào bớt đi."""
+	co_tem = [m["name"] for m in ds if not m["moi"]]
+	if len(co_tem) > n:
+		return co_tem, len(co_tem) - n
+	return (co_tem + [m["name"] for m in ds if m["moi"]])[:n], 0
+
+
 def ke_hoach(co, can_ngung):
 	"""THUẦN: đưa số chiếc ngưng của một dòng phiếu về đúng số đã trả hoặc huỷ.
 
@@ -139,10 +161,10 @@ def dong_bo(phieu):
 		gia = flt(r.base_net_amount) / flt(r.stock_qty) if flt(r.stock_qty) else 0
 		n = so_chiec(r.item_group, r.item_name, r.stock_qty, gia) if pr.docstatus == 1 else 0
 		if n:
-			_nhan_lai(pr, phieu, r, gia, n)
+			nhac = _nhan_lai(pr, phieu, r, gia, n, dong)
 		co = _cua_dong(r.name)
 		for stt in can_them(len(co), n, pr.posting_date):
-			ten = _them(pr, phieu, r, gia, stt)
+			ten = _them(pr, phieu, r, gia, stt, nhac)
 			kq["them"].append(ten)
 			co.append({"name": ten, "ngung": 0, "ngung_theo": "", "moi": 1})
 		if not co:
@@ -180,22 +202,33 @@ def _da_tra(phieu, dong):
 		order by r.creation lock in share mode""", (phieu, dong), as_dict=True)
 
 
-def _nhan_lai(pr, phieu, r, gia, n):
-	"""Phiếu lập lại sau khi huỷ: chiếc máy vẫn là chiếc đó, chuyển dòng cũ sang phiếu mới. Giá, ngày, nhà
-	cung cấp, đơn mua, thuế theo phiếu mới; giữ tem, seri, nhật ký, và ngày bảo hành Kho đã sửa theo tem."""
+def _nhan_lai(pr, phieu, r, gia, n, dong):
+	"""Phiếu lập lại sau khi huỷ: chiếc máy vẫn là chiếc đó, chuyển dòng cũ sang đúng dòng nguồn của phiếu mới. Giá,
+	ngày, nhà cung cấp, đơn mua, thuế theo phiếu mới; giữ tem, seri, nhật ký, và ngày bảo hành Kho đã sửa theo tem.
+	Trả câu nhắc cho dòng mới khi không phân biệt được dòng nào là máy cũ."""
 	cu = pr.amended_from
 	if not cu or _cua_dong(r.name):
-		return
-	for i, m in enumerate(frappe.db.sql("""select name from `tabVagabond Thiet Bi` where phieu_nhap = %s and ma_hang = %s
-			order by name limit %s for update""", (cu, r.item_code, n), as_dict=True), 1):
-		doc = frappe.get_doc(DT_MAY, m.name)
+		return ""
+	dong_cu = frappe.db.sql("""select name, item_code, purchase_order_item from `tabPurchase Receipt Item`
+		where parent = %s order by idx""", (cu,), as_dict=True)
+	nguon = dong_nguon(r, dong, dong_cu)
+	if not nguon:
+		co_may = frappe.db.count(DT_MAY, {"phieu_nhap": cu, "ma_hang": r.item_code})
+		return "Phiếu nhập %s được lập lại, chưa rõ máy cũ nào ứng với dòng này. Xem các máy đã ngưng của phiếu đó." % cu if co_may else ""
+	ds = _cua_dong(nguon)
+	chon, thua = nhan_chiec(ds, n)
+	for i, ten in enumerate(chon, 1):
+		doc = frappe.get_doc(DT_MAY, ten)
 		moi = _tu_chung_tu(pr, phieu, r, gia, i)
-		dong_don_cu = frappe.db.get_value("Purchase Receipt Item", doc.phieu_nhap_dong, "purchase_order_item")
+		dong_don_cu = next((d.purchase_order_item for d in dong_cu if d.name == nguon), None)
 		if doc.bao_hanh_toi and getdate(doc.bao_hanh_toi) != _het_bao_hanh(doc.ngay_mua, dong_don_cu):
 			moi.pop("bao_hanh_toi")
 		if doc.ngung_theo:
 			moi.update(ngung=0, ngung_theo=None)
-		_ghi(m.name, **moi)
+		_ghi(ten, **moi)
+	if thua:
+		_nhac(chon, "Phiếu nhập lập lại %s ít hơn %d chiếc. Chiếc nào không có thì mở Sửa máy, tích Ngưng dùng." % (phieu, thua), phieu)
+	return ""
 
 
 def _ghi(ten, **o):
@@ -206,7 +239,10 @@ def _ghi(ten, **o):
 
 
 def _nhac_tra(ds, so, theo):
-	cau = "Đã trả nhà cung cấp %d chiếc theo %s. Chiếc nào đã trả thì mở Sửa máy, tích Ngưng dùng." % (so, theo)
+	_nhac(ds, "Đã trả nhà cung cấp %d chiếc theo %s. Chiếc nào đã trả thì mở Sửa máy, tích Ngưng dùng." % (so, theo), theo)
+
+
+def _nhac(ds, cau, theo):
 	for ten in ds:
 		cu = frappe.db.get_value(DT_MAY, ten, "ghi_chu") or ""
 		if theo not in cu:
@@ -240,7 +276,7 @@ def _tu_chung_tu(pr, phieu, r, gia, stt):
 		"bao_hanh_toi": _het_bao_hanh(pr.posting_date, r.purchase_order_item)}
 
 
-def _them(pr, phieu, r, gia, stt):
+def _them(pr, phieu, r, gia, stt, nhac=""):
 	from vagabond import quy_tac_ma as qt
 
 	loai = doan_loai(r.item_name)
@@ -248,7 +284,7 @@ def _them(pr, phieu, r, gia, stt):
 	hang, model, cs = tu_dong(r.vgb_hang_mua, r.vgb_dac_diem, qt.ds_hang())
 	doc = frappe.new_doc(DT_MAY)
 	doc.update({"ten_may": str(r.item_name or r.item_code)[:TOI_DA_TEN], "loai": loai, "nhom": nhom, "chu_ky_ngay": chu_ky_mac_dinh(loai, nhom),
-		"hang": hang, "model": model, "cong_suat": cs, **_tu_chung_tu(pr, phieu, r, gia, stt)})
+		"hang": hang, "model": model, "cong_suat": cs, "ghi_chu": nhac, **_tu_chung_tu(pr, phieu, r, gia, stt)})
 	doc.flags.vgb_bao_tri = True
 	doc.insert(ignore_permissions=True)
 	return doc.name
