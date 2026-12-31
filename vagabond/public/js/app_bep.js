@@ -122067,6 +122067,8 @@ function htkFormDiaChi(khach, p, a, xong, tuDon) {
       var moi = (r.ds || []).filter(function (z) { return z.name === r.ma; })[0] || {};
       p.ma_dia_chi = r.ma; p.dia_chi = moi.dia_chi || dc; p.ten_dc = moi.ten_goi; p.lat = moi.lat; p.lng = moi.lng; p.phi_giao = 0; p.phi_nguon = '';
       p.phuong = moi.phuong || them.phuong; p.tinh = moi.tinh || them.tinh; p.dia_chi_cu = moi.dia_chi_cu || them.dia_chi_cu;
+      /* Đơn đã có người nhận riêng thì tên, số máy tự tách chỉ vào sổ, không đè lên đơn (Codex #1342). */
+      if (tach.sdt_nhan && !+p.nguoi_nhan_la_nguoi_dat && (p.ten_nhan || p.sdt_nhan)) { toast('Đã lưu người nhận vào sổ. Đơn giữ người nhận đang có.'); s.dong(); xong(); return; }
       if (moi.nguoi_nhan && htkTenTran(moi.nguoi_nhan) !== htkTenTran(p.ten)) { p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = moi.nguoi_nhan; p.sdt_nhan = moi.sdt_nhan || ''; }
       else if (tach.sdt_nhan) { p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = ''; p.sdt_nhan = tach.sdt_nhan; }
       if (tach.sdt_nhan) toast(htkBaoTachNhan(p));

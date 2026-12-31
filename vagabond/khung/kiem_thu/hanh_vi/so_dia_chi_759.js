@@ -101,6 +101,7 @@ var AI_DC = 'Toà Nhà Thử, 32A Đường Mới, Phường Thử Hai';
     return { don: [q.nguoi_nhan_la_nguoi_dat, q.ten_nhan, q.sdt_nhan], dc: q.dia_chi, so: luu.map(function (d) { return [d.dia_chi, d.nguoi_nhan, d.sdt_nhan]; }) };
   }
   var DAN = 'Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu';
-  kq.dan = [await dan('', DAN), await dan('KH-1', DAN), await dan('', DAN, { sales_chon: ['nguoi_nhan_la_nguoi_dat'] })];
+  kq.dan = [await dan('', DAN), await dan('KH-1', DAN), await dan('', DAN, { sales_chon: ['nguoi_nhan_la_nguoi_dat'] }),
+    await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' })];
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });
