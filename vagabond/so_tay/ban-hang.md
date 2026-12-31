@@ -412,7 +412,7 @@ Khách mở Ví quà, bấm Dùng cho đơn kế tiếp. Trong 24 giờ sau, mó
 
 **Tại quầy**
 1. Gắn khách vào hoá đơn như mọi lần (số điện thoại, mã thành viên).
-2. Món quà tự vào giỏ, dòng khuyến mãi trừ đúng giá món đó. Thu tiền như thường.
+2. Món quà tự vào giỏ thành dòng riêng ghi "Quà trong ví của khách", dòng khuyến mãi trừ đúng giá món đó. Thu tiền như thường.
 3. Khách đổi ý thì bấm dấu x ở dòng mã ưu đãi. Quà ở lại ví.
 
 **Vì sao không thấy món quà**

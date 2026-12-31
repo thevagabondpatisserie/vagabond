@@ -858,7 +858,7 @@ async function scrPosQuay() {
       '<div style="flex:1 1 200px;min-width:0"><div data-tc-mo="' + i + '" style="font-size:14.5px;line-height:1.25;cursor:pointer">' + h(m.ten) + '</div>' +
       (posLaPhiGiao(m.item_code)
         ? '<div style="color:#b45309;font-size:12px;margin-top:1px">Phí giao: sửa SỐ TIỀN ở ô Phí giao thu của khách bên dưới, không bấm cộng số lượng</div>'
-        : '<div style="color:#a0a6b4;font-size:12px;margin-top:1px">' + money(m.rate) + ' đ/cái</div>') +
+        : '<div style="color:#a0a6b4;font-size:12px;margin-top:1px">' + money(m.rate) + ' đ/cái' + (m.qua ? ' · Quà trong ví của khách' : '') + '</div>') +
       /* Tuy chon pha che la CHIP cho to ro (anh Viet 09/08): da chon thi
          chip xanh liet ke, chua chon mon nuoc thi chip nhac bam vao. */
       ((m.tc || []).length
@@ -1879,10 +1879,10 @@ async function posSheetKhachNo() {
 /* Quầy bar báo 31/12/2026: hai ly cùng món, một ly ít ngọt một ly bình thường, máy gộp
    thành một dòng số lượng 2 nên không ghi riêng được từng ly.
    Chọn lại một món: chỉ cộng vào dòng CHƯA dặn gì. Dòng đã có tuỳ chọn hay ghi chú thì
-   ly mới là dòng riêng, không tự mang lời dặn của ly trước. THUẦN, trả -1 là dòng mới. */
+   ly mới là dòng riêng, không tự mang lời dặn của ly trước. Dòng quà trong ví cũng để riêng. THUẦN, trả -1 là dòng mới. */
 function posDongCong(mon, ma) {
   var i = -1;
-  mon.forEach(function (m, k) { if (m.item_code === ma && !m.combo && m.combo_tien == null && !(m.tc || []).length && !m.gc) i = k; });
+  mon.forEach(function (m, k) { if (m.item_code === ma && !m.combo && m.combo_tien == null && !(m.tc || []).length && !m.gc && !m.qua) i = k; });
   return i;
 }
 function posSlMon(mon, ma) { return mon.reduce(function (t, m) { return t + (m.item_code === ma ? m.qty : 0); }, 0); }
@@ -1894,6 +1894,8 @@ function posTachLy(mon, i) {
   if (!m || !posTachDuoc(m)) return -1;
   for (var k in m) n[k] = m[k];
   m.qty -= 1; n.qty = 1; n.tc = (m.tc || []).slice(); n.dong_goc = ''; n.tach_tu = m.dong_goc || m.tach_tu || '';
+  /* Tách dòng quà trong ví: phần quà đi theo đúng số ly, không nhân đôi. */
+  n.qua = (m.qua || 0) > m.qty ? 1 : 0; m.qua = (m.qua || 0) - n.qua;
   mon.splice(i + 1, 0, n);
   return i + 1;
 }
