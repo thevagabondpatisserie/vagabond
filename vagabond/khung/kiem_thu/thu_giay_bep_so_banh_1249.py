@@ -95,6 +95,8 @@ def _phieu_thanh_pham():
 	d = {"stt": 1, "ma": A, "ten": "Vỏ Hoa Trà 12", "so": 3}
 	la("máy đọc vẫn trả số thì cũng bỏ", _g(_me(d, thanh_pham=True)), {"dong": [], "la": [], "khac": 0})
 	la("chữ true cũng hiểu", _g(_me(d, thanh_pham="true"))["dong"], [])
+	la("máy đọc quên dấu mà đầu tờ là mã bánh thì cũng bỏ", _g(_me(d, ma_btp=A.lower()))["dong"], [])
+	la("đầu tờ là mã BTP thì vẫn cộng", [y["so"] for y in _g(_me(d, ma_btp="NBTP99999"))["dong"]], [3])
 	for x in (False, None, "false"):
 		la("phiếu BTP thường vẫn cộng", [(y["ma"], y["so"]) for y in _g(_me(d, thanh_pham=x), _me(d, thanh_pham=True))["dong"]], [(A, 3)])
 	la("Sổ lệnh không bị bỏ nhầm", [y["so"] for y in _g(_lenh({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 4, "hong": 0}, thanh_pham=True))["dong"]], [4])

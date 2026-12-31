@@ -160,7 +160,9 @@ def ghep(v, banh, khoa, ngay, nay):
 		luc = doc_ngay(t.get("ngay") if me else (t.get("can_cho") or t.get("ngay")), nay)
 		ten_to = _chu(t.get("ten"))
 		# Phiếu cân mẻ thành phẩm ghi số vỏ LẤY RA khỏi tủ. Cộng vào BTP sẵn là ngược chiều, nên bỏ số dù máy đọc có trả.
-		ds = [] if me and str(t.get("thanh_pham")).lower() == "true" else t.get("dong")
+		# Máy đọc quên dấu thì nhìn mã đầu tờ: mã bánh chỉ in trên phiếu thành phẩm, phiếu của vỏ in mã BTP.
+		tp = me and (str(t.get("thanh_pham")).lower() == "true" or _chu(t.get("ma_btp"), 20).upper() in theo_ma)
+		ds = [] if tp else t.get("dong")
 		for d in (ds if isinstance(ds, list) else [])[:DONG_TOI_DA]:
 			if not isinstance(d, dict):
 				continue
