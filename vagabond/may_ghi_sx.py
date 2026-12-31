@@ -433,7 +433,7 @@ def ke_hoach(tu, chi_hd=None, dem=None):
 		for d in o["dong"]:
 			c = flt(d["can"]) - flt(d["da_tru"])
 			if c > LI:
-				k = (d["ma"], o["kho"])
+				k = (d["ma"], d.get("kho") or o["kho"])
 				thieu[k] = thieu.get(k, 0) + c
 				cua.setdefault(k, []).append(o["name"])
 				n = ngay_so.setdefault(k, {})
@@ -898,7 +898,7 @@ def cho_bao_cao(tu, den):
 		from `tabStock Entry Detail` d join `tabStock Entry` s on s.name = d.parent
 		where s.docstatus = 1 and s.vgb_may_ghi_sx = 1 and d.is_finished_item = 1
 			and (d.t_warehouse in %(kho)s or exists (select 1 from `tabSales Invoice` h join `tabSales Invoice Item` m on m.parent = h.name
-				where h.vgb_kho_xuat = d.t_warehouse and h.docstatus = 1 and m.item_code = d.item_code))
+				where ifnull(h.vgb_kho_xuat, '') != '' and m.warehouse = d.t_warehouse and h.docstatus = 1 and m.item_code = d.item_code))
 			and s.posting_date between %(tu)s and %(den)s group by d.item_code""",
 		{"kho": tuple(kho), "tu": tu, "den": den}, as_dict=True)
 	from vagabond.nhat_ky_dong_bo import DT

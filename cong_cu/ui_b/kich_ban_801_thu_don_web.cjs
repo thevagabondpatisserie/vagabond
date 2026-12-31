@@ -26,13 +26,27 @@ var DANH_SACH = { message: { ds: DS, diem: 'TCV', cac_diem: [{ ma: 'TCV', ten: '
 var DU_LIEU = { 'vagabond.thu_ho_quay.danh_sach': DANH_SACH, 'vagabond.thu_ho_quay.thu': { message: { ok: 1 } } };
 
 async function moMan(t) {
-  await t.fill('.vgbtim', 'thu tiền đơn web');
+  /* Từ v1010 màn này là thẻ Thu tại quầy trong ô Đơn giao của quầy. */
+  await t.fill('.vgbtim', 'thu tại quầy');
   await t.waitForSelector('#vgbKQ .hub');
   await t.evaluate(function () {
-    var h = Array.prototype.slice.call(document.querySelectorAll('#vgbKQ .hub')).filter(function (x) { return (x.innerText || '').indexOf('Thu tiền đơn web') >= 0; })[0];
+    var h = Array.prototype.slice.call(document.querySelectorAll('#vgbKQ .hub')).filter(function (x) { return (x.innerText || '').indexOf('Đơn giao của quầy') >= 0; })[0];
     h.click();
   });
+  await t.click('text="Thu tại quầy"');
   await t.waitForSelector('[data-tdwthu]', { timeout: 10000 });
+  await t.waitForTimeout(500);
+}
+
+/* v1298 nút Khách đã lấy: trả đủ (nút đậm), còn nợ (nút viền), đã lấy (ghi giờ). */
+var DU_LAY = JSON.parse(JSON.stringify(DU_LIEU)), DL = DU_LAY['vagabond.thu_ho_quay.danh_sach'].message;
+DL.ds = [DL.ds[0], DL.ds[2], DL.ds[1]];
+DL.ds[0].lay = { vd: 'V1', da: 0, toi: 1 }; DL.ds[1].lay = { vd: 'V2', da: 0, toi: 1 }; DL.ds[2].lay = { vd: 'V3', da: 1, luc: '2026-11-20 10:05' };
+DU_LAY['vagabond.van_don.dau_chong_nham'] = { message: { mon: [M_TART], loi_chuc: '', gc: null, dau_hop: 'x' } };
+async function moLay(t, bam) {
+  await moMan(t);
+  await t.evaluate(function () { document.querySelector('[data-tdw]').scrollIntoView(); });
+  if (bam) { await t.click('[data-tdwlay="' + bam + '"]'); await t.waitForSelector('.sh'); }
   await t.waitForTimeout(500);
 }
 
@@ -40,5 +54,8 @@ module.exports = [
   { ten: 'thu-don-web', cho: '.gwrap', du_lieu: DU_LIEU, mo: moMan },
   { ten: 'thu-don-web-cuon', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moMan(t); await t.evaluate(function () { var s = document.querySelectorAll('[data-tdw]'); if (s.length > 2) s[2].scrollIntoView(); }); await t.waitForTimeout(300); } },
   { ten: 'thu-don-web-thu', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moMan(t); await t.click('[data-tdwthu]'); await t.waitForSelector('.sh'); await t.waitForTimeout(400); } },
-  { ten: 'thu-don-web-quet-the', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moMan(t); await t.click('[data-tdwthu]'); await t.waitForSelector('[data-tdwpt]'); var c = await t.$$('[data-tdwpt]'); if (c[1]) await c[1].click(); await t.waitForTimeout(400); } }
+  { ten: 'thu-don-web-quet-the', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moMan(t); await t.click('[data-tdwthu]'); await t.waitForSelector('[data-tdwpt]'); var c = await t.$$('[data-tdwpt]'); if (c[1]) await c[1].click(); await t.waitForTimeout(400); } },
+  { ten: 'khach-da-lay', cho: '.gwrap', du_lieu: DU_LAY, mo: function (t) { return moLay(t); } },
+  { ten: 'khach-da-lay-doi-chieu', cho: '.gwrap', du_lieu: DU_LAY, mo: function (t) { return moLay(t, 'DW-2611-00103'); } },
+  { ten: 'khach-da-lay-con-no', cho: '.gwrap', du_lieu: DU_LAY, mo: function (t) { return moLay(t, 'DW-2611-00101'); } }
 ];

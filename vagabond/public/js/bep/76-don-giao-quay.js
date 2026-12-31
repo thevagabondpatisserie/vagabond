@@ -341,6 +341,44 @@ function tdwChipTt(x) {
   return '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(thieu ? 'Còn thiếu' : x.tt_chu) + '</span>';
 }
 
+/* THUẦN: khách còn phải trả bao nhiêu, gồm phần đơn tăng thêm sau khi đã thu. */
+function tdwConNo(x) { return (tdwCanThu(x) ? Number(x.con) || 0 : 0) + (Number(x.con_them) || 0); }
+/* THUẦN: nút Khách đã lấy trên thẻ đơn (v1298, Felix xin, anh Việt chọn 31/12/2026: đưa nút sẵn có của màn Đơn hàng vào đây).
+   Máy chủ quyết đơn nào có nút (x.lay). Còn tiền chưa thu hay chưa tới ngày nhận thì nút viền, việc chính là việc khác. */
+function tdwLay(x) {
+  var l = x.lay;
+  if (!l || x.tt === 'da_huy') return '';
+  if (l.da) return '<div data-tdwdalay style="font-size:14px;font-weight:700;color:#15803d;margin-top:8px;line-height:1.5">✅ Khách đã lấy bánh' + (l.luc ? ' · ' + h(tdwNgay(l.luc)) : '') + '</div>';
+  return '<button class="btn' + (tdwConNo(x) > 0 || !l.toi ? ' gh' : '') + '" data-tdwlay="' + h(x.ma) + '" style="margin-top:8px;min-height:48px">✓ Khách đã lấy</button>';
+}
+/* Cùng đường với nút Khách đã lấy ở màn Đơn hàng: đối chiếu khách, bánh rồi van_don.giao_xong, nên Sales thấy ngay.
+   Đọc lại đúng đơn trước: Sales có thể vừa bấm, khách có thể vừa trả tiền hoặc đặt thêm. */
+async function tdwKhachLay(don) {
+  var con = vgbManNay(), ma = don.pc || don.ma, x = null;
+  busy(true);
+  try { x = tdwVdDon(await api('vagabond.thu_ho_quay.danh_sach', { diem: TDW_DIEM, khoang: TDW_KHOANG, tim: ma }), ma); }
+  catch (e) { if (con()) toast('Chưa đọc lại được đơn nên chưa ghi. Kiểm mạng rồi bấm lại.', 6000); return; }
+  finally { busy(false); }
+  if (!con()) return;
+  /* Không thấy lại đơn thì không ghi theo thẻ cũ: Sales có thể vừa đổi sang giao tận nơi. */
+  if (!x) { toast('Chưa tìm lại được đơn ' + ma + ' nên chưa ghi. Bấm lại sau khi tải xong, vẫn không được thì hỏi Sales.', 7000); return scrThuDonWeb(); }
+  if (!x.lay || x.lay.da || x.tt === 'da_huy') {
+    toast(x.tt === 'da_huy' ? 'Đơn đã huỷ, không trao bánh.' : x.lay ? 'Đơn này đã ghi khách lấy bánh rồi.' : 'Đơn đã đổi, không còn là đơn khách tự lấy. Hỏi Sales trước khi trao.', 6000);
+    return scrThuDonWeb();
+  }
+  if (tdwConNo(x) > 0 && !await confirmSheet('Khách còn phải trả ' + dqTien(tdwConNo(x)), 'Đơn ' + ma + ' chưa thu đủ tiền. Nên thu trước rồi mới trao bánh.', 'Vẫn trao bánh')) return;
+  if (!await vdHoiTrao({ name: x.lay.vd, khach: x.ten, ma: ma, sdt: x.sdt, mon: x.mon })) return;
+  busy(true);
+  try {
+    var kq = await api('vagabond.van_don.giao_xong', { name: x.lay.vd, khach_lay: 1 }), nua = (x.lay.con || 1) - 1;
+    toast(kq && kq.toi_quay ? 'Mới ghi bánh đã về quầy, chưa ghi khách lấy. Nhờ người bán hàng bấm Khách đã lấy.'
+      : nua ? 'Đã ghi. Đơn này còn ' + nua + ' vận đơn chưa trao, bấm Khách đã lấy tiếp.' : 'Đã ghi: khách đã lấy bánh.', kq && kq.toi_quay || nua ? 7000 : 3000);
+  }
+  catch (e) { toast(errMsg(e), 7000); }
+  finally { busy(false); }
+  if (con()) scrThuDonWeb();
+}
+
 function tdwThe(x) {
   var mon = (x.mon || []).map(function (d) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:3px 0">' + anhMon(d.anh) +
@@ -355,7 +393,7 @@ function tdwThe(x) {
     (x.tu_lay ? 'Tự lấy tại ' + h(x.noi || 'cửa hàng') : 'Giao tới ' + h(x.noi)) +
     ' · ' + h(x.sdt) + (x.sales ? '' : ' · ' + h(x.ma)) + '</div>' + mon +
     '<div style="font-size:14px;margin-top:6px">Tổng đơn <b>' + dqTien(x.tong) + '</b>' + (x.giam ? ' · đã giảm ' + dqTien(x.giam) : '') + '</div>' +
-    tien + '</div>';
+    tien + tdwLay(x) + '</div>';
 }
 
 function tdwDanhSach() {
@@ -383,7 +421,7 @@ function tdwVe() {
       '. Kiểm mạng rồi bấm Tải lại; vẫn không được thì báo quản lý.</div>';
   } else {
     html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#4a5061;line-height:1.5">' +
-      'Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebook) mà trả tại quầy: bấm Thu ở đúng đơn. Tiền vào ca của quầy, đơn và hoá đơn vẫn của Sales.</div>' +
+      'Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebook) mà trả tại quầy: bấm Thu ở đúng đơn. Tiền vào ca của quầy, đơn và hoá đơn vẫn của Sales. Trao bánh xong bấm Khách đã lấy, Sales thấy ngay.</div>' +
       (TDW && TDW.pc_loi ? '<div class="card" data-tdwpcloi="1" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">' + h(TDW.pc_loi) + '</div>' : '') +
       (TDW && !TDW.ca_mo ? '<div class="card" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">Quầy chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu.</div>' : '') +
       '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#4a5061">' +
@@ -471,6 +509,12 @@ async function tdwBam(e) {
     var ma = x.getAttribute('data-tdwthu');
     var don = ((TDW && TDW.ds) || []).filter(function (d) { return d.ma === ma; })[0];
     if (don) tdwMoThu(don, TDW, scrThuDonWeb);
+    return;
+  }
+  if ((x = e.target.closest('[data-tdwlay]'))) {
+    var maLay = x.getAttribute('data-tdwlay');
+    var donLay = ((TDW && TDW.ds) || []).filter(function (d) { return d.ma === maLay; })[0];
+    if (donLay) return tdwKhachLay(donLay);
     return;
   }
   if ((x = e.target.closest('[data-tdwgo]'))) return tdwGoThu(x.getAttribute('data-tdwgo'), scrThuDonWeb);

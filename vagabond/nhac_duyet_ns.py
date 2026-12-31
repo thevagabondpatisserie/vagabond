@@ -254,6 +254,16 @@ def bao_giam_doc(chi_ma=None, bay_gio=None):
 	return sum(1 for u in sorted(_bo_nguoi()[0]) if (thong_bao.gui(u, td, than, "/duyet-nhan-su", "duyetns-tong", giu_phut=GIU_PHUT) or {}).get("gui"))
 
 
+def dem_cua_toi(chi_ma=None):
+	"""{loại đơn: số đơn CHÍNH người đang đăng nhập phải duyệt}, cùng luật nguoi_nhan với tin nhắc. Chỉ đọc."""
+	ds = _dang_cho(chi_ma)
+	nhan, dem = _nhan_cua(ds), {}
+	for r in ds:
+		if frappe.session.user in nhan[r.name]:
+			dem[r.loai] = dem.get(r.loai, 0) + 1
+	return dem
+
+
 @frappe.whitelist()
 def cua_toi(chi_ma=None):
 	"""Hộp nhắc trong app: các đơn CHÍNH người đang đăng nhập phải duyệt, đơn gấp nhất trước. nhan = 0: không phụ trách

@@ -196,7 +196,8 @@ def _nhap_tay_khoa_bam():
 def _khong_ep_tien_mat():
 	# Gõ cứng chuỗi 'Tiền mặt' làm đường lui thì ai tắt phương thức đó trong
 	# Cài đặt là màn tính tiền không nút nào sáng, bấm Thu tiền thì máy chủ
-	# ném lỗi. Phải lấy phần tử đầu danh sách làm đường lui.
+	# ném lỗi. Từ v1307 màn không chọn sẵn gì: thiếu thì hỏi theo đúng danh sách đang bật
+	# (hanh_vi/nham_pt_1307.cjs mục 12 chạy thật cả lúc Tiền mặt bị tắt).
 	s = _js("09-tinh-tien-quay.js")
 	dung("có kiểm Tiền mặt còn bật không", "p.v === 'Tiền mặt'" in s)
-	dung("có đường lui theo danh sách", "(dsPt[0] && dsPt[0].v)" in s)
+	dung("không tự rơi về một cách trả", "posDon.pt = dsPt.length === 1 ? dsPt[0].v : '';" in s)

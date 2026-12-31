@@ -196,9 +196,8 @@ def _bo_phan():
 	d = H.dau_trang({"tong": 7}, bp, vc)
 	la("đầu trang", d, {"cho_anh": 7, "dang_vuong": 1, "viec_xong": "12/20 việc xong"})
 	moi = [{"ma": "C%d" % i, "ngay": "2026-12-%02d" % (20 - i)} for i in range(9)]
-	c = H.cho_anh(moi, 9)
-	la("cũ nhất lên đầu, tối đa 6", [x["ma"] for x in c["ds"]], ["C8", "C7", "C6", "C5", "C4", "C3"])
-	la("còn nữa", c["con_nua"], 3)
+	c = H.cho_anh(moi)
+	la("cũ nhất lên đầu, đủ mọi việc, màn hiện 5", ([x["ma"] for x in c["ds"]], c["tong"], c["hien"]), (["C%d" % i for i in range(8, -1, -1)], 9, 5))
 	la("mọi màn mở được có trong bảng đường dẫn", sorted(set(x[3] for x in H.CHI_SO) - set(_khoa_duong())), [])
 
 

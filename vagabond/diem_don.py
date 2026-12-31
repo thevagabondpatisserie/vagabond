@@ -133,7 +133,7 @@ def _khach_duoc(sdt):
 	kh = diem_web.khach_cua_sdt(sdt)
 	if not kh or str(kh.get("vgb_hang") or "").strip().upper() in diem_web.HANG_CAM_TIEU:
 		return None
-	return None if gia_si_don.khach_si_cho_don(kh["name"], sdt) else kh
+	return None if gia_si_don.khach_si(kh["name"]) or gia_si_don.khach_si_cho_don(kh["name"], sdt) else kh
 
 
 def _mo(ma, o):

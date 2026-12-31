@@ -109,6 +109,8 @@ def _():
 				d.flags.vgb_zalo_gd = True
 				d.insert(ignore_permissions=True, set_name=kc)
 				la("đọc câu hỏi", [(x["ma"] == kc, x["tin"]) for x in khong_nem("câu hỏi", H.cau_hoi) or []], [(True, [{"ai": "A", "chu": "Túi giấy còn không"}])])
+				r = khong_nem("tổng hợp", H.tong_hop) or {}
+				la("tổng hợp trên bảng thật", ([x["chu"] for x in r.get("da_gui") or []], [x["ma"] for x in r.get("cho") or []], r.get("giam_doc"), r.get("ngoai")), (["app mới lên"], [kc], [], 0))
 				khong_nem("trả lời", lambda: H.tra_loi(kc, "dau-gia", "Còn ở Kho tổng"))
 				frappe.set_user("Administrator")
 				gui.clear()

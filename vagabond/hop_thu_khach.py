@@ -1074,6 +1074,12 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	dem_kenh = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("h.kenh", w, p, gop):
 		dem_kenh[k] = cint(n)
+	# Hai chip hiệu: khách nhắn nhiều kênh là một dòng nên đếm bằng đúng phép lọc, không cộng trừ số theo kênh.
+	dem_hieu = {"vgb": dem_kenh[""], "so": 0}
+	if any(dem_kenh.get(k) for k in SO.KENH):
+		for ma, loc in SO.LOC_HIEU.items():
+			w, p = t.dk_loc(tt, loc, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+			dem_hieu[ma] = _dem_khach(w, p, gop)
 	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
 	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, "", sdt, sales)
 	dem_loai = {"": _dem_khach(w, p, gop)}
@@ -1099,7 +1105,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	gop_kenh.them_vao_dong(ra)
 	c = cd()
 	return {
-		"ds": ra, "con_nua": con, "bat_dau": bat_dau, "dem_tt": dem_tt, "dem_kenh": dem_kenh, "giai_doan": gd,
+		"ds": ra, "con_nua": con, "bat_dau": bat_dau, "dem_tt": dem_tt, "dem_kenh": dem_kenh, "dem_hieu": dem_hieu, "giai_doan": gd,
 		"loai": loai, "dem_loai": dem_loai, "dem_sdt": dem_sdt, "dem_sales": dem_sales,
 		"sales_ds": sorted(({"k": x, "ten": ten_sales.get(x) or x.split("@")[0]} for x in set(dem_sales) | set(dang) if x and x != t.CHUA_CO_NGUOI),
 			key=lambda x: x["ten"]) + [{"k": t.CHUA_CO_NGUOI, "ten": "Chưa có người"}],

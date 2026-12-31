@@ -33,7 +33,7 @@ HINH = {
 	"don-hang": ("QLDT", "DTREO", "DHUY", "DDT", "DS", "PH:BH"),
 	"ban-tai-quay": ("POS", "GMBQR", "PH:TN"),
 	"dat-ban": ("DATBAN",),
-	"banh-si": ("BSI", "BSIKH", "BGSI", "GHDSI", "TIMSI", "XKSI"),
+	"banh-si": ("BSI", "BSIKH", "BGSI", "GHDSI", "TIMSI"),
 	"don-event": ("EVT", "EVSAP", "TIEC"),
 	"hang-tang": ("DUYETTANG", "DTQ", "TQV"),
 	"chat-khach": ("HTK",),
