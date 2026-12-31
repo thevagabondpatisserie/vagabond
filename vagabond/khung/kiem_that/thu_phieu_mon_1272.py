@@ -43,11 +43,18 @@ def _():
 			_DA_TAO.append((p.DT, r["lo"]))
 		return r, [(m["item_code"], flt(m["qty"])) for m in r["mon"]]
 
-	def sua(si, sl):
+	def sua(si, sl, tc=None, them=()):
+		"""Sửa bill đúng cửa màn quầy: giữ dong_goc, đổi số lượng, đổi tuỳ chọn, thêm dòng mới."""
 		d = frappe.get_doc("Sales Invoice", si)
-		items = [{"item_code": x.item_code, "qty": sl.get(x.name, x.qty), "rate": x.rate, "dong_goc": x.name} for x in d.items if sl.get(x.name, x.qty)]
+		items = [{"item_code": x.item_code, "qty": sl.get(x.name, x.qty), "rate": x.rate, "dong_goc": x.name,
+			"tuy_chon": (tc or {}).get(x.name, ", ".join(p.doc_mo_ta(x.description)[0]))} for x in d.items if sl.get(x.name, x.qty)]
+		gia = {x.item_code: x.rate for x in d.items}
+		items += [{"item_code": ma, "qty": n, "rate": gia[ma], "tuy_chon": c} for ma, n, c in them]
 		with patch.object(ban_hang, "_otp_la_sep", return_value=True):
 			ban_hang.pos_sua_don(si, items=items)
+		for ten in frappe.get_all(p.DT, filters={"hoa_don": si, "cach": p.CACH_SUA}, pluck="name"):
+			if (p.DT, ten) not in _DA_TAO:
+				_DA_TAO.append((p.DT, ten))
 
 	with patch.object(g, "_gio_mo_cua", return_value={"dang_mo": True, "gio": "7:00 - 22:00"}), \
 			patch.object(ban_hang, "_cong_ty", return_value=cty), patch.object(ban_hang, "_khach_le", return_value=kh):
@@ -70,11 +77,14 @@ def _():
 		la("thêm một ly: chỉ ra một ly", lay(si)[1], [(a, 1.0)])
 		dong = {x.item_code: x.name for x in frappe.get_doc("Sales Invoice", si).items}
 		sua(si, {dong[a]: 1})
-		for ten in frappe.get_all(p.DT, filters={"hoa_don": si, "cach": p.CACH_BOT}, pluck="name"):
-			_DA_TAO.append((p.DT, ten))
 		la("bớt hai ly: không ra tờ nào", lay(si)[1], [])
 		goi(a, 1)
 		la("khách gọi lại qua QR: đã in lúc nhận", lay(si)[1], [])
 		dong = [x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == a]
 		sua(si, {dong[0]: 2})
 		la("thêm lại ở quầy: ra đúng một ly", lay(si)[1], [(a, 1.0)])
+		# Codex PR #1322: ly đã in đổi sang Không đá, thêm một ly như ly cũ.
+		dong = next(x.name for x in frappe.get_doc("Sales Invoice", si).items if x.item_code == b)
+		sua(si, {}, tc={dong: "Không đá"}, them=[(b, 1, "")])
+		r, mon = lay(si)
+		la("ra đúng ly mới thêm, không phải ly đã đổi", (mon, [m["tc"] for m in r["mon"]]), ([(b, 1.0)], [[]]))

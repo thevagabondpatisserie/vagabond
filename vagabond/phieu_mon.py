@@ -21,7 +21,8 @@ DT = "Vagabond Phieu Mon"
 TT_DA_IN = "Đã in"
 TT_KHONG_RA = "Không ra giấy"
 CACH_BILL = "In phiếu"
-CACH_BOT = "Bớt món trên bill"
+CACH_SUA = "Sửa món trên bill"
+KHOA_BILL = "vgb_phieu_mon:%s"
 
 
 def chuan_tc(chuoi):
@@ -113,19 +114,39 @@ def con_lai(mon, da_in):
 	return ra[::-1]
 
 
-def phan_bot(mon, da_in):
-	"""Bill bớt món đã in: số âm phải ghi để số đã in không vượt số trên bill,
-	khách gọi lại đúng món đó thì phiếu vẫn ra. THUẦN."""
-	co = {khoa(m["item_code"], m["tc"], m["gc"]): m["qty"] for m in mon}
-	tong = _theo_ma([(m["item_code"], m["qty"]) for m in mon])
-	thua = {ma: sl - tong.get(ma, 0.0) for ma, sl in _theo_ma([(k[0], v) for k, v in da_in.items()]).items()}
+def dong_sua(items):
+	"""Các dòng bill trước khi sửa: [(tên dòng, khoá, số lượng)], đúng thứ tự. THUẦN."""
 	ra = []
-	for k, sl in da_in.items():
-		bot = min(sl - co.get(k, 0.0), thua.get(k[0], 0.0))
-		if bot > 0.0001:
-			thua[k[0]] -= bot
-			ra.append([k[0], k[1], k[2], -bot])
+	for d in items or []:
+		tc, gc, _cb = doc_mo_ta(d.get("description"))
+		ra.append((d.get("name"), khoa(d.get("item_code"), tc, gc), float(d.get("qty") or 0)))
 	return ra
+
+
+def dieu_chinh_sua(cu, moi, mon, da_in):
+	"""Bill vừa sửa: những dòng phải ghi thêm vào sổ để số đã ra phiếu đi theo đúng
+	từng ly. THUẦN.
+
+	`cu` là dong_sua trước khi sửa; `moi` là {tên dòng cũ: khoá mới} của các dòng còn
+	giữ; `mon` là các món nước trên bill sau khi sửa.
+	- Đổi tuỳ chọn, ghi chú của ly đã in: phần đã in chuyển sang khoá mới, để ly gọi
+	  thêm giống ly CŨ vẫn ra phiếu (Codex PR #1322). Cùng khoá nhiều dòng thì coi
+	  dòng trên in trước.
+	- Bớt ly đã in: ghi số âm, khách gọi lại đúng ly đó thì phiếu vẫn ra."""
+	con, ra = dict(da_in), []
+	for ten, k, sl in cu:
+		da = min(sl, max(con.get(k, 0.0), 0.0))
+		if da <= 0.0001:
+			continue
+		con[k] -= da
+		k2 = moi.get(ten)
+		if k2 and k2 != k and k2[0] == k[0]:
+			ra += [[*k, -da], [*k2, da]]
+	co = {khoa(m["item_code"], m["tc"], m["gc"]): m["qty"] for m in mon}
+	for k, sl in cong_da_in([[[*k, v] for k, v in da_in.items()], ra]).items():
+		if sl - co.get(k, 0.0) > 0.0001:
+			ra.append([*k, co.get(k, 0.0) - sl])
+	return [[*k, v] for k, v in cong_da_in([ra]).items() if abs(v) > 0.0001]
 
 
 import frappe
@@ -165,7 +186,7 @@ def _da_in(name):
 		fields=["mon", "nhan_luc"], limit_page_length=0, ignore_permissions=True)
 	lo = frappe.get_all(DT, filters={"hoa_don": name, "trang_thai": TT_DA_IN},
 		fields=["mon", "luc", "cach"], limit_page_length=0, ignore_permissions=True)
-	luc = [r.get("nhan_luc") for r in qr] + [r.get("luc") for r in lo if r.get("cach") != CACH_BOT]
+	luc = [r.get("nhan_luc") for r in qr] + [r.get("luc") for r in lo if r.get("cach") != CACH_SUA]
 	luc = max([str(x) for x in luc if x] or [""])
 	return cong_da_in([mon_cua_luot(_doc_json(r.get("mon"))) for r in qr] + [_doc_json(r.get("mon")) for r in lo]), luc
 
@@ -182,10 +203,10 @@ class _khoa_bill:
 		from vagabond import goi_mon_ban as g
 
 		try:
-			self._lay(g, "vgb_phieu_mon:%s" % self.name)
 			r = frappe.db.get_value("Sales Invoice", self.name, ["vgb_quay", "vgb_so_ban"], as_dict=True) or {}
 			if r.get("vgb_so_ban"):
 				self._lay(g, g.TEN_KHOA_BAN % (r.get("vgb_quay"), r.get("vgb_so_ban")))
+			self._lay(g, KHOA_BILL % self.name)
 			frappe.db.commit()
 		except Exception:
 			self.__exit__()
@@ -247,15 +268,25 @@ def khong_ra(lo=None, luot=None):
 	return {"ok": 1}
 
 
-def sau_sua(name):
-	"""Bill vừa sửa món (ban_hang.pos_sua_don, sau khi đã lưu xong). Lỗi ở đây chỉ
-	ghi lại, không làm hỏng lần sửa bill."""
+def chot_sua(name, cu, moi):
+	"""Gọi TRONG ban_hang.pos_sua_don, ngay trước commit: giữ khoá in của bill rồi mới
+	commit bản sửa, nên không lượt in nào chen vào giữa bản sửa và sổ phiếu. Chỉ giữ
+	khoá bill, không giữ khoá bàn: lượt nhận QR đang giữ khoá bàn có thể đang chờ
+	chính bill này. Lỗi ở đây chỉ ghi lại, không làm hỏng lần sửa bill."""
+	from vagabond import goi_mon_ban as g
+
+	ten = KHOA_BILL % name
+	if not g._lay_khoa(ten, 3):
+		frappe.log_error("Bill %s đang in ở máy khác, chưa ghi được phần sửa món vào sổ phiếu." % name, "phieu_mon: sửa món")
+		return
 	try:
-		with _khoa_bill(name, 3):
-			da_in, _luc = _da_in(name)
-			bot = phan_bot(_mon(name), da_in) if da_in else []
-			if bot:
-				_ghi(name, CACH_BOT, bot)
-				frappe.db.commit()
+		frappe.db.commit()
+		da_in, _luc = _da_in(name)
+		dong = dieu_chinh_sua(cu, moi, _mon(name), da_in) if da_in else []
+		if dong:
+			_ghi(name, CACH_SUA, dong)
+			frappe.db.commit()
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "phieu_mon: ghi bớt món %s" % name)
+		frappe.log_error(frappe.get_traceback(), "phieu_mon: sửa món %s" % name)
+	finally:
+		g._nha_khoa(ten)

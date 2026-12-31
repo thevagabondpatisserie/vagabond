@@ -6,7 +6,7 @@
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
-var NEN = doc('00-nen.js'), BILL = doc('10-bill-quay.js'), GMB = doc('66-goi-mon-tai-ban.js');
+var NEN = doc('00-nen.js'), BILL = doc('10-bill-quay.js'), GMB = doc('66-goi-mon-tai-ban.js'), IN = doc('27-in-ngam.js');
 function layHam(src, ten) {
   var dau = src.search(new RegExp('(?:async )?function ' + ten + '\\('));
   if (dau < 0) throw new Error('Khong thay ham ' + ten);
@@ -22,6 +22,8 @@ var MA = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') 
   ['posPmDaIn', 'posCanInKemPhieuMon', 'posTenKmIn', 'posLaKmGrab', 'inSoMm', 'posInBill', 'inKho', 'inMau', 'posLaNuoc', 'posMonNuoc',
     'posInPhieuMon', 'posGhiChuGoiThem', 'posPhieuMonMoi'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(GMB, 'gmbCoNuoc') + '\n' + layHam(GMB, 'gmbNhan');
+/* Tầng in THẬT của 27, chỉ giả QZ và trình duyệt. */
+var MA_IN = ['inThemLenhIn', 'inQuaTrinhDuyet', 'inSanSang', 'inMoCuaSoNeuCan', 'inTo', 'inGiay'].map(function (t) { return layHam(IN, t); }).join('\n');
 
 var dat = 0, hong = 0;
 function bang(mo, a, b) { var x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(mo + ': duoc ' + x + ', mong ' + y); }
@@ -54,7 +56,14 @@ function app(o) {
       return {};
     }
   };
-  vm.runInNewContext(MA, g);
+  if (o.inThat) {
+    delete g.inTo; delete g.inMoCuaSoNeuCan;
+    g.window = { open: function () { m.mo = (m.mo || 0) + 1; return o.moDuoc ? { document: { write: function (t) { m.giay.push(['trinh-duyet', t]); }, close: function () {} } } : null; } };
+    g.IN_QZ = { do_roi: 1, co: 1 }; g.inNgamDo = function () {}; g.inChonMay = function () { return o.mayIn === 0 ? '' : 'MAY'; };
+    g.inChupRaster = async function () { return 'anh'; }; g.inCauHinh = function () { return {}; };
+    g.qz = { print: async function () { if (o.qzHong) throw new Error('máy in rút dây'); m.giay.push(['qz', '']); } };
+  }
+  vm.runInNewContext(MA + (o.inThat ? '\n' + MA_IN : ''), g);
   m.g = g;
   m.phieu = function () { return m.giay.filter(function (x) { return x[0] === 'phieu_mon'; }).map(function (x) { return x[1]; }); };
   m.cua = function (t) { return m.goi.filter(function (x) { return x[0] === t; }).map(function (x) { return x[1]; }); };
@@ -133,6 +142,25 @@ var HET = { mon: [], da_co: 1, luc: '09:15', huy: 0, lo: '' };
       bang('vẫn mở bill', m.di, ['HDB-1']);
       dung('báo thu ngân', m.tin.some(function (t) { return /[Pp]hiếu pha chế/.test(t); }));
     }
+  });
+  await ca('Codex PR #1322, tầng in thật: QZ in lỗi mà trình duyệt chặn cửa sổ dự phòng thì trả phần món về chưa in, cả bấm tay, in kèm hoá đơn, nhận QR; cửa sổ dự phòng mở được thì tính là đã ra', async function () {
+    var lay = function () { return [{ mon: [CF], da_co: 0, lo: 'L9' }]; };
+    var m = app({ inThat: 1, qzHong: 1, tra: lay() });
+    await m.g.posPhieuMonMoi(bill());
+    bang('bấm tay', [m.cua('phieu_mon.khong_ra'), m.giay.length], [[{ lo: 'L9' }], 0]);
+    dung('báo thu ngân', m.tin.some(function (t) { return t.indexOf('Phiếu làm món chưa ra') >= 0; }));
+    m = app({ inThat: 1, qzHong: 1, tra: lay() });
+    await m.g.posPhieuMonMoi(bill(), null, 1).then(function () { throw new Error('phải ném lỗi cho posInBill'); }, function () {});
+    bang('in kèm', m.cua('phieu_mon.khong_ra'), [{ lo: 'L9' }]);
+    m = app({ inThat: 1, qzHong: 1, tra: [], don: [{ ma: 'O2O-1', ban: '5', mon: [{ ma: 'NUCF01', nhom: 'Cà phê' }] }], nhan: { hoa_don: 'HDB-1', bill: 'T', them_vao: 0, ban: '5', phieu: { name: 'HDB-1', bill: 'T', so_ban: '5', mon: [CF] } } });
+    await m.g.gmbNhan('O2O-1', null);
+    bang('nhận QR', m.cua('phieu_mon.khong_ra'), [{ luot: 'O2O-1' }]);
+    m = app({ inThat: 1, qzHong: 1, moDuoc: 1, tra: lay() });
+    await m.g.posPhieuMonMoi(bill());
+    bang('cửa sổ dự phòng ra giấy', [m.cua('phieu_mon.khong_ra').length, m.giay.length], [0, 1]);
+    m = app({ inThat: 1, tra: lay() });
+    await m.g.posPhieuMonMoi(bill());
+    bang('QZ in được', [m.cua('phieu_mon.khong_ra').length, m.giay[0][0]], [0, 'qz']);
   });
   await ca('In thử mẫu (bill không mã) in thẳng, không gọi máy chủ; bill cũ máy này đã in trước v1272 thì in lại hoá đơn không ra phiếu', async function () {
     var m = app({ tra: [] });

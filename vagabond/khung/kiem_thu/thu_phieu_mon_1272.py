@@ -75,16 +75,84 @@ def _():
 		[("NUTR01", "50% đường", "", 1.0)])
 
 
+def _sua(cu, da_in, moi):
+	"""Sửa bill như pos_sua_don: `moi` là [(tên dòng cũ hay "", dòng)]. Trả (món nước
+	trên bill mới, sổ đã in sau khi sửa)."""
+	dong_cu = p.dong_sua(cu)
+	giu = {ten: p.dong_sua([d])[0][1] for ten, d in moi if ten}
+	mon = _mon(*[d for _t, d in moi])
+	them = p.dieu_chinh_sua(dong_cu, giu, mon, da_in)
+	return mon, p.cong_da_in([[list(k) + [v] for k, v in da_in.items()], them]), them
+
+
+def _ten(ten, d):
+	return dict(d, name=ten)
+
+
 @ca("1272 bớt ly đã in rồi khách gọi lại đúng ly đó: phiếu vẫn ra, không bị coi là đã in")
 def _():
-	da_in = p.cong_da_in([_in(_mon(_dong("NUTR01", 2, "Ít đá"), _dong("NUCF01", 1)))])
-	con = _mon(_dong("NUTR01", 1, "Ít đá"))
-	bot = p.phan_bot(con, da_in)
-	la("ghi đúng phần bớt", sorted(bot), [["NUCF01", "", "", -1.0], ["NUTR01", "Ít đá", "", -1.0]])
-	sau = p.cong_da_in([[list(k) + [v] for k, v in da_in.items()], bot])
-	la("chưa gọi lại: không in", _gon(p.con_lai(con, sau)), [])
+	cu = [_ten("d1", _dong("NUTR01", 2, "Ít đá")), _ten("d2", _dong("NUCF01", 1))]
+	da_in = p.cong_da_in([_in(_mon(*cu))])
+	mon, sau, them = _sua(cu, da_in, [("d1", _dong("NUTR01", 1, "Ít đá"))])
+	la("ghi đúng phần bớt", sorted(them), [["NUCF01", "", "", -1.0], ["NUTR01", "Ít đá", "", -1.0]])
+	la("chưa gọi lại: không in", _gon(p.con_lai(mon, sau)), [])
 	la("gọi lại: ra đúng một", _gon(p.con_lai(_mon(_dong("NUTR01", 2, "Ít đá")), sau)), [("NUTR01", "Ít đá", "", 1.0)])
-	la("không bớt món nào thì không ghi", p.phan_bot(_mon(_dong("NUTR01", 2, "Không đá"), _dong("NUCF01", 1)), da_in), [])
+	la("sửa mà không đổi ly nào thì không ghi", _sua(cu, da_in, [("d1", cu[0]), ("d2", cu[1])])[2], [])
+
+
+@ca("1272 Codex PR #1322: đổi tuỳ chọn ly đã in rồi gọi thêm ly giống ly CŨ, phiếu ra đúng ly mới; cả khi đổi và thêm trong một lần sửa, khi ly đổi chưa in, khi bỏ ly cũ thay ly khác")
+def _():
+	it, ko = _dong("NUTR01", 1, "Ít đá"), _dong("NUTR01", 1, "Không đá")
+	cu = [_ten("d1", it)]
+	da_in = p.cong_da_in([_in(_mon(it))])
+	mon, sau, _t = _sua(cu, da_in, [("d1", ko)])
+	la("chỉ đổi: không ra tờ nào", _gon(p.con_lai(mon, sau)), [])
+	la("thêm ly Ít đá sau đó", _gon(p.con_lai(_mon(ko, it), sau)), [("NUTR01", "Ít đá", "", 1.0)])
+	mon, sau, _t = _sua(cu, da_in, [("d1", ko), ("", it)])
+	la("đổi và thêm trong một lần sửa", _gon(p.con_lai(mon, sau)), [("NUTR01", "Ít đá", "", 1.0)])
+	hai = [_ten("d1", it), _ten("d2", it)]
+	mon, sau, _t = _sua(hai, da_in, [("d1", it), ("d2", ko)])
+	la("ly dưới chưa in mà đổi: ra ly đã đổi", _gon(p.con_lai(mon, sau)), [("NUTR01", "Không đá", "", 1.0)])
+	mon, sau, _t = _sua(cu, da_in, [("", ko)])
+	la("bỏ ly cũ, bấm ly khác: ly mới phải ra phiếu", _gon(p.con_lai(mon, sau)), [("NUTR01", "Không đá", "", 1.0)])
+	bon = [_ten("d1", _dong("NUTR01", 3, "Ít đá"))]
+	mon, sau, _t = _sua(bon, p.cong_da_in([_in(_mon(*bon))]), [("d1", _dong("NUTR01", 1, "Không đá")), ("", it)])
+	la("đổi kèm bớt số lượng, thêm ly cũ", _gon(p.con_lai(mon, sau)), [("NUTR01", "Ít đá", "", 1.0)])
+
+
+@ca("1272 pos_sua_don ghi sổ phiếu trước khi nhả bản sửa: chờ khoá, commit, đọc lại rồi mới ghi; khoá bận hay lỗi thì bill vẫn sửa được")
+def _():
+	it, ko = _dong("NUTR01", 1, "Ít đá"), _dong("NUTR01", 1, "Không đá")
+	vet, so = [], [_in(_mon(it))]
+	co = {"khoa": True, "hong": False}
+
+	def ghi(name, cach, ds):
+		if co["hong"]:
+			raise ValueError("hỏng")
+		vet.append("ghi")
+		so.append(ds)
+
+	def da_in(n):
+		vet.append("đọc")
+		return p.cong_da_in(so), ""
+
+	db = types.SimpleNamespace(commit=lambda: vet.append("commit"))
+	with patch.object(p.frappe, "db", db), patch.object(p.frappe, "log_error", lambda *a: vet.append("log"), create=True), \
+			patch.object(p.frappe, "get_traceback", lambda: "", create=True), \
+			patch.object(g, "_lay_khoa", lambda t, s: vet.append("khoá") or co["khoa"]), patch.object(g, "_nha_khoa", lambda t: vet.append("nhả")), \
+			patch.object(p, "_mon", lambda n: _mon(ko)), patch.object(p, "_da_in", da_in), patch.object(p, "_ghi", ghi):
+		cu, moi = p.dong_sua([_ten("d1", it)]), {"d1": p.dong_sua([ko])[0][1]}
+		p.chot_sua("HD1", cu, moi)
+		la("thứ tự", vet, ["khoá", "commit", "đọc", "ghi", "commit", "nhả"])
+		la("sổ theo ly đã đổi", _gon(p.con_lai(_mon(ko, it), p.cong_da_in(so))), [("NUTR01", "Ít đá", "", 1.0)])
+		del vet[:], so[1:]
+		co["hong"] = True
+		p.chot_sua("HD1", cu, moi)
+		la("ghi hỏng: ghi lỗi, nhả khoá, không ném", vet, ["khoá", "commit", "đọc", "log", "nhả"])
+		del vet[:]
+		co["khoa"] = False
+		p.chot_sua("HD1", cu, moi)
+		la("khoá bận: không ném", vet, ["khoá", "log"])
 
 
 @ca("1272 luật món nước ở máy chủ trùng màn quầy: mã NU hoặc nhóm nước")

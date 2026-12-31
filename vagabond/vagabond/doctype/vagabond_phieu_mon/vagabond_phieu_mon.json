@@ -40,7 +40,7 @@
    "fieldtype": "Select",
    "label": "Cách ghi",
    "read_only": 1,
-   "options": "In phiếu\nBớt món trên bill",
+   "options": "In phiếu\nSửa món trên bill",
    "in_list_view": 1
   },
   {

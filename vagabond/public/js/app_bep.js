@@ -25917,7 +25917,9 @@ async function posInPhieuMon(d, wSan, imLang) {
     '<hr>' + rows +
     (d.ghi_chu ? '<div class="gc">Ghi chú: ' + h(d.ghi_chu) + '</div>' : '') +
     '</body></html>');
-  await inTo('phieu_mon', 'Phiếu làm món', inToPhieu, inKho('phieu_mon').rong, 900, inW);
+  var inKq = await inTo('phieu_mon', 'Phiếu làm món', inToPhieu, inKho('phieu_mon').rong, 900, inW);
+  /* Không ra giấy thì báo lỗi lên, để phần món này trở về chưa in. */
+  if (inKq === 'chan') throw new Error('Trình duyệt chặn cửa sổ in.');
 }
 
 /* Ghi chú của bill trên phiếu GỌI THÊM: bỏ ghi chú của các lượt QR trước, vì đã
@@ -25945,7 +25947,8 @@ async function posPhieuMonMoi(d, wSan, tuDong) {
         ? { mon: r.mon, nhan_phieu: 'GỌI THÊM', ghi_chu: posGhiChuGoiThem(d.ghi_chu) } : { mon: r.mon }), w, tuDong);
     } catch (e2) {
       try { await api('vagabond.phieu_mon.khong_ra', { lo: r.lo }); } catch (e3) { }
-      throw e2;
+      if (tuDong) throw e2;
+      return toast('Phiếu làm món chưa ra. ' + ((e2 && e2.message) || '') + ' Bấm In phiếu làm món lần nữa.', 6000);
     }
   }
   dongCuaSo();
@@ -25957,7 +25960,8 @@ async function posPhieuMonMoi(d, wSan, tuDong) {
     : await confirmSheet(r.huy ? 'Bill này đã huỷ' : 'Món nước của bill này đã ra phiếu rồi',
       (r.huy ? '' : 'Lần gần nhất lúc ' + r.luc + '. ') + 'Chỉ in lại khi mất giấy hoặc kẹt giấy. Tờ in ra ghi chữ IN LẠI để quầy bar không pha thêm.', 'In lại cả bill');
   if (!ok) return;
-  return posInPhieuMon(ban({ nhan_phieu: loi ? 'KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA' : 'IN LẠI - KHÔNG PHA THÊM' }));
+  try { await posInPhieuMon(ban({ nhan_phieu: loi ? 'KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA' : 'IN LẠI - KHÔNG PHA THÊM' })); }
+  catch (e4) { toast('Phiếu làm món chưa ra. ' + ((e4 && e4.message) || ''), 5000); }
 }
 
 /* Ma don cua san food app doc ra tu mot hoa don da luu: uu tien ma tham
@@ -60706,6 +60710,7 @@ async function inTo(vaiTro, tieuDe, tepHtml, rongMm, chamMs, w, caoEp) {
               tung man vi moi to co luong anh khac nhau
 
    Tra ve 'qz' neu in ngam duoc, 'trinh-duyet' neu roi ve duong cu.
+   'chan' nếu trình duyệt chặn cửa sổ in, tức KHÔNG có giấy nào ra (v1272).
 
    Ca hai duong dung CHUNG mot to HTML: in ngam la chup chinh to do thanh
    anh. Nen sua mot dong trong mau bill la ca hai duong doi theo, khong
@@ -60714,13 +60719,13 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
   /* Chua do xong QZ thi KHONG cho doi: mo cua so trinh duyet ngay trong
      cu cham nay, roi do QZ trong nen cho lan in sau. */
   if (!IN_QZ.do_roi || !IN_QZ.co) {
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    var w1 = inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
     if (!IN_QZ.do_roi) inNgamDo();
-    return 'trinh-duyet';
+    return w1 ? 'trinh-duyet' : 'chan';
   }
   var may = inChonMay(vaiTro);
   if (!may) {
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    if (!inQuaTrinhDuyet(tieuDe, tepHtml, chamMs)) return 'chan';
     toast('Không tìm thấy máy in ' +
       (vaiTro === 'tem' ? 'tem' : 'hoá đơn') + ', in bằng trình duyệt.', 3500);
     return 'trinh-duyet';
@@ -60750,7 +60755,7 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
     IN_QZ.do_roi = 0;
     IN_QZ.co = 0;
     IN_QZ.loi = (e && e.message) || String(e);
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    if (!inQuaTrinhDuyet(tieuDe, tepHtml, chamMs)) return 'chan';
     toast('Không tìm thấy QZ Tray, in bằng trình duyệt', 3500);
     return 'trinh-duyet';
   }

@@ -7380,7 +7380,9 @@ def pos_sua_don(
 			% (si.get("custom_pancake_display_id") or name)
 		)
 	if items is not None:
-		rows = []
+		from vagabond import phieu_mon
+
+		rows, phieu_moi = [], {}
 		da_dung_dong = set()
 		for r in items or []:
 			if r.get("dong_goc"):
@@ -7398,12 +7400,15 @@ def pos_sua_don(
 			# Món lẻ thêm mới trùng thành phần combo: giá hợp lệ là giá ĐIỂM nếu
 			# điểm có giá riêng cho món đó (Codex PR #532), không thì giá danh mục.
 			rows.append(giu_dong_sua(si, r, d, gia_diem_sua))
+			if r.get("dong_goc"):
+				phieu_moi[r["dong_goc"]] = phieu_mon.dong_sua([rows[-1]])[0][1]
 		# Phi giao gom ve mot dong qty 1 (xem phi_giao.py).
 		from vagabond import phi_giao as _pg
 
 		rows = _pg.gom(rows, 0)
 		if not rows:
 			frappe.throw("Hoá đơn phải còn ít nhất một món.")
+		phieu_cu = phieu_mon.dong_sua(si.items)
 		si.set("items", [])
 		for d in rows:
 			si.append("items", d)
@@ -7493,6 +7498,8 @@ def pos_sua_don(
 		si.save(ignore_version=True)
 	else:
 		si.save()
+	if items is not None:
+		phieu_mon.chot_sua(si.name, phieu_cu, phieu_moi)
 	frappe.db.commit()
 	_ghi_vet(name, "Sửa hoá đơn: %s" % (", ".join(doi) or "không đổi gì"), cach)
 	# Dem so lan sua de chip "Da sua" co cai ma loc: ban nhap sua tai cho
@@ -7500,10 +7507,6 @@ def pos_sua_don(
 	if doi:
 		chung_tu.ghi_nhan_sua("Sales Invoice", si.name)
 	frappe.db.commit()
-	if "món" in doi:
-		from vagabond import phieu_mon
-
-		phieu_mon.sau_sua(si.name)
 	return {"ok": 1, "name": si.name, "grand_total": si.grand_total, "tra_diem": tra_diem}
 
 

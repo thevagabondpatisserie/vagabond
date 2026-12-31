@@ -2080,7 +2080,9 @@ async function posInPhieuMon(d, wSan, imLang) {
     '<hr>' + rows +
     (d.ghi_chu ? '<div class="gc">Ghi chú: ' + h(d.ghi_chu) + '</div>' : '') +
     '</body></html>');
-  await inTo('phieu_mon', 'Phiếu làm món', inToPhieu, inKho('phieu_mon').rong, 900, inW);
+  var inKq = await inTo('phieu_mon', 'Phiếu làm món', inToPhieu, inKho('phieu_mon').rong, 900, inW);
+  /* Không ra giấy thì báo lỗi lên, để phần món này trở về chưa in. */
+  if (inKq === 'chan') throw new Error('Trình duyệt chặn cửa sổ in.');
 }
 
 /* Ghi chú của bill trên phiếu GỌI THÊM: bỏ ghi chú của các lượt QR trước, vì đã
@@ -2108,7 +2110,8 @@ async function posPhieuMonMoi(d, wSan, tuDong) {
         ? { mon: r.mon, nhan_phieu: 'GỌI THÊM', ghi_chu: posGhiChuGoiThem(d.ghi_chu) } : { mon: r.mon }), w, tuDong);
     } catch (e2) {
       try { await api('vagabond.phieu_mon.khong_ra', { lo: r.lo }); } catch (e3) { }
-      throw e2;
+      if (tuDong) throw e2;
+      return toast('Phiếu làm món chưa ra. ' + ((e2 && e2.message) || '') + ' Bấm In phiếu làm món lần nữa.', 6000);
     }
   }
   dongCuaSo();
@@ -2120,7 +2123,8 @@ async function posPhieuMonMoi(d, wSan, tuDong) {
     : await confirmSheet(r.huy ? 'Bill này đã huỷ' : 'Món nước của bill này đã ra phiếu rồi',
       (r.huy ? '' : 'Lần gần nhất lúc ' + r.luc + '. ') + 'Chỉ in lại khi mất giấy hoặc kẹt giấy. Tờ in ra ghi chữ IN LẠI để quầy bar không pha thêm.', 'In lại cả bill');
   if (!ok) return;
-  return posInPhieuMon(ban({ nhan_phieu: loi ? 'KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA' : 'IN LẠI - KHÔNG PHA THÊM' }));
+  try { await posInPhieuMon(ban({ nhan_phieu: loi ? 'KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA' : 'IN LẠI - KHÔNG PHA THÊM' })); }
+  catch (e4) { toast('Phiếu làm món chưa ra. ' + ((e4 && e4.message) || ''), 5000); }
 }
 
 /* Ma don cua san food app doc ra tu mot hoa don da luu: uu tien ma tham
