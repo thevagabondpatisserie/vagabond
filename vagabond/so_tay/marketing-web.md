@@ -159,7 +159,7 @@ Từ khoá: tất cả mục, thanh mục, menu trang đặt bánh, đổi mục
 
 **Trước đây:** các mục nằm trên vành nghiêng, phải vuốt ngang để đổi mục, nhiều khách thấy rối.
 **Từ nay (v722):** dưới dòng ngày có thanh ghi mục đang xem kèm số thứ tự, ví dụ "Đang xem · 03 / 08, Đặt bánh của mùa". Bấm tên mục hoặc nút [[Mục]] là mở bảng chọn phủ cả màn. Bảng chia hai nhóm:
-- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại tiệm;
+- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại The Vagabond;
 - Trải nghiệm: Vé sự kiện, Ưu đãi, Tuyển dụng.
 
 Mục đang xem có màu xanh. Chân bảng có Đặt bàn, Khách sỉ, Thành viên và nút Zalo. Thanh dính đầu màn khi cuộn xuống nên đổi mục lúc nào cũng được. Đặt bánh của mùa chỉ hiện khi có hàng mùa vụ, Đặc biệt tuần này chỉ hiện khi có đợt cuối tuần.
@@ -176,7 +176,7 @@ Từ khoá: kính lúp, tìm món, tìm bánh, chia sẻ bánh, gửi link bánh
 
 **Tìm món**
 1. Bấm kính lúp trên thanh Đang xem, gõ tên hoặc vị bánh, không dấu cũng được.
-2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại tiệm thì trang cuộn tới món, bấm + để thêm.
+2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại The Vagabond thì trang cuộn tới món, bấm + để thêm.
 
 **Chia sẻ**
 1. Mở bánh, bấm nút Chia sẻ cạnh nút Đóng, chọn nơi gửi. Máy không có bảng chia sẻ thì link được chép sẵn.
@@ -199,7 +199,7 @@ Từ khoá: link bánh có sẵn hôm nay, gửi link mục, chia sẻ mục, sh
 - Bánh ổ hôm nay: /banh-co-san-hom-nay
 - Đặt bánh ổ trước: /dat-truoc
 - Đặt bánh của mùa: /in-season
-- Giao bánh tại tiệm: /in-store
+- Giao bánh tại The Vagabond: /in-store
 - Thiết kế riêng: /thiet-ke-rieng
 - Vé sự kiện: /ve-su-kien
 - Ưu đãi: /uu-dai

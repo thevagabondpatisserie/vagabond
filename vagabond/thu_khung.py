@@ -425,9 +425,9 @@ _RUOT_MAU = {
 		[("Mã đăng nhập", "123456")]),
 	"phieu_thanh_toan": ("The Vagabond Pâtisserie gửi Quý khách phiếu thanh toán. Mã QR nằm trong tệp PDF đính kèm.",
 		[("Số tiền", "6.250.000 đ"), ("Hạn thanh toán", "28/12/2026")]),
-	"dat_ban": ("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. Tiệm đã giữ bàn cho Quý khách.",
+	"dat_ban": ("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. The Vagabond đã giữ bàn cho Quý khách.",
 		[("Ngày", "Thứ Năm, 24/12/2026"), ("Giờ đến", "15:30"), ("Số khách", "4 khách")]),
-	"dat_ban_hen_lai": ("Rất tiếc, lần này tiệm chưa giữ được bàn cho Quý khách.",
+	"dat_ban_hen_lai": ("Rất tiếc, lần này The Vagabond chưa giữ được bàn cho Quý khách.",
 		[("Ngày", "Thứ Năm, 24/12/2026"), ("Lý do", "Khung giờ đã kín bàn")]),
 	"onboard": ("Kính gửi Phòng Nhân sự, The Vagabond Pâtisserie gửi thông tin nhân viên mới.",
 		[("Họ tên", "Nguyễn Văn Mẫu"), ("Ngày bắt đầu", "02/01/2027")]),
@@ -471,7 +471,7 @@ def _than_mau(ma):
 		)
 	if ma == "da_nhan_tien":
 		return (
-			doan("Tiệm xác nhận đã nhận được khoản thanh toán của Quý khách. Cảm ơn Quý khách.")
+			doan("The Vagabond xác nhận đã nhận được khoản thanh toán của Quý khách. Cảm ơn Quý khách.")
 			+ bang(
 				[("Nội dung", "left"), ("Số tiền", "right")],
 				[["Đơn bánh 28/08", tien(3200000)], ["Đơn bánh 01/09", tien(1650000)]],
@@ -480,13 +480,13 @@ def _than_mau(ma):
 		)
 	if ma == "xuat_hoa_don":
 		return (
-			doan("Tiệm đã nhận được yêu cầu xuất hoá đơn của Quý khách. "
+			doan("The Vagabond đã nhận được yêu cầu xuất hoá đơn của Quý khách. "
 				"Hoá đơn điện tử sẽ gửi về địa chỉ thư này trong ngày.")
 			+ cap([("Số bill", "HDB-26-09-00120"), ("Mã số thuế", "0316xxxxxx")])
 		)
 	if ma == "khuyen_mai":
 		return (
-			doan("Tiệm gửi Quý khách mã ưu đãi cho lần đặt bánh sắp tới.")
+			doan("The Vagabond gửi Quý khách mã ưu đãi cho lần đặt bánh sắp tới.")
 			+ o_kem('<div style="font-size:26px;font-weight:800;letter-spacing:3px">VGB0925</div>')
 			+ doan("Mã dùng đến hết 30/09/2026.")
 		)
