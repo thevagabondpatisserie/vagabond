@@ -28,4 +28,8 @@ function canh(ten, lech, cuon) {
       await t.waitForTimeout(700);
     } };
 }
-module.exports = [canh('mo', 0), canh('chon-tk', 0), canh('lech', 1, '3. Kết quả'), canh('lech-2', 1, 'So với màn'), canh('chi-tiet', 1, 'Chi tiết'), canh('khop', 0, 'So với sổ cái'), canh('chot', 0), canh('ngay', 0), canh('bang', 0, 'Số dư ngân hàng')];
+/* v1270: khoản app thiếu duy nhất là khoản kế toán đã huỷ. */
+var HUY = canh('da-huy', 0, '4. Dòng app'), KH = HUY.du_lieu['vagabond.nhap_sao_ke.xem_truoc'].message;
+KH.so_huy = 1; KH.mau_huy = [d('2026-12-02', 0, 2200, 'PHI KIEM THU', 'Kế toán đã huỷ dòng này trong sổ (ACC-BTN-2026-00001)')];
+KH.so_phu.so_thieu = 1; KH.so_phu.so_khop = 39;
+module.exports = [HUY, canh('mo', 0), canh('chon-tk', 0), canh('lech', 1, '3. Kết quả'), canh('lech-2', 1, 'So với màn'), canh('chi-tiet', 1, 'Chi tiết'), canh('khop', 0, 'So với sổ cái'), canh('chot', 0), canh('ngay', 0), canh('bang', 0, 'Số dư ngân hàng')];

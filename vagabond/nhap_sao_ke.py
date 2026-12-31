@@ -364,14 +364,12 @@ def _dong_so(tai_khoan, ds, tu, den, da_huy=False):
 	} for r in ra.values()]
 
 
-def _phan_loai(tai_khoan, ds, ghep=None):
+def _phan_loai(tai_khoan, ds, ky, ghep):
 	"""Chia sao kê thành hai rổ: sẽ thêm và đã có. Ghép MỘT dòng tệp với MỘT dòng sổ.
 
 	v1268: bản trước coi mọi dòng cùng ngày cùng tiền là đã có, nên hai khách cùng trả
-	một số tiền trong ngày mà SePay sót một thì máy không bao giờ báo thiếu."""
-	ngay = [d["ngay"] for d in ds]
-	if ghep is None:
-		ghep = so_phu.ghep(ds, _dong_so(tai_khoan, ds, min(ngay), max(ngay)))
+	một số tiền trong ngày mà SePay sót một thì máy không bao giờ báo thiếu.
+	`ky`, `ghep`: đúng hai kết quả của so_phu.ghep_tep, không tự ghép lại theo khoảng ngày khác."""
 	co = {i: "Đã có trong sổ (%s)" % n for i, n in ghep["cap"]}
 	co.update({i: "Đã có trong sổ, ghi ngày %s (%s)" % (so_phu.ngay_vn(ng), n) for i, n, ng in ghep["lech_ngay"]})
 	co.update({i: "Trùng với một dòng khác ngay trong tệp này" for i in ghep["trung_tep"]})
@@ -381,7 +379,7 @@ def _phan_loai(tai_khoan, ds, ghep=None):
 		for r in frappe.get_all(BT, filters={"transaction_id": ("in", khoa[i:i + 200])},
 				fields=["name", "transaction_id"], limit_page_length=0):
 			dung[r["transaction_id"]] = r
-	huy = bo_da_huy(ds, khoa, co, _dong_so(tai_khoan, ds, min(ngay), max(ngay), da_huy=True))
+	huy = bo_da_huy(ds, khoa, co, _dong_so(tai_khoan, ds, ky["tu"], ky["den"], da_huy=True))
 	them, bo, thay = [], [], {}
 	for i, d in enumerate(ds):
 		k = khoa[i]
@@ -390,7 +388,7 @@ def _phan_loai(tai_khoan, ds, ghep=None):
 			continue
 		cu = dung.get(k)
 		if i in huy:
-			bo.append(dict(d, khoa=k, vi_sao="Kế toán đã huỷ dòng này trong sổ (%s)" % huy[i]))
+			bo.append(dict(d, khoa=k, huy=1, vi_sao="Kế toán đã huỷ dòng này trong sổ (%s)" % huy[i]))
 			continue
 		# Ô khoá là duy nhất toàn hệ: phí đi kèm chung mã FT, hoặc chuyển giữa hai tài khoản
 		# cùng ngân hàng, phải mang đuôi riêng thì mới ghi được.
@@ -492,7 +490,8 @@ def xem_truoc(file_url, tai_khoan):
 	doi = 1 if dung and dung != tai_khoan else 0
 	tai_khoan = dung or tai_khoan
 	kq, ghep = so_phu.doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=_xem_so_cai())
-	them, bo = _phan_loai(tai_khoan, ds, ghep)
+	them, bo = _phan_loai(tai_khoan, ds, kq, ghep)
+	huy = [d for d in bo if d.get("huy")]
 	return {
 		"so_phu": kq,
 		"doi_tai_khoan": doi,
@@ -507,6 +506,8 @@ def xem_truoc(file_url, tai_khoan):
 		# dòng, và Uyên chỉ cần thấy mẫu để biết máy đọc có đúng không.
 		"mau_them": them[:60],
 		"mau_bo": bo[:60],
+		"so_huy": len(huy),
+		"mau_huy": huy[:60],
 		"file_url": file_url,
 		"tai_khoan": tai_khoan,
 	}
@@ -539,7 +540,7 @@ def _nap(file_url, tai_khoan):
 	ds, _ = doc_bang(bang)
 	if xt["tai_khoan"] != tai_khoan:
 		frappe.throw("Tệp này là sổ phụ của tài khoản khác. Vui lòng chọn lại tệp để máy chọn đúng tài khoản.")
-	them, bo = _phan_loai(tai_khoan, ds)
+	them, bo = _phan_loai(tai_khoan, ds, *so_phu.ghep_tep(tai_khoan, bang, ds))
 
 	da, hong = 0, []
 	moi = []
@@ -589,8 +590,8 @@ def _nap(file_url, tai_khoan):
 		"den_ngay": xt["den_ngay"],
 		"loi_nhan": (
 			"Đã thêm %d dòng vào sổ, bỏ qua %d dòng đã có. Kỳ %s đến %s."
-			% (da, len(bo), xt["tu_ngay"], xt["den_ngay"])
-		) + (" Có %d dòng lỗi, xem danh sách bên dưới." % len(hong) if hong else ""),
+			% (da, len(bo) - xt["so_huy"], xt["tu_ngay"], xt["den_ngay"])
+		) + (" Không thêm lại %d dòng kế toán đã huỷ." % xt["so_huy"] if xt["so_huy"] else "") + (" Có %d dòng lỗi, xem danh sách bên dưới." % len(hong) if hong else ""),
 	}
 
 

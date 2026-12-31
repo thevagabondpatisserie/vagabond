@@ -45877,7 +45877,8 @@ function skVeKq() {
     '<div style="display:flex;gap:10px;text-align:center;margin-bottom:10px">' +
     skO('Đọc được', x.tong, '#374151') +
     skO('Sẽ thêm', x.se_them, '#047857') +
-    skO('Đã có', x.bo_qua, '#667085') +
+    skO('Đã có', x.bo_qua - (x.so_huy || 0), '#667085') +
+    (x.so_huy ? skO('Đã huỷ', x.so_huy, '#b45309') : '') +
     '</div>' +
     '<div style="font-size:13px;color:#4b5563;line-height:1.7;border-top:1px solid #f0f2f6;padding-top:9px">' +
     'Kỳ <b>' + dmy(x.tu_ngay) + '</b> đến <b>' + dmy(x.den_ngay) + '</b><br>' +
@@ -45886,9 +45887,12 @@ function skVeKq() {
     (x.mau_them && x.mau_them.length
       ? '<div style="font-size:13px;color:#667085;margin-top:10px;font-weight:700">DÒNG SẼ THÊM</div>' + x.mau_them.slice(0, 3).map(skDong).join('') +
         (x.se_them > 3 ? spkNho('Và ' + (x.se_them - 3) + ' dòng nữa, xem ở mục Dòng sẽ thêm bên dưới.') : '')
-      : '<div style="font-size:13px;color:#047857;margin-top:10px">' +
+      : x.so_huy ? spkNho('Không có dòng nào để thêm. Khoản app thiếu là khoản kế toán đã huỷ, xem bên dưới.', '#b45309')
+        : '<div style="font-size:13px;color:#047857;margin-top:10px">' +
         'Sổ đã đủ, không dòng nào thiếu. Không cần ghi gì thêm.</div>') +
     '</div>' +
+    /* v1270: khoản kế toán đã huỷ không được thêm lại, nên phải nói rõ, đừng để lẫn vào Đã có. */
+    spkGon('Kế toán đã huỷ, máy không thêm lại', x.so_huy, x.mau_huy || [], 'Huỷ nhầm thì mở giao dịch đó trên Desk, bấm Sửa đổi rồi ghi sổ lại.') +
     (x.se_them
       ? '<div style="padding:0 12px 14px"><button class="btn" id="skGhi" style="margin:0;width:100%">' +
         'Ghi ' + x.se_them + ' dòng vào sổ</button>' +

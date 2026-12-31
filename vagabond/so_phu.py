@@ -426,12 +426,20 @@ def _so_app(tai_khoan, den, moc):
 		"so_phu": 1 if str(m.get("ghi_chu") or "").startswith(GHI_CHU) else 0}
 
 
-def doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=True):
-	"""So một tệp sổ phụ với sổ. Trả (kết quả cho màn, kết quả ghép). Không ghi gì."""
-	from vagabond import nhap_sao_ke, tai_chinh
+def ghep_tep(tai_khoan, bang, ds):
+	"""(tóm tắt tệp, kết quả ghép với sổ). MỘT nguồn cho Xem trước, Ghi và chốt số dư: cùng kỳ ghi
+	trên đầu tệp, cùng cách ghép, nên Ghi không thêm dòng nào ngoài các dòng đã hiện ở Xem trước."""
+	from vagabond import nhap_sao_ke
 
 	kq = tom_tat(ds, dau_tep(bang))
-	g = ghep(ds, nhap_sao_ke._dong_so(tai_khoan, ds, kq["tu"], kq["den"]), kq["tu"], kq["den"])
+	return kq, ghep(ds, nhap_sao_ke._dong_so(tai_khoan, ds, kq["tu"], kq["den"]), kq["tu"], kq["den"])
+
+
+def doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=True):
+	"""So một tệp sổ phụ với sổ. Trả (kết quả cho màn, kết quả ghép). Không ghi gì."""
+	from vagabond import tai_chinh
+
+	kq, g = ghep_tep(tai_khoan, bang, ds)
 	kq.update(so_thieu=len(g["thieu"]), so_thua=len(g["thua"]), so_lech_ngay=len(g["lech_ngay"]),
 		so_khop=len(g["cap"]), thua=[{"ngay": s["ngay"], "so_gd": s["ref"], "noi_dung": s["mo_ta"], "tien_vao": s["vao"],
 			"tien_ra": s["ra"]} for s in g["thua"][:MAU]],

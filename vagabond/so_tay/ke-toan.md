@@ -1420,14 +1420,14 @@ Từ khoá: nhập sao kê, sao kê ngân hàng, sổ phụ, đối chiếu sổ
 |---|---|---|
 | Kế toán | Nhập sao kê (/nhap-sao-ke) | Ghi ... dòng vào sổ, Chốt số dư ngày ... |
 
-Mỗi tháng thả sổ phụ của từng tài khoản vào đây. Máy so số dư đầu kỳ, cuối kỳ và từng giao dịch với SePay và sổ cái, chỉ đúng khoản thiếu hay lệch.
+Mỗi tháng thả sổ phụ từng tài khoản vào đây. Máy so số dư và từng giao dịch với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch.
 
 **Các bước**
 1. Trên trang ngân hàng, tải sổ phụ đủ một tháng dạng Excel, có cột Số dư.
 2. Mục 1. Chọn tài khoản. Tệp có ghi số tài khoản thì máy tự chọn đúng tài khoản.
 3. Mục 2. Bấm [[Chọn tệp Excel hoặc CSV]].
 4. Mục 3. Đọc kết quả đối chiếu: Đủ dòng hay Tệp thiếu dòng, số khoản App thiếu, số khoản Sổ phụ không có, và chênh lệch với sổ cái.
-5. Mục 4. Có dòng app còn thiếu thì bấm nút Ghi ... dòng vào sổ, đồng ý ở hộp hỏi.
+5. Mục 4. Có dòng app còn thiếu thì bấm Ghi ... dòng vào sổ.
 6. Khớp đủ thì bấm nút Chốt số dư ngày ... Màn Tiền hiện có tính từ số này, sổ cái không đổi.
 
 **Vì sao bị chặn**
@@ -1439,8 +1439,9 @@ Mỗi tháng thả sổ phụ của từng tài khoản vào đây. Máy so số
 | Có ... khoản trong sổ mà sổ phụ không có. ... | Xem các khoản liệt kê, thường là tệp chưa đủ kỳ |
 
 **Lưu ý**
-- Máy chỉ thêm dòng còn thiếu, không ghi đè dòng đã có, không tự ghi bút toán nào.
-- Thu mua nhập được sao kê nhưng không thấy số dư sổ cái.
+- Máy chỉ thêm dòng còn thiếu, không ghi đè, không tự ghi bút toán.
+- Khoản kế toán đã huỷ thì máy không thêm lại, có mục riêng nêu lý do.
+- Thu mua không thấy số dư sổ cái.
 
 ## Số dư ngân hàng so với sổ cái
 Từ khoá: số dư ngân hàng, chênh lệch sổ cái, chốt số dư cuối năm, 31/12, số dư đầu kỳ, bank balance, Shinhan lệch

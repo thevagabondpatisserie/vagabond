@@ -127,7 +127,7 @@ def _huy_roi_nhap_lai():
 		frappe.get_doc("Bank Transaction", phi.name).cancel()
 		r = N.xem_truoc("x", a.name)
 		la("xem trước không đưa vào rổ thêm", r["se_them"], 0)
-		dung("nói rõ đã huỷ", any(phi.name in d["vi_sao"] and "đã huỷ" in d["vi_sao"] for d in r["mau_bo"]))
+		la("nói rõ khoản đã huỷ", (r["so_huy"], [phi.name in d["vi_sao"] and "đã huỷ" in d["vi_sao"] for d in r["mau_huy"]]), (1, [True]))
 		la("nhập lại không thêm", N.nap("x", a.name)["da_them"], 0)
 		la("trong sổ còn đúng một khoản", frappe.db.count("Bank Transaction", loc), 1)
 	# Hai khoản cùng mã, cùng tiền, chỉ khác nội dung: huỷ PHI rồi thả tệp đảo thứ tự, chỉ được thêm CHUYEN.
@@ -148,6 +148,27 @@ def _huy_roi_nhap_lai():
 		moi = frappe.get_all("Bank Transaction", filters=loc, fields=["name", "description"])
 		_DA_TAO.extend(("Bank Transaction", m.name) for m in moi)
 		la("đúng khoản CHUYEN", [m.description for m in moi], ["CHUYEN"])
+
+
+@ca("v1270 bench: kỳ ghi trên đầu tệp rộng hơn ngày có giao dịch: Ghi thêm đúng những dòng Xem trước đã báo (Codex #1324)")
+def _cung_ky():
+	a, _b = _hai_tk()
+	a.reload()
+	h, xa = add_days(nowdate(), -20), add_days(nowdate(), -5)
+	ma = "FT" + frappe.generate_hash(length=10).upper()
+	tep = _tep(a, [(h, ma + "1", 0, 100000, "KHOAN A"), (h, ma + "2", 0, 100000, "KHOAN B")], 1000000)
+	tep.insert(1, ["Từ ngày %s đến ngày %s" % tuple("/".join(reversed(str(x).split("-"))) for x in (add_days(nowdate(), -25), add_days(nowdate(), -1)))])
+	# SePay báo muộn: ghi ngày khác hẳn, mã tham chiếu riêng, mã FT chỉ nằm trong nội dung.
+	_bt(a, xa, ra=100000, ref="KIEM-" + ma, nd="KHOAN A " + ma + "1")
+	loc = {"bank_account": a.name, "docstatus": ["<", 2]}
+	with _TepGia(tep, [a]), um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		r = N.xem_truoc("x", a.name)
+		la("đọc đúng kỳ trên đầu tệp", r["so_phu"]["co_ky"], 1)
+		la("Xem trước chỉ thêm B", [d["noi_dung"] for d in r["mau_them"]], ["KHOAN B"])
+		la("Ghi đúng một dòng", N.nap("x", a.name)["da_them"], 1)
+	moi = frappe.get_all("Bank Transaction", filters=loc, fields=["name", "description"])
+	_DA_TAO.extend(("Bank Transaction", m.name) for m in moi)
+	la("sổ có hai dòng, A không nhân đôi", sorted(m.description.split(" FT")[0] for m in moi), ["KHOAN A", "KHOAN B"])
 
 
 @ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")

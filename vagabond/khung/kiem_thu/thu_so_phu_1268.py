@@ -4,6 +4,9 @@ Chốt phép thuần: đọc số dư đầu, cuối kỳ; biết tệp thiếu 
 mà SePay sót một vẫn báo thiếu; chỉ cho chốt số dư khi tệp tự chứng minh được. Dữ liệu giả cùng dạng.
 Truy vấn và sổ cái thật kiểm ở tầng bench (kiem_that/thu_so_phu_1268)."""
 
+import os
+import subprocess
+
 from vagabond import nhap_sao_ke as N
 from vagabond import so_phu as P
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -226,3 +229,10 @@ def _da_huy():
 	x, y = dict(d("", 5000, "MID 1"), ngay="2026-12-02"), d("FT2", 5000, "MID 1")
 	la("cùng nội dung thì theo ngày", N.bo_da_huy([dict(y, ngay="2026-12-02"), y], [N.TIEN_TO + "FT2"] * 2, {}, [dict(h("H", 5000, "FT2"), mo_ta="MID 1")]), {1: "H"})
 	la("không mã, khác ngày thì khác khoá", N.bo_da_huy([x], [N.khoa_dong(x)[:120]], {}, [h("H", 5000, "", k2[0])]), {})
+
+
+@ca("v1270 màn Nhập sao kê nói rõ khoản đã huỷ, không báo Sổ đã đủ (hanh_vi/nhap_sao_ke_huy_1270.js)")
+def _man_huy():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhap_sao_ke_huy_1270.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
+	dung("màn: %s" % (r.stdout + r.stderr)[-900:], r.returncode == 0)
