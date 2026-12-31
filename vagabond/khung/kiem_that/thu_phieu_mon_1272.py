@@ -61,7 +61,10 @@ def _():
 		items += [{"item_code": ma, "qty": n, "rate": gia[ma], "tuy_chon": c} for ma, n, c in them]
 		with patch.object(ban_hang, "_otp_la_sep", return_value=True):
 			ban_hang.pos_sua_don(si, items=items)
-		for ten in frappe.get_all(p.DT, filters={"hoa_don": si, "cach": p.CACH_SUA}, pluck="name"):
+		don_so(si)
+
+	def don_so(si):
+		for ten in frappe.get_all(p.DT, filters={"hoa_don": si}, pluck="name"):
 			if (p.DT, ten) not in _DA_TAO:
 				_DA_TAO.append((p.DT, ten))
 
@@ -74,6 +77,7 @@ def _():
 		la("cùng một bill; phiếu lúc nhận lượt hai chỉ có món lượt hai", (k2["hoa_don"], [(m["item_code"], m["qty"]) for m in k2["phieu"]["mon"]]), (si, [(b, 1)]))
 		r, mon = lay(si)
 		la("in hoá đơn: không món nào ra lại", (mon, r["da_co"], r["lo"]), ([], 1, ""))
+		la("chip: đã ra 2 ly và 1 ly", sorted(p.tinh_trang(si).values()), [1.0, 2.0])
 		p.khong_ra(luot=luot2)
 		r, mon = lay(si)
 		la("lượt hai không ra giấy: in bù đúng lượt hai", mon, [(b, 1.0)])
@@ -97,3 +101,13 @@ def _():
 		sua(si, {}, tc={dong: "Không đá"}, them=[(b, 1, "")])
 		r, mon = lay(si)
 		la("ra đúng ly mới thêm, không phải ly đã đổi", (mon, [m["tc"] for m in r["mon"]]), ([(b, 1.0)], [[]]))
+		# Vòng 2: máy khác sửa bill trong lúc tờ này đang in, rồi giấy không ra.
+		sua(si, {}, them=[(a, 1, "Nóng")])
+		r, mon = lay(si)
+		la("ly nóng", mon, [(a, 1.0)])
+		dong = next(x.name for x in frappe.get_doc("Sales Invoice", si).items if "Nóng" in (x.description or ""))
+		sua(si, {}, tc={dong: "Ấm"})
+		p.khong_ra(lo=r["lo"])
+		r, mon = lay(si)
+		la("in bù đúng ly đã đổi", (mon, [m["tc"] for m in r["mon"]]), ([(a, 1.0)], [["Ấm"]]))
+		don_so(si)

@@ -13,13 +13,13 @@ var DS = { message: { bill: [b(1, '8', 'Khách Mẫu Một', '18:02', 260000), b
   b(4, '2', 'Khách bàn 2', '17:58', 90000), b(5, '11', 'Khách Mẫu Ba', '18:31', 310000), b(6, '', '', '12:10', 200000, { vgb_tam_tinh: 0 })],
 tam_cu: [b(7, '', 'Khách Mẫu Hai', '21:40', 85000, { posting_date: '2026-12-26', creation: '2026-12-26 21:40:00' })] } };
 function bill(them) {
-  return { message: Object.assign({ doctype: 'Sales Invoice', items: [{ name: 'a', item_code: 'TPM-90001', item_name: 'Bánh mẫu dâu', qty: 2, rate: 90000, amount: 180000 }, { name: 'b', item_code: 'NUTR90002', item_name: 'Trà mẫu', description: 'Trà mẫu\n[Ít đá, 50% đường]', qty: 1, rate: 80000, amount: 80000 }],
+  return { message: Object.assign({ doctype: 'Sales Invoice', items: [{ name: 'a', item_code: 'TPM-90001', item_name: 'Bánh mẫu dâu', qty: 2, rate: 90000, amount: 180000 }, { name: 'b', item_code: 'NUTR90002', item_name: 'Trà mẫu', description: 'Trà mẫu\n[Ít đá, 50% đường]', qty: 2, rate: 40000, amount: 80000 }, { name: 'c', item_code: 'NUCF90003', item_name: 'Cà phê mẫu', qty: 2, rate: 60000, amount: 120000 }],
     discount_amount: 0, vgb_giam_diem: 0, net_total: 260000 }, b(1, '8', 'Khách Mẫu Một', '18:02', 260000), them || {}) };
 }
 var MOI = { item_code: 'NUCF90003', ten: 'Cà phê mẫu', nhom: 'Cà phê', qty: 1, tc: ['Không đá'], gc: '', combo: '' };
 function man(ten, lay, sau) {
   return { ten: ten, cho: '.gwrap', du_lieu: { 'vagabond.ca_quay.tinh_trang': { message: { dang_mo: null } }, 'vagabond.ban_hang.cau_hinh_ban_hang': CFG, 'vagabond.ban_hang.pos_ds_bill': DS,
-    'frappe.client.get': bill(), 'vagabond.phieu_mon.lay': { message: lay } },
+    'frappe.client.get': bill(), 'vagabond.phieu_mon.lay': { message: lay }, 'vagabond.phieu_mon.tinh_trang': { message: { b: 2, c: 1 } } },
   mo: async function (t) {
     await t.click('.gt[data-nhom="TN"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500);
     if (!(await t.$('#posSdt'))) await t.click('text=Trần Cao Vân');
@@ -42,6 +42,7 @@ async function bam(t, ten) {
   if (p && !p.isClosed() && process.env.ANH_PHIEU) await p.addStyleTag({ content: "body{margin:12px!important}" }), await p.screenshot({ path: process.env.ANH_PHIEU + '/' + ten + '.png' });
 }
 module.exports = [
+  man('1272-0-chip', { mon: [] }, async function (t) { await t.waitForSelector('[data-pmdong] span'); }),
   man('1272-1-da-ra-phieu', { mon: [], da_co: 1, luc: '09:15', huy: 0, lo: '' }, bam),
   man('1272-2-goi-them', { mon: [MOI], da_co: 1, luc: '09:15', huy: 0, lo: 'MAU' }, bam)
 ];

@@ -593,7 +593,11 @@ def the_quay(r, bay_gio, ten_diem="", anh=None):
 	(Codex PR #541 vòng 2, AGENTS.md 2b.4: chỗ nào có tên món thì có ảnh món)."""
 	mon = _doc_mon(r)
 	anh = anh or {}
+	from vagabond.phieu_mon import _la_nuoc
+
 	return {
+		# v1272: combo có ly nước cũng phải ra phiếu pha chế (Codex PR #1322).
+		"pha": 1 if any(_la_nuoc(y["item_code"], y["nhom"]) for y in dong_phieu_pha(mon) if y["item_code"]) else 0,
 		"ma": r.get("name"), "ban": chuan_ban(r.get("ban")) or "", "diem": r.get("diem") or "", "ten_diem": ten_diem,
 		"so_mon": sum(int(d.get("sl") or 0) for d in mon), "tam_tinh": int(r.get("tam_tinh") or 0),
 		"phut": phut_cho(r.get("luc"), bay_gio),
@@ -1425,6 +1429,10 @@ def nhan(ma=None):
 			raise
 		frappe.db.set_value(DT, ma, "hoa_don", ten)
 		_gan_gioi_thieu(ten, r.get("sdt_gioi_thieu"))
+		from vagabond import phieu_mon
+
+		# v1272: món của lượt này ra phiếu ngay bây giờ, lần in sau của bill không in lại.
+		phieu_mon.ghi_luot(ten, ma, _doc_mon(r))
 		frappe.db.commit()
 	finally:
 		_nha_khoa(khoa_ban)

@@ -20,7 +20,7 @@ function layBien(src, ten) { return new RegExp('var ' + ten + ' = [\\s\\S]*?;\\n
 var MA = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
   layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') + layBien(BILL, 'POS_PM_KHOA') +
   ['posPmDaIn', 'posCanInKemPhieuMon', 'posTenKmIn', 'posLaKmGrab', 'inSoMm', 'posInBill', 'inKho', 'inMau', 'posLaNuoc', 'posMonNuoc',
-    'posInPhieuMon', 'posGhiChuGoiThem', 'posPhieuMonMoi'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
+    'posInPhieuMon', 'posGhiChuGoiThem', 'pbChipPhieuHtml', 'pbChipPhieu', 'posPhieuMonMoi'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(GMB, 'gmbCoNuoc') + '\n' + layHam(GMB, 'gmbNhan');
 /* Tầng in THẬT của 27, chỉ giả QZ và trình duyệt. */
 var MA_IN = ['inThemLenhIn', 'inQuaTrinhDuyet', 'inSanSang', 'inMoCuaSoNeuCan', 'inTo', 'inGiay'].map(function (t) { return layHam(IN, t); }).join('\n');
@@ -41,6 +41,7 @@ function app(o) {
   var g = {
     console: console, Promise: Promise, Date: Date, location: { origin: 'https://x' },
     localStorage: { getItem: function (k) { return ls[k] || null; }, setItem: function (k, v) { ls[k] = v; } },
+    document: { querySelectorAll: function () { return o.o || []; } },
     CFGBH: {}, posQuay: { ma: 'TCV', ten: 'District 1' }, S: { me: { full_name: 'Thu ngân' }, user: 'a@b' },
     GMB_DS: o.don || [], GMB_LUC: 0, gmbVeDai: function () {}, gmbHoi: async function () {}, gmbMoDs: function () {},
     busy: function () {}, toast: function (s) { m.tin.push(s); },
@@ -52,6 +53,7 @@ function app(o) {
     api: async function (d, ts) {
       m.goi.push([d.replace('vagabond.', ''), ts]);
       if (d === 'vagabond.phieu_mon.lay') { var r = o.tra.shift(); if (r instanceof Error) throw r; return r; }
+      if (d === 'vagabond.phieu_mon.tinh_trang') return o.chip;
       if (d === 'vagabond.goi_mon_ban.nhan') return JSON.parse(JSON.stringify(o.nhan));
       return {};
     }
@@ -161,6 +163,28 @@ var HET = { mon: [], da_co: 1, luc: '09:15', huy: 0, lo: '' };
     m = app({ inThat: 1, tra: lay() });
     await m.g.posPhieuMonMoi(bill());
     bang('QZ in được', [m.cua('phieu_mon.khong_ra').length, m.giay[0][0]], [0, 'qz']);
+  });
+  await ca('Codex PR #1322 vòng 2: khách chỉ gọi combo có ly nước: quầy nhận thì phiếu ra; máy chủ quên báo có nước thì không tính là đã ra phiếu và báo thu ngân; đơn chỉ có bánh thì im lặng', async function () {
+    var nhan = { hoa_don: 'HDB-1', bill: 'T', them_vao: 0, ban: '5', phieu: { name: 'HDB-1', bill: 'T', so_ban: '5', mon: [TRA] } };
+    var m = app({ don: [{ ma: 'O2O-1', ban: '5', pha: 1, mon: [{ ma: 'KMCB01', nhom: '' }] }], nhan: nhan });
+    await m.g.gmbNhan('O2O-1', null);
+    bang('ra phiếu', [m.phieu().length, m.cua('phieu_mon.khong_ra').length], [1, 0]);
+    m = app({ don: [{ ma: 'O2O-1', ban: '5', mon: [{ ma: 'KMCB01', nhom: '' }] }], nhan: nhan });
+    await m.g.gmbNhan('O2O-1', null);
+    bang('trả về chưa in', m.cua('phieu_mon.khong_ra'), [{ luot: 'O2O-1' }]);
+    dung('báo', m.tin.some(function (t) { return t.indexOf('Phiếu pha chế chưa ra') >= 0; }));
+    nhan = JSON.parse(JSON.stringify(nhan)); nhan.phieu.mon = [{ item_code: 'BAWC01', ten: 'Bánh', qty: 1, nhom: 'Bánh lạnh', tc: [] }];
+    m = app({ don: [{ ma: 'O2O-1', ban: '5', pha: 0, mon: [{ ma: 'BAWC01', nhom: 'Bánh lạnh' }] }], nhan: nhan });
+    await m.g.gmbNhan('O2O-1', null);
+    bang('chỉ bánh', [m.phieu().length, m.cua('phieu_mon.khong_ra').length], [0, 0]);
+  });
+  await ca('Chip dưới tên món (anh Việt 31/12): in xong thì hiện Đã in phiếu làm món x2, in một phần thì ghi còn mấy ly, chưa in thì không có chip; ô của bill khác không bị đụng', async function () {
+    function o(dong, sl, b) { var t = { 'data-pmdong': dong, 'data-pmsl': String(sl), 'data-pmbill': b }; return { innerHTML: '', getAttribute: function (k) { return t[k]; } }; }
+    var ds = [o('a', 2, 'HDB-1'), o('b', 3, 'HDB-1'), o('c', 1, 'HDB-1'), o('a', 1, 'HDB-2')];
+    var m = app({ tra: [{ mon: [CF], da_co: 0, lo: 'L1' }], o: ds, chip: { a: 2, b: 1 } });
+    await m.g.posPhieuMonMoi(bill());
+    await new Promise(function (r) { setTimeout(r, 5); });
+    bang('chữ', ds.map(function (x) { return x.innerHTML.replace(/<[^>]+>/g, ''); }), ['Đã in phiếu làm món x2', 'Đã in phiếu làm món x1, còn x2', '', '']);
   });
   await ca('In thử mẫu (bill không mã) in thẳng, không gọi máy chủ; bill cũ máy này đã in trước v1272 thì in lại hoá đơn không ra phiếu', async function () {
     var m = app({ tra: [] });

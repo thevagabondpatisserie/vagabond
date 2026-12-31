@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-12-31 08:00:00.000000",
- "modified": "2026-12-31 08:00:00.000000",
+ "modified": "2026-12-31 09:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "autoname": "hash",
@@ -15,6 +15,7 @@
   "cach",
   "trang_thai",
   "nguoi",
+  "luot",
   "mon"
  ],
  "fields": [
@@ -40,7 +41,7 @@
    "fieldtype": "Select",
    "label": "Cách ghi",
    "read_only": 1,
-   "options": "In phiếu\nSửa món trên bill",
+   "options": "In phiếu\nNhận đơn QR\nSửa món trên bill",
    "in_list_view": 1
   },
   {
@@ -59,11 +60,19 @@
    "read_only": 1
   },
   {
+   "fieldname": "luot",
+   "fieldtype": "Data",
+   "label": "Đơn gọi món QR",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
    "fieldname": "mon",
    "fieldtype": "Long Text",
-   "label": "Món đã ra phiếu",
+   "label": "Dòng món",
    "read_only": 1,
-   "ignore_xss_filter": 1
+   "ignore_xss_filter": 1,
+   "description": "Lần in: dòng trên bill và số lượng. Sửa món: dòng cũ, dòng mới, số lượng mới."
   }
  ],
  "permissions": [

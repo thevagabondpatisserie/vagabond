@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-04 12:00:00.000000",
- "modified": "2026-12-31 08:00:00.000000",
+ "modified": "2026-12-31 09:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "autoname": "format:TQ-{YY}{MM}{DD}-{####}",
@@ -26,7 +26,6 @@
   "nhan_boi",
   "ly_do",
   "hoa_don",
-  "phieu_khong_ra",
   "muc_ky_thuat",
   "token_bam",
   "nonce"
@@ -142,14 +141,6 @@
    "label": "Phiếu tạm tính",
    "search_index": 1,
    "read_only": 1
-  },
-  {
-   "fieldname": "phieu_khong_ra",
-   "fieldtype": "Check",
-   "label": "Phiếu làm món không ra giấy",
-   "default": "0",
-   "read_only": 1,
-   "description": "Lúc quầy nhận, giấy không ra được: lần in sau của bill in bù phần này."
   },
   {
    "fieldname": "muc_ky_thuat",

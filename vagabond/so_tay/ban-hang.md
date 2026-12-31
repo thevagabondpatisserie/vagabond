@@ -442,6 +442,7 @@ Từ v1272 mỗi ly nước chỉ tự ra phiếu một lần, dù in ở máy n
 
 **Lưu ý**
 - Đổi đá, đường hay ghi chú của ly đã in thì phiếu không tự ra lại: báo quầy bar, hoặc in lại cả bill.
+- Màn bill có chip dưới tên món: Đã in phiếu làm món x2 là 2 ly đã ra phiếu; chip vàng ghi thêm còn mấy ly chưa in.
 - Tờ ghi KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA là tờ in lúc mất mạng: quầy bar dò lại món đã làm.
 
 ## Sửa hoá đơn đã lưu và xin mã OTP quản lý

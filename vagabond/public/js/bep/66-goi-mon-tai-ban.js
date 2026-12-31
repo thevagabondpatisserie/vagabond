@@ -225,7 +225,7 @@ async function gmbXongTroGiup(ma, veLai) {
 }
 
 function gmbCoNuoc(x) {
-  return (x.mon || []).some(function (m) { return posLaNuoc({ item_code: m.ma, nhom: m.nhom }); });
+  return !!x.pha || (x.mon || []).some(function (m) { return posLaNuoc({ item_code: m.ma, nhom: m.nhom }); });
 }
 
 function gmbThe(x) {
@@ -336,7 +336,7 @@ async function gmbNhan(ma, ov) {
   if (ov && ov.parentNode) ov.remove();
   /* Lượt QR đã nhận được tính là đã ra phiếu (vagabond/phieu_mon.py). Giấy không ra
      thì báo lại máy chủ, để nút In phiếu làm món trên bill in bù đúng lượt này. */
-  var raGiay = w !== 'chan';
+  var raGiay = w !== 'chan' && !(w === 'khong' && posMonNuoc(kq.phieu.mon).length);
   if (raGiay && w !== 'khong') {
     if (kq.them_vao) kq.phieu.nhan_phieu = 'GỌI THÊM';
     try { await posInPhieuMon(kq.phieu, w, true); } catch (e2) { raGiay = false; }

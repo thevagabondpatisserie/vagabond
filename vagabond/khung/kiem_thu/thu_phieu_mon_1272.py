@@ -4,6 +4,8 @@ Anh Việt 31/12/2026: khách vào sau quét QR gọi thêm mà quầy bar nhậ
 món đã ra. Phép tính phần chưa in chạy trên hàm thật của phieu_mon; chuỗi bấm nút ở
 hanh_vi/phieu_mon_1272.js; khoá và bảng thật ở kiem_that/thu_phieu_mon_1272.py.
 """
+import contextlib
+import json
 import pathlib
 import re
 import subprocess
@@ -26,133 +28,203 @@ def _dong(ma, sl, tc="", gc="", cb=""):
 	return {"item_code": ma, "item_name": ma, "qty": sl, "description": mo_ta_dong(ma, cb, tc, gc) or ma}
 
 
-def _mon(*dong):
-	return p.mon_cua_bill(dong, NHOM, p._la_nuoc)
+class So:
+	"""Bill và sổ phiếu giả, chạy trên hàm THẬT của phieu_mon (lay, khong_ra, ghi_luot,
+	ghi_sua). Dòng bill đổi tên mỗi lần sửa như ERPNext; `giu_giay` là lần in chưa biết
+	giấy có ra không."""
+
+	def __init__(self):
+		self.bill, self.so, self.dem, self.huy, self.luot = [], {}, 0, 0, {}
+
+	def _ten(self, dau):
+		self.dem += 1
+		return "%s%d" % (dau, self.dem)
+
+	def get_all(self, dt, filters=None, **k):
+		if dt == "Sales Invoice Item":
+			return [dict(d) for d in self.bill]
+		if dt == "Item":
+			return [{"name": m, "item_group": NHOM.get(m, "")} for m in filters["name"][1]]
+		if dt == g.DT:
+			return [dict(name=t, mon=json.dumps(m), nhan_luc="2026-12-31 09:00:00") for t, m in reversed(list(self.luot.items()))]
+		return [dict(r) for r in self.so.values()]
+
+	def get_value(self, dt, ten, truong=None, as_dict=False):
+		if dt == g.DT:
+			return {"trang_thai": g.TT_NHAN, "hoa_don": "HD1"} if ten in self.luot else None
+		if dt == "Sales Invoice":
+			return {"vgb_quay": "TCV", "vgb_so_ban": "5"}
+		r = next((r for t, r in self.so.items() if (r["luot"] == ten["luot"] if isinstance(ten, dict) else t == ten)), None)
+		return r and r[truong]
+
+	def set_value(self, dt, ten, truong, gt):
+		self.so[ten][truong] = gt
+
+	def get_doc(self, d):
+		def insert(**k):
+			d["name"] = self._ten("lo")
+			self.so[d["name"]] = d
+		return types.SimpleNamespace(insert=insert, name="lo%d" % (self.dem + 1))
+
+	# Thao tác của người dùng
+	def them(self, *dong):
+		self.bill += [dict(d, name=self._ten("d")) for d in dong]
+		return [d["name"] for d in self.bill]
+
+	def nhan(self, ma, mon, ghi=True):
+		self.luot[ma] = mon
+		for d in g.dong_phieu_pha(mon) if any(x.get("thanh_phan") for x in mon) else g.dong_hoa_don(mon):
+			combo = "KMCB01 - Bộ" if "nhom" in d else ""
+			self.them(_dong(d["item_code"], d["qty"], d.get("tuy_chon") or "", "", combo))
+		if ghi:
+			p.ghi_luot("HD1", ma, mon)
+
+	def sua(self, *moi):
+		"""moi: [(tên dòng cũ hay "", dòng)], lập lại mọi dòng với tên mới như pos_sua_don."""
+		cu = [t for t, _d in moi]
+		self.bill = [dict(d, name=self._ten("d")) for _t, d in moi]
+		p.ghi_sua("HD1", [[t, d["name"], d["qty"]] for t, d in zip(cu, self.bill) if t])
+		return [d["name"] for d in self.bill]
+
+	def lay(self):
+		r = p.lay("HD1")
+		return r, [(m["item_code"], ", ".join(m["tc"]), m["gc"], m["qty"]) for m in r["mon"]]
 
 
-def _gon(ds):
-	return [(m["item_code"], ", ".join(m["tc"]), m["gc"], m["qty"]) for m in ds]
+@contextlib.contextmanager
+def _may(khoa=None):
+	"""Tầng Frappe giả quanh phieu_mon. Khoá, commit thử riêng ở ca hai máy."""
+	so = So()
+	bh = types.SimpleNamespace(_kiem_quyen_ban=lambda: None, _pos_lay=lambda n: g.frappe._dict(name=n, vgb_huy=so.huy))
+	db = types.SimpleNamespace(commit=lambda: None, get_value=so.get_value, set_value=so.set_value)
+	import vagabond
+
+	cu = vagabond.__dict__.get("ban_hang")
+	vagabond.ban_hang = bh
+	try:
+		with patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(p.frappe, "db", db), \
+				patch.object(p.frappe, "get_all", so.get_all), patch.object(p.frappe, "get_doc", so.get_doc), \
+				patch.object(p, "now_datetime", lambda: "2026-12-31 09:15:00"), \
+				patch.object(g, "_lay_khoa", khoa or (lambda t, s: True)), patch.object(g, "_nha_khoa", lambda t: None):
+			yield so
+	finally:
+		if cu is None:
+			del vagabond.ban_hang
+		else:
+			vagabond.ban_hang = cu
 
 
-def _luot(ma, sl, tc=None, tp=None):
-	return {"ma": ma, "ten": ma, "sl": sl, "gia": 1000, "tc": tc or [], "tp": tp or []}
+IT, KO = _dong("NUTR01", 1, "Ít đá"), _dong("NUTR01", 1, "Không đá")
+TRA_IT, TRA_KO = ("NUTR01", "Ít đá", "", 1.0), ("NUTR01", "Không đá", "", 1.0)
 
 
-def _in(ds):
-	"""Lần in ghi vào sổ: đúng dạng `lay` ghi."""
-	return [[*p.khoa(m["item_code"], m["tc"], m["gc"]), m["qty"]] for m in ds]
+def _luot(ma, sl, tc=None, tp=None, bo=None):
+	d = {"ma": ma, "ten": ma, "sl": sl, "gia": 1000, "tc": tc or [], "tp": tp or []}
+	return dict(d, thanh_phan=bo) if bo else d
 
 
-@ca("1272 hai lượt QR đã nhận: in hoá đơn không ra món nước nào nữa, cả khi hai lượt trùng món, có topping, có combo")
+BO = [{"ma": "NUTR01", "ten": "Trà", "sl": 1, "nhom": "Trà"}, {"ma": "BAWC01", "ten": "Bánh", "sl": 1, "nhom": "Bánh lạnh"}]
+
+
+@ca("1272 LỖI ANH BÁO: ba lượt QR đã nhận (trùng món, có topping, có combo) thì in hoá đơn không ra lại món nào; lượt nhận trước bản này cũng vậy; lượt không ra giấy thì in bù đúng lượt đó")
 def _():
-	l1 = [_luot("NUTR01", 2, ["Ít đá", "50% đường"]), _luot("BAWC01", 1)]
-	l2 = [_luot("NUTR01", 1, ["Ít đá", "50% đường"]), _luot("NUCF01", 1, [], [{"ma": "NUTP01", "ten": "Trân châu", "gia": 1}])]
-	l3 = [dict(_luot("KMCB01", 2), thanh_phan=[{"ma": "NUTR01", "ten": "Trà", "sl": 1}, {"ma": "BAWC01", "ten": "Bánh", "sl": 1}])]
-	bill = []
-	for l in (l1, l2):
-		bill += [_dong(d["item_code"], d["qty"], d["tuy_chon"]) for d in g.dong_hoa_don(l)]
-	bill += [_dong("NUTR01", 2, cb="KMCB01 - Bộ trà bánh"), _dong("BAWC01", 2, cb="KMCB01 - Bộ trà bánh")]
-	da_in = p.cong_da_in([p.mon_cua_luot(x) for x in (l1, l2, l3)])
-	la("không còn gì để in", _gon(p.con_lai(_mon(*bill), da_in)), [])
-	la("lượt ba chưa ra giấy: chỉ còn đúng món nước của lượt ba", _gon(p.con_lai(_mon(*bill), p.cong_da_in([p.mon_cua_luot(x) for x in (l1, l2)]))),
-		[("NUTR01", "", "", 2.0)])
+	for ghi in (True, False):
+		with _may() as s:
+			s.nhan("L1", [_luot("NUTR01", 2, ["Ít đá", "50% đường"]), _luot("BAWC01", 1)], ghi)
+			s.nhan("L2", [_luot("NUTR01", 1, ["Ít đá", "50% đường"]), _luot("NUCF01", 1, [], [{"ma": "NUTP01", "ten": "Trân châu", "gia": 1}])], ghi)
+			s.nhan("L3", [_luot("KMCB01", 2, bo=BO)], ghi)
+			r, mon = s.lay()
+			la("không ra lại, có giờ in, không ghi sổ", (mon, r["da_co"], r["lo"]), ([], 1, ""))
+			p.khong_ra(luot="L3")
+			la("in bù lượt ba", s.lay()[1], [("NUTR01", "", "", 2.0)])
+			la("in bù một lần", s.lay()[1], [])
 
 
-@ca("1272 thu ngân thêm món vào bill đã in: chỉ ra phần thêm, đúng tuỳ chọn của ly thêm; bill chưa in lần nào ra đủ, bỏ bánh, có kem")
+@ca("1272 bill quầy: lần đầu ra đủ món nước, bỏ bánh, có kem; thêm món chỉ ra phần thêm; giấy không ra thì in lại đủ; bill huỷ không in")
 def _():
-	m1 = _mon(_dong("NUTR01", 2, "Ít đá"), _dong("BAWC01", 1), _dong("KEM01", 1))
-	la("lần đầu ra đủ món nước", _gon(p.con_lai(m1, {})), [("NUTR01", "Ít đá", "", 2.0), ("KEM01", "", "", 1.0)])
-	da_in = p.cong_da_in([_in(m1)])
-	m2 = _mon(_dong("NUTR01", 3, "Ít đá"), _dong("KEM01", 1), _dong("NUTR01", 1, "Không đá", "ly giấy"))
-	la("chỉ phần thêm", _gon(p.con_lai(m2, da_in)), [("NUTR01", "Ít đá", "", 1.0), ("NUTR01", "Không đá", "ly giấy", 1.0)])
+	with _may() as s:
+		s.them(_dong("NUTR01", 2, "Ít đá"), _dong("BAWC01", 1), _dong("KEM01", 1))
+		r, mon = s.lay()
+		la("ra đủ, chưa có lần nào trước", (mon, r["da_co"]), ([("NUTR01", "Ít đá", "", 2.0), ("KEM01", "", "", 1.0)], 0))
+		p.khong_ra(lo=r["lo"])
+		la("giấy không ra: lấy lại đủ", len(s.lay()[1]), 2)
+		s.sua(*[(d["name"], dict(d, qty=3) if d["item_code"] == "NUTR01" else d) for d in s.bill])
+		ten = [d["name"] for d in s.bill]
+		la("chip: số ly đã ra phiếu theo dòng, bánh không có", p.tinh_trang("HD1"), {ten[0]: 2.0, ten[2]: 1.0})
+		s.sua(*[(d["name"], dict(d, qty=2) if d["item_code"] == "NUTR01" else d) for d in s.bill])
+		s.them(_dong("NUTR01", 1, "Ít đá"), _dong("NUTR01", 1, "Không đá", "ly giấy"))
+		la("chỉ phần thêm", s.lay()[1], [TRA_IT, ("NUTR01", "Không đá", "ly giấy", 1.0)])
+		s.them(IT)
+		s.huy = 1
+		la("bill huỷ", (s.lay()[0]["huy"], s.lay()[1]), (1, []))
 
 
-@ca("1272 chỉ sửa ghi chú hay tuỳ chọn của ly đã in: không tự ra thêm tờ; vừa sửa vừa thêm một ly thì chỉ ra một ly")
+@ca("1272 sửa bill: đổi tuỳ chọn ly đã in không ra tờ mới; ly thêm giống ly cũ, ly thay thế, ly bớt rồi gọi lại đều ra phiếu đúng ly; sửa nhiều lần liền nhau")
 def _():
-	da_in = p.cong_da_in([_in(_mon(_dong("NUTR01", 2, "Ít đá")))])
-	la("đổi tuỳ chọn", _gon(p.con_lai(_mon(_dong("NUTR01", 2, "Không đá")), da_in)), [])
-	la("đổi và thêm một", _gon(p.con_lai(_mon(_dong("NUTR01", 2, "Không đá"), _dong("NUTR01", 1, "50% đường")), da_in)),
-		[("NUTR01", "50% đường", "", 1.0)])
+	with _may() as s:
+		a, = s.them(IT)
+		s.lay()
+		a, = s.sua((a, KO))
+		la("chỉ đổi", s.lay()[1], [])
+		a, _b = s.sua((a, KO), ("", IT))
+		la("thêm ly giống ly cũ: ra ly mới", s.lay()[1], [TRA_IT])
+	with _may() as s:
+		a, = s.them(IT)
+		s.lay()
+		s.sua((a, KO), ("", IT))
+		la("đổi và thêm trong một lần sửa", s.lay()[1], [TRA_IT])
+	with _may() as s:
+		s.them(IT)
+		s.lay()
+		s.sua(("", KO))
+		la("bỏ ly cũ, bấm ly khác", s.lay()[1], [TRA_KO])
+	with _may() as s:
+		a, = s.them(_dong("NUTR01", 3, "Ít đá"))
+		s.lay()
+		a, = s.sua((a, IT))
+		la("bớt: không ra tờ", s.lay()[1], [])
+		a, = s.sua((a, _dong("NUTR01", 2, "Ít đá")))
+		la("gọi lại: ra một", s.lay()[1], [TRA_IT])
+		s.sua((a, _dong("NUTR01", 3, "Không đá")))
+		la("đổi kèm thêm một", s.lay()[1], [TRA_KO])
 
 
-def _sua(cu, da_in, moi):
-	"""Sửa bill như pos_sua_don: `moi` là [(tên dòng cũ hay "", dòng)]. Trả (món nước
-	trên bill mới, sổ đã in sau khi sửa)."""
-	dong_cu = p.dong_sua(cu)
-	giu = {ten: p.dong_sua([d])[0][1] for ten, d in moi if ten}
-	mon = _mon(*[d for _t, d in moi])
-	them = p.dieu_chinh_sua(dong_cu, giu, mon, da_in)
-	return mon, p.cong_da_in([[list(k) + [v] for k, v in da_in.items()], them]), them
-
-
-def _ten(ten, d):
-	return dict(d, name=ten)
-
-
-@ca("1272 bớt ly đã in rồi khách gọi lại đúng ly đó: phiếu vẫn ra, không bị coi là đã in")
+@ca("1272 Codex PR #1322 vòng 2: ly quầy thêm chưa in nằm trên ly QR giống hệt đã in, đổi ly trên thì phiếu ra đúng ly trên, không ra lại ly QR")
 def _():
-	cu = [_ten("d1", _dong("NUTR01", 2, "Ít đá")), _ten("d2", _dong("NUCF01", 1))]
-	da_in = p.cong_da_in([_in(_mon(*cu))])
-	mon, sau, them = _sua(cu, da_in, [("d1", _dong("NUTR01", 1, "Ít đá"))])
-	la("ghi đúng phần bớt", sorted(them), [["NUCF01", "", "", -1.0], ["NUTR01", "Ít đá", "", -1.0]])
-	la("chưa gọi lại: không in", _gon(p.con_lai(mon, sau)), [])
-	la("gọi lại: ra đúng một", _gon(p.con_lai(_mon(_dong("NUTR01", 2, "Ít đá")), sau)), [("NUTR01", "Ít đá", "", 1.0)])
-	la("sửa mà không đổi ly nào thì không ghi", _sua(cu, da_in, [("d1", cu[0]), ("d2", cu[1])])[2], [])
+	with _may() as s:
+		tren, = s.them(IT)
+		s.nhan("L1", [_luot("NUTR01", 1, ["Ít đá"])])
+		duoi = s.bill[-1]["name"]
+		s.sua((tren, KO), (duoi, IT))
+		la("ra ly trên", s.lay()[1], [TRA_KO])
 
 
-@ca("1272 Codex PR #1322: đổi tuỳ chọn ly đã in rồi gọi thêm ly giống ly CŨ, phiếu ra đúng ly mới; cả khi đổi và thêm trong một lần sửa, khi ly đổi chưa in, khi bỏ ly cũ thay ly khác")
+@ca("1272 Codex PR #1322 vòng 2: máy A đang in, máy B sửa bill, rồi máy A báo giấy không ra: ly đã đổi vẫn chưa ra phiếu nên phải in bù; giấy ra được thì không in lại")
 def _():
-	it, ko = _dong("NUTR01", 1, "Ít đá"), _dong("NUTR01", 1, "Không đá")
-	cu = [_ten("d1", it)]
-	da_in = p.cong_da_in([_in(_mon(it))])
-	mon, sau, _t = _sua(cu, da_in, [("d1", ko)])
-	la("chỉ đổi: không ra tờ nào", _gon(p.con_lai(mon, sau)), [])
-	la("thêm ly Ít đá sau đó", _gon(p.con_lai(_mon(ko, it), sau)), [("NUTR01", "Ít đá", "", 1.0)])
-	mon, sau, _t = _sua(cu, da_in, [("d1", ko), ("", it)])
-	la("đổi và thêm trong một lần sửa", _gon(p.con_lai(mon, sau)), [("NUTR01", "Ít đá", "", 1.0)])
-	hai = [_ten("d1", it), _ten("d2", it)]
-	mon, sau, _t = _sua(hai, da_in, [("d1", it), ("d2", ko)])
-	la("ly dưới chưa in mà đổi: ra ly đã đổi", _gon(p.con_lai(mon, sau)), [("NUTR01", "Không đá", "", 1.0)])
-	mon, sau, _t = _sua(cu, da_in, [("", ko)])
-	la("bỏ ly cũ, bấm ly khác: ly mới phải ra phiếu", _gon(p.con_lai(mon, sau)), [("NUTR01", "Không đá", "", 1.0)])
-	bon = [_ten("d1", _dong("NUTR01", 3, "Ít đá"))]
-	mon, sau, _t = _sua(bon, p.cong_da_in([_in(_mon(*bon))]), [("d1", _dong("NUTR01", 1, "Không đá")), ("", it)])
-	la("đổi kèm bớt số lượng, thêm ly cũ", _gon(p.con_lai(mon, sau)), [("NUTR01", "Ít đá", "", 1.0)])
+	for ra_giay in (False, True):
+		with _may() as s:
+			a, = s.them(IT)
+			r, _mon = s.lay()
+			a, = s.sua((a, KO))
+			s.sua((a, _dong("NUTR01", 1, "Không đá", "mang về")))
+			if not ra_giay:
+				p.khong_ra(lo=r["lo"])
+			la("ra giấy %s" % ra_giay, s.lay()[1], [] if ra_giay else [("NUTR01", "Không đá", "mang về", 1.0)])
+	with _may() as s:
+		s.them(IT)
+		cu = [dict(d) for d in s.bill]
+		s.sua((cu[0]["name"], KO))
+		s.so["muon"] = {"cach": p.CACH_BILL, "trang_thai": p.TT_DA_IN, "luc": "2026-12-31 09:15:00", "luot": "", "mon": json.dumps([[cu[0]["name"], 1]])}
+		la("lần in đọc bill trước khi sửa, ghi sau khi sửa: vẫn tính cho đúng ly", s.lay()[1], [])
 
 
-@ca("1272 pos_sua_don ghi sổ phiếu trước khi nhả bản sửa: chờ khoá, commit, đọc lại rồi mới ghi; khoá bận hay lỗi thì bill vẫn sửa được")
+@ca("1272 Codex PR #1322 vòng 2: thẻ đơn QR báo combo có ly nước để quầy mở phiếu; combo chỉ có bánh, đơn chỉ có bánh thì không")
 def _():
-	it, ko = _dong("NUTR01", 1, "Ít đá"), _dong("NUTR01", 1, "Không đá")
-	vet, so = [], [_in(_mon(it))]
-	co = {"khoa": True, "hong": False}
+	def the(*mon):
+		return g.the_quay({"name": "O2O-1", "ban": "5", "mon": json.dumps(list(mon)), "luc": None}, g.now_datetime())["pha"]
 
-	def ghi(name, cach, ds):
-		if co["hong"]:
-			raise ValueError("hỏng")
-		vet.append("ghi")
-		so.append(ds)
-
-	def da_in(n):
-		vet.append("đọc")
-		return p.cong_da_in(so), ""
-
-	db = types.SimpleNamespace(commit=lambda: vet.append("commit"))
-	with patch.object(p.frappe, "db", db), patch.object(p.frappe, "log_error", lambda *a: vet.append("log"), create=True), \
-			patch.object(p.frappe, "get_traceback", lambda: "", create=True), \
-			patch.object(g, "_lay_khoa", lambda t, s: vet.append("khoá") or co["khoa"]), patch.object(g, "_nha_khoa", lambda t: vet.append("nhả")), \
-			patch.object(p, "_mon", lambda n: _mon(ko)), patch.object(p, "_da_in", da_in), patch.object(p, "_ghi", ghi):
-		cu, moi = p.dong_sua([_ten("d1", it)]), {"d1": p.dong_sua([ko])[0][1]}
-		p.chot_sua("HD1", cu, moi)
-		la("thứ tự", vet, ["khoá", "commit", "đọc", "ghi", "commit", "nhả"])
-		la("sổ theo ly đã đổi", _gon(p.con_lai(_mon(ko, it), p.cong_da_in(so))), [("NUTR01", "Ít đá", "", 1.0)])
-		del vet[:], so[1:]
-		co["hong"] = True
-		p.chot_sua("HD1", cu, moi)
-		la("ghi hỏng: ghi lỗi, nhả khoá, không ném", vet, ["khoá", "commit", "đọc", "log", "nhả"])
-		del vet[:]
-		co["khoa"] = False
-		p.chot_sua("HD1", cu, moi)
-		la("khoá bận: không ném", vet, ["khoá", "log"])
+	with patch.object(g, "phut_cho", lambda *a: 0):
+		la("cờ pha chế", [the(_luot("KMCB01", 1, bo=BO)), the(_luot("KMCB01", 1, bo=BO[1:])), the(_luot("BAWC01", 1)), the(_luot("NUTR01", 1))], [1, 0, 0, 1])
 
 
 @ca("1272 luật món nước ở máy chủ trùng màn quầy: mã NU hoặc nhóm nước")
@@ -168,49 +240,36 @@ def _():
 	dung("đủ số ca", int(re.search(r"(\d+) ca dat, 0 ca hong", r.stdout).group(1)) >= 7)
 
 
-@ca("1272 hai máy cùng bấm in một bill: máy sau chờ khoá rồi đọc lại sổ, không ra tờ thứ hai; giấy không ra thì phần món về chưa in; bill huỷ không in")
+@ca("1272 hai máy cùng bấm in một bill: máy sau chờ khoá, mở giao dịch mới rồi mới đọc sổ, không ra tờ thứ hai; khoá bận thì báo, không in; khoá bàn lấy trước khoá bill và nhả hết")
 def _():
-	mon = _mon(_dong("NUTR01", 2, "Ít đá"))
-	# so: đã chốt vào cơ sở dữ liệu; anh: ảnh chụp giao dịch của máy đang chạy,
-	# chỉ mới lại ở commit, như REPEATABLE READ của MariaDB.
-	so, anh, giu, may_kia = [], {"ds": []}, [], [True]
+	vet, may = [], {}
 
-	def lay_khoa(ten, giay):
-		if may_kia.pop() if may_kia else False:
-			so.append(["may-kia", _in(mon)])
-		giu.append(ten)
-		return True
+	def khoa(ten, giay):
+		vet.append(ten)
+		if ten.startswith("vgb_phieu_mon") and may.pop("kia", None):
+			s = may["s"]
+			s.so["kia"] = {"cach": p.CACH_BILL, "trang_thai": p.TT_DA_IN, "luc": "2026-12-31 09:14:00", "luot": "", "mon": json.dumps([[s.bill[0]["name"], 1]])}
+		return may.get("khoa", True)
 
-	def commit():
-		anh["ds"] = list(so)
+	with _may(khoa) as s:
+		s.them(IT)
+		may.update(s=s, kia=1)
+		# Ảnh chụp giao dịch chỉ mới lại ở commit, như REPEATABLE READ của MariaDB.
+		anh, that = {"so": {}}, s.get_all
+		p.frappe.db.commit = lambda: anh.update(so=dict(s.so))
 
-	def ghi(name, cach, ds):
-		so.append(["may-nay", ds])
-		return "may-nay"
+		def get_all(dt, **k):
+			return [dict(r) for r in anh["so"].values()] if dt == p.DT else that(dt, **k)
 
-	bill = {"vgb_huy": 0}
-	bh = types.SimpleNamespace(_kiem_quyen_ban=lambda: None, _pos_lay=lambda n: bill)
-	db = types.SimpleNamespace(commit=commit, get_value=lambda *a, **k: {"vgb_quay": "TCV", "vgb_so_ban": "5"})
-	import vagabond
-
-	cu = vagabond.__dict__.get("ban_hang")
-	vagabond.ban_hang = bh
-	try:
-		with patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(p.frappe, "db", db), \
-				patch.object(g, "_lay_khoa", lay_khoa), patch.object(g, "_nha_khoa", giu.remove), \
-				patch.object(p, "_mon", lambda n: mon), patch.object(p, "_ghi", ghi), \
-				patch.object(p, "_da_in", lambda n: (p.cong_da_in([x[1] for x in anh["ds"]]), "2026-12-31 09:15:00" if anh["ds"] else "")):
-			r = p.lay("HD1")
-			la("máy sau không ra tờ trùng", (r["mon"], r["da_co"], r["luc"], len(so)), ([], 1, "09:15", 1))
-			la("nhả hết khoá", giu, [])
-			so.clear()
-			r = p.lay("HD1")
-			la("tờ kia không ra giấy: lấy lại đủ, có ghi sổ", (_gon(r["mon"]), r["lo"], len(so)), ([("NUTR01", "Ít đá", "", 2.0)], "may-nay", 1))
-			bill["vgb_huy"] = 1
-			so.clear()
-			la("bill huỷ", (p.lay("HD1")["huy"], so), (1, []))
-	finally:
-		if cu is None:
-			del vagabond.ban_hang
-		else:
-			vagabond.ban_hang = cu
+		with patch.object(p.frappe, "get_all", get_all), patch.object(g, "_nha_khoa", lambda t: vet.append("nhả " + t)):
+			r, mon = s.lay()
+			la("không ra tờ trùng", (mon, r["da_co"], r["luc"]), ([], 1, "09:14"))
+			ban, bill = g.TEN_KHOA_BAN % ("TCV", "5"), "vgb_phieu_mon:HD1"
+			la("thứ tự khoá", vet, [ban, bill, "nhả " + bill, "nhả " + ban])
+			may["khoa"] = False
+			s.them(IT)
+			try:
+				s.lay()
+				dung("khoá bận phải báo", False)
+			except Exception as e:
+				dung("câu báo", "máy khác" in str(e))

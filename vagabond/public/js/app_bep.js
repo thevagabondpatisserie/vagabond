@@ -24914,7 +24914,8 @@ async function scrPosBill(name) {
     var NUT = 'height:34px;width:34px;flex:none;border:1px solid #e5e7eb;background:#fff;border-radius:9px;font-size:17px;line-height:1;padding:0;cursor:pointer';
     html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
       '<div style="flex:1;min-width:0"><div style="font-size:14px">' + h(m.ten) + '</div>' +
-      ((m.tc || []).length ? '<div style="color:#0f766e;font-size:12px;margin-top:2px">⚙ ' + h(m.tc.join(', ')) + '</div>' : '') + '</div>' +
+      ((m.tc || []).length ? '<div style="color:#0f766e;font-size:12px;margin-top:2px">⚙ ' + h(m.tc.join(', ')) + '</div>' : '') +
+      (m.dong_goc && posLaNuoc(m) ? '<div data-pmdong="' + h(m.dong_goc) + '" data-pmbill="' + h(d.name) + '" data-pmsl="' + Number(m.qty || 0) + '"></div>' : '') + '</div>' +
       (suaMon
         ? '<button data-sbot="' + i + '" style="' + NUT + '">&minus;</button>' +
           '<b style="min-width:20px;text-align:center">' + money(m.qty) + '</b>' +
@@ -25669,6 +25670,7 @@ async function scrPosBill(name) {
     posInBill(pbBillObj());
     go(scrPosDs, true);
   };
+  pbChipPhieu(d.name);
   var nPm = document.getElementById('pbPhieuMon');
   if (nPm) nPm.onclick = function () { posPhieuMonMoi(pbBillObj()); };
   var nTem = document.getElementById('pbTemLy');
@@ -25928,6 +25930,28 @@ function posGhiChuGoiThem(gc) {
   return String(gc || '').split(' | ').filter(function (x) { return !/^Bàn \S+ gọi qua QR/.test(x.trim()); }).join(' | ');
 }
 
+/* Chip dưới tên món trên màn bill (anh Việt 31/12/2026: "đã in phiếu làm món x1, x2 ở
+   ngay dưới tên món để dễ nhận biết"). x là số ly đã ra phiếu. THUẦN. */
+function pbChipPhieuHtml(daIn, sl) {
+  if (!(daIn > 0)) return '';
+  var con = sl - daIn;
+  return '<span style="display:inline-block;margin-top:3px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;' +
+    (con > 0 ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' +
+    'Đã in phiếu làm món x' + money(daIn) + (con > 0 ? ', còn x' + money(con) : '') + '</span>';
+}
+
+/* Hỏi máy chủ rồi điền chip vào các dòng món đang hiện. Màn đã sang bill khác thì bỏ
+   qua. Hỏi không được thì để trống, không báo: chip chỉ để xem. */
+async function pbChipPhieu(name) {
+  function o() { return Array.prototype.filter.call(document.querySelectorAll('[data-pmdong]'), function (x) { return x.getAttribute('data-pmbill') === name; }); }
+  if (!name || !o().length) return;
+  var r;
+  try { r = await api('vagabond.phieu_mon.tinh_trang', { name: name }); } catch (e) { return; }
+  o().forEach(function (x) {
+    x.innerHTML = pbChipPhieuHtml(Number((r || {})[x.getAttribute('data-pmdong')] || 0), Number(x.getAttribute('data-pmsl')));
+  });
+}
+
 /* v1272 (anh Việt 31/12/2026: "đáng lẽ chỉ in cho mỗi lượt gọi"): MỌI chỗ in phiếu
    làm món của một bill đã lưu đi qua đây. Máy chủ trả phần chưa ra phiếu và ghi là
    đã in; không còn phần nào thì chỗ tự in im lặng, nút bấm tay hỏi rồi mới in lại
@@ -25943,8 +25967,10 @@ async function posPhieuMonMoi(d, wSan, tuDong) {
   try { r = await api('vagabond.phieu_mon.lay', { name: d.name }); } catch (e) { loi = e; }
   if (r && (r.mon || []).length) {
     try {
-      return await posInPhieuMon(ban(r.da_co
+      await posInPhieuMon(ban(r.da_co
         ? { mon: r.mon, nhan_phieu: 'GỌI THÊM', ghi_chu: posGhiChuGoiThem(d.ghi_chu) } : { mon: r.mon }), w, tuDong);
+      pbChipPhieu(d.name);
+      return;
     } catch (e2) {
       try { await api('vagabond.phieu_mon.khong_ra', { lo: r.lo }); } catch (e3) { }
       if (tuDong) throw e2;
@@ -92261,7 +92287,7 @@ async function gmbXongTroGiup(ma, veLai) {
 }
 
 function gmbCoNuoc(x) {
-  return (x.mon || []).some(function (m) { return posLaNuoc({ item_code: m.ma, nhom: m.nhom }); });
+  return !!x.pha || (x.mon || []).some(function (m) { return posLaNuoc({ item_code: m.ma, nhom: m.nhom }); });
 }
 
 function gmbThe(x) {
@@ -92372,7 +92398,7 @@ async function gmbNhan(ma, ov) {
   if (ov && ov.parentNode) ov.remove();
   /* Lượt QR đã nhận được tính là đã ra phiếu (vagabond/phieu_mon.py). Giấy không ra
      thì báo lại máy chủ, để nút In phiếu làm món trên bill in bù đúng lượt này. */
-  var raGiay = w !== 'chan';
+  var raGiay = w !== 'chan' && !(w === 'khong' && posMonNuoc(kq.phieu.mon).length);
   if (raGiay && w !== 'khong') {
     if (kq.them_vao) kq.phieu.nhan_phieu = 'GỌI THÊM';
     try { await posInPhieuMon(kq.phieu, w, true); } catch (e2) { raGiay = false; }

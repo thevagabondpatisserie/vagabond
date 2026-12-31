@@ -6,9 +6,12 @@ nhận đơn vốn chỉ có món của lượt đó; tờ in lại đến từ 
 tự kèm phiếu của CẢ bill, và nút In phiếu làm món cũng in cả bill, vì không nơi
 nào nhớ các lượt trước đã in gì.
 
-Đã ra phiếu = các lượt QR quầy đã nhận (Vagabond Goi Mon Ban, trừ lượt không ra
-được giấy) + các lần in ghi ở Vagabond Phieu Mon. Mỗi lần in lấy phần còn lại và
-ghi ngay, tuần tự theo bill, nên hai máy cùng bấm không ra hai tờ trùng nhau.
+Nhớ theo TỪNG DÒNG của bill, không theo tên món: hai ly giống hệt nhau trên một
+bill vẫn biết ly nào đã ra phiếu (Codex PR #1322). Mỗi lần in, mỗi lượt QR quầy
+nhận là một bản ghi Vagabond Phieu Mon gồm dòng nào, mấy ly. Sửa bill thì mọi dòng
+được lập lại với tên mới, nên lần sửa ghi "dòng cũ thành dòng mới"; đọc sổ là lần
+theo chuỗi đó. Nhờ vậy lần in báo hỏng muộn, sau khi bill đã sửa, vẫn trả đúng ly.
+Hai máy cùng bấm in một bill thì chạy tuần tự.
 
 Không chạm tiền, kho, sổ cái. Không bao giờ chặn bán hàng: hỏng thì màn quầy
 báo và cho in lại bằng tay.
@@ -21,6 +24,7 @@ DT = "Vagabond Phieu Mon"
 TT_DA_IN = "Đã in"
 TT_KHONG_RA = "Không ra giấy"
 CACH_BILL = "In phiếu"
+CACH_QR = "Nhận đơn QR"
 CACH_SUA = "Sửa món trên bill"
 KHOA_BILL = "vgb_phieu_mon:%s"
 
@@ -39,25 +43,22 @@ def doc_mo_ta(mo_ta):
 
 
 def khoa(ma, tc, gc):
+	"""Thứ phân biệt ly này với ly kia trên giấy: món, tuỳ chọn, ghi chú. THUẦN."""
 	return (str(ma or ""), ", ".join(tc or []), str(gc or ""))
 
 
-def mon_cua_bill(items, nhom_mon, la_nuoc):
-	"""Các món nước trên bill, dòng cùng món cùng tuỳ chọn cùng ghi chú gộp làm
-	một, theo thứ tự trên bill. THUẦN."""
-	ra, bang = [], {}
+def dong_nuoc(items, nhom_mon, la_nuoc):
+	"""Các dòng món nước của bill, đúng thứ tự: {dong, khoa, item_code, ten, nhom, tc,
+	gc, combo, qty}. THUẦN."""
+	ra = []
 	for d in items or []:
 		ma = str(d.get("item_code") or "")
 		nhom = nhom_mon.get(ma) or d.get("item_group") or ""
 		if not la_nuoc(ma, nhom):
 			continue
 		tc, gc, cb = doc_mo_ta(d.get("description"))
-		k = khoa(ma, tc, gc)
-		if k not in bang:
-			bang[k] = {"item_code": ma, "ten": d.get("item_name") or ma, "nhom": nhom, "tc": tc, "gc": gc, "combo": cb, "qty": 0.0}
-			ra.append(bang[k])
-		bang[k]["combo"] = cb or bang[k]["combo"]
-		bang[k]["qty"] += float(d.get("qty") or 0)
+		ra.append({"dong": d.get("name"), "khoa": khoa(ma, tc, gc), "item_code": ma, "ten": d.get("item_name") or ma,
+			"nhom": nhom, "tc": tc, "gc": gc, "combo": cb, "qty": float(d.get("qty") or 0)})
 	return ra
 
 
@@ -77,76 +78,73 @@ def mon_cua_luot(mon):
 	return ra
 
 
-def cong_da_in(luot):
-	"""{khoá: số lượng đã ra phiếu} từ mọi lượt. THUẦN."""
-	ra = {}
-	for ds in luot or []:
-		for ma, tc, gc, sl in ds or []:
-			k = (str(ma or ""), str(tc or ""), str(gc or ""))
-			ra[k] = ra.get(k, 0.0) + float(sl or 0)
-	return ra
+def da_in_theo_dong(lan_in, lan_sua):
+	"""Hàm (tên dòng) -> số ly dòng đó đã ra phiếu. THUẦN.
+
+	lan_in: các [[dòng, số ly]]; lan_sua: các [[dòng cũ, dòng mới, số lượng mới]].
+	Dòng mới mang theo phần đã in của dòng cũ, không quá số lượng mới: bớt ly đã in
+	rồi gọi lại thì phiếu vẫn ra."""
+	thang, tu = {}, {}
+	for ds in lan_in:
+		for dong, sl in ds:
+			thang[dong] = thang.get(dong, 0.0) + float(sl or 0)
+	for ds in lan_sua:
+		for cu, moi, sl in ds:
+			if cu != moi:
+				tu[moi] = (cu, float(sl or 0))
+
+	def so(dong):
+		chuoi, thay = [dong], {dong}
+		while chuoi[-1] in tu and tu[chuoi[-1]][0] not in thay:
+			chuoi.append(tu[chuoi[-1]][0])
+			thay.add(chuoi[-1])
+		co = thang.get(chuoi.pop(), 0.0)
+		while chuoi:
+			d = chuoi.pop()
+			co = min(co, tu[d][1]) + thang.get(d, 0.0)
+		return co
+
+	return so
 
 
-def _theo_ma(cap):
-	ra = {}
-	for ma, sl in cap:
-		ra[ma] = ra.get(ma, 0.0) + sl
-	return ra
-
-
-def con_lai(mon, da_in):
-	"""Phần chưa ra phiếu của bill. THUẦN.
-
-	So theo món + tuỳ chọn + ghi chú để biết ly nào mới, nhưng tổng in của một món
-	không bao giờ vượt số ly tăng thêm: chỉ sửa ghi chú hay đổi tuỳ chọn của ly đã
-	in thì không tự ra thêm tờ. Thiếu chỗ thì ưu tiên dòng nằm dưới, là dòng thêm sau."""
-	du = _theo_ma([(m["item_code"], m["qty"]) for m in mon])
-	for ma, sl in _theo_ma([(k[0], v) for k, v in da_in.items()]).items():
-		if ma in du:
-			du[ma] -= sl
-	ra = []
-	for m in reversed(mon):
-		k = khoa(m["item_code"], m["tc"], m["gc"])
-		sl = min(m["qty"] - da_in.get(k, 0.0), du[m["item_code"]])
+def chia_luot(dong, luot):
+	"""Món của một lượt QR nằm ở dòng nào trên bill: [[dòng, số ly]]. THUẦN. Dò từ DƯỚI
+	lên vì goi_mon_ban luôn thêm món của lượt vừa nhận vào cuối bill. `dong` có `con`
+	là số ly chưa ra phiếu của dòng, hàm trừ dần."""
+	can, ra = {}, []
+	for ma, tc, gc, sl in luot or []:
+		can[(ma, tc, gc)] = can.get((ma, tc, gc), 0.0) + float(sl or 0)
+	for d in reversed(dong):
+		sl = min(d["con"], can.get(d["khoa"], 0.0))
 		if sl > 0.0001:
-			du[m["item_code"]] -= sl
-			ra.append(dict(m, qty=sl))
-	return ra[::-1]
-
-
-def dong_sua(items):
-	"""Các dòng bill trước khi sửa: [(tên dòng, khoá, số lượng)], đúng thứ tự. THUẦN."""
-	ra = []
-	for d in items or []:
-		tc, gc, _cb = doc_mo_ta(d.get("description"))
-		ra.append((d.get("name"), khoa(d.get("item_code"), tc, gc), float(d.get("qty") or 0)))
+			can[d["khoa"]] -= sl
+			d["con"] -= sl
+			ra.append([d["dong"], sl])
+	# Tuỳ chọn trên bill đã khác lúc khách gọi: vẫn là ly của lượt này, dò theo món.
+	con = {}
+	for (ma, _tc, _gc), sl in can.items():
+		con[ma] = con.get(ma, 0.0) + sl
+	for d in reversed(dong):
+		sl = min(d["con"], con.get(d["item_code"], 0.0))
+		if sl > 0.0001:
+			con[d["item_code"]] -= sl
+			d["con"] -= sl
+			ra.append([d["dong"], sl])
 	return ra
 
 
-def dieu_chinh_sua(cu, moi, mon, da_in):
-	"""Bill vừa sửa: những dòng phải ghi thêm vào sổ để số đã ra phiếu đi theo đúng
-	từng ly. THUẦN.
-
-	`cu` là dong_sua trước khi sửa; `moi` là {tên dòng cũ: khoá mới} của các dòng còn
-	giữ; `mon` là các món nước trên bill sau khi sửa.
-	- Đổi tuỳ chọn, ghi chú của ly đã in: phần đã in chuyển sang khoá mới, để ly gọi
-	  thêm giống ly CŨ vẫn ra phiếu (Codex PR #1322). Cùng khoá nhiều dòng thì coi
-	  dòng trên in trước.
-	- Bớt ly đã in: ghi số âm, khách gọi lại đúng ly đó thì phiếu vẫn ra."""
-	con, ra = dict(da_in), []
-	for ten, k, sl in cu:
-		da = min(sl, max(con.get(k, 0.0), 0.0))
-		if da <= 0.0001:
+def gom_mon(dong):
+	"""Phần còn phải in, dòng cùng món cùng tuỳ chọn cùng ghi chú gộp làm một. THUẦN."""
+	ra, bang = [], {}
+	for d in dong:
+		if d["con"] <= 0.0001:
 			continue
-		con[k] -= da
-		k2 = moi.get(ten)
-		if k2 and k2 != k and k2[0] == k[0]:
-			ra += [[*k, -da], [*k2, da]]
-	co = {khoa(m["item_code"], m["tc"], m["gc"]): m["qty"] for m in mon}
-	for k, sl in cong_da_in([[[*k, v] for k, v in da_in.items()], ra]).items():
-		if sl - co.get(k, 0.0) > 0.0001:
-			ra.append([*k, co.get(k, 0.0) - sl])
-	return [[*k, v] for k, v in cong_da_in([ra]).items() if abs(v) > 0.0001]
+		if d["khoa"] not in bang:
+			bang[d["khoa"]] = {k: d[k] for k in ("item_code", "ten", "nhom", "tc", "gc", "combo")}
+			bang[d["khoa"]]["qty"] = 0.0
+			ra.append(bang[d["khoa"]])
+		bang[d["khoa"]]["qty"] += d["con"]
+	return ra
 
 
 import frappe
@@ -168,27 +166,37 @@ def _doc_json(v):
 		return []
 
 
-def _mon(name):
+def _dong_bill(name):
 	items = frappe.get_all("Sales Invoice Item", filters={"parent": name, "parenttype": "Sales Invoice"},
-		fields=["item_code", "item_name", "description", "qty", "item_group"], order_by="idx asc",
+		fields=["name", "item_code", "item_name", "description", "qty", "item_group"], order_by="idx asc",
 		limit_page_length=0, ignore_permissions=True)
 	ma = sorted({r.get("item_code") for r in items if r.get("item_code")})
 	nhom = {r["name"]: r.get("item_group") or "" for r in frappe.get_all("Item", filters={"name": ["in", ma]},
 		fields=["name", "item_group"], limit_page_length=0, ignore_permissions=True)} if ma else {}
-	return mon_cua_bill(items, nhom, _la_nuoc)
+	return dong_nuoc(items, nhom, _la_nuoc)
 
 
-def _da_in(name):
-	"""(số đã ra phiếu theo khoá, lần ra phiếu gần nhất)."""
+def _con_in(name):
+	"""(các dòng món nước của bill, `con` là số ly chưa ra phiếu; lần ra phiếu gần nhất)."""
 	from vagabond import goi_mon_ban as g
 
-	qr = frappe.get_all(g.DT, filters={"hoa_don": name, "trang_thai": g.TT_NHAN, "phieu_khong_ra": ["!=", 1]},
-		fields=["mon", "nhan_luc"], limit_page_length=0, ignore_permissions=True)
-	lo = frappe.get_all(DT, filters={"hoa_don": name, "trang_thai": TT_DA_IN},
-		fields=["mon", "luc", "cach"], limit_page_length=0, ignore_permissions=True)
-	luc = [r.get("nhan_luc") for r in qr] + [r.get("luc") for r in lo if r.get("cach") != CACH_SUA]
-	luc = max([str(x) for x in luc if x] or [""])
-	return cong_da_in([mon_cua_luot(_doc_json(r.get("mon"))) for r in qr] + [_doc_json(r.get("mon")) for r in lo]), luc
+	so = frappe.get_all(DT, filters={"hoa_don": name}, fields=["cach", "trang_thai", "luc", "luot", "mon"],
+		limit_page_length=0, ignore_permissions=True)
+	in_ = [r for r in so if r.get("cach") != CACH_SUA and r.get("trang_thai") == TT_DA_IN]
+	da_in = da_in_theo_dong([_doc_json(r.get("mon")) for r in in_],
+		[_doc_json(r.get("mon")) for r in so if r.get("cach") == CACH_SUA])
+	dong = _dong_bill(name)
+	for d in dong:
+		d["con"] = max(d["qty"] - da_in(d["dong"]), 0.0)
+	# Lượt QR nhận trước v1272 chưa có bản ghi: coi là đã ra phiếu lúc nhận, đúng cách cũ.
+	co = {r.get("luot") for r in so if r.get("luot")}
+	cu = [r for r in frappe.get_all(g.DT, filters={"hoa_don": name, "trang_thai": g.TT_NHAN},
+		fields=["name", "mon", "nhan_luc"], order_by="nhan_luc desc", limit_page_length=0, ignore_permissions=True)
+		if r.get("name") not in co]
+	for r in cu:
+		chia_luot(dong, mon_cua_luot(_doc_json(r.get("mon"))))
+	luc = max([str(x) for x in [r.get("luc") for r in in_] + [r.get("nhan_luc") for r in cu] if x] or [""])
+	return dong, luc
 
 
 class _khoa_bill:
@@ -226,9 +234,9 @@ class _khoa_bill:
 		self.giu = []
 
 
-def _ghi(name, cach, mon):
+def _ghi(name, cach, mon, luot="", trang_thai=TT_DA_IN):
 	d = frappe.get_doc({"doctype": DT, "hoa_don": name, "luc": now_datetime(), "nguoi": frappe.session.user,
-		"cach": cach, "trang_thai": TT_DA_IN, "mon": json.dumps(mon, ensure_ascii=False)})
+		"cach": cach, "trang_thai": trang_thai, "luot": luot, "mon": json.dumps(mon, ensure_ascii=False)})
 	d.insert(ignore_permissions=True)
 	return d.name
 
@@ -244,11 +252,21 @@ def lay(name=None):
 	if cint(ban_hang._pos_lay(name).get("vgb_huy")):
 		return {"mon": [], "huy": 1, "lo": "", "da_co": 0, "luc": ""}
 	with _khoa_bill(name):
-		da_in, luc = _da_in(name)
-		mon = con_lai(_mon(name), da_in)
-		lo = _ghi(name, CACH_BILL, [[*khoa(m["item_code"], m["tc"], m["gc"]), m["qty"]] for m in mon]) if mon else ""
+		dong, luc = _con_in(name)
+		mon = gom_mon(dong)
+		lo = _ghi(name, CACH_BILL, [[d["dong"], d["con"]] for d in dong if d["con"] > 0.0001]) if mon else ""
 		frappe.db.commit()
 	return {"mon": mon, "huy": 0, "lo": lo, "da_co": 1 if luc else 0, "luc": luc[11:16]}
+
+
+@frappe.whitelist()
+def tinh_trang(name=None):
+	"""{tên dòng trên bill: số ly đã ra phiếu} cho chip dưới tên món. Chỉ đọc."""
+	from vagabond import ban_hang
+
+	ban_hang._kiem_quyen_ban()
+	dong, _luc = _con_in(ban_hang._pos_lay(str(name or "").strip()).name)
+	return {d["dong"]: d["qty"] - d["con"] for d in dong if d["qty"] - d["con"] > 0.0001}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -262,31 +280,40 @@ def khong_ra(lo=None, luot=None):
 	lo, luot = str(lo or "").strip(), str(luot or "").strip()
 	if lo and frappe.db.get_value(DT, lo, "cach") == CACH_BILL:
 		frappe.db.set_value(DT, lo, "trang_thai", TT_KHONG_RA)
-	if luot and frappe.db.get_value(g.DT, luot, "trang_thai") == g.TT_NHAN:
-		frappe.db.set_value(g.DT, luot, "phieu_khong_ra", 1)
+	if luot:
+		co = frappe.db.get_value(DT, {"luot": luot}, "name")
+		r = frappe.db.get_value(g.DT, luot, ["trang_thai", "hoa_don"], as_dict=True) or {}
+		if co:
+			frappe.db.set_value(DT, co, "trang_thai", TT_KHONG_RA)
+		elif r.get("trang_thai") == g.TT_NHAN and r.get("hoa_don"):
+			_ghi(r["hoa_don"], CACH_QR, [], luot, TT_KHONG_RA)
 	frappe.db.commit()
 	return {"ok": 1}
 
 
-def chot_sua(name, cu, moi):
-	"""Gọi TRONG ban_hang.pos_sua_don, ngay trước commit: giữ khoá in của bill rồi mới
-	commit bản sửa, nên không lượt in nào chen vào giữa bản sửa và sổ phiếu. Chỉ giữ
-	khoá bill, không giữ khoá bàn: lượt nhận QR đang giữ khoá bàn có thể đang chờ
-	chính bill này. Lỗi ở đây chỉ ghi lại, không làm hỏng lần sửa bill."""
-	from vagabond import goi_mon_ban as g
+def ghi_luot(name, luot, mon):
+	"""goi_mon_ban.nhan gọi trong lúc giữ khoá bàn, trước commit cuối: ghi các dòng của
+	lượt vừa nhận là đã ra phiếu. Lỗi thì chỉ ghi lại, đơn vẫn nhận được, và lần đọc
+	sau tự chia lại như lượt cũ."""
+	try:
+		dong = _dong_bill(name)
+		for d in dong:
+			d["con"] = d["qty"]
+		ds = chia_luot(dong, mon_cua_luot(mon))
+		if ds:
+			_ghi(name, CACH_QR, ds, luot)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "phieu_mon: nhận đơn %s" % luot)
 
-	ten = KHOA_BILL % name
-	if not g._lay_khoa(ten, 3):
-		frappe.log_error("Bill %s đang in ở máy khác, chưa ghi được phần sửa món vào sổ phiếu." % name, "phieu_mon: sửa món")
+
+def ghi_sua(name, cap):
+	"""ban_hang.pos_sua_don gọi trước commit, cùng giao dịch với bản sửa: `cap` là
+	[[dòng cũ, dòng mới, số lượng mới]]. Lượt in đang chạy ở máy khác ghi theo dòng cũ
+	vẫn được lần tới dòng mới, nên không cần khoá."""
+	cap = [x for x in cap if x[0] != x[1]]
+	if not cap:
 		return
 	try:
-		frappe.db.commit()
-		da_in, _luc = _da_in(name)
-		dong = dieu_chinh_sua(cu, moi, _mon(name), da_in) if da_in else []
-		if dong:
-			_ghi(name, CACH_SUA, dong)
-			frappe.db.commit()
+		_ghi(name, CACH_SUA, cap)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "phieu_mon: sửa món %s" % name)
-	finally:
-		g._nha_khoa(ten)
