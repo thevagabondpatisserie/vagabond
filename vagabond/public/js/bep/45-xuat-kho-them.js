@@ -1599,6 +1599,9 @@ function scrTbiCt() {
       (d.hay_hong ? '<b>Hay hỏng.</b> ' : '') + 'Hỏng ' + d.lan_hong_90 + ' lần trong 90 ngày, máy đứng tổng ' + d.gio_dung_90 + ' giờ' +
       (d.gio_dung_gan ? ', lần gần nhất ' + d.gio_dung_gan + ' giờ' : '') + '.</div>';
   }
+  var hdm = hdMay(d.huong_dan, TBI.phan);
+  if (hdm) b += '<div class="sec">Hướng dẫn máy</div><div class="card" style="padding:12px 13px">' + hdm +
+    (d.sua ? '<button class="btn gh" id="tbiSuaHd" style="width:100%;margin-top:6px;' + TBI_NUT + '">Sửa hướng dẫn</button>' : '') + '</div>';
   b += tbiKhoiThongTin(d);
   b += '<div class="card" style="padding:11px 13px;font-size:14px;line-height:1.7;color:#374151">' +
     'Bộ phận dùng: <b>' + h(d.ten_bo_phan || d.bo_phan_dung) + '</b> · vệ sinh ' + (d.chu_ky_ngay ? d.chu_ky_ngay + ' ngày một lần' : 'không nhắc lịch') +
@@ -1637,6 +1640,7 @@ function scrTbiCt() {
   nut('tbiSuaMay', function () { tbiMoForm(d); });
   nut('tbiBoSung', function () { tbiMoForm(d); });
   nut('tbiQr', function () { tbiInTem(d); });
+  hdMayGan(bx, function (k) { TBI.phan = k; scrTbiCt(); });
   tsGan(bx, d);
 }
 
@@ -1867,27 +1871,48 @@ async function tsMoNhan(r, d) {
   TS.nhan = { r: cho, cam_ket: kq.cam_ket || [], dong_y: 0, may: d || null };
   go(scrTsNhan);
 }
+/* Hướng dẫn máy (anh Việt 31/12/2026: "Khi mà Kiên nhận trên app thì sẽ đọc hướng dẫn sử dụng, vệ sinh, quy trình máy"):
+   ba phần Cách dùng, Vệ sinh, Quy trình, mỗi lần mở một phần. Dùng chung cho màn Nhận tài sản và chi tiết máy.
+   hd: danh sách { k, ten, buoc } máy chủ gửi. THUẦN. */
+function hdMay(hd, chon) {
+  hd = (hd || []).filter(function (x) { return x && (x.buoc || []).length; });
+  if (!hd.length) return '';
+  var c = hd.filter(function (x) { return x.k === chon; })[0] || hd[0];
+  return '<div style="display:flex;gap:6px">' + hd.map(function (x) {
+      var on = x === c;
+      return '<button type="button" data-hdmay="' + h(x.k) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;' +
+        (on ? 'background:#111827;border:1px solid #111827;color:#fff' : 'background:#fff;border:1px solid #d1d5db;color:#1f2937') + '">' + h(x.ten) + '</button>';
+    }).join('') + '</div>' +
+    '<ol style="margin:12px 0 0 20px;padding:0;font-size:14.5px;line-height:1.55;color:#1f2937">' +
+    c.buoc.map(function (b) { return '<li style="margin-bottom:7px">' + h(b) + '</li>'; }).join('') + '</ol>';
+}
+function hdMayGan(bx, chon) {
+  bx.querySelectorAll('[data-hdmay]').forEach(function (o) { o.onclick = function () { chon(o.getAttribute('data-hdmay')); }; });
+}
 function scrTsNhan() {
   var n = TS.nhan;
   if (!n) return go(scrTbi, true);
   var r = n.r;
   var anh = [r.anh_giao_1, r.anh_giao_2].filter(Boolean);
+  var hd = hdMay(r.huong_dan, n.phan), so = 0, buoc = function () { so++; return 'Bước ' + so + ' · '; };
   var b = '<div class="card" style="padding:12px 13px"><div style="font-size:17px;font-weight:700">' + h(r.ten_may) + '</div>' +
     '<div style="font-size:13.5px;color:#4b5563;line-height:1.5">' + h(r.ten_nguoi_giao) + ' giao lúc ' + h(tsNgay(r.giao_luc)) +
     (+r.gia_tri ? ' · giá trị ' + money(r.gia_tri) + ' đ' : '') + (r.han_tra ? ' · hạn trả ' + h(dmy(r.han_tra)) : ' · dùng thường xuyên') + '</div>' +
     (anh.length ? '<div style="display:flex;gap:8px;margin-top:8px">' + anh.map(function (u) {
       return '<a href="' + h(u) + '" target="_blank" rel="noopener"><img src="' + h(u) + '" alt="" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb"></a>';
     }).join('') + '</div>' : '') +
-    tbiNhan('Kiểm đủ món', (1 + (r.mon_kem || []).length) + ' món') +
+    '</div><div class="sec">' + buoc() + 'Kiểm đủ món · ' + (1 + (r.mon_kem || []).length) + ' món</div><div class="card" style="padding:12px 13px">' +
     '<div style="font-size:14.5px;line-height:1.7">• ' + h(r.ten_may) + (r.mon_kem || []).map(function (m) { return '<br>• ' + h(m); }).join('') + '</div></div>' +
-    '<div class="sec">Cam kết khi nhận</div><div class="card" style="padding:12px 13px"><ol style="margin:0 0 0 18px;padding:0;font-size:14px;line-height:1.6;color:#1f2937">' +
+    (hd ? '<div class="sec">' + buoc() + 'Đọc hướng dẫn máy</div><div class="card" style="padding:12px 13px">' + hd + '</div>' : '') +
+    '<div class="sec">' + buoc() + 'Cam kết khi nhận</div><div class="card" style="padding:12px 13px"><ol style="margin:0 0 0 18px;padding:0;font-size:14px;line-height:1.6;color:#1f2937">' +
     n.cam_ket.map(function (c) { return '<li style="margin-bottom:6px">' + h(c) + '</li>'; }).join('') + '</ol>' +
     '<label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;margin-top:8px;font-size:15px;font-weight:700;line-height:1.45">' +
-    '<input type="checkbox" id="tsDy" style="width:24px;height:24px;flex:none;margin-top:1px"' + (n.dong_y ? ' checked' : '') + '> Tôi đã kiểm đủ món và đồng ý các cam kết trên</label>' +
+    '<input type="checkbox" id="tsDy" style="width:24px;height:24px;flex:none;margin-top:1px"' + (n.dong_y ? ' checked' : '') + '> Tôi đã kiểm đủ món' + (hd ? ', đã đọc hướng dẫn' : '') + ' và đồng ý các cam kết trên</label>' +
     '<div class="mut" style="font-size:13px;margin-top:6px;line-height:1.5">Bấm Nhận tài sản có giá trị như ký tên (Luật Giao dịch điện tử 2023). Máy ghi giờ, tài khoản, lập biên bản gửi email của bạn và Kế toán.</div></div>';
   var bx = frame('Nhận tài sản', b, { footer: '<button class="btn" id="tsNhanOk" style="margin:0' + (n.dong_y ? '' : ';opacity:.55') + '">Nhận tài sản</button>' });
   var c = bx.querySelector('#tsDy');
   if (c) c.onchange = function () { n.dong_y = c.checked ? 1 : 0; scrTsNhan(); };
+  hdMayGan(bx, function (k) { n.phan = k; scrTsNhan(); });
   var ok = document.getElementById('tsNhanOk');
   if (ok) ok.onclick = async function () {
     if (!n.dong_y) return toast('Tích ô Tôi đã kiểm đủ món và đồng ý trước.', 4000);
