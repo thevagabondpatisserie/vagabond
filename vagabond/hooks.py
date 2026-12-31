@@ -432,7 +432,9 @@ doc_events = {
 			# v1021: hãng ngoài danh sách được mua thì nhắc, không chặn.
 			"vagabond.hang_duoc_mua.nhac_don_mua",
 			# v1060: ngày giao rơi vào kỳ nghỉ nhà cung cấp báo trên Cổng nhà cung cấp thì nhắc, không chặn.
-			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung"],
+			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung",
+			# 30/12/2026: hộp, cup bánh mùa đặt vượt số cần thì giữ lý do, người đặt; chỉ nhắc, không chặn.
+			"vagabond.nen_dat.ghi_vet_don_mua"],
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -541,7 +543,8 @@ doc_events = {
 		"validate": ["vagabond.he_so_chung_tu.kiem", "vagabond.hang_can.kiem"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem",
 		"after_insert": "vagabond.giao_viec.khi_sinh_phieu",
-		"on_submit": "vagabond.giao_viec.khi_sinh_phieu",
+		# 30/12/2026: xin thêm bao bì bánh mùa thì tự mở phiếu đếm đúng vài mã đó.
+		"on_submit": ["vagabond.giao_viec.khi_sinh_phieu", "vagabond.nen_dat.khi_xin_mua"],
 		"on_update_after_submit": "vagabond.giao_viec.khi_xong",
 		"on_cancel": "vagabond.giao_viec.khi_xong",
 	},
@@ -928,6 +931,8 @@ doc_events = {
 			# v607: cấn phần trả bằng số dư vào phiếu nạp của khách, cũ trước.
 			"vagabond.tra_truoc_khach.can_tru_khi_ghi_so",
 			"vagabond.hang_tang_so_cai.truoc_khi_ghi_so",
+			# v1266: khách trả qua Grab, thẻ... thì ghi Nợ đối tác. CUỐI cùng: cần dư nợ sau cấn ứng trước.
+			"vagabond.hach_toan_ban.dat_phai_thu",
 		],
 		# Tich diem cho khach theo hang. Dat o on_submit chu khong o
 		# before_submit: chi cong diem khi hoa don da that su vao so.
@@ -1645,6 +1650,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.zalo_gd.quet")
 # v1251 Giấy bếp gửi trong nhóm Zalo: 10 phút lấy ảnh một lần, đọc số để sẵn ở Kiểm bánh, không ghi. Chưa chọn nhóm thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("7-59/10 * * * *", []).append("vagabond.giay_bep_zalo.quet")
+# Giấy bếp phải nộp: 10 phút so ảnh vừa đọc với tờ đã in, nhắc bếp đang trong ca hai lần mỗi ca. Chưa bật đọc ảnh thì không nhắc.
+scheduler_events.setdefault("cron", {}).setdefault("2-59/10 * * * *", []).append("vagabond.giay_nop.quet")
 # v1213 Thư của giám đốc: mỗi sáng đọc thư mới (chỉ đọc) và tóm tắt. Xong trong ngày rồi, hay chưa bật, thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("5 7-12 * * *", []).append("vagabond.thu_gd.chay_sang")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.

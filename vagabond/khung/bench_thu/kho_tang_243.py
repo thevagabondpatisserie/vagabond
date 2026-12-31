@@ -95,8 +95,8 @@ def _con(hd, thu_muc, mat_phan_hoi=False):
         doc.flags.ignore_permissions = True
         thu_muc = Path(thu_muc)
         (thu_muc / (_tep(hd) + '.ready')).touch()
-        han = time.monotonic() + 30
-        while not (thu_muc / 'go').exists():
+        han = time.monotonic() + 100
+        while not ((thu_muc / 'go').exists() or (thu_muc / (_tep(hd) + '.go')).exists()):
             if time.monotonic() > han:
                 raise TimeoutError('Không nhận được hàng rào bắt đầu')
             time.sleep(0.02)
@@ -106,7 +106,9 @@ def _con(hd, thu_muc, mat_phan_hoi=False):
             kq = {'hoa_don': hd, 'ghi_so': True, 'pid': os.getpid()}
         except Exception as e:
             frappe.db.rollback()
-            kq = {'hoa_don': hd, 'ghi_so': False, 'pid': os.getpid(), 'loi': str(e)}
+            from vagabond.loi_csdl import chet_giao_dich
+            kq = {'hoa_don': hd, 'ghi_so': False, 'pid': os.getpid(), 'loai': type(e).__name__,
+                'tam_thoi': chet_giao_dich(e), 'loi': str(e)}
         if mat_phan_hoi:
             # Commit đã thành công nhưng không trả kết quả cho caller.
             # Không ném trong bench execute vì cửa đó có thể gọi lại hàm.
@@ -117,7 +119,7 @@ def _con(hd, thu_muc, mat_phan_hoi=False):
         _dong()
 
 
-def _tien_trinh(ds, ten, mat_phan_hoi=False):
+def _tien_trinh(ds, ten, mat_phan_hoi=False, lan_luot=False):
     thu_muc = Path(os.environ['VGB_ARTIFACTS']) / ten
     thu_muc.mkdir(parents=True, exist_ok=False)
     tien_trinh = []
@@ -133,7 +135,13 @@ def _tien_trinh(ds, ten, mat_phan_hoi=False):
             if time.monotonic() > han:
                 raise TimeoutError('Hai tiến trình không tới hàng rào đúng hạn')
             time.sleep(0.02)
-        (thu_muc / 'go').touch()
+        if lan_luot:
+            # Mọi tiến trình đã mở ảnh chụp dữ liệu; cho từng tờ ghi xong rồi mới tới tờ sau.
+            for hd, p in zip(ds, tien_trinh):
+                (thu_muc / (_tep(hd) + '.go')).touch()
+                _dung(p.wait(timeout=90) == 0, 'Tiến trình con thoát lỗi')
+        else:
+            (thu_muc / 'go').touch()
         for p in tien_trinh:
             _dung(p.wait(timeout=90) == 0, 'Tiến trình con thoát lỗi')
         if mat_phan_hoi:
@@ -147,7 +155,7 @@ def _tien_trinh(ds, ten, mat_phan_hoi=False):
                 p.wait()
 
 
-def dong_thoi():
+def _hai_don_4():
     from vagabond.khung.kiem_that.thu_hang_tang_kho_243 import _nen
     _mo()
     try:
@@ -159,33 +167,103 @@ def dong_thoi():
         _duyet(hd2)
         ds, mon, cty = [hd.name, hd2.name], hd.items[0].item_code, hd.company
         frappe.db.commit()
+        return ds, mon, cty, kho, lo
     finally:
         _dong()
+
+
+def _mot_du_mot_bu(ds, mon, kho, cty):
+    """Tồn 5, hai đơn tặng 4 bánh: một tờ xuất 4, tờ kia trừ bù đúng 1 vào 64181, tồn về 0."""
+    cho = {t: frappe.db.get_value('Sales Invoice', t, 'vgb_chua_tru_kho') for t in ds}
+    _dung(sorted(cho.values()) == [0, 1], 'Một tờ đủ hàng, một tờ chờ trừ bù: %s' % cho)
+    thang, thua = sorted(ds, key=lambda t: cho[t])
+    a, b = _anh(thang), _anh(thua)
+    _dung(a['status'] == 1 and b['status'] == 1, 'Cả hai đã ghi sổ')
+    _dung(sum(d.actual_qty for d in a['sle']) == -4, 'Tờ đủ hàng xuất đúng 4 bánh')
+    _dung(not b['sle'] and not b['bundle'], 'Tờ chờ trừ bù không tự xuất kho')
+    _dung(abs(sum(d.debit-d.credit for d in b['gl'])) < 0.01, 'GL tờ chờ trừ bù phải cân')
+    phieu = frappe.get_all('Stock Entry', filters={'vgb_hd_tru_bu': thua, 'docstatus': 1}, pluck='name')
+    bu = frappe.get_all('Stock Ledger Entry', filters={'voucher_type': 'Stock Entry',
+        'voucher_no': ['in', phieu or ['']], 'is_cancelled': 0}, fields=['actual_qty', 'stock_value_difference'])
+    _dung(sum(d.actual_qty for d in bu) == -1, 'Phiếu trừ bù chỉ lấy 1 bánh còn lại')
+    tk = frappe.db.get_value('Account', {'company': cty, 'account_number': '64181'}, 'name')
+    no = frappe.get_all('GL Entry', filters={'voucher_type': 'Stock Entry', 'voucher_no': ['in', phieu],
+        'is_cancelled': 0, 'account': tk}, fields=['debit', 'credit'])
+    _dung(abs(sum(d.debit-d.credit for d in no) + sum(d.stock_value_difference for d in bu)) < 0.01, 'Trừ bù vào đúng 64181')
+    _dung(frappe.db.get_value('Bin', {'item_code': mon, 'warehouse': kho}, 'actual_qty') == 0, 'Tồn về 0, không âm')
+    _tien(a, cty)
+    return a, b, thua
+
+
+def dong_thoi():
+    ds, mon, cty, kho, lo = _hai_don_4()
     kq = _tien_trinh(ds, 'dong-thoi-243-' + frappe.generate_hash(length=6))
     _mo()
     try:
         _dung(len({d['pid'] for d in kq}) == 2, 'Phải là hai tiến trình riêng')
-        _dung(sum(d['ghi_so'] for d in kq) == 1, 'Chỉ một hoá đơn 4 bánh được ghi sổ khi tồn 5')
-        thang = next(d['hoa_don'] for d in kq if d['ghi_so'])
-        thua = next(d['hoa_don'] for d in kq if not d['ghi_so'])
-        a, b = _anh(thang), _anh(thua)
-        _dung(a['status'] == 1 and b['status'] == 0, 'Một đã ghi, một nháp')
-        _dung(sum(d.actual_qty for d in a['sle']) == -4, 'Chỉ xuất 4 bánh')
-        _dung(not b['sle'] and not b['gl'] and not b['bundle'], 'Hoá đơn bị chặn không để lại SLE/GL/bundle')
-        _dung(frappe.db.get_value('Bin', {'item_code': mon, 'warehouse': kho}, 'actual_qty') == 1, 'Tồn còn 1, không âm')
-        # Nếu lượt tranh chấp gặp deadlock thì thử lại chứng từ thua sau
-        # khi giao dịch thắng đã commit: phải bị chặn vì thiếu tồn.
-        lai = frappe.get_doc('Sales Invoice', thua)
-        lai.flags.ignore_permissions = True
-        try:
+        # v1262: thiếu tồn không chặn đơn tặng. Tờ tới sau vẫn ghi sổ, chờ trừ bù. Chỉ lỗi khoá cơ sở dữ
+        # liệu (deadlock, chờ khoá quá hạn) mới được làm rớt một tờ trong lượt tranh; tờ đó phải còn nguyên nháp.
+        print('TRANH KHO TANG ' + json.dumps(kq, ensure_ascii=False), flush=True)
+        rot = [d for d in kq if not d['ghi_so']]
+        _dung(len(rot) <= 1 and all(d['tam_thoi'] for d in rot), 'Chỉ lỗi khoá tạm thời mới được làm rớt một tờ: %s' % rot)
+        for d in rot:
+            nhap = _anh(d['hoa_don'])
+            _dung(nhap['status'] == 0 and not nhap['sle'] and not nhap['gl'] and not nhap['bundle'], 'Tờ rớt không để lại SLE/GL/bundle')
+            lai = frappe.get_doc('Sales Invoice', d['hoa_don'])
+            lai.flags.ignore_permissions = True
             lai.submit()
-        except frappe.ValidationError as e:
-            _dung(kho in str(e) and 'không xuất âm' in str(e), 'Lần thử lại phải bị chặn đúng vì thiếu tồn')
-        else:
-            raise AssertionError('Hoá đơn thua không được ghi sổ khi chỉ còn 1 bánh')
-        _dung(_anh(thua) == b, 'Thử lại hoá đơn thua không để lại chứng từ dở')
-        _tien(a, cty)
+            frappe.db.commit()
+        a, b, _ = _mot_du_mot_bu(ds, mon, kho, cty)
         return {'dat': True, 'ket_qua_con': kq, 'thang': a, 'thua': b, 'kho': kho, 'lo': lo}
+    finally:
+        _dong()
+
+
+def anh_chup_cu():
+    """v1269: tờ sau đã đọc dữ liệu TRƯỚC khi tờ đầu ghi xong, rồi mới ghi sổ. Không tranh khoá nên không
+    deadlock che mất: đúng thứ tự làm bench đỏ lúc có lúc không ở dong_thoi."""
+    ds, mon, cty, kho, lo = _hai_don_4()
+    kq = _tien_trinh(ds, 'anh-chup-243-' + frappe.generate_hash(length=6), lan_luot=True)
+    _dung(all(d['ghi_so'] for d in kq), 'Cả hai tờ phải ghi sổ: %s' % kq)
+    _mo()
+    try:
+        _a, _b, thua = _mot_du_mot_bu(ds, mon, kho, cty)
+        _dung(thua == ds[1], 'Tờ ghi sau là tờ chờ trừ bù')
+    finally:
+        _dong()
+    _trung_luot_bu(thua, mon, kho, lo)
+    return {'dat': True, 'ket_qua_con': kq}
+
+
+def _trung_luot_bu(hd, mon, kho, lo):
+    """Lượt trừ bù mở trước, lượt khác trừ xong một phần rồi lượt này mới chạy: không được trừ lần hai."""
+    from vagabond import tru_kho_bu as tb
+    from vagabond.khung.kiem_that.thu_hang_tang_kho_243 import _nhap_kho
+    _mo()
+    try:
+        cu = frappe.get_doc('Sales Invoice', hd)
+        frappe.flags.vgb_dang_may_ghi_sx = True
+        _nhap_kho(cu.company, kho, mon, 10, lo)
+        frappe.db.commit()
+        frappe.db.get_value('Sales Invoice', hd, 'vgb_tru_bu')  # mở ảnh chụp trước lượt kia
+        subprocess.run([sys.executable, '-m', 'vagabond.khung.bench_thu.kho_tang_243', '--bu', hd], check=True, timeout=90)
+        kq = tb.tru_bu(hd, nguon='bench: lượt mở trước')
+        frappe.db.commit()
+        _dung(bool(kq.get('bo_qua')), 'Lượt mở trước phải nhận ra lượt kia đã trừ: %s' % kq)
+        _dung(frappe.db.get_value('Bin', {'item_code': mon, 'warehouse': kho}, 'actual_qty') == 7, 'Chỉ trừ 3 bánh còn thiếu một lần')
+        _dung(frappe.db.get_value('Sales Invoice', hd, 'vgb_chua_tru_kho') == 0, 'Hoá đơn hết chờ trừ kho')
+    finally:
+        frappe.flags.vgb_dang_may_ghi_sx = False
+        _dong()
+
+
+def _con_bu(hd):
+    _mo()
+    try:
+        from vagabond import tru_kho_bu as tb
+        kq = tb.tru_bu(hd, nguon='bench: lượt chen giữa')
+        frappe.db.commit()
+        _dung(len(kq.get('phieu') or []) == 1, 'Lượt chen giữa phải lập một phiếu: %s' % kq)
     finally:
         _dong()
 
@@ -265,7 +343,7 @@ def chay():
     tep = Path(os.environ['VGB_ARTIFACTS']) / 'kho-tang-243.json'
     kq = {}
     try:
-        for ten, ham in [('dong_thoi', dong_thoi), ('nhieu_dong_nhieu_lo', nhieu_dong_nhieu_lo), ('mat_phan_hoi', mat_phan_hoi)]:
+        for ten, ham in [('dong_thoi', dong_thoi), ('anh_chup_cu', anh_chup_cu), ('nhieu_dong_nhieu_lo', nhieu_dong_nhieu_lo), ('mat_phan_hoi', mat_phan_hoi)]:
             kq[ten] = ham()
             tep.write_text(json.dumps(kq, ensure_ascii=False, indent=2, default=str))
             print('PASS ' + ten, flush=True)
@@ -278,5 +356,7 @@ def chay():
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--con':
         _con(sys.argv[2], sys.argv[3], '--mat-phan-hoi' in sys.argv)
+    elif len(sys.argv) > 1 and sys.argv[1] == '--bu':
+        _con_bu(sys.argv[2])
     else:
         chay()

@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 23:00:00.000000",
+ "description": "Tin ghim trên Bảng thông báo ở phân hệ Nhân sự. Ghim và gỡ trên app.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "loai",
+  "tieu_de",
+  "noi_dung",
+  "pham_vi",
+  "bo_phan",
+  "nguoi",
+  "thu",
+  "tu_ngay",
+  "den_ngay",
+  "ghim_boi",
+  "ghim_ten",
+  "go_luc",
+  "go_boi"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Loại tin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tieu_de",
+   "fieldtype": "Data",
+   "label": "Tiêu đề",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Small Text",
+   "label": "Nội dung",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pham_vi",
+   "fieldtype": "Data",
+   "label": "Ai thấy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Data",
+   "label": "Bộ phận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Tài khoản nhận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thu",
+   "fieldtype": "Data",
+   "label": "Lặp theo thứ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tu_ngay",
+   "fieldtype": "Date",
+   "label": "Từ ngày",
+   "read_only": 1
+  },
+  {
+   "fieldname": "den_ngay",
+   "fieldtype": "Date",
+   "label": "Đến hết ngày",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ghim_boi",
+   "fieldtype": "Data",
+   "label": "Người ghim",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ghim_ten",
+   "fieldtype": "Data",
+   "label": "Tên người ghim",
+   "read_only": 1
+  },
+  {
+   "fieldname": "go_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc gỡ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "go_boi",
+   "fieldtype": "Data",
+   "label": "Người gỡ",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bang Tin",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "in_create": 1
+}

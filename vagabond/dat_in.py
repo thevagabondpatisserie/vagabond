@@ -313,7 +313,8 @@ def cho_man(doc):
 	don = d["don_mua"]
 	hd = _hoa_don(doc, r0, don) if duoc_thu_mua() else []
 	po = frappe.db.get_value("Purchase Order", don, ["docstatus", "grand_total"], as_dict=True) if don else None
-	return {"tt": tt, "giu": giu(tt), "quyen": q, "bao_gia": ds, "lan_truoc": cu, "ly_do": doc.in_ly_do or "", "ngay_giao": str(doc.ngay_giao_in or ""),
+	from vagabond import nen_dat
+	return {"nen_dat": nen_dat.cau_cho_ma(doc.ma_hang) if q["in_lai"] else "", "tt": tt, "giu": giu(tt), "quyen": q, "bao_gia": ds, "lan_truoc": cu, "ly_do": doc.in_ly_do or "", "ngay_giao": str(doc.ngay_giao_in or ""),
 		"nguoi_duyet": _b()._ten(doc.gia_nguoi), "duyet_luc": str(doc.gia_luc or ""), "don_mua": don,
 		"don_tt": {0: "Nháp", 1: "Đã xác nhận"}.get(po.docstatus, "") if po else "", "don_tong": float(po.grand_total or 0) if po else 0,
 		"hoa_don": hd, "xem_mua": int(duoc_thu_mua()), "ma_hang": doc.ma_hang or "", "ten_hang": (frappe.db.get_value("Item", doc.ma_hang, "item_name") or "") if doc.ma_hang else "",

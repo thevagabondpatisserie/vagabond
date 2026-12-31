@@ -226,6 +226,8 @@ function bsiSheetGiao(r) {
   if (!dsKho.some(function (k) { return k.ma === kho; })) kho = '';
   var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 6px">Giao hàng và xuất hoá đơn</div>' +
     '<div style="font-size:14px;color:#475467;line-height:1.6">' + h(r.ma) + ' · ' + h(r.khach) + '<br>' + (r.dong || []).length + ' món · ' + money(r.so_cai) + ' cái · tổng ' + money(r.tong) + 'đ</div>' +
+    (r.phi_tt === 'chua_ro' ? '<div data-bsinhacphi="1" style="font-size:14px;color:#b42318;font-weight:700;line-height:1.5;margin-top:6px">Đơn chưa có phí giao. Xuất hoá đơn rồi thì không cộng phí vào đơn này được nữa.</div>' +
+      (r.xep_duoc ? '<button type="button" class="btn gh" data-bsiphi="1" style="margin:8px 0 0;width:100%;min-height:44px">Điền phí giao</button>' : '') : '') +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Kho xuất hàng</div>' +
     '<button class="card" data-bsichonkho="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;min-height:48px;text-align:left;cursor:pointer">' +
     '<span style="font-size:20px">🏬</span><span style="flex:1"><b id="bsiKhoTen">' + h(kho ? (dsKho.filter(function (k) { return k.ma === kho; })[0] || {}).ten : 'Chọn kho') + '</b>' +
@@ -239,6 +241,7 @@ function bsiSheetGiao(r) {
     '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
   ov.addEventListener('click', async function (e) {
     if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
+    if (e.target.closest('[data-bsiphi]')) { ov.remove(); bsiSheetPhi(r); return; }
     if (e.target.closest('[data-bsichonkho]')) {
       sheet('Chọn kho xuất', dsKho.map(function (k) { return { label: k.ten, value: k.ma, icon: '🏬' }; }), kho, function (it) {
         kho = it.value; bsiNhoKho(kho); ov.querySelector('#bsiKhoTen').textContent = it.label;
@@ -344,12 +347,46 @@ function bsiChoHang(ds) {
   return '<details ' + vo + '><summary style="min-height:44px;cursor:pointer">Kho chưa đủ ' + ds.length + ' món: ' + h(ds[0]) + ' và ' + (ds.length - 1) + ' món nữa</summary>' +
     ds.map(function (x) { return '<div style="padding:4px 0">' + h(x) + '</div>'; }).join('') + '<div style="padding:4px 0">Hàng về là máy tự trừ.</div></details>';
 }
+/* v1255 (anh Việt 30/12/2026): đơn sỉ dưới mức miễn phí thì cộng phí giao. Đơn đặt trước luật này (phi_tt rỗng) không hiện gì. */
+function bsiDongPhi(r) {
+  if (!r.phi_tt) return '';
+  return sddDongXem('Tiền hàng', money(r.tien_hang) + 'đ') + sddDongXem('Phí giao', '<span data-bsiphitt="' + h(r.phi_tt) + '">' +
+    (r.phi_tt === 'co_phi' ? money(r.phi_giao) + 'đ' : r.phi_tt === 'mien_phi' ? 'Miễn phí' : '<b style="color:#b42318">Chưa có, hãng giao chưa báo được</b>') + '</span>');
+}
+/* Sales điền hoặc đổi phí giao. Mở ra là máy tra sẵn theo địa chỉ của đơn. */
+function bsiSheetPhi(r) {
+  var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 6px">Phí giao ' + h(r.ma) + '</div>' +
+    '<div style="font-size:13.5px;color:#475467;line-height:1.5">Tiền hàng ' + money(r.tien_hang) + 'đ, đã gồm VAT. Phí cộng vào tổng đơn, mã QR và hoá đơn.</div>' +
+    '<label style="display:block;font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px" for="bsiPhi">Phí giao (đ)</label>' +
+    '<input class="nt" id="bsiPhi" data-oso="tien" inputmode="numeric" value="' + (r.phi_tt === 'chua_ro' ? '' : +r.phi_giao || 0) + '" style="min-height:46px;font-size:16px;padding:0 12px;width:100%;box-sizing:border-box">' +
+    '<div id="bsiPhiGhi" style="font-size:13px;color:#475467;line-height:1.5;margin-top:6px">Đang tra phí theo địa chỉ của đơn...</div>' +
+    '<button class="btn" data-bsiphiok="1" style="margin:12px 0 0">Lưu phí giao</button>' +
+    '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
+  var o = ov.querySelector('#bsiPhi'), ghi = ov.querySelector('#bsiPhiGhi'), da = false;
+  o.addEventListener('input', function () { da = true; });
+  api('vagabond.si_phi_giao.goi_y', { name: r.name }).then(function (g) {
+    if (!ov.isConnected) return;
+    ghi.textContent = g.trang_thai === 'mien_phi' ? 'Đơn từ ' + money(g.nguong) + 'đ nên được miễn phí giao.' :
+      g.phi != null ? 'Hãng giao báo ' + money(g.phi) + 'đ theo quãng đường.' : 'Hãng giao chưa báo được phí cho địa chỉ này. Điền số đã thoả thuận với quán.';
+    if (!da && r.phi_tt === 'chua_ro' && g.phi != null) o.value = g.phi;
+  }).catch(function () { if (ov.isConnected) ghi.textContent = 'Chưa tra được phí. Điền số đã thoả thuận với quán.'; });
+  ov.addEventListener('click', async function (e) {
+    if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
+    var t = e.target.closest('[data-bsiphiok]');
+    if (!t) return;
+    var so = String(o.value).replace(/[^0-9]/g, '');
+    if (!so) { toast('Điền phí giao. Không thu phí thì điền 0.', 3500); return; }
+    t.disabled = true;
+    var ok = await bsiGoi('vagabond.si_phi_giao.dat_phi', { name: r.name, phi: so }, 'Đã lưu phí giao ' + r.ma, r);
+    if (ok) ov.remove(); else t.disabled = false;
+  });
+}
 /* Khối THANH TOÁN: cách trả đứng đầu, vì đơn công nợ và đơn chờ chuyển khoản làm hai việc khác nhau. */
 function bsiKhoiTien(r) {
   if (r.tong == null) return '';
   var keToan = !!r.la_ke_toan;
   return sddKhoi('THANH TOÁN', sddDongXem('Cách trả', '<b data-bsicachtra="1">' + (r.tra_truoc ? 'Chuyển khoản trước khi giao' : 'Công nợ, hạn 15 ngày') + '</b>') +
-    sddDongXem('Tổng đơn', '<b data-bsitong="1">' + money(r.tong) + 'đ</b>') + sddDongXem('Trong đó VAT', money(r.vat) + 'đ') +
+    bsiDongPhi(r) + sddDongXem('Tổng đơn', '<b data-bsitong="1">' + money(r.tong) + 'đ</b>') + sddDongXem('Trong đó VAT', money(r.vat) + 'đ') +
     sddDongXem('Còn phải thu', r.tra_truoc && r.trang_thai !== 'da_huy' ? '<b data-bsiconlai="1" style="color:' + (r.con_lai > 0 ? '#b45309' : '#15803d') + '">' + money(r.con_lai) + 'đ</b>' : '') +
     (r.phieu || []).map(function (p, i) {
       var cho = p.docstatus === 0;
@@ -359,6 +396,7 @@ function bsiKhoiTien(r) {
     }).join('') +
     sddDongXem('Hoá đơn', r.hoa_don ? h(r.hoa_don) + (r.han_no ? ' · hạn trả ' + h(bsiDdMm(r.han_no)) : '') : '') +
     bsiChoHang(r.cho_hang) +
+    (r.phi_tt && r.xep_duoc ? '<button type="button" class="btn gh" data-bsiphi="1" style="margin:8px 0 0;width:100%;min-height:44px">' + (r.phi_tt === 'chua_ro' ? 'Điền phí giao' : 'Đổi phí giao') + '</button>' : '') +
     (r.trang_thai === 'cho_tt' && r.xep_duoc && !(r.phieu || []).length ? '<button type="button" class="btn gh" data-bsicongno="1" style="margin:8px 0 0;width:100%;min-height:44px">Khách này trả công nợ</button>' : ''));
 }
 /* Thân chi tiết một đơn sỉ, dùng chung cho màn Đơn hàng và màn Đơn sỉ web. giao: khối GIAO HÀNG của nơi gọi. */
@@ -376,6 +414,7 @@ function bsiNoiCt(hop, r) {
     if (co('diachi')) return bsiDoiDiaChi(r);
     if (co('phancong')) return bsiPhanCong(r);
     if (co('congno')) return bsiSangCongNo(r);
+    if (co('phi')) return bsiSheetPhi(r);
     if (co('giao')) return bsiSheetGiao(r);
     if (co('qr')) return bsiSheetQr(r);
   });

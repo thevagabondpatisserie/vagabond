@@ -31,7 +31,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_combo_261, thu_can_tru_262, thu_ghi_so_266, thu_su_co_290, thu_luu_duyet_296,
 	thu_doi_chieu_app_247, thu_doi_chieu_252, thu_gop_dong_742, thu_tach_dong_1012, thu_dong_bo_227, thu_dong_bo_thong_bao, thu_minvoice_352, thu_go_tay_358, thu_ht_unc_518, thu_gram_bom_252, thu_tk_dich_vu_252, thu_do_chinh_xac_mua_259,
 	thu_bang_gia_nhap, thu_minvoice_227, thu_link_thue_227, thu_bao_ve_hddt_225, thu_cong_cu_tang_cloud,
-	thu_hang_tang_so_cai, thu_mua_hddt_227, thu_quyen_cong_thuc_498, thu_thue_vnd, thu_tra_truoc_500, thu_cua_thue_243, thu_kho_tang_243,
+	thu_hang_tang_so_cai, thu_mua_hddt_227, thu_quyen_cong_thuc_498, thu_thue_vnd, thu_tra_truoc_500, thu_cua_thue_243, thu_ton_sau_khoa_1269, thu_kho_tang_243,
 	thu_bao_cao_don_nhap,
 	thu_bo_doctype, thu_bom_note_va_nut_huong_dan, thu_bom_excel_lich_su_593, thu_bo_sao_ke_469, thu_phan_con_595,
 	thu_bo_dem_nen_912,
@@ -332,6 +332,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onepay_dat_637,
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
+	thu_si_phi_giao_1255,
 	thu_gia_si_890,
 	thu_de_xuat_gia_si_1257,
 	thu_si_ngung_ban_899,
@@ -488,7 +489,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
 	thu_quy_tac_ma_1004,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
-	thu_bao_bi_1013,
+	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	thu_nhan_du_1053,
@@ -626,7 +627,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v740 khoản OnePay trả thẻ trên web (mã DW...) cho Chuyển lại tiền dư và Đối soát (Loan Anh 08/12).
 	thu_tien_du_don_web_740,
 	# v673 (chị Dung 18/11/2026): chọn tiền về khi trùng số tiền; cấn trừ hoá đơn phí đối tác theo đối soát.
-	thu_chon_tien_ve_673, thu_can_tru_phi_673,
+	thu_chon_tien_ve_673, thu_can_tru_phi_673, thu_hach_toan_ban_1266,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
 	# v888 tin Zalo Nhắc sinh nhật sắp tới, không voucher, chạy riêng tin chúc mừng (anh Việt 17/12/2026).
@@ -706,6 +707,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_ipos_793,
 	# v794 nhân sự phần 2: khoá kỳ ngày 2 + tự gửi tệp tính lương, phép iPOS, biến động nhân sự, giám đốc tự duyệt hồ sơ (anh Việt 12/12/2026).
 	thu_nhan_su_phan_2_794,
+	# v1273 phiếu phạt chỉ ghi lỗi, không trừ tiền, không trừ phép (anh Việt 30/12/2026).
+	thu_phieu_phat_1273,
 	# v823 Ca phát sinh chuẩn 8 tiếng, không chờ duyệt, nhật ký sửa giờ (anh Việt 15/12/2026).
 	thu_cham_cong_823,
 	# v876 mạng Wifi điểm làm đổi, ghim lệch, chip Wifi không doạ (Test chấm công 16/12/2026).
@@ -967,6 +970,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
+	thu_bang_tin_1262,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,

@@ -199,6 +199,7 @@ CUA_NGO = {
 	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
+	"phieu_phat_ns.py": ["chon", "goi_y", "tao", "xu_ly", "phan_hoi"],
 	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
 		"them_ho_so", "cap_nhat", "loai", "cham", "ghi_cong_thu", "ghi_lien_he",
 		# v625: tai_cv mở cho khách vãng lai (tải CV trước khi gửi, có trần lượt);
@@ -403,6 +404,9 @@ CUA_NGO = {
 	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "chot_mua", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
 	# v1249 máy đọc giấy bếp: đọc ảnh (không ghi), ghi món người xem đã tích.
 	"giay_bep_so_banh.py": ["doc", "ghi"],
+	# v1262 Bảng thông báo: đọc tờ của người xem, ghim và gỡ trong phạm vi mình; giấy bếp phải nộp; thưởng chỉ giám đốc, chỉ ra phiếu nháp.
+	"bang_tin.py": ["lay", "khung_ghim", "ghim", "go"],
+	"giay_nop.py": ["danh_dau", "thuong", "luu_thuong", "soan_phieu"],
 	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
@@ -731,6 +735,8 @@ CUA_NGO = {
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi", "lay_phieu_moi"],
+	# 30/12/2026: hỏi số bao bì bánh mùa nên đặt trước khi đặt; chan_neu_khong_thu_mua, chỉ đọc.
+	"nen_dat.py": ["xem"],
 	# v1143 đơn vị mua gợi ý cho màn tạo Yêu cầu mua hàng, chỉ đọc.
 	"don_vi_mua.py": ["goi_y"],
 	"bo_ho_so.py": ["tai"],
@@ -1177,6 +1183,9 @@ CUA_NGO = {
 	# đúng quán). Cả hai kiểm QUYEN_SALES_SI ở máy chủ, khoá phiếu đặt trước khi đọc.
 	"si_van_don.py": ["lap", "dat_dia_chi"],
 	"event_van_don.py": ["lap"],
+	# v1255 phí giao đơn sỉ: bao_phi mở cho khách sỉ (kiểm phiên khách, trần lượt, chỉ trả số phí); goi_y và
+	# dat_phi kiểm QUYEN_SALES_SI, dat_phi khoá phiếu đặt trước khi đọc.
+	"si_phi_giao.py": ["bao_phi", "goi_y", "dat_phi"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
 	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
 	# v1128 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.

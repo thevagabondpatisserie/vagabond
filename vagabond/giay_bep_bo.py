@@ -304,6 +304,21 @@ def html_bo(cac_bo, ngay, bep=""):
 		% (e(ngay), _css_can_me(), _CSS_BO, than, _GOI_IN), so)
 
 
+def to_phai_nop(cac_bo, bep=""):
+	"""Các tờ html_bo vừa dựng mà bếp phải nộp lại: [{bep, ten, mon: [{ma, ten}]}]. Tờ chỉ có phần ráp thì không tính,
+	máy đọc ảnh chỉ nhận phiếu bán thành phẩm. THUẦN, gọi sau html_bo nên khối đã có số tờ."""
+	ra = []
+	for b in cac_bo:
+		if bep and b["bep"] != bep:
+			continue
+		tong = max([k["to"] for k in b["rap"] + b["khoi"]] or [0])
+		for i in range(1, tong + 1):
+			mon = [{"ma": k["ma"], "ten": ten_gon(k["ten"])} for k in b["khoi"] if k["to"] == i]
+			if mon:
+				ra.append({"bep": b["bep"], "ten": b["ten"] + (", tờ %d/%d" % (i, tong) if tong > 1 else ""), "mon": mon})
+	return ra
+
+
 def tom_tat_bo(cac_mon, cac_bo):
 	"""Danh sách chọn trên màn: mỗi bánh một dòng [{ma, cac_ma, ten, anh, size, bep}], ma là mã đầu tiên làm khoá.
 	cac_bo là kết quả soan_bo của cả ngày, để biết bánh có phần ở bếp nào. THUẦN."""

@@ -50,6 +50,9 @@ def dung():
 	# v1134: ngày bật máy tự ghi sản xuất, dấu phiếu máy ghi. SAU tru_kho_bu (chèn sau ô của nó).
 	from vagabond import may_ghi_sx
 	_dung_nhom(may_ghi_sx.TRUONG_MOI, "may_ghi_sx")
+	# v1266: tách doanh thu, phải thu theo kênh. SAU may_ghi_sx (chèn sau ô của nó).
+	from vagabond import hach_toan_ban
+	_dung_nhom(hach_toan_ban.TRUONG_MOI, "hach_toan_ban")
 	from vagabond import can_tru_san
 	_dung_nhom(can_tru_san.TRUONG_MOI, "can_tru_san")
 	from vagabond import tam_ung_app
@@ -82,6 +85,9 @@ def dung():
 	# v1013: thông tin mua bao bì trên Món, lời dặn trên dòng đơn mua, vướng trên phiếu nhập.
 	from vagabond import bao_bi
 	_dung_nhom(bao_bi.TRUONG_MOI, "bao_bi")
+	# 30/12/2026: số nên đặt, lý do đặt vượt trên đơn mua; hộp đang đựng bánh trên phiếu đếm. SAU bao_bi.
+	from vagabond import nen_dat
+	_dung_nhom(nen_dat.TRUONG_MOI, "nen_dat")
 	# v1021: ô Đã gom vào mã trên Món (ẩn mã theo hãng khi xin mua).
 	from vagabond import hang_duoc_mua
 	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")

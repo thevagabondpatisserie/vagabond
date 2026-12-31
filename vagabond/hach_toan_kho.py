@@ -241,7 +241,9 @@ def du_dieu_kien_ban(hd, moc, la_tang, dong_ds=None):
 		return False
 	if hd.get("is_return") or hd.get("is_debit_note") or hd.get("is_opening") == "Yes":
 		return False
-	if la_tang or hd.get("vgb_tang_kho_moi"):
+	# v1262: KHÔNG xét dấu vgb_tang_kho_moi ở đây. Dấu đó cấp cho mọi hoá đơn khi bật "Hàng tặng xuất kho
+	# thật", xét nó là cả đơn bán thường cũng thôi trừ kho từ ngày bật.
+	if la_tang:
 		return False
 	if co_phieu_giao(dong_ds if dong_ds is not None else hd.get("items")):
 		return False
@@ -413,15 +415,6 @@ def _hang_ton(doc):
 		if d.get("item_code") and frappe.get_cached_value("Item", d.item_code, "is_stock_item")]
 
 
-def _tk_mon_tang(cong_ty):
-	"""Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Chưa khai hay khai sai thì trả rỗng: ghi 632
-	như trước, không chặn ghi sổ hoá đơn của khách."""
-	from vagabond.lib import cfg
-
-	tk = str((cfg() or {}).get("tk_chi_phi_qua_tang") or "").strip()
-	return tk if tk and frappe.db.exists("Account", {"name": tk, "company": cong_ty, "is_group": 0, "disabled": 0, "root_type": "Expense"}) else ""
-
-
 def _bo_tru_kho(doc, ly_do):
 	doc.update_stock = 0
 	doc.vgb_chua_tru_kho = 1
@@ -500,7 +493,7 @@ def ban_chuan_bi(doc):
 		if doc.get("vgb_tru_kho_ban"):
 			# Đổi ngày, đổi sang trả hàng hay hàng tặng: trả về luồng cũ.
 			doc.vgb_tru_kho_ban = 0
-			if not doc.get("vgb_tang_kho_moi"):
+			if not (_la_tang(doc) and doc.get("vgb_tang_kho_moi")):
 				doc.update_stock = 0
 		return
 	doc.vgb_tru_kho_ban = 1
@@ -522,14 +515,14 @@ def ban_chuan_bi(doc):
 		_bo_tru_kho(doc, "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi)
 		return
 	doc.update_stock = 1
-	tk_tang = _tk_mon_tang(doc.company) if any(cint(d.get("is_free_item")) for d in hang) else ""
 	for d in hang:
 		if d.warehouse != kho:
 			d.warehouse = kho
 			d.batch_no = None
 			d.serial_and_batch_bundle = None
-		# v1161: món quà kèm đơn hạch toán như hàng tặng (anh Việt 28/12/2026), món bán giữ 632.
-		d.expense_account = (tk_tang if cint(d.get("is_free_item")) else "") or tk632
+		# v1262: quà 0 đ kèm đơn mua cũng là giá vốn (anh Việt 30/12/2026, theo kế toán trưởng), thay cách ghi
+		# chi phí biếu tặng của v1161. Đơn Hàng tặng không kèm mua đi hang_tang_kho, vẫn 64181.
+		d.expense_account = tk632
 
 
 def ban_truoc_ghi_so(doc, method=None):
@@ -544,8 +537,30 @@ def ban_truoc_ghi_so(doc, method=None):
 		if not doc.get("vgb_tang_kho_moi"):
 			doc.update_stock = 0
 		return
-	if not cint(doc.update_stock):
-		return
+	if cint(doc.update_stock):
+		xet_ton(doc)
+
+
+def ton_sau_khoa(ma, kho, *luc):
+	"""Khoá Bin rồi trả tồn còn xuất được của (mã, kho): số nhỏ nhất giữa tồn hiện tại, tồn tại `luc` và Bin.
+
+	v1269: lượt phải chờ khoá thì đã có ảnh chụp dữ liệu từ trước đó (REPEATABLE READ), get_stock_balance
+	đọc sổ kho theo ảnh chụp ấy nên vẫn thấy số bánh tờ trước vừa lấy. Chỉ câu đọc có khoá mới thấy số
+	vừa ghi xong, vì vậy phải lấy actual_qty từ chính câu khoá Bin.
+	"""
+	from erpnext.stock.utils import get_stock_balance
+	khoa = frappe.db.sql("select actual_qty from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
+	so = [flt(get_stock_balance(ma, kho))] + [flt(r[0]) for r in khoa or ()]
+	if luc:
+		so.append(flt(get_stock_balance(ma, kho, *luc)))
+	return min(so)
+
+
+def xet_ton(doc):
+	"""Khoá Bin, đếm tồn, chia lô cho tờ đang định trừ kho; chưa đủ thì chuyển sang không trừ kho. Không chặn.
+
+	Dùng chung cho hoá đơn bán (632) và đơn tặng (64181, hang_tang_kho.truoc_ghi_so).
+	"""
 	nhom = nhu_cau_kho(_hang_ton(doc), [p for p in doc.get("packed_items") or []
 		if p.get("item_code") and frappe.get_cached_value("Item", p.item_code, "is_stock_item")])
 	if doc.get("vgb_ngay_ban") and str(doc.vgb_ngay_ban)[:10] < str(doc.posting_date)[:10]:
@@ -556,16 +571,13 @@ def ban_truoc_ghi_so(doc, method=None):
 		if dem:
 			_bo_tru_kho(doc, "Đã kiểm kê sau ngày bán: %s." % ", ".join(sorted({m for m, _k in dem})))
 			return
-	from erpnext.stock.utils import get_stock_balance
 	ton = {}
 	for (ma, kho) in sorted(nhom):
-		frappe.db.sql("select name from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
 		# v550: lấy nhỏ hơn giữa tồn lúc bán và tồn hiện tại. Hoá đơn ghi sổ
 		# cuối ngày mang giờ bán sớm; hàng tồn lúc đó có thể đã được xuất
 		# (phiếu bù của tờ trước, phiếu điều chuyển đi) nên trừ theo giờ bán
 		# sẽ làm âm kho về sau và lõi chặn. Thiếu thì để trừ bù lo.
-		ton[(ma, kho)] = min(flt(get_stock_balance(ma, kho, doc.posting_date, doc.posting_time)),
-			flt(get_stock_balance(ma, kho))) if kho else 0
+		ton[(ma, kho)] = ton_sau_khoa(ma, kho, doc.posting_date, doc.posting_time) if kho else 0
 	thieu = thieu_hang(nhom, ton)
 	if thieu:
 		_bo_tru_kho(doc, "Thiếu hàng: " + ly_do_thieu(thieu))

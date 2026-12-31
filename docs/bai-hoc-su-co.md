@@ -3389,3 +3389,8 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 
 - Máy chủ thu ảnh về cạnh 1600 từ v697 nhưng trình duyệt vẫn gửi ảnh gốc. Chín ảnh tải cùng lúc qua mạng tiệm, mỗi lượt mất 3 tới 61 giây.
 - Luật: chỗ nào nhận ảnh người dùng chọn thì thu nhỏ trên máy trước khi gửi (`web_order/anh-nho.js`, `vxNenAnh`, `hsNenAnh`), máy chủ thu lại lần nữa chỉ để phòng.
+
+## Khoá xong vẫn đọc số cũ (31/12/2026, v1269)
+
+- Hai đơn cùng món ghi sổ cùng lúc: đơn sau chờ khoá Bin rồi đọc tồn bằng `get_stock_balance`, vẫn thấy số bánh đơn trước vừa lấy. Giao dịch REPEATABLE READ giữ ảnh chụp từ câu đọc đầu tiên; chỉ câu `for update` mới thấy số vừa ghi. ERPNext từ chối phiếu xuất nên kho không âm, nhưng đơn phải chờ lượt trừ bù mỗi giờ. Bench `dong_thoi` xanh nhiều lần chỉ vì deadlock làm rớt đơn sau rồi ghi lại từ đầu.
+- Luật: khoá dòng nào thì lấy luôn số cần dùng từ chính câu khoá đó (`hach_toan_kho.ton_sau_khoa`). Số không lấy được từ câu khoá thì so dòng vừa khoá với bản đọc thường, lệch nhau là có lượt khác chen vào (`tru_kho_bu.luot_khac_vua_tru`).
