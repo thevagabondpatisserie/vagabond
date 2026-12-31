@@ -309,7 +309,8 @@ def ten_don_man(o_ma, tien_to, tu, tran=400):
 
 
 def phieu_cua(so_name, khoa=False):
-	"""Phiếu thu chưa huỷ của phiếu đặt.
+	"""Phiếu thu chưa huỷ của phiếu đặt. Nháp kế toán đã bấm Huỷ (vgb_huy) không
+	phải tiền đã nhận: tính vào thì đơn báo đủ tiền mà phiếu không ghi sổ được.
 
 	khoa=True là phép đọc HIỆN TẠI có khoá, dùng NGAY SAU khi đã khoá hàng phiếu
 	đặt (Codex #531 f1). MariaDB REPEATABLE READ: phép đọc thường sau khi chờ
@@ -329,7 +330,7 @@ def phieu_cua(so_name, khoa=False):
 			from `tabPayment Entry Reference` r join `tabPayment Entry` p on p.name = r.parent
 			where r.parenttype = 'Payment Entry' and r.reference_doctype = 'Sales Order'
 				and r.reference_name = %(so)s and p.vgb_phieu_dat = %(so)s and p.docstatus < 2
-				and p.payment_type = 'Receive'
+				and ifnull(p.vgb_huy, 0) = 0 and p.payment_type = 'Receive'
 			order by p.creation asc for update""", {"so": so_name}, as_dict=True)
 		da, ra = set(), []
 		for p in ds:
@@ -337,7 +338,7 @@ def phieu_cua(so_name, khoa=False):
 				da.add(p["name"])
 				ra.append(p)
 		return ra
-	return frappe.get_all(PE, filters={"vgb_phieu_dat": so_name, "docstatus": ["<", 2], "payment_type": "Receive"},
+	return frappe.get_all(PE, filters={"vgb_phieu_dat": so_name, "docstatus": ["<", 2], "vgb_huy": 0, "payment_type": "Receive"},
 		fields=["name", "docstatus", "paid_amount", "received_amount", "mode_of_payment", "vgb_quay",
 			"vgb_gd_tkr", "posting_date", "creation"], order_by="creation asc", limit_page_length=0)
 
@@ -387,7 +388,23 @@ def phieu_chiem(ds_gd):
 	if not ds:
 		return []
 	return frappe.db.sql("""select name, vgb_gd_tkr from `tabPayment Entry`
-		where vgb_gd_tkr in %(ds)s and docstatus < 2 order by name for update""", {"ds": tuple(ds)}, as_dict=True)
+		where vgb_gd_tkr in %(ds)s and docstatus < 2 and ifnull(vgb_huy, 0) = 0
+		order by name for update""", {"ds": tuple(ds)}, as_dict=True)
+
+
+def dong_da_go(so_name, ds_gd):
+	"""Dòng sao kê mà kế toán đã huỷ phiếu thu nháp của CHÍNH phiếu đặt này.
+
+	Phiếu huỷ không giữ tiền nữa, nhưng nhịp khớp 5 phút không được lập lại đúng
+	phiếu vừa huỷ. Chỉ chặn cùng phiếu đặt: đơn khác, bill khác vẫn nhận được
+	dòng đó. Muốn dùng lại thì kế toán gỡ dấu huỷ. Trả {dòng: phiếu đã huỷ}."""
+	ds = sorted({str(x or "").strip() for x in ds_gd or [] if str(x or "").strip()})
+	if not ds:
+		return {}
+	return {p["vgb_gd_tkr"]: "phiếu thu đã huỷ " + p["name"] for p in frappe.db.sql(
+		"""select name, vgb_gd_tkr from `tabPayment Entry`
+		where vgb_gd_tkr in %(ds)s and vgb_phieu_dat = %(so)s and docstatus = 0 and vgb_huy = 1
+		order by name for update""", {"ds": tuple(ds), "so": so_name}, as_dict=True)}
 
 
 def chu_hien_tai(ds_gd, tru_phieu=None):
@@ -493,7 +510,7 @@ def khop(so_name, truong_ma, re_ma, toi_thieu_cua, quay, cong_ty, ghi_chu_cua, k
 	gds = loc_dong_sao_ke(gds, lambda tk: dss.ly_do_tai_khoan_sepay(tk, cho_phep), tk_so_cai)[0]
 	if not gds:
 		return 0
-	chu = chu_trong_khoa(gds)
+	chu = dict(dong_da_go(so_name, [g["name"] for g in gds]), **chu_trong_khoa(gds))
 	nhan, xem = chon_giao_dich(gds, ma, re_ma, chu, toi_thieu_cua(so, tong), tong, da, ten_toi_thieu)
 	if xem:
 		frappe.log_error(json.dumps(xem, ensure_ascii=False), "%s: sao kê cần xem lại %s" % (tieu_de_loi, ma))

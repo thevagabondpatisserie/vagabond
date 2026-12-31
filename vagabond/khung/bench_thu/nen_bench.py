@@ -165,6 +165,8 @@ def dung():
 		{"fieldname": "custom_nguon", "fieldtype": "Data", "label": "Nguon", "insert_after": "customer"},
 		{"fieldname": "custom_pancake_id", "fieldtype": "Data", "label": "Pancake ID", "insert_after": "customer"},
 		{"fieldname": "custom_pancake_display_id", "fieldtype": "Data", "label": "Pancake display", "insert_after": "customer"},
+		# Site có ô này (khai tay trên Desk): huỷ tờ nháp thì mã đơn chuyển sang đây (chung_tu.danh_dau_huy).
+		{"fieldname": "vgb_ma_pancake_huy", "fieldtype": "Data", "label": "Mã Pancake đã huỷ", "insert_after": "customer"},
 		{"fieldname": "vgb_ma_tham_chieu", "fieldtype": "Data", "label": "Mã tham chiếu đối soát", "insert_after": "customer"},
 		{"fieldname": "vgb_quay", "fieldtype": "Data", "label": "Quay", "insert_after": "customer"},
 		# Số bàn của bill quầy: site thật có (Custom Field Data "Số bàn (quầy)",

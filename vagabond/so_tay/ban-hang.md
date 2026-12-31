@@ -639,6 +639,8 @@ Lỡ bấm Huỷ đơn rồi mới biết khách đã chuyển: mở lại đơn
 
 **Lưu ý**
 - Bấm gửi là máy đánh dấu huỷ ngay, chuỗi cuối ngày không tự ghi sổ đơn đó. Tiền chỉ ra khi kế toán chuyển thật.
+- Đơn đã huỷ thì [[Đồng bộ Pancake]] không lập lại hoá đơn trong ngày. Dời sang ngày khác thì vẫn lập.
+- Huỷ nhầm: kế toán mở đơn, bấm [[Gỡ dấu huỷ]].
 
 ## Hoàn tiền khi khách trả hàng hoặc chuyển thừa tiền
 Từ khoá: hoàn tiền, trả tiền khách, refund, cash back, trả hàng, bánh hỏng, giao sai, giao trễ, dị ứng, tiền dư, chuyển thừa, nộp thừa, trả lại tiền dư, hoá đơn thay thế

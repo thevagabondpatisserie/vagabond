@@ -1749,6 +1749,23 @@ def giu_ten_dong(rows, ten_cu):
 	return ra
 
 
+def to_nhap_da_huy_cua_don(pid, ngay):
+	"""Tờ nháp người đã bấm Huỷ của đúng đơn này, đúng ngày này. Không có thì None.
+
+	Huỷ tờ nháp phải nhả mã đơn ra (khoá duy nhất, xem chung_tu.danh_dau_huy),
+	nên phép tìm theo mã đơn không thấy tờ đó. Trước 01/01/2027 nhịp đồng bộ vì
+	vậy lập ngay một tờ nháp mới cho đơn vừa huỷ, tờ mới lại ghi sổ và xuất hoá
+	đơn cuối ngày. Huỷ là quyết định của người, máy không lập lại.
+
+	Chỉ tính tờ CÙNG NGÀY: đơn dời sang ngày giao khác thì ngày mới vẫn lập hoá
+	đơn như thường. Huỷ nhầm thì kế toán bấm Gỡ dấu huỷ, tờ cũ nhận lại mã đơn.
+	"""
+	if not pid:
+		return None
+	return frappe.db.get_value("Sales Invoice",
+		{"vgb_ma_pancake_huy": pid, "vgb_huy": 1, "docstatus": 0, "posting_date": ngay}, "name")
+
+
 def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	"""Mot don Pancake = mot Sales Invoice nhap. Tra (trang_thai, ghi_chu)."""
 	pid = str(o.get("id") or "")
@@ -1787,6 +1804,10 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 		return "da_chot", cu.name
 	if cu and cu.docstatus == 2:
 		return "da_huy_si", cu.name
+	if not cu:
+		da_huy = to_nhap_da_huy_cua_don(pid, ngay)
+		if da_huy:
+			return "da_huy_si", da_huy
 
 	rows, thieu = _dong_hang(o)
 	if thieu:

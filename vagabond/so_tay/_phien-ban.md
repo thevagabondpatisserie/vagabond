@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1331
+- Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Sửa: Hoá đơn đã huỷ không còn tự lập lại sau 30 phút. Phiếu thu nháp của đơn đặt trước đã huỷ không còn tính là tiền đã nhận. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Sales / Quầy: Huỷ một lần là đủ, không phải huỷ lại. Huỷ nhầm thì báo kế toán. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Doanh số, mở đơn đã huỷ nhầm, bấm Gỡ dấu huỷ. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
