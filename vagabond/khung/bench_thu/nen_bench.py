@@ -85,11 +85,12 @@ def dung():
 				if not frappe.db.exists("Role", perm["role"]):
 					frappe.get_doc({"doctype": "Role", "role_name": perm["role"]}).insert()
 			frappe.get_doc(dict(row, doctype="DocType")).insert()
-	# Năm tài chính.
-	if not frappe.db.exists("Fiscal Year", {"year_start_date": ["<=", today()], "year_end_date": [">=", today()]}):
-		nam = today()[:4]
-		frappe.get_doc({"doctype": "Fiscal Year", "year": nam, "year_start_date": nam + "-01-01",
-			"year_end_date": nam + "-12-31"}).insert(ignore_permissions=True)
+	# Năm tài chính: năm trước, năm nay, năm sau. Site thật luôn có hai năm liền nhau; thiếu thì ca ghi sổ lùi ngày
+	# trong tháng 1, hay lượt chạy vắt qua 0:00 ngày 01/01, đỏ hàng loạt (01/01/2027: 368 ca).
+	for nam in range(int(today()[:4]) - 1, int(today()[:4]) + 2):
+		if not frappe.db.exists("Fiscal Year", {"year_start_date": ["<=", "%d-06-30" % nam], "year_end_date": [">=", "%d-06-30" % nam]}):
+			frappe.get_doc({"doctype": "Fiscal Year", "year": str(nam), "year_start_date": "%d-01-01" % nam,
+				"year_end_date": "%d-12-31" % nam}).insert(ignore_permissions=True)
 	# 2. Tài khoản cho cả SI/PKT lịch sử và đường VAT mới, chỉ trên bench thử.
 	_tai_khoan("131", "Phải thu khách hàng", "Current Assets", "Receivable", "Asset")
 	_tai_khoan("5111", "Doanh thu bán hàng", "Income", "Income Account", "Income")
