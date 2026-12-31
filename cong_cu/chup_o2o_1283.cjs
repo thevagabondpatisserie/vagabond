@@ -52,7 +52,7 @@ function quay() {
     const Q = quay();
     await c.route('**/api/method/vagabond.kiem_kho.con_tren_quay_web*', J(Q));
     let mo = 1;
-    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', r => J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: mo, gio: '7:00 - 22:00', gioi_thieu: 0, wifi: mo ? {ten: 'Wifi Mẫu Cửa Hàng', mk: 'matkhaumau'} : null})(r));
+    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', r => J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: mo, gio: '7:00 - 22:00', gioi_thieu: 0, wifi: mo ? {ten: 'Wifi Mẫu  Cửa Hàng', mk: 'mat  khaumau'} : null})(r));
     await c.route('**/api/method/vagabond.goi_y_mua.cap_quay*', J({bat: 1, toi_da: 4, nguong: 3, thanh_mien_phi: 0, cap: Q.quay[0].do_uong.slice(4, 8).map((m, i) => ({mon_goc: Q.quay[0].mon[1].ma, mon_goi_y: m.ma, ly_do_vn: 'Hợp dùng cùng', uu_tien: i})), ly_do_nhom: {'Bánh trên tủ': ['Ngon khi dùng cùng nước', ''], 'Đồ uống': ['Hợp dùng cùng bánh', '']}}));
     await c.route('**/api/method/vagabond.goi_mon_ban.goi', J({ok: 1, ma: 'GMB-THU-1', token: 'x'}));
     const p = await c.newPage(); const loi = []; p.on('pageerror', e => { loi.push(e.message); console.log('LỖI TRANG', e.message.slice(0, 400)); }); p.on('console', m => { if (/error|warn/.test(m.type()) && !/ERR_FAILED|404/.test(m.text())) console.log(m.text().slice(0, 300)); }); p.setDefaultTimeout(6000);
@@ -71,7 +71,11 @@ function quay() {
     await p.goto(url + '/web_moi/banh?diem=TCV&ban=A5&k=0123456789abcdef#/in-store');
     await p.waitForSelector('#storeLuoi [data-them]'); await p.waitForTimeout(700);
     await chup('1-mo-trang'); await do_('mo trang');
-    await p.click('#gbWifiNut'); await p.waitForSelector('#gbWifiBao'); await chup('1b-wifi'); await do_('wifi');
+    await p.click('#gbWifiNut'); await p.waitForSelector('#gbWifiBao');
+    /* Khách phải gõ lại hoặc nhấn giữ để chép: innerText là chữ khách thấy, hai dấu cách liền nhau không được gộp thành một. */
+    const wf = await p.evaluate(() => ['#gbWifiNut b', '#gbWifiMk', '#gbWifiBao'].map(k => document.querySelector(k).innerText));
+    if (wf[0] !== 'Wifi Mẫu  Cửa Hàng' || wf[1] !== 'mat  khaumau' || !wf[2].includes('Wifi Mẫu  Cửa Hàng')) { console.log('HỎNG wifi mất dấu cách', JSON.stringify(wf)); process.exitCode = 1; }
+    await chup('1b-wifi'); await do_('wifi');
     await p.locator('#ooNhom button').nth(3).click(); await p.waitForTimeout(900); await chup('2-danh-sach'); await do_('danh sach');
     const banh1 = p.locator('.oo-luoi [data-them="' + Q.quay[0].mon[1].ma + '"]').first();
     await banh1.scrollIntoViewIfNeeded(); await banh1.click(); await p.waitForTimeout(200);

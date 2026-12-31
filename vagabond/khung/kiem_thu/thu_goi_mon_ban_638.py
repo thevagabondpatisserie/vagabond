@@ -1397,6 +1397,10 @@ def _wifi_1320():
 	from vagabond import mau_in_quay
 	with _he(Kho()), patch.object(mau_in_quay, "theo_diem", side_effect=lambda ma: {"hoa_don": {"wifi_ten": "Wifi " + ma, "wifi_mk": "matkhaumau"}}):
 		la("nối thật với ô ở màn Mẫu in ấn", g.mo_ban("TCV", "5", _k())["wifi"], {"ten": "Wifi TCV", "mk": "matkhaumau"})
+	hai = {"ten": "Wifi  Mẫu", "mk": "mat  khau"}
+	la("giữ hai dấu cách liền nhau", mo(hai)[0]["wifi"], hai)
+	css = (GOC / "vagabond/public/web_vue/banh/o2o.css").read_text()
+	dung("trang hiện đủ dấu cách", ".oo-wifi b,#gbWifiBao{white-space:pre-wrap}" in css)
 	la("wifi mở", mo({"ten": "Wifi Mẫu", "mk": None})[0]["wifi"], {"ten": "Wifi Mẫu", "mk": ""})
 	la("điểm chưa nhập", (mo(None)[0]["wifi"], mo({"ten": "", "mk": "x"})[0]["wifi"]), (None, None))
 	r, nk = mo(RuntimeError("hỏng"))

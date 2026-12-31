@@ -37,6 +37,7 @@ html.o2o body .gb-tim.oo-tim input{font-size:16px}
 
 /* Wifi: một dòng gọn dưới ô tìm, chạm thì mở phần chỉ cách vào. */
 .oo-wifi{margin:10px 0 0;border:1px solid var(--line-2);border-radius:16px;background:var(--bg-2);overflow:hidden}
+.oo-wifi b,#gbWifiBao{white-space:pre-wrap}   /* tên, mật khẩu phải đúng từng dấu cách */
 .oo-wifi-nut{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 14px;border:0;background:none;text-align:left}
 .oo-wifi-nut svg{flex:none;width:24px;height:24px;color:var(--cyan)}
 .oo-wifi-nut span{min-width:0}
