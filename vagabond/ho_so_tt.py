@@ -4338,7 +4338,9 @@ def xem_to_app(name):
 	"""Tờ đề nghị thanh toán để xem trên màn hình, không cần tải cả bộ."""
 	_kiem_cua_doc_cu()
 	_kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán")
-	return {"html": _to_app_html(name)}
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	return {"html": _to_app_html(name, du_lieu=ptt.to_de_nghi(name) if ptt.la_phieu(name) else None)}
 
 
 def _to_app_html(name, du_lieu=None):
@@ -4389,7 +4391,7 @@ def _to_app_html(name, du_lieu=None):
 			"<tr>"
 			+ _td(str(i), "center")
 			+ _td(_ngay_vn(x["ngay_hd"]) or "-", "center", khong_ngat=True)
-			+ _td(h(x["hoa_don"] or "-"), khong_ngat=True)
+			+ _td(h(x.get("so_ct") or x["hoa_don"] or "-"), khong_ngat=True)
 			+ _td(h(x["so_hd_ncc"] or "-"), "center", khong_ngat=True)
 			# Ho so gom nhieu nha thi ten nha cung cap phai nam TRONG bang,
 			# khong the chi ghi mot lan o dau to nhu truoc.
@@ -4472,8 +4474,9 @@ def _to_app_html(name, du_lieu=None):
 		"<tr>%s%s%s%s%s%s%s</tr>%s%s</table>"
 	) % (
 		mc.o_th("STT", "No."),
-		mc.o_th("Ngày hoá đơn", "Invoice date"),
-		mc.o_th("Số hoá đơn", "Invoice no."),
+		# Phiếu trả trước chưa có hoá đơn: hai cột này là đơn mua hàng.
+		mc.o_th("Ngày chứng từ", "Document date") if hs.get("la_phieu_chi") else mc.o_th("Ngày hoá đơn", "Invoice date"),
+		mc.o_th("Số chứng từ", "Document no.") if hs.get("la_phieu_chi") else mc.o_th("Số hoá đơn", "Invoice no."),
 		mc.o_th("Số hoá đơn NCC", "Supplier invoice no."),
 		mc.o_th("Nội dung", "Description"),
 		mc.o_th("Số tiền", "Amount"),
@@ -6353,7 +6356,10 @@ def xem_to_app_apptt(name):
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("APPTT", lambda: _kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán"))
 	ct = _cong_ty_doc_o()
-	return {"html": _to_app_html(name, du_lieu=_doc_chi_tiet(name, cong_ty=ct, chi_doc=ct is not None))}
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	doc = ptt.to_de_nghi if ptt.la_phieu(name) else _doc_chi_tiet
+	return {"html": _to_app_html(name, du_lieu=doc(name, cong_ty=ct, chi_doc=ct is not None))}
 
 
 @frappe.whitelist()

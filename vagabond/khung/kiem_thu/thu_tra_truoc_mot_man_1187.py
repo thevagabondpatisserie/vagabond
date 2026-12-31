@@ -72,7 +72,7 @@ def _mot_man():
 	# Việc của hồ sơ mà phiếu trả trước không có. Thêm một dòng ở đây là quyết định có lý do.
 	ngoai_le = {
 		"suatk": "QT-31: tài khoản nhận chọn từ danh mục, không gõ tay",
-		"xuatbo": "Bản in phiếu chi đã đủ chữ ký và chứng từ",
+		"xuatbo": "Bộ gộp chứng từ dựng theo dòng hoá đơn của hồ sơ, phiếu trả trước chưa có hoá đơn",
 	}
 	an = set()
 	for doan in re.findall(r"!laPC[^\n]*(?:\n[^\n]*){0,24}", than):

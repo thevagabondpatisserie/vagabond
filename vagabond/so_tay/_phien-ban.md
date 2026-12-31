@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1300
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Sửa: Phiếu trả trước in ra Giấy đề nghị thanh toán cùng mẫu với mọi hồ sơ thanh toán khác, không còn mẫu Chứng từ thanh toán riêng. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán: Mở phiếu trả trước, bấm Xem tờ đề nghị để in. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
 

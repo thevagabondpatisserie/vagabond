@@ -117,7 +117,7 @@ function dung(o) {
   const that = {
     document: tai, root, console, Math, JSON, Date, String, Number, Array, Object, RegExp, Promise, Error,
     setTimeout, clearTimeout, sessionStorage: { getItem: () => null, setItem() {} },
-    window: { open() {} },
+    window: { open: u => { may.goi.push({ duong: 'cua:' + u, ts: {} }); return { document: { write: h => may.goi.push({ duong: 'to', ts: h }), close() {} } }; } },
     hasRole: v => (o.vai || ['Accounts User']).indexOf(v) >= 0,
     busy() {}, toast: m => toast.push(String(m)),
     /* Khoi Tra truoc goi khung dinh tep va hop can coc: ngoai pham vi ca, de rong. */
@@ -465,6 +465,16 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     const thuTu = ['Chuỗi duyệt', 'Tiền đi từ', 'Chuyển tiền tới', 'đơn mua, hoá đơn trong phiếu', 'Chưa có uỷ nhiệm chi'].map(vt);
     assert.deepEqual(thuTu, thuTu.slice().sort((a, b) => a - b), 'dung thu tu nhu ho so');
     assert(t.includes('0000111122') && t.includes('Ngân hàng Mẫu'), 'hien noi nhan tien');
+  });
+
+  await ca('v1300 bam Xem to de nghi: di cung cua voi ho so, in dung to may chu dung, khong mo ban in rieng', async () => {
+    const m = dung(Object.assign({}, GOC, { dap: { 'vagabond.ho_so_tt.xem_to_app': { html: '<p>TO GIA</p>' } } }));
+    await moPhieu(m);
+    assert.equal(viec(m, 'xemto').textContent.includes('Xem tờ đề nghị'), true);
+    bam(viec(m, 'xemto')); await cho();
+    assert.deepEqual(goi(m, 'vagabond.ho_so_tt.xem_to_app').map(x => x.ts), [{ name: 'APP-GIA-1' }]);
+    assert.deepEqual(goi(m, 'to').map(x => x.ts), ['<p>TO GIA</p>']);
+    assert.deepEqual(m.may.goi.filter(x => x.duong.startsWith('cua:')).map(x => x.duong), ['cua:']);
   });
 
   await ca('v1187 bam Dinh uy nhiem chi khi cho giam doc duyet: goi dung cua cua ho so, man mo lai', async () => {
