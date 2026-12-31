@@ -1490,7 +1490,7 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, t
 **Màn có gì**
 | Phần | Đọc thế nào |
 |---|---|
-| Bốn ô số | Chấm đỏ là cần xử, dấu ? là chưa đọc được |
+| Bốn ô số | Chấm đỏ là cần xử, dấu ? là chưa đọc được hoặc chưa đếm |
 | Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
 | Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
 

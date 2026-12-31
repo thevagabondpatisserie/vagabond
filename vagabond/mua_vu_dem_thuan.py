@@ -138,6 +138,19 @@ def du_kien_thua(con, nhip, ngay_con_ban):
 	return thua if thua >= THUA_IT_NHAT and thua >= THUA_PHAN * _i(con) else 0
 
 
+CAU_CHUA_SO = "Mùa này chưa ghi số bánh làm nên hệ thống chưa có số để so. Quản lý Sales nhận số đếm là xong"
+
+
+def co_nguon(d):
+	"""Món đã có ai ghi hàng vào trong mùa này chưa."""
+	return _i(d.get("san_xuat")) + _i(d.get("nha_in_giao")) > 0
+
+
+def phai_dem(d):
+	"""Món có hàng vào thì đếm. Chưa ghi hàng vào mà đang có người mua thì cũng đếm, trừ bánh chỉ bán trong hộp."""
+	return co_nguon(d) or (not _i(d.get("khong_tran")) and _i(d.get("da_dat")) + _i(d.get("cho_chot")) + _i(d.get("don_khac")) > 0)
+
+
 def cau_truoc_xin(tinh_hinh, cac_ma):
 	"""Câu nhắc trước khi xin bếp làm thêm bánh mùa, mỗi món một câu. Món đếm mới, đang khớp, không thừa thì không nhắc."""
 	ra, can = [], set(cac_ma or [])
@@ -146,6 +159,8 @@ def cau_truoc_xin(tinh_hinh, cac_ma):
 			continue
 		if _i(d.get("cho_chot")):
 			ra.append("%s: số đếm đang lệch, chưa ai nhận số" % d["ten"])
+		elif d.get("chua_so"):
+			ra.append("%s: chưa đếm lần nào, chưa biết còn bao nhiêu" % d["ten"])
 		elif d.get("dem_cu"):
 			ra.append("%s: %s, máy đang ghi còn %d" % (d["ten"], d["dem_cu"], _i(d["con"])))
 		elif _i(d.get("thua")):
@@ -159,6 +174,8 @@ NEN = (("day", "Nên đăng bài"), ("ban", "Đang bán đều"), ("dem", "Chờ
 def nen_dang(d):
 	"""Marketing nên làm gì với món này: đẩy, bán đều, chờ đếm lại hay ngưng. Một chỗ quyết định, màn chỉ vẽ."""
 	con, nhip = _i(d.get("con")), d.get("nhip")
+	if d.get("chua_so"):
+		return "dem"
 	if con <= 0 or not _i(d.get("tren_web")):
 		return "ngung"
 	if _i(d.get("cho_chot")) or d.get("dem_cu"):
