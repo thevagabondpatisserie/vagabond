@@ -929,6 +929,11 @@
 - Đã chuyển lẻ thì lô chặn. Từ chối phiếu đang ở trong lô: chỉ nhắc.
 - Một nguồn `lo_chi_hoan_tien.py`; ca chốt `thu_lo_chi_hoan_tien_1303` (khung và bench).
 
+## Chip Vagabond, chip Sonneto trong Madeleine (anh Việt chọn 31/12/2026, v1306)
+- Anh Việt: "Làm chip Sonneto, chip Vagabond để phân loại chat nhé... làm dọc cái cạnh trái của ô chat". Xem hai bản vẽ, chọn "A: nhãn dọc từng khách".
+- Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
+- Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.
+
 ## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1307)
 - Anh Việt: "làm sao để máy có thể gợi ý được phần này nữa, gợi ý từ những mã tương tự, rồi để cho người ta hạn chế tối đa chuyện nhầm lẫn, không cho viết tự do, làm thành các field rõ ràng."
 - Một đề xuất nhiều size, mỗi size một giá và một mã. Size chỉ chọn trong khuôn `size_mon.py`; chữ gắn vào tên mã do máy viết ("size 12cm", web đọc được). Ô quy cách ghi gộp nhiều size thì không mở được mã ở mọi đường của `danh_muc.mo_ma`.

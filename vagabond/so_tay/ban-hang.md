@@ -3917,6 +3917,23 @@ Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lờ
 - Không thấy chữ chưa chắc là khách chưa đọc: khách có thể tắt báo đã xem.
 - Quản trị hệ thống bật một lần: Meta for Developers, Webhooks, Instagram, messaging_seen; Zalo Developers, Webhook, sự kiện người dùng đã xem tin nhắn.
 
+## Madeleine: phân biệt khách Vagabond, khách Sonneto
+Từ khoá: chip Vagabond, chip Sonneto, nhãn dọc, phân loại chat, lọc theo hiệu, thương hiệu, khách của hiệu nào
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine | [[Vagabond]], [[Sonneto]] |
+
+**Các bước**
+1. Mở Madeleine. Cạnh trái mỗi khách có nhãn dọc: nền xanh ghi Vagabond, nền đen ghi Sonneto.
+2. Bấm chip [[Vagabond]] hoặc [[Sonneto]] ở đầu hàng lọc để chỉ xem khách của hiệu đó. Số trên chip là số khách theo các bộ lọc đang chọn.
+3. Bấm lại chip đó để xem tất cả.
+4. Mở khách, đầu khung chat cũng có chip ghi hiệu khách đang nhắn.
+
+**Lưu ý**
+- Sonneto gồm Facebook và Instagram của Sonneto. Mọi kênh còn lại là Vagabond.
+- Khách nhắn cả hai hiệu và đã gộp hồ sơ thì nhãn theo kênh khách nhắn gần nhất, và được tính ở cả hai chip.
+
 ## Madeleine: trả lời khách Sonneto
 Từ khoá: Sonneto, Facebook Sonneto, Instagram Sonneto, nhãn Sonneto, trợ lý không soạn, khách nhắn Trang Sonneto
 
@@ -3925,8 +3942,8 @@ Từ khoá: Sonneto, Facebook Sonneto, Instagram Sonneto, nhãn Sonneto, trợ l
 | Sales | Madeleine | [[Gửi]] |
 
 **Các bước**
-1. Mở Madeleine. Khách nhắn Trang Facebook, Instagram của Sonneto có nhãn Sonneto trên dòng khách.
-2. Muốn xem riêng khách Sonneto: ở bộ lọc kênh, chọn Facebook Sonneto hoặc Instagram Sonneto.
+1. Mở Madeleine. Khách nhắn Trang Facebook, Instagram của Sonneto có nhãn dọc Sonneto ở cạnh trái.
+2. Muốn xem riêng khách Sonneto: bấm chip [[Sonneto]] ở đầu hàng lọc.
 3. Mở khách, gõ câu trả lời, bấm [[Gửi]]. Khách nhận tin từ Trang Sonneto.
 
 **Lưu ý**

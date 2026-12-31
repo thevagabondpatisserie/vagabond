@@ -19,6 +19,17 @@ Việc Bếp / Kho: Món có nhiều size thì chạm đủ các size sẽ bán 
 Việc Marketing: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
 Việc Kế toán / Thu mua: Xem giá từng size cạnh giá gợi ý, bấm Duyệt và tạo mã một lần cho mọi size. Phiếu cũ ghi gộp nhiều size thì Trả lại. | Kế toán duyệt đề xuất món mới
 
+## v1306
+- Madeleine: phân biệt khách Vagabond, khách Sonneto
+- Madeleine: trả lời khách Sonneto
+Mới: Mỗi khách trong Madeleine có nhãn dọc cạnh trái ghi Vagabond hoặc Sonneto. Đầu hàng lọc có hai chip kèm số khách, bấm để xem riêng từng hiệu. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+Việc Sales / Quầy: Nhìn nhãn dọc trước khi trả lời. Muốn trả lời riêng khách Sonneto thì bấm chip Sonneto. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+
+## v1305
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Mới: Bảng chấm công xem được ngày, tuần bất kỳ; lọc theo bộ phận, ca làm, loại nhân viên, từng vấn đề và tìm tên; Xuất Excel theo đúng bộ lọc, có thêm tệp tuần. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
 ## v1304
 - Đặt in: hệ thống soát báo giá giúp Thu mua
 - Đổi file, kích thước khi đang xin báo giá in
