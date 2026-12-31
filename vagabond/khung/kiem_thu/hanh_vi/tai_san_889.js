@@ -64,6 +64,7 @@ function appMoi(khoChung, sua) {
     if (m === 'vagabond.bao_tri.doc_tem') { g.__tem = a; return Promise.resolve({ ten_may: 'Tủ đông tem giả', hang: 'Hãng tem', model: 'MG-1', bao_hanh_toi: '2027-06-30' }); }
     if (m === 'vagabond.bao_tri.danh_sach') return Promise.resolve({ ds: SO, hom_nay: '2026-12-16' });
     if (m === 'vagabond.bao_tri.chi_tiet') {
+      if (g.__chiTietLoi) return Promise.reject(new Error(g.__chiTietLoi));
       const d = Object.assign({}, SO.find(x => x.name === a.name), g.__them || {}, { ghi: [], chi_phi_nam: 0, lan_sua_nam: 0, nam: 2026, sua: sua ? 1 : 0, tho: '', ten_tho: '' });
       if (g.__cham) return new Promise(function (ok) { g.__nha = function () { ok(d); }; });
       return Promise.resolve(d);
@@ -77,6 +78,7 @@ function appMoi(khoChung, sua) {
     }
     if (m === 'vagabond.tai_san_ban_giao.ds_nhan_vien') return Promise.resolve([{ ma: 'HR-EMP-GIA-2', ten: 'Nhân viên Giả Hai', phu: 'Marketing' }]);
     if (m === 'vagabond.tai_san_ban_giao.ban_giao') { g.__giao = JSON.parse(a.du_lieu); g.__giaoMay = a.may; return Promise.resolve({ cho: { ma: 'BG-GIA-2', ho_ten: 'Nhân viên Giả Hai', giao_luc: '2026-12-17 09:00', ten_nguoi_giao: 'Kho giả' }, huy_duoc: 1, lich_su: [] }); }
+    if (m === 'vagabond.tai_san_ban_giao.cua_toi' && g.__cuaToi) return Promise.resolve(g.__cuaToi);
     if (m === 'vagabond.tai_san_ban_giao.cua_toi') return Promise.resolve({ cho_nhan: [{ ma: 'BG-GIA-2', may: 'TB-00004', ten_may: 'Máy ảnh giả', ten_nguoi_giao: 'Kho giả', giao_luc: '2026-12-17 09:00', gia_tri: 38000000, mon_kem: ['Sạc', '2 pin'], han_tra: '' }],
       dang_giu: [], da_tra: [], cam_ket: ['Điều giả 1', 'Điều giả 2', 'Điều giả 3', 'Điều giả 4', 'Điều giả 5'] });
     if (m === 'vagabond.tai_san_ban_giao.nhan') { g.__nhan = a; return Promise.resolve(g.__kqNhan || {}); }
@@ -180,6 +182,16 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   await w.chay('tsMoNhan({ ma: "BG-GIA-2" }, null)'); await nghi();
   const dw = w.chay('document.querySelector("#tsDy")'); dw.checked = true; dw.onchange(); await nghi();
   w.chay('document.getElementById("tsNhanOk").onclick()'); await nghi(); await nghi();
+  /* Codex #1379: bấm lại máy ở hồ sơ. Sổ máy từ chối tài khoản web thì mở biên bản của chính họ; máy lạ giữ câu lỗi gốc;
+     người mở được sổ (xem_may 1) mà lỗi khác thì cũng giữ câu lỗi gốc. */
+  const lai = async function (xem, ma) {
+    const x = appMoi(khoMoi(), false);
+    x.g.__chiTietLoi = 'Lỗi quyền giả'; x.g.__cuaToi = { xem_may: xem, cho_nhan: [], dang_giu: [Object.assign({}, DANG, { may: 'TB-00004', ten_may: 'Cân giả' })], da_tra: [] };
+    x.chay('window.TOAST = ""; window.__bb = ""; tsBienBan = function (m) { window.__bb = m; }; window.__sh = 0; sheet = function (t, ds, c, f) { window.__sh = ds.length; f(ds[0]); };');
+    await x.chay('tbiMo("' + ma + '")'); await nghi();
+    return [x.chay('window.__sh'), x.chay('window.__bb'), /Lỗi quyền giả/.test(x.chay('window.TOAST') || '')];
+  };
+  kq.web_xem_lai = [await lai(0, 'TB-00004'), await lai(0, 'TB-00009'), await lai(1, 'TB-00004')];
   kq.nhan_web = [w.chay('window.__mo'), w.chay('window.__hs')];
   /* 6. Việc cần làm: Nhận tài sản mở màn nhận; Tài sản trả thiếu mở đúng máy. */
   b.chay('window.__mo = ""; window.__tn = ""; tsMoNhan = function (r) { window.__tn = r.ma; };');
