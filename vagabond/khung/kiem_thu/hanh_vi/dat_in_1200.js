@@ -177,7 +177,7 @@ function may(d, cai) {
   s.tra['nen_dat.xem'] = () => Promise.resolve({ vuot: [] });
   s.tra['bao_gia_mua.mon_da_chon'] = x => Promise.resolve({ ma: x.ma, ten: 'Decal mẫu', dvt: 'Cái', dvts: ['Cái'], nhac_dvt: '' });
   s.tra['danh_muc.tao'] = () => Promise.resolve({ ma: 'VVPP-MOI', ten: 'Decal mới', nhom: 'Văn phòng phẩm', dvt: 'Cái' });
-  s.tra['dat_in.soan_don'] = () => Promise.resolve({ ten: 'Hộp mẫu', doc_duoc: 1, tao_ma: 1, nhom: 'Văn phòng phẩm', kho: 'A5', tep: [{ url: '/private/files/goc.pdf', ten: 'goc.pdf' }],
+  s.tra['dat_in.soan_don'] = () => Promise.resolve({ ten: 'Hộp mẫu', nguon: 'NG1', doc_duoc: 1, tao_ma: 1, nhom: 'Văn phòng phẩm', kho: 'A5', tep: [{ url: '/private/files/goc.pdf', ten: 'goc.pdf' }],
     d: { ncc: 'N1', ten_ncc: 'In G1', ncc_viet: 'In G1', ncc_chon: [], ngay_can: '2027-01-05', thue: '8%', gom: 1, thue_ly_do: '', thue_chac: 1, tong_doc: 5000000, so: '', khac: [],
       mon: [{ viet: 'Hộp mẫu', dvt_viet: 'cái', sl: 1000, gia: 5000, thue: '', ma: '', ten: '', dvt: '', dvts: [], nhac: [], chon: [{ ma: 'HI1', ten: 'Decal mẫu' }] }] } });
   await a.mo('go(function () { return scrBrfXem("' + MA + '"); })'); await a.bam('#dinDon');
@@ -197,6 +197,10 @@ function may(d, cai) {
   /* Lưu nháp thì không tự xác nhận. */
   a.chay('bgmTuBrief("' + MA + '")'); await nghi(); a.chay('BGM.d.mon[0].ma = "HI1"; BGM.tien = { so: { khop: 1 } }; bgmLuuDon()'); await nghi(); await nghi();
   ra.don_chi_nhap = [s.lan('bao_gia_mua.luu').length, s.lan('bao_gia_mua.xac_nhan').length];
+
+  /* Dấu của báo giá đi theo bản soạn: lưu thẳng, đọc từng dòng rồi lưu, cất tạm rồi mở lại. */
+  a.chay('bgmTuBrief("' + MA + '")'); await nghi(); await a.bam('[data-bgmdocdong]'); await nghi();
+  ra.don_nguon = [l1.nguon, (s.lan('dat_in.tep_soan_don')[0] || { a: {} }).a.nguon, a.chay('BGM.soan.nguon'), JSON.parse(a.chay('BGM.d = { mon: [] }; JSON.stringify(SD_MAN.don_bao_gia.lay())')).soan.nguon];
 
   /* Hàng in để tặng: nút trên dòng chưa có mã, chọn xong thì nói không nhập kho; không có mã chung thì không có nút. */
   const dong = (m, t) => a.chay('bgmMonHtml(' + JSON.stringify(Object.assign({ viet: 'x', nhac: [], dvts: [] }, m)) + ', 0, 1, ' + JSON.stringify(t) + ')');
