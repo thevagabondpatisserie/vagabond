@@ -909,24 +909,30 @@ def _diem_co_bang(ma):
 	return d
 
 
+def da_ban_gan_day(quay):
+	"""{mã món: số đã bán} của một quầy trong SO_NGAY_GOI_Y ngày, từ hoá đơn đã ghi sổ (không
+	tính hoá đơn trả hàng). Một nguồn cho màn Bảng giá và mục Được gọi nhiều của trang QR bàn."""
+	if not quay:
+		return {}
+	from frappe.utils import add_days, nowdate
+
+	return {r["item_code"]: flt(r["sl"]) for r in frappe.db.sql(
+		"select sii.item_code, sum(sii.qty) sl from `tabSales Invoice Item` sii "
+		"join `tabSales Invoice` si on si.name = sii.parent "
+		"where si.docstatus = 1 and si.is_return = 0 and si.vgb_quay = %s and si.posting_date >= %s "
+		"group by sii.item_code", (quay, add_days(nowdate(), -SO_NGAY_GOI_Y)), as_dict=True)}
+
+
 @frappe.whitelist()
 def bang_gia_diem(ma):
 	"""Man Bang gia theo diem ban: moi mon ban, gia chung, gia rieng cua diem,
 	so da ban o diem trong 30 ngay."""
 	from vagabond.ban_hang import _kiem_quyen
-	from frappe.utils import add_days, nowdate
 
 	_kiem_quyen()
 	d = _diem_co_bang(ma)
 	gia = gia_dang_ap(_dong_gia_diem(d["bang_gia"]), _hom_nay())
-	da_ban = {}
-	if d["quay"]:
-		for r in frappe.db.sql(
-				"select sii.item_code, sum(sii.qty) sl from `tabSales Invoice Item` sii "
-				"join `tabSales Invoice` si on si.name = sii.parent "
-				"where si.docstatus = 1 and si.is_return = 0 and si.vgb_quay = %s and si.posting_date >= %s "
-				"group by sii.item_code", (d["quay"], add_days(nowdate(), -SO_NGAY_GOI_Y)), as_dict=True):
-			da_ban[r["item_code"]] = flt(r["sl"])
+	da_ban = da_ban_gan_day(d["quay"])
 	mon = []
 	for it in frappe.get_all("Item", filters={"is_sales_item": 1, "disabled": 0, "has_variants": 0},
 			fields=["name", "item_name", "item_group", "standard_rate", "image"], order_by="item_name asc", limit_page_length=0):
