@@ -728,6 +728,7 @@ def chi_tiet(name):
 		frappe.throw("Không thấy máy %s." % (name or ""))
 	d = tinh_ca_so(ten_may=[name])[0]
 	m = frappe.db.get_value(DT_MAY, name, ["tho", "tai_san", "ghi_chu", "lan_ve_sinh_truoc"], as_dict=True)
+	hd = huong_dan_cua([name]).get(name) or []
 	ghi = frappe.get_all(DT_GHI, filters={"thiet_bi": name}, fields=["name", "loai_ghi", "ngay", "luc", "ho_ten",
 		"anh_truoc", "anh_sau", "anh", "loi", "ghi_chu", "so_tien", "de_nghi_chi", "tho", "can_chuyen_hang"],
 		order_by="luc desc", limit_page_length=0)
@@ -735,11 +736,37 @@ def chi_tiet(name):
 	d.update({"tho": m.tho or "", "ten_tho": frappe.db.get_value("Supplier", m.tho, "supplier_name") if m.tho else "",
 		"tai_san": m.tai_san or "", "ghi_chu": m.ghi_chu or "",
 		"lan_ve_sinh_truoc": str(m.lan_ve_sinh_truoc or ""), "chi_phi_nam": tong, "lan_sua_nam": lan,
-		"nam": getdate(nowdate()).year, "sua": 1 if sua_duoc() else 0, "buoc": buoc_ve_sinh(d["loai"], d["nhom"]),
+		"nam": getdate(nowdate()).year, "sua": 1 if sua_duoc() else 0, "huong_dan": hd,
+		# Các bước ở phiếu Vệ sinh và phần Vệ sinh của hướng dẫn máy là một.
+		"buoc": next((x["buoc"] for x in hd if x["k"] == "ve_sinh"), []),
 		"con_bao_hanh": 1 if con_bao_hanh(d["bao_hanh_toi"], nowdate()) else 0,
 		"ban_giao": _ban_giao_cua(name), "co_tem": tai_san_ban_giao_mod().co_tem_cua(d["nhom"])["k"],
 		"ghi": [dict(g, luc=str(g.luc or "")[:16], ngay=str(g.ngay or ""), so_tien=flt(g.so_tien)) for g in ghi]})
 	return d
+
+
+def huong_dan_cua(ds_may):
+	"""{mã máy: hướng dẫn ba phần}. Chi tiết máy và màn Nhận tài sản cùng đọc ở đây (người gọi tự kiểm quyền)."""
+	from vagabond import huong_dan_may as hd
+	if not ds_may:
+		return {}
+	ds = frappe.get_all(DT_MAY, filters={"name": ["in", list(ds_may)]}, fields=["name", "ten_may", "hang", "model", "loai", "nhom"]
+		+ [o for _k, _t, o in hd.PHAN], limit_page_length=0)
+	return {m.name: hd.huong_dan(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom))) for m in ds}
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_huong_dan(name=None, du_lieu=None):
+	"""Kho sửa hướng dẫn của đúng một máy, mỗi dòng một bước. Để trống hoặc giống bài soạn sẵn thì máy dùng bài soạn sẵn."""
+	_kiem_sua()
+	from vagabond import huong_dan_may as hd
+	if not name or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_MAY, (name,)):
+		frappe.throw("Không thấy máy %s." % (name or ""))
+	doc = frappe.get_doc(DT_MAY, name)
+	doc.update(hd.chuan_sua(doc_json(du_lieu), doc.as_dict(), buoc_ve_sinh(doc.loai, nhom_cua(doc.loai, doc.nhom))))
+	doc.flags.vgb_bao_tri = True
+	doc.save(ignore_permissions=True)
+	return chi_tiet(name)
 
 
 def _ban_giao_cua(name):

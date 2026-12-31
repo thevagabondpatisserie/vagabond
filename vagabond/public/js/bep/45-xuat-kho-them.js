@@ -1600,7 +1600,7 @@ function scrTbiCt() {
       (d.gio_dung_gan ? ', lần gần nhất ' + d.gio_dung_gan + ' giờ' : '') + '.</div>';
   }
   var hdm = hdMay(d.huong_dan, TBI.phan);
-  if (hdm) b += '<div class="sec">Hướng dẫn máy</div><div class="card" style="padding:12px 13px">' + hdm +
+  if (hdm || d.sua) b += '<div class="sec">Hướng dẫn máy</div><div class="card" style="padding:12px 13px">' + (hdm || '<div style="font-size:14px;color:#4b5563;line-height:1.5">Chưa có hướng dẫn cho máy này.</div>') +
     (d.sua ? '<button class="btn gh" id="tbiSuaHd" style="width:100%;margin-top:6px;' + TBI_NUT + '">Sửa hướng dẫn</button>' : '') + '</div>';
   b += tbiKhoiThongTin(d);
   b += '<div class="card" style="padding:11px 13px;font-size:14px;line-height:1.7;color:#374151">' +
@@ -1640,6 +1640,7 @@ function scrTbiCt() {
   nut('tbiSuaMay', function () { tbiMoForm(d); });
   nut('tbiBoSung', function () { tbiMoForm(d); });
   nut('tbiQr', function () { tbiInTem(d); });
+  nut('tbiSuaHd', function () { tbiMoHd(d); });
   hdMayGan(bx, function (k) { TBI.phan = k; scrTbiCt(); });
   tsGan(bx, d);
 }
@@ -1694,7 +1695,7 @@ function tbiInTem(d) {
    sản đang giữ; bấm qua lại máy và người. */
 var TS = { f: null, nhan: null };
 /* Codex #846: bản nháp tự lưu (48-ban-soan-do.js) ghép lại vào đây khi mở lại app. */
-var tsKhoiPhuc = null, tsThuKhoiPhuc = null;
+var tsKhoiPhuc = null, tsThuKhoiPhuc = null, tbiHdKhoiPhuc = null;
 /* Mở lại màn của máy khác máy đang xem (mở từ bản nháp sau khi tải lại app): đọc chi tiết máy rồi vẽ. */
 function tsCanMay(may, td, ve) {
   if (TBI.d && TBI.d.name === may) return false;
@@ -1888,6 +1889,47 @@ function hdMay(hd, chon) {
 }
 function hdMayGan(bx, chon) {
   bx.querySelectorAll('[data-hdmay]').forEach(function (o) { o.onclick = function () { chon(o.getAttribute('data-hdmay')); }; });
+}
+/* Màn con của scrTbiCt: sửa hướng dẫn đúng một máy, mỗi dòng một bước. */
+var TBI_HD = [['dung', 'Cách dùng'], ['ve_sinh', 'Vệ sinh'], ['quy_trinh', 'Quy trình']];
+function tbiMoHd(d) {
+  tbiDau(true);
+  var f = { may: d.name, ten: d.ten_may };
+  TBI_HD.forEach(function (p) {
+    var x = (d.huong_dan || []).filter(function (y) { return y.k === p[0]; })[0];
+    f[p[0]] = x ? x.buoc.join('\n') : '';
+  });
+  TBI.hd = f;
+  go(function () { return scrTbiHd(d.name); });
+}
+function tbiDocHd() {
+  var f = TBI.hd; if (!f) return;
+  TBI_HD.forEach(function (p) { var o = document.getElementById('tbiHd_' + p[0]); if (o) f[p[0]] = o.value; });
+}
+function scrTbiHd(may) {
+  var kp = tbiHdKhoiPhuc; tbiHdKhoiPhuc = null;
+  if (kp && kp.may) TBI.hd = kp;
+  var f = TBI.hd;
+  if (!f || (may && f.may !== may)) return go(scrTbi, true);
+  var b = '<div class="card" style="padding:12px 13px"><div style="font-size:16px;font-weight:700">' + h(f.ten) + '</div>' +
+    '<div style="font-size:13.5px;color:#4b5563;line-height:1.5">Mỗi dòng một bước. Xoá trắng một phần thì máy dùng lại bài soạn sẵn, nếu có.</div>' +
+    TBI_HD.map(function (p) {
+      return tbiNhan(p[1]) + '<textarea class="nt" id="tbiHd_' + p[0] + '" rows="7" maxlength="4500" style="line-height:1.5">' + h(f[p[0]]) + '</textarea>';
+    }).join('') + '</div>';
+  frame('Sửa hướng dẫn', b, { footer: '<button class="btn" id="tbiHdLuu" style="margin:0">Lưu hướng dẫn</button>' });
+  var ok = document.getElementById('tbiHdLuu');
+  if (ok) ok.onclick = async function () {
+    tbiDocHd();
+    var dau = tbiDau(false);
+    ok.disabled = true; busy(1);
+    try { var r = await api('vagabond.bao_tri.luu_huong_dan', { name: f.may, du_lieu: JSON.stringify({ dung: f.dung, ve_sinh: f.ve_sinh, quy_trinh: f.quy_trinh }) }); busy(0); }
+    catch (e) { busy(0); ok.disabled = false; return tbiConDung(dau) ? toast(errMsg(e), 6000) : null; }
+    if (TBI.hd === f) TBI.hd = null;
+    if (!tbiConDung(dau)) return tbiLuuKhiDaRoi(r, 'Đã lưu hướng dẫn ' + f.ten + '.');
+    TBI.d = r;
+    toast('Đã lưu hướng dẫn.', 3500);
+    go(scrTbiCt, true);
+  };
 }
 function scrTsNhan() {
   var n = TS.nhan;

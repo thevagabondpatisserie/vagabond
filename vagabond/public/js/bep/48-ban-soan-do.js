@@ -1063,6 +1063,11 @@ sdKhai('thu_ve_ts', 'scrTsThu', {
   ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.r ? 'Thu từ ' + (v.r.ho_ten || '') : 'Thu về Kho'; },
   luu: ['vagabond.tai_san_ban_giao.thu_ve']
 });
+sdKhai('thiet_bi_hd', 'scrTbiHd', {
+  ten: 'Sửa hướng dẫn máy', lay: function () { tbiDocHd(); return TBI.hd; }, dat: function (v) { tbiHdKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.ten ? 'Hướng dẫn ' + v.ten : 'Sửa hướng dẫn'; },
+  luu: ['vagabond.bao_tri.luu_huong_dan']
+});
 sdKhai('bao_tri_ghi', 'scrTbiGhi', {
   ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
   ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
@@ -1236,6 +1241,7 @@ scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
 scrTksSoan = sdBoc('tim_khach_si', 'scrTksSoan', scrTksSoan);
 scrGgaLap = sdBoc('giam_gia_app', 'scrGgaLap', scrGgaLap);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
+scrTbiHd = sdBoc('thiet_bi_hd', 'scrTbiHd', scrTbiHd);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);

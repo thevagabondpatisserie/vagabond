@@ -53,6 +53,7 @@ function appMoi(khoChung, sua) {
   g.window = g; g.self = g;
   g.__api = function (m, a) {
     goi.push(m.replace('vagabond.', ''));
+    if (m === 'vagabond.bao_tri.luu_huong_dan') { g.__hd = a; return Promise.resolve({ name: a.name, ghi: [], ban_giao: {} }); }
     if (m === 'vagabond.bao_tri.cai_dat') return Promise.resolve({ diem: [{ ma: 'Q1', ten: 'Điểm giả Q1' }, { ma: 'Q3', ten: 'Điểm giả Q3' }],
       nhom: [{ ten: 'Tủ lạnh, tủ đông', loai: ['Tủ đông', 'Tủ mát'] }, { ten: 'Lò nướng', loai: ['Lò đối lưu'] }, { ten: 'Máy bếp', loai: ['Máy trộn bột'] },
         { ten: 'Dụng cụ làm bánh', loai: ['Cân điện tử'] }, { ten: 'Khác', loai: ['Khác'] }],
@@ -181,6 +182,33 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   const dw = w.chay('document.querySelector("#tsDy")'); dw.checked = true; dw.onchange(); await nghi();
   w.chay('document.getElementById("tsNhanOk").onclick()'); await nghi(); await nghi();
   kq.nhan_web = [w.chay('window.__mo'), w.chay('window.__hs')];
+  /* v1318: hướng dẫn máy trên màn Nhận tài sản, chi tiết máy, màn Sửa hướng dẫn. */
+  {
+    const HD = [{ k: 'dung', ten: 'Cách dùng', buoc: ['Bước A <b>'] }, { k: 've_sinh', ten: 'Vệ sinh', buoc: ['Bước lau'] }];
+    const cacBuoc = t => (t.match(/Bước \d · [^<·]+/g) || []).map(x => x.trim());
+    const n = appMoi(khoMoi(), false), r = { ma: 'X', may: 'TB-00004', ten_may: 'Cân giả', mon_kem: ['Sạc'], huong_dan: HD };
+    n.chay('TS.nhan = ' + JSON.stringify({ r: r, cam_ket: ['Điều giả'], dong_y: 0 }) + '; scrTsNhan();');
+    let t = cuoi(n); const o = { buoc: cacBuoc(t), dau: [t.indexOf('Bước A &lt;b&gt;') >= 0, t.indexOf('Bước A <b>') >= 0, t.indexOf('Bước lau') < 0], tich: /đã đọc hướng dẫn/.test(t) };
+    const tk = n.chay('document.querySelector("#tsDy")'); tk.checked = true; tk.onchange();
+    n.chay('Array.from(document.querySelectorAll("[data-hdmay]")).filter(function (x) { return x.getAttribute("data-hdmay") === "ve_sinh"; })[0].onclick()');
+    t = cuoi(n); o.doi = [t.indexOf('Bước A') >= 0, t.indexOf('Bước lau') >= 0, n.chay('TS.nhan.dong_y')];
+    delete r.huong_dan;
+    n.chay('TS.nhan = ' + JSON.stringify({ r: r, cam_ket: ['Điều giả'], dong_y: 0 }) + '; scrTsNhan();');
+    t = cuoi(n); o.khong = [cacBuoc(t), /đọc hướng dẫn/i.test(t)];
+    const m = appMoi(khoMoi(), true);
+    m.chay('go = function (f) { return f(); };');
+    const d = Object.assign(may('TB-00004', 'Q1', 'Đúng hạn', 12, 'g'), { ghi: [], ban_giao: {}, sua: 1, huong_dan: [{ k: 'dung', ten: 'Cách dùng', buoc: ['Bước A'] }] });
+    const ve = x => { m.chay('TBI.d = ' + JSON.stringify(x) + '; scrTbiCt();'); return cuoi(m); };
+    const trong = Object.assign({}, d, { huong_dan: [] });
+    o.may = [/Hướng dẫn máy/.test(ve(d)) && /tbiSuaHd/.test(cuoi(m)), /Chưa có hướng dẫn/.test(ve(trong)), !/tbiSuaHd/.test(ve(Object.assign({}, d, { sua: 0 }))), /Hướng dẫn máy/.test(ve(Object.assign({}, trong, { sua: 0 })))];
+    ve(d); m.chay('document.getElementById("tbiSuaHd").onclick()'); await nghi();
+    m.chay('document.getElementById("tbiHd_ve_sinh").value = "Bước mới"');
+    m.chay('document.getElementById("tbiHdLuu").onclick()'); await nghi(); await nghi();
+    o.gui = m.g.__hd && { name: m.g.__hd.name, dl: JSON.parse(m.g.__hd.du_lieu) };
+    m.chay('TBI.hd = null; tbiHdKhoiPhuc = { may: "TB-00004", ten: "Cân", dung: "nháp giữ", ve_sinh: "", quy_trinh: "" }; scrTbiHd("TB-00004")');
+    o.nhap = cuoi(m).indexOf('nháp giữ') >= 0 && m.chay('SD_MAN.thiet_bi_hd.man') === 'scrTbiHd';
+    kq.huong_dan = o;
+  }
   /* 6. Việc cần làm: Nhận tài sản mở màn nhận; Tài sản trả thiếu mở đúng máy. */
   b.chay('window.__mo = ""; window.__tn = ""; tsMoNhan = function (r) { window.__tn = r.ma; };');
   await b.chay('tsMoViec({ loai: "tai_san", ma: "BG-GIA-3", nhom: "Nhận tài sản", tt: "qua_han" })');

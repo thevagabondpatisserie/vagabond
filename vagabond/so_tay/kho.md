@@ -1265,7 +1265,7 @@ Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người 
 **Các bước**
 1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
 2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm, chụp ảnh, hạn trả nếu có.
-3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
+3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc hướng dẫn máy, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
 4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
 5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
 6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc nhận việc xử lý.
@@ -1275,6 +1275,26 @@ Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người 
 - Ô Người nhận có mọi nhân viên đang làm và có tài khoản app. Không thấy tên thì nhân viên đó chưa được mời vào app, hoặc tài khoản đang khoá.
 - Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
+
+## Hướng dẫn sử dụng, vệ sinh, quy trình của từng máy
+Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, cân đếm, sách hướng dẫn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, quản lý | Kiểm kê > Thiết bị và bảo trì > chi tiết máy > Hướng dẫn máy | [[Sửa hướng dẫn]] |
+| Người nhận máy | Việc cần làm > Nhận tài sản | [[Cách dùng]], [[Vệ sinh]], [[Quy trình]] |
+
+Người nhận đọc hướng dẫn ngay lúc nhận máy; sau đó mở máy, hoặc quét tem QR trên máy, là xem lại được.
+
+**Các bước**
+1. Mở máy, kéo tới khung Hướng dẫn máy, bấm từng phần để đọc.
+2. Cần sửa thì bấm [[Sửa hướng dẫn]], gõ mỗi dòng một bước, bấm [[Lưu hướng dẫn]].
+
+**Lưu ý**
+- Cân đếm Vibra ALC có sẵn cả ba phần. Máy khác có sẵn phần Vệ sinh theo loại máy; Cách dùng, Quy trình thì Kho gõ thêm.
+- Có sách kèm máy thì đối chiếu, chỗ nào khác thì sửa theo sách.
+- Xoá trắng một phần rồi lưu thì máy dùng lại bài soạn sẵn.
+- Phần Vệ sinh ở đây cũng là các bước hiện khi bấm [[Đã vệ sinh]].
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp
 Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy

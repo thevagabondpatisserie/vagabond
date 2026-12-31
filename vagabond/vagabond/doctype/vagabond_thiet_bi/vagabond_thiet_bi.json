@@ -26,7 +26,10 @@
   "bao_hanh_toi",
   "gia_tri",
   "ngung",
-  "ghi_chu"
+  "ghi_chu",
+  "hd_dung",
+  "hd_ve_sinh",
+  "hd_quy_trinh"
  ],
  "fields": [
   {
@@ -150,10 +153,25 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chú"
+  },
+  {
+   "fieldname": "hd_dung",
+   "fieldtype": "Text",
+   "label": "Hướng dẫn: cách dùng"
+  },
+  {
+   "fieldname": "hd_ve_sinh",
+   "fieldtype": "Text",
+   "label": "Hướng dẫn: vệ sinh"
+  },
+  {
+   "fieldname": "hd_quy_trinh",
+   "fieldtype": "Text",
+   "label": "Hướng dẫn: quy trình"
   }
  ],
  "links": [],
- "modified": "2026-12-17 19:00:00.000000",
+ "modified": "2026-12-31 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

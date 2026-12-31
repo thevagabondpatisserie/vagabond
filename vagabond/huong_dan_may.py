@@ -67,3 +67,16 @@ def huong_dan(may, buoc_vs=()):
 		if buoc:
 			ra.append({"k": k, "ten": ten, "buoc": buoc, "rieng": 1 if rieng else 0})
 	return ra
+
+
+def chuan_sua(d, may, buoc_vs=()):
+	"""Chữ màn Sửa hướng dẫn gửi lên ra ô cần ghi. Phần không gửi thì không đụng; trống hoặc giống bài soạn sẵn thì
+	ghi rỗng để máy tiếp tục theo bài soạn sẵn. THUẦN."""
+	mau = {x["k"]: x["buoc"] for x in huong_dan({k: may.get(k) for k in ("hang", "model", "ten_may")}, buoc_vs)}
+	ra = {}
+	for k, _ten, o in PHAN:
+		if (d or {}).get(k) is None:
+			continue
+		buoc = tach_buoc(d[k])
+		ra[o] = "" if buoc == mau.get(k) else "\n".join(buoc)
+	return ra

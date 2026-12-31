@@ -204,3 +204,41 @@ def _khong_user_id():
 	dung("phiếu thưởng nhắc người lập có tên trong danh sách", "Người lập phiếu có tên trong danh sách thưởng" in ttnb_thuong.nhac(phieu))
 	phieu.nguoi_tao = goc
 	dung("người khác lập thì không nhắc", "Người lập phiếu có tên trong danh sách thưởng" not in ttnb_thuong.nhac(phieu))
+
+
+@ca("v1318 thật: người nhận là tài khoản web đọc được hướng dẫn máy đang giao cho mình; Kho sửa hướng dẫn thì chi tiết máy, bước vệ sinh và màn nhận cùng đổi; người khác không sửa được")
+def _huong_dan():
+	from vagabond import bao_tri as bt, ho_so_nhan_su as hs_m, tai_san_ban_giao as ts
+	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi as _ho_so
+	from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi as _tk
+
+	goc = frappe.session.user
+	hs, nv, _bp, _ho = _ho_so("HD" + uuid.uuid4().hex[:5], 1)
+	u = _tk("hd-1318", [])
+	frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", u)
+	frappe.db.set_value("User", u, "user_type", "Website User")
+	anh, bp = "/files/kiem1318-hd.jpg", bo_phan_ca()
+	khai = {"ten_may": "Cân kiểm 1318", "hang": "Vibra", "model": "ALC-30", "loai": "Cân điện tử", "diem": "KIEM838", "bo_phan_dung": bp["quay"]}
+	phan = lambda ds: {x["k"]: x["buoc"] for x in ds}  # noqa: E731
+	try:
+		with patch.object(bt, "_diem", return_value=DIEM), patch.object(bt, "_kiem_anh_co", return_value=None):
+			m = bt.luu_may(du_lieu=khai)
+			la("bài soạn sẵn", sorted(phan(m["huong_dan"])), ["dung", "quy_trinh", "ve_sinh"])
+			la("bước vệ sinh là một", m["buoc"], phan(m["huong_dan"])["ve_sinh"])
+			d = bt.luu_huong_dan(name=m["name"], du_lieu=frappe.as_json({"ve_sinh": "Lau khô\nChe bụi"}))
+			la("sửa một phần", (phan(d["huong_dan"])["ve_sinh"], d["buoc"], phan(d["huong_dan"])["dung"]), (["Lau khô", "Che bụi"], ["Lau khô", "Che bụi"], phan(m["huong_dan"])["dung"]))
+			bt.luu_may(du_lieu=dict(khai, ten_may="Cân kiểm 1318 b"), name=m["name"])
+			la("sửa máy không mất hướng dẫn", bt.chi_tiet(m["name"])["buoc"], ["Lau khô", "Che bụi"])
+			ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv[0], "mon_kem": "", "anh_giao_1": anh, "tu": ""}))
+			frappe.set_user(u)
+			la("người nhận đọc được", phan(ts.cua_toi()["cho_nhan"][0]["huong_dan"])["ve_sinh"], ["Lau khô", "Che bụi"])
+			chan = ""
+			try:
+				bt.luu_huong_dan(name=m["name"], du_lieu=frappe.as_json({"ve_sinh": "phá"}))
+			except frappe.PermissionError as e:
+				chan = str(e)
+			dung("người nhận không sửa được", chan)
+			frappe.set_user(goc)
+			la("xoá trắng về bài soạn sẵn", bt.luu_huong_dan(name=m["name"], du_lieu=frappe.as_json({"ve_sinh": ""}))["buoc"], m["buoc"])
+	finally:
+		frappe.set_user(goc)
