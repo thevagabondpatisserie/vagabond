@@ -283,6 +283,12 @@ def _huong_dan():
 			bai[0]["ten"] = "Bài của Y"
 			bt.luu_huong_dan(name=a["name"], du_lieu=frappe.as_json(bai), ban=y["huong_dan_ban"])
 			la("hai model hai bản", [bt.chi_tiet(m["name"])["huong_dan"][0]["ten"] for m in (a, b)], ["Bài của Y", "Bài của X"])
+			# Codex PR 1380: đang sửa bài soạn sẵn của V thì máy đổi sang Z, hai model cùng bài sẵn: không ghi nhầm sang Z.
+			c = bt.luu_may(du_lieu=dict(khai, ten_may="Cân c", model=model + "V"))
+			z = doi(c, ten_may="Cân c", model=model + "Z")
+			la("hai model cùng bài soạn sẵn", z["huong_dan"], c["huong_dan"])
+			loi = _cau(lambda: bt.luu_huong_dan(name=c["name"], du_lieu=frappe.as_json(bai), ban=c["huong_dan_ban"]))
+			dung("nháp của model cũ không lưu vào model mới: " + loi, "Có người vừa sửa" in loi)
 			dung("không ghi tay trên Desk", "chỉ sửa trên app" in _cau(lambda: frappe.get_last_doc(bt.DT_HD).save(ignore_permissions=True)))
 	finally:
 		frappe.set_user(goc)

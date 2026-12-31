@@ -195,9 +195,10 @@ def doc_bai(v):
 		return []
 
 
-def ban_cua(bai):
-	"""Dấu của một bản hướng dẫn, để biết có ai sửa chen giữa không. THUẦN."""
-	return hashlib.sha256(json.dumps(bai, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+def ban_cua(bai, khoa):
+	"""Dấu của một bản hướng dẫn, để biết có ai sửa chen giữa không. Gồm cả khoá: hai model cùng bài soạn sẵn vẫn khác
+	dấu, nên đang sửa bài mà máy bị đổi model thì không lưu nhầm sang model mới. THUẦN."""
+	return hashlib.sha256(json.dumps([khoa, bai], ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 def loi_bai(ds):

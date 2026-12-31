@@ -780,7 +780,7 @@ def huong_dan_cua(ds_may, khoa_dong=False):
 	for m in ds:
 		cu = sua.get(hd.ma_cua(khoa[m.name]))
 		bai = hd.doc_bai(cu) if cu else hd.bai_san(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom)), [l for l in LOAI_MAY if l != NHOM_KHAC])
-		ra[m.name] = {"bai": bai, "ban": hd.ban_cua(bai)}
+		ra[m.name] = {"bai": bai, "ban": hd.ban_cua(bai, khoa[m.name])}
 	return ra
 
 
@@ -798,7 +798,7 @@ def luu_huong_dan(name=None, du_lieu=None, ban=None):
 	if frappe.db.get_value(DT_MAY, name, ["name", "hang", "model", "loai"], as_dict=True, for_update=True) != m:
 		frappe.throw("Máy này vừa được sửa thông tin. Mở lại máy rồi sửa hướng dẫn.")
 	if str(ban or "") != huong_dan_cua([name], khoa_dong=True)[name]["ban"]:
-		frappe.throw("Có người vừa sửa hướng dẫn này. Mở lại máy để xem bản mới rồi sửa tiếp.")
+		frappe.throw("Có người vừa sửa hướng dẫn hoặc thông tin máy này. Mở lại máy để xem bản mới rồi sửa tiếp.")
 	tho = frappe.parse_json(du_lieu)
 	loi = hd.loi_bai(tho)
 	if loi:

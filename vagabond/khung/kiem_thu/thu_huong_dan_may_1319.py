@@ -99,9 +99,10 @@ def _khoa():
 	la("mã bản ghi theo khoá", (hd.ma_cua("a|b|c") == hd.ma_cua("a|b|c"), hd.ma_cua("a|b|c") != hd.ma_cua("a|b|d")), (True, True))
 	a = hd.bai_san(CAN)
 	b = json.loads(json.dumps(a))
-	la("đọc lại cùng bản", hd.ban_cua(hd.doc_bai(json.dumps(b))), hd.ban_cua(a))
+	la("đọc lại cùng bản", hd.ban_cua(hd.doc_bai(json.dumps(b)), "k"), hd.ban_cua(a, "k"))
 	b[0]["buoc"][0]["dau"][0]["chu"] = "Khác"
-	dung("đổi một chữ thì khác bản", hd.ban_cua(b) != hd.ban_cua(a))
+	dung("đổi một chữ thì khác bản", hd.ban_cua(b, "k") != hd.ban_cua(a, "k"))
+	dung("cùng bài mà khác model thì khác bản", hd.ban_cua(a, "x|m1|l") != hd.ban_cua(a, "x|m2|l"))
 	la("chữ hỏng", (hd.doc_bai("{hỏng"), hd.doc_bai(None), hd.doc_bai('{"a":1}')), ([], [], []))
 
 
