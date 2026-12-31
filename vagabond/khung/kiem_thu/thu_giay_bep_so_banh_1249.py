@@ -97,7 +97,7 @@ def _ma_lech_ten():
 	for ten in ("Hoa Sen 12", "Hoa Trà 18", "Mây 12"):
 		x = r(ten)
 		la(ten + ": nhắc, không tích sẵn", (x["ma"], len(x["nhac"]), T.soat_sx(x, 0)["chac"]), (A, 1, 0))
-	for ten in ("Hoa Trà 12", "Hoa Trà", "hoa tra size 12cm", ""):
+	for ten in ("Hoa Trà 12", "Hoa Trà", "hoa tra size 12cm", "", '"', "size 12"):
 		la((ten or "không tên") + ": hợp mã thì vẫn chắc", (r(ten)["nhac"], T.soat_sx(r(ten), 0)["chac"]), ([], 1))
 	dung("dặn máy không tự điền mã", "KHÔNG tự điền mã từ danh sách bánh" in T.HOI)
 
