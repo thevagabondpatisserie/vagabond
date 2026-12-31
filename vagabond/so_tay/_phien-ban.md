@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1294
+- Tạo mã hàng mới ngay trên báo giá
+- Máy mới về: chụp tem, và mua lại đúng máy cũ
+Mới: Báo giá có món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng. Thu mua xem rồi bấm Tạo mã này. | Tạo mã hàng mới ngay trên báo giá
+Mới: Nhập kho máy từ 500.000 đồng thì máy tự có trong Thiết bị và bảo trì, kèm mã hàng, đơn mua, bảo hành. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Bếp / Kho: Mở chip Chờ chụp tem, chụp tem và chọn chỗ đặt cho máy mới về. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Kế toán / Thu mua: Mua máy mới thì soạn đơn từ báo giá, kiểm ô Bảo hành rồi mới lưu. | Tạo mã hàng mới ngay trên báo giá
+
 ## v1292
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Sửa: Đơn tặng mà ô người nhận đang để số người đặt, còn số người nhận gõ trong ô địa chỉ, thì vận đơn tự lấy đúng tên, số người nhận. Tin gửi khách không còn gọi khách bằng tên nhóm chat. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi

@@ -1218,6 +1218,27 @@ Từ khoá: mã máy, mã TB, số seri, số series, model, hãng, công suất
 - Người không có quyền sửa máy chỉ thấy câu nhắc Kho hoặc quản lý bổ sung.
 - Máy khai trước khi có ô ảnh tem (trước 17/12/2026) thường chỉ có tên và hãng: Kho nên đi một vòng chụp tem bổ sung.
 
+## Máy mới về: chụp tem, và mua lại đúng máy cũ
+Từ khoá: máy mới về, chờ chụp tem, thiết bị mới, mua lại, mã hàng của máy, đơn mua của máy, nhà cung cấp của máy, trả máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì, chip Chờ chụp tem | [[Chụp tem, chọn chỗ đặt]] |
+| Thu mua | Kiểm kê > Thiết bị và bảo trì > chi tiết máy, khung Mua lại | [[Mở đơn mua]] |
+
+Nhập kho một máy từ 500.000 đồng thì hệ thống tự thêm máy đó vào Thiết bị và bảo trì, mỗi chiếc một dòng. Tên, giá, thuế, bảo hành, mã hàng, đơn mua, nhà cung cấp đã có sẵn.
+
+**Các bước**
+1. Nhập kho như thường. Vài phút sau máy hiện ở chip Chờ chụp tem và ở Việc cần làm của Kho.
+2. Mở máy, bấm [[Chụp tem, chọn chỗ đặt]]. Chụp tem, chọn điểm đặt và bộ phận dùng, rồi lưu. Máy không có tem thì chụp mặt sau máy.
+3. Muốn mua thêm đúng máy đó: mở máy, xem khung Mua lại. Thu mua bấm [[Mở đơn mua]] để xem lại giá và nhà cung cấp.
+
+**Lưu ý**
+- Huỷ phiếu nhập hoặc trả nhà cung cấp thì hệ thống tự ngưng máy tương ứng, không xoá.
+- Trả một phần mà các máy đều đã có tem thì hệ thống ghi vào Ghi chú để Kho tự ngưng đúng chiếc.
+- Máy khai tay trước đây: bấm [[Chọn mã hàng]] trong khung Mua lại để nối. Khung sẽ hiện lần mua gần nhất của mã đó.
+- Máy nhập kho trước bản này không tự thêm.
+
 ## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu
 
