@@ -58,6 +58,10 @@ def _hoa_don():
 		la("đồng bộ dùng lại tờ cũ", dong_bo(), ("cap_nhat", to[0]))
 		la("vẫn một tờ, đang sống", (cac_to(), frappe.db.get_value("Sales Invoice", to[0], ["custom_pancake_id", "vgb_huy"])), (to, (d, 0)))
 		# Kế toán đổi ngày hoá đơn bằng đúng cửa thật rồi mới huỷ (Codex #1399).
+		# Đơn đồng bộ chưa có cách trả thì người phải chọn trước mới lưu được, như trên màn.
+		if not frappe.db.exists("Mode of Payment", "Chuyển khoản"):
+			frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": "Chuyển khoản", "type": "Bank"}).insert(ignore_permissions=True)
+		frappe.db.set_value("Sales Invoice", to[0], {"vgb_pt_thanh_toan": "Chuyển khoản", "vgb_ma_tham_chieu": "KT1331"}, update_modified=False)
 		khong_nem("đổi ngày", lambda: ban_hang._doi_ngay_ban_nhap(frappe.get_doc("Sales Invoice", to[0]), str(add_days(today(), -1)), "ca kiểm", "ca kiểm"))
 		la("ngày hoá đơn hôm qua, ngày bán gốc hôm nay", [str(x) for x in frappe.db.get_value("Sales Invoice", to[0], ["posting_date", "vgb_ngay_ban"])],
 			[str(add_days(today(), -1)), today()])
