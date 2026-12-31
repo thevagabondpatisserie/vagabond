@@ -47,6 +47,29 @@ def cho_hoa_don(o, pt_dang_co="", do_may=0, co_dong=False):
 	return None if loi else {"vgb_tang_loai": loai, "vgb_tang_ly_do": ly, "vgb_tang_ma_ly_do": g["ma"]}
 
 
+def theo_hoa_don(o, si, thu_tien_mat):
+	"""THUẦN: người đổi cách trả của hoá đơn ở Doanh số thì đơn đổi theo, để Vận đơn, link thanh toán và trang của khách
+	cùng một số còn phải thu (Codex #1347). Trả (hang_tang mới của đơn, ba ô cách trả của thẻ Tạo đơn), None khi không đổi gì:
+	cách trả do máy đoán, bill tạm tính, đơn khách đã trả tiền mà ghi tặng, lý do chưa đủ."""
+	from vagabond import hang_tang
+
+	si, cu = si or {}, (o or {}).get("hang_tang") or None
+	pt = str(si.get("vgb_pt_thanh_toan") or "").strip()
+	if not pt or int(si.get("vgb_pt_do_may") or 0) or int(si.get("vgb_tam_tinh") or 0) or int(si.get("vgb_huy") or 0):
+		return None
+	if pt != hang_tang.PT_TANG:
+		return (None, {"thanh_toan": "tien_mat" if thu_tien_mat else "chuyen_khoan", "tang_ma": "", "tang_them": ""}) if cu else None
+	if float((o or {}).get("prepaid") or 0) > 0.5:
+		return None
+	ma, ly = si.get("vgb_tang_ma_ly_do"), str(si.get("vgb_tang_ly_do") or "").strip()
+	dau = str((hang_tang.ly_do_theo_ma(ma) or {}).get("nhan") or "") + ": "
+	try:
+		moi = sach({"ma": ma, "them": ly[len(dau):] if ly.startswith(dau) else ""})
+	except ValueError:
+		return None
+	return None if moi == cu else (moi, {"thanh_toan": "hang_tang", "tang_ma": moi["ma"], "tang_them": moi["them"]})
+
+
 def ds_ly_do():
 	"""Danh sách loại và lý do cho thẻ Tạo đơn, cùng nguồn với màn Doanh số."""
 	from vagabond import hang_tang as H

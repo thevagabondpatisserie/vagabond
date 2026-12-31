@@ -1122,6 +1122,8 @@ for _dt_mk, _sk_mk, _ham_mk in (
 	("Customer", "on_update", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
 	("Supplier", "after_insert", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
 	("Supplier", "on_update", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
+	# v1297: đổi qua lại Hàng tặng ở Doanh số thì đơn, link thanh toán đổi theo.
+	("Sales Invoice", "on_update", "vagabond.hang_tang.khi_doi_cach_tra"),
 ):
 	_cu_mk = doc_events.setdefault(_dt_mk, {}).get(_sk_mk, [])
 	doc_events[_dt_mk][_sk_mk] = ([_cu_mk] if isinstance(_cu_mk, str) else list(_cu_mk)) + [_ham_mk]

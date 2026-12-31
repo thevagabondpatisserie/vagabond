@@ -1029,6 +1029,7 @@ Dùng khi The Vagabond tặng bánh. Khách mua bánh tặng người khác thì
 **Lưu ý**
 - Đơn tặng không nhập giảm giá.
 - Đơn đã tạo mà chọn nhầm cách trả thì đổi ở Doanh số.
+- Đơn Tạm chưa điền lý do: bấm [[Sửa đơn]] điền đủ, [[Cập nhật đơn]], rồi mới [[Xác nhận đơn]] được.
 
 ## Quản lý duyệt hàng tặng tại quầy
 Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
