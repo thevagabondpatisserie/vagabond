@@ -231,6 +231,7 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     const trong = Object.assign({}, d, { huong_dan: [] });
     o.may = [/Hướng dẫn máy/.test(ve(d)) && /tbiSuaHd/.test(cuoi(m)), !/tbiSuaHd/.test(ve(Object.assign({}, d, { sua: 0 }))), /Hướng dẫn máy/.test(ve(Object.assign({}, trong, { sua: 0 })))];
     const gui = () => { const a = m.g.__hd; m.g.__hd = null; return a && { name: a.name, ban: a.ban, bai: JSON.parse(a.du_lieu) }; };
+    ve(Object.assign({}, d, { sua: 0 })); bamDl(m, 'hdbai', '0'); o.may.push(/data-hdmchup/.test(cuoi(m)));
     ve(d); bamDl(m, 'hdbai', '0'); bamDl(m, 'hdmchup', '0'); await nghi(); await nghi(); await nghi();
     let g1 = gui(); o.chup = g1 && [g1.name, g1.ban, g1.bai.length, g1.bai[0].buoc[0].anh, g1.bai[0].buoc[0].mo_ta, g1.bai[0].buoc[0].dau, cuoi(m).indexOf('src="/files/tem-gia.jpg"') >= 0, m.chay('TBI.d.huong_dan_ban')];
     ve(d); bam(m, 'tbiSuaHd'); await nghi();

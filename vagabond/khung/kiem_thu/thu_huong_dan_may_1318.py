@@ -87,7 +87,7 @@ def _man():
 @ca("v1318 màn Kho: chụp ảnh thật ngay lúc xem; sửa bài đổi thứ tự, đánh số trên ảnh, thêm bước, bỏ bài; gửi kèm bản đang xem")
 def _kho():
 	k = _js()
-	la("chi tiết máy", k["may"], [True, True, False])
+	la("chi tiết máy; người không có quyền sửa không thấy nút chụp", k["may"], [True, True, False, False])
 	la("chụp lưu luôn, chữ của số cũ dồn vào cách làm", k["chup"], ["TB-00004", "B1", 2, "/files/tem-gia.jpg", "Chờ số. Màn hình", [], True, "B2"])
 	la("chọn bài", k["chon"], [0, 1, -1])
 	la("sửa", k["sua"], ["B1", "Đếm hàng", ["Lau khe", "Bật máy", "Cất máy"], [{"x": 60, "y": 70, "chu": "Góc mới"}, {"x": 25, "y": 30, "chu": "Chỗ hai"}],
