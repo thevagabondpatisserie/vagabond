@@ -11,9 +11,16 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1271
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+- Thưởng bếp nộp đủ giấy
+Mới: Bảng thông báo liệt kê món nào hôm nay phải ghi giấy, món nào không cần, tính từ Yêu cầu sản xuất. Mỗi món ghi một lần một tuần. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Mới: Bếp ghi vào phiếu, sổ tay hay giấy trắng đều được, không chờ in. Chụp gửi nhóm Zalo bếp là hệ thống tự đánh dấu. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Đầu ca mở Nhân sự, xem Bảng thông báo, ghi giấy các món ở phần Phải ghi rồi chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
 ## v1268
-- Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
-Sửa: Ngày bếp không in tờ nào hiện gạch ngang, không còn dấu chéo như ngày thiếu giấy. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+Sửa: Ngày bếp không có món nào phải ghi hiện gạch ngang, không còn dấu chéo như ngày thiếu giấy. | Giấy bếp hôm nay: món nào phải ghi, món nào không
 
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
@@ -44,11 +51,11 @@ Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản ph�
 
 ## v1262
 - Bảng thông báo ở phân hệ Nhân sự
-- Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
 - Thưởng bếp nộp đủ giấy
 Mới: Phân hệ Nhân sự có Bảng thông báo. Hệ thống tự ghim ca sắp tới, hồ sơ còn thiếu, đơn chờ duyệt, ngày lễ; giám đốc và quản lý ghim thêm tin. | Bảng thông báo ở phân hệ Nhân sự
-Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
-Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
 
 ## v1261
 - Phí giao của đơn sỉ dưới 3 triệu

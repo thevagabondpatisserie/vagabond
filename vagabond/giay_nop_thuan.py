@@ -1,67 +1,65 @@
 # -*- coding: utf-8 -*-
-"""Đếm giấy bếp phải nộp và đã nộp, chốt tuần thưởng (anh Việt 30/12/2026). Phần THUẦN, không chạm Frappe.
+"""Món bếp phải ghi giấy hôm nay, đếm đã ghi, chốt tuần thưởng (anh Việt 30 và 31/12/2026). Phần THUẦN, không chạm Frappe.
 
-In tờ nào từ app thì nộp lại tờ đó. Máy đọc ảnh bếp gửi nhóm Zalo (giay_bep_zalo.py) rồi so tên, mã với tờ đã in.
+Danh sách món tính từ phiếu Yêu cầu sản xuất, không chờ ai in giấy. Mỗi món ghi một lần một tuần, chia đều sáu ngày.
+Bếp ghi vào phiếu, sổ tay hay giấy trắng đều được. Máy đọc ảnh bếp gửi nhóm Zalo (giay_bep_zalo.py) rồi so tên, mã với món phải ghi.
 Thưởng tính cho cả bếp theo tuần, không theo từng tờ hay từng người, để mọi người xúm vào phụ nhau."""
 
-import hashlib
 import re
 from datetime import date, datetime, time, timedelta
 
 from vagabond.giay_bep_so_banh_thuan import bo_dau, doc_ngay
+from vagabond.giay_bep_thuan import ten_gon
 
-SO_LENH, CAN_ME = "so_lenh", "can_me"
-TEN_SO_LENH = "Sổ lệnh sản xuất"
+MON = "mon"
 GIO_SANG_NGAY = 17
 # Nộp muộn nhất 12:00 trưa hôm sau thì ngày đó còn tính là đủ.
 HAN_GIO = 12
 NGAY_TUAN = 6
+MON_TOI_DA = 15
 THU = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
 
 
-def ngay_lam(ngay_nhan, bay_gio):
-	"""Ngày bếp làm tờ vừa in. Có ngày nhận bánh thì là hôm trước đó, không lùi về quá khứ; không có thì hôm nay, in sau 17 giờ là cho ngày mai."""
-	nay = bay_gio.date()
-	if ngay_nhan:
-		return max(nay, ngay_nhan - timedelta(days=1))
-	return nay + timedelta(days=1) if bay_gio.hour >= GIO_SANG_NGAY else nay
+def ngay_lam(ngay_nhan, lap):
+	"""Ngày bếp làm một phiếu Yêu cầu sản xuất: hôm trước ngày nhận, nhưng không sớm hơn lúc lập phiếu. Lập từ 17 giờ là cho ngày mai."""
+	som = lap.date() + timedelta(days=1 if lap.hour >= GIO_SANG_NGAY else 0)
+	return max(som, ngay_nhan - timedelta(days=1))
 
 
-def khoa_to(ngay, bep, loai, cac_ma):
-	"""Khoá duy nhất của tờ: in lại đúng tờ đó thì không thêm. Danh sách mã dài nên băm."""
-	ma = ",".join(sorted(cac_ma))
-	return ("%s|%s|%s|%s" % (ngay, bep, loai, hashlib.sha1(ma.encode()).hexdigest()[:16]))[:140]
+def khoa_mon(ngay, bep, ma):
+	"""Khoá duy nhất: một bếp, một món, một ngày chỉ một dòng."""
+	return ("%s|%s|%s|%s" % (ngay, bep, MON, ma))[:140]
 
 
-def trang_so_lenh(cac_trang, ngay_nhan=None):
-	"""Các tờ Sổ lệnh vừa in của MỘT bếp thành tờ phải nộp. cac_trang: [[món]], mỗi phần tử một tờ giấy; tờ trống là [].
-
-	Món đầu của mỗi tờ là số trang, để in lại nhận ra đúng trang cũ dù món trên phiếu đã đổi. Các món sau để biết ảnh chụp trang nào."""
-	ten = TEN_SO_LENH + (" cho ngày %s" % ngay_nhan.strftime("%d/%m") if ngay_nhan else "")
-	return [{"loai": SO_LENH, "ten": ten + (", tờ %d" % i if len(cac_trang) > 1 else ""),
-		"mon": [{"ma": "%s/%d" % (SO_LENH, i), "ten": TEN_SO_LENH}] + [{"ma": m["ma"], "ten": m["ten"]} for m in ds]} for i, ds in enumerate(cac_trang, 1)]
+def ma_cua(t):
+	return str(t["mon"][0]["ma"]).upper() if t.get("mon") else ""
 
 
-def so_lenh_cu(x, ngay_nhan, dang):
-	"""Tờ Sổ lệnh đã ghi trùng trang với tờ vừa in. Hai ngày nhận khác nhau là hai tờ; tờ trống chưa có ngày nhận thì là một."""
-	return next((t for t in dang if t["mon"] and t["mon"][0]["ma"] == x["mon"][0]["ma"]
-		and (not ngay_nhan or not t.get("ngay_nhan") or t["ngay_nhan"] == ngay_nhan)), None)
+def giao_mon(can, to, nay, lan):
+	"""Món giao thêm cho một bếp hôm nay, để mỗi món ghi một lần một tuần và chia đều các ngày còn lại tới thứ Bảy.
 
-
-def gop_mon(cu, moi):
-	"""Món của một trang qua mọi lần in. Giữ cả món của bản in trước: bếp có thể nộp tờ in trước khi phiếu đổi."""
-	co = {m["ma"] for m in cu}
-	return cu + [m for m in moi if m["ma"] not in co]
-
-
-def da_co(mon, dang):
-	"""Mọi món trên tờ sắp ghi đã nằm trên các tờ phải nộp của ngày đó: in lại hay in theo cách khác, không thêm tờ."""
-	co = {m["ma"] for t in dang for m in t["mon"]}
-	return bool(mon) and all(m["ma"] in co for m in mon)
+	can: [{ma, ten, moi, me}] món phiếu hôm nay cần. moi: chưa có công thức. me: số mẻ. to: các dòng của bếp từ đầu tuần, kể cả hôm qua.
+	lan: {mã: ngày ghi gần nhất}. Món giao hôm qua chưa ghi thì hôm nay không giao lại: giấy không đề ngày sẽ không biết của hôm nào."""
+	if nay.weekday() >= NGAY_TUAN:
+		return []
+	dau, qua = dau_tuan(nay), nay - timedelta(days=1)
+	da = {ma_cua(t) for t in to if t["ngay"] >= dau and t.get("nop_luc")}
+	da_truoc = {ma_cua(t) for t in to if dau <= t["ngay"] < nay and t.get("nop_luc")}
+	hom_qua = {ma_cua(t) for t in to if t["ngay"] == qua and not t.get("nop_luc")}
+	co = {ma_cua(t) for t in to if t["ngay"] == nay}
+	da_giao = {}
+	for t in to:
+		if dau <= t["ngay"] < nay:
+			da_giao[ma_cua(t)] = da_giao.get(ma_cua(t), 0) + 1
+	con = ({x["ma"] for x in can} | co) - da_truoc - hom_qua
+	so = min(MON_TOI_DA, -(-len(con) // (NGAY_TUAN - nay.weekday())))
+	chon = [x for x in can if x["ma"] not in da | hom_qua | co]
+	chon.sort(key=lambda x: (da_giao.get(x["ma"], 0), 0 if x.get("moi") else 1, lan.get(x["ma"]) or date.min, -float(x.get("me") or 0), x["ten"], x["ma"]))
+	return chon[:max(0, so - len(co))]
 
 
 def ghep_bep(chu, cac):
-	"""Tên bếp trên món hay trên giấy thành tên bộ phận: "Pastry" ra "Bếp Pastry". Không ra đúng một thì rỗng."""
+	"""Tên bếp trên món thành tên bộ phận: "Pastry" ra "Bếp Pastry". Không ra đúng một thì rỗng."""
 	x = _chuan(chu)
 	if not x:
 		return ""
@@ -81,72 +79,71 @@ def _tu(s):
 	return set(_chuan(s).split())
 
 
-def goc_bep(chu):
-	return " ".join(sorted(_tu(chu) - {"bep"}))
+def danh_muc(cac_mon):
+	"""Danh mục để tra tên viết tay: [{ma, ten}] thành [{ma, ten, khoa, tu}].
 
-
-def khop(giay, luc, cac_to):
-	"""Tên (name) các tờ phải nộp mà lượt ảnh `giay` chứng minh đã nộp.
-
-	cac_to: MỌI tờ phải nộp của các ngày gần đó, kể cả tờ đã nộp: [{name, ngay, ngay_nhan, bep, loai, mon: [{ma, ten}], creation, nop_luc, bo_luc}].
-	Một luật cho mọi loại giấy: mục đọc được chỉ chứng minh tờ DUY NHẤT có thể chứa nó. Mục nằm được trên hai tờ thì không chứng minh tờ nào,
-	để quản lý đánh dấu tay còn hơn báo đủ sai. Không chia theo ảnh, vì một ảnh có thể chụp nhiều tờ và một tờ có thể nằm trên hai ảnh.
-	Ảnh cũ được so lại mỗi lượt chạy, nên tờ đã nộp vẫn nằm trong phép so để giữ chỗ. Tờ chụp còn trống thì không tính."""
+	Tên trong danh mục là "tên tiếng Anh, tên tiếng Việt (ghi chú)". Bếp hay chỉ viết một nửa, nên mỗi nửa là một tên gọi."""
 	ra = []
-	hom = (luc - timedelta(hours=6)).date()  # gửi quá nửa đêm vẫn là giấy của ngày vừa làm
-	for g in giay or []:
-		if not isinstance(g, dict) or g.get("loai") not in (SO_LENH, CAN_ME) or g.get("viet") is False:
-			continue
-		bep = _chuan(g.get("bep"))
-		# Ảnh gửi trước lúc in thì không thể là tờ đó.
-		ds = [t for t in cac_to if t["loai"] == g["loai"] and (not bep or _tu(bep) <= _tu(t["bep"])) and not (t.get("creation") and t["creation"] > luc)]
-		ra += [t["name"] for t in (_so_lenh if g["loai"] == SO_LENH else _can_me)(g, hom, ds, luc) if not t.get("nop_luc") and not t.get("bo_luc") and t["name"] not in ra]
+	for m in cac_mon:
+		ten = ten_gon(m["ten"])
+		gon = re.sub(r"\([^)]*\)", " ", ten)
+		khoa = {_chuan(x) for x in [ten, gon] + gon.split(",", 1) + ten.split(",", 1)} - {""}
+		ra.append({"ma": str(m["ma"]).upper(), "ten": ten, "khoa": khoa, "tu": _tu(gon)})
 	return ra
 
 
-def _cung_ngay(g, hom, ds, luc):
-	"""Các tờ hợp ngày trên giấy. Giấy không ghi ngày mà gửi buổi sáng thì có thể là giấy hôm qua nộp muộn: tờ hôm qua chưa có ảnh nào trước đó vẫn tính là hợp."""
-	d = doc_ngay(g.get("ngay"), hom)
+def tim_mon(ma, ten, dm):
+	"""Món trong danh mục mà tờ giấy nói tới, None là không chắc. Có mã thì chỉ theo mã.
+
+	Tên phải đúng hẳn một tên gọi, hoặc ít nhất hai chữ và mọi chữ chỉ có ở DUY NHẤT một món. Hợp hai món thì không đoán."""
+	ma = str(ma or "").strip().upper()
+	if ma:
+		return next((m for m in dm if m["ma"] == ma), None)
+	x = _chuan(ten_gon(str(ten or "")))
+	ra = [m for m in dm if x and x in m["khoa"]]
+	if not ra and len(_tu(x)) >= 2:
+		ra = [m for m in dm if _tu(x) <= m["tu"]]
+	return ra[0] if len(ra) == 1 else None
+
+
+def khop(giay, luc, to, dm):
+	"""Một lượt ảnh chứng minh món nào đã ghi: (tên các dòng được giao, [{ma, ten, ngay}] món ghi thêm ngoài danh sách giao).
+
+	to: MỌI dòng từ đầu tuần, kể cả đã ghi: [{name, ngay, mon: [{ma}], nop_luc, bo_luc}]. Ảnh cũ được so lại mỗi lượt chạy, nên dòng đã ghi vẫn
+	nằm trong phép so để giữ chỗ. Hợp hai ngày thì không đoán. Tờ còn trống thì không tính. Món tuần đó đã ghi rồi thì không thêm lần nữa."""
+	xong, them = [], []
+	hom = (luc - timedelta(hours=6)).date()  # gửi quá nửa đêm vẫn là giấy của ngày vừa làm
+	for g in giay or []:
+		if not isinstance(g, dict) or g.get("loai") != "can_me" or g.get("viet") is False:
+			continue
+		m = tim_mon(g.get("ma_btp"), g.get("ten"), dm)
+		if not m:
+			continue
+		cua, d = [t for t in to if ma_cua(t) == m["ma"]], doc_ngay(g.get("ngay"), hom)
+		# Bếp hay ghi lệch một ngày: món đã đúng thì nhận dòng hôm trước hay hôm sau.
+		co = _cung_ngay(d, hom, cua, luc) or [t for t in cua if d and abs((t["ngay"] - d).days) == 1]
+		if co:
+			if len(co) == 1 and not co[0].get("nop_luc") and not co[0].get("bo_luc") and co[0]["name"] not in xong:
+				xong.append(co[0]["name"])
+			continue
+		# Giấy cũ gửi trễ thì tính cho ngày gửi, để ngày cũ đã đủ không thành nộp trễ.
+		ngay = d if d and d <= hom and luc <= han_nop(d) else hom
+		if any(t["ngay"] == ngay or (t.get("nop_luc") and dau_tuan(t["ngay"]) == dau_tuan(ngay)) for t in cua) or m["ma"] in [x["ma"] for x in them]:
+			continue
+		them.append({"ma": m["ma"], "ten": m["ten"], "ngay": ngay})
+	return xong, them
+
+
+def _cung_ngay(d, hom, ds, luc):
+	"""Các dòng hợp ngày trên giấy. Giấy không ghi ngày mà gửi buổi sáng thì có thể là giấy hôm qua nộp muộn: dòng hôm qua chưa có ảnh nào trước đó vẫn tính là hợp."""
 	if d:
 		return [t for t in ds if t["ngay"] == d]
 	qua = hom - timedelta(days=1)
 	return [t for t in ds if t["ngay"] == hom or (t["ngay"] == qua and luc <= han_nop(qua) and not (t.get("nop_luc") and t["nop_luc"] < luc))]
 
 
-def _so_lenh(g, hom, ds, luc):
-	"""Các tờ Sổ lệnh có trên ảnh. Chỉ một tờ hợp ngày thì là tờ đó. Nhiều tờ thì phải có món đã ghi số CHỈ nằm trên tờ nào mới tính tờ đó:
-	máy đọc có thể gộp hai trang chụp liền nhau thành một, mà chụp một trang thì không được tính trang kia."""
-	can = doc_ngay(g.get("can_cho"), hom)
-	ds = [t for t in ds if t.get("ngay_nhan") == can] if can else _cung_ngay(g, hom, ds, luc)
-	if len(ds) <= 1:
-		return ds
-	ra = []
-	for x in g.get("dong") if isinstance(g.get("dong"), list) else []:
-		if isinstance(x, dict):
-			t = _chua(ds, str(x.get("ma") or "").strip().upper(), _chuan(x.get("ten")))
-			ra += [y for y in t if len(t) == 1 and y not in ra]
-	return ra
-
-
-def _can_me(g, hom, ds, luc):
-	ma, ten = str(g.get("ma_btp") or "").strip().upper(), _chuan(g.get("ten"))
-	co = _chua(_cung_ngay(g, hom, ds, luc), ma, ten)
-	d = doc_ngay(g.get("ngay"), hom)
-	if not co and ma and d:
-		# Bếp hay ghi lệch một ngày: mã in trên giấy đã đúng thì nhận tờ hôm trước hay hôm sau.
-		co = _chua([t for t in ds if abs((t["ngay"] - d).days) == 1], ma, "")
-	return co if len(co) == 1 else []
-
-
-def _chua(ds, ma, ten):
-	"""Các tờ có món này. Có mã trên giấy thì chỉ theo mã; không có mã thì tên phải đúng hẳn, không đoán theo vài chữ chung."""
-	if ma:
-		return [t for t in ds if any(str(m["ma"]).upper() == ma for m in t["mon"])]
-	return [t for t in ds if ten and any(_chuan(m["ten"]) == ten for m in t["mon"])]
-
-
 def dem_ngay(cac_to, ngay, bay_gio):
-	"""Tình hình một bếp trong một ngày. du: 1 đủ, 0 không đủ, None còn hạn. Ngày không in tờ nào thì không tính là đủ."""
+	"""Tình hình một bếp trong một ngày. du: 1 đủ, 0 không đủ, None còn hạn. Ngày không giao món nào thì không tính là đủ."""
 	ds = [t for t in cac_to if t["ngay"] == ngay and not t.get("bo_luc")]
 	han = han_nop(ngay)
 	xong = [t for t in ds if t.get("nop_luc")]
@@ -165,7 +162,7 @@ def dau_tuan(d):
 def tuan(cac_to, thu_hai, bay_gio, can):
 	"""Sáu ngày thứ Hai tới thứ Bảy của một bếp: {ngay: [{t, du, in}], so, dat}.
 
-	in: 1 khi ngày đó có tờ phải nộp. Ngày không in tờ nào không được tính là đủ, nhưng trên bảng không gạch chéo như ngày thiếu giấy."""
+	in: 1 khi ngày đó có món phải ghi. Ngày không có món nào không được tính là đủ, nhưng trên bảng không gạch chéo như ngày thiếu giấy."""
 	dem = [dem_ngay(cac_to, thu_hai + timedelta(days=i), bay_gio) for i in range(NGAY_TUAN)]
 	ngay = [{"t": THU[i], "du": x["du"], "in": 1 if x["tong"] else 0} for i, x in enumerate(dem)]
 	so = sum(1 for x in ngay if x["du"] == 1)
@@ -224,10 +221,10 @@ def loi_cai_dat(d, so_nguoi):
 
 
 def cau_nhac(so, ten):
-	"""(tiêu đề, nội dung) lời nhắc. Nhắc cả bếp số tờ thiếu, không nêu tên ai."""
+	"""(tiêu đề, nội dung) lời nhắc. Nhắc cả bếp số món còn thiếu, không nêu tên ai."""
 	du = len(ten) - 3
-	return "Còn thiếu %d tờ giấy" % so, "%s%s. Mở Bảng thông báo ở Nhân sự, xung phong nhận một tờ." % (
-		", ".join(ten[:3]), " và %d tờ khác" % du if du > 0 else "")
+	return "Còn %d món chưa ghi giấy" % so, "%s%s. Ghi vào phiếu, sổ tay hay giấy trắng đều được, rồi chụp gửi nhóm Zalo bếp." % (
+		"; ".join(ten[:3]), " và %d món khác" % du if du > 0 else "")
 
 
 def moc_nhac(ca, bay_gio, da):

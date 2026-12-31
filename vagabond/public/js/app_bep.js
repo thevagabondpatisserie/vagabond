@@ -7842,17 +7842,18 @@ function btbO(xong, tong) {
   for (var i = 0; i < tong; i++) r += '<svg viewBox="0 0 26 30" width="24" height="28" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow:visible">' +
     CC_CUA.hinh([[3, 2], [17, 2], [23, 8], [23, 28], [3, 28]], 40 + i * 7, { to: i < xong ? '#5CCB7A' : '#fff', w: 1.8, bien: .5 }) + (i < xong ? CC_CUA.hinh([[7, 16], [11, 21], [19, 11]], 90 + i, { ho: 1, w: 2.4 }) : '') + '</svg>';
   return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin:10px 0 8px">' + r + '</div>';
-}var BTB_NUT = 'flex:none;width:auto;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:22px;background:#1F3FA8;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;font-family:inherit;cursor:pointer';
+}
+var BTB_NUT = 'flex:none;width:auto;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:22px;background:#1F3FA8;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;font-family:inherit;cursor:pointer';
 var BTB_NHE = 'flex:none;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 10px;border:1.5px solid #121619;border-radius:22px;background:#fffdf6;color:#121619;font-size:14px;font-weight:700;white-space:nowrap;font-family:inherit;cursor:pointer';
 var BTB_GON = 5;
 var BTB_XT = 'display:block;width:auto;min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;color:#1F3FA8;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-family:inherit;cursor:pointer';
-/* THUẦN: một món phải ghi giấy hôm nay. Đã ghi thì có dấu, chưa thì có nút xung phong. */
+/* THUẦN: một món phải ghi giấy hôm nay. Đã ghi thì có dấu, chưa thì có nút xung phong. Tên dài thì nút xuống dòng dưới, sát phải. */
 function btbMon(t, sua) {
-  return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:48px;padding:4px 0;border-top:1.5px solid rgba(18,22,25,.18)"><span style="flex:1;min-width:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere">' + h(t.ten) +
+  return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:48px;padding:4px 0;border-top:1.5px solid rgba(18,22,25,.18)"><span style="flex:1 1 ' + (!+t.xong && String(t.ten).length > (+sua ? 34 : 60) ? '100%' : '110px') + ';min-width:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere">' + h(t.ten) +
     (+t.xong ? '' : t.nhan ? '<span style="display:block;font-size:13px;color:#3b434a">' + (+t.cua_toi ? 'Bạn đang nhận' : h(t.nhan) + ' đang nhận') + '</span>' : '') + '</span>' +
     (+t.xong ? '<span style="flex:none;font-size:14px;font-weight:700;color:#14683A">✓ Đã ghi</span>' :
-      (!t.nhan ? '<button type="button" data-btblam="' + h(t.ma) + '" aria-label="Xung phong ghi ' + h(t.ten) + '" style="' + BTB_NUT + '">Xung phong</button>' : +t.cua_toi ? '<button type="button" data-btbthoi="' + h(t.ma) + '" style="' + BTB_NHE + '">Thôi nhận</button>' : '') +
-      (+sua ? '<button type="button" data-btbsua="' + h(t.ma) + '" aria-label="Xử lý món ' + h(t.ten) + '" style="' + BTB_NHE + '">⋯</button>' : '')) + '</div>';
+      '<span style="flex:none;display:flex;flex-direction:row;gap:8px;margin-left:auto">' + (!t.nhan ? '<button type="button" data-btblam="' + h(t.ma) + '" aria-label="Xung phong ghi ' + h(t.ten) + '" style="' + BTB_NUT + '">Xung phong</button>' : +t.cua_toi ? '<button type="button" data-btbthoi="' + h(t.ma) + '" style="' + BTB_NHE + '">Thôi nhận</button>' : '') +
+      (+sua ? '<button type="button" data-btbsua="' + h(t.ma) + '" aria-label="Xử lý món ' + h(t.ten) + '" style="' + BTB_NHE + '">⋯</button>' : '') + '</span>') + '</div>';
 }
 /* THUẦN: nút Xem thêm, Thu gọn của một danh sách trên tờ giấy bếp. */
 function btbXemThem(khoa, con, mo) {
@@ -7865,22 +7866,23 @@ function btbDoc(khoa, tua, phu, ds, mo) {
     (mo ? '<div style="margin-top:4px">' + ds.map(function (t) { return '<div style="font-size:15px;line-height:1.35;padding:7px 0;border-top:1.5px solid rgba(18,22,25,.18);overflow-wrap:anywhere">' + h(t) + '</div>'; }).join('') + '</div>'
       : '<div style="font-size:15px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere">' + h(ds.slice(0, 3).join('; ')) + '</div>') + btbXemThem(khoa, ds.length - 3, mo);
 }
-/* THUẦN: tờ giấy của một bếp: món phải ghi, bánh đếm số làm được, món không cần ghi. Danh sách tính từ Yêu cầu sản xuất, không chờ in giấy.
+/* THUẦN: tờ giấy của một bếp: món phải ghi, bánh đếm số làm được, món không cần ghi. Danh sách tính từ Yêu cầu sản xuất, không chờ in giấy. tre: món hôm qua còn nộp được tới trưa nay.
    mo: {khoá: 1} các danh sách đang bày hết. */
 function btbGiayBep(g, mo) {
   var tuan = g.tuan.map(function (x, i) {
-    return '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;font-size:13px;font-weight:600"><svg viewBox="0 0 30 30" width="28" height="28" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (x.du === 1 ? 'đủ giấy' : x.du === 0 ? (x.in ? 'chưa đủ giấy' : 'không in tờ nào') : 'chưa tới hạn') + '" style="overflow:visible">' +
+    return '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;font-size:13px;font-weight:600"><svg viewBox="0 0 30 30" width="28" height="28" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (x.du === 1 ? 'đủ giấy' : x.du === 0 ? (x.in ? 'chưa đủ giấy' : 'không tính') : 'chưa tới hạn') + '" style="overflow:visible">' +
       CC_CUA.hinh([[15, 3], [24, 7], [27, 15], [24, 24], [15, 27], [6, 24], [3, 15], [6, 7]], 130 + i * 9, { to: x.du === 1 ? '#FFD23F' : '#fff', tron: 1, w: 1.9, bien: .5 }) + (x.du === 1 ? CC_CUA.hinh([[9, 16], [13, 21], [21, 10]], 200 + i, { ho: 1, w: 2.4 }) : x.du === 0 && !x.in ? CC_CUA.hinh([[11, 15], [19, 15]], 230 + i, { ho: 1, w: 2 }) : x.du === 0 ? CC_CUA.hinh([[11, 11], [19, 19]], 210 + i, { ho: 1, w: 2 }) + CC_CUA.hinh([[19, 11], [11, 19]], 220 + i, { ho: 1, w: 2 }) : '') + '</svg>' + h(x.t) + '</span>';
   }).join('');
-  var ph = g.phai || [], xong = ph.filter(function (t) { return +t.xong; }).length, kp = 'p|' + g.bep, het = mo[kp], ds = het ? ph : ph.slice(0, BTB_GON);
+  var ph = g.phai || [], xong = ph.filter(function (t) { return +t.xong; }).length, kp = 'p|' + g.bep, kt = 't|' + g.bep, het = mo[kp], ds = het ? ph : ph.slice(0, BTB_GON);
   return btbDau(g.bep + ' · Giấy hôm nay') +
     (ph.length ? '<div style="font-size:24px;font-weight:700;line-height:1.2">Phải ghi ' + ph.length + ' món</div>' + btbO(xong, ph.length) +
       '<div style="font-size:15px;font-weight:600;margin-bottom:6px">' + (xong === ph.length ? 'Đủ rồi, cảm ơn cả bếp' : 'Đã ghi ' + xong + ', còn ' + (ph.length - xong)) + '</div>' +
       '<div style="font-size:14px;line-height:1.45;margin-bottom:8px;color:#3b434a">Ghi vào phiếu, sổ tay hay giấy trắng đều được, không cần chờ in. Ghi tên món, số cân từng thứ và mẻ ra bao nhiêu, rồi chụp gửi nhóm Zalo bếp.</div>' +
       ds.map(function (t) { return btbMon(t, g.sua); }).join('') + btbXemThem(kp, ph.length - BTB_GON, het)
-      : '<div style="font-size:18px;font-weight:700;line-height:1.3">Hôm nay không có món nào phải ghi</div>') +
+      : '<div style="font-size:18px;font-weight:700;line-height:1.3">' + (+g.chua ? 'Đang soạn danh sách món hôm nay. Mở lại sau vài phút.' : 'Hôm nay không có món nào phải ghi') + '</div>') +
+    ((g.tre || []).length ? '<div style="margin-top:14px;font-size:16px;font-weight:700">Hôm qua còn thiếu · ' + g.tre.length + ' món</div><div style="font-size:14px;line-height:1.45;color:#3b434a">Nộp trước 12 giờ trưa nay vẫn tính là đủ.</div>' + (mo[kt] ? g.tre : g.tre.slice(0, 3)).map(function (t) { return btbMon(t, g.sua); }).join('') + btbXemThem(kt, g.tre.length - 3, mo[kt]) : '') +
     btbDoc('b|' + g.bep, 'Bánh làm xong', 'Chỉ ghi số làm được và số hỏng.', g.banh || [], mo['b|' + g.bep]) +
-    btbDoc('k|' + g.bep, 'Không cần ghi', g.chia ? 'Đồ có sẵn trong tủ, hoặc tới lượt vào ngày khác trong tuần.' : 'Lấy đồ có sẵn trong tủ. Hết đồ phải làm mẻ mới thì ghi.', g.khong || [], mo['k|' + g.bep]) +
+    btbDoc('k|' + g.bep, 'Không cần ghi', 'Tuần này đã ghi, tới lượt vào ngày khác, hoặc đồ có sẵn trong tủ.', g.khong || [], mo['k|' + g.bep]) +
     '<div style="display:flex;flex-direction:row;gap:2px;margin:16px 0 6px">' + tuan + '</div><div style="font-size:15px;font-weight:600;line-height:1.45">' + h(g.cau) + '</div>';
 }
 var BTB_TOI_DA = 5;
@@ -7942,7 +7944,7 @@ function btbBam(e) {
   if (!o) return false;
   var DD = 'vagabond.giay_nop.danh_dau';
   if ((n = e.target.closest('[data-btbtai]'))) { btbTai(); return true; }
-  if ((n = e.target.closest('[data-btblam]'))) { btbGoi(DD, { ma: n.getAttribute('data-btblam'), viec: 'nhan' }, 'Bạn đã nhận tờ này. Chụp gửi nhóm Zalo bếp khi ghi xong.'); return true; }
+  if ((n = e.target.closest('[data-btblam]'))) { btbGoi(DD, { ma: n.getAttribute('data-btblam'), viec: 'nhan' }, 'Bạn đã nhận món này. Ghi xong thì chụp gửi nhóm Zalo bếp.'); return true; }
   if ((n = e.target.closest('[data-btbthoi]'))) { btbGoi(DD, { ma: n.getAttribute('data-btbthoi'), viec: 'thoi' }); return true; }
   if ((n = e.target.closest('[data-btbsua]'))) { btbSua(n.getAttribute('data-btbsua')); return true; }
   if ((n = e.target.closest('[data-btbhet]'))) { var b = n.getAttribute('data-btbhet'); if (b) btbS.giay[b] = btbS.giay[b] ? 0 : 1; else btbS.het = 1; btbVe(); return true; }
@@ -7957,14 +7959,14 @@ function btbBam(e) {
   return false;
 }
 function btbSua(ma) {
-  sheet('Tờ giấy này', [{ value: 'nop', label: 'Đã nộp rồi', phu: 'Dùng khi hệ thống không đọc được ảnh. App ghi lại tên bạn.' }, { value: 'bo', label: 'Hôm nay không làm món này', phu: 'Tờ được bỏ khỏi số phải nộp, cần ghi lý do.' }], '', async function (it) {
+  sheet('Món này', [{ value: 'nop', label: 'Đã ghi rồi', phu: 'Dùng khi hệ thống không đọc được ảnh. App ghi lại tên bạn.' }, { value: 'bo', label: 'Hôm nay không làm món này', phu: 'Món được bỏ khỏi số phải ghi, cần ghi lý do.' }], '', async function (it) {
     var ly = '';
     if (it.value === 'bo') {
       ly = await promptSheet('Vì sao hôm nay không làm?', 'Ví dụ: còn đủ trong tủ');
       if (ly === null) return;
-      if (!ly) return toast('Ghi lý do bỏ tờ này.', 3000);
+      if (!ly) return toast('Ghi lý do bỏ món này.', 3000);
     }
-    btbGoi('vagabond.giay_nop.danh_dau', { ma: ma, viec: it.value, ly_do: ly }, it.value === 'bo' ? 'Đã bỏ tờ này.' : 'Đã ghi là nộp rồi.');
+    btbGoi('vagabond.giay_nop.danh_dau', { ma: ma, viec: it.value, ly_do: ly }, it.value === 'bo' ? 'Đã bỏ món này.' : 'Đã đánh dấu là ghi rồi.');
   });
 }
 /* Hộp chung của bảng: tiêu đề, thân cuộn, nút chân. ve() trả {than, chan}; bam(e, hop) xử lý bấm. */
@@ -8044,7 +8046,7 @@ async function btbThuong() {
   function the(t) {
     return '<div style="border:1.5px solid #e4e7ec;border-radius:14px;padding:12px;margin-top:10px"><div style="font-size:16px;font-weight:700">Tuần ' + dmy(t.tuan).slice(0, 5) + ' tới ' + dmy(addDays(t.tuan, 5)).slice(0, 5) + '</div>' +
       t.bep.map(function (b) { return '<div style="font-size:15px;line-height:1.6">' + h(b.bep) + ': đủ giấy ' + b.so + ' ngày' + (+b.dat ? ', đạt' : +t.chot ? ', không đạt' : '') + '</div>'; }).join('') +
-      (t.tay || t.bo ? '<div style="font-size:14px;line-height:1.5;color:#4b5563">Quản lý bếp ghi tay ' + t.tay + ' tờ đã nộp, bỏ ' + t.bo + ' tờ</div>' : '') +
+      (t.tay || t.bo ? '<div style="font-size:14px;line-height:1.5;color:#4b5563">Quản lý bếp ghi tay ' + t.tay + ' món đã ghi, bỏ ' + t.bo + ' món</div>' : '') +
       '<div style="font-size:15px;line-height:1.6">' + t.so_nguoi + ' người được thưởng, ' + money(t.tien) + ' đ</div>' +
       (t.phieu ? '<button type="button" class="btn gh" data-tphieu="' + h(t.phieu) + '" style="margin:8px 0 0;min-height:48px">Mở phiếu thưởng đã soạn, ' + money(t.da_chi) + ' đ</button>'
         : +t.chot && t.so_nguoi ? '<button type="button" class="btn" data-tsoan="' + h(t.tuan) + '" style="margin:8px 0 0;min-height:48px">Soạn phiếu thưởng</button>'
@@ -33429,7 +33431,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1268';
+var APPVER = '1271';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

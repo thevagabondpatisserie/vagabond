@@ -847,3 +847,10 @@
 - Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
 - Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
 - Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).
+
+## Món phải ghi giấy trên Bảng thông báo của bếp (anh Việt 31/12/2026, v1271)
+- Anh dặn: bảng của Bếp Pastry và Bếp Baker liệt kê luôn món nào hôm nay phải ghi giấy, món nào không cần, dài thì Xem thêm; không chờ kế toán in giấy; ghi vào phiếu, sổ tay hay giấy nào cũng được, miễn có ghi.
+- Anh chọn "Mỗi món ghi một lần một tuần": hệ thống chia đều từ thứ Hai tới thứ Bảy, tối đa 15 món một bếp một ngày.
+- Phần suy luận của người làm, đổi được: cần từ 30% một mẻ hoặc chưa có công thức mới phải ghi; phiếu gửi từ 17 giờ là việc ngày mai; bánh thành phẩm chỉ ghi số làm được, số hỏng.
+- Không đoán: tên viết tay hợp hai món thì để quản lý bếp đánh dấu tay. Thiếu giấy không chặn Ra ca.
+- Một nguồn `giay_nop.lap_mon`, bung công thức chung với màn In giấy cho bếp (`giay_bep.bung_mon`). Ca chốt `thu_bang_tin_1262` (khung và bench).

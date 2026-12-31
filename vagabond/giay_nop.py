@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Giấy bếp phải nộp, đã nộp, xung phong, nhắc, và chốt tuần thưởng (anh Việt 30/12/2026). Phép tính ở giay_nop_thuan.py.
+"""Món bếp phải ghi giấy, đã ghi, xung phong, nhắc, và chốt tuần thưởng (anh Việt 30 và 31/12/2026). Phép tính ở giay_nop_thuan.py.
 
-- Bếp in tờ nào từ màn In giấy cho bếp thì tờ đó vào sổ `Vagabond To Nop`. In lại cùng món cùng ngày không thêm tờ.
-- Máy đọc ảnh nhóm Zalo xong (giay_bep_zalo.py) thì lượt chạy 10 phút ở đây so với tờ còn thiếu rồi đánh dấu đã nộp.
+- Mỗi 10 phút, `lap_mon` đọc phiếu Yêu cầu sản xuất rồi ghi các món từng bếp phải ghi giấy hôm nay vào sổ `Vagabond To Nop`, mỗi món một dòng.
+  Không chờ kế toán in giấy. Dòng loại khác `mon` là của cách đếm cũ theo tờ đã in, không đọc nữa.
+- Máy đọc ảnh nhóm Zalo xong (giay_bep_zalo.py) thì cùng lượt chạy đó so với món còn thiếu rồi đánh dấu đã ghi.
 - Thưởng: hệ thống KHÔNG tự chi. Giám đốc bấm Soạn phiếu thưởng, ra phiếu Thưởng nhân viên nháp đứng tên mình, xem rồi mới gửi.
   Tổng các tuần không vượt mức trần giám đốc đã duyệt."""
 
@@ -16,7 +17,7 @@ from vagabond import cham_cong as cc, giay_nop_thuan as T
 
 DT, DT_TH, DT_GIAY = "Vagabond To Nop", "Vagabond Thuong Giay", "Vagabond Giay Bep"
 KHOA_TH = "vgb_thuong_giay"
-O_TO = ["name", "ngay", "ngay_nhan", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc", "creation"]
+O_TO = ["name", "ngay", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc"]
 
 
 def _ten_bep(bp):
@@ -45,69 +46,80 @@ def la_giam_doc():
 	return bool(set(frappe.get_roles()) & VAI_GIAM_DOC)
 
 
-# ---------------------------------------------------------------- ghi tờ đã in
+# ---------------------------------------------------------------- món phải ghi hôm nay
 
-def ghi_in(cac, ngay_nhan=None):
-	"""Ghi các tờ vừa in: [{loai, ten, bep, mon: [{ma, ten}]}]. Gọi sau khi đã dựng xong giấy. Lỗi ở đây không được làm hỏng lượt in."""
-	if not cac:
+def _mon_phieu(ngay):
+	"""{mã: lượng} trên các phiếu Yêu cầu sản xuất bếp làm trong `ngay` (T.ngay_lam)."""
+	truoc = datetime.datetime.combine(ngay - datetime.timedelta(days=1), datetime.time(T.GIO_SANG_NGAY))
+	ra = {}
+	for r in frappe.db.sql("""select mi.item_code as ma, mi.stock_qty as sl, mi.schedule_date as nhan, mr.creation as lap
+		from `tabMaterial Request Item` mi join `tabMaterial Request` mr on mr.name = mi.parent
+		where mr.material_request_type = 'Manufacture' and mr.docstatus = 1 and mr.status != 'Stopped'
+			and (mi.schedule_date = %s or mr.creation >= %s)""", (ngay + datetime.timedelta(days=1), truoc), as_dict=True):
+		if r.nhan and T.ngay_lam(getdate(r.nhan), get_datetime(r.lap)) == ngay:
+			ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
+	return ra
+
+
+def lap_mon():
+	"""Soạn món phải ghi, bánh chỉ đếm số, món không cần ghi của từng bếp hôm nay. Phiếu tới thêm trong ngày thì soạn lại, từ 17 giờ thì thôi."""
+	from vagabond import giay_bep
+
+	bay, moi = now_datetime(), cac_bep()
+	nay = bay.date()
+	cu = _json(frappe.db.get_single_value(DT_TH, "ds_ngay"))
+	if cu.get("ngay") == str(nay) and bay.hour >= T.GIO_SANG_NGAY:
 		return
-	try:
-		frappe.db.savepoint("vgb_giay_nop")
-		nhan = getdate(ngay_nhan) if ngay_nhan else None
-		ngay = T.ngay_lam(nhan, now_datetime())
-		hs, moi = cc.toi(), cac_bep()
-		cua = _ten_bep(hs.bo_phan) if hs else ""
-		thieu = [m["ma"] for x in cac if not x.get("bep") for m in x["mon"]]
-		cua_mon = _bep_cua_mon(thieu) if thieu else {}
-		dang = cac_to(ngay, ngay)
-		for x in cac:
-			bep = T.ghep_bep(x.get("bep") or next((cua_mon.get(m["ma"]) for m in x["mon"]), ""), moi) or cua
-			if bep and x["loai"] == T.SO_LENH:
-				cu = T.so_lenh_cu(x, nhan, [t for t in dang if t.bep == bep and t.loai == T.SO_LENH])
-				if cu:
-					_in_lai_trang(cu.name, x, nhan)
-				else:
-					_them(ngay, nhan, bep, x)
-				continue
-			if not bep or T.da_co(x["mon"], [t for t in dang if t.bep == bep and t.loai == x["loai"] and not t.bo_luc]):
-				continue
-			_them(ngay, nhan, bep, x)
-			dang.append(frappe._dict(bep=bep, loai=x["loai"], mon=x["mon"], bo_luc=None))
-		frappe.db.commit()
-	except Exception:
-		try:
-			frappe.db.rollback(save_point="vgb_giay_nop")
-		except Exception:
-			frappe.db.rollback()
-		frappe.log_error(frappe.get_traceback(), "giay_nop: chưa ghi được tờ vừa in")
+	k = giay_bep.bung_mon(_mon_phieu(nay))
+	chua = {x["ma"] for x in k["khong_mon"]}
+	ghi = [{"ma": x["ma"], "ten": T.ten_gon(x["ten"].split(" (bán thành phẩm, chưa")[0]) + " (chưa có công thức)", "moi": 1, "me": 0} for x in k["khong_mon"]]
+	ghi += [{"ma": b["ma"], "ten": T.ten_gon(b["ten"]), "moi": 0, "me": flt(b["can"]) / flt(b["me"]) if flt(b["me"]) else 0} for b in k["chac"]]
+	nho = [{"ma": b["ma"], "ten": T.ten_gon(b["ten"])} for b in k["nho"]]
+	banh = [{"ma": x["ma"], "ten": x["ten"]} for x in giay_bep._mon_so_lenh(k["mon"]) if x["ma"] not in chua]
+	cua = {m: T.ghep_bep(b, moi) for m, b in _bep_cua_mon({x["ma"] for x in ghi + nho + banh}).items()}
+	to = cac_to(min(T.dau_tuan(nay), nay - datetime.timedelta(days=1)), nay, moi) if moi else []
+	lan, bang = _lan_ghi(nay), {}
+	for b in moi:
+		thuoc = lambda ds: [x for x in ds if cua.get(x["ma"]) == b]  # noqa: B023, E731
+		can = thuoc(ghi)
+		cac = _bo_phieu_huy([t for t in to if t.bep == b], nay, {x["ma"] for x in can})
+		giao = T.giao_mon(can, cac, nay, lan)
+		for x in giao:
+			_them(nay, b, x["ma"], x["ten"])
+		co = {T.ma_cua(t) for t in cac if t.ngay == nay} | {x["ma"] for x in giao}
+		bang[b] = {"banh": sorted(x["ten"] for x in thuoc(banh)), "khong": sorted(x["ten"] for x in can + thuoc(nho) if x["ma"] not in co)}
+	ds = {"ngay": str(nay), "bep": bang}
+	if ds != cu:
+		frappe.db.set_single_value(DT_TH, "ds_ngay", json.dumps(ds, ensure_ascii=False), update_modified=False)
 
 
-def _in_lai_trang(ten, x, nhan):
-	"""In lại một trang Sổ lệnh, kể cả trang đã nộp: ghi thêm món mới, không bỏ món của bản in trước."""
-	cu = json.loads(frappe.db.get_value(DT, ten, "mon", for_update=True) or "[]")
-	cap = {"bo_luc": None, "bo_boi": None, "bo_ly_do": None}  # tờ đã bỏ mà in lại là có làm
-	if len(x["mon"]) > 1:
-		cap.update(ten=x["ten"][:140], mon=json.dumps(T.gop_mon(cu, x["mon"]), ensure_ascii=False), ngay_nhan=nhan)
-	frappe.db.set_value(DT, ten, cap)
+def _bo_phieu_huy(cac, nay, can):
+	"""Phiếu vừa huỷ hay đổi: xoá dòng hôm nay không còn cần mà chưa ai đụng tới. Trả các dòng còn lại."""
+	thua = [t for t in cac if t.ngay == nay and T.ma_cua(t) not in can and not t.nop_luc and not t.bo_luc and not t.nhan_boi]
+	if thua:
+		frappe.db.sql("delete from `tab%s` where name in %%s and nop_luc is null and bo_luc is null and nhan_boi is null" % DT, (tuple(t.name for t in thua),))
+	return [t for t in cac if t not in thua]
 
 
-def _them(ngay, nhan, bep, x):
-	# Sổ lệnh: khoá theo trang và ngày nhận, món trên trang có thể đổi khi in lại.
-	khoa = T.khoa_to(ngay, bep, x["loai"], [x["mon"][0]["ma"], str(nhan or "")] if x["loai"] == T.SO_LENH else [m["ma"] for m in x["mon"]])
-	cu = frappe.db.get_value(DT, {"khoa": khoa}, ["name", "bo_luc"], as_dict=True)
-	if cu:
-		if x["loai"] == T.SO_LENH:
-			_in_lai_trang(cu.name, x, nhan)
-		elif cu.bo_luc:  # tờ đã bỏ mà in lại là có làm
-			frappe.db.set_value(DT, cu.name, {"bo_luc": None, "bo_boi": None, "bo_ly_do": None})
-		return
-	try:
-		d = frappe.get_doc({"doctype": DT, "ngay": ngay, "ngay_nhan": nhan, "bep": bep, "loai": x["loai"], "ten": x["ten"][:140],
-			"mon": json.dumps(x["mon"], ensure_ascii=False), "khoa": khoa})
-		d.flags.vgb_to_nop = True
-		d.insert(ignore_permissions=True)
-	except (frappe.UniqueValidationError, frappe.DuplicateEntryError):
-		pass  # hai máy in cùng lúc: máy kia đã ghi
+def _lan_ghi(nay):
+	"""{mã: ngày ghi gần nhất} trong 60 ngày."""
+	ra = {}
+	for r in frappe.db.sql("select mon, max(ngay) as ngay from `tab%s` where loai=%%s and nop_luc is not null and ngay >= %%s group by mon" % DT,
+			(T.MON, nay - datetime.timedelta(days=60)), as_dict=True):
+		ma = T.ma_cua({"mon": json.loads(r.mon or "[]")})
+		ra[ma] = max(getdate(r.ngay), ra.get(ma) or getdate(r.ngay))
+	return ra
+
+
+def _them(ngay, bep, ma, ten, nop_luc=None, giay=None):
+	khoa = T.khoa_mon(ngay, bep, ma)
+	if frappe.db.exists(DT, {"khoa": khoa}):
+		return None
+	d = frappe.get_doc({"doctype": DT, "ngay": ngay, "bep": bep, "loai": T.MON, "ten": ten[:140], "mon": json.dumps([{"ma": ma}]), "khoa": khoa,
+		"nop_luc": nop_luc, "giay": giay})
+	d.flags.vgb_to_nop = True
+	d.insert(ignore_permissions=True)
+	return d.name
 
 
 def _bep_cua_mon(cac_ma):
@@ -120,34 +132,15 @@ def _bep_cua_mon(cac_ma):
 		for i in frappe.get_all("Item", filters={"name": ["in", list(cac_ma)]}, fields=["name", "item_group"] + o, limit_page_length=0)}
 
 
-def ghi_can_me(cac_phieu, ngay_nhan=None):
-	"""Phiếu cân mẻ rời: mỗi bán thành phẩm một tờ. Phiếu thành phẩm không tính vì máy đọc ảnh chỉ nhận phiếu bán thành phẩm."""
-	ghi_in([{"loai": T.CAN_ME, "ten": x["ten"], "mon": [{"ma": x["ma"], "ten": x["ten"]}]} for x in cac_phieu if not x.get("tp")], ngay_nhan)
-
-
-def ghi_bo(cac, ngay_nhan):
-	"""Giấy in theo bộ bánh: một tờ giấy là một tờ phải nộp, trên đó có nhiều bán thành phẩm."""
-	ghi_in([dict(x, loai=T.CAN_ME) for x in cac], ngay_nhan)
-
-
-def ghi_so_lenh(cac_trang=None, ngay_nhan=None):
-	"""Sổ lệnh sản xuất. cac_trang: [(bếp, [món])] đúng như chia_so_lenh đã in, mỗi trang giấy một tờ phải nộp. Không có là tờ trống của bếp mình."""
-	gom = {}
-	for b, ds in cac_trang or [("", [])]:
-		gom.setdefault(T.goc_bep(b), (b, []))[1].append(ds)  # "Pastry" và "Bếp Pastry" là một bếp, đánh số trang chung
-	ghi_in([dict(x, bep=b) for b, ds in gom.values() for x in T.trang_so_lenh(ds, getdate(ngay_nhan) if ngay_nhan else None)], ngay_nhan)
-
-
 # ---------------------------------------------------------------- đọc
 
 def cac_to(tu, den, bep=None):
-	loc = {"ngay": ["between", [tu, den]]}
+	loc = {"loai": T.MON, "ngay": ["between", [tu, den]]}
 	if bep:
 		loc["bep"] = ["in", bep]
-	ds = frappe.get_all(DT, filters=loc, fields=O_TO, order_by="loai desc, creation asc", limit_page_length=0)
+	ds = frappe.get_all(DT, filters=loc, fields=O_TO, order_by="creation asc, name asc", limit_page_length=0)
 	for t in ds:
 		t.ngay = getdate(t.ngay)
-		t.ngay_nhan = getdate(t.ngay_nhan) if t.ngay_nhan else None
 		t.mon = json.loads(t.mon or "[]")
 		t.nop_luc = get_datetime(t.nop_luc) if t.nop_luc else None
 	return ds
@@ -169,7 +162,7 @@ def _json(v):
 
 
 def dang_doc_anh():
-	"""Đã bật đọc ảnh nhóm Zalo bếp chưa. Chưa thì tờ nào cũng hiện thiếu, nên không nhắc ai."""
+	"""Đã bật đọc ảnh nhóm Zalo bếp chưa. Chưa thì món nào cũng hiện thiếu, nên không nhắc ai và không gạch chéo ngày nào."""
 	from vagabond import zalo_gd as Z
 
 	return 1 if cint(frappe.db.get_single_value(Z.DT, "bat")) and frappe.db.get_single_value(Z.DT, "giay_nhom") else 0
@@ -182,45 +175,48 @@ def cho_bang():
 		return []
 	bay = now_datetime()
 	nay, dau, qua = bay.date(), T.dau_tuan(bay.date()), bay.date() - datetime.timedelta(days=1)
-	ds, cd = cac_to(min(dau, qua), nay, bep), cai_dat()
+	ds, cd, soan = cac_to(min(dau, qua), nay, bep), cai_dat(), _json(frappe.db.get_single_value(DT_TH, "ds_ngay"))
 	toi, doc, ra = frappe.session.user, dang_doc_anh(), []
+	mon = lambda t: {"ma": t.name, "ten": t.ten, "xong": 1 if t.nop_luc else 0, "nhan": t.nhan_ten or "", "cua_toi": 1 if t.nhan_boi == toi else 0}  # noqa: E731
 	for b in bep:
-		cua = [t for t in ds if t.bep == b]
-		# Giấy hôm qua còn nộp được tới trưa nay thì vẫn nằm trên bảng.
-		tre = T.dem_ngay(cua, qua, bay)["thieu"] if bay <= T.han_nop(qua) else []
-		n, tu = T.dem_ngay(cua, nay, bay), T.tuan(cua, dau, bay, cd["so_ngay_dat"])
-		ra.append({"bep": b, "xong": n["xong"], "tong": n["tong"], "ngay": str(nay), "tuan": tu["ngay"], "cau": T.cau_tuan(tu["so"], cd["so_ngay_dat"] if cd["bat"] else 0), "doc": doc, "sua": _sua_duoc(b),
-			"thieu": [{"ma": t.name, "ten": t.ten + (" (hôm qua)" if t.ngay == qua else ""), "nhan": t.nhan_ten or "", "cua_toi": 1 if t.nhan_boi == toi else 0} for t in tre + n["thieu"]]})
+		cua, tay = [t for t in ds if t.bep == b], (soan.get("bep") or {}).get(b) or {}
+		tu = T.tuan(cua, dau, bay, cd["so_ngay_dat"])
+		ra.append({"bep": b, "sua": _sua_duoc(b), "chua": 0 if soan.get("ngay") == str(nay) else 1, "cau": T.cau_tuan(tu["so"], cd["so_ngay_dat"] if cd["bat"] else 0),
+			"tuan": tu["ngay"] if doc else [dict(x, **{"in": 0}) for x in tu["ngay"]],
+			"phai": [mon(t) for t in sorted(cua, key=lambda t: 1 if t.nop_luc else 0) if t.ngay == nay and not t.bo_luc],
+			# Giấy hôm qua còn nộp được tới trưa nay thì vẫn nằm trên bảng.
+			"tre": [mon(t) for t in T.dem_ngay(cua, qua, bay)["thieu"]] if bay <= T.han_nop(qua) else [],
+			"banh": tay.get("banh") or [], "khong": tay.get("khong") or []})
 	return ra
 
 
 def _sua_duoc(bep):
-	"""Đánh dấu nộp tay, bỏ tờ: người phụ trách đúng bếp đó, giám đốc."""
+	"""Đánh dấu đã ghi, bỏ món: người phụ trách đúng bếp đó, giám đốc."""
 	if la_giam_doc():
 		return 1
 	tat, bp, _diem = cc.quan_ly_cua()
 	return 1 if tat or any(_ten_bep(x) == bep for x in bp) else 0
 
 
-# ---------------------------------------------------------------- thao tác trên tờ
+# ---------------------------------------------------------------- thao tác trên món
 
 @frappe.whitelist(methods=["POST"])
 def danh_dau(ma=None, viec=None, ly_do=None):
-	"""viec: nhan (xung phong), thoi (thôi nhận), nop (quản lý xác nhận đã nộp), bo (hôm nay không làm món này)."""
+	"""viec: nhan (xung phong), thoi (thôi nhận), nop (quản lý xác nhận đã ghi), bo (hôm nay không làm món này)."""
 	r = frappe.db.sql("select name, bep, ngay, nop_luc, nhan_boi, nhan_ten, bo_luc from `tab%s` where name=%%s for update" % DT, (str(ma or ""),), as_dict=True)
 	if not r or r[0].bep not in bep_cua_toi():
-		frappe.throw("Không thấy tờ này. Tải lại màn.", frappe.PermissionError)
+		frappe.throw("Không thấy món này. Tải lại màn.", frappe.PermissionError)
 	t, toi = r[0], frappe.session.user
 	if t.nop_luc or t.bo_luc:
-		frappe.throw("Tờ này đã xong rồi. Tải lại màn.")
+		frappe.throw("Món này đã ghi hoặc đã bỏ rồi. Tải lại màn.")
 	if viec == "nhan":
 		if t.nhan_boi and t.nhan_boi != toi:
-			frappe.throw("%s vừa nhận tờ này. Chọn tờ khác nhé." % (t.nhan_ten or "Người khác"))
+			frappe.throw("%s vừa nhận món này. Chọn món khác nhé." % (t.nhan_ten or "Người khác"))
 		ten = frappe.db.get_value("User", toi, "full_name") or toi
 		cap = {"nhan_boi": toi, "nhan_ten": ten, "nhan_luc": now_datetime()}
 	elif viec == "thoi":
 		if t.nhan_boi != toi:
-			frappe.throw("Tờ này không phải bạn đang nhận.")
+			frappe.throw("Món này không phải bạn đang nhận.")
 		cap = {"nhan_boi": None, "nhan_ten": None, "nhan_luc": None}
 	elif viec in ("nop", "bo"):
 		if not _sua_duoc(t.bep):
@@ -230,7 +226,7 @@ def danh_dau(ma=None, viec=None, ly_do=None):
 		else:
 			ly_do = " ".join(str(ly_do or "").split())[:200]
 			if not ly_do:
-				frappe.throw("Ghi lý do bỏ tờ này.")
+				frappe.throw("Ghi lý do bỏ món này.")
 			cap = {"bo_luc": now_datetime(), "bo_boi": toi, "bo_ly_do": ly_do}
 	else:
 		frappe.throw("Thao tác chưa đúng. Tải lại màn.")
@@ -247,7 +243,7 @@ def quet():
 	if not cint((frappe.db.sql("select get_lock(%s, 0)", (khoa,)) or [[0]])[0][0]):
 		return
 	try:
-		for viec in (khop_gan_day, nhac):
+		for viec in (khop_gan_day, lap_mon, nhac):
 			try:
 				viec()
 				frappe.db.commit()
@@ -258,27 +254,48 @@ def quet():
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 
 
+def _danh_muc(to):
+	"""Danh mục tra tên viết tay: mọi bán thành phẩm cân gram đang dùng, cộng món đang có trên sổ (thành phẩm chưa có công thức)."""
+	from vagabond.giay_bep_thuan import la_btp_can
+
+	ds = {i.name: i.item_name for i in frappe.get_all("Item", filters={"name": ["like", "BTP%"], "disabled": 0}, fields=["name", "item_name", "stock_uom"], limit_page_length=0)
+		if la_btp_can(i.name, i.item_name, i.stock_uom, 0)}
+	con = {T.ma_cua(t) for t in to} - set(ds)
+	ds.update({i.name: i.item_name for i in frappe.get_all("Item", filters={"name": ["in", sorted(con) or [""]]}, fields=["name", "item_name"], limit_page_length=0)})
+	return T.danh_muc([{"ma": m, "ten": t or m} for m, t in ds.items()])
+
+
 def khop_gan_day(chi_giay=None):
-	"""So ảnh giấy ba ngày gần đây với tờ còn thiếu. chi_giay: ca bench chỉ đọc các lượt ảnh của ca."""
-	nay = getdate()
+	"""So ảnh giấy ba ngày gần đây với món phải ghi. Món ghi thêm ngoài danh sách giao thì thêm một dòng đã ghi. chi_giay: ca bench chỉ đọc các lượt ảnh của ca."""
+	nay = now_datetime().date()
 	tu = nay - datetime.timedelta(days=3)
-	to = cac_to(tu, nay + datetime.timedelta(days=1))
-	if not any(not t.nop_luc and not t.bo_luc for t in to):
-		return 0
 	loc = {"luc": [">=", tu], "trang_thai": "Đã đọc"}
 	if chi_giay is not None:
 		loc["name"] = ["in", chi_giay]
-	n = 0
-	for g in frappe.get_all(DT_GIAY, filters=loc, fields=["name", "luc", "kq"], order_by="luc asc", limit_page_length=0):
+	cac = frappe.get_all(DT_GIAY, filters=loc, fields=["name", "luc", "kq"], order_by="luc asc", limit_page_length=0)
+	if not cac:
+		return 0
+	moi, dau = cac_bep(), T.dau_tuan(tu - datetime.timedelta(days=1))
+	to = cac_to(dau, nay, moi)
+	dm, n = _danh_muc(to), 0
+	for g in cac:
 		try:
 			giay = json.loads(g.kq or "[]")
 		except ValueError:
 			continue
 		luc = get_datetime(g.luc)
-		for ten in T.khop(giay, luc, to):
+		xong, them = T.khop(giay, luc, to, dm)
+		for ten in xong:
 			frappe.db.sql("update `tab%s` set nop_luc=%%s, giay=%%s where name=%%s and nop_luc is null and bo_luc is null" % DT, (g.luc, g.name, ten))
 			next(t for t in to if t.name == ten).nop_luc = luc
 			n += 1
+		cua = _bep_cua_mon([x["ma"] for x in them]) if them else {}
+		for x in them:
+			b = T.ghep_bep(cua.get(x["ma"]), moi)
+			ten = _them(x["ngay"], b, x["ma"], x["ten"], g.luc, g.name) if b else None
+			if ten:
+				to.append(frappe._dict(name=ten, ngay=x["ngay"], bep=b, mon=[{"ma": x["ma"]}], nop_luc=luc, bo_luc=None))
+				n += 1
 	return n
 
 
