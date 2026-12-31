@@ -263,7 +263,7 @@ CUA_NGO = {
 		"cai_dat_cuoi_ngay", "kiem_ky_hieu_hddt", "luu_cai_dat_cuoi_ngay", "chay_cuoi_ngay_ngay_bay_gio", "bu_email_xhd",
 		"tao_don_tay", "pos_bill_them", "ai_lam_gi", "xuat_hoa_don_dien_tu",
 		"xuat_hddt_con_thieu", "pos_kiem_sepay", "pos_do_tien", "pos_gan_tien", "pos_tien_bill", "pos_chuyen_tien",
-		"pos_ds_bill", "pos_chot", "pos_xoa", "pos_sua_don",
+		"pos_ds_bill", "pos_chot", "pos_xoa", "pos_sua_don", "soi_nham",
 		"pos_luu_don", "pos_ghi_so", "pos_ds_tuy_chon", "pos_ds_khuyen_mai",
 		"pos_chot_ca", "pos_link_xhd", "xhd_khach_xem", "xhd_khach_luu",
 		"xhd_khach_tra_mst", "ghi_hoa_don_thay_the", "go_hoa_don_thay_the", "bien_ban_thay_the",

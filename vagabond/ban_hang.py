@@ -738,11 +738,7 @@ def _chuan_ma_tham_chieu(pt, ma, bat_buoc=True):
 	den luc doi soat moi phat hien.
 	"""
 	q = pt_thanh_toan.theo_ten(pt) or {}
-	ma = re.sub(r"\s+", "", (ma or "").strip()).lstrip("#").upper()
-	if ma and pt == "GrabFood" and re.match(r"^\d{1,10}$", ma):
-		ma = "GF-" + ma
-	if ma and pt == "GreenSM Food" and re.match(r"^[A-Z0-9]{1,12}$", ma) and not ma.startswith("XSM"):
-		ma = "XSM-" + ma
+	ma = luat_thanh_toan.chuan_ma(pt, ma)
 	if not ma:
 		if q.get("bat") and bat_buoc:
 			frappe.throw(
@@ -754,6 +750,95 @@ def _chuan_ma_tham_chieu(pt, ma, bat_buoc=True):
 	if mau and not re.match(mau, ma):
 		frappe.throw(q.get("loi") or ("Mã tham chiếu %s không đúng dạng." % ma))
 	return ma
+
+
+@frappe.whitelist()
+def soi_nham(pt=None, ma=None, nguon=None, bill=None, name=None, an_ma=0, chi_ma=0, ngay=None, dong=None):
+	"""Thu ngân có đang chọn nhầm phương thức, nguồn đơn không (v1307, anh Việt 31/12/2026).
+
+	CHỈ ĐỌC, CHỈ NHẮC. Mọi màn tính tiền gọi trước khi lưu; màn quầy gọi thêm lúc vừa gõ mã
+	(chi_ma=1, không đọc sao kê, không dò bill). Trả {"nhac": [{loai, cau, doi: [{pt, nguon}]}]}.
+	dong: JSON [{pt, so_tien}] khi màn đang chia nhiều cách trả mà chưa lưu.
+	Bill đã lưu mà phương thức và mã giữ nguyên thì không soi mã lại: đã nhắc lúc lưu rồi.
+	"""
+	_kiem_quyen_ban()
+	from vagabond import thanh_toan_nhieu
+
+	pt = (pt or "").strip()
+	giu_nguyen = 0
+	dong = frappe.parse_json(dong) if dong else []
+	if name:
+		si = frappe.get_doc("Sales Invoice", name)
+		nguon, bill = si.custom_nguon, si.custom_pancake_display_id
+		giu_nguyen = pt == (si.vgb_pt_thanh_toan or "").strip() and (not (ma or "").strip()
+			or luat_thanh_toan.chuan_ma(pt, ma) == luat_thanh_toan.gon_ma(si.vgb_ma_tham_chieu))
+		dong = dong or thanh_toan_nhieu.dong_cua(si.name)
+	nguon = NGUON_CU.get((nguon or "").strip(), (nguon or "").strip())
+	nhac = []
+	if ma and not giu_nguyen:
+		x = luat_thanh_toan.nghi_nham(pt, ma, nguon, pt_thanh_toan.ds(chi_dung=True), _nguon_don(),
+			ma_bill=bill, an_ma=cint(an_ma), pt_ck=pt_ck.DS_CK)
+		if x:
+			nhac.append(x)
+	if cint(chi_ma):
+		return {"nhac": nhac}
+	x = _nham_tien_da_ve(pt, bill, dong)
+	if x:
+		nhac.append(x)
+	if not nhac and ma and not giu_nguyen:
+		x = _nham_ma_da_dung(pt, ma, name, ngay)
+		if x:
+			nhac.append(x)
+	return {"nhac": nhac}
+
+
+def _nham_tien_da_ve(pt, bill, dong=None):
+	"""Tiền SePay đã nhận ghi đúng mã bill này có hợp với cách trả đang chọn không.
+
+	Hai nhầm: chọn cách khác chuyển khoản dù tiền đã về ngân hàng, và chọn chuyển khoản của
+	ngân hàng khác (cùng phép với cửa ghi sổ `_kiem_tk_ck`, để biết ngay chứ không đợi ghi sổ)."""
+	bill = str(bill or "").strip().upper()
+	if not pt or not ma_bill.RE_MA.fullmatch(bill):
+		return None
+	tach = {}
+	for d in dong or []:
+		p = str(d.get("pt") or "").strip()
+		tach[p] = tach.get(p, 0) + flt(d.get("so_tien"))
+	if len(tach) < 2:
+		tach = {}
+		if pt == "Số dư trả trước":
+			return None
+	ck = [p for p in (tach or {pt: 0}) if pt_ck.la_ck(p)]
+	nhan, gd_ro = chiem_sao_ke.phan_ro(_sepay_bill(bill))[:2]
+	if nhan <= 0:
+		return None
+	if not ck:
+		return {"loai": "tien_da_ve", "doi": [] if tach else [{"pt": pt_ck.TEN_CK, "nguon": ""}],
+			"cau": "Ngân hàng đã nhận %s đ ghi đúng mã bill %s, nhưng đang chọn %s."
+			% (_tien(nhan), bill, ", ".join(tach) or pt)}
+	loai, ct = pt_ck.soat_tk_ck(ck[0], chiem_sao_ke.tien_theo_tk(gd_ro), pt_thanh_toan.ba_shinhan(), tach)
+	if loai == "doi":
+		return {"loai": "sai_ngan_hang", "doi": [] if tach else [{"pt": ct, "nguon": ""}],
+			"cau": "Tiền của bill %s về tài khoản của %s, nhưng đang chọn %s." % (bill, ct, ck[0])}
+	return None
+
+
+def _nham_ma_da_dung(pt, ma, name=None, ngay=None):
+	"""Mã bắt buộc (thẻ, sàn) đã nằm ở một bill khác cùng ngày."""
+	if not (pt_thanh_toan.theo_ten(pt) or {}).get("bat"):
+		return None
+	loc = {"vgb_ma_tham_chieu": luat_thanh_toan.chuan_ma(pt, ma), "posting_date": str(getdate(ngay or nowdate())),
+		"docstatus": ["<", 2], "vgb_huy": 0}
+	if name:
+		loc["name"] = ["!=", name]
+	ds = frappe.get_all("Sales Invoice", filters=loc, limit_page_length=1, order_by="creation desc",
+		fields=["name", "custom_pancake_display_id", "vgb_pt_thanh_toan", "grand_total", "creation"])
+	if not ds:
+		return None
+	r = ds[0]
+	return {"loai": "ma_da_dung", "doi": [], "cau": "Mã %s đã nhập ở bill %s lúc %s, %s đ, %s." % (
+		loc["vgb_ma_tham_chieu"], r.custom_pancake_display_id or r.name, str(r.creation)[11:16],
+		_tien(r.grand_total), r.vgb_pt_thanh_toan or "chưa chọn cách trả")}
 
 
 def _kiem_trung_ma(pt, ma, bo_qua=None):
@@ -7547,11 +7632,9 @@ def _kiem_tk_ck(si, pt, ds_gd):
 	kèm câu chỉ đúng nút. Codex #597 vòng 1: tiền về CẢ hai ngân hàng thì dòng
 	thanh toán phải chia đúng số từng ngân hàng, không thì chặn. Không biết tài
 	khoản (dòng thiếu Bank Account) thì không chặn (pt_ck.soat_tk_ck)."""
-	ds_gd = chiem_sao_ke.tach_gd("\n".join(str(x or "") for x in (ds_gd or [])))
-	if not ds_gd:
+	gd = chiem_sao_ke.tien_theo_tk(ds_gd)
+	if not gd:
 		return
-	gd = [(r[0], r[1]) for r in frappe.db.sql(
-		"select bank_account, deposit from `tabBank Transaction` where name in %(ds)s", {"ds": tuple(ds_gd)})]
 	from vagabond import thanh_toan_nhieu
 
 	tach = thanh_toan_nhieu.tach_theo_pt(thanh_toan_nhieu.dong_cua(si.name), flt(si.get("grand_total")))

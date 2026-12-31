@@ -1494,6 +1494,20 @@ async function scrPosBill(name) {
     };
   }
 
+  /* v1307: nhắc chọn nhầm trước mọi cửa lưu phương thức của màn này. Trả true là lưu tiếp. */
+  async function pbNham() {
+    if (!PB_PT) return true;
+    var nut = function (v) { return Array.prototype.filter.call(ptw ? ptw.querySelectorAll('.ptc') : [], function (b) { return b.getAttribute('data-pt') === v; })[0]; };
+    var x = await nhamHoi({ pt: PB_PT, ma: docO('pbMtc'), name: d.name }, function (y) { return !y.nguon && !!nut(y.pt); });
+    if (x.k === 'doi') {
+      var o = document.getElementById('pbMtc');
+      if (o && posLaCk(x.doi.pt)) o.value = '';
+      nut(x.doi.pt).click();
+      toast('Đã đổi sang ' + x.doi.pt + '. Kiểm lại rồi bấm lưu.', 4000);
+    }
+    return x.k === 'giu';
+  }
+
   /* ----- chot / ghi so (nghiep vu binh thuong, khong can OTP) ----- */
   async function luuVe(chot) {
     if (!PB_PT) return toast('Chọn phương thức thanh toán trước.');
@@ -1508,6 +1522,7 @@ async function scrPosBill(name) {
   }
   var nc = document.getElementById('pbChot');
   if (nc) nc.onclick = async function () {
+    if (!await pbNham()) return;
     var ok = await confirmSheet('Chốt hoá đơn ' + money(d.grand_total) + ' đ - ' + (PB_PT || 'chưa chọn'),
       'Khách đã thanh toán xong? Chốt xong hoá đơn thành doanh thu, ghi sổ được ngay.', 'Khách đã trả, chốt hoá đơn');
     if (ok) luuVe(false);
@@ -1517,6 +1532,7 @@ async function scrPosBill(name) {
   var nlp = document.getElementById('pbLuuPt');
   if (nlp) nlp.onclick = async function () {
     if (!PB_PT) return toast('Chọn phương thức thanh toán trước.');
+    if (!await pbNham()) return;
     busy(true);
     try {
       await api('vagabond.ban_hang.pos_chot', {
@@ -1531,6 +1547,7 @@ async function scrPosBill(name) {
   };
   var ng = document.getElementById('pbLuuDon');
   if (ng) ng.onclick = async function () {
+    if (!await pbNham()) return;
     var ok = await confirmSheet('Lưu đơn ' + money(d.grand_total) + ' đ',
       'Máy kiểm thông tin thanh toán rồi lưu nháp để xử lý theo lịch. Hàng tặng cần gửi Giám đốc duyệt trước.', 'Lưu đơn');
     if (ok) luuVe(true);
@@ -1724,6 +1741,7 @@ async function scrPosBill(name) {
   if (nls) nls.onclick = async function () {
     hutSua();
     if (nhap && !posSua.mon.length) return toast('Hoá đơn phải còn ít nhất một món.');
+    if (nhap && posSua.pt && !await pbNham()) return;
     var goi = {
       name: d.name, otp: posSua.otp,
       ghi_chu: posSua.ghi_chu || '', so_ban: posSua.so_ban || '',

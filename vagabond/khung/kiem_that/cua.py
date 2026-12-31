@@ -504,3 +504,4 @@ from vagabond.khung.kiem_that import thu_bill_cu_hom_nay_1271  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_may_soan_1287  # noqa: F401,E402
 # v1298 quầy bấm Khách đã lấy, màn Đơn hàng thấy ngay.
 from vagabond.khung.kiem_that import thu_khach_da_lay_1293  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_nham_pt_1307  # noqa: F401,E402

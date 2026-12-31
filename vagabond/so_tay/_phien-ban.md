@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1307
+- Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Gõ mã của phương thức khác, hoặc ngân hàng đã nhận tiền mà đang chọn cách trả khác, hệ thống hỏi có chọn nhầm không và có nút đổi giúp. Chỉ nhắc, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Thấy hộp Có chọn nhầm không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+
 ## v1304
 - Đặt in: hệ thống soát báo giá giúp Thu mua
 - Đổi file, kích thước khi đang xin báo giá in

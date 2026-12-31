@@ -73,6 +73,29 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 | Phương thức ... bắt buộc nhập mã tham chiếu | Gõ mã biên lai thẻ hoặc mã giao dịch |
 | Bán công nợ phải chọn khách hàng | Chọn khách; khách chưa có thì kế toán tạo trước |
 
+## Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Từ khoá: chọn nhầm phương thức, chọn nhầm nguồn, nhầm cách trả, nhầm mã, có chọn nhầm không, đổi sang, mã Grab, mã BeFood, mã thẻ, tiền đã về, nhầm Shinhan
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, Sales | Bán tại quầy, hoá đơn quầy, Chi tiết đơn, Nhập đơn tay | [[Đổi sang ...]], [[Để tôi kiểm lại]], [[Không nhầm, giữ ...]] |
+
+Hệ thống nhắc khi:
+- Mã đang gõ là mã của phương thức hoặc app khác, ví dụ chọn thẻ mà gõ mã GF-.
+- Đã gõ mã thẻ rồi lại chọn Tiền mặt hoặc Chuyển khoản.
+- Tiền đã về đúng mã bill mà đang chọn cách trả khác, hoặc sai ngân hàng (MB, Shinhan).
+- Mã vừa gõ đã nằm ở một bill khác cùng ngày.
+
+**Các bước**
+1. Gõ mã xong thấy khung vàng dưới ô mã: đúng là nhầm thì bấm [[Đổi sang ...]].
+2. Bấm lưu mà hiện hộp "Có chọn nhầm không?": bấm [[Đổi sang ...]], kiểm lại rồi bấm lưu lần nữa.
+3. Mã gõ sai thì bấm [[Để tôi kiểm lại]]. Chắc chắn đúng thì bấm [[Không nhầm, giữ ...]].
+
+**Lưu ý**
+- Chỉ nhắc, không chặn. Mạng chậm quá 3 giây thì bỏ qua lời nhắc.
+- Mã Payoo và Shinhan cùng dạng 6 ký tự, hệ thống không phân biệt được: nhìn tên trên bill cà thẻ.
+- Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.
+
 **Lưu ý**
 - Máy cảnh báo có bill cùng số tiền vừa lưu chưa đầy 2 phút: kiểm danh sách, dễ là bấm trùng.
 - Phí giao gõ SỐ TIỀN ở ô phí giao thu của khách.

@@ -20,7 +20,13 @@ Một phép thuần `luat_thanh_toan.nghi_nham`, một cửa đọc `ban_hang.so
 | N3. Đang chọn Tiền mặt, Chuyển khoản mà đã nhập mã thẻ trước đó | Đã nhập mã chuẩn chi, có phải khách trả thẻ? |
 | N4. Đang chọn cách khác Chuyển khoản mà SePay đã nhận tiền ghi đúng mã bill này | Ngân hàng đã nhận tiền của bill này |
 | N5. Mã đã có ở một bill khác cùng ngày | Nêu bill, giờ, số tiền |
+| N7. Chọn Chuyển khoản mà tiền về tài khoản Shinhan, hoặc ngược lại (Codex góp ý) | Đổi đúng ngân hàng, cùng phép `pt_ck.soat_tk_ck` với cửa ghi sổ |
 | N6. Đơn Tại chỗ, Mang về mà mã là của sàn (hoặc ngược lại, đơn sàn này mà mã của sàn kia) | Đổi nguồn đơn |
+
+## Các cửa đã nối (v1307)
+Tính tiền (`posLuuDon`, thêm dòng nhắc dưới ô mã), hoá đơn quầy (chốt, lưu đơn, lưu phương thức, lưu thay đổi), Chi tiết đơn Sales (lưu, ghi sổ), Nhập đơn tay, chia nhiều cách trả, số dư trả trước. Mạng lỗi hoặc quá 3 giây thì cho qua.
+
+Tránh nhắc sai: dãy số trơn chỉ kết luận khi phương thức đang chọn có mẫu riêng (Payoo nhận mọi dãy số nên im); bill chia nhiều cách có phần chuyển khoản thì không nhắc; bill đã lưu giữ nguyên mã thì không hỏi lại.
 
 ## Chỗ máy không phân biệt được
 - Payoo và Shinhan đều có mã 6 ký tự chữ và số: không đoán, để đối soát sáng hôm sau.
