@@ -384,6 +384,9 @@ TIN = {
 		"Ngày 7 và 17 (giờ sửa được): máy soạn sẵn đợt trả nhà cung cấp, thu mua thương lượng rồi gửi duyệt.", "viec", "kho"),
 	"tm_hang_giao_du": ("Thu mua", "Nhà cung cấp giao dư, chờ duyệt",
 		"Kho nhận hàng dư quá mức cho phép: món, số dư. Chọn nhập kho phần dư hoặc trả lại.", "viec", "kho"),
+	# v1308 (anh Việt 31/12/2026, tin_kho.py): chỉ thông báo điện thoại và chuông app, không vào nhóm Zalo.
+	"tm_hang_da_nhap": ("Thu mua", "Hàng bạn đặt đã nhập kho",
+		"Ngay khi Kho ghi sổ phiếu nhập, báo riêng người đặt trong app: số nhận, phần còn thiếu, ảnh phiếu giao.", "thong_bao", "kho"),
 	"tm_lech_phieu_giao": ("Thu mua", "Hoá đơn mua lệch hàng đã nhận (08:50)",
 		"08:50 mỗi sáng, chỉ món lệch: phiếu giao, kho nhận, hoá đơn. Mỗi hoá đơn báo một lần.", "viec", "kho"),
 	"kho_nhap_cho_kiem": ("Kho", "Phiếu nhập chờ kho đếm và ghi sổ",
@@ -1572,7 +1575,8 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None, chuong_giu=1, vao_nhom=1, chuong_rieng=None, vet=None, chi_giu=0, chi_app=0):
+		tru_giu=None, chuong_giu=1, vao_nhom=1, chuong_rieng=None, vet=None, chi_giu=0, chi_app=0,
+		day=None):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1599,6 +1603,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	chi_giu=1 (v1183): tin viết cho đúng người giữ ("đơn của bạn"): người giữ hợp lệ mà chưa nối Zalo thì chỉ nhận
 	chuông app, KHÔNG gửi sang Zalo riêng của người khác cùng bộ phận. Không ai hợp lệ thì vẫn về bộ phận.
 	chi_app=1 (v1251): không gửi Zalo dưới mọi hình thức, kể cả Zalo riêng của người giữ: chỉ thông báo điện thoại và chuông app.
+	day=(tiêu đề, thân) (v1308): chữ riêng của thông báo điện thoại cho người giữ, thay câu "Việc tới lượt bạn" khi tin chỉ để biết.
 	chuong_rieng (v1183): hàm trả {tài khoản: {"tieu_de", "dong", "noi_dung", "link"}}, chỉ gọi khi KHÔNG
 	nhóm Zalo nào nhận: tin vào chuông và thông báo điện thoại của đúng người đó. Tin không khai thì vào chuông của
 	bộ phận (chuong.py). Trước đây tin không nhóm nào nhận chỉ nằm ở Error Log, 29/12/2026 mạng Bếp đổi mà
@@ -1609,12 +1614,13 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
 	Redis hỏng lúc xếp hàng thì tin vẫn nằm trong sổ, nhịp quet_cho_gui gửi bù."""
 	try:
-		if getattr(frappe.flags, "vagabond_kiem_that", False) or not _bat():
+		# v1308 (Codex #1351): công tắc bắn tin Zalo không tắt tin chỉ nằm trong app.
+		if getattr(frappe.flags, "vagabond_kiem_that", False) or not (chi_app or _bat()):
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
 			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom,
-			"chuong_rieng": chuong_rieng, "chi_giu": chi_giu, "chi_app": chi_app}
+			"chuong_rieng": chuong_rieng, "chi_giu": chi_giu, "chi_app": chi_app, "day": day}
 		if not nguoi_giu and not mang and not chi_chat:
 			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
 			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
@@ -1709,7 +1715,8 @@ def _ghi_hop_thu(tin):
 			nhan = []
 		if chuong and not tin.get("khong_chuong"):
 			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
-			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh))
+			them = {"day": tin["day"]} if tin.get("day") else {}
+			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh, **them))
 	if not tin.get("vao_nhom", 1):
 		nhan = [n for n in nhan if n.get("rieng")]
 	if tin.get("chi_app"):

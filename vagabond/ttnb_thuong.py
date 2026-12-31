@@ -199,8 +199,8 @@ def nhac(doc):
 		ra.append("%s đã có thưởng cùng ngày sự kiện ở %s" % (dong[nv], ", ".join(sorted(set(ds)))))
 	for nv in sorted(bang_ns.an(set(dong))):
 		ra.append("%s đang chọn không gửi Phòng Nhân sự, nên khoản này không có trong tệp tính lương" % dong[nv])
-	minh = frappe.db.get_value("Employee", {"user_id": doc.nguoi_tao}, "name") if doc.nguoi_tao else None
-	if minh in dong:
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+	if set(nv_cua_tk(doc.nguoi_tao)) & set(dong):
 		ra.append("Người lập phiếu có tên trong danh sách thưởng")
 	return ra
 

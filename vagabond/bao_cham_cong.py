@@ -133,10 +133,11 @@ def chuong_theo_nguoi(cd, dong, soan_nv, soan_ql, cua=None):
 	"""v1183: tin của từng người khi không nhóm Zalo nào nhận (kenh_zalo.bao chuong_rieng). dong: các dòng có
 	nhan_vien, bo_phan, diem. Nhân viên đọc phần của mình (soan_nv), quản lý xếp lịch của bộ phận hay điểm đọc
 	phần mình quản lý (soan_ql). cua(dòng): các mã nhân viên của dòng. Dòng nào không có quản lý thì tới giám đốc."""
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
 	cua = cua or (lambda r: [r.get("nhan_vien")])
 	nv = {n for r in dong for n in cua(r) if n}
-	tk = {e.name: e.user_id for e in frappe.get_all("Employee", filters={"name": ["in", sorted(nv) or [""]]},
-		fields=["name", "user_id"], limit_page_length=0) if e.user_id} if soan_nv else {}
+	tk = tai_khoan_nv(sorted(nv)) if soan_nv else {}
 	minh, ql, gd = {}, {}, None
 	for r in dong:
 		for n in cua(r) if soan_nv else []:

@@ -104,7 +104,7 @@ def _():
 
 
 # Chữ cam còn được dùng: trạng thái, lỗi, nhắc hạn và nhãn nhỏ. Không có tên bánh hay tiêu đề.
-CAM_DUOC = {".td-tren", ".gb-dau.gb-nhac b", ".kenh-bong.kenh-chuong .kenh-icon-chuong", ".loi", ".trang-thai-don.vang", ".vang", ".td-dau span:first-child"}
+CAM_DUOC = {".td-tren", ".gb-dau.gb-nhac b", ".loi", ".trang-thai-don.vang", ".vang", ".td-dau span:first-child"}
 
 
 @ca("v1135 anh Việt 28/12/2026: tên bánh và tiêu đề trên nền đen là xanh Robin, chữ cam chỉ còn ở trạng thái và lời nhắc")

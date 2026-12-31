@@ -400,7 +400,7 @@ header, .navbar, .web-footer, footer {display:none!important}
 #db-lop h3{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700}
 #db-lop p{margin:4px 0 8px;font-size:13px;line-height:1.45;color:#4B5359}
 #db-lop .db-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#db-lop #db-chup:only-of-type{grid-column:1/-1}
+#db-lop #db-chup:only-of-type,#db-lop #db-khay{grid-column:1/-1}
 #db-lop input[type=text]{height:46px;border:1.5px solid #cfd6d8;border-radius:12px;background:#fff;color:#121619;font:16px "Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 12px}
 #db-lop input[type=text]:focus{outline:none;border-color:var(--muc);box-shadow:0 0 0 3px rgba(15,138,126,.15)}
 #db-lop #db-tim{width:100%;margin-top:8px}
@@ -411,7 +411,7 @@ header, .navbar, .web-footer, footer {display:none!important}
 #db-lop .db-bao.loi{color:#C2361F;font-weight:600}
 #db-lop #db-ds{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px;overflow-anchor:none}
 #db-lop .db-mon:focus-within,#db-lop .db-mon.dang{background:#EAF6F4;box-shadow:-16px 0 0 #EAF6F4,16px 0 0 #EAF6F4}
-#db-lop.mot .db-nut,#db-lop.mot #db-tim,#db-lop.mot .db-loc{display:none}
+#db-lop.mot .db-nut,#db-lop.mot #db-dskhay,#db-lop.mot #db-tim,#db-lop.mot .db-loc{display:none}
 #db-lop.mot .db-mon{border-bottom:0}
 #db-lop .db-mon{padding:12px 0;border-bottom:1px solid #eef0f1}
 #db-lop .db-hang{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -665,6 +665,14 @@ body{background:radial-gradient(60% 320px at 100% 0,rgba(79,219,242,.38),transpa
 #db-lop p{margin:0;color:var(--chu3)}
 #db-lop .db-nut{margin-top:12px}
 #db-lop .db-nut button{border-color:var(--muc)}
+#db-lop #db-khay{background:var(--muc);color:#fff}
+#db-lop #db-dskhay{display:flex;gap:8px;overflow-x:auto}
+#db-lop #db-dskhay:not(:empty){margin-top:8px}
+#db-lop .db-kh{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--vien);border-radius:16px;padding:4px 8px 4px 4px;font-size:13px;color:var(--chu2)}
+#db-lop .db-kh a{flex:none;display:block}
+#db-lop .db-kh img{display:block;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#F3F1EC}
+#db-lop .db-kh b{display:block;font-weight:600;color:var(--muc)}
+#db-lop .db-kh button{border:0;padding:0 8px;font-size:14px;color:var(--loi)}
 #db-lop input[type=text]{font-family:inherit;font-size:16px;height:48px;border:1px solid rgba(18,22,25,.14);border-radius:18px}
 #db-lop input[type=text]:focus{border-color:var(--robin);box-shadow:0 0 0 4px rgba(79,219,242,.28)}
 #db-lop .db-loc button{flex:none;padding:0 14px;color:var(--chu2);font-weight:500}
@@ -680,7 +688,7 @@ body{background:radial-gradient(60% 320px at 100% 0,rgba(79,219,242,.38),transpa
 #db-lop #db-day button{border-color:var(--muc);min-height:52px;font-size:17px;border-radius:999px;padding:0 20px}
 /* Đếm một món: tấm vừa đủ một món, không dòng hướng dẫn, không khoảng trống. */
 #db-lop.mot .db-tam{height:auto;max-height:96vh;max-height:96dvh}
-#db-lop.mot p{display:none}
+#db-lop.mot p,#db-lop.khay p{display:none}
 #db-lop.mot #db-ds{flex:0 1 auto;min-height:168px}
 #db-lop.mot .db-mon:focus-within{background:transparent;box-shadow:none}
 #db-lop.mot .db-mon{padding-top:16px}

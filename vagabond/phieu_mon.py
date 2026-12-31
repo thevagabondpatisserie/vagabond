@@ -83,15 +83,16 @@ def da_in_theo_dong(lan_in, lan_sua):
 
 	lan_in: các [[dòng, số ly]]; lan_sua: các [[dòng cũ, dòng mới, số lượng mới]].
 	Dòng mới mang theo phần đã in của dòng cũ, không quá số lượng mới: bớt ly đã in
-	rồi gọi lại thì phiếu vẫn ra."""
+	rồi gọi lại thì phiếu vẫn ra. Dòng cũ tách làm nhiều dòng thì phần tử thứ tư là số ly
+	đã chia cho các dòng tách đứng trước: ly đã in không ra lại, ly chưa in không mất."""
 	thang, tu = {}, {}
 	for ds in lan_in:
 		for dong, sl in ds:
 			thang[dong] = thang.get(dong, 0.0) + float(sl or 0)
 	for ds in lan_sua:
-		for cu, moi, sl in ds:
-			if cu != moi:
-				tu[moi] = (cu, float(sl or 0))
+		for x in ds:
+			if x[0] != x[1]:
+				tu[x[1]] = (x[0], float(x[2] or 0), float(x[3] or 0) if len(x) > 3 else 0.0)
 
 	def so(dong):
 		chuoi, thay = [dong], {dong}
@@ -101,10 +102,20 @@ def da_in_theo_dong(lan_in, lan_sua):
 		co = thang.get(chuoi.pop(), 0.0)
 		while chuoi:
 			d = chuoi.pop()
-			co = min(co, tu[d][1]) + thang.get(d, 0.0)
+			co = min(max(co - tu[d][2], 0.0), tu[d][1]) + thang.get(d, 0.0)
 		return co
 
 	return so
+
+
+def cap_sua(giu_lai):
+	"""[(dòng cũ, dòng mới, số lượng mới)] theo thứ tự trên bill -> thêm số ly mà các dòng
+	khác cùng tách từ dòng cũ đó đã nhận trước. THUẦN."""
+	ra, da_chia = [], {}
+	for cu, moi, sl in giu_lai:
+		ra.append([cu, moi, sl, da_chia.get(cu, 0.0)])
+		da_chia[cu] = da_chia.get(cu, 0.0) + float(sl or 0)
+	return ra
 
 
 def chia_luot(dong, luot):
@@ -323,7 +334,7 @@ def neo_luot_cu(name):
 
 def ghi_sua(name, cap):
 	"""ban_hang.pos_sua_don gọi trước commit, cùng giao dịch với bản sửa: `cap` là
-	[[dòng cũ, dòng mới, số lượng mới]]. Lượt in đang chạy ở máy khác ghi theo dòng cũ
+	[[dòng cũ, dòng mới, số lượng mới, số ly đã chia trước]] (cap_sua). Lượt in đang chạy ở máy khác ghi theo dòng cũ
 	vẫn được lần tới dòng mới, nên không cần khoá."""
 	cap = [x for x in cap if x[0] != x[1]]
 	if not cap:

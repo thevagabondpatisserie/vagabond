@@ -410,6 +410,12 @@ def _kho_diem_ban(doc):
 	return (d or {}).get("kho_tang") or ""
 
 
+def kho_cua_dong(doc, dong, kho):
+	"""Kho trừ của MỘT dòng hàng. Đơn sỉ (hoá đơn có kho riêng): mỗi món ở kho của nó, ghi trên dòng (v1287). Hoá đơn
+	bán lẻ: luôn là `kho` của điểm bán. Hoá đơn sỉ trước v1287 mọi dòng cùng một kho nên đọc ra đúng như cũ."""
+	return (dong.get("warehouse") or kho) if doc.get(O_KHO_XUAT) else kho
+
+
 def _hang_ton(doc):
 	return [d for d in doc.get("items") or []
 		if d.get("item_code") and frappe.get_cached_value("Item", d.item_code, "is_stock_item")]
@@ -510,13 +516,15 @@ def ban_chuan_bi(doc):
 		return
 	try:
 		tk632 = _kiem_cau_hinh(kho, doc.company)
+		for k in sorted({kho_cua_dong(doc, d, kho) for d in hang} - {kho}):
+			_kiem_cau_hinh(k, doc.company)
 	except Exception as loi:
 		frappe.clear_last_message()
 		_bo_tru_kho(doc, "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi)
 		return
 	doc.update_stock = 1
 	for d in hang:
-		if d.warehouse != kho:
+		if d.warehouse != kho_cua_dong(doc, d, kho):
 			d.warehouse = kho
 			d.batch_no = None
 			d.serial_and_batch_bundle = None

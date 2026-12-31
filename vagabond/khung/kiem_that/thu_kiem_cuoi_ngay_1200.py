@@ -12,7 +12,7 @@ import json
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, cint, getdate, nowdate
+from frappe.utils import add_days, cint, get_datetime, getdate, nowdate
 
 from vagabond import diem_ban, kiem_banh, kiem_cuoi_ngay as K, kiem_kho, mua_vu, nhan_banh as nb
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cau_loi, chu_thu, dung, la
@@ -70,6 +70,18 @@ def _quay():
 		p = {x["ma"]: x for x in K.phieu_dem(q["ma"], ngay)["dong"]}
 		la("chưa đếm thì không có số máy", (p[a]["ket"], [x["so"] for x in p[a]["lo"]]), (None, [None]))
 		dung("câu trả lời không có số còn", "co_the_ban" not in json.dumps(p) and "da_ban" not in json.dumps(p))
+		# v1299: từ 20:00 món chưa đếm không có số Còn ở bảng, ở câu trả lời khi sửa ô, ở khối Món trên sàn.
+		toi = get_datetime("%s 20:00:00" % ngay)
+		with patch.object(kiem_kho, "now_datetime", lambda: toi):
+			m = {x["ma_hang"]: x for x in kiem_kho.bang(q["ma"], ngay)["dong"]}
+			la("giấu cả hai món", [(m[x]["an_con"], m[x]["co_the_ban"], m[x]["da_ban"]) for x in (a, b)], [(1, None, None)] * 2)
+			la("mã giấu", kiem_kho.ma_an_con(q["ma"], ngay), {a, b})
+			la("sửa ô khác cũng không lộ", kiem_kho.luu_o(q["ma"], ngay, a, "hong", 0)["co_the_ban"], None)
+			la("màn bán hàng vẫn có số", kiem_kho.con_lai(q["ma"], ngay).get(a), 6)
+			K.luu_dem(q["ma"], ngay, json.dumps([{"ma": a, "so": {"kiem_tay": 6}}]))
+			m = {x["ma_hang"]: x for x in kiem_kho.bang(q["ma"], ngay)["dong"]}
+			la("đếm món a thì chỉ món a hiện", [m[x]["co_the_ban"] for x in (a, b)], [6, None])
+			la("mã còn giấu", kiem_kho.ma_an_con(q["ma"], ngay), {b})
 		kq = {x["ma"]: x for x in K.luu_dem(q["ma"], ngay, json.dumps([{"ma": a, "so": {"kiem_tay": 6}}, {"ma": b, "so": {"kiem_tay": 0}}]))["dong"]}
 		la("món a khớp, món b thiếu 5", (kq[a]["ket"]["lech"], kq[b]["ket"]["lech"], kq[b]["ket"]["may"]), (0, -5, 5))
 		ban[a] = 5
