@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1295
+- Chấm công: vào ca, ra ca
+- Bạn đồng hành trên màn Chấm công
+Sửa: Mở Chấm công là thấy trọn nút Vào ca, Ra ca, không phải cuộn. Bạn đồng hành, lời chào, giờ ca phát sinh và thẻ nhắc nằm ngay dưới nút. | Chấm công: vào ca, ra ca
+
 ## v1294
 - Tạo mã hàng mới ngay trên báo giá
 - Máy mới về: chụp tem, và mua lại đúng máy cũ
