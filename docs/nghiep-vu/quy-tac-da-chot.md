@@ -879,3 +879,10 @@
 - Anh chọn "Chỉ ghi lỗi, không tính tiền": phiếu lưu lỗi, nhân viên xem được, dùng khi đánh giá hoặc xét thưởng Tết. Không trừ tiền, không trừ phép, không vào công hay tệp tính lương. Điều 127 Bộ luật Lao động 2019 cấm phạt tiền, cắt lương thay kỷ luật.
 - Quên Ra ca đi theo luật riêng của chấm công, trừ phép được (anh nhắc lại 23:15 cùng ngày). Không gợi ý phiếu phạt cho lỗi này để khỏi phạt hai lần.
 - Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không dựng form thứ hai. Một nguồn `phieu_phat_ns.py`; ca chốt `thu_phieu_phat_1273` (khung và bench).
+
+## Bill ngày cũ ghi sổ bù không hiện ở Hôm nay; một mã QR nhận tiền hai khách (anh Việt 31/12/2026, v1281)
+- Anh Việt: "bỏ ra khỏi cái màn hôm nay để cho các bạn bán hàng cho an tâm." Danh sách hoá đơn và bảng Chốt ca của quầy đếm theo ngày bán gốc (`ban_hang._bill_cua_ngay`, cùng luật `ngay_ban`). Ngày hoá đơn, sổ cái, báo cáo doanh thu giữ nguyên. Điểm không có quầy vẫn theo ngày hoá đơn.
+- Người gắn tay thì máy theo: khoản chuyển khoản đã gắn số ngân hàng vào bill nào thì bill khác không tính khoản đó, dù nội dung mang mã của bill khác.
+- Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
+- Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
+- Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
