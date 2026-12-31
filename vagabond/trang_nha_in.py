@@ -21,7 +21,7 @@ import re
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from vagabond.trang_nha_in_thuan import (CAU_HET, CAU_TEP, DAI_MA, DUOI_XEM, DUONG, HAN_NGAY, TOI_DA_CHO, con_mo, cong_khai, dung_html,
+from vagabond.trang_nha_in_thuan import (CAU_DOI, CAU_HET, CAU_SUA, CAU_TEP, DAI_MA, DUOI_XEM, DUONG, HAN_NGAY, TOI_DA_CHO, con_mo, cong_khai, dau_trang, dung_html,
 	link, nhan_gia, tach_duong, ten_tep_an_toan, tep_in)
 
 
@@ -82,8 +82,9 @@ def _loi(cau):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=3600)
-def gui_gia(ma=None, khoa=None, ten_nha_in=None, so_luong=None, tong=None, ngay_giao=None, ghi_chu=None):
-	"""Nhà in gửi báo giá qua link. khoa do trang sinh một lần: bấm hai lần, mạng gửi lại vẫn một báo giá."""
+def gui_gia(ma=None, khoa=None, ten_nha_in=None, so_luong=None, tong=None, ngay_giao=None, ghi_chu=None, ban=None):
+	"""Nhà in gửi báo giá qua link. khoa do trang sinh một lần: bấm hai lần, mạng gửi lại vẫn một báo giá.
+	ban là dấu của quy cách và file trên trang nhà in đang xem (dau_trang): giá theo bản cũ thì không nhận."""
 	from vagabond import cong_ncc, dat_in
 	if not cong_ncc._dung_mien():
 		return _loi(CAU_HET)
@@ -95,8 +96,12 @@ def gui_gia(ma=None, khoa=None, ten_nha_in=None, so_luong=None, tong=None, ngay_
 		return _loi(CAU_HET)
 	if any(r.khoa_gui == khoa for r in doc.bao_gia):
 		return {"ok": 1}
+	if dat_in.dang_sua_mau(doc.as_dict()):
+		return _loi(CAU_SUA)
 	if not nhan_gia(doc.as_dict()):
 		return _loi("The Vagabond đã chọn xong báo giá cho yêu cầu này. Trân trọng cảm ơn Quý đơn vị.")
+	if str(ban or "") != dau_trang(doc.as_dict()):
+		return _loi(CAU_DOI)
 	d, thieu = dat_in.chuan_gia({"ten_nha_in": ten_nha_in, "so_luong": so_luong, "tong": tong, "ngay_giao": ngay_giao, "ghi_chu": ghi_chu})
 	if not d["ten_nha_in"]:
 		return _loi("Vui lòng ghi tên nhà in.")

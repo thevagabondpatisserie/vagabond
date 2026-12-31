@@ -11,6 +11,16 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1284
+- Đặt in: hệ thống soát báo giá giúp Thu mua
+- Đổi file, kích thước khi đang xin báo giá in
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
+Mới: Báo giá in chờ duyệt có sẵn điểm bất thường, giá các lần mua trước, mức nên đề nghị và lời nhắn thương lượng để gửi nhà in. | Đặt in: hệ thống soát báo giá giúp Thu mua
+Mới: Mẫu in đã duyệt mà cần đổi file hay kích thước thì bấm Đổi file, kích thước, không phải tạo lại brief; link đã gửi nhà in giữ nguyên. | Đổi file, kích thước khi đang xin báo giá in
+Mới: Nút Chia sẻ link mở thẳng bảng chia sẻ của điện thoại để chọn Zalo. | Gửi nhà in và ghi báo giá in
+Việc Thu mua: Mở báo giá in chờ duyệt, đọc các dòng nhắc, bấm So giá ở đúng mặt hàng đã từng mua nếu mẫu chưa có giá cũ. | Đặt in: hệ thống soát báo giá giúp Thu mua
+
 ## v1273
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 - Phiếu phạt: nhân viên xem và gửi ý kiến

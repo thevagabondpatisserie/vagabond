@@ -580,7 +580,7 @@ Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đ
 
 **Các bước**
 1. Mở brief, bấm [[Gửi nhà in]]. Kiểm chất liệu, số lượng, quy cách rồi bấm [[Tạo link và chép]].
-2. Mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
+2. Trên điện thoại bấm [[Chia sẻ link]] rồi chọn Zalo; hoặc mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
 3. Nhà in mở link: xem quy cách, tải file in, điền giá, bấm Gửi báo giá. Giá vào thẳng brief, Thu mua nhận tin.
 4. Nhà in gửi báo giá qua Zalo thì bấm [[Ghi báo giá]], chọn ảnh hoặc PDF. Hệ thống đọc và điền giúp; so lại rồi bấm [[Gửi Thu mua duyệt]].
 
@@ -588,6 +588,45 @@ Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đ
 - Link mở được 30 ngày. Nhà in không thấy giá cũ, đơn khách, báo giá của nhà khác. Gửi nhầm thì bấm [[Tắt link]].
 - Nhà in gửi trùng: bấm [[Bỏ báo giá]] ở dòng đó.
 - Tổng tiền là số phải trả, đã gồm thuế.
+
+## Đổi file, kích thước khi đang xin báo giá in
+Từ khoá: đổi file in, sửa kích thước, sai kích thước, sửa brief in, làm lại brief, thay file nhà in
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Designer, Marketing, Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Đổi file, kích thước]] |
+
+Mẫu đã duyệt mà cần sửa thì không đóng brief, không tạo lại.
+
+**Các bước**
+1. Mở brief, bấm [[Đổi file, kích thước]], ghi cần đổi gì.
+2. Đổi kích thước, chất liệu: người giao brief bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+3. Designer nộp file mới, mẫu được duyệt lại rồi xin báo giá tiếp.
+4. Nhắn nhà in mở lại đúng link cũ để xem file mới và gửi giá.
+
+**Lưu ý**
+- Báo giá theo mẫu cũ thôi dùng, kể cả giá đã duyệt.
+- Trong lúc sửa, link báo đang cập nhật file, nhà in không tải được file cũ.
+- Đã có đơn mua thì huỷ đơn trước. Đã đặt in thì bấm [[In lại mẫu này]].
+
+## Đặt in: hệ thống soát báo giá giúp Thu mua
+Từ khoá: soát giá in, giá in cao, giá bất thường, giá cũ, lịch sử mua, thương lượng giá in, trả giá nhà in, hàng gần giống
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Chép lời thương lượng]], [[So giá]] |
+
+Báo giá chờ duyệt nào hệ thống cũng soát sẵn, điểm đáng nói nhất nằm ngay trong tin Zalo.
+
+**Các bước**
+1. Đọc các dòng nhắc dưới báo giá: cao hơn lần trước, nhà khác rẻ hơn, số lượng lệch, chưa gồm phí, giao trễ.
+2. Có dòng Nên đề nghị thì bấm [[Chép lời thương lượng]], dán vào Zalo gửi nhà in.
+3. Mẫu chưa có giá cũ: xem Hàng gần giống đã mua. Đúng mặt hàng nào thì bấm [[So giá]] ở dòng đó để hệ thống soát lại.
+4. Xong thì [[Duyệt giá]] hoặc [[Chưa đồng ý]]. Hệ thống chỉ nhắc, không chặn duyệt.
+
+**Lưu ý**
+- Đơn giá đều đã gồm thuế, lấy từ việc in đã duyệt giá và đơn mua đã xác nhận.
+- Lần trước in nhiều hơn hẳn thì hệ thống không lấy giá đó làm mức đề nghị.
 
 ## Đặt in: duyệt giá, in lại
 Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách, đơn mua in
@@ -599,7 +638,7 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 
 **Các bước**
 1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm (Designer nhận thông báo app). Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
-2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
+2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại. Kế toán không duyệt giá in, chỉ thanh toán khi có hoá đơn.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
 4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
 5. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.

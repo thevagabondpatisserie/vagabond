@@ -472,7 +472,7 @@ def _cho_man(doc, **them):
 		"ten_nha_in": (frappe.db.get_value("Supplier", doc.nha_in, "supplier_name") or doc.nha_in) if doc.nha_in else "",
 		"nhat_ky": [dict(x, nguoi=_ten(x.get("nguoi"))) for x in reversed(nk)]})
 	from vagabond import dat_in
-	ra["dat_in"] = dat_in.cho_man(doc)
+	ra["dat_in"], ra["sua_in"] = dat_in.cho_man(doc), dat_in.man_sua(doc)
 	ra.update(them)
 	return ra
 

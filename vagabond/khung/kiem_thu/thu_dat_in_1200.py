@@ -16,13 +16,13 @@ def _b(tt="", **x):
 def _quyen():
 	def q(tt, user="ds", soan=0, tm=0, gd=0, **x):
 		return sorted(k for k, v in D.quyen(_b(tt, **x), user, soan, tm, gd).items() if v)
-	la("designer chờ báo giá", q(D.IN_BG), ["them_gia"])
-	la("designer chờ duyệt giá", q(D.IN_DG), ["them_gia"])
-	la("designer giá đã duyệt", q(D.IN_OK), ["da_dat", "doi_gia"])
-	la("Thu mua chờ duyệt giá", q(D.IN_DG, "tm", tm=1), ["duyet_gia", "khong_in", "them_gia"])
-	la("Thu mua giá đã duyệt", q(D.IN_OK, "tm", tm=1), ["da_dat", "doi_gia", "don_mua", "khong_in"])
+	la("designer chờ báo giá", q(D.IN_BG), ["sua_mau", "them_gia"])
+	la("designer chờ duyệt giá", q(D.IN_DG), ["sua_mau", "them_gia"])
+	la("designer giá đã duyệt", q(D.IN_OK), ["da_dat", "doi_gia", "sua_mau"])
+	la("Thu mua chờ duyệt giá", q(D.IN_DG, "tm", tm=1), ["duyet_gia", "khong_in", "sua_mau", "them_gia"])
+	la("Thu mua giá đã duyệt", q(D.IN_OK, "tm", tm=1), ["da_dat", "doi_gia", "don_mua", "khong_in", "sua_mau"])
 	la("đã có đơn mua thì thôi soạn", "don_mua" in q(D.IN_OK, "tm", tm=1, don_mua="PO-GIA"), False)
-	la("Marketing không duyệt giá", q(D.IN_DG, "mkt", soan=1), ["khong_in", "them_gia"])
+	la("Marketing không duyệt giá", q(D.IN_DG, "mkt", soan=1), ["khong_in", "sua_mau", "them_gia"])
 	la("giám đốc duyệt giá", "duyet_gia" in q(D.IN_DG, "gd", gd=1), True)
 	la("đã đặt in chỉ còn in lại", q(D.IN_XONG, "mkt", soan=1), ["in_lai"])
 	la("người ngoài không làm được gì", [q(t, "khac") for t in D.IN_TT], [[]] * 5)
@@ -56,6 +56,56 @@ def _so():
 	la("hai tờ cùng tiền thì không đoán", D.khop_hoa_don(hd + [{"name": "C", "tong": 100000}], 100000), [])
 
 
+def _g(dg, sl=1000, nha="In A", ngay="2026-10-05", **x):
+	return dict({"nha_in": nha, "ma_nha": "", "so_luong": sl, "tong": dg * sl, "don_gia": dg if sl else 0, "ngay": ngay}, **x)
+
+
+@ca("v1284 soát báo giá in: đúng điểm bất thường, mốc thương lượng chỉ lấy giá có thật với số lượng không nhiều hơn hẳn")
+def _soat():
+	from vagabond import soat_gia_in as S
+	HN = "2026-12-31"
+
+	def s(g, ls=(), khac=(), **k):
+		r = S.soat(g, list(ls), khac, k.get("yc", ""), k.get("han", ""), HN)
+		return "".join(d["muc"] for d in r["dau"]), " ".join(d["chu"] for d in r["dau"]), r["muc_tieu"]
+	m, c, t = s(_g(6960), [_g(5180)])
+	la("cao hơn lần trước, cùng số lượng", (m, "34,4%" in c, "05/10/2026" in c, t), ("r", True, True, {"don_gia": 5180, "tong": 5180000, "bot": 1780000, "vi": "lan_truoc"}))
+	la("ngang giá, cao dưới 5%, thấp hơn chút: không có gì đáng nói", [s(_g(x), [_g(5180)])[::2] for x in (5180, 5400, 4000)], [("", None)] * 3)
+	m, c, t = s(_g(6960, 400), [_g(5180, 1000)])
+	la("in ít hơn hẳn: nhắc nhẹ, không lấy giá in nhiều làm mốc", (m, "in ít hơn (400 so với 1.000 cái)" in c, t), ("w", True, None))
+	m, c, t = s(_g(51800), [_g(5180)])
+	la("gấp mười: nghi ghi nhầm, không đề nghị mức", (m, "gấp 10 lần" in c, t), ("r", True, None))
+	la("thấp hơn một nửa: hỏi lại quy cách", (s(_g(2000), [_g(5180)])[0], "chất liệu" in s(_g(2000), [_g(5180)])[1]), ("w", True))
+	m, c, t = s(_g(6000), [_g(5900, nha="In B"), _g(5000, ngay="2026-05-01"), _g(4500, ngay="2024-01-01"), _g(4000, 5000, ngay="2026-06-01")])
+	la("chính nhà này từng lấy rẻ hơn; giá quá hai năm và giá in gấp năm lần không làm mốc", (m, "Chính nhà in này từng lấy 5.000 đ" in c, t["don_gia"], t["vi"]), ("r", True, 5000, "nha_nay"))
+	m, c, t = s(_g(6000), [_g(5900, nha="In B"), _g(5200, nha="In C", ngay="2026-05-01")])
+	la("nhà khác từng rẻ hơn", (m, t["vi"], "In C" in c), ("w", "tung_dat", True))
+	m, c, t = s(_g(6000), (), [_g(5000, nha="In B", ngay="")])
+	la("nhà khác đang báo rẻ hơn", (m, t["vi"], t["bot"]), ("w", "bao_gia_khac", 1000000))
+	la("nhà khác rẻ vì in nhiều hơn hẳn thì thôi", s(_g(6000), (), [_g(5000, 3000, "In B")])[::2], ("", None))
+	la("chưa có gì để so", "hỏi thêm một nhà in" in s(_g(6000))[1], True)
+	la("thiếu số lượng", "không ghi số lượng" in s(_g(6000, 0, tong=5), [_g(5180)])[1], True)
+	du = [_g(6000, nha="In B")]
+	la("số lượng lệch yêu cầu; nhiều mẫu cùng số thì không lệch", [s(_g(6000, x), (), du, yc="giấy 300, 1.000 hộp")[0] for x in (1000, 6000, 1500, 500)], ["", "", "w", "w"])
+	la("đọc số lượng", [S.so_yeu_cau(x) for x in ("6x12cm, sl:200 mỗi file", "decal sữa", "Tổng 300 bộ, giấy từ 300 gsm", "100 hộp, 200 túi", "")], [200, None, 300, None, None])
+	la("ghi chú chưa gồm", [s(_g(6000, ghi_chu=x), (), du)[0] for x in ("Chưa gồm phí giao", "giá chưa VAT", "không bao gồm khuôn bế", "đã gồm thuế, giao tận nơi", "")], ["w", "w", "w", "", ""])
+	la("hẹn giao trễ", [s(_g(6000, ngay_giao=x), (), du, han="2027-01-10")[0] for x in ("2027-01-11", "2027-01-10", "")], ["w", "", ""])
+	la("điểm nặng đứng đầu, vào tin báo", S.cau_tin(S.soat(_g(6960, ghi_chu="chưa gồm phí giao"), [_g(5180)], (), "", "", HN))[:25], "Đơn giá cao hơn lần trước")
+	la("không có gì thì tin không thêm chữ", S.cau_tin({"dau": []}), "")
+
+
+@ca("v1284 hàng gần giống: phải cùng loại vật, cùng kích thước dù ghi cm hay mm, hoặc chung từ riêng")
+def _gan():
+	from vagabond import soat_gia_in as S
+	ds = [{"ten": "Túi Giấy Kraft Trắng 2 Bánh 280x230x125 mm, Kraft trắng 180gsm", "ngay": "2026-03-01"}, {"ten": "Túi Giấy Kraft Trắng 1 Bánh 280x140x125 mm", "ngay": "2026-04-01"},
+		{"ten": "Hộp Bánh 280x230x125 mm", "ngay": "2026-05-01"}, {"ten": "Nhãn bánh nhẹ", "kho": "6x12cm", "ngay": "2026-06-01"}, {"ten": "Tem niêm phong", "kho": "120 x 60 mm", "ngay": "2026-07-01"}]
+	ten = lambda *a: [x["ten"][:18] for x in S.gan_giong(*a)]
+	la("kích thước", S.kich_thuoc("6x12cm; 280 x 230 x 125 mm; 24 x 9,5 x 28 cm"), [(60, 120), (125, 230, 280), (95, 240, 280)])
+	la("đúng cỡ đứng đầu, không lẫn hộp với túi", ten("Túi giấy 2 bánh", "Hộp 28 x 23 x 12.5 cm", ds), ["Túi Giấy Kraft Trắ"])
+	la("nhãn và tem là một loại", ten("in nhãn bánh nhẹ", "6x12cm, sl:200 mỗi file", ds), ["Nhãn bánh nhẹ", "Tem niêm phong"])
+	la("không rõ loại vật, không có gì chung thì không đoán", (ten("Voucher xuân", "A5", ds), ten("Hộp trà", "9 x 9 x 9 cm", ds)), ([], []))
+
+
 @ca("v1200 bản đọc báo giá rút về đúng ô, chỗ máy tự cộng có câu nhắc")
 def _doc():
 	mot = {"ncc": "NCC1", "ten_ncc": "In Mẫu", "tong_doc": 1080000, "ngay_can": "2027-01-05", "thue": "8%", "mon": [{"viet": "Hộp", "sl": 100, "gia": 10000, "ma": "M1"}]}
@@ -85,8 +135,19 @@ def _man():
 	la("chưa đồng ý kèm lý do", k["che"], "cao quá")
 	la("Gửi nhà in điền sẵn chất liệu và lưu ý của brief", k["gui_mo"], ["1.000 hộp", "cán mờ"])
 	la("thiếu chất liệu thì không gửi, gửi hỏng không mất chữ", (k["gui_thieu"], k["gui_giu"]), (0, {"cl": "giấy 300, 1.000 hộp", "qc": "cán mờ, bế"}))
+	LOI = "The Vagabond nhờ báo giá in: Hộp mẫu.\nQuy cách, file in và chỗ gửi giá ở link này:\nhttps://s.example/bao-gia-in/k7"
 	la("xong thì chép ngay lời nhắn có link", k["gui_xong"], [{"ma": "BTK-1", "ban_luu": 5, "chat_lieu": "giấy 300, 1.000 hộp", "loi": "cán mờ, bế"},
-		["The Vagabond nhờ báo giá in: Hộp mẫu.\nQuy cách, file in và chỗ gửi giá ở link này:\nhttps://s.example/bao-gia-in/k7"], False, True])
+		[LOI], False, True])
+	la("Đổi file, kích thước gửi đúng bản, câu hỏi nói link giữ nguyên", (k["sua_mau"], "Link đã gửi nhà in giữ nguyên" in k["sua_hoi"], "Báo giá theo mẫu cũ thôi dùng" in k["sua_hoi"]),
+		({"ly_do": "20 x 12 cm", "ma": "BTK-1", "ban_luu": 5}, True, True))
+	la("đang sửa mẫu: người giao tự sửa yêu cầu, designer được nhắc nhờ người giao; không ghi là bị trả lại", k["sua_man"], [[True, False, False], [False, True, False]])
+	la("ghi rõ ai duyệt giá, Kế toán chỉ thanh toán", k["ai_duyet"], [[True, False, True], [False, True, True]])
+	la("soát giá: có điểm đỏ, mức nên đề nghị, lịch sử; designer không thấy", k["soat"], [[True, True, True, True], [False] * 4])
+	la("lời thương lượng không nêu tên nhà khác", k["tra_gia"], "The Vagabond đã nhận báo giá Hộp mẫu: 1.000 cái, tổng 6.960.000 đ, tức 6.960 đ một cái.\nThe Vagabond đang có mức giá khác cho cùng quy cách là 5.180 đ một cái.\nNhờ Quý đơn vị xem lại giúp mức tổng 5.180.000 đ, đã gồm thuế. Trân trọng cảm ơn.")
+	la("chọn hàng gần giống để so giá", k["gan_ma"], {"ma": "BTK-1", "ban_luu": 5, "ma_hang": "BP-1"})
+	la("soát hỏng vẫn duyệt được", k["soat_loi"], [True, True])
+	la("máy không có bảng chia sẻ thì không hiện nút, nút chép vẫn còn", k["share_khong"], [False, True])
+	la("Chia sẻ link đưa đúng lời nhắn; người dùng đóng bảng thì thôi, hỏng thì chép", k["share"], [[LOI], [LOI, LOI], [LOI, LOI, LOI], [0, 0, 1]])
 	la("in lại mẫu của đơn khách thì hỏi đơn lần này, không mang đơn cũ", k["in_lai_khach"], [["In cho đơn khách", "EV-MOI", "500 thiệp"], ["Tiệm dùng", "", "500 thiệp"]])
 	la("in lại gửi hỏng rồi gửi lại cùng một khoá", k["in_lai"], [2, True, "2.000 hộp"])
 	la("soạn đơn mua mang mã brief", k["don"], ["/private/files/bg.pdf", "BTK-1"])
@@ -111,7 +172,7 @@ def _link_nha_in():
 		"tep": [{"vong": 0, "ten_tep": "BIMAT-mau.png", "file_url": "/private/files/a.png"}, {"vong": 1, "ten_tep": "BIMAT-cu.png", "file_url": "/private/files/b.png"},
 			{"vong": 2, "ten_tep": "in\"x.pdf", "file_url": "/private/files/BIMAT.pdf"}, {"vong": 2, "ten_tep": "xem.png", "file_url": "/private/files/BIMAT.png"}, {"vong": 2, "link": "javascript:alert(1)"}, {"vong": 2, "link": "https://drive.example/a"}]}
 	x = T.cong_khai(d)
-	la("đúng các ô công khai", sorted(x), ["chat_lieu", "han", "kho", "loai", "loi", "ma", "nhan", "ten", "tep"])
+	la("đúng các ô công khai", sorted(x), ["chat_lieu", "dau", "han", "kho", "loai", "loi", "ma", "nhan", "ten", "tep"])
 	la("chỉ tệp bản đã duyệt, giữ số thứ tự để tải đúng tệp, bỏ link lạ", [(t["so"], t["anh"], t["link"]) for t in x["tep"]], [(1, False, ""), (2, True, ""), (4, False, "https://drive.example/a")])
 	h = T.dung_html(x)
 	la("không lộ gì ngoài các ô đó", [k for k in ("BIMAT", "987654", "/private/") if k in h], [])
@@ -123,6 +184,15 @@ def _link_nha_in():
 	la("chỉ nhận giá trước khi duyệt", [T.nhan_gia(dict(d, in_tt=t)) for t in D.IN_TT], [True, True, False, False, False])
 	la("đã chọn giá thì bỏ ô gửi", 'id="tong"' in T.dung_html(T.cong_khai(dict(d, in_tt=D.IN_OK))), False)
 	la("link hỏng nói rõ cách lấy link mới", "nhận link mới" in T.dung_html(None), True)
+	s = dict(d, trang_thai=B.TT_SUA, in_tt=D.IN_BG)
+	la("đang sửa mẫu: link còn mở ở mọi bước sửa, chỉ hiện tên, không phát tệp cũ, không nhận giá",
+		([mo(trang_thai=t, in_tt=D.IN_BG) for t in B.TT_MO], T.cong_khai(s), T.tep_in(s), T.nhan_gia(s)), ([True] * len(B.TT_MO), {"ten": d["ten"], "sua": 1}, [], False))
+	h = T.dung_html(T.cong_khai(s))
+	la("trang nói đang cập nhật, không còn quy cách hay ô gửi giá", (T.CAU_SUA in h, [k for k in ("A5", "giấy 300", 'id="tong"', "BIMAT", "<b>mẫu") if k in h]), (True, []))
+	la("brief chưa duyệt mẫu lần nào thì không mở", mo(trang_thai=B.TT_SUA, in_tt=""), False)
+	la("dấu trang đổi khi đổi file, kích thước, chất liệu, lưu ý; giữ nguyên khi chỉ có báo giá hay gia hạn", [T.dau_trang(dict(d, **k)) == x["dau"] for k in
+		({"vong": 3}, {"co_khac": "A4"}, {"chat_lieu": "giấy 250"}, {"link_loi": ""}, {"in_tt": D.IN_BG, "link_het": "2027-02-01", "ban_luu": 9})], [False] * 4 + [True])
+	la("trang mang đúng dấu", 'data-ban="%s"' % x["dau"] in T.dung_html(x), True)
 	la("tên tệp tải xuống sạch", T.ten_tep_an_toan('a"\r\nX: 1/b.pdf'), "a X: 1 b.pdf")
 
 

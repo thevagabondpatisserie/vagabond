@@ -214,8 +214,8 @@ def _thu_mua():
 
 @ca("v1200 thật: link gửi nhà in, khách vãng lai xem đúng tệp đã duyệt và gửi giá vào thẳng brief; bấm hai lần một báo giá; tắt link, hết hạn, đã duyệt giá thì thôi nhận")
 def _link():
-	w, tin = _w(), []
-	guest = lambda ma, khoa="khoagui00001", **k: N.gui_gia(ma, khoa, **dict({"ten_nha_in": "In Qua Link", "so_luong": "1.000", "tong": "6.960.000", "ngay_giao": str(add_days(today(), 6)), "ghi_chu": "Chưa gồm phí giao"}, **k))
+	w, tin, dau = _w(), [], [""]
+	guest = lambda ma, khoa="khoagui00001", **k: N.gui_gia(ma, khoa, **dict({"ten_nha_in": "In Qua Link", "so_luong": "1.000", "tong": "6.960.000", "ngay_giao": str(add_days(today(), 6)), "ghi_chu": "Chưa gồm phí giao", "ban": dau[0]}, **k))
 	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: tin.append((k.get("ma_tin"), k.get("nguoi_giu")))), _theo_vai_cua_ca(w):
 		d, truoc = _in(w), _so_chung_tu()
 		ma = d["name"]
@@ -231,6 +231,7 @@ def _link():
 		with _Doi("Guest"):
 			_nem("khách không gọi được cửa nội bộ", lambda: D.gui_nha_in(ma, d2["ban_luu"], "x"), frappe.PermissionError)
 			x = N.cong_khai(N._doc(k).as_dict())
+			dau[0] = x["dau"]
 			la("trang đúng brief", (x["ten"], x["chat_lieu"], x["loi"], len(x["tep"])), (d["ten"], "giấy 300, 1.000 tờ", "cán mờ, bo góc", 1))
 			t = N._tep(k, 1)
 			la("tải đúng tệp gốc", (t[0], t[3]), (frappe.get_doc("File", {"attached_to_doctype": B.DT, "attached_to_name": ma}).get_content(encodings=[]), True))
@@ -268,6 +269,109 @@ def _link():
 		with _Doi("Guest"):
 			la("link đã tắt", (N._doc(k), N._tep(k, 1), N._doc("")), (None, None, None))
 		la("không sinh sổ, đơn, hoá đơn, phiếu chi nào", _so_chung_tu(), truoc)
+
+
+@ca("v1284 thật: đổi file, kích thước giữa chừng: giá cũ thôi dùng, link giữ nguyên nhưng không phát file cũ, giá từ trang mở trước khi đổi bị từ chối; đã có đơn mua hay đã đặt in thì không đổi; không sinh chứng từ")
+def _doi_mau():
+	w, tin = _w(), []
+	so_gia = lambda ma: frappe.db.count("Vagabond Brief Bao Gia", {"parent": ma})
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: tin.append((k.get("ma_tin"), k.get("nguoi_giu")))), _theo_vai_cua_ca(w):
+		d, truoc = _in(w), _so_chung_tu()
+		ma = d["name"]
+		with _Doi(w["ds"]):
+			d = D.gui_nha_in(ma, d["ban_luu"], "giấy 300, 100 tờ")
+			k = d["dat_in"]["link"]["url"].rsplit("/", 1)[1]
+			cu = N.dau_trang(N._doc(k).as_dict())
+			d = _gia(d)
+		with _Doi(w["tm"]):
+			d = D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][0]["ma"])
+		with _Doi(w["khac"]):
+			_nem("người ngoài không đổi mẫu", lambda: D.sua_mau(ma, d["ban_luu"], "x"), frappe.PermissionError)
+		tin.clear()
+		with _Doi(w["mkt"]):
+			_nem("phải ghi đổi gì", lambda: D.sua_mau(ma, d["ban_luu"], " "), frappe.ValidationError)
+			la("bản cũ không ghi đè", D.sua_mau(ma, d["ban_luu"] - 1, "x").get("xung_dot"), 1)
+			with um.patch.object(D, "don_mua", lambda doc: "PO-GIA"):
+				_nem("đã có đơn mua thì huỷ đơn trước", lambda: D.sua_mau(ma, d["ban_luu"], "x"), frappe.ValidationError)
+			d1 = D.sua_mau(ma, d["ban_luu"], "Kích thước A4")
+			la("về Cần sửa, còn link, nêu cần đổi gì", (d1["trang_thai"], d1["dat_in"], d1["sua_in"], d1["ly_do_tra"]), (B.TT_SUA, None, {"link": 1}, "Kích thước A4"))
+			la("bấm lần hai không ghi thêm", D.sua_mau(ma, d["ban_luu"], "Kích thước A4").get("xung_dot"), 1)
+		la("báo designer", tin, [("mkt_brief", [[w["ds"]]])])
+		r = frappe.get_doc(B.DT, ma)
+		la("giá đã duyệt thôi dùng", ([x.trang_thai for x in r.bao_gia], r.gia_nguoi, r.gia_luc), ([D.BG_THAY], None, None))
+		gui = lambda khoa, ban: N.gui_gia(k, khoa, ten_nha_in="In Qua Link", so_luong="100", tong="900.000", ban=ban)
+		with _Doi("Guest"):
+			la("trang chỉ còn tên, không phát file cũ, không nhận giá", (sorted(N.cong_khai(N._doc(k).as_dict())), N._tep(k, 1), gui("khoadoi00001", cu)["cau"]), (["sua", "ten"], None, N.CAU_SUA))
+		with _Doi(w["tm"]):
+			_nem("đang sửa mẫu thì không ghi giá", lambda: _gia(d1), frappe.PermissionError)
+			_nem("đang sửa mẫu thì không đặt in", lambda: D.da_dat(ma, d1["ban_luu"]), frappe.PermissionError)
+		with _Doi(w["mkt"]):
+			o = _o(w["tag"], loai=B.L_IN, co_khac="A4", dung_cho=D.TIEM, chat_lieu="giấy 300, 100 tờ")
+			d2 = B.sua(ma, d1["ban_luu"], o)
+			la("đổi được kích thước", d2["co_khac"], "A4")
+		with _Doi(w["ds"]):
+			d3 = B.nop(ma, d2["ban_luu"], json.dumps([_tep(w["tag"], 9)]))
+		with _Doi(w["mkt"]):
+			d4 = B.duyet(ma, d3["ban_luu"])
+			la("duyệt lại mẫu là chờ báo giá, cùng link", (d4["vong"], d4["dat_in"]["tt"], d4["sua_in"], d4["dat_in"]["link"]["url"].endswith(k)), (2, D.IN_BG, None, True))
+		with _Doi("Guest"):
+			x = N.cong_khai(N._doc(k).as_dict())
+			la("link cũ phát file mới, kích thước mới", (x["kho"], len(x["tep"]), N._tep(k, 1)[0] == frappe.get_doc("File", {"file_url": d4["tep"][-1]["url"], "attached_to_name": ma}).get_content(encodings=[])), ("A4", 1, True))
+			la("giá từ trang mở trước khi đổi thì không nhận", (gui("khoadoi00002", cu), gui("khoadoi00003", None)["ok"], so_gia(ma)), ({"ok": 0, "cau": N.CAU_DOI}, 0, 1))
+			la("tải lại trang rồi gửi thì nhận", (gui("khoadoi00002", x["dau"]), so_gia(ma)), ({"ok": 1}, 2))
+		with _Doi(w["tm"]):
+			d5 = B.chi_tiet(ma)
+			d6 = D.duyet_gia(ma, d5["ban_luu"], d5["dat_in"]["bao_gia"][-1]["ma"])
+			d7 = D.da_dat(ma, d6["ban_luu"])
+			_nem("đã đặt in thì không đổi mẫu", lambda: D.sua_mau(ma, d7["ban_luu"], "x"), frappe.PermissionError)
+		la("không sinh sổ, đơn, hoá đơn, phiếu chi nào", _so_chung_tu(), truoc)
+
+
+@ca("v1284 thật: soát giá đọc đơn mua đã xác nhận, đơn giá đã gồm thuế; Thu mua nối mặt hàng cũ thì so lại; tin báo mang điểm bất thường; designer không thấy phần soát, không nối được")
+def _soat():
+	m, w, tin = _mua(), _w(), []
+	mon = _dung(m, 8, 8)
+	frappe.get_doc("User", w["tm"]).add_roles("Purchase User")
+	frappe.db.set_value("Item", mon[0], "item_name", "Hộp giả %s 90x80x70 mm" % w["tag"])
+	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: tin.append((k.get("ma_tin"), a[3]))), _theo_vai_cua_ca(w):
+		with _Doi(w["tm"]):
+			don = bg.luu(json.dumps({"ncc": m.ncc, "ngay_can": str(add_days(today(), 3)), "thue": "8%", "gom": 0, "tep": [{"url": _to_bao_gia(w).file_url, "loai": "bao-gia"}],
+				"mon": [{"viet": "Hộp", "ma": mon[0], "dvt": m.dvt, "sl": 100, "gia": 5000}]}))["don"]
+		po = frappe.get_doc("Purchase Order", don)
+		d = _in(w, ten="Hộp giả %s" % w["tag"], co_khac="9 x 8 x 7 cm")
+		ma = d["name"]
+		giong = lambda: [x["ma"] for x in D._gan_giong(frappe.get_doc(B.DT, ma))]
+		la("đơn mua còn nháp không làm mốc", mon[0] in giong(), False)
+		po.flags.ignore_permissions = True
+		po.submit()
+		truoc = _so_chung_tu()
+		la("cùng loại, cùng kích thước, cùng tên thì đứng đầu", giong()[:1], [mon[0]])
+		with _Doi(w["ds"]):
+			d = _gia(d, so_luong=100, tong=800000)
+			la("designer không thấy phần soát", d["dat_in"]["soat"], None)
+			_nem("designer không nối mặt hàng", lambda: D.gan_ma(ma, d["ban_luu"], mon[0]), frappe.PermissionError)
+		g = d["dat_in"]["bao_gia"][0]["ma"]
+		dung("tin báo nói mới một nhà báo giá", tin[-1][0] == "tm_gia_in" and "hỏi thêm một nhà in" in tin[-1][1][0])
+		with _Doi(w["tm"]):
+			la("chưa nối thì gợi ý hàng gần giống", B.chi_tiet(ma)["dat_in"]["soat"]["gan_giong"][0]["ma"], mon[0])
+			_nem("mã không có", lambda: D.gan_ma(ma, d["ban_luu"], "KHONG-CO"), frappe.ValidationError)
+			d = D.gan_ma(ma, d["ban_luu"], mon[0])
+			s = d["dat_in"]["soat"]
+			la("giá cũ 5.000 cộng thuế 8%, đúng đơn, đúng nhà", [(x["don"], x["don_gia"], x["ma_nha"], x["so_luong"]) for x in s["lich_su"]], [(don, 5400.0, m.ncc, 100.0)])
+			la("mức nên đề nghị", (s["gia"][g]["dau"][0]["muc"], s["gia"][g]["muc_tieu"]["don_gia"], s["gia"][g]["muc_tieu"]["bot"]), ("r", 5400.0, 260000.0))
+			with um.patch.object(D, "_soat", side_effect=ValueError("giả lập")):
+				la("soát hỏng thì màn vẫn mở, vẫn còn quyền duyệt", (B.chi_tiet(ma)["dat_in"]["soat"]["loi"], B.chi_tiet(ma)["dat_in"]["quyen"]["duyet_gia"]), (1, True))
+			d = D.gan_ma(ma, d["ban_luu"], "")
+			la("bỏ nối", (d["dat_in"]["ma_hang"], d["dat_in"]["soat"]["lich_su"]), ("", []))
+			d = D.gan_ma(ma, d["ban_luu"], mon[0])
+		with _Doi(w["ds"]):
+			_gia(d, so_luong=100, tong=700000, ten_nha_in="In Khác")
+		dung("tin báo mang điểm bất thường", "Đơn giá cao hơn lần trước" in tin[-1][1][0])
+		with _Doi(w["tm"]):
+			d = B.chi_tiet(ma)
+			d = D.duyet_gia(ma, d["ban_luu"], g)
+			la("cảnh báo không chặn duyệt", (d["dat_in"]["tt"], d["dat_in"]["soat"]), (D.IN_OK, None))
+		la("soát giá không sinh chứng từ nào", _so_chung_tu(), truoc)
 
 
 @ca("v1200 bản vá execute() tích tin báo giá in cho nhóm giả đang nhận yêu cầu mua, chạy lại không đổi; nhóm thật giữ nguyên")
