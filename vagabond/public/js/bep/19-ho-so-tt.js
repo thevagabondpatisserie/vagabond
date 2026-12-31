@@ -4525,7 +4525,7 @@ function lcVeTao(rows) {
     { k: 'lo_tt', nhan: 'Trả trước', loc: function (r) { return r.nhom === 'tt'; } },
     { k: 'lo_tkct', nhan: 'TK công ty', loc: function (r) { return r.nhom === 'tkct'; } },
     { k: 'lo_hu', nhan: 'Hoàn ứng', loc: function (r) { return r.nhom === 'hu'; } },
-    /* v1299: phiếu hoàn tiền khách (anh Việt 31/12/2026: "Lô cũng được"). */
+    /* v1303: phiếu hoàn tiền khách (anh Việt 31/12/2026: "Lô cũng được"). */
     { k: 'lo_ht', nhan: 'Hoàn tiền', loc: function (r) { return r.nhom === 'ht'; } }];
   var loc = rows.filter(locTim(TT, LC.uvTt).loc).filter(locTim(LOAI, LC.uvLoai).loc).filter(function (r) {
     return vgbKhop([r.ten_ncc, r.ho_so], LC.uvTim || '');
