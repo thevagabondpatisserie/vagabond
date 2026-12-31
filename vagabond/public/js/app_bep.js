@@ -33411,7 +33411,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1267';
+var APPVER = '1273';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -75738,7 +75738,7 @@ sdKhai('bien_dong', 'scrBdTao', {
   dat: function (v) { bdKhoiPhuc = v; }, ma: function (a) { return (a[0] || '') + ':' + (a[2] || ''); },
   tieuDe: function (v) { return v ? (v.loai || '') + ' · ' + (v.ho_ten || '') : ''; }, luu: ['vagabond.bien_dong_ns.tao']
 });
-/* v1267: lập phiếu phạt. Mã bản nháp theo hồ sơ. */
+/* v1273: lập phiếu phạt. Mã bản nháp theo hồ sơ. */
 sdKhai('phieu_phat', 'scrPpTao', {
   ten: 'Phiếu phạt', phat: 1, lay: function () { return ppTay; }, dat: function (v) { ppKhoiPhuc = v; },
   ma: function (a) { return (a[0] || {}).ho_so || ''; }, tieuDe: function (v) { return v ? (v.ho_ten || '') + (v.loi ? ' · ' + v.loi : '') : ''; }, luu: ['vagabond.phieu_phat_ns.tao']
@@ -108886,7 +108886,7 @@ function hsTaiSanHtml(ts, laChu) {
   return b + '</div>';
 }
 
-/* Phiếu phạt của tôi ở Hồ sơ nhân sự (v1267, phieu_phat_ns.cua_nguoi). Chưa có phiếu nào thì không vẽ.
+/* Phiếu phạt của tôi ở Hồ sơ nhân sự (v1273, phieu_phat_ns.cua_nguoi). Chưa có phiếu nào thì không vẽ.
    Phiếu chưa xem nằm đầu màn, tối đa hai; phiếu còn lại thu về một dòng đếm số dưới phần hồ sơ, mở mỗi lần 10. */
 function ppLaMoi(r) { return r.tt === 'Đã duyệt' && !+r.da_xem; }
 function ppCuaToiDong(r) {
@@ -116356,7 +116356,7 @@ async function bdTaoBam(e) {
   }
 }
 
-/* ==================== v1267 Phiếu phạt, lối Phiếu thưởng ====================
+/* ==================== v1273 Phiếu phạt, lối Phiếu thưởng ====================
 Anh Việt chọn 30/12/2026: phiếu phạt "Chỉ ghi lỗi, không tính tiền". Lưu lỗi để đánh giá, xét thưởng Tết.
 Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không có form thứ hai. Máy chủ: phieu_phat_ns.py. */
 var ppTay = null, ppKhoiPhuc = null, ppDm = null, ppGy = [];

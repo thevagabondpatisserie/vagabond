@@ -976,7 +976,7 @@ async function bdTaoBam(e) {
   }
 }
 
-/* ==================== v1267 Phiếu phạt, lối Phiếu thưởng ====================
+/* ==================== v1273 Phiếu phạt, lối Phiếu thưởng ====================
 Anh Việt chọn 30/12/2026: phiếu phạt "Chỉ ghi lỗi, không tính tiền". Lưu lỗi để đánh giá, xét thưởng Tết.
 Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không có form thứ hai. Máy chủ: phieu_phat_ns.py. */
 var ppTay = null, ppKhoiPhuc = null, ppDm = null, ppGy = [];

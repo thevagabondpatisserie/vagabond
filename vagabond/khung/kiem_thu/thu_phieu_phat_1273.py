@@ -1,7 +1,7 @@
-"""Ca kiểm v1267: phiếu phạt nhân sự chỉ ghi lỗi (anh Việt chọn 30/12/2026 "Chỉ ghi lỗi, không tính tiền").
+"""Ca kiểm v1273: phiếu phạt nhân sự chỉ ghi lỗi (anh Việt chọn 30/12/2026 "Chỉ ghi lỗi, không tính tiền").
 
 Phần thuần của phieu_phat_ns.py, lời hứa không chạm tiền, phép, công, và hành vi màn ở
-hanh_vi/phieu_phat_1267.js. Dữ liệu trong ca là dữ liệu giả.
+hanh_vi/phieu_phat_1273.js. Dữ liệu trong ca là dữ liệu giả.
 """
 
 import datetime
@@ -18,7 +18,7 @@ GOC = Path(__file__).resolve().parents[3]
 HN = datetime.date(2026, 12, 30)
 
 
-@ca("v1267 kiểm phiếu phạt trước khi lập: lỗi trong danh mục, ngày không ở tương lai, bắt buộc có sự việc")
+@ca("v1273 kiểm phiếu phạt trước khi lập: lỗi trong danh mục, ngày không ở tương lai, bắt buộc có sự việc")
 def _kiem():
 	tot = {"loi": pp.MUON, "ngay": "2026-12-30", "mo_ta": " Trễ 20 phút "}
 	loi, gt = pp.kiem(tot, HN)
@@ -28,7 +28,7 @@ def _kiem():
 	dung("rỗng", bool(pp.kiem(None, HN)[0]))
 
 
-@ca("v1267 cùng người, cùng ngày, cùng lỗi chỉ một phiếu còn hiệu lực; phiếu đã huỷ, từ chối thì lập lại được; Lỗi khác không bị coi là trùng")
+@ca("v1273 cùng người, cùng ngày, cùng lỗi chỉ một phiếu còn hiệu lực; phiếu đã huỷ, từ chối thì lập lại được; Lỗi khác không bị coi là trùng")
 def _trung():
 	la("trùng", pp.trung(pp.MUON, [{"loi": pp.MUON, "trang_thai": pp.CHO, "name": "P1"}])["name"], "P1")
 	dung("trùng phiếu đã duyệt", pp.trung(pp.MUON, [{"loi": pp.MUON, "trang_thai": pp.DUYET}]))
@@ -38,7 +38,7 @@ def _trung():
 	la("Lỗi khác", pp.trung(pp.KHAC, [{"loi": pp.KHAC, "trang_thai": pp.CHO}]), None)
 
 
-@ca("v1267 ai làm được gì: quản lý không duyệt, không ai xử lý phiếu của mình, phiếu đã đóng không mở lại")
+@ca("v1273 ai làm được gì: quản lý không duyệt, không ai xử lý phiếu của mình, phiếu đã đóng không mở lại")
 def _xu_ly():
 	k = lambda tt, v, kt=False, lap=False, minh=False: pp.kiem_xu_ly(tt, v, kt, lap, minh)[1]  # noqa: E731
 	la("kế toán duyệt", k(pp.CHO, "duyet", kt=True), pp.DUYET)
@@ -61,7 +61,7 @@ def _lich(ma, ngay="2026-12-29", nv="E1"):
 	return {"name": ma, "ngay": ngay, "nhan_vien": nv, "ho_ten": "Nhân viên A", "ten_ca": "Ca sáng", "gio_vao": "06:00", "gio_ra": "14:30", "bo_phan": "BP"}
 
 
-@ca("v1267 gợi ý từ chấm công: đi muộn, về sớm, nghỉ không phép; quên Ra ca, quên Vào ca, nghỉ phép, đúng giờ thì KHÔNG gợi ý")
+@ca("v1273 gợi ý từ chấm công: đi muộn, về sớm, nghỉ không phép; quên Ra ca, quên Vào ca, nghỉ phép, đúng giờ thì KHÔNG gợi ý")
 def _goi_y():
 	ds = [(_lich("L1"), {"k": "di_muon", "muon": 20, "som": 0}), (_lich("L2"), {"k": "di_muon", "muon": 9, "som": 30}),
 		(_lich("L3"), {"k": "nghi_khong_phep", "muon": 0, "som": 0})]
@@ -74,7 +74,7 @@ def _goi_y():
 		la("không gợi ý " + k, pp.loc_goi_y([(_lich("L9"), {"k": k, "muon": 40, "som": 40})], set(), []), [])
 
 
-@ca("v1267 gợi ý bỏ ca còn đơn chờ duyệt và việc đã có phiếu, kể cả phiếu bị từ chối hay đã huỷ")
+@ca("v1273 gợi ý bỏ ca còn đơn chờ duyệt và việc đã có phiếu, kể cả phiếu bị từ chối hay đã huỷ")
 def _goi_y_bo():
 	ds = [(_lich("L1"), {"k": "di_muon", "muon": 20})]
 	la("đơn đang chờ", pp.loc_goi_y(ds, {"L1"}, []), [])
@@ -84,7 +84,7 @@ def _goi_y_bo():
 	la("lỗi khác không che", len(pp.loc_goi_y(ds, set(), [{"lich_ca": "L1", "loi": pp.SOM, "nhan_vien": "E1", "ngay": "2026-12-29"}])), 1)
 
 
-@ca("v1267 gợi ý chạy trên phép tính công thật: có đơn đi muộn đã duyệt hoặc trong phút cho phép thì không ra lỗi")
+@ca("v1273 gợi ý chạy trên phép tính công thật: có đơn đi muộn đã duyệt hoặc trong phút cho phép thì không ra lỗi")
 def _tinh_that():
 	cd = cc.lay_cai_dat({})
 	r = dict(_lich("L1"), vao_luc="2026-12-29 06:20:00", ra_luc="2026-12-29 14:30:00", nghi_giua=30, cho_muon=5, cho_som=0, can_ra=1, he_so=1,
@@ -98,14 +98,14 @@ def _tinh_that():
 	la("nghỉ có phép", pp.loi_tu_ca(cc.tinh_ca(dict(r, vao_luc=None, ra_luc=None), cd, bg, "Phép năm")), [])
 
 
-@ca("v1267 số phiếu trong năm chỉ đếm phiếu Đã duyệt của đúng năm")
+@ca("v1273 số phiếu trong năm chỉ đếm phiếu Đã duyệt của đúng năm")
 def _dem():
 	p = [("E1", "2026-01-01", pp.DUYET), ("E1", "2026-12-31", pp.DUYET), ("E1", "2025-12-31", pp.DUYET), ("E1", "2026-05-01", pp.HUY),
 		("E2", "2026-05-01", pp.CHO)]
 	la("đếm", pp.dem_nam([{"nhan_vien": a, "ngay": b, "trang_thai": c} for a, b, c in p], 2026), {"E1": 2})
 
 
-@ca("v1267 lời hứa không tiền, không phép: doctype không có ô tiền; bảng lương, tính công, phép năm không đọc phiếu phạt; mã phiếu không ghi bảng khác")
+@ca("v1273 lời hứa không tiền, không phép: doctype không có ô tiền; bảng lương, tính công, phép năm không đọc phiếu phạt; mã phiếu không ghi bảng khác")
 def _khong_tien():
 	j = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_phieu_phat/vagabond_phieu_phat.json").read_text())
 	la("không ô tiền, số thực", [f["fieldname"] for f in j["fields"] if f["fieldtype"] in ("Currency", "Float", "Percent")], [])
@@ -119,8 +119,8 @@ def _khong_tien():
 	dung("doctype chặn ghi ngoài app", "vgb_phieu_phat" in (GOC / "vagabond/vagabond/doctype/vagabond_phieu_phat/vagabond_phieu_phat.py").read_text())
 
 
-@ca("v1267 màn phiếu phạt chạy thật trong node (hanh_vi/phieu_phat_1267.js)")
+@ca("v1273 màn phiếu phạt chạy thật trong node (hanh_vi/phieu_phat_1273.js)")
 def _hanh_vi():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/phieu_phat_1267.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/phieu_phat_1273.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-600:]), (0, ""))
 	dung("đủ ca", "ca dat" in r.stdout)

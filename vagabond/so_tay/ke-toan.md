@@ -28,6 +28,31 @@ Không có một nút cấn trừ chung. Tuỳ khoản tiền đã đi đường
 - Không lập thêm phiếu chi hay chuyển tiền thêm chỉ để công nợ về 0.
 - Hạch toán theo bản chất từng khoản là việc của kế toán, máy chỉ đặt mặc định.
 
+## Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
+Từ khoá: 5111, 5112, 5113, 1311, 1312, 1313, 1314, 1315, 1316, 1317, phải thu đối tác, Grab, Shopee, OnePay, thẻ, tách doanh thu, công nợ sàn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hoá đơn bán trên Desk | Máy tự ghi, không phải bấm |
+
+Khách trả qua ứng dụng hoặc thẻ là khách hết nợ. Đối tác mới là bên còn giữ tiền của tiệm.
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 1311 tới 1317 theo hình thức thanh toán | 5111, 5112, 5113 và 33311 | Ghi sổ đơn trả qua đối tác |
+| 131 của khách | 5111, 5112, 5113 và 33311 | Chuyển khoản, tiền mặt, công nợ |
+| 5112... và 33311 | 131 của khách | Trả hàng đơn thẻ, OnePay: tiệm chi lại khách |
+| 5112... và 33311 | 1311 tới 1313, 1317 | Trả hàng lập trên Desk của đơn ứng dụng giao đồ ăn |
+
+- 5112: bánh, nước, combo tự làm. 5113: tiệc, workshop, phí giao, dịch vụ. 5111: hàng mua về bán lại như nến, thiệp.
+
+**Lưu ý**
+- Không lập thêm bút toán chuyển 131 sang tài khoản đối tác cho hoá đơn từ 01/01/2027, làm vậy là ghi hai lần.
+- Tờ ghi trước ngày đó, và trả hàng của tờ đó, giữ cách cũ.
+- Đổi tài khoản một món: mở Món, khai Tài khoản doanh thu mặc định. Đổi cả nhóm thì khai ở Nhóm hàng.
+- Tắt: xoá ngày ở Cài đặt Vagabond, mục Hạch toán kho.
+
 ## Cấn khoản đã trả vào hoá đơn mua
 Từ khoá: cấn trừ công nợ, cấn cọc, cấn khoản đã trả, phân bổ thanh toán, trừ nợ nhà cung cấp, đối trừ, offset, allocate, clearing, UNC
 

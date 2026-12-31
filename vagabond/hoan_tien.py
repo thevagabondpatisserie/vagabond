@@ -1960,6 +1960,8 @@ def _lap_hoa_don_tra(si, kho, ly_do, ma_ho_so, so_tien=0):
 	# cung ma se dinh chot do, nen bo ma di. To tra hang khong phai mot don
 	# ban moi.
 	tra.custom_pancake_id = None
+	# Luồng này chi tiền lại cho khách nên tờ trả hàng giữ Có 131 (hach_toan_ban).
+	tra.flags.vgb_hoan_tien_khach = True
 	tra.insert(ignore_permissions=True)
 	tra.submit()
 	return tra

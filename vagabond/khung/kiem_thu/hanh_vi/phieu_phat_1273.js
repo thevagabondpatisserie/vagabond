@@ -1,5 +1,5 @@
-/* Ca kiểm HÀNH VI v1267: thẻ Phiếu phạt của tôi, thẻ gợi ý, chi tiết phiếu. Nạp hàm thật từ bep/.
- * Dữ liệu giả. Chạy: node vagabond/khung/kiem_thu/hanh_vi/phieu_phat_1267.js */
+/* Ca kiểm HÀNH VI v1273: thẻ Phiếu phạt của tôi, thẻ gợi ý, chi tiết phiếu. Nạp hàm thật từ bep/.
+ * Dữ liệu giả. Chạy: node vagabond/khung/kiem_thu/hanh_vi/phieu_phat_1273.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');

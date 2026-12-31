@@ -1,5 +1,5 @@
-/* v1267: phiếu phạt, lối Phiếu thưởng ở Biến động nhân sự; thẻ Phiếu phạt của tôi. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1267_phieu_phat.cjs --che-do bat --khung 390x844 --ra /tmp/anh1267 */
+/* v1273: phiếu phạt, lối Phiếu thưởng ở Biến động nhân sự; thẻ Phiếu phạt của tôi. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1273_phieu_phat.cjs --che-do bat --khung 390x844 --ra /tmp/anh1273 */
 'use strict';
 var NS = require('./kich_ban_nhan_su.cjs'), HS = NS[0];
 function m(x) { return { message: x }; }
