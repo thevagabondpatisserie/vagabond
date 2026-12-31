@@ -434,6 +434,7 @@ async function inTo(vaiTro, tieuDe, tepHtml, rongMm, chamMs, w, caoEp) {
               tung man vi moi to co luong anh khac nhau
 
    Tra ve 'qz' neu in ngam duoc, 'trinh-duyet' neu roi ve duong cu.
+   'chan' nếu trình duyệt chặn cửa sổ in, tức KHÔNG có giấy nào ra (v1272).
 
    Ca hai duong dung CHUNG mot to HTML: in ngam la chup chinh to do thanh
    anh. Nen sua mot dong trong mau bill la ca hai duong doi theo, khong
@@ -442,13 +443,13 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
   /* Chua do xong QZ thi KHONG cho doi: mo cua so trinh duyet ngay trong
      cu cham nay, roi do QZ trong nen cho lan in sau. */
   if (!IN_QZ.do_roi || !IN_QZ.co) {
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    var w1 = inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
     if (!IN_QZ.do_roi) inNgamDo();
-    return 'trinh-duyet';
+    return w1 ? 'trinh-duyet' : 'chan';
   }
   var may = inChonMay(vaiTro);
   if (!may) {
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    if (!inQuaTrinhDuyet(tieuDe, tepHtml, chamMs)) return 'chan';
     toast('Không tìm thấy máy in ' +
       (vaiTro === 'tem' ? 'tem' : 'hoá đơn') + ', in bằng trình duyệt.', 3500);
     return 'trinh-duyet';
@@ -478,7 +479,7 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
     IN_QZ.do_roi = 0;
     IN_QZ.co = 0;
     IN_QZ.loi = (e && e.message) || String(e);
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    if (!inQuaTrinhDuyet(tieuDe, tepHtml, chamMs)) return 'chan';
     toast('Không tìm thấy QZ Tray, in bằng trình duyệt', 3500);
     return 'trinh-duyet';
   }

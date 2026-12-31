@@ -11,6 +11,61 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1282
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Trang khách xác nhận hiện ngày giao, giờ giao thành hai chip, bánh chỉ còn tên và mã. Đơn không có khung giờ ghi Trong ngày, không còn hiện sai giờ. Zalo trục trặc thì tin gửi qua WhatsApp. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Khách muốn đổi giờ: mở đơn, chọn chip khung giờ, bấm Lưu thay đổi, hệ thống hỏi lại khách theo giờ mới. Đơn nào thiếu khung giờ thì chọn khung trước ngày giao. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1281
+- Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
+- Khách sau quét nhầm mã QR của hoá đơn trước
+Sửa: Hoá đơn hôm nay và bảng Chốt ca của quầy chỉ tính hoá đơn bán hôm nay. Hoá đơn ngày cũ ghi sổ bù nằm ở danh sách của ngày bán. | Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
+Mới: Nhận đủ tiền thì mã QR tự ẩn. Mã đã nhận tiền mà hoá đơn đổi số thì hệ thống nhắc lưu rồi mở hoá đơn mới. | Khách sau quét nhầm mã QR của hoá đơn trước
+Sửa: Khoản chuyển khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó. | Khách sau quét nhầm mã QR của hoá đơn trước
+
+## v1280
+- Đếm bánh mùa cuối ngày, nhận số lệch
+- Bánh mùa còn bán: biết nên đăng món nào
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+
+## v1279
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Sửa: Bánh Giáng sinh bán tiếp sau mùa thì hộp, cup, túi chỉ tính theo đơn khách đã đặt, không nhân nhịp bán dịp lễ tới hết mùa Tết. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
+## v1278
+- Phiếu làm món chỉ ra món mới
+- In hoá đơn, in tạm tính, phiếu làm món và tem món
+- Nhận đơn khách gọi món tại bàn qua QR
+Sửa: Phiếu làm món chỉ in món chưa in. Khách gọi thêm hay tính tiền, món đã ra không in lại; muốn in lại thì bấm nút, tờ giấy ghi IN LẠI. | Phiếu làm món chỉ ra món mới
+Mới: Màn bill quầy có chip Đã in phiếu làm món x1, x2 ngay dưới tên món nước. | Phiếu làm món chỉ ra món mới
+Việc Sales / Quầy: Phiếu ghi GỌI THÊM chỉ có món mới, quầy bar pha đúng tờ đó. Phiếu ghi IN LẠI thì không pha thêm. | Phiếu làm món chỉ ra món mới
+
+## v1277
+- Mở app trên điện thoại
+Mới: Từ nay tới hết Rằm tháng Giêng 20/02/2027, logo app là đầu dê trên hộp Tết. iPhone đã cài app vẫn giữ logo cũ, không cần xoá app cài lại. | Mở app trên điện thoại
+- Số thông báo ở góc biểu tượng app
+Mới: Biểu tượng app trên iPhone hiện số việc và tin đang chờ, cùng số với chuông trong app. Cần đã bật thông báo. | Số thông báo ở góc biểu tượng app
+
+## v1276
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+- Thưởng bếp nộp đủ giấy
+Mới: Bảng thông báo liệt kê món nào hôm nay phải ghi giấy, món nào không cần, tính từ Yêu cầu sản xuất. Mỗi món ghi một lần một tuần. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Mới: Bếp ghi vào phiếu, sổ tay hay giấy trắng đều được, không chờ in. Chụp gửi nhóm Zalo bếp là hệ thống tự đánh dấu. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Đầu ca mở Nhân sự, xem Bảng thông báo, ghi giấy các món ở phần Phải ghi rồi chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
+## v1275
+- Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: Mỗi thứ Sáu, Hôm nay của giám đốc có Điểm sáng trong tuần: tranh vẽ doanh thu bảy ngày, bánh tăng mạnh, lời khách khen, đơn đã giao, việc đội làm được. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: 08:00 thứ Sáu, nhóm Zalo Ban giám đốc nhận tin Điểm sáng trong tuần. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+
+## v1274
+- Đơn bánh mùa trên bảng Kiểm bánh ngày
+Mới: Kiểm bánh có khung Bánh mùa giao ngày này, liệt kê đơn bánh mùa của ngày đang xem. Khung chỉ để xem, không trừ vào Bán được. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Sửa: Bánh hết BTP sẵn và không có đơn thì ô Web nhận hiện 0, không còn số âm lạ. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Việc Bếp / Kho: Mở Kiểm bánh, xem khung Bánh mùa giao ngày này. Món nào phải làm thì bấm Thêm vào bảng để Sales ghi Bếp làm. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+
 ## v1273
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 - Phiếu phạt: nhân viên xem và gửi ý kiến
@@ -18,6 +73,20 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+
+## v1272
+- Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Sửa: Thẻ đơn hộp Tết không lặp tên hộp nữa. Nhiều hộp cùng chữ thì hiện một lần, nhãn Áp cho ghi mấy cái. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+
+## v1271
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+Sửa: Ngày bếp không có món nào phải ghi hiện gạch ngang, không còn dấu chéo như ngày thiếu giấy. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
+## v1270
+- Nhập tệp sao kê ngân hàng
+- Số dư ngân hàng so với sổ cái
+Mới: Thả sổ phụ ngân hàng vào Nhập sao kê, máy so số dư và từng giao dịch với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch. | Nhập tệp sao kê ngân hàng
+Việc Kế toán: Đầu tháng tải sổ phụ từng tài khoản, thả vào Nhập sao kê, ghi dòng còn thiếu rồi bấm Chốt số dư. | Nhập tệp sao kê ngân hàng
 
 ## v1269
 - Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
@@ -51,11 +120,11 @@ Việc Kế toán / Thu mua: Mở Gom yêu cầu mua hoặc Danh mục sản ph�
 
 ## v1262
 - Bảng thông báo ở phân hệ Nhân sự
-- Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
 - Thưởng bếp nộp đủ giấy
 Mới: Phân hệ Nhân sự có Bảng thông báo. Hệ thống tự ghim ca sắp tới, hồ sơ còn thiếu, đơn chờ duyệt, ngày lễ; giám đốc và quản lý ghim thêm tin. | Bảng thông báo ở phân hệ Nhân sự
-Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
-Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: xung phong nhận tờ còn thiếu
+Mới: Bếp thấy hôm nay đã nộp mấy tờ giấy, còn thiếu tờ nào, ai xong việc thì nhận giúp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Mở Nhân sự, xem tờ giấy bếp còn thiếu trên Bảng thông báo, bấm Xung phong nhận tờ này rồi ghi, chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
 
 ## v1261
 - Phí giao của đơn sỉ dưới 3 triệu

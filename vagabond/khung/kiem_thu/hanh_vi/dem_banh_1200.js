@@ -171,6 +171,14 @@ function nap() {
   la('lý do vẫn ghi đúng điểm, đúng ngày lúc bấm', ly, [['SALES', '2026-12-29', 'hong']]);
   la('câu trả lời của tấm cũ không thay tấm mới', [a.lop().querySelector('#db-tieu').textContent, a.mon('BA1').querySelector('[data-lydo="hong"]').getAttribute('aria-pressed')], [truoc, 'false']);
 
+  /* v1270: bánh mùa đếm lần đầu, số đếm tình cờ bằng số máy mà quản lý chưa nhận: không nói Khớp, quản lý có nút nhận. */
+  for (var ql of [1, 0]) {
+    a = nap(); a.db.dong[0].lo[0].so = 0; a.db.dong[0].ket = { dem: 0, may: 0, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '', cho: 1, duoc_chot: ql, con_ban: null, phu: 'Chưa ghi số làm' };
+    await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+    la('đếm 0 còn chờ nhận, ' + (ql ? 'quản lý' : 'Sales'), [/Khớp/.test(a.kq('BA1')), /Đếm được 0/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('[data-chotmua]'), /Chờ quản lý Sales nhận/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('[data-lydo]')], [false, true, !!ql, !ql, false]);
+    la('đếm vào nhóm Lệch để quản lý tìm thấy', /Lệch 1/.test(a.lop().querySelector('#db-loc').textContent), true);
+  }
+
   la('không có lời hứa nào hỏng âm thầm', no, []);
   console.log('\nTong: ' + (dat + hong) + ' ca, dat ' + dat + ', hong ' + hong);
   process.exit(hong ? 1 : 0);

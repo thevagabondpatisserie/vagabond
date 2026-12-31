@@ -35,6 +35,8 @@ DEM_CON_MOI_NGAY = 2
 # Giao ít hơn số này thì chưa đủ để nói bao bì dùng ít hơn bánh.
 IT_NHAT_SO_SANH = 30
 GIO_GIAO = (8, 21)
+# Mùa hết chưa quá chừng này ngày thì lượng dùng dịp đó còn nằm trong số đo 90 ngày của hàng quanh năm (nen_dat_deu.py).
+MUA_VUA_HET_NGAY = 90
 KHAC = "Khác"
 LY_DO = [
 	{"k": "Có đơn lớn sắp tới", "mo_ta": "Đơn công ty hoặc sự kiện chưa lên hệ thống"},
@@ -87,6 +89,12 @@ def chu_so(v, dvt):
 
 def _ngay(d):
 	return getdate(d).strftime("%d/%m")
+
+
+def _ten_mua(m):
+	"""Tên mùa đứng sau chữ "Mùa", "Bánh": bỏ chữ Mùa đã có sẵn trong tên. THUẦN."""
+	t = " ".join(str(m.ten_mua or m.name).split())
+	return t[4:] if t.lower().startswith("mùa ") else t
 
 
 def gop_lich(dong):
@@ -161,12 +169,14 @@ def nhip_ban(lich, hom_nay):
 	return max(tb(3), tb(7)) if lich else 0.0
 
 
-def can_banh(lich, mua, du_ban, hom_nay, tu_ngay=None):
+def can_banh(lich, mua, du_ban, hom_nay, tu_ngay=None, keo_sang=False):
 	"""Còn phải giao bao nhiêu bánh từ `tu_ngay` (trống là hôm nay) tới hết mùa. None khi chưa có gì để tính. THUẦN.
 
 	mua: (ngày đầu, ngày cuối). Lấy số lớn hơn giữa đơn khách đã đặt và dự kiến. Dự kiến: nửa đầu mùa tin dự
 	bán; nửa sau lấy số nhỏ hơn giữa phần dự bán còn lại và nhịp bán thật; đã bán quá dự bán hay chưa nhập dự
-	bán thì theo nhịp bán."""
+	bán thì theo nhịp bán.
+	keo_sang: bánh của mùa vừa hết bán tiếp sang mùa này. Chưa nhập dự bán thì chỉ tính đơn đã đặt: nhịp bán đo được
+	là của dịp cao điểm trước, nhân tới hết mùa sau thì ra số in dư."""
 	lich = lich or {}
 	dau, cuoi = getdate(mua[0]), getdate(mua[1])
 	goc = max(hom_nay, dau)
@@ -174,6 +184,8 @@ def can_banh(lich, mua, du_ban, hom_nay, tu_ngay=None):
 	dat = sum(o["chot"] + o["cho"] for ng, o in lich.items() if ng >= (max(getdate(tu_ngay), hom_nay) if tu_ngay else hom_nay))
 	con_ngay, tong_ngay = max(0, (cuoi - tu).days + 1), max(1, (cuoi - goc).days + 1)
 	da = sum(o["chot"] for ng, o in lich.items() if dau <= ng < hom_nay)
+	if keo_sang and not du_ban:
+		return {"so": dat, "dat": dat, "cach": "keo_sang"}
 	nhip = nhip_ban(lich, hom_nay)
 	con = None if du_ban is None else max(0, du_ban - da)
 	if con and (goc - dau).days * 2 <= (cuoi - dau).days:
@@ -317,6 +329,8 @@ def cau_giai(d):
 	ra = ", ".join(cau) + "."
 	if getdate(d["ve"]) > getdate(d["het_mua"]):
 		ra += " Đặt hôm nay thì %s mới về, đã hết mùa." % _ngay(d["ve"])
+	if d.get("keo_sang"):
+		ra += " Bánh %s bán tiếp chưa có dự bán nên chỉ tính đơn khách đã đặt." % d["keo_sang"]
 	if d.get("dung_it"):
 		ra += " Tới lần đếm mới dùng %s, trong khi bánh đã giao cần %s: có thể đặt ít hơn." % (_n(d["dung_it"][0]), _n(d["dung_it"][1]))
 	vi = ["các kho đếm khác lúc"] if d.get("uoc") else []
@@ -324,6 +338,19 @@ def cau_giai(d):
 	if vi:
 		ra += " Số đang có là ước: %s. Nên đếm lại sau lần giao cuối trong ngày." % "; ".join(vi)
 	return ra
+
+
+def mua_da_het(cac_banh, ten, truoc, khoa_truoc, nam):
+	"""Mùa vừa hết của một mã bao bì không còn dùng cho bánh nào đang bán, hoặc None. THUẦN.
+
+	cac_banh: bánh mã này dùng cho (khai hay công thức); trống thì đọc mùa trong tên. truoc: {bánh: mùa vừa hết};
+	khoa_truoc: {khoá của bao_bi.mua_cua: mùa vừa hết}."""
+	from vagabond import bao_bi
+
+	if cac_banh:
+		cac = [truoc.get(b) for b in cac_banh]
+		return max(cac, key=lambda m: getdate(m.den_ngay)) if all(cac) else None
+	return next((khoa_truoc[k] for k in (bao_bi.mua_cua(ten, nam), bao_bi.mua_cua(ten, nam - 1)) if k in khoa_truoc), None)
 
 
 def doc_ly_do(v):
@@ -365,6 +392,21 @@ def _cac_mua(hom_nay):
 	"""Mùa chưa đóng, chưa hết ngày bán."""
 	return frappe.get_all("Vagabond Mua Vu", filters={"tinh_trang": ["!=", "Da dong"], "den_ngay": [">=", hom_nay]},
 		fields=["name", "ten_mua", "tu_ngay", "den_ngay"], order_by="tu_ngay asc", limit_page_length=0)
+
+
+def _mua_truoc(hom_nay):
+	"""({bánh: mùa vừa hết có bán bánh đó}, {khoá mùa: mùa vừa hết})."""
+	from vagabond import bao_bi
+
+	mua = {m.name: m for m in frappe.get_all("Vagabond Mua Vu", filters={"den_ngay": ["between", [add_days(hom_nay, -MUA_VUA_HET_NGAY), add_days(hom_nay, -1)]]},
+		fields=["name", "ten_mua", "den_ngay"], order_by="den_ngay asc", limit_page_length=0)}
+	if not mua:
+		return {}, {}
+	banh = {r.ma_hang: mua[r.parent] for r in sorted(frappe.get_all("Vagabond Mua Vu Dong", filters={"parent": ["in", list(mua)], "parenttype": "Vagabond Mua Vu"},
+		fields=["parent", "ma_hang"], limit_page_length=0), key=lambda r: getdate(mua[r.parent].den_ngay)) if r.ma_hang}
+	khoa = {bao_bi.mua_cua(m.ten_mua, getdate(m.den_ngay).year): m for m in mua.values()}
+	khoa.pop(None, None)
+	return banh, khoa
 
 
 def banh_dang_mua():
@@ -476,11 +518,12 @@ def tinh_mua(cac_ma, bo_qua_don=None, hom_nay=None):
 		return {}
 	hom_nay = getdate(hom_nay or nowdate())
 	mua = _cac_mua(hom_nay)
-	if not mua:
+	truoc, khoa_truoc = _mua_truoc(hom_nay)
+	if not mua and not khoa_truoc and not truoc:
 		return {}
 	theo_ten = {m.name: m for m in mua}
 	dong = frappe.get_all("Vagabond Mua Vu Dong", filters={"parent": ["in", list(theo_ten)], "parenttype": "Vagabond Mua Vu"},
-		fields=["parent", "ma_hang", "du_ban", "du_ban_luc"], limit_page_length=0)
+		fields=["parent", "ma_hang", "du_ban", "du_ban_luc"], limit_page_length=0) if theo_ten else []
 	banh_mua = {d.ma_hang for d in dong if d.ma_hang}
 
 	# Cả bộ cùng đọc, để một phần có trong công thức thì phần khác của bộ biết theo.
@@ -500,6 +543,12 @@ def tinh_mua(cac_ma, bo_qua_don=None, hom_nay=None):
 	for m, r in item.items():
 		if m not in lien and (bao_bi.mua_cua(r.item_name, hom_nay.year) in khoa_mua or bao_bi.mua_cua(r.item_name, hom_nay.year + 1) in khoa_mua):
 			ra[m] = {"ma": m, "ten": r.item_name, "dvt": r.stock_uom, "chua_biet": 1}
+		elif m not in lien:
+			quanh_nam = [b for b in ct.get(m, {}) if b not in moi_mua and b not in phan]
+			het = None if quanh_nam else mua_da_het(bao_bi.ds_banh(r.get(bao_bi.O_BANH)) or [b for b in ct.get(m, {}) if b in moi_mua], r.item_name, truoc, khoa_truoc, hom_nay.year)
+			if het:
+				ra[m] = {"ma": m, "ten": r.item_name, "dvt": r.stock_uom, "chua_biet": 0, "nen": 0.0, "it_nhat": flt(r.get(bao_bi.O_IT)), "nguon": "het_mua",
+					"giai": "Mùa %s đã hết từ %s: dùng phần còn lại, chỉ đặt thêm khi đã có đơn khách." % (_ten_mua(het), _ngay(het.den_ngay))}
 	can_tinh = [m for m in item if m in lien]
 	if not can_tinh:
 		return ra
@@ -522,11 +571,11 @@ def tinh_mua(cac_ma, bo_qua_don=None, hom_nay=None):
 	for x in ton_toi_thieu.dong_don_nhap(can_tinh, bo_qua_don):
 		don_mo.setdefault(x.ma, []).append({"con_lai": flt(x.sl), "hen": x.hen})
 	for m in can_tinh:
-		ra[m] = _mot_ma(item[m], lien[m], kho[m], giao, hop, dong, theo_ten, du_ban, lam.get(m) or {}, don_mo.get(m) or [], hom_nay, KHO_GOC)
+		ra[m] = _mot_ma(item[m], lien[m], kho[m], giao, hop, dong, theo_ten, du_ban, lam.get(m) or {}, don_mo.get(m) or [], hom_nay, KHO_GOC, truoc)
 	return ra
 
 
-def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kho_goc):
+def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kho_goc, truoc=None):
 	from vagabond import bao_bi
 
 	banh, cung = banh_va_hop(lien, hop, mua)
@@ -534,7 +583,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 	so_ngay = max(cint(r.get("lead_time_days")), cint(lam.get("can")))
 	ve = getdate(add_days(hom_nay, so_ngay))
 	can = sau = dat = 0.0
-	het, cach, co_so = None, set(), 0
+	het, cach, co_so, keo = None, set(), 0, set()
 	for b, moi in banh.items():
 		cua = sorted([mua[p] for p in {d.parent for d in dong if d.ma_hang == b}], key=lambda x: (getdate(x.tu_ngay) > hom_nay, -getdate(x.den_ngay).toordinal()
 			if getdate(x.tu_ngay) <= hom_nay else getdate(x.tu_ngay).toordinal()))
@@ -543,7 +592,8 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 		mv = cua[0]
 		db = [du_ban[(mv.name, x)] * sl for x, sl in [(b, 1)] + [(h, hop[b][h].get(mv.name) or 0) for h in cung[b]] if (mv.name, x) in du_ban]
 		ky = (mv.tu_ngay, mv.den_ngay)
-		c = can_banh(lich[b], ky, sum(db) if db else None, hom_nay)
+		cu = (truoc or {}).get(b)
+		c = can_banh(lich[b], ky, sum(db) if db else None, hom_nay, None, bool(cu))
 		het = max(het or getdate(mv.den_ngay), getdate(mv.den_ngay))
 		if c is None:
 			continue
@@ -551,7 +601,9 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 		can += c["so"] * moi
 		dat += c["dat"] * moi
 		cach.add(c["cach"])
-		sau += ((can_banh(lich[b], ky, sum(db) if db else None, hom_nay, ve) or {}).get("so") or 0) * moi
+		if c["cach"] == "keo_sang":
+			keo.add(_ten_mua(cu))
+		sau += ((can_banh(lich[b], ky, sum(db) if db else None, hom_nay, ve, bool(cu)) or {}).get("so") or 0) * moi
 	if not co_so:
 		return {"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "chua_biet": 2}
 
@@ -570,7 +622,7 @@ def _mot_ma(r, lien, kho, giao, hop, dong, mua, du_ban, lam, don_mo, hom_nay, kh
 		"cach": "nhip" if "nhip" in cach else "du_ban" if "du_ban" in cach else "don", "het_mua": het, "ve": ve, "dem_luc": dem_luc,
 		"dem_boi": boi[0] if boi else "", "it_nhat": flt(r.get(bao_bi.O_IT)), "nguon": lien["nguon"], "chua_biet": 0,
 		"uoc": _da_di({k: o for k, o in kho.items() if k != kho_goc}, giao_tu, bool(dem_luc), dem_luc)[1],
-		"dung_it": dung_it_hon(kho, giao_tu),
+		"dung_it": dung_it_hon(kho, giao_tu), "keo_sang": ", ".join(sorted(keo)),
 		"ngay_dem": giao_ngay_dem(moc, lambda ng: sum((lich[b].get(ng) or {}).get("chot", 0) * moi for b, moi in banh.items()))}
 	d["nen"] = tinh_nen_dat(d["can"], co, ve_kip, sau)
 	d["giai"] = cau_giai(d)

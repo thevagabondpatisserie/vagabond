@@ -372,7 +372,7 @@ Từ khoá: bánh nào còn, còn bao nhiêu bánh, nên đăng bài gì, panett
 |---|---|---|
 | Marketing, người soạn kế hoạch | Kế hoạch marketing (/ke-hoach-marketing) | [[Soạn bài nháp]] |
 
-Khối Bánh mùa còn bán chỉ hiện khi có mùa đang bán và món đã có số bếp làm.
+Khối này chỉ hiện khi có mùa đang bán và món đã có số bếp làm hoặc đang có khách mua. Món ghi Chưa biết còn bao nhiêu thì đợi Sales đếm.
 
 | Nhãn | Nghĩa |
 |---|---|

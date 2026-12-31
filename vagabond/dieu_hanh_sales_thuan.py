@@ -101,6 +101,8 @@ def nam_dong(d):
 		thua = [x for x in mua if x["thua"] and not x["dem_cu"] and not x["cho_chot"]]
 		b1 = {"chu": "%s món, còn bán %s cái%s" % (len(mua), sum(max(0, x["con"]) for x in mua), ". %d món số chưa chắc, cần đếm lại" % len(cu) if cu else ""), "mau": "y" if cu else "g"}
 		b2 = {"chu": _ke(["%s thừa %d" % (x["ten"], x["thua"]) for x in sorted(thua, key=lambda x: -x["thua"])]) if thua else "Không có món nào", "mau": "r" if thua else "g"}
+		if cu and not thua:
+			b2 = {"chu": "Chưa chắc, còn %d món cần đếm" % len(cu), "mau": "y"}
 	b3 = hong if don is None else {"chu": "%d đơn, %d chưa phân công, %d chưa trả tiền" % (don["tong"], don["gan"], don["tra"]), "mau": "y" if don["gan"] or don["tra"] else "g"}
 	if don and don.get("thieu"):
 		b3 = {"chu": "Chưa đọc đủ, thiếu đơn %s. Mới thấy %s" % (", ".join(don["thieu"]), b3["chu"]), "mau": "x"}
@@ -125,7 +127,9 @@ def o_so(d):
 		chac = [x for x in mua if not x["dem_cu"] and not x["cho_chot"]]
 		cu, thua = len(mua) - len(chac), sum(x["thua"] for x in chac)
 		a = {"so": sum(max(0, x["con"]) for x in mua), "phu": "%d món cần đếm lại" % cu if cu else "%d món" % len(mua) if mua else "Không có mùa nào", "mau": "y" if cu else "g"}
-		b = {"so": thua, "phu": "%d món" % sum(1 for x in chac if x["thua"]) if thua else "Không món nào", "mau": "r" if thua else "g"}
+		b = {"so": thua, "phu": "%d món" % sum(1 for x in chac if x["thua"]) if thua else "Còn %d món chưa đếm" % cu if cu else "Không món nào", "mau": "r" if thua else "y" if cu else "g"}
+		if cu and not chac:
+			b["so"] = "?"
 	if don is None:
 		c = hong
 	elif don.get("thieu"):
@@ -145,7 +149,10 @@ def thanh_banh(mua):
 	for x in mua or []:
 		ngo, con, ban = bool(x["dem_cu"] or x["cho_chot"]), max(0, x["con"]), max(0, x["da_ban"])
 		thua = 0 if ngo else min(con, x["thua"])
-		if x["con"] < 0:
+		chua = bool(x.get("chua_so"))
+		if chua:
+			bac, chip, mau = 2, "Chờ nhận số" if x["cho_chot"] else "Cần đếm", "y"
+		elif x["con"] < 0:
 			bac, chip, mau = 0, "Bán quá %d" % -x["con"], "r"
 		elif thua:
 			bac, chip, mau = 1, "Có thể thừa %d" % thua, "r"
@@ -158,8 +165,8 @@ def thanh_banh(mua):
 		else:
 			bac, chip, mau = 4, "Ổn", "g"
 		pt = lambda n: round(100.0 * n / (ban + con), 1) if ban + con else 0
-		ra.append({"bac": bac, "ma": x["ma"], "ten": x["ten"], "hinh": x["hinh"], "ban": ban, "con": x["con"], "thua": thua, "ngay_con": x["ngay_con"], "ngo": int(ngo),
-			"chip": chip, "mau": mau, "p_ban": pt(ban), "p_con": pt(con - thua), "p_thua": pt(thua)})
+		ra.append({"bac": bac, "ma": x["ma"], "ten": x["ten"], "hinh": x["hinh"], "ban": ban, "con": x["con"], "thua": thua, "ngay_con": x["ngay_con"], "ngo": int(ngo or chua), "chua_so": int(chua),
+			"chip": chip, "mau": mau, "p_ban": 0 if chua else pt(ban), "p_con": 100 if chua else pt(con - thua), "p_thua": pt(thua)})
 	return sorted(ra, key=lambda x: (x["bac"], -x["thua"], -x["con"]))
 
 
