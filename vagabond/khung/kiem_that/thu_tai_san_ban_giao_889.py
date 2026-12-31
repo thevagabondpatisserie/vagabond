@@ -188,6 +188,13 @@ def _khong_user_id():
 			frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", None)
 			frappe.set_user(tk[0])
 			dung("tài khoản không còn đứng tên", loi(ts.nhan, ma=ma3, dong_y=1) and frappe.db.get_value(ts.DT, ma3, "trang_thai") == ts.CHO)
+			# Tài khoản chung vẫn đứng tên người kia nhưng không còn đứng tên người được giao: cũng không nhận được.
+			frappe.set_user(goc)
+			ts.thu_ve(may=may[1], du_lieu=frappe.as_json({"ma": ma2, "mon_co": ["Adapter"], "anh_tra": anh}))
+			ma4 = ts.ban_giao(may=may[1], du_lieu=giao(nv[4]))["cho"]["ma"]
+			frappe.db.set_value(hs_m.DT, hs[4], "nguoi_dung", None)
+			frappe.set_user(tk[3])
+			dung("tài khoản chung thôi đứng tên người được giao", "không còn gắn" in loi(ts.nhan, ma=ma4, dong_y=1))
 	finally:
 		frappe.set_user(goc)
 	dong = [frappe._dict(name="d", nhan_vien=nv[3], bo_phan="BP-GIA-1317", diem="")]
