@@ -16,6 +16,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Thẻ Thu tại quầy có nút Khách đã lấy trên từng đơn khách tự lấy, bấm xong màn Đơn hàng của Sales thấy ngay. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
 Việc Sales / Quầy: Khách tới lấy bánh đặt trước: mở Đơn giao của quầy, thẻ Thu tại quầy, chọn Nhận hôm nay, đối chiếu rồi bấm Khách đã lấy. Không cần sang màn Đơn hàng. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
 
+## v1288
+- Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
+
+## v1287
+- Gửi khách link theo dõi giao hàng
+Sửa: Trang, thư và tin gửi khách ghi The Vagabond, không còn ghi tiệm. Trang xuất hoá đơn gọi Quý khách. | Gửi khách link theo dõi giao hàng
+
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay

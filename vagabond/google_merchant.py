@@ -70,7 +70,7 @@ def anh_tuyet_doi(u, goc=GOC):
 
 
 def mo_ta_mac_dinh(ten):
-	return "%s, bánh của %s, 9 Trần Cao Vân, Phường Sài Gòn, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại tiệm." % (ten, THUONG_HIEU)
+	return "%s, bánh của %s, 9 Trần Cao Vân, Phường Sài Gòn, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại The Vagabond." % (ten, THUONG_HIEU)
 
 
 def gop_mon(nhom, goc=GOC):

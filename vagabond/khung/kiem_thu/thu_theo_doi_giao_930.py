@@ -1,7 +1,7 @@
 """v930 Trang theo dõi giao hàng cho khách (anh Việt duyệt ảnh 21/12/2026).
 
 Link delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm. Ca kiểm
-giữ các điều anh đã chốt khi duyệt ảnh: ba bước "Tiệm đã xác nhận đơn, Đang vận
+giữ các điều anh đã chốt khi duyệt ảnh: ba bước "The Vagabond đã xác nhận đơn, Đang vận
 chuyển, Đã giao"; không nói còn mấy điểm giao trước; bản đồ chỉ khi đơn là điểm kế
 tiếp; không giá; không nút gọi; nút nhắn tiệm chỉ khi đã giao; hết hạn 24 giờ sau
 giao; không chữ "shipper", không gọi khách "anh/chị".
@@ -114,7 +114,7 @@ def _chua_toi():
 	dung("không bản đồ dù có vị trí mới", "ban_do" not in d["the"])
 	c = _chu(d)
 	dung("không nói còn mấy điểm", not re.search(r"điểm giao|điểm nữa|tới lượt", c))
-	la("ba bước đúng tên anh đặt", [b["ten"] for b in d["buoc"]], ["Tiệm đã xác nhận đơn", "Đang vận chuyển", "Đã giao"])
+	la("ba bước đúng tên anh đặt", [b["ten"] for b in d["buoc"]], ["The Vagabond đã xác nhận đơn", "Đang vận chuyển", "Đã giao"])
 	la("bước đang", [b["kieu"] for b in d["buoc"]], ["xong", "dang", "cho"])
 	la("nhận bánh lúc", d["buoc"][1]["phu"], "Nhận bánh lúc 13:55")
 	la("không nút nhắn tiệm khi đang giao", (d["nhan_tiem"], d["chu_nhan_tiem"]), (0, ""))
@@ -142,7 +142,7 @@ def _hang_xe():
 	la("bước", [b["kieu"] for b in d["buoc"]], ["xong", "dang", "cho"])
 	d2 = T.dung_trang(_vd(kenh="GreenSM", roi_bep_luc=None, tracking_url=""), MON, BAY)
 	la("chưa có tài xế", (d2["tieu_de"], d2["the"], [b["kieu"] for b in d2["buoc"]]),
-		("Tiệm đang chuẩn bị bánh", None, ["xong", "cho", "cho"]))
+		("The Vagabond đang\u00a0chuẩn\u00a0bị\u00a0bánh", None, ["xong", "cho", "cho"]))
 
 
 @ca("v930 đã giao: ảnh giao hàng thành công, ba bước xong, nút nhắn tiệm với câu anh duyệt, thôi tự làm mới")

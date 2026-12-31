@@ -46,7 +46,7 @@ const mot = (goc, dk, ten) => { const ds = tim(goc, dk); la('đúng một ' + te
 
 /* Đúng danh sách app.js dựng (mucVanh) khi mọi mục đều hiện. */
 const DU = [
-  {tab: 'season', nhan: 'Đặt bánh của mùa'}, {tab: 'store', nhan: 'Giao bánh tại tiệm'}, {tab: 'uu_dai', nhan: 'Ưu đãi'},
+  {tab: 'season', nhan: 'Đặt bánh của mùa'}, {tab: 'store', nhan: 'Giao bánh tại The Vagabond'}, {tab: 'uu_dai', nhan: 'Ưu đãi'},
   {tab: 'tiec', nhan: 'Vé sự kiện'}, {tab: 'dac_biet', nhan: 'Đặc biệt tuần này'}, {tab: 'tuyen_dung', nhan: 'Tuyển dụng'},
   {tab: 'today', nhan: 'Bánh ổ hôm nay'}, {tab: 'order', nhan: 'Đặt bánh ổ trước'}, {tab: 'thiet_ke_rieng', nhan: 'Thiết kế riêng'},
 ];
@@ -64,7 +64,7 @@ async function gan(muc, dang) {
 
 console.log('Bo ca kiem HANH VI v722 (thanh Đang xem, bảng chọn mục, Zalo thay số điện thoại)');
 
-await ca('thứ tự anh Việt duyệt 05/12: nhóm Giao hàng (mọi đường mua bánh, kể cả Giao bánh tại tiệm) rồi Trải nghiệm; mục lạ đứng cuối', () => {
+await ca('thứ tự anh Việt duyệt 05/12: nhóm Giao hàng (mọi đường mua bánh, kể cả Giao bánh tại The Vagabond) rồi Trải nghiệm; mục lạ đứng cuối', () => {
   la('đủ mục', xepMuc(DU).map(m => m.tab), ['today', 'order', 'season', 'dac_biet', 'thiet_ke_rieng', 'store', 'tiec', 'uu_dai', 'tuyen_dung']);
   la('danh sách thứ tự', THU_TU_MUC, ['today', 'order', 'season', 'dac_biet', 'thiet_ke_rieng', 'store', 'tiec', 'uu_dai', 'tuyen_dung']);
   la('mục lạ đứng cuối, giữ thứ tự', xepMuc([{tab: 'x'}, {tab: 'today'}, {tab: 'y'}]).map(m => m.tab), ['today', 'x', 'y']);
@@ -75,11 +75,11 @@ await ca('thứ tự anh Việt duyệt 05/12: nhóm Giao hàng (mọi đường
 await ca('chia nhóm: số thứ tự liền 01..N theo mục đang hiện; mục tắt thì số dồn lại; nhóm rỗng không hiện', () => {
   const n = chiaNhom(TAM);
   la('hai nhóm', n.map(x => x.k), ['giao_hang', 'trai_nghiem']);
-  la('Giao hàng', n[0].muc.map(m => m.so + ' ' + m.nhan), ['01 Bánh ổ hôm nay', '02 Đặt bánh ổ trước', '03 Đặt bánh của mùa', '04 Thiết kế riêng', '05 Giao bánh tại tiệm']);
+  la('Giao hàng', n[0].muc.map(m => m.so + ' ' + m.nhan), ['01 Bánh ổ hôm nay', '02 Đặt bánh ổ trước', '03 Đặt bánh của mùa', '04 Thiết kế riêng', '05 Giao bánh tại The Vagabond']);
   la('Trải nghiệm', n[1].muc.map(m => m.so + ' ' + m.nhan), ['06 Vé sự kiện', '07 Ưu đãi', '08 Tuyển dụng', '09 Blog']);
   /* v728: Blog là trang riêng cuối nhóm Trải nghiệm: link thật tới /blog, không phải màn của trang. */
   la('mục Blog', [n[1].muc[3].href, n[1].muc[3].ngoai], ['/blog', true]);
-  /* Trang mở từ QR tại bàn: chỉ còn Giao bánh tại tiệm (app.js coQr), không hiện nhóm Trải nghiệm rỗng. */
+  /* Trang mở từ QR tại bàn: chỉ còn Giao bánh tại The Vagabond (app.js coQr), không hiện nhóm Trải nghiệm rỗng. */
   const qr = chiaNhom(DU.filter(m => m.tab === 'store'));
   la('QR tại bàn', qr.map(x => [x.k, x.muc.map(m => m.so)]), [['giao_hang', ['01']]]);
   la('rỗng', chiaNhom([]), []);

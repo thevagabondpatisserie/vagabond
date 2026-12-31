@@ -193,7 +193,7 @@ def tao_gd(ma, k, the=None):
 	nk = op.doc_nhat_ky(frappe.db.get_value(SO, ten, TRUONG_NK, for_update=True))
 	lan = op.lan_tiep(nk)
 	if lan > op.SO_LAN_TOI_DA:
-		frappe.throw("Đơn này đã thử thanh toán thẻ quá nhiều lần. Quý khách thanh toán tại quầy giúp tiệm.")
+		frappe.throw("Đơn này đã thử thanh toán thẻ quá nhiều lần. Quý khách vui lòng thanh toán tại quầy.")
 	ma_moi = op.ma_gd(t["ma"], lan)
 	duong = link_don(t["ma"])
 	ts = op.tham_so_tra(c, ma_moi, con, t["ma"], duong + "&ve=1", getattr(frappe.local, "request_ip", None), duong,
