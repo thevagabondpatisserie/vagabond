@@ -266,11 +266,11 @@ def _huong_dan():
 			# QA PR 1380: đổi loại không kéo theo bài cũ; đổi model rồi lưu bài mới không làm mất bài của model cũ.
 			doi = lambda m, **k: bt.luu_may(du_lieu=dict(khai, **k), name=m["name"])  # noqa: E731
 			for co_model in ("", model + "T"):
-				tu = bt.luu_may(du_lieu=dict(khai, ten_may="Tủ kiểm 1318", loai="Tủ mát", model=co_model))
+				tu = bt.luu_may(du_lieu=dict(khai, hang="HÃNG GIẢ", ten_may="Tủ kiểm 1318", loai="Tủ mát", model=co_model))
 				bai = doc_(tu)
 				bai[0]["buoc"][0]["anh"] = anh
 				luu = bt.luu_huong_dan(name=tu["name"], du_lieu=frappe.as_json(bai), ban=tu["huong_dan_ban"])
-				dong = doi(tu, ten_may="Tủ kiểm 1318", loai="Tủ đông", model=co_model)
+				dong = doi(tu, hang="HÃNG GIẢ", ten_may="Tủ kiểm 1318", loai="Tủ đông", model=co_model)
 				chu = json.dumps(dong["huong_dan"], ensure_ascii=False)
 				la("tủ đông hiện đúng độ lạnh", ("-18 độ" in chu, "2 tới 4 độ" in chu), (True, False))
 				loi = _cau(lambda: bt.luu_huong_dan(name=tu["name"], du_lieu=frappe.as_json(bai), ban=luu["huong_dan_ban"]))
