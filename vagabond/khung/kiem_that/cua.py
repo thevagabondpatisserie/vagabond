@@ -199,6 +199,7 @@ from vagabond.khung.kiem_that import thu_giay_bep_929  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_in_bep_948  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_de_xuat_ma_co_san_923  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_de_xuat_mon_732  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_mon_nhieu_size_1293  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_onboard_699  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ho_so_nhan_su_701  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_moi_nhan_vien_741  # noqa: F401,E402

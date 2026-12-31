@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 15:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa_size",
+  "quy_cach",
+  "gia_ban",
+  "gia_goi_y",
+  "ma_mon"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa_size",
+   "fieldtype": "Data",
+   "label": "Khoá size",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "quy_cach",
+   "fieldtype": "Data",
+   "label": "Size",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "gia_ban",
+   "fieldtype": "Currency",
+   "label": "Giá bán người đề xuất chốt",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "gia_goi_y",
+   "fieldtype": "Currency",
+   "label": "Giá hệ thống gợi ý lúc gửi",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ma_mon",
+   "fieldtype": "Link",
+   "label": "Mã món đã tạo",
+   "read_only": 1,
+   "in_list_view": 1,
+   "options": "Item"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-31 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond De Xuat Mon Size",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
