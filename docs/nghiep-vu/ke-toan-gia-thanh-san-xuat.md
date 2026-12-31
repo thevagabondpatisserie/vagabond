@@ -142,7 +142,7 @@ Hỏi gọn một lần, theo từng món: mã nào; cân trước hay sau nư�
 ## 10. Kiểm kê và hao hụt
 
 - Người đếm không được thấy tồn sổ. Đếm 0 là số 0, bỏ trống là chưa đếm.
-- Phiếu Đếm hôm nay tự vào sổ khi kho đó đã có tài khoản chênh lệch kế toán từng chọn; chưa có thì phiếu chờ kế toán một lần. Phiếu lập tay do kế toán ghi, theo đúng giờ đếm: đặt lại ngày giờ khi ghi trễ, nếu không sẽ cộng trùng với phiếu chuyển sau đó.
+- Phiếu Đếm hôm nay tự vào sổ theo đúng giờ chốt đếm. Ghi không được thì phiếu giữ "Chờ duyệt" kèm lý do: xem mỗi ngày. Phiếu lập tay do kế toán ghi, theo đúng giờ đếm: đặt lại ngày giờ khi ghi trễ, nếu không sẽ cộng trùng với phiếu chuyển sau đó.
 - Phiếu kiểm kê đang mở khoá nhập xuất đúng mã, đúng kho. Xử xong sớm.
 - Thiếu ghi Nợ 1381, thừa ghi Có 3381, không bù trừ. App chỉ tự chia hai tài khoản cho phiếu Đếm hôm nay. Phiếu lập tay dùng một tài khoản chênh lệch cho cả hai chiều: phiếu có cả thiếu lẫn thừa thì dừng, đưa kế toán trưởng chọn cách ghi trước khi ghi sổ; chốt tháng phải đọc lại bút toán của các phiếu này.
 - Đếm sai mà đã ghi sổ thì đếm lại bằng phiếu mới, không sửa phiếu cũ.
