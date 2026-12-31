@@ -2557,7 +2557,7 @@ async function posNhamVe() {
   };
 }
 
-/* ------- v1311: nút Chụp, hệ thống đọc ảnh đơn app và bill cà thẻ (anh Việt chọn 31/12/2026) -------
+/* ------- v1315: nút Chụp, hệ thống đọc ảnh đơn app và bill cà thẻ (anh Việt chọn 31/12/2026) -------
    Chỉ điền sẵn vào bill đang mở cho thu ngân xem lại: không tự lưu, không chặn. Đọc ảnh: doc_anh_quay.doc. */
 function posLaApp(d) { return d.che_do !== 'Tại chỗ' && d.che_do !== 'Mang về'; }
 function posCoSan() { return posDsCheDo().some(function (n) { var p = ptTheoNguon(n.v); return p.length === 1 && p[0].v === n.v; }); }

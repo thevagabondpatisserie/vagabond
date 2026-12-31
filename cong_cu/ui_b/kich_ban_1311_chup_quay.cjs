@@ -1,4 +1,4 @@
-/* v1311: nút Chụp ở màn Tính tiền sau khi máy chủ (giả) đọc xong ảnh. Dùng lại màn giả của kịch bản 1283, tên và mã bịa.
+/* v1315: nút Chụp ở màn Tính tiền sau khi máy chủ (giả) đọc xong ảnh. Dùng lại màn giả của kịch bản 1283, tên và mã bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1311_chup_quay.cjs --che-do bat --khung 390x844 --ra /tmp/anh1311
  */
 'use strict';

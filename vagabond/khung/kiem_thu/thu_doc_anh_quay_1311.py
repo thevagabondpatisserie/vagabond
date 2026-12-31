@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1311 nút Chụp ở màn Tính tiền: đọc ảnh đơn app, bill cà thẻ (anh Việt chọn 31/12/2026).
+"""v1315 nút Chụp ở màn Tính tiền: đọc ảnh đơn app, bill cà thẻ (anh Việt chọn 31/12/2026).
 
 Bẫy: điền sai mà trông như đúng. Thứ gì chưa chắc phải rơi về cho thu ngân chọn, không đoán. Mã, tên trong ca đều
 bịa. Màn hình chạy thật trong node: hanh_vi/chup_quay_1311.cjs."""
@@ -22,7 +22,7 @@ def _app(dong, **k):
 	return q.ghep_app(MON, dict({"loai": "don_app", "san": "GrabFood", "ma": "GF-689", "dong": dong}, **k), BANG)
 
 
-@ca("v1311 đơn app: món chắc thì vào giỏ, chưa chắc món hay số lượng thì để thu ngân chọn")
+@ca("v1315 đơn app: món chắc thì vào giỏ, chưa chắc món hay số lượng thì để thu ngân chọn")
 def _don_app():
 	r = _app([{"ten": "Croissant Mini", "sl": 2, "stt": 1}, {"ten": "Trà", "sl": "1", "stt": "3", "ghi_chu": "ít đường"},
 		{"ten": "Trà", "sl": 1, "stt": 3}, {"ten": "Croissant Mini", "sl": 1, "stt": 1},
@@ -35,7 +35,7 @@ def _don_app():
 		la(nhan + " thì không tự vào giỏ", (r["mon"], len(r["la"])), ([], 1))
 
 
-@ca("v1311 mã đơn app: gõ tắt thì thêm đầu mã, sai dạng thì bỏ trống chứ không điền sai")
+@ca("v1315 mã đơn app: gõ tắt thì thêm đầu mã, sai dạng thì bỏ trống chứ không điền sai")
 def _ma_app():
 	for san, ma, mong in (("GrabFood", "689", "GF-689"), ("GrabFood", "gf-689", "GF-689"), ("GrabFood", "A-6XYZ", ""), ("ShopeeFood", "#3621", "3621"), ("ShopeeFood", "12345-3621", ""),
 			("BeFood", "76481763", "76481763"), ("GreenSM Food", "3621", "XSM-3621"), ("App lạ", "689", ""), (None, "689", ""), ("GrabFood", None, "")):
@@ -44,7 +44,7 @@ def _ma_app():
 	la("ảnh sai loại", [q.ghep_app(MON, {"loai": x}, BANG) for x in ("bill_the", "khac", None)] + [q.ghep_app(MON, [], BANG)], [{"loai": "bill_the"}] + [{"loai": "khac"}] * 3)
 
 
-@ca("v1311 bill thẻ: Shinhan chỉ lấy mã chuẩn chi 6 ký tự, giữ số 0 đầu, không lấy số tham chiếu 12 số")
+@ca("v1315 bill thẻ: Shinhan chỉ lấy mã chuẩn chi 6 ký tự, giữ số 0 đầu, không lấy số tham chiếu 12 số")
 def _the():
 	def t(**k):
 		r = q.ghep_the(dict({"loai": "bill_the", "may": "SHINHAN BANK", "thanh_cong": True}, **k), BANG)
@@ -67,7 +67,7 @@ def _the():
 JPG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"0" * 40).decode()
 
 
-@ca("v1311 gọi đọc ảnh: kiểm quyền trước, bill thẻ không gửi danh mục món, không ghi gì, hết lượt hay ảnh sai thì báo nhập tay")
+@ca("v1315 gọi đọc ảnh: kiểm quyền trước, bill thẻ không gửi danh mục món, không ghi gì, hết lượt hay ảnh sai thì báo nhập tay")
 def _goi():
 	vet = NS(than=[], quyen=0, viec=[])
 
@@ -119,7 +119,7 @@ def _goi():
 			dung("không có quyền bán hàng thì dừng trước khi gọi", "quyền" in loi(JPG, "the") and len(vet.than) == so)
 
 
-@ca("v1311 bấm Chụp trên màn Tính tiền thật: điền món, mã, nguồn; dòng chưa chắc bấm chọn; chậm thì không điền nhầm bill")
+@ca("v1315 bấm Chụp trên màn Tính tiền thật: điền món, mã, nguồn; dòng chưa chắc bấm chọn; chậm thì không điền nhầm bill")
 def _man():
 	r = subprocess.run(["node", str(Path(__file__).with_name("gia_lap_trang.js")), "--chup-quay"], capture_output=True, text=True, timeout=120)
 	dung("ca node: " + (r.stderr or r.stdout)[-1500:], r.returncode == 0)

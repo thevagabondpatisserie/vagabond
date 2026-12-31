@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1311
+## v1315
 - Chụp đơn app, bill thẻ: hệ thống tự điền
 Mới: Màn Tính tiền có nút Chụp đơn app: chụp đơn Grab, ShopeeFood là hệ thống điền nguồn, mã đơn, từng món. Xem lại rồi lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
 Mới: Trả bằng thẻ thì bấm Chụp bill thẻ, hệ thống điền mã và so số tiền trên bill với số phải thu. | Chụp đơn app, bill thẻ: hệ thống tự điền

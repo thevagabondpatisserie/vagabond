@@ -1,4 +1,4 @@
-"""v1311 ca TÍCH HỢP: danh sách món gửi AI khi chụp đơn app đọc đúng trên ERPNext thật.
+"""v1315 ca TÍCH HỢP: danh sách món gửi AI khi chụp đơn app đọc đúng trên ERPNext thật.
 
 Mặt hàng, hoá đơn GIẢ, của riêng ca, lùi lại sau ca. Không đụng mặt hàng thật trên site."""
 
@@ -18,7 +18,7 @@ def _mon():
 	return d.name
 
 
-@ca("v1311 thật: danh sách món chụp đơn có món vừa bán, món mới tạo; bỏ món đã tắt và món lâu không bán")
+@ca("v1315 thật: danh sách món chụp đơn có món vừa bán, món mới tạo; bỏ món đã tắt và món lâu không bán")
 def _ds():
 	def co():
 		return ma in [m["ma"] for m in q.ds_mon()]

@@ -1,4 +1,4 @@
-/* v1311: nút Chụp ở màn Tính tiền. NẠP NGUYÊN app_bep.js, bấm đúng nút thu ngân bấm. Chỉ máy ảnh và máy chủ là giả, mã bịa.
+/* v1315: nút Chụp ở màn Tính tiền. NẠP NGUYÊN app_bep.js, bấm đúng nút thu ngân bấm. Chỉ máy ảnh và máy chủ là giả, mã bịa.
  * Chạy: node vagabond/khung/kiem_thu/gia_lap_trang.js --chup-quay */
 'use strict';
 const assert = require('assert');
