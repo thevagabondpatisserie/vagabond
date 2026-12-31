@@ -56,6 +56,12 @@ def _ban_nhap():
 	dung("ghi chú đơn nói không thu tiền kèm lý do", "Không thu tiền khách" in c and "Duyên" in c)
 	b = t.than_don_pancake(p, [], "1", "DHT-1", cua_hang={"nhan": "D1", "dia_chi": "x"})
 	la("thân đơn mang dấu tặng, đơn thường thì không", (b["hang_tang"]["ma"], "hang_tang" in t.than_don_pancake(q, [], "1", "DHT-1", cua_hang={"nhan": "D1", "dia_chi": "x"})), ("V1", False))
+	# Codex #1347: đơn Tạm chưa điền đủ lý do vẫn phải vào được sổ để giữ bánh; điền đủ ở Sửa đơn thì đơn mới thành hàng tặng.
+	for k in ({"tang_ma": "", "tang_them": ""}, {"tang_them": ""}):
+		than = t.than_don_pancake(_nhap(**k), [], "1", "DHT-1", cua_hang={"nhan": "D1", "dia_chi": "x"})
+		tam = S.ap_than({}, dict(than, items=[{"variation_id": "A", "quantity": 2}]), SP, {})
+		la("đơn Tạm thiếu lý do vẫn lưu", (tam.get("hang_tang"), "Lý do tặng" in tam["note"], "Không thu tiền khách" in tam["note"]), (None, False, True))
+		la("điền đủ thì thành đơn tặng", (lambda o: (o["hang_tang"]["ma"], o["con_thu"]))(S.ap_than(tam, dict(b, items=[{"variation_id": "A", "quantity": 2}]), SP, {})), ("V1", 0))
 
 
 @ca("v1296 đơn tặng trong sổ đơn ERP: tổng nguyên giá, khách không còn nợ; sửa đơn không mất dấu; lỡ có tiền về thì tính như đơn bán; lý do thiếu thì không vào sổ")

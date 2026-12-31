@@ -1242,7 +1242,8 @@ def ghi_chu_don(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
 	if tt:
 		dong.append("Thanh toán: %s" % tt)
 	if p.get("thanh_toan") == TANG:
-		dong.append("Không thu tiền khách. Lý do tặng: %s" % hang_tang_don.cau_ly_do(p.get("tang_ma"), p.get("tang_them")))
+		ly_do = hang_tang_don.cau_ly_do(p.get("tang_ma"), p.get("tang_them"))
+		dong.append("Không thu tiền khách." + (" Lý do tặng: %s" % ly_do if ly_do else ""))
 	if int(float(p.get("giam") or 0)) > 0:
 		dong.append("Giảm %s đ: %s" % ("{:,}".format(int(float(p.get("giam")))).replace(",", "."), str(p.get("ly_do_giam") or "").strip()))
 	if p.get("vat"):
@@ -1291,7 +1292,8 @@ def than_don_pancake(p, hang, shop_id, ma_nhap, ten_sales="", nguon_chu="", moc_
 	}
 	if p.get("mien_phi") and not tai_quay:
 		body["is_free_shipping"] = True
-	if p.get("thanh_toan") == TANG:
+	# Đơn Tạm chưa điền lý do tặng: chưa ghi dấu lên đơn, Sửa đơn điền đủ thì ghi, còn thiếu thì chưa Xác nhận được (Codex #1347).
+	if p.get("thanh_toan") == TANG and not hang_tang_don.loi_ly_do(p.get("tang_ma"), p.get("tang_them")):
 		body["hang_tang"] = {"ma": p.get("tang_ma"), "them": p.get("tang_them")}
 	if moc_pancake:
 		body["estimate_delivery_date"] = moc_pancake

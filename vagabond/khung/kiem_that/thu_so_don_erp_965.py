@@ -373,6 +373,10 @@ def _hang_tang():
 	with _canh():
 		thieu = frappe.get_doc(D.DT, _nhap(_p(ma, thanh_toan="hang_tang", tang_ma="V1", tang_them="")))
 		nem("thiếu tên người được tặng thì chưa lên được đơn", lambda: D.len_don(thieu.name))
+		tam = khong_nem("đơn Tạm thiếu lý do vẫn giữ được bánh", lambda: D.len_don(thieu.name, tam=1))
+		if tam:
+			la("chưa thành hàng tặng", C.doc(tam["ma_don"]).get("hang_tang"), None)
+			nem("chưa điền lý do thì chưa xác nhận được", lambda: D.xac_nhan_don(thieu.name))
 		x = _len(_p(ma, phi_giao=0, thanh_toan="hang_tang", tang_ma="V1", tang_them="Người Kiểm 965"))
 		if not x:
 			return
