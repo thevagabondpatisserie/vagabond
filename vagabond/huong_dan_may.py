@@ -1,82 +1,110 @@
 # -*- coding: utf-8 -*-
-"""Hướng dẫn máy: Cách dùng, Vệ sinh, Quy trình của từng thiết bị (anh Việt 31/12/2026).
+"""Hướng dẫn máy có hình, chia bài theo việc (v1318, anh Việt 31/12/2026).
 
-Anh Việt: "trên cái thiết bị có phần hướng dẫn sử dụng không thì em làm luôn. Khi mà Kiên nhận trên app thì sẽ
-đọc hướng dẫn sử dụng, vệ sinh, quy trình máy". Hiện ở màn Nhận tài sản và chi tiết máy.
+Anh Việt: "Khi mà Kiên nhận trên app thì sẽ đọc hướng dẫn sử dụng, vệ sinh, quy trình máy"; xem bản đầu chỉ có chữ:
+"không có tính thiết kế gì cả và cũng không khoa học... vẽ luôn được cả hình ảnh minh họa thì càng tốt. Máy tự vẽ
+hoặc là có hình chụp thật". Thiết kế và nguồn đối chiếu: docs/nghiep-vu/huong-dan-may-sop-31-12-2026.md.
 
-Thứ tự lấy chữ của MỖI phần: chữ Kho đã sửa cho đúng máy đó, rồi bài soạn sẵn theo model, rồi bước vệ sinh theo
-loại máy (bao_tri.buoc_ve_sinh, một nguồn). Phần nào không có chữ thì không hiện. Cả tệp THUẦN.
+Một máy có nhiều BÀI, mỗi bài là một việc: {k, ten, khi, can[], buoc[], dat[], loi[{gap, lam}]}.
+Một bước: {ten, mo_ta, can_than, hinh, anh, dau[{x, y, chu}]}. `hinh` là tên hình nét vẽ sẵn (HDM_HINH trong
+45-xuat-kho-them.js), `anh` là ảnh Kho chụp, có ảnh thì ảnh thắng. `dau` là dấu số trên hình, x y theo phần trăm.
+
+Thứ tự lấy bài: bài Kho đã sửa cho đúng máy, bài đã sửa ở máy cùng hãng và model, bài soạn sẵn theo model, cuối cùng
+là một bài vệ sinh dựng từ các bước theo loại máy (bao_tri.buoc_ve_sinh). Cả tệp THUẦN.
 """
 
-PHAN = (("dung", "Cách dùng", "hd_dung"), ("ve_sinh", "Vệ sinh", "hd_ve_sinh"), ("quy_trinh", "Quy trình", "hd_quy_trinh"))
-TOI_DA_BUOC = 15
-TOI_DA_CHU = 300
+TOI_DA = {"bai": 12, "buoc": 15, "dau": 4, "can": 10, "dat": 8, "loi": 10}
+HINH = ("dat_ban", "bat_can", "tru_bi", "lay_mau", "dem", "doi_mon", "rut_dien", "lau_mat", "lau_phim", "khe", "can_thu", "don_can", "bao_hong")
+VE_SINH = "ve_sinh"
 
-# Bài soạn sẵn theo model. "khop": mọi chữ phải có trong hãng + model + tên máy (không phân biệt hoa thường).
 # Cân đếm ALC: tên phím và cách lấy mẫu theo hướng dẫn của hai nơi bán cân này (canducphat.com, cantudongviet.com, đọc
-# 31/12/2026) và tờ Counting Scale Quick Guide của Shinko Denshi (tránh gió, rung; về 0 trước lần đếm sau). Phần Vệ
-# sinh và Quy trình tiệm tự soạn, chưa có tờ của hãng cho đúng model: có sách kèm máy thì đối chiếu rồi sửa trên app.
+# 31/12/2026) và tờ Counting Scale Quick Guide của Shinko Denshi (tránh gió, rung; về 0 trước lần đếm sau). Phần vệ sinh,
+# kiểm đầu ca tiệm tự soạn, chưa có tờ của hãng cho đúng model: có sách kèm máy thì đối chiếu rồi sửa trên app.
 BAI = (
-	{"khop": ("vibra", "alc"),
-		"dung": (
-			"Đặt cân trên mặt bàn phẳng, chắc, tránh quạt gió và chỗ rung.",
-			"Bật cân, để trống mặt cân, chờ màn hình về 0. Chưa về 0 thì bấm ZERO.",
-			"Đựng bằng khay, thùng: đặt khay trống lên, bấm TARE để trừ bì.",
-			"Lấy mẫu: đếm tay 10 món đặt lên cân, gõ 10, bấm SMPL.",
-			"Đặt hết hàng lên, đọc số lượng trên màn hình.",
-			"Đổi sang món khác, hoặc tắt cân bật lại: lấy mẫu lại từ đầu. Gõ nhầm thì bấm CE.",
-		),
-		"ve_sinh": (
-			"Tắt cân, rút điện trước khi lau.",
-			"Lau mặt cân, bàn phím bằng khăn mềm hơi ẩm, rồi lau khô.",
-			"Không xịt nước, không dùng cồn mạnh, không để bột, nước lọt vào khe dưới mặt cân.",
-			"Đặt lại mặt cân cho khít, bật lên xem có về 0 không.",
-		),
-		"quy_trinh": (
-			"Đầu ca: bật cân, bấm ZERO, cân thử một vật đã biết khối lượng. Lệch thì bấm Báo hỏng trên app.",
-			"Nhận hàng: lấy mẫu, đếm, so với phiếu giao, rồi nhập số đếm được vào phiếu nhập trên app.",
-			"Không đặt quá 30 kg kể cả khay. Đặt hàng nhẹ tay, không ném, không đè tay lên mặt cân.",
-			"Không để hàng nằm trên cân khi không dùng. Muốn dời cân thì nhấc phần thân, không nhấc mặt cân.",
-			"Cuối ca: bỏ hết hàng xuống, lau sạch, tắt cân.",
-		)},
+	{"khop": ("vibra", "alc"), "bai": (
+		{"k": "dem", "ten": "Đếm hàng", "khi": "Mỗi lần nhận, soạn hàng", "can": ["khay đựng", "10 món cùng loại làm mẫu"], "buoc": [
+			{"ten": "Bật cân, chờ số 0", "mo_ta": "Để trống mặt cân.", "hinh": "bat_can", "dau": [
+				{"x": 14, "y": 42, "chu": "Màn hình phải hiện 0."}, {"x": 91, "y": 64, "chu": "Chưa về 0 thì bấm ZERO."}]},
+			{"ten": "Đặt khay trống, bấm TARE", "mo_ta": "Cân trừ khối lượng khay, màn hình về 0.", "hinh": "tru_bi"},
+			{"ten": "Lấy mẫu 10 món", "mo_ta": "Cân cần biết một món nặng bao nhiêu.", "hinh": "lay_mau", "can_than": "10 món mẫu phải cùng loại, cùng cỡ. Mẫu lẫn loại thì đếm sai cả thùng.", "dau": [
+				{"x": 50, "y": 8, "chu": "Đếm tay 10 món, bỏ vào khay."}, {"x": 58, "y": 90, "chu": "Gõ 10."}, {"x": 94, "y": 63, "chu": "Bấm SMPL."}]},
+			{"ten": "Đổ hết hàng vào khay, đọc số", "mo_ta": "Số trên màn hình là số món. So với phiếu giao rồi nhập vào phiếu nhập trên app.", "hinh": "dem", "can_than": "Không quá 30 kg kể cả khay."},
+			{"ten": "Sang món khác thì lấy mẫu lại", "mo_ta": "Tắt cân bật lại cũng phải lấy mẫu lại. Gõ nhầm số thì bấm CE.", "hinh": "doi_mon"}],
+			"dat": ["Nhấc hàng và khay ra, đặt lại khay trống thì màn hình về 0.", "Đếm tay thử 10 món, cân cũng ra 10."],
+			"loi": [{"gap": "Số nhảy liên tục", "lam": "Tắt quạt gần đó, dời cân ra chỗ không rung."}, {"gap": "Đếm lệch vài món", "lam": "Lấy mẫu lại, lần này dùng nhiều món mẫu hơn, ví dụ 20."}]},
+		{"k": "dau_ca", "ten": "Kiểm cân đầu ca", "khi": "Đầu ca, trước món đầu tiên", "can": ["một vật đã biết chắc khối lượng"], "buoc": [
+			{"ten": "Xem cân đứng phẳng, chắc", "mo_ta": "Bàn không lung lay, không có quạt thổi thẳng vào.", "hinh": "dat_ban"},
+			{"ten": "Bật cân, bấm ZERO", "mo_ta": "Để trống mặt cân.", "hinh": "bat_can"},
+			{"ten": "Cân thử vật đã biết khối lượng", "mo_ta": "Ngày nào cũng dùng đúng một vật để dễ so.", "hinh": "can_thu"}],
+			"dat": ["Màn hình hiện đúng khối lượng của vật cân thử."],
+			"loi": [{"gap": "Cân ra số khác", "lam": "Bấm ZERO rồi cân lại. Vẫn sai thì ngừng dùng cân, bấm Báo hỏng."}]},
+		{"k": VE_SINH, "ten": "Lau cân cuối ca", "khi": "Cuối ca, hoặc khi dính bột, đường", "can": ["khăn mềm hơi ẩm", "khăn khô"], "buoc": [
+			{"ten": "Dỡ hết hàng, tắt cân, rút điện", "mo_ta": "Không để hàng nằm trên cân qua đêm.", "hinh": "rut_dien"},
+			{"ten": "Lau mặt cân", "mo_ta": "Lau bằng khăn hơi ẩm, rồi lau lại bằng khăn khô.", "hinh": "lau_mat", "can_than": "Không xịt nước, không đè tay lên mặt cân."},
+			{"ten": "Lau khe quanh mặt cân", "mo_ta": "Bột, đường hay kẹt ở khe này và làm cân sai số. Dùng góc khăn khô kéo ra ngoài, không đẩy vào trong.", "hinh": "khe"},
+			{"ten": "Lau màn hình và phím", "mo_ta": "Dùng khăn vắt thật khô.", "hinh": "lau_phim"}],
+			"dat": ["Mặt cân khô, khe không còn bột.", "Bật lại, màn hình về 0."],
+			"loi": [{"gap": "Nước lọt vào trong cân", "lam": "Không bật cân. Rút điện, bấm Báo hỏng."}]},
+	)},
 )
 
 
-def _gon(s):
-	return " ".join(str(s or "").split())
+def _gon(s, dai=300):
+	return " ".join(str(s or "").split())[:dai]
 
 
-def tach_buoc(chu):
-	"""Ô chữ mỗi dòng một bước ra danh sách bước. THUẦN."""
-	ra = [_gon(x)[:TOI_DA_CHU] for x in str(chu or "").splitlines()]
-	return [x for x in ra if x][:TOI_DA_BUOC]
+def _ds(v):
+	return v if isinstance(v, (list, tuple)) else []
 
 
-def bai_cua(may):
-	"""Bài soạn sẵn hợp với máy, không có thì {}. THUẦN."""
-	chu = _gon(" ".join(str(may.get(k) or "") for k in ("hang", "model", "ten_may"))).lower()
-	return next((b for b in BAI if all(k in chu for k in b["khop"])), {})
+def _phan_tram(v):
+	try:
+		return round(min(100.0, max(0.0, float(v))), 1)
+	except (TypeError, ValueError):
+		return 50.0
 
 
-def huong_dan(may, buoc_vs=()):
-	"""Ba phần hướng dẫn của một máy: [{k, ten, buoc, rieng}], bỏ phần trống. rieng=1 là Kho đã sửa. THUẦN."""
-	bai, ra = bai_cua(may), []
-	for k, ten, o in PHAN:
-		rieng = tach_buoc(may.get(o))
-		buoc = rieng or list(bai.get(k) or (buoc_vs if k == "ve_sinh" else ()))
-		if buoc:
-			ra.append({"k": k, "ten": ten, "buoc": buoc, "rieng": 1 if rieng else 0})
-	return ra
-
-
-def chuan_sua(d, may, buoc_vs=()):
-	"""Chữ màn Sửa hướng dẫn gửi lên ra ô cần ghi. Phần không gửi thì không đụng; trống hoặc giống bài soạn sẵn thì
-	ghi rỗng để máy tiếp tục theo bài soạn sẵn. THUẦN."""
-	mau = {x["k"]: x["buoc"] for x in huong_dan({k: may.get(k) for k in ("hang", "model", "ten_may")}, buoc_vs)}
-	ra = {}
-	for k, _ten, o in PHAN:
-		if (d or {}).get(k) is None:
+def chuan_bai(ds):
+	"""Bài màn gửi lên hoặc đọc từ sổ ra đúng khuôn, bỏ dòng trống, có trần. THUẦN."""
+	ra, thay = [], set()
+	for i, x in enumerate(_ds(ds)):
+		if not isinstance(x, dict) or len(ra) >= TOI_DA["bai"]:
 			continue
-		buoc = tach_buoc(d[k])
-		ra[o] = "" if buoc == mau.get(k) else "\n".join(buoc)
+		buoc = []
+		for b in _ds(x.get("buoc")):
+			if not isinstance(b, dict):
+				continue
+			c = {"ten": _gon(b.get("ten"), 80), "mo_ta": _gon(b.get("mo_ta")), "can_than": _gon(b.get("can_than"), 200),
+				"hinh": b.get("hinh") if b.get("hinh") in HINH else "", "anh": _gon(b.get("anh")),
+				"dau": [{"x": _phan_tram(d.get("x")), "y": _phan_tram(d.get("y")), "chu": _gon(d.get("chu"), 120)}
+					for d in _ds(b.get("dau")) if isinstance(d, dict)][:TOI_DA["dau"]]}
+			if c["ten"] or c["mo_ta"] or c["anh"]:
+				c["ten"] = c["ten"] or "Bước %d" % (len(buoc) + 1)
+				buoc.append(c)
+		ten = _gon(x.get("ten"), 60)
+		if not (ten and buoc):
+			continue
+		k = _gon(x.get("k"), 40)
+		while not k or k in thay:
+			k = "bai_%d_%d" % (i + 1, len(thay))
+		thay.add(k)
+		ra.append({"k": k, "ten": ten, "khi": _gon(x.get("khi"), 80), "can": [c for c in (_gon(c, 60) for c in _ds(x.get("can"))) if c][:TOI_DA["can"]],
+			"buoc": buoc[:TOI_DA["buoc"]], "dat": [c for c in (_gon(c, 160) for c in _ds(x.get("dat"))) if c][:TOI_DA["dat"]],
+			"loi": [{"gap": _gon(d.get("gap"), 100), "lam": _gon(d.get("lam"), 200)} for d in _ds(x.get("loi"))
+				if isinstance(d, dict) and _gon(d.get("gap")) and _gon(d.get("lam"))][:TOI_DA["loi"]]})
 	return ra
+
+
+def bai_san(may, buoc_vs=()):
+	"""Bài soạn sẵn theo model; không có thì một bài vệ sinh theo loại máy; không có nữa thì []. THUẦN."""
+	chu = _gon(" ".join(str(may.get(k) or "") for k in ("hang", "model", "ten_may"))).lower()
+	san = next((b["bai"] for b in BAI if all(k in chu for k in b["khop"])), None)
+	if san is None:
+		san = [{"k": VE_SINH, "ten": "Vệ sinh máy", "khi": "Theo lịch vệ sinh", "buoc": [{"ten": str(b).rstrip(".")} for b in buoc_vs]}]
+	return chuan_bai(san)
+
+
+def buoc_ve_sinh_cua(ds):
+	"""Các bước của bài vệ sinh, cho phiếu Đã vệ sinh. THUẦN."""
+	b = next((x for x in ds if x["k"] == VE_SINH), None)
+	return [" ".join(c for c in (x["ten"].rstrip(".") + ".", x["mo_ta"]) if c) for x in b["buoc"]] if b else []
