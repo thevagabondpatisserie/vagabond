@@ -152,3 +152,20 @@ def _():
 	la("câu cũ", doc("Cảm ơn quý khách!"), "Trân trọng cảm ơn Quý khách")
 	la("câu tự viết", doc("Hẹn gặp lại Quý khách"), "Hẹn gặp lại Quý khách")
 	la("để trống là không in", doc(""), "")
+
+
+@ca("bill v1319: wifi in chữ khi đã nhập, không in khi để trống hay bill huỷ, không thêm mã QR, theo từng điểm bán")
+def _():
+	cau = {"mau_in": {"hoa_don": {"wifi_ten": "Wifi <Mẫu>", "wifi_mk": "MatKhau&1"}}}
+	for d in (_bill(), _bill(tam_tinh=1)):
+		to = _in(d, cau)
+		dung("có tên và mật khẩu, thoát HTML", "Wifi Wifi &lt;Mẫu&gt; Mật khẩu wifi MatKhau&amp;1" in _chu(to))
+		la("không thêm mã QR", to.count("<img"), _in(d).count("<img"))
+	for to in (_in(_bill()), _in(_bill(huy=1), cau), _in(_bill(), {"mau_in": {"hoa_don": {"wifi_mk": "mk"}}})):
+		dung("không có dòng wifi", "wifi" not in to.split("<body>")[1].lower())
+	c = _chu(_in(_bill(), {"mau_in": {"hoa_don": {"wifi_ten": "Mở"}}}))
+	dung("wifi mở không in dòng mật khẩu", "Wifi Mở" in c and "Mật khẩu wifi" not in c)
+	het = mau_in_quay.chuan_het({"diem": {"d1": {"hoa_don": {"wifi_ten": " Mẫu ", "wifi_mk": "mk1"}}}})
+	doc = lambda ma: mau_in_quay.wifi_cua(mau_in_quay.mau_cho(het, ma))
+	la("đúng điểm", doc("D1"), {"ten": "Mẫu", "mk": "mk1"})
+	la("điểm khác không mượn wifi", doc("D2"), None)

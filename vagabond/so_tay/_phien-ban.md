@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1319
 - Mẫu bill mới: tên Vagabond xếp bằng ký tự
 Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
-Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán; nhập Tên wifi cho khách và Mật khẩu wifi của điểm bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.

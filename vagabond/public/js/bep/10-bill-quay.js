@@ -273,6 +273,9 @@ async function posInBill(d) {
      nguoi ban va thu ngan thuong la mot, nen chi in them dong nay khi
      hai ten KHAC nhau, khoi to hoa don lap hai lan mot cai ten. */
   if (d.nguoi_ban && d.nguoi_ban !== d.thu_ngan) maDon.push('Người bán: ' + h(d.nguoi_ban));
+  /* Wifi cho khách (anh Việt 31/12/2026): chỉ in chữ, không in mã QR. Ô nhập ở Mẫu in ấn, theo điểm bán. */
+  var dongWifi = function (nhan, chu) { return '<div class="f"><span style="flex:none">' + nhan + '</span><span style="min-width:0;overflow-wrap:anywhere">' + h(chu) + '</span></div>'; };
+  var wifi = M.wifi_ten && !d.huy ? dongWifi('Wifi', M.wifi_ten) + (M.wifi_mk ? dongWifi('Mật khẩu wifi', M.wifi_mk) : '') : '';
   var inToBill = ('<html><head><meta charset="utf-8"><title>' + inTieuDe + '</title><style>' + P +
     '@page{size:' + inKho('hoa_don').css + ';margin:0}' + K.css +
     /* Phiếu tạm tính: mã chuyển khoản dày ô hơn mã xuất hoá đơn nên to thêm 4mm. */
@@ -324,7 +327,7 @@ async function posInBill(d) {
         inDongCham('Số dư điểm khả dụng', money(d.diem.du_sau))
       : '') +
     (d.ghi_chu ? '<div class="gc">Ghi chú: ' + h(d.ghi_chu) + '</div>' : '') +
-    (qrKhoi ? K.gach + qrKhoi : '') + K.sao +
+    (wifi || qrKhoi ? K.gach + wifi + qrKhoi : '') + K.sao +
     '<div class="ft">' + (d.tam_tinh ? 'Phiếu giữ món, chưa phải<br>hoá đơn thanh toán.' : h(M.chan_trang || '')) +
     (M.web && !d.tam_tinh ? '<br>' + h(M.web) : '') + '</div>' +
     '</body></html>');
@@ -2042,7 +2045,8 @@ var IN_MAU_MD = {
     logo: 1, dia_chi: 1, co_chu: 11.5, gop_mon: 0, an_mon_0d: 0,
     le_trai: 3, le_phai: 3, co_qr: 26,
     hien_tuy_chon: 1, qr_xhd: 1, khoi_diem: 1,
-    chan_trang: 'Trân trọng cảm ơn Quý khách', web: 'thevagabondpatisserie.com'
+    chan_trang: 'Trân trọng cảm ơn Quý khách', web: 'thevagabondpatisserie.com',
+    wifi_ten: '', wifi_mk: ''
   },
   phieu_mon: {
     tu_in_kem_bill: 1, co_chu: 14, hien_ban: 1, hien_tuy_chon: 1, hien_gio: 1
