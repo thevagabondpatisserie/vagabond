@@ -405,22 +405,21 @@ def _phan_loai(ds, ghep):
 
 
 def _tai_khoan_hop_le():
-	return [
-		r["name"]
-		for r in frappe.get_all("Bank Account", fields=["name"], limit_page_length=0)
-	]
+	# v1328: trước đây trả mọi Bank Account, gồm cả tài khoản nhà cung cấp.
+	return so_phu.tk_cua_tiem()
 
 
 @frappe.whitelist()
 def danh_sach_tai_khoan():
-	"""Tài khoản ngân hàng để Uyên chọn nhập vào đâu."""
+	"""Tài khoản ngân hàng của tiệm để chọn nhập vào đâu, tài khoản chính trước, tạm ứng sau."""
 	from vagabond.ban_hang import _kiem_quyen
 
 	_kiem_quyen()
-	ra = []
+	thu_tu, ra = _tai_khoan_hop_le(), []
 	for r in frappe.get_all(
 		"Bank Account",
 		fields=["name", "account_name", "bank", "bank_account_no"],
+		filters={"name": ("in", thu_tu or [""])},
 		limit_page_length=0,
 	):
 		ra.append({
@@ -430,7 +429,7 @@ def danh_sach_tai_khoan():
 			# v1268: chỉ đưa bốn số cuối ra màn.
 			"so_tk": (r.get("bank_account_no") or "")[-4:],
 		})
-	ra.sort(key=lambda x: (x["ngan_hang"], x["ten"]))
+	ra.sort(key=lambda x: thu_tu.index(x["ma"]))
 	return {"ds": ra, "xem_so_cai": 1 if _xem_so_cai() else 0}
 
 
@@ -479,8 +478,9 @@ def tai_len(ten=None, noi_dung=None):
 def xem_truoc(file_url, tai_khoan):
 	"""Đọc tệp và nói TRƯỚC sẽ thêm gì, bỏ gì. KHÔNG ghi một dòng nào."""
 	_chan()
-	if tai_khoan not in _tai_khoan_hop_le():
-		frappe.throw("Chưa chọn tài khoản ngân hàng, hoặc tài khoản không còn trên hệ.")
+	hop_le = _tai_khoan_hop_le()
+	if tai_khoan and tai_khoan not in hop_le:
+		frappe.throw("Tài khoản này không phải tài khoản ngân hàng của công ty. Vui lòng chọn lại ở mục 1.")
 	bang, loi = _doc_tep(file_url)
 	if loi:
 		frappe.throw(loi)
@@ -494,8 +494,10 @@ def xem_truoc(file_url, tai_khoan):
 		)
 	# v1268: tệp ghi rõ số tài khoản khác thì tự chuyển sang đúng tài khoản đó.
 	dung = so_phu.tai_khoan_cua_tep(bang)
-	doi = 1 if dung and dung != tai_khoan else 0
+	doi = 1 if tai_khoan and dung and dung != tai_khoan else 0
 	tai_khoan = dung or tai_khoan
+	if not tai_khoan:
+		frappe.throw("Tệp không ghi số tài khoản. Vui lòng chọn tài khoản ở mục 1 rồi chọn lại tệp.")
 	kq, ghep = so_phu.doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=_xem_so_cai())
 	them, bo = _phan_loai(ds, ghep)
 	huy = [d for d in bo if d.get("huy")]

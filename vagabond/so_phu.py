@@ -386,16 +386,20 @@ def tai_khoan_cua_tep(bang):
 			so |= set(re.findall(r"\d{6,}", str(o if o is not None else "")))
 	if not so:
 		return ""
-	co = [r["name"] for r in frappe.get_all("Bank Account", fields=["name", "bank_account_no", "is_company_account"],
+	cua = tk_cua_tiem()
+	co = [r["name"] for r in frappe.get_all("Bank Account", fields=["name", "bank_account_no"],
 		filters={"bank_account_no": ("in", sorted(so))}, limit_page_length=0)
-		if cint(r["is_company_account"]) or r["name"] in _da_noi()]
+		if r["name"] in cua]
 	return co[0] if len(set(co)) == 1 else ""
 
 
-def _da_noi():
+def tk_cua_tiem():
+	"""Tài khoản ngân hàng của tiệm, đúng danh sách và thứ tự của màn Tiền hiện có và bảng Số dư ngân
+	hàng so với sổ cái. Bank Account còn chứa tài khoản nhận tiền của nhà cung cấp, nhân viên: sao kê không vào đó."""
 	from vagabond import tai_chinh
 
-	return set(tai_chinh._ban_do_sepay().values())
+	return [n["bank_account"] for n in tai_chinh._cac_nguon({})
+		if n["loai"] == tai_chinh.LOAI_NH and n.get("bank_account")]
 
 
 def _so_cai(tai_khoan, tu, den):

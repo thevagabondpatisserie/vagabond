@@ -1421,11 +1421,11 @@ Từ khoá: nhập sao kê, sao kê ngân hàng, sổ phụ, đối chiếu sổ
 |---|---|---|
 | Kế toán | Nhập sao kê (/nhap-sao-ke) | Ghi ... dòng vào sổ, Chốt số dư ngày ... |
 
-Mỗi tháng thả sổ phụ từng tài khoản vào đây. Máy so số dư và từng giao dịch với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch.
+Mỗi tháng thả sổ phụ từng tài khoản. Máy so với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch.
 
 **Các bước**
-1. Trên trang ngân hàng, tải sổ phụ đủ một tháng dạng Excel, có cột Số dư.
-2. Mục 1. Chọn tài khoản. Tệp có ghi số tài khoản thì máy tự chọn đúng tài khoản.
+1. Tải sổ phụ đủ một tháng dạng Excel, có cột Số dư.
+2. Mục 1. Chọn tài khoản. Tệp có ghi số tài khoản thì máy tự chọn.
 3. Mục 2. Bấm [[Chọn tệp Excel hoặc CSV]].
 4. Mục 3. Đọc kết quả đối chiếu: Đủ dòng hay Tệp thiếu dòng, số khoản App thiếu, số khoản Sổ phụ không có, và chênh lệch với sổ cái.
 5. Mục 4. Có dòng app còn thiếu thì bấm Ghi ... dòng vào sổ.
@@ -1435,13 +1435,14 @@ Mỗi tháng thả sổ phụ từng tài khoản vào đây. Máy so số dư v
 | Máy báo | Cách gỡ |
 |---|---|
 | Tệp nặng quá 20 MB. ... | Cắt sao kê theo tháng |
+| Tệp không ghi số tài khoản. ... | Chọn tài khoản ở mục 1 rồi chọn lại tệp |
 | Chưa chốt được số dư: ... tệp đang thiếu dòng ... | Tải lại sổ phụ đủ kỳ |
 | Chưa chốt được số dư: Kỳ sổ phụ còn trong ngày hôm nay. ... | Tải lại sổ phụ vào ngày hôm sau |
 | Có ... khoản trong sổ mà sổ phụ không có. ... | Xem các khoản liệt kê, thường là tệp chưa đủ kỳ |
 
 **Lưu ý**
-- Máy chỉ thêm dòng còn thiếu, không ghi đè, không tự ghi bút toán.
-- Khoản kế toán đã huỷ thì máy không thêm lại, có mục riêng nêu lý do.
+- Máy chỉ thêm dòng thiếu, không ghi đè, không ghi bút toán.
+- Khoản kế toán đã huỷ thì máy không thêm lại, có mục riêng.
 - Thu mua không thấy số dư sổ cái.
 
 ## Số dư ngân hàng so với sổ cái

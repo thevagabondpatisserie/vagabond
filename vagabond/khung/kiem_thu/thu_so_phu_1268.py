@@ -256,3 +256,24 @@ def _man_huy():
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhap_sao_ke_huy_1270.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	dung("màn: %s" % (r.stdout + r.stderr)[-900:], r.returncode == 0)
+
+
+@ca("v1328: tài khoản nhập sao kê lấy đúng danh sách của màn Tiền hiện có, bỏ két tiền mặt; tài khoản nhà cung cấp không lọt")
+def _tk_cua_tiem():
+	from unittest.mock import patch
+
+	from vagabond import tai_chinh as TC
+
+	tk = [{"name": "CTY", "account": "11211 - x", "bank": "MB", "bank_account_no": "100001", "is_company_account": 1},
+		{"name": "NCC", "account": "", "bank": "AB", "bank_account_no": "100002", "is_company_account": 0},
+		{"name": "TU", "account": "1412 - x", "bank": "ACB", "bank_account_no": "100003", "is_company_account": 0}]
+	nguon = TC.nguon_ngan_hang({"100003": "TU"}, tk, {}) + [{"loai": "Tiền mặt", "bank_account": ""}]
+	with patch.object(TC, "_cac_nguon", lambda *a: nguon):
+		la("chính trước, tạm ứng sau", P.tk_cua_tiem(), ["CTY", "TU"])
+
+
+@ca("v1328 màn Nhập sao kê không chọn sẵn tài khoản, chưa chọn vẫn thả được tệp (hanh_vi/nhap_sao_ke_tk_1328.js)")
+def _man_tk():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhap_sao_ke_tk_1328.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
+	dung("màn: %s" % (r.stdout + r.stderr)[-900:], r.returncode == 0)
