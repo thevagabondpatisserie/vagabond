@@ -2135,13 +2135,15 @@ def ham_dinh_unc(tep):
 	return dinh
 
 
-def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_bo=None):
+def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_bo=None, ca_to=False):
 	"""Lập MỘT phiếu thu nháp cho nhiều hoá đơn theo một giao dịch ngân hàng.
 
 	Ném lỗi kèm lý do bằng lời khi không lập được, TRƯỚC khi đổi bất cứ thứ
 	gì, để người gọi không đánh dấu "đã thu" khi chưa có chứng từ.
 	Trả dict {pe, tien, hd: [(hoá đơn, phân bổ)]}. `so_tien` chỉ còn để
 	tương thích lời gọi: số tiền lấy từ giao dịch đã khoá (Codex #437 vòng 5).
+	Mặc định là thu cho phiếu đòi nợ: mỗi tờ chỉ nhận phần công nợ. `ca_to`: khớp sao kê theo số hoá đơn,
+	không qua phiếu đòi nợ, nhận cả phần trả ngay chưa có phiếu thu (Codex #1343).
 
 	ĐIỀU KIỆN CỦA ERPNEXT MÀ HÀM NÀY DỰA VÀO (Codex #437 vòng 7, AGENTS.md
 	mục 5). Đối chiếu ERPNext de591661b9ba0bd3f62ac25b99b5c85c723515f6 (bản
@@ -2207,8 +2209,11 @@ def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_
 	# Phần đã có phiếu thu NHÁP phủ thì không chia vào lần nữa, nhưng phần
 	# còn lại của cùng hoá đơn thì vẫn chia (Codex #437 vòng 3: trả góp).
 	nhap = phan_bo_nhap_theo_hd([h.name for h in hd], khoa=True)
-	from vagabond import cong_no
-	con_hd = cong_no.con_lap_phieu(hd, nhap, khoa=True)
+	if ca_to:
+		con_hd = {h.name: con_chua_phu(h.outstanding_amount, nhap.get(h.name)) for h in hd}
+	else:
+		from vagabond import cong_no
+		con_hd = cong_no.con_lap_phieu(hd, nhap, khoa=True)
 	for h in hd:
 		h.con_phu = con_hd[h.name]
 	hd = [h for h in hd if h.con_phu > LECH]

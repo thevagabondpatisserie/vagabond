@@ -222,6 +222,18 @@ def _chia_theo_gd():
 		tra()
 	la("tờ hỗn hợp 1.000.000, tờ nợ 2.850.000", kq["hd"], [(cu, 1000000.0), (moi, 2850000.0)])
 	la("đọc phiếu thu sau khoá hoá đơn", doc_khoa, [True])
+	# Khớp sao kê theo số hoá đơn (không qua phiếu đòi nợ): tờ khách trả ngay đủ mà phiếu thu chưa lập được vẫn thu được.
+	from vagabond import may_soan_sao_ke as ms
+	dong[cu] = [{"pt": "Chuyển khoản", "so_tien": 4750000}]
+	gd = c571.Doi(c571.GD, deposit=4750000.0, unallocated_amount=4750000.0)
+	nk, tra = c571._dung_he()
+	try:
+		with c531._gan(gan):
+			kq = ms.ghi_thu(gd, {"hoa_don": cu, "tien": 4750000})
+	finally:
+		tra()
+	la("sao kê thường lập phiếu cho cả tờ", (kq["ok"], [x[0] for x in nk].count("insert")), (1, 1))
+	dong[cu] = [{"pt": "Chuyển khoản", "so_tien": 3750000}, {"pt": "Công nợ", "so_tien": 1000000}]
 	nhap = [c571.Doi(reference_name=cu, allocated_amount=1000000.0), c571.Doi(reference_name=moi, allocated_amount=2850000.0)]
 	_nk, tra = c571._dung_he(nhap=nhap)
 	try:
