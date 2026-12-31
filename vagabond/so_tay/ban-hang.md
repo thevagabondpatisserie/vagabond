@@ -5411,6 +5411,28 @@ Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đ�
 | Khách đã trả online đủ | Không thu thêm |
 | Hoá đơn của đơn này đã ghi sổ | Báo Sales đổi phương thức trên hoá đơn |
 
+## Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Từ khoá: khách đã lấy, khách tới lấy bánh, xác nhận đã lấy, trao bánh tại quầy, đơn đặt trước tự lấy, đã trả online tới lấy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy | Thu ngân POS > Đơn giao của quầy, thẻ Thu tại quầy | [[Khách đã lấy]] |
+
+Khách đặt trước tới quầy lấy bánh thì ghi đã lấy ngay ở màn thu ngân, không phải sang màn Đơn hàng. Sales thấy đơn chuyển sang Đã giao ngay lúc đó.
+
+**Các bước**
+1. Mở Đơn giao của quầy, thẻ [[Thu tại quầy]], chọn khoảng ngày [[Nhận hôm nay]], hoặc gõ mã đơn, tên khách.
+2. Đơn còn tiền thì bấm [[Thu ... tại quầy]] trước.
+3. Bấm [[Khách đã lấy]], hỏi khách bốn số cuối điện thoại, so món và lời chúc.
+4. Đúng khách, đúng bánh thì bấm [[Đúng rồi, khách đã lấy]]. Thẻ đơn ghi giờ khách lấy.
+
+**Lưu ý**
+- Đơn chưa thu đủ tiền thì có câu nhắc. Vẫn trao được khi cần, bấm [[Vẫn trao bánh]].
+- Đơn giao tận nơi, đơn chưa vào danh sách giao hàng thì không có nút này.
+- Ghi đã lấy rồi thì không mở lại được, nên đối chiếu tên khách và mã đơn trước khi bấm.
+- Mạng chập chờn hoặc Sales vừa đổi đơn sang giao tận nơi thì màn báo và không ghi. Tải lại rồi xem đơn trước khi trao.
+- Đơn tách nhiều vận đơn thì bấm lần lượt từng cái, màn báo còn mấy cái chưa trao.
+
 ## Khách của Sales trả tiền tại quầy
 Từ khoá: phương thức thanh toán ở quầy, khách tới lấy trả tiền, đơn Zalo trả tại quầy, đơn Instagram, đơn Facebook, đơn Pancake trả tại quầy, thu hộ Sales
 

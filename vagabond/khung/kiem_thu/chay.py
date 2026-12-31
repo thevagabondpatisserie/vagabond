@@ -894,6 +894,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1010 quầy thu hộ đơn Sales lên tay trên Pancake (anh Việt 24/12/2026).
 	thu_ho_pancake_1004,
 	thu_tien_khach_lay_1024,
+	# v1298 nút Khách đã lấy trên thẻ Thu tại quầy (anh Việt 31/12/2026).
+	thu_khach_da_lay_1293,
 	thu_con_phai_thu_1004,
 	# v1035 máy làm thay ba việc: đính UNC tự ghi nhận, một tin gộp cho giám đốc, đơn mua 0 đ (anh Việt 24/12/2026).
 	thu_may_lam_thay_1035,

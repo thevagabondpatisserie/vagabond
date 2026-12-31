@@ -583,7 +583,7 @@ def _qua_han_van_thieu():
 
 # ------------------------------------------------------------ v611: nhận thiếu tồn
 #
-# Codex #498 (4371299484): nhánh mới của `lan_nhan.nhan_theo_phieu` bắt lỗi
+# Codex #498 (4371298484): nhánh mới của `lan_nhan.nhan_theo_phieu` bắt lỗi
 # ghi sổ của ERPNext, lùi về điểm lưu, báo Zalo Kho rồi nói câu dễ hiểu. Ca
 # dưới đây dựng ĐÚNG ca Tài (YCDC-2026-00059): kho xuất chưa từng có món,
 # món chưa có giá, chạy THẬT insert + submit để ERPNext tự ném lỗi (kho âm

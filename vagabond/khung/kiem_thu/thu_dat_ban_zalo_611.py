@@ -266,7 +266,7 @@ def _nhan(thieu, loi=None, loi_chen=None):
 	bao = []
 	ps = [um.patch.object(fr, "new_doc", lambda dt: doc, create=True), um.patch.object(fr, "db", db_gia),
 		um.patch.object(ln, "_da_co", lambda *a, **k: None),
-		# Codex #498 (4371299484): ghi lại LÚC NÀO đọc tồn. Đọc trước khi lùi
+		# Codex #498 (4371298484): ghi lại LÚC NÀO đọc tồn. Đọc trước khi lùi
 		# điểm lưu là đọc Bin của giao dịch dở (bench CI: kho 30 ra "đang có 0").
 		um.patch.object(tk, "kiem_thieu_ton", lambda d: nhat.append("doc_ton") or thieu),
 		um.patch.object(fr, "throw", _throw_that),

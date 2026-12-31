@@ -176,7 +176,7 @@ def _doi_api(P, don_doc, web=(), thu=None, hd=None):
 		with patch.multiple(q, _kiem_quyen=lambda: None, _cac_diem=lambda: [{"ma": "QA", "ten": "Quầy A"}], _ca_mo=lambda d: 1, _ds_pt=lambda: [],
 				_anh_mon=lambda m: {}, da_thu_theo_don=lambda m: khoan, _khoang_loc=lambda k: {"ngay_nhan": "hôm nay"}), \
 			patch.multiple(P, _khoa=lambda: (frappe._dict(pancake_shop_id="1"), "k")), \
-			patch.multiple(vd, cfg=lambda: frappe._dict(pancake_shop_id="1"), key=lambda *a: "k", _mang=lambda: Mang(), _mon_tu_pancake=lambda o: []), \
+			patch.multiple(vd, cfg=lambda: frappe._dict(pancake_shop_id="1"), key=lambda *a: "k", _mang=lambda: Mang(), _mon_tu_pancake=lambda o: [], loc_don_khach=lambda f: f), \
 			patch.object(tw, "_doc_don_pancake", lambda c, k, m: don_doc.get(m) or {}), patch.object(tw, "da_tra_online", lambda m: {}), \
 			patch.object(frappe, "get_all", get_all, create=True), patch.object(frappe.db, "get_value", lambda *a, **k: "Bank" if a[0] == "Mode of Payment" else frappe._dict(hd) if hd and a[0] == "Sales Invoice" else None, create=True):
 			return q.danh_sach("QA", "nhan0", ma)

@@ -120,7 +120,7 @@ bằng chứng SHA cũ, không thay kiểm trên nền main mới. Runner browse
 thu kết quả từng cửa riêng ngay cả khi một cửa lỗi, và vẫn trả exit1 nếu
 bất kỳ cửa nào lỗi. Không dùng việc chạy tiếp làm miễn trừ cổng.
 
-Run34361299751 trên35f2c85:116/116 tích hợp hai lượt sạch, browser10/10
+Run34361298751 trên35f2c85:116/116 tích hợp hai lượt sạch, browser10/10
 không mở được. Web.log và ảnh xác nhận HTTP404, không có API nghiệp vụ.
 Gốc là `trang.dong_bo()` cố ý không tạo Web Page mới, nên CI trắng chưa có
 trang `bep` cho hook route trỏ tới. Fixture gateway nay dựng `bep` và

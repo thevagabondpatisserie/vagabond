@@ -168,7 +168,7 @@ B: PR471 web Vue giữ Draft và công tắc tắt. Merge main không rebase, gi
 
 - SHA d6ff21bd821fe7451950f890a19bb15eb8e6ca07: CI38620297433 và
   bench38620297359 đều SUCCESS, gồm staging.417/417 mỗi lượt, sạch rollback.
-  P2 lần lượt0,044130136giây; đảo thứ tự B0,041299030giây không deadlock;
+  P2 lần lượt0,044130136giây; đảo thứ tự B0,041298030giây không deadlock;
   tạo APP0,037878483giây. P3 từ2,066341873giây xuống0,192433728giây.
 - ad001975d đã đẩy helper ghi từng PE. Lượt tiếp thêm Link chủ CN trên PE
   hiện có, bảo vệ bằng DB, khóa trước Document và kiểm không sửa khách,
