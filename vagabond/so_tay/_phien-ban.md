@@ -18,6 +18,9 @@ Mới: Bảng thông báo liệt kê món nào hôm nay phải ghi giấy, món 
 Mới: Bếp ghi vào phiếu, sổ tay hay giấy trắng đều được, không chờ in. Chụp gửi nhóm Zalo bếp là hệ thống tự đánh dấu. | Giấy bếp hôm nay: món nào phải ghi, món nào không
 Việc Bếp / Kho: Đầu ca mở Nhân sự, xem Bảng thông báo, ghi giấy các món ở phần Phải ghi rồi chụp gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
 
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
+
 ## v1268
 - Giấy bếp hôm nay: món nào phải ghi, món nào không
 Sửa: Ngày bếp không có món nào phải ghi hiện gạch ngang, không còn dấu chéo như ngày thiếu giấy. | Giấy bếp hôm nay: món nào phải ghi, món nào không
