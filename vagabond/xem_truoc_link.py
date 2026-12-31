@@ -6,7 +6,7 @@ với link đó nhé, dare to know là khẩu hiệu cho nhân viên nội bộ 
 
   - Link gửi ra ngoài: mỗi loại một dòng ở LOAI, ảnh 1200x630 trong public/images/xem_truoc/khach, cùng
     mẫu với hình link app (31/12/2026). Đổi hình thì ĐỔI TÊN TỆP: Zalo, Messenger giữ ảnh cũ theo địa chỉ ảnh.
-    Năm tệp .jpg ở thư mục trên là ảnh của các link đã gửi trước v1285, giữ để tin cũ còn hình.
+    Năm tệp .jpg ở thư mục trên là ảnh của các link đã gửi trước v1288, giữ để tin cũ còn hình.
   - Link app nội bộ (tên miền app): mỗi loại việc một hình, tiêu đề là tên màn. Xem hinh_link_app.py.
   - Câu chữ là CHUNG cho mọi người nhận: ứng dụng nhắn tin lưu lại thẻ này nên không ghi tên công ty, tên khách, số tiền.
 
@@ -33,7 +33,7 @@ LOAI = {
 		"Quý khách xem đơn bánh đang ở bước nào và giờ giao dự kiến."),
 	"don_hang": ("don-hang.png", "Quản lý đơn đặt hàng",
 		"Quý khách xem bánh đã đặt, thanh toán và theo dõi đơn trên cùng một trang."),
-	# v1285 (anh Việt 31/12/2026: "vẽ thumbnail cho chúng nó hết nhé, gửi đi cho đẹp"): trang khách trước đây chưa có thẻ.
+	# v1288 (anh Việt 31/12/2026: "vẽ thumbnail cho chúng nó hết nhé, gửi đi cho đẹp"): trang khách trước đây chưa có thẻ.
 	"dat_ban": ("dat-ban.png", "Đặt bàn",
 		"Quý khách chọn ngày, giờ và chỗ ngồi tại The Vagabond."),
 	"club": ("club.png", "The Vagabond Club",

@@ -118,7 +118,7 @@ def _don():
 		la("giữ nguyên " + d, _hook("thevagabondpatisserie.com", d, cu), cu)
 
 
-@ca("v1285 link app nội bộ: mỗi loại việc một hình, tiêu đề là đúng tên màn; đường lạ, đăng nhập thì hình chung")
+@ca("v1288 link app nội bộ: mỗi loại việc một hình, tiêu đề là đúng tên màn; đường lạ, đăng nhập thì hình chung")
 def _app():
 	for d, hinh, tua in (("/cong-no-phai-tra", "cong-no", "Công nợ phải trả"), ("/bep/cong-no-phai-tra", "cong-no", "Công nợ phải trả"),
 			("/nhap-kho", "nhap-kho", "Nhập kho"), ("/kiem-ke", "kiem-ke", "Kiểm kê"), ("/kiem-banh", "kiem-banh", "Kiểm bánh"),
@@ -136,7 +136,7 @@ def _app():
 	dung("hook đăng ký sau hook tên miền", 0 < s.index('"vagabond.lib.og_theo_ten_mien"') < s.index('"vagabond.xem_truoc_link.ngu_canh"'))
 
 
-@ca("v1285 mọi màn, phân hệ của app đều đã xếp vào đúng một hình, hình nào cũng có tệp 1200x630: thêm màn mới mà quên là đỏ")
+@ca("v1288 mọi màn, phân hệ của app đều đã xếp vào đúng một hình, hình nào cũng có tệp 1200x630: thêm màn mới mà quên là đỏ")
 def _du_man():
 	from vagabond import hinh_link_app as H
 	from vagabond.duong_app import DUONG, MAN, PHAN_HE
@@ -156,7 +156,7 @@ def _du_man():
 		dung("trang ngoài bảng có hình " + hinh, hinh in H.HINH)
 
 
-@ca("v1285 trang khách nào cũng có thẻ riêng, cả khi mở trên tên miền app (mã QR cũ của /xhd); không trang nào dính hình nội bộ")
+@ca("v1288 trang khách nào cũng có thẻ riêng, cả khi mở trên tên miền app (mã QR cũ của /xhd); không trang nào dính hình nội bộ")
 def _trang_khach():
 	from vagabond.duong_app import DUONG
 	for d, loai in X.DUONG_KHACH.items():
@@ -170,7 +170,7 @@ def _trang_khach():
 	la("mỗi loại đều có trang dùng", sorted(set(X.LOAI) - set(X.DUONG_KHACH.values())), ["bao_gia_in", "giao_hang", "ncc", "nhan_su"])
 
 
-@ca("v1285 trang khách trong www tự viết head thì có đúng một chỗ đặt thẻ, nằm trong head, và không tự viết og riêng")
+@ca("v1288 trang khách trong www tự viết head thì có đúng một chỗ đặt thẻ, nằm trong head, và không tự viết og riêng")
 def _mau_www():
 	www = os.path.join(GOC, "vagabond", "www")
 	for x in ("dat-ban", "thanh-vien", "ung-tuyen", "tra-the", "chinh-sach", "bang-gia-si", "banh/xong", "web_moi/banh-si", "web_moi/chinh-sach", "web_moi/xong"):
@@ -179,7 +179,7 @@ def _mau_www():
 		la(x, (dau.count('{{ vgb_xem_truoc or "" }}'), dau.count("og:")), (1, 0))
 
 
-@ca("v1285 mọi đường khai trong hooks dẫn tới trang www có chỗ đặt thẻ đều có loại (bản Vue của ba trang chính sách từng bị sót)")
+@ca("v1288 mọi đường khai trong hooks dẫn tới trang www có chỗ đặt thẻ đều có loại (bản Vue của ba trang chính sách từng bị sót)")
 def _duong_hooks():
 	from vagabond import hooks
 	www, thay = os.path.join(GOC, "vagabond", "www"), []
@@ -198,7 +198,7 @@ def _duong_hooks():
 		dung("đọc được đường bản Vue từ hooks: " + d, "/web_moi/" + d in thay)
 
 
-@ca("v1285 trang 404 dùng chung một bản lưu đệm: link hỏng đầu tiên không được để lại hình của mình cho link hỏng khác")
+@ca("v1288 trang 404 dùng chung một bản lưu đệm: link hỏng đầu tiên không được để lại hình của mình cho link hỏng khác")
 def _404():
 	cu = {"og:title": "404"}
 	for host, d in (("thevagabondpatisserie.com", "/don-hang"), ("app.thevagabondpatisserie.com", "/khong-co"), ("app.thevagabondpatisserie.com", "/kiem-ke/x")):
