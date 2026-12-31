@@ -21,10 +21,15 @@ CHUNG, NHAC = "chung", "nhac"
 CONG_TY, BO_PHAN, NGUOI = "cong_ty", "bo_phan", "nguoi"
 TOI_DA_NGAY = 60
 NGAY_LE_TRUOC = 7
-O = ["name", "loai", "tieu_de", "noi_dung", "noi_dung_html", "viec", "han", "bao", "ban", "pham_vi", "bo_phan", "nguoi", "thu", "tu_ngay", "den_ngay", "ghim_boi", "ghim_ten", "creation"]
+O = ["name", "loai", "tieu_de", "noi_dung", "noi_dung_html", "viec", "han", "bao", "ban", "pham_vi", "bo_phan", "nguoi", "thu", "tu_ngay", "den_ngay", "ghim_boi", "ghim_ten", "creation", "mon"]
 
 
 # ------------------------------------------------------------- thuần
+
+def dung_thu(t, nay):
+	"""THUẦN: tin nhắc theo thứ thì hôm nay có phải ngày hiện không. Ngày không hiện thì người nhận không mở được tin, nên không báo, không nhắc."""
+	return not (t["loai"] == NHAC and t.get("thu")) or str(nay.weekday()) in t["thu"].split(",")
+
 
 def thay_tin(t, toi, bo_phan, nay):
 	"""THUẦN: người này có thấy tin hôm nay không. Người ghim luôn thấy tin mình còn hạn, để sửa hay gỡ."""
@@ -32,7 +37,7 @@ def thay_tin(t, toi, bo_phan, nay):
 		return False
 	if t["ghim_boi"] == toi:
 		return True
-	if t["loai"] == NHAC and t.get("thu") and str(nay.weekday()) not in t["thu"].split(","):
+	if not dung_thu(t, nay):
 		return False
 	if t["pham_vi"] == CONG_TY:
 		return True
@@ -197,15 +202,21 @@ def _tin(hs, cua):
 		cua_minh = t.ghim_boi == toi
 		muc_lac = T.KHONG if cua_minh else T.lac(t.viec, t.han, xem_, xong, nay)
 		chip = ("", "") if cua_minh else T.nhan_viec(t.viec, t.han, xem_, xong, nay)
+		if t.mon and not cua_minh:
+			muc_lac, chip = T.the_mon(muc_lac, chip, xong, bool(r and r.sai_ngay and getdate(r.sai_ngay) == nay))
 		ai = "Cả công ty" if t.pham_vi == CONG_TY else _ten_bp(t.bo_phan) if t.pham_vi == BO_PHAN else ("Chỉ bạn thấy" if t.nguoi == toi else "Chỉ %s thấy" % _ten_nguoi(t.nguoi))
 		sua = 1 if cua_minh or (_ghim_duoc(cua) and _pv_cua(t, cua)) else 0
-		ra.append(_to("tin:" + t.name, 0 if muc_lac == T.MANH else 7 if t.viec and xong else 1 if t.pham_vi == NGUOI else 2, "Nhắc nhở" if t.loai == NHAC else "Thông báo", t.tieu_de, t.noi_dung,
-			None, "hong" if t.loai == NHAC else "trang", "#3E8EDE", tin=t.name, ai=ai, boi=t.ghim_ten, den=str(t.den_ngay),
+		ra.append(_to("tin:" + t.name, 0 if muc_lac == T.MANH else 7 if t.viec and xong else 1 if t.pham_vi == NGUOI else 2, "Nhắc nhở" if t.loai == NHAC else "Món mới" if t.mon else "Thông báo", t.tieu_de, t.noi_dung,
+			None, "hong" if t.loai == NHAC else "bacha" if t.mon else "trang", "#3E8EDE", tin=t.name, mon=1 if t.mon else 0, anh=_anh_mon(t.mon), ai=ai, boi=t.ghim_ten, den=str(t.den_ngay),
 			go=sua, html=t.noi_dung_html or "", viec=t.viec or "", han=str(t.han or ""), luc=t.creation.strftime("%d/%m/%Y"), cua_minh=1 if cua_minh else 0,
 			lac=muc_lac, chip=chip[0], chip_mau=chip[1], xem=1 if xem_ else 0, xong=1 if xong else 0, hoi=(r.hoi if r else "") or "", dap=(r.dap if r else "") or "",
 			sua={"loai": t.loai, "pham_vi": t.pham_vi, "bo_phan": t.bo_phan or "", "nguoi": t.nguoi or "", "bao": cint(t.bao), "viec": t.viec or "", "han": str(t.han or ""),
-				"den_ngay": str(t.den_ngay), "thu": {i: 1 for i in (t.thu or "").split(",") if i}} if sua else None))
+				"den_ngay": str(t.den_ngay), "thu": {i: 1 for i in (t.thu or "").split(",") if i}} if sua and not t.mon else None))
 	return ra
+
+
+def _anh_mon(phieu):
+	return (frappe.db.get_value("Vagabond De Xuat Mon", phieu, "anh") or "") if phieu else ""
 
 
 def _ten_bp(bp):
@@ -252,6 +263,8 @@ def khung_ghim():
 def ghim(loai=None, pham_vi=None, bo_phan=None, nguoi=None, tieu_de=None, noi_dung=None, den_ngay=None, thu=None, viec=None, han=None, bao=None, dinh_dang=0, ma=None):
 	"""Ghim tin mới, hoặc sửa tin đang trên bảng (ma). dinh_dang trống: app bản cũ còn mở gửi chữ trơn, chỉ báo điện thoại tin riêng một người như trước."""
 	k, cu = khung_ghim(), _khoa_tin(ma) if ma else None
+	if cu and cu.mon:
+		frappe.throw("Thẻ món mới lấy từ phiếu đề xuất, không sửa ở đây. Muốn dời ngày mở bán thì mở thẻ.")
 	try:
 		d = kiem_tin({"loai": loai, "pham_vi": pham_vi, "tieu_de": tieu_de, "noi_dung": noi_dung if cint(dinh_dang) else T.tu_chu_tron(noi_dung), "viec": viec,
 			"han": cc.ngay(han) if han else None, "han_cu": cu.han if cu else None, "den_ngay": cc.ngay(den_ngay) if den_ngay else None, "thu": thu}, getdate())
@@ -277,7 +290,8 @@ def ghim(loai=None, pham_vi=None, bo_phan=None, nguoi=None, tieu_de=None, noi_du
 		ten, doi = doc.name, True
 	if d["bao"] and doi:
 		t = _chuan(frappe.db.get_value(DT, ten, O, as_dict=True))
-		_bao([u for u in nguoi_nhan(t)[0] if u != toi], t)
+		if dung_thu(t, getdate()):
+			_bao([u for u in nguoi_nhan(t)[0] if u != toi], t)
 	return lay()
 
 
@@ -373,6 +387,8 @@ def tra(ma=None, viec=None, chu=None):
 	if viec in ("xong", "chua"):
 		if not t.viec:
 			frappe.throw("Tin này chỉ để biết, không có việc phải làm.")
+		if t.mon:
+			frappe.throw("Tải lại app rồi trả lời ba câu hỏi trên thẻ món.")
 		_ghi_xem(t, xong_luc=now_datetime() if viec == "xong" else None)
 	elif viec == "hoi":
 		cau = " ".join(str(chu or "").split())[:300]
@@ -399,6 +415,8 @@ def theo_doi(ma=None):
 def nhac(ma=None):
 	"""Nhắc lên điện thoại đúng những người chưa đọc hoặc chưa xong. Mỗi người cách nhau ít nhất ba giờ."""
 	t = _khoa_tin(ma)
+	if not dung_thu(t, getdate()):
+		frappe.throw("Hôm nay tin này không hiện trên bảng của người nhận. Tới ngày hiện, hệ thống tự báo lúc 9 giờ sáng.")
 	gui, vua = T.ai_can_nhac(_tinh_hinh(t)[0], t.viec, now_datetime())
 	_danh_dau_nhac(t, gui)
 	_bao(gui, t)
@@ -442,18 +460,27 @@ def gui_nhieu(ds, tieu_de, than, duong, tag):
 
 
 def nhac_han(chi=None):
-	"""Lịch 9 giờ sáng: việc tới hạn hôm nay hoặc ngày mai mà chưa xong thì nhắc riêng người đó, mỗi hạn một lần. chi: danh sách tin của ca bench."""
+	"""Lịch 9 giờ sáng: việc tới hạn hôm nay hoặc ngày mai mà chưa xong thì nhắc riêng người đó, mỗi hạn một lần. Tin nhắc theo thứ có bật Báo lên điện thoại
+	thì mỗi ngày hiện báo một lần cho người chưa đọc. chi: danh sách tin của ca bench."""
 	if frappe.flags.get("vagabond_kiem_that") and chi is None:
 		return 0
 	nay, so = getdate(), 0
-	loc = {"den_ngay": [">=", nay], "go_luc": ["is", "not set"], "viec": ["is", "set"], "han": ["between", [nay, nay + datetime.timedelta(days=1)]]}
+	loc = {"den_ngay": [">=", nay], "go_luc": ["is", "not set"]}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
 	for ten in frappe.get_all(DT, filters=loc, pluck="name", limit_page_length=0):
 		try:
 			t = _chuan(frappe.db.get_value(DT, ten, O, as_dict=True, for_update=True))
-			ds = [x["u"] for x in _tinh_hinh(t)[0] if not x["xong"] and (not x["nhac_han"] or getdate(x["nhac_han"]) != t.han)]
-			_danh_dau_nhac(t, ds, nhac_han=t.han)
+			toi_han = bool(t.viec and t.han and 0 <= (t.han - nay).days <= 1)
+			luot = bool(t.loai == NHAC and t.thu and cint(t.bao) and t.creation.date() < nay)
+			if not dung_thu(t, nay) or not (toi_han or luot):
+				continue
+			no = [x for x in _tinh_hinh(t)[0] if not x["xong"]]
+			han = [x["u"] for x in no if toi_han and (not x["nhac_han"] or getdate(x["nhac_han"]) != t.han)]
+			moi = [x["u"] for x in no if luot and not x["xem"] and x["u"] not in han and not (x["nhac_luc"] and x["nhac_luc"].date() == nay)]
+			_danh_dau_nhac(t, han, nhac_han=t.han)
+			_danh_dau_nhac(t, moi)
+			ds = han + moi
 			_bao(ds, t)
 			so += len(ds)
 			if chi is None:

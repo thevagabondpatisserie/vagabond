@@ -3929,7 +3929,8 @@ Thay nhóm Zalo "Tạo code món mới". Phần của Kế toán ở mục Kế 
 3. Mục Size và giá: chạm mọi size sẽ bán, mỗi size ra một dòng để ghi giá. Size chưa có nút thì bấm [[＋ Size khác]]. Món chỉ có một cỡ thì chạm [[Một cỡ]].
 4. Chưa chắc giá thì chạm số ở cột Gợi ý. Muốn nhanh hơn, bấm [[Chép size và giá của món này]] ở một món tương tự: size và giá món đó chép xuống phiếu, rồi sửa.
 5. Bấm [[Chọn thành phần]], tìm và chọn. Tên chưa có thì bấm [[＋ Tên chưa có]].
-6. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
+6. Chọn Ngày mở bán. Để trống thì hệ thống lấy một tuần sau khi có mã.
+7. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
 
 **Lưu ý**
 - Bánh bốn size vẫn là một đề xuất, không lập bốn phiếu.
@@ -3941,10 +3942,10 @@ Từ khoá: duyệt món mới, tạo mã món, cấp mã, trả lại đề xu�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán | Việc cần làm, dòng Món mới chờ mã | [[Duyệt và tạo mã]] |
+| Kế toán | Việc cần làm, dòng Món mới | [[Duyệt và tạo mã]] |
 
-1. Việc cần làm, chạm dòng Món mới chờ mã. Đổi nhóm nếu cần, xem giá từng size cạnh giá gợi ý và Mã dự kiến.
-2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mỗi size một mã, đặt giá, gắn ảnh, báo Zalo. Phiếu nhiều size thì nút ghi rõ số mã.
+1. Việc cần làm, chạm dòng Món mới. Đổi nhóm nếu cần, xem giá từng size cạnh giá gợi ý và Mã dự kiến.
+2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mỗi size một mã, đặt giá, gắn ảnh, báo Zalo và ghim thẻ món cho cả công ty. Phiếu nhiều size thì nút ghi rõ số mã.
 3. Bấm [[Sang Pancake]], rồi [[Đưa lên web]] nếu bán trên web. Nhiều size thì có nút làm một lần cho tất cả.
 4. Sai giá hay thiếu thông tin thì bấm [[Trả lại người đề xuất]] và ghi lý do.
 

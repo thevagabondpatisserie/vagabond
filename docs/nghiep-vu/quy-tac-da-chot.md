@@ -983,3 +983,10 @@
 - Nhắc đúng người còn nợ, không nhắc cả nhóm: người đăng bấm, hoặc máy tự nhắc 9 giờ sáng, mỗi hạn một lần. Chỉ nhắc, không chặn chấm công hay việc khác.
 - Đổi việc hay đổi hạn thì mọi người đọc lại; sửa chữ thì không.
 - Nội dung lọc ở máy chủ bằng `bang_tin_thuan.sach_html`. Ca chốt `thu_thong_bao_viec_1330` (khung và bench).
+
+## Món mới tự lan, theo việc mở bán tới khi xong (anh Việt 31/12/2026, v1331)
+- Anh Việt: món đã có mã thì "tự động lan truyền đến tất cả mọi người để mọi người nhận diện code, nhận diện hình bánh, học thuộc thành phần bánh"; việc đi kèm thì máy theo từng người tới khi hoàn thành.
+- Nối vào phiếu Đề xuất món mới và Bảng thông báo, không có quy trình thứ hai. Danh sách việc, bộ phận, hạn: một nguồn `mon_moi_thuan.VIEC`.
+- Việc app nhìn được (công thức, ảnh, web, bài đăng) thì app tự đánh dấu, không có nút tự khai là xong.
+- Lỗi ở phần báo tin không được làm hỏng việc Kế toán tạo mã. Chỉ nhắc, không chặn bán.
+- Ca chốt `thu_mon_moi_lan_1331` (khung và bench).

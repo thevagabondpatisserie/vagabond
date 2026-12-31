@@ -25,6 +25,7 @@ từ các món tương tự đang bán.
 Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 """
 
+import datetime
 import json
 import re
 
@@ -115,6 +116,14 @@ def chuan_phieu(d):
 		"anh": _gon(d.get("anh"), 300),
 		"thanh_phan": "; ".join(size_mon.tach_thanh_phan(d.get("thanh_phan")))[:TOI_DA_CHU],
 	}
+	ngay = _gon(d.get("ngay_ban"), 10)
+	if ngay:
+		try:
+			sach["ngay_ban"] = datetime.date.fromisoformat(ngay)
+		except ValueError:
+			loi.append("Chọn lại ngày mở bán.")
+	else:
+		sach["ngay_ban"] = None
 	return sach, loi
 
 
@@ -458,12 +467,15 @@ def _cho_man(doc, vai=None):
 		"name": doc.name, "ten_mon": doc.ten_mon, "nhom": doc.nhom, "quy_cach": doc.quy_cach or "",
 		"gia_ban": cint(doc.gia_ban), "gia_goi_y": cint(doc.gia_goi_y), "anh": doc.anh or "",
 		"cac_size": size, "gop": gop, "nhac": [] if gop else size_mon.nhac_gia([x for x in size if x["k"] is not None]),
-		"thanh_phan": doc.thanh_phan or "", "mo_ta": doc.mo_ta or "", "trang_thai": doc.trang_thai,
+		"thanh_phan": doc.thanh_phan or "", "mo_ta": doc.mo_ta or "", "ngay_ban": str(doc.get("ngay_ban") or ""), "trang_thai": doc.trang_thai,
 		"mau": MAU_TT.get(doc.trang_thai, "xam"), "ly_do_tra": doc.ly_do_tra or "", "ma_mon": doc.ma_mon or "",
 		"nguoi_de_xuat": _ten(doc.nguoi_de_xuat), "nguoi_duyet": _ten(doc.nguoi_duyet),
 		"ngay_gui": str(doc.ngay_gui or "")[:16], "ngay_duyet": str(doc.ngay_duyet or "")[:16],
 		"quyen": quyen(doc.trang_thai, la_duyet(vai), cua_toi),
 	}
+	if doc.trang_thai == TT_XONG and (la_duyet(vai) or cua_toi):
+		from vagabond import mon_moi
+		d["the_mon"] = mon_moi._the_dang_ghim(doc.ten_mon) or ""
 	if d["quyen"]["duyet"]:
 		d.update(_du_kien(doc.nhom, len(size)))
 	return d
@@ -616,6 +628,8 @@ def gui(du_lieu=None, name=None):
 			_kiem_nhom(p["nhom"])
 		except frappe.ValidationError as e:
 			loi.append(str(e))
+	if p.get("ngay_ban") and p["ngay_ban"] < getdate():
+		loi.append("Ngày mở bán đã qua. Chọn lại từ hôm nay trở đi.")
 	mon = _mon_ban() if not loi else []
 	if not loi:
 		co = _da_co(p["ten_mon"], mon)
@@ -694,6 +708,8 @@ def duyet(name, nhom=None, tien_to=None):
 	for ma_tin in tin_da_duyet(_bo_phan_nguoi(doc.nguoi_de_xuat)):
 		_bao_bo_phan(ma_tin, "thong_bao", "Món mới đã có mã", dong_tin_xong(p, ma_ten, _ten(doc.nguoi_de_xuat)),
 			"dxm_xong:%s:%s" % (doc.name, ma_tin), doc.name)
+	from vagabond import mon_moi
+	mon_moi.phat_an_toan(doc)
 	ra = _cho_man(doc)
 	ra["vua_tao"] = cac
 	return ra
@@ -750,6 +766,12 @@ def viec(vai, nguoi=None):
 			"%s · %s · %s" % (r.ten_mon or "", r.nhom or "", _ten(r.nguoi_de_xuat)), str(r.modified)[:10], False)
 		d["ben_cho"] = "Kế toán" if r.trang_thai == TT_CHO else ""
 		ra.append(d)
+	# Việc mở bán món mới của đúng người này (mon_moi.py), bấm là mở thẻ món.
+	from vagabond import mon_moi
+	for t, v, ten in mon_moi.viec_cua(nguoi):
+		d = vtd.dong_viec("de_xuat_mon", v.name, ten, t.tieu_de, str(v.han), v.han < getdate())
+		d["the_mon"] = t.name
+		ra.append(d)
 	return ra
 
 
@@ -758,4 +780,5 @@ def co_viec(nguoi, vai):
 	không mang vai bán hàng)."""
 	if la_nhan_viec(set(vai or ())):
 		return True
-	return bool(frappe.db.exists(DT, {"trang_thai": TT_TRA, "nguoi_de_xuat": nguoi}))
+	from vagabond import mon_moi
+	return bool(frappe.db.exists(DT, {"trang_thai": TT_TRA, "nguoi_de_xuat": nguoi})) or bool(mon_moi.viec_cua(nguoi))

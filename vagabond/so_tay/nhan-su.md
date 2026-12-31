@@ -1938,10 +1938,30 @@ Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc c
 4. Mở lại thông báo, bấm [[Ai đã đọc, đã làm]] để xem ai chưa đọc, ai chưa xong, ai đang hỏi. Bấm nút Nhắc để báo điện thoại đúng những người đó.
 
 **Lưu ý**
-- Tin chỉ để biết thì bỏ trống Việc cần làm. Theo thứ trong tuần thì mỗi ngày hiện là một lượt đọc, làm mới.
+- Tin chỉ để biết thì bỏ trống Việc cần làm. Theo thứ trong tuần thì mỗi ngày hiện là một lượt đọc, làm mới; bật Báo lên điện thoại thì hệ thống báo lúc 9 giờ sáng ngày đó.
 - Sửa chữ thì người nhận không bị báo lại. Đổi việc hay đổi hạn thì mọi người phải đọc và làm lại.
 - Mỗi người được nhắc cách nhau ít nhất 3 giờ. Tin tối đa 60 ngày.
 - Quản lý ghim trong bộ phận mình phụ trách, tin cả công ty do giám đốc ghim. Không ghi tiền, lương lên bảng.
+
+## Món mới: thẻ món, ba câu hỏi và việc mở bán
+Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thành phần, ngày mở bán, việc mở bán, ra mắt món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Bảng thông báo, tờ Món mới | [[Trả lời 3 câu hỏi]] |
+
+**Các bước**
+1. Kế toán duyệt mã xong, tờ Món mới tự lên bảng. Bấm vào để xem hình, mã, giá từng size, thành phần.
+2. Bấm [[Trả lời 3 câu hỏi]]: chọn tên và mã, chọn thành phần, chọn giá. Đúng cả ba thì tờ thôi lắc. Sai thì xem đáp án, ngày mai trả lời lại.
+3. Mục Việc để mở bán: việc nền vàng là việc của bạn. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]] để giao người khác.
+4. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
+
+**Lưu ý**
+- Công thức, ảnh món, bánh trên web, bài đăng: hệ thống tự kiểm và tự đánh dấu, không có nút Đã xong.
+- 9 giờ sáng hệ thống nhắc riêng người phụ trách, từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý bộ phận, trễ 3 ngày thêm giám đốc. Hệ thống chỉ nhắc, không chặn bán.
+- Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
+- Người đề xuất, Kế toán bấm [[Dời ngày]] để đổi ngày mở bán, hạn các việc chưa xong đổi theo.
+- Phiếu có mã từ trước: mở phiếu, bấm [[Báo món này cho cả công ty]].
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không
 Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy

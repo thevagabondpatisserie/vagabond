@@ -159,7 +159,7 @@ function dxmGiaDs(x) {
 }
 
 function dxmTrang() {
-  return { name: '', ten_mon: '', nhom: '', cac_size: [], anh: '', thanh_phan: '', trang_thai: null,
+  return { name: '', ten_mon: '', nhom: '', cac_size: [], anh: '', thanh_phan: '', ngay_ban: '', trang_thai: null,
     quyen: { sua: true, gui: true } };
 }
 
@@ -172,7 +172,7 @@ function dxmMoi() {
 
 /* Codex #672 P1: chỉ ghép lại các ô người đề xuất gõ được. Mã phiếu, trạng thái,
    quyền luôn lấy từ máy chủ hoặc phiếu trắng, không lấy từ bản nháp. */
-var DXM_O_SUA = ['ten_mon', 'nhom', 'cac_size', 'anh', 'thanh_phan'];
+var DXM_O_SUA = ['ten_mon', 'nhom', 'cac_size', 'anh', 'thanh_phan', 'ngay_ban'];
 function dxmGhepNhap(f, kp) {
   DXM_O_SUA.forEach(function (k) { if (kp && kp[k] !== undefined && kp[k] !== null) f[k] = kp[k]; });
   /* Nháp soạn trước v1307 còn một ô quy cách và một giá. */
@@ -553,6 +553,7 @@ function scrDxmPhieu(name) {
             '<div id="dmBao_' + h(x.ma_mon) + '" style="font-size:13px;margin-top:4px;line-height:1.5"></div>' +
             '<div id="dxmWebBao_' + h(x.ma_mon) + '" style="font-size:13px;line-height:1.5"></div>' : '') + '</div>';
       }).join('') + '</div>';
+    if (f.the_mon !== undefined) html += '<button class="btn' + (f.the_mon ? ' gh' : '') + '" id="dxmThe" style="margin:0 0 12px;' + DXM_NUT + '">' + (f.the_mon ? 'Xem thẻ món và việc mở bán' : 'Báo món này cho cả công ty') + '</button>';
   }
 
   html += '<div class="card" style="padding:12px 14px">';
@@ -576,6 +577,9 @@ function scrDxmPhieu(name) {
     html += '<div id="dxmSize">' + dxmHtmlSize() + '</div>';
     html += nhan('THÀNH PHẦN', '(Sales đọc để tư vấn khách)');
     html += '<div id="dxmTpO">' + dxmHtmlTp() + '</div>';
+    html += nhan('NGÀY MỞ BÁN', '(các bộ phận chuẩn bị theo ngày này)');
+    html += '<button class="btn gh" id="dxmNgayBan" style="margin:0;' + DXM_NUT + '">' + (f.ngay_ban ? h(dmy(f.ngay_ban)) : 'Chọn ngày') + '</button>' +
+      '<div class="mut" style="' + DXM_CHU + ';margin-top:6px">Để trống thì hệ thống lấy một tuần sau khi có mã, dời được sau.</div>';
   } else {
     var dong = function (t, v) {
       return v ? '<div style="display:flex;gap:12px;padding:8px 0;border-top:1px solid #f2f4f7"><div class="mut" style="font-size:13px;flex:0 0 92px">' + t + '</div>' +
@@ -589,7 +593,7 @@ function scrDxmPhieu(name) {
           (duKien ? '<span style="text-align:right;font-size:13px">' + h(f.tien_to === null ? 'đang đọc...' : ((f.ds_ma_du_kien || [f.ma_du_kien])[i] || 'chưa đoán được')) + '</span>' : '') + '</div>';
       }).join('') + '</div>';
     if (q.duyet) html += (f.nhac || []).map(function (c) { return '<div style="' + DXM_CHU + ';color:#92400e;padding:6px 0">⚠️ ' + h(c) + '</div>'; }).join('');
-    html += dong('Thành phần', h(f.thanh_phan)) + dong('Mô tả', h(f.mo_ta));
+    html += dong('Thành phần', h(f.thanh_phan)) + dong('Ngày mở bán', f.ngay_ban ? h(dmy(f.ngay_ban)) : '') + dong('Mô tả', h(f.mo_ta));
   }
   html += '</div>';
   if (sua) html += '<div id="dxmTrung"></div>';
@@ -616,6 +620,14 @@ function scrDxmPhieu(name) {
   noi('dxmAnh', dxmTaiAnh);
   noi('dxmNhom', function () { dxmDoc(); dxmChonNhom(); });
   noi('dxmNhomKt', function () { dxmChonNhomKt(); });
+  noi('dxmNgayBan', function () { dxmDoc(); pickDate(f.ngay_ban || addDays(today(), 7), function (v) { f.ngay_ban = v || ''; scrDxmPhieu(name); sdHen(); }, 'Ngày mở bán'); });
+  noi('dxmThe', async function () {
+    if (f.the_mon) return btbMoThe(f.the_mon);
+    if (!(await confirmSheet('Báo món này cho cả công ty?', 'Thẻ món ghim lên Bảng thông báo của mọi người, mỗi người nhận một thông báo trên điện thoại. Các bộ phận nhận việc chuẩn bị mở bán.', 'Báo cả công ty'))) return;
+    busy(true);
+    try { f.the_mon = (await api('vagabond.mon_moi.bao_ca_cong_ty', { phieu: f.name })).tin; } catch (e) { busy(false); return baoTin(errMsg(e)); }
+    busy(false); toast('Đã ghim thẻ món cho cả công ty.'); btbMoThe(f.the_mon);
+  });
   noi('dxmGui', dxmGui);
   noi('dxmDuyet', function () { dxmDuyet(); });
   noi('dxmTra', dxmTra);
@@ -692,7 +704,7 @@ async function dxmGui() {
   if (DXM.f !== f) return;
   busy(true);
   try {
-    r = await api('vagabond.de_xuat_mon.gui', { name: f.name || null, du_lieu: JSON.stringify({ ten_mon: f.ten_mon, nhom: f.nhom, anh: f.anh, thanh_phan: f.thanh_phan,
+    r = await api('vagabond.de_xuat_mon.gui', { name: f.name || null, du_lieu: JSON.stringify({ ten_mon: f.ten_mon, nhom: f.nhom, anh: f.anh, thanh_phan: f.thanh_phan, ngay_ban: f.ngay_ban || '',
       cac_size: ds.map(function (x) { return { k: x.k, gia_ban: dxmGia(x.gia_ban) }; }) }) });
   } catch (e) { busy(false); return baoTin(errMsg(e)); }
   busy(false);
@@ -714,7 +726,7 @@ async function dxmDuyet() {
   busy(false);
   DXM.f = dxmNhan(r);
   var soMa = (r.cac_size || []).length;
-  toast('Đã tạo ' + (soMa > 1 ? soMa + ' mã, từ ' : 'mã ') + r.ma_mon + '. Đã báo Zalo nhóm Bán hàng, Marketing.');
+  toast('Đã tạo ' + (soMa > 1 ? soMa + ' mã, từ ' : 'mã ') + r.ma_mon + (r.the_mon ? '. Đã ghim thẻ món cho cả công ty.' : '. Chưa ghim được thẻ món, bấm Báo món này cho cả công ty.'));
   scrDxmPhieu(r.name);
 }
 

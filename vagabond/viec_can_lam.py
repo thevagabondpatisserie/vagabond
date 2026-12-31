@@ -99,7 +99,7 @@ LOAI_PHIEU = (
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
-	("de_xuat_mon", "Món mới chờ mã", "🆕"),
+	("de_xuat_mon", "Món mới", "🆕"),
 	# v890 (anh Việt 17/12): giá hợp đồng sỉ thấp hơn bảng mức sàn chờ Kế toán duyệt (gia_si.viec).
 	("gia_hd_si", "Giá hợp đồng sỉ chờ duyệt", "🤝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.

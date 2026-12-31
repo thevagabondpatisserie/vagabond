@@ -56,6 +56,12 @@ def _dau():
 	la("tin ghim trước bản này không có số lần đổi", T.con_gia_tri({"ban": None}, {"ban": 0, "xem_luc": luc}, NAY), (True, False))
 
 
+@ca("v1330 tin nhắc theo thứ: ngày không hiện thì KHÔNG báo, KHÔNG nhắc vì người nhận chưa mở được tin")
+def _thu():
+	x = lambda loai, thu: B.dung_thu({"loai": loai, "thu": thu}, NAY)  # noqa: E731
+	la("thứ Ba", [x("nhac", "1"), x("nhac", "0,1"), x("nhac", "5"), x("nhac", ""), x("chung", "5"), x("chung", None)], [True, True, False, True, True, True])
+
+
 @ca("v1330 nhắc: chỉ người chưa đọc hay chưa xong; người đã xong, người vừa được nhắc trong ba giờ thì KHÔNG nhắc")
 def _nhac():
 	bay = datetime(2027, 1, 5, 12)

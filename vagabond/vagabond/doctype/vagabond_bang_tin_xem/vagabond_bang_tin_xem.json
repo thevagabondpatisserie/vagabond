@@ -16,7 +16,8 @@
   "dap",
   "dap_luc",
   "nhac_luc",
-  "nhac_han"
+  "nhac_han",
+  "sai_ngay"
  ],
  "fields": [
   {
@@ -93,11 +94,17 @@
    "fieldtype": "Date",
    "label": "Đã tự nhắc cho hạn",
    "read_only": 1
+  },
+  {
+   "fieldname": "sai_ngay",
+   "fieldtype": "Date",
+   "label": "Ngày trả lời sai",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2027-01-01 01:00:00.000000",
+ "modified": "2027-01-01 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bang Tin Xem",

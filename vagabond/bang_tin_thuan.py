@@ -129,6 +129,13 @@ def nhan_viec(viec, han, xem, xong, nay):
 	return ("", "") if xem else ("Chưa đọc", "vang")
 
 
+def the_mon(muc, chip, xong, sai_nay):
+	"""THUẦN: thẻ món mới lắc tới khi người xem trả lời đúng ba câu, không chỉ tới khi mở đọc. Sai thì đứng yên tới hôm sau."""
+	if xong:
+		return KHONG, ("Đã thuộc món", "xanh")
+	return (KHONG, ("Mai trả lời lại", "vang")) if sai_nay else (max(muc, NHE), chip)
+
+
 def ai_can_nhac(dong, viec, bay, cach_gio=3):
 	"""THUẦN: tài khoản còn nợ (chưa đọc, hoặc có việc mà chưa xong) và chưa bị nhắc trong vài giờ qua. Trả (nhắc, vừa nhắc rồi)."""
 	no = [d for d in dong if not d["xem"] or (viec and not d["xong"])]
