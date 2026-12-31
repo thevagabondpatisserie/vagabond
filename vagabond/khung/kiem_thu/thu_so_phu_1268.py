@@ -226,6 +226,11 @@ def _da_huy():
 	for tep in ([A, B], [B, A]):
 		kq = N.bo_da_huy(tep, [N.khoa_dong(x)[:120] for x in tep], {}, cu)
 		la("che đúng khoản PHI", [tep[i]["noi_dung"] for i in kq], ["PHI"])
+	# SePay ghi tham chiếu riêng, mã FT chỉ nằm trong nội dung (QA #1327).
+	AB = [d("FT26000000001", 100000, "KHOAN A"), d("FT26000000002", 100000, "KHOAN B")]
+	kab, sp = [N.khoa_dong(x)[:120] for x in AB], dict(h("H", 100000, "SEPAY-1", "SEPAY-1"), ngay="2026-12-20", mo_ta="KHOAN A FT26000000001 CK")
+	la("mã trong nội dung vẫn nhận ra", N.bo_da_huy(AB, kab, {}, [sp]), {0: "H"})
+	la("khác chiều tiền thì không", N.bo_da_huy(AB, kab, {}, [dict(sp, vao=100000, ra=0)]), {})
 	x, y = dict(d("", 5000, "MID 1"), ngay="2026-12-02"), d("FT2", 5000, "MID 1")
 	la("cùng nội dung thì theo ngày", N.bo_da_huy([dict(y, ngay="2026-12-02"), y], [N.TIEN_TO + "FT2"] * 2, {}, [dict(h("H", 5000, "FT2"), mo_ta="MID 1")]), {1: "H"})
 	la("không mã, khác ngày thì khác khoá", N.bo_da_huy([x], [N.khoa_dong(x)[:120]], {}, [h("H", 5000, "", k2[0])]), {})

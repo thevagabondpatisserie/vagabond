@@ -319,22 +319,24 @@ def _doc_xls(noi_dung):
 def bo_da_huy(ds, khoa, da_co, huy):
 	"""{vị trí dòng tệp: tên giao dịch kế toán đã huỷ}. THUẦN.
 
-	Một dòng đã huỷ chỉ che MỘT dòng tệp. Nhận bằng số giao dịch (hoặc khoá, kể cả khoá mang đuôi
-	riêng do trùng mã FT) và đúng số tiền; `huy` chỉ gồm dòng của đúng tài khoản này. Nhiều dòng tệp
+	Một dòng đã huỷ chỉ che MỘT dòng tệp. Nhận mã như lúc ghép dòng còn hiệu lực (số tham chiếu, khoá, hoặc
+	mã nằm trong nội dung SePay), thêm khoá mang đuôi riêng do trùng mã FT, và đúng số tiền; `huy` chỉ gồm dòng của đúng tài khoản này. Nhiều dòng tệp
 	cùng hợp thì lấy dòng đúng nội dung, rồi đúng ngày, nên thứ tự dòng trong tệp không đổi kết quả."""
-	cap = []
+	cap, tim = [], so_phu._tim_theo_ma(huy)
 	for i, d in enumerate(ds):
 		if i in da_co:
 			continue
 		ma, chu = so_phu.gon_ma(d.get("so_gd")), re.sub(r"[^a-z0-9]", "", bo_dau(d.get("noi_dung") or ""))
+		mang_ma = set(tim(ma.upper())) if ma else ()
 		for j, h in enumerate(huy):
 			if not so_phu.cung_tien(d, h):
 				continue
 			tid = h.get("tid") or ""
-			if (ma and so_phu.gon_ma(h.get("ref")) == ma) or tid == khoa[i] or re.fullmatch(re.escape(khoa[i]) + "-[0-9a-f]{8}", tid):
-				cap.append((chu != re.sub(r"[^a-z0-9]", "", bo_dau(h.get("mo_ta") or "")), d.get("ngay") != h.get("ngay"), i, j))
+			chac = (ma and so_phu.gon_ma(h.get("ref")) == ma) or tid == khoa[i] or re.fullmatch(re.escape(khoa[i]) + "-[0-9a-f]{8}", tid)
+			if chac or j in mang_ma:
+				cap.append((not chac, chu != re.sub(r"[^a-z0-9]", "", bo_dau(h.get("mo_ta") or "")), d.get("ngay") != h.get("ngay"), i, j))
 	ra, dung = {}, set()
-	for _chu, _ngay, i, j in sorted(cap):
+	for _chac, _chu, _ngay, i, j in sorted(cap):
 		if i not in ra and j not in dung:
 			ra[i] = huy[j]["name"]
 			dung.add(j)
