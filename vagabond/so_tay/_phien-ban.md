@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1305
+## v1307
 - Đề xuất món mới và Kế toán tạo mã
 - Kế toán duyệt đề xuất món mới
 Mới: Một đề xuất ghi được nhiều size, mỗi size một giá, duyệt ra mỗi size một mã. Size chọn bằng nút, hệ thống gợi ý nhóm, size, giá và thành phần từ các món tương tự đang bán. | Đề xuất món mới và Kế toán tạo mã

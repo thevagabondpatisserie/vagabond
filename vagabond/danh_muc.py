@@ -231,7 +231,7 @@ def _ten_day_du(loai, ten, quy_cach):
 	ten = " ".join(str(ten or "").split())
 	qc = " ".join(str(quy_cach or "").split())
 	if qc and loai["ban"]:
-		# v1305: "12cm" viết về "size 12cm", kiểu chữ web đọc ra cỡ bánh.
+		# v1307: "12cm" viết về "size 12cm", kiểu chữ web đọc ra cỡ bánh.
 		return "%s, %s" % (ten, size_mon.chuan_quy_cach(qc))
 	return ten
 
@@ -515,7 +515,7 @@ def mo_ma(
 	if len(ten) < 3:
 		frappe.throw("Tên mặt hàng ngắn quá, vui lòng gõ đủ tên.")
 	qc = " ".join(str(quy_cach or "").split())
-	# v1305: mỗi size một mã một giá. Ô gộp "12, 14, 16cm" ra đúng một mã sai.
+	# v1307: mỗi size một mã một giá. Ô gộp "12, 14, 16cm" ra đúng một mã sai.
 	if l["ban"] and size_mon.nhieu_size(qc):
 		frappe.throw(size_mon.cau_gop(qc))
 	day_du = _ten_day_du(l, ten, qc)

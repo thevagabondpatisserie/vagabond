@@ -33967,7 +33967,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1305';
+var APPVER = '1307';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -118592,7 +118592,7 @@ function cnHen() {
    Máy chủ: vagabond/de_xuat_mon.py. Bản nháp tự lưu: sdKhai 'de_xuat_mon' ở
    48-ban-soan-do.js, màn ghép lại từ dxmKhoiPhuc lúc dựng.
 
-   v1305 (anh Việt 31/12/2026): một phiếu nhiều size, mỗi size một giá, duyệt ra mỗi size
+   v1307 (anh Việt 31/12/2026): một phiếu nhiều size, mỗi size một giá, duyệt ra mỗi size
    một mã. Size, thành phần chọn chứ không gõ tự do; nhóm, size, giá, thành phần gợi ý từ
    món tương tự đang bán. DXM.f.cac_size là [{k, gia_ban}], k là khoá size của size_mon.py. */
 
@@ -118760,7 +118760,7 @@ function dxmMoi() {
 var DXM_O_SUA = ['ten_mon', 'nhom', 'cac_size', 'anh', 'thanh_phan'];
 function dxmGhepNhap(f, kp) {
   DXM_O_SUA.forEach(function (k) { if (kp && kp[k] !== undefined && kp[k] !== null) f[k] = kp[k]; });
-  /* Nháp soạn trước v1305 còn một ô quy cách và một giá. */
+  /* Nháp soạn trước v1307 còn một ô quy cách và một giá. */
   if (kp && !kp.cac_size && (kp.quy_cach || kp.gia_ban)) {
     f.size_cu = kp.quy_cach || '';
     f.cac_size = f.size_cu ? [] : [{ k: '', gia_ban: kp.gia_ban }];

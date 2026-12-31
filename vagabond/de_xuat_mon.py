@@ -18,7 +18,7 @@ Anh Việt duyệt ảnh 07/12/2026:
    gắn ảnh. Hoặc Trả lại kèm lý do. Kế toán sửa được nhóm, KHÔNG sửa giá.
 4. Máy báo Zalo nhóm Bán hàng, Marketing và bộ phận của người đề xuất.
 
-v1305 (anh Việt 31/12/2026): một phiếu nhiều size, mỗi size một giá, duyệt ra mỗi size
+v1307 (anh Việt 31/12/2026): một phiếu nhiều size, mỗi size một giá, duyệt ra mỗi size
 một mã. Size chọn trong khuôn (size_mon), không gõ tự do; size, giá, thành phần gợi ý
 từ các món tương tự đang bán.
 
@@ -89,7 +89,7 @@ def doc_gia(v):
 def chuan_phieu(d):
 	"""Đọc dữ liệu màn gửi lên. Trả (phiếu sạch, danh sách lỗi). THUẦN.
 
-	Mô tả không còn ô gõ (v1305): mã mới lấy tên món làm mô tả như trước nay.
+	Mô tả không còn ô gõ (v1307): mã mới lấy tên món làm mô tả như trước nay.
 	Giá 0 là lỗi chứ không phải "chưa điền": món bán ra không có giá 0 (đọc
 	bằng is None, luật 14)."""
 	d = d or {}
@@ -434,7 +434,7 @@ def _gia_goi_y(ten, nhom, mon):
 
 
 def _dong_size(doc):
-	"""Các dòng size của phiếu cho màn. Phiếu trước v1305 không có bảng con: đọc ô quy cách.
+	"""Các dòng size của phiếu cho màn. Phiếu trước v1307 không có bảng con: đọc ô quy cách.
 
 	k là None khi chữ cũ không đọc ra size ("30 x 11 cm"). gop = 1 khi phiếu cũ chưa duyệt
 	ghi gộp nhiều size với một giá: tách dòng cho người đề xuất ghi giá, chưa duyệt được."""

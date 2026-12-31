@@ -1,4 +1,4 @@
-"""v1305 Đề xuất món mới nhiều size: ca tích hợp THẬT trên ERPNext.
+"""v1307 Đề xuất món mới nhiều size: ca tích hợp THẬT trên ERPNext.
 
 Bốn size ra đúng bốn mã, mỗi mã đúng tên và giá; hỏng một size thì cả phiếu lùi lại; size đã
 có mã, phiếu cũ ghi gộp nhiều size đều bị chặn. Dữ liệu giả, mã ngẫu nhiên của ca.
@@ -25,7 +25,7 @@ def _gia(ma):
 	return [float(g) for g in frappe.get_all("Item Price", filters={"item_code": ma, "selling": 1}, pluck="price_list_rate")]
 
 
-@ca("v1305 một đề xuất bốn size: duyệt ra bốn mã đúng tên, đúng giá, đúng thứ tự; tìm được theo mã của size bất kỳ; gửi lại size đã có mã bị chặn")
+@ca("v1307 một đề xuất bốn size: duyệt ra bốn mã đúng tên, đúng giá, đúng thứ tự; tìm được theo mã của size bất kỳ; gửi lại size đã có mã bị chặn")
 def _bon_size():
 	w = _the_gioi()
 	truoc = _dem_that(w["tag"])
@@ -66,7 +66,7 @@ def _bon_size():
 	la("bản ghi thật giữ nguyên", _dem_that(w["tag"]), truoc)
 
 
-@ca("v1305 hỏng một size thì không mã nào được tạo; phiếu cũ và màn Danh mục ghi gộp nhiều size đều bị chặn")
+@ca("v1307 hỏng một size thì không mã nào được tạo; phiếu cũ và màn Danh mục ghi gộp nhiều size đều bị chặn")
 def _tat_ca_hoac_khong():
 	w = _the_gioi()
 	ten = w["du_lieu"]["ten_mon"]

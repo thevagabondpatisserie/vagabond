@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1305: một đề xuất nhiều size, mỗi size một giá một mã, gợi ý từ món tương tự (anh Việt 31/12/2026).
+"""v1307: một đề xuất nhiều size, mỗi size một giá một mã, gợi ý từ món tương tự (anh Việt 31/12/2026).
 
 Dữ liệu giả.
 """
@@ -11,7 +11,7 @@ from vagabond import size_mon as sz
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 
-@ca("v1305 đọc chữ size cũ: gộp nhiều cỡ tách đủ, chữ không chắc thì không đoán")
+@ca("v1307 đọc chữ size cũ: gộp nhiều cỡ tách đủ, chữ không chắc thì không đoán")
 def _doc():
 	for chu, mong in (("size 16", ["cm:16"]), ("16cm", ["cm:16"]), ("12cm, 14cm và 16cm", ["cm:12", "cm:14", "cm:16"]),
 			("12, 14, 16, 18 cm", ["cm:12", "cm:14", "cm:16", "cm:18"]), ("12/14 cm", ["cm:12", "cm:14"]), ("12 - 14cm", ["cm:12", "cm:14"]),
@@ -22,7 +22,7 @@ def _doc():
 	la("chữ gọn của phiếu đọc ngược lại được", sz.doc(sz.gop_ngan(["cm:12", "cm:18"])), ["cm:12", "cm:18"])
 
 
-@ca("v1305 chữ gắn vào tên mã luôn một kiểu và web đọc ra cỡ bánh")
+@ca("v1307 chữ gắn vào tên mã luôn một kiểu và web đọc ra cỡ bánh")
 def _nhan():
 	from vagabond.kiem_banh import RE_SIZE
 	import re
@@ -41,7 +41,7 @@ def _p(dong, **k):
 	return dx.chuan_phieu(dict({"ten_mon": "Bánh Ổ Mẫu", "nhom": "Bánh Ổ", "cac_size": dong}, **k))
 
 
-@ca("v1305 phiếu: mỗi size một giá, chặn size trùng, size lạ, thiếu giá, giá 0, size trong tên, và lẫn Một cỡ")
+@ca("v1307 phiếu: mỗi size một giá, chặn size trùng, size lạ, thiếu giá, giá 0, size trong tên, và lẫn Một cỡ")
 def _phieu():
 	s, loi = _p([{"k": "cm:18", "gia_ban": "750.000"}, {"k": "cm:12", "gia_ban": 420000}])
 	la("đủ thì không lỗi", loi, [])
@@ -65,7 +65,7 @@ def _ma(ten, **gia):
 	return [{"ma": "%s%s" % (ten, k), "ten": "%s, size %scm" % (ten, k[1:]), "nhom": "Bánh Ổ", "gia": g, "anh": ""} for k, g in gia.items()]
 
 
-@ca("v1305 gợi ý: gom size theo món, món gần tên trước, giá theo đúng size, không có thì không bịa")
+@ca("v1307 gợi ý: gom size theo món, món gần tên trước, giá theo đúng size, không có thì không bịa")
 def _goi_y():
 	ds = _ma("Bánh Ổ Dâu", c12=420000, c16=620000) + _ma("Bánh Ổ Xoài", c12=300000, c14=500000) + _ma("Bánh Ổ Vani", c12=310000)
 	ds += [{"ma": "K", "ten": "Bánh Ổ Khay 30 x 11 cm", "nhom": "Bánh Ổ", "gia": 9000000, "anh": ""}]
@@ -83,7 +83,7 @@ def _goi_y():
 	la("thành phần hay dùng", sz.thanh_phan_hay_dung(["Kem tươi; dâu", "kem tươi, vani"], 1), ["Kem tươi"])
 
 
-@ca("v1305 nhắc giá: thiếu số 0 và size lớn không đắt hơn; giá thường thì im")
+@ca("v1307 nhắc giá: thiếu số 0 và size lớn không đắt hơn; giá thường thì im")
 def _nhac():
 	d = lambda k, g, y=None: {"k": k, "gia_ban": g, "gia_goi_y": y}
 	la("thường", sz.nhac_gia([d("cm:12", 420000, 400000), d("cm:14", 520000, 500000)]), [])
@@ -93,7 +93,7 @@ def _nhac():
 	la("khác loại đo thì không so", sz.nhac_gia([d("cm:12", 500000), d("gram:110", 80000)]), [])
 
 
-@ca("v1305 tin Zalo nhiều size: Kế toán thấy giá từng size; Bán hàng thấy đủ mã, không có tiền")
+@ca("v1307 tin Zalo nhiều size: Kế toán thấy giá từng size; Bán hàng thấy đủ mã, không có tiền")
 def _tin():
 	p = _p([{"k": "cm:12", "gia_ban": 420000}, {"k": "cm:14", "gia_ban": 520000}])[0]
 	cho = dx.dong_tin_cho(p, "Người thử")
@@ -102,7 +102,7 @@ def _tin():
 	dung("đủ hai mã, không tiền", "MA1" in xong and "MA2" in xong and "420" not in xong and " đ" not in xong.replace(" đề", ""))
 
 
-@ca("v1305 màn đề xuất: chọn size, lấy giá gợi ý, nhắc giá, nháp cũ, trả lời muộn, Kế toán tạo và đưa lên web từng mã")
+@ca("v1307 màn đề xuất: chọn size, lấy giá gợi ý, nhắc giá, nháp cũ, trả lời muộn, Kế toán tạo và đưa lên web từng mã")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "mon_nhieu_size_1293.js")], capture_output=True)
 	la("đạt: " + r.stderr.decode("utf-8")[:400], r.returncode, 0)
