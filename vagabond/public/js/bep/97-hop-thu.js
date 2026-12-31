@@ -3817,6 +3817,7 @@ function htkFormDiaChi(khach, p, a, xong, tuDon) {
       });
     }, 400);
   };
+  var tachTruoc = null; /* Người nhận máy tách ở lần bấm trước: lưu lỗi rồi bấm lại vẫn biết là máy điền (Codex #1342). */
   b.querySelector('[data-luu]').onclick = async function () {
     var dc = gt('dia_chi');
     if (dc.length < 8) { toast('Địa chỉ quá ngắn.'); return; }
@@ -3831,7 +3832,8 @@ function htkFormDiaChi(khach, p, a, xong, tuDon) {
     }
     /* Sổ địa chỉ: tên, số người nhận nằm ở ô riêng của địa chỉ, không lẫn trong chữ địa chỉ. */
     var tach = { sdt: p.sdt, sales_chon: p.sales_chon, nguoi_nhan_la_nguoi_dat: 1, ten_nhan: '', sdt_nhan: '' };
-    if (!gt('nguoi_nhan') && !gt('sdt_nhan')) { htkDatDiaChi(tach, dc); dc = tach.dia_chi; dat('dia_chi', dc); toa.dc = lat == null ? toa.dc : dc; dat('nguoi_nhan', tach.ten_nhan); dat('sdt_nhan', tach.sdt_nhan); }
+    if (!gt('nguoi_nhan') && !gt('sdt_nhan')) { htkDatDiaChi(tach, dc); dc = tach.dia_chi; dat('dia_chi', dc); toa.dc = lat == null ? toa.dc : dc; dat('nguoi_nhan', tach.ten_nhan); dat('sdt_nhan', tach.sdt_nhan); tachTruoc = tach; }
+    else if (tachTruoc && gt('nguoi_nhan') === tachTruoc.ten_nhan && gt('sdt_nhan') === tachTruoc.sdt_nhan) tach = tachTruoc;
     this.disabled = true;
     try {
       var r = await api(HTK_D + 'luu_dia_chi', { du_lieu: JSON.stringify({ ma: a.name || '', khach: khach, ten_goi: gt('ten_goi'), dia_chi: dc, ghi_chu: gt('ghi_chu'),
