@@ -353,7 +353,7 @@ def _vi(khach, hom_nay):
 	for v in ds:
 		ten_ud, dk = _mo_ta_ma(km, v.ctkm)
 		if si and v.trang_thai == "Chua dung" and khuyen_mai.la_qua_thanh_vien(km[v.ctkm]) and not khuyen_mai.cai_dich_danh(km[v.ctkm]):
-			continue  # v1284: quầy sẽ từ chối mã này, đừng bày ra ví
+			continue  # v1287: quầy sẽ từ chối mã này, đừng bày ra ví
 		ra.append({"ma": v.ma, "ten": v.ten_ctkm or "", "uu_dai": ten_ud, "dieu_kien": dk,
 			"han": ngay_vn(v.han_dung) if v.han_dung else "", "trang_thai": trang_thai_voucher(v, hom_nay),
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})

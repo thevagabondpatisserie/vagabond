@@ -1,6 +1,6 @@
-"""v1284: đơn sỉ, mỗi món trừ đúng kho của nó; hoá đơn đứng tên công ty khai riêng, tên quán giữ nguyên.
+"""v1287: đơn sỉ, mỗi món trừ đúng kho của nó; hoá đơn đứng tên công ty khai riêng, tên quán giữ nguyên.
 
-Phần ghi sổ thật (131, 511, 3331, 632, kho) ở kiem_that/thu_si_kho_tung_mon_1284.py. Dữ liệu giả.
+Phần ghi sổ thật (131, 511, 3331, 632, kho) ở kiem_that/thu_si_kho_tung_mon_1287.py. Dữ liệu giả.
 """
 
 import sys
@@ -24,7 +24,7 @@ from vagabond import tru_nvl_cong_thuc as nvl  # noqa: E402
 A, B = "Kho Bếp A - VGB", "Kho Bếp B - VGB"
 
 
-@ca("v1284 xếp kho: mỗi món kho của nó, món chưa khai theo kho nhiều món nhất; chọn một kho thì mọi món ở đó; chưa món nào khai thì rỗng")
+@ca("v1287 xếp kho: mỗi món kho của nó, món chưa khai theo kho nhiều món nhất; chọn một kho thì mọi món ở đó; chưa món nào khai thì rỗng")
 def _xep():
 	la("mỗi món một kho", bs.xep_kho([("M1", B), ("M2", A), ("M3", A)]), (A, {"M1": B, "M2": A, "M3": A}))
 	la("bằng nhau thì kho của món đầu", bs.xep_kho([("M1", B), ("M2", A)])[0], B)
@@ -34,7 +34,7 @@ def _xep():
 	la("chưa món nào khai", bs.xep_kho([("M1", ""), ("M2", None)]), ("", {"M1": "", "M2": ""}))
 
 
-@ca("v1284 giao không chọn kho: đủ hàng thì phiếu giao từng dòng đúng kho; đếm tồn đúng kho của món, không dồn vào một kho")
+@ca("v1287 giao không chọn kho: đủ hàng thì phiếu giao từng dòng đúng kho; đếm tồn đúng kho của món, không dồn vào một kho")
 def _du():
 	kq, vet, si, _s = _chay(kho="", kho_mon={"BANU00001": A, "BANU00002": B})
 	la("có phiếu giao", (kq["phieu_giao"], [d.warehouse for d in vet["dong_dn"].items]), ("DN-1", [A, B]))
@@ -46,7 +46,7 @@ def _du():
 	la("người bán chọn hẳn một kho", [d.warehouse for d in vet["dong_dn"].items], [KHO, KHO])
 
 
-@ca("v1284 giao không chọn kho, chỉ kho thứ hai thiếu: ra hoá đơn từ phiếu đặt, dòng nào kho nấy; phí giao đi theo kho chính")
+@ca("v1287 giao không chọn kho, chỉ kho thứ hai thiếu: ra hoá đơn từ phiếu đặt, dòng nào kho nấy; phí giao đi theo kho chính")
 def _thieu():
 	kq, vet, _dn, si = _chay(kho="", kho_mon={"BANU00001": A, "BANU00002": B, "DVBH00001": ""},
 		thieu=lambda k, ds: ["thiếu"] if k == B else [])
@@ -55,7 +55,7 @@ def _thieu():
 	dung("ghi chú nêu đủ kho", A in si.remarks and B in si.remarks)
 
 
-@ca("v1284 kho ghi trên phiếu đặt không còn dùng mà món chưa khai kho khác: hỏi kho, không ghi bừa; chưa bật trừ kho thì vẫn đếm từng kho")
+@ca("v1287 kho ghi trên phiếu đặt không còn dùng mà món chưa khai kho khác: hỏi kho, không ghi bừa; chưa bật trừ kho thì vẫn đếm từng kho")
 def _hoi_kho():
 	for mon in ({"BANU00001": "Kho đã đóng"}, {"DVBH00001": ""}):
 		try:
@@ -76,7 +76,7 @@ def _can(si, items, packed=(), luu=None):
 		return tb.can_tu_dong(items, list(packed), si.get("vgb_kho_xuat") or KHO, "2026-11-05", si=si)
 
 
-@ca("v1284 số phải trừ của đơn sỉ theo kho từng dòng, thành phần bộ theo kho dòng bộ; hoá đơn quầy và hoá đơn sỉ cũ một kho y như trước")
+@ca("v1287 số phải trừ của đơn sỉ theo kho từng dòng, thành phần bộ theo kho dòng bộ; hoá đơn quầy và hoá đơn sỉ cũ một kho y như trước")
 def _so_can():
 	dong = [_fr._dict(name="r1", item_code="M1", stock_qty=3, warehouse=A), _fr._dict(name="r2", item_code="M2", stock_qty=5, warehouse=B),
 		_fr._dict(name="r3", item_code="BO1", stock_qty=1, warehouse=B), _fr._dict(name="r4", item_code="M3", stock_qty=1, warehouse="")]
@@ -88,7 +88,7 @@ def _so_can():
 	la("một nguồn", (hk.kho_cua_dong({"vgb_kho_xuat": A}, {"warehouse": B}, A), hk.kho_cua_dong({}, {"warehouse": B}, KHO)), (B, KHO))
 
 
-@ca("v1284 hàng về kho nào gọi đúng đơn sỉ có món ở kho đó; hoá đơn quầy có dòng ghi kho khác thì không bị gọi nhầm")
+@ca("v1287 hàng về kho nào gọi đúng đơn sỉ có món ở kho đó; hoá đơn quầy có dòng ghi kho khác thì không bị gọi nhầm")
 def _hang_ve():
 	hd = [_fr._dict(name="S1", vgb_quay="", vgb_kho_xuat=A, vgb_tru_bu=""), _fr._dict(name="S2", vgb_quay="", vgb_kho_xuat=A, vgb_tru_bu=""),
 		_fr._dict(name="Q1", vgb_quay="", vgb_kho_xuat="", vgb_tru_bu="")]
@@ -113,7 +113,7 @@ def _hang_ve():
 		la("kho đang có đơn sỉ chờ", (tb.kho_cho_rieng([B, KHO]), tb.kho_cho_rieng([A]), tb.kho_cho_rieng([])), ({B}, {A}, set()))
 
 
-@ca("v1284 máy tự ghi sản xuất: bánh thiếu ở kho của món thì ghi làm về đúng kho đó, không về kho đầu hoá đơn")
+@ca("v1287 máy tự ghi sản xuất: bánh thiếu ở kho của món thì ghi làm về đúng kho đó, không về kho đầu hoá đơn")
 def _san_xuat():
 	hd = [{"name": "S1", "kho": A, "posting_date": "2026-11-05", "posting_time": "10:00:00",
 		"dong": [{"ma": "M1", "kho": A, "can": 3, "da_tru": 3}, {"ma": "M2", "kho": B, "can": 5, "da_tru": 1}]}]
@@ -125,7 +125,7 @@ def _san_xuat():
 	la("làm 3 về kho B", (kh["lam"], kh["cho"], kh["hd"]), ({("M2", B): 3.0}, {}, {("M2", B): ["S1"]}))
 
 
-@ca("v1284 hoá đơn đứng tên ai: dòng Mặc định trong sổ thắng hồ sơ; hồ sơ không có mã số thuế mà sổ có đúng một dòng thì dùng dòng đó; bỏ rồi thì thôi")
+@ca("v1287 hoá đơn đứng tên ai: dòng Mặc định trong sổ thắng hồ sơ; hồ sơ không có mã số thuế mà sổ có đúng một dòng thì dùng dòng đó; bỏ rồi thì thôi")
 def _dung_ten():
 	x, y = {"ten_cty": "HỘ KINH DOANH GIẢ", "mst": "079000000000", "dia_chi": "Số 1", "email": "a@example.invalid", "mac_dinh": 0, "an": 0}, \
 		{"ten_cty": "CÔNG TY GIẢ", "mst": "0100000000", "dia_chi": "", "email": "", "mac_dinh": 0, "an": 0}
@@ -150,7 +150,7 @@ def _dung_ten():
 			la("có mã trên hồ sơ như cũ", (bs._nguoi_mua("SI1")["vgb_xhd_ten"], bs._dung_ten("SI1")["le"]), ("Quán Giả", 0))
 
 
-@ca("v1284 ai sửa sổ công ty: người quản khách sỉ chỉ sửa được khách sỉ; khách khác vẫn hỏi quyền Madeleine")
+@ca("v1287 ai sửa sổ công ty: người quản khách sỉ chỉ sửa được khách sỉ; khách khác vẫn hỏi quyền Madeleine")
 def _quyen():
 	def hoi():
 		raise _fr.PermissionError("Madeleine")

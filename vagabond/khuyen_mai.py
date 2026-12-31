@@ -260,7 +260,7 @@ def la_qua_thanh_vien(km):
 def _hop_doi_tuong(km, khach, sdt):
 	dt = km.get("doi_tuong") or "Moi khach"
 	if khach and la_qua_thanh_vien(km) and not cai_dich_danh(km):
-		# v1284: chặn ở cửa TIÊU, nên mã quà cấp trước bản này cũng thôi dùng cho khách sỉ.
+		# v1287: chặn ở cửa TIÊU, nên mã quà cấp trước bản này cũng thôi dùng cho khách sỉ.
 		from vagabond.gia_si_don import khach_si
 
 		if khach_si(khach):

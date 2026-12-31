@@ -290,8 +290,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_si_cong_no_1253,
 	thu_don_event_gom_1254,
 	thu_si_xuat_thieu_1255,
-	thu_si_kho_tung_mon_1284,
-	thu_khach_si_tach_1284,
+	thu_si_kho_tung_mon_1287,
+	thu_khach_si_tach_1287,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,

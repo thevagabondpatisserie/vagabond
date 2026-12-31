@@ -1466,7 +1466,7 @@ function khCtVe() {
     html += '<div class="card" style="padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;font-size:13px;color:#92400e;line-height:1.6">' +
       'Đây là giỏ dùng chung cho khách vãng lai, không phải một người thật. Không gắn hạng và không tích điểm cho bản ghi này.</div>';
   }
-  /* v1284: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. */
+  /* v1287: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. */
   if (khHs.ly_si) html += '<div class="card" style="padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13.5px;color:#344054;line-height:1.6">' + h(khHs.ly_si) + '</div>';
 
   /* v614 CRM: nhóm khách, đồng ý nhận tin, món hay mua, nhật ký liên hệ.

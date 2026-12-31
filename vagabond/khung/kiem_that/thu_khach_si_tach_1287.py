@@ -1,4 +1,4 @@
-"""v1284 ca TÍCH HỢP: khách sỉ tách khỏi điểm, hạng; mã KS; đổi mã SI sang KS giữ nguyên chứng từ và sổ cái.
+"""v1287 ca TÍCH HỢP: khách sỉ tách khỏi điểm, hạng; mã KS; đổi mã SI sang KS giữ nguyên chứng từ và sổ cái.
 
 Khách, món, hoá đơn đều GIẢ của ca, lùi về điểm lưu. Không chạy xet_lai(ap=1) vì hàm đó đụng khách thật trên site.
 """
@@ -20,7 +20,7 @@ def _khach(ten, nhom):
 
 
 def _hang():
-	h = frappe.get_doc({"doctype": "Vagabond Hang Khach", "ten_hang": "KT1284" + frappe.generate_hash(length=6).upper(), "loai": "Gan tay",
+	h = frappe.get_doc({"doctype": "Vagabond Hang Khach", "ten_hang": "KT1287" + frappe.generate_hash(length=6).upper(), "loai": "Gan tay",
 		"bat": 1, "tich_diem": 5, "giam_gia": 10, "thu_tu": 99})
 	h.insert(ignore_permissions=True)
 	_DA_TAO.append((h.doctype, h.name))
@@ -46,23 +46,23 @@ def _so_cai(hd):
 		filters={"voucher_no": hd, "is_cancelled": 0}, fields=["account", "party", "debit", "credit"], limit_page_length=0))
 
 
-@ca("v1284 ghi sổ hai hoá đơn như nhau: khách lẻ được cộng điểm, khách sỉ cùng hạng thì không; điểm cũ của khách sỉ giữ nguyên và không dùng được")
+@ca("v1287 ghi sổ hai hoá đơn như nhau: khách lẻ được cộng điểm, khách sỉ cùng hạng thì không; điểm cũ của khách sỉ giữ nguyên và không dùng được")
 def _tach():
 	cty, _tk, _mau = _nen()
 	bs.dam_bao()
 	le_nhom = frappe.db.get_value("Customer Group", {"is_group": 0, "name": ["like", "%lẻ%"]}, "name")
 	if not le_nhom:
-		g = frappe.get_doc({"doctype": "Customer Group", "customer_group_name": "KT1284 khách lẻ", "is_group": 0,
+		g = frappe.get_doc({"doctype": "Customer Group", "customer_group_name": "KT1287 khách lẻ", "is_group": 0,
 			"parent_customer_group": frappe.db.get_value("Customer Group", {"is_group": 1}, "name")}).insert(ignore_permissions=True)
 		_DA_TAO.append((g.doctype, g.name))
 		le_nhom = g.name
-	si, le = _khach("Quán Mẫu KT1284", bs.NHOM_KHACH), _khach("Khách Mẫu KT1284", le_nhom)
+	si, le = _khach("Quán Mẫu KT1287", bs.NHOM_KHACH), _khach("Khách Mẫu KT1287", le_nhom)
 	la("mã theo nhóm", (si[:2], le[:2], len(si)), ("KS", "KL", 8))
 	la("ai là khách sỉ", (gia_si_don.khach_si(si), gia_si_don.khach_si(le)), (True, False))
 	hang, ma = _hang(), _tra(500000)
 	for k in (si, le):
 		frappe.db.set_value("Customer", k, "vgb_hang", hang)  # hạng máy đã xếp từ trước bản này
-	khach_hang._ghi_so_diem(si, 700, "So du dau ky", ghi_chu="Ca kiểm v1284")
+	khach_hang._ghi_so_diem(si, 700, "So du dau ky", ghi_chu="Ca kiểm v1287")
 	for k in (si, le):
 		khong_nem("ghi sổ hoá đơn của %s" % k, lambda k=k: _hd(k, cty, ma))
 	la("điểm cũ của khách sỉ giữ nguyên", _diem(si), 700.0)
@@ -72,19 +72,19 @@ def _tach():
 	la("thẻ trên đơn không hiện", khach_hang.the_tren_don(si, 1000000), {"co": 0})
 
 
-@ca("v1284 mã Ví quà đã cấp từ trước: khách sỉ dán mã ở quầy không được giảm, ví không bày; khuyến mãi chung một mã cùng mức vẫn giảm; khách lẻ dùng được cả hai")
+@ca("v1287 mã Ví quà đã cấp từ trước: khách sỉ dán mã ở quầy không được giảm, ví không bày; khuyến mãi chung một mã cùng mức vẫn giảm; khách lẻ dùng được cả hai")
 def _ma_cu():
 	_nen()
 	bs.dam_bao()
 	le_nhom = frappe.db.get_value("Customer Group", {"is_group": 0, "name": ["!=", bs.NHOM_KHACH]}, "name")
-	si, le, ma_mon = _khach("Quán Mẫu mã cũ KT1284", bs.NHOM_KHACH), _khach("Khách Mẫu mã cũ KT1284", le_nhom), _tra(500000)
+	si, le, ma_mon = _khach("Quán Mẫu mã cũ KT1287", bs.NHOM_KHACH), _khach("Khách Mẫu mã cũ KT1287", le_nhom), _tra(500000)
 	gio = [{"item_code": ma_mon, "qty": 1, "rate": 500000}]
 	for vi, mong_si in ((1, 0), (0, 50000)):
-		ct = frappe.get_doc({"doctype": "Vagabond CTKM", "ten": "Kiểm 1284 ví %d" % vi, "cach_thuc": "Giam tong hoa don", "kieu_giam": "Phan tram", "gia_tri": 10,
+		ct = frappe.get_doc({"doctype": "Vagabond CTKM", "ten": "Kiểm 1287 ví %d" % vi, "cach_thuc": "Giam tong hoa don", "kieu_giam": "Phan tram", "gia_tri": 10,
 			"pham_vi": "Ca hoa don", "doi_tuong": "Moi khach", "cach_ma": "Ma dung mot lan", "bat": 1, "vi_phat": vi}).insert(ignore_permissions=True)
 		_DA_TAO.append((ct.doctype, ct.name))
 		for k, mong in ((si, mong_si), (le, 50000)):
-			v = frappe.get_doc({"doctype": "Vagabond Voucher", "ma": "KT1284" + frappe.generate_hash(length=8).upper(), "ctkm": ct.name, "ten_ctkm": ct.ten,
+			v = frappe.get_doc({"doctype": "Vagabond Voucher", "ma": "KT1287" + frappe.generate_hash(length=8).upper(), "ctkm": ct.name, "ten_ctkm": ct.ten,
 				"trang_thai": "Chua dung", "han_dung": add_days(today(), 30), "danh_cho": k, "chi_nguoi_nhan": vi}).insert(ignore_permissions=True)
 			_DA_TAO.append((v.doctype, v.name))
 			r = khuyen_mai.tinh(gio, ma=v.ma, khach=k)
@@ -92,11 +92,11 @@ def _ma_cu():
 			la("bày trong ví %d, khách %s" % (vi, k[:2]), v.ma in [x["ma"] for x in thanh_vien._vi(k, getdate())], bool(mong))
 
 
-@ca("v1284 đổi mã SI sang KS cho quán đã có hoá đơn ghi sổ: hoá đơn, sổ cái, công nợ trỏ mã mới, số tiền và tài khoản y nguyên; khách kế tiếp không trùng số")
+@ca("v1287 đổi mã SI sang KS cho quán đã có hoá đơn ghi sổ: hoá đơn, sổ cái, công nợ trỏ mã mới, số tiền và tài khoản y nguyên; khách kế tiếp không trùng số")
 def _doi_ma():
 	cty, _tk, _mau = _nen()
 	bs.dam_bao()
-	moi = _khach("Quán Mẫu đổi mã KT1284", bs.NHOM_KHACH)
+	moi = _khach("Quán Mẫu đổi mã KT1287", bs.NHOM_KHACH)
 	cu = "SI9" + moi[3:]
 	if frappe.db.exists("Customer", cu):
 		return

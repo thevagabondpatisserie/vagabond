@@ -2544,9 +2544,9 @@ function htkCungCty(a, b) {
 }
 /* Màn con của htkThongTin: thêm, sửa một công ty xuất hoá đơn của khách (anh Việt yêu cầu 25/12/2026). */
 function htkFormCongTy(khach, c, xong) {
-  htkCss(); /* mở được từ màn đơn sỉ (v1284), nơi kiểu của Madeleine chưa nạp */
+  htkCss(); /* mở được từ màn đơn sỉ (v1287), nơi kiểu của Madeleine chưa nạp */
   function o1(k, nhan, v, kieu) { return '<div class="hk-o"><label for="hkcty_' + k + '">' + nhan + '</label><input id="hkcty_' + k + '" data-f="' + k + '" type="' + (kieu || 'text') + '" value="' + h(v || '') + '"></div>'; }
-  /* c.moi: ô điền sẵn nhưng chưa có trong sổ (tên theo hồ sơ khách sỉ, v1284). */
+  /* c.moi: ô điền sẵn nhưng chưa có trong sổ (tên theo hồ sơ khách sỉ, v1287). */
   var coCu = !c.moi && !!(c.mst || c.ten_cty);
   var s = htkSheet(coCu ? 'Sửa công ty' : 'Thêm công ty',
     '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hkcty_mst">Mã số thuế</label><input id="hkcty_mst" data-f="mst" data-khong-ngan="mã số thuế" inputmode="numeric" value="' + h(c.mst || '') + '"></div>' +

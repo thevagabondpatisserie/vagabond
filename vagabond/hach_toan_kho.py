@@ -411,8 +411,8 @@ def _kho_diem_ban(doc):
 
 
 def kho_cua_dong(doc, dong, kho):
-	"""Kho trừ của MỘT dòng hàng. Đơn sỉ (hoá đơn có kho riêng): mỗi món ở kho của nó, ghi trên dòng (v1284). Hoá đơn
-	bán lẻ: luôn là `kho` của điểm bán. Hoá đơn sỉ trước v1284 mọi dòng cùng một kho nên đọc ra đúng như cũ."""
+	"""Kho trừ của MỘT dòng hàng. Đơn sỉ (hoá đơn có kho riêng): mỗi món ở kho của nó, ghi trên dòng (v1287). Hoá đơn
+	bán lẻ: luôn là `kho` của điểm bán. Hoá đơn sỉ trước v1287 mọi dòng cùng một kho nên đọc ra đúng như cũ."""
 	return (dong.get("warehouse") or kho) if doc.get(O_KHO_XUAT) else kho
 
 

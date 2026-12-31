@@ -47,7 +47,7 @@ TIEN_TO = [
 ]
 MAC_DINH = "KH"
 # Dau ma tung dung: khong cap moi nua nhung van la ma dung khuon, de ho so cu
-# hay nhap lai khong bi doi ma. SI la khach si truoc v1284 (anh Viet 31/12/2026: "KS cho giong KL").
+# hay nhap lai khong bi doi ma. SI la khach si truoc v1287 (anh Viet 31/12/2026: "KS cho giong KL").
 TIEN_TO_CU = ("SI",)
 SO_CHU_SO = 6
 
@@ -73,7 +73,7 @@ def ma_moi(nhom):
 	tt = tien_to(nhom)
 	while True:
 		ma = "%s%s" % (tt, getseries(tt, SO_CHU_SO))
-		# v1284: quan si cu doi SI000002 thanh KS000002 thi so do da co chu, nhay tiep.
+		# v1287: quan si cu doi SI000002 thanh KS000002 thi so do da co chu, nhay tiep.
 		if not frappe.db.exists("Customer", ma):
 			return ma
 

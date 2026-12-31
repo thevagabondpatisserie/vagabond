@@ -82,7 +82,7 @@ function tkBangMon(dong, coKho) {
       var n = NHAN_MON[d.nhan] || ['#374151', ''];
       return '<tr style="border-top:1px solid #f2f4f7;text-align:right">' +
         '<td style="text-align:left;padding:5px 4px 5px 0">' + h(d.ten) + '<div style="color:#98a2b3;font-size:11px">' + h(d.ma) + '</div>' +
-        /* v1284: đơn sỉ mỗi món trừ ở kho của nó. */
+        /* v1287: đơn sỉ mỗi món trừ ở kho của nó. */
         (coKho && d.kho ? '<div data-tkkho="1" style="color:#475467;font-size:13px">' + h(d.kho) + '</div>' : '') + '</td>' +
         '<td>' + tkSo(d.can) + '</td><td>' + tkSo(d.da_tru) + '</td><td>' + tkSo(d.ton) + ' ' + h(d.dvt || '') + '</td>' +
         '<td style="color:' + n[0] + ';font-weight:700;white-space:nowrap;padding-left:6px">' + n[1] + '</td></tr>';

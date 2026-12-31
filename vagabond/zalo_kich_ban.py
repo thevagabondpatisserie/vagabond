@@ -1806,7 +1806,7 @@ def _la_doi_chung(c, kb, row):
 	return False
 
 
-# v1284: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. Vẫn nhận mã đền bù (kiểu co_san), tin hoàn điểm đã trừ và lời mời đặt Tết.
+# v1287: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. Vẫn nhận mã đền bù (kiểu co_san), tin hoàn điểm đã trừ và lời mời đặt Tết.
 TIN_KHACH_SI = ("hoan_diem", "dat_som_tet")
 
 

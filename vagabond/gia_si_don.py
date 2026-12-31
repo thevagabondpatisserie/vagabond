@@ -20,7 +20,7 @@ def la_nhom_si(nhom):
 	return ("sỉ" in n) or ("si b2b" in n) or ("wholesale" in n) or ("b2b" in n)
 
 
-# v1284 (anh Việt 31/12/2026, chọn "Không, tách hẳn khách sỉ"): khách sỉ đã có giá sỉ nên
+# v1287 (anh Việt 31/12/2026, chọn "Không, tách hẳn khách sỉ"): khách sỉ đã có giá sỉ nên
 # không tích điểm, không xét hạng, không dùng điểm, không nhận quà hay voucher thành viên.
 LY_SI = "Khách sỉ hưởng giá sỉ riêng nên không áp điểm, hạng, quà của khách lẻ."
 

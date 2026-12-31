@@ -1,5 +1,5 @@
-/* v1284: đơn sỉ mỗi món trừ kho của nó, hoá đơn đứng tên ai. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1284_si_kho_ten.cjs --che-do bat --khung 390x844 --ra /tmp/anh1284
+/* v1287: đơn sỉ mỗi món trừ kho của nó, hoá đơn đứng tên ai. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1287_si_kho_ten.cjs --che-do bat --khung 390x844 --ra /tmp/anh1287
  * Cảnh khai tự dừng nếu sheet công ty mở ngoài Madeleine mà mất kiểu dáng. */
 'use strict';
 var K = require('./kich_ban_1253_don_si_gon.cjs'), GOC = K[1];

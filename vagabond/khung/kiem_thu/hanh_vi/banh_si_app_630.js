@@ -274,7 +274,7 @@ async function moGia() {
     bang('gọi giao', goiTen(m, 'giao_hang').map(function (x) { return x.ts; }), [{ name: 'SO-1', kho: 'Kho Sỉ - VGB', nguoi_nhan: 'chị Lan' }]);
   });
 
-  await ca('v1284 mỗi món theo kho của nó: bấm giao ngay không phải chọn kho, thấy món ở kho nào và hoá đơn đứng tên ai; chọn hẳn một kho vẫn được', async function () {
+  await ca('v1287 mỗi món theo kho của nó: bấm giao ngay không phải chọn kho, thấy món ở kho nào và hoá đơn đứng tên ai; chọn hẳn một kho vẫn được', async function () {
     var o = DON['SO-1'], cu = Object.assign({}, o);
     o.kho_mon = [{ ten: 'Baker', so: 3 }, { ten: 'Pastry <b>', so: 1 }]; o.xhd = { ten_cty: 'CÔNG TY <GIẢ>', mst: '0312345678', le: 0 };
     try {
@@ -304,7 +304,7 @@ async function moGia() {
     } finally { Object.keys(o).forEach(function (k) { if (!(k in cu)) delete o[k]; }); Object.assign(o, cu); }
   });
 
-  await ca('v1284 Giá khách sỉ: tên quán và tên trên hoá đơn là hai dòng riêng; chọn công ty trong sổ hoặc điền sẵn theo hồ sơ', async function () {
+  await ca('v1287 Giá khách sỉ: tên quán và tên trên hoá đơn là hai dòng riêng; chọn công ty trong sổ hoặc điền sẵn theo hồ sơ', async function () {
     var m = await moCt('SO-1'), mo = [];
     m.g.htkFormCongTy = function (k, c) { mo.push([k, c]); };
     var x = { ten_cty: 'HỘ KINH DOANH GIẢ', mst: '079000000000', dia_chi: 'A', email: 'a@example.invalid', le: 0 };

@@ -32,7 +32,7 @@ PermissionError_.__name__ = "PermissionError"
 
 def _chay(thieu=(), bat=True, loi_dn=None, tra_truoc=False, cho=("Bánh A 2 cái",), kho=KHO, kho_mon=None):
 	"""giao_hang thật trên Frappe giả. thieu: câu thiếu tồn; bat: bán trừ kho đã bật; loi_dn: lỗi lúc ghi phiếu giao.
-	kho_mon (v1284): {mã: kho} khai trên phiếu đặt, để món ở nhiều kho; thieu nhận cả hàm (kho, dòng)."""
+	kho_mon (v1287): {mã: kho} khai trên phiếu đặt, để món ở nhiều kho; thieu nhận cả hàm (kho, dòng)."""
 	mon = kho_mon or {"BANU00001": "Kho cũ"}
 	vet = {"ton": [], "dn": 0, "chan": 0, "lui": 0, "cap": None, "skip": []}
 	t = {"name": "SO-1", "ma": "BSI26110001", "trang_thai": "cho_giao", "nhan": "", "khach": "Quán Thử", "con_lai": 0.0,

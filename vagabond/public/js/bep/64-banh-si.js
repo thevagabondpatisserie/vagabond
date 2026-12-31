@@ -217,9 +217,9 @@ function bsiDocAnh(tep) {
     fr.readAsDataURL(tep);
   });
 }
-/* v1284 THUẦN: "Baker 3 món, Pastry 1 món" của đơn khi để mỗi món theo kho của nó. */
+/* v1287 THUẦN: "Baker 3 món, Pastry 1 món" của đơn khi để mỗi món theo kho của nó. */
 function bsiKhoMon(ds) { return (ds || []).map(function (k) { return k.ten + ' ' + money(k.so) + ' món'; }).join(', '); }
-/* v1284 THUẦN: dòng "Hoá đơn đứng tên" dùng ở sheet Giao hàng và màn Giá khách sỉ. */
+/* v1287 THUẦN: dòng "Hoá đơn đứng tên" dùng ở sheet Giao hàng và màn Giá khách sỉ. */
 function bsiDungTen(x) {
   if (!x) return '';
   return x.le ? '<span style="color:#b45309">Chưa khai, hoá đơn sẽ ghi Bán cho người tiêu dùng</span>' : h(x.ten_cty) + (x.mst ? ' · MST ' + h(x.mst) : '');
@@ -234,7 +234,7 @@ function bsiSheetXhd(k, xong) {
 }
 
 function bsiSheetGiao(r) {
-  /* v1284: mặc định mỗi món trừ ở kho của nó; chỉ món chưa khai kho mới phải chọn. Chọn một kho là cho riêng lần này. */
+  /* v1287: mặc định mỗi món trừ ở kho của nó; chỉ món chưa khai kho mới phải chọn. Chọn một kho là cho riêng lần này. */
   var dsKho = r.kho || [], theoMon = (r.kho_mon || []).length > 0, kho = '';
   var TEN_MON = 'Kho của từng món', giaiKho = bsiKhoMon(r.kho_mon);
   var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 6px">Giao hàng và xuất hoá đơn</div>' +
@@ -994,7 +994,7 @@ async function scrGiaSi() {
     /* Tóm tắt tối đa hai dòng (luật màn: khối phụ không đẩy phần giá xuống); đủ danh sách ở sheet Người đặt hàng. */
     bsiTomNguoi(k.nguoi) +
     '</div></span><span>›</span></button>' +
-    /* v1284: tên quán giữ tên quen, tên trên hoá đơn khai riêng ở đây. */
+    /* v1287: tên quán giữ tên quen, tên trên hoá đơn khai riêng ở đây. */
     '<button data-bsixhd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Hoá đơn đứng tên</b><div style="font-size:13px;color:#667085">' + bsiDungTen(k.xhd) + '</div></span><span>›</span></button>' +
     /* v1101: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */

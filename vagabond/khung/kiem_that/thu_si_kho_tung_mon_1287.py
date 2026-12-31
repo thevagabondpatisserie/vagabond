@@ -1,4 +1,4 @@
-"""v1284 ca TÍCH HỢP: đơn sỉ có món ở hai kho, mỗi món trừ đúng kho của nó, tới tận sổ cái và sổ kho; hoá đơn đứng
+"""v1287 ca TÍCH HỢP: đơn sỉ có món ở hai kho, mỗi món trừ đúng kho của nó, tới tận sổ cái và sổ kho; hoá đơn đứng
 tên công ty khai trong sổ của khách, tên quán giữ nguyên.
 
 Khách, món, kho, tài khoản kho, đơn đều GIẢ, dựng qua đúng cửa của app, mọi thứ lùi về điểm lưu. Không gọi quet(). Đối
@@ -26,16 +26,16 @@ GIA = (27000, 50000)
 def _kho(ct, chu, tk_mau):
 	"""Kho giả có tài khoản kho riêng."""
 	m = frappe.db.get_value("Account", tk_mau, ["parent_account", "root_type"], as_dict=True)
-	tk = _luu(frappe.get_doc(dict(doctype="Account", account_name="KT1284 kho %s %s" % (chu, frappe.generate_hash(length=6)), company=ct,
+	tk = _luu(frappe.get_doc(dict(doctype="Account", account_name="KT1287 kho %s %s" % (chu, frappe.generate_hash(length=6)), company=ct,
 		parent_account=m.parent_account, root_type=m.root_type, account_type="Stock", is_group=0, account_currency="VND"))).name
-	k = _luu(frappe.get_doc(dict(doctype="Warehouse", warehouse_name="KT1284%s-%s" % (chu, frappe.generate_hash(length=8)), company=ct,
+	k = _luu(frappe.get_doc(dict(doctype="Warehouse", warehouse_name="KT1287%s-%s" % (chu, frappe.generate_hash(length=8)), company=ct,
 		account=tk))).name
 	return k, tk
 
 
 def _dung_don(ten, sl):
 	"""Hai món giả, món một khai kho A, món hai khai kho B; đơn công nợ đã chốt ngày."""
-	ct, kho_diem, _a, _b, tk632 = _nen_kho("KT1284D-")
+	ct, kho_diem, _a, _b, tk632 = _nen_kho("KT1287D-")
 	tk_mau = frappe.db.get_value("Warehouse", kho_diem, "account")
 	# Tạo kho TRƯỚC lần nhập tồn đầu tiên: ERPNext nhớ bản đồ kho, tài khoản suốt request.
 	(ka, tka), (kb, tkb) = _kho(ct, "A", tk_mau), _kho(ct, "B", tk_mau)
@@ -43,7 +43,7 @@ def _dung_don(ten, sl):
 	kh = _khach(ten, 1)
 	mon = []
 	for kho, gia in zip((ka, kb), GIA):
-		ma = _mon_thu("KT1284-" + frappe.generate_hash(length=8))
+		ma = _mon_thu("KT1287-" + frappe.generate_hash(length=8))
 		it = frappe.get_doc("Item", ma)
 		it.set("item_defaults", [{"company": ct, "default_warehouse": kho}])
 		it.save(ignore_permissions=True)
@@ -54,7 +54,7 @@ def _dung_don(ten, sl):
 		mon.append(ma)
 	don = bs.chuan_don({"ngay": str(add_days(today(), 3)), "dong": [{"ma": m, "sl": s, "gia": 1} for m, s in zip(mon, sl)]},
 		bs.gia_cua_khach(kh.name), today())
-	so = khong_nem("lập phiếu đặt", lambda: bs._lap_don(kh, don, "kt1284si" + frappe.generate_hash(length=20)))
+	so = khong_nem("lập phiếu đặt", lambda: bs._lap_don(kh, don, "kt1287si" + frappe.generate_hash(length=20)))
 	if so:
 		_DA_TAO.append(("Sales Order", so.name))
 		so.reload()
@@ -81,10 +81,10 @@ def _khong_day():
 	return patch.object(frappe, "enqueue", lambda *a, **k: None)
 
 
-@ca("v1284 thật: hai món hai kho, kho B thiếu: không phải chọn kho, mỗi món trừ đúng kho; hàng về B trừ nốt ở B; Nợ 131, 632, Có 511, 3331 và Có đúng tài khoản từng kho")
+@ca("v1287 thật: hai món hai kho, kho B thiếu: không phải chọn kho, mỗi món trừ đúng kho; hàng về B trừ nốt ở B; Nợ 131, 632, Có 511, 3331 và Có đúng tài khoản từng kho")
 @_sach
 def _hai_kho():
-	x = _dung_don("Quán kiểm 1284 A", (3, 4))
+	x = _dung_don("Quán kiểm 1287 A", (3, 4))
 	if not x.so:
 		return
 	la("phiếu đặt ghi kho của món", [d.warehouse for d in x.so.items if d.item_code in (x.m1, x.m2)], [x.ka, x.kb])
@@ -106,7 +106,7 @@ def _hai_kho():
 		("", 1, 0, [(x.m1, x.ka), (x.m2, x.kb)]))
 	la("người mua là công ty, khách vẫn là quán", (si.vgb_xhd_ten, si.vgb_xhd_mst, si.customer, si.customer_name,
 		frappe.db.get_value("Customer", x.kh.name, "customer_name")),
-		("HỘ KINH DOANH KIỂM THỬ", "079000000000", x.kh.name, "Quán kiểm 1284 A", "Quán kiểm 1284 A"))
+		("HỘ KINH DOANH KIỂM THỬ", "079000000000", x.kh.name, "Quán kiểm 1287 A", "Quán kiểm 1287 A"))
 	bu = _bu(si.name)
 	la("một phiếu, trừ 3 ở A và 1 ở B", [sorted((d.item_code, d.warehouse, d.actual_qty) for d in _sle_bu(b.name)) for b in bu],
 		[sorted([(x.m1, x.ka, -3), (x.m2, x.kb, -1)])])
@@ -147,10 +147,10 @@ def _hai_kho():
 	la("giá vốn theo số lượng", (von[x.ka], von[x.kb]), (30000.0, 40000.0))
 
 
-@ca("v1284 thật: hai kho đều đủ: một phiếu giao trừ mỗi món đúng kho, hoá đơn không trừ lần hai, Có đúng tài khoản từng kho")
+@ca("v1287 thật: hai kho đều đủ: một phiếu giao trừ mỗi món đúng kho, hoá đơn không trừ lần hai, Có đúng tài khoản từng kho")
 @_sach
 def _du():
-	x = _dung_don("Quán kiểm 1284 B", (2, 1))
+	x = _dung_don("Quán kiểm 1287 B", (2, 1))
 	if not x.so:
 		return
 	with _khong_day():
@@ -166,10 +166,10 @@ def _du():
 	la("đơn xong", (bs.tom_tat(x.so.name)["trang_thai"], frappe.db.get_value("Sales Order", x.so.name, "status")), ("da_giao", "Completed"))
 
 
-@ca("v1284 thật: người bán chọn hẳn một kho (cũng là cách ghi của hoá đơn sỉ cũ): mọi món trừ ở kho đó, kho khai trên món không bị đụng")
+@ca("v1287 thật: người bán chọn hẳn một kho (cũng là cách ghi của hoá đơn sỉ cũ): mọi món trừ ở kho đó, kho khai trên món không bị đụng")
 @_sach
 def _mot_kho():
-	x = _dung_don("Quán kiểm 1284 C", (2, 3))
+	x = _dung_don("Quán kiểm 1287 C", (2, 3))
 	if not x.so:
 		return
 	with _khong_day():

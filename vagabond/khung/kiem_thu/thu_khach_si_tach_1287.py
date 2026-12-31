@@ -1,7 +1,7 @@
-"""v1284 (anh Việt 31/12/2026): khách sỉ tách hẳn khỏi điểm, hạng, quà của khách lẻ; mã khách sỉ mới mang KS.
+"""v1287 (anh Việt 31/12/2026): khách sỉ tách hẳn khỏi điểm, hạng, quà của khách lẻ; mã khách sỉ mới mang KS.
 
 Chạy hàm THẬT trên Frappe giả hai hồ sơ: một quán nhóm sỉ, một khách lẻ có giá hợp đồng (phải giữ nguyên quyền lợi).
-Hook cộng điểm qua hoá đơn thật ở kiem_that/thu_khach_si_tach_1284.py. Dữ liệu giả.
+Hook cộng điểm qua hoá đơn thật ở kiem_that/thu_khach_si_tach_1287.py. Dữ liệu giả.
 """
 
 import sys
@@ -92,7 +92,7 @@ def _khach_hang():
 				vagabond.khach_hang = cu_ct
 
 
-@ca("v1284 mã khách sỉ mới mang KS, mã SI cũ vẫn đúng khuôn; số đã có người dùng thì nhảy tiếp, không trùng quán cũ vừa đổi mã")
+@ca("v1287 mã khách sỉ mới mang KS, mã SI cũ vẫn đúng khuôn; số đã có người dùng thì nhảy tiếp, không trùng quán cũ vừa đổi mã")
 def _ma():
 	la("tiền tố", [ma_khach.tien_to(n) for n in ("Khách sỉ B2B", "Khách lẻ", "Doanh nghiệp")], ["KS", "KL", "DN"])
 	dung("mã cũ, mã mới đều đúng khuôn", ma_khach.MAU_MA.match("SI000003") and ma_khach.MAU_MA.match("KS000003") and not ma_khach.MAU_MA.match("KS03"))
@@ -105,13 +105,13 @@ def _ma():
 		la("nhập lại hồ sơ mã SI: giữ nguyên", doc.name, "SI000003")
 
 
-@ca("v1284 ai là khách sỉ: xét nhóm khách; khách lẻ có giá hợp đồng vẫn là khách lẻ; không khách thì không")
+@ca("v1287 ai là khách sỉ: xét nhóm khách; khách lẻ có giá hợp đồng vẫn là khách lẻ; không khách thì không")
 def _ai():
 	with _Va():
 		la("nhóm sỉ, khách lẻ, rỗng", [gia_si_don.khach_si(k) for k in (SI, LE, "", None)], [True, False, False, False])
 
 
-@ca("v1284 hạng: khách sỉ không có hạng để tích hay giảm, thẻ trên đơn không hiện, không gán tay được; khách lẻ giữ nguyên")
+@ca("v1287 hạng: khách sỉ không có hạng để tích hay giảm, thẻ trên đơn không hiện, không gán tay được; khách lẻ giữ nguyên")
 def _hang():
 	kh, _g = _khach_hang()
 	with _Va(kh, km), mock.patch.object(kh, "la_khach_gop", lambda k: False), mock.patch.object(kh, "_ghi_vet_hang", lambda v: None):
@@ -126,7 +126,7 @@ def _hang():
 		la("gán nhiều khách: bỏ qua khách sỉ", kh.dat_hang_nhieu([SI, LE], "HANG10")["bo_qua"], [SI])
 
 
-@ca("v1284 hook cộng điểm: hoá đơn của khách sỉ không sinh bút điểm nào, khách lẻ vẫn cộng đủ")
+@ca("v1287 hook cộng điểm: hoá đơn của khách sỉ không sinh bút điểm nào, khách lẻ vẫn cộng đủ")
 def _cong():
 	kh, _g = _khach_hang()
 	but = []
@@ -138,7 +138,7 @@ def _cong():
 	la("chỉ khách lẻ có điểm", but, [(LE, 50000)])
 
 
-@ca("v1284 xét lại hạng mỗi đêm: khách sỉ mua nhiều không lên hạng, hạng máy từng xếp thì gỡ, hạng gán tay để nguyên")
+@ca("v1287 xét lại hạng mỗi đêm: khách sỉ mua nhiều không lên hạng, hạng máy từng xếp thì gỡ, hạng gán tay để nguyên")
 def _xet():
 	kh, _g = _khach_hang()
 	ds = [D(name=SI, customer_name="Quán", vgb_hang="THAP", customer_group="Khách sỉ B2B"), D(name="KS900002", vgb_hang="", customer_group="Khách sỉ B2B"),
@@ -153,7 +153,7 @@ def _xet():
 	la("đếm", (r["so_len"], r["so_xuong"]), (1, 1))
 
 
-@ca("v1284 dùng điểm: quầy, bill bàn, web, link đơn đều chặn khách sỉ và nói lý do; điểm cũ không bị đụng; khách lẻ dùng như trước")
+@ca("v1287 dùng điểm: quầy, bill bàn, web, link đơn đều chặn khách sỉ và nói lý do; điểm cũ không bị đụng; khách lẻ dùng như trước")
 def _tieu():
 	cd = {"quy_doi": 1.0, "tran_pt": 50.0, "otp_giay": 180, "bill_toi_thieu": 0.0, "gia_lap": 1}
 	bh = types.ModuleType("vagabond.ban_hang")
@@ -182,7 +182,7 @@ def _tieu():
 				la("link đơn " + ma, bool(diem_don._khach_duoc("0900000000")), ma == LE)
 
 
-@ca("v1284 quà: Ví quà, quà theo đơn, hộ chiếu, tin Zalo đều bỏ qua khách sỉ; chương trình cài đích danh nhóm sỉ và mã đền bù vẫn tới")
+@ca("v1287 quà: Ví quà, quà theo đơn, hộ chiếu, tin Zalo đều bỏ qua khách sỉ; chương trình cài đích danh nhóm sỉ và mã đền bù vẫn tới")
 def _qua():
 	with _Va(thanh_vien, km, qua_qr, ho_chieu):
 		ct = D(name="VI1", bat=1, vi_phat=1, doi_tuong="Moi khach", vi_dip="Moi luc", cach_ma="Ma dung mot lan")
@@ -198,7 +198,7 @@ def _qua():
 			la("hộ chiếu không xét khách sỉ, có xét khách lẻ", (ho_chieu.xet(SI), len(dem), ho_chieu.xet(LE), len(dem)), ([], 0, [], 1))
 
 
-@ca("v1284 mã quà cấp cho khách sỉ TRƯỚC bản này: quầy và web từ chối, ví không bày; khuyến mãi chung, mã đền bù, chương trình cài riêng vẫn dùng; khách lẻ như cũ")
+@ca("v1287 mã quà cấp cho khách sỉ TRƯỚC bản này: quầy và web từ chối, ví không bày; khuyến mãi chung, mã đền bù, chương trình cài riêng vẫn dùng; khách lẻ như cũ")
 def _ma_cu():
 	hn = __import__("datetime").date(2026, 12, 31)
 	CT = {"QUA-CHAO-MUNG": {}, "VI": {"vi_phat": 1}, "QR": {"qr_tu_luc": "2026-12-01 00:00:00"}, "HC": {"hc_tu_ngay": "2026-12-01"},
@@ -220,7 +220,7 @@ def _ma_cu():
 		la("ví khách lẻ đủ", len(thanh_vien._vi(LE, hn)), 7)
 
 
-@ca("v1284 tin nhắc hạn và danh sách chương trình ở quầy đọc đủ ô để nhận ra quà thành viên, chỉ trả đúng cột được hỏi như ERPNext thật")
+@ca("v1287 tin nhắc hạn và danh sách chương trình ở quầy đọc đủ ô để nhận ra quà thành viên, chỉ trả đúng cột được hỏi như ERPNext thật")
 def _du_cot():
 	CT = {"VI": {"vi_phat": 1}, "QR": {"qr_tu_luc": "2026-12-01 00:00:00"}, "HC": {"hc_tu_ngay": "2026-12-01"}, "CHUNG": {},
 		"RIENG": {"qr_tu_luc": "2026-12-01 00:00:00", "doi_tuong": "Theo nhom khach", "nhom_khach": "Khách sỉ B2B"}}
@@ -257,7 +257,7 @@ def _du_cot():
 			la("danh sách ở quầy, khách lẻ", [x["name"] for x in km.ds_ctkm(khach=LE)["km"] if x["dung_duoc"]], ["VI", "QR", "HC", "CHUNG"])
 
 
-@ca("v1284 quà theo đơn và quà chào mừng: đơn của khách sỉ không sinh quyền, khách sỉ quét mã hay bấm nhận đều bị từ chối có lý do")
+@ca("v1287 quà theo đơn và quà chào mừng: đơn của khách sỉ không sinh quyền, khách sỉ quét mã hay bấm nhận đều bị từ chối có lý do")
 def _qua_don():
 	bh = types.ModuleType("vagabond.ban_hang")
 	bh.KHACH_LE = "Khách lẻ Online"
@@ -294,7 +294,7 @@ def nem_(m):
 	raise AssertionError(m)
 
 
-@ca("v1284 tin Zalo: khách sỉ không nhận tin điểm, sinh nhật; vẫn nhận mã đền bù và báo hoàn điểm đã trừ")
+@ca("v1287 tin Zalo: khách sỉ không nhận tin điểm, sinh nhật; vẫn nhận mã đền bù và báo hoàn điểm đã trừ")
 def _tin():
 	xong = []
 

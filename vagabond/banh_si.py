@@ -1951,7 +1951,7 @@ def bang_gia(khach):
 		for g in goi_y if g["ma"] in ten][:60]
 	bac = gia_si.bac_cua_khach(khach)
 	kh["nguoi"] = nguoi_dat_cua(khach, kh.get("vgb_si_sdt") or "")
-	# v1284: hoá đơn sỉ của quán đứng tên ai, và các công ty của khách để chọn (cùng sổ với Madeleine).
+	# v1287: hoá đơn sỉ của quán đứng tên ai, và các công ty của khách để chọn (cùng sổ với Madeleine).
 	from vagabond import cong_ty_khach
 	kh["xhd"] = _dung_ten(khach)
 	kh["cong_ty"] = cong_ty_khach.cua(khach)
@@ -2276,7 +2276,7 @@ def ghi_so_phieu(name, phieu, anh=None):
 
 
 def _nguoi_mua(khach):
-	"""Bốn ô người mua của hoá đơn. v1284: công ty khai ở sổ Công ty xuất hoá đơn của khách (cong_ty_khach) thắng, để
+	"""Bốn ô người mua của hoá đơn. v1287: công ty khai ở sổ Công ty xuất hoá đơn của khách (cong_ty_khach) thắng, để
 	tên quán giữ tên quen; chưa khai thì theo MST trên hồ sơ khách; không có MST thì "Bán cho người tiêu dùng"."""
 	from vagabond import cong_ty_khach, hoa_don_vat
 	from vagabond.ban_hang import XHD_MAC_DINH
@@ -2314,7 +2314,7 @@ def xep_kho(dong, chon=""):
 	"""(kho chính, {mã: kho}) của một đơn sỉ. THUẦN.
 
 	dong: [(mã, kho của món hoặc rỗng)] đúng thứ tự phiếu đặt. chon: người bán chọn hẳn một kho thì mọi món lấy ở đó.
-	Không chọn: món nào trừ kho món đó (v1284). Món chưa có kho đi theo kho nhiều món nhất."""
+	Không chọn: món nào trừ kho món đó (v1287). Món chưa có kho đi theo kho nhiều món nhất."""
 	if chon:
 		return chon, {ma: chon for ma, _k in dong}
 	co = [k for _ma, k in dong if k]
@@ -2395,7 +2395,7 @@ def giao_hang(name, kho="", nguoi_nhan=""):
 	v1255 (anh Việt chọn 30/12/2026 "Cho, làm như bán lẻ"): kho thiếu hàng hay lô không đủ thì
 	KHÔNG chặn. Hoá đơn lập thẳng từ phiếu đặt, ghi kho người bán chọn, đi đúng đường của hoá đơn
 	bán lẻ (hach_toan_kho, tru_kho_bu): trừ phần đang có, phần thiếu trừ bù khi hàng về, Nợ 632.
-	v1284: kho để trống thì mỗi món trừ ở kho của nó; chọn một kho thì mọi món lấy ở kho đó.
+	v1287: kho để trống thì mỗi món trừ ở kho của nó; chọn một kho thì mọi món lấy ở kho đó.
 	Công nợ: hạn +15 ngày. Trả trước: cấn ĐÚNG các phiếu thu đã ghi sổ của đơn."""
 	_kiem_quyen_giao()
 	from vagabond import hach_toan_kho, xuat_kho

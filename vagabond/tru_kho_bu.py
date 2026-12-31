@@ -257,7 +257,7 @@ def kho_cho_rieng(kho_ds):
 	loc = {"docstatus": 1, "vgb_tru_kho_ban": 1, "vgb_chua_tru_kho": 1}
 	ra = set(frappe.get_all("Sales Invoice", filters=dict(loc, vgb_kho_xuat=["in", kho_ds]), pluck="vgb_kho_xuat",
 		limit_page_length=0))
-	# v1284: mỗi món của đơn sỉ ở kho của nó, không chỉ kho ghi ở đầu hoá đơn.
+	# v1287: mỗi món của đơn sỉ ở kho của nó, không chỉ kho ghi ở đầu hoá đơn.
 	cho = frappe.get_all("Sales Invoice", filters=dict(loc, vgb_kho_xuat=["is", "set"]), pluck="name", limit_page_length=0)
 	return ra | {k for ds in _kho_tren_dong(cho).values() for k in ds if k in kho_ds}
 
@@ -618,7 +618,7 @@ def _hd_cho(kho=None, tu_dong=True, diem=None):
 		return [r.name for r in ds]
 	# diem: nút Trừ bù cả điểm gồm cả đơn sỉ của điểm đó xuất từ kho khác (v1255), đúng tập màn đang hiện.
 	from vagabond import diem_ban
-	# v1284: hàng về kho nào thì gọi cả đơn sỉ có MÓN chờ ở kho đó.
+	# v1287: hàng về kho nào thì gọi cả đơn sỉ có MÓN chờ ở kho đó.
 	tren_dong = _kho_tren_dong([r.name for r in ds if r.get("vgb_kho_xuat") and r.vgb_kho_xuat != kho])
 	return [r.name for r in ds if _kho_diem_ban(r) == kho or kho in tren_dong.get(r.name, ())
 		or (diem and r.get("vgb_kho_xuat") and (diem_ban.ma_theo_quay(r.vgb_quay) or "SALES") == diem)]

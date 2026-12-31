@@ -63,7 +63,7 @@ def gop(hoa_don, so):
 
 
 def xuat_cho(so, co_mst):
-	"""THUẦN: công ty đứng tên hoá đơn khi máy tự lập (đơn sỉ, v1284), từ các dòng sổ đang dùng của khách: dòng Mặc định;
+	"""THUẦN: công ty đứng tên hoá đơn khi máy tự lập (đơn sỉ, v1287), từ các dòng sổ đang dùng của khách: dòng Mặc định;
 	hồ sơ khách không có mã số thuế mà sổ có đúng một dòng thì dòng đó. None: theo hồ sơ khách."""
 	so = [r for r in so if not cint(r.get("an"))]
 	md = [r for r in so if cint(r.get("mac_dinh"))]

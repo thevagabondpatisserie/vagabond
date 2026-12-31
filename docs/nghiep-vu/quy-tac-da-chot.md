@@ -411,6 +411,8 @@
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Đang đếm phiếu này thì không ai thấy tồn sổ, kể cả người có vai quản lý kho (v1185, 29/12/2026: thủ kho có vai Stock Manager nên thấy sẵn số máy). Chốt xong mới hiện.
   Phiếu huỷ còn mở lại được nên cũng che. Chốt mà lệch thì chuông app giám đốc nêu món lệch, bất kể ai ghi sổ (`kiem_ke.bao_lech_khi_chot`). "Đã ghi sổ" chỉ `_ghi_so` đặt được, lưu thẳng thì chặn.
+- Chọn món ở kho bếp: món có tồn sổ cao hơn cả lượng nhận 30 ngày qua lên trước, món đắt trước (anh Việt chọn "Đếm trước món sổ vô lý" 31/12/2026, v1284).
+  Đã đếm trong 30 ngày thì không đẩy lên nữa. Vẫn 10 món. Kho tổng giữ dự trữ nên không áp. Một nguồn `kiem_ke.ton_vo_ly`, ca chốt `thu_kiem_ke_xoay_646`.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
@@ -822,13 +824,13 @@
 - Kho người bán chọn ghi ở ô `vgb_kho_xuat` của hoá đơn. Mọi nơi hỏi "hoá đơn này trừ kho nào" gọi `hach_toan_kho._kho_diem_ban`.
 - Chưa bật Bán trừ kho từ ngày thì giữ chặn thiếu tồn như cũ, vì hoá đơn đó sẽ không có dấu giá vốn.
 
-## Đơn sỉ: mỗi món trừ kho của nó, tên trên hoá đơn tách khỏi tên quán (31/12/2026, v1284, chờ anh Việt duyệt)
+## Đơn sỉ: mỗi món trừ kho của nó, tên trên hoá đơn tách khỏi tên quán (31/12/2026, v1287, chờ anh Việt duyệt)
 - Giao đơn sỉ không chọn kho thì mỗi món trừ ở kho ghi trên phiếu đặt (kho khai của món). Chọn hẳn một kho thì mọi món lấy ở đó, chỉ cho lần đó. Chưa món nào khai kho thì mới hỏi.
 - Kho của từng món nằm ở dòng hoá đơn, đọc qua một hàm `hach_toan_kho.kho_cua_dong`. Hoá đơn bán lẻ vẫn luôn trừ kho điểm bán. Hoá đơn sỉ cũ mọi dòng cùng một kho nên giữ nguyên cách trừ, không sửa dữ liệu.
 - Nguyên liệu theo công thức của món pha tại chỗ vẫn trừ ở kho đầu hoá đơn (`vgb_kho_xuat`).
 - Người mua trên hoá đơn sỉ lấy theo thứ tự: công ty Mặc định trong sổ công ty của khách (chung với Madeleine), công ty duy nhất trong sổ khi hồ sơ chưa có mã số thuế, hồ sơ khách, rồi Bán cho người tiêu dùng. Không đổi tên quán để ra đúng hoá đơn.
 
-## Khách sỉ tách hẳn khỏi ưu đãi khách lẻ, mã khách sỉ là KS (anh Việt chọn 31/12/2026, v1284)
+## Khách sỉ tách hẳn khỏi ưu đãi khách lẻ, mã khách sỉ là KS (anh Việt chọn 31/12/2026, v1287)
 - Anh hỏi: "Hay đặt là KS (Khách sỉ) cho giống KL? Mà KS có được dùng những ưu đãi của KL không". Anh chọn "Không, tách hẳn khách sỉ" và "Đổi cả 5 quán đang có".
 - Khách sỉ là khách thuộc NHÓM khách sỉ, một nguồn `gia_si_don.khach_si`. Khách lẻ, công ty có giá hợp đồng vài món vẫn là khách lẻ, giữ điểm và hạng.
 - Không tích điểm, không xét hạng, không giảm theo hạng, không dùng điểm, không nhận Ví quà, quà chào mừng, quà theo đơn, hộ chiếu, tin điểm. Hạng máy từng xếp thì lượt xét đêm gỡ.

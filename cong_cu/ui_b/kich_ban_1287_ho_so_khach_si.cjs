@@ -1,5 +1,5 @@
-/* v1284: hồ sơ khách sỉ đứng ngoài điểm, hạng của khách lẻ. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1284_ho_so_khach_si.cjs --che-do bat --khung 390x844 --ra /tmp/anh1284ks */
+/* v1287: hồ sơ khách sỉ đứng ngoài điểm, hạng của khách lẻ. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1287_ho_so_khach_si.cjs --che-do bat --khung 390x844 --ra /tmp/anh1287ks */
 'use strict';
 var HANG = [{ name: 'BAC', ten_hang: 'Bạc', loai: 'Theo chi tieu', chi_tieu_tu: 5000000, giam_gia: 0, tich_diem: 3 }];
 function hoSo(ma, ten, nhom, si) {
