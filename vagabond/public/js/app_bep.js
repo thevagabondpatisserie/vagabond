@@ -39696,14 +39696,14 @@ function locNhieuChip(ho, v, ds, mau) {
 function locTapTen(chu) {
   return locGonGiaiMa(String(chu).replace(/<(b|span)\b[^>]*>\s*\(?[\d.,]+\)?\s*<\/\1>/g, '').replace(/<[^>]*>/g, ' ')).replace(/^[^0-9a-zà-ỹđ]+/i, '').replace(/\s+/g, ' ').trim().replace(/\s*(·\s*[\d.,]+|\([\d.,]+\))$/, '');
 }
-/* THUẦN: các lựa chọn của hàng { thuoc: 'ptt', ds: [{ k, ten }] }. Rỗng khi chip không mang đúng một thuộc tính. */
+/* THUẦN: các lựa chọn của hàng { thuoc: 'ptt', ds: [{ k, ten, du }] }, ten là chữ trên chip, du là tên đầy đủ nếu có. Rỗng khi chip không mang đúng một thuộc tính. */
 function locTapDs(html) {
   var thuoc = '', ds = [];
   locGonDoc(html).forEach(function (c) {
     var m = /^([a-z0-9-]+)=((?:(?!&[a-z0-9-]+=)[\s\S])*)$/.exec(c.ma);
     if (!m || m[1] === 'chu' || (thuoc && m[1] !== thuoc)) return;
     thuoc = m[1];
-    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: c.du || locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
+    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), du: c.du, n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
   });
   return { thuoc: thuoc, ds: ds };
 }
@@ -39765,7 +39765,7 @@ function locTapMo(nut) {
   var v = nut.getAttribute('data-locnhieu'), bat = locGonDoc(o.innerHTML).filter(function (c) { return c.on && !c.ca; })[0];
   v = v.slice(v.indexOf('|') + 1) || (bat ? bat.ma.slice(x.thuoc.length + 1) : '');
   locGonMo(khoi, null);
-  locNhieuMo({ ten: ten, ds: x.ds, dem: dem, v: v, xong: function (m) { var n = nho(); if (n) locTapDat(n, 'data-' + x.thuoc, m); } });
+  locNhieuMo({ ten: ten, ds: x.ds.map(function (d) { return { k: d.k, ten: d.du || d.ten }; }), dem: dem, v: v, xong: function (m) { var n = nho(); if (n) locTapDat(n, 'data-' + x.thuoc, m); } });
 }
 /* Bảng chọn nhiều. o: { ten, ds [{ k, ten, ic }], dem, v, xong(v) }. */
 function locNhieuMo(o) {
