@@ -16,6 +16,6 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq /tmp/wkhtml.deb poppler-utils > /dev/null
           thu() { for f in do6-*.html; do for s in "" "--disable-smart-shrinking"; do
             wkhtmltopdf -q --print-media-type --background --images --encoding UTF-8 --page-size A4 --orientation Portrait --margin-left 15mm --margin-right 15mm --margin-top 15mm --margin-bottom 15mm $s $f /tmp/o.pdf || true
-            echo "KQ $1 $f [$s] trang $(pdfinfo /tmp/o.pdf | grep Pages)"; pdftotext -layout /tmp/o.pdf - | grep -o "MQ.*" | sed "s/^/KQ   /"; pdftotext -bbox /tmp/o.pdf - | awk -F'"' '/<page/{p++} /<word/{if($8>m[p])m[p]=$8; if($6>r[p])r[p]=$6} END{for(i in m)print "KQ   trang",i,"day chu mm",m[i]*.3528,"phai mm",r[i]*.3528}'
+            echo "KQ $1 $f [$s] trang $(pdfinfo /tmp/o.pdf | grep Pages)"; pdftotext -layout /tmp/o.pdf - | grep -o "MQ.*" | sed "s/^/KQ   /"; pdftotext -bbox /tmp/o.pdf - | grep '<word' | head -4 | sed 's/^/KQ w/'; pdftotext -bbox /tmp/o.pdf - | awk -F'"' '/<page/{p++} /<word/{if($8>m[p])m[p]=$8; if($6>r[p])r[p]=$6} END{for(i in m)print "KQ   trang",i,"day chu mm",m[i]*.3528,"phai mm",r[i]*.3528}'
           done; done; }
           mkdir -p ~/.fonts; cp *.ttf ~/.fonts/; fc-cache -f; thu co-phong
