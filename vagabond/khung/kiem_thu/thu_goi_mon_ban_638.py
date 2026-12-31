@@ -1394,6 +1394,9 @@ def _wifi_1320():
 
 	du = {"ten": "Wifi Mẫu", "mk": "matkhaumau"}
 	la("link đúng, đang mở", (mo(du)[0]["wifi"], hoi), (du, ["TCV"]))
+	from vagabond import mau_in_quay
+	with _he(Kho()), patch.object(mau_in_quay, "theo_diem", side_effect=lambda ma: {"hoa_don": {"wifi_ten": "Wifi " + ma, "wifi_mk": "matkhaumau"}}):
+		la("nối thật với ô ở màn Mẫu in ấn", g.mo_ban("TCV", "5", _k())["wifi"], {"ten": "Wifi TCV", "mk": "matkhaumau"})
 	la("wifi mở", mo({"ten": "Wifi Mẫu", "mk": None})[0]["wifi"], {"ten": "Wifi Mẫu", "mk": ""})
 	la("điểm chưa nhập", (mo(None)[0]["wifi"], mo({"ten": "", "mk": "x"})[0]["wifi"]), (None, None))
 	r, nk = mo(RuntimeError("hỏng"))

@@ -78,8 +78,8 @@ VAI_TRO = [
 O = {
 	"hoa_don": [
 		{"k": "logo", "loai": "bat", "ten": "In logo đầu hoá đơn",
-		 "mo": "Tắt thì in tên tiệm bằng chữ, tốn ít giấy hơn."},
-		{"k": "dia_chi", "loai": "bat", "ten": "In tên quầy và địa chỉ"},
+		 "mo": "Tên Vagabond xếp bằng ký tự. Tắt thì in tên bằng chữ thường, tốn ít giấy hơn."},
+		{"k": "dia_chi", "loai": "bat", "ten": "In địa chỉ điểm bán"},
 		{"k": "co_chu", "loai": "so", "ten": "Cỡ chữ", "min": 9, "max": 16, "buoc": 0.5,
 		 "mo": "Chữ to thì dễ đọc nhưng tờ giấy dài ra."},
 		{"k": "le_trai", "loai": "so", "ten": "Lề trái (mm)", "min": 0, "max": 8, "buoc": 0.5,
@@ -87,7 +87,7 @@ O = {
 		{"k": "le_phai", "loai": "so", "ten": "Lề phải (mm)", "min": 0, "max": 8, "buoc": 0.5,
 		 "mo": "Chữ in sát mép phải thì tăng số này."},
 		{"k": "co_qr", "loai": "so", "ten": "Cỡ mã QR (mm)", "min": 20, "max": 34, "buoc": 1,
-		 "mo": "Mã nhỏ thì tờ giấy ngắn hơn. Từ 24mm trở lên điện thoại vẫn quét dễ."},
+		 "mo": "Mã nhỏ thì tờ giấy ngắn hơn. Từ 24mm trở lên điện thoại vẫn quét dễ. Mã chuyển khoản trên phiếu tạm tính in to hơn 4mm."},
 		{"k": "gop_mon", "loai": "bat", "ten": "Gộp các dòng cùng một món",
 		 "mo": "Bấm ba lần một món thì in một dòng số lượng 3, thay vì ba dòng."},
 		{"k": "an_mon_0d", "loai": "bat", "ten": "Ẩn món giá 0 đồng",
@@ -99,6 +99,10 @@ O = {
 		 "mo": "Hạng thẻ, điểm tích đơn này và số dư điểm."},
 		{"k": "chan_trang", "loai": "chu", "ten": "Dòng cảm ơn cuối hoá đơn", "dai": 80},
 		{"k": "web", "loai": "chu", "ten": "Dòng địa chỉ web cuối cùng", "dai": 60},
+		{"k": "wifi_ten", "loai": "chu", "ten": "Tên wifi cho khách", "dai": 32,
+		 "mo": "In trên hoá đơn và phiếu tạm tính. Để trống thì không in. Mỗi nơi một wifi thì chọn đúng điểm bán ở đầu màn rồi nhập."},
+		{"k": "wifi_mk", "loai": "chu", "ten": "Mật khẩu wifi", "dai": 63,
+		 "mo": "Gõ đúng chữ hoa, chữ thường. Wifi không có mật khẩu thì để trống."},
 	],
 	"phieu_mon": [
 		{"k": "tu_in_kem_bill", "loai": "bat", "ten": "Tự in kèm khi in hoá đơn",
@@ -121,6 +125,10 @@ O = {
 	],
 }
 
+# Câu cảm ơn mặc định trước v1319. Bấm Lưu mẫu in là câu này nằm trong bản đã lưu của điểm bán dù
+# không ai gõ, nên đọc bản cũ thì đổi sang câu mới, không bắt từng quầy vào sửa tay.
+CHAN_TRANG_CU = "Cảm ơn quý khách!"
+
 # Chep tu chinh ma nguon ban in dang chay, xem ghi chu o dau tep.
 MAC_DINH = {
 	"hoa_don": {
@@ -139,8 +147,11 @@ MAC_DINH = {
 		"hien_tuy_chon": 1,
 		"qr_xhd": 1,
 		"khoi_diem": 1,
-		"chan_trang": "Cảm ơn quý khách!",
+		"chan_trang": "Trân trọng cảm ơn Quý khách",
 		"web": "thevagabondpatisserie.com",
+		# Giá trị thật chỉ nhập trên site: repo để công khai.
+		"wifi_ten": "",
+		"wifi_mk": "",
 	},
 	"phieu_mon": {
 		# BAT SAN (anh Viet 01/09/2026, de xuat cua De o TCV va NVH). Quay
@@ -193,7 +204,10 @@ def chuan_mot(vai, tho):
 			ra[k] = x
 		else:
 			x = md[k] if v is None else str(v)
-			ra[k] = x.strip()[: int(o.get("dai") or 80)]
+			x = x.strip()
+			if k == "chan_trang" and x == CHAN_TRANG_CU:
+				x = md[k]
+			ra[k] = x[: int(o.get("dai") or 80)]
 	return ra
 
 
@@ -224,6 +238,13 @@ def mau_cho(het, diem=""):
 	return rieng if isinstance(rieng, dict) and rieng else (het.get("chung") or {})
 
 
+def wifi_cua(ban):
+	"""Wifi cho khách trong một bản mẫu: {ten, mk}, hoặc None khi chưa nhập tên."""
+	hd = (ban or {}).get("hoa_don") or {}
+	ten = str(hd.get("wifi_ten") or "").strip()
+	return {"ten": ten, "mk": str(hd.get("wifi_mk") or "").strip()} if ten else None
+
+
 # ------------------------------------------------------------- cham he thong
 
 
@@ -240,6 +261,11 @@ def het():
 def theo_diem(diem=""):
 	"""Ban mau cua mot diem ban, dang gui thang cho app."""
 	return mau_cho(het(), diem)
+
+
+def wifi(diem=""):
+	"""Wifi của một điểm bán. Nguồn DUY NHẤT: tờ in và trang gọi món tại bàn cùng đọc ô này."""
+	return wifi_cua(theo_diem(diem))
 
 
 # ------------------------------------------------------------------ man app

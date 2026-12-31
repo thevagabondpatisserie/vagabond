@@ -16,6 +16,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Khách quét QR trên bàn thấy dòng wifi, chạm một cái là chép sẵn mật khẩu. Máy Android mở thẳng trang Wifi. | Trang khách quét QR trên bàn để chọn món
 Việc Sales / Quầy: Nhập tên và mật khẩu wifi của từng điểm bán ở màn Mẫu in ấn. Chưa nhập thì khách chưa thấy dòng wifi. | Trang khách quét QR trên bàn để chọn món
 
+## v1319
+- Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán; nhập Tên wifi cho khách và Mật khẩu wifi của điểm bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
