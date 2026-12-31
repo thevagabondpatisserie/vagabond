@@ -217,3 +217,12 @@ def _da_huy():
 	la("không số giao dịch, huỷ một thì che một", N.bo_da_huy(hai, k2, {}, [h("H", 5000, "", k2[0] + "-0a1b2c3d")]), {0: "H"})
 	la("dòng còn trong sổ không bị kể là đã huỷ", N.bo_da_huy(hai, k2, {0: "co"}, [h("H", 5000, "", k2[0])]), {1: "H"})
 	la("khoá dài hơn không phải đuôi", N.bo_da_huy(hai[:1], k2[:1], {}, [h("H", 5000, "", k2[0] + "-KHAC")]), {})
+	# Cùng mã, cùng tiền, khác nội dung: đảo thứ tự trong tệp vẫn che đúng khoản đã huỷ.
+	A, B = d("FT1", 2200, "PHI"), d("FT1", 2200, "CHUYEN")
+	cu = [dict(h("H", 2200, "FT1", N.TIEN_TO + "FT1"), mo_ta="PHI")]
+	for tep in ([A, B], [B, A]):
+		kq = N.bo_da_huy(tep, [N.khoa_dong(x)[:120] for x in tep], {}, cu)
+		la("che đúng khoản PHI", [tep[i]["noi_dung"] for i in kq], ["PHI"])
+	x, y = dict(d("", 5000, "MID 1"), ngay="2026-12-02"), d("FT2", 5000, "MID 1")
+	la("cùng nội dung thì theo ngày", N.bo_da_huy([dict(y, ngay="2026-12-02"), y], [N.TIEN_TO + "FT2"] * 2, {}, [dict(h("H", 5000, "FT2"), mo_ta="MID 1")]), {1: "H"})
+	la("không mã, khác ngày thì khác khoá", N.bo_da_huy([x], [N.khoa_dong(x)[:120]], {}, [h("H", 5000, "", k2[0])]), {})

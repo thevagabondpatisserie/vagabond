@@ -130,6 +130,24 @@ def _huy_roi_nhap_lai():
 		dung("nói rõ đã huỷ", any(phi.name in d["vi_sao"] and "đã huỷ" in d["vi_sao"] for d in r["mau_bo"]))
 		la("nhập lại không thêm", N.nap("x", a.name)["da_them"], 0)
 		la("trong sổ còn đúng một khoản", frappe.db.count("Bank Transaction", loc), 1)
+	# Hai khoản cùng mã, cùng tiền, chỉ khác nội dung: huỷ PHI rồi thả tệp đảo thứ tự, chỉ được thêm CHUYEN.
+	ma = "FT" + frappe.generate_hash(length=10).upper()
+	loc["reference_number"] = ma
+	phi, chuyen = (h, ma, 0, 3300, "PHI"), (h, ma, 0, 3300, "CHUYEN")
+	with um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		with _TepGia(_tep(a, [phi], 500000), [a]):
+			la("nhập riêng khoản phí", N.nap("x", a.name)["da_them"], 1)
+		cu = frappe.get_all("Bank Transaction", filters=loc, pluck="name")
+		_DA_TAO.extend(("Bank Transaction", x) for x in cu)
+		frappe.get_doc("Bank Transaction", cu[0]).cancel()
+		for dong in ([chuyen, phi], [phi, chuyen]):
+			with _TepGia(_tep(a, dong, 500000), [a]):
+				la("xem trước chỉ thêm CHUYEN", [d["noi_dung"] for d in N.xem_truoc("x", a.name)["mau_them"]], ["CHUYEN"])
+		with _TepGia(_tep(a, [chuyen, phi], 500000), [a]):
+			la("ghi một khoản", N.nap("x", a.name)["da_them"], 1)
+		moi = frappe.get_all("Bank Transaction", filters=loc, fields=["name", "description"])
+		_DA_TAO.extend(("Bank Transaction", m.name) for m in moi)
+		la("đúng khoản CHUYEN", [m.description for m in moi], ["CHUYEN"])
 
 
 @ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")
