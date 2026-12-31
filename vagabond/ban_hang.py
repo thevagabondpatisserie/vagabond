@@ -1632,15 +1632,18 @@ def giu_ten_dong(rows, ten_cu):
 	return ra
 
 
-def _nhan_don_tang(si, o, con_phai_tra, ten_khach):
+def _nhan_don_tang(si, o, tien_dong, ten_khach):
 	"""v1272: đơn giảm hết tiền kèm lý do tặng thì đặt Hàng tặng và điền sẵn lý do. Chỉ khi chưa ai chọn phương
-	thức. Không duyệt thay: đơn vẫn đi qua luồng duyệt hàng tặng."""
+	thức. Không duyệt thay: đơn vẫn đi qua luồng duyệt hàng tặng.
+
+	Còn phải trả lấy số lớn hơn giữa các dòng trên hoá đơn và tổng của đơn: tổng của đơn có cả phụ thu, dòng thì không
+	(Codex #1326)."""
 	from vagabond import hang_tang, tang_tu_giam
 	from vagabond import thanh_toan_nhieu as ttn
 
 	if (si.get("vgb_pt_thanh_toan") or "").strip() or si.get(ttn.BANG):
 		return
-	t = tang_tu_giam.nhan(o.get("note"), con_phai_tra, flt(o.get("prepaid")), ten_khach)
+	t = tang_tu_giam.nhan(o.get("note"), max(flt(tien_dong), gia_pancake.tong_khach_tra(o)), gia_pancake.da_tra(o), ten_khach)
 	if not t:
 		return
 	si.vgb_pt_thanh_toan, si.vgb_pt_do_may = hang_tang.PT_TANG, 0

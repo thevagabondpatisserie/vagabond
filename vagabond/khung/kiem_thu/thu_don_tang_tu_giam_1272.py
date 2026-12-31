@@ -5,7 +5,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 import vagabond
-from vagabond import hop_thu_thuan, tang_tu_giam
+from vagabond import gia_pancake, hop_thu_thuan, tang_tu_giam
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_su_co_290 import D, nap
 
@@ -37,17 +37,20 @@ def _cung_cau():
 @ca("v1272 lên đơn: chỉ đặt Hàng tặng khi chưa ai chọn phương thức, không duyệt thay, lý do lạ ngắn thì để người khai")
 def _dat():
 	ht = NS(PT_TANG="Hàng tặng", soan_ly_do=lambda ma, them: ("marketing", "Giveaway, minigame: " + them, ""))
-	g = {"flt": lambda x: float(x or 0)}
+	g = {"flt": lambda x: float(x or 0), "gia_pancake": gia_pancake}
 	nap("ban_hang.py", "_nhan_don_tang", g)
 	with patch.dict(sys.modules, {"vagabond.hang_tang": ht}), patch.object(vagabond, "hang_tang", ht, create=True):
-		def lam(ly="Bánh giveaway", con=0, **kw):
+		def lam(ly="Bánh giveaway", con=0, don=None, **kw):
 			si = D(kw)
-			g["_nhan_don_tang"](si, {"note": "Giảm 780.000 đ: " + ly}, con, "Khách A")
+			g["_nhan_don_tang"](si, dict({"note": "Giảm 780.000 đ: " + ly}, **(don or {})), con, "Khách A")
 			return si
 		si = lam()
 		la("đặt đủ", (si["vgb_pt_thanh_toan"], si["vgb_tang_ma_ly_do"], si["vgb_tang_loai"]), ("Hàng tặng", "M2", "marketing"))
 		dung("không tự duyệt", not si.get("vgb_tang_duyet") and not si.get("vgb_tang_ql_tt"))
 		la("đã chọn phương thức thì giữ", lam(vgb_pt_thanh_toan="Tiền mặt"), {"vgb_pt_thanh_toan": "Tiền mặt"})
 		la("còn phải trả thì thôi", lam(con=1000), {})
+		la("đơn còn phụ thu khách phải trả thì thôi (Codex #1326)", lam(don={"total_price_after_sub_discount": 20000}), {})
+		la("khách đã chuyển khoản thì thôi", lam(don={"total_price_after_sub_discount": 0, "transfer_money": 20000}), {})
+		la("tổng đơn bằng 0 thì nhận", lam(don={"total_price_after_sub_discount": 0})["vgb_tang_ma_ly_do"], "M2")
 		si = lam("tặng")
 		la("lý do quá ngắn", (si["vgb_pt_thanh_toan"], si.get("vgb_tang_ma_ly_do")), ("Hàng tặng", None))
