@@ -15,6 +15,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 Sửa: Bỏ màn Xuất bán sỉ trong phân hệ Xuất kho vì chưa ai dùng. Giao hàng cho khách sỉ làm ở Đơn sỉ web, link cũ tự mở sang đó. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 
+## v1284
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Bếp / Kho: Đếm như mọi ngày. Vài ngày đầu gặp nhiều nguyên liệu chính, cân thật rồi nhập đúng gram. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1283
+- Không đổi thao tác: bấm chuông bình luận khách, chuông đánh giá Google trên điện thoại thì mở đúng bình luận, đúng đánh giá thay vì mở màn danh sách. Tuần này nên đăng không gợi ý món vừa có bài nhắc tên riêng của món.
+
 ## v1282
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Sửa: Trang khách xác nhận hiện ngày giao, giờ giao thành hai chip, bánh chỉ còn tên và mã. Đơn không có khung giờ ghi Trong ngày, không còn hiện sai giờ. Zalo trục trặc thì tin gửi qua WhatsApp. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi

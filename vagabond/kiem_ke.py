@@ -19,7 +19,7 @@ Cach chia hang (kieu ABC theo gia tri ton):
 """
 
 import frappe
-from frappe.utils import cint, flt, getdate, nowdate
+from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 VAI_DEM = {
 	"System Manager",
@@ -88,6 +88,36 @@ def _ton_theo_kho(kho):
 	)
 
 
+# v1284 (anh Viet chon 31/12/2026 "Đếm trước món sổ vô lý"): so kho bep ghi con nhieu hon ca luong nhan
+# trong SO_NGAY_NHAN ngay thi may tuong bep con du, khong dien san mon do vao phieu dieu chuyen.
+SO_NGAY_NHAN = 30
+
+
+def _da_nhan(kho, cac_ma, hom_nay):
+	"""Ma hang -> luong da vao kho trong SO_NGAY_NHAN ngay. Phieu kiem ke khong phai hang ve."""
+	if not cac_ma:
+		return {}
+	return {r["ma"]: flt(r["sl"]) for r in frappe.db.sql(
+		"""
+		select item_code as ma, sum(actual_qty) as sl
+		from `tabStock Ledger Entry`
+		where is_cancelled = 0 and actual_qty > 0 and voucher_type != 'Stock Reconciliation'
+		  and item_code in %s and warehouse = %s and posting_date >= %s
+		group by item_code
+		""",
+		(tuple(cac_ma), kho, str(add_days(hom_nay, -SO_NGAY_NHAN))),
+		as_dict=True,
+	)}
+
+
+def ton_vo_ly(ton, da_nhan, so_ngay_chua_dem):
+	"""THUAN: ton so cao vo ly: nhieu hon ca luong nhan 30 ngay qua. `so_ngay_chua_dem` None la chua dem
+	bao gio. Moi dem trong 30 ngay thi so la so dem that, khong day len nua, de mon khac toi luot."""
+	if so_ngay_chua_dem is not None and so_ngay_chua_dem < SO_NGAY_NHAN:
+		return False
+	return flt(da_nhan) > 0 and flt(ton) > flt(da_nhan)
+
+
 def _xep_hang(ds):
 	"""Gan hang A/B/C cho tung ma theo gia tri ton luy ke."""
 	ds = sorted(ds, key=lambda x: flt(x.get("gia_tri")), reverse=True)
@@ -121,6 +151,9 @@ def lich_kho(kho, gioi_han=None):
 	ds = _xep_hang(_ton_theo_kho(kho))
 	lan_cuoi = _ngay_dem_gan_nhat(kho)
 
+	# Chi kho bep: Kho tong giu hang du tru nen ton cao hon luong nhan la binh thuong.
+	nhan = _da_nhan(kho, [x["ma"] for x in ds], hom_nay) if la_kho_bep_dem(kho) else {}
+
 	den_han = []
 	for x in ds:
 		ngay = lan_cuoi.get(x["ma"])
@@ -133,10 +166,12 @@ def lich_kho(kho, gioi_han=None):
 			x["ngay_dem_cuoi"] = str(ngay) if ngay else ""
 			x["qua_han"] = qua_han
 			x["chu_ky"] = chu_ky
+			x["vo_ly"] = ton_vo_ly(x.get("sl"), nhan.get(x["ma"]), (hom_nay - ngay).days if ngay else None)
 			den_han.append(x)
 
-	# Qua han lau nhat len truoc; cung muc thi hang dat tien truoc.
-	den_han.sort(key=lambda x: (-x["qua_han"], -flt(x.get("gia_tri"))))
+	# Mon so vo ly len truoc, mon dat truoc. Con lai: qua han lau nhat truoc, cung muc thi hang dat truoc.
+	# Khong tra dau `vo_ly` ra ngoai: nguoi dem khong duoc biet so may dang nghi mon nao.
+	den_han.sort(key=lambda x: (0, 0, -flt(x.get("gia_tri"))) if x["vo_ly"] else (1, -x["qua_han"], -flt(x.get("gia_tri"))))
 	chon = den_han[:gioi_han]
 	return {
 		"kho": kho,

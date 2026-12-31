@@ -32,7 +32,6 @@ function moi(traLoi, dongY, search) {
   var g = {
     ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, Object: Object, Number: Number, URLSearchParams: URLSearchParams,
     location: { pathname: '/bep/chat-tu-van-khach', search: search || '' }, window: {},
-    vgbMoTuDiaChi: function (s) { return new URLSearchParams(s).get('mo'); },
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     money: function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
@@ -46,6 +45,7 @@ function moi(traLoi, dongY, search) {
   };
   g.VGB_SO_VE = 0; vm.createContext(g);
   vm.runInContext(doc('01-khung-app.js').match(/function vgbManNay\(man\) \{[\s\S]*?\n\}/)[0], g);
+  vm.runInContext(doc('01-khung-app.js').match(/function vgbMoTuDiaChi\([\s\S]*?\n\}\n/)[0] + ham(doc('02-trang-chu.js'), 'vgbBoBep'), g);
   require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g);
   var s = doc('97-hop-thu.js'), i = s.indexOf('/* ===== v1250 Bình luận');
