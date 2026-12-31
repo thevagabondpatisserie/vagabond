@@ -229,8 +229,9 @@ def nhom_marketing():
 	return loc_marketing(giao_viec._nguoi_theo_vai([VAI_MARKETING]), giao_viec._nguoi_theo_vai(["Giám đốc", "AP Giám đốc"]))
 
 
-def bao_chuong(users, tieu_de, link, khoa):
-	"""Chuông app cho người giữ việc chưa nối Zalo. Gọi SAU commit (chứng từ đã lưu thật)."""
+def bao_chuong(users, tieu_de, link, khoa, day=None):
+	"""Chuông app cho người giữ việc chưa nối Zalo. Gọi SAU commit (chứng từ đã lưu thật).
+	day: (tiêu đề, thân) riêng cho tin chỉ để biết, không phải việc tới lượt."""
 	if not users:
 		return
 	from vagabond import thong_bao
@@ -244,8 +245,9 @@ def bao_chuong(users, tieu_de, link, khoa):
 			duong = p.path + (("?" + p.query) if p.query else "")
 		except Exception:
 			duong = "/bep"
+	dau, than = day or ("Việc tới lượt bạn", tieu_de)
 	for u in users:
-		thong_bao.gui(u, "Việc tới lượt bạn", str(tieu_de or "")[:120], duong, "giu-" + str(khoa or "")[:40])
+		thong_bao.gui(u, dau, str(than or "")[:120], duong, "giu-" + str(khoa or "")[:40])
 
 
 # ------------------------------------------------------------------ CỬA NGÕ

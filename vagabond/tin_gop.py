@@ -88,7 +88,7 @@ LOAI_CUA_MA = {
 	"tm_yeu_cau_mua": "v14", "tm_gia_in": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
 	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
-	"tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
+	"tm_hang_da_nhap": "v14", "tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
 	# v1182: hoá đơn mua đã ghi sổ mà hết hiệu lực.
 	"kt_hd_mua_thay_the": "v15",
 	# v930: hàng đã đặt chưa về (don_mua_cho.py).

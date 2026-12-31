@@ -1304,6 +1304,8 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	("Purchase Order", "on_submit", "vagabond.tin_kho.khi_ghi_so_don_mua"),
 	("Purchase Receipt", "after_insert", "vagabond.tin_kho.khi_lap_phieu_nhap"),
 	("Purchase Receipt", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_nhap"),
+	# v1298: báo ngay người đặt hàng, chỉ trong app.
+	("Purchase Receipt", "on_submit", "vagabond.tin_kho.bao_nguoi_dat_da_nhap"),
 	("Stock Entry", "after_insert", "vagabond.tin_kho.khi_lap_phieu_kho"),
 	("Stock Entry", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_kho"),
 	# v668: phiếu chuyển từ bếp ra cửa hàng làm tồn bếp dưới Mức giữ cho đơn web: cảnh báo, không chặn.
