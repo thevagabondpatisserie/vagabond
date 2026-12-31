@@ -180,6 +180,12 @@ def _video_nop():
 				r = B.duyet(ma, B.chi_tiet(ma)["ban_luu"])
 			la("báo ngày tự xoá", r["xoa_video"], str(frappe.utils.add_days(frappe.utils.nowdate(), V.GIU_SAU_DUYET)))
 			la("sáu ngày còn, bảy ngày hết", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), con(ma)), (0, 2, [(1, 1), (2, 1), (3, 1)]))
+			with _Doi(w["ds"]):
+				b = _mp4(w["tag"], 31, 5000)
+				x = _tai(ma, "%s%012d" % (w["tag"], 31), b)
+				dia.append(frappe.get_doc("File", x["ma"]).get_full_path())
+				B.nop_goc(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([x["ma"]]))
+			la("v1307 video gốc nộp sau duyệt có hạn riêng", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 8), [ma], []), frappe.db.exists("File", x["ma"])), (0, 1, None))
 			la("góp ý còn nguyên", [x["chu"] for x in B.chi_tiet(ma)["gop_y"]], ["0:12 cắt nhanh"])
 			la("chạy lại không xoá gì thêm", V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), 0)
 			# Bản 3 nộp lại đúng video bản 1: Frappe cho dùng chung tệp, dọn bản 1 không được làm mất video đang chờ duyệt.

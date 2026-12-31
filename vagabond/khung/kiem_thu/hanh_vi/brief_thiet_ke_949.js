@@ -184,5 +184,26 @@ async function cham(a) {
   const truocR = a.chay('S.stack.length'), manR = String(a.tl.body.innerHTML);
   traLoi(Object.assign(brief(), { viec_da_co: 1, ten_giao: 'Mẫu' })); await nghi(); await nghi();
   ra.roi = [a.chay('S.stack.length') === truocR, String(a.tl.body.innerHTML) === manR, a.g.__bao[a.g.__bao.length - 1]];
+  /* v1307: brief đã duyệt vẫn nộp được ảnh gốc, không ra bản mới. */
+  const GOC = { ma: 'G1', vong: 1, loai: 'Bản gốc', ten: 'goc.jpg', url: '/private/files/goc.jpg', anh: true };
+  const xong = (them, q) => brief(Object.assign({ trang_thai: 'Đã duyệt', giu: '', duyet_luc: '2026-12-22 10:00:00' }, them || {}), q || { nop_goc: true });
+  const co = q => !!a.tim(q);
+  s = may(xong(), 0); a = appMoi(s, 'ds@vagabond.invalid');
+  await a.mo('scrBrfXem("' + MA + '")');
+  ra.goc_trong = [co('#brfNTep'), co('#brfNop'), co('#brfNopGoc'), String(a.tl.body.innerHTML).indexOf('Ảnh gốc để đăng') > 0];
+  a.chay('BRF.nop.tep.push({ ma: "F9", ten: "goc.jpg", url: "/private/files/goc.jpg" }); brfVe(BRF.d)');
+  s.tra.nop_goc = () => Promise.reject(new Error('mất mạng')); await a.bam('#brfNopGoc');
+  ra.goc_hong = [a.chay('BRF.nop.tep.length'), co('#brfNopGoc')];
+  s.tra.nop_goc = () => Promise.resolve(xong({ tep: xong().tep.concat([GOC]), ban_luu: 6 })); await a.bam('#brfNopGoc');
+  const ng = s.lan('nop_goc')[1].a;
+  ra.goc_nop = [JSON.parse(ng.tep), ng.ban_luu, s.lan('nop').length, a.chay('BRF.nop.tep.length'), co('[data-brfgocbo="G1"]'), co('[data-brfanh="T1"]'), co('[data-brfanh="G1"]')];
+  await a.bam('[data-brfgocbo="G1"]'); ra.goc_bo = s.lan('bo_goc')[0].a.dong;
+  s = may(xong({}, { nop_goc: true, tao_bai: true }), 1); a = appMoi(s);
+  await a.mo('scrBrfXem("' + MA + '")'); ra.goc_mkt = [co('#brfNTep'), co('#brfBai')]; await a.bam('#brfNopGiup'); ra.goc_mkt.push(co('#brfNTep'));
+  s = may(xong({ tep: xong().tep.concat([GOC]) }, {}), 0); a = appMoi(s, 'khac@vagabond.invalid');
+  await a.mo('scrBrfXem("' + MA + '")'); ra.goc_xem = [String(a.tl.body.innerHTML).indexOf('goc.jpg') > 0, co('#brfNTep'), co('[data-brfgocbo]')];
+  ra.goc_loai = JSON.parse(a.chay('JSON.stringify(["Mạng xã hội", "Video", "Bao bì", "In ấn"].map(brfTenGoc))'));
+  s = may(xong({ loai: 'Video', tep: [{ ma: 'V9', vong: 1, loai: 'Bản gốc', ten: 'g.mp4', url: '/private/files/g.mp4', video: 1, xoa: '2027-01-07' }] }), 0); a = appMoi(s, 'ds@vagabond.invalid');
+  await a.mo('scrBrfXem("' + MA + '")'); ra.goc_video = [co('[data-brfvid="V9"]'), String(a.tl.body.innerHTML).indexOf('App tự xoá video ' + a.chay('brfNgay("2027-01-07")') + '') > 0];
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e && e.stack); process.exit(1); });

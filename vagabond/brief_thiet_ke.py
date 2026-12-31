@@ -65,6 +65,9 @@ NHAN_O = {"ten": "Tên việc", "loai": "Loại", "muc_dich": "Để làm gì, c
 	"nha_in": "Nhà in", "chat_lieu": "Chất liệu, số lượng",
 	"dung_cho": "In cho ai", "don_khach": "Đơn của khách", "thoi_luong": "Thời lượng", "kenh": "Kênh đăng", "kich_ban": "Kịch bản quay", "han": "Cần xong trước"}
 TOI_DA_TEP = 10
+# Tệp người làm nộp thêm sau khi duyệt, để đăng hay để in. Đứng riêng với bản nộp: bản đã duyệt không đổi (v1307).
+T_NOP, T_GOC = "Bản nộp", "Bản gốc"
+TOI_DA_GOC = 30
 TOI_DA_GOP_Y = 40
 MOT_TRANG = 30
 DUOI_ANH = ("jpg", "jpeg", "png", "webp", "gif")
@@ -210,6 +213,8 @@ def quyen(d, user, soan, duyet, gd, tm=False):
 		"nhan": bool(lam and tt == TT_CHO_NHAN),
 		# Marketing nộp giúp khi designer gửi tệp qua đường khác.
 		"nop": bool((lam or duyet) and tt in TT_CUA_NGUOI_LAM),
+		# Duyệt trên ảnh ghép xem trước xong mới xuất ảnh gốc đúng cỡ (anh Việt 31/12/2026).
+		"nop_goc": bool((lam or duyet) and tt == TT_XONG),
 		"danh_dau": bool((lam or duyet) and tt == TT_SUA),
 		# Tích cảnh đã quay, ghi góc quay của mình (kich_ban_video.ghi_quay).
 		"quay": bool(lam and tt in TT_CUA_NGUOI_LAM and d.get("loai") == L_VIDEO),
@@ -222,6 +227,18 @@ def quyen(d, user, soan, duyet, gd, tm=False):
 def gop_y_mo(ds, vong=None):
 	"""THUẦN: góp ý chưa sửa (của một bản, hoặc mọi bản)."""
 	return [g for g in ds or [] if not int(g.get("sua_vong") or 0) and (vong is None or int(g.get("vong") or 0) == int(vong))]
+
+
+def tep_goc(tep, vong):
+	"""THUẦN: tệp gốc nộp thêm cho đúng bản đã duyệt. Bị trả lại rồi duyệt bản khác thì tệp gốc của bản cũ không dùng nữa."""
+	return [t for t in tep or [] if t.get("loai") == T_GOC and int(t.get("vong") or 0) == int(vong or 0)]
+
+
+def anh_dang(tep, vong):
+	"""THUẦN: ảnh đưa vào bài đăng. Có ảnh gốc thì lấy ảnh gốc, không thì lấy ảnh của bản duyệt."""
+	anh = [t for t in tep or [] if int(t.get("vong") or 0) == int(vong or 0) and t.get("file_url") and duoi(t.get("ten_tep")) in ("jpg", "jpeg", "png", "webp")]
+	goc = tep_goc(anh, vong)
+	return goc or [t for t in anh if t.get("loai") != T_GOC]
 
 
 def duoi(ten):
@@ -285,7 +302,7 @@ def tin(viec, d, them=""):
 	video = d.get("loai") == L_VIDEO
 	td = dict({
 		"giao": "Brief thiết kế mới: %s", "goc": "Góc quay cần xem: %s", "doi": "Brief vừa đổi yêu cầu: %s", "tra": "Bản thiết kế cần sửa: %s",
-		"nop": "Bản thiết kế chờ duyệt: %s", "gd": "Thiết kế chờ giám đốc duyệt: %s", "xong": "Thiết kế đã duyệt: %s",
+		"nop": "Bản thiết kế chờ duyệt: %s", "gd": "Thiết kế chờ giám đốc duyệt: %s", "xong": "Thiết kế đã duyệt: %s", "tep_goc": "Đã có tệp gốc: %s",
 		"huy": "Brief thiết kế đã huỷ: %s", "nhac": "Brief thiết kế tới hạn: %s",
 	}, **(TIN_VIDEO if video else {}))[viec] % ten
 	dong = ["%s, %s" % (d.get("kenh") or d.get("loai"), chu_kho(d))] if viec in ("giao", "gd") else []
@@ -408,7 +425,7 @@ def _gan_tep(doc, ds, loai, vong):
 		so_video += int(vdb.la_video(f.file_name))
 		if so_video > vdb.TOI_DA_VIDEO:
 			frappe.throw("Mỗi lần nộp tối đa %d video." % vdb.TOI_DA_VIDEO)
-		if duoi(f.file_name) not in DUOI_NHAN + (vdb.DUOI_VIDEO if doc.loai == L_VIDEO and loai == "Bản nộp" else ()):
+		if duoi(f.file_name) not in DUOI_NHAN + (vdb.DUOI_VIDEO if doc.loai == L_VIDEO and loai in (T_NOP, T_GOC) else ()):
 			frappe.throw("Tệp %s không nhận được. Dùng JPG, PNG, WEBP, PDF, AI, PSD, SVG, ZIP hoặc dán link." % f.file_name)
 		frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": doc.name}, update_modified=False)
 		doc.append("tep", {"loai": loai, "vong": vong, "ten_tep": f.file_name, "file_url": f.file_url,
@@ -478,7 +495,8 @@ def _cho_man(doc, **them):
 	bac = _bac()
 	q = quyen(d, frappe.session.user, *bac, tm=_tm())
 	tep = [{"ma": t.name, "loai": t.loai, "vong": t.vong, "ten": t.ten_tep, "url": t.file_url, "link": t.link,
-		"anh": duoi(t.ten_tep) in DUOI_ANH, "video": int(vdb.la_video(t.ten_tep)), "da_xoa": int(vdb.la_video(t.ten_tep) and not t.file_url), "nguoi": _ten(t.nguoi), "luc": str(t.luc or "")} for t in doc.tep]
+		"anh": duoi(t.ten_tep) in DUOI_ANH, "video": int(vdb.la_video(t.ten_tep)), "da_xoa": int(vdb.la_video(t.ten_tep) and not t.file_url), "nguoi": _ten(t.nguoi), "luc": str(t.luc or ""),
+		"xoa": str(vdb.hen_xoa(TT_XONG, t.luc) or "") if t.loai == T_GOC and vdb.la_video(t.ten_tep) else ""} for t in doc.tep]
 	gy = [{"ma": g.name, "vong": g.vong, "so": g.so, "tep": g.tep, "x": g.x, "y": g.y, "chu": g.chu, "nguoi": _ten(g.nguoi),
 		"sua_vong": int(g.sua_vong or 0), "xoa": int(q["duyet"] and g.nguoi == frappe.session.user and int(g.vong or 0) == int(doc.vong or 0))}
 		for g in doc.gop_y]
@@ -626,7 +644,7 @@ def danh_sach(trang_thai=None, loai=None, han=None, tim=None, trang=1):
 	ds = ds[:MOT_TRANG]
 	anh = {}
 	if ds:
-		for t in frappe.get_all("Vagabond Brief Tep", filters={"parenttype": DT, "parent": ["in", [r.name for r in ds]], "file_url": ["is", "set"]},
+		for t in frappe.get_all("Vagabond Brief Tep", filters={"parenttype": DT, "parent": ["in", [r.name for r in ds]], "file_url": ["is", "set"], "loai": ["!=", T_GOC]},
 				fields=["parent", "file_url", "ten_tep", "vong"], order_by="vong desc, idx asc", limit_page_length=0):
 			if duoi(t.ten_tep) in DUOI_ANH:
 				anh.setdefault(t.parent, t.file_url)
@@ -800,12 +818,55 @@ def nop(ma=None, ban_luu=None, tep=None, link=None):
 	if not ds and not lk:
 		frappe.throw("Chọn tệp hoặc dán link bản thiết kế.")
 	vong = int(doc.vong or 0) + 1
-	_gan_tep(doc, ds, "Bản nộp", vong)
+	_gan_tep(doc, ds, T_NOP, vong)
 	if lk:
-		doc.append("tep", {"loai": "Bản nộp", "vong": vong, "link": lk, "ten_tep": "", "nguoi": frappe.session.user, "luc": _bay_gio()})
+		doc.append("tep", {"loai": T_NOP, "vong": vong, "link": lk, "ten_tep": "", "nguoi": frappe.session.user, "luc": _bay_gio()})
 	doc.vong = vong
 	_luu(doc, "Nộp bản %d" % vong, TT_DUYET)
 	_bao(doc, "nop", _nguoi_duyet(doc), "Bản %d, %s nộp" % (vong, _ten(frappe.session.user)))
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def nop_goc(ma=None, ban_luu=None, tep=None, link=None):
+	"""Nộp thêm tệp gốc cho bản đã duyệt: không ra bản mới, không đổi trạng thái, bản đã duyệt giữ nguyên."""
+	doc = _doc_khoa(ma)
+	_kiem(doc, "xem", "Brief này giao cho người khác nên không nộp được.")
+	if doc.trang_thai != TT_XONG or _doi(doc, ban_luu):
+		return _cho_man(doc, xung_dot=1)
+	_kiem(doc, "nop_goc", "Chỉ người được giao và Marketing nộp được tệp gốc.")
+	ds, lk = _doc_json(tep, []), chuan_link(link)
+	if str(link or "").strip() and not lk:
+		frappe.throw("Link chưa đúng. Chép nguyên link bắt đầu bằng https://.")
+	if not ds and not lk:
+		frappe.throw("Chọn tệp hoặc dán link.")
+	truoc = len(doc.tep)
+	_gan_tep(doc, ds, T_GOC, doc.vong)
+	if lk:
+		doc.append("tep", {"loai": T_GOC, "vong": doc.vong, "link": lk, "ten_tep": "", "nguoi": frappe.session.user, "luc": _bay_gio()})
+	if len(tep_goc(doc.tep, doc.vong)) > TOI_DA_GOC:
+		frappe.throw("Mỗi brief giữ tối đa %d tệp gốc. Bỏ bớt tệp cũ, hoặc dán link thư mục." % TOI_DA_GOC)
+	so = len(doc.tep) - truoc
+	_luu(doc, "Nộp thêm %d tệp gốc cho bản %s đã duyệt" % (so, doc.vong))
+	bai = doc.bai_dang and ". Bài đăng đã tạo trước đó, mở bài để đổi ảnh"
+	_bao(doc, "tep_goc", [doc.nguoi_giao], "%s nộp %d tệp%s" % (_ten(frappe.session.user), so, bai or ""))
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def bo_goc(ma=None, dong=None):
+	"""Bỏ một tệp gốc nộp nhầm. Không đụng được bản đã duyệt."""
+	doc = _doc_khoa(ma)
+	_kiem(doc, "nop_goc", "Brief không ở bước Đã duyệt nên không bỏ tệp gốc được.")
+	bo = [t for t in tep_goc(doc.tep, doc.vong) if t.name == dong]
+	if bo:
+		url = vdb.url_xoa([t.as_dict() for t in doc.tep], {dong})
+		doc.set("tep", [t for t in doc.tep if t.name != dong])
+		for i, t in enumerate(doc.tep, 1):
+			t.idx = i
+		_luu(doc, "Bỏ tệp gốc %s" % (bo[0].ten_tep or bo[0].link))
+		for ten in frappe.get_all("File", filters={"attached_to_doctype": DT, "attached_to_name": doc.name, "file_url": ["in", url or [""]]}, pluck="name"):
+			vdb._xoa_file(ten)
 	return _cho_man(doc)
 
 
@@ -935,14 +996,14 @@ def huy(ma=None, ly_do=None):
 
 @frappe.whitelist()
 def tao_bai(ma=None):
-	"""Brief mạng xã hội đã duyệt: tạo bài nháp trong Bài đăng mạng xã hội kèm ảnh bản cuối.
+	"""Brief mạng xã hội đã duyệt: tạo bài nháp trong Bài đăng mạng xã hội kèm ảnh gốc, chưa có ảnh gốc thì ảnh bản duyệt.
 	Đã tạo rồi thì trả lại đúng bài đó."""
 	from vagabond import bai_dang as bd
 	doc = _doc_khoa(ma)
 	_kiem(doc, "tao_bai", "Chỉ tạo bài từ brief mạng xã hội đã duyệt.")
 	if doc.bai_dang and frappe.db.exists(bd.DT, doc.bai_dang):
 		return _cho_man(doc)
-	anh = [t for t in doc.tep if int(t.vong or 0) == int(doc.vong or 0) and t.file_url and duoi(t.ten_tep) in ("jpg", "jpeg", "png", "webp")]
+	anh = anh_dang(doc.tep, doc.vong)
 	bai = bd.tao(kieu=bd.KIEU_STORY if doc.co == "story" else bd.KIEU_BAI)["bai"]
 	bai = bd.luu(bai["name"], bai["ban_luu"], {"y_chinh": doc.ten})["bai"]
 	bo = 0
@@ -959,7 +1020,7 @@ def tao_bai(ma=None):
 		bai = bd.them_anh(bai["name"], bai["ban_luu"], f.file_url)["bai"]
 	doc.bai_dang = bai["name"]
 	_luu(doc, "Tạo bài đăng %s" % bai["name"])
-	return _cho_man(doc, bo_anh=bo, khong_anh=int(not anh))
+	return _cho_man(doc, bo_anh=bo, khong_anh=int(not anh), anh_goc=len(tep_goc(anh, doc.vong)))
 
 
 # ------------------------------------------------------------ Việc cần làm, nhắc hạn

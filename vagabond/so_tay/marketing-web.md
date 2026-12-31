@@ -563,9 +563,10 @@ Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời
 - Mỗi video tối đa 50 MB, mỗi lần nộp tối đa 3 video. Nặng hơn thì xuất lại 1080p, hoặc bấm [[Dán link]] Drive và mở quyền xem cho người có link.
 - Giữ màn hình mở tới khi tải xong. Luôn giữ bản gốc: app tự xoá video sau khi duyệt 7 ngày.
 - Bị trả lại: bấm mốc giây ở góp ý (▶ 0:12) để xem đúng chỗ cần sửa. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+- Đã duyệt mà còn bản nét hơn để đăng: mở lại brief, ở khung Video gốc để đăng bấm [[＋ Chọn video]] rồi [[Nộp video gốc để đăng]]. App giữ 7 ngày từ lúc nộp.
 
 ## Nhận brief, nộp bản thiết kế
-Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
+Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2, ảnh gốc, tệp gốc, đã duyệt, nộp thêm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -579,11 +580,13 @@ Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là m�
 3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
 4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
 5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
+6. Đã duyệt mà còn ảnh gốc đúng cỡ để đăng: mở lại brief, ở khung Ảnh gốc để đăng bấm [[＋ Chọn tệp]], rồi bấm [[Nộp ảnh gốc để đăng]]. Không phải duyệt lại. Brief in thì khung tên là Tệp gốc để in.
 
 **Lưu ý**
 - Tệp gửi nguyên gốc, không nén, không cắt.
 - Link phải mở quyền xem cho người có link.
 - Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
+- Ảnh gốc phải đúng mẫu đã duyệt. Muốn đổi mẫu thì nhờ người giao lập brief mới. Nộp nhầm tệp thì bấm Bỏ ở đúng tệp đó.
 
 ## Xem, góp ý và duyệt video
 Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video tự xoá, reel
@@ -623,7 +626,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 3. Video: xem mục Xem, góp ý và duyệt video.
 4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
 5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh. Designer đã nộp ảnh gốc thì bài lấy ảnh gốc; ảnh gốc tới sau khi tạo bài thì mở bài để đổi ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

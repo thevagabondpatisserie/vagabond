@@ -44,8 +44,11 @@ def _quyen():
 	la("Marketing tự làm không tự duyệt", q(B.TT_DUYET, "ds"), ["huy", "xem"])
 	dung("giám đốc tự làm vẫn duyệt được", "duyet" in q(B.TT_DUYET, "ds", gd=1))
 	dung("Marketing không duyệt bước giám đốc", "duyet" not in q(B.TT_GD, loai=B.L_BAO_BI))
-	la("đã duyệt mạng xã hội", q(B.TT_XONG), ["tao_bai", "xem"])
-	la("đã duyệt bao bì không tạo bài", q(B.TT_XONG, loai=B.L_BAO_BI), ["xem"])
+	la("đã duyệt mạng xã hội", q(B.TT_XONG), ["nop_goc", "tao_bai", "xem"])
+	la("đã duyệt bao bì không tạo bài", q(B.TT_XONG, loai=B.L_BAO_BI), ["nop_goc", "xem"])
+	la("v1307 designer đã được duyệt: chỉ nộp thêm tệp gốc, không nộp bản mới", q(B.TT_XONG, "ds", soan=0, duyet=0), ["nop_goc", "xem"])
+	la("v1307 người ngoài không nộp được tệp gốc", q(B.TT_XONG, "khac", soan=0, duyet=0), [])
+	la("v1307 chưa duyệt thì chưa có ô tệp gốc", [x for x in B.TRANG_THAI if "nop_goc" in q(x, "ds")], [B.TT_XONG])
 	la("đã huỷ là hết", q(B.TT_HUY), ["xem"])
 	la("sau duyệt", [B.sau_duyet(x, False) for x in B.LOAI], [B.TT_XONG, B.TT_GD, B.TT_GD, B.TT_XONG])
 	la("giám đốc duyệt thẳng", [B.sau_duyet(x, True) for x in B.LOAI], [B.TT_XONG] * 4)
@@ -63,7 +66,7 @@ def _phu():
 	la("link xấu", [B.chuan_link(x) for x in ("javascript:alert(1)", "https://a b", "https://a.vn/\"x", "")], [""] * 4)
 	la("ô đã đổi", B.khac({"ten": "A", "han": "2026-12-22"}, {"ten": "A", "han": "2026-12-23"}), ["Cần xong trước"])
 	la("designer lên đầu", [x["ten"] for x in B.xep_nguoi([{"ten": "A"}, {"ten": "B", "bo_phan": "Marketing"}, {"ten": "C", "chuc_danh": "Graphic Designer"}])], ["C", "B", "A"])
-	for v in ("giao", "doi", "tra", "nop", "gd", "xong", "huy", "nhac"):
+	for v in ("giao", "doi", "tra", "nop", "gd", "xong", "tep_goc", "huy", "nhac"):
 		td, _x = B.tin(v, _d())
 		dung("tin %s có tên việc" % v, "Bài mẫu" in td)
 	la("đang ở đâu", [B.giu(x) for x in B.TRANG_THAI], ["Designer", "Designer", "Marketing", "Designer", "Giám đốc", "", ""])
@@ -118,3 +121,27 @@ def _man():
 	la("bao bì nói rõ chuyển giám đốc", k["duyet_hoi"], "Bản này chuyển giám đốc duyệt cuối.")
 	la("trả lời muộn không vẽ đè", k["muon"], True)
 	la("rời form lúc đang gửi: không dựng, không lùi màn", k["roi"], [True, True, "Việc này đã có brief do Mẫu gửi nên không gửi thêm."])
+	la("v1307 đã duyệt: có ô chọn tệp gốc, không có nút nộp bản mới", k["goc_trong"], [True, False, False, True])
+	la("v1307 nộp hỏng thì tệp vừa chọn còn", k["goc_hong"], [1, True])
+	la("v1307 nộp đúng đường tệp gốc, bản duyệt vẫn đứng riêng", k["goc_nop"], [["F9"], 5, 0, 0, True, True, False])
+	la("v1307 bỏ tệp nộp nhầm", k["goc_bo"], "G1")
+	la("v1307 Marketing bấm nộp giúp mới mở ô, vẫn có Tạo bài đăng", k["goc_mkt"], [False, True, True])
+	la("v1307 người chỉ xem: thấy tệp, không có nút sửa", k["goc_xem"], [True, False, False])
+	la("v1307 tên theo loại", k["goc_loai"], ["Ảnh gốc để đăng", "Video gốc để đăng", "Tệp gốc để in", "Tệp gốc để in"])
+	la("v1307 video gốc phát được, báo ngày xoá", k["goc_video"], [True, True])
+
+
+@ca("v1307 bài đăng lấy ảnh gốc khi có, không lẫn ảnh gốc của bản cũ; video gốc có hạn xoá riêng")
+def _tep_goc():
+	from vagabond import video_brief as V
+	t = lambda n, v, loai, ten="a.jpg", luc="2026-12-28 10:00:00": {"name": n, "vong": v, "loai": loai, "ten_tep": ten, "file_url": "/private/files/" + n, "luc": luc}
+	duyet, cu, goc, psd = t("d", 2, B.T_NOP), t("cu", 1, B.T_GOC), t("g", 2, B.T_GOC), t("p", 2, B.T_GOC, "a.psd")
+	ten = lambda ds: [x["name"] for x in B.anh_dang(ds, 2)]
+	la("chưa có ảnh gốc thì lấy ảnh duyệt", ten([duyet, cu]), ["d"])
+	la("có ảnh gốc thì chỉ lấy ảnh gốc", ten([duyet, cu, goc]), ["g"])
+	la("chỉ có tệp PSD thì vẫn lấy ảnh duyệt", ten([duyet, psd]), ["d"])
+	d = {"trang_thai": B.TT_XONG, "vong": 2, "duyet_luc": "2026-12-20 10:00:00", "doi_luc": "2026-12-20 10:00:00"}
+	vd = [t("v2", 2, B.T_NOP, "a.mp4"), t("vg", 2, B.T_GOC, "g.mp4", "2026-12-28 23:59:00")]
+	la("video gốc nộp muộn không mất ngay đêm đó", V.can_xoa(d, vd, [], "2027-01-03"), ["v2"])
+	la("đủ 7 ngày từ lúc nộp thì xoá", V.can_xoa(d, vd, [], "2027-01-04"), ["v2", "vg"])
+	la("bị trả lại rồi mở tiếp: video gốc cũ vẫn theo hạn của nó", V.can_xoa(dict(d, trang_thai=B.TT_DUYET, vong=3), vd, [], "2027-01-04"), ["vg"])

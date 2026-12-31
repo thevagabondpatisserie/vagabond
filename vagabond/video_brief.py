@@ -50,21 +50,23 @@ def can_xoa(d, tep, gop_y, bay_gio):
 	Đã duyệt hay đã huỷ quá GIU_SAU_DUYET ngày: xoá hết. Đang chờ duyệt: không bao giờ đụng bản đang chờ và bản ngay trước.
 	Brief còn mở: giữ thêm mọi bản có góp ý chưa sửa, hoặc mới sửa ở bản đang chờ hay bản sắp nộp (dấu còn bỏ được), để mở lại
 	đúng giây mà so (#1306). Bị bỏ dở ở tay người quay
-	quá GIU_BO_DO ngày thì xoá hết."""
+	quá GIU_BO_DO ngày thì xoá hết. Video gốc nộp thêm sau khi duyệt có hạn riêng: GIU_SAU_DUYET ngày từ lúc nộp."""
 	from datetime import timedelta
 
 	from vagabond import brief_thiet_ke as B
 	co = [t for t in tep or [] if t.get("file_url") and int(t.get("vong") or 0) and la_video(t.get("ten_tep"))]
 	tt, vong, hom = d.get("trang_thai"), int(d.get("vong") or 0), B.ngay(bay_gio)
+	goc = [t["name"] for t in co if t.get("loai") == B.T_GOC and B.ngay(t.get("luc")) and hom >= hen_xoa(B.TT_XONG, t["luc"])]
+	co = [t for t in co if t.get("loai") != B.T_GOC]
 	moc, giu_ngay = B.ngay(d.get("doi_luc")), GIU_BO_DO
 	if tt in (B.TT_XONG, B.TT_HUY):
 		moc, giu_ngay = (B.ngay(d.get("duyet_luc")) if tt == B.TT_XONG else None) or moc, GIU_SAU_DUYET
 	if tt not in (B.TT_DUYET, B.TT_GD) and moc and hom >= moc + timedelta(days=giu_ngay):
-		return [t["name"] for t in co]
+		return [t["name"] for t in co] + goc
 	if tt in (B.TT_XONG, B.TT_HUY):
-		return []
+		return goc
 	giu = {vong, vong - 1} | {int(g.get("vong") or 0) for g in gop_y or [] if not int(g.get("sua_vong") or 0) or int(g["sua_vong"]) >= vong}
-	return [t["name"] for t in co if int(t["vong"]) not in giu]
+	return [t["name"] for t in co if int(t["vong"]) not in giu] + goc
 
 
 def url_xoa(tep, bo):
@@ -138,7 +140,8 @@ def tai_khuc(ma, khoa, vi_tri, tong, b):
 	if not isinstance(ma, str) or not frappe.db.exists(B.DT, ma):
 		frappe.throw("Không thấy brief này.")
 	doc = frappe.get_doc(B.DT, ma)
-	if doc.loai != B.L_VIDEO or not B._quyen(doc)["nop"]:
+	q = B._quyen(doc)
+	if doc.loai != B.L_VIDEO or not (q["nop"] or q["nop_goc"]):
 		frappe.throw("Brief này không chờ bạn nộp video.", frappe.PermissionError)
 	if not re.match(r"^[a-z0-9]{12,40}$", str(khoa or "")):
 		frappe.throw("Lượt tải bị hỏng. Chọn lại video.")
@@ -174,6 +177,7 @@ def _thanh_tep(doc, duong, tong, o_xong):
 	import frappe
 	from frappe.utils.synchronization import filelock
 
+	from vagabond import brief_thiet_ke as B
 	from vagabond.lo_chi import _bo_tran_tai_len
 	from vagabond.tep_khach import doan
 	with filelock("video_brief_" + os.path.basename(duong), timeout=60):
@@ -186,7 +190,8 @@ def _thanh_tep(doc, duong, tong, o_xong):
 		if len(b) != tong or loai != "video":
 			os.remove(duong)
 			frappe.throw("Video tải lên bị hỏng. Chọn lại video.")
-		ten = "%s%s_ban-%d_%s.%s" % (DAU, doc.name.lower(), int(doc.vong or 0) + 1, secrets.token_hex(4), duoi)
+		ban = "goc" if doc.trang_thai == B.TT_XONG else "ban-%d" % (int(doc.vong or 0) + 1)
+		ten = "%s%s_%s_%s.%s" % (DAU, doc.name.lower(), ban, secrets.token_hex(4), duoi)
 		f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1})
 		_bo_tran_tai_len(f, tong)
 		f.insert(ignore_permissions=True)

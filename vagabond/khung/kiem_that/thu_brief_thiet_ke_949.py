@@ -166,6 +166,54 @@ def _mang_xa_hoi():
 	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
+@ca("v1307 brief đã duyệt: designer nộp thêm ảnh gốc, bản duyệt không đổi, bài đăng lấy ảnh gốc, bỏ tệp nhầm không mất tệp bản duyệt")
+def _anh_goc():
+	w, tin = _the_gioi(), []
+	that = _dem_that(w["tag"])
+	ghi = lambda *a, **k: tin.append((a[2], k.get("nguoi_giu")))
+	with um.patch("vagabond.kenh_zalo.bao", ghi), _theo_vai_cua_ca(w):
+		d = _tao(w, tin)
+		ma = d["name"]
+		with _Doi(w["ds"]):
+			B.nhan(ma)
+			duyet_file = _tep(w["tag"], 2)
+			d = B.nop(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([duyet_file]))
+			la("đang chờ duyệt thì chưa nhận tệp gốc", (B.nop_goc(ma, d["ban_luu"], "[]", "https://drive.example/g").get("xung_dot"), len(B.chi_tiet(ma)["tep"])), (1, len(d["tep"])))
+		with _Doi(w["mkt"]):
+			d = B.duyet(ma, d["ban_luu"])
+		moc = lambda: frappe.db.get_value(B.DT, ma, ["trang_thai", "vong", "nguoi_duyet", "duyet_luc"])
+		luc, cu = moc(), d["ban_luu"]
+		with _Doi(w["khac"]):
+			_nem("người ngoài không nộp được", lambda: B.nop_goc(ma, cu, "[]", "https://drive.example/g"), frappe.PermissionError)
+			muon = _tep(w["tag"], 9)
+		tin.clear()
+		with _Doi(w["ds"]):
+			la("nộp bản mới vẫn khoá", (B.nop(ma, cu, "[]", "https://drive.example/g").get("xung_dot"), moc()), (1, luc))
+			_nem("không mượn được tệp người khác", lambda: B.nop_goc(ma, cu, json.dumps([muon])), frappe.ValidationError)
+			g1, g2, trung = _tep(w["tag"], 3), _tep(w["tag"], 4), _tep(w["tag"], 2)
+			d = B.nop_goc(ma, cu, json.dumps([g1, g2, trung]))
+			goc = [t for t in d["tep"] if t["loai"] == B.T_GOC]
+			la("ba tệp gốc vào đúng bản, tệp duyệt còn nguyên", ([t["vong"] for t in goc], [t["ten"] for t in d["tep"] if t["loai"] == B.T_NOP]), ([1, 1, 1], [frappe.db.get_value("File", duyet_file, "file_name")]))
+			la("trạng thái, bản, người duyệt, giờ duyệt không đổi", moc(), luc)
+			la("bấm nộp lần hai không thêm tệp", (B.nop_goc(ma, cu, "[]", "https://drive.example/g").get("xung_dot"), len(B.chi_tiet(ma)["tep"])), (1, len(d["tep"])))
+			la("báo người giao một lần", (len(tin), tin[0][1]), (1, [[w["mkt"]]]))
+			url = frappe.db.get_value("File", duyet_file, "file_url")
+			la("tệp thứ ba trùng ruột bản duyệt nên chung đường dẫn", goc[2]["url"], url)
+			d = B.bo_goc(ma, goc[2]["ma"])
+			dung("bỏ tệp trùng: tệp của bản duyệt vẫn mở được", frappe.get_doc("File", duyet_file).get_content())
+			d = B.bo_goc(ma, goc[1]["ma"])
+			la("bỏ tệp nhầm thì xoá hẳn", (frappe.db.exists("File", g2), len([t for t in d["tep"] if t["loai"] == B.T_GOC])), (None, 1))
+			nop_ma = [t["ma"] for t in d["tep"] if t["loai"] == B.T_NOP][0]
+			la("không bỏ được bản đã duyệt qua đường này", nop_ma in [t["ma"] for t in B.bo_goc(ma, nop_ma)["tep"]], True)
+			dung("người giao đọc được tệp gốc riêng tư", frappe.has_permission("File", "read", doc=frappe.get_doc("File", g1), user=w["mkt"]))
+		with _Doi(w["mkt"]):
+			la("ảnh nhỏ ở danh sách vẫn là bản duyệt", [r["anh"] for r in B.danh_sach("tat_ca", tim=w["tag"])["ds"]], [url])
+			d = B.tao_bai(ma)
+			nen._DA_TAO.append(("Vagabond Bai Dang", d["bai_dang"]))
+			la("bài đăng lấy đúng một ảnh gốc", (d["anh_goc"], len(frappe.get_doc("Vagabond Bai Dang", d["bai_dang"]).anh)), (1, 1))
+	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
+
+
 @ca("v949 bao bì qua giám đốc, đổi người gỡ quyền người cũ, tự duyệt bị chặn, nhắc hạn đúng người giữ")
 def _bao_bi():
 	w, tin = _the_gioi(), []
