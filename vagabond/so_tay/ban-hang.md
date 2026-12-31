@@ -2989,11 +2989,11 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
 6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
 7. Bấm [[Phân công giao hàng]] hoặc Gọi xe.
-8. Bấm [[Giao hàng và xuất hoá đơn]]. Mỗi món tự trừ ở kho của nó. Kho thiếu bánh vẫn xuất được, hàng về máy tự trừ.
+8. Bấm [[Giao hàng và xuất hoá đơn]]. Mỗi món tự trừ ở kho của nó. Kho thiếu vẫn xuất được, hàng về tự trừ.
 
 **Lưu ý**
-- Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
-- Giao rồi chưa xuất hoá đơn thì nằm ở Cần xử lý. Hoá đơn điện tử tự xuất lúc 23:00.
+- Giá sỉ, duyệt khách: giám đốc quyết.
+- Giao rồi chưa xuất hoá đơn thì nằm ở Cần xử lý. Hoá đơn điện tử tự xuất 23:00.
 - Đơn đã có tiền về thì giữ Trả trước, không đổi sang công nợ.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
