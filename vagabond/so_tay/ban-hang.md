@@ -1906,14 +1906,15 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 |---|---|
 | Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
 | Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
-| Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó, báo dư là đúng |
-| Món không có trong danh sách | Bấm [[Thêm mã]] ở bảng rồi đếm |
+| Bánh giao hỏng mang về tủ | Đếm cả, báo dư là đúng |
+| Món không có trong danh sách | Bấm [[Thêm mã]] rồi đếm |
 | Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
 
 **Lưu ý**
+- Quầy: từ 20:00, đếm món nào mới hiện số Còn của món đó.
 - Lệch chỉ để nhắc, không chặn chốt ngày, không trừ tồn kho.
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
-- Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
+- Sales đếm trong hôm nay. Quầy đếm khi bảng chưa chốt.
 
 ## Số từ giấy bếp: điền Bếp làm và BTP sẵn
 Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ lệnh sản xuất, phiếu cân mẻ, máy đọc giấy, bếp làm, BTP sẵn, bếp không nhập số
@@ -1949,6 +1950,7 @@ Từ khoá: chữ cam, không tích sẵn, giấy ghi khác, cái hỏng, ô Hu�
 **Lưu ý**
 - Bếp gửi lại Sổ lệnh cùng ngày thì tờ sau thay tờ trước, không cộng hai lần.
 - Phiếu cân mẻ chỉ hiện ở bảng hôm nay, lấy giấy hôm nay và hôm qua. Mỗi ảnh chỉ cộng một lần.
+- Phiếu cân mẻ thành phẩm (dải đen đầu tờ) không hiện ở đây vì chỉ ghi nguyên liệu lấy ra. Số bánh lấy ở Sổ lệnh.
 - Hai phiếu cùng bánh khác số thì không tích sẵn. Bếp sửa phiếu gửi lại thì chỉ tích phiếu sau, hai mẻ khác nhau thì tích cả hai.
 - Cái hỏng trên Sổ lệnh tính vào Bếp làm và sang ô Huỷ. Ô Huỷ đang có số thì hệ thống không cộng thêm, xem lại rồi sửa tay.
 - Tên khớp nhiều bánh hoặc thiếu cỡ thì không tích sẵn. Ghi đủ tên và cỡ trên giấy thì khỏi phải chọn lại.

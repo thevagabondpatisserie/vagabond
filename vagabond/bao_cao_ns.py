@@ -166,9 +166,9 @@ def _dmy(v):
 	return d.strftime("%d/%m/%Y") if d else ""
 
 
-def bang_ngay_xuat(dong, ngay_xem):
-	"""THUẦN: bảng chấm công một ngày, mỗi ca một dòng."""
-	ra = [["Bảng chấm công ngày %s" % _dmy(ngay_xem)],
+def bang_ngay_xuat(dong, ngay_xem, ten_diem=""):
+	"""THUẦN: bảng chấm công một ngày, mỗi ca một dòng. ten_diem (v1300): đang lọc một chi nhánh."""
+	ra = [["Bảng chấm công ngày %s%s" % (_dmy(ngay_xem), ". Chi nhánh: %s" % ten_diem if ten_diem else "")],
 		["Họ tên", "Bộ phận", "Ca", "Giờ ca", "Chấm vào", "Chấm ra", "Giờ vào đã sửa", "Giờ ra đã sửa", "Tình trạng", "Giờ công", "Công"]]
 	for d in dong or []:
 		ra.append([d.get("ho_ten") or "", d.get("ten_bo_phan") or d.get("bo_phan") or "", d.get("ten_ca") or "", d.get("gio") or "",
@@ -356,11 +356,11 @@ def xuat_excel(loai=None, tham_so=None):
 		frappe.throw("Không rõ cần xuất bảng nào.")
 	from vagabond.onboard import _ten_bp
 	if loai == "cong_ngay":
-		kq = cc.bang_cong("hom_nay", ts.get("ngay"))
+		kq = cc.bang_cong("hom_nay", ts.get("ngay"), diem=ts.get("diem"))
 		dong = _chi(kq["dong"], ts, "ma")
 		for d in dong:
 			d["ten_bo_phan"] = _ten_bp(d["bo_phan"]) if d.get("bo_phan") else ""
-		return _tep(bang_ngay_xuat(dong, kq["ngay"]), "cham-cong-%s.xlsx" % kq["ngay"], "Cham cong ngay")
+		return _tep(bang_ngay_xuat(dong, kq["ngay"], kq["ten_diem"]), "cham-cong-%s%s.xlsx" % (kq["ngay"], cc.duoi_tep_diem(kq["diem"])), "Cham cong ngay")
 	if loai == "nhan_vien":
 		from vagabond import thu_viec
 		kq = thu_viec.nhan_vien()

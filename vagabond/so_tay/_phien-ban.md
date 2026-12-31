@@ -16,6 +16,24 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Phiếu hoàn tiền khách đi chung Lô chi MB với hồ sơ nhà cung cấp. Tiền ra thì hệ thống khớp, ghi sổ từng phiếu. | Lô chi MB cho phiếu hoàn tiền khách
 Việc Kế toán: Lập lô chi mới, chọn Loại hồ sơ Hoàn tiền, tích phiếu, rồi duyệt và xuất tệp như lô thường. | Lô chi MB cho phiếu hoàn tiền khách
 
+## v1302
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ thành phẩm chỉ ghi vỏ lấy ra nên không còn hiện để cộng vào BTP sẵn. Bếp ghi tên bánh vào cột Mã món thì dòng đó vẫn được đọc. | Số từ giấy bếp: món hiện chữ cam
+
+## v1301
+- Bảng thông báo ở phân hệ Nhân sự
+Sửa: Ghim tin, chọn Một nhân viên nay có đủ tên người đang làm có tài khoản app. | Bảng thông báo ở phân hệ Nhân sự
+Sửa: Nhân viên bếp đang trong ca nhận được lời nhắc giấy còn thiếu trên điện thoại. | Bảng thông báo ở phân hệ Nhân sự
+
+## v1300
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+Sửa: Bảng chấm công lọc được theo chi nhánh ở Hôm nay, Tuần, Tháng; Xuất Excel chỉ gồm ca ở chi nhánh đang chọn. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v1299
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Từ 20:00, món chưa đếm ở quầy không hiện số Còn. Đếm món nào hiện món đó. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Sau 20:00 đếm bánh trong tủ, gõ số từng món. Vẫn bán và chốt ngày bình thường. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
 ## v1298
 - Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
 Mới: Thẻ Thu tại quầy có nút Khách đã lấy trên từng đơn khách tự lấy, bấm xong màn Đơn hàng của Sales thấy ngay. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
