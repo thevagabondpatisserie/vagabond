@@ -3043,10 +3043,11 @@ function htkVeDon(kb, ht, S2, o) {
   /* Đơn Tạm lưu được khi chưa chọn cách trả, chưa đủ lý do tặng: mở sửa thì điền tiếp được (Codex #1347). */
   var khoaTra = !!sua && !(+sua.tam && !sua.tt_cu);
   html += '<div class="sec">Thanh toán</div><div class="card">' + (goc ? '<div class="hk-g"><div class="g"><b>Khách đã trả ' + money(sua.da_tra) + ' đ</b><span>Ghi thêm tiền, gửi mã QR: mở đơn ở màn Đơn hàng.</span></div></div>' : '<div class="hk-wrap">' + d.thanh_toan.map(function (t) {
-    return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung && !khoaTra ? '' : ' disabled title="' + (khoaTra ? 'Không đổi cách trả khi sửa đơn' : 'Chưa mở') + '"') + '>' + h(t.ten) + '</button>';
+    return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung && !khoaTra ? '' : ' disabled title="' + (khoaTra ? (+sua.trong_erp ? 'Đổi ở màn Đơn hàng, mục Thanh toán' : 'Không đổi cách trả khi sửa đơn') : 'Chưa mở') + '"') + '>' + h(t.ten) + '</button>';
   }).join('') + '</div><div class="hk-nh">' + h((d.thanh_toan.filter(function (t) { return t.ma === p.thanh_toan; })[0] || {}).giai_thich || 'Chọn cách khách trả tiền.') +
     /* v751: Thẻ qua link mở cho đơn lên thẳng ERP (OnePay ghi sổ phiếu thu ngay khi khách trả). */
-    (d.the_dung ? (p.thanh_toan === 'the' ? ' Khách trả xong, đơn tự ghi đã trả và ghi đúng cách khách đã trả.' : '') : ' Thẻ qua link đang tắt: bật ở Cài đặt lõi và API, mục Thanh toán thẻ OnePay.') + '</div>' + (tang ? htkTangHtml(d.tang, p, S2, !!sua && !+sua.tam) : ''));
+    (d.the_dung ? (p.thanh_toan === 'the' ? ' Khách trả xong, đơn tự ghi đã trả và ghi đúng cách khách đã trả.' : '') : ' Thẻ qua link đang tắt: bật ở Cài đặt lõi và API, mục Thanh toán thẻ OnePay.') +
+    (khoaTra && +sua.trong_erp && !tang ? ' Lên nhầm cách trả thì mở đơn ở màn Đơn hàng, mục Thanh toán, bấm Đổi.' : '') + '</div>' + (tang ? htkTangHtml(d.tang, p, S2, !!sua && !+sua.tam) : ''));
   if (!+p.tai_quay) {
     html += '<div class="hk-g"><div class="hk-am">' + htkIc('truck', 22) + '</div><div class="g"><b>Phí giao ' + money(p.phi_giao) + ' đ</b><span>' + h(p.phi_nguon || 'Nhập tay hoặc bấm Tra phí') + '</span></div>' +
       '<button class="hk-nb" data-traphi>' + htkIc('refresh-cw', 16) + 'Tra phí</button></div>' +

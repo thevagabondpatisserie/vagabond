@@ -979,7 +979,7 @@ CUA_NGO = {
 		"bo_loc", "book_xe", "canh_bao_thanh_toan",
 		"chi_phi_danh_sach", "chi_phi_xuat_excel",
 		"chuyen_cua_toi", "chuyen_dang_chay",
-		"da_bao_doi", "danh_sach", "dau_chong_nham", "doi_soat_cod", "dong_bo_pancake", "ds_diem_pickup", "ds_shipper",
+		"da_bao_doi", "da_kiem_tien", "hen_giao_lai", "nho_kiem_tien", "danh_sach", "dau_chong_nham", "doi_soat_cod", "dong_bo_pancake", "ds_diem_pickup", "ds_shipper",
 		"duyet_chi_phi", "gan_anh", "gan_shipper", "giao_loi", "giao_xong",
 		# go_anh them 24/08/2026 (v294): nut X tren anh giao va chu ky.
 		# Chu ky chan chat hon anh giao, xem TT_GO_DUOC_ANH trong van_don.
@@ -1192,7 +1192,7 @@ CUA_NGO = {
 	# dat_phi kiểm QUYEN_SALES_SI, dat_phi khoá phiếu đặt trước khi đọc.
 	"si_phi_giao.py": ["bao_phi", "goi_y", "dat_phi"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
-	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
+	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "doi_cach", "lay_qr"],
 	# v1128 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.
 	"noi_tien_don.py": ["go"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).

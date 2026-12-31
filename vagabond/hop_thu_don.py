@@ -1235,9 +1235,21 @@ def _don_trung(ma, sdt, ngay):
 	return list(ra.values())
 
 
+def _ngay_khach(ht):
+	"""Các ngày khách nhắc trong chat từ sau đơn gần nhất, tối đa ba ngày: ngày của đơn trước không phải ngày của đơn này."""
+	if not ht:
+		return []
+	tu = frappe.utils.add_days(now_datetime(), -3)
+	cu = frappe.db.get_value(DT, {"hoi_thoai": ht, "trang_thai": "Đã lên đơn"}, "gui_luc", order_by="gui_luc desc")
+	if cu:
+		tu = max(tu, frappe.utils.get_datetime(cu))
+	return t.ngay_khach_nhan([(x.noi_dung, x.luc) for x in frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": "Vào", "luc": [">", tu]},
+		fields=["noi_dung", "luc"], order_by="luc desc", limit_page_length=60)][::-1])
+
+
 def _nhac(ma):
 	"""Điều Sales cần đọc lại trước khi tạo đơn. Đọc hỏng thì thôi nhắc, không cản tạo đơn."""
-	d = frappe.db.get_value(DT, ma, ["trang_thai", "du_lieu", "khach"], as_dict=True)
+	d = frappe.db.get_value(DT, ma, ["trang_thai", "du_lieu", "khach", "hoi_thoai"], as_dict=True)
 	if not d or d.trang_thai != "Nháp":
 		return []
 	try:
@@ -1246,7 +1258,11 @@ def _nhac(ma):
 			return []
 		con = {r.ma_hang: cint(r.co_the_ban) for r in frappe.get_all("Kiem Banh Dong", filters={"parent": "KB-" + nowdate(), "parenttype": "Kiem Banh Ngay"},
 			fields=["ma_hang", "co_the_ban"], limit_page_length=0)} if p["ngay"] == nowdate() else {}
-		return t.nhac_don(p, now_datetime(), _don_trung(ma, p.get("sdt"), p["ngay"]), con)
+		from vagabond import cong_ty_khach
+
+		khach = d.khach or (frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, "khach") if d.hoi_thoai else "")
+		return t.nhac_don(p, now_datetime(), _don_trung(ma, p.get("sdt"), p["ngay"]), con,
+			cong_ty=cong_ty_khach.cua(khach) if p.get("vat") else None, ngay_khach=_ngay_khach(d.hoi_thoai))
 	except Exception:
 		frappe.log_error(title="Tạo đơn: chưa soát được đơn trùng, thiếu bánh", message=frappe.get_traceback())
 		return []

@@ -515,3 +515,7 @@ from vagabond.khung.kiem_that import thu_chip_hieu_1289  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gom_no_hon_hop_1292  # noqa: F401,E402
 # v1311 kho story: Dùng lại ra một nháp có hình riêng, bản cũ mất hình vẫn còn; đăng tay không tự đăng.
 from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402
+# v1312 hẹn giao lại đơn không giao được qua một nhịp đồng bộ, nhờ Sales kiểm lại tiền, chuông cho Sales.
+from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402
+# v1313 đổi cách trả của đơn đã lên: link, số phải thu, tiền thẻ về muộn, đơn đã trả hay đã giao thì khoá.
+from vagabond.khung.kiem_that import thu_doi_cach_tra_1310  # noqa: F401,E402

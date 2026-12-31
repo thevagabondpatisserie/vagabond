@@ -1542,7 +1542,7 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 1. Mở đơn, bấm [[Nhận đơn]]. Trước khi đi, bấm [[Kiểm hộp, chụp ảnh]].
 2. Giao xong bấm [[Đã giao]], chụp ảnh.
 3. Mời khách ký ở [[Khách ký nhận]], hoặc [[Khách không ký]] kèm lý do.
-4. Không giao được: bấm [[Không giao được]], ghi lý do.
+4. Không giao được: bấm [[Không giao được]], ghi lý do. Sales trong ca nhận chuông.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1554,6 +1554,28 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 **Lưu ý**
 - Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
+
+## Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+Từ khoá: không giao được, khách không nghe máy, giao lại, đổi ngày giao, thu nhầm tiền, khách nói đã trả rồi, số phải thu sai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Hẹn giao lại]], [[Nhờ Sales kiểm lại tiền]] |
+
+**Hẹn giao lại (Sales)**
+1. Sales trong ca nhận chuông khi có đơn không giao được. Bấm chuông mở thẳng vận đơn, đọc lý do, gọi khách.
+2. Bấm [[Hẹn giao lại]], chọn ngày, khung giờ.
+3. Đơn đổi sang ngày mới, về Cần phân công. Phân công như đơn mới. Cần bánh mới thì báo Bếp.
+
+**Khách nói đã trả tiền rồi**
+1. Nhân viên giao hàng mở vận đơn, bấm [[Nhờ Sales kiểm lại tiền]]. Khoan thu tiền, chờ trả lời.
+2. Sales mở đơn xem: khách đã trả thì ghi khách đã trả ở Đơn hàng, số phải thu tự đổi. Số đang đúng thì bấm [[Đã kiểm, số đang đúng]].
+3. Nhân viên giao hàng nhận chuông kèm số cuối cùng.
+
+**Lưu ý**
+- Hẹn giao lại không đổi tiền, không đụng hoá đơn.
+- Đơn lên từ Pancake thì đổi ngày trên Pancake, không có nút này.
+- Đổi người nhận sau khi phân công cũng hiện "Đổi sau khi phân công", như đổi giờ, địa chỉ.
 
 ## Shipper chỉ thấy vận đơn của mình
 Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở được đơn, đơn người khác, phân công giao hàng, quyền shipper
@@ -5219,7 +5241,7 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 |---|---|
 | 2 đơn cùng số | Một khách đặt nhiều đơn trong ngày |
 | Trùng tên khách | Hai khách tên giống nhau, nhìn bốn số cuối để phân biệt |
-| Đổi sau khi phân công, in phiếu | Giờ, địa chỉ, món, lời chúc hoặc tiền thu đã khác |
+| Đổi sau khi phân công, in phiếu | Giờ, địa chỉ, người nhận, món, lời chúc hoặc tiền thu đã khác |
 | Bánh đổi sau khi kiểm hộp | Mở hộp kiểm lại |
 
 **Lưu ý**
@@ -5340,6 +5362,11 @@ Từ khoá: đơn trùng, giao gấp, thiếu bánh, ngày đã qua, hoa hồng,
 | Số điện thoại đã có đơn nhận cùng ngày | Nhắc mã đơn đã có |
 | Nhận hôm nay, còn dưới 3 giờ | Nhắc hỏi cửa hàng làm kịp chưa |
 | Nhận hôm nay, Kiểm bánh không đủ số | Nhắc còn mấy cái, cần mấy cái |
+| Quà tặng chưa có số người nhận | Nhắc hỏi tên, số người nhận |
+| Đơn quà chọn Tiền mặt | Nhắc người nhận sẽ bị thu tiền |
+| Giao tận nơi, phí giao 0 | Nhắc kiểm lại phí |
+| Ngày nhận khác ngày khách nhắn | Nhắc cả hai ngày |
+| Khách có nhiều công ty | Nhắc đọc lại tên công ty, mã số thuế, email |
 
 1. Đọc bảng "Đọc lại trước khi tạo đơn". Đúng ý khách thì bấm [[Vẫn tạo đơn]].
 2. Cần sửa thì bấm [[Huỷ]] trên bảng. Đơn chưa tạo, thẻ còn nguyên.
@@ -5375,6 +5402,27 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
+
+## Đổi cách trả của đơn đã lên
+Từ khoá: đổi cách trả, lên nhầm cách trả, chọn nhầm tiền mặt, khách đổi ý chuyển khoản, thẻ qua link, không huỷ đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB, khối Thanh toán | [[Đổi]] |
+
+Chọn nhầm cách trả, hay khách đổi ý, thì đổi ngay trên đơn. Không phải huỷ đơn lên lại.
+
+**Các bước**
+1. Vào Đơn hàng, mở đơn, tìm dòng Cách trả ở khối Thanh toán.
+2. Bấm [[Đổi]], chọn Chuyển khoản QR, Thẻ qua link hoặc Tiền mặt.
+3. Khách trả trước thì bấm [[Mã QR, link]] để gửi lại khách.
+
+**Lưu ý**
+- Tổng tiền và link của đơn giữ nguyên. Khách đã mở link cũ vẫn trả được, tiền về vẫn vào đúng đơn.
+- Đơn đang giao vẫn đổi được. Số nhân viên giao hàng phải thu tự giảm khi tiền về.
+- Khách đã trả tiền, đơn đã giao, hoá đơn đã ghi sổ thì không đổi. Khách đang ở trang trả thẻ thì chờ tối đa 15 phút.
+- Hàng tặng, hoặc hoá đơn nháp đã được chọn tay cách trả, thì đổi ở Doanh số.
+- Đơn khách tự đặt trên web không có dòng này: khách tự chọn cách trả trên link.
 
 ## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
 Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay
@@ -5459,7 +5507,7 @@ Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây.
 
 **Lưu ý**
 - Tổng tăng mà khách trả chuyển khoản: máy hỏi mở Madeleine để gửi QR phần thiếu.
-- Không đổi cách trả, giảm giá. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
+- Không đổi giảm giá. Cách trả đổi riêng, xem Đổi cách trả của đơn đã lên. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
 - Hai người cùng sửa: người lưu sau được báo mở lại đơn.
 
 ## Thu tiền đơn web khách trả tại quầy
