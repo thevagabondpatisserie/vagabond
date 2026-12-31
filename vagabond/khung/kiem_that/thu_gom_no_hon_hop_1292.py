@@ -5,6 +5,7 @@ Công nợ; đối chiếu phiếu đòi nợ, phiếu thu, sổ cái (Nợ ngâ
 Không đường ghi sổ mới: phiếu thu do KẾ TOÁN khớp tay kèm uỷ nhiệm chi (cn.khop_tay) như cũ.
 """
 import json
+from contextlib import nullcontext
 from unittest.mock import patch
 
 import frappe
@@ -21,15 +22,17 @@ from vagabond.khung.kiem_that.thu_phieu_thu_unc_534 import _Tep
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
 
 
-def _to():
+def _to(thieu=False):
 	ct, _vat, mau, _tk, mon = _dung()
 	_moc()
 	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name
 	acc = _chuyen_khoan(ct, ba)
 	kh = _khach()
-	hd = _hd(ct, mau, "Chuyển khoản", [(mon, 1000000)], khach=kh, vgb_thanh_toan_nhieu=[
-		dict(pt="Chuyển khoản", so_tien=700000), dict(pt="Công nợ", so_tien=300000)])
-	la("sổ cái còn nợ cả tờ, phiếu thu phần trả ngay nằm nháp chờ UNC", (flt(hd.outstanding_amount), len(_pe_cua([hd], 0))), (1000000.0, 1))
+	# thieu: phiếu thu phần trả ngay không lập được; hook lúc ghi sổ chỉ ghi nhật ký, tờ vẫn vào sổ.
+	with patch.object(tt, "ghi_thu_tien", side_effect=RuntimeError("kiểm 1292")) if thieu else nullcontext():
+		hd = _hd(ct, mau, "Chuyển khoản", [(mon, 1000000)], khach=kh, vgb_thanh_toan_nhieu=[
+			dict(pt="Chuyển khoản", so_tien=700000), dict(pt="Công nợ", so_tien=300000)])
+	la("sổ cái còn nợ cả tờ, phiếu thu phần trả ngay nằm nháp chờ UNC", (flt(hd.outstanding_amount), len(_pe_cua([hd], 0))), (1000000.0, 0 if thieu else 1))
 	return ba, acc, kh, hd
 
 
@@ -89,6 +92,31 @@ def _tra_ngay_da_ve():
 	ba, acc, kh, hd = _to()
 	g = _gd(ba, 700000, "KT1292 tra ngay")
 	pe = _pe_cua([hd], 0)[0]
-	frappe.db.set_value("Payment Entry", pe, "reference_no", g.reference_number)
+	la("máy đã đánh dấu lúc ghi sổ", frappe.db.get_value("Payment Entry", pe, tt.O_GHI_SO), 1)
+	# Bản nháp lập trước v1292 chưa có dấu: lần sửa đầu tiên trên Desk phải tự có.
+	frappe.db.set_value("Payment Entry", pe, tt.O_GHI_SO, 0)
+	d = frappe.get_doc("Payment Entry", pe)
+	d.reference_no = g.reference_number
+	d.save(ignore_permissions=True)
+	la("đổi số tham chiếu vẫn giữ dấu", frappe.db.get_value("Payment Entry", pe, tt.O_GHI_SO), 1)
 	la("đã xác minh tiền về", tt.gom_tien_da_ve(tt.phieu_thu_nhap(cac_si=[hd.name]))[hd.name]["phan_bo"], 700000.0)
 	_gom(kh, hd)
+
+
+@ca("v1292 phiếu thu phần trả ngay không lập được: khách trả xong khoản nợ thì hết đòi, cả khi nháp lẫn khi đã ghi sổ")
+def _thieu_phieu():
+	ba, acc, kh, hd = _to(thieu=True)
+	p = _gom(kh, hd)
+	g = _gd(ba, 300000, "KT1292 no")
+	_goi_bang(_ke_toan(), lambda: cn.khop_tay(p, 300000, g.name, "KT1292", ma_lan="kt1292c"))
+	la("nháp đã xác minh: hết đòi", _no(kh), [])
+	pe = _pe_cua([hd], 0)
+	la("một phiếu 300.000", [flt(frappe.db.get_value("Payment Entry", x, "paid_amount")) for x in pe], [300000.0])
+	# Chỉ dựng trạng thái sau ghi sổ (đường ghi sổ kèm UNC đã đo ở ca đầu tệp).
+	frappe.db.set_value("Payment Entry", pe[0], "docstatus", 1)
+	frappe.db.sql("update `tabPayment Entry Reference` set docstatus=1 where parent=%s", pe[0])
+	frappe.db.set_value("Sales Invoice", hd.name, "outstanding_amount", 700000)
+	la("đã ghi sổ: không đòi lại", _no(kh), [])
+
+
+nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Accounts Settings")

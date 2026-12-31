@@ -143,7 +143,7 @@ def da_thu_theo_pt(dong):
 	return [(pt, gom[pt]) for pt in thu_tu]
 
 
-def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh, dong_nhap=0):
+def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh, dong_nhap=0, tra_no=0):
 	"""Số tiền hoá đơn này THẬT SỰ còn phải đòi khách. THUẦN.
 
 	`du_no_so_cai` là `outstanding_amount` của hoá đơn. Xem phần đầu tệp
@@ -153,16 +153,17 @@ def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh, dong_nhap=0):
 	tính là nợ. Đó là cửa giữ cho 2.183 tờ cũ nằm yên chỗ của chúng.
 
 	`dong_nhap` (v1292): phiếu thu của chính các dòng ĐÃ THU còn nằm nháp, xem
-	`nhap_ghi_so_theo_hd`. Tờ 1.000.000 trả ngay 400.000, nợ 600.000: khách trả
+	`tach_phieu_thu`. Tờ 1.000.000 trả ngay 400.000, nợ 600.000: khách trả
 	xong 600.000 thì sổ cái còn dư đúng 400.000 của phiếu nháp kia, không phải
-	nợ mới, không được đòi lại.
+	nợ mới, không được đòi lại. `tra_no`: tiền phiếu đòi nợ đã ghi sổ, trừ
+	thẳng vào khoản nợ; cần khi phiếu thu phần trả ngay chưa từng lập được.
 	"""
 	tong = _so(tong_don)
 	if tong <= 0:
 		return 0.0
 	co_dong = bool([d for d in (dong or []) if isinstance(d, dict) and _so(d.get("so_tien")) > 0])
 	if co_dong:
-		theo_dong = tong - da_thu_that(dong)
+		theo_dong = tong - da_thu_that(dong) - _so(tra_no)
 	else:
 		theo_dong = tong if la_cong_no(pt_chinh) else 0.0
 	if theo_dong <= 0:
@@ -210,6 +211,8 @@ def khoa_chong_trung(si_name, nguon):
 # ngân hàng đã được XÁC MINH độc lập, không phải cứ có phiếu nháp là tách.
 # Phiếu nhập tay, phiếu lỗi, phiếu treo lâu mà chưa có tiền về thì vẫn là nợ.
 
+O_GHI_SO = "vgb_thu_luc_ghi_so"
+
 TRUONG_MOI = {
 	"Payment Entry": [
 		{
@@ -253,6 +256,18 @@ TRUONG_MOI = {
 				"Các phiếu thu cùng mã nhóm là một lần khách chuyển khoản trả cho nhiều "
 				"pháp nhân. Máy ghi, không sửa tay."
 			),
+		},
+		# v1292: phiếu thu máy sinh lúc ghi sổ hoá đơn cho phần khách trả ngay.
+		# Đổi số tham chiếu vẫn biết phiếu này không trả cho khoản công nợ.
+		{
+			"fieldname": O_GHI_SO,
+			"label": "Thu lúc ghi sổ hoá đơn",
+			"fieldtype": "Check",
+			"read_only": 1,
+			"hidden": 1,
+			"no_copy": 1,
+			"insert_after": "vgb_nhom_gd",
+			"description": "Phần khách trả ngay trên hoá đơn, không phải trả công nợ. Máy ghi, không sửa tay.",
 		},
 	],
 }
@@ -370,15 +385,14 @@ def chia_con_no(con_no, phan_bo, da_xac_minh):
 	return (no - ve, ve)
 
 
-def ve_vao_no(con_no, du_no_so_cai, dong_nhap, da_ve):
-	"""Phần tiền đã về (phiếu thu nháp đã xác minh) trả cho khoản NỢ. THUẦN.
+def ve_vao_no(p, ngay):
+	"""Phần tiền đã về trả cho khoản NỢ. THUẦN.
 
-	v1292: tờ trả hỗn hợp còn dư sổ cái cho cả phần đã thu ngay mà phiếu thu
-	chưa ghi sổ. Phần đó đã nằm ngoài `con_no`, nên tiền về trước hết phủ nó,
-	dư ra mới trừ vào nợ. Trừ thẳng là trừ hai lần: đòi khách thiếu tiền.
-	Tờ thuần công nợ thì `con_no` bằng dư nợ sổ cái, kết quả là chính `da_ve`."""
-	ngoai_no = max(0.0, _so(du_no_so_cai) - _so(dong_nhap) - _so(con_no))
-	return max(0.0, _so(da_ve) - ngoai_no)
+	`p` là một ô của `gom_tien_da_ve` (phan_bo, cac_pe), `ngay` là {phiếu thu
+	nháp của phần khách trả ngay: tiền}. v1292: phần trả ngay đã nằm ngoài khoản
+	nợ, trừ thêm là trừ hai lần. Bỏ đúng phiếu đó ra, không suy từ dư sổ cái."""
+	p = p or {}
+	return max(0.0, _so(p.get("phan_bo")) - sum(_so(t) for pe, t in (ngay or {}).items() if pe in (p.get("cac_pe") or [])))
 
 
 def chia_no_hoa_don(rows, ve):
@@ -395,8 +409,7 @@ def chia_no_hoa_don(rows, ve):
 	for r in rows or []:
 		p = (ve or {}).get(r["name"]) or {}
 		r["con_doi"], r["da_ve"] = chia_con_no(r["con_no"],
-			ve_vao_no(r["con_no"], r.get("outstanding_amount", r["con_no"]), r.get("dong_nhap"), p.get("phan_bo")),
-			p.get("da_xac_minh"))
+			ve_vao_no(p, r.get("nhap_tra_ngay")), p.get("da_xac_minh"))
 		if r["da_ve"] > 0:
 			the["so_hd"] += 1
 			the["tien"] += r["da_ve"]
@@ -888,25 +901,59 @@ def loc_hd_cong_no(rows):
 	return ra
 
 
-def nhap_ghi_so_theo_hd(cac_si):
-	"""{hoá đơn: tổng phiếu thu NHÁP do lúc ghi sổ hoá đơn sinh cho các dòng ĐÃ THU}.
+def la_phieu_ghi_so(pe, si_name):
+	"""Phiếu thu này do lúc GHI SỔ hoá đơn sinh cho phần khách trả ngay không. THUẦN.
 
-	Nhận theo khoá chống trùng `THU:<hoá đơn>:ghi_so|...` (thanh_toan_nhieu.
-	sau_khi_ghi_so). Kế toán đổi số tham chiếu sang giao dịch ngân hàng thì phiếu
-	đi đường tiền đã về (`gom_tien_da_ve`), không đếm hai lần."""
+	Nhận theo ô O_GHI_SO, hoặc khoá chống trùng `THU:<hoá đơn>:ghi_so|...` của
+	phiếu lập trước v1292. Không đoán theo số tiền: phần trả ngay và phần nợ có
+	khi bằng nhau, và phiếu phần trả ngay có khi chưa từng lập được."""
+	return bool(int((pe or {}).get(O_GHI_SO) or 0)) or \
+		str((pe or {}).get("reference_no") or "").startswith(khoa_chong_trung(si_name, "ghi_so|"))
+
+
+def giu_dau_ghi_so(doc, method=None):
+	"""Hook validate của Payment Entry: máy giữ dấu O_GHI_SO.
+
+	Kế toán đổi số tham chiếu sang số giao dịch ngân hàng thì khoá mất, dấu còn.
+	Đọc cả số tham chiếu ĐANG LƯU, nên phiếu nháp cũ cũng được đánh dấu ở lần sửa
+	đầu tiên, không cần bản vá dữ liệu."""
+	if doc.doctype != PE:
+		return
+	cu = {} if doc.is_new() else (frappe.db.get_value(PE, doc.name, ["reference_no", O_GHI_SO], as_dict=True) or {})
+	moi = {"reference_no": doc.get("reference_no")}
+	doc.set(O_GHI_SO, 1 if any(la_phieu_ghi_so(p, r.get("reference_name")) for p in (cu, moi)
+		for r in (doc.get("references") or []) if r.get("reference_doctype") == SI) else 0)
+
+
+def tach_phieu_thu(cac_si):
+	"""{hoá đơn: {"nhap_tra_ngay": {phiếu thu NHÁP của phần trả ngay: tiền}, "tra_no": tiền ĐÃ GHI SỔ
+	của phiếu đòi nợ}}. Phiếu đã huỷ không tính.
+
+	`tra_no` chỉ gồm phiếu thu chắc chắn trả khoản nợ (thuộc một phiếu đòi nợ).
+	Phiếu không rõ nguồn thì theo dư nợ sổ cái như trước."""
+	from vagabond.bo_sao_ke_thu import O_CHU
+
 	ra = {}
 	for lo in _chia(set(x for x in (cac_si or []) if x)):
 		dong = frappe.get_all("Payment Entry Reference", filters={"reference_doctype": SI,
-			"reference_name": ["in", lo], "docstatus": 0, "parenttype": PE},
+			"reference_name": ["in", lo], "docstatus": ["<", 2], "parenttype": PE},
 			fields=["reference_name", "allocated_amount", "parent"], limit_page_length=0)
 		if not dong:
 			continue
-		so = {p.name: p.reference_no or "" for p in frappe.get_all(PE, filters={
-			"name": ["in", sorted({d.parent for d in dong})], "vgb_huy": 0},
-			fields=["name", "reference_no"], limit_page_length=0)}
+		phieu = {p.name: p for p in frappe.get_all(PE, filters={
+			"name": ["in", sorted({d.parent for d in dong})], "docstatus": ["<", 2], "vgb_huy": 0},
+			fields=["name", "docstatus", "reference_no", O_GHI_SO, O_CHU], limit_page_length=0)}
 		for d in dong:
-			if so.get(d.parent, "").startswith(khoa_chong_trung(d.reference_name, "ghi_so|")):
-				ra[d.reference_name] = ra.get(d.reference_name, 0.0) + flt(d.allocated_amount)
+			p, si = phieu.get(d.parent), d.reference_name
+			if not p:
+				continue
+			o = ra.setdefault(si, {"nhap_tra_ngay": {}, "tra_no": 0.0})
+			if la_phieu_ghi_so(p, si):
+				if not int(p.docstatus or 0):
+					o["nhap_tra_ngay"][p.name] = o["nhap_tra_ngay"].get(p.name, 0.0) + flt(d.allocated_amount)
+			elif int(p.docstatus or 0) == 1 and (p.get(O_CHU)
+					or str(p.reference_no or "").startswith(khoa_chong_trung(si, "phieu:"))):
+				o["tra_no"] += flt(d.allocated_amount)
 	return ra
 
 
@@ -925,8 +972,9 @@ def tom_tat_thu(si_name):
 	if not hd:
 		return None
 	dong = dong_cua(si_name)
+	tach = (tach_phieu_thu([si_name]) if dong else {}).get(si_name) or {}
 	no = con_no_cua(hd.grand_total, hd.outstanding_amount, dong, hd.vgb_pt_thanh_toan,
-		nhap_ghi_so_theo_hd([si_name]).get(si_name) if dong else 0)
+		sum((tach.get("nhap_tra_ngay") or {}).values()), tach.get("tra_no"))
 	return {
 		"name": hd.name,
 		"khach": hd.customer or "",

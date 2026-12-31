@@ -301,13 +301,15 @@ def tinh_con_doi(rows, cong_ty=None):
 
 	bang_dong = tt.bang_dong_cua([r["name"] for r in rows])
 	# v1292: phiếu thu nháp của phần khách trả ngay trên tờ trả hỗn hợp.
-	nhap = tt.nhap_ghi_so_theo_hd(list(bang_dong))
+	tach = tt.tach_phieu_thu(list(bang_dong))
 	for r in rows:
+		o = tach.get(r["name"]) or {}
+		r["nhap_tra_ngay"] = o.get("nhap_tra_ngay") or {}
 		r["con_no"] = tt.con_no_cua(
 			r.get("grand_total"), r.get("outstanding_amount"),
-			bang_dong.get(r["name"]) or [], r.get("vgb_pt_thanh_toan"), nhap.get(r["name"]),
+			bang_dong.get(r["name"]) or [], r.get("vgb_pt_thanh_toan"),
+			sum(r["nhap_tra_ngay"].values()), o.get("tra_no"),
 		)
-		r["dong_nhap"] = flt(nhap.get(r["name"]))
 	# Da thu het thi khong con la no, du co con ghi gi di nua.
 	rows = [r for r in rows if r["con_no"] > 0]
 	# v534 (issue #380): tien khach chuyen DA VE, may da lap phieu thu nhung
@@ -779,11 +781,12 @@ def _hd_chua_co_phieu_thu(cac_si):
 		fields=["name", "outstanding_amount"], limit_page_length=0)}
 	if not con:
 		return set()
-	xm = {k: v.get("phan_bo") for k, v in tt.gom_tien_da_ve(tt.phieu_thu_nhap(cac_si=list(con))).items()}
+	xm = tt.gom_tien_da_ve(tt.phieu_thu_nhap(cac_si=list(con)))
 	# v1292: tờ trả hỗn hợp còn phiếu thu nháp của phần khách trả ngay lúc mua.
 	# Phần đó không thuộc phiếu đòi nợ, đừng báo phiếu đòi nợ thiếu phiếu thu.
-	ngay = tt.nhap_ghi_so_theo_hd(list(con))
-	return {k for k, v in con.items() if tt.con_chua_phu(v, flt(xm.get(k)) + flt(ngay.get(k))) > 0.5}
+	ngay = {k: v["nhap_tra_ngay"] for k, v in tt.tach_phieu_thu(list(con)).items()}
+	return {k for k, v in con.items() if tt.con_chua_phu(v,
+		tt.ve_vao_no(xm.get(k), ngay.get(k)) + sum((ngay.get(k) or {}).values())) > 0.5}
 
 
 @frappe.whitelist()
