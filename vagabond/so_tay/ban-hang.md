@@ -1857,6 +1857,23 @@ Từ khoá: đếm một món, kiểm tay, đếm tiếp, xem cả danh sách, t
 - Ở tab Sales, món đã đếm có dòng "Đếm lúc". Bấm dòng đó để đếm lại đúng món.
 - Đếm cả tủ cuối ngày thì bấm [[Đếm bánh]] như cũ.
 
+## Đơn bánh mùa trên bảng Kiểm bánh ngày
+Từ khoá: bánh mùa, bánh theo mùa, hộp Tết, khúc cây, đơn mùa không thấy ở kiểm bánh, web nhận số âm, BTP âm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Sales | Kiểm bánh hôm nay (/kiem-banh), tab Sales | [[Thêm vào bảng]] |
+
+**Các bước**
+1. Mở Kiểm bánh, chọn ngày. Khung "Bánh mùa giao ngày này" nằm trên danh sách bánh, ghi món, số cái, số chờ chốt và mã đơn.
+2. Nhiều hơn ba món thì khung thu gọn, bấm vào đầu khung để mở.
+3. Món cần ghi Bếp làm thì bấm [[Thêm vào bảng]]. Món thành một dòng như bánh khác, Đã đặt tự có ở lần đồng bộ tới.
+
+**Lưu ý**
+- Khung chỉ để xem: không trừ vào Bán được, không đổi số web nhận, không đổi bảng Kiểm bánh theo mùa.
+- Không có đơn bánh mùa trong ngày thì khung không hiện.
+- Ô Web nhận hiện 0 khi hết BTP sẵn. Số đỏ chỉ còn khi đơn đã nhận nhiều hơn BTP sẵn.
+
 ## Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
 Từ khoá: đợt nhập, đợt 1, nhận bánh, cùng chuyến, chuyến khác, gõ hai lần, số nhận bánh
 

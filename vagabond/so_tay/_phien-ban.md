@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1274
+- Đơn bánh mùa trên bảng Kiểm bánh ngày
+Mới: Kiểm bánh có khung Bánh mùa giao ngày này, liệt kê đơn bánh mùa của ngày đang xem. Khung chỉ để xem, không trừ vào Bán được. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Sửa: Bánh hết BTP sẵn và không có đơn thì ô Web nhận hiện 0, không còn số âm lạ. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+Việc Bếp / Kho: Mở Kiểm bánh, xem khung Bánh mùa giao ngày này. Món nào phải làm thì bấm Thêm vào bảng để Sales ghi Bếp làm. | Đơn bánh mùa trên bảng Kiểm bánh ngày
+
 ## v1273
 - Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
 Sửa: Bánh Giáng sinh bán tiếp sau mùa thì hộp, cup, túi chỉ tính theo đơn khách đã đặt, không nhân nhịp bán dịp lễ tới hết mùa Tết. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
