@@ -137,6 +137,9 @@ exports.main = async function () {
   await pos(''); run('posDon.mon[0].rate=65000;posDon.giam="65000"'); await run('go(scrPosQuay,true)'); await cho(); await bam('#posLuu'); eq([hop().length, cuoi('tao_don_tay').pt], [0, 'Tiền mặt'], 'bill 0 đồng không hỏi');
   await pos('GrabFood'); eq(run('posDon.pt'), '', 'cách trả của sàn không dính sang bill tại chỗ');
 
+  const giuPt = run('JSON.stringify(CFGBH.nguon[0].pt)'); run('CFGBH.nguon[0].pt=CFGBH.nguon[0].pt.slice(1)');
+  await pos('Tiền mặt'); eq(run('posDon.pt'), '', 'Tiền mặt bị tắt thì bỏ chọn'); await bam('#posLuu'); eq(hop(), PT.slice(1), 'chỉ hỏi cách đang bật'); await bam('[data-hcx]'); run('CFGBH.nguon[0].pt=' + giuPt);
+
   /* 13. Trùng bill: câu hỏi và nút nói về trùng, không nói về nhầm cách trả. */
   nhac = [{ loai: 'bill_cho', cau: 'Đang có bill tạm tính TCVBBBBB.', doi: [] }]; await pos('Tiền mặt'); await bam('#posLuu');
   assert(tl.body.innerHTML.includes('Có lưu trùng không?') && tl.body.innerHTML.includes('Không trùng, lưu tiếp')); await chon('sua'); eq(dem('tao_don_tay'), 0);
