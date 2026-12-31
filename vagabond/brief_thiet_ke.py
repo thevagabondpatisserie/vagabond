@@ -1016,8 +1016,12 @@ def tao_bai(ma=None):
 	anh = anh_dang(doc.tep, doc.vong)
 	bai = bd.tao(kieu=bd.KIEU_STORY if doc.co == "story" else bd.KIEU_BAI)["bai"]
 	bai = bd.luu(bai["name"], bai["ban_luu"], {"y_chinh": doc.ten})["bai"]
-	bo = 0
+	bo = du = 0
 	for t in anh:
+		# Brief giữ tới 30 ảnh gốc, bài đăng ít hơn: lấy đủ chỗ rồi báo số còn lại, không để cả thao tác hỏng (Codex #1366).
+		if len(bai.get("anh") or []) >= bd.TOI_DA_ANH_BAI:
+			du += 1
+			continue
 		goc = frappe.get_doc("File", {"file_url": t.file_url, "attached_to_doctype": DT, "attached_to_name": doc.name})
 		# Ảnh bài đăng phải công khai để Facebook, Instagram đọc được; tệp gốc của brief vẫn riêng tư.
 		f = frappe.get_doc({"doctype": "File", "file_name": t.ten_tep, "content": goc.get_content(), "is_private": 0,
@@ -1030,7 +1034,7 @@ def tao_bai(ma=None):
 		bai = bd.them_anh(bai["name"], bai["ban_luu"], f.file_url)["bai"]
 	doc.bai_dang = bai["name"]
 	_luu(doc, "Tạo bài đăng %s" % bai["name"])
-	return _cho_man(doc, bo_anh=bo, khong_anh=int(not anh), anh_goc=len(tep_goc(anh, doc.vong)))
+	return _cho_man(doc, bo_anh=bo, khong_anh=int(not anh), anh_goc=max(0, len(tep_goc(anh, doc.vong)) - du - bo), du_anh=du)
 
 
 # ------------------------------------------------------------ Việc cần làm, nhắc hạn

@@ -200,6 +200,12 @@ async function cham(a) {
   await a.bam('[data-brfgocbo="G1"]'); ra.goc_bo = s.lan('bo_goc')[0].a.dong;
   s = may(xong({}, { nop_goc: true, tao_bai: true }), 1); a = appMoi(s);
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_mkt = [co('#brfNTep'), co('#brfBai')]; await a.bam('#brfNopGiup'); ra.goc_mkt.push(co('#brfNTep'));
+  ra.goc_bai_du = [];
+  for (const k of [{ anh_goc: 20, du_anh: 10 }, { anh_goc: 20, du_anh: 0 }]) {
+    s = may(xong({}, { tao_bai: true }), 1); a = appMoi(s); await a.mo('scrBrfXem("' + MA + '")');
+    s.tra.tao_bai = () => Promise.resolve(xong(Object.assign({ bai_dang: 'BD-GIA', bo_anh: 0, khong_anh: 0 }, k)));
+    await a.bam('#brfBai'); ra.goc_bai_du.push(String(a.chay('window.__bao.join("|")')));
+  }
   s = may(xong({ tep: xong().tep.concat([GOC]) }, {}), 0); a = appMoi(s, 'khac@vagabond.invalid');
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_xem = [String(a.tl.body.innerHTML).indexOf('goc.jpg') > 0, co('#brfNTep'), co('[data-brfgocbo]')];
   const N30 = []; for (let i = 1; i <= 30; i++) N30.push(Object.assign({}, GOC, { ma: 'G' + i, ten: 'goc-' + i + '.jpg' }));

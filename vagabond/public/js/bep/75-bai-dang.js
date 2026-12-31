@@ -2700,6 +2700,7 @@ function brfVe(d) {
     var r = await brfLam('tao_bai', { ma: d.name }, '');
     if (!r || !r.bai_dang) return;
     if (r.khong_anh) toast('Bản duyệt không có ảnh JPG, PNG nên bài chưa có ảnh. Tải ảnh lên trong bài.', 5000);
+    else if (r.du_anh) toast('Bài đã đủ số ảnh, còn ' + r.du_anh + ' ảnh trong brief chưa đưa vào. Muốn dùng thì bỏ bớt ảnh trong bài rồi tải ảnh đó lên.' + (r.bo_anh ? ' Có ' + r.bo_anh + ' ảnh không đọc được.' : ''), 7000);
     else if (r.anh_goc) toast('Bài dùng ' + r.anh_goc + ' ảnh gốc' + (r.bo_anh ? ', ' + r.bo_anh + ' ảnh không đọc được, tải lại trong bài.' : ' để đăng.'), 5000);
     else if (r.bo_anh) toast(r.bo_anh + ' ảnh không đọc được, tải lại trong bài.', 5000);
     go(function () { return scrBaiDangSoan(r.bai_dang); });

@@ -206,11 +206,14 @@ def _anh_goc():
 			nop_ma = [t["ma"] for t in d["tep"] if t["loai"] == B.T_NOP][0]
 			la("không bỏ được bản đã duyệt qua đường này", nop_ma in [t["ma"] for t in B.bo_goc(ma, nop_ma)["tep"]], True)
 			dung("người giao đọc được tệp gốc riêng tư", frappe.has_permission("File", "read", doc=frappe.get_doc("File", g1), user=w["mkt"]))
+		with _Doi(w["ds"]):
+			B.nop_goc(ma, d["ban_luu"], json.dumps([_tep(w["tag"], 5)]))
 		with _Doi(w["mkt"]):
 			la("ảnh nhỏ ở danh sách vẫn là bản duyệt", [r["anh"] for r in B.danh_sach("tat_ca", tim=w["tag"])["ds"]], [url])
-			d = B.tao_bai(ma)
+			with um.patch("vagabond.bai_dang.TOI_DA_ANH_BAI", 1):
+				d = B.tao_bai(ma)
 			nen._DA_TAO.append(("Vagabond Bai Dang", d["bai_dang"]))
-			la("bài đăng lấy đúng một ảnh gốc", (d["anh_goc"], len(frappe.get_doc("Vagabond Bai Dang", d["bai_dang"]).anh)), (1, 1))
+			la("bài đăng lấy ảnh gốc vừa đủ chỗ, báo số còn lại", (d["anh_goc"], d["du_anh"], len(frappe.get_doc("Vagabond Bai Dang", d["bai_dang"]).anh)), (1, 1, 1))
 	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
 
 

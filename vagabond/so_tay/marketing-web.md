@@ -626,7 +626,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 3. Video: xem mục Xem, góp ý và duyệt video.
 4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
 5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh. Có ảnh gốc thì bài lấy ảnh gốc.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh. Có ảnh gốc thì bài lấy ảnh gốc. Bài tối đa 20 ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

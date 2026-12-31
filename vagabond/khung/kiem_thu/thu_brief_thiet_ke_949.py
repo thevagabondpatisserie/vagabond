@@ -132,7 +132,46 @@ def _man():
 	la("v1309 video gốc phát được, báo ngày xoá", k["goc_video"], [True, True])
 	la("v1309 30 tệp: nút chọn đứng trước danh sách, chỉ hiện 3 tệp mới nhất, bấm mới mở hết, thu lại được", k["goc_nhieu"], [True, 3, "G30", 30, 3])
 	la("v1309 người chỉ xem: bản đã duyệt đứng trước tệp gốc", k["goc_nhieu_xem"], [True, 3])
+	la("v1309 tạo bài khi brief nhiều ảnh hơn chỗ của bài: báo số ảnh còn lại", k["goc_bai_du"], ["Bài đã đủ số ảnh, còn 10 ảnh trong brief chưa đưa vào. Muốn dùng thì bỏ bớt ảnh trong bài rồi tải ảnh đó lên.", "Bài dùng 20 ảnh gốc để đăng."])
 	la("v1309 video gốc đã tự xoá: người làm bỏ được, người chỉ xem thì không", k["goc_het_han"], [True, False])
+
+
+@ca("v1309 brief nhiều ảnh hơn chỗ của bài đăng vẫn tạo được bài, báo số ảnh chưa đưa vào")
+def _bai_du_anh():
+	from types import SimpleNamespace as O
+	from unittest import mock as um
+	from vagabond import bai_dang as bd
+
+	def chay(so, hong=0):
+		tep = [O(name="g%d" % i, vong=1, loai=B.T_GOC, ten_tep="a.jpg", file_url="/private/files/%d" % i) for i in range(so)]
+		for t in tep:
+			t.get = lambda k, t=t: getattr(t, k, None)
+		doc = O(name="BRF-GIA", tep=tep, vong=1, co="post", ten="Bài mẫu", bai_dang="")
+		co = []
+		bai = {"name": "BD-GIA", "ban_luu": 1, "anh": co}
+
+		def them(ma, ban_luu, url):
+			if len(co) >= bd.TOI_DA_ANH_BAI:
+				raise ValueError("Một bài tối đa")
+			co.append(url)
+			return {"bai": bai}
+
+		dem = []
+
+		def mo(a, *k):
+			if not isinstance(a, dict):
+				return O(get_content=lambda: b"x")
+			dem.append(1)
+			return O(insert=lambda **k: None, file_url="/files/%d" % len(dem))
+		with um.patch.multiple(B, _doc_khoa=lambda ma: doc, _kiem=lambda *a: None, _luu=lambda *a: None, _cho_man=lambda d, **k: k), \
+				um.patch.multiple(bd, tao=lambda **k: {"bai": bai}, luu=lambda *a: {"bai": bai}, them_anh=them,
+					_do_anh=lambda u: {"rong": 0 if len(dem) <= hong else 9}), um.patch.object(B.frappe, "get_doc", mo, create=True):
+			k = B.tao_bai("BRF-GIA")
+		return len(co), k["anh_goc"], k["du_anh"], k["bo_anh"], doc.bai_dang
+	la("20 ảnh vào đủ", chay(20), (20, 20, 0, 0, "BD-GIA"))
+	la("21 ảnh: còn một ảnh chưa đưa vào", chay(21), (20, 20, 1, 0, "BD-GIA"))
+	la("30 ảnh: còn mười ảnh", chay(30), (20, 20, 10, 0, "BD-GIA"))
+	la("ảnh hỏng không chiếm chỗ", chay(22, 2), (20, 20, 0, 2, "BD-GIA"))
 
 
 @ca("v1309 bài đăng lấy ảnh gốc khi có, không lẫn ảnh gốc của bản cũ; video gốc có hạn xoá riêng")
