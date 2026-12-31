@@ -229,7 +229,7 @@ async function chay(duong, tim){
   function ttnbGanNutVe(){} function ttnbVe(){ve.push('DS_TTNB');} function htDsVe(){ve.push('DS_HT');} function htCtVe(){}
   var ttnbLoc={chip:'tat_ca',so_ngay:30,tim:''};
   var htDsData=null,htDsLoc='tat_ca',htDsTim='',htCtData=null;
-  eval(lay(KHUNG,'vgbMoTuDiaChi')+dong(MH,'var TTNB_MO = null;')+dong(KH,'var HT_MO = null;')+
+  eval(lay(QUYEN,'vgbBoBep')+lay(KHUNG,'vgbMoTuDiaChi')+dong(MH,'var TTNB_MO = null;')+dong(KH,'var HT_MO = null;')+
     lay(MH,'scrTTNB')+lay(MH,'ttnbCt')+lay(KH,'scrHoanTien')+lay(KH,'htChiTiet'));
   var man=duong.indexOf('hoan-tien')>=0?scrHoanTien:scrTTNB;
   await go(man);
@@ -275,7 +275,8 @@ LAY = (
 	"var src=require('fs').readFileSync(process.argv[1],'utf8');"
 	"function lay(t){var d=src.search(new RegExp('function '+t+'\\\\('));var i=src.indexOf('{',d),s=0;"
 	"for(var j=i;j<src.length;j++){if(src[j]==='{')s++;else if(src[j]==='}'){s--;if(!s)return src.slice(d,j+1);}}}"
-	"eval(lay('vgbMoTuDiaChi'));"
+	"src+='\\n'+require('fs').readFileSync(process.argv[1].replace('01-khung-app','02-trang-chu'),'utf8');"
+	"eval(lay('vgbBoBep')+lay('vgbMoTuDiaChi'));"
 )
 
 
@@ -286,12 +287,15 @@ def _js_mo():
 		"vgbMoTuDiaChi('?mo=HT-2026-00112','/hoan-tien/','/hoan-tien'),"
 		"vgbMoTuDiaChi('?mo=HT-1','/ho-so-thanh-toan','/hoan-tien'),"
 		"vgbMoTuDiaChi('?mo=<script>','/hoan-tien','/hoan-tien'),"
-		"vgbMoTuDiaChi('','/hoan-tien','/hoan-tien')]))")
+		"vgbMoTuDiaChi('','/hoan-tien','/hoan-tien'),"
+		"vgbMoTuDiaChi('?mo=GG-00012','/bep/danh-gia-google','/danh-gia-google'),"
+		"vgbMoTuDiaChi('?mo=HT-1','/bep/danh-gia-google','/hoan-tien')]))")
 	la("thanh toán nội bộ", r[0], "TTNB-26-12-00045")
 	la("hoàn tiền, dấu / cuối vẫn nhận", r[1], "HT-2026-00112")
 	la("màn khác không nhận", r[2], None)
 	la("mã lạ không nhận", r[3], None)
 	la("không có mã", r[4], None)
+	la("link chuông có /bep ở đầu vẫn đúng màn đó, không nhận nhầm màn khác", r[5:], ["GG-00012", None])
 	# Đường mở thẳng phiếu chạy thật ở ca _mo_chay_that (Codex #920: dò chuỗi không phải kiểm thử).
 	tc = (GOI / "public/js/bep/02-trang-chu.js").read_text(encoding="utf-8")
 	dung("hai đường màn có trong VGB_DUONG", "'danh-sach-thanh-toan-noi-bo': 'DSTTNB'" in tc and "'hoan-tien': 'HT'" in tc)
