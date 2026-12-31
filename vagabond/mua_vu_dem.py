@@ -185,8 +185,10 @@ def mua_nay(ngay):
 
 def ma_dem(doc):
 	"""Món nào của mùa phải đếm: món đã có hàng vào, và món chưa ai ghi số làm mà vẫn có người mua (v1270: Panettone, khúc cây
-	làm cho Noel còn bán sang mùa Tết). Món chỉ có trong danh mục, chưa làm, chưa bán thì không bắt đếm."""
-	return {d.ma_hang for d in doc.dong if T.phai_dem(d)}
+	làm cho Noel còn bán sang mùa Tết). Món chỉ có trong danh mục, chưa làm, chưa bán thì không bắt đếm.
+	Đã đếm lần nào trong mùa thì giữ lại, kể cả khi đơn cuối cùng bị huỷ: bánh vẫn nằm trong tủ (Codex #1318)."""
+	da = {x.ma_hang for x in doc.get("chot_ton") or [] if cint(x.get("ap_mua"))}
+	return {d.ma_hang for d in doc.dong if d.ma_hang in da or T.phai_dem(d)}
 
 
 def _da_co_so(doc, ma):
@@ -329,14 +331,17 @@ def luu(ngay, cac_dong):
 			tong_sx = cint(d.san_xuat) + cint(d.nha_in_giao)
 			may = cint(d.co_the_ban) - (tong_sx - sx.get(ma, 0)) - (khac.get(ma, 0) - cint(d.don_khac)) + dang_giu.get(ma, 0)
 			dem = cint(n) + so_quay.get(ma, 0)
+			# Lần đếm đầu của món chưa ai ghi số làm: số máy không phải số thật, tình cờ bằng nhau cũng phải chờ nhận (Codex #1318).
+			lan_dau = not T.co_nguon(d) and not _da_co_so(doc, ma)
+			khop = dem == may and not lan_dau
 			# Lần mới lệch thì phải chờ nhận, nên số đang có hiệu lực giữ nguyên tới lúc đó (Codex #1253).
-			for x in cho + (hieu_luc if dem == may else []):
+			for x in cho + (hieu_luc if khop else []):
 				doc.remove(x)
 			doc.append("chot_ton", {"ngay": mai, "ma_hang": ma, "ten_banh": d.ten_banh or "", "dem_ngay": ngay, "dem_tu": cint(n), "dem_quay": so_quay.get(ma, 0),
-				"dem_ghi": ". ".join(c for c in (ghi_quay.get(ma, ""), "" if T.co_nguon(d) or _da_co_so(doc, ma) else T.CAU_CHUA_SO) if c)[:500], "dem_may": may, "dem_sx": sx.get(ma, 0), "giu": json.dumps(sorted(giu)), "moc_don": doc.don_doc_luc,
-				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 1 if dem != may else 0, "chot_boi": nhan_boi if dem == may else "",
+				"dem_ghi": ". ".join(c for c in (ghi_quay.get(ma, ""), T.CAU_CHUA_SO if lan_dau else "") if c)[:500], "dem_may": may, "dem_sx": sx.get(ma, 0), "giu": json.dumps(sorted(giu)), "moc_don": doc.don_doc_luc,
+				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 0 if khop else 1, "chot_boi": nhan_boi if khop else "",
 				"so_luong": T.ton_sang_mai(dem, ngay, ma, don, giu, doc.don_doc_luc, luc, *dm_doi)})
-			if dem == may:
+			if khop:
 				_bo_anh_chup_cu(doc, ma, mai)
 		doc.flags.vgb_dem = True
 		doc.save(ignore_permissions=True)

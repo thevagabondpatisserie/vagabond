@@ -184,6 +184,9 @@ def _mua_truoc():
 		xem = lambda: {x["ma"]: x for x in D.tinh_hinh()}[ma]
 		la("số máy là số đã bán đổi dấu", cint(_dong(doc).con_thuc_te), -30)
 		la("vẫn phải đếm, chưa rõ còn bao nhiêu", (D.con_phai_dem(ngay), ma in D.phieu(ngay), xem()["chua_so"], xem()["con"], xem()["dem_cu"]), (([ma], []), True, 1, 0, "chưa đếm lần nào"))
+		D.luu(ngay, {ma: 0})
+		k = D.phieu(ngay)[ma]["ket"]
+		la("đếm 0 tình cờ bằng số máy vẫn chờ nhận, chưa thành số thật", (k["may"], k["lech"], k["cho"], xem()["chua_so"], cint(_dong(doc).con_thuc_te)), (0, 0, 1, 1, -30))
 		D.luu(ngay, {ma: 35})
 		k = D.phieu(ngay)[ma]["ket"]
 		dung("lần đầu nói rõ vì sao lệch", k["cho"] == 1 and "chưa ghi số bánh làm" in (k.get("phu") or ""))
@@ -192,6 +195,22 @@ def _mua_truoc():
 		la("nhận rồi: 35 trừ 30 đang giữ", (cint(_dong(doc).con_thuc_te), xem()["con"], xem()["chua_so"], xem()["dem_cu"]), (5, 5, 0, ""))
 		la("món không mở bán trên web mùa này thì không nói đang bán trên web", xem()["tren_web"], 0)
 		la("ngày mai còn bánh thì vẫn nhắc đếm", D.con_phai_dem(mai), ([ma], []))
+		D.luu(ngay, {ma: 30})
+		D.chot(ngay, ma)
+		D.luu(ngay, {ma: 35})
+		D.chot(ngay, ma)
+
+		def huy_het():
+			d = frappe.get_doc(M.DT, doc.name, for_update=True)
+			d.dong[0].da_dat = 0
+			d.set("lich", [])
+			D.sau_dong_bo(d, [], ngay + " 20:55:00")
+			d.save(ignore_permissions=True)
+		frappe.db.savepoint("kt1270")
+		huy_het()
+		la("khách huỷ hết: 35 cái trong tủ vẫn thấy, mai vẫn nhắc đếm", (cint(_dong(doc).con_thuc_te), xem()["con"], ma in D.phieu(ngay), D.con_phai_dem(mai)), (35, 35, True, ([ma], [])))
+		frappe.db.rollback(save_point="kt1270")
+		frappe.clear_document_cache(M.DT, doc.name)
 		D.luu(ngay, {ma: 30})
 		D.chot(ngay, ma)
 		la("hết sạch thì mai thôi nhắc, tấm đếm vẫn mở được món", (cint(_dong(doc).con_thuc_te), D.con_phai_dem(mai), ma in D.phieu(mai)), (0, ([], []), True))

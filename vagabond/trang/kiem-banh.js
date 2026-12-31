@@ -2234,7 +2234,7 @@ window.DEM_BANH = (function () {
 	function el(id) { return document.getElementById(id); }
 	function bao(t, xau) { var o = el("db-bao"); if (o) { o.textContent = t || ""; o.className = "db-bao" + (xau ? " loi" : ""); } }
 	function mon(ma) { return DL.dong.filter(function (x) { return x.ma === ma; })[0]; }
-	function tt(x) { return !x.ket ? "chua" : x.ket.lech ? "lech" : "khop"; }
+	function tt(x) { return !x.ket ? "chua" : x.ket.lech || x.ket.cho ? "lech" : "khop"; }
 	function phaiDem() { return DL.dong.filter(function (x) { return x.co; }); }
 
 	/* Số đang gõ của một món: đủ ô thì trả {ô: số}, còn thiếu thì null, xoá trắng hết thì "". */
@@ -2255,8 +2255,10 @@ window.DEM_BANH = (function () {
 		var loiLuu = CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : "";
 		/* v1229 bánh mùa: số cộng từ quầy, số còn bán theo lần đếm, và nút của quản lý Sales khi lệch. */
 		sau += (k.con_ban == null ? "" : " · còn bán " + k.con_ban) + (k.phu ? "<br>" + h(k.phu) : "");
-		if (!k.lech) return loiLuu + '<span class="xanh">Khớp</span>' + ai + sau;
+		if (!k.lech && !k.cho) return loiLuu + '<span class="xanh">Khớp</span>' + ai + sau;
 		if (k.cho) sau += '<div class="db-chot">' + (k.duoc_chot && DL.sua ? '<button type="button" data-chotmua>Nhận số đếm này</button>' : '<span class="vang">Chờ quản lý Sales nhận số đếm</span>') + "</div>";
+		/* Lần đếm đầu của bánh mùa trước: chưa có số máy đáng tin nên không so, chỉ chờ nhận. */
+		if (!k.lech) return loiLuu + '<span class="vang">Đếm được ' + k.dem + "</span>" + ai + sau;
 		return loiLuu + '<span class="do">Máy ' + k.may + ", đếm " + k.dem + ", " + (k.lech > 0 ? "dư " : "thiếu ") + Math.abs(k.lech) + "</span>" + ai + sau
 			+ '<div class="db-lydo" role="group" aria-label="Lý do lệch">' + DL.ly_do.map(function (l) {
 				return '<button type="button" data-lydo="' + h(l.k) + '" aria-pressed="' + (k.ly_do === l.k) + '"' + (k.ly_do === l.k ? ' class="on"' : "") + (DL.sua ? "" : " disabled") + ">" + h(l.ten) + "</button>";
