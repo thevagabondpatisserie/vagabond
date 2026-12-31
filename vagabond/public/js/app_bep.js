@@ -84506,7 +84506,7 @@ function mzVe() {
       (m.anh ? '<button type="button" class="btn gh" data-mzboanh="1" style="margin:0;flex:1;min-height:44px;font-size:14px">Bỏ hình, dùng logo</button>' : '') + '</div>' : '') +
     mzNhan('TIÊU ĐỀ', mzDem('tieu_de', 65)) + o1('tieu_de', 'Ví dụ: Bánh của bạn đã sẵn sàng') + chen('tieu_de') +
     m.doan.map(function (x, i) {
-      return mzNhan('ĐOẠN ' + (i + 1), mzDem('doan.' + i, 400)) + '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + o2('doan.' + i, 'Ví dụ: Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại tiệm.') + '</div>' + (m.doan.length > 1 ? bo('data-mzbodoan="' + i + '"', 'Bỏ đoạn này') : '') + '</div>' + chen('doan.' + i);
+      return mzNhan('ĐOẠN ' + (i + 1), mzDem('doan.' + i, 400)) + '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + o2('doan.' + i, 'Ví dụ: Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại The Vagabond.') + '</div>' + (m.doan.length > 1 ? bo('data-mzbodoan="' + i + '"', 'Bỏ đoạn này') : '') + '</div>' + chen('doan.' + i);
     }).join('') + (m.doan.length < 3 ? them('data-mzthemdoan="1"', '+ Thêm đoạn') : '') +
     mzNhan('BẢNG THÔNG TIN (KHÔNG BẮT BUỘC)') + (m.bang.length ? '' : mzGhi('Bảng hai cột như Mã đơn, Tổng tiền. Có thì từ 2 tới 8 dòng.')) +
     m.bang.map(function (b, i) {
@@ -120248,7 +120248,7 @@ async function htkBanhCoSan() {
 function htkCauKemMon(el, n) {
   var x = ((el.hkM || {}).xung || 'anh/chị');
   return 'Dạ The Vagabond gửi ' + x + ' ' + n + ' món ạ. ' + x.charAt(0).toUpperCase() + x.slice(1) + ' bấm "' + HTK_NUT_WEB + '" để đặt online, hoặc "' +
-    HTK_NUT_DAT + '" để tiệm lên đơn giúp ' + x + ' nha.';
+    HTK_NUT_DAT + '" để The Vagabond lên đơn cho ' + x + '.';
 }
 
 /* THUẦN (BL-04, kiểm thử Sales 11/12): Chọn lại đổi số món thì câu máy soạn theo số mới; câu Sales đã sửa giữ nguyên. */

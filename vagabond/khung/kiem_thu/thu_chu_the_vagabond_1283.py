@@ -29,9 +29,26 @@ TEP_LAN = ("vagabond/ban_hang.py", "vagabond/hop_thu_thuan.py", "vagabond/onepay
 BO = ("vagabond/www/bien-tap-web.html",)
 
 
+def _gop_cau(tep, chu, hien):
+	"""Câu viết nối nhiều dòng thì xét cả câu: {dòng: cả câu chứa dòng đó}. JS nối bằng dấu + cuối dòng, Python nối
+	bằng chuỗi đứng liền dòng sau (Codex #1335: "Dạ" ở dòng trên, "tiệm" ở dòng dưới)."""
+	dong, ra, nhom = chu.split("\n"), {}, []
+	for i, d in enumerate(dong, 1):
+		nhom.append(i)
+		sau = dong[i].strip() if i < len(dong) else ""
+		if d.rstrip().endswith("+") or (tep.endswith(".py") and re.match(r"[+%(\s]*[\"']", sau) and re.search(r"[\"'(+]$", d.rstrip())):
+			continue
+		cau = " ".join(hien.get(k, "") for k in nhom)
+		ra.update({k: cau for k in nhom})
+		nhom = []
+	return ra
+
+
 def cho_con(tep, chu, lan=False):
 	"""[(dòng, chữ)] còn chữ tiệm mà khách đọc. THUẦN."""
-	return [(d, x.strip()[:80]) for d, x in sorted(CC.chu_hien(tep, chu)[0].items()) if MAU.search(x) and (not lan or CHO_KHACH.search(x))]
+	hien = CC.chu_hien(tep, chu)[0]
+	cau = _gop_cau(tep, chu, hien) if lan else {}
+	return [(d, x.strip()[:80]) for d, x in sorted(hien.items()) if MAU.search(x) and (not lan or CHO_KHACH.search(cau.get(d, x)))]
 
 
 def _doc(tep):
@@ -52,6 +69,8 @@ def _bat():
 	la("trang", [d for d, _ in cho_con("vagabond/templates/x.html", "<p>Nhắn tiệm qua Zalo</p>\n<!-- của tiệm -->\n<p>The Vagabond</p>")], [1])
 	la("mã js", [d for d, _ in cho_con("vagabond/trang/x.js", "var a = 'Tiệm đã nhận';\n/* tiệm */\nvar b = 'tiệm bánh ngọt Pháp';")], [1])
 	la("tin khách", [d for d, _ in cho_con("vagabond/x.py", 'A = "Dạ tiệm gửi ạ"\nB = "Bấm vào mở web của tiệm"\n# tiệm', lan=True)], [1])
+	la("câu nối dòng js", [d for d, _ in cho_con("vagabond/x.js", "return 'Dạ The Vagabond gửi ' + x +\n  '\" để tiệm lên đơn giúp ' + x;", lan=True)], [2])
+	la("câu nối dòng py", [d for d, _ in cho_con("vagabond/x.py", 'A = ("Quý khách báo lại để "\n\t"tiệm kịp sửa.")', lan=True)], [2])
 
 
 @ca("v1283 mọi trang, thư, tin gửi khách ghi The Vagabond, không còn chữ tiệm đứng một mình")
