@@ -1832,6 +1832,13 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 				si.vgb_ma_tham_chieu = ma_web
 	elif not (si.get("vgb_pt_thanh_toan") or "").strip():
 		si.vgb_pt_do_may = 0
+	from vagabond import hang_tang, hang_tang_don
+	from vagabond import thanh_toan_nhieu as ttn
+
+	tang = hang_tang_don.cho_hoa_don(o, si.get("vgb_pt_thanh_toan"), cint(si.get("vgb_pt_do_may")), bool(si.get(ttn.BANG)))
+	if tang:
+		# v1297: Sales đã đánh dấu Hàng tặng lúc lên đơn. Chỉ điền phương thức và lý do; giá, Chờ duyệt do hang_tang lo khi lưu.
+		si.update(dict(tang, vgb_pt_thanh_toan=hang_tang.PT_TANG, vgb_pt_do_may=0))
 	# Bang cac dong thanh toan cho don tra bang nhieu duong. Chi dien khi
 	# bang dang TRONG hoac cac dong hien co deu do may dien: nguoi da go tay
 	# thi may khong dung vao, cung mot luat voi o phuong thuc o tren.

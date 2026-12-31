@@ -163,8 +163,6 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 	"""
 	if not _la_sales():
 		frappe.throw("Chỉ sales tạo được vận đơn.")
-	from vagabond.hoi_truoc_giao_thuan import nguoi_trong_dia_chi
-
 	pid = ""
 	if si_name:
 		si = frappe.db.get_value(
@@ -187,8 +185,7 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 			dia_chi = sa.get("full_address") or sa.get("address") or ""
 			khach = khach or (o.get("bill_full_name") or "")
 			sdt = sdt or (o.get("bill_phone_number") or "")
-			nguoi_nhan, sdt_nhan = nguoi_trong_dia_chi(dia_chi, o.get("bill_phone_number"),
-				(sa.get("full_name") or "").strip(), (sa.get("phone_number") or "").strip())
+			nguoi_nhan, sdt_nhan = _nguoi_nhan(o)
 	from vagabond.xep_tuyen import buoi_tu_khung
 
 	tag_gio = (tag_gio or "").strip()
@@ -366,6 +363,23 @@ def _phuong(sa):
 	return (sa.get("commune_name") or sa.get("commnue_name") or "").strip()
 
 
+def _nguoi_nhan(o):
+	"""(tên, số) người nhận của đơn gốc, MỘT nơi cho mọi vận đơn. Người nhận gõ trong ô địa chỉ thì máy tự lấy, trừ khi
+	Sales đã tự chọn người nhận là người đặt: dấu trên sổ đơn ERP, hay lựa chọn lưu ở thẻ Tạo đơn (Codex #1347)."""
+	from vagabond.hoi_truoc_giao_thuan import nguoi_trong_dia_chi, sales_da_chon
+
+	sa = o.get("shipping_address") or {}
+	giu = (sa.get("full_name") or "").strip(), (sa.get("phone_number") or "").strip()
+	tach = nguoi_trong_dia_chi(sa.get("full_address") or sa.get("address"), o.get("bill_phone_number"), *giu)
+	if tach == giu or sa.get("nhan_chac"):
+		return giu
+	luu = frappe.db.get_value("Vagabond Don Hop Thu", {"don_pancake": str(o["id"])}, "du_lieu") if o.get("id") else ""
+	try:
+		return giu if sales_da_chon(json.loads(luu or "{}")) else tach
+	except ValueError:
+		return tach
+
+
 def _tu_pancake(o):
 	"""Gom cac truong lay tu don Pancake ve dang truong cua Van Don.
 
@@ -375,13 +389,11 @@ def _tu_pancake(o):
 	phone_number la nguoi nhan tai dia chi giao. Goi nguoi nhan khong duoc thi
 	shipper goi nguoi dat de thuong luong, nen phai giu ca hai.
 	"""
-	from vagabond.hoi_truoc_giao_thuan import nguoi_trong_dia_chi
 	from vagabond.xep_tuyen import buoi_tu_khung
 
 	sa = o.get("shipping_address") or {}
 	gio, the = _tach_the(o)
-	ten_nhan, sdt_nhan = nguoi_trong_dia_chi(sa.get("full_address") or sa.get("address"), o.get("bill_phone_number"),
-		(sa.get("full_name") or "").strip(), (sa.get("phone_number") or "").strip())
+	ten_nhan, sdt_nhan = _nguoi_nhan(o)
 	return {
 		"khach": (o.get("bill_full_name") or sa.get("full_name") or "").strip(),
 		"sdt": (o.get("bill_phone_number") or sa.get("phone_number") or "").strip(),
@@ -1060,6 +1072,9 @@ def _thu_khi_giao(o, si, thu, web=0):
 		o["total_price_after_sub_discount"] = flt(si.get("grand_total"))
 	moc = max(flt(web), flt(thu.get("moc")))
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
+	if o.get("hang_tang") and pt and pt != "Hàng tặng":
+		# Bị từ chối tặng, Sales đổi hoá đơn sang cách trả khác: đơn thành đơn bán, phải thu như thường.
+		o["con_thu"] = max(0.0, gia_pancake.tong_khach_tra(o) - gia_pancake.da_tra(o))
 	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
 	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
 	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web if co_tra else moc):

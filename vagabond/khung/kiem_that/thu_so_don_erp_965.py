@@ -365,6 +365,44 @@ def _hoa_don():
 		dung("đơn ERP khoá theo hoá đơn đã ghi sổ", bool(F.ly_do_khoa(1, "", 1)))
 
 
+@ca("v1297 H10.5 Hàng tặng chọn ngay ở thẻ Tạo đơn: đơn giữ nguyên giá, Vận đơn thu 0 đ trước khi có hoá đơn; hoá đơn nháp vào Hàng tặng đúng loại, lý do, nguyên giá, Chờ duyệt; đồng bộ lại không đổi; chưa duyệt thì không ghi sổ được, không bút toán")
+def _hang_tang():
+	from vagabond import ban_hang, hang_tang
+
+	ma, ct = _banh(108000), nen.cong_ty()
+	with _canh():
+		thieu = frappe.get_doc(D.DT, _nhap(_p(ma, thanh_toan="hang_tang", tang_ma="V1", tang_them="")))
+		nem("thiếu tên người được tặng thì chưa lên được đơn", lambda: D.len_don(thieu.name))
+		tam = khong_nem("đơn Tạm thiếu lý do vẫn giữ được bánh", lambda: D.len_don(thieu.name, tam=1))
+		if tam:
+			la("chưa thành hàng tặng", C.doc(tam["ma_don"]).get("hang_tang"), None)
+			nem("chưa điền lý do thì chưa xác nhận được", lambda: D.xac_nhan_don(thieu.name))
+		x = _len(_p(ma, phi_giao=0, thanh_toan="hang_tang", tang_ma="V1", tang_them="Người Kiểm 965"))
+		if not x:
+			return
+		d = x["ma"]
+		khong_nem("chốt", lambda: E.doi_trang_thai(d, 1))
+		o = C.doc(d)
+		la("tổng nguyên giá, không trừ giảm giá, không thu", (o["total_price_after_sub_discount"], o["con_thu"], o["hang_tang"]["ma"]), (216000, 0, "V1"))
+		_keo()
+		v = _vd(d)
+		la("vận đơn không thu tiền dù chưa có hoá đơn", flt(v.tien_thu_ho) if v else None, 0.0)
+		khach = _khach()
+		with patch.object(frappe.local, "vgb_dong_bo", True, create=True), patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), \
+				patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
+			khong_nem("lập nháp", lambda: ban_hang._upsert_hoa_don(o, today(), ct, khach))
+			khong_nem("đồng bộ lại", lambda: ban_hang._upsert_hoa_don(C.doc(d), today(), ct, khach))
+		ds = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": d}, pluck="name")
+		la("một hoá đơn", len(ds), 1)
+		si = frappe.get_doc("Sales Invoice", ds[0])
+		la("đúng luồng, đúng lý do", (si.vgb_pt_thanh_toan, si.vgb_tang_loai, si.vgb_tang_ma_ly_do, si.vgb_tang_ly_do.endswith(": Người Kiểm 965")), (hang_tang.PT_TANG, "vip", "V1", True))
+		la("nguyên giá, còn nháp, chờ duyệt", (flt(si.rounded_total) or flt(si.grand_total), si.docstatus, si.vgb_tang_duyet), (216000.0, 0, hang_tang.TT_CHO))
+		frappe.db.savepoint("tang_1296")
+		nem("chưa duyệt thì không ghi sổ", si.submit)
+		frappe.db.rollback(save_point="tang_1296")
+		la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": si.name}), 0)
+
+
 @ca("v1121 H10.5 cơ quan không có mã số thuế: thẻ Tạo đơn gõ 0 vẫn lên đơn; hoá đơn nháp mang đúng tên, địa chỉ, email, ô mã số thuế trống, tiền và thuế y như đơn không xin hoá đơn; không bút toán; khách được nhớ công ty")
 def _khong_mst():
 	from vagabond import ban_hang, cong_ty_khach

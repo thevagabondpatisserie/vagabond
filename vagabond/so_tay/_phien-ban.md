@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1297
+- Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Mới: Đơn tặng đánh dấu Hàng tặng ngay lúc lên đơn: chọn loại, lý do, người nhận. Khách không nhận tin đòi tiền, nhân viên giao hàng không thu tiền, hoá đơn tự vào Hàng tặng chờ duyệt. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Việc Sales / Quầy: Đơn The Vagabond tặng thì bấm Hàng tặng ở mục Thanh toán, không chọn tạm Tiền mặt nữa. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+
 ## v1296
 - Màn Tính tiền trên máy tính, iPad để ngang
 - Trang khách quét QR trên bàn để chọn món

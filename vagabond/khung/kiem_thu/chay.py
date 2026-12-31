@@ -974,6 +974,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bill_cu_hom_nay_1271,
 	# Hỏi khách xác nhận trước khi giao (anh Việt chọn 28/12/2026).
 	thu_hoi_truoc_giao_1142,
+	# v1297 Hàng tặng ngay ở màn Tạo đơn (anh Việt 31/12/2026).
+	thu_hang_tang_tao_don_1296,
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,

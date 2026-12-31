@@ -911,3 +911,9 @@
 - Phiếu nhập ghi sổ, huỷ, trả hàng: `thiet_bi_mua.dong_bo` đưa sổ thiết bị theo chứng từ, chạy nền, không chặn nhận hàng, không ghi sổ kho hay sổ cái. Chỉ thiết bị từ 500.000 đ một chiếc. Huỷ, trả thì ngưng, không xoá.
 - Chỉ đọc phiếu mới, không tự lập dòng cho phiếu nhập cũ.
 - Ca chốt `thu_may_soan_1287` (khung và bench).
+
+## Hàng tặng chọn ngay lúc lên đơn (anh Việt 31/12/2026, v1297)
+- Anh Việt: "chưa có nút để đánh dấu là Hàng tặng ở màn lên đơn". Tạo đơn có cách trả Hàng tặng, dùng chung danh sách loại, lý do với Doanh số (`hang_tang_don.ds_ly_do`).
+- Đơn giữ nguyên giá, không giảm giá, khách còn phải trả 0 đ ở mọi nơi (`so_don_erp_thuan.tinh_tien`): Vận đơn, tin, trang của đơn. Trang của đơn tặng không hiện giá vì link có thể tới người được tặng.
+- Hoá đơn nháp tự vào luồng Hàng tặng, nguyên giá, Chờ duyệt. Máy không duyệt thay, không đè cách trả người đã chọn. Khách lỡ trả tiền hay đơn đổi sang cách trả khác thì thu như đơn bán.
+- Ca chốt `thu_hang_tang_tao_don_1296` (khung), v1297 trong `thu_so_don_erp_965` (bench).

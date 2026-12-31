@@ -1000,6 +1000,36 @@ Hoá đơn vẫn xuất nguyên giá, nguyên thuế. Quản lý duyệt rồi m
 - Đơn tặng luôn đủ giá bảng giá, không giảm giá. Điểm và mã khách đã dùng thì máy trả lại.
 - Khai chưa xong thì 23:55 người lập nhận tin nhắc riêng.
 
+## Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Từ khoá: hàng tặng, đơn tặng, tạo đơn, lên đơn, giveaway, KOL, quà tặng khách, không thu tiền, lý do tặng, người được tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach), thẻ Tạo đơn | [[Hàng tặng]], [[Tạo đơn]] |
+
+Dùng khi The Vagabond tặng bánh. Khách mua bánh tặng người khác thì vẫn chọn cách khách trả tiền và gắn thẻ Quà tặng.
+
+**Các bước**
+1. Điền đơn như thường. Người nhận khác người đặt thì điền tên, số người nhận.
+2. Ở mục Thanh toán, bấm [[Hàng tặng]].
+3. Chọn loại tặng, rồi chọn một lý do. Lý do cần tên người thì máy điền sẵn người nhận, sửa được.
+4. Xem dòng Khách cần trả là 0 đ rồi bấm [[Tạo đơn]].
+
+**Sau khi tạo đơn**
+- Khách không nhận tin đòi tiền. Nhân viên giao hàng thấy số phải thu 0 đ.
+- Hoá đơn tự vào Hàng tặng, xuất nguyên giá, chờ duyệt rồi mới ghi sổ.
+- Đền bù cần ảnh chứng minh: đính ở Doanh số.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chọn một lý do tặng trong danh sách. | Chọn loại tặng rồi chọn lý do |
+| Điền người nhận cho lý do "..." | Gõ tên người nhận |
+
+**Lưu ý**
+- Đơn tặng không nhập giảm giá.
+- Đơn đã tạo mà chọn nhầm cách trả thì đổi ở Doanh số.
+
 ## Quản lý duyệt hàng tặng tại quầy
 Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
 
