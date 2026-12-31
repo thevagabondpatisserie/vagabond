@@ -34193,7 +34193,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1317';
+var APPVER = '1318';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -73481,10 +73481,23 @@ async function tbiMo(name) {
   var dau = tbiDau(true);
   busy(1);
   try { await tbiCai(); var r = await api('vagabond.bao_tri.chi_tiet', { name: name }); busy(0); }
-  catch (e) { busy(0); if (tbiConDung(dau)) toast(errMsg(e), 6000); return; }
+  catch (e) { return tsCuaToi(name, e, dau); }
   if (!tbiConDung(dau)) return;
   TBI.d = r;
   go(scrTbiCt);
+}
+/* Codex #1379: tài khoản web không mở được sổ máy. Bấm máy của chính mình ở hồ sơ, hay quét tem QR, thì mở phần của
+   mình: máy chờ nhận vào màn Nhận tài sản, máy đã nhận thì xem lại biên bản. Không phải máy của mình thì báo lỗi gốc. */
+async function tsCuaToi(name, loi, dau) {
+  var kq = null;
+  try { kq = await api('vagabond.tai_san_ban_giao.cua_toi', {}); } catch (e) { }
+  busy(0);
+  if (!tbiConDung(dau)) return;
+  var tim = function (ds) { return ((kq && kq.xem_may === 0 && ds) || []).filter(function (x) { return x.may === name; })[0]; };
+  var cho = tim(kq && kq.cho_nhan), cu = tim(kq && kq.dang_giu) || tim(kq && kq.da_tra);
+  if (cho) return tsMoNhan({ ma: cho.ma }, null);
+  if (!cu || !cu.nhan_luc) return toast(errMsg(loi), 6000);
+  sheet(cu.ten_may, [{ value: 'bb', label: 'Xem biên bản bàn giao', phu: 'Nhận ' + tsNgay(cu.nhan_luc), icon: '📄' }], '', function () { tsBienBan(cu.ma); });
 }
 
 /* Lưu xong mà người dùng đã rời form (Back trên mạng chậm, Codex #804): không vẽ đè, không xoá
@@ -73930,11 +73943,13 @@ function scrTsNhan() {
     if (!n.dong_y) return toast('Tích ô Tôi đã kiểm đủ món và đồng ý trước.', 4000);
     var dau = tbiDau(false);
     ok.disabled = true; busy(1);
-    try { await api('vagabond.tai_san_ban_giao.nhan', { ma: r.ma, dong_y: 1 }); busy(0); }
+    try { var kq = await api('vagabond.tai_san_ban_giao.nhan', { ma: r.ma, dong_y: 1 }); busy(0); }
     catch (e) { busy(0); ok.disabled = false; return tbiConDung(dau) ? toast(errMsg(e), 6000) : null; }
     if (TS.nhan === n) TS.nhan = null;
     toast('Đã nhận ' + r.ten_may + '. Biên bản đã gửi email của bạn.', 6000);
-    if (tbiConDung(dau)) tbiMo(r.may);
+    if (!tbiConDung(dau)) return;
+    if (kq && kq.xem_may === 0) return go(function () { return scrHsns(); }, true);
+    tbiMo(r.may);
   };
 }
 

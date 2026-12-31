@@ -1813,6 +1813,17 @@ def tai_khoan_nv(ds_nv):
 	return {nv: u for nv, u in ra.items() if u in bat}
 
 
+def nv_cua_tk(u):
+	"""Mã nhân viên đang làm đứng tên tài khoản này, hồ sơ mới nhất đứng đầu. Ngược chiều với tai_khoan_nv và luôn
+	khớp với hàm đó: chỉ trả người mà tai_khoan_nv cũng chỉ về đúng tài khoản này."""
+	if not u:
+		return []
+	nv = frappe.get_all(DT, filters={"nguoi_dung": u, "nhan_vien": ["is", "set"]}, pluck="nhan_vien", order_by="creation desc", limit_page_length=0)
+	con = frappe.get_all("Employee", filters={"status": "Active"}, or_filters={"name": ["in", nv or [""]], "user_id": u}, pluck="name", limit_page_length=0)
+	tk = tai_khoan_nv(con)
+	return [x for x in dict.fromkeys(nv + sorted(con)) if tk.get(x) == u]
+
+
 def bo_phan_cua_tk(u):
 	"""Bộ phận của nhân viên đang làm đứng tên tài khoản này, "" nếu không có."""
 	if not u:
