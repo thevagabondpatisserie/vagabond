@@ -544,7 +544,7 @@ Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ
 
 **Nhân viên**
 1. Thiếu các mục này vẫn bấm được [[Gửi duyệt]] và đi làm.
-2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ở đầu màn.
+2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ngay dưới nút chấm.
 3. Bấm phần có nhãn Bổ sung sau, điền hoặc tải tệp, bấm [[Lưu phần này]]. Đủ hết thì thẻ tự mất.
 
 **Lưu ý**
@@ -770,14 +770,14 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
-- Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu cửa đổi mỗi ngày.
+- Nút ở đầu màn. Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu cửa đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, đầu màn Chấm công báo ca đó.
+- Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, thẻ dưới nút báo ca đó.
 
 ## Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, nghỉ giữa ca, ăn trưa, bấm nhầm, về sớm, quên ra ca, quên vào ca, mất công
@@ -915,7 +915,7 @@ Từ khoá: bạn đồng hành, thú cưng, nhân vật, chú tiểu, bé sen, 
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Đổi bạn]] |
 
-Đầu thẻ chấm công có một bạn nhỏ đi cùng bạn mỗi ca. Có 8 bạn: Chú tiểu, Bé Sen, Mèo mướp, Bánh Sừng Bò, Rùa Chậm Rãi, Gấu Trúc, Thần Đèn, Cánh Cụt Đầu Bếp. Bạn lớn dần qua 3 cỡ theo số ca bạn đã đi làm: Mới gặp (từ 0 ca), Thân quen (từ 20 ca), Tri kỷ (từ 60 ca). Dưới hình có thanh cho biết còn bao nhiêu ca nữa thì lên cỡ.
+Ngay dưới nút chấm có một bạn nhỏ đi cùng bạn mỗi ca. Có 8 bạn: Chú tiểu, Bé Sen, Mèo mướp, Bánh Sừng Bò, Rùa Chậm Rãi, Gấu Trúc, Thần Đèn, Cánh Cụt Đầu Bếp. Bạn lớn dần qua 3 cỡ theo số ca bạn đã đi làm: Mới gặp (từ 0 ca), Thân quen (từ 20 ca), Tri kỷ (từ 60 ca). Dưới hình có thanh cho biết còn bao nhiêu ca nữa thì lên cỡ.
 
 **Các bước**
 1. Mở Chấm công. Lần đầu, bấm khung "Chọn một bạn đồng hành".
