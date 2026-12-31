@@ -20,7 +20,7 @@ from unittest.mock import patch
 from vagabond import hoan_tien as ht
 from vagabond import lo_chi as lc
 from vagabond import lo_chi_hoan_tien as lh
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, la, dung
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cai_dat_rieng_cho_tep, dung, la
 from vagabond.khung.kiem_that.thu_lo_chi_816 import _ghi, _tao_lo
 from vagabond.khung.kiem_that.thu_lo_chi_848 import _dong_gop_gia, _ho_so_chung, _pdf_gia
 from vagabond.khung.kiem_that.thu_sinh_lai_523 import _don_co_chiet_khau
@@ -177,3 +177,7 @@ def _chuyen_le():
 		g.reload()
 		la("dòng lẻ nối đúng phiếu chi", [(r.payment_entry, flt(r.allocated_amount)) for r in g.payment_entries], [(pc[a.name][0], 70000.0)])
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+# _don() dựng hoá đơn qua _nen() của ca v243, nơi ghi Accounts Settings: cả hai ca dùng bản riêng, không chạm Cài đặt thật (Codex #1338).
+cai_dat_rieng_cho_tep(__name__, "Accounts Settings")
