@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1298
 - Hàng bạn đặt đã nhập kho: app báo ngay
-Mới: Kho ghi sổ phiếu nhập xong thì điện thoại của người đặt hàng nhận thông báo ngay: nhận đủ hay thiếu, số nhận từng món, phần còn thiếu. Chi tiết đơn mua có ảnh phiếu giao của từng đợt. | Hàng bạn đặt đã nhập kho: app báo ngay
+Mới: Kho ghi sổ phiếu nhập thì điện thoại người đặt hàng báo ngay: đủ hay thiếu, số nhận, phần còn thiếu. Chi tiết đơn mua có ảnh phiếu giao từng đợt. | Hàng bạn đặt đã nhập kho: app báo ngay
 Việc Kế toán / Thu mua: Bấm vào thông báo để mở đúng đơn, xem số nhận và ảnh. Muốn điện thoại rung thì bật thông báo của app. | Hàng bạn đặt đã nhập kho: app báo ngay
 Việc Bếp / Kho: Chụp phiếu giao lúc nhận hàng rồi ghi sổ như mọi ngày. Hàng nhập từ đơn mua thì không cần nhắn tay "đã nhận đủ" vào nhóm. | Hàng bạn đặt đã nhập kho: app báo ngay
 
