@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 ## v1327
-- Không đổi thao tác: bộ lọc Ca làm ở Bảng chấm công hiện đủ tên ca, trước đây tên dài bị cắt chỉ còn mẩu giờ.
+- Không đổi thao tác: bộ lọc Ca làm ở Bảng chấm công hiện đủ tên ca trong danh sách chọn, chip giữ phần phân biệt; trước đây tên dài bị cắt chỉ còn mẩu giờ.
 
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

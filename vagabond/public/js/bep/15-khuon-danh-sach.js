@@ -641,6 +641,7 @@ function veBuoc(buoc, hienTai, nhan) {
 var LCG_NHIEU = 8;
 var LCG_DAU_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
+/* Chip nhãn rút gọn khai data-lcgdu="tên đầy đủ": bảng chọn một và bảng Chọn nhiều hiện tên đầy đủ, chip vẫn gọn. */
 var LCG_CHIP = '.posc,.chip,[aria-pressed]';
 /* THUẦN: chip có đang chọn không. Chip có lớp posc, chip thì theo lớp: màn đổi lớp tại chỗ mà aria-pressed do
    vgbChipPhim gắn lúc vẽ vẫn còn giá trị cũ (Codex #939). Chip không có hai lớp đó mới theo aria-pressed. */
@@ -668,7 +669,7 @@ function locGonDoc(html) {
   while ((m = mau.exec(String(html || '')))) {
     var lop = (m[2].match(/\bclass="([^"]*)"/) || ['', ''])[1].split(/\s+/);
     var tron = m[3].replace(/<[^>]*>/g, ' ').replace(/^[^0-9a-zà-ỹđ]+/i, '').trim();
-    ra.push({ chu: m[3], on: locGonDang(lop, /\baria-pressed="true"/.test(m[2])), ca: /^(tất cả|mọi|cả các|xem hết)(\s|$)/i.test(tron), ma: locGonMa(m[2], m[3]) });
+    ra.push({ chu: m[3], du: locGonGiaiMa((m[2].match(/\bdata-lcgdu="([^"]*)"/) || ['', ''])[1]), on: locGonDang(lop, /\baria-pressed="true"/.test(m[2])), ca: /^(tất cả|mọi|cả các|xem hết)(\s|$)/i.test(tron), ma: locGonMa(m[2], m[3]) });
   }
   return ra;
 }
@@ -918,7 +919,7 @@ function locGonBam(e) {
       var dang = -1;
       var muc = chip.map(function (c, j) {
         if (locGonDang(String(c.className || '').split(/\s+/), c.getAttribute('aria-pressed') === 'true')) dang = j;
-        return { value: String(j), label: c.textContent.replace(/\s+/g, ' ').trim(), tim: c.getAttribute('title') || '' };
+        return { value: String(j), label: c.getAttribute('data-lcgdu') || c.textContent.replace(/\s+/g, ' ').trim(), tim: c.getAttribute('title') || '' };
       });
       muc.sort(function (a, b) { return (chip[+b.value].hasAttribute('data-locnhieu') ? 1 : 0) - (chip[+a.value].hasAttribute('data-locnhieu') ? 1 : 0); });
       var nho = locGonNho(o);
@@ -998,7 +999,7 @@ function locTapDs(html) {
     var m = /^([a-z0-9-]+)=((?:(?!&[a-z0-9-]+=)[\s\S])*)$/.exec(c.ma);
     if (!m || m[1] === 'chu' || (thuoc && m[1] !== thuoc)) return;
     thuoc = m[1];
-    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
+    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: c.du || locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
   });
   return { thuoc: thuoc, ds: ds };
 }

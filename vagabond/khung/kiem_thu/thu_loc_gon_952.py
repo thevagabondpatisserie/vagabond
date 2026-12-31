@@ -65,6 +65,7 @@ def _atelier():
 @ca("v952 chip lọc gọn: quá 8 lựa chọn mở bảng có ô tìm, đánh dấu cái đang chọn, chọn thì chạy đúng chip gốc")
 def _nhieu():
 	la("kết quả", _chay()["nhieu"], {"mo": [], "ten": "Điểm", "so": 10, "chon": "2", "kieu": "tim", "nhan": "Điểm giả 2", "bam": [["diem", "d4"]]})
+	la("tên đầy đủ khai ở data-lcgdu hiện trong bảng, chip giữ chữ gọn (v1327)", _chay()["ten_du"], [1, "Điểm giả 1"])
 
 
 @ca("v952 chip lọc gọn: chọn nhiều ghi số đang chọn; hàng bật tắt; hàng luôn phải chọn một; khoảng ngày tự điền; chip dùng aria-pressed")
