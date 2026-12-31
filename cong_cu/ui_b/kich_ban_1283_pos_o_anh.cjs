@@ -72,5 +72,28 @@ module.exports = [
     await t.click('#posxBan'); await t.click('.posx-shban [data-ban="B3"]'); await t.waitForTimeout(300);
     await t.$eval('.posx-cuon', function (o) { o.scrollTop = 0; });
   }),
-  man('1283-7-khach', async function (t) { await gio(t); if (await RONG(t)) await t.click('#posxKhach'); })
+  man('1283-7-khach', async function (t) { await gio(t); if (await RONG(t)) await t.click('#posxKhach'); }),
+  man('1283-8-dang-go', async function (t) {
+    if (!(await RONG(t))) return;
+    await gio(t);
+    await t.click('#posxTim'); await t.keyboard.type('ca phe');
+    /* Màn tự vẽ lại lúc đang gõ (tiền về, tải lại): ô tìm không được rời trang, không mất con trỏ. */
+    var kq = await t.evaluate(async function () {
+      var o = document.getElementById('posxTim'), mat = 0, luoi = document.querySelector('.posx-luoi');
+      o.addEventListener('blur', function () { mat++; }); luoi.scrollTop = 40; var cuon = luoi.scrollTop;
+      var roi = 0, mo = new MutationObserver(function (ds) { ds.forEach(function (d) { Array.prototype.forEach.call(d.removedNodes, function (n) { if (n === o || (n.contains && n.contains(o))) roi++; }); }); });
+      mo.observe(document.body, { childList: true, subtree: true });
+      document.getElementById('vgbTai').onclick(); await new Promise(function (r) { setTimeout(r, 700); }); document.getElementById('vgbTai').onclick(); await new Promise(function (r) { setTimeout(r, 700); });
+      mo.disconnect();
+      return { mat: mat, roi: roi, cung: document.getElementById('posxTim') === o && document.activeElement === o, luoi: document.querySelector('.posx-luoi') === luoi && luoi.scrollTop === cuon, mot: document.querySelectorAll('.posx-trai').length };
+    });
+    await t.keyboard.type(' mau'); await t.waitForTimeout(150);
+    var sau = await t.evaluate(function () {
+      var r = { chu: document.getElementById('posxTim').value, o: document.querySelectorAll('.posx-o').length, nhom: document.querySelectorAll('.posx-n').length };
+      document.getElementById('posxXoa').click(); r.xoa = document.getElementById('posxTim').value + document.querySelectorAll('.posx-o').length; return r;
+    });
+    var dat = !kq.mat && !kq.roi && kq.cung && kq.luoi && kq.mot === 1 && sau.chu === 'ca phe mau' && sau.nhom > 1 && +sau.xoa > sau.o;
+    console.log('ĐANG GÕ ' + (dat ? 'ĐẠT ' : 'HỎNG ') + JSON.stringify([kq, sau]));
+    if (!dat) throw new Error('ô tìm bị thay khi đang gõ');
+  })
 ];

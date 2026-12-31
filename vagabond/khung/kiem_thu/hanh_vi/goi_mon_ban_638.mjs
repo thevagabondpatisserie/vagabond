@@ -1144,6 +1144,39 @@ await ca('O2O: chọn Nóng thì gửi đúng mã ly nóng; bộ đếm trên th
   dung('ngoài giờ: không có nút thêm, gọi thẳng hàm cũng không vào giỏ', !theoId(dong.goc, 'gbThemLy') && (dong.kho.goiBan.xongChon(), dong.kho.goiBan.G.gio.length === 0));
 });
 
+await ca('O2O (Codex #1333): tìm được theo loại đá, nóng dù thẻ đã gộp, mở ra đúng loại đang tìm; đủ 20 ly đá vẫn gọi thêm được ly nóng; bộ tăng số lượng theo đúng loại đang chọn', async () => {
+  const st = JSON.parse(JSON.stringify(STORE3)), q = st.quay[0];
+  delete q.nhom_menu; q.topping = [];
+  q.do_uong = [uong('DA', 'Cà Phê Latte, Đá/Iced'), uong('NG', 'Cà Phê Latte, Nóng/Hot'), uong('CB', 'Cold Brew, Đá/Iced')];
+  const {goc, kho} = await moTrang2({store: st});
+  const G = kho.goiBan.G, gb = kho.goiBan, ds = () => tim(goc, n => n.the === 'article' && n.props['data-ma']).map(n => n.props['data-ma']);
+  const them = async (ma, sl) => { await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA')); await bam(tim(goc, n => n.props['data-size'] === ma)[0]); for (let i = 1; i < sl; i++) gb.doiSlChon(1); const so = G.chon.sl; await bam(theoId(goc, 'gbThemLy')); return so; };
+  kho.S.timQuay = 'latte nong'; await cho();
+  la('tìm latte nóng', ds(), ['DA']);
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  la('mở ra ở Nóng', G.chon.bt.ma, 'NG');
+  G.chon = null; kho.S.timQuay = 'nóng'; await cho();
+  la('tìm nóng', ds(), ['DA']);
+  kho.S.timQuay = ''; await cho();
+  la('20 ly đá', [await them('DA', 25), G.chon], [20, null]);
+  la('thêm 3 ly nóng', [await them('NG', 3), G.chon], [3, null]);
+  la('giỏ', G.gio.map(x => x.ma + ':' + x.sl), ['DA:20', 'NG:3']);
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  await bam(tim(goc, n => n.props['data-size'] === 'NG')[0]);
+  for (let i = 0; i < 25; i++) gb.doiSlChon(1);
+  la('nóng còn thêm tối đa 17', G.chon.sl, 17);
+  await bam(tim(goc, n => n.props['data-size'] === 'DA')[0]);
+  la('đổi sang đá đã đủ: số lượng về 1', G.chon.sl, 1);
+  await bam(theoId(goc, 'gbThemLy'));
+  la('đá đã đủ 20 thì không thêm', G.gio.map(x => x.ma + ':' + x.sl), ['DA:20', 'NG:3']);
+  await bam(tim(goc, n => n.props['data-size'] === 'NG')[0]);
+  for (let i = 0; i < 25; i++) gb.doiSlChon(1);
+  await bam(theoId(goc, 'gbThemLy'));
+  la('đủ cả hai', G.gio.map(x => x.ma + ':' + x.sl), ['DA:20', 'NG:20']);
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  la('hết chỗ cho mọi loại thì báo, không mở bảng', [G.chon, kho.S.toast.chu.includes('tối đa 20 ly')], [null, true]);
+});
+
 await ca('O2O: giỏ tại bàn có gợi ý Uống kèm từ món bán tại bàn, bấm + vào giỏ ngay; tắt gợi ý trong Cài đặt thì không hiện; không có khối miễn phí giao', async () => {
   const st = JSON.parse(JSON.stringify(STORE2)), q = st.quay[0];
   q.topping = [];

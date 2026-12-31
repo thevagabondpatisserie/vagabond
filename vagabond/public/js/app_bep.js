@@ -24055,15 +24055,20 @@ function posxChon(it) {
   posxMoi = it.value; posxToiTt = false;
   go(scrPosQuay, true);
 }
-function posxDung() {
-  posxEl = document.createElement('div'); posxEl.className = 'posx-trai';
-  posxEl.innerHTML = '<div class="posx-tim">' + uiBSvg('search', 20) + '<input id="posxTim" placeholder="Tìm món theo tên, mã" autocomplete="off" aria-label="Tìm món">' +
+/* Khung cột trái. Bản vẽ của màn cũng mang đúng khung này để frame() nhận ra ô tìm đang gõ và để yên. */
+function posxKhungTrai() {
+  return '<div class="posx-tim">' + uiBSvg('search', 20) + '<input id="posxTim" placeholder="Tìm món theo tên, mã" autocomplete="off" aria-label="Tìm món">' +
     '<button type="button" id="posxXoa" aria-label="Xoá chữ đang tìm" hidden>' + uiBSvg('x', 20) + '</button>' +
     '<button type="button" id="posxQuet" aria-label="Quét mã vạch">' + uiBSvg('scan', 22) + '</button></div>' +
     '<div class="posx-nhom cuon-ngang"></div><div class="posx-luoi"></div>';
+}
+var POSX_PHAN = ['#posxXoa', '#posxQuet', '.posx-nhom', '.posx-luoi'];
+function posxDung() {
+  posxEl = document.createElement('div'); posxEl.className = 'posx-trai';
+  posxEl.innerHTML = posxKhungTrai();
   var o = posxEl.querySelector('#posxTim'), xoa = posxEl.querySelector('#posxXoa'), nh = posxEl.querySelector('.posx-nhom'), l = posxLuoi();
   function tim() { xoa.hidden = !o.value; posxVeLuoi(); l.scrollTop = 0; }
-  o.oninput = tim;
+  posxEl.posxTim = o.oninput = tim;
   xoa.onclick = function () { o.value = ''; tim(); o.focus(); };
   posxEl.querySelector('#posxQuet').onclick = async function () {
     var ma = null;
@@ -24123,7 +24128,7 @@ function posxGhep(kh, dsPt, pt) {
   var vt = -1; dsPt.forEach(function (p, i) { if (p.v === pt) vt = i; });
   var nhieu = dsPt.length > POSX_PT + 1;
   return '<div class="posx"><div class="posx-tren">' + kh.quay + kh.dsBill + kh.ca + '</div>' + kh.bao + kh.tam +
-    '<div class="posx-than"><div id="posxCho"></div><div class="posx-phai"><div class="posx-cuon">' +
+    '<div class="posx-than"><div class="posx-trai">' + posxKhungTrai() + '</div><div class="posx-phai"><div class="posx-cuon">' +
     '<div class="posx-dau">Hoá đơn <b>' + h(posDon.bill) + '</b></div>' + kh.nguon + kh.ban +
     '<div class="posx-nhan">Món đã chọn' + (posDon.mon.length ? ' (' + money(posDon.mon.reduce(function (t, m) { return t + m.qty; }, 0)) + ')' : '') + '</div><div class="posx-gio">' + kh.gio + '</div>' +
     (kh.tt ? '<div class="posx-tt">' + kh.tt + '</div>' : '') +
@@ -24133,18 +24138,24 @@ function posxGhep(kh, dsPt, pt) {
     (nhieu ? '<button type="button" id="posxPtMo">' + (posxPtMo ? 'Thu gọn' : 'Cách khác') + '</button>' : '') + '</div>' +
     '<div class="posx-chan">' + kh.chan + '</div></div></div></div></div>';
 }
-/* Gọi NGAY TRƯỚC khi vẽ lại: rút lưới món ra khỏi màn cũ, nhớ chỗ cuộn hai bên và ô đang gõ. */
+/* Gọi NGAY TRƯỚC khi vẽ lại: nhớ chỗ cuộn hai bên. Đang gõ ở ô tìm (màn tự vẽ lại vì tiền về, đơn mới) thì
+   cột trái ở yên trên trang cho frame() giữ ô, chỉ nhớ các phần quanh ô; còn lại thì rút cả cột ra. */
 function posxTruocVe() {
-  var c = document.querySelector('.posx-cuon'), g = { phai: c ? c.scrollTop : 0, luoi: 0, nhom: 0, go: null };
+  var c = document.querySelector('.posx-cuon'), g = { phai: c ? c.scrollTop : 0, luoi: 0, nhom: 0, phan: null };
   if (posxEl && posxEl.isConnected) {
-    var o = posxEl.querySelector('#posxTim');
     g.luoi = posxLuoi().scrollTop; g.nhom = posxEl.querySelector('.posx-nhom').scrollLeft;
-    /* Đang gõ dở mà màn tự vẽ lại (tiền về, đơn mới) mới trả con trỏ; vừa chạm món thì để bàn phím iPad hạ xuống. */
-    if (vgbODangGo(posxEl) === o) g.go = [o.selectionStart, o.selectionEnd];
-    posxEl.parentNode.removeChild(posxEl);
     posxEl.posxGiu = g;
-  }
-  return posxEl && posxEl.posxGiu ? { phai: g.phai, luoi: posxEl.posxGiu.luoi, nhom: posxEl.posxGiu.nhom, go: g.go } : g;
+    if (vgbODangGo(posxEl)) g.phan = POSX_PHAN.map(function (k) { return posxEl.querySelector(k); });
+    else posxEl.parentNode.removeChild(posxEl);
+  } else if (posxEl && posxEl.posxGiu) { g.luoi = posxEl.posxGiu.luoi; g.nhom = posxEl.posxGiu.nhom; }
+  return g;
+}
+/* Trả cột trái đang dùng về bản vẽ mới. */
+function posxTraTrai(g) {
+  var cho = document.querySelector('.posx-trai');
+  if (g.phan) POSX_PHAN.forEach(function (k, i) { var moi = posxEl.querySelector(k); if (moi !== g.phan[i]) moi.parentNode.replaceChild(g.phan[i], moi); });
+  if (cho !== posxEl) cho.parentNode.replaceChild(posxEl, cho);
+  posxEl.querySelector('#posxTim').oninput = posxEl.posxTim;
 }
 function posxSauVe(rong, g) {
   if (!posxNghe && window.addEventListener) {
@@ -24159,11 +24170,9 @@ function posxSauVe(rong, g) {
   if (!rong) return;
   posxCss();
   if (!posxEl) posxDung();
-  var cho = document.getElementById('posxCho');
-  cho.parentNode.replaceChild(posxEl, cho);
+  posxTraTrai(g);
   posxCapNhat();
   posxLuoi().scrollTop = g.luoi; posxEl.querySelector('.posx-nhom').scrollLeft = g.nhom;
-  if (g.go) { var o = posxEl.querySelector('#posxTim'); try { o.focus({ preventScroll: true }); o.setSelectionRange(g.go[0], g.go[1]); } catch (e) { } }
   var phai = document.querySelector('.posx-cuon'); phai.scrollTop = g.phai;
   /* Vừa thêm món thì đưa dòng đó vào tầm nhìn; vừa đổi cách trả thì đưa mã QR, ô khách đưa ra. */
   var dich = posxToiTt ? phai.querySelector('.posx-tt') : (posxMoi ? Array.prototype.filter.call(phai.querySelectorAll('[data-mon]'), function (d) { return d.getAttribute('data-mon') === posxMoi; })[0] : null);

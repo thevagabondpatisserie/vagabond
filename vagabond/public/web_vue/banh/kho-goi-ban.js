@@ -290,6 +290,8 @@ export function gomNhiet(ds) {
   }
   return ra;
 }
+/* Chữ để tìm của một thẻ: thẻ gộp bỏ đuôi Đá, Nóng, size khỏi tên nên phải tìm cả tên từng loại. THUẦN. */
+export const chuTimCua = m => [m.ten].concat((m.bienThe || []).map(b => b.ten)).filter(Boolean).join(' ');
 export const cacNhiet = m => [...new Set((m.bienThe || []).map(b => b.nhiet).filter(Boolean))];
 
 /* Chia danh sách thành từng khối cho trang gọi món tại bàn: Được gọi nhiều (thứ tự
@@ -479,7 +481,7 @@ export function dungQuayHien(S, G, t) {
      không còn món (đổi quầy, bán hết) thì coi như Tất cả. */
   const hai = chiaTang(ds, nhom, S.tangQuay || '', t);
   const chip = hai.nho.some(n => n.n === S.nhomQuay) ? S.nhomQuay : '';
-  const mon = ds.filter(m => (!hai.tangChon || tangCua(m) === hai.tangChon) && thuocChip(m, chip) && khopTim(m.ten, m.mo_ta, tim));
+  const mon = ds.filter(m => (!hai.tangChon || tangCua(m) === hai.tangChon) && thuocChip(m, chip) && khopTim(chuTimCua(m), m.mo_ta, tim));
   const rong = mon.length ? '' : (tim ? 'tim' : 'het');
   return {quay, chon, mon, tong: banhHien.reduce((a, m) => a + (m.con || 0), 0), soBanh: banhHien.length,
     tang: hai.tang, tangChon: hai.tangChon, nhom: hai.nho, chip, tim, rong, topping: chon.topping || [], hot: chon.hot || []};
@@ -607,10 +609,12 @@ export function taoGoiBan(moiTruong, S) {
     return G.ban;
   }
 
-  /* Món còn thêm được bao nhiêu: bánh theo số "còn", đồ uống theo trần dòng. */
-  function conThem(m) {
-    const da = daCo(G.gio, m.ma);
-    return m.loai === 'nuoc' ? SL_TOI_DA - da : Math.min(SL_TOI_DA, Number(m.con) || 0) - da;
+  /* Món còn thêm được bao nhiêu: bánh theo số "còn", đồ uống theo trần dòng. Mỗi loại (đá, nóng, size)
+     là một mã nên đếm riêng; không nói loại nào thì lấy loại còn thêm được nhiều nhất. */
+  function conThem(m, bt) {
+    const tran = m.loai === 'nuoc' ? SL_TOI_DA : Math.min(SL_TOI_DA, Number(m.con) || 0);
+    const ma = bt ? [bt.ma] : (m.bienThe || []).length ? m.bienThe.map(b => b.ma) : [m.ma];
+    return Math.max(...ma.map(x => tran - daCo(G.gio, x)));
   }
   /* Dòng món đã có trong giỏ (size nào cũng tính): nút + tô đặc. */
   const daChon = m => G.gio.some(x => (m.bienThe || [{ma: m.ma}]).some(b => b.ma === x.ma));
@@ -659,7 +663,9 @@ export function taoGoiBan(moiTruong, S) {
   /* Chạm ảnh: xem ảnh lớn, mô tả rồi chọn. Quầy đóng hay món hết thì vẫn xem được. */
   function xemMon(m) { moBangChon(m); }
   function moBangChon(m) {
-    const bt = (m.bienThe || [])[0] || {ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten};
+    /* Đang tìm "latte nóng" thì mở ra ở đúng loại khớp chữ tìm; không thì loại đầu. */
+    const loai = m.bienThe || [];
+    const bt = loai.find(b => khopTim(b.ten, m.mo_ta, S.timQuay)) || loai[0] || {ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten};
     const tc = {}, nhomTc = tcCho(m, bt);
     nhomTc.forEach(n => { if (n.mac_dinh) tc[n.nhom] = n.mac_dinh; });
     G.chon = {m, bt, tc, nhomTc, tp: {}, sl: 1, topping: toppingCho(m, bt)};
@@ -667,6 +673,7 @@ export function taoGoiBan(moiTruong, S) {
   function chonBienThe(bt) {
     if (!G.chon) return;
     G.chon.bt = bt;
+    doiSlChon(0);
     /* Nhóm tuỳ chọn theo size mới: giữ mức đã chọn nếu size mới còn mức đó, nhóm
        mới thì sáng mặc định, nhóm size mới không có thì bỏ hẳn. */
     const nhomTc = tcCho(G.chon.m, bt), tc = {};
@@ -694,7 +701,7 @@ export function taoGoiBan(moiTruong, S) {
   }
   const nhanNhiet = n => (n === 'nong' ? t('o2o_nong', 'Nóng') : (n === 'da' ? t('o2o_da', 'Đá') : ''));
   const nhanBienThe = b => [nhanNhiet(b.nhiet), b.size ? 'Size ' + b.size : ''].filter(Boolean).join(' · ') || b.size || b.ten;
-  function doiSlChon(d) { if (G.chon) G.chon.sl = Math.max(1, Math.min(SL_TOI_DA, Math.max(1, conThem(G.chon.m)), G.chon.sl + d)); }
+  function doiSlChon(d) { if (G.chon) G.chon.sl = Math.max(1, Math.min(SL_TOI_DA, Math.max(1, conThem(G.chon.m, G.chon.bt)), G.chon.sl + d)); }
   /* Đơn giá đang chọn trong bảng (size + topping) và tổng theo số lượng. */
   const giaChon = computed(() => {
     if (!G.chon) return 0;
@@ -706,7 +713,7 @@ export function taoGoiBan(moiTruong, S) {
     if (!G.chon) return;
     const c = G.chon;
     if (!coGio()) { G.chon = null; return; }
-    if (conThem(c.m) <= 0) { baoHetCon(c.m); return; }
+    if (conThem(c.m, c.bt) <= 0) { baoHetCon(c.m); return; }
     const tp = c.topping.filter(x => c.tp[x.ma]);
     them(c.m, c.tc, {bt: c.bt, tp, sl: c.sl});
     G.chon = null;
@@ -1144,7 +1151,7 @@ export function taoGoiBan(moiTruong, S) {
   function themGoiYQuay(u) {
     /* Bấm + là thêm NGAY một cái, đúng size của cặp đã duyệt, tuỳ chọn mặc định. */
     if (!u || !u.m || !coGio()) return false;
-    if (conThem(u.m) <= 0) { toast(t('goi_ban_het_con', 'Món này trên tủ chỉ còn {so}.', {so: Number(u.m.con) || 0})); return false; }
+    if (conThem(u.m, u.bt) <= 0) { baoHetCon(u.m); return false; }
     them(u.m, {}, {bt: u.bt, sl: 1});
     if (!G.gy.da.includes(u.ma)) G.gy.da.push(u.ma);
     return true;

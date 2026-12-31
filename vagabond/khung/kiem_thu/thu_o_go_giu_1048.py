@@ -19,8 +19,8 @@ _BEP = os.path.join(os.path.dirname(os.path.dirname(_DAY)), "public", "js", "bep
 
 # Chỗ được đặt lại con trỏ: khung app (đường dự phòng của vgbVeGiuO), dòng số lượng Kế hoạch mua hàng chỉ
 # đặt khi ô đã bị thay, nút chèn chữ vào ô (bài đăng, tin nhắn khách), và thẻ đơn cạnh khung chat khi lượt
-# tải nền đã thay ô. Màn Tính tiền hai cột: ô tìm món là CHÍNH ô cũ gắn lại vào màn mới, chỉ trả con trỏ khi đang gõ dở.
-_DUOC_DAT_TRO = {"01-khung-app.js": 1, "09-tinh-tien-quay.js": 1, "70-gom-mua.js": 1, "75-bai-dang.js": 1, "97-hop-thu.js": 2}
+# tải nền đã thay ô.
+_DUOC_DAT_TRO = {"01-khung-app.js": 1, "70-gom-mua.js": 1, "75-bai-dang.js": 1, "97-hop-thu.js": 2}
 
 
 def dat_lai_tro(ma):
