@@ -75,7 +75,7 @@ vm.createContext(ctx);
 vm.runInContext(cat('h') + cat('money') + cat('num'), ctx);
 vm.runInContext(fs.readFileSync(path.join(goc, '../app_bep.js'), 'utf8').match(/var TC_DU_PHONG = [^\n]+/)[0], ctx);
 vm.runInContext(fs.readFileSync(path.join(goc, '02-trang-chu.js'), 'utf8'), ctx);
-/* v1284: khối Đặt in dùng chung với màn đơn mua, lấy đúng hàm thật. */
+/* v1287: khối Đặt in dùng chung với màn đơn mua, lấy đúng hàm thật. */
 vm.runInContext(fs.readFileSync(path.join(goc, '16-mua-hang.js'), 'utf8').match(/\nfunction vinKhoi\([\s\S]*?\n}\n/)[0], ctx);
 vm.runInContext(man, ctx);
 

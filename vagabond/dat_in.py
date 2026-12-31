@@ -10,7 +10,7 @@ Bao bì, In ấn ĐÃ DUYỆT, ngay trên màn của brief, không có màn riê
   Chờ báo giá -> Chờ duyệt giá -> Đã duyệt giá -> Đã đặt in
        ^              |                |
        +- Chưa đồng ý +--- Đổi giá ----+          (Không in: đóng lại, có lý do)
-  Đổi file, kích thước (v1284): từ ba bước đầu quay về Cần sửa của brief, duyệt lại mẫu rồi báo giá lại. Link đã gửi
+  Đổi file, kích thước (v1287): từ ba bước đầu quay về Cần sửa của brief, duyệt lại mẫu rồi báo giá lại. Link đã gửi
   nhà in giữ nguyên, trong lúc sửa trang chỉ báo đang cập nhật.
 
   - Người làm brief, người giao hoặc Thu mua gửi nhà in một link xem file, quy cách (trang_nha_in.py); nhà in

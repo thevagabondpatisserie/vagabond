@@ -123,7 +123,7 @@ function may(d, cai) {
   await a.mo('scrBrfXem("' + MA + '")'); a.g.__dapChon.push('G2'); await a.bam('#dinDuyet'); ra.duyet2 = s.lan('dat_in.duyet_gia')[0].a.dong;
   a.g.__dapChu.push('cao quá'); await a.bam('#dinChe'); ra.che = s.lan('dat_in.chua_dong_y')[0].a.ly_do;
 
-  /* v1284: đổi file, kích thước; ai duyệt giá; chia sẻ link. */
+  /* v1287: đổi file, kích thước; ai duyệt giá; chia sẻ link. */
   const LK = { link: { url: 'https://s.example/bao-gia-in/k7', het: '2027-01-21 10:00:00' }, link_loi: '' }, co = (b, u) => { a = appMoi(may(b), u); a.g.__d = b; a.chay('BRF.nop = { ma: "BTK-1", tep: [], link: "" }; brfVe(window.__d)'); return String(a.tl.body.innerHTML); };
   s = may(brief('Chờ duyệt giá', { them_gia: true, sua_mau: true }, [gia('G1', 6960000, null)], {}, LK)); a = appMoi(s, 'ds@vagabond.invalid');
   await a.mo('scrBrfXem("' + MA + '")');
@@ -132,7 +132,7 @@ function may(d, cai) {
   ra.sua_man = [true, false].map(sua => { const t = co(brief('', {}, [], { trang_thai: 'Cần sửa', dat_in: null, sua_in: 1, ly_do_tra: '20 x 12 cm', quyen: { xem: true, sua: sua, nop: true } }), 'ds@vagabond.invalid');
     return [t.indexOf('bấm Sửa yêu cầu') > 0, t.indexOf('nhờ người giao brief') > 0, t.indexOf('bị trả lại') > 0]; });
   ra.ai_duyet = [QD, { them_gia: true }].map(q => { const t = co(brief('Chờ duyệt giá', q, [gia('G1', 6960000, null)]), 'tm@vagabond.invalid'); return [t.indexOf('Bạn duyệt giá ở đây') > 0, t.indexOf('Đang chờ Thu mua duyệt giá') > 0, t.indexOf('Kế toán không duyệt giá in') > 0]; });
-  /* v1284: soát giá giúp Thu mua. */
+  /* v1287: soát giá giúp Thu mua. */
   const SO = { gia: { G1: { dau: [{ muc: 'r', ngan: 'CAO-HON', chu: 'chi tiết một' }, { muc: 'w', ngan: 'NGAN-HAI', chu: 'chi tiết hai' }], muc_tieu: { don_gia: 5180, tong: 5180000, bot: 1780000, vi: 'bao_gia_khac' } } }, so_lan: 1, lich_su: [{ nha_in: 'NHA-CU', so_luong: 1000, don_gia: 5180, ngay: '2026-10-05' }], gan_giong: [{ ten: 'Hộp gần giống', nha_in: 'NHA-B', so_luong: 500, don_gia: 5000, ngay: '2026-09-01', ma: 'BP-1' }] };
   const xemSo = (so, q, u) => co(brief('Chờ duyệt giá', q, [gia('G1', 6960000, 34.4)], {}, { soat: so }), u);
   ra.soat = [[SO, QD, 'tm@vagabond.invalid'], [null, { them_gia: true }, 'ds@vagabond.invalid']].map(v => { const t = xemSo.apply(null, v); return ['CAO-HON', 'Đề nghị 5.180 đ/cái', 'Đã mua mẫu này 1 lần', 'Hộp gần giống'].map(c => t.indexOf(c) > 0); });

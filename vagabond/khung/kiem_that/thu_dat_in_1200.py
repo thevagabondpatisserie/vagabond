@@ -192,7 +192,7 @@ def _don():
 		la("xem brief không ghi sổ hoá đơn", frappe.db.get_value("Purchase Invoice", pi.name, "docstatus"), 0)
 
 
-@ca("v1284 thật: duyệt giá xong đơn mua soạn sẵn, lưu kèm tờ báo giá, xác nhận; bấm hai lần một đơn; giá chia lẻ không báo lệch; hoá đơn, đơn mua thấy in cho ai; không sinh bút toán")
+@ca("v1287 thật: duyệt giá xong đơn mua soạn sẵn, lưu kèm tờ báo giá, xác nhận; bấm hai lần một đơn; giá chia lẻ không báo lệch; hoá đơn, đơn mua thấy in cho ai; không sinh bút toán")
 def _don_soan_san():
 	from vagabond import doi_chieu_mua, mua_hang
 	m = _mua()
@@ -245,11 +245,11 @@ def _tk_6418():
 	if tk:
 		return tk
 	cha = frappe.db.get_value("Account", {"company": ct, "root_type": "Expense", "is_group": 1}, "name")
-	return frappe.get_doc(dict(doctype="Account", company=ct, account_name="KT1284 Chi phí khác", account_number=T.SO_TK, parent_account=cha,
+	return frappe.get_doc(dict(doctype="Account", company=ct, account_name="KT1287 Chi phí khác", account_number=T.SO_TK, parent_account=cha,
 		account_currency=frappe.get_cached_value("Company", ct, "default_currency"), is_group=0)).insert(ignore_permissions=True).name
 
 
-@ca("v1284 thật: hàng in để tặng: đơn mua tự điền mã chung, xác nhận xong không ai phải nhận hàng; hoá đơn điện tử Nợ 6418 đúng tiền, Có phải trả, không sổ kho; tem nhãn cùng nhà in vẫn đi kho; huỷ đơn được")
+@ca("v1287 thật: hàng in để tặng: đơn mua tự điền mã chung, xác nhận xong không ai phải nhận hàng; hoá đơn điện tử Nợ 6418 đúng tiền, Có phải trả, không sổ kho; tem nhãn cùng nhà in vẫn đi kho; huỷ đơn được")
 def _don_de_tang():
 	from vagabond import in_tang as T, mua_hang, nhan_hang
 	from vagabond.khung.kiem_that.he_so_252 import _luu
@@ -328,7 +328,7 @@ def _don_de_tang():
 	la("không nhớ tên hàng này vào mã chung", frappe.db.count("MInvoice NCC Map", {"item_code": T.MA}), 0)
 
 
-@ca("v1284 thật: giá nhà in gửi qua link, không kèm tờ nào: vẫn lên đơn được, brief nhớ nhà cung cấp đã chọn; thuế theo đơn gần nhất của nhà đó; mã gợi ý chỉ trong nhóm đồ in")
+@ca("v1287 thật: giá nhà in gửi qua link, không kèm tờ nào: vẫn lên đơn được, brief nhớ nhà cung cấp đã chọn; thuế theo đơn gần nhất của nhà đó; mã gợi ý chỉ trong nhóm đồ in")
 def _don_khong_to():
 	m = _mua()
 	mon = _dung(m, 8)
@@ -436,7 +436,7 @@ def _link():
 		la("không sinh sổ, đơn, hoá đơn, phiếu chi nào", _so_chung_tu(), truoc)
 
 
-@ca("v1284 thật: đổi file, kích thước giữa chừng: giá cũ thôi dùng, link giữ nguyên nhưng không phát file cũ, giá từ trang mở trước khi đổi bị từ chối; đã có đơn mua hay đã đặt in thì không đổi; không sinh chứng từ")
+@ca("v1287 thật: đổi file, kích thước giữa chừng: giá cũ thôi dùng, link giữ nguyên nhưng không phát file cũ, giá từ trang mở trước khi đổi bị từ chối; đã có đơn mua hay đã đặt in thì không đổi; không sinh chứng từ")
 def _doi_mau():
 	w, tin = _w(), []
 	so_gia = lambda ma: frappe.db.count("Vagabond Brief Bao Gia", {"parent": ma})
@@ -499,7 +499,7 @@ def _doi_mau():
 		la("không sinh sổ, đơn, hoá đơn, phiếu chi nào", _so_chung_tu(), truoc)
 
 
-@ca("v1284 thật: soát giá đọc đơn mua đã xác nhận, đơn giá đã gồm thuế; Thu mua nối mặt hàng cũ thì so lại; tin báo mang điểm bất thường; designer không thấy phần soát, không nối được")
+@ca("v1287 thật: soát giá đọc đơn mua đã xác nhận, đơn giá đã gồm thuế; Thu mua nối mặt hàng cũ thì so lại; tin báo mang điểm bất thường; designer không thấy phần soát, không nối được")
 def _soat():
 	m, w, tin = _mua(), _w(), []
 	mon = _dung(m, 8, 8)

@@ -411,6 +411,8 @@
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Đang đếm phiếu này thì không ai thấy tồn sổ, kể cả người có vai quản lý kho (v1185, 29/12/2026: thủ kho có vai Stock Manager nên thấy sẵn số máy). Chốt xong mới hiện.
   Phiếu huỷ còn mở lại được nên cũng che. Chốt mà lệch thì chuông app giám đốc nêu món lệch, bất kể ai ghi sổ (`kiem_ke.bao_lech_khi_chot`). "Đã ghi sổ" chỉ `_ghi_so` đặt được, lưu thẳng thì chặn.
+- Chọn món ở kho bếp: món có tồn sổ cao hơn cả lượng nhận 30 ngày qua lên trước, món đắt trước (anh Việt chọn "Đếm trước món sổ vô lý" 31/12/2026, v1284).
+  Đã đếm trong 30 ngày thì không đẩy lên nữa. Vẫn 10 món. Kho tổng giữ dự trữ nên không áp. Một nguồn `kiem_ke.ton_vo_ly`, ca chốt `thu_kiem_ke_xoay_646`.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
@@ -703,9 +705,9 @@
 - Làm nối tiếp trên brief Bao bì, In ấn, không có màn riêng. Bước in là ô riêng `in_tt`, trạng thái brief giữ Đã duyệt. Mô đun `dat_in.py`.
 - Gửi nhà in bằng link dán vào Zalo (anh Việt 29/12/2026: "share ra một cái link rồi gửi vào Zalo... có brief, có chất liệu, có quy cách để cho họ báo giá"). Trang `trang_nha_in.py` không cần đăng nhập nên chỉ có các ô ở `cong_khai`; không bao giờ hiện giá cũ, báo giá nhà khác, đơn khách. Đối chiếu công nợ vẫn bắt buộc đăng nhập.
 - Duyệt giá: Thu mua hoặc giám đốc. Phần này không ghi sổ, không chi tiền; đơn mua, hoá đơn, thanh toán đi đường cũ.
-- Soát giá (anh Việt 31/12/2026, v1284): hệ thống nêu "những điểm bất thường" để Thu mua "đi thương lượng lại giá", vì Thu mua không nhớ được lịch sử mua hàng. Mô đun `soat_gia_in.py`, chỉ nhắc, không chặn duyệt. Mốc thương lượng là giá có thật với số lượng không nhiều hơn lần này quá 20%.
-- Đổi file, kích thước giữa chừng (v1284): không tạo lại brief. Link nhà in giữ nguyên mã; giá gửi từ trang mở trước khi đổi thì máy chủ từ chối.
-- Duyệt giá xong lên đơn mua ngay (anh Việt 31/12/2026: "chắc làm luôn màn lên đơn mua nếu được duyệt giá ở màn duyệt hả? Làm sao cho thao tác nhanh nhất nhỉ", v1284): bản soạn dựng từ báo giá đã duyệt (`dat_in.soan_don`), mở trên màn Soạn đơn từ báo giá có sẵn. Thu mua vẫn là người xác nhận, hệ thống không tự xác nhận đơn.
+- Soát giá (anh Việt 31/12/2026, v1287): hệ thống nêu "những điểm bất thường" để Thu mua "đi thương lượng lại giá", vì Thu mua không nhớ được lịch sử mua hàng. Mô đun `soat_gia_in.py`, chỉ nhắc, không chặn duyệt. Mốc thương lượng là giá có thật với số lượng không nhiều hơn lần này quá 20%.
+- Đổi file, kích thước giữa chừng (v1287): không tạo lại brief. Link nhà in giữ nguyên mã; giá gửi từ trang mở trước khi đổi thì máy chủ từ chối.
+- Duyệt giá xong lên đơn mua ngay (anh Việt 31/12/2026: "chắc làm luôn màn lên đơn mua nếu được duyệt giá ở màn duyệt hả? Làm sao cho thao tác nhanh nhất nhỉ", v1287): bản soạn dựng từ báo giá đã duyệt (`dat_in.soan_don`), mở trên màn Soạn đơn từ báo giá có sẵn. Thu mua vẫn là người xác nhận, hệ thống không tự xác nhận đơn.
 - Hàng in để TẶNG thì ghi thẳng chi phí, không nhập kho (anh Việt 31/12/2026: "nhập chi phí"), tài khoản 6418 (kế toán trưởng 31/12/2026). Mô đun `in_tang.py`: một mã mua chung không quản kho, đơn xác nhận xong là không còn gì phải nhận, Kế toán vẫn là người ghi sổ hoá đơn. Bánh tặng giữ 64181. Lúc đem tặng có phải xuất hoá đơn không: đang hỏi lại kế toán trưởng, CHƯA thành luật. Chỉ áp cho hàng để tặng: tem nhãn trên bao bì và hàng in cho đơn khách giữ cách cũ.
 
 ## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)

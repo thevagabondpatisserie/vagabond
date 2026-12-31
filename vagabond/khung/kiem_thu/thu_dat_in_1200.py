@@ -56,7 +56,7 @@ def _so():
 	la("hai tờ cùng tiền thì không đoán", D.khop_hoa_don(hd + [{"name": "C", "tong": 100000}], 100000), [])
 
 
-@ca("v1284 đơn mua soạn sẵn từ giá đã duyệt: đơn giá đã gồm thuế, ngày giao đã qua thì lấy ngày mặc định, thiếu số lượng thì nhắc")
+@ca("v1287 đơn mua soạn sẵn từ giá đã duyệt: đơn giá đã gồm thuế, ngày giao đã qua thì lấy ngày mặc định, thiếu số lượng thì nhắc")
 def _soan_san():
 	ncc = {"ma": "N1", "ten": "In A", "viet": "In A", "chon": []}
 	r = {"so_luong": 1000, "tong": 5000000, "ngay_giao": "2027-01-05"}
@@ -69,7 +69,7 @@ def _soan_san():
 	la("không ghi số lượng", (k["sl"], k["gia"], len(k["nhac"]), k["ma"]), (1, 5000000.0, 1, ""))
 
 
-@ca("v1284 in để tặng: brief nhận lựa chọn mới; tài khoản Kế toán đã khai thì giữ; đơn lẫn hàng tồn kho thì vẫn phải nhận")
+@ca("v1287 in để tặng: brief nhận lựa chọn mới; tài khoản Kế toán đã khai thì giữ; đơn lẫn hàng tồn kho thì vẫn phải nhận")
 def _in_tang():
 	from vagabond import brief_thiet_ke as B, in_tang as T, ma_trung
 	la("ba lựa chọn một nguồn", set(B.CHO_AI), set(D.DUNG_CHO))
@@ -81,7 +81,7 @@ def _in_tang():
 	la("mã cố định, không bị luật tên mã chặn", ma_trung.la_ma_he_thong(T.MA), True)
 
 
-@ca("v1284 tổng đơn lệch vì làm tròn đơn giá thì vẫn khớp, lệch thật thì vẫn báo")
+@ca("v1287 tổng đơn lệch vì làm tròn đơn giá thì vẫn khớp, lệch thật thì vẫn báo")
 def _lam_tron():
 	from vagabond import bao_gia_mua as bg
 	mon, dong = [{"gia": 333.3333, "sl": 3000}], [{"rate": 333}]
@@ -91,7 +91,7 @@ def _lam_tron():
 	la("đơn giá chẵn thì vẫn chỉ cho 1 đ", bg.so_tong(1000005, 1000000, bg.lech_tron([{"gia": 1000, "sl": 1000}], [{"rate": 1000}]))["khop"], 0)
 
 
-@ca("v1284 decal chỉ gần giống decal, tem, nhãn; không ra muỗng hay cây cạo")
+@ca("v1287 decal chỉ gần giống decal, tem, nhãn; không ra muỗng hay cây cạo")
 def _decal():
 	from vagabond import soat_gia_in as S
 	ds = [{"ma": x, "ten": x, "ngay": ""} for x in ("Muỗng nhựa sữa", "Cây cạo bột nhựa", "Decal nhựa sữa A5", "Decal trong logo")]
@@ -102,7 +102,7 @@ def _g(dg, sl=1000, nha="In A", ngay="2026-10-05", **x):
 	return dict({"nha_in": nha, "ma_nha": "", "so_luong": sl, "tong": dg * sl, "don_gia": dg if sl else 0, "ngay": ngay}, **x)
 
 
-@ca("v1284 soát báo giá in: đúng điểm bất thường, mốc thương lượng chỉ lấy giá có thật với số lượng không nhiều hơn hẳn")
+@ca("v1287 soát báo giá in: đúng điểm bất thường, mốc thương lượng chỉ lấy giá có thật với số lượng không nhiều hơn hẳn")
 def _soat():
 	from vagabond import soat_gia_in as S
 	HN = "2026-12-31"
@@ -139,7 +139,7 @@ def _soat():
 	la("điểm nào cũng có câu tóm tắt ngắn, vừa một dòng trên điện thoại", ([d["ngan"] for d in dau if not 5 < len(d["ngan"]) <= 32], len(dau) > 6), ([], True))
 
 
-@ca("v1284 đổi mẫu thì mọi giá của mẫu cũ thôi dùng, kể cả Không chọn và Chưa đồng ý")
+@ca("v1287 đổi mẫu thì mọi giá của mẫu cũ thôi dùng, kể cả Không chọn và Chưa đồng ý")
 def _mau_cu():
 	from types import SimpleNamespace as N
 	from vagabond import dat_in as D
@@ -149,7 +149,7 @@ def _mau_cu():
 	la("lý do cũ còn đọc được", [x.ly_do for x in ds], ["Mẫu đã đổi: Kích thước A4"] * 3 + ["%s: Giá cao; Mẫu đã đổi: Kích thước A4" % D.BG_CHE, "Nhà in gửi lại"])
 
 
-@ca("v1284 hàng gần giống: phải cùng loại vật, cùng kích thước dù ghi cm hay mm, hoặc chung từ riêng")
+@ca("v1287 hàng gần giống: phải cùng loại vật, cùng kích thước dù ghi cm hay mm, hoặc chung từ riêng")
 def _gan():
 	from vagabond import soat_gia_in as S
 	ds = [{"ten": "Túi Giấy Kraft Trắng 2 Bánh 280x230x125 mm, Kraft trắng 180gsm", "ngay": "2026-03-01"}, {"ten": "Túi Giấy Kraft Trắng 1 Bánh 280x140x125 mm", "ngay": "2026-04-01"},
