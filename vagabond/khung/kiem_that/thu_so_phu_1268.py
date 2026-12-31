@@ -38,11 +38,13 @@ class _TepGia(object):
 	def __init__(self, bang, cac_ba, bao=0):
 		nguon = [{"nguon": "nh:" + b.bank_account_no, "loai": TC.LOAI_NH, "ten": "TK thử ···" + b.bank_account_no[-4:],
 			"tam_ung": 0, "bank_account": b.name, "dong_bo": 1, "so_bao": bao} for b in cac_ba]
-		moc = TC._cac_moc
-		cua = {n["nguon"] for n in nguon}
+		cua = [n["nguon"] for n in nguon]
 		self.va = [um.patch.object(N, "_doc_tep", lambda u: ([list(r) for r in bang], "")),
 			um.patch.object(TC, "_cac_nguon", lambda *a: [dict(n) for n in nguon]),
-			um.patch.object(TC, "_cac_moc", lambda: [m for m in moc() if m["nguon"] in cua]),
+			um.patch.object(TC, "_cac_moc", lambda: frappe.get_all(TC.DT_MOC, filters={"nguon": ["in", cua]},
+				fields=["name", "nguon", "ten_nguon", "loai", "ngay_chot", "so_du", "ghi_chu", "nguoi", "luc"],
+				order_by="ngay_chot desc, luc desc", limit_page_length=0)),
+			um.patch.object(N, "_tai_khoan_hop_le", lambda: [b.name for b in cac_ba]),
 			um.patch.object(TC, "_sepay_so_bao", lambda: {}), um.patch.object(P, "_da_noi", lambda: {b.name for b in cac_ba}),
 			um.patch("vagabond.de_nghi_chi.khi_co_giao_dich", lambda *a, **k: None)]
 
@@ -106,6 +108,28 @@ def _tron_luong():
 		la("tài khoản chưa có số thật thì không kết luận", (x[b.name]["that"], x[b.name]["tt"], x[b.name]["so_cai"]), (None, "cho", -300000.0))
 		x = {d["ma"]: d for d in N.bang_so_du(h2)["ds"]}
 		la("lùi về trước ngày chốt: không bịa số", (x[a.name]["that"], x[a.name]["tt"]), (None, "cho"))
+
+
+@ca("v1270 bench: hai khoản chung mã FT, kế toán huỷ khoản mang đuôi riêng rồi nhập lại cùng tệp: không sống lại (Codex #1324)")
+def _huy_roi_nhap_lai():
+	a, _b = _hai_tk()
+	a.reload()
+	h = add_days(nowdate(), -1)
+	ma = "FT" + frappe.generate_hash(length=10).upper()
+	bang = _tep(a, [(h, ma, 0, 100000, "TRA NCC"), (h, ma, 0, 2200, "PHI CHUYEN KHOAN")], 1000000)
+	loc = {"bank_account": a.name, "reference_number": ma, "docstatus": ["<", 2]}
+	with _TepGia(bang, [a]), um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		la("nhập đủ hai khoản", N.nap("x", a.name)["da_them"], 2)
+		moi = frappe.get_all("Bank Transaction", filters=loc, fields=["name", "withdrawal", "transaction_id"])
+		_DA_TAO.extend(("Bank Transaction", m.name) for m in moi)
+		phi = [m for m in moi if flt(m.withdrawal) == 2200][0]
+		dung("khoản phí mang đuôi riêng: %s" % phi.transaction_id, phi.transaction_id != N.TIEN_TO + ma)
+		frappe.get_doc("Bank Transaction", phi.name).cancel()
+		r = N.xem_truoc("x", a.name)
+		la("xem trước không đưa vào rổ thêm", r["se_them"], 0)
+		dung("nói rõ đã huỷ", any(phi.name in d["vi_sao"] and "đã huỷ" in d["vi_sao"] for d in r["mau_bo"]))
+		la("nhập lại không thêm", N.nap("x", a.name)["da_them"], 0)
+		la("trong sổ còn đúng một khoản", frappe.db.count("Bank Transaction", loc), 1)
 
 
 @ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")

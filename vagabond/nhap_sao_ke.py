@@ -244,7 +244,7 @@ def khoa_dong(d):
 # ===================================================================
 
 import frappe
-from frappe.utils import cint, flt
+from frappe.utils import flt
 
 from vagabond import so_phu
 
@@ -316,13 +316,34 @@ def _doc_xls(noi_dung):
 	return ra
 
 
-def _dong_so(tai_khoan, ds, tu, den):
+def bo_da_huy(ds, khoa, da_co, huy):
+	"""{vị trí dòng tệp: tên giao dịch kế toán đã huỷ}. THUẦN.
+
+	Một dòng đã huỷ chỉ che MỘT dòng tệp. Nhận bằng số giao dịch (hoặc khoá, kể cả khoá mang đuôi
+	riêng do trùng mã FT) và đúng số tiền; `huy` chỉ gồm dòng của đúng tài khoản này."""
+	ra, dung = {}, set()
+	for i, d in enumerate(ds):
+		if i in da_co:
+			continue
+		ma = so_phu.gon_ma(d.get("so_gd"))
+		for h in huy:
+			if h["name"] in dung or not so_phu.cung_tien(d, h):
+				continue
+			tid = h.get("tid") or ""
+			if (ma and so_phu.gon_ma(h.get("ref")) == ma) or tid == khoa[i] or re.fullmatch(re.escape(khoa[i]) + "-[0-9a-f]{8}", tid):
+				ra[i] = h["name"]
+				dung.add(h["name"])
+				break
+	return ra
+
+
+def _dong_so(tai_khoan, ds, tu, den, da_huy=False):
 	"""Dòng sao kê trong sổ của ĐÚNG tài khoản này: trong kỳ (nới một ngày mỗi đầu) và
-	dòng mang số giao dịch có trong tệp dù ghi ngày khác."""
+	dòng mang số giao dịch có trong tệp dù ghi ngày khác. `da_huy`: chỉ lấy dòng kế toán đã huỷ."""
 	from frappe.utils import add_days
 
 	cot = ["name", "date", "deposit", "withdrawal", "reference_number", "transaction_id", "description"]
-	dk = {"bank_account": tai_khoan, "docstatus": ("<", 2)}
+	dk = {"bank_account": tai_khoan, "docstatus": 2 if da_huy else ("<", 2)}
 	ra = {r["name"]: r for r in frappe.get_all(
 		BT, filters=dict(dk, date=("between", [add_days(tu, -1), add_days(den, 1)])),
 		fields=cot, limit_page_length=0)}
@@ -344,8 +365,8 @@ def _phan_loai(tai_khoan, ds, ghep=None):
 
 	v1268: bản trước coi mọi dòng cùng ngày cùng tiền là đã có, nên hai khách cùng trả
 	một số tiền trong ngày mà SePay sót một thì máy không bao giờ báo thiếu."""
+	ngay = [d["ngay"] for d in ds]
 	if ghep is None:
-		ngay = [d["ngay"] for d in ds]
 		ghep = so_phu.ghep(ds, _dong_so(tai_khoan, ds, min(ngay), max(ngay)))
 	co = {i: "Đã có trong sổ (%s)" % n for i, n in ghep["cap"]}
 	co.update({i: "Đã có trong sổ, ghi ngày %s (%s)" % (so_phu.ngay_vn(ng), n) for i, n, ng in ghep["lech_ngay"]})
@@ -354,8 +375,9 @@ def _phan_loai(tai_khoan, ds, ghep=None):
 	dung = {}
 	for i in range(0, len(khoa), 200):
 		for r in frappe.get_all(BT, filters={"transaction_id": ("in", khoa[i:i + 200])},
-				fields=["name", "transaction_id", "docstatus", "bank_account", "deposit", "withdrawal"], limit_page_length=0):
+				fields=["name", "transaction_id"], limit_page_length=0):
 			dung[r["transaction_id"]] = r
+	huy = bo_da_huy(ds, khoa, co, _dong_so(tai_khoan, ds, min(ngay), max(ngay), da_huy=True))
 	them, bo, thay = [], [], {}
 	for i, d in enumerate(ds):
 		k = khoa[i]
@@ -363,9 +385,8 @@ def _phan_loai(tai_khoan, ds, ghep=None):
 			bo.append(dict(d, khoa=k, vi_sao=co[i]))
 			continue
 		cu = dung.get(k)
-		if cu and cint(cu.get("docstatus")) == 2 and cu.get("bank_account") == tai_khoan and so_phu.cung_tien(
-				d, {"vao": cu.get("deposit"), "ra": cu.get("withdrawal")}):
-			bo.append(dict(d, khoa=k, vi_sao="Kế toán đã huỷ dòng này trong sổ (%s)" % cu["name"]))
+		if i in huy:
+			bo.append(dict(d, khoa=k, vi_sao="Kế toán đã huỷ dòng này trong sổ (%s)" % huy[i]))
 			continue
 		# Ô khoá là duy nhất toàn hệ: phí đi kèm chung mã FT, hoặc chuyển giữa hai tài khoản
 		# cùng ngân hàng, phải mang đuôi riêng thì mới ghi được.

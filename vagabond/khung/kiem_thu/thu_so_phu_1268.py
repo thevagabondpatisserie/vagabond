@@ -198,3 +198,22 @@ def _du_cap():
 			la("chung mã cũng vậy", (g["cap"], g["thieu"]), ([(0, "B"), (1, "A")], []))
 	finally:
 		P.SO_CAP_CHU = cu
+
+
+@ca("v1270 khoản kế toán đã huỷ: nhận cả khoá mang đuôi riêng, một dòng huỷ chỉ che một dòng tệp (Codex #1324)")
+def _da_huy():
+	def d(so, tien, nd="TRA NCC"):
+		return {"ngay": "2026-12-01", "so_gd": so, "tien_vao": 0, "tien_ra": tien, "noi_dung": nd}
+
+	def h(ten, tien, ref="", tid=""):
+		return dict(_so(ten, "2026-12-01", ra=tien, ref=ref, tid=tid))
+	ds = [d("FT1", 100000), d("FT1", 2200, "PHI")]
+	k = [N.khoa_dong(x)[:120] for x in ds]
+	la("khoản phí mang đuôi", N.bo_da_huy(ds, k, {0: "co"}, [h("H", 2200, "FT1", k[1] + "-0a1b2c3d")]), {1: "H"})
+	la("khác tiền thì không", N.bo_da_huy(ds, k, {}, [h("H", 2300, "FT1", k[1] + "-0a1b2c3d")]), {})
+	la("khác mã thì không", N.bo_da_huy(ds, k, {}, [h("H", 2200, "FT9", N.TIEN_TO + "FT9")]), {})
+	hai = [d("", 5000, "MID 1"), d("", 5000, "MID 1")]
+	k2 = [N.khoa_dong(x)[:120] for x in hai]
+	la("không số giao dịch, huỷ một thì che một", N.bo_da_huy(hai, k2, {}, [h("H", 5000, "", k2[0] + "-0a1b2c3d")]), {0: "H"})
+	la("dòng còn trong sổ không bị kể là đã huỷ", N.bo_da_huy(hai, k2, {0: "co"}, [h("H", 5000, "", k2[0])]), {1: "H"})
+	la("khoá dài hơn không phải đuôi", N.bo_da_huy(hai[:1], k2[:1], {}, [h("H", 5000, "", k2[0] + "-KHAC")]), {})
