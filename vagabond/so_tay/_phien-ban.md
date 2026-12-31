@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1300
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+Sửa: Bảng chấm công lọc được theo chi nhánh ở Hôm nay, Tuần, Tháng; Xuất Excel chỉ gồm ca ở chi nhánh đang chọn. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
 

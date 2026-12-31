@@ -67,7 +67,8 @@ function dungMoi(vai) {
       var t = TRA_THEO[duong];
       if (t === undefined && duong === 'vagabond.quyen_bo_phan.xem') t = QB_MAU;
       if (t instanceof Error) return Promise.reject(t);
-      return Promise.resolve(JSON.parse(JSON.stringify(t === undefined ? { ok: 1 } : (typeof t === 'function' ? t(ts) : t))));
+      var ra = t === undefined ? { ok: 1 } : (typeof t === 'function' ? t(ts) : t);
+      return ra instanceof Promise ? ra : Promise.resolve(JSON.parse(JSON.stringify(ra)));
     }
   };
   that.window = that;
@@ -79,7 +80,7 @@ function dungMoi(vai) {
   vm.runInNewContext(NV, that, { filename: '85-nhan-vien.js' });
   vm.runInNewContext(CHS, that, { filename: '86-chuyen-ho-so.js' });
   CC.forEach(function (m, i) { vm.runInNewContext(m, that, { filename: 'cc-' + i + '.js' }); });
-  that.hoiCo = function (td) { that._hoi = td; return Promise.resolve(that._dongY !== false); };
+  that.hoiCo = function (td, th) { that._hoi = td; that._hoiThan = th; return Promise.resolve(that._dongY !== false); };
   that.hoiChu = function (td, nhan) { that._hoiChu = (that._hoiChu || []).concat([nhan]); return Promise.resolve((that._traLoi || []).shift()); };
   that.hoiNgay = function () { return Promise.resolve((that._ngay || []).shift() || ''); };
   that.hoiChonNhieu = function () { var v = that._chonNhieu; return Promise.resolve(v && !v.length && !arguments[5] ? null : v || null); };
@@ -543,6 +544,46 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m4.g.bcS = { che_do: 'thang', loc: 'tat_ca', thang: '', ngay: '' };
     await m4.g.scrBangCong(); await tick();
     dung('bảng công tháng ghi phát sinh 120/216 tiếng, thiếu 96', chu(m4.khung).indexOf('phát sinh 120/216 tiếng, thiếu 96') >= 0);
+  });
+
+  await ca('v1300 Bảng chấm công lọc theo chi nhánh: chọn ở Tháng thì tải đúng chi nhánh, xuất Excel đúng chi nhánh, câu hỏi Khoá kỳ đếm cả tháng, sang Hôm nay vẫn giữ; Mọi chi nhánh thì bỏ lọc', async function () {
+    var DSD = [{ ma: 'd1', ten: 'Quầy Một' }, { ma: 'd2', ten: 'Quầy Hai' }];
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function (ts) {
+      var chung = { ds_diem: DSD, diem: ts.diem || '', ten_diem: ts.diem ? 'Quầy Hai' : '' };
+      if (ts.che_do !== 'thang') return Object.assign({ che_do: 'hom_nay', ngay: HN, dem: {}, dong: ts.diem ? [] : [{ ma: 'L1', ho_ten: 'Người Một', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '05:52' }] }, chung);
+      return Object.assign({ che_do: 'thang', thang: '2026-12', hom_nay: HN, ke_toan: 1, ky: {}, can_sua: 3, nguoi: [
+        { nhan_vien: 'E1', ho_ten: 'Người Một', bo_phan: 'BP1', chu: 'Đi muộn', mau: 'y', mot_phan: ts.diem ? 1 : 0, tong: { cong: 2, gio: 16, di_muon: 1, quen_vao: 0, quen_ra: 0, nghi_phep: 0 }, dong: [] }] }, chung);
+    }, 'vagabond.cham_cong.xuat': function () { return { ten: 'x.xlsx', tep: '' }; }, 'vagabond.bao_cao_ns.xuat_excel': function () { return { ten: 'n.xlsx', tep: '', so_dong: 0 }; } };
+    var m = dungMoi(['Accounts Manager']), cuoi = function () { var g = goiCua(m, 'vagabond.cham_cong.bang_cong'); return [g.length, g[g.length - 1].ts.che_do, g[g.length - 1].ts.diem]; };
+    m.g.bcS = { che_do: 'thang', loc: '', thang: '', ngay: '' };
+    await m.g.scrBangCong(); await tick();
+    bang('ba chip chi nhánh', m.khung.querySelectorAll('[data-bcdiem]').map(function (x) { return x.getAttribute('data-bcdiem'); }), ['', 'd1', 'd2']);
+    bam(q(m, '[data-bcdiem="d2"]')); await tick(); await tick();
+    bang('tải đúng chi nhánh', cuoi(), [2, 'thang', 'd2']);
+    dung('nói rõ còn ca nơi khác', chu(m.khung).indexOf('còn ca ở chi nhánh khác') >= 0);
+    bam(m.chan.querySelectorAll('[data-bcxuat]')[0]); await tick(); await tick();
+    bang('xuất đúng chi nhánh', goiCua(m, 'vagabond.cham_cong.xuat').map(function (x) { return x.ts; }), [{ thang: '2026-12', diem: 'd2' }]);
+    bam(m.chan.querySelectorAll('[data-bckhoa]')[0]); await tick(); await tick();
+    dung('khoá kỳ đếm cả tháng', String(m.g._hoiThan).indexOf('Còn 3 người có dòng cần sửa') === 0);
+    bam(q(m, '[data-bccd="hom_nay"]')); await tick(); await tick();
+    bang('sang Hôm nay vẫn giữ', cuoi().slice(1), ['hom_nay', 'd2']);
+    dung('chi nhánh không có ca nói rõ', chu(m.khung).indexOf('Không có ca nào ở chi nhánh đang lọc (Quầy Hai)') >= 0);
+    bam(m.chan.querySelectorAll('[data-bcxuatngay]')[0]); await tick(); await tick();
+    bang('xuất ngày đúng chi nhánh', JSON.parse(goiCua(m, 'vagabond.bao_cao_ns.xuat_excel')[0].ts.tham_so), { ngay: HN, diem: 'd2', chi: [] });
+    bam(q(m, '[data-bcdiem=""]')); await tick(); await tick();
+    bang('bỏ lọc', [cuoi().slice(1), m.khung.querySelectorAll('[data-bcca]').length], [['hom_nay', ''], 1]);
+    bang('chỉ một chi nhánh thì không bày hàng lọc', m.g.bcLocDiem({ ds_diem: [DSD[0]], diem: '' }), null);
+  });
+
+  await ca('v1300 đổi chi nhánh liên tiếp: câu trả lời muộn của lượt trước không đè lượt sau', async function () {
+    var tra = {};
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function (ts) { return new Promise(function (ok) { tra[ts.diem] = function () { ok({ che_do: 'hom_nay', ngay: HN, dem: {}, diem: ts.diem, ten_diem: 'Quầy ' + ts.diem, dong: [], ds_diem: [] }); }; }); } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '', diem: 'd1' };
+    m.g.scrBangCong(); await tick();
+    m.g.bcS.diem = 'd2'; m.g.scrBangCong(); await tick();
+    tra.d2(); await tick(); tra.d1(); await tick();
+    bang('đang xem', m.g.bcKq.diem, 'd2');
   });
 
   await ca('Codex #637: Bảng chấm công chọn tháng trước rồi Khoá kỳ và Xuất gửi đúng tháng đã chọn', async function () {
