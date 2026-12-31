@@ -12,7 +12,7 @@ from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
 
 gia_lap()
 
-from vagabond import bang_tin as B, giay_bep_bo as BO, giay_bep_so_banh_thuan as G, giay_nop_thuan as T  # noqa: E402
+from vagabond import bang_tin as B, giay_bep_so_banh_thuan as G, giay_nop_thuan as T  # noqa: E402
 
 NAY = date(2027, 1, 5)
 P, K = "Bếp Pastry", "Bếp Baker"
@@ -22,109 +22,93 @@ def _luc(gio, d=NAY):
 	return datetime(d.year, d.month, d.day, gio, 0)
 
 
-def _to(ten, ma=("BTPM00001",), ngay=NAY, bep=P, loai="can_me", **k):
-	return dict({"name": ten, "ngay": ngay, "ngay_nhan": ngay + timedelta(days=1), "bep": bep, "loai": loai, "mon": [{"ma": m, "ten": "Món " + m} for m in ma],
-		"nop_luc": None, "bo_luc": None}, **k)
+def _to(ten, ma="BTPB00001", ngay=NAY, bep=P, **k):
+	return dict({"name": ten, "ngay": ngay, "bep": bep, "loai": T.MON, "mon": [{"ma": ma}], "nop_luc": None, "bo_luc": None}, **k)
 
 
 def _g(**k):
-	return dict({"loai": "can_me", "ngay": "05/01", "can_cho": None, "ten": "", "ma_btp": "", "bep": "", "viet": True, "dong": []}, **k)
+	return dict({"loai": "can_me", "ngay": "05/01", "ten": "", "ma_btp": "", "bep": "", "viet": True, "dong": []}, **k)
 
 
-@ca("v1262 ngày làm của tờ in: trước ngày nhận một ngày, không lùi về hôm qua; không có ngày nhận thì sau 17 giờ là cho ngày mai")
+@ca("v1271 ngày bếp làm một phiếu: trước ngày nhận một ngày; lập tối hôm trước cho ngày mai là việc của ngày mai, KHÔNG phải của hôm đã qua")
 def _ngay():
-	la("nhận mốt", T.ngay_lam(NAY + timedelta(days=2), _luc(9)), NAY + timedelta(days=1))
-	la("nhận hôm nay, in trễ", T.ngay_lam(NAY, _luc(9)), NAY)
-	la("giữa ngày và chiều tối", [T.ngay_lam(None, _luc(16)), T.ngay_lam(None, _luc(17))], [NAY, NAY + timedelta(days=1)])
-	la("giao thừa", T.ngay_lam(date(2027, 1, 1), datetime(2026, 12, 31, 20)), date(2026, 12, 31))
-
-
-@ca("v1262 in lại, in theo cách khác thì không thêm tờ: mọi món đã nằm trên tờ phải nộp của ngày")
-def _in_lai():
-	dang = [_to("1", ("A", "B")), _to("2", ("C",))]
-	la("đã có, thiếu một, rỗng", [T.da_co([{"ma": "A"}, {"ma": "C"}], dang), T.da_co([{"ma": "A"}, {"ma": "D"}], dang), T.da_co([], dang)], [True, False, False])
-	dung("khoá theo tập món, không theo thứ tự; khác bếp thì khác khoá", T.khoa_to(NAY, P, "can_me", ["B", "A"]) == T.khoa_to(NAY, P, "can_me", ["A", "B"]) != T.khoa_to(NAY, K, "can_me", ["A", "B"]))
+	la("nhận mốt, nhận mai", [T.ngay_lam(NAY + timedelta(days=i), _luc(9)) for i in (2, 1)], [NAY + timedelta(days=1), NAY])
+	la("nhận hôm nay, lập sáng nay", T.ngay_lam(NAY, _luc(9)), NAY)
+	la("16 giờ và 17 giờ, nhận mai", [T.ngay_lam(NAY + timedelta(days=1), _luc(x)) for x in (16, 17)], [NAY, NAY + timedelta(days=1)])
+	la("giao thừa", T.ngay_lam(date(2027, 1, 1), datetime(2026, 12, 31, 20)), date(2027, 1, 1))
 	la("tên bếp", [T.ghep_bep(x, [P, K]) for x in ("Pastry", "bếp baker", "Lab", "", "Bếp")], [P, K, "", "", ""])
 
 
-@ca("v1262 khớp ảnh với tờ: theo mã, lệch ngày một hôm vẫn nhận; tờ còn trống, mã lạ, sai bếp, tên hợp nhiều tờ thì KHÔNG báo đã nộp")
+@ca("v1271 chia món cả tuần: mỗi món ghi một lần, chia đều sáu ngày, tối đa 15 món; món chưa có công thức trước; soạn lại KHÔNG thêm quá số, không giao lại món đã ghi hay vừa giao hôm qua")
+def _giao():
+	t2 = date(2027, 1, 4)
+	can = [{"ma": "M%02d" % i, "ten": "Món %02d" % i, "moi": 1 if i == 50 else 0, "me": i} for i in range(60)]
+	giao = lambda to, d=t2, can=can, lan={}: [x["ma"] for x in T.giao_mon(can, to, d, lan)]  # noqa: B006, E731
+	ng = giao([])
+	la("60 món, 6 ngày; chưa có công thức trước, rồi nhiều mẻ nhất", (len(ng), ng[:3]), (10, ["M50", "M59", "M58"]))
+	la("lâu chưa ghi nhất trước", giao([], can=can[:12], lan={m: date(2026, 12, 1) for m in ("M11", "M10")})[:2], ["M09", "M08"])
+	nay = [_to(m, m, t2) for m in ng]
+	la("soạn lại", giao(nay), [])
+	la("phiếu tới thêm 12 món thì bù 2", len(giao(nay, can=can + [{"ma": "X%d" % i, "ten": "x", "me": 1} for i in range(12)])), 2)
+	la("món đã bỏ thì không giao món thay", giao([dict(nay[0], bo_luc=_luc(9))] + nay[1:]), [])
+	la("ghi thêm món ngoài danh sách thì tính vào số của ngày", len(giao([_to("t", "M01", t2, nop_luc=_luc(9, t2))])), 9)
+	mai = giao([dict(x, nop_luc=_luc(15, t2)) for x in nay], t2 + timedelta(days=1))
+	la("ngày thứ hai: 50 món, 5 ngày, không trùng", (len(mai), set(mai) & set(ng)), (10, set()))
+	thieu = giao(nay, t2 + timedelta(days=1))
+	dung("hôm qua chưa ghi thì hôm nay không giao lại", not set(thieu) & set(ng))
+	dung("tới thứ Tư thì xếp sau món chưa giao lần nào", not set(giao(nay, t2 + timedelta(days=2))) & set(ng))
+	la("thứ Năm, tối đa 15; thứ Bảy ít món thì giao hết; Chủ Nhật không giao", [len(giao([], t2 + timedelta(days=i), c)) for i, c in ((3, can), (5, can[:7]), (6, can))], [15, 7, 0])
+	het, to = set(), []
+	for i in range(6):
+		d = t2 + timedelta(days=i)
+		moi = giao(to, d)
+		dung("không món nào giao hai lần", not het & set(moi))
+		het |= set(moi)
+		to += [_to(m, m, d, nop_luc=_luc(15, d)) for m in moi]
+	la("hết tuần đủ 60 món", len(het), 60)
+
+
+DM = T.danh_muc([{"ma": m, "ten": t} for m, t in (("BTPB00001", "BTP Vanilla Chantilly, kem tươi vani"), ("BTPB00002", "Mango Compote, mứt xoài (Cát Chu)"),
+	("BTPB00003", "Plain Dough, bột croissant"), ("BTPB00004", "Matcha Dough, bột croissant matcha"), ("BTPB00005", "Dark Mousse, mousse sô cô la"), ("BTPB00006", "Milk Mousse, mousse sô cô la"))])
+
+
+@ca("v1271 tên viết tay trên sổ, giấy trắng ra đúng món: đủ tên, nửa tiếng Anh, nửa tiếng Việt, không dấu; hợp hai món, một chữ chung, mã lạ thì KHÔNG đoán")
+def _ten():
+	t = lambda ten, ma="": (T.tim_mon(ma, ten, DM) or {}).get("ma")  # noqa: E731
+	la("ra món", [t(x) for x in ("Vanilla Chantilly, kem tươi vani", "VANILLA chantilly", "kem tuoi vani", "Mứt xoài", "mứt xoài (Cát Chu)", "bột croissant", "bột matcha")],
+		["BTPB00001"] * 3 + ["BTPB00002"] * 2 + ["BTPB00003", "BTPB00004"])
+	la("không đoán", [t(x) for x in ("mousse sô cô la", "mousse", "kem", "Kem trứng", "", None, "kem tươi vani dâu")], [None] * 7)
+	la("theo mã, mã thắng tên, mã lạ", [t("Mứt xoài", x) for x in ("btpb00001", "BTPB00099")], ["BTPB00001", None])
+
+
+@ca("v1271 khớp ảnh với món phải ghi: lệch ngày một hôm vẫn nhận; tờ còn trống, Sổ lệnh, hợp hai ngày thì KHÔNG báo đã ghi; món ghi ngoài danh sách giao thì ghi thêm một lần một tuần")
 def _khop():
-	a, b = _to("a", ("BTPM00001", "BTPM00002")), _to("b", ("BTPM00003",))
-	k = lambda *g, to=(a, b), luc=_luc(18): T.khop(list(g), luc, list(to))  # noqa: E731
-	la("hai mục cùng tờ chỉ tính một tờ", k(_g(ma_btp="BTPM00001"), _g(ma_btp="btpm00002")), ["a"])
-	la("chụp hai lần chỉ tính một tờ", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00001")), ["a"])
-	for ten in ("0", "z"):  # tên bản ghi đứng trước hay sau đều không được phân xử
-		ac = _to(ten, ("BTPM00001", "BTPM00009"))
-		la("ảnh tờ A+B, tờ A+C VẪN thiếu", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00002"), to=(a, ac)), ["a"])
-		la("so lại sau khi A+B đã nộp", k(_g(ma_btp="BTPM00001"), _g(ma_btp="BTPM00002"), to=(dict(a, nop_luc=_luc(18)), ac)), [])
-		la("chỉ thấy món chung thì không tính tờ nào", k(_g(ma_btp="BTPM00001"), to=(a, ac)), [])
-		la("chụp cả hai tờ trong một ảnh", sorted(k(*[_g(ma_btp="BTPM0000%d" % i, anh=1) for i in (1, 2, 1, 9)], to=(a, ac))), sorted(["a", ten]))
+	a, b = _to("a"), _to("b", "BTPB00002")
+	k = lambda *g, to=(a, b), luc=_luc(18): T.khop(list(g), luc, list(to), DM)  # noqa: E731
+	x = lambda *g, **q: k(*g, **q)[0]  # noqa: E731
+	la("theo mã, theo tên viết tay, chụp hai lần", [x(_g(ma_btp="BTPB00001")), x(_g(ten="kem tươi vani")), x(_g(ma_btp="BTPB00001"), _g(ten="Vanilla Chantilly"))], [["a"]] * 3)
+	la("lệch một ngày", x(_g(ma_btp="BTPB00002", ngay="04/01")), ["b"])
+	la("còn trống, sổ lệnh, rác", k(_g(ma_btp="BTPB00001", viet=False), _g(loai="so_lenh", ma_btp="BTPB00001"), None, "x"), ([], []))
+	la("rỗng", k(*[]), ([], []))
+	la("món đã bỏ", k(_g(ma_btp="BTPB00001"), to=(dict(a, bo_luc=_luc(9)),)), ([], []))
 	hq, mai = _to("hq", ngay=NAY - timedelta(days=1)), _to("mai", ngay=NAY + timedelta(days=1))
-	sang = lambda *to, luc=_luc(8): k(_g(ma_btp="BTPM00001", ngay=None), to=to, luc=luc)  # noqa: E731
-	la("sáng nay gửi giấy không ghi ngày: hai ngày cùng món thì không đoán; hôm qua đã nộp trước đó, hay đã quá trưa, thì là của hôm nay", [sang(hq, a), sang(dict(hq, nop_luc=_luc(7)), a), sang(hq, a, luc=_luc(13)), sang(hq)], [[], ["a"], ["a"], ["hq"]])
-	la("chính ảnh đã nộp cho hôm qua so lại thì không ăn sang hôm nay", sang(dict(hq, nop_luc=_luc(8)), a), [])
-	la("ghi lệch ngày mà hôm trước hôm sau đều có thì không đoán", k(_g(ma_btp="BTPM00001"), to=(hq, mai)), [])
-	la("mã khác hẳn thì không ghép theo tên", k(_g(ma_btp="BTPM00077", ten="Món BTPM00001")), [])
-	la("lệch một ngày", k(_g(ma_btp="BTPM00003", ngay="04/01")), ["b"])
-	la("lệch hai ngày thì không", k(_g(ma_btp="BTPM00003", ngay="03/01")), [])
-	la("tờ còn trống", k(_g(ma_btp="BTPM00003", viet=False)), [])
-	la("sai bếp", k(_g(ma_btp="BTPM00003", bep="Baker")), [])
-	la("đúng bếp", k(_g(ma_btp="BTPM00003", bep="Pastry")), ["b"])
-	la("tên trùng hai tờ thì không đoán", k(_g(ten="Kem trứng"), to=(_to("x", mon=[{"ma": "1", "ten": "Kem trứng dâu"}]), _to("y", mon=[{"ma": "2", "ten": "Kem trứng cam"}]))), [])
-	la("một chữ chung thì không đoán", k(_g(ten="Kem"), to=(_to("x", mon=[{"ma": "1", "ten": "Kem trứng"}]),)), [])
-	la("tên đúng một tờ", k(_g(ten="kem TRỨNG"), to=(_to("x", mon=[{"ma": "1", "ten": "Kem trứng"}]), _to("y", mon=[{"ma": "2", "ten": "Kem trứng cam"}]))), ["x"])
-	la("gửi quá nửa đêm, giấy không ghi ngày", k(_g(ten="Món BTPM00003", ngay=None), luc=_luc(1, NAY + timedelta(days=1))), ["b"])
-	qua = _to("q", ("BTPM00003",), ngay=NAY - timedelta(days=1), nop_luc=_luc(15, NAY - timedelta(days=1)))
-	la("ảnh hôm qua so lại không ăn sang tờ cùng món hôm nay", k(_g(ma_btp="BTPM00003", ngay="04/01"), to=(qua, b), luc=_luc(15, NAY - timedelta(days=1))), [])
-	la("ảnh hôm nay vẫn vào tờ hôm nay", k(_g(ma_btp="BTPM00003"), to=(qua, b)), ["b"])
-	la("rác", k(None, "x", {"loai": "khac"}), [])
+	sang = lambda *to, luc=_luc(8): x(_g(ma_btp="BTPB00001", ngay=None), to=to, luc=luc)  # noqa: E731
+	la("sáng nay gửi giấy không ghi ngày: hai ngày cùng món thì không đoán; hôm qua đã ghi trước đó, hay đã quá trưa, thì là của hôm nay",
+		[sang(hq, a), sang(dict(hq, nop_luc=_luc(7)), a), sang(hq, a, luc=_luc(13)), sang(hq)], [[], ["a"], ["a"], ["hq"]])
+	la("chính ảnh đã tính cho hôm qua so lại thì không ăn sang hôm nay", sang(dict(hq, nop_luc=_luc(8)), a), [])
+	la("ghi lệch ngày mà hôm trước hôm sau đều có thì không đoán", k(_g(ma_btp="BTPB00001"), to=(hq, mai)), ([], []))
+	la("gửi quá nửa đêm, giấy không ghi ngày", x(_g(ten="mứt xoài", ngay=None), luc=_luc(1, NAY + timedelta(days=1))), ["b"])
+	them = lambda *g, **q: [(y["ma"], y["ngay"].day) for y in k(*g, **q)[1]]  # noqa: E731
+	la("ngoài danh sách giao, chụp hai lần", them(_g(ten="Plain Dough"), _g(ten="bột croissant")), [("BTPB00003", 5)])
+	la("đã ghi hôm trước trong tuần thì thôi", them(_g(ma_btp="BTPB00003"), to=(_to("c", "BTPB00003", NAY - timedelta(days=1), nop_luc=_luc(15, NAY - timedelta(days=1))),)), [])
+	la("đã ghi tuần trước thì thêm", them(_g(ma_btp="BTPB00003"), to=(_to("c", "BTPB00003", date(2027, 1, 2), nop_luc=_luc(15, date(2027, 1, 2))),)), [("BTPB00003", 5)])
+	la("giấy cũ gửi quá trưa hôm sau, hay đề ngày chưa tới: tính cho ngày gửi", [them(_g(ma_btp="BTPB00003", ngay=d)) for d in ("03/01", "08/01")], [[("BTPB00003", 5)]] * 2)
+	la("giấy hôm qua gửi sáng nay vẫn là hôm qua", them(_g(ma_btp="BTPB00003", ngay="04/01"), luc=_luc(9)), [("BTPB00003", 4)])
+	la("mã lạ", k(_g(ma_btp="BTPB00099", ten="mứt xoài")), ([], []))
+	dung("lời dặn máy đọc có mã, đã viết hay chưa, sổ tay và giấy trắng", all(y in G.HOI for y in ('"ma_btp"', '"viet"', "sổ tay hay giấy trắng")))
 
 
-@ca("v1262 Sổ lệnh khớp theo ngày nhận in trên tờ trước, ngày bếp viết sau; hai bếp mà giấy không rõ bếp thì không đoán")
-def _so_lenh():
-	p, b = _to("p", ("so_lenh",), loai="so_lenh"), _to("b", ("so_lenh",), loai="so_lenh", bep=K)
-	g = lambda **k: _g(**dict({"loai": "so_lenh", "ngay": None}, **k))  # noqa: E731
-	la("theo ngày nhận", T.khop([g(can_cho="06/01", bep="Pastry")], _luc(18), [p, b]), ["p"])
-	la("hai bếp hai tờ", T.khop([g(can_cho="06/01", bep="Pastry"), g(can_cho="06/01", bep="Baker")], _luc(18), [p, b]), ["p", "b"])
-	la("không rõ bếp", T.khop([g(can_cho="06/01")], _luc(18), [p, b]), [])
-	la("ngày nhận khác", T.khop([g(can_cho="09/01", bep="Pastry")], _luc(18), [p, b]), [])
-
-
-@ca("v1262 Sổ lệnh 15 món in hai trang là hai tờ phải nộp: ảnh một trang KHÔNG tính trang kia, ảnh gộp hai trang tính đủ, in lại nhận ra trang cũ")
-def _nhieu_trang():
-	from vagabond.giay_bep_thuan import chia_so_lenh
-
-	nhan = NAY + timedelta(days=1)
-	mon = [{"ma": "TP%03d" % i, "ten": "Bánh %02d" % i, "can": 1, "bep": "Pastry"} for i in range(15)]
-	trang = T.trang_so_lenh([ds for _b, ds in chia_so_lenh(mon)], nhan)
-	la("hai tờ, tên", [x["ten"] for x in trang], ["Sổ lệnh sản xuất cho ngày 06/01, tờ 1", "Sổ lệnh sản xuất cho ngày 06/01, tờ 2"])
-	to = [_to(str(i), loai="so_lenh", mon=x["mon"]) for i, x in enumerate(trang, 1)]
-	g = lambda *ma, **k: _g(**dict({"loai": "so_lenh", "ngay": None, "can_cho": "06/01", "bep": "Pastry", "dong": [{"ma": m, "ten": "", "so": 1} for m in ma]}, **k))  # noqa: E731
-	k = lambda *gs, to=to: T.khop(list(gs), _luc(18), to)  # noqa: E731
-	la("trang một, chụp hai lần", k(g("TP000", "TP003"), g("TP000")), ["1"])
-	la("trang hai", k(g("TP014")), ["2"])
-	la("máy đọc gộp hai trang", k(g("TP001", "TP014")), ["1", "2"])
-	la("không đọc được món nào thì không đoán", k(g()), [])
-	la("chỉ có tên", k(g(dong=[{"ma": "", "ten": "bánh 14", "so": 2}])), ["2"])
-	la("trang một nộp rồi, gửi lại ảnh trang một", k(g("TP000"), to=[dict(to[0], nop_luc=_luc(15)), to[1]]), [])
-	la("in lại cùng ngày nhận, ngày nhận khác, tờ trống", [(T.so_lenh_cu(trang[1], d, to) or {}).get("name") for d in (nhan, nhan + timedelta(days=1), None)], ["2", None, "2"])
-	# Phiếu thêm hai món đứng đầu rồi in lại: món 12, 13 trôi từ trang một sang trang hai.
-	them = [{"ma": "TPX%d" % i, "ten": "Bánh 0%s" % c, "can": 1, "bep": "Pastry"} for i, c in enumerate("ab")]
-	moi = T.trang_so_lenh([ds for _b, ds in chia_so_lenh(them + mon)], nhan)
-	dung("món 13 trôi trang", "TP013" in [m["ma"] for m in moi[1]["mon"]])
-	sau = [dict(t, mon=T.gop_mon(t["mon"], x["mon"])) for t, x in zip(to, moi)]
-	cu1 = g(*["TP%03d" % i for i in range(14)])
-	la("ảnh trang một bản in trước: trang hai VẪN thiếu", k(cu1, to=sau), ["1"])
-	la("trang một đã nộp, ảnh cũ so lại: trang hai VẪN thiếu", k(cu1, to=[dict(sau[0], nop_luc=_luc(15)), sau[1]]), [])
-	la("chỉ thấy món đã trôi thì không đoán", k(g("TP013"), to=sau), [])
-	la("trang hai bản mới", k(g("TP013", "TP014"), to=sau), ["2"])
-	la("không đọc được ngày nhận, hai ngày nhận cùng món thì không đoán", k(g("TP000", can_cho=None), to=to + [dict(to[0], name="3", ngay_nhan=nhan + timedelta(days=1))]), [])
-	muon = [dict(t, creation=_luc(19)) for t in to]
-	la("ảnh gửi trước lúc in", (k(g("TP014"), to=muon), T.khop([_g(ma_btp="BTPM00001")], _luc(18), [_to("a", creation=_luc(19))])), ([], []))
-	la("một bếp hai cách ghi", T.goc_bep("Bếp Pastry"), T.goc_bep("Pastry"))
-
-
-@ca("v1262 ngày đủ giấy: nộp hết trước 12 giờ trưa hôm sau; nộp trễ, ngày không in tờ nào thì KHÔNG đủ; tờ quản lý đã bỏ thì không tính")
+@ca("v1262 ngày đủ giấy: nộp hết trước 12 giờ trưa hôm sau; nộp trễ, ngày không giao món nào thì KHÔNG đủ; món quản lý đã bỏ thì không tính")
 def _du():
 	mai = NAY + timedelta(days=1)
 	dem = lambda to, bay: T.dem_ngay(to, NAY, bay)["du"]  # noqa: E731
@@ -142,6 +126,8 @@ def _tuan():
 	to = lambda n: [_to(str(i), ngay=t2 + timedelta(days=i), nop_luc=_luc(15, t2 + timedelta(days=i))) for i in n]  # noqa: E731
 	cn = t2 + timedelta(days=6)
 	la("năm ngày đạt", (T.tuan(to(range(5)), t2, _luc(13, cn), 5)["so"], T.tuan(to(range(5)), t2, _luc(13, cn), 5)["dat"]), (5, 1))
+	ba = T.tuan(to((0,)) + [_to("thiếu", ngay=t2 + timedelta(days=2))], t2, _luc(13, t2 + timedelta(days=3)), 5)["ngay"]
+	la("đủ, không in, thiếu, còn hạn", [(x["du"], x["in"]) for x in ba[:4]], [(1, 1), (0, 0), (0, 1), (None, 0)])
 	la("bốn ngày cộng Chủ Nhật không đạt", T.tuan(to((0, 1, 2, 3, 6)), t2, _luc(13, cn), 5)["dat"], 0)
 	la("mốc chốt", [T.tuan_chot_duoc(t2, _luc(12, cn)), T.tuan_chot_duoc(t2, _luc(12, cn) + timedelta(seconds=1))], [False, True])
 	la("câu", [T.cau_tuan(3, 0), T.cau_tuan(3, 5), T.cau_tuan(5, 5)], ["Tuần này đủ giấy 3 ngày", "Đủ giấy 3 ngày, còn cần 2 ngày", "Đủ giấy 5 ngày, tuần này đạt"])
@@ -173,17 +159,7 @@ def _nhac():
 	k = T.moc_nhac([c], _luc(10), ())[0][0]
 	la("đã nhắc", n(_luc(11), {k: 1}), [])
 	la("một người hai dòng lịch trùng", len(T.moc_nhac([c, c], _luc(10), ())), 1)
-	la("câu", T.cau_nhac(5, ["A", "B", "C", "D", "E"]), ("Còn thiếu 5 tờ giấy", "A, B, C và 2 tờ khác. Mở Bảng thông báo ở Nhân sự, xung phong nhận một tờ."))
-
-
-@ca("v1262 giấy in theo bộ: mỗi tờ giấy một tờ phải nộp kèm mọi mã trên tờ; tờ chỉ có phần ráp bánh thì không đòi nộp")
-def _bo():
-	kh = lambda ma, to: {"ma": ma, "ten": "Món " + ma, "to": to}  # noqa: E731
-	bo = [{"bep": P, "ten": "Mẫu Dâu", "rap": [{"to": 1}], "khoi": [kh("A", 2), kh("B", 2), kh("C", 3)]}, {"bep": K, "ten": "Dùng chung", "rap": [], "khoi": [kh("D", 1)]}]
-	la("tờ", [(x["bep"], x["ten"], [m["ma"] for m in x["mon"]]) for x in BO.to_phai_nop(bo)], [(P, "Mẫu Dâu, tờ 2/3", ["A", "B"]), (P, "Mẫu Dâu, tờ 3/3", ["C"]), (K, "Dùng chung", ["D"])])
-	la("một bếp", [x["ten"] for x in BO.to_phai_nop(bo, K)], ["Dùng chung"])
-	la("máy đọc giữ ô mới, không cắt ở 20 mục", len(G.to_giay_bep({"to": [_g(ma_btp="M%d" % i) for i in range(25)]}, 1)), 25)
-	dung("lời dặn máy đọc có mã, bếp, đã viết hay chưa", all('"%s"' % x in G.HOI for x in ("ma_btp", "bep", "viet")))
+	la("câu", T.cau_nhac(5, ["A", "B", "C", "D", "E"]), ("Còn 5 món chưa ghi giấy", "A; B; C và 2 món khác. Ghi vào phiếu, sổ tay hay giấy trắng đều được, rồi chụp gửi nhóm Zalo bếp."))
 
 
 def _tin(**k):
@@ -218,7 +194,7 @@ def _le():
 	la("thêm tay", B.le_sap_toi(NAY, [], ["2027-01-06"], []), (date(2027, 1, 6), "Ngày lễ"))
 
 
-@ca("v1262 màn: tối đa 5 tờ rồi Xem tất cả, chữ người nhập được thoát, tờ đã có người nhận thì không còn nút xung phong, nút ⋯ chỉ cho quản lý")
+@ca("v1271 màn: 5 món đầu rồi Xem thêm, chữ người nhập được thoát, món đã ghi hay đã có người nhận thì KHÔNG còn nút xung phong, nút ⋯ chỉ cho quản lý, danh sách chưa soạn thì không báo là không có món")
 def _man():
 	if not shutil.which("node"):
 		return
@@ -227,11 +203,14 @@ def _man():
 	ma = s[s.index("var BTB_MAU ="):s.index("var btbS =")]
 	js = """function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')} var CC_CUA={hinh:function(){return '<path/>'}};
 %s
-function G(sua){return {bep:'B',xong:1,tong:7,doc:1,sua:sua,cau:'c',tuan:[],thieu:[{ma:'1',ten:'<b>x</b>',nhan:''},{ma:'2',ten:'y',nhan:'N',cua_toi:0},{ma:'3',ten:'z',nhan:'T',cua_toi:1},{ma:'4',ten:'a'},{ma:'5',ten:'b'},{ma:'6',ten:'c'}]}}
+function G(sua,k){return Object.assign({bep:'B',sua:sua,cau:'c',tuan:[{t:'T2',du:0,in:0},{t:'T3',du:0,in:1}],phai:[{ma:'1',ten:'<b>x</b>',nhan:''},{ma:'2',ten:'y',nhan:'N',cua_toi:0},{ma:'3',ten:'z',nhan:'T',cua_toi:1},{ma:'4',ten:'a'},{ma:'5',ten:'b'},{ma:'6',ten:'c',xong:1}],
+ tre:[{ma:'7',ten:'q'}],banh:['<b>x','b2','b3','bánh bốn'],khong:['k1','k2']},k)}
 function T(n){var r=[];for(var i=0;i<n;i++)r.push({ma:'t'+i,nhan:'n',ten:'<i>',phu:'',mau:'trang',dinh:'#000'});return r}
 function D(s,k){return s.split(k).length-1}
-var M={het:0,giay:{}},a=btbBang({giay:[G(0)],to:T(7)},M),b=btbBang({giay:[G(1)],to:T(7)},{het:1,giay:{B:1}}),c=btbBang({giay:[],to:[]},M);
-console.log(JSON.stringify([D(a,'data-btbto='),D(a,'còn 3 tờ'),D(a,'data-btblam='),D(a,'data-btbthoi='),D(a,'data-btbsua='),D(a,'Xem cả 6 tờ'),D(b,'data-btbto='),D(b,'data-btblam='),D(b,'data-btbsua='),D(a+b,'<b>x')+D(a+b,'<i>'),D(c,'chưa có tin nào'),D(c,'data-btbghim')]));""" % ma
+var M={het:0,giay:{}},a=btbBang({giay:[G(0)],to:T(7)},M),b=btbBang({giay:[G(1)],to:T(7)},{het:1,giay:{'p|B':1,'b|B':1}}),c=btbBang({giay:[],to:[]},M),d=btbBang({giay:[G(0,{phai:[],tre:[],banh:[],khong:[],chua:1})],to:[]},M);
+console.log(JSON.stringify({a:[D(a,'data-btbto='),D(a,'còn 3 tờ'),D(a,'data-btblam='),D(a,'data-btbthoi='),D(a,'data-btbsua='),D(a,'Xem thêm 1 món'),D(a,'Phải ghi 6 món'),D(a,'Đã ghi 1, còn 5'),D(a,'Hôm qua còn thiếu'),D(a,'bánh bốn')],
+ b:[D(b,'data-btbto='),D(b,'data-btblam='),D(b,'data-btbsua='),D(b,'✓ Đã ghi'),D(b,'Thu gọn'),D(b,'bánh bốn')], thoat:D(a+b,'<b>x')+D(a+b,'<i>'), c:[D(c,'chưa có tin nào'),D(c,'data-btbghim')], dau:[D(a,'"không tính"'),D(a,'"chưa đủ giấy"')],
+ d:[D(d,'Đang soạn danh sách'),D(d,'không có món nào'),D(d,'Không cần ghi'),D(d,'Hôm qua')]}));""" % ma
 	r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
 	dung("chạy được: %s" % r.stderr[-300:], r.returncode == 0)
-	la("đếm", json.loads(r.stdout), [4, 1, 2, 1, 0, 1, 7, 4, 6, 0, 1, 0])
+	la("đếm", json.loads(r.stdout), {"a": [4, 1, 4, 1, 0, 2, 1, 1, 1, 0], "b": [7, 4, 6, 1, 2, 1], "thoat": 0, "c": [1, 0], "dau": [1, 1], "d": [1, 0, 0, 0]})

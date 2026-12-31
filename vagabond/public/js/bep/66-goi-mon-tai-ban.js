@@ -225,7 +225,7 @@ async function gmbXongTroGiup(ma, veLai) {
 }
 
 function gmbCoNuoc(x) {
-  return (x.mon || []).some(function (m) { return posLaNuoc({ item_code: m.ma, nhom: m.nhom }); });
+  return !!x.pha || (x.mon || []).some(function (m) { return posLaNuoc({ item_code: m.ma, nhom: m.nhom }); });
 }
 
 function gmbThe(x) {
@@ -334,7 +334,15 @@ async function gmbNhan(ma, ov) {
   GMB_DS = GMB_DS.filter(function (d) { return d.ma !== ma; });
   gmbVeDai();
   if (ov && ov.parentNode) ov.remove();
-  if (w !== 'khong' && w !== 'chan') await posInPhieuMon(kq.phieu, w, true);
+  /* Lượt QR đã nhận được tính là đã ra phiếu (vagabond/phieu_mon.py). Giấy không ra
+     thì báo lại máy chủ, để nút In phiếu làm món trên bill in bù đúng lượt này. */
+  var raGiay = w !== 'chan' && !(w === 'khong' && posMonNuoc(kq.phieu.mon).length);
+  if (raGiay && w !== 'khong') {
+    if (kq.them_vao) kq.phieu.nhan_phieu = 'GỌI THÊM';
+    try { await posInPhieuMon(kq.phieu, w, true); } catch (e2) { raGiay = false; }
+  }
+  if (!raGiay) { try { await api('vagabond.phieu_mon.khong_ra', { luot: ma }); } catch (e3) { } }
+  if (!raGiay && w !== 'chan') toast('Phiếu pha chế chưa ra. Mở phiếu tạm tính bàn ' + kq.ban + ' và bấm In phiếu làm món.', 6000);
   else if (w === 'chan') toast('Chưa in được phiếu pha chế: trình duyệt chặn cửa sổ in. Mở phiếu tạm tính bàn ' + kq.ban + ' và bấm in phiếu món.', 6000);
   toast((kq.them_vao ? 'Đã thêm món vào phiếu tạm tính bàn ' : 'Đã lập phiếu tạm tính bàn ') + kq.ban + ' (' + (kq.bill || '') + ').', 4000);
   go(function () { return scrPosBill(kq.hoa_don); });

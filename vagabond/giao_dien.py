@@ -181,4 +181,13 @@ def ngu_canh(context=None):
 			frappe.log_error(title="Giao diện ui-b: không gắn được trạng thái, dùng giao diện cũ")
 		except Exception:
 			pass
+	# Logo theo dịp (v1271). Khối riêng: hỏng thì chỉ mất logo dịp, giao diện không đổi.
+	try:
+		from vagabond import logo_dip
+
+		dip = logo_dip.dau_trang(logo_dip.dip_hom_nay())
+		if dip:
+			context["head_include"] = (context.get("head_include") or "") + "\n" + dip
+	except Exception:
+		pass
 	return context

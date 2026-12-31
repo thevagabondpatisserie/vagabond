@@ -112,19 +112,32 @@ def _():
 	la("bán thêm 5 thì vừa hết", M.con_sau_khi_them(dong, [], "B", 5), (0, []))
 
 
+class _Dong(dict):
+	"""Dòng bảng con: gán bằng dấu chấm rồi đọc bằng .get() phải ra số vừa gán, như Document thật."""
+	def __getattr__(self, k):
+		try:
+			return self[k]
+		except KeyError:
+			raise AttributeError(k)
+
+	def __setattr__(self, k, v):
+		self[k] = v
+
+
 class _Mua(dict):
 	"""Bản ghi mùa giả, đủ cho mua_vu_dem.luu và chot: một món, máy đang còn bán 70, khách đang giữ 30."""
+	goc = 70
+
 	def __init__(self):
 		import frappe
 		super().__init__(don_mua=json.dumps({"don": [T.don_goi(_don("CU", "2026-12-19", 10)), T.don_goi(_don("MAI", MAI, 20))]}), don_doc_luc=MOC, chot_ton=[])
 		self.name, self.flags, self.tu_ngay, self.den_ngay = "MUA", frappe._dict(), "2026-12-01", "2026-12-24"
-		self.don_doc_luc, self.dong = MOC, [frappe._dict(ma_hang="B", ten_banh="Bánh B", san_xuat=100, nha_in_giao=0, co_the_ban=70, don_khac=0)]
+		self.don_doc_luc, self.dong = MOC, [_Dong(ma_hang="B", ten_banh="Bánh B", san_xuat=100, nha_in_giao=0, co_the_ban=70, don_khac=0)]
 
 	chot_ton = property(lambda self: self["chot_ton"])
 
 	def append(self, bang, dong):
-		import frappe
-		self[bang].append(frappe._dict(dict({"ghi_chu": "", "chot_boi": "", "dem_ngay": "", "dem_tu": 0, "dem_quay": 0, "cho_chot": 0}, **dong)))
+		self[bang].append(_Dong(dict({"ghi_chu": "", "chot_boi": "", "dem_ngay": "", "dem_tu": 0, "dem_quay": 0, "cho_chot": 0}, **dong)))
 
 	def remove(self, x):
 		self["chot_ton"][:] = [y for y in self["chot_ton"] if y is not x]
@@ -132,7 +145,7 @@ class _Mua(dict):
 	def save(self, **k):
 		hl = [x for x in self["chot_ton"] if not x.cho_chot and x.ap_mua]
 		assert len(hl) < 2, "hai dòng cùng có hiệu lực"
-		self.dong[0].co_the_ban = hl[0].so_luong - 20 if hl else 70
+		self.dong[0].co_the_ban = hl[0].so_luong - 20 if hl else self.goc
 
 	@property
 	def web(self):
@@ -158,7 +171,7 @@ def _dem_gia(ham):
 	with um.patch.object(MD, "getdate", ngay), um.patch.object(MD, "now_datetime", lambda: datetime.datetime.fromisoformat(DEM)), um.patch.object(M, "mua_dang_chay", lambda *a: ["MUA"]), \
 			um.patch.object(frappe, "get_doc", lambda *a, **k: doc, create=True), um.patch.object(frappe, "throw", nem, create=True), \
 			um.patch.object(frappe, "session", frappe._dict(user="nguoi"), create=True), um.patch.object(MD, "_so_quay", lambda *a: ({}, {})), um.patch.object(MD, "_bill_nay", lambda d: []), \
-			um.patch.object(MD, "_van_don", lambda ds: {}), um.patch.object(MD, "sx_toi", lambda d, n: {"B": 100}), um.patch.object(MD, "la_quan_ly", lambda: ql[0]), \
+			um.patch.object(MD, "_van_don", lambda ds: {}), um.patch.object(MD, "sx_toi", lambda d, n: {"B": d.dong[0].san_xuat}), um.patch.object(MD, "la_quan_ly", lambda: ql[0]), \
 			um.patch.object(M, "_ban_ghi_mua", lambda m: doc), um.patch.object(M, "bang_ngay", lambda *a: {}), um.patch.object(M, "getdate", ngay), um.patch.object(M, "now_datetime", lambda: DEM), \
 			um.patch.object(frappe, "PermissionError", ValueError, create=True), um.patch.dict(sys.modules, {"vagabond.ban_hang": types.SimpleNamespace(_kiem_quyen=lambda *a: None)}), um.patch.object(frappe, "db", um.Mock(), create=True):
 		def chot():
@@ -245,4 +258,33 @@ def _():
 		la("quản lý sửa được, vào số cả mùa", (doc.web, len(doc.chot_ton)), (60, 1))
 		doc.mo(0, 1)
 		la("quản lý gỡ thì về số máy", doc.web, 70)
+	_dem_gia(chay)
+
+
+@ca("v1270 món mùa trước chưa ai ghi số làm: đếm lần đầu ra 0 đúng bằng số máy vẫn chờ quản lý nhận; đã nhận mà khách huỷ hết thì vẫn còn trong tấm đếm")
+def _():
+	from vagabond import mua_vu_dem as MD
+
+	def chay(doc, luu, chot, vai, dang):
+		d = doc.dong[0]
+		doc.goc = d.co_the_ban = -30
+		d.san_xuat, d.da_dat = 0, 30
+		luu(0)
+		x = dang()
+		la("đếm 0, máy cũng 0, vẫn chờ nhận", (x.dem_may, x.cho_chot, x.chot_boi, MD._da_co_so(doc, "B"), MD._ket(x)["lech"], MD._ket(x)["cho"]), (0, 1, "", False, 0, 1))
+		dung("nói rõ vì sao", T.CAU_CHUA_SO in x.dem_ghi)
+		luu(0)
+		la("lưu lại lần nữa vẫn chờ, không chồng dòng", (dang().cho_chot, len(doc.chot_ton)), (1, 1))
+		d.da_dat = 0
+		dung("khách huỷ hết lúc còn chờ nhận: món vẫn ở tấm đếm cho quản lý nhận", "B" in MD.ma_dem(doc))
+		d.da_dat = 30
+		luu(35)
+		chot()
+		la("nhận rồi thì có hiệu lực", (MD._da_co_so(doc, "B"), dang().cho_chot), (True, 0))
+		luu(35)
+		la("đếm lại đúng số đã nhận thì không phải nhận lần nữa", (dang().cho_chot, len(doc.chot_ton)), (0, 1))
+		d.da_dat = 0
+		la("khách huỷ hết mà còn bánh: vẫn phải đếm", (MD.ma_dem(doc), MD._ban_het(doc, d)), ({"B"}, False))
+		luu(34)
+		la("vẫn lưu được lần đếm sau", dang().dem_tu, 34)
 	_dem_gia(chay)

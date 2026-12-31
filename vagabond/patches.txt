@@ -1043,5 +1043,17 @@ vagabond.patches.v1262_hang_tang_xuat_kho
 vagabond.patches.dong_bo_cau_truc #v1266
 vagabond.patches.v1266_hach_toan_ban_2027
 vagabond.patches.dong_bo_cau_truc #v1269
+vagabond.patches.dong_bo_cau_truc #v1270
+vagabond.patches.dong_bo_cau_truc #v1271
+vagabond.patches.dong_bo_cau_truc #v1272
 vagabond.patches.dong_bo_cau_truc #v1273
+vagabond.patches.dong_bo_cau_truc #v1274
+vagabond.patches.dong_bo_cau_truc #v1275
+vagabond.patches.dong_bo_cau_truc #v1276
+vagabond.patches.dong_bo_cau_truc #v1277
+vagabond.patches.dong_bo_cau_truc #v1278
+vagabond.patches.dong_bo_cau_truc #v1279
+vagabond.patches.dong_bo_cau_truc #v1280
+vagabond.patches.dong_bo_cau_truc #v1281
+vagabond.patches.dong_bo_cau_truc #v1282
 vagabond.patches.dong_bo_cau_truc #v1284
