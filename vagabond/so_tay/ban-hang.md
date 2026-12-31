@@ -422,9 +422,27 @@ Từ khoá: in bill, in hoá đơn, in lại, tạm tính, in tạm, phiếu là
 | Tem lệch | Ở Máy in bấm [[In thử căn tem]], sửa ô Dịch ngang, Dịch dọc, bấm [[Lưu căn tem]], tải lại app ở quầy |
 
 **Lưu ý**
-- In lại bill không tự in lại phiếu làm món, tránh bar pha thêm ly.
+- Khách gọi thêm, kẹt giấy: xem mục Phiếu làm món chỉ ra món mới.
 - Phiếu tạm tính in kèm mã QR chuyển khoản đủ ba góc vuông (v655 sửa lỗi mã chỉ còn một góc); khách quét, SePay tự khớp theo mã bill.
 - Tạm tính còn treo hiện trong bảng chốt ca; cuối ca phải chốt hoặc huỷ.
+
+## Phiếu làm món chỉ ra món mới
+Từ khoá: phiếu làm món, phiếu pha chế, in lại phiếu, in trùng, gọi thêm, kẹt giấy, mất phiếu, GỌI THÊM, IN LẠI, quầy bar
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quầy bar | Bán tại quầy (/ban-tai-quay) | [[In phiếu làm món]], [[In lại cả bill]] |
+
+Từ v1272 mỗi ly nước chỉ tự ra phiếu một lần, dù in ở máy nào.
+
+**Các bước**
+1. In hoá đơn thì phiếu làm món tự ra kèm, chỉ gồm món chưa ra phiếu. Món đã ra lúc nhận đơn QR không in lại.
+2. Khách gọi thêm khi chưa trả tiền: thêm món vào bill, bấm [[In phiếu làm món]]. Tờ ra ghi GỌI THÊM và chỉ có món mới.
+3. Kẹt giấy, mất phiếu: bấm [[In phiếu làm món]], chọn [[In lại cả bill]]. Tờ ra ghi IN LẠI - KHÔNG PHA THÊM.
+
+**Lưu ý**
+- Đổi đá, đường hay ghi chú của ly đã in thì phiếu không tự ra lại: báo quầy bar, hoặc in lại cả bill.
+- Tờ ghi KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA là tờ in lúc mất mạng: quầy bar dò lại món đã làm.
 
 ## Sửa hoá đơn đã lưu và xin mã OTP quản lý
 Từ khoá: sửa bill, sửa hoá đơn, đổi món, sửa giá, đổi phương thức thanh toán, OTP, mã quản lý, mã 6 số, xin mã, bill bị khoá, PIN
@@ -2755,6 +2773,7 @@ Trang khách gọi món có hai nút lớn Bánh và Đồ uống; chọn Bánh 
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
 2. Bấm [[Nhận đơn và in phiếu pha chế]], hoặc [[Từ chối đơn]] kèm lý do. Đơn dài thì kéo xem món; hai nút luôn ở đáy thẻ.
+   Phiếu chỉ có món của lượt vừa nhận; khách gọi thêm thì tờ mới ghi GỌI THÊM.
 3. Khách bấm chuông thì thẻ đỏ hiện: tới bàn rồi bấm [[Đã tới bàn]].
 4. Tính tiền: bấm [[Mở bill bàn]].
 5. In mã QR: xem mục In mã QR bàn theo khu.

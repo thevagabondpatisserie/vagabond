@@ -23627,7 +23627,7 @@ function posQrSheet(soPhieu, tien, siName, nguon, maDiem, pt) {
       clearInterval(pid); ov.remove(); posHomNayTxt = null; go(scrPosDs, true);
       return;
     }
-    if (e.target.hasAttribute('data-pm')) { if (posBillVua) posInPhieuMon(posBillVua); return; }
+    if (e.target.hasAttribute('data-pm')) { if (posBillVua) posPhieuMonMoi(posBillVua); return; }
     if (e.target.hasAttribute('data-tem')) { if (posBillVua) posInTemLy(posBillVua); return; }
     if (!e.target.hasAttribute('data-y')) return;
     var ghiSo = !!(e.target.hasAttribute('data-gs') && siName);
@@ -23827,7 +23827,7 @@ async function posLuuDon() {
   document.body.appendChild(ov);
   ov.onclick = function (e) {
     if (e.target.hasAttribute('data-in')) { posInBill(posBillVua); ov.remove(); go(scrPosDs, true); return; }
-    if (e.target.hasAttribute('data-pm')) { posInPhieuMon(posBillVua); return; }
+    if (e.target.hasAttribute('data-pm')) { posPhieuMonMoi(posBillVua); return; }
     if (e.target.hasAttribute('data-tem')) { posInTemLy(posBillVua); return; }
     if (e.target.hasAttribute('data-ds')) { ov.remove(); go(scrPosDs, true); return; }
     if (e.target === ov || e.target.hasAttribute('data-y')) { ov.remove(); go(scrPosQuay, true); }
@@ -23841,18 +23841,10 @@ async function posLuuDon() {
    vong qua man Doanh thu Sales cua ai het. */
 var posBillVua = null;
 
-/* Nhung hoa don DA tu in phieu lam mon kem theo, de khoi in lai lan hai.
-
-   Vi sao can nho: bam "In lai" mot to bill la chuyen thuong - giay ket, to
-   bill mo chu, khach xin them mot to. Nhung mon nuoc thi da pha xong tu lan
-   dau; phieu ra lan nua la quay bar pha them mot ly khong ai goi.
-
-   Nho o localStorage chu khong o bien: thu ngan tai lai trang giua ca la
-   bien mat sach, ma to bill cu van con do de bam in lai. Chan khong cho
-   phinh mai bang cach chi giu 300 ma gan nhat.
-
-   Van con duong ra: nut "In phieu lam mon" bam tay VAN in binh thuong, moi
-   luc moi lan. Cai chan nay chi chan duong TU DONG. */
+/* Hoá đơn máy NÀY đã tự in kèm phiếu làm món trước v1272. Từ v1272 món nào đã ra
+   phiếu do MÁY CHỦ nhớ theo từng bill (vagabond/phieu_mon.py): quầy khác, máy
+   khác, và lượt gọi QR đã in lúc nhận đơn đều thấy. Sổ cũ này chỉ còn đọc để in
+   lại bill cũ không ra thêm phiếu; không ghi thêm. */
 var POS_PM_KHOA = 'vgb_pos_pm_da_in';
 
 function posPmDaIn(ma) {
@@ -23861,17 +23853,6 @@ function posPmDaIn(ma) {
     var ds = JSON.parse(localStorage.getItem(POS_PM_KHOA) || '[]');
     return ds.indexOf(ma) >= 0;
   } catch (e) { return false; }
-}
-
-function posPmGhiNho(ma) {
-  if (!ma) return;
-  try {
-    var ds = JSON.parse(localStorage.getItem(POS_PM_KHOA) || '[]');
-    if (ds.indexOf(ma) >= 0) return;
-    ds.push(ma);
-    while (ds.length > 300) ds.shift();
-    localStorage.setItem(POS_PM_KHOA, JSON.stringify(ds));
-  } catch (e) { }
 }
 
 /* Hoa don nay co phai tu in kem phieu lam mon khong.
@@ -23885,7 +23866,8 @@ function posPmGhiNho(ma) {
         tinh la giu mon chu khach chua tra tien, in phieu lam mon o buoc do
         la quay bar pha truoc khi chot - sai nhip ban hang cua tiem.
      3. Hoa don CO mon nuoc. Bill chi co banh thi quay bar khong lam gi.
-     4. Chua tung tu in cho chinh to nay.
+     4. Chua tung tu in cho chinh to nay (sổ cũ của máy, trước v1272). Món đã
+        ra phiếu ở lượt gọi trước thì máy chủ trừ ra, xem posPhieuMonMoi.
 
    Phep nay phai THUAN va chay duoc NGAY, khong await gi ca: nguoi goi can
    biet cau tra loi trong lung cu cham de con mo cua so in. */
@@ -24114,8 +24096,7 @@ async function posInBill(d) {
      bill da chay xong. */
   if (pmCan) {
     try {
-      await posInPhieuMon(d, pmW, 1);
-      posPmGhiNho(d.bill || d.name || '');
+      await posPhieuMonMoi(d, pmW, 1);
     } catch (e) {
       toast('Hoá đơn đã in. Phiếu làm món chưa ra, bấm nút In phiếu làm món giúp.', 6000);
     }
@@ -25689,7 +25670,7 @@ async function scrPosBill(name) {
     go(scrPosDs, true);
   };
   var nPm = document.getElementById('pbPhieuMon');
-  if (nPm) nPm.onclick = function () { posInPhieuMon(pbBillObj()); };
+  if (nPm) nPm.onclick = function () { posPhieuMonMoi(pbBillObj()); };
   var nTem = document.getElementById('pbTemLy');
   if (nTem) nTem.onclick = function () { posInTemLy(pbBillObj()); };
 }
@@ -25929,6 +25910,7 @@ async function posInPhieuMon(d, wSan, imLang) {
     '.gc{font-size:12px;border:1px solid #000;padding:1.5mm;margin-top:2mm}' +
     '</style></head><body>' +
     '<h1>PHIẾU LÀM MÓN</h1>' +
+    (d.nhan_phieu ? '<div style="text-align:center;font-size:14px;font-weight:bold;margin-top:1mm">' + h(d.nhan_phieu) + '</div>' : '') +
     '<div class="ph">' + h((posQuay && posQuay.ten) || '') + ' · hoá đơn <b>' + h(d.bill || d.name || '') + '</b>' +
     (M.hien_gio ? ' · ' + hs(gio.getHours()) + ':' + hs(gio.getMinutes()) : '') + '</div>' +
     ((d.so_ban && M.hien_ban) ? '<div style="text-align:center;font-size:17px;font-weight:bold;margin:1mm 0">BÀN ' + h(d.so_ban) + '</div>' : '') +
@@ -25936,6 +25918,46 @@ async function posInPhieuMon(d, wSan, imLang) {
     (d.ghi_chu ? '<div class="gc">Ghi chú: ' + h(d.ghi_chu) + '</div>' : '') +
     '</body></html>');
   await inTo('phieu_mon', 'Phiếu làm món', inToPhieu, inKho('phieu_mon').rong, 900, inW);
+}
+
+/* Ghi chú của bill trên phiếu GỌI THÊM: bỏ ghi chú của các lượt QR trước, vì đã
+   in trên phiếu của chính lượt đó (goi_mon_ban._vao_phieu_tam nối bằng " | "). THUẦN. */
+function posGhiChuGoiThem(gc) {
+  return String(gc || '').split(' | ').filter(function (x) { return !/^Bàn \S+ gọi qua QR/.test(x.trim()); }).join(' | ');
+}
+
+/* v1272 (anh Việt 31/12/2026: "đáng lẽ chỉ in cho mỗi lượt gọi"): MỌI chỗ in phiếu
+   làm món của một bill đã lưu đi qua đây. Máy chủ trả phần chưa ra phiếu và ghi là
+   đã in; không còn phần nào thì chỗ tự in im lặng, nút bấm tay hỏi rồi mới in lại
+   cả bill, tờ giấy ghi rõ IN LẠI. Bill chưa có mã (in thử mẫu) in thẳng. */
+async function posPhieuMonMoi(d, wSan, tuDong) {
+  if (!d.name) return posInPhieuMon(d, wSan, tuDong);
+  /* Mở cửa sổ in ngay trong cú chạm, trước khi hỏi máy chủ. */
+  var w = (wSan === undefined || wSan === null) ? inMoCuaSoNeuCan('phieu_mon') : wSan;
+  if (w === 'chan') return;
+  function dongCuaSo() { if (w && w.close) w.close(); }
+  function ban(them) { var o = {}; for (var k in d) o[k] = d[k]; for (var j in them) o[j] = them[j]; return o; }
+  var r = null, loi = null;
+  try { r = await api('vagabond.phieu_mon.lay', { name: d.name }); } catch (e) { loi = e; }
+  if (r && (r.mon || []).length) {
+    try {
+      return await posInPhieuMon(ban(r.da_co
+        ? { mon: r.mon, nhan_phieu: 'GỌI THÊM', ghi_chu: posGhiChuGoiThem(d.ghi_chu) } : { mon: r.mon }), w, tuDong);
+    } catch (e2) {
+      try { await api('vagabond.phieu_mon.khong_ra', { lo: r.lo }); } catch (e3) { }
+      throw e2;
+    }
+  }
+  dongCuaSo();
+  if (tuDong) { if (loi) throw loi; return; }
+  if (!loi && !r.huy && !r.da_co) return toast('Hoá đơn không có món nước nào.');
+  var ok = loi
+    ? await confirmSheet('Chưa kiểm được món nào đã ra phiếu', ((loi && loi.message) || 'Mất kết nối máy chủ.') +
+      '\nIn cả bill thì quầy bar phải dò lại món đã ra trước khi pha.', 'In cả bill')
+    : await confirmSheet(r.huy ? 'Bill này đã huỷ' : 'Món nước của bill này đã ra phiếu rồi',
+      (r.huy ? '' : 'Lần gần nhất lúc ' + r.luc + '. ') + 'Chỉ in lại khi mất giấy hoặc kẹt giấy. Tờ in ra ghi chữ IN LẠI để quầy bar không pha thêm.', 'In lại cả bill');
+  if (!ok) return;
+  return posInPhieuMon(ban({ nhan_phieu: loi ? 'KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA' : 'IN LẠI - KHÔNG PHA THÊM' }));
 }
 
 /* Ma don cua san food app doc ra tu mot hoa don da luu: uu tien ma tham
@@ -33409,7 +33431,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1266';
+var APPVER = '1272';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -92343,7 +92365,15 @@ async function gmbNhan(ma, ov) {
   GMB_DS = GMB_DS.filter(function (d) { return d.ma !== ma; });
   gmbVeDai();
   if (ov && ov.parentNode) ov.remove();
-  if (w !== 'khong' && w !== 'chan') await posInPhieuMon(kq.phieu, w, true);
+  /* Lượt QR đã nhận được tính là đã ra phiếu (vagabond/phieu_mon.py). Giấy không ra
+     thì báo lại máy chủ, để nút In phiếu làm món trên bill in bù đúng lượt này. */
+  var raGiay = w !== 'chan';
+  if (raGiay && w !== 'khong') {
+    if (kq.them_vao) kq.phieu.nhan_phieu = 'GỌI THÊM';
+    try { await posInPhieuMon(kq.phieu, w, true); } catch (e2) { raGiay = false; }
+  }
+  if (!raGiay) { try { await api('vagabond.phieu_mon.khong_ra', { luot: ma }); } catch (e3) { } }
+  if (!raGiay && w !== 'chan') toast('Phiếu pha chế chưa ra. Mở phiếu tạm tính bàn ' + kq.ban + ' và bấm In phiếu làm món.', 6000);
   else if (w === 'chan') toast('Chưa in được phiếu pha chế: trình duyệt chặn cửa sổ in. Mở phiếu tạm tính bàn ' + kq.ban + ' và bấm in phiếu món.', 6000);
   toast((kq.them_vao ? 'Đã thêm món vào phiếu tạm tính bàn ' : 'Đã lập phiếu tạm tính bàn ') + kq.ban + ' (' + (kq.bill || '') + ').', 4000);
   go(function () { return scrPosBill(kq.hoa_don); });

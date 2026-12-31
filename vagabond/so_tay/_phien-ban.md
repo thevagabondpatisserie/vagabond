@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1272
+- Phiếu làm món chỉ ra món mới
+- In hoá đơn, in tạm tính, phiếu làm món và tem món
+- Nhận đơn khách gọi món tại bàn qua QR
+Sửa: Phiếu làm món chỉ in món chưa in. Khách gọi thêm hay tính tiền, món đã ra không in lại; muốn in lại thì bấm nút, tờ giấy ghi IN LẠI. | Phiếu làm món chỉ ra món mới
+Việc Sales / Quầy: Phiếu ghi GỌI THÊM chỉ có món mới, quầy bar pha đúng tờ đó. Phiếu ghi IN LẠI thì không pha thêm. | Phiếu làm món chỉ ra món mới
+
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
 Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh

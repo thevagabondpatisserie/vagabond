@@ -847,3 +847,8 @@
 - Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
 - Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
 - Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).
+
+## Phiếu làm món: mỗi lượt gọi chỉ in món của lượt đó (anh Việt 31/12/2026, v1272)
+- Món nước đã ra phiếu thì không tự in lại: khách vào sau quét QR gọi thêm, quầy thêm món, in hoá đơn tính tiền, in ở máy khác đều chỉ in phần chưa in. Tờ của lượt sau ghi GỌI THÊM.
+- In lại cả bill chỉ khi người bấm nút và đồng ý, tờ giấy ghi IN LẠI. Không chặn in.
+- Một nguồn `phieu_mon`. Ca chốt `thu_phieu_mon_1272` (khung và bench).

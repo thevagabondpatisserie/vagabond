@@ -1042,3 +1042,4 @@ vagabond.patches.dong_bo_cau_truc #v1265
 vagabond.patches.v1262_hang_tang_xuat_kho
 vagabond.patches.dong_bo_cau_truc #v1266
 vagabond.patches.v1266_hach_toan_ban_2027
+vagabond.patches.dong_bo_cau_truc #v1272

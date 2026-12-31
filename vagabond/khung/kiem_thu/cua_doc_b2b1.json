@@ -881,6 +881,8 @@
         "vagabond.kpi.nguoi_dung",
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
+        "vagabond.phieu_mon.khong_ra",
+        "vagabond.phieu_mon.lay",
         "vagabond.qua_qr.qua_cho_quay",
         "vagabond.sepay.tim_gd_vao",
         "vagabond.soat_hoan_tien.mot",
@@ -4186,6 +4188,14 @@
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa HT cố định rồi kiểm vai bán hàng, kế toán; người chỉ thêm ô xem nhận kết quả rỗng vì có đoạn chat và tài khoản khách."
+    },
+    "vagabond.phieu_mon.khong_ra": {
+      "loai": "giu_cu",
+      "ly_do": "Cửa ghi sổ món đã ra phiếu làm món ở quầy, tự kiểm quyền bán hàng; người chỉ thêm ô không được mở thao tác."
+    },
+    "vagabond.phieu_mon.lay": {
+      "loai": "giu_cu",
+      "ly_do": "Cửa ghi sổ món đã ra phiếu làm món ở quầy, tự kiểm quyền bán hàng; người chỉ thêm ô không được mở thao tác."
     }
   },
   "doc_chung_khong_nam_trong_man": {

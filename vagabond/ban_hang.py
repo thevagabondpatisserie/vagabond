@@ -7500,6 +7500,10 @@ def pos_sua_don(
 	if doi:
 		chung_tu.ghi_nhan_sua("Sales Invoice", si.name)
 	frappe.db.commit()
+	if "món" in doi:
+		from vagabond import phieu_mon
+
+		phieu_mon.sau_sua(si.name)
 	return {"ok": 1, "name": si.name, "grand_total": si.grand_total, "tra_diem": tra_diem}
 
 
