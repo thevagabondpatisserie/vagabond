@@ -741,7 +741,7 @@ Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiể
 |---|---|---|
 | Bếp Pastry, Baker, Lab, bộ phận Kho | Kiểm kê (/kiem-ke) | Thẻ Đếm hôm nay của kho mình |
 
-Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn: món đắt mỗi tuần, món rẻ mỗi tháng. Ở bếp, món có tồn trên máy cao vô lý lên trước.
+Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn: món đắt mỗi tuần, món rẻ mỗi tháng. Ở bếp, món tồn máy cao vô lý lên trước.
 
 **Các bước**
 1. Mở Chấm công, bấm việc Đếm 10 món. Hoặc ở Kiểm kê, bấm thẻ kho mình ở mục Đếm hôm nay.
