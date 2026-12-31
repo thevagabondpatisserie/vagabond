@@ -40,7 +40,7 @@ vao so cai thi van phai qua phieu kiem ke that, va do la viec rieng.
 import json
 
 import frappe
-from frappe.utils import add_days, cint, getdate, now_datetime
+from frappe.utils import add_days, cint, flt, getdate, now_datetime
 
 from vagabond import kiem_cuoi_ngay_thuan
 
