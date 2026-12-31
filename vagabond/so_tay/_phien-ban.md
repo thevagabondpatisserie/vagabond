@@ -11,12 +11,17 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1295
+## v1296
 - Màn Tính tiền trên máy tính, iPad để ngang
 - Trang khách quét QR trên bàn để chọn món
 Mới: Màn Tính tiền trên máy tính, iPad để ngang có lưới món ảnh lớn bên trái, hoá đơn và nút Thu tiền luôn nằm bên phải. Điện thoại giữ như cũ. | Màn Tính tiền trên máy tính, iPad để ngang
 Mới: Trang khách quét QR trên bàn dạng thẻ ảnh, có mục Được gọi nhiều, ô tìm món, chọn Đá hoặc Nóng ngay trong món. | Trang khách quét QR trên bàn để chọn món
 Việc Marketing: Món nào chưa có ảnh thì thêm ảnh ở Biên tập menu. Món không có ảnh không vào được mục Được gọi nhiều. | Trang khách quét QR trên bàn để chọn món
+
+## v1295
+- Chấm công: vào ca, ra ca
+- Bạn đồng hành trên màn Chấm công
+Sửa: Mở Chấm công là thấy trọn nút Vào ca, Ra ca, không phải cuộn. Bạn đồng hành, lời chào, giờ ca phát sinh và thẻ nhắc nằm ngay dưới nút. | Chấm công: vào ca, ra ca
 
 ## v1294
 - Tạo mã hàng mới ngay trên báo giá

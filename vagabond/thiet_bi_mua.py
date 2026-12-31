@@ -19,6 +19,9 @@ import re
 
 # Đồ dưới mức này (chuột máy tính, đèn lẻ, nồi nhỏ) không mở dòng theo dõi riêng.
 GIA_TU = 500000
+# Phiếu nhập trước ngày này không tự sinh dòng: máy cũ Kho đã khai tay. Ghi sổ hoá đơn mua cũng đổi
+# ngày sửa của phiếu, nên lượt đêm vẫn gặp lại phiếu cũ.
+TU_NGAY = "2026-12-31"
 CHIEC_TOI_DA = 30
 _RE_CONG_SUAT = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?\s*(?:kW|W|HP|BTU)\b", re.IGNORECASE)
 # (chữ đầu của tên mã, loại máy trong sổ). Cụm dài đứng trước. Không khớp thì "Khác", Kho chọn lại.
@@ -60,6 +63,11 @@ def so_chiec(nhom, ten, stock_qty, gia):
 		return 0
 	n = int(float(stock_qty or 0) + 1e-6)
 	return n if 0 < n <= CHIEC_TOI_DA else 0
+
+
+def can_them(da_co, n, ngay):
+	"""THUẦN: số thứ tự các chiếc cần thêm dòng. ngay: ngày phiếu nhập."""
+	return list(range(da_co + 1, n + 1)) if str(ngay)[:10] >= TU_NGAY else []
 
 
 def ke_hoach(co, can_ngung):
@@ -133,7 +141,7 @@ def dong_bo(phieu):
 		if n:
 			_nhan_lai(pr, phieu, r, gia, n)
 		co = _cua_dong(r.name)
-		for stt in range(len(co) + 1, n + 1):
+		for stt in can_them(len(co), n, pr.posting_date):
 			ten = _them(pr, phieu, r, gia, stt)
 			kq["them"].append(ten)
 			co.append({"name": ten, "ngung": 0, "ngung_theo": "", "moi": 1})

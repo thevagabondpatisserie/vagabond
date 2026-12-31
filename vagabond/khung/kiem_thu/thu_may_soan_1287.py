@@ -68,6 +68,8 @@ def _chiec():
 
 @ca("v1294 trả hàng, huỷ phiếu: ngưng đúng số chiếc, chiếc chưa có tem trước; không đoán chiếc đã có tem; người tự ngưng thì hệ thống không bật lại")
 def _ke_hoach():
+	la("phiếu cũ không tự sinh dòng, phiếu mới thêm đúng phần thiếu", [tbm.can_them(a, 3, n) for a, n in ((0, "2026-12-30"), (0, "2026-12-31"), (2, "2027-01-02"), (3, "2027-01-02"))],
+		[[], [1, 2, 3], [3], []])
 	m = lambda t, ngung=0, theo="", moi=1: {"name": t, "ngung": ngung, "ngung_theo": theo, "moi": moi}  # noqa: E731
 	k = lambda co, can: tuple(tbm.ke_hoach(co, can).values())  # noqa: E731
 	la("không trả", k([m("A"), m("B")], 0), ([], [], 0))

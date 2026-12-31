@@ -1,6 +1,6 @@
 /* Màn Tính tiền hai cột (máy tính, iPad ngang): gom ô Đá, Nóng; chạm ô thì vào giỏ; ghép đủ khúc.
  * Nạp cả tệp 09-tinh-tien-quay.js thật vào DOM giả. Bố cục, chỗ cuộn đo bằng cong_cu/ui_b/kich_ban_1283_pos_o_anh.cjs.
- *   node vagabond/khung/kiem_thu/hanh_vi/pos_o_anh_1295.js */
+ *   node vagabond/khung/kiem_thu/hanh_vi/pos_o_anh_1296.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm'), dg = require('./dom_gia.js');
 var src = fs.readFileSync(path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '09-tinh-tien-quay.js'), 'utf8');

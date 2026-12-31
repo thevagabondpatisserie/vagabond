@@ -1018,8 +1018,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mau_loi_1120,
 	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.
 	thu_bench_som_1120,
-	# v1295 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
-	thu_man_ban_hang_1295,
+	# v1296 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
+	thu_man_ban_hang_1296,
 )
 
 
