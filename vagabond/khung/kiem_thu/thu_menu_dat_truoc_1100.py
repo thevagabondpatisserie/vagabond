@@ -49,19 +49,21 @@ def _ky():
 	la("tên", [m.ten_ky("2027-01-01"), m.ten_ky("2027-02-16")], ["nửa đầu tháng 1/2027", "nửa sau tháng 2/2027"])
 
 
-@ca("v1298 kỳ đã duyệt: menu duyệt trước bản này tính là nửa đầu; nửa sau khi duyệt tới hết tháng hoặc ngày cuối đã tới hết tháng")
+@ca("v1298 kỳ đã duyệt: menu duyệt trước bản này tính là nửa đầu; nửa sau chỉ khi có người duyệt nửa sau, không suy từ ngày cuối")
 def _da_duyet():
 	def d(ky, menu=MENU, **k):
 		return m.da_duyet(x.chuan(_cd(menu, **dict({"den": "2027-01-15"}, **k))), ky)
 	la("menu cũ, ngày cuối 15/01", (d("2027-01-01"), d("2027-01-16"), d("2027-02-01")), (True, False, False))
 	la("ngày cuối kéo ngắn hơn nửa đầu thì nửa đầu vẫn là đã duyệt", d("2027-01-01", den="2027-01-07"), True)
-	la("dời ngày cuối bằng tay tới 31/01", d("2027-01-16", den="2027-01-31"), True)
+	# Codex, PR 1350: bản cũ duyệt là tự dời ngày cuối tới 31/01 và không ghi `toi`.
+	la("menu bản cũ tự mở tới 31/01: nửa sau vẫn chờ duyệt", d("2027-01-16", den="2027-01-31"), False)
+	la("và 09/01 vẫn nhắc", m.can_nhac(x.chuan(_cd(MENU)), date(2027, 1, 9)), "2027-01-16")
 	toi = {"2027-01": dict(MENU["2027-01"], toi="2027-01-31")}
 	la("đã duyệt nửa sau rồi kéo ngắn lại thì không nhắc lại", d("2027-01-16", toi, den="2027-01-20"), True)
 	la("ngày cuối xa mà tháng chưa có menu", d("2027-01-16", {}, den="2027-01-31"), False)
 	ch = x.chuan(_cd(MENU, den="2027-01-15"))
 	la("link cũ chỉ có tháng mở nửa chưa duyệt", [m.tim_ky(k, ch, date(2027, 1, 5)) for k in ("2027-01", "2027-01-01", "2027-02", None)], ["2027-01-16", "2027-01-01", None, None])
-	la("link cũ khi đã duyệt cả hai nửa", m.tim_ky("2027-01", x.chuan(_cd(MENU)), date(2027, 1, 5)), "2027-01-01")
+	la("link cũ khi đã duyệt cả hai nửa", m.tim_ky("2027-01", x.chuan(_cd(toi)), date(2027, 1, 5)), "2027-01-01")
 
 
 @ca("v1100 số gợi ý: ngày bán nhiều quyết định, ít nhất 2, không quá trần chung; chưa bán thì 0")
@@ -131,7 +133,7 @@ def _nhac():
 	la("đã duyệt nửa đầu: 08/01 chưa nhắc nửa sau", n((2027, 1, 8), menu=MENU), None)
 	la("09/01 nhắc nửa sau", n((2027, 1, 9), menu=MENU), "2027-01-16")
 	la("ngày cuối đã qua vẫn nhắc để mở tiếp", n((2027, 1, 17), menu=MENU), "2027-01-16")
-	la("đã duyệt nửa sau", n((2027, 1, 12), menu=MENU, den="2027-01-31"), None)
+	la("đã duyệt nửa sau", n((2027, 1, 12), menu={"2027-01": dict(MENU["2027-01"], toi="2027-01-31")}), None)
 	la("sang nửa mới mà chưa duyệt vẫn nhắc", n((2027, 1, 2)), "2027-01-01")
 	la("web đóng", [n((2026, 12, 28), tran=0), n((2026, 12, 28), den="")], [None, None])
 
@@ -140,6 +142,8 @@ def _nhac():
 def _loi():
 	sau = m.loi_nhac(x.chuan(_cd(MENU, den="2027-01-15")), "2027-01-16")
 	dung("dùng lại menu nửa đầu: %s" % sau, "giữ sẵn" in sau[0] and "tới hết ngày 15/01" in sau[1])
+	mo = m.loi_nhac(x.chuan(_cd(MENU)), "2027-01-16")
+	dung("ngày cuối đã tới 31/01: nói web đang theo menu nửa đầu: %s" % mo, "tới hết ngày 31/01 theo menu nửa đầu" in mo[1] and "BTP" not in mo[1])
 	dau = m.loi_nhac(x.chuan(_cd({}, den="2027-01-31")), "2027-01-01")
 	dung("máy soạn: %s" % dau, "bán đều" in dau[0] and "hết BTP" in dau[1])
 

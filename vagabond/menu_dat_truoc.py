@@ -59,12 +59,13 @@ def ky_can(nay):
 
 def da_duyet(ch, ky):
 	"""Kỳ đã mở chưa. THUẦN. Menu lưu theo THÁNG, hai nửa dùng chung: nửa đầu mở khi tháng có menu;
-	nửa sau mở khi đã duyệt tới hết tháng (`toi`) hoặc có người tự dời ngày cuối tới đó."""
+	nửa sau mở khi đã duyệt tới hết tháng (`toi`). Không suy từ ngày cuối: bản trước v1298 duyệt là tự dời
+	ngày cuối tới hết tháng, chưa ai duyệt nửa sau cả (Codex, PR 1350)."""
 	menu = (ch.get("menu") or {}).get(ky[:7])
 	if not menu:
 		return False
 	cuoi = ngay_dau_cuoi(ky)[1]
-	return cuoi.day == 15 or (menu.get("toi") or "") >= cuoi.isoformat() or bool(ch.get("den") and ch["den"] >= cuoi)
+	return cuoi.day == 15 or (menu.get("toi") or "") >= cuoi.isoformat()
 
 
 def tim_ky(chu, ch, nay):
@@ -176,6 +177,7 @@ def loi_nhac(ch, ky):
 	return [("Menu nửa đầu tháng được giữ sẵn." if co else "Máy đã soạn sẵn từ các bánh bán đều trong %d ngày qua." % SO_NGAY_BAN)
 			+ " Bỏ bánh không làm, sửa số nếu cần, rồi bấm Duyệt menu.",
 		"Chưa duyệt thì khách chỉ đặt được trên web tới hết ngày %s." % ch["den"].strftime("%d/%m") if ch["den"] < date.fromisoformat(ky)
+			else "Chưa duyệt thì web nhận tới hết ngày %s theo menu nửa đầu tháng." % ch["den"].strftime("%d/%m") if co
 			else "Chưa duyệt thì web chỉ nhận ngày xa cho bánh còn BTP trong tủ, bánh hết BTP khách không đặt được."]
 
 
