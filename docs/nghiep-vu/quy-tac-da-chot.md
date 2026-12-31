@@ -892,3 +892,9 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Hàng tặng chọn ngay lúc lên đơn (anh Việt 31/12/2026, v1296)
+- Anh Việt: "chưa có nút để đánh dấu là Hàng tặng ở màn lên đơn". Tạo đơn có cách trả Hàng tặng, dùng chung danh sách loại, lý do với Doanh số (`hang_tang_don.ds_ly_do`).
+- Đơn giữ nguyên giá, không giảm giá, khách còn phải trả 0 đ ở mọi nơi (`so_don_erp_thuan.tinh_tien`): Vận đơn, tin, trang của đơn. Trang của đơn tặng không hiện giá vì link có thể tới người được tặng.
+- Hoá đơn nháp tự vào luồng Hàng tặng, nguyên giá, Chờ duyệt. Máy không duyệt thay, không đè cách trả người đã chọn. Khách lỡ trả tiền hay đơn đổi sang cách trả khác thì thu như đơn bán.
+- Ca chốt `thu_hang_tang_tao_don_1296` (khung), v1296 trong `thu_so_don_erp_965` (bench).

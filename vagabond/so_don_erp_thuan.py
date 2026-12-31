@@ -15,7 +15,7 @@ import datetime
 import json
 import re
 
-from vagabond import gia_pancake
+from vagabond import gia_pancake, hang_tang_don
 from vagabond.ma_don_chat import MAU_SO_DON
 
 DT = "Vagabond So Don"
@@ -40,7 +40,7 @@ O_CHU = ("bill_full_name", "bill_phone_number", "note", "note_print", "account_n
 O_SO = ("shipping_fee", "partner_fee", "total_discount", "prepaid", "surcharge") + O_TIEN
 O_CO = ("received_at_shop", "is_free_shipping")
 O_SUA = O_CHU + O_SO + O_CO + ("account", "invoice_info_list", "shipping_address", "items", "tags", "status", "bank_payments",
-	"payment_purchase_histories")
+	"payment_purchase_histories", "hang_tang")
 
 
 class LoiDon(Exception):
@@ -173,7 +173,8 @@ def tinh_tien(o):
 	phai_tra = max(0, niem_yet - giam + so(o.get("shipping_fee")) + so(o.get("surcharge")))
 	da_tra = max(so(o.get("tra_truoc")), sum(so(o.get(k)) for k in O_TIEN) + tu_ngan_hang(o))
 	o.update({"total_price": _tron(niem_yet), "total_price_after_sub_discount": _tron(phai_tra), "prepaid": _tron(da_tra),
-		"con_thu": _tron(max(0, phai_tra - da_tra))})
+		# Đơn tặng giữ nguyên giá để xuất hoá đơn, nhưng không thu khách đồng nào.
+		"con_thu": 0 if o.get("hang_tang") and da_tra <= 0.5 else _tron(max(0, phai_tra - da_tra))})
 	return o
 
 
@@ -197,6 +198,11 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 	for k in ("account", "invoice_info_list", "bank_payments", "payment_purchase_histories"):
 		if k in than:
 			o[k] = than[k]
+	if "hang_tang" in than:
+		try:
+			o["hang_tang"] = hang_tang_don.sach(than["hang_tang"])
+		except ValueError as e:
+			raise LoiDon(str(e)) from None
 	if "shipping_address" in than:
 		sa = dict(o.get("shipping_address") or {}, **(than["shipping_address"] or {}))
 		moi = (than["shipping_address"] or {})

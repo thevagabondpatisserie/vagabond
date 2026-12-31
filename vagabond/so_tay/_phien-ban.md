@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1296
+- Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Mới: Đơn tặng đánh dấu Hàng tặng ngay lúc lên đơn: chọn loại, lý do, người nhận. Khách không nhận tin đòi tiền, nhân viên giao hàng không thu tiền, hoá đơn tự vào Hàng tặng chờ duyệt. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Việc Sales / Quầy: Đơn The Vagabond tặng thì bấm Hàng tặng ở mục Thanh toán, không chọn tạm Tiền mặt nữa. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+
 ## v1292
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Sửa: Đơn tặng mà ô người nhận đang để số người đặt, còn số người nhận gõ trong ô địa chỉ, thì vận đơn tự lấy đúng tên, số người nhận. Tin gửi khách không còn gọi khách bằng tên nhóm chat. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi

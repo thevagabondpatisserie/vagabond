@@ -19,7 +19,7 @@ PANCAKE_SUA_DUOC = (0, 1)
 
 # Ô không đổi được khi sửa đơn: cách trả quyết định đường tiền (mã QR, link thẻ, tiền mặt) đã
 # gửi cho khách; muốn đổi cách trả thì huỷ đơn, lên đơn mới.
-O_GIU = ("thanh_toan", "don_web")
+O_GIU = ("thanh_toan", "don_web", "tang_ma", "tang_them")
 
 TRAN_LICH_SU = 20
 
@@ -134,6 +134,8 @@ def cau_tien(c, thanh_toan, nguon_don="ERP"):
 	mã QR do Pancake tính theo tiền Pancake ghi đã trả (có thể chưa biết khoản khách chuyển),
 	nên không gửi QR tự động, Sales kiểm trên Pancake POS trước."""
 	loai, so = c.get("loai"), c.get("so")
+	if thanh_toan == "hang_tang" and loai in ("thu_them", "chua_tra"):
+		return "Đơn hàng tặng, không thu tiền khách."
 	if loai == "tra_du":
 		return "Khách đã trả dư %s. Đã ghi để kế toán hoàn tiền cho khách." % _vnd(so)
 	if loai == "thu_them":

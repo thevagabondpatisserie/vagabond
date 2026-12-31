@@ -1060,6 +1060,9 @@ def _thu_khi_giao(o, si, thu, web=0):
 		o["total_price_after_sub_discount"] = flt(si.get("grand_total"))
 	moc = max(flt(web), flt(thu.get("moc")))
 	pt = (si.get("vgb_pt_thanh_toan") or "").strip() if si else ""
+	if o.get("hang_tang") and pt and pt != "Hàng tặng":
+		# Bị từ chối tặng, Sales đổi hoá đơn sang cách trả khác: đơn thành đơn bán, phải thu như thường.
+		o["con_thu"] = max(0.0, gia_pancake.tong_khach_tra(o) - gia_pancake.da_tra(o))
 	# Hoa don mang dung cach quay thu (vi du the) chi noi ve khoan quay cam: don tang tien thi phan them van
 	# phai thu. Sales da chon cach tra khac khong phai tien mat thi theo Sales.
 	if pt and pt != thu.get("pt") and _pt_thu_tien_mat(pt) is False and not _may_dien_theo_coc(o, si, web if co_tra else moc):

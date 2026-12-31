@@ -414,7 +414,7 @@ def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
 		"[Giờ nhận]": str(p.get("khung_gio") or "").strip(),
 		"[Ngày nhận]": ngay_dd_mm(p.get("ngay")),
 		"[Địa chỉ]": "" if tai_quay else str(p.get("dia_chi") or "").strip(),
-		"[Tổng tiền]": so_tien(tong),
+		"[Tổng tiền]": "0" if p.get("thanh_toan") == t.TANG else so_tien(tong),
 		"[Thanh toán]": dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), ""),
 		"[Cửa hàng]": ten_cua_hang or "",
 	}
