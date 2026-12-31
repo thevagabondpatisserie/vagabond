@@ -1,4 +1,4 @@
-/* v1296: Đề xuất món mới nhiều size. Chạy NGUYÊN app_bep.js, bấm và gõ như người dùng, chỉ
+/* v1304: Đề xuất món mới nhiều size. Chạy NGUYÊN app_bep.js, bấm và gõ như người dùng, chỉ
  * thay máy chủ. Dữ liệu giả. Chạy: node vagabond/khung/kiem_thu/hanh_vi/mon_nhieu_size_1293.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
