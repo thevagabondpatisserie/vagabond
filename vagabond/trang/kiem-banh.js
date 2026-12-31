@@ -1253,7 +1253,7 @@ var KB_LOC = (function () {
 			if (t) moMenu(t);
 		});
 	}
-	/* Màn con của Kiểm bánh: duyệt menu đặt trước của nửa tháng (v1100, anh Việt chọn 27/12/2026; nửa tháng từ v1296).
+	/* Màn con của Kiểm bánh: duyệt menu đặt trước của nửa tháng (v1100, anh Việt chọn 27/12/2026; nửa tháng từ v1298).
 	   Máy soạn sẵn, người bỏ bớt và sửa số. Số đang gõ nằm trong ô, không vẽ lại khi tìm hay tích. */
 	function goiMenu(ham, than) {
 		var h = { "Content-Type": "application/json", "Accept": "application/json" };

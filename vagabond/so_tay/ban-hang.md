@@ -2053,7 +2053,7 @@ Từ khoá: mở nửa tháng, mở tiếp nửa sau, menu đặt trước, menu
 |---|---|---|
 | Quản lý bán hàng, quản lý cửa hàng, bếp trưởng, bếp phó, giám đốc | Kiểm bánh (/kiem-banh) | Đổi, rồi Xem, duyệt |
 
-Từ v1100 (giám đốc chọn 27/12/2026). Từ v1296 mỗi lần chỉ mở nửa tháng (giám đốc chốt 31/12/2026).
+Từ v1100 (giám đốc chọn 27/12/2026). Từ v1298 mỗi lần chỉ mở nửa tháng (giám đốc chốt 31/12/2026).
 
 **Trước đây:** bánh hôm nay hết BTP thì khách không đặt được cho cả tháng sau.
 **Từ nay:** máy soạn sẵn menu, duyệt hai lần một tháng: nửa đầu nhận tới ngày 15, nửa sau nhận tới hết tháng. Duyệt xong thì khách chọn ngày xa thấy đủ menu, không phụ thuộc BTP trong tủ hôm nay.
