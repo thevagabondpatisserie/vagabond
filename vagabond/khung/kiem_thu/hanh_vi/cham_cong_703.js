@@ -573,8 +573,12 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('xuất ngày đúng chi nhánh', JSON.parse(goiCua(m, 'vagabond.bao_cao_ns.xuat_excel')[0].ts.tham_so), { ngay: HN, diem: 'd2', chi: [] });
     bam(q(m, '[data-bcdiem=""]')); await tick(); await tick();
     bang('bỏ lọc', [cuoi().slice(1), m.khung.querySelectorAll('[data-bcca]').length], [['hom_nay', ''], 1]);
-    bang('tên dài rút gọn dưới 16 ký tự, trùng thì giữ đuôi, tên ngắn giữ nguyên', [m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một']), m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một', 'Kiosk Đường Hoa Mẫu Số Hai']), m.g.bcTenChip('Quầy & Bếp')],
-      ['Kiosk Đường Hoa…', '…Hoa Mẫu Số Một', 'Quầy & Bếp']);
+    bang('tên dài rút gọn dưới 16 ký tự, trùng thì giữ đủ tên, tên ngắn giữ nguyên', [m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một']), m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một', 'Kiosk Đường Hoa Mẫu Số Hai']), m.g.bcTenChip('Quầy & Bếp')],
+      ['Kiosk Đường Hoa…', 'Kiosk Đường Hoa Mẫu Số Một', 'Quầy & Bếp']);
+    var CA = ['Sáng (7:00-15:30)', 'Trưa (9:00-17:30)', 'Tối (14:00-22:30)'].map(function (x, i) { return { k: 'c' + i, ten: 'Toàn Thời Gian Ca ' + x }; });
+    var chuCa = function (ds) { return ds.filter(function (d) { return m.g.bcHangChon('Ca làm', 'data-bccalam', 'Mọi ca', '', ds).html.indexOf('>' + d.ten + '<') >= 0; }).length; };
+    var nhieu = CA.concat(['Bếp bánh kem ca một', 'Tạp vụ khu vực ngoài', 'Bảo vệ cả ngày lễ', 'Kho hàng buổi sáng', 'Quầy pha chế tối'].map(function (x, i) { return { k: 'n' + i, ten: x }; }));
+    bang('v1326 tên ca giống nhau đoạn đầu, danh sách dài: hiện đủ tên', [chuCa(CA), chuCa(nhieu)], [3, 8]);
     var dai = m.g.bcLocDiem({ diem: 'd2', ds_diem: [{ ma: 'd1', ten: 'Quầy <i>Thử</i>' }, { ma: 'd2', ten: 'Kiosk Đường Hoa Mẫu Số Một' }] }).html;
     bang('chữ thoát, tên đủ còn đọc được', [dai.indexOf('<i>') < 0, dai.indexOf('title="Kiosk Đường Hoa Mẫu Số Một"') >= 0], [true, true]);
     bang('chỉ một chi nhánh thì không bày hàng lọc', m.g.bcLocDiem({ ds_diem: [DSD[0]], diem: '' }), null);

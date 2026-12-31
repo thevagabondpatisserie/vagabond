@@ -107,12 +107,12 @@ async function scrBangCong() {
   bcVe();
 }
 
-/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ); hai nơi cắt ra trùng nhau thì giữ
-   phần đuôi. Tên đầy đủ có ở dòng Đang xem khi lọc và trong tệp Excel. */
+/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ). Từ v1326 giữ đủ tên khi cắt ra trùng nhau
+   (cắt lấy đuôi thì tên ca chỉ còn mẩu giờ, không đọc được) và khi hàng đủ dài để mở thành danh sách dọc. */
 function bcTenChip(ten, moi) {
   var cat = function (s) { return s.length > 16 ? s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15) + '…' : s; };
   var gon = cat(ten);
-  return gon !== ten && (moi || []).filter(function (x) { return cat(x) === gon; }).length > 1 ? '…' + ten.slice(-15).trim() : gon;
+  return (moi || []).length >= LCG_NHIEU || (moi || []).filter(function (x) { return cat(x) === gon; }).length > 1 ? ten : gon;
 }
 /* THUẦN v1305: một hàng lọc của màn: chip "mọi" đứng đầu, mỗi mục một chip, giá trị đang chọn luôn có mặt để bỏ được
    dù kỳ này không ai có. Chỉ một mục mà chưa lọc thì không bày. ds: [{ k, ten, so }]. */
