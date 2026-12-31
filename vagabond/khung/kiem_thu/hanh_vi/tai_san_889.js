@@ -260,6 +260,11 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     o.chua.push(b0 && b0.nhap); o.sua = b0 && [g1.ban, b0.ten, b0.buoc.map(x => x.ten), b0.buoc[0].dau, b0.dat, b0.loi, g1.bai.length];
     ve(d); bam(m, 'tbiSuaHd'); sh = m.chay('window.SH[window.SH.length - 1]'); sh.onPick(sh.items[1]); bamDl(m, 'hdsua', 'bobai'); await nghi(); await nghi(); await nghi();
     g1 = gui(); o.bo_bai = g1 && g1.bai.map(x => x.k);
+    /* phiếu Đã vệ sinh: người lau chỉ đọc phiếu này vẫn thấy lời Cẩn thận và dấu chưa đối chiếu */
+    o.phieu = [1, 0].map(function (nh) {
+      m.chay('TBI.cai = TBI.cai || {}; TBI.d = ' + JSON.stringify(Object.assign({}, d, { buoc: ['Tháo dao. Lau <b>. Cẩn thận: Lưỡi bén.'], huong_dan: [Object.assign({}, HD[1], { nhap: nh })] })) + '; TBI.g = { may: "TB-00004", loai: "Vệ sinh", ngay: "2026-12-31", loi: [] }; scrTbiGhi("TB-00004", "Vệ sinh")');
+      const v = cuoi(m); return [/Lau &lt;b&gt;\. <br><b[^>]*>Cẩn thận: <\/b>Lưỡi bén\./.test(v), v.indexOf(CD) >= 0];
+    });
     m.chay('TBI.hd = null; tbiHdKhoiPhuc = { may: "TB-00004", ten: "Cân", model: "", ban: "B1", i: 0, bai: [{ ten: "nháp giữ", buoc: [{ ten: "a" }] }] }; scrTbiHd("TB-00004")');
     o.nhap = cuoi(m).indexOf('nháp giữ') >= 0 && m.chay('SD_MAN.thiet_bi_hd.man') === 'scrTbiHd';
     /* tài khoản web đã nhận máy: mở lại được cả biên bản lẫn từng bài */

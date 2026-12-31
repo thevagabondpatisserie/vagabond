@@ -172,9 +172,9 @@ def bai_san(may, buoc_vs=(), loai_rieng=()):
 
 
 def buoc_ve_sinh_cua(ds):
-	"""Các bước của bài vệ sinh, cho phiếu Đã vệ sinh. THUẦN."""
+	"""Các bước của bài vệ sinh, cho phiếu Đã vệ sinh. Giữ cả lời Cẩn thận: người lau có thể chỉ đọc phiếu này. THUẦN."""
 	b = next((x for x in ds if x["k"] == VE_SINH), None)
-	return [" ".join(c for c in (x["ten"].rstrip(".") + ".", x["mo_ta"]) if c) for x in b["buoc"]] if b else []
+	return [" ".join(c for c in (x["ten"].rstrip(".") + ".", x["mo_ta"], x["can_than"] and "Cẩn thận: " + x["can_than"]) if c) for x in b["buoc"]] if b else []
 
 
 def khoa_cua(may):

@@ -74773,7 +74773,8 @@ function scrTbiGhi(may, loai) {
   if (loai === 'Vệ sinh') {
     var buoc = tbiBuoc(d);
     b += '<div style="font-size:14px;font-weight:700;color:#1f2937">Các bước vệ sinh ' + h(String(d.loai).toLowerCase()) + '</div>' +
-      '<ol style="margin:6px 0 4px;padding-left:22px;font-size:14px;line-height:1.55;color:#374151">' + buoc.map(function (x) { return '<li style="margin:2px 0">' + h(x) + '</li>'; }).join('') + '</ol>' +
+      '<ol style="margin:6px 0 4px;padding-left:22px;font-size:14px;line-height:1.55;color:#374151">' + buoc.map(function (x) { return '<li style="margin:4px 0">' + h(x).replace('Cẩn thận: ', '<br><b style="color:#7A3306">Cẩn thận: </b>') + '</li>'; }).join('') + '</ol>' +
+      hdmNhap((d.huong_dan || []).some(function (x) { return x.k === 've_sinh' && x.nhap; })) +
       '<div class="mut" style="font-size:13px">Chụp cùng một góc trước và sau khi làm.</div>' +
       tbiNhan('Ảnh bắt buộc') + '<div style="display:flex;gap:10px">' + tbiOAnh('tbiATruoc', g.anh_truoc, 'Ảnh trước', 'trước khi làm') + tbiOAnh('tbiASau', g.anh_sau, 'Ảnh sau', 'cùng góc, sau khi làm') + '</div>' +
       tbiNhan('Ngày làm', 'ghi bù tối đa 30 ngày') + '<input class="nt" id="tbiGNgay" type="date" value="' + h(g.ngay) + '" max="' + h(tbiHomNay()) + '" style="height:46px">';

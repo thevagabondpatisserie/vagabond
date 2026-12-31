@@ -72,6 +72,11 @@ def _an_toan():
 		la(ten + ": bài nào cũng là bản chưa đối chiếu", [x["nhap"] for x in r], [1] * len(r))
 		chu = json.dumps(r, ensure_ascii=False)
 		la(ten + ": thời gian, liều chưa có nguồn", [c for c in ("10 phút", "một phút", "100 ml") if c in chu], [])
+	for loai in hd.BAI_LOAI:
+		r = hd.bai_san({"loai": loai})
+		phieu, bai = hd.buoc_ve_sinh_cua(r), next(x for x in r if x["k"] == hd.VE_SINH)
+		la(loai + ": phiếu Đã vệ sinh mất lời cẩn thận", [b["ten"] for b, p in zip(bai["buoc"], phieu) if b["can_than"] and "Cẩn thận: " + b["can_than"] not in p], [])
+	la("phiếu Đã vệ sinh trên màn: có lời cẩn thận; có dấu chưa đối chiếu, đối chiếu rồi thì không", _js()["phieu"], [[True, True], [True, False]])
 	la("Kho xác nhận rồi thì giữ, bài tự thêm không bị gắn", [x["nhap"] for x in hd.chuan_bai([{"ten": "A", "nhap": 0, "buoc": [{"ten": "a"}]}, {"ten": "B", "buoc": [{"ten": "b"}]}, {"ten": "C", "nhap": 1, "buoc": [{"ten": "c"}]}])], [0, 0, 1])
 	la("màn: danh sách, từng bước, cả bài, bài đã đối chiếu, ô tích, lưu, tài khoản web", _js()["chua"], [True, True, True, False, False, 0, True])
 
