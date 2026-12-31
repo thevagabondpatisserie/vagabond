@@ -87,6 +87,32 @@ def _():
 	la("gỡ huỷ", _dong_bo(bang), ("cap_nhat", "HD-1"))
 
 
+@ca("v1331 Codex #1399: kế toán đổi ngày hoá đơn rồi mới huỷ thì ngày giao gốc cũng không lập lại; ngày khác hẳn vẫn lập")
+def _():
+	bang = []
+	_dong_bo(bang)
+	# Đúng việc ngay_ban.ghi_khi_doi và _doi_ngay_ban_nhap làm.
+	bang[0].update(vgb_ngay_ban=NGAY, posting_date="2026-11-19")
+	_huy(bang[0])
+	la("đồng bộ ngày giao gốc", _dong_bo(bang), ("da_huy_si", "HD-1"))
+	la("đồng bộ ngày hoá đơn", _dong_bo(bang, "2026-11-19"), ("da_huy_si", "HD-1"))
+	la("vẫn một tờ", len(bang), 1)
+	la("đơn dời ngày hẳn", _dong_bo(bang, MAI)[0], "tao_moi")
+
+
+@ca("v1331 Codex #1399: phiếu thu đã ghi sổ rồi bị huỷ, nhịp khớp cũng KHÔNG lập lại; khoản mới của đơn vẫn nhận")
+def _():
+	may = _may_da_coc()
+	with c531._gan(c531._vao(may)):
+		_chay(may, c531._hoi_tkr)
+		may.pe[0].update(docstatus=2)
+		la("về chờ cọc", [_chay(may, c531._hoi_tkr)["trang_thai"], _chay(may, c531._hoi_tkr)["trang_thai"]], ["cho_coc"] * 2)
+		la("không lập phiếu mới", len(may.pe), 1)
+		may.bt.append(c531._bt("BT-8", 7560000, "TKR26110001 tra du"))
+		_chay(may, c531._hoi_tkr)
+		la("khoản mới vẫn lập phiếu", [p["vgb_gd_tkr"] for p in may.pe], ["BT-7", "BT-8"])
+
+
 @ca("v1331: dọn tờ trùng (một tờ huỷ, một tờ sống) thì đồng bộ vẫn cập nhật tờ sống; đơn thiếu mã không vướng tờ huỷ không mã")
 def _():
 	bang = []

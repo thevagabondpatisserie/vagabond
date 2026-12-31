@@ -57,8 +57,13 @@ def _hoa_don():
 		khong_nem("kế toán gỡ dấu huỷ", lambda: chung_tu.bo_danh_dau_huy("Sales Invoice", to[0]))
 		la("đồng bộ dùng lại tờ cũ", dong_bo(), ("cap_nhat", to[0]))
 		la("vẫn một tờ, đang sống", (cac_to(), frappe.db.get_value("Sales Invoice", to[0], ["custom_pancake_id", "vgb_huy"])), (to, (d, 0)))
+		# Kế toán đổi ngày hoá đơn bằng đúng cửa thật rồi mới huỷ (Codex #1399).
+		khong_nem("đổi ngày", lambda: ban_hang._doi_ngay_ban_nhap(frappe.get_doc("Sales Invoice", to[0]), str(add_days(today(), -1)), "ca kiểm", "ca kiểm"))
+		la("ngày hoá đơn hôm qua, ngày bán gốc hôm nay", [str(x) for x in frappe.db.get_value("Sales Invoice", to[0], ["posting_date", "vgb_ngay_ban"])],
+			[str(add_days(today(), -1)), today()])
 		khong_nem("huỷ lại", lambda: chung_tu.huy_phieu_nhap("Sales Invoice", to[0], "ca kiểm: khách dời ngày"))
-		frappe.db.set_value("Sales Invoice", to[0], "posting_date", add_days(today(), -1), update_modified=False)
+		la("đồng bộ ngày giao gốc không lập lại", (dong_bo(), cac_to()), (("da_huy_si", to[0]), to))
+		frappe.db.set_value("Sales Invoice", to[0], "vgb_ngay_ban", None, update_modified=False)
 		la("đơn dời sang ngày khác: ngày mới lập tờ", dong_bo()[0], "tao_moi")
 		la("hai tờ, không bút toán", (len(cac_to()), _so_cai(cac_to())), (2, 0))
 
@@ -113,3 +118,8 @@ def _phieu_thu():
 	p = frappe.get_doc("Payment Entry", pe[0])
 	la("Nợ ngân hàng, Có phải thu đúng tiền cọc", sorted((x.account, flt(x.debit), flt(x.credit)) for x in gl),
 		sorted([(p.paid_to, coc, 0.0), (p.paid_from, 0.0, coc)]))
+	# Huỷ cả phiếu ĐÃ GHI SỔ: nhịp khớp cũng không lập lại (Codex #1399).
+	khong_nem("huỷ phiếu đã ghi sổ", lambda: frappe.get_doc("Payment Entry", pe[0]).cancel())
+	la("về chờ cọc, nhịp khớp không lập lại", (tt(), khong_nem("khớp sau huỷ ghi sổ", lambda: tkr.khop_mot(so.name)), phieu()), ("cho_coc", 0, pe))
+	con = frappe.get_all("GL Entry", filters={"voucher_no": pe[0], "is_cancelled": 0}, pluck="name")
+	la("không còn bút toán sống", con, [])

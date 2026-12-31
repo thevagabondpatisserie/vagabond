@@ -244,11 +244,12 @@ class _MayChu(object):
 			return [(r["name"],) for r in self._bang_xem("dn", khoa) if r["against_sales_order"] == a[0] and r["docstatus"] == 1]
 		if "`tabPayment Entry`" in q:
 			ds = self._pe(khoa)
-			ds = [p for p in ds if int(p["docstatus"]) < 2]
 			# v1331 huỷ mềm: làm đúng điều kiện có trong câu, như cơ sở dữ liệu thật.
 			ql = " ".join(q.lower().split())
+			if "docstatus = 2" not in ql:
+				ds = [p for p in ds if int(p["docstatus"]) < 2]
 			if "vgb_huy = 1" in ql:
-				ds = [p for p in ds if int(p.get("vgb_huy") or 0) == 1 and int(p["docstatus"]) == 0]
+				ds = [p for p in ds if int(p["docstatus"]) == 2 or (int(p.get("vgb_huy") or 0) == 1 and int(p["docstatus"]) == 0)]
 			elif "vgb_huy, 0) = 0" in ql:
 				ds = [p for p in ds if not int(p.get("vgb_huy") or 0)]
 			if isinstance(a, dict) and "ds" in a:

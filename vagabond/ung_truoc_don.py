@@ -393,17 +393,19 @@ def phieu_chiem(ds_gd):
 
 
 def dong_da_go(so_name, ds_gd):
-	"""Dòng sao kê mà kế toán đã huỷ phiếu thu nháp của CHÍNH phiếu đặt này.
+	"""Dòng sao kê mà kế toán đã huỷ phiếu thu của CHÍNH phiếu đặt này: huỷ phiếu
+	nháp (vgb_huy) hoặc huỷ phiếu đã ghi sổ (docstatus 2, Codex #1399).
 
 	Phiếu huỷ không giữ tiền nữa, nhưng nhịp khớp 5 phút không được lập lại đúng
 	phiếu vừa huỷ. Chỉ chặn cùng phiếu đặt: đơn khác, bill khác vẫn nhận được
-	dòng đó. Muốn dùng lại thì kế toán gỡ dấu huỷ. Trả {dòng: phiếu đã huỷ}."""
+	dòng đó. Muốn dùng lại: phiếu nháp thì gỡ dấu huỷ, phiếu đã ghi sổ thì bấm
+	Sửa đổi trên Desk (bản sửa giữ dòng sao kê). Trả {dòng: phiếu đã huỷ}."""
 	ds = sorted({str(x or "").strip() for x in ds_gd or [] if str(x or "").strip()})
 	if not ds:
 		return {}
 	return {p["vgb_gd_tkr"]: "phiếu thu đã huỷ " + p["name"] for p in frappe.db.sql(
 		"""select name, vgb_gd_tkr from `tabPayment Entry`
-		where vgb_gd_tkr in %(ds)s and vgb_phieu_dat = %(so)s and docstatus = 0 and vgb_huy = 1
+		where vgb_gd_tkr in %(ds)s and vgb_phieu_dat = %(so)s and (docstatus = 2 or (docstatus = 0 and vgb_huy = 1))
 		order by name for update""", {"ds": tuple(ds), "so": so_name}, as_dict=True)}
 
 

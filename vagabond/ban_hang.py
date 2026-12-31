@@ -1759,11 +1759,22 @@ def to_nhap_da_huy_cua_don(pid, ngay):
 
 	Chỉ tính tờ CÙNG NGÀY: đơn dời sang ngày giao khác thì ngày mới vẫn lập hoá
 	đơn như thường. Huỷ nhầm thì kế toán bấm Gỡ dấu huỷ, tờ cũ nhận lại mã đơn.
+
+	"Cùng ngày" xét cả ngày hoá đơn lẫn ngày bán gốc (vgb_ngay_ban): kế toán đổi
+	ngày hoá đơn rồi mới huỷ thì ngày giao của đơn nằm ở ô ngày bán gốc (Codex
+	#1399). Không chỉ xét ngày gốc: đơn dời ngày sau đó thì nhịp đồng bộ chỉ
+	đẩy ngày hoá đơn, ngày gốc vẫn là ngày cũ.
 	"""
 	if not pid:
 		return None
-	return frappe.db.get_value("Sales Invoice",
-		{"vgb_ma_pancake_huy": pid, "vgb_huy": 1, "docstatus": 0, "posting_date": ngay}, "name")
+	from vagabond.ngay_ban import TRUONG
+
+	for o in ("posting_date", TRUONG):
+		ten = frappe.db.get_value("Sales Invoice",
+			{"vgb_ma_pancake_huy": pid, "vgb_huy": 1, "docstatus": 0, o: ngay}, "name")
+		if ten:
+			return ten
+	return None
 
 
 def _upsert_hoa_don(o, ngay, cong_ty, khach):
