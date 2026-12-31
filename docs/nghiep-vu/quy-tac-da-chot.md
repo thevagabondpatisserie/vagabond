@@ -847,3 +847,10 @@
 - Tài khoản kênh đọc từ Hình thức thanh toán, cùng nguồn với phiếu thu và cấn phí đối tác. Dòng Nợ không kèm khách, dư nợ khách về 0.
 - Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
 - Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).
+
+## Bill ngày cũ ghi sổ bù không hiện ở Hôm nay; một mã QR nhận tiền hai khách (anh Việt 31/12/2026, v1271)
+- Anh Việt: "bỏ ra khỏi cái màn hôm nay để cho các bạn bán hàng cho an tâm." Danh sách hoá đơn và bảng Chốt ca của quầy đếm theo ngày bán gốc (`ban_hang._bill_cua_ngay`, cùng luật `ngay_ban`). Ngày hoá đơn, sổ cái, báo cáo doanh thu giữ nguyên. Điểm không có quầy vẫn theo ngày hoá đơn.
+- Người gắn tay thì máy theo: khoản chuyển khoản đã gắn số ngân hàng vào bill nào thì bill khác không tính khoản đó, dù nội dung mang mã của bill khác.
+- Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
+- Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
+- Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).

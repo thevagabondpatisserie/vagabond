@@ -39,6 +39,8 @@ Từ khoá: hoá đơn hôm nay, xem hoá đơn hôm qua, mất hoá đơn, bỏ
 
 Không thấy hoá đơn vừa lập thường là do đang xem ngày khác hoặc đang lọc.
 
+Từ v1271 danh sách và Chốt ca của quầy xếp theo ngày bán. Hoá đơn ngày cũ ghi sổ bù hôm nay nằm ở ngày bán, có chip Ngày hoá đơn.
+
 **Các bước**
 1. Đầu màn có khung vàng "Đang xem hoá đơn ngày ..., không phải hôm nay": bấm [[Về hôm nay]].
 2. Có dòng "Đang lọc: .... Hoá đơn khác đang ẩn.": bấm [[Bỏ lọc]].
@@ -126,6 +128,29 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 - Đơn Pancake đã có tài khoản riêng, đừng gửi mã QR khác cho khách.
 - Bill chuyển khoản chưa về đủ tiền thì máy chưa tự ghi sổ.
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
+
+
+## Khách sau quét nhầm mã QR của hoá đơn trước
+Từ khoá: quét nhầm mã, một mã hai khách, mã QR cũ, tiền dư, khoản đã gắn cho bill khác, lập trùng hoá đơn, gạch nhầm bill
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quản lý cửa hàng | Bán tại quầy (/ban-tai-quay) | [[Hoá đơn mới]] |
+
+Mỗi khách một mã QR. Từ v1271 nhận đủ tiền thì mã tự ẩn.
+
+**Các bước**
+1. Máy nhắc mã đã nhận tiền mà hoá đơn đang là số khác: lưu hoá đơn của khách trước.
+2. Bấm [[Hoá đơn mới]] rồi thêm món cho khách sau để có mã riêng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Khoản ... đã gắn cho bill ... Kiểm lại hai bill có lập trùng không | Mở bill được nêu. Hai bill cùng món là lập trùng thì huỷ bill còn nháp |
+
+**Lưu ý**
+- Khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó.
+- Hoá đơn trước giữ dư khoản đã gắn cho hoá đơn sau: hệ thống tự nhả khi ghi sổ hoá đơn sau, nếu hoá đơn trước vẫn đủ tiền.
 
 
 ## Bán tại quầy: điện thoại báo khi khách chuyển khoản

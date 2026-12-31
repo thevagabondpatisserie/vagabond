@@ -485,3 +485,5 @@ from vagabond.khung.kiem_that import thu_chuyen_ve_quay_1230  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_truong_phong_sales_1229  # noqa: F401,E402
 # v1262 Bảng thông báo, giấy bếp phải nộp, phiếu thưởng nháp không vượt trần.
 from vagabond.khung.kiem_that import thu_bang_tin_1262  # noqa: F401,E402
+# v1271 bill quầy ngày cũ không nằm trong Hôm nay; khoản chuyển khoản gắn tay, bill giữ dư nhả khoản.
+from vagabond.khung.kiem_that import thu_bill_cu_hom_nay_1271  # noqa: F401,E402

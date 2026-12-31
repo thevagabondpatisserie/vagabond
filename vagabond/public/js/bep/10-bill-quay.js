@@ -348,6 +348,10 @@ function posChipBill(r) {
   if (r.docstatus === 1) c.push(the('#dcfce7', '#166534', '✅ Đã ghi sổ'));
   else if (r.vgb_tam_tinh) c.push(the('#fef3c7', '#92400e', '🕐 Tạm tính'));
   else c.push(the('#e5e7eb', '#374151', '📄 Chưa ghi sổ'));
+  /* v1271: bill ngày cũ ghi sổ bù nằm ở danh sách ngày bán, nói rõ ngày hoá đơn. */
+  if (r.vgb_ngay_ban && r.posting_date && r.posting_date !== r.vgb_ngay_ban) {
+    c.push(the('#eef2ff', '#3730a3', 'Ngày hoá đơn ' + h(r.posting_date.split('-').reverse().join('/'))));
+  }
   /* v550: trang thai kho do may chu tinh (tt_kho), xem 49-tru-kho-bu.js. */
   var mKho = tkChip(r);
   if (mKho) c.push(the(mKho[0], mKho[1], mKho[2]));
