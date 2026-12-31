@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1273
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Sửa: Bánh Giáng sinh bán tiếp sau mùa thì hộp, cup, túi chỉ tính theo đơn khách đã đặt, không nhân nhịp bán dịp lễ tới hết mùa Tết. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
 ## v1272
 - Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
 Sửa: Thẻ đơn hộp Tết không lặp tên hộp nữa. Nhiều hộp cùng chữ thì hiện một lần, nhãn Áp cho ghi mấy cái. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
