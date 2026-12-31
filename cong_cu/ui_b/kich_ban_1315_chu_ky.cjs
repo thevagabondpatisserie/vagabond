@@ -1,5 +1,5 @@
 /* v1315: Chữ ký của tôi ở màn Tài khoản: ký trên màn hình, chụp chữ ký để máy bỏ nền. Dữ liệu giả, chữ ký là nét vẽ bằng máy.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1311_chu_ky.cjs --che-do bat --khung 390x844 --ra <thư mục> */
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1315_chu_ky.cjs --che-do bat --khung 390x844 --ra <thư mục> */
 'use strict';
 var P = 'vagabond.chu_ky_nguoi.';
 var NET = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110"><path fill="none" stroke="#101214" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M12 60C30 90 44 96 52 60S64 4 66 12 52 88 70 88 96 20 112 24s8 62 22 60 12-50 26-50 6 46 20 46 14-34 28-34 10 26 26 20 20-16 44-18M20 100L300 84"/></svg>';

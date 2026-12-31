@@ -877,15 +877,17 @@ def _html(name):
 			"decision shall be final and binding on both Parties, and all related "
 			"costs shall be borne by the losing Party.",
 		)
-		+ _gach(
-			"Hợp đồng này có hiệu lực kể từ ngày ký, được lập thành 02 (hai) bản "
-			"có giá trị pháp lý như nhau, mỗi Bên giữ 01 (một) bản. Hợp đồng tự "
-			"động thanh lý khi hai Bên hoàn thành quyền và nghĩa vụ của mình.",
-			"This Contract takes effect from the signing date and is made in 02 "
-			"(two) counterparts of equal legal validity, each Party keeping 01 "
-			"(one). The Contract is automatically liquidated when both Parties "
-			"have fulfilled their rights and obligations.",
-		)
+	)
+
+	# Câu hiệu lực đi cùng ô ký, để không có trang chỉ có chữ ký rời khỏi nội dung.
+	chot = _gach(
+		"Hợp đồng này có hiệu lực kể từ ngày ký, được lập thành 02 (hai) bản "
+		"có giá trị pháp lý như nhau, mỗi Bên giữ 01 (một) bản. Hợp đồng tự "
+		"động thanh lý khi hai Bên hoàn thành quyền và nghĩa vụ của mình.",
+		"This Contract takes effect from the signing date and is made in 02 "
+		"(two) counterparts of equal legal validity, each Party keeping 01 "
+		"(one). The Contract is automatically liquidated when both Parties "
+		"have fulfilled their rights and obligations.",
 	)
 
 	noi_ngay = '<div style="margin-top:6mm">Thành phố Hồ Chí Minh, %s</div><div class="g-en">Ho Chi Minh City, %s</div>' % (
@@ -908,11 +910,11 @@ def _html(name):
 		'<div class="g-en">GOODS SALE AND PURCHASE CONTRACT</div><div style="margin-top:1mm">Số / <i>No.</i>: <b>%s</b></div></div>' % _esc(so)
 	)
 	# Ô ký hợp đồng luôn trống: hai bên ký tay và đóng dấu, app không đặt chữ ký có sẵn vào đây.
-	cuoi = noi_ngay + giay_ban_hang.ky_hd([
+	cuoi = chot + noi_ngay + giay_ban_hang.ky_hd([
 		("ĐẠI DIỆN BÊN A", "FOR AND ON BEHALF OF PARTY A", don_dau_dai(ky_a), don_dau_dai(cv_a)),
 		("ĐẠI DIỆN BÊN B", "FOR AND ON BEHALF OF PARTY B", don_dau_dai(ky_b), don_dau_dai(cv_b)),
 	]) + mau_giay.chan(so)
-	return mau_giay.to_giay(("hợp", "đồng"), (72, 48), tua, "".join(ra), cuoi, False, mau_giay.logo_uri(), tren=quoc)
+	return mau_giay.to_giay(("hợp", "đồng"), (72, 48), tua, "".join(ra), cuoi, False, mau_giay.logo_uri(), tren=quoc, gon=True)
 
 
 def _so_chu(n):

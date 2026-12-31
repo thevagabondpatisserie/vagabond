@@ -3394,3 +3394,8 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 
 - Hai đơn cùng món ghi sổ cùng lúc: đơn sau chờ khoá Bin rồi đọc tồn bằng `get_stock_balance`, vẫn thấy số bánh đơn trước vừa lấy. Giao dịch REPEATABLE READ giữ ảnh chụp từ câu đọc đầu tiên; chỉ câu `for update` mới thấy số vừa ghi. ERPNext từ chối phiếu xuất nên kho không âm, nhưng đơn phải chờ lượt trừ bù mỗi giờ. Bench `dong_thoi` xanh nhiều lần chỉ vì deadlock làm rớt đơn sau rồi ghi lại từ đầu.
 - Luật: khoá dòng nào thì lấy luôn số cần dùng từ chính câu khoá đó (`hach_toan_kho.ton_sau_khoa`). Số không lấy được từ câu khoá thì so dòng vừa khoá với bản đọc thường, lệch nhau là có lượt khác chen vào (`tru_kho_bu.luot_khac_vua_tru`).
+
+## Giấy A4 dựng PDF khác hẳn bản xem trên trình duyệt (31/12/2026, v1315)
+
+- Bộ dựng PDF trên site co trang còn 80%, bỏ qua `@page`, bỏ qua `page-break-after: avoid` (tiêu đề nằm trơ cuối trang) và làm méo SVG không ghi `width`, `height`. Xem trên Chromium thì không thấy lỗi nào.
+- Luật: giấy mới dựng từ khuôn `mau_giay` (đã chữa sẵn bốn chỗ), dùng bảng và khối thường, không flex, không grid. Trước khi bàn giao phải dựng thử bằng đúng bộ dựng của site rồi mở ra nhìn từng trang.
