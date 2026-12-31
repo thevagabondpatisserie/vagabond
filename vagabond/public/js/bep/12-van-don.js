@@ -390,7 +390,7 @@ function vdGcKem(chip, ds, gon) {
 /* Phần của một chiếc bánh. ten: ghi tên bánh đứng đầu khi ghi chú không nằm ngay dưới đúng bánh đó. */
 function vdGcBanh(b, gon, ten) {
   var tb = [b.ten, b.co].filter(Boolean).join(' ');
-  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') +
+  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') + (b.sl > 1 ? vdGcHang('ghi', 'Áp cho', vdSl(b.sl) + ' giống nhau', '', 1) : '') +
     (b.mau ? vdGcHang('ghi', 'Màu bánh', b.mau, gon, 1) : '') +
     (b.chuc ? vdGcHang('chuc', 'Lời chúc', b.chuc, gon && 3, 1) : '') + (b.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : '') +
     (b.thiep || []).map(function (t) {
@@ -1251,7 +1251,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1271';
+var APPVER = '1272';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
