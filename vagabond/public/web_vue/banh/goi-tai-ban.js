@@ -105,9 +105,13 @@ export const MAU_GOI_BAN_NOI = `
           <div class="gb-nhom-dau"><h3>{{ G.chon.m.bienThe.some(b => b.nhiet) ? t('o2o_da_hay_nong','Đá hay nóng') : t('goi_ban_size','Size') }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
           <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)">{{ gb.nhanBienThe(bt) }}<small>{{ tien(bt.gia) }}</small></button></div>
         </div>
-        <div class="gb-nhom" v-for="n in G.chon.nhomTc" :key="n.nhom">
+        <div class="gb-nhom" v-for="n in nhomChon" :key="n.nhom">
           <div class="gb-nhom-dau"><h3>{{ n.nhom }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
           <div class="gb-vien-ds"><button v-for="lc in n.lua_chon" :key="lc" type="button" class="gb-vien" :class="{on: G.chon.tc[n.nhom]===lc}" :data-tc="n.nhom + '=' + lc" :aria-pressed="String(G.chon.tc[n.nhom]===lc)" @click="gb.chonTc(n.nhom, lc)">{{ lc }}</button></div>
+        </div>
+        <div class="gb-nhom" id="gbGhiChuLy" v-if="nhomGhiChu.length">
+          <div class="gb-nhom-dau"><h3>{{ t('o2o_gc_ly','Ghi chú pha chế') }}</h3><i>{{ t('goi_ban_chon_nhieu','chọn nhiều') }}</i></div>
+          <div class="gb-vien-ds"><template v-for="n in nhomGhiChu" :key="n.nhom"><button v-for="lc in n.lua_chon" :key="lc" type="button" class="gb-vien" :class="{on: G.chon.tc[n.nhom]===lc}" :data-tc="n.nhom + '=' + lc" :aria-pressed="String(G.chon.tc[n.nhom]===lc)" @click="gb.chonTc(n.nhom, lc)">{{ lc }}</button></template></div>
         </div>
         <div class="gb-nhom" id="gbTopping" v-if="G.chon.topping.length">
           <div class="gb-nhom-dau"><h3>{{ t('goi_ban_topping','Thêm topping') }}</h3><i>{{ t('goi_ban_chon_nhieu','chọn nhiều') }}</i></div>
@@ -137,8 +141,10 @@ export const MAU_GOI_BAN_NOI = `
         <template v-if="gb.cheDo.value!=='giao'">
         <goi-y-mua id-khoi="gyBan" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','DÙNG CHUNG NÂNG VỊ') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
           :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay"/>
-        <div class="fld"><label for="gb-ghi"><span>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</span></label>
-          <textarea id="gb-ghi" rows="2" maxlength="300" :placeholder="t('goi_ban_ghi_chu_goi','Ví dụ: mang trà ra trước, bánh để sau')" v-model="G.ghiChu"></textarea></div>
+        <div class="gb-nhom" id="gbGhiChu" role="group" :aria-label="t('goi_ban_ghi_chu','Ghi chú cho quầy')">
+          <div class="gb-nhom-dau"><h3>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</h3><i>{{ t('goi_ban_chon_nhieu','chọn nhiều') }}</i></div>
+          <div class="gb-vien-ds"><button v-for="c in gb.ghiChuBan()" :key="c" type="button" class="gb-vien" :class="{on: G.ghiChu.includes(c)}" :data-gc="c" :aria-pressed="String(G.ghiChu.includes(c))" @click="gb.chonGhiChu(c)">{{ c }}</button></div>
+        </div>
         <div class="fld"><label for="gb-ten"><span>{{ t('goi_ban_ten','Tên để quầy gọi (không bắt buộc)') }}</span></label>
           <input id="gb-ten" maxlength="40" autocomplete="off" v-model="G.ten"></div>
         <div class="fld" v-if="!G.ban || Number(G.ban.gioi_thieu) !== 0"><label for="gb-gt"><span>{{ t('goi_ban_ma_gt','Mã giới thiệu (không bắt buộc)') }}</span></label>
@@ -507,7 +513,10 @@ export const GoiTaiBanNoi = {
       }
       return G.tra.dangGui ? t('goi_ban_dang_gui', 'Đang gửi...') : t('goi_ban_tra_gui', 'Báo quầy tính tiền');
     });
-    return {gb, G, t, tien, soBan, giaDong, LY_DO_GOI, ICON_LY_DO, phuLyDo, moChuong, chuDong, luot, goiThem, CACH_TRA,
+    /* Tuỳ chọn pha chế và chip ghi chú cùng một nguồn từ máy chủ, chỉ tách khối khi hiện. */
+    const nhomChon = computed(() => (G.chon ? G.chon.nhomTc.filter(n => !n.gc) : []));
+    const nhomGhiChu = computed(() => (G.chon ? G.chon.nhomTc.filter(n => n.gc) : []));
+    return {gb, G, t, tien, soBan, nhomChon, nhomGhiChu, giaDong, LY_DO_GOI, ICON_LY_DO, phuLyDo, moChuong, chuDong, luot, goiThem, CACH_TRA,
       udO, diemO, udDangNhap, udDau, nhomUd, udDungDuoc, tvCau, tvChip, tvNutGan, ptWeb, phiWebChu, datWeb, giamWeb,
       icCach, ckHien, ckCho, ckApp, ckChip, ckXong, traLoi, traDong, traKhoa, traNut};
   }

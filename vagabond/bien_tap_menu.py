@@ -347,6 +347,39 @@ def tc_cua_mon(menu, ma, goc="", khong_pha=False):
 		if (gm in (t.get("ap") or []) or t["ten"] in bat) and t["ten"] not in tat]
 
 
+# Ghi chú pha chế khách bấm chọn thay vì gõ (anh Việt 31/12/2026: "ghi chú thì làm chip chọn
+# luôn đi những cái ghi chú nào thường gặp nhất"). Danh sách đếm từ ghi chú trên bill 90 ngày.
+# Mỗi nhóm chọn MỘT mức, nên hai ý trái nhau (Ít, Nhiều) nằm chung một nhóm.
+GHI_CHU_THEO_NHOM = {
+	"Cà phê": ("Cà phê đậm nhạt", ("Ít cà phê", "Nhiều cà phê")),
+	"Trà": ("Trà đậm nhạt", ("Ít trà", "Đậm trà")),
+	"Matcha": ("Matcha đậm nhạt", ("Ít matcha", "Đậm matcha")),
+}
+GHI_CHU_THEO_TEN = (
+	("trân châu", "Bớt trân châu", ("Không trân châu",)),
+	("phô mai", "Bớt phô mai", ("Ít phô mai",)),
+)
+
+
+def ghi_chu_pha(ten, goc, tc):
+	"""Các chip ghi chú của một món nước, cùng dạng nhóm tuỳ chọn, thêm cờ gc. Món không
+	hỏi tuỳ chọn nào (chai, lon, món quản lý tắt hết) thì không có. Nhóm hay mức đã khai
+	ở Biên tập menu thì bỏ ở đây để không hiện hai lần. THUẦN."""
+	if not tc:
+		return []
+	ds = [GHI_CHU_THEO_NHOM[goc]] if goc in GHI_CHU_THEO_NHOM else []
+	ds += [(nhom, muc) for chu, nhom, muc in GHI_CHU_THEO_TEN if chu in str(ten or "").lower()]
+	ds += [("Đường để riêng", ("Đường riêng",)), ("Mang đi", ("Mang đi",))]
+	co_nhom = {n["nhom"] for n in tc}
+	co_muc = {x for n in tc for x in n["lua_chon"]}
+	ra = []
+	for nhom, muc in ds:
+		muc = [x for x in muc if x not in co_muc]
+		if muc and nhom not in co_nhom:
+			ra.append({"nhom": nhom, "lua_chon": muc, "mac_dinh": "", "gc": 1})
+	return ra
+
+
 def tp_cua_mon(menu, ma, goc="", khong_pha=False):
 	"""Mã topping được chọn kèm một món. Món đóng sẵn không có topping. THUẦN."""
 	if khong_pha:
@@ -399,6 +432,8 @@ def ap_menu(menu, do_uong, kenh=KENH_TAI_BAN):
 			y = dict(x)
 			y["nhom_hien"] = g["ma"]
 			y["tc"] = tc_cua_mon(menu, ma, x.get("nhom_goc"), kp)
+			# Ghi chú hay gặp đi cùng tuỳ chọn: trang khách và cửa nhận đơn đọc chung danh sách này.
+			y["tc"] += ghi_chu_pha(x.get("ten"), x.get("nhom_goc"), y["tc"])
 			y["tp"] = tp_cua_mon(menu, ma, x.get("nhom_goc"), kp)
 			mo_ta = ((menu.get("mon") or {}).get(ma) or {}).get("mo_ta")
 			if mo_ta:

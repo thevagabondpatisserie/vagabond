@@ -193,7 +193,13 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   la('nút + trong giỏ', G.gio[0].sl, 2);
   dung('dòng thanh toán tại quầy', chu(theoId(goc, 'gbCuoi')) === 'Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn 5.');
   dung('nút gọi có tổng', chu(theoId(goc, 'gbGoi')) === 'Gọi món · 90.000 đ');
-  go(theoId(goc, 'gb-ghi'), 'mang ra trước'); go(theoId(goc, 'gb-ten'), 'Lan'); go(theoId(goc, 'gb-gt'), '0909 123 456');
+  dung('không còn ô gõ ghi chú', !theoId(goc, 'gb-ghi'));
+  const gc = c => tim(goc, n => n.props['data-gc'] === c)[0];
+  await bam(gc('Mang ra cùng lúc')); await bam(gc('Xin nước lọc')); await bam(gc('Đồ uống ra trước'));
+  la('hai ý trái nhau: ý sau thay ý trước', G.ghiChu.slice(), ['Xin nước lọc', 'Đồ uống ra trước']);
+  await bam(gc('Mang đi cả đơn')); await bam(gc('Mang đi cả đơn'));
+  dung('bấm lại thì bỏ', !String(gc('Mang đi cả đơn').props.class).includes('on'));
+  go(theoId(goc, 'gb-ten'), 'Lan'); go(theoId(goc, 'gb-gt'), '0909 123 456');
   await cho();
   theoId(goc, 'gb-gt').props.onBlur(); await cho();
   la('hỏi giới thiệu bằng chữ số', vet.filter(x => x[1] === 'vagabond.gioi_thieu.kiem').map(x => x[2]), [{sdt: '0909123456'}]);
@@ -202,10 +208,10 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   const gui = vet.filter(x => x[1] === 'vagabond.goi_mon_ban.goi');
   la('gửi một lần', gui.length, 1);
   const th = gui[0][2];
-  la('thân gửi', [th.diem, th.ban, th.k, th.ghi_chu, th.ten, th.sdt_gioi_thieu], ['TCV', 5, K, 'mang ra trước', 'Lan', '0909123456']);
+  la('thân gửi', [th.diem, th.ban, th.k, th.ghi_chu, th.ten, th.sdt_gioi_thieu], ['TCV', 5, K, 'Xin nước lọc, Đồ uống ra trước', 'Lan', '0909123456']);
   dung('nonce 32 ký tự', /^[A-Za-z0-9_-]{32}$/.test(th.nonce));
   la('món gửi không kèm giá', JSON.parse(th.mon), [{ma: 'NUTR00021', sl: 2, tc: {'Đá': 'Ít đá'}}]);
-  la('giỏ trống, giỏ đóng', [G.gio.length, G.moGio], [0, false]);
+  la('giỏ trống, giỏ đóng, ghi chú sạch cho lượt sau', [G.gio.length, G.moGio, G.ghiChu.length], [0, false, 0]);
   dung('đơn hiện Chờ quầy nhận', chu(theoId(goc, 'gbDon')).includes('Chờ quầy nhận'));
   dung('có nút Gọi thêm món', theoId(goc, 'gbGoiThem'));
   tt = {ok: 1, trang_thai: 'Đã nhận', nhan_luc: '10:02', mon: [{ten: 'Trà Hoa Lài', sl: 2, tc: ['Ít đá']}]};
@@ -216,6 +222,26 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   dung('đơn đã nhận: chi tiết còn gập', !theoId(goc, 'gbDonChiTiet'));
   await bam(theoId(goc, 'gbDonXem'));
   dung('dòng món của đơn sau khi mở', chu(theoId(goc, 'gbDon')).includes('2 Trà Hoa Lài (Ít đá)'));
+});
+
+await ca('v1320: chip Ghi chú pha chế đi cùng tuỳ chọn của ly; ly nóng không hỏi mức đá; bấm + ở khối gợi ý thì mở bảng chọn, thêm xong mới tính là gợi ý đã mua', async () => {
+  const {goc, kho, vet} = await moTrang();
+  const gb = kho.goiBan, G = gb.G;
+  const tc = [{nhom: 'Đá', lua_chon: ['Bình thường', '50% đá'], mac_dinh: 'Bình thường'}, {nhom: 'Đường', lua_chon: ['50% đường']},
+    {nhom: 'Cà phê đậm nhạt', lua_chon: ['Ít cà phê', 'Nhiều cà phê'], gc: 1}, {nhom: 'Mang đi', lua_chon: ['Mang đi'], gc: 1}];
+  const da = {ma: 'CFD', ten: 'Latte, Đá/Iced', size: '', gia: 70000, nhiet: 'da', tc}, nong = {ma: 'CFN', ten: 'Latte, Nóng/Hot', size: '', gia: 70000, nhiet: 'nong', tc};
+  const m = {ma: 'CFD', ten: 'Latte', loai: 'nuoc', gia: 70000, tc, tp: [], bienThe: [da, nong]};
+  la('mở bảng chọn, chưa thêm gì', [gb.themGoiYQuay({ma: 'CFN', m, bt: nong}), G.gio.length, G.gy.da.length], ['chon', 0, 0]);
+  await cho();
+  const h3 = () => tim(theoId(goc, 'gbChon'), n => n.the === 'h3').map(chu);
+  la('đúng loại nóng của gợi ý, không hỏi mức đá', [G.chon.bt.ma, h3()], ['CFN', ['Đá hay nóng', 'Đường', 'Ghi chú pha chế']]);
+  gb.chonBienThe(da); await cho();
+  la('đổi sang đá thì hỏi mức đá', h3(), ['Đá hay nóng', 'Đá', 'Đường', 'Ghi chú pha chế']);
+  const nutTc = k => tim(goc, n => n.props['data-tc'] === k)[0];
+  for (const k of ['Đá=50% đá', 'Đường=50% đường', 'Cà phê đậm nhạt=Ít cà phê', 'Cà phê đậm nhạt=Nhiều cà phê', 'Mang đi=Mang đi']) await bam(nutTc(k));
+  await bam(theoId(goc, 'gbThemLy'));
+  la('chọn được cả đá, đường và ghi chú; Ít và Nhiều chỉ giữ một', G.gio.map(x => x.tc), [{'Đá': '50% đá', 'Đường': '50% đường', 'Cà phê đậm nhạt': 'Nhiều cà phê', 'Mang đi': 'Mang đi'}]);
+  la('đánh dấu gợi ý', G.gy.da.slice(), ['CFN']);
 });
 
 await ca('Codex PR #542 vòng 1 (AGENTS.md 2b.17): khối đã gọi thu thành một dòng đếm số kèm trạng thái đơn mới nhất, nút Gọi thêm đứng trước chi tiết; đơn bị từ chối tự mở; dòng món hai món đầu rồi "và N nữa"', async () => {
