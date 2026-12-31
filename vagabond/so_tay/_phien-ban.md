@@ -18,6 +18,9 @@ Sửa: Hoá đơn hôm nay và bảng Chốt ca của quầy chỉ tính hoá đ
 Mới: Nhận đủ tiền thì mã QR tự ẩn. Mã đã nhận tiền mà hoá đơn đổi số thì hệ thống nhắc lưu rồi mở hoá đơn mới. | Khách sau quét nhầm mã QR của hoá đơn trước
 Sửa: Khoản chuyển khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó. | Khách sau quét nhầm mã QR của hoá đơn trước
 
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
+
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
 Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
