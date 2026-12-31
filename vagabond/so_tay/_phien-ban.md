@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1298
+- Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Mới: Thẻ Thu tại quầy có nút Khách đã lấy trên từng đơn khách tự lấy, bấm xong màn Đơn hàng của Sales thấy ngay. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Việc Sales / Quầy: Khách tới lấy bánh đặt trước: mở Đơn giao của quầy, thẻ Thu tại quầy, chọn Nhận hôm nay, đối chiếu rồi bấm Khách đã lấy. Không cần sang màn Đơn hàng. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+
 ## v1297
 - Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
 Mới: Đơn tặng đánh dấu Hàng tặng ngay lúc lên đơn: chọn loại, lý do, người nhận. Khách không nhận tin đòi tiền, nhân viên giao hàng không thu tiền, hoá đơn tự vào Hàng tặng chờ duyệt. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
