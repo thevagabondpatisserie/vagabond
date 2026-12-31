@@ -127,6 +127,16 @@ def _kenh():
 	la("tin việc như cũ", day[1][1:3], ("Việc tới lượt bạn", "Hồ sơ chờ duyệt"))
 
 
+@ca("v1298 tắt công tắc bắn tin Zalo thì tin chỉ trong app vẫn tới; tin Zalo thường vẫn im")
+def _cong_tac():
+	fr, qua = sys.modules["frappe"], []
+	with um.patch.object(kz, "_bat", lambda: False), um.patch.object(fr, "flags", types.SimpleNamespace(vagabond_kiem_that=False), create=True), \
+		um.patch.object(nguoi_giu, "_hop_le", lambda us, vai: list(us)), um.patch.object(kz, "_ghi_hop_thu", lambda tin: qua.append(tin["khoa"])):
+		kz.bao("thong_bao", "kho", "T", khoa="app", ma_tin="tm_hang_da_nhap", nguoi_giu=[[DAT]], chi_app=1)
+		kz.bao("thong_bao", "kho", "T", khoa="zalo", ma_tin="kho_da_nhap")
+	la("chỉ tin trong app đi", qua, ["app"])
+
+
 @ca("v1298 lịch sử nhận của đơn kèm ảnh phiếu giao; site chưa có ô ảnh thì không hỏi ô lạ")
 def _lich_su():
 	fr = sys.modules["frappe"]

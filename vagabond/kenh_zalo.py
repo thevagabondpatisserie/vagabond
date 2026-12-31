@@ -1614,7 +1614,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
 	Redis hỏng lúc xếp hàng thì tin vẫn nằm trong sổ, nhịp quet_cho_gui gửi bù."""
 	try:
-		if getattr(frappe.flags, "vagabond_kiem_that", False) or not _bat():
+		# v1298 (Codex #1351): công tắc bắn tin Zalo không tắt tin chỉ nằm trong app.
+		if getattr(frappe.flags, "vagabond_kiem_that", False) or not (chi_app or _bat()):
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,

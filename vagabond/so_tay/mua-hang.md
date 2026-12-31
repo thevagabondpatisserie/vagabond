@@ -821,7 +821,7 @@ Từ khoá: hàng về, đã nhận hàng, đã nhận đủ, báo người đ�
 |---|---|---|
 | Thu mua, người lập đơn mua | Thông báo điện thoại, chuông trong app, Đơn mua hàng (/don-mua-hang) | Bấm vào thông báo |
 
-Kho ghi sổ phiếu nhập xong thì app báo ngay cho người lập đơn mua. Kho không cần nhắn tay vào nhóm.
+Kho ghi sổ phiếu nhập xong thì app báo ngay cho người lập đơn mua. Kho không cần nhắn tay vào nhóm; nhóm chỉ còn dùng khi hàng thiếu, sai hoặc chưa có phiếu.
 
 **Các bước**
 1. Đọc tiêu đề: Nhận đủ, Thiếu mấy món, hoặc Hàng có vấn đề, kèm tên nhà cung cấp.
