@@ -432,7 +432,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
 	# v1200 Kiểm bánh cuối ngày: đếm kín, bánh trong tủ của Sales, nối Nhận bánh, chỉ chỗ lệch.
-	thu_kiem_cuoi_ngay_1200,
+	thu_kiem_cuoi_ngay_1200, thu_khay_banh_1307,
 	# v1249 máy đọc giấy bếp, điền Bếp làm và BTP sẵn.
 	thu_giay_bep_so_banh_1249,
 	thu_giay_bep_zalo_1251,

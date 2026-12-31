@@ -590,17 +590,66 @@ def cho_lech(diem=None, ngay=None, ma_hang=None):
 
 # -------------------------------------------------- máy đọc ảnh phiếu đếm
 
-def _luot():
-	k = "vgb:doc_phieu_dem:%s" % nowdate()[:7]
+def _luot(viec=VIEC_AI, tran=TRAN_THANG):
+	k = "vgb:%s:%s" % (viec, nowdate()[:7])
 	n = frappe.cache().incrby(k, 1)
 	frappe.cache().expire(k, 40 * 86400)
-	return int(n or 0) <= TRAN_THANG
+	return int(n or 0) <= tran
+
+
+def _xin_luot(viec, tran, cau):
+	if not _luot(viec, tran):
+		frappe.throw(cau % tran)
+
+
+def _anh_vua_chup(anh, cau):
+	"""(tên File, byte, loại) của ảnh CHÍNH người đang đăng nhập vừa tải lên."""
+	from vagabond import doc_so_cong_thuc as dsc
+
+	f = frappe.db.get_value("File", {"file_url": str(anh or "").strip()[:300], "owner": frappe.session.user}, "name")
+	if not f:
+		frappe.throw(cau)
+	nd = frappe.get_doc("File", f).get_content(encodings=[])
+	nd = nd.encode("latin-1") if isinstance(nd, str) else nd
+	loai = dsc.loai_anh(nd or b"")
+	if not loai or len(nd) > BYTE_TOI_DA:
+		frappe.throw("Máy chỉ đọc được ảnh chụp dưới 4 MB. Gõ tay số đếm như thường.")
+	return f, nd, loai
+
+
+def _hoi_anh(hoi, cau_hong):
+	"""Hỏi máy đọc ảnh, trả khối JSON. hoi(rq, khoa) là lời gọi mo_hinh_ai.goi của từng việc. Mọi kiểu hỏng đều ra câu việc cần làm. Dùng chung cho phiếu đếm và khay bánh."""
+	from vagabond import doc_so_cong_thuc as dsc, mo_hinh_ai, tro_ly_loi
+
+	khoa = dsc._khoa()
+	try:
+		import requests
+	except ImportError:
+		requests = None
+	if not khoa or not requests:
+		frappe.throw("Máy chưa bật phần đọc ảnh. Gõ tay số đếm như thường.")
+	try:
+		r, mo_hinh = hoi(requests, khoa)
+	except requests.exceptions.RequestException:
+		frappe.throw("Máy đọc ảnh đang bận. Chụp lại sau, hoặc gõ tay số đếm.")
+	if r.status_code >= 400:
+		try:
+			than = r.json()
+		except Exception:
+			than = getattr(r, "text", "")[:2000]
+		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
+	v = dsc.lay_json(mo_hinh_ai.doc_chu(r.json()))
+	if v is None:
+		frappe.throw(cau_hong)
+	return v
 
 
 @frappe.whitelist(methods=["POST"])
 def doc_phieu(diem=None, ngay=None, anh=None):
 	"""Đọc ảnh phiếu đếm viết tay để ĐIỀN SẴN. Không ghi gì: người đếm xem lại rồi bấm lưu."""
-	from vagabond import doc_so_cong_thuc as dsc, mo_hinh_ai, tro_ly_loi
+	import base64
+
+	from vagabond import mo_hinh_ai
 
 	ngay = getdate(ngay)
 	_chan_ghi(diem, ngay)
@@ -614,41 +663,12 @@ def doc_phieu(diem=None, ngay=None, anh=None):
 			chu.append("%d | %s | %s | %s | %s" % (len(o_dem), x["ma"], x["ten"].replace("|", " "), x["size"], lo["nhan"]))
 	if not o_dem:
 		frappe.throw("Bảng của ngày này chưa có món nào để đếm.")
-	f = frappe.db.get_value("File", {"file_url": str(anh or "").strip()[:300], "owner": frappe.session.user}, "name")
-	if not f:
-		frappe.throw("Không thấy ảnh phiếu đếm vừa chụp trên máy chủ. Chụp lại.")
-	nd = frappe.get_doc("File", f).get_content(encodings=[])
-	nd = nd.encode("latin-1") if isinstance(nd, str) else nd
-	loai = dsc.loai_anh(nd or b"")
-	if not loai or len(nd) > BYTE_TOI_DA:
-		frappe.throw("Máy chỉ đọc được ảnh chụp dưới 4 MB. Gõ tay số đếm như thường.")
-	if not _luot():
-		frappe.throw("Đã dùng đủ %d lượt đọc phiếu đếm trong tháng. Gõ tay số đếm như thường." % TRAN_THANG)
-	khoa = dsc._khoa()
-	try:
-		import requests
-	except ImportError:
-		requests = None
-	if not khoa or not requests:
-		frappe.throw("Máy chưa bật phần đọc ảnh. Gõ tay số đếm như thường.")
-	import base64
-
+	_f, nd, loai = _anh_vua_chup(anh, "Không thấy ảnh phiếu đếm vừa chụp trên máy chủ. Chụp lại.")
+	_xin_luot(VIEC_AI, TRAN_THANG, "Đã dùng đủ %d lượt đọc phiếu đếm trong tháng. Gõ tay số đếm như thường.")
 	noi = [{"type": "image", "source": {"type": "base64", "media_type": loai, "data": base64.b64encode(nd).decode()}},
 		{"type": "text", "text": HOI % "\n".join(chu)}]
-	try:
-		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
-			lambda m: mo_hinh_ai.than_yeu_cau(m, HE_THONG, noi, 4000, 0), 45, viec=VIEC_AI)
-	except requests.exceptions.RequestException:
-		frappe.throw("Máy đọc ảnh đang bận. Chụp lại sau, hoặc gõ tay số đếm.")
-	if r.status_code >= 400:
-		try:
-			than = r.json()
-		except Exception:
-			than = getattr(r, "text", "")[:2000]
-		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
-	v = dsc.lay_json(mo_hinh_ai.doc_chu(r.json()))
-	if v is None:
-		frappe.throw("Máy chưa đọc được phiếu này. Chụp lại rõ hơn, hoặc gõ tay số đếm.")
+	v = _hoi_anh(lambda rq, khoa: mo_hinh_ai.goi(rq, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
+		lambda m: mo_hinh_ai.than_yeu_cau(m, HE_THONG, noi, 4000, 0), 45, viec=VIEC_AI), "Máy chưa đọc được phiếu này. Chụp lại rõ hơn, hoặc gõ tay số đếm.")
 	so, la = T.ghep_anh(o_dem, v)
 	return {"so": so, "la": la}
 
