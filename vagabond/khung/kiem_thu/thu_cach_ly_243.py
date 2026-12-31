@@ -241,20 +241,23 @@ def _bo_dem_truoc_doi_nguoi():
     # Bench #1343 lượt hai: set_user thay hẳn frappe.local.cache, lượt dọn cuối ca chỉ tới bộ đệm mới; bộ đệm cũ
     # trả lại vẫn giữ Accounts Settings giả nên ca Đơn mua sau đọc ngưỡng vượt ra None.
     f, n = _nap()
-    goc = {'cai_dat': 'thật'}
+    khoa, khac = b'site|document_cache::Accounts Settings::Accounts Settings', b'site|vgb_trang_don_tien:X'
+    goc = {khoa: 'thật', khac: None}
     f.local.cache = goc
     doc_duoc = []
 
     def dau():
-        f.local.cache['cai_dat'] = 'giả'
+        f.local.cache[khoa] = 'giả'
         f.local.cache = {}
 
     def sau():
-        doc_duoc.append(f.local.cache.get('cai_dat', 'đọc lại từ kho'))
+        doc_duoc.append(f.local.cache.get(khoa, 'đọc lại từ kho'))
     n['CA'][:] = [('dau', dau), ('sau', sau)]
     la('cả hai ca đạt', n['chay_het']()['dat'], 2)
     la('ca sau không đọc phải Cài đặt giả', doc_duoc, ['đọc lại từ kho'])
     dung('trả lại đúng bộ đệm của nơi gọi', f.local.cache is goc)
+    # Làm trống cả bộ đệm thì ca sau đọc phải giá trị 15 giây trong Redis của ca trước có cùng mã đơn.
+    dung('giá trị không phải tài liệu giữ nguyên', khac in goc)
 
 
 @ca('#252 migration PR: nguồn hoặc metadata lạ không bị tắt hay lưu')

@@ -167,6 +167,9 @@ def _hai_to_tay():
 				for k, v in _gl("Payment Entry", pe).items():
 					so[k] = so.get(k, 0) + v
 			la("sổ cái", so, {(acc, ""): 800000.0, (a.debit_to, kh): -800000.0})
+			# Bản chép dòng File của phiếu thứ hai trỏ cùng tệp: xoá trước, rồi _Tep mới dọn được tệp trên đĩa.
+			for f in frappe.get_all("File", filters={"file_url": t.file_url, "name": ["!=", t.name]}, pluck="name"):
+				frappe.delete_doc("File", f, ignore_permissions=True)
 	finally:
 		frappe.set_user(truoc)
 	la("dư nợ sổ cái", [flt(frappe.db.get_value("Sales Invoice", x.name, "outstanding_amount")) for x in (a, b)], [700000.0, 0.0])
