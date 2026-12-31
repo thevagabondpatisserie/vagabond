@@ -133,3 +133,6 @@ def _goi_y_chay():
 	la("hết gợi ý việc đã lập", [y["lich"] for y in pp.lam_goi_y({bp}, ma, cd, bg)], [ma[1]])
 	pp.xu_ly(r["ma"], "huy", "Có lý do chính đáng")
 	la("phiếu đã huỷ không gợi ý lại", [y["lich"] for y in pp.lam_goi_y({bp}, ma, cd, bg)], [ma[1]])
+
+
+nen.cai_dat_rieng_cho_tep(__name__, cc.DT_CD)

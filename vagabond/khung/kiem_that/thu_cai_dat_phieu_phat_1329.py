@@ -1,6 +1,7 @@
 """Ca bench v1329: cài đặt phiếu phạt trên ERPNext thật: lưu, đọc lại, số bản, quyền, nhật ký; lập phiếu theo lỗi vừa thêm.
 
-Cài đặt thật của site được chụp lại trước và trả nguyên sau ca. Người, tài khoản do ca tạo (@example.com).
+Cài đặt nhân sự của ca là bản RIÊNG (nen.cai_dat_rieng_cho_tep, loại 15): bắt đầu trống, không đọc, không ghi
+dòng thật; khung tự so dòng thật trước và ngay sau ca. Người, tài khoản do ca tạo (@example.com).
 """
 
 import json
@@ -15,24 +16,13 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi
 from vagabond.khung.kiem_that.thu_phieu_phat_1273 import _chan, _du, _tk
 
-O = ("phieu_phat", "ban_phieu_phat")
-
-
-def _tra(cu):
-	frappe.db.sql("delete from `tabSingles` where doctype=%s and field in %s", (cc.DT_CD, O))
-	for k, v in cu:
-		frappe.db.sql("insert into `tabSingles` (doctype, field, value) values (%s, %s, %s)", (cc.DT_CD, k, v))
-
-
 @ca("v1329 cài đặt phiếu phạt trên ERPNext thật: thêm lỗi, đổi số phút lưu và đọc lại đúng; màn cũ bị chặn; nhân viên không mở được; lập phiếu bằng lỗi vừa thêm, xoá lỗi rồi phiếu cũ vẫn huỷ được")
 def _luu():
 	goc, tag = frappe.session.user, uuid.uuid4().hex[:5]
-	cu = frappe.db.sql("select field, value from `tabSingles` where doctype=%s and field in %s", (cc.DT_CD, O))
 	loc_nk = {"reference_doctype": cc.DT_CD, "content": ["like", "%" + tag + "%"]}
 	hs = _nguoi("PC" + tag, 1)[0]
 	u = _tk("ppcd" + tag)
 	try:
-		_tra(())
 		x = pp.cai_dat_xem()
 		la("chưa cài: mặc định", (x["ban"], x["cd"]["muon_tu"], len(x["cd"]["loi"])), (0, 5, 9))
 		ten = "Lỗi thử " + tag
@@ -58,6 +48,8 @@ def _luu():
 		_chan("nhân viên lưu cài đặt", pp.cai_dat_luu, json.dumps(d2), 2)
 	finally:
 		frappe.set_user(goc)
-		_tra(cu)
 		for m in frappe.get_all("Comment", filters=loc_nk, pluck="name"):
 			frappe.delete_doc("Comment", m, ignore_permissions=True, force=True)
+
+
+nen.cai_dat_rieng_cho_tep(__name__, cc.DT_CD)
