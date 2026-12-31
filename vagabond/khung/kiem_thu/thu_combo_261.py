@@ -73,6 +73,23 @@ def _nhom():
         la('món không có giá điểm theo danh mục', cb.giu_dong_sua(si, {}, dict(item_code='M2',qty=1,rate=45000), {'M1': 35000})['rate'], 45000)
 
 
+@ca('Tách ly: bill có món lẻ và combo cùng mã, giá món lẻ đã chốt 50.000 nay 60.000: tách lưu được đúng giá cũ, dấu tách giả vẫn bị chặn')
+def _tach_ly():
+    from vagabond import diem_ban
+    si = SimpleNamespace(items=[Doi(name='L', item_code='M1', qty=2, rate=50000),
+        Doi(name='A', item_code='M1', qty=3, rate=35769, vgb_combo_ma='CB1', vgb_combo_luong=3)])
+    def gui(**k):
+        r = dict(item_code='M1', qty=1, rate=1, **k)
+        diem_ban.gia_dong_tach([r], {x.name: x for x in si.items})
+        return cb.giu_dong_sua(si, r, dict(item_code='M1', qty=1, rate=r['rate']), {'M1': 60000})
+    with patch.object(cb.frappe.db, 'get_value', return_value=60000):
+        la('ly tách giữ giá đã chốt', gui(tach_tu='L'), dict(item_code='M1', qty=1, rate=50000))
+        for ten, k in (('tách từ dòng combo', 'A'), ('dòng không có', 'X'), ('không dấu', '')):
+            nem(ten, lambda: gui(tach_tu=k), cb.frappe.ValidationError)
+        for ten, k, r in (('gọi thẳng, giá khác dòng gốc', 'L', 40000), ('gọi thẳng, dòng combo', 'A', 35769)):
+            nem(ten, lambda: cb.giu_dong_sua(si, dict(tach_tu=k), dict(item_code='M1', qty=1, rate=r), {'M1': 60000}), cb.frappe.ValidationError)
+
+
 @ca('#261 cửa lưu gọi kiểm đủ nhóm từ các dòng đã lưu trong DB')
 def _cua_nhom():
     ds=[Doi(name='A',parent='SI1',item_code='M1',qty=3,rate=35769,vgb_combo_ma='CB1',

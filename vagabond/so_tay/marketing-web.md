@@ -522,8 +522,51 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 - 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận thông báo app.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
+## Giao brief quay video, reel
+Từ khoá: quay video, reel, TikTok, kịch bản, nhạc, giọng đọc, voice over, link Instagram, góc quay, từng cảnh, Pastry Monk Ted
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Quay video]] |
+
+**Các bước**
+1. Mở Marketing, chọn Brief thiết kế, bấm [[Quay video]]. Chọn kênh: The Vagabond hoặc Pastry Monk Ted.
+2. Điền Tên việc, Để làm gì. Khổ dọc 9:16 và 30 giây điền sẵn.
+3. Bấm [[＋ Dán link]], dán link video tham khảo, chọn điều cần học: Nhạc, Góc quay, Cách dựng, Ý tưởng, Chữ trên hình. Ghi vài chữ về video đó.
+4. Nhạc: ghi tên bài hoặc link, đoạn dùng, cách dùng. Để trống thì dùng nhạc trong video có chọn Nhạc. Chọn Giọng đọc.
+5. Ghi nơi quay, người trong hình, bánh và đồ cần chuẩn bị.
+6. Bấm [[✨ AI soạn cảnh]] để có sẵn hình, góc máy, lời đọc và số giây. Bấm vào từng cảnh để sửa, hoặc [[＋ Thêm cảnh]]. Muốn người quay tự nghĩ thì để trống.
+7. Chọn hạn, người quay, bấm [[Gửi người quay]].
+
+**Lưu ý**
+- Thiếu nhạc hay nơi quay vẫn gửi được, brief chỉ nhắc điều còn thiếu.
+- AI không xem được video trong link. Lời đọc, câu trích dẫn phải đọc lại trước khi gửi.
+- Tài khoản kinh doanh dùng nhạc đang nổi có thể bị tắt tiếng. An toàn hơn là nhạc trong Meta Sound Collection.
+- Cần bếp làm bánh để quay thì lập Phiếu yêu cầu sản xuất, ô Làm bánh để chọn Chụp hình.
+- Sửa brief sau khi giao không làm mất góc quay và dấu đã quay. Cảnh đổi hình thì phải quay lại.
+
+## Nhận brief quay video, ghi góc quay
+Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời đọc, nộp video
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người quay | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, xem link tham khảo bằng [[Mở video]], bấm [[Nhận việc]].
+2. Có góc hay hơn thì bấm [[Ghi góc quay]] ở cảnh đó. Có cảnh mới thì bấm [[＋ Thêm cảnh của bạn]].
+3. Bấm [[Gửi góc quay]] để người giao xem trước. Không phải chờ trả lời.
+4. Lúc quay, xong cảnh nào bấm [[Đánh dấu đã quay]]. Cần thu giọng thì bấm [[Chép lời đọc]].
+5. Dựng xong bấm [[＋ Chọn video]], chọn video MP4 hoặc MOV, chờ tải xong rồi bấm Nộp bản 1. Mất mạng giữa chừng thì bấm [[Tải tiếp]].
+
+**Lưu ý**
+- Mỗi video tối đa 50 MB, mỗi lần nộp tối đa 3 video. Nặng hơn thì xuất lại 1080p, hoặc bấm [[Dán link]] Drive và mở quyền xem cho người có link.
+- Giữ màn hình mở tới khi tải xong. Luôn giữ bản gốc: app tự xoá video sau khi duyệt 7 ngày.
+- Bị trả lại: bấm mốc giây ở góp ý (▶ 0:12) để xem đúng chỗ cần sửa. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+- Đã duyệt mà còn bản nét hơn để đăng: mở lại brief, ở khung Video gốc để đăng bấm [[＋ Chọn video]] rồi Nộp video gốc để đăng. App giữ 7 ngày từ lúc nộp.
+
 ## Nhận brief, nộp bản thiết kế
-Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
+Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2, ảnh gốc, tệp gốc, đã duyệt, nộp thêm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -537,11 +580,36 @@ Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là m�
 3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
 4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
 5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
+6. Đã duyệt mà còn ảnh gốc đúng cỡ để đăng: mở lại brief, ở khung Ảnh gốc để đăng bấm [[＋ Chọn tệp]], rồi bấm Nộp ảnh gốc để đăng. Không phải duyệt lại. Khung này chỉ có ở brief mạng xã hội và video.
 
 **Lưu ý**
 - Tệp gửi nguyên gốc, không nén, không cắt.
 - Link phải mở quyền xem cho người có link.
 - Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
+- Ảnh gốc phải đúng mẫu đã duyệt. Muốn đổi mẫu thì nhờ người giao lập brief mới. Nộp nhầm tệp thì bấm Bỏ ở đúng tệp đó.
+
+## Xem, góp ý và duyệt video
+Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video tự xoá, reel
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Góp ý ở giây đang dừng]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, bấm phát video của bản mới nhất.
+2. Dừng ở chỗ cần sửa, bấm [[Góp ý ở giây đang dừng]]. Mốc giây tự điền, chỉ ghi cần sửa gì.
+3. Bấm Trả lại (kèm số góp ý) để người quay sửa, hoặc [[Duyệt]]. Marketing duyệt trước, giám đốc duyệt cuối.
+4. Bản sau: bấm mốc giây ở góp ý cũ (▶ 0:12) để mở lại đúng chỗ đó ở bản cũ mà so.
+5. Cần đăng thì bấm [[Tải về]] trước ngày app tự xoá, ngày này ghi dưới video.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Máy này không phát được video | Bấm [[Tải về]], hoặc nhờ người quay xuất lại MP4 (H.264) |
+| Video này đã tự xoá cho nhẹ app | Hỏi người quay bản gốc |
+
+**Lưu ý**
+- Video tự xoá 7 ngày sau khi duyệt hoặc huỷ, 30 ngày nếu brief bỏ dở. Bản cũ xoá sớm hơn, khi bản sửa đã nộp và có thêm một bản sau nữa. Bản đang chờ duyệt không bao giờ tự xoá.
 
 ## Góp ý và duyệt bản thiết kế
 Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng
@@ -550,14 +618,15 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Marketing không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
-4. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-5. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+3. Video: xem mục Xem, góp ý và duyệt video.
+4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
+5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh. Có ảnh gốc thì bài lấy ảnh gốc. Bài tối đa 20 ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -566,7 +635,7 @@ Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Mar
 | Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
 
 **Lưu ý**
-- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại. Hình tới giám đốc có thể chậm khoảng một giờ.
+- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại.
 - Bản mạng xã hội Marketing đã duyệt mà chưa tạo bài đăng thì giám đốc vẫn trả lại được. Phần này chạy từ khi quản trị bật tài khoản trợ lý; chưa bật thì giám đốc nhận thông báo app như cũ.
 
 ## Gửi nhà in và ghi báo giá in
@@ -580,7 +649,7 @@ Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đ
 
 **Các bước**
 1. Mở brief, bấm [[Gửi nhà in]]. Kiểm chất liệu, số lượng, quy cách rồi bấm [[Tạo link và chép]].
-2. Mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
+2. Trên điện thoại bấm [[Chia sẻ link]] rồi chọn Zalo; hoặc mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
 3. Nhà in mở link: xem quy cách, tải file in, điền giá, bấm Gửi báo giá. Giá vào thẳng brief, Thu mua nhận tin.
 4. Nhà in gửi báo giá qua Zalo thì bấm [[Ghi báo giá]], chọn ảnh hoặc PDF. Hệ thống đọc và điền giúp; so lại rồi bấm [[Gửi Thu mua duyệt]].
 
@@ -589,20 +658,58 @@ Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đ
 - Nhà in gửi trùng: bấm [[Bỏ báo giá]] ở dòng đó.
 - Tổng tiền là số phải trả, đã gồm thuế.
 
-## Đặt in: duyệt giá, in lại
-Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách, đơn mua in
+## Đổi file, kích thước khi đang xin báo giá in
+Từ khoá: đổi file in, sửa kích thước, sai kích thước, sửa brief in, làm lại brief, thay file nhà in
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]], [[Soạn đơn mua]] |
+| Designer, Marketing, Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Đổi file, kích thước]] |
+
+Mẫu đã duyệt mà cần sửa thì không đóng brief, không tạo lại.
+
+**Các bước**
+1. Mở brief, bấm [[Đổi file, kích thước]], ghi cần đổi gì.
+2. Đổi kích thước, chất liệu: người giao brief bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+3. Designer nộp file mới, mẫu được duyệt lại rồi xin báo giá tiếp.
+4. Nhắn nhà in mở lại đúng link cũ để xem file mới và gửi giá.
+
+**Lưu ý**
+- Báo giá theo mẫu cũ thôi dùng, kể cả giá đã duyệt.
+- Trong lúc sửa, link báo đang cập nhật file, nhà in không tải được file cũ.
+- Đã có đơn mua thì huỷ đơn trước. Đã đặt in thì bấm [[In lại mẫu này]].
+
+## Đặt in: hệ thống soát báo giá giúp Thu mua
+Từ khoá: soát giá in, giá in cao, giá bất thường, giá cũ, lịch sử mua, thương lượng giá in, trả giá nhà in, hàng gần giống
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Chép lời thương lượng]], [[So giá]] |
+
+Báo giá chờ duyệt nào hệ thống cũng soát sẵn, điểm đáng nói nhất nằm ngay trong tin Zalo.
+
+**Các bước**
+1. Dòng tóm tắt nằm ngay dưới báo giá; bấm dòng điểm cần hỏi để đọc đủ: cao hơn lần trước, nhà khác rẻ hơn, số lượng lệch, chưa gồm phí, giao trễ.
+2. Có dòng Đề nghị thì bấm [[Chép lời thương lượng]], dán vào Zalo gửi nhà in.
+3. Mẫu chưa có giá cũ: mở Hàng gần giống đã mua ở cuối khối. Đúng mặt hàng nào thì bấm [[So giá]] ở dòng đó để hệ thống soát lại.
+4. Xong thì [[Duyệt giá]] hoặc [[Chưa đồng ý]]. Hệ thống chỉ nhắc, không chặn duyệt.
+
+**Lưu ý**
+- Đơn giá đều đã gồm thuế, lấy từ việc in đã duyệt giá và đơn mua đã xác nhận.
+- Lần trước in nhiều hơn hẳn thì hệ thống không lấy giá đó làm mức đề nghị.
+
+## Đặt in: duyệt giá, in lại
+Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]] |
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Đã đặt in]], [[In lại mẫu này]] |
 
 **Các bước**
-1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm (Designer nhận thông báo app). Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
-2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
+1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
+2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại. Kế toán không duyệt giá in, chỉ thanh toán khi có hoá đơn.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
-4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
-5. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
+4. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -612,8 +719,29 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 
 **Lưu ý**
 - In cho đơn khách: đơn của khách phải có dòng tiền in thì hoá đơn xuất cho khách mới có khoản này.
-- Hoá đơn nhà in về thì hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 - Tìm file, giá cũ: chọn loại Bao bì hoặc In ấn, trạng thái [[Đã đặt in]].
+
+## Đặt in: đơn mua, hàng in để tặng
+Từ khoá: đơn mua in, soạn đơn mua, in để tặng, hàng tặng, 6418, hoá đơn nhà in, tạo mã bao bì
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Soạn đơn mua]], [[Xác nhận đơn mua]] |
+| Kế toán | Đối chiếu hoá đơn mua | Khung Đặt in ở đầu màn |
+
+**Các bước**
+1. Duyệt giá xong thì đơn mua soạn sẵn hiện ngay: nhà in, số lượng, giá, ngày giao đã điền. Xem lại rồi bấm [[Xác nhận đơn mua]]. Đóng nhầm hay giá vừa đổi thì mở lại brief, bấm [[Soạn đơn mua]].
+2. Chưa có mặt hàng thì chọn ở dòng Có phải là, bấm [[Chọn mã]], hoặc [[Chưa có mã, tạo mã mới]].
+3. Báo giá nhiều món thì bấm [[Thêm mặt hàng]] hoặc [[Đọc từng dòng báo giá]].
+4. Tờ rơi, decal, thiệp đi kèm hộp bánh: chọn In để tặng lúc giao việc thì đơn điền sẵn mã In ấn để tặng. Việc cũ chưa chọn thì bấm [[Đồ tặng kèm hộp bánh, không nhập kho]] trên đơn.
+5. Lịch, túi, ly để tặng riêng: chọn Tiệm dùng, đơn mua có mã hàng, Kho nhập kho. Khi tặng khách thì lập đơn, chọn Hàng tặng.
+
+**Lưu ý**
+- Đồ tặng kèm hộp bánh ghi thẳng chi phí 6418, không nhập kho, lúc tặng không xuất hoá đơn. Hoá đơn nhà in về, Kế toán gắn mã In ấn để tặng cho dòng hàng rồi ghi sổ.
+- Lịch, túi, ly tặng riêng theo cách của bánh tặng: có xuất hoá đơn, giá vốn vào 64181. Lên đơn không thấy món thì nhờ Kế toán bật bán cho mã đó.
+- Đơn mua và màn đối chiếu hoá đơn mua đều ghi in cho ai, mục đích gì.
+- Thuế suất theo đơn gần nhất với nhà in đó, khác thì đổi.
+- Hoá đơn nhà in về hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
 
 ## Tin việc Marketing báo qua app, không vào nhóm Zalo
 Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin
@@ -666,7 +794,7 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 - Ô đỏ khi chọn giờ: kênh đó có bài trong 2 giờ. Ô mờ: đã có bài đúng giờ, không chọn được.
 - Facebook xếp lưới theo ảnh số 1 (lưới trên màn là dự kiến).
 
-- Story không có chữ kèm, không có sticker.
+- Story không có chữ kèm. Cần sticker: xem mục Đăng tay story để gắn sticker.
 - Người không có quyền duyệt bấm [[Gửi Marketing duyệt]].
 
 ## Đăng tay bài đã duyệt và ghi Đã đăng
@@ -688,6 +816,60 @@ Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống 
 - Chỉ bấm Đã đăng khi bài đã hiện trên kênh. Đủ kênh thì bài chuyển Đã đăng.
 - Muốn sửa bài đã duyệt mà chưa kênh nào lên: bấm [[Trả về nháp để sửa]], rồi duyệt lại.
 - Huỷ bài (biểu tượng thùng rác trên đầu màn) chỉ được khi chưa kênh nào lên.
+
+## Đăng tay story để gắn sticker
+Từ khoá: story, sticker, link story, nhạc story, bình chọn, đăng tay story, chép link
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Đăng tay để gắn sticker]] |
+
+Sticker link, nhạc, bình chọn chỉ gắn được trong app Instagram, Facebook trên điện thoại. Story nào cần sticker thì bật Đăng tay: hệ thống không tự đăng, tới giờ hẹn nhắn Marketing.
+
+**Các bước**
+1. Mở story, bật [[Đăng tay để gắn sticker]].
+2. Chạm Link cần gắn. Story đã ghi món có trang trên web thì hệ thống điền sẵn link; chưa có thì dán vào.
+3. Chọn Lúc đăng, bấm Duyệt. Các kênh chuyển sang Chờ đăng tay khi tới giờ.
+4. Bấm link trong tin nhắc: mở thẳng đúng story. Bấm [[📋 Chép và mở app]]: hình sang app, link đã chép sẵn.
+5. Trong app: thêm sticker Link rồi dán, chọn nhạc, đăng. Quay lại bấm [[Đã đăng]].
+
+**Lưu ý**
+- Tắt Đăng tay thì story tự đăng như cũ. Story đã duyệt muốn đổi thì bấm Trả về nháp để sửa trước.
+- Cần chép lại link: bấm [[📋 Chép link]] ngay trên story.
+
+## Kho story: tìm story đã đăng và Dùng lại
+Từ khoá: kho story, story cũ, dùng lại, xào lại, đăng lại story, hạn dùng, món trong hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, Bản thảo, chủ đề Story, thẻ Đã đăng | [[🔁 Dùng lại]] |
+
+Story mất khỏi kênh sau 24 giờ nhưng hình vẫn nằm lại trong app. Muốn đăng lại thì bấm một nút, khỏi tìm tệp.
+
+**Các bước**
+1. Mở Bài đăng mạng xã hội, chạm Bản thảo, chọn chủ đề Story, chạm thẻ Đã đăng.
+2. Tìm theo tên hay món, hoặc lọc: Hạn dùng, Món, Đăng gần nhất.
+3. Bấm [[🔁 Dùng lại]]: hệ thống tạo bản nháp mới, chép sẵn hình, tên, món, hạn dùng, kênh.
+4. Xem lại hình, chọn Lúc đăng, rồi duyệt như thường.
+
+**Lưu ý**
+- Chỉ story đăng từ màn này mới có trong kho. Story đăng thẳng bằng điện thoại không tự vào; tải hình lên màn này rồi bật Đăng tay để hình nằm lại.
+- Bấm Dùng lại hai lần chỉ ra một bản nháp. Bỏ hình ở bản nháp thì story cũ còn nguyên hình.
+- Cùng một hình đăng nhiều lần thì hiện một dòng, ghi đã đăng mấy lần.
+- Hình hết hạn vẫn dùng lại được, hệ thống chỉ hỏi lại và nhắc ở bảng Kiểm.
+
+## Ghi món và hạn dùng cho story
+Từ khoá: món trong hình, hạn dùng lại, chưa kiểm hạn, hết hạn, story hết hạn, không gắn món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Hạn dùng lại]] |
+
+Ghi một lần để sau này lọc được story theo món và biết hình nào còn dùng được.
+
+**Các bước**
+1. Mở story (nháp hay đã đăng đều được), chạm dòng Món, chọn món trong hình. Hình không gian, lời chúc thì chọn Không gắn món.
+2. Chạm Hạn dùng lại: Dùng quanh năm khi hình không ghi ngày, giá, ưu đãi; Dùng tới ngày khi hình có ghi.
 
 ## Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA
 Từ khoá: tự đăng, đăng tự động, kết nối kênh, thử lại, đang đăng, token Meta, Facebook, Instagram, Threads, Zalo OA, bài viết OA
@@ -1210,7 +1392,7 @@ Từ khoá: gợi ý mua thêm, giao kèm cùng chuyến, uống kèm, ăn kèm,
 
 **Trước đây:** giỏ hàng chỉ có bánh khách chọn, không gợi ý món giao kèm.
 
-**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối UỐNG KÈM CHO HỢP (giỏ có bánh) hoặc ĂN KÈM CHO HỢP (giỏ chỉ có đồ uống), lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
+**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối DÙNG CHUNG NÂNG VỊ: giỏ có bánh thì gợi ý đồ uống, giỏ chỉ có đồ uống thì gợi ý bánh, lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
 
 **Bạn cần làm**
 1. Marketing duyệt các cặp món ở màn Món đi kèm (mục dưới). Web chỉ dùng cặp Đã duyệt; món chưa có cặp thì gợi ý theo nhóm với câu chung.

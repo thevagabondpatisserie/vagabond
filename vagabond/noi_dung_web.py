@@ -203,6 +203,8 @@ NHAN_DA_GO = frozenset((
     # v1188 (anh Việt 29/12/2026) trang Bánh sỉ: lý do 4 đổi câu, nút chỉ còn "Gửi đơn", phường tách riêng, chân trang
     # của trang đặt bánh thay dòng "Về trang đặt bánh · Zalo".
     "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
+    # v1296 trang quét QR trên bàn dạng thẻ ảnh: bỏ câu hướng dẫn đầu trang.
+    "goi_ban_huong_dan",
 ))
 
 

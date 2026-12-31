@@ -1617,7 +1617,7 @@ def viec_duyet():
 
 	ra = []
 	for x in frappe.get_all(DT_NGUON, filters=_pham_vi({"duong_vao": DV_CHO}, dsv._cong_ty_xem()), fields=["name", "vendor", "tu_ngay", "den_ngay",
-			"thuc_nhan", "kenh_nhan", "owner", "creation"], order_by="creation asc", limit_page_length=60):
+			"thuc_nhan", "kenh_nhan", "owner", "creation"], order_by="creation asc", limit_page_length=0):
 		cho = (frappe.utils.now_datetime() - x.creation).days if x.creation else 0
 		ra.append({"loai": "doi_soat_duyet", "ma": x.name, "nhom": "Chờ giám đốc duyệt",
 			"phu": "%s · %s · %s" % (x.vendor, ky_hien(x), "thư không chữ ký" if x.kenh_nhan == KENH else

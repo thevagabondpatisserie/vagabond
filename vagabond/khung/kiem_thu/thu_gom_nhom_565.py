@@ -111,7 +111,6 @@ def _():
 	nb = [g for g in m["XK"]["nhom"] if g["t"] == "Xuất nội bộ"][0]
 	dung("điều chuyển nội bộ thuộc nhóm nội bộ", "XKD" in nb["keys"])
 	ra = [g for g in m["XK"]["nhom"] if g["t"] == "Xuất ra ngoài"][0]
-	dung("bán sỉ là hàng rời tiệm", "XKSI" in ra["keys"])
 	dung("trả nhà cung cấp là hàng rời tiệm", "XKTRA" in ra["keys"])
 
 

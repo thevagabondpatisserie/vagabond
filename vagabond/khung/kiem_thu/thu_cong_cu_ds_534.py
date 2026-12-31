@@ -739,7 +739,7 @@ MIEN = {
 	"scrBaoCao": DOT2, "scrKPI": DOT2,
 	"scrXkHuyList": DOT3, "scrXkCkList": DOT3, "scrMfgList": DOT3, "scrRecvList": DOT3,
 	"scrVdView": DOT3, "scrVdTuyen": DOT3, "scrKhsxDsPhieu": DOT3,
-	"scrXkNbList": DOT3, "scrXkTraList": DOT3, "scrXkSiList": DOT3, "scrXkPvList": DOT3,
+	"scrXkNbList": DOT3, "scrXkTraList": DOT3, "scrXkPvList": DOT3,
 	"scrVclList": DOT3, "scrHuongDan": DOT3,
 	"scrHoSoTTTao": KHONG_PHAI, "scrHoanUngTao": KHONG_PHAI, "scrChiCongTyTao": KHONG_PHAI,
 	"scrNccGan": KHONG_PHAI, "scrTraTruocTao": KHONG_PHAI, "scrPhLap": KHONG_PHAI,

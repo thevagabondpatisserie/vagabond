@@ -331,7 +331,7 @@ def _can_cua_quay(hd):
 		ct = doc_luu(o.get("vgb_nvl_ct")) or {}
 		for d in o["dong"]:
 			so = flt(d["can"]) - flt(d["da_tru"])
-			if so > LI and (d["ma"], o["kho"]) in ct:
+			if so > LI and (d.get("kho") or o["kho"]) == o["kho"] and (d["ma"], o["kho"]) in ct:
 				dong.append((o["name"], (d["ma"], o["kho"]), so))
 	if not dong:
 		return {}

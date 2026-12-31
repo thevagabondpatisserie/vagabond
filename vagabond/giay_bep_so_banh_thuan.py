@@ -31,10 +31,11 @@ Có hai loại tờ:
 - "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
   Trang sổ tay hay giấy trắng viết tay ghi số cân nguyên liệu của một món cũng là "can_me": mỗi món một phiếu, ten chép đúng tên món như viết trên giấy, dong để trống.
+  Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Làm bao nhiêu" chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -126,9 +127,15 @@ def _chu(v, n=80):
 	return " ".join(str(v or "").split())[:n] if isinstance(v, (str, int, float)) else ""
 
 
+def ma_that(v):
+	"""Mã món trên giấy, viết hoa. Bếp hay viết tên bánh hoặc dấu lặp vào cột Mã món: không có chữ số thì không phải mã."""
+	ma = _chu(v, 20).upper()
+	return ma if re.search(r"[0-9]", ma) else ""
+
+
 def _tim(d, banh, theo_ma):
 	"""(mã, có chắc không). Mã in trên giấy thắng số thứ tự máy đoán; hai bên khác nhau thì chưa chắc."""
-	stt, ma = _nguyen(d.get("stt")), _chu(d.get("ma"), 20).upper()
+	stt, ma = _nguyen(d.get("stt")), ma_that(d.get("ma"))
 	doan = banh[stt - 1]["ma"] if stt is not None and 1 <= stt <= len(banh) else ""
 	if ma:
 		return (theo_ma[ma]["ma"], not doan or doan.upper() == ma) if ma in theo_ma else ("", False)
@@ -152,12 +159,17 @@ def ghep(v, banh, khoa, ngay, nay):
 		kh = khoa[n - 1] if n is not None and 1 <= n <= len(khoa) else (khoa[0] if len(khoa) == 1 else "")
 		luc = doc_ngay(t.get("ngay") if me else (t.get("can_cho") or t.get("ngay")), nay)
 		ten_to = _chu(t.get("ten"))
-		ds = t.get("dong")
+		# Phiếu cân mẻ thành phẩm ghi số vỏ LẤY RA khỏi tủ. Cộng vào BTP sẵn là ngược chiều, nên bỏ số dù máy đọc có trả.
+		# Máy đọc quên dấu thì nhìn mã đầu tờ: mã bánh chỉ in trên phiếu thành phẩm, phiếu của vỏ in mã BTP.
+		tp = me and (str(t.get("thanh_pham")).lower() == "true" or _chu(t.get("ma_btp"), 20).upper() in theo_ma)
+		ds = [] if tp else t.get("dong")
 		for d in (ds if isinstance(ds, list) else [])[:DONG_TOI_DA]:
 			if not isinstance(d, dict):
 				continue
 			so, viet = doc_so(d.get("so")), _chu(d.get("ten"))
 			viet = " ".join(x for x in ((ten_to, viet) if me else (viet,)) if x)
+			if not me and not viet and not ma_that(d.get("ma")):
+				viet = _chu(d.get("ma"))
 			if me and _chu(d.get("ma"), 20).upper() not in theo_ma:
 				# Phiếu cân mẻ in mã BTP, không phải mã bánh.
 				d = dict(d, ma="")
@@ -177,7 +189,7 @@ def ghep(v, banh, khoa, ngay, nay):
 					nhac.append("Phiếu ghi %s, chưa chắc là vỏ BTP" % (ten_to or "không có tên"))
 				o = btp.setdefault((ma, kh), {"o": "btp", "ma": ma, "khoa": kh, "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 			else:
-				if not _chu(d.get("ma")):
+				if not ma_that(d.get("ma")):
 					nhac += nhac_ten(viet, viet, ma, banh)
 				# Ô trống là 0. null, chữ lạ hay thiếu hẳn là chưa đọc rõ, không tự coi là không hỏng.
 				hong = d.get("hong")

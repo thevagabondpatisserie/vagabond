@@ -697,7 +697,7 @@ def _():
 	gui = []
 	con_no = {"v": ["HD-1"]}
 	th = Thay()
-	th.dat(fr, "get_all", lambda dt, filters=None, **k: list(con_no["v"]) if dt == "Sales Invoice" else [])
+	th.dat(fr, "get_all", lambda dt, filters=None, **k: [Doi(name=x, outstanding_amount=1.0) for x in con_no["v"]] if dt == "Sales Invoice" else [])
 	th.dat(cn, "_gui_thu_da_nhan", lambda d, **k: gui.append(d.name) or (True, "x@y"))
 	try:
 		d = Doi(name="P", trang_thai="Da thu du", email_da_gui=0, dong=[Doi(hoa_don="HD-1"), Doi(hoa_don="HD-2")])
@@ -768,7 +768,7 @@ def _():
 		tong_tien=2.0, da_thu=2.0, trang_thai="Da thu du", ghi_chu="", ma_gd="BT-1",
 		dong=[Doi(hoa_don="HD-1", ngay="", nguon="", so_tien=1.0), Doi(hoa_don="HD-2", ngay="", nguon="", so_tien=1.0)])
 	th.dat(fr, "get_doc", lambda *a, **k: doc)
-	th.dat(fr, "get_all", lambda dt, filters=None, **k: list(con_no["v"]) if dt == "Sales Invoice" else [])
+	th.dat(fr, "get_all", lambda dt, filters=None, **k: [Doi(name=x, outstanding_amount=1.0) for x in con_no["v"]] if dt == "Sales Invoice" else [])
 	for ten, gt in (("_kiem_quyen_ban", lambda: None), ("_sepay_cn", lambda ma: {}), ("_da_nhan_phieu", lambda d, s: 2.0),
 			("_hd_chua_co_phieu_thu", lambda ds: set()), ("_cac_khach_phieu", lambda d: []), ("_so_hd_gtgt", lambda hd: ""),
 			("_phieu_thu_cua_phieu", lambda t, ds: []), ("_la_ke_toan", lambda: False)):
@@ -903,7 +903,7 @@ def _():
 	th.dat(cn, "_thu_da_nhan_html", lambda d, ds: "thu")
 	th.dat(fr, "sendmail", lambda **k: gui.append(k["recipients"]))
 	th.dat(fr, "get_doc", lambda *a, **k: doc)
-	th.dat(fr, "get_all", lambda dt, filters=None, **k: list(con_no["v"]) if dt == "Sales Invoice" else [])
+	th.dat(fr, "get_all", lambda dt, filters=None, **k: [Doi(name=x, outstanding_amount=1.0) for x in con_no["v"]] if dt == "Sales Invoice" else [])
 	try:
 		e = _bat(lambda: cn.gui_thu_da_nhan("P"))
 		dung("chặn và nói lý do: %s" % e, e is not None and "còn 2 hoá đơn chưa hết nợ" in str(e))

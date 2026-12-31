@@ -124,10 +124,9 @@ html body aside.kenh-noi{
   right:10px;gap:6px;padding:5px;border:1px solid var(--vt-xanh);border-radius:999px;background:rgba(2,10,10,.82);
   transition:transform .28s ease-out;
 }
-/* Zalo trên, Grab dưới, chuông gọi nhân viên (chỉ khi mở từ QR bàn) cuối cùng. */
+/* Zalo trên, Grab dưới. */
 html body aside.kenh-noi>.kenh-zalo{order:1}
 html body aside.kenh-noi>.kenh-app{order:2}
-html body aside.kenh-noi>.kenh-chuong{order:3}
 html body aside.kenh-noi>.kenh-bang{order:0}
 html body aside.kenh-noi>.kenh-bong{
   width:50px;height:50px;min-height:50px;padding:0;border:0;border-radius:50%;background:var(--vt-xanh);
@@ -140,9 +139,8 @@ html body aside.kenh-noi .kenh-logo-nut{width:42px;height:42px}
 html body aside.kenh-noi .kenh-logo-nut img{width:34px;height:auto;max-height:34px}
 html body aside.kenh-noi .kenh-logo-zalo img{width:30px;height:auto;max-height:30px}
 html body aside.kenh-noi .kenh-logo-zalo{width:42px;height:42px}
-/* Bỏ chữ "Nhắn Zalo" và "Gọi nhân viên" trên trụ, chỉ để logo; tên vẫn đọc được qua aria-label. */
+/* Bỏ chữ "Nhắn Zalo" trên trụ, chỉ để logo; tên vẫn đọc được qua aria-label. */
 html body aside.kenh-noi>.kenh-bong>span:not(:first-child){display:none}
-html body aside.kenh-noi .kenh-icon-chuong{color:var(--vt-ink);font-size:22px}
 /* Cuộn xuống (hoặc trụ đè nút chính, thanh nút dưới đáy): trượt ra mép phải, chừa một chấm vàng Marigold. */
 html body aside.kenh-noi::before{
   content:"";position:absolute;left:-18px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;

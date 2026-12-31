@@ -97,7 +97,7 @@ def _xml():
 	la("tệp rỗng vẫn hợp lệ", len(ET.fromstring(gm.xml_tep([]).encode()).findall("./channel/item")), 0)
 
 
-@ca("v1300 Merchant: tệp gửi Google đủ bộ ảnh của bánh, ảnh chính không lặp ở ảnh phụ, bỏ ảnh nền và ảnh riêng tư, cùng bộ ảnh với trang /mon")
+@ca("v1322 Merchant: tệp gửi Google đủ bộ ảnh của bánh, ảnh chính không lặp ở ảnh phụ, bỏ ảnh nền và ảnh riêng tư, cùng bộ ảnh với trang /mon")
 def _anh_phu():
 	goc = gm.GOC
 	m1 = gm.gop_mon([[_mon(anh="/files/dot.jpg", anhs=["/files/1.jpg?a=1&b=2", "/files/dot.jpg", gm.ANH_NEN, "/private/files/x.jpg", "/files/2.jpg"])]])

@@ -47,7 +47,7 @@ TRAN_LY_DO = 40
 LY_DO_NHOM_MAC_DINH = (
 	("Bánh khô", "Giòn thơm, để được nhiều ngày", "Crisp, keeps for days"),
 	("Bánh nướng", "Bếp nướng mới cho ngày giao", "Baked fresh for your delivery"),
-	("Đồ uống", "Uống kèm cho hợp", "A drink to go with it"),
+	("Đồ uống", "Dùng chung nâng vị", "A drink to go with it"),
 	("Bánh trên tủ", "Bánh còn trên tủ hôm nay", "On the counter today"),
 )
 QUYEN = ("Marketing", "System Manager", "Giám đốc", "AP Giám đốc")
