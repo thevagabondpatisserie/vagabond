@@ -33,6 +33,8 @@ def _nhan_ra():
 		("thẻ Payoo mà gõ mã GrabFood", "Thẻ - Payoo", "gf-689", "Tại chỗ", 0, "ma_khac", [("GrabFood", "GrabFood")]),
 		("tiền mặt mà gõ mã GreenSM", "Tiền mặt", "XSM-3621", "Tại chỗ", 1, "ma_khac", [("GreenSM Food", "GreenSM Food")]),
 		("đơn GrabFood mà mã 8 số của BeFood", "GrabFood", "76481763", "GrabFood", 0, "ma_khac", [("BeFood", "BeFood")]),
+		("đơn GrabFood mà mã bốn số của ShopeeFood", "GrabFood", "3621", "GrabFood", 0, "khac_so_chu_so", [("ShopeeFood", "ShopeeFood")]),
+		("đơn ShopeeFood mà mã ba số của GrabFood", "ShopeeFood", "689", "ShopeeFood", 0, "khac_so_chu_so", [("GrabFood", "GrabFood")]),
 		("đơn BeFood mà mã GrabFood", "BeFood", "GF-689", "BeFood", 0, "ma_khac", [("GrabFood", "GrabFood")]),
 		("đơn GrabFood mà mã OnePay", "GrabFood", "PL_VAGABOND_260801143012", "GrabFood", 0, "ma_khac", [("OnePay", "Tại chỗ")]),
 		("thẻ Payoo mà gõ mã OnePay", "Thẻ - Payoo", "PL_VAGABOND_260801143012", "Tại chỗ", 0, "ma_khac", [("OnePay", "")]),
@@ -57,7 +59,7 @@ def _im():
 		("Payoo 8 số không phải BeFood (Codex PR 1361)", ("Thẻ - Payoo", "76481763")),
 		("Shinhan", ("Thẻ - ShinhanBank", "046327")), ("OnePay", ("OnePay", "PL_VAGABOND_260801143012")),
 		("Shinhan gõ 12 số: không rõ của ai, để cửa lưu báo sai dạng", ("Thẻ - ShinhanBank", "123456789012")),
-		("GrabFood gõ bốn số trơn", ("GrabFood", "3621", "GrabFood")), ("GrabFood đủ mã", ("GrabFood", "gf-689", "GrabFood")),
+		("GrabFood ba số trơn", ("GrabFood", "689", "GrabFood")), ("GrabFood năm số: không rõ của ai", ("GrabFood", "36215", "GrabFood")), ("GrabFood đủ mã", ("GrabFood", "gf-689", "GrabFood")),
 		("BeFood", ("BeFood", "76481763", "BeFood")), ("ShopeeFood", ("ShopeeFood", "3621", "ShopeeFood")), ("GreenSM gõ tắt", ("GreenSM Food", "3621", "GreenSM Food")),
 		("chuyển khoản mang mã bill", ("Chuyển khoản", MA)), ("Shinhan CK mang mã bill", ("Chuyển khoản - Shinhan", MA)),
 		("chuyển khoản gõ số tham chiếu ngân hàng", ("Chuyển khoản", "76481763")), ("chuyển khoản gõ mã tham chiếu", ("Chuyển khoản", "FT26365000001")),
@@ -77,7 +79,7 @@ def _bang_la():
 	la("mẫu sai cú pháp thì bỏ qua", L.nghi_nham("Thẻ - Payoo", "GF-689", "Tại chỗ", hong, NGUON), None)
 
 
-def _cua(bill=None, nhan=None, gd=(), khac=(), dong=(), sh="BA-SH"):
+def _cua(bill=None, nhan=None, gd=(), khac=(), dong=(), sh="BA-SH", gio=()):
 	"""soi_nham THẬT; chỉ giả biên: quyền, đọc hoá đơn, sao kê, tìm bill trùng mã."""
 	vet = NS(quyen=0, sepay=[], loc=[])
 
@@ -89,19 +91,23 @@ def _cua(bill=None, nhan=None, gd=(), khac=(), dong=(), sh="BA-SH"):
 		return dict({"nhan": 0, "gd": []}, **(nhan or {}))
 
 	def tim(dt, filters=None, **k):
+		if dt == "Sales Invoice Item":
+			return [D(x) for x in gio if x["parent"] in filters["parent"][1]]
 		vet.loc.append(filters)
 		return [D(x) for x in khac]
 	fr = NS(whitelist=lambda *a, **k: (lambda f: f), get_doc=lambda dt, n: D(bill), get_all=tim, parse_json=__import__("json").loads)
 	g = {"frappe": fr, "_kiem_quyen_ban": quyen, "luat_thanh_toan": L, "pt_ck": pt_ck, "ma_bill": ma_bill, "chiem_sao_ke": chiem_sao_ke,
 		"pt_thanh_toan": NS(ds=lambda chi_dung=False: BANG, theo_ten=lambda t: next((p for p in BANG if p["ten"] == t), None), ba_shinhan=lambda: sh),
 		"_nguon_don": lambda: NGUON, "NGUON_CU": {"QR tại bàn": "Tại chỗ"}, "_sepay_bill": sepay, "cint": lambda x: int(x or 0),
-		"getdate": lambda x: x, "nowdate": lambda: "2026-12-31", "_tien": lambda n: "{:,.0f}".format(n).replace(",", ".")}
-	for t in ("_nham_tien_da_ve", "_nham_ma_da_dung", "soi_nham"):
+		"getdate": lambda x: x, "nowdate": lambda: "2026-12-31", "flt": lambda x: float(x or 0), "_tien": lambda n: "{:,.0f}".format(n).replace(",", ".")}
+	for t in ("_nham_tien_da_ve", "_nham_ma_da_dung", "_nham_bill_cho", "soi_nham"):
 		nap("ban_hang.py", t, g)
 
 	def goi(**k):
 		with patch.object(chiem_sao_ke, "tien_theo_tk", lambda ds: list(gd)), patch.object(thanh_toan_nhieu, "dong_cua", lambda n: list(dong)):
-			return [(x["loai"], _doi(x)) for x in g["soi_nham"](**k)["nhac"]]
+			vet.ra = g["soi_nham"](**k)["nhac"]
+			return [(x["loai"], _doi(x)) for x in vet.ra]
+	goi.cau = lambda **k: goi(**k) and vet.ra[0]["cau"]
 	return goi, vet
 
 
@@ -148,6 +154,34 @@ def _trung():
 	la("sửa mã mới thì soi", goi(pt="Thẻ - Payoo", ma="249854", name="HD-1"), [("ma_da_dung", [])])
 	la("trừ chính bill đang mở", vet.loc[0]["name"], ["!=", "HD-1"])
 	la("nguồn, mã bill lấy từ hoá đơn, không tin màn gửi lên", goi(pt="Thẻ - Payoo", ma=MA, name="HD-1", bill="KHAC", nguon="GrabFood"), [("ma_bill", [("Chuyển khoản", "")])])
+
+
+@ca("v1307 đơn sàn lưu lại lần nữa: nhắc ngay lúc gõ mã, cùng số tiền thì nói gần như chắc trùng")
+def _trung_san():
+	khac = [{"name": "HD-9", "custom_pancake_display_id": "GF-689", "vgb_pt_thanh_toan": "GrabFood", "grand_total": t, "creation": "2026-12-31 0%d:15:00" % g}
+		for g, t in ((9, 50000), (8, 90000))]
+	goi, vet = _cua(khac=khac)
+	a = dict(pt="GrabFood", ma="689", nguon="GrabFood")
+	la("gõ mã xong nhắc luôn", goi(chi_ma=1, **a), [("ma_da_dung", [])])
+	la("không đọc sao kê lúc gõ", vet.sepay, [])
+	la("cùng số tiền thì nêu đúng bill đó", goi.cau(tien=90000, **a), "Mã GF-689 đã nhập ở bill GF-689 lúc 08:15, 90.000 đ, GrabFood. Cùng mã, cùng số tiền: nhiều khả năng đơn này đã được lưu rồi.")
+	la("khác số tiền thì chỉ nêu bill gần nhất", goi.cau(tien=70000, **a), "Mã GF-689 đã nhập ở bill GF-689 lúc 09:15, 50.000 đ, GrabFood.")
+
+
+@ca("v1307 khách đang có bill tạm tính cùng món, cùng tiền mà lập bill mới thì nhắc; khác món, bill đã lưu thì im")
+def _bill_cho():
+	cho = [{"name": "HD-3", "custom_pancake_display_id": "TCVBBBBB", "vgb_so_ban": "B11", "grand_total": 90000, "creation": "2026-12-31 14:05:00"}]
+	gio = [{"parent": "HD-3", "item_code": "M1", "qty": 1}, {"parent": "HD-3", "item_code": "M2", "qty": 1}, {"parent": "HD-3", "item_code": "M1", "qty": 1}]
+	goi, vet = _cua(khac=cho, gio=gio)
+	mon = '[{"item_code": "M2", "qty": 1}, {"item_code": "M1", "qty": 2}]'
+	a = dict(pt="Tiền mặt", nguon="Tại chỗ", bill=MA, quay="TCV", tien=90000)
+	la("cùng giỏ dù tách dòng", goi(mon=mon, **a), [("bill_cho", [])])
+	dung("nêu bàn và giờ", "TCVBBBBB, bàn B11 lúc 14:05" in goi.cau(mon=mon, **a))
+	la("chỉ dò bill tạm tính chưa huỷ, đúng điểm, đúng ngày", [vet.loc[-1][k] for k in ("vgb_tam_tinh", "vgb_huy", "docstatus", "vgb_quay", "posting_date")], [1, 0, 0, "TCV", "2026-12-31"])
+	la("khác số lượng", goi(mon='[{"item_code": "M1", "qty": 1}]', **a), [])
+	so = len(vet.loc)
+	la("bill 0 đồng, thiếu điểm bán, chưa có món thì không dò", (goi(mon=mon, **dict(a, tien=0)), goi(mon=mon, **dict(a, quay="")), goi(**a), len(vet.loc) - so), ([], [], [], 0))
+	la("giỏ rỗng không bao giờ giống nhau", L.cung_gio_mon([], []), False)
 
 
 @ca("v1307 chuẩn hoá mã ghi vào đơn giữ nguyên cách cũ")

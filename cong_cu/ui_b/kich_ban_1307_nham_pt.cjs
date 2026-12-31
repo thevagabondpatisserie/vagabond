@@ -28,5 +28,8 @@ async function theGrab(t) {
 module.exports = [
   man('1307-1-nhac-duoi-o-ma', theGrab, [GRAB]),
   man('1307-2-hop-truoc-khi-luu', async function (t) { await theGrab(t); await t.click('#posLuu'); }, [GRAB]),
+  man('1307-4-khach-tra-bang-gi', async function (t) { await t.click('#posLuu'); }, []),
+  man('1307-5-luu-trung', async function (t) { await t.click('#posPt [data-pt="Tiền mặt"]'); await t.waitForTimeout(400); await t.click('#posLuu'); },
+    [{ loai: 'bill_cho', doi: [], cau: 'Đang có bill tạm tính TCVBBBBB, bàn B11 lúc 14:05, cùng món và cùng 145.000 đ, chưa thu tiền. Nếu là của khách này thì mở bill đó để thu, đừng lập bill mới.' }]),
   man('1307-3-tien-da-ve', async function (t) { await t.click('#posPt [data-pt="Tiền mặt"]'); await t.waitForTimeout(400); await t.click('#posLuu'); }, [CK]),
 ];

@@ -61,7 +61,7 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 2. Tại chỗ thì chọn số bàn, hoặc bấm [[Mang đi]].
 3. Bấm [[Thêm món]], tìm theo tên, mã hoặc quét mã vạch.
 4. Món nước bấm [[Chọn đá / đường]]; ghi chú riêng từng món bấm [[Ghi chú món]] (in lên phiếu làm món và tem).
-5. Chọn phương thức. Tiền mặt gõ ô KHÁCH ĐƯA để máy tính tiền thối. Công nợ bấm [[Chọn khách công nợ]].
+5. Bấm đúng cách khách trả, không có cách nào chọn sẵn. Tiền mặt gõ ô KHÁCH ĐƯA để máy tính tiền thối. Công nợ bấm [[Chọn khách công nợ]].
 6. Gõ khách, số điện thoại, ghi chú bill nếu cần.
 7. Bấm [[Thu tiền]], đọc lại hộp xác nhận rồi bấm [[Thu tiền, lưu hoá đơn]]. Đơn app thì nút là [[Lưu hoá đơn]].
 
@@ -73,8 +73,14 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 | Phương thức ... bắt buộc nhập mã tham chiếu | Gõ mã biên lai thẻ hoặc mã giao dịch |
 | Bán công nợ phải chọn khách hàng | Chọn khách; khách chưa có thì kế toán tạo trước |
 
+**Lưu ý**
+- Máy cảnh báo có bill cùng số tiền vừa lưu chưa đầy 2 phút: kiểm danh sách, dễ là bấm trùng.
+- Phí giao gõ SỐ TIỀN ở ô phí giao thu của khách.
+- Bill đã thu nằm yên 4 tiếng là máy tự ghi sổ và xuất hoá đơn điện tử, không chờ cuối ngày.
+- Mức giảm giá tay và cho khách nào nợ: việc này do giám đốc quyết.
+
 ## Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
-Từ khoá: chọn nhầm phương thức, chọn nhầm nguồn, nhầm cách trả, nhầm mã, có chọn nhầm không, đổi sang, mã Grab, mã BeFood, mã thẻ, tiền đã về, nhầm Shinhan
+Từ khoá: chọn nhầm phương thức, chọn nhầm nguồn, nhầm cách trả, nhầm mã, có chọn nhầm không, đổi sang, mã Grab, mã BeFood, mã thẻ, tiền đã về, nhầm Shinhan, lưu trùng, trùng bill, trùng đơn Grab, khách trả bằng gì, chưa chọn cách trả
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -84,23 +90,21 @@ Hệ thống nhắc khi:
 - Mã đang gõ là mã của phương thức hoặc app khác, ví dụ chọn thẻ mà gõ mã GF-.
 - Đã gõ mã thẻ rồi lại chọn Tiền mặt hoặc Chuyển khoản.
 - Tiền đã về đúng mã bill mà đang chọn cách trả khác, hoặc sai ngân hàng (MB, Shinhan).
-- Mã vừa gõ đã nằm ở một bill khác cùng ngày.
+- Mã vừa gõ đã nằm ở một bill khác cùng ngày: đơn app dễ bị lưu hai lần khi đổi ca.
+- Mã GrabFood gõ 4 số (giống ShopeeFood), hoặc mã ShopeeFood gõ 3 số.
+- Đang có bill tạm tính cùng món, cùng số tiền chưa thu: mở bill đó để thu.
 
 **Các bước**
 1. Gõ mã xong thấy khung vàng dưới ô mã: đúng là nhầm thì bấm [[Đổi sang ...]].
 2. Bấm lưu mà hiện hộp "Có chọn nhầm không?": bấm [[Đổi sang ...]], kiểm lại rồi bấm lưu lần nữa.
-3. Mã gõ sai thì bấm [[Để tôi kiểm lại]]. Chắc chắn đúng thì bấm [[Không nhầm, giữ ...]].
+3. Hộp "Có lưu trùng không?": bấm [[Để tôi kiểm lại]], tìm bill vừa nêu. Đúng là hai đơn thì bấm [[Không trùng, lưu tiếp]].
+4. Bấm [[Thu tiền]] mà chưa chọn cách trả thì hộp "Khách trả bằng gì?" hiện ra, bấm một cách là xong.
+5. Mã gõ sai thì bấm [[Để tôi kiểm lại]]. Chắc chắn đúng thì bấm [[Không nhầm, giữ ...]].
 
 **Lưu ý**
 - Chỉ nhắc, không chặn. Mạng chậm quá 3 giây thì bỏ qua lời nhắc.
 - Mã Payoo và Shinhan cùng dạng 6 ký tự, hệ thống không phân biệt được: nhìn tên trên bill cà thẻ.
 - Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.
-
-**Lưu ý**
-- Máy cảnh báo có bill cùng số tiền vừa lưu chưa đầy 2 phút: kiểm danh sách, dễ là bấm trùng.
-- Phí giao gõ SỐ TIỀN ở ô phí giao thu của khách.
-- Bill đã thu nằm yên 4 tiếng là máy tự ghi sổ và xuất hoá đơn điện tử, không chờ cuối ngày.
-- Mức giảm giá tay và cho khách nào nợ: việc này do giám đốc quyết.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
 Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
@@ -1674,7 +1678,7 @@ Từ khoá: doanh thu, doanh số, doanh thu Sales, đơn online, Pancake, đồ
 1. Chọn ngày bằng [[Hôm trước]], [[Hôm nay]], [[Hôm sau]]. Cần kéo ngay thì bấm [[Đồng bộ Pancake]].
 2. Lọc bằng chip: Chưa ghi sổ, Không ghi sổ được, Chưa nhận ra tiền, Chuyển khoản chưa về tiền, Xuất hoá đơn công ty...
 3. Bấm vào đơn mở Chi tiết đơn: chọn phương thức, mã tham chiếu, khách, thông tin xuất hoá đơn.
-4. Nhập đơn tay (Grab, Be...): bấm thêm mới, chọn nguồn đơn và điểm bán, gõ mã đơn bên app, thêm món, giảm giá, phí giao, bấm [[Lưu đơn nháp]].
+4. Nhập đơn tay (Grab, Be...): bấm thêm mới, chọn nguồn đơn (không chọn sẵn GrabFood nữa) và điểm bán, gõ mã đơn bên app, thêm món, giảm giá, phí giao, bấm [[Lưu đơn nháp]].
 5. Tìm đơn cũ: gõ ít nhất 3 ký tự (mã đơn, số điện thoại, tên khách, địa chỉ).
 
 **Vì sao bị chặn**

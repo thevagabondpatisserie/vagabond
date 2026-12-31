@@ -127,7 +127,26 @@ exports.main = async function () {
   await chon('d0'); eq([run('sdtDon["ktHD-MAU-1"].ptCon'), dem('ap_dung')], ['Chuyển khoản', 0]);
   await bam('[data-sdtluu]'); await chon('giu'); eq([dem('ap_dung'), cuoi('ap_dung').pt_con_lai], [1, 'Chuyển khoản']);
 
-  /* 12. Máy chủ treo: quá hạn chờ thì cho qua, khách đang đứng chờ. */
+  /* 12. Không chọn sẵn cách trả. Bấm Thu tiền thì hỏi; đóng hộp thì không lưu; tiền mặt đi tiếp luôn; cách khác về màn. */
+  nhac = []; goi = []; eq(run('posMoi().pt'), '', 'bill mới chưa chọn'); await pos(''); eq(tl.querySelectorAll('#posPt [aria-pressed="true"]').length, 0, 'không nút nào sáng');
+  await bam('#posLuu'); eq(hop(), PT, 'hỏi khách trả bằng gì'); await bam('[data-hcx]'); eq([dem('tao_don_tay'), run('posDon.pt')], [0, '']);
+  await bam('#posLuu'); await chon('Tiền mặt'); eq([dem('tao_don_tay'), cuoi('tao_don_tay').pt], [1, 'Tiền mặt'], 'một chạm là lưu');
+  const sn = cuoi('soi_nham'); eq([sn.tien, sn.quay, JSON.parse(sn.mon)], [65000, 'TCV', [{ item_code: 'NUTR90002', qty: 1 }]], 'gửi giỏ để dò bill đang chờ');
+  await pos(''); await bam('#posLuu'); await chon('Thẻ - Payoo'); eq([dem('tao_don_tay'), run('posDon.pt')], [0, 'Thẻ - Payoo'], 'thẻ còn phải gõ mã'); mot('#posMtc');
+  await pos(''); await bam('#posLuu'); await chon('Chuyển khoản'); eq([dem('tao_don_tay'), run('posDon.pt')], [0, 'Chuyển khoản'], 'chuyển khoản phải hiện QR trước');
+  await pos(''); run('posDon.mon[0].rate=65000;posDon.giam="65000"'); await run('go(scrPosQuay,true)'); await cho(); await bam('#posLuu'); eq([hop().length, cuoi('tao_don_tay').pt], [0, 'Tiền mặt'], 'bill 0 đồng không hỏi');
+  await pos('GrabFood'); eq(run('posDon.pt'), '', 'cách trả của sàn không dính sang bill tại chỗ');
+
+  /* 13. Trùng bill: câu hỏi và nút nói về trùng, không nói về nhầm cách trả. */
+  nhac = [{ loai: 'bill_cho', cau: 'Đang có bill tạm tính TCVBBBBB.', doi: [] }]; await pos('Tiền mặt'); await bam('#posLuu');
+  assert(tl.body.innerHTML.includes('Có lưu trùng không?') && tl.body.innerHTML.includes('Không trùng, lưu tiếp')); await chon('sua'); eq(dem('tao_don_tay'), 0);
+  await bam('#posLuu'); await chon('giu'); eq(dem('tao_don_tay'), 1, 'không chặn');
+
+  /* 14. Nhập đơn tay: chưa chọn nguồn thì mở bảng chọn, chưa lưu. */
+  nhac = []; goi = []; run('dsTay=null'); await run('go(scrDsNhapTay)'); await cho(); eq(run('dsTay.nguon'), ''); assert(than().includes('Chưa chọn, bấm để chọn') && !than().includes('Đơn  chỉ'));
+  run('dsTay.mon=[{item_code:"NUTR90002",ten:"Trà sữa mẫu",qty:1,rate:65000}]'); await bam('#dstLuu'); eq(dem('tao_don_tay'), 0); assert(tl.body.innerHTML.includes('ShopeeFood') || tl.querySelectorAll('.shi').length >= 4, 'mở bảng nguồn');
+
+  /* 15. Máy chủ treo: quá hạn chờ thì cho qua, khách đang đứng chờ. */
   g.setTimeout = setTimeout; run('NHAM_CHO=30'); nhac = [CK]; await pos('Tiền mặt'); cham = new Promise(() => {}); await bam('#posLuu'); await new Promise(r => setTimeout(r, 80)); await cho();
   eq([hop().length, dem('tao_don_tay')], [0, 1], 'treo thì cho lưu');
   console.log('nham_pt: đạt');

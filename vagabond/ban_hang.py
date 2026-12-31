@@ -753,12 +753,14 @@ def _chuan_ma_tham_chieu(pt, ma, bat_buoc=True):
 
 
 @frappe.whitelist()
-def soi_nham(pt=None, ma=None, nguon=None, bill=None, name=None, an_ma=0, chi_ma=0, ngay=None, dong=None):
+def soi_nham(pt=None, ma=None, nguon=None, bill=None, name=None, an_ma=0, chi_ma=0, ngay=None, dong=None,
+		tien=None, mon=None, quay=None):
 	"""Thu ngân có đang chọn nhầm phương thức, nguồn đơn không (v1307, anh Việt 31/12/2026).
 
 	CHỈ ĐỌC, CHỈ NHẮC. Mọi màn tính tiền gọi trước khi lưu; màn quầy gọi thêm lúc vừa gõ mã
-	(chi_ma=1, không đọc sao kê, không dò bill). Trả {"nhac": [{loai, cau, doi: [{pt, nguon}]}]}.
+	(chi_ma=1, không đọc sao kê). Trả {"nhac": [{loai, cau, doi: [{pt, nguon}]}]}.
 	dong: JSON [{pt, so_tien}] khi màn đang chia nhiều cách trả mà chưa lưu.
+	tien, mon, quay: số phải thu, giỏ món và điểm bán của bill MỚI, để dò bill đã có của cùng khách.
 	Bill đã lưu mà phương thức và mã giữ nguyên thì không soi mã lại: đã nhắc lúc lưu rồi.
 	"""
 	_kiem_quyen_ban()
@@ -780,16 +782,44 @@ def soi_nham(pt=None, ma=None, nguon=None, bill=None, name=None, an_ma=0, chi_ma
 			ma_bill=bill, an_ma=cint(an_ma), pt_ck=pt_ck.DS_CK)
 		if x:
 			nhac.append(x)
-	if cint(chi_ma):
-		return {"nhac": nhac}
-	x = _nham_tien_da_ve(pt, bill, dong)
+	x = None if cint(chi_ma) else _nham_tien_da_ve(pt, bill, dong)
 	if x:
 		nhac.append(x)
 	if not nhac and ma and not giu_nguyen:
-		x = _nham_ma_da_dung(pt, ma, name, ngay)
+		x = _nham_ma_da_dung(pt, ma, name, ngay, tien)
+		if x:
+			nhac.append(x)
+	if not nhac and mon and not name and not cint(chi_ma):
+		x = _nham_bill_cho(quay, tien, frappe.parse_json(mon), ngay)
 		if x:
 			nhac.append(x)
 	return {"nhac": nhac}
+
+
+def _nham_bill_cho(quay, tien, mon, ngay=None):
+	"""Bill tạm tính chưa thu ở đúng điểm bán, cùng giỏ món, cùng số tiền với bill đang lập.
+
+	Khách quét QR tại bàn hoặc đã in tạm tính, thu ngân lại bấm bill mới: hai bill cho một khách."""
+	tien = flt(tien)
+	if not quay or tien <= 0:
+		return None
+	cho = frappe.get_all("Sales Invoice", filters={"posting_date": str(getdate(ngay or nowdate())), "docstatus": 0,
+		"vgb_tam_tinh": 1, "vgb_huy": 0, "vgb_quay": quay, "grand_total": ["between", [tien - 0.5, tien + 0.5]]},
+		fields=["name", "custom_pancake_display_id", "vgb_so_ban", "grand_total", "creation"],
+		order_by="creation desc", limit_page_length=0)
+	if not cho:
+		return None
+	gio = {}
+	for d in frappe.get_all("Sales Invoice Item", filters={"parent": ["in", [r.name for r in cho]]},
+			fields=["parent", "item_code", "qty"], limit_page_length=0):
+		gio.setdefault(d.parent, []).append(d)
+	for r in cho:
+		if luat_thanh_toan.cung_gio_mon(mon, gio.get(r.name)):
+			return {"loai": "bill_cho", "doi": [], "cau": "Đang có bill tạm tính %s%s lúc %s, cùng món và cùng %s đ, chưa thu tiền. "
+				"Nếu là của khách này thì mở bill đó để thu, đừng lập bill mới."
+				% (r.custom_pancake_display_id or r.name, ", bàn " + r.vgb_so_ban if r.vgb_so_ban else "",
+				str(r.creation)[11:16], _tien(r.grand_total))}
+	return None
 
 
 def _nham_tien_da_ve(pt, bill, dong=None):
@@ -823,22 +853,24 @@ def _nham_tien_da_ve(pt, bill, dong=None):
 	return None
 
 
-def _nham_ma_da_dung(pt, ma, name=None, ngay=None):
-	"""Mã bắt buộc (thẻ, sàn) đã nằm ở một bill khác cùng ngày."""
+def _nham_ma_da_dung(pt, ma, name=None, ngay=None, tien=None):
+	"""Mã bắt buộc (thẻ, sàn) đã nằm ở một bill khác cùng ngày. Cùng cả số tiền thì gần như chắc là lưu trùng."""
 	if not (pt_thanh_toan.theo_ten(pt) or {}).get("bat"):
 		return None
 	loc = {"vgb_ma_tham_chieu": luat_thanh_toan.chuan_ma(pt, ma), "posting_date": str(getdate(ngay or nowdate())),
 		"docstatus": ["<", 2], "vgb_huy": 0}
 	if name:
 		loc["name"] = ["!=", name]
-	ds = frappe.get_all("Sales Invoice", filters=loc, limit_page_length=1, order_by="creation desc",
+	ds = frappe.get_all("Sales Invoice", filters=loc, limit_page_length=0, order_by="creation desc",
 		fields=["name", "custom_pancake_display_id", "vgb_pt_thanh_toan", "grand_total", "creation"])
 	if not ds:
 		return None
-	r = ds[0]
-	return {"loai": "ma_da_dung", "doi": [], "cau": "Mã %s đã nhập ở bill %s lúc %s, %s đ, %s." % (
+	cung = [r for r in ds if tien and abs(flt(r.grand_total) - flt(tien)) < 1]
+	r = (cung or ds)[0]
+	return {"loai": "ma_da_dung", "doi": [], "cau": "Mã %s đã nhập ở bill %s lúc %s, %s đ, %s.%s" % (
 		loc["vgb_ma_tham_chieu"], r.custom_pancake_display_id or r.name, str(r.creation)[11:16],
-		_tien(r.grand_total), r.vgb_pt_thanh_toan or "chưa chọn cách trả")}
+		_tien(r.grand_total), r.vgb_pt_thanh_toan or "chưa chọn cách trả",
+		" Cùng mã, cùng số tiền: nhiều khả năng đơn này đã được lưu rồi." if cung else "")}
 
 
 def _kiem_trung_ma(pt, ma, bo_qua=None):

@@ -30,8 +30,21 @@ Tránh nhắc sai: dãy số trơn chỉ kết luận khi phương thức đang 
 
 ## Chỗ máy không phân biệt được
 - Payoo và Shinhan đều có mã 6 ký tự chữ và số: không đoán, để đối soát sáng hôm sau.
-- GrabFood gõ bốn số trơn và ShopeeFood bốn số: không đoán.
 - Khách trả tiền mặt mà thu ngân bấm thẻ rồi gõ bừa một mã đúng dạng: chỉ báo cáo đối tác biết.
 
-## Đề xuất thêm, chưa làm, cần anh chọn
-- Bill mới mặc định sẵn Tiền mặt, nên quên chọn là thành tiền mặt. Có thể bỏ mặc định, bắt chạm một lần.
+## Đợt hai, cùng v1307
+Anh Việt 31/12/2026 16:35: "cả quầy, cả sales, còn những chỗ nào dễ nhầm nữa em làm luôn".
+
+Đọc 45 ngày tới 31/12/2026 (chỉ đọc): khoảng 9.700 hoá đơn, 87 bill bị huỷ, 44 bill bị đổi cách trả sau khi lưu. Phần do nhầm:
+
+| Nhầm | Số bill | Cách làm |
+|---|---|---|
+| Đơn app lưu hai lần, thường do hai ca khác nhau | khoảng 18 huỷ | Nhắc ngay lúc gõ mã; cùng số tiền thì nói rõ nhiều khả năng đã lưu |
+| Đơn ShopeeFood ghi thành GrabFood | 6 huỷ | Mã GrabFood luôn 3 số, ShopeeFood 4 số (đúng cho toàn bộ đơn còn hiệu lực): lệch thì nhắc, nút đổi. Nhập đơn tay không chọn sẵn GrabFood |
+| Đơn GrabFood ghi thành Tại chỗ, Tiền mặt | 3 huỷ | Không chọn sẵn Tiền mặt; bấm Thu tiền mà chưa chọn thì hỏi "Khách trả bằng gì?" |
+| Khách trả thẻ mà bill ghi Tiền mặt | 19 đổi | Như trên |
+| Khách đã có bill tạm tính mà lập bill mới | 3 huỷ | Dò bill tạm tính cùng điểm, cùng giỏ món, cùng số tiền |
+
+Không chọn sẵn không làm thêm thao tác cho thẻ, chuyển khoản; tiền mặt thêm một chạm. Bill 0 đồng vẫn tự ghi Tiền mặt.
+
+Thẻ Tạo đơn, đơn VGB, vận đơn: làm ở đợt chống nhầm đơn (PR #1344), không làm ở đây.

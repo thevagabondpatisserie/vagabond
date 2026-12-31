@@ -13,8 +13,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1307
 - Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
-Mới: Gõ mã của phương thức khác, hoặc ngân hàng đã nhận tiền mà đang chọn cách trả khác, hệ thống hỏi có chọn nhầm không và có nút đổi giúp. Chỉ nhắc, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
-Việc Sales / Quầy: Thấy hộp Có chọn nhầm không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Gõ mã của phương thức khác, hoặc ngân hàng đã nhận tiền mà đang chọn cách trả khác, hệ thống hỏi có chọn nhầm không và có nút đổi giúp. Đơn app lưu lại lần nữa, khách đang có bill tạm tính cũng được nhắc. Chỉ nhắc, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Màn Tính tiền không chọn sẵn Tiền mặt, Nhập đơn tay không chọn sẵn GrabFood. Chưa chọn mà bấm lưu thì hệ thống hỏi. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Mỗi bill bấm đúng cách khách trả. Thấy hộp Có chọn nhầm không, Có lưu trùng không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 
 ## v1306
 - Madeleine: phân biệt khách Vagabond, khách Sonneto

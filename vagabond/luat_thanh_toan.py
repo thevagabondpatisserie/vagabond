@@ -121,13 +121,15 @@ def may_da_nan(pt_dang_co, pt_ket_qua):
 # Anh Việt 31/12/2026: "thu ngân chọn pttt này nhưng nhập mã code của pttt khác
 # thì máy nhận ra luôn rồi cảnh báo có phải nhầm không?"
 #
-# Chỉ NHẮC, không chặn. Chỗ không phân biệt được (Payoo và Shinhan cùng 6 ký tự,
-# GrabFood gõ bốn số trơn và ShopeeFood bốn số) thì im, không đoán: nhắc sai vài
-# lần là thu ngân bấm bỏ qua luôn cả lần nhắc đúng.
+# Chỉ NHẮC, không chặn. Chỗ không phân biệt được (Payoo và Shinhan cùng 6 ký tự)
+# thì im, không đoán: nhắc sai vài lần là thu ngân bấm bỏ qua luôn cả lần nhắc đúng.
 
 DAU_ONEPAY = "PL_"
 # Mã dài nhất ô nhập nhận; mẫu nào nhận cả mã này lẫn mã 5 ký tự là mẫu chung
 # (Payoo), không dùng để đoán mã thuộc phương thức nào.
+# Số chữ số của mã gõ trơn. Đọc 45 ngày tới 31/12/2026: mọi đơn GrabFood đúng đều 3 số,
+# mọi đơn ShopeeFood 4 số; cả sáu đơn GrabFood mang mã 4 số đều bị huỷ vì nhầm nguồn.
+SO_CHU_SO = {"GrabFood": 3, "ShopeeFood": 4}
 _THU_CHUNG = ("A1B2C", "A1B2C3D4E5F6G7H8J9K0")
 
 
@@ -218,6 +220,11 @@ def nghi_nham(pt, ma, nguon, bang, bang_nguon, ma_bill="", an_ma=0, pt_ck=()):
 	# thẳng: ô Chuyển khoản, Công nợ được gõ số tham chiếu tự do, Payoo nhận mọi dãy số.
 	if chu and (not ma.isdigit() or pt == "Tiền mặt" or (p.get("mau") and not _hop(p, ma))):
 		return ra("ma_khac", "Mã %s là mã của %s, nhưng đang chọn %s." % (ma, chu, pt), [chu])
+	if pt in SO_CHU_SO and ma.isdigit():
+		ds = [t for t, n in SO_CHU_SO.items() if t != pt and t in theo and n == len(ma)]
+		if ds:
+			return ra("khac_so_chu_so", "Mã %s có %d chữ số, giống mã của %s. Mã %s thường có %d chữ số."
+				% (ma, len(ma), ds[0], pt, SO_CHU_SO[pt]), ds)
 	if p.get("mau"):
 		if _hop(p, chuan_ma(pt, ma)):
 			return None
@@ -231,3 +238,15 @@ def nghi_nham(pt, ma, nguon, bang, bang_nguon, ma_bill="", an_ma=0, pt_ck=()):
 			ds.sort(key=lambda t: _mau_chung(theo[t]))
 			return ra("the_doi_sang", "Đang chọn %s nhưng đã nhập mã %s, giống mã trên bill cà thẻ." % (pt, ma), ds)
 	return None
+
+
+def cung_gio_mon(a, b):
+	"""Hai giỏ món giống hệt nhau (mã và số lượng), không kể thứ tự hay tách dòng. THUẦN."""
+	def gom(ds):
+		ra = {}
+		for m in ds or []:
+			ma = str((m or {}).get("item_code") or "")
+			ra[ma] = round(ra.get(ma, 0) + float((m or {}).get("qty") or 0), 3)
+		return ra
+	x = gom(a)
+	return bool(x) and x == gom(b)
