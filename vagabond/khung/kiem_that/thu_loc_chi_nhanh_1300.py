@@ -61,6 +61,20 @@ def _hai_noi():
 		wn = mo(ng)
 		la("tệp ngày: khoá dòng nơi khác gửi kèm cũng không lọt", (ng["ten"].endswith("-d-km.xlsx"), ng["so_dong"], wn.cell(3, 1).value), (True, 1, ho[0].ho_ten))
 		la("tệp tính lương vẫn đủ ca mọi nơi", sorted(n["tong"]["so_ca"] for n in luong_ky.du_lieu_tep(th, chi_ma=ma, chi_nv=nv)["nguoi"]), [1, 2])
+		# v1305: bộ lọc khác của màn. Loại nhân viên đọc từ hồ sơ, tên bộ phận có thật; Excel tuần, tháng theo người đang lọc.
+		frappe.db.set_value("Vagabond Ho So Nhan Su", {"nhan_vien": nv[0]}, "loai_nv", "Bán thời gian")
+		kq = doc()
+		la("loại nhân viên", {x["nhan_vien"]: x["loai_nv"] for x in kq["nguoi"]}[nv[0]], "Bán thời gian")
+		la("ngày cũng có loại nhân viên, tên bộ phận", ({x["ma"]: x["loai_nv"] for x in doc(None, "hom_nay")["dong"]}[ma[0]], sorted(kq["ten_bp"])),
+			("Bán thời gian", sorted({x["bo_phan"] for x in kq["nguoi"]})))
+		tl = cc.xuat(th, chi=json.dumps([nv[1], "KHONG-CO"]), loc=json.dumps({"loai": "Toàn thời gian"}))
+		wl = mo(tl)
+		la("tệp tháng đang lọc", (tl["ten"], wl.max_row, wl.cell(3, 2).value), ("bang-cong-%s-da-loc.xlsx" % th, 3, ho[1].ho_ten))
+		dung("dòng đầu ghi bộ lọc", "Đang lọc: Loại nhân viên: Toàn thời gian. Tệp chỉ gồm người qua bộ lọc" in wl.cell(1, 1).value)
+		tu = cc.xuat(tuan=str(n0)[:10])
+		wu = mo(tu)
+		la("tệp tuần", (tu["ten"], sorted((wu.cell(r, 2).value, wu.cell(r, 4).value) for r in range(3, wu.max_row + 1))),
+			("bang-cong-tuan-%s.xlsx" % str(n0)[:10], sorted([(ho[0].ho_ten, 2), (ho[1].ho_ten, 1)])))
 		pv[0] = (False, {"Bộ phận khác " + bp}, set())
 		la("ngoài phạm vi", (doc("d-hai")["nguoi"], doc()["ds_diem"], cc.bang_cong("hom_nay", str(n0)[:10], None, "d-hai")["dong"]), ([], [], []))
 		pv[0] = (False, set(), {"d-km"})

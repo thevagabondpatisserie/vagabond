@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1305
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Mới: Bảng chấm công xem được ngày, tuần bất kỳ; lọc theo bộ phận, ca làm, loại nhân viên, từng vấn đề và tìm tên; Xuất Excel theo đúng bộ lọc, có thêm tệp tuần. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
 ## v1304
 - Đặt in: hệ thống soát báo giá giúp Thu mua
 - Đổi file, kích thước khi đang xin báo giá in
