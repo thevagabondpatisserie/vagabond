@@ -8,6 +8,7 @@ import sys
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
+import frappe
 from vagabond import chiem_sao_ke, ghi_so_dieu_kien, pt_ck
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_don_hom_truoc_1132 import NAY, _don, _g, _ngay, nap
@@ -203,7 +204,7 @@ def _nop(diem_loc, kho, tu, den):
 				elif phep == "in":
 					ok = x in muc
 				else:
-					ok = {"<": lambda: x < muc, ">=": lambda: str(x) >= str(muc)}[phep]()
+					ok = {"<": lambda: x < muc if isinstance(muc, int) else str(x) < str(muc), ">=": lambda: str(x) >= str(muc)}[phep]()
 			else:
 				ok = x == v
 			if not ok:
@@ -214,7 +215,7 @@ def _nop(diem_loc, kho, tu, den):
 		return [D(r) for r in kho if hop(r, filters) and (not or_filters or any(hop(r, {k: v}) for k, v in or_filters.items()))]
 	bh = NS(_loc_diem_ban=lambda d: diem_loc)
 	with patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(vagabond, "ban_hang", bh, create=True), \
-			patch.object(nop_quy, "frappe", NS(get_all=get_all, throw=None)):
+			patch.object(nop_quy, "frappe", NS(get_all=get_all, throw=None)), patch.object(frappe, "get_all", get_all, create=True):
 		return nop_quy.gom_tien_mat(nop_quy._bill_tien_mat("QKT", tu, den), "Tiền mặt")
 
 
@@ -225,11 +226,15 @@ def _nop_quy():
 			grand_total=tien, vgb_pt_thanh_toan="Tiền mặt", vgb_tam_tinh=0, vgb_huy=0)
 	kho = [b("THUONG", QUA), b("DOI", NAY, QUA, tien=70000), b("NAY", NAY, tien=30000), b("HUY", QUA, ds=2), b("KHAC", QUA, quay="Q2"),
 		b("CU", QUA, "2026-12-20", tien=9000)]
+	# Codex #1321: kế toán đổi lùi ngày hoá đơn, tiền mặt vẫn thuộc ngày bán.
+	lui = b("LUI", "2026-12-10", QUA, tien=5000)
+	lui["creation"] = _ngay(QUA)
 	loc = {"vgb_quay": "QKT"}
 	la("ngày bán: có bill đã đổi ngày", _nop(loc, kho, QUA, QUA), ([{"ngay": QUA, "tien": 170000.0, "so_bill": 2}], 170000.0))
 	la("ngày ghi sổ: chỉ bill của ngày đó", _nop(loc, kho, NAY, NAY), ([{"ngay": NAY, "tien": 30000.0, "so_bill": 1}], 30000.0))
 	la("cả khoảng: mỗi bill đúng một lần, xếp theo ngày bán", _nop(loc, kho, "2026-12-20", NAY)[0],
 		[{"ngay": "2026-12-20", "tien": 9000.0, "so_bill": 1}, {"ngay": QUA, "tien": 170000.0, "so_bill": 2}, {"ngay": NAY, "tien": 30000.0, "so_bill": 1}])
+	la("bill đổi lùi ngày", (_nop(loc, kho + [lui], QUA, QUA)[1], _nop(loc, kho + [lui], "2026-12-10", "2026-12-10")[1]), (175000.0, 0))
 	sales = [b("S", NAY, QUA, quay="")]
 	loc = {"vgb_quay": ["in", ["", None]]}
 	la("Sales theo ngày hoá đơn như màn Chốt ca", (_nop(loc, sales, QUA, QUA)[1], _nop(loc, sales, NAY, NAY)[1]), (0, 100000.0))

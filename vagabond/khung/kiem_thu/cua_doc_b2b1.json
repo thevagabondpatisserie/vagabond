@@ -881,6 +881,9 @@
         "vagabond.kpi.nguoi_dung",
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
+        "vagabond.phieu_mon.khong_ra",
+        "vagabond.phieu_mon.lay",
+        "vagabond.phieu_mon.tinh_trang",
         "vagabond.qua_qr.qua_cho_quay",
         "vagabond.sepay.tim_gd_vao",
         "vagabond.soat_hoan_tien.mot",
@@ -2362,6 +2365,18 @@
     "vagabond.phan_tich.viec": {
       "loai": "doc_chung",
       "ly_do": "Chi tiết Task còn mở từ việc được giao/ToDo. _lay_viec giữ quan hệ người nhận và bộ phận, không cấp quyền giao hay cập nhật."
+    },
+    "vagabond.phieu_mon.khong_ra": {
+      "loai": "giu_cu",
+      "ly_do": "Cửa ghi sổ món đã ra phiếu làm món ở quầy, tự kiểm quyền bán hàng; người chỉ thêm ô không được mở thao tác."
+    },
+    "vagabond.phieu_mon.lay": {
+      "loai": "giu_cu",
+      "ly_do": "Cửa ghi sổ món đã ra phiếu làm món ở quầy, tự kiểm quyền bán hàng; người chỉ thêm ô không được mở thao tác."
+    },
+    "vagabond.phieu_mon.tinh_trang": {
+      "loai": "giu_cu",
+      "ly_do": "Chip món đã ra phiếu trên bill quầy, tự kiểm quyền bán hàng như mọi cửa bill; người chỉ thêm ô không đọc được."
     },
     "vagabond.quy_tien_mat.chot_dau": {
       "loai": "chua_thu",

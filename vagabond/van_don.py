@@ -224,13 +224,10 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 
 
 def _gio_tu_iso(s):
-	"""Lay HH:mm tu chuoi ISO datetime cua Pancake, khong co thi tra rong."""
-	s = str(s or "")
-	if "T" in s and len(s) >= 16:
-		return s[11:16]
-	if " " in s and len(s) >= 16:
-		return s[11:16]
-	return ""
+	"""Giờ giao theo giờ Việt Nam. Một nguồn: vagabond/ngay_pancake.py."""
+	from vagabond.ngay_pancake import gio_tu_iso
+
+	return gio_tu_iso(s)
 
 
 def _mang():

@@ -53,13 +53,18 @@ var CHAN = thamSo('chan', '');
 var NAP = thamSo('nap', 'sau-load');
 /* --app <tệp>: chạy một bản app_bep.js khác (ví dụ bản của main) để so chế độ tắt. */
 var APP = thamSo('app', '');
+/* --dip <mã>: chụp như đang trong một dịp của vagabond/logo_dip.py, ví dụ --dip tet-2027. */
+var DIP = thamSo('dip', '');
 var ORIGIN = 'http://vgb.thu';
 
 function dauTrang(bat) {
   var ma = 'import sys; sys.path.insert(0, %r); from vagabond.giao_dien import dau_trang_html, doc_appver; sys.stdout.write(dau_trang_html(%d, doc_appver()))';
   var r = cp.spawnSync('python3', ['-B', '-c', ma.replace('%r', JSON.stringify(GOC)).replace('%d', bat ? 1 : 0)], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error('Không lấy được đoạn head từ vagabond.giao_dien: ' + r.stderr);
-  return r.stdout;
+  if (!DIP) return r.stdout;
+  var d = cp.spawnSync('python3', ['-B', '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from vagabond import logo_dip as L; sys.stdout.write(L.dau_trang([x for x in L.DIP if x["ma"] == sys.argv[2]][0]))', GOC, DIP], { encoding: 'utf8' });
+  if (d.status !== 0) throw new Error('Không có dịp ' + DIP + ' trong vagabond/logo_dip.py: ' + d.stderr);
+  return r.stdout + d.stdout;
 }
 
 function trangHtml(bat) {

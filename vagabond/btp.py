@@ -329,6 +329,14 @@ def lich_su_btp(ma_hang, so=10):
 	} for r in rows]}
 
 
+def bu_so_am(dong, pool):
+	"""v1268: bếp làm quá số đã khai thì BTP sẵn lưu số âm; phần âm đó không phải đơn khách. THUẦN.
+	Trả {mã: số còn nhận} tính như BTP sẵn bằng 0: hết đơn thì hiện 0, đơn thật vượt BTP vẫn hiện âm.
+	Chỉ để hiện: cửa web giữ phép cũ, hai cách tính đều không dương nên web vẫn hết như nhau."""
+	am = {d.ma_hang: min(0, int(d.so_btp or 0)) for d in dong or []}
+	return {ma: n - am.get(ma, 0) for ma, n in (pool or {}).items()}
+
+
 @frappe.whitelist()
 def bang_btp():
 	"""Du lieu cho man hinh /btp va nhan BTP tren man kiem banh."""
@@ -357,6 +365,7 @@ def bang_btp():
 	phieu_mai = None if phieu_mai is None else giu_ton_web.tru_giu({m: n for m, (n, _t) in phieu_mai.items()},
 		giu_ton_web.giu_cho_ngay(giu_web, nay + timedelta(days=1), nay))
 	doi = _gan_doi([{"ma_hang": d.ma_hang} for d in doc.dong], getdate())
+	pool = bu_so_am(doc.dong, pool)
 	dong = []
 	for d in doc.dong:
 		con = pool.get(d.ma_hang, 0)
@@ -365,11 +374,11 @@ def bang_btp():
 				"ma_hang": d.ma_hang,
 				"ten_banh": d.ten_banh or "",
 				"hinh": d.hinh or "",
-				# v649: bếp làm nhiều hơn số đếm thì số lưu có thể âm; màn hiện 0,
-				# còn các ô Còn nhận vẫn tính trên số thật để báo thiếu.
+				# v649: bếp làm nhiều hơn số đếm thì số lưu có thể âm; màn hiện 0.
+				# v1268: Còn nhận và Web nhận cũng tính từ 0 (bu_so_am), chỉ âm khi đơn vượt BTP.
 				"so_btp": max(0, d.so_btp or 0),
 				"so_decor": max(0, d.so_decor or 0),
-				"dang_giu": (d.so_btp or 0) - con,
+				"dang_giu": max(0, d.so_btp or 0) - con,
 				"con_nhan": con,
 				# v677: số web nhận từ ngày mai tới ngày thứ ba, [[ngày iso, số, nguồn]];
 				# số None là chưa biết (chưa có phiếu ngày mai, refill chưa đếm được).
@@ -496,13 +505,13 @@ def them_ma_btp(ma_hang):
 			"kèm 5 chữ số, ví dụ BAWC00098 - mã %s không thêm được." % ma_hang
 		)
 	if _khoa_dong(ma_hang):
-		frappe.throw("Ma nay da co trong bang")
+		frappe.throw("Mã này đã có trong bảng.")
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not _co_that(c, k, ma_hang):
 		frappe.throw(
 			"Không tìm thấy mã %s ở cả Pancake lẫn danh mục Hàng hoá bên Next. "
-			"Anh chị kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
+			"Kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
 		)
 	ten, anh = _tra_anh_ten(c, k, ma_hang)
 	_them_dong(ma_hang, ten, anh, kiem_ma=False)

@@ -5423,10 +5423,11 @@ la("khong nhan danh sach dong tu man hinh", "def nap(file_url, tai_khoan):" in _
 la("ghi tung dong roi commit ngay", "frappe.db.commit()" in _nap44, True)
 la("mot dong hong khong keo do ca lo", "frappe.db.rollback()" in _nap44, True)
 la("nap xong doi soat ngay phieu cho chi", "de_nghi_chi.khi_co_giao_dich(ma)" in _nap44, True)
-# Khu trung hai luot: theo so giao dich, va theo bo ba ngay-tien-tai khoan.
-_dc44 = _sk44.split("def _da_co(")[1].split("\ndef _phan_loai(")[0]
+# Khu trung: doc dong cua so theo so giao dich va theo ky, roi ghep mot-mot (v1268,
+# _dong_so thay _da_co; hanh vi ghep kiem o khung/kiem_thu/thu_so_phu_1268.py).
+_dc44 = _sk44.split("def _dong_so(")[1].split("\ndef _phan_loai(")[0]
 la("do trung theo so tham chieu cua SePay", '"reference_number"' in _dc44, True)
-la("do trung theo ngay cong so tien", '"date": ("between"' in _dc44, True)
+la("do trung theo ngay cong so tien", 'date=("between"' in _dc44, True)
 # Chi ke toan, thu mua, giam doc duoc ghi vao so ngan hang.
 la("co cong chan rieng cho nhap sao ke", "def _chan(" in _sk44, True)
 for _h44 in ("tai_len", "xem_truoc", "nap"):
