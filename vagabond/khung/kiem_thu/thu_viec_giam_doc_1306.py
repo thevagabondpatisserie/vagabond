@@ -5,6 +5,7 @@ mà không có đề xuất hành động". Dữ liệu trong ca là dữ liệu
 """
 
 import subprocess
+import types
 import unittest.mock as um
 from pathlib import Path
 
@@ -92,6 +93,36 @@ def _cua():
 	with um.patch.object(vcl, "danh_sach", lambda: {"ds": [_hs("A", ben_cho="Kế toán")]}), um.patch.object(ra_app, "ds", hong), um.patch.object(G, "_im_lang", wraps=G._im_lang) as im:
 		G._cho_anh()
 		la("không hồ sơ nào chờ mình thì không rà", im.call_count, 1)
+
+
+@ca("v1306 Codex #1363: 70 phiếu cũ của bên khác không đẩy phiếu chờ giám đốc ra ngoài danh sách (dự chi, hồ sơ thanh toán, nộp quỹ, hàng tặng)")
+def _khong_cat():
+	from vagabond import du_chi as dc
+	from vagabond import hang_tang as ht
+	vtd = types.SimpleNamespace(dong_viec=lambda loai, ma, nhom, phu, ngay, tre: {"loai": loai, "ma": ma, "ngay": str(ngay)})
+	gd = "gd@example.test"
+
+	def bang(khac, cua, cot):
+		rows = [frappe._dict(dict(cot, name="K%02d" % i, **khac)) for i in range(70)] + [frappe._dict(dict(cot, name="GD", **cua))]
+		return lambda dt, *a, limit_page_length=20, **k: rows[:limit_page_length or None]
+	ngay = {"ngay_dot": "2026-12-10", "tong_tra": 1, "tong_gia_han": 0, "ngay": "2026-12-10", "han_tra_som_nhat": "2026-12-10", "tong_tien": 1, "con_lai": 1, "creation": "2026-12-10 08:00:00"}
+	vai = {"AP Giám đốc", "Accounts Manager", "System Manager"}
+	nguon = (("dự chi", bang({"trang_thai": dc.TT_CHO_FIN}, {"trang_thai": dc.TT_CHO_GD}, ngay), lambda: dc.viec(vai)),
+		("hồ sơ", bang({"trang_thai": hs.TT_DA_DUYET}, {"trang_thai": hs.TT_CHO_GD}, ngay), lambda: vcl._viec_ho_so_tt(vai)),
+		("nộp quỹ", bang({"nguoi_nhan_du_kien": "x@example.test"}, {"nguoi_nhan_du_kien": gd}, ngay), lambda: vcl._viec_nop_quy(vai)))
+	import vagabond
+	with um.patch.dict("sys.modules", {"vagabond.viec_tu_dong": vtd}), um.patch.object(vagabond, "viec_tu_dong", vtd, create=True), \
+			um.patch.object(vcl, "_viec_tra_truoc", lambda v: []), um.patch.object(vcl, "_viec_lo_thieu_unc", lambda: []), um.patch.object(frappe.session, "user", gd):
+		for ten, doc, ham in nguon:
+			with um.patch.object(frappe, "get_all", doc, create=True):
+				c = H.cho_anh(ham(), [])
+			la(ten, ([x["ma"] for x in c["ds"]], c["khac"]), (["GD"], 70))
+	with um.patch.object(ht, "don_cho_giam_doc", lambda cot: [frappe._dict(ngay, name="T%02d" % i) for i in range(70)]), um.patch.object(ht, "cho_bao_lau", lambda *a: (1, 0)):
+		la("hàng tặng đếm đủ", H.cho_anh(vcl._viec_hang_tang(vai), [])["tong"], 70)
+	ql = [frappe._dict(ngay, name=n, vgb_tang_ql_tt=t, vgb_tang_ql=u) for n, t, u in (("A", ht.QL_CHO, "ql@example.test"), ("B", ht.QL_CHO, gd), ("C", ht.QL_DUYET, "ql@example.test"), ("D", None, None))]
+	with um.patch.object(ht, "don_cho_giam_doc", lambda cot: ql), um.patch.object(ht, "cho_bao_lau", lambda *a: (1, 0)), um.patch.object(frappe.session, "user", gd):
+		c = H.cho_anh(vcl._viec_hang_tang(vai), [])
+	la("đơn tặng còn chờ quản lý tại quầy chưa phải việc của giám đốc", ([x["ma"] for x in c["ds"]], c["khac_ai"]), (["B", "C", "D"], ["Quản lý tại quầy"]))
 
 
 @ca("v1306 bộ phận: mọi con số vàng, đỏ đều có câu nên làm gì; xanh và chưa đọc được thì không")

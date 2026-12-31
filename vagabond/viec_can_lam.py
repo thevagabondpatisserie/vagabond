@@ -772,11 +772,13 @@ def _viec_hang_tang(vai):
 	ra = []
 	# v1183: đơn người lập chưa khai xong chưa phải việc của giám đốc.
 	for x in ht.don_cho_giam_doc(["creation", "posting_date", "customer_name", "grand_total",
-			"custom_pancake_display_id"])[:60]:
+			"custom_pancake_display_id"]):
 		so_ngay, keu = ht.cho_bao_lau(ht.TT_CHO, x.get("creation"))
 		ra.append({
 			"loai": "hang_tang", "ma": x["name"],
 			"nhom": "Chờ giám đốc duyệt",
+			# Còn ở bậc quản lý duyệt tại quầy thì chưa tới lượt giám đốc, trừ khi chính người xem là quản lý được xin.
+			"ben_cho": "Quản lý tại quầy" if ht.chuoi(x.get("vgb_tang_ql_tt")) == ht.QL_CHO and x.get("vgb_tang_ql") != frappe.session.user else "",
 			"phu": "%s · %s" % (
 				x.get("customer_name") or "Khách lẻ",
 				ht.NHAN_LOAI.get((x.get("vgb_tang_loai") or "").strip(), "Chưa chọn loại"),

@@ -1070,7 +1070,7 @@ def viec(vai):
 	from vagabond import viec_tu_dong as vtd
 	ra = []
 	for r in frappe.get_all(DT, filters={"trang_thai": ["in", buoc]},
-			fields=["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han"], order_by="ngay_dot asc", limit_page_length=10):
+			fields=["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han"], order_by="ngay_dot asc", limit_page_length=0):
 		qua = getdate(r.ngay_dot) <= getdate(nowdate())
 		ra.append(dict(ben_cho={TT_NHAP: "Thu mua", TT_CHO_FIN: "Kế toán"}.get(r.trang_thai, ""), **vtd.dong_viec("du_chi", r.name, NHAN.get(r.trang_thai),
 			"Đợt %s · trả %s đ · gia hạn %s đ" % (getdate(r.ngay_dot).strftime("%d/%m"), dinh_dang(r.tong_tra), dinh_dang(r.tong_gia_han)),
