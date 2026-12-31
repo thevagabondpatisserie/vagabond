@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1299
+- Bảng thông báo ở phân hệ Nhân sự
+Sửa: Ghim tin, chọn Một nhân viên nay có đủ tên người đang làm có tài khoản app. | Bảng thông báo ở phân hệ Nhân sự
+Sửa: Nhân viên bếp đang trong ca nhận được lời nhắc giấy còn thiếu trên điện thoại. | Bảng thông báo ở phân hệ Nhân sự
+
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
 
