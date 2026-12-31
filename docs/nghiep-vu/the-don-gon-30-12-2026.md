@@ -16,8 +16,8 @@ Trạng thái: anh Việt giao ngày 30/12/2026, làm ở v1216. Tài liệu nà
 | Đồ kèm | Mỗi món một dòng (hàm `vdGcKem`), quá năm món thì thẻ hiện bốn, đếm phần còn lại. Anh Việt 30/12: "Đồ kèm cũng chia dòng ra chứ đừng gộp" | Nối bằng dấu phẩy: dễ sót món |
 | Lời chúc, thiệp | Nhãn màu đứng thẳng cột bên trái, chữ bên phải, nằm ngay dưới đúng bánh | Gom hết xuống cuối thẻ: phải tự nối lời chúc với bánh |
 | Ghi chú không khớp bánh trên đơn | Vẫn hiện, ghi rõ "Cho bánh ..." hoặc "Ghi chú cỡ ...". Chỉ nhắc, không chặn | Bỏ đi: mất chữ của khách |
-| Tên web khác tên mã hàng (hộp Tết) | v1268: khớp theo tên riêng trong ngoặc kép, mọi con số phải khớp | So gần giống theo số từ trùng: hai vị khác nhau của cùng một dòng hộp sẽ bị nhận nhầm |
-| Nhiều chiếc cùng chữ | v1268: hiện một lần, nhãn "Áp cho 5 cái giống nhau"; chiếc có đồ kèm để riêng | Hiện từng chiếc: 15 hộp là 15 lần cùng một chữ |
+| Tên web khác tên mã hàng (hộp Tết) | v1272: khớp theo tên riêng trong ngoặc kép, mọi con số phải khớp | So gần giống theo số từ trùng: hai vị khác nhau của cùng một dòng hộp sẽ bị nhận nhầm |
+| Nhiều chiếc cùng chữ | v1272: hiện một lần, nhãn "Áp cho 5 cái giống nhau"; chiếc có đồ kèm để riêng | Hiện từng chiếc: 15 hộp là 15 lần cùng một chữ |
 | Phần không nhận ra | Để nguyên ở nhãn Ghi chú | Đoán: sai lời chúc còn tệ hơn |
 | Tách ở đâu | Máy chủ, một phép `ghi_chu_don.tach`, dùng chung phép đọc lời chúc với In cờ | Tách ở màn: mỗi màn một kiểu |
 | Dòng "Chọn bánh màu ..." | Thành chip Màu của bánh | Để là một món: đếm nhầm thành hai bánh |
