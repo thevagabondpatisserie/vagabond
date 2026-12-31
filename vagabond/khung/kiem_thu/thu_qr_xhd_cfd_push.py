@@ -224,21 +224,20 @@ def _khong_remarks():
 	la("khong doc.remarks", "doc.remarks" in khong_ghi_chu, False)
 	la("khong lay cot remarks", '"remarks",' in khong_ghi_chu, False)
 	dung("co o dien giai rieng", '"fieldname": "vgb_dien_giai"' in m)
-	dung("luu vao o rieng", "doc.set(O_DIEN_GIAI," in m)
-	dung("danh sach doc o rieng", "O_DIEN_GIAI,\n\t\t]," in m)
+	dung("don si ghi vao o rieng", "dn.set(xuat_ban.O_DIEN_GIAI," in _py("banh_si.py"))
 
 
-@ca("xuat kho them: ba man danh sach KHONG nuot loi may chu")
+@ca("xuat kho them: hai man danh sach KHONG nuot loi may chu")
 def _khong_nuot_loi():
 	# Ban v387 nuot im, nen khi may chu do thi man hien "chua co phieu nao".
 	# Nhin nhu binh thuong, va loi nam do ba ngay.
 	j = _js("45-xuat-kho-them.js")
 	la("khong con catch rong sau ds_phieu", "ds_phieu', { gioi_han: 40 })) || []; } catch (e) { }" in j, False)
-	la("ba man deu bat loi", j.count("catch (e) { loiDs = errMsg(e)"), 3)
+	la("hai man deu bat loi", j.count("catch (e) { loiDs = errMsg(e)"), 2)
 	dung("co khoi bao loi", "function xktLoiHtml(loi)" in j)
-	# v397 gom ba man vao mot ham ve chung xktManDanhSach, nen loi di qua
+	# v397 gom cac man vao mot ham ve chung xktManDanhSach, nen loi di qua
 	# cfg.loi roi ham chung ve khoi do (ghep lai 03/09 sau khi v397 merge).
-	la("ba man deu dua loi vao man chung", j.count("loi: loiDs,"), 3)
+	la("hai man deu dua loi vao man chung", j.count("loi: loiDs,"), 2)
 	dung("man chung ve khoi loi", "rows = xktLoiHtml(cfg.loi);" in j)
 
 

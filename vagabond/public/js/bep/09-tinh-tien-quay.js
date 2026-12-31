@@ -356,7 +356,7 @@ async function posSuaGiaVuaDoi(e, quay) {
   if (cau.indexOf('Bảng giá của điểm vừa đổi') < 0) return false;
   CFGBH = null;
   try { await cfgBanHang(); } catch (eC) { /* lần lưu sau máy chủ vẫn chặn */ }
-  var moi = ((posSua && posSua.mon) || []).filter(function (m) { return !m.dong_goc && !m.combo && !m.combo_ma && m.item_code !== POS_MA_PHI_GIAO; });
+  var moi = ((posSua && posSua.mon) || []).filter(function (m) { return !m.dong_goc && !m.tach_tu && !m.combo && !m.combo_ma && m.item_code !== POS_MA_PHI_GIAO; });
   var giaChung = await posDocGiaChung(moi), q = posDiemTheoQuay(quay), g = (q && q.gia_rieng) || {}, co = Object.prototype.hasOwnProperty;
   moi.forEach(function (m) {
     var gia = co.call(g, m.item_code) ? +g[m.item_code] || 0 : (co.call(giaChung, m.item_code) ? giaChung[m.item_code] : 0);
@@ -861,11 +861,11 @@ async function scrPosQuay() {
   var NUT = 'height:38px;width:38px;flex:none;display:flex;align-items:center;justify-content:center;' +
     'border:1px solid #e5e7eb;background:#fff;border-radius:9px;font-size:19px;line-height:1;padding:0;cursor:pointer';
   posDon.mon.forEach(function (m, i) {
-    html += '<div class="posmon" data-mon="' + h(m.item_code) + '" style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0f2f6">' +
+    html += '<div class="posmon" data-mon="' + h(m.item_code) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0f2f6">' +
       (m.anh
         ? '<img src="' + h(rong ? anhNho(m.anh) : m.anh) + '" loading="lazy" style="width:44px;height:44px;flex:none;object-fit:cover;border-radius:9px;border:1px solid #eef0f4" onerror="this.style.display=\'none\'">'
         : '<span style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#f6f7f9;font-size:22px">🎂</span>') +
-      '<div style="flex:1;min-width:0"><div class="pm-ten" data-tc-mo="' + i + '" style="font-size:14.5px;line-height:1.25;cursor:pointer">' + h(m.ten) + '</div>' +
+      '<div style="flex:1 1 200px;min-width:0"><div class="pm-ten" data-tc-mo="' + i + '" style="font-size:14.5px;line-height:1.25;cursor:pointer">' + h(m.ten) + '</div>' +
       (posLaPhiGiao(m.item_code)
         ? '<div class="pm-gia" style="color:#b45309;font-size:12px;margin-top:1px">Phí giao: sửa SỐ TIỀN ở ô Phí giao thu của khách bên dưới, không bấm cộng số lượng</div>'
         : '<div class="pm-gia" style="color:#a0a6b4;font-size:12px;margin-top:1px">' + money(m.rate) + (rong ? ' đ x ' + money(m.qty) : ' đ/cái') + '</div>') +
@@ -903,12 +903,14 @@ async function scrPosQuay() {
         }).join('') +
         '<span data-gc-mo="' + i + '" style="display:inline-block;background:#fff;color:#6b7280;border:1.5px dashed #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer">✎ sửa</span>'
         : '<span data-gc-mo="' + i + '" style="display:inline-block;background:#fff;color:#98a2b3;border:1.5px dashed #d7dce5;border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer">📝 Ghi chú món</span>') +
-      '</div></div>' +
+      '</div>' + posNutTach(m, i) + '</div>' +
+      /* Cụm số lượng đi chung một hàng: màn hẹp thì cả cụm xuống dòng, không vỡ từng nút. */
+      '<div class="pm-dem" style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-left:auto">' +
       '<button data-bot="' + i + '" style="' + NUT + '">&minus;</button>' +
       '<b style="min-width:22px;text-align:center;font-size:15px">' + money(m.qty) + '</b>' +
       '<button data-cong="' + i + '" style="' + NUT + '">+</button>' +
       '<b class="pm-tien" style="min-width:70px;text-align:right;font-size:15px">' + money(m.qty * m.rate) + '</b>' +
-      '<button aria-label="Xoá dòng" data-x="' + i + '" style="' + NUT + ';color:#b3261e;font-size:16px">✕</button></div>';
+      '<button aria-label="Xoá dòng" data-x="' + i + '" style="' + NUT + ';color:#b3261e;font-size:16px">✕</button></div></div>';
   });
   if (rong) html += '</div>';
   else html += '<div style="padding:10px 0"><button class="btn gh" id="posThem" style="width:100%">➕ Thêm món</button></div></div>';
@@ -1102,6 +1104,8 @@ async function scrPosQuay() {
     if (t) { posDoc(); posDon.so_ban = t.getAttribute('data-ban') || ''; return go(scrPosQuay, true); }
     t = e.target.closest('[data-tc-mo]');
     if (t) { posDoc(); return posMoTuyChon(+t.getAttribute('data-tc-mo')); }
+    t = e.target.closest('[data-tach]');
+    if (t) { posDoc(); return posTachRoiChon(posDon.mon, +t.getAttribute('data-tach')); }
     t = e.target.closest('[data-gc-mo]');
     if (t) { posDoc(); return posMoGhiChuMon(+t.getAttribute('data-gc-mo')); }
   });
@@ -1359,14 +1363,13 @@ function posNguonMon() {
        la mot dong qty 1 dung so tien, hoa don dien tu moi dung. May chu cung
        tu gom lai (phi_giao.gom) neu man nao gui kieu cu. */
     if (posLaPhiGiao(o.value)) { posHoiPhiGiao(); return 0; }
-    var i = -1;
-    posDon.mon.forEach(function (m, k) { if (m.item_code === o.value && !m.combo) i = k; });
-    if (i >= 0) { posDon.mon[i].qty += 1; return posDon.mon[i].qty; }
+    var i = posDongCong(posDon.mon, o.value);
+    if (i >= 0) { posDon.mon[i].qty += 1; return posSlMon(posDon.mon, o.value); }
     /* Gia o quay khong duoc sua tay: mon chua co gia ban thi bao Sales dat
        gia trong danh muc, chu khong go tay tai quay (anh Viet 09/08). */
     if (!o.gia) { toast('Món ' + o.label + ' chưa có giá bán trong danh mục. Nhờ Sales đặt giá rồi bấm lại.', 4500); return 0; }
     posDon.mon.push({ item_code: o.value, ten: o.label, qty: 1, rate: o.gia, anh: o.img || '', nhom: o.nhom, tc: [], gc: '' });
-    return 1;
+    return posSlMon(posDon.mon, o.value);
   }
   function dem(ma) {
     var q = 0;
@@ -1375,8 +1378,7 @@ function posNguonMon() {
       (posDon.combo || []).forEach(function (c) { if (c.ma === mc) q = c.so_bo; });
       return q;
     }
-    posDon.mon.forEach(function (m) { if (m.item_code === ma) q += m.qty; });
-    return q;
+    return posSlMon(posDon.mon, ma);
   }
   /* Mỗi nguồn về lúc nào cập nhật lúc đó, nguồn chậm không giữ nguồn nhanh. */
   function capNhat() { if (nghe) nghe(dsMon()); }
@@ -1916,6 +1918,38 @@ async function posSheetKhachNo() {
   };
 }
 
+/* Quầy bar báo 31/12/2026: hai ly cùng món, một ly ít ngọt một ly bình thường, máy gộp
+   thành một dòng số lượng 2 nên không ghi riêng được từng ly.
+   Chọn lại một món: chỉ cộng vào dòng CHƯA dặn gì. Dòng đã có tuỳ chọn hay ghi chú thì
+   ly mới là dòng riêng, không tự mang lời dặn của ly trước. THUẦN, trả -1 là dòng mới. */
+function posDongCong(mon, ma) {
+  var i = -1;
+  mon.forEach(function (m, k) { if (m.item_code === ma && !m.combo && m.combo_tien == null && !(m.tc || []).length && !m.gc) i = k; });
+  return i;
+}
+function posSlMon(mon, ma) { return mon.reduce(function (t, m) { return t + (m.item_code === ma ? m.qty : 0); }, 0); }
+/* Tách một ly khỏi dòng nhiều ly, ra dòng riêng ngay bên dưới, giữ lời dặn đang có để
+   sửa tiếp. Món trong combo và phí giao không tách. THUẦN. */
+function posTachDuoc(m) { return m.qty >= 2 && !m.combo && m.combo_tien == null && !posLaPhiGiao(m.item_code); }
+function posTachLy(mon, i) {
+  var m = mon[i], n = {};
+  if (!m || !posTachDuoc(m)) return -1;
+  for (var k in m) n[k] = m[k];
+  m.qty -= 1; n.qty = 1; n.tc = (m.tc || []).slice(); n.dong_goc = ''; n.tach_tu = m.dong_goc || m.tach_tu || '';
+  mon.splice(i + 1, 0, n);
+  return i + 1;
+}
+function posNutTach(m, i) {
+  return posTachDuoc(m) ? '<button data-tach="' + i + '" style="display:block;min-height:44px;padding:4px 0;margin:0;border:0;background:none;font-family:inherit;cursor:pointer">' +
+    '<span style="display:inline-block;background:#fff;color:#0b7c93;border:1.5px solid #7fe5f6;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700">Tách riêng 1 ' + (posLaNuoc(m) ? 'ly' : 'cái') + '</span></button>' : '';
+}
+async function posTachRoiChon(mon, i, veLai, quay) {
+  var j = posTachLy(mon, i);
+  if (j < 0) return;
+  (veLai || function () { go(scrPosQuay, true); })();
+  if (!posLaNuoc(mon[j]) || (await posMoTuyChon(j, mon, veLai, quay)) === false) posMoGhiChuMon(j, mon, veLai);
+}
+
 /* Ghi chu cho MOT mon: bep va quay pha che doc tren phieu lam mon va
    tem dan, nen phai go duoc loi dan rieng tung mon chu khong dung chung
    mot o ghi chu ca hoa don (anh Viet 10/08/2026). */
@@ -1924,8 +1958,9 @@ var POS_GC_NHANH = [
   'Nóng', 'Mang đi', 'Gói riêng', 'Để lạnh', 'Không hộp',
   'Cắt sẵn', 'Không nến', 'Viết lời chúc'
 ];
-function posMoGhiChuMon(i) {
-  var m = posDon.mon[i];
+/* mon, veLai: màn sửa bill đã lưu dùng chung hai hộp này với màn tính tiền. */
+function posMoGhiChuMon(i, mon, veLai) {
+  var m = (mon || posDon.mon)[i];
   if (!m) return;
   var ov = document.createElement('div'); ov.className = 'sh';
   var box = document.createElement('div'); box.className = 'shb';
@@ -1945,7 +1980,7 @@ function posMoGhiChuMon(i) {
   function dong(luu) {
     if (luu) m.gc = (o.value || '').trim().slice(0, 200);
     ov.remove();
-    go(scrPosQuay, true);
+    if (veLai) veLai(); else go(scrPosQuay, true);
   }
   ov.onclick = function (e) { if (e.target === ov) dong(1); };
   box.querySelector('.x').onclick = function () { dong(1); };
@@ -2007,10 +2042,10 @@ function posChonTc(ds, n, lc) {
   if (!co && lc !== (n.mac_dinh || '')) ra.push(lc);
   return ra;
 }
-async function posMoTuyChon(i) {
-  var m = posDon.mon[i];
+async function posMoTuyChon(i, mon, veLai, maQuay) {
+  var m = (mon || posDon.mon)[i];
   if (!m) return;
-  var quay = (typeof posQuay !== 'undefined' && posQuay && posQuay.ma) || '';
+  var quay = maQuay || (typeof posQuay !== 'undefined' && posQuay && posQuay.ma) || '';
   if (posCanTaiTc(quay, posBayGio())) {
     try {
       var kq = await api('vagabond.ban_hang.pos_ds_tuy_chon', { quay: quay });
@@ -2021,7 +2056,7 @@ async function posMoTuyChon(i) {
     POS_TC_QUAY = quay;
   }
   var ds = posNhomTc(m, POS_TC_MON, POS_TC);
-  if (!ds.length) return;
+  if (!ds.length) return false;
   m.tc = m.tc || [];
   var ov = document.createElement('div'); ov.className = 'sh';
   var box = document.createElement('div'); box.className = 'shb';
@@ -2040,7 +2075,7 @@ async function posMoTuyChon(i) {
   html += '<button class="btn" id="tcXong" style="margin-top:16px">Xong</button></div>';
   box.innerHTML = html;
   ov.appendChild(box); document.body.appendChild(ov);
-  function dong() { ov.remove(); go(scrPosQuay, true); }
+  function dong() { ov.remove(); if (veLai) veLai(); else go(scrPosQuay, true); }
   ov.onclick = function (e) { if (e.target === ov) dong(); };
   box.querySelector('.x').onclick = dong;
   box.querySelector('#tcXong').onclick = dong;
@@ -2864,7 +2899,7 @@ function posxSauVe(rong, g) {
   posxLuoi().scrollTop = g.luoi; posxEl.querySelector('.posx-nhom').scrollLeft = g.nhom;
   var phai = document.querySelector('.posx-cuon'); phai.scrollTop = g.phai;
   /* Vừa thêm món thì đưa dòng đó vào tầm nhìn; vừa đổi cách trả thì đưa mã QR, ô khách đưa ra. */
-  var dich = posxToiTt ? phai.querySelector('.posx-tt') : (posxMoi ? Array.prototype.filter.call(phai.querySelectorAll('[data-mon]'), function (d) { return d.getAttribute('data-mon') === posxMoi; })[0] : null);
+  var dich = posxToiTt ? phai.querySelector('.posx-tt') : (posxMoi ? phai.querySelectorAll('[data-mon]')[posDongCong(posDon.mon, posxMoi)] : null);
   posxToiTt = false; posxMoi = '';
   if (dich) {
     var a = dich.getBoundingClientRect(), b = phai.getBoundingClientRect();
@@ -2944,13 +2979,13 @@ function posxCss() {
     '.posx-cuon>.posx-nhan{margin-top:14px}.posx-gio{border:1px solid var(--ui-ink,#121619);border-radius:20px;padding:0 12px}.posx-gio .posx-gio0{text-align:center;padding:22px 0!important}',
     '.posx-shban .sec{display:none}.posx-shban .card{border:0;box-shadow:none}',
     '.posx .posmon{display:grid!important;grid-template-columns:72px minmax(0,1fr) 44px 28px 44px;gap:0!important;padding:12px 0!important;align-items:center}.posx .posmon:last-of-type{border-bottom:0!important}',
-    '.posx .posmon>div:nth-child(2){display:contents}.posx .posmon>:first-child{width:72px!important;height:72px!important;grid-column:1;grid-row:1/5;align-self:start;border-radius:16px!important;border:0!important;background:#F8F1E7!important}',
+    '.posx .posmon>div:nth-child(2),.posx .pm-dem{display:contents!important}.posx .posmon>:first-child{width:72px!important;height:72px!important;grid-column:1;grid-row:1/6;align-self:start;border-radius:16px!important;border:0!important;background:#F8F1E7!important}',
     '.posx .pm-ten{grid-column:2/5;grid-row:1;padding-left:12px;font-size:15px!important;font-weight:600;color:var(--ui-ink,#121619)}.posx .pm-gia{grid-column:2;grid-row:2;padding-left:12px;font-size:13.5px!important;color:var(--ui-text-2,#4B5359)!important;margin-top:3px!important}.posx .pm-tien{grid-column:3/6;grid-row:2;font-size:15px!important}',
     '@media (max-width:1300px){.posx .posmon{grid-template-columns:58px minmax(0,1fr) 44px 26px 44px}.posx .posmon>:first-child{width:58px!important;height:58px!important}}',
     '.posx .pm-tc>span,.posx .pm-gc>span:only-child{white-space:nowrap}html.ui-b #vgb .posx-gapt .tin{font-size:15px!important;font-weight:500!important;text-align:left!important;padding:0 14px!important;letter-spacing:0!important}.posx #posTenGoi>*{box-sizing:border-box;max-width:100%}',
     '.posx .pm-tc{grid-column:2;grid-row:3;padding-left:12px}.posx .pm-gc{grid-column:2;grid-row:4;padding-left:12px}.posx .pm-tc span,.posx .pm-gc span{font-size:13px!important}.posx .pm-tc>span:only-child,.posx .pm-gc>span:only-child{border:0!important;background:transparent!important;padding:5px 0!important}.posx .pm-gc>span:only-child{color:var(--ui-text-2,#4B5359)!important}',
-    '.posx .posmon>button{width:44px!important;height:44px!important;border:1px solid var(--ui-ink,#121619)!important;border-radius:999px!important;background:#fff!important;color:var(--ui-ink,#121619)!important}.posx .posmon>[data-cong]{background:var(--ui-ink,#121619)!important;color:#fff!important}.posx .posmon>[data-x]{grid-column:5;grid-row:1;width:44px!important;height:44px!important;margin:-12px 0 -8px;border:0!important;background:transparent!important;color:var(--ui-text-2,#4B5359)!important;justify-self:end}',
-    '.posx .posmon>[data-bot]{grid-column:3;grid-row:3/5}.posx .posmon>[data-bot]+b{grid-column:4;grid-row:3/5;min-width:0!important}.posx .posmon>[data-cong]{grid-column:5;grid-row:3/5}.posx .posmon>button:not([data-x]){margin-top:6px}.posx .posmon>[data-bot]+b{margin-top:6px}',
+    '.posx .pm-dem>button{width:44px!important;height:44px!important;border:1px solid var(--ui-ink,#121619)!important;border-radius:999px!important;background:#fff!important;color:var(--ui-ink,#121619)!important}.posx .pm-dem>[data-cong]{background:var(--ui-ink,#121619)!important;color:#fff!important}.posx .pm-dem>[data-x]{grid-column:5;grid-row:1;width:44px!important;height:44px!important;margin:-12px 0 -8px;border:0!important;background:transparent!important;color:var(--ui-text-2,#4B5359)!important;justify-self:end}',
+    '.posx .posmon [data-tach]{grid-column:2/6;grid-row:5;justify-self:start;padding-left:12px!important}.posx .pm-dem>[data-bot]{grid-column:3;grid-row:3/5}.posx .pm-dem>[data-bot]+b{grid-column:4;grid-row:3/5;min-width:0!important}.posx .pm-dem>[data-cong]{grid-column:5;grid-row:3/5}.posx .pm-dem>button:not([data-x]){margin-top:6px}.posx .pm-dem>[data-bot]+b{margin-top:6px}',
     '.posx-gio0{color:var(--ui-text-2,#4B5359)!important}.posx-tt{display:grid;gap:10px;padding:12px 0}',
     '.posx-gap{border-top:1px solid var(--ui-line,rgba(18,22,25,.10))}.posx-gapn{width:100%;min-height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;gap:10px;font:500 14px var(--ui-font,"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--ui-ink,#121619);cursor:pointer;text-align:left}.posx-gapn b{flex:none;font-weight:600}.posx-gapn span{flex:1;min-width:0;text-align:right;color:var(--ui-text-2,#4B5359);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.posx-gapt{display:none;padding:4px 0 14px}.posx-gap.mo .posx-gapt{display:grid;gap:12px}.posx-gap.mo .posx-gapn .uii{transform:rotate(180deg)}',
     '.posx-day{flex:none;padding:10px 14px 12px;border-top:1px solid var(--ui-line,rgba(18,22,25,.10));background:#FBFAF7;box-shadow:0 -8px 20px rgba(18,22,25,.05)}',

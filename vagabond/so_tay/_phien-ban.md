@@ -11,12 +11,40 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1288
+## v1293
 - Màn Tính tiền trên máy tính, iPad để ngang
 - Trang khách quét QR trên bàn để chọn món
 Mới: Màn Tính tiền trên máy tính, iPad để ngang có lưới món ảnh lớn bên trái, hoá đơn và nút Thu tiền luôn nằm bên phải. Điện thoại giữ như cũ. | Màn Tính tiền trên máy tính, iPad để ngang
 Mới: Trang khách quét QR trên bàn dạng thẻ ảnh, có mục Được gọi nhiều, ô tìm món, chọn Đá hoặc Nóng ngay trong món. | Trang khách quét QR trên bàn để chọn món
 Việc Marketing: Món nào chưa có ảnh thì thêm ảnh ở Biên tập menu. Món không có ảnh không vào được mục Được gọi nhiều. | Trang khách quét QR trên bàn để chọn món
+
+## v1291
+- Giao brief quay video, reel
+- Nhận brief quay video, ghi góc quay
+- Xem, góp ý và duyệt video
+- Góp ý và duyệt bản thiết kế
+Mới: Brief quay video có link tham khảo, nhạc, giọng đọc, nơi quay và từng cảnh. AI soạn sẵn cảnh quay để sửa lại. | Giao brief quay video, reel
+Mới: Người quay ghi góc quay của mình, đánh dấu từng cảnh đã quay, chép lời đọc ngay trong brief. | Nhận brief quay video, ghi góc quay
+Mới: Người quay nộp video tới 50 MB ngay trong brief. Người duyệt xem trên app, dừng ở giây nào góp ý đúng giây đó. | Xem, góp ý và duyệt video
+Mới: Video tự xoá 7 ngày sau khi duyệt để app nhẹ. Người quay giữ bản gốc. | Xem, góp ý và duyệt video
+Việc Marketing: Giao quay video, reel cho The Vagabond và Pastry Monk Ted bằng nút Quay video trong Brief thiết kế, không gửi link lẻ qua Zalo. | Giao brief quay video, reel
+
+## v1290
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Bỏ màn Xuất bán sỉ trong phân hệ Xuất kho vì chưa ai dùng. Giao hàng cho khách sỉ làm ở Đơn sỉ web, link cũ tự mở sang đó. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v1289
+- Tách riêng từng ly, từng cái cùng món
+Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn đá, đường, ghi chú riêng cho ly đó. Có ở màn Tính tiền và khi Sửa hoá đơn. | Tách riêng từng ly, từng cái cùng món
+Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
+Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
+
+## v1288
+- Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
+
+## v1287
+- Gửi khách link theo dõi giao hàng
+Sửa: Trang, thư và tin gửi khách ghi The Vagabond, không còn ghi tiệm. Trang xuất hoá đơn gọi Quý khách. | Gửi khách link theo dõi giao hàng
 
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay

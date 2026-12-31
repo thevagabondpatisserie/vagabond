@@ -285,7 +285,6 @@ MAN = (
 	("XKPV", "Xuất kho phục vụ bán hàng", None),
 	("XKD", "Xuất điều chuyển", None),
 	("XKTRA", "Xuất trả nhà cung cấp", None),
-	("XKSI", "Xuất bán sỉ", None),
 	("KK", "Kiểm kê", None),
 	("STOCK", "Tồn kho", None),
 	# Ton kho theo chang, them 28/08/2026. Khac man STOCK: man kia tra loi
@@ -498,7 +497,8 @@ SLUG_DA_CHAY = {
 }
 
 # Màn đã gộp vào màn khác: địa chỉ cũ vẫn mở được, trỏ về màn đang dùng.
-SLUG_DA_GOP = (("duyet-yeu-cau", "GOMMUA"),)
+# v1290 (anh Việt 31/12/2026): bỏ màn Xuất bán sỉ, đơn sỉ đi qua Đơn sỉ web.
+SLUG_DA_GOP = (("duyet-yeu-cau", "GOMMUA"), ("xuat-ban-si", "BSI"))
 
 # Web Page dang co tren site, KHONG duoc dat slug trung. Lay tu ban ghi that
 # ngay 23/08/2026, ke ca trang chua xuat ban, vi trang chua xuat ban van giu

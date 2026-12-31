@@ -73,6 +73,15 @@ module.exports = [
     await t.$eval('.posx-cuon', function (o) { o.scrollTop = 0; });
   }),
   man('1283-7-khach', async function (t) { await gio(t); if (await RONG(t)) await t.click('#posxKhach'); }),
+  man('1283-9-tach-ly', async function (t) {
+    if (!(await RONG(t))) return;
+    await gio(t); await t.click('.posx [data-tach]'); await t.waitForTimeout(500);
+    await t.fill('.sh textarea, .sh input', 'Ít đá'); await t.click('.sh .x'); await t.waitForTimeout(400);
+    await them(t, goc(0), 'da');
+    var d = await t.$$eval('.posx .posmon', function (ds) { return ds.map(function (x) { return x.getAttribute('data-mon') + ':' + x.querySelector('.pm-dem b').textContent + (x.textContent.indexOf('Ít đá') >= 0 ? ':dặn' : ''); }); });
+    console.log('TÁCH LY ' + JSON.stringify(d));
+    if (d.filter(function (x) { return x.indexOf(MON[0].name + ':2') === 0; }).length !== 1 || d.filter(function (x) { return x === MON[0].name + ':1:dặn'; }).length !== 1) throw new Error('tách ly sai dòng');
+  }),
   man('1283-8-dang-go', async function (t) {
     if (!(await RONG(t))) return;
     await gio(t);

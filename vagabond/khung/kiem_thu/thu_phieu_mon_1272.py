@@ -84,7 +84,7 @@ class So:
 		cu = [t for t, _d in moi]
 		p.neo_luot_cu("HD1")
 		self.bill = [dict(d, name=self._ten("d")) for _t, d in moi]
-		p.ghi_sua("HD1", [[t, d["name"], d["qty"]] for t, d in zip(cu, self.bill) if t])
+		p.ghi_sua("HD1", p.cap_sua([(t, d["name"], d["qty"]) for t, d in zip(cu, self.bill) if t]))
 		return [d["name"] for d in self.bill]
 
 	def lay(self):
@@ -219,6 +219,49 @@ def _():
 		la("giờ nhận đơn", s.lay()[0]["luc"], "09:00")
 
 
+@ca("Tách ly (quầy bar báo 31/12): tách ly đã ra phiếu thì không in lại ly nào; dòng mới in một phần thì chỉ ly chưa in ra phiếu; tách rồi thêm ly thì ra đúng ly thêm")
+def _():
+	with _may() as s:
+		a, = s.them(_dong("NUTR01", 2, "Ít đá"))
+		s.lay()
+		a, b = s.sua((a, IT), (a, KO))
+		la("đã in cả hai", s.lay()[1], [])
+		s.sua((a, IT), (b, _dong("NUTR01", 2, "Không đá")))
+		la("thêm một ly vào dòng tách", s.lay()[1], [TRA_KO])
+	with _may() as s:
+		a, = s.them(IT)
+		s.lay()
+		a, = s.sua((a, _dong("NUTR01", 2, "Ít đá")))
+		s.sua((a, IT), (a, KO))
+		la("in một trong hai", s.lay()[1], [TRA_KO])
+	with _may() as s:
+		a, = s.them(_dong("NUTR01", 3, "Ít đá"))
+		s.lay()
+		s.sua((a, KO), (a, IT), (a, IT))
+		la("tách làm ba", s.lay()[1], [])
+
+
+@ca("Tách ly: giá ly tách lấy từ dòng đã lưu trên máy chủ, không theo giá màn gửi hay giá vừa đổi; trỏ sai món, sai dòng, dòng combo thì là món thêm mới")
+def _():
+	from vagabond import diem_ban as db
+
+	cu = {"D1": {"item_code": "TRA", "rate": 60000}, "D2": {"item_code": "KEM", "rate": 1, "vgb_combo_luong": 1}}
+	it = [{"item_code": "TRA", "dong_goc": "D1", "rate": 60000}, {"item_code": "TRA", "tach_tu": "D1", "rate": 5},
+		{"item_code": "BANH", "tach_tu": "D1", "rate": 7}, {"item_code": "KEM", "tach_tu": "D2", "rate": 7}, {"item_code": "TRA", "tach_tu": "X", "rate": 7}]
+	it.append({"item_code": "TRA", "dong_goc": "D1", "tach_tu": "D1", "rate": 60000})
+	db.gia_dong_tach(it, cu)
+	la("dòng gốc không kèm dấu tách", it.pop().get("tach_tu"), None)
+	la("giá", [x["rate"] for x in it], [60000, 60000, 7, 7, 7])
+	la("dòng giữ giá", db.dong_giu_gia_sua(it, cu), {0, 1})
+	la("bỏ dấu tách sai", [x.get("tach_tu") for x in it], [None, "D1", None, None, None])
+
+
+@ca("Tách ly: hành vi màn Tính tiền và Sửa hoá đơn")
+def _():
+	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "hanh_vi" / "tach_ly.js")], capture_output=True, text=True, timeout=60)
+	la("node", (r.returncode, "9 ca dat, 0 ca hong" in r.stdout), (0, True))
+
+
 @ca("1272 Codex PR #1322 vòng 2: máy A đang in, máy B sửa bill, rồi máy A báo giấy không ra: ly đã đổi vẫn chưa ra phiếu nên phải in bù; giấy ra được thì không in lại")
 def _():
 	for ra_giay in (False, True):
@@ -293,3 +336,29 @@ def _():
 				dung("khoá bận phải báo", False)
 			except Exception as e:
 				dung("câu báo", "máy khác" in str(e))
+
+
+@ca("Tách ly: nạp cả app, bấm nút thật ở Tính tiền và Sửa hoá đơn, lưu rồi mở lại, từng ly giữ đúng lời dặn")
+def _():
+	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "gia_lap_trang.js"), "--tach-ly"], capture_output=True, text=True, timeout=60)
+	la("node %s" % r.stderr[-600:], (r.returncode, "tach_ly_trang: đạt" in r.stdout), (0, True))
+
+
+@ca("Tách ly không đổi tiền giảm của chương trình: mọi cách giảm, một dòng hai ly hay hai dòng một ly đều ra một số")
+def _():
+	from vagabond import khuyen_mai as km
+
+	def gio(*sl):
+		return [{"i": i, "item_code": ma, "qty": n, "rate": g, "tien": n * g, "nhom": "Trà", "ten": ma} for i, (ma, n, g) in enumerate(sl)]
+	mot, hai = gio(("TRA", 2, 50000), ("BANH", 1, 90000)), gio(("TRA", 1, 50000), ("TRA", 1, 50000), ("BANH", 1, 90000))
+	ud = [{"vai_tro": "Uu dai", "item_code": "TRA", "so_luong": 1, "kieu_giam": "So tien", "gia_tri": 10000}]
+	dk = [{"vai_tro": "Dieu kien", "item_code": "TRA", "so_luong": 1}]
+	for ten, k, mong in (
+		("giảm món theo số tiền", {"cach_thuc": "Giam gia mon", "pham_vi": "Mon chi dinh", "dong_mon": ud}, 10000),
+		("giảm món theo phần trăm", {"cach_thuc": "Giam gia mon", "pham_vi": "Mon chi dinh", "dong_mon": [dict(ud[0], kieu_giam="Phan tram", gia_tri=10)]}, 10000),
+		("giảm cả hoá đơn", {"cach_thuc": "Giam tong hoa don", "kieu_giam": "So tien", "gia_tri": 50000}, 50000),
+		("đồng giá", {"cach_thuc": "Dong gia", "gia_dong": 45000, "pham_vi": "Mon chi dinh", "dong_mon": ud}, 10000),
+		("mua một tặng một", {"cach_thuc": "Mua X tang Y", "dong_mon": dk + [{"vai_tro": "Uu dai", "item_code": "TRA", "so_luong": 1}]}, 50000),
+	):
+		with patch.object(km, "_ten_mon", lambda ma: ma):
+			la(ten, [km._tinh_mot(k, g, 190000)["giam"] for g in (mot, hai)], [mong, mong])

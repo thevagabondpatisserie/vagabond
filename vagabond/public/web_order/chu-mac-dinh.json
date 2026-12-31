@@ -1422,9 +1422,9 @@
     "nhieu_dong": true
   },
   "dat_banh_289234b8c": {
-    "ten": "00 / Giao bánh tại tiệm",
+    "ten": "00 / Giao bánh tại The Vagabond",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / Giao bánh tại tiệm",
+    "mac_dinh": "00 / Giao bánh tại The Vagabond",
     "nhieu_dong": true
   },
   "dat_banh_3e8df5af5": {
@@ -9913,9 +9913,9 @@
     "mac_dinh": "Đặt bánh của mùa"
   },
   "mm_giao_banh_tai_tiem": {
-    "ten": "Bảng chọn mục: Giao bánh tại tiệm (tab Tại quầy cũ)",
+    "ten": "Bảng chọn mục: Giao bánh tại The Vagabond (tab Tại quầy cũ)",
     "nhom": "dat_banh",
-    "mac_dinh": "Giao bánh tại tiệm"
+    "mac_dinh": "Giao bánh tại The Vagabond"
   },
   "mm_nhom_giao_hang": {
     "ten": "Bảng chọn mục: tên nhóm mua bánh",
@@ -11033,7 +11033,7 @@
     "mac_dinh": "Máy chưa cho chép link. Quý khách chép trên thanh địa chỉ."
   },
   "quay_ghi_chu_980": {
-    "ten": "Giao bánh tại tiệm: ghi chú cuối danh sách",
+    "ten": "Giao bánh tại The Vagabond: ghi chú cuối danh sách",
     "nhom": "dat_banh",
     "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
   },

@@ -100,7 +100,7 @@ export function khoiDong(goc = '#app') {
          mùa, Giao bánh tại tiệm. */
       const mucVanh = computed(() => xepMuc([
         {tab: 'season', nhan: t('mm_dat_banh_cua_mua', 'Đặt bánh của mùa'), hien: !!kho.coMua.value, lop: 'mua'},
-        {tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại tiệm'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'},
+        {tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại The Vagabond'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'},
         {tab: 'uu_dai', nhan: t('tab_uu_dai', 'Ưu đãi'), hien: true},
         /* Tab Tiệc nâng thành Vé sự kiện (anh Việt chọn A 14/11/2026): luôn hiện, chưa có sự kiện thì mời theo dõi tiệm. */
         {tab: 'tiec', nhan: t('tab_ve_su_kien', 'Vé sự kiện'), hien: true, moi: true},

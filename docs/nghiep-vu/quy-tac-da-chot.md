@@ -799,6 +799,9 @@
 - Link gửi người ngoài (Cổng nhà cung cấp, báo giá in, Phòng Nhân sự, theo dõi giao hàng, đơn hàng của khách) có ảnh, tiêu đề, mô tả riêng đúng việc của link đó, cùng bộ hình với banner email.
 - Chữ trên hình anh Việt chọn 30/12: "Cổng hợp tác nhà cung cấp", "Bức tranh nhân sự", "Quản lý đơn đặt hàng". Tên màn và tên trang bên trong giữ nguyên.
 - Câu chữ trên thẻ là chung, không ghi tên công ty, tên khách, số tiền: ứng dụng nhắn tin lưu lại thẻ.
+- 31/12/2026 (v1288), nguyên văn: "A nhé... em làm hết hình cho các link khác khi gửi phiếu nhập kho, phiếu kiểm kê,... còn các thể loại routing gì nữa em bàn với codex phân loại, vẽ thumbnail cho chúng nó hết nhé, gửi đi cho đẹp". Link app nội bộ thôi dùng nền xanh robin: hai màu xanh sáng #4fdbf2 và chàm #273995, khối chữ đậm kèm một chữ nghiêng, mỗi loại việc một hình ở `hinh_link_app.HINH`. Thêm màn mới thì xếp vào một hình có sẵn, chưa xếp là ca kiểm đỏ.
+- 31/12/2026 11:51, nguyên văn: "đừng cắt tròn hết graphic như vậy mà dùng nguyên graphic của bên GM trong design system". Hình có hoạ tiết vũ trụ thì để nguyên hoạ tiết, không cắt vào khung, không đè lên chữ, chỉ lấy hoạ tiết có trong design system. Áp cho cả link app và link gửi khách.
+- Đặt bàn, Club, Bánh sỉ, Bảng giá sỉ, Ứng tuyển, Trả thẻ, Xuất hoá đơn, Chính sách, biên nhận đặt bánh cũng có thẻ riêng (`xem_truoc_link.DUONG_KHACH`).
 - Một nguồn `xem_truoc_link.LOAI`. Ca chốt `thu_xem_truoc_link_1226`: thêm mẫu trang gửi ngoài mà quên thẻ là đỏ.
 
 ## Số bánh lấy từ giấy bếp chụp, bếp thôi gõ (anh Việt 30/12/2026, v1257)
@@ -889,3 +892,14 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Tách riêng từng ly cùng món (anh Việt duyệt 31/12/2026, v1289)
+- Hai ly cùng món mà dặn khác nhau thì là hai dòng. Nút "Tách riêng 1 ly" nằm ngay dòng món ở màn Tính tiền và Sửa hoá đơn, không có màn riêng.
+- Chọn lại một món chỉ cộng vào dòng chưa dặn gì; dòng đã có đá, đường, ghi chú thì ly mới là dòng riêng.
+- Ly tách giữ đúng giá đã lưu trên máy chủ, tổng bill không đổi, ly đã ra phiếu làm món không in lại.
+- Tách ly không đổi tiền giảm: mức giảm riêng của một món tính trên tổng các dòng cùng món, áp một lần (`khuyen_mai._tinh_mot`).
+- Món trong combo chưa tách được. Ca chốt `thu_phieu_mon_1272` (khung và bench), `hanh_vi/tach_ly.js`.
+
+## Bỏ màn Xuất bán sỉ (anh Việt 31/12/2026, v1290)
+- Nguyên văn: "Bỏ luôn". Từ ngày có màn chưa lập phiếu giao nào. Giao hàng cho khách sỉ chỉ làm ở Đơn sỉ web, phiếu giao do máy lập và hoá đơn nối từ phiếu giao đó.
+- Đường dẫn cũ `/xuat-ban-si` và link phiếu giao trong tin nhắn mở Đơn sỉ web. Không dựng lại cửa lập phiếu giao rời.

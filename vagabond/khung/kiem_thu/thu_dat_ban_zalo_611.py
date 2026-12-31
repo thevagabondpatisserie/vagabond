@@ -362,10 +362,10 @@ def _thu():
 	d = D(DB, ten_co_so="The Vagabond District 1", dia_chi="9 Trần Cao Vân")
 	h = dbt.thu_xac_nhan(d, "Tiệm chuẩn bị nến cho anh chị")
 	for x in ("Bàn của Quý khách đã được giữ", "Nguyễn Minh Anh", "Chủ Nhật, 25/10/2026", "18:30", "The Vagabond District 1",
-			"Tiệm chuẩn bị nến cho anh chị", "Xem đường đến tiệm"):
+			"Tiệm chuẩn bị nến cho anh chị", "Xem đường đến The Vagabond"):
 		dung("thư xác nhận có %r" % x, x in h)
 	h = dbt.thu_huy(d, "Hết chỗ khung giờ này")
-	for x in ("Tiệm chưa giữ được bàn lần này", "Hết chỗ khung giờ này", "Chọn giờ khác", dbt.WEB_DAT_BAN):
+	for x in ("The Vagabond chưa giữ được bàn lần này", "Hết chỗ khung giờ này", "Chọn giờ khác", dbt.WEB_DAT_BAN):
 		dung("thư huỷ có %r" % x, x in h)
 	dung("tên khách được thoát HTML", "&lt;b&gt;" in dbt.thu_xac_nhan(D(d, ten="<b>x</b>")))
 	la("tiêu đề", dbt.tieu_de_thu("xac_nhan", d), "Xác nhận đặt bàn 25/10 lúc 18:30 · The Vagabond Pâtisserie")

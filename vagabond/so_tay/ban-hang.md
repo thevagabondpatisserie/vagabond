@@ -490,6 +490,26 @@ Từ v1272 mỗi ly nước chỉ tự ra phiếu một lần, dù in ở máy n
 - Màn bill có chip dưới tên món: Đã in phiếu làm món x2 là 2 ly đã ra phiếu; chip vàng ghi thêm còn mấy ly chưa in.
 - Tờ ghi KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA là tờ in lúc mất mạng: quầy bar dò lại món đã làm.
 
+## Tách riêng từng ly, từng cái cùng món
+Từ khoá: tách ly, tách món, hai ly khác nhau, ít ngọt, một ly ít đường, gộp dòng, cùng món khác ghi chú, tách riêng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quầy bar | Bán tại quầy (/ban-tai-quay) | [[Tách riêng 1 ly]] |
+
+Khách gọi hai ly cùng món, một ly ít ngọt, một ly bình thường: tách thành hai dòng để phiếu làm món ghi đúng từng ly.
+
+**Các bước**
+1. Ở dòng món có từ 2 ly, bấm [[Tách riêng 1 ly]]. Bánh thì nút ghi Tách riêng 1 cái.
+2. Hộp đá, đường mở ra cho ly vừa tách. Chọn xong bấm [[Xong]]. Món không có đá, đường thì mở hộp ghi chú.
+3. Hoá đơn đã lưu: bấm [[Sửa hoá đơn]] trước, dưới mỗi món có Đá, đường, Ghi chú món và Tách riêng 1 ly. Xong bấm [[Lưu thay đổi]].
+
+**Lưu ý**
+- Tách ly không đổi giá, không đổi tổng tiền.
+- Ly đã in phiếu làm món thì tách ra không in lại: báo miệng quầy bar nếu đổi đá, đường.
+- Chọn thêm một món đã có đá, đường hay ghi chú riêng thì thành dòng mới.
+- Món trong combo chưa tách được: ghi vào ô ghi chú bill.
+
 ## Sửa hoá đơn đã lưu và xin mã OTP quản lý
 Từ khoá: sửa bill, sửa hoá đơn, đổi món, sửa giá, đổi phương thức thanh toán, OTP, mã quản lý, mã 6 số, xin mã, bill bị khoá, PIN
 
@@ -1503,7 +1523,7 @@ Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang
 |---|---|---|
 | Nhân viên giao hàng; Sales | Chi tiết vận đơn (/van-don) | [[Đã lấy bánh, bắt đầu giao]], [[Chép link theo dõi gửi khách]] |
 
-Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước Tiệm đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
+Mỗi đơn giao có một link delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước The Vagabond đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
 
 **Các bước (nhân viên giao hàng)**
 1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, trang của khách chuyển sang đang giao. Tin kèm link đã tự gửi khách đơn chat từ lúc phân công.
@@ -2989,7 +3009,7 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
+Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyển khoản, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, wholesale, xuất bán sỉ, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3012,7 +3032,7 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
 - Người giao không thu tiền.
-- Bếp, Kho xem ở Đơn sỉ web.
+- Bếp, Kho xem ở đây.
 
 ## Phí giao của đơn sỉ dưới 3 triệu
 Từ khoá: phí giao đơn sỉ, miễn phí giao đơn sỉ, tiền ship đơn sỉ, phí ship khách sỉ, đơn sỉ dưới 3 triệu, điền phí giao, đổi phí giao

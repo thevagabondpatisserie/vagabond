@@ -28,7 +28,7 @@ await ca('thẻ theo màn: bánh, bánh mùa, ưu đãi, mục; giỏ hàng ra t
   const x = theCuaMan('/banh/thu', {loai: 'banh', ten: 'Bánh Thử', moTa: 'ngắn', gia: '1.000 đ', anh: '/files/a.jpg'}, t);
   la('bánh', [x.man, x.title, x.image, x.description], ['/banh/thu', 'Bánh Thử · The Vagabond Pâtisserie', '/files/a.jpg', 'Đặt bánh Thử tại The Vagabond Pâtisserie, 9 Trần Cao Vân, Sài Gòn, giá từ 1.000 đ. ngắn']);
   la('mùa', theCuaMan('/in-season/x', {loai: 'mua', ten: 'X', mua: 'Mùa thử', gia: '2 đ'}, t).title, 'Đặt X Mùa thử · The Vagabond Pâtisserie');
-  la('mục', theCuaMan('/in-store', {loai: 'muc', ten: 'Giao bánh tại tiệm'}, t).title, 'Giao bánh tại tiệm · The Vagabond Pâtisserie');
+  la('mục', theCuaMan('/in-store', {loai: 'muc', ten: 'Giao bánh tại The Vagabond'}, t).title, 'Giao bánh tại The Vagabond · The Vagabond Pâtisserie');
   la('giỏ', theCuaMan('/gio-hang', null, t).man, '/');
   la('chưa có tên bánh thì không ghép tên rỗng', theCuaMan('/banh/thu', {loai: 'banh', ten: ''}, t).title.includes('Bánh  ·'), false);
   const dai = theCuaMan('/banh/d', {loai: 'banh', ten: 'rất dài '.repeat(20), moTa: 'chữ '.repeat(90)}, t);

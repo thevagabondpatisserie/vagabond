@@ -155,7 +155,7 @@ function hoiChu(tuaDe, nhan, macDinh, tuyChon) {
     k.ov.onclick = function (e) { if (e.target === k.ov) tra(null); };
     if (inp) {
       inp.onkeydown = function (e) { if (e.key === 'Enter' && !o.nhieu_dong) { e.preventDefault(); gui(); } };
-      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { } }, 60);
+      setTimeout(function () { try { inp.focus(); if (o.viet_tiep) { var co = inp.value; inp.value = ''; inp.value = co; } else inp.select(); } catch (e) { } }, 60);
     }
   });
 }

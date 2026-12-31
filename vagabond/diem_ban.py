@@ -345,6 +345,18 @@ def dong_combo_tao(items):
 	return {i for i, r in enumerate(items or []) if r.get("combo_ma")}
 
 
+def gia_dong_tach(items, dong_cu):
+	"""THUAN: ly tách ra từ một dòng đã lưu (tach_tu) giữ đúng giá đã chốt của dòng đó, lấy
+	từ MÁY CHỦ. tach_tu sai dòng, khác món, hay dòng thuộc combo thì bỏ, coi là món thêm mới."""
+	for r in items or []:
+		cu = (dong_cu or {}).get(r.get("tach_tu") or "")
+		if r.get("dong_goc") or not cu or cu.get("vgb_combo_luong") \
+				or str(r.get("item_code") or "").strip() != str(cu.get("item_code") or "").strip():
+			r.pop("tach_tu", None)
+			continue
+		r["rate"] = cu.get("rate")
+
+
 def dong_giu_gia_sua(items, dong_cu):
 	"""THUAN: dong GIU GIA khi SUA bill (Codex PR #532 vong 5). Chinh sach: dong
 	da luu tren hoa don (dong_goc co trong dong_cu doc tu MAY CHU) giu dung gia
@@ -362,7 +374,7 @@ def dong_giu_gia_sua(items, dong_cu):
 		if r.get("combo_ma"):
 			ra.add(i)
 			continue
-		cu = (dong_cu or {}).get(r.get("dong_goc") or "")
+		cu = (dong_cu or {}).get(r.get("dong_goc") or r.get("tach_tu") or "")
 		ma = str(r.get("item_code") or "").strip()
 		if cu and ma == str(cu.get("item_code") or "").strip():
 			ra.add(i)
