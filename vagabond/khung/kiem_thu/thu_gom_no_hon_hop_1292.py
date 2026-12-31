@@ -173,3 +173,63 @@ def _dau():
 	la("sửa lần nữa", luu("FTGIA0009", {"reference_no": "FTGIA0001", "vgb_thu_luc_ghi_so": 1}), 1)
 	la("tự gắn tay thì bỏ", luu("FTGIA0002", None, 1), 0)
 	la("khoá của hoá đơn khác", luu("THU:SI-H2:ghi_so|Chuyển khoản"), 0)
+
+
+@ca("v1292 phiếu gom tờ trả hỗn hợp thiếu phiếu thu phần trả ngay (nợ 300.000) và tờ nợ 500.000: thu 800.000 chia đúng 300.000 và 500.000, không dồn vào một tờ")
+def _chia_dung_no():
+	from vagabond import thu_tien as tt
+
+	def thu(tien, pe=(), con=1000000):
+		g = _HonHop([_to(con), c531._hd_no("SI-2", 500000, 500000)], pe)
+		ghi, doc = [], _fr._dict(name="CN-1", ma_phieu="CN-1", flags=_fr._dict())
+		cu = g.get_all
+		g.get_all = lambda dt, *a, **k: [_fr._dict(hoa_don=x) for x in ("SI-H", "SI-2")] if dt == "Vagabond Cong No Dong" else cu(dt, *a, **k)
+		nhap = {}
+		for x in g.pe:
+			if not x[5]:
+				nhap[x[3]] = nhap.get(x[3], 0) + x[4]
+		with mock.patch.object(tt, "ghi_thu_tien", lambda si, d, **k: ghi.append((si, d[0]["so_tien"])) or [si]), \
+				mock.patch.object(tt, "phan_bo_nhap_theo_hd", lambda ds, **k: nhap):
+			_chay(g, lambda cn: cn.ghi_thu_cho_phieu(doc, so_tien=tien, chat=True))
+		return ghi
+	la("thu đủ", thu(800000), [("SI-H", 300000.0), ("SI-2", 500000.0)])
+	la("có phiếu thu phần trả ngay: như cũ", thu(800000, [NHAP]), [("SI-H", 300000.0), ("SI-2", 500000.0)])
+	tra = ("PE-2", "THU:SI-H:phieu:CN-1:a|Chuyển khoản", 0, "SI-H", 100000)
+	la("đã trả 100.000, còn nháp", thu(700000, [tra]), [("SI-H", 200000.0), ("SI-2", 500000.0)])
+	la("nháp trả nợ và nháp trả ngay", thu(700000, [NHAP, tra]), [("SI-H", 200000.0), ("SI-2", 500000.0)])
+	la("đã trả 100.000, đã ghi sổ", thu(700000, [tra + (1,)], 900000), [("SI-H", 200000.0), ("SI-2", 500000.0)])
+
+
+@ca("v1292 khớp theo giao dịch ngân hàng: cũng chia theo phần công nợ từng tờ; phiếu nháp đã phủ hết phần nợ thì lần sửa dừng, nêu tên phiếu")
+def _chia_theo_gd():
+	from vagabond import cong_no as cn, thu_tien as tt
+	from vagabond.khung.kiem_thu import thu_cong_no_571 as c571
+	cu, moi = c571.HD[1].name, c571.HD[0].name
+	dong = {cu: [{"pt": "Chuyển khoản", "so_tien": 3750000}, {"pt": "Công nợ", "so_tien": 1000000}]}
+	doc_khoa = []
+
+	def tach(ds, khoa=False):
+		doc_khoa.append(khoa)
+		return {}
+	gan = [mock.patch.object(tt, "bang_dong_cua", lambda ds: {k: v for k, v in dong.items() if k in ds}),
+		mock.patch.object(tt, "tach_phieu_thu", tach), mock.patch.object(cn, "_tien_da_ve_theo_hd", lambda *a: {})]
+	gd = c571.Doi(c571.GD, deposit=3850000.0, unallocated_amount=3850000.0)
+	_nk, tra = c571._dung_he()
+	try:
+		with c531._gan(gan):
+			kq = tt.lap_phieu_thu_theo_gd([cu, moi], gd, 3850000)
+	finally:
+		tra()
+	la("tờ hỗn hợp 1.000.000, tờ nợ 2.850.000", kq["hd"], [(cu, 1000000.0), (moi, 2850000.0)])
+	la("đọc phiếu thu sau khoá hoá đơn", doc_khoa, [True])
+	nhap = [c571.Doi(reference_name=cu, allocated_amount=1000000.0), c571.Doi(reference_name=moi, allocated_amount=2850000.0)]
+	_nk, tra = c571._dung_he(nhap=nhap)
+	try:
+		with c531._gan(gan + [mock.patch.object(tt, "phieu_nhap_cua_hd", lambda ds: {x: ["PE-GIA"] for x in ds})]):
+			cn._chan_sua_vuong_nhap("CN-1", [cu, moi])
+		loi = ""
+	except _fr.ValidationError as e:
+		loi = str(e)
+	finally:
+		tra()
+	dung("dừng, nêu phiếu nháp: " + loi, "PE-GIA" in loi)

@@ -284,7 +284,7 @@ TRUONG_NO = [
 ]
 
 
-def tinh_con_doi(rows, cong_ty=None):
+def tinh_con_doi(rows, cong_ty=None, khoa=False):
 	"""MỘT phép tính số CÒN PHẢI ĐÒI của từng hoá đơn, cho mọi nơi: màn Công nợ
 	(bang_khach_no), lập phiếu đòi nợ của Sales (tao_phieu) và của khách sỉ tự
 	bấm QR (qr_no_cua_khach), cả hai đi qua lap_phieu_doi_no.
@@ -301,7 +301,7 @@ def tinh_con_doi(rows, cong_ty=None):
 
 	bang_dong = tt.bang_dong_cua([r["name"] for r in rows])
 	# v1292: phiếu thu nháp của phần khách trả ngay trên tờ trả hỗn hợp.
-	tach = tt.tach_phieu_thu(list(bang_dong))
+	tach = tt.tach_phieu_thu(list(bang_dong), khoa=True) if khoa else tt.tach_phieu_thu(list(bang_dong))
 	for r in rows:
 		o = tach.get(r["name"]) or {}
 		r["nhap_tra_ngay"] = o.get("nhap_tra_ngay") or {}
@@ -319,6 +319,27 @@ def tinh_con_doi(rows, cong_ty=None):
 	# ke ca khi moi phu mot phan; phu du thi hoa don tach han. Phep thuan.
 	ve = _tien_da_ve_theo_hd([r["name"] for r in rows], cong_ty) if cong_ty else _tien_da_ve_theo_hd([r["name"] for r in rows])
 	return tt.chia_no_hoa_don(rows, ve)
+
+
+def con_lap_phieu(rows, nhap, khoa=False):
+	"""{hoá đơn: tiền phiếu đòi nợ còn được lập phiếu thu}. MỘT phép cho mọi đường khớp tiền: kế toán khớp tay,
+	thẻ OnePay (ghi_thu_cho_phieu), khớp theo giao dịch (thu_tien.lap_phieu_thu_theo_gd).
+
+	Dư sổ cái trừ phiếu thu nháp (`nhap`). Tờ khách trả ngay một phần thì chỉ phần CÔNG NỢ (con_no của
+	tinh_con_doi) trừ nháp trả nợ: phiếu thu phần trả ngay chưa từng lập được thì dư sổ cái còn cả phần đó, chia
+	theo dư là tiền dồn vào một tờ, tờ khác trong phiếu vẫn bị đòi (Codex #1343).
+	khoa=True: nơi gọi đã khoá hoá đơn, đọc phiếu thu bằng khoá để thấy phiếu người trước vừa ghi sổ."""
+	from vagabond import thu_tien as tt
+
+	ra = {r["name"]: tt.con_chua_phu(r.get("outstanding_amount"), nhap.get(r["name"])) for r in rows}
+	co_dong = tt.bang_dong_cua([k for k, v in ra.items() if v > 0]) or {}
+	hon_hop = [frappe._dict(r) for r in rows if co_dong.get(r["name"])]
+	if hon_hop:
+		tinh_con_doi(hon_hop, khoa=khoa)  # gán con_no và nhap_tra_ngay
+	for r in hon_hop:
+		tra_no = flt(nhap.get(r.name)) - sum(r.nhap_tra_ngay.values())
+		ra[r.name] = min(ra[r.name], tt.con_chua_phu(r.con_no, max(tra_no, 0)))
+	return ra
 
 
 @frappe.whitelist()
@@ -1079,16 +1100,16 @@ def ghi_thu_cho_phieu(doc, pt="Chuyển khoản", ghi_chu="", so_tien=None, khoa
 	hd = frappe.get_all(
 		"Sales Invoice",
 		filters={"name": ["in", ten], "docstatus": 1, "outstanding_amount": [">", 0]},
-		fields=["name", "outstanding_amount", "posting_date"],
+		fields=TRUONG_NO,
 		order_by="posting_date asc", limit_page_length=0,
 	)
 	ra = []
 	# Phan phieu thu NHAP da phu thi khong chia vao lan nua (tra gop).
-	nhap = tt.phan_bo_nhap_theo_hd([h["name"] for h in hd])
+	con_hd = con_lap_phieu(hd, tt.phan_bo_nhap_theo_hd([h["name"] for h in hd]))
 	for h in hd:
 		if con <= 0:
 			break
-		phan = min(tt.con_chua_phu(h["outstanding_amount"], nhap.get(h["name"])), con)
+		phan = min(con_hd[h["name"]], con)
 		if phan <= 0:
 			continue
 		if chat:
@@ -2318,20 +2339,18 @@ def cau_chan_nhap(ma_phieu, nhap):
 def _chan_sua_vuong_nhap(ma_phieu, chua_pt):
 	"""Dừng lần SỬA không giao dịch nếu phiếu nháp chưa xác minh đã phủ hết phần nợ.
 
-	Cùng phép chia của ghi_thu_cho_phieu (dư nợ trừ MỌI phân bổ nháp), nên
-	khi ở đây còn 0 thì bước lập phiếu chắc chắn không lập được gì.
+	Cùng phép chia của ghi_thu_cho_phieu (con_lap_phieu), nên khi ở đây còn 0
+	thì bước lập phiếu chắc chắn không lập được gì.
 	"""
 	from vagabond import thu_tien as tt
 
-	con = {r.name: flt(r.outstanding_amount) for r in frappe.get_all("Sales Invoice",
+	hd = frappe.get_all("Sales Invoice",
 		filters={"name": ["in", list(chua_pt)], "docstatus": 1, "outstanding_amount": [">", 0.5]},
-		fields=["name", "outstanding_amount"], limit_page_length=0)}
-	if not con:
+		fields=TRUONG_NO, limit_page_length=0)
+	ten = [r["name"] for r in hd]
+	if not ten or sum(con_lap_phieu(hd, tt.phan_bo_nhap_theo_hd(ten)).values()) > 0.5:
 		return
-	nhap = tt.phan_bo_nhap_theo_hd(list(con))
-	if sum(max(tt.con_chua_phu(v, nhap.get(k)), 0) for k, v in con.items()) > 0.5:
-		return
-	frappe.throw(cau_chan_nhap(ma_phieu, tt.phieu_nhap_cua_hd(list(con))))
+	frappe.throw(cau_chan_nhap(ma_phieu, tt.phieu_nhap_cua_hd(ten)))
 
 
 def cau_bao_khop_tay(ma_phieu, so_tien, trang_thai, lap, loi):

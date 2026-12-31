@@ -9,7 +9,7 @@ from contextlib import nullcontext
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import flt
+from frappe.utils import add_days, flt, today
 
 from vagabond import cong_no as cn, thu_tien as tt
 from vagabond.khung.kiem_that import nen
@@ -119,6 +119,58 @@ def _thieu_phieu():
 	la("đã ghi sổ: không đòi lại", _no(kh), [])
 	la("phiếu đòi nợ không báo thiếu phiếu thu, không báo chờ ghi sổ", (cn._hd_chua_co_phieu_thu([hd.name]),
 		cn._hd_con_no_so_cai(frappe.get_doc("Vagabond Cong No", p))), (set(), []))
+
+
+def _hai_to():
+	"""Phiếu đòi 800.000: tờ hỗn hợp cũ hơn, thiếu phiếu thu phần trả ngay (nợ 300.000), và tờ nợ cả 500.000."""
+	ct, _vat, mau, _tk, mon = _dung()
+	_moc()
+	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name
+	acc, kh = _chuyen_khoan(ct, ba), _khach()
+	with patch.object(tt, "ghi_thu_tien", side_effect=RuntimeError("kiểm 1292")):
+		a = _hd(ct, mau, "Chuyển khoản", [(mon, 1000000)], ngay=add_days(today(), -1), khach=kh, vgb_thanh_toan_nhieu=[
+			dict(pt="Chuyển khoản", so_tien=700000), dict(pt="Công nợ", so_tien=300000)])
+	b = _hd(ct, mau, "Công nợ", [(mon, 500000)], khach=kh)
+	p = _goi_bang(_sales(), lambda: cn.tao_phieu(kh, json.dumps([a.name, b.name])))
+	nen._DA_TAO.append(("Vagabond Cong No", p["name"]))
+	la("phiếu đòi 800.000", p["tong_tien"], 800000.0)
+	return ba, acc, kh, a, b, p["name"]
+
+
+def _phan_bo(a, b, ds):
+	return {x.reference_name: flt(x.allocated_amount) for x in frappe.get_all("Payment Entry Reference",
+		filters={"parent": ["in", _pe_cua([a, b], ds)]}, fields=["reference_name", "allocated_amount"], limit_page_length=0)}
+
+
+@ca("v1292 gom hai tờ, một tờ thiếu phiếu thu phần trả ngay: khớp giao dịch 800.000 chia đúng 300.000 và 500.000")
+def _hai_to_gd():
+	ba, acc, kh, a, b, p = _hai_to()
+	g = _gd(ba, 800000, "KT1292 hai to")
+	_goi_bang(_ke_toan(), lambda: cn.khop_tay(p, 800000, g.name, "KT1292", ma_lan="kt1292d"))
+	la("phân bổ phiếu thu nháp", _phan_bo(a, b, 0), {a.name: 300000.0, b.name: 500000.0})
+	la("cả hai tờ hết đòi", _no(kh), [])
+
+
+@ca("v1292 gom hai tờ như trên, kế toán khớp tay kèm UNC: sổ cái Nợ ngân hàng 800.000, Có 131 của khách 800.000, tờ nợ 500.000 về 0")
+def _hai_to_tay():
+	ba, acc, kh, a, b, p = _hai_to()
+	kt, truoc = _ke_toan(), frappe.session.user
+	frappe.set_user(kt)
+	try:
+		with _Tep() as t:
+			with patch.object(cn, "_gui_thu_da_nhan", lambda d, **k: (False, "kiem that")):
+				cn.khop_tay(p, 800000, "", "KT1292", ma_lan="kt1292e", unc=json.dumps([t.file_url]))
+			frappe.set_user(truoc)
+			la("phân bổ đã ghi sổ", _phan_bo(a, b, 1), {a.name: 300000.0, b.name: 500000.0})
+			so = {}
+			for pe in _pe_cua([a, b], 1):
+				for k, v in _gl("Payment Entry", pe).items():
+					so[k] = so.get(k, 0) + v
+			la("sổ cái", so, {(acc, ""): 800000.0, (a.debit_to, kh): -800000.0})
+	finally:
+		frappe.set_user(truoc)
+	la("dư nợ sổ cái", [flt(frappe.db.get_value("Sales Invoice", x.name, "outstanding_amount")) for x in (a, b)], [700000.0, 0.0])
+	la("cả hai tờ hết đòi", _no(kh), [])
 
 
 nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Accounts Settings")
