@@ -16,8 +16,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Máy mới về: chụp tem, và mua lại đúng máy cũ
 Mới: Báo giá có món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng. Thu mua xem rồi bấm Tạo mã này. | Tạo mã hàng mới ngay trên báo giá
 Mới: Nhập kho máy từ 500.000 đồng thì máy tự có trong Thiết bị và bảo trì, kèm mã hàng, đơn mua, bảo hành. | Máy mới về: chụp tem, và mua lại đúng máy cũ
-Việc Kho: Mở chip Chờ chụp tem, chụp tem và chọn chỗ đặt cho máy mới về. | Máy mới về: chụp tem, và mua lại đúng máy cũ
-Việc Thu mua: Mua máy mới thì soạn đơn từ báo giá, kiểm ô Bảo hành rồi mới lưu. | Tạo mã hàng mới ngay trên báo giá
+Việc Bếp / Kho: Mở chip Chờ chụp tem, chụp tem và chọn chỗ đặt cho máy mới về. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Kế toán / Thu mua: Mua máy mới thì soạn đơn từ báo giá, kiểm ô Bảo hành rồi mới lưu. | Tạo mã hàng mới ngay trên báo giá
+
+## v1284
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Bếp / Kho: Đếm như mọi ngày. Vài ngày đầu gặp nhiều nguyên liệu chính, cân thật rồi nhập đúng gram. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1283
+- Không đổi thao tác: bấm chuông bình luận khách, chuông đánh giá Google trên điện thoại thì mở đúng bình luận, đúng đánh giá thay vì mở màn danh sách. Tuần này nên đăng không gợi ý món vừa có bài nhắc tên riêng của món.
 
 ## v1282
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi

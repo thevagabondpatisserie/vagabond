@@ -33,7 +33,7 @@ def _ten():
 @ca("v1287 soạn mã KHÔNG được soạn: nguyên liệu, món không rõ loại; từ 30 triệu nhường Kế toán; chữ đầu của tên thắng loại AI đoán")
 def _khong():
 	la("nguyên liệu", sm.soan(_d("Bột mì số 13", loai="nguyen_lieu")), None)
-	la("nguyên liệu mà chữ đầu giống dụng cụ", sm.soan(_d("Khay trứng gà 30 quả", loai="nguyen_lieu")), None)
+	la("công lắp máy, chữ đầu giống thiết bị", sm.soan(_d("Máy lạnh, công lắp đặt", loai="khac")), None)
 	la("khác", sm.soan(_d("Phí lắp đặt", loai="khac")), None)
 	la("không rõ loại", sm.soan(_d("Phới dẹt")), None)
 	la("tên rỗng", sm.soan(_d("", loai="thiet_bi")), None)
