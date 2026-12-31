@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1262: Bảng thông báo và thưởng bếp nộp giấy, chạy THẬT: ghi tờ đã in một lần, khớp ảnh, hai người giành một tờ, soạn phiếu thưởng nháp
+"""Bench v1262, v1271: Bảng thông báo và thưởng bếp nộp giấy, chạy THẬT: soạn món phải ghi từ Yêu cầu sản xuất, khớp ảnh, hai người giành một món, soạn phiếu thưởng nháp
 đúng người, đúng tiền, một lần, không vượt trần, không ghi sổ. Người, bộ phận, tờ giấy đều do ca tạo; cài đặt thưởng ở bản riêng."""
 
 import datetime
@@ -8,7 +8,7 @@ import uuid
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import flt, getdate, now_datetime
+from frappe.utils import flt, getdate
 
 from vagabond import bang_tin as B, cham_cong as cc, de_nghi_chi as dc, giay_nop as N, giay_nop_thuan as T, ttnb_thuong
 from vagabond.khung.kiem_that import nen
@@ -41,51 +41,110 @@ def _don(dt, loc):
 			_DA_TAO.append((dt, ten))
 
 
-@ca("v1262 thật: in hai lần chỉ một tờ; ảnh khớp thì đã nộp; hai người giành một tờ thì người sau bị chặn; tờ và tin không tạo thẳng qua Desk được")
+def _bom(ma, me, dong):
+	b = frappe.get_doc({"doctype": "BOM", "item": ma, "company": nen.cong_ty(), "quantity": me, "is_active": 1, "is_default": 1, "rm_cost_as_per": "Valuation Rate",
+		"items": [{"item_code": m, "qty": q, "uom": frappe.db.get_value("Item", m, "stock_uom")} for m, q in dong]})
+	b.insert()
+	_DA_TAO.append(("BOM", b.name))
+	b.submit()
+
+
+@ca("v1271 thật: phiếu Yêu cầu sản xuất ra món phải ghi, bánh, món không cần ghi mà không ai in giấy; soạn lại không thêm dòng; phiếu dừng thì bỏ món chưa ai nhận; ảnh sổ tay khớp theo tên; hai người giành một món thì người sau bị chặn")
 def _giay():
-	bep = "Bếp Giả " + uuid.uuid4().hex[:6]
-	a, b = _tk("a1262", ["Employee"]), _tk("b1262", ["Employee"])
-	nay = getdate()
-	mon = [{"ma": "BTPM-GIA-1", "ten": "Kem giả"}]
-	with patch.object(N, "cac_bep", lambda: [bep]), patch.object(N, "bep_cua_toi", lambda: [bep]), patch.object(N, "la_giam_doc", lambda: False), \
-			patch.object(T, "ngay_lam", lambda *x: nay):
-		for _i in range(2):
-			N.ghi_in([{"loai": T.CAN_ME, "ten": "Kem giả", "bep": bep, "mon": mon}, {"loai": T.SO_LENH, "ten": T.TEN_SO_LENH, "bep": bep, "mon": [{"ma": "so_lenh", "ten": "x"}]}], nay)
+	from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import vao_nhom_nl
+	from vagabond.khung.kiem_that.thu_giay_bep_929 import _btp, _ma_btp
+	from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
+	from vagabond.khung.kiem_that.thu_tra_thieu_639 import _kho, _luu
+
+	tag = uuid.uuid4().hex[:6].upper()
+	bep, a, b = "Bếp Giả " + tag, _tk("a1262", ["Employee"]), _tk("b1262", ["Employee"])
+	# Thứ Hai ở năm xa, để không đọc phiếu thật nào.
+	nay = T.dau_tuan(datetime.date(2097, 1, 15) + datetime.timedelta(days=7 * (int(tag, 16) % 45)))
+	bay = datetime.datetime.combine(nay, datetime.time(10))
+	nvl = _mon_thu("KT1271-NVL-" + tag)
+	vao_nhom_nl(nvl)
+	kem, sot, them = (_btp(_ma_btp(), "%s Thu%s, %s thử%s" % (x, tag, y, tag)) for x, y in (("Cream", "kem"), ("Sauce", "xốt"), ("Dough", "bột")))
+	banh, moi = _mon_thu("KT1271-BANH-" + tag), _mon_thu("KT1271-MOI-" + tag)
+	for m in (kem, sot):
+		_bom(m, 1000, [(nvl, 500)])
+	_bom(banh, 1, [(kem, 100), (sot, 1)])
+	kho = _kho(nen.cong_ty(), "YC")
+
+	def mr(*dong, **k):
+		x = frappe.get_doc(dict({"doctype": "Material Request", "material_request_type": "Manufacture", "company": nen.cong_ty(), "transaction_date": frappe.utils.today(),
+			"schedule_date": nay + datetime.timedelta(days=1), "set_warehouse": kho,
+			"items": [{"item_code": m, "qty": q, "warehouse": kho, "schedule_date": nay + datetime.timedelta(days=1)} for m, q in dong]}))
+		_luu(x)
+		if not k.get("nhap"):
+			x.submit()
+		return x
+
+	mr((banh, 10))
+	mr((moi, 1))
+	mr((banh, 100), nhap=1)
+	la("phiếu của ngày, không cộng phiếu nháp", N._mon_phieu(nay), {banh: 10.0, moi: 1.0})
+	mai = nay + datetime.timedelta(days=1)
+	la("hôm sau không có gì", N._mon_phieu(mai), {})
+	toi = mr((banh, 7), nhap=1)
+	with patch.object(N, "now_datetime", lambda: bay + datetime.timedelta(hours=8)):
+		toi.submit()
+	la("lưu nháp trước, gửi 18 giờ: việc của ngày mai, không lọt khỏi cả hai ngày", (N._mon_phieu(nay), N._mon_phieu(mai)), ({banh: 10.0, moi: 1.0}, {banh: 7.0}))
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		frappe.db.set_value("Item", kem, "custom_bep_phu_trach", "Bếp Pastry", update_modified=False)
+		la("bếp của món", N._bep_cua_mon([kem]), {kem: "Bếp Pastry"})
+	dong = lambda: {T.ma_cua(t): t.name for t in N.cac_to(nay, nay, [bep])}  # noqa: E731
+	with nen.singles_rieng(N.DT_TH), patch.object(N, "cac_bep", lambda: [bep]), patch.object(N, "bep_cua_toi", lambda: [bep]), patch.object(N, "la_giam_doc", lambda: False), \
+			patch.object(N, "_bep_cua_mon", lambda ds: {m: bep for m in ds}), patch.object(N, "now_datetime", lambda: bay), patch.object(N, "dang_doc_anh", lambda: 1):
+		la("chưa soạn thì bảng nói đang soạn", [(g["chua"], g["phai"]) for g in _la_ai(a, N.cho_bang)], [(1, [])])
+		N.lap_mon()
 		_don(N.DT, {"bep": bep})
-		to = {t.loai: t.name for t in N.cac_to(nay, nay, [bep])}
-		la("hai tờ, in lại không thêm", len(N.cac_to(nay, nay, [bep])), 2)
-		la("trên bảng", [(g["bep"], g["xong"], g["tong"]) for g in _la_ai(a, N.cho_bang)], [(bep, 0, 2)])
-		_la_ai(a, lambda: N.danh_dau(to[T.CAN_ME], "nhan"))
-		_la_ai(b, lambda: _chan("người sau", lambda: N.danh_dau(to[T.CAN_ME], "nhan"), "vừa nhận"))
-		_la_ai(b, lambda: _chan("thôi thay người khác", lambda: N.danh_dau(to[T.CAN_ME], "thoi"), "không phải bạn"))
-		_la_ai(b, lambda: _chan("nhân viên tự ghi đã nộp", lambda: N.danh_dau(to[T.SO_LENH], "nop"), "quản lý bếp"))
-		g = frappe.get_doc({"doctype": N.DT_GIAY, "luc": now_datetime(), "trang_thai": "Đã đọc", "so_anh": 1,
-			"kq": json.dumps([{"loai": "can_me", "ngay": nay.strftime("%d/%m"), "ma_btp": "BTPM-GIA-1", "viet": True}])})
+		la("một nửa số món còn lại trong tuần thì vẫn phải giao ít nhất một, món chưa có công thức trước", list(dong()), [moi])
+		g = _la_ai(a, N.cho_bang)[0]
+		la("bảng: phải ghi, bánh, không cần", (len(g["phai"]), "chưa có công thức" in g["phai"][0]["ten"], g["banh"], g["khong"]),
+			(1, True, [frappe.db.get_value("Item", banh, "item_name")], sorted(N.T.ten_gon(frappe.db.get_value("Item", m, "item_name")) for m in (kem, sot))))
+		# Thứ Bảy là ngày cuối: phải giao hết món còn lại.
+		bay6 = bay + datetime.timedelta(days=5)
+		with patch.object(N, "now_datetime", lambda: bay6), patch.object(N, "_mon_phieu", lambda d: {banh: 10.0, moi: 1.0}):
+			N.lap_mon()
+			N.lap_mon()
+			_don(N.DT, {"bep": bep})
+			la("thứ Bảy, soạn hai lần", sorted(T.ma_cua(t) for t in N.cac_to(bay6.date(), bay6.date(), [bep])), sorted([kem, moi]))
+			frappe.db.delete(N.DT, {"bep": bep, "ngay": bay6.date()})
+		x = mr((kem, 5000), (sot, 5000))
+		N.lap_mon()
+		_don(N.DT, {"bep": bep})
+		la("ba món, sáu ngày: vẫn một món", list(dong()), [moi])
+		with patch.object(N.T, "NGAY_TUAN", 1):
+			N.lap_mon()
+			_don(N.DT, {"bep": bep})
+			la("đủ ba", sorted(dong()), sorted([kem, moi, sot]))
+			_la_ai(a, lambda: N.danh_dau(dong()[kem], "nhan"))
+			x.reload()
+			x.update_status("Stopped")
+			N.lap_mon()
+			la("phiếu dừng: món còn cần cho bánh ở lại, món không cần nữa mà chưa ai nhận thì bỏ", sorted(dong()), sorted([kem, moi]))
+		to = dong()
+		_la_ai(b, lambda: _chan("người sau", lambda: N.danh_dau(to[kem], "nhan"), "vừa nhận"))
+		_la_ai(b, lambda: _chan("thôi thay người khác", lambda: N.danh_dau(to[kem], "thoi"), "không phải bạn"))
+		_la_ai(b, lambda: _chan("nhân viên tự ghi đã nộp", lambda: N.danh_dau(to[moi], "nop"), "quản lý bếp"))
+		giay = lambda t, **k: dict({"loai": "can_me", "ngay": None, "ten": t, "ma_btp": "", "viet": True}, **k)  # noqa: E731
+		g = frappe.get_doc({"doctype": N.DT_GIAY, "luc": bay + datetime.timedelta(hours=5), "trang_thai": "Đã đọc", "so_anh": 1,
+			"kq": json.dumps([giay("KEM thu%s" % tag), giay("Dough Thu%s" % tag), giay("Sauce Thu%s" % tag, viet=False)])})
 		g.flags.vgb_giay_bep = True
 		g.insert(ignore_permissions=True)
 		_DA_TAO.append((N.DT_GIAY, g.name))
-		goc = N.cac_to
-		with patch.object(N, "cac_to", lambda tu, den, bep_=None: goc(tu, den, [bep])):
-			la("khớp một tờ, chạy lại không khớp nữa", (N.khop_gan_day([g.name]), N.khop_gan_day([g.name])), (1, 0))
-		la("lúc nộp là lúc gửi ảnh, có dấu lượt ảnh", frappe.db.get_value(N.DT, to[T.CAN_ME], "giay"), g.name)
-		mon = [{"ma": "TP-GIA-%02d" % i, "ten": "Bánh giả %02d" % i} for i in range(15)]
-		mot = nay + datetime.timedelta(days=5)
-		for _i in range(2):
-			N.ghi_so_lenh([(bep, mon[:14]), (bep, mon[14:])], mot)
+		la("sổ tay viết nửa tên: một món được giao, một món ghi thêm; chạy lại không khớp nữa", (N.khop_gan_day([g.name]), N.khop_gan_day([g.name])), (2, 0))
 		_don(N.DT, {"bep": bep})
-		trang = [t for t in N.cac_to(nay, nay, [bep]) if t.ngay_nhan == mot]
-		la("Sổ lệnh hai trang, in lại vẫn hai tờ", sorted(len(t.mon) for t in trang), [2, 15])
-		N.ghi_so_lenh([(bep, [{"ma": "TP-GIA-X", "ten": "Bánh giả mới"}] + mon[:13]), (bep, mon[13:])], mot)
-		sau = {t.name: t for t in N.cac_to(nay, nay, [bep]) if t.ngay_nhan == mot}
-		t1, t2 = sorted(sau.values(), key=lambda t: -len(t.mon))
-		la("phiếu đổi, in lại: vẫn hai tờ, giữ món cả hai bản in", (len(t1.mon), len(t2.mon)), (16, 3))
-		luc = now_datetime() + datetime.timedelta(minutes=5)
-		anh = [{"loai": "so_lenh", "can_cho": mot.strftime("%d/%m"), "viet": True, "dong": [{"ma": m["ma"], "so": 1} for m in mon[:14]]}]
-		la("ảnh trang một bản cũ: chỉ trang một, trang hai vẫn thiếu", T.khop(anh, luc, list(sau.values())), [t1.name])
-		la("ảnh gửi trước lúc in thì không tính", T.khop(anh, min(t1.creation, t2.creation) - datetime.timedelta(minutes=1), list(sau.values())), [])
+		to = {T.ma_cua(t): t for t in N.cac_to(nay, nay, [bep])}
+		la("ai đã ghi", {m: 1 if t.nop_luc else 0 for m, t in to.items()}, {kem: 1, moi: 0, them: 1})
+		la("có dấu lượt ảnh", [frappe.db.get_value(N.DT, to[m].name, "giay") for m in (kem, them)], [g.name] * 2)
+		la("lần ghi gần nhất", {m: d for m, d in N._lan_ghi(nay).items() if m in (kem, them, moi)}, {kem: nay, them: nay})
+		bang = _la_ai(a, N.cho_bang)[0]
+		la("trên bảng món chưa ghi đứng trước", [x["xong"] for x in bang["phai"]], [0, 1, 1])
+		_la_ai(a, lambda: _chan("món đã ghi", lambda: N.danh_dau(to[kem].name, "nhan"), "đã ghi"))
 	with patch.object(N, "bep_cua_toi", lambda: []):
-		_la_ai(a, lambda: _chan("bếp khác", lambda: N.danh_dau(to[T.SO_LENH], "nhan"), "Không thấy"))
-	_chan("tạo tờ thẳng", lambda: frappe.get_doc({"doctype": N.DT, "ngay": nay, "bep": bep}).insert(ignore_permissions=True))
+		_la_ai(a, lambda: _chan("bếp khác", lambda: N.danh_dau(to[moi].name, "nhan"), "Không thấy"))
+	_chan("tạo dòng thẳng", lambda: frappe.get_doc({"doctype": N.DT, "ngay": nay, "bep": bep}).insert(ignore_permissions=True))
 	_chan("tạo tin thẳng", lambda: frappe.get_doc({"doctype": B.DT, "tieu_de": "x"}).insert(ignore_permissions=True))
 
 
@@ -95,7 +154,7 @@ def _thuong():
 	bep = "Bếp Giả " + uuid.uuid4().hex[:6]
 	t2 = datetime.date(2001, 3, 5)
 	for i in range(5):
-		d = frappe.get_doc({"doctype": N.DT, "ngay": t2 + datetime.timedelta(days=i), "bep": bep, "loai": T.CAN_ME, "ten": "Kem giả", "mon": "[]",
+		d = frappe.get_doc({"doctype": N.DT, "ngay": t2 + datetime.timedelta(days=i), "bep": bep, "loai": T.MON, "ten": "Kem giả", "mon": "[]",
 			"khoa": "%s-%d" % (bep, i), "nop_luc": datetime.datetime(2001, 3, 5 + i, 18)})
 		d.flags.vgb_to_nop = True
 		d.insert(ignore_permissions=True)

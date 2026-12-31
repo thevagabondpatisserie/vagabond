@@ -1110,6 +1110,8 @@ del _cu_bt
 # v851: hoàn cọc khách vào TK cá nhân Giám đốc. Mỗi giờ phút 47 dò sao kê tiền
 # ra có mã phiếu (lệch nhịp hoàn tiền phút 35, đề nghị chi phút 55).
 scheduler_events.setdefault("cron", {}).setdefault("47 * * * *", []).append("vagabond.hoan_coc.quet")
+# v1268: 7 giờ 15 sáng so số dư ngân hàng báo (Shinhan) với số app tính, lệch mới báo Kế toán.
+scheduler_events.setdefault("cron", {}).setdefault("15 7 * * *", []).append("vagabond.so_phu.soat_hang_ngay")
 # v536: mã khách kế toán (mã Fast) trên hoá đơn bán và cấp mã nối tiếp cho
 # khách hoặc NCC có MST mà chưa có mã. Nối vào chuỗi sẵn có, không thay hook
 # cũ. Đặt CUỐI dãy validate của Sales Invoice: ô Xuất HĐ cho đã qua các phép
@@ -1268,7 +1270,8 @@ scheduler_events.setdefault("cron", {}).setdefault("30 7 * * *", []).append("vag
 # bộ dựng trang đặt bánh. Xem vagabond/theo_doi_giao.py.
 # v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự, hr.thevagabondpatisserie.com.
 # v977 (anh Việt 22/12/2026): trang đối chiếu công nợ cho nhà cung cấp, supplier.thevagabondpatisserie.com.
-page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.cong_ncc.TrangCongNCC", "vagabond.trang_nha_in.TrangNhaIn", "vagabond.trang_banh_vue.TrangBanhVue"]
+# v1271 (anh Việt 31/12/2026): /manifest.json mang logo theo dịp cho app nhân viên, xem vagabond/logo_dip.py.
+page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.cong_ncc.TrangCongNCC", "vagabond.trang_nha_in.TrangNhaIn", "vagabond.logo_dip.TrangManifest", "vagabond.trang_banh_vue.TrangBanhVue"]
 
 # v605 (anh Việt 18/10/2026): tên miền chính thevagabondpatisserie.com phát
 # trang đặt bánh, order. và www. chuyển 301 về đó. Chạy ở before_request để
@@ -1350,6 +1353,8 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	("Material Request", "on_submit", "vagabond.don_ve_erp.khi_ycsx"),
 	("Material Request", "on_cancel", "vagabond.don_ve_erp.khi_ycsx"),
 	("Material Request", "on_trash", "vagabond.don_ve_erp.khi_ycsx"),
+	# v1271: lúc gửi phiếu, để biết bếp làm hôm nay hay ngày mai (danh sách món phải ghi giấy).
+	("Material Request", "before_submit", "vagabond.giay_nop.ghi_luc_gui"),
 	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
 	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
 	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
@@ -1713,6 +1718,11 @@ scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vag
 
 # v1046 Bốn số lãi (Hôm nay của giám đốc): 05:10 mỗi sáng tính lại, màn chỉ đọc kết quả.
 scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vagabond.bon_so_lai.tinh_va_luu")
+
+# Điểm sáng trong tuần (Hôm nay của giám đốc): 05:20 mỗi sáng tính lại tuần trọn gần nhất, thứ Sáu thì sang tuần mới.
+scheduler_events.setdefault("cron", {}).setdefault("20 5 * * *", []).append("vagabond.diem_sang_tuan.tinh_va_luu")
+# Thứ Sáu 08:00 gửi Điểm sáng trong tuần vào nhóm Zalo Ban giám đốc (anh Việt 30/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("0 8 * * 5", []).append("vagabond.diem_sang_tuan.gui_nhom")
 
 # v1093: 03:25 mỗi đêm xoá ảnh, video, tài liệu đã gửi khách trong chat quá 30 ngày (anh Việt 27/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vagabond.tep_khach.don_cu")

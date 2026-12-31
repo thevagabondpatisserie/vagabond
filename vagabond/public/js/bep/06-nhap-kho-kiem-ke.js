@@ -1356,6 +1356,7 @@ async function scrAccount() {
     try { if (window.frappe && frappe.csrf_token) hdo['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
     try { await fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' }); } catch (e) { }
     try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
+    pwaSoGoc(0);
     clearFresh(); hardNav();
   };
 }

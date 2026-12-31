@@ -126,7 +126,9 @@ def phan_tu_ten(ten):
 
 
 _MUA = (("trung thu", "trung_thu"), ("giang sinh", "noel"), ("noel", "noel"), ("christmas", "noel"), ("valentine", "valentine"),
-	("halloween", "halloween"), ("ba trang", "ba_trang"), ("doan ngo", "ba_trang"), ("tet", "tet"))
+	("halloween", "halloween"), ("ba trang", "ba_trang"), ("doan ngo", "ba_trang"), ("tet", "tet"),
+	# Bánh chỉ bán dịp Giáng sinh, tên hộp và túi thường ghi tên bánh chứ không ghi mùa.
+	("panettone", "noel"), ("buche", "noel"))
 
 
 def mua_cua(ten, nam=None):
