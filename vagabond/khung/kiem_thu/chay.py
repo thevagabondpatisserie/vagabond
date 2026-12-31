@@ -806,6 +806,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_tri_tem_889,
 	# v926 chi tiết máy hiện đủ Thông tin máy, dòng trống ghi chưa có (anh Việt 21/12/2026).
 	thu_thong_tin_may_926,
+	thu_may_soan_1287,
 	# v930 trái cây tươi (Hàng cân) xin, đặt, nhận, hoá đơn theo kí (anh Việt chọn A 21/12/2026).
 	thu_hang_can_930,
 	thu_tai_san_ban_giao_889,
@@ -1017,8 +1018,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mau_loi_1120,
 	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.
 	thu_bench_som_1120,
-	# v1293 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
-	thu_man_ban_hang_1293,
+	# v1295 trang QR bàn và màn Tính tiền ô ảnh (anh Việt 31/12/2026).
+	thu_man_ban_hang_1295,
 )
 
 

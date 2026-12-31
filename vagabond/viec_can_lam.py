@@ -975,7 +975,7 @@ NHAN_TT = {
 	# và hồ sơ nhân sự.
 	"cho_gui": "chờ gửi", "cho_pns": "chờ Nhân sự", "tra_lai": "bị trả lại", "sap_han": "sắp tới hạn",
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
-	"dang_hong": "đang hỏng",
+	"dang_hong": "đang hỏng", "cho_tem": "chờ chụp tem",
 	"chua_xem": "chưa xem",
 	# v1171: đánh giá Google.
 	"cho_tra_loi": "chờ trả lời", "gg_tu_choi": "Google từ chối",
@@ -986,7 +986,7 @@ MAU_TT = {
 	"ban_nhap": "#8a8f98", "cho_chi": "#b3261e", "cho_ket_thuc": "#0a8a4a",
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
 	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
-	"dang_hong": "#c0392b", "chua_xem": "#c77700",
+	"dang_hong": "#c0392b", "cho_tem": "#c77700", "chua_xem": "#c77700",
 	"cho_tra_loi": "#c77700", "gg_tu_choi": "#c0392b",
 }
 
