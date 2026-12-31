@@ -33538,7 +33538,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1288';
+var APPVER = '1289';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -111624,7 +111624,7 @@ function ccVe() {
   }).join('');
   if (kq.viec && ra && +kq.viec.chan_bat) dk += conViec ? ccChip('✕ Còn ' + conViec + ' việc của ca', 'r') : ccChip('✓ Xong ' + kq.viec.xong + '/' + kq.viec.tong + ' việc', 'g');
   var cach = (kq.dk || []).filter(function (x) { return x.ok === 0 && x.cach; }).map(function (x) { return x.cach; });
-  /* v1288 (anh Việt 31/12/2026 "đưa nút vào ca, ra ca lên đầu... phải cuộn xuống mới thấy nút"): thẻ này đứng đầu màn,
+  /* v1289 (anh Việt 31/12/2026 "đưa nút vào ca, ra ca lên đầu... phải cuộn xuống mới thấy nút"): thẻ này đứng đầu màn,
      trên nút chỉ còn dòng ca nào và chip đã vào ca. Lời chào, bạn đồng hành, giờ tháng, lời nhắc đều đứng dưới nút. */
   var dau = '<div class="card" data-ccdau="1" style="padding:14px 16px 16px;text-align:center">' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +

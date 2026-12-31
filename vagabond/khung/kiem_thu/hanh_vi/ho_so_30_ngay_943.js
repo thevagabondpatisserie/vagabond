@@ -119,7 +119,7 @@ function hoSo(them) {
 }
 
 (async function () {
-  await ca('Chấm công: thẻ nhắc ngay dưới nút (v1288), nút chấm vẫn bấm được; bấm thẻ mở đúng hồ sơ; đủ rồi thì không còn thẻ', async function () {
+  await ca('Chấm công: thẻ nhắc ngay dưới nút (v1289), nút chấm vẫn bấm được; bấm thẻ mở đúng hồ sơ; đủ rồi thì không còn thẻ', async function () {
     TRA_THEO = { 'vagabond.cham_cong.cua_toi': cc(NHAC), 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '05:52' }, 'vagabond.ho_so_nhan_su.xem': hoSo() };
     var m = dungMoi([]);
     await m.g.scrCc(); await tick();

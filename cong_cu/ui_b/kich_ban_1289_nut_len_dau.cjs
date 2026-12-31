@@ -1,5 +1,5 @@
-/* v1288: nút Vào ca, Ra ca phải nằm trọn trong màn đầu, trên thanh nút đáy, không phải cuộn. Dữ liệu giả.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1288_nut_len_dau.cjs --che-do bat --khung 320x568,375x667,393x771 --ra <thư mục>
+/* v1289: nút Vào ca, Ra ca phải nằm trọn trong màn đầu, trên thanh nút đáy, không phải cuộn. Dữ liệu giả.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1289_nut_len_dau.cjs --che-do bat --khung 320x568,375x667,393x771 --ra <thư mục>
  * 393x771 là iPhone 393x852 trừ vùng tai thỏ và vạch đáy, vì Chromium không giả được hai vùng đó. */
 'use strict';
 var CC = require('./kich_ban_nhan_su.cjs').filter(function (m) { return m.ten === 'cham-cong'; })[0], K = 'vagabond.cham_cong.cua_toi';
