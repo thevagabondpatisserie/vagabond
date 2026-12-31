@@ -231,6 +231,21 @@ def _da_huy():
 	kab, sp = [N.khoa_dong(x)[:120] for x in AB], dict(h("H", 100000, "SEPAY-1", "SEPAY-1"), ngay="2026-12-20", mo_ta="KHOAN A FT26000000001 CK")
 	la("mã trong nội dung vẫn nhận ra", N.bo_da_huy(AB, kab, {}, [sp]), {0: "H"})
 	la("khác chiều tiền thì không", N.bo_da_huy(AB, kab, {}, [dict(sp, vao=100000, ra=0)]), {})
+
+	def ca_hai(tep, con, bo):
+		"""(dòng sổ còn hiệu lực ghép được, dòng báo đã huỷ, dòng sẽ thêm, dòng sổ dư) qua đúng hai phép của ghep_tep."""
+		g = P.ghep(tep, con, "2026-11-01", "2026-12-31", N.bo_da_huy(tep, [N.khoa_dong(x)[:120] for x in tep], {}, bo, con))
+		return dict(g["cap"]), g["huy"], [i for i in g["thieu"] if i not in g["huy"]], [s["name"] for s in g["thua"]]
+	# Codex #1327: A, B cùng ngày, tiền, nội dung. A đã huỷ, B còn trong sổ với tham chiếu riêng của SePay.
+	for tep in ([d("FT26000000001", 5000), d("FT26000000002", 5000)], [d("", 5000, "X"), d("", 5000, "Y")]):
+		A = tep[0]
+		bo, sepay = dict(h("H", 5000, A["so_gd"], N.khoa_dong(A)[:120]), mo_ta=A["noi_dung"]), h("B", 5000, "SEPAY-2")
+		la("dòng huỷ không chiếm B", ca_hai(tep, [sepay], [bo]), ({1: "B"}, {0: "H"}, [], []))
+		la("đảo thứ tự vẫn vậy", ca_hai(tep[::-1], [sepay], [bo]), ({0: "B"}, {1: "H"}, [], []))
+		la("chỉ có một dòng: bản nhập trùng đã huỷ, bản SePay còn là đã có", ca_hai(tep[:1], [sepay], [bo]), ({0: "B"}, {}, [], []))
+		la("huỷ rồi ghi lại đúng mã thì là đã có", ca_hai(tep[:1], [dict(bo, name="MOI")], [bo]), ({0: "MOI"}, {}, [], []))
+		la("thêm đúng khoản chưa từng có", ca_hai(tep, [], [bo]), ({}, {0: "H"}, [1], []))
+	la("dòng lặp trong tệp không thành dòng thêm", P.ghep([d("FT1", 5000)] * 2, [], None, None, {0: "H"})["thieu"], [0])
 	x, y = dict(d("", 5000, "MID 1"), ngay="2026-12-02"), d("FT2", 5000, "MID 1")
 	la("cùng nội dung thì theo ngày", N.bo_da_huy([dict(y, ngay="2026-12-02"), y], [N.TIEN_TO + "FT2"] * 2, {}, [dict(h("H", 5000, "FT2"), mo_ta="MID 1")]), {1: "H"})
 	la("không mã, khác ngày thì khác khoá", N.bo_da_huy([x], [N.khoa_dong(x)[:120]], {}, [h("H", 5000, "", k2[0])]), {})

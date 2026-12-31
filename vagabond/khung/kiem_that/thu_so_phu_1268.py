@@ -187,6 +187,18 @@ def _cung_ky():
 		la("chỉ ghi B", N.nap("x", b.name)["da_them"], 1)
 		_DA_TAO.extend(("Bank Transaction", x) for x in frappe.get_all("Bank Transaction", filters=dict(loc, bank_account=b.name), pluck="name"))
 		la("lần sau không thêm gì", N.nap("x", b.name)["da_them"], 0)
+	# Codex #1327: A đã huỷ, B còn trong sổ với tham chiếu riêng của SePay, hai dòng cùng ngày, tiền, nội dung.
+	c = _hai_tk()[0]
+	c.reload()
+	ma3 = "FT" + frappe.generate_hash(length=10).upper()
+	bo = _bt(c, h, ra=100000, ref=ma3 + "1", nd="TRA NCC")
+	frappe.get_doc("Bank Transaction", bo.name).cancel()
+	con = _bt(c, h, ra=100000, ref="KIEM3-" + ma3, nd="TRA NCC")
+	with _TepGia(_tep(c, [(h, ma3 + "1", 0, 100000, "TRA NCC"), (h, ma3 + "2", 0, 100000, "TRA NCC")], 1000000), [c]), \
+			um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		r = N.xem_truoc("x", c.name)
+		la("B là đã có, A là đã huỷ, không thêm gì", (r["se_them"], r["so_huy"], con.name in str(r["mau_bo"])), (0, 1, True))
+		la("Ghi không nhân đôi B", N.nap("x", c.name)["da_them"], 0)
 
 
 @ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")
