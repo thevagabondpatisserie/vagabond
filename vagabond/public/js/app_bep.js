@@ -73362,7 +73362,76 @@ function hdmMon(n, z, to) { var b = '', c = [HD_NHAN, '#23A9C2', '#0A7186']; for
 function hdmKhan(x, y, z) { var p = hdmP(x, y, z); return '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><path d="M-40 4c10-14 26-10 36-20 12 8 30 4 42 14-8 10-4 16-14 24-14-6-26 6-40 0-10 2-22-6-24-18z" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M-22 4c10-4 16 2 26-6M-8 14c10-2 18 0 26-8" fill="none" stroke="' + HDM_NET + '" stroke-width="1.2"/></g>'; }
 function hdmMui(d) { return '<path d="' + d + '" fill="none" stroke="' + HDM_NET + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#hdm)"/>'; }
 function hdmTron(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + HDM_NET + '" stroke-width="2" stroke-dasharray="5 4"/>'; }
+/* Tủ đứng: thân, khoang máy trên đỉnh có khe gió và màn hình, một cánh. o = { mo (cửa mở), man, khoang (tô khe gió), gio (tô gioăng),
+   long (tô lòng tủ), hang (có hàng), da (đá bám), so (số trên màn hình), dx }. */
+function hdmNet(ds, day, mau) { return '<path d="M' + ds.map(function (d) { return hdmP(d[0], d[1], d[2]).join(' '); }).join('L') + '" fill="none" stroke="' + (mau || HDM_NET) + '" stroke-width="' + (day || 1.2) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+function hdmMatY(x, X, y, z, Z, to, net, day) { return hdmDa([[x, y, z], [X, y, z], [X, y, Z], [x, y, Z]], to, net, day); }
+function hdmMatX(x, y, Y, z, Z, to, net, day) { return hdmDa([[x, y, z], [x, Y, z], [x, Y, Z], [x, y, Z]], to, net, day); }
+function hdmTu(o) {
+  o = o || {};
+  var i, b = hdmDa([[-40, -30, -58], [56, -30, -58], [56, 34, -58], [-40, 34, -58]], 'rgba(31,42,48,.10)', 'none') + hdmHop(-45, -35, -58, 90, 60, 120);
+  b += hdmMatY(-38, 12, 25, 40, 58, o.khoang ? HD_NHAN : '#fff', HDM_NET, 1.2);
+  for (i = 0; i < 4; i++) b += hdmNet([[-35, 25, 43.5 + i * 4], [9, 25, 43.5 + i * 4]], 1);
+  b += hdmMatY(18, 40, 25, 42, 56, o.man ? HD_NHAN : '#D9EFE6', HDM_NET, 1.2) + hdmChuTruoc(29, 25, 45, o.so == null ? '°C' : o.so, 13);
+  if (!o.mo) b += hdmMatY(-41, 41, 25, -52, 35, '#fff') + hdmNet([[33, 25, -18], [33, 25, 12]], 4);
+  else {
+    b += '<clipPath id="hdmTu"><polygon points="' + [[-41, -52], [41, -52], [41, 35], [-41, 35]].map(function (d) { return hdmP(d[0], 25, d[1]).join(','); }).join(' ') + '"/></clipPath>' + hdmMatY(-41, 41, 25, -52, 35, '#DDE6E7') + '<g clip-path="url(#hdmTu)">' +
+      hdmMatX(-39, -28, 25, -52, 35, o.long ? HD_NHAN : '#EEF3F3') + hdmDa([[-39, -28, -50], [41, -28, -50], [41, 25, -50], [-39, 25, -50]], o.long ? '#A9ECF7' : '#F8FAFA');
+    [-22, 6].forEach(function (z) {
+      b += hdmDa([[-39, -28, z], [41, -28, z], [41, 20, z], [-39, 20, z]], '#fff', HDM_NET, 1.2);
+      for (i = 0; i < 6; i++) b += hdmNet([[-30 + i * 12, -28, z], [-30 + i * 12, 20, z]], 0.7);
+    });
+    if (o.da) [-50, -22, 6].forEach(function (z) { b += hdmHop(-38, -26, z, 44, 24, 9, ['#fff', '#DFF6FB', '#BFE6EF']) + hdmHop(8, -26, z, 30, 34, 6, ['#fff', '#DFF6FB', '#BFE6EF']); });
+    if (o.hang) [-50, -22, 6].forEach(function (z) { b += hdmHop(-32, -6, z, 24, 20, 13, ['#FFE2B8', '#F6C98A', '#E0A95C']) + hdmHop(4, -6, z, 24, 20, 13, [HD_NHAN, '#23A9C2', '#0A7186']); });
+    b += '</g>' + hdmMatY(-41, 41, 25, -52, 35, 'none', o.gio ? HD_NHAN : HDM_NET, o.gio ? 5 : 1.6);
+    b += hdmDa([[-45, 25, 35], [-41, 25, 35], [-41, 103, 35], [-45, 103, 35]], '#fff') + hdmDa([[-45, 103, -52], [-41, 103, -52], [-41, 103, 35], [-45, 103, 35]], '#F4F7F7') + hdmMatX(-41, 25, 103, -52, 35, '#fff') +
+      hdmMatX(-41, 31, 97, -46, 29, '#F4F7F7', o.gio ? HD_NHAN : '#9DB0B3', o.gio ? 6 : 2.5) + (o.gio ? hdmMatX(-41, 28, 100, -49, 32, 'none', HDM_NET, 1) : '');
+  }
+  return '<g transform="translate(' + (o.dx || 0) + ' 0)">' + b + '</g>';
+}
+function hdmNhan(x, y, chu) { var r = chu.length * 7.4 + 22; return '<rect x="' + (x - r / 2) + '" y="' + (y - 14) + '" width="' + r + '" height="28" rx="14" fill="' + HDM_NET + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-family="inherit" font-weight="700" font-size="13.5" fill="#fff">' + h(chu) + '</text>'; }
+function hdmPhich(x, y, cam) { return (cam ? '<g transform="translate(' + (x + 34) + ' ' + (y + 12) + ') rotate(20)"><rect x="-6" y="-20" width="34" height="40" rx="7" fill="#fff" stroke="' + HDM_NET + '" stroke-width="1.6"/></g>' : '') +
+  '<g transform="translate(' + x + ' ' + y + ') rotate(20)"><path d="M-8 0C-26 0-34-10-36-26" fill="none" stroke="' + HDM_NET + '" stroke-width="3"/>' + (cam ? '' : '<path d="M20-5h11M20 5h11" stroke="' + HDM_NET + '" stroke-width="2.6"/>') + '<rect x="-8" y="-12" width="28" height="24" rx="5" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.6"/></g>'; }
+/* Lưới lọc: khung mỏng, mắt lưới. */
+function hdmLuoi(x, y, z, w, c, to) {
+  var i, b = hdmHop(x, y, z, w, 5, c, [HD_NHAN, to || HD_NHAN, '#23A9C2']);
+  for (i = 1; i * 7 < w; i++) b += hdmNet([[x + i * 7, y + 5, z], [x + i * 7, y + 5, z + c]], 0.8);
+  for (i = 1; i * 7 < c; i++) b += hdmNet([[x, y + 5, z + i * 7], [x + w, y + 5, z + i * 7]], 0.8);
+  return b;
+}
+/* Dàn nóng nhìn gần: lá nhôm đứng, ống đồng uốn bên hông. */
+function hdmDan(ban) {
+  var i, b = hdmDa([[-62, -26, -44], [82, -26, -44], [82, 26, -44], [-62, 26, -44]], 'rgba(31,42,48,.10)', 'none') + hdmHop(-66, -26, -44, 132, 36, 84);
+  for (i = 0; i < 21; i++) b += hdmNet([[-60 + i * 6, 10, -40], [-60 + i * 6, 10, 36]], 1.1, '#6E8488');
+  for (i = 0; i < 4; i++) b += hdmNet([[66, 4, -34 + i * 20], [74, 4, -31 + i * 20], [74, -20, -31 + i * 20], [66, -20, -34 + i * 20]], 3.4, '#C98A4B');
+  if (ban) b += hdmMatY(-60, -18, 10, -40, 36, '#B9B0A2', 'none') + [[-54, 20], [-40, 4], [-30, 26], [-46, -18], [-28, -28], [-36, -8]].map(function (d) { var p = hdmP(d[0], 10, d[1]); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="#978C7B"/>'; }).join('');
+  return b;
+}
+/* Chậu nước: thành sau, đồ ngâm chen giữa, thành trước. */
+function hdmChau(giua) {
+  var n = -4;
+  return hdmDa([[-70, -44, -46], [86, -44, -46], [86, 50, -46], [-70, 50, -46]], 'rgba(31,42,48,.10)', 'none') + hdmDa([[-74, -44, 8], [74, -44, 8], [74, 44, 8], [-74, 44, 8]], '#EEF3F3') + hdmMatY(-68, 68, -38, n, 8, '#DDE6E7') + hdmMatX(-68, -38, 38, n, 8, '#EEF3F3') +
+    hdmDa([[-68, -38, n], [68, -38, n], [68, 38, n], [-68, 38, n]], '#C9F3FA') + giua + hdmDa([[-74, 38, 8], [74, 38, 8], [74, 44, 8], [-74, 44, 8]], '#fff') + hdmDa([[68, -44, 8], [74, -44, 8], [74, 44, 8], [68, 44, 8]], '#fff') + hdmMatY(-74, 74, 44, -46, 8, '#fff') + hdmMatX(74, -44, 44, -46, 8, '#E3EAEB');
+}
+function hdmGiot(ds) { return ds.map(function (d) { return '<path d="M' + d[0] + ' ' + d[1] + 'c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="' + HD_NHAN + '" stroke="' + HDM_NET + '" stroke-width="1.3"/>'; }).join(''); }
 var HDM_HINH = {
+  tu_xem: function () { return hdmTu({ man: 1, dx: -30 }) + hdmPhim(262, 60, '°C', [[142, 88], [176, 60], [236, 60]]); },
+  tu_xep: function () { return hdmTu({ mo: 1, hang: 1, dx: 20 }); },
+  tu_dong: function () { return hdmTu({ dx: -10 }) + hdmMui('M40 172C48 150 62 138 84 134'); },
+  tu_chuyen: function () { return hdmTu({ mo: 1, hang: 1, dx: -8 }) + '<g transform="translate(94 28)">' + hdmHop(-18, -14, -6, 36, 30, 22, ['#FFE2B8', '#F6C98A', '#E0A95C']) + '</g>' + hdmMui('M182 92C206 72 232 76 246 102'); },
+  tu_rut: function () { return hdmTu({ so: '', dx: -30 }) + hdmPhich(244, 176); },
+  tu_cam: function () { return hdmTu({ man: 1, dx: -30 }) + hdmPhich(234, 166, 1); },
+  luoi_rut: function () { return hdmTu({ so: '', khoang: 0, dx: 34 }) + '<g transform="translate(-28 12)">' + hdmLuoi(-38, 50, 34, 50, 26) + '</g>' + hdmMui('M150 74C136 62 116 62 104 74'); },
+  luoi_rua: function () { return hdmChau('<g transform="translate(0 0)">' + hdmLuoi(-44, 2, -4, 84, 46) + '</g>') + hdmGiot([[70, 34], [92, 20], [250, 60]]) + hdmNhan(238, 26, 'Dưới 40°C'); },
+  luoi_kho: function () { return hdmDa([[-64, -20, -30], [76, -20, -30], [76, 40, -30], [-64, 40, -30]], 'rgba(31,42,48,.10)', 'none') + hdmLuoi(-60, 4, -30, 112, 62) + hdmMui('M214 40C232 34 236 52 254 44') + hdmMui('M222 64C240 58 244 76 262 68') + hdmMui('M214 88C232 82 236 100 254 92'); },
+  luoi_lap: function () { return hdmTu({ so: '', dx: 34 }) + '<g transform="translate(-28 12)">' + hdmLuoi(-38, 50, 34, 50, 26) + '</g>' + hdmMui('M104 72C116 58 138 58 152 72'); },
+  dan_nong: function () { return hdmDan(1) + '<g transform="translate(152 96)"><path d="M10 6L74-44" stroke="' + HDM_NET + '" stroke-width="12" stroke-linecap="round"/><path d="M10 6L74-44" stroke="' + HD_NHAN + '" stroke-width="8.6" stroke-linecap="round"/><path d="M-12-14L18 24" stroke="' + HDM_NET + '" stroke-width="13" stroke-linecap="round"/><path d="M-12-14L18 24" stroke="#fff" stroke-width="9.6" stroke-linecap="round"/><path d="M-20-8l-8 6M-13 1l-8 6M-6 10l-8 6M1 19l-8 6M8 28l-8 6" stroke="' + HDM_NET + '" stroke-width="2.2" stroke-linecap="round"/></g>' + hdmMui('M44 84v56') + hdmMui('M58 148V92'); },
+  gioang: function () { return hdmTu({ mo: 1, gio: 1, dx: 24 }) + hdmKhan(-41, 66, 32).replace('translate(', 'translate(24 0) translate('); },
+  tu_long: function () { return hdmTu({ mo: 1, long: 1, dx: 24 }); },
+  ke_rua: function () { var b = ''; for (var i = 0; i < 9; i++) b += hdmNet([[-52 + i * 13, -26, 12], [-52 + i * 13, 26, 12]], 2); return hdmChau('') + '<g transform="translate(0 -26)">' + hdmDa([[-56, -28, 12], [56, -28, 12], [56, 28, 12], [-56, 28, 12]], 'rgba(79,219,242,.35)', HDM_NET, 3) + b + '</g>' + hdmGiot([[84, 104], [160, 134], [222, 108]]); },
+  khay_xa: function () { return hdmDa([[-60, -40, -30], [80, -40, -30], [80, 50, -30], [-60, 50, -30]], 'rgba(31,42,48,.10)', 'none') + hdmDa([[-66, -44, -30], [66, -44, -30], [66, 44, -30], [-66, 44, -30]], '#C9F3FA') + hdmMatY(-66, 66, -44, -30, -8, '#EEF3F3') + hdmMatX(-66, -44, 44, -30, -8, '#fff') + hdmKhan(0, 0, -18) + hdmMatY(-66, 66, 44, -30, -8, 'rgba(255,255,255,.86)') + hdmMatX(66, -44, 44, -30, -8, 'rgba(227,234,235,.9)') + hdmMui('M112 78C140 60 178 60 206 80'); },
+  tu_ngoai: function () { return hdmTu({ dx: -10 }) + hdmKhan(0, 25, -8).replace('translate(', 'translate(-10 0) translate(') + hdmMui('M92 176C104 190 122 200 142 204'); },
+  da_bam: function () { return hdmTu({ mo: 1, da: 1, so: '', dx: 0 }) + hdmGiot([[150, 118], [172, 138], [194, 146]]) + '<g transform="translate(264 66)"><circle r="26" fill="#fff" stroke="#C2361F" stroke-width="4"/><path d="M-10 12L6-12l5 4L-5 16z" fill="#E3EAEB" stroke="' + HDM_NET + '" stroke-width="1.6"/><path d="M-18-18L18 18" stroke="#C2361F" stroke-width="4"/></g>'; },
   dat_ban: function () { return hdmHop(-86, -80, -12, 172, 190, 10, ['#fff', '#EEF3F3', '#DDE6E7']) + hdmCan(); },
   bat_can: function () { return hdmCan({ man: 1 }) + hdmPhim(262, 182, 'ZERO', [[150, 158], [186, 182], [232, 182]]); },
   tru_bi: function () { var k = hdmKhay(); return hdmCan({ man: 1 }) + k.sau + k.truoc + hdmPhim(262, 182, 'TARE', [[150, 158], [186, 182], [232, 182]]); },
@@ -73401,7 +73470,7 @@ function hdmDanhSach(hd, xem) {
       (da ? tbiChipChu('g', 'Đã xem') : '<span style="flex:none;color:#4B5359;font-size:22px">&#8250;</span>') + '</div>';
   }).join('');
 }
-var HDMX = null, HDM_KIEU = 1; /* 1: cả bài cuộn dọc (mặc định, tay bận chỉ cần lướt); 0: từng bước. Nhớ lựa chọn trong phiên. */
+var HDMX = null, HDM_KIEU = 0; /* 0: từng bước, vuốt ngang (mặc định, anh Việt chọn 31/12/2026 19:19 "Làm theo mẫu 3 ấy. Xem kiểu ngang"); 1: cả bài cuộn dọc. Nhớ lựa chọn trong phiên. */
 /* n: { hd, i, xem, may, bao } bao = gọi khi bấm Báo hỏng (không có thì không hiện nút). */
 function hdmMo(n) { HDMX = { hd: n.hd, i: n.i, b: 0, ca: HDM_KIEU, xem: n.xem || {}, bao: n.bao || null, sua: n.sua || null }; go(scrHdmXem); }
 function hdmGan(bx, hd, xem, bao, sua) {
@@ -73428,41 +73497,68 @@ function hdmCuoi(x, bao) {
     (bao ? '<button class="btn gh" id="hdBao" style="width:100%;margin:6px 0 10px;' + TBI_NUT + '">Báo hỏng máy này</button>' : '') + '</div>';
   return b;
 }
-/* Màn con của scrTbiCt: xem một bài hướng dẫn, cả bài theo trục dọc hoặc từng bước. scrTsNhan cũng mở màn này. */
+/* Kiểu ngang: đang ở bước b thì đổi chữ, vạch, nút ở chân, không vẽ lại màn nên vuốt không giật. */
+function hdmO(id) { return document.getElementById(id); }
+function hdmThanh(s) {
+  var n = s.hd[s.i].buoc.length, o = hdmO('hdDem'), v = hdmO('hdVach'), l = hdmO('hdLui'), t = hdmO('hdTiep');
+  if (s.b >= n) s.xem[s.hd[s.i].k] = 1;
+  if (o) o.textContent = s.b >= n ? 'Kiểm lại' : 'Bước ' + (s.b + 1) + ' trên ' + n;
+  if (v) Array.from(v.children).forEach(function (x, i) { x.style.background = i <= s.b ? '#121619' : 'rgba(18,22,25,.14)'; });
+  if (l) l.disabled = !s.b;
+  if (t) t.textContent = s.b >= n ? 'Xong' : (s.b === n - 1 ? 'Kiểm lại' : 'Bước tiếp');
+}
+function hdmToi(s, b, ngay) {
+  s.b = Math.max(0, Math.min(b, s.hd[s.i].buoc.length));
+  hdmThanh(s);
+  var r = hdmO('hdRay'), o = r && r.children[s.b];
+  if (o && r.scrollTo) r.scrollTo({ left: o.offsetLeft - r.children[0].offsetLeft, behavior: ngay ? 'auto' : 'smooth' });
+}
+/* Màn con của scrTbiCt: xem một bài hướng dẫn, từng bước vuốt ngang hoặc cả bài theo trục dọc. scrTsNhan cũng mở màn này. */
 function scrHdmXem() {
   var s = HDMX; if (!s) return back();
-  var x = s.hd[s.i], ds = x.buoc || [], n = ds.length, xong = s.b >= n, b = '';
-  var can = (x.can || []).length ? '<div style="font-size:14px;line-height:1.5;color:#4B5359;padding:10px 0 2px"><b style="color:#121619">Cần có:</b> ' + h(x.can.join(', ')) + '</div>' : '';
-  var doi = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 16px 8px;min-height:44px"><div style="font-size:14px;font-weight:700;color:#4B5359">' +
-    (s.ca ? n + ' bước' : (xong ? 'Kiểm lại' : 'Bước ' + (s.b + 1) + ' trên ' + n)) + '</div><button type="button" id="hdCa" style="min-height:44px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#0A7186;padding:0 4px">' + (s.ca ? 'Xem từng bước' : 'Xem cả bài') + '</button></div>';
+  var x = s.hd[s.i], ds = x.buoc || [], n = ds.length, b = '';
+  var dong = function (nhan, v) { return v ? '<div style="font-size:14px;line-height:1.5;color:#4B5359;padding-top:6px"><b style="color:#121619">' + nhan + ':</b> ' + h(v) + '</div>' : ''; };
+  var can = dong('Khi nào', x.khi) + dong('Cần có', (x.can || []).join(', '));
+  var doi = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 16px 8px;min-height:44px"><div id="hdDem" style="font-size:14px;font-weight:700;color:#4B5359">' + n +
+    ' bước</div><button type="button" id="hdCa" style="min-height:44px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#0A7186;padding:0 4px">' + (s.ca ? 'Xem từng bước' : 'Xem cả bài') + '</button></div>';
   if (s.ca) {
-    b = doi + '<div class="card" style="padding:14px 16px">' + (x.khi ? '<div style="font-size:14px;color:#4B5359"><b style="color:#121619">Khi nào:</b> ' + h(x.khi) + '</div>' : '') + can + ds.map(function (d, i) {
+    s.xem[x.k] = 1;
+    b = doi + '<div class="card" style="padding:8px 16px 14px">' + can + ds.map(function (d, i) {
       return '<div style="display:flex;gap:12px;margin-top:14px"><div style="flex:none;display:flex;flex-direction:column;align-items:center">' + hdmSo(i + 1, 1) + (i < n - 1 ? '<div style="flex:1;width:2px;background:rgba(18,22,25,.16);margin-top:6px"></div>' : '') + '</div>' +
         '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;line-height:1.35;padding-top:2px">' + h(d.ten) + '</div><div style="border-radius:14px;overflow:hidden;margin-top:8px">' + hdmHinh(d) + '</div>' + hdmChu(d) + hdmDuoiHinh(d, i, s.sua) + '</div></div>';
     }).join('') + '</div>' + hdmCuoi(x, s.bao);
   } else {
-    var vach = '<div style="display:flex;gap:5px;margin:0 16px 10px" aria-hidden="true">' + ds.concat(0).map(function (d, i) { return '<div style="flex:1;height:5px;border-radius:3px;background:' + (i <= s.b ? '#121619' : 'rgba(18,22,25,.14)') + '"></div>'; }).join('') + '</div>';
-    if (xong) b = doi + vach + hdmCuoi(x, s.bao) + (!(x.dat || []).length && !(x.loi || []).length ? '<div class="emp"><div class="e2">Hết bài.</div></div>' : '');
-    else {
-      var d = ds[s.b];
-      b = doi + vach + '<div class="card" style="padding:0;overflow:hidden">' + hdmHinh(d) + '<div style="padding:16px 18px 18px"><div style="font-size:21px;font-weight:700;line-height:1.28">' + h(d.ten) + '</div>' + hdmChu(d) + (s.b ? '' : can) + hdmDuoiHinh(d, s.b, s.sua) + '</div></div>';
-    }
+    /* Tấm kế ló mép phải để người xem biết là vuốt được. */
+    var tam = function (v) { return '<div style="flex:0 0 calc(100% - 20px);min-width:0;scroll-snap-align:start;scroll-snap-stop:always">' + v + '</div>'; };
+    b = doi + '<div id="hdVach" style="display:flex;gap:5px;margin:0 16px 10px" aria-hidden="true">' + ds.concat(0).map(function () { return '<div style="flex:1;height:5px;border-radius:3px"></div>'; }).join('') + '</div>' +
+      '<div id="hdRay" style="display:flex;gap:10px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;margin:0 -12px;padding:0 24px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch">' + ds.map(function (d, i) {
+        return tam('<div class="card" style="padding:0;margin:0;overflow:hidden">' + hdmHinh(d) + '<div style="padding:14px 16px 16px"><div style="font-size:20px;font-weight:700;line-height:1.28">' + h(d.ten) + '</div>' + hdmChu(d) + (i ? '' : can) + hdmDuoiHinh(d, i, s.sua) + '</div></div>');
+      }).join('') + tam(hdmCuoi(x, s.bao) || '<div class="card" style="padding:16px;margin:0;font-size:15px">Hết bài.</div>') + '</div>';
   }
-  if (s.ca || xong) s.xem[x.k] = 1;
-  var tiep = s.i < s.hd.length - 1 ? 'Bài tiếp: ' + s.hd[s.i + 1].ten : '';
-  var bx = frame(x.ten, b, { footer: s.ca || xong ? '<div style="display:flex;gap:10px"><button class="btn gh" id="hdLui" style="flex:1;margin:0">' + (s.ca ? 'Về danh sách' : 'Trước') + '</button><button class="btn" id="hdTiep" style="flex:1.6;margin:0">' + (s.ca && tiep ? 'Bài tiếp theo' : 'Xong') + '</button></div>'
-    : '<div style="display:flex;gap:10px"><button class="btn gh" id="hdLui" style="flex:1;margin:0"' + (s.b ? '' : ' disabled') + '>Trước</button><button class="btn" id="hdTiep" style="flex:1.6;margin:0">' + (s.b === n - 1 ? 'Kiểm lại' : 'Bước tiếp') + '</button></div>' });
-  var nut = function (id, fn) { var o = document.getElementById(id); if (o) o.onclick = fn; };
-  nut('hdCa', function () { s.ca = HDM_KIEU = s.ca ? 0 : 1; if (!s.ca && s.b >= n) s.b = 0; scrHdmXem(); });
-  nut('hdLui', function () { if (s.ca) return back(); if (s.b) { s.b--; scrHdmXem(); } });
+  var tiep = s.i < s.hd.length - 1;
+  var bx = frame(x.ten, b, { footer: '<div style="display:flex;gap:10px"><button class="btn gh" id="hdLui" style="flex:1;margin:0">' + (s.ca ? 'Về danh sách' : 'Trước') + '</button><button class="btn" id="hdTiep" style="flex:1.6;margin:0">' + (s.ca && tiep ? 'Bài tiếp theo' : 'Xong') + '</button></div>' });
+  var nut = function (id, fn) { var o = hdmO(id); if (o) o.onclick = fn; };
+  nut('hdCa', function () { s.ca = HDM_KIEU = s.ca ? 0 : 1; s.b = 0; scrHdmXem(); });
+  nut('hdLui', function () { if (s.ca) return back(); hdmToi(s, s.b - 1); });
   nut('hdTiep', function () {
     if (s.ca && tiep) { s.i++; s.b = 0; return scrHdmXem(); }
-    if (s.ca || xong) return back();
-    s.b++; scrHdmXem();
+    if (s.ca || s.b >= n) return back();
+    hdmToi(s, s.b + 1);
   });
   nut('hdBao', function () { s.bao(); });
   bx.querySelectorAll('[data-hdmto]').forEach(function (o) { o.onclick = function () { rndXemAnh(o.getAttribute('data-hdmto')); }; });
   bx.querySelectorAll('[data-hdmchup]').forEach(function (o) { o.onclick = function () { s.sua(s, +o.getAttribute('data-hdmchup')); }; });
+  if (s.ca) return;
+  hdmToi(s, s.b, 1);
+  var ray = hdmO('hdRay'), cho = null;
+  if (ray) ray.onscroll = function () { /* vuốt tay: chờ dừng hẳn rồi mới đổi số bước, bấm nút liền tay không bị kéo lùi */
+    clearTimeout(cho);
+    cho = setTimeout(function () {
+      if (HDMX !== s || hdmO('hdRay') !== ray || !ray.children[1]) return;
+      var rong = ray.children[1].offsetLeft - ray.children[0].offsetLeft;
+      if (rong > 0) { s.b = ray.scrollLeft + ray.clientWidth >= ray.scrollWidth - 2 ? n : Math.min(n, Math.round(ray.scrollLeft / rong)); hdmThanh(s); }
+    }, 90);
+  };
 }
 /* Lưu cả bộ bài của máy (máy chủ áp cho mọi máy cùng hãng, model). Trả dữ liệu máy mới, hỏng thì null. */
 async function tbiHdLuu(may, bai, ban, dau) {

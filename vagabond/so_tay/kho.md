@@ -1278,7 +1278,7 @@ Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nh�
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
 
 ## Hướng dẫn máy có hình từng bước
-Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, cân đếm, chụp ảnh từng bước, sách hướng dẫn
+Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, tủ đông, tủ mát, lưới lọc, dàn nóng, Hoshizaki, cân đếm, chụp ảnh từng bước, sách hướng dẫn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1288,15 +1288,16 @@ Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình m�
 Mỗi máy có vài bài theo việc, ví dụ Đếm hàng, Lau cân cuối ca. Mỗi bước một hình.
 
 **Các bước**
-1. Bấm một bài để xem cả bài, kéo xuống đọc. Muốn xem từng bước thì bấm [[Xem từng bước]].
+1. Bấm một bài, vuốt ngang để xem từng bước. Muốn đọc một mạch thì bấm [[Xem cả bài]].
 2. Kho muốn thay hình vẽ bằng ảnh thật: ngay dưới hình, bấm [[Chụp ảnh thật thay hình vẽ]]. Chụp xong là lưu.
 3. Chỗ khó lau: bấm [[Sửa hướng dẫn]], chọn bài, chụp ảnh gần, chạm lên ảnh để đánh số, thêm [[Ảnh lúc bẩn]], bấm [[Lưu hướng dẫn]].
 
 **Lưu ý**
 - Máy cùng hãng và model dùng chung bài: sửa một máy là đổi hết.
 - Cân đếm Vibra ALC có sẵn ba bài, hình do máy vẽ nên vị trí phím có thể khác máy thật. Cân về thì đối chiếu với sách kèm máy, khác thì sửa theo sách.
+- Tủ đông, tủ mát có sẵn bốn bài: mỗi ngày, mỗi tuần, rửa lưới lọc hai lần một tháng, vệ sinh lớn mỗi tháng. Lần rửa lưới đầu tiên Kho chụp ảnh thật chỗ đặt lưới.
 - Máy khác có sẵn bài vệ sinh theo loại; bài cách dùng thì Kho bấm [[Thêm bài mới]].
-- Bài Lau cân cuối ca, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
+- Bài Lau cân cuối ca, Vệ sinh lớn, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
 - Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp

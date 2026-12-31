@@ -211,17 +211,28 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
     n.chay(go); nhan();
     let t = cuoi(n); const o = { buoc: cacBuoc(t), thoat: [t.indexOf('Đếm &lt;b&gt;') >= 0, t.indexOf('Đếm <b>') >= 0], tich: /đã kiểm đủ món và đồng ý/i.test(t) };
     const tk = n.chay('document.querySelector("#tsDy")'); tk.checked = true; tk.onchange();
-    /* mở bài: mặc định cuộn dọc, đủ mọi bước, Đạt khi, Nếu gặp */
-    bamDl(n, 'hdbai', '0'); t = cuoi(n);
+    /* mở bài: mặc định từng bước, vuốt ngang: mọi bước nằm sẵn trên một dải, bấm hay vuốt chỉ đổi chữ, không vẽ lại màn */
+    const chu = id => { const x = n.chay('document.getElementById("' + id + '")'); return x.textContent; };
+    const soVe = () => n.chay('window.VE.length');
+    bamDl(n, 'hdbai', '0'); t = cuoi(n); const v0 = soVe();
+    o.ngang = [/id="hdRay"[^>]*scroll-snap-type:x mandatory/.test(t), chu('hdDem'), chu('hdTiep')];
+    bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'));
+    bam(n, 'hdLui'); o.ngang.push(chu('hdDem')); bam(n, 'hdTiep');
+    o.xem_do = n.chay('Object.keys(TS.nhan.xem).length');
+    bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'), soVe() === v0);
+    /* vuốt tay: dải dừng ở tấm nào thì số bước theo tấm đó */
+    const ray = n.chay('document.getElementById("hdRay")');
+    const gia = { rong: 340, trai: 340 };
+    let hen = null; n.g.setTimeout = f => { hen = f; return 1; };
+    n.chay('window.__ray = function (r, g) { r.children = [0, 1, 2].map(function (i) { return { offsetLeft: 24 + i * g.rong }; }); Object.defineProperty(r, "clientWidth", { configurable: true, value: 390 }); Object.defineProperty(r, "scrollWidth", { configurable: true, value: 1100 }); r.scrollLeft = g.trai; r.onscroll(); }')(ray, gia);
+    if (hen) hen(); n.g.setTimeout = () => 0; o.ngang.push(chu('hdDem'));
+    /* cả bài cuộn dọc, đủ mọi bước, Đạt khi, Nếu gặp */
+    bam(n, 'hdCa'); t = cuoi(n);
     o.ca_bai = ['Bật máy', 'Lau khe', 'Đạt khi', 'Về 0', 'Nếu gặp', 'Tắt quạt', 'Khi giả', 'khay', 'Coi chừng', 'Xem từng bước'].filter(x => t.indexOf(x) < 0);
     o.anh = [/<svg/.test(t), t.indexOf('src="/files/that.jpg"') >= 0, /Lúc bẩn/.test(t), t.indexOf('left:60%;top:70%') >= 0, /data-hdmchup/.test(t)];
-    /* từng bước: một bước một lần, tới trang kiểm lại rồi về danh sách đã xem */
-    bam(n, 'hdCa'); t = cuoi(n); o.tung = [t.indexOf('Bật máy') >= 0, t.indexOf('Lau khe') < 0];
-    bam(n, 'hdTiep'); t = cuoi(n); o.tung.push(t.indexOf('Lau khe') >= 0, t.indexOf('Tắt quạt') < 0);
-    bam(n, 'hdTiep'); t = cuoi(n); o.tung.push(t.indexOf('Tắt quạt') >= 0);
-    bam(n, 'hdTiep'); t = cuoi(n); o.ve = [/Xem cách dùng, vệ sinh · 1\/2/.test(t), n.chay('TS.nhan.dong_y')];
-    /* lựa chọn từng bước được nhớ cho bài sau */
-    bamDl(n, 'hdbai', '1'); o.nho = /Bước 1 trên 1/.test(cuoi(n));
+    bam(n, 'hdLui'); t = cuoi(n); o.ve = [/Xem cách dùng, vệ sinh · 1\/2/.test(t), n.chay('TS.nhan.dong_y')];
+    /* lựa chọn cả bài được nhớ cho bài sau */
+    bamDl(n, 'hdbai', '1'); o.nho = /Xem từng bước/.test(cuoi(n));
     delete r.huong_dan; nhan(); t = cuoi(n); o.khong = [cacBuoc(t), /Xem cách dùng/i.test(t)];
     /* chi tiết máy, chụp ảnh thật ngay lúc xem, sửa bài */
     const m = appMoi(khoMoi(), true);

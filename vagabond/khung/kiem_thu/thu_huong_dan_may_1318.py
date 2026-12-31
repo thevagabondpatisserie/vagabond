@@ -42,6 +42,24 @@ def _bai():
 	la("không có gì thì rỗng", (hd.bai_san({}), hd.buoc_ve_sinh_cua([])), ([], []))
 
 
+@ca("v1318 tủ đông, tủ mát: hãng nào cũng có bốn bài theo nhịp làm, đủ hình, có cảnh báo của hãng; Kho sửa thì bài Kho thắng")
+def _tu():
+	for loai, muc, sai in (("Tủ đông", "-18 độ", "2 tới 4 độ"), ("Tủ mát", "2 tới 4 độ", "-18 độ")):
+		r = hd.bai_san({"loai": loai, "hang": "HÃNG GIẢ"}, ("Lau.",))
+		chu = json.dumps(r, ensure_ascii=False)
+		la(loai, [x["k"] for x in r], ["hang_ngay", "moi_tuan", "luoi_loc", "ve_sinh"])
+		la(loai + " qua được cửa lưu", hd.loi_bai(r), [])
+		la(loai + " bước thiếu hình", [b["ten"] for x in r for b in x["buoc"] if b["hinh"] not in _js()["hinh"]], [])
+		la(loai + " đúng mức lạnh của loại mình", (muc in chu, sai in chu), (True, False))
+		for x in r[2:]:
+			ten = [b["ten"] for b in x["buoc"]]
+			dung(x["ten"] + ": ngắt điện trước khi đụng khoang máy", ten.index("Tắt tủ, rút điện") < min(i for i, t in enumerate(ten) if "lưới" in t.lower() or "dàn nóng" in t))
+		dung("cảnh báo của hãng", all(c in chu for c in ("trên 40 độ", "thiếu lưới", "Không xịt nước vào khoang máy", "cH")))
+		la("đá bám chỉ ở tủ đông", "Để đá bám tự tan" in chu, loai == "Tủ đông")
+	la("tủ trưng bày vẫn dùng bước theo loại", len(hd.bai_san({"loai": "Tủ trưng bày bánh"}, ("Lau.",))), 1)
+	la("hai lần gọi không dùng chung danh sách", hd.bai_san({"loai": "Tủ mát"}) is hd.bai_san({"loai": "Tủ mát"}), False)
+
+
 @ca("v1318 hướng dẫn: cùng hãng và model là một khoá, thiếu model thì riêng từng máy; bản đổi khi nội dung đổi; chữ hỏng thì về rỗng")
 def _khoa():
 	la("không phân biệt hoa thường, khoảng trắng", hd.khoa_cua(CAN), hd.khoa_cua({"name": "TB-GIA-2", "hang": " Vibra ", "model": "alc-30"}))
@@ -69,7 +87,7 @@ def _loi():
 	la("không phải danh sách", len(hd.loi_bai({"a": 1})), 1)
 
 
-@ca("v1318 màn: Nhận tài sản xem được bài có hình, cuộn dọc hoặc từng bước, quay lại không mất dấu tích; máy không có bài thì như cũ")
+@ca("v1318 màn: Nhận tài sản xem được bài có hình, vuốt ngang từng bước hoặc cuộn dọc, quay lại không mất dấu tích; máy không có bài thì như cũ")
 def _man():
 	k = _js()
 	la("ba bước", k["buoc"], ["Bước 1 · Kiểm đủ món", "Bước 2 · Xem cách dùng, vệ sinh", "Bước 3 · Cam kết khi nhận"])
@@ -77,7 +95,9 @@ def _man():
 	la("câu cam kết giữ như cũ", k["tich"], True)
 	la("cả bài thiếu gì", k["ca_bai"], [])
 	la("hình nét, ảnh thật, ảnh lúc bẩn, dấu số; người nhận không có nút chụp", k["anh"], [True, True, True, True, False])
-	la("từng bước", k["tung"], [True] * 5)
+	la("vuốt ngang: bấm tới, lùi, tới trang kiểm lại, không vẽ lại màn, vuốt tay về bước 2", k["ngang"],
+		[True, "Bước 1 trên 2", "Bước tiếp", "Bước 2 trên 2", "Kiểm lại", "Bước 1 trên 2", "Kiểm lại", "Xong", True, "Bước 2 trên 2"])
+	la("chưa tới trang kiểm lại thì chưa ghi Đã xem", k["xem_do"], 0)
 	la("về danh sách: đã xem 1 trên 2, dấu tích còn", k["ve"], [True, 1])
 	la("nhớ cách xem", k["nho"], True)
 	la("không có hướng dẫn", k["khong"], [["Bước 1 · Kiểm đủ món", "Bước 2 · Cam kết khi nhận"], False])

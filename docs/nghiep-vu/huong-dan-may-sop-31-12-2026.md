@@ -20,8 +20,9 @@
 ## Thiết kế đề nghị
 1. **Chia theo việc, không chia theo loại chữ.** Cân: Đếm hàng, Lau cân cuối ca, Kiểm cân đầu ca, Cân báo sai thì làm gì.
    Mỗi việc một thẻ: hình, tên, khi nào làm, mấy bước, cần có gì.
-2. **Cuộn dọc cả bài, hoặc xem từng bước.** Mặc định cuộn dọc: người đang bận tay chỉ cần lướt. Bấm Xem từng bước thì mỗi
-   lần một hình to có dấu số, tên bước là động từ, một hai câu, tối đa một ô Cẩn thận. Máy nhớ cách xem vừa chọn.
+2. **Từng bước, vuốt ngang là mặc định** (anh Việt chọn 19:19: "Làm theo mẫu 3 ấy. Xem kiểu ngang"). Mỗi lần một hình to có
+   dấu số, tên bước là động từ, một hai câu, tối đa một ô Cẩn thận; tấm kế ló ở mép phải. Bấm Xem cả bài thì cuộn dọc một
+   mạch, cho người đang bận tay. Máy nhớ cách xem vừa chọn.
 3. **Cuối bài là Đạt khi và Nếu gặp.** Đạt khi: dấu hiệu nhìn thấy được. Nếu gặp: lỗi và cách xử, có nút Báo hỏng.
 4. **Hình.** Ảnh Kho chụp thật tại máy luôn thắng; chưa có ảnh thì dùng hình nét máy vẽ sẵn (SVG trong app, không tải thêm).
    Bộ phận khó vệ sinh: thêm bước riêng, chụp ảnh gần, chạm lên ảnh để đặt dấu số,
@@ -35,6 +36,19 @@ Dữ liệu: một ô JSON trên `Vagabond Thiet Bi`, mọi đường ghi đi qu
 Không doctype mới, không phân hệ mới: hai màn con của chi tiết máy (xem bài, sửa bài).
 
 ## Đã góp ý và chốt
-- Rà thiết kế trên PR 1380: chia theo việc, mặc định cuộn dọc, cặp ảnh bẩn và sạch, khoá theo model, không cắt chữ, tách Đã xem
+- Rà thiết kế trên PR 1380: chia theo việc, có kiểu cuộn dọc, cặp ảnh bẩn và sạch, khoá theo model, không cắt chữ, tách Đã xem
   khỏi câu cam kết, không ghi cứng sức cân vì cùng dòng ALC có nhiều cỡ.
 - Hình cân là hình minh hoạ máy vẽ, bài Kiểm cân đầu ca và Lau cân cuối ca do máy soạn: cân về phải đối chiếu sách của hãng.
+
+## Bài cho tủ đông, tủ mát
+Anh Việt 19:19: "Soạn hết cho mấy cái tủ đông tủ mát được không? Phải vệ sinh lưới lọc các thứ,... hoshizaki có cách vệ sinh."
+Bốn bài theo nhịp làm: mỗi ngày, mỗi tuần, hai lần một tháng, mỗi tháng. Bài mỗi tháng là các bước của phiếu Đã vệ sinh.
+
+| Việc | Nguồn Hoshizaki |
+|---|---|
+| Lưới lọc: xem ít nhất hai lần một tháng, rửa khi bẩn hoặc hiện cH; không chạy thiếu lưới; nước không quá 40 độ | [Hoshizaki Úc, bảo trì](https://hoshizaki.com.au/announcements/hoshizaki-maintenance/), [sách RT-186MA-A](https://hoshizaki.com.au/wp-content/uploads/2023/03/RT-186MA-A-Instruction-Manual.pdf) |
+| Dàn nóng: mỗi tháng, cọ mềm hoặc máy hút bụi, không dùng nước | Sách PRO UPRIGHT HRV, HFV của Hoshizaki Đông Nam Á |
+| Trong, ngoài tủ mỗi tuần; gioăng, kệ, khay nước xả; không dùng cồn, chất tẩy mạnh | [Tờ vệ sinh HR, HF của Hoshizaki Nhật](https://www.hoshizaki.co.jp/topics/mente/mente_hr.pdf) |
+
+Tiệm tự ghi thêm, không có trong sách hãng: mức nhiệt độ 2 tới 4 độ và -18 độ, mốc chờ 30 phút, kẹp giấy thử gioăng. Lòng tủ
+hãng khuyên lau mỗi tuần; bài mỗi tuần mới lau gioăng và thân ngoài, lòng tủ nằm ở bài mỗi tháng vì phải dỡ hết hàng, Kho thấy bẩn thì lau sớm hơn.
