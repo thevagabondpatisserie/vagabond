@@ -86,6 +86,18 @@ async function moi(gy) {
   await m.bam('[data-dxmlay="0"]');
   assert.deepStrictEqual(size(m), [['cm:16', '600.000']]);
 
+  /* 2b. Đã ghi giá rồi mới Lấy, có size trùng (Codex, PR 1346): đồng ý thì giá mới thay giá cũ cả trên màn,
+     trong phiếu và lúc gửi; không đồng ý thì giữ giá đang ghi. */
+  m = await moi();
+  await m.bam('[data-dxmsize="cm:12"]'); await m.go('[data-dxmgia="cm:12"]', '123000');
+  m.g.__dongY = false; await m.bam('[data-dxmlay="0"]');
+  assert.deepStrictEqual(size(m), [['cm:12', '123000']]);
+  m.g.__dongY = true; await m.bam('[data-dxmlay="0"]');
+  assert.deepStrictEqual(size(m), [['cm:12', '400.000'], ['cm:16', '600.000']]);
+  assert.strictEqual(m.tim('[data-dxmgia="cm:12"]').value, '400.000');
+  await m.bam('#dxmGui');
+  assert.deepStrictEqual(JSON.parse(m.lan('de_xuat_mon.gui')[0].du_lieu).cac_size, [{ k: 'cm:12', gia_ban: 400000 }, { k: 'cm:16', gia_ban: 600000 }]);
+
   /* 3. Một cỡ và size không đi cùng nhau; đang có giá thì hỏi trước, không đồng ý thì giữ. */
   m = await moi();
   await m.bam('[data-dxmlay="0"]');

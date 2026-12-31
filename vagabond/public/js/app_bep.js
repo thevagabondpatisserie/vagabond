@@ -118089,6 +118089,14 @@ function dxmCoGia() { return (DXM.f.cac_size || []).some(function (x) { return d
 function dxmDatSize(ds) {
   DXM.f.cac_size = ds.slice().sort(function (a, b) { return dxmThuTu(a.k) - dxmThuTu(b.k); });
   DXM.f.size_cu = '';
+  dxmGhiOGia();
+}
+/* Giá đổi bằng nút (Lấy, Dùng giá gợi ý) phải chép ra ô đang hiện: dxmDoc đọc ngược ô trước
+   mỗi lần vẽ, ô còn giá cũ thì đè mất giá vừa chọn. */
+function dxmGhiOGia() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dxmgia]'), function (o) {
+    var d = dxmDongSize(o.getAttribute('data-dxmgia')); if (d) o.value = d.gia_ban || '';
+  });
 }
 async function dxmBatSize(k) {
   dxmDoc();
@@ -118187,8 +118195,8 @@ function dxmBamKhoi(e) {
     (f.cac_size || []).forEach(function (d) {
       var g = dxmGiaGy(d.k);
       if (g && (co('dung') ? d.k === lay('dung') : dxmGia(d.gia_ban) === null)) d.gia_ban = money(g.gia);
-      var o = document.getElementById('dxmGia_' + d.k.replace(':', '_')); if (o) o.value = d.gia_ban || '';
     });
+    dxmGhiOGia();
     dxmDoiXong();
   }
 }
