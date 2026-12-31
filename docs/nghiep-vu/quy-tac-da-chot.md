@@ -933,3 +933,9 @@
 - Anh Việt: "Làm chip Sonneto, chip Vagabond để phân loại chat nhé... làm dọc cái cạnh trái của ô chat". Xem hai bản vẽ, chọn "A: nhãn dọc từng khách".
 - Mỗi khách một nhãn dọc cạnh trái; hai chip lọc đứng đầu hàng lọc, lọc qua bộ lọc Kênh sẵn có. Sonneto là hai kênh trong `kenh_sonneto.KENH`, còn lại là Vagabond.
 - Số trên chip là số dòng khách, máy chủ đếm bằng đúng phép lọc (`dem_hieu`), màn không tự cộng trừ. Ca chốt `thu_chip_hieu_1289`, có ca bench.
+
+## Kho ghi sổ phiếu nhập thì báo ngay người đặt hàng (anh Việt duyệt 31/12/2026, v1308)
+- Báo riêng người lập đơn mua, ngay lúc phiếu nhập vào sổ: số nhận, phần còn thiếu theo đơn, số ảnh phiếu giao. Link mở thẳng đơn đó.
+- Chỉ thông báo điện thoại và chuông trong app. Không thêm tin máy vào nhóm Zalo. Nhật ký 22:00 của Kho giữ nguyên.
+- Không báo: phiếu trả hàng, phiếu không có đơn mua, phần giao dư Thu mua vừa tự duyệt, người đặt tự ghi sổ. Tin hỏng không bao giờ được chặn phiếu nhập.
+- Ca chốt `thu_bao_nguoi_dat_1298` (khung và bench).

@@ -1311,6 +1311,8 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	# v1294: hàng về thì tự có dòng thiết bị; chỉ xếp việc nền, không chặn nhận hàng.
 	("Purchase Receipt", "on_submit", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
 	("Purchase Receipt", "on_cancel", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
+	# v1308: báo ngay người đặt hàng, chỉ trong app.
+	("Purchase Receipt", "on_submit", "vagabond.tin_kho.bao_nguoi_dat_da_nhap"),
 	("Stock Entry", "after_insert", "vagabond.tin_kho.khi_lap_phieu_kho"),
 	("Stock Entry", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_kho"),
 	# v668: phiếu chuyển từ bếp ra cửa hàng làm tồn bếp dưới Mức giữ cho đơn web: cảnh báo, không chặn.

@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1308
+- Hàng bạn đặt đã nhập kho: app báo ngay
+Mới: Kho ghi sổ phiếu nhập thì điện thoại người đặt hàng báo ngay: đủ hay thiếu, số nhận, phần còn thiếu. Chi tiết đơn mua có ảnh phiếu giao từng đợt. | Hàng bạn đặt đã nhập kho: app báo ngay
+Việc Kế toán / Thu mua: Bấm vào thông báo để mở đúng đơn, xem số nhận và ảnh. Muốn điện thoại rung thì bật thông báo của app. | Hàng bạn đặt đã nhập kho: app báo ngay
+Việc Bếp / Kho: Chụp phiếu giao lúc nhận hàng rồi ghi sổ như mọi ngày. Hàng nhập từ đơn mua thì không cần nhắn tay "đã nhận đủ" vào nhóm. | Hàng bạn đặt đã nhập kho: app báo ngay
+
 ## v1306
 - Madeleine: phân biệt khách Vagabond, khách Sonneto
 - Madeleine: trả lời khách Sonneto

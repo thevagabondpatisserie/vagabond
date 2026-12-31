@@ -265,10 +265,14 @@ def _lich_su_nhan(ten_don):
 		o["sl"] += flt(r["qty"])
 	if not gom:
 		return []
+	# v1308: ảnh phiếu giao Kho chụp lúc nhận. Ba ô này tạo trên Desk, site cài mới không có.
+	from vagabond import nhan_du
+
+	o_anh = [o for o in nhan_du.O_ANH if nhan_du.co_o("Purchase Receipt", o)]
 	dau = frappe.get_all(
 		"Purchase Receipt",
 		filters={"name": ["in", list(gom)], "docstatus": 1},
-		fields=["name", "posting_date"],
+		fields=["name", "posting_date"] + o_anh,
 		limit_page_length=0,
 	)
 	ra = []
@@ -280,6 +284,7 @@ def _lich_su_nhan(ten_don):
 				"ngay": str(p.get("posting_date") or ""),
 				"so_mon": g.get("so_mon") or 0,
 				"sl": flt(g.get("sl")),
+				"anh": [p.get(o) for o in o_anh if p.get(o)],
 			}
 		)
 	ra.sort(key=lambda x: (x["ngay"], x["name"]))

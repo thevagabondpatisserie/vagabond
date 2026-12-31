@@ -497,6 +497,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
 	thu_hang_duoc_mua_1017,
 	thu_nhan_du_1053,
+	# v1308 Kho ghi sổ phiếu nhập thì báo riêng người đặt hàng (anh Việt 31/12/2026).
+	thu_bao_nguoi_dat_1298,
 	# v1026 máy tự xin Kho tổng chuyển nguyên liệu kho bếp còn thiếu (anh Việt 24/12/2026).
 	thu_nguyen_lieu_ke_hoach_1026,
 	# v1069 phiếu máy xin chuyển chỉ còn món Kho tổng có, món hết sang Thu mua (anh Việt 26/12/2026).

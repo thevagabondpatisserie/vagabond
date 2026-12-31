@@ -139,6 +139,14 @@ try { PO_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-mua-hang')
 
 /* v1053 (anh Việt chọn 25/12/2026): phần nhà cung cấp giao dư, máy đã soạn đơn và phiếu nhập, Thu mua bấm một nút. */
 var GDU_LY_DO = ['Không đặt, không dùng tới', 'Nhà cung cấp giao nhầm', 'Gần hết hạn hoặc hư'];
+/* v1308: ảnh phiếu giao Kho chụp lúc nhận, chạm vào thì xem to trong app (rndXemAnh). */
+function pgAnhNhan(ds) {
+  if (!(ds || []).length) return '';
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' + ds.map(function (u) {
+    return /\.pdf$/i.test(u) ? '<a href="' + h(u) + '" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px">Xem phiếu giao (PDF)</a>'
+      : '<button type="button" data-pganh="' + h(u) + '" aria-label="Xem ảnh phiếu giao" style="padding:0;border:0;background:none;cursor:pointer"><img src="' + h(u) + '" alt="Ảnh lúc nhận hàng" style="display:block;width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb"></button>';
+  }).join('') + '</div>';
+}
 function gduKhoi(d) {
   var g = d.giao_du;
   if (!g) return '';
@@ -156,10 +164,7 @@ function gduKhoi(d) {
     }).join('') + '</div>';
   }
   if ((g.anh || []).length) {
-    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' + g.anh.map(function (u) {
-      return /\.pdf$/i.test(u) ? '<a href="' + h(u) + '" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px">Xem phiếu giao (PDF)</a>'
-        : '<a href="' + h(u) + '" target="_blank"><img src="' + h(u) + '" alt="Ảnh lúc nhận hàng" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb"></a>';
-    }).join('') + '</div>';
+    html += pgAnhNhan(g.anh);
   }
   if (g.cho && g.duyet_duoc) {
     html += '<button type="button" class="btn" data-gduok="' + h(d.name) + '" style="margin:10px 0 0;width:100%">Nhập kho phần dư</button>' +
@@ -594,7 +599,7 @@ async function scrDonMuaXem() {
       d.lich_su_nhan.map(function (x) {
         return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
           '<div style="flex:1;min-width:0">Đợt ' + x.dot + ' · ' + ngayNgan(x.ngay) +
-          '<div style="color:#a0a6b4;font-size:12px">Phiếu ' + h(x.name) + '</div></div>' +
+          '<div style="color:#5a6070;font-size:13px">Phiếu ' + h(x.name) + '</div>' + pgAnhNhan(x.anh) + '</div>' +
           '<b style="white-space:nowrap">' + x.so_mon + ' món · ' + money(x.sl) + '</b></div>';
       }).join('') + '</div>';
   }
@@ -631,6 +636,8 @@ async function scrDonMuaXem() {
   var bx = frame('Đơn mua hàng', html, d.docstatus === 0 && !d.giao_du ? { footer: '<button type="button" class="btn" id="bgmXn" style="margin:0">Xác nhận đơn mua</button>' } : undefined);
   if (d.docstatus === 0 && !d.giao_du) document.getElementById('bgmXn').onclick = function () { bgmXacNhan(d); };
   bx.onclick = async function (e) {
+    var pg = e.target.closest('[data-pganh]');
+    if (pg) return rndXemAnh(pg.getAttribute('data-pganh'));
     var sg = e.target.closest('[data-sgdong]');
     if (sg) return sgMoDon(d, d.mon.filter(function (m) { return m.dong === sg.getAttribute('data-sgdong'); })[0]);
     if (e.target.closest('[data-bgmdoithue]')) return bgmDoiThue(d);
