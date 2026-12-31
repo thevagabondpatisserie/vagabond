@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1310
+- Kho story: tìm story đã đăng và Dùng lại
+- Đăng tay story để gắn sticker
+- Soạn và duyệt bài đăng mạng xã hội
+Mới: Story đã đăng nằm lại trong app, lọc theo món và hạn dùng, bấm Dùng lại là có bản nháp mới. | Kho story: tìm story đã đăng và Dùng lại
+Mới: Story cần sticker link, nhạc thì bật Đăng tay; tới giờ có tin nhắc mở thẳng story, link chép sẵn. | Đăng tay story để gắn sticker
+Việc Marketing: Từ nay đăng story qua màn Bài đăng để hình nằm lại. Mỗi story chạm Món và Hạn dùng lại một lần. | Kho story: tìm story đã đăng và Dùng lại
+
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
 

@@ -497,3 +497,5 @@ from vagabond.khung.kiem_that import thu_so_phu_1268  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_logo_dip_1271  # noqa: F401,E402
 # v1271 bill quầy ngày cũ không nằm trong Hôm nay; khoản chuyển khoản gắn tay, bill giữ dư nhả khoản.
 from vagabond.khung.kiem_that import thu_bill_cu_hom_nay_1271  # noqa: F401,E402
+# v1310 kho story: Dùng lại ra một nháp có hình riêng, bản cũ mất hình vẫn còn; đăng tay không tự đăng.
+from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402

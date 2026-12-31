@@ -33,7 +33,7 @@ import random
 import re
 from datetime import datetime, timedelta
 
-from vagabond import goi_y_bai, mo_hinh_ai, so_bai_dang
+from vagabond import goi_y_bai, kho_story, mo_hinh_ai, so_bai_dang
 from vagabond.mxh import GG_TRAN, HIEU, co_so_dien_thoai, HIEU_SO, HIEU_VGB, TH_TOI_DA_PHAN, TH_TRAN_PHAN, chuan_hieu, hop_cat, tach_threads
 
 # ------------------------------------------------------------ phần thuần
@@ -550,6 +550,10 @@ def kiem_bai(bai, bay_gio, trung_gio=None, anh_cu=None, tu=None):
 	for a in anh_cu or []:
 		ra.append({"muc": "nhac", "chu": 'Ảnh này đã đăng trong bài "%s" ngày %s' % (a.get("tieu_de") or a.get("name"), a.get("ngay")),
 			"goi_y": "Đăng lại ảnh cũ trong vòng %d ngày dễ làm khách thấy trùng." % NGAY_TRUNG_ANH, "nut": ["anh", "Sửa ảnh"]})
+	if kieu == KIEU_STORY and bay_gio:
+		han = kho_story.nhac_han(bai.get("han"), (hen or bay_gio).strftime("%Y-%m-%d"))
+		if han:
+			ra.append(han)
 	if not any(x["muc"] == "chan" for x in ra):
 		ra.append({"muc": "ok", "chu": "Đủ ảnh và chữ cho %d kênh" % len(kenh)})
 	if anh and not anh_cu:
@@ -557,7 +561,7 @@ def kiem_bai(bai, bay_gio, trung_gio=None, anh_cu=None, tu=None):
 	if not trung_gio and kenh and (hen or not bai.get("hen_luc")):
 		ra.append({"muc": "ok", "chu": "Không trùng giờ bài khác cùng kênh"})
 	if tu is not None and kenh:
-		co = kenh_tu_dong(tu, kieu)
+		co = kenh_tu_dong(tu, kieu, bai.get("dang_tay"))
 		tu_dang = [KENH[k]["ten"] for k in kenh if k in co]
 		tay = [KENH[k]["ten"] for k in kenh if k not in co]
 		chu = "; ".join(x for x in ("Hệ thống tự đăng: " + ", ".join(tu_dang) if tu_dang else "",
@@ -610,8 +614,12 @@ def gom_trang_thai(trang_thai_bai, trang_thai_kenh):
 	return trang_thai_bai
 
 
-def kenh_tu_dong(noi, kieu=KIEU_BAI):
-	"""THUẦN: các kênh hệ thống tự đăng được cho kiểu bài này, từ tập kênh đang nối."""
+def kenh_tu_dong(noi, kieu=KIEU_BAI, dang_tay=0):
+	"""THUẦN: các kênh hệ thống tự đăng được cho kiểu bài này, từ tập kênh đang nối.
+	dang_tay (v1310): Story người soạn chọn đăng tay để gắn sticker thì không kênh nào tự
+	đăng. Mọi chỗ hỏi "kênh nào tự đăng" đều qua hàm này và phải truyền dang_tay."""
+	if kieu == KIEU_STORY and int(dang_tay or 0):
+		return set()
 	co = set(noi or ()) & set(KENH_TU_DONG)
 	if kieu == KIEU_STORY:
 		co = set(k for k in co if KENH[k]["story"])
@@ -1260,9 +1268,10 @@ def doc_tra_loi_ai(chu, kenh):
 	return ra
 
 
-def chu_tin_den_gio(ten_bai, gio, kenh_ten):
-	return ("Đến giờ đăng bài: %s" % ten_bai, ["Giờ hẹn: %s" % gio, "Kênh cần đăng tay: %s" % ", ".join(kenh_ten),
-		"Mở bài, bấm Chép và mở app, đăng xong bấm Đã đăng."])
+def chu_tin_den_gio(ten_bai, gio, kenh_ten, link_gan=""):
+	return ("Đến giờ đăng bài: %s" % ten_bai, ["Giờ hẹn: %s" % gio, "Kênh cần đăng tay: %s" % ", ".join(kenh_ten)]
+		+ (["Link gắn vào sticker: %s" % link_gan] if link_gan else [])
+		+ ["Mở bài, bấm Chép và mở app, đăng xong bấm Đã đăng."])
 
 
 # ---------- v664 Kho bản thảo: nhập Word, Excel thành bản thảo
@@ -1493,6 +1502,11 @@ def _link_man():
 	return get_url("/bep/bai-dang-mang-xa-hoi")
 
 
+def _link_bai(ma):
+	"""Link mở thẳng một bài, cho tin nhắn cần làm việc trên đúng bài đó."""
+	return "%s?mo=%s" % (_link_man(), ma)
+
+
 def gio_vang():
 	from vagabond.lib import cfg_o
 	try:
@@ -1620,7 +1634,7 @@ def _cho_man(doc):
 	kieu = doc.kieu or KIEU_BAI
 	hieu = hieu_bai(doc)
 	noi = _noi(False, hieu)
-	tu = kenh_tu_dong(noi, kieu)
+	tu = kenh_tu_dong(noi, kieu, doc.get("dang_tay"))
 	anh = _anh_doc(doc)
 	ban = _ban_doc(doc)
 	kenh = kenh_cua_hieu(doc.kenh_chon, kieu, hieu)
@@ -1640,6 +1654,7 @@ def _cho_man(doc):
 		"hieu": hieu, "ten_hieu": TEN_HIEU[hieu], "kenh_hieu": list(KENH_HIEU[hieu]),
 	}
 	bai.update(_phan_so(doc))
+	bai.update(kho_story.phan_bai(doc, _bay_gio().strftime("%Y-%m-%d")))
 	bai["lech"] = kenh_lech(doc.y_chinh, ban, kenh, doc.get("chan_bai"), kieu) if sua else []
 	# v957: đoán chủ đề từ chữ của bài, để người soạn chỉ bấm chọn.
 	bai["goi_y_cd"] = goi_y_bai.doan_chu_de(doc.y_chinh, _chu_de_gon(), doc.tieu_de if bai["ten_tay"] else "", kieu == KIEU_STORY) if sua else []
@@ -1811,10 +1826,11 @@ def dem_trang_thai(dong, chua_gio=0):
 
 
 @frappe.whitelist()
-def lich(xem="tuan", moc=None, kenh=None, trang_thai=None, chu_de=None, the=None):
+def lich(xem="tuan", moc=None, kenh=None, trang_thai=None, chu_de=None, the=None, kho=0):
 	"""Màn chính. xem: tuan | thang | ds | bt (Kho bản thảo). moc: một ngày trong kỳ cần xem.
 	Kho bản thảo (v666): chu_de là mã chủ đề, "*" là bản gắn sao, "-" là bản chưa có chủ
-	đề, trống là tất cả; the lọc thêm một thẻ. Lọc trong câu đọc, trước giới hạn 200."""
+	đề, trống là tất cả; the lọc thêm một thẻ. Lọc trong câu đọc, trước giới hạn 200.
+	kho=1 (v1310): thẻ Đã đăng của chủ đề Story, trả story đã lên kênh thay cho bản thảo."""
 	_kiem_soan()
 	bay_gio = _bay_gio()
 	hom_nay = bay_gio.strftime("%Y-%m-%d")
@@ -1835,8 +1851,9 @@ def lich(xem="tuan", moc=None, kenh=None, trang_thai=None, chu_de=None, the=None
 		ra["thang"] = [None if not x else {"ngay": x, "hom_nay": x == hom_nay, "da_qua": x < hom_nay, "bai": theo.get(x, [])} for x in o]
 		ra["ky_chu"] = "Tháng %s/%s" % (moc[5:7], moc[:4])
 	elif xem == "bt":
-		ra["bt"] = _ban_thao(chu_de, the)
-		ra["ky_chu"] = "200 bản thảo mới sửa nhất" if len(ra["bt"]) >= 200 else "%d bản thảo" % len(ra["bt"])
+		ra["kho"] = kho_story.ds_da_dang(hom_nay) if int(kho or 0) else None
+		ra["bt"] = _ban_thao(chu_de, the) if ra["kho"] is None else []
+		ra["ky_chu"] = "%d story đã đăng" % len(ra["kho"]) if ra["kho"] is not None else "200 bản thảo mới sửa nhất" if len(ra["bt"]) >= 200 else "%d bản thảo" % len(ra["bt"])
 		ra["chu_de"] = chu_de_ds()
 		ra["chon_cd"] = str(chu_de or "")
 		ra["chon_the"] = (chuan_the(the) or [""])[0]
@@ -1906,16 +1923,18 @@ def luu(ma=None, ban_luu=None, thay=None):
 	"""Tự lưu. Chỉ nhận đúng các ô của màn; bản trên máy chủ đã mới hơn bản màn đang
 	sửa (người khác vừa lưu, hay một lượt lưu cũ đến muộn) thì không ghi, trả bản mới."""
 	_kiem_soan()
+	try:
+		t = json.loads(thay) if isinstance(thay, str) else (thay or {})
+	except ValueError:
+		t = {}
+	# Link trang món có lúc phải đọc qua mạng: đọc TRƯỚC khi khoá bài.
+	link_san = kho_story.link_mon(kho_story.ma_mon(frappe.get_doc(DT, ma))) if t.get("dang_tay") and "link_gan" not in t and ma else ""
 	doc = _doc_khoa(ma)
 	_kiem_sua(doc)
 	if _xung_dot(doc, ban_luu):
 		ra = _cho_man(doc)
 		ra["xung_dot"] = 1
 		return ra
-	try:
-		t = json.loads(thay) if isinstance(thay, str) else (thay or {})
-	except ValueError:
-		t = {}
 	if "kieu" in t and t["kieu"] in KIEU:
 		doc.kieu = t["kieu"]
 	goc_cu = doc.y_chinh or ""
@@ -1964,6 +1983,15 @@ def luu(ma=None, ban_luu=None, thay=None):
 		if cd and not frappe.db.exists(DT_CHU_DE, cd):
 			frappe.throw("Không thấy chủ đề này. Mở lại màn rồi chọn lại chủ đề.")
 		doc.chu_de = cd or None
+	if "link_gan" in t:
+		link = str(t["link_gan"] or "").strip()
+		if link and (not lam_sach_link(link) or len(link) > kho_story.TRAN_LINK):
+			frappe.throw("Link cần gắn phải bắt đầu bằng https:// và không có dấu cách.")
+		doc.link_gan = link
+	if "dang_tay" in t:
+		doc.dang_tay = 1 if int(t["dang_tay"] or 0) else 0
+		if doc.dang_tay and not doc.get("link_gan"):
+			doc.link_gan = link_san
 	if "yeu_cau_ai" in t:
 		doc.yeu_cau_ai = str(t["yeu_cau_ai"] or "")[:TRAN_YEU_CAU_AI]
 	if "the_bai" in t:
@@ -2040,9 +2068,12 @@ def dong_bo_goc(ma=None, ban_luu=None, cach=None):
 	return _cho_man(doc)
 
 
-def _do_anh(url):
-	"""Rộng, cao, mã băm của một ảnh đã tải lên (đọc tệp thật, không tin số màn gửi)."""
-	ten = frappe.db.get_value("File", {"file_url": url}, "name")
+def _do_anh(url, ma=None):
+	"""Rộng, cao, mã băm của một ảnh đã tải lên (đọc tệp thật, không tin số màn gửi).
+	ma (v1310): lấy đúng tệp gắn với bài này trước, vì hình dùng lại nằm ở nhiều bài mà chung
+	một đường dẫn."""
+	ten = (frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": DT, "attached_to_name": ma}, "name") if ma else None) \
+		or frappe.db.get_value("File", {"file_url": url}, "name")
 	if not ten:
 		return None
 	f = frappe.get_doc("File", ten)
@@ -2071,7 +2102,7 @@ def them_anh(ma=None, ban_luu=None, file_url=None):
 		return ra
 	if len(doc.get("anh") or []) >= TOI_DA_ANH_BAI:
 		frappe.throw("Một bài tối đa %d ảnh." % TOI_DA_ANH_BAI)
-	do = _do_anh(file_url)
+	do = _do_anh(file_url, doc.name)
 	if not do or do["file"].attached_to_doctype != DT or do["file"].attached_to_name != doc.name:
 		frappe.throw("Ảnh chưa tải lên xong hoặc không thuộc bài này. Tải lại ảnh.")
 	if not do["rong"]:
@@ -2546,7 +2577,7 @@ def _bao_cho_duyet(doc):
 		from vagabond import kenh_zalo, nguoi_giu
 		kenh_zalo.bao("viec", "don_web", "Bài đăng chờ Marketing duyệt: %s" % (doc.tieu_de or doc.name),
 			["Kênh: %s" % ", ".join(KENH[k]["ten"] for k in chuan_kenh(doc.kenh_chon, doc.kieu))],
-			link=_link_man(), khoa="bai_cho_duyet:%s:%s" % (doc.name, doc.ban_luu),
+			link=_link_bai(doc.name), khoa="bai_cho_duyet:%s:%s" % (doc.name, doc.ban_luu),
 			ma_tin="mkt_bai_cho_duyet", nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: chưa nhắn được Marketing")
@@ -2555,8 +2586,9 @@ def _bao_cho_duyet(doc):
 def _bao_den_gio(doc, kenh_ten):
 	try:
 		from vagabond import kenh_zalo, nguoi_giu
-		td, dong = chu_tin_den_gio(doc.tieu_de or doc.name, _dt(doc.hen_luc).strftime("%H:%M %d/%m"), kenh_ten)
-		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
+		td, dong = chu_tin_den_gio(doc.tieu_de or doc.name, _dt(doc.hen_luc).strftime("%H:%M %d/%m"), kenh_ten,
+			(doc.get("link_gan") or "") if kho_story.dang_tay(doc) else "")
+		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_bai(doc.name),
 			khoa="bai_den_gio:%s:%s" % (doc.name, str(doc.hen_luc)[:16]), ma_tin="mkt_bai_dang_den_gio",
 			nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
@@ -2572,7 +2604,7 @@ def _bao_gd(doc, viec, them=""):
 		gui = doc.get("nguoi_gui_gd") or doc.get("owner")
 		td, dong = tin_giam_doc(viec, doc.tieu_de or doc.name, get_fullname(frappe.session.user), them,
 			doc.get("phan_sua_duyet") if int(doc.get("sua_la_gd") or 0) else "")
-		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
+		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_bai(doc.name),
 			khoa="bai_gd:%s:%s:%s" % (viec, doc.name, doc.ban_luu), ma_tin="mkt_bai_gd_duyet",
 			nguoi_giu=[gui] if gui and gui != frappe.session.user else nguoi_giu.nhom_marketing(), chi_giu=1)
 	except Exception:
@@ -2688,6 +2720,7 @@ def chu_de_ds():
 	dem, sao, tong = _dem_chu_de()
 	ds = frappe.get_all(DT_CHU_DE, fields=["name", "ten", "bieu_tuong", "cta", "thu_tu", "thuong_hieu"], order_by="thu_tu asc, ten asc", limit_page_length=0)
 	return {"ds": [{"ma": d.name, "ten": d.ten, "bt": d.bieu_tuong or "", "cta": chuan_cta(d.cta), "so": dem.get(d.name, 0),
+		"story": int("story" in bo_dau(d.ten)),
 		"hieu": chuan_hieu(d.thuong_hieu)} for d in ds],
 		"so_sao": sao, "tong": tong, "khong_chu_de": dem.get("", 0), "sua": _la_duyet()}
 
@@ -2852,7 +2885,7 @@ def _duyet_trong_khoa(ma, ban_luu, da_doc_nhac, noi=None, dang_ngay=0, hieu_noi=
 	kenh = chuan_kenh(doc.kenh_chon, doc.kieu)
 	hen = _dt(doc.hen_luc) if doc.hen_luc else None
 	sau = bool(hen and hen > bay_gio)
-	tu = kenh_tu_dong(noi, doc.kieu)
+	tu = kenh_tu_dong(noi, doc.kieu, doc.get("dang_tay"))
 	doc.nguoi_duyet = frappe.session.user
 	doc.duyet_luc = bay_gio
 	for k in kenh:
@@ -2986,7 +3019,7 @@ def _bao_loi_dang(doc, kenh, chu, mot_phan=False):
 		from vagabond import kenh_zalo, nguoi_giu
 		kenh_zalo.bao("viec", "don_web", ("Bài mới lên một phần %s: %s" if mot_phan else "Bài chưa tự lên %s: %s") % (
 			KENH[kenh]["ten"], doc.tieu_de or doc.name),
-			[chu, "Mở bài để Thử lại hoặc đăng tay."], link=_link_man(),
+			[chu, "Mở bài để Thử lại hoặc đăng tay."], link=_link_bai(doc.name),
 			khoa="bai_loi:%s:%s:%s" % (doc.name, kenh, doc.ban_luu), ma_tin="mkt_bai_dang_den_gio",
 			nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
@@ -3065,7 +3098,7 @@ def dang_bai(ma):
 		return
 	kieu = doc.kieu or KIEU_BAI
 	dang, tay = chia_kenh_den_gio([(r.ma_kenh, r.trang_thai, int(getattr(r, "tu_dong", 0) or 0)) for r in doc.get("kenh") or []],
-		kenh_tu_dong(noi, kieu))
+		kenh_tu_dong(noi, kieu, doc.get("dang_tay")))
 	if not dang and not tay:
 		frappe.db.rollback()
 		return
@@ -3139,7 +3172,9 @@ def thu_lai(ma=None, kenh=None):
 	r = _dong(doc, kenh)
 	if doc.trang_thai not in (TT_HEN, TT_TAY) or not r or r.trang_thai != K_TAY:
 		return _cho_man(doc)
-	if kenh not in kenh_tu_dong(noi, doc.kieu):
+	if kho_story.dang_tay(doc):
+		frappe.throw("Story này chọn đăng tay để gắn sticker nên hệ thống không tự đăng. Muốn hệ thống đăng thì trả về nháp rồi tắt Đăng tay.")
+	if kenh not in kenh_tu_dong(noi, doc.kieu, doc.get("dang_tay")):
 		frappe.throw("%s chưa nối nên hệ thống chưa tự đăng được. Đăng tay, hoặc báo quản trị hệ thống nối kênh." % KENH.get(kenh, {}).get("ten", kenh))
 	r.trang_thai = K_HEN
 	r.tu_dong = 1
