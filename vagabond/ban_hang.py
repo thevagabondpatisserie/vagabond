@@ -7382,7 +7382,7 @@ def pos_sua_don(
 	if items is not None:
 		from vagabond import phieu_mon
 
-		rows, phieu_moi = [], {}
+		rows = []
 		da_dung_dong = set()
 		for r in items or []:
 			if r.get("dong_goc"):
@@ -7400,11 +7400,11 @@ def pos_sua_don(
 			# Món lẻ thêm mới trùng thành phần combo: giá hợp lệ là giá ĐIỂM nếu
 			# điểm có giá riêng cho món đó (Codex PR #532), không thì giá danh mục.
 			rows.append(giu_dong_sua(si, r, d, gia_diem_sua))
-			if r.get("dong_goc"):
-				phieu_moi[r["dong_goc"]] = phieu_mon.dong_sua([rows[-1]])[0][1]
 		# Phi giao gom ve mot dong qty 1 (xem phi_giao.py).
 		from vagabond import phi_giao as _pg
 
+		# v1272: khoá phiếu làm món của từng dòng giữ lại, đọc trước khi gom (gom đổi thứ tự).
+		phieu_moi = {r["dong_goc"]: x[1] for r, x in zip(items or [], phieu_mon.dong_sua(rows)) if r.get("dong_goc")}
 		rows = _pg.gom(rows, 0)
 		if not rows:
 			frappe.throw("Hoá đơn phải còn ít nhất một món.")

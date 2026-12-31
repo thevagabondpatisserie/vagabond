@@ -14,7 +14,16 @@ from vagabond import goi_mon_ban as g
 from vagabond import phieu_mon as p
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
-from vagabond.khung.kiem_that.thu_goi_mon_ban_638 import _tra
+from vagabond.khung.kiem_that.thu_goi_mon_ban_638 import _nhom_tra
+
+
+def _tra(ten, gia):
+	d = frappe.get_doc(dict(doctype="Item", item_code="KT1272-" + frappe.generate_hash(length=8), item_name=ten,
+		item_group=_nhom_tra(), stock_uom=frappe.db.get_value("UOM", {}, "name"), is_stock_item=0, is_sales_item=1,
+		standard_rate=gia))
+	d.insert(ignore_permissions=True)
+	_DA_TAO.append((d.doctype, d.name))
+	return d.name
 
 
 @ca("v1272 hai lượt QR vào một bill: lần in hoá đơn không ra lại món nào; thêm món chỉ ra món thêm một lần; giấy không ra thì in bù; bớt rồi gọi lại vẫn ra phiếu")
@@ -22,7 +31,7 @@ def _():
 	cty, _tk, _mau = _nen()
 	quay = next((d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon(g.NGUON_TAO)), None)
 	dung("có điểm bán có quầy nhận Tại chỗ", quay)
-	a, b = _tra(45000), _tra(40000)
+	a, b = _tra("Trà nhài kiểm 1272", 45000), _tra("Sữa gạo kiểm 1272", 40000)
 	ban, k = 88, g.khoa_ban(g._bi_mat(), quay["ma"], 88)
 	kh = frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
 
