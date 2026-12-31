@@ -121684,8 +121684,33 @@ function htkDoiAi(p, dien, kq) {
 /* THUẦN (Codex #716): đặt địa chỉ mới gõ chữ thì bỏ liên kết sổ địa chỉ, toạ độ, phường, tỉnh và phí giao đã tra
    (phí đó của nơi cũ). Một chỗ cho mọi đường AI đổi địa chỉ. */
 function htkDatDiaChi(p, dc) {
+  /* v1292 (anh Việt chọn 31/12/2026): địa chỉ dán vào có tên, số của người nhận khác người đặt thì chuyển sang ô người nhận.
+     Cùng luật với hoi_truoc_giao_thuan.nguoi_trong_dia_chi. Sales đã tự bật Người nhận là người đặt, hay đã điền người nhận, thì giữ. */
+  dc = String(dc || '').normalize('NFC');
+  function so9(x) { return String(x || '').replace(/\D/g, '').slice(-9); }
+  var so = null, nhieu = false, re = /(^|\D)((?:\+?84[ .-]?|0)[35789](?:[ .-]?\d){8})(?!\d)/g, m;
+  while ((m = re.exec(dc))) {
+    if (so9(m[2]) === so9(p.sdt)) continue;
+    if (so && so9(so.so) !== so9(m[2])) nhieu = true;
+    if (!so) so = { so: m[2], tu: m.index + m[1].length };
+  }
+  var nhan = so && /(?:^|[\s,;:(])((?:người nhận|nn)\s*:?\s*([^\d,;:\n]{2,60}?)[\s\-.(:]*(?:sđt|sdt|đt)?[\s\-.:(]*)$/i.exec(dc.slice(0, so.tu));
+  var rieng = !+p.nguoi_nhan_la_nguoi_dat && (p.ten_nhan || p.sdt_nhan), chon = +p.nguoi_nhan_la_nguoi_dat && (p.sales_chon || []).indexOf('nguoi_nhan_la_nguoi_dat') >= 0;
+  if (so && !nhieu && !rieng && !chon && !+p.tai_quay && (nhan || so9(p.sdt).length === 9)) {
+    p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = nhan ? nhan[2].trim() : ''; p.sdt_nhan = '0' + so9(so.so);
+    if (nhan) {
+      var con = (dc.slice(0, so.tu - nhan[1].length) + dc.slice(so.tu + so.so.length).replace(/^[\s,;.)\-]+/, '')).replace(/[\s,;(\-]+$/, '').trim();
+      if (con.length >= 8) dc = con;
+    }
+  }
   p.dia_chi = dc; p.ma_dia_chi = ''; p.ten_dc = ''; p.lat = null; p.lng = null; p.phuong = ''; p.tinh = ''; p.dia_chi_cu = '';
   p.phi_giao = 0; p.phi_nguon = '';
+}
+/* v1292 THUẦN: gắn thẻ Quà tặng thì tự mở ô người nhận; bỏ thẻ mà chưa điền gì thì đóng lại. Sales đã tự bấm công tắc thì không đụng. */
+function htkMoNhanQua(p, bat) {
+  if (+p.tai_quay || (p.sales_chon || []).indexOf('nguoi_nhan_la_nguoi_dat') >= 0) return;
+  if (bat) p.nguoi_nhan_la_nguoi_dat = 0;
+  else if (!p.ten_nhan && !p.sdt_nhan) p.nguoi_nhan_la_nguoi_dat = 1;
 }
 /* v777 THUẦN: Sales bấm Áp dụng một thay đổi. Ô đổi theo trợ lý thì viền xanh "AI điền, kiểm lại". */
 function htkApDoi(p, x) {
@@ -121934,6 +121959,7 @@ function htkVeDon(kb, ht, S2, o) {
       p.the = p.the || [];
       var i = p.the.indexOf(b.dataset.the);
       if (i >= 0) p.the.splice(i, 1); else p.the.push(b.dataset.the);
+      if (b.dataset.the === 'Quà tặng') htkMoNhanQua(p, i < 0);
       doi(true);
     };
   });
@@ -122226,14 +122252,16 @@ function htkGhepAi(p, dien) {
     /* v1082: tên lấy từ mạng xã hội chỉ là gợi ý, khách xưng tên thật thì thay. */
     if (dien[k] && (trong(k) || (k === 'ten' && p.ten_tu === 'kenh' && p.ten === p.ten_may))) { p[k] = dien[k]; da.push(k); }
   });
-  if (dien.dia_chi && !+p.tai_quay && trong('dia_chi')) {
-    htkDatDiaChi(p, dien.dia_chi);
-    da.push('dia_chi');
-  }
   if ((dien.ten_nhan || dien.sdt_nhan) && !+p.tai_quay && trong('ten_nhan') && trong('sdt_nhan') && (!+p.nguoi_nhan_la_nguoi_dat || !daChon('nguoi_nhan_la_nguoi_dat'))) {
     p.nguoi_nhan_la_nguoi_dat = 0;
     if (dien.ten_nhan) { p.ten_nhan = dien.ten_nhan; da.push('ten_nhan'); }
     if (dien.sdt_nhan) { p.sdt_nhan = dien.sdt_nhan; da.push('sdt_nhan'); }
+  }
+  if (dien.dia_chi && !+p.tai_quay && trong('dia_chi')) {
+    var chuaCo = trong('ten_nhan') && trong('sdt_nhan');
+    htkDatDiaChi(p, dien.dia_chi);
+    da.push('dia_chi');
+    if (chuaCo) ['ten_nhan', 'sdt_nhan'].forEach(function (k) { if (!trong(k)) da.push(k); });
   }
   if (dien.mon && dien.mon.length && !(p.mon || []).length) {
     p.mon = dien.mon.map(function (m) { return { ma: m.ma, sl: m.sl, ten: m.ten, gia: m.gia, anh: m.anh }; });
@@ -122515,6 +122543,7 @@ async function htkSoDiaChi(khach, p, xong) {
   var s = htkSheet('Sổ địa chỉ của khách', '');
   ve(s, ds);
 }
+function htkBaoTachNhan(p) { return p.ten_nhan ? 'Đã chuyển ' + p.ten_nhan + ' sang ô người nhận.' : 'Đã chuyển số trong địa chỉ sang ô người nhận. Điền thêm tên người nhận.'; }
 /* THUẦN: so địa chỉ bỏ hoa thường, dấu cách, dấu câu. */
 function htkDcGon(x) { return String(x || '').toLowerCase().replace(/[\s,.;:\-\/]+/g, ''); }
 /* THUẦN: địa chỉ của đơn có cần hiện riêng ở đầu sổ không: có địa chỉ và chưa trùng dòng nào trong sổ. */
@@ -122594,9 +122623,15 @@ function htkFormDiaChi(khach, p, a, xong, tuDon) {
     var lat = dc === toa.dc ? toa.lat : null, lng = dc === toa.dc ? toa.lng : null;
     var them = { phuong: gt('phuong'), tinh: gt('tinh'), dia_chi_cu: gt('dia_chi_cu') };
     if (!khach) {
-      p.dia_chi = dc; p.ma_dia_chi = ''; p.ten_dc = ''; p.lat = lat; p.lng = lng; p.phuong = them.phuong; p.tinh = them.tinh; p.dia_chi_cu = them.dia_chi_cu;
-      p.phi_giao = 0; p.phi_nguon = ''; s.dong(); xong(); return;
+      var truoc = p.sdt_nhan;
+      htkDatDiaChi(p, dc);
+      p.lat = lat; p.lng = lng; p.phuong = them.phuong; p.tinh = them.tinh; p.dia_chi_cu = them.dia_chi_cu;
+      if (p.sdt_nhan && p.sdt_nhan !== truoc) toast(htkBaoTachNhan(p));
+      s.dong(); xong(); return;
     }
+    /* Sổ địa chỉ: tên, số người nhận nằm ở ô riêng của địa chỉ, không lẫn trong chữ địa chỉ. */
+    var tach = { sdt: p.sdt, sales_chon: p.sales_chon, nguoi_nhan_la_nguoi_dat: 1, ten_nhan: '', sdt_nhan: '' };
+    if (!gt('nguoi_nhan') && !gt('sdt_nhan')) { htkDatDiaChi(tach, dc); dc = tach.dia_chi; dat('dia_chi', dc); toa.dc = lat == null ? toa.dc : dc; dat('nguoi_nhan', tach.ten_nhan); dat('sdt_nhan', tach.sdt_nhan); }
     this.disabled = true;
     try {
       var r = await api(HTK_D + 'luu_dia_chi', { du_lieu: JSON.stringify({ ma: a.name || '', khach: khach, ten_goi: gt('ten_goi'), dia_chi: dc, ghi_chu: gt('ghi_chu'),
@@ -122606,6 +122641,8 @@ function htkFormDiaChi(khach, p, a, xong, tuDon) {
       p.ma_dia_chi = r.ma; p.dia_chi = moi.dia_chi || dc; p.ten_dc = moi.ten_goi; p.lat = moi.lat; p.lng = moi.lng; p.phi_giao = 0; p.phi_nguon = '';
       p.phuong = moi.phuong || them.phuong; p.tinh = moi.tinh || them.tinh; p.dia_chi_cu = moi.dia_chi_cu || them.dia_chi_cu;
       if (moi.nguoi_nhan && htkTenTran(moi.nguoi_nhan) !== htkTenTran(p.ten)) { p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = moi.nguoi_nhan; p.sdt_nhan = moi.sdt_nhan || ''; }
+      else if (tach.sdt_nhan) { p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = ''; p.sdt_nhan = tach.sdt_nhan; }
+      if (tach.sdt_nhan) toast(htkBaoTachNhan(p));
       s.dong(); xong();
     } catch (e) { toast(htkLoi(e), 5000); this.disabled = false; }
   };

@@ -14,6 +14,8 @@ _MR = re.compile(r"^\s*(mr|mrs|ms|miss)(?:\s*\.\s*|\s+)(?=\w)", re.I)
 _CONG_TY = re.compile(r"^\s*(công ty|cong ty|cty|ctcp|tnhh|văn phòng|khách sạn|nhà hàng|trường|bệnh viện|ngân hàng)\b", re.I)
 _TAM = re.compile(r"^\s*(khách|khach)(\s+(facebook( sonneto)?|instagram( sonneto)?|tiktok|zalo|zalo cá nhân|whatsapp|lẻ|thử|mới|hàng|\d+))?\s*$", re.I)
 
+_NHOM = re.compile(r"vagabond|\bvgb\b", re.I)
+
 
 def _gon(ten):
 	return re.sub(r"\s+", " ", str(ten or "")).strip()
@@ -33,6 +35,11 @@ def la_ten_cong_ty(ten):
 def la_ten_tam(ten):
 	"""Tên máy đặt tạm ("Khách Facebook", "Khách 1234", "KHÁCH THỬ"), không phải tên người."""
 	return bool(_TAM.match(_gon(ten)))
+
+
+def la_ten_nhom(ten):
+	"""Tên nhóm chat hỗ trợ khách ("Chị A Hãng B x Vagabond", "VGB - Công ty C"): có tên của chính The Vagabond, không phải tên người."""
+	return bool(_NHOM.search(_gon(ten)))
 
 
 def sach_ten_kenh(ten):
