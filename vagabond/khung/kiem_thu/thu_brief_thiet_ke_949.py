@@ -130,6 +130,9 @@ def _man():
 	la("v1309 người chỉ xem: thấy tệp, không có nút sửa", k["goc_xem"], [True, False, False])
 	la("v1309 tên theo loại", k["goc_loai"], ["Ảnh gốc để đăng", "Video gốc để đăng"])
 	la("v1309 video gốc phát được, báo ngày xoá", k["goc_video"], [True, True])
+	la("v1309 30 tệp: nút chọn đứng trước danh sách, chỉ hiện 3 tệp mới nhất, bấm mới mở hết, thu lại được", k["goc_nhieu"], [True, 3, "G30", 30, 3])
+	la("v1309 người chỉ xem: bản đã duyệt đứng trước tệp gốc", k["goc_nhieu_xem"], [True, 3])
+	la("v1309 video gốc đã tự xoá: người làm bỏ được, người chỉ xem thì không", k["goc_het_han"], [True, False])
 
 
 @ca("v1309 bài đăng lấy ảnh gốc khi có, không lẫn ảnh gốc của bản cũ; video gốc có hạn xoá riêng")
@@ -142,6 +145,9 @@ def _tep_goc():
 	la("có ảnh gốc thì chỉ lấy ảnh gốc", ten([duyet, cu, goc]), ["g"])
 	la("tệp gốc của đúng bản đã duyệt, không gồm bản cũ", [x["name"] for x in B.tep_goc([duyet, cu, goc, psd], 2)], ["g", "p"])
 	la("chỉ có tệp PSD thì vẫn lấy ảnh duyệt", ten([duyet, psd]), ["d"])
+	day = [t("x%d" % i, 2, B.T_GOC) for i in range(B.TOI_DA_GOC)]
+	het = [dict(x, file_url="", ten_tep="g.mp4") for x in day]
+	la("đủ 30 thì thêm nữa là quá; 30 video đã tự xoá không chiếm chỗ; link vẫn tính", [B.qua_tep_goc(x, 2) for x in (day, day + [goc], het + [goc], day + [dict(goc, file_url="", link="https://a.example")])], [False, True, False, True])
 	d = {"trang_thai": B.TT_XONG, "vong": 2, "duyet_luc": "2026-12-20 10:00:00", "doi_luc": "2026-12-20 10:00:00"}
 	vd = [t("v2", 2, B.T_NOP, "a.mp4"), t("vg", 2, B.T_GOC, "g.mp4", "2026-12-28 23:59:00")]
 	la("video gốc nộp muộn không mất ngay đêm đó", V.can_xoa(d, vd, [], "2027-01-03"), ["v2"])

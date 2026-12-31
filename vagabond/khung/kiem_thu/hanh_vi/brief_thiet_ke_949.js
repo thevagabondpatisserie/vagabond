@@ -202,6 +202,19 @@ async function cham(a) {
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_mkt = [co('#brfNTep'), co('#brfBai')]; await a.bam('#brfNopGiup'); ra.goc_mkt.push(co('#brfNTep'));
   s = may(xong({ tep: xong().tep.concat([GOC]) }, {}), 0); a = appMoi(s, 'khac@vagabond.invalid');
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_xem = [String(a.tl.body.innerHTML).indexOf('goc.jpg') > 0, co('#brfNTep'), co('[data-brfgocbo]')];
+  const N30 = []; for (let i = 1; i <= 30; i++) N30.push(Object.assign({}, GOC, { ma: 'G' + i, ten: 'goc-' + i + '.jpg' }));
+  const html = () => String(a.tl.body.innerHTML), dem = () => (html().match(/data-brfgocbo=/g) || []).length;
+  s = may(xong({ tep: xong().tep.concat(N30) }), 0); a = appMoi(s, 'ds@vagabond.invalid');
+  await a.mo('scrBrfXem("' + MA + '")');
+  ra.goc_nhieu = [html().indexOf('id="brfNTep"') < html().indexOf('data-brfgocbo'), dem(), a.tim('[data-brfgocbo]').getAttribute('data-brfgocbo')];
+  await a.bam('[data-brfgocmo]'); ra.goc_nhieu.push(dem()); await a.bam('[data-brfgocmo]'); ra.goc_nhieu.push(dem());
+  s = may(xong({ tep: xong().tep.concat(N30) }, {}), 0); a = appMoi(s, 'khac@vagabond.invalid');
+  await a.mo('scrBrfXem("' + MA + '")'); ra.goc_nhieu_xem = [html().indexOf('data-brfanh="T1"') < html().indexOf('goc-30.jpg'), (html().match(/download="goc-/g) || []).length];
+  ra.goc_het_han = [];
+  for (const q of [{ nop_goc: true }, {}]) {
+    s = may(xong({ loai: 'Video', tep: [{ ma: 'V9', vong: 1, loai: 'Bản gốc', ten: 'g.mp4', url: '', video: 1, da_xoa: 1 }] }, q), 0); a = appMoi(s, 'ds@vagabond.invalid');
+    await a.mo('scrBrfXem("' + MA + '")'); ra.goc_het_han.push(co('[data-brfgocbo="V9"]'));
+  }
   ra.goc_loai = JSON.parse(a.chay('JSON.stringify(["Mạng xã hội", "Video"].map(brfTenGoc))'));
   s = may(xong({ loai: 'Video', tep: [{ ma: 'V9', vong: 1, loai: 'Bản gốc', ten: 'g.mp4', url: '/private/files/g.mp4', video: 1, xoa: '2027-01-07' }] }), 0); a = appMoi(s, 'ds@vagabond.invalid');
   await a.mo('scrBrfXem("' + MA + '")'); ra.goc_video = [co('[data-brfvid="V9"]'), String(a.tl.body.innerHTML).indexOf('App tự xoá video ' + a.chay('brfNgay("2027-01-07")') + '') > 0];

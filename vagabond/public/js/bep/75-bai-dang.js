@@ -2566,9 +2566,16 @@ function brfDongTep(t) {
 function brfHtmlGoc(t, boDuoc) {
   var bo = boDuoc ? '<button type="button" class="btn gh brf-nho" data-brfgocbo="' + h(t.ma) + '" aria-label="Bỏ ' + h(t.ten || 'link') + '">Bỏ</button>' : '';
   if (t.video && !t.da_xoa) return brfHtmlVideo(t, 0) + '<div class="brf-g">App tự xoá video ' + brfNgay(t.xoa) + '. Cần dùng thì bấm Tải về trước ngày đó.</div>' + bo;
-  if (t.da_xoa) return brfHtmlVideo(t, 0);
+  if (t.da_xoa) return brfHtmlVideo(t, 0) + bo;
   return '<div class="brf-tep" style="align-items:flex-start;gap:12px;padding:10px 0">' + (t.anh ? '<img src="' + h(t.url) + '" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:0 0 56px">' : '<span aria-hidden="true">' + (t.link ? '🔗' : '📎') + '</span>') +
     '<div style="flex:1;min-width:0">' + h(t.ten || t.link) + '<div class="brf-c" style="margin-top:8px"><a class="btn gh brf-nho" href="' + h(t.link || t.url) + '"' + (t.link ? ' target="_blank" rel="noopener"' : ' download="' + h(t.ten) + '"') + ' style="display:inline-flex;align-items:center;text-decoration:none">' + (t.link ? 'Mở link' : 'Tải về') + '</a>' + bo + '</div></div></div>';
+}
+/* Danh sách tệp gốc: hiện 3 tệp mới nhất, còn lại bấm mới mở (danh sách dài đẩy mất bản đã duyệt). */
+function brfHtmlGocDs(d, ds, boDuoc) {
+  if (!ds.length) return '';
+  var moi = ds.slice().reverse(), mo = BRF.gocMo === d.name, an = moi.length - 3;
+  return '<div class="brf-n" style="margin-top:14px">Đã nộp ' + ds.length + ' tệp</div>' + (mo ? moi : moi.slice(0, 3)).map(function (t) { return brfHtmlGoc(t, boDuoc); }).join('') +
+    (an > 0 ? '<button type="button" class="btn gh brf-nho" data-brfgocmo="1" aria-expanded="' + (mo ? 'true' : 'false') + '" style="margin-top:8px">' + (mo ? 'Thu gọn' : 'Xem thêm ' + an + ' tệp') + '</button>' : '');
 }
 function brfHtmlBan(d, v) {
   var ghim = brfGhimAnh(d, v), tep = brfTepCua(d, v), moi = v === +d.vong, choGhim = moi && d.quyen.duyet;
@@ -2611,9 +2618,10 @@ function brfVe(d) {
   var oNop = '', nopSau = d.loai === 'Video' && !vong;
   /* Đã duyệt thì cùng ô chọn tệp đó nộp tệp gốc: không ra bản mới, bản đã duyệt giữ nguyên. */
   var goc = brfGocCua(d, vong), nopGoc = q.nop_goc && (lam || goc.length || n.mo), tenGoc = brfTenGoc(d.loai);
+  /* Người chỉ xem: bản đã duyệt đứng trước, tệp gốc ở dưới. */
+  if (!dangNop && !nopGoc) nopSau = true;
   if (dangNop || nopGoc || goc.length) {
-    oNop = '<div class="card" style="padding:14px"><div class="brf-n">' + (dangNop ? 'Bản ' + (vong + 1) : tenGoc) + (lam || !(dangNop || nopGoc) ? '' : ' <span>(nộp giúp ' + ai + ')</span>') + '</div>' +
-      goc.map(function (t) { return brfHtmlGoc(t, q.nop_goc); }).join('');
+    oNop = '<div class="card" style="padding:14px"><div class="brf-n">' + (dangNop ? 'Bản ' + (vong + 1) : tenGoc) + (lam || !(dangNop || nopGoc) ? '' : ' <span>(nộp giúp ' + ai + ')</span>') + '</div>';
     if (dangNop || nopGoc) oNop +=
       (n.tep.length ? '<div class="brf-c" style="gap:14px 12px;margin:12px 0">' + brfTepNho(n.tep, 'data-brfnbo') + '</div>' : '') +
       (n.link ? '<div class="brf-tep"><span aria-hidden="true">🔗</span><span style="flex:1;min-width:0">' + h(n.link) + '</span><button class="btn gh brf-nho" id="brfBoLink">Bỏ link</button></div>' : '') +
@@ -2622,7 +2630,7 @@ function brfVe(d) {
       '<div class="brf-c"><button class="btn gh brf-nho" id="brfNTep">' + (d.loai === 'Video' ? '＋ Chọn video' : '＋ Chọn tệp') + '</button><button class="btn gh brf-nho" id="brfNLink">' + (n.link ? 'Đổi link' : 'Dán link') + '</button></div>' +
       '<div class="brf-g">' + (d.loai === 'Video' ? 'MP4 hoặc MOV, mỗi video tối đa ' + BRF_VD.mb + ' MB. Nặng hơn thì xuất lại 1080p hoặc dán link Drive. ' + (nopGoc ? 'Nộp xong' : 'Duyệt xong') + ' 7 ngày app tự xoá video, nhớ giữ bản gốc.' : 'Tệp gửi nguyên gốc, không nén. Video và tệp nặng thì dán link Drive, Canva.') + '</div>' +
       (nopGoc ? '<div class="brf-g">' + (d.bai_dang ? 'Bài đăng đã tạo trước đó: mở bài để đổi ảnh.' : 'Bản đã duyệt giữ nguyên, không phải duyệt lại.') + '</div>' + (n.tep.length || n.link ? '<button class="btn" id="brfNopGoc" style="margin:12px 0 0"' + (n.tai ? ' disabled' : '') + '>Nộp ' + tenGoc.toLowerCase() + '</button>' : '') : '');
-    oNop += '</div>';
+    oNop += brfHtmlGocDs(d, goc, q.nop_goc) + '</div>';
     if (!nopSau) html += oNop;
   }
   html += '<div class="card" style="padding:14px"><div class="brf-c">';
@@ -2718,6 +2726,7 @@ async function brfBam(e, d, xem) {
   if (d.loai === 'Video' && kbvBamXem(e, d)) return;
   if ((t = e.target.closest('[data-brfxem]'))) { var k = t.getAttribute('data-brfxem'); BRF.xem = k === 'brief' ? k : +k; return brfVe(d); }
   if ((t = e.target.closest('[data-brfnbo]'))) { BRF.nop.tep.splice(+t.getAttribute('data-brfnbo'), 1); return brfVe(d); }
+  if (e.target.closest('[data-brfgocmo]')) { BRF.gocMo = BRF.gocMo === d.name ? '' : d.name; return brfVe(d); }
   if ((t = e.target.closest('[data-brfgocbo]'))) {
     if (!(await confirmSheet('Bỏ tệp này?', 'Tệp bị xoá khỏi brief. Bản đã duyệt giữ nguyên.', 'Bỏ tệp')) || BRF.d !== d) return;
     return brfLam('bo_goc', { ma: d.name, dong: t.getAttribute('data-brfgocbo') }, 'Đã bỏ tệp.');

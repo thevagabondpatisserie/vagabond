@@ -237,6 +237,11 @@ def tep_goc(tep, vong):
 	return [t for t in tep or [] if t.get("loai") == T_GOC and int(t.get("vong") or 0) == int(vong or 0)]
 
 
+def qua_tep_goc(tep, vong):
+	"""THUẦN: quá số tệp gốc giữ được. Video đã tự xoá chỉ còn dòng ghi nên không chiếm chỗ (Codex #1366)."""
+	return len([t for t in tep_goc(tep, vong) if t.get("file_url") or t.get("link")]) > TOI_DA_GOC
+
+
 def anh_dang(tep, vong):
 	"""THUẦN: ảnh đưa vào bài đăng. Có ảnh gốc thì lấy ảnh gốc, không thì lấy ảnh của bản duyệt."""
 	anh = [t for t in tep or [] if int(t.get("vong") or 0) == int(vong or 0) and t.get("file_url") and duoi(t.get("ten_tep")) in ("jpg", "jpeg", "png", "webp")]
@@ -849,7 +854,7 @@ def nop_goc(ma=None, ban_luu=None, tep=None, link=None):
 	_gan_tep(doc, ds, T_GOC, doc.vong)
 	if lk:
 		doc.append("tep", {"loai": T_GOC, "vong": doc.vong, "link": lk, "ten_tep": "", "nguoi": frappe.session.user, "luc": _bay_gio()})
-	if len(tep_goc(doc.tep, doc.vong)) > TOI_DA_GOC:
+	if qua_tep_goc(doc.tep, doc.vong):
 		frappe.throw("Mỗi brief giữ tối đa %d tệp gốc. Bỏ bớt tệp cũ, hoặc dán link thư mục." % TOI_DA_GOC)
 	so = len(doc.tep) - truoc
 	_luu(doc, "Nộp thêm %d tệp gốc cho bản %s đã duyệt" % (so, doc.vong))

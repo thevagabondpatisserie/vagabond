@@ -186,6 +186,11 @@ def _video_nop():
 				dia.append(frappe.get_doc("File", x["ma"]).get_full_path())
 				B.nop_goc(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([x["ma"]]))
 			la("v1309 video gốc nộp sau duyệt có hạn riêng", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 8), [ma], []), frappe.db.exists("File", x["ma"])), (0, 1, None))
+			with _Doi(w["ds"]), um.patch.object(B, "TOI_DA_GOC", 1):
+				r = B.nop_goc(ma, B.chi_tiet(ma)["ban_luu"], "[]", "https://drive.example/goc")
+				het = [t["ma"] for t in r["tep"] if t["loai"] == B.T_GOC and t["da_xoa"]]
+				la("v1309 dòng video đã tự xoá không chiếm chỗ, vẫn bỏ được", (len(het), len([t for t in B.bo_goc(ma, het[0])["tep"] if t["loai"] == B.T_GOC])), (1, 1))
+				_nem("v1309 đủ chỗ thì chặn", lambda: B.nop_goc(ma, B.chi_tiet(ma)["ban_luu"], "[]", "https://drive.example/nua"), frappe.ValidationError)
 			la("góp ý còn nguyên", [x["chu"] for x in B.chi_tiet(ma)["gop_y"]], ["0:12 cắt nhanh"])
 			la("chạy lại không xoá gì thêm", V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), 0)
 			# Bản 3 nộp lại đúng video bản 1: Frappe cho dùng chung tệp, dọn bản 1 không được làm mất video đang chờ duyệt.

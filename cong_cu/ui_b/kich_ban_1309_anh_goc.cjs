@@ -22,5 +22,6 @@ module.exports = [
   { ten: 'v1309-1-designer', cho: '.gwrap', du_lieu: sach(brief({}, { nop_goc: true })), mo: mo },
   { ten: 'v1309-2-da-chon', cho: '.gwrap', du_lieu: Object.assign(sach(brief({}, { nop_goc: true })), { upload_file: { message: { name: 'F1', file_name: 'anh-goc.png', file_url: hinh('#b45309', 'Ảnh gốc') } } }), mo: async function (p) {
     await mo(p); var cho = p.waitForEvent('filechooser'); await p.click('#brfNTep'); await (await cho).setFiles({ name: 'anh-goc.png', mimeType: 'image/png', buffer: Buffer.from('gia') }); await p.waitForSelector('#brfNopGoc'); await p.waitForTimeout(400); } },
-  { ten: 'v1309-3-da-nop', cho: '.gwrap', du_lieu: sach(brief({ tep: [t('d1', 'Bản nộp', 'ban-ghep-xem-truoc.jpg', '#0f766e')].concat(GOC) }, { nop_goc: true, tao_bai: true })), mo: mo }
+  { ten: 'v1309-3-da-nop', cho: '.gwrap', du_lieu: sach(brief({ tep: [t('d1', 'Bản nộp', 'ban-ghep-xem-truoc.jpg', '#0f766e')].concat(GOC) }, { nop_goc: true, tao_bai: true })), mo: mo },
+  { ten: 'v1309-4-nhieu-tep', cho: '.gwrap', du_lieu: sach(brief({ tep: [t('d1', 'Bản nộp', 'ban-ghep-xem-truoc.jpg', '#0f766e')].concat(Array.from({ length: 30 }, function (_x, i) { return t('g' + i, 'Bản gốc', 'anh-goc-' + (i + 1) + '.jpg', '#b45309'); })) }, { nop_goc: true })), mo: mo }
 ];
