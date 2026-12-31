@@ -9,10 +9,11 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, add_months, cint, flt, getdate, today
 
-from vagabond import bao_gia_mua as bg, bao_tri as bt, soan_ma as sm, thiet_bi_mua as tbm, thue_don_mua as tm
+from vagabond import bao_gia_mua as bg, bao_tri as bt, danh_muc, soan_ma as sm, thiet_bi_mua as tbm, thue_don_mua as tm
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, chu_thu, dung, la
 from vagabond.khung.kiem_that.thu_bao_bi_1013 import _mon, _the_gioi
+from vagabond.khung.kiem_that.thu_ccdc_dung_ngay_524 import _tk_242
 from vagabond.khung.kiem_that.thu_bao_tri_838 import DIEM, bo_phan_ca
 from vagabond.khung.kiem_that.thu_don_mua_1056 import _loi
 from vagabond.khung.kiem_that.thu_ma_trung_992 import _nhom
@@ -35,6 +36,7 @@ def _hang(sl=3):
 	"""Đơn mua một máy, một khuôn, một đồ rẻ đã xác nhận."""
 	w = _the_gioi()
 	_nam_tai_chinh()
+	_tk_242()  # mã công cụ tự tick Đi 242
 	w.nhom = _nhom("Công cụ Dụng cụ")
 	w.can = _mon(w, "Cân đếm thử " + w.chu, custom_thuong_hieu="Hãng Giả", custom_quy_cach="vạch 1 g")
 	khuon, re = _mon(w, "Khuôn tròn thử %s 20 cm" % w.chu), _mon(w, "Cân tay thử " + w.chu)
@@ -183,7 +185,10 @@ def _chup_tem():
 @ca("v1287 thật: đồng ý bản soạn thì mở đúng một mã, hãng và model về đúng ô; bấm lại trả mã cũ; bản nháp không tự sinh mã; tài sản và người không có quyền bị chặn")
 def _tao_ma():
 	chu = chu_thu()
-	_nhom("Công cụ Dụng cụ")
+	_tk_242()
+	nhom = _nhom("Công cụ Dụng cụ")
+	if not danh_muc.tien_to_nhom(nhom):
+		frappe.db.set_value("Item Group", nhom, "custom_ma_master", "KTMS", update_modified=False)
 	dong = [{"viet": "Cân đếm %s Hãng Giả GG-30X" % chu, "goi": "Cân đếm " + chu, "hang": "Hãng Giả", "model": "GG-30X", "quy_cach": "", "loai": "thiet_bi", "dvt_viet": "", "gia": GIA, "bh": 12}]
 	dem = frappe.db.count("Item")
 	m = sm.gan([{"ma": "", "chon": []}], dong)[0]
@@ -191,7 +196,6 @@ def _tao_ma():
 	s = dict(m["soan"], ly_do="Loại hàng khác hẳn")
 	la("nháp", (s["ten"], s["quy_cach"], s["thuong_hieu"]), ("Cân đếm " + chu, "GG-30X", "Hãng Giả"))
 	dung("tài sản cố định", "Kế toán" in _loi(lambda: sm.tao(json.dumps(s), "", 30000000)))
-	from vagabond import danh_muc
 	with patch.object(danh_muc, "_duoc_tao", lambda: False):
 		dung("không có quyền tạo mã", "mới mở được" in _loi(lambda: sm.tao(json.dumps(s))))
 
