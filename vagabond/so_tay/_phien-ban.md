@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1275
+- Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: Mỗi thứ Sáu, Hôm nay của giám đốc có Điểm sáng trong tuần: tranh vẽ doanh thu bảy ngày, bánh tăng mạnh, lời khách khen, đơn đã giao, việc đội làm được. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+Mới: 08:00 thứ Sáu, nhóm Zalo Ban giám đốc nhận tin Điểm sáng trong tuần. | Điểm sáng trong tuần trên Hôm nay của giám đốc
+
 ## v1274
 - Đơn bánh mùa trên bảng Kiểm bánh ngày
 Mới: Kiểm bánh có khung Bánh mùa giao ngày này, liệt kê đơn bánh mùa của ngày đang xem. Khung chỉ để xem, không trừ vào Bán được. | Đơn bánh mùa trên bảng Kiểm bánh ngày

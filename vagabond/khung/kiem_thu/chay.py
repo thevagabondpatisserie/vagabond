@@ -439,6 +439,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_don_mua_1268,
 	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
 	thu_bon_so_lai_1046,
+	thu_diem_sang_tuan_1264,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
 	thu_tv_ipos_ct_828,
 	# #793 Sức khoẻ hệ thống trên Hôm nay của giám đốc: trạng thái, vòng đời sự cố, lượt quét.

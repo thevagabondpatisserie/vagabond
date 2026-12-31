@@ -33409,7 +33409,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1274';
+var APPVER = '1275';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -83514,12 +83514,185 @@ async function hslDoi(k) {
   try { hngdSl = await api('vagabond.dieu_hanh_sales.dat_che_do', { che_do: k }); busy(0); toast('Đã đổi chế độ'); } catch (e) { busy(0); return toast(errMsg(e), 5000); }
   if (con()) hslVe();
 }
+/* ===== Điểm sáng trong tuần, khối của màn Hôm nay của giám đốc (anh Việt duyệt bản vẽ 30/12/2026, xoay ba bìa mỗi tuần).
+   Bút vẽ là CC_CUA.hinh ở 87-cham-cong.js, cùng nét cánh cửa Vào ca, Ra ca; gọi lúc vẽ nên thứ tự ghép tệp không ảnh hưởng.
+   Máy chủ: vagabond.diem_sang_tuan.cho_man. Chiều cao nhà, toa tàu, diện tích hành tinh đúng tỉ lệ doanh thu từng ngày. ===== */
+var DST_BUT = (function () {
+  var M = '#1F3FA8', V = '#FFD23F', DO = '#FF6B5E', C = '#FF8A5C', R = '#52D8F0', L = '#5CCB7A', K = '#FFF3C4', D = '#2B4FC7', G = '#C98A5B', HG = '#FF9EB5', T = '#fff';
+  function H(p, s, o) { return CC_CUA.hinh(p, s, o); }
+  function ng(s) { var v = Math.sin(s * 91.7 + 13.1) * 10000; return (v - Math.floor(v) - .5) * 2; }
+  function o4(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+  function el(cx, cy, rx, ry, n) { var r = []; n = n || 12; for (var i = 0; i < n; i++) r.push([cx + Math.cos(i / n * 6.2832) * rx, cy + Math.sin(i / n * 6.2832) * (ry || rx)]); return r; }
+  function sao(cx, cy, r0) { var r = []; for (var i = 0; i < 10; i++) { var g = -1.5708 + i * .62832, k = i % 2 ? r0 * .45 : r0; r.push([cx + Math.cos(g) * k, cy + Math.sin(g) * k]); } return r; }
+  function kh(p, s, w, m, tron) { return H(p, s, { ho: 1, w: w || 1.8, muc: m || M, tron: tron, bien: .5 }); }
+  function chu(x, y, t, co, mau, dam, neo) { return '<text x="' + x + '" y="' + y + '" font-size="' + co + '" fill="' + (mau || M) + '" font-weight="' + (dam || 700) + '" text-anchor="' + (neo || 'middle') + '" stroke="none">' + h(t) + '</text>'; }
+  function svg(w, hh, than, nhan) { return '<svg viewBox="0 0 ' + w + ' ' + hh + '" width="100%" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + h(nhan || '') + '" style="display:block;font-family:inherit">' + than + '</svg>'; }
+  function meo(x, y, s, k) { k = k || 1; function p(a) { return a.map(function (b) { return [x + b[0] * k, y + b[1] * k]; }); }
+    return kh(p([[13, -6], [26, -10], [28, -26], [21, -32]]), s, 3, M, 1) + H(p([[-14, 0], [-15, -14], [-11, -32], [0, -38], [10, -32], [16, -14], [16, 0], [1, -1]]), s + 1, { to: C, w: 2.2, tron: 1, bien: .5 }) +
+      H(p([[-17, -43], [-16, -60], [-8, -53], [2, -54], [10, -61], [12, -44], [9, -36], [3, -31], [-8, -31], [-14, -35]]), s + 2, { to: C, w: 2.2, bien: .5 }) +
+      '<g fill="' + M + '"><circle cx="' + (x - 7 * k) + '" cy="' + (y - 43.5 * k) + '" r="' + 1.9 * k + '"/><circle cx="' + (x + 3.5 * k) + '" cy="' + (y - 44 * k) + '" r="' + 1.9 * k + '"/></g>' + kh(p([[-4, -39], [-1.5, -37.5], [1, -39]]), s + 3, 1.5); }
+  function thong(x, y, k, s) { var o = ''; for (var j = 0; j < 3; j++) { var t = y - 4 * k - 11 * j * k, r = (13 - j * 3) * k; o += H([[x - r, t], [x, t - 19 * k], [x + r, t]], s + j, { to: L, w: 2, bien: .5 }); } return kh([[x, y], [x, y - 5 * k]], s + 5, 2.4) + o; }
+
+  /* Bốn dáng nhà, chiều cao thân đúng tỉ lệ doanh thu */
+  function nha(x, day, w, hh, i, dinh) {
+    var y = day - hh, s = 100 + i * 17, mau = [C, R, HG, L, K, DO, V][i % 7], mai = [DO, D, D, DO, C, D, L][i % 7], o = '', mh = dinh ? 30 : Math.min(20, hh * .42), t = y + mh, a, b;
+    if (dinh) {
+      o += H([[x, day], [x, t], [x - 3, t], [x - 3, t - 10], [x + 7, t - 10], [x + 7, t - 4], [x + 15, t - 4], [x + 15, t - 10], [x + w - 15, t - 10], [x + w - 15, t - 4], [x + w - 7, t - 4], [x + w - 7, t - 10], [x + w + 3, t - 10], [x + w + 3, t], [x + w, t], [x + w, day]], s, { to: T, w: 2.6, bien: .5 });
+      o += kh([[x + w / 2, t - 10], [x + w / 2, y - 6]], s + 1, 2.4) + H([[x + w / 2, y - 6], [x + w / 2 + 22, y + 1], [x + w / 2, y + 8]], s + 2, { to: DO, w: 2, bien: .5 });
+    } else if (i % 3 === 1 || i % 3 === 0) {
+      o += H(o4(x, t, w, day - t), s, { to: mau, w: 2.4 }) + H([[x - 4, t + 1], [x + w / 2, y], [x + w + 4, t + 1]], s + 1, { to: mai, w: 2.4 });
+    } else {
+      o += H(o4(x, t, w, day - t), s, { to: mau, w: 2.4 }) + H([[x - 3, t], [x + 3, y], [x + w - 3, y], [x + w + 3, t]], s + 1, { to: mai, w: 2.4 });
+    }
+    var cua = Math.min(24, (day - t) * .72);
+    var hang = Math.floor((day - t - cua - 10) / 23);
+    for (a = 0; a < hang; a++) for (b = 0; b < 2; b++) { var vx = x + 7 + b * (w - 25), vy = t + 8 + a * 23; o += H(o4(vx, vy, 11, 13), s + 5 + a * 2 + b, { to: (a + b + i) % 4 === 3 ? '#D6F6FC' : V, w: 1.7, bien: .4 }); }
+    o += H([[x + w / 2 - 7, day], [x + w / 2 - 7, day - cua + 5], [x + w / 2, day - cua], [x + w / 2 + 7, day - cua + 5], [x + w / 2 + 7, day]], s + 40, { to: dinh ? V : T, w: 1.9, bien: .4 });
+    return o;
+  }
+  function pho(ds, dinh) {
+    var W = 358, day = 318, max = Math.max.apply(0, ds.map(function (d) { return d.t; })), o = '', i;
+    [[30, 34], [92, 16], [118, 88], [150, 60], [205, 22], [236, 92], [262, 52], [318, 122], [342, 46], [286, 150], [226, 160], [190, 118], [338, 190], [262, 206], [24, 130], [306, 228]].forEach(function (a, k) { o += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + (2 + (k % 3) * .6) + '" fill="#fff"/>'; });
+    o += H(el(306, 52, 25), 3, { to: K, tron: 1, w: 2.4 }) + kh([[297, 47], [301, 50]], 4, 1.8) + kh([[309, 46], [313, 49]], 5, 1.8) + kh([[299, 60], [305, 64], [312, 59]], 6, 1.8, M, 1);
+    o += H([[-6, day - 4], [40, day - 8], [110, day - 3], [190, day - 8], [270, day - 3], [364, day - 7], [364, 372], [-6, 372]], 8, { to: T, w: 2.4, tron: 0 });
+    ds.forEach(function (d, k) { var w = 37, x = 11 + k * 48.6, hh = Math.max(26, 196 * d.t / max), dn = k === dinh; o += nha(x, day, w, hh, k, dn); o += chu(x + w / 2, day - hh - (dn ? 13 : 7), Math.round(d.t), dn ? 19 : 15, '#14286e', 700) + chu(x + w / 2, day + 19, d.thu, 14, M, 700) + chu(x + w / 2, day + 36, nghep(d.ngay), 13.5, '#475467', 500); });
+    return svg(W, 362, o, nhanSo(ds, 'nhà càng cao'));
+  }
+  /* THUẦN: chỗ đứng của bảy hành tinh. Hai hàng, ba ngày đầu đi sang phải, bốn ngày sau vòng lại; bán kính chung co vừa
+     bề ngang nên tuần nào bảy ngày bán đều nhau hành tinh cũng không đè lên nhau. */
+  function cho(ds, dinh) {
+    var W = 358, t = ds.map(function (d) { return Math.sqrt(Math.max(0, d.t) / (ds[dinh].t || 1)); }), hang = [[0, 1, 2], [6, 5, 4, 3]], R = 57;
+    function nua(i, r) { return Math.max(33, i === dinh ? r + 25 : r + 3); }
+    function bk(i) { return Math.max(17, R * t[i]); }
+    while (R > 20 && hang.some(function (g) { return g.reduce(function (a, i) { return a + 2 * nua(i, bk(i)); }, 0) > W; })) R -= 1;
+    var ra = [], y = 34;
+    hang.forEach(function (g) {
+      var cao = Math.max.apply(0, g.map(bk)), du = (W - g.reduce(function (a, i) { return a + 2 * nua(i, bk(i)); }, 0)) / g.length, x = 0;
+      g.forEach(function (i) { var n = nua(i, bk(i)); ra[i] = { x: x + n + du / 2, y: y + cao, r: bk(i) }; x += 2 * n + du; });
+      y += 2 * cao + 34;
+    });
+    return { p: ra, cao: y + 2 };
+  }
+  function vutru(ds, dinh) {
+    var c = cho(ds, dinh), P = c.p, o = '', mau = [C, V, R, L, HG, K, DO], i;
+    for (i = 0; i < 40; i++) {
+      var x = 179 + ng(i + 2) * 172, y = c.cao / 2 + ng(i + 41) * (c.cao / 2 - 8);
+      if (P.some(function (p) { return Math.abs(x - p.x) < Math.max(40, p.r + 8) && y > p.y - p.r - 8 && y < p.y + p.r + 28; })) continue;
+      o += i % 4 ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.7" fill="#fff"/>' : H(sao(x, y, 5), i, { to: V, khongVien: 1, bien: .4 });
+    }
+    ds.forEach(function (d, k) {
+      var p = P[k], r = p.r, dn = k === dinh;
+      function vanh(a, b) { var q = []; for (var g = a; g <= b + .01; g += (b - a) / 12) { var u = Math.cos(g) * (r + 23), v = Math.sin(g) * 17; q.push([p.x + u * .966 + v * .259, p.y - u * .259 + v * .966]); } return kh(q, 70, 4.5, T, 1); }
+      if (dn) o += vanh(Math.PI, 2 * Math.PI);
+      o += H(el(p.x, p.y, r, r, 14), 50 + k, { to: mau[k], tron: 1, muc: T, w: 2.6 });
+      if (!dn && r > 30) o += kh([[p.x - r * .7, p.y + r * .5], [p.x, p.y + r * .66], [p.x + r * .66, p.y + r * .5]], 80 + k, 1.8, T, 1);
+      if (dn) o += vanh(0, Math.PI);
+      o += chu(p.x, p.y + (dn ? -4 : 6), Math.round(d.t), dn && r > 45 ? 27 : r > 30 ? 19 : 15, '#14286e') + chu(p.x, p.y + r + 19, d.thu + ' ' + nghep(d.ngay), 13.5, T, 600);
+    });
+    o += '<g transform="translate(318 12) rotate(-118) scale(.8)">' + H([[-9, 14], [-9, -6], [0, -22], [9, -6], [9, 14]], 90, { to: T, w: 2.2, muc: T }) + H(el(0, -3, 4.5), 91, { to: R, tron: 1, w: 1.8 }) + H([[-5, 16], [0, 30], [5, 16]], 92, { to: DO, muc: V, w: 1.8 }) + H([[-9, 4], [-17, 16], [-9, 14]], 93, { to: DO, muc: T, w: 1.8 }) + H([[9, 4], [17, 16], [9, 14]], 94, { to: DO, muc: T, w: 1.8 }) + '</g>';
+    return svg(358, Math.round(c.cao), o, nhanSo(ds, 'hành tinh càng to'));
+  }
+  /* 06/02 thành 6/2 cho vừa dưới từng toa tàu. */
+  function nghep(s) { return String(s).split('/').map(Number).join('/'); }
+  function nhanSo(ds, y) { return 'Doanh thu bảy ngày, đơn vị triệu, ' + y + ' là ngày bán càng nhiều: ' + ds.map(function (d) { return d.thu + ' ' + d.ngay + ' ' + Math.round(d.t); }).join(', '); }
+  function tau(ds, dinh) {
+    var W = 358, day = 262, mx = dinh < 4 ? 276 : 62, max = Math.max.apply(0, ds.map(function (d) { return d.t; })), o = '', mau = [DO, C, R, L, HG, K, R];
+    o += H(el(mx, 62, 30, 30, 14), 1, { to: K, tron: 1, w: 2.4 }); for (var g = 0; g < 9; g++) { var a = g / 9 * 6.28; o += kh([[mx + Math.cos(a) * 38, 62 + Math.sin(a) * 38], [mx + Math.cos(a) * 48, 62 + Math.sin(a) * 48]], 2 + g, 2.4); }
+    o += H([[-6, 214], [50, 158], [110, 196], [180, 140], [250, 200], [310, 162], [364, 196], [364, 266], [-6, 266]], 14, { to: L, tron: 1, w: 2.2 });
+    o += H([[-6, day + 9], [364, day + 8], [364, 320], [-6, 320]], 15, { to: T, w: 2.4 });
+    for (g = 0; g < 13; g++) o += kh([[8 + g * 29, day + 10], [4 + g * 29, day + 18]], 16 + g, 2);
+    ds.forEach(function (d, k) { var w = 38, x = 4 + k * 43.6, hh = Math.max(28, 178 * d.t / max), dn = k === dinh;
+      o += kh([[x + w, day - 10], [x + w + 6, day - 10]], 30 + k, 3);
+      o += H(o4(x, day - hh, w, hh - 6), 40 + k, { to: mau[k], w: 2.5 });
+      if (hh > 60) o += H(o4(x + 7, day - hh + 28, w - 14, 17), 50 + k, { to: '#D6F6FC', w: 1.9, bien: .5 });
+      if (hh > 96) for (var j = 0; j < Math.floor((hh - 62) / 26); j++) o += kh([[x + 7, day - hh + 62 + j * 26], [x + w - 7, day - hh + 62 + j * 26]], 60 + k * 5 + j, 1.8);
+      if (dn) o += H(sao(x + w / 2, day - hh - 15, 12), 71, { to: DO, w: 2, bien: .5 });
+      o += H(el(x + 10, day, 6.5, 6.5, 9), 80 + k, { to: V, tron: 1, w: 2.2, bien: .5 }) + H(el(x + w - 10, day, 6.5, 6.5, 9), 90 + k, { to: V, tron: 1, w: 2.2, bien: .5 });
+      o += chu(x + w / 2, day - hh + (hh > 40 ? 19 : 17), Math.round(d.t), dn ? 16.5 : 15, '#14286e') + chu(x + w / 2, day + 34, d.thu, 14) + chu(x + w / 2, day + 50, nghep(d.ngay), 13.5, '#475467', 500); });
+    o += H(o4(309, day - 46, 18, 40), 130, { to: D, w: 2.4 }) + H(o4(313, day - 40, 10, 11), 131, { to: V, w: 1.7, bien: .3 }) + kh([[305, day - 47], [331, day - 48]], 132, 3.4) + H([[327, day - 29], [349, day - 28], [353, day - 18], [350, day - 6], [327, day - 6]], 133, { to: R, w: 2.4 }) + H([[338, day - 29], [336, day - 43], [347, day - 43], [345, day - 29]], 134, { to: DO, w: 2 });
+    [[340, 56, 6], [331, 71, 8], [318, 88, 11]].forEach(function (a, k) { o += H(el(a[0], day - a[1], a[2] + 2, a[2], 9), 135 + k, { to: T, tron: 1, w: 2 }); });
+    o += H(el(317, day, 7, 7, 9), 140, { to: V, tron: 1, w: 2.2, bien: .5 }) + H(el(341, day, 7, 7, 9), 141, { to: V, tron: 1, w: 2.2, bien: .5 });
+    return svg(W, 320, o, nhanSo(ds, 'toa càng cao'));
+  }
+  /* bánh theo loại */
+  function dia(cx, y, s) { return H(el(cx, y, 45, 7, 12), s, { to: T, tron: 1, w: 2.2 }) + H([[cx - 9, y + 7], [cx - 6, y + 20], [cx - 17, y + 26], [cx + 17, y + 26], [cx + 6, y + 20], [cx + 9, y + 7]], s + 1, { to: T, w: 2.2 }); }
+  function khucCay(cx, y, s) { return H([[cx - 34, y - 30], [cx + 26, y - 31], [cx + 35, y - 17], [cx + 27, y - 3], [cx - 33, y - 2], [cx - 39, y - 16]], s, { to: L, w: 2.3 }) + H(el(cx + 27, y - 17, 10, 14, 10), s + 1, { to: K, tron: 1, w: 2 }) + kh([[cx + 27, y - 24], [cx + 32, y - 17], [cx + 27, y - 11], [cx + 23, y - 17], [cx + 27, y - 19]], s + 2, 1.7, M, 1) +
+    kh([[cx - 28, y - 20], [cx - 12, y - 21]], s + 3) + kh([[cx - 20, y - 11], [cx + 6, y - 11]], s + 4) + H(el(cx - 14, y - 36, 5, 5, 8), s + 5, { to: DO, tron: 1, w: 1.8 }) + H(el(cx - 4, y - 37, 5, 5, 8), s + 6, { to: DO, tron: 1, w: 1.8 }) + thong(cx + 11, y - 30, .85, s + 8); }
+  function lat(cx, y, s, m1, m2, tren) { var o = H([[cx - 36, y - 26], [cx + 34, y - 36], [cx + 34, y - 4], [cx - 36, y - 2]], s, { to: m1, w: 2.3 }) + H([[cx - 36, y - 26], [cx + 12, y - 52], [cx + 34, y - 36]], s + 1, { to: m2, w: 2.3 }) + kh([[cx - 34, y - 18], [cx + 33, y - 25]], s + 2, 3, T) + kh([[cx - 34, y - 10], [cx + 33, y - 14]], s + 3, 3, T);
+    return o + (tren === 'sao' ? H(sao(cx + 8, y - 54, 11), s + 4, { to: V, w: 1.9, bien: .4 }) : H(el(cx + 8, y - 51, 8, 8, 9), s + 4, { to: DO, tron: 1, w: 2 }) + kh([[cx + 9, y - 59], [cx + 15, y - 68]], s + 5, 1.9)); }
+  function banh(ds) {
+    var o = '', X = [60, 179, 298], dy = [82, 108, 122];
+    o += H([[8, 178], [350, 176], [350, 188], [8, 189]], 1, { to: G, w: 2.4 });
+    ds.forEach(function (d, k) { var y = dy[k] - 0; var bh = 176 - (y + 26); if (bh > 3) o += H(o4(X[k] - 36, y + 26, 72, bh), 5 + k, { to: [R, HG, V][k], w: 2.3 }) + (bh > 20 ? chu(X[k], y + 26 + bh / 2 + 8, String(k + 1), 22, '#14286e') : ''); o += dia(X[k], y, 10 + k * 4) + (d.hinh === 'khuc' ? khucCay(X[k], y - 4, 30) : lat(X[k], y - 4, 40 + k * 9, k === 1 ? HG : K, k === 1 ? DO : R, k === 1 ? '' : 'sao')); });
+    [[118, 40], [240, 34], [122, 92], [236, 86]].forEach(function (a, k) { o += H(sao(a[0], a[1], 6), 90 + k, { to: V, w: 1.5, bien: .4 }); });
+    return svg(358, 194, o, 'Bánh tăng mạnh nhất: ' + ds.map(function (d) { return d.ten; }).join(', '));
+  }
+  function nguoi(k0) { var o = '', da = [C, R, V, L, HG]; for (var i = 0; i < 10; i++) { var x = 20 + i * 35.3, y = 66 - (i % 3) * 3, q = i < k0, m = q ? da[i % 5] : T; o += H([[x - 12, 84], [x - 11, y - 18 + 10], [x, y - 14], [x + 11, y - 8], [x + 12, 84]], 10 + i, { to: m, w: 2, tron: 0 }) + H(el(x, y - 25, 9.5, 10, 10), 30 + i, { to: q ? K : T, tron: 1, w: 2 }) + '<g fill="' + M + '"><circle cx="' + (x - 3.3) + '" cy="' + (y - 26) + '" r="1.3"/><circle cx="' + (x + 3.3) + '" cy="' + (y - 26) + '" r="1.3"/></g>' + kh([[x - 3, y - 21], [x, y - 19.6], [x + 3, y - 21]], 50 + i, 1.3) + (q ? H([[x, y - 0], [x - 5, y - 5], [x - 2.5, y - 8], [x, y - 5.5], [x + 2.5, y - 8], [x + 5, y - 5]], 70 + i, { to: DO, w: 1.3, bien: .2 }) : ''); } return svg(358, 88, o + kh([[4, 85], [354, 84]], 99, 2.6), 'Khách quen trong mười khách'); }
+  function xe() {
+    var o = H([[-6, 96], [40, 70], [96, 88], [160, 58], [230, 90], [300, 66], [364, 88], [364, 142], [-6, 142]], 1, { to: L, tron: 1, w: 2.2 }) + H([[-6, 134], [364, 132], [364, 160], [-6, 160]], 2, { to: T, w: 2.4 });
+    o += H([[18, 40], [26, 26], [42, 28], [52, 18], [68, 26], [76, 38], [60, 44], [30, 44]], 3, { to: T, tron: 1, w: 2 }) + H([[262, 28], [272, 14], [290, 18], [302, 10], [318, 20], [322, 32], [300, 36], [274, 36]], 4, { to: T, tron: 1, w: 2 });
+    o += thong(322, 134, 1.1, 5) + thong(34, 134, .9, 12) + H(o4(278, 104, 26, 28), 16, { to: K, w: 2.1 }) + H([[273, 105], [291, 90], [309, 105]], 17, { to: DO, w: 2.1 }) + H(o4(287, 116, 9, 16), 18, { to: V, w: 1.6, bien: .3 });
+    /* thùng bánh chồng */
+    [[118, 78, 38, 26, DO], [121, 55, 32, 23, V], [125, 35, 25, 20, HG]].forEach(function (b, k) { o += H(o4(b[0], b[1], b[2], b[3]), 20 + k, { to: b[4], w: 2.2 }) + kh([[b[0] + b[2] / 2, b[1] + 1], [b[0] + b[2] / 2, b[1] + b[3] - 1]], 25 + k, 2, T); }); o += kh([[137, 35], [129, 26], [136, 27], [138, 34], [143, 25], [148, 28], [139, 35]], 29, 2, M, 1);
+    o += H([[112, 118], [116, 106], [160, 105], [168, 118], [186, 118], [196, 84], [204, 84], [212, 118], [208, 126], [116, 126]], 30, { to: R, w: 2.5 }) + kh([[199, 86], [196, 76], [207, 73]], 31, 3) + H(el(206, 93, 5, 5, 8), 32, { to: V, tron: 1, w: 1.9 });
+    o += H([[162, 104], [160, 76], [170, 66], [181, 74], [184, 104]], 33, { to: C, w: 2.3 }) + kh([[176, 78], [188, 84], [198, 77]], 34, 3) + kh([[178, 104], [186, 116]], 35, 3.4) + H(el(172, 53, 12, 12, 11), 36, { to: K, tron: 1, w: 2.2 }) + H([[159, 52], [160, 40], [172, 35], [184, 41], [185, 50]], 37, { to: D, w: 2.2 }) + '<circle cx="178" cy="54" r="1.7" fill="' + M + '"/>' + kh([[174, 59], [177, 60], [180, 58]], 38, 1.5);
+    o += H(el(128, 130, 12, 12, 11), 40, { to: T, tron: 1, w: 2.8 }) + H(el(204, 130, 12, 12, 11), 41, { to: T, tron: 1, w: 2.8 }) + H(el(128, 130, 3, 3, 6), 42, { to: M, tron: 1, w: 1.4 }) + H(el(204, 130, 3, 3, 6), 43, { to: M, tron: 1, w: 1.4 });
+    [[66, 92, 100], [58, 104, 104], [72, 80, 116]].forEach(function (a, k) { o += kh([[a[0], a[2]], [a[1], a[2]]], 45 + k, 2.4, T); });
+    return svg(358, 154, o, 'Xe giao bánh');
+  }
+  function thu() { return svg(150, 96, H([[22, 34], [112, 24], [120, 74], [30, 84]], 1, { to: T, w: 2.4 }) + kh([[22, 34], [72, 58], [112, 24]], 2, 2.2) + H([[70, 47], [64, 40], [67, 35], [71, 38], [75, 34], [79, 39]], 3, { to: DO, w: 1.7, bien: .2 }) + kh([[4, 50], [15, 49]], 4, 2.2) + kh([[2, 64], [18, 63]], 5, 2.2) + H(sao(134, 20, 9), 6, { to: V, w: 1.8, bien: .4 }), 'Lá thư'); }
+  function cup() { return svg(150, 96, H([[46, 14], [104, 13], [100, 42], [88, 56], [62, 56], [50, 42]], 1, { to: V, w: 2.4 }) + kh([[47, 20], [31, 20], [34, 38], [52, 42]], 2, 2.4, M, 1) + kh([[103, 20], [119, 19], [116, 37], [98, 42]], 3, 2.4, M, 1) + H([[70, 56], [80, 56], [82, 72], [68, 72]], 4, { to: V, w: 2.2 }) + H(o4(56, 72, 38, 13), 5, { to: C, w: 2.2 }) + H(sao(75, 33, 11), 6, { to: T, w: 1.8, bien: .4 }), 'Cúp'); }
+  function dem() { return svg(358, 120, H(el(300, 36, 20), 1, { to: K, tron: 1, muc: T, w: 2.2 }) + [[40, 24, 7], [96, 50, 5], [150, 18, 6], [226, 40, 5], [252, 14, 4]].map(function (a, k) { return H(sao(a[0], a[1], a[2]), 5 + k, { to: V, khongVien: 1, bien: .4 }); }).join('') + H([[-6, 96], [60, 84], [140, 96], [220, 84], [300, 95], [364, 86], [364, 126], [-6, 126]], 12, { to: T, tron: 1, muc: T }) + H(o4(98, 62, 40, 32), 13, { to: C, w: 2.3 }) + H([[91, 63], [118, 42], [145, 63]], 14, { to: DO, w: 2.3 }) + H(o4(112, 74, 12, 20), 15, { to: V, w: 1.9, bien: .4 }) + thong(66, 92, 1, 20) + meo(178, 95, 30, .72), 'Đêm yên'); }
+
+  var CSS = '<style>.bct{border-radius:26px;overflow:hidden;background:#FFFDF6;border:2.5px solid #1F3FA8;color:#121619;margin:4px auto 18px;max-width:520px}.bct *{box-sizing:border-box}@font-face{font-family:"Vagabond Sans";font-weight:400;src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}.bct .te{font-family:"Vagabond Sans",var(--ui-font,sans-serif);font-weight:400;line-height:1.05;letter-spacing:.01em;-webkit-text-stroke:.7px currentColor}.bct .ph{padding:22px 18px 4px}.bct .td{font-size:36px;color:#1F3FA8;margin:0 0 6px}.bct .ba{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;padding:8px 0 4px}.bct .so{font-size:30px;font-weight:700;color:#1F3FA8;line-height:1.1}.bct .nho{font-size:13.5px;line-height:1.4;color:#475467}.bct .ten{overflow-wrap:anywhere;font-size:14.5px;font-weight:700;line-height:1.3}.bct .song{height:14px;margin:16px 18px 0;background:none}.bct p{margin:6px 0;font-size:15.5px;line-height:1.5}</style>';
+  function song(s) { var p = []; for (var i = 0; i <= 18; i++) p.push([4 + i * 18, 7 + (i % 2 ? 4 : -4)]); return '<div class="song">' + svg(332, 14, kh(p, s, 2, '#1F3FA8', 1)) + '</div>'; }
+  var KIEU = { pho: ['#52D8F0', '#14286e', pho, 'Nhà càng cao, bán càng nhiều. Đơn vị: triệu'], vutru: ['#2B4FC7', '#fff', vutru, 'Hành tinh càng to, bán càng nhiều. Đơn vị: triệu'], tau: ['#FFD23F', '#14286e', tau, 'Toa càng cao, bán càng nhiều. Đơn vị: triệu'] };
+  function bia(d, k) { var q = KIEU[k]; return '<div style="background:' + q[0] + ';color:' + q[1] + '"><div style="padding:20px 18px 0"><div style="font-size:14px;font-weight:600">' + h(d.khoang) + '</div><div class="te" style="font-size:46px;margin:6px 0 12px">Điểm sáng trong tuần</div><div style="display:flex;flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:42px;font-weight:700;line-height:1">' + h(d.dt) + '</span><span style="font-size:19px;font-weight:700">triệu</span></div><div style="font-size:15px;font-weight:600;margin-top:6px">' + h(d.so_voi || 'Tuần trước chưa có số để so') + '</div></div>' + q[2](d.ngay, d.dinh) + '<div style="padding:' + (k === 'vutru' ? '4px' : '9px') + ' 18px 13px;font-size:13.5px;font-weight:500;background:' + (k === 'vutru' ? q[0] : '#fff') + ';color:' + (k === 'vutru' ? '#fff' : '#475467') + '">' + h(q[3]) + '</div></div>'; }
+  function nut(t, mo) { return '<div style="padding:12px 18px 18px;background:#FFFDF6"><button type="button" data-dstmo="' + (mo ? 1 : 0) + '" aria-expanded="' + !mo + '" style="width:100%;min-height:50px;border:0;border-radius:16px;background:#1F3FA8;color:#fff;font:700 16px/1.2 var(--ui-font,sans-serif);margin:0;cursor:pointer">' + h(t) + '</button></div>'; }
+  function the(mau, hinh, so, ten, nho) { return '<div style="background:' + mau + ';border-radius:20px;padding:12px 12px 14px"><div style="max-width:170px">' + hinh + '</div><div class="so">' + h(so) + '</div><div class="ten">' + h(ten) + '</div>' + (nho ? '<div class="nho">' + h(nho) + '</div>' : '') + '</div>'; }
+  /* Phần nào tuần đó không có gì thì bỏ hẳn, không vẽ khung rỗng. */
+  function than(d) {
+    var ph = [], so = money, v = d.viec || [], cau = CC_CAU_RA[d.tuan % CC_CAU_RA.length];
+    function mot(t, c) { return '<div class="ph"><div class="te td">' + h(t) + '</div>' + c + '</div>'; }
+    if ((d.banh || []).length) ph.push(mot('Bánh tăng mạnh nhất', '<div class="nho">Xếp theo tiền bán tăng thêm so với tuần trước</div>' + banh(d.banh) + '<div class="ba">' + d.banh.map(function (b) { return '<div style="min-width:0"><div class="so">' + h(so(b.sl)) + '</div><div class="ten">' + h(b.ten) + '</div><div class="nho">' + h('tuần trước ' + so(b.cu)) + '</div></div>'; }).join('') + '</div>'));
+    var kh1 = d.khen ? '<div style="display:flex;flex-direction:row;align-items:flex-end;gap:4px;margin:6px 0 2px"><div style="flex:none;width:92px">' + svg(92, 92, meo(42, 86, 60, 1.35), 'Con mèo') + '</div><div style="flex:1;min-width:0;border:2.4px solid #1F3FA8;border-radius:22px 20px 24px 5px;background:#fff;padding:13px 15px;margin-bottom:22px"><div style="font-size:' + (d.khen.length > 60 ? 16 : 21) + 'px;font-weight:700;line-height:1.35;overflow-wrap:anywhere">“' + h(d.khen) + '”</div><div class="nho" style="margin-top:3px">Khách viết trên Google</div></div></div>' : '';
+    if (d.sao) kh1 += '<div aria-hidden="true" style="display:flex;flex-direction:row;margin:2px -2px 2px">' + Array.apply(0, Array(Math.min(10, d.sao))).map(function (_, i) { return '<div style="flex:1;min-width:0;max-width:42px">' + ccSaoTay(i).replace('width="42" height="42"', 'width="100%"') + '</div>'; }).join('') + '</div><p><b>' + h(so(d.sao) + ' đánh giá 5 sao') + '</b>' + h(', tuần trước ' + so(d.sao_cu) + '.' + (d.gg_het ? (d.gg > 1 ? ' Cả ' + so(d.gg) + ' đánh giá đều đã được trả lời.' : ' Đã trả lời khách.') : '')) + '</p>';
+    if (d.khach) kh1 += '<div style="height:12px"></div>' + nguoi(d.quen10) + '<p style="margin-top:10px"><b>' + h(so(d.khach) + ' khách mua') + '</b>' + h(', tuần trước ' + so(d.khach_cu) + '.' + (d.quen10 ? ' Cứ 10 khách thì khoảng ' + d.quen10 + ' người là khách quen.' : '')) + '</p>';
+    if (kh1) ph.push(mot('Khách khen, khách quay lại', kh1));
+    if (d.giao) ph.push('<div class="ph"><div class="te td">Bánh tới tay khách</div></div><div style="background:#52D8F0;margin-top:6px;border-top:2.4px solid #1F3FA8;border-bottom:2.4px solid #1F3FA8">' + xe() + '</div><div style="padding:12px 18px 0"><div style="display:flex;flex-direction:row;align-items:baseline;gap:8px"><span class="so" style="font-size:40px">' + h(so(d.giao)) + '</span><b style="font-size:17px">đơn đã giao xong</b></div><p>' + h('Tuần trước ' + so(d.giao_cu) + '. Riêng ngày ' + d.giao_ngay + ' giao xong ' + so(d.giao_dinh) + ' đơn.') + '</p></div>');
+    var o = [];
+    if (d.tin) o.push(the('#FFE3EA', thu(), so(d.tin), 'tin Sales trả lời khách', d.tin_cu ? 'Tuần trước ' + so(d.tin_cu) : 'Trả lời ngay trong Madeleine'));
+    if (v.length) o.push(the('#DDF7E4', cup(), v[0].xong + '/' + v[0].tong, 'việc trong ca của ' + v[0].bo_phan, v[1] ? v[1].bo_phan + ' làm xong ' + v[1].xong + '/' + v[1].tong : ''));
+    if (o.length) ph.push(mot('Đội mình làm được', '<div style="display:grid;grid-template-columns:repeat(' + o.length + ',minmax(0,1fr));gap:10px;margin-top:6px">' + o.join('') + '</div>'));
+    return ph.map(function (x, i) { return (i ? song(i * 2 + 1) : '') + x; }).join('') +
+      '<div style="background:#2B4FC7;color:#fff;margin-top:22px"><div style="padding:22px 18px 0"><div class="te" style="font-size:36px">Nhìn lại</div>' + (d.nhin || []).map(function (c) { return '<p style="color:#fff">' + h(c) + '</p>'; }).join('') + '<div style="font-size:18px;font-weight:600;line-height:1.45;margin-top:14px">“' + h(cau.c) + '”</div><div style="font-size:13.5px;margin-top:3px">' + h(cau.tg) + '</div></div>' + dem() + '</div>';
+  }
+  return { cho: cho, ve: function (d, het) { return CSS + '<div class="bct" data-bct="' + h(d.kieu) + '">' + bia(d, KIEU[d.kieu] ? d.kieu : 'pho') + (het ? than(d) + nut('Thu gọn', 0) : nut('Xem cả tuần', 1)) + '</div>'; } };
+})();
+/* Khối trên màn Hôm nay của giám đốc, không phải màn mới (anh Việt 30/12/2026). Thứ Sáu đứng đầu màn; ngày khác nhường
+   chỗ cho Anh cần quyết, đứng ngay dưới. */
+var dstMo = 0;
+function dstThuSau(luc) { var m = /^(\d+)-(\d+)-(\d+)/.exec(String(luc || '')); return !!m && new Date(+m[1], m[2] - 1, +m[3], 12).getDay() === 5; }
+function dstKhoi(d) {
+  if (!d) return '';
+  if (d.dang_tinh) return hngdTieuDe('Điểm sáng trong tuần') + '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Máy đang tính lần đầu sau khi cập nhật. Mở lại màn này sau vài phút.</div>';
+  return '<div id="hngdDst" style="margin-top:12px">' + DST_BUT.ve(d, dstMo) + '</div>';
+}
+function dstBam(t) {
+  var b = t.closest('[data-dstmo]'), o = document.getElementById('hngdDst');
+  if (!b || !o) return false;
+  dstMo = +b.dataset.dstmo;
+  o.innerHTML = DST_BUT.ve((hngdKq || {}).diem_sang, dstMo);
+  if (!dstMo) o.scrollIntoView({ block: 'start' });
+  return true;
+}
 function hngdVe() {
   var kq = hngdKq || {}, d = kq.dau || {}, c = kq.cho_anh || {};
+  var ds = dstKhoi(kq.diem_sang), sau = dstThuSau(kq.luc);
   var html = '<div class="hngd" style="padding-bottom:24px"><style>.hngd .btn{width:auto!important;margin:0!important;padding-left:16px!important;padding-right:16px!important;flex:none!important}</style>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 4px 10px">' + h(hngdNgay() + ' · số đọc lúc ' + String(kq.luc || '').slice(11, 16)) + '</div>' +
-    hngdBaSo(d) +
-    hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
+    (sau ? ds : '') + hngdBaSo(d) +
+    hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) + (sau ? '' : ds) +
     '<div id="hngdSales">' + hslKhoi() + '</div>' +
     '<div id="hngdZalo">' + hzlKhoi() + '</div>' +
     '<div id="hngdThu">' + hthKhoi() + '</div>' +
@@ -83552,6 +83725,7 @@ function hngdBam(e) {
   if (t.closest('[data-hzhca]')) return hzhDuyetCa();
   if (t.closest('[data-hzlhet]')) { hzlHet = 1; return hzlVe(); }
   if (t.closest('[data-hzlhet2]')) { hzlHet2 = 1; return hzlVe(); }
+  if (dstBam(t)) return;
   if (hthBam(t)) return;
   var sl = t.closest('[data-hslche]');
   if (sl) return hslDoi(sl.dataset.hslche);
@@ -83575,7 +83749,7 @@ async function scrHomNayGd() {
   frame('Hôm nay của giám đốc', ccCho('Đang gom việc của anh...'));
   try { hngdKq = await api('vagabond.hom_nay_gd.tong_hop', {}); }
   catch (e) { var k0 = frame('Hôm nay của giám đốc', ccLoi(errMsg(e), 'data-hngdthu="1"')); k0.onclick = hngdBam; return; }
-  hngdZl = null; hzlHet = 0; hzlHet2 = 0; hzhKhung = null; hthDl = null; hthHet = 0; hngdSl = null;
+  hngdZl = null; hzlHet = 0; hzlHet2 = 0; hzhKhung = null; hthDl = null; hthHet = 0; hngdSl = null; dstMo = 0;
   hngdVe();
   hslTai();
   hzlTai();

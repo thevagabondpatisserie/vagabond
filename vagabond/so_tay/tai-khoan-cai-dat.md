@@ -1627,6 +1627,34 @@ Phần này chỉ hiện khi có tin đang chờ. Bấm một tin để xem ngư
 - Lần đầu gửi cho ai thì chọn đúng khung chat, lần sau hệ thống nhớ.
 - Tài khoản soạn tin cần vai VGB - Soạn Zalo giám đốc. Vai này chỉ đọc được câu nhân viên đang hỏi trong các chat đã chọn, không đọc được cuộc khác.
 
+## Điểm sáng trong tuần trên Hôm nay của giám đốc
+Từ khoá: điểm sáng trong tuần, báo cáo tuần, báo cáo thứ Sáu, nhìn lại một tuần, bánh tăng mạnh nhất
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Điểm sáng trong tuần | [[Xem cả tuần]], [[Thu gọn]] |
+
+Hệ thống tự làm. Mỗi tuần từ thứ Sáu tới hết thứ Năm. Sáng thứ Sáu có tuần mới, mỗi tuần một bìa.
+
+1. Mở Hôm nay của giám đốc. Thứ Sáu phần này đứng đầu màn, ngày khác đứng dưới Anh cần quyết.
+2. Nhà, toa tàu càng cao hay hành tinh càng to thì ngày đó bán càng nhiều. Số ghi trên hình là triệu đồng.
+3. Bấm [[Xem cả tuần]] để xem bánh, khách, giao hàng và việc đội làm được.
+4. 08:00 thứ Sáu nhóm Zalo Ban giám đốc nhận tin tóm tắt.
+
+| Số | Lấy từ đâu |
+|---|---|
+| Doanh thu | Hoá đơn đã ghi sổ, tiền sau thuế, đã trừ hàng trả. Không tính tạm tính, đã huỷ, hàng tặng |
+| Bánh tăng mạnh nhất | Tiền bán tăng thêm so với tuần trước. Không tính đồ uống, phụ kiện, tiệc, khoá học |
+| Khách mua, khách quen | Khách có hồ sơ. Khách quen là khách đã có hoá đơn trên app trước tuần này |
+| Đơn đã giao xong | Phiếu giao hàng Đã giao. Không tính khách tự lấy, chuyển kho |
+| Tin Sales trả lời khách | Tin gửi từ Madeleine. Không đếm chat riêng của từng người |
+| Việc trong ca | Bộ phận có từ 10 việc và làm xong từ 90% |
+
+**Lưu ý**
+- Số tính lại lúc 05:20 mỗi sáng, nên hoá đơn ghi sổ trễ vẫn được cộng vào.
+- Tuần có đơn rất lớn thì phần Nhìn lại ghi thêm mức tăng, giảm khi không tính các đơn đó.
+- Phần nào tuần đó không có số thì không hiện.
+
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp
 
