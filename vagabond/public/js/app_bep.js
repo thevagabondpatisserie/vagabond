@@ -23981,8 +23981,10 @@ function posThemTuAnh(d, m) {
   else d.mon.push({ item_code: x.name, ten: x.item_name, qty: m.qty, rate: gia, anh: x.image || '', nhom: x.item_group || '', tc: [], gc: m.gc || '', viet: m.viet || '' });
   return true;
 }
+/* Mã bỏ đầu GF-, XSM-: thu ngân gõ tắt 689 vẫn là GF-689. */
+function posMaTran(ma) { return String(ma || '').trim().toUpperCase().replace(/^#|^(GF|XSM)-/, ''); }
 async function posDienApp(d, r) {
-  var ds = r.mon || [], la = r.la || [], them = false, a = d.anhApp;
+  var ds = r.mon || [], la = r.la || [], them = false, a = d.anhApp, coMon = d.mon.length > 0, khac = '';
   if (!ds.length && !la.length) return baoTin('Thấy đơn nhưng chưa đọc được món nào. Chụp lại gần hơn, thấy đủ tên món và số lượng.', 'Chưa đọc được món');
   if (d.mon.length) {
     var c = await hoiChon('Bill đang có món rồi', 'Ảnh có ' + (ds.length + la.length) + ' dòng món.', [
@@ -23995,17 +23997,24 @@ async function posDienApp(d, r) {
   la = la.slice();
   ds.forEach(function (m) { if (!posThemTuAnh(d, m)) la.push({ ten: m.viet, qty: m.qty, gc: m.gc, gan: [], ko_gia: 1 }); });
   var co = r.san && posDsCheDo().some(function (n) { return n.v === r.san; });
-  if (co) {
-    /* Đổi sang app khác thì mã của app trước không còn đúng. */
-    if (d.che_do !== r.san) { d.ma = ''; d.mtc = ''; }
-    d.che_do = r.san;
-    if (r.ma) d.ma = r.ma;
+  if (them && posLaApp(d) && ((r.san && r.san !== d.che_do) || (r.ma && d.ma && posMaTran(r.ma) !== posMaTran(d.ma)))) {
+    /* Hai ảnh của hai đơn khác nhau: giữ nguồn, mã đang có và nhắc, không ghi đè âm thầm. */
+    khac = [r.san, r.ma].filter(Boolean).join(' ');
+  } else {
+    /* Đổi app, hoặc thay đơn mới mà ảnh không đọc được mã: mã đang có là của đơn trước (Codex PR 1375). */
+    if ((co && d.che_do !== r.san) || (!them && (coMon || (a && a.ma && d.ma === a.ma)))) { d.ma = ''; d.mtc = ''; }
+    if (co) {
+      d.che_do = r.san;
+      if (r.ma) d.ma = r.ma;
+    }
   }
-  d.anhApp = { san: r.san || '', co_san: co ? 1 : 0, tong: Math.max(r.tong || 0, (them && a && a.tong) || 0), la: (them && a ? a.la : []).concat(la) };
+  d.anhApp = { khac: khac || (them && a && a.khac) || '', ma: d.ma, san: r.san || '', co_san: co ? 1 : 0, tong: Math.max(r.tong || 0, (them && a && a.tong) || 0), la: (them && a ? a.la : []).concat(la) };
   toast('Đã điền từ ảnh. Xem lại món, mã đơn rồi bấm lưu.', 4000);
   return go(scrPosQuay, true);
 }
 function posDienThe(d, r) {
+  /* Chụp lại mà không dùng được thì mã của ảnh trước cũng bỏ, không để bill mang mã cũ. */
+  if ((r.hong || !r.ma) && d.anhThe && d.mtc === d.anhThe.ma) { d.mtc = ''; d.anhThe = null; go(scrPosQuay, true); }
   if (r.hong) return baoTin('Bill này ghi huỷ hoặc không thành công, có thể khách chưa trả tiền. Kiểm lại trên máy cà thẻ.', 'Kiểm lại bill thẻ');
   if (!r.ma) return baoTin('Chưa đọc rõ mã trên bill. Chụp lại gần hơn, đủ sáng, hoặc nhập tay.', 'Chưa đọc được mã');
   if (r.pt && r.pt !== d.pt && ptTheoNguon(posNguonThuc()).some(function (p) { return p.v === r.pt; })) d.pt = r.pt;
@@ -24020,6 +24029,7 @@ function posAnhNhac(d, phaiThu) {
   var ra = [], a = d.anhApp, t = d.anhThe;
   if (a && posLaApp(d) && d.mon.length) {
     var gio = d.mon.reduce(function (s, m) { return s + (posLaPhiGiao(m.item_code) ? 0 : m.qty); }, 0);
+    if (a.khac) ra.push('Ảnh vừa thêm là đơn ' + a.khac + ', khác đơn đang nhập ' + [d.che_do, d.ma].filter(Boolean).join(' ') + '. Kiểm lại có gộp nhầm hai đơn không.');
     if (a.la.length) ra.push('Còn ' + a.la.length + ' món trên ảnh chưa chọn.');
     else if (a.tong && a.tong !== gio) ra.push('Đơn trên ảnh ghi ' + money(a.tong) + ' món, bill đang có ' + money(gio) + '.');
   }

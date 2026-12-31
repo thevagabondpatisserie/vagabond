@@ -78,6 +78,15 @@ exports.main = async function () {
   kq = DON({ ma: '', mon: [dong('M1', 1)] }); await moi('posDon.ma="MA-CU";'); await bam('[data-chup="app"]');
   eq(J('[posDon.che_do,posDon.ma]'), ['GrabFood', ''], 'đổi app mà chưa đọc được mã thì không giữ mã cũ'); assert(than().includes('Chưa đọc được mã đơn'));
 
+  /* 7b. Codex PR 1375: chụp đơn khác cùng app rồi Thay hết mà ảnh không đọc được mã thì bỏ mã cũ; ảnh thứ hai là đơn khác thì nhắc. */
+  const hai = async (r2, k) => { kq = DON({ mon: [dong('M1', 1)] }); await moi(); await bam('[data-chup="app"]'); kq = DON(Object.assign({ mon: [dong('M3', 1)] }, r2)); await bam('[data-chup="app"]'); await bam('[data-hc="' + k + '"]'); return J('[posDon.che_do,posDon.ma,posDon.mon.length]'); };
+  eq(await hai({ ma: '' }, 'thay'), ['GrabFood', '', 1], 'thay đơn: không giữ mã đơn trước'); assert(than().includes('Chưa đọc được mã đơn'));
+  eq(await hai({ ma: 'GF-111' }, 'thay'), ['GrabFood', 'GF-111', 1]);
+  eq(await hai({ san: '', ma: '' }, 'thay'), ['GrabFood', '', 1], 'không rõ app cũng bỏ mã cũ');
+  eq(await hai({ ma: '' }, 'them'), ['GrabFood', 'GF-689', 2], 'ảnh thứ hai của đơn dài: giữ mã'); assert(!than().includes('gộp nhầm'));
+  eq(await hai({ ma: 'GF-111' }, 'them'), ['GrabFood', 'GF-689', 2]); assert(than().includes('là đơn GrabFood GF-111, khác đơn đang nhập GrabFood GF-689'));
+  eq(await hai({ san: 'BeFood', ma: '76481763' }, 'them'), ['GrabFood', 'GF-689', 2]); assert(than().includes('gộp nhầm hai đơn'));
+
   /* 8. Bill thẻ: điền mã, chuyển đúng máy, so tiền; bill huỷ, chưa rõ mã, ảnh sai loại, lỗi mạng thì không điền. */
   const THE = 'posDon.pt="Thẻ - Payoo";posDon.mon=[{item_code:"M1",ten:"Croissant",qty:1,rate:45000,anh:"",nhom:"",tc:[],gc:""}];';
   kq = { loai: 'bill_the', pt: 'Thẻ - ShinhanBank', ma: '046327', tien: 45000, hong: 0 };
@@ -87,6 +96,10 @@ exports.main = async function () {
   await bam('#posLuu'); eq([gui()[1].pt, gui()[1].ma_tham_chieu], ['Thẻ - ShinhanBank', '046327']);
   kq.tien = 54000; await moi(THE); await bam('[data-chup="the"]'); assert(than().includes('Bill cà thẻ ghi 54.000 đ, phải thu 45.000 đ'));
   await bam('#posLuu'); assert(run('window.hoi[0]').includes('Bill cà thẻ ghi 54.000 đ'));
+  for (const x of [{ loai: 'bill_the', ma: '', hong: 0 }, { loai: 'bill_the', ma: '111111', hong: 1 }]) {
+    kq = { loai: 'bill_the', pt: '', ma: '046327', tien: 0, hong: 0 }; await moi(THE); await bam('[data-chup="the"]'); kq = x; await bam('[data-chup="the"]');
+    eq([J('posDon.mtc'), mot('#posMtc').value], ['', ''], 'chụp lại không dùng được thì bỏ mã ảnh trước');
+  }
   for (const [x, chu] of [[{ loai: 'bill_the', ma: '046327', hong: 1 }, 'huỷ'], [{ loai: 'bill_the', ma: '', hong: 0 }, 'Chưa đọc rõ mã'], [DON({}), 'Chụp đơn app'], [{ loai: 'khac' }, 'không thấy bill cà thẻ'], [new Error('Phần đọc ảnh đang bận'), 'đang bận']]) {
     kq = x; await moi(THE); await bam('[data-chup="the"]');
     eq(J('[posDon.mtc,posDon.pt]'), ['', 'Thẻ - Payoo'], chu); assert(run('window.bao.join(" ")').includes(chu), chu);

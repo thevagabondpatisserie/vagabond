@@ -22,7 +22,9 @@ def _mon():
 def _ds():
 	def co():
 		return ma in [m["ma"] for m in q.ds_mon()]
-	ma, hd = _mon(), _bill()[0]
+	# Lập bill trước: _bill lấy mặt hàng mới nhất trên site, lập sau thì bill dính luôn món của ca.
+	hd = _bill()[0]
+	ma = _mon()
 	dung("món mới tạo, chưa bán lần nào", co())
 	frappe.db.set_value("Item", ma, "creation", add_days(nowdate(), -300), update_modified=False)
 	dung("món cũ lâu không bán thì không gửi", not co())
