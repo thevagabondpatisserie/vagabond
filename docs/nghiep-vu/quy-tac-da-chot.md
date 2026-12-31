@@ -918,6 +918,13 @@
 - Hoá đơn nháp tự vào luồng Hàng tặng, nguyên giá, Chờ duyệt. Máy không duyệt thay, không đè cách trả người đã chọn. Khách lỡ trả tiền hay đơn đổi sang cách trả khác thì thu như đơn bán.
 - Ca chốt `thu_hang_tang_tao_don_1296` (khung), v1297 trong `thu_so_don_erp_965` (bench).
 
+## Phiếu hoàn tiền khách đi chung Lô chi MB (anh Việt 31/12/2026, v1303)
+- Kế toán hỏi hoàn tiền có chuyển qua lô không, anh Việt: "Lô cũng được". Phiếu Chờ chi, tiền chưa ra thì chọn được vào lô.
+- Không có đường ghi sổ mới: Kế toán bấm Ghi nhận các dòng đã khớp thì từng phiếu đi đúng hai bước đang có trên phiếu hoàn (Khớp lệnh chi, Hoàn thành), bắt buộc có uỷ nhiệm chi. Giám đốc duyệt lô không ghi sổ phiếu hoàn.
+- Nội dung chuyển khoản giữ cú pháp THE VAGABOND HOAN TIEN kèm mã hoá đơn, thêm mã phiếu HT ở cuối, vì một hoá đơn có thể có hai phiếu hoàn. Dòng tiền mang mã phiếu khác không tính cho phiếu này.
+- Đã chuyển lẻ thì lô chặn. Từ chối phiếu đang ở trong lô: chỉ nhắc.
+- Một nguồn `lo_chi_hoan_tien.py`; ca chốt `thu_lo_chi_hoan_tien_1303` (khung và bench).
+
 ## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1304)
 - Anh Việt: "làm sao để máy có thể gợi ý được phần này nữa, gợi ý từ những mã tương tự, rồi để cho người ta hạn chế tối đa chuyện nhầm lẫn, không cho viết tự do, làm thành các field rõ ràng."
 - Một đề xuất nhiều size, mỗi size một giá và một mã. Size chỉ chọn trong khuôn `size_mon.py`; chữ gắn vào tên mã do máy viết ("size 12cm", web đọc được). Ô quy cách ghi gộp nhiều size thì không mở được mã ở mọi đường của `danh_muc.mo_ma`.

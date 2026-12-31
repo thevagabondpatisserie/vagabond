@@ -696,6 +696,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_ho_so_976,
 	# v1026 Lô chi nhận phiếu trả trước nhà cung cấp, một khoản không chi hai lần (kế toán 24/12/2026).
 	thu_lo_chi_tra_truoc_1020,
+	# v1303 Lô chi nhận phiếu hoàn tiền khách (kế toán hỏi 31/12/2026, anh Việt: "Lô cũng được").
+	thu_lo_chi_hoan_tien_1303,
 	# v886 Lô chi: ô UNC cả lô nhận tệp zip UNC của BIZ MBBank (anh Việt 17/12/2026).
 	thu_lo_chi_886,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
