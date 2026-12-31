@@ -71,7 +71,8 @@ def doi_khach_tren_don(si, khach):
 	hệ, địa chỉ của khách cũ để lại thì ERPNext chặn lưu ("Contact Person does not
 	belong to"). ERPNext tự lấy lại theo khách mới."""
 	if (si.get("customer") or "") != (khach or ""):
-		for o in ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display"):
+		for o in ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display",
+				"shipping_address_name", "shipping_address"):
 			setattr(si, o, None)
 	si.customer = khach
 

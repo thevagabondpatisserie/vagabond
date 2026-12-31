@@ -224,6 +224,7 @@ def _ghi(o, cu, tt):
 	from vagabond.don_chat_erp import _kho_mac_dinh
 	from vagabond.hoa_don_thue_vnd import nap_mau_thue
 	from vagabond.thu_tien import nang_quyen_lap_phieu
+	from vagabond.tich_diem_ban import doi_khach_tren_don
 
 	pid, ma = str(o.get("id")), str(o.get("display_id") or o.get("id"))
 	n = _noi_dung(o)
@@ -251,8 +252,9 @@ def _ghi(o, cu, tt):
 			dong.append(dict(x, delivery_date=n["ngay"], **({"warehouse": kho} if kho else {})))
 		if t.mang_dau(dau_cu, dong):
 			mat_mon = 1
+		# Đơn đổi số điện thoại là đổi khách: liên hệ của khách cũ để lại thì ERPNext từ chối lưu, đơn kẹt mãi.
+		doi_khach_tren_don(so, nhap_khach.khach_cho_don(n["sdt"], n["ten"], "Pancake") or ban_hang._khach_le())
 		so.update({"company": cty, "order_type": "Sales", "currency": "VND", "conversion_rate": 1, "ignore_pricing_rule": 1,
-			"customer": nhap_khach.khach_cho_don(n["sdt"], n["ten"], "Pancake") or ban_hang._khach_le(),
 			"transaction_date": str(min(getdate(nowdate()), getdate(n["ngay"]))), "delivery_date": n["ngay"],
 			"vgb_pc_id": pid, "vgb_pc_ma": ma, "vgb_pc_nguon": _nguon(o, pid), "vgb_pc_gio": n["gio"], "vgb_pc_ky": ky,
 			"vgb_pc_doi": mat_mon, "apply_discount_on": "Grand Total", "discount_amount": n["giam"]})

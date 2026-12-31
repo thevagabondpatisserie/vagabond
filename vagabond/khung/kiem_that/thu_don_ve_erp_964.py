@@ -23,7 +23,7 @@ from vagabond import don_ve_erp as D
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
-from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _luu, _mau_thue
 
 SDT = "0900000964"
 
@@ -113,6 +113,39 @@ def _vong_doi():
 		ten = _phieu(pid2).name
 		_lam(_don(pid2, ma, tt=7))
 		la("huỷ đơn còn nháp: giữ dấu vết", frappe.db.get_value("Sales Order", ten, "docstatus"), 2)
+
+
+def _khach_co_lien_he():
+	"""Khách giả có người liên hệ chính, như khách máy tạo từ số điện thoại."""
+	kh = _khach()
+	lh = _luu(frappe.get_doc({"doctype": "Contact", "first_name": "Liên hệ " + kh, "is_primary_contact": 1,
+		"links": [{"link_doctype": "Customer", "link_name": kh}]})).name
+	frappe.db.set_value("Customer", kh, "customer_primary_contact", lh)
+	return kh, lh
+
+
+@ca("v1326 đơn đổi khách: phiếu đặt nháp nhận khách mới cùng người liên hệ của khách mới, vẫn một phiếu, xác nhận thì ghi sổ được; phiếu đã ghi sổ đổi khách thì phiếu thay thế cũng vậy")
+def _doi_khach():
+	ma, pid = _mon(None), "THU1326-" + frappe.generate_hash(length=10)
+	(a, la_a), (b, la_b) = _khach_co_lien_he(), _khach_co_lien_he()
+	xem = lambda d: (d.customer, d.customer_name, d.contact_person, d.docstatus)
+	ten = lambda kh: frappe.db.get_value("Customer", kh, "customer_name")
+	with _Canh(ma):
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *x: a):
+			_lam(_don(pid, ma))
+		so = _phieu(pid)
+		la("phiếu nháp của khách đầu", xem(so), (a, ten(a), la_a, 0))
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *x: b):
+			_lam(dict(_don(pid, ma), bill_phone_number="0900001326"))
+			moi = _phieu(pid)
+			la("đổi khách ngay trên phiếu nháp", (moi.name, xem(moi)), (so.name, (b, ten(b), la_b, 0)))
+			_lam(dict(_don(pid, ma, tt=1), bill_phone_number="0900001326"))
+			la("xác nhận thì ghi sổ", _phieu(pid).docstatus, 1)
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *x: a):
+			_lam(_don(pid, ma, tt=1))
+		la("đã ghi sổ mà đổi khách: phiếu thay thế đúng khách", xem(_phieu(pid)), (a, ten(a), la_a, 1))
+		la("phiếu cũ đã huỷ, tổng giữ nguyên", (frappe.db.get_value("Sales Order", so.name, "docstatus"),
+			flt(_phieu(pid).grand_total)), (2, flt(so.grand_total)))
 
 
 @ca("v1134 đơn còn nháp sửa vào hôm sau: phiếu đặt nhận số mới, hạn thanh toán lập lại, vẫn một phiếu, xác nhận thì ghi sổ được")

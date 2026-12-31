@@ -388,7 +388,7 @@ def _km_lon():
 
 @ca("v1114 đổi khách trên bill thì xoá liên hệ, địa chỉ của khách cũ (bench 27/12/2026: ERPNext chặn lưu 'Contact Person does not belong to')")
 def _doi_lien_he():
-	o_lh = ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display")
+	o_lh = ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display", "shipping_address_name", "shipping_address")
 	so = _So(_bill(**{x: "của khách cũ" for x in o_lh}))
 	with _may(so):
 		t.gan_quay(so.si.name, khach=KH)
@@ -399,6 +399,10 @@ def _doi_lien_he():
 	for ten in ("luu_khach_no", "chot_mot_don"):
 		than = ast.unparse(next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == ten))
 		la(ten + " không tự đặt khách", ("si.customer =" in than, "doi_khach_tren_don(si" in than), (False, True))
+	# v1326: đơn đặt trước đổi số điện thoại (31/12/2026, đơn kẹt cả buổi vì người liên hệ của khách cũ).
+	ve = ast.parse((GOC / "vagabond/don_ve_erp.py").read_text(encoding="utf-8"))
+	than = ast.unparse(next(n for n in ve.body if isinstance(n, ast.FunctionDef) and n.name == "_ghi"))
+	la("đơn đặt trước đổi khách qua cùng hàm", ("'customer':" in than, "doi_khach_tren_don(so" in than), (False, True))
 
 
 @ca("v1114 tỷ lệ đổi điểm thay giữa lúc bill còn mở (Codex #1096): hạ điểm theo tỷ lệ của lượt đã trừ, không theo cài đặt mới")
