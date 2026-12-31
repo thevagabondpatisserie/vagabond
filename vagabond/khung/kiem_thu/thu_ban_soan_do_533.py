@@ -42,6 +42,7 @@ MAN_LAP_PHIEU = [
 	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrDgtv",  # v702 Codex #636: phiếu đánh giá thử việc
 	"scrYc",  # v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung công)
+	"scrPpTao",  # v1273: lập phiếu phạt nhân sự
 	"scrBdTao",  # v794 Codex #744: phiếu biến động nhân sự (nghỉ việc, đổi lương, chức vụ)
 	"scrDxmPhieu",  # v732: đề xuất món mới (tên, nhóm, giá, thành phần)
 	"scrBrfSoan",  # v949: brief thiết kế (yêu cầu, chữ bắt buộc, khổ, hạn)
@@ -110,6 +111,7 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrYc": "87-cham-cong.js",
 	# v794 Codex #744: phiếu biến động nhân sự ở 94, ghép bằng dat() vào bdKhoiPhuc, màn tự ghép lúc dựng.
 	"scrBdTao": "94-nhan-su-them.js",
+	"scrPpTao": "94-nhan-su-them.js",
 	# v732: phiếu Đề xuất món mới ở 95, ghép bằng dat() vào dxmKhoiPhuc, màn tự ghép lúc dựng.
 	"scrDxmPhieu": "96-de-xuat-mon.js",
 	# v949: Brief thiết kế ở 75, ghép bằng dat() vào brfKhoiPhuc, màn tự ghép lúc dựng.

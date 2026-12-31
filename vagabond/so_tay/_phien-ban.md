@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1279
+- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Sửa: Bánh Giáng sinh bán tiếp sau mùa thì hộp, cup, túi chỉ tính theo đơn khách đã đặt, không nhân nhịp bán dịp lễ tới hết mùa Tết. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+
 ## v1278
 - Phiếu làm món chỉ ra món mới
 - In hoá đơn, in tạm tính, phiếu làm món và tem món
@@ -44,8 +48,12 @@ Sửa: Bánh hết BTP sẵn và không có đơn thì ô Web nhận hiện 0, k
 Việc Bếp / Kho: Mở Kiểm bánh, xem khung Bánh mùa giao ngày này. Món nào phải làm thì bấm Thêm vào bảng để Sales ghi Bếp làm. | Đơn bánh mùa trên bảng Kiểm bánh ngày
 
 ## v1273
-- Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
-Sửa: Bánh Giáng sinh bán tiếp sau mùa thì hộp, cup, túi chỉ tính theo đơn khách đã đặt, không nhân nhịp bán dịp lễ tới hết mùa Tết. | Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+- Phiếu phạt: nhân viên xem và gửi ý kiến
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+Mới: Biến động nhân sự có thêm Phiếu phạt và Phiếu thưởng. Phiếu phạt chỉ ghi lỗi để đánh giá và xét thưởng Tết, không trừ tiền, không trừ phép. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua để quản lý bấm lập phiếu. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 
 ## v1272
 - Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
