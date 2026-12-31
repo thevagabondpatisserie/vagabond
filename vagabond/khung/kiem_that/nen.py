@@ -503,6 +503,10 @@ def _cach_ly():
 					setattr(frappe.local, k, cu)
 				elif hasattr(frappe.local, k):
 					delattr(frappe.local, k)
+			# set_user trong ca thay hẳn frappe.local.cache, nên mọi lần dọn ở trên chỉ tới bộ đệm mới. Bộ đệm cũ trả lại
+			# đây còn tài liệu ca đọc TRƯỚC khi đổi người, kể cả Cài đặt riêng của ca (bench #1343): làm trống như yêu cầu mới.
+			if isinstance(getattr(frappe.local, "cache", None), dict):
+				frappe.local.cache.clear()
 			for bo, cu in doi_cu:
 				bo._functions = cu
 			frappe.flags.pop("warehouse_account_map", None)
