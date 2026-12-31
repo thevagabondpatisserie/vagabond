@@ -40182,11 +40182,13 @@ function bgmVeTien() {
 }
 /* v1287 (anh Việt chọn 31/12/2026 "Máy soạn cả mã và thiết bị"): dòng chưa có mã thì hệ thống soạn sẵn
    mã, Thu mua bấm đồng ý mới mở. Máy chủ: vagabond/soan_ma.py. m.soan là bản nháp, có mã rồi thì thôi. */
+/* Theo đơn giá đang gõ, không theo giá lúc đọc báo giá (Codex #1336). Máy chủ kiểm lại lúc tạo. */
+function bgmTaiSan(m) { return !!(m.soan && m.soan.tai_san_tu && Number(m.gia) >= m.soan.tai_san_tu); }
 function bgmSoanHtml(m, i) {
   var s = m.soan;
   if (m.ma || !s) return '';
   var dau = '<div style="margin-top:10px;padding:11px 12px;border-radius:12px;background:#fff;border:1px solid #d5dae1;font-size:14px;line-height:1.5">';
-  if (s.tai_san) return dau + '<b>Món từ 30 triệu là tài sản cố định.</b><br>Nhờ Kế toán mở mã, rồi bấm Chọn mã.</div>';
+  if (bgmTaiSan(m)) return dau + '<b>Món từ 30 triệu là tài sản cố định.</b><br>Nhờ Kế toán mở mã, rồi bấm Chọn mã.</div>';
   var phu = [s.quy_cach ? 'Quy cách: ' + h(s.quy_cach) : '', s.thuong_hieu ? 'Hãng: ' + h(s.thuong_hieu) : '', h(s.loai) + ', tính theo ' + h(String(s.dvt).toLowerCase())].filter(Boolean);
   return dau + '<div style="font-size:13px;color:#4b5563">Mã mới soạn sẵn</div><b style="font-size:15px;overflow-wrap:anywhere">' + h(s.ten) + '</b>' +
     '<div style="color:#4b5563;font-size:13.5px;overflow-wrap:anywhere">' + phu.join('<br>') + '</div>' +
@@ -40204,7 +40206,7 @@ async function bgmSoanTao(m, s) {
   }
   var bgm = BGM, r;
   busy(1);
-  try { r = await api('vagabond.soan_ma.tao', { du_lieu: JSON.stringify(Object.assign({}, s, { ly_do: ly, ly_do_ds: undefined })), dvt_viet: m.dvt_viet || '' }); }
+  try { r = await api('vagabond.soan_ma.tao', { du_lieu: JSON.stringify(Object.assign({}, s, { ly_do: ly, ly_do_ds: undefined })), dvt_viet: m.dvt_viet || '', gia: m.gia || 0 }); }
   catch (e) { return errMsg(e); } finally { busy(0); }
   Object.assign(m, r, { soan: null });
   toast((r.da_co ? 'Mã này đã có: ' : 'Đã tạo mã ') + r.ma, 4000);
@@ -40233,7 +40235,7 @@ function bgmMonHtml(m, i) {
     '<div style="font-size:13.5px;color:#4b5563;line-height:1.45;margin-top:2px;overflow-wrap:anywhere">Trên báo giá: ' + h(m.viet) + '</div></div>' +
     '<button type="button" class="btn gh" data-bgmma="' + i + '" style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px;flex:none">' + (m.ma ? 'Đổi mã' : 'Chọn mã') + '</button></div>' +
     (!m.ma && (m.chon || []).length ? '<div style="font-size:13.5px;color:#4b5563;margin-top:9px">Có phải là</div><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:4px 0 0">' +
-      m.chon.map(function (c) { return '<button type="button" class="chip" data-bgmgy="' + i + '|' + h(c.ma) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') + bgmSoanHtml(m, i) +
+      m.chon.map(function (c) { return '<button type="button" class="chip" data-bgmgy="' + i + '|' + h(c.ma) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') + '<div data-bgmsoan="' + i + '">' + bgmSoanHtml(m, i) + '</div>' +
     '<div style="display:flex;gap:10px;margin-top:10px"><label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Số lượng' + (m.dvt ? ' (' + h(m.dvt.toLowerCase()) + ')' : '') +
     '<input type="text" inputmode="decimal" data-sl="1" data-bgmsl="' + i + '" value="' + h(slChuoi(m.sl || '')) + '" style="' + BGM_O + '"></label>' +
     '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Đơn giá (đ)<input type="text" inputmode="decimal" data-sl="1" data-bgmgia="' + i + '" value="' + h(slChuoi(m.gia)) + '" style="' + BGM_O + '"></label></div>' +
@@ -40283,8 +40285,9 @@ async function scrDonBaoGia() {
     var o = e.target, sl = o.hasAttribute('data-bgmsl'), i = Number(o.getAttribute(sl ? 'data-bgmsl' : 'data-bgmgia'));
     if (o.hasAttribute('data-bgmbh')) { d.mon[Number(o.getAttribute('data-bgmbh'))].bh = Number(o.value) || 0; return; }
     if (!sl && !o.hasAttribute('data-bgmgia')) return;
-    var v = slDoc(o.value);
+    var v = slDoc(o.value), ts = bgmTaiSan(d.mon[i]);
     d.mon[i][sl ? 'sl' : 'gia'] = v == null || isNaN(v) ? null : v;
+    if (ts !== bgmTaiSan(d.mon[i])) b.querySelector('[data-bgmsoan="' + i + '"]').innerHTML = bgmSoanHtml(d.mon[i], i);
     bgmTinh();
   };
   b.onclick = async function (e) {

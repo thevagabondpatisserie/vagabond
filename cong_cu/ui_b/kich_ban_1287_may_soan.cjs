@@ -3,12 +3,12 @@
 'use strict';
 var KCT = 'Không chịu thuế (KCT)';
 var LD = [['Loại hàng khác hẳn', 'Công dụng khác, không thay cho nhau được']];
-function soan(ten, them) { return Object.assign({ ten: ten, nhom: 'Công cụ Dụng cụ', loai: 'Thiết bị, máy móc', quy_cach: 'MG-30X, vạch chia 1 g', thuong_hieu: 'Hãng Mẫu', dvt: 'Cái', loi: '', tai_san: 0, can_ly_do: 0, ly_do_ds: [] }, them || {}); }
+function soan(ten, them) { return Object.assign({ ten: ten, nhom: 'Công cụ Dụng cụ', loai: 'Thiết bị, máy móc', quy_cach: 'MG-30X, vạch chia 1 g', thuong_hieu: 'Hãng Mẫu', dvt: 'Cái', loi: '', tai_san_tu: 30000000, can_ly_do: 0, ly_do_ds: [] }, them || {}); }
 function mon(viet, gia, them) { return Object.assign({ viet: viet, dvt_viet: 'Cái', ma: '', ten: '', dvt: '', dvts: [], nhac_dvt: '', nhac: [], chon: [], sl: 1, gia: gia, thue: '', tb: 1, bh: 12, soan: null }, them); }
 var KQ = { ncc: 'C', ten_ncc: 'Công ty Thiết bị Mẫu', ncc_viet: 'CÔNG TY THIẾT BỊ MẪU', mst_viet: '', ncc_chon: [], so: 'BG-MAU-07', ngay: '2026-12-31', ngay_can: '2027-01-08', thue: '8%', gom: 0, thue_ly_do: 'Theo báo giá.', thue_chac: 1, tong_doc: null, khac: [], qua_nhieu: 0,
   mon: [mon('Cân đếm điện tử Hãng Mẫu MG-30X 30kg', 2300000, { soan: soan('Cân đếm 30 kg') }),
     mon('Tủ đông đứng 2 cánh Hãng Mẫu FZ-1200', 18500000, { soan: soan('Tủ đông đứng 2 cánh', { quy_cach: 'FZ-1200, 1.200 lít', can_ly_do: 1, ly_do_ds: LD }), chon: [{ ma: 'CC-MAU-2', ten: 'Tủ đông đứng 4 cánh' }] }),
-    mon('Máy trộn bột 60 lít Hãng Mẫu', 46000000, { soan: soan('Máy trộn bột 60 lít', { tai_san: 1 }) })] };
+    mon('Máy trộn bột 60 lít Hãng Mẫu', 46000000, { soan: soan('Máy trộn bột 60 lít') })] };
 function may(name, ten, tt, mau, them) { return Object.assign({ name: name, ten_may: ten, loai: 'Cân điện tử', nhom: 'Dụng cụ làm bánh', diem: '', ten_diem: '', bo_phan_dung: '', ten_bo_phan: '', cho_dat: '', chu_ky_ngay: 90, anh: '', anh_tem: '', hang: 'Hãng Mẫu', model: 'MG-30X', cong_suat: '', so_seri: '',
   bao_hanh_toi: '2027-12-31', gia_tri: 2300000, ngung: 0, ngung_theo: '', tt: tt, mau: mau, con_ngay: 90, han: '2027-03-31', moc: '2026-12-31', cau_han: 'mới về, chờ chụp tem', hong_luc: '', ma_hang: 'CC-MAU-1', don_mua: 'DMH-MAU-021',
   mua: { ma_hang: 'CC-MAU-1', ten_hang: ten, don_mua: 'DMH-MAU-021', phieu_nhap: 'PNK-MAU-033', ngay: '2026-12-31', thue: '8%', ncc: 'C', ten_ncc: 'Công ty Thiết bị Mẫu', gan_nhat: 0 } }, them || {}); }

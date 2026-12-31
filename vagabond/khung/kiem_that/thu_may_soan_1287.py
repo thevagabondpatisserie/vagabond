@@ -7,7 +7,7 @@ import json
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_months, cint, flt, getdate, today
+from frappe.utils import add_days, add_months, cint, flt, getdate, today
 
 from vagabond import bao_gia_mua as bg, bao_tri as bt, soan_ma as sm, thiet_bi_mua as tbm, thue_don_mua as tm
 from vagabond.khung.kiem_that import nen
@@ -139,7 +139,12 @@ def _tra_huy():
 	pr.flags.ignore_permissions = True
 	pr.cancel()
 	la("huỷ phiếu nhập", len(tbm.dong_bo(pr.name)["ngung"]), 3)
+	tbm._ghi(ten[0], bao_hanh_toi="2030-01-01")  # Kho đã sửa theo tem
 	moi = frappe.copy_doc(pr)
+	moi.set_posting_time = 1
+	moi.posting_date = add_days(pr.posting_date, -1)
+	for d in moi.items:
+		d.schedule_date = None
 	moi.amended_from = pr.name
 	moi.docstatus = 0
 	moi.flags.ignore_permissions = True
@@ -148,6 +153,9 @@ def _tra_huy():
 	la("phiếu lập lại không thêm dòng", tbm.dong_bo(moi.name), {"them": [], "ngung": [], "dung_lai": []})
 	la("vẫn ba dòng cũ, đang dùng", [(m.name, cint(m.ngung), m.ngung_theo or "", m.so_seri or "") for m in _may(moi.name)],
 		[(t, 0, "", "SR-GIA-3" if i == 2 else "") for i, t in enumerate(ten)])
+	la("ngày theo phiếu mới; bảo hành Kho sửa thì giữ, chưa sửa thì theo phiếu mới",
+		[(str(m.ngay_mua), getdate(m.bao_hanh_toi)) for m in _may(moi.name)],
+		[(str(moi.posting_date), getdate("2030-01-01") if not i else getdate(add_months(getdate(moi.posting_date), 12))) for i in range(3)])
 	la("phiếu cũ chạy lại không đụng dòng đã chuyển", (tbm.dong_bo(pr.name)["ngung"], len(_may(pr.name))), ([], 0))
 
 
@@ -182,7 +190,7 @@ def _tao_ma():
 	la("chỉ soạn, chưa mở", (frappe.db.count("Item"), m["bh"], m["tb"]), (dem, 12, 1))
 	s = dict(m["soan"], ly_do="Loại hàng khác hẳn")
 	la("nháp", (s["ten"], s["quy_cach"], s["thuong_hieu"]), ("Cân đếm " + chu, "GG-30X", "Hãng Giả"))
-	dung("tài sản cố định", "Kế toán" in _loi(lambda: sm.tao(json.dumps(dict(s, tai_san=1)))))
+	dung("tài sản cố định", "Kế toán" in _loi(lambda: sm.tao(json.dumps(s), "", 30000000)))
 	from vagabond import danh_muc
 	with patch.object(danh_muc, "_duoc_tao", lambda: False):
 		dung("không có quyền tạo mã", "mới mở được" in _loi(lambda: sm.tao(json.dumps(s))))

@@ -37,9 +37,8 @@ def _khong():
 	la("khác", sm.soan(_d("Phí lắp đặt", loai="khac")), None)
 	la("không rõ loại", sm.soan(_d("Phới dẹt")), None)
 	la("tên rỗng", sm.soan(_d("", loai="thiet_bi")), None)
-	may = lambda gia, ten="Máy trộn bột 20 lít": sm.soan(_d(ten, loai="thiet_bi", gia=gia))["tai_san"]  # noqa: E731
-	la("mốc tài sản", [may(29999999), may(30000000), may(None)], [0, 1, 0])
-	la("vật tư đắt không thành tài sản", sm.soan(_d("Màng bọc thực phẩm", loai="tieu_hao", gia=40000000))["tai_san"], 0)
+	la("mốc tài sản", [sm.la_tai_san(qt.THIET_BI, g) for g in (29999999, 30000000, None)] + [sm.la_tai_san(qt.TIEU_HAO, 40000000)], [0, 1, 0, 0])
+	la("mốc gửi cho màn", [sm.soan(_d(t, loai=l))["tai_san_tu"] for t, l in (("Máy trộn bột 20 lít", "thiet_bi"), ("Màng bọc thực phẩm", "tieu_hao"))], [30000000, 0])
 	la("lý do cần mã riêng có thật ở luật trùng mã", [x[0] for x in sm.ma_trung.LY_DO].count(sm.LY_DO), 1)
 	la("AI đoán sai", sm.soan(_d("Tủ mát 4 cánh", loai="van_phong"))["loai"], qt.THIET_BI)
 
@@ -60,8 +59,11 @@ def _chiec():
 	la("số chiếc", [n(2, 500000), n(1, 499999), n(30, 1e6), n(31, 1e6), n(0.5, 1e6), n(0, 1e6), n(1, None)], [2, 0, 30, 0, 0, 0, 0])
 	la("không phải thiết bị", [n(1, 1e6, "Khuôn tròn 20 cm"), n(1, 1e6, "Bột mì", "Nguyên vật liệu Thô")], [0, 0])
 	la("loại", [tbm.doan_loai(x) for x in ("Tủ đông đứng 2 cánh", "Cân đếm 30 kg", "Máy lạ", "Cândy", "")], ["Tủ đông", "Cân điện tử", "Khác", "Khác", "Khác"])
-	la("hãng", [tbm.tu_ten(*x)[0] for x in (("Tủ Hoshizaki", "", "Vibra; Hoshizaki"), ("Tủ đông", "", "Vibra; Hoshizaki"), ("Tủ đông", "", "Vibra"))],
-		["Hoshizaki", "", "Vibra"])
+	t = lambda ten, dd="": tbm.tu_dong(ten, dd, HANG + ("Panasonic",))  # noqa: E731
+	la("tên trên chứng từ", t("Tủ đông Panasonic SUF-127MA 350W"), ("Panasonic", "SUF-127MA", "350W"))
+	la("dòng không ghi thì để trống, không lấy của mã", t("Tủ đông"), ("", "", ""))
+	la("nhãn hiệu Thu mua ghi, tên hàng trống", t("", "Nhãn hiệu: Panasonic\nQuy cách: SUF-127MA, 350 W"), ("Panasonic", "SUF-127MA", "350 W"))
+	la("nhãn hiệu Thu mua ghi thắng tên hàng", t("Tủ Hoshizaki HF-127MA", "Nhãn hiệu: Panasonic")[0], "Panasonic")
 
 
 @ca("v1287 trả hàng, huỷ phiếu: ngưng đúng số chiếc, chiếc chưa có tem trước; không đoán chiếc đã có tem; người tự ngưng thì hệ thống không bật lại")
@@ -97,7 +99,7 @@ def _man():
 	T, F = True, False
 	for ten, mong in {
 		"nhap": [T] * 5, "co_ma": [F, T], "tai_san": [T, F, F], "con_loi": [T, F, T], "thoat": F, "hang_thuong": [F, F],
-		"tao": ["", "CC-GIA-9", None, 1, 2300000, 12], "gui": [1, "Cân đếm 30 kg", "cái"], "thoi": [None, "", 1, ["Loại hàng khác hẳn"]],
+		"tao": ["", "CC-GIA-9", None, 1, 2300000, 12], "moc_gia": [F, T, F, F], "go_gia": [T, F], "gui": [1, "Cân đếm 30 kg", "cái", 2300000], "thoi": [None, "", 1, ["Loại hàng khác hẳn"]],
 		"ly_do": "Loại hàng khác hẳn", "hong": ["Tên chưa đúng", "", T], "gui_bh": 24, "cho_tem": [T, F, T, T, T, T, F, F, F], "thu_mua_mo_don": T,
 		"khong_quyen": [F, T], "ngung": [T, F], "gan_nhat": [T, F, F, T], "chua_noi": T, "noi": [["TB-00099", "CC-GIA-1"], T],
 		"xep": ["Đang hỏng", "Chờ chụp tem", "Quá hạn"], "can_lam": T}.items():

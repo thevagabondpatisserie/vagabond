@@ -59,7 +59,7 @@ const co = (v, x) => v.indexOf(x) >= 0;
 const lan = (a, m) => a.goi.filter(x => x.m === m);
 process.on('unhandledRejection', function (e) { console.log(JSON.stringify({ loi: String(e && e.stack) })); process.exit(1); });
 
-const NHAP = { ten: 'Cân đếm 30 kg', nhom: 'Công cụ Dụng cụ', loai: 'Thiết bị, máy móc', quy_cach: 'MG-30, vạch 1 g', thuong_hieu: 'Hãng Giả', dvt: 'Cái', loi: '', tai_san: 0, can_ly_do: 0, ly_do_ds: [] };
+const NHAP = { ten: 'Cân đếm 30 kg', nhom: 'Công cụ Dụng cụ', loai: 'Thiết bị, máy móc', quy_cach: 'MG-30, vạch 1 g', thuong_hieu: 'Hãng Giả', dvt: 'Cái', loi: '', tai_san_tu: 30000000, can_ly_do: 0, ly_do_ds: [] };
 const dong = (them, soan) => Object.assign({ viet: 'Cân giả MG-30', dvt_viet: 'cái', ma: '', ten: '', dvt: '', dvts: [], nhac: [], chon: [], sl: 1, gia: 2300000, thue: '', tb: 1, bh: 12, soan: soan === null ? null : Object.assign({}, NHAP, soan) }, them);
 const may = them => Object.assign({ name: 'TB-00099', ten_may: 'Cân đếm 30 kg', loai: 'Cân điện tử', nhom: 'Dụng cụ làm bánh', diem: '', ten_diem: '', bo_phan_dung: '', cho_dat: '', chu_ky_ngay: 90, anh: '', anh_tem: '',
   hang: '', model: '', so_seri: '', cong_suat: '', bao_hanh_toi: '2027-12-31', gia_tri: 2300000, ngung: 0, ngung_theo: '', tt: 'Chờ chụp tem', mau: 'w', con_ngay: 90, han: '2027-03-31', moc: '2026-12-31', cau_han: 'mới về, chờ chụp tem',
@@ -74,7 +74,8 @@ const may = them => Object.assign({ name: 'TB-00099', ten_may: 'Cân đếm 30 k
   kq.nhap = [co(v, 'Mã mới soạn sẵn'), co(v, 'MG-30, vạch 1 g'), co(v, 'Hãng Giả'), co(v, 'data-bgmsoantao'), co(v, 'data-bgmbh="0"') && co(v, 'value="12"')];
   v = h(dong({ ma: 'X' }));
   kq.co_ma = [co(v, 'data-bgmsoantao'), co(v, 'data-bgmbh')];
-  v = h(dong({}, { tai_san: 1 }));
+  kq.moc_gia = [29999999, 30000000, null].map(g => co(h(dong({ gia: g })), 'Nhờ Kế toán mở mã')).concat(co(h(dong({ gia: 4e7 }, { tai_san_tu: 0 })), 'Nhờ Kế toán mở mã'));
+  v = h(dong({ gia: 30000000 }));
   kq.tai_san = [co(v, 'nhờ Kế toán mở mã') || co(v, 'Nhờ Kế toán mở mã'), co(v, 'data-bgmsoantao'), co(v, 'data-bgmsoansua')];
   v = h(dong({}, { loi: 'Tên còn model.' }));
   kq.con_loi = [co(v, 'Tên còn model.'), co(v, 'data-bgmsoantao'), co(v, 'data-bgmsoansua')];
@@ -85,7 +86,7 @@ const may = them => Object.assign({ name: 'TB-00099', ten_may: 'Cân đếm 30 k
   /* Tạo mã: gắn vào dòng, bỏ bản nháp. */
   a.g.D = dong();
   kq.tao = [await a.chay('bgmSoanTao(window.D, window.D.soan)'), a.g.D.ma, a.g.D.soan, a.g.D.sl, a.g.D.gia, a.g.D.bh];
-  kq.gui = [lan(a, 'soan_ma.tao').length, JSON.parse(lan(a, 'soan_ma.tao')[0].a.du_lieu).ten, lan(a, 'soan_ma.tao')[0].a.dvt_viet];
+  kq.gui = [lan(a, 'soan_ma.tao').length, JSON.parse(lan(a, 'soan_ma.tao')[0].a.du_lieu).ten, lan(a, 'soan_ma.tao')[0].a.dvt_viet, lan(a, 'soan_ma.tao')[0].a.gia];
   /* Có mã gần giống: không chọn lý do thì không gọi máy chủ. */
   a.g.D = dong({}, { can_ly_do: 1, ly_do_ds: [['Loại hàng khác hẳn', 'giải thích']] });
   a.chay('window.TRA_LOI = null');
@@ -100,6 +101,13 @@ const may = them => Object.assign({ name: 'TB-00099', ten_may: 'Cân đếm 30 k
   /* Bảo hành sửa tay đi theo bản gửi. */
   a.g.D = dong({ ma: 'X', bh: 24 });
   kq.gui_bh = a.chay('(function () { var cu = BGM; BGM = { d: { mon: [window.D] }, tep: [] }; var r = bgmGui(); BGM = cu; return r.mon[0].bh; })()');
+
+  /* Gõ lại đơn giá trên màn: khung đổi ngay theo giá mới, cả hai chiều. */
+  a = appMoi({ 'bao_gia_mua.xem_thu': { loi: 'x' } });
+  a.g.D = dong();
+  a.chay('BGM = { ma: "m", tep: [], tt: "xong", loi: "", d: { ncc: "", ncc_chon: [], ngay_can: "", thue: "8%", khac: [], mon: [window.D] } }; S.stack.push(scrDonBaoGia); scrDonBaoGia()');
+  const go = g => { const o = a.g.document.createElement('input'); o.setAttribute('data-bgmgia', '0'); o.value = String(g); a.chay('(function (o) { var n = null, l = [document.body]; while (l.length) { var x = l.pop(); if (x.oninput && x.querySelector && x.querySelector("[data-bgmsoan]")) n = x; l = l.concat(x.children || []); } n.oninput({ target: o }); window.K = n.querySelector("[data-bgmsoan]").innerHTML; })')(o); return co(a.g.K, 'Nhờ Kế toán mở mã'); };
+  kq.go_gia = [go(46000000), go(29000000)];
 
   /* Chi tiết máy. */
   const mo = async (d, tra) => { const b = appMoi(Object.assign({ 'bao_tri.cai_dat': { diem: [], nhom: [], loai: [], buoc: {}, buoc_nhom: {}, loi_hong: [], con_hang: [], bo_phan: [], chu_ky: {}, sua: 1, hom_nay: '2026-12-31' } }, tra));

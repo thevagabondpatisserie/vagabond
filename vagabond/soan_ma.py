@@ -58,6 +58,11 @@ def lam_sach_ten(ten, hang="", model="", ds_hang=()):
 	return _gon(t[:1].upper() + t[1:], DAI_TEN)
 
 
+def la_tai_san(loai, gia):
+	"""THUẦN: một nguồn cho ngưỡng tài sản cố định, tính theo đơn giá đang có trên dòng."""
+	return int(loai in (qt.THIET_BI, qt.NOI_THAT) and float(gia or 0) >= TAI_SAN_TU)
+
+
 def soan(d, ds_hang=()):
 	"""THUẦN: bản nháp mã cho một dòng báo giá, None khi không thuộc bảy loại hoặc chưa đủ chắc.
 
@@ -78,7 +83,7 @@ def soan(d, ds_hang=()):
 	quy_cach = _gon(", ".join(x for x in (model, "" if model and model.lower() == them.lower() else them) if x), DAI_QC)
 	return {"ten": ten, "nhom": nhom, "loai": loai, "quy_cach": quy_cach, "thuong_hieu": hang, "dvt": _gon(d.get("dvt_viet"), 20),
 		"loi": " ".join(qt.loi_ten(nhom, ten, list(ds_hang) + qt.tach_hang(hang))),
-		"tai_san": int(loai in (qt.THIET_BI, qt.NOI_THAT) and float(d.get("gia") or 0) >= TAI_SAN_TU)}
+		"tai_san_tu": TAI_SAN_TU if la_tai_san(loai, TAI_SAN_TU) else 0}
 
 
 def chon_dvt(viet, co):
@@ -132,7 +137,7 @@ def gan(mon, dong):
 
 
 @frappe.whitelist(methods=["POST"])
-def tao(du_lieu, dvt_viet=""):
+def tao(du_lieu, dvt_viet="", gia=None):
 	"""Thu mua đồng ý bản nháp: mở mã rồi trả luôn đơn vị cho dòng đơn mua. Bấm hai lần ra một mã."""
 	from vagabond import bao_gia_mua, danh_muc
 
@@ -145,9 +150,9 @@ def tao(du_lieu, dvt_viet=""):
 		d = None
 	if not isinstance(d, dict) or d.get("nhom") not in NHOM.values():
 		frappe.throw("Bản soạn mã bị hỏng. Đọc lại báo giá rồi thử lại.")
-	if d.get("tai_san"):
-		frappe.throw("Món từ 30 triệu là tài sản cố định. Nhờ Kế toán mở mã.")
 	ten = _gon(d.get("ten"), DAI_TEN)
+	if la_tai_san(qt.loai_theo_chu(ten) or d.get("loai"), bao_gia_mua.so_vn(gia)):
+		frappe.throw("Món từ 30 triệu là tài sản cố định. Nhờ Kế toán mở mã.")
 	co = ma_trung.tim(ten, d["nhom"])["trung"]
 	if co:
 		return dict(bao_gia_mua.mon_da_chon(co[0]["ma"], dvt_viet), da_co=1)

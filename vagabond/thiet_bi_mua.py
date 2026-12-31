@@ -38,16 +38,18 @@ def doan_loai(ten):
 	return next((l for c, l in LOAI_THEO_TEN if t == c or t.startswith(c + " ")), "Khác")
 
 
-def tu_ten(ten_ncc, quy_cach, thuong_hieu):
-	"""THUẦN: (hãng, model, công suất) của chiếc vừa mua. Tên nhà cung cấp ghi là bằng chứng của
-	đúng chiếc đó; ô trên mã hàng có thể ghi nhiều hãng nên chỉ dùng khi ghi đúng một."""
-	from vagabond import quy_tac_ma as qt
+def tu_dong(ten_ncc, dac_diem, ds_hang):
+	"""THUẦN: (hãng, model, công suất) của chiếc vừa mua, CHỈ từ dòng chứng từ (Codex #1336).
 
-	ds = qt.tach_hang(thuong_hieu)
-	hang = qt._hang_trong(ten_ncc, ds) or (ds[0] if len(ds) == 1 else "")
-	qc = str(quy_cach or "").split("đã dùng thêm")[0]
-	cs = _RE_CONG_SUAT.search(str(ten_ncc or "")) or _RE_CONG_SUAT.search(qc)
-	return hang[:80], (qt._ky_hieu(ten_ncc) or qt._ky_hieu(qc))[:80], cs.group(0) if cs else ""
+	Một mã hàng dùng chung cho nhiều hãng, nên không lấy hãng, quy cách khai trên mã gán cho chiếc
+	mới. Dòng không ghi thì để trống, Kho chụp tem là có. Nhãn hiệu Thu mua đã ghi thắng tên hàng."""
+	from vagabond import dac_diem_hang as dd, quy_tac_ma as qt
+
+	da = dict(dd.doc(dac_diem))
+	chu = [str(x or "") for x in (ten_ncc, da.get(dd.GOC), da.get(dd.CACH))]
+	hang = da[dd.HIEU] if dd.HIEU in da else next((h for h in (qt._hang_trong(c, ds_hang) for c in chu) if h), "")
+	cs = next((m for m in map(_RE_CONG_SUAT.search, chu) if m), None)
+	return hang[:80], next((k for k in map(qt._ky_hieu, chu) if k), "")[:80], cs.group(0) if cs else ""
 
 
 def so_chiec(nhom, ten, stock_qty, gia):
@@ -122,14 +124,14 @@ def dong_bo(phieu):
 		return kq
 	pr = dau[0]
 	dong = frappe.db.sql("""select i.name, i.item_code, i.stock_qty, i.base_net_amount, i.purchase_order, i.purchase_order_item,
-			i.vgb_hang_mua, it.item_name, it.item_group, it.custom_quy_cach, it.custom_thuong_hieu
+			i.vgb_hang_mua, i.vgb_dac_diem, it.item_name, it.item_group
 		from `tabPurchase Receipt Item` i join `tabItem` it on it.name = i.item_code
 		where i.parent = %s order by i.idx""", (phieu,), as_dict=True) if _du_cot() else []
 	for r in dong:
 		gia = flt(r.base_net_amount) / flt(r.stock_qty) if flt(r.stock_qty) else 0
 		n = so_chiec(r.item_group, r.item_name, r.stock_qty, gia) if pr.docstatus == 1 else 0
 		if n:
-			_nhan_lai(pr.amended_from, phieu, r, n)
+			_nhan_lai(pr, phieu, r, gia, n)
 		co = _cua_dong(r.name)
 		for stt in range(len(co) + 1, n + 1):
 			ten = _them(pr, phieu, r, gia, stt)
@@ -152,9 +154,8 @@ def dong_bo(phieu):
 
 
 def _du_cot():
-	"""Site cài mới chưa có hai ô riêng của mã hàng thì chưa làm gì."""
-	return all(frappe.db.has_column("Item", o) for o in ("custom_quy_cach", "custom_thuong_hieu")) \
-		and frappe.db.has_column("Purchase Receipt Item", "vgb_hang_mua")
+	"""Site cài mới chưa có hai ô riêng của dòng phiếu nhập thì chưa làm gì."""
+	return all(frappe.db.has_column("Purchase Receipt Item", o) for o in ("vgb_hang_mua", "vgb_dac_diem"))
 
 
 def _cua_dong(dong):
@@ -171,14 +172,19 @@ def _da_tra(phieu, dong):
 		order by r.creation lock in share mode""", (phieu, dong), as_dict=True)
 
 
-def _nhan_lai(cu, phieu, r, n):
-	"""Phiếu lập lại sau khi huỷ: chiếc máy vẫn là chiếc đó, chuyển dòng cũ sang phiếu mới, giữ tem và nhật ký."""
+def _nhan_lai(pr, phieu, r, gia, n):
+	"""Phiếu lập lại sau khi huỷ: chiếc máy vẫn là chiếc đó, chuyển dòng cũ sang phiếu mới. Giá, ngày, nhà
+	cung cấp, đơn mua, thuế theo phiếu mới; giữ tem, seri, nhật ký, và ngày bảo hành Kho đã sửa theo tem."""
+	cu = pr.amended_from
 	if not cu or _cua_dong(r.name):
 		return
 	for i, m in enumerate(frappe.db.sql("""select name from `tabVagabond Thiet Bi` where phieu_nhap = %s and ma_hang = %s
 			order by name limit %s for update""", (cu, r.item_code, n), as_dict=True), 1):
 		doc = frappe.get_doc(DT_MAY, m.name)
-		moi = {"phieu_nhap": phieu, "phieu_nhap_dong": r.name, "khoa_nhap": "%s:%d" % (r.name, i)}
+		moi = _tu_chung_tu(pr, phieu, r, gia, i)
+		dong_don_cu = frappe.db.get_value("Purchase Receipt Item", doc.phieu_nhap_dong, "purchase_order_item")
+		if doc.bao_hanh_toi and getdate(doc.bao_hanh_toi) != _het_bao_hanh(doc.ngay_mua, dong_don_cu):
+			moi.pop("bao_hanh_toi")
 		if doc.ngung_theo:
 			moi.update(ngung=0, ngung_theo=None)
 		_ghi(m.name, **moi)
@@ -213,17 +219,28 @@ def _thue(don, dong):
 	return t["nhan"]
 
 
+def _het_bao_hanh(ngay, dong_don):
+	thang = cint(frappe.db.get_value("Purchase Order Item", dong_don, "vgb_bao_hanh_thang")) if dong_don else 0
+	return getdate(add_months(getdate(ngay), thang)) if thang and ngay else None
+
+
+def _tu_chung_tu(pr, phieu, r, gia, stt):
+	"""Mọi ô lấy từ chứng từ, một nguồn cho dòng mới và dòng nhận lại từ phiếu đã huỷ."""
+	return {"ma_hang": r.item_code, "nha_cung_cap": pr.supplier, "don_mua": r.purchase_order or "", "phieu_nhap": phieu,
+		"phieu_nhap_dong": r.name, "khoa_nhap": "%s:%d" % (r.name, stt), "ngay_mua": pr.posting_date, "gia_tri": flt(gia, 0),
+		"thue_suat": _thue(r.purchase_order, r.purchase_order_item) if r.purchase_order else "",
+		"bao_hanh_toi": _het_bao_hanh(pr.posting_date, r.purchase_order_item)}
+
+
 def _them(pr, phieu, r, gia, stt):
+	from vagabond import quy_tac_ma as qt
+
 	loai = doan_loai(r.item_name)
 	nhom = nhom_cua(loai)
-	hang, model, cs = tu_ten(r.vgb_hang_mua, r.custom_quy_cach, r.custom_thuong_hieu)
-	thang = cint(frappe.db.get_value("Purchase Order Item", r.purchase_order_item, "vgb_bao_hanh_thang")) if r.purchase_order_item else 0
+	hang, model, cs = tu_dong(r.vgb_hang_mua, r.vgb_dac_diem, qt.ds_hang())
 	doc = frappe.new_doc(DT_MAY)
 	doc.update({"ten_may": str(r.item_name or r.item_code)[:TOI_DA_TEN], "loai": loai, "nhom": nhom, "chu_ky_ngay": chu_ky_mac_dinh(loai, nhom),
-		"ma_hang": r.item_code, "nha_cung_cap": pr.supplier, "don_mua": r.purchase_order or "", "phieu_nhap": phieu,
-		"phieu_nhap_dong": r.name, "khoa_nhap": "%s:%d" % (r.name, stt), "ngay_mua": pr.posting_date, "gia_tri": flt(gia, 0),
-		"thue_suat": _thue(r.purchase_order, r.purchase_order_item) if r.purchase_order else "", "hang": hang, "model": model,
-		"cong_suat": cs, "bao_hanh_toi": add_months(getdate(pr.posting_date), thang) if thang else None})
+		"hang": hang, "model": model, "cong_suat": cs, **_tu_chung_tu(pr, phieu, r, gia, stt)})
 	doc.flags.vgb_bao_tri = True
 	doc.insert(ignore_permissions=True)
 	return doc.name
