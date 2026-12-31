@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1271
+- Mở app trên điện thoại
+Mới: Từ nay tới hết Rằm tháng Giêng 20/02/2027, logo app là đầu dê trên hộp Tết. iPhone đã cài app vẫn giữ logo cũ, không cần xoá app cài lại. | Mở app trên điện thoại
+- Số thông báo ở góc biểu tượng app
+Mới: Biểu tượng app trên iPhone hiện số việc và tin đang chờ, cùng số với chuông trong app. Cần đã bật thông báo. | Số thông báo ở góc biểu tượng app
+
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
 Mới: Hoá đơn bán ghi từ 01/01/2027 tự tách doanh thu 5112, 5113. Đơn trả qua Grab, Shopee, thẻ, OnePay ghi Nợ thẳng 1311 tới 1317. | Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh

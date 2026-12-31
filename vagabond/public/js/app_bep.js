@@ -3965,6 +3965,16 @@ function pwaDatMau() {
     if (m.content !== mau) m.content = mau;
   } catch (e) { }
 }
+/* Số ở góc biểu tượng app ngoài màn hình (anh Việt 31/12/2026: "giống như là các app chat").
+   Cùng con số với chuông. iPhone từ 16.4 (đã thêm app ra màn hình chính, đã cho thông báo) và máy
+   tính Chrome, Edge có lệnh này; Android không có, máy tự hiện dấu khi còn thông báo chưa mở. */
+function pwaSoGoc(n) {
+  try {
+    if (!navigator.setAppBadge) return;
+    var p = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+    if (p && p.catch) p.catch(function () { });
+  } catch (e) { }
+}
 var PWA_DA_GAN = 0;         /* de bo kiem thu doc duoc rang ham DA CHAY */
 
 function pwaGan() {
@@ -6912,6 +6922,17 @@ function vgbCapNhatSo(html) {
   }
 }
 
+/* Logo theo dịp: máy chủ chèn meta vgb-dip khi đang trong dịp (vagabond/logo_dip.py). */
+function pwaHinhDip() {
+  try {
+    var m = document.querySelector('meta[name="vgb-dip"]');
+    var ma = (m && m.getAttribute('content')) || '';
+    if (!/^[a-z0-9-]+$/.test(ma)) return '';
+    return '<img src="/assets/vagabond/pwa/dip/' + ma + '/dau.png" alt="' + h(m.getAttribute('data-ten') || '') +
+      '" width="48" height="48" style="flex:none;width:48px;height:48px;object-fit:contain" onerror="this.remove()">';
+  } catch (e) { return ''; }
+}
+
 function vgbGomNhom() {
   tcCuaQuyen();
   vgbCss();
@@ -7110,7 +7131,8 @@ function vgbGomNhom() {
     /* Chi thay phan duoi. O nhap va moi thu dinh toi no giu nguyen. */
     document.getElementById('vgbDuoi').innerHTML = g;
   } else {
-    body.innerHTML = '<div class="vgbtimw">' +
+    var dip = pwaHinhDip();
+    body.innerHTML = '<div class="vgbtimw"' + (dip ? ' style="display:flex;align-items:center;gap:10px"' : '') + '>' + dip +
       '<input id="vgbTim" class="vgbtim" type="search" autocomplete="off" ' +
       'placeholder="T\u00ecm nghi\u1ec7p v\u1ee5: c\u00f4ng n\u1ee3, ki\u1ec3m k\u00ea, ph\u00ed app...">' +
       '</div><div id="vgbDuoi">' + g + '</div>';
@@ -17097,6 +17119,7 @@ async function scrAccount() {
     try { if (window.frappe && frappe.csrf_token) hdo['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
     try { await fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' }); } catch (e) { }
     try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
+    pwaSoGoc(0);
     clearFresh(); hardNav();
   };
 }
@@ -33409,7 +33432,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1266';
+var APPVER = '1271';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -84548,11 +84571,20 @@ function vgbChuongHoi(moi) {
     CH_CHO = null;
     CH_SO = { luc: Date.now(), kq: kq };
     chVeSo(kq);
+    pwaSoGoc((kq && kq.tong) || 0);
     return kq;
   }, function (e) { CH_CHO = null; throw e; });
   return CH_CHO;
 }
 window.vgbChuongHoi = vgbChuongHoi;
+
+/* Quay lại app thì số ở góc biểu tượng phải theo kịp: vừa xử xong việc, hay vừa có tin đẩy tới.
+   Chỉ máy có lệnh đặt số mới hỏi, và không hỏi dày hơn một lần mỗi phút. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible' || !navigator.setAppBadge) return;
+  if (!S.user || S.user === 'Guest' || Date.now() - CH_SO.luc < 60000) return;
+  vgbChuongHoi(true).catch(function () { });
+});
 
 /* Gắn nút và đeo số. Hỏi máy chủ tối đa một lần mỗi phút; hỏng thì im lặng. */
 async function vgbGanChuong() {
@@ -84663,6 +84695,7 @@ async function scrChuong() {
   try {
     await api('vagabond.chuong.da_xem', { den: kq.moc_moi || '' });
     CH_SO = { luc: Date.now(), kq: { tong: (dem && dem.viec) || 0, viec: (dem && dem.viec) || 0, tin: 0 } };
+    if (dem) pwaSoGoc(dem.viec || 0);
   } catch (e) { }
 }
 
