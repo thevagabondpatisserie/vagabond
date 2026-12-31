@@ -1122,6 +1122,8 @@ for _dt_mk, _sk_mk, _ham_mk in (
 	("Customer", "on_update", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
 	("Supplier", "after_insert", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
 	("Supplier", "on_update", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
+	# v1297: đổi qua lại Hàng tặng ở Doanh số thì đơn, link thanh toán đổi theo.
+	("Sales Invoice", "on_update", "vagabond.hang_tang.khi_doi_cach_tra"),
 ):
 	_cu_mk = doc_events.setdefault(_dt_mk, {}).get(_sk_mk, [])
 	doc_events[_dt_mk][_sk_mk] = ([_cu_mk] if isinstance(_cu_mk, str) else list(_cu_mk)) + [_ham_mk]
@@ -1304,6 +1306,9 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	("Purchase Order", "on_submit", "vagabond.tin_kho.khi_ghi_so_don_mua"),
 	("Purchase Receipt", "after_insert", "vagabond.tin_kho.khi_lap_phieu_nhap"),
 	("Purchase Receipt", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_nhap"),
+	# v1294: hàng về thì tự có dòng thiết bị; chỉ xếp việc nền, không chặn nhận hàng.
+	("Purchase Receipt", "on_submit", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
+	("Purchase Receipt", "on_cancel", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
 	("Stock Entry", "after_insert", "vagabond.tin_kho.khi_lap_phieu_kho"),
 	("Stock Entry", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_kho"),
 	# v668: phiếu chuyển từ bếp ra cửa hàng làm tồn bếp dưới Mức giữ cho đơn web: cảnh báo, không chặn.
@@ -1328,6 +1333,7 @@ for _dt_tm in ("Purchase Order", "Purchase Receipt", "Purchase Invoice", "Suppli
 		"vagabond.thue_don_mua.bo_thue_ra_chung_tu_mua"]
 del _dt_tm, _cu_tm
 # v1054: hook trên cũng đổi thuế phiếu nhập kho theo ngày nhập, sau khi bỏ dòng thừa.
+scheduler_events.setdefault("cron", {}).setdefault("25 1 * * *", []).append("vagabond.thiet_bi_mua.quet")
 # v817: tin kho đầu ngày gom một tin lúc 06:00 (anh Việt chốt 14/12/2026), nên nơi phát chạy 05:40.
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_lo_sap_het_han")
 # v660: đợt refill vừa qua ngày nhận đơn thì chốt số đã nhận một lần, giữ 60 ngày.
@@ -1726,6 +1732,9 @@ scheduler_events.setdefault("cron", {}).setdefault("0 8 * * 5", []).append("vaga
 
 # v1093: 03:25 mỗi đêm xoá ảnh, video, tài liệu đã gửi khách trong chat quá 30 ngày (anh Việt 27/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vagabond.tep_khach.don_cu")
+
+# v1288: 03:40 mỗi đêm xoá video brief đã hết việc, giữ app nhẹ (anh Việt 31/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).append("vagabond.video_brief.don_dem")
 
 # v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")

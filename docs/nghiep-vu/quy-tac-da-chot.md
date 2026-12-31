@@ -893,6 +893,31 @@
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
 
+## Tách riêng từng ly cùng món (anh Việt duyệt 31/12/2026, v1289)
+- Hai ly cùng món mà dặn khác nhau thì là hai dòng. Nút "Tách riêng 1 ly" nằm ngay dòng món ở màn Tính tiền và Sửa hoá đơn, không có màn riêng.
+- Chọn lại một món chỉ cộng vào dòng chưa dặn gì; dòng đã có đá, đường, ghi chú thì ly mới là dòng riêng.
+- Ly tách giữ đúng giá đã lưu trên máy chủ, tổng bill không đổi, ly đã ra phiếu làm món không in lại.
+- Tách ly không đổi tiền giảm: mức giảm riêng của một món tính trên tổng các dòng cùng món, áp một lần (`khuyen_mai._tinh_mot`).
+- Quà trong ví là dòng riêng có dấu `qua` ở giỏ quầy; bỏ mã chỉ rút phần quà còn trên dòng đó, không đụng món khách mua cùng mã.
+- Món trong combo chưa tách được. Ca chốt `thu_phieu_mon_1272` (khung và bench), `hanh_vi/tach_ly.js`.
+
+## Bỏ màn Xuất bán sỉ (anh Việt 31/12/2026, v1290)
+- Nguyên văn: "Bỏ luôn". Từ ngày có màn chưa lập phiếu giao nào. Giao hàng cho khách sỉ chỉ làm ở Đơn sỉ web, phiếu giao do máy lập và hoá đơn nối từ phiếu giao đó.
+- Đường dẫn cũ `/xuat-ban-si` và link phiếu giao trong tin nhắn mở Đơn sỉ web. Không dựng lại cửa lập phiếu giao rời.
+
+## Máy soạn mã và dòng thiết bị khi mua (anh Việt chọn 31/12/2026 "Máy soạn cả mã và thiết bị", v1294)
+- Anh Việt 23/12/2026: mã TB riêng không khớp mã hàng và đơn mua, "lúc mà muốn mua lại đúng cái món đó, cái tủ lạnh đó thì làm sao?" Mã TB vẫn là số tem từng chiếc; mỗi chiếc nay nối mã hàng, đơn mua, phiếu nhập, nhà cung cấp.
+- Báo giá có món chưa có mã: `soan_ma.py` soạn nháp cho bảy loại của QT-37, Thu mua đồng ý mới mở qua `danh_muc.mo_ma`. Đây là hàm soạn mã duy nhất, chỗ khác cần thì gọi lại. Nguyên liệu không soạn. Từ 30 triệu là tài sản cố định, Kế toán mở mã.
+- Phiếu nhập ghi sổ, huỷ, trả hàng: `thiet_bi_mua.dong_bo` đưa sổ thiết bị theo chứng từ, chạy nền, không chặn nhận hàng, không ghi sổ kho hay sổ cái. Chỉ thiết bị từ 500.000 đ một chiếc. Huỷ, trả thì ngưng, không xoá.
+- Chỉ đọc phiếu mới, không tự lập dòng cho phiếu nhập cũ.
+- Ca chốt `thu_may_soan_1287` (khung và bench).
+
+## Hàng tặng chọn ngay lúc lên đơn (anh Việt 31/12/2026, v1297)
+- Anh Việt: "chưa có nút để đánh dấu là Hàng tặng ở màn lên đơn". Tạo đơn có cách trả Hàng tặng, dùng chung danh sách loại, lý do với Doanh số (`hang_tang_don.ds_ly_do`).
+- Đơn giữ nguyên giá, không giảm giá, khách còn phải trả 0 đ ở mọi nơi (`so_don_erp_thuan.tinh_tien`): Vận đơn, tin, trang của đơn. Trang của đơn tặng không hiện giá vì link có thể tới người được tặng.
+- Hoá đơn nháp tự vào luồng Hàng tặng, nguyên giá, Chờ duyệt. Máy không duyệt thay, không đè cách trả người đã chọn. Khách lỡ trả tiền hay đơn đổi sang cách trả khác thì thu như đơn bán.
+- Ca chốt `thu_hang_tang_tao_don_1296` (khung), v1297 trong `thu_so_don_erp_965` (bench).
+
 ## Đề xuất món mới: nhiều size, chọn thay vì gõ (anh Việt 31/12/2026, v1304)
 - Anh Việt: "làm sao để máy có thể gợi ý được phần này nữa, gợi ý từ những mã tương tự, rồi để cho người ta hạn chế tối đa chuyện nhầm lẫn, không cho viết tự do, làm thành các field rõ ràng."
 - Một đề xuất nhiều size, mỗi size một giá và một mã. Size chỉ chọn trong khuôn `size_mon.py`; chữ gắn vào tên mã do máy viết ("size 12cm", web đọc được). Ô quy cách ghi gộp nhiều size thì không mở được mã ở mọi đường của `danh_muc.mo_ma`.

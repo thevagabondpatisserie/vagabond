@@ -38,6 +38,8 @@ function quay(o) {
   g.posDon = { khach_ma: 'KH-A', maVc: '', ctkm: [], combo: [], mon: [{ item_code: 'BANH', ten: 'Bánh Giả', qty: 1, rate: 100000 }], sdt: '' };
   vm.createContext(g);
   vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g);
+  /* v1289: phép chọn dòng THẬT của 09-tinh-tien-quay.js. */
+  vm.runInContext(/^function posDongCong[\s\S]*?\n\}/m.exec(fs.readFileSync(path.join(BEP, '09-tinh-tien-quay.js'), 'utf8'))[0], g);
   g.gio = function () { return g.posDon.mon.map(function (m) { return [m.item_code, m.qty, m.rate]; }); };
   return g;
 }
@@ -93,7 +95,7 @@ var BANH = ['BANH', 1, 100000], KHAN = ['KHAN', 1, 60000];
   await ca('quầy: khách đang mua đúng món được tặng thì được thêm một phần, không mất phần nào khi gỡ khách', async function () {
     var g = quay({}); g.posDon.mon.push({ item_code: 'KHAN', ten: 'Khăn Giả', qty: 1, rate: 60000 });
     await g.posTinhKm();
-    bang('hai phần', g.gio(), [BANH, ['KHAN', 2, 60000]]);
+    bang('hai phần, quà là dòng riêng', g.gio(), [BANH, KHAN, KHAN]);
     g.posDon.khach_ma = ''; await g.posTinhKm();
     bang('gỡ khách: còn đúng món khách mua', [g.gio(), g.posDon.maVc], [[BANH, KHAN], '']);
   });

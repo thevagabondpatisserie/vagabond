@@ -40,7 +40,7 @@ vao so cai thi van phai qua phieu kiem ke that, va do la viec rieng.
 import json
 
 import frappe
-from frappe.utils import add_days, cint, getdate, now_datetime
+from frappe.utils import add_days, cint, flt, getdate, now_datetime
 
 from vagabond import kiem_cuoi_ngay_thuan
 
@@ -205,6 +205,39 @@ def chot_som(gio, gio_som_nhat=GIO_CHOT_SOM_NHAT):
 	except (TypeError, ValueError):
 		return False
 	return 0 <= g < int(gio_som_nhat)
+
+
+# Anh Việt chọn 31/12/2026: hai quầy đều ghi đủ mà không lệch món nào, vì số Còn nằm sẵn trên bảng.
+GIO_AN_CON = 20
+# Đã bán đi cùng số Còn: các ô kia quầy tự gõ, để lại Đã bán là cộng trừ ra đúng số Còn.
+O_AN = ("co_the_ban", "da_ban")
+
+
+def an_con(o, ngay, bay_gio, da_chot=False, gio=GIO_AN_CON):
+	"""Món này có phải giấu số Còn ở Kiểm bánh không. THUẦN.
+
+	Từ 20:00 của ngày trên phiếu tới khi đếm món đó. Phiếu ngày cũ mở lại cũng giấu. Phiếu đã chốt thì
+	hết ngày mới cho xem, để không ai chốt, nhìn số rồi mở lại mà ghi. Món không có số nào thì không cần đếm."""
+	if _co_kiem(o):
+		return False
+	ngay, hom_nay = str(ngay)[:10], str(bay_gio)[:10]
+	if hom_nay < ngay or (hom_nay == ngay and bay_gio.hour < gio) or (da_chot and hom_nay > ngay):
+		return False
+	from vagabond.kiem_cuoi_ngay import co_so
+
+	return bool(co_so(False, o))
+
+
+def ma_an_con(diem, ngay):
+	"""Mã đang giấu số Còn của một quầy, cho khối khác trên cùng màn Kiểm bánh (Món trên sàn)."""
+	bay_gio = now_datetime()
+	if str(bay_gio)[:10] == str(ngay)[:10] and bay_gio.hour < GIO_AN_CON:
+		return set()
+	ten = ten_phieu(diem, getdate(ngay))
+	if not frappe.db.exists(DT, ten):
+		return set()
+	doc = frappe.get_doc(DT, ten)
+	return {r.ma_hang for r in doc.dong if an_con(r, doc.ngay, bay_gio, doc.tinh_trang == TT_CHOT)}
 
 
 def con_lai_ngay_mai(kiem_tay, co_kiem, co_the_ban):
@@ -396,7 +429,16 @@ def _luu_may(doc, ban=None):
 	return doc
 
 
-def _ra_dong(r):
+def _ra_dong(r, doc):
+	"""Một dòng cho màn Kiểm bánh. Món đang giấu số Còn thì số đó không rời máy chủ."""
+	o = _ra_so(r)
+	o["an_con"] = 1 if an_con(r, doc.ngay, now_datetime(), doc.tinh_trang == TT_CHOT) else 0
+	if o["an_con"]:
+		o.update({k: None for k in O_AN})
+	return o
+
+
+def _ra_so(r):
 	return {
 		"ma_hang": r.ma_hang,
 		"ten_banh": r.ten_banh or r.ma_hang,
@@ -468,7 +510,7 @@ def bang(diem, ngay=None):
 	cho = _cho_tra_loi(doc)
 	dong = []
 	for r in sorted(doc.dong, key=lambda x: str(x.ma_hang or "")):
-		o = _ra_dong(r)
+		o = _ra_dong(r, doc)
 		h = ho_so.get(r.ma_hang) or {}
 		o["ten_banh"] = h.get("ten") or o["ten_banh"]
 		o["hinh"] = h.get("hinh") or ""
@@ -568,7 +610,7 @@ def luu_o(diem, ngay, ma_hang, truong, gia_tri):
 		_tinh_lai(doc)
 		doc.save(ignore_permissions=True)
 		frappe.db.commit()
-		return dict(_ra_dong([x for x in doc.dong if x.ma_hang == ma_hang][0]), dem_lai=1 if dem_lai else 0)
+		return dict(_ra_dong([x for x in doc.dong if x.ma_hang == ma_hang][0], doc), dem_lai=1 if dem_lai else 0)
 	frappe.throw("Không thấy mã %s trong bảng." % ma_hang)
 
 
@@ -872,6 +914,17 @@ def gop_combo_kenh(tai_ban, giao):
 	return [tuple(v) for v in theo.values()]
 
 
+GOI_NHIEU_TOI_DA = 24        # số mã gửi ra trang; trang chỉ bày vài món có ảnh, còn bán
+
+
+def xep_goi_nhieu(da_ban, ma_dang_ban):
+	"""THUẦN: mã đang bán của quầy, món bán nhiều nhất trước; bằng nhau thì theo mã. Chỉ trả
+	thứ tự, không trả số bán vì trang này ai cũng mở được."""
+	co = set(ma_dang_ban or [])
+	ds = [(ma, sl) for ma, sl in (da_ban or {}).items() if ma in co and flt(sl) > 0]
+	return [ma for ma, _ in sorted(ds, key=lambda x: (-flt(x[1]), x[0]))][:GOI_NHIEU_TOI_DA]
+
+
 @frappe.whitelist(allow_guest=True)
 def con_tren_quay_web():
 	"""Trang đặt bánh gọi mỗi phút trên mọi trình duyệt đang mở: kết quả giống
@@ -1006,4 +1059,10 @@ def _con_tren_quay_web_tinh():
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "kiem_kho: combo tai quay loi")
 			q["combo"] = []
+		# 31/12/2026: mục Được gọi nhiều của trang quét QR trên bàn, theo hoá đơn thật.
+		try:
+			q["hot"] = xep_goi_nhieu(diem_ban.da_ban_nho(d), [m["ma"] for m in q["mon"] + q["do_uong"]])
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "kiem_kho: goi nhieu tai quay loi")
+			q["hot"] = []
 	return ra

@@ -59,7 +59,7 @@ module.exports = [
         return loi;
       });
     } },
-  { ten: 'v707-xuat-ban-si', cho: '.gwrap', du_lieu: { 'vagabond.xuat_ban.khoi_dong': { message: {} }, 'vagabond.xuat_ban.ds_phieu': { message: [] } }, mo: async function (t) { await moMan(t, 'bán sỉ', 'Xuất bán sỉ'); await t.waitForSelector('.xkttt'); },
+  { ten: 'v707-xuat-tra-ncc', cho: '.gwrap', du_lieu: { 'vagabond.tra_ncc.khoi_dong': { message: {} }, 'vagabond.tra_ncc.ds_phieu': { message: [] } }, mo: async function (t) { await moMan(t, 'trả nhà', 'Xuất trả nhà cung cấp'); await t.waitForSelector('.xkttt'); },
     kiem: async function (t, bat) {
       /* UI107 bằng bàn phím thật của trình duyệt: Tab tới chip "30 ngày", Enter, màn vẽ lại, tiêu điểm phải ở
          chip "30 ngày" mới (không rơi về đầu trang). Rồi phím cách trên chip "7 ngày". */

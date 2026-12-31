@@ -29,6 +29,8 @@ from datetime import date, datetime, timedelta
 
 import frappe
 
+from vagabond import kich_ban_video as kbv
+from vagabond import video_brief as vdb
 from vagabond.bo_loc_luu import dk_sql, tri, tri_sach
 
 DT = "Vagabond Brief Thiet Ke"
@@ -61,7 +63,7 @@ TRAN = {"ten": 140, "muc_dich": 1000, "chu_bat_buoc": 2000, "luu_y": 2000, "co_k
 NHAN_O = {"ten": "Tên việc", "loai": "Loại", "muc_dich": "Để làm gì, cho ai xem", "chu_bat_buoc": "Chữ bắt buộc có",
 	"luu_y": "Lưu ý", "co": "Khổ", "dai": "Kích thước hộp", "rong": "Kích thước hộp", "cao": "Kích thước hộp", "co_khac": "Khổ",
 	"nha_in": "Nhà in", "chat_lieu": "Chất liệu, số lượng",
-	"dung_cho": "In cho ai", "don_khach": "Đơn của khách", "thoi_luong": "Thời lượng", "han": "Cần xong trước"}
+	"dung_cho": "In cho ai", "don_khach": "Đơn của khách", "thoi_luong": "Thời lượng", "kenh": "Kênh đăng", "kich_ban": "Kịch bản quay", "han": "Cần xong trước"}
 TOI_DA_TEP = 10
 TOI_DA_GOP_Y = 40
 MOT_TRANG = 30
@@ -120,6 +122,8 @@ def chuan(d):
 	if loai != L_IN:
 		ra["co_khac"] = ""
 	ra["thoi_luong"] = int(_so(d.get("thoi_luong")) or 0) if loai == L_VIDEO else 0
+	ra["kenh"] = d.get("kenh") if loai == L_VIDEO and d.get("kenh") in kbv.KENH else ""
+	ra["kich_ban"] = kbv.chuoi(d.get("kich_ban")) if loai == L_VIDEO else ""
 	n = ngay(d.get("han"))
 	ra["han"] = n.isoformat() if n else ""
 	return ra
@@ -143,7 +147,8 @@ def thieu(d, hom_nay, han_cu=None):
 		ra.append("Điền khổ cần in")
 	if d["loai"] == L_IN and not d.get("dung_cho"):
 		ra.append("Chọn In cho ai: tiệm dùng hay in cho đơn khách")
-	if not d.get("chu_bat_buoc"):
+	# Video thường chỉ có hình, nhạc, giọng đọc: chữ trên hình nằm ở từng cảnh, không bắt ghi.
+	if d["loai"] != L_VIDEO and not d.get("chu_bat_buoc"):
 		ra.append("Điền Chữ bắt buộc có (không có chữ thì ghi Không có chữ)")
 	n = ngay(d.get("han"))
 	if not n:
@@ -171,10 +176,10 @@ def chu_kho(d):
 	return ra
 
 
-def giu(tt):
+def giu(tt, loai=""):
 	"""THUẦN: brief đang ở tay ai. Rỗng là đã xong hoặc đã huỷ."""
 	if tt in TT_CUA_NGUOI_LAM:
-		return "Designer"
+		return "Người quay" if loai == L_VIDEO else "Designer"
 	return {TT_DUYET: "Marketing", TT_GD: "Giám đốc"}.get(tt, "")
 
 
@@ -206,6 +211,8 @@ def quyen(d, user, soan, duyet, gd, tm=False):
 		# Marketing nộp giúp khi designer gửi tệp qua đường khác.
 		"nop": bool((lam or duyet) and tt in TT_CUA_NGUOI_LAM),
 		"danh_dau": bool((lam or duyet) and tt == TT_SUA),
+		# Tích cảnh đã quay, ghi góc quay của mình (kich_ban_video.ghi_quay).
+		"quay": bool(lam and tt in TT_CUA_NGUOI_LAM and d.get("loai") == L_VIDEO),
 		"duyet": bool(duyet_duoc),
 		"huy": bool((soan or cua_tm) and tt in TT_MO),
 		"tao_bai": bool(soan and tt == TT_XONG and d.get("loai") == L_MXH),
@@ -237,6 +244,9 @@ def khac(cu, moi):
 		a, b = cu.get(o), moi.get(o)
 		if o == "han":
 			a, b = str(ngay(a) or ""), str(ngay(b) or "")
+		elif o == "kich_ban":
+			# Dấu đã quay, góc của người quay không phải yêu cầu mới của người giao.
+			a, b = kbv.chuoi(a), kbv.chuoi(b)
 		if (a or "") != (b or "") and NHAN_O[o] not in ra:
 			ra.append(NHAN_O[o])
 	return ra
@@ -263,17 +273,22 @@ def xep_nguoi(ds):
 	return sorted(ds, key=lambda r: (bac(r), str(r.get("ten") or "").lower()))
 
 
+TIN_VIDEO = {"giao": "Brief quay video mới: %s", "tra": "Video cần sửa: %s", "nop": "Video chờ duyệt: %s", "gd": "Video chờ giám đốc duyệt: %s",
+	"xong": "Video đã duyệt: %s", "huy": "Brief quay video đã huỷ: %s", "nhac": "Brief quay video tới hạn: %s"}
+
+
 def tin(viec, d, them=""):
 	"""THUẦN: (tiêu đề, các dòng) của tin Zalo riêng cho người tới lượt."""
 	ten = d.get("ten") or d.get("name")
 	han = ngay(d.get("han"))
 	han = "Cần xong trước: %s" % han.strftime("%d/%m") if han else ""
-	td = {
-		"giao": "Brief thiết kế mới: %s", "doi": "Brief vừa đổi yêu cầu: %s", "tra": "Bản thiết kế cần sửa: %s",
+	video = d.get("loai") == L_VIDEO
+	td = dict({
+		"giao": "Brief thiết kế mới: %s", "goc": "Góc quay cần xem: %s", "doi": "Brief vừa đổi yêu cầu: %s", "tra": "Bản thiết kế cần sửa: %s",
 		"nop": "Bản thiết kế chờ duyệt: %s", "gd": "Thiết kế chờ giám đốc duyệt: %s", "xong": "Thiết kế đã duyệt: %s",
 		"huy": "Brief thiết kế đã huỷ: %s", "nhac": "Brief thiết kế tới hạn: %s",
-	}[viec] % ten
-	dong = ["%s, %s" % (d.get("loai"), chu_kho(d))] if viec in ("giao", "gd") else []
+	}, **(TIN_VIDEO if video else {}))[viec] % ten
+	dong = ["%s, %s" % (d.get("kenh") or d.get("loai"), chu_kho(d))] if viec in ("giao", "gd") else []
 	if viec in ("giao", "doi", "tra", "nhac") and han:
 		dong.append(han)
 	if them:
@@ -384,12 +399,16 @@ def _gan_tep(doc, ds, loai, vong):
 	ds = [x for x in dict.fromkeys(ds or []) if isinstance(x, str) and x]
 	if len(ds) > TOI_DA_TEP:
 		frappe.throw("Mỗi lần tối đa %d tệp." % TOI_DA_TEP)
+	so_video = 0
 	for ten in ds:
 		f = frappe.db.get_value("File", ten, ["name", "file_name", "file_url", "owner", "is_private", "attached_to_name"], as_dict=True)
 		# Chỉ nhận tệp của chính mình và chưa thuộc chứng từ nào: không mượn brief để mở tệp người khác.
 		if not f or f.owner != frappe.session.user or f.attached_to_name or not f.is_private:
 			frappe.throw("Tệp chưa tải lên xong. Bỏ tệp rồi chọn lại.")
-		if duoi(f.file_name) not in DUOI_NHAN:
+		so_video += int(vdb.la_video(f.file_name))
+		if so_video > vdb.TOI_DA_VIDEO:
+			frappe.throw("Mỗi lần nộp tối đa %d video." % vdb.TOI_DA_VIDEO)
+		if duoi(f.file_name) not in DUOI_NHAN + (vdb.DUOI_VIDEO if doc.loai == L_VIDEO and loai == "Bản nộp" else ()):
 			frappe.throw("Tệp %s không nhận được. Dùng JPG, PNG, WEBP, PDF, AI, PSD, SVG, ZIP hoặc dán link." % f.file_name)
 		frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": doc.name}, update_modified=False)
 		doc.append("tep", {"loai": loai, "vong": vong, "ten_tep": f.file_name, "file_url": f.file_url,
@@ -459,13 +478,16 @@ def _cho_man(doc, **them):
 	bac = _bac()
 	q = quyen(d, frappe.session.user, *bac, tm=_tm())
 	tep = [{"ma": t.name, "loai": t.loai, "vong": t.vong, "ten": t.ten_tep, "url": t.file_url, "link": t.link,
-		"anh": duoi(t.ten_tep) in DUOI_ANH, "nguoi": _ten(t.nguoi), "luc": str(t.luc or "")} for t in doc.tep]
+		"anh": duoi(t.ten_tep) in DUOI_ANH, "video": int(vdb.la_video(t.ten_tep)), "da_xoa": int(vdb.la_video(t.ten_tep) and not t.file_url), "nguoi": _ten(t.nguoi), "luc": str(t.luc or "")} for t in doc.tep]
 	gy = [{"ma": g.name, "vong": g.vong, "so": g.so, "tep": g.tep, "x": g.x, "y": g.y, "chu": g.chu, "nguoi": _ten(g.nguoi),
 		"sua_vong": int(g.sua_vong or 0), "xoa": int(q["duyet"] and g.nguoi == frappe.session.user and int(g.vong or 0) == int(doc.vong or 0))}
 		for g in doc.gop_y]
 	ra = {o: d.get(o) for o in ("name", "loai", "trang_thai", "vong", "ban_luu", "nguoi_lam", "nguoi_giao", "bai_dang",
-		"ly_do_tra", "ly_do_huy", "co", "dang_o", "dai", "rong", "cao", "nha_in", "dung_cho", "thoi_luong") + tuple(TRAN)}
-	ra.update({"han": str(ngay(doc.han) or ""), "kho_chu": chu_kho(d), "giu": giu(doc.trang_thai), "qua_han": qua_han(doc.trang_thai, doc.han, _hom_nay()),
+		"ly_do_tra", "ly_do_huy", "co", "dang_o", "dai", "rong", "cao", "nha_in", "dung_cho", "thoi_luong", "kenh") + tuple(TRAN)}
+	if doc.loai == L_VIDEO:
+		kb = kbv.day_du(d.get("kich_ban"))
+		ra.update({"kich_ban": kb, "nhac_quay": kbv.nhac_them(kb, doc.thoi_luong), "xoa_video": str(vdb.hen_xoa(doc.trang_thai, doc.duyet_luc) or "")})
+	ra.update({"han": str(ngay(doc.han) or ""), "kho_chu": chu_kho(d), "giu": giu(doc.trang_thai, doc.loai), "qua_han": qua_han(doc.trang_thai, doc.han, _hom_nay()),
 		"ten_lam": _ten(doc.nguoi_lam), "ten_giao": _ten(doc.nguoi_giao), "ten_duyet": _ten(doc.nguoi_duyet),
 		"duyet_luc": str(doc.duyet_luc or ""), "tep": tep, "gop_y": gy, "quyen": q,
 		"can_gd": int(doc.loai in LOAI_GIAM_DOC), "chuyen_gd": int(doc.trang_thai == TT_DUYET and sau_duyet(doc.loai, bac[2]) == TT_GD),
@@ -507,9 +529,12 @@ def cai_dat():
 		"trang_thai": list(TRANG_THAI), "kho": [{"k": k, "loai": v[0], "ten": v[1], "co": v[2], "dang": v[3]} for k, v in KHO.items()]}
 	if soan or tm:
 		ra["nguoi"] = _nguoi_chon()
-		# Người mình vừa giao gần nhất, để lần sau khỏi chọn lại.
-		gan = frappe.get_all(DT, filters={"nguoi_giao": frappe.session.user}, pluck="nguoi_lam", order_by="creation desc", limit_page_length=1)
-		ra["nguoi_gan"] = gan[0] if gan else ""
+		# Người mình vừa giao gần nhất, để lần sau khỏi chọn lại. Quay video và thiết kế là hai người nên nhớ riêng.
+		for o, dau in (("nguoi_gan", "!="), ("nguoi_gan_video", "=")):
+			gan = frappe.get_all(DT, filters={"nguoi_giao": frappe.session.user, "loai": [dau, L_VIDEO]}, pluck="nguoi_lam", order_by="creation desc", limit_page_length=1)
+			ra[o] = gan[0] if gan else ""
+		ra["video"] = {"kenh": list(kbv.KENH), "hoc": list(kbv.HOC), "cach_nhac": list(kbv.CACH_NHAC), "giong": list(kbv.GIONG),
+			"tran_tham_khao": kbv.TRAN_THAM_KHAO, "tran_canh": kbv.TRAN_CANH, "tieng_giay": kbv.TIENG_MOT_GIAY}
 		ra["nha_in"] = frappe.get_all("Supplier", filters={"disabled": 0}, fields=["name", "supplier_name as ten", "supplier_group as nhom"],
 			order_by="supplier_name asc", limit_page_length=0)
 	return ra
@@ -594,7 +619,7 @@ def danh_sach(trang_thai=None, loai=None, han=None, tim=None, trang=1):
 	except (TypeError, ValueError):
 		trang = 1
 	# Việc đang mở xếp theo hạn gần nhất; việc đã đóng xếp mới nhất trước.
-	ds = frappe.db.sql("select b.name, b.ten, b.loai, b.trang_thai, b.han, b.vong, b.nguoi_lam, b.in_tt, u.full_name as ten_lam" + _where()
+	ds = frappe.db.sql("select b.name, b.ten, b.loai, b.trang_thai, b.han, b.vong, b.nguoi_lam, b.in_tt, b.kenh, u.full_name as ten_lam" + _where()
 		+ " order by (" + mo + ") desc, if(" + mo + ", b.han, null) asc, b.modified desc, b.name desc limit %(lay)s offset %(bo)s",
 		dict(gt, lay=MOT_TRANG + 1, bo=(trang - 1) * MOT_TRANG), as_dict=True)
 	con_nua = len(ds) > MOT_TRANG
@@ -606,8 +631,8 @@ def danh_sach(trang_thai=None, loai=None, han=None, tim=None, trang=1):
 			if duoi(t.ten_tep) in DUOI_ANH:
 				anh.setdefault(t.parent, t.file_url)
 	return {"ds": [{"name": r.name, "ten": r.ten, "loai": r.loai, "trang_thai": r.trang_thai, "han": str(r.han or ""), "vong": int(r.vong or 0),
-		"ten_lam": r.ten_lam or r.nguoi_lam, "giu": dat_in.giu(dat_in.buoc(r)) or giu(r.trang_thai), "in_tt": dat_in.buoc(r), "qua_han": qua_han(r.trang_thai, r.han, hn), "anh": anh.get(r.name, "")} for r in ds],
-		"dem_tt": dem_tt, "dem_loai": dem_loai, "trang": trang, "con_nua": int(con_nua), "soan": int(soan or tm)}
+		"ten_lam": r.ten_lam or r.nguoi_lam, "giu": dat_in.giu(dat_in.buoc(r)) or giu(r.trang_thai, r.loai), "kenh": r.kenh or "", "in_tt": dat_in.buoc(r), "qua_han": qua_han(r.trang_thai, r.han, hn), "anh": anh.get(r.name, "")} for r in ds],
+		"dem_tt": dem_tt, "dem_loai": dem_loai, "trang": trang, "con_nua": int(con_nua), "soan": int(soan or tm), "soan_video": int(soan)}
 
 
 @frappe.whitelist()
@@ -721,6 +746,8 @@ def sua(ma=None, ban_luu=None, du_lieu=None, nguoi_lam=None, tep=None):
 	if loi:
 		frappe.throw("Brief còn thiếu: %s." % "; ".join(loi))
 	_kiem_nha_in(d)
+	if d["loai"] == L_VIDEO:
+		d["kich_ban"] = kbv.giu_phan_quay(doc.kich_ban, d["kich_ban"])
 	doi = khac(doc.as_dict(), d)
 	cu = doc.nguoi_lam
 	doc.update(d)
@@ -782,6 +809,13 @@ def nop(ma=None, ban_luu=None, tep=None, link=None):
 	return _cho_man(doc)
 
 
+@frappe.whitelist(methods=["POST"])
+def tai_video(ma=None, khoa=None, vi_tri=None, tong=None):
+	"""Một khúc video của bản sắp nộp (video_brief.tai_khuc)."""
+	khuc = frappe.request.files.get("khuc")
+	return vdb.tai_khuc(ma, khoa, vi_tri, tong, khuc.stream.read(vdb.TRAN_KHUC + 1) if khuc else b"")
+
+
 @frappe.whitelist()
 def gop_y(ma=None, vong=None, chu=None, tep=None, x=None, y=None):
 	"""Ghim một góp ý lên ảnh của bản mới nhất (hoặc góp ý chung khi không có toạ độ)."""
@@ -797,8 +831,9 @@ def gop_y(ma=None, vong=None, chu=None, tep=None, x=None, y=None):
 		frappe.throw("Một bản tối đa %d góp ý." % TOI_DA_GOP_Y)
 	px, py = _so(x), _so(y)
 	hop = {t.name for t in doc.tep if int(t.vong or 0) == int(doc.vong) and duoi(t.ten_tep) in DUOI_ANH}
+	quay = {t.name for t in doc.tep if int(t.vong or 0) == int(doc.vong) and vdb.la_video(t.ten_tep)}
 	ghim = tep in hop and px is not None and py is not None and px <= 100 and py <= 100
-	doc.append("gop_y", {"vong": doc.vong, "so": max([int(g.so or 0) for g in doc.gop_y] or [0]) + 1, "chu": chu, "tep": tep if ghim else "",
+	doc.append("gop_y", {"vong": doc.vong, "so": max([int(g.so or 0) for g in doc.gop_y] or [0]) + 1, "chu": chu, "tep": tep if ghim or tep in quay else "",
 		"x": px if ghim else 0, "y": py if ghim else 0, "nguoi": frappe.session.user, "luc": _bay_gio(), "sua_vong": 0})
 	_luu(doc)
 	return _cho_man(doc)
@@ -864,7 +899,8 @@ def duyet(ma=None, ban_luu=None):
 		from vagabond import duyet_hinh_chat
 		doc.ly_do_tra = ""
 		_luu(doc, "Duyệt bản %s, chuyển giám đốc duyệt" % doc.vong, TT_GD)
-		if not duyet_hinh_chat.dang_chay():
+		# Khung chat không phát được video: giám đốc vẫn nhận thông báo app để mở brief xem.
+		if doc.loai == L_VIDEO or not duyet_hinh_chat.dang_chay():
 			_bao(doc, "gd", _nguoi_gd())
 	else:
 		_duyet_xong(doc, "Duyệt bản %s" % doc.vong, "Bản %s được duyệt" % doc.vong)
@@ -947,13 +983,15 @@ def viec(nguoi, vai, chi_ma=None):
 		ra.append(d)
 
 	for r in frappe.get_all(DT, filters=dict(loc, nguoi_lam=nguoi, trang_thai=["in", TT_CUA_NGUOI_LAM]), fields=cot, order_by="han asc", limit_page_length=0):
-		them(r, {TT_CHO_NHAN: "Brief thiết kế mới", TT_LAM: "Brief thiết kế đang làm", TT_SUA: "Bản thiết kế cần sửa"}[r.trang_thai],
+		video = r.loai == L_VIDEO
+		them(r, {TT_CHO_NHAN: "Brief quay video mới" if video else "Brief thiết kế mới", TT_LAM: "Brief quay video đang làm" if video else "Brief thiết kế đang làm",
+			TT_SUA: "Video cần sửa" if video else "Bản thiết kế cần sửa"}[r.trang_thai],
 			"%s giao" % _ten(r.nguoi_giao), {TT_CHO_NHAN: "cho_nhan", TT_LAM: "cho_lam", TT_SUA: "tra_lai"}[r.trang_thai])
 	if vai & set(bd.QUYEN_DUYET):
 		for r in frappe.get_all(DT, filters=dict(loc, trang_thai=TT_DUYET), fields=cot, order_by="han asc", limit_page_length=0):
 			# Giám đốc chỉ thấy bản của brief chính mình giao; Marketing thấy mọi bản trừ bản mình làm.
 			if (r.nguoi_giao == nguoi) if gd else (r.nguoi_lam != nguoi):
-				them(r, "Bản thiết kế chờ duyệt", "bản %s, %s làm" % (r.vong, _ten(r.nguoi_lam)), "cho_duyet")
+				them(r, "Video chờ duyệt" if r.loai == L_VIDEO else "Bản thiết kế chờ duyệt", "bản %s, %s làm" % (r.vong, _ten(r.nguoi_lam)), "cho_duyet")
 	if gd:
 		for r in frappe.get_all(DT, filters=dict(loc, trang_thai=TT_GD), fields=cot, order_by="han asc", limit_page_length=0):
 			them(r, "Thiết kế chờ giám đốc duyệt", "%s, bản %s" % (r.loai, r.vong), "cho_duyet")
@@ -970,7 +1008,7 @@ def nhac_han(chi_ma=None):
 	if chi_ma is not None:
 		loc["name"] = ["in", list(chi_ma) or [""]]
 	so = 0
-	for r in frappe.get_all(DT, filters=loc, fields=["name", "ten", "loai", "trang_thai", "han", "nguoi_lam", "nguoi_giao", "ban_luu"], order_by="han asc", limit_page_length=0):
+	for r in frappe.get_all(DT, filters=loc, fields=["name", "ten", "loai", "trang_thai", "han", "kenh", "nguoi_lam", "nguoi_giao", "ban_luu"], order_by="han asc", limit_page_length=0):
 		n = qua_han(r.trang_thai, r.han, hn)
 		ai = [r.nguoi_lam] if r.trang_thai in TT_CUA_NGUOI_LAM else (_nguoi_duyet(r) if r.trang_thai == TT_DUYET else _nguoi_gd())
 		_bao(r, "nhac", ai, "%s, %s" % ("Quá hạn %d ngày" % n if n else "Hạn là hôm nay", r.trang_thai.lower()), khoa="brief_nhac:%s:%s" % (r.name, hn))

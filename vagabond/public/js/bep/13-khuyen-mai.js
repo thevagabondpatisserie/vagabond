@@ -71,7 +71,7 @@ async function posQuaVi() {
     if (r && r.ma) {
       /* Món quà vào giỏ như một dòng riêng của đơn, tính giá bán rồi trừ đúng bằng đó: bếp và kho thấy món như mọi món khác. */
       d.maVc = r.ma; d.quaVi.ma = r.ma; d.quaVi.them = r.mon || []; d.kmKq = null;
-      posThemMonTang(d.quaVi.them);
+      posThemMonTang(d.quaVi.them, 1);
       toast('Khách dùng quà trong ví: ' + r.ten, 3500);
     } else if (r && r.het && !d.quaVi.bao) { d.quaVi.bao = 1; toast('Quà trong ví của khách đang hết hàng: ' + r.ten + '. Quà vẫn giữ cho lần sau.', 4500); }
   } catch (e) { /* Không hỏi được thì bán như thường, thu ngân vẫn gõ mã được. */ }
@@ -82,11 +82,11 @@ function posBoQuaVi() {
   posDon.quaVi = null;
   if (!q || !q.ma) return;
   if (posDon.maVc === q.ma) posDon.maVc = '';
-  (q.them || []).forEach(function (t) {
-    var i = posDon.mon.map(function (m) { return m.item_code; }).lastIndexOf(t.item_code);
-    if (i < 0) return;
-    posDon.mon[i].qty -= t.qty;
-    if (posDon.mon[i].qty <= 0) posDon.mon.splice(i, 1);
+  /* v1289 (Codex PR #1339): quà nằm dòng riêng có dấu `qua`, chỉ rút đúng phần quà CÒN trên các dòng đó.
+     Thu ngân đã xoá hay bớt dòng quà thì thôi, không trừ sang món khách mua cùng mã. */
+  posDon.mon = posDon.mon.filter(function (m) {
+    m.qty -= Math.min(m.qua || 0, m.qty); m.qua = 0;
+    return m.qty > 0;
   });
   posDon.kmKq = null;
 }
@@ -150,15 +150,15 @@ function posGiaTang(t) {
   var g = posQuay && posQuay.gia_rieng;
   return (g && Object.prototype.hasOwnProperty.call(g, t.item_code)) ? (+g[t.item_code] || t.rate) : t.rate;
 }
-function posThemMonTang(ds) {
+/* quaVi: món quà trong ví luôn là dòng riêng có dấu `qua`, không cộng vào dòng khách mua. */
+function posThemMonTang(ds, quaVi) {
   (ds || []).forEach(function (t) {
-    var i = -1;
-    posDon.mon.forEach(function (m, k) { if (m.item_code === t.item_code) i = k; });
+    var i = quaVi ? -1 : posDongCong(posDon.mon, t.item_code);
     if (i >= 0) { posDon.mon[i].qty += t.qty; return; }
     /* Món tặng tính theo giá quầy đang bán (giá điểm, không có thì giá chung)
        như mọi món khác, vì máy chủ đối chiếu đúng hai giá đó (v631). */
     var x = (typeof dsItemsCache !== 'undefined' && dsItemsCache || []).filter(function (y) { return y.name === t.item_code; })[0] || {};
-    posDon.mon.push({ item_code: t.item_code, ten: x.item_name || t.ten || t.item_code, qty: t.qty, rate: posGiaTang(t), anh: x.image || '', nhom: '', tc: [], gc: '' });
+    posDon.mon.push({ item_code: t.item_code, ten: x.item_name || t.ten || t.item_code, qty: t.qty, rate: posGiaTang(t), anh: x.image || '', nhom: '', tc: [], gc: '', qua: quaVi ? t.qty : 0 });
   });
 }
 function posNoiKm() {
@@ -432,6 +432,7 @@ function posNoiTimKhach() {
   function neo(el) {
     var r = o.getBoundingClientRect();
     var duoi = window.innerHeight - r.bottom;
+    el.style.boxSizing = 'border-box';
     el.style.position = 'fixed';
     el.style.left = r.left + 'px';
     el.style.width = r.width + 'px';

@@ -522,6 +522,48 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 - 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận thông báo app.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
+## Giao brief quay video, reel
+Từ khoá: quay video, reel, TikTok, kịch bản, nhạc, giọng đọc, voice over, link Instagram, góc quay, từng cảnh, Pastry Monk Ted
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Quay video]] |
+
+**Các bước**
+1. Mở Marketing, chọn Brief thiết kế, bấm [[Quay video]]. Chọn kênh: The Vagabond hoặc Pastry Monk Ted.
+2. Điền Tên việc, Để làm gì. Khổ dọc 9:16 và 30 giây điền sẵn.
+3. Bấm [[＋ Dán link]], dán link video tham khảo, chọn điều cần học: Nhạc, Góc quay, Cách dựng, Ý tưởng, Chữ trên hình. Ghi vài chữ về video đó.
+4. Nhạc: ghi tên bài hoặc link, đoạn dùng, cách dùng. Để trống thì dùng nhạc trong video có chọn Nhạc. Chọn Giọng đọc.
+5. Ghi nơi quay, người trong hình, bánh và đồ cần chuẩn bị.
+6. Bấm [[✨ AI soạn cảnh]] để có sẵn hình, góc máy, lời đọc và số giây. Bấm vào từng cảnh để sửa, hoặc [[＋ Thêm cảnh]]. Muốn người quay tự nghĩ thì để trống.
+7. Chọn hạn, người quay, bấm [[Gửi người quay]].
+
+**Lưu ý**
+- Thiếu nhạc hay nơi quay vẫn gửi được, brief chỉ nhắc điều còn thiếu.
+- AI không xem được video trong link. Lời đọc, câu trích dẫn phải đọc lại trước khi gửi.
+- Tài khoản kinh doanh dùng nhạc đang nổi có thể bị tắt tiếng. An toàn hơn là nhạc trong Meta Sound Collection.
+- Cần bếp làm bánh để quay thì lập Phiếu yêu cầu sản xuất, ô Làm bánh để chọn Chụp hình.
+- Sửa brief sau khi giao không làm mất góc quay và dấu đã quay. Cảnh đổi hình thì phải quay lại.
+
+## Nhận brief quay video, ghi góc quay
+Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời đọc, nộp video
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người quay | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, xem link tham khảo bằng [[Mở video]], bấm [[Nhận việc]].
+2. Có góc hay hơn thì bấm [[Ghi góc quay]] ở cảnh đó. Có cảnh mới thì bấm [[＋ Thêm cảnh của bạn]].
+3. Bấm [[Gửi góc quay]] để người giao xem trước. Không phải chờ trả lời.
+4. Lúc quay, xong cảnh nào bấm [[Đánh dấu đã quay]]. Cần thu giọng thì bấm [[Chép lời đọc]].
+5. Dựng xong bấm [[＋ Chọn video]], chọn video MP4 hoặc MOV, chờ tải xong rồi bấm Nộp bản 1. Mất mạng giữa chừng thì bấm [[Tải tiếp]].
+
+**Lưu ý**
+- Mỗi video tối đa 50 MB, mỗi lần nộp tối đa 3 video. Nặng hơn thì xuất lại 1080p, hoặc bấm [[Dán link]] Drive và mở quyền xem cho người có link.
+- Giữ màn hình mở tới khi tải xong. Luôn giữ bản gốc: app tự xoá video sau khi duyệt 7 ngày.
+- Bị trả lại: bấm mốc giây ở góp ý (▶ 0:12) để xem đúng chỗ cần sửa. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+
 ## Nhận brief, nộp bản thiết kế
 Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
 
@@ -543,6 +585,29 @@ Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là m�
 - Link phải mở quyền xem cho người có link.
 - Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
 
+## Xem, góp ý và duyệt video
+Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video tự xoá, reel
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Góp ý ở giây đang dừng]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, bấm phát video của bản mới nhất.
+2. Dừng ở chỗ cần sửa, bấm [[Góp ý ở giây đang dừng]]. Mốc giây tự điền, chỉ ghi cần sửa gì.
+3. Bấm Trả lại (kèm số góp ý) để người quay sửa, hoặc [[Duyệt]]. Marketing duyệt trước, giám đốc duyệt cuối.
+4. Bản sau: bấm mốc giây ở góp ý cũ (▶ 0:12) để mở lại đúng chỗ đó ở bản cũ mà so.
+5. Cần đăng thì bấm [[Tải về]] trước ngày app tự xoá, ngày này ghi dưới video.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Máy này không phát được video | Bấm [[Tải về]], hoặc nhờ người quay xuất lại MP4 (H.264) |
+| Video này đã tự xoá cho nhẹ app | Hỏi người quay bản gốc |
+
+**Lưu ý**
+- Video tự xoá 7 ngày sau khi duyệt hoặc huỷ, 30 ngày nếu brief bỏ dở. Bản cũ xoá sớm hơn, khi bản sửa đã nộp và có thêm một bản sau nữa. Bản đang chờ duyệt không bao giờ tự xoá.
+
 ## Góp ý và duyệt bản thiết kế
 Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng
 
@@ -550,14 +615,15 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Marketing không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Không cần gửi hình qua Zalo. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
-4. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-5. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+3. Video: xem mục Xem, góp ý và duyệt video.
+4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
+5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1209,7 +1275,7 @@ Từ khoá: gợi ý mua thêm, giao kèm cùng chuyến, uống kèm, ăn kèm,
 
 **Trước đây:** giỏ hàng chỉ có bánh khách chọn, không gợi ý món giao kèm.
 
-**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối UỐNG KÈM CHO HỢP (giỏ có bánh) hoặc ĂN KÈM CHO HỢP (giỏ chỉ có đồ uống), lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
+**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối DÙNG CHUNG NÂNG VỊ: giỏ có bánh thì gợi ý đồ uống, giỏ chỉ có đồ uống thì gợi ý bánh, lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
 
 **Bạn cần làm**
 1. Marketing duyệt các cặp món ở màn Món đi kèm (mục dưới). Web chỉ dùng cặp Đã duyệt; món chưa có cặp thì gợi ý theo nhóm với câu chung.

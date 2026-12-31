@@ -137,8 +137,6 @@
 45-xuat-kho-them.js scrXkNbView
 45-xuat-kho-them.js scrXkTraNew
 45-xuat-kho-them.js scrXkTraView
-45-xuat-kho-them.js scrXkSiNew
-45-xuat-kho-them.js scrXkSiView
 45-xuat-kho-them.js scrNhanDcXacNhan
 46-xuat-phuc-vu-ban.js scrXkPvNew
 46-xuat-phuc-vu-ban.js scrXkPvView

@@ -1832,6 +1832,13 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 				si.vgb_ma_tham_chieu = ma_web
 	elif not (si.get("vgb_pt_thanh_toan") or "").strip():
 		si.vgb_pt_do_may = 0
+	from vagabond import hang_tang, hang_tang_don
+	from vagabond import thanh_toan_nhieu as ttn
+
+	tang = hang_tang_don.cho_hoa_don(o, si.get("vgb_pt_thanh_toan"), cint(si.get("vgb_pt_do_may")), bool(si.get(ttn.BANG)))
+	if tang:
+		# v1297: Sales đã đánh dấu Hàng tặng lúc lên đơn. Chỉ điền phương thức và lý do; giá, Chờ duyệt do hang_tang lo khi lưu.
+		si.update(dict(tang, vgb_pt_thanh_toan=hang_tang.PT_TANG, vgb_pt_do_may=0))
 	# Bang cac dong thanh toan cho don tra bang nhieu duong. Chi dien khi
 	# bang dang TRONG hoac cac dong hien co deu do may dien: nguoi da go tay
 	# thi may khong dung vao, cung mot luat voi o phuong thuc o tren.
@@ -2720,6 +2727,10 @@ def luu_thanh_toan(si_name, pt=None, ma_tham_chieu=None, doi_pt=None):
 		frappe.db.set_value(
 			"Sales Invoice", si_name, {"vgb_pt_thanh_toan": pt, "vgb_ma_tham_chieu": ma, "vgb_pt_do_may": 0}
 		)
+		# set_value không chạy hook on_update: đơn Hàng tặng đổi sang cách trả khác thì đơn, link đổi theo ngay ở đây (Codex #1349).
+		from vagabond import hang_tang
+
+		hang_tang.khi_doi_cach_tra(frappe.get_doc("Sales Invoice", si_name))
 	frappe.db.commit()
 	return {"ok": 1, "pt": pt, "ma_tham_chieu": ma}
 
@@ -7355,6 +7366,7 @@ def pos_sua_don(
 		dong_cu = {x.name: x.as_dict() for x in si.items}
 		gia_diem_sua = diem_ban.gia_rieng_cua_quay(si.get("vgb_quay"))
 		doi_sua = sum(_gia_combo_may_chu(r, (r.get("item_code") or "").strip()) for r in items)
+		diem_ban.gia_dong_tach(items, dong_cu)
 		mien_sua = diem_ban.dong_giu_gia_sua(items, dong_cu)
 		doi_sua += diem_ban.ap_gia_diem(items, None, gia_diem_sua, mien_sua)
 		if cint(gia_theo_diem):
@@ -7417,7 +7429,7 @@ def pos_sua_don(
 		from vagabond import phi_giao as _pg
 
 		# v1272: dòng nào giữ lại từ dòng nào, để phần đã ra phiếu làm món đi theo đúng ly.
-		dong_goc = {id(d): r["dong_goc"] for r, d in zip(items or [], rows) if r.get("dong_goc")}
+		dong_goc = {id(d): r.get("dong_goc") or r.get("tach_tu") for r, d in zip(items or [], rows)}
 		rows = _pg.gom(rows, 0)
 		if not rows:
 			frappe.throw("Hoá đơn phải còn ít nhất một món.")
@@ -7515,7 +7527,7 @@ def pos_sua_don(
 	else:
 		si.save()
 	if items is not None:
-		phieu_mon.ghi_sua(si.name, [[cu, x.name, flt(x.qty)] for cu, x in giu_lai])
+		phieu_mon.ghi_sua(si.name, phieu_mon.cap_sua([(cu, x.name, flt(x.qty)) for cu, x in giu_lai]))
 	frappe.db.commit()
 	_ghi_vet(name, "Sửa hoá đơn: %s" % (", ".join(doi) or "không đổi gì"), cach)
 	# Dem so lan sua de chip "Da sua" co cai ma loc: ban nhap sua tai cho
