@@ -1226,7 +1226,7 @@ Từ khoá: máy mới về, chờ chụp tem, thiết bị mới, mua lại, m�
 | Kho | Kiểm kê > Thiết bị và bảo trì, chip Chờ chụp tem | [[Chụp tem, chọn chỗ đặt]] |
 | Thu mua | Kiểm kê > Thiết bị và bảo trì > chi tiết máy, khung Mua lại | [[Mở đơn mua]] |
 
-Nhập kho một máy từ 500.000 đồng thì hệ thống tự thêm máy đó vào Thiết bị và bảo trì, mỗi chiếc một dòng. Tên, giá, thuế, bảo hành, mã hàng, đơn mua, nhà cung cấp đã có sẵn.
+Từ 31/12/2026, nhập kho một máy từ 500.000 đồng thì hệ thống tự thêm máy đó vào Thiết bị và bảo trì, mỗi chiếc một dòng. Tên, giá, thuế, bảo hành, mã hàng, đơn mua, nhà cung cấp đã có sẵn.
 
 **Các bước**
 1. Nhập kho như thường. Vài phút sau máy hiện ở chip Chờ chụp tem và ở Việc cần làm của Kho.

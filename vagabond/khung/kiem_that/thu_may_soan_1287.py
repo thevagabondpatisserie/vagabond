@@ -88,6 +88,8 @@ def _hang_ve():
 		dung("hook " + sk, "vagabond.thiet_bi_mua.khi_phieu_nhap" in frappe.get_doc_hooks()["Purchase Receipt"][sk])
 	so = lambda: [(frappe.db.count(t, {"voucher_no": pr.name})) for t in ("GL Entry", "Stock Ledger Entry")]  # noqa: E731
 	co = so()
+	with patch.object(tbm, "TU_NGAY", str(add_days(pr.posting_date, 1))):
+		la("phiếu trước ngày áp dụng, lượt đêm gặp lại cũng không sinh dòng", (tbm.quet([pr.name]), len(_may(pr.name))), (None, 0))
 	la("lần đầu", len(tbm.dong_bo(pr.name)["them"]), 3)
 	la("chạy lại, lượt đêm", (tbm.dong_bo(pr.name), tbm.quet([pr.name])), ({"them": [], "ngung": [], "dung_lai": []}, None))
 	ds = _may(pr.name)
