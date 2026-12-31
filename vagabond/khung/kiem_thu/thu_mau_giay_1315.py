@@ -316,3 +316,13 @@ def _nhung():
 		Image.new("RGB", (60, 20), (10, 10, 10)).save(b, dang)
 		dung(dang, ck.nhung(b.getvalue()).startswith("data:image/png;base64,iVBOR"))
 	la("không phải ảnh", [ck.nhung(x) for x in (b"", None, b"<svg/>", b"%PDF-1.4")], ["", "", "", ""])
+
+
+@ca("v1315 giấy đề nghị hoàn ứng nhiều nhà cung cấp: ghi tên nhà ở từng dòng; một nhà thì không lặp")
+def _nhieu_nha():
+	hs = {"ma": "HU-GIA", "ngay": "2027-01-01", "ten_nhan": "Người Ứng Giả", "tong_tien": 300000, "trang_thai": "Nhap"}
+	dong = [{"noi_dung": "Khoản 1", "ben_ban": "Nhà Giả Một", "so_tien": 100000}, {"noi_dung": "Khoản 2", "ben_ban": "Nhà Giả Hai", "so_tien": 200000}]
+	c = _chu(gd.dung({"ho_so": hs, "dong": dong}, True, _nv, _bc))
+	for x in ("Nhà Giả Một", "Nhà Giả Hai", "Gồm 2 nhà cung cấp", "100.000", "200.000", "300.000"):
+		dung("có " + x, x in c)
+	dung("một nhà thì không ghi Bên bán", "Bên bán" not in _chu(gd.dung({"ho_so": hs, "dong": dong[:1]}, True, _nv, _bc)))
