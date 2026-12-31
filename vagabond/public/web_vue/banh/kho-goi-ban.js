@@ -1131,7 +1131,8 @@ export function taoGoiBan(moiTruong, S) {
   const goiYQuayHien = computed(() => {
     if (!coGio() || !G.gio.length || !G.gy.cfg) return {loai: '', ds: []};
     const r = goiYQuay(G.gio.map(x => ({ma: x.ma, loai: x.loai})), cheDo.value === 'giao' ? monGiaoCuaQuay(quayCua()) : monBanCuaQuay(quayCua()), G.gy.cfg);
-    return {loai: r.loai, ds: monBay(r.ds, G.gio.map(x => x.ma), Number(G.gy.cfg.toi_da) || 4)};
+    return {loai: r.loai, ds: monBay(r.ds, G.gio.map(x => x.ma), Number(G.gy.cfg.toi_da) || 4)
+      .map(u => (u.bt && u.bt.nhiet ? {...u, ten: u.m.ten + ', ' + nhanNhiet(u.bt.nhiet), anh: u.bt.anh || u.anh} : u))};
   });
   const thanhMienPhiQuay = computed(() => (cheDo.value === 'giao' && G.gy.cfg && G.gio.length
     ? thanhMienPhi(tienTinhMienPhi(), G.gy.cfg.mien_phi_tu, !G.web.tuLay, !!Number(G.gy.cfg.thanh_mien_phi)) : null));

@@ -923,6 +923,22 @@ def da_ban_gan_day(quay):
 		"group by sii.item_code", (quay, add_days(nowdate(), -SO_NGAY_GOI_Y)), as_dict=True)}
 
 
+GIAY_GIU_DA_BAN = 6 * 3600
+
+
+def da_ban_nho(d):
+	"""da_ban_gan_day của điểm, nhớ 6 giờ: trang QR bàn tính lại mỗi 30 giây, còn thứ hạng món
+	thì không đổi theo phút."""
+	khoa = "vgb_da_ban_30:%s" % d["ma"]
+	c = frappe.cache()
+	co = c.get_value(khoa, expires=True)
+	if isinstance(co, dict):
+		return co
+	ra = da_ban_gan_day(d.get("quay"))
+	c.set_value(khoa, ra, expires_in_sec=GIAY_GIU_DA_BAN)
+	return ra
+
+
 @frappe.whitelist()
 def bang_gia_diem(ma):
 	"""Man Bang gia theo diem ban: moi mon ban, gia chung, gia rieng cua diem,

@@ -873,7 +873,6 @@ def gop_combo_kenh(tai_ban, giao):
 
 
 GOI_NHIEU_TOI_DA = 24        # số mã gửi ra trang; trang chỉ bày vài món có ảnh, còn bán
-GIAY_GIU_GOI_NHIEU = 6 * 3600
 
 
 def xep_goi_nhieu(da_ban, ma_dang_ban):
@@ -882,21 +881,6 @@ def xep_goi_nhieu(da_ban, ma_dang_ban):
 	co = set(ma_dang_ban or [])
 	ds = [(ma, sl) for ma, sl in (da_ban or {}).items() if ma in co and flt(sl) > 0]
 	return [ma for ma, _ in sorted(ds, key=lambda x: (-flt(x[1]), x[0]))][:GOI_NHIEU_TOI_DA]
-
-
-def _da_ban_cua_quay(d):
-	"""Số đã bán 30 ngày của quầy, nhớ 6 giờ: con_tren_quay_web tính lại mỗi 30 giây, còn
-	thứ hạng món thì không đổi theo phút."""
-	from vagabond import diem_ban
-
-	khoa = "vgb_goi_nhieu:%s" % d["ma"]
-	c = frappe.cache()
-	co = c.get_value(khoa, expires=True)
-	if isinstance(co, dict):
-		return co
-	ra = diem_ban.da_ban_gan_day(d.get("quay"))
-	c.set_value(khoa, ra, expires_in_sec=GIAY_GIU_GOI_NHIEU)
-	return ra
 
 
 @frappe.whitelist(allow_guest=True)
@@ -1035,7 +1019,7 @@ def _con_tren_quay_web_tinh():
 			q["combo"] = []
 		# 31/12/2026: mục Được gọi nhiều của trang quét QR trên bàn, theo hoá đơn thật.
 		try:
-			q["hot"] = xep_goi_nhieu(_da_ban_cua_quay(d), [m["ma"] for m in q["mon"] + q["do_uong"]])
+			q["hot"] = xep_goi_nhieu(diem_ban.da_ban_nho(d), [m["ma"] for m in q["mon"] + q["do_uong"]])
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "kiem_kho: goi nhieu tai quay loi")
 			q["hot"] = []

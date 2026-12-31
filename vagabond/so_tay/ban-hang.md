@@ -59,9 +59,9 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 **Các bước**
 1. Chọn điểm bán, chọn nguồn đơn: Tại chỗ, Mang về hoặc tên app.
 2. Tại chỗ thì chọn số bàn, hoặc bấm [[Mang đi]].
-3. Máy tính, iPad để ngang: chạm ô món bên trái. Món có hai loại thì bấm [[Đá]] hoặc [[Nóng]]. Điện thoại, iPad để dọc: bấm [[Thêm món]]. Tìm theo tên, mã hoặc quét mã vạch.
+3. Bấm [[Thêm món]], tìm theo tên, mã hoặc quét mã vạch.
 4. Món nước bấm [[Chọn đá / đường]]; ghi chú riêng từng món bấm [[Ghi chú món]] (in lên phiếu làm món và tem).
-5. Chọn phương thức; trên máy tính bấm [[Cách khác]] để thấy đủ. Tiền mặt gõ ô KHÁCH ĐƯA để máy tính tiền thối. Công nợ bấm [[Chọn khách công nợ]].
+5. Chọn phương thức. Tiền mặt gõ ô KHÁCH ĐƯA để máy tính tiền thối. Công nợ bấm [[Chọn khách công nợ]].
 6. Gõ khách, số điện thoại, ghi chú bill nếu cần.
 7. Bấm [[Thu tiền]], đọc lại hộp xác nhận rồi bấm [[Thu tiền, lưu hoá đơn]]. Đơn app thì nút là [[Lưu hoá đơn]].
 
@@ -75,10 +75,29 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 
 **Lưu ý**
 - Máy cảnh báo có bill cùng số tiền vừa lưu chưa đầy 2 phút: kiểm danh sách, dễ là bấm trùng.
-- Trên máy tính, phí giao và giảm giá nằm ở [[Giảm giá, phí giao]]; số điện thoại, ghi chú, hoá đơn công ty ở [[Khách, ghi chú, hoá đơn]].
 - Phí giao gõ SỐ TIỀN ở ô phí giao thu của khách.
 - Bill đã thu nằm yên 4 tiếng là máy tự ghi sổ và xuất hoá đơn điện tử, không chờ cuối ngày.
 - Mức giảm giá tay và cho khách nào nợ: việc này do giám đốc quyết.
+
+## Màn Tính tiền trên máy tính, iPad để ngang
+Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân các điểm bán | Bán tại quầy (/ban-tai-quay) | [[Thu tiền]] |
+
+Món nằm bên trái, hoá đơn và nút thu tiền luôn nằm bên phải. Điện thoại, iPad để dọc giữ màn dọc như cũ.
+
+**Các bước**
+1. Chọn nhóm món ở hàng trên, hoặc gõ ô Tìm món theo tên, mã. Có nút quét mã vạch ở cuối ô.
+2. Chạm ô món để thêm. Món có hai loại thì bấm [[Đá]] hoặc [[Nóng]].
+3. Bên phải: chọn Tại chỗ, Mang về hoặc tên app; bấm ô Bàn để chọn bàn, ô Tên khách để gõ khách.
+4. Cần giảm giá, phí giao: mở [[Giảm giá, phí giao]]. Cần ghi chú, hoá đơn công ty: mở [[Khách, ghi chú, hoá đơn]].
+5. Chọn cách trả ở cuối cột; bấm [[Cách khác]] để thấy đủ. Bấm [[Thu tiền]].
+
+**Lưu ý**
+- Số trên ảnh món là số đang có trong hoá đơn.
+- Món chưa có giá nằm cuối lưới, chạm vào thì máy nhắc nhờ Sales đặt giá.
 
 ## Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 Từ khoá: chọn nhầm điểm bán, chọn quầy, điểm bán của tôi, nhân viên đứng điểm, giá NVH, giá riêng, bảng giá theo điểm bán, giá Nhà Văn Hóa
@@ -2813,8 +2832,6 @@ Từ khoá: gọi món tại bàn, QR bàn, order tại bàn, chuông gọi nhâ
 
 Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền kèm tin Zalo nhóm Bán hàng. Từ v655 đang ở màn khác (Hoá đơn hôm nay, mở một bill) vẫn thấy dải báo nổi trên cùng màn và nghe chuông, tên tab ghi "(N) Đơn mới".
 
-Trang khách gọi món dạng thẻ ảnh hai cột, đầu trang có hàng nhóm món chạy theo khi cuộn. Món có đá và nóng chung một thẻ, khách chọn trong bảng món. Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy; có từ ba món bán được, có ảnh mới hiện. Nút gọi nhân viên nằm ở đầu trang.
-
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
 2. Bấm [[Nhận đơn và in phiếu pha chế]], hoặc [[Từ chối đơn]] kèm lý do. Đơn dài thì kéo xem món; hai nút luôn ở đáy thẻ.
@@ -2830,6 +2847,27 @@ Trang khách gọi món dạng thẻ ảnh hai cột, đầu trang có hàng nh�
 - Máy quầy không có loa thì không nghe chuông: cắm một loa nhỏ vào máy. Dải báo vẫn hiện.
 - Nhóm Zalo nhân viên muốn nhận tin đơn mới thì tích tin Khách gọi món tại bàn qua QR và Khách cần trợ giúp tại bàn.
 
+
+## Trang khách quét QR trên bàn để chọn món
+Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món bán chạy, ảnh món, đá, nóng, gọi nhân viên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách tại bàn; Marketing lo ảnh món | Biên tập menu (/bien-tap-menu) | [[Gọi nhân viên]] |
+
+Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp phục vụ chỉ khách khi khách hỏi.
+
+**Các bước**
+1. Khách chạm nhóm món ở hàng trên, hoặc gõ ô tìm món.
+2. Bấm dấu cộng trên ảnh để thêm. Món có đá và nóng thì chọn trong bảng món.
+3. Bấm [[Xem giỏ]], ghi chú nếu cần, rồi bấm [[Gọi món]].
+4. Cần giúp thì bấm [[Gọi nhân viên]] ở đầu trang.
+
+**Lưu ý**
+- Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy, không phải chọn tay. Có từ ba món đang bán và có ảnh mới hiện.
+- Món chưa có ảnh: Marketing thêm ở Biên tập menu.
+- Bánh còn từ ba cái trở xuống thì thẻ ghi Chỉ còn.
+- Ngoài giờ mở cửa khách vẫn xem được món, chưa gọi được.
 
 ## Chọn tiếng chuông báo đơn gọi món tại bàn
 Từ khoá: tiếng chuông, đổi chuông, chuông dài, chuông pha lê, chuông tháp, chuông gió, hộp nhạc, chuông lễ tân, nghe thử, chuông kêu lại, O2O

@@ -34,9 +34,9 @@ def _nho():
 
 	ban = {"Q1": {"A": 3.0}, "Q2": {}}
 	goi = []
-	with um.patch.object(kiem_kho.frappe, "cache", lambda: C(), create=True), \
+	with um.patch.object(diem_ban.frappe, "cache", lambda: C(), create=True), \
 			um.patch.object(diem_ban, "da_ban_gan_day", lambda q: goi.append(q) or ban[q]):
-		r = [kiem_kho._da_ban_cua_quay({"ma": m, "quay": q}) for m, q in (("D1", "Q1"), ("D1", "Q1"), ("D2", "Q2"), ("D2", "Q2"))]
+		r = [diem_ban.da_ban_nho({"ma": m, "quay": q}) for m, q in (("D1", "Q1"), ("D1", "Q1"), ("D2", "Q2"), ("D2", "Q2"))]
 	la("đúng quầy", r, [{"A": 3.0}, {"A": 3.0}, {}, {}])
 	la("mỗi quầy đọc một lần, giữ 6 giờ", [goi, dem], [["Q1", "Q2"], [21600, 21600]])
 
