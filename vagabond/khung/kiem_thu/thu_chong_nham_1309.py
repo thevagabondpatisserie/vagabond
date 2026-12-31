@@ -79,3 +79,13 @@ def _man():
 	la("kết quả", json.loads((r.stdout or "{}").strip().splitlines()[-1]), {"thieu_gio": ["Chọn khung giờ giao lại.", 0],
 		"hen": [["van_don.hen_giao_lai", {"name": "VD-B1", "ngay": "2026-11-21", "khung_gio": "13h - 15h"}]], "dong": True, "don_khac": False, "giao_thay": [True, False],
 		"nho": goi("nho_kiem_tien"), "dang_cho": [False, False, True], "dung": goi("da_kiem_tien"), "doi": True, "don_hang": [True, False, False, True, False], "mo_bang": True})
+
+
+@ca("v1309 Codex #1367: hẹn giao lại thì mọi khoá tin gửi khách mang lượt mới, cả tin gọi xe trùng mã; lượt đầu giữ khoá cũ")
+def _khoa_tin():
+	import frappe
+
+	from vagabond import tin_tu_dong as TD
+	f = lambda n: [TD.khoa_van_don(m, frappe._dict(name="VD1", booking_id="XE1", giao_lai=n)) for m in ("dang_giao", "sap_toi", "giao_xong", "san_sang", "goi_xe")]  # noqa: E731
+	la("lượt đầu", f(0), ["td:dg:VD1", "td:st:VD1", "td:gg:VD1", "td:ss:VD1", "td:gx:VD1:XE1"])
+	la("lượt hai", f(1), ["td:dg:VD1:L1", "td:st:VD1:L1", "td:gg:VD1:L1", "td:ss:VD1:L1", "td:gx:VD1:L1:XE1"])

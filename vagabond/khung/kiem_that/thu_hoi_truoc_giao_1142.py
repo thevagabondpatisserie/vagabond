@@ -45,7 +45,7 @@ def _():
 	_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht2, "trang_thai": "Đã lên đơn", "ma_don": ma + "D", "tong": 780000,
 		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": hom_nay}, ensure_ascii=False)}))
 	v4 = vd("D")
-	for so in ("E", "F"):
+	for so in ("E", "F", "L"):
 		_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht, "trang_thai": "Đã lên đơn", "ma_don": ma + so, "tong": 780000,
 			"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": hom_nay}, ensure_ascii=False)}))
 	v5, v6 = vd("E"), vd("F")
@@ -72,6 +72,7 @@ def _():
 		som, thuong, sau = vd("S", tag_gio="8h - 10h"), vd("T"), vd("N", ngay_giao=mai, tag_gio="8h - 10h")
 		G.quet([som, thuong, sau], get_datetime(hom_nay + " 06:50:00"))
 		la("6h50 chỉ hỏi đơn khung 8h hôm nay", [bool(frappe.db.get_value("Van Don", x, "xn_loi")) for x in (som, thuong, sau)], [True, False, False])
+		_giao_lai(vd("L"), ht, luc, gui)
 		_dong_chat(v4, ht2, luc, gui)
 		_tu_choi(v5, v6, luc)
 		_don_qua(vd, luc)
@@ -98,6 +99,15 @@ def _():
 		_la_nguoi(giao, lambda: _phai_chan(lambda: G.da_sap_xep(v1, moc)))
 		la("Sales bấm", _la_nguoi(sales, lambda: G.da_sap_xep(v1, moc)), {"ok": 1})
 		la("đã ghi", frappe.db.get_value("Van Don", v1, "xn_tt"), "Đã sắp xếp")
+
+
+def _giao_lai(v, ht, luc, gui):
+	"""Codex #1367: lượt đầu đã hỏi qua chat, hẹn giao lại thì khách nhận câu hỏi mới chứ không tính tin cũ."""
+	truoc = len(gui)
+	la("lượt đầu", (G.gui(v, luc, True, ""), len(gui) - truoc), ("gui", 1))
+	frappe.db.set_value("Van Don", v, {"giao_lai": 1, "xn_tt": "", "xn_so_lan": 0, "xn_dau": "", "xn_hoi_luc": None}, update_modified=False)
+	la("lượt giao lại có tin mới", (G.gui(v, luc, True, ""), len(gui) - truoc), ("gui", 2))
+	la("hai khoá riêng", [frappe.db.get_value(H.DT_TIN, {"hoi_thoai": ht, "khoa_gui": "td:hg:%s:1" % x}, "trang_thai") for x in (v, v + ":L1")], ["Đã gửi"] * 2)
 
 
 def _dong_chat(v4, ht2, luc, gui):

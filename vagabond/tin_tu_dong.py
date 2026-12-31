@@ -217,7 +217,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	x = frappe.db.get_value(DT_DON, don, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True, for_update=True)
 	if not x or x.get("tam") or hop_thu_don.da_huy(x, khoa=True):
 		return False
-	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id"], as_dict=True, for_update=True)
+	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id", "giao_lai"], as_dict=True, for_update=True)
 	if not v:
 		return False
 	if ma == "san_sang":
@@ -378,13 +378,18 @@ def don_cua_van_don(vd):
 	return None
 
 
+def ma_luot(vd):
+	"""Vận đơn kèm lượt giao trong mọi khoá tin gửi khách: hẹn giao lại thì khách nhận tin của lượt mới, tin lượt cũ không tính."""
+	n = cint(vd.get("giao_lai"))
+	return "%s:L%d" % (vd.get("name"), n) if n else vd.get("name")
+
+
 def khoa_van_don(ma, vd):
 	if ma == "goi_xe":
-		return "td:gx:%s:%s" % (vd.name, str(vd.get("booking_id") or "")[-16:])
+		return "td:gx:%s:%s" % (ma_luot(vd), str(vd.get("booking_id") or "")[-16:])
 	if ma == "tai_xe_huy":
 		return "td:th:%s:%s" % (vd.name, get_datetime(vd.get("modified") or now_datetime()).strftime("%y%m%d%H%M%S"))
-	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss", "dang_giao": "dg", "sap_toi": "st"}[ma], vd.name) + (
-		":%d" % cint(vd.get("giao_lai")) if cint(vd.get("giao_lai")) else "")  # hẹn giao lại thì khách nhận tin của lượt mới
+	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss", "dang_giao": "dg", "sap_toi": "st"}[ma], ma_luot(vd))
 
 
 def sau_van_don(vd, ma):

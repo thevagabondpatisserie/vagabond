@@ -89,7 +89,7 @@ def _thu_zalo(vd, so, mau, ma, lan):
 	  tu_choi  Zalo từ chối riêng số này (không dùng Zalo, chặn tin), thử lại cũng vậy;
 	  cho      chắc chắn chưa gửi vì lỗi của cả tài khoản, lượt sau có thể được;
 	  loi      không rõ đã gửi chưa, không gửi thêm đường nào."""
-	from vagabond import zalo, zalo_kich_ban
+	from vagabond import tin_tu_dong, zalo, zalo_kich_ban
 	from vagabond.lib import cfg
 	from vagabond.tin_xac_nhan_don import nen_du_phong
 
@@ -103,7 +103,7 @@ def _thu_zalo(vd, so, mau, ma, lan):
 		zalo.token(cfg())  # xin khoá trước: gui_mau gom lỗi này vào mã -1, không phân biệt được với mạng đứt giữa chừng
 	except Exception as e:
 		return "cho", "Chưa lấy được khoá Zalo: %s" % str(e)[:200]
-	loi, cau = zalo_kich_ban.y_nghia_loi(zalo.gui_mau(cfg(), so, mau, data, "vgb-hg-%s-%s" % (vd.name, lan)))
+	loi, cau = zalo_kich_ban.y_nghia_loi(zalo.gui_mau(cfg(), so, mau, data, "vgb-hg-%s-%s" % (tin_tu_dong.ma_luot(vd), lan)))
 	if loi == 0:
 		return "gui", ""
 	# Mã -1 là mạng đứt giữa chừng, không biết Zalo đã nhận chưa: không gửi lại, không sang WhatsApp.
@@ -164,7 +164,7 @@ def _kenh_chat(ht):
 def gui(name, bay_gio=None, bat_chat=None, mau=None):
 	"""Nhắn hỏi MỘT đơn. Ghi "Đã hỏi" và nhả khoá TRƯỚC khi gọi kênh: hai lượt cùng lúc không nhắn hai tin,
 	khách bấm trả lời ngay cũng không bị ghi đè. Trả chữ ngắn cho ca kiểm."""
-	from vagabond import theo_doi_giao, theo_doi_giao_thuan
+	from vagabond import theo_doi_giao, theo_doi_giao_thuan, tin_tu_dong
 	from vagabond.lib import sdt84
 
 	bat_chat = _tin_bat() if bat_chat is None else bat_chat
@@ -203,7 +203,7 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 		if bat_chat and d:
 			# LUẬT 28/12/2026: link theo dõi giao hàng (không có giá), không phải link đơn hàng.
 			ten_kenh = _kenh_chat(d.hoi_thoai)
-			kq, ly_do = _gui_chat(d, vd, theo_doi_giao_thuan.link(ma), "td:hg:%s:%s" % (name, lan))
+			kq, ly_do = _gui_chat(d, vd, theo_doi_giao_thuan.link(ma), "td:hg:%s:%s" % (tin_tu_dong.ma_luot(vd), lan))
 			kenh = ten_kenh if kq in ("gui", "loi") else ""
 		# Kênh chat báo "loi" là không rõ khách đã nhận chưa: không nhắn thêm qua Zalo.
 		if so and (kq == "chan" or not (bat_chat and d)):
