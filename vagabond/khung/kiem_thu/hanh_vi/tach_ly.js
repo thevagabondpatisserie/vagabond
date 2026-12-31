@@ -62,5 +62,16 @@ async function ca(ten, f) { await f(); xong++; console.log('  DAT   ' + ten); }
     vm.runInNewContext(layHam(Q, 'posMoTuyChon'), c);
     assert.equal(await c.posMoTuyChon(0, [m()], function () {}, 'q'), false);
   });
+  await ca('Quà ví và món tặng đi cùng ly đã tách: thêm vào dòng chưa dặn, rút đúng số quà, không đụng ly khách dặn', function () {
+    var K13 = doc('13-khuyen-mai.js'), c = { posDon: { mon: [m({ qty: 1 }), m({ qty: 1, tc: ['Ít đá'] })] }, dsItemsCache: [], posGiaTang: function () { return 65000; } };
+    vm.runInNewContext(layHam(Q, 'posDongCong') + layHam(K13, 'posThemMonTang') + layHam(K13, 'posBoQuaVi'), c);
+    var sl = function () { return JSON.stringify(c.posDon.mon.map(function (x) { return [x.qty, (x.tc || []).join()]; })); };
+    c.posThemMonTang([{ item_code: 'NUTR01', qty: 1 }]); assert.equal(sl(), '[[2,""],[1,"Ít đá"]]');
+    c.posDon.quaVi = { ma: 'Q', them: [{ item_code: 'NUTR01', qty: 1 }] }; c.posBoQuaVi(); assert.equal(sl(), '[[1,""],[1,"Ít đá"]]');
+    c.posDon.mon = [m({ qty: 1, gc: 'x' })]; c.posThemMonTang([{ item_code: 'NUTR01', qty: 2 }]); assert.equal(c.posDon.mon.length, 2);
+    c.posDon.mon = [m({ qty: 1, tc: ['Ít đá'] }), m({ qty: 1, tc: ['Nóng'] }), m({ qty: 1 })];
+    c.posDon.quaVi = { ma: 'Q', them: [{ item_code: 'NUTR01', qty: 2 }] }; c.posBoQuaVi(); assert.equal(sl(), '[[1,"Ít đá"]]');
+    c.posDon.quaVi = { ma: 'Q', them: [{ item_code: 'NUTR01', qty: 5 }] }; c.posBoQuaVi(); assert.equal(sl(), '[]');
+  });
   console.log(xong + ' ca dat, 0 ca hong');
 })().catch(function (e) { console.error(e); process.exit(1); });

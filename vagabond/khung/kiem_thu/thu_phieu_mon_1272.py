@@ -259,7 +259,7 @@ def _():
 @ca("Tách ly: hành vi màn Tính tiền và Sửa hoá đơn")
 def _():
 	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "hanh_vi" / "tach_ly.js")], capture_output=True, text=True, timeout=60)
-	la("node", (r.returncode, "8 ca dat, 0 ca hong" in r.stdout), (0, True))
+	la("node", (r.returncode, "9 ca dat, 0 ca hong" in r.stdout), (0, True))
 
 
 @ca("1272 Codex PR #1322 vòng 2: máy A đang in, máy B sửa bill, rồi máy A báo giấy không ra: ly đã đổi vẫn chưa ra phiếu nên phải in bù; giấy ra được thì không in lại")
@@ -342,3 +342,23 @@ def _():
 def _():
 	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "gia_lap_trang.js"), "--tach-ly"], capture_output=True, text=True, timeout=60)
 	la("node %s" % r.stderr[-600:], (r.returncode, "tach_ly_trang: đạt" in r.stdout), (0, True))
+
+
+@ca("Tách ly không đổi tiền giảm của chương trình: mọi cách giảm, một dòng hai ly hay hai dòng một ly đều ra một số")
+def _():
+	from vagabond import khuyen_mai as km
+
+	def gio(*sl):
+		return [{"i": i, "item_code": ma, "qty": n, "rate": g, "tien": n * g, "nhom": "Trà", "ten": ma} for i, (ma, n, g) in enumerate(sl)]
+	mot, hai = gio(("TRA", 2, 50000), ("BANH", 1, 90000)), gio(("TRA", 1, 50000), ("TRA", 1, 50000), ("BANH", 1, 90000))
+	ud = [{"vai_tro": "Uu dai", "item_code": "TRA", "so_luong": 1, "kieu_giam": "So tien", "gia_tri": 10000}]
+	dk = [{"vai_tro": "Dieu kien", "item_code": "TRA", "so_luong": 1}]
+	for ten, k, mong in (
+		("giảm món theo số tiền", {"cach_thuc": "Giam gia mon", "pham_vi": "Mon chi dinh", "dong_mon": ud}, 10000),
+		("giảm món theo phần trăm", {"cach_thuc": "Giam gia mon", "pham_vi": "Mon chi dinh", "dong_mon": [dict(ud[0], kieu_giam="Phan tram", gia_tri=10)]}, 10000),
+		("giảm cả hoá đơn", {"cach_thuc": "Giam tong hoa don", "kieu_giam": "So tien", "gia_tri": 50000}, 50000),
+		("đồng giá", {"cach_thuc": "Dong gia", "gia_dong": 45000, "pham_vi": "Mon chi dinh", "dong_mon": ud}, 10000),
+		("mua một tặng một", {"cach_thuc": "Mua X tang Y", "dong_mon": dk + [{"vai_tro": "Uu dai", "item_code": "TRA", "so_luong": 1}]}, 50000),
+	):
+		with patch.object(km, "_ten_mon", lambda ma: ma):
+			la(ten, [km._tinh_mot(k, g, 190000)["giam"] for g in (mot, hai)], [mong, mong])

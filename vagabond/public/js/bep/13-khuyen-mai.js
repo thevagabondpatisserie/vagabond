@@ -83,10 +83,16 @@ function posBoQuaVi() {
   if (!q || !q.ma) return;
   if (posDon.maVc === q.ma) posDon.maVc = '';
   (q.them || []).forEach(function (t) {
-    var i = posDon.mon.map(function (m) { return m.item_code; }).lastIndexOf(t.item_code);
-    if (i < 0) return;
-    posDon.mon[i].qty -= t.qty;
-    if (posDon.mon[i].qty <= 0) posDon.mon.splice(i, 1);
+    /* v1289: món quà có thể đã tách ly. Rút dòng chưa dặn gì trước, rồi mới tới dòng cuối. */
+    for (var can = t.qty; can > 0;) {
+      var i = posDongCong(posDon.mon, t.item_code);
+      if (i < 0) i = posDon.mon.map(function (m) { return m.item_code; }).lastIndexOf(t.item_code);
+      if (i < 0) return;
+      var bot = Math.min(can, posDon.mon[i].qty);
+      posDon.mon[i].qty -= bot; can -= bot;
+      if (posDon.mon[i].qty <= 0) posDon.mon.splice(i, 1);
+      if (bot <= 0) return;
+    }
   });
   posDon.kmKq = null;
 }
@@ -152,8 +158,7 @@ function posGiaTang(t) {
 }
 function posThemMonTang(ds) {
   (ds || []).forEach(function (t) {
-    var i = -1;
-    posDon.mon.forEach(function (m, k) { if (m.item_code === t.item_code) i = k; });
+    var i = posDongCong(posDon.mon, t.item_code);
     if (i >= 0) { posDon.mon[i].qty += t.qty; return; }
     /* Món tặng tính theo giá quầy đang bán (giá điểm, không có thì giá chung)
        như mọi món khác, vì máy chủ đối chiếu đúng hai giá đó (v631). */
