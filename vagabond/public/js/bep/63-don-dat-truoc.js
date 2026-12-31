@@ -1131,8 +1131,11 @@ function sddRanh() {
   return !document.hidden && !!sdd.kq && S.stack[S.stack.length - 1] === scrSoDonDatTruoc && !document.querySelector('.sh') && !sdd.chon &&
     !(o && /^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName || '')) && !vgbConDo(VGB_KHUNG_OPT || {});
 }
+/* v1303 giờ máy: một lượt đọc bảng này tốn gần một giây máy chủ. Màn mở để đó, không ai chạm quá 5 phút thì ba phút
+   mới đọc một lần; có người chạm lại thì lượt dò kế tiếp (15 giây) thấy số cũ quá một phút là đọc ngay. */
+function sddNhip() { return Date.now() - QD_CHAM > 300000 ? 180000 : 60000; }
 async function sddTaiNen() {
-  if (sdd.dangNen || Date.now() - Math.max(sdd.luc || 0, sdd.nenLuc || 0) < 60000 || !sddRanh()) return;
+  if (sdd.dangNen || Date.now() - Math.max(sdd.luc || 0, sdd.nenLuc || 0) < sddNhip() || !sddRanh()) return;
   sdd.dangNen = 1; sdd.nenLuc = Date.now();
   var con = vgbManNay(), kh = sddKhoangDoc(), khoa = JSON.stringify(kh), cu = sdd.kq, kq;
   try { kq = await api('vagabond.so_don.danh_sach', kh); }

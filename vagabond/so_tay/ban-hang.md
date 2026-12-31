@@ -5054,7 +5054,7 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 | Bánh đổi sau khi kiểm hộp | Mở hộp kiểm lại |
 
 **Lưu ý**
-- Màn tự cập nhật mỗi phút. Đang chọn đơn, đang gõ thì màn để yên.
+- Màn tự cập nhật mỗi phút. Không ai chạm máy quá 5 phút thì ba phút cập nhật một lần, chạm lại thì khoảng 15 giây sau màn cập nhật. Đang chọn đơn, đang gõ thì màn để yên.
 - Đơn vừa có người khác phân công thì màn hỏi lại, ghi đang giao cho ai. Muốn đổi thì bấm [[Vẫn đổi]].
 - Mọi dấu chỉ để nhắc. Nhân viên giao hàng gấp vẫn bấm được [[Bỏ qua, đi giao luôn]].
 - Đơn phân công trước ngày có tính năng này thì không có dấu đổi.
