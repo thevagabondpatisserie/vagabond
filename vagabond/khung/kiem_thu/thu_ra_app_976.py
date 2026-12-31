@@ -8,6 +8,7 @@ Phép thuần xếp ba nhóm, chốt duyệt cả nhóm, và chuỗi bấm thậ
 import datetime as dt
 import os
 import subprocess
+import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -311,3 +312,49 @@ def _man_mot():
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
 	dung("đủ 7 ca", "7 ca dat, 0 ca hong" in r.stdout)
+
+
+@ca("v1322 màn Rà: lệch giá đã duyệt lúc nối phiếu nhập thì nói rõ ai duyệt, ngày nào; vẫn Cần xem; giá đổi sau đó thì lần duyệt hết hiệu lực")
+def _lech_gia_da_duyet():
+	from vagabond import doi_chieu_mua as dc
+	tm = "thu.mua.gia@vi-du.test"
+
+	class To(dict):
+		__getattr__, __setattr__ = dict.get, dict.__setitem__
+	to = To(remarks="m-invoice K26GIA so 1")
+	with patch.object(dc.frappe, "session", SimpleNamespace(user=tm)), patch.object(dc, "nowdate", lambda: "2026-12-30"):
+		dc._ghi_chu_lech_gia(to, To(idx=1, item_name="Dầu giả: chai 1L", rate=64000), {"rate": 60416.67})
+		dc._ghi_chu_lech_gia(to, To(idx=2, item_name="Bắp giả", rate=39000), {"rate": 37000})
+	doc = lambda *a: dc.lech_gia_da_duyet(to.remarks, *a)  # noqa: E731
+	la("đọc lại đúng câu đã ghi, tên món có dấu hai chấm", doc(1, 64000.0, 60416.67), {"ai": tm, "ngay": "2026-12-30"})
+	la("dòng khác", doc(3, 64000, 60416.67), None)
+	la("giá hoá đơn đổi sau khi duyệt", doc(1, 65000, 60416.67), None)
+	la("giá phiếu nhập đổi sau khi duyệt", doc(1, 64000, 60000), None)
+	la("chưa có ghi chú", dc.lech_gia_da_duyet(None, 1, 1, 1), None)
+
+	class D(dict):
+		__getattr__ = dict.get
+	bp = {}
+	# nguoi_dung kéo theo frappe.core, bản giả không có: thay cả mô đun trong ca.
+	gia = SimpleNamespace(_bo_phan_cua=lambda e: {tm: "Thu mua - TV"}.get(e, ""))
+	with patch.dict(sys.modules, {"vagabond.nguoi_dung": gia}):
+		la("đọc bộ phận, không hiện tài khoản", lc._duyet_gia(to.remarks, D(idx=2, rate=39000), {"rate": 37000}, bp), {"bo_phan": "Thu mua", "ngay": "2026-12-30"})
+		la("không có ghi chú", lc._duyet_gia(None, D(idx=2, rate=39000), {"rate": 37000}, bp), None)
+
+	def dong(mon, hd, nhap, duyet=None, to="HD-GIA"):
+		return {"dong": mon, "hoa_don": to, "co_nhap": 1, "mon": mon, "sl_hd": 10, "tien_hd": hd, "sl_nhap": 10, "tien_nhap": nhap, "sl_moi_hd": 10, "duyet": duyet}
+	d1, d2 = {"bo_phan": "Thu mua", "ngay": "2026-12-30"}, {"bo_phan": "Kế toán", "ngay": "2026-12-31"}
+	cau = lambda *ds: lc.kiem_nhap(list(ds), CD)  # noqa: E731
+	ly, nhac = cau(dong("Dầu giả", 640000, 604000, d1), dong("Bắp giả", 390000, 370000, d1), dong("Cà giả", 44000, 50000))
+	la("duyệt đủ các món cao hơn, vẫn Cần xem", ([m for m, _c in ly], nhac), ([ra.XEM], []))
+	dung("câu duyệt đứng đầu: %s" % ly[0][1], ly[0][1].startswith("Thu mua đã duyệt lệch giá ngày 30/12/2026. Cao hơn phiếu nhập 50.000 đ: "))
+	ly, _n = cau(dong("Dầu giả", 640000, 604000, d1), dong("Bắp giả", 390000, 370000))
+	dung("duyệt một phần: %s" % ly[0][1], ly[0][1].startswith("Thu mua đã duyệt lệch giá ngày 30/12/2026 (1 trong 2 món). Cao hơn"))
+	ly, _n = cau(dong("Dầu giả", 640000, 604000, d1), dong("Bắp giả", 390000, 370000, d2))
+	dung("hai bộ phận: %s" % ly[0][1], ly[0][1].startswith("Kế toán, Thu mua đã duyệt lệch giá ngày 31/12/2026. Cao hơn"))
+	ly, _n = cau(dong("Dầu giả", 640000, 604000, dict(d1, bo_phan="")))
+	dung("chưa rõ bộ phận: %s" % ly[0][1], ly[0][1].startswith("Đã duyệt lệch giá ngày 30/12/2026. Cao hơn"))
+	ly, _n = cau(dong("Dầu giả", 640000, 604000), dong("Cà giả", 44000, 50000, d1))
+	dung("chưa duyệt món cao hơn: %s" % ly[0][1], ly[0][1].startswith("Cao hơn"))
+	ly, nhac = cau(dong("Hồng giả", 1040000, 1110000, d1))
+	la("thấp hơn vẫn chỉ nhắc, cũng nói đã duyệt", (ly, nhac[0].startswith("Thu mua đã duyệt lệch giá ngày 30/12/2026. Thấp hơn")), ([], True))

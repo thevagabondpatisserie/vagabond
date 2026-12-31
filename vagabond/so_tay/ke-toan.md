@@ -2206,6 +2206,7 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 - Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
 - Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Chưa từng mua, hoặc hàng tặng mà vẫn bị tính tiền thì vào Cần xem.
 - Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận chưa khai, sao kê đã chi nhiều hơn số phải trả.
+- Lệch giá đã duyệt lúc nối phiếu nhập thì câu lý do mở đầu bằng "Thu mua đã duyệt lệch giá ngày ...". Hồ sơ vẫn ở nhóm Cần xem.
 - Hoá đơn thấp hơn phiếu nhập và khoản không có hoá đơn chỉ được ghi chú.
 - Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
 - Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.

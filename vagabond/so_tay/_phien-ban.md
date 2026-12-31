@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1322
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Rà hồ sơ chờ duyệt ghi rõ "Thu mua đã duyệt lệch giá" kèm ngày khi chỗ lệch với phiếu nhập đã được duyệt lúc nối phiếu. Hồ sơ vẫn ở nhóm Cần xem. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

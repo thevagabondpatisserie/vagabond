@@ -209,20 +209,37 @@ def _so_gia_truoc(d, cd):
 	return "", cau + "."
 
 
+def cau_da_duyet_gia(chenh):
+	"""Câu "Thu mua đã duyệt lệch giá ..." đứng đầu câu lệch. THUẦN.
+
+	chenh: các dòng hoá đơn đang chênh, mỗi dòng {mon, duyet: {bo_phan, ngay} hoặc None}.
+	Chưa ai duyệt dòng nào thì rỗng; duyệt một phần thì nói rõ mấy món."""
+	co = [d["duyet"] for d in chenh if d.get("duyet")]
+	if not co:
+		return ""
+	ai = ", ".join(sorted({x.get("bo_phan") or "" for x in co} - {""}))
+	ngay = "/".join(reversed(max(x["ngay"] for x in co).split("-")))
+	phan = " (%d trong %d món)" % (len(co), len(chenh)) if len(co) < len(chenh) else ""
+	return "%s lệch giá ngày %s%s. " % (ai + " đã duyệt" if ai else "Đã duyệt", ngay, phan)
+
+
 def kiem_nhap(dong_nhap, cd):
 	"""Hoá đơn so với phiếu nhập. THUẦN. Trả (ly, nhac). Một nguồn cho Lô chi
 	và màn Rà hồ sơ của giám đốc.
 
 	dong_nhap: mỗi DÒNG hoá đơn có nối phiếu nhập {dong, hoa_don, mon, sl_hd, tien_hd,
 	sl_nhap, tien_nhap, sl_moi_hd, hang_tang, gia_truoc, ngay_truoc,
-	ncc_khac_truoc}; hoá đơn có hàng nhập kho mà
+	ncc_khac_truoc, duyet}; hoá đơn có hàng nhập kho mà
 	chưa nối phiếu nhập là {hoa_don, co_nhap: 0}, chỉ nhắc. Số lượng theo đơn vị kho. sl_moi_hd là tổng số lượng MỌI hoá đơn đã ghi
 	sổ nối cùng dòng phiếu nhập đó: một phiếu nhập chia nhiều hoá đơn không phải
 	là lệch.
 
 	v1025 (anh Việt 24/12/2026): món phiếu nhập ghi 0 đ thì không cộng vào phép
 	so, mà so với giá lần mua trước; câu lệch nêu tên món chênh. Hoá đơn thấp hơn
-	phiếu nhập chỉ nhắc, cao hơn mới Cần xem."""
+	phiếu nhập chỉ nhắc, cao hơn mới Cần xem.
+
+	v1322 (anh Việt 31/12/2026): chỗ lệch đã có người duyệt giá lúc nối phiếu nhập
+	thì nói rõ ở đầu câu. Chỉ thêm chữ, KHÔNG đổi mức: giám đốc vẫn xem và bấm."""
 	ra, nhac, theo = [], [], {}
 	for d in dong_nhap or []:
 		hd = d.get("hoa_don") or "?"
@@ -233,7 +250,7 @@ def kiem_nhap(dong_nhap, cd):
 		moi = max(float(d.get("sl_moi_hd") or 0), sl_hd)
 		if moi > sl_nhap and lech_vuot(sl_nhap, moi, cd["lo_chi_lech_pt"], dung_sai=DUNG_SAI_SL):
 			ra.append((XEM, "%s: hoá đơn tính %s, phiếu nhập chỉ có %s." % (d.get("mon") or "Hoá đơn %s" % hd, _so(moi), _so(sl_nhap))))
-		o = theo.setdefault(hd, {"hd": 0.0, "nhap": 0.0, "bo": 0, "mon": {}})
+		o = theo.setdefault(hd, {"hd": 0.0, "nhap": 0.0, "bo": 0, "mon": {}, "dong": []})
 		if nhap_chua_gia(d):
 			o["bo"] += 1
 			muc, cau = _so_gia_truoc(d, cd)
@@ -247,6 +264,7 @@ def kiem_nhap(dong_nhap, cd):
 		o["nhap"] += nhap
 		if d.get("mon"):
 			o["mon"][d["mon"]] = o["mon"].get(d["mon"], 0.0) + tien - nhap
+		o["dong"].append({"lech": tien - nhap, "duyet": d.get("duyet")})
 	for hd, o in theo.items():
 		if not lech_vuot(o["nhap"], o["hd"], cd["lo_chi_lech_pt"], cd["lo_chi_lech_tran"]):
 			continue
@@ -255,7 +273,8 @@ def kiem_nhap(dong_nhap, cd):
 		# Tên món đứng trước: thẻ trên màn chỉ hiện hai dòng đầu của câu.
 		mon = ": %s%s" % (", ".join("%s %s đ" % (m, tien_vn(v)) for v, m in chenh[:2]),
 			" và %d món nữa" % (len(chenh) - 2) if len(chenh) > 2 else "") if chenh else ""
-		cau = "%s phiếu nhập %s đ%s. Hoá đơn %s: %s đ, phiếu nhập %s đ%s." % (
+		cau = cau_da_duyet_gia([x for x in o["dong"] if (x["lech"] > 0) == cao and abs(x["lech"]) > DUNG_SAI])
+		cau += "%s phiếu nhập %s đ%s. Hoá đơn %s: %s đ, phiếu nhập %s đ%s." % (
 			"Cao hơn" if cao else "Thấp hơn", tien_vn(abs(o["hd"] - o["nhap"])), mon, hd, tien_vn(o["hd"]), tien_vn(o["nhap"]),
 			" (chưa tính %d món phiếu nhập chưa ghi giá)" % o["bo"] if o["bo"] else "")
 		if cao:
@@ -1395,6 +1414,21 @@ def _ncc_khac(stk, ncc):
 LOAI_TK_CHO_NHAP = "Stock Received But Not Billed"
 
 
+def _duyet_gia(ghi_chu, d, p, bp):
+	"""{bo_phan, ngay} người đã duyệt lệch giá của dòng d, hoặc None. bp: bộ phận đã đọc trong lượt này."""
+	if not ghi_chu:
+		return None
+	from vagabond.chuong import ten_phong_ban
+	from vagabond.doi_chieu_mua import lech_gia_da_duyet
+	from vagabond.nguoi_dung import _bo_phan_cua
+	x = lech_gia_da_duyet(ghi_chu, d.idx, d.rate, p.get("rate"))
+	if not x:
+		return None
+	if x["ai"] not in bp:
+		bp[x["ai"]] = ten_phong_ban(_bo_phan_cua(x["ai"]))
+	return {"bo_phan": bp[x["ai"]], "ngay": x["ngay"]}
+
+
 def _nhap_cua(ds_hd):
 	"""Từng dòng hoá đơn có nối phiếu nhập, kèm tổng mọi hoá đơn cùng dòng; hoá
 	đơn có hàng nhập kho mà chưa nối phiếu nhập thì một mục co_nhap = 0.
@@ -1405,7 +1439,7 @@ def _nhap_cua(ds_hd):
 	if not ds_hd:
 		return []
 	dong = frappe.get_all("Purchase Invoice Item", filters={"parent": ["in", list(ds_hd)], "pr_detail": ["is", "set"]},
-		fields=["name", "parent", "item_code", "item_name", "stock_qty", "net_amount", "base_net_amount", "pr_detail"],
+		fields=["name", "parent", "idx", "item_code", "item_name", "rate", "stock_qty", "net_amount", "base_net_amount", "pr_detail"],
 		order_by="parent asc, idx asc", limit_page_length=0)
 	co = {d.parent for d in dong}
 	con = [hd for hd in ds_hd if hd not in co]
@@ -1416,7 +1450,10 @@ def _nhap_cua(ds_hd):
 		return ra
 	ma = sorted({d.pr_detail for d in dong})
 	pr = {p.name: p for p in frappe.get_all("Purchase Receipt Item", filters={"name": ["in", ma]},
-		fields=["name", "stock_qty", "net_amount", "is_free_item"], limit_page_length=0)}
+		fields=["name", "rate", "stock_qty", "net_amount", "is_free_item"], limit_page_length=0)}
+	ghi_chu = {p.name: p.remarks for p in frappe.get_all("Purchase Invoice", filters={"name": ["in", sorted(co)], "remarks": ["like", "%Lệch giá dòng%"]},
+		fields=["name", "remarks"], limit_page_length=0)}
+	bp = {}
 	moi = {}
 	for r in frappe.get_all("Purchase Invoice Item", filters={"pr_detail": ["in", ma], "docstatus": 1},
 			fields=["pr_detail", "stock_qty"], limit_page_length=0):
@@ -1425,7 +1462,7 @@ def _nhap_cua(ds_hd):
 		p = pr.get(d.pr_detail) or {}
 		o = {"dong": d.name, "hoa_don": d.parent, "co_nhap": 1, "mon": d.item_name, "sl_hd": flt(d.stock_qty), "tien_hd": flt(d.net_amount),
 			"sl_nhap": flt(p.get("stock_qty")), "tien_nhap": flt(p.get("net_amount")), "sl_moi_hd": moi.get(d.pr_detail, 0),
-			"hang_tang": cint(p.get("is_free_item"))}
+			"hang_tang": cint(p.get("is_free_item")), "duyet": _duyet_gia(ghi_chu.get(d.parent), d, p, bp)}
 		if nhap_chua_gia(o):
 			o.update(_gia_truoc(d))
 		ra.append(o)

@@ -21,6 +21,8 @@ Nhung cai KHONG lam, co y:
   nguoi ta xu ly, con hon noi bua roi thang ton kho lech ma khong ai biet.
 """
 
+import re
+
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate, add_days
 
@@ -154,6 +156,26 @@ def _vuot_lech_gia_duoc():
 	return vai in cua_toi
 
 
+CAU_LECH_GIA = "Lệch giá dòng %d món %s: hoá đơn %s, phiếu nhập %s (%s duyệt %s)."
+_RE_LECH_GIA = re.compile(r"^Lệch giá dòng (\d+) món .*: hoá đơn (\S+), phiếu nhập (\S+) \((\S+) duyệt (\d{4}-\d{2}-\d{2})\)\.$", re.M)
+
+
+def lech_gia_da_duyet(ghi_chu, idx, gia_hd, gia_nhap):
+	"""Ai đã duyệt lệch giá của ĐÚNG dòng này, đọc từ câu `_ghi_chu_lech_gia` ghi. THUẦN.
+
+	Trả {"ai": tài khoản, "ngay": "2026-12-31"} hoặc None. Giá trên hoá đơn hay phiếu
+	nhập đổi sau lúc duyệt thì lần duyệt đó không còn tính. Nhiều lần duyệt lấy lần cuối."""
+	ra = None
+	for so, hd, nhap, ai, ngay in _RE_LECH_GIA.findall(ghi_chu or ""):
+		try:
+			khop = int(so) == int(idx or 0) and abs(float(hd) - float(gia_hd or 0)) < 0.01 and abs(float(nhap) - float(gia_nhap or 0)) < 0.01
+		except ValueError:
+			continue
+		if khop:
+			ra = {"ai": ai, "ngay": ngay}
+	return ra
+
+
 def _ghi_chu_lech_gia(doc, dong, phieu):
 	"""Ghi lai vao chinh to hoa don rang ai cho qua khoan lech gia nao.
 
@@ -165,7 +187,7 @@ def _ghi_chu_lech_gia(doc, dong, phieu):
 		# ai duyệt gì nên không ghi tên người.
 		return
 	cau = (
-		"Lệch giá dòng %d món %s: hoá đơn %s, phiếu nhập %s (%s duyệt %s)."
+		CAU_LECH_GIA
 		% (
 			dong.idx,
 			dong.item_name or dong.item_code,

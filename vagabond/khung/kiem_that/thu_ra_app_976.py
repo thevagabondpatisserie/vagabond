@@ -136,6 +136,31 @@ def _doc_that():
 	la("gấp 2,2 lần lần mua trước", round(gia[0]["gia"] / gia[0]["gia_truoc"], 4), 2.2)
 
 
+@ca("v1322 rà hồ sơ: lệch giá đã duyệt đọc từ hoá đơn mua thật, nói rõ ngày duyệt, vẫn Cần xem")
+def _lech_gia_da_duyet():
+	from vagabond.doi_chieu_mua import _ghi_chu_lech_gia
+	p = khong_nem("phiếu nhập 10 x 60.000", lambda: nen.phieu_nhap_ao(10, 60000))
+	if not p:
+		return
+	d = p.items[0]
+	pi = _phieu([("Món thử v1322", 10, 66000)], d.item_code, p.supplier)
+	pi.items[0].update({"uom": d.uom, "conversion_factor": d.conversion_factor, "warehouse": d.warehouse,
+		"purchase_receipt": p.name, "pr_detail": d.name})
+	pi.remarks = "Hoá đơn thử v1322"
+	if not khong_nem("lưu hoá đơn", lambda: _luu(pi)):
+		return
+	cd = dict(ra.lc.MAC_DINH)
+	ly, _n = ra.lc.kiem_nhap(ra.lc._nhap_cua([pi.name]), cd)
+	la("chưa duyệt", [(m, c.startswith("Cao hơn")) for m, c in ly], [(ra.XEM, True)])
+	_ghi_chu_lech_gia(pi, pi.items[0], {"rate": d.rate})
+	khong_nem("lưu ghi chú", lambda: pi.save(ignore_permissions=True))
+	khong_nem("ghi sổ", lambda: pi.submit())
+	n = ra.lc._nhap_cua([pi.name])
+	la("ngày duyệt", (n[0]["duyet"] or {}).get("ngay"), today())
+	ly, _n = ra.lc.kiem_nhap(n, cd)
+	la("đã duyệt vẫn Cần xem", [(m, "uyệt lệch giá ngày " in c and "Cao hơn phiếu nhập" in c) for m, c in ly], [(ra.XEM, True)])
+
+
 @ca("v1025 rà hồ sơ: phiếu nhập ghi 0 đ thì so với giá lần mua trước bằng cột thật, không báo cao hơn phiếu nhập")
 def _nhap_0d():
 	p = khong_nem("phiếu nhập trước 10 x 70.000", lambda: nen.phieu_nhap_ao(10, 70000))
