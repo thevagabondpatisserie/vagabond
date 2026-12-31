@@ -83,7 +83,12 @@ def _giay():
 	mr((moi, 1))
 	mr((banh, 100), nhap=1)
 	la("phiếu của ngày, không cộng phiếu nháp", N._mon_phieu(nay), {banh: 10.0, moi: 1.0})
-	la("hôm sau không có gì", N._mon_phieu(nay + datetime.timedelta(days=1)), {})
+	mai = nay + datetime.timedelta(days=1)
+	la("hôm sau không có gì", N._mon_phieu(mai), {})
+	toi = mr((banh, 7), nhap=1)
+	with patch.object(N, "now_datetime", lambda: bay + datetime.timedelta(hours=8)):
+		toi.submit()
+	la("lưu nháp trước, gửi 18 giờ: việc của ngày mai, không lọt khỏi cả hai ngày", (N._mon_phieu(nay), N._mon_phieu(mai)), ({banh: 10.0, moi: 1.0}, {banh: 7.0}))
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
 		frappe.db.set_value("Item", kem, "custom_bep_phu_trach", "Bếp Pastry", update_modified=False)
 		la("bếp của món", N._bep_cua_mon([kem]), {kem: "Bếp Pastry"})

@@ -17,6 +17,7 @@ from vagabond import cham_cong as cc, giay_nop_thuan as T
 
 DT, DT_TH, DT_GIAY = "Vagabond To Nop", "Vagabond Thuong Giay", "Vagabond Giay Bep"
 KHOA_TH = "vgb_thuong_giay"
+TRUONG_MOI = {"Material Request": [{"fieldname": "vgb_luc_gui", "label": "Lúc gửi phiếu", "fieldtype": "Datetime", "insert_after": "vgb_don_dat", "read_only": 1, "no_copy": 1, "hidden": 1}]}
 O_TO = ["name", "ngay", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc"]
 
 
@@ -48,14 +49,20 @@ def la_giam_doc():
 
 # ---------------------------------------------------------------- món phải ghi hôm nay
 
+def ghi_luc_gui(doc, method=None):
+	"""Material Request before_submit: phiếu lưu nháp chiều, gửi tối là việc của ngày mai, nên tính theo lúc gửi chứ không theo lúc tạo."""
+	if doc.material_request_type == "Manufacture":
+		doc.vgb_luc_gui = now_datetime()
+
+
 def _mon_phieu(ngay):
 	"""{mã: lượng} trên các phiếu Yêu cầu sản xuất bếp làm trong `ngay` (T.ngay_lam)."""
 	truoc = datetime.datetime.combine(ngay - datetime.timedelta(days=1), datetime.time(T.GIO_SANG_NGAY))
 	ra = {}
-	for r in frappe.db.sql("""select mi.item_code as ma, mi.stock_qty as sl, mi.schedule_date as nhan, mr.creation as lap
+	for r in frappe.db.sql("""select mi.item_code as ma, mi.stock_qty as sl, mi.schedule_date as nhan, coalesce(mr.vgb_luc_gui, mr.creation) as lap
 		from `tabMaterial Request Item` mi join `tabMaterial Request` mr on mr.name = mi.parent
 		where mr.material_request_type = 'Manufacture' and mr.docstatus = 1 and mr.status != 'Stopped'
-			and (mi.schedule_date = %s or mr.creation >= %s)""", (ngay + datetime.timedelta(days=1), truoc), as_dict=True):
+			and (mi.schedule_date = %s or coalesce(mr.vgb_luc_gui, mr.creation) >= %s)""", (ngay + datetime.timedelta(days=1), truoc), as_dict=True):
 		if r.nhan and T.ngay_lam(getdate(r.nhan), get_datetime(r.lap)) == ngay:
 			ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
 	return ra

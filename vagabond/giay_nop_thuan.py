@@ -20,9 +20,9 @@ MON_TOI_DA = 15
 THU = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
 
 
-def ngay_lam(ngay_nhan, lap):
-	"""Ngày bếp làm một phiếu Yêu cầu sản xuất: hôm trước ngày nhận, nhưng không sớm hơn lúc lập phiếu. Lập từ 17 giờ là cho ngày mai."""
-	som = lap.date() + timedelta(days=1 if lap.hour >= GIO_SANG_NGAY else 0)
+def ngay_lam(ngay_nhan, gui):
+	"""Ngày bếp làm một phiếu Yêu cầu sản xuất: hôm trước ngày nhận, nhưng không sớm hơn lúc gửi phiếu. Gửi từ 17 giờ là cho ngày mai."""
+	som = gui.date() + timedelta(days=1 if gui.hour >= GIO_SANG_NGAY else 0)
 	return max(som, ngay_nhan - timedelta(days=1))
 
 
