@@ -48,6 +48,12 @@ if (process.argv[2] === '--tach-ly') {
   return;
 }
 
+if (process.argv[2] === '--chup-quay') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/chup_quay_1311.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--nham-pt') {
   process.argv.splice(2, 1);
   require('./hanh_vi/nham_pt_1307.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
