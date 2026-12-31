@@ -16,6 +16,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Từ nay tới hết Rằm tháng Giêng 20/02/2027, logo app là đầu dê trên hộp Tết. iPhone đã cài app vẫn giữ logo cũ, không cần xoá app cài lại. | Mở app trên điện thoại
 - Số thông báo ở góc biểu tượng app
 Mới: Biểu tượng app trên iPhone hiện số việc và tin đang chờ, cùng số với chuông trong app. Cần đã bật thông báo. | Số thông báo ở góc biểu tượng app
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
 
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
