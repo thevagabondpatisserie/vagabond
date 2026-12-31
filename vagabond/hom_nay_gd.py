@@ -125,8 +125,27 @@ def _cho_anh():
 	from vagabond import viec_can_lam
 	ok, kq = _im_lang(lambda: viec_can_lam.danh_sach())
 	if not ok or not isinstance(kq, dict):
-		return {"ds": [], "tong": 0, "con_nua": 0, "loi": 1}
-	return T.cho_anh(kq.get("ds"), kq.get("tong"))
+		return {"ds": [], "tong": 0, "hien": 0, "khac": 0, "khac_ai": [], "loi": 1}
+	ds = kq.get("ds") or []
+	return T.cho_anh(ds, _ra_ho_so(ds), _dem_don_ns(ds))
+
+
+def _ra_ho_so(ds):
+	"""Kết quả rà hồ sơ chờ giám đốc, cùng nguồn với màn Rà hồ sơ chờ duyệt. Không có hồ sơ chờ thì không rà."""
+	if not any(x.get("loai") == "ho_so_tt" and not x.get("phieu_chi") and not x.get("cho_ai") for x in ds):
+		return []
+	from vagabond import ra_app
+	ok, kq = _im_lang(lambda: ra_app.ds()["rows"])
+	return kq if ok else None
+
+
+def _dem_don_ns(ds):
+	"""{loại đơn: số đơn chính người xem phải duyệt}. Đọc hỏng thì None ở mọi loại, dòng vẫn hiện như cũ."""
+	if not any(x.get("loai") == "yeu_cau_ns" and x.get("mo") == "duyet" for x in ds):
+		return {}
+	from vagabond import nhac_duyet_ns
+	ok, kq = _im_lang(nhac_duyet_ns.dem_cua_toi)
+	return kq if ok else None
 
 
 @frappe.whitelist()

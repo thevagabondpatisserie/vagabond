@@ -78,6 +78,8 @@ def _hop():
 				r = nd.cua_toi(chi_ma=[a, cua_ql])
 				return r["nhan"], [(x["ma"], x["duyet"], x["han"]["tre"]) for x in r["dong"]]
 			try:
+				dem = lambda u: (frappe.set_user(u), nd.dem_cua_toi(chi_ma=[a, cua_ql]))[1]
+				la("v1306 đếm cho Hôm nay của giám đốc cùng luật", (dem(ql), dem(gd), dem(nv)), ({"bo_sung": 1}, {"bo_sung": 1}, {}))
 				la("quản lý: đơn cũ, đã quá hạn, không có đơn của mình", cua(ql), (1, [(a, 1, 1)]))
 				la("giám đốc: chỉ đơn của quản lý gửi", cua(gd), (1, [(cua_ql, 1, 0)]))
 				la("người thường", cua(nv), (0, []))

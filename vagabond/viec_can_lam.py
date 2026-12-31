@@ -580,6 +580,21 @@ def _viec_tang_qua(vai, nguoi):
 	return vtq.gom(phieu, dot, nowdate(), nguoi, rong_tam_mat)
 
 
+# v1306 (anh Việt 31/12/2026: "Kế toán duyệt mà cũng báo anh làm gì"): dòng nào đang tới lượt người KHÁC bấm thì nơi
+# sinh dòng ghi ô `cho_ai` là tên bên đó; không có ô này là việc của chính người xem. Màn Việc cần làm vẫn hiện đủ, chỉ
+# khối Anh cần quyết của Hôm nay của giám đốc đọc ô này (hom_nay_gd_thuan.tach_luot).
+KE_TOAN, THU_MUA = "Kế toán", "Thu mua"
+
+
+def cho_ai_ho_so(trang_thai, nguoi_tao="", nguoi=""):
+	"""THUẦN: hồ sơ thanh toán ở bước này đang chờ bên nào. Rỗng: chờ giám đốc, hoặc bản nháp của chính người xem."""
+	from vagabond import ho_so_tt as hs
+
+	if trang_thai == hs.TT_NHAP:
+		return "" if nguoi_tao and nguoi_tao == nguoi else THU_MUA
+	return KE_TOAN if trang_thai in (hs.TT_CHO_FIN, hs.TT_DA_DUYET) else ""
+
+
 def _viec_ho_so_tt(vai):
 	"""Hồ sơ thanh toán, CHỈ những bước đúng vai người đang xem.
 
@@ -607,9 +622,9 @@ def _viec_ho_so_tt(vai):
 		filters={"trang_thai": ["in", buoc]},
 		fields=[
 			"name", "trang_thai", "ten_ncc", "ten_nguoi_ung",
-			"tong_tien", "con_lai", "han_tra_som_nhat",
+			"tong_tien", "con_lai", "han_tra_som_nhat", "nguoi_tao",
 		],
-		order_by="han_tra_som_nhat asc", limit_page_length=60,
+		order_by="han_tra_som_nhat asc", limit_page_length=0,  # v1306: khối của giám đốc báo hết việc theo danh sách này
 	):
 		# HAI o khac nhau, dung lan.
 		#
@@ -639,6 +654,7 @@ def _viec_ho_so_tt(vai):
 			"ngay": str(x.get("han_tra_som_nhat") or ""),
 			"buoc": buoc,
 			"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,
+			"cho_ai": cho_ai_ho_so(x["trang_thai"], x.get("nguoi_tao"), frappe.session.user),
 		})
 
 	# PHIEU TRA TRUOC cung nam o hang doi nay.
@@ -659,7 +675,7 @@ def _viec_lo_thieu_unc():
 	from vagabond import lo_chi
 
 	return [{
-		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC",
+		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC", "cho_ai": KE_TOAN,
 		"phu": "Thiếu %d/%d tờ UNC, tải tệp zip từ BIZ MBBank" % (x["thieu"], x["so_dong"]),
 		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "tre_hen" if _tre(x["ngay"]) else "cho_chi",
 	} for x in lo_chi.viec_thieu_unc()]
@@ -706,6 +722,7 @@ def _viec_tra_truoc(vai):
 			"tien": float(o.get("tong_tien") or 0),
 			"ngay": str(o.get("ngay") or ""),
 			"buoc": b,
+			"cho_ai": "" if o.get("buoc_phieu_chi") == tt.TT_CHO_GD else KE_TOAN,
 			# Nam cho qua mot tuan thi coi nhu tre: tien da hua voi nha cung
 			# cap tu luc dat don, giu phieu lai chi lam don giao cham.
 			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else b,
@@ -727,11 +744,13 @@ def _viec_nop_quy(vai):
 		"Vagabond Nop Quy",
 		filters={"trang_thai": nq.TT_CHO_KY},
 		fields=["name", "ngay", "ten_diem_ban", "tong_thuc_nhan",
-			"ten_nguoi_giao", "lech"],
-		order_by="ngay asc", limit_page_length=60,
+			"ten_nguoi_giao", "lech", "nguoi_nhan_du_kien"],
+		order_by="ngay asc", limit_page_length=0,
 	):
 		ra.append({
 			"loai": "nop_quy", "ma": x["name"],
+			# Điểm bán đã ghi giao cho ai thì chờ đúng người đó ký; bỏ trống thì Kế toán nhận.
+			"cho_ai": "" if x.get("nguoi_nhan_du_kien") == frappe.session.user else "Người nhận tiền" if x.get("nguoi_nhan_du_kien") else KE_TOAN,
 			"nhom": "Chờ ký nhận tiền",
 			"phu": "%s · %s giao" % (x.get("ten_diem_ban") or "",
 				x.get("ten_nguoi_giao") or ""),

@@ -1230,6 +1230,7 @@ def viec(vai, chi_ma=None, nguoi=None):
 				phu += " · " + str(r.ly_do_tra_lai)[:100]
 			d = vtd.dong_viec("onboard", r.name, nhom, phu, str(r.modified or "")[:10], False)
 			d["tt"] = ma_tt
+			d["cho_ai"] = "Kế toán" if ma_tt in ("cho_gui", "cho_pns") else ""
 			d["ung_vien"] = r.ung_vien
 			ra.append(d)
 	return ra

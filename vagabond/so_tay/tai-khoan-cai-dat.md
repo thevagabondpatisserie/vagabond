@@ -1462,9 +1462,10 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 
 **Các bước**
 1. Trên trang chủ bấm ô Hôm nay của giám đốc (ô nằm trên Việc cần làm, chỉ giám đốc thấy).
-2. Ba ô đầu màn: Chờ anh (mở Việc cần làm), Bộ phận vướng (cuộn tới phần Bộ phận), Việc ca xong (mở Công việc).
-3. Phần Anh cần quyết: bấm một dòng là mở đúng phiếu. Hơn 6 việc thì bấm nút Xem cả các việc ở cuối phần.
-4. Phần Bộ phận: mỗi dòng là một con số lấy từ đúng màn của bộ phận đó, bấm để mở màn.
+2. Ba ô đầu màn: Chờ anh (cuộn tới Anh cần quyết), Bộ phận vướng (cuộn tới phần Bộ phận), Việc ca xong (mở Công việc).
+3. Phần Anh cần quyết: chỉ việc tới lượt chính anh bấm, mỗi việc có câu Nên làm. Dòng hồ sơ thanh toán duyệt được: bấm Xem và duyệt để duyệt một lần cả nhóm. Dòng khác: bấm là mở đúng phiếu. Quá 5 việc thì bấm Xem các việc còn lại.
+4. Việc đang chờ Kế toán, Thu mua chỉ còn một dòng chữ nhỏ; bấm vào thì mở Việc cần làm.
+5. Phần Bộ phận: con số vàng, đỏ kèm câu Nên làm; mục đang ổn thu lại một dòng. Bấm một dòng để mở màn.
 
 **Màu chip bộ phận**
 | Chip | Nghĩa |
@@ -1478,7 +1479,6 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
 - Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
-- Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
 
 ## Phòng Sales trên Hôm nay của giám đốc
 Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo

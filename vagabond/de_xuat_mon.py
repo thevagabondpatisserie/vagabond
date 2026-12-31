@@ -593,8 +593,10 @@ def viec(vai, nguoi=None):
 	for r in sorted(dong, key=lambda r: str(r.modified)):
 		if not ma_viec(r.trang_thai, nhan, r.nguoi_de_xuat == nguoi):
 			continue
-		ra.append(vtd.dong_viec("de_xuat_mon", r.name, r.trang_thai,
-			"%s · %s · %s" % (r.ten_mon or "", r.nhom or "", _ten(r.nguoi_de_xuat)), str(r.modified)[:10], False))
+		d = vtd.dong_viec("de_xuat_mon", r.name, r.trang_thai,
+			"%s · %s · %s" % (r.ten_mon or "", r.nhom or "", _ten(r.nguoi_de_xuat)), str(r.modified)[:10], False)
+		d["cho_ai"] = "Kế toán" if r.trang_thai == TT_CHO else ""
+		ra.append(d)
 	return ra
 
 

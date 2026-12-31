@@ -131,3 +131,37 @@ def _quyen():
 	finally:
 		frappe.set_user(cu)
 	la("không ghi Cài đặt", ghi, [])
+
+
+@ca("v1306 thật: hồ sơ thanh toán và phiếu nộp quỹ trên doctype thật ghi đúng bên đang chờ; hồ sơ chờ giám đốc rà bằng ra_app thật thì có đề xuất")
+def _cho_ai_that():
+	from vagabond import hom_nay_gd_thuan as T
+	from vagabond import ho_so_tt as hs
+	from vagabond import nop_quy as nq
+	from vagabond import ra_app
+	from vagabond import viec_can_lam as vcl
+
+	tag, cu = "KT1306-" + frappe.generate_hash(length=8), frappe.session.user
+	gd = _nguoi("kiem-1306-gd@example.test", ["Giám đốc"])
+
+	def tao(dt, ten, **o):
+		frappe.get_doc(dict(doctype=dt, name="%s-%s" % (tag, ten), **o)).db_insert()
+		nen._DA_TAO.append((dt, "%s-%s" % (tag, ten)))
+
+	for ten, tt, nguoi in (("NHAP", hs.TT_NHAP, "Administrator"), ("NHAPGD", hs.TT_NHAP, gd), ("FIN", hs.TT_CHO_FIN, ""), ("GD", hs.TT_CHO_GD, ""), ("CHI", hs.TT_DA_DUYET, "")):
+		tao("Vagabond Ho So TT", ten, loai="NCC", ngay=NGAY, trang_thai=tt, nguoi_tao=nguoi, ten_ncc="Nhà cung cấp thử", tong_tien=1000, con_lai=1000)
+	for ten, nguoi in (("QGD", gd), ("QKHAC", "Administrator"), ("QTRONG", None)):
+		tao("Vagabond Nop Quy", ten, ngay=NGAY, trang_thai=nq.TT_CHO_KY, nguoi_nhan_du_kien=nguoi, tong_thuc_nhan=1000)
+	try:
+		frappe.set_user(gd)
+		vai = vcl.vai_cua(gd)
+		dong = [x for x in vcl._viec_ho_so_tt(vai) + vcl._viec_nop_quy(vai) if str(x["ma"]).startswith(tag)]
+		la("từng dòng chờ ai", {x["ma"][len(tag) + 1:]: x["cho_ai"] for x in dong}, {"NHAP": "Thu mua", "NHAPGD": "", "FIN": "Kế toán", "GD": "", "CHI": "Kế toán",
+			"QGD": "", "QKHAC": "Người nhận tiền", "QTRONG": "Kế toán"})
+		r = ra_app.mot(tag + "-GD")["row"]
+		c = T.cho_anh(dong, [r], {})
+		la("khối chỉ còn ba việc của giám đốc", (sorted(x["ma"][len(tag) + 1:] for x in c["ds"]), c["khac"]), (["GD", "NHAPGD", "QGD"], 5))
+		dung("việc nào cũng có đề xuất", all(x["de_xuat"] for x in c["ds"]))
+		dung("hồ sơ chờ giám đốc mang kết quả rà", [x["muc"] for x in c["ds"] if x["ma"] == tag + "-GD"] == [r["muc"]])
+	finally:
+		frappe.set_user(cu)

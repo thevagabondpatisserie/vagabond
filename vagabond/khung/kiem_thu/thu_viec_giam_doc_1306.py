@@ -1,0 +1,112 @@
+"""Ca kiểm v1306: khối Anh cần quyết trên Hôm nay của giám đốc chỉ giữ việc tới lượt giám đốc, mỗi việc kèm đề xuất.
+
+Anh Việt 31/12/2026: "Quyết gì mà lắm thế dài quá. Kế toán duyệt mà cũng báo anh làm gì", "Màn này bắt đầu lắm việc rồi
+mà không có đề xuất hành động". Dữ liệu trong ca là dữ liệu giả.
+"""
+
+import subprocess
+import unittest.mock as um
+from pathlib import Path
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+frappe = gia_lap()
+from vagabond import ho_so_tt as hs  # noqa: E402
+from vagabond import hom_nay_gd as G  # noqa: E402
+from vagabond import hom_nay_gd_thuan as H  # noqa: E402
+from vagabond import nhac_duyet_ns as nd  # noqa: E402
+from vagabond import viec_can_lam as vcl  # noqa: E402
+
+GOC = Path(__file__).resolve().parents[3]
+
+
+def _hs(ma, ngay="2026-12-20", **k):
+	return dict({"loai": "ho_so_tt", "phieu_chi": 0, "ma": ma, "phu": "NCC " + ma, "nhom": "Chờ giám đốc", "ngay": ngay, "tien": 1000, "nhan_tt": "Chờ duyệt", "mau": "#000"}, **k)
+
+
+def _ra(ma, muc, *cau, ky=1):
+	return {"ma": ma, "muc": muc, "ly": [{"muc": muc, "cau": c} for c in cau], "ky_duoc": ky}
+
+
+@ca("v1306 bước hồ sơ thanh toán: chỉ bước chờ giám đốc và bản nháp của chính người xem là việc của giám đốc")
+def _buoc():
+	la("từng bước", [vcl.cho_ai_ho_so(t, "tm@example.test", "gd@example.test") for t in (hs.TT_NHAP, hs.TT_CHO_FIN, hs.TT_CHO_GD, hs.TT_DA_DUYET)],
+		["Thu mua", "Kế toán", "", "Kế toán"])
+	la("nháp của chính mình", vcl.cho_ai_ho_so(hs.TT_NHAP, "gd@example.test", "gd@example.test"), "")
+	la("nháp không rõ người lập", vcl.cho_ai_ho_so(hs.TT_NHAP, "", ""), "Thu mua")
+
+
+@ca("v1306 khối Anh cần quyết: việc của Kế toán, Thu mua không vào danh sách, chỉ đếm một dòng; việc không ghi bên chờ thì giữ lại")
+def _luot():
+	c = H.cho_anh([_hs("A", cho_ai="Kế toán"), _hs("B", cho_ai="Kế toán"), {"loai": "du_chi", "ma": "C", "cho_ai": "Thu mua"},
+		{"loai": "loai_la", "ma": "D", "ngay": "2026-12-01"}, {"loai": "bai_dang", "ma": "E", "ngay": "2026-12-02", "cho_ai": ""}], [])
+	la("còn hai việc", [(x["ma"], x["de_xuat"]) for x in c["ds"]], [("D", H.NEN_LAM_CHUNG), ("E", H.NEN_LAM["bai_dang"])])
+	la("đếm bên khác, nhiều trước", (c["tong"], c["khac"], c["khac_ai"]), (2, 3, ["Kế toán", "Thu mua"]))
+	la("không có gì", H.cho_anh([], [], {}), {"ds": [], "tong": 0, "hien": 5, "khac": 0, "khac_ai": []})
+
+
+@ca("v1306 hồ sơ thanh toán: nhóm duyệt được gom một dòng, hồ sơ vướng đứng riêng kèm lý do, hồ sơ mình không được ký thì không bắt mình quyết")
+def _ho_so():
+	ds = [_hs("D1"), _hs("D2"), _hs("X1", "2026-12-10"), _hs("K1", "2026-12-25"), _hs("N1"), _hs("P1", phieu_chi=1, ngay="2026-12-01")]
+	ra = [_ra("D1", "Dat"), _ra("D2", "Dat"), _ra("X1", "Can xem", "Trùng số tiền.", "Giá cao hơn lần trước."), _ra("K1", "Bi chan", "Thiếu hoá đơn."), _ra("N1", "Dat", ky=0)]
+	c = H.cho_anh(ds, ra)
+	la("thứ tự: gom, chưa nên duyệt, cần xem, việc khác", [(x.get("kieu") or x["ma"], x["nhan_tt"]) for x in c["ds"]],
+		[("ra", "Nên duyệt"), ("K1", "Chưa nên duyệt"), ("X1", "Cần xem"), ("P1", "Chờ duyệt")])
+	la("dòng gom", (c["ds"][0]["so"], c["ds"][0]["tien"], c["ds"][0]["phu"]), (2, 2000.0, "2 hồ sơ thanh toán duyệt được"))
+	la("lý do", [x["de_xuat"] for x in c["ds"][1:]], ["Nên trả lại. Thiếu hoá đơn.", "Xem trước khi duyệt. Trùng số tiền. Còn 1 điểm nữa.", H.NEN_LAM["tra_truoc"]])
+	la("hồ sơ chờ giám đốc khác", (c["khac"], c["khac_ai"]), (1, ["Giám đốc khác"]))
+	mot = H.cho_anh([_hs("D1")], [_ra("D1", "Dat")])["ds"]
+	la("một hồ sơ thì để nguyên dòng, mở đúng hồ sơ", (mot[0]["ma"], mot[0].get("kieu"), mot[0]["nhan_tt"]), ("D1", None, "Nên duyệt"))
+	for nhan, r in (("rà hỏng", None), ("kết quả rà thiếu hồ sơ", [])):
+		h = H.cho_anh([_hs("D1"), _hs("D2")], r)["ds"]
+		la(nhan + ": không giấu, không bảo duyệt", [(x["ma"], x["de_xuat"]) for x in h], [(m, "Chưa rà được hồ sơ này. Mở hồ sơ xem trước khi duyệt.") for m in ("D1", "D2")])
+
+
+@ca("v1306 đơn nhân sự: chỉ đếm đơn chính giám đốc phải duyệt; đếm hỏng thì giữ dòng; dòng của riêng mình không đụng")
+def _don_ns():
+	d = {"loai": "yeu_cau_ns", "ma": "nghi", "mo": "duyet", "phu": "3 đơn"}
+	rieng = {"loai": "yeu_cau_ns", "ma": "x", "mo": "cua_toi"}
+	la("không đơn nào của mình", H.cho_anh([d], [], {})["khac_ai"], ["Quản lý bộ phận"])
+	la("có một đơn", H.cho_anh([d], [], {"nghi": 1})["ds"][0]["phu"], "1 đơn")
+	la("đọc hỏng", H.cho_anh([d], [], None)["ds"][0]["phu"], "3 đơn")
+	la("dòng riêng", len(H.cho_anh([rieng], [], {})["ds"]), 1)
+
+
+@ca("v1306 cửa ngõ: danh sách, kết quả rà và số đơn nhân sự đi đúng chỗ; chỗ nào hỏng thì khối vẫn hiện")
+def _cua():
+	from vagabond import ra_app
+	ds = [_hs("D1"), _hs("D2"), {"loai": "yeu_cau_ns", "ma": "nghi", "mo": "duyet", "phu": "3 đơn", "ngay": ""}]
+	frappe.PermissionError = type("PermissionError", (Exception,), {})
+	frappe.local.message_log = []
+
+	def hong(*a, **k):
+		raise RuntimeError("x")
+	with um.patch.object(vcl, "danh_sach", lambda: {"ds": ds}), um.patch.object(ra_app, "ds", lambda: {"rows": [_ra("D1", "Dat"), _ra("D2", "Dat")]}), \
+			um.patch.object(nd, "dem_cua_toi", lambda: {}):
+		c = G._cho_anh()
+		la("đủ", ([x.get("kieu") for x in c["ds"]], c["khac"]), (["ra"], 1))
+	with um.patch.object(vcl, "danh_sach", lambda: {"ds": ds}), um.patch.object(ra_app, "ds", hong), um.patch.object(nd, "dem_cua_toi", hong):
+		la("rà và đếm đều hỏng", [x["ma"] for x in G._cho_anh()["ds"]], ["D1", "D2", "nghi"])
+	with um.patch.object(vcl, "danh_sach", hong):
+		la("danh sách hỏng", G._cho_anh()["loi"], 1)
+	with um.patch.object(vcl, "danh_sach", lambda: {"ds": [_hs("A", cho_ai="Kế toán")]}), um.patch.object(ra_app, "ds", hong), um.patch.object(G, "_im_lang", wraps=G._im_lang) as im:
+		G._cho_anh()
+		la("không hồ sơ nào chờ mình thì không rà", im.call_count, 1)
+
+
+@ca("v1306 bộ phận: mọi con số vàng, đỏ đều có câu nên làm gì; xanh và chưa đọc được thì không")
+def _bo_phan():
+	ma = {x[0] for x in H.CHI_SO} | {"viec_ca", "kiem_banh"}
+	la("đủ câu cho mọi mã", sorted(ma - set(H.DE_XUAT_BP)), [])
+	bp = H.bo_phan({"chat": 6, "don_treo": 0, "dat_ban": None}, H.viec_ca(1, 2))
+	la("câu theo màu", [(d["ma"], bool(d["de_xuat"])) for b in bp for d in b["dong"]], [("chat", True), ("don_treo", False), ("dat_ban", False), ("viec_ca", True)])
+	cau = list(H.DE_XUAT_BP.values()) + list(H.NEN_LAM.values()) + [H.NEN_LAM_CHUNG]
+	la("câu ngắn, đọc một hơi", [x for x in cau if len(x) > 125 or not x.endswith(".")], [])
+	thay = {x[0] for x in vcl.LOAI_PHIEU if vcl.thay_duoc(x[0], {"Giám đốc"}) or vcl.thay_duoc(x[0], {"AP Giám đốc"})} | set(vcl.VIEC_HE_TRONG)
+	la("mọi loại việc giám đốc thấy được đều có câu riêng", sorted(thay - set(H.NEN_LAM) - {"ho_so_tt"}), [])
+
+
+@ca("v1306 màn thật trong node: 5 dòng rồi Xem N việc còn lại, bấm nhóm mở Rà hồ sơ, bấm dòng mở đúng phiếu, ô Chờ anh cuộn tới khối (hanh_vi/hngd_can_quyet_1306.js)")
+def _man():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/hngd_can_quyet_1306.js"], cwd=GOC, capture_output=True, timeout=120)
+	dung("ca node đạt: " + (r.stdout + r.stderr).decode("utf-8")[-900:] * (r.returncode != 0), r.returncode == 0)

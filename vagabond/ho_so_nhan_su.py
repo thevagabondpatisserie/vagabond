@@ -2132,13 +2132,14 @@ def viec(nguoi, vai, chi_ma=None):
 		"ung_vien", "onboard", "kham_sk_het_han", "chung_chi", "nguon"]
 	ra, da = [], set()
 
-	def them(r, nhom, phu, tt, mo, ngay=None):
+	def them(r, nhom, phu, tt, mo, ngay=None, cho_ai=""):
 		if (r.name, nhom) in da:
 			return
 		da.add((r.name, nhom))
 		d = vtd.dong_viec("ho_so_nv", r.name, nhom, phu, str(ngay or r.ngay_bat_dau or "")[:10], False)
 		d["tt"] = tt
 		d["mo"] = mo
+		d["cho_ai"] = cho_ai
 		d["ung_vien"] = r.ung_vien
 		d["onboard"] = r.onboard
 		ra.append(d)
@@ -2199,7 +2200,7 @@ def viec(nguoi, vai, chi_ma=None):
 			for ten, hh in giay_sap_het_han(hs, cd["nhac_het_han_ngay"], hn):
 				ai = "" if r.nguoi_dung == nguoi else (r.ho_ten or "") + " · "
 				them(r, "Giấy tờ sắp hết hạn: %s" % ten, "%shết hạn %s" % (ai, _dmy(hh)),
-					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh)
+					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh, cho_ai="Kế toán" if ai else "")
 	return ra
 
 

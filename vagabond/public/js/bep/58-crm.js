@@ -1711,34 +1711,47 @@ function hngdBaSo(d) {
   }
   var xong = String(d.viec_xong || '').replace(/ việc xong$/, '') || '0/0';
   return '<div style="display:flex;flex-direction:row;gap:8px">' +
-    o('data-hngdgo="VCL"', d.cho_anh || 0, 'Chờ anh', d.cho_anh ? 'y' : 'g') +
+    o('data-hngdcuon="ca"', d.cho_anh || 0, 'Chờ anh', d.cho_anh ? 'y' : 'g') +
     o('data-hngdcuon="bp"', d.dang_vuong || 0, 'Bộ phận vướng', d.dang_vuong ? 'r' : 'g') +
     o('data-hngdgo="NSCV"', xong, 'Việc ca xong', 'g') + '</div>';
 }
+/* v1306 (anh Việt 31/12/2026): mỗi việc kèm câu Nên làm. Câu do máy chủ soạn (de_xuat), màn không tự nghĩ câu. */
+function hngdNen(cau) {
+  return cau ? '<div class="hngdnen" style="font-size:14px;line-height:1.45;color:#344054;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"><b style="color:#0f766e">Nên làm: </b>' + h(cau).replace(/(\d) đ(?![a-zà-ỹ])/g, '$1\u00a0đ') + '</div>' : '';
+}
 function hngdChoAnh(c) {
   if (c.loi) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">Chưa đọc được Việc cần làm. Kéo xuống để tải lại, hoặc mở màn Việc cần làm.</div>';
-  var ds = c.ds || [];
-  if (!ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#067647;font-weight:700">Không có việc nào đang chờ anh quyết.</div>';
-  return '<div class="card" style="padding:4px 16px">' + ds.map(function (x, i) {
-    var phu = [x.nhom, x.ngay ? dmy(x.ngay) : '', x.tien ? money(x.tien) + ' đ' : ''].filter(Boolean).join(' · ');
-    return '<div role="button" tabindex="0" data-phim="1" data-hngdvcl="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
-      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.phu || x.nhom || 'Việc chờ duyệt') + '</div>' +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phu) + '</div></div>' +
+  var ds = c.ds || [], hien = c.hien || 5;
+  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. */
+  var khac = c.khac ? '<button type="button" data-hngdgo="VCL" style="display:block;width:100%;min-height:44px;padding:4px;border:0;background:none;text-align:left;font:inherit;font-size:13px;line-height:1.4;color:#475467;cursor:pointer">' +
+    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm ›') + '</button>' : '';
+  if (!ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#067647;font-weight:700">Không có việc nào đang chờ anh quyết.</div>' + khac;
+  var dong = function (x, i) {
+    var phu = [x.kieu === 'ra' || x.muc ? '' : x.nhom, x.ngay && !x.muc ? dmy(x.ngay) : '', x.tien ? money(x.tien) + '\u00a0đ' : ''].filter(Boolean).join(' · ');
+    return '<div role="button" tabindex="0" data-phim="1" data-hngdvcl="' + i + '" style="min-height:60px;padding:12px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7' : '') + '">' +
+      '<div style="display:flex;flex-direction:row;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.phu || x.nhom || 'Việc chờ duyệt') + '</div>' +
+      (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phu) + '</div>' : '') + '</div>' +
       (x.nhan_tt ? '<span style="flex:none;display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;color:#fff;background:' + h(x.mau || '#475467') + '">' + h(x.nhan_tt) + '</span>' : '') +
-      '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
-  }).join('') +
-    (c.con_nua ? '<button type="button" class="btn gh" data-hngdgo="VCL" style="min-height:44px;margin:4px 0 12px">' + h('Xem cả ' + c.tong + ' việc') + '</button>' : '') + '</div>';
+      '<span aria-hidden="true" style="color:#475467;flex:none;line-height:26px">›</span></div>' + hngdNen(x.de_xuat) +
+      (x.kieu === 'ra' ? '<button type="button" class="btn" style="min-height:44px;margin-top:10px!important">' + h('Xem và duyệt ' + x.so + ' hồ sơ') + '</button>' : '') + '</div>';
+  };
+  var html = ds.map(dong), con = ds.length - hien;
+  return '<div class="card" style="padding:0 16px">' + html.slice(0, hien).join('') +
+    (con > 0 ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('Xem ' + con + ' việc còn lại') + '</summary>' + html.slice(hien).join('') + '</details>' : '') + '</div>' + khac;
 }
 function hngdBoPhan(ds) {
   if (!ds || !ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Chưa đọc được số của bộ phận nào.</div>';
+  var dong = function (d) {
+    return '<div role="button" tabindex="0" data-phim="1" data-hngdgo="' + h(d.mo) + '" style="min-height:48px;box-sizing:border-box;padding:10px 0;border-top:1px solid #f2f4f7;cursor:pointer">' +
+      '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-size:14px;color:#344054">' + h(d.ten) + '</div>' + ccChip(d.chu, d.mau) + '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>' + hngdNen(d.de_xuat) + '</div>';
+  };
   return '<div style="display:flex;flex-direction:column;gap:10px">' + ds.map(function (b) {
+    /* Dòng đang ổn không cần ai làm gì: thu lại một dòng, chạm mới mở. */
+    var on = (b.dong || []).filter(function (d) { return d.mau === 'g'; }), can = (b.dong || []).filter(function (d) { return d.mau !== 'g'; });
     return '<div class="card" style="padding:12px 16px 4px">' +
       '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:40px"><span style="flex:none;width:36px;height:36px;border-radius:12px;background:#ecfdf3;color:#0d9488;display:flex;align-items:center;justify-content:center">' + hngdIcon(HNGD_ICON[b.ma] || 'circle', 20) + '</span>' +
-      '<div style="flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ui-ink,#101828)">' + h(b.ten) + '</div>' + ccChip(b.chip, b.mau) + '</div>' +
-      (b.dong || []).map(function (d) {
-        return '<div role="button" tabindex="0" data-phim="1" data-hngdgo="' + h(d.mo) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;border-top:1px solid #f2f4f7;cursor:pointer">' +
-          '<div style="flex:1;min-width:0;font-size:14px;color:#344054">' + h(d.ten) + '</div>' + ccChip(d.chu, d.mau) + '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
-      }).join('') + '</div>';
+      '<div style="flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ui-ink,#101828)">' + h(b.ten) + '</div>' + ccChip(b.chip, b.mau) + '</div>' + can.map(dong).join('') +
+      (on.length ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#067647;cursor:pointer">' + h(on.length + ' mục đang ổn') + '</summary>' + on.map(dong).join('') + '</details>' : '') + '</div>';
   }).join('') + '</div>';
 }
 function hngdAi(a) {
@@ -2098,7 +2111,7 @@ function hngdVe() {
   var html = '<div class="hngd" style="padding-bottom:24px"><style>.hngd .btn{width:auto!important;margin:0!important;padding-left:16px!important;padding-right:16px!important;flex:none!important}</style>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 4px 10px">' + h(hngdNgay() + ' · số đọc lúc ' + String(kq.luc || '').slice(11, 16)) + '</div>' +
     (sau ? ds : '') + hngdBaSo(d) +
-    hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) + (sau ? '' : ds) +
+    '<div id="hngdCa">' + hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Chỉ việc tới lượt anh bấm, kèm đề xuất nên làm gì') + hngdChoAnh(c) + '</div>' + (sau ? '' : ds) +
     '<div id="hngdSales">' + hslKhoi() + '</div>' +
     '<div id="hngdZalo">' + hzlKhoi() + '</div>' +
     '<div id="hngdThu">' + hthKhoi() + '</div>' +
@@ -2142,10 +2155,11 @@ function hngdBam(e) {
   sl = t.closest('[data-hslmo]');
   if (sl) { location.href = sl.dataset.hslmo; return; }
   var v = t.closest('[data-hngdvcl]');
-  if (v) return vclMo(((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]);
+  if (v) { var vx = ((hngdKq || {}).cho_anh || {}).ds[+v.dataset.hngdvcl]; return vx && vx.kieu === 'ra' ? go(scrRaHoSo) : vclMo(vx); }
   var g = t.closest('[data-hngdgo]');
   if (g) return vgbGo(g.dataset.hngdgo);
-  if (t.closest('[data-hngdcuon]')) { var bp = document.getElementById('hngdBp'); if (bp) bp.scrollIntoView({ behavior: 'smooth' }); return; }
+  var cu = t.closest('[data-hngdcuon]');
+  if (cu) { var bp = document.getElementById(cu.dataset.hngdcuon === 'ca' ? 'hngdCa' : 'hngdBp'); if (bp) bp.scrollIntoView({ behavior: 'smooth' }); return; }
   if (t.closest('[data-hngdtran]')) return hngdLuuTran(!(+((hngdKq || {}).chi_phi_ai || {}).bat));
   if (t.closest('[data-hngdluu]')) return hngdLuuTran(1);
   if (t.closest('[data-hngdxem]')) return hngdDaXem();
