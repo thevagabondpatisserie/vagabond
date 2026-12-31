@@ -337,7 +337,8 @@ function goiTen(m, t) { return m.goi.filter(function (x) { return x.duong === 'v
     dung('vào màn quầy có đồng bộ, sau khi có điểm', iDb > vao.indexOf('if (!posQuay) return go(scrPosChonQuay, true);') && vao.indexOf('if (!posQuay) return go(scrPosChonQuay, true);') > 0);
     dung('đồng bộ trước khi cộng tổng', iDb < vao.indexOf('var tong = posDon.mon.reduce('));
     var them = layHam(POS, 'posThemMon');
-    dung('bảng món đồng bộ trước khi vẽ giá', them.indexOf('posDongBoQuay();') > 0 && them.indexOf('posDongBoQuay();') < them.indexOf('posGiaMon(x, posQuay)'));
+    dung('bảng món đồng bộ trước khi vẽ giá', them.indexOf('posDongBoQuay();') > 0 && them.indexOf('posDongBoQuay();') < them.indexOf('posNguonMon()')
+      && layHam(POS, 'posNguonMon').indexOf('posGiaMon(x, posQuay)') > 0);
     [[layHam(POS, 'posLuuDon'), 'Thu tiền'], [layHam(POS10, 'posInTamTinh'), 'Tạm tính']].forEach(function (x) {
       var f = x[0], iGoi = f.indexOf("'vagabond.ban_hang.tao_don_tay'"), iBat = f.indexOf('if (await posGiaVuaDoi(e)) return;', iGoi);
       dung(x[1] + ': lỗi lưu đi qua posGiaVuaDoi ngay trong catch của lần gọi', iGoi > 0 && iBat > iGoi && f.slice(iGoi, iBat).indexOf('catch (e)') > 0);
