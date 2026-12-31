@@ -966,6 +966,7 @@
 - Hồ sơ hệ thống rà đạt gom một dòng để duyệt một lần; hồ sơ có điểm phải xem thì đứng riêng kèm lý do. Hệ thống không tự duyệt.
 - Ca chốt `thu_viec_giam_doc_1306` (khung), `thu_hom_nay_gd_822` (bench).
 - Không để tin Zalo chờ giám đốc duyệt trên màn này. Nguyên văn 31/12/2026 17:10: "tắt cái tính năng này ở màn giám đốc luôn đi, anh không vào duyệt đâu, cho em tự quyết". Màn chỉ còn dòng Zalo của giám đốc ở cuối, dẫn vào Cài đặt; điện thoại không rung gọi vào duyệt. Máy chủ vẫn đọc tin, tự trả lời chat nhân viên đã chọn (`zalo_gd.quet`); chữ chạm tiền, lương, nhân sự, duyệt vẫn không tự gửi. Giờ làm từ 7 giờ tới 19 giờ ("từ 7AM đến 7PM"); chat chưa chọn thì không đưa AI đọc; `zalo_gd_hen.tong_hop` cho số liệu bản tổng hợp mỗi giờ. Câu máy viết đủ chữ "không", không viết "k".
+- Câu nhắn nhân viên thay giám đốc phải chỉ đích xác việc cần làm, kèm link mở thẳng đúng phiếu ở cuối tin. Nguyên văn 31/12/2026 21:30: "không dùng những câu ví dụ như là có phiếu đang chờ chị, mà là phải dùng luôn là chờ duyệt. Tóm lại là phải chỉ đích xác cái hành động cần phải làm đi kèm với link dẫn đến cái phiếu". Máy không có link chắc chắn thì không tự gửi. Mã phiếu nào mở màn nào: `zalo_gd_thuan.MAN_PHIEU`.
 
 ## Chống nhầm đơn đợt 2: hẹn giao lại, kiểm lại tiền, nhắc trước khi tạo (anh Việt 31/12/2026, v1312)
 - Anh Việt: "cả quầy, cả sales, còn những chỗ nào dễ nhầm nữa em làm luôn". Mọi chỗ mới chỉ nhắc, không chặn.

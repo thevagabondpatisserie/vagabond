@@ -48,6 +48,13 @@ Trong nhóm chat, chỉ xếp quyet hay tra_loi khi tin nhắm tới giám đố
 hoi_app: chỉ điền khi chính tin trong <dang_cho> hỏi cách thao tác trên phần mềm của tiệm (app, ERP), không lấy câu hỏi từ <da_xong>; viết lại thành một câu hỏi đủ nghĩa, không tên người.
 Không phải vậy thì để chuỗi rỗng."""
 
+# Anh Việt 31/12/2026: "không dùng những câu ví dụ như là có phiếu đang chờ chị, mà là phải dùng luôn là chờ duyệt. Tóm lại là phải chỉ đích xác
+# cái hành động cần phải làm đi kèm với link dẫn đến cái phiếu".
+LUAT_DUNG_VIEC = """- Nói ĐÍCH XÁC việc người nhận phải làm, đúng tên việc trên app: duyệt, ghi sổ, nhận hàng, nhập số đếm, đính hoá đơn. Viết "phiếu đang chờ chị duyệt",
+KHÔNG viết chung chung như "có phiếu đang chờ chị", "chờ em xử lý". Chỉ nói việc có trong cuộc chat, không đoán phiếu đang ở bước nào.
+- Nhắc tới một phiếu thì ghi mã phiếu và để link của đúng phiếu đó ở CUỐI tin, sau link không có dấu chấm. Link chỉ chép từ thẻ <lien_ket> hoặc <tu_lieu>,
+KHÔNG tự ghép link."""
+
 LUAT_SOAN_ZALO = LUAT_CHUNG + """
 Soạn MỘT câu trả lời để giám đốc xem rồi tự bấm gửi. Chỉ trả về câu đó, không giải thích, không ngoặc kép bao quanh.
 - Bạn viết THAY giám đốc, gửi cho người nhắn. Không viết như người nhắn đang thưa lại giám đốc. Cuối tin có dòng "Xưng hô" thì theo đúng dòng đó;
@@ -57,7 +64,8 @@ không có thì theo cách giám đốc đang dùng trong cuộc chat, chưa rõ
 - Không nêu tên người nhận. Không dùng gạch ngang dài.
 - Chỉ dùng điều có trong cuộc chat. Không bịa số liệu, ngày giờ, tiến độ.
 - KHÔNG tự hứa, tự duyệt, tự từ chối, tự cho số tiền, lương, giá, ngày. Cần quyết thì soạn câu ghi nhận và hẹn giám đốc xem lại,
-hoặc hỏi thêm đúng điều còn thiếu."""
+hoặc hỏi thêm đúng điều còn thiếu.
+""" + LUAT_DUNG_VIEC
 
 # v1222 (anh Việt 30/12/2026): "anh chỉ cần em tự gửi tin đi trao đổi mỗi khi có nhân viên nhắn đến". Câu này đi thẳng, không ai đọc lại.
 LUAT_TU_GUI = LUAT_CHUNG + """
@@ -72,7 +80,9 @@ chuyện riêng.
 không câu kết xã giao, không in đậm, không gạch đầu dòng. Nhiều bước thì mỗi bước một dòng, đánh số.
 - Trả lời điều người ta hỏi, không chép lại ý người ta vừa nhắn.
 - Viết đủ chữ "không", cấm viết tắt "k", "ko". Viết hoa một hai chữ khi cấm, bắt buộc hoặc nêu hạn chót: KHÔNG ĐƯỢC, PHẢI.
-- Tên màn, tên nút, địa chỉ link giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài."""
+- Tên màn, tên nút, địa chỉ link giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài.
+- Phiếu cần nhắc mà không có link trong thẻ <lien_ket> thì du là false.
+""" + LUAT_DUNG_VIEC
 
 # Chữ chạm việc chỉ giám đốc quyết. Có một chữ là máy không tự gửi, dù mô hình xếp mức nào.
 CHU_DE_NHAY = (r"lương|thưởng|phạt|tạm ứng|ứng tiền|ứng trước|vay tiền|mượn tiền|hoàn tiền|hoàn cọc|trả tiền|trả lại tiền|chi tiền|đưa tiền|rút tiền|xin tiền|nghỉ việc|thôi việc|xin nghỉ|nghỉ phép|kỷ luật|kỉ luật|sa thải|đuổi việc|tuyển"
@@ -130,7 +140,80 @@ def nhay_cam(chu):
 
 def tu_quyet(chu):
 	"""Câu có nêu số tiền, hay nói thay giám đốc là đã duyệt, chưa duyệt, đồng ý, từ chối."""
-	return _cham(chu, RE_QUYET)
+	return _cham(_bo_cho_duyet(chu), RE_QUYET)
+
+
+# Câu GỬI ĐI được nói phiếu đang chờ người nhận duyệt: đó là chỉ việc, không phải duyệt thay. Có chữ phủ định đứng trước, hay "rồi", "xong" theo sau
+# thì là tin báo đã duyệt nên vẫn chặn. Phải đủ dấu: "cho em duyet" có thể là "cho em duyệt". Tin ĐẾN không qua phép này, vẫn để giám đốc.
+_RE_CHO_DUYET = re.compile(r"(?<!\w)((?:chờ|đợi)\s+(?:(?:chị|em|kế toán|thu mua|bếp trưởng)\s+)?)duyệt(?!\w)", re.I)
+_RE_PHU_DINH = re.compile(r"(?<!\w)(?:không|chưa|chẳng|hết|khỏi|đừng|thôi|khong|chua|het|khoi|dung|thoi|ko|k)(?!\w)", re.I)
+_RE_DA_XONG = re.compile(r"(?<!\w)(?:rồi|xong|roi)(?!\w)", re.I)
+
+
+def _bo_cho_duyet(chu):
+	ra = []
+	for cau in re.split(r"([.!?\n;])", unicodedata.normalize("NFC", str(chu or ""))):
+		def thay(m, cau=cau):
+			return m.group(0) if _RE_PHU_DINH.search(cau[:m.start()]) or _RE_DA_XONG.search(cau[m.end():]) else m.group(1)
+		ra.append(_RE_CHO_DUYET.sub(thay, cau))
+	return "".join(ra)
+
+
+def cau_nhay(chu):
+	"""nhay_cam cho câu GỬI ĐI: chỉ khác ở câu báo phiếu đang chờ người nhận duyệt."""
+	return nhay_cam(_bo_cho_duyet(chu))
+
+
+# ---------------------------------------------------------------- chỉ đích xác việc, kèm link đúng phiếu (anh Việt 31/12/2026)
+# Tiền tố mã -> (loại chứng từ, màn đọc ?mo=). Chỉ ghi màn mở thẳng được đúng phiếu; ca kiểm đối chiếu với mã màn trong bep/.
+MAN_PHIEU = {
+	"PDC": ("Stock Entry", "/hang-chuyen-ve-kho-toi"),
+	"DMH": ("Purchase Order", "/don-mua-hang"),
+	"HDM": ("Purchase Invoice", "/doi-chieu-mua"),
+	"YCSX": ("Material Request", "/phieu-yeu-cau-san-xuat"),
+	"APP": ("Vagabond Ho So TT", "/ho-so-thanh-toan"),
+	"TTNB": ("Vagabond De Nghi Chi", "/danh-sach-thanh-toan-noi-bo"),
+	"HT": ("Vagabond Hoan Tien", "/hoan-tien"),
+}
+TRAN_PHIEU = 10
+_RE_MA = re.compile(r"(?<![\w-])[A-Z]{2,6}-(?:\d{6}|\d{4}|\d{2}-\d{2})-\d{3,8}(?:-\d{1,3})?(?![\w-])", re.I)
+_RE_URL = re.compile(r"https?://[^\s<>\"']+")
+_DUOI = ".,;:!?)]}"
+_LOAI_PHIEU = r"(?:phiếu|đơn|hồ sơ|hoá đơn|hóa đơn|đề nghị|yêu cầu)"
+_RE_CHUNG = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:chị|em|anh)(?:\s+(?:xử lý|xử lí|nhé|nha|đó|đấy|nè|đây))*\s*(?=$|[.,!?;:\n(]|http)" % _LOAI_PHIEU, re.I)
+_RE_PHIEU_CHO = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:chị|em|duyệt)(?!\w)" % _LOAI_PHIEU, re.I)
+
+
+def ma_phieu(chu):
+	"""Các mã phiếu trong một đoạn chữ, không tính mã nằm trong link."""
+	return list(dict.fromkeys(x.upper() for x in _RE_MA.findall(_RE_URL.sub(" ", str(chu or "")))))
+
+
+def cac_link(chu):
+	return [x.rstrip(_DUOI) for x in _RE_URL.findall(str(chu or ""))]
+
+
+def sach_duoi_link(chu):
+	"""Bỏ dấu câu dính sau link: Zalo tính luôn dấu đó vào địa chỉ."""
+	return _RE_URL.sub(lambda m: m.group(0).rstrip(_DUOI), str(chu or ""))
+
+
+def noi_chung(chu):
+	"""Báo có phiếu đang chờ mà không nói phải làm gì với nó."""
+	return bool(_RE_CHUNG.search(unicodedata.normalize("NFC", str(chu or ""))))
+
+
+def loi_link(chu, lien_ket, nguon):
+	"""True khi câu tự gửi nhắc phiếu mà thiếu link đúng phiếu, hoặc có link không lấy từ nguồn nào đã đưa cho mô hình."""
+	co, lk = cac_link(chu), lien_ket or {}
+	cho = set(lk.values()) | {x for n in nguon for x in cac_link(n)}
+	if any(x not in cho for x in co) or any(lk.get(m) not in co for m in ma_phieu(chu)):
+		return True
+	return bool(_RE_PHIEU_CHO.search(unicodedata.normalize("NFC", str(chu or "")))) and not co
+
+
+def khoi_lien_ket(lien_ket):
+	return "\n<lien_ket>\n%s\n</lien_ket>" % "\n".join("%s: %s" % x for x in lien_ket.items()) if lien_ket else ""
 
 
 # ---------------------------------------------------------------- tin máy tự gửi (anh Việt 30/12/2026: "tin tự động nên không cần trả lời")
@@ -216,6 +299,8 @@ def loi_cau(chu, vai, tin):
 		return "sai vai xưng hô"
 	if tu_quyet(chu):
 		return "nêu số tiền hoặc nói thay giám đốc chuyện duyệt, đồng ý, từ chối"
+	if noi_chung(chu):
+		return "báo phiếu đang chờ mà chưa nói người nhận phải làm gì với phiếu đó"
 	return "chép lại ý người nhắn, chưa trả lời" if chep_lai(chu, tin) else ""
 
 
@@ -268,13 +353,15 @@ def hoi_that(cau, tin):
 	return bool(c) and co_hoi(cau) and any((" %s " % c) in (" %s " % _tron(_sach(x["chu"]))) for x in chua_dap(tin))
 
 
-def doc_tu_gui(chu, vai="", tin=None):
+def doc_tu_gui(chu, vai="", tin=None, lien_ket=None, tu_lieu=""):
 	"""Câu tự gửi, "" khi mô hình không chắc, không chỉ ra được câu đang chờ, câu chạm việc giám đốc quyết, sai vai xưng hô hay chỉ chép lại tin."""
 	d = _json(chu)
 	if not d or d.get("du") is not True or not isinstance(d.get("tra_loi"), str) or not hoi_that(d.get("cau_hoi"), tin):
 		return ""
-	s = du_chu_khong(gon(d["tra_loi"]))[:DAI_GUI]
-	return "" if nhay_cam(s) or loi_cau(s, vai, tin) else s
+	s = sach_duoi_link(du_chu_khong(gon(d["tra_loi"])))
+	if len(s) > DAI_GUI or cau_nhay(s) or loi_cau(s, vai, tin):
+		return ""
+	return "" if loi_link(s, lien_ket, [tu_lieu] + [x["chu"] for x in tin or []]) else s
 
 
 def gio_gui(nay):
@@ -369,7 +456,7 @@ def doc_soan(chu):
 	s = gon(chu)
 	if len(s) > 1 and s[0] in "\"\u201c" and s[-1] in "\"\u201d":
 		s = s[1:-1].strip()
-	return s[:DAI_GUI]
+	return sach_duoi_link(s)[:DAI_GUI]
 
 
 def kiem_gui(chu):
