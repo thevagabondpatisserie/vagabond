@@ -811,7 +811,7 @@ function bgmMonHtml(m, i, tao, tang) {
     (!m.ma && (m.chon || []).length ? '<div style="font-size:13.5px;color:#4b5563;margin-top:9px">Có phải là</div><div class="chips" style="flex-wrap:wrap;overflow:visible;padding:4px 0 0">' +
       m.chon.map(function (c) { return '<button type="button" class="chip" data-bgmgy="' + i + '|' + h(c.ma) + '" style="min-height:44px;white-space:normal;text-align:left">' + h(c.ten) + '</button>'; }).join('') + '</div>' : '') +
     (!m.ma && tao ? '<button type="button" class="btn gh" data-bgmmoma="' + i + '" style="margin:9px 0 0;min-height:44px;font-size:14px">Chưa có mã, tạo mã mới</button>' : '') +
-    (tang && !m.ma ? '<button type="button" class="btn gh" data-bgmtang="' + i + '" style="margin:9px 0 0;min-height:44px;font-size:14px">Hàng để tặng, không nhập kho</button>' : '') +
+    (tang && !m.ma ? '<button type="button" class="btn gh" data-bgmtang="' + i + '" style="margin:9px 0 0;min-height:44px;font-size:14px">Đồ tặng kèm hộp bánh, không nhập kho</button>' : '') +
     (tang && m.ma === tang ? '<div style="font-size:14px;line-height:1.5;color:#33505a;background:#f2f7f8;border:1px solid #cfe1e6;border-radius:9px;padding:9px 11px;margin-top:9px">Ghi thẳng chi phí, Kho không phải nhập kho. Hàng cần giữ tồn kho thì bấm Đổi mã.</div>' : '') +
     '<div style="display:flex;gap:10px;margin-top:10px"><label style="flex:1;min-width:0;font-size:13px;color:#4b5563">Số lượng' + (m.dvt ? ' (' + h(m.dvt.toLowerCase()) + ')' : '') +
     '<input type="text" inputmode="decimal" data-sl="1" data-bgmsl="' + i + '" value="' + h(slChuoi(m.sl || '')) + '" style="' + BGM_O + '"></label>' +

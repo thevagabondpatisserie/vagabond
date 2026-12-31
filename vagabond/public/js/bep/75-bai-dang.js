@@ -2289,7 +2289,7 @@ function scrBrfSoan(ma) {
   if (brfLoaiIn(f.loai)) {
     var cho = f.dung_cho || (f.loai === 'Bao bì' ? 'Tiệm dùng' : '');
     html += '<div class="brf-n">In cho ai</div><div class="brf-c">' + ['Tiệm dùng', 'In để tặng', 'In cho đơn khách'].map(function (x) { return chip('data-brfcho="' + x + '"', x, cho === x); }).join('') + '</div>' +
-      '<div class="brf-g">' + (cho === 'In cho đơn khách' ? 'Tiền in tính vào đơn của khách và lên hoá đơn xuất cho khách.' : cho === 'In để tặng' ? 'Mua về để tặng: tiền in ghi thẳng chi phí, không nhập kho.' : 'Tiền in là chi phí của tiệm.') + '</div>' +
+      '<div class="brf-g">' + (cho === 'In cho đơn khách' ? 'Tiền in tính vào đơn của khách và lên hoá đơn xuất cho khách.' : cho === 'In để tặng' ? 'Tờ rơi, decal, thiệp đi kèm hộp bánh: ghi thẳng chi phí, không nhập kho. Lịch, túi, ly tặng riêng thì chọn Tiệm dùng.' : 'Hàng in nhập kho như thường. Lịch, túi, ly để tặng riêng cũng chọn ở đây, khi tặng thì lập đơn Hàng tặng.') + '</div>' +
       (cho === 'In cho đơn khách' ? brfO('don_khach', 'Đơn của khách', '(mã đơn hoặc tên khách)', 'Ví dụ: mã đơn event') : '');
     var ni = (c.nha_in || []).filter(function (x) { return x.name === f.nha_in; })[0];
     html += '<div class="brf-n">Nhà in <span>(nếu đã biết)</span></div>' + brfOChon('brfNhaIn', ni ? ni.ten : '', 'Chọn nhà cung cấp') +
