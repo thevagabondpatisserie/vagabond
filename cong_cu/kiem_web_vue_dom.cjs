@@ -35,6 +35,11 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
 (async()=>{try {
   for(let i=0;i<60;i++){try{await fetch(url+'/banh');break;}catch(e){await sleep(100);}}
   browser=await chromium.launch({headless:true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH} : {})});
+  /* Đóng ngữ cảnh khi còn yêu cầu giả đang chạy dở thì r.fetch() ném "Request context disposed" và cả bộ dừng
+     dù ca đã đạt (F42, 31/12/2026). Gỡ mọi route trước khi đóng, một chỗ cho mọi ca. */
+  const moNguCanh=browser.newContext.bind(browser);
+  browser.newContext=async(...a)=>{const c=await moNguCanh(...a), dong=c.close.bind(c);
+    c.close=async(...b)=>{for(const p of c.pages()) await p.unrouteAll({behavior:'ignoreErrors'}); await c.unrouteAll({behavior:'ignoreErrors'}); return dong(...b);}; return c;};
   const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
   await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   const page=await context.newPage();
