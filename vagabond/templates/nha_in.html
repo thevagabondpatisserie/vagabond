@@ -56,7 +56,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--robin-chu);outline-
       !g('ten').value.trim() ? ['ten', 'Vui lòng ghi tên nhà in.'] : !g('sl').value ? ['sl', 'Vui lòng ghi số lượng của mức giá này.'] :
       !g('tong').value ? ['tong', 'Vui lòng ghi tổng tiền phải trả, đã gồm thuế.'] : tep && tep.size > 8388608 ? ['tep', 'Tệp vượt quá 8 MB.'] : null;
     loi.textContent = thieu ? thieu[1] : ''; if (thieu) return g(thieu[0]).focus();
-    var du = new FormData(f); if (!tep) du.delete('tep'); du.append('ma', ma); du.append('khoa', khoa);
+    var du = new FormData(f); if (!tep) du.delete('tep'); du.append('ma', ma); du.append('khoa', khoa); du.append('ban', f.getAttribute('data-ban'));
     dang = true; nut.disabled = true; nut.textContent = 'Đang gửi';
     var kq = null, st = 0;
     try { var r = await fetch('/api/method/vagabond.trang_nha_in.gui_gia', { method: 'POST', credentials: 'omit', cache: 'no-store', body: du }); st = r.status; kq = ((await r.json()) || {}).message; } catch (x) { }

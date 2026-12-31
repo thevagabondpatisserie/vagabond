@@ -626,7 +626,7 @@ sdKhai('bao_gia', 'scrBgSua', {
   tieuDe: sdTieuDe('#bgf_ten', '#bgf_ten_khach', 'ten', 'ten_khach'), luu: ['vagabond.bao_gia.luu']
 });
 sdKhai('don_bao_gia', 'scrDonBaoGia', {
-  ten: 'Đơn mua từ báo giá', khongO: 1, lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d } : null; },
+  ten: 'Đơn mua từ báo giá', khongO: 1, lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d, brief: BGM.brief || '', san: BGM.san || 0, soan: BGM.soan || null } : null; },
   dat: function (v) { BGM = v; }, ma: function () { return (BGM && BGM.ma) || ''; },
   tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
   luu: ['vagabond.bao_gia_mua.luu']
