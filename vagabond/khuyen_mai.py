@@ -250,21 +250,31 @@ def cai_dich_danh(km):
 	return ((km or {}).get("doi_tuong") or "Moi khach") in DOI_TUONG_DICH_DANH
 
 
-def la_qua_thanh_vien(km):
-	"""THUẦN. Quà của chương trình thành viên: chào mừng, Ví quà, quà trên mã QR, hộ chiếu bánh. qr_tu_luc và hc_tu_ngay còn lại sau khi tắt, nên mã
-	đã phát vẫn nhận ra. Khuyến mãi chung và mã đền bù không phải loại này."""
-	km = km or {}
-	return bool(ma_rang_buoc(km) or km.get("qr_tu_luc") or km.get("hc_tu_ngay"))
+DAU_DEN_BU = "Đền bù mức "
 
 
-def _hop_doi_tuong(km, khach, sdt):
+def la_qua_thanh_vien(km, v=None):
+	"""THUẦN. Quà của chương trình thành viên: chào mừng, Ví quà, quà trên mã QR, hộ chiếu bánh. Có mã (v) thì hỏi dấu ghi trên mã lúc phát trước,
+	vì Marketing tắt "Phát vào Ví quà" là chương trình mất dấu mà mã cũ vẫn dùng. Khuyến mãi chung và mã đền bù không phải loại này."""
+	km, v = km or {}, v or {}
+	if str(v.get("gui_cho") or "").startswith(DAU_DEN_BU):
+		return False
+	return bool(ma_rang_buoc(km, v) or km.get("qr_tu_luc") or km.get("hc_tu_ngay"))
+
+
+def chan_khach_si(km, khach, v=None):
+	"""v1287: khách sỉ không dùng quà thành viên. Mọi cửa TIÊU và chỗ bày mã hỏi hàm này, nên mã cấp trước bản này cũng thôi dùng. v: mã khách cầm."""
+	if not khach or not la_qua_thanh_vien(km, v) or cai_dich_danh(km):
+		return False
+	from vagabond.gia_si_don import khach_si
+
+	return khach_si(khach)
+
+
+def _hop_doi_tuong(km, khach, sdt, v=None):
 	dt = km.get("doi_tuong") or "Moi khach"
-	if khach and la_qua_thanh_vien(km) and not cai_dich_danh(km):
-		# v1287: chặn ở cửa TIÊU, nên mã quà cấp trước bản này cũng thôi dùng cho khách sỉ.
-		from vagabond.gia_si_don import khach_si
-
-		if khach_si(khach):
-			return False, "khách sỉ hưởng giá sỉ riêng, không dùng quà thành viên của khách lẻ"
+	if chan_khach_si(km, khach, v):
+		return False, "khách sỉ hưởng giá sỉ riêng, không dùng quà thành viên của khách lẻ"
 	if dt == "Moi khach":
 		return True, ""
 	if dt == "Nhan vien":
@@ -1171,6 +1181,7 @@ def _tra_ma(ma, quay=None, nguon=None):
 		"ctkm": km["name"],
 		"ten": km.get("ten"),
 		"gui_cho": v.gui_cho,
+		"chi_nguoi_nhan": cint(v.get("chi_nguoi_nhan")),
 		"han_dung": v.han_dung,
 		"danh_cho": v.get("danh_cho") or "",
 		"sdt": v.get("sdt") or "",
@@ -1257,7 +1268,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 		})
 
 	# --- ma voucher: keo theo chuong trinh cua no ---
-	ma_ctkm_tu_voucher = ""
+	ma_ctkm_tu_voucher, tt = "", None
 	if ma:
 		tt = _tra_ma(ma, quay=quay, nguon=nguon)
 		if not tt.get("dung_duoc"):
@@ -1300,7 +1311,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 		if ok:
 			ok, ly_do = _hop_kenh(km, nguon, quay)
 		if ok:
-			ok, ly_do = _hop_doi_tuong(km, khach, sdt)
+			ok, ly_do = _hop_doi_tuong(km, khach, sdt, tt if km["name"] == ma_ctkm_tu_voucher else None)
 		if ok and not cint(bo_qua_han_muc):
 			ok, ly_do = _hop_han_muc(km, sdt=sdt, ngay=ngay)
 		if not ok:

@@ -339,7 +339,7 @@ def _vi(khach, hom_nay):
 
 	from vagabond import khuyen_mai, qua_qr
 
-	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua"]
+	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua", "gui_cho", "chi_nguoi_nhan"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
 	# đã dùng hay đã huỷ (tin Zalo thử lại phát rồi huỷ) không được đẩy mã còn
 	# hạn ra khỏi ví (Codex PR #517 vòng 11). Chỉ phần lịch sử bị giới hạn.
@@ -352,7 +352,7 @@ def _vi(khach, hom_nay):
 	si = _la_khach_si(khach)
 	for v in ds:
 		ten_ud, dk = _mo_ta_ma(km, v.ctkm)
-		if si and v.trang_thai == "Chua dung" and khuyen_mai.la_qua_thanh_vien(km[v.ctkm]) and not khuyen_mai.cai_dich_danh(km[v.ctkm]):
+		if si and v.trang_thai == "Chua dung" and khuyen_mai.la_qua_thanh_vien(km[v.ctkm], v) and not khuyen_mai.cai_dich_danh(km[v.ctkm]):
 			continue  # v1287: quầy sẽ từ chối mã này, đừng bày ra ví
 		ra.append({"ma": v.ma, "ten": v.ten_ctkm or "", "uu_dai": ten_ud, "dieu_kien": dk,
 			"han": ngay_vn(v.han_dung) if v.han_dung else "", "trang_thai": trang_thai_voucher(v, hom_nay),

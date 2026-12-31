@@ -425,12 +425,15 @@ def ma_da_chon(khach, khoa_ma=None):
 	"""Mã khách đang chọn dùng và còn dùng được, None là không có. khoa_ma: đọc lại đúng mã này dưới khoá, ngay trước khi tiêu."""
 	if not khach:
 		return None
-	r = frappe.db.sql("select name, ctkm, chon_dung, han_dung, trang_thai from `tab%s` where danh_cho = %%s and trang_thai = 'Chua dung' and chon_dung >= %%s "
+	r = frappe.db.sql("select name, ctkm, chon_dung, han_dung, trang_thai, gui_cho, chi_nguoi_nhan from `tab%s` where danh_cho = %%s and trang_thai = 'Chua dung' and chon_dung >= %%s "
 		"and ifnull(han_dung, '9999-12-31') >= %%s%s order by chon_dung desc limit 1%s" % (VC, " and name = %s" if khoa_ma else "", " for update" if khoa_ma else ""),
 		(khach, add_to_date(now_datetime(), hours=-T.CHON_GIO), nowdate()) + ((khoa_ma,) if khoa_ma else ()), as_dict=True)
 	if not r:
 		return None
-	return r[0] if goc_con_dat(r[0].name) else None
+	from vagabond import khuyen_mai as K
+
+	km = frappe.db.get_value(KM, r[0].ctkm, ["name", "doi_tuong", "vi_phat", "qr_tu_luc", "hc_tu_ngay"], as_dict=True)
+	return r[0] if goc_con_dat(r[0].name) and not K.chan_khach_si(km, khach, r[0]) else None
 
 
 def goc_con_dat(ma):

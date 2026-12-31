@@ -90,6 +90,18 @@ def _ma_cu():
 			r = khuyen_mai.tinh(gio, ma=v.ma, khach=k)
 			la("giảm khi ví %d, khách %s" % (vi, k[:2]), sum(flt(x.get("giam")) for x in r["ap"] if x.get("loai") == "ctkm"), float(mong))
 			la("bày trong ví %d, khách %s" % (vi, k[:2]), v.ma in [x["ma"] for x in thanh_vien._vi(k, getdate())], bool(mong))
+			if not vi:
+				continue
+			# Marketing tắt "Phát vào Ví quà": chương trình mất dấu, dấu trên mã vẫn giữ. Mã đền bù cùng chương trình thì quán dùng được.
+			db = frappe.get_doc({"doctype": "Vagabond Voucher", "ma": "KT1287" + frappe.generate_hash(length=8).upper(), "ctkm": ct.name, "ten_ctkm": ct.ten,
+				"trang_thai": "Chua dung", "han_dung": add_days(today(), 30), "danh_cho": k, "chi_nguoi_nhan": 1, "gui_cho": khuyen_mai.DAU_DEN_BU + "Nhẹ"}).insert(ignore_permissions=True)
+			_DA_TAO.append((db.doctype, db.name))
+			frappe.db.set_value(ct.doctype, ct.name, "vi_phat", 0)
+			for m, so in ((v.ma, mong), (db.ma, 50000)):
+				r = khuyen_mai.tinh(gio, ma=m, khach=k)
+				la("sau khi tắt phát, khách %s" % k[:2], sum(flt(x.get("giam")) for x in r["ap"] if x.get("loai") == "ctkm"), float(so))
+				la("ví sau khi tắt phát, khách %s" % k[:2], m in [x["ma"] for x in thanh_vien._vi(k, getdate())], bool(so))
+			frappe.db.set_value(ct.doctype, ct.name, "vi_phat", 1)
 
 
 @ca("v1287 đổi mã SI sang KS cho quán đã có hoá đơn ghi sổ: hoá đơn, sổ cái, công nợ trỏ mã mới, số tiền và tài khoản y nguyên; khách kế tiếp không trùng số")

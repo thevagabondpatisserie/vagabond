@@ -1154,7 +1154,7 @@ def _voucher_con_dung(ma):
 	"""Mã riêng còn dùng được không. Trả (bản ghi, lý do không gửi)."""
 	if not ma:
 		return None, "Dòng tin không gắn mã."
-	v = frappe.db.get_value("Vagabond Voucher", ma, ["ma", "ctkm", "trang_thai", "han_dung", "danh_cho"], as_dict=True)
+	v = frappe.db.get_value("Vagabond Voucher", ma, ["ma", "ctkm", "trang_thai", "han_dung", "danh_cho", "gui_cho", "chi_nguoi_nhan"], as_dict=True)
 	if not v:
 		return None, "Không còn mã %s." % ma
 	if v.get("trang_thai") != "Chua dung":
@@ -1772,11 +1772,11 @@ def ghi_doi_tuong(km):
 	return "Chỉ áp cho %s, khách khác được bỏ qua" % ai
 
 
-def _hop_doi_tuong(km, khach, sdt):
+def _hop_doi_tuong(km, khach, sdt, v=None):
 	"""Cùng một phép kiểm đối tượng với quầy (một nguồn: khuyen_mai)."""
 	from vagabond import khuyen_mai
 
-	return khuyen_mai._hop_doi_tuong(km, khach, sdt)
+	return khuyen_mai._hop_doi_tuong(km, khach, sdt, v)
 
 
 def _huy_voucher(ma, ly_do):
@@ -1867,7 +1867,7 @@ def _gui_mot(c, row):
 			return None
 		# Codex PR 548 c02f2be: mã có sẵn cũng phải đúng đối tượng của chương
 		# trình, không thì quầy (khuyen_mai.tinh) từ chối mã đã hứa.
-		ok_dt, ly_dt = _hop_doi_tuong(km, row.khach, kh["sdt84"])
+		ok_dt, ly_dt = _hop_doi_tuong(km, row.khach, kh["sdt84"], v)
 		if not ok_dt:
 			_xong(row.name, TT_BO, "Khách không thuộc đối tượng của chương trình ưu đãi: %s." % ly_dt)
 			return None
