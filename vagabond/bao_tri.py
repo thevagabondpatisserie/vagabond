@@ -728,7 +728,8 @@ def chi_tiet(name):
 		frappe.throw("Không thấy máy %s." % (name or ""))
 	d = tinh_ca_so(ten_may=[name])[0]
 	m = frappe.db.get_value(DT_MAY, name, ["tho", "tai_san", "ghi_chu", "lan_ve_sinh_truoc"], as_dict=True)
-	hd = huong_dan_cua([name]).get(name) or []
+	from vagabond.huong_dan_may import buoc_ve_sinh_cua
+	hd = huong_dan_cua([name])[name]
 	ghi = frappe.get_all(DT_GHI, filters={"thiet_bi": name}, fields=["name", "loai_ghi", "ngay", "luc", "ho_ten",
 		"anh_truoc", "anh_sau", "anh", "loi", "ghi_chu", "so_tien", "de_nghi_chi", "tho", "can_chuyen_hang"],
 		order_by="luc desc", limit_page_length=0)
@@ -736,34 +737,59 @@ def chi_tiet(name):
 	d.update({"tho": m.tho or "", "ten_tho": frappe.db.get_value("Supplier", m.tho, "supplier_name") if m.tho else "",
 		"tai_san": m.tai_san or "", "ghi_chu": m.ghi_chu or "",
 		"lan_ve_sinh_truoc": str(m.lan_ve_sinh_truoc or ""), "chi_phi_nam": tong, "lan_sua_nam": lan,
-		"nam": getdate(nowdate()).year, "sua": 1 if sua_duoc() else 0, "huong_dan": hd,
-		# Các bước ở phiếu Vệ sinh và phần Vệ sinh của hướng dẫn máy là một.
-		"buoc": next((x["buoc"] for x in hd if x["k"] == "ve_sinh"), []),
+		"nam": getdate(nowdate()).year, "sua": 1 if sua_duoc() else 0, "huong_dan": hd["bai"], "huong_dan_ban": hd["ban"],
+		# Các bước ở phiếu Đã vệ sinh và bài vệ sinh của hướng dẫn máy là một.
+		"buoc": buoc_ve_sinh_cua(hd["bai"]) or buoc_ve_sinh(d["loai"], d["nhom"]),
 		"con_bao_hanh": 1 if con_bao_hanh(d["bao_hanh_toi"], nowdate()) else 0,
 		"ban_giao": _ban_giao_cua(name), "co_tem": tai_san_ban_giao_mod().co_tem_cua(d["nhom"])["k"],
 		"ghi": [dict(g, luc=str(g.luc or "")[:16], ngay=str(g.ngay or ""), so_tien=flt(g.so_tien)) for g in ghi]})
 	return d
 
 
-def huong_dan_cua(ds_may):
-	"""{mã máy: hướng dẫn ba phần}. Chi tiết máy và màn Nhận tài sản cùng đọc ở đây (người gọi tự kiểm quyền)."""
+def huong_dan_cua(ds_may, khoa_dong=False):
+	"""{mã máy: {bai, ban}}. Chi tiết máy và màn Nhận tài sản cùng đọc ở đây (người gọi tự kiểm quyền). Máy cùng hãng và
+	model dùng chung bài sửa gần nhất; chưa ai sửa thì bài soạn sẵn. khoa_dong: đọc có khoá, lấy đúng bản người khác vừa
+	ghi chứ không phải ảnh chụp cũ của phiên (luật 1)."""
 	from vagabond import huong_dan_may as hd
 	if not ds_may:
 		return {}
-	ds = frappe.get_all(DT_MAY, filters={"name": ["in", list(ds_may)]}, fields=["name", "ten_may", "hang", "model", "loai", "nhom"]
-		+ [o for _k, _t, o in hd.PHAN], limit_page_length=0)
-	return {m.name: hd.huong_dan(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom))) for m in ds}
+	ds = frappe.get_all(DT_MAY, filters={"name": ["in", list(ds_may)]}, fields=["name", "ten_may", "hang", "model", "loai", "nhom"], limit_page_length=0)
+	khoa = {m.name: hd.khoa_cua(m) for m in ds}
+	sua = {}
+	for r in frappe.db.sql("select huong_dan_khoa, huong_dan from `tab%s` where huong_dan_khoa in %%s order by huong_dan_luc asc, name asc%s"
+			% (DT_MAY, " for update" if khoa_dong else ""), (sorted(set(khoa.values())) or [""],), as_dict=True):
+		sua[r.huong_dan_khoa] = r.huong_dan
+	ra = {}
+	for m in ds:
+		cu = sua.get(khoa[m.name])
+		bai = hd.doc_bai(cu) if cu else hd.bai_san(m, buoc_ve_sinh(m.loai, nhom_cua(m.loai, m.nhom)))
+		ra[m.name] = {"bai": bai, "ban": hd.ban_cua(bai)}
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])
-def luu_huong_dan(name=None, du_lieu=None):
-	"""Kho sửa hướng dẫn của đúng một máy, mỗi dòng một bước. Để trống hoặc giống bài soạn sẵn thì máy dùng bài soạn sẵn."""
+def luu_huong_dan(name=None, du_lieu=None, ban=None):
+	"""Kho sửa hướng dẫn, áp cho mọi máy cùng hãng và model. ban: bản lúc mở màn, khác bản đang có thì không ghi đè."""
 	_kiem_sua()
 	from vagabond import huong_dan_may as hd
-	if not name or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_MAY, (name,)):
+	m = frappe.db.get_value(DT_MAY, name, ["name", "hang", "model"], as_dict=True) if name else None
+	if not m:
 		frappe.throw("Không thấy máy %s." % (name or ""))
+	# Hai người sửa ở hai máy cùng model cũng phải đi nối nhau (luật 1).
+	frappe.db.sql("select name from `tab%s` where name=%%s or (hang=%%s and model=%%s) order by name for update" % DT_MAY, (name, m.hang or "", m.model or ""))
+	if str(ban or "") != huong_dan_cua([name], khoa_dong=True)[name]["ban"]:
+		frappe.throw("Có người vừa sửa hướng dẫn này. Mở lại máy để xem bản mới rồi sửa tiếp.")
+	tho = frappe.parse_json(du_lieu)
+	loi = hd.loi_bai(tho)
+	if loi:
+		frappe.throw("Chưa lưu được:<br>" + "<br>".join(frappe.utils.escape_html(x) for x in loi))
+	bai = hd.chuan_bai(tho)
+	anh = [a for x in bai for b in x["buoc"] for a in (b["anh"], b["anh_ban"]) if a]
+	if not all(anh_hop_le(a) for a in anh):
+		frappe.throw("Ảnh phải chụp và tải trong app.")
+	_kiem_anh_co(anh)
 	doc = frappe.get_doc(DT_MAY, name)
-	doc.update(hd.chuan_sua(doc_json(du_lieu), doc.as_dict(), buoc_ve_sinh(doc.loai, nhom_cua(doc.loai, doc.nhom))))
+	doc.update({"huong_dan": frappe.as_json(bai), "huong_dan_khoa": hd.khoa_cua(m), "huong_dan_luc": now_datetime()})
 	doc.flags.vgb_bao_tri = True
 	doc.save(ignore_permissions=True)
 	return chi_tiet(name)

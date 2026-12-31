@@ -27,9 +27,9 @@
   "gia_tri",
   "ngung",
   "ghi_chu",
-  "hd_dung",
-  "hd_ve_sinh",
-  "hd_quy_trinh"
+  "huong_dan",
+  "huong_dan_khoa",
+  "huong_dan_luc"
  ],
  "fields": [
   {
@@ -155,19 +155,23 @@
    "label": "Ghi chú"
   },
   {
-   "fieldname": "hd_dung",
-   "fieldtype": "Text",
-   "label": "Hướng dẫn: cách dùng"
+   "fieldname": "huong_dan",
+   "fieldtype": "Long Text",
+   "label": "Hướng dẫn máy (JSON)",
+   "read_only": 1
   },
   {
-   "fieldname": "hd_ve_sinh",
-   "fieldtype": "Text",
-   "label": "Hướng dẫn: vệ sinh"
+   "fieldname": "huong_dan_khoa",
+   "fieldtype": "Data",
+   "label": "Hướng dẫn: hãng và model",
+   "read_only": 1,
+   "search_index": 1
   },
   {
-   "fieldname": "hd_quy_trinh",
-   "fieldtype": "Text",
-   "label": "Hướng dẫn: quy trình"
+   "fieldname": "huong_dan_luc",
+   "fieldtype": "Datetime",
+   "label": "Hướng dẫn: lưu lúc",
+   "read_only": 1
   }
  ],
  "links": [],

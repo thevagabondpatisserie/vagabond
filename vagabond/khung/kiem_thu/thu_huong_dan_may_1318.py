@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1318: hướng dẫn máy ba phần (Cách dùng, Vệ sinh, Quy trình), người nhận đọc trước khi bấm Nhận tài sản.
+"""v1318: hướng dẫn máy dạng bài có hình từng bước; người nhận xem trước khi bấm Nhận tài sản.
 
 Phần THUẦN của huong_dan_may và màn thật trong app_bep.js với máy chủ giả. Dữ liệu giả.
 """
@@ -14,43 +14,83 @@ gia_lap()
 from vagabond import huong_dan_may as hd  # noqa: E402
 
 O = os.path.dirname(os.path.abspath(__file__))
-CAN = {"hang": "VIBRA", "model": "ALC-30", "ten_may": "Cân đếm giả"}
+CAN = {"name": "TB-GIA-1", "hang": "VIBRA", "model": "ALC-30", "ten_may": "Cân đếm giả"}
+_NHO = {}
 
 
-def _theo(ds):
-	return {x["k"]: x for x in ds}
+def _js():
+	if not _NHO:
+		r = subprocess.run(["node", os.path.join(O, "hanh_vi", "tai_san_889.js"), "huong_dan"], capture_output=True, text=True, timeout=120)
+		dung("node chạy được: " + (r.stderr or r.stdout or "")[-400:], r.returncode == 0)
+		_NHO.update(json.loads(r.stdout)["huong_dan"])
+	return _NHO
 
 
-@ca("v1318 hướng dẫn: đúng model thì có bài soạn sẵn ba phần, model khác chỉ còn bước vệ sinh theo loại")
+@ca("v1318 hướng dẫn: đúng model thì có ba bài soạn sẵn, bước nào cũng có hình; model khác chỉ có bài vệ sinh theo loại máy")
 def _bai():
-	r = hd.huong_dan(CAN, ("Lau.",))
-	la("ba phần đúng thứ tự", [x["ten"] for x in r], ["Cách dùng", "Vệ sinh", "Quy trình"])
-	dung("đủ phím lấy mẫu, trừ bì, về 0", all(p in " ".join(r[0]["buoc"]) for p in ("SMPL", "TARE", "ZERO")))
-	la("tên máy ghi đủ cũng nhận ra", len(hd.huong_dan({"ten_may": "Cân đếm Vibra ALC 30 kg"})), 3)
-	la("hãng khác", hd.huong_dan({"hang": "HÃNG GIẢ", "model": "ALC-30"}, ("Lau.",)), [{"k": "ve_sinh", "ten": "Vệ sinh", "buoc": ["Lau."], "rieng": 0}])
-	la("không có gì thì rỗng", hd.huong_dan({}), [])
+	r = hd.bai_san(CAN, ("Lau.",))
+	la("chia theo việc", [x["ten"] for x in r], ["Đếm hàng", "Kiểm cân đầu ca", "Lau cân cuối ca"])
+	la("bài soạn sẵn tự qua được cửa lưu", hd.loi_bai(r), [])
+	la("bước thiếu hình", [b["ten"] for x in r for b in x["buoc"] if b["hinh"] not in _js()["hinh"]], [])
+	la("tên hình máy chủ và màn khớp nhau", sorted(hd.HINH), sorted(_js()["hinh"]))
+	la("bài nào cũng có Khi nào, Cần có, Đạt khi, Nếu gặp", [x["ten"] for x in r if not (x["khi"] and x["can"] and x["dat"] and x["loi"])], [])
+	dung("không ghi cứng sức cân: cùng dòng ALC có nhiều cỡ", "30 kg" not in json.dumps(r, ensure_ascii=False))
+	la("tên máy ghi đủ cũng nhận ra", len(hd.bai_san({"ten_may": "Cân đếm Vibra ALC 30 kg"})), 3)
+	k = hd.bai_san({"hang": "HÃNG GIẢ", "model": "ALC-30"}, ("Lau.", "Che."))
+	la("hãng khác", [(x["k"], [b["ten"] for b in x["buoc"]]) for x in k], [("ve_sinh", ["Lau", "Che"])])
+	la("bước cho phiếu Đã vệ sinh", hd.buoc_ve_sinh_cua(k), ["Lau.", "Che."])
+	la("không có gì thì rỗng", (hd.bai_san({}), hd.buoc_ve_sinh_cua([])), ([], []))
 
 
-@ca("v1318 hướng dẫn: Kho sửa phần nào thắng phần đó; xoá trắng hoặc giống bài soạn sẵn thì về bài soạn sẵn; phần không gửi giữ nguyên")
-def _sua():
-	r = _theo(hd.huong_dan(dict(CAN, hd_ve_sinh=" Lau khô \n\n  Che bụi ")))
-	la("phần đã sửa", (r["ve_sinh"]["buoc"], r["ve_sinh"]["rieng"], r["dung"]["rieng"]), (["Lau khô", "Che bụi"], 1, 0))
-	mau = "\n".join(_theo(hd.huong_dan(CAN))["dung"]["buoc"])
-	la("lưu", hd.chuan_sua({"dung": mau, "ve_sinh": "  \n", "quy_trinh": "A\nB"}, dict(CAN, hd_dung="cũ")), {"hd_dung": "", "hd_ve_sinh": "", "hd_quy_trinh": "A\nB"})
-	la("không gửi thì không đụng", hd.chuan_sua({"dung": None}, CAN), {})
-	la("trần số bước, số chữ", (len(hd.tach_buoc("x\n" * 40)), len(hd.tach_buoc("y" * 999)[0])), (hd.TOI_DA_BUOC, hd.TOI_DA_CHU))
+@ca("v1318 hướng dẫn: cùng hãng và model là một khoá, thiếu model thì riêng từng máy; bản đổi khi nội dung đổi; chữ hỏng thì về rỗng")
+def _khoa():
+	la("không phân biệt hoa thường, khoảng trắng", hd.khoa_cua(CAN), hd.khoa_cua({"name": "TB-GIA-2", "hang": " Vibra ", "model": "alc-30"}))
+	dung("thiếu model thì hai máy không chung bài", hd.khoa_cua({"name": "A", "hang": "X"}) != hd.khoa_cua({"name": "B", "hang": "X"}))
+	a = hd.bai_san(CAN)
+	b = json.loads(json.dumps(a))
+	la("đọc lại cùng bản", hd.ban_cua(hd.doc_bai(json.dumps(b))), hd.ban_cua(a))
+	b[0]["buoc"][0]["dau"][0]["chu"] = "Khác"
+	dung("đổi một chữ thì khác bản", hd.ban_cua(b) != hd.ban_cua(a))
+	la("chữ hỏng", (hd.doc_bai("{hỏng"), hd.doc_bai(None), hd.doc_bai('{"a":1}')), ([], [], []))
 
 
-@ca("v1318 màn: Nhận tài sản có ba bước, đổi phần hướng dẫn không mất dấu tích; máy không có hướng dẫn thì như cũ; Kho sửa hướng dẫn gửi đủ ba phần")
+@ca("v1318 hướng dẫn: dài quá, nhiều quá, thiếu tên thì báo đúng chỗ, không tự cắt chữ người dùng gõ")
+def _loi():
+	def bai(**k):
+		return dict({"ten": "Bài giả", "buoc": [{"ten": "Lau"}]}, **k)
+	la("đúng thì không lỗi", hd.loi_bai([bai()]), [])
+	la("vừa đủ trần vẫn qua", hd.loi_bai([bai(buoc=[{"ten": "a" * 80, "mo_ta": "b" * 300}] * hd.TOI_DA["buoc"])]), [])
+	for ten, x, chu in (("cách làm dài", bai(buoc=[{"ten": "Lau", "mo_ta": "b" * 301}]), "bước 1, cách làm dài quá 300"),
+			("nhiều bước", bai(buoc=[{"ten": "a"}] * (hd.TOI_DA["buoc"] + 1)), "tách thành hai bài"),
+			("nhiều số trên hình", bai(buoc=[{"ten": "a", "dau": [{"chu": "x"}] * 5}]), "tối đa 4 số"),
+			("thiếu tên bài", bai(ten=" "), "chưa có tên"), ("không bước", bai(buoc=[{}]), "chưa có bước nào"),
+			("lỗi thiếu cách làm", bai(loi=[{"gap": "Kêu", "lam": ""}]), "dấu hai chấm")):
+		dung(ten + ": " + str(hd.loi_bai([x])), any(chu in c for c in hd.loi_bai([x])))
+	la("không phải danh sách", len(hd.loi_bai({"a": 1})), 1)
+
+
+@ca("v1318 màn: Nhận tài sản xem được bài có hình, cuộn dọc hoặc từng bước, quay lại không mất dấu tích; máy không có bài thì như cũ")
 def _man():
-	r = subprocess.run(["node", os.path.join(O, "hanh_vi", "tai_san_889.js"), "huong_dan"], capture_output=True, text=True, timeout=120)
-	dung("node chạy được: " + (r.stderr or "")[-300:], r.returncode == 0)
-	k = json.loads(r.stdout).get("huong_dan") or {}
-	la("ba bước", k.get("buoc"), ["Bước 1 · Kiểm đủ món", "Bước 2 · Đọc hướng dẫn máy", "Bước 3 · Cam kết khi nhận"])
-	la("mở phần đầu, chữ được thoát", k.get("dau"), [True, False, True])
-	la("bấm Vệ sinh sau khi tích", k.get("doi"), [False, True, 1])
-	la("ô tích nêu đã đọc hướng dẫn", k.get("tich"), True)
-	la("không có hướng dẫn", k.get("khong"), [["Bước 1 · Kiểm đủ món", "Bước 2 · Cam kết khi nhận"], False])
-	la("chi tiết máy", k.get("may"), [True, True, True, False])
-	la("gửi lưu", k.get("gui"), {"name": "TB-00004", "dl": {"dung": "Bước A", "ve_sinh": "Bước mới", "quy_trinh": ""}})
-	la("nháp khôi phục", k.get("nhap"), True)
+	k = _js()
+	la("ba bước", k["buoc"], ["Bước 1 · Kiểm đủ món", "Bước 2 · Xem cách dùng, vệ sinh", "Bước 3 · Cam kết khi nhận"])
+	la("chữ được thoát", k["thoat"], [True, False])
+	la("câu cam kết giữ như cũ", k["tich"], True)
+	la("cả bài thiếu gì", k["ca_bai"], [])
+	la("hình nét, ảnh thật, ảnh lúc bẩn, dấu số; người nhận không có nút chụp", k["anh"], [True, True, True, True, False])
+	la("từng bước", k["tung"], [True] * 5)
+	la("về danh sách: đã xem 1 trên 2, dấu tích còn", k["ve"], [True, 1])
+	la("nhớ cách xem", k["nho"], True)
+	la("không có hướng dẫn", k["khong"], [["Bước 1 · Kiểm đủ món", "Bước 2 · Cam kết khi nhận"], False])
+	la("tài khoản web mở lại được biên bản và bài", k["web"], ["bb", 0, 1, True])
+
+
+@ca("v1318 màn Kho: chụp ảnh thật ngay lúc xem; sửa bài đổi thứ tự, đánh số trên ảnh, thêm bước, bỏ bài; gửi kèm bản đang xem")
+def _kho():
+	k = _js()
+	la("chi tiết máy", k["may"], [True, True, False])
+	la("chụp lưu luôn, chữ của số cũ dồn vào cách làm", k["chup"], ["TB-00004", "B1", 2, "/files/tem-gia.jpg", "Chờ số. Màn hình", [], True, "B2"])
+	la("chọn bài", k["chon"], [0, 1, -1])
+	la("sửa", k["sua"], ["B1", "Đếm hàng", ["Lau khe", "Bật máy", "Cất máy"], [{"x": 60, "y": 70, "chu": "Góc mới"}, {"x": 25, "y": 30, "chu": "Chỗ hai"}],
+		["Một", "Hai"], [{"gap": "Kêu bíp", "lam": "tháo bớt: nhẹ tay"}], 2])
+	la("bỏ bài", k["bo_bai"], ["dem"])
+	la("nháp khôi phục", k["nhap"], True)

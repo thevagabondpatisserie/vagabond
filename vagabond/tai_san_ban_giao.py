@@ -655,10 +655,10 @@ def cua_toi():
 	_kiem_nguoi_nhan()
 	u = frappe.session.user
 	kq = cua_nhan_vien(nv_cua_tk(u))
-	# Người nhận đọc hướng dẫn máy trước khi bấm nhận (anh Việt 31/12/2026). Chỉ máy đang giao cho chính họ.
-	hd = _bt().huong_dan_cua({x["may"] for x in kq["cho_nhan"]})
-	for x in kq["cho_nhan"]:
-		x["huong_dan"] = hd.get(x["may"]) or []
+	# Người nhận đọc hướng dẫn máy trước khi bấm nhận và trong lúc giữ (anh Việt 31/12/2026). Trả máy rồi thì thôi.
+	hd = _bt().huong_dan_cua({x["may"] for x in kq["cho_nhan"] + kq["dang_giu"]})
+	for x in kq["cho_nhan"] + kq["dang_giu"]:
+		x["huong_dan"] = (hd.get(x["may"]) or {}).get("bai") or []
 	return dict(kq, cam_ket=list(CAM_KET), phien_ban=PHIEN_BAN_CAM_KET,
 		# Màn chi tiết máy chỉ mở cho System User; người nhận là tài khoản web thì nhận xong về hồ sơ của mình.
 		xem_may=1 if frappe.db.get_value("User", u, "user_type") == "System User" else 0)

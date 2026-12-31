@@ -20,16 +20,21 @@
 ## Thiết kế đề nghị
 1. **Chia theo việc, không chia theo loại chữ.** Cân: Đếm hàng, Lau cân cuối ca, Kiểm cân đầu ca, Cân báo sai thì làm gì.
    Mỗi việc một thẻ: hình, tên, khi nào làm, mấy bước, cần có gì.
-2. **Làm theo từng bước.** Mở một việc là xem từng bước: hình to trên cùng có dấu số, tên bước là động từ, một hai câu, tối đa một
-   dòng Cẩn thận. Nút Trước, Tiếp ở chân màn, vạch tiến độ. Có nút Xem cả bài để lướt một mạch.
+2. **Cuộn dọc cả bài, hoặc xem từng bước.** Mặc định cuộn dọc: người đang bận tay chỉ cần lướt. Bấm Xem từng bước thì mỗi
+   lần một hình to có dấu số, tên bước là động từ, một hai câu, tối đa một ô Cẩn thận. Máy nhớ cách xem vừa chọn.
 3. **Cuối bài là Đạt khi và Nếu gặp.** Đạt khi: dấu hiệu nhìn thấy được. Nếu gặp: lỗi và cách xử, có nút Báo hỏng.
 4. **Hình.** Ảnh Kho chụp thật tại máy luôn thắng; chưa có ảnh thì dùng hình nét máy vẽ sẵn (SVG trong app, không tải thêm).
-   Bộ phận khó vệ sinh: thêm bước riêng, chụp ảnh gần, chạm lên ảnh để đặt dấu số.
+   Bộ phận khó vệ sinh: thêm bước riêng, chụp ảnh gần, chạm lên ảnh để đặt dấu số,
+   thêm ảnh lúc bẩn để so. Khung hình luôn 4:3 nên dấu số rơi đúng chỗ ở mọi cỡ màn.
 5. **Dùng lại theo model.** Máy cùng hãng và model dùng chung bài đã sửa gần nhất, khỏi soạn lại.
 6. **Màn Nhận tài sản.** Bước 2 là danh sách việc có hình, bấm vào đọc, đọc xong hiện Đã xem. Chỉ nhắc, không chặn bấm nhận.
+
+Lưu kèm bản đang xem: có người sửa chen giữa thì báo, không ghi đè. Chữ dài quá thì báo đúng chỗ, không tự cắt.
 
 Dữ liệu: một ô JSON trên `Vagabond Thiet Bi`, mọi đường ghi đi qua `bao_tri.luu_huong_dan`; ảnh theo đường tải ảnh của bảo trì.
 Không doctype mới, không phân hệ mới: hai màn con của chi tiết máy (xem bài, sửa bài).
 
-## Cần quyết
-Chờ Codex góp ý thiết kế, rồi gửi ảnh màn thật cho anh Việt chọn trước khi gộp vào đợt lên app.
+## Đã góp ý và chốt
+- Rà thiết kế trên PR 1380: chia theo việc, mặc định cuộn dọc, cặp ảnh bẩn và sạch, khoá theo model, không cắt chữ, tách Đã xem
+  khỏi câu cam kết, không ghi cứng sức cân vì cùng dòng ALC có nhiều cỡ.
+- Hình cân là hình minh hoạ máy vẽ, bài Kiểm cân đầu ca và Lau cân cuối ca do máy soạn: cân về phải đối chiếu sách của hãng.

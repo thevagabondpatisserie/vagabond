@@ -1277,25 +1277,27 @@ Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người 
 - Chỉ người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
 
-## Hướng dẫn sử dụng, vệ sinh, quy trình của từng máy
-Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, cân đếm, sách hướng dẫn
+## Hướng dẫn máy có hình từng bước
+Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, cân đếm, chụp ảnh từng bước, sách hướng dẫn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kho, quản lý | Kiểm kê > Thiết bị và bảo trì > chi tiết máy > Hướng dẫn máy | [[Sửa hướng dẫn]] |
-| Người nhận máy | Việc cần làm > Nhận tài sản | [[Cách dùng]], [[Vệ sinh]], [[Quy trình]] |
+| Kho, quản lý | Kiểm kê > Thiết bị và bảo trì > chi tiết máy > Hướng dẫn máy | [[Sửa hướng dẫn]], [[Chụp ảnh thật thay hình vẽ]] |
+| Người nhận máy | Việc cần làm > Nhận tài sản | Bấm vào từng bài |
 
-Người nhận đọc hướng dẫn ngay lúc nhận máy; sau đó mở máy, hoặc quét tem QR trên máy, là xem lại được.
+Mỗi máy có vài bài theo việc, ví dụ Đếm hàng, Lau cân cuối ca. Mỗi bước một hình.
 
 **Các bước**
-1. Mở máy, kéo tới khung Hướng dẫn máy, bấm từng phần để đọc.
-2. Cần sửa thì bấm [[Sửa hướng dẫn]], gõ mỗi dòng một bước, bấm [[Lưu hướng dẫn]].
+1. Bấm một bài để xem cả bài, kéo xuống đọc. Muốn xem từng bước thì bấm [[Xem từng bước]].
+2. Kho muốn thay hình vẽ bằng ảnh thật: ngay dưới hình, bấm [[Chụp ảnh thật thay hình vẽ]]. Chụp xong là lưu.
+3. Chỗ khó lau: bấm [[Sửa hướng dẫn]], chọn bài, chụp ảnh gần, chạm lên ảnh để đánh số, thêm [[Ảnh lúc bẩn]], bấm [[Lưu hướng dẫn]].
 
 **Lưu ý**
-- Cân đếm Vibra ALC có sẵn cả ba phần. Máy khác có sẵn phần Vệ sinh theo loại máy; Cách dùng, Quy trình thì Kho gõ thêm.
-- Có sách kèm máy thì đối chiếu, chỗ nào khác thì sửa theo sách.
-- Xoá trắng một phần rồi lưu thì máy dùng lại bài soạn sẵn.
-- Phần Vệ sinh ở đây cũng là các bước hiện khi bấm [[Đã vệ sinh]].
+- Máy cùng hãng và model dùng chung bài: sửa một máy là đổi hết.
+- Cân đếm Vibra ALC có sẵn ba bài, hình do máy vẽ nên vị trí phím có thể khác máy thật. Cân về thì đối chiếu với sách kèm máy, khác thì sửa theo sách.
+- Máy khác có sẵn bài vệ sinh theo loại; bài cách dùng thì Kho bấm [[Thêm bài mới]].
+- Bài Lau cân cuối ca, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
+- Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp
 Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy

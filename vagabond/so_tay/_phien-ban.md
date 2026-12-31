@@ -12,9 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 ## v1318
-- Hướng dẫn sử dụng, vệ sinh, quy trình của từng máy
-Mới: Mỗi máy có hướng dẫn cách dùng, vệ sinh, quy trình. Người nhận đọc ngay trên màn Nhận tài sản. | Hướng dẫn sử dụng, vệ sinh, quy trình của từng máy
-Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Máy nào chưa có thì bấm Sửa hướng dẫn, gõ mỗi dòng một bước. | Hướng dẫn sử dụng, vệ sinh, quy trình của từng máy
+- Hướng dẫn máy có hình từng bước
+Mới: Mỗi máy có bài hướng dẫn theo việc, bước nào cũng có hình. Người nhận xem ngay trên màn Nhận tài sản. | Hướng dẫn máy có hình từng bước
+Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
 
 ## v1317
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
