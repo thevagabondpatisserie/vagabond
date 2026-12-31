@@ -121,24 +121,39 @@ def loi_gui(phut, o_lai, thang, nam, ly_do):
 	return ""
 
 
-def tinh(r, cd, duyet):
+def tinh(r, cd, duyet, quy=None):
 	"""THUẦN: phần tăng ca của một dòng công. duyet: {"phut", "he_so"} đã duyệt. Giờ bị sửa ngắn lại sau khi duyệt
-	thì chỉ còn phần thật sự ở lại."""
+	thì chỉ còn phần thật sự ở lại. quy: quỹ tăng ca cả ngày (may_duyet_ns.quy_ngay), áp khi lịch ngày đó đủ 8 tiếng."""
 	p = min(int((duyet or {}).get("phut") or 0), phut_o_lai(r, cd))
+	if quy and quy["du"]:
+		p = min(p, lam_tron(quy["phut"].get(r.get("name"))))
 	return {"tc_phut": p, "tc_he_so": float(duyet.get("he_so") or HE_SO[0])} if p else {}
 
 
 # ------------------------------------------------------------- đọc
 
+def _ds_dung(nv, ngay, bo=None, cho=True, khoa=False):
+	"""Các đơn tăng ca trong năm kèm số phút đang được tính: đơn đã duyệt đọc lại đúng số của bảng công, không đọc số lưu trong
+	đơn, để giờ một ca bị sửa sau khi duyệt thì mức tháng, mức năm cũng đổi theo."""
+	from vagabond import may_duyet_ns
+	from vagabond import yeu_cau_ns as yc
+	d, cd = cc.ngay(ngay), cc._cd()
+	tt = (yc.DA_DUYET,) + (yc.DANG_CHO if cho else ())
+	ds = frappe.db.sql("select name, ngay, so_phut, lich_ca, trang_thai from `tab" + yc.DT + "` where nhan_vien=%s and loai=%s and trang_thai in %s and ngay between %s and %s" + (" for update" if khoa else ""),
+		(nv, LOAI, tt, datetime.date(d.year, 1, 1), datetime.date(d.year, 12, 31)), as_dict=True)
+	ds = [r for r in ds if r.name != bo]
+	that = [r for r in ds if r.trang_thai == yc.DA_DUYET and r.lich_ca and may_duyet_ns.ap_dung(cd, r.ngay)]
+	if that:
+		cong = {r.name: t.get("tc_phut") or 0 for r, t in cc.tinh_nhieu(cc.dong_lich({"name": ["in", [r.lich_ca for r in that]]}), cd)}
+		for r in that:
+			r.so_phut = cong.get(r.lich_ca, 0)
+	return ds
+
+
 def _da_dung(nv, ngay, bo=None, cho=True, khoa=False):
 	"""(phút trong tháng, phút trong năm) của tăng ca đã duyệt, và đang chờ nếu cho. Đường ghi gọi với khoa=True SAU
 	khi khoá người: đọc có khoá mới thấy yêu cầu lượt trước vừa ghi. Màn chỉ xem thì không khoá."""
-	from vagabond import yeu_cau_ns as yc
-	d = cc.ngay(ngay)
-	tt = (yc.DA_DUYET,) + (yc.DANG_CHO if cho else ())
-	ds = frappe.db.sql("select name, ngay, so_phut from `tab" + yc.DT + "` where nhan_vien=%s and loai=%s and trang_thai in %s and ngay between %s and %s" + (" for update" if khoa else ""),
-		(nv, LOAI, tt, datetime.date(d.year, 1, 1), datetime.date(d.year, 12, 31)), as_dict=True)
-	ds = [r for r in ds if r.name != bo]
+	d, ds = cc.ngay(ngay), _ds_dung(nv, ngay, bo, cho, khoa)
 	return sum(int(r.so_phut or 0) for r in ds if str(r.ngay)[:7] == str(d)[:7]), sum(int(r.so_phut or 0) for r in ds)
 
 
@@ -216,14 +231,19 @@ def _gui(hs, cd, r, so_phut, ly_do):
 	loi = loi_gui(so_phut, phut_o_lai(r, cd), thang, nam, ly_do)
 	if loi:
 		frappe.throw(loi)
-	p = int(so_phut)
+	from vagabond import may_duyet_ns as md
+	da_ngay = sum(int(x.so_phut or 0) for x in _ds_dung(hs.nhan_vien, r.ngay, khoa=True) if cc.ngay(x.ngay) == cc.ngay(r.ngay))
+	viec, p, cau = md.xet_tang_ca(r, int(so_phut), da_ngay, thang, cd)
 	cap = cap_duyet(thang, p)
-	doc = yc._tao({"loai": LOAI, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": r.bo_phan or hs.bo_phan, "diem": r.diem or "", "lich_ca": r.name, "ngay": r.ngay,
+	doc = yc._tao(md.ghi({"loai": LOAI, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": r.bo_phan or hs.bo_phan, "diem": r.diem or "", "lich_ca": r.name, "ngay": r.ngay,
 		"so_phut": p, "he_so": _he_so(hs.nhan_vien, r.ngay, cd), "gio_ra": cc.gio_dang_dung(r)[1], "ly_do": str(ly_do).strip()[:500], "nguoi_gui": frappe.session.user,
-		"cap_can": cap, "trang_thai": yc.CHO_CAP_2 if cap == 2 else yc.CHO_DUYET})
-	yc._nk(doc, "Gửi yêu cầu")
+		"cap_can": cap, "trang_thai": yc.CHO_CAP_2 if cap == 2 else yc.CHO_DUYET}, viec, cau))
+	yc._nk(doc, "Gửi yêu cầu", "Xin %s" % chu_phut(so_phut) if p != int(so_phut) else "")
+	md.nhat_ky(doc, viec, cau)
 	doc.save(ignore_permissions=True)
-	return {"ma": doc.name, "nguoi_duyet": "Kế toán" if cap == 2 else "người phụ trách"}
+	nd = "Kế toán" if cap == 2 else "người phụ trách"
+	return {"ma": doc.name, "nguoi_duyet": nd, "viec": viec, "phut": p, "cau": cau if viec == md.TRA else
+		"Đã duyệt tăng ca %s." % chu_phut(p) if viec == md.DUYET else "Đã gửi tăng ca %s, chờ %s duyệt." % (chu_phut(p), nd)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -246,6 +266,10 @@ def khi_duyet(doc, moi):
 	o_lai = lam_tron(phut_o_lai(r[0], cd)) if r and r[0].trang_thai == cc.DA_GUI else 0
 	if o_lai < int(doc.so_phut or 0):
 		frappe.throw("Giờ chấm ra của ca đã đổi, nay chỉ ở lại %s. Từ chối để nhân viên gửi lại." % chu_phut(o_lai))
+	from vagabond import may_duyet_ns
+	tran, quy = may_duyet_ns.tran_tang_ca(r[0], cd)
+	if tran is not None and lam_tron(tran) < int(doc.so_phut or 0):
+		frappe.throw("Cả ngày làm thật %s nên ca này tăng ca được %s. Từ chối, hoặc sửa giờ chấm trước nếu giờ sai." % (chu_phut(quy["lam"]), chu_phut(lam_tron(tran))))
 	thang, nam = _da_dung(doc.nhan_vien, doc.ngay, bo=doc.name, cho=False, khoa=True)
 	cap = cap_duyet(thang, doc.so_phut)
 	if not cap or nam + int(doc.so_phut) > NAM_GIO * 60:

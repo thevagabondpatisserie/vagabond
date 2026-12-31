@@ -276,6 +276,7 @@ function render() {
   /* v913: van tra NGUYEN promise cho nguoi goi (__boot con await), chi gan them
      mot lop bat loi de man khong dung mai o dong ho cat. */
   if (p && typeof p.then === 'function') p.then(null, function (e) { vgbManHong(e, lan); });
+  if (typeof qdKhoaVe === 'function') qdKhoaVe();
   return p;
 }
 

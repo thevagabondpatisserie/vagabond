@@ -70,6 +70,7 @@ var DYNS = { hom_nay: '2026-12-01', dong: [
   { ma: 'Y1', loai: 'nghi', nhom: 'nghi', ten_loai: 'Xin nghỉ', ten_ngay: 'Chủ Nhật 06/12', ngay: '2026-12-06', ho_ten: 'Trần Mẫu Ngọc', bo_phan: 'Phục vụ', diem: 'Điểm Mẫu', tt: 'Chờ duyệt', mau: 'y', tom_tat: 'Phép năm', phu: 'còn 8 ngày trong năm', ly_do: 'Về quê có việc gia đình', duyet: 1, canh_bao: 'Duyệt thì ca Full Sáng còn 1/2 người.' },
   { ma: 'Y2', loai: 'bo_sung', nhom: 'cham_cong', ten_loai: 'Bổ sung công', ten_ngay: 'Thứ Hai 30/11', ngay: '2026-11-30', ho_ten: 'Lê Mẫu Nam', bo_phan: 'Bếp Pastry', tt: 'Chờ duyệt', mau: 'y', tom_tat: 'Đề nghị giờ ra 21:00', ly_do: 'Điện thoại hết pin', duyet: 1 },
   { ma: 'Y3', loai: 'phat_sinh', nhom: 'cham_cong', ten_loai: 'Ca phát sinh', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', ho_ten: 'Phạm Mẫu Hà', bo_phan: 'Phục vụ', tt: 'Chờ duyệt', mau: 'y', tom_tat: '', ly_do: 'Chấm công khi chưa có lịch', duyet: 1 }] };
+DYNS.dong.forEach(function (x) { x.phan_minh = 1; });
 var XLNS = { tuan: '2026-11-30', diem: 'd1', bo_phan: 'BP1', hom_nay: '2026-12-01', ds_diem: [{ ma: 'd1', ten: 'Điểm Mẫu' }, { ma: 'd2', ten: 'Bếp Mẫu' }], ds_bo_phan: [{ ma: 'BP1', ten: 'Phục vụ' }, { ma: 'BP2', ten: 'Thu ngân' }],
   ca: [{ ma: 'fs', ten: 'Full Sáng', vao: '06:00', ra: '14:30', so_nguoi: 2 }, { ma: 'ft', ten: 'Full Tối', vao: '12:30', ra: '21:00', so_nguoi: 2 }],
   nhan_vien: [{ nhan_vien: 'E1', ho_ten: 'Bảo Ngọc' }, { nhan_vien: 'E2', ho_ten: 'Thu Hà' }, { nhan_vien: 'E3', ho_ten: 'Mỹ Tiên' }], nghi: {},

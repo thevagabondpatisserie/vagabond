@@ -120,13 +120,23 @@ def _kiem_nguoi_nhan():
 	frappe.throw("Tài khoản chưa có hồ sơ nhân sự nên chưa bật thông báo được. Báo Kế toán.", frappe.PermissionError)
 
 
-def _nhac_cham_cong():
+def _nhac_cham_cong(tb=None):
 	"""Phần chấm công của hộp nhắc mỗi lần vào app: nên hỏi quyền vị trí không, và mục đồng ý nào đang tắt
 	mà Cài đặt chấm công cần (v1101). Người chưa có hồ sơ nhân viên thì không hỏi gì."""
 	from vagabond import cham_cong as cc
 
 	hs = cc.toi()
-	return cc.nhac_dong_y(cc.dong_y_cua(hs), cc._cd()) if hs else {"hoi_vi_tri": 0, "dong_y_tat": []}
+	if not hs:
+		return {"hoi_vi_tri": 0, "dong_y_tat": [], "khoa_app": 0}
+	cd = cc._cd()
+	if tb:
+		cc.nho_may(hs.nhan_vien, tb)
+	return dict(cc.nhac_dong_y(cc.dong_y_cua(hs), cd), khoa_app=int(cd.get("khoa_app_thong_bao") or 0))
+
+
+def la_iphone(endpoint):
+	"""THUẦN: đăng ký này nằm trên iPhone, iPad hoặc Safari của Mac (cùng một cổng nhận tin của Apple)."""
+	return urlsplit(str(endpoint or "")).hostname == "web.push.apple.com"
 
 
 def _cai_dat():
@@ -329,7 +339,7 @@ def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None, nut=None, giu_phut=Non
 
 
 @frappe.whitelist()
-def tinh_hinh():
+def tinh_hinh(tb=None):
 	"""Máy này đã đăng ký chưa, và cả hệ có bao nhiêu máy đang nhận.
 
 	Màn Cài đặt đọc để nói đúng tình trạng chứ không đoán: người dùng bấm
@@ -346,9 +356,14 @@ def tinh_hinh():
 		cong = (_cai_dat().get("push_khoa_cong_khai") or "").strip()
 	except Exception:
 		cong = ""
+	may = _ds_dang_ky(frappe.session.user)
+	nhac = _nhac_cham_cong(tb)
+	# Hệ chưa gửi được thông báo thì không khoá app của ai.
+	nhac["khoa_app"] = 1 if nhac["khoa_app"] and co_thu_vien and cong else 0
 	return {
-		**_nhac_cham_cong(),
-		"may_cua_toi": len(_ds_dang_ky(frappe.session.user)),
+		**nhac,
+		"may_cua_toi": len(may),
+		"may_iphone": sum(1 for x in may if la_iphone(x.get("endpoint"))),
 		"co_thu_vien": co_thu_vien,
 		"co_khoa": 1 if cong else 0,
 		"tong_may": frappe.db.count(DT_DK, {"con_dung": 1}),

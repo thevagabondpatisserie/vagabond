@@ -123,6 +123,13 @@
   - Ra ca rồi vào lại thì nối tiếp ca cũ (`cham_cong.ca_vua_ra`), không đẻ Ca phát sinh.
   - Nhân viên KHÔNG tự chọn lại giờ đến, giờ về (anh Việt 25/12/2026: "Chọn lại giờ về là không cho nhé", "Check out là phải check
     out đúng giờ"). Giờ công chỉ lấy từ lượt bấm. Ca thiếu một đầu là 0 công, màn báo rõ. Tăng ca vẫn phải duyệt mới có hệ số.
+  - Quên Ra ca (anh Việt chốt 30/12/2026: "Không tha, máy trả lại hết", nhắc lại "Không tha nhé"): ca có Vào mà không có lượt Ra nào
+    thì 0 công, không nhận bổ sung giờ ra, không chuyển quản lý. Màn Chấm công hỏi chính người đó "Trừ ngày phép hay nghỉ không
+    lương?", chọn xong là đơn nghỉ đã duyệt. Hết phép hoặc thử việc chỉ còn nghỉ không lương; một ngày trừ một lần; ngày còn ca khác
+    có công thì không trừ cả ngày.
+  - Ngoại lệ của "thiếu một đầu là 0 công": đã Ra ca rồi vào lại mà quên lần Ra cuối thì "giữ công đã có bằng chứng, không công nhận
+    phần giờ quên chấm" (`cham_cong.ra_du_phong`). Quên Vào ca mà có Ra ca thì người phụ trách duyệt như cũ.
+  - Hiệu lực: ca từ 02/01/2027 (v1290, `quen_ra.TU_NGAY`); ca cũ, đơn cũ, kỳ đã khoá giữ nguyên. Trước ngày đó vẫn theo cách đang chạy.
   - Luật chọn ca một nguồn `cham_cong.chon_ca_cham`; câu hỏi một nguồn `cham_hoi.py`.
   - Từ lúc hết ca (v1057): bấm Ra ca thì hỏi về bây giờ hay còn làm tiếp; điện thoại đã bật thông báo được nhắc riêng, mỗi giờ
     một lần, nhiều nhất 3 lần. Thông báo chỉ mở app, không tự ghi. Ra ca VẪN chụp ảnh (anh Việt chọn 25/12/2026).
@@ -300,7 +307,12 @@
 
 ## Chat tư vấn khách: thông báo, đầu màn, công ty của khách (anh Việt 25/12/2026, v1059)
 - Khách nhắn thì báo người có vai Sales, không làm loãng loại khác: chờ quá 2 phút mới báo, gộp một thông báo, cách nhau 10 phút, từ 7 giờ tới 22 giờ, mỗi người tự tắt riêng được. Một nguồn `chuong_chat.py`.
-- Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút, ngoài trang chủ thì đợi ngừng tay nửa phút), cả trên máy tính. Chỉ nhắc, không khoá app.
+- Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút, ngoài trang chủ thì đợi ngừng tay nửa phút), cả trên máy tính. Máy tính chỉ nhắc, không khoá app.
+- (anh Việt 30/12/2026, v1290) "Không bật thông báo không cho dùng app", chọn "Khoá hết, chừa Vào ca, Ra ca": điện thoại của nhân viên chưa bật thông báo thì khoá mọi màn trừ Chấm công. Không khoá máy tính, iPhone dưới iOS 16.4 và trình duyệt không nhận được thông báo, vì người dùng không có cách nào bật. Tắt được ở Cài đặt chấm công. Một nguồn `qdPhaiKhoa` (00-nen.js) và `thong_bao.tinh_hinh`.
+- (anh Việt 30/12/2026, v1290) Đơn chờ duyệt nằm ngay đầu phân hệ Nhân sự của từng người duyệt, mục Việc cần làm. Cùng nguồn với hộp nhắc (`nhac_duyet_ns.cua_toi`).
+- (anh Việt 30/12/2026, v1290) Đơn của bộ phận nào thì người phụ trách bộ phận đó duyệt ("mớ đơn này phải là của" bếp trưởng Bếp Pastry, "sao đẩy qua" Kế toán "làm gì"). Kế toán, giám đốc vẫn duyệt thay được nhưng màn duyệt, số đếm, Việc cần làm mặc định chỉ tính đơn phần mình. Một nguồn `nhac_duyet_ns.phan_cua`.
+- (anh Việt 30/12/2026, v1290) Quên Ra ca: "Không tha, máy trả lại hết", nhắc lại "Không tha nhé". Ca có Vào mà không có lượt Ra nào thì 0 công, không nhận bổ sung giờ ra, không chuyển quản lý. Màn Chấm công hỏi chính người đó "Trừ ngày phép hay nghỉ không lương?", chọn xong là đơn nghỉ đã duyệt (`quen_ra.py`). Đã Ra ca rồi vào lại mà quên lần cuối: "giữ công đã có bằng chứng, không công nhận phần giờ quên chấm".
+- (anh Việt 30/12/2026, v1290) "Máy duyệt là chính. Như kiểu đi làm phải đủ 8 tiếng": tăng ca chỉ tính phần cả ngày làm thật quá 8 giờ, máy duyệt tới 2 giờ một ngày, 20 giờ một tháng, chưa đủ thì trả lại (`may_duyet_ns.py`). Mức đi muộn, về sớm (30 phút, 2 lần một tháng) và đổi điện thoại bằng máy cũ (`doi_may.py`) là đề nghị của Claude, đổi được ở Cài đặt chấm công.
 - (anh Việt 27/12/2026, v1101) Ai còn tắt mục đồng ý chấm công (vị trí và mạng, thiết bị, ảnh) mà Cài đặt cần thì hộp này nhắc cả mục đó, mỗi lần vào app, tới khi đồng ý đủ. Điện thoại rời app quá một phút rồi quay lại cũng là một lần vào app. Đồng ý do chính người đó bấm, hệ thống không bật thay. Màn Chấm công luôn có lối xem lại lựa chọn cho mọi người.
 - (anh Việt 27/12/2026, v1101) Chưa đồng ý đủ các mục Cài đặt chấm công cần thì KHÔNG Vào ca, KHÔNG Ra ca được, thay cách cũ cho chấm rồi chờ quản lý duyệt. Chặn ở máy chủ. Người đã đồng ý mà mạng lạ hay máy không lấy được định vị thì vẫn chấm và chờ duyệt như QT-33.
 - (anh Việt 27/12/2026, v1101) Hồ sơ của tài khoản có vai Giám đốc hoặc AP Giám đốc: không mục nào bắt buộc trừ ngày sinh (hồ sơ Nhân viên cần), không nhắc thiếu, không báo quá hạn.
@@ -772,7 +784,7 @@
 - Thẻ Visa MB ngoài Meta theo tài khoản các lần trước, kể cả lần quẹt thẻ tín dụng. Đơn vị mới: phần mềm 6417, còn lại 3311 chờ hoá đơn; lãi tiền gửi 515.
 - Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.
 
-## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
+## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1290)
 - *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
 - Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.
 

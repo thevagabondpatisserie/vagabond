@@ -2550,7 +2550,7 @@ function scrNhom(nh) {
      Nhân sự đặt Chấm công thành nút lớn trên cùng, không lặp lại trong danh sách. */
   var nutLon = nh.k === 'NS' && VGB_HUB.NSCC;
   var nhom = vgbChiaNhom(nh, function (k) { return !!VGB_HUB[k] && !(nutLon && k === 'NSCC'); });
-  var html = nutLon ? vgbNutChamCong() + btbKhoi() : '';
+  var html = nutLon ? vgbNutChamCong() + dyKhoiNs() + btbKhoi() : '';
   for (var i = 0; i < nhom.length; i++) {
     var g = nhom[i], rows = '';
     for (var j = 0; j < g.keys.length; j++) rows += VGB_HUB[g.keys[j]].html;
@@ -2576,12 +2576,13 @@ function scrNhom(nh) {
   root.onclick = null;
   body.onclick = function (e) {
     if (coAtl && atlBamNhom(e)) return;
+    if (dyKhoiBam(e)) return;
     if (nutLon && btbBam(e)) return;
     var r = e.target.closest('[data-go]');
     if (r) vgbGo(r.dataset.go);
   };
   if (coAtl) atlVeDsNhom();
-  if (nutLon) btbTai();
+  if (nutLon) { dyKhoiTai(); btbTai(); }
   var oTim = document.getElementById('vgbTimNhom');
   if (oTim) {
     oTim.oninput = function () { vgbVeTimNhom(nh, oTim.value); };

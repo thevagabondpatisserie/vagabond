@@ -4,7 +4,7 @@
 var ns = require('./kich_ban_nhan_su.cjs');
 var DY = ns.filter(function (m) { return m.ten === 'duyet-ns'; })[0];
 function don(ma, loai, nhom, ten, ngay, ho, bp, han, them) {
-  return Object.assign({ ma: ma, loai: loai, nhom: nhom, ten_loai: ten, ten_ngay: ngay[1], ngay: ngay[0], ho_ten: ho, bo_phan: bp, tt: 'Chờ duyệt', mau: 'y', duyet: 1, han: han }, them);
+  return Object.assign({ ma: ma, loai: loai, nhom: nhom, ten_loai: ten, ten_ngay: ngay[1], ngay: ngay[0], ho_ten: ho, bo_phan: bp, tt: 'Chờ duyệt', mau: 'y', duyet: 1, phan_minh: 1, han: han }, them);
 }
 var TRE = function (g) { return { tre: 1, chu: 'Quá hạn ' + g + ' giờ', mau: 'r' }; }, CON = function (g) { return { tre: 0, chu: 'Còn ' + g + ' giờ', mau: 'y' }; };
 var DS = [
@@ -22,10 +22,16 @@ var DL = Object.assign({}, DY.du_lieu, {
   'vagabond.nhac_duyet_ns.cua_toi': { message: { nhan: 1, dong: DS } },
   'vagabond.thong_bao.tinh_hinh': { message: { may_cua_toi: 1, hoi_vi_tri: 0, dong_y_tat: [] } },
   'vagabond.viec_can_lam.danh_sach': { message: VCL } });
+/* Kế toán: hai đơn phần mình, một đơn Bếp do bếp trưởng duyệt. */
+var KT = Object.assign({}, DL, { 'vagabond.yeu_cau_ns.ds_duyet': { message: { hom_nay: '2026-12-29', dong: DS.map(function (x, i) { return Object.assign({}, x, i ? { bo_phan: 'Kho' } : { phan_minh: 0 }); }) } } });
+var KT0 = Object.assign({}, DL, { 'vagabond.yeu_cau_ns.ds_duyet': { message: { hom_nay: '2026-12-29', dong: DS.map(function (x) { return Object.assign({}, x, { phan_minh: 0 }); }) } } });
+async function pv(t) { await DY.mo(t); await t.click('[data-lcgn="1"]'); await t.waitForTimeout(400); }
 async function hop(t) { await t.goto('http://vgb.thu/bep'); await t.waitForSelector('[data-dysau]', { timeout: 15000 }); await t.waitForTimeout(500); }
 async function vcl(t) { await t.goto('http://vgb.thu/viec-can-lam'); await t.waitForSelector('[data-v]', { timeout: 15000 }); await t.waitForTimeout(400); }
 module.exports = [
   { ten: '1-hop-nhac', cho: '.gwrap', mo: hop, du_lieu: DL },
   { ten: '2-man-duyet', cho: '.gwrap', mo: DY.mo, du_lieu: DL },
-  { ten: '3-viec-can-lam', cho: '.gwrap', mo: vcl, du_lieu: DL }
+  { ten: '3-viec-can-lam', cho: '.gwrap', mo: vcl, du_lieu: DL },
+  { ten: '4-pham-vi', cho: '.gwrap', mo: pv, du_lieu: KT },
+  { ten: '5-khong-co-phan-minh', cho: '.gwrap', mo: DY.mo, du_lieu: KT0 }
 ];

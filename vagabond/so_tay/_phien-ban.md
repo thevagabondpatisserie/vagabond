@@ -11,6 +11,24 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1290
+- Điện thoại chưa bật thông báo thì app bị khoá
+- Bật thông báo trên điện thoại
+- Hạn duyệt đơn 24 giờ và nhắc duyệt
+- Duyệt yêu cầu nhân sự
+- Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+- Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+- Đổi điện thoại, xác nhận bằng điện thoại cũ
+Mới: Điện thoại chưa bật thông báo thì chỉ Vào ca, Ra ca được, các màn khác khoá tới khi bật xong. Màn khoá chỉ từng bước bật. | Điện thoại chưa bật thông báo thì app bị khoá
+Mới: Mở phân hệ Nhân sự là thấy ngay các đơn đang chờ mình duyệt, bấm một đơn là mở đúng đơn đó. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Cấp quản lý duyệt đơn mở ra chỉ có đơn thuộc phần mình, không lẫn đơn của bộ phận khác. Cần duyệt thay thì bấm Xem mọi bộ phận. | Duyệt yêu cầu nhân sự
+Việc mọi bộ phận: Mở app trên điện thoại, làm theo các bước trên màn để bật thông báo. iPhone phải thêm app ra màn hình chính trước. | Điện thoại chưa bật thông báo thì app bị khoá
+Mới: Từ ca 02/01/2027, quên Ra ca thì ca đó không có công. Màn Chấm công hỏi trừ 1 ngày phép hay nghỉ không lương, chọn xong là vào bảng công, không cần duyệt. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+Mới: Làm thật quá 8 giờ thì tăng ca được duyệt ngay phần quá 8 giờ. Chưa đủ 8 giờ thì trả lại kèm lý do. | Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+Mới: Đổi điện thoại thì bấm xác nhận trên điện thoại cũ là máy mới dùng được ngay. | Đổi điện thoại, xác nhận bằng điện thoại cũ
+Sửa: Người phụ trách chỉ còn duyệt đơn quá mức hoặc thiếu bằng chứng. Đơn hệ thống tự duyệt nằm ở chip Đã duyệt, thấy sai thì từ chối lại được. | Đơn hệ thống tự duyệt: tăng ca, đi muộn, về sớm
+Việc mọi bộ phận: Về nhớ bấm Ra ca. Quên thì mở Chấm công chọn trừ ngày phép hoặc nghỉ không lương, không gửi bù giờ được nữa. | Quên bấm Ra ca thì trừ ngày phép hoặc nghỉ không lương
+
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Sửa: Danh sách 10 món của kho bếp đưa món có tồn trên máy cao vô lý lên trước, để phiếu điều chuyển máy soạn đúng món bếp cần. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay

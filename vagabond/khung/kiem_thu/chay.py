@@ -1000,6 +1000,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_gd_1213,
 	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
 	thu_nhac_duyet_1196,
+	# v1231 chưa bật thông báo thì khoá app, đơn chờ duyệt trong Nhân sự (anh Việt 30/12/2026).
+	thu_khoa_app_1231,
+	# v1234 quên Ra ca thì hỏi trừ ngày phép hay nghỉ không lương (anh Việt 30/12/2026).
+	thu_quen_ra_1234,
+	# v1234 máy duyệt tăng ca, đi muộn, về sớm.
+	thu_may_duyet_1234,
 	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
 	thu_co_banh_1198,
 	# v1250 máy chăm kênh mạng xã hội: bình luận, link đo, số bài, đề xuất tuần (anh Việt chọn 30/12/2026).
