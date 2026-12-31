@@ -97,7 +97,7 @@ def chon_dvt(viet, co):
 
 import frappe  # noqa: E402
 
-from vagabond import ma_trung  # noqa: E402
+from vagabond import in_tang, ma_trung  # noqa: E402
 
 
 def la_thiet_bi(ma):
@@ -120,7 +120,7 @@ def gan(mon, dong):
 		return mon
 	hang = qt.ds_hang()
 	ds = [dict(r) for r in frappe.db.sql(
-		"select name as ma, item_name as ten, item_group as nhom from `tabItem` where disabled = 0", as_dict=True)]
+		"select name as ma, item_name as ten, item_group as nhom from `tabItem` where disabled = 0", as_dict=True) if r["ma"] != in_tang.MA]
 	dvt = frappe.get_all("UOM", filters={"enabled": 1}, pluck="name", limit_page_length=0)
 	for m, d in thieu:
 		s = soan(d, hang)

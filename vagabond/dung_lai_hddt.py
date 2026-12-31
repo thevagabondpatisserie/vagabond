@@ -486,7 +486,7 @@ def hoc_ma_hang(doc, g):
 	# chứng từ. Phép tra ánh xạ ở `_tra_ma_hang` so khớp CHÍNH XÁC với tên
 	# trên hoá đơn điện tử, nên lệch một chữ hoa hay một khoảng trắng là
 	# ghi nhớ xong vẫn không ai đọc ra.
-	from vagabond import minvoice_chung_tu as mc
+	from vagabond import in_tang, minvoice_chung_tu as mc
 
 	ten_goc = {}
 	for it in mc.dong_hang_hoa(doc_chi_tiet(g.get("chi_tiet"))):
@@ -505,7 +505,7 @@ def hoc_ma_hang(doc, g):
 	for d in doc.get("items") or []:
 		ma = str(d.get("item_code") or "").strip()
 		ten = ten_goc.get(khoa_ten(ten_ncc_cua_dong(d)))
-		if not (ma and ten) or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:
+		if not (ma and ten) or ma == in_tang.MA or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:
 			continue
 		cu = frappe.db.get_value(
 			"MInvoice NCC Map", {"supplier_mst": mst, "ten_ncc": ten}, "name"

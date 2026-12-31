@@ -232,7 +232,7 @@ def xem_po(name):
 				"nen_vi": r.get("vgb_nen_dat_vi") or "",
 			}
 		)
-	from vagabond import dat_san, hang_duoc_mua, ncc_tra_loi, nhan_du, sua_don_mua, ten_ho_so
+	from vagabond import dat_in, dat_san, hang_duoc_mua, in_tang, ncc_tra_loi, nhan_du, sua_don_mua, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -286,6 +286,9 @@ def xem_po(name):
 		"phieu_nhap": sorted({r.parent for r in pnk}),
 		"hoa_don": hd.get("hoa_don") or [],
 		"hoa_don_nhap": hd.get("hoa_don_nhap") or [],
+		# 31/12/2026: đơn đặt in thì nói in để làm gì, Kế toán khỏi hỏi lại.
+		"viec_in": dat_in.cua_don([d.name]),
+		"khong_kho": int(in_tang.tat_ca_khong_kho([r.item_code for r in d.items])),
 		"ghi_chu": d.get("terms") or "",
 		"vuot": {"ly_do": d.get("vgb_vuot_ly_do") or "", "ai": d.get("vgb_vuot_nguoi") or ""} if d.get("vgb_vuot_nguoi") else None,
 		# Con phai nhan tren ca don, va lich su tung dot giao. Man hinh dung
