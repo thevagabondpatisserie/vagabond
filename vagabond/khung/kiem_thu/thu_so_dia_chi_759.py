@@ -44,7 +44,9 @@ def _so_dia_chi():
 	don, dc = [0, "Thử Duyên", "0900000002"], "Số nhà 9 Đường Mẫu"
 	la("v1292 dán địa chỉ kèm người nhận: vào đơn; vào sổ đúng ô riêng; Sales đã chọn người đặt nhận thì giữ", kq.get("dan"), [
 		{"don": don, "dc": dc, "so": []}, {"don": don, "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
-		{"don": [1, "", ""], "dc": "Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", "so": []}])
+		{"don": [1, "", ""], "dc": "Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", "so": []},
+		# Codex #1342: đơn đã có người nhận riêng thì tên máy tách chỉ vào sổ.
+		{"don": [0, "Đã Chọn", "0900000009"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]}])
 
 
 @ca("v759 món khách nhắc mà trợ lý chưa chọn mã: một món khớp thì thêm luôn, nhiều món thì gợi ý để Sales chọn, không món nào thì báo chưa khớp")
