@@ -93,7 +93,7 @@ LOAI_HOAN_UNG = (LOAI_HU_HD, LOAI_HU)
 # hồ sơ) và chỉ thêm vào các loại được chuyển bằng lô.
 DT_PE = "Payment Entry"
 LOAI_TRA_TRUOC = "Tra truoc"
-# v1288 (kế toán hỏi 31/12/2026, anh Việt: "Lô cũng được"): phiếu hoàn tiền khách, xem lo_chi_hoan_tien.
+# v1298 (kế toán hỏi 31/12/2026, anh Việt: "Lô cũng được"): phiếu hoàn tiền khách, xem lo_chi_hoan_tien.
 DT_HT = "Vagabond Hoan Tien"
 LOAI_HOAN_TIEN = "Hoan tien"
 LOAI_CHUYEN_LO = LOAI_VAO_LO + (LOAI_TRA_TRUOC, LOAI_HOAN_TIEN)

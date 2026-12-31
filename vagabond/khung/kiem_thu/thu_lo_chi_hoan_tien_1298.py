@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1288 Lô chi MB nhận phiếu hoàn tiền khách.
+"""v1298 Lô chi MB nhận phiếu hoàn tiền khách.
 
 Kế toán 31/12/2026 hỏi phiếu hoàn tiền có chuyển qua lô được không, anh Việt: "Lô cũng được".
 Ca chốt: nội dung mang mã phiếu để hai phiếu cùng hoá đơn không lẫn; luật kiểm riêng của phiếu
@@ -26,7 +26,7 @@ A, B, HD = "HT-990101-000001", "HT-990101-000002", "HDB-99-01-00077"
 ND = "THE VAGABOND HOAN TIEN " + HD
 
 
-@ca("v1288 mã phiếu hoàn: đọc được dù ngân hàng bỏ gạch; mã kiểu cũ, chuỗi số dài hơn, chữ dính trước thì không nhận")
+@ca("v1298 mã phiếu hoàn: đọc được dù ngân hàng bỏ gạch; mã kiểu cũ, chuỗi số dài hơn, chữ dính trước thì không nhận")
 def _ma():
 	la("đủ kiểu gạch", [lc.ma_hoan(x) for x in ("X " + A, "x ht990101000001 y", "HT 990101 000001")], [{A}] * 3)
 	la("không nhận", [lc.ma_hoan(x) for x in ("HT-2099-00001", "HT9901010000012", "KHT990101000001", "", None)], [set()] * 5)
@@ -34,7 +34,7 @@ def _ma():
 	la("bảng kết quả MB: mã HT đọc được, có mã APP thì theo APP", (lc._ma_app_mb(ND + " " + A), lc._ma_app_mb("VAGABOND APP 990101 000009 HT990101000001")), (A, "APP-990101-000009"))
 
 
-@ca("v1288 nội dung chuyển khoản: giữ cú pháp cũ, thêm mã phiếu ở cuối, không thêm hai lần")
+@ca("v1298 nội dung chuyển khoản: giữ cú pháp cũ, thêm mã phiếu ở cuối, không thêm hai lần")
 def _noi_dung():
 	nd = lh.noi_dung(ND, A)
 	la("thêm mã", nd, ND + " " + A)
@@ -42,7 +42,7 @@ def _noi_dung():
 	la("nội dung trống", lh.noi_dung("", A), A)
 
 
-@ca("v1288 dòng tiền ra của phiếu: đúng mã phiếu thắng; mã hoá đơn trần chỉ nhận khi dòng không mang mã phiếu khác")
+@ca("v1298 dòng tiền ra của phiếu: đúng mã phiếu thắng; mã hoá đơn trần chỉ nhận khi dòng không mang mã phiếu khác")
 def _dong():
 	d = lambda t, chu: {"name": t, "description": chu, "reference_number": ""}  # noqa: E731
 	ten = lambda ma, ds: [g["name"] for g in lh.dong_cua_phieu(ma, HD, ds)]  # noqa: E731
@@ -52,7 +52,7 @@ def _dong():
 	la("không có mã hoá đơn thì không đoán", lh.dong_cua_phieu(A, "", ds[1:]), [])
 
 
-@ca("v1288 kiểm dòng: phiếu hoàn sạch là Đạt, không đòi danh mục tài khoản; thiếu tài khoản, đã từ chối, đã chuyển lẻ, đang lô khác thì Bị chặn")
+@ca("v1298 kiểm dòng: phiếu hoàn sạch là Đạt, không đòi danh mục tài khoản; thiếu tài khoản, đã từ chối, đã chuyển lẻ, đang lô khác thì Bị chặn")
 def _kiem():
 	kq = lambda **k: lc.kiem_dong(_x(**dict({"loai": lc.LOAI_HOAN_TIEN, "trang_thai": lc.HS_DA_DUYET, "hoa_don": [], "ds_tk_ncc": [], "co_email": False}, **k)), CD)  # noqa: E731
 	la("sạch: %s" % kq(), kq()["ket_qua"], lc.DAT)
@@ -65,7 +65,7 @@ def _kiem():
 	la("chip riêng", (lc.NHOM_LOAI[lc.LOAI_HOAN_TIEN], lc.LOAI_HOAN_TIEN in lc.LOAI_CHUYEN_LO), ("ht", True))
 
 
-@ca("v1288 đọc máy soát phiếu: Cần xem thành lý do, Nhắc thành lời nhắc, Đạt thì im; trạng thái phiếu đổi đúng")
+@ca("v1298 đọc máy soát phiếu: Cần xem thành lý do, Nhắc thành lời nhắc, Đạt thì im; trạng thái phiếu đổi đúng")
 def _soat():
 	kq = {"dong": [{"ten": "Loại phiếu", "muc": "Can xem", "cau": "chọn nhầm nút"}, {"ten": "Chat", "muc": "Nhac", "cau": "chưa có"}, {"ten": "Tiền", "muc": "Dat", "cau": "đủ"}]}
 	la("đọc", lh.doc_soat(kq), ([(lc.XEM, "Loại phiếu: chọn nhầm nút")], ["Chat: chưa có"]))
@@ -79,7 +79,7 @@ def _soat():
 		la("soát hỏng thì Cần xem, không im lặng cho qua", [m for m, _c in lh.soat(A)[0]], [lc.XEM])
 
 
-@ca("v1288 chỉ phiếu còn Chờ chi, tiền chưa ra mới vào lô")
+@ca("v1298 chỉ phiếu còn Chờ chi, tiền chưa ra mới vào lô")
 def _vao():
 	def chay(tt, ds):
 		with um.patch.object(fr.db, "get_value", lambda *a, **k: fr._dict(trang_thai=tt, da_doi_soat=ds)):
@@ -91,7 +91,7 @@ def _vao():
 	la("vào", [chay(*x) for x in (("Cho chi", 0), ("Cho chi", 1), ("Da doi soat", 1), ("Hoan thanh", 1), ("Da huy", 0))], [True, False, False, False, False])
 
 
-@ca("v1288 ghi nhận: đủ UNC, đúng số, đúng một dòng tiền mới khớp và hoàn thành; dòng gộp giữ đúng phần của phiếu; dừng giữa chừng thì làm tiếp, không khớp lần hai")
+@ca("v1298 ghi nhận: đủ UNC, đúng số, đúng một dòng tiền mới khớp và hoàn thành; dòng gộp giữ đúng phần của phiếu; dừng giữa chừng thì làm tiếp, không khớp lần hai")
 def _ghi():
 	goi = []
 	def chay(tt="Cho chi", ds=0, pc="PC-GIA", so=90000, unc=1, gop="BT-GOP", rieng=None, loi="", ket=False):
@@ -117,7 +117,7 @@ def _ghi():
 		dung("%s: không hoàn thành" % ten, bool(ly) and "xong" not in g)
 
 
-@ca("v1288 tự khớp sao kê: dòng của lô mang mã phiếu khác thì không khớp vào phiếu này dù cùng hoá đơn; UNC của lô không hiện là ảnh bằng chứng")
+@ca("v1298 tự khớp sao kê: dòng của lô mang mã phiếu khác thì không khớp vào phiếu này dù cùng hoá đơn; UNC của lô không hiện là ảnh bằng chứng")
 def _tu_khop():
 	la("bỏ UNC", [f["name"] for f in ht._bo_unc([{"name": "ANH"}, {"name": "UNC", ht.ths.O_LOAI: "uy-nhiem-chi"}])], ["ANH"])
 	from vagabond import bo_sao_ke as bk
@@ -139,7 +139,7 @@ def _tu_khop():
 	la("dòng cú pháp cũ vẫn khớp", chay(("G3", ND)), ({"ok": 1}, ["G3"]))
 
 
-@ca("v1288 SePay báo thẳng một dòng: hai phiếu cùng hoá đơn thì chọn theo mã phiếu trong nội dung, không lấy phiếu đứng trước")
+@ca("v1298 SePay báo thẳng một dòng: hai phiếu cùng hoá đơn thì chọn theo mã phiếu trong nội dung, không lấy phiếu đứng trước")
 def _webhook():
 	import sys
 	import types
@@ -163,8 +163,8 @@ def _webhook():
 	la("mã phiếu không còn chờ thì không khớp nhầm", chay(ND + " HT-990101-000009"), (0, []))
 
 
-@ca("v1288 màn thật: chip Hoàn tiền, mở đúng phiếu hoàn, dòng nhắc không chuyển lẻ (hanh_vi/lo_chi_hoan_tien_1288.js)")
+@ca("v1298 màn thật: chip Hoàn tiền, mở đúng phiếu hoàn, dòng nhắc không chuyển lẻ (hanh_vi/lo_chi_hoan_tien_1298.js)")
 def _man():
-	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "lo_chi_hoan_tien_1288.js")], capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "lo_chi_hoan_tien_1298.js")], capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
 	dung("đủ 4 ca", "4 ca dat, 0 ca hong" in r.stdout)

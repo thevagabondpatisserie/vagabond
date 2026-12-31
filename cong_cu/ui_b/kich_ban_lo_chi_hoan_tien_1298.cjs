@@ -1,5 +1,5 @@
-/* v1288: phiếu hoàn tiền khách trong Lô chi: chip lọc, lệnh trong lô, dòng nhắc trên phiếu hoàn. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_lo_chi_hoan_tien_1288.cjs --che-do bat --khung 390x844 --ra /tmp/anh1288
+/* v1298: phiếu hoàn tiền khách trong Lô chi: chip lọc, lệnh trong lô, dòng nhắc trên phiếu hoàn. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_lo_chi_hoan_tien_1298.cjs --che-do bat --khung 390x844 --ra /tmp/anh1298
  */
 'use strict';
 var goc = require('./kich_ban_lo_chi_780.cjs'), ht = require('./kich_ban_1239_soat_hoan_tien.cjs');
@@ -25,7 +25,7 @@ async function moDs(t) {
 var g = ht.filter(function (k) { return k.ten === 'v1239-nen-chi'; })[0], dlP = JSON.parse(JSON.stringify(g.du_lieu));
 Object.keys(dlP).forEach(function (k) { if (/hoan_tien\.chi_tiet/.test(k)) dlP[k].message.lo_chi = 'LC-990101-002'; });
 module.exports = [
-  { ten: 'v1288-lap-lo', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForSelector('[data-uv]'); await t.click('[data-uv="' + MA + '"]'); await t.waitForTimeout(400); } },
-  { ten: 'v1288-lenh-hoan-tien', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('[data-lc="LC-261210-002"]'); await t.waitForTimeout(600); await t.click('[data-lcd="' + MA + '"]'); await t.waitForTimeout(400); } },
-  { ten: 'v1288-phieu-trong-lo', du_lieu: dlP, mo: g.mo }
+  { ten: 'v1298-lap-lo', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForSelector('[data-uv]'); await t.click('[data-uv="' + MA + '"]'); await t.waitForTimeout(400); } },
+  { ten: 'v1298-lenh-hoan-tien', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('[data-lc="LC-261210-002"]'); await t.waitForTimeout(600); await t.click('[data-lcd="' + MA + '"]'); await t.waitForTimeout(400); } },
+  { ten: 'v1298-phieu-trong-lo', du_lieu: dlP, mo: g.mo }
 ];

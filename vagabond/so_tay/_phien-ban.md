@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1288
+## v1298
 - Lô chi MB cho phiếu hoàn tiền khách
 Mới: Phiếu hoàn tiền khách đi chung Lô chi MB với hồ sơ nhà cung cấp. Tiền ra thì hệ thống khớp, ghi sổ từng phiếu. | Lô chi MB cho phiếu hoàn tiền khách
 Việc Kế toán: Lập lô chi mới, chọn Loại hồ sơ Hoàn tiền, tích phiếu, rồi duyệt và xuất tệp như lô thường. | Lô chi MB cho phiếu hoàn tiền khách

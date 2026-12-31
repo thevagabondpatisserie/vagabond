@@ -1,4 +1,4 @@
-"""v1288 Lô chi MB nhận phiếu hoàn tiền khách, trên ERPNext thật.
+"""v1298 Lô chi MB nhận phiếu hoàn tiền khách, trên ERPNext thật.
 
 Cổng kế toán H10.5: không có đường ghi sổ mới. Kế toán bấm "Ghi nhận các dòng đã khớp"
 thì phiếu hoàn đi đúng hai nút đang có trên phiếu (Khớp lệnh chi, Hoàn thành). Ca chứng
@@ -48,7 +48,7 @@ def _phieu(hd, tien, loai=None):
 	from vagabond.ngan_hang import chuan_hoa_hoac_bao
 
 	d = frappe.new_doc(ht.DT)
-	d.update(dict(khach=hd.customer, hoa_don=hd.name, so_tien=tien, ly_do="Khac", dien_giai="Ca kiểm v1288", trang_thai="Cho chi",
+	d.update(dict(khach=hd.customer, hoa_don=hd.name, so_tien=tien, ly_do="Khac", dien_giai="Ca kiểm v1298", trang_thai="Cho chi",
 		noi_dung_ck=ht.noi_dung_ck(hd.name), ten_tk="KHACH THU LO", so_tk="128" + "".join(str(ord(c) % 10) for c in frappe.generate_hash(length=9)),
 		ngan_hang=chuan_hoa_hoac_bao("MB")))
 	if loai:
@@ -61,7 +61,7 @@ def _phieu(hd, tien, loai=None):
 
 
 def _unc(ten, ma):
-	dung("đính được UNC", lc._dinh_unc_mb(ten, "unc.pdf", _pdf_gia("UNC1288" + frappe.generate_hash(length=6)), "FT" + frappe.generate_hash(length=8), ma))
+	dung("đính được UNC", lc._dinh_unc_mb(ten, "unc.pdf", _pdf_gia("UNC1298" + frappe.generate_hash(length=6)), "FT" + frappe.generate_hash(length=8), ma))
 
 
 def _duyet(lo):
@@ -91,7 +91,7 @@ def _kiem_so_cai(ten_pe, tk_nh, khach, tien):
 	la("Có đúng tài khoản ngân hàng, đúng số", [(r.account, flt(r.credit)) for r in gl if flt(r.credit) > 0], [(tk_nh, float(tien))])
 
 
-@ca("v1288 lô chi: hai phiếu hoàn cùng hoá đơn đi chung lô với hồ sơ nhà cung cấp, MB trừ một dòng gộp; thiếu UNC không ghi; đủ thì đúng Nợ/Có từng phiếu, bấm lại không ghi lần hai")
+@ca("v1298 lô chi: hai phiếu hoàn cùng hoá đơn đi chung lô với hồ sơ nhà cung cấp, MB trừ một dòng gộp; thiếu UNC không ghi; đủ thì đúng Nợ/Có từng phiếu, bấm lại không ghi lần hai")
 def _tron_lo():
 	truoc = _dem_that()
 	hd = _don()
@@ -152,7 +152,7 @@ def _tron_lo():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1288 lô chi: phiếu hoàn đã chuyển lẻ (theo mã hoá đơn, cú pháp cũ) thì lô chặn chuyển lần hai, vẫn ghi nhận theo dòng lẻ; phiếu bị từ chối thì lô chặn")
+@ca("v1298 lô chi: phiếu hoàn đã chuyển lẻ (theo mã hoá đơn, cú pháp cũ) thì lô chặn chuyển lần hai, vẫn ghi nhận theo dòng lẻ; phiếu bị từ chối thì lô chặn")
 def _chuyen_le():
 	truoc = _dem_that()
 	hd, hd2 = _don(), _don()
@@ -163,9 +163,9 @@ def _chuyen_le():
 		la("chưa chuyển thì không chặn", [x["ket_qua"] == lc.CHAN for x in lo["dong"]], [False, False])
 		_duyet(lo)
 		g = _luu(frappe.get_doc({"doctype": "Bank Transaction", "date": today(), "bank_account": tk_ba[1], "deposit": 0, "withdrawal": 70000,
-			"description": ht.noi_dung_ck(hd.name), "reference_number": "FT-KIEM1288-" + frappe.generate_hash(length=5)}))
+			"description": ht.noi_dung_ck(hd.name), "reference_number": "FT-KIEM1298-" + frappe.generate_hash(length=5)}))
 		g.submit()
-		tc = ht.tu_choi(b.name, "Khách đổi ý, ca kiểm v1288")
+		tc = ht.tu_choi(b.name, "Khách đổi ý, ca kiểm v1298")
 		la("từ chối thì nhắc lô", (tc.get("lo_chi"), lo["ma"] in str(tc)), (lo["ma"], True))
 		d = {x["ho_so"]: x for x in lc.kiem_lai(lo["ma"])["dong"]}
 		la("cả hai bị chặn: %s" % [x["ly_do"] for x in d.values()], [d[t]["ket_qua"] for t in (a.name, b.name)], [lc.CHAN, lc.CHAN])

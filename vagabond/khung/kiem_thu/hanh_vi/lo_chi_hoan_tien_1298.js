@@ -1,7 +1,7 @@
-/* v1288: phiếu hoàn tiền khách trong Lô chi. Chạy NGUYÊN app_bep.js (Codex #1338): bấm từ danh sách lô tới
+/* v1298: phiếu hoàn tiền khách trong Lô chi. Chạy NGUYÊN app_bep.js (Codex #1338): bấm từ danh sách lô tới
  * phiếu hoàn, từ Lập lô chi tới lọc Hoàn tiền; điều hướng, hộp thoại, màn phiếu hoàn đều là mã thật.
  * Chỉ máy chủ là giả, dữ liệu giả.
- *   node vagabond/khung/kiem_thu/hanh_vi/lo_chi_hoan_tien_1288.js
+ *   node vagabond/khung/kiem_thu/hanh_vi/lo_chi_hoan_tien_1298.js
  *   NGUON_APP=/tmp/app_bep_khac.js node ...     chạy trên app ghép bản khác để thấy đỏ */
 'use strict';
 const assert = require('assert/strict');
@@ -85,6 +85,6 @@ async function ca(ten, f) {
       assert(!m.nut('[data-pvlodoc]'), tt + ' ' + lo);
     }
   });
-  console.log('\n  v1288 Hoan tien trong lo chi: ' + dat + ' ca dat, ' + hong + ' ca hong');
+  console.log('\n  v1298 Hoan tien trong lo chi: ' + dat + ' ca dat, ' + hong + ' ca hong');
   process.exit(hong ? 1 : 0);
 })();
