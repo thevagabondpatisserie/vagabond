@@ -125,6 +125,18 @@ exports.main = async function () {
     eq(J('[posDon.mtc,posDon.pt]'), ['', 'Thẻ - Payoo'], chu); assert(run('window.bao.join(" ")').includes(chu), chu);
   }
 
+  /* 8b. Thấy trên site 31/12/2026: nguồn Tại chỗ dùng chung với Sales nên quầy hiện cả Payoo đã tắt. */
+  const nut = () => tl.querySelectorAll('[data-pt]').map(o => o.getAttribute('data-pt'));
+  const TAT = 'CFGBH.pt.forEach(function(p){p.quay=p.v==="Thẻ - Payoo"?0:1;});';
+  await moi(TAT); eq(nut(), ['Tiền mặt', 'Thẻ - ShinhanBank'], 'quầy không bày cách đã tắt');
+  await moi(THE); assert(nut().includes('Thẻ - Payoo') && J('posDon.pt') === 'Thẻ - Payoo', 'bill đang mang Payoo thì giữ nguyên');
+  kq = { loai: 'bill_the', pt: 'Thẻ - Payoo', ma: '046327', tien: 45000, hong: 0 };
+  await moi(THE.replace('Payoo', 'ShinhanBank')); await bam('[data-chup="the"]');
+  eq(J('posDon.pt'), 'Thẻ - ShinhanBank'); assert(than().includes('Bill này của máy Payoo, đang chọn Thẻ - ShinhanBank'), 'bill của máy khác thì nhắc');
+  run('CFGBH.nguon.push({v:"Nguồn riêng",rieng:1,pt:["Tiền mặt","Thẻ - Payoo"]});'); eq(J('ptTaiQuay("Nguồn riêng").length'), 2, 'nguồn có danh sách riêng thì không lọc');
+  run('posQuay={ma:"SALES",quay:"",ten:"Sales",nguon:["Tại chỗ","Mang về"]};'); eq(J('(posDon=posMoi(),posDon.che_do="Tại chỗ",posDsPt().map(function(p){return p.v;}))'), PT, 'Sales Online vẫn có Payoo');
+  run('posQuay=CFGBH.quay[0];CFGBH.pt.forEach(function(p){delete p.quay;});'); eq(J('ptTaiQuay("Tại chỗ").length'), 3, 'cấu hình cũ còn nhớ trên máy: như trước');
+
   /* 9. Ảnh đọc xong mà đã sang bill khác thì bỏ, không điền nhầm bill. */
   let xong; kq = { loai: 'bill_the', pt: '', ma: '046327', tien: 0, hong: 0 }; await moi(THE);
   cham = new Promise(r => { xong = r; }); await bam('[data-chup="the"]');

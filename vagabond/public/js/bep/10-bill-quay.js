@@ -1008,7 +1008,7 @@ async function scrPosBill(name) {
   await cfgBanHang();
   var tamTinh = !!d.vgb_tam_tinh, nhap = d.docstatus === 0;
   var maBill = d.custom_pancake_display_id || '';
-  var dsPt = ptTheoNguon(d.custom_nguon || '');
+  var dsPt = posDiemTheoQuay(d.vgb_quay) ? ptTaiQuay(d.custom_nguon || '', d.vgb_pt_thanh_toan) : ptTheoNguon(d.custom_nguon || '');
   var daKy = !!d.custom_hddt_so;
   if (posSua && posSua.name !== name) posSua = null;
   var suaMo = !!posSua;

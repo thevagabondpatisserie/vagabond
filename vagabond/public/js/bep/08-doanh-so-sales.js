@@ -313,6 +313,14 @@ function ptTheoNguon(v) {
   var ds = n ? n.pt : ((c.nguon_qr && v === c.nguon_qr) ? (c.pt_quay || []) : (c.pt_pancake || []));
   return (c.pt || []).filter(function (p) { return ds.indexOf(p.v) >= 0; });
 }
+/* Cách trả cho bill ở quầy có thu ngân. Nguồn Tại chỗ, Mang về dùng chung với Sales Online nên máy chủ
+   trả hợp hai danh sách; cách đã tắt cho quầy ở Cài đặt (Payoo) thì không bày ra quầy. giu: cách bill đang có. */
+function ptTaiQuay(v, giu) {
+  var ds = ptTheoNguon(v), n = nguonBH(v);
+  if (n ? n.rieng : v !== (CFGBH || {}).nguon_qr) return ds;
+  var ra = ds.filter(function (p) { return p.quay !== 0 || p.v === giu; });
+  return ra.length ? ra : ds;
+}
 function quyPt(v) {
   var r = null;
   ((CFGBH || {}).pt || []).forEach(function (p) { if (p.v === v) r = p; });

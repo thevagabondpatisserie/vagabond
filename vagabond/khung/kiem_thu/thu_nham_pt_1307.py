@@ -51,6 +51,16 @@ def _nhan_ra():
 			dung("không gợi ý lại chính nó, tối đa ba", pt not in [d["pt"] for d in x["doi"]] and len(x["doi"]) <= 3)
 
 
+@ca("v1323 Cài đặt bật cách trả của sàn cho cả Tại chỗ: đổi sang GrabFood vẫn phải đổi luôn nguồn đơn")
+def _doi_ca_nguon():
+	rong = [dict(NGUON[0], pt=QUAY + ["GrabFood", "BeFood"])] + NGUON[1:]
+	def doi(pt, ma, nguon):
+		return _doi(L.nghi_nham(pt, ma, nguon, BANG, rong, ma_bill=MA, pt_ck=pt_ck.DS_CK))
+	la("bill Tại chỗ gõ mã Grab", doi("Thẻ - ShinhanBank", "GF-123", "Tại chỗ"), [("GrabFood", "GrabFood")])
+	la("đang đúng nguồn GrabFood mà chọn thẻ", doi("Thẻ - ShinhanBank", "GF-123", "GrabFood"), [("GrabFood", "")])
+	la("đơn GrabFood mà mã OnePay thì về Tại chỗ", doi("GrabFood", "PL_VAGABOND_260801143012", "GrabFood"), [("OnePay", "Tại chỗ")])
+
+
 @ca("v1307 bill đúng thì im: không nhắc sai")
 def _im():
 	for nhan, a in (

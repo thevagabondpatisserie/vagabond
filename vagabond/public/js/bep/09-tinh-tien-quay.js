@@ -211,6 +211,8 @@ function posNguonThuc() {
   if (posDon.che_do === 'Mang về') return posQuay.mang_ve;
   return posDon.che_do;
 }
+/* Các cách trả của bill đang lập. Bill đang mở lại đã mang cách đã tắt ở quầy thì vẫn thấy. */
+function posDsPt() { return posCoQuay() ? ptTaiQuay(posNguonThuc(), posDon.pt) : ptTheoNguon(posNguonThuc()); }
 function posDoc() {
   if (!posDon) return;
   var g = function (id) { var o = document.getElementById(id); return o ? o.value : null; };
@@ -740,7 +742,7 @@ async function scrPosQuay() {
   }
   var laApp = posDon.che_do !== 'Tại chỗ' && posDon.che_do !== 'Mang về';
   var nguonThuc = posNguonThuc();
-  var dsPt = ptTheoNguon(nguonThuc);
+  var dsPt = posDsPt();
   /* Nguon cua san giu lai lua chon cua thu ngan neu no van hop le. Truoc
      day dong nay dat lai o phuong thuc moi lan ve man, nen nguon nao di
      duoc hai phuong thuc thi bam chon xong ve man la mat lua chon. */
@@ -2505,7 +2507,7 @@ function posNhamHoi(laApp) {
 }
 /* Chưa chọn cách trả mà bấm Thu tiền: hỏi ngay tại chỗ. Trả cách đã chọn, hoặc '' nếu đóng hộp. */
 async function posHoiPt(phaiThu) {
-  var ds = ptTheoNguon(posNguonThuc());
+  var ds = posDsPt();
   /* Bill 0 đồng không có gì để trả: ghi Tiền mặt như trước nay. */
   if (phaiThu <= 0 && ds.some(function (p) { return p.v === 'Tiền mặt'; })) return 'Tiền mặt';
   return (await hoiChon('Khách trả bằng gì?', 'Phải thu <b>' + money(phaiThu) + ' đ</b>. Đơn của app giao hàng thì đóng hộp này, chọn lại Nguồn đơn.',
@@ -2640,9 +2642,9 @@ function posDienThe(d, r) {
   if ((r.hong || !r.ma) && d.anhThe && d.mtc === d.anhThe.ma) { d.mtc = ''; d.anhThe = null; go(scrPosQuay, true); }
   if (r.hong) return baoTin('Bill này ghi huỷ hoặc không thành công, có thể khách chưa trả tiền. Kiểm lại trên máy cà thẻ.', 'Kiểm lại bill thẻ');
   if (!r.ma) return baoTin('Chưa đọc rõ mã trên bill. Chụp lại gần hơn, đủ sáng, hoặc nhập tay.', 'Chưa đọc được mã');
-  if (r.pt && r.pt !== d.pt && ptTheoNguon(posNguonThuc()).some(function (p) { return p.v === r.pt; })) d.pt = r.pt;
+  if (r.pt && r.pt !== d.pt && posDsPt().some(function (p) { return p.v === r.pt; })) d.pt = r.pt;
   d.mtc = r.ma;
-  d.anhThe = { ma: r.ma, tien: r.tien || 0 };
+  d.anhThe = { ma: r.ma, tien: r.tien || 0, pt: r.pt || '' };
   posxToiTt = true;
   toast('Đã điền mã ' + r.ma + '. So lại với bill rồi bấm Thu tiền.', 4000);
   return go(scrPosQuay, true);
@@ -2656,6 +2658,7 @@ function posAnhNhac(d, phaiThu) {
     if (a.khac) ra.push('Ảnh vừa thêm là đơn ' + a.khac + ', khác đơn đang nhập ' + [d.che_do, d.ma].filter(Boolean).join(' ') + '. Kiểm lại có gộp nhầm hai đơn không.');
     if (!a.la.length && a.tong && a.tong !== gio) ra.push('Đơn trên ảnh ghi ' + money(a.tong) + ' món, bill đang có ' + money(gio) + '.');
   }
+  if (t && posLaThe(d.pt) && d.mtc === t.ma && t.pt && t.pt !== d.pt) ra.push('Bill này của máy ' + t.pt.replace('Thẻ - ', '') + ', đang chọn ' + d.pt + '.');
   if (t && posLaThe(d.pt) && d.mtc === t.ma && t.tien && Math.abs(t.tien - phaiThu) >= 1) ra.push('Bill cà thẻ ghi ' + money(t.tien) + ' đ, phải thu ' + money(phaiThu) + ' đ.');
   return ra;
 }
@@ -2684,7 +2687,7 @@ function posAnhKhoiThe(d, phaiThu) {
   var t = d.anhThe;
   if (!t || !posLaThe(d.pt) || d.mtc !== t.ma) return '';
   var nhac = posAnhNhac(Object.assign({}, d, { anhApp: null }), phaiThu);
-  return posAnhKhung(nhac.length, '<b>Đã điền mã ' + h(t.ma) + ' từ ảnh.</b> ' + (nhac.length ? h(nhac[0]) : 'So lại với bill' + (t.tien ? ', số tiền đã khớp.' : '.')));
+  return posAnhKhung(nhac.length, '<b>Đã điền mã ' + h(t.ma) + ' từ ảnh.</b> ' + (nhac.length ? nhac.map(h).join('<br>') : 'So lại với bill' + (t.tien ? ', số tiền đã khớp.' : '.')));
 }
 /* Chọn món cho một dòng máy chưa chắc. Ảnh không đọc được số lượng thì hỏi, không tự để 1 (Codex PR 1375). */
 async function posAnhChon(i, ma) {

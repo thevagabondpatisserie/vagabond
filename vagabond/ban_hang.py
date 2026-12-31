@@ -1039,6 +1039,7 @@ def cau_hinh_ban_hang():
 				"lg": q.get("lg") or "",
 				"ic": q.get("ic") or "",
 				"bat": 1 if q.get("bat") else 0,
+				"quay": 1 if q.get("quay") else 0,
 				"nhan": q.get("nhan") or "Mã tham chiếu",
 				"vd": q.get("vd") or "",
 			}
