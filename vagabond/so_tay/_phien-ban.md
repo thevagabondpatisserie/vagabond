@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1300
+- Bánh nổi bật và bánh theo mùa lên Google
+Sửa: Hệ thống gửi Google đủ bộ ảnh của từng bánh (tối đa 5 ảnh), trước đây chỉ gửi một ảnh. | Bánh nổi bật và bánh theo mùa lên Google
+Việc Marketing: Thẻ Bánh nào chưa đủ 5 ảnh nét thì thêm ảnh ở Biên tập web. | Bánh nổi bật và bánh theo mùa lên Google
+
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
 
