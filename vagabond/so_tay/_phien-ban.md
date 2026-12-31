@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1326
+## v1327
 - Không đổi thao tác: bộ lọc Ca làm ở Bảng chấm công hiện đủ tên ca, trước đây tên dài bị cắt chỉ còn mẩu giờ.
 
 ## v1318

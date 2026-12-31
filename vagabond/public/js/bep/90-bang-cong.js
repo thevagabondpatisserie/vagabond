@@ -107,7 +107,7 @@ async function scrBangCong() {
   bcVe();
 }
 
-/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ). Từ v1326 giữ đủ tên khi cắt ra trùng nhau
+/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ). Từ v1327 giữ đủ tên khi cắt ra trùng nhau
    (cắt lấy đuôi thì tên ca chỉ còn mẩu giờ, không đọc được) và khi hàng đủ dài để mở thành danh sách dọc. */
 function bcTenChip(ten, moi) {
   var cat = function (s) { return s.length > 16 ? s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15) + '…' : s; };
