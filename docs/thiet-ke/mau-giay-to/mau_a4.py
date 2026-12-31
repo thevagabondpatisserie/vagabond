@@ -89,7 +89,7 @@ th{border-top:1.1mm solid #101214;border-bottom:.35mm solid #101214;padding:2mm 
 .band{position:absolute;left:0;right:0;bottom:49mm;background:#4FDCF2;padding:5mm 12mm 4mm;display:flex;justify-content:space-between;align-items:stretch}.band .l{width:62mm;display:flex;flex-direction:column;justify-content:space-between}.band i{color:#101214}.band .dc{font-size:9pt}.band .dc b{font-family:Plex}.band .to{font:400 62pt/.92 Vaga;text-align:right}.band .to small{font-size:30pt}.band .tl{font-weight:900;font-size:13pt}
 .cu{position:absolute;left:12mm;right:12mm;bottom:9mm;height:36mm;display:flex;gap:8mm}.cu .g1{width:52mm;font-size:8.2pt}.cu .g1 b{display:block;font-size:9pt;margin-bottom:1mm}.ky{flex:1;gap:5mm}.ky>div{border-top:.35mm solid #101214;padding-top:1.8mm}.ky u{font-size:7.6pt;color:#6d675f;margin-top:20mm}"""
     return css,f"""<div class="w">{word('#fff')}</div><div class="hd"><span>{CT['ten']}<br>MST {CT['mst']}</span><span style="text-align:right">{CT['dc']}<br>{CT['web']}</span></div><div class="r"></div>
-<div class="ti"><h1>{TEN[l][0]}<i>{TEN[l][1]}</i></h1><div><b>{SO[l]}</b><br>31/12/2026</div></div><div class="tin">{cap(tin(l))}</div>{bang(l)}
+<div class="ti"><h1>{TEN[l][0]}<i>{TEN[l][1]}</i></h1><div><b>{SO[l]}</b><br>31/12/2026{KG[l]}</div></div><div class="tin">{cap(tin(l))}</div>{bang(l)}
 <div class="band"><div class="l"><div>{dcong(l)}</div><div class="tl">Tổng cộng<i style="font-size:8.5pt">Total</i></div></div><div class="to">{tong(l)}<small> đ</small></div></div><div class="cu"><div class="g1">{duoi(l)}</div>{ky(l)}</div>"""
 # chu ky tu
 G={'V':r""" __   __
@@ -142,6 +142,7 @@ def ghep(w,b=11):
             for x,t in enumerate(d):
                 if t!=' ': o[y][k*b+max(0,y-2)+x]=t
     return '\n'.join(''.join(r).rstrip() for r in o)
+KG={'dmh':'','app':'<br>Kính gửi: Ban Giám đốc'}
 def B(l):
     H=ghep('VAGABOND')
     g='<div class="gc"></div>'
@@ -153,7 +154,7 @@ th{font-weight:700;padding:0 1.5mm 2.4mm 0;border-bottom:.4mm dashed #101214}td{
 .dn{position:absolute;left:12mm;right:12mm;bottom:11mm}.dc{line-height:1.7;align-items:baseline}.dc i{font-size:1em}.dc span{flex:1;display:flex;white-space:nowrap;overflow:hidden}.dc span:after{content:' ........................................................................................................................';flex:1;overflow:hidden;margin:0 2mm}.to{display:flex;justify-content:space-between;align-items:baseline;font:700 12pt/1 Plex}.to b{font:700 40pt/1 Plex;letter-spacing:-.05em;margin-right:.03em;word-spacing:-.25em}.g1 b{display:block}.g1{font-size:8.2pt}.ky{gap:5mm}.ky u{color:#6d675f;margin-top:21mm;border-top:.4mm dashed #101214;padding-top:1.5mm;font-size:7.8pt}"""
     sao='<div class="sao">'+'*'*140+'</div>'
     return css,f"""{sao}<pre>{e(H)}</pre>{sao}<div class="hd"><span>{CT['ten']}<br>MST {CT['mst']}</span><span style="text-align:right">{CT['dc']}<br>{CT['web']}</span></div>
-<div class="ti"><h1>{TEN[l][0]}</h1><div>{SO[l]}<br>31/12/2026</div></div><div class="tin">{cap(tin(l))}</div>{g}{bang(l)}
+<div class="ti"><h1>{TEN[l][0]}</h1><div>{SO[l]}<br>31/12/2026{KG[l]}</div></div><div class="tin">{cap(tin(l))}</div>{g}{bang(l)}
 <div class="dn">{g}{dcong(l)}{g}<div class="to"><span>TỔNG CỘNG<i style="font-weight:400;font-size:8.5pt;margin-top:1.5mm">Total</i></span><b>{tong(l)} đ</b></div>{g}<div class="g1">{duoi(l)}</div>{g}{ky(l)}</div>"""
 def C(l):
     css="""body{background:#fff}.cot{position:absolute;left:0;top:0;bottom:0;width:58mm;background:#4FDCF2}h1{position:absolute;left:9mm;top:VTOPmm;font:900 VCOpt/1 ID;letter-spacing:-.03em}h1 span{display:block;white-space:nowrap}
@@ -164,7 +165,7 @@ th{font-size:8.2pt;font-weight:700;padding:0 2.5mm 2mm 0;border-bottom:.9mm soli
 .app td:not(:last-child),.app th:not(:last-child){padding-right:1.8mm}.app td.g{font-size:8.2pt}.app td b{font-size:9pt}.app .tt{font-size:7.2pt}"""
     ds=['đơn đặt','hàng'] if l=='dmh' else ['giấy đề nghị','thanh toán']
     css=css.replace('VCO','98' if l=='dmh' else '78').replace('VTOP','8' if l=='dmh' else '14')
-    x=[('Số:','No.',f'<b>{SO[l]}</b><br>31/12/2026','')]+tin(l)
+    x=[('Số:','No.',f'<b>{SO[l]}</b><br>31/12/2026{KG[l]}','')]+tin(l)
     x=[(a,b,v.replace('Công ty TNHH Thực','Công ty TNHH<br>Thực').replace('Vân, Phường','Vân<br>Phường'),k) for a,b,v,k in x]
     return css,f"""<div class="cot"></div><h1>{''.join(f'<span>{d}</span>' for d in ds)}</h1>
 <div class="tr">{cap(x)}<div class="ph"><div class="g1">{duoi(l)}</div>{logo('40mm')}<b style="margin-top:4mm">CÔNG TY TNHH<br>PATISSERIE VAGABOND</b>MST {CT['mst']}<br>9 Trần Cao Vân<br>Phường Sài Gòn, TP.HCM<br>{CT['web']}</div></div><div class="ni">{bang(l)}</div>
@@ -177,7 +178,7 @@ th{font-size:8.2pt;font-weight:700;padding:1.8mm 2mm 1.8mm 0;border-top:.9mm sol
 .cu{position:absolute;left:12mm;right:12mm;bottom:42mm;height:38mm;display:flex;gap:8mm}.g1{width:52mm;font-size:8.2pt}.g1 b{display:block}.ky{flex:1;gap:5mm}.ky>div{border-top:.25mm solid #101214;padding-top:1.6mm}.ky u{font-size:7.6pt;margin-top:19mm}"""
     css=css.replace('VCO','93' if l=='dmh' else '56').replace('VTOP','15' if l=='dmh' else '26')
     return css,f"""<img class="ht" src="{tinh(HT[l],250)}"><div style="position:relative">{logo('42mm')}<div class="ct"><b>{CT['ten']}</b><br>MST {CT['mst']}<br>{CT['dc']}</div></div>
-<h1>{TEN[l][0].upper()}</h1><div class="ti"><span><b>{TEN[l][1]}</b></span><span>{SO[l]}</span><span>31/12/2026</span></div><div class="tin">{cap(tin(l))}</div>{bang(l)}
+<h1>{TEN[l][0].upper()}</h1><div class="ti"><span><b>{TEN[l][1]}</b></span><span>{SO[l]}</span><span>31/12/2026{KG[l].replace('<br>',' &nbsp; ')}</span></div><div class="tin">{cap(tin(l))}</div>{bang(l)}
 <div class="cu"><div class="g1">{duoi(l)}</div>{ky(l)}</div><div class="dn"><div class="l">{dcong(l)}<div class="tl">Tổng cộng<i>Total</i></div></div><div class="to">{tong(l)}<small> đ</small></div></div>"""
 HT={'dmh':1,'app':8}
 if __name__=='__main__':

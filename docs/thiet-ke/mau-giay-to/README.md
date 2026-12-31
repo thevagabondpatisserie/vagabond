@@ -5,7 +5,7 @@ Ngày 31/12/2026 anh Việt muốn làm lại toàn bộ giấy tờ của The V
 | Mẫu | Ý | Đi cặp với hoá đơn in nhiệt |
 |---|---|---|
 | 1. Tên hiệu | Chữ VAGABOND cắt từ logo phủ ngang trang, dải xanh chứa tổng tiền | Hướng 2 |
-| 2. Ký tự | Chữ VAGABOND xếp bằng ký tự, phông đều cột, kẻ đứt | Hướng 1 |
+| 2. Ký tự | Chữ VAGABOND xếp bằng ký tự, phông đều cột, kẻ đứt | Hướng 1, anh Việt đã chọn cho hoá đơn in nhiệt ngày 31/12/2026 |
 | 3. Khối chữ | Tên giấy cỡ rất lớn đè lên cột xanh, thông tin xếp cột trái | Chưa có |
 | 4. Giấy xanh | Cả trang xanh, hành tinh chấm, dải đen chứa tổng tiền | Hướng 3 |
 
@@ -21,3 +21,7 @@ Ngày 31/12/2026 anh Việt muốn làm lại toàn bộ giấy tờ của The V
 - Giữ đủ thông tin đang in: pháp nhân, mã số thuế, song ngữ, nhãn hiệu, xuất xứ, quy cách, dòng thuế, nội dung chuyển khoản, ba ô ký của giấy đề nghị.
 
 `mau_a4.py` và `chup.cjs` là mã dựng ảnh mẫu, không chạy trong app. Dựng lại: cài `@fontsource/ibm-plex-mono`, trỏ `PHONG_NPM` tới thư mục `node_modules/@fontsource`, máy có phông Inter Display và Playwright, rồi chạy `python3 mau_a4.py <thư mục ra> ABCD 2`.
+
+## Đã thử
+- In đen trắng: cả bốn mẫu vẫn đọc được. Mẫu 4 tốn mực nhất vì cả trang xanh và dải đen.
+- Đơn 25 dòng: cả bốn mẫu đều tràn trang đầu. Mẫu ảnh chỉ dựng cho một trang; bản thật phải có đầu trang gọn cho trang 2 trở đi, lặp lại đầu bảng, tổng tiền và ô ký nằm ở trang cuối.
