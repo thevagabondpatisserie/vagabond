@@ -16,7 +16,7 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.gia_von_kiem_ke_547 import _kho
 from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
-from vagabond.khung.kiem_that.tat_lo_545 import _phieu, _ton
+from vagabond.khung.kiem_that.tat_lo_545 import _kiem_ke, _phieu, _ton
 from vagabond.khung.kiem_that.thu_kho_dich_512 import _mon
 from vagabond.khung.kiem_that.thu_quy_tien_mat_628 import _tk
 
@@ -326,3 +326,22 @@ def _thu_kho_dem_mu():
 	la("một chuông", [x[:2] for x in gui], [("gd-1185@vi-du.vn", "Đếm lệch 1 món")])
 	dung("nêu số lệch: %s" % gui, bool(gui) and "máy 150, đếm 120, lệch -30" in gui[0][2])
 	la("chốt xong thấy hai cột", mo(), (0, 150))
+
+
+@ca("v1284 thật: sổ kho ERPNext, món tồn sổ cao hơn lượng nhận 30 ngày đứng đầu phiếu Đếm hôm nay; chỉ đọc, không đổi tồn")
+def _so_vo_ly_len_truoc():
+	cty = cong_ty()
+	kho = _kho_rieng(cty, "1279")[0]
+	dat, vo_ly = [_mon("NVLT-KT1279" + x) for x in "AB"]
+	for m, gia in ((dat, 9000), (vo_ly, 10)):
+		if not khong_nem("nhập " + m, lambda m=m, gia=gia: _phieu(cty, kho, m, 100, "Material Receipt", gia)):
+			return
+	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: t == kho):
+		la("tồn khớp lượng nhận: món đắt trước", [d["ma_hang"] for d in kiem_ke.lich_kho(kho, 10)["dong"]], [dat, vo_ly])
+		time.sleep(1.2)
+		if not khong_nem("sổ bị đẩy cao", lambda: _kiem_ke(cty, kho, vo_ly, 500, 10)):
+			return
+		la("phiếu kiểm kê không tính là hàng nhận", kiem_ke._da_nhan(kho, [dat, vo_ly], nowdate()), {dat: 100, vo_ly: 100})
+		la("tồn 500, nhận 100: lên đầu dù rẻ", [d["ma_hang"] for d in kiem_ke.lich_kho(kho, 10)["dong"]], [vo_ly, dat])
+	la("kho không phải kho bếp giữ cách cũ", [d["ma_hang"] for d in kiem_ke.lich_kho(kho, 10)["dong"]], [dat, vo_ly])
+	la("tồn giữ nguyên", [_ton(m, kho) for m in (dat, vo_ly)], [100, 500])

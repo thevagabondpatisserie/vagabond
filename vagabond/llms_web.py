@@ -28,7 +28,7 @@ def llms_txt(nd, ton, mua, bay=None, goc=GOC, duong_mon=None):
 	ra = ["# " + TIEM, ""]
 	if chu("seo_mt_trang_chu"):
 		ra += ["> " + chu("seo_mt_trang_chu"), ""]
-	ra.append("## Tiệm")
+	ra.append("## Cửa hàng")
 	ra.append("- Tên: " + TIEM)
 	ch = [c for c in ((nd.get("thong_tin") or {}).get("cua_hang") or []) if c.get("hien") and c.get("loai") != "bep"]
 	for c in ch:

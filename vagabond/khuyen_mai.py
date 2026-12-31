@@ -1950,7 +1950,7 @@ def the_web(km, hom_nay=None):
 	if km.get("cach_ma") == "Ma co dinh" and km.get("ma_co_dinh"):
 		ma = str(km["ma_co_dinh"]).strip().upper()
 	elif km.get("cach_ma") == "Ma dung mot lan":
-		dk.append("Mã dùng một lần, tiệm gửi riêng cho từng khách.")
+		dk.append("Mã dùng một lần, The Vagabond gửi riêng cho từng khách.")
 	if cint(km.get("sl_toi_thieu")) > 0:
 		dk.append("Đơn từ %d món." % cint(km["sl_toi_thieu"]))
 	thu = [TEN_THU[t] for t in THU_TRONG_TUAN if cint(km.get(t))]

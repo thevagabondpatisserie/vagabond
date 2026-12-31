@@ -62,7 +62,7 @@ def _cau():
 	c = cau_mon_moi("Cô", "Lan Giả", ["Bánh Giả"])
 	la("câu có chào đúng người, tên món, hỏi giữ bánh", c,
 		"Dạ em chào Cô Lan Giả ạ.\nVagabond vừa ra Bánh Giả, em gửi Cô xem ảnh trước ạ.\n"
-		"Cô thích thì nhắn em giữ bánh, tiệm giao tận nơi cho Cô nhé.")
+		"Cô thích thì nhắn em giữ bánh, The Vagabond giao tận nơi cho Cô nhé.")
 	la("chưa có món vẫn ra câu", "Vagabond vừa ra món mới, em gửi" in cau_mon_moi("", "", []), True)
 
 
