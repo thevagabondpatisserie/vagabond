@@ -67,6 +67,13 @@ def can_xoa(d, tep, gop_y, bay_gio):
 	return [t["name"] for t in co if int(t["vong"]) not in giu]
 
 
+def url_xoa(tep, bo):
+	"""THUẦN: đường dẫn được xoá khi bỏ các dòng `bo`. Nộp lại đúng video cũ thì Frappe cho hai bản dùng chung một đường dẫn, nên
+	còn dòng nào giữ thì chưa xoá (Codex #1311); dòng cuối cùng bỏ đi thì xoá hết."""
+	giu = {t.get("file_url") for t in tep or [] if t["name"] not in bo}
+	return sorted({t["file_url"] for t in tep or [] if t["name"] in bo and t.get("file_url")} - giu)
+
+
 def ghi_khuc(duong, vi_tri, b, tong):
 	"""Nối một khúc vào tệp tạm. Trả (số byte đang có, đã nhận khúc này chưa). Khúc gửi lại hay tới lệch chỗ thì không ghi,
 	chỉ báo đang có bao nhiêu để máy gửi tiếp từ đó. Khoá tệp nên hai lượt cùng khúc không nối hai lần."""
@@ -232,9 +239,10 @@ def _don_brief(ma, bay_gio):
 	from vagabond import brief_thiet_ke as B
 	doc = B._doc_khoa(ma)
 	bo = set(can_xoa(doc.as_dict(), [t.as_dict() for t in doc.tep], [g.as_dict() for g in doc.gop_y], bay_gio))
+	for url in url_xoa([t.as_dict() for t in doc.tep], bo):
+		for ten in frappe.get_all("File", filters={"attached_to_doctype": B.DT, "attached_to_name": ma, "file_url": url}, pluck="name"):
+			_xoa_file(ten)
 	for t in doc.tep:
 		if t.name in bo:
-			for ten in frappe.get_all("File", filters={"attached_to_doctype": B.DT, "attached_to_name": ma, "file_url": t.file_url}, pluck="name"):
-				_xoa_file(ten)
 			frappe.db.set_value("Vagabond Brief Tep", t.name, "file_url", "", update_modified=False)
 	return len(bo)

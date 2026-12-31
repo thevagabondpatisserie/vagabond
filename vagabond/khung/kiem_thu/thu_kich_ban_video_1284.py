@@ -196,6 +196,9 @@ def _xoa():
 	la("bản sửa đang chờ duyệt thì giữ bản có góp ý để so", x(B.TT_DUYET, [g(1, 3)]), [])
 	la("chờ duyệt lâu mấy cũng không xoá bản đang chờ", x(B.TT_GD, [], "2027-06-01"), ["b1"])
 	la("bỏ dở 30 ngày", (x(B.TT_SUA, [g(1)], "2027-01-18"), x(B.TT_SUA, [g(1)], "2027-01-19")), ([], ["b1", "b2", "b3"]))
+	chung = [t("b1", 1), t("b2", 2, url="/private/files/b.mp4"), t("b3", 3)]
+	la("nộp lại đúng video cũ: còn bản giữ thì chưa xoá tệp", (V.url_xoa(chung, {"b1"}), V.url_xoa(chung, {"b1", "b2"})), ([], ["/private/files/b.mp4"]))
+	la("bỏ hết thì xoá đủ", V.url_xoa(chung, {"b1", "b2", "b3"}), ["/private/files/a.mp4", "/private/files/b.mp4"])
 	d = {"duyet_luc": "2026-12-28 23:59:00", "doi_luc": "2026-12-29 08:00:00"}
 	la("duyệt xong: ngày 6 giữ, ngày 7 xoá hết", (x(B.TT_XONG, [], "2027-01-03", **d), x(B.TT_XONG, [g(1)], "2027-01-04", **d)), ([], ["b1", "b2", "b3"]))
 	la("màn báo đúng ngày xoá", (str(V.hen_xoa(B.TT_XONG, d["duyet_luc"])), V.hen_xoa(B.TT_DUYET, None)), ("2027-01-04", None))

@@ -131,8 +131,8 @@ def _video_nop():
 	ghi = lambda loai, kenh, td, dong, **k: tin.append((td.split(":")[0], k["nguoi_giu"]))
 	con = lambda ma: [(t["vong"], t["da_xoa"]) for t in B.chi_tiet(ma)["tep"] if t["video"]]
 
-	def nop(ma, so, byte=300000):
-		r = _tai(ma, "%s%012d" % (w["tag"], so), _mp4(w["tag"], so, byte))
+	def nop(ma, so, byte=300000, ruot=None):
+		r = _tai(ma, "%s%012d" % (w["tag"], so), _mp4(w["tag"], ruot or so, byte))
 		nen._DA_TAO.append(("File", r["ma"]))
 		dia.append(frappe.get_doc("File", r["ma"]).get_full_path())
 		return r["ma"], B.nop(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([r["ma"]]), "")
@@ -182,6 +182,19 @@ def _video_nop():
 			la("sáu ngày còn, bảy ngày hết", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), con(ma)), (0, 2, [(1, 1), (2, 1), (3, 1)]))
 			la("góp ý còn nguyên", [x["chu"] for x in B.chi_tiet(ma)["gop_y"]], ["0:12 cắt nhanh"])
 			la("chạy lại không xoá gì thêm", V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), 0)
+			# Bản 3 nộp lại đúng video bản 1: Frappe cho dùng chung tệp, dọn bản 1 không được làm mất video đang chờ duyệt.
+			m3 = _video(w, "khoa-gia-v4")["name"]
+			with _Doi(w["ds"]):
+				B.nhan(m3)
+			for so, ruot in ((21, 21), (22, 22), (23, 21)):
+				with _Doi(w["ds"]):
+					cuoi, _n = nop(m3, so, ruot=ruot)
+				if so < 23:
+					with _Doi(w["mkt"]):
+						B.tra_lai(m3, B.chi_tiet(m3)["ban_luu"], "Làm lại")
+			la("hai bản dùng chung tệp", dia[-1], dia[-3])
+			la("dọn bản 1, bản đang chờ còn xem được", (V.don_dem(nay, [m3], []), con(m3), bool(frappe.db.exists("File", cuoi)), os.path.exists(dia[-1])),
+				(1, [(1, 1), (2, 0), (3, 0)], True, True))
 			# Tải lên mà không nộp; gửi lại khúc cuối không sinh tệp thứ hai.
 			d2 = _video(w, "khoa-gia-v3")
 			with _Doi(w["ds"]):
