@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1318
 - Hướng dẫn máy có hình từng bước
-Mới: Mỗi máy có bài hướng dẫn theo việc, bước nào cũng có hình. Tủ đông, tủ mát có sẵn bốn bài, gồm rửa lưới lọc và hút bụi dàn nóng. Người nhận xem ngay trên màn Nhận tài sản. | Hướng dẫn máy có hình từng bước
+Mới: Mỗi máy có bài hướng dẫn theo việc, bước nào cũng có hình. Tủ đông, tủ mát, lò đối lưu, lò sàn, máy trộn bột, máy cán bột có sẵn bài dùng máy và vệ sinh, ghi rõ mã nước tẩy rửa trung tính. Người nhận xem ngay trên màn Nhận tài sản. | Hướng dẫn máy có hình từng bước
 Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
 
 ## v1317

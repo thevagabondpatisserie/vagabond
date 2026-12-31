@@ -117,6 +117,7 @@ def _ma_bai():
 		la("lần %d: bài cũ giữ mã" % lan, [x["k"] for x in bai[:-1]], cu)
 		la("lần %d: mã không trùng" % lan, len({x["k"] for x in bai}), len(bai))
 		bai = bai[1:]
+	la("bài mới đứng trước không lấy mã của bài sau", [x["k"] for x in hd.chuan_bai([moi, dict(moi, k="bai_1")])], ["bai_2", "bai_1"])
 	la("mã trùng gửi lên", len({x["k"] for x in hd.chuan_bai([dict(moi, k="a"), dict(moi, k="a"), moi, dict(moi, k="bai_1")])}), 4)
 
 

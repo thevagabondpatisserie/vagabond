@@ -27,7 +27,7 @@
 4. **Hình.** Ảnh Kho chụp thật tại máy luôn thắng; chưa có ảnh thì dùng hình nét máy vẽ sẵn (SVG trong app, không tải thêm).
    Bộ phận khó vệ sinh: thêm bước riêng, chụp ảnh gần, chạm lên ảnh để đặt dấu số,
    thêm ảnh lúc bẩn để so. Khung hình luôn 4:3 nên dấu số rơi đúng chỗ ở mọi cỡ màn.
-5. **Dùng lại theo model.** Máy cùng hãng và model dùng chung bài đã sửa gần nhất, khỏi soạn lại.
+5. **Dùng lại theo model.** Máy cùng hãng, model và loại dùng chung một bản đã sửa, khỏi soạn lại. Bản nằm ở bảng riêng Vagabond Huong Dan May, nên máy đổi model hay ngưng dùng thì bản của model cũ vẫn còn.
 6. **Màn Nhận tài sản.** Bước 2 là danh sách việc có hình, bấm vào đọc, đọc xong hiện Đã xem. Chỉ nhắc, không chặn bấm nhận.
 
 Lưu kèm bản đang xem: có người sửa chen giữa thì báo, không ghi đè. Chữ dài quá thì báo đúng chỗ, không tự cắt.
