@@ -11,9 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1271
+## v1276
 - Tin tự động: Zalo không gửi được thì gửi WhatsApp
 Mới: Khách không dùng Zalo nhận tin mời thêm ngày sinh, nhắc sinh nhật, đặt sớm hộp Tết qua WhatsApp. | Tin tự động: Zalo không gửi được thì gửi WhatsApp
+
+## v1269
+- Không đổi thao tác: hai đơn cùng món ghi sổ cùng lúc thì đơn sau trừ đúng số bánh còn lại, không phải chờ lượt trừ bù của giờ sau.
 
 ## v1266
 - Hoá đơn bán từ 01/01/2027: doanh thu và phải thu theo kênh
