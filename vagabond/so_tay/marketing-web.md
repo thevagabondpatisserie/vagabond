@@ -1275,7 +1275,7 @@ Từ khoá: gợi ý mua thêm, giao kèm cùng chuyến, uống kèm, ăn kèm,
 
 **Trước đây:** giỏ hàng chỉ có bánh khách chọn, không gợi ý món giao kèm.
 
-**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối DÙNG CHUNG NÂNG VỊ (giỏ có bánh) hoặc ĂN KÈM CHO HỢP (giỏ chỉ có đồ uống), lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
+**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối DÙNG CHUNG NÂNG VỊ: giỏ có bánh thì gợi ý đồ uống, giỏ chỉ có đồ uống thì gợi ý bánh, lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
 
 **Bạn cần làm**
 1. Marketing duyệt các cặp món ở màn Món đi kèm (mục dưới). Web chỉ dùng cặp Đã duyệt; món chưa có cặp thì gợi ý theo nhóm với câu chung.
