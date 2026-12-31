@@ -66,5 +66,11 @@ module.exports = [
   man('1283-2-gio', gio),
   man('1283-3-chuyen-khoan', async function (t) { await gio(t); if (await RONG(t)) { await t.click('[data-pt="Chuyển khoản"]'); } }),
   man('1283-4-ban', async function (t) { if (await RONG(t)) await t.click('#posxBan'); }),
-  man('1283-5-banh', async function (t) { await gio(t); await nhom('Bánh lạnh')(t); })
+  man('1283-5-banh', async function (t) { await gio(t); await nhom('Bánh lạnh')(t); }),
+  man('1283-6-dau-cot', async function (t) {
+    await gio(t); if (!(await RONG(t))) return;
+    await t.click('#posxBan'); await t.click('.posx-shban [data-ban="B3"]'); await t.waitForTimeout(300);
+    await t.$eval('.posx-cuon', function (o) { o.scrollTop = 0; });
+  }),
+  man('1283-7-khach', async function (t) { await gio(t); if (await RONG(t)) await t.click('#posxKhach'); })
 ];
