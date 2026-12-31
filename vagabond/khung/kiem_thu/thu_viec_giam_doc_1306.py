@@ -86,7 +86,7 @@ def _cua():
 		c = G._cho_anh()
 		la("đủ", ([x.get("kieu") for x in c["ds"]], c["khac"]), (["ra"], 1))
 	with um.patch.object(vcl, "danh_sach", lambda: {"ds": ds}), um.patch.object(ra_app, "ds", hong), um.patch.object(nd, "dem_cua_toi", hong):
-		la("rà và đếm đều hỏng", [x["ma"] for x in G._cho_anh()["ds"]], ["D1", "D2", "nghi"])
+		la("rà và đếm đều hỏng, không bảo duyệt", [(x["ma"], x["de_xuat"][:10]) for x in G._cho_anh()["ds"]], [("D1", "Chưa rà đượ"[:10]), ("D2", "Chưa rà đượ"[:10]), ("nghi", "Mở danh sách"[:10])])
 	with um.patch.object(vcl, "danh_sach", hong):
 		la("danh sách hỏng", G._cho_anh()["loi"], 1)
 	with um.patch.object(vcl, "danh_sach", lambda: {"ds": [_hs("A", cho_ai="Kế toán")]}), um.patch.object(ra_app, "ds", hong), um.patch.object(G, "_im_lang", wraps=G._im_lang) as im:

@@ -1458,7 +1458,7 @@ Từ khoá: hôm nay của giám đốc, việc chờ duyệt, bộ phận vư�
 |---|---|---|
 | Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | Bấm một dòng để mở đúng phiếu, đúng màn |
 
-Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyết, mỗi bộ phận đang ổn hay vướng, và AI hôm nay tốn bao nhiêu. Chỉ đọc, không đổi dữ liệu.
+Một màn gom việc mỗi sáng: việc chờ chính giám đốc quyết, bộ phận nào vướng, AI tốn bao nhiêu.
 
 **Các bước**
 1. Trên trang chủ bấm ô Hôm nay của giám đốc (ô nằm trên Việc cần làm, chỉ giám đốc thấy).
@@ -1478,7 +1478,6 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 **Lưu ý**
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
 - Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
-- Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 
 ## Phòng Sales trên Hôm nay của giám đốc
 Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
