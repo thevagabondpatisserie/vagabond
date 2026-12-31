@@ -259,7 +259,7 @@ def _():
 @ca("Tách ly: hành vi màn Tính tiền và Sửa hoá đơn")
 def _():
 	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "hanh_vi" / "tach_ly.js")], capture_output=True, text=True, timeout=60)
-	la("node", (r.returncode, "6 ca dat, 0 ca hong" in r.stdout), (0, True))
+	la("node", (r.returncode, "8 ca dat, 0 ca hong" in r.stdout), (0, True))
 
 
 @ca("1272 Codex PR #1322 vòng 2: máy A đang in, máy B sửa bill, rồi máy A báo giấy không ra: ly đã đổi vẫn chưa ra phiếu nên phải in bù; giấy ra được thì không in lại")
