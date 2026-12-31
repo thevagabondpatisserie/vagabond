@@ -2,8 +2,10 @@ import re,io,base64,sys,os
 import numpy as np
 from PIL import Image
 from html import escape as e
-R='/home/user/vagabond/vagabond/public'
-NM='/tmp/giay/node_modules/@fontsource'
+DAY=os.path.dirname(os.path.abspath(__file__))
+R=os.path.normpath(DAY+'/../../../vagabond/public')
+# npm i @fontsource/ibm-plex-mono; phong Inter cua may
+NM=os.environ.get('PHONG_NPM',DAY+'/node_modules/@fontsource')
 b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 def ff(n,p,w=400,st='normal',ur=''):
     return f"@font-face{{font-family:'{n}';font-weight:{w};font-style:{st};src:url(data:font/{'woff2' if p.endswith('2') else 'otf'};base64,{b64(p)}){';unicode-range:'+ur if ur else ''}}}"
@@ -89,14 +91,59 @@ th{border-top:1.1mm solid #101214;border-bottom:.35mm solid #101214;padding:2mm 
     return css,f"""<div class="w">{word('#fff')}</div><div class="hd"><span>{CT['ten']}<br>MST {CT['mst']}</span><span style="text-align:right">{CT['dc']}<br>{CT['web']}</span></div><div class="r"></div>
 <div class="ti"><h1>{TEN[l][0]}<i>{TEN[l][1]}</i></h1><div><b>{SO[l]}</b><br>31/12/2026</div></div><div class="tin">{cap(tin(l))}</div>{bang(l)}
 <div class="band"><div class="l"><div>{dcong(l)}</div><div class="tl">Tổng cộng<i style="font-size:8.5pt">Total</i></div></div><div class="to">{tong(l)}<small> đ</small></div></div><div class="cu"><div class="g1">{duoi(l)}</div>{ky(l)}</div>"""
-sys.path.insert(0,'/tmp/giay')
-def asc():
-    s=open('/tmp/giay/mau.py').read();a=s.index("G={'V'");b=s.index("HINH=")
-    d={};exec(s[a:b],d);return d['ghep']
+# chu ky tu
+G={'V':r""" __   __
+/_/\ /_/\
+\ \ \\ \ \
+\ \ \\ \ \
+\ \ \\ \ \
+\ \_\/ / /
+\____/_/""",'A':r""" _______
+/______/\
+\   _  \ \
+\  (_) \ \
+\   __ \ \
+\  \\  \ \
+\__\/\__\/""",'G':r""" _______
+/______/\
+\   ___\/
+\  \ ____
+\  \/_  /\
+\  \_\ \ \
+\______\/""",'B':r""" _______
+/______/\
+\   _  \ \
+\  (_) \/
+\   _  \ \
+\  (_) \ \
+\______\/""",'O':r""" _______
+/______/\
+\  ___ \ \
+\ \  \ \ \
+\ \  \ \ \
+\ \__\ \ \
+\______\/""",'N':r""" ___  __
+/__/\/_/\
+\  \\\ \ \
+\   \\ \ \
+\ \    \ \
+\ \\   \ \
+\_\/\__\/""",'D':r""" _______
+/______/\
+\  ___ \ \
+\ \  \ \ \
+\ \  \ \ \
+\ \_/  / /
+\_____/_/"""}
+def ghep(w,b=11):
+    o=[[' ']*110 for _ in range(7)]
+    for k,c in enumerate(w):
+        for y,d in enumerate(G[c].split('\n')):
+            for x,t in enumerate(d):
+                if t!=' ': o[y][k*b+max(0,y-2)+x]=t
+    return '\n'.join(''.join(r).rstrip() for r in o)
 def B(l):
-    G=asc();
-    src=open('/tmp/giay/mau.py').read();d={};exec(src[src.index("G={'V'"):src.index("HINH=")].replace("' ']*52","' ']*110"),d)
-    H=d['ghep']('VAGABOND')
+    H=ghep('VAGABOND')
     g='<div class="gc"></div>'
     css="""body{padding:11mm 12mm;background:#fff;font:400 8.6pt/1.5 Plex}pre{font:700 9.72pt/.98 Plex;margin:4mm 0 4mm;letter-spacing:0}i{font-style:normal;color:#6d675f}b{font-weight:700}
 .sao{height:3mm;overflow:hidden;white-space:nowrap;font:500 9pt/1 Plex;letter-spacing:0}.gc{border-top:.4mm dashed #101214;margin:3mm 0}.hd{display:flex;justify-content:space-between;margin-top:2.5mm}

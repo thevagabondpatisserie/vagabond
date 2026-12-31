@@ -20,4 +20,4 @@ Ngày 31/12/2026 anh Việt muốn làm lại toàn bộ giấy tờ của The V
 - Tổng tiền là chữ to nhất phần dưới. Kẻ ngang chia khối, không kẻ ô kín.
 - Giữ đủ thông tin đang in: pháp nhân, mã số thuế, song ngữ, nhãn hiệu, xuất xứ, quy cách, dòng thuế, nội dung chuyển khoản, ba ô ký của giấy đề nghị.
 
-`mau_a4.py` là mã dựng ảnh mẫu, để tham khảo bố cục, không chạy trong app.
+`mau_a4.py` và `chup.cjs` là mã dựng ảnh mẫu, không chạy trong app. Dựng lại: cài `@fontsource/ibm-plex-mono`, trỏ `PHONG_NPM` tới thư mục `node_modules/@fontsource`, máy có phông Inter Display và Playwright, rồi chạy `python3 mau_a4.py <thư mục ra> ABCD 2`.
