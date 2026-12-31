@@ -185,7 +185,7 @@ def _video_nop():
 				x = _tai(ma, "%s%012d" % (w["tag"], 31), b)
 				dia.append(frappe.get_doc("File", x["ma"]).get_full_path())
 				B.nop_goc(ma, B.chi_tiet(ma)["ban_luu"], json.dumps([x["ma"]]))
-			la("v1307 video gốc nộp sau duyệt có hạn riêng", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 8), [ma], []), frappe.db.exists("File", x["ma"])), (0, 1, None))
+			la("v1309 video gốc nộp sau duyệt có hạn riêng", (V.don_dem(frappe.utils.add_days(nay, 6), [ma], []), V.don_dem(frappe.utils.add_days(nay, 8), [ma], []), frappe.db.exists("File", x["ma"])), (0, 1, None))
 			la("góp ý còn nguyên", [x["chu"] for x in B.chi_tiet(ma)["gop_y"]], ["0:12 cắt nhanh"])
 			la("chạy lại không xoá gì thêm", V.don_dem(frappe.utils.add_days(nay, 7), [ma], []), 0)
 			# Bản 3 nộp lại đúng video bản 1: Frappe cho dùng chung tệp, dọn bản 1 không được làm mất video đang chờ duyệt.

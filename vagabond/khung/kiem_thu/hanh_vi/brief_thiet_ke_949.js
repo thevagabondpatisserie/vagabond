@@ -184,7 +184,7 @@ async function cham(a) {
   const truocR = a.chay('S.stack.length'), manR = String(a.tl.body.innerHTML);
   traLoi(Object.assign(brief(), { viec_da_co: 1, ten_giao: 'Mẫu' })); await nghi(); await nghi();
   ra.roi = [a.chay('S.stack.length') === truocR, String(a.tl.body.innerHTML) === manR, a.g.__bao[a.g.__bao.length - 1]];
-  /* v1307: brief đã duyệt vẫn nộp được ảnh gốc, không ra bản mới. */
+  /* v1309: brief đã duyệt vẫn nộp được ảnh gốc, không ra bản mới. */
   const GOC = { ma: 'G1', vong: 1, loai: 'Bản gốc', ten: 'goc.jpg', url: '/private/files/goc.jpg', anh: true };
   const xong = (them, q) => brief(Object.assign({ trang_thai: 'Đã duyệt', giu: '', duyet_luc: '2026-12-22 10:00:00' }, them || {}), q || { nop_goc: true });
   const co = q => !!a.tim(q);

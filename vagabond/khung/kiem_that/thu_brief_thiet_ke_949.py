@@ -166,7 +166,7 @@ def _mang_xa_hoi():
 	la("brief thật giữ nguyên", _dem_that(w["tag"]), that)
 
 
-@ca("v1307 brief đã duyệt: designer nộp thêm ảnh gốc, bản duyệt không đổi, bài đăng lấy ảnh gốc, bỏ tệp nhầm không mất tệp bản duyệt")
+@ca("v1309 brief đã duyệt: designer nộp thêm ảnh gốc, bản duyệt không đổi, bài đăng lấy ảnh gốc, bỏ tệp nhầm không mất tệp bản duyệt")
 def _anh_goc():
 	w, tin = _the_gioi(), []
 	that = _dem_that(w["tag"])

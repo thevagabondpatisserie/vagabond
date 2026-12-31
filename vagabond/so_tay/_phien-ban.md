@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1307
+## v1309
 - Nhận brief, nộp bản thiết kế
 - Nhận brief quay video, ghi góc quay
 - Góp ý và duyệt bản thiết kế

@@ -1,5 +1,5 @@
-/* v1307: brief đã duyệt nộp thêm ảnh gốc để đăng, chụp bằng ĐÚNG app_bep.js với máy chủ giả. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1307_anh_goc.cjs --che-do bat --khung 390x844 --ra /tmp/anh1307
+/* v1309: brief đã duyệt nộp thêm ảnh gốc để đăng, chụp bằng ĐÚNG app_bep.js với máy chủ giả. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1309_anh_goc.cjs --che-do bat --khung 390x844 --ra /tmp/anh1309
  */
 'use strict';
 var KHONG = { xem: true, sua: false, nhan: false, nop: false, nop_goc: false, danh_dau: false, duyet: false, huy: false, tao_bai: false, quay: false };
@@ -19,8 +19,8 @@ function sach(b) {
 async function mo(p) { await p.click('.gt[data-nhom="MKT"]'); await p.waitForSelector('[data-go="BRIEF"]'); await p.waitForTimeout(300); await p.click('[data-go="BRIEF"]'); await p.waitForSelector('[data-brf]'); await p.click('[data-brf]'); await p.waitForSelector('[data-brfxem]'); await p.waitForTimeout(500); }
 var GOC = [t('g1', 'Bản gốc', 'banh-khuc-cay-1080x1350-anh-1.jpg', '#b45309'), t('g2', 'Bản gốc', 'banh-khuc-cay-1080x1350-anh-2.jpg', '#7c3aed')];
 module.exports = [
-  { ten: 'v1307-1-designer', cho: '.gwrap', du_lieu: sach(brief({}, { nop_goc: true })), mo: mo },
-  { ten: 'v1307-2-da-chon', cho: '.gwrap', du_lieu: Object.assign(sach(brief({}, { nop_goc: true })), { upload_file: { message: { name: 'F1', file_name: 'anh-goc.png', file_url: hinh('#b45309', 'Ảnh gốc') } } }), mo: async function (p) {
+  { ten: 'v1309-1-designer', cho: '.gwrap', du_lieu: sach(brief({}, { nop_goc: true })), mo: mo },
+  { ten: 'v1309-2-da-chon', cho: '.gwrap', du_lieu: Object.assign(sach(brief({}, { nop_goc: true })), { upload_file: { message: { name: 'F1', file_name: 'anh-goc.png', file_url: hinh('#b45309', 'Ảnh gốc') } } }), mo: async function (p) {
     await mo(p); var cho = p.waitForEvent('filechooser'); await p.click('#brfNTep'); await (await cho).setFiles({ name: 'anh-goc.png', mimeType: 'image/png', buffer: Buffer.from('gia') }); await p.waitForSelector('#brfNopGoc'); await p.waitForTimeout(400); } },
-  { ten: 'v1307-3-da-nop', cho: '.gwrap', du_lieu: sach(brief({ tep: [t('d1', 'Bản nộp', 'ban-ghep-xem-truoc.jpg', '#0f766e')].concat(GOC) }, { nop_goc: true, tao_bai: true })), mo: mo }
+  { ten: 'v1309-3-da-nop', cho: '.gwrap', du_lieu: sach(brief({ tep: [t('d1', 'Bản nộp', 'ban-ghep-xem-truoc.jpg', '#0f766e')].concat(GOC) }, { nop_goc: true, tao_bai: true })), mo: mo }
 ];

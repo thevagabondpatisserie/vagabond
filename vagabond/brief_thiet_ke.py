@@ -66,7 +66,7 @@ NHAN_O = {"ten": "Tên việc", "loai": "Loại", "muc_dich": "Để làm gì, c
 	"nha_in": "Nhà in", "chat_lieu": "Chất liệu, số lượng",
 	"dung_cho": "In cho ai", "don_khach": "Đơn của khách", "thoi_luong": "Thời lượng", "kenh": "Kênh đăng", "kich_ban": "Kịch bản quay", "han": "Cần xong trước"}
 TOI_DA_TEP = 10
-# Tệp người làm nộp thêm sau khi duyệt, để đăng hay để in. Đứng riêng với bản nộp: bản đã duyệt không đổi (v1307).
+# Tệp người làm nộp thêm sau khi duyệt, để đăng hay để in. Đứng riêng với bản nộp: bản đã duyệt không đổi (v1309).
 T_NOP, T_GOC = "Bản nộp", "Bản gốc"
 TOI_DA_GOC = 30
 TOI_DA_GOP_Y = 40
