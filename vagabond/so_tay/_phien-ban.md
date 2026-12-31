@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1284
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ: tên trên hoá đơn khác tên quán
+Mới: Giao đơn sỉ không phải chọn kho, mỗi món tự trừ ở kho của nó. Hàng về kho nào thì món chờ ở kho đó tự trừ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Khai tên công ty hay hộ kinh doanh đứng tên hoá đơn riêng cho từng quán, tên quán giữ nguyên. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Việc Sales / Quầy: Mở Khách sỉ web, quán nào ghi Chưa khai ở dòng Hoá đơn đứng tên thì bấm vào khai mã số thuế. | Đơn sỉ: tên trên hoá đơn khác tên quán
+
 ## v1273
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 - Phiếu phạt: nhân viên xem và gửi ý kiến
