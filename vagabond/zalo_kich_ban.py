@@ -1583,6 +1583,10 @@ def _gia_tri_nhac_sinh_nhat(row, kh):
 	return nhac_sinh_nhat.gia_tri(row, kh)
 
 
+# v1283: anh Việt chọn "chỉ bù 9 khách Tết" lúc 07:39 ngày 31/12/2026. Chỉ dòng lỗi có TRƯỚC mốc này được mời lại.
+MOC_BU_TET = "2026-12-31 07:40:00"
+
+
 def quet_dat_som_tet(hom_nay):
 	"""v928: khách đồng ý Zalo, ngoài Danh sách không quảng cáo, có mua trong số ngày
 	đã đặt (0 là mọi khách), chưa nhận lời mời trong mùa Tết này -> dòng chờ.
@@ -1605,10 +1609,10 @@ def quet_dat_som_tet(hom_nay):
 		return 0
 	n_ngay = so_nguyen(c.get("so_ngay"), DAT_SOM_MUA_TRONG)
 	# v1271 (anh Việt 31/12/2026 chọn "chỉ bù 9 khách Tết"): khách không dùng Zalo bị lỗi TRƯỚC khi có đường
-	# WhatsApp được mời lại đúng một lần. Lần sau dòng lỗi luôn có chữ WhatsApp nên lại chặn như thường.
+	# WhatsApp, tới MOC_BU_TET, được mời lại đúng một lần. Lần sau dòng lỗi luôn có chữ WhatsApp nên lại chặn như thường.
 	# Dòng Chờ gửi quá 48 giờ (tác vụ dừng lâu, gui_hang_doi chưa kịp chuyển Bỏ qua)
 	# cũng không chặn khách, khớp với phép đếm dang_cho ở trên.
-	dk_mua, ts = "", [tu_mua, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
+	dk_mua, ts = "", [tu_mua, MOC_BU_TET, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
 	if n_ngay:
 		dk_mua = " and h.lan_cuoi >= %s"
 		ts.insert(0, hom_nay - timedelta(days=n_ngay))
@@ -1619,7 +1623,8 @@ def quet_dat_som_tet(hom_nay):
 		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')""" + dk_mua + """
 		and h.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban = 'dat_som_tet' and t.khach is not null and t.creation >= %s
-			and not (t.trang_thai = 'Lỗi' and t.loi like '%%(mã -118)%%' and t.loi not like '%%WhatsApp%%')
+			and not (t.trang_thai = 'Lỗi' and t.loi like '%%(mã -118)%%' and t.loi not like '%%WhatsApp%%'
+				and t.creation < %s)
 			and not (t.trang_thai = %s and t.loi = %s)
 			and not (t.trang_thai = %s and t.creation < %s))
 		order by h.lan_cuoi desc, h.name limit %s""", tuple(ts))
