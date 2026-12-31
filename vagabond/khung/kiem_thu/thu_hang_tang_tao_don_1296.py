@@ -96,6 +96,22 @@ def _hoa_don():
 	la("không phải việc của máy", [H.cho_hoa_don(_don(None)), H.cho_hoa_don(_don(cash=1000)), H.cho_hoa_don(o, "", 0, True), H.cho_hoa_don(None)], [None] * 4)
 
 
+@ca("v1296 đổi cách trả của hoá đơn ở Doanh số: Hàng tặng sang Tiền mặt hay chuyển khoản thì đơn thu lại đủ, đổi về Hàng tặng thì thôi thu; máy đoán, tạm tính, lý do thiếu, đơn đã có tiền thì giữ nguyên")
+def _theo_hoa_don():
+	from vagabond import hang_tang as G
+
+	o, ban = _don(), _don(None)
+	hd = lambda pt, **k: dict({"vgb_pt_thanh_toan": pt}, **k)  # noqa: E731
+	la("sang tiền mặt, chuyển khoản", [H.theo_hoa_don(o, hd(a), b)[1]["thanh_toan"] for a, b in (("Tiền mặt", True), ("Chuyển khoản", False))], ["tien_mat", "chuyen_khoan"])
+	la("đơn thu lại đủ", S.ap_than(o, {"hang_tang": H.theo_hoa_don(o, hd("Tiền mặt"), True)[0]}, SP, {})["con_thu"], 230000)
+	loai, ly, _l = G.soan_ly_do("V1", "Thử Hai")
+	tang = hd("Hàng tặng", vgb_tang_ma_ly_do="V1", vgb_tang_ly_do=ly)
+	la("về hàng tặng", H.theo_hoa_don(ban, tang, False), ({"ma": "V1", "them": "Thử Hai"}, {"thanh_toan": "hang_tang", "tang_ma": "V1", "tang_them": "Thử Hai"}))
+	la("giữ nguyên", [H.theo_hoa_don(o, hd("Tiền mặt", vgb_pt_do_may=1), True), H.theo_hoa_don(o, hd("Tiền mặt", vgb_tam_tinh=1), True), H.theo_hoa_don(o, hd(""), False),
+		H.theo_hoa_don(ban, hd("Tiền mặt"), True), H.theo_hoa_don(ban, hd("Hàng tặng", vgb_tang_ma_ly_do="V1", vgb_tang_ly_do=""), False), H.theo_hoa_don(_don(None, cash=1000), tang, False),
+		H.theo_hoa_don(o, dict(tang, vgb_tang_ly_do=G.soan_ly_do("V1", "Thử Duyên")[1]), False)], [None] * 7)
+
+
 @ca("v1296 lời cho khách và Sales: chip Hàng tặng, không thu; trang của đơn không đòi tiền, không hiện giá; sửa đơn không mời gửi QR; đơn thường như cũ")
 def _loi():
 	la("chip tiền", [t.tt_tien("hang_tang", 0)[k] for k in ("ma",)], ["tang"])
@@ -105,6 +121,26 @@ def _loi():
 	la("trang", (a["man"], a["tong"], a["an_gia"], a["con_tra"], "không cần thanh toán" in a["cau"]), ("hanh", 0, 1, 0, True))
 	la("đơn trả khi nhận", (b["tong"], b["an_gia"], "thanh toán khi nhận" in b["cau"]), (230000, 0, True))
 	la("sửa đơn", (SD.cau_tien({"loai": "chua_tra", "so": 5}, "hang_tang"), SD.goi_qr_ngay({"loai": "chua_tra"}, "hang_tang", "ERP")), ("Đơn hàng tặng, không thu tiền khách.", False))
+
+
+@ca("v1296 đơn Tạm mở Sửa đơn: điền tiếp được cách trả, lý do tặng, thay đổi hiện bằng chữ; đã chọn cách trả hay đã xác nhận thì vẫn khoá; đơn ngoài sổ ERP không thành hàng tặng")
+def _sua_tam():
+	f = lambda a, b, **k: len(SD.doi_khong_duoc(a, b, "Pancake", **k))  # noqa: E731
+	trong, thieu, du = dict(P, thanh_toan="", tang_ma="", tang_them=""), dict(P, tang_ma="", tang_them=""), dict(P, tang_ma="V1", tang_them="Thử Duyên")
+	la("đơn Tạm", [f(trong, du, tam=1), f(thieu, du, tam=1), f(trong, dict(trong, thanh_toan="tien_mat"), tam=1)], [0, 0, 0])
+	la("chặn", [f(trong, du, tam=1, so_erp=False), f(du, dict(P, thanh_toan="tien_mat"), tam=1), f(trong, du), f(du, dict(du, tang_them="Thử Hai")), f(du, du)], [1, 1, 1, 1, 0])
+	c = SD.thay_doi(trong, du)
+	dung("hiện cách trả và lý do, không hiện mã", "Cách trả: trống thành Hàng tặng" in c and any(x.startswith("Lý do tặng: trống thành ") and "Thử Duyên" in x for x in c) and "V1" not in str(c))
+	dung("mới chọn lý do, chưa gõ tên vẫn là thay đổi", SD.thay_doi(thieu, dict(du, tang_them="")))
+	la("không đổi thì không báo", SD.thay_doi(du, dict(du)), [])
+
+
+@ca("v1296 màn Sửa đơn chạy thật: đơn Tạm thiếu lý do hay chưa chọn cách trả thì chọn được và gửi đi đủ; đơn đã xác nhận thì khoá (hanh_vi/sua_don_780.js)")
+def _man_sua():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "sua_don_780.js")
+	r = subprocess.run(["node", tep, "", json.dumps(H.ds_ly_do())], capture_output=True, text=True, timeout=60)
+	gui = ["hang_tang", "V1", "Chị Thử"]
+	la("kết quả", json.loads((r.stdout or "{}").strip().splitlines()[-1]), [{"khoa": True, "mo_ly_do": True, "gui": gui}, {"khoa": False, "mo_ly_do": True, "gui": gui}, {"khoa": True, "mo_ly_do": False}])
 
 
 @ca("v1296 màn Tạo đơn chạy thật: chọn Hàng tặng thì ẩn Giảm giá, hiện loại rồi lý do, điền sẵn người nhận, Khách cần trả 0 đ; đổi cách trả thì bỏ hết (hanh_vi/tao_don_754.js)")

@@ -319,7 +319,7 @@ def _mo():
 	kho = _Kho(_don(), SO_OK)
 	kq = _chay(kho, sd.mo_sua_don, "DHT-1")
 	la("chế độ sửa", kq["sua"], {"ma": "DHT-1", "ma_don": "VGB2612D0001", "nguon": "ERP", "tong_cu": 820000,
-		"phien_ban": "2026-12-10 22:00:00", "giu_giam": 1, "trong_erp": 1})
+		"phien_ban": "2026-12-10 22:00:00", "giu_giam": 1, "trong_erp": 1, "tam": 0, "tt_cu": "chuyen_khoan"})
 	la("giá đã lưu, không theo bảng giá", kq["p"]["mon"][0]["gia"], 400000)
 	la("tổng của thẻ", kq["tong"]["tong"], 820000)
 	la("thẻ không mang mã nháp", [kq["ma"], kq["trang_thai"]], ["", "Nháp"])
