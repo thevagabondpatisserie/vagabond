@@ -167,6 +167,8 @@ def _():
 		tin("td:gx:%s:XE1" % v, chieu="Ra", trang_thai="Đã gửi")
 		la("lượt đầu đã nhận", W.tin_chat(doc(), gio), "da_gui")
 		frappe.db.set_value("Van Don", v, "giao_lai", 1, update_modified=False)
+		la("việc nền xếp từ lượt trước chạy muộn thì thôi, việc của lượt này thì gửi", [TD._con_giao(m, v, d, k) for m, k in (("dang_giao", "td:dg:" + v),
+			("sap_toi", "td:st:" + v), ("dang_giao", "td:dg:%s:L1" % v), ("sap_toi", "td:st:%s:L1" % v))], [False, False, True, True])
 		la("lượt giao lại: khung chat còn sẽ gửi", W.tin_chat(doc(), gio), "cho")
 		tin("td:dg:%s:L1" % v, chieu="Nội bộ", trang_thai="Đã nhận")
 		la("khung chat hết hạn: Zalo gửi đúng một tin mới", (W.quet([v]), W.quet([v]), len(goi)), (1, 0, 2))

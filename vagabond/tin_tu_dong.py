@@ -220,6 +220,8 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id", "giao_lai"], as_dict=True, for_update=True)
 	if not v:
 		return False
+	if ma != "tai_xe_huy" and khoa_van_don(ma, v)[:60] != khoa:
+		return False  # việc xếp từ lượt giao trước (hay chuyến xe trước) chạy muộn
 	if ma == "san_sang":
 		diem = ten_cua_hang(v.diem_pickup)
 		return v.trang_thai == "Chờ khách lấy" and bool(v.diem_pickup) and (not diem or diem == (gia_tri or {}).get("[Cửa hàng]"))
@@ -229,7 +231,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 		if ma != "sap_toi" and tin_giao_web.zalo_da_bao(v, khoa=True):
 			return False  # v1141: khách đã nhận link này qua Zalo
 		if ma == "goi_xe":
-			return khoa_van_don(ma, v)[:60] == khoa and (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
+			return (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
 		return bool(v.shipper) and v.kenh not in T.KENH_HANG_XE
 	return True
 
