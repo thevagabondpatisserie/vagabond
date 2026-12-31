@@ -2347,6 +2347,7 @@ function htCtVe() {
     '<div style="font-size:11.5px;font-weight:800;color:' + mau + '">' + h(htDsTen(d.trang_thai)) + '</div></div>' +
     '</div></div>';
   var soat = !d.chi_doc && d.trang_thai === 'Cho chi' && !d.da_doi_soat;
+  if (d.trang_thai !== 'Hoan thanh' && d.trang_thai !== 'Da huy') html += pvTheLo(d.lo_chi, 1);
   if (soat) html += '<div class="card" id="htSoat" style="padding:13px 14px;margin-top:11px"></div>';
 
   if (d.trang_thai === 'Da huy') {

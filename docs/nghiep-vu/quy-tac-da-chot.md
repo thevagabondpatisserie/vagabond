@@ -887,3 +887,10 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Phiếu hoàn tiền khách đi chung Lô chi MB (anh Việt 31/12/2026, v1288)
+- Kế toán hỏi hoàn tiền có chuyển qua lô không, anh Việt: "Lô cũng được". Phiếu Chờ chi, tiền chưa ra thì chọn được vào lô.
+- Không có đường ghi sổ mới: Kế toán bấm Ghi nhận các dòng đã khớp thì từng phiếu đi đúng hai bước đang có trên phiếu hoàn (Khớp lệnh chi, Hoàn thành), bắt buộc có uỷ nhiệm chi. Giám đốc duyệt lô không ghi sổ phiếu hoàn.
+- Nội dung chuyển khoản giữ cú pháp THE VAGABOND HOAN TIEN kèm mã hoá đơn, thêm mã phiếu HT ở cuối, vì một hoá đơn có thể có hai phiếu hoàn. Dòng tiền mang mã phiếu khác không tính cho phiếu này.
+- Đã chuyển lẻ thì lô chặn. Từ chối phiếu đang ở trong lô: chỉ nhắc.
+- Một nguồn `lo_chi_hoan_tien.py`; ca chốt `thu_lo_chi_hoan_tien_1288` (khung và bench).
