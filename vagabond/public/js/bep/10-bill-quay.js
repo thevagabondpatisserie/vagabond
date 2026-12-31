@@ -1728,7 +1728,7 @@ async function scrPosBill(name) {
     };
     if (nhap) {
       goi.items = JSON.stringify(posSua.mon.map(function (m) {
-        return { item_code: m.item_code, qty: m.qty, rate: m.rate, tuy_chon: (m.tc || []).join(', '), ghi_chu: m.gc || '', combo: m.combo || '', dong_goc: m.dong_goc || '' };
+        return { item_code: m.item_code, qty: m.qty, rate: m.rate, tuy_chon: (m.tc || []).join(', '), ghi_chu: m.gc || '', combo: m.combo || '', dong_goc: m.dong_goc || '', tach_tu: m.tach_tu || '' };
       }));
       goi.giam_gia = posSoTien(posSua.giam);
       goi.gia_theo_diem = 1;
@@ -2111,6 +2111,7 @@ function posGhiChuGoiThem(gc) {
    ngay dưới tên món để dễ nhận biết"). x là số ly đã ra phiếu. THUẦN. */
 function pbChipPhieuHtml(daIn, sl) {
   if (!(daIn > 0)) return '';
+  daIn = Math.min(daIn, sl);
   var con = sl - daIn;
   return '<span style="display:inline-block;margin-top:3px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;' +
     (con > 0 ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' +

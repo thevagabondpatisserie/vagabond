@@ -21612,7 +21612,7 @@ async function posSuaGiaVuaDoi(e, quay) {
   if (cau.indexOf('Bảng giá của điểm vừa đổi') < 0) return false;
   CFGBH = null;
   try { await cfgBanHang(); } catch (eC) { /* lần lưu sau máy chủ vẫn chặn */ }
-  var moi = ((posSua && posSua.mon) || []).filter(function (m) { return !m.dong_goc && !m.combo && !m.combo_ma && m.item_code !== POS_MA_PHI_GIAO; });
+  var moi = ((posSua && posSua.mon) || []).filter(function (m) { return !m.dong_goc && !m.tach_tu && !m.combo && !m.combo_ma && m.item_code !== POS_MA_PHI_GIAO; });
   var giaChung = await posDocGiaChung(moi), q = posDiemTheoQuay(quay), g = (q && q.gia_rieng) || {}, co = Object.prototype.hasOwnProperty;
   moi.forEach(function (m) {
     var gia = co.call(g, m.item_code) ? +g[m.item_code] || 0 : (co.call(giaChung, m.item_code) ? giaChung[m.item_code] : 0);
@@ -25600,7 +25600,7 @@ async function scrPosBill(name) {
     };
     if (nhap) {
       goi.items = JSON.stringify(posSua.mon.map(function (m) {
-        return { item_code: m.item_code, qty: m.qty, rate: m.rate, tuy_chon: (m.tc || []).join(', '), ghi_chu: m.gc || '', combo: m.combo || '', dong_goc: m.dong_goc || '' };
+        return { item_code: m.item_code, qty: m.qty, rate: m.rate, tuy_chon: (m.tc || []).join(', '), ghi_chu: m.gc || '', combo: m.combo || '', dong_goc: m.dong_goc || '', tach_tu: m.tach_tu || '' };
       }));
       goi.giam_gia = posSoTien(posSua.giam);
       goi.gia_theo_diem = 1;
@@ -25983,6 +25983,7 @@ function posGhiChuGoiThem(gc) {
    ngay dưới tên món để dễ nhận biết"). x là số ly đã ra phiếu. THUẦN. */
 function pbChipPhieuHtml(daIn, sl) {
   if (!(daIn > 0)) return '';
+  daIn = Math.min(daIn, sl);
   var con = sl - daIn;
   return '<span style="display:inline-block;margin-top:3px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;' +
     (con > 0 ? 'background:#fef3c7;color:#92400e' : 'background:#dcfce7;color:#166534') + '">' +

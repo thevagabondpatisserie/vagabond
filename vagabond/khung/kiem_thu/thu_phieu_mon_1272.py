@@ -84,7 +84,7 @@ class So:
 		cu = [t for t, _d in moi]
 		p.neo_luot_cu("HD1")
 		self.bill = [dict(d, name=self._ten("d")) for _t, d in moi]
-		p.ghi_sua("HD1", [[t, d["name"], d["qty"]] for t, d in zip(cu, self.bill) if t])
+		p.ghi_sua("HD1", p.cap_sua([(t, d["name"], d["qty"]) for t, d in zip(cu, self.bill) if t]))
 		return [d["name"] for d in self.bill]
 
 	def lay(self):
@@ -217,6 +217,47 @@ def _():
 		s.nhan("L1", [_luot("NUTR01", 1, ["Ít đá"])], False)
 		s.sua((s.bill[0]["name"], KO))
 		la("giờ nhận đơn", s.lay()[0]["luc"], "09:00")
+
+
+@ca("Tách ly (quầy bar báo 31/12): tách ly đã ra phiếu thì không in lại ly nào; dòng mới in một phần thì chỉ ly chưa in ra phiếu; tách rồi thêm ly thì ra đúng ly thêm")
+def _():
+	with _may() as s:
+		a, = s.them(_dong("NUTR01", 2, "Ít đá"))
+		s.lay()
+		a, b = s.sua((a, IT), (a, KO))
+		la("đã in cả hai", s.lay()[1], [])
+		s.sua((a, IT), (b, _dong("NUTR01", 2, "Không đá")))
+		la("thêm một ly vào dòng tách", s.lay()[1], [TRA_KO])
+	with _may() as s:
+		a, = s.them(IT)
+		s.lay()
+		a, = s.sua((a, _dong("NUTR01", 2, "Ít đá")))
+		s.sua((a, IT), (a, KO))
+		la("in một trong hai", s.lay()[1], [TRA_KO])
+	with _may() as s:
+		a, = s.them(_dong("NUTR01", 3, "Ít đá"))
+		s.lay()
+		s.sua((a, KO), (a, IT), (a, IT))
+		la("tách làm ba", s.lay()[1], [])
+
+
+@ca("Tách ly: giá ly tách lấy từ dòng đã lưu trên máy chủ, không theo giá màn gửi hay giá vừa đổi; trỏ sai món, sai dòng, dòng combo thì là món thêm mới")
+def _():
+	from vagabond import diem_ban as db
+
+	cu = {"D1": {"item_code": "TRA", "rate": 60000}, "D2": {"item_code": "KEM", "rate": 1, "vgb_combo_luong": 1}}
+	it = [{"item_code": "TRA", "dong_goc": "D1", "rate": 60000}, {"item_code": "TRA", "tach_tu": "D1", "rate": 5},
+		{"item_code": "BANH", "tach_tu": "D1", "rate": 7}, {"item_code": "KEM", "tach_tu": "D2", "rate": 7}, {"item_code": "TRA", "tach_tu": "X", "rate": 7}]
+	db.gia_dong_tach(it, cu)
+	la("giá", [x["rate"] for x in it], [60000, 60000, 7, 7, 7])
+	la("dòng giữ giá", db.dong_giu_gia_sua(it, cu), {0, 1})
+	la("bỏ dấu tách sai", [x.get("tach_tu") for x in it], [None, "D1", None, None, None])
+
+
+@ca("Tách ly: hành vi màn Tính tiền và Sửa hoá đơn")
+def _():
+	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "hanh_vi" / "tach_ly.js")], capture_output=True, text=True, timeout=60)
+	la("node", (r.returncode, "6 ca dat, 0 ca hong" in r.stdout), (0, True))
 
 
 @ca("1272 Codex PR #1322 vòng 2: máy A đang in, máy B sửa bill, rồi máy A báo giấy không ra: ly đã đổi vẫn chưa ra phiếu nên phải in bù; giấy ra được thì không in lại")

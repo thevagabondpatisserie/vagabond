@@ -7342,6 +7342,7 @@ def pos_sua_don(
 		dong_cu = {x.name: x.as_dict() for x in si.items}
 		gia_diem_sua = diem_ban.gia_rieng_cua_quay(si.get("vgb_quay"))
 		doi_sua = sum(_gia_combo_may_chu(r, (r.get("item_code") or "").strip()) for r in items)
+		diem_ban.gia_dong_tach(items, dong_cu)
 		mien_sua = diem_ban.dong_giu_gia_sua(items, dong_cu)
 		doi_sua += diem_ban.ap_gia_diem(items, None, gia_diem_sua, mien_sua)
 		if cint(gia_theo_diem):
@@ -7404,7 +7405,7 @@ def pos_sua_don(
 		from vagabond import phi_giao as _pg
 
 		# v1272: dòng nào giữ lại từ dòng nào, để phần đã ra phiếu làm món đi theo đúng ly.
-		dong_goc = {id(d): r["dong_goc"] for r, d in zip(items or [], rows) if r.get("dong_goc")}
+		dong_goc = {id(d): r.get("dong_goc") or r.get("tach_tu") for r, d in zip(items or [], rows)}
 		rows = _pg.gom(rows, 0)
 		if not rows:
 			frappe.throw("Hoá đơn phải còn ít nhất một món.")
@@ -7502,7 +7503,7 @@ def pos_sua_don(
 	else:
 		si.save()
 	if items is not None:
-		phieu_mon.ghi_sua(si.name, [[cu, x.name, flt(x.qty)] for cu, x in giu_lai])
+		phieu_mon.ghi_sua(si.name, phieu_mon.cap_sua([(cu, x.name, flt(x.qty)) for cu, x in giu_lai]))
 	frappe.db.commit()
 	_ghi_vet(name, "Sửa hoá đơn: %s" % (", ".join(doi) or "không đổi gì"), cach)
 	# Dem so lan sua de chip "Da sua" co cai ma loc: ban nhap sua tai cho
