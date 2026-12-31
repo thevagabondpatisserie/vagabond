@@ -14,7 +14,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1292
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Sửa: Đơn tặng mà ô người nhận đang để số người đặt, còn số người nhận gõ trong ô địa chỉ, thì vận đơn tự lấy đúng tên, số người nhận. Tin gửi khách không còn gọi khách bằng tên nhóm chat. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
-Việc Sales / Quầy: Đơn tặng: gõ tên, số người nhận vào đúng ô người nhận, không gõ vào ô địa chỉ. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+- Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Sửa: Tạo đơn: dán địa chỉ có kèm tên, số người nhận thì máy tự chuyển sang ô người nhận. Gắn thẻ Quà tặng thì ô người nhận tự mở. | Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Việc Sales / Quầy: Đơn tặng: xem lại tên, số ở ô người nhận trước khi bấm Tạo đơn. | Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 
 ## v1284
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay

@@ -4165,11 +4165,12 @@ Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý đ�
 **Địa chỉ giao**
 1. Mở sổ địa chỉ, bấm [[Thêm địa chỉ mới]], gõ số nhà và tên đường.
 2. Chọn một dòng gợi ý: hệ thống điền địa chỉ, Phường, Tỉnh và lấy vị trí để Tra phí chính xác.
-3. Khách nói theo quận, phường cũ thì ghi vào ô Địa chỉ cũ để đối chiếu; tài xế vẫn dùng địa chỉ mới.
+3. Khách nói theo quận, phường cũ thì ghi vào ô Địa chỉ cũ; tài xế vẫn dùng địa chỉ mới.
+4. Dán địa chỉ kèm tên, số khác người đặt: máy tự chuyển sang ô người nhận. Thẻ Quà tặng tự mở ô này.
 
 **Sổ địa chỉ tự có**
-- Nối hồ sơ khách là hệ thống tự thêm địa chỉ các đơn cũ của khách (đơn giao, đơn Pancake cùng số điện thoại), có chip Từ đơn cũ.
-- Quản trị hệ thống bấm [[Nhập]] ở mục Sổ địa chỉ khách để nhập một lần toàn bộ địa chỉ trên Pancake cho khách đã có hồ sơ. Không tạo hồ sơ khách mới, không nhập trùng.
+- Nối hồ sơ khách là hệ thống tự thêm địa chỉ các đơn cũ cùng số điện thoại, có chip Từ đơn cũ.
+- Quản trị hệ thống bấm [[Nhập]] ở mục Sổ địa chỉ khách để nhập một lần địa chỉ trên Pancake cho khách đã có hồ sơ, không nhập trùng.
 
 **Cửa hàng và bộ lọc**
 - Giao tận nơi: ô cửa hàng ghi Làm và giao từ (tên cửa hàng); phí giao tính từ cửa hàng đó. Nhận tại quầy ghi Khách nhận tại.

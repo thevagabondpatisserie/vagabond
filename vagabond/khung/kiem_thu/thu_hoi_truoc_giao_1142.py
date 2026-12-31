@@ -173,6 +173,31 @@ def _nhan_trong_dia_chi():
 	la("dặn người đặt chuyển link", H.khac_nguoi_nhan(v), True)
 
 
+@ca("Tạo đơn (anh Việt chọn 31/12/2026): dán địa chỉ có tên, số khác thì chuyển sang ô người nhận; thẻ Quà tặng tự mở ô người nhận; lựa chọn Sales đã bấm và người nhận đã điền thì giữ (hanh_vi/nguoi_nhan_1292.js)")
+def _tao_don_nhan():
+	D9 = "9 Đường Mẫu, Phường Thử"
+	bo = (("Người nhận: Thử Duyên - 0900000002, " + D9, {}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + ", người nhận Thử Duyên (SĐT: 0900 000 002)", {}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + " +84 900.000.002", {}, [0, "", "0900000002", D9 + " +84 900.000.002"]),
+		("Người nhận: Thử Duyên - 0900000002, " + D9, {"sdt": ""}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + " 0900000002", {"sdt": ""}, [1, "", "", D9 + " 0900000002"]),
+		(D9 + " 0900000001", {}, [1, "", "", D9 + " 0900000001"]),
+		(D9 + " 0900000002 hoặc 0900000003", {}, [1, "", "", D9 + " 0900000002 hoặc 0900000003"]),
+		(D9, {}, [1, "", "", D9]),
+		(D9 + " 0900000003", {"nguoi_nhan_la_nguoi_dat": 0, "ten_nhan": "Có Sẵn", "sdt_nhan": "0900000002"}, [0, "Có Sẵn", "0900000002", D9 + " 0900000003"]),
+		(D9 + " 0900000002", {"sales_chon": ["nguoi_nhan_la_nguoi_dat"]}, [1, "", "", D9 + " 0900000002"]),
+		(D9 + " 0900000002", {"tai_quay": 1}, [1, "", "", D9 + " 0900000002"]))
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nguoi_nhan_1292.js")
+	r = subprocess.run(["node", tep, json.dumps([x[:2] for x in bo])], capture_output=True, text=True, timeout=60)
+	kq = json.loads(r.stdout or "{}")
+	la("chạy được", r.stderr[-400:], "")
+	for (dc, co, nen), ra in zip(bo, kq["dc"]):
+		la("%r, sẵn có %r" % (dc, co), ra, nen)
+	la("thẻ Quà tặng: gắn, gắn rồi bỏ, bỏ khi đã điền, Sales đã chọn, nhận tại quầy", kq["qua"], [0, 1, 0, 1, 1])
+	la("Điền từ chat cũng tách; trợ lý đọc được người nhận thì theo trợ lý", kq["ai"], [["dia_chi", "ten_nhan", "sdt_nhan"],
+		[0, "Thử Duyên", "0900000002", "9 Đường Mẫu"], [0, "Anh Nhận", "0900000003", "9 Đường Mẫu 0900000003"]])
+
+
 @ca("tên khách trong tin (anh Việt 31/12/2026): tên nhóm chat có Vagabond không dùng để gọi khách, ở mọi tin Zalo; tên người thì giữ")
 def _ten_nhom():
 	from vagabond import tin_giao_web as W
