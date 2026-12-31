@@ -25,3 +25,14 @@ Ngày 31/12/2026 anh Việt muốn làm lại toàn bộ giấy tờ của The V
 ## Đã thử
 - In đen trắng: cả bốn mẫu vẫn đọc được. Mẫu 4 tốn mực nhất vì cả trang xanh và dải đen.
 - Đơn 25 dòng: cả bốn mẫu đều tràn trang đầu. Mẫu ảnh chỉ dựng cho một trang; bản thật phải có đầu trang gọn cho trang 2 trở đi, lặp lại đầu bảng, tổng tiền và ô ký nằm ở trang cuối.
+
+## Mẫu 3 bản sửa (sau góp ý của Codex)
+![Mẫu 3 bản sửa](mau-3-sua.jpg)
+![Mẫu 3 bản sửa, đơn hai trang](mau-3-sua-hai-trang.jpg)
+
+- Nằm trọn vùng in 180 x 267 mm theo lề 15 mm đã chốt trong `vagabond/mau_in/le_in.py`.
+- Bỏ cột xanh suốt trang, bảng dùng hết chiều ngang; xanh chỉ còn một khối sau tên giấy.
+- Có trang tiếp nối: đầu trang gọn, lặp đầu bảng, số chứng từ và số trang; tổng tiền, ô ký ở trang cuối. Đã thử tổng gần 1,9 tỷ.
+- Giấy đề nghị tách Tổng hồ sơ, Trừ đã tạm ứng, Đề nghị chuyển; thêm tên chủ tài khoản, mã số thuế nhà cung cấp, ký hiệu hoá đơn.
+- Đơn đặt hàng thêm hạn thanh toán và ghi rõ đơn giá chưa gồm thuế.
+- Bố cục chỉ dùng bảng và khối thường. Chưa chạy thử trên wkhtmltopdf; ngắt trang trong ảnh đặt tay theo số dòng. Hai việc này làm khi áp mẫu được chọn.
