@@ -513,3 +513,5 @@ from vagabond.khung.kiem_that import thu_khach_da_lay_1293  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chip_hieu_1289  # noqa: F401,E402
 # v1292 hoá đơn trả ngay một phần, còn lại công nợ: gom phiếu đòi nợ, thu tiền, sổ cái.
 from vagabond.khung.kiem_that import thu_gom_no_hon_hop_1292  # noqa: F401,E402
+# v1311 kho story: Dùng lại ra một nháp có hình riêng, bản cũ mất hình vẫn còn; đăng tay không tự đăng.
+from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402

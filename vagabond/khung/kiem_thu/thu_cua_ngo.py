@@ -240,6 +240,8 @@ CUA_NGO = {
 		"gui_giam_doc", "gd_dong_y", "gd_tra_lai", "gan_sao", "chu_de_ds", "chu_de_luu",
 		# v774 AI sửa theo góp ý, câu mở bài, giọng văn AI Marketing tự sửa.
 		"viet_lai_ai", "dung_mo_bai", "giong_ai", "luu_giong_ai"],
+	# v1311 Kho story: ghi món, hạn dùng; tạo bản nháp mới từ story đã đăng (vẫn phải duyệt).
+	"kho_story.py": ["dung_lai", "ghi"],
 	# v672 Google Posts: nút Kết nối Google và đường Google trả về (cả hai chỉ
 	# quản trị hệ thống, đường trả về đòi mã trạng thái gắn với người bấm).
 	"mxh.py": ["gg_bat_dau", "gg_ket_noi_xong"],

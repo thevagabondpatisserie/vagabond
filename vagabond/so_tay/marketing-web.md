@@ -791,7 +791,7 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 - Ô đỏ khi chọn giờ: kênh đó có bài trong 2 giờ. Ô mờ: đã có bài đúng giờ, không chọn được.
 - Facebook xếp lưới theo ảnh số 1 (lưới trên màn là dự kiến).
 
-- Story không có chữ kèm, không có sticker.
+- Story không có chữ kèm. Cần sticker: xem mục Đăng tay story để gắn sticker.
 - Người không có quyền duyệt bấm [[Gửi Marketing duyệt]].
 
 ## Đăng tay bài đã duyệt và ghi Đã đăng
@@ -813,6 +813,60 @@ Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống 
 - Chỉ bấm Đã đăng khi bài đã hiện trên kênh. Đủ kênh thì bài chuyển Đã đăng.
 - Muốn sửa bài đã duyệt mà chưa kênh nào lên: bấm [[Trả về nháp để sửa]], rồi duyệt lại.
 - Huỷ bài (biểu tượng thùng rác trên đầu màn) chỉ được khi chưa kênh nào lên.
+
+## Đăng tay story để gắn sticker
+Từ khoá: story, sticker, link story, nhạc story, bình chọn, đăng tay story, chép link
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Đăng tay để gắn sticker]] |
+
+Sticker link, nhạc, bình chọn chỉ gắn được trong app Instagram, Facebook trên điện thoại. Story nào cần sticker thì bật Đăng tay: hệ thống không tự đăng, tới giờ hẹn nhắn Marketing.
+
+**Các bước**
+1. Mở story, bật [[Đăng tay để gắn sticker]].
+2. Chạm Link cần gắn. Story đã ghi món có trang trên web thì hệ thống điền sẵn link; chưa có thì dán vào.
+3. Chọn Lúc đăng, bấm Duyệt. Các kênh chuyển sang Chờ đăng tay khi tới giờ.
+4. Bấm link trong tin nhắc: mở thẳng đúng story. Bấm [[📋 Chép và mở app]]: hình sang app, link đã chép sẵn.
+5. Trong app: thêm sticker Link rồi dán, chọn nhạc, đăng. Quay lại bấm [[Đã đăng]].
+
+**Lưu ý**
+- Tắt Đăng tay thì story tự đăng như cũ. Story đã duyệt muốn đổi thì bấm Trả về nháp để sửa trước.
+- Cần chép lại link: bấm [[📋 Chép link]] ngay trên story.
+
+## Kho story: tìm story đã đăng và Dùng lại
+Từ khoá: kho story, story cũ, dùng lại, xào lại, đăng lại story, hạn dùng, món trong hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, Bản thảo, chủ đề Story, thẻ Đã đăng | [[🔁 Dùng lại]] |
+
+Story mất khỏi kênh sau 24 giờ nhưng hình vẫn nằm lại trong app. Muốn đăng lại thì bấm một nút, khỏi tìm tệp.
+
+**Các bước**
+1. Mở Bài đăng mạng xã hội, chạm Bản thảo, chọn chủ đề Story, chạm thẻ Đã đăng.
+2. Tìm theo tên hay món, hoặc lọc: Hạn dùng, Món, Đăng gần nhất.
+3. Bấm [[🔁 Dùng lại]]: hệ thống tạo bản nháp mới, chép sẵn hình, tên, món, hạn dùng, kênh.
+4. Xem lại hình, chọn Lúc đăng, rồi duyệt như thường.
+
+**Lưu ý**
+- Chỉ story đăng từ màn này mới có trong kho. Story đăng thẳng bằng điện thoại không tự vào; tải hình lên màn này rồi bật Đăng tay để hình nằm lại.
+- Bấm Dùng lại hai lần chỉ ra một bản nháp. Bỏ hình ở bản nháp thì story cũ còn nguyên hình.
+- Cùng một hình đăng nhiều lần thì hiện một dòng, ghi đã đăng mấy lần.
+- Hình hết hạn vẫn dùng lại được, hệ thống chỉ hỏi lại và nhắc ở bảng Kiểm.
+
+## Ghi món và hạn dùng cho story
+Từ khoá: món trong hình, hạn dùng lại, chưa kiểm hạn, hết hạn, story hết hạn, không gắn món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Hạn dùng lại]] |
+
+Ghi một lần để sau này lọc được story theo món và biết hình nào còn dùng được.
+
+**Các bước**
+1. Mở story (nháp hay đã đăng đều được), chạm dòng Món, chọn món trong hình. Hình không gian, lời chúc thì chọn Không gắn món.
+2. Chạm Hạn dùng lại: Dùng quanh năm khi hình không ghi ngày, giá, ưu đãi; Dùng tới ngày khi hình có ghi.
 
 ## Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA
 Từ khoá: tự đăng, đăng tự động, kết nối kênh, thử lại, đang đăng, token Meta, Facebook, Instagram, Threads, Zalo OA, bài viết OA
