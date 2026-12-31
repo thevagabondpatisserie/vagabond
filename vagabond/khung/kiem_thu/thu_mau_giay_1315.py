@@ -302,3 +302,17 @@ def _ke_hoach():
 	for x in ("02/01/2027", "BẢN NHÁP, CHƯA CHỐT", "2 phiếu yêu cầu", "YC-1", "YC-2", "2 phiếu quá hạn", "Bánh Giả", "12 Cái", "Kem Giả", "1.250,5 Gram", "Đường Giả", "12.500 Gram", "Bếp trưởng"):
 		dung("có " + x, x in c)
 	dung("chốt rồi thì không ghi nháp", "NHÁP" not in _chu(gn.ke_hoach(dict(doc, docstatus=1), {"ten_mon": lambda m: m})))
+
+
+@ca("v1315 chữ ký gắn tay từ trước: ảnh JPG, WEBP vẫn hiện trên giấy; tệp không phải ảnh thì trống, không vỡ tờ")
+def _nhung():
+	try:
+		from PIL import Image
+	except ImportError:
+		return
+
+	for dang in ("PNG", "JPEG", "WEBP"):
+		b = io.BytesIO()
+		Image.new("RGB", (60, 20), (10, 10, 10)).save(b, dang)
+		dung(dang, ck.nhung(b.getvalue()).startswith("data:image/png;base64,iVBOR"))
+	la("không phải ảnh", [ck.nhung(x) for x in (b"", None, b"<svg/>", b"%PDF-1.4")], ["", "", "", ""])

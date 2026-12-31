@@ -172,6 +172,20 @@ def data_url(png):
 	return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
+def nhung(du):
+	"""Ảnh chữ ký đã lưu thành chữ nhúng thẳng vào giấy. Ảnh gắn tay trên Desk có thể là JPG, WEBP: đổi sang PNG vì trình
+	dựng PDF không đọc được WEBP. Không phải ảnh thì chuỗi rỗng."""
+	if (du or b"")[:4] == b"\x89PNG":
+		return data_url(du)
+	try:
+		anh = _mo(du)
+	except KhongThayNet:
+		return ""
+	ra = io.BytesIO()
+	anh.convert("RGBA").save(ra, "PNG")
+	return data_url(ra.getvalue())
+
+
 def ban_theo_luc(ban, luc):
 	"""Bản chữ ký đang dùng vào lúc ký. ban: [(lúc tạo, tệp)] mọi thứ tự. Ký trước khi có chữ ký thì lấy bản đầu tiên."""
 	ds = sorted((str(b[0]), b[1]) for b in ban or [])
@@ -237,8 +251,7 @@ def vgb_chu_ky(nguoi, luc=None):
 		nho = frappe.local.vgb_chu_ky = {}
 	if khoa not in nho:
 		ten = ban_theo_luc(_tep(nguoi), luc)
-		png = _noi_dung(ten) if ten else b""
-		nho[khoa] = data_url(png) if png[:4] == b"\x89PNG" else ""
+		nho[khoa] = nhung(_noi_dung(ten)) if ten else ""
 	return nho[khoa]
 
 

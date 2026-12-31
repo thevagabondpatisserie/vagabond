@@ -99,6 +99,16 @@ def _rieng_tu():
 		dung("đường dẫn riêng tư", t.file_url.startswith("/private/files/"))
 		dung("giấy vẫn đọc được", ck.vgb_chu_ky(a).startswith("data:image/png;base64,"))
 		la("chạy lại", ck.dua_ve_rieng_tu(a), 0)
+		b = io.BytesIO()
+		from PIL import Image
+
+		Image.new("RGB", (300, 120), (255, 255, 255)).save(b, "JPEG")
+		j = frappe.get_doc({"doctype": "File", "file_name": "kt1315-%s.jpg" % frappe.generate_hash(length=8), "is_private": 1,
+			"content": b.getvalue(), "attached_to_doctype": "User", "attached_to_name": a, "attached_to_field": ck.O}).insert(ignore_permissions=True)
+		frappe.db.set_value("File", j.name, "creation", add_days(now_datetime(), 1), update_modified=False)
+		frappe.db.set_value("User", a, ck.O, j.file_url, update_modified=False)
+		frappe.local.vgb_chu_ky = None
+		la("chữ ký JPG gắn tay vẫn ra giấy", ck.vgb_chu_ky(a), ck.nhung(b.getvalue()))
 	finally:
 		_don_tep(a)
 

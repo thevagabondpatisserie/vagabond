@@ -118,7 +118,8 @@ def vgb_giay_don_mua(doc):
 
 	kho = doc.get("set_warehouse") or (doc.get("items")[0].get("warehouse") if doc.get("items") else "") or ""
 	dc, nguoi = doc_giao(cai_dat_giao(), kho)
-	n = frappe.db.get_value("Supplier", doc.get("supplier"), ["custom_ma_ipos", "custom_dia_chi_ipos", "tax_id"], as_dict=True) or {}
+	# Đọc cả bản ghi vì hai ô iPOS tạo trên site, máy cài mới không có cột.
+	n = frappe.get_cached_doc("Supplier", doc.get("supplier")) if doc.get("supplier") else {}
 	lap = doc.get("owner") if "@" in str(doc.get("owner") or "") else ""
 	return mg.to_safe(dung(doc, {
 		"dac_diem": vgb_dac_diem_in, "viet_tat": frappe.db.get_value("Company", doc.get("company"), "abbr") or "",
