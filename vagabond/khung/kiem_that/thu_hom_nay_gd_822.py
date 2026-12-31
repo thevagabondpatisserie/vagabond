@@ -155,10 +155,23 @@ def _ben_cho_that():
 	try:
 		frappe.set_user(gd)
 		vai = vcl.vai_cua(gd)
-		dong = [x for x in vcl._viec_ho_so_tt(vai) + vcl._viec_nop_quy(vai) if str(x["ma"]).startswith(tag)]
+		# Codex #1363: khoá nguồn đọc vào bản ghi của ca TRƯỚC khi truy vấn, không đọc hồ sơ thật rồi mới lọc.
+		cua_ca, that, khoa = [t for _d, t in nen._DA_TAO if str(t).startswith(tag)], frappe.get_all, []
+
+		def chi_cua_ca(dt, *a, **k):
+			if dt in ("Vagabond Ho So TT", "Vagabond Nop Quy"):
+				khoa.append(dt)
+				k["filters"] = dict(k.get("filters") or {}, name=["in", cua_ca])
+			return that(dt, *a, **k)
+
+		with patch.object(frappe, "get_all", chi_cua_ca), patch.object(vcl, "_viec_tra_truoc", lambda vai: []):
+			dong = vcl._viec_ho_so_tt(vai) + vcl._viec_nop_quy(vai)
+		la("đã khoá nguồn đọc cả hai bảng", khoa, ["Vagabond Ho So TT", "Vagabond Nop Quy"])
 		la("từng dòng chờ ai", {x["ma"][len(tag) + 1:]: x["ben_cho"] for x in dong}, {"NHAP": "Thu mua", "NHAPGD": "", "FIN": "Kế toán", "GD": "", "CHI": "Kế toán",
 			"QGD": "", "QKHAC": "Người nhận tiền", "QTRONG": "Kế toán"})
-		r = ra_app.mot(tag + "-GD")["row"]
+		# Phép rà trên sao kê thật do ca v976 giữ; ở đây không đọc sao kê.
+		with patch.object(ra_app, "_sepay", lambda *a: {}), patch.object(ra_app, "_goi_y", lambda *a: []):
+			r = ra_app.mot(tag + "-GD")["row"]
 		c = T.cho_anh(dong, [r], {})
 		la("khối chỉ còn ba việc của giám đốc", (sorted(x["ma"][len(tag) + 1:] for x in c["ds"]), c["khac"]), (["GD", "NHAPGD", "QGD"], 5))
 		dung("việc nào cũng có đề xuất", all(x["de_xuat"] for x in c["ds"]))
