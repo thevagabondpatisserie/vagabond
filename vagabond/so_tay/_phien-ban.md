@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1302
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ thành phẩm chỉ ghi vỏ lấy ra nên không còn hiện để cộng vào BTP sẵn. Bếp ghi tên bánh vào cột Mã món thì dòng đó vẫn được đọc. | Số từ giấy bếp: món hiện chữ cam
+
 ## v1301
 - Bảng thông báo ở phân hệ Nhân sự
 Sửa: Ghim tin, chọn Một nhân viên nay có đủ tên người đang làm có tài khoản app. | Bảng thông báo ở phân hệ Nhân sự
