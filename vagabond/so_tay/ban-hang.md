@@ -1835,14 +1835,15 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 |---|---|
 | Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
 | Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
-| Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó, báo dư là đúng |
-| Món không có trong danh sách | Bấm [[Thêm mã]] ở bảng rồi đếm |
+| Bánh giao hỏng mang về tủ | Đếm cả, báo dư là đúng |
+| Món không có trong danh sách | Bấm [[Thêm mã]] rồi đếm |
 | Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
 
 **Lưu ý**
+- Quầy: từ 20:00, đếm món nào mới hiện số Còn của món đó.
 - Lệch chỉ để nhắc, không chặn chốt ngày, không trừ tồn kho.
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
-- Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
+- Sales đếm trong hôm nay. Quầy đếm khi bảng chưa chốt.
 
 ## Số từ giấy bếp: điền Bếp làm và BTP sẵn
 Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ lệnh sản xuất, phiếu cân mẻ, máy đọc giấy, bếp làm, BTP sẵn, bếp không nhập số
