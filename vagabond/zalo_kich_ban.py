@@ -44,6 +44,8 @@ import json
 import re
 from datetime import date, datetime, timedelta
 
+from vagabond.ten_goi import la_ten_nhom
+
 DT_KB = "Vagabond Kich Ban Zalo"
 DT_TIN = "Vagabond Tin Zalo Khach"
 
@@ -557,7 +559,7 @@ def ten_goi(ten):
 	trống. Không được để Zalo hiện "Chúc mừng sinh nhật 0901234567".
 	"""
 	t = re.sub(r"\s+", " ", str(ten or "")).strip()
-	if not t or re.fullmatch(r"[\d\s+().-]+", t):
+	if not t or re.fullmatch(r"[\d\s+().-]+", t) or la_ten_nhom(t):
 		return "Quý khách"
 	if t.isupper():
 		t = " ".join(w.capitalize() for w in t.lower().split(" "))

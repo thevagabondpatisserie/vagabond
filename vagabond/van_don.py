@@ -163,6 +163,8 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 	"""
 	if not _la_sales():
 		frappe.throw("Chỉ sales tạo được vận đơn.")
+	from vagabond.hoi_truoc_giao_thuan import nguoi_trong_dia_chi
+
 	pid = ""
 	if si_name:
 		si = frappe.db.get_value(
@@ -185,8 +187,8 @@ def tao_van_don(si_name=None, ma_don=None, khach=None, sdt=None, dia_chi=None,
 			dia_chi = sa.get("full_address") or sa.get("address") or ""
 			khach = khach or (o.get("bill_full_name") or "")
 			sdt = sdt or (o.get("bill_phone_number") or "")
-			nguoi_nhan = (sa.get("full_name") or "").strip()
-			sdt_nhan = (sa.get("phone_number") or "").strip()
+			nguoi_nhan, sdt_nhan = nguoi_trong_dia_chi(dia_chi, o.get("bill_phone_number"),
+				(sa.get("full_name") or "").strip(), (sa.get("phone_number") or "").strip())
 	from vagabond.xep_tuyen import buoi_tu_khung
 
 	tag_gio = (tag_gio or "").strip()
@@ -373,17 +375,20 @@ def _tu_pancake(o):
 	phone_number la nguoi nhan tai dia chi giao. Goi nguoi nhan khong duoc thi
 	shipper goi nguoi dat de thuong luong, nen phai giu ca hai.
 	"""
+	from vagabond.hoi_truoc_giao_thuan import nguoi_trong_dia_chi
 	from vagabond.xep_tuyen import buoi_tu_khung
 
 	sa = o.get("shipping_address") or {}
 	gio, the = _tach_the(o)
+	ten_nhan, sdt_nhan = nguoi_trong_dia_chi(sa.get("full_address") or sa.get("address"), o.get("bill_phone_number"),
+		(sa.get("full_name") or "").strip(), (sa.get("phone_number") or "").strip())
 	return {
 		"khach": (o.get("bill_full_name") or sa.get("full_name") or "").strip(),
 		"sdt": (o.get("bill_phone_number") or sa.get("phone_number") or "").strip(),
 		# Số người đặt đúng như đơn gốc, trống là đơn không ghi. Ô sdt ở trên có lúc là số người nhận.
 		"sdt_dat": (o.get("bill_phone_number") or "").strip(),
-		"nguoi_nhan": (sa.get("full_name") or "").strip(),
-		"sdt_nhan": (sa.get("phone_number") or "").strip(),
+		"nguoi_nhan": ten_nhan,
+		"sdt_nhan": sdt_nhan,
 		"tag_gio": gio,
 		"buoi": buoi_tu_khung(gio),
 		"phuong": _phuong(sa),
