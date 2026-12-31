@@ -38,7 +38,7 @@ def _giao_lai():
 		if not d:
 			return
 		_keo()
-		x = _vd_giao(d, giao, booking_id="XE-1309", kenh="Ahamove", roi_bep_luc=NGAY + " 09:00:00", kiem_hop_luc=NGAY + " 08:50:00", xn_so_lan=2, tg_tt="Đã gửi")
+		x = _vd_giao(d, giao, booking_id="XE-1309", kenh="Ahamove", roi_bep_luc=NGAY + " 09:00:00", kiem_hop_luc=NGAY + " 08:50:00", xn_so_lan=2, tg_tt="Da gui")
 		thu, so = flt(_vd(d["ma"]).tien_thu_ho), _so_sach(d["ma"])
 		nem("đang giao thì chưa hẹn lại", lambda: vd.hen_giao_lai(x, NGAY_LAI, "13h - 15h"))
 		viec, bat = _viec()
