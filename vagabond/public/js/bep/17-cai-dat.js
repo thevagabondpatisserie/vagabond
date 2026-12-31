@@ -1486,7 +1486,7 @@ function xlVe() {
       '<div style="font-size:11.5px;color:#98a2b3">' + htTien(x.tien) + ' trong kỳ</div></div>' +
       '<div style="text-align:right;font-size:12px">' +
       '<span style="color:#98a2b3">' + h(x.tu || 'chưa xếp') + '</span><br>' +
-      '<b style="color:' + (x.len ? '#0f766e' : '#b45309') + '">' + h(x.sang) + '</b></div></div>';
+      '<b style="color:' + (x.len ? '#0f766e' : '#b45309') + '">' + h(x.sang || 'Khách sỉ, bỏ hạng') + '</b></div></div>';
   }).join('') + '</div>';
 
   if ((xlData.tong || 0) > doi.length) {

@@ -479,6 +479,8 @@ def toi():
 	# web) thì khối điểm trên trang không mời "Đặt bánh và dùng điểm".
 	from vagabond.diem_web import HANG_CAM_TIEU
 	ra['diem_dung_duoc'] = 0 if str((hang or {}).get('ten_hang') or kh.get('vgb_hang') or '').strip().upper() in HANG_CAM_TIEU else 1
+	if kh and _la_khach_si(kh['name']):
+		ra.update(hang=None, diem_dung_duoc=0)
 	return ra
 
 
@@ -633,8 +635,12 @@ def _phan_moi(kh, noi_dia):
 	vi = _vi(kh["name"], hn)
 	if _qua_da_cap(kh["name"], noi_dia, tv.get("qua_chao_mung")):
 		qua["da_nhan"] = 1
+	si = _la_khach_si(kh["name"])
+	if si:
+		# mo 0, da_nhan 1: trang không mời nhận quà chào mừng hay quà sinh nhật theo hạng.
+		qua.update(mo=0, da_nhan=1)
 	tao = kh.get("creation")
-	return {"ho_so": ho_so, "anh": anh, "muc": muc, "vi": vi, "qua": qua, "tien_do": _tien_do(kh["name"]),
+	return {"ho_so": ho_so, "anh": anh, "muc": muc, "vi": vi, "qua": qua, "tien_do": None if si else _tien_do(kh["name"]),
 		"vi_cho": len(vi_du_dieu_kien(kh, noi_dia, hn)),
 		"ma_tv": kh["name"], "tu_nam": str(tao)[:4] if tao else "", "tu_thang": thang_nam(tao)}
 
@@ -913,6 +919,8 @@ def nhan_qua(quay=None):
 	if ly or not kh:
 		return {'ok':0, 'ly_do':ly or 'ho_so_thieu', 'thieu':[] if ly else ['ten', 'sinh_nhat', 'dong_y']}
 	khach = kh["name"]
+	if _la_khach_si(khach):
+		return {'ok':0, 'ly_do':'khach_si'}
 	crm._ho_so(khach, tao=True)
 	frappe.db.sql("select name from `tabVagabond Ho So CRM` where name = %s for update", (khach,))
 	tv = _ho_so_tv(khach)
@@ -1055,6 +1063,16 @@ LY_VI = {
 }
 
 
+# Người cài đã chọn đúng nhóm hay đúng tên khách thì khách sỉ vẫn nhận.
+DOI_TUONG_DICH_DANH = ("Theo nhom khach", "Khach chi dinh")
+
+
+def _la_khach_si(khach):
+	from vagabond.gia_si_don import khach_si
+
+	return khach_si(khach)
+
+
 def xet_vi(km, khach, sinh_nhat, sdt, hom_nay, la_nv=None):
 	"""Khách có đủ điều kiện nhận mã Ví quà của chương trình hôm nay không,
 	CHƯA xét đã nhận trong kỳ. Trả (hạn mã, lý do). Một nguồn cho trang thành
@@ -1065,6 +1083,8 @@ def xet_vi(km, khach, sinh_nhat, sdt, hom_nay, la_nv=None):
 	ok, ly, cuoi = ky_vi(km, sinh_nhat, hom_nay)
 	if not ok:
 		return None, LY_VI.get(ly, ly)
+	if _la_khach_si(khach) and (km.get("doi_tuong") or "Moi khach") not in DOI_TUONG_DICH_DANH:
+		return None, "khách sỉ không nhận quà của khách lẻ"
 	if la_nv is None:
 		la_nv = khuyen_mai._la_sdt_nhan_vien(sdt)
 	# Số nhân viên không nhận quà khách (giống quà chào mừng), trừ chương

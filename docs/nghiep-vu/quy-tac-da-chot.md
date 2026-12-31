@@ -827,6 +827,13 @@
 - Nguyên liệu theo công thức của món pha tại chỗ vẫn trừ ở kho đầu hoá đơn (`vgb_kho_xuat`).
 - Người mua trên hoá đơn sỉ lấy theo thứ tự: công ty Mặc định trong sổ công ty của khách (chung với Madeleine), công ty duy nhất trong sổ khi hồ sơ chưa có mã số thuế, hồ sơ khách, rồi Bán cho người tiêu dùng. Không đổi tên quán để ra đúng hoá đơn.
 
+## Khách sỉ tách hẳn khỏi ưu đãi khách lẻ, mã khách sỉ là KS (anh Việt chọn 31/12/2026, v1284)
+- Anh hỏi: "Hay đặt là KS (Khách sỉ) cho giống KL? Mà KS có được dùng những ưu đãi của KL không". Anh chọn "Không, tách hẳn khách sỉ" và "Đổi cả 5 quán đang có".
+- Khách sỉ là khách thuộc NHÓM khách sỉ, một nguồn `gia_si_don.khach_si`. Khách lẻ, công ty có giá hợp đồng vài món vẫn là khách lẻ, giữ điểm và hạng.
+- Không tích điểm, không xét hạng, không giảm theo hạng, không dùng điểm, không nhận Ví quà, quà chào mừng, quà theo đơn, hộ chiếu, tin điểm. Hạng máy từng xếp thì lượt xét đêm gỡ.
+- Điểm đã cộng giữ nguyên trong sổ, chờ anh Việt quyết. Khuyến mãi chung cho mọi khách, mã đền bù, chương trình cài đích danh nhóm sỉ vẫn áp.
+- Mã khách sỉ mới là KS và sáu số. Đổi mã SI đang có là việc làm tay trên site sau khi lên bản, số tiền trên chứng từ không đổi.
+
 ## Giá hợp đồng sỉ chờ duyệt: hệ thống soát giá vốn rồi đề xuất, Kế toán vẫn là người duyệt (anh Việt yêu cầu 30/12/2026, v1259)
 - Kế toán duyệt là giá áp luôn, giám đốc không xác nhận thêm (giữ luật 17/12/2026, v890). Đề xuất không tự duyệt, không chặn nút nào.
 - So giá vốn nguyên liệu với giá sỉ đã bỏ thuế. Công thức thiếu giá thì ghi Chưa đủ số, không ra số non. Một nguồn `gia_si.danh_gia`, giá vốn lấy từ `gia_von_tam.von_va_gia_le`.

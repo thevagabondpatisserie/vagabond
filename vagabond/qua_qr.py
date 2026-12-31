@@ -149,6 +149,7 @@ def _da_tra_lai(si):
 def nguon(don):
 	"""Đơn gốc của một quyền: {don, tien (tiền bánh khách trả), khach, luc, xong (đã trả đủ), huy}. None là không có đơn."""
 	from vagabond import khuyen_mai as K
+	from vagabond.gia_si_don import khach_si
 
 	don = str(don or "").strip()
 	if S.la_ma(don):
@@ -160,7 +161,7 @@ def nguon(don):
 		# Hoàn tiền đi trên hoá đơn của đơn, sổ đơn không đổi theo.
 		tra = sum(_da_tra_lai(si) for si in frappe.get_all("Sales Invoice", filters={"custom_pancake_id": don, "is_return": 0, "docstatus": 1}, pluck="name"))
 		return {"don": don, "tien": _tien_banh(o) + tra, "khach": _khach_cua_sdt(d.sdt), "luc": d.creation, "huy": tt in S.DA_HUY or tt in (4, 5),
-			"xong": flt(d.phai_tra) > 0 and (flt(d.da_tra) >= flt(d.phai_tra) - 0.5 or tt == S.TT_DA_NHAN) and (d.nguon or "") not in K.NGUON_KHONG_GIAM_HANG}
+			"xong": not khach_si(_khach_cua_sdt(d.sdt)) and flt(d.phai_tra) > 0 and (flt(d.da_tra) >= flt(d.phai_tra) - 0.5 or tt == S.TT_DA_NHAN) and (d.nguon or "") not in K.NGUON_KHONG_GIAM_HANG}
 	si = frappe.db.get_value("Sales Invoice", don, ["name", "docstatus", "is_return", "vgb_huy", "vgb_tam_tinh", "custom_nguon",
 		"vgb_pt_thanh_toan", "customer", "creation", "custom_pancake_id", "vgb_quay"], as_dict=True)
 	if not si or cint(si.is_return):
@@ -171,7 +172,7 @@ def nguon(don):
 
 	khach = si.customer if not str(si.customer or "").startswith(KHACH_LE) else ""
 	return {"don": don, "tien": _tien_hd(don) + _da_tra_lai(don), "khach": khach, "luc": si.creation, "huy": bool(cint(si.vgb_huy) or si.docstatus == 2),
-		"xong": not cint(si.vgb_tam_tinh) and (si.vgb_pt_thanh_toan or "") not in ("Hàng tặng", "Công nợ")
+		"xong": not khach_si(khach) and not cint(si.vgb_tam_tinh) and (si.vgb_pt_thanh_toan or "") not in ("Hàng tặng", "Công nợ")
 			and (si.custom_nguon or "") not in K.NGUON_KHONG_GIAM_HANG and bool(str(si.vgb_quay or "").strip())}  # chỉ hoá đơn lập tại quầy; hoá đơn Pancake kéo về không có mã quầy
 
 
@@ -344,6 +345,10 @@ def nhan(ma=None):
 		khach, ly = tv._khach_hoac_tao("0" + nd[-9:]) if not ly else (None, ly)
 		if not khach:
 			return {"ok": 0, "ly_do": ly}
+	from vagabond.gia_si_don import khach_si
+
+	if khach_si(khach):
+		return {"ok": 0, "ly_do": "khach_si"}
 	# Hồ sơ khách trước, quyền sau: hai mã của cùng một khách cũng xếp hàng, nên trần mỗi khách không bị lách.
 	tv.khoa_ho_so(khach)
 	q = _quyen(ma, khoa=True)

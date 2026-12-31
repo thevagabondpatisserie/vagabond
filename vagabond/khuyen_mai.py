@@ -252,6 +252,10 @@ def _hop_doi_tuong(km, khach, sdt):
 	if not khach:
 		return False, "chương trình này phải chọn khách hàng trước"
 	if dt == "Theo hang khach":
+		from vagabond.gia_si_don import khach_si
+
+		if khach_si(khach):
+			return False, "khách sỉ hưởng giá sỉ riêng, không áp ưu đãi theo hạng"
 		hang = frappe.db.get_value("Customer", khach, "vgb_hang") or ""
 		ds = [h.strip().upper() for h in _dong(km.get("hang_khach"))]
 		if hang.upper() not in ds:
@@ -463,6 +467,10 @@ def _uu_dai_hang(khach, nguon):
 		return None
 	hang = frappe.db.get_value("Customer", khach, "vgb_hang")
 	if not hang:
+		return None
+	from vagabond.gia_si_don import khach_si
+
+	if khach_si(khach):
 		return None
 	h = frappe.db.get_value(
 		"Vagabond Hang Khach", hang, ["name", "ten_hang", "giam_gia", "bat"], as_dict=True

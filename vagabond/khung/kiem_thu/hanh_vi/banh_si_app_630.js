@@ -313,8 +313,12 @@ async function moGia() {
     m.g.bsiSheetXhd({ name: 'SI1', xhd: { le: 1, ten_cty: 'Bán cho người tiêu dùng' }, cong_ty: [] });
     bang('chưa khai thì ô trống', mo.pop(), ['SI1', { mac_dinh: 1 }]);
     m.g.bsiSheetXhd({ name: 'SI1', xhd: x, cong_ty: [{ ten_cty: 'A', mst: '1', mac_dinh: 1 }, { ten_cty: 'B', mst: '2', mac_dinh: 0 }] });
+    dung('ít lựa chọn thì không cần ô tìm', !q(sheet(m), 'input'));
     bam(qa(sheet(m), '.shi')[1]);
     bang('chọn công ty khác thì đặt mặc định', mo.pop(), ['SI1', { ten_cty: 'B', mst: '2', mac_dinh: 1 }]);
+    var nhieu = []; for (var i = 1; i <= 8; i++) nhieu.push({ ten_cty: 'Công ty giả ' + i, mst: String(i), mac_dinh: 0 });
+    m.g.bsiSheetXhd({ name: 'SI1', xhd: x, cong_ty: nhieu });
+    dung('từ tám công ty trở lên có ô tìm nhanh, không có nút quét mã', !!q(sheet(m), 'input') && !q(sheet(m), '#shQuet'));
   });
 
   await ca('v1255 kho thiếu bánh vẫn giao được: báo món chờ, chi tiết đơn hiện món chờ; trừ đủ thì không hiện', async function () {

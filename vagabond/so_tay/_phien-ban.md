@@ -14,9 +14,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1284
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 - Đơn sỉ: tên trên hoá đơn khác tên quán
+- Khách sỉ không dùng điểm, hạng, quà của khách lẻ
 Mới: Giao đơn sỉ không phải chọn kho, mỗi món tự trừ ở kho của nó. Hàng về kho nào thì món chờ ở kho đó tự trừ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Khai tên công ty hay hộ kinh doanh đứng tên hoá đơn riêng cho từng quán, tên quán giữ nguyên. | Đơn sỉ: tên trên hoá đơn khác tên quán
 Việc Sales / Quầy: Mở Khách sỉ web, quán nào ghi Chưa khai ở dòng Hoá đơn đứng tên thì bấm vào khai mã số thuế. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Mới: Khách sỉ không tích điểm, không xét hạng, không nhận quà và voucher thành viên. Điểm đã có giữ nguyên trong sổ. Khách sỉ mới mang mã KS. | Khách sỉ không dùng điểm, hạng, quà của khách lẻ
 
 ## v1273
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt

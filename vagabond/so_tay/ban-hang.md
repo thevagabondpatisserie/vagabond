@@ -272,6 +272,31 @@ Khách thuộc hạng đang bật phần trăm giảm thì máy tự giảm ngay
 - Đơn GrabFood, BeFood, GreenSM Food, ShopeeFood và Khách sỉ không giảm theo hạng.
 - Phần trăm giảm của từng hạng: việc này do giám đốc quyết.
 
+## Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+Từ khoá: khách sỉ, mã KS, mã SI, điểm khách sỉ, hạng khách sỉ, quán sỉ tích điểm, voucher khách sỉ, KL, khách lẻ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Thu ngân | Khách hàng, Bán tại quầy | Không có nút riêng |
+
+Khách thuộc nhóm Khách sỉ đã có giá sỉ riêng, nên hệ thống tách khỏi chương trình thành viên.
+
+**Khách sỉ không có**
+- Tích điểm khi mua, dùng điểm ở quầy, trên web, trên link đơn.
+- Hạng thành viên và phần giảm theo hạng.
+- Quà chào mừng, quà sinh nhật, Ví quà, hộ chiếu bánh, tin Zalo báo điểm.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Khách sỉ hưởng giá sỉ riêng nên không áp điểm, hạng, quà của khách lẻ. | Khách này là quán sỉ. Nhóm khách khai nhầm thì nhờ Kế toán đổi nhóm |
+
+**Lưu ý**
+- Điểm quán đã có từ trước vẫn nằm trong sổ, chỉ không dùng được.
+- Mã đền bù, chương trình cài riêng cho nhóm khách sỉ hay đúng tên quán thì vẫn dùng được.
+- Khách lẻ, công ty có giá hợp đồng vài món mà không ở nhóm Khách sỉ thì vẫn tích điểm như thường.
+- Khách sỉ mới mang mã KS và sáu số. Mã SI cũ vẫn tìm được cho tới khi đổi sang KS.
+
 ## Phát voucher vào Ví quà thành viên
 Từ khoá: ví quà, ví quà thành viên, voucher thành viên, quà sinh nhật, voucher tháng sinh nhật, phát vào ví quà, trang thành viên, mã dùng một lần, chỉ người nhận dùng, số lần nhận, mỗi năm một lần
 
