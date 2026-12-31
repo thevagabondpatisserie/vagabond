@@ -102606,8 +102606,7 @@ function brfVe(d) {
   if (d.trang_thai === 'Cần sửa' && (d.ly_do_tra || so)) {
     html += '<div class="card" style="padding:12px 14px;background:#fef2f2;border:1.5px solid #fecaca"><div style="font-size:14px;font-weight:700;color:#991b1b">' + (d.sua_in ? 'Cần sửa mẫu in' : 'Bản ' + vong + ' bị trả lại') + (so ? ', còn ' + so + ' góp ý chưa sửa' : '') + '</div>' +
       (d.ly_do_tra ? '<div style="font-size:14px;color:#7f1d1d;margin-top:4px;line-height:1.5;white-space:pre-line">' + h(d.ly_do_tra) + '</div>' : '') +
-      (d.sua_in ? '<div style="font-size:14px;color:#4b5563;margin-top:8px;line-height:1.5">' + (q.sua ? 'Đổi kích thước, chất liệu thì bấm Sửa yêu cầu. ' : 'Đổi kích thước thì nhờ người giao brief bấm Sửa yêu cầu. ') + 'Nộp file mới, duyệt lại mẫu là xin báo giá tiếp.' +
-        (d.sua_in.link ? ' Link đã gửi nhà in vẫn dùng được, trang đang báo cập nhật file.' : '') + '</div>' : '') + '</div>';
+      (d.sua_in ? '<div style="font-size:14px;color:#4b5563;margin-top:8px;line-height:1.5">' + (q.sua ? 'Đổi kích thước: bấm Sửa yêu cầu.' : 'Đổi kích thước: nhờ người giao brief.') + ' Đổi file: nộp bản mới.</div>' : '') + '</div>';
   }
   if (dangNop) {
     html += '<div class="card" style="padding:14px"><div class="brf-n">Bản ' + (vong + 1) + (lam ? '' : ' <span>(nộp giúp designer)</span>') + '</div>' +
@@ -102767,12 +102766,13 @@ function dinLoiTraGia(d, g, m) {
   return ['The Vagabond đã nhận báo giá ' + d.ten + ': ' + dinSo(g.so_luong) + ' cái, tổng ' + money(g.tong) + ' đ, tức ' + dinSo(g.don_gia) + ' đ một cái.',
     vi + dinSo(m.don_gia) + ' đ một cái.', 'Nhờ Quý đơn vị xem lại giúp mức tổng ' + money(m.tong) + ' đ, đã gồm thuế. Trân trọng cảm ơn.'].join('\n');
 }
-/* Kết quả soát của một báo giá, chỉ người duyệt giá thấy. */
+/* Kết quả soát của một báo giá, chỉ người duyệt giá thấy: một dòng tóm tắt, chi tiết bấm mới mở (AGENTS bep điều 17). */
 function dinSoat(x, s) {
   if (!s) return '';
-  var m = s.muc_tieu;
-  return (s.dau.length ? s.dau.map(function (c) { return '<div class="din-n ' + (c.muc === 'r' ? 'r' : 'w') + '">' + h(c.chu) + '</div>'; }).join('') : '<div class="din-n">Không thấy điểm bất thường so với giá cũ và các báo giá khác.</div>') +
-    (m ? '<div class="din-n"><b>Nên đề nghị ' + dinSo(m.don_gia) + ' đ một cái</b>, tổng ' + money(m.tong) + ' đ, bớt ' + money(m.bot) + ' đ.<div class="brf-c" style="margin-top:8px"><button class="btn gh brf-nho" data-dintra="' + h(x.ma) + '">Chép lời thương lượng</button></div></div>' : '');
+  var m = s.muc_tieu, n = s.dau.length, nut = m ? '<div class="brf-c" style="margin-top:8px"><button class="btn gh brf-nho" data-dintra="' + h(x.ma) + '">Chép lời thương lượng</button></div>' : '';
+  if (!n) return '<div class="din-n">Không thấy điểm bất thường.</div>';
+  return '<div class="din-n ' + (s.dau[0].muc === 'r' ? 'r' : 'w') + '"><b>' + h(s.dau[0].ngan) + '</b>' + (n > 1 ? ', ' + (n - 1) + ' điểm khác' : '') + (m ? '<br>Đề nghị ' + dinSo(m.don_gia) + ' đ/cái, bớt ' + money(m.bot) + ' đ' : '') + nut + '</div>' +
+    '<details><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Xem ' + n + ' điểm cần hỏi</summary>' + s.dau.map(function (c) { return '<div style="font-size:14px;line-height:1.5;padding:6px 0;border-top:1px solid #eef0f4">' + h(c.chu) + '</div>'; }).join('') + '</details>';
 }
 /* Lịch sử mua đúng mẫu này, hoặc hàng gần giống khi mẫu chưa có giá cũ. */
 function dinLichSu(x) {
@@ -102785,8 +102785,8 @@ function dinLichSu(x) {
   var ht = '';
   if (s.lich_su.length) ht += '<details' + (DIN.lsMo ? ' open' : '') + ' id="dinLs"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Đã mua mẫu này ' + s.so_lan + ' lần</summary>' +
     s.lich_su.map(function (r) { return dong(r); }).join('') + (s.so_lan > s.lich_su.length ? '<div class="brf-g">Đang hiện ' + s.lich_su.length + ' lần gần nhất.</div>' : '') + '</details>';
-  if (s.gan_giong.length) ht += '<div class="brf-n">Hàng gần giống đã mua</div><div class="brf-g" style="margin-top:0">Đúng mặt hàng nào thì bấm So giá, hệ thống soát lại theo giá cũ của mặt hàng đó.</div>' +
-    s.gan_giong.map(function (r) { return dong(r, r.ten, r.ma ? '<button class="btn gh brf-nho" data-dinma="' + h(r.ma) + '">So giá</button>' : ''); }).join('');
+  if (s.gan_giong.length) ht += '<details' + (DIN.ggMo ? ' open' : '') + ' id="dinGg"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Hàng gần giống đã mua (' + s.gan_giong.length + ')</summary><div class="brf-g" style="margin-top:0">Đúng mặt hàng nào thì bấm So giá, hệ thống soát lại theo giá cũ của mặt hàng đó.</div>' +
+    s.gan_giong.map(function (r) { return dong(r, r.ten, r.ma ? '<button class="btn gh brf-nho" data-dinma="' + h(r.ma) + '">So giá</button>' : ''); }).join('') + '</details>';
   if (x.ma_hang) ht += '<div class="din-n">Đang so theo mặt hàng <b>' + h(x.ten_hang || x.ma_hang) + '</b>' + (s.lich_su.length ? '' : ', chưa có đơn mua nào') + '.<div class="brf-c" style="margin-top:8px"><button class="btn gh brf-nho" data-dinma="">Không phải mặt hàng này</button></div></div>';
   return ht;
 }
@@ -102819,7 +102819,7 @@ function dinKhoi(d) {
   if (!x.bao_gia.length && x.tt !== 'Không in') {
     ht += '<div class="brf-g" style="margin-top:0">' + (q.them_gia && !x.link ? 'Bấm Gửi nhà in để có link gửi qua Zalo: nhà in xem file, quy cách rồi điền giá ngay trên link. Có báo giá giấy hay PDF thì bấm Ghi báo giá.' : 'Chưa có báo giá nào.') + '</div>';
   }
-  ht += mo.map(function (g) { return dinDongGia(g, q, mo.length > 1, x.soat && x.soat.gia[g.ma]); }).join('') + dinLichSu(x);
+  ht += mo.map(function (g) { return dinDongGia(g, q, mo.length > 1, x.soat && x.soat.gia[g.ma]); }).join('');
   if (x.link) {
     ht += '<div class="din-n"><b>Link gửi nhà in</b> mở được tới ' + brfNgay(x.link.het) + (q.them_gia ? '. Một link gửi được nhiều nhà in.' : ', đã ngưng nhận giá.') + '<div class="brf-c" style="margin-top:8px">' +
       (q.them_gia && navigator.share ? '<button class="btn brf-nho" id="dinChiaSe">Chia sẻ link</button>' : '') +
@@ -102845,7 +102845,7 @@ function dinKhoi(d) {
   if (q.sua_mau) nut.push('<button class="btn gh brf-nho" id="dinSuaMau">Đổi file, kích thước</button>');
   if (q.in_lai) nut.push('<button class="btn gh brf-nho" id="dinLai">In lại mẫu này</button>');
   if (q.khong_in) nut.push('<button class="btn gh brf-nho" id="dinThoi">Không in nữa</button>');
-  return ht + (nut.length ? '<div class="brf-c" style="margin-top:12px">' + nut.join('') + '</div>' : '') + '</div>';
+  return ht + (nut.length ? '<div class="brf-c" style="margin-top:12px">' + nut.join('') + '</div>' : '') + dinLichSu(x) + '</div>';
 }
 /* 'T4 23/12/2026': giá lần trước có khi từ năm ngoái. THUẦN. */
 function brfNgayNam(iso) { var n = brfNgay(iso); return n ? n + '/' + String(iso).slice(0, 4) : ''; }
@@ -102860,7 +102860,7 @@ function dinChan(d) {
 function dinNoi(b, d) {
   var x = d.dat_in, t = { ma: d.name, ban_luu: d.ban_luu };
   var cu = document.getElementById('dinCu'); if (cu) cu.ontoggle = function () { DIN.cuMo = cu.open; };
-  var ls = document.getElementById('dinLs'); if (ls) ls.ontoggle = function () { DIN.lsMo = ls.open; };
+  [['dinLs', 'lsMo'], ['dinGg', 'ggMo']].forEach(function (o) { var e = document.getElementById(o[0]); if (e) e.ontoggle = function () { DIN[o[1]] = e.open; }; });
   var lyDo = async function (khoa, tua, nhan, goiY, nut, xong) {
     var v = await hoiChu(tua, nhan, brfNho(khoa, d), { goi_y: goiY, nhieu_dong: 1, bat_buoc: 1, nut: nut });
     if (!v || BRF.d !== d) return;

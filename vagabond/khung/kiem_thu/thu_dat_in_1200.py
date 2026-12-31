@@ -92,6 +92,19 @@ def _soat():
 	la("hẹn giao trễ", [s(_g(6000, ngay_giao=x), (), du, han="2027-01-10")[0] for x in ("2027-01-11", "2027-01-10", "")], ["w", "", ""])
 	la("điểm nặng đứng đầu, vào tin báo", S.cau_tin(S.soat(_g(6960, ghi_chu="chưa gồm phí giao"), [_g(5180)], (), "", "", HN))[:25], "Đơn giá cao hơn lần trước")
 	la("không có gì thì tin không thêm chữ", S.cau_tin({"dau": []}), "")
+	dau = [d for g, ls, khac in ((_g(6960, ghi_chu="chưa gồm phí giao", ngay_giao="2027-02-01"), [_g(5180), _g(4000, ngay="2026-05-01")], [_g(4500, nha="In B")]), (_g(51800), [_g(5180)], ()), (_g(2000), [_g(5180)], ()), (_g(5000), [], ()))
+		for d in S.soat(g, ls, khac, "in 700 cái", "2027-01-10", HN)["dau"]]
+	la("điểm nào cũng có câu tóm tắt ngắn, vừa một dòng trên điện thoại", ([d["ngan"] for d in dau if not 5 < len(d["ngan"]) <= 32], len(dau) > 6), ([], True))
+
+
+@ca("v1284 đổi mẫu thì mọi giá của mẫu cũ thôi dùng, kể cả Không chọn và Chưa đồng ý")
+def _mau_cu():
+	from types import SimpleNamespace as N
+	from vagabond import dat_in as D
+	ds = [N(trang_thai=t, ly_do=l) for t, l in ((D.BG_CHO, ""), (D.BG_DUYET, None), (D.BG_KHONG, ""), (D.BG_CHE, "Giá cao"), (D.BG_THAY, "Nhà in gửi lại"))]
+	D.het_mau_cu(ds, "Kích thước A4")
+	la("trạng thái", {x.trang_thai for x in ds}, {D.BG_THAY})
+	la("lý do cũ còn đọc được", [x.ly_do for x in ds], ["Mẫu đã đổi: Kích thước A4"] * 3 + ["%s: Giá cao; Mẫu đã đổi: Kích thước A4" % D.BG_CHE, "Nhà in gửi lại"])
 
 
 @ca("v1284 hàng gần giống: phải cùng loại vật, cùng kích thước dù ghi cm hay mm, hoặc chung từ riêng")
@@ -143,6 +156,7 @@ def _man():
 	la("đang sửa mẫu: người giao tự sửa yêu cầu, designer được nhắc nhờ người giao; không ghi là bị trả lại", k["sua_man"], [[True, False, False], [False, True, False]])
 	la("ghi rõ ai duyệt giá, Kế toán chỉ thanh toán", k["ai_duyet"], [[True, False, True], [False, True, True]])
 	la("soát giá: có điểm đỏ, mức nên đề nghị, lịch sử; designer không thấy", k["soat"], [[True, True, True, True], [False] * 4])
+	la("tóm tắt một dòng, chi tiết thu gọn, danh sách để đọc nằm dưới hàng nút", k["soat_gon"], [True] * 3)
 	la("lời thương lượng không nêu tên nhà khác", k["tra_gia"], "The Vagabond đã nhận báo giá Hộp mẫu: 1.000 cái, tổng 6.960.000 đ, tức 6.960 đ một cái.\nThe Vagabond đang có mức giá khác cho cùng quy cách là 5.180 đ một cái.\nNhờ Quý đơn vị xem lại giúp mức tổng 5.180.000 đ, đã gồm thuế. Trân trọng cảm ơn.")
 	la("chọn hàng gần giống để so giá", k["gan_ma"], {"ma": "BTK-1", "ban_luu": 5, "ma_hang": "BP-1"})
 	la("soát hỏng vẫn duyệt được", k["soat_loi"], [True, True])

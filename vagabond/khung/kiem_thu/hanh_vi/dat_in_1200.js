@@ -129,13 +129,14 @@ function may(d, cai) {
   await a.mo('scrBrfXem("' + MA + '")');
   a.chay('hoiChu = function (t, m) { window.__hoi.push({ t: t, m: m }); return Promise.resolve("20 x 12 cm"); }');
   await a.bam('#dinSuaMau'); ra.sua_mau = s.lan('dat_in.sua_mau')[0].a; ra.sua_hoi = a.g.__hoi[0].m;
-  ra.sua_man = [true, false].map(sua => { const t = co(brief('', {}, [], { trang_thai: 'Cần sửa', dat_in: null, sua_in: { link: 1 }, ly_do_tra: '20 x 12 cm', quyen: { xem: true, sua: sua, nop: true } }), 'ds@vagabond.invalid');
-    return [t.indexOf('thì bấm Sửa yêu cầu') > 0, t.indexOf('nhờ người giao brief') > 0, t.indexOf('bị trả lại') > 0]; });
+  ra.sua_man = [true, false].map(sua => { const t = co(brief('', {}, [], { trang_thai: 'Cần sửa', dat_in: null, sua_in: 1, ly_do_tra: '20 x 12 cm', quyen: { xem: true, sua: sua, nop: true } }), 'ds@vagabond.invalid');
+    return [t.indexOf('bấm Sửa yêu cầu') > 0, t.indexOf('nhờ người giao brief') > 0, t.indexOf('bị trả lại') > 0]; });
   ra.ai_duyet = [QD, { them_gia: true }].map(q => { const t = co(brief('Chờ duyệt giá', q, [gia('G1', 6960000, null)]), 'tm@vagabond.invalid'); return [t.indexOf('Bạn duyệt giá ở đây') > 0, t.indexOf('Đang chờ Thu mua duyệt giá') > 0, t.indexOf('Kế toán không duyệt giá in') > 0]; });
   /* v1284: soát giá giúp Thu mua. */
-  const SO = { gia: { G1: { dau: [{ muc: 'r', chu: 'CAO-HON' }], muc_tieu: { don_gia: 5180, tong: 5180000, bot: 1780000, vi: 'bao_gia_khac' } } }, so_lan: 1, lich_su: [{ nha_in: 'NHA-CU', so_luong: 1000, don_gia: 5180, ngay: '2026-10-05' }], gan_giong: [{ ten: 'Hộp gần giống', nha_in: 'NHA-B', so_luong: 500, don_gia: 5000, ngay: '2026-09-01', ma: 'BP-1' }] };
+  const SO = { gia: { G1: { dau: [{ muc: 'r', ngan: 'CAO-HON', chu: 'chi tiết một' }, { muc: 'w', ngan: 'NGAN-HAI', chu: 'chi tiết hai' }], muc_tieu: { don_gia: 5180, tong: 5180000, bot: 1780000, vi: 'bao_gia_khac' } } }, so_lan: 1, lich_su: [{ nha_in: 'NHA-CU', so_luong: 1000, don_gia: 5180, ngay: '2026-10-05' }], gan_giong: [{ ten: 'Hộp gần giống', nha_in: 'NHA-B', so_luong: 500, don_gia: 5000, ngay: '2026-09-01', ma: 'BP-1' }] };
   const xemSo = (so, q, u) => co(brief('Chờ duyệt giá', q, [gia('G1', 6960000, 34.4)], {}, { soat: so }), u);
-  ra.soat = [[SO, QD, 'tm@vagabond.invalid'], [null, { them_gia: true }, 'ds@vagabond.invalid']].map(v => { const t = xemSo.apply(null, v); return ['CAO-HON', 'Nên đề nghị 5.180 đ một cái', 'Đã mua mẫu này 1 lần', 'Hộp gần giống'].map(c => t.indexOf(c) > 0); });
+  ra.soat = [[SO, QD, 'tm@vagabond.invalid'], [null, { them_gia: true }, 'ds@vagabond.invalid']].map(v => { const t = xemSo.apply(null, v); return ['CAO-HON', 'Đề nghị 5.180 đ/cái', 'Đã mua mẫu này 1 lần', 'Hộp gần giống'].map(c => t.indexOf(c) > 0); });
+  { const t = xemSo(SO, QD, 'tm@vagabond.invalid'), v = c => t.indexOf(c); ra.soat_gon = [v('điểm khác') > 0 && v('NGAN-HAI') < 0, v('<details') < v('chi tiết một') && v('CAO-HON') < v('<details'), v('dinGg') > v('dinThoi') && v('dinThoi') > 0]; }
   s = may(brief('Chờ duyệt giá', QD, [gia('G1', 6960000, 34.4)], {}, { soat: SO }), TM); a = appMoi(s, 'tm@vagabond.invalid'); a.g.__chep = [];
   a.chay('bdChepChu = function (c) { window.__chep.push(c); return Promise.resolve(true); }');
   const bamTrong = async (q) => { const el = a.tim(q); a.g.__e = { target: el }; a.chay('dinBam(window.__e, BRF.d)'); await nghi(); };

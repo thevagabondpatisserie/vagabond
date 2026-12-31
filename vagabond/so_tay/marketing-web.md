@@ -619,9 +619,9 @@ Từ khoá: soát giá in, giá in cao, giá bất thường, giá cũ, lịch s
 Báo giá chờ duyệt nào hệ thống cũng soát sẵn, điểm đáng nói nhất nằm ngay trong tin Zalo.
 
 **Các bước**
-1. Đọc các dòng nhắc dưới báo giá: cao hơn lần trước, nhà khác rẻ hơn, số lượng lệch, chưa gồm phí, giao trễ.
-2. Có dòng Nên đề nghị thì bấm [[Chép lời thương lượng]], dán vào Zalo gửi nhà in.
-3. Mẫu chưa có giá cũ: xem Hàng gần giống đã mua. Đúng mặt hàng nào thì bấm [[So giá]] ở dòng đó để hệ thống soát lại.
+1. Dòng tóm tắt nằm ngay dưới báo giá; bấm dòng điểm cần hỏi để đọc đủ: cao hơn lần trước, nhà khác rẻ hơn, số lượng lệch, chưa gồm phí, giao trễ.
+2. Có dòng Đề nghị thì bấm [[Chép lời thương lượng]], dán vào Zalo gửi nhà in.
+3. Mẫu chưa có giá cũ: mở Hàng gần giống đã mua ở cuối khối. Đúng mặt hàng nào thì bấm [[So giá]] ở dòng đó để hệ thống soát lại.
 4. Xong thì [[Duyệt giá]] hoặc [[Chưa đồng ý]]. Hệ thống chỉ nhắc, không chặn duyệt.
 
 **Lưu ý**

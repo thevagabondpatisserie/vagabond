@@ -121,6 +121,9 @@ def _in_lai():
 			m2 = _gia(moi, so_luong=200, tong=2400000)
 			la("so đơn giá lần trước: 10.000 lên 12.000", (m2["dat_in"]["lan_truoc"]["don_gia"], m2["dat_in"]["bao_gia"][0]["lech"]), (10000.0, 20.0))
 			la("brief cũ không tự so với lần sau", B.chi_tiet(d["name"])["dat_in"]["lan_truoc"], None)
+			frappe.db.set_value(B.DT, moi["name"], "co_khac", "A3", update_modified=False)
+			la("in lại mà đổi kích thước thì giá cỡ cũ không phải lần trước", B.chi_tiet(moi["name"])["dat_in"]["lan_truoc"], None)
+			frappe.db.set_value(B.DT, moi["name"], "co_khac", "A5", update_modified=False)
 		k = _in(w, "khoa-in-khach", dung_cho=D.KHACH, don_khach="EV-CU", muc_dich="Đơn EV-CU, khách Giả")
 		with _Doi(w["tm"]):
 			k = D.khong_in(k["name"], k["ban_luu"], "Khách huỷ")
@@ -282,9 +285,14 @@ def _doi_mau():
 			d = D.gui_nha_in(ma, d["ban_luu"], "giấy 300, 100 tờ")
 			k = d["dat_in"]["link"]["url"].rsplit("/", 1)[1]
 			cu = N.dau_trang(N._doc(k).as_dict())
-			d = _gia(d)
+			d = _gia(_gia(d, ten_nha_in="In Rẻ Mẫu Cũ", tong=100000), ten_nha_in="In Cao Quá", tong=50000)
 		with _Doi(w["tm"]):
-			d = D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][0]["ma"])
+			d = D.chua_dong_y(ma, d["ban_luu"], "Hỏi lại")
+			d = _gia(_gia(d), ten_nha_in="In Rẻ Không Chọn", tong=90000)
+			d = D.duyet_gia(ma, d["ban_luu"], d["dat_in"]["bao_gia"][2]["ma"])
+			la("đủ ba trạng thái trước khi đổi mẫu", [x["tt"] for x in d["dat_in"]["bao_gia"]], [D.BG_CHE, D.BG_CHE, D.BG_DUYET, D.BG_KHONG])
+		so_cu = so_gia(ma)
+		frappe.db.set_value(B.DT, ma, "ma_hang", frappe.db.get_value("Item", {}, "name"), update_modified=False)
 		with _Doi(w["khac"]):
 			_nem("người ngoài không đổi mẫu", lambda: D.sua_mau(ma, d["ban_luu"], "x"), frappe.PermissionError)
 		tin.clear()
@@ -294,11 +302,11 @@ def _doi_mau():
 			with um.patch.object(D, "don_mua", lambda doc: "PO-GIA"):
 				_nem("đã có đơn mua thì huỷ đơn trước", lambda: D.sua_mau(ma, d["ban_luu"], "x"), frappe.ValidationError)
 			d1 = D.sua_mau(ma, d["ban_luu"], "Kích thước A4")
-			la("về Cần sửa, còn link, nêu cần đổi gì", (d1["trang_thai"], d1["dat_in"], d1["sua_in"], d1["ly_do_tra"]), (B.TT_SUA, None, {"link": 1}, "Kích thước A4"))
+			la("về Cần sửa, còn link, nêu cần đổi gì", (d1["trang_thai"], d1["dat_in"], d1["sua_in"], d1["ly_do_tra"]), (B.TT_SUA, None, 1, "Kích thước A4"))
 			la("bấm lần hai không ghi thêm", D.sua_mau(ma, d["ban_luu"], "Kích thước A4").get("xung_dot"), 1)
 		la("báo designer", tin, [("mkt_brief", [[w["ds"]]])])
 		r = frappe.get_doc(B.DT, ma)
-		la("giá đã duyệt thôi dùng", ([x.trang_thai for x in r.bao_gia], r.gia_nguoi, r.gia_luc), ([D.BG_THAY], None, None))
+		la("mọi giá của mẫu cũ thôi dùng, còn lý do cũ", ({x.trang_thai for x in r.bao_gia}, "Hỏi lại" in r.bao_gia[0].ly_do, r.gia_nguoi, r.gia_luc), ({D.BG_THAY}, True, None, None))
 		gui = lambda khoa, ban: N.gui_gia(k, khoa, ten_nha_in="In Qua Link", so_luong="100", tong="900.000", ban=ban)
 		with _Doi("Guest"):
 			la("trang chỉ còn tên, không phát file cũ, không nhận giá", (sorted(N.cong_khai(N._doc(k).as_dict())), N._tep(k, 1), gui("khoadoi00001", cu)["cau"]), (["sua", "ten"], None, N.CAU_SUA))
@@ -308,19 +316,21 @@ def _doi_mau():
 		with _Doi(w["mkt"]):
 			o = _o(w["tag"], loai=B.L_IN, co_khac="A4", dung_cho=D.TIEM, chat_lieu="giấy 300, 100 tờ")
 			d2 = B.sua(ma, d1["ban_luu"], o)
-			la("đổi được kích thước", d2["co_khac"], "A4")
+			la("đổi được kích thước, bỏ mặt hàng đã nối theo kích thước cũ", (d2["co_khac"], frappe.db.get_value(B.DT, ma, "ma_hang")), ("A4", None))
 		with _Doi(w["ds"]):
 			d3 = B.nop(ma, d2["ban_luu"], json.dumps([_tep(w["tag"], 9)]))
 		with _Doi(w["mkt"]):
 			d4 = B.duyet(ma, d3["ban_luu"])
-			la("duyệt lại mẫu là chờ báo giá, cùng link", (d4["vong"], d4["dat_in"]["tt"], d4["sua_in"], d4["dat_in"]["link"]["url"].endswith(k)), (2, D.IN_BG, None, True))
+			la("duyệt lại mẫu là chờ báo giá, cùng link", (d4["vong"], d4["dat_in"]["tt"], d4["sua_in"], d4["dat_in"]["link"]["url"].endswith(k)), (2, D.IN_BG, 0, True))
 		with _Doi("Guest"):
 			x = N.cong_khai(N._doc(k).as_dict())
 			la("link cũ phát file mới, kích thước mới", (x["kho"], len(x["tep"]), N._tep(k, 1)[0] == frappe.get_doc("File", {"file_url": d4["tep"][-1]["url"], "attached_to_name": ma}).get_content(encodings=[])), ("A4", 1, True))
-			la("giá từ trang mở trước khi đổi thì không nhận", (gui("khoadoi00002", cu), gui("khoadoi00003", None)["ok"], so_gia(ma)), ({"ok": 0, "cau": N.CAU_DOI}, 0, 1))
-			la("tải lại trang rồi gửi thì nhận", (gui("khoadoi00002", x["dau"]), so_gia(ma)), ({"ok": 1}, 2))
+			la("giá từ trang mở trước khi đổi thì không nhận", (gui("khoadoi00002", cu), gui("khoadoi00003", None)["ok"], so_gia(ma)), ({"ok": 0, "cau": N.CAU_DOI}, 0, so_cu))
+			la("tải lại trang rồi gửi thì nhận", (gui("khoadoi00002", x["dau"]), so_gia(ma)), ({"ok": 1}, so_cu + 1))
 		with _Doi(w["tm"]):
 			d5 = B.chi_tiet(ma)
+			g = d5["dat_in"]["bao_gia"][-1]["ma"]
+			la("giá rẻ của mẫu cũ không làm mốc cho mẫu mới", ([x["ngan"] for x in d5["dat_in"]["soat"]["gia"][g]["dau"]], d5["dat_in"]["soat"]["gia"][g]["muc_tieu"]), (["Chưa có giá để so"], None))
 			d6 = D.duyet_gia(ma, d5["ban_luu"], d5["dat_in"]["bao_gia"][-1]["ma"])
 			d7 = D.da_dat(ma, d6["ban_luu"])
 			_nem("đã đặt in thì không đổi mẫu", lambda: D.sua_mau(ma, d7["ban_luu"], "x"), frappe.PermissionError)

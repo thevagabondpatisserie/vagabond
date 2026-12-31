@@ -66,60 +66,60 @@ def so_yeu_cau(chu_yc):
 
 
 def soat(g, lich_su, khac=(), yeu_cau="", han="", hom_nay=""):
-	"""Một báo giá đang chờ duyệt. Trả {"dau": [{muc, chu}], "muc_tieu": {don_gia, tong, bot, vi} hoặc None}.
+	"""Một báo giá đang chờ duyệt. Trả {"dau": [{muc, ngan, chu}], "muc_tieu": {don_gia, tong, bot, vi} hoặc None}.
 
 	g, lich_su, khac: {nha_in, ma_nha, so_luong, tong, don_gia, ngay}. lich_su mới nhất đứng đầu; khac là báo giá của
 	nhà khác cho cùng việc in này."""
 	dau, moc = [], []
-	them = lambda muc, cau: dau.append({"muc": muc, "chu": cau})
+	them = lambda muc, ngan, cau: dau.append({"muc": muc, "ngan": ngan, "chu": cau})
 	dg, sl = float(g.get("don_gia") or 0), float(g.get("so_luong") or 0)
 	ls = [x for x in lich_su or [] if float(x.get("don_gia") or 0) > 0]
 	cao = lambda moc_gia: (dg - moc_gia) / moc_gia * 100
 	du_sl = lambda x: bool(x.get("so_luong")) and float(x["so_luong"]) <= sl * NOI_SL
 	nhac_sl = lambda x: "%s, %s, in %s cái" % (x["nha_in"], _ngay(x.get("ngay")), chu(x["so_luong"])) if x.get("so_luong") else "%s, %s" % (x["nha_in"], _ngay(x.get("ngay")))
 	if not dg:
-		them(VANG, "Báo giá không ghi số lượng nên chưa so được giá một cái. Hỏi lại số lượng của mức giá này.")
+		them(VANG, "Báo giá thiếu số lượng", "Báo giá không ghi số lượng nên chưa so được giá một cái. Hỏi lại số lượng của mức giá này.")
 	la_so = False
 	if dg and ls:
 		cu = ls[0]
 		lech = cao(cu["don_gia"])
 		if lech >= (GAP_LA - 1) * 100:
 			la_so = True
-			them(DO, "Đơn giá gấp %s lần lần trước (%s đ một cái). Kiểm xem có ghi nhầm số tiền, số lượng hay khác quy cách." % (_le(dg / cu["don_gia"]), chu(cu["don_gia"])))
+			them(DO, "Gấp %s lần giá lần trước" % _le(dg / cu["don_gia"]), "Đơn giá gấp %s lần lần trước (%s đ một cái). Kiểm xem có ghi nhầm số tiền, số lượng hay khác quy cách." % (_le(dg / cu["don_gia"]), chu(cu["don_gia"])))
 		elif lech >= LECH_PT and du_sl(cu):
-			them(DO, "Đơn giá cao hơn lần trước %s dù lần này không in ít hơn. Lần trước %s đ một cái (%s)." % (_pt(lech), chu(cu["don_gia"]), nhac_sl(cu)))
+			them(DO, "Cao hơn lần trước %s" % _pt(lech), "Đơn giá cao hơn lần trước %s dù lần này không in ít hơn. Lần trước %s đ một cái (%s)." % (_pt(lech), chu(cu["don_gia"]), nhac_sl(cu)))
 			moc.append((cu["don_gia"], "lan_truoc"))
 		elif lech >= LECH_PT:
-			them(VANG, "Đơn giá cao hơn lần trước %s%s. Hỏi thêm giá nếu in bằng lần trước." % (_pt(lech), ", nhưng lần này in ít hơn (%s so với %s cái)" % (chu(sl), chu(cu["so_luong"])) if cu.get("so_luong") else ""))
+			them(VANG, "Cao hơn lần trước %s" % _pt(lech), "Đơn giá cao hơn lần trước %s%s. Hỏi thêm giá nếu in bằng lần trước." % (_pt(lech), ", nhưng lần này in ít hơn (%s so với %s cái)" % (chu(sl), chu(cu["so_luong"])) if cu.get("so_luong") else ""))
 		elif lech <= -50:
-			them(VANG, "Đơn giá thấp hơn lần trước %s. Hỏi lại chất liệu, quy cách có giữ như cũ không." % _pt(-lech))
+			them(VANG, "Thấp hơn lần trước %s" % _pt(-lech), "Đơn giá thấp hơn lần trước %s. Hỏi lại chất liệu, quy cách có giữ như cũ không." % _pt(-lech))
 		if not la_so:
 			nha = next((x for x in ls[1:] if cung_nha(x, g)), None) if not cung_nha(cu, g) else None
 			if nha and cao(nha["don_gia"]) >= LECH_PT:
-				them(DO if du_sl(nha) else VANG, "Chính nhà in này từng lấy %s đ một cái (%s)." % (chu(nha["don_gia"]), nhac_sl(nha)))
+				them(DO if du_sl(nha) else VANG, "Nhà in này từng lấy rẻ hơn", "Chính nhà in này từng lấy %s đ một cái (%s)." % (chu(nha["don_gia"]), nhac_sl(nha)))
 				if du_sl(nha):
 					moc.append((nha["don_gia"], "nha_nay"))
 			tu = _lui_thang(hom_nay, THANG_XEM)
 			co = [x for x in ls if x is not cu and x is not nha and du_sl(x) and str(x.get("ngay") or "") >= tu]
 			re_ = min(co, key=lambda x: x["don_gia"], default=None)
 			if re_ and cao(re_["don_gia"]) >= LECH_PT and all(re_["don_gia"] < m[0] for m in moc):
-				them(VANG, "Từng đặt được giá thấp hơn: %s đ một cái (%s)." % (chu(re_["don_gia"]), nhac_sl(re_)))
+				them(VANG, "Từng đặt được giá thấp hơn", "Từng đặt được giá thấp hơn: %s đ một cái (%s)." % (chu(re_["don_gia"]), nhac_sl(re_)))
 				moc.append((re_["don_gia"], "nha_nay" if cung_nha(re_, g) else "tung_dat"))
 	if dg and not la_so:
 		re_ = min((x for x in khac or [] if float(x.get("don_gia") or 0) > 0 and du_sl(x)), key=lambda x: x["don_gia"], default=None)
 		if re_ and cao(re_["don_gia"]) >= LECH_PT:
-			them(VANG, "%s báo %s đ một cái cho cùng việc này, nhà in này cao hơn %s." % (re_["nha_in"], chu(re_["don_gia"]), _pt(cao(re_["don_gia"]))))
+			them(VANG, "Cao hơn nhà in khác %s" % _pt(cao(re_["don_gia"])), "%s báo %s đ một cái cho cùng việc này, nhà in này cao hơn %s." % (re_["nha_in"], chu(re_["don_gia"]), _pt(cao(re_["don_gia"]))))
 			moc.append((re_["don_gia"], "bao_gia_khac"))
 	yc = so_yeu_cau(yeu_cau)
 	# Bội số là một yêu cầu nhiều mẫu, mỗi mẫu một số lượng: không phải lệch.
 	if yc and sl and sl % yc:
-		them(VANG, "Báo giá cho %s cái, trong khi yêu cầu ghi %s. Hỏi lại đúng số lượng cần in." % (chu(sl), chu(yc)))
+		them(VANG, "Số lượng lệch yêu cầu", "Báo giá cho %s cái, trong khi yêu cầu ghi %s. Hỏi lại đúng số lượng cần in." % (chu(sl), chu(yc)))
 	if _CHUA_GOM.search(_bd(g.get("ghi_chu"))):
-		them(VANG, "Nhà in ghi chú giá chưa gồm đủ. Hỏi tổng trọn gói rồi mới duyệt.")
+		them(VANG, "Giá chưa gồm đủ phí", "Nhà in ghi chú giá chưa gồm đủ. Hỏi tổng trọn gói rồi mới duyệt.")
 	if han and g.get("ngay_giao") and str(g["ngay_giao"])[:10] > str(han)[:10]:
-		them(VANG, "Nhà in hẹn giao %s, trễ hơn ngày cần hàng %s." % (_ngay(g["ngay_giao"]), _ngay(han)))
+		them(VANG, "Giao trễ hơn ngày cần", "Nhà in hẹn giao %s, trễ hơn ngày cần hàng %s." % (_ngay(g["ngay_giao"]), _ngay(han)))
 	if not ls and not [x for x in khac or [] if float(x.get("tong") or 0) > 0]:
-		them(VANG, "Mẫu này chưa có giá cũ và mới một nhà in báo. Nên hỏi thêm một nhà in để có giá so.")
+		them(VANG, "Chưa có giá để so", "Mẫu này chưa có giá cũ và mới một nhà in báo. Nên hỏi thêm một nhà in để có giá so.")
 	mt = None
 	if moc and sl:
 		gia, vi = min(moc)

@@ -472,7 +472,7 @@ def _cho_man(doc, **them):
 		"ten_nha_in": (frappe.db.get_value("Supplier", doc.nha_in, "supplier_name") or doc.nha_in) if doc.nha_in else "",
 		"nhat_ky": [dict(x, nguoi=_ten(x.get("nguoi"))) for x in reversed(nk)]})
 	from vagabond import dat_in
-	ra["dat_in"], ra["sua_in"] = dat_in.cho_man(doc), dat_in.man_sua(doc)
+	ra["dat_in"], ra["sua_in"] = dat_in.cho_man(doc), int(dat_in.dang_sua_mau(d))
 	ra.update(them)
 	return ra
 
@@ -722,9 +722,11 @@ def sua(ma=None, ban_luu=None, du_lieu=None, nguoi_lam=None, tep=None):
 		frappe.throw("Brief còn thiếu: %s." % "; ".join(loi))
 	_kiem_nha_in(d)
 	doi = khac(doc.as_dict(), d)
-	cu = doc.nguoi_lam
+	cu, kho_cu = doc.nguoi_lam, chu_kho(doc.as_dict())
 	doc.update(d)
 	doc.han = d["han"]
+	from vagabond import dat_in
+	dat_in.sau_sua_yeu_cau(doc, kho_cu)
 	so_tep = len(doc.tep)
 	_gan_tep(doc, _doc_json(tep, []), "Ảnh mẫu", 0)
 	if len(doc.tep) > so_tep:
