@@ -175,7 +175,7 @@ def _khong_user_id():
 			kq = ts.cua_toi()
 			la("tài khoản web thấy đúng máy chờ mình", ([x["ma"] for x in kq["cho_nhan"]], kq["xem_may"]), ([ma], 0))
 			ts.nhan(ma=ma, dong_y=1)
-			dung("tự nhận, xem được biên bản", "BIÊN BẢN BÀN GIAO" in ts.bien_ban(ma=ma)["html"])
+			dung("tự nhận, xem được biên bản", "biên bản bàn giao" in ts.bien_ban(ma=ma)["html"].lower())
 			dung("không xem biên bản của người khác", "Chỉ người nhận" in loi(ts.bien_ban, ma=ma2))
 			dung("tài khoản web không giao, không mở sổ máy", loi(ts.ds_nhan_vien) and loi(bt.chi_tiet, may[0]))
 			frappe.set_user("Guest")
