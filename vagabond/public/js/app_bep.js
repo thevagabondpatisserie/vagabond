@@ -24213,7 +24213,7 @@ function posxCss() {
     '#gmbDai:empty,#posTamKhung:empty{display:none}.posx>#gmbDai,.posx>.card,.posx>#posTamKhung>.card{margin:0!important}',
     '#posTamKhung>.card{flex-direction:row!important;align-items:center;gap:10px;overflow-x:auto;padding:4px 12px!important}#posTamKhung>.card>*{flex:none}',
     '.posx #posTamKhung [data-tam]{border:1px solid #fde68a!important;border-radius:12px;padding:4px 10px!important;background:#fff;max-width:270px}',
-    '.posx>.posx-than{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,31vw,440px);gap:14px}',
+    '.posx>.posx-than{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(388px,31vw,440px);gap:14px}',
     '.posx-trai{min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px}.posx-trai>*{flex:none}',
     '.posx-tim{display:flex;align-items:center;gap:8px;height:48px;padding:0 4px 0 14px;border-radius:14px;background:#fff;border:1px solid var(--ui-line,rgba(18,22,25,.10));color:var(--ui-text-3,#656D73)}',
     '.posx-tim input{flex:1;min-width:0;height:44px;border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;font:500 16px var(--ui-font,"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--ui-ink,#121619);padding:0}.posx-tim:focus-within{border-color:var(--ui-robin-text,#0A7186);box-shadow:0 0 0 2px rgba(10,113,134,.18)}',
