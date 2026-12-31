@@ -79,12 +79,15 @@ def _tim_theo_ma(so):
 	return tim
 
 
-def ghep(ds, so, tu=None, den=None):
+def ghep(ds, so, tu=None, den=None, huy=None):
 	"""Ghép một-một dòng sổ phụ với dòng trong sổ. THUẦN.
 
 	Ba lượt, lượt chắc đi trước: cùng số giao dịch và cùng tiền; cùng ngày cùng tiền; cùng
 	tiền lệch một ngày (SePay ghi giờ báo, ngân hàng ghi ngày hạch toán).
-	Trả {cap: [(i, name)], lech_ngay: [(i, name, ngày sổ)], thieu: [i], thua: [dòng sổ], trung_tep: [i]}.
+	`huy`: {i: tên} dòng tệp mang đúng mã một khoản kế toán đã huỷ. Các dòng này ghép SAU CÙNG, chỉ với dòng
+	sổ còn dư, để không chiếm mất dòng sổ của khoản khác cùng ngày cùng tiền (Codex #1327).
+	Trả {cap: [(i, name)], lech_ngay: [(i, name, ngày sổ)], thieu: [i], thua: [dòng sổ], trung_tep: [i],
+	huy: {i: tên} dòng thiếu vì đã huỷ, nằm trong thieu}.
 	"""
 	ngay = [d["ngay"] for d in ds]
 	tu, den = tu or (min(ngay) if ngay else ""), den or (max(ngay) if ngay else "")
@@ -98,7 +101,8 @@ def ghep(ds, so, tu=None, den=None):
 			trung.append(i)
 		thay.add(k)
 	bo_trung = set(trung)
-	con = [i for i in range(len(ds)) if i not in bo_trung]
+	huy = {i: t for i, t in (huy or {}).items() if i not in bo_trung}
+	con = [i for i in range(len(ds)) if i not in bo_trung and i not in huy]
 	tien_d = [(dong(d["tien_vao"]), dong(d["tien_ra"])) for d in ds]
 	tien_s = [(dong(s.get("vao")), dong(s.get("ra"))) for s in so]
 	chu_d, chu_s = [_chu(d.get("noi_dung")) for d in ds], [_chu(s.get("mo_ta")) for s in so]
@@ -215,10 +219,16 @@ def ghep(ds, so, tu=None, den=None):
 		n = _ngay(ds[i]["ngay"])
 		return [(tien_d[i], str(n + timedelta(days=x))) for x in (-1, 1)]
 
-	luot(theo_ma, lambda i, s: cap.append((i, s["name"])))
-	luot(lambda i: [(tien_d[i], ds[i]["ngay"])], lambda i, s: cap.append((i, s["name"])))
-	luot(ngay_lech, lambda i, s: lech.append((i, s["name"], s["ngay"])))
-	return {"cap": sorted(cap), "lech_ngay": sorted(lech), "thieu": con, "trung_tep": trung,
+	def ba_luot():
+		luot(theo_ma, lambda i, s: cap.append((i, s["name"])))
+		luot(lambda i: [(tien_d[i], ds[i]["ngay"])], lambda i, s: cap.append((i, s["name"])))
+		luot(ngay_lech, lambda i, s: lech.append((i, s["name"], s["ngay"])))
+	ba_luot()
+	if huy:
+		thieu, con = con, sorted(huy)
+		ba_luot()
+		huy, con = {i: huy[i] for i in con}, sorted(thieu + con)
+	return {"cap": sorted(cap), "lech_ngay": sorted(lech), "thieu": con, "trung_tep": trung, "huy": huy,
 		"thua": sorted((s for j, s in enumerate(so) if j not in da and tu <= s["ngay"] <= den),
 			key=lambda s: (s["ngay"], s["name"]))}
 
@@ -432,7 +442,9 @@ def ghep_tep(tai_khoan, bang, ds):
 	from vagabond import nhap_sao_ke
 
 	kq = tom_tat(ds, dau_tep(bang))
-	return kq, ghep(ds, nhap_sao_ke._dong_so(tai_khoan, ds, kq["tu"], kq["den"]), kq["tu"], kq["den"])
+	so, bo = (nhap_sao_ke._dong_so(tai_khoan, ds, kq["tu"], kq["den"], da_huy=x) for x in (False, True))
+	huy = nhap_sao_ke.bo_da_huy(ds, [nhap_sao_ke.khoa_dong(d)[:120] for d in ds], {}, bo, so) if bo else {}
+	return kq, ghep(ds, so, kq["tu"], kq["den"], huy)
 
 
 def doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=True):

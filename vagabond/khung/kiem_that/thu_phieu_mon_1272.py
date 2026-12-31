@@ -33,7 +33,23 @@ def _():
 	quay = next((d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon(g.NGUON_TAO)), None)
 	dung("có điểm bán có quầy nhận Tại chỗ", quay)
 	a, b = _tra("Trà nhài kiểm 1272", 45000), _tra("Sữa gạo kiểm 1272", 40000)
-	ban, k = 88, g.khoa_ban(g._bi_mat(), quay["ma"], 88)
+	# Bàn không có phiếu tạm tính nào và không có đơn QR đang chờ, để không món nào rơi vào bill có sẵn (Codex #1327).
+	ban = next((x for x in range(g.BAN_TOI_DA, 0, -1) if not frappe.db.exists("Sales Invoice", {"docstatus": 0, "vgb_quay": quay["ma"], "vgb_so_ban": str(x)})
+		and not frappe.db.exists(g.DT, {"diem": quay["ma"], "ban": str(x), "trang_thai": g.TT_CHO})), 0)
+	dung("có bàn trống cho ca", ban)
+	k, cua_ca = g.khoa_ban(g._bi_mat(), quay["ma"], ban), set()
+
+	def co_san():
+		"""Mọi bill nháp của quầy không do ca tạo, kèm mốc sửa và dòng hàng."""
+		return frappe.db.sql("select s.name, s.modified, s.grand_total, count(d.name), sum(d.qty) from `tabSales Invoice` s left join `tabSales Invoice Item` d "
+			"on d.parent = s.name where s.docstatus = 0 and s.vgb_quay = %s and s.name not in %s group by s.name, s.modified, s.grand_total order by s.name",
+			(quay["ma"], tuple(cua_ca) or ("",)))
+	truoc_ca, tim_goc = co_san(), g._phieu_tam_cua_ban
+
+	def tim_bill(*x):
+		ten = tim_goc(*x)
+		dung("chỉ chạm bill của ca: %s" % ten, not ten or ten in cua_ca)
+		return ten
 	kh = frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
 
 	def goi(ma, sl):
@@ -45,6 +61,7 @@ def _():
 			frappe.set_user(truoc)
 		_DA_TAO.append((g.DT, r["ma"]))
 		kq = g.nhan(r["ma"])
+		cua_ca.add(kq["hoa_don"])
 		return r["ma"], kq
 
 	def lay(si):
@@ -70,7 +87,8 @@ def _():
 				_DA_TAO.append((p.DT, ten))
 
 	with patch.object(g, "_gio_mo_cua", return_value={"dang_mo": True, "gio": "7:00 - 22:00"}), \
-			patch.object(ban_hang, "_cong_ty", return_value=cty), patch.object(ban_hang, "_khach_le", return_value=kh):
+			patch.object(ban_hang, "_cong_ty", return_value=cty), patch.object(ban_hang, "_khach_le", return_value=kh), \
+			patch.object(g, "_phieu_tam_cua_ban", tim_bill):
 		_m1, k1 = goi(a, 2)
 		luot2, k2 = goi(b, 1)
 		si = k1["hoa_don"]
@@ -124,3 +142,4 @@ def _():
 		sua(si, {dong: 2})
 		la("lượt cũ, gọi lại: ra đúng một ly", lay(si)[1], [(b, 1.0)])
 		don_so(si)
+		la("bill có sẵn của quầy giữ nguyên", co_san(), truoc_ca)

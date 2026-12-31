@@ -159,7 +159,7 @@ def _cung_ky():
 	tep = _tep(a, [(h, ma + "1", 0, 100000, "KHOAN A"), (h, ma + "2", 0, 100000, "KHOAN B")], 1000000)
 	tep.insert(1, ["Từ ngày %s đến ngày %s" % tuple("/".join(reversed(str(x).split("-"))) for x in (add_days(nowdate(), -25), add_days(nowdate(), -1)))])
 	# SePay báo muộn: ghi ngày khác hẳn, mã tham chiếu riêng, mã FT chỉ nằm trong nội dung.
-	_bt(a, xa, ra=100000, ref="KIEM-" + ma, nd="KHOAN A " + ma + "1")
+	sp = _bt(a, xa, ra=100000, ref="KIEM-" + ma, nd="KHOAN A " + ma + "1")
 	loc = {"bank_account": a.name, "docstatus": ["<", 2]}
 	with _TepGia(tep, [a]), um.patch.object(frappe.db, "commit", lambda *x, **k: None):
 		r = N.xem_truoc("x", a.name)
@@ -169,6 +169,36 @@ def _cung_ky():
 	moi = frappe.get_all("Bank Transaction", filters=loc, fields=["name", "description"])
 	_DA_TAO.extend(("Bank Transaction", m.name) for m in moi)
 	la("sổ có hai dòng, A không nhân đôi", sorted(m.description.split(" FT")[0] for m in moi), ["KHOAN A", "KHOAN B"])
+	# Kế toán huỷ cả hai: A chỉ mang mã FT trong nội dung cũng phải nhận ra (QA #1327).
+	for ten in (sp.name, [m.name for m in moi if m.name != sp.name][0]):
+		frappe.get_doc("Bank Transaction", ten).cancel()
+	with _TepGia(tep, [a]), um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		r = N.xem_truoc("x", a.name)
+		la("huỷ rồi: không đề nghị thêm, nêu lý do cả hai", (r["se_them"], r["so_huy"], sp.name in str(r["mau_huy"])), (0, 2, True))
+		la("nhập lại không thêm", N.nap("x", a.name)["da_them"], 0)
+	b = _hai_tk()[0]
+	b.reload()
+	tep[0][1] = b.bank_account_no
+	sp = _bt(b, xa, ra=100000, ref="KIEM2-" + ma, nd="KHOAN A " + ma + "1")
+	frappe.get_doc("Bank Transaction", sp.name).cancel()
+	with _TepGia(tep, [b]), um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		r = N.xem_truoc("x", b.name)
+		la("huỷ A trước khi thả tệp: chỉ thêm B, nêu lý do bỏ A", ([d["noi_dung"] for d in r["mau_them"]], [d["noi_dung"] for d in r["mau_huy"]]), (["KHOAN B"], ["KHOAN A"]))
+		la("chỉ ghi B", N.nap("x", b.name)["da_them"], 1)
+		_DA_TAO.extend(("Bank Transaction", x) for x in frappe.get_all("Bank Transaction", filters=dict(loc, bank_account=b.name), pluck="name"))
+		la("lần sau không thêm gì", N.nap("x", b.name)["da_them"], 0)
+	# Codex #1327: A đã huỷ, B còn trong sổ với tham chiếu riêng của SePay, hai dòng cùng ngày, tiền, nội dung.
+	c = _hai_tk()[0]
+	c.reload()
+	ma3 = "FT" + frappe.generate_hash(length=10).upper()
+	bo = _bt(c, h, ra=100000, ref=ma3 + "1", nd="TRA NCC")
+	frappe.get_doc("Bank Transaction", bo.name).cancel()
+	con = _bt(c, h, ra=100000, ref="KIEM3-" + ma3, nd="TRA NCC")
+	with _TepGia(_tep(c, [(h, ma3 + "1", 0, 100000, "TRA NCC"), (h, ma3 + "2", 0, 100000, "TRA NCC")], 1000000), [c]), \
+			um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		r = N.xem_truoc("x", c.name)
+		la("B là đã có, A là đã huỷ, không thêm gì", (r["se_them"], r["so_huy"], con.name in str(r["mau_bo"])), (0, 1, True))
+		la("Ghi không nhân đôi B", N.nap("x", c.name)["da_them"], 0)
 
 
 @ca("v1268 bench: tài khoản ngân hàng báo số dư (Shinhan): lùi đúng về ngày cần xem; lệch thì báo Kế toán một lần, khớp thì im")

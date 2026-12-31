@@ -316,28 +316,35 @@ def _doc_xls(noi_dung):
 	return ra
 
 
-def bo_da_huy(ds, khoa, da_co, huy):
+def bo_da_huy(ds, khoa, da_co, huy, con=()):
 	"""{vị trí dòng tệp: tên giao dịch kế toán đã huỷ}. THUẦN.
 
-	Một dòng đã huỷ chỉ che MỘT dòng tệp. Nhận bằng số giao dịch (hoặc khoá, kể cả khoá mang đuôi
-	riêng do trùng mã FT) và đúng số tiền; `huy` chỉ gồm dòng của đúng tài khoản này. Nhiều dòng tệp
-	cùng hợp thì lấy dòng đúng nội dung, rồi đúng ngày, nên thứ tự dòng trong tệp không đổi kết quả."""
-	cap = []
+	Một dòng đã huỷ chỉ che MỘT dòng tệp. Nhận mã như lúc ghép dòng còn hiệu lực (số tham chiếu, khoá, hoặc
+	mã nằm trong nội dung SePay), thêm khoá mang đuôi riêng do trùng mã FT, và đúng số tiền; `huy` chỉ gồm
+	dòng của đúng tài khoản này. Nhiều dòng tệp cùng hợp thì lấy dòng đúng nội dung, rồi đúng ngày, nên thứ
+	tự dòng trong tệp không đổi kết quả. `con`: dòng còn hiệu lực, dòng nào chắc mã thì giữ chỗ trước."""
+	so = list(con) + list(huy)
+	cap, tim, theo_tien = [], so_phu._tim_theo_ma(so), {}
+	chu_so = [re.sub(r"[^a-z0-9]", "", bo_dau(h.get("mo_ta") or "")) for h in so]
+	for j, h in enumerate(so):
+		theo_tien.setdefault((so_phu.dong(h.get("vao")), so_phu.dong(h.get("ra"))), []).append(j)
 	for i, d in enumerate(ds):
 		if i in da_co:
 			continue
 		ma, chu = so_phu.gon_ma(d.get("so_gd")), re.sub(r"[^a-z0-9]", "", bo_dau(d.get("noi_dung") or ""))
-		for j, h in enumerate(huy):
-			if not so_phu.cung_tien(d, h):
-				continue
-			tid = h.get("tid") or ""
-			if (ma and so_phu.gon_ma(h.get("ref")) == ma) or tid == khoa[i] or re.fullmatch(re.escape(khoa[i]) + "-[0-9a-f]{8}", tid):
-				cap.append((chu != re.sub(r"[^a-z0-9]", "", bo_dau(h.get("mo_ta") or "")), d.get("ngay") != h.get("ngay"), i, j))
-	ra, dung = {}, set()
-	for _chu, _ngay, i, j in sorted(cap):
-		if i not in ra and j not in dung:
-			ra[i] = huy[j]["name"]
+		mang_ma, duoi = set(tim(ma.upper())) if ma else (), re.compile(re.escape(khoa[i]) + "(-[0-9a-f]{8})?")
+		for j in theo_tien.get((so_phu.dong(d.get("tien_vao")), so_phu.dong(d.get("tien_ra"))), ()):
+			h = so[j]
+			chac = bool((ma and so_phu.gon_ma(h.get("ref")) == ma) or duoi.fullmatch(h.get("tid") or ""))
+			if chac or j in mang_ma:
+				cap.append((j >= len(con), not chac, chu != chu_so[j], d.get("ngay") != h.get("ngay"), i, j))
+	ra, dung, xong = {}, set(), set()
+	for la_huy, _chac, _chu, _ngay, i, j in sorted(cap):
+		if i not in xong and j not in dung:
+			xong.add(i)
 			dung.add(j)
+			if la_huy:
+				ra[i] = so[j]["name"]
 	return ra
 
 
@@ -364,12 +371,12 @@ def _dong_so(tai_khoan, ds, tu, den, da_huy=False):
 	} for r in ra.values()]
 
 
-def _phan_loai(tai_khoan, ds, ky, ghep):
+def _phan_loai(ds, ghep):
 	"""Chia sao kê thành hai rổ: sẽ thêm và đã có. Ghép MỘT dòng tệp với MỘT dòng sổ.
 
 	v1268: bản trước coi mọi dòng cùng ngày cùng tiền là đã có, nên hai khách cùng trả
 	một số tiền trong ngày mà SePay sót một thì máy không bao giờ báo thiếu.
-	`ky`, `ghep`: đúng hai kết quả của so_phu.ghep_tep, không tự ghép lại theo khoảng ngày khác."""
+	`ghep`: đúng kết quả của so_phu.ghep_tep, không tự ghép lại theo khoảng ngày khác."""
 	co = {i: "Đã có trong sổ (%s)" % n for i, n in ghep["cap"]}
 	co.update({i: "Đã có trong sổ, ghi ngày %s (%s)" % (so_phu.ngay_vn(ng), n) for i, n, ng in ghep["lech_ngay"]})
 	co.update({i: "Trùng với một dòng khác ngay trong tệp này" for i in ghep["trung_tep"]})
@@ -379,7 +386,7 @@ def _phan_loai(tai_khoan, ds, ky, ghep):
 		for r in frappe.get_all(BT, filters={"transaction_id": ("in", khoa[i:i + 200])},
 				fields=["name", "transaction_id"], limit_page_length=0):
 			dung[r["transaction_id"]] = r
-	huy = bo_da_huy(ds, khoa, co, _dong_so(tai_khoan, ds, ky["tu"], ky["den"], da_huy=True))
+	huy = ghep["huy"]
 	them, bo, thay = [], [], {}
 	for i, d in enumerate(ds):
 		k = khoa[i]
@@ -490,7 +497,7 @@ def xem_truoc(file_url, tai_khoan):
 	doi = 1 if dung and dung != tai_khoan else 0
 	tai_khoan = dung or tai_khoan
 	kq, ghep = so_phu.doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=_xem_so_cai())
-	them, bo = _phan_loai(tai_khoan, ds, kq, ghep)
+	them, bo = _phan_loai(ds, ghep)
 	huy = [d for d in bo if d.get("huy")]
 	return {
 		"so_phu": kq,
@@ -540,7 +547,7 @@ def _nap(file_url, tai_khoan):
 	ds, _ = doc_bang(bang)
 	if xt["tai_khoan"] != tai_khoan:
 		frappe.throw("Tệp này là sổ phụ của tài khoản khác. Vui lòng chọn lại tệp để máy chọn đúng tài khoản.")
-	them, bo = _phan_loai(tai_khoan, ds, *so_phu.ghep_tep(tai_khoan, bang, ds))
+	them, bo = _phan_loai(ds, so_phu.ghep_tep(tai_khoan, bang, ds)[1])
 
 	da, hong = 0, []
 	moi = []
