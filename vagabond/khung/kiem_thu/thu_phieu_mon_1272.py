@@ -248,7 +248,9 @@ def _():
 	cu = {"D1": {"item_code": "TRA", "rate": 60000}, "D2": {"item_code": "KEM", "rate": 1, "vgb_combo_luong": 1}}
 	it = [{"item_code": "TRA", "dong_goc": "D1", "rate": 60000}, {"item_code": "TRA", "tach_tu": "D1", "rate": 5},
 		{"item_code": "BANH", "tach_tu": "D1", "rate": 7}, {"item_code": "KEM", "tach_tu": "D2", "rate": 7}, {"item_code": "TRA", "tach_tu": "X", "rate": 7}]
+	it.append({"item_code": "TRA", "dong_goc": "D1", "tach_tu": "D1", "rate": 60000})
 	db.gia_dong_tach(it, cu)
+	la("dòng gốc không kèm dấu tách", it.pop().get("tach_tu"), None)
 	la("giá", [x["rate"] for x in it], [60000, 60000, 7, 7, 7])
 	la("dòng giữ giá", db.dong_giu_gia_sua(it, cu), {0, 1})
 	la("bỏ dấu tách sai", [x.get("tach_tu") for x in it], [None, "D1", None, None, None])

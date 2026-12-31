@@ -51,5 +51,16 @@ async function ca(ten, f) { await f(); xong++; console.log('  DAT   ' + ten); }
     assert.equal(g.pbDongDan(m({ combo_tien: 1 }), 0), '');
     assert(/x1</.test(g.pbChipPhieuHtml(2, 1)));
   });
+  await ca('Bảng giá điểm vừa đổi khi đang sửa bill: chỉ món thêm mới nhận giá mới, ly tách giữ giá đã chốt', async function () {
+    var c = { posSua: { mon: [m({ dong_goc: 'd1' }), m({ dong_goc: '', tach_tu: 'd1', qty: 1 }), m({ qty: 1 })] }, POS_MA_PHI_GIAO: 'PHI', CFGBH: {}, cfgBanHang: async function () {}, posDocGiaChung: async function () { return {}; }, posDiemTheoQuay: function () { return { gia_rieng: { NUTR01: 70000 } }; }, toast: function () {} };
+    vm.runInNewContext(layHam(Q, 'posSuaGiaVuaDoi'), c);
+    assert.equal(await c.posSuaGiaVuaDoi({ message: 'Bảng giá của điểm vừa đổi' }, 'q'), true);
+    assert.deepEqual(c.posSua.mon.map(function (x) { return x.rate; }), [65000, 65000, 70000]);
+  });
+  await ca('Hộp đá đường báo rõ khi món không có tuỳ chọn, để nút tách mở ghi chú thay', async function () {
+    var c = { posCanTaiTc: function () { return false; }, posBayGio: function () { return 0; }, posNhomTc: function () { return []; }, POS_TC_MON: {}, POS_TC: [] };
+    vm.runInNewContext(layHam(Q, 'posMoTuyChon'), c);
+    assert.equal(await c.posMoTuyChon(0, [m()], function () {}, 'q'), false);
+  });
   console.log(xong + ' ca dat, 0 ca hong');
 })().catch(function (e) { console.error(e); process.exit(1); });
