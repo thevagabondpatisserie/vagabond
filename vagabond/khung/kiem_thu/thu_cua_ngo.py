@@ -199,6 +199,7 @@ CUA_NGO = {
 	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
 	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
+	"phieu_phat_ns.py": ["chon", "goi_y", "tao", "xu_ly", "phan_hoi"],
 	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
 		"them_ho_so", "cap_nhat", "loai", "cham", "ghi_cong_thu", "ghi_lien_he",
 		# v625: tai_cv mở cho khách vãng lai (tải CV trước khi gửi, có trần lượt);
@@ -786,7 +787,7 @@ CUA_NGO = {
 	"giao_viec.py": ["cua_toi"],
 	# Nhap tep sao ke ngan hang, them 21/08/2026. Bu nhung khoan SePay khong
 	# day ve. Ba duong deu chan bang _chan(): chi Ke toan, Thu mua, Giam doc.
-	"nhap_sao_ke.py": ["danh_sach_tai_khoan", "tai_len", "xem_truoc", "nap"],
+	"nhap_sao_ke.py": ["danh_sach_tai_khoan", "tai_len", "xem_truoc", "nap", "chot_so_du", "bang_so_du"],
 	# Thuong thao va dieu chinh hop dong, them 21/08/2026 (bai cua Loan Anh).
 	#
 	# `ban_chot_cua` CO Y khong nam trong danh sach: no la cong noi bo cho

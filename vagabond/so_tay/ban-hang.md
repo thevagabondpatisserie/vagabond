@@ -39,6 +39,8 @@ Từ khoá: hoá đơn hôm nay, xem hoá đơn hôm qua, mất hoá đơn, bỏ
 
 Không thấy hoá đơn vừa lập thường là do đang xem ngày khác hoặc đang lọc.
 
+Từ v1271 danh sách và Chốt ca của quầy xếp theo ngày bán. Hoá đơn ngày cũ ghi sổ bù hôm nay nằm ở ngày bán, có chip Ngày hoá đơn.
+
 **Các bước**
 1. Đầu màn có khung vàng "Đang xem hoá đơn ngày ..., không phải hôm nay": bấm [[Về hôm nay]].
 2. Có dòng "Đang lọc: .... Hoá đơn khác đang ẩn.": bấm [[Bỏ lọc]].
@@ -126,6 +128,29 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 - Đơn Pancake đã có tài khoản riêng, đừng gửi mã QR khác cho khách.
 - Bill chuyển khoản chưa về đủ tiền thì máy chưa tự ghi sổ.
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
+
+
+## Khách sau quét nhầm mã QR của hoá đơn trước
+Từ khoá: quét nhầm mã, một mã hai khách, mã QR cũ, tiền dư, khoản đã gắn cho bill khác, lập trùng hoá đơn, gạch nhầm bill
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quản lý cửa hàng | Bán tại quầy (/ban-tai-quay) | [[Hoá đơn mới]] |
+
+Mỗi khách một mã QR. Từ v1271 nhận đủ tiền thì mã tự ẩn.
+
+**Các bước**
+1. Máy nhắc mã đã nhận tiền mà hoá đơn đang là số khác: lưu hoá đơn của khách trước.
+2. Bấm [[Hoá đơn mới]] rồi thêm món cho khách sau để có mã riêng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Khoản ... đã gắn cho bill ... Kiểm lại hai bill có lập trùng không | Mở bill được nêu. Hai bill cùng món là lập trùng thì huỷ bill còn nháp |
+
+**Lưu ý**
+- Khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó.
+- Hoá đơn trước giữ dư khoản đã gắn cho hoá đơn sau: hệ thống tự nhả khi ghi sổ hoá đơn sau, nếu hoá đơn trước vẫn đủ tiền.
 
 
 ## Bán tại quầy: điện thoại báo khi khách chuyển khoản
@@ -1876,6 +1901,23 @@ Từ khoá: đếm một món, kiểm tay, đếm tiếp, xem cả danh sách, t
 - Ở tab Sales, món đã đếm có dòng "Đếm lúc". Bấm dòng đó để đếm lại đúng món.
 - Đếm cả tủ cuối ngày thì bấm [[Đếm bánh]] như cũ.
 
+## Đơn bánh mùa trên bảng Kiểm bánh ngày
+Từ khoá: bánh mùa, bánh theo mùa, hộp Tết, khúc cây, đơn mùa không thấy ở kiểm bánh, web nhận số âm, BTP âm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Sales | Kiểm bánh hôm nay (/kiem-banh), tab Sales | [[Thêm vào bảng]] |
+
+**Các bước**
+1. Mở Kiểm bánh, chọn ngày. Khung "Bánh mùa giao ngày này" nằm trên danh sách bánh, ghi món, số cái, số chờ chốt và mã đơn.
+2. Nhiều hơn ba món thì khung thu gọn, bấm vào đầu khung để mở.
+3. Món cần ghi Bếp làm thì bấm [[Thêm vào bảng]]. Món thành một dòng như bánh khác, Đã đặt tự có ở lần đồng bộ tới.
+
+**Lưu ý**
+- Khung chỉ để xem: không trừ vào Bán được, không đổi số web nhận, không đổi bảng Kiểm bánh theo mùa.
+- Không có đơn bánh mùa trong ngày thì khung không hiện.
+- Ô Web nhận hiện 0 khi hết BTP sẵn. Số đỏ chỉ còn khi đơn đã nhận nhiều hơn BTP sẵn.
+
 ## Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
 Từ khoá: đợt nhập, đợt 1, nhận bánh, cùng chuyến, chuyến khác, gõ hai lần, số nhận bánh
 
@@ -2458,6 +2500,7 @@ Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán 
 |---|---|
 | Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
 | Lệch mà chưa ai nhận số | Web vẫn bán theo số cũ |
+| Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu, kể cả đếm ra 0, luôn chờ quản lý Sales nhận số. Đếm hết sạch thì thôi nhắc. Khách huỷ đơn mà còn bánh thì món vẫn nằm đó |
 | Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
 | Đã nhận số rồi đếm lại mà lệch | Web vẫn bán theo số đã nhận, tới khi quản lý Sales nhận số mới |
 | Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được. Sales đếm sai thì lưu lại số đúng ở tấm Đếm bánh |
@@ -4774,6 +4817,7 @@ Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lư
 | Bánh tặng (xanh) | Không bỏ hoá đơn vào hộp |
 | Ghi chú cỡ (đỏ) | Ghi chú ghi cỡ khác với bánh trên đơn |
 | Cho bánh | Lời chúc ghi cho bánh không còn trên đơn |
+| Áp cho | Mấy cái cùng một nội dung bên dưới, ví dụ 5 cái giống nhau |
 | Đồ kèm | Mỗi món một dòng, số lượng ở cuối dòng |
 
 **Lưu ý**
@@ -5026,7 +5070,7 @@ Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, ch�
 Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
 
 **Các bước**
-1. Đơn ghi "Khách xin đổi": mở đơn, đọc yêu cầu, sửa đơn, báo lại khách rồi bấm [[Đã sắp xếp]].
+1. Đơn ghi "Khách xin đổi": mở đơn, chọn lại chip khung giờ, bấm [[💾 Lưu thay đổi]], báo khách rồi bấm [[Đã sắp xếp]].
 2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
@@ -5041,8 +5085,8 @@ Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), h�
 
 **Lưu ý**
 - Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
-- Đơn ngoài khung chat cần mẫu Zalo được duyệt, số người đặt. Zalo hỏng thì gửi WhatsApp.
-- Trang khách không có giá. Chỉ nhắn người đặt.
+- Đơn ngoài khung chat cần số người đặt. Zalo hỏng thì gửi WhatsApp.
+- Trang khách không giá. Đơn thiếu khung giờ ghi "Trong ngày".
 - Đơn đổi giờ, địa chỉ sau khi khách xác nhận thì hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 

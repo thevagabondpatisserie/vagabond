@@ -595,8 +595,9 @@
 ## Người nhận bánh không thấy giá; xác nhận trước khi giao (anh Việt 28/12/2026, v1149)
 - Nguyên văn: "nhớ là không có giá tiền em nhé vì người nhận nhiều khi là người được tặng". Link, tin, trang gửi người nhận không có giá, tổng tiền, mã QR hay nút thanh toán. Dùng trang theo dõi giao hàng (`theo_doi_giao_thuan.link`), không dùng trang đơn hàng.
 - Máy nhắn người đặt; người nhận là người khác thì chỉ dặn người đặt chuyển link, không nhắn thẳng. Zalo chỉ gửi tới `Van Don.sdt_dat` (số người đặt chép từ đơn gốc); ô `sdt` có khi là số người nhận nên không dùng để tự nhắn. Đơn chỉ có số người nhận thì nhắc Sales xin số người đặt, không gọi xác nhận trước với người nhận.
-- "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Chỉ khi Zalo từ chối riêng số đó; chưa rõ đã gửi chưa thì không gửi thêm. Áp cho cả tin đang giao kèm link theo dõi của đơn web (anh Việt 30/12/2026, mẫu `vgb_dang_giao`, `tin_giao_web.gui`).
+- "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Nhắc lại 31/12/2026 07:30: "gửi Zalo không được thì gửi qua WhatsApp. Nhiều khách không dùng Zalo lắm". Zalo từ chối riêng số đó thì gửi WhatsApp ngay; chưa rõ đã gửi chưa thì không gửi thêm. Riêng tin hỏi trước khi giao: cả tài khoản Zalo trục trặc (hết tiền, hết hạn mức, mẫu hỏng) thì thử lại Zalo gần 10 phút, tính từ lượt hỏng đầu tiên, rồi gửi WhatsApp (`hoi_truoc_giao_thuan.het_cho_zalo`). Áp cho cả tin đang giao kèm link theo dõi của đơn web (anh Việt 30/12/2026, mẫu `vgb_dang_giao`, `tin_giao_web.gui`).
 - Đơn Sales lên từ khung chat: link giao hàng gửi trong chat trước cho khỏi tốn phí; chat chắc chắn không gửi được (hết hạn nhắn, kênh từ chối, nhóm chat, không còn khung chat) mới gửi Zalo tới số người đặt (anh Việt 30/12/2026 chọn "Thêm Zalo dự phòng", `tin_giao_web.gui_don_chat`). Không gửi cả hai. Tắt tin ở Cài đặt trợ lý thì Zalo cũng không gửi. Đơn Pancake không từ khung chat vẫn không gửi. Nút của tin mở trang theo dõi không có giá.
+- Trang khách xác nhận giao (anh Việt 31/12/2026 08:27): bánh chỉ ghi tên và mã, "đâu cần phải để cả mô tả làm gì cho nó dài"; ngày giao, giờ giao "phải làm thành chip, nhìn cho nó rõ". Giờ khách thấy chỉ lấy từ khung giờ của đơn (`theo_doi_giao_thuan.lich`); đơn không có khung ghi "Trong ngày". Sales đổi giờ ở đơn, máy tự hỏi lại khách.
 - Khách bấm nhận đúng giờ thì đơn hiện chip "Khách đồng ý giao", không ghi kênh, ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy để khỏi gọi (anh Việt 28/12/2026 23:12, 23:58).
 - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
 - Giờ hỏi (anh Việt 30/12/2026, v1244): "đơn hàng đang được giao thì phải gửi trong ngày giao thôi", không hỏi từ hôm trước vì khách có khi tới ngày đó mới biết mình bận. 14:33 cùng ngày: "nhắn trước cái khung giờ đấy khoảng 1 tiếng", "Rải ra chứ không phải nhắn hết lúc 8 giờ sáng". Máy hỏi trước khung 90 phút, vì đúng một tiếng thì đơn đã phân công tới lượt tin đang giao và không được hỏi. Khung 8h hỏi 6h45, khung 7h nhân viên gọi, không có khung thì hỏi 8h. Số nằm ở đầu `hoi_truoc_giao_thuan`.
@@ -838,6 +839,7 @@
 - Anh Việt 30/12/2026, khi thấy bản đầu chỉ tính hộp, cup: "Nghe nó chuyên biệt quá vậy, không mang tính phổ quát cho toàn tất cả các món." Phép tính, câu nhắc dùng cho việc mua hàng phải chạy cho mọi món, không làm riêng cho một loại hàng.
 - Hàng dùng quanh năm (`nen_dat_deu.py`): theo lượng kho xuất thật, cùng phép với tồn tối thiểu mỗi sáng (`ton_toi_thieu.gop_so`). Nguyên liệu đo 28 ngày; món khác và món xuất thưa đo 90 ngày. Xuất dưới 4 ngày thì ghi chưa tính được, không đoán. Chỉ hỏi lý do khi đặt quá mức đủ dùng, không hỏi vì làm tròn gói.
 - Hộp, cup, túi bánh mùa: nên đặt = số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho, trừ hộp đang chờ về kịp mùa. Một nguồn `nen_dat.tinh`, mọi chỗ đặt cùng gọi, không nơi nào tự tính.
+- Bánh của mùa vừa hết bán tiếp sang mùa sau (v1279): chưa nhập dự bán thì chỉ tính đơn khách đã đặt, không lấy nhịp bán dịp cao điểm nhân tới hết mùa sau. Bao bì của mùa vừa hết thì nên đặt 0, không đo như hàng quanh năm.
 - Hộp không bị trừ kho khi bán bánh, nên tồn trên sổ của quầy không phải số thật: dùng số đếm gần nhất, chưa đếm thì lấy số đã nhận trừ bánh đã giao.
 - Có người xin mua thì hệ thống tự mở phiếu đếm đúng mã đó ở kho đang giữ. Phiếu này không khoá nhập xuất và không tự ghi sổ.
 - Phép tính hỏng thì đơn mua vẫn đi tiếp. Ca chốt `thu_nen_dat`, có cả ca bench.
@@ -848,8 +850,40 @@
 - Không bao giờ chặn ghi sổ: thiếu tài khoản thì ghi 131, 5111 như cũ. Tờ đã ghi, và trả hàng của tờ 2026, giữ tài khoản cũ.
 - Một nguồn `hach_toan_ban`. Ca chốt `thu_hach_toan_ban_1266` (khung và bench).
 
-## Phiếu làm món: mỗi lượt gọi chỉ in món của lượt đó (anh Việt 31/12/2026, v1272)
+## Đối chiếu sổ phụ ngân hàng (anh Việt chốt 30/12/2026 22:46, v1270)
+- Mỗi tháng kế toán thả sổ phụ vào màn Nhập sao kê đang có, không làm màn mới, không mua Misa. Máy so số dư đầu, cuối kỳ và từng giao dịch với SePay và sổ cái.
+- Máy không tự ghi bút toán, không sửa sổ đã ghi. Chênh lệch cũ (có sẵn từ trước kỳ) do kế toán trưởng quyết cách ghi, máy chỉ soạn bảng.
+- Ghép một-một: một dòng sổ phụ ứng với đúng một dòng trong sổ. Không coi "cùng ngày cùng tiền" là đã có cho cả nhóm. Một nguồn `so_phu.ghep` cho cả đối chiếu và bù dòng.
+- Chốt số dư chỉ khi tệp tự chứng minh được (số dư nối liền, đã qua ngày cuối kỳ, app không còn khoản sổ phụ không có). Chốt là thêm mốc của màn Tiền hiện có, không đụng sổ cái.
+- Số dư sổ cái và nút chốt chỉ Kế toán, Giám đốc thấy. Tài khoản ngân hàng báo số dư (Shinhan): so mỗi sáng, lệch mới báo.
+
+## Điểm sáng trong tuần (anh Việt duyệt bản vẽ 30/12/2026, v1275)
+- Hệ thống tự làm mỗi thứ Sáu trong màn Hôm nay của giám đốc, không thêm màn. Tuần là thứ Sáu tới hết thứ Năm, bảy ngày trọn.
+- Vẽ cùng nét bút với tranh Vào ca, Ra ca. Ba bìa phố, vũ trụ, đoàn tàu xoay mỗi tuần; cao thấp, to nhỏ đúng theo doanh thu từng ngày.
+- 08:00 thứ Sáu gửi tóm tắt vào nhóm Zalo Ban giám đốc (anh yêu cầu 30/12/2026), mỗi tuần một tin, loại Bản tin tuần, tháng.
+- Giảm thì ghi giảm. Đơn rất lớn làm lệch phép so thì nói rõ. Không đếm chat riêng của nhân viên.
+
+## Món phải ghi giấy trên Bảng thông báo của bếp (anh Việt 31/12/2026, v1276)
+- Anh dặn: bảng của Bếp Pastry và Bếp Baker liệt kê luôn món nào hôm nay phải ghi giấy, món nào không cần, dài thì Xem thêm; không chờ kế toán in giấy; ghi vào phiếu, sổ tay hay giấy nào cũng được, miễn có ghi.
+- Anh chọn "Mỗi món ghi một lần một tuần": hệ thống chia đều từ thứ Hai tới thứ Bảy, tối đa 15 món một bếp một ngày.
+- Phần suy luận của người làm, đổi được: cần từ 30% một mẻ hoặc chưa có công thức mới phải ghi; phiếu gửi từ 17 giờ là việc ngày mai; bánh thành phẩm chỉ ghi số làm được, số hỏng.
+- Không đoán: tên viết tay hợp hai món thì để quản lý bếp đánh dấu tay. Thiếu giấy không chặn Ra ca.
+- Một nguồn `giay_nop.lap_mon`, bung công thức chung với màn In giấy cho bếp (`giay_bep.bung_mon`). Ca chốt `thu_bang_tin_1262` (khung và bench).
+
+## Phiếu làm món: mỗi lượt gọi chỉ in món của lượt đó (anh Việt 31/12/2026, v1278)
 - Món nước đã ra phiếu thì không tự in lại: khách vào sau quét QR gọi thêm, quầy thêm món, in hoá đơn tính tiền, in ở máy khác đều chỉ in phần chưa in. Tờ của lượt sau ghi GỌI THÊM.
 - In lại cả bill chỉ khi người bấm nút và đồng ý, tờ giấy ghi IN LẠI. Không chặn in.
 - Màn bill quầy hiện chip "Đã in phiếu làm món x1, x2" ngay dưới tên món nước, x là số ly đã ra phiếu (anh Việt 31/12/2026 08:27).
 - Nhớ theo từng dòng của bill, không theo tên món. Một nguồn `phieu_mon`. Ca chốt `thu_phieu_mon_1272` (khung và bench).
+
+## Phiếu phạt nhân sự chỉ ghi lỗi (anh Việt chọn 30/12/2026, v1273)
+- Anh chọn "Chỉ ghi lỗi, không tính tiền": phiếu lưu lỗi, nhân viên xem được, dùng khi đánh giá hoặc xét thưởng Tết. Không trừ tiền, không trừ phép, không vào công hay tệp tính lương. Điều 127 Bộ luật Lao động 2019 cấm phạt tiền, cắt lương thay kỷ luật.
+- Quên Ra ca đi theo luật riêng của chấm công, trừ phép được (anh nhắc lại 23:15 cùng ngày). Không gợi ý phiếu phạt cho lỗi này để khỏi phạt hai lần.
+- Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không dựng form thứ hai. Một nguồn `phieu_phat_ns.py`; ca chốt `thu_phieu_phat_1273` (khung và bench).
+
+## Bill ngày cũ ghi sổ bù không hiện ở Hôm nay; một mã QR nhận tiền hai khách (anh Việt 31/12/2026, v1281)
+- Anh Việt: "bỏ ra khỏi cái màn hôm nay để cho các bạn bán hàng cho an tâm." Danh sách hoá đơn và bảng Chốt ca của quầy đếm theo ngày bán gốc (`ban_hang._bill_cua_ngay`, cùng luật `ngay_ban`). Ngày hoá đơn, sổ cái, báo cáo doanh thu giữ nguyên. Điểm không có quầy vẫn theo ngày hoá đơn.
+- Người gắn tay thì máy theo: khoản chuyển khoản đã gắn số ngân hàng vào bill nào thì bill khác không tính khoản đó, dù nội dung mang mã của bill khác.
+- Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
+- Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
+- Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).

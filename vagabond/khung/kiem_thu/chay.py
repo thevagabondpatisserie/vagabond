@@ -436,8 +436,11 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1249 máy đọc giấy bếp, điền Bếp làm và BTP sẵn.
 	thu_giay_bep_so_banh_1249,
 	thu_giay_bep_zalo_1251,
+	# v1268 đơn bánh mùa hiện ở Kiểm bánh ngày, BTP âm hiện 0.
+	thu_don_mua_1268,
 	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
 	thu_bon_so_lai_1046,
+	thu_diem_sang_tuan_1264,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
 	thu_tv_ipos_ct_828,
 	# #793 Sức khoẻ hệ thống trên Hôm nay của giám đốc: trạng thái, vòng đời sự cố, lượt quét.
@@ -708,6 +711,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_ipos_793,
 	# v794 nhân sự phần 2: khoá kỳ ngày 2 + tự gửi tệp tính lương, phép iPOS, biến động nhân sự, giám đốc tự duyệt hồ sơ (anh Việt 12/12/2026).
 	thu_nhan_su_phan_2_794,
+	# v1273 phiếu phạt chỉ ghi lỗi, không trừ tiền, không trừ phép (anh Việt 30/12/2026).
+	thu_phieu_phat_1273,
 	# v823 Ca phát sinh chuẩn 8 tiếng, không chờ duyệt, nhật ký sửa giờ (anh Việt 15/12/2026).
 	thu_cham_cong_823,
 	# v876 mạng Wifi điểm làm đổi, ghim lệch, chip Wifi không doạ (Test chấm công 16/12/2026).
@@ -964,12 +969,15 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
 	thu_don_hom_truoc_1132,
 	thu_bill_quay_cu_1229,
+	thu_bill_cu_hom_nay_1271,
 	# Hỏi khách xác nhận trước khi giao (anh Việt chọn 28/12/2026).
 	thu_hoi_truoc_giao_1142,
 	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
 	thu_form_cho_xac_nhan_1145,
 	thu_link_chi_the_1258,
 	thu_bang_tin_1262,
+	# v1271 logo app theo dịp, số thông báo ở góc biểu tượng app (anh Việt 31/12/2026).
+	thu_logo_dip_1271,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).
 	thu_chat_rieng_1144,
 	thu_chuong_tin_1201,
@@ -1002,6 +1010,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tra_banh_1227,
 	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
 	thu_may_soan_sao_ke_1230,
+	# v1268 đối chiếu sổ phụ ngân hàng (anh Việt 30/12/2026).
+	thu_so_phu_1268,
 	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.
 	thu_mau_loi_1120,
 	# #1120 bench báo ca đỏ sớm, vẫn đủ hai lượt mới xanh.

@@ -34,6 +34,32 @@ def _mua(w):
 	return mv
 
 
+@ca("nên đặt thật: bánh Noel giả bán tiếp sang mùa sau thì cup chỉ tính đơn đã đặt; hộp khai cho bánh của mùa đã hết thì không nên đặt thêm")
+def _keo_sang():
+	w = _the_gioi()
+	mv = _mua(w)
+	keo, bao_bi = w.banh, w.nhom
+	w.nhom = _nhom("Bánh ngọt")
+	het = _mon(w, "Bánh hết mùa giả " + w.chu)
+	w.nhom = bao_bi
+	cu = frappe.get_doc({"doctype": "Vagabond Mua Vu", "ten_mua": "Mùa trước " + w.chu, "tinh_trang": "Dang ban", "tu_ngay": add_days(today(), -40), "den_ngay": add_days(today(), -11)})
+	for m in (keo, het):
+		cu.append("dong", {"ma_hang": m, "ten_banh": "Bánh giả"})
+	_luu(cu)
+	h1, h2 = _mon(w, "Hộp kéo giả " + w.chu), _mon(w, "Hộp hết giả " + w.chu)
+	bb.luu(h1, {"banh": keo, "phan": "Hộp lớn"})
+	bb.luu(h2, {"phan": "Hộp lớn"})
+	frappe.db.set_value("Item", h2, bb.O_BANH, het)
+	la("có dự bán thì theo dự bán", nen_dat.tinh([h1])[h1]["can"], 50.0)
+	frappe.db.set_value("Vagabond Mua Vu Dong", mv.dong[0].name, {"du_ban": 0, "du_ban_luc": None})
+	d = nen_dat.tinh([h1, h2])
+	la("chưa có dự bán: đúng 8 khách đặt, không nhân nhịp bán", (d[h1]["can"], d[h1]["nen"], "chỉ tính đơn khách" in d[h1]["giai"]), (8.0, 8.0, True))
+	la("bánh đã hết mùa", (d[h2]["chua_biet"], d[h2]["nen"], "đã hết từ" in d[h2]["giai"]), (0, 0.0, True))
+	la("đặt thêm thì hỏi lý do", [v["ma"] for v in nen_dat.xem([{"ma": h2, "sl": 5}])["vuot"]], [h2])
+	frappe.db.set_value("Vagabond Mua Vu", mv.name, "den_ngay", add_days(today(), -1))
+	la("không còn mùa nào chạy vẫn biết là hết mùa", nen_dat.tinh([h2])[h2]["nen"], 0.0)
+
+
 def _bin(ma, kho):
 	return flt(frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty"))
 
