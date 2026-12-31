@@ -135,6 +135,16 @@ def _khuon():
 	la("vừa", (gon, dem > 0), (False, True))
 	la("hơi thừa", mg.chia_trang(mg.CAO - mg.DAU - 80 + 10, 80)[0], True)
 	la("dài", mg.chia_trang(500, 80), (False, 0))
+	la("đệm chừa sáu mm dưới khối cuối", mg.DAU + 50 + 80 + dem, mg.CAO - 6)
+	la("vừa khít thì không đệm âm", mg.chia_trang(mg.CAO - mg.DAU - 80 - 2, 80), (False, 0))
+	from vagabond import phong_chu
+	cu, goi = phong_chu.bao_dam_phong, []
+	phong_chu.bao_dam_phong = lambda: goi.append(1)
+	try:
+		dung("logo có ảnh", mg.logo_uri().startswith("data:image/png;base64,"))
+	finally:
+		phong_chu.bao_dam_phong = cu
+	la("dựng tờ nào cũng chép phông trước", goi, [1])
 	xanh, trang = (mg.to_giay(("đơn", "mẫu"), (60, 40), "", "", "", b) for b in (False, True))
 	dung("bản gửi", 'class="vgb-g"' in xanh)
 	dung("bản in", 'class="vgb-g g-in' in trang)

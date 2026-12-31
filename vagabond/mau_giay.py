@@ -266,17 +266,17 @@ def cao_hang(cac_o, phu=""):
 	return cao + _xep(manh, 172, 0) * 4.9
 
 
-DAU, DAU_GON, HO = 54, 24, 0  # chiều cao đầu giấy thường, đầu giấy một dòng, phần chừa phòng ước thiếu (mm)
+DAU, DAU_GON, HO = 54, 24, 6  # chiều cao đầu giấy thường, đầu giấy một dòng, phần chừa dưới khối cuối khi đệm (mm)
 
 
 def chia_trang(cao_than, cao_cuoi):
 	"""(đầu gọn, đệm mm). Vừa một trang thì đệm cho khối cuối nằm sát đáy; chỉ thừa chút ít thì đầu giấy còn một dòng
 	cho vừa; dài hơn nữa thì chữ chảy tự nhiên sang trang sau."""
-	con = CAO - HO - DAU - cao_than - cao_cuoi
-	if con >= 0:
-		return False, round(con, 1)
-	con += DAU - DAU_GON
-	return (True, round(con, 1)) if con >= 0 else (False, 0)
+	con = CAO - DAU - cao_than - cao_cuoi
+	gon = con < 0
+	if gon:
+		con += DAU - DAU_GON
+	return (gon, round(max(0, con - HO), 1)) if con >= 0 else (False, 0)
 
 
 def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999), tren="", gon=None, css=True):
@@ -295,7 +295,10 @@ def to_giay(ten, co, tin, than, cuoi, ban_in=False, logo="", cao=(0, 999), tren=
 def logo_uri():
 	"""Logo đen nền trong, nhúng thẳng: trình dựng PDF chạy tiến trình riêng, không chắc tải được đường dẫn."""
 	from vagabond.mau_in import thuong_hieu
+	from vagabond.phong_chu import bao_dam_phong
 
+	# Tờ nào cũng gọi hàm này: chép phông ở đây để PDF tải từ trang in của Frappe cũng có đủ phông sau mỗi lần deploy.
+	bao_dam_phong()
 	duong = os.path.join(thuong_hieu.THU_MUC, "logo-giay.png")
 	try:
 		with open(duong, "rb") as f:
