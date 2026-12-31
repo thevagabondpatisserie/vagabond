@@ -1272,6 +1272,7 @@ Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người 
 
 **Lưu ý**
 - Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
+- Ô Người nhận có mọi nhân viên đang làm và có tài khoản app. Không thấy tên thì nhân viên đó chưa được mời vào app, hoặc tài khoản đang khoá.
 - Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
 

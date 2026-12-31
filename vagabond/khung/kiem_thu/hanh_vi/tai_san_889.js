@@ -79,7 +79,7 @@ function appMoi(khoChung, sua) {
     if (m === 'vagabond.tai_san_ban_giao.ban_giao') { g.__giao = JSON.parse(a.du_lieu); g.__giaoMay = a.may; return Promise.resolve({ cho: { ma: 'BG-GIA-2', ho_ten: 'Nhân viên Giả Hai', giao_luc: '2026-12-17 09:00', ten_nguoi_giao: 'Kho giả' }, huy_duoc: 1, lich_su: [] }); }
     if (m === 'vagabond.tai_san_ban_giao.cua_toi') return Promise.resolve({ cho_nhan: [{ ma: 'BG-GIA-2', may: 'TB-00004', ten_may: 'Máy ảnh giả', ten_nguoi_giao: 'Kho giả', giao_luc: '2026-12-17 09:00', gia_tri: 38000000, mon_kem: ['Sạc', '2 pin'], han_tra: '' }],
       dang_giu: [], da_tra: [], cam_ket: ['Điều giả 1', 'Điều giả 2', 'Điều giả 3', 'Điều giả 4', 'Điều giả 5'] });
-    if (m === 'vagabond.tai_san_ban_giao.nhan') { g.__nhan = a; return Promise.resolve({}); }
+    if (m === 'vagabond.tai_san_ban_giao.nhan') { g.__nhan = a; return Promise.resolve(g.__kqNhan || {}); }
     if (m === 'vagabond.tai_san_ban_giao.thu_ve') { g.__thu = JSON.parse(a.du_lieu); return Promise.resolve({ lich_su: [] }); }
     if (m === 'frappe.client.get_list' || m === 'vagabond.ghim.lay' || m === 'vagabond.khung.ds.danh_ba') return Promise.resolve([]);
     return Promise.resolve({});
@@ -173,6 +173,14 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   b.chay('document.getElementById("tsNhanOk").onclick()'); await nghi(); await nghi();
   kq.nhan_gui = b.g.__nhan ? [b.g.__nhan.ma, b.g.__nhan.dong_y] : null;
   kq.nhan_mo_may = b.chay('window.__mo');
+  /* v1317: người nhận là tài khoản web không mở được sổ máy: nhận xong về hồ sơ của mình. */
+  const w = appMoi(khoMoi(), false);
+  w.g.__kqNhan = { xem_may: 0 };
+  w.chay('go = function (f) { return f(); }; window.__mo = ""; window.__hs = 0; tbiMo = function (m) { window.__mo = m; }; scrHsns = function () { window.__hs++; };');
+  await w.chay('tsMoNhan({ ma: "BG-GIA-2" }, null)'); await nghi();
+  const dw = w.chay('document.querySelector("#tsDy")'); dw.checked = true; dw.onchange(); await nghi();
+  w.chay('document.getElementById("tsNhanOk").onclick()'); await nghi(); await nghi();
+  kq.nhan_web = [w.chay('window.__mo'), w.chay('window.__hs')];
   /* 6. Việc cần làm: Nhận tài sản mở màn nhận; Tài sản trả thiếu mở đúng máy. */
   b.chay('window.__mo = ""; window.__tn = ""; tsMoNhan = function (r) { window.__tn = r.ma; };');
   await b.chay('tsMoViec({ loai: "tai_san", ma: "BG-GIA-3", nhom: "Nhận tài sản", tt: "qua_han" })');

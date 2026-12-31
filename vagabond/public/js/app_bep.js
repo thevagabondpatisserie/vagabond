@@ -33538,7 +33538,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1299';
+var APPVER = '1317';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -73324,11 +73324,13 @@ function scrTsNhan() {
     if (!n.dong_y) return toast('Tích ô Tôi đã kiểm đủ món và đồng ý trước.', 4000);
     var dau = tbiDau(false);
     ok.disabled = true; busy(1);
-    try { await api('vagabond.tai_san_ban_giao.nhan', { ma: r.ma, dong_y: 1 }); busy(0); }
+    try { var kq = await api('vagabond.tai_san_ban_giao.nhan', { ma: r.ma, dong_y: 1 }); busy(0); }
     catch (e) { busy(0); ok.disabled = false; return tbiConDung(dau) ? toast(errMsg(e), 6000) : null; }
     if (TS.nhan === n) TS.nhan = null;
     toast('Đã nhận ' + r.ten_may + '. Biên bản đã gửi email của bạn.', 6000);
-    if (tbiConDung(dau)) tbiMo(r.may);
+    if (!tbiConDung(dau)) return;
+    if (kq && kq.xem_may === 0) return go(function () { return scrHsns(); }, true);
+    tbiMo(r.may);
   };
 }
 

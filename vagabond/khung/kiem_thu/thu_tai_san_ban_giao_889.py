@@ -179,6 +179,7 @@ def _hanh_vi():
 	la("chưa tích đồng ý thì không nhận", k.get("nhan_chua_tich"), True)
 	la("tích rồi nhận đúng lần giao", k.get("nhan_gui"), ["BG-GIA-2", 1])
 	la("nhận xong mở máy", k.get("nhan_mo_may"), "TB-00004")
+	la("v1317: tài khoản web nhận xong về hồ sơ, không mở sổ máy", k.get("nhan_web"), ["", 1])
 	la("Việc cần làm: nhận mở màn nhận, trả thiếu mở máy", k.get("viec"), ["BG-GIA-3", "TB-00002"])
 	la("hồ sơ nhân sự có thẻ tài sản", k.get("ho_so"), {"the": True, "tong": True, "nhan": True, "may": True, "khong_chu": True, "rong": ""})
 	la("phiếu nghỉ việc nêu tài sản còn giữ", k.get("nghi_viec"), "Còn giữ 2 tài sản: Máy ảnh giả, Laptop giả. Kho thu về trước ngày làm cuối.")

@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1317
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Việc Bếp / Kho: Giao máy, cân, laptop cho ai thì mở máy, bấm Bàn giao, chọn người nhận. Người nhận mở Việc cần làm, bấm Nhận tài sản. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+
 ## v1299
 - Bảng thông báo ở phân hệ Nhân sự
 Sửa: Ghim tin, chọn Một nhân viên nay có đủ tên người đang làm có tài khoản app. | Bảng thông báo ở phân hệ Nhân sự

@@ -127,3 +127,73 @@ def _vong_doi():
 		frappe.set_user(goc)
 	moi = [x for x in frappe.get_all(ts.DT, pluck="name", limit_page_length=0) if x not in (ma1, ma2)]
 	la("dòng bàn giao thật giữ nguyên", sorted(moi), that)
+
+
+@ca("v1317 thật: Employee để trống user_id như trên app thì ô Người nhận vẫn có người theo hồ sơ nhân sự; tài khoản web tự nhận, xem được biên bản; người khoá tài khoản, đã nghỉ không chọn được; chuông chấm công và nhắc phiếu thưởng tìm đúng người")
+def _khong_user_id():
+	from vagabond import bao_cham_cong, bao_tri as bt, ho_so_nhan_su as hs_m, tai_san_ban_giao as ts, ttnb_thuong
+	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi as _ho_so
+	from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi as _tk
+
+	goc = frappe.session.user
+	hs, nv, _bp, _ho = _ho_so("TS" + uuid.uuid4().hex[:5], 5)
+	tk = [_tk("ts%d-1317" % i, []) for i in range(5)]
+	# Hai nhân viên cuối dùng chung một tài khoản: việc giao cho ai trong hai người cũng phải nhận được.
+	tk[4] = tk[3]
+	for h, u in zip(hs, tk):
+		frappe.db.set_value(hs_m.DT, h, "nguoi_dung", u)
+	frappe.db.set_value("User", tk[0], "user_type", "Website User")
+	frappe.db.set_value("User", tk[1], "enabled", 0)
+	frappe.db.set_value("Employee", nv[2], "status", "Inactive")
+	la("Nhân viên không gắn tài khoản, như trên app", [frappe.db.get_value("Employee", x, "user_id") for x in nv], [None] * 5)
+	la("ô Người nhận", sorted(x["ma"] for x in ts.ds_nhan_vien() if x["ma"] in nv), sorted([nv[0], nv[3], nv[4]]))
+	la("đứng tên tài khoản", [hs_m.nv_cua_tk(tk[0]), hs_m.nv_cua_tk(tk[1]), hs_m.nv_cua_tk(tk[2]), sorted(hs_m.nv_cua_tk(tk[3])), hs_m.nv_cua_tk("")],
+		[[nv[0]], [], [], sorted(nv[3:]), []])
+
+	def loi(ham, *a, **k):
+		try:
+			ham(*a, **k)
+		except (frappe.ValidationError, frappe.PermissionError) as e:
+			return str(e)
+		return ""
+	anh, bp = "/files/kiem1317-ts.jpg", bo_phan_ca()
+	giao = lambda n, tu="": frappe.as_json({"nhan_vien": n, "mon_kem": "Adapter", "anh_giao_1": anh, "tu": tu})  # noqa: E731
+	try:
+		with patch.object(bt, "_diem", return_value=DIEM), patch.object(bt, "_kiem_anh_co", return_value=None):
+			may = [bt.luu_may(du_lieu={"ten_may": "Cân kiểm 1317 %d" % i, "loai": "Cân điện tử", "diem": "KIEM838", "bo_phan_dung": bp["quay"],
+				"gia_tri": "1.000.000"})["name"] for i in range(2)]
+			dung("tài khoản khoá thì không giao", "đang bật" in loi(ts.ban_giao, may=may[0], du_lieu=giao(nv[1])))
+			dung("người đã nghỉ thì không giao", "Không thấy nhân viên" in loi(ts.ban_giao, may=may[0], du_lieu=giao(nv[2])))
+			ma = ts.ban_giao(may=may[0], du_lieu=giao(nv[0]))["cho"]["ma"]
+			la("giao đúng tài khoản", frappe.db.get_value(ts.DT, ma, "nguoi_nhan"), tk[0])
+			ma2 = ts.ban_giao(may=may[1], du_lieu=giao(nv[4]))["cho"]["ma"]
+			frappe.set_user(tk[3])
+			dung("người khác không nhận thay", "chính người được giao" in loi(ts.nhan, ma=ma, dong_y=1))
+			la("chung tài khoản: thấy việc của cả hai", [x["ma"] for x in ts.cua_toi()["cho_nhan"]], [ma2])
+			ts.nhan(ma=ma2, dong_y=1)
+			frappe.set_user(tk[0])
+			kq = ts.cua_toi()
+			la("tài khoản web thấy đúng máy chờ mình", ([x["ma"] for x in kq["cho_nhan"]], kq["xem_may"]), ([ma], 0))
+			ts.nhan(ma=ma, dong_y=1)
+			dung("tự nhận, xem được biên bản", "BIÊN BẢN BÀN GIAO" in ts.bien_ban(ma=ma)["html"])
+			dung("không xem biên bản của người khác", "Chỉ người nhận" in loi(ts.bien_ban, ma=ma2))
+			dung("tài khoản web không giao, không mở sổ máy", loi(ts.ds_nhan_vien) and loi(bt.chi_tiet, may[0]))
+			frappe.set_user("Guest")
+			dung("khách không vào được", loi(ts.cua_toi) and loi(ts.nhan, ma=ma, dong_y=1))
+			frappe.set_user(goc)
+			la("người giữ", [frappe.db.get_value(ts.DT, x, ["nhan_vien", "trang_thai"]) for x in (ma, ma2)], [(nv[0], ts.GIU), (nv[4], ts.GIU)])
+			# Đổi tài khoản trên hồ sơ sau khi giao: tài khoản cũ không còn đứng tên thì không nhận được.
+			ts.thu_ve(may=may[0], du_lieu=frappe.as_json({"ma": ma, "mon_co": ["Adapter"], "anh_tra": anh}))
+			ma3 = ts.ban_giao(may=may[0], du_lieu=giao(nv[0]))["cho"]["ma"]
+			frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", None)
+			frappe.set_user(tk[0])
+			dung("tài khoản không còn đứng tên", loi(ts.nhan, ma=ma3, dong_y=1) and frappe.db.get_value(ts.DT, ma3, "trang_thai") == ts.CHO)
+	finally:
+		frappe.set_user(goc)
+	dong = [frappe._dict(name="d", nhan_vien=nv[3], bo_phan="BP-GIA-1317", diem="")]
+	with patch.object(bao_cham_cong, "_giam_doc", lambda: set()):
+		la("chuông quên chấm tới đúng nhân viên", list(bao_cham_cong.chuong_theo_nguoi({}, dong, lambda rs: {"so": len(rs)}, lambda rs: {})), [tk[3]])
+	phieu = frappe._dict(name="KIEM-1317", nguoi_tao=tk[3], ngay_su_kien="2001-03-05", cac_khoan=[frappe._dict(nhan_vien=nv[3], noi_dung="Người lập")])
+	dung("phiếu thưởng nhắc người lập có tên trong danh sách", "Người lập phiếu có tên trong danh sách thưởng" in ttnb_thuong.nhac(phieu))
+	phieu.nguoi_tao = goc
+	dung("người khác lập thì không nhắc", "Người lập phiếu có tên trong danh sách thưởng" not in ttnb_thuong.nhac(phieu))
