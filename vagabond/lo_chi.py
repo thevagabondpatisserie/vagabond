@@ -238,7 +238,7 @@ def kiem_nhap(dong_nhap, cd):
 	so, mà so với giá lần mua trước; câu lệch nêu tên món chênh. Hoá đơn thấp hơn
 	phiếu nhập chỉ nhắc, cao hơn mới Cần xem.
 
-	v1322 (anh Việt 31/12/2026): chỗ lệch đã có người duyệt giá lúc nối phiếu nhập
+	v1325 (anh Việt 31/12/2026): chỗ lệch đã có người duyệt giá lúc nối phiếu nhập
 	thì nói rõ ở đầu câu. Chỉ thêm chữ, KHÔNG đổi mức: giám đốc vẫn xem và bấm."""
 	ra, nhac, theo = [], [], {}
 	for d in dong_nhap or []:

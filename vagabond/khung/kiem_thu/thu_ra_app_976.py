@@ -314,7 +314,7 @@ def _man_mot():
 	dung("đủ 7 ca", "7 ca dat, 0 ca hong" in r.stdout)
 
 
-@ca("v1322 màn Rà: lệch giá đã duyệt lúc nối phiếu nhập thì nói rõ ai duyệt, ngày nào; vẫn Cần xem; giá đổi sau đó thì lần duyệt hết hiệu lực")
+@ca("v1325 màn Rà: lệch giá đã duyệt lúc nối phiếu nhập thì nói rõ ai duyệt, ngày nào; vẫn Cần xem; giá đổi sau đó thì lần duyệt hết hiệu lực")
 def _lech_gia_da_duyet():
 	from vagabond import doi_chieu_mua as dc
 	tm = "thu.mua.gia@vi-du.test"

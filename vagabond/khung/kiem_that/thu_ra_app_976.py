@@ -136,17 +136,17 @@ def _doc_that():
 	la("gấp 2,2 lần lần mua trước", round(gia[0]["gia"] / gia[0]["gia_truoc"], 4), 2.2)
 
 
-@ca("v1322 rà hồ sơ: lệch giá đã duyệt đọc từ hoá đơn mua thật, nói rõ ngày duyệt, vẫn Cần xem")
+@ca("v1325 rà hồ sơ: lệch giá đã duyệt đọc từ hoá đơn mua thật, nói rõ ngày duyệt, vẫn Cần xem")
 def _lech_gia_da_duyet():
 	from vagabond.doi_chieu_mua import _ghi_chu_lech_gia
 	p = khong_nem("phiếu nhập 10 x 60.000", lambda: nen.phieu_nhap_ao(10, 60000))
 	if not p:
 		return
 	d = p.items[0]
-	pi = _phieu([("Món thử v1322", 10, 66000)], d.item_code, p.supplier)
+	pi = _phieu([("Món thử v1325", 10, 66000)], d.item_code, p.supplier)
 	pi.items[0].update({"uom": d.uom, "conversion_factor": d.conversion_factor, "warehouse": d.warehouse,
 		"purchase_receipt": p.name, "pr_detail": d.name})
-	pi.remarks = "Hoá đơn thử v1322"
+	pi.remarks = "Hoá đơn thử v1325"
 	if not khong_nem("lưu hoá đơn", lambda: _luu(pi)):
 		return
 	cd = dict(ra.lc.MAC_DINH)
