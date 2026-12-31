@@ -143,7 +143,7 @@ def da_thu_theo_pt(dong):
 	return [(pt, gom[pt]) for pt in thu_tu]
 
 
-def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh):
+def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh, dong_nhap=0):
 	"""Số tiền hoá đơn này THẬT SỰ còn phải đòi khách. THUẦN.
 
 	`du_no_so_cai` là `outstanding_amount` của hoá đơn. Xem phần đầu tệp
@@ -151,6 +151,11 @@ def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh):
 
 	Không có dòng thanh toán nào thì quay về cách cũ: cờ ghi Công nợ mới
 	tính là nợ. Đó là cửa giữ cho 2.183 tờ cũ nằm yên chỗ của chúng.
+
+	`dong_nhap` (v1292): phiếu thu của chính các dòng ĐÃ THU còn nằm nháp, xem
+	`nhap_ghi_so_theo_hd`. Tờ 1.000.000 trả ngay 400.000, nợ 600.000: khách trả
+	xong 600.000 thì sổ cái còn dư đúng 400.000 của phiếu nháp kia, không phải
+	nợ mới, không được đòi lại.
 	"""
 	tong = _so(tong_don)
 	if tong <= 0:
@@ -162,7 +167,7 @@ def con_no_cua(tong_don, du_no_so_cai, dong, pt_chinh):
 		theo_dong = tong if la_cong_no(pt_chinh) else 0.0
 	if theo_dong <= 0:
 		return 0.0
-	so_cai = _so(du_no_so_cai)
+	so_cai = _so(du_no_so_cai) - _so(dong_nhap)
 	# Sổ cái đã ghi nhận thu tới đâu thì tôn trọng tới đó. Không bao giờ
 	# đòi khách số tiền chứng từ đã ghi là họ trả rồi.
 	return max(0.0, min(so_cai, theo_dong))
@@ -365,6 +370,17 @@ def chia_con_no(con_no, phan_bo, da_xac_minh):
 	return (no - ve, ve)
 
 
+def ve_vao_no(con_no, du_no_so_cai, dong_nhap, da_ve):
+	"""Phần tiền đã về (phiếu thu nháp đã xác minh) trả cho khoản NỢ. THUẦN.
+
+	v1292: tờ trả hỗn hợp còn dư sổ cái cho cả phần đã thu ngay mà phiếu thu
+	chưa ghi sổ. Phần đó đã nằm ngoài `con_no`, nên tiền về trước hết phủ nó,
+	dư ra mới trừ vào nợ. Trừ thẳng là trừ hai lần: đòi khách thiếu tiền.
+	Tờ thuần công nợ thì `con_no` bằng dư nợ sổ cái, kết quả là chính `da_ve`."""
+	ngoai_no = max(0.0, _so(du_no_so_cai) - _so(dong_nhap) - _so(con_no))
+	return max(0.0, _so(da_ve) - ngoai_no)
+
+
 def chia_no_hoa_don(rows, ve):
 	"""Chia danh sách hoá đơn còn nợ theo tiền đã về. THUẦN.
 
@@ -378,7 +394,9 @@ def chia_no_hoa_don(rows, ve):
 	con, the, khach = [], {"so_hd": 0, "tien": 0.0}, set()
 	for r in rows or []:
 		p = (ve or {}).get(r["name"]) or {}
-		r["con_doi"], r["da_ve"] = chia_con_no(r["con_no"], p.get("phan_bo"), p.get("da_xac_minh"))
+		r["con_doi"], r["da_ve"] = chia_con_no(r["con_no"],
+			ve_vao_no(r["con_no"], r.get("outstanding_amount", r["con_no"]), r.get("dong_nhap"), p.get("phan_bo")),
+			p.get("da_xac_minh"))
 		if r["da_ve"] > 0:
 			the["so_hd"] += 1
 			the["tien"] += r["da_ve"]
@@ -856,6 +874,42 @@ def si_co_dong_cong_no():
 	return {r["parent"] for r in ds if r.get("parent")}
 
 
+def loc_hd_cong_no(rows):
+	"""Tập số hoá đơn CÓ phần công nợ trong `rows` (dict có name, vgb_pt_thanh_toan):
+	phương thức chính là công nợ, HOẶC có dòng thanh toán công nợ (tờ trả hỗn
+	hợp). Cùng hai đường màn Công nợ phải thu quét ra; cửa lập phiếu đòi nợ hỏi
+	ở đây, không tự đọc riêng ô phương thức chính (v1292: màn cho tích mà bấm
+	gom lại báo không phải hoá đơn công nợ)."""
+	rows = list(rows or [])
+	ra = {r["name"] for r in rows if la_cong_no(r.get("vgb_pt_thanh_toan"))}
+	if len(ra) < len(rows):
+		co_dong = si_co_dong_cong_no()
+		ra |= {r["name"] for r in rows if r["name"] in co_dong}
+	return ra
+
+
+def nhap_ghi_so_theo_hd(cac_si):
+	"""{hoá đơn: tổng phiếu thu NHÁP do lúc ghi sổ hoá đơn sinh cho các dòng ĐÃ THU}.
+
+	Nhận theo khoá chống trùng `THU:<hoá đơn>:ghi_so|...` (thanh_toan_nhieu.
+	sau_khi_ghi_so). Kế toán đổi số tham chiếu sang giao dịch ngân hàng thì phiếu
+	đi đường tiền đã về (`gom_tien_da_ve`), không đếm hai lần."""
+	ra = {}
+	for lo in _chia(set(x for x in (cac_si or []) if x)):
+		dong = frappe.get_all("Payment Entry Reference", filters={"reference_doctype": SI,
+			"reference_name": ["in", lo], "docstatus": 0, "parenttype": PE},
+			fields=["reference_name", "allocated_amount", "parent"], limit_page_length=0)
+		if not dong:
+			continue
+		so = {p.name: p.reference_no or "" for p in frappe.get_all(PE, filters={
+			"name": ["in", sorted({d.parent for d in dong})], "vgb_huy": 0},
+			fields=["name", "reference_no"], limit_page_length=0)}
+		for d in dong:
+			if so.get(d.parent, "").startswith(khoa_chong_trung(d.reference_name, "ghi_so|")):
+				ra[d.reference_name] = ra.get(d.reference_name, 0.0) + flt(d.allocated_amount)
+	return ra
+
+
 def tom_tat_thu(si_name):
 	"""Tổng đơn, đã thu theo từng phương thức, còn nợ, trạng thái. CHỈ ĐỌC.
 
@@ -871,7 +925,8 @@ def tom_tat_thu(si_name):
 	if not hd:
 		return None
 	dong = dong_cua(si_name)
-	no = con_no_cua(hd.grand_total, hd.outstanding_amount, dong, hd.vgb_pt_thanh_toan)
+	no = con_no_cua(hd.grand_total, hd.outstanding_amount, dong, hd.vgb_pt_thanh_toan,
+		nhap_ghi_so_theo_hd([si_name]).get(si_name) if dong else 0)
 	return {
 		"name": hd.name,
 		"khach": hd.customer or "",

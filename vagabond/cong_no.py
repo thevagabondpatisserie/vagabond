@@ -300,11 +300,14 @@ def tinh_con_doi(rows, cong_ty=None):
 	from vagabond import thu_tien as tt
 
 	bang_dong = tt.bang_dong_cua([r["name"] for r in rows])
+	# v1292: phiếu thu nháp của phần khách trả ngay trên tờ trả hỗn hợp.
+	nhap = tt.nhap_ghi_so_theo_hd(list(bang_dong))
 	for r in rows:
 		r["con_no"] = tt.con_no_cua(
 			r.get("grand_total"), r.get("outstanding_amount"),
-			bang_dong.get(r["name"]) or [], r.get("vgb_pt_thanh_toan"),
+			bang_dong.get(r["name"]) or [], r.get("vgb_pt_thanh_toan"), nhap.get(r["name"]),
 		)
+		r["dong_nhap"] = flt(nhap.get(r["name"]))
 	# Da thu het thi khong con la no, du co con ghi gi di nua.
 	rows = [r for r in rows if r["con_no"] > 0]
 	# v534 (issue #380): tien khach chuyen DA VE, may da lap phieu thu nhung
@@ -657,6 +660,7 @@ def lap_phieu_doi_no(khach=None, hoa_don=None, ghi_chu="", nhieu_khach=0, nguoi_
 	commit: cửa gọi (tao_phieu của Sales, hoặc v630 trang Bánh sỉ cho chính
 	khách đã xác thực) tự kiểm quyền và tự commit."""
 	from vagabond import gom_phap_nhan as gpn
+	from vagabond import thu_tien as tt
 
 	khach = (khach or "").strip()
 	nhieu_khach = bool(frappe.utils.cint(nhieu_khach))
@@ -678,9 +682,13 @@ def lap_phieu_doi_no(khach=None, hoa_don=None, ghi_chu="", nhieu_khach=0, nguoi_
 			frappe.throw("Không có hoá đơn %s." % name)
 		if si.docstatus != 1:
 			frappe.throw("Hoá đơn %s chưa ghi sổ, không gom được." % name)
-		if (si.vgb_pt_thanh_toan or "") != "Công nợ":
-			frappe.throw("Hoá đơn %s không phải hoá đơn công nợ." % name)
 		doc_hd.append(dict(si, name=name))
+	# v1292 (Sales báo 31/12/2026): tờ khách trả ngay một phần, còn lại công nợ
+	# cũng gom được, đúng tập hoá đơn màn đang bày.
+	co_no = tt.loc_hd_cong_no(doc_hd)
+	for si in doc_hd:
+		if si["name"] not in co_no:
+			frappe.throw("Hoá đơn %s không phải hoá đơn công nợ." % si["name"])
 	# Codex #531 vòng 4: số tiền mỗi dòng là số CÒN PHẢI ĐÒI tính ở máy chủ
 	# bằng đúng phép của màn Công nợ (tinh_con_doi), không phải cả tờ. Phiếu
 	# đã lập trước đây giữ nguyên số của nó (không sửa dữ liệu cũ).
@@ -772,7 +780,10 @@ def _hd_chua_co_phieu_thu(cac_si):
 	if not con:
 		return set()
 	xm = {k: v.get("phan_bo") for k, v in tt.gom_tien_da_ve(tt.phieu_thu_nhap(cac_si=list(con))).items()}
-	return {k for k, v in con.items() if tt.con_chua_phu(v, xm.get(k)) > 0.5}
+	# v1292: tờ trả hỗn hợp còn phiếu thu nháp của phần khách trả ngay lúc mua.
+	# Phần đó không thuộc phiếu đòi nợ, đừng báo phiếu đòi nợ thiếu phiếu thu.
+	ngay = tt.nhap_ghi_so_theo_hd(list(con))
+	return {k for k, v in con.items() if tt.con_chua_phu(v, flt(xm.get(k)) + flt(ngay.get(k))) > 0.5}
 
 
 @frappe.whitelist()
@@ -986,13 +997,10 @@ def qr_no_cua_khach(khach):
 	n = no_cua_khach(khach, khoa=True)
 	chua = [h["name"] for h in n["hd"] if h["name"] not in da_gom]
 	if chua:
-		# Chỉ tờ mang phương thức chính Công nợ gom được (luật lap_phieu_doi_no);
-		# tờ trả hỗn hợp có dòng công nợ để Sales gom tay ở màn Công nợ.
-		gom = frappe.get_all("Sales Invoice", filters={"name": ["in", chua], "vgb_pt_thanh_toan": "Công nợ",
-			"docstatus": 1}, pluck="name", limit_page_length=0)
-		if gom:
-			lap_phieu_doi_no(khach, gom, "Khách sỉ tự lập trên trang Bánh sỉ để thanh toán qua QR.", 0, "Guest")
-			n = no_cua_khach(khach, khoa=True)
+		# v1292: gồm cả tờ trả hỗn hợp có dòng công nợ, cùng luật lap_phieu_doi_no;
+		# phiếu và QR chỉ đòi phần còn nợ.
+		lap_phieu_doi_no(khach, chua, "Khách sỉ tự lập trên trang Bánh sỉ để thanh toán qua QR.", 0, "Guest")
+		n = no_cua_khach(khach, khoa=True)
 	tk = tai_khoan.tk_phieu_no()
 	for p in n["phieu"]:
 		p["qr"] = {"ngan_hang": tk.get("bank") or "", "stk": tk.get("stk") or "", "ten_tk": tk.get("ten") or "",

@@ -497,3 +497,5 @@ from vagabond.khung.kiem_that import thu_so_phu_1268  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_logo_dip_1271  # noqa: F401,E402
 # v1271 bill quầy ngày cũ không nằm trong Hôm nay; khoản chuyển khoản gắn tay, bill giữ dư nhả khoản.
 from vagabond.khung.kiem_that import thu_bill_cu_hom_nay_1271  # noqa: F401,E402
+# v1292 hoá đơn trả ngay một phần, còn lại công nợ: gom phiếu đòi nợ, thu tiền, sổ cái.
+from vagabond.khung.kiem_that import thu_gom_no_hon_hop_1292  # noqa: F401,E402
