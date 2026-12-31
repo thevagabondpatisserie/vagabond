@@ -233,9 +233,8 @@ def _tep(nguoi):
 		return []
 	ds = frappe.get_all("File", filters={"attached_to_doctype": "User", "attached_to_name": nguoi, "attached_to_field": O},
 		fields=["name", "creation"], limit_page_length=0)
-	if not ds:
-		ds = frappe.get_all("File", filters={"attached_to_doctype": "User", "attached_to_name": nguoi, "file_url": dang},
-			fields=["name", "creation"], limit_page_length=1)
+	ds += frappe.get_all("File", filters={"attached_to_doctype": "User", "attached_to_name": nguoi, "file_url": dang,
+		"name": ["not in", [r.name for r in ds] or [""]]}, fields=["name", "creation"], limit_page_length=1)
 	return [(r.creation, r.name) for r in ds]
 
 
@@ -308,6 +307,9 @@ def luu_cho(nguoi, anh):
 		frappe.throw(str(e))
 	if not frappe.db.sql("select name from `tabUser` where name=%s for update", (nguoi,)):
 		frappe.throw("Không thấy tài khoản.")
+	# Ảnh gắn tay trên Desk có thể không ghi thuộc ô nào: ghi nhận trước khi thay, để giấy ký trước hôm nay vẫn ra ảnh cũ.
+	for _luc, ten in _tep(nguoi):
+		frappe.db.set_value("File", ten, "attached_to_field", O, update_modified=False)
 	f = frappe.get_doc({"doctype": "File", "file_name": "%s%s.png" % (DAU_TEP, uuid.uuid4().hex[:16]), "content": png, "is_private": 1,
 		"attached_to_doctype": "User", "attached_to_name": nguoi, "attached_to_field": O})
 	f.flags.ignore_permissions = True

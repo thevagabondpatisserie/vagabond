@@ -130,7 +130,7 @@ def nhap_kho(doc, so, d, ban_in=True, logo=""):
 	luu = ("Thực nhận là số kho đã xác nhận trên máy, hạn sử dụng theo lô đã ghi. Hàng nhận thiếu còn treo trên đơn mua để nhận đợt sau." if so["da_nhap"] else
 		"Thực nhận và hạn sử dụng ghi tay khi kiểm đếm. Quét mã vạch trên phiếu cho hàng không có mã của nhà sản xuất. Phiếu chỉ nhập máy sau khi hai bên ký.")
 	cuoi = mg.cong(cong) + mg.doan("Lưu ý", luu) + mg.ky([{"nhan": "Bên giao hàng", "en": "Delivered by"}, {"nhan": "Bên nhận hàng", "en": "Received by"}]) + mg.chan(doc.get("name"), "Lập: %s, in %s" % (d.get("nguoi_lap") or "", d.get("luc_in") or ""))
-	return mg.to_giay(("phiếu nhập", "kho"), (66, 46), tin, bang, cuoi, ban_in, logo, (cao + 19, 71 + 6 * len(cong)))
+	return mg.to_giay(("phiếu nhập", "kho"), (66, 46), tin, bang, cuoi, ban_in, logo, (cao + 19, 64 + 6 * len(cong)))
 
 
 # ------------------------------------------------------------ chứng từ thanh toán

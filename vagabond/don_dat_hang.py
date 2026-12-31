@@ -52,7 +52,9 @@ def dong_tien(doc):
 	if abs(hang - net) > 1:
 		ra += [("Tiền hàng", "Goods", mg.tien(hang)), ("Giảm giá", "Discount", "-" + mg.tien(hang - net) if hang > net else mg.tien(net - hang))]
 	ra.append(("Tạm tính", "Subtotal", mg.tien(net)))
-	thue = sum(float(t.get("tax_amount_after_discount_amount") or t.get("tax_amount") or 0) for t in doc.get("taxes") or []
+	# Giảm hết trên tổng thì thuế sau giảm bằng 0 thật: chỉ lui về số trước giảm khi ô sau giảm chưa có.
+	sau_giam = lambda t: t.get("tax_amount") if t.get("tax_amount_after_discount_amount") is None else t.get("tax_amount_after_discount_amount")
+	thue = sum(float(sau_giam(t) or 0) for t in doc.get("taxes") or []
 		if str(t.get("account_head") or "").startswith(TK_THUE_VAO))
 	muc = sorted({x["nhan"] for x in so})
 	ten = "Thuế GTGT" + ("" if len(muc) != 1 or muc[0] == "-" else " không chịu thuế" if muc[0] == "KCT" else " " + muc[0])

@@ -199,3 +199,55 @@ def _mau_moi():
 		"po_items": [{"item_code": "MA-GIA", "planned_qty": 12, "stock_uom": "Nos", "warehouse": "Kho A - TV"}]})
 	h = frappe.render_template(doc_mau("ke_hoach_san_xuat.html"), {"doc": kh})
 	dung("kế hoạch", "MA-GIA" in h and "12 Nos" in h and "CHƯA CHỐT" in h)
+
+
+@ca("v1315 thật: chữ ký gắn tay không ghi thuộc ô nào, ký lại trên app thì giấy cũ vẫn ra chữ ký cũ, giấy mới ra chữ ký mới; tệp khác của tài khoản không lọt vào")
+def _gan_tay():
+	from PIL import Image
+
+	a = _tai_khoan(["Accounts User"])
+
+	def gan(mau, ngay):
+		b = io.BytesIO()
+		Image.new("RGB", (300, 120), mau).save(b, "JPEG")
+		f = frappe.get_doc({"doctype": "File", "file_name": "kt1315-%s.jpg" % frappe.generate_hash(length=8), "is_private": 1,
+			"content": b.getvalue(), "attached_to_doctype": "User", "attached_to_name": a}).insert(ignore_permissions=True)
+		frappe.db.set_value("File", f.name, "creation", add_days(now_datetime(), ngay), update_modified=False)
+		return f, ck.nhung(b.getvalue())
+	try:
+		cu, anh_cu = gan((255, 255, 255), -10)
+		khac, anh_khac = gan((200, 30, 30), -6)
+		frappe.db.set_value("User", a, ck.O, cu.file_url, update_modified=False)
+		luc = add_days(now_datetime(), -5)
+		la("trước khi ký lại", ck.vgb_chu_ky(a, luc), anh_cu)
+		moi = ck.luu_cho(a, _net())["anh"]
+		la("giấy cũ in lại", ck.vgb_chu_ky(a, luc), anh_cu)
+		la("giấy mới", ck.vgb_chu_ky(a, add_days(now_datetime(), 1)), moi)
+		dung("tệp khác không bị ghi nhận là chữ ký", not frappe.db.get_value("File", khac.name, "attached_to_field") and anh_khac != anh_cu)
+	finally:
+		_don_tep(a)
+
+
+@ca("v1315 thật: báo giá nháp xem và tải đều không có chữ ký; bản đính thư gửi khách và bản sau khi gửi có đúng chữ ký người lập")
+def _bao_gia():
+	from vagabond import bao_gia as bg
+	from vagabond.khung.kiem_that import thu_thue_bao_gia_1055 as tb
+
+	a = _tai_khoan(["Accounts User"])
+	try:
+		anh = ck.luu_cho(a, _net())["anh"]
+		with tb._han(), tb._ngay("2026-12-25"):
+			ten = tb._luu(tb._khach())["name"]
+			frappe.db.set_value(bg.DT, ten, {"nguoi_lap": a, "ten_nguoi_lap_in": frappe.db.get_value("User", a, "full_name"), "trang_thai": "Nháp"}, update_modified=False)
+			la("nháp", bg._html(ten).count(anh), 0)
+			goi, cu = [], bg._pdf
+			bg._pdf = lambda n, **k: goi.append((bg._html(n, **k).count(anh), k)) or frappe.throw("dừng ở đây")
+			try:
+				_nem(lambda: bg.gui_email(ten, "khach@gia.test"))
+			finally:
+				bg._pdf = cu
+			la("bản đính thư có một chữ ký", goi, [(1, {"dang_gui": True})])
+			frappe.db.set_value(bg.DT, ten, "trang_thai", "Đã gửi khách", update_modified=False)
+			la("đã gửi", bg._html(ten).count(anh), 1)
+	finally:
+		_don_tep(a)

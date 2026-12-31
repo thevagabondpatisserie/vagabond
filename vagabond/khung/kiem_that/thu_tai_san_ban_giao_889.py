@@ -79,7 +79,7 @@ def _vong_doi():
 			d1 = frappe.db.get_value(ts.DT, ma1, ["trang_thai", "ma_kiem", "phien_ban_cam_ket"], as_dict=True)
 			la("người nhận bấm: Đang giữ, có mã kiểm", (d1.trang_thai, len(d1.ma_kiem or ""), d1.phien_ban_cam_ket), (ts.GIU, 9, ts.PHIEN_BAN_CAM_KET))
 			bb = ts.bien_ban(ma=ma1)["html"]
-			dung("người nhận xem được biên bản", "BIÊN BẢN BÀN GIAO" in bb and "38.000.000" in bb)
+			dung("người nhận xem được biên bản", "biên bản bàn giao" in bb.lower() and "38.000.000" in bb)
 			# Codex #846: biên bản chốt lúc nhận; Kho đổi số seri sau đó thì biên bản vẫn ghi số cũ.
 			frappe.db.set_value(bt.DT_MAY, m["name"], "so_seri", "SR-GIA-DOI", update_modified=False)
 			bb2 = ts.bien_ban(ma=ma1)["html"]

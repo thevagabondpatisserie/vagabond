@@ -29,7 +29,7 @@ def _cuoi(cong, nhan_tong, en_tong, tien, bang_chu, ck, the, loi_nhan, ghi_chu, 
 
 
 def _cao_cuoi(cong, ghi_chu, the=None):
-	return (143 if the else 132) + 6 * len(cong) + (5 * mg.so_dong(ghi_chu, 180) + 3 if str(ghi_chu or "").strip() else 0)
+	return (143 if the else 125) + 6 * len(cong) + (5 * mg.so_dong(ghi_chu, 180) + 3 if str(ghi_chu or "").strip() else 0)
 
 
 def cong_no(d, ck, the, ngay_vn, bang_chu, nguoi_lap="", logo="", ban_in=False):

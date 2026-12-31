@@ -14,8 +14,8 @@ Tệp này THUẦN trừ `la_ban_in` và `logo_uri`.
 
 import base64
 import html as _html
-import math
 import os
+import unicodedata
 
 from vagabond.phong_chu import NGAN_XEP_DAM, NGAN_XEP_GIAY
 
@@ -216,16 +216,54 @@ def cach_tra(o):
 
 # ------------------------------------------------------------ đẩy phần tổng xuống đáy trang
 
+# Bề ngang từng ký tự ASCII 32 tới 126 của phông Vagabond Giay (phần nghìn cỡ chữ). Đổi phông thì đo lại.
+_NGANG = {
+	False: "250 220 403 600 614 844 608 254 299 299 469 628 220 429 220 325 645 645 645 645 645 645 645 645 645 645 220 223 628 628 628 524 974 653 638 722 689 580 554 730 708 232 535 634 535 857 710 749 612 749 632 614 610 703 653 949 646 643 613 299 325 299 438 454 241 518 565 523 565 536 306 565 547 206 206 507 206 839 547 549 565 565 322 475 311 547 512 752 507 512 479 385 296 385 628",
+	True: "214 247 472 625 652 938 647 271 332 332 536 655 245 445 245 364 645 645 645 645 645 645 645 645 645 645 245 247 655 655 655 567 1007 713 645 726 701 608 582 736 718 259 562 686 557 894 725 748 631 748 650 652 635 704 706 997 697 690 634 332 364 332 463 475 295 553 598 555 598 562 371 598 585 246 246 550 246 884 585 581 598 598 373 520 369 585 554 818 537 554 523 439 347 439 655",
+}
+_NGANG = {k: [int(x) for x in v.split()] for k, v in _NGANG.items()}
+
+
+def rong_chu(chu, co=10.5, dam=True):
+	"""Bề ngang một đoạn chữ (mm) theo số đo của phông; chữ có dấu rộng bằng chữ gốc."""
+	r = 0
+	for c in str(chu or "").replace("đ", "d").replace("Đ", "D"):
+		m = ord(unicodedata.normalize("NFD", c)[0]) - 32
+		r += _NGANG[dam][m] if 0 <= m < 95 else 700
+	return r * co * .000353
+
+
+def _xep(rong, rong_mm, cach):
+	"""Số dòng khi xếp các mảnh có bề ngang `rong` nối nhau, giữa hai mảnh là `cach`; mảnh dài hơn cả dòng thì tự bẻ."""
+	dong, con = 1, rong_mm
+	for r in rong:
+		if r > con and con < rong_mm:
+			dong, con = dong + 1, rong_mm
+		while r > rong_mm:
+			dong, r = dong + 1, r - rong_mm
+		con -= r + cach
+	return dong
+
+
 def so_dong(chu, rong_mm, co=10.5):
-	"""Ước số dòng của một đoạn chữ trong ô rộng `rong_mm`. Ước dư để không bao giờ tràn trang."""
-	mot = max(1, rong_mm / (co * 0.18))
-	return sum(max(1, math.ceil(len(d) / mot)) for d in str(chu or "").split("\n"))
+	"""Số dòng của một đoạn chữ trong ô rộng `rong_mm`, ngắt theo từ như trình in, tính theo nét đậm cho dư."""
+	return sum(_xep([rong_chu(t, co) for t in d.split()], rong_mm, rong_chu(" ", co)) for d in str(chu or "").split("\n"))
 
 
 def cao_hang(cac_o, phu=""):
-	"""Ước chiều cao một dòng bảng (mm). cac_o: [(chữ, rộng mm, cỡ pt)]; phu: chữ dòng phụ."""
-	cao = max([so_dong(c, r, p) * p * 0.5 for c, r, p in cac_o] or [5]) + 3.9
-	return cao + (so_dong(phu, 170, 9) * 5 if phu else 0)
+	"""Ước chiều cao một dòng bảng (mm). cac_o: [(chữ, rộng mm, cỡ pt)]; phu: các mục "nhãn: chữ" của dòng phụ, cách nhau
+	hai dấu cách. Mục ngắn không ngắt giữa chừng (`.g-tt span`) nên xếp theo mục; mục dài trên 60 chữ thì ngắt theo từ."""
+	cao = max([so_dong(c, r, p) * p * 0.48 for c, r, p in cac_o] or [5]) + 3.9
+	if not phu:
+		return cao
+	manh = []
+	for m in str(phu).split("  "):
+		if len(m) > 60:
+			manh += [rong_chu(t + " ", 10, False) for t in m.split()]
+		else:
+			nhan_, _co, chu = m.rpartition(": ")
+			manh.append((rong_chu(nhan_ + ":", 9, False) if nhan_ else 0) + rong_chu(" " + chu, 10, False) + 4.9)
+	return cao + _xep(manh, 172, 0) * 4.9
 
 
 DAU, DAU_GON, HO = 54, 24, 0  # chiều cao đầu giấy thường, đầu giấy một dòng, phần chừa phòng ước thiếu (mm)

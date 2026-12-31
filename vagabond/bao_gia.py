@@ -1985,7 +1985,7 @@ def _anh_data(url):
 		return ""
 
 
-def _html(name=None, d=None):
+def _html(name=None, d=None, dang_gui=False):
 	"""To bao gia song ngu, dung khuon to Loan Anh dang gui khach.
 
 	Nhan MOT trong hai: ten to da luu, hoac san cuc du lieu da goi. Duong
@@ -2017,14 +2017,17 @@ def _html(name=None, d=None):
 		lam_sach(d), lam_sach(c), tra, _anh_data, _ngay_vn, _chu_so_tien,
 		("Thành phố Hồ Chí Minh, ngày %02d tháng %02d năm %d" % (ngay.day, ngay.month, ngay.year),
 		 "Ho Chi Minh City, %s %d, %d" % (ngay.strftime("%B"), ngay.day, ngay.year)),
-		_chu_ky_nguoi_lap(d) if name else "", mau_giay.logo_uri(), CK_TIEN,
+		_chu_ky_nguoi_lap(d, dang_gui) if name else "", mau_giay.logo_uri(), CK_TIEN,
 	)
 
 
-def _chu_ky_nguoi_lap(d):
-	"""Chữ ký bên bán trên tờ ĐÃ LƯU: chỉ khi tên in ở ô ký đúng là người lập tờ, không ký thay ai."""
+def _chu_ky_nguoi_lap(d, dang_gui=False):
+	"""Chữ ký bên bán trên tờ ĐÃ GỬI KHÁCH: chỉ khi tên in ở ô ký đúng là người lập tờ, không ký thay ai. Tờ nháp để trống;
+	`dang_gui` là bản đính vào thư gửi khách, bản này rời trạng thái nháp ngay khi thư đi."""
 	from vagabond.chu_ky_nguoi import vgb_chu_ky
 
+	if (d.get("trang_thai") or "Nháp") == "Nháp" and not dang_gui:
+		return ""
 	nguoi = d.get("nguoi_lap") or ""
 	ten = (frappe.db.get_value("User", nguoi, "full_name") or "") if nguoi else ""
 	if not ten or ten.strip().lower() != str(d.get("ten_nguoi_lap_in") or "").strip().lower():
@@ -2086,6 +2089,10 @@ def _ten_tep(name):
 @frappe.whitelist()
 def xuat_pdf(name):
 	"""To bao gia ra PDF A4 doc de gui khach."""
+	return _pdf(name)
+
+
+def _pdf(name, dang_gui=False):
 	_quyen()
 	from frappe.utils.pdf import get_pdf
 	from vagabond.phong_chu import bao_dam_phong
@@ -2101,7 +2108,7 @@ def xuat_pdf(name):
 		"<html><head><meta charset='utf-8'>"
 		"<style>@page{margin:15mm}body{margin:0}" + khung_style(PHONG) +
 		"table{page-break-inside:auto}tr{page-break-inside:avoid}</style>"
-		"</head><body>" + _html(name) + "</body></html>"
+		"</head><body>" + _html(name, dang_gui=dang_gui) + "</body></html>"
 	)
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
@@ -2162,7 +2169,7 @@ def gui_email(name, email=None, loi_nhan=None):
 	toi_la = (frappe.session.user or "").strip().lower()
 	cc = [x for x in cc if x.lower() not in da_co and x.lower() != toi_la]
 
-	tep = xuat_pdf(name)
+	tep = _pdf(name, dang_gui=True)
 	from vagabond import thu_khung as _tk
 
 	than = (

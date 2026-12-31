@@ -76,5 +76,7 @@ def dung(d, la_hu, ngay_vn, bang_chu, chu_ky=lambda nguoi, luc: "", ban_in=True,
 	so = _so(hs.get("con_lai")) if ung else tong
 	cuoi = (mg.cong([("Tổng hồ sơ", "Total", mg.tien(tong)), ("Trừ đã tạm ứng", "Less advance", "-" + mg.tien(ung))]) if ung else "") + mg.tong(
 		"Đề nghị chuyển" if ung else "Tổng cộng", "Amount to pay" if ung else "Total", so) + mg.bang_chu(bang_chu(so)) + mg.ky(o_ky(hs, chu_ky, ngay_vn)) + mg.chan(hs["ma"])
-	cot = max(3, sum(mg.so_dong(re.sub(r"<[^>]+>", "", c), 42, 11) for c in cho))
-	return mg.to_giay(("giấy đề nghị", "hoàn ứng" if la_hu else "thanh toán"), (62, 34), tin, bang, cuoi, ban_in, logo, (14 + cot * 4.9 + 15 + cao, 80 + (13 if ung else 0)))
+	# Cột nào cao nhất thì hàng thông tin cao bằng cột đó: tên ngân hàng, nội dung chuyển khoản cũng có thể dài.
+	cot = max(3, *(sum(mg.so_dong(re.sub(r"<[^>]+>", "", c), r, 11) for c in ds if c) for ds, r in (
+		(cho, 45), ([hs.get("stk_nhan"), hs.get("ngan_hang_nhan")], 38), ([hs.get("noi_dung_ck")], 41))))
+	return mg.to_giay(("giấy đề nghị", "hoàn ứng" if la_hu else "thanh toán"), (62, 34), tin, bang, cuoi, ban_in, logo, (14 + cot * 4.9 + 15 + cao, 83 + (13 if ung else 0)))

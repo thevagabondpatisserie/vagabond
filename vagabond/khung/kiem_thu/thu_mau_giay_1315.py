@@ -145,6 +145,16 @@ def _khuon():
 	dung("số tổng dài thì nhỏ dần: %s" % co, co == sorted(co, reverse=True) and co[-1] < co[0])
 
 
+@ca("v1315 khuôn: ước chiều cao theo bề ngang thật của chữ; số chứng từ dài, dòng phụ nhiều mục phải tính đủ dòng để ô ký không rơi sang trang hai")
+def _uoc_cao():
+	la("số chứng từ xuống dòng", mg.so_dong("ACC-PINV-2026-00012", 36), 2)
+	la("chữ ngắn một dòng", mg.so_dong("Bơ lạt", 56), 1)
+	la("từ dài hơn ô tự bẻ", mg.so_dong("W" * 40, 20) > 5, True)
+	phu = "Gốc: 10.000.000 đ  Đã giảm nợ trước: 2.000.000 đ  Chi đợt này: 4.000.000 đ  Còn nợ lúc in: 8.000.000 đ"
+	la("bốn mục không ngắt giữa chừng chiếm hai dòng", round((mg.cao_hang([("a", 50, 10)], phu) - mg.cao_hang([("a", 50, 10)])) / 4.9), 2)
+	la("chữ trống, chữ lạ không nổ", (mg.so_dong(None, 10), mg.rong_chu("日") > 0), (1, True))
+
+
 def _don(**k):
 	d = {"name": "DMH-GIA", "docstatus": 1, "supplier": "NCC-GIA", "supplier_name": "Nhà Giả", "net_total": 1000000, "grand_total": 1080000,
 		"items": [{"item_code": "M1", "item_name": "Món Giả", "uom": "Kg", "qty": 10, "rate": 100000, "amount": 1000000, "warehouse": "Kho Giả", "item_tax_rate": '{"1331 - Giả": 8}'}],
@@ -163,6 +173,10 @@ def _tien_don():
 	la("có phí giao", (_cong(ddh.dong_tien(phi)), ddh.dong_tien(phi)[-1][2]), (1130000, "50.000"))
 	giam = _don(net_total=900000, grand_total=972000, taxes=[dict(_don()["taxes"][0], tax_amount=72000, tax_amount_after_discount_amount=72000)])
 	la("giảm giá", (_cong(ddh.dong_tien(giam)), [c for a, b, c in ddh.dong_tien(giam) if a == "Giảm giá"]), (972000, ["-100.000"]))
+	het = _don(net_total=0, grand_total=0, taxes=[dict(_don()["taxes"][0], tax_amount_after_discount_amount=0)])
+	la("giảm hết: thuế 0, không bịa phí khác", [(a, c) for a, b, c in ddh.dong_tien(het) if a.startswith("Thuế") or a == "Phí khác"], [("Thuế GTGT 8%", "0")])
+	chua = _don(taxes=[{"account_head": "1331 - Giả", "rate": 8, "tax_amount": 80000}])
+	la("ô sau giảm chưa có thì lấy số trước giảm", [c for a, b, c in ddh.dong_tien(chua) if a.startswith("Thuế")], ["80.000"])
 	khong = _don(taxes=[], grand_total=1000000, taxes_and_charges="Không chịu thuế")
 	khong["items"] = [dict(khong["items"][0], item_tax_rate="")]
 	r = [x for x in ddh.dong_tien(khong) if x[0].startswith("Thuế GTGT")]
@@ -326,3 +340,21 @@ def _nhieu_nha():
 	for x in ("Nhà Giả Một", "Nhà Giả Hai", "Gồm 2 nhà cung cấp", "100.000", "200.000", "300.000"):
 		dung("có " + x, x in c)
 	dung("một nhà thì không ghi Bên bán", "Bên bán" not in _chu(gd.dung({"ho_so": hs, "dong": dong[:1]}, True, _nv, _bc)))
+
+
+@ca("v1315 báo giá: tờ nháp không mang chữ ký; đã gửi khách, bản đính thư gửi khách mới có; tên in khác người lập thì trống")
+def _bao_gia_nhap():
+	import frappe
+	from vagabond import bao_gia as bg, chu_ky_nguoi as ck
+
+	cu, cu_ck = frappe.db.get_value, ck.vgb_chu_ky
+	frappe.db.get_value = lambda dt, ten, o=None, **k: "Lập Giả" if dt == "User" else "2027-01-01 08:00:00"
+	ck.vgb_chu_ky = lambda nguoi, luc=None: "anh:%s" % nguoi
+	try:
+		d = {"name": "BG-GIA", "nguoi_lap": "a@gia.test", "ten_nguoi_lap_in": "Lập Giả"}
+		la("nháp, trống trạng thái", [bg._chu_ky_nguoi_lap(dict(d, trang_thai=t)) for t in ("Nháp", "", None)], ["", "", ""])
+		la("đã gửi", bg._chu_ky_nguoi_lap(dict(d, trang_thai="Đã gửi khách")), "anh:a@gia.test")
+		la("đang gửi thư từ tờ nháp", bg._chu_ky_nguoi_lap(dict(d, trang_thai="Nháp"), True), "anh:a@gia.test")
+		la("tên khác", bg._chu_ky_nguoi_lap(dict(d, trang_thai="Đã gửi khách", ten_nguoi_lap_in="Người Khác")), "")
+	finally:
+		frappe.db.get_value, ck.vgb_chu_ky = cu, cu_ck
