@@ -889,3 +889,9 @@
 - Bill đang giữ dư một khoản thì nhả cho bill đã được gắn đúng khoản đó, chỉ khi bill cũ vẫn đủ tiền, chưa có phiếu hoàn tiền, không chứng từ nào khác giữ. Chỉ đổi ô đối soát, không đụng bút toán.
 - Nhận đủ tiền thì cất mã QR; mã đã có tiền mà số phải thu đổi thì nhắc mở hoá đơn mới. Chỉ nhắc, không chặn.
 - Ca chốt `thu_bill_cu_hom_nay_1271` (khung và bench).
+
+## Tách riêng từng ly cùng món (anh Việt duyệt 31/12/2026, v1289)
+- Hai ly cùng món mà dặn khác nhau thì là hai dòng. Nút "Tách riêng 1 ly" nằm ngay dòng món ở màn Tính tiền và Sửa hoá đơn, không có màn riêng.
+- Chọn lại một món chỉ cộng vào dòng chưa dặn gì; dòng đã có đá, đường, ghi chú thì ly mới là dòng riêng.
+- Ly tách giữ đúng giá đã lưu trên máy chủ, tổng bill không đổi, ly đã ra phiếu làm món không in lại.
+- Món trong combo chưa tách được. Ca chốt `thu_phieu_mon_1272` (khung và bench), `hanh_vi/tach_ly.js`.

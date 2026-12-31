@@ -470,6 +470,26 @@ Từ v1272 mỗi ly nước chỉ tự ra phiếu một lần, dù in ở máy n
 - Màn bill có chip dưới tên món: Đã in phiếu làm món x2 là 2 ly đã ra phiếu; chip vàng ghi thêm còn mấy ly chưa in.
 - Tờ ghi KIỂM MÓN ĐÃ RA TRƯỚC KHI PHA là tờ in lúc mất mạng: quầy bar dò lại món đã làm.
 
+## Tách riêng từng ly, từng cái cùng món
+Từ khoá: tách ly, tách món, hai ly khác nhau, ít ngọt, một ly ít đường, gộp dòng, cùng món khác ghi chú, tách riêng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quầy bar | Bán tại quầy (/ban-tai-quay) | [[Tách riêng 1 ly]] |
+
+Khách gọi hai ly cùng món, một ly ít ngọt, một ly bình thường: tách thành hai dòng để phiếu làm món ghi đúng từng ly.
+
+**Các bước**
+1. Ở dòng món có từ 2 ly, bấm [[Tách riêng 1 ly]]. Bánh thì nút ghi Tách riêng 1 cái.
+2. Hộp đá, đường mở ra cho ly vừa tách. Chọn xong bấm [[Xong]]. Món không có đá, đường thì mở hộp ghi chú.
+3. Hoá đơn đã lưu: bấm [[Sửa hoá đơn]] trước, dưới mỗi món có Đá, đường, Ghi chú món và Tách riêng 1 ly. Xong bấm [[Lưu thay đổi]].
+
+**Lưu ý**
+- Tách ly không đổi giá, không đổi tổng tiền.
+- Ly đã in phiếu làm món thì tách ra không in lại: báo miệng quầy bar nếu đổi đá, đường.
+- Chọn thêm một món đã có đá, đường hay ghi chú riêng thì thành dòng mới.
+- Món trong combo chưa tách được: ghi vào ô ghi chú bill.
+
 ## Sửa hoá đơn đã lưu và xin mã OTP quản lý
 Từ khoá: sửa bill, sửa hoá đơn, đổi món, sửa giá, đổi phương thức thanh toán, OTP, mã quản lý, mã 6 số, xin mã, bill bị khoá, PIN
 
