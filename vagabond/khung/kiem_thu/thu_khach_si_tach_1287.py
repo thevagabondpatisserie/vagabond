@@ -4,8 +4,11 @@ Chạy hàm THẬT trên Frappe giả hai hồ sơ: một quán nhóm sỉ, mộ
 Hook cộng điểm qua hoá đơn thật ở kiem_that/thu_khach_si_tach_1287.py. Dữ liệu giả.
 """
 
+import json
+import re
 import sys
 import types
+from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest import mock
 
@@ -16,7 +19,7 @@ if "frappe.rate_limiter" not in sys.modules:
 	sys.modules["frappe.rate_limiter"] = types.ModuleType("frappe.rate_limiter")
 	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
 
-from vagabond import diem_don, diem_otp, diem_web, gia_si_don, ho_chieu, qua_qr, thanh_vien, tich_diem_ban  # noqa: E402
+from vagabond import diem_don, diem_otp, diem_web, gia_si_don, ho_chieu, noi_dung_web, qua_qr, thanh_vien, tich_diem_ban  # noqa: E402
 from vagabond import khuyen_mai as km  # noqa: E402
 from vagabond import zalo_kich_ban as zk  # noqa: E402
 
@@ -330,3 +333,14 @@ def _tin():
 		["đi tiếp", "đi tiếp", "bỏ"])
 	la("tin không mang mã thì cài gì cũng không gửi", chay("bao_diem", 1, "Theo nhom khach"), "bỏ")
 	la("khách lẻ như cũ", [chay(m, 0) for m in ("sau_mua", "bao_diem", "sinh_nhat")], ["đi tiếp"] * 3)
+
+
+@ca("v1287 mọi chữ của trang thành viên có trong sổ nhãn, đúng chữ mặc định, trình biên tập nhận sửa câu báo khách sỉ (Codex PR 1329)")
+def _nhan_trang():
+	goc = Path(__file__).resolve().parents[2]
+	so = json.loads((goc / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
+	js = (goc / "public/web_order/thanh-vien.js").read_text(encoding="utf-8")
+	nhan = [(k, a or b) for _, k, a, b in re.findall(r"""\b(?:C|chuWeb)\(\s*(['"])(\w+)\1\s*,\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""", js)]
+	dung("đọc được các nhãn của trang", len(nhan) > 200)
+	la("khoá thiếu hay lệch chữ", [k for k, md in nhan if (so.get(k) or {}).get("mac_dinh") != md], [])
+	noi_dung_web._chuan_hoa_nhan({"tv1287_ly_khach_si": "Câu mới"})  # khoá lạ thì hàm ném lỗi, ca đỏ
