@@ -1190,7 +1190,7 @@ CUA_NGO = {
 	# dat_phi kiểm QUYEN_SALES_SI, dat_phi khoá phiếu đặt trước khi đọc.
 	"si_phi_giao.py": ["bao_phi", "goi_y", "dat_phi"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
-	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
+	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "doi_cach", "lay_qr"],
 	# v1128 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.
 	"noi_tien_don.py": ["go"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).

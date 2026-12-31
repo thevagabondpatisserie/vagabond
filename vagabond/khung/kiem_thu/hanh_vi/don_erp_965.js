@@ -225,6 +225,20 @@ var CA = {
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.so]; }), [['D', 50000]]);
     may.chi_xem = 1; bang('chỉ xem', await nut('D'), [false, false, false, false]);
   },
+  'v1310 đổi cách trả ngay ở bảng xem đơn: đang chọn sẵn thì không gửi, chọn cách khác gửi đúng một lần; chưa đổi được thì nói lý do, không có nút': async function () {
+    var c = { ma: 'tien_mat', ten: 'Tiền mặt', khoa: '', ds: [{ k: 'chuyen_khoan', ten: 'Chuyển khoản QR', mo_ta: 'Gửi link' }, { k: 'tien_mat', ten: 'Tiền mặt', mo_ta: '' }] }, ly = 'Khách đang ở trang trả thẻ từ 09:30.';
+    var may = mayChu({ D: don('D', { tt: 2, khoa: 'Đơn đang giao.', khoa_tra: '', cach: c }), T: don('T', { khoa_tra: '', cach: Object.assign({}, c, { khoa: ly }) }), X: don('X', { khoa: 'Đơn đã giao.', khoa_tra: 'Đơn đã giao.', cach: Object.assign({}, c, { khoa: 'Đơn đã giao.' }) }), W: don('W', { cach: null }) });
+    var a = appMoi(may), hoi = [], tra = 'tien_mat', api = may.api;
+    a.g.hoiChon = async function (t, m, ds, dang) { hoi.push([ds.map(function (x) { return x.nhan; }), dang]); return tra; };
+    may.api = async function (m, x) { if (/doi_cach$/.test(m)) { may.don[x.ma].cach.ten = 'Chuyển khoản QR'; return sao(may.don[x.ma]); } return api(m, x); };
+    await a.mo('D'); await a.bam('#ddeCach'); bang('chọn lại cách cũ', [hoi, may.da('doi_cach')], [[[['Chuyển khoản QR', 'Tiền mặt'], 'tien_mat']], []]);
+    tra = null; await a.bam('#ddeCach'); bang('bấm Thôi', may.da('doi_cach'), []);
+    tra = 'chuyen_khoan'; a.bam('#ddeCach'); await a.bam('#ddeCach'); bang('gửi một lần', may.da('doi_cach'), [{ ma: 'D', cach: 'chuyen_khoan' }]);
+    await a.mo('T'); bang('đang trả thẻ', [!!a.q('#ddeCach'), a.chu().indexOf(ly) >= 0], [false, true]);
+    await a.mo('X'); bang('đã giao', [!!a.q('#ddeCach'), a.chu().indexOf('Cách trả') >= 0], [false, true]);
+    await a.mo('W'); bang('đơn không lên từ thẻ', a.chu().indexOf('Cách trả') >= 0, false);
+    may.chi_xem = 1; await a.mo('D'); bang('chỉ xem', !!a.q('#ddeCach'), false);
+  },
   'chốt đơn, huỷ đơn: bảng Huỷ đơn hỏi lý do, danh sách tải lại; bấm hai lần chỉ gửi một': async function () {
     var may = mayChu({ A: don('A', { tt: 0, tt_ten: 'Mới' }) }), a = appMoi(may); await a.mo('A');
     var n = may.ds; a.bam('#ddeChot'); await a.bam('#ddeChot'); bang('một lần', [may.da('doi_trang_thai').length, may.ds, !!a.q('#ddeChot'), !!a.q('#ddeHuy')], [1, n + 1, false, true]);

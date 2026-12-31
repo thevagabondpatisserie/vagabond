@@ -129,6 +129,7 @@ THANH_TOAN = (
 )
 TANG = "hang_tang"  # v1297: đơn tặng, không thu đồng nào ở mọi đường (tin, link, vận đơn)
 MA_THANH_TOAN = tuple(x[0] for x in THANH_TOAN)
+TEN_TRA = {x[0]: x[1] for x in THANH_TOAN}
 
 
 # ---------------------------------------------------------------- chữ

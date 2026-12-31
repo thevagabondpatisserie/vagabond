@@ -269,6 +269,32 @@ def ly_do_khoa_tra(tt, vd="", hoa_don_ghi_so=0):
 	return "Đơn đã giao, không ghi tiền ở đây nữa. Báo Kế toán." if khoa.startswith("Đơn đang giao") else khoa
 
 
+# Khách bấm sang cổng thẻ rồi bỏ dở thì cổng không báo về: quá ngần này phút không còn coi là đang trả.
+PHUT_CONG_THE = 15
+
+
+def dang_o_cong(nhat_ky, bay_gio):
+	"""Giờ khách sang cổng trả thẻ mà chưa có kết quả, "" là không có ai đang trả. nhat_ky: ô onepay_gd của đơn."""
+	tu = (bay_gio - datetime.timedelta(minutes=PHUT_CONG_THE)).strftime("%Y-%m-%d %H:%M:%S")
+	return max((str(g.get("tao_luc") or "") for g in nhat_ky or [] if g.get("trang_thai") == "cho" and str(g.get("tao_luc") or "") >= tu), default="")
+
+
+def khoa_doi_cach(tt_cu, khoa, da_tra, cong, hd):
+	"""Vì sao chưa đổi được cách trả của đơn đã lên, rỗng là đổi được. khoa: ly_do_khoa_tra (huỷ, đã giao, đã ghi sổ hoá đơn).
+	hd: hoá đơn nháp {pt, do_may}. Đơn thẻ và chuyển khoản dùng chung một link nên đổi không làm hỏng link đã gửi khách."""
+	if khoa:
+		return khoa
+	if tt_cu == "hang_tang":
+		return "Đơn hàng tặng thì đổi cách trả ở Doanh số."
+	if S.so(da_tra) > 0:
+		return "Khách đã trả %s, không đổi cách trả nữa. Trả thêm bằng cách khác thì bấm Ghi đã trả." % S.vnd(da_tra)
+	if cong:
+		return "Khách đang ở trang trả thẻ từ %s. Chờ có kết quả, tối đa %d phút." % (cong[11:16], PHUT_CONG_THE)
+	if (hd or {}).get("pt") and not int(hd.get("do_may") or 0):
+		return "Hoá đơn nháp đã được chọn tay cách trả %s. Đổi ở Doanh số." % hd["pt"]
+	return ""
+
+
 def loi_doi_tt(tu, sang, ly_do, khoa):
 	if khoa:
 		return khoa

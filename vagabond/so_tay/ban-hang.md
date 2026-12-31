@@ -5344,6 +5344,27 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
 
+## Đổi cách trả của đơn đã lên
+Từ khoá: đổi cách trả, lên nhầm cách trả, chọn nhầm tiền mặt, khách đổi ý chuyển khoản, thẻ qua link, không huỷ đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB, khối Thanh toán | [[Đổi]] |
+
+Chọn nhầm cách trả, hay khách đổi ý, thì đổi ngay trên đơn. Không phải huỷ đơn lên lại.
+
+**Các bước**
+1. Vào Đơn hàng, mở đơn, tìm dòng Cách trả ở khối Thanh toán.
+2. Bấm [[Đổi]], chọn Chuyển khoản QR, Thẻ qua link hoặc Tiền mặt.
+3. Khách trả trước thì bấm [[Mã QR, link]] để gửi lại khách.
+
+**Lưu ý**
+- Tổng tiền và link của đơn giữ nguyên. Khách đã mở link cũ vẫn trả được, tiền về vẫn vào đúng đơn.
+- Đơn đang giao vẫn đổi được. Số nhân viên giao hàng phải thu tự giảm khi tiền về.
+- Khách đã trả tiền, đơn đã giao, hoá đơn đã ghi sổ thì không đổi. Khách đang ở trang trả thẻ thì chờ tối đa 15 phút.
+- Hàng tặng, hoặc hoá đơn nháp đã được chọn tay cách trả, thì đổi ở Doanh số.
+- Đơn khách tự đặt trên web không có dòng này: khách tự chọn cách trả trên link.
+
 ## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
 Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay
 
@@ -5427,7 +5448,7 @@ Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây.
 
 **Lưu ý**
 - Tổng tăng mà khách trả chuyển khoản: máy hỏi mở Madeleine để gửi QR phần thiếu.
-- Không đổi cách trả, giảm giá. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
+- Không đổi giảm giá. Cách trả đổi riêng, xem Đổi cách trả của đơn đã lên. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
 - Hai người cùng sửa: người lưu sau được báo mở lại đơn.
 
 ## Thu tiền đơn web khách trả tại quầy

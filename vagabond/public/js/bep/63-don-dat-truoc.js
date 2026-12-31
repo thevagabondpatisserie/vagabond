@@ -1914,7 +1914,7 @@ function sddFormSua(r, kq, d) {
     sddKhoi('MÓN', vdChipXn((r.vdo || {}).xn) + '<div id="sddKMon">' + veMon() + '</div>') +
     sddKhoiErp(r) +
     sddKhoi('THANH TOÁN', sddDongXem('Tổng đơn', money(sua.tong_cu || r.tien || 0) + ' đ') + sddDongXem('Cần thu khi giao', thu) +
-      '<div style="font-size:13px;color:#475467;margin-top:6px">Cách trả và giảm giá giữ như lúc lên đơn. Đổi món thì máy tính lại tổng và tiền còn thiếu khi bấm Lưu thay đổi.</div>') +
+      '<div style="font-size:13px;color:#475467;margin-top:6px">Giảm giá giữ như lúc lên đơn. Đổi cách trả thì mở đơn, mục Thanh toán. Đổi món thì máy tính lại tổng và tiền còn thiếu khi bấm Lưu thay đổi.</div>') +
     sddChanCt(r, '<button class="btn" id="sddLuu" style="margin:0;flex:1.3 1 0;width:auto;min-width:0;min-height:48px">💾 Lưu thay đổi</button>');
   var ov = sddMoSheetCt(html);
   sddGanErp(ov);
@@ -2061,7 +2061,7 @@ function ddeVe(d) {
     sddKhoi('MÓN', vdChipXn((r.vdo || {}).xn) + mon) +
     (p.loi_chuc || p.ghi_chu || p.hd ? sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', (d.gc ? vdGcDu(d.gc) : dong('Lời chúc', h(p.loi_chuc))) +
       dong('Ghi chú', h(p.ghi_chu).replace(/\n/g, '<br>')) + dong('Hoá đơn VAT', p.hd ? h([p.mst || 'Không có mã số thuế', p.ten_cty].filter(Boolean).join(' · ')) : '') + (don.tt >= 6 ? '' : sddNutCo1(r))) : '') +
-    sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') +
+    sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') + ddeDongCach(don, d.ghi) +
       dong('Đã trả', money(t.da_tra) + ' đ') + (don.noi || []).map(function (x) { return ddeDongNoi(x, d.ghi); }).join('') + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
     (don.tra_lai ? '<div style="background:#fef3f2;border:1px solid #fecdca;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5"><b style="color:#b42318">💸 Trả lại khách ' + money(don.tra_lai.so) + ' đ</b><div style="color:#475467">' +
       (don.tra_lai.co_phieu ? 'Đã có phiếu hoàn tiền, Kế toán xử lý ở màn Hoàn tiền.' : don.tra_lai.hoa_don ? 'Gửi Kế toán chuyển lại phần khách trả dư.' : 'Lập phiếu được sau khi hoá đơn của đơn ghi sổ. Dấu này còn trên đơn tới khi có phiếu.') + '</div>' +
@@ -2085,10 +2085,26 @@ function ddeVe(d) {
     if (b.id === 'ddeQr') return ddeMoQr(d.ma);
     if (b.id === 'ddeDu') return hoanMoFormDu({ name: don.tra_lai.hoa_don, custom_hddt_so: don.tra_lai.hddt });
     if (b.id === 'ddeTra') return ddeGhiTra();
+    if (b.id === 'ddeCach') return ddeDoiCach();
     if (b.id === 'ddeHuy') return ddeHoiHuy();
     var gdGo = b.getAttribute('data-dde-go');
     if (gdGo) return ddeGoNoi((don.noi || []).filter(function (x) { return x.gd === gdGo; })[0]);
   });
+}
+/* v1310: lên nhầm cách trả thì đổi ngay ở đây, không phải huỷ đơn lên lại. Khách trả rồi, đang ở cổng thẻ, đã giao thì máy nói vì sao. */
+function ddeDongCach(don, ghi) {
+  var c = don.cach;
+  if (!c) return '';
+  return sddDongXem('Cách trả', '<span style="display:flex;align-items:center;gap:10px"><span style="flex:1 1 0;min-width:0">' + h(c.ten) +
+    (ghi && c.khoa && don.khoa_tra === '' ? '<span style="display:block;font-size:13px;color:#667085;line-height:1.45">' + h(c.khoa) + '</span>' : '') + '</span>' +
+    (ghi && !c.khoa ? '<button type="button" class="btn gh" id="ddeCach" style="margin:0;flex:none;width:auto;min-height:44px;padding:0 14px">Đổi</button>' : '') + '</span>');
+}
+async function ddeDoiCach() {
+  var d = dde, c = d.don.cach;
+  var k = await hoiChon('Đổi cách trả', 'Đơn ' + h(d.ma) + ' còn thu ' + money(d.don.tien.con) + ' đ. Tổng tiền và link của đơn giữ nguyên.',
+    c.ds.map(function (x) { return { k: x.k, nhan: x.ten, mo_ta: x.mo_ta }; }), c.ma);
+  if (!k || k === c.ma || dde !== d) return;
+  return ddeGui('vagabond.don_erp.doi_cach', { ma: d.ma, cach: k });
 }
 /* v1128: khoản chuyển khoản không ghi mã đơn, máy nối theo số tiền và giờ. Nối nhầm thì gỡ được. */
 function ddeDongNoi(x, ghi) {

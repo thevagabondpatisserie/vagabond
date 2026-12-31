@@ -939,3 +939,7 @@
 - Hẹn giao lại đổi ngày, khung giờ ở ĐƠN rồi vận đơn theo (nhịp đồng bộ đọc từ đơn); giữ nguyên tiền và hoá đơn. Chỉ Sales bấm, vận đơn phải đang Không giao được. Khách được hỏi lại trước giờ giao mới.
 - Nhân viên giao hàng không tự sửa số phải thu, chỉ nhờ Sales kiểm. Số đổi hay Sales báo đúng thì người giao được báo lại.
 - Bảng "Đọc lại trước khi tạo đơn" có thêm năm câu, một nguồn `hop_thu_thuan._nhac_nham`. Ca chốt `thu_chong_nham_1309` (khung), `thu_giao_lai_1309` (bench).
+
+## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1310)
+- Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
+- Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).

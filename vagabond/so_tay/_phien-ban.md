@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1310
+- Đổi cách trả của đơn đã lên
+Mới: Lên nhầm cách trả thì mở đơn, khối Thanh toán, bấm Đổi. Không phải huỷ đơn lên lại, link gửi khách giữ nguyên. | Đổi cách trả của đơn đã lên
+Việc Sales / Quầy: Khách đổi ý cách trả thì đổi trên đơn, không huỷ đơn. | Đổi cách trả của đơn đã lên
+
 ## v1309
 - Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
 - Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai

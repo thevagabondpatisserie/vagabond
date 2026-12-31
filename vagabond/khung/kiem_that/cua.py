@@ -508,3 +508,5 @@ from vagabond.khung.kiem_that import thu_khach_da_lay_1293  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chip_hieu_1289  # noqa: F401,E402
 # v1309 hẹn giao lại đơn không giao được qua một nhịp đồng bộ, nhờ Sales kiểm lại tiền, chuông cho Sales.
 from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402
+# v1310 đổi cách trả của đơn đã lên: link, số phải thu, tiền thẻ về muộn, đơn đã trả hay đã giao thì khoá.
+from vagabond.khung.kiem_that import thu_doi_cach_tra_1310  # noqa: F401,E402
