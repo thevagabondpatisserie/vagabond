@@ -336,3 +336,9 @@ def _():
 				dung("khoá bận phải báo", False)
 			except Exception as e:
 				dung("câu báo", "máy khác" in str(e))
+
+
+@ca("Tách ly: nạp cả app, bấm nút thật ở Tính tiền và Sửa hoá đơn, lưu rồi mở lại, từng ly giữ đúng lời dặn")
+def _():
+	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "gia_lap_trang.js"), "--tach-ly"], capture_output=True, text=True, timeout=60)
+	la("node %s" % r.stderr[-600:], (r.returncode, "tach_ly_trang: đạt" in r.stdout), (0, True))
