@@ -720,6 +720,10 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     /* v617: màn Chi tiết đơn vẽ thanh bước bằng veBuoc THẬT của 15-khuon-danh-sach.js. */
     vm.runInContext((function () { var s = doc('15-khuon-danh-sach.js'), i = s.indexOf('function veBuoc('); return s.slice(i, s.indexOf('\nfunction ', i + 10)); })(), g);
     vm.runInContext(doc('08-doanh-so-sales.js'), g);
+    /* v1289: hàng nút dưới món khi sửa bill gọi các phép THẬT của 09-tinh-tien-quay.js. */
+    vm.runInContext(doc('09-tinh-tien-quay.js').match(/^var POS_MA_PHI_GIAO = .*$/m)[0], g);
+    vm.runInContext(['function posLaPhiGiao(', 'function posTachDuoc(', 'function posNutTach('].map(function (dau) {
+      var s9 = doc('09-tinh-tien-quay.js'), i9 = s9.indexOf(dau); return s9.slice(i9, s9.indexOf('\n}', i9) + 2); }).join('\n'), g);
     vm.runInContext(doc('10-bill-quay.js'), g);
     vm.runInContext(doc('49-tru-kho-bu.js'), g);
     vm.runInContext(doc('54-ly-do-tang.js'), g);
