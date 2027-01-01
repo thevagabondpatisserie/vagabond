@@ -123,6 +123,22 @@ var XEM = { doi: 1, tong_cu: 535000, tong_moi: 500000, da_tra: 535000, chenh: { 
   await chon(a, 'diem:TCV');
   la('một chạm là gắn xong, không hỏi thêm', [goi(a), a.sheet.length], [[['van_don.gan_shipper', { name: 'VD-' + L1, diem: 'TCV' }]], 1]);
 
+  /* v1347: chọn khác nơi khách hẹn thì hỏi lại. */
+  await mo(a, L1); await chon(a, 'diem:SALES');
+  la('chọn nơi khác: hỏi lại, nơi khách hẹn đứng đầu, chưa ghi gì', [gia(a.sheet[1]), a.sheet[1].t, goi(a)], [['dung', 'doi'], 'Đơn ghi khách lấy tại 9TCV', []]);
+  await chon(a, 'dung');
+  la('chọn nhầm: phân công đúng nơi khách hẹn', goi(a), [['van_don.gan_shipper', { name: 'VD-' + L1, diem: 'TCV' }]]);
+  a.dap['sua_don.doi_tu_lay'] = { doi: 1, loi: [], phien_ban: 'P2', loi_nhan: 'Đã cập nhật đơn.' };
+  await mo(a, L1); await chon(a, 'diem:SALES'); await chon(a, 'doi');
+  la('khách đổi nơi lấy: đổi trên đơn rồi mới phân công', goi(a), [['sua_don.doi_tu_lay', { ma: L1, diem: 'SALES', xem: 1 }], ['sua_don.doi_tu_lay', { ma: L1, diem: 'SALES', xem: 0, phien_ban: 'P2' }], ['van_don.gan_shipper', { name: 'VD-' + L1, diem: 'SALES' }]]);
+  a.dap['sua_don.doi_tu_lay'] = new Error('Đơn đã ghi sổ hoá đơn.'); a.toast = [];
+  await mo(a, L1); await chon(a, 'diem:SALES'); await chon(a, 'doi');
+  la('đơn đã khoá: vẫn phân công được, nói rõ đơn chưa đổi', [goi(a).pop(), /chưa đổi được: Đơn đã ghi sổ/.test(a.toast.join())], [['van_don.gan_shipper', { name: 'VD-' + L1, diem: 'SALES' }], true]);
+  delete a.dap['sua_don.doi_tu_lay'];
+  a.ds[0].vdo.lech_diem = { ma: 'SALES', don: 'Bếp Giả', gan: 'Quầy Giả' }; await a.mo();
+  la('dòng đỏ khi đơn và phân công khác nơi', /Đơn ghi lấy tại Bếp Giả, đang phân công ở Quầy Giả/.test(a.the(L1).textContent), true);
+  delete a.ds[0].vdo.lech_diem; await a.mo();
+
   await mo(a, L1); await chon(a, 'giao@vi-du.test');
   la('chọn người chở: hỏi chở đi đâu', gia(a.sheet[1]), ['diem:TCV', 'doigiao', 'gan']);
   la('chưa trả lời thì chưa ghi gì', goi(a), []);

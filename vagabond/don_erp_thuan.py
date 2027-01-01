@@ -38,6 +38,60 @@ def ghi_tra(o, cach, so):
 		return None, "Sao kê đã báo về %s cho đơn này. Tổng chuyển khoản không được nhỏ hơn số đó." % S.vnd(nh)
 	return {CACH_TRA[cach][0]: so - nh}, ""
 
+
+RE_VET_TRA = re.compile(r"^Ghi khách đã trả (.+?): ([\d.]+)")
+
+
+def _lan_ghi_tay(vet, ten, so):
+	"""Các lần Sales ghi một cách trả. Mỗi vết ghi TỔNG mới của cách đó nên lần trả là phần tăng thêm; tổng ghi lại thấp hơn là
+	sửa số ghi nhầm, tính lại từ đó. Tổng cuối khác số đang có trên đơn thì không đoán từng lần: một dòng, giờ ghi gần nhất."""
+	lan, tong, luc = [], 0, ""
+	for v in vet:
+		m = RE_VET_TRA.match(str(v.get("chu") or ""))
+		if not m or m.group(1) != ten:
+			continue
+		moi, luc = int(m.group(2).replace(".", "")), v.get("luc") or ""
+		lan = (lan if moi >= tong else []) + ([{"tien": moi - (tong if moi >= tong else 0), "luc": luc}] if moi != tong and moi else [])
+		tong = moi
+	return lan if tong == so else [{"tien": so, "luc": luc}]
+
+
+def lich_su_tra(o, sao_ke=None, the=None, quay=None, vet=None):
+	"""Từng khoản khách đã trả của một đơn, cũ trước mới sau, khoản chưa rõ ngày đứng cuối. THUẦN.
+
+	sao_ke {tên dòng sao kê: giờ tiền về}, the: nhật ký OnePay, quay: khoản quầy thu hộ (không nằm trong ô Đã trả của đơn),
+	vet: [{chu, luc}] vết Ghi đã trả, cũ trước. Tổng các dòng, trừ dòng quầy, luôn bằng Đã trả: phần không rõ từ đâu
+	thành một dòng riêng, không giấu."""
+	o, ra = o or {}, []
+
+	def them(cach, tien, luc="", **k):
+		if int(S.so(tien)) > 0:
+			ra.append(dict({"cach": cach, "tien": int(S.so(tien)), "luc": str(luc or "")[:16]}, **k))
+	for gd, tien in (o.get("bank_payments") or {}).items():
+		them("Chuyển khoản", tien, (sao_ke or {}).get(gd), gd=gd)
+	con_the = int(S.so(o.get("charged_by_onepay")))
+	for g in the or []:
+		if g.get("trang_thai") == "da_ghi" and 0 < int(S.so(g.get("so_ghi"))) <= con_the:
+			them("Thẻ OnePay", g.get("so_ghi"), g.get("ghi_luc"))
+			con_the -= int(S.so(g.get("so_ghi")))
+	them("Thẻ OnePay", con_the)
+	for cach, (o_tien, ten) in CACH_TRA.items():
+		so = int(S.so(o.get(o_tien)))
+		if so <= 0:
+			continue
+		if cach == "chuyen_khoan":
+			# Vết của chuyển khoản ghi cả phần sao kê đã báo về nên không tách từng lần được.
+			luc = [v.get("luc") for v in vet or [] if str(v.get("chu") or "").startswith("Ghi khách đã trả %s:" % ten)]
+			them(ten, so, luc[-1] if luc else "", tay=1)
+			continue
+		for x in _lan_ghi_tay(vet or [], ten, so):
+			them(ten, x["tien"], x["luc"], tay=1)
+	them("Khoản khác", int(S.so(o.get("prepaid"))) - sum(x["tien"] for x in ra))
+	if quay:
+		them("Quầy thu hộ", quay.get("so"), quay.get("luc"), quay=1)
+	return sorted(ra, key=lambda x: (not x["luc"], x["luc"]))
+
+
 VD_KHOA = ("Đang giao", "Đã giao")
 
 

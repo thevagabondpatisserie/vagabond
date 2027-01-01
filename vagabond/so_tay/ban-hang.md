@@ -4965,6 +4965,38 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
+## Đơn hàng: lịch sử thanh toán của đơn
+Từ khoá: lịch sử thanh toán, ngày trả tiền, khách trả lúc nào, đối chiếu, cọc, trả nhiều lần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán | Đơn hàng | Bấm vào đơn mã VGB |
+
+**Các bước**
+1. Mở Đơn hàng, tìm đơn, bấm vào đơn.
+2. Kéo tới mục Thanh toán, xem Lịch sử thanh toán ngay dưới dòng Đã trả. Mỗi dòng là một khoản: ngày giờ, cách trả, số tiền.
+
+**Lưu ý**
+- Chuyển khoản lấy giờ ngân hàng ghi tiền về. Thẻ OnePay lấy giờ hệ thống ghi nhận.
+- Dòng có chữ Sales ghi là khoản bấm [[Ghi đã trả]], giờ là lúc bấm.
+- Chưa rõ ngày: khoản được ghi thẳng lúc lên đơn, không có giao dịch kèm theo.
+
+## Đơn hàng: khách đổi cửa hàng lấy bánh
+Từ khoá: tự lấy, đổi điểm lấy, sai cửa hàng, District 1, Sales Online, Tân Bình, 307/1
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[Sửa đơn]], [[Phân công giao hàng]] |
+
+**Các bước**
+1. Bấm [[Phân công giao hàng]]: nơi khách hẹn đứng đầu, có dòng Điểm khách đã hẹn. Chọn nơi khác thì hệ thống hỏi lại: chọn nhầm thì bấm dòng trên, khách đổi thật thì bấm dòng Khách đổi sang, đơn đổi theo.
+2. Đổi nơi lấy bằng [[Sửa đơn]] cũng được. Đơn đã phân công ở cửa hàng cũ thì hệ thống tự chuyển sang cửa hàng mới, chậm nhất khoảng 5 phút.
+3. Thẻ đơn có dòng đỏ "Đơn ghi lấy tại..., đang phân công ở..." là hai nơi khác nhau. Gọi khách hỏi lại, rồi bấm [[Phân công giao hàng]] chọn đúng điểm, hoặc sửa lại đơn.
+
+**Lưu ý**
+- Sales Online là bếp 307/1 Nguyễn Văn Trỗi.
+- Bánh đang được chở ra điểm cũ thì hệ thống không tự đổi, chỉ hiện dòng đỏ.
+
 ## In cờ cắm bánh, xếp sẵn trang A4
 Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ, gấp cờ, bẻ cờ, bóng cờ
 

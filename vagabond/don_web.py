@@ -1015,12 +1015,22 @@ def bien_nhan_theo_token(token):
 		return None
 	ds = frappe.get_all(DOCTYPE, filters={"token_hash": bam(token)},
 		fields=["name", "trang_thai", "tien_banh", "trang_thai_phi", "snapshot", "thanh_toan",
-			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai"],
+			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai", "pancake_id"],
 		limit_page_length=1, ignore_permissions=True)
 	if not ds:
 		return None
 	b = ds[0]
 	snap = json.loads(b.get("snapshot") or "{}")
+	# v1347: khách đổi cửa hàng lấy bánh thì biên nhận ghi nơi mới; đọc hỏng thì giữ ảnh chụp, không mất biên nhận.
+	try:
+		from vagabond import don_erp
+
+		snap = don_erp.diem_lay_moi(b.get("pancake_id"), snap)
+	except Exception:
+		try:
+			frappe.log_error(frappe.get_traceback(), "Biên nhận: đọc cửa hàng lấy bánh")
+		except Exception:
+			pass
 	tt = tom_tat_bien_nhan(b, snap)
 	# v638: khối thanh toán đầy đủ (ô thu online, mã QR, khoá trang thẻ). Đọc
 	# riêng: ô mới chưa dựng (trước migrate) hay cấu hình hỏng không được làm
