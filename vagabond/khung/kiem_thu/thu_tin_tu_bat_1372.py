@@ -53,6 +53,10 @@ def _the_rong():
 def _nguoc():
 	h, _ = _chay([_tin("m2", "Ra", 4, "Xin chào Giả! Bạn có thắc mắc nào cần trao đổi thêm với chúng tôi không?"), _tin("m1", "Vào", 0, "Giá bao nhiêu")])
 	la("chờ", h["cho_tra_loi"], 1)
+	# Codex #1449: câu tự động do tiệm tự đặt, chỉ nhận ra được nhờ tới trong 5 giây, mà lại tới trước tin khách.
+	for truoc in ([], [_tin("m0", "Vào", -900, "Chào shop"), _tin("mr", "Ra", -600, "Dạ chào quý khách")]):
+		h, tin = _chay(truoc + [_tin("m2", "Ra", 3, "Cảm ơn bạn đã liên hệ với tiệm"), _tin("m1", "Vào", 0, "Giá bao nhiêu")])
+		la("câu tự đặt, có %d tin trước" % len(truoc), (h["cho_tra_loi"], h["tin_cuoi"], tin["m2"]["nguoi_gui"]), (1, "Giá bao nhiêu", t.TU_BAT))
 	h, _ = _chay([_tin("m2", "Ra", 60, "Dạ 300.000đ ạ"), _tin("m1", "Vào", 0, "Giá bao nhiêu")])
 	la("đã đáp", h.get("cho_tra_loi") or 0, 0)
 

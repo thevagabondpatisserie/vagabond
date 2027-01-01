@@ -34,6 +34,8 @@ import hmac
 import json
 
 OA_API = "https://openapi.zalo.me/v3.0/oa"
+# Đọc lại tin gần đây (listrecentchat, conversation) Zalo chỉ mở ở đường này.
+OA_API_DOC_TIN = "https://openapi.zalo.me/v2.0/oa"
 TT_QUAN_TAM = ("Đang quan tâm", "Đã bỏ quan tâm")
 DT_QUAN_TAM = "Vagabond Zalo Quan Tam"
 TIEU_DE_MAC_DINH = "Ưu đãi từ The Vagabond Pâtisserie"

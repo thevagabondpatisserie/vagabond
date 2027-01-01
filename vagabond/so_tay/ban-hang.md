@@ -4136,6 +4136,22 @@ Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
 - Tin cũ trước lúc bật kênh: xem ở Pancake.
 
+## Madeleine: không để mất, không để sót tin khách
+Từ khoá: sót khách, mất tin nhắn, quên trả lời, trả lời story, nhắc tiệm trong story, tin nhắn chờ, yêu cầu nhắn tin, chuông nhắc lại, khách tự quay lại danh sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Chưa trả lời]], [[Đã đọc, chưa trả lời]] |
+
+1. Máy tự đọc lại tin trên Facebook, Instagram, Zalo OA 10 phút một lần. Tin nào chưa vào Madeleine thì tự ghi bù, ghi đúng giờ khách nhắn, khách vào [[Chưa trả lời]].
+2. Mở đọc xong, khách rời [[Chưa trả lời]] như cũ. Sau 30 phút vẫn chưa ai trả lời thì khách tự quay lại, tối đa hai lần cho một lượt nhắn.
+3. Còn khách chờ thì chuông nhắc lại 30 phút một lần, từ 7 giờ tới 22 giờ.
+
+**Lưu ý**
+- Khách chỉ cảm ơn, nhắn ok, gửi nhãn dán thì không quay lại. Khách đã lên đơn hay đã được trả lời ở kênh khác cũng vậy.
+- Thấy dòng "Khách gửi tin Madeleine không đọc được nội dung" thì mở Facebook, Instagram hoặc Zalo để xem tin đó.
+- Chưa đọc lại được: bình luận dưới bài, tin Facebook xếp vào mục Spam, cuộc chat ở mục Yêu cầu đã im quá 30 ngày, tin khách sửa lại sau khi gửi.
+
 ## Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 Từ khoá: sót khách, trôi tin nhắn, tin tự gửi, Shipping address, Enter address, thẻ tự động, câu chào tự động, khách biến mất khỏi danh sách
 
