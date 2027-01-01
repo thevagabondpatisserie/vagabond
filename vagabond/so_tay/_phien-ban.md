@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1382
+- Bán thành phẩm chỉ cân 3 lần
+Sửa: Hệ thống đọc phiếu cân chính xác hơn: ảnh giấy giữ nét, lấy đúng số mẻ bếp ghi, nhận cả số gram có ghi kèm số mâm, không còn nhầm ngày. | Bán thành phẩm chỉ cân 3 lần
+
 ## v1375
 - Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 - Madeleine: không để mất, không để sót tin khách

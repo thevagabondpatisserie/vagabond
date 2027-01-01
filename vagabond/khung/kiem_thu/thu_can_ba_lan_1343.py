@@ -176,3 +176,57 @@ def _anh():
 		[[1, 2, 3], [1, 2], [4, 5], [3], []])
 	js = open(os.path.join(os.path.dirname(os.path.abspath(C.__file__)), "public", "js", "bep", "05-san-xuat.js"), encoding="utf-8").read()
 	dung("số món một tờ số cái", "IG_SO_CAI = %d;" % BO.SO_CAI_MOI_TO in js)
+
+
+@ca("v1382 số mẻ: lấy số mẻ nhiều nguyên liệu cùng chỉ, không lấy số giữa; bếp ghi đúng thì tin số bếp ghi; ghi 1 mà làm nhiều mẻ vẫn bị bác; không dòng nào khớp thì coi là chưa rõ")
+def _me_dong():
+	d = lambda *ti: [{"ct": 10, "can": 10 * t} for t in ti]  # noqa: E731
+	la("bếp đổi vài dòng, máy đọc lệch một cột: 30 mẻ, không phải 24,7", C.xet(30, 7080, 240, d(6.2, 30, 19.4, 30, 30, 6.7))["mot_me"], 236.0)
+	la("như trên mà bếp bỏ trống ô mẻ", C.so_me(None, d(6.2, 30, 19.4, 30, 30, 6.7)), 30)
+	la("bếp ghi 2,5, nguyên liệu lệch ít: lấy số bếp ghi", C.so_me("2,5", d(1.9, 6, 2.5, 2.55)), 2.5)
+	la("ghi 1 mà một dòng tình cờ bằng 1", C.so_me(1, d(1, 4, 4, 4.1)), 4)
+	la("không dòng nào khớp: chưa rõ, số ra bốn mẻ thì không tính", C.xet(4, 4000, 1000, d(1, 2, 5))["chua"], C.THIEU_ME)
+
+
+@ca("v1382 ô ★ có ghi kèm số mâm, cỡ khuôn thì lấy đúng số gram đầu; phép cộng, số âm, ngày tháng thì KHÔNG đoán")
+def _mam():
+	la("lấy số đầu", [C.doc_gram(v) for v in ("2400gr (2 mâm 30x50)", "2.400 gram, 2 mâm", "2 400 g", "khoảng 900g", "1.500.")], [2400.0, 2400.0, 2400.0, 900.0, 1500.0])
+	la("không đoán", [C.doc_gram(v) for v in ("1200+300", "1200 + 300", "-5", "30x50", "30/12", "gram")], [None] * 6)
+
+
+@ca("v1382 ngày cân: hai lượt đọc khác nhau thì lấy ngày gần ngày gửi, một lượt đọc ra ngày quá xa thì lấy ngày gửi, hai lượt cùng một ngày cũ thì tin; đi qua đúng đường ghi phiếu")
+def _ngay():
+	from vagabond import can_ba_lan as M, giay_nop_thuan as N
+
+	gui = date(2027, 1, 31)
+	la("chọn ngày", [C.chon_ngay(a, b, gui) for a, b in ((date(2027, 1, 3), gui), (date(2027, 1, 10), date(2027, 1, 30)), (date(2027, 1, 3), None), (date(2027, 1, 20), date(2027, 1, 20)), (date(2027, 1, 29), None), (None, None), (date(2027, 2, 9), None))],
+		[gui, date(2027, 1, 30), gui, date(2027, 1, 20), date(2027, 1, 29), gui, gui])
+	dm = N.danh_muc([{"ma": DU_MA, "ten": "Kem thử"}, {"ma": CON_MA, "ten": "Mứt thử"}])
+	kq = json.dumps([{"loai": "can_me", "ma_btp": DU_MA, "ten": "Kem thử", "ngay": "30/01"}, {"loai": "can_me", "ma_btp": CON_MA, "ten": "Mứt thử", "ngay": "30/01"},
+		{"loai": "can_me", "ma_btp": CON_MA, "ten": "Mứt thử", "ngay": "29/01"}, {"loai": "so_lenh", "ngay": "28/01"}, 3])
+	p = lambda ma, ten, ngay: {"ma": ma, "ten": ten, "ngay": ngay, "me": 1, "ra": 900, "dong": []}  # noqa: E731
+	ghi = []
+	with patch.object(M, "da_can", lambda ma=None: {}), patch.object(M, "_me_cong_thuc", lambda ma: {}), patch.object(M, "_them", lambda d: ghi.append((d["ma"], d["ngay"]))), \
+			patch.object(M, "getdate", lambda x=None: x), patch.object(M, "get_datetime", lambda x: x):
+		M._ghi_phieu(SimpleNamespace(name="G2", luc=datetime(2027, 1, 31, 13, 0), kq=kq), [p(DU_MA, "Kem thử", "03/01"), p(CON_MA, "Mứt thử", "03/01")], dm)
+	la("món một phiếu lấy ngày lượt đầu; món hai phiếu khác ngày không rõ phiếu nào nên lấy ngày gửi", ghi, [(DU_MA, date(2027, 1, 30)), (CON_MA, gui)])
+
+
+@ca("v1382 ảnh giấy bếp lưu lại KHÔNG bao giờ nặng tới mức site tự thu nhỏ về 1024 x 768, và vẫn đủ nét để đọc chữ viết tay")
+def _anh_net():
+	try:
+		from PIL import Image, ImageFilter
+	except ImportError:
+		return
+	import io
+
+	from vagabond import giay_bep_zalo as Z
+
+	# Giấy chụp bằng điện thoại có hạt nhiễu nên nặng hơn giấy quét: ảnh nhiễu làm mờ nhẹ là ca nặng.
+	anh = Image.effect_noise((2550, 3300), 40).filter(ImageFilter.GaussianBlur(1.2)).convert("RGB")
+	b = io.BytesIO()
+	anh.save(b, "JPEG", quality=92)
+	ra, loai = Z._nho_lai(b.getvalue())
+	rong, cao = Image.open(io.BytesIO(ra)).size
+	dung("dưới 400.000 byte: %d" % len(ra), len(ra) < 400000 and loai == "image/jpeg")
+	dung("còn nét: %dx%d" % (rong, cao), rong >= 800 and cao > rong)

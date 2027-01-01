@@ -14,6 +14,7 @@ from vagabond.giay_bep_so_banh_thuan import bo_dau
 
 SO_LAN = 3
 LUAT = "Mỗi món chỉ cân %d lần, ở %d ngày khác nhau, rồi thôi." % (SO_LAN, SO_LAN)
+LECH_ME, NGAY_XA = 0.06, 3
 THIEU_SAO, LECH_XA, THIEU_ME = "chưa có số ô ★", "số ô ★ lệch quá xa công thức", "chưa rõ làm mấy mẻ"
 
 HE_THONG = ("Bạn đọc phiếu cân mẻ viết tay của bếp bánh và chép số thành JSON. Chỉ chép số thấy trên giấy, không đoán, không tính giúp. "
@@ -24,7 +25,7 @@ Lấy mọi phiếu cân của BÁN thành phẩm: phiếu in sẵn, từng mụ
 
 Mỗi phiếu lấy:
 - me: số viết tay ở ô "Làm mấy mẻ". Ô trống thì null.
-- ra: số gram VIẾT TAY ở ô ★ (Cân phần dùng được, Phần dùng được). KHÔNG lấy số công thức in sẵn, không lấy Phần bỏ đi, không lấy số cái. Ô trống thì null.
+- ra: số gram VIẾT TAY ở ô ★ (Cân phần dùng được, Phần dùng được). Bếp hay ghi kèm số mâm hay cỡ khuôn, ví dụ "2400gr (2 mâm 30x50)": chỉ lấy 2400. KHÔNG lấy số công thức in sẵn, không lấy Phần bỏ đi, không lấy số cái. Ô trống thì null.
 - dong: từng nguyên liệu, ct là số công thức in sẵn, can là số viết tay ở cột Cân lấy ra. Đều tính bằng gram. Không có thì null.
 Số bị gạch và viết lại thì lấy số viết lại. Dấu chấm trong 1.500 là hàng nghìn, tức 1500. Dấu phẩy là số lẻ. Không đọc rõ thì null.
 
@@ -33,11 +34,13 @@ Trả về DUY NHẤT một khối JSON:
 
 
 def doc_gram(v):
-	"""Số dương, None là không có. Chuỗi kiểu Việt: "1.500" là 1500, "0,5" là 0.5, "12.540 gram" là 12540."""
+	"""Số dương, None là không có. Chuỗi kiểu Việt: "1.500" là 1500, "0,5" là 0.5, "12.540 gram" là 12540.
+	Có chú thích đi sau, như "2400gr (2 mâm 30x50)", thì lấy số đầu. Phép cộng hay số âm thì không đoán."""
 	if isinstance(v, bool) or v is None:
 		return None
 	if isinstance(v, str):
-		s = re.sub(r"[^0-9.,]", "", v)
+		m = re.match(r"[^0-9+\-]*(\d{1,3}(?: \d{3})+(?!\d)|\d[\d.,]*)(?![\d.,]|\s*[+x*/-]\s*\d)", v)
+		s = m.group(1).replace(" ", "").rstrip(".,") if m else ""
 		if re.fullmatch(r"\d{1,3}([.,]\d{3})+", s):
 			s = re.sub(r"[.,]", "", s)
 		try:
@@ -52,10 +55,29 @@ def doc_gram(v):
 
 
 def so_me(me, dong):
-	"""Làm mấy mẻ, 0 là chưa rõ. Bếp hay bỏ trống hoặc ghi 1 dù làm nhiều mẻ, nên khi có từ ba nguyên liệu vừa có số công thức vừa
-	có số cân thì tính theo nguyên liệu."""
+	"""Làm mấy mẻ, 0 là chưa rõ. Bếp hay bỏ trống hoặc ghi 1 dù làm nhiều mẻ, nên có từ ba nguyên liệu vừa có số công thức vừa có số
+	cân thì hỏi nguyên liệu: nhóm đông nhất cùng ra MỘT số mẻ. Không lấy số giữa của mọi dòng, vì bếp sửa vài dòng hay máy đọc lệch
+	cột là số giữa sai theo. Số mẻ bếp ghi tay được nhóm đông ngang như vậy xác nhận thì lấy đúng số bếp ghi. Không dòng nào khớp
+	dòng nào thì coi là chưa rõ."""
 	ti = [c / t for t, c in ((doc_gram(d.get("ct")), doc_gram(d.get("can"))) for d in dong) if t and c]
-	return median(ti) if len(ti) >= 3 else doc_gram(me) or 0
+	ghi = doc_gram(me) or 0
+	if len(ti) < 3:
+		return ghi
+	gan = lambda n: [x for x in ti if abs(x - n) <= LECH_ME * n]  # noqa: E731
+	nhom = max((gan(x) for x in ti), key=len)
+	if len(nhom) < 2:
+		return 0
+	return ghi if ghi and len(gan(ghi)) >= len(nhom) else median(nhom)
+
+
+def chon_ngay(doc_sau, doc_dau, gui):
+	"""Ngày cân của một phiếu. Giấy được đọc hai lượt (lượt phân loại, lượt lấy số), chữ viết tay "31" hay bị nhìn thành "3", "30" thành "10".
+	Hai lượt cùng một ngày thì tin. Khác nhau thì lấy ngày gần ngày gửi ảnh nhất. Chỉ một lượt thấy mà cách ngày gửi quá NGAY_XA thì lấy ngày gửi."""
+	co = [n for n in (doc_sau, doc_dau) if n and -30 <= (n - gui).days <= 1]
+	if len(co) == 2 and co[0] == co[1]:
+		return co[0]
+	co = [n for n in co if abs((n - gui).days) <= NGAY_XA]
+	return min(co, key=lambda n: abs((n - gui).days)) if co else gui
 
 
 def xet(me, ra, me_ct, dong=()):
