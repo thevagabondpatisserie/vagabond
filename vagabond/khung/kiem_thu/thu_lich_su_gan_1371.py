@@ -59,6 +59,10 @@ def _ai_sua():
 	la("người sửa gần nhất", ai(giao, v("09:58:00", "g@vi-du.test", "Sửa đơn: Đổi sang giao tận nơi"), v("09:00:00", "a@vi-du.test", "Sửa đơn: Đổi sang khách tự lấy")), "Người Giao")
 	la("đổi cửa hàng", ai(diem, v("09:58:00", "a@vi-du.test", "Sửa đơn: Đổi cửa hàng")), "Nhân viên A")
 	la("huỷ đơn", ai([m("trang_thai", "Chờ giao", "Huỷ")], v("09:58:00", "a@vi-du.test", "Huỷ đơn: khách đổi ý")), "Nhân viên A")
+	# Huỷ đơn: vận đơn đổi trước, vết ghi sau trong cùng lượt bấm, có thể sang giây kế (Codex PR 1448).
+	huy = [dict(m("trang_thai", "Chờ giao", "Huỷ"), ai="a@vi-du.test")]
+	la("vết ghi sau cùng người", ai(huy, v("10:00:07", "a@vi-du.test", "Huỷ đơn: khách đổi ý")), "Nhân viên A")
+	la("vết ghi sau của người khác, hay quá lâu", [ai(huy, v("10:00:07", "g@vi-du.test", "Huỷ đơn: x")), ai(huy, v("10:05:00", "a@vi-du.test", "Huỷ đơn: x"))], ["", ""])
 	la("không rõ thì để Hệ thống", [ai(giao), ai(giao, v("10:00:06", "a@vi-du.test", "Sửa đơn: Đổi sang giao tận nơi")), ai(giao, v("09:58:00", "a@vi-du.test", "Sửa đơn: Đổi cửa hàng")),
 		ai(giao, v("09:58:00", "a@vi-du.test", "Sửa đơn: Ghi chú: trống thành Đổi sang giao tận nơi")), ai(giao, v("09:58:00", "", "Sửa đơn: Đổi sang giao tận nơi"))], [""] * 5)
 

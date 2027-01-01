@@ -459,12 +459,14 @@ def _cau_gan(doi, ten_nguoi, ten_diem):
 	return ". ".join(ra)
 
 
-def _ai_sua_don(vet, doi, luc):
-	"""Hệ thống đổi vận đơn vì có người sửa ĐƠN: lấy người đó từ vết sửa gần nhất trước lượt đổi, đúng việc đã đổi. Không thấy thì rỗng."""
+def _ai_sua_don(vet, doi, luc, boi=""):
+	"""Hệ thống đổi vận đơn vì có người sửa ĐƠN: lấy người đó từ vết sửa gần nhất trước lượt đổi, đúng việc đã đổi. Không thấy thì rỗng.
+	boi: người đứng tên lượt đổi. Huỷ đơn đổi vận đơn TRƯỚC rồi mới ghi vết trong cùng lượt bấm, nên vết của chính người đó trong một phút sau vẫn tính."""
+	han = str(datetime.datetime.fromisoformat(luc) + datetime.timedelta(minutes=1))
 	dau = (("Đổi sang khách tự lấy", "Đổi sang giao tận nơi", "Cách nhận:") if "cach_nhan" in doi else ("Đổi cửa hàng", "Cửa hàng:") if "diem_pickup" in doi
 		else ("Huỷ đơn",) if str((doi.get("trang_thai") or ("", ""))[1]) == "Huỷ" else ())
 	for x in sorted(vet or [], key=lambda x: str(x["luc"]), reverse=True):
-		if dau and str(x["luc"])[:19] <= luc and any(c.startswith(dau) for c in re.sub("^Sửa đơn: ", "", str(x["chu"])).split("; ")):
+		if dau and str(x["luc"])[:19] <= (han if boi and x.get("ai") == boi else luc) and any(c.startswith(dau) for c in re.sub("^Sửa đơn: ", "", str(x["chu"])).split("; ")):
 			return x.get("ai") or ""
 	return ""
 
@@ -473,18 +475,19 @@ def lich_su_gan(vd, sua=None, may=None, ten_nguoi=str, ten_diem=str, vet=None):
 	"""Ai hay hệ thống gắn người giao, xe, điểm lấy cho vận đơn, lúc nào. Cũ trước mới sau. THUẦN.
 
 	vd: vận đơn hiện tại. sua: [{luc, ai, doi: {ô: (cũ, mới)}}] lần lưu có người bấm, ai rỗng là hệ thống. may: các ô lượt đồng bộ
-	đổi theo đơn [{luc, o, cu, moi}]. vet: vết sửa trên đơn gốc [{luc, ai, chu}], để lượt đổi theo đơn mang tên người đã sửa đơn. Dòng đầu nói cách nhận lúc vận đơn lập, vì nhãn Khách tự lấy có ngay từ lúc đó."""
-	nhom, l = {}, ""
+	đổi theo đơn [{luc, o, cu, moi, ai}], ai là người đứng tên lượt đó. vet: vết sửa trên đơn gốc [{luc, ai, chu}], để lượt đổi theo đơn mang tên người đã sửa đơn. Dòng đầu nói cách nhận lúc vận đơn lập, vì nhãn Khách tự lấy có ngay từ lúc đó."""
+	nhom, boi, l = {}, {}, ""
 	for x in sorted(may or [], key=lambda x: str(x["luc"])):
 		# Một lượt đồng bộ ghi mỗi ô một dòng, có thể vắt qua giây kế: cách nhau dưới 2 giây và ô chưa có thì vẫn là một lượt.
 		nay = str(x["luc"])[:19]
 		if not l or x["o"] in nhom[l] or (datetime.datetime.fromisoformat(nay) - datetime.datetime.fromisoformat(l)).total_seconds() > 2:
 			l = nay
 		nhom.setdefault(l, {})[x["o"]] = (x["cu"], x["moi"])
+		boi.setdefault(l, x.get("ai") or "")
 	dau = next((g["cach_nhan"][0] for _l, g in sorted(nhom.items()) if g.get("cach_nhan") and g["cach_nhan"][0]), vd.get("cach_nhan"))
 	ra = [{"luc": str(vd.get("creation") or "")[:16], "cau": "Lập vận đơn" + (", khách hẹn tự lấy" if dau == TU_LAY else ", giao tận nơi" if dau else ""), "ai": ""}]
 	tiep = [(str(x["luc"])[:19], x.get("ai") or "", {o: v for o, v in x["doi"].items() if o in O_GAN}) for x in sua or []]
-	tiep += [(l, _ai_sua_don(vet, g, l), g) for l, g in nhom.items()]
+	tiep += [(l, _ai_sua_don(vet, g, l, boi[l]), g) for l, g in nhom.items()]
 	for luc, ai, doi in sorted(tiep, key=lambda x: x[0]):
 		cau = _cau_gan(doi, ten_nguoi, ten_diem)
 		if cau:

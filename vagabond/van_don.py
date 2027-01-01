@@ -1977,10 +1977,10 @@ def lich_su_gan(doc):
 		doi = {d[0]: (d[1], d[2]) for d in (json.loads(v.data or "{}") or {}).get("changed") or [] if d[0] in so_don_thuan.O_GAN}
 		if doi:
 			sua.append({"luc": str(v.creation), "ai": "" if v.owner in ("Administrator", "Guest") else v.owner, "doi": doi})
-	may = [{"luc": str(n.creation), "o": n.truong, "cu": n.gia_tri_cu, "moi": n.gia_tri_moi} for n in frappe.get_all(nhat_ky.DT,
+	may = [{"luc": str(n.creation), "o": n.truong, "cu": n.gia_tri_cu, "moi": n.gia_tri_moi, "ai": n.owner} for n in frappe.get_all(nhat_ky.DT,
 		# Việc "... khi dang giao" chỉ là lời báo có đơn huỷ giữa đường, vận đơn không đổi.
 		filters={"doi_tuong": "Van Don", "ten_doi_tuong": doc.name, "truong": ["in", list(so_don_thuan.O_GAN) + ["cach_nhan"]], "viec": ["not like", "%khi dang giao"]},
-		fields=["creation", "truong", "gia_tri_cu", "gia_tri_moi"], order_by="creation asc", limit_page_length=0)]
+		fields=["creation", "owner", "truong", "gia_tri_cu", "gia_tri_moi"], order_by="creation asc", limit_page_length=0)]
 	ten = {x["ma"]: x["ten_ngan"] or x["ten"] for x in so_don._ds_diem()}
 	vet = [{"luc": str(c.creation), "ai": "" if c.owner in ("Administrator", "Guest") else c.owner, "chu": unescape(c.content or "")} for c in frappe.get_all("Comment",
 		filters={"reference_doctype": "Vagabond So Don", "reference_name": doc.pancake_id, "comment_type": "Info"}, fields=["creation", "owner", "content"],
