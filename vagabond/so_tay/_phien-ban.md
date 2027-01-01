@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1343
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Sửa: Bếp quét giấy thành tệp PDF gửi nhóm Zalo thì hệ thống cũng đọc được, không chỉ ảnh chụp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Sửa: Bếp ghi món khác danh sách, hoặc ghi phiếu cân mẻ thành phẩm, vẫn được tính vào số món phải ghi trong ngày. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Hôm nay làm món nào thì ghi giấy món đó, chụp hoặc quét PDF gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

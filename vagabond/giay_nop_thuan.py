@@ -47,15 +47,17 @@ def giao_mon(can, to, nay, lan):
 	da_truoc = {ma_cua(t) for t in to if dau <= t["ngay"] < nay and t.get("nop_luc")}
 	hom_qua = {ma_cua(t) for t in to if t["ngay"] == qua and not t.get("nop_luc")}
 	co = {ma_cua(t) for t in to if t["ngay"] == nay}
+	# Món bếp tự ghi ngoài danh sách không chiếm chỗ của món được giao: dem_ngay đã lấy nó thay cho một món rồi, trừ ở đây nữa là tính hai lần.
+	giao = {ma_cua(t) for t in to if t["ngay"] == nay and not t.get("them")}
 	da_giao = {}
 	for t in to:
 		if dau <= t["ngay"] < nay:
 			da_giao[ma_cua(t)] = da_giao.get(ma_cua(t), 0) + 1
-	con = ({x["ma"] for x in can} | co) - da_truoc - hom_qua
+	con = ({x["ma"] for x in can} | giao) - da_truoc - hom_qua
 	so = min(MON_TOI_DA, -(-len(con) // (NGAY_TUAN - nay.weekday())))
 	chon = [x for x in can if x["ma"] not in da | hom_qua | co]
 	chon.sort(key=lambda x: (da_giao.get(x["ma"], 0), 0 if x.get("moi") else 1, lan.get(x["ma"]) or date.min, -float(x.get("me") or 0), x["ten"], x["ma"]))
-	return chon[:max(0, so - len(co))]
+	return chon[:max(0, so - len(giao))]
 
 
 def ghep_bep(chu, cac):
@@ -143,16 +145,21 @@ def _cung_ngay(d, hom, ds, luc):
 
 
 def dem_ngay(cac_to, ngay, bay_gio):
-	"""Tình hình một bếp trong một ngày. du: 1 đủ, 0 không đủ, None còn hạn. Ngày không giao món nào thì không tính là đủ."""
+	"""Tình hình một bếp trong một ngày. du: 1 đủ, 0 không đủ, None còn hạn. Ngày không có món nào thì không tính là đủ.
+
+	can: số món phải ghi. Bếp ghi món khác món được giao (dòng `them`) thì món đó thay cho một món được giao: phiếu Yêu cầu sản xuất không phải
+	lúc nào cũng đúng việc bếp làm trong ngày, mà điều cần là mỗi ngày có đủ chừng ấy món được ghi, mỗi món một lần một tuần."""
 	ds = [t for t in cac_to if t["ngay"] == ngay and not t.get("bo_luc")]
 	han = han_nop(ngay)
 	xong = [t for t in ds if t.get("nop_luc")]
 	kip = [t for t in xong if t["nop_luc"] <= han]
-	if ds and len(kip) == len(ds):
+	can = len([t for t in ds if not t.get("them")]) or min(1, len(ds))
+	if ds and len(kip) >= can:
 		du = 1
 	else:
 		du = 0 if bay_gio > han else None
-	return {"tong": len(ds), "xong": len(xong), "du": du, "thieu": [t for t in ds if not t.get("nop_luc")]}
+	con = max(0, can - len(xong))
+	return {"tong": len(ds), "can": can, "con": con, "xong": len(xong), "du": du, "thieu": [t for t in ds if not t.get("nop_luc")] if con else []}
 
 
 def dau_tuan(d):
@@ -221,10 +228,10 @@ def loi_cai_dat(d, so_nguoi):
 
 
 def cau_nhac(so, ten):
-	"""(tiêu đề, nội dung) lời nhắc. Nhắc cả bếp số món còn thiếu, không nêu tên ai."""
+	"""(tiêu đề, nội dung) lời nhắc. Nhắc cả bếp số món còn thiếu, không nêu tên ai. ten: các món chưa ghi, có thể nhiều hơn số còn thiếu."""
 	du = len(ten) - 3
-	return "Còn %d món chưa ghi giấy" % so, "%s%s. Ghi vào phiếu, sổ tay hay giấy trắng đều được, rồi chụp gửi nhóm Zalo bếp." % (
-		"; ".join(ten[:3]), " và %d món khác" % du if du > 0 else "")
+	return "Còn %d món chưa ghi giấy" % so, "%s%s%s. Ghi vào phiếu, sổ tay hay giấy trắng đều được, rồi chụp gửi nhóm Zalo bếp." % (
+		"Chọn trong: " if so < len(ten) else "", "; ".join(ten[:3]), " và %d món khác" % du if du > 0 else "")
 
 
 def moc_nhac(ca, bay_gio, da):

@@ -99,6 +99,11 @@ def _loc():
 	o = lambda ai, phut: {"ai": ai, "ms": -phut * 60000, "dau": "%s%s" % (ai, phut)}  # noqa: E731
 	la("lô", [[y["dau"] for y in x] for x in T.chia_lo([o("a", 60), o("a", 55), o("b", 54), o("a", 53), o("a", 30), o("a", 2)], 0)], [["a60", "a55"], ["b54"], ["a53"], ["a30"]])
 	la("quá sáu ảnh thì tách", [len(x) for x in T.chia_lo([o("a", 60 - i) for i in range(8)], 0)], [6, 2])
+	tep = lambda u="https://a.test/x", **k: dict({"type": "file", "url": u}, **k)  # noqa: E731
+	r = lambda *a: [x.get("tep") for x in T.anh_trong_tin([_tin("p1", "", 900, attachments=list(a))], 0)]  # noqa: E731
+	la("tệp PDF theo tên, theo đường dẫn, không rõ đuôi", r(tep(name="Cân mẻ ngày 31.12.PDF"), tep("https://a.test/a.pdf?x=1.docx"), tep(type="document", mime_type="pdf"), tep()), [2, 2, 2, 1])
+	la("Word, Excel, phim, tiếng thì thôi", r(tep(name="a.docx"), tep(mime_type="xlsx"), tep("https://a.test/a.xlsx"), tep(type="video"), tep(type="audio"), tep("")), [])
+	la("PDF đứng một lô riêng", [[y["dau"] for y in x] for x in T.chia_lo([o("a", 60), dict(o("a", 59), tep=1), dict(o("a", 58), tep=1), o("a", 57)], 0)], [["a60"], ["a59"], ["a58"], ["a57"]])
 	la("tờ khác loại bị bỏ, số ảnh bịa thì trống", [(x["loai"], x["anh"]) for x in T.to_giay_bep({"to": [_lenh(anh=9), {"loai": "khac", "anh": 1}, "rác", _me()]}, 2)], [("so_lenh", None), ("can_me", 2)])
 
 
@@ -209,6 +214,41 @@ def _quet():
 	kho.cd.update(bat=1, giay_nhom="")
 	DON.clear()
 	la("bỏ chọn hết nhóm thì dừng, nhưng vẫn dọn ảnh quá hạn", (_chay(kho, [])[0], len(DON)), ([], 1))
+
+
+@ca("v1343 tệp PDF trong nhóm: đọc đủ mọi trang qua nhiều lượt, trang trùng không đọc lại, không phải PDF thì thôi; một khúc hỏng thì báo, các trang sau vẫn đọc")
+def _pdf():
+	kho = _kho_nhom()
+	with _q(kho):
+		Q.luu_nhom(json.dumps([x["k"] for x in Q.khung()["ds"] if x["ten"] == "Nhóm Bếp Giả"]))
+	nhom = kho.tin["pzl_g_%s_70" % TR[4:]]
+	nhom[:] = [_tin("p1", "", 900, attachments=[{"type": "file", "name": "can me.pdf", "url": "https://a.test/17"}])]
+	tran = []
+
+	def trang(b, tu):
+		n = int(b.decode().rsplit("/", 1)[1])
+		return n, [b"%s-%d" % (b, 11 if i == 12 else i) for i in range(tu, min(n, tu + 6))]
+
+	def luot(tra=({"loai": "so_lenh", "anh": 1, "dong": []},)):
+		with um.patch.object(Q, "_trang_pdf", trang):
+			return _chay(kho, tra if isinstance(tra, Exception) else list(tra), lambda u, *a: tran.append(a) or u.encode())
+	la("lượt đầu hai khúc, lượt sau khúc cuối, rồi thôi", [luot()[3] for _i in range(3)], [[6, 6], [4], []])
+	dung("tệp được tải với trần riêng", tran and all(a == (Q.BYTE_TEP,) for a in tran))
+	nhom.append(_tin("p2", "", 800, attachments=[{"type": "file", "name": "gui lai.pdf", "url": "https://a.test/17"}]))
+	la("gửi lại đúng tệp đó: không tốn lượt đọc", [luot()[3] for _i in range(2)], [[], []])
+	nhom.append(_tin("p3", "", 700, attachments=[{"type": "file", "url": "https://a.test/0"}]))
+	la("không phải PDF: không lưu, không đọc, không báo hỏng", [luot()[1:] for _i in range(2)], [([], [], [])] * 2)
+	nhom.append(_tin("p5", "", 690, attachments=[{"type": "document", "mime_type": "pdf", "url": "https://a.test/0"}]))
+	la("PDF mà tải về rỗng: thử ba lượt rồi báo, không im lặng bỏ qua", [[x["trang_thai"] for x in luot()[1]] for _i in range(4)], [[], [], [Q.HONG], []])
+	nhom.append(_tin("p4", "", 650, attachments=[{"type": "file", "name": "x.pdf", "url": "https://b.test/8"}]))
+	hong = [[(x["trang_thai"], x["so_anh"]) for x in luot(ValueError("rối"))[1]] for _i in range(3)]
+	la("khúc đầu hỏng ba lần: báo sáu trang", hong, [[], [], [(Q.HONG, 6)]])
+	la("hai trang sau vẫn đọc", [luot()[3] for _i in range(2)], [[2], []])
+
+
+@ca("v1343 tệp không phải PDF thì không mở")
+def _pdf_khac():
+	la("tệp Word", Q._trang_pdf(b"PK\x03\x04 abc", 0), (0, []))
 
 
 @ca("v1251 ghi: Sales ghi BTP được khi dòng có thật trên tờ của nhóm, sai mã, sai ảnh hay không có tờ thì chặn; ghi xong đánh dấu đúng dòng")

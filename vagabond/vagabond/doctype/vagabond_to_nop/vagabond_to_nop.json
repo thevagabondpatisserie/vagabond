@@ -16,6 +16,7 @@
   "nop_luc",
   "nop_boi",
   "giay",
+  "them",
   "nhan_boi",
   "nhan_ten",
   "nhan_luc",
@@ -94,6 +95,13 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "fieldname": "them",
+   "fieldtype": "Check",
+   "label": "Ghi ngoài danh sách giao",
+   "read_only": 1
+  },
+  {
    "fieldname": "nhan_boi",
    "fieldtype": "Data",
    "label": "Người xung phong",
@@ -132,7 +140,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 23:00:00.000000",
+ "modified": "2027-01-01 11:40:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond To Nop",

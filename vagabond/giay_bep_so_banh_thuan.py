@@ -287,8 +287,23 @@ GIAY_LUI = 3
 RE_PHIEU = re.compile(r"^[A-Za-z0-9-]{4,40}$")
 
 
+def la_pdf(a, url):
+	"""Đính kèm này là tệp PDF không: 2 chắc chắn, 1 không rõ loại nên phải tải về xem, 0 không phải."""
+	kieu = str(a.get("type") or "").lower()
+	if any(x in kieu for x in ("video", "audio", "voice")):
+		return 0
+	if a.get("mime_type"):
+		return 2 if "pdf" in str(a["mime_type"]).lower() else 0
+	ten = next((str(a[k]) for k in ("name", "file_name", "filename", "title") if a.get(k)), "")
+	for s in (ten, str(url).split("?")[0].split("#")[0].rsplit("/", 1)[-1]):
+		m = re.search(r"\.([a-z][a-z0-9]{1,4})$", s.strip().lower())
+		if m:
+			return 2 if m.group(1) == "pdf" else 0
+	return 1
+
+
 def anh_trong_tin(ds, tu):
-	"""Tin thô Pancake của một nhóm thành danh sách ảnh, cũ trước: {dau, ms, ai, url}. Chỉ lấy ảnh, không lấy chữ, không lấy tin trích."""
+	"""Tin thô Pancake của một nhóm thành danh sách ảnh, cũ trước: {dau, ms, ai, url}, tệp PDF có thêm tep (xem la_pdf). Không lấy chữ, không lấy tin trích."""
 	from vagabond import pancake_tin_thuan as P, zalo_gd_thuan as Z
 
 	ra = []
@@ -305,14 +320,16 @@ def anh_trong_tin(ds, tu):
 			loai, _chu, url = P.dinh_kem(a)
 			if loai == "Ảnh" and url:
 				ra.append({"dau": Z.dau("%s#%d" % (m["id"], i)), "ms": int(luc * 1000), "ai": str(ai.get("id") or ""), "url": url})
+			elif loai == "Tệp" and url and la_pdf(a, url):
+				ra.append({"dau": Z.dau("%s#%d" % (m["id"], i)), "ms": int(luc * 1000), "ai": str(ai.get("id") or ""), "url": url, "tep": la_pdf(a, url)})
 	return sorted(ra, key=lambda x: x["ms"])
 
 
 def chia_lo(anh, nay_ms):
-	"""Ảnh cùng người gửi, cách nhau dưới 10 phút vào một lô, tối đa 6. Lô còn đang gửi dở thì để lượt sau."""
+	"""Ảnh cùng người gửi, cách nhau dưới 10 phút vào một lô, tối đa 6. Tệp PDF nhiều trang nên luôn là một lô riêng. Lô còn đang gửi dở thì để lượt sau."""
 	lo = []
 	for x in anh:
-		if lo and lo[-1][0]["ai"] == x["ai"] and x["ms"] - lo[-1][-1]["ms"] < CACH_MS and len(lo[-1]) < ANH_MOI_LO:
+		if lo and not x.get("tep") and not lo[-1][0].get("tep") and lo[-1][0]["ai"] == x["ai"] and x["ms"] - lo[-1][-1]["ms"] < CACH_MS and len(lo[-1]) < ANH_MOI_LO:
 			lo[-1].append(x)
 		else:
 			lo.append([x])

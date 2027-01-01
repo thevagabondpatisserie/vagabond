@@ -2,12 +2,12 @@
 var K = require('./kich_ban_ban_dong_hanh.cjs')[0].du_lieu;
 var T = function (ma, ten, k) { return Object.assign({ ma: ma, ten: ten, nhan: '', cua_toi: 0, xong: 0 }, k); };
 var TUAN = [{ t: 'T2', du: 0, in: 0 }, { t: 'T3', du: 1, in: 1 }, { t: 'T4', du: 0, in: 1 }, { t: 'T5', du: null }, { t: 'T6', du: null }, { t: 'T7', du: null }];
-var LAY = { ghim: 1, thuong: 1, giay: [{ bep: 'Bếp Pastry', chua: 0, sua: 1, cau: 'Đủ giấy 1 ngày, còn cần 4 ngày', tuan: TUAN,
+var LAY = { ghim: 1, thuong: 1, giay: [{ bep: 'Bếp Pastry', can: 7, con: 5, tre_con: 1, chua: 0, sua: 1, cau: 'Đủ giấy 1 ngày, còn cần 4 ngày', tuan: TUAN,
   phai: [T('a', 'Bánh Cookie Mẫu, Hũ 240 gr (chưa có công thức)'), T('b', 'Vanilla Chantilly, kem tươi vani', { nhan: 'Nguyễn Văn Mẫu' }), T('c', 'Mango Compote, mứt xoài', { nhan: 'Trần Thị Mẫu', cua_toi: 1 }),
     T('d', 'Pâte à choux, bột su'), T('e', 'Lemon Curd, kem chanh'), T('f', 'Almond Sponge, cốt hạnh nhân'), T('g', 'Dark Mousse, mousse sô cô la đen', { xong: 1 }), T('i', 'Vanilla Sablé, đế bánh vani', { xong: 1 })],
   tre: [T('h', 'Raspberry Jam, mứt mâm xôi')], banh: ['Bánh Canelé', 'Bánh Mẫu Dâu, size 16cm', 'Bánh Mẫu Dâu, size 12cm', 'Biscotti Mẫu, Hũ 200 gr'],
   khong: ['Crumble Butter, vụn bơ', 'Date Confit, mứt chà là', 'Italian Meringue, meringue Ý', 'Ruby Ganache, ganache sô cô la ruby', 'Yuzu Gel, gel yuzu'] },
-  { bep: 'Bếp Baker', chua: 0, sua: 1, cau: 'Đủ giấy 2 ngày, còn cần 3 ngày', tuan: TUAN, tre: [], banh: ['Bánh Plain Croissant', 'Shiopan Mẫu'], khong: ['Biga Starter, men Biga'],
+  { bep: 'Bếp Baker', can: 3, con: 2, chua: 0, sua: 1, cau: 'Đủ giấy 2 ngày, còn cần 3 ngày', tuan: TUAN, tre: [], banh: ['Bánh Plain Croissant', 'Shiopan Mẫu'], khong: ['Biga Starter, men Biga'],
     phai: [T('k', 'Brioche Dough, bột brioche'), T('l', 'Focaccia Dough, bột focaccia'), T('m', 'Poolish Starter, men Poolish', { xong: 1 })] }],
   to: [{ ma: 'tin:1', tin: '1', nhan: 'Thông báo', ai: 'Cả công ty', ten: 'Họp toàn công ty', phu: 'Thứ Bảy, 15:00, tầng hai', mau: 'trang', dinh: '#3E8EDE', boi: 'Nguyễn Văn Mẫu', den: '2027-01-02', go: 1 },
     { ma: 'duyet', nhan: 'Chờ bạn duyệt', ten: 'Đơn nhân sự', phu: 'Nghỉ phép 2 đơn, Sửa giờ công 1 đơn', mau: 'xanh', dinh: '#E0533D', mo: { loai: 'yeu_cau_ns', mo: 'duyet' } },

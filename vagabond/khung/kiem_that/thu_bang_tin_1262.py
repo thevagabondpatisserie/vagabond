@@ -137,10 +137,24 @@ def _giay():
 		_don(N.DT, {"bep": bep})
 		to = {T.ma_cua(t): t for t in N.cac_to(nay, nay, [bep])}
 		la("ai đã ghi", {m: 1 if t.nop_luc else 0 for m, t in to.items()}, {kem: 1, moi: 0, them: 1})
+		la("món ghi ngoài danh sách có dấu riêng", {m: t.them for m, t in to.items()}, {kem: 0, moi: 0, them: 1})
 		la("có dấu lượt ảnh", [frappe.db.get_value(N.DT, to[m].name, "giay") for m in (kem, them)], [g.name] * 2)
 		la("lần ghi gần nhất", {m: d for m, d in N._lan_ghi(nay).items() if m in (kem, them, moi)}, {kem: nay, them: nay})
 		bang = _la_ai(a, N.cho_bang)[0]
-		la("trên bảng món chưa ghi đứng trước", [x["xong"] for x in bang["phai"]], [0, 1, 1])
+		la("giao hai món, ghi một món được giao và một món khác: đủ, không đòi món còn lại", (bang["can"], bang["con"], [x["xong"] for x in bang["phai"]]), (2, 0, [1, 1]))
+		frappe.db.set_value(N.DT, to[them].name, "nop_luc", bay + datetime.timedelta(days=3), update_modified=False)
+		la("món khác mà nộp trễ thì ngày đó không đủ", T.dem_ngay(N.cac_to(nay, nay, [bep]), nay, bay + datetime.timedelta(days=4))["du"], 0)
+		frappe.db.delete(N.DT, {"name": to[them].name})
+		bang = _la_ai(a, N.cho_bang)[0]
+		la("chưa ghi món khác: còn một, món chưa ghi đứng trước", (bang["can"], bang["con"], [x["xong"] for x in bang["phai"]]), (2, 1, [0, 1]))
+		g2 = frappe.get_doc({"doctype": N.DT_GIAY, "luc": bay + datetime.timedelta(hours=6), "trang_thai": "Đã đọc", "so_anh": 1,
+			"kq": json.dumps([giay("Bánh in sẵn", ma_btp=banh, thanh_pham=True), giay("Bánh lạ", ma_btp="KHONG-CO-" + tag, thanh_pham=True)])})
+		g2.flags.vgb_giay_bep = True
+		g2.insert(ignore_permissions=True)
+		_DA_TAO.append((N.DT_GIAY, g2.name))
+		la("phiếu cân mẻ thành phẩm tính theo mã bánh, mã lạ thì không", (N.khop_gan_day([g2.name]), N.khop_gan_day([g2.name])), (1, 0))
+		_don(N.DT, {"bep": bep})
+		la("bánh đó đã ghi", [(t.them, 1 if t.nop_luc else 0) for t in N.cac_to(nay, nay, [bep]) if T.ma_cua(t) == banh], [(1, 1)])
 		_la_ai(a, lambda: _chan("món đã ghi", lambda: N.danh_dau(to[kem].name, "nhan"), "đã ghi"))
 	with patch.object(N, "bep_cua_toi", lambda: []):
 		_la_ai(a, lambda: _chan("bếp khác", lambda: N.danh_dau(to[moi].name, "nhan"), "Không thấy"))

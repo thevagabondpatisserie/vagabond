@@ -1932,21 +1932,22 @@ Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, 
 | Nhân viên bếp, quản lý bếp | Nhân sự, Bảng thông báo | [[Xung phong]] |
 
 **Các bước**
-1. Đầu ca mở Nhân sự, xem Bảng thông báo. Phần Phải ghi là các món cả bếp cần ghi giấy hôm nay. Danh sách dài thì bấm Xem thêm.
+1. Đầu ca mở Nhân sự, xem Bảng thông báo. Phần Phải ghi là các món cả bếp cần ghi giấy hôm nay.
 2. Bấm [[Xung phong]] ở món bạn làm để mọi người biết. Bận quá thì bấm Thôi nhận.
 3. Ghi vào phiếu cân mẻ, sổ tay hay giấy trắng đều được, không cần chờ in: tên món, số cân từng thứ và mẻ ra bao nhiêu.
-4. Chụp gửi nhóm Zalo của bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
+4. Chụp, hoặc quét thành tệp PDF, gửi nhóm Zalo của bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
 5. Gửi rồi mà vẫn báo thiếu, hoặc hôm nay không làm: quản lý bếp bấm nút ⋯, chọn Đã ghi rồi hoặc Hôm nay không làm món này.
 
 **Lưu ý**
-- Danh sách tự soạn từ phiếu Yêu cầu sản xuất đã gửi. Mỗi món ghi một lần một tuần, từ thứ Hai tới thứ Bảy, mỗi bếp tối đa 15 món một ngày.
+- Danh sách tự soạn từ phiếu Yêu cầu sản xuất. Mỗi món ghi một lần một tuần, mỗi bếp tối đa 15 món một ngày.
 - Món cần dưới 30% một mẻ thì không bắt ghi.
 - Phiếu gửi từ 17 giờ là việc của ngày mai.
-- Viết tên món đúng như trên bảng, tiếng Anh hay tiếng Việt đều được. Tên giống hai món thì hệ thống không đoán, quản lý bếp đánh dấu tay.
-- Một ngày đủ giấy khi mọi món phải ghi được nộp trước 12 giờ trưa hôm sau.
+- Viết tên món như trên bảng, tiếng Anh hay tiếng Việt. Tên giống hai món thì quản lý bếp đánh dấu tay.
+- Làm món khác danh sách thì ghi món đó, tính thay một món. Phiếu cân mẻ thành phẩm cũng tính.
+- Một ngày đủ giấy khi đủ số món phải ghi được nộp trước 12 giờ trưa hôm sau.
 - Hàng T2 tới T7: dấu tích là đủ giấy, dấu chéo là còn thiếu, gạch ngang là ngày đó không tính.
 - Mỗi ca app nhắc hai lần, không nêu tên ai. Thiếu giấy không chặn Ra ca.
-- Hệ thống chỉ tự đánh dấu khi giám đốc đã chọn nhóm bếp ở Cài đặt của Tin Zalo.
+- Giám đốc chọn nhóm bếp ở Cài đặt của Tin Zalo thì hệ thống mới tự đánh dấu.
 
 ## Thưởng bếp nộp đủ giấy
 Từ khoá: thưởng nộp giấy, thưởng bếp, thưởng tuần, mức trần thưởng, dự trù thưởng
