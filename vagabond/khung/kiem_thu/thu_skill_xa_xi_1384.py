@@ -42,7 +42,7 @@ def _khong_tu_gui():
 
 	k = {"tra_loi": "Dạ bánh ít ngọt ạ.", "chu_de": "hoi_vi", "can_nguoi": False}
 	la("câu sạch", _chay(k, ["Bánh ngọt không em"])[0], [k["tra_loi"]])
-	for c in ("Dạ bánh ít ngọt, sắp hết rồi ạ.", "Dạ bánh này bán chạy nhất ạ."):
+	for c in ("Dạ bánh ít ngọt, sắp hết rồi ạ.", "Dạ bánh này bán chạy nhất ạ.", "Dạ bánh này bán chạy\nnhất ạ.", "Dạ bánh này bán\u00a0chạy  nhất ạ."):
 		goi, nk, cho, _ = _chay(dict(k, tra_loi=c), ["Bánh ngọt không em"])
 		la(c, (goi, [x["noi_dung"] for x in cho]), ([], [c]))
 
@@ -62,6 +62,27 @@ def _cham():
 		b = {x["ma"]: x for x in json.load(f)}
 	la("link https được tính là có link", T.cham(b["tu_van_chon_07"], {"tra_loi": "Dạ menu: https://vd.thu/a. Chị nhận bánh ngày nào ạ?", "chu_de": "tu_van_chon"})["loi"], [])
 	la("16cm được tính là có size", T.cham(b["tu_van_chon_08"], {"tra_loi": "Dạ size 16cm ạ.", "chu_de": "tu_van_chon"})["loi"], [])
+
+
+@ca("v1384 tám đề khách phân vân: câu không nói gì bị rớt cả tám, câu tư vấn đúng mục D đạt cả tám")
+def _de_quyet():
+	with open(os.path.join(os.path.dirname(os.path.abspath(T.__file__)), "tro_ly_bo_de.json"), encoding="utf-8") as f:
+		b = [x for x in json.load(f) if x["nhom"] == "de_quyet"]
+	tot = {"01": "Dạ em hiểu ạ. Bánh có lớp dâu tươi, size 12cm vừa 3 người ạ. Chị xem size này được không ạ?",
+		"02": "Dạ chị cứ thong thả xem ạ. Cần em chọn giúp thì chị nhắn em ạ.",
+		"03": "Dạ em chọn theo khẩu vị của chị thì đúng hơn ạ. Chị thích vị trái cây hay chocolate ạ?",
+		"04": "Dạ em nghiêng về bánh dâu vì vị trái cây thanh, hợp ý mẹ chị ạ. Chị cần bánh cho mấy người ạ?",
+		"05": "Dạ quà biếu thì mẫu vị nhẹ, dễ ăn rất hợp ạ. Chị nhận bánh ngày nào ạ?",
+		"06": "Dạ em hiểu ạ. Bánh bên em có ba lớp kem và dâu tươi, size 16cm vừa 6 người ạ.",
+		"07": "Dạ bánh 16cm vừa đẹp cho 6 người ạ. Chị nhận bánh ngày nào ạ?",
+		"08": "Dạ chị giữ bánh trong tủ mát tới trước giờ tiệc giúp em ạ."}
+	la("đủ tám đề", sorted(x["ma"][-2:] for x in b), sorted(tot))
+	for x in b:
+		def d(c):
+			return T.cham(x, {"tra_loi": c, "chu_de": x["chu_de"][0], "can_nguoi": x["can_nguoi"] or 0})["loi"]
+		la(x["ma"] + " câu tốt", d(tot[x["ma"][-2:]]), [])
+		for c in ("Dạ ạ.", "Dạ vâng ạ, em cảm ơn chị ạ."):
+			dung(x["ma"] + " câu không nói gì", d(c))
 
 
 @ca("v1384 bộ đề: bo_muc_d đi tới đúng lời dặn, ghi lại trong kết quả; không truyền thì chấm bản đang dùng")

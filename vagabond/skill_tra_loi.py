@@ -98,7 +98,7 @@ RE_THUC_EP = re.compile(r"nhanh tay|kẻo (hết|lỡ)|sắp hết|sắp cháy|c
 
 def thuc_ep(chu):
 	"""THUẦN: câu soạn có giục khách, khoe điều không có số liệu hay so với tiệm khác không."""
-	return bool(RE_THUC_EP.search(unicodedata.normalize("NFC", str(chu or ""))))
+	return bool(RE_THUC_EP.search(re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))))
 
 
 DAI_TOI_DA = 220
