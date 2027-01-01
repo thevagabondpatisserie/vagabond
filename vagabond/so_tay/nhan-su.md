@@ -1995,7 +1995,7 @@ Từ khoá: công thức món mới, chưa ra ca được, giữ ra ca, chụp p
 
 **Lưu ý**
 - Chỉ giữ người phụ trách: người đã nhận, được giao, người lần trước làm, hoặc quản lý Bếp. Không giữ cả bếp.
-- Chỉ giữ từ ngày hạn, tức năm ngày trước ngày mở bán. Phiếu gửi trong ngày thì chưa giữ Kế toán.
+- Chỉ giữ từ ngày hạn, tức một ngày trước ngày mở bán, sau buổi R&D hướng dẫn Bếp. Phiếu gửi trong ngày thì chưa giữ Kế toán.
 - Quản lý tắt ở Giao việc tự động, mục Việc trên hệ thống trước khi Ra ca, dòng Công thức món mới.
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không

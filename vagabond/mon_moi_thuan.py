@@ -16,7 +16,8 @@ PHONG = {BEP: ("Bếp Pastry", "Bếp Baker"), THU_MUA: ("Thu mua",), MARKETING:
 TEN_BP = {BEP: "Bếp", THU_MUA: "Thu mua", MARKETING: "Marketing", SALES: "Sales"}
 # (mã, bộ phận, việc, số ngày trước ngày mở bán phải xong, hệ thống tự kiểm được không, cách làm)
 VIEC = (
-	("cong_thuc", BEP, "Nhập công thức cho đủ các mã", 5, 1, "Hệ thống tự đánh dấu khi mọi mã đều có công thức đã duyệt."),
+	# Một ngày: công thức chốt chỉ có sau buổi R&D hướng dẫn Bếp, 1 tới 2 ngày trước mở bán (Kế toán báo 01/01/2027). Hạn này giữ Ra ca nên đặt sớm hơn là giữ oan.
+	("cong_thuc", BEP, "Nhập công thức cho đủ các mã", 1, 1, "Hệ thống tự đánh dấu khi mọi mã đều có công thức đã duyệt."),
 	("an_toan", BEP, "Xác nhận dị ứng, bảo quản và hạn dùng", 3, 1, "Khách đọc phần này trên web. Hệ thống tự đánh dấu khi mọi mã đã có đủ."),
 	("anh", MARKETING, "Chụp ảnh món", 5, 1, "Hệ thống tự đánh dấu khi mọi mã đều có ảnh."),
 	("hop_tem", THU_MUA, "Chuẩn bị đủ hộp, đế và tem", 3, 0, "Hàng đã về kho thì bấm Đã xong."),

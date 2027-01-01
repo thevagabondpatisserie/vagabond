@@ -51,7 +51,7 @@ def _cham():
 
 @ca("v1331 hạn việc đếm lùi từ ngày mở bán, KHÔNG đặt hạn trong quá khứ; ngày trống hay đã qua thì một tuần nữa")
 def _han():
-	la("đủ ngày", [(T.han_viec(v[0], D(7), NAY) - D(7)).days for v in T.VIEC], [-5, -3, -5, -3, -2, -1, -1, 0])
+	la("đủ ngày", [(T.han_viec(v[0], D(7), NAY) - D(7)).days for v in T.VIEC], [-1, -3, -5, -3, -2, -1, -1, 0])
 	la("gấp", [T.han_viec(v[0], D(1), NAY) for v in T.VIEC], [D(0)] * 7 + [D(1)])
 	la("ngày mở bán", [T.ngay_mo_ban(x, NAY) for x in (D(3), NAY, D(-1), None)], [(D(3), 0), (NAY, 0), (D(7), 1), (D(7), 1)])
 	la("mỗi việc có bộ phận", {v[1] for v in T.VIEC}, set(T.PHONG) & set(T.TEN_BP))
@@ -61,7 +61,7 @@ def _han():
 def _them():
 	v = lambda ma, **k: dict({"name": ma, "viec": ma, "xong_luc": 1, "xong_boi": None, "nguoi": None, "bo": None}, **k)  # noqa: E731
 	ra = T.mo_lai([v("cong_thuc"), v("hop_tem", xong_boi="a", nguoi="b"), v("app_giao", bo="x"), v("anh", xong_luc=None), v("nem", xong_boi="a"), v("web"), v("bai_dang")], D(7), NAY)
-	la("mở lại", {k: (x["xong_luc"], x["nguoi"], x["han"]) for k, x in ra.items()}, {"cong_thuc": (None, None, D(2)), "hop_tem": (None, "a", D(4))})
+	la("mở lại", {k: (x["xong_luc"], x["nguoi"], x["han"]) for k, x in ra.items()}, {"cong_thuc": (None, None, D(6)), "hop_tem": (None, "a", D(4))})
 	la("đã qua ngày mở bán thì hạn là hôm nay", T.mo_lai([v("anh")], D(-3), NAY)["anh"]["han"], NAY)
 
 

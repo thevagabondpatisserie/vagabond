@@ -153,8 +153,10 @@ def _giu():
 	frappe.db.set_value("Vagabond Ho So Nhan Su", hs[0], "nguoi_dung", nv)
 	nay, tu = str(getdate()), str(now_datetime() - datetime.timedelta(minutes=5))[:19]
 	with _ca(bp, ql, [], []), _moi_phong(bp):
-		r, tin = _gui(w, getdate() + datetime.timedelta(days=5))
+		r, tin = _gui(w, getdate() + datetime.timedelta(days=2))
 		v = next(x for x in M._viec(tin) if x.viec == "cong_thuc")
+		la("còn hai ngày, R&D chưa hướng dẫn xong: chưa giữ ai", ht._cong_thuc_moi(frappe._dict(user=ql, nay=nay, vai=set(), bo_phan="Bếp", the=[tin]), tu), None)
+		_la_ai(w["nguoi"], lambda: M.doi_ngay(tin, str(getdate() + datetime.timedelta(days=1))))
 		doc = lambda u, vai=(), bo_phan="Bếp", ngay=nay, moc=tu: (ht._cong_thuc_moi(frappe._dict(user=u, nay=ngay, vai=set(vai), bo_phan=bo_phan, the=[tin]), moc) or {}).get("con")  # noqa: E731
 		la("tới hạn: chỉ quản lý Bếp", (doc(ql), doc(nv), doc(w["khac"])), ([v.name], None, None))
 		la("mở đúng thẻ món", ht._cong_thuc_moi(frappe._dict(user=ql, nay=nay, vai=set(), bo_phan="Bếp", the=[tin]), tu)["mo"], {"loai": "mon_moi", "ma": tin})
