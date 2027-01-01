@@ -180,7 +180,7 @@ def _van_don_dong_v708():
 	la("ghi chú hiện nguyên câu (bỏ xuống dòng cuối), có lớp vdgc", k["gc"], "📝 " + gc)
 	la("hàng chip có lớp vdtag", k["lop_tag"], True)
 	la("chip trạng thái không mang lớp ghi chú", k["chip_khac_co_lop"], False)
-	la("dòng có lớp vdhub, cột nút có lớp vdnut", 'class="hub vdhub"' in src and 'class="vdnut"' in src and 'class="vdnutd"' in src, True)
+	la("dòng có lớp vdhub, cột nút có lớp vdnut", 'class="hub vdhub' in src and 'class="vdnut"' in src and 'class="vdnutd"' in src, True)
 	uib = _doc(BEP, "81-ui-b.js")
 	la("điện thoại: hàng nút chiếm trọn một hàng dưới chữ", "@media (max-width:599px){" in uib and "'html.ui-b .vdhub>.vdnut{flex:1 0 100%!important;flex-direction:row!important;" in uib, True)
 	la("chip ghi chú được xuống dòng, chip khác giữ một dòng", "'html.ui-b .vdhub .vdtag>span.vdgc{white-space:normal;text-align:left}' +" in uib, True)

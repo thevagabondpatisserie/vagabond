@@ -605,3 +605,19 @@ def _dau_app():
 	dung("thoát HTML, có nút cho Sales", "&lt;b>17h" in k["sales"] and 'data-xnxong="L1"' in k["sales"])
 	dung("nhân viên giao hàng không có nút", "data-xnxong" not in k["giao"])
 	dung("số nhận hộ bấm gọi được", 'href="tel:0900000009"' in k["ho"])
+
+
+@ca("v1339 (anh Việt 01/01/2027): ô đơn khách xin đổi nhấp nháy ở Đơn hàng và Vận đơn, ghi luôn khách muốn gì; dòng đếm đầu màn bấm lọc, bấm lại bỏ; sắp xếp rồi thì thôi nháy (hanh_vi/o_don_nhap_nhay_1339.js)")
+def _nhap_nhay():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "o_don_nhap_nhay_1339.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
+	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	la("chỉ đơn xin đổi nháy", k["nhay"], ["web:X1"])
+	dung("ghi khách muốn gì, thoát HTML", len(k["nd"]) == 1 and "10:30" in k["nd"][0])
+	la("dòng đếm", ("1" in k["dong"] and "khách xin đổi giao" in k["dong"], k["du"]), (True, 4))
+	la("bấm là lọc, không đọc lại máy chủ", (k["loc"][0], "Xem hết" in k["loc"][1], k["loc"][2]), (1, True, 0))
+	la("bấm lại đủ đơn", k["bo"], 4)
+	la("lọc hết đơn vẫn có lối ra", k["het"], [0, True])
+	la("đã sắp xếp: không nháy, không dòng đếm", k["xep"], [2, False, []])
+	la("nhân viên giao hàng cũng thấy", k["giao"], [["V1"], 1, 2])

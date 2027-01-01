@@ -976,3 +976,7 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## Khách xin đổi giờ giao chỉ hiện trên màn (anh Việt 01/01/2027, v1339)
+- Ô đơn ở màn Đơn hàng, Vận đơn, Xếp tuyến nhấp nháy viền đỏ và ghi khách muốn đổi gì, tới khi Sales bấm Đã sắp xếp. Không nhắn nhóm, không nhắn riêng từng người, không dựng chỗ chặn.
+- Khách đổi gấp quá, bếp không kịp thì giao trễ hơn một chút và xin lỗi khách. Ca chốt: `thu_hoi_truoc_giao_1142` (v1339).

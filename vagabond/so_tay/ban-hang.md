@@ -5317,7 +5317,7 @@ Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, ch�
 Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
 
 **Các bước**
-1. Đơn ghi "Khách xin đổi": mở đơn, chọn lại chip khung giờ, bấm [[💾 Lưu thay đổi]], báo khách rồi bấm [[Đã sắp xếp]].
+1. Ô đơn nhấp nháy viền đỏ là khách xin đổi, dưới chữ "Khách xin đổi" ghi sẵn khách muốn gì. Ở màn Đơn hàng, dòng "khách xin đổi giao" đầu màn đếm các đơn này, bấm [[Xem ›]] để lọc riêng. Mở đơn, chọn lại chip khung giờ, bấm [[💾 Lưu thay đổi]], báo khách rồi bấm [[Đã sắp xếp]], ô đơn thôi nháy.
 2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
