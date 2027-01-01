@@ -33,12 +33,13 @@ TRUONG_TKR_DS = {"kich_co", "trang_tri"}
 from vagabond.dac_biet_tuan import TRUONG_CHU as TRUONG_DBT, TRUONG_DS as TRUONG_DBT_DS, chuan_dot  # noqa: E402
 TRUONG_DS = TRUONG_TKR_DS | TRUONG_DBT_DS
 TRUONG = {"id", "loai", "hien", "kieu", "nhan", "tieu_de", "noi_dung", "anh", "anh_dt", "mo_ta_anh", "nut", "lien_ket", "vi_tri", "bat_dau", "ket_thuc", "nhom", "ma_uu_dai", "noi_lam", "hinh_thuc", "email", "so_ngay"} | TRUONG_MOI_586 | TRUONG_DS | TRUONG_DBT
-VI_TRI = {"dau_trang", "today", "order", "store", "season", "cuoi_trang", "uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "gio_hang", "dat_xong", "club", "dac_biet_tuan"}
+VI_TRI = {"dau_trang", "today", "order", "store", "season", "cuoi_trang", "uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "gio_hang", "dat_xong", "club", "man_quay", "dac_biet_tuan"}
 # v647 (anh Việt 10/11/2026): banner ảnh Marketing tự thiết kế, Minh Vũ thay ở
 # trình biên tập. Chỉ ba chỗ anh chọn: đầu trang, giỏ hàng (màn Thông tin đơn
 # hàng, trên phần tổng tiền) và đặt xong (ngay sau khi gửi đơn thành công).
 # Banner là mục theo thẻ như tiệc nhưng giữ vị trí riêng, không ép vi_tri = loai.
-VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club")
+# 01/01/2027: man_quay là màn hình phụ quay ra khách ở quầy, không phải trang web (man_khach.py).
+VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club", "man_quay")
 # v821 (anh Việt chọn C + A 15/12/2026): banner chữ "Mời vào Club" không cần ảnh,
 # mời khách thêm ngày sinh, tích nhận tin Zalo để nhận quà sinh nhật. Kiểu trống
 # là banner ảnh như cũ. Banner chữ không đặt ở trang thành viên (đã ở trong Club).
@@ -559,7 +560,7 @@ def _kiem_banner(k):
             raise ValueError("Viết câu mời trước khi bật hiện trên web.")
         return
     if k.get("vi_tri") not in VI_TRI_BANNER:
-        raise ValueError("Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong hoặc Trang thành viên.")
+        raise ValueError("Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy.")
     if k.get("hien") and not str(k.get("anh") or "").strip():
         raise ValueError("Tải ảnh banner trước khi bật hiện trên web.")
 
@@ -679,8 +680,8 @@ def chuan_hoa(du_lieu):
             raise ValueError("Kiểu chỉ dùng cho banner.")
         if k.get("vi_tri", "cuoi_trang") not in VI_TRI:
             raise ValueError("Chọn vị trí khối trên trang đặt bánh.")
-        if k["loai"] != "banner" and (k.get("vi_tri") in ("gio_hang", "dat_xong", "club") or k.get("anh_dt")):
-            raise ValueError("Vị trí Giỏ hàng, Đặt xong, Trang thành viên và ảnh điện thoại chỉ dùng cho banner.")
+        if k["loai"] != "banner" and (k.get("vi_tri") in ("gio_hang", "dat_xong", "club", "man_quay") or k.get("anh_dt")):
+            raise ValueError("Vị trí Giỏ hàng, Đặt xong, Trang thành viên, Màn hình quầy và ảnh điện thoại chỉ dùng cho banner.")
         if k['loai'] not in LOAI_MUC and k.get('vi_tri') in LOAI_MUC:
             raise ValueError('Khối nội dung thường cần chọn vị trí trên trang bán hàng.')
         if k['loai'] == 'tieu_de_muc':

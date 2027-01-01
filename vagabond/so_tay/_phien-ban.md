@@ -11,6 +11,15 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1369
+- Màn hình khách ở quầy: bill, mã QR và quảng cáo
+- Đặt hình quảng cáo trên màn hình quầy
+Mới: Màn hình phụ ở quầy hiện bill một bên, một bên chạy hộp bánh mùa, món mới, ưu đãi. Quầy trống khách thì quảng cáo chạy cả màn. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Sửa: Khách ăn tại bàn ra quầy trả tiền: mở hoá đơn của bàn là màn khách hiện bill, chọn Chuyển khoản là hiện mã QR. Trước đây màn khách trống. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Mới: Marketing thêm được hình tự thiết kế cho màn hình quầy ở thẻ Banner. | Đặt hình quảng cáo trên màn hình quầy
+Việc Sales / Quầy: Mở màn hình khách một lần bằng nút Mở ở màn Tính tiền. Những hôm sau, cú chạm đầu tiên tự mở lại. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Việc Marketing: Muốn chạy hình riêng thì vào thẻ Banner, chọn chỗ đặt Màn hình quầy, tải ảnh vuông. | Đặt hình quảng cáo trên màn hình quầy
+
 ## v1368
 - Đếm bánh mùa cuối ngày
 Sửa: Sales lưu số đếm bánh mùa là vào số ngay, kể cả khi lệch. Bỏ nút Nhận số đếm này, không ai phải duyệt. | Đếm bánh mùa cuối ngày
