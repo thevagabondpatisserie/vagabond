@@ -243,7 +243,7 @@ def _quyen():
 		_nem("bảng số dư", lambda: N.bang_so_du(), "Kế toán và Giám đốc")
 
 
-@ca("v1328 bench: sao kê chỉ vào tài khoản của tiệm, tài khoản nhà cung cấp không có trong danh sách và bị chặn ở mọi cửa ghi")
+@ca("v1333 bench: sao kê chỉ vào tài khoản của tiệm, tài khoản nhà cung cấp không có trong danh sách và bị chặn ở mọi cửa ghi")
 def _khong_vao_tk_ncc():
 	a, b = _hai_tk()
 	a.reload()

@@ -405,7 +405,7 @@ def _phan_loai(ds, ghep):
 
 
 def _tai_khoan_hop_le():
-	# v1328: trước đây trả mọi Bank Account, gồm cả tài khoản nhà cung cấp.
+	# v1333: trước đây trả mọi Bank Account, gồm cả tài khoản nhà cung cấp.
 	return so_phu.tk_cua_tiem()
 
 

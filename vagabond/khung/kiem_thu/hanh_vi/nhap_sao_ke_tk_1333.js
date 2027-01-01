@@ -1,5 +1,5 @@
-/* Ca kiểm HÀNH VI: màn Nhập sao kê không chọn sẵn tài khoản (v1328). Nạp THẬT 17-cai-dat.js, dữ liệu bịa.
- * Chạy: node vagabond/khung/kiem_thu/hanh_vi/nhap_sao_ke_tk_1328.js */
+/* Ca kiểm HÀNH VI: màn Nhập sao kê không chọn sẵn tài khoản (v1333). Nạp THẬT 17-cai-dat.js, dữ liệu bịa.
+ * Chạy: node vagabond/khung/kiem_thu/hanh_vi/nhap_sao_ke_tk_1333.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var hong = 0, goi = [], html = '';

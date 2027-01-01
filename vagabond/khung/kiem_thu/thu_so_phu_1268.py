@@ -258,7 +258,7 @@ def _man_huy():
 	dung("màn: %s" % (r.stdout + r.stderr)[-900:], r.returncode == 0)
 
 
-@ca("v1328: tài khoản nhập sao kê lấy đúng danh sách của màn Tiền hiện có, bỏ két tiền mặt; tài khoản nhà cung cấp không lọt")
+@ca("v1333: tài khoản nhập sao kê lấy đúng danh sách của màn Tiền hiện có, bỏ két tiền mặt; tài khoản nhà cung cấp không lọt")
 def _tk_cua_tiem():
 	from unittest.mock import patch
 
@@ -272,8 +272,8 @@ def _tk_cua_tiem():
 		la("chính trước, tạm ứng sau", P.tk_cua_tiem(), ["CTY", "TU"])
 
 
-@ca("v1328 màn Nhập sao kê không chọn sẵn tài khoản, chưa chọn vẫn thả được tệp (hanh_vi/nhap_sao_ke_tk_1328.js)")
+@ca("v1333 màn Nhập sao kê không chọn sẵn tài khoản, chưa chọn vẫn thả được tệp (hanh_vi/nhap_sao_ke_tk_1333.js)")
 def _man_tk():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhap_sao_ke_tk_1328.js")
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhap_sao_ke_tk_1333.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	dung("màn: %s" % (r.stdout + r.stderr)[-900:], r.returncode == 0)
