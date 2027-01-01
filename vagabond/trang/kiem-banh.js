@@ -2872,7 +2872,7 @@ window.GIAY_BEP = (function () {
 		if (m.du) them.push(m.du + " món trên giấy đã đúng số trong bảng.");
 		var yc = m.yc || {};
 		if ((yc.thieu || []).length) them.push("Bếp làm thiếu so với Yêu cầu sản xuất. " + yc.thieu.join("; ") + ".");
-		if ((yc.chua || []).length) them.push("Có trong Yêu cầu sản xuất mà chưa thấy trên giấy: " + yc.chua.join(", ") + ".");
+		if ((yc.chua || []).length) them.push("Có trong Yêu cầu sản xuất mà chưa thấy trên giấy: " + yc.chua.join("; ") + ".");
 		if (m.hong) them.push(m.hong + " ảnh bếp gửi hệ thống chưa đọc được. Chụp lại ở nút trên, hoặc gõ tay.");
 		if (m.khac) them.push(m.khac + " tờ không phải Sổ lệnh hay phiếu cân mẻ nên không đọc.");
 		if ((m.la || []).length) them.push("Chưa khớp bánh nào trên bảng: " + m.la.map(function (y) { return y.ten + (y.so == null ? "" : " (" + y.so + ")"); }).join(", ") + ".");
