@@ -470,9 +470,8 @@ def _km_giao(user, hom_nay):
 	"""Km các chặng giao máy xếp tuyến cho người giữ xe trong 30 ngày: chỉ lượt đi, để đối chiếu thô với đồng hồ xe."""
 	if not user:
 		return 0
-	r = frappe.db.sql("""select sum(km_chang) from `tabVan Don` where shipper=%s and trang_thai='Đã giao' and ngay_giao between %s and %s""",
-		(user, frappe.utils.add_days(hom_nay, -30), hom_nay))
-	return int(round(flt(r[0][0]))) if r else 0
+	return int(round(sum(flt(x) for x in frappe.get_all("Van Don", filters={"shipper": user, "trang_thai": "Đã giao",
+		"ngay_giao": ["between", [frappe.utils.add_days(hom_nay, -30), hom_nay]]}, pluck="km_chang", limit_page_length=0))))
 
 
 def cho_man_chi_phi(ds):

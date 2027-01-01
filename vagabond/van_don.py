@@ -2889,10 +2889,10 @@ def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, gh
 	if file_url:
 		# Bấm hai lần trên mạng chậm: khoá dòng người khai rồi mới tìm, lần sau trả lại đúng khoản của lần trước.
 		frappe.db.sql("select name from `tabUser` where name=%s for update", (frappe.session.user,))
-		cu = frappe.db.sql("""select name from `tabChi Phi Shipper` where shipper=%s and anh_hoa_don=%s and loai=%s and so_tien=%s
-			and trang_thai!='Từ chối' limit 1 for update""", (frappe.session.user, file_url, loai, flt(so_tien)))
+		cu = frappe.db.get_value("Chi Phi Shipper", {"shipper": frappe.session.user, "anh_hoa_don": file_url, "loai": loai, "so_tien": flt(so_tien),
+			"trang_thai": ["!=", "Từ chối"]}, "name", for_update=True)
 		if cu:
-			return cu[0][0]
+			return cu
 	for u in (file_url, anh_km if sach["so_km"] else None):
 		so_xe.kiem_anh(u)
 	doc = frappe.get_doc(
