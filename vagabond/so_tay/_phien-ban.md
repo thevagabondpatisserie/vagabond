@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1374
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Trên điện thoại, hàng chip lọc không còn nút mũi tên che chip. Vuốt ngang để xem chip phía sau. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
 ## v1373
 - Đơn hàng: lịch sử phân công của vận đơn
 Mới: Chi tiết vận đơn và đơn mã VGB có dòng Lịch sử phân công: ai gắn người giao, xe, điểm lấy, lúc nào. Đơn bị sửa làm thẻ đổi theo thì ghi tên người sửa đơn. | Đơn hàng: lịch sử phân công của vận đơn
