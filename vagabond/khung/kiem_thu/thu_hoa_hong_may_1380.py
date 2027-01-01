@@ -195,6 +195,64 @@ def _tra_don_quy_truoc():
 	la("tổng các dòng", sum(d["tien"] for d in k["dong"]), k["hoa_hong"])
 
 
+@ca("v1380 hàng trả qua nhiều quý: quý nào thu quý đó; thưởng mùa vụ so trên cả mùa, còn đủ trần thì không thu")
+def _tra_nhieu_quy():
+	muc, giu = (lambda k: dict(m.MUC)), (D(2027, 1, 1), None)
+	hd = [_ban("2027-01-10", 1900), _ban("2027-04-10", 1900), _ban("2027-04-20", -100, "2027-01-10"), _ban("2027-07-20", -100, "2027-04-10")]
+	thu = lambda cuoi, t, d: m.thu_hoi(m.SALES, (giu[0], cuoi), hd, {}, muc, [], t, d, giu)
+	la("tháng 4 thu quý I, tháng 7 thu quý II", (thu(D(2027, 3, 31), "2027-03-31", "2027-04-30"), thu(D(2027, 6, 30), "2027-06-30", "2027-07-31")), (3 * TR, 3 * TR))
+
+	def mua(ngay, trieu, goc=None):
+		d = m.xep_hoa_don(_hd(posting_date=ngay), [{"item_code": "M", "item_group": m.NHOM_MUA, "amount": trieu * TR}])
+		return dict(d, goc=goc) if goc else d
+	ban = [mua("2027-07-10", 2000), mua("2027-10-10", 1000)]
+	tra = lambda hd, cuoi, t, d: m.thu_hoi(m.SALES, (giu[0], cuoi), hd, {}, muc, [], t, d, giu)
+	la("trả hết đơn tháng 10, tháng 7 vẫn đủ trần", tra(ban + [mua("2028-01-10", -1000, "2027-10-10")], D(2027, 12, 31), "2027-12-31", "2028-01-31"), 0)
+	la("trả đơn tháng 7 trong tháng 10, cả mùa còn đủ trần", tra(ban + [mua("2027-10-20", -1000, "2027-07-10")], D(2027, 9, 30), "2027-09-30", "2027-10-31"), 0)
+	la("trả 1.000 đơn tháng 7, cả mùa còn 1.000: thu 1 triệu", tra([ban[0], mua("2027-10-20", -1000, "2027-07-10")], D(2027, 9, 30),
+		"2027-09-30", "2027-10-31"), 1 * TR)
+	la("đọc đủ mùa và quý", [m.dau_mua(k) for k in ("2027-10", "2027-11", "2027-09", "2027-02")], ["2027-07", "2027-10", "2027-07", "2027-01"])
+
+
+def _mot_nam(vai, rd):
+	"""Một năm bán giả có trả hàng rải rác: số máy trả cộng dồn trừ cho số đúng theo chính sách, phải bằng 0."""
+	giu, hd, muc = (D(2027, 1, 1), None), [], (lambda k: dict(m.MUC))
+	for i in range(24):
+		ngay = "2027-%02d-%02d" % (i // 2 + 1, rd.randint(1, 28))
+		bo, mua = (0, rd.choice([200, 500, 1500]) * TR) if rd.random() < .4 else (rd.choice([200, 400, 700]) * TR, 0)
+		g = dict(ngay=ngay, kenh="dat", shopee=0, d1=rd.random() < .3, bo=bo, mua=mua, kem=0, co_bo=1, tong=0, km=0)
+		hd.append(g)
+		if rd.random() < .4:
+			p = rd.choice([.3, .6, 1])
+			hd.append(dict(g, ngay=str(D.fromisoformat(ngay) + datetime.timedelta(rd.randint(1, 120))), goc=ngay, bo=-bo * p, mua=-mua * p))
+	cac = ["2027-%02d" % i for i in range(1, 13)] + ["2028-%02d" % i for i in range(1, 7)]
+	truoc, tra = [], 0
+	for ky in cac:
+		den, mo = m.dau_cuoi(ky)[1], m.dau_ky_tinh(vai, ky)
+		co = [h for h in hd if h["ngay"] <= str(den)]
+		thu = m.thu_hoi(vai, (giu[0], mo - datetime.timedelta(1)), co, {}, muc, truoc, m.dau_cuoi(truoc[-1]["ky"])[1], den, giu, m.mua_cua(ky)) if truoc else 0
+		k = m.tinh_phieu(vai, ky, giu, lambda a, b: m.gom(co, {}, a, b, (), (mo, None)), muc(ky), truoc, rd.choice([0, 0, 2 * TR]) if ky < "2028" else 0,
+			thu=thu, mua_ca=m.mua_duoc(vai, giu, co, muc, m.mua_cua(ky), den, den))
+		truoc.append(k)
+		tra += k["hoa_hong"] + k["gt_tra"]
+	# Số đúng: coi mọi tờ trả như trừ thẳng vào ngày bán của đơn gốc, rồi tính từng quý (tháng) và từng mùa một lần.
+	goc, dung_ = [dict(h, ngay=h.get("goc") or h["ngay"]) for h in hd], 0
+	for q in ([cac[i:i + 3] for i in range(0, 18, 3)] if vai in m.THEO_QUY else [[k] for k in cac]):
+		x = sum(d["tien"] for d in m.tinh_thuong(vai, m.gom(goc, {}, m.dau_cuoi(q[0])[0], m.dau_cuoi(q[-1])[1]), muc(0), len(q)))
+		dung_ += min(6 * TR * len(q), x + sum(p["gt"] for p in truoc if p["ky"] in q))
+	if vai in m.THEO_QUY:
+		dung_ += sum(min(4 * TR, m.mua_duoc(vai, giu, hd, muc, s, "9999", "9999")) for s in {m.mua_cua(k) for k in cac})
+	return tra - truoc[-1]["no_sau"] - dung_
+
+
+@ca("v1380 một năm bán giả có hàng trả qua tháng, qua quý, qua mùa: cộng dồn máy trả đúng bằng số theo chính sách")
+def _khop_ca_nam():
+	import random
+	rd = random.Random(1380)
+	for v in m.VAI:
+		la("lệch lớn nhất trong 25 năm giả, %s" % m.VAI[v], max(abs(_mot_nam(v, rd)) for _ in range(25)) < 20, True)
+
+
 @ca("v1380 đổi mức: Sales, Marketing từ đầu quý sau, cửa hàng từ đầu tháng sau; số 0 khác ô trống; phiếu tháng cũ giữ mức cũ")
 def _doi():
 	la("ngày áp", [str(m.hieu_luc_som_nhat(n, "2027-02-10")) for n in ("chung", m.SALES, m.CUA_HANG)], ["2027-04-01", "2027-04-01", "2027-03-01"])

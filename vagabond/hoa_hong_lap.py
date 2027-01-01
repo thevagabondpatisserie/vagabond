@@ -120,7 +120,7 @@ class So:
 	"""Số của một tháng và cả quý chứa nó, đọc một lần cho mọi người."""
 
 	def __init__(self, ky):
-		self.tu, self.den = m.dau_cuoi(m.cac_thang_quy(ky)[0])[0], m.dau_cuoi(ky)[1]
+		self.tu, self.den = m.dau_cuoi(m.dau_mua(ky))[0], m.dau_cuoi(ky)[1]
 		self.hd, self.khong_ro = doc_hoa_don(self.tu, self.den)
 		self.qc = doc_quang_cao(self.tu, self.den)
 
@@ -193,23 +193,21 @@ def _thu_hoi(nguoi, vai, giu, ky, truoc):
 	"""Tiền thu lại vì đơn của các kỳ đã quyết toán bị trả hàng, tính từ sau phiếu gần nhất của người này. Gồm kỳ trước
 	của chính vị trí đang giữ và các lần giữ vị trí trước."""
 	hom = m.dau_ky_tinh(vai, ky) - datetime.timedelta(days=1)
-	cu = [(vai, (giu[0], hom))] if giu[0] <= hom else []
-	cu += [(x["vai"], (m.ngay(x["tu"]), m.ngay(x["den"]))) for x in nguoi_giu()
+	cu = [(vai, (giu[0], hom), giu)]
+	cu += [(x["vai"], (m.ngay(x["tu"]), m.ngay(x["den"])), None) for x in nguoi_giu()
 		if x["nguoi"] == nguoi and x.get("den") and m.ngay(x["den"]) < giu[0]]
 	den = m.dau_cuoi(ky)[1]
 	gan = max([m.ky_truoc(ky)] if not truoc else [p["ky"] for p in truoc])
-	viec = [(v, g, m.dau_cuoi(max(gan, g[1].strftime("%Y-%m")) if g[1] < giu[0] else gan)[1]) for v, g in cu]
-	if not viec:
-		return 0
+	viec = [(v, g, ca, m.dau_cuoi(gan if ca else max(gan, g[1].strftime("%Y-%m")))[1]) for v, g, ca in cu]
 	# Chỉ đọc lại cả kỳ cũ khi thật có tờ trả hàng của kỳ đó.
-	moi, _kr = doc_hoa_don(min(t for _v, _g, t in viec), den)
-	goc = [h["goc"] for h in moi if h.get("goc") and any(h["ngay"] > str(t) and m.trong(h["goc"], g) for _v, g, t in viec)]
+	moi, _kr = doc_hoa_don(min(x[3] for x in viec), den)
+	goc = [h["goc"] for h in moi if h.get("goc") and any(h["ngay"] > str(t) and m.trong(h["goc"], g if not ca else (g if v == m.CUA_HANG else ca)) for v, g, ca, t in viec)]
 	if not goc:
 		return 0
-	dau = m.dau_cuoi(m.cac_thang_quy(min(goc)[:7])[0])[0]
+	dau = m.dau_cuoi(m.dau_mua(min(goc)[:7]))[0]
 	hd, _kr = doc_hoa_don(dau, den)
 	qc = doc_quang_cao(dau, den)
-	return sum(m.thu_hoi(v, g, hd, qc, lambda k: m.muc_cua(ds_ban(), k), truoc, t, den) for v, g, t in viec)
+	return sum(m.thu_hoi(v, g, hd, qc, lambda k: m.muc_cua(ds_ban(), k), truoc, t, den, ca, m.mua_cua(ky) if ca else "") for v, g, ca, t in viec)
 
 
 def ly_do_cho(doc, khoa=False):
@@ -248,7 +246,7 @@ def tinh(nguoi, vai, giu, ky, so=None, app_bo=0):
 	bo = {p["ky"] for p in truoc if p.get("app_bo")} | ({ky} if app_bo else set())
 	gt, don = _gioi_thieu(nguoi, ky)
 	kq = m.tinh_phieu(vai, ky, giu, lambda a, b: so.gom(a, b, bo, (max(giu[0], m.dau_ky_tinh(vai, ky)), giu[1])), m.muc_cua(ds_ban(), ky), truoc, gt, _nghi_viec(nguoi),
-		thu=_thu_hoi(nguoi, vai, giu, ky, truoc))
+		thu=_thu_hoi(nguoi, vai, giu, ky, truoc), mua_ca=m.mua_duoc(vai, giu, so.hd, lambda k: m.muc_cua(ds_ban(), k), m.mua_cua(ky), so.den, so.den))
 	if kq:
 		kq["app_bo"] = 1 if app_bo else 0
 		if app_bo:
