@@ -126,7 +126,7 @@ def _cho_anh():
 	ok, kq = _im_lang(lambda: viec_can_lam.danh_sach())
 	if not ok or not isinstance(kq, dict):
 		return {"ds": [], "tong": 0, "hien": 0, "khac": 0, "khac_ai": [], "loi": 1}
-	ds = kq.get("ds") or []
+	ds = (kq.get("ds") or []) + (kq.get("cho_ben_khac") or [])
 	return T.cho_anh(ds, _ra_ho_so(ds), _dem_don_ns(ds))
 
 

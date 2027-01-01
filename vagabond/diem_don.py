@@ -116,12 +116,12 @@ def tong_sua(ma, p):
 
 	from vagabond import hop_thu_thuan as t
 
-	tong = t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)
+	tong = t.tong_don(p)
 	cu = json.loads(frappe.db.get_value(cua_don.DT, ma, "du_lieu") or "{}") if ma and cua_don.la_ma(ma) else {}
 	if not cu.get("diem_tru"):
 		return tong
 	tien = T.sau_sua(cu, tong, _cd())
-	return t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), tien)
+	return t.tong_don(p, tien)
 
 
 # ---------------------------------------------------------------- khách dùng trên trang

@@ -281,7 +281,7 @@ def _nap_pos_chot():
 		if isinstance(n, ast.FunctionDef) and n.name in ("pos_chot", "_giam_tu_diem", "_giam_rieng"):
 			n.decorator_list = []
 			exec(compile(ast.Module(body=[n], type_ignores=[]), "ban_hang.py", "exec"), gl)
-	gl.update(_kiem_quyen_ban=lambda: None, _nan_pt_tai_cho=lambda si: None, _otp_la_sep=lambda: False, _pos_lay=None,
+	gl.update(cua_tinh_tien=types.SimpleNamespace(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen_ban=lambda: None, _nan_pt_tai_cho=lambda si: None, _otp_la_sep=lambda: False, _pos_lay=None,
 		_otp_kiem=lambda *a: (_ for _ in ()).throw(AssertionError("không được đòi OTP")))
 	return m
 

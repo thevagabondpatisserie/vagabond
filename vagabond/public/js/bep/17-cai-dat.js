@@ -1782,7 +1782,9 @@ function comboKhoa(ma, chon) {
 }
 
 /* Hop chon mon cua combo. xong(chon) duoc goi khi nguoi dung bam OK. */
-function posSheetChonCombo(c, xong) {
+/* vao: chỗ nhận món ("hoá đơn" ở quầy, "đơn" ở thẻ Tạo đơn). */
+function posSheetChonCombo(c, xong, vao) {
+  vao = vao || 'hoá đơn';
   var nhom = c.nhom_ds || [];
   if (!nhom.length) { xong([]); return; }
   var da = {};
@@ -1804,10 +1806,10 @@ function posSheetChonCombo(c, xong) {
   function ve() {
     var html = '<div class="shh"><b>' + h(c.ten) + '</b><div class="x">&times;</div></div>' +
       '<div style="padding:4px 14px calc(env(safe-area-inset-bottom,0px) + 90px);max-height:76vh;overflow:auto">' +
-      '<div style="font-size:12.5px;color:#6b7280;line-height:1.6;margin-bottom:10px">Khách chọn món trong từng nhóm, bấm OK thì máy mới đổ vào hoá đơn.</div>';
+      '<div style="font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:10px">Chọn món khách muốn trong từng nhóm, rồi bấm OK để thêm vào ' + vao + '.</div>';
 
     if ((c.bat_buoc || []).length) {
-      html += '<div style="font-size:12px;color:#6b7280;font-weight:700;margin:6px 0 6px">CÓ SẴN TRONG COMBO</div>' +
+      html += '<div style="font-size:13px;color:#6b7280;font-weight:700;margin:6px 0 6px">CÓ SẴN TRONG COMBO</div>' +
         '<div style="font-size:13.5px;color:#374151;line-height:1.8;margin-bottom:12px">' +
         (c.bat_buoc || []).map(function (m) { return num(m.so_luong) + '× ' + h(m.ten_mon || m.item_code); }).join('<br>') +
         '</div>';
@@ -1817,10 +1819,10 @@ function posSheetChonCombo(c, xong) {
       var chon = da[g.ten] || [];
       var tt = gTT(g), td = gTD(g);
       var xong2 = chon.length >= tt && chon.length <= td;
-      html += '<div style="font-size:12px;font-weight:700;margin:12px 0 7px;color:' + (xong2 ? '#0f766e' : '#b45309') + '">' +
+      html += '<div style="font-size:13px;font-weight:700;margin:12px 0 7px;color:' + (xong2 ? '#0f766e' : '#b45309') + '">' +
         h(g.ten).toUpperCase() + ' · ' + (tt === td ? 'chọn ' + td + ' món' : 'chọn từ ' + tt + ' đến ' + td + ' món') +
         ' <span style="font-weight:600">(' + chon.length + '/' + td + ')</span></div>' +
-        (g.mo_ta ? '<div style="font-size:12px;color:#6b7280;margin:-3px 0 7px">' + h(g.mo_ta) + '</div>' : '') +
+        (g.mo_ta ? '<div style="font-size:13px;color:#6b7280;margin:-3px 0 7px">' + h(g.mo_ta) + '</div>' : '') +
         '<div style="display:flex;flex-direction:column;gap:7px">';
       (g.mon || []).forEach(function (m, mi) {
         var on = chon.indexOf(m.item_code) >= 0;
@@ -1828,15 +1830,15 @@ function posSheetChonCombo(c, xong) {
           (on ? '#0d9488' : '#e5e7eb') + ';background:' + (on ? '#ccfbf1' : '#fff') +
           ';border-radius:10px;padding:10px 12px;cursor:pointer">' +
           '<span style="font-size:17px">' + (on ? '✅' : '⬜') + '</span>' +
-          '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:' + (on ? '700' : '600') + '">' + h(m.ten_mon || m.item_code) + '</div>' +
-          '<div style="font-size:11.5px;color:#98a2b3">' + num(m.so_luong) + ' phần · giá lẻ ' + money(m.gia_goc) + ' đ</div></div></div>';
+          ('anh' in m ? anhMon(m.anh) : '') + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:' + (on ? '700' : '600') + '">' + h(m.ten_mon || m.item_code) + '</div>' +
+          '<div style="font-size:13px;color:#4b5563">' + num(m.so_luong) + ' phần · giá lẻ ' + money(m.gia_goc) + ' đ</div></div></div>';
       });
       html += '</div>';
     });
 
     html += '</div><div style="position:sticky;bottom:0;background:#fff;border-top:1px solid #eef0f4;padding:11px 14px calc(env(safe-area-inset-bottom,0px) + 11px)">' +
       '<button class="btn" id="cbcOk" style="width:100%"' + (duSo() ? '' : ' disabled') + '>' +
-      (duSo() ? 'OK, thêm vào hoá đơn' : 'Chọn đủ món rồi mới bấm được') + '</button></div>';
+      (duSo() ? 'OK, thêm vào ' + vao : 'Chọn đủ món rồi mới bấm được') + '</button></div>';
     box.innerHTML = html;
     noi();
   }

@@ -353,7 +353,7 @@ def _chot_ca_that():
 	import vagabond
 	g = dict(frappe=NS(get_doc=lambda *a: doc, db=NS(commit=lambda: vet.append("commit")), session=NS(user="q@x"),
 			throw=_fr.throw),
-		_kiem_quyen=lambda: None, _ca_dang_mo=lambda q: "CA-1", doc_tien_mat_dem=lambda x: 2744000.0,
+		cua_tinh_tien=NS(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen=lambda: None, _ca_dang_mo=lambda q: "CA-1", doc_tien_mat_dem=lambda x: 2744000.0,
 		now_datetime=lambda: "2026-11-01 20:19:48", _doanh_thu_he_thong=lambda *a: ({"Tiền mặt": 1420000.0}, {"Tiền mặt": 3}),
 		_pt_cua_diem=lambda q: ["Tiền mặt"], loc_trong_ket=lambda p, n: (p, {}), _ngoai_ket=lambda: [],
 		ghep_chi_tien_mat=lambda *a: [{"phuong_thuc": "Tiền mặt", "so_bill": 3, "may": 1420000, "phai_co": 2420000,

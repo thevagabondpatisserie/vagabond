@@ -547,8 +547,8 @@ def _hoan_tien():
 def _de_nghi_chi():
 	src = (GOI / "de_nghi_chi.py").read_text(encoding="utf-8")
 	giao = []
-	gv = NS(giao_vai=lambda *a: giao.append(("vai",) + a), go_giao=lambda *a: giao.append(("go",) + a))
-	g = dict(frappe=_fr(), VAI_BUOC={"Cho giam doc": {"AP Giám đốc"}}, NHAN_TRANG_THAI={"Cho giam doc": "Chờ giám đốc duyệt"},
+	gv = NS(giao_vai=lambda *a, **k: giao.append(("vai",) + a), go_giao=lambda *a: giao.append(("go",) + a))
+	g = dict(frappe=_fr(), TT_CHO_GIAM_DOC="Cho giam doc", VAI_BUOC={"Cho giam doc": {"AP Giám đốc"}}, NHAN_TRANG_THAI={"Cho giam doc": "Chờ giám đốc duyệt"},
 		DT="Vagabond De Nghi Chi", tien_phieu=lambda d: 1500000, _tien=lambda v: "1.500.000",
 		# v940: tin đề nghị chi kèm người giữ bước và link mở phiếu (thu_tin_ke_toan_940 kiểm phần đó).
 		duong_mo=lambda ma: "/danh-sach-thanh-toan-noi-bo?mo=" + ma, _giu=lambda d: {})
@@ -570,7 +570,7 @@ def _de_nghi_chi():
 @ca("v604 trả trước: chờ kế toán kiểm thì báo Zalo và giữ việc giao; phiếu còn Nháp giao thu mua thì không báo nhóm")
 def _tra_truoc():
 	giao = []
-	gv = NS(_nguoi_theo_vai=lambda v: ["kt@x"], giao=lambda *a: giao.append(a))
+	gv = NS(_nguoi_theo_vai=lambda v: ["kt@x"], bo_giam_doc=lambda u: u, giao=lambda *a: giao.append(a))
 	g = dict(frappe=_fr(), VAI_FIN={"Accounts User"}, PE="Payment Entry", tien_vn=lambda t: "2.000.000")
 	d = D(name="PO-1", supplier="NCC", supplier_name="Bơ Sữa")
 	with _zalo_gia() as goi, patch.dict(sys.modules, {"vagabond.giao_viec": gv}), patch.object(vagabond, "giao_viec", gv, create=True):

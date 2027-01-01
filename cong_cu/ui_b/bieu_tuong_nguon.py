@@ -80,4 +80,6 @@ CHAM = {
 
 # Biểu tượng khung chung gọi theo TÊN, không qua emoji.
 KHUNG = ("chevron-left", "chevron-right", "chevron-down", "arrow-up-right", "house", "bell",
-	"circle-user-round", "message-circle", "x", "check", "search", "plus", "ellipsis")
+	"circle-user-round", "message-circle", "x", "check", "search", "plus", "ellipsis",
+	# Nút Mở rộng màn ở màn Tính tiền (anh Việt 01/01/2027): mũi tên chéo hai đầu.
+	"maximize-2", "minimize-2")
