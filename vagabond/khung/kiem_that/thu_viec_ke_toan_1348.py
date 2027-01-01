@@ -65,6 +65,21 @@ def _ke_242():
 			la("ghi sổ xong thì hết việc", K.but_toan(), [])
 
 
+@ca("v1361 bench 242 (Codex #1434): chứng từ mới ghi Nợ 242 mà chưa ai mở Bảng kê thì Việc cần làm vẫn thấy khoản chờ khai")
+@_cach_ly
+def _ke_242_moi():
+	ct = cong_ty()
+	with um.patch.object(P, "_cty", lambda cty=None: ct), um.patch.object(M, "_cty", lambda cty=None: ct):
+		ten, _tk242, _cc = _khoan_242(ct, 210000)
+		khoa = frappe.db.get_value(P.DT, ten, "khoa")
+		# Bỏ dòng bảng kê của riêng ca: đúng tình trạng sổ cái đã có, bảng kê chưa quét.
+		frappe.db.delete(P.DT, {"name": ten})
+		that = P._rows
+		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.khoa == khoa]):
+			la("thấy khoản mới", _gon(K.but_toan()), [("ke_242_cho_khai", 1, 210000.0)])
+			la("đọc lại không nhân đôi", _gon(K.but_toan()), [("ke_242_cho_khai", 1, 210000.0)])
+
+
 @ca("v1361 bench: câu đọc đơn còn treo chạy được trên cơ sở dữ liệu thật, phạm vi rỗng thì không có việc")
 def _don_treo():
 	from vagabond import ban_hang

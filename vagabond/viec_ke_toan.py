@@ -13,7 +13,8 @@ Zalo, kế toán phải tự mở từng màn mới biết còn việc:
 Mỗi NHÓM việc là một dòng, không phải mỗi chứng từ một dòng: mấy chục khoản sao kê sẽ đẩy trôi hồ sơ
 chờ duyệt. Số liệu đọc lại từ chính hàm của màn đích (một nguồn), nên làm xong ở màn đó là dòng tự mất.
 
-Chỉ ĐỌC. Ghi sổ vẫn do kế toán bấm ở màn đích.
+Không ghi sổ: việc ghi sổ vẫn do kế toán bấm ở màn đích. Riêng bảng kê 242 thì quét lại từ sổ cái
+trước khi đếm (_quet_242), đúng như khi mở màn Bảng kê 242.
 """
 
 import frappe
@@ -170,11 +171,24 @@ def don_treo():
 	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON))
 
 
+def _quet_242(cty):
+	"""Dựng khoản 242 mới từ sổ cái trước khi đếm, không thì khoản ghi sáng nay chờ tới lượt quét đêm mới hiện
+	(Codex #1434). Hai người mở cùng lúc thì người sau gặp khoá trùng: lùi phần quét, đọc bảng người trước dựng."""
+	from vagabond import chi_phi_242 as P
+
+	frappe.db.savepoint("vgb_quet_242")
+	try:
+		P.quet(cty)
+	except (frappe.UniqueValidationError, frappe.DuplicateEntryError):
+		frappe.db.rollback(save_point="vgb_quet_242")
+
+
 def but_toan():
 	from vagabond import but_toan_nhap as BN
 	from vagabond import chi_phi_242 as P
 
 	cty = P._cty()
+	_quet_242(cty)
 	truoc = BN.cong_thang(BN.ky_cua(_hom_nay()), -1)
 	can, _cho = P._can_thang(cty, truoc)
 	khoan = [{"ngay": r.ngay, "tien": r.nguyen_gia} for r in P._rows(cty) if r["trang_thai_hien"] == P.TT_CHO]
@@ -184,10 +198,17 @@ def but_toan():
 HAM = {"kt_sao_ke": sao_ke, "kt_hoa_don": hoa_don, "kt_don_treo": don_treo, "kt_but_toan": but_toan}
 
 
+def _cong_ty():
+	from vagabond import xuat_kho
+
+	return xuat_kho._cong_ty() or ""
+
+
 def viec(loai):
 	"""Việc của một loại. Màn đọc tươi để làm xong là mất ngay; con số trên chuông và trang chủ
 	(frappe.flags.vcl_chi_dem) dùng bản nhớ HAN_NHO giây, vì trang chủ hỏi số này mỗi lần mở."""
-	khoa = "vgb_viec_ke_toan:" + loai
+	# Bút toán đọc theo công ty của người đang dùng nên khoá phải mang công ty (Codex #1434).
+	khoa = "vgb_viec_ke_toan:%s:%s" % (loai, _cong_ty())
 	if frappe.flags.get("vcl_chi_dem"):
 		nho = frappe.cache().get_value(khoa)
 		if nho is not None:

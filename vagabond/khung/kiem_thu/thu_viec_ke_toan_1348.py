@@ -103,13 +103,58 @@ class _Kho(dict):
 @ca("v1361: mở màn luôn đọc tươi; con số trang chủ dùng bản nhớ, kể cả khi đang là 0 việc")
 def _nho():
 	kho, goi, co = _Kho(), [], {}
-	with um.patch.dict(K.HAM, {"kt_sao_ke": lambda: goi.append(1) or []}), um.patch.object(frappe, "cache", lambda: kho, create=True), \
+	with um.patch.object(K, "_cong_ty", lambda: "CT A"), \
+			um.patch.dict(K.HAM, {"kt_sao_ke": lambda: goi.append(1) or []}), um.patch.object(frappe, "cache", lambda: kho, create=True), \
 			um.patch.object(frappe, "flags", co, create=True):
 		K.viec("kt_sao_ke"); K.viec("kt_sao_ke")
 		la("màn đọc tươi", len(goi), 2)
 		co["vcl_chi_dem"] = 1
 		K.viec("kt_sao_ke")
 		la("đếm dùng bản nhớ", len(goi), 2)
+
+
+@ca("v1361 (Codex #1434) CỔNG CHẶN: bản nhớ tách theo công ty, người công ty B không nhận số việc của công ty A")
+def _nho_hai_cong_ty():
+	from vagabond import xuat_kho
+
+	dang = {"ct": "CT A"}
+	viec = {"CT A": [{"ma": "a1"}, {"ma": "a2"}], "CT B": [{"ma": "b1"}]}
+	kho = _Kho()
+	with um.patch.object(xuat_kho, "_cong_ty", lambda: dang["ct"]), um.patch.dict(K.HAM, {"kt_but_toan": lambda: viec[dang["ct"]]}), \
+			um.patch.object(frappe, "cache", lambda: kho, create=True), um.patch.object(frappe, "flags", {"vcl_chi_dem": 1}, create=True):
+		la("A", len(K.viec("kt_but_toan")), 2)
+		dang["ct"] = "CT B"
+		la("B", K.viec("kt_but_toan"), [{"ma": "b1"}])
+		dang["ct"] = "CT A"
+		viec["CT A"] = []
+		la("A vẫn dùng bản nhớ của mình", len(K.viec("kt_but_toan")), 2)
+
+
+@ca("v1361 (Codex #1434): đếm việc 242 quét sổ cái trước khi đọc bảng kê; hai người quét trùng nhau thì vẫn đọc được")
+def _quet_truoc():
+	from vagabond import chi_phi_242 as P
+
+	class Trung(Exception):
+		pass
+
+	nhat, lui, hong = [], [], []
+	db = um.Mock(savepoint=lambda t: None, rollback=lambda save_point=None: lui.append(save_point))
+
+	def quet(cty):
+		nhat.append("quet " + cty)
+		if hong:
+			raise Trung()
+
+	with um.patch.object(P, "_cty", lambda cty=None: "CT A"), um.patch.object(P, "quet", quet), um.patch.object(K, "_hom_nay", lambda: NAY), \
+			um.patch.object(P, "_can_thang", lambda c, k: nhat.append("doc") or ([], [])), um.patch.object(P, "_rows", lambda c: []), \
+			um.patch.object(BN, "doc_ban_ghi", lambda *a: None), um.patch.object(BN, "tinh_trang", lambda b: (BN.TT_CHUA,)), \
+			um.patch.object(K, "_ky_meta", lambda: []), um.patch.object(frappe, "db", db), \
+			um.patch.object(frappe, "UniqueValidationError", Trung, create=True), um.patch.object(frappe, "DuplicateEntryError", Trung, create=True):
+		la("không việc", K.but_toan(), [])
+		la("thứ tự", (nhat, lui), (["quet CT A", "doc"], []))
+		hong.append(1)
+		la("quét trùng", K.but_toan(), [])
+		la("lùi đúng điểm lưu", lui, ["vgb_quet_242"])
 
 
 @ca("v1361 chạy app thật: bấm từng dòng mở đúng màn, lọc sẵn đúng nhóm, bộ lọc cũ bị xoá")
