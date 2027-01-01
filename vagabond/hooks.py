@@ -1762,3 +1762,6 @@ scheduler_events.setdefault("cron", {}).setdefault("5 7 * * *", []).append("vaga
 
 # v1159: đơn sắp tới giờ mà chưa phân công thì báo Sales trong ca. Chỉ báo điện thoại, mỗi đơn một lần.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.nhac_phan_cong.quet")
+
+# v1334 (anh Việt 01/01/2027): 07:40 nhắc riêng người giữ xe giao hàng khi tới hạn nhớt, kiểm tra, giấy tờ (so_xe.py).
+scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vagabond.so_xe.nhac")

@@ -34,6 +34,12 @@
   "so_seri",
   "bao_hanh_toi",
   "gia_tri",
+  "bien_so",
+  "dung_tich_binh",
+  "km_dau",
+  "km_nhot",
+  "han_bao_hiem",
+  "han_kiem_dinh",
   "ngung",
   "ghi_chu"
  ],
@@ -55,7 +61,7 @@
    "fieldname": "nhom",
    "fieldtype": "Select",
    "label": "Nhóm máy",
-   "options": "Tủ lạnh, tủ đông\nMáy lạnh\nLò nướng\nMáy bếp\nPha chế\nDụng cụ làm bánh\nThiết bị văn phòng\nKhác"
+   "options": "Tủ lạnh, tủ đông\nMáy lạnh\nLò nướng\nMáy bếp\nPha chế\nDụng cụ làm bánh\nThiết bị văn phòng\nXe giao hàng\nKhác"
   },
   {
    "fieldname": "diem",
@@ -214,6 +220,37 @@
    "description": "Giá ghi sổ, dùng trong biên bản bàn giao"
   },
   {
+   "fieldname": "bien_so",
+   "fieldtype": "Data",
+   "label": "Biển số"
+  },
+  {
+   "fieldname": "dung_tich_binh",
+   "fieldtype": "Float",
+   "label": "Dung tích bình xăng (lít)",
+   "precision": "1"
+  },
+  {
+   "fieldname": "km_dau",
+   "fieldtype": "Int",
+   "label": "Số km lúc khai xe"
+  },
+  {
+   "fieldname": "km_nhot",
+   "fieldtype": "Int",
+   "label": "Thay nhớt mỗi bao nhiêu km"
+  },
+  {
+   "fieldname": "han_bao_hiem",
+   "fieldtype": "Date",
+   "label": "Hạn bảo hiểm bắt buộc"
+  },
+  {
+   "fieldname": "han_kiem_dinh",
+   "fieldtype": "Date",
+   "label": "Hạn kiểm định khí thải"
+  },
+  {
    "fieldname": "ngung",
    "fieldtype": "Check",
    "label": "Ngưng dùng"
@@ -225,7 +262,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-31 13:00:00.000000",
+ "modified": "2027-01-01 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

@@ -29,6 +29,8 @@ import datetime
 import json
 import re
 
+from vagabond import so_xe
+
 # ------------------------------------------------------------ phần thuần
 
 DT_MAY = "Vagabond Thiet Bi"
@@ -50,6 +52,8 @@ NHOM_MAY = (
 	# v889 bàn giao tài sản (anh Việt 17/12/2026: camera giao nhân viên Marketing): máy giao tận tay
 	# một người. Không nhắc vệ sinh (chu kỳ 0), tem nhỏ.
 	("Thiết bị văn phòng", ("Máy ảnh", "Ống kính", "Máy quay", "Micro", "Máy tính xách tay", "Điện thoại", "Máy tính bảng")),
+	# v1334 (anh Việt 01/01/2027): xe của tiệm giao nhân viên giữ. Không nhắc vệ sinh; hạn là nhớt, kiểm tra, giấy tờ (so_xe.py).
+	(so_xe.NHOM_XE, so_xe.LOAI_XE),
 	("Khác", ("Khác",)),
 )
 NHOM_TEN = tuple(n for n, _ in NHOM_MAY)
@@ -63,7 +67,7 @@ NHOM_CO_HANG = ("Tủ lạnh, tủ đông",)
 CHU_KY_MAC_DINH = {"Tủ đông": 30, "Tủ mát": 30, "Máy lạnh": 60, "Dàn nóng": 90, "Khác": 90, "Máy pha cà phê": 30,
 	"Máy làm đá": 30, "Cân điện tử": 90, "Nhiệt kế": 90}
 CHU_KY_NHOM = {"Tủ lạnh, tủ đông": 30, "Máy lạnh": 60, "Lò nướng": 30, "Máy bếp": 30, "Pha chế": 30,
-	"Dụng cụ làm bánh": 90, "Thiết bị văn phòng": 0, "Khác": 90}
+	"Dụng cụ làm bánh": 90, "Thiết bị văn phòng": 0, so_xe.NHOM_XE: 0, "Khác": 90}
 CHU_KY_TOI_DA = 365
 TOI_DA_LOAI = 40
 TOI_DA_TEM = 80
@@ -86,6 +90,8 @@ BUOC_NHOM = {
 		"Nhiệt kế: kiểm trong nước đá (0 độ) và nước sôi (100 độ).", "Hỏng, lệch thì Báo hỏng."),
 	"Thiết bị văn phòng": ("Tắt máy, tháo pin.", "Lau thân máy, ống kính bằng khăn mềm, không xịt nước.",
 		"Kiểm pin, sạc, thẻ nhớ, phụ kiện còn đủ.", "Chép dữ liệu về kho lưu trữ của công ty.", "Hỏng, thiếu thì Báo hỏng."),
+	so_xe.NHOM_XE: ("Thử phanh trước, phanh sau.", "Bấm đèn, xi nhan, còi.", "Nhìn lốp: đủ hơi, không mòn hết gai.",
+		"Rửa xe, lau khô ổ khoá, phanh.", "Thấy chảy dầu, kêu lạ, phanh yếu thì Báo hỏng, không chạy tiếp."),
 	"Khác": ("Ngắt điện nếu là máy điện.", "Lau sạch bề mặt, chỗ bám bẩn.", "Kiểm dây điện, ổ cắm, tiếng kêu lạ.",
 		"Hỏng, cần thay thì Báo hỏng."),
 }
@@ -109,9 +115,10 @@ KHONG_CON_HANG = "Không còn hàng"
 GHI_VS = "Vệ sinh"
 GHI_HONG = "Báo hỏng"
 GHI_SUA = "Đã sửa"
-LOAI_GHI = (GHI_VS, GHI_HONG, GHI_SUA)
+LOAI_GHI = (GHI_VS, GHI_HONG, GHI_SUA, so_xe.GHI_DUONG, so_xe.GHI_KM)
 
 LOI_HONG = ("Không lạnh", "Đóng tuyết dày", "Chảy nước", "Kêu to", "Không lên điện", "Khác")
+LOI_HONG_XE = ("Phanh yếu", "Xì lốp, thủng lốp", "Khó nổ máy", "Chảy dầu", "Kêu lạ", "Đèn, còi hỏng", "Khác")
 
 TT_HONG = "Đang hỏng"
 TT_QUA_HAN = "Quá hạn"
@@ -315,6 +322,26 @@ def chuan_may(d, diem_co, bo_phan_co=None):
 		"ngung": 1 if d.get("ngung") in (1, "1", True, "true") else 0,
 		"ghi_chu": str(d.get("ghi_chu") or "").strip()[:TOI_DA_CHU],
 	}
+	xe, l = chuan_o_xe(d if nhom == so_xe.NHOM_XE else {})
+	sach.update(xe)
+	return sach, loi + l
+
+
+def chuan_o_xe(d):
+	"""Các ô chỉ có ở nhóm Xe giao hàng; máy khác thì để trống hết. Trả (sạch, lỗi). THUẦN."""
+	sach, loi = {"bien_so": " ".join(str(d.get("bien_so") or "").upper().split())[:20]}, []
+	for k, ten, tran, le in (("dung_tich_binh", "Dung tích bình xăng", 100, True), ("km_dau", "Số km hiện tại", so_xe.KM_TOI_DA, False),
+			("km_nhot", "Thay nhớt mỗi bao nhiêu km", 20000, False)):
+		try:
+			sach[k] = so_xe.doc_so(d.get(k) or None, tran, le) or 0
+		except ValueError as e:
+			sach[k] = 0
+			loi.append("%s: %s." % (ten, e))
+	for k, ten in (("han_bao_hiem", "Hạn bảo hiểm"), ("han_kiem_dinh", "Hạn kiểm định")):
+		n = ngay(d.get(k))
+		if d.get(k) and n is None:
+			loi.append("%s không đọc được." % ten)
+		sach[k] = n.isoformat() if n else None
 	return sach, loi
 
 
@@ -345,17 +372,30 @@ def chuan_ghi(loai, d, hom_nay):
 				loi.append("Ảnh %s phải chụp trong app." % ten.replace("ảnh ", ""))
 			sach[k] = v
 	if loai == GHI_HONG:
-		ds = [x for x in (d.get("loi") or []) if x in LOI_HONG]
+		ds = [x for x in LOI_HONG + LOI_HONG_XE[:-1] if x in (d.get("loi") or [])]
 		if not ds and not sach["ghi_chu"]:
 			loi.append("Chọn máy bị gì, hoặc ghi rõ ở ô Ghi thêm.")
 		sach["loi"] = ", ".join(ds)
 		sach["can_chuyen_hang"] = 1 if d.get("con_hang") == CON_HANG else 0
-	if loai in (GHI_HONG, GHI_SUA):
+	if loai in (so_xe.GHI_DUONG, so_xe.GHI_KM):
+		try:
+			sach["so_km"] = so_xe.doc_so(d.get("so_km"), so_xe.KM_TOI_DA)
+		except ValueError as e:
+			sach["so_km"] = None
+			loi.append("Số km: %s." % e)
+		if loai == so_xe.GHI_KM and not sach["so_km"] and not loi:
+			loi.append("Chụp đồng hồ hoặc gõ số km.")
+		if loai == so_xe.GHI_DUONG:
+			hm = so_xe.ds_hang_muc(d.get("hang_muc"))
+			if not hm:
+				loi.append("Chọn hạng mục đã làm, ví dụ Thay nhớt.")
+			sach["hang_muc"] = ", ".join(hm)
+	if loai in (GHI_HONG, GHI_SUA, so_xe.GHI_DUONG, so_xe.GHI_KM):
 		v = _gon(d.get("anh"), 300)
 		if not anh_hop_le(v):
 			loi.append("Ảnh phải chụp trong app.")
 		sach["anh"] = v
-	if loai == GHI_SUA:
+	if loai in (GHI_SUA, so_xe.GHI_DUONG):
 		try:
 			sach["so_tien"] = doc_tien(d.get("so_tien"))
 		except ValueError as e:
@@ -414,6 +454,17 @@ def trang_thai_may(may, hom_nay):
 	else:
 		tt = TT_DUNG
 	return {"tt": tt, "han": han, "con_ngay": con, "moc": moc}
+
+
+def trang_thai_xe(t, muc, may):
+	"""Xe giao hàng: hạn và trạng thái theo mục gần nhất của so_xe.tinh_han. Xe đang hỏng, ngưng, chờ tem giữ nguyên.
+	Sửa thẳng vào t, trả câu hạn; không phải xe thì trả "". THUẦN."""
+	if not muc or t["tt"] in (TT_NGUNG, TT_HONG, TT_CHO_TEM):
+		return ""
+	m = muc[0]
+	t.update({"tt": {so_xe.QUA: TT_QUA_HAN, so_xe.SAP: TT_SAP}.get(m["tt"], TT_DUNG), "han": ngay(m["han"]), "con_ngay": m["con_ngay"],
+		"moc": ngay(m["goc"])})
+	return m["cau"]
 
 
 def cau_han(t):
@@ -481,7 +532,7 @@ def chuan_tem(chu, hom_nay=None):
 	from vagabond.doc_so_cong_thuc import lay_json
 	v = lay_json(chu) or {}
 	ra = {}
-	for k, dai in (("ten_may", TOI_DA_TEN), ("hang", TOI_DA_TEM), ("model", TOI_DA_TEM), ("cong_suat", TOI_DA_TEM), ("so_seri", TOI_DA_TEM)):
+	for k, dai in (("ten_may", TOI_DA_TEN), ("hang", TOI_DA_TEM), ("model", TOI_DA_TEM), ("cong_suat", TOI_DA_TEM), ("so_seri", TOI_DA_TEM), ("bien_so", 20)):
 		x = v.get(k)
 		if isinstance(x, (str, int, float)) and not isinstance(x, bool):
 			t = _gon(re.sub(r"[<>{}\[\]`]", "", str(x)), dai)
@@ -629,7 +680,7 @@ def _su_kien_hong(ten_may, bay):
 	return ra
 
 
-def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None):
+def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None, xe=None):
 	g = tong.get(m.name) or {}
 	giu = (giu or {}).get(m.name) or {}
 	bp = bp or {}
@@ -639,6 +690,7 @@ def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None):
 		"hong_luc": str(g.get("hong_luc") or ""), "sua_luc": str(g.get("sua_luc") or ""), "cho_tem": cho_tem(m)}
 	t = trang_thai_may(vao, hom_nay)
 	nhom = m.get("nhom") if m.get("nhom") in NHOM_TEN else nhom_cua(m.loai)
+	cau = trang_thai_xe(t, (xe or {}).get(m.name), vao) or cau_han(t)
 	dung = thoi_gian_dung((sk or {}).get(m.name) or [], bay or now_datetime())
 	return {
 		"name": m.name, "ten_may": m.ten_may, "loai": m.loai, "nhom": nhom, "diem": m.diem or "", "ten_diem": m.ten_diem or m.diem or "",
@@ -652,7 +704,7 @@ def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None):
 		"cho_dat": m.cho_dat or "", "chu_ky_ngay": cint(m.chu_ky_ngay),
 		"anh": m.anh or "", "ngung": cint(m.ngung), "tt": t["tt"], "mau": MAU_TT[t["tt"]],
 		"han": t["han"].isoformat() if t["han"] else "", "con_ngay": t["con_ngay"],
-		"moc": t["moc"].isoformat() if t["moc"] else "", "cau_han": cau_han(t),
+		"moc": t["moc"].isoformat() if t["moc"] else "", "cau_han": cau, "bien_so": m.get("bien_so") or "",
 		"hong_luc": str(g.get("hong_luc") or "")[:16],
 		# v889 bàn giao tài sản: người đang giữ, người đang chờ nhận (tai_san_ban_giao là nguồn).
 		"gia_tri": flt(m.get("gia_tri")), "nguoi_giu": giu.get("ho_ten") or "", "giu_nv": giu.get("nhan_vien") or "",
@@ -661,7 +713,7 @@ def _dong_may(m, tong, hom_nay, bp=None, sk=None, bay=None, giu=None):
 
 
 TRUONG_MAY = ["name", "ten_may", "loai", "nhom", "diem", "ten_diem", "bo_phan_dung", "bo_phan_cu", "cho_dat", "chu_ky_ngay", "anh",
-	"anh_tem", "hang", "model", "cong_suat", "so_seri", "bao_hanh_toi", "gia_tri", "ngung", "ma_hang", "don_mua", "phieu_nhap", "lan_ve_sinh_truoc", "creation", "tho", "tai_san", "ghi_chu"]
+	"anh_tem", "hang", "model", "cong_suat", "so_seri", "bao_hanh_toi", "gia_tri", "ngung", "ma_hang", "don_mua", "phieu_nhap", "lan_ve_sinh_truoc", "creation", "tho", "tai_san", "ghi_chu", "bien_so"]
 
 
 def tinh_ca_so(hom_nay=None, ten_may=None):
@@ -678,7 +730,9 @@ def tinh_ca_so(hom_nay=None, ten_may=None):
 	sk = _su_kien_hong(ten_may, bay)
 	from vagabond import tai_san_ban_giao
 	giu = tai_san_ban_giao.dang_mo_theo_may(ten_may)
-	return [_dong_may(m, tong, hom_nay, bp, sk, bay, giu) for m in may]
+	xe = [m.name for m in may if m.nhom == so_xe.NHOM_XE]
+	xe = {k: v["muc"] for k, v in so_xe.han_ca_doi(hom_nay, xe, True).items()} if xe else {}
+	return [_dong_may(m, tong, hom_nay, bp, sk, bay, giu, xe) for m in may]
 
 
 def cong_tac_bat():
@@ -704,7 +758,7 @@ def cai_dat():
 		"chu_ky": CHU_KY_MAC_DINH, "chu_ky_nhom": CHU_KY_NHOM,
 		"buoc": {k: list(v) for k, v in BUOC_LOAI.items()}, "buoc_nhom": {k: list(v) for k, v in BUOC_NHOM.items()},
 		"bo_phan": [dict(x, mo_ta="Nhóm Zalo nhận tin: " + x["nhom_tin"]) for x in bo_phan_chung.ds_bo_phan()],
-		"loi_hong": list(LOI_HONG), "con_hang": [CON_HANG, KHONG_CON_HANG],
+		"loi_hong": list(LOI_HONG), "loi_hong_xe": list(LOI_HONG_XE), "nhom_xe": so_xe.NHOM_XE, "hang_muc_xe": list(so_xe.HANG_MUC), "km_nhot": so_xe.KM_NHOT, "con_hang": [CON_HANG, KHONG_CON_HANG],
 		"trang_thai": list(TRANG_THAI), "sua": 1 if sua_duoc() else 0, "nhac_bat": 1 if bat else 0,
 		"sap_toi": SAP_TOI_NGAY, "hom_nay": nowdate(),
 		# v889 bàn giao tài sản: ba cỡ tem khổ 62mm (máy in Brother của bếp), cỡ mặc định theo nhóm.
@@ -745,13 +799,14 @@ def chi_tiet(name):
 		frappe.throw("Không thấy máy %s." % (name or ""))
 	d = tinh_ca_so(ten_may=[name])[0]
 	m = frappe.db.get_value(DT_MAY, name, ["tho", "tai_san", "ghi_chu", "lan_ve_sinh_truoc", "ma_hang", "nha_cung_cap",
-		"don_mua", "phieu_nhap", "ngay_mua", "thue_suat", "ngung_theo"], as_dict=True)
+		"don_mua", "phieu_nhap", "ngay_mua", "thue_suat", "ngung_theo", "dung_tich_binh", "km_dau", "km_nhot", "han_bao_hiem", "han_kiem_dinh"], as_dict=True)
 	from vagabond.huong_dan_may import buoc_ve_sinh_cua
 	hd = huong_dan_cua([name])[name]
 	ghi = frappe.get_all(DT_GHI, filters={"thiet_bi": name}, fields=["name", "loai_ghi", "ngay", "luc", "ho_ten",
 		"anh_truoc", "anh_sau", "anh", "loi", "ghi_chu", "so_tien", "de_nghi_chi", "tho", "can_chuyen_hang"],
 		order_by="luc desc", limit_page_length=0)
 	tong, lan = chi_phi_nam(ghi, nowdate())
+	d.update({k: str(m.get(k) or "") for k in ("dung_tich_binh", "km_dau", "km_nhot", "han_bao_hiem", "han_kiem_dinh")})
 	d.update({"tho": m.tho or "", "ten_tho": frappe.db.get_value("Supplier", m.tho, "supplier_name") if m.tho else "",
 		"tai_san": m.tai_san or "", "ghi_chu": m.ghi_chu or "",
 		"lan_ve_sinh_truoc": str(m.lan_ve_sinh_truoc or ""), "chi_phi_nam": tong, "lan_sua_nam": lan,
@@ -761,6 +816,7 @@ def chi_tiet(name):
 		"con_bao_hanh": 1 if con_bao_hanh(d["bao_hanh_toi"], nowdate()) else 0,
 		"mua": thiet_bi_mua.nguon_mua(m), "ngung_theo": m.ngung_theo or "",
 		"ban_giao": _ban_giao_cua(name), "co_tem": tai_san_ban_giao_mod().co_tem_cua(d["nhom"])["k"],
+		"xe": so_xe.chi_tiet_xe(name) if d["nhom"] == so_xe.NHOM_XE else None,
 		"ghi": [dict(g, luc=str(g.luc or "")[:16], ngay=str(g.ngay or ""), so_tien=flt(g.so_tien)) for g in ghi]})
 	return d
 
@@ -833,6 +889,10 @@ def luu_may(du_lieu=None, name=None):
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi))
 	_kiem_lien_ket(tho=p["tho"], tai_san=p["tai_san"])
 	_kiem_anh_co([p["anh"], p["anh_tem"]])
+	if p["bien_so"] and not p["ngung"]:
+		trung = frappe.db.get_value(DT_MAY, {"bien_so": p["bien_so"], "ngung": 0, "name": ["!=", name or ""]}, "ten_may")
+		if trung:
+			frappe.throw("Biển số %s đã khai cho %s." % (p["bien_so"], trung))
 	if name:
 		if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_MAY, (name,)):
 			frappe.throw("Không thấy máy %s." % name)
@@ -857,38 +917,30 @@ HE_THONG_TEM = ("Bạn chép thông tin trên tem nhãn của thiết bị (tủ
 	"không đoán. Ô nào không thấy thì để chuỗi rỗng.")
 HOI_TEM = ("Ảnh là tem nhãn dán trên một thiết bị của tiệm bánh. Trả về DUY NHẤT một khối JSON, không chữ nào khác:\n"
 	'{"ten_may": "<tên thiết bị bằng tiếng Việt ngắn gọn, ví dụ Tủ đông đứng 2 cánh, nếu tem có>", "hang": "<hãng>", '
-	'"model": "<model>", "cong_suat": "<công suất kèm đơn vị, ví dụ 350 W, 1.5 HP>", "so_seri": "<số seri>", '
+	'"model": "<model>", "cong_suat": "<công suất kèm đơn vị, ví dụ 350 W, 1.5 HP>", "so_seri": "<số seri, với xe máy là số khung>", "bien_so": "<biển số nếu là ảnh xe>", '
 	'"bao_hanh_toi": "<ngày hết bảo hành dạng YYYY-MM-DD nếu tem ghi rõ ngày, không thì rỗng>"}')
 
 
-def _luot_tem():
-	"""Giữ một lượt đọc tem trong tháng; quá trần thì False (chặn vòng lặp hỏng đốt tiền)."""
-	k = "vgb:doc_tem_may:%s" % nowdate()[:7]
+def _luot_ai(viec, tran):
+	"""Giữ một lượt đọc ảnh trong tháng; quá trần thì False (chặn vòng lặp hỏng đốt tiền)."""
+	k = "vgb:%s:%s" % (viec, nowdate()[:7])
 	n = frappe.cache().incrby(k, 1)
 	frappe.cache().expire(k, 40 * 86400)
-	return int(n or 0) <= TRAN_TEM_THANG
+	return int(n or 0) <= tran
 
 
-@frappe.whitelist(methods=["POST"])
-def doc_tem(anh=None):
-	"""Đọc tem máy vừa chụp bằng AI rẻ (mo_hinh_ai.MO_HINH_DOC_ANH), trả các ô để màn điền vào ô
-	đang trống. KHÔNG ghi gì: chỉ ghi khi người bấm Lưu máy (luu_may kiểm lại mọi ô)."""
-	_kiem_sua()
-	u = _gon(anh, 300)
-	if not u or not anh_hop_le(u):
-		frappe.throw("Ảnh tem phải chụp và tải trong app.")
-	ten = frappe.db.get_value("File", {"file_url": u, "is_private": 0}, "name")
-	if not ten:
-		frappe.throw("Không thấy ảnh tem vừa chụp trên máy chủ. Chụp lại.")
+def ai_doc_anh(ten, he_thong, hoi, viec, tran):
+	"""Một chỗ gọi AI rẻ (mo_hinh_ai.MO_HINH_DOC_ANH) đọc một ảnh đã có trên site: tem máy, hoá đơn xăng, đồng hồ km.
+	ten: mã File, nơi gọi đã kiểm quyền. Trả chữ thô, nơi gọi tự lọc. KHÔNG ghi gì."""
 	from vagabond import doc_so_cong_thuc as dsc
 	b = frappe.get_doc("File", ten).get_content(encodings=[])
 	if isinstance(b, str):
 		b = b.encode("latin-1")
 	k = dsc.loai_anh(b or b"")
 	if not k or len(b) > BYTE_TEM_TOI_DA:
-		frappe.throw("Ảnh tem phải là ảnh JPEG, PNG hoặc WebP dưới 4 MB. Chụp lại.")
-	if not _luot_tem():
-		frappe.throw("Đã dùng đủ %d lượt đọc tem trong tháng. Gõ tay các ô, hoặc báo quản trị hệ thống." % TRAN_TEM_THANG)
+		frappe.throw("Ảnh phải là JPEG, PNG hoặc WebP dưới 4 MB. Chụp lại.")
+	if not _luot_ai(viec, tran):
+		frappe.throw("Đã dùng đủ %d lượt đọc ảnh trong tháng. Gõ tay các ô, hoặc báo quản trị hệ thống." % tran)
 	try:
 		import requests
 	except ImportError:
@@ -899,16 +951,30 @@ def doc_tem(anh=None):
 		frappe.throw("Chưa có khoá AI trong Cài đặt (ô khoá Trợ lý). Gõ tay các ô, hoặc báo quản trị hệ thống.")
 	import base64
 	noi = [{"type": "image", "source": {"type": "base64", "media_type": k, "data": base64.b64encode(b).decode()}},
-		{"type": "text", "text": HOI_TEM}]
+		{"type": "text", "text": hoi}]
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh_ai.MO_HINH_DOC_ANH,
-		lambda m: mo_hinh_ai.than_yeu_cau(m, HE_THONG_TEM, noi, 800, 0), 45, viec=VIEC_AI_TEM)
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, noi, 800, 0), 45, viec=viec)
 	if r.status_code >= 400:
 		try:
 			than = r.json()
 		except Exception:
 			than = getattr(r, "text", "")[:2000]
 		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
-	return chuan_tem(mo_hinh_ai.doc_chu(r.json()), nowdate())
+	return mo_hinh_ai.doc_chu(r.json())
+
+
+@frappe.whitelist(methods=["POST"])
+def doc_tem(anh=None):
+	"""Đọc tem máy vừa chụp, trả các ô để màn điền vào ô đang trống. KHÔNG ghi gì: chỉ ghi khi người
+	bấm Lưu máy (luu_may kiểm lại mọi ô)."""
+	_kiem_sua()
+	u = _gon(anh, 300)
+	if not u or not anh_hop_le(u):
+		frappe.throw("Ảnh tem phải chụp và tải trong app.")
+	ten = frappe.db.get_value("File", {"file_url": u, "is_private": 0}, "name")
+	if not ten:
+		frappe.throw("Không thấy ảnh tem vừa chụp trên máy chủ. Chụp lại.")
+	return chuan_tem(ai_doc_anh(ten, HE_THONG_TEM, HOI_TEM, VIEC_AI_TEM, TRAN_TEM_THANG), nowdate())
 
 
 def _ghi_trung(may, loai, nguoi, bay):
@@ -922,7 +988,10 @@ def ghi(name, loai=None, du_lieu=None):
 	"""Ghi nhật ký: Vệ sinh, Báo hỏng (mọi nhân viên), Đã sửa. Khoá dòng máy trước khi đọc
 	trạng thái, hai người bấm cùng lúc không cùng đi qua."""
 	_kiem_dang_nhap()
-	if loai != GHI_HONG:
+	if loai == so_xe.GHI_KM:
+		if not sua_duoc() and (so_xe.nguoi_giu([name]).get(name) or {}).get("user") != frappe.session.user:
+			frappe.throw("Chỉ người đang giữ xe hoặc Kho ghi số km.", frappe.PermissionError)
+	elif loai != GHI_HONG:
 		_kiem_sua()
 	if not name or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_MAY, (name,)):
 		frappe.throw("Không thấy máy %s." % (name or ""))
@@ -933,6 +1002,8 @@ def ghi(name, loai=None, du_lieu=None):
 	if _ghi_trung(name, loai, nguoi, bay):
 		return chi_tiet(name)
 	p, loi = chuan_ghi(loai, doc_json(du_lieu), nowdate())
+	if loai in (so_xe.GHI_DUONG, so_xe.GHI_KM) and m.nhom != so_xe.NHOM_XE:
+		loi = ["Loại ghi này chỉ dành cho nhóm %s." % so_xe.NHOM_XE]
 	if loi:
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi))
 	if cint(m.ngung):
@@ -1065,7 +1136,8 @@ def lam_nhac(c, bay, ten_may=None):
 			vtd._da_bao(khoa)
 	h1, h2 = cint(c.get("han")), cint(c.get("han2"))
 	for m in ds:
-		if m["tt"] != TT_QUA_HAN:
+		# Xe giao hàng nhắc thẳng người giữ xe (so_xe.nhac), không báo nhóm kiểu quá hạn vệ sinh.
+		if m["tt"] != TT_QUA_HAN or m["nhom"] == so_xe.NHOM_XE:
 			continue
 		bac = bac_nhac(m["con_ngay"], h1, h2)
 		dong = ["%s, %s: %s (hạn %s)." % (m["ten_may"], m["ten_diem"], m["cau_han"], getdate(m["han"]).strftime("%d/%m")),

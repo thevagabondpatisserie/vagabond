@@ -824,6 +824,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hang_can_930,
 	thu_tai_san_ban_giao_889,
 	thu_huong_dan_may_1319,
+	thu_so_xe_1334,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).

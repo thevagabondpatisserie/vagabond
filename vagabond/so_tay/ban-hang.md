@@ -1691,24 +1691,22 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 - Khách cọc trước: màn Đơn hàng ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
 
 ## Khai chi phí xăng xe, sửa xe, phí book app
-Từ khoá: xăng xe, sửa xe, chi phí giao hàng, hoàn ứng shipper, phí book app, phí Ahamove, công tác phí, chi phí vận đơn
+Từ khoá: xăng xe, đổ xăng, sửa xe, thay nhớt, chi phí giao hàng, hoàn ứng, phí book app, phí Ahamove, công tác phí, chi phí vận đơn, số km
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Shipper, Sales (khai); thu mua, kế toán (duyệt) | Chi phí vận đơn (/chi-phi-van-don) | [[Chụp hoá đơn và gửi duyệt]] |
+| Nhân viên giao hàng, người giữ xe, Sales (khai); Thu mua, Kế toán (duyệt) | Chi phí vận đơn (/chi-phi-van-don) | [[Gửi duyệt]] |
 
 **Các bước**
-1. Vào màn, phần khai chi phí mới.
-2. Chọn loại chi phí, gõ số tiền, số hoá đơn hoặc biên lai, nơi chi, ghi chú.
-3. Bấm [[Chụp hoá đơn và gửi duyệt]].
-4. Người duyệt mở khoản chi, chọn [[Duyệt khoản chi này]], [[Đã hoàn ứng (đưa tiền lại shipper)]] hoặc [[Từ chối]] kèm lý do.
-
-**Vì sao bị chặn**
-| Máy báo | Cách gỡ |
-|---|---|
-| Nhập số tiền đã nhé | Gõ số tiền |
+1. Bấm khung Hoá đơn, chụp hoá đơn. App tự điền số tiền, số lít, nơi chi.
+2. Bấm khung Đồng hồ km, chụp mặt đồng hồ xe. App tự điền số km.
+3. Xem lại loại chi phí, xe, các ô đã điền. Sai thì sửa. Sửa xe thì chọn đã làm gì, ví dụ Thay nhớt.
+4. Bấm [[Gửi duyệt]].
+5. Người duyệt bấm vào khoản chi, chọn [[Duyệt khoản chi này]], [[Đã hoàn ứng (đưa tiền lại nhân viên)]] hoặc [[Từ chối]] kèm lý do.
 
 **Lưu ý**
+- Xe đang giữ được chọn sẵn. Chạy xe riêng thì chọn Xe riêng, không theo dõi.
+- Dòng cảnh báo màu nâu: đổ quá bình, đổ hai lần một ngày, khai hai lần, số km lùi, xăng nhiều hơn mức quen. Máy chỉ nhắc, người duyệt quyết.
 - Mức chi được duyệt: việc này do giám đốc quyết.
 
 ## Xem doanh thu Sales, đồng bộ Pancake và nhập đơn tay

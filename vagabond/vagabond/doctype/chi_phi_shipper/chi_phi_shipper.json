@@ -14,6 +14,11 @@
   "nha_cung_cap",
   "anh_hoa_don",
   "ghi_chu",
+  "xe",
+  "so_km",
+  "so_lit",
+  "hang_muc",
+  "anh_km",
   "sec_duyet",
   "trang_thai",
   "nguoi_duyet",
@@ -78,6 +83,34 @@
    "label": "Ghi chu"
   },
   {
+   "fieldname": "xe",
+   "fieldtype": "Link",
+   "label": "Xe",
+   "options": "Vagabond Thiet Bi",
+   "search_index": 1
+  },
+  {
+   "fieldname": "so_km",
+   "fieldtype": "Int",
+   "label": "Số km trên đồng hồ"
+  },
+  {
+   "fieldname": "so_lit",
+   "fieldtype": "Float",
+   "label": "Số lít",
+   "precision": "2"
+  },
+  {
+   "fieldname": "hang_muc",
+   "fieldtype": "Small Text",
+   "label": "Hạng mục đã làm"
+  },
+  {
+   "fieldname": "anh_km",
+   "fieldtype": "Attach",
+   "label": "Ảnh đồng hồ km"
+  },
+  {
    "fieldname": "sec_duyet",
    "fieldtype": "Section Break",
    "label": "Duyet va hoan ung (Thu mua / Ke toan)"
@@ -111,7 +144,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-02 02:00:00.000000",
+ "modified": "2027-01-01 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Chi Phi Shipper",
