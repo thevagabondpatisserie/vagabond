@@ -1053,8 +1053,11 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	sales, xep = str(sales or "")[:2000], "doi" if xep == "doi" else ""
 	# Người đang xem: chat riêng chỉ hiện khi đúng chủ (dk_loc). Đăng nhập hộ thì ra chuỗi rỗng, không thấy chat riêng.
 	nguoi = chat_rieng.nguoi_xem()
+	from vagabond import tim_tin
+
+	don = tim_tin.ht_theo_don(tim)
 	try:
-		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 	except ValueError:
 		frappe.throw("Bộ lọc không hợp lệ.")
 	bat_dau = max(0, cint(bat_dau))
@@ -1068,9 +1071,9 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	g = _giay(bay_gio)
 	dem_tt = {}
 	for ma in t.LOC_TT:
-		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 		dem_tt[ma] = _dem_khach(w, p, gop)
-	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 	dem_kenh = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("h.kenh", w, p, gop):
 		dem_kenh[k] = cint(n)
@@ -1078,19 +1081,19 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	dem_hieu = {"vgb": dem_kenh[""], "so": 0}
 	if any(dem_kenh.get(k) for k in SO.KENH):
 		for ma, loc in SO.LOC_HIEU.items():
-			w, p = t.dk_loc(tt, loc, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+			w, p = t.dk_loc(tt, loc, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 			dem_hieu[ma] = _dem_khach(w, p, gop)
 	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
-	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, "", sdt, sales)
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, "", sdt, sales, don=don)
 	dem_loai = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("ifnull(h.loai_chat, '')", w, p, gop):
 		if k:
 			dem_loai[k] = cint(n)
 	dem_sdt = {}
 	for ma in ("", t.SDT_CO, t.SDT_KHONG):
-		w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, ma, sales)
+		w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, ma, sales, don=don)
 		dem_sdt[ma] = _dem_khach(w, p, gop)
-	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt)
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, don=don)
 	dem_sales = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("ifnull(h.sales, '')", w, p, gop):
 		dem_sales[k or t.CHUA_CO_NGUOI] = cint(n)

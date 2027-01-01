@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1345
+- Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Mới: Madeleine có Tìm trong cuộc chat: gõ chữ cần tìm, bấm kết quả là tới đúng tin đó, không phải đọc lại cả cuộc chat. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Sửa: Ô tìm của Madeleine gõ được mã đơn, và tìm trong mọi ngày. Trước đây chỉ tìm tên, số điện thoại trong khoảng ngày đang chọn. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Việc Sales / Quầy: Cần xem lại khách đã nhắn gì thì mở cuộc chat, bấm dấu ba chấm, chọn Tìm trong cuộc chat. Có mã đơn thì gõ mã vào ô tìm ở danh sách. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
