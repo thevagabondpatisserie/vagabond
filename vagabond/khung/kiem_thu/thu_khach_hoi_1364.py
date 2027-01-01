@@ -24,14 +24,24 @@ def _chat(**cau):
 	return [("%s%d" % (k, i), c) for k, ds in cau.items() for i, c in enumerate(ds)]
 
 
-@ca("v1367 câu bấm sẵn của quảng cáo không tính; câu ngắn giống nhau là khách tự gõ thì vẫn tính; một khách hỏi nhiều lần là một")
+def _go(tin):
+	return K.tach_bam_san(tin)[0]
+
+
+@ca("v1375 câu có thể là nút bấm sẵn để riêng và ghi ra là chưa tính; khách thật gõ giống hệt nhau vẫn tính; một người hỏi nhiều lần là một")
 def _bam_san():
-	san = "Giá bánh Giả Lập bao nhiêu?"
-	tin = [("A%d" % i, san) for i in range(6)] + [("B%d" % i, "xin giá") for i in range(6)] + [("B0", "xin giá"), ("C", "  "), ("A0", "bánh giá bao nhiêu vậy")]
-	c = K.bo_bam_san(tin)
-	la("còn", (c["A1"], c["A0"], len(c["B0"]), "C" in c), ([], ["banh gia bao nhieu vay"], 2, False))
-	la("đếm theo khách", len(K._ai_hoi(c, K._mau(dict((x[0], x[4]) for x in K.CAU)["gia"]))), 7)
-	la("ba khách gõ giống nhau thì chưa phải bấm sẵn", len(K.bo_bam_san([("D%d" % i, san) for i in range(3)])["D0"]), 1)
+	nut, gia = "Giá bánh Giả Lập bao nhiêu?", K._mau(dict((x[0], x[4]) for x in K.CAU)["gia"])
+	tin = [("A%d" % i, nut) for i in range(6)] + [("B%d" % i, "xin giá") for i in range(6)] + [("B0", "xin giá"), ("C", "  "), ("A0", "bánh giá bao nhiêu vậy"), ("D", "giá bánh giả lập bao nhiêu")]
+	c, san = K.tach_bam_san(tin)
+	la("tách", (c["A1"], c["A0"], len(c["B0"]), "C" in c, sorted(san)), ([], ["banh gia bao nhieu vay"], 2, False, ["A%d" % i for i in range(6)]))
+	la("đếm theo người: 6 người xin giá, A0 gõ thêm, D tự gõ cùng ý với nút", len(K._ai_hoi(c, gia)), 8)
+	d = K.chon_cau(c, san)[0]
+	la("năm người chỉ bấm nút thì ghi ra, không mất âm thầm", (d["ma"], d["hoi"], d["chua"]), ("gia", 8, 5))
+	la("câu chữ", K.thanh_y(TUAN, [], [d], 14)[0]["mo"], "8 trong 14 cuộc chat tuần qua hỏi giá. Chưa tính 5 cuộc chat chỉ gửi câu có thể là nút bấm sẵn của quảng cáo.")
+	la("ba người gửi giống nhau thì chưa phải nút", K.tach_bam_san([("D%d" % i, nut) for i in range(3)])[1], {})
+	# QA 01/01/2027: năm người thật gõ y như nhau thì phải còn nguyên.
+	c, san = K.tach_bam_san([("E%d" % i, "Phí ship bao nhiêu") for i in range(5)])
+	la("năm người thật", ([(x["ma"], x["hoi"], x["chua"]) for x in K.chon_cau(c, san)], san), ([("giao", 5, 0)], {}))
 
 
 @ca("v1367 xếp đúng câu hỏi: địa chỉ nhận bánh, tên công ty trên hoá đơn, lời chúc sinh nhật không phải câu hỏi")
@@ -50,28 +60,32 @@ def _xep_cau():
 def _mon():
 	dong = K.dong_dang_ban([{"ten": "Bánh Tiramisu (16cm)", "anh": ""}, {"ten": "Hũ Tiramisu", "anh": "/t.jpg"}, {"ten": "Slice Mẫu Mille Crêpes", "anh": ""}, {"ten": "Bánh Zorina (18cm)", "anh": "/z.jpg"}, {"ten": "Bánh Khúc", "anh": ""}])
 	la("dòng đang bán, tên có dấu thì không dò", [(d["ma"], d["ten"], d["anh"]) for d in dong], [("tiramisu", "Tiramisu", "/t.jpg"), ("millecrepe", "Bánh ngàn lớp", ""), ("m_zorina", "Bánh Zorina", "/z.jpg")])
-	chat = K.bo_bam_san(_chat(t=["tiramisu còn k %d" % i for i in range(8)], z=["Zorina %d" % i for i in range(6)], c=["mille crepe %d" % i for i in range(10)], k=["bánh khúc cây %d" % i for i in range(9)]))
+	chat = _go(_chat(t=["tiramisu còn k %d" % i for i in range(8)], z=["Zorina %d" % i for i in range(6)], c=["mille crepe %d" % i for i in range(10)], k=["bánh khúc cây %d" % i for i in range(9)]))
 	ds = K.dem_mon(chat, dong)
 	la("khúc cây không còn bán thì không có dòng nào", [(d["ma"], len(d["ai"])) for d in ds], [("tiramisu", 8), ("millecrepe", 10), ("m_zorina", 6)])
-	mua = {"t0"} | {"c%d" % i for i in range(5)}
+	mua = {"tiramisu": {"t0", "z1"}, "millecrepe": {"c%d" % i for i in range(5)}}
 	la("ngàn lớp đã có nửa số khách mua thì thôi", [(d["ma"], d["hoi"], d["mua"]) for d in K.chon_mon(ds, mua)], [("tiramisu", 8, 1), ("m_zorina", 6, 0)])
+	la("trả tiền mà chưa rõ món: ghi riêng, nhiều quá thì không dám gợi ý", [[(d["ma"], d["mua"], d["ro"]) for d in K.chon_mon(ds, mua, ro)] for ro in ({"t0", "t1"}, {"t1", "t2", "t3"})], [[("m_zorina", 0, 0), ("tiramisu", 1, 1)], [("m_zorina", 0, 0)]])
+	don = {"t0": ["Bánh Ổ Tira-Missing-U 3.0, size 16cm"], "t1": ["Nĩa gỗ", "Croissant Mẫu"], "z1": ["Bánh Zorina (18cm)"], "c1": []}
+	la("mua món khác thì chưa phải mua món đã hỏi", K.mua_dong(don, dong), {"tiramisu": {"t0"}, "millecrepe": set(), "m_zorina": {"z1"}})
 	la("vừa có bài thì nhường", [d["ma"] for d in K.chon_mon(ds, mua, bo={"tiramisu"})], ["m_zorina"])
-	la("bốn khách thì không nêu", K.chon_mon([dict(ds[0], ai={"a", "b", "c", "d"})], set()), [])
+	la("bốn khách thì không nêu", K.chon_mon([dict(ds[0], ai={"a", "b", "c", "d"})], {}), [])
 
 
 @ca("v1367 ý ra màn và bài nháp: chỉ số đếm, không câu chat, giờ không trùng nhau, khoá đổi theo tuần")
 def _y():
 	rieng = "Mình là Khách Giả 0900000000"
-	chat = K.bo_bam_san(_chat(g=["giá bánh nhiêu, xin giá %d. %s" % (i, rieng) for i in range(7)], s=["size nào cho %d người" % i for i in range(5)], d=["ít ngọt không %d" % i for i in range(4)]))
+	chat = _go(_chat(g=["giá bánh nhiêu, xin giá %d. %s" % (i, rieng) for i in range(7)], s=["size nào cho %d người" % i for i in range(5)], d=["ít ngọt không %d" % i for i in range(4)]))
 	cau = K.chon_cau(chat)
 	la("xếp theo số khách, dưới 5 thì bỏ", [(c["ma"], c["hoi"]) for c in cau], [("gia", 7), ("co", 5)])
 	la("đã có bài thì nghỉ", [c["ma"] for c in K.chon_cau(chat, bo={"gia"})], ["co"])
-	ds = K.xep_gio(K.thanh_y(TUAN, [{"ma": "tiramisu", "ten": "Tiramisu", "anh": "", "hoi": 8, "mua": 0}], cau, 16), TUAN, {"fb": [], "ig": [], "th": []}, [], NAY)
-	la("câu chữ", [y["mo"] for y in ds], ["8 khách hỏi, chưa thấy đơn nào trong chat.", "7 trong 16 khách nhắn tuần qua hỏi giá.", "5 trong 16 khách nhắn tuần qua hỏi hoặc chọn cỡ bánh."])
+	ds = K.xep_gio(K.thanh_y(TUAN, [{"ma": "tiramisu", "ten": "Tiramisu", "anh": "", "hoi": 8, "mua": 1, "ro": 2, "chua": 3}, {"ma": "choux", "ten": "Bánh choux", "anh": "", "hoi": 6, "mua": 0}], cau, 16), TUAN, {"fb": [], "ig": [], "th": []}, [], NAY)
+	la("câu chữ", [y["mo"] for y in ds], ["8 cuộc chat hỏi, 1 cuộc đã lên đơn món này qua chat, 2 cuộc đã trả tiền nhưng chưa rõ món. Chưa tính 3 cuộc chat chỉ gửi câu có thể là nút bấm sẵn của quảng cáo.",
+		"6 cuộc chat hỏi, chưa có đơn món này qua chat.", "7 trong 16 cuộc chat tuần qua hỏi giá.", "5 trong 16 cuộc chat tuần qua hỏi hoặc chọn cỡ bánh."])
 	dung("không lộ lời khách", not any(x in json.dumps(ds, ensure_ascii=False) for x in ("0900000000", "Khách Giả", "khach gia")))
 	hen = [y["hen"] for y in ds if y["hen"]]
 	la("giờ khác nhau", len(set(hen)), len(hen))
-	la("khoá các tuần trong hạn nghỉ", ([W.khoa(t, "hoi_gia") in K.khoa_gan("gia", "2027-02-01") for t in ("2027-02-01", TUAN, "2026-12-28")], ds[1]["k"] == W.khoa(TUAN, "hoi_gia")), ([True, True, False], True))
+	la("khoá các tuần trong hạn nghỉ", ([W.khoa(t, "hoi_gia") in K.khoa_gan("gia", "2027-02-01") for t in ("2027-02-01", TUAN, "2026-12-28")], ds[2]["k"] == W.khoa(TUAN, "hoi_gia")), ([True, True, False], True))
 
 
 @ca("v1367 rút khỏi màn khi món có bài khác; bài viết từ chính ý này hay ý câu hỏi thì giữ")
@@ -122,10 +136,10 @@ def _man(d):
 
 @ca("v1367 chat không được đọc: kênh riêng, chat có chủ riêng, nhóm, Sonneto, khiếu nại, ngừng nhận")
 def _khong_doc():
-	goc = {"kenh": "zalo", "chu_rieng": "", "ma_khach_kenh": "pzl_u_1", "khong_nhan": 0, "loai_chat": "Hỏi mua"}
-	doi = [{}, {"kenh": "zalo_rieng"}, {"chu_rieng": "nv@mau.invalid"}, {"ma_khach_kenh": "pzl_g_1"}, {"kenh": "facebook_so"}, {"khong_nhan": 1}, {"loai_chat": "Khiếu nại"}, {"loai_chat": None, "chu_rieng": None, "khong_nhan": None, "ma_khach_kenh": None}]
+	goc = {"kenh": "zalo", "khach": "", "chu_rieng": "", "ma_khach_kenh": "pzl_u_1", "khong_nhan": 0, "loai_chat": "Hỏi mua"}
+	doi = [{"khach": "KH-GIA"}, {"kenh": "zalo_rieng"}, {"chu_rieng": "nv@mau.invalid"}, {"ma_khach_kenh": "pzl_g_1"}, {"kenh": "facebook_so"}, {"khong_nhan": 1}, {"loai_chat": "Khiếu nại"}, {"loai_chat": None, "chu_rieng": None, "khong_nhan": None, "ma_khach_kenh": None}]
 	ds = [um.MagicMock(**dict(goc, **d)) for d in doi]
 	for i, h in enumerate(ds):
 		h.name = "H%d" % i
 	with um.patch.object(frappe, "get_all", lambda *a, **k: ds):
-		la("chỉ chat thường và chat cũ trống ô", K._hoi_thoai(NAY), ["H0", "H7"])
+		la("chỉ chat thường và chat cũ trống ô", K._hoi_thoai(NAY), {"H0": "kh:KH-GIA", "H7": "H7"})

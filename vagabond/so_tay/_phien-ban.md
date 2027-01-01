@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1375
+- Gợi ý bài từ câu khách hỏi trong chat
+Sửa: Khối Khách đang hỏi trong chat đếm theo cuộc chat, chỉ tính đơn có đúng món khách hỏi, và ghi rõ số chat chỉ bấm nút có sẵn của quảng cáo. | Gợi ý bài từ câu khách hỏi trong chat
+
 ## v1374
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
