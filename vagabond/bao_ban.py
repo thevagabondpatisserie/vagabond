@@ -99,21 +99,26 @@ def rung(loai, ten):
 
 
 def bao_nhom(loai, ten):
-	"""Một dòng vào nhóm Zalo, mỗi bản ghi một lần. Đọc lại SAU khoá: thu ngân vừa nhận hay lượt khác vừa báo thì thôi."""
+	"""Một dòng vào nhóm Zalo, mỗi bản ghi một lần. Đọc lại SAU khoá: thu ngân vừa nhận hay lượt khác vừa báo thì thôi.
+	Tin chưa vào được sổ (lỗi lẻ) thì không đánh dấu, phút sau quet báo lại. Trả True khi đã báo."""
 	from vagabond import diem_ban, kenh_zalo
 
 	r = _doc(loai, ten, khoa=True)
 	d = diem_ban.theo_ma(r.diem) if r and not r.bao_nhom_luc else None
+	da_bao = False
 	if d:
 		bay = now_datetime()
-		frappe.db.set_value(LOAI[loai][0], ten, "bao_nhom_luc", bay, update_modified=False)
+		vet = {}
 		chu = chu_nhom(loai, r, _ten(d), bay)
 		if loai == MON:
-			kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="goi-mon:" + ten, kiem="goi_mon_cho", nguon=ten, ma_tin="bh_goi_mon_tai_ban")
+			co = kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="goi-mon:" + ten, kiem="goi_mon_cho", nguon=ten, ma_tin="bh_goi_mon_tai_ban", vet=vet)
 		else:
-			kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="tro-giup:" + ten, kiem="tro_giup_cho", nguon=ten, ma_tin="bh_khach_can_tro_giup")
+			co = kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="tro-giup:" + ten, kiem="tro_giup_cho", nguon=ten, ma_tin="bh_khach_can_tro_giup", vet=vet)
+		da_bao = bool(co or vet.get("chuong"))
+		if da_bao:
+			frappe.db.set_value(LOAI[loai][0], ten, "bao_nhom_luc", bay, update_modified=False)
 	frappe.db.commit()
-	return bool(d)
+	return da_bao
 
 
 def quet(chi=None):

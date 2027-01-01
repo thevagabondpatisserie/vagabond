@@ -47,7 +47,7 @@ class _He:
 	def __init__(self, phut=3, may=1, nguoi=("q1@vi-du.test", "q2@vi-du.test")):
 		self.kho, self.bay, self.may, self.zalo, self.dt, self.loi = Kho(), BAY, may, [], [], []
 		self.diem = [{"ma": "TCV", "ten": "9 Trần Cao Vân", "ten_ngan": "District 1", "phut_bao_nhom": phut, "nhan_vien": list(nguoi)}]
-		self.nguoi = list(nguoi)
+		self.nguoi, self.so_hong = list(nguoi), 0
 
 	def them(self, ten, loai=b.MON, **k):
 		bang = self.kho.dong if loai == b.MON else self.kho.tg
@@ -60,6 +60,14 @@ class _He:
 		muc = loc.pop("luc")[1]
 		return [r for r in self.kho.get_all(doctype, filters=loc) if not r["bao_nhom_luc"] and r["luc"] > muc]
 
+	def _bao(self, *a, **k):
+		"""Như kenh_zalo.bao: trả các dòng đã vào sổ, None khi ghi hỏng (lỗi đã được nuốt)."""
+		if self.so_hong:
+			self.so_hong -= 1
+			return None
+		self.zalo.append((a, k))
+		return ["T"]
+
 	def _gui(self, u, *a, **k):
 		self.dt.append((u,) + a)
 		return {"gui": self.may}
@@ -71,7 +79,7 @@ class _He:
 				patch.object(_fr, "get_traceback", lambda: "", create=True), patch.object(b, "now_datetime", lambda: self.bay), \
 				patch.object(diem_ban, "ds", lambda *x: self.diem), patch.object(diem_ban, "theo_ma", lambda m: next((d for d in self.diem if d["ma"] == m), None)), \
 				patch.object(bao_tien_quay, "_nguoi", lambda d: self.nguoi), patch.object(thong_bao, "gui", self._gui), \
-				patch.object(kenh_zalo, "bao", lambda *x, **y: self.zalo.append((x, y))):
+				patch.object(kenh_zalo, "bao", self._bao):
 			return ham(*a, **k)
 
 
@@ -115,6 +123,18 @@ def _du_phong():
 	goc = b.chu_nhom
 	with patch.object(b, "chu_nhom", lambda loai, r, *a: goc(loai, r, *a) if r["name"] != "TQ-1" else 1 / 0):
 		la("lỗi một đơn", (h.chay(b.quet), len(h.loi), [k["nguon"] for _, k in h.zalo]), (1, 1, ["TQ-2"]))
+
+
+@ca("Codex PR #1438: ghi tin Zalo hỏng một lần thì không coi là đã báo, lượt quét sau báo lại và chỉ một tin")
+def _ghi_hong():
+	for loai, ten in ((b.MON, "TQ-1"), (b.GIUP, "GNV-1")):
+		h = _He(may=0)
+		h.them(ten, loai)
+		h.so_hong = 1
+		h.chay(b.rung, loai, ten)
+		la(ten + ": ghi hỏng, chưa đánh dấu", (h.zalo, h.kho._bang(b.LOAI[loai][0])[ten]["bao_nhom_luc"]), ([], None))
+		h.bay = _phut(3)
+		la(ten + ": quét lại đúng một tin", (h.chay(b.quet), h.chay(b.quet), len(h.zalo)), (1, 0, 1))
 
 
 @ca("v1364 xếp việc: sau commit, hàng đợi ngắn; hàng đợi hỏng thì khách vẫn gọi được món")

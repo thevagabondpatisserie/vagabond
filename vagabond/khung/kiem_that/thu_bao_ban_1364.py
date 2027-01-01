@@ -33,7 +33,7 @@ def _luong():
 	diem = [{"ma": DIEM, "ten": "Điểm kiểm", "ten_ngan": "Điểm kiểm", "phut_bao_nhom": 3}]
 	with patch.object(diem_ban, "ds", lambda *a, **k: diem), patch.object(diem_ban, "theo_ma", lambda m: diem[0] if m == DIEM else None), \
 			patch.object(bao_tien_quay, "_nguoi", lambda d: ["quay-1364@vi-du.test"]), patch.object(frappe.db, "commit", lambda *a, **k: None), \
-			patch.object(thong_bao, "gui", lambda *a, **k: may.append(a[1]) or {"gui": 1}), patch.object(kenh_zalo, "bao", lambda *a, **k: zalo.append((a[2], k["nguon"]))):
+			patch.object(thong_bao, "gui", lambda *a, **k: may.append(a[1]) or {"gui": 1}), patch.object(kenh_zalo, "bao", lambda *a, **k: zalo.append((a[2], k["nguon"])) or ["T"]):
 		la("điện thoại", (b.rung(b.MON, don), b.rung(b.GIUP, goi), b.rung(b.MON, nhan), may), (1, 1, 0, ["Bàn 5 gọi 2 món", "Bàn 5 xin tính tiền"]))
 		la("chưa tới 3 phút", (b.quet(cua_ca), zalo), (0, []))
 		for dt, ten in ((g.DT, don), (g.DT, nhan), (g.DT_TG, goi)):
