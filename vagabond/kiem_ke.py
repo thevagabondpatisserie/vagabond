@@ -398,7 +398,12 @@ def duoc_dem_kho(kho):
 
 	if kho != KHO_GOC or duoc_duyet():
 		return True
-	return zalo_rieng.ten_phong_ban(viec_can_lam._bo_phan()) == "Kho" or kho in viec_can_lam._kho_cua()
+	if zalo_rieng.ten_phong_ban(viec_can_lam._bo_phan()) == "Kho" or kho in viec_can_lam._kho_cua():
+		return True
+	# v1332: ho so nhan su ghi Kho thi dem duoc, du tai khoan ghi bo phan khac. Khong thi vua khong dem duoc
+	# vua khong bi giu Ra ca.
+	from vagabond import cham_cong
+	return zalo_rieng.ten_phong_ban((cham_cong.toi() or {}).get("bo_phan")) == "Kho"
 
 
 def _can_dem_kho(kho):
@@ -435,21 +440,41 @@ def kho_dem_cua_phong(phong_ban, ds_kho):
 	return None
 
 
+NGAY_GIU_CA_CU = "2027-01-02"   # ca truoc ngay nay khong bi doi dem bu (v1332)
+
+
+def kho_dem_cua_nguoi(bo_phan_hs, bo_phan_tk, ds_kho):
+	"""THUAN: kho nguoi nay phai dem. Theo HO SO nhan su: bo phan tren tai khoan tung doi theo phieu
+	nguoi do lap, lam thu kho thanh nguoi bep va het viec dem (30/12/2026). Tai khoan chi quyet khi
+	ho so chua ghi bo phan, hoac nguoi lam o Lab ma ho so ghi bep khac."""
+	tk = kho_dem_cua_phong(bo_phan_tk, ds_kho)
+	hs = kho_dem_cua_phong(bo_phan_hs, ds_kho)
+	if not str(bo_phan_hs or "").strip():
+		return tk
+	if tk and hs and la_kho_bep_dem(hs) and tk == kho_dem_cua_phong("Bếp Lab", ds_kho):
+		return tk
+	return hs
+
+
 def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
 	"""Viec "Đếm 10 món" cua nguoi dang dang nhap truoc khi Ra ca (anh Viet 28/12/2026: "đưa
 	luôn vào việc phải làm nếu không làm thì không được check out"). Mot nguoi trong bo phan dem la
-	ca bo phan xong. None la khong co viec nay: viec Dem hom nay dang tat, ca khong phai cua hom nay
-	(phieu cua hom qua khong mo lai duoc), kho khong co mon den han, hay tai khoan khong co quyen dem
-	(khong giu nguoi lai vi viec ho khong lam duoc)."""
+	ca bo phan xong. None la khong co viec nay: viec Dem hom nay dang tat, kho khong co mon den han, hay
+	tai khoan khong co quyen dem (khong giu nguoi lai vi viec ho khong lam duoc).
+
+	v1332: ca cua ngay truoc (Ra ca sau nua dem, xin bo sung gio ra) ma ngay do kho chua dem xong thi dem
+	phieu cua hom nay: phieu cu khong mo lai duoc, ma tha thi cho qua 0 gio la khoi dem."""
 	from vagabond import viec_can_lam, viec_tu_dong
 
 	ngay = nowdate()
-	if ngay not in [str(x)[:10] for x in ds_ngay_ca] or not VAI_DEM & set(frappe.get_roles()) or not viec_tu_dong.bat("dem_hom_nay"):
+	ca = max([str(x)[:10] for x in ds_ngay_ca if x and str(x)[:10] <= ngay] or [""])
+	if (ca != ngay and ca < NGAY_GIU_CA_CU) or not VAI_DEM & set(frappe.get_roles()) or not viec_tu_dong.bat("dem_hom_nay"):
 		return None
 	ds = kho_dem_ngay()
-	# Phong ban tren tai khoan truoc: nguoi lam o Lab co ho so nhan su ghi Bep Pastry.
-	kho = kho_dem_cua_phong(viec_can_lam._bo_phan(), ds) or kho_dem_cua_phong(bo_phan_hs, ds)
+	kho = kho_dem_cua_nguoi(bo_phan_hs, viec_can_lam._bo_phan(), ds)
 	if not kho or not duoc_dem_kho(kho):
+		return None
+	if ca != ngay and (_phieu_hom_nay(kho, ca) or {}).get("trang_thai") in TRANG_THAI_DA_DEM:
 		return None
 	p = _phieu_hom_nay(kho, ngay)
 	if p:

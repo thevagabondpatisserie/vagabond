@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1332
+- Chưa đếm 10 món thì chưa Ra ca được
+- Tạo phiếu yêu cầu mua hàng
+Sửa: Chọn bộ phận khác khi lập phiếu yêu cầu không còn làm đổi bộ phận của tài khoản. | Tạo phiếu yêu cầu mua hàng
+Sửa: Việc Đếm 10 món trước khi Ra ca tính theo bộ phận trong hồ sơ nhân sự. | Chưa đếm 10 món thì chưa Ra ca được
+Sửa: Ra ca sau 0 giờ, Nghỉ giữa ca khi còn dưới một tiếng, Bổ sung công có giờ ra đều phải đếm xong 10 món. | Chưa đếm 10 món thì chưa Ra ca được
+Việc Bếp / Kho: Bộ phận Kho đếm xong 10 món của Kho tổng 307 rồi mới Ra ca. | Chưa đếm 10 món thì chưa Ra ca được
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

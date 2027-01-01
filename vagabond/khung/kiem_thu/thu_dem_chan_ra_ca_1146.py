@@ -44,6 +44,101 @@ def _dung_kho():
 	la("tài khoản chưa gắn bộ phận thì theo hồ sơ", _toi()[0]["kho"], PASTRY)
 
 
+@ca("v1332: tài khoản đổi sang bếp khác không thoát việc đếm của hồ sơ nhân sự; văn phòng có tài khoản ghi bếp thì không bị giữ")
+def _theo_ho_so():
+	la("thủ kho, tài khoản ghi Bếp Pastry", _toi(hs="Kho - TV", tk="Bếp Pastry - TV")[0]["kho"], TONG)
+	la("thủ kho, tài khoản ghi Lab", _toi(hs="Kho - TV", tk="Sonneto Lab - TV")[0]["kho"], TONG)
+	la("Baker, tài khoản ghi Kho", _toi(hs="Bếp Baker - TV", tk="Kho - TV")[0]["kho"], BAKER)
+	la("kế toán, tài khoản ghi Bếp Baker", _toi(hs="Kế toán - TV", tk="Bếp Baker - TV")[0], None)
+	la("hồ sơ chưa ghi bộ phận thì theo tài khoản", [_toi(hs=x, tk="Bếp Baker - TV")[0]["kho"] for x in ("", None)], [BAKER, BAKER])
+
+
+@ca("v1332: không ai tự đổi bộ phận, kho phụ trách của chính mình; quản trị, đường nội bộ và ô khác thì được")
+def _tu_doi():
+	import ast
+	cay = ast.parse((GOC / "vagabond/nhan_su.py").read_text())
+	lop = next(n for n in cay.body if isinstance(n, ast.ClassDef) and n.name == "NguoiDung")
+	lop.bases, lop.body = [], [n for n in lop.body if getattr(n, "name", "") == "_giu_bo_phan"]
+	ham = [n for n in cay.body if getattr(n, "name", "") == "doi_bo_phan" or (isinstance(n, ast.Assign) and n.targets[0].id == "O_BO_PHAN")]
+	ns = {"frappe": _fr}
+	exec(compile(ast.Module(body=ham + [lop], type_ignores=[]), "nhan_su", "exec"), ns)
+
+	class CamQuyen(Exception):
+		pass
+
+	def nem(cau, lop=None, *k, **kw):
+		raise (lop or RuntimeError)(cau)
+
+	def luu(cu, moi, ai="toi", vai=(), moi_tao=False, bo_qua=False):
+		d = ns["NguoiDung"]()
+		d.name, d.flags = "toi", NS(ignore_permissions=bo_qua)
+		d.is_new, d.get_doc_before_save, d.get = (lambda: moi_tao), (lambda: cu), moi.get
+		with um.patch.object(_fr, "session", NS(user=ai)), um.patch.object(_fr, "get_roles", lambda *a: list(vai), create=True), \
+				um.patch.object(_fr, "PermissionError", CamQuyen, create=True), um.patch.object(_fr, "throw", nem):
+			try:
+				d._giu_bo_phan()
+				return "luu"
+			except CamQuyen:
+				return "chan"
+	kho, bep = {"custom_phong_ban": "Kho - TV", "custom_kho_phu_trach": None}, {"custom_phong_ban": "Bếp Pastry - TV"}
+	la("tự đổi", luu(kho, bep), "chan")
+	la("tự điền khi trống", luu({}, bep), "chan")
+	la("tự đổi kho phụ trách", luu(kho, dict(kho, custom_kho_phu_trach=TONG)), "chan")
+	la("ô khác, trống và None là một", luu(kho, dict(kho, custom_kho_phu_trach="", first_name="A")), "luu")
+	la("quản trị, người khác, tạo mới, đường nội bộ", [luu(kho, bep, vai=("System Manager",)), luu(kho, bep, ai="ql"),
+		luu(kho, bep, moi_tao=True), luu(kho, bep, bo_qua=True)], ["luu"] * 4)
+
+
+@ca("v1332: ca hôm trước mà kho chưa đếm thì đếm phiếu hôm nay; hôm trước đã đếm, hay ca trước mốc, thì thôi")
+def _ca_hom_truoc():
+	def doc(hom_qua, hom_nay, ngay_ca="2027-01-04"):
+		ph = {"2027-01-04": hom_qua, "2027-01-05": hom_nay}
+		with um.patch.object(kk, "nowdate", lambda: "2027-01-05"), um.patch.object(_fr, "get_roles", lambda *a: ["Kiểm kê viên"], create=True), \
+				um.patch.object(vtd, "bat", lambda ma: True), um.patch.object(kk, "kho_dem_ngay", lambda: DS), um.patch.object(vcl, "_bo_phan", lambda *a: ""), \
+				um.patch.object(kk, "duoc_dem_kho", lambda k: True), um.patch.object(kk, "lich_kho", lambda k, n: {"dong": [{}] * 10}), \
+				um.patch.object(kk, "_phieu_hom_nay", lambda k, n: ph.get(n) and {"trang_thai": ph[n], "so_mon": 10, "da_dem": 1}):
+			d = kk.viec_dem_cua_toi("Kho - TV", [ngay_ca])
+			return d and d["xong"]
+	la("qua 0 giờ: chưa có phiếu, đếm dở là còn giữ", [doc(None, None), doc("Đang kiểm", None), doc("Đang kiểm", "Đang kiểm")], [0, 0, 0])
+	la("hôm trước đã đếm thì không giữ", [doc(x, None) for x in ("Chờ duyệt", "Đã chốt", "Đã ghi sổ")], [None] * 3)
+	la("hôm nay đếm bù rồi", doc(None, "Đã ghi sổ"), 1)
+	la("ca trước mốc 02/01/2027, ca ngày mai: không giữ", [doc(None, None, "2027-01-01"), doc(None, None, "2027-01-06")], [None, None])
+
+
+@ca("v1332: Nghỉ giữa ca khi còn dưới một tiếng coi như về; xin bổ sung giờ ra cũng phải đếm, tắt công tắc thì thôi")
+def _loi_khac():
+	from vagabond import cham_hoi as ch
+	r = {"ngay": NGAY, "gio_vao": "06:00", "gio_ra": "14:00"}
+	la("nghỉ", [ch.nghi_la_ve(r, NGAY + x) for x in (" 11:30:00", " 13:00:00", " 13:01:00", " 13:59:00")], [False, False, True, True])
+
+	def xin(d, chan_dem=1):
+		with um.patch.object(cv, "cai_dat", lambda: cv.lay_cai_dat({"cai_dat": {"chan_dem": chan_dem}})), um.patch.object(kk, "viec_dem_cua_toi", lambda bp, ng: d):
+			try:
+				cv.kiem_bo_sung_ra("Bếp Pastry - TV", NGAY)
+				return "gui"
+			except _fr.ValidationError as e:
+				return str(e)
+	dung("chưa đếm thì nói cách gỡ: " + xin(_d(0)), "Chốt phiếu rồi gửi lại" in xin(_d(0)))
+	la("đã đếm, không có việc, tắt công tắc", [xin(_d(1)), xin(None), xin(_d(0), 0)], ["gui"] * 3)
+
+
+@ca("v1332: hồ sơ nhân sự ghi Kho thì đếm được Kho tổng dù tài khoản ghi bếp; người bếp thì không")
+def _quyen_dem():
+	from vagabond import cham_cong as cc
+
+	def duoc(hs):
+		with um.patch.object(kk, "duoc_duyet", lambda: False), um.patch.object(vcl, "_bo_phan", lambda *a: "Bếp Pastry - TV"), \
+				um.patch.object(vcl, "_kho_cua", lambda *a: []), um.patch.object(cc, "toi", lambda: hs):
+			return kk.duoc_dem_kho(TONG)
+	la("theo hồ sơ", [duoc({"bo_phan": "Kho - TV"}), duoc({"bo_phan": "Bếp Pastry - TV"}), duoc(None)], [True, False, False])
+
+
+@ca("v1332: lập phiếu chọn bộ phận khác không đổi bộ phận tài khoản (hanh_vi/bo_phan_phieu_1332.js)")
+def _phieu_khong_doi_tk():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/bo_phan_phieu_1332.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	dung((r.stdout + r.stderr)[-1500:], r.returncode == 0)
+
+
 @ca("v1146: chưa có phiếu, đang đếm dở là chưa xong; đã chốt, chờ kế toán, đã ghi sổ là xong")
 def _xong_chua():
 	d = _toi()[0]

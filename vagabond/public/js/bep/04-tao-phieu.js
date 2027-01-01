@@ -91,12 +91,12 @@ function scrStep1() {
     if (k === 'dept') {
       sheet('Bộ phận yêu cầu', DEPTS.map(function (x) { return { value: x, label: shortDep(x) }; }), d.bo_phan, function (o) {
         d.bo_phan = o.value;
-        /* Phiếu chụp hình do máy điền Marketing: đổi ở đây không đổi bộ phận nhớ sẵn của tài khoản. */
-        if (mrChup(d)) return scrStep1();
-        S.me.bo_phan = o.value;
-        if (syncUser()) {
-          try { localStorage.setItem('vgb_bp_' + S.user, o.value); } catch (x) { }
-          api('frappe.client.set_value', { doctype: 'User', name: S.user, fieldname: 'custom_phong_ban', value: o.value }).catch(function () { });
+        /* v1332: chọn ở đây chỉ cho phiếu này, không đổi bộ phận của tài khoản. Trước đây lập phiếu hộ bếp là
+           tài khoản thành người bếp, việc Đếm 10 món của kho hết giữ Ra ca (30/12/2026). Tài khoản chưa có bộ
+           phận thì máy này nhớ lần chọn gần nhất để điền sẵn phiếu sau. */
+        if (!mrChup(d) && (!S.me.bo_phan || S.me.bpNho)) {
+          S.me.bo_phan = o.value; S.me.bpNho = 1;
+          if (syncUser()) { try { localStorage.setItem('vgb_bp_' + S.user, o.value); } catch (x) { } }
         }
         scrStep1();
       }, true);

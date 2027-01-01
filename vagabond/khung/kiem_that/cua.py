@@ -521,3 +521,5 @@ from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402
 # v1313 đổi cách trả của đơn đã lên: link, số phải thu, tiền thẻ về muộn, đơn đã trả hay đã giao thì khoá.
 from vagabond.khung.kiem_that import thu_doi_cach_tra_1310  # noqa: F401,E402
+# v1332 không tự đổi bộ phận của tài khoản mình để thoát việc đếm trước Ra ca.
+from vagabond.khung.kiem_that import thu_bo_phan_tu_doi_1332  # noqa: F401,E402

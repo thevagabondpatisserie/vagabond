@@ -958,6 +958,15 @@ def kiem_ra_ca(dong_ra):
 	viec_he_thong.ghi_ket_qua(dong_ra, cv["he_thong"], co=ht)
 
 
+def kiem_bo_sung_ra(bo_phan, ngay):
+	"""v1332: xin bổ sung GIỜ RA cũng phải đếm xong như bấm Ra ca. Trước đây về không bấm Ra ca rồi xin bổ sung là khỏi
+	đếm. Kho đã đếm ngày đó, hoặc đã đếm hôm nay, thì gửi được. Cùng công tắc chan_dem."""
+	d = _viec_dem([{"bo_phan": bo_phan, "ngay": ngay}], cai_dat())
+	if d and not d["xong"]:
+		frappe.throw("%s chưa đếm xong %d món ngày của ca này. Mở Kiểm kê, đếm xong phiếu Đếm hôm nay của %s, bấm Chốt phiếu rồi gửi lại yêu cầu."
+			% (d["ten"], d["so_mon"], d["ten"]))
+
+
 def _hs():
 	return _cc().toi()
 

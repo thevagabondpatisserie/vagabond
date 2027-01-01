@@ -2336,7 +2336,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	if viec == "phat_sinh":
 		r = _tao_phat_sinh(hs, bg, diem, cd)
 		viec = "vao"
-	if viec == "ra" and not nghi:
+	if viec == "ra" and (not nghi or cham_hoi.nghi_la_ve(r, bg)):
 		# v752: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
 		# Đang giữ khoá người, lịch đọc SAU khoá.
 		from vagabond import cong_viec

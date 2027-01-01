@@ -707,7 +707,7 @@ Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiể
 |---|---|---|
 | Bếp Pastry, Baker, Lab, bộ phận Kho | Kiểm kê (/kiem-ke) | Thẻ Đếm hôm nay của kho mình |
 
-Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn: món đắt mỗi tuần, món rẻ mỗi tháng. Ở bếp, món tồn máy cao vô lý lên trước.
+Mỗi sáng app có phiếu 10 món cần đếm, không nhắn nhóm Zalo nữa. Máy tự chọn: món đắt mỗi tuần, món rẻ mỗi tháng. Ở bếp, món tồn máy cao vô lý lên trước.
 
 **Các bước**
 1. Mở Chấm công, bấm việc Đếm 10 món. Hoặc ở Kiểm kê, bấm thẻ kho mình ở mục Đếm hôm nay.
@@ -736,7 +736,7 @@ Từ khoá: không ra ca được, nút ra ca màu xám, còn 1 việc, chưa đ
 |---|---|---|
 | Bếp Pastry, Baker, Lab, bộ phận Kho | Chấm công (/cham-cong), thẻ Việc của ca | Việc Đếm 10 món |
 
-Từ bản 1146, phiếu Đếm hôm nay là việc phải làm trong ca. Một người đếm xong là cả bộ phận Ra ca được. Người Lab đếm Kho Lab.
+Từ bản 1146, phiếu Đếm hôm nay là việc phải làm trong ca. Một người đếm xong là cả bộ phận Ra ca được. Hệ thống xét theo bộ phận trong hồ sơ nhân sự; người Lab đếm Kho Lab.
 
 **Các bước**
 1. Vào ca xong, mở Chấm công, bấm việc Đếm 10 món trong thẻ Việc của ca. Phiếu của kho mình mở ra.
@@ -751,7 +751,9 @@ Từ bản 1146, phiếu Đếm hôm nay là việc phải làm trong ca. Một 
 
 **Lưu ý**
 - Việc này không có nút Không làm được.
-- Ca qua đêm của hôm trước, hoặc hôm nay kho không có món đến hạn, thì không bị giữ lại.
+- Ca hôm trước mà kho chưa đếm thì đếm phiếu hôm nay. Kho không có món đến hạn thì không bị giữ.
+- Quên bấm Ra ca: phải đếm xong mới gửi được Bổ sung công có giờ ra (từ bản 1332).
+- Còn dưới một tiếng hết ca mà bấm Nghỉ giữa ca thì cũng phải đếm xong.
 - Quản lý tắt ở Cài đặt nhân sự, Công việc, công tắc Đếm 10 món mới được Ra ca.
 
 ## Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch

@@ -5269,7 +5269,7 @@ async function loadMastersDoc() {
     } catch (e) { }
   }
   if (!S.me.full_name) { try { S.me.full_name = frappe.session.user_fullname || ''; } catch (e) { } }
-  if (!S.me.bo_phan) { try { S.me.bo_phan = localStorage.getItem('vgb_bp_' + S.user) || ''; } catch (e) { } }
+  if (!S.me.bo_phan) { try { S.me.bo_phan = localStorage.getItem('vgb_bp_' + S.user) || ''; S.me.bpNho = S.me.bo_phan ? 1 : 0; } catch (e) { } }
   try {
     var dp = await nenDemDanhSach('Department', { fields: ['name'], filters: { is_group: 0, disabled: 0 }, limit_page_length: 0 });
     if (dp && dp.length) DEPTS = dp.map(function (x) { return x.name; }).sort(function (a, b2) { return (deptRank(a) - deptRank(b2)) || (a < b2 ? -1 : 1); });
@@ -10844,12 +10844,12 @@ function scrStep1() {
     if (k === 'dept') {
       sheet('Bộ phận yêu cầu', DEPTS.map(function (x) { return { value: x, label: shortDep(x) }; }), d.bo_phan, function (o) {
         d.bo_phan = o.value;
-        /* Phiếu chụp hình do máy điền Marketing: đổi ở đây không đổi bộ phận nhớ sẵn của tài khoản. */
-        if (mrChup(d)) return scrStep1();
-        S.me.bo_phan = o.value;
-        if (syncUser()) {
-          try { localStorage.setItem('vgb_bp_' + S.user, o.value); } catch (x) { }
-          api('frappe.client.set_value', { doctype: 'User', name: S.user, fieldname: 'custom_phong_ban', value: o.value }).catch(function () { });
+        /* v1332: chọn ở đây chỉ cho phiếu này, không đổi bộ phận của tài khoản. Trước đây lập phiếu hộ bếp là
+           tài khoản thành người bếp, việc Đếm 10 món của kho hết giữ Ra ca (30/12/2026). Tài khoản chưa có bộ
+           phận thì máy này nhớ lần chọn gần nhất để điền sẵn phiếu sau. */
+        if (!mrChup(d) && (!S.me.bo_phan || S.me.bpNho)) {
+          S.me.bo_phan = o.value; S.me.bpNho = 1;
+          if (syncUser()) { try { localStorage.setItem('vgb_bp_' + S.user, o.value); } catch (x) { } }
         }
         scrStep1();
       }, true);
@@ -17463,6 +17463,9 @@ async function kkMoHomNay(kho, el) {
   try {
     var r = (await api('vagabond.kiem_ke.mo_phieu_hom_nay', { kho: kho })) || {};
     if (!r.name) { toast(r.ly_do || 'Hôm nay kho này không có món nào đến hạn đếm.'); return; }
+    /* v1332: máy chủ đã xét được đếm kho này (theo cả hồ sơ nhân sự) thì màn cho sửa số, khỏi khoá nhầm theo bộ phận tài khoản. */
+    S.me.khoGiu = S.me.khoGiu || [];
+    if (S.me.khoGiu.indexOf(kho) < 0) S.me.khoGiu.push(kho);
     go(function () { return scrKkDoc(r.name); });
   } catch (e) { toast(errMsg(e)); }
   finally { if (el) delete el.dataset.dang; }
@@ -34193,7 +34196,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1318';
+var APPVER = '1332';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
