@@ -235,6 +235,9 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 		o["status"] = tt
 	o.setdefault("status", TT_MOI)
 	o["status_name"] = TEN_TT[o["status"]]
+	if (o.get("cu_pancake") or {}).get("ck_chot"):
+		# Người sửa bớt ô Chuyển khoản, hay sao kê cũ vừa về: phần giữ từ Pancake không thể lớn hơn ô đó.
+		o["cu_pancake"]["ck_chot"] = min(so(o["cu_pancake"]["ck_chot"]), so(o.get("transfer_money")))
 	return tinh_tien(o)
 
 
@@ -264,7 +267,7 @@ def hien(ma, o, tao_vn, sua_vn):
 	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
 	o.pop("giam_diem", None)
 	if o.pop("cu_pancake", None):
-		o["don_pancake_cu"] = 1  # ghi_ngan_hang đọc
+		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or "")}  # ghi_ngan_hang đọc
 	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 
@@ -298,12 +301,21 @@ def ghi_ngan_hang(o, gd):
 	# Khoản đã ghi trước ở ô Chuyển khoản (Sales ghi tay, web ghi) nay sao kê báo về: chuyển sang phần sao
 	# kê chứ không cộng thêm. Khách chuyển thêm ngoài mã đơn thì Sales ghi lại tổng ở Ghi đã trả.
 	tay = so(o.get("transfer_money"))
-	# Đơn cũ chép từ Pancake (v1338): lúc chép đã khớp mọi dòng sao kê có sẵn. Khoản tới sau đúng bằng số còn nợ, khác số đã
-	# ghi, là lần trả mới của khách, không phải khoản cũ về muộn.
-	tra_moi = bool(o.get("don_pancake_cu")) and them == so(o.get("con_thu")) and them != tay
-	if tay > 0 and them > 0 and not tra_moi:
-		ra["transfer_money"] = _tron(max(0, tay - them))
+	# Đơn cũ chép từ Pancake (v1338): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
+	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó.
+	chot = o.get("pancake_chot") or {}
+	them_cu = sum(max(0, moi[g["name"]] - so((o.get("bank_payments") or {}).get(g["name"]))) for g in gd
+		if g["name"] in moi and truoc_moc(g, chot.get("moc"))) if chot else 0
+	bo = min(tay, them_cu)
+	bo += min(max(0, tay - bo - max(0, so(chot.get("ck")) - bo)), them - them_cu)
+	if bo > 0:
+		ra["transfer_money"] = _tron(tay - bo)
 	return ra
+
+
+def truoc_moc(g, moc):
+	"""Dòng sao kê có giờ giao dịch không muộn hơn mốc (bản đơn Pancake mà ERP đã chép)."""
+	return bool(moc) and str(g.get("gio") or g.get("luc") or "")[:19] <= str(moc)[:19]
 
 
 def tu_ngan_hang(o):

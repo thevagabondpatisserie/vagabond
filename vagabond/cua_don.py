@@ -498,8 +498,8 @@ def quet_tien(chi=None):
 def _ghi_tien(ma, ten_gd):
 	from vagabond.chiem_sao_ke import ghi_nhieu_ma  # gồm cả mã bill quầy
 
-	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19]} for r in frappe.get_all("Bank Transaction",
-		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "description"],
+	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19], "gio": str(r.get("vgb_gio_gd") or r.creation)[:19]} for r in frappe.get_all("Bank Transaction",
+		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "vgb_gio_gd", "description"],
 		order_by="creation asc", limit_page_length=0) if not ghi_nhieu_ma(r.description)]
 	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,))
 	o = doc(ma)

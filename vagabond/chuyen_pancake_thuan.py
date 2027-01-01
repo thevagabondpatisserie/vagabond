@@ -1,8 +1,8 @@
 """Chép đơn và ảnh còn nằm bên Pancake về ERP (anh Việt 01/01/2027: "pancake là dẹp rồi nha"). Phần THUẦN.
 
 Đơn cũ giữ nguyên mã số, vào cùng sổ với đơn VGB (Vagabond So Don). Hai dạng lưu:
-  - đơn còn phải giao: đổi sang đúng dạng của sổ đơn ERP (chuan), để sửa, thu tiền, in đều chạy như đơn VGB;
-  - đơn đã giao hay đã huỷ: giữ nguyên bản Pancake (nguyen), chỉ để đọc lại. Có người sửa thì lúc đó mới đổi dạng.
+  - đơn còn phải giao hay còn phải thu: đổi sang đúng dạng của sổ đơn ERP (chuan), để sửa, thu tiền, in đều chạy như đơn VGB;
+  - đơn đã giao đủ tiền, đã hoàn hay đã huỷ: giữ nguyên bản Pancake (nguyen), chỉ để đọc lại. Có người sửa thì lúc đó mới đổi dạng.
 Tổng khách phải trả và số khách đã trả lấy theo Pancake tới từng đồng, không tính lại theo giá hôm nay."""
 
 import datetime
@@ -38,6 +38,11 @@ def ma(o):
 
 def da_xong(o):
 	return _int(o.get("status")) in TT_XONG
+
+
+def giu_nguyen(o):
+	"""Đơn không còn việc gì: chỉ để đọc lại. Đơn đã giao mà khách còn nợ thì chưa xong, tiền về vẫn phải ghi."""
+	return da_xong(o) and (_int(o.get("status")) not in (S.TT_DA_NHAN, 16) or gia_pancake.con_phai_thu(o) < 1)
 
 
 def chu_ky(o):
@@ -79,8 +84,16 @@ def _dong(x, i):
 		total_discount=S._tron(gia_pancake.giam_moi_don_vi(gia, giam, pt) * sl))
 
 
-def chuan(o, gd=()):
-	"""Đơn dạng Pancake -> dạng sổ đơn ERP. gd: [{name, tien, luc}] các dòng sao kê đã về mang mã đơn này.
+def _khoan_pancake(o):
+	"""Số tiền từng khoản ngân hàng mà chính Pancake đã ghi trên đơn."""
+	bp = o.get("bank_payments") or []
+	ra = [S._tron((v.get("amount") or v.get("money")) if isinstance(v, dict) else v) for v in (bp.values() if isinstance(bp, dict) else bp)]
+	return [x for x in ra if x > 0]
+
+
+def chuan(o, gd=(), moc=""):
+	"""Đơn dạng Pancake -> dạng sổ đơn ERP. gd: [{name, tien, luc, gio}] các dòng sao kê đã về mang mã đơn này.
+	moc: giờ Việt Nam của bản đơn đang đọc. Tiền chuyển sau mốc mà Pancake chưa ghi thì là tiền thêm, không nằm trong số đã trả.
 
 	Tiền ngân hàng ghi lại theo TÊN dòng sao kê của ERP: nhịp dò tiền thấy đúng các dòng đó thì không cộng lần nữa. Phần Pancake
 	ghi là đã trả mà sao kê không thấy thì nằm ở ô Chuyển khoản, như khi Sales ghi tay."""
@@ -95,7 +108,16 @@ def chuan(o, gd=()):
 	o["items"] = [_dong(x, i) for i, x in enumerate(x for x in o.get("items") or [] if S.so(x.get("quantity")) > 0)]
 	ngan_hang = {g["name"]: S._tron(g["tien"]) for g in gd or [] if S._tron(g["tien"]) > 0}
 	khac = sum(max(0, S._tron(o.get(k))) for k in S.O_TIEN if k != "transfer_money")
-	o.update(bank_payments=ngan_hang, transfer_money=max(0, tra - khac - sum(ngan_hang.values())), tra_truoc=0,
+	da_ghi, sau = _khoan_pancake(o), 0
+	for g in sorted(gd or [], key=lambda g: str(g.get("gio") or g.get("luc") or "")):
+		v = ngan_hang.get(g["name"])
+		if v and v in da_ghi:
+			da_ghi.remove(v)
+		elif v and moc and not S.truoc_moc(g, moc):
+			sau += v
+	ck = max(0, tra - khac - (sum(ngan_hang.values()) - sau))
+	cu.update(ck_chot=ck, moc=str(moc or "")[:19])
+	o.update(bank_payments=ngan_hang, transfer_money=ck, tra_truoc=0,
 		payment_purchase_histories=[{"type": "mbbank", "amount": ngan_hang[g["name"]], "date": str(g.get("luc") or ""), "result_code": "00",
 			"transaction_id": g["name"]} for g in gd or [] if g["name"] in ngan_hang])
 	o["total_discount"], o["surcharge"] = max(0, S._tron(o.get("total_discount"))), max(0, S._tron(o.get("surcharge")))

@@ -194,7 +194,7 @@ def _chep(ds):
 			if not cu or str(o.get("updated_at") or "") >= str(cu.get("updated_at") or ""):
 				don[T.ma(o)] = o
 	ra, ngay = [], set()
-	can_tien = [m for m, o in don.items() if not T.da_xong(o)]
+	can_tien = [m for m, o in don.items() if not T.giu_nguyen(o)]
 	tien = _sao_ke(can_tien)
 	for m, o in sorted(don.items()):
 		v = _ghi_mot(m, o, tien.get(m) or [])
@@ -224,10 +224,10 @@ def _ghi_mot(m, o, gd):
 	if not v:
 		return ""
 	luu = T.gon(o)
-	if T.da_xong(o):
+	if T.giu_nguyen(o):
 		cot = dict(T.tim_cot(luu), cu_nguyen=1)
 	else:
-		luu = T.chuan(luu, gd)
+		luu = T.chuan(luu, gd, _gio_vn(o.get("updated_at")) or now_datetime())
 		cot = dict(S.o_tim(luu), cu_nguyen=0)
 	d = frappe.get_doc(cua_don.DT, m) if r else frappe.new_doc(cua_don.DT)
 	d.update(dict(cot, giao_luc=cua_don._giao_vn(o), ma_cu=T.ma_tim(luu), nguon=str(o.get("order_sources_name") or o.get("account_name") or "Pancake")[:140],
@@ -252,7 +252,7 @@ def _gio_vn(v):
 
 
 def _sao_ke(ma):
-	"""{mã đơn: [{name, tien, luc}]} các dòng sao kê mang đúng một mã đơn."""
+	"""{mã đơn: [{name, tien, luc, gio}]} các dòng sao kê mang đúng một mã đơn."""
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.chiem_sao_ke import ghi_nhieu_ma
 	from vagabond.lib import cfg
@@ -263,16 +263,16 @@ def _sao_ke(ma):
 		theo = _sepay_theo_don(shop, ma[i:i + 100], nem=True)
 		ten = sorted({g for x in theo.values() for g in x.get("gd") or []})
 		dong = {r.name: r for r in frappe.get_all("Bank Transaction", filters={"name": ["in", ten or [""]]},
-			fields=["name", "deposit", "withdrawal", "creation", "description"], limit_page_length=0)}
+			fields=["name", "deposit", "withdrawal", "creation", "vgb_gio_gd", "description"], limit_page_length=0)}
 		for m, x in theo.items():
 			ds = [dong[g] for g in x.get("gd") or [] if g in dong and not ghi_nhieu_ma(dong[g].description)]
-			ra[str(m)] = [{"name": g.name, "tien": (g.deposit or 0) - (g.withdrawal or 0), "luc": str(g.creation)[:19]} for g in ds]
+			ra[str(m)] = [{"name": g.name, "tien": (g.deposit or 0) - (g.withdrawal or 0), "luc": str(g.creation)[:19], "gio": str(g.vgb_gio_gd or g.creation)[:19]} for g in ds]
 	return ra
 
 
 def doi_dang(ma, o):
 	"""Đơn cũ đang giữ nguyên bản Pancake mà có người sửa: đổi sang dạng của sổ đơn ERP trước khi sửa."""
-	return T.chuan(o, _sao_ke([ma]).get(ma) or [])
+	return T.chuan(o, _sao_ke([ma]).get(ma) or [], _gio_vn((o.get(T.KHOA) or {}).get("luc")) or now_datetime())
 
 
 # ---------------------------------------------------------------- ảnh

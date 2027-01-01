@@ -166,16 +166,44 @@ def _hai_ma():
 		la(cau or "trống", (S.nhieu_ma(cau), chiem_sao_ke.ghi_nhieu_ma(cau)), (mong, mong))
 
 
-@ca("v1338 đơn cũ đã ghi trả trước một phần: khoản mới đúng bằng số còn nợ thì cộng thêm; khoản cũ về muộn thì không cộng hai lần; đơn VGB giữ luật cũ")
+@ca("v1338 đơn cũ đã trả trước: tiền chuyển sau mốc chép luôn cộng thêm (đủ, một phần, dư, nhiều đợt, đúng bằng cọc); khoản cũ về muộn không cộng hai lần; đơn VGB giữ luật cũ")
 def _tra_them():
-	# Đi qua hien như cua_don.doc trả, không dựng tay: bản dựng tay từng che mất lỗi dấu đơn cũ bị bỏ ở hien.
-	qua = lambda o: S.hien("913380001", o, datetime.datetime(2027, 1, 1), datetime.datetime(2027, 1, 1))  # noqa: E731
-	o = {"cu_pancake": {"nguyen": 0}, "transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
-	gh = lambda o, n: S.ghi_ngan_hang(qua(o), [{"name": "G1", "tien": n}]).get("transfer_money", "giữ")  # noqa: E731
-	la("trả nốt", gh(o, 230000), "giữ")
-	la("khoản cũ về muộn", gh(o, 100000), 0)
-	la("cọc một nửa, chưa rõ khoản nào: không cộng hai lần", gh(dict(o, transfer_money=165000, con_thu=165000), 165000), 0)
-	la("đơn VGB", gh(dict(o, cu_pancake=None), 230000), 0)
+	# Đi đúng đường thật: chuan lúc chép, hien như cua_don.doc trả, ghi_ngan_hang, rồi ap_than như cua_don.sua.
+	TRUOC, SAU, MOC = "2026-12-30 09:00:00", "2027-01-02 09:00:00", "2026-12-30 10:00:00"
+	luc = datetime.datetime(2027, 1, 1)
+
+	def chay(coc, *dot, san=(), tay=None, **k):
+		o = T.chuan(T.gon(_don(total_price=550000, total_price_after_sub_discount=550000, transfer_money=coc, **k)), list(san), MOC)
+		if tay is not None:
+			o = S.ap_than(o, {"transfer_money": tay}, {}, {})
+		gd = list(san)
+		for n, tien, gio in dot:
+			gd.append({"name": n, "tien": tien, "luc": SAU, "gio": gio})
+			for _ in range(2):
+				than = S.ghi_ngan_hang(S.hien("900001", o, luc, luc), gd)
+				o = S.ap_than(o, than, {}, {}) if than else o
+		return o["prepaid"], o["con_thu"]
+	la("trả nốt", chay(100000, ("G1", 450000, SAU)), (550000, 0))
+	la("trả một phần", chay(100000, ("G1", 150000, SAU)), (250000, 300000))
+	la("trả hai đợt", chay(100000, ("G1", 150000, SAU), ("G2", 300000, SAU)), (550000, 0))
+	la("trả dư", chay(100000, ("G1", 500000, SAU)), (600000, 0))
+	la("nửa còn lại đúng bằng nửa đã cọc", chay(275000, ("G1", 275000, SAU)), (550000, 0))
+	la("khoản cọc về sao kê muộn", chay(100000, ("G1", 100000, TRUOC)), (100000, 450000))
+	la("cọc về muộn rồi trả nốt", chay(100000, ("G1", 100000, TRUOC), ("G2", 450000, SAU)), (550000, 0))
+	la("Sales ghi tay khoản mới, sao kê báo sau", chay(100000, ("G1", 150000, SAU), tay=250000), (250000, 300000))
+	moi = {"name": "G0", "tien": 150000, "luc": SAU, "gio": SAU}
+	la("tiền mới tới trước lượt chép, Pancake chưa ghi", chay(100000, san=[moi]), (250000, 300000))
+	la("Pancake đã ghi khoản đó", chay(0, san=[moi], bank_payments={"MBB_1": 150000}, prepaid=150000), (150000, 400000))
+	la("sao kê trước mốc là tiền Pancake đã tính", chay(100000, san=[dict(moi, tien=100000, gio=TRUOC)]), (100000, 450000))
+	vgb = {"transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
+	la("đơn VGB", S.ghi_ngan_hang(S.hien("VGB2701E0001", vgb, luc, luc), [{"name": "G1", "tien": 230000}])["transfer_money"], 0)
+
+
+@ca("v1338 đơn đã giao còn nợ thì vẫn dò tiền; đã giao đủ tiền, đã hoàn, đã huỷ thì chỉ giữ để đọc")
+def _da_giao_con_no():
+	k = {"total_price": 550000, "total_price_after_sub_discount": 550000}
+	for tt, tra, mong in ((3, 100000, False), (16, 100000, False), (3, 550000, True), (4, 0, True), (5, 0, True), (6, 0, True), (7, 0, True), (1, 550000, False)):
+		la("trạng thái %s đã trả %s" % (tt, tra), T.giu_nguyen(_don(status=tt, transfer_money=tra, **k)), mong)
 
 
 @ca("v1338 khoảng quá 1.000 đơn thì chẻ đôi, không kẹt; lỗi khác vẫn báo ra")

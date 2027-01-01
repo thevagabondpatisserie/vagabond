@@ -94,7 +94,7 @@ def _chep():
 
 	mon = _mon(None)
 	frappe.db.set_value("Item", mon, {"standard_rate": 200000, "item_name": "Bánh kiểm 1338"}, update_modified=False)
-	kho = {A: _don(A, mon), B: _don(B, mon, status=3)}
+	kho = {A: _don(A, mon), B: _don(B, mon, status=3, transfer_money=330000)}
 	so = lambda: (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"), frappe.db.count("Payment Entry"))  # noqa: E731
 	truoc = so()
 	with _canh(kho) as (tt, chuong):
@@ -173,5 +173,20 @@ def _hai_ma():
 			la("không tự chia", no(), [(100000, 230000)] * 2)
 		_sao_ke(ba, 230000, "CK S1338O%sT1" % M)
 		khong_nem("quét khoản rõ", lambda: C.quet_tien([A, M]))
-		la("vào đúng đơn", no()[0], (100000, 230000))
-		la("đơn kia đủ tiền", no()[1][1], 0)
+		la("vào đúng đơn", no(), [(100000, 230000), (330000, 0)])
+
+
+@ca("v1338 đơn cũ trả nhiều đợt, đơn đã giao còn nợ: tiền về sau khi ngắt cộng đủ vào phần đã cọc, quét lại không cộng nữa")
+def _nhieu_dot():
+	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
+	with _canh({A: _don(A, mon), M: _don(M, mon, status=3)}) as (tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		khong_nem("một lượt", P.mot_luot)
+		for o in (A, M):
+			frappe.db.set_value(C.DT, o, "giao_luc", frappe.utils.now_datetime(), update_modified=False)
+		no = lambda: [(C.doc(o)["prepaid"], C.doc(o)["con_thu"]) for o in (A, M)]  # noqa: E731
+		for tien, mong in ((150000, (250000, 80000)), (80000, (330000, 0))):
+			_sao_ke(ba, tien, "CK S1338O%sT1" % A)
+			_sao_ke(ba, tien, "CK S1338O%sT1" % M)
+			for _ in range(2):
+				khong_nem("quét", lambda: C.quet_tien([A, M]))
+				la("sau khi về %s" % tien, no(), [mong] * 2)
