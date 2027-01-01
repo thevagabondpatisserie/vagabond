@@ -798,7 +798,7 @@ Tên đúng như trong hộp Chọn tin nhận.
 | 20:30 | Tổng yêu cầu sản xuất cho ngày mai (20:30) | Bếp |
 | 20:45 | Thiếu nguyên liệu cho yêu cầu ngày mai (20:45) | Bếp |
 | 21:00 | Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00) | Bếp |
-| Ngay khi ghi sổ | Nhật ký kho, bếp, thu mua, kế toán: đọc ở chuông app, không gửi nhóm Zalo | Từng bộ phận |
+| Khi ghi sổ | Nhật ký cuối ngày, chỉ ở chuông app | Từng bộ phận |
 | 23:00 | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | Kho |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Ban giám đốc |
 | 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 | Kế toán |
