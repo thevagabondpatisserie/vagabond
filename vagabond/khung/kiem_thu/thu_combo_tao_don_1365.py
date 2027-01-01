@@ -156,6 +156,13 @@ def _():
 	la("bảng chọn vị: đúng nơi nhận món, có ảnh, chưa đủ vị thì chưa trả về", k["bang"], [[True, True, True, None, ["A", "D"]]] * 2)
 
 
+@ca("v1365 thẻ Tạo đơn, bấm trên cả trang: Thêm món, combo, chọn vị, nhận tổng máy chủ, lưu nháp, Bỏ combo")
+def _():
+	trang = os.path.join(os.path.dirname(__file__), "gia_lap_trang.js")
+	r = subprocess.run(["node", trang, "--combo-the-don"], capture_output=True, text=True, timeout=120)
+	la("đi hết chuỗi bấm", (r.returncode, r.stdout.strip(), r.stderr[-600:]), (0, "combo-the-don: đạt", ""))
+
+
 @ca("v1365 lượt bán combo: hoá đơn ghi sổ thì ghi một lượt; phiếu trả hàng, đã ghi rồi, đơn không combo, hàng tặng thì không")
 def _():
 	from vagabond import khuyen_mai as K

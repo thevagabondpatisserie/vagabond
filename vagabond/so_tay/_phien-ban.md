@@ -24,6 +24,11 @@ Mới: Thẻ Tạo đơn, Sửa đơn thêm được combo: chọn vị theo ý 
 Sửa: Bảng chọn món của combo có ảnh bánh ở thẻ Tạo đơn, chữ to hơn. | Lên đơn có combo ở thẻ Tạo đơn
 Việc Sales / Quầy: Khách đặt combo thì bấm Thêm món, combo, chọn combo và vị. Đừng tự gõ tiền giảm. | Lên đơn có combo ở thẻ Tạo đơn
 
+## v1364
+- Ghi cuốc xe đặt trên app của hãng
+Mới: Dán nhầm link chuyến xe của khách khác, máy báo đỏ xe giao cho ai và có nút chuyển sang đúng đơn. Link máy chưa đọc được thì hỏi lại tên khách trước khi lưu. | Ghi cuốc xe đặt trên app của hãng
+Việc Sales / Quầy: Dán link xe mà thấy khung đỏ Nhầm khách thì bấm Chuyển sang đơn đúng, không cần dán lại. Link Be, Grab thì đọc tên khách máy hỏi rồi mới bấm Đúng, lưu. | Ghi cuốc xe đặt trên app của hãng
+
 ## v1363
 - Đăng ký ca
 Mới: Một ngày đăng ký được nhiều ca, kể cả ca trùng giờ như ca sáng và ca chiều, để người phụ trách chọn một. | Đăng ký ca
