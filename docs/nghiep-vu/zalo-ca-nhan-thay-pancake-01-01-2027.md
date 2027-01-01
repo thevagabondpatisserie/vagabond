@@ -1,6 +1,6 @@
 # Đường thay Pancake cho Zalo cá nhân (đề xuất 01/01/2027)
 
-Trạng thái: ĐỀ XUẤT, chờ anh Việt chọn. Chưa nối, chưa đổi kênh nào. Zalo cá nhân và TikTok vẫn qua Pancake tới khi có đường thay (anh Việt 01/01/2027).
+Trạng thái: ngày 01/01/2027 anh Việt chọn THỬ đường B bằng một số phụ không có khách, sau khi đã biết rủi ro điều 4.7. Bản thử chạy tách khỏi app; chưa có lời cho nối số đang có khách. Phần "Khuyên chọn: A" bên dưới là đề xuất trước khi anh chọn. Chưa nối, chưa đổi kênh nào. Zalo cá nhân và TikTok vẫn qua Pancake tới khi có đường thay (anh Việt 01/01/2027).
 
 ## Câu hỏi
 Zalo cá nhân không có API chính thức, Pancake cũng đăng nhập qua mã QR. Có nên tự viết phần đó để bỏ Pancake không?
