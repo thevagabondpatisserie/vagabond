@@ -86,7 +86,8 @@ def _chon():
 	la("tin không mã thì không người nào", chat(None), [])
 	ma_kt = next(m for m, v in kz.TIN.items() if v[0] == "Hoá đơn, kế toán" and kz.GOP.get(m))
 	la("tin kế toán không tới ai trong ba người", chat(ma_kt), [])
-	for m in kz.CHI_KHI_TICH:
+	# v1382: nhật ký cuối ngày cũng chỉ-khi-tích (chặn nhóm để trống), nhưng người nối riêng vẫn nhận theo bộ phận.
+	for m in kz.CHI_KHI_TICH - set(kz.tin_gop.NHAT_KY):
 		la("tin chỉ-khi-tích %s chỉ tới giám đốc" % m, chat(m), ["u-gd"] if kz.GOP.get(m) in zr.tach_ds(bgd["tin_nhan"]) else [])
 
 

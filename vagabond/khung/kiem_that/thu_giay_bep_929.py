@@ -207,7 +207,7 @@ def _ycsx():
 	sl = giay_bep.tep_ycsx(ngay, "so_lenh")
 	la("số tờ in bằng số tờ màn báo", (sl["so_to"], sl["html"].count('<div class="to">')), (t["lenh_to"], t["lenh_to"]))
 	dung("có hai bánh, không có BTP", ">%s<" % mon in sl["html"] and ">%s<" % mon_trong in sl["html"] and btp not in sl["html"])
-	dung("Yêu cầu là 8, có nơi nhận", '<td class="">8<span' in sl["html"] and "<small>Cho: " in sl["html"])
+	dung("Yêu cầu là 8, có nơi nhận", '<td class="">8<span' in sl["html"] and "<small>Cho " in sl["html"])
 	la("so với giấy dùng cùng số", {x["ma"]: x["can"] for x in giay_bep.yeu_cau_banh(ngay)}.get(mon), 8.0)
 	dung("phiếu thành phẩm in số phiếu cần", "cần 8</span>" in giay_bep.tep_can_me_chon(json.dumps([mon]), 0, ngay)["html"])
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):

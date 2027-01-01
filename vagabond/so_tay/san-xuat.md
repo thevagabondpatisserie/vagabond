@@ -406,7 +406,7 @@ Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, l
 | Bếp trưởng, Bếp phó, nhân viên bếp | In giấy cho bếp (/in-giay-cho-bep) | [[Sổ lệnh sản xuất có sẵn thành phẩm]] |
 
 **Các bước**
-1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, và dòng "Cho:" ghi bánh đó cho nơi nào.
+1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, và dòng "Cho" ghi bánh đó cho nơi nào.
 2. Cuối ngày đếm bánh, ghi vào cột ★ LÀM XONG. Mỗi món một dòng, không chia theo nơi nhận.
 3. Có bánh hỏng thì ghi cột Hỏng, bỏ.
 4. Làm ít hơn số cần thì tích một ô ở cột Thiếu vì: Hỏng, Thiếu nguyên liệu, Dời ngày, Khác.

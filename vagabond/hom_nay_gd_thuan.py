@@ -171,6 +171,21 @@ NEN_LAM = {
 	"xe_giao": "Mang xe đi làm, xong khai ở Chi phí xăng xe - sửa xe.",
 }
 NEN_LAM_CHUNG = "Mở ra xem rồi xử lý."
+# Một loại việc gồm nhiều việc khác nhau (ô `muc` của dòng) thì mỗi việc một câu: khoản khai chờ duyệt không phải là mang xe đi làm.
+NEN_LAM_MUC = {
+	("xe_giao", "duyet"): "Xem ảnh hoá đơn và khoản khai trước: đúng thì duyệt, khai trùng hay sai thì từ chối.",
+	("xe_giao", "km"): "Chụp đồng hồ xe, app tự điền số km.",
+	("xe_giao", "bao_hiem"): "Mua bảo hiểm mới rồi chụp giấy vào hồ sơ xe.",
+	("xe_giao", "kiem_dinh"): "Mang xe đi kiểm định khí thải rồi chụp giấy vào hồ sơ xe.",
+}
+
+
+def nen_lam(x):
+	"""THUẦN: câu Nên làm của một dòng việc, theo đúng việc trong loại trước, rồi mới theo loại."""
+	loai = "tra_truoc" if x.get("loai") == "ho_so_tt" else x.get("loai")
+	return NEN_LAM_MUC.get((loai, x.get("muc"))) or NEN_LAM.get(loai, NEN_LAM_CHUNG)
+
+
 MAU_RA = {"Dat": ("Nên duyệt", "#067647"), "Can xem": ("Cần xem", "#b54708"), "Bi chan": ("Chưa nên duyệt", "#b42318")}
 
 
@@ -204,7 +219,7 @@ def cho_anh(ds, ra=None, dem_ns=None):
 		elif x.get("loai") == "ho_so_tt" and not x.get("phieu_chi"):
 			con.append(dict(x, de_xuat="Chưa rà được hồ sơ này. Mở hồ sơ xem trước khi duyệt."))
 		else:
-			con.append(dict(x, de_xuat=NEN_LAM.get("tra_truoc" if x.get("loai") == "ho_so_tt" else x.get("loai"), NEN_LAM_CHUNG)))
+			con.append(dict(x, de_xuat=nen_lam(x)))
 	if len(nen) > 1:
 		nen = [{"kieu": "ra", "loai": "ho_so_tt", "ma": "", "so": len(nen), "phu": "%d hồ sơ thanh toán duyệt được" % len(nen),
 			"nhom": "", "ngay": "", "tien": sum(float(x.get("tien") or 0) for x in nen), "nhan_tt": MAU_RA["Dat"][0], "mau": MAU_RA["Dat"][1],

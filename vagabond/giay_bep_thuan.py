@@ -815,10 +815,10 @@ def ten_noi_nhan(kho):
 
 
 def chu_noi_nhan(noi):
-	"""[(kho, số)] thành "Cho: A 15, B 5", số nhiều trước. Không có kho thì rỗng. THUẦN."""
+	"""[(kho, số)] thành "Cho A: 15, B: 5", số nhiều trước. Không có kho thì rỗng. THUẦN."""
 	ds = sorted(((ten_noi_nhan(k), float(s or 0)) for k, s in noi or []), key=lambda x: (-x[1], x[0]))
-	ds = ["%s %s" % (k, so_vn(s)) for k, s in ds if k and s > 0]
-	return "Cho: " + ", ".join(ds) if ds else ""
+	ds = ["%s: %s" % (k, so_vn(s)) for k, s in ds if k and s > 0]
+	return "Cho " + ", ".join(ds) if ds else ""
 
 
 SO_DONG_LENH, SO_DONG_LENH_TRONG = 16, 2

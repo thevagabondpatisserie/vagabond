@@ -2432,7 +2432,7 @@ window.DEM_BANH = (function () {
 	}
 	/* Một câu cho chính người đếm, xác nhận là vào số, không chờ ai khác. Không nói số hệ thống để khỏi chép theo. */
 	function hoiLech(ds) {
-		return window.confirm(ds.map(function (x) { return x.ten + ": đếm được " + x.dem + " cái"; }).join("\n") + "\nLệch hẳn so với hệ thống. Đếm đúng rồi thì bấm OK để lưu. Chưa chắc thì bấm Huỷ rồi đếm lại.");
+		return window.confirm(ds.map(function (x) { return x.ten + ": đếm được " + x.dem + " cái" + (x.nhac ? ". " + x.nhac : ""); }).join("\n") + "\nLệch hẳn so với hệ thống. Đếm đúng rồi thì bấm OK để lưu. Chưa chắc thì bấm Huỷ rồi đếm lại.");
 	}
 	function guiDem(pv, gui, giu) {
 		return pv.goi("luu_dem", { dong: JSON.stringify(gui) }).then(function (m) {

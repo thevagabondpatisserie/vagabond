@@ -475,7 +475,7 @@ def _so_lenh_1036():
 	dung("số trên phiếu vào Yêu cầu, ô đếm thật để trống", '<td class="">18<span class="dvr">cái</span></td><td class="vang"><span class="dvr">cái</span></td>' in h)
 	dung("đơn vị khác cái in đúng, thoát tên", '2,5<span class="dvr">kg</span>' in h and "Bánh &lt;cân&gt;" in h)
 	dung("ghi ngày cần, ngày làm để bếp ghi", "Bánh cần cho ngày 26/12/2026, từ 7 phiếu" in h and "Ngày làm:" in h)
-	la("tờ in sẵn: nơi nhận in dưới tên món, số nhiều trước, bỏ số 0", (h.count("<small>Cho: B &lt;x&gt; 17, Quầy thử 1</small>"), h.count("<small>Cho: Quầy thử 1</small>"), h.count("Cho: ")), (1, 1, 18))
+	la("tờ in sẵn: nơi nhận in dưới tên món, số nhiều trước, bỏ số 0", (h.count("<small>Cho B &lt;x&gt;: 17, Quầy thử: 1</small>"), h.count("<small>Cho Quầy thử: 1</small>"), h.count("<small>Cho ")), (1, 1, 18))
 	la("tờ in sẵn: mọi dòng có ô tích, cột yêu cầu ghi ngày cần", (h.count(g.O_THIEU), h.count("Yêu cầu<small>cho 26/12</small>"), h.count("Cần làm<small>")), (64, 4, 0))
 	la("tên nơi nhận gọn", [g.ten_noi_nhan(x) for x in ("Kho Cửa hàng A - TV", "Bếp - Lab - TV", "", None)], ["Cửa hàng A", "Bếp - Lab", "", ""])
 	la("chỉ tờ chưa khai bếp còn ô đánh dấu bếp", (h.count("☐ Pastry"), h.count("Món chưa khai bếp phụ trách")), (1, 1))
