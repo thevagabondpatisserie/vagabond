@@ -203,6 +203,29 @@ def _bon_g():
 		h.cd["bo_phan"][h.bp]["cham_4g"] = 1
 		la("ra ca ở xa", h.bam(0, "14:30", vt=xa)["cho_xac_nhan"], 0)
 		la("vào ca ở xa", h.bam(1, "05:55", vt=xa)["cho_xac_nhan"], 1)
-		la("ra ca không có định vị", h.bam(1, "14:30")["cho_xac_nhan"], 1)
+		la("ra ca không có định vị (v1337)", h.bam(1, "14:30")["cho_xac_nhan"], 0)
 		h.xep(2)
 		la("vào ca ở điểm làm", h.bam(2, "05:55", vt=gan)["cho_xac_nhan"], 0)
+
+
+@ca("v1337 thật (anh Việt 01/01/2027): Giao hàng Ra ca ở ngoài, không định vị, cài đặt Wifi hoặc định vị: ghi ngay, không có đơn; chọn làm thêm cũng không đẻ đơn tăng ca, đủ công ca; đơn Ra ca kẹt từ trước tự duyệt")
+def _giao_ra_ngay():
+	from vagabond import tang_ca as tc
+	from vagabond import tu_duyet_cham as td
+	with _dung(kiem="wifi_dinh_vi") as h:
+		a, b, c = h.xep(0), h.xep(1), h.xep(2)
+		h.bam(0, "05:58"), h.bam(1, "05:58"), h.bam(2, "05:58")
+		h.ip = BON_G
+		la("chưa bật 4G: chờ duyệt như bộ phận khác", h.bam(0, "15:30", vt=(10.5, 106.5))["cho_xac_nhan"], 1)
+		don = [x.name for x in h.don(a, "xac_nhan")]
+		la("một đơn, hệ thống chưa tự duyệt", (len(don), td.chay(don, h.bg)), (1, []))
+		h.cd["bo_phan"][h.bp].update({"cham_4g": 1, "khong_tang_ca": 1})
+		la("bật rồi thì đơn kẹt tự duyệt", (td.chay(don, h.bg), h.don(a, "xac_nhan")[0].trang_thai, h.doc(a).cho_xac_nhan), (don, yc.DA_DUYET, 0))
+		la("công của ca đó", (h.tinh(a)["k"], h.tinh(a)["cong"]), ("dung_gio", 1.0))
+		r = h.bam(1, "16:30", "lam_them")
+		la("ra ca ghi ngay, không đơn nào", (r["loai"], r["cho_xac_nhan"], r["them"], h.don(b, "xac_nhan"), h.don(b, "tang_ca"), _gio(h.doc(b).ra_luc)), ("Ra ca", 0, "", [], [], "16:30"))
+		la("đủ công ca, không giờ hệ số", (h.tinh(b)["k"], h.tinh(b)["cong"], h.tinh(b).get("tc_phut")), ("dung_gio", 1.0, None))
+		dung("gọi thẳng cửa gửi cũng bị chặn", "không gửi tăng ca" in _loi(tc.gui, b, 60, "Ca kiểm"))
+		h.bam(2, "10:00", "nghi")
+		r = h.bam(2, "14:30")
+		la("nghỉ giữa ca quên Vào lại: Ra ca vẫn ghi ngay", (r["loai"], r["cho_xac_nhan"], h.don(c, "xac_nhan")), ("Ra ca", 0, []))

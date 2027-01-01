@@ -116,6 +116,11 @@
     (nhân viên giao hàng) thì Ra ca, nghỉ, vào lại bằng 4G ở đâu cũng được, Vào ca bằng 4G phải có định vị ở điểm làm.
     Vẫn cần ảnh, đúng điện thoại, có định vị; thiếu thì chờ duyệt. Mạng 4G của các lượt này không bao giờ thành gợi ý
     Thêm mạng này (`cham_cong.bo_mang_4g`). Ca chốt: `thu_cham_hoi_1022`.
+  - 01/01/2027, v1337: anh Việt chọn giữ cách kiểm "Wifi hoặc định vị" (một trong hai đúng là đủ), thay câu chốt chỉ Wifi ở trên.
+  - 01/01/2027, v1337, anh Việt: "nhân viên giao hàng thì ra ca là ra ca thôi chứ duyệt làm gì. Giờ thì cứ tính 8 tiếng thôi, tăng ca làm gì".
+    Bộ phận bật Chấm công bằng 4G: Ra ca, nghỉ ở đâu, mạng nào cũng ghi ngay, kể cả không có định vị; Vào ca vẫn phải ở điểm làm, điện thoại
+    mới vẫn chờ duyệt. Ô Chỉ tính giờ trong ca của bộ phận tắt tăng ca (`cham_cong.co_tang_ca`). Bộ phận khác Ra ca ở ngoài (bán hội chợ) là
+    trường hợp hiếm, vẫn chờ duyệt.
 
 - **QT-44. Không ai mất công vì bấm lệch.** Anh Việt 24/12/2026: đừng để nhân viên phải ra ca rồi vào lại mới tính làm
   thêm; chấm công phải "nhân văn, có tình người, dễ thao tác". Anh chọn cả 4 màn, v1022:

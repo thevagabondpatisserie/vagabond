@@ -40,18 +40,24 @@ def diem_theo_mang(luot, diem_ds):
 	return next((d for d in diem_ds if luot.get("ip") and luot["ip"] in (d.get("ip") or [])), None)
 
 
-def xet(cd, diem_ds, luot, tb_tt, may_chung):
+def xet(cd, diem_ds, luot, tb_tt, may_chung, di_dong=""):
 	"""THUẦN: lượt chờ xác nhận này hệ thống tự duyệt được không. diem_ds: các điểm được chấm của ca.
 	tb_tt: tình trạng hiện tại của điện thoại đã chấm. may_chung: điện thoại đó còn chấm cho người khác.
+	di_dong="ra" (v1337): Ra ca của bộ phận chấm bằng 4G, không cần ở điểm làm.
 	Trả câu lý do duyệt (ghi vào đơn), hoặc "" là để người duyệt."""
 	ld = luot.get("ly_do_xac_nhan") or ""
-	if may_chung or "không đồng ý" in ld or cc.CHUA_VAO_LAI in ld:
+	if may_chung or "không đồng ý" in ld or (cc.CHUA_VAO_LAI in ld and di_dong != "ra"):
 		return ""
 	if cd["chup_anh"] and not luot.get("anh"):
 		return ""
 	vd, kd = _vi_tri(luot)
-	k = cc.kiem_dieu_kien(cd, diem_ds, luot.get("ip") or "", vd, kd, tb_tt, {"anh": 1, "vi_tri": 1, "thiet_bi": 1})
-	if k["chan"] or k["cho_duyet"] or not k["diem"]:
+	k = cc.kiem_dieu_kien(cd, diem_ds, luot.get("ip") or "", vd, kd, tb_tt, {"anh": 1, "vi_tri": 1, "thiet_bi": 1}, di_dong)
+	if k["chan"] or k["cho_duyet"]:
+		return ""
+	if di_dong == "ra":
+		return ", ".join(x for x in ("Ra ca của bộ phận chấm công bằng 4G", "đúng điện thoại đã đăng ký" if cd["chi_thiet_bi"] else "",
+			"có ảnh" if luot.get("anh") else "") if x)
+	if not k["diem"]:
 		return ""
 	gan = gan_nhat(luot, diem_ds)
 	if gan and gan[0] > max(XA_HAN_M, gan[1]["ban_kinh"]):
@@ -127,7 +133,7 @@ def bang_chung(cd, diem_ds, luot, tb_tt, may_chung, cung_mang, goi_y_mang):
 
 import frappe  # noqa: E402
 
-F_LUOT = ["name", "nhan_vien", "luc", "lich_ca", "ip", "vi_do", "kinh_do", "thiet_bi", "anh", "cho_xac_nhan", "ly_do_xac_nhan"]
+F_LUOT = ["name", "loai", "nhan_vien", "luc", "lich_ca", "ip", "vi_do", "kinh_do", "thiet_bi", "anh", "cho_xac_nhan", "ly_do_xac_nhan"]
 
 
 def _may_chung(ds):
@@ -215,7 +221,7 @@ def _mot(ma, bg):
 	"""Duyệt một đơn nếu đủ bằng chứng. Khoá đơn rồi khoá dòng lịch (cùng thứ tự với yeu_cau_ns.xu_ly)
 	trước mọi lượt đọc, nên quản lý vừa từ chối, vừa huỷ hay người chấm vừa Ra ca đều được thấy."""
 	from vagabond import yeu_cau_ns as yc
-	d = frappe.db.sql("select loai, trang_thai, nhan_vien, lich_ca, luot_cham from `tab%s` where name=%%s for update" % yc.DT, (ma,), as_dict=True)
+	d = frappe.db.sql("select loai, trang_thai, nhan_vien, bo_phan, lich_ca, luot_cham from `tab%s` where name=%%s for update" % yc.DT, (ma,), as_dict=True)
 	if not d or d[0].loai != "xac_nhan" or d[0].trang_thai != yc.CHO_DUYET:
 		return False
 	d = d[0]
@@ -229,7 +235,7 @@ def _mot(ma, bg):
 		return False
 	cd = cc._cd()
 	cau = xet(cd, cc._diem_cham(cd, lich[0], None), luot, cc.tinh_trang_tb(luot.thiet_bi, _tb_cua([luot.nhan_vien]).get(luot.nhan_vien, [])),
-		bool(_may_chung([luot])))
+		bool(_may_chung([luot])), cc.kieu_4g(cd, d.bo_phan, "ra") if luot.loai in ("Ra ca", cc.NGHI_GIUA) else "")
 	if not cau:
 		return False
 	doc = frappe.get_doc(yc.DT, ma)
