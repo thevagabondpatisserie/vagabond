@@ -4974,7 +4974,7 @@ Từ khoá: lịch sử thanh toán, ngày trả tiền, khách trả lúc nào,
 
 **Các bước**
 1. Mở Đơn hàng, tìm đơn, bấm vào đơn.
-2. Kéo tới mục Thanh toán, xem Lịch sử thanh toán ngay dưới dòng Đã trả. Mỗi dòng là một khoản: ngày giờ, cách trả, số tiền.
+2. Kéo tới mục Thanh toán, bấm dòng Lịch sử thanh toán ngay dưới dòng Đã trả để mở. Mỗi dòng là một khoản: ngày giờ, cách trả, số tiền.
 
 **Lưu ý**
 - Chuyển khoản lấy giờ ngân hàng ghi tiền về. Thẻ OnePay lấy giờ hệ thống ghi nhận.

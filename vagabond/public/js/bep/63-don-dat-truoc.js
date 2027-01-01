@@ -2107,16 +2107,19 @@ async function ddeDoiCach() {
   if (!k || k === c.ma || dde !== d) return;
   return ddeGui('vagabond.don_erp.doi_cach', { ma: d.ma, cach: k });
 }
-/* Lịch sử thanh toán: từng khoản kèm ngày giờ (Loan Anh 01/01/2027). Khoản máy tự nối giữ dòng riêng vì có nút Gỡ. */
+/* Lịch sử thanh toán: từng khoản kèm ngày giờ (Loan Anh 01/01/2027). Từ hai khoản thì thu về một dòng đếm số, bấm mới mở
+   (nguyên tắc 17). Khoản máy tự nối vẫn có dòng riêng bên dưới vì có nút Gỡ; chỉ có khoản đó thì không lặp lại. */
 function ddeLanTra(don, ghi) {
-  var noi = don.noi || [], co = {};
+  var noi = don.noi || [], ds = don.lan_tra || [], co = {}, nen = 'data-dde-lan style="background:#f8fafc;border-radius:12px;padding:2px 12px;margin:6px 0"';
   noi.forEach(function (x) { co[x.gd] = 1; });
-  var ds = (don.lan_tra || []).filter(function (x) { return !co[x.gd]; });
-  return (ds.length ? '<div data-dde-lan style="background:#f8fafc;border-radius:12px;padding:8px 12px;margin:6px 0"><div style="font-size:13px;color:#667085">Lịch sử thanh toán</div>' + ds.map(function (x) {
-    var l = String(x.luc || ''), g = l.length >= 16 ? l.slice(8, 10) + '/' + l.slice(5, 7) + '/' + l.slice(0, 4) + ' ' + l.slice(11, 16) : '';
-    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;line-height:1.4"><span style="min-width:0"><b>' + (g || 'Chưa rõ ngày') + '</b><span style="display:block;font-size:13px;color:#475467">' + h(x.cach) +
+  if (ds.every(function (x) { return co[x.gd]; })) ds = [];
+  var ngay = function (x) { var l = String(x.luc || ''); return l.length >= 16 ? l.slice(8, 10) + '/' + l.slice(5, 7) + '/' + l.slice(0, 4) + ' ' + l.slice(11, 16) : ''; };
+  var dong = ds.map(function (x) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;line-height:1.4"><span style="min-width:0"><b>' + (ngay(x) || 'Chưa rõ ngày') + '</b><span style="display:block;font-size:13px;color:#475467">' + h(x.cach) +
       (x.tay ? ', Sales ghi' : x.quay ? ', chưa gộp vào Đã trả' : '') + '</span></span><b style="flex:none">' + money(x.tien) + ' đ</b></div>';
-  }).join('') + '</div>' : '') + noi.map(function (x) { return ddeDongNoi(x, ghi); }).join('');
+  }).join('');
+  return (ds.length > 1 ? '<details ' + nen + '><summary style="min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer"><span>Lịch sử thanh toán</span><b style="flex:none">' + ds.length + ' khoản ▾</b></summary>' + dong + '</details>' :
+    dong ? '<div ' + nen + '>' + dong + '</div>' : '') + noi.map(function (x) { return ddeDongNoi(x, ghi); }).join('');
 }
 /* v1128: khoản chuyển khoản không ghi mã đơn, máy nối theo số tiền và giờ. Nối nhầm thì gỡ được. */
 function ddeDongNoi(x, ghi) {

@@ -19,7 +19,8 @@ module.exports = [
     await mo(t); await t.click('[data-sddthe$="VGB2611E0202"] [data-sddviec]'); await t.waitForSelector('.shi'); await t.waitForTimeout(300);
     await t.evaluate(function () { [].slice.call(document.querySelectorAll('.shi')).filter(function (x) { return /District 1/.test(x.textContent); })[0].click(); });
     await t.waitForSelector('text=Khách đổi sang District 1'); await t.waitForTimeout(400); } },
-  { ten: 'lich-su', cho: '.gwrap', du_lieu: dlX, mo: async function (t) { await xem.mo(t); await t.evaluate(function () { document.querySelector('[data-dde-lan]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300);
+  { ten: 'lich-su-gon', cho: '.gwrap', du_lieu: dlX, mo: async function (t) { await xem.mo(t); await t.evaluate(function () { document.querySelector('[data-dde-lan]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); } },
+  { ten: 'lich-su', cho: '.gwrap', du_lieu: dlX, mo: async function (t) { await xem.mo(t); await t.click('[data-dde-lan] summary'); await t.evaluate(function () { document.querySelector('[data-dde-lan]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300);
     var o = await t.evaluate(function () { return [document.scrollingElement.scrollWidth - innerWidth, Math.min.apply(null, [].slice.call(document.querySelectorAll('[data-dde-lan] *')).map(function (x) { return parseFloat(getComputedStyle(x).fontSize); }))]; });
     if (o[0] > 0 || o[1] < 13) throw new Error('tràn hoặc chữ nhỏ: ' + o.join(' ')); } }
 ];
