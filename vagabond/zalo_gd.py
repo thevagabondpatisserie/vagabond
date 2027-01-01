@@ -278,8 +278,13 @@ def _doc_cuoc(c, trang, tok, h, ten):
 	lui = max(tu, nay - 86400)
 	ds, _d = PT._tin_cua(trang, tok, h["id"], lui)
 	tin = lambda moc: P.doc_tin(P.RIENG, trang, h, ds, moc)  # noqa: E731
+
+	def gan():
+		"""Ba ngày gần nhất. Tin chờ đã cũ hơn thì lấy từ lúc bật, không thì đọc lại một cuộc cũ lại tưởng đã trả lời."""
+		ra = T.rut_tin(tin(nay - LUI_NGU_CANH))
+		return ra if T.chua_dap(ra) else T.rut_tin(tin(tu))
 	if not duoc_doc(c, ten, P.ten_khach(h, trang)):
-		return T.rut_tin(tin(nay - LUI_NGU_CANH)), None, 0
+		return gan(), None, 0
 	nho, thieu, moi = _mo(frappe.db.get_value(DT_TIN, ten, "kin"), c.chu), 0, T.gon_tin(tin(tu))
 	cu, xa = nho.get("cho"), max(tu, nay - LUI_CHO)
 	if cu is None and xa < lui and not any(x["ra"] for x in moi):
@@ -292,7 +297,7 @@ def _doc_cuoc(c, trang, tok, h, ten):
 	cho = T.gop_cho(cu, moi, min([P.giay_utc(m.get("inserted_at")) for m in ds] or [nay]) * 1000)
 	# Đã thiếu từ lượt trước thì vẫn thiếu, tới khi giám đốc nhắn vào chat đó.
 	thieu = thieu or len(cho) > T.SO_CHO or (cint(nho.get("thieu")) and not any(x["ra"] for x in moi))
-	return T.rut_tin(tin(nay - LUI_NGU_CANH)), cho[-T.SO_CHO:], 1 if thieu else 0
+	return gan(), cho[-T.SO_CHO:], 1 if thieu else 0
 
 
 def _ghi_cuoc(c, trang, tok, h, ten):

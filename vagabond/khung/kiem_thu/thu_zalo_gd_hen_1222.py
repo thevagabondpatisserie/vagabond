@@ -1131,6 +1131,13 @@ def _():
 	_quet(kho, 0)
 	la("đọc lại không đổi dòng đang mở", _doi_moc(), T.CHO_DUYET)
 	la("câu hai ngày trước", (len(_chua(kho)["chua_tra_loi"]), kho.gui, kho.viec.count("ai")), (1, [], 0))
+	for co_vgb, mong in ((1, (1, 0)), (0, (0, 1))):
+		kho = KhoHen(tu=int(time.time()) - 9 * 86400)
+		tin = [_tin("m1", "Anh xem giúp", 5 * 86400)]
+		_vgb(kho, tin) if co_vgb else _cuoc(kho, tin)
+		_quet(kho, 0)
+		r = _chua(kho)
+		la("chờ năm ngày vẫn còn, có chữ VGB %s" % co_vgb, (len(r["chua_tra_loi"]), r["ngoai"]), mong)
 
 
 def _doi_moc():
