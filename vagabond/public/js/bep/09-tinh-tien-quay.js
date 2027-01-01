@@ -212,7 +212,7 @@ function posNguonThuc() {
   return posDon.che_do;
 }
 /* Các cách trả của bill đang lập. Bill đang mở lại đã mang cách đã tắt ở quầy thì vẫn thấy. */
-function posDsPt() { return posCoQuay() ? ptTaiQuay(posNguonThuc(), posDon.pt) : ptTheoNguon(posNguonThuc()); }
+function posDsPt() { return posCoQuay() ? ptTaiQuay(posNguonThuc(), ptCuaSan(posDon.pt) ? '' : posDon.pt) : ptTheoNguon(posNguonThuc()); }
 function posDoc() {
   if (!posDon) return;
   var g = function (id) { var o = document.getElementById(id); return o ? o.value : null; };
@@ -2730,6 +2730,10 @@ function posAnhBam(e) {
   return false;
 }
 
+/* Những gì bill sẽ ghi xuống: đổi một thứ trong lúc đang kiểm là phải kiểm lại từ đầu. */
+function posDauBill(d) {
+  return JSON.stringify([d.bill, d.che_do, d.pt, d.ma, d.mtc, d.mon, d.giam, d.ship, d.km, d.ctkm, d.combo, d.maVc, d.diemVe, d.khach_no, d.khach_ma, d.ten, d.sdt, d.so_ban, d.ghi_chu, d.xhd_mo, d.xh]);
+}
 async function posLuuDon() {
   /* Bam hai lan lien la ra hai bill cung so tien - khoa lai cho chac. */
   if (posDangLuu) return;
@@ -2737,12 +2741,16 @@ async function posLuuDon() {
   if (!posDon.mon.length) return toast('Hoá đơn chưa có món nào.');
   var thieuGia = posDon.mon.filter(function (m) { return !m.rate; });
   if (thieuGia.length) return toast('Món ' + thieuGia[0].ten + ' chưa có giá, bấm vào tên món để nhập.');
+  /* Tinh lai khuyen mai ngay truoc khi chot: gio hang co the vua doi ma
+     man hinh chua kip ve lai. Tính xong mới đọc nguồn, số giảm: trong lúc chờ thu ngân còn bấm được. */
+  var billDau = posDon;
+  await posTinhKm();
+  if (posDon !== billDau) return;
+  posDoc();
+  if (!posDon.mon.length) return toast('Hoá đơn chưa có món nào.');
   var laApp = posDon.che_do !== 'Tại chỗ' && posDon.che_do !== 'Mang về';
   var nguon = posNguonThuc();
   var giamTay = posSoTien(posDon.giam), dua = posSoTien(posDon.dua);
-  /* Tinh lai khuyen mai ngay truoc khi chot: gio hang co the vua doi ma
-     man hinh chua kip ve lai. */
-  await posTinhKm();
   var tong = posDon.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0);
   var giamKm = (posDon.kmKq && posDon.kmKq.tong_giam) || 0;
   var giam = giamTay + giamKm;
@@ -2777,16 +2785,29 @@ async function posLuuDon() {
   var tNham = posNhamHoi(laApp);
   tNham.tien = phaiThu; tNham.quay = posQuay.ma || '';
   if (!laApp) tNham.mon = JSON.stringify(posDon.mon.map(function (m) { return { item_code: m.item_code, qty: m.qty }; }));
+  /* v1323: từ đây tới lúc thu ngân xác nhận, bill không được đổi bên dưới. Trước đây giữa hai câu hỏi có một nhịp
+     chờ mạng bấm được: đổi nguồn lúc đó thì hộp ghi một đằng, hoá đơn lưu một nẻo. */
+  var dau = posDauBill(posDon);
+  var conNguyen = function () {
+    if (posDon === billDau && posDauBill(posDon) === dau) return true;
+    toast('Hoá đơn vừa thay đổi. Kiểm lại rồi bấm lưu lần nữa.', 4500);
+    if (posDon === billDau && S.stack[S.stack.length - 1] === scrPosQuay) go(scrPosQuay, true);
+    return false;
+  };
   try { nham = await nhamHoi(tNham, posNhamDuoc); } finally { posDangSoi = false; }
   if (nham.k === 'sua') return;
+  if (!conNguyen()) return;
   if (nham.k === 'doi') return posNhamDoi(nham.doi);
   /* Giữ Tiền mặt, Chuyển khoản thì bỏ mã thẻ gõ dở: để lại là bill chuyển khoản mang mã thẻ, SePay không khớp được. */
   if (!laApp && posNhamAnMa()) posDon.mtc = posLaCk(posDon.pt) ? (posDon.bill || '') : '';
+  dau = posDauBill(posDon);
   var canhBao = (!laApp && posDon.pt === 'Tiền mặt' && dua && dua < phaiThu) ? '\n⚠ Khách mới đưa ' + money(dua) + ' đ, còn thiếu ' + money(phaiThu - dua) + ' đ.' : '';
   posAnhNhac(posDon, phaiThu).forEach(function (c) { canhBao += '\n⚠ ' + c; });
   /* Hai bill giong het nhau trong vong hai phut thuong la bam trung. */
+  busy(true);
   try {
-    var kqT = await api('vagabond.ban_hang.pos_ds_bill', { quay: posQuay.ma || '' });
+    /* Khách đang chờ: danh sách về trễ quá 3 giây thì bỏ qua câu nhắc bấm trùng. */
+    var kqT = await Promise.race([api('vagabond.ban_hang.pos_ds_bill', { quay: posQuay.ma || '' }), new Promise(function (r) { setTimeout(r, NHAM_CHO); })]);
     var gio = Date.now();
     var trung = ((kqT && kqT.bill) || []).filter(function (r) {
       var t = new Date(String(r.creation || '').replace(' ', 'T')).getTime();
@@ -2794,6 +2815,9 @@ async function posLuuDon() {
     });
     if (trung.length) canhBao += '\n⚠ CÓ ' + trung.length + ' HOÁ ĐƠN CÙNG SỐ TIỀN ' + money(phaiThu) + ' đ vừa lưu chưa đầy 2 phút. Có phải bấm trùng không? Kiểm trong danh sách hoá đơn trước khi thu tiếp.';
   } catch (e) { }
+  busy(false);
+  /* Câu trả lời về trễ hơn 3 giây chờ: chưa hỏi được thì ghi ngay trong hộp xác nhận. */
+  if (!nham.hoi) (NHAM_NHO[nhamKhoa(tNham)] || []).forEach(function (x) { canhBao += '\n⚠ ' + x.cau; });
   var ok = await confirmSheet(
     (laApp ? 'Lưu hoá đơn ' : 'Thu ') + money(phaiThu) + ' đ - ' + (laApp ? posDon.che_do : posDon.pt),
     posQuay.ten + ' · ' + posDon.che_do + '\n' + posDon.mon.map(function (m) { return m.ten + ' x' + money(m.qty); }).join(', ') +
@@ -2802,8 +2826,9 @@ async function posLuuDon() {
     (ship ? '\nPhí giao ' + money(ship) + ' đ' : '') +
     (giamDiem ? '\nTrừ ' + money(posDon.diemVe.so_diem) + ' điểm thành viên −' + money(giamDiem) + ' đ' : '') + canhBao,
     laApp ? 'Lưu hoá đơn' : 'Thu tiền, lưu hoá đơn');
-  if (!ok) return;
+  if (!ok || !conNguyen()) return;
   var otpKm = await posXinOtpKm();
+  if (!conNguyen()) return;
   if (posDon.kmKq && posDon.kmKq.can_otp && !otpKm) return toast('Chưa có mã OTP nên chưa lưu được hoá đơn.', 4000);
   if (posDangLuu) return;
   posDangLuu = true;

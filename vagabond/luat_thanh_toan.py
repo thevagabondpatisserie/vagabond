@@ -232,7 +232,8 @@ def nghi_nham(pt, ma, nguon, bang, bang_nguon, ma_bill="", an_ma=0, pt_ck=()):
 		if _hop(p, chuan_ma(pt, ma)):
 			return None
 		ds = [x["ten"] for x in bang if x["ten"] != pt and x.get("mau") and not _mau_chung(x)
-			and bool(x.get("quay")) == bool(p.get("quay")) and _hop(x, chuan_ma(x["ten"], ma))]
+			and bool(x.get("quay")) == bool(p.get("quay")) and _hop(x, chuan_ma(x["ten"], ma))
+			and not (ma.isdigit() and SO_CHU_SO.get(x["ten"], len(ma)) != len(ma))]
 		return ra("sai_dang", "Mã %s không đúng dạng mã của %s." % (ma, pt), ds) if ds else None
 	if pt == "Tiền mặt" or (la_ck and an_ma):
 		# Phải có chữ số: ô này đôi khi được gõ chữ thường làm ghi chú.

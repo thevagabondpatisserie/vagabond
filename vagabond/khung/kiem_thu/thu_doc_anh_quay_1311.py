@@ -30,7 +30,7 @@ def _don_app():
 	la("nguồn, mã, tổng", (r["san"], r["ma"], r["tong"]), ("GrabFood", "GF-689", 8))
 	la("cùng món cùng lời dặn thì cộng, khác lời dặn để riêng", [(m["item_code"], m["qty"], m["gc"]) for m in r["mon"]], [("M1", 3, ""), ("M3", 1, "ít đường"), ("M3", 1, "")])
 	la("chưa rõ cỡ, chưa rõ số thì để chọn", [(x["ten"], x["qty"], [g["item_code"] for g in x["gan"]]) for x in r["la"]], [("Croissant", 3, ["M1", "M2"]), ("Trà", None, ["M3"])])
-	for nhan, d in (("số 0", {"sl": 0}), ("số lẻ", {"sl": 1.5}), ("số âm", {"sl": -1}), ("quá lớn", {"sl": 5000}), ("chữ", {"sl": "hai"}), ("đúng sai", {"sl": True}), ("món ngoài danh sách", {"sl": 1, "stt": 4}), ("món số 0", {"sl": 1, "stt": 0})):
+	for nhan, d in (("số 0", {"sl": 0}), ("số lẻ", {"sl": 1.5}), ("số âm", {"sl": -1}), ("quá lớn", {"sl": 5000}), ("chữ", {"sl": "hai"}), ("đúng sai", {"sl": True}), ("không phải số", {"sl": float("nan")}), ("vô cực", {"sl": float("inf")}), ("số thứ tự vô cực", {"sl": 1, "stt": float("inf")}), ("món ngoài danh sách", {"sl": 1, "stt": 4}), ("món số 0", {"sl": 1, "stt": 0})):
 		r = _app([dict({"ten": "A", "stt": 1}, **d)])
 		la(nhan + " thì không tự vào giỏ", (r["mon"], len(r["la"])), ([], 1))
 	r = _app([{"sl": 1}, "hỏng"] + [{"ten": "Trà", "sl": 1, "stt": 3}] * 45)

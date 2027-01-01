@@ -127,6 +127,8 @@ Hệ thống nhắc khi:
 - Chỉ nhắc, không chặn. Mạng chậm quá 3 giây thì bỏ qua lời nhắc.
 - Mã Payoo và Shinhan cùng dạng 6 ký tự, hệ thống không phân biệt được: nhìn tên trên bill cà thẻ.
 - Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.
+- Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn. Đơn Tại chỗ, Mang về không có các nút này ở phần cách trả.
+- Hiện "Hoá đơn vừa thay đổi": xem lại món, nguồn, cách trả rồi bấm lưu lần nữa.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
 Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền

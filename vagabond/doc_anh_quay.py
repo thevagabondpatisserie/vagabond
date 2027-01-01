@@ -56,7 +56,8 @@ def _so_nguyen(v, tu=1, den=10 ** 10):
 		n = float(v)
 	except (TypeError, ValueError):
 		return None
-	return int(n) if n == int(n) and tu <= n <= den else None
+	# So khoảng trước: NaN, vô cực trong câu trả lời thì int() nổ.
+	return int(n) if tu <= n <= den and n == int(n) else None
 
 
 def _tien(v):
