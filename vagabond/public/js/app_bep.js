@@ -89777,7 +89777,11 @@ async function scrSoDonDatTruoc() {
     if (t) { var k = t.getAttribute('data-sddso'); sdd.tt = sdd.tt === k ? '' : k; return sddVeLai(); }
     /* Dòng báo đếm mọi đơn có thể quên giao của điểm, nguồn đang chọn, nên bấm vào thì bỏ các bộ lọc khác cho đủ số. */
     if (e.target.closest('[data-sddquen]')) { sddBoLoc(['diem', 'nguon']); if (sdd.sap === 'gap') sdd.sap = 'ngay'; sdd.ngay = 'quen'; return sddVeLai(); }
-    if (e.target.closest('[data-sdddoi]')) { sdd.dau = sdd.dau === 'xndoi' ? '' : 'xndoi'; return sddVeLai(); }
+    if (e.target.closest('[data-sdddoi]')) {
+      /* Số trên dòng đếm trước cờ, trạng thái, YCSX và ô tìm, nên bật Xem thì bỏ bốn lọc đó: báo bao nhiêu đơn là ra đủ bấy nhiêu. */
+      if (sdd.dau === 'xndoi') sdd.dau = ''; else { sdd.dau = 'xndoi'; sdd.co = sdd.tt = sdd.yc = sdd.tim = ''; }
+      return sddVeLai();
+    }
     if (e.target.closest('[data-sddbanh]')) return htkBanhCoSan();
     t = e.target.closest('[data-sddco]');
     if (t) { var kc = t.getAttribute('data-sddco'); sdd.co = sdd.co === kc ? '' : kc; return sddVeLai(); }

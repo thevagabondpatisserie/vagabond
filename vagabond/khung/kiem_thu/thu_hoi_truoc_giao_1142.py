@@ -618,6 +618,7 @@ def _nhap_nhay():
 	la("dòng đếm", ("1" in k["dong"] and "khách xin đổi giao" in k["dong"], k["du"]), (True, 4))
 	la("bấm là lọc, không đọc lại máy chủ", (k["loc"][0], "Xem hết" in k["loc"][1], k["loc"][2]), (1, True, 0))
 	la("bấm lại đủ đơn", k["bo"], 4)
+	la("đang lọc trạng thái, cờ, gõ tìm: bấm Xem vẫn ra đủ đơn đã báo", k["lech"], [[False, True, 1]] * 3)
 	la("lọc hết đơn vẫn có lối ra", k["het"], [0, True])
 	la("đã sắp xếp: không nháy, không dòng đếm", k["xep"], [2, False, []])
 	la("nhân viên giao hàng cũng thấy", k["giao"], [["V1"], 1, 2])

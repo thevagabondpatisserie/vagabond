@@ -14,6 +14,13 @@ function nhay(tl, sel, o) { return tl.querySelectorAll(sel).filter(function (x) 
   await a.bam(a.tl.querySelector('[data-sdddoi]'));
   ra.loc = [so(), a.tl.querySelector('[data-sdddoi]').textContent, a.goi.length];
   await a.bam(a.tl.querySelector('[data-sdddoi]')); ra.bo = so();
+  /* Đang lọc trạng thái, cờ, gõ tìm mà loại đơn xin đổi: bấm Xem vẫn phải ra đủ số đơn đã báo (Codex #1419). */
+  ra.lech = [];
+  for (var o of [{ tt: 'dang' }, { co: 'roi' }, { tim: 'khong co don nay' }]) {
+    Object.assign(a.g.sdd, o); a.g.sddVeLai(); await M.nghi(); var co = function () { return !!a.the('X1'); }, truoc = co();
+    await a.bam(a.tl.querySelector('[data-sdddoi]')); ra.lech.push([truoc, co(), so()]);
+    await a.bam(a.tl.querySelector('[data-sdddoi]'));
+  }
   /* Đang lọc mà đơn cuối vừa được sắp xếp: vẫn còn nút để thôi lọc, không kẹt ở danh sách trống. */
   await a.bam(a.tl.querySelector('[data-sdddoi]')); a.ds = [M.don('X1', 'gan', { xn: { k: 'da_xep' } }), M.don('X4', 'gan', {})];
   await a.g.reset(a.g.scrHome); a.g.go(a.g.scrSoDonDatTruoc); await M.nghi();
