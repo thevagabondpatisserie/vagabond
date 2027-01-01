@@ -80636,7 +80636,7 @@ function mthVeDs() {
   var b = frame(MTH_TIEU_DE, (t.cho ? '<button class="btn gh" id="mthCho" style="margin:0 0 10px;color:#b45309">' + t.cho + ' tờ chờ xem lại</button>' : '') +
     '<div class="card" style="padding:12px 14px"><div style="font-size:13.5px;color:#4b5563;line-height:1.55">Bếp ghi tờ thử món rồi chụp gửi nhóm Zalo như mọi khi. ' +
     'Hệ thống lưu thành từng lần thử và soạn sẵn phiếu xuất kho.</div>' +
-    '<input class="tin" id="gvtThuQ" placeholder="Tìm tên món thử" value="' + h(GVT.thuQ) + '" style="margin:10px 0 0;text-align:left;font-size:16px;font-weight:500;"></div>' +
+    '<input class="tin" id="gvtThuQ" placeholder="Tìm tên món thử" value="' + h(GVT.thuQ) + '" style="margin:10px 0 0;text-align:left;font-size:16px;font-weight:500;padding:0 14px"></div>' +
     '<div id="gvtThuDs">' + gvtDsThu() + '</div>', { footer: '<button class="btn" id="mthTrong">In tờ thử món trống</button>' });
   b.onclick = function (e) {
     var el;
@@ -80818,7 +80818,7 @@ function mthSuaDong(d, x, xong) {
   var ov = document.createElement('div'); ov.className = 'sh';
   ov.innerHTML = '<div class="shb"><div class="shh"><b>Giấy ghi: ' + h(x.ten + ' ' + x.viet + ' ' + (x.viet.indexOf(x.dvt) < 0 ? x.dvt : '')) + '</b><div class="x" role="button" tabindex="0" data-phim="1" aria-label="Đóng" data-mthx>&times;</div></div>' +
     '<div style="padding:4px 14px 14px"><div class="t2" style="margin:6px 0 4px">Nguyên liệu</div><div data-mthchon></div>' +
-    '<input class="tin" data-mthtim placeholder="Tìm nguyên liệu, bán thành phẩm" aria-label="Tìm nguyên liệu" style="margin:8px 0 0;text-align:left;font-size:16px;font-weight:500;"><div data-mthkq style="max-height:30vh;overflow:auto"></div>' +
+    '<input class="tin" data-mthtim placeholder="Tìm nguyên liệu, bán thành phẩm" aria-label="Tìm nguyên liệu" style="margin:8px 0 0;text-align:left;font-size:16px;font-weight:500;padding:0 14px"><div data-mthkq style="max-height:30vh;overflow:auto"></div>' +
     '<div class="t2" style="margin:12px 0 4px">Số lượng đã lấy, <span data-mthdv></span></div>' +
     '<input class="nt" data-mthsl data-oso="1" inputmode="decimal" aria-label="Số lượng" value="' + h(x.sl ? String(x.sl).replace('.', ',') : '') + '" style="width:100%;height:48px;text-align:right;font-size:17px;padding:0 12px">' +
     '<button class="btn" data-mthok style="margin-top:14px">Xác nhận dòng này</button>' +
