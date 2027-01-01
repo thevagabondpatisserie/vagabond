@@ -1762,6 +1762,7 @@ function sddKhoiGiao(r) {
   if (v.name) nut.push(sddNut('ct', con ? 'Đã giao, ảnh, ký nhận' : 'Ảnh giao, ký nhận'));
   return sddDauNham(r, 1) + sddKhoi('GIAO HÀNG', vdKhoiXn(v.xn, isSales()) + vdKhoiDoi(v.doi, isSales()) + '<div style="margin-bottom:8px">' + veBuoc(b.buoc, b.hienTai, 'Tiến độ giao hàng') + '</div>' +
     sddDongXem('Người giao', ai.ten ? '<b>' + h(ai.ten) + '</b>' + (v.chuyen ? ' · 🧺 ' + h(v.chuyen) : '') : r.nhom === 'lay' ? 'Khách tự lấy' : con ? '<b style="color:#c2410c">Chưa có</b>' : '') +
+    (isSales() ? vdDongTaiXe(v, sddDongXem) : '') +
     sddDongXem('Lý do', v.ly_do_loi ? '<b style="color:#b42318">' + h(v.ly_do_loi) + '</b>' : '') +
     (v.name ? '' : '<div style="font-size:13.5px;color:#475467;line-height:1.5;padding:6px 0">Đơn chưa vào danh sách giao hàng. Chọn người giao là hệ thống tự đưa vào.</div>') +
     (nut.length ? '<div class="sdd-nut">' + nut.join('') + '</div>' : ''));

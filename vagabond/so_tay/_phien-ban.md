@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1371
+- Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+- Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link Be là tự có mã cuốc, cước, số tiền được giảm và nơi giao, không cần gõ hay chụp màn hình. Khách thấy xe Be trên bản đồ ngay trong trang đơn. | Ghi cuốc xe đặt trên app của hãng
+Mới: Gọi xe GreenSM từ đơn hoặc dán link Be thì đơn hiện tên, biển số và nút gọi điện cho tài xế. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Sửa: GreenSM báo giao xong thì đơn tự sang Đã giao. Trước đây đơn đứng ở Đang giao dù khách đã nhận bánh. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Việc Sales / Quầy: Cần gặp tài xế GreenSM thì mở đơn, bấm Gọi tài xế. Xe gọi từ đơn không cần bấm Đã giao; xe đặt trên app của hãng thì thấy khung vàng Hãng báo đã giao là kiểm rồi bấm. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+
 ## v1370
 - Khách chuyển khoản ngay tại bàn, bill tự chốt
 - Nhận đơn khách gọi món tại bàn qua QR
