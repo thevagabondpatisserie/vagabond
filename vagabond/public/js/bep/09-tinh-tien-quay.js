@@ -240,6 +240,12 @@ function posDoc() {
    đó; khai nhiều điểm (quản lý) thì chỉ chọn trong các điểm đó, điểm vừa
    đứng xếp đầu; chưa khai thì chọn như cũ, kèm dòng nhắc quản lý khai. */
 function posDiemCuaToi() { return ((CFGBH || {}).diem_cua_toi) || []; }
+/* PHÉP THUẦN: người không phải thu ngân, quản lý chỉ thấy điểm không có quầy (Sales Online).
+   Máy chủ chưa gửi cờ (bản cũ) thì giữ nguyên danh sách. */
+function posDiemDuocVao(ds, tinhTien) {
+  if (tinhTien === undefined || tinhTien === null || tinhTien) return ds;
+  return ds.filter(function (q) { return !q.co_quay; });
+}
 /* PHÉP THUẦN: các điểm được hiện ở màn chọn điểm. */
 function posDsDiemChon(dsAll, cua, vua) {
   var ds = (cua && cua.length) ? dsAll.filter(function (q) { return cua.indexOf(q.ma) >= 0; }) : dsAll.slice();
@@ -371,6 +377,88 @@ async function posSuaGiaVuaDoi(e, quay) {
 }
 function posDiemVua() { try { return localStorage.getItem('vgb_diem_vua') || ''; } catch (e) { return ''; } }
 
+/* ---------------- Cửa màn Tính tiền (v1369) ----------------
+   Anh Việt 01/01/2027: chỉ thu ngân và quản lý được tính tiền; người đã chấm Ra ca thì màn này tự
+   đăng xuất, thu ngân ca sau đăng nhập bằng tài khoản của mình. Luật nằm ở vagabond/cua_tinh_tien.py,
+   máy chủ cũng chặn; ở đây chỉ để người đứng quầy biết ngay. */
+var posCua = null, posCuaNhipId = null, posCuaDinh = null, posCuaDangRa = false;
+var POS_GIU_KHOA = 'vgb_pos_giu', POS_GIU_HAN = 12 * 3600 * 1000;
+
+/* THUẦN: giỏ cất lúc đăng xuất có lấy lại được cho quầy này không. */
+function posGioLay(o, quay, luc) {
+  if (!o || !o.don || o.quay !== quay || !(o.don.mon || []).length) return null;
+  return luc - (+o.luc || 0) < POS_GIU_HAN && luc >= (+o.luc || 0) ? o.don : null;
+}
+function posGioCat() {
+  if (!posQuay || !posDon) return;
+  try { posDoc(); } catch (e) { /* màn không còn ô nhập: giữ số đang có */ }
+  if (!(posDon.mon || []).length) return;
+  var d = Object.assign({}, posDon, { anhApp: null, anhThe: null });
+  try { localStorage.setItem(POS_GIU_KHOA, JSON.stringify({ quay: posQuay.ma, luc: Date.now(), don: d })); }
+  catch (e) { /* máy chặn lưu: không giữ được giỏ */ }
+}
+function posGioTra() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(POS_GIU_KHOA) || 'null'); } catch (e) { o = null; }
+  if (!o) return null;
+  var d = posGioLay(o, posQuay.ma, Date.now());
+  /* Quầy khác thì để yên cho quầy của nó, trừ khi đã quá hạn. */
+  if (d || o.quay === posQuay.ma || Date.now() - (+o.luc || 0) >= POS_GIU_HAN) {
+    try { localStorage.removeItem(POS_GIU_KHOA); } catch (e) { }
+  }
+  return d ? Object.assign(posMoi(), d) : null;
+}
+function posDangO() {
+  var m = S.stack[S.stack.length - 1];
+  return m === scrPosQuay || m === scrPosDs || m === scrChotCa || (!!posCuaDinh && m === posCuaDinh);
+}
+/* Máy chủ không trả lời được thì cho làm tiếp: thao tác thật vẫn bị máy chủ xét. */
+async function posCuaHoi(q) {
+  try { return await api('vagabond.cua_tinh_tien.hoi', { diem: q.ma }); }
+  catch (e) { return null; }
+}
+function posCuaNhip() {
+  if (posCuaNhipId) return;
+  posCuaNhipId = setInterval(async function () {
+    if (!posQuay || !posDangO() || posCuaDangRa) return;
+    var q = posQuay, kq = await posCuaHoi(q);
+    if (!kq || posQuay !== q || !posDangO()) return;
+    posCua = { ma: q.ma, user: S.user, kq: kq };
+    if (kq.het_ca) posHetCa();
+    else if (!kq.duoc && !kq.xem) posCuaVe(kq);
+  }, 30000);
+}
+/* Đã chấm Ra ca: cất giỏ cho người ca sau rồi đăng xuất máy này. */
+async function posHetCa() {
+  if (posCuaDangRa) return;
+  posCuaDangRa = true;
+  posGioCat();
+  toast('Bạn đã chấm Ra ca. Màn Tính tiền đăng xuất để người ca sau đăng nhập.', 4000);
+  await vgbDangXuat();
+}
+function posCuaVe(kq) {
+  var b = frame('Tính tiền', '<div class="emp" data-poscua="1"><div class="e1">🔒</div>' +
+    '<div style="font-size:15px;line-height:1.5;max-width:420px;margin:0 auto">' + h(kq.cau || '') + '</div>' +
+    (kq.het_ca ? '<button class="btn" id="posCuaRa" style="margin:16px auto 0;min-height:48px;max-width:320px">Đăng xuất để đổi người</button>' : '') + '</div>');
+  var n = document.getElementById('posCuaRa');
+  if (n) n.onclick = function () { posHetCa(); };
+  return b;
+}
+/* Trả true khi được vào. Hỏi máy chủ một lần cho mỗi quầy, sau đó nhịp nửa phút lo, để bấm món không phải chờ. */
+async function posQuaCua(chiXem) {
+  var q = posQuay;
+  posCuaNhip();
+  if (!posCua || posCua.ma !== q.ma || posCua.user !== S.user) {
+    var kq = await posCuaHoi(q);
+    if (posQuay !== q) return false;
+    if (!kq) return true;
+    posCua = { ma: q.ma, user: S.user, kq: kq };
+  }
+  if (posCua.kq.duoc || (chiXem && posCua.kq.xem)) return true;
+  posCuaVe(posCua.kq);
+  return false;
+}
+
 async function scrPosChonQuay() {
   var conMan = vgbManNay(scrPosChonQuay);
   await cfgBanHang();
@@ -389,7 +477,7 @@ async function scrPosChonQuay() {
 
      Nay cả ba đọc chung từ `diem`, tức từ đúng bảng Điểm bán mà màn Cài đặt
      sửa. Mở điểm thứ tư là khai trong Cài đặt, không phải sửa mã rồi deploy. */
-  var dsGoc = ((CFGBH || {}).diem) || ((CFGBH || {}).quay) || [];
+  var dsGoc = posDiemDuocVao(((CFGBH || {}).diem) || ((CFGBH || {}).quay) || [], (CFGBH || {}).tinh_tien);
   var cua = posDiemCuaToi(), vua = posDiemVua();
   var dsAll = posDsDiemChon(dsGoc, cua, cua.length > 1 ? vua : '');
   if (cua.length === 1 && dsAll.length === 1) {
@@ -717,6 +805,8 @@ async function scrPosQuay() {
      la mat nhip user gesture va bi chan popup - xem ghi chu hai nhip o
      27-in-ngam.js. Khong await: do xong hay chua thi man van ve. */
   if (!posQuay) return go(scrPosChonQuay, true);
+  if (!(await posQuaCua(false))) return;
+  if (!posDon && (posDon = posGioTra())) toast('Đã giữ lại giỏ đang làm dở của ca trước.', 4000);
   var nGiaDoi = posDongBoQuay();
   if (nGiaDoi) toast('Bảng giá ' + (posQuay.ten_ngan || posQuay.ma) + ' vừa đổi: ' + nGiaDoi + ' món trong giỏ đã sang giá mới.', 5000);
   /* Dò máy in SAU khi đã biết đứng ở điểm bán nào, và dò lại khi đổi điểm.

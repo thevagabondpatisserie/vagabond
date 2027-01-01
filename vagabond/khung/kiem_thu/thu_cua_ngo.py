@@ -552,6 +552,8 @@ CUA_NGO = {
 	"gui_thu.py": ["cuu_su_co_1608", "gui_bo_thu_mau", "suc_khoe", "va_hang_doi_ket"],
 	# Luong dong tien, them 21/08/2026: ca lam viec tai quay va phieu nop
 	# quy. Cac ham _doanh_thu_he_thong, _ca_dang_mo la noi bo, khong mo.
+	# v1369: màn Tính tiền hỏi còn được đứng quầy không (chỉ thu ngân, quản lý; đã Ra ca thì đăng xuất).
+	"cua_tinh_tien.py": ["hoi"],
 	"ca_quay.py": ["chi_tiet", "chot_ca", "danh_sach", "mo_ca", "tinh_trang"],
 	# `huy` va `sua` them 04/09/2026: cua sua/huy cua cap giam doc. Ca hai
 	# deu chan vai o may chu qua `giam_doc_sua_huy.chan`, khong tin nut an.

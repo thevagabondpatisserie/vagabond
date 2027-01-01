@@ -58,6 +58,11 @@ if (process.argv[2] === '--combo-the-don') {
   return;
 }
 
+if (process.argv[2] === '--cua-tinh-tien') {
+  require('./hanh_vi/cua_tinh_tien_1369.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--chup-quay') {
   process.argv.splice(2, 1);
   require('./hanh_vi/chup_quay_1311.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });

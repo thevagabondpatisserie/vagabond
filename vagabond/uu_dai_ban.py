@@ -27,6 +27,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
+from vagabond import cua_tinh_tien
 from vagabond.doi_nguoi import lam_thay
 
 SI = "Sales Invoice"
@@ -515,6 +516,7 @@ def bo_quay(name=None, ly_do=""):
 
 	ban_hang._kiem_quyen_ban()
 	si = frappe.get_doc(SI, name, for_update=True)
+	cua_tinh_tien.kiem_bill(si)
 	if si.docstatus != 0:
 		frappe.throw("Hoá đơn đã ghi sổ rồi, không bỏ ưu đãi ở đây được.")
 	# Codex PR #597 vòng 3 (cùng loại với ap_quay): bill đã chốt thì số phải thu
@@ -624,6 +626,7 @@ def ap_quay(name=None, loai=None, ma=None, otp=None):
 	if not loai:
 		return {"ok": 0, "cau": "Mã hay chương trình không đúng, chọn lại."}
 	si = frappe.get_doc(SI, name, for_update=True)
+	cua_tinh_tien.kiem_bill(si)
 	chan = chan_ap_quay(si)
 	if chan:
 		return {"ok": 0, "cau": chan}

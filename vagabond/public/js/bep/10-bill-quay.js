@@ -381,6 +381,7 @@ function posChipBill(r) {
 }
 async function scrPosDs() {
   if (!posQuay) return go(scrPosChonQuay, true);
+  if (!(await posQuaCua(true))) return;
   if (!posDsNgay) posDsNgay = today();
   var laHomNay = posDsNgay === today();
   var tieuDe = (laHomNay ? 'Hoá đơn hôm nay' : 'Hoá đơn ' + posDsNgay.split('-').reverse().join('/')) + ' · ' + (posQuay.ma || '');
@@ -1001,6 +1002,7 @@ function pbDongDan(m, i) {
 }
 
 async function scrPosBill(name) {
+  posCuaDinh = S.stack[S.stack.length - 1];
   frame('Hoá đơn ' + name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('frappe.client.get', { doctype: 'Sales Invoice', name: name }); }
