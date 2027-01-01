@@ -55,7 +55,18 @@ function kiem(t) {
 function canh(ten, mo, v) { return { ten: ten, cho: '.gwrap', kiem: kiem, mo: mo, du_lieu: Object.assign({ 'frappe.client.get': { message: v || VD[0] } }, DL) }; }
 function cuon(sel) { return function (t) { return t.evaluate(function (s) { document.querySelector(s).scrollIntoView({ block: 'center' }); }, sel).then(function () { return t.waitForTimeout(300); }); }; }
 async function docLink(t) { await moGhi(t); await t.fill('#cxLink', 'https://gia.greensm.com/t/1'); await t.press('#cxLink', 'Tab'); await t.waitForTimeout(900); }
+/* v1362: link của khách khác. */
+var NHAM = Object.assign({}, DL['vagabond.cuoc_ngoai.doc_link'].message, { cuoc: { hang: 'GreenSM', ma: '01GIATHU0000000000000002AB', ma_giam: '', giam: null, tra: 29000, da_huy: 0, diem_lay: 'TCV', lac: ['VD-THU-1'], diem: [{ dia_chi: VD[1].dia_chi, km: 1.8, don: ['VD-THU-1'], gan: [] }] } });
+function linkTra(diem) { return Object.assign({}, NHAM, { cuoc: Object.assign({}, NHAM.cuoc, { lac: [], diem: diem }) }); }
+function canhLink(ten, mo, tra) { var c = canh(ten, mo); c.du_lieu = Object.assign({}, c.du_lieu, { 'vagabond.cuoc_ngoai.doc_link': { message: tra } }); return c; }
 module.exports = [
+  canhLink('dung-khach', docLink, linkTra([{ ten: 'Ngọc Lan', dia_chi: VD[0].dia_chi, km: 3.2, don: ['VD-THU-0'], gan: [] }])),
+  canhLink('dia-chi-khac', docLink, linkTra([{ ten: 'Lễ tân toà nhà Thử', dia_chi: '77 Đường Khác, Phường Thử', km: 3.2, don: ['VD-THU-0'], gan: ['VD-THU-2'], khac: 1, hoi: 1 }])),
+  canhLink('chua-doc-duoc', docLink, { link: 'https://gia.be.com.vn/t/1', hang: 'BE', ma: '', trung: [], cuoc: null }),
+  canhLink('da-gan-don-khac', docLink, Object.assign({}, NHAM, { trung: ['VGB2701D0001'] })),
+  canhLink('nham-khach', docLink, NHAM),
+  canhLink('nham-khach-chuyen', async function (t) { await docLink(t); await t.click('[data-cxchuyen]'); await t.waitForTimeout(900); }, NHAM),
+  canhLink('hoi-ten-khach', async function (t) { await docLink(t); await t.fill('#cxMa', 'GIATHU0009'); await t.fill('#cxTra', '45000'); await t.click('#cxLuu'); await t.waitForTimeout(600); }, { link: 'https://gia.be.com.vn/t/1', hang: 'BE', ma: '', trung: [], cuoc: null }),
   canh('doc-link', docLink),
   canh('doc-link-duoi', async function (t) { await docLink(t); await cuon('[data-cxthem]')(t); }),
   canh('don-hang', async function (t) { await moDon(t); await t.evaluate(function () { document.querySelector('[data-sddthe]').scrollIntoView(); }); await t.waitForTimeout(300); }),

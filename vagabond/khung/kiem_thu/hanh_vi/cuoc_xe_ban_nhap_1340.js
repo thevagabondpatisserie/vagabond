@@ -41,6 +41,7 @@ function appMoi(kho, may) {
       goi.push({ m, a });
       if (/\.mo$/.test(m)) return { dau: may.dau, don: [don(1), don(2)], diem: [], kenh: 'BE', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: '' };
       if (/\.doc$/.test(m)) return { hang: 'BE', ma: 'GIA9', ma_giam: '', giam: null, tra: 88000, da_huy: 0, diem_lay: '', diem: [] };
+      if (/doc_link$/.test(m)) return may.link;
       if (/\.luu$/.test(m)) return may.tra.shift() || { ok: 1, so_don: 2, don: [] };
       return {};
     } });
@@ -96,6 +97,14 @@ async function soan(kho, may) {
     const kho = khoMay(), may = { dau: 'CU', tra: [] }; await soan(kho, may);
     const b = appMoi(kho, may); await b.g.reset(b.g.scrHome); await nghi(); b.g.sdMoLai(nhap(kho)[0]); await nghi(); await nghi();
     assert.deepStrictEqual([b.o('cxTra'), b.hoi.length], ['91000', 0]);
+  });
+  await ca('v1362 chuyển link dán nhầm sang đúng đơn: đơn cũ không còn bản nháp, đơn đúng giữ được link khi trang bị tải lại', async () => {
+    const L = 'https://gia.greensm.com/b', may = { dau: 'CU', tra: [], link: { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: { hang: 'GreenSM', ma: 'GIA22', ma_giam: '', giam: null, tra: 29000, da_huy: 0, diem_lay: '', diem: [{ dia_chi: '2 Đường Giả', km: 3, don: ['VD-2'] }], lac: ['VD-2'] } } };
+    const kho = khoMay(), a = appMoi(kho, may); await a.mo(); await a.go('cxLink', L); await a.tl.getElementById('cxLink').onchange(); await nghi(); await a.tua(700);
+    assert.strictEqual(nhap(kho).length, 1); await a.bam('[data-cxchuyen]'); await nghi();
+    assert.deepStrictEqual([a.o('cxLink'), a.o('cxMa')], [L, 'GIA22']); assert.strictEqual(nhap(kho).filter(x => /VD-1/.test(x)).length, 0, 'đơn cũ còn bản nháp');
+    await a.go('cxMaGiam', 'T1'); await a.tua(700); assert(/VD-2/.test(nhap(kho)[0])); assert.strictEqual(nhap(kho).length, 1);
+    await a.luu(); assert.deepStrictEqual(a.ghi()[0].du.don, [{ name: 'VD-2', km: 3 }]); assert.strictEqual(nhap(kho).length, 0);
   });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.'); process.exit(hong ? 1 : 0);
 })();

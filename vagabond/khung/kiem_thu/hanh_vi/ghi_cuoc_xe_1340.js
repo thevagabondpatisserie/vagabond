@@ -142,6 +142,56 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     for (var t in ds) la((await thu(ds[t])).o('cxLink'), '', t);
     var d = await thu({ sau: function (x) { x.go('cxLink', 'https://tu.go/1'); x.khung.dispatchEvent(dg.suKien('input', {}, x.khung)); } }); la(d.o('cxLink'), 'https://tu.go/1');
   });
+  var NHAM = { hang: 'GreenSM', ma: 'GIA0022', ma_giam: '', giam: null, tra: 29000, da_huy: 0, diem_lay: 'TCV', diem: [{ dia_chi: '2 Đường Giả', km: 3, don: ['VD-2'], gan: [] }], lac: ['VD-2'] };
+  await ca('v1362 dán link của khách khác: báo đỏ đúng khách, KHÔNG điền gì vào đơn đang mở; bấm Chuyển thì link, mã, cước sang đúng đơn và đơn cũ sạch', async function () {
+    var L = 'https://gia.greensm.com/b', m = napMan(); await m.mo('GreenSM'); m.khay = L; m.link = { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: NHAM }; await m.bam('[data-cxdan]');
+    la([m.o('cxMa'), m.o('cxTra'), m.khung.querySelectorAll('[data-cxdon]').length], ['', '', 1], 'chưa điền');
+    la([/Nhầm khách/.test(m.chu()), ['Link này giao tới', 'Khách Mẫu 2', '0900000002', '2 Đường Giả', 'Khớp đơn D2', 'Đơn đang mở D1', 'Khách Mẫu 1'].every(function (x) { return m.chu().indexOf(x) >= 0; }), /Chuyển sang đơn D2/.test(m.chu())], [true, true, true]);
+    m.dongY = false; await m.luu(); la([m.ghi().length, m.hoi.length, /giao cho Khách Mẫu 2, 2 Đường Giả, không phải đơn đang mở/.test(m.hoi[0])], [0, 1, true], 'lưu thì hỏi lại, một hộp');
+    m.dongY = true; m.hoi.length = 0; await m.bam('[data-cxchuyen]');
+    la([m.o('cxLink'), m.o('cxMa'), m.o('cxTra'), m.khung.querySelectorAll('[data-cxsoi="do"]').length], [L, 'GIA0022', '29000', 0]);
+    await m.luu(); la([m.ghi()[0][1].name, m.ghi()[0][1].du.don, m.ghi()[0][1].du.link, m.hoi.length], ['VD-2', [{ name: 'VD-2', km: 3 }], L, 0]);
+    await m.mo('GreenSM'); la([m.o('cxLink'), m.o('cxMa')], ['', ''], 'mở lại đơn cũ: không còn link nhầm');
+  });
+  await ca('v1362 chụp nhầm ảnh cuốc của khách khác cũng báo, chuyển mang cả ảnh; người bấm Đúng là xe chở đơn này thì điền như đi chung', async function () {
+    var m = napMan(); m.doc = NHAM; await m.mo('BE'); await m.bam('[data-cxchup]'); await nghi();
+    la([m.o('cxMa'), m.khung.querySelectorAll('[data-cxsoi="do"]').length, /Đã đọc ảnh/.test(m.chu())], ['', 1, false]);
+    await m.bam('[data-cxchuyen]'); await m.luu(); la([m.ghi()[0][1].name, m.ghi()[0][1].du.anh.length, m.ghi()[0][1].du.link], ['VD-2', 1, '']);
+    var k = napMan(); k.doc = NHAM; await k.mo('BE'); await k.bam('[data-cxchup]'); await nghi(); await k.bam('[data-cxvan]'); await k.luu();
+    la([k.ghi()[0][1].name, k.ghi()[0][1].du.ma, k.ghi()[0][1].du.don.length, k.hoi.length], ['VD-1', 'GIA0022', 2, 0]);
+  });
+  await ca('v1362 đơn đúng đã ghi cuốc khác: chuyển sang thì báo sẽ thay, chưa lưu gì', async function () {
+    var m = napMan(); await m.mo('BE'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi();
+    m.may.cuoc = { nhom: 'CX-9', ma: 'GIACU', ma_giam: '', giam: 0, tra: 1000, don: ['VD-2'], anh: [], link: '' };
+    await m.bam('[data-cxchuyen]'); la([/đã ghi cuốc GIACU/.test(m.chu()), m.ghi().length], [true, 0]);
+  });
+  await ca('v1362 link máy không đọc được: lưu thì hỏi lại đúng tên khách một lần; link đọc được, link đã lưu từ trước, hay không có link thì KHÔNG hỏi', async function () {
+    var L = 'https://gia.be.com.vn/t/9', m = napMan(); await m.mo('BE'); m.khay = L; m.link = { link: L, hang: 'BE', ma: 'GIA778899', trung: [], cuoc: null }; await m.bam('[data-cxdan]'); m.go('cxTra', '1000');
+    m.dongY = false; await m.luu(); la([m.ghi().length, m.hoi.length, /Khách Mẫu 1, 1 Đường Giả/.test(m.hoi[0])], [0, 1, true]);
+    m.dongY = true; await m.luu(); la([m.ghi().length, m.hoi.length], [1, 2]);
+    var k = napMan({ kenh: 'BE', cuoc: { nhom: 'CX-1', ma: 'GIA3', ma_giam: '', giam: 0, tra: 5, don: ['VD-1'], anh: [], link: L } }); await k.mo('BE'); await k.luu(); la([k.ghi().length, k.hoi.length], [1, 0], 'link cũ');
+    var n = napMan(); await n.mo('BE'); n.go('cxMa', 'GIA4'); n.go('cxTra', '5'); await n.luu(); la([n.ghi().length, n.hoi.length], [1, 0], 'không link');
+  });
+  await ca('v1362 khung dưới ô link: mỗi trường hợp một màu, nói rõ giao cho ai; chỉ hỏi lại lúc lưu khi thật sự đáng ngờ', async function () {
+    var L = 'https://gia.greensm.com/c', P = function (i, t) { return Object.assign({ dia_chi: i + ' Đường Giả', ten: 'Người ' + i, km: 1, don: ['VD-' + i], gan: [] }, t); };
+    var thu = async function (diem, kq, truoc) { var m = napMan(); await m.mo('GreenSM'); m.khay = L; m.link = Object.assign({ link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: diem && Object.assign({}, NHAM, { lac: [], diem: diem }) }, kq); await m.bam('[data-cxdan]');
+      if (truoc) await truoc(m); var k = m.khung.querySelectorAll('[data-cxsoi]')[0], chu = m.chu(); if (!m.o('cxMa')) m.go('cxMa', 'G1'); if (!m.o('cxTra')) m.go('cxTra', '1'); await m.luu(); return [k && k.getAttribute('data-cxsoi'), m.hoi.length, chu]; };
+    var xem = function (r, mau, hoi, mong, ten) { la(r.slice(0, 2), [mau, hoi], ten); mong.source.split(/\.\*| · /).forEach(function (x) { if (r[2].indexOf(x) < 0) throw new Error(ten + ': thiếu chữ ' + x); }); };
+    xem(await thu([P(1)]), 'xanh', 0, /Đúng link của đơn này.*Người 1 · 0900000001.*Khớp đơn D1/, 'đúng đơn');
+    xem(await thu([P(1), P(2)]), 'xanh', 0, /cuốc có 2 điểm giao.*điểm 2.*Khớp đơn D2/, 'đi chung');
+    xem(await thu([P(1, { dia_chi: '1 Đường Gia', khac: 1, hoi: 0 })]), 'vang', 0, /Gần đúng.*1 Đường Gia.*Đơn đang mở D1.*1 Đường Giả/, 'viết khác chút');
+    xem(await thu([P(1, { dia_chi: '77 Xa Lạ', khac: 1, hoi: 1, gan: ['VD-3'] })]), 'vang', 1, /Có thể nhầm link.*Gần giống đơn D3/, 'địa chỉ lạ');
+    xem(await thu([P(2), { dia_chi: '88 Lạ', ten: 'Lạ', km: 1, don: [], gan: [] }]), 'vang', 1, /Chưa thấy điểm nào của đơn đang mở.*Chưa khớp đơn nào/, 'nhiều điểm, không có mình');
+    xem(await thu(null), 'xam', 1, /Máy chưa đọc được link này.*Đơn đang mở D1.*Mở link xem thử/, 'không đọc được');
+    xem(await thu([P(1)], { trung: ['D2'] }), 'do', 1, /đang gắn cho đơn D2/, 'link đã gắn đơn khác');
+    xem(await thu([P(1)], { trung: ['D2'] }, async function (m) { await m.bam('[data-cxthem]'); m.sheet[0].cb({ value: 'VD-2' }); }), 'xanh', 0, /Đúng link/, 'thêm đơn đó đi chung thì hết báo');
+    xem(await thu([P(1)], { cuoc: Object.assign({}, NHAM, { lac: [], da_huy: 1, diem: [P(1)] }) }), 'do', 1, /đã huỷ trên app của hãng/, 'chuyến huỷ');
+  });
+  await ca('v1362 link nhầm rồi đưa ảnh đúng vào: khung theo ảnh, nhưng lưu vẫn hỏi vì link chưa chắc', async function () {
+    var L = 'https://gia.greensm.com/d', m = napMan(); await m.mo('GreenSM'); m.khay = L; m.link = { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: NHAM }; await m.bam('[data-cxdan]');
+    m.doc = Object.assign({}, NHAM, { lac: [], diem: [{ dia_chi: '1 Đường Giả', km: 1, don: ['VD-1'], gan: [] }] }); await m.bam('[data-cxchup]'); await nghi();
+    la(m.khung.querySelectorAll('[data-cxsoi="xanh"]').length, 1); await m.luu(); la([m.hoi.length, /chưa chắc link/.test(m.hoi[0])], [1, true]);
+  });
   await ca('hai đơn cùng một điểm: km chặng chia cho hai đơn, không đếm hai lần', async function () {
     var m = napMan(); m.doc = Object.assign({}, ANH, { diem: [{ dia_chi: 'x', km: 4, don: ['VD-1', 'VD-2'], gan: [] }] }); await m.mo('BE'); await m.bam('[data-cxchup]'); await nghi(); await m.luu();
     la(m.ghi()[0][1].du.don, [{ name: 'VD-1', km: 2 }, { name: 'VD-2', km: 2 }]);

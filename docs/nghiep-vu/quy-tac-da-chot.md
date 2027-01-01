@@ -1079,4 +1079,5 @@
 - Một cuốc nhiều điểm: máy tự dò điểm ra từng đơn và chia cước (theo km khi ảnh có đủ km, không thì chia đều), cộng lại đúng bằng cước thực trả. Không bắt nhân viên ghi từng đơn.
 - Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
 - Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
+- Máy phải chống dán nhầm link xe giữa hai khách (anh Việt 01/01/2027 15:24): đọc được điểm giao thì tự so, báo xe giao cho ai và mời chuyển sang đúng đơn; không đọc được thì hỏi lại tên khách khi lưu. Chỉ nhắc, không chặn.
 - Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.

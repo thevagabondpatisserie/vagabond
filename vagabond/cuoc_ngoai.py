@@ -163,7 +163,7 @@ def khop_diem(diem, don, chinh=None):
 	điểm đó là đơn đang mở, khỏi dò."""
 	ra, da = [], set()
 	for d in diem:
-		o = {"dia_chi": d["dia_chi"], "ten": d["ten"], "km": d["km"], "don": [], "gan": []}
+		o = {"dia_chi": d["dia_chi"], "ten": d["ten"], "sdt": d.get("sdt") or "", "km": d["km"], "don": [], "gan": []}
 		cham = sorted(((diem_giong(d, x), x["name"]) for x in don if x["name"] not in da), key=lambda c: (-c[0], c[1]))
 		if cham and cham[0][0] >= 3:
 			nhat = {x["name"]: x for x in don}[cham[0][1]]
@@ -177,8 +177,21 @@ def khop_diem(diem, don, chinh=None):
 			o["gan"] = [ten for s, ten in cham if s > 0][:3]
 		ra.append(o)
 	if len(ra) == 1 and chinh and not ra[0]["don"]:
-		ra[0].update(don=[chinh], gan=[], khac=1 if ra[0]["dia_chi"] else 0)
+		# hoi: không có gì giống đơn đang mở (tên, số nhà), lúc lưu màn hỏi lại. Giống một phần thì chỉ nhắc.
+		hop = any(diem_giong(diem[0], x) > 0 for x in don if x["name"] == chinh)
+		ra[0].update(don=[chinh], gan=[t for t in ra[0]["gan"] if t != chinh], khac=1 if ra[0]["dia_chi"] else 0, hoi=0 if hop or not ra[0]["dia_chi"] else 1)
 	return ra
+
+
+def lac_don(diem, chinh):
+	"""Chuyến này có phải của đơn đang mở không. THUẦN. diem: kết quả khop_diem.
+
+	Trả các đơn mà chuyến thật sự giao tới khi MỌI điểm đều đã ra đơn và không điểm nào là đơn đang mở: người bấm
+	dán nhầm link, hay chụp nhầm cuốc, của khách khác. Còn điểm chưa rõ là đơn nào thì chưa kết luận, trả rỗng."""
+	don = [d["don"] for d in diem]
+	if not don or not all(don) or any(chinh in d for d in don):
+		return []
+	return [n for d in don for n in d]
 
 
 def doc_tra_loi(v):
@@ -533,8 +546,9 @@ def dien_san(don, kq, diem):
 	ung = [dict(d, dia_chi=_noi_cua(d, diem)) for d in _don_trong_ngay(don.ngay_giao, [don.name])
 		if d.name == don.name or not (d.booking_id and not d.cuoc_ngoai)]
 	lay = next((p["ma"] for p in diem if giong_dia_chi(kq["diem_lay"], p["dia_chi"])), "")
+	khop = khop_diem(kq["diem"], ung, don.name)
 	return {"hang": kq["hang"], "ma": kq["ma"], "ma_giam": kq["ma_giam"], "giam": kq["giam"], "tra": kq["tra"], "da_huy": kq["da_huy"],
-		"diem_lay": lay, "diem": khop_diem(kq["diem"], ung, don.name)}
+		"diem_lay": lay, "diem": khop, "lac": lac_don(khop, don.name)}
 
 
 def _xoa_o(doc):
