@@ -274,6 +274,7 @@ async function scrDonMua() {
     '<span style="flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px">📄</span>' +
     '<span style="flex:1;min-width:0"><b style="font-size:17px;display:block">Soạn đơn từ báo giá</b><span style="font-size:14px;line-height:1.45;display:block;margin-top:2px">Chọn tệp PDF hoặc chụp ảnh báo giá. Hệ thống soạn sẵn đơn mua để bạn kiểm.</span></span></button>';
 
+  html += '<div id="ztmKhoi">' + ztmKhoi() + '</div>';
   html += '<div class="card" style="padding:13px 14px">' +
     '<div style="font-size:12px;color:#5a6070">ĐƠN MUA HÀNG ' + (poNgay ? h(poNgay) + ' NGÀY GẦN ĐÂY' : 'TẤT CẢ') + '</div>' +
     '<div style="font-size:24px;font-weight:800">' + money(kq.tong_tien) + ' đ</div>' +
@@ -312,6 +313,7 @@ async function scrDonMua() {
   var b = frame('Đơn mua hàng', html);
   b.onclick = function (e) {
     if (e.target.closest('[data-bgmmo]')) { var tep = document.getElementById('bgmTep'); tep.value = ''; return tep.click(); }
+    if (ztmBam(e.target)) return;
     var t = e.target.closest('[data-ponhom]');
     if (t) { poNhom = t.getAttribute('data-ponhom'); return go(scrDonMua, true); }
     t = e.target.closest('[data-pongay]');
@@ -322,7 +324,354 @@ async function scrDonMua() {
   var o = document.getElementById('poTim');
   if (o) o.onchange = function () { poTim = o.value; go(scrDonMua, true); };
   document.getElementById('bgmTep').onchange = function () { bgmChonTep(this.files); };
+  ztmTai();
 }
+
+/* ---------------- Tin Zalo nhà cung cấp (v1338) ----------------
+   Khối đầu màn Đơn mua hàng, không phải màn mới. Anh Việt chọn 01/01/2027: nối qua Pancake, gửi từ Zalo Thu mua đang dùng.
+   Hệ thống đọc chat đã chọn rồi soạn sẵn; tin nào đi ra cũng do người bấm. Chỉ tài khoản dùng số Zalo đó thấy tin.
+   Máy chủ: vagabond.zalo_tm. */
+var ZTM = null, ztmLoc = '', ztmHet = 0;
+var ZTM_LOAI = { giao: ['Giao hàng', 'b'], nhan: ['Đã nhận đơn', 'g'], thieu: ['Thiếu hàng', 'r'], tien: ['Thanh toán', 'y'], gia: ['Báo giá', 'y'], nguon: ['Nguồn mới', 'b'], khac: ['Chờ trả lời', 'y'] };
+var ZTM_NHOM = [['giao', 'Giao hàng', ['giao', 'nhan', 'thieu']], ['tien', 'Thanh toán', ['tien']], ['gia', 'Báo giá', ['gia']], ['nguon', 'Nguồn mới', ['nguon']], ['khac', 'Việc khác', ['khac']]];
+var ZTM_BUOC = [['Chờ báo giá', 'Đã hỏi, chờ họ gửi giá'], ['Chờ mẫu', 'Họ hẹn gửi mẫu thử'], ['Đang thử', 'Mẫu đã về, Bếp hoặc R&D đang thử'], ['Đã chốt', 'Nhận làm nhà cung cấp, việc này xong'], ['Bỏ', 'Không dùng nguồn này']];
+var ZTM_GUI = { 'Đang gửi': ['Đang gửi', 'b'], 'Chưa rõ': ['Kiểm trên Zalo', 'r'], 'Đã gửi': ['Đã trả lời', 'g'] };
+var ZTM_NUT = 'width:auto;margin:0;min-height:44px;padding:0 14px;font-size:15px;flex:1;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none';
+var ZTM_O = 'width:100%;box-sizing:border-box;min-height:46px;font-size:16px;font-weight:400;text-align:left;padding:0 12px;border:1px solid #d0d5dd;border-radius:12px;background:#fff';
+async function ztmTai() {
+  var con = vgbManNay();
+  try { ZTM = await api('vagabond.zalo_tm.cho_man', {}); } catch (e) { ZTM = { loi: errMsg(e) }; }
+  if (con()) ztmVe();
+}
+function ztmVe() { var o = document.getElementById('ztmKhoi'); if (o) o.innerHTML = ztmKhoi(); }
+function ztmHop(k) { return ((ZTM_NHOM.filter(function (n) { return n[0] === k; })[0] || [])[2]) || []; }
+function ztmDau(phu, nut) {
+  return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="font-size:17px;display:block">Tin Zalo nhà cung cấp</b><div style="font-size:13px;line-height:1.45;color:#475467;margin-top:2px;overflow-wrap:anywhere">' + phu + '</div></div>' + (nut || '') + '</div>';
+}
+function ztmNut(khoa, chu, phu) { return '<button type="button" class="btn' + (phu ? ' gh' : '') + '" data-ztm="' + khoa + '" style="' + ZTM_NUT + '">' + chu + '</button>'; }
+function ztmThe(t) { return '<div class="card" style="padding:14px">' + t + '</div>'; }
+/* Ngày nào sớm nhất, việc gì, của ai: nhìn một dòng là biết có phải mở không. */
+function ztmDong(x) {
+  var l = ZTM_LOAI[x.loai] || ZTM_LOAI.khac, g = ZTM_GUI[x.gui];
+  return '<div role="button" tabindex="0" data-phim="1" data-ztmx="' + h(x.ma) + '" style="padding:12px 0;border-top:1px solid #f0f2f6;cursor:pointer;min-height:44px">' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere">' + h(x.ten) + '</b><span style="font-size:13px;color:#667085;white-space:nowrap">' + h(ztmLuc(x.luc)) + '</span></div>' +
+    '<div style="font-size:14px;line-height:1.45;color:#344054;margin:3px 0 7px;overflow-wrap:anywhere">' + h(x.tom_tat) + '</div>' +
+    '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + ccChip(l[0], l[1]) + (x.loai === 'nguon' && x.tt !== 'Mới' ? ccChip(x.tt, 'y') : '') + (+x.den_hen ? ccChip('Tới ngày nhắc', 'r') : x.nhac ? ccChip('Nhắc ' + ngayNgan(x.nhac).slice(0, 5), 'x') : '') +
+    (+x.moi ? ccChip('Bên mới', 'x') : '') + (g ? ccChip(g[0], g[1]) : '') + '</div></div>';
+}
+function ztmLuc(s) { s = String(s || ''); return s.slice(0, 10) === today() ? s.slice(11, 16) : ngayNgan(s.slice(0, 10)).slice(0, 5); }
+/* Rỗng: người này không dùng phần Zalo, màn Đơn mua hàng y như cũ. */
+function ztmKhoi() {
+  var z = ZTM, tt = (z || {}).tt || {};
+  if (!z) return '';
+  if (z.loi) return ztmThe(ztmDau(h(z.loi)) + '<div style="display:flex;margin-top:10px">' + ztmNut('tai', 'Tải lại', 1) + '</div>');
+  if (z.khai) return ztmThe(ztmDau('Nối Zalo Thu mua để hệ thống đọc tin giao hàng, thanh toán, báo giá rồi soạn sẵn việc và câu trả lời.') + '<div style="display:flex;margin-top:10px">' + ztmNut('cai', 'Nối Zalo') + '</div>');
+  var hong = +z.bat && tt.luc && !+tt.ok ? tt.chu : '';
+  if (z.gd) return ztmThe(ztmDau(hong ? '<span style="color:#b42318">' + h(hong) + '</span>' : !+z.bat ? (z.trang ? 'Đang tắt.' : 'Chưa nối Zalo Thu mua.') : 'Đang chạy. Nội dung chat chỉ tài khoản dùng số Zalo này xem được.') + '<div style="display:flex;margin-top:10px">' + ztmNut('cai', z.trang ? 'Cài đặt' : 'Nối Zalo', 1) + '</div>');
+  var nut = '<button type="button" class="btn gh" data-ztm="cai" style="' + ZTM_NUT + ';width:auto;flex:none">Cài đặt</button>';
+  if (!+z.bat) return ztmThe(ztmDau('Đang tắt, hệ thống không đọc tin Zalo.', nut));
+  if (!+z.so_chat) return ztmThe(ztmDau(hong ? '<span style="color:#b42318">' + h(hong) + '</span>' : 'Đã nối. Chọn nhóm và người cần đọc thì hệ thống mới bắt đầu.', nut) + '<div style="display:flex;margin-top:10px">' + ztmNut('chat', 'Chọn chat nhà cung cấp') + '</div>');
+  var tat = z.ds || [], dem = {}, ds;
+  ZTM_NHOM.forEach(function (n) { dem[n[0]] = tat.filter(function (x) { return n[2].indexOf(x.loai) >= 0; }).length; });
+  ds = tat.filter(function (x) { return locQua(ztmLoc, function (k) { return ztmHop(k).indexOf(x.loai) >= 0; }); });
+  if (ztmLoc && !ds.length) { ztmLoc = ''; ds = tat; }
+  var chip = tat.length > 3 ? '<div style="margin-top:10px">' + locGon([{ ten: 'Loại việc', tap: ztmLoc, html: kmHangChip([['', 'Tất cả loại việc', tat.length]].concat(ZTM_NHOM.filter(function (n) { return dem[n[0]]; }).map(function (n) { return [n[0], n[1], dem[n[0]]]; }))
+    .map(function (n) { return posChipNut('data-ztmloc="' + n[0] + '"', n[1] + ' <b>' + n[2] + '</b>', ztmLoc === n[0]); }).join('')) }], { bo: 'ztmbo' }) + '</div>' : '';
+  return ztmThe(ztmDau((hong ? '<span style="color:#b42318">' + h(hong) + '</span>' : 'Đang đọc ' + money(z.so_chat) + ' chat' + (tt.luc ? ', lần cuối ' + h(ztmLuc(tt.luc)) : '') + '. ' + (tat.length ? '<b>' + money(tat.length) + ' việc</b> chờ xử lý' : 'Không có việc nào chờ')), nut) +
+    '<div style="display:flex;gap:8px;margin-top:12px">' + ztmNut('gui', 'Gửi đơn, uỷ nhiệm chi') + '</div>' + chip +
+    (ds.length ? '<div style="margin-top:10px">' + ds.slice(0, ztmHet ? ds.length : 4).map(ztmDong).join('') + '</div>' : '') +
+    (ds.length > 4 && !ztmHet ? '<div style="display:flex;margin-top:4px">' + ztmNut('het', 'Xem thêm ' + (ds.length - 4) + ' việc', 1) + '</div>' : ''));
+}
+/* Trả true khi cú bấm thuộc khối này. */
+function ztmBam(t) {
+  var n;
+  if (!t.closest('#ztmKhoi')) return false;
+  if ((n = t.closest('[data-ztmloc]'))) { ztmLoc = n.getAttribute('data-ztmloc'); ztmVe(); return true; }
+  if (t.closest('[data-ztmbo]')) { ztmLoc = ''; ztmVe(); return true; }
+  if ((n = t.closest('[data-ztmx]'))) { ztmXem(n.getAttribute('data-ztmx')); return true; }
+  if ((n = t.closest('[data-ztm]'))) {
+    n = n.getAttribute('data-ztm');
+    if (n === 'tai') ztmTai(); else if (n === 'cai') ztmCai(); else if (n === 'chat') ztmChat(); else if (n === 'gui') ztmDsGui(); else if (n === 'het') { ztmHet = 1; ztmVe(); }
+    return true;
+  }
+  return false;
+}
+async function ztmGoi(ham, dl) {
+  busy(1);
+  try { return await api('vagabond.zalo_tm.' + ham, dl || {}); } catch (e) { toast(errMsg(e), 7000); return null; } finally { busy(0); }
+}
+/* Một tấm, nội dung vẽ lại trong thân; bấm liền hai lần chỉ chạy một lần. */
+function ztmTam(tua, bam) {
+  var k = hopKhung(tua, '<div data-ztmthan></div>', ''), ban = 0;
+  k.than = k.box.querySelector('[data-ztmthan]');
+  k.ov.onclick = function (e) { if (e.target === k.ov && !ban) k.dong(); };
+  k.box.onclick = async function (e) {
+    if (ban) return;
+    if (e.target.closest('.x')) return k.dong();
+    ban = 1;
+    try { await bam(e.target); } finally { ban = 0; }
+  };
+  return k;
+}
+function ztmMuc(tua, than) { return '<div style="margin-top:16px"><div style="font-size:15px;font-weight:700;margin-bottom:6px">' + tua + '</div>' + than + '</div>'; }
+function ztmHang(t) { return '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + t + '</div>'; }
+/* Dòng chọn một trong nhiều (đơn mua, hoá đơn): cả dòng là nút, dòng đang chọn có viền và dấu. */
+function ztmChonDong(khoa, gt, on, tren, duoi, phai) {
+  return '<button type="button" aria-pressed="' + (on ? 'true' : 'false') + '" data-' + khoa + '="' + h(gt) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;margin-bottom:8px;border-radius:12px;border:' + (on ? '2px solid #0f766e;background:#f0fdfa' : '1px solid #d0d5dd;background:#fff') + ';font:inherit;color:#101828;text-align:left;cursor:pointer">' +
+    '<span style="flex:1;min-width:0"><b style="font-size:15px;display:block;overflow-wrap:anywhere">' + tren + '</b><span style="font-size:13px;color:#475467">' + duoi + '</span></span>' + (phai || '') + (on ? '<span aria-hidden="true" style="color:#0f766e;font-weight:700">✓</span>' : '') + '</button>';
+}
+function ztmSo(x) { return Number(x).toLocaleString('vi-VN', { maximumFractionDigits: 2 }); }
+function ztmTien(x, te) { return te && te !== 'VND' ? ztmSo(x) + ' ' + te : money(x) + ' đ'; }
+
+/* Đổi đơn, đổi ngày thì câu soạn sẵn đổi theo: câu cũ còn lại là báo sai cho nhà cung cấp. */
+function ztmDoiCau(r) {
+  if (!r.mau) return;
+  r.cau = r.mau[r.ngay ? 1 : 0].replace(' đơn @don', r.chon ? ' đơn ' + r.chon : ' đơn hàng').replace('@ngay', ngayNgan(r.ngay).slice(0, 5));
+}
+async function ztmXem(ma) {
+  var r = await ztmGoi('xem', { ma: ma }), sua = 0, het = 0, kem = 1;
+  if (!r) return ztmTai();
+  function cau() { var o = k.than.querySelector('#ztmCau'); return o ? o.value : r.cau; }
+  function ve(moi) {
+    var c = sua && !moi ? cau() : r.cau;
+    if (moi) sua = 0;
+    k.than.innerHTML = ztmXemHtml(r, c, het, kem);
+  }
+  function xong(x) { if (!x) return 0; ZTM = x.man; ztmVe(); toast(x.bao, 4000); return 1; }
+  function hd() { return (r.hd || []).filter(function (x) { return x.ma === r.chon; })[0]; }
+  var k = ztmTam(r.ten, async function (t) {
+    var n = function (a) { return t.closest('[data-' + a + ']'); }, v = function (e, a) { return e.getAttribute('data-' + a); }, e, x;
+    if ((e = n('ztmdon'))) { r.chon = v(e, 'ztmdon'); ztmDoiCau(r); return ve(1); }
+    if ((e = n('ztmhd'))) { r.chon = v(e, 'ztmhd'); kem = 1; r.cau = hd().cau; return ve(1); }
+    if (n('ztmhet')) { het = 1; return ve(); }
+    if (n('ztmkem')) { kem = n('ztmkem').checked ? 1 : 0; return; }
+    if (n('ztmngay')) { x = await hoiNgay(r.ngay || today(), 'Nhà cung cấp giao ngày nào?'); if (x) { r.ngay = x; ztmDoiCau(r); ve(1); } return; }
+    if ((e = n('ztmlam'))) {
+      x = v(e, 'ztmlam');
+      if ((x === 'hen' || x === 'vet') && !r.chon) return toast('Chọn đơn mua trước.', 3000);
+      if (x === 'hen' && !r.ngay) return toast('Chọn ngày giao trước.', 3000);
+      if (xong(await ztmGoi('lam', { ma: ma, viec: x, don: r.chon || '', ngay: x === 'hen' ? r.ngay : '' }))) k.dong();
+      return;
+    }
+    if (n('ztmbuoc')) {
+      x = await hoiChon('Nguồn này tới bước nào?', '', ZTM_BUOC.map(function (b) { return { k: b[0], nhan: b[0], mo_ta: b[1] }; }), r.tt, 1);
+      if (!x) return;
+      e = x === 'Đã chốt' || x === 'Bỏ' ? '' : await hoiNgay(addDays(today(), 3), 'Nhắc lại ngày nào?');
+      if (e === null) return;
+      if (xong(await ztmGoi('lam', { ma: ma, viec: 'nguon', buoc: x, ngay: e }))) k.dong();
+      return;
+    }
+    if (n('ztmncc')) { x = await gmChonNcc(); if (x && xong(await ztmGoi('lam', { ma: ma, viec: 'gan', ncc: x.ncc }))) { k.dong(); return ztmXem(ma); } return; }
+    if (n('ztmnccmoi')) {
+      k.dong();
+      return nccTaoNhanh(r.ten_chat, async function (m) { if (m) xong(await ztmGoi('lam', { ma: ma, viec: 'gan', ncc: m })); back(); });
+    }
+    if ((e = n('ztmmon'))) { await ztmSuaMon(r, +v(e, 'ztmmon'), ma, function (m) { r.mon = m.mon; r.cau = m.cau; ve(1); }); return; }
+    if (n('ztmluugia')) {
+      x = await ztmGoi('luu_gia', { ma: ma, mon: JSON.stringify(r.mon) });
+      if (x) { r.da_luu = x.ma; toast(+x.da_co ? 'Báo giá này đã lưu rồi' : 'Đã lưu báo giá nháp ' + x.so + ' món' + (+x.bo ? ', bỏ qua ' + x.bo + ' dòng thiếu mã hoặc giá' : ''), 5000); ve(); }
+      return;
+    }
+    if (n('ztmchep')) return hsCopy(cau(), 'câu trả lời');
+    if (n('ztmgui')) {
+      if (!cau().trim()) return toast('Câu trả lời đang trống.', 3000);
+      x = await ztmGoi('gui', { ma: ma, chu: cau(), hd: r.loai === 'tien' && kem && hd() && hd().unc ? r.chon : '' });
+      if (!x) return;
+      r.gui = x.tt === 'Mới' ? '' : x.tt;
+      toast(x.bao || 'Đã gửi qua Zalo', x.bao ? 7000 : 3000);
+      sua = 1; ve(); ztmTai();
+    }
+  });
+  k.than.oninput = function (e) { if (e.target.id === 'ztmCau') sua = 1; };
+  ve();
+}
+function ztmXemHtml(r, cau, het, kem) {
+  var l = ZTM_LOAI[r.loai] || ZTM_LOAI.khac, t = '', nut = 'style="' + ZTM_NUT + '"';
+  t += '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center">' + ccChip(l[0], l[1]) + (r.loai === 'nguon' ? ccChip(r.tt, 'y') : '') + '<span style="font-size:13px;color:#667085">' + h(ztmLuc(r.luc)) + (r.ten_chat && r.ten_chat !== r.ten ? ' · chat ' + h(r.ten_chat) : '') + '</span></div>' +
+    '<div style="margin-top:10px;background:#f5f7fa;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5">' + (r.tin || []).map(function (x) { return '<div style="margin:3px 0;overflow-wrap:anywhere;white-space:pre-line"><b>' + h(+x.ra ? 'Tiệm' : x.ai || r.ten_chat || 'Nhà cung cấp') + ':</b> ' + h(x.chu) + '</div>'; }).join('') + '</div>';
+  if (!r.ncc) t += ztmMuc('Chưa gắn nhà cung cấp', '<div style="font-size:14px;line-height:1.5;color:#475467">Gắn rồi thì hệ thống mới tìm được đơn mua, hoá đơn và giá đang mua của bên này.</div>' + ztmHang('<button type="button" class="btn" data-ztmncc ' + nut + '>Chọn nhà cung cấp</button><button type="button" class="btn gh" data-ztmnccmoi ' + nut + '>Tạo mới</button>'));
+  if (r.don && r.ncc) {
+    var don = het ? r.don : r.don.filter(function (d, i) { return i < 4 || d.ma === r.chon; });
+    t += ztmMuc('Đơn mua đang chờ giao', r.don.length ? don.map(function (d) { return ztmChonDong('ztmdon', d.ma, d.ma === r.chon, h(d.ma), (d.hen ? 'hẹn giao ' + ngayNgan(d.hen) : 'chưa có ngày hẹn') + (d.nhan > 0 ? ' · đã nhận ' + Math.round(d.nhan) + '%' : ''), '<b style="font-size:14px;white-space:nowrap">' + money(d.tien) + ' đ</b>'); }).join('') +
+      (don.length < r.don.length ? ztmHang('<button type="button" class="btn gh" data-ztmhet ' + nut + '>Xem thêm ' + (r.don.length - don.length) + ' đơn</button>') : '') : '<div style="font-size:14px;color:#475467">Nhà cung cấp này không còn đơn nào chờ giao.</div>');
+    if (r.don.length) t += r.loai === 'giao' ? '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:4px"><div style="flex:1;font-size:15px">Ngày giao: <b>' + (r.ngay ? ngayNgan(r.ngay) : 'tin chưa nói rõ') + '</b></div><button type="button" class="btn gh" data-ztmngay style="' + ZTM_NUT + ';width:auto;flex:none">' + (r.ngay ? 'Đổi ngày' : 'Chọn ngày') + '</button></div>' +
+      ztmHang('<button type="button" class="btn" data-ztmlam="hen" ' + nut + '>Ghi ngày giao vào đơn</button>') : ztmHang('<button type="button" class="btn" data-ztmlam="vet" ' + nut + '>Ghi chú vào đơn</button>');
+  }
+  if (r.hd && r.ncc) {
+    var hds = het ? r.hd : r.hd.filter(function (d, i) { return i < 4 || d.ma === r.chon; }), dang = r.hd.filter(function (d) { return d.ma === r.chon; })[0];
+    t += ztmMuc('Hoá đơn của nhà cung cấp này', (r.so_hd && !r.chon ? '<div style="font-size:14px;color:#93370d;margin-bottom:8px">Tin nhắc hoá đơn số ' + h(r.so_hd) + ' nhưng hệ thống chưa có số này, hoặc có nhiều tờ trùng số. Chọn tờ đúng.</div>' : '') + (r.hd.length ? hds.map(function (d) {
+      var tra = (d.tra || [])[d.tra ? d.tra.length - 1 : 0];
+      return ztmChonDong('ztmhd', d.ma, d.ma === r.chon, d.so ? 'Số ' + h(d.so) : 'Chưa ghi số hoá đơn', 'ngày ' + ngayNgan(d.ngay) + ' · ' + h(ztmTien(d.tong, d.te)) + (tra ? '<br>đã trả ' + ngayNgan(tra.ngay) : '') + (+d.unc ? ', có uỷ nhiệm chi' : ''), d.con > 0.5 ? ccChip(d.con < d.tong - 0.5 ? 'Còn một phần' : 'Chưa trả', 'y') : ccChip('Đã trả', 'g'));
+    }).join('') + (hds.length < r.hd.length ? ztmHang('<button type="button" class="btn gh" data-ztmhet ' + nut + '>Xem thêm ' + (r.hd.length - hds.length) + ' hoá đơn</button>') : '') : '<div style="font-size:14px;color:#475467">Chưa có hoá đơn nào đã ghi sổ của nhà cung cấp này.</div>'));
+    if (dang && +dang.unc) {
+      for (var i = 0, mo = ''; i < dang.unc; i++) mo += '<a class="btn gh" target="_blank" rel="noopener" href="/api/method/vagabond.zalo_tm.tep_unc?ma=' + encodeURIComponent(r.ma) + '&hd=' + encodeURIComponent(dang.ma) + '&so=' + i + '" ' + nut + '>Mở uỷ nhiệm chi' + (dang.unc > 1 ? ' ' + (i + 1) : '') + '</a>';
+      t += ztmHang(mo) + '<label style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:6px"><input type="checkbox" data-ztmkem' + (kem ? ' checked' : '') + ' style="width:20px;height:20px;margin:0;flex:none">Gửi kèm uỷ nhiệm chi</label>';
+    }
+  }
+  if (r.mon) t += ztmMuc('Giá họ báo so với giá đang mua', (r.gom_thue === true ? '<div style="font-size:14px;color:#93370d;margin-bottom:6px">Tin ghi giá đã gồm thuế. Giá đang mua là giá chưa thuế, sửa lại giá trước khi so.</div>' : r.gom_thue == null && r.mon.length ? '<div style="font-size:14px;color:#475467;margin-bottom:6px">Tin chưa nói giá đã gồm thuế hay chưa. Giá đang mua là giá chưa thuế.</div>' : '') +
+    (r.mon.length ? r.mon.map(ztmMonHtml).join('') : '<div style="font-size:14px;color:#475467">Chưa đọc được món nào có giá. Mở Zalo xem ảnh hoặc tệp báo giá, rồi dùng Soạn đơn từ báo giá.</div>') +
+    (r.da_luu ? '<div style="font-size:14px;color:#067647;margin-top:8px">Đã lưu thành báo giá nháp ' + h(r.da_luu) + '.</div>' : r.mon.length && r.ncc ? ztmHang('<button type="button" class="btn" data-ztmluugia ' + nut + '>Lưu thành báo giá nháp</button>') : ''));
+  if (r.loai === 'nguon') t += ztmMuc('Theo dõi nguồn này', (r.nhac ? '<div style="font-size:14px;color:#475467">Nhắc lại ngày ' + ngayNgan(r.nhac) + '.</div>' : '') + ztmHang('<button type="button" class="btn" data-ztmbuoc ' + nut + '>Đổi bước, hẹn ngày nhắc</button>'));
+  if (r.ket_qua) t += '<div style="font-size:14px;color:#067647;margin-top:12px">' + h(r.ket_qua) + '</div>';
+  var khoa = r.gui === 'Chưa rõ' || r.gui === 'Đang gửi';
+  t += ztmMuc('Trả lời', (khoa ? '<div style="font-size:14px;color:#b42318;margin-bottom:8px">Chưa rõ câu này đã tới chưa. Mở Zalo kiểm lại rồi trả lời tiếp ở đó.</div>' : r.gui === 'Đã gửi' ? '<div style="font-size:14px;color:#067647;margin-bottom:8px">Đã gửi một câu qua Zalo.</div>' : '') +
+    '<textarea id="ztmCau" rows="4" aria-label="Câu trả lời" placeholder="Gõ câu trả lời" style="' + ZTM_O + ';padding:10px 12px;line-height:1.5;min-height:110px;resize:vertical">' + h(cau) + '</textarea>' +
+    ztmHang('<button type="button" class="btn gh" data-ztmchep ' + nut + '>Chép câu</button>' + (khoa ? '' : '<button type="button" class="btn" data-ztmgui ' + nut + '>Gửi qua Zalo</button>')));
+  return t + '<div style="border-top:1px solid #eef1f5;margin-top:16px;padding-top:4px">' + ztmHang('<button type="button" class="btn gh" data-ztmlam="bo" ' + nut + '>Bỏ qua</button><button type="button" class="btn gh" data-ztmlam="xong" ' + nut + '>Đã xử lý xong</button>') + '</div>';
+}
+function ztmPt(x) { return ztmSo(Math.round(Math.abs(x) * 10) / 10) + '%'; }
+function ztmMonHtml(m, i) {
+  var s = m.ss, c = !m.ma ? ccChip('Chưa chọn mã', 'y') : m.gia == null ? ccChip('Chưa rõ giá', 'y') : !m.he_so ? ccChip('Sai đơn vị tính', 'r') : !s ? ccChip('Chưa từng mua', 'x') : s.pt >= 0.5 ? ccChip('Tăng ' + ztmPt(s.pt), 'r') : s.pt <= -0.5 ? ccChip('Giảm ' + ztmPt(s.pt), 'g') : ccChip('Bằng giá cũ', 'x');
+  return '<div style="border-top:1px solid #f0f2f6;padding:10px 0"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere">' + h(m.ten) + '</b>' + c + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:#344054;margin-top:3px">' + (m.gia == null ? 'Tin ghi: ' + h(m.gia_viet) : '<b>' + money(m.gia) + ' đ</b> mỗi ' + h(m.dvt || 'đơn vị')) + (+m.anh ? ' · đọc từ ảnh, kiểm lại' : '') +
+    (s ? '<br>Đang mua ' + money(s.cu_kho * m.he_so) + ' đ mỗi ' + h(m.dvt) + (s.them_thang && Math.abs(s.pt) >= 0.5 ? '<br>' + (s.them_thang > 0 ? 'Tốn thêm' : 'Bớt được') + ' khoảng ' + money(Math.abs(s.them_thang)) + ' đ mỗi tháng' : '') : '') +
+    (m.khac || []).map(function (k) { return '<br>' + h(k.ten) + ': ' + money(k.gia * (m.he_so || 1)) + ' đ, mua ngày ' + ngayNgan(k.ngay); }).join('') + '</div>' +
+    '<div style="display:flex;margin-top:8px"><button type="button" class="btn gh" data-ztmmon="' + i + '" style="' + ZTM_NUT + ';width:auto;flex:none">' + (m.ma ? 'Sửa mã, đơn vị, giá' : 'Chọn mã hàng') + '</button></div></div>';
+}
+function ztmSuaMon(r, i, ma, ve) {
+  var m = Object.assign({}, r.mon[i]);
+  return new Promise(function (het) {
+    function html() {
+      return '<div style="font-size:14px;color:#475467;margin-bottom:10px">Tin ghi: ' + h(m.viet) + ' · ' + h(m.gia_viet) + '</div><div style="font-size:14px;font-weight:700;margin-bottom:6px">Mã hàng</div><button type="button" data-zsma style="' + ZTM_O + ';cursor:pointer">' + h(m.ma ? m.ten : 'Chọn mã hàng') + '</button>' +
+        ((m.dvts || []).length ? '<div style="font-size:14px;font-weight:700;margin:12px 0 6px">Giá này tính cho</div>' + kmHangChip(m.dvts.map(function (u) { return posChipNut('data-zsdvt="' + h(u) + '"', h(u), u === m.dvt); }).join('')) : '') +
+        '<label for="zsGia" style="display:block;font-size:14px;font-weight:700;margin:12px 0 6px">Giá chưa thuế</label><input id="zsGia" class="tin" type="text" data-oso="1" inputmode="decimal" autocomplete="off" value="' + (m.gia == null ? '' : m.gia) + '" style="' + ZTM_O + '">' + ztmHang('<button type="button" class="btn" data-zsluu style="' + ZTM_NUT + '">So lại giá</button>');
+    }
+    function gia() { var v = slDoc(k.than.querySelector('#zsGia').value); return v == null || isNaN(v) || v <= 0 ? null : v; }
+    var k = ztmTam('Sửa món họ báo', async function (t) {
+      var n, x;
+      if ((n = t.closest('[data-zsdvt]'))) { m.gia = gia(); m.dvt = n.getAttribute('data-zsdvt'); k.than.innerHTML = html(); return; }
+      if (t.closest('[data-zsma]')) {
+        m.gia = gia();
+        busy(1);
+        try { x = await api('vagabond.bao_gia_mua.tim_mon', {}); } catch (e) { toast(errMsg(e), 6000); return; } finally { busy(0); }
+        sheet('Chọn mã cho ' + m.viet, x.ds.map(function (y) { return { value: y.ma, label: y.ten, phu: y.dvt, tim: y.ma }; }), m.ma, async function (y) {
+          busy(1);
+          try { x = await api('vagabond.bao_gia_mua.mon_da_chon', { ma: y.value, dvt_viet: m.dvt || '' }); } catch (e) { return toast(errMsg(e), 6000); } finally { busy(0); }
+          m.ma = y.value; m.ten = x.ten; m.dvt = x.dvt; m.dvts = x.dvts; k.than.innerHTML = html();
+        }, 'tim');
+        return;
+      }
+      if (!t.closest('[data-zsluu]')) return;
+      m.gia = gia();
+      x = await ztmGoi('so_gia', { ma: ma, mon: JSON.stringify(r.mon.map(function (y, j) { return j === i ? m : y; })) });
+      if (x) { k.dong(); ve(x); }
+    });
+    var dong = k.dong; k.dong = function () { dong(); het(); };
+    k.than.innerHTML = html();
+  });
+}
+
+/* Chứng từ nên gửi: chọn sẵn hết, một lần bấm gửi lần lượt. Mỗi tờ đi đúng chat của nhà đó, hỏng tờ nào thì tờ đó ở lại. */
+async function ztmDsGui() {
+  var r = await ztmGoi('ds_gui');
+  if (!r) return;
+  var ds = r.ds, bo = {}, dang = 0, xong = 0, kt = {}, TEN = { don: 'Đơn đặt hàng', unc: 'Uỷ nhiệm chi', sao_ke: 'Đối chiếu công nợ' };
+  function chon() { return ds.filter(function (x) { return !x.gui && !bo[x.k]; }); }
+  function html() {
+    if (!ds.length) return '<div style="font-size:15px;line-height:1.5;color:#475467;padding:8px 0">' + (xong ? 'Đã gửi ' + xong + ' chứng từ. ' : '') + 'Không còn chứng từ nào cần gửi. Hệ thống xem đơn mua đã xác nhận, uỷ nhiệm chi 14 ngày gần đây và đối chiếu công nợ đã lập, từ ngày chat được chọn.</div>';
+    var n = chon().length;
+    return '<div style="font-size:14px;line-height:1.5;color:#475467">Mỗi tờ gửi kèm tệp vào đúng chat của nhà cung cấp đó, từ Zalo Thu mua.</div>' +
+      ztmHang('<button type="button" class="btn gh" data-zghet style="' + ZTM_NUT + '"' + (dang ? ' disabled' : '') + '>Chọn tất cả</button><button type="button" class="btn gh" data-zgbo style="' + ZTM_NUT + '"' + (dang ? ' disabled' : '') + '>Bỏ chọn tất cả</button>') +
+      '<div style="margin-top:8px">' + ds.map(function (x) {
+        var loi = kt[x.k] || (x.gui ? 'Chưa rõ tệp đã tới chưa. Mở Zalo kiểm lại.' : '');
+        return '<div style="border-top:1px solid #f0f2f6;padding:10px 0"><label style="display:flex;flex-direction:row;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer"><input type="checkbox" data-zgk="' + h(x.k) + '"' + (!x.gui && !bo[x.k] ? ' checked' : '') + (x.gui || dang ? ' disabled' : '') + ' style="width:22px;height:22px;margin:2px 0 0;flex:none">' +
+          '<span style="flex:1;min-width:0"><b style="font-size:15px;display:block;overflow-wrap:anywhere">' + h(x.ten) + '</b><span style="display:block;font-size:14px;line-height:1.45;color:#344054;overflow-wrap:anywhere">' + h(x.chu) + (x.tien != null ? ' · ' + h(ztmTien(x.tien, x.te)) : '') + '</span><span style="display:block;font-size:13px;color:#667085">' + TEN[x.kieu] + ' · gửi vào ' + (+x.nhom ? 'nhóm ' : 'chat ') + h(x.ten_chat) + '</span></span></label>' +
+          (loi ? '<div style="font-size:14px;color:#b42318;margin:6px 0 0 34px">' + h(loi) + '</div>' : '') + '<div style="display:flex;margin:6px 0 0 34px"><button type="button" class="btn gh" data-zgtay="' + h(x.k) + '" style="' + ZTM_NUT + ';width:auto;flex:none"' + (dang ? ' disabled' : '') + '>Đã gửi tay</button></div></div>';
+      }).join('') + '</div>' + ztmHang('<button type="button" class="btn" data-zggui style="' + ZTM_NUT + ';min-height:50px"' + (dang || !n ? ' disabled' : '') + '>' + (dang ? 'Đang gửi ' + xong + '/' + dang : n ? 'Gửi ' + n + ' chứng từ qua Zalo' : 'Chưa chọn tờ nào') + '</button>');
+  }
+  function bo_(k) { ds = ds.filter(function (x) { return x.k !== k; }); }
+  var k = ztmTam('Gửi cho nhà cung cấp', async function (t) {
+    var n, x, i;
+    if ((n = t.closest('[data-zgk]'))) { if (n.checked) delete bo[n.getAttribute('data-zgk')]; else bo[n.getAttribute('data-zgk')] = 1; k.than.innerHTML = html(); return; }
+    if (t.closest('[data-zghet]')) { bo = {}; k.than.innerHTML = html(); return; }
+    if (t.closest('[data-zgbo]')) { ds.forEach(function (y) { bo[y.k] = 1; }); k.than.innerHTML = html(); return; }
+    if ((n = t.closest('[data-zgtay]'))) { n = n.getAttribute('data-zgtay'); if (await ztmGoi('gui_tep', { k: n, bo: 1 })) { bo_(n); k.than.innerHTML = html(); } return; }
+    if (!t.closest('[data-zggui]')) return;
+    var cho = chon();
+    if (!cho.length) return;
+    dang = cho.length; xong = 0;
+    for (i = 0; i < cho.length; i++) {
+      k.than.innerHTML = html();
+      try { x = await api('vagabond.zalo_tm.gui_tep', { k: cho[i].k }); } catch (e) { x = { tt: '', bao: errMsg(e) }; }
+      if (x.tt === 'Đã gửi') { xong++; if (x.bao) toast(x.bao, 6000); bo_(cho[i].k); }
+      else if (x.tt === 'Bỏ') bo_(cho[i].k);
+      else { kt[cho[i].k] = x.bao || 'Chưa gửi được. Thử lại.'; if (x.tt === 'Chưa rõ' || x.tt === 'Đang gửi') cho[i].gui = x.tt; }
+    }
+    n = dang; dang = 0; k.than.innerHTML = html();
+    toast('Đã gửi ' + xong + '/' + n + ' chứng từ', 4000);
+  });
+  k.than.innerHTML = html();
+}
+
+/* Khai mã Pancake. Giám đốc khai thay được, chọn tài khoản sẽ dùng, và không thấy chat. */
+function ztmCai() {
+  var z = ZTM || {}, ai = z.chu || '', nhan = 'display:block;font-size:14px;font-weight:700;color:#344054;margin:14px 0 6px', phu = 'font-size:13px;line-height:1.45;color:#475467;margin-top:4px';
+  function ten() { return ((z.nguoi || []).filter(function (x) { return x.k === ai; })[0] || {}).ten || 'Chọn tài khoản Thu mua'; }
+  var k = ztmTam('Nối Zalo Thu mua qua Pancake', async function (t) {
+    var n, m;
+    if (t.closest('[data-zcai]')) { sheet('Tài khoản dùng số Zalo này', z.nguoi.map(function (x) { return { value: x.k, label: x.ten }; }), ai, function (x) { ai = x.value; k.than.querySelector('[data-zcai]').textContent = ten(); }, 'tim'); return; }
+    if (t.closest('[data-zcchat]')) { k.dong(); return ztmChat(); }
+    if (!(n = t.closest('[data-zcluu]'))) return;
+    n = +n.getAttribute('data-zcluu');
+    if (n && z.gd && !ai) return toast('Chọn tài khoản Thu mua sẽ dùng số Zalo này.', 4000);
+    if (n && z.gd && z.chu && ai !== z.chu && !await confirmSheet('Đổi tài khoản dùng số Zalo?', 'Các chat đã chọn và việc đang chờ của tài khoản cũ sẽ bị xoá khỏi hệ thống. Tin trên Zalo không mất.', 'Đổi tài khoản', 1)) return;
+    m = await ztmGoi('luu', n ? { trang: k.than.querySelector('#zcTrang').value, ma: k.than.querySelector('#zcMa').value, bat: 1, chu: ai } : { bat: 0, chu: ai });
+    if (!m) return;
+    ZTM = m; ztmVe();
+    if (!n) { k.dong(); return toast('Đã tắt, hệ thống không đọc tin Zalo nữa', 4000); }
+    m = await ztmGoi('thu');
+    if (!m) return;
+    k.dong(); toast('Đã nối. Một ngày qua có ' + m.so + (+m.du ? ' cuộc chat trở lên' : ' cuộc chat'), 5000);
+    if (!ZTM.gd && !+ZTM.so_chat) ztmChat();
+  });
+  k.than.innerHTML = (z.gd ? '<div style="' + nhan + ';margin-top:0">Tài khoản dùng số Zalo này</div><button type="button" data-zcai style="' + ZTM_O + ';cursor:pointer">' + h(ten()) + '</button><div style="' + phu + '">Chỉ tài khoản này xem được tin và bấm gửi. Giám đốc không xem được chat.</div>' : '') +
+    '<label for="zcTrang" style="' + nhan + '">Mã trang</label><input id="zcTrang" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pzl_ và dãy số" value="' + h(z.trang || '') + '" style="' + ZTM_O + '"><div style="' + phu + '">Chép từ địa chỉ trang Zalo trên Pancake.</div>' +
+    '<label for="zcMa" style="' + nhan + '">Mã truy cập trang</label><input id="zcMa" type="password" autocomplete="new-password" placeholder="' + (+z.co_ma ? 'Đã lưu, để trống là giữ nguyên' : 'Dán mã vào đây') + '" style="' + ZTM_O + '"><div style="' + phu + '">Pancake, Cài đặt trang, Công cụ, ô Public API access token. Lưu xong không ai xem lại được.</div>' +
+    '<div style="font-size:13px;line-height:1.5;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px;margin-top:14px">Chỉ chat được chọn mới đọc, và chỉ từ lúc chọn. Tin của các chat đó có gửi cho AI. Người quản trị trang trên Pancake đọc được mọi tin của số Zalo này.</div>' +
+    (+z.bat && !z.gd ? ztmHang('<button type="button" class="btn gh" data-zcchat style="' + ZTM_NUT + '">Chọn chat nhà cung cấp (' + (+z.so_chat || 0) + ')</button>') : '') +
+    ztmHang(+z.bat ? '<button type="button" class="btn gh" data-zcluu="0" style="' + ZTM_NUT + '">Tắt</button><button type="button" class="btn" data-zcluu="1" style="' + ZTM_NUT + '">Lưu</button>' : '<button type="button" class="btn" data-zcluu="1" style="' + ZTM_NUT + '">Lưu và bật</button>');
+}
+/* Chọn chat được đọc và nhà cung cấp của từng chat. Lọc bằng cách ẩn dòng, không vẽ lại ô đang gõ. */
+async function ztmChat() {
+  var r = await ztmGoi('khung', { moi: 1 });
+  if (!r) return;
+  if (!r.ds.length) return toast('Pancake chưa trả khung chat nào. Thử lại sau ít phút.', 5000);
+  var ten = {};
+  r.ncc.forEach(function (x) { ten[x.k] = x.ten; });
+  r.ds.sort(function (a, b) { return (+b.chon || 0) - (+a.chon || 0) || (b.ncc ? 1 : 0) - (a.ncc ? 1 : 0); });
+  function nhan(x) { return x.ncc ? h(ten[x.ncc] || x.ncc) : 'Chưa có trong hệ thống'; }
+  function dem() {
+    var n = r.ds.filter(function (x) { return +x.chon; }).length;
+    k.than.querySelector('[data-zkluu]').textContent = n ? 'Lưu ' + n + ' chat' : 'Lưu, không đọc chat nào';
+  }
+  function hien(x) { return vgbKhop([x.ten, ten[x.ncc] || ''], k.than.querySelector('#zkTim').value); }
+  function dat(i) { var x = r.ds[i], d = k.than.querySelector('[data-zkd="' + i + '"]'); d.querySelector('input').checked = !!+x.chon; d.querySelector('[data-zkncc]').style.display = +x.chon ? 'flex' : 'none'; }
+  var k = ztmTam('Chọn chat nhà cung cấp', async function (t) {
+    var n, x, m;
+    if ((n = t.closest('[data-zkk]'))) { r.ds[+n.getAttribute('data-zkk')].chon = n.checked ? 1 : 0; dat(+n.getAttribute('data-zkk')); return dem(); }
+    if ((n = t.closest('[data-zkhet],[data-zkbo]'))) { m = n.hasAttribute('data-zkhet') ? 1 : 0; r.ds.forEach(function (y, i) { if (hien(y)) { y.chon = m; dat(i); } }); return dem(); }
+    if ((n = t.closest('[data-zkncc]'))) {
+      x = r.ds[+n.getAttribute('data-zkncc')];
+      sheet('Nhà cung cấp của ' + x.ten, [{ value: '', label: 'Chưa có trong hệ thống', phu: 'Bên mới đang hỏi giá, xin mẫu' }].concat(r.ncc.map(function (y) { return { value: y.k, label: y.ten }; })), x.ncc, function (y) { x.ncc = y.value; n.querySelector('span').innerHTML = nhan(x); }, 'tim');
+      return;
+    }
+    if (!t.closest('[data-zkluu]')) return;
+    m = await ztmGoi('luu_chat', { ds: JSON.stringify(r.ds.filter(function (y) { return +y.chon; }).map(function (y) { return { k: y.k, ncc: y.ncc }; })) });
+    if (!m) return;
+    ZTM = m; ztmVe(); k.dong();
+    toast(+m.so_chat ? 'Từ giờ hệ thống đọc ' + m.so_chat + ' chat' : 'Hệ thống không đọc chat nào', 4000);
+  });
+  k.than.innerHTML = '<div style="font-size:14px;line-height:1.5;color:#475467;margin-bottom:10px">Chỉ tích chat với nhà cung cấp. Chat riêng của bạn để trống thì hệ thống không đọc. Tên nhà cung cấp do hệ thống gợi ý theo tên chat, kiểm lại trước khi lưu.</div>' +
+    (+r.du ? '' : '<div style="font-size:14px;color:#93370d;margin-bottom:8px">Danh sách có thể thiếu vì Pancake trả chậm.</div>') +
+    '<input id="zkTim" type="text" autocomplete="off" placeholder="Tìm tên chat, nhà cung cấp" style="' + ZTM_O + '">' + ztmHang('<button type="button" class="btn gh" data-zkhet style="' + ZTM_NUT + '">Chọn tất cả</button><button type="button" class="btn gh" data-zkbo style="' + ZTM_NUT + '">Bỏ chọn tất cả</button>') +
+    '<div style="max-height:46vh;overflow:auto;border:1px solid #e4e7ec;border-radius:12px;padding:0 12px;margin-top:10px">' + r.ds.map(function (x, i) {
+      return '<div data-zkd="' + i + '" style="border-top:' + (i ? '1px solid #f2f4f7' : '0') + ';padding:4px 0"><label style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input type="checkbox" data-zkk="' + i + '"' + (+x.chon ? ' checked' : '') + ' style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere">' + h(x.ten) + (+x.nhom ? '<span style="font-size:13px;color:#475467"> (nhóm)</span>' : '') + '</span></label>' +
+        '<button type="button" data-zkncc="' + i + '" style="display:' + (+x.chon ? 'flex' : 'none') + ';align-items:center;gap:8px;width:calc(100% - 30px);min-height:44px;margin:0 0 6px 30px;padding:4px 12px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#344054;text-align:left;cursor:pointer"><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + nhan(x) + '</span><b style="color:#0B7C93">Đổi</b></button></div>';
+    }).join('') + '</div>' + ztmHang('<button type="button" class="btn" data-zkluu style="' + ZTM_NUT + ';min-height:50px"></button>');
+  k.than.querySelector('#zkTim').oninput = function () { r.ds.forEach(function (x, i) { k.than.querySelector('[data-zkd="' + i + '"]').style.display = hien(x) ? '' : 'none'; }); };
+  dem();
+}
+
 
 /* ---------------- Đặt trên sàn: soạn sẵn trong chi tiết đơn mua (v1145) ----------------
    Khối trong scrDonMuaXem, không phải màn mới (anh Việt chọn 28/12/2026). Hệ thống nhớ link từng món,

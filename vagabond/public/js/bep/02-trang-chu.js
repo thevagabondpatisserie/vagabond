@@ -2063,7 +2063,7 @@ function vclIcon(l) {
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
     ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', don_event: '🎉', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
-    lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾', danh_gia_google: '⭐'
+    lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', meta_tru_the: '🧾', danh_gia_google: '⭐', zalo_tm: '💬'
   }[l] || '';
 }
 
@@ -2135,6 +2135,8 @@ function vclMo(x) {
   if (l === 'ghi_nhan_sx') return go(function () { mfg.tab = 'open'; mfg.han = 'nay'; mfg.mon = ''; return scrMfgList(); });
   if (l === 'gom_mua') return go(function () { GM.d = null; return scrGomMua(); });
   /* v1053: đơn mua quá hẹn, phần giao dư chờ duyệt: mở thẳng đơn trên app. */
+  /* v1338: việc máy tìm thấy trong Zalo nhà cung cấp, xử lý ở khối đầu màn Đơn mua hàng. */
+  if (l === 'zalo_tm') return go(scrDonMua);
   if (l === 'don_mua') return go(function () { poXem = x.ma; return scrDonMuaXem(); });
   /* v653: hoá đơn trong hộp thư hoadon@ chưa tự đính được: mở bản ghi trên Desk (có PDF, XML, đường dẫn). */
   /* v839: màn thư trong app thay form Desk (vai Thu mua không đọc được doctype trên Desk). */

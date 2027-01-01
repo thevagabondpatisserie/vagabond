@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1338
+- Nối Zalo Thu mua với Đơn mua hàng
+- Tin Zalo nhà cung cấp trên màn Đơn mua hàng
+Mới: Nối Zalo Thu mua qua Pancake: hệ thống đọc chat nhà cung cấp đã chọn, xếp thành việc giao hàng, thanh toán, báo giá, nguồn mới và soạn sẵn câu trả lời. | Nối Zalo Thu mua với Đơn mua hàng
+Mới: Nút Gửi đơn, uỷ nhiệm chi gom sẵn chứng từ kèm tệp, bấm một lần là gửi vào đúng chat của từng nhà cung cấp. | Tin Zalo nhà cung cấp trên màn Đơn mua hàng
+Việc Kế toán / Thu mua: Mở Đơn mua hàng, bấm Chọn chat nhà cung cấp, tích đúng chat cần đọc rồi Lưu. Hệ thống không tự gửi tin nào, xem câu soạn sẵn rồi mới bấm Gửi qua Zalo. | Tin Zalo nhà cung cấp trên màn Đơn mua hàng
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

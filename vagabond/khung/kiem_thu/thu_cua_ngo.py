@@ -1119,6 +1119,7 @@ CUA_NGO = {
 	"thu_gd.py": ["cho_man", "luu", "tat", "doc_lai", "tim", "xem"],
 	"zalo_gd.py": ["cho_man", "luu", "thu", "gui", "bo_qua", "doc_lai"],
 	# v1222 tin hẹn: them, tinh_trang cho vai soạn; còn lại chỉ chủ số Zalo.
+	"zalo_tm.py": ["cho_man", "luu", "thu", "khung", "luu_chat", "xem", "so_gia", "luu_gia", "lam", "tep_unc", "ds_gui", "gui_tep", "gui"],
 	"zalo_gd_hen.py": ["them", "tinh_trang", "cau_hoi", "tong_hop", "tra_loi", "khung", "luu_nhan_vien", "duyet", "bo"],
 	# v1251 đưa hình designer nộp cho giám đốc duyệt trong chat: chỉ vai duyet_hinh_chat.VAI_DUA.
 	"duyet_hinh_chat.py": ["cho_xem", "hinh", "da_gui", "tra_loi"],
