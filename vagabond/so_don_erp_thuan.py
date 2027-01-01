@@ -357,8 +357,8 @@ def soat_moi(o, gd):
 	da = max(0, min(so(mo["da"]) if "da" in mo else so(chot.get("ck")), tay + sum(cu)) - sum(v for v, s in moi if s is False))
 	tang = sum(max(0, so(v) - so(co.get(k))) for k, v in than["bank_payments"].items())
 	no = so(o.get("con_thu")) - tang + tay - so(than.get("transfer_money", tay))
-	hoi = bool(chot.get("chua_ro")) or (bool(them) and phai_hoi(cu + them, da, no))
-	return {"mo": {"ds": cu + them, "da": _tron(da)}, "chua_ro": int(hoi)}
+	# Lượt nào cũng xét lại từ đầu trên mọi dòng đang giữ: kết luận chỉ theo tiền đã về, không theo thứ tự về.
+	return {"mo": {"ds": cu + them, "da": _tron(da)}, "chua_ro": int(phai_hoi(cu + them, da, no))}
 
 
 def tu_ngan_hang(o):

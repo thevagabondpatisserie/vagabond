@@ -7,6 +7,7 @@ Ca chốt:
   - chép lại không đè đơn ERP đã sửa; đơn mã số chỉ là đơn ERP khi CÓ trong sổ.
 Dữ liệu giả. Ghi vào cơ sở dữ liệu thật ở kiem_that/thu_go_pancake_1338."""
 
+import itertools
 import ast
 import datetime
 import json
@@ -241,6 +242,19 @@ def _tra_them():
 	la("ba lượt mới đủ số còn thiếu", tung_luot(350000, [(60000, o_mo)], [(60000, o_mo)], [(80000, o_mo)]), [(200000, 0), (200000, 0), (200000, 1)])
 	la("đã xác nhận nhiều hơn số Pancake ghi: dòng về sau nằm trong số đó thì thôi", tung_luot(100000, [(150000, o_mo)], "xac_nhan", [(200000, o_mo)], tay=250000), [(400000, 1), (150000, 0), (150000, 0)])
 	la("đã xác nhận, dòng về sau đúng bằng số còn thiếu: lại phải hỏi", tung_luot(100000, [(150000, o_mo)], "xac_nhan", [(150000, o_mo)], tay=250000)[-1], (150000, 1))
+	# Mọi thứ tự, mọi cách chia lượt của cùng các dòng tiền phải ra cùng số còn thu và cùng dấu.
+	cot = {"gio": TRUOC}, o_mo, {"gio": SAU}
+	for coc, bo in ((350000, ((100000, 1), (300000, 0))), (350000, ((100000, 1), (100000, 1), (300000, 0))), (275000, ((275000, 1), (100000, 2))),
+			(350000, ((100000, 1), (100000, 2))), (100000, ((150000, 1), (50000, 2), (100000, 0))), (200000, ((60000, 1), (80000, 1), (90000, 2)))):
+		ra = set()
+		for tt in set(itertools.permutations([(v, i) for v, i in bo])):
+			dong_tt = [(v, cot[i]) for v, i in tt]
+			for cat in range(len(tt)):
+				ra.add(tung_luot(coc, *[x for x in (dong_tt[:cat], dong_tt[cat:]) if x])[-1])
+			ra.add(tung_luot(coc, *[[x] for x in dong_tt])[-1])
+		la("không theo thứ tự, cọc %s, %s" % (coc, bo), len(ra), 1)
+	la("dòng thiếu giờ về trước, cọc có giờ về sau", tung_luot(350000, [mot], [(300000, {"gio": TRUOC})]), [(200000, 0), (150000, 1)])
+	la("cọc một nửa, dòng bằng nửa còn lại, rồi khách trả thêm: trả nốt rồi thì không trả nữa, dòng kia là cọc", tung_luot(275000, [(275000, o_mo)], [(100000, {"gio": SAU})]), [(275000, 1), (175000, 0)])
 	la("đã có dấu thì tiền mới về không làm mất dấu", tung_luot(100000, [(150000, o_mo)], [(50000, {"gio": SAU})]), [(400000, 1), (350000, 1)])
 	la("đã xác nhận rồi thì dòng cũ thôi tính, dòng mới nằm trong số vừa ghi", tung_luot(100000, [(150000, o_mo)], "xac_nhan", [(100000, o_mo)], tay=100000), [(400000, 1), (300000, 0), (300000, 0)])
 	la("hai dòng nhỏ gộp lại đúng số còn thiếu", S.phai_hoi([100000, 175000], 275000, 275000), True)
