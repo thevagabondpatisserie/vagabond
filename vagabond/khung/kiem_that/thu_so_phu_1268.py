@@ -44,8 +44,7 @@ class _TepGia(object):
 			um.patch.object(TC, "_cac_moc", lambda: frappe.get_all(TC.DT_MOC, filters={"nguon": ["in", cua]},
 				fields=["name", "nguon", "ten_nguon", "loai", "ngay_chot", "so_du", "ghi_chu", "nguoi", "luc"],
 				order_by="ngay_chot desc, luc desc", limit_page_length=0)),
-			um.patch.object(N, "_tai_khoan_hop_le", lambda: [b.name for b in cac_ba]),
-			um.patch.object(TC, "_sepay_so_bao", lambda: {}), um.patch.object(P, "_da_noi", lambda: {b.name for b in cac_ba}),
+			um.patch.object(TC, "_sepay_so_bao", lambda: {}),
 			um.patch("vagabond.de_nghi_chi.khi_co_giao_dich", lambda *a, **k: None)]
 
 	def __enter__(self):
@@ -242,3 +241,26 @@ def _quyen():
 		la("không có số sổ cái, mốc", ("so_cai" in p, "app" in p), (False, False))
 		_nem("chốt", lambda: N.chot_so_du("x", a.name), "Kế toán và Giám đốc")
 		_nem("bảng số dư", lambda: N.bang_so_du(), "Kế toán và Giám đốc")
+
+
+@ca("v1333 bench: sao kê chỉ vào tài khoản của tiệm, tài khoản nhà cung cấp không có trong danh sách và bị chặn ở mọi cửa ghi")
+def _khong_vao_tk_ncc():
+	a, b = _hai_tk()
+	a.reload()
+	b.reload()
+	h = add_days(nowdate(), -1)
+	bang = _tep(b, [(h, "FT" + frappe.generate_hash(length=10).upper(), 300000, 0, "KHACH A")], 0)
+	loc = {"bank_account": ["in", [a.name, b.name]]}
+	# b đóng vai tài khoản nhà cung cấp: có trên Bank Account nhưng không phải nguồn tiền của tiệm.
+	with _TepGia(bang, [a]), um.patch.object(frappe.db, "commit", lambda *x, **k: None):
+		la("danh sách chỉ có tài khoản của tiệm", [x["ma"] for x in N.danh_sach_tai_khoan()["ds"]], [a.name])
+		for ten, f in (("xem", N.xem_truoc), ("nạp", N.nap)):
+			_nem(ten + " vào tài khoản ngoài", lambda f=f: f("x", b.name), "không phải tài khoản ngân hàng của công ty")
+		_nem("chốt tài khoản ngoài", lambda: N.chot_so_du("x", b.name), "tài khoản khác")
+		_nem("chưa chọn, tệp ghi số ngoài: không tự nhận", lambda: N.xem_truoc("x", ""), "Vui lòng chọn tài khoản")
+		_nem("nạp khi chưa chọn", lambda: N.nap("x", ""), "Vui lòng chọn tài khoản")
+	la("không sinh dòng nào", frappe.db.count("Bank Transaction", loc), 0)
+	with _TepGia(bang, [a, b]):
+		r = N.xem_truoc("x", "")
+		la("chưa chọn mà tệp ghi số của tiệm thì tự nhận", (r["tai_khoan"], r["doi_tai_khoan"]), (b.name, 0))
+		la("giữ thứ tự của màn Tiền hiện có", [x["ma"] for x in N.danh_sach_tai_khoan()["ds"]], [a.name, b.name])

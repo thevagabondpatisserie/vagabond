@@ -1,7 +1,11 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1332
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1333
+- Nhập tệp sao kê ngân hàng
+Sửa: Nhập sao kê chỉ còn tài khoản của công ty và tài khoản tạm ứng, không lẫn tài khoản nhà cung cấp, không chọn sẵn tài khoản nào. | Nhập tệp sao kê ngân hàng
+
+## v1332
 - Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
 - Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 Mới: Tự thêm, sửa, tắt lỗi trong phiếu phạt ở Cài đặt nhân sự, lưu xong là áp dụng ngay. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý

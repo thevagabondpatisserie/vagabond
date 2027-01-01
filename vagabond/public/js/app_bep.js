@@ -34495,7 +34495,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1332';
+var APPVER = '1333';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -46750,7 +46750,7 @@ async function scrNhapSaoKe() {
     return;
   }
   var ds = (tk && tk.ds) || [];
-  if (!skTk && ds.length) skTk = ds[0].ma;
+  /* v1333: không chọn sẵn tài khoản nào. Tệp có số tài khoản thì máy tự nhận, không thì người dùng chọn. */
   var dang = ds.filter(function (x) { return x.ma === skTk; })[0];
 
   var html =
