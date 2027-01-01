@@ -16,6 +16,35 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 Mới: Trợ lý Madeleine biết chọn giúp khách hai mẫu, nói lý do thật khi khách chê giá, kể đúng hãng chocolate, trái cây của bánh, không giục. | Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 
+## v1383
+- Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+- Đối chiếu tiền về của đối tác giao đồ ăn
+Mới: Báo cáo Shinhan POS, GrabFood tự khớp với tiền ngân hàng, kể cả Shinhan trả hai khoản và GrabFood thiếu tiền vì voucher làm lại. Đủ bước thì hệ thống tự xác nhận. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Mới: Tệp đối soát còn lỗi được tự đọc lại mỗi khi cách đọc được sửa, không cần bấm Đọc lại tệp từng nguồn. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Sửa: Bỏ tin thư đối soát chưa về lúc 12:30 và 18:30, bỏ tin lệch tiền gửi ngay. Việc thật sự quá hạn nằm trong tin buổi sáng của Kế toán, mỗi việc nhắc một lần. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Việc Kế toán / Thu mua: Mở Đối soát nhà cung cấp, chỉ xem các nguồn còn Lệch tiền về hoặc Cần xử lý. Nguồn đủ bước không cần bấm xác nhận nữa. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+
+## v1382
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+Sửa: Nhóm Zalo không còn nhận Nhật ký kho, kế toán, bếp, thu mua lúc 22:00. Cần xem phiếu đã ghi sổ thì mở chuông trong app. | Tin Zalo gộp theo giờ và nhật ký cuối ngày
+
+## v1381
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Khoản khai chi phí xe cần xem lại chỉ còn ở Việc cần làm của Kế toán, Thu mua, không hiện ở phần của giám đốc. Câu Nên làm của việc xe ghi đúng từng việc: nhớt, số km, bảo hiểm, kiểm định. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v1380
+- Đơn hàng: lịch sử thanh toán của đơn
+Mới: khách đặt và quẹt thẻ trên web thì Lịch sử thanh toán có ngày giờ quẹt thẻ, trước đây ghi Chưa rõ ngày. | Đơn hàng: lịch sử thanh toán của đơn
+
+## v1379
+- Đếm bánh mùa cuối ngày
+Mới: Đếm hộp bánh Tết ra 0 thì hệ thống nhắc đếm cả hộp chưa xếp bánh, và báo trước là web sẽ ngưng bán hộp. Vẫn lưu được. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm hộp Tết thì đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho. | Đếm bánh mùa cuối ngày
+
+## v1378
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+
 ## v1377
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu có cách xem Theo công ty: gộp theo mã số thuế trên hoá đơn, khách lẻ một dòng, vẫn thấy người đặt từng tờ. Excel có hai trang: theo công ty và từng hoá đơn. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
