@@ -957,7 +957,7 @@ def dua_vao_kpi(ky=None):
 	for v in viec:
 		if v["viec"] == "bo_qua":
 			continue
-		# Người có phiếu máy tính (v1380): máy đã đưa khoản giới thiệu vào trong trần, ghi đè ở đây là vượt trần.
+		# Người có phiếu máy tính (v1384): máy đã đưa khoản giới thiệu vào trong trần, ghi đè ở đây là vượt trần.
 		if v["viec"] in ("tao", "cap_nhat") and hoa_hong_lap.vai_cua(v["nguoi"], ky):
 			v["viec"] = "giu"
 		if v["viec"] in ("giu", "da_chot"):

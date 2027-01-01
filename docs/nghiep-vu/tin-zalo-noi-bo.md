@@ -26,6 +26,14 @@ Tài liệu này dựng theo lời anh tóm tắt trong tin 13/12. Anh gửi l�
   Tin chỉ có vị trí, thời gian chờ và đường mở hồ sơ, không họ tên, số điện thoại, email.
 - Kế hoạch đầy đủ: /mnt/project-files/nhac-viec/ke-hoach-gom-tin-zalo-13-12-2026.md (thư mục dự án).
 
+## Tắt nhật ký cuối ngày ở nhóm Zalo (v1382, anh Việt 01/01/2027)
+
+- Nguyên văn: "Em hãy tắt hết mấy cái tin này đi chứ nó nhiều tin rối quá" (bản tin Nhật ký kho cuối ngày chia nhiều phần).
+- 13 mã nguồn của loại b2 (`tin_gop.NHAT_KY`) không tới nhóm nào, chỉ vào chuông app của bộ phận (`VAN_VAO_CHUONG`).
+  Nhóm để trống Tin nhận cũng không nhận (`kenh_zalo.CHI_KHI_TICH`). Nhóm tự tích lại thì nhận gộp 22:00 như cũ.
+- Bản vá `v1381_tat_nhat_ky_nhom`: bỏ tích; nhóm chỉ có nhật ký thì tắt nhóm (để trống là nhận tất cả); tin đang giữ chờ 22:00 chuyển sang chuông.
+- Người nối Zalo riêng không đổi. Ca chốt `thu_tat_nhat_ky_1381` (khung và bench).
+
 ## Rút 6 loại tin khỏi nhóm (v1071, anh Việt chọn 26/12/2026 "Rút 6 loại, giữ đơn web")
 
 - Rút khỏi mọi nhóm: bàn đã chuyển khoản, đặt bàn đã xác nhận, đã huỷ (`tin_gop.RUT_KHOI_NHOM`). Kẹt ghi sổ, đơn chưa ghi sổ chỉ nhóm
@@ -178,9 +186,9 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | kt_du_lieu_hao_hut | Hoá đơn, kế toán | Dữ liệu để tính hao hụt (thứ Hai 08:00) | Thứ Hai 08:00: bánh bán chưa có lệnh, lệnh không cân, kho bếp lâu chưa kiểm kê, giá lệch kho. | Bản tin | Không | app /du-lieu-hao-hut | Không áp dụng |
 | kt_the_onepay | Hoá đơn, kế toán | Khách trả thẻ OnePay cho phiếu đề nghị thanh toán | Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn. | Bản tin | Không | Chưa dò được, đọc tay | Không áp dụng |
 | kt_ds_thu_gia_danh | Hoá đơn, kế toán | Thư đối soát giả danh đối tác bị chặn | Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu. | Cảnh báo khẩn | Không | Chưa dò được, đọc tay | Không áp dụng |
-| kt_ds_thieu_thu | Hoá đơn, kế toán | Thư đối soát chưa về (12:30, nhắc 18:30) | 12:30 mỗi ngày: thư đối tác dự kiến đã quá hạn mà chưa về; 18:30 nhắc lại nếu vẫn chưa về. | Việc cần làm | ds_thieu_thu | Chưa dò được, đọc tay | Chờ chuyển |
-| kt_ds_lech_tien | Hoá đơn, kế toán | Tiền về khác số đối tác báo chuyển | Ngay khi tiền về ngân hàng (SePay) khác số đối tác báo chuyển, từ ngưỡng khai trong Cài đặt. | Cảnh báo khẩn | Không | Chưa dò được, đọc tay | Không áp dụng |
-| kt_ds_chua_thay_tien | Hoá đơn, kế toán | Chưa thấy tiền đối tác chuyển về (08:30) | 08:30 mỗi sáng: đợt đối tác báo đã chuyển, quá ngày tiền về mà ngân hàng chưa thấy tiền. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
+| kt_ds_thieu_thu | Hoá đơn, kế toán | Báo cáo đối tác quá hạn chưa về (08:30) | 08:30 mỗi sáng: báo cáo quá 2 tới 3 ngày làm việc chưa về. Mỗi báo cáo nhắc một lần. | Việc cần làm | ds_thieu_thu | Chưa dò được, đọc tay | Chờ chuyển |
+| kt_ds_lech_tien | Hoá đơn, kế toán | Tiền về lệch số đối tác báo chuyển (08:30) | 08:30 mỗi sáng: tiền về lệch từ ngưỡng trong Cài đặt mà máy không tìm ra lý do. Mỗi đợt nhắc một lần. | Việc cần làm | Không | Chưa dò được, đọc tay | Không áp dụng |
+| kt_ds_chua_thay_tien | Hoá đơn, kế toán | Chưa thấy tiền đối tác chuyển về (08:30) | 08:30 mỗi sáng: đối tác báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền. Mỗi đợt nhắc một lần. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | kt_ds_phi_cao | Hoá đơn, kế toán | Đối tác thu phí cao hơn biểu phí hợp đồng | Ngay khi báo cáo Shinhan POS có giao dịch bị thu phí cao hơn biểu phí khai trong Cài đặt. | Cảnh báo khẩn | Không | Chưa dò được, đọc tay | Không áp dụng |
 | kt_ds_don_thieu_erp | Hoá đơn, kế toán | Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30) | 08:30 mỗi sáng: giao dịch bán trong báo cáo đối tác ngày hôm qua chưa nối được với đơn hay bill nào. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | kt_ds_bill_lech | Hoá đơn, kế toán | Bill thẻ, sàn không khớp báo cáo đối tác (08:30) | 08:30 mỗi sáng: bill chọn thẻ, sàn mà báo cáo đối tác không có, sai mã chuẩn chi hoặc lệch tiền. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |

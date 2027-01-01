@@ -1498,12 +1498,11 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.goi_mon_ban.quet_het_han")
 
 # v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
-# Đọc hộp thư mỗi 15 phút (Cài đặt tắt thì không làm gì); nhắc thư chưa về 12:30
-# và 18:30 (v651: anh Việt 12/11/2026 lùi từ 17:00 vì Grab NVHTN gửi lúc 17:00); 08:30 nhắc tiền chưa về và giao dịch đối tác chưa có đơn.
+# Đọc hộp thư mỗi 15 phút (Cài đặt tắt thì không làm gì); 08:30 nhắc một lần những việc máy không tự xử
+# được: thư quá hạn, lệch tiền, tiền chưa về, giao dịch đối tác chưa có đơn. v1383 (anh Việt 01/01/2027
+# "máy lo hết mấy này đi chứ em") bỏ hai lượt nhắc thư trong ngày 12:30 và 18:30.
 for _gio_v641, _ham_v641 in (
 	("*/15 * * * *", "vagabond.doi_soat_thu.doc_dinh_ky"),
-	("30 12 * * *", "vagabond.doi_soat_thu.nhac_thieu_thu"),
-	("30 18 * * *", "vagabond.doi_soat_thu.nhac_thieu_thu"),
 	("30 8 * * *", "vagabond.doi_soat_thu.nhac_sang"),
 ):
 	scheduler_events.setdefault("cron", {}).setdefault(_gio_v641, []).append(_ham_v641)
@@ -1804,7 +1803,7 @@ scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vag
 # v1348: 07:20 mỗi sáng soạn sẵn bút toán NHÁP chi phí Meta của tháng đã hết, kế toán ghi sổ (anh Việt 01/01/2027).
 scheduler_events.setdefault("cron", {}).setdefault("20 7 * * *", []).append("vagabond.chi_phi_meta.tu_lap")
 
-# v1380: 06:40 mỗi sáng máy lập phiếu hoa hồng tháng trước cho Sales, Marketing, Quản lý cửa hàng (anh Việt 01/01/2027).
+# v1384: 06:40 mỗi sáng máy lập phiếu hoa hồng tháng trước cho Sales, Marketing, Quản lý cửa hàng (anh Việt 01/01/2027).
 scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vagabond.hoa_hong_lap.chay")
 # v1372 (anh Việt 01/01/2027): không để mất, không để sót tin khách. Đọc lại tin trên Facebook, Instagram, Zalo OA để ghi bù; khách đã đọc mà
 # chưa ai trả lời thì về lại Chưa trả lời.

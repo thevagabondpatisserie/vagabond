@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Máy đọc hoá đơn, quảng cáo rồi tự lập phiếu hoa hồng cho Sales, Marketing, Quản lý cửa hàng (v1380).
+"""Máy đọc hoá đơn, quảng cáo rồi tự lập phiếu hoa hồng cho Sales, Marketing, Quản lý cửa hàng (v1384).
 
 Công thức nằm ở hoa_hong_may.py (thuần). Phiếu vẫn là Vagabond KPI Phieu, đi đúng chuỗi duyệt của kpi.py: máy lập
 ngày 1, tới hết ngày 5 người nhận góp ý, sang ngày 6 chuyển kế toán soát rồi giám đốc duyệt. Máy không tự duyệt.

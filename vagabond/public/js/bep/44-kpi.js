@@ -34,7 +34,7 @@ function kpiChipLoai(x) {
     'font-size:11px;font-weight:800;white-space:nowrap">' + h(x || '') + '</span>';
 }
 
-/* v1380: từng khoản máy tính kèm cách tính, dùng cho phiếu duyệt và cho người nhận xem. */
+/* v1384: từng khoản máy tính kèm cách tính, dùng cho phiếu duyệt và cho người nhận xem. */
 function kpiKhoiMay(k) {
   return '<div class="sec">Máy tính từng khoản</div><div class="card" data-kpimay="1">' +
     (k.dong || []).map(function (r) {
@@ -550,7 +550,7 @@ async function scrKPICau() {
   kpiMayNoi(b, kq);
 }
 
-/* ------- v1380: hoa hồng máy tự tính, nằm đầu màn Bảng chỉ tiêu -------
+/* ------- v1384: hoa hồng máy tự tính, nằm đầu màn Bảng chỉ tiêu -------
 
    Anh Việt chốt 03/12/2026: mức nào cũng sửa được trong Cài đặt, có ngày áp dụng, có ô thử tính. Mức nhân viên nhận đổi từ
    kỳ sau, phiếu tháng cũ giữ mức cũ; máy chủ tự xếp ngày, màn này chỉ hiện. */

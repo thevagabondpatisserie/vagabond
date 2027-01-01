@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1380 máy tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng (chính sách anh Việt duyệt 03/12/2026).
+"""v1384 máy tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng (chính sách anh Việt duyệt 03/12/2026).
 
 Các con số mong đợi lấy từ ví dụ trong docs/de-xuat-chinh-sach-hoa-hong-11-2026.md. Người, đơn là dữ liệu giả.
 """
@@ -36,7 +36,7 @@ def _chuoi(vai, doc, cac_ky, giu=(D(2027, 1, 1), None), muc=None, **kw):
 Q1 = ("2027-01", "2027-02", "2027-03")
 
 
-@ca("v1380 Sales: dời đơn qua tháng không được lợi, hai cách bán cùng tổng quý ra cùng một số tiền")
+@ca("v1384 Sales: dời đơn qua tháng không được lợi, hai cách bán cùng tổng quý ra cùng một số tiền")
 def _quy():
 	deu = _so(bo_online={"2027-01-10": 600, "2027-02-10": 600, "2027-03-10": 700})
 	doi = _so(bo_online={"2027-01-10": 650, "2027-02-10": 550, "2027-03-10": 700})
@@ -48,7 +48,7 @@ def _quy():
 	la("tính lại tháng cuối ra cùng số", m.tinh_phieu(m.SALES, "2027-03", (D(2027, 1, 1), None), doi, dict(m.MUC), ra[:2])["hoa_hong"], 1500000)
 
 
-@ca("v1380 Sales: tạm tính quá tay thì tháng sau trừ dần vào hoa hồng, không ra số âm, không trừ lương")
+@ca("v1384 Sales: tạm tính quá tay thì tháng sau trừ dần vào hoa hồng, không ra số âm, không trừ lương")
 def _chi_thua():
 	doc = _so(bo_online={"2027-01-10": 800, "2027-02-10": 300, "2027-03-10": 300, "2027-04-10": 700, "2027-05-10": 800})
 	ra = _chuoi(m.SALES, doc, Q1 + ("2027-04", "2027-05"))
@@ -57,7 +57,7 @@ def _chi_thua():
 	dung("phiếu nói rõ không trừ lương", any("không trừ lương" in x for x in ra[2]["nhac"]))
 
 
-@ca("v1380 làm không trọn quý: mốc và trần theo số ngày, nghỉ việc quyết toán ngay, không đòi lại phần thừa")
+@ca("v1384 làm không trọn quý: mốc và trần theo số ngày, nghỉ việc quyết toán ngay, không đòi lại phần thừa")
 def _khong_tron():
 	giu = (D(2027, 1, 1), D(2027, 2, 15))
 	doc = _so(bo_online={"2027-01-10": 600, "2027-02-10": 400, "2027-02-20": 900})
@@ -71,7 +71,7 @@ def _khong_tron():
 	la("vào giữa tháng: mốc 600 x 15/31", vao["hoa_hong"], round(0.03 * (300 - 600 * 15 / 31) * TR))
 
 
-@ca("v1380 Marketing: quảng cáo càng đắt tỷ lệ càng giảm đều, tính cả bánh ổ online lẫn nhận tại quầy")
+@ca("v1384 Marketing: quảng cáo càng đắt tỷ lệ càng giảm đều, tính cả bánh ổ online lẫn nhận tại quầy")
 def _marketing():
 	def bo(qc):
 		doc = _so(bo_online={"2027-01-10": 600}, bo_d1={"2027-01-11": 200}, qc={"2027-01-12": qc})
@@ -86,7 +86,7 @@ def _marketing():
 	la("khuyến mãi 15%, 18%, 21%, 25%", [app(x) for x in (.15, .18, .21, .25)], [3825000, 1845000, 0, 0])
 
 
-@ca("v1380 Quản lý cửa hàng: 5% bánh ổ và bánh theo mùa nhận tại quầy, ShopeeFood chưa khai chỉ tiêu thì không đoán")
+@ca("v1384 Quản lý cửa hàng: 5% bánh ổ và bánh theo mùa nhận tại quầy, ShopeeFood chưa khai chỉ tiêu thì không đoán")
 def _cua_hang():
 	doc = _so(bo_d1={"2027-01-10": 40}, mua_d1={"2027-01-10": 10}, shopee={"2027-01-10": 60}, bo_online={"2027-01-10": 900})
 	giu = (D(2027, 1, 1), None)
@@ -97,7 +97,7 @@ def _cua_hang():
 	la("chỉ tiêu 0 là tính từ đồng đầu", m.tinh_phieu(m.CUA_HANG, "2027-01", giu, doc, dict(m.MUC, ch_sp_ct=0))["hoa_hong"], 3100000)
 
 
-@ca("v1380 trần: giới thiệu nằm trong 6 triệu một tháng, bánh theo mùa 4 triệu tính gộp cả mùa")
+@ca("v1384 trần: giới thiệu nằm trong 6 triệu một tháng, bánh theo mùa 4 triệu tính gộp cả mùa")
 def _tran():
 	doc = _so(bo_online={"2027-01-10": 1000}, mua_online={"2027-01-10": 1000, "2027-02-10": 1000})
 	giu = (D(2027, 1, 1), None)
@@ -112,7 +112,7 @@ def _hd(**k):
 	return dict({"posting_date": "2027-01-05", "custom_nguon": "Pancake", "discount_amount": 0}, **k)
 
 
-@ca("v1380 xếp hoá đơn: trừ giảm giá, bỏ phí giao, tờ hoàn mang số âm, hàng tặng và nội bộ không tính")
+@ca("v1384 xếp hoá đơn: trừ giảm giá, bỏ phí giao, tờ hoàn mang số âm, hàng tặng và nội bộ không tính")
 def _xep():
 	mon = [{"item_code": "A", "item_group": m.NHOM_BO, "amount": 800000}, {"item_code": "B", "item_group": "Bánh nướng", "amount": 200000},
 		{"item_code": m.MA_PHI_GIAO, "item_group": "Dịch vụ Bán hàng", "amount": 50000}]
@@ -132,7 +132,7 @@ def _xep():
 	la("mã phí giao một nguồn", m.MA_PHI_GIAO, phi_giao.MA_PHI_GIAO)
 
 
-@ca("v1380 kế toán bỏ khoản app của một tháng: tháng đó và quyết toán quý đều không tính, tháng khác giữ nguyên")
+@ca("v1384 kế toán bỏ khoản app của một tháng: tháng đó và quyết toán quý đều không tính, tháng khác giữ nguyên")
 def _bo_app():
 	hd = [m.xep_hoa_don(_hd(custom_nguon="ShopeeFood", posting_date=d), [{"item_code": "A", "item_group": "Bánh nướng", "amount": 1000000}])
 		for d in ("2027-01-05", "2027-02-05")] + [m.xep_hoa_don(_hd(), [{"item_code": "A", "item_group": m.NHOM_BO, "amount": 700000}])]
@@ -146,7 +146,7 @@ def _ban(ngay, trieu, goc=None):
 	return dict(d, goc=goc) if goc else d
 
 
-@ca("v1380 trả hàng sau khi đổi người: trừ người đã hưởng đơn đó, không trừ người mới; chạy lại không trừ hai lần")
+@ca("v1384 trả hàng sau khi đổi người: trừ người đã hưởng đơn đó, không trừ người mới; chạy lại không trừ hai lần")
 def _tra_sau_ban_giao():
 	hd = [_ban("2027-01-10", 800), _ban("2027-02-10", 700), _ban("2027-02-20", -100, "2027-01-10"), _ban("2027-03-05", -50, "2027-01-10")]
 	a, b = (D(2027, 1, 1), D(2027, 1, 31)), (D(2027, 2, 1), None)
@@ -163,7 +163,7 @@ def _tra_sau_ban_giao():
 		"2027-01-15", (), (D(2027, 1, 1), D(2027, 1, 15)), "2027-01-31")["bo_online"], 60 * TR)
 
 
-@ca("v1380 giới thiệu nằm trong trần: một mình cũng không quá 6 triệu một tháng, 18 triệu một quý")
+@ca("v1384 giới thiệu nằm trong trần: một mình cũng không quá 6 triệu một tháng, 18 triệu một quý")
 def _tran_gioi_thieu():
 	giu, doc = (D(2027, 1, 1), None), _so(bo_online={"2027-01-10": 1000})
 	k = m.tinh_phieu(m.SALES, "2027-01", giu, doc, dict(m.MUC), (), 7 * TR)
@@ -176,7 +176,7 @@ def _tran_gioi_thieu():
 	la("đổi số kỳ trước thì dấu vân đổi", m.dau_van(cu) == m.dau_van([dict(cu[0], thuong=0), cu[1]]), False)
 
 
-@ca("v1380 vẫn giữ vị trí mà đơn quý trước bị trả: thu lại đúng phần quý đó; nợ trừ cả vào giới thiệu")
+@ca("v1384 vẫn giữ vị trí mà đơn quý trước bị trả: thu lại đúng phần quý đó; nợ trừ cả vào giới thiệu")
 def _tra_don_quy_truoc():
 	hd = [_ban("2027-01-10", 1900), _ban("2027-04-20", -100, "2027-01-10")]
 	giu, ky4 = (D(2027, 1, 1), None), m.dau_ky_tinh(m.SALES, "2027-04")
@@ -195,7 +195,7 @@ def _tra_don_quy_truoc():
 	la("tổng các dòng", sum(d["tien"] for d in k["dong"]), k["hoa_hong"])
 
 
-@ca("v1380 hàng trả qua nhiều quý: quý nào thu quý đó; thưởng mùa vụ so trên cả mùa, còn đủ trần thì không thu")
+@ca("v1384 hàng trả qua nhiều quý: quý nào thu quý đó; thưởng mùa vụ so trên cả mùa, còn đủ trần thì không thu")
 def _tra_nhieu_quy():
 	muc, giu = (lambda k: dict(m.MUC)), (D(2027, 1, 1), None)
 	hd = [_ban("2027-01-10", 1900), _ban("2027-04-10", 1900), _ban("2027-04-20", -100, "2027-01-10"), _ban("2027-07-20", -100, "2027-04-10")]
@@ -270,7 +270,7 @@ def _mot_nam(cac, rd):
 	return tra - truoc[-1]["no_sau"] - dung_
 
 
-@ca("v1380 một năm bán giả có hàng trả qua tháng, qua quý, qua mùa, có người đổi vị trí: cộng dồn máy trả đúng bằng số theo chính sách")
+@ca("v1384 một năm bán giả có hàng trả qua tháng, qua quý, qua mùa, có người đổi vị trí: cộng dồn máy trả đúng bằng số theo chính sách")
 def _khop_ca_nam():
 	import random
 	rd = random.Random(1380)
@@ -286,7 +286,7 @@ def _khop_ca_nam():
 		la("lệch lớn nhất trong 25 năm giả, %s" % ", ".join(m.VAI[v] for v, _g in cac), round(max(abs(_mot_nam(cac, rd)) for _ in range(25)), -2), 0)
 
 
-@ca("v1380 đổi mức: Sales, Marketing từ đầu quý sau, cửa hàng từ đầu tháng sau; số 0 khác ô trống; phiếu tháng cũ giữ mức cũ")
+@ca("v1384 đổi mức: Sales, Marketing từ đầu quý sau, cửa hàng từ đầu tháng sau; số 0 khác ô trống; phiếu tháng cũ giữ mức cũ")
 def _doi():
 	la("ngày áp", [str(m.hieu_luc_som_nhat(n, "2027-02-10")) for n in ("chung", m.SALES, m.CUA_HANG)], ["2027-04-01", "2027-04-01", "2027-03-01"])
 	la("cuối năm", str(m.hieu_luc_som_nhat(m.SALES, "2027-12-31")), "2028-01-01")
@@ -303,7 +303,7 @@ def _doi():
 	la("lần sau đổi thì từ tháng sau", [x[3] for x in m.doi_muc(ban3, {"ch_sp_ct": 60 * TR}, "2027-02-20")[1]], ["2027-03-01"])
 
 
-@ca("v1380 mức sai và người giữ vị trí sai thì chặn lúc lưu")
+@ca("v1384 mức sai và người giữ vị trí sai thì chặn lúc lưu")
 def _chan():
 	la("mức gốc đạt", m.loi_muc(dict(m.MUC)), [])
 	for k, v in (("sl_pt", None), ("sl_pt", -1), ("sl_pt", 101), ("mk_qc_re", 20), ("mk_km_du", 21), ("mk_pt_thap", 2)):
@@ -317,7 +317,7 @@ def _chan():
 	la("người của kỳ", [x[0] for x in m.nguoi_cua_ky([n("a@x", m.SALES, "2027-01-01", "2027-02-15"), n("b@x", m.SALES, "2027-02-16")], "2027-02")], ["a@x", "b@x"])
 
 
-@ca("v1380 phiếu máy tính không bị phép bậc thang cũ đè; từ kỳ 01/2027 bậc thang cũ ngừng trả hoa hồng")
+@ca("v1384 phiếu máy tính không bị phép bậc thang cũ đè; từ kỳ 01/2027 bậc thang cũ ngừng trả hoa hồng")
 def _duong_cu():
 	class P(dict):
 		__getattr__ = dict.get

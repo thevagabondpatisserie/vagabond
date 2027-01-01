@@ -705,7 +705,7 @@ def _kpi():
 	la("đọc lại trong khoá hàng", khoa, [(gt.DT_KPI, "KPI-A")])
 
 
-@ca("v1379 phiếu KPI cộng vào lương: hoa hồng giới thiệu là một khoản riêng; phiếu chỉ có khoản giới thiệu vẫn cộng được; không lập đề nghị chi")
+@ca("v1378 phiếu KPI cộng vào lương: hoa hồng giới thiệu là một khoản riêng; phiếu chỉ có khoản giới thiệu vẫn cộng được; không lập đề nghị chi")
 def _cong_luong():
 	from vagabond import bang_ns, de_nghi_chi, kpi, ttnb_thuong
 	for hh, gtt, can in ((1500000, 20000, [1500000, 20000]), (0, 28000, [28000]), (900000, 0, [900000])):

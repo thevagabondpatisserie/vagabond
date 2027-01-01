@@ -11,12 +11,50 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1380
+## v1384
 - Xem KPI và hoa hồng của tôi
 - Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
 Mới: Từ kỳ tháng 01/2027, hệ thống tự tính và lập phiếu hoa hồng cho Sales, Marketing, Quản lý cửa hàng vào sáng ngày 1. Không cần tự khai, không cần bảng kê. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
 Mới: Mở KPI của tôi là thấy số đang chạy của tháng, từng khoản tính từ đâu. | Xem KPI và hoa hồng của tôi
 Việc Kế toán / Thu mua: Từ ngày 6 mở KPI, soát phiếu máy lập. Phiếu Marketing thì xem tỷ lệ huỷ đơn và điểm đánh giá trên app giao hàng, không đạt thì bấm Bỏ khoản app. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+
+## v1383
+- Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+- Đối chiếu tiền về của đối tác giao đồ ăn
+Mới: Báo cáo Shinhan POS, GrabFood tự khớp với tiền ngân hàng, kể cả Shinhan trả hai khoản và GrabFood thiếu tiền vì voucher làm lại. Đủ bước thì hệ thống tự xác nhận. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Mới: Tệp đối soát còn lỗi được tự đọc lại mỗi khi cách đọc được sửa, không cần bấm Đọc lại tệp từng nguồn. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Sửa: Bỏ tin thư đối soát chưa về lúc 12:30 và 18:30, bỏ tin lệch tiền gửi ngay. Việc thật sự quá hạn nằm trong tin buổi sáng của Kế toán, mỗi việc nhắc một lần. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Việc Kế toán / Thu mua: Mở Đối soát nhà cung cấp, chỉ xem các nguồn còn Lệch tiền về hoặc Cần xử lý. Nguồn đủ bước không cần bấm xác nhận nữa. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+
+## v1382
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+Sửa: Nhóm Zalo không còn nhận Nhật ký kho, kế toán, bếp, thu mua lúc 22:00. Cần xem phiếu đã ghi sổ thì mở chuông trong app. | Tin Zalo gộp theo giờ và nhật ký cuối ngày
+
+## v1381
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Khoản khai chi phí xe cần xem lại chỉ còn ở Việc cần làm của Kế toán, Thu mua, không hiện ở phần của giám đốc. Câu Nên làm của việc xe ghi đúng từng việc: nhớt, số km, bảo hiểm, kiểm định. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v1380
+- Đơn hàng: lịch sử thanh toán của đơn
+Mới: khách đặt và quẹt thẻ trên web thì Lịch sử thanh toán có ngày giờ quẹt thẻ, trước đây ghi Chưa rõ ngày. | Đơn hàng: lịch sử thanh toán của đơn
+
+## v1379
+- Đếm bánh mùa cuối ngày
+Mới: Đếm hộp bánh Tết ra 0 thì hệ thống nhắc đếm cả hộp chưa xếp bánh, và báo trước là web sẽ ngưng bán hộp. Vẫn lưu được. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm hộp Tết thì đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho. | Đếm bánh mùa cuối ngày
+
+## v1378
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+
+## v1377
+- Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Mới: Công nợ phải thu có cách xem Theo công ty: gộp theo mã số thuế trên hoá đơn, khách lẻ một dòng, vẫn thấy người đặt từng tờ. Excel có hai trang: theo công ty và từng hoá đơn. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Việc Kế toán / Thu mua: Mở Công nợ phải thu, bấm Theo công ty. Cần bảng thì chọn ngày rồi bấm Xuất Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+
+## v1376
+- Gợi ý bài từ câu khách hỏi trong chat
+Sửa: Khối Khách đang hỏi trong chat đếm theo cuộc chat, chỉ tính đơn có đúng món khách hỏi, và ghi rõ số chat chỉ bấm nút có sẵn của quảng cáo. | Gợi ý bài từ câu khách hỏi trong chat
 
 ## v1375
 - Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
@@ -117,9 +155,6 @@ Việc Sales / Quầy: Muốn bán nhiều cái với giá rẻ hơn thì quản
 - Việc của Kế toán hiện trong Việc cần làm
 Mới: Việc cần làm của Kế toán có thêm sao kê, hoá đơn mua, đơn bán, khoản 242, bút toán tháng đang chờ. Bấm dòng mở đúng chỗ, làm xong thì dòng tự mất. | Việc của Kế toán hiện trong Việc cần làm
 Việc Kế toán / Thu mua: Mỗi sáng mở Việc cần làm, làm lần lượt từ trên xuống. Khoản chi không còn nhãn trễ hẹn, trả khoản nào trước do Kế toán sắp xếp. | Việc của Kế toán hiện trong Việc cần làm
-## v1379
-- Xem KPI và hoa hồng của tôi
-- Xem hoa hồng giới thiệu của nhân viên
 
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng

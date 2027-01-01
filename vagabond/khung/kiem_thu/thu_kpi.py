@@ -362,7 +362,7 @@ class _PhieuGia(dict):
 		self[k] = v
 
 
-@ca("KPI v1379: phiếu tự khai qua bước duyệt vẫn giữ nguyên số tiền đã khai")
+@ca("KPI v1378: phiếu tự khai qua bước duyệt vẫn giữ nguyên số tiền đã khai")
 def _tu_khai_giu_tien():
 	# Mã cũ tính lại phiếu này theo bộ tiêu chí rỗng: hoa hồng thành 0 đ rồi
 	# đóng băng, người khai mất tiền mà không ai thấy câu báo nào.
@@ -380,14 +380,14 @@ def _tu_khai_giu_tien():
 	la("phiếu máy dựng không có doanh thu thì 0 đ", m.hoa_hong, 0)
 
 
-@ca("KPI v1379: kỳ nào duyệt xong tự cộng vào lương, kỳ cũ hơn để người xem lại")
+@ca("KPI v1378: kỳ nào duyệt xong tự cộng vào lương, kỳ cũ hơn để người xem lại")
 def _ky_vao_luong():
 	la("đầu năm: tháng 12 và tháng 1", [kpi.tu_vao_luong(k, "2027-01-02") for k in ("2027-01", "2026-12", "2026-11", "2025-12", "")],
 		[True, True, False, False, False])
 	la("giữa năm", [kpi.tu_vao_luong(k, "2026-10-31") for k in ("2026-10", "2026-09", "2026-08")], [True, True, False])
 
 
-@ca("KPI v1379: không sửa thẳng phiếu đã gửi duyệt qua Desk hay API")
+@ca("KPI v1378: không sửa thẳng phiếu đã gửi duyệt qua Desk hay API")
 def _khong_sua_thang():
 	cu = {"trang_thai": kpi.TT_KE_TOAN, "hoa_hong": 1000000.0, "nguoi": "a@x", "ky": "2026-12", "dong_bang": 0}
 	la("lưu không đổi gì", kpi.ly_do_chan_sua(cu, dict(cu, hoa_hong="1000000", dong_bang=None)), "")

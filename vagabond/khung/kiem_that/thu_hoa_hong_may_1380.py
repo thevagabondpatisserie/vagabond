@@ -1,4 +1,4 @@
-"""v1380 bench: máy đọc hoá đơn thật trong điểm lưu, tự lập phiếu hoa hồng, đi hết chuỗi duyệt rồi vào bảng lương.
+"""v1384 bench: máy đọc hoá đơn thật trong điểm lưu, tự lập phiếu hoa hồng, đi hết chuỗi duyệt rồi vào bảng lương.
 
 Tầng khung đã kiểm phép tính. Tầng này hỏi điều bản giả không trả lời được: câu đọc hoá đơn, tờ trả hàng, sổ đơn có
 đúng cột không, số trên phiếu có bằng tỷ lệ nhân tiền hoá đơn không, duyệt xong có còn đúng số đó không.
@@ -72,7 +72,7 @@ def _phieu(u):
 	return frappe.get_doc(kpi.DT, ten) if ten else None
 
 
-@ca("v1380 máy lập phiếu hoa hồng: đúng tỷ lệ nhân tiền hoá đơn, trừ hàng trả, tách nhận tại quầy; ngày 6 chuyển kế toán; duyệt xong giữ số, vào lương, không đề nghị chi, không ghi sổ")
+@ca("v1384 máy lập phiếu hoa hồng: đúng tỷ lệ nhân tiền hoá đơn, trừ hàng trả, tách nhận tại quầy; ngày 6 chuyển kế toán; duyệt xong giữ số, vào lương, không đề nghị chi, không ghi sổ")
 @_sach
 def _chuoi():
 	ct, *_ = _nen("KT1380-")
@@ -127,7 +127,7 @@ def _chuoi():
 		la("không đề nghị chi, không ghi sổ", (frappe.db.count(dc.DT), frappe.db.count("GL Entry")), (so_chi, so_gl))
 
 
-@ca("v1380 vẫn giữ vị trí, đơn tháng trước bị trả hàng: máy đọc đúng tờ gốc và thu lại đúng phần đã trả")
+@ca("v1384 vẫn giữ vị trí, đơn tháng trước bị trả hàng: máy đọc đúng tờ gốc và thu lại đúng phần đã trả")
 @_sach
 def _tra_thang_sau():
 	ct, *_ = _nen("KT1380-")
@@ -142,7 +142,7 @@ def _tra_thang_sau():
 		la("tháng 3 giữ nguyên số đã trả", (kq["thu"], kq["hoa_hong"]), (0, 500000))
 
 
-@ca("v1380 Bảng chỉ tiêu: lưu mức và người giữ giữ nguyên phần cấu hình khác, có nhật ký; hai người một vị trí bị chặn")
+@ca("v1384 Bảng chỉ tiêu: lưu mức và người giữ giữ nguyên phần cấu hình khác, có nhật ký; hai người một vị trí bị chặn")
 def _cai_dat():
 	a, b = _tk("Kiểm Giữ Một"), _tk("Kiểm Giữ Hai")
 	with nen.singles_rieng("Vagabond Settings"):
@@ -155,7 +155,7 @@ def _cai_dat():
 			for x in (a, b)])), "hai người")
 
 
-@ca("v1380 phiếu kỳ sau chờ phiếu kỳ trước chốt: còn mở thì không chuyển bước; kỳ trước đổi số thì phải tính lại; không rút ngược; giới thiệu không ghi đè phiếu máy")
+@ca("v1384 phiếu kỳ sau chờ phiếu kỳ trước chốt: còn mở thì không chuyển bước; kỳ trước đổi số thì phải tính lại; không rút ngược; giới thiệu không ghi đè phiếu máy")
 def _cho_ky_truoc():
 	u = _tk("Kiểm Nối Kỳ")
 
