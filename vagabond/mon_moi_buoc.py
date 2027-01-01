@@ -56,7 +56,7 @@ def phieu_cong_thuc(mon):
 	from vagabond import de_xuat_cong_thuc as D
 
 	goc = T.chu(mon["ten"])
-	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai", "du_lieu", "modified"], order_by="modified desc", limit_page_length=0)
+	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai", "nguoi_de_xuat", "du_lieu", "modified"], order_by="modified desc", limit_page_length=0)
 		if T.chu(size_mon.tach_ten(p.ten_banh)[0]) == goc]
 	for p in ds:
 		p.sizes = D.doc_du_lieu(p.du_lieu)["sizes"]
@@ -81,12 +81,19 @@ def _cong_thuc(v, mon, ng):
 	ra, thieu = [], [s for s in mon["sizes"] if bom.get(s["ma"], 0) < 2]
 	ds = phieu_cong_thuc(mon)
 	dang, chua = [p for p in ds if p.trang_thai != D.TT_XONG], [s for s in thieu if not bom.get(s["ma"])]
+	# Phiếu chỉ người lập và Kế toán mở được. Nháp của người khác không phải đường làm tiếp của người đang xem.
+	duyet = D._la_duyet()
+	mo_duoc = lambda p: duyet or p.nguoi_de_xuat == frappe.session.user  # noqa: E731
 	for p in dang if thieu else ds[:1]:
 		sua = p.trang_thai in D.TT_SUA_DUOC
+		if not mo_duoc(p):
+			ra.append(_b("%s có phiếu Đề xuất công thức đang %s" % (D._ten(p.nguoi_de_xuat), p.trang_thai.lower()),
+				"" if not thieu else "Chưa gửi Kế toán. Hỏi người đó gửi tiếp, hoặc lập phiếu của mình ở dưới." if sua else "Chờ Kế toán duyệt, chưa cần làm gì thêm.", XONG if not thieu else XEM))
+			continue
 		ra.append(_b("Phiếu Đề xuất công thức đang %s" % p.trang_thai.lower(), "Ghi nguyên liệu, số gram từng thành phần cho đủ các size rồi bấm Gửi Kế toán." if sua else "Chờ Kế toán duyệt, chưa cần làm gì thêm.",
 			XONG if not thieu else THIEU if sua else XEM, "Mở phiếu", k="dxct", ma=p.name))
 	# Phiếu còn sửa được thì thêm size vào chính phiếu đó; phiếu đã gửi, đã ghi sổ thì size còn thiếu cần một phiếu nữa.
-	con = [] if any(p.trang_thai in D.TT_SUA_DUOC for p in dang) else [s for s in chua if not any(_phieu_co_size(p, s) for p in dang)]
+	con = [] if any(p.trang_thai in D.TT_SUA_DUOC and mo_duoc(p) for p in dang) else [s for s in chua if not any(p.trang_thai not in D.TT_SUA_DUOC and _phieu_co_size(p, s) for p in dang)]
 	if con:
 		ra.append(_b("Lập phiếu Đề xuất công thức" + (" cho %s" % _ke(_nhan(mon, s) for s in con) if len(con) < len(mon["sizes"]) else ""), "Chụp trang sổ công thức, hệ thống đọc và điền sẵn nguyên liệu. Soát số gram rồi bấm Gửi Kế toán.", THIEU, "Lập phiếu",
 			k="dxct_moi", ten=mon["ten"], sizes=[s["k"][3:] if s["k"].startswith("cm:") else s["ngan"] for s in con if s["k"]]))
@@ -287,7 +294,9 @@ def _hop_tem(v, mon, ng):
 	br = [b for b in frappe.get_all(K.DT, filters={"loai": ["in", K.LOAI_IN], "trang_thai": ["!=", K.TT_HUY]}, or_filters=[["ten", "like", "%" + mon["ten"] + "%"], ["muc_dich", "like", "%" + mon["ten"] + "%"]], fields=["name", "ten", "muc_dich", "trang_thai", "in_tt"], order_by="creation desc", limit_page_length=0)
 		if goc in T.chu("%s %s" % (b.ten, b.muc_dich or ""))]
 	for b in br:
-		ra.append(_b(b.ten, "Thiết kế: %s%s." % (b.trang_thai.lower(), ". In: %s" % b.in_tt.lower() if b.trang_thai == K.TT_XONG and b.in_tt else ""), XEM, "Mở brief", k="brief", ma=b.name))
+		# Brief giao riêng người khác thì người đang xem không mở được, chỉ báo tình trạng.
+		xem = K._quyen(frappe.get_doc(K.DT, b.name))["xem"]
+		ra.append(_b(b.ten, "Thiết kế: %s%s." % (b.trang_thai.lower(), ". In: %s" % b.in_tt.lower() if b.trang_thai == K.TT_XONG and b.in_tt else ""), XEM, "Mở brief" if xem else "", **({"k": "brief", "ma": b.name} if xem else {})))
 	if not br:
 		ra.append(_b("Tem ghi tên, thành phần của món", "Chưa có mẫu in nào của món này. Cần tem hay hộp riêng thì gửi brief, chữ trên tem điền sẵn.", XEM, "Gửi brief", k="brief_moi",
 			san={"loai": "In ấn", "ten": "Tem %s" % mon["ten"], "muc_dich": "Dán hộp món mới %s, mở bán %s" % (mon["ten"], _ngay(v.ngay_ban)), "chu_bat_buoc": "%s\nThành phần: %s" % (mon["ten"], _ke(size_mon.tach_thanh_phan(mon["thanh_phan"])) or "chưa ghi"), "dung_cho": "Tiệm dùng", "han": str(max(nay, v.han - datetime.timedelta(days=2)))}))
