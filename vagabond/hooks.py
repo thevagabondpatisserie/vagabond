@@ -1753,7 +1753,7 @@ scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vag
 # v1288: 03:40 mỗi đêm xoá video brief đã hết việc, giữ app nhẹ (anh Việt 31/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).append("vagabond.video_brief.don_dem")
 
-# v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
+# v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu nửa tháng kế tiếp (trước 7 ngày, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")
 
 # v1130: dữ liệu quyền đề xuất chỉ đi qua dịch vụ, không mở Desk/API tài liệu.

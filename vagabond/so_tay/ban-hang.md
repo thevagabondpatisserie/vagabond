@@ -2249,28 +2249,29 @@ Từ v1096 (giám đốc chọn 27/12/2026).
 - Khi ngày nhận còn trong 3 ngày tới, đơn đó tự trừ vào BTP sẵn như mọi đơn khác.
 
 ## Duyệt menu bánh đặt trước của tháng
-Từ khoá: menu đặt trước, menu tháng, duyệt menu, máy soạn menu, bánh nào cho đặt xa, bánh hết BTP vẫn cho đặt, khách không thấy bánh ngày xa
+Từ khoá: mở nửa tháng, mở tiếp nửa sau, menu đặt trước, menu tháng, duyệt menu, máy soạn menu, bánh hết BTP vẫn cho đặt, khách không thấy bánh ngày xa
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý bán hàng, quản lý cửa hàng, bếp trưởng, bếp phó, giám đốc | Kiểm bánh (/kiem-banh) | Đổi, rồi Xem, duyệt |
 
-Từ v1100 (giám đốc chọn 27/12/2026).
+Từ v1100 (giám đốc chọn 27/12/2026). Từ v1334 mỗi lần chỉ mở nửa tháng (giám đốc chốt 31/12/2026).
 
 **Trước đây:** bánh hôm nay hết BTP thì khách không đặt được cho cả tháng sau.
-**Từ nay:** máy soạn sẵn menu của tháng. Duyệt xong thì khách chọn ngày xa thấy đủ menu, không phụ thuộc BTP trong tủ hôm nay.
+**Từ nay:** máy soạn sẵn menu, duyệt hai lần một tháng: nửa đầu nhận tới ngày 15, nửa sau nhận tới hết tháng. Duyệt xong thì khách chọn ngày xa thấy đủ menu, không phụ thuộc BTP trong tủ hôm nay.
 
 **Cách duyệt**
-1. Bấm link trong tin nhắc. Hoặc mở Kiểm bánh, bấm **Đổi** ở dòng "Web nhận đặt trước tới", rồi **Xem, duyệt** ở menu của tháng.
-2. Bỏ chọn bánh tháng đó không làm. Bật thêm bánh ở nhóm "Bán ít hoặc đã ngưng" nếu cần.
+1. Bấm link trong tin nhắc. Hoặc mở Kiểm bánh, bấm **Đổi** ở dòng "Web nhận đặt trước tới", rồi **Xem, duyệt** ở menu của nửa tháng đó.
+2. Bỏ chọn bánh không làm. Nửa sau có sẵn menu nửa đầu, chỉ sửa chỗ thay đổi.
 3. Sửa số trong ô của từng cỡ: số bánh web nhận tối đa mỗi ngày, 0 là không nhận cỡ đó.
 4. Bấm **Duyệt menu**. Trang đặt bánh đổi theo sau khoảng 1 phút.
 
 **Lưu ý**
-- Chưa duyệt thì web giữ như cũ, máy không tự mở.
-- Đã duyệt vẫn sửa được: mở lại, bấm **Sửa**. Bỏ một bánh không huỷ đơn đã nhận.
+- Đã duyệt vẫn sửa được: bấm **Sửa**. Bỏ một bánh không huỷ đơn đã nhận.
 - Bánh bán đều: có bán ít nhất 8 ngày trong 60 ngày qua và mới bán trong 21 ngày.
-- Từ ngày 20 mỗi tháng máy nhắc duyệt tháng sau lúc 08:40, 3 ngày một lần tới khi duyệt. Người nhận chọn ở màn Ai đã nhận tin Zalo, dòng "Menu đặt trước trên web".
+- Hai nửa tháng dùng chung menu: sửa ở nửa sau thì ngày còn lại của nửa đầu cũng theo số mới.
+- Chưa duyệt nửa sau thì khách không đặt được ngày sau ngày 15.
+- Trước mỗi nửa tháng 7 ngày máy nhắc duyệt lúc 08:40, 3 ngày một lần tới khi duyệt. Người nhận chọn ở màn Ai đã nhận tin Zalo.
 
 ## Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
 Từ khoá: web nhận, còn nhận mai, còn nhận 3 ngày, BTP sẵn, đủ decor, số web không khớp bảng, ngày kia, hết ngày

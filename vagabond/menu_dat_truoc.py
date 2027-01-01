@@ -7,9 +7,11 @@ khỏi cả tháng sau dù bếp vẫn làm kịp. Từ v1100:
 - quản lý (cùng vai được đổi ngày cuối, btp.VAI_SUA_WEB_XA) xem, bỏ bớt, sửa số rồi duyệt ở nút Đổi
   trên màn Kiểm bánh. Chưa duyệt thì KHÔNG đổi gì trên web: máy chỉ soạn, người quyết;
 - duyệt xong web nhận tháng đó đúng theo menu (dat_xa_web.tran_theo_thang) và ngày cuối tự dời tới
-  hết tháng nếu đang gần hơn;
-- từ ngày 20 máy nhắc người giữ mảng "Menu đặt trước trên web" (nguoi_giu) duyệt tháng sau, 3 ngày
-  một lần tới khi duyệt xong.
+  hết kỳ nếu đang gần hơn.
+
+Từ v1334 (anh Việt chốt 31/12/2026) mỗi lần chỉ mở NỬA THÁNG: kỳ là ngày 1 tới 15, ngày 16 tới cuối
+tháng. Menu vẫn lưu theo tháng, nửa sau mở lên có sẵn menu nửa đầu để duyệt tiếp. Trước kỳ mới 7 ngày
+máy nhắc người giữ mảng "Menu đặt trước trên web" (nguoi_giu), 3 ngày một lần tới khi duyệt xong.
 
 Menu nằm chung khối cài đặt với ngày cuối và trần (dat_xa_web), để cửa giữ hàng đọc một lần dưới
 khoá là thấy đủ.
@@ -23,45 +25,66 @@ import frappe
 SO_NGAY_BAN = 60
 # Bán đều: có bán ít nhất 8 ngày trong 60 ngày và lần cuối trong 21 ngày. Cỡ: ít nhất 3 ngày.
 BANH_IT_NHAT, LAN_CUOI, CO_IT_NHAT = 8, 21, 3
-NHAC_TU_NGAY, NHAC_CACH = 20, 3
-# Tháng này còn dưới một tuần nhận xa thì thôi, chỉ đưa tháng sau.
-CON_IT_NHAT = 7
+NHAC_TRUOC, NHAC_CACH = 7, 3
+# Nửa tháng này còn dưới 3 ngày nhận xa thì thôi, chỉ đưa nửa kế tiếp.
+CON_IT_NHAT = 3
 
 
 # ------------------------------------------------------------------ phần thuần
 
-def ngay_dau_cuoi(thang):
-	"""(ngày đầu, ngày cuối) của "2027-01". THUẦN."""
-	dau = date.fromisoformat(str(thang) + "-01")
-	return dau, dau.replace(day=monthrange(dau.year, dau.month)[1])
+def ngay_dau_cuoi(ky):
+	"""(ngày đầu, ngày cuối) của kỳ "2027-01-01" (nửa đầu, ngày 1 tới 15) hay "2027-01-16" (nửa sau). THUẦN."""
+	dau = date.fromisoformat(str(ky))
+	return dau, dau.replace(day=15 if dau.day <= 15 else monthrange(dau.year, dau.month)[1])
 
 
-def ten_thang(thang):
-	return "tháng %d/%s" % (int(thang[5:7]), thang[:4])
+def ky_cua(ng):
+	"""Khoá kỳ của một ngày: ngày đầu của nửa tháng đó. THUẦN."""
+	return ng.replace(day=1 if ng.day <= 15 else 16).isoformat()
 
 
-def thang_can(nay):
-	"""Các tháng đang duyệt được: tháng này nếu còn ít nhất một tuần nhận xa, và tháng sau nếu lịch
-	web đã với tới hết tháng đó. THUẦN."""
-	from vagabond import dat_xa_web
+def ten_ky(ky):
+	return "nửa %s tháng %d/%s" % ("đầu" if ky[8:] == "01" else "sau", int(ky[5:7]), ky[:4])
+
+
+def ky_can(nay):
+	"""Các kỳ đang duyệt được: nửa tháng này nếu còn vài ngày nhận xa, và nửa tháng kế tiếp. THUẦN."""
 	from vagabond.ton_don_web import SO_NGAY_DAT_TRUOC
 
-	tu = nay + timedelta(days=SO_NGAY_DAT_TRUOC + 1)
-	ra = []
-	for t in dict.fromkeys((nay.strftime("%Y-%m"), (nay.replace(day=1) + timedelta(days=32)).strftime("%Y-%m"))):
-		dau, cuoi = ngay_dau_cuoi(t)
-		if (cuoi - max(dau, tu)).days + 1 >= CON_IT_NHAT and cuoi <= nay + timedelta(days=dat_xa_web.XA_NHAT):
-			ra.append(t)
-	return ra
+	nua = ky_cua(nay)
+	cuoi = ngay_dau_cuoi(nua)[1]
+	ra = [nua] if (cuoi - nay).days - SO_NGAY_DAT_TRUOC >= CON_IT_NHAT else []
+	return ra + [ky_cua(cuoi + timedelta(days=1))]
+
+
+def da_duyet(ch, ky):
+	"""Kỳ đã mở chưa. THUẦN. Menu lưu theo THÁNG, hai nửa dùng chung: nửa đầu mở khi tháng có menu;
+	nửa sau mở khi đã duyệt tới hết tháng (`toi`). Không suy từ ngày cuối: bản trước v1334 duyệt là tự dời
+	ngày cuối tới hết tháng, chưa ai duyệt nửa sau cả (Codex, PR 1350)."""
+	menu = (ch.get("menu") or {}).get(ky[:7])
+	if not menu:
+		return False
+	cuoi = ngay_dau_cuoi(ky)[1]
+	return cuoi.day == 15 or (menu.get("toi") or "") >= cuoi.isoformat()
+
+
+def tim_ky(chu, ch, nay):
+	"""Kỳ ứng với `chu`, hoặc None. THUẦN. Link trong tin gửi trước v1334 chỉ có tháng ("2027-01"):
+	lấy nửa chưa duyệt của tháng đó, duyệt cả rồi thì nửa đầu tiên còn mở."""
+	cac = ky_can(nay)
+	if chu in cac:
+		return chu
+	trong = [k for k in cac if k[:7] == str(chu or "")]
+	return next((k for k in trong if not da_duyet(ch, k)), trong[0] if trong else None)
 
 
 def tinh_trang(ch, nay):
-	"""[{"thang", "ten", "duyet", "nguoi", "luc", "lan", "so_co"}] các tháng đang duyệt được. THUẦN."""
+	"""[{"thang" (khoá kỳ), "ten", "duyet", "co_menu", "nguoi", "luc", "lan", "so_co"}] các kỳ đang duyệt được. THUẦN."""
 	ra = []
-	for t in thang_can(nay):
-		m = (ch.get("menu") or {}).get(t)
-		ra.append({"thang": t, "ten": ten_thang(t), "duyet": 1 if m else 0, "nguoi": (m or {}).get("nguoi") or "", "luc": (m or {}).get("luc") or "", "lan": (m or {}).get("lan") or 0,
-			"so_co": len((m or {}).get("ma") or {})})
+	for k in ky_can(nay):
+		m = (ch.get("menu") or {}).get(k[:7]) or {}
+		ra.append({"thang": k, "ten": ten_ky(k), "duyet": 1 if da_duyet(ch, k) else 0, "co_menu": 1 if m else 0, "nguoi": m.get("nguoi") or "",
+			"luc": m.get("luc") or "", "lan": m.get("lan") or 0, "so_co": len(m.get("ma") or {})})
 	return ra
 
 
@@ -135,17 +158,27 @@ def kiem_menu(so, duoc):
 
 
 def can_nhac(ch, nay):
-	"""Tháng cần nhắc duyệt hôm nay, hoặc None. THUẦN. Tháng này chưa duyệt thì nhắc luôn, tháng sau từ
-	ngày 20; ba ngày một lần. Web đang đóng ngày xa (trần 0, trống ngày cuối) thì không nhắc."""
+	"""Kỳ cần nhắc duyệt hôm nay, hoặc None. THUẦN. Nửa tháng này chưa duyệt thì nhắc luôn, nửa kế tiếp
+	từ 7 ngày trước khi bắt đầu; ba ngày một lần. Web đang đóng ngày xa (trần 0, trống ngày cuối) thì không nhắc."""
 	if not ch.get("den") or int(ch.get("tran") or 0) <= 0:
 		return None
-	for t in thang_can(nay):
-		if t in (ch.get("menu") or {}) or (t != nay.strftime("%Y-%m") and nay.day < NHAC_TU_NGAY):
+	for k in ky_can(nay):
+		if da_duyet(ch, k) or (date.fromisoformat(k) - nay).days > NHAC_TRUOC:
 			continue
-		cu = (ch.get("nhac") or {}).get(t)
+		cu = (ch.get("nhac") or {}).get(k)
 		if not cu or (nay - date.fromisoformat(cu)).days >= NHAC_CACH:
-			return t
+			return k
 	return None
+
+
+def loi_nhac(ch, ky):
+	"""Hai dòng của tin nhắc: việc cần làm và vì sao phải duyệt. THUẦN."""
+	co = (ch.get("menu") or {}).get(ky[:7])
+	return [("Menu nửa đầu tháng được giữ sẵn." if co else "Máy đã soạn sẵn từ các bánh bán đều trong %d ngày qua." % SO_NGAY_BAN)
+			+ " Bỏ bánh không làm, sửa số nếu cần, rồi bấm Duyệt menu.",
+		"Chưa duyệt thì khách chỉ đặt được trên web tới hết ngày %s." % ch["den"].strftime("%d/%m") if ch["den"] < date.fromisoformat(ky)
+			else "Chưa duyệt thì web nhận tới hết ngày %s theo menu nửa đầu tháng." % ch["den"].strftime("%d/%m") if co
+			else "Chưa duyệt thì web chỉ nhận ngày xa cho bánh còn BTP trong tủ, bánh hết BTP khách không đặt được."]
 
 
 # ------------------------------------------------------------------ phần chạm hệ
@@ -181,30 +214,32 @@ def _ban(cac_ma, nay):
 	return ra
 
 
-def _kiem_thang(thang, nay):
-	if thang not in thang_can(nay):
-		frappe.throw("Tháng này chưa mở hoặc đã hết hạn duyệt menu. Vui lòng mở lại màn Kiểm bánh.")
+def _ky(thang, ch, nay):
+	ky = tim_ky(thang, ch, nay)
+	if not ky:
+		frappe.throw("Kỳ này chưa mở hoặc đã hết hạn duyệt menu. Vui lòng mở lại màn Kiểm bánh.")
+	return ky
 
 
 @frappe.whitelist()
 def xem(thang=None):
-	"""Menu của một tháng: bản đã duyệt, hoặc bản máy soạn sẵn khi chưa duyệt."""
+	"""Menu của một kỳ: bản đã duyệt của tháng đó, hoặc bản máy soạn sẵn khi tháng chưa có menu."""
 	from vagabond import dat_xa_web, ton_don_web
 
 	_chan()
 	nay = ton_don_web.hom_nay()
-	_kiem_thang(thang, nay)
 	ch = dat_xa_web.cau_hinh()
-	cu = ch["menu"].get(thang)
+	ky = _ky(thang, ch, nay)
+	cu = ch["menu"].get(ky[:7])
 	mon = _mon(nay)
-	tt = next(t for t in tinh_trang(ch, nay) if t["thang"] == thang)
-	return dict(tt, den=ngay_dau_cuoi(thang)[1].isoformat(), dong=0 if ch["tran"] > 0 else 1,
+	tt = next(t for t in tinh_trang(ch, nay) if t["thang"] == ky)
+	return dict(tt, den=ngay_dau_cuoi(ky)[1].isoformat(), dong=0 if ch["tran"] > 0 else 1,
 		banh=soan(mon, _ban([m[0] for m in mon], nay), cu["ma"] if cu else None, ch["tran"] or dat_xa_web.MAC_DINH["tran"], nay))
 
 
 @frappe.whitelist(methods=["POST"])
 def duyet(thang=None, so=None, lan=None):
-	"""Duyệt menu một tháng. `so` JSON {mã: số bánh mỗi ngày}; `lan` là số lần duyệt của bản màn đang xem, để
+	"""Duyệt menu một kỳ (khoá kỳ ở `thang`). `so` JSON {mã: số bánh mỗi ngày}; `lan` là số lần duyệt của bản màn đang xem, để
 	hai người mở cùng lúc không đè nhau."""
 	from frappe.utils import now_datetime
 
@@ -212,55 +247,57 @@ def duyet(thang=None, so=None, lan=None):
 
 	_chan()
 	nay = ton_don_web.hom_nay()
-	_kiem_thang(thang, nay)
 	# Xếp hàng với cửa giữ hàng và người duyệt khác: đọc có khoá rồi mới so và ghi.
 	ch = dat_xa_web.cau_hinh(khoa=True)
+	# Màn gửi đúng khoá kỳ đang xem; khoá chỉ có tháng thì không đoán hộ nửa nào.
+	ky = _ky(thang if len(str(thang or "")) == 10 else None, ch, nay)
+	thang = ky[:7]
 	cu = ch["menu"].get(thang)
 	# Đếm lần, không so giờ: hai lần duyệt trong cùng một giây vẫn là hai bản (Codex, PR 1082).
-	da_duyet = (cu or {}).get("lan") or 0
-	if str(da_duyet) != str(lan or 0):
-		frappe.throw("Menu %s vừa được %s duyệt. Vui lòng mở lại để xem bản mới." % (ten_thang(thang), (cu or {}).get("nguoi") or "người khác"))
+	lan_cu = (cu or {}).get("lan") or 0
+	if str(lan_cu) != str(lan or 0):
+		frappe.throw("Menu %s vừa được %s duyệt. Vui lòng mở lại để xem bản mới." % (ten_ky(ky), (cu or {}).get("nguoi") or "người khác"))
 	if ch["tran"] <= 0:
 		frappe.throw("Web đang đóng nhận ngày xa. Vui lòng đặt lại số bánh tối đa một ngày lớn hơn 0 trước khi duyệt menu.")
 	try:
 		ma = kiem_menu(json.loads(so) if isinstance(so, str) else so, {m[0] for m in _mon(nay)})
 	except ValueError as e:
 		frappe.throw(str(e) if isinstance(e, dat_xa_web.LoiDatXa) else "Menu chưa đọc được, vui lòng mở lại.")
-	cuoi = ngay_dau_cuoi(thang)[1]
+	cuoi = ngay_dau_cuoi(ky)[1]
 	ten = frappe.db.get_value("User", frappe.session.user, "full_name") or frappe.session.user
 	moi = {t: v for t, v in ch["menu"].items() if t >= nay.strftime("%Y-%m")}
-	moi[thang] = {"ma": ma, "nguoi": ten, "luc": str(now_datetime())[:19], "lan": da_duyet + 1}
-	dat_xa_web.ghi(dict(ch, menu=moi, den=max(ch["den"] or cuoi, cuoi), nhac={t: v for t, v in ch["nhac"].items() if t in moi and t != thang}))
+	moi[thang] = {"ma": ma, "nguoi": ten, "luc": str(now_datetime())[:19], "lan": lan_cu + 1,
+		"toi": max((cu or {}).get("toi") or "", cuoi.isoformat())}
+	dat_xa_web.ghi(dict(ch, menu=moi, den=max(ch["den"] or cuoi, cuoi), nhac={t: v for t, v in ch["nhac"].items() if t > ky}))
 	frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": "BTP Banh O", "reference_name": "BTP Banh O",
-		"content": "Duyệt menu đặt trước %s: %d cỡ bánh, web nhận tới %s - %s" % (ten_thang(thang), len(ma),
+		"content": "Duyệt menu đặt trước %s: %d cỡ bánh, web nhận tới %s - %s" % (ten_ky(ky), len(ma),
 			max(ch["den"] or cuoi, cuoi).strftime("%d/%m/%Y"), frappe.session.user)}).insert(ignore_permissions=True)
 	frappe.db.commit()
 	return btp.bang_btp()
 
 
 def con_cho(nguon):
-	"""Tin nhắc còn đúng không lúc gửi: tháng đó chưa duyệt (kenh_zalo.DIEU_KIEN)."""
+	"""Tin nhắc còn đúng không lúc gửi: kỳ đó chưa duyệt (kenh_zalo.DIEU_KIEN). Tin xếp trước v1334 ghi tháng."""
 	from vagabond import dat_xa_web
 
-	return str(nguon) not in dat_xa_web.cau_hinh()["menu"]
+	nguon = str(nguon)
+	return not da_duyet(dat_xa_web.cau_hinh(), nguon if len(nguon) == 10 else nguon + "-01")
 
 
 def nhac_duyet():
-	"""08:40 mỗi sáng: tới kỳ mà tháng sau chưa duyệt menu thì nhắc người giữ mảng, link mở thẳng menu."""
+	"""08:40 mỗi sáng: sắp tới nửa tháng mới mà chưa duyệt menu thì nhắc người giữ mảng, link mở thẳng menu."""
 	from vagabond import dat_xa_web, kenh_zalo, nhan_su, ton_don_web
 
 	nay = ton_don_web.hom_nay()
 	ch = dat_xa_web.cau_hinh(khoa=True)
-	thang = can_nhac(ch, nay)
-	if not thang:
+	ky = can_nhac(ch, nay)
+	if not ky:
 		return None
-	ten = kenh_zalo.bao_hoac_ghi_loi("viec", "ban_hang", "Duyệt menu đặt trước %s" % ten_thang(thang),
-		["Máy đã soạn sẵn từ các bánh bán đều trong %d ngày qua." % SO_NGAY_BAN,
-			"Bỏ bánh tháng đó không làm, sửa số nếu cần, rồi bấm Duyệt menu. Khách đặt trên web theo đúng menu này."],
-		link="%s/kiem-banh?menu=%s" % (nhan_su.link_app(), thang), khoa="menu_dat_truoc:%s:%s" % (thang, nay.isoformat()),
-		nguon=thang, kiem="menu_dat_truoc_con_cho", ma_tin="bh_menu_dat_truoc", mang="bh_menu_web", vao_nhom=0)
+	ten = kenh_zalo.bao_hoac_ghi_loi("viec", "ban_hang", "Duyệt menu đặt trước %s" % ten_ky(ky), loi_nhac(ch, ky),
+		link="%s/kiem-banh?menu=%s" % (nhan_su.link_app(), ky), khoa="menu_dat_truoc:%s:%s" % (ky, nay.isoformat()),
+		nguon=ky, kiem="menu_dat_truoc_con_cho", ma_tin="bh_menu_dat_truoc", mang="bh_menu_web", vao_nhom=0)
 	# Tin chưa ghi được thì sáng mai nhắc lại, không tính là đã nhắc.
 	if ten:
-		dat_xa_web.ghi(dict(ch, nhac=dict(ch["nhac"], **{thang: nay.isoformat()})))
+		dat_xa_web.ghi(dict(ch, nhac=dict(ch["nhac"], **{ky: nay.isoformat()})))
 	frappe.db.commit()
 	return ten

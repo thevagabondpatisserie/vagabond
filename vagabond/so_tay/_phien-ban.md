@@ -1,7 +1,10 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1333
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1334
+- Duyệt menu bánh đặt trước của tháng
+
+## v1333
 - Nhập tệp sao kê ngân hàng
 Sửa: Nhập sao kê chỉ còn tài khoản của công ty và tài khoản tạm ứng, không lẫn tài khoản nhà cung cấp, không chọn sẵn tài khoản nào. | Nhập tệp sao kê ngân hàng
 
