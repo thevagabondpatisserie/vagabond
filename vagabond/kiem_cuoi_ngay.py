@@ -199,11 +199,14 @@ def con_phai_dem(diem, ngay):
 		doc = frappe.get_doc(dt, ten)
 		if sales and doc.tinh_trang != "Da chot":
 			kiem_banh.dat_chua_roi(doc)
+		elif not sales and doc.tinh_trang != kiem_kho.TT_CHOT:
+			kiem_kho._tinh_lai(doc)  # số bán mới nhất, chỉ tính trong bộ nhớ: bán thêm sau lần mở bảng cuối vẫn phải đếm (Codex #1420)
 		dong = [d for d in doc.dong if d.get("ma_hang")]
 	elif not sales:
 		# Cả ngày chưa ai mở bảng: bánh còn từ hôm trước vẫn phải đếm.
 		cu = kiem_kho._phieu_truoc(str(diem).strip().upper(), getdate(ngay))
 		con = [d.ma_hang for d in cu.dong if kiem_kho.ton_sang_mai(d)] if cu else []
+		con += [m for m in sorted(kiem_kho.da_ban(diem, getdate(ngay))) if m not in con and kiem_kho.la_banh(m)]
 	if sales:
 		mua = set(_dong_mua(ngay))
 		con, xong = mua_vu_dem.con_phai_dem(getdate(ngay)) if mua else ([], [])

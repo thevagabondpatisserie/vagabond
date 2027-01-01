@@ -142,7 +142,7 @@ def _danh_sach():
 		return _fr._dict(dict({"ma_hang": ma, "ton_dau": 0, "da_kiem": 0, "da_ban": 0, "hong": 0, "dieu_chinh": 0, "co_the_ban": 0}, **k))
 	phieu = _fr._dict(tinh_trang=kiem_kho.TT_CHOT, dong=[r("M1", ton_dau=3), r("M2", ton_dau=2, da_kiem=1, kiem_tay=0), r("M3")])
 	kho = {"KKD-Q1-" + NAY: phieu}
-	with um.patch.object(_fr, "db", um.MagicMock(exists=lambda dt, t: t in kho)), um.patch.object(_fr, "get_doc", lambda dt, t: kho[t]), \
+	with um.patch.object(_fr, "db", um.MagicMock(exists=lambda dt, t: t in kho)), um.patch.object(kiem_kho, "da_ban", lambda d, n: {}), um.patch.object(_fr, "get_doc", lambda dt, t: kho[t]), \
 			um.patch.object(K, "getdate", lambda d: str(d)[:10]), um.patch.object(kiem_kho, "getdate", lambda d: str(d)[:10]):
 		la("quầy", K.con_phai_dem("Q1", NAY), (["M1"], ["M2"]))
 		truoc = _fr._dict(dong=[r("M1", co_the_ban=4), r("M2", co_the_ban=0)])

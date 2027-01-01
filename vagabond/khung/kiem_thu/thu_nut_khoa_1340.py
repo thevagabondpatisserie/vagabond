@@ -127,6 +127,35 @@ def _giay_khong():
 		la(ten, doc(**k), None)
 
 
+@ca("v1340: quầy bán thêm sau lần mở bảng cuối thì lúc Ra ca vẫn thấy món phải đếm, không ghi gì vào bảng; bảng đã chốt giữ số lúc chốt (Codex #1420)")
+def _ban_them():
+	from vagabond import kiem_cuoi_ngay as K, kiem_kho as kk
+
+	class Dong(_fr._dict):
+		__setattr__ = dict.__setitem__  # như dòng thật: gán ô thì get() đọc ra
+
+	class Bang(_fr._dict):
+		def append(self, o, d):
+			self[o].append(_r(**d))
+
+		def save(self, **k):
+			raise AssertionError("không được ghi lúc Ra ca")
+
+	def _r(**k):
+		return Dong(dict({"ton_dau": 0, "da_kiem": 0, "kiem_tay": 0, "da_ban": 0, "hong": 0, "dieu_chinh": 0, "co_the_ban": 0, "lech": 0}, **k))
+
+	def doc(tt, ban, co=True):
+		b = Bang(tinh_trang=tt, diem="Q1", ngay=NAY, dong=[_r(ma_hang="M1"), _r(ma_hang="M2")])
+		with um.patch.object(_fr, "db", um.MagicMock(exists=lambda *a: co)), um.patch.object(_fr, "get_doc", lambda *a: b), um.patch.object(kk, "da_ban", lambda d, n: ban), \
+				um.patch.object(kk, "la_banh", lambda m: m != "CAPHE"), um.patch.object(kk, "_ten_hang", lambda ds: {}), um.patch.object(kk, "_phieu_truoc", lambda d, n: None), \
+				um.patch.object(K, "getdate", lambda d: str(d)[:10]), um.patch.object(kk, "getdate", lambda d: str(d)[:10]):
+			return K.con_phai_dem("Q1", NAY)
+	la("chưa bán", doc("Dang mo", {}), ([], []))
+	la("bán món có dòng, món chưa có dòng; cà phê không phải bánh", doc("Dang mo", {"M1": 1, "M9": 2, "CAPHE": 5}), (["M1", "M9"], []))
+	la("đã chốt", doc(kk.TT_CHOT, {"M1": 1}), ([], []))
+	la("chưa ai mở bảng", doc("", {"M9": 2, "CAPHE": 5}, co=False), (["M9"], []))
+
+
 @ca("v1340: bật lại Tự giao cho Sales thì việc đang Khoá giữ Khoá")
 def _tu_giao():
 	from vagabond import dieu_hanh_sales as d

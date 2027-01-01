@@ -79,3 +79,20 @@ def _giay_bep():
 		frappe.db.set_value(giay_nop.DT, a, "nop_luc", "%s 14:30:00" % x.nay, update_modified=False)
 		la("đủ giấy thì Ra ca được", x.cham("14:35")["loai"], "Ra ca")
 		la("hệ thống ghi Xong", {k: v.trang_thai for k, v in _viec([x.lich]).items()}, {"giay_bep": cv.XONG})
+
+
+@ca("v1340 thật: quầy bán món chưa có số trong bảng thì lúc Ra ca vẫn tính là phải đếm, mà không ghi gì vào bảng (Codex #1420)")
+def _ban_them():
+	from vagabond import kiem_cuoi_ngay as K, kiem_kho
+	from vagabond.khung.kiem_that.thu_dem_banh_ra_ca_1334 import _chay, _dat
+
+	def lam(x, q):
+		mon, ten = _dat(x, q)
+		doc = lambda: (frappe.db.get_value(kiem_kho.DT, ten, "modified"), frappe.get_all(frappe.get_meta(kiem_kho.DT).get_field("dong").options, filters={"parent": ten}, fields=["ma_hang", "da_ban"], order_by="idx", as_list=True))  # noqa: E731
+		truoc = doc()
+		la("chưa bán", K.con_phai_dem(q["ma"], x.nay)[0], mon[:2])
+		with patch.object(kiem_kho, "da_ban", lambda d, n: {mon[2]: 1}):
+			la("bán thêm món thứ ba", K.con_phai_dem(q["ma"], x.nay)[0], mon)
+			_bi_giu(x, "bán thêm", "Đếm bánh cuối ngày (còn 3 món)")
+		la("bảng giữ nguyên", doc(), truoc)
+	_chay(lam)
