@@ -1,0 +1,165 @@
+"""v1340: ghi cuốc xe đặt ở app của hãng. Anh Việt 01/01/2027: Be, Grab không gọi xe từ hệ thống được, Green đặt trên
+app mới áp được mã giảm giá, một cuốc hay nối nhiều điểm. Dữ liệu trong ca là GIẢ."""
+
+import random
+
+from vagabond import cuoc_ngoai as cn, greensm
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+
+def _nem(ham, chu):
+	try:
+		ham()
+	except ValueError as e:
+		return dung("câu báo có '%s': %s" % (chu, e), chu in str(e))
+	dung("phải báo lỗi: " + chu, False)
+
+
+@ca("v1340 chia cước: cộng lại luôn đúng bằng cước thật; đủ km thì theo km, thiếu một đơn là chia đều")
+def _():
+	la("chia đều, phần lẻ không rơi mất", cn.chia_cuoc(100000, [0, 0, 0]), [33334, 33333, 33333])
+	la("theo km", cn.chia_cuoc(60000, [1, 2, 3]), [10000, 20000, 30000])
+	la("thiếu km một đơn: chia đều, không đơn nào gánh 0 đồng", cn.chia_cuoc(60000, [1, 0, 3]), [20000, 20000, 20000])
+	la("cước 0 đồng", cn.chia_cuoc(0, [1, 2]), [0, 0])
+	la("một đơn", cn.chia_cuoc(35150, [0]), [35150])
+	la("không đơn", cn.chia_cuoc(5, []), [])
+	r = random.Random(1340)
+	for _i in range(500):
+		tong, km = r.randint(0, 900000), [r.choice([0, round(r.uniform(0.1, 30), 2)]) for _k in range(r.randint(1, 9))]
+		ra = cn.chia_cuoc(tong, km)
+		if sum(ra) != tong or min(ra) < 0:
+			dung("tổng lệch %s %s %s" % (tong, km, ra), False)
+	dung("500 lượt ngẫu nhiên đều khớp", True)
+
+
+@ca("v1340 số tiền, mã, km đọc từ ảnh: trống khác 0, chữ lạ không thành số")
+def _():
+	la("tiền", [cn.so_tien(v) for v in ("35.150 đ", "35,150", 0, "0", "", None, "abc", -5, True, 1.5, "99999999999")],
+		[35150, 35150, 0, 0, None, None, None, None, None, None, None])
+	la("mã", [cn.chuan_ma(v) for v in (" #a-9aa 99x ", "0123456789", None)], ["A-9AA99X", "0123456789", ""])
+	la("km", [cn.so_km(v) for v in ("3,5 km", 2, None, -1, 999)], [3.5, 2.0, 0.0, 0.0, 0.0])
+
+
+DON = [
+	{"name": "V1", "ma_don": "VGB2701E0001", "khach": "Khách Một", "sdt": "0900000001", "dia_chi": "12 Đường Hoa Mẫu, Phường 2, Quận Thử"},
+	{"name": "V2", "ma_don": "VGB2701E0002", "khach": "Khách Hai", "sdt": "0900000002", "dia_chi": "45/6 Lê Ví Dụ, P. Bến Thử, Q1"},
+	{"name": "V3", "ma_don": "VGB2701E0003", "khach": "Khách Ba", "sdt": "0900000003", "dia_chi": "12 Nguyễn Thử Nghiệm, Quận 3"},
+]
+
+
+def _d(**k):
+	return dict({"ten": "", "sdt": "", "dia_chi": "", "ghi_chu": "", "km": 0.0}, **k)
+
+
+@ca("v1340 dò điểm giao ra đơn: theo địa chỉ, số điện thoại, mã đơn; cùng số nhà khác đường thì không nhận")
+def _():
+	la("cùng nơi, viết khác", cn.giong_dia_chi("45/6 Đ. Lê Ví Dụ, Phường Bến Thử, TP. Hồ Chí Minh", DON[1]["dia_chi"]), True)
+	la("cùng số nhà khác đường", cn.giong_dia_chi(DON[0]["dia_chi"], DON[2]["dia_chi"]), False)
+	la("hẻm khác số", cn.giong_dia_chi("45 Lê Ví Dụ", DON[1]["dia_chi"]), False)
+	la("thiếu số nhà", cn.giong_dia_chi("Lê Ví Dụ", "Lê Ví Dụ"), False)
+	kq = cn.khop_diem([_d(dia_chi="45/6 Lê Ví Dụ, Quận 1", km=2.0), _d(sdt="+84900000003"), _d(ghi_chu="Mã VGB2701E0001"), _d(dia_chi="99 Chỗ Lạ")], DON, "V1")
+	la("đúng đơn", [x["don"] for x in kq], [["V2"], ["V3"], ["V1"], []])
+	kq = cn.khop_diem([_d(ten="Khách Hai"), _d(dia_chi="12 Nguyễn Thử Nghiệm")], DON, "V1")
+	la("chỉ trùng tên: để người chọn", (kq[0]["don"], kq[0]["gan"]), ([], ["V2"]))
+	kq = cn.khop_diem([_d(dia_chi="99 Chỗ Lạ")], DON, "V1")
+	la("cuốc một điểm là đơn đang mở, báo địa chỉ khác", (kq[0]["don"], kq[0].get("khac")), (["V1"], 1))
+	hai = DON + [dict(DON[1], name="V4", ma_don="VGB2701E0004", sdt="0900000009")]
+	la("hai đơn cùng địa chỉ, một điểm dừng", cn.khop_diem([_d(dia_chi="45/6 Lê Ví Dụ"), _d()], hai, "V1")[0]["don"], ["V2", "V4"])
+	la("một đơn không nằm ở hai điểm", [x["don"] for x in cn.khop_diem([_d(sdt="0900000001"), _d(sdt="0900000001")], DON, "V1")], [["V1"], []])
+
+
+@ca("v1340 câu trả lời của AI: tự suy cước sau giảm, bỏ hãng lạ, ảnh khác thì None")
+def _():
+	kq = cn.doc_tra_loi({"la_cuoc": True, "hang": "GreenSM", "ma": "01k ab", "ma_giam": "TET<b>", "truoc_giam": "45.150", "giam": 10000, "thuc_tra": None,
+		"diem_giao": [{"dia_chi": "12 Đường Hoa Mẫu", "km": "3,2"}, "rác"]})
+	la("số", (kq["hang"], kq["ma"], kq["giam"], kq["tra"], len(kq["diem"]), kq["diem"][0]["km"]), ("GreenSM", "01KAB", 10000, 35150, 1, 3.2))
+	la("suy số giảm", cn.doc_tra_loi({"truoc_giam": 45000, "thuc_tra": 30000})["giam"], 15000)
+	la("hãng lạ", cn.doc_tra_loi({"hang": "Uber"})["hang"], "")
+	la("ảnh khác", [cn.doc_tra_loi(v) for v in ({"la_cuoc": False}, None, [1])], [None, None, None])
+
+
+@ca("v1340 phiếu màn gửi lên: đơn đang mở luôn có mặt, không lặp, số sai thì báo, ảnh lạ thì bỏ")
+def _():
+	y = cn.doc_yeu_cau({"kenh": "BE", "ma": "0123", "tra": "", "don": [{"name": "V2", "km": 2}, {"name": "V1", "km": 3}, {"name": "V2"}], "anh": ["/private/files/a.jpg", "https://la.vn/x"]}, "V1")
+	la("đơn", y["don"], [{"name": "V1", "km": 3.0}, {"name": "V2", "km": 2.0}])
+	la("chưa biết cước, ảnh", (y["tra"], y["anh"]), (None, ["/private/files/a.jpg"]))
+	la("0 đồng là số thật", cn.doc_yeu_cau({"kenh": "BE", "tra": 0}, "V1")["tra"], 0)
+	_nem(lambda: cn.doc_yeu_cau({"kenh": "Uber"}, "V1"), "Chọn hãng")
+	_nem(lambda: cn.doc_yeu_cau({"kenh": "BE", "tra": "-5"}, "V1"), "Cước thực trả")
+	_nem(lambda: cn.doc_yeu_cau("hỏng", "V1"), "bấm Lưu lại")
+
+
+def _c(ten, ma="", kenh="GreenSM", ngay="2027-01-02", tong=35150, so=1):
+	return {"don": ["%s-%d" % (ten, i) for i in range(so)], "ma_don": ["M%s%d" % (ten, i) for i in range(so)], "ma": ma, "kenh": kenh, "ngay": ngay, "tong": tong}
+
+
+def _s(ten, ma, ngay="2027-01-02", tien=35150, loai="chuyen", ma_don=""):
+	return {"name": ten, "ma_su_kien": ma, "ma_don": ma_don or ma, "ngay": ngay, "thuc_nhan": tien, "loai": loai}
+
+
+@ca("v1340 nối sao kê: theo mã trước, rồi theo ngày và tiền; hai cuốc cùng tiền cùng ngày thì không đoán")
+def _():
+	def kq(dong, cuoc, hang="GreenSM"):
+		return {k: (v[0]["don"][0], v[1]) for k, v in cn.khop_cuoc(dong, cuoc, hang).items()}
+	la("mã viết khác gạch, khác hoa", kq([_s("d1", "a-9AA99A")], [_c("A", "A9AA99A")]), {"d1": ("A-0", "ma")})
+	la("app chỉ hiện phần đuôi", kq([_s("d1", "01KABCDEF123456")], [_c("A", "EF123456", tong=None)]), {"d1": ("A-0", "ma")})
+	la("đuôi ngắn hơn 6 thì không", kq([_s("d1", "01KABCDEF12345", tien=1)], [_c("A", "12345")]), {})
+	la("theo tiền", kq([_s("d1", "X1")], [_c("A", tong=35000)]), {"d1": ("A-0", "tien")})
+	la("khác ngày, khác hãng, chưa ghi cước: không nối", kq([_s("d1", "X1")], [_c("A", ngay="2027-01-03"), _c("B", kenh="BE"), _c("C", tong=None)]), {})
+	la("hai cuốc cùng tiền: không đoán", kq([_s("d1", "X1")], [_c("A"), _c("B")]), {})
+	la("hai dòng cùng tiền: không đoán", kq([_s("d1", "X1"), _s("d2", "X2")], [_c("A")]), {})
+	la("cuốc đã nối theo mã thì không tranh lượt tiền", kq([_s("d1", "X1"), _s("d2", "X2")], [_c("A", "X1"), _c("B")]), {"d1": ("A-0", "ma"), "d2": ("B-0", "tien")})
+	la("dòng điều chỉnh cùng mã về cùng cuốc", kq([_s("d1", "X1"), _s("d2", "X1:2027", tien=-500, loai="dieu_chinh", ma_don="X1")], [_c("A", "X1")]), {"d1": ("A-0", "ma"), "d2": ("A-0", "ma")})
+	la("dòng điều chỉnh không nối theo tiền", kq([_s("d1", "X9", loai="dieu_chinh")], [_c("A")]), {})
+
+
+@ca("v1340 ghi chú cạnh dòng sao kê: báo lệch cước, kể đơn đi chung")
+def _():
+	dung("lệch", "LỆCH CƯỚC: đơn ghi 35.150 đ, sao kê 45.150 đ." in cn.ghi_chu_cuoc(_s("d", "X", tien=45150), _c("A", "X"), "ma"))
+	la("khớp thì im", cn.ghi_chu_cuoc(_s("d", "X"), _c("A", "X"), "ma"), "")
+	dung("nhiều đơn", cn.ghi_chu_cuoc(_s("d", "X"), _c("A", "X", so=3), "ma") == "Cuốc chở 3 đơn: MA0, MA1, MA2.")
+	dung("chưa ghi cước", "chưa ghi cước" in cn.ghi_chu_cuoc(_s("d", "X"), _c("A", "X", tong=None), "ma"))
+
+
+@ca("v1340 gom đơn thành cuốc: đi chung một nhóm, cước lấy cả cuốc; gọi từ hệ thống thì mỗi đơn một cuốc")
+def _():
+	ds = [{"name": "V2", "kenh": "BE", "ngay_giao": "2027-01-02", "booking_id": "1", "cuoc_ngoai": "n", "cuoc_tong": 50000, "cuoc_da_ghi": 1, "phi_giao": 25000},
+		{"name": "V1", "kenh": "BE", "ngay_giao": "2027-01-02", "booking_id": "1", "cuoc_ngoai": "n", "cuoc_tong": 50000, "cuoc_da_ghi": 1, "phi_giao": 25000},
+		{"name": "V3", "kenh": "GreenSM", "ngay_giao": "2027-01-02", "booking_id": "G", "phi_giao": 40000},
+		{"name": "V4", "kenh": "Grab", "ngay_giao": "2027-01-02", "booking_id": "", "cuoc_ngoai": "m", "cuoc_tong": 0, "cuoc_da_ghi": 0, "phi_giao": 9}]
+	la("ba cuốc", [(c["don"], c["tong"]) for c in cn.gom_nhom(ds)], [(["V1", "V2"], 50000), (["V3"], 40000), (["V4"], None)])
+
+
+@ca("v1340 hãng trong cuoc_ngoai trùng danh sách hãng của Vận đơn")
+def _():
+	from vagabond import van_don
+
+	la("cùng danh sách", set(cn.HANG), set(van_don.KENH_NGOAI))
+
+
+@ca("v1340 màn gọi Green: tên dịch vụ thêm là tiếng Việt, không hiện door_2_door; dịch vụ thu hộ vẫn ẩn")
+def _():
+	g = greensm.dich_vu_gon({"data": [{"service": {"id": 1}, "addons": [{"id": 10, "name": "door_2_door"}, {"id": 4, "name": "remain_cod", "display_name": "Ứng tiền"},
+		{"id": 11, "name": "x_y", "display_name": "Hàng giá trị cao"}, {"id": 12, "name": "new_thing"}]}]})
+	la("tên", [a["ten"] for a in g[0]["addon"]], ["Giao tận tay", "Hàng giá trị cao", "New thing"])
+
+
+@ca("v1340 chia lại khi một đơn rời cuốc: đơn đã đối soát giữ nguyên tiền, phần còn lại vẫn khớp cước thật")
+def _():
+	don = lambda n, km, phi=0, khoa=0: {"name": n, "km": km, "phi": phi, "khoa": khoa}
+	la("không đơn nào khoá", cn.chia_phan_con(90000, [don("A", 1), don("B", 2)]), {"A": 30000, "B": 60000})
+	la("một đơn khoá", cn.chia_phan_con(90000, [don("A", 1, 30000, 1), don("B", 2), don("C", 2)]), {"B": 30000, "C": 30000})
+	la("khoá hết thì không đổi gì", cn.chia_phan_con(90000, [don("A", 1, 30000, 1)]), {})
+	la("phần khoá đã vượt cước: không ra số âm", cn.chia_phan_con(20000, [don("A", 1, 30000, 1), don("B", 2)]), {"B": 0})
+
+
+@ca("v1340 câu chia sẻ chuyến: lấy đúng link và hãng, chỉ nhận https, không nhận link của mình, mã phải có chữ số")
+def _():
+	t = lambda c: tuple(cn.tach_link(c)[k] for k in ("link", "hang", "ma"))
+	la("link trần", t("https://track.xanhsm.com/abc?x=1"), ("https://track.xanhsm.com/abc?x=1", "GreenSM", ""))
+	la("cả câu, có mã", t("Theo dõi chuyến tại https://a.be.com.vn/t/9. Mã chuyến: GIA-123456"), ("https://a.be.com.vn/t/9", "BE", "GIA-123456"))
+	la("miền giả đuôi hãng không nhận là hãng", t("https://be.com.vn.gia.example/x"), ("https://be.com.vn.gia.example/x", "", ""))
+	la("bỏ", [t(x)[0] for x in ("http://be.com.vn/x", "javascript:alert(1)", "https://a@be.com.vn/x", "https://app.thevagabondpatisserie.com/x", "https://[sai", "", None)], [""] * 7)
+	la("chữ thường không thành mã", t("Mã đơn: khongcoso")[2], "")
+	_nem(lambda: cn.doc_yeu_cau({"kenh": "BE", "link": "abc"}, "A"), "Chưa nhận ra link")
+	la("trống là bỏ link", cn.doc_yeu_cau({"kenh": "BE", "link": " "}, "A")["link"], "")

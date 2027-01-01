@@ -59,6 +59,7 @@ TEN_VIEC = {
 	"doc_tem_may": "Đọc tem máy",
 	"doc_phieu_giao": "Đọc phiếu giao hàng",
 	"doc_phieu_dem": "Đọc phiếu đếm bánh",
+	"doc_cuoc_xe": "Đọc màn hình cuốc xe",
 	"dem_khay_banh": "Đếm bánh từ ảnh khay",
 	"doc_giay_bep": "Đọc giấy bếp điền số bánh",
 	"doc_bill_ttnb": "Đọc bill thanh toán nội bộ",

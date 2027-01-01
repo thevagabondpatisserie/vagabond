@@ -1002,6 +1002,8 @@ CUA_NGO = {
 	# v1053: Thu mua duyệt phần giao dư, máy đọc ảnh phiếu giao.
 	"nhan_du.py": ["duyet", "tra_ncc"],
 	"doc_phieu_giao.py": ["doc"],
+	# v1340: ghi cuốc xe đặt ở app của hãng. doc chỉ đọc ảnh, không ghi gì.
+	"cuoc_ngoai.py": ["mo", "doc_link", "doc", "luu"],
 	"nhan_hang.py": [
 		"phieu_cho_nhan",
 		"chi_tiet", "danh_sach", "dong_con_lai", "go_anh_nhan",

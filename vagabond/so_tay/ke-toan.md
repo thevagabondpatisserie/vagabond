@@ -2038,7 +2038,7 @@ Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệ
 **Các bước**
 1. Kế toán tải tay tệp gốc của kỳ.
 2. Giám đốc mở thẻ Chờ duyệt, bấm [[Duyệt]]. Người tải không tự duyệt được.
-3. Bước 5 Nối chứng từ cần hoá đơn mua: Xanh SM, Be một hoá đơn cả kỳ đúng tổng tiền, hoặc vài hoá đơn cùng ngày cộng đúng tổng; Grab hoá đơn từng chuyến theo Số hoá đơn nhà cung cấp. Chuyến giao hàng chưa có Vận đơn chỉ ghi chú, không chặn.
+3. Bước 5 Nối chứng từ cần hoá đơn mua: Xanh SM, Be một hoá đơn cả kỳ đúng tổng tiền, hoặc vài hoá đơn cùng ngày cộng đúng tổng; Grab hoá đơn từng chuyến theo Số hoá đơn nhà cung cấp. Chuyến giao hàng chưa có Vận đơn chỉ ghi chú, không chặn. Cuốc Sales đã ghi ở màn Ghi cuốc xe thì tự nối theo mã cuốc, ghi rõ chở những đơn nào và LỆCH CƯỚC bao nhiêu.
 4. Hoá đơn mua vào sau: máy tự đối chiếu lại mỗi giờ trong 60 ngày. Cần ngay thì bấm [[Đối chiếu lại]].
 
 **Vì sao bị chặn**

@@ -976,3 +976,11 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## Cuốc xe đặt ở app của hãng (anh Việt 01/01/2027, v1340)
+- Be không có cổng gọi xe cho hệ thống; Grab cũng đặt ở app của Grab. GreenSM đặt trên app của Green mới áp được mã giảm giá, gọi qua cổng thì không. Nên chọn ba hãng này (và Lalamove) là vào chỗ ghi cuốc; gọi Green thẳng từ hệ thống chỉ là lối phụ. Ahamove vẫn gọi thẳng.
+- Đầu vào là link chia sẻ chuyến và ảnh màn hình (anh Việt 10:18: "Gõ tay là thấy không ưng rồi đó"). Máy đọc mã cuốc, mã giảm giá, cước, các điểm giao từ ảnh; link vào ô `tracking_url` của mọi đơn trong cuốc để trang đơn của khách có nút Theo dõi tài xế. Gõ tay chỉ để dự phòng; thiếu thì nhắc, không chặn.
+- Một cuốc nhiều điểm: máy tự dò điểm ra từng đơn và chia cước (theo km khi ảnh có đủ km, không thì chia đều), cộng lại đúng bằng cước thực trả. Không bắt nhân viên ghi từng đơn.
+- Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
+- Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
+- Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.

@@ -797,11 +797,13 @@ function sddViec(r) {
   /* Đơn vừa chưa trả vừa chưa phân công: việc chính là phân công, gửi lại mã QR là nút phụ (sddViecPhu). */
   if (r.nhom === 'tra' && !(isSales() && sddTrongO(r, 'gan'))) return sddViecTra(r);
   if (r.nhom === 'lay') return { k: 'lay', chu: 'Khách đã lấy', chinh: 1 };
+  /* Xe hãng đã chở đi mà chưa ghi cuốc nào: nhắc ghi, không thì sao kê về không khớp được (01/01/2027). */
+  if (r.nhom === 'dang' && isSales() && v && VD_HANG_XE.indexOf(v.kenh) >= 0 && !v.booking_id && !v.cuoc_ngoai && !(sddTrongO(r, 'tra') && sddViecTra(r))) return { k: 'xe', chu: 'Ghi cuốc xe', chinh: 1 };
   if (r.nhom === 'dang') return (sddTrongO(r, 'tra') && sddViecTra(r)) || (vdCoTheoDoi(v) ? { k: 'td', chu: 'Link theo dõi' } : null);
   /* Khách hẹn tự lấy mà chưa gắn điểm: quầy vẫn trao bánh được, không phải chờ Sales. */
   if (!isSales()) return r.tu_lay && v ? { k: 'lay', chu: 'Khách đã lấy', chinh: 1 } : null;
   /* Đã chọn hãng xe mà chưa đặt được chuyến: việc còn lại là gọi xe. */
-  return v && VD_GOI_XE[v.kenh] && !v.booking_id ? { k: 'xe', chu: 'Gọi xe', chinh: 1 } : { k: 'gan', chu: 'Phân công giao hàng', chinh: 1 };
+  return v && VD_GOI_XE[v.kenh] && !v.booking_id ? { k: 'xe', chu: v.kenh === 'Ahamove' ? 'Gọi xe' : 'Ghi cuốc xe', chinh: 1 } : { k: 'gan', chu: 'Phân công giao hàng', chinh: 1 };
 }
 /* THUẦN: việc đòi tiền của đơn chưa trả. */
 function sddViecTra(r) { return r.don_erp ? { k: 'qr', chu: 'Gửi lại mã QR' } : r.man === 'HTK' && r.mo ? { k: 'goc', chu: 'Mở chat' } : null; }
@@ -1709,9 +1711,8 @@ function sddLam(r, k) {
   if (k === 'ct') return sddCoVd(r, function (v) { go(function () { return scrVdView(v.name); }); });
   if (k === 'xe') return sddCoVd(r, async function (v) {
     if (sddChuaTra(r) && !await vdHoiChuaTra([sddChuaTra(r)])) return;
-    if (VD_GOI_XE[v.kenh]) return go(function () { return scrVdGoiXe(v.name, v.kenh); });
-    sheet('Gọi xe của hãng nào', Object.keys(VD_GOI_XE).map(function (x) { return { value: x, label: x, img: vdLogoApp(vdApp(x)), phu: 'Xem cước trước, bấm Gọi xe mới đặt' }; }), '',
-      function (o) { go(function () { return scrVdGoiXe(v.name, o.value); }); });
+    if (VD_HANG_XE.indexOf(v.kenh) >= 0) return vdMoXe(v.name, v.kenh);
+    vdChonXe(v.name);
   });
   if (k === 'lay') return sddCoVd(r, async function (v) {
     /* Còn tiền phải thu thì mở chi tiết: khối thu tiền tại quầy nằm trên nút Khách đã lấy. */
@@ -1733,7 +1734,7 @@ function sddKhoiGiao(r) {
   var nut = [], henLai = v.trang_thai === 'Không giao được' && r.don_erp && isSales();
   if (henLai) nut.push(sddNut('henlai', '📅 Hẹn giao lại', 1));
   if (con && isSales() && !r.cho_hoa_don) nut.push(sddNut('gan', '🛵 ' + (r.nhom === 'lay' ? 'Đổi điểm, đổi sang giao' : ai.ten ? 'Đổi người giao' : 'Phân công giao hàng'), henLai ? 0 : 1));
-  if (con && isSales() && !v.booking_id && !r.cho_hoa_don) nut.push(sddNut('xe', '🚕 Gọi xe'));
+  if (con && isSales() && !v.booking_id && !r.cho_hoa_don) nut.push(sddNut('xe', v.kenh !== 'Ahamove' && VD_HANG_XE.indexOf(v.kenh) >= 0 ? '🚕 Ghi cuốc xe' : '🚕 Xe hãng'));
   if (v.dia_chi || v.lat || r.dia_chi) nut.push(sddNut('duong', '🗺️ Chỉ đường'));
   if (v.name) nut.push(sddNut('in', '🖨️ In phiếu'));
   if (r.nhom === 'dang' && vdCoTheoDoi(v)) nut.push(sddNut('td', '🔗 Link theo dõi'));

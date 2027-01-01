@@ -48,6 +48,20 @@ THANH_TOAN = "partner_pay"
 # tiền thu hộ của vận đơn, nên không hiện cho nhân viên tick.
 ADDON_COD = 4
 CHU_ADDON_AN = ("cod", "thu hộ", "thu ho")
+# GreenSM trả tên kỹ thuật ("door_2_door") thay cho tên đọc được.
+TEN_ADDON = {"door_2_door": "Giao tận tay", "door_to_door": "Giao tận tay", "d2d": "Giao tận tay", "bulky": "Hàng cồng kềnh",
+	"fragile": "Hàng dễ vỡ", "return": "Quay lại điểm lấy", "round_trip": "Quay lại điểm lấy", "insurance": "Bảo hiểm hàng hoá", "thermal_bag": "Túi giữ nhiệt"}
+
+
+def ten_addon(a):
+	"""Tên dịch vụ thêm cho người đọc. THUẦN. Ưu tiên tên hiển thị có dấu cách, rồi bảng dịch, cuối cùng bỏ gạch dưới."""
+	ten, hien = (str(a.get(k) or "").strip() for k in ("name", "display_name"))
+	for t in (hien, ten):
+		if t.lower() in TEN_ADDON:
+			return TEN_ADDON[t.lower()]
+	t = (hien if hien and "_" not in hien else ten if "_" not in ten else "") or hien or ten
+	t = t.replace("_", " ").strip()
+	return t[:1].upper() + t[1:]
 
 
 def so_quoc_te(sdt):
@@ -198,8 +212,9 @@ def dich_vu_gon(phan_hoi):
 			continue
 		addon = []
 		for a in x.get("addons") or []:
-			ten = str(a.get("name") or a.get("display_name") or "").strip()
-			if not a.get("id") or any(t in ten.lower() for t in CHU_ADDON_AN):
+			ten = ten_addon(a)
+			goc = ("%s %s" % (a.get("name") or "", a.get("display_name") or "")).lower()
+			if not a.get("id") or any(t in goc for t in CHU_ADDON_AN):
 				continue
 			addon.append({"id": int(a["id"]), "ten": ten})
 		ra.append({
@@ -300,7 +315,7 @@ def dich_vu(c, lat, lng):
 	"""Loại xe GreenSM mở cho tiệm, nhớ một ngày theo môi trường."""
 	from vagabond.lib import cache_get, cache_set
 
-	ck = "vgb:gsm:dichvu:" + ("thu" if dang_thu(c) else "that")
+	ck = "vgb:gsm:dichvu2:" + ("thu" if dang_thu(c) else "that")
 	hit = cache_get(ck)
 	if hit:
 		return json.loads(hit)

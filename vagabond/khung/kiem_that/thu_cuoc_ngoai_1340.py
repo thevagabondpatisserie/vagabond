@@ -1,0 +1,117 @@
+"""v1340 ca TÍCH HỢP: ghi cuốc xe đặt ở app của hãng, chạy trên ERPNext thật.
+
+Vận đơn GIẢ ở ngày xa, đăng nhập Sales rồi gọi đúng cửa app gọi. Không đụng vận đơn thật, không gọi hãng xe,
+không gọi mô hình đọc ảnh, mọi thứ lùi về điểm lưu. Cuốc xe không ghi sổ: chỉ ghi ô cước trên vận đơn."""
+
+import json
+
+import frappe
+from frappe.utils import add_days, nowdate
+
+from vagabond import chong_nham, cuoc_ngoai, van_don
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _bi_chan, _don, _la_nguoi, _nguoi
+
+NGAY_XA = 3790
+
+
+def _o(ten, *o):
+	r = frappe.db.get_value("Van Don", ten, list(o), as_dict=True)
+	return [r[k] or "" for k in o]
+
+
+def _phi(*ten):
+	return [int(frappe.db.get_value("Van Don", t, "phi_giao") or 0) for t in ten]
+
+
+def _luu(ten, don, thay=None, **du):
+	return cuoc_ngoai.luu(ten, json.dumps(dict({"kenh": "BE", "don": [{"name": n, "km": km} for n, km in don]}, **du)), json.dumps(thay) if thay else None)
+
+
+def _nem(nhan, ham, chu):
+	try:
+		ham()
+	except frappe.ValidationError as e:
+		frappe.local.message_log = []
+		return dung("%s: %s" % (nhan, e), chu in str(e))
+	dung(nhan + ": phải báo lỗi", False)
+
+
+@ca("v1340 thật: một cuốc ba đơn lưu đủ ô, tổng cước khớp; đơn chuyển cho nhân viên giao thì rời cuốc và cước dồn lại; bỏ đơn thì về Cần phân công")
+def _nhieu_diem():
+	ngay, sales, giao = str(add_days(nowdate(), NGAY_XA)), _nguoi("Sales User"), _nguoi("Shipper")
+	a, b, c, d = [_don("C%d" % i, ngay, trang_thai="Chờ giao") for i in range(4)]
+	gd = van_don.pickup.ds()[0]["ma"]
+
+	def lam():
+		kq = _luu(a, [(a, 1), (b, 2), (c, 3)], ma="#gia-1340a", ma_giam="THU10", tra=100001, giam=9000, diem_lay=gd, link="Xem https://gia.be.com.vn/t/" + "9" * 200)
+		la("ba đơn", (kq.get("ok"), kq.get("so_don")), (1, 3))
+		la("tổng đúng bằng cước thật", sum(_phi(a, b, c)), 100001)
+		la("chia theo km", _phi(c)[0] in (50000, 50001), True)
+		for x in (a, b, c):
+			la("đủ ô " + x, _o(x, "booking_id", "kenh", "shipper", "trang_thai", "ma_giam_gia", "diem_lay", "cuoc_tong", "cuoc_giam"), ["GIA-1340A", "BE", "", "Đang giao", "THU10", gd, 100001, 9000])
+			la("link dài không bị cắt " + x, len(_o(x, "tracking_url")[0]), 224)
+		la("đơn không chọn giữ nguyên", _o(d, "booking_id", "kenh", "trang_thai"), ["", "Shipper nội bộ", "Chờ giao"])
+		van_don.gan_shipper(b, giao)
+		la("đơn rời cuốc sạch dấu", _o(b, "cuoc_ngoai", "booking_id", "cuoc_tong", "phi_giao", "shipper"), ["", "", "", "", giao])
+		la("rời cuốc thì hết link tài xế", _o(b, "tracking_url"), [""])
+		la("hai đơn còn lại gánh đủ", (sum(_phi(a, c)), _phi(a)[0] in (25000, 25001)), (100001, True))
+		kq = _luu(a, [(a, 0)], ma="GIA-1340A", tra=80000)
+		la("bỏ đơn C: một mình A gánh", (_phi(a, c), _o(c, "cuoc_ngoai", "booking_id", "kenh", "trang_thai")), ([80000, 0], ["", "", "Shipper nội bộ", "Chờ giao"]))
+		m = cuoc_ngoai.mo(a)
+		la("mở lại đúng cái đã lưu", (m["cuoc"]["ma"], m["cuoc"]["tra"], m["cuoc"]["don"]), ("GIA-1340A", 80000, [a]))
+		dung("đơn cùng ngày để chọn đi chung", {b, c, d} <= {x["name"] for x in m["don"]})
+
+	_la_nguoi(sales, lam)
+	_la_nguoi(giao, lambda: _bi_chan("nhân viên giao hàng không ghi được cước", lambda: _luu(a, [(a, 0)], ma="X", tra=1)))
+	_la_nguoi(giao, lambda: _bi_chan("nhân viên giao hàng không mở được", lambda: cuoc_ngoai.mo(a)))
+
+
+@ca("v1340 thật: mã trùng thì hỏi rồi mới ghép; đơn đã đối soát, đã huỷ không ghi được và không bị đổi tiền; người sau bấm với màn cũ thì hỏi lại")
+def _chan():
+	ngay, sales = str(add_days(nowdate(), NGAY_XA + 1)), _nguoi("Sales User")
+	a, b, c, h = [_don("E%d" % i, ngay, trang_thai="Huỷ" if i == 3 else "Chờ giao") for i in range(4)]
+
+	def lam():
+		_luu(a, [(a, 0)], ma="GIA1340B", tra=60000)
+		kq = _luu(b, [(b, 0)], ma="gia1340b", tra=60000)
+		la("hỏi trước khi ghép, chưa ghi", ([x["k"] for x in kq["hoi"]], _o(b, "booking_id", "phi_giao")), (["gop"], ["", ""]))
+		_luu(b, [(b, 0)], ma="GIA1340B", tra=60000, dong_y=["gop"])
+		la("ghép: chia đều, không tính hai lần", _phi(a, b), [30000, 30000])
+		la("một mã là một cuốc khi sao kê về", [(x["ma"], x["tong"], sorted(x["don"])) for x in cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)], [("GIA1340B", 60000, sorted([a, b]))])
+		_nem("đơn huỷ", lambda: _luu(h, [(h, 0)], ma="GIA1340C", tra=1000), "đã huỷ")
+		cu = {c: chong_nham.thay_cua(frappe.db.get_value("Van Don", c, list(chong_nham.O_THAY), as_dict=True))}
+		_luu(c, [(c, 0)], ma="GIA1340D", tra=10000)
+		dung("màn cũ: hỏi lại", _luu(c, [(c, 0)], thay=cu, ma="GIA1340E", tra=20000).get("xung_dot"))
+		la("chưa ghi đè", _o(c, "booking_id"), ["GIA1340D"])
+		_nem("gọi xe chồng lên cuốc đã ghi", lambda: van_don.book_xe(c, "GreenSM"), "")
+
+	_la_nguoi(sales, lam)
+	frappe.db.set_value("Van Don", b, "da_doi_soat", 1)
+
+	def khoa():
+		_nem("bỏ đơn đã đối soát khỏi cuốc", lambda: _luu(a, [(a, 0)], ma="GIA1340B", tra=60000), "đã đối soát")
+		_nem("ghi lên đơn đã đối soát", lambda: _luu(b, [(b, 0)], ma="GIA1340B", tra=99000), "đã đối soát")
+		la("tiền giữ nguyên", _phi(a, b), [30000, 30000])
+
+	_la_nguoi(sales, khoa)
+
+
+@ca("v1340 thật: sao kê hãng về khớp đúng cuốc theo mã và báo lệch cước; cước trống khác cước 0 đồng")
+def _sao_ke():
+	ngay, sales = str(add_days(nowdate(), NGAY_XA + 2)), _nguoi("Sales User")
+	a, b = [_don("F%d" % i, ngay, trang_thai="Chờ giao") for i in range(2)]
+
+	def lam():
+		_luu(a, [(a, 0)], kenh="GreenSM", ma="GIA1340F", tra="")
+		la("chưa có cước", _o(a, "cuoc_da_ghi"), [""])
+		_luu(b, [(b, 0)], kenh="GreenSM", ma="GIA1340G", tra=0)
+		la("cước 0 đồng là đã ghi", _o(b, "cuoc_da_ghi"), [1])
+		_luu(a, [(a, 0)], kenh="GreenSM", ma="GIA1340F", tra=50000)
+
+	_la_nguoi(sales, lam)
+	ds = cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)
+	la("hai cuốc", sorted(x["ma"] for x in ds), ["GIA1340F", "GIA1340G"])
+	x = [d for d in ds if d["ma"] == "GIA1340F"][0]
+	dung("báo lệch", "LỆCH CƯỚC" in cuoc_ngoai.ghi_chu_cuoc({"loai": "chuyen", "thuc_nhan": 70000}, x, "ma"))
+	dung("khớp thì không báo", "LỆCH" not in cuoc_ngoai.ghi_chu_cuoc({"loai": "chuyen", "thuc_nhan": 50000}, x, "ma"))
