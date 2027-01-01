@@ -583,6 +583,8 @@ export function taoGoiBan(moiTruong, S) {
     if (G.ban && G.ban.ok) return ds.find(q => q.ma === G.ban.diem) || null;
     return ds.find(q => q.ma === S.quayChon) || ds[0] || null;
   };
+  /* v1334: bản ảnh nhẹ máy chủ làm sẵn cho ảnh món tại quầy; chưa có thì '' (dùng ảnh gốc). */
+  const anhNhe = url => { const b = (S.STORE && S.STORE.anh_nhe) || {}; return Object.prototype.hasOwnProperty.call(b, url) ? b[url] : ''; };
   const toppingQuay = () => ((quayCua() || {}).topping) || [];
   /* Thanh giỏ hiện khi có món và không bảng nào đang mở (nút nổi Zalo, Grab
      nâng lên theo, xem KenhNoi). */
@@ -1154,7 +1156,7 @@ export function taoGoiBan(moiTruong, S) {
     if (!coGio() || !G.gio.length || !G.gy.cfg) return {loai: '', ds: []};
     const r = goiYQuay(G.gio.map(x => ({ma: x.ma, loai: x.loai})), cheDo.value === 'giao' ? monGiaoCuaQuay(quayCua()) : monBanCuaQuay(quayCua()), G.gy.cfg);
     return {loai: r.loai, ds: monBay(r.ds, G.gio.map(x => x.ma), Number(G.gy.cfg.toi_da) || 4)
-      .map(u => (u.bt && u.bt.nhiet ? {...u, ten: u.m.ten + ', ' + nhanNhiet(u.bt.nhiet), anh: u.bt.anh || u.anh} : u))};
+      .map(u => (u.bt && u.bt.nhiet ? {...u, ten: u.m.ten + ', ' + nhanNhiet(u.bt.nhiet), anh: u.bt.anh || u.anh} : u)).map(u => ({...u, nhe: anhNhe(u.anh)}))};
   });
   const thanhMienPhiQuay = computed(() => (cheDo.value === 'giao' && G.gy.cfg && G.gio.length
     ? thanhMienPhi(tienTinhMienPhi(), G.gy.cfg.mien_phi_tu, !G.web.tuLay, !!Number(G.gy.cfg.thanh_mien_phi)) : null));
@@ -1306,7 +1308,7 @@ export function taoGoiBan(moiTruong, S) {
   }
 
   return {G, cheDo, nhanBan, soMon, tong, barMo, quayCua, toppingQuay, macDinh, kiemLink, conThem, daChon, coBangChon, bamThem, moBangChon, xemMon, slCua, bot, nhanNhiet, nhanBienThe, chonBienThe,
-    xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
+    xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, anhNhe, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
     chonTc, chonTp, chonGhiChu, ghiChuBan, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
     moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra,
     chonCach, napCk, hoiCk, chepCk, moApp,

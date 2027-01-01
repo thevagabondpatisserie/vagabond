@@ -11,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1334
+- Không đổi thao tác: ảnh món trên trang khách quét QR trên bàn tải bản nhẹ, hệ thống tự làm từ ảnh gốc, hiện nhanh hơn trên điện thoại.
+
 ## v1321
 - Trang khách quét QR trên bàn để chọn món
 Mới: Khách gọi món tại bàn chạm chọn ghi chú (Ít cà phê, Đậm trà, Đường riêng, Mang đi, Xin nước lọc), không phải gõ. Món nước trong khối gợi ý cũng cho chọn đá, đường. | Trang khách quét QR trên bàn để chọn món

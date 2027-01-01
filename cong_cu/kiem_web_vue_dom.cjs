@@ -2071,6 +2071,27 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await p.locator('[data-si-sl=A0]').fill('60'); await p.waitForTimeout(100); assert.deepEqual(await p.locator('.si-mon .sz.has').allInnerTexts(),['Từ 50 cái 30.000 đ']); assert.equal(await p.locator('[data-si-tam]').innerText(),'1.800.000 đ');
       const s=await p.locator('.si-mon').evaluateAll(ds=>ds.flatMap(d=>[...d.querySelectorAll('.si-qty button')].map(e=>e.getBoundingClientRect())).every(r=>r.width>=44&&r.height>=44)); assert.ok(s,'nút 44'); await p.context().close(); }
   });
+  await test('F105 v1334 ảnh nhẹ trên trang quét QR (anh Việt 01/01/2027): thẻ món, bảng chọn, giỏ tải bản nhẹ, không tải ảnh gốc; bản nhẹ mất thì về ảnh gốc; món chưa có bản nhẹ dùng ảnh gốc',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
+    const tai=[],anh=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64');
+    await c.route('**/files/**',r=>{const u=new URL(r.request().url()).pathname;tai.push(u);return /mat\.webp$/.test(u)?r.fulfill({status:404}):r.fulfill({body:anh,contentType:'image/png'});});
+    const J=m=>r=>r.fulfill({json:{message:m}}), mon=(ma,ten,a)=>({ma,ten,anh:a,gia:50000,con:9,nhom:'Bánh nướng',tai_ban:1,giao:1});
+    await c.route('**/api/method/vagabond.kiem_kho.con_tren_quay_web*',J({anh_nhe:{'/files/a.jpg':'/files/vgb_khach/a.webp','/files/b.jpg':'/files/vgb_khach/mat.webp'},quay:[{ma:'TCV',ten:'Quầy Một',ten_ngan:'Một',
+      mon:[mon('A','Bánh thử A','/files/a.jpg'),mon('B','Bánh thử B','/files/b.jpg'),mon('C','Bánh thử C','/files/c.jpg')],do_uong:[],topping:[],combo:[],hot:[]}]}));
+    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*',J({ok:1,diem:'TCV',ten:'Quầy Một',ban:'1',mo_cua:1,gio:'7:00 - 22:00',gioi_thieu:0}));
+    const p=await c.newPage(); await p.goto(url+'/web_moi/banh?diem=TCV&ban=1&k=0123456789abcdef#/in-store');
+    const src=ma=>p.locator('.oo-the[data-ma="'+ma+'"] img').first().getAttribute('src');
+    await p.locator('.oo-the[data-ma="C"] img').first().waitFor();
+    for(const ma of ['A','B','C'])await p.locator('.oo-the[data-ma="'+ma+'"]').first().scrollIntoViewIfNeeded();
+    await p.waitForFunction(()=>{const i=document.querySelector('.oo-the[data-ma="B"] img');return i.getAttribute('src')==='/files/b.jpg'&&i.naturalWidth>0;},null,{timeout:5000});
+    assert.deepEqual([await src('A'),await src('B'),await src('C')],['/files/vgb_khach/a.webp','/files/b.jpg','/files/c.jpg']);
+    await p.locator('.oo-the[data-ma="A"] .oo-anh').first().tap(); await p.locator('#gbChon.open').waitFor();
+    assert.equal(await p.locator('#gbChon .gb-anh img').getAttribute('src'),'/files/vgb_khach/a.webp','bảng chọn');
+    await p.locator('#gbThemLy').tap(); await p.locator('#gbXemGio').tap(); await p.locator('#gbGio.open').waitFor();
+    assert.equal(await p.locator('#gbGio .gb-dong-anh img').getAttribute('src'),'/files/vgb_khach/a.webp','giỏ');
+    assert.ok(!tai.includes('/files/a.jpg'),'không tải ảnh gốc khi đã có bản nhẹ '+tai.join());
+    await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
