@@ -153,8 +153,9 @@ def gom_theo_mst(hd, tim="", tu=None, den=None):
 	for mst, ds in nhom.items():
 		tong += sum(float(d.get("tien") or 0) for d in ds)
 		ten = (ten_phap_nhan([d.get("ten_xhd") for d in ds]) or ds[-1].get("ten_khach") or mst) if mst else KHACH_LE
-		ds = [d for d in ds if trong_khoang(d.get("ngay"), tu, den) and tim_kiem.khop(
-			[mst, ten, d.get("ten_khach"), d.get("khach"), d.get("ten_xhd"), d.get("name"), d.get("hddt_so")], tim)]
+		# Mã hoá đơn, mã khách so RIÊNG từng ô: ghép chung thì "000044" của số hoá đơn khớp nhầm mã khách KL000044 của tờ khác.
+		ds = [d for d in ds if trong_khoang(d.get("ngay"), tu, den) and any(tim_kiem.khop(o, tim) for o in (
+			[mst, ten, d.get("ten_khach"), d.get("ten_xhd")], d.get("name"), d.get("khach"), d.get("hddt_so")))]
 		if not ds:
 			continue
 		nguoi = []

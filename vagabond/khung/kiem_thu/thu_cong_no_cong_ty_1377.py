@@ -61,6 +61,8 @@ def _loc():
 	la("tìm mã số thuế", [v["mst"] for v in gpn.gom_theo_mst(HD, B)[0]], [B])
 	la("tìm người đặt: chỉ tờ của người đó", [(v["mst"], v["tien"]) for v in gpn.gom_theo_mst(HD, "nguoi hai")[0]], [(A, 200.0)])
 	la("tìm số hoá đơn điện tử", [d["name"] for v in gpn.gom_theo_mst(HD, "777")[0] for d in v["hd"]], ["H2"])
+	gan = [_hd("HDB-261230-000044", 1, khach="KL000001"), _hd("HDB-261230-000045", 2, A, khach="KL000044")]
+	la("gõ nguyên số hoá đơn chỉ ra đúng tờ đó, không lẫn mã khách trùng số", [d["name"] for v in gpn.gom_theo_mst(gan, "HDB-261230-000044")[0] for d in v["hd"]], ["HDB-261230-000044"])
 	la("không khớp", gpn.gom_theo_mst(HD, "zzzz")[0], [])
 
 
