@@ -1590,7 +1590,7 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa.
 - Chốt két: người về sau cùng ở quầy. Còn đồng nghiệp làm tiếp thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
-- Công thức món mới: xem mục Món mới chưa có công thức thì chưa Ra ca.
+- Công thức món mới: có mục riêng trong sổ tay.
 
 **Chỉ nhắc, vẫn Ra ca được:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
 
@@ -1599,7 +1599,7 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa.
 - Việc đếm phiếu nhập chỉ giao người có quyền.
 - Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
-- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca. Phiếu lập sau giờ đó không trừ điểm bạn.
+- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca.
 
 ## Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
 Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thống, còn sót, nhân viên khiếu nại
