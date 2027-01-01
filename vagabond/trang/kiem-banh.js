@@ -2863,6 +2863,13 @@ window.GIAY_BEP = (function () {
 		}).join("");
 		o.hidden = !mo; n.textContent = mo ? "Ẩn giấy" : "Xem giấy";
 	}
+	/* Danh sách không biết trước dài bao nhiêu: đếm số món, hiện ba món đầu, còn lại bấm mới mở. */
+	function veDai(tieu, ds) {
+		if (!ds.length) return "";
+		var ve3 = function (a) { return a.map(function (t) { return "<li>" + h(t) + "</li>"; }).join(""); };
+		return "<p><b>" + h(tieu + ": " + ds.length + " món") + "</b></p><ul>" + ve3(ds.slice(0, 3)) + "</ul>"
+			+ (ds.length > 3 ? "<details><summary>Xem thêm " + (ds.length - 3) + " món</summary><ul>" + ve3(ds.slice(3)) + "</ul></details>" : "");
+	}
 	function ve(m) {
 		var nhom = [["sx", "Bếp làm, từ Sổ lệnh sản xuất"], ["btp", "BTP sẵn, từ phiếu cân mẻ"]].map(function (g) {
 			var ds = DS.map(function (x, i) { return x.o === g[0] ? veDong(x, i) : ""; }).join("");
@@ -2871,13 +2878,11 @@ window.GIAY_BEP = (function () {
 		var them = [];
 		if (m.du) them.push(m.du + " món trên giấy đã đúng số trong bảng.");
 		var yc = m.yc || {};
-		if ((yc.thieu || []).length) them.push("Bếp làm thiếu so với Yêu cầu sản xuất. " + yc.thieu.join("; ") + ".");
-		if ((yc.xem || []).length) them.push("Số ít hơn Yêu cầu sản xuất nhưng chưa chắc đọc đúng, xem giấy trước: " + yc.xem.join("; ") + ".");
-		if ((yc.chua || []).length) them.push("Có trong Yêu cầu sản xuất mà chưa thấy trên giấy: " + yc.chua.join("; ") + ".");
+		var dai = [["thieu", "Bếp làm thiếu so với Yêu cầu sản xuất"], ["xem", "Số ít hơn Yêu cầu sản xuất nhưng chưa chắc đọc đúng, xem giấy trước"], ["chua", "Có trong Yêu cầu sản xuất mà chưa thấy trên giấy"]].map(function (g) { return veDai(g[1], yc[g[0]] || []); }).join("");
 		if (m.hong) them.push(m.hong + " ảnh bếp gửi hệ thống chưa đọc được. Chụp lại ở nút trên, hoặc gõ tay.");
 		if (m.khac) them.push(m.khac + " tờ không phải Sổ lệnh hay phiếu cân mẻ nên không đọc.");
 		if ((m.la || []).length) them.push("Chưa khớp bánh nào trên bảng: " + m.la.map(function (y) { return y.ten + (y.so == null ? "" : " (" + y.so + ")"); }).join(", ") + ".");
-		el("gy-ds").innerHTML = (nhom || '<div class="gy-rong">Không có số nào cần ghi thêm.</div>') + (them.length ? '<div class="gy-them">' + them.map(function (t) { return "<p>" + h(t) + "</p>"; }).join("") + "</div>" : "");
+		el("gy-ds").innerHTML = (nhom || '<div class="gy-rong">Không có số nào cần ghi thêm.</div>') + (them.length || dai ? '<div class="gy-them">' + them.map(function (t) { return "<p>" + h(t) + "</p>"; }).join("") + dai + "</div>" : "");
 		veNut();
 	}
 	function veNut() {
