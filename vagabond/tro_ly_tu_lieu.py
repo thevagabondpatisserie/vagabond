@@ -181,10 +181,17 @@ def dung_hai_phan(c, h, tin, xung, loai=None, bay_gio=None):
 	if ngay:
 		cn = _an_toan("số còn nhận theo ngày", lambda: con_nhan(ngay, dm, bay_gio), None)
 		phan.append(T.khoi_con_nhan(ngay, cn) if cn is not None else
-			"CÒN NHẬN NGÀY %s: web chưa mở nhận ngày này hoặc chưa đọc được, không khẳng định còn hay hết, nói Sales kiểm."
+			"CÒN NHẬN NGÀY %s: web chưa mở nhận ngày này hoặc chưa đọc được, không khẳng định còn hay hết, ghi vào can_tra."
 			% T.ngay_vn(ngay))
 		if cn and T.sap_het(cn):
 			phan.append("Ngày này gần hết bánh thật: được nhắc khách đặt sớm.")
+	else:
+		# v1335: khách chưa nói ngày thì đưa bánh có sẵn hôm nay (bản cũ có từ v1227, bản này thiếu).
+		from vagabond import tra_banh
+
+		co_san = _an_toan("bánh có sẵn hôm nay", tra_banh.mon_cho_ai, None)
+		if co_san is not None:
+			phan.append(tra_banh.khoi_ai(co_san) + tra_banh.LUAT_SOAN)
 	ud = _an_toan("ưu đãi đơn đầu web", don_dau_web, "")
 	if ud:
 		phan.append(ud)

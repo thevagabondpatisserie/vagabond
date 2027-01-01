@@ -1,7 +1,14 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1334
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1335
+- Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+- Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+Sửa: Câu gợi ý trong Madeleine ngắn như Sales nhắn, không còn câu "em kiểm rồi báo lại"; câu cũ của tin đã trả lời tự ẩn. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Việc Sales / Quầy: Đọc câu Gợi ý trả lời dưới tin khách, đúng thì bấm Gửi, cần thêm thì bấm Sửa. Thấy "Cần tra" thì xem điều đó rồi trả lời khách. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+
+## v1334
 - Duyệt menu bánh đặt trước của tháng
 
 ## v1333
@@ -2646,7 +2653,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v816
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-- Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
 
 ## v815
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm

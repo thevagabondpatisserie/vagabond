@@ -986,3 +986,10 @@
 - Mỗi người tự làm chữ ký: ký trên màn hình hoặc chụp để hệ thống bỏ nền. Người lập, duyệt chi và phụ trách bộ phận, điểm trong Cài đặt nhân sự chưa có thì được nhắc ở Việc cần làm.
 - "Toàn bộ" là mọi giấy A4 của tiệm, gồm báo giá, hợp đồng, phiếu giao hàng, kế hoạch sản xuất. Giấy bếp chỉ đổi đầu giấy và kiểu chữ, giữ nguyên ô ghi. Hợp đồng để trống ô ký. Hoá đơn in nhiệt, tem, cờ cắm bánh làm riêng.
 - Một nguồn: `mau_giay` (khuôn), `chu_ky_nguoi` (chữ ký). Giấy A4 mới phải dựng từ khuôn này. Ca chốt `thu_mau_giay_1315` (khung và bench).
+
+## AI gợi ý cho Sales trong Madeleine phải có skill và trí nhớ (anh Việt 01/01/2027, v1335)
+- Anh Việt: "phải làm skill em ạ, rồi nạp vào cho model AI ở trong chat để có thể gợi ý được tốt hơn, chứ hiện tại hình như là đang gợi ý không có skill, không có memory". Về Sales: "đây là AI đang hỗ trợ các bạn".
+- Skill là tệp `vagabond/skill_tra_loi_khach.md`, rút từ cách Sales nhắn khách. Sửa cách AI trả lời thì sửa tệp này, không rải thêm câu dặn ở nơi khác. Dùng chung cho câu soạn sẵn và Gợi ý cho Sales; cùng công tắc Skill và trí nhớ (`tl_tu_lieu_moi`).
+- Câu gợi ý: một tới hai câu, hỏi một ý, trả lời thẳng. Không biết thì nói Sales cần tra gì, không viết câu hẹn suông cho khách. Câu đã bị cắt hoặc còn điều cần tra không bao giờ tự gửi.
+- Khung gợi ý không bày câu của tin đã trả lời. Tin đã gửi ghi tên Sales trước, AI chỉ là gợi ý.
+- Ca chốt `thu_skill_tra_loi_1334`.

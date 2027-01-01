@@ -4040,7 +4040,7 @@ Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền
 **Các bước**
 1. Phân hệ Đơn hàng và Sales, bấm [[Madeleine]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
 2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi thẻ món có ảnh và giá.
-3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
+3. Khung "Gợi ý trả lời": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
 5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ. Ô Nhịp mua có chip đỏ "Quá N ngày" khi khách quá nhịp (nên nhắn chăm sóc), xanh "Đúng nhịp" khi chưa tới.
 
@@ -4894,7 +4894,7 @@ Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay
 - Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
 
 ## Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh, chat tư vấn khách
+Từ khoá: gợi ý trả lời, cần tra, câu AI, AI gợi ý, trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4902,18 +4902,21 @@ Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý tr�
 
 **Các bước**
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
-2. Câu soạn sẵn ghi "Chờ duyệt vì: ...". Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]].
+2. Khung "Gợi ý trả lời" là câu soạn sẵn. Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]]. Có dòng "Cần tra: ..." thì xem điều đó trước khi gửi.
 3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
 4. Máy không hỏi khách là anh hay chị: gọi theo hồ sơ, cách Sales đang gọi, cách khách tự xưng; chưa rõ thì "Quý khách".
 5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
 6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
 
 **Lưu ý**
+- Gợi ý là để Sales đỡ gõ. Sales quyết câu gửi, tin ghi tên người bấm Gửi.
+- Mỗi lúc chỉ có một câu gợi ý mới nhất. Trả lời khách rồi thì câu cũ tự ẩn.
+- Khách chỉ gửi ảnh: trợ lý không xem được ảnh nên không soạn, Sales xem rồi trả lời.
 - Máy gọi sai: nút ba chấm, [[Gọi khách là]], chọn một lần là nhớ.
 - Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
 
 ## Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
-Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web, chat tư vấn khách
+Từ khoá: skill, trí nhớ, skill và trí nhớ, tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4921,10 +4924,10 @@ Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu,
 | Sales | Madeleine, khung hội thoại | [[Lưu làm câu mẫu]] |
 
 **Các bước**
-1. Quản lý Sales bật công tắc Tư liệu mới, bấm [[Lưu cài đặt]]. Mặc định tắt.
-2. Bật rồi thì trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
+1. Quản lý Sales bật công tắc Skill và trí nhớ, bấm [[Lưu cài đặt]]. Mặc định tắt.
+2. Bật rồi thì trợ lý trả lời theo skill rút từ cách Sales nhắn khách: câu ngắn, hỏi một ý, không hẹn "kiểm rồi báo lại". Trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
 3. Sổ tay chia mục: bấm [[Thêm mục]], ghi tên mục (Giao hàng, Dĩa nĩa...) và nội dung. Mục quá 60 ngày chưa sửa có nhãn Cần xem lại.
-4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do. Câu soạn sẵn cũng có hai nút đánh giá.
+4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do.
 
 **Lưu ý**
 - Câu Sales sửa từ bản trợ lý tự thành câu mẫu chờ duyệt mỗi đêm.
@@ -4949,7 +4952,7 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
-## Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+## Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
 Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model API, khoá Meta
 
 | Ai dùng | Màn hình | Nút chính |
@@ -4958,7 +4961,7 @@ Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model A
 
 **Các bước**
 1. Cài đặt trợ lý, bấm [[Bộ đề, so mô hình]].
-2. Bấm [[Mô hình đang dùng]] để chấm 60 câu hỏi giả (khoảng 5 tới 10 phút). Không gửi tin cho khách nào.
+2. Bấm [[Mô hình đang dùng]] để chấm 80 câu hỏi giả (khoảng 7 tới 13 phút). Không gửi tin cho khách nào.
 3. Muốn so Muse Ember: giám đốc dán khoá tạo ở dev.meta.ai vào ô Khoá Meta Model API, bấm [[Lưu khoá]], rồi bấm [[Muse Ember 1.1]].
 4. Chạm một lượt để xem điểm theo nhóm và các câu chưa đạt.
 
