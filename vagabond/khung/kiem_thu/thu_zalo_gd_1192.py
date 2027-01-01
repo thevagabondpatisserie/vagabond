@@ -344,7 +344,7 @@ def T_xong():
 	return {"trang_thai": T.XONG, "kin": "", "gui_luc": None}
 
 
-@ca("v1192 chọn tin: chủ đã trả lời, tin trước lúc bật, chỉ thả cảm xúc, nhắn chính mình đều không thành việc; tin chỉ để biết thì ẩn khỏi màn, giữ tới khi chủ đáp (v1351)")
+@ca("v1192 chọn tin: chủ đã trả lời, tin trước lúc bật, chỉ thả cảm xúc, nhắn chính mình đều không thành việc; tin chỉ để biết thì ẩn khỏi màn, giữ tới khi chủ đáp (v1358)")
 def _():
 	for ten_ca, tin in (("chủ trả lời sau cùng", [_tin("m1", "hỏi"), _tin("m2", "đáp", 100, ra=1)]), ("trước lúc bật", [_tin("m1", "cũ", 7200)]),
 			("thả cảm xúc", [_tin("m2", "đáp", 200, ra=1), _tin("m3", "", 100, attachments=[{"type": "reaction"}])])):

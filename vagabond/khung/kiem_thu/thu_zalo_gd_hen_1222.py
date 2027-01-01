@@ -475,7 +475,7 @@ def _():
 	la("lượt sau gửi", [g[1] for g in kho.gui], ["Còn, em lấy ở Kho tổng"])
 
 
-@ca("v1310 bản tổng hợp mỗi giờ: đủ tin máy đã gửi từ mốc, câu còn chờ; từ v1351 chat được đọc có nguyên văn tin chưa đáp; chat chưa chọn chỉ có số đếm; quản trị, người thường bị chặn")
+@ca("v1310 bản tổng hợp mỗi giờ: đủ tin máy đã gửi từ mốc, câu còn chờ; từ v1358 chat được đọc có nguyên văn tin chưa đáp; chat chưa chọn chỉ có số đếm; quản trị, người thường bị chặn")
 def _():
 	kho = KhoHen()
 	hoi = _cuoc(kho, [_tin("a1", "Túi giấy còn không anh")])
@@ -996,7 +996,7 @@ def _():
 		la(da, (kho.gui, sum(x[0] == T.LUAT_TU_GUI for x in nd)), ([], 0))
 
 
-# ---------------------------------------------------------------- v1351 quét hết tin chưa trả lời
+# ---------------------------------------------------------------- v1358 quét hết tin chưa trả lời
 
 def _vgb(kho, tin, ten="Đối tác giả _ vgb", khach="91", doi="1"):
 	k = _cuoc(kho, tin, khach=khach, doi=doi)
@@ -1010,7 +1010,7 @@ def _chua(kho):
 		return H.tong_hop()
 
 
-@ca("v1351 anh Việt 01/01/2027: chat có chữ VGB trong tên luôn được đọc dù chưa chọn, có người gửi, giờ, nguyên văn, ảnh; KHÔNG gọi AI, KHÔNG đường nào gửi vào")
+@ca("v1358 anh Việt 01/01/2027: chat có chữ VGB trong tên luôn được đọc dù chưa chọn, có người gửi, giờ, nguyên văn, ảnh; KHÔNG gọi AI, KHÔNG đường nào gửi vào")
 def _():
 	kho = KhoHen()
 	k = _vgb(kho, [_tin("a1", "Đếm bánh ở màn nào vậy anh", 330), _tin("a2", "", 200, attachments=[{"type": "photo", "url": "https://vi-du.test/a.jpg"}])])
@@ -1045,7 +1045,7 @@ def Z_dong(d):
 		return Z._dong(d, CHU)
 
 
-@ca("v1351 danh sách theo chưa trả lời, không theo mốc: tin để biết vẫn còn tới khi giám đốc nhắn; câu chỉ dạ vâng, tin bot không tính; không đọc thì thôi")
+@ca("v1358 danh sách theo chưa trả lời, không theo mốc: tin để biết vẫn còn tới khi giám đốc nhắn; câu chỉ dạ vâng, tin bot không tính; không đọc thì thôi")
 def _():
 	for chu, mong in (("Dạ", 1), ("Dạ anh", 1), ("dạ vâng ạ.", 1), ("Ok anh ạ 👍", 1), ("Dạ?", 0), ("Anh ơi", 0), ("Dạ rồi anh", 0), ("Dạ em gửi báo cáo", 0), ("", 0), ("[Ảnh]", 0)):
 		la("chỉ dạ: %r" % chu, int(T.chi_da(chu)), mong)
@@ -1073,7 +1073,7 @@ def _():
 	la("chủ bảo không đọc thì thôi", _chua(kho)["chua_tra_loi"], [])
 
 
-@ca("v1351 nhớ nối tin qua nhiều ngày: lượt sau chỉ đọc phần mới mà không mất tin cũ; tin nhắn lại thu hồi thì bỏ; nhóm nhắn dày vẫn đủ và ghi rõ khi có thể còn thiếu")
+@ca("v1358 nhớ nối tin qua nhiều ngày: lượt sau chỉ đọc phần mới mà không mất tin cũ; tin nhắn lại thu hồi thì bỏ; nhóm nhắn dày vẫn đủ và ghi rõ khi có thể còn thiếu")
 def _():
 	x = lambda ma, ms, ra=0: {"ma": ma, "ms": ms, "ra": ra, "ai": "A", "chu": ma}  # noqa: E731
 	la("nối", [t["ma"] for t in T.gop_cho([x("a", 1), x("b", 5)], [x("c", 6)], 5)], ["a", "c"])
@@ -1115,7 +1115,7 @@ def _():
 		la("giám đốc nhắn rồi thì hết thiếu", ([t["chu"] for t in r["tin"]], r["thieu"]), (["Còn việc này"], 0))
 
 
-@ca("v1351 đọc lại một lần sau khi lên app: tin bản cũ đã bỏ thì hiện là chưa trả lời, KHÔNG soạn, KHÔNG gửi; tin chủ bấm bỏ qua thì không hiện lại; câu quá một ngày máy không tự đáp")
+@ca("v1358 đọc lại một lần sau khi lên app: tin bản cũ đã bỏ thì hiện là chưa trả lời, KHÔNG soạn, KHÔNG gửi; tin chủ bấm bỏ qua thì không hiện lại; câu quá một ngày máy không tự đáp")
 def _():
 	for muc, mong in (("", 1), (T.BO_QUA, 0)):
 		kho, k = _nv("Đếm bánh ở màn nào vậy anh")
@@ -1149,7 +1149,7 @@ def _doi_moc():
 	return kho.dong[k]["trang_thai"]
 
 
-@ca("v1351 Codex: đổi tên bỏ chữ VGB thì hết được đọc ngay dù không có tin mới; dòng bản cũ được bổ sung đủ tin; trạng thái soạn, gửi giữ nguyên")
+@ca("v1358 Codex: đổi tên bỏ chữ VGB thì hết được đọc ngay dù không có tin mới; dòng bản cũ được bổ sung đủ tin; trạng thái soạn, gửi giữ nguyên")
 def _():
 	kho = KhoHen()
 	tin = [_tin("a%d" % i, "riêng giả %d" % i, 3000 - i) for i in range(50)]
@@ -1168,7 +1168,7 @@ def _():
 	la("đổi tên thì chỉ còn số đếm", (r["chua_tra_loi"], r["ngoai"], "riêng giả" in str(r), "cho" in Z_mo(kho, k)), ([], 1, False, False))
 
 
-@ca("v1351 Codex: dừng đọc ở mốc bảy ngày khi trước đó có thể còn tin chưa đáp thì ghi là có thể thiếu; đọc tới đầu chat thì không; máy chủ nghỉ nhiều ngày không để hở")
+@ca("v1358 Codex: dừng đọc ở mốc bảy ngày khi trước đó có thể còn tin chưa đáp thì ghi là có thể thiếu; đọc tới đầu chat thì không; máy chủ nghỉ nhiều ngày không để hở")
 def _():
 	NGAY, goi = 86400, []
 	kho = None
@@ -1199,7 +1199,7 @@ def _():
 		la("nghỉ bốn ngày vẫn đủ", ([t["chu"] for t in r["tin"]], r["thieu"]), (["năm"] + ["t%d" % i for i in range(9, 0, -1)], 0))
 
 
-@ca("v1351 Codex: câu dạ vâng không chiếm chỗ của câu cần trả lời; đã ghi thiếu thì cảnh báo còn đó dù phần tin đang giữ bị lọc hết")
+@ca("v1358 Codex: câu dạ vâng không chiếm chỗ của câu cần trả lời; đã ghi thiếu thì cảnh báo còn đó dù phần tin đang giữ bị lọc hết")
 def _():
 	kho = KhoHen()
 	k = _vgb(kho, [_tin("h", "Anh duyệt giúp mẫu này", 3000)] + [_tin("d%d" % i, "Dạ anh", 2000 - i) for i in range(70)])

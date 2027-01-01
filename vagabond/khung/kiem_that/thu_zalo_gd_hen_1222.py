@@ -157,9 +157,9 @@ def _():
 		la("%s: mã không có thật" % tien_to, Z._lien_ket([{"chu": "Phiếu %s-990101-999999 sao rồi" % tien_to}]), {})
 
 
-@ca("1351 chat có chữ VGB chưa chọn: đọc thật vào bảng, tổng hợp có nguyên văn, vai soạn không gửi vào được; bản vá lùi mốc thì đọc lại được tin bản cũ đã bỏ")
+@ca("1358 chat có chữ VGB chưa chọn: đọc thật vào bảng, tổng hợp có nguyên văn, vai soạn không gửi vào được; bản vá lùi mốc thì đọc lại được tin bản cũ đã bỏ")
 def _():
-	from vagabond.patches import v1351_zalo_gd_doc_lai as va
+	from vagabond.patches import v1358_zalo_gd_doc_lai as va
 
 	bay = int(time.time())
 	trang = "pzl_6%d" % bay
@@ -182,7 +182,7 @@ def _():
 			d.name = ban_do[Z.DT]
 			d.update_single(d.get_valid_dict())
 			frappe.set_user(chu)
-			khong_nem("khai và bật", lambda: Z.luu(trang, "ma-gia-1351", 1))
+			khong_nem("khai và bật", lambda: Z.luu(trang, "ma-gia-1358", 1))
 			frappe.set_user("Administrator")
 			la("đọc một cuộc", khong_nem("đọc", lambda: Z._doc(Z._cd())), 1)
 			xem = lambda: [(x["ten"], x["tu_dap"], [t["chu"] for t in x["tin"]]) for x in (khong_nem("tổng hợp", H.tong_hop) or {}).get("chua_tra_loi") or []]  # noqa: E731

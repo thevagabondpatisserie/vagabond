@@ -7,7 +7,7 @@ nhân viên nhắn đến thôi, hoặc sau khi deploy, hoặc bàn bạc khi l�
 KHOÁ
 1. Tài khoản có vai VAI_SOAN đưa tin vào. Gửi tới khung chat chủ đã chọn làm Chat nhân viên, chữ không chạm tiền, lương, nhân sự, duyệt thì
    máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi. Từ v1310 màn Hôm nay không còn chỗ duyệt (anh Việt 31/12/2026).
-2. Vai đó đọc được: câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên; và từ v1351 mọi tin CHƯA được đáp
+2. Vai đó đọc được: câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên; và từ v1358 mọi tin CHƯA được đáp
    (tong_hop, chua_tra_loi) của Chat nhân viên và của chat có chữ VGB trong tên (anh Việt 01/01/2027). Chat có chữ VGB mà chủ chưa chọn thì
    chỉ đọc, không đường nào gửi vào. Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
 3. Chỉ chủ số Zalo chọn Chat nhân viên và duyệt. Duyệt đúng chữ, đúng khung chat, đúng giờ đang thấy trên màn.
@@ -139,7 +139,7 @@ def cau_hoi():
 @Z._kin
 def tong_hop(tu=None):
 	"""v1310 Số liệu cho bản tổng hợp mỗi giờ (anh Việt 31/12/2026: "cứ 1 tiếng gom lại tổng hợp cho anh 1 lần"). Lượt sau truyền tu = luc của
-	lượt này. v1351 (anh Việt 01/01/2027: "Quét những tin nào mà chưa rep"): chua_tra_loi liệt kê đủ, không theo mốc tu, và có nguyên văn; da_gui
+	lượt này. v1358 (anh Việt 01/01/2027: "Quét những tin nào mà chưa rep"): chua_tra_loi liệt kê đủ, không theo mốc tu, và có nguyên văn; da_gui
 	và giam_doc như trước. Chat không được đọc (Z.duoc_doc) chỉ có số đếm ở ngoai."""
 	c = Z._cd()
 	_kiem_soan(c)

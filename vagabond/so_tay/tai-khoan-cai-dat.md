@@ -1563,7 +1563,7 @@ Từ khoá: zalo giám đốc, nối zalo pancake, trả lời zalo thay giám �
 - Chỉ chủ số Zalo thấy dòng này. Chữ đỏ là máy chưa đọc được tin, làm theo câu ghi ở đó.
 - Chỉ tin của chat nhân viên đã chọn mới gửi cho AI (v1310). Cuộc không muốn hệ thống đọc thì vào [[Cài đặt]], bấm [[Thêm cuộc không đọc]]. Đọc lại cũng ở đó.
 - Tin máy không tự trả lời được thì trả lời thẳng trên Zalo. Tin bot trong nhóm không tính là chờ.
-- Chat có chữ VGB trong tên thì luôn được đọc để báo tin chưa trả lời, kể cả nhóm có đối tác (v1351). Nhóm chưa chọn thì máy chỉ đọc, không nhắn vào. Câu chỉ "Dạ" không tính. Nhắn vào chat là hết báo.
+- Chat có chữ VGB trong tên thì luôn được đọc để báo tin chưa trả lời, kể cả nhóm có đối tác (v1358). Nhóm chưa chọn thì máy chỉ đọc, không nhắn vào. Câu chỉ "Dạ" không tính. Nhắn vào chat là hết báo.
 
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc

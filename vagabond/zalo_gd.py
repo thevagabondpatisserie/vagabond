@@ -29,7 +29,7 @@ DT = "Vagabond Zalo Giam Doc"
 DT_TIN = "Vagabond Zalo Giam Doc Tin"
 KHOA = "vgb_zalo_gd"
 KHOA_TT = "vgb_zalo_gd_tt"
-# Dấu "cuộc này đã đọc". Đổi tên khi cần đọc lại mọi cuộc (v1351).
+# Dấu "cuộc này đã đọc". Đổi tên khi cần đọc lại mọi cuộc (v1358).
 KHOA_DOC = "vgb_zalo_gd_doc2"
 KHOA_DEM = "vgb_zalo_gd_dem"
 VAI = "Giám đốc"
