@@ -1,10 +1,12 @@
 """v1367 Khách đang hỏi gì: câu khách hỏi trong chat thành gợi ý bài cho Marketing (anh Việt 01/01/2027 chọn "Làm luôn").
 
-Mỗi tuần một lần, cùng lượt với de_xuat_tuan: đọc tin khách tự gõ trong 7 ngày, đếm theo SỐ KHÁCH chứ không theo số tin.
-- Món nhiều người hỏi mà ít người mua, và đang còn bán: tối đa hai ý.
+Mỗi tuần một lần, cùng lượt với de_xuat_tuan: đọc tin khách tự gõ trong 7 ngày, đếm theo CUỘC CHAT chứ không theo số tin.
+Các chat đã nối cùng một hồ sơ khách là một; chat chưa nối thì không đoán theo tên hay số, nên chữ trên màn là "cuộc chat".
+- Món nhiều người hỏi mà ít người có đơn đúng món đó, và đang còn bán: tối đa hai ý. Chỉ biết đơn lên từ chat, không biết đơn web, quầy.
 - Câu hỏi lặp lại: tối đa ba ý.
 Chỉ ra con số. Không chép câu chat, tên hay số điện thoại của ai; dưới 5 khách thì không nêu. Chat riêng của nhân viên, nhóm chat,
-Sonneto và chat khiếu nại không được đọc. Câu bấm sẵn từ quảng cáo không tính. Luật cố định, không gọi AI, không tự đăng.
+Sonneto và chat khiếu nại không được đọc. Câu có thể là nút bấm sẵn của quảng cáo thì để riêng, ghi ra là chưa tính, không bỏ
+âm thầm. Luật cố định, không gọi AI, không tự đăng.
 """
 
 import re
@@ -14,10 +16,12 @@ from datetime import timedelta
 import frappe
 
 NGAY = 7
-IT_NHAT = 5  # dưới chừng này khách thì chưa phải chuyện chung, và có thể đoán ra là ai
+IT_NHAT = 5  # dưới chừng này cuộc chat thì chưa phải chuyện chung, và có thể đoán ra là ai
 SO_MON, SO_CAU = 2, 3
-MUA_IT = 0.4  # dưới chừng này phần khách hỏi đã mua thì là hỏi nhiều mà ít mua
-BAM_SAN = (4, 4)  # một câu từ 4 chữ, giống hệt nhau ở từ 4 khách: nút câu hỏi của quảng cáo, không phải khách tự gõ
+MUA_IT = 0.4  # dưới chừng này phần cuộc chat hỏi đã có đơn thì là hỏi nhiều mà ít mua
+# Kênh không báo tin nào là nút bấm sẵn của quảng cáo. Nút luôn là câu viết chuẩn, viết hoa đầu câu, có dấu hỏi, giống nhau từng
+# ký tự; khách tự gõ trùng ý thì vẫn khác nhau chữ hoa, dấu câu. Từ 4 chữ, ở từ 4 cuộc chat.
+BAM_SAN = (4, 4)
 NGAY_NGHI_CAU = 28  # câu hỏi đã có bài trong chừng này ngày thì nhường câu khác
 THU = (2, 4, 6, 1, 3)  # xen với ba ngày của bánh mùa (de_xuat_tuan.THU_DANG)
 LO = 500
@@ -100,16 +104,19 @@ def ten_rieng(ten):
 	return k if len(k) >= 4 else ""
 
 
-def bo_bam_san(tin):
-	"""THUẦN: {hội thoại: [câu không dấu]} từ [(hội thoại, chữ)], bỏ câu bấm sẵn của quảng cáo."""
-	ra, dem = {}, {}
-	for ht, chu in tin or []:
+def tach_bam_san(tin):
+	"""THUẦN: [(người, chữ)] ra (câu khách tự gõ, câu có thể là nút bấm sẵn), mỗi bên {người: [câu không dấu]}."""
+	dem = {}
+	for ai, chu in tin or []:
+		dem.setdefault(str(chu or "").strip(), set()).add(ai)
+	nut = {c for c, hs in dem.items() if len(hs) >= BAM_SAN[1] and len(c.split()) >= BAM_SAN[0] and c.endswith("?") and c[0].isupper()}
+	go, san = {}, {}
+	for ai, chu in tin or []:
 		c = khong_dau(chu)
 		if c:
-			ra.setdefault(ht, []).append(c)
-			dem.setdefault(c, set()).add(ht)
-	san = {c for c, hs in dem.items() if len(hs) >= BAM_SAN[1] and len(c.split()) >= BAM_SAN[0]}
-	return {ht: [c for c in ds if c not in san] for ht, ds in ra.items()}
+			go.setdefault(ai, [])
+			(san if str(chu).strip() in nut else go).setdefault(ai, []).append(c)
+	return go, san
 
 
 def _ai_hoi(chat, mau):
@@ -135,26 +142,49 @@ def dong_dang_ban(mon):
 	return ra
 
 
-def dem_mon(chat, dong):
-	"""THUẦN: [{ma, ten, anh, ai}] từng dòng bánh, ai: các hội thoại có hỏi."""
-	return [dict({o: d[o] for o in ("ma", "ten", "anh")}, ai=_ai_hoi(chat, d["mau"])) for d in dong]
+def dem_mon(chat, dong, san=None):
+	"""THUẦN: [{ma, ten, anh, ai, chua}] từng dòng bánh. ai: người có hỏi; chua: số người chỉ gửi câu có thể là nút bấm sẵn."""
+	ra = []
+	for d in dong:
+		ai = _ai_hoi(chat, d["mau"])
+		ra.append(dict({o: d[o] for o in ("ma", "ten", "anh")}, ai=ai, chua=len(_ai_hoi(san or {}, d["mau"]) - ai)))
+	return ra
 
 
-def chon_mon(ds, mua, bo=(), so=SO_MON):
-	"""THUẦN: món nhiều khách hỏi mà ít người mua. mua: hội thoại đã mua; bo: mã nên nhường (vừa có bài, đã nằm ở Tuần này nên đăng)."""
+def mua_dong(don, dong):
+	"""THUẦN: {mã dòng bánh: {người}} từ {người: [tên món trong đơn còn hiệu lực]}. Hỏi croissant rồi mua tiramisu thì chưa mua croissant."""
+	ra = {}
+	for d in dong:
+		co = _mau(next((x[3] for x in DONG if x[0] == d["ma"]), "") or re.escape(khong_dau(ten_rieng(d["ten"]))))
+		ra[d["ma"]] = {ai for ai, ten in (don or {}).items() if any(co.search(khong_dau(t)) for t in ten)}
+	return ra
+
+
+def chon_mon(ds, mua, chua_ro=(), bo=(), so=SO_MON):
+	"""THUẦN: món nhiều người hỏi mà ít người mua. mua: {mã: người có đơn đúng món}; chua_ro: người đã trả tiền mà không biết
+	mua món nào, chỉ dùng để dè dặt, không đếm là đã mua; bo: mã nên nhường (vừa có bài, đã nằm ở Tuần này nên đăng)."""
 	ra = []
 	for d in ds:
-		hoi, da = len(d["ai"]), len(d["ai"] & set(mua))
-		if hoi >= IT_NHAT and da <= hoi * MUA_IT and d["ma"] not in bo:
-			ra.append({"ma": d["ma"], "ten": d["ten"], "anh": d["anh"], "hoi": hoi, "mua": da})
-	ra.sort(key=lambda d: (-(d["hoi"] - d["mua"]), d["ten"]))
+		hoi, da = len(d["ai"]), d["ai"] & mua.get(d["ma"], set())
+		ro = len((d["ai"] & set(chua_ro)) - da)
+		if hoi >= IT_NHAT and len(da) + ro <= hoi * MUA_IT and d["ma"] not in bo:
+			ra.append({"ma": d["ma"], "ten": d["ten"], "anh": d["anh"], "hoi": hoi, "mua": len(da), "ro": ro, "chua": d.get("chua") or 0})
+	ra.sort(key=lambda d: (-(d["hoi"] - d["mua"] - d["ro"]), d["ten"]))
 	return ra[:so]
 
 
-def chon_cau(chat, bo=(), so=SO_CAU):
+def chon_cau(chat, san=None, bo=(), so=SO_CAU):
 	"""THUẦN: câu hỏi lặp nhiều nhất, bỏ câu đã có bài gần đây."""
-	ra = [{"ma": k, "hoi": len(_ai_hoi(chat, _mau(m))), "chu": chu, "ten": ten, "cach": cach} for k, chu, ten, cach, m in CAU if k not in bo]
-	return sorted([d for d in ra if d["hoi"] >= IT_NHAT], key=lambda d: -d["hoi"])[:so]
+	ra = []
+	for k, chu, ten, cach, m in CAU:
+		ai = _ai_hoi(chat, _mau(m))
+		if len(ai) >= IT_NHAT and k not in bo:
+			ra.append({"ma": k, "hoi": len(ai), "chu": chu, "ten": ten, "cach": cach, "chua": len(_ai_hoi(san or {}, _mau(m)) - ai)})
+	return sorted(ra, key=lambda d: -d["hoi"])[:so]
+
+
+def _chua_tinh(d):
+	return " Chưa tính %d cuộc chat chỉ gửi câu có thể là nút bấm sẵn của quảng cáo." % d["chua"] if d.get("chua") else ""
 
 
 def thanh_y(tuan, mon, cau, tong):
@@ -164,11 +194,12 @@ def thanh_y(tuan, mon, cau, tong):
 	ra = []
 	for d in mon:
 		ra.append({"k": khoa(tuan, "hoi_" + d["ma"]), "ma": d["ma"], "loai": "mon", "ten": "%s: trả lời điều khách còn phân vân" % d["ten"], "mon": d["ten"], "anh": d["anh"],
-			"mo": "%d khách hỏi, %s." % (d["hoi"], "%d khách đã mua" % d["mua"] if d["mua"] else "chưa thấy đơn nào trong chat"),
+			"mo": "%d cuộc chat hỏi, %s%s.%s" % (d["hoi"], "%d cuộc đã lên đơn món này qua chat" % d["mua"] if d["mua"] else "chưa có đơn món này qua chat",
+				", %d cuộc đã trả tiền nhưng chưa rõ món" % d["ro"] if d.get("ro") else "", _chua_tinh(d)),
 			"cach": "Nói rõ giá, cỡ, ngày nhận được bánh và một ảnh lát cắt."})
 	for d in cau:
 		ra.append({"k": khoa(tuan, "hoi_" + d["ma"]), "ma": d["ma"], "loai": "cau", "ten": d["ten"], "mon": "", "anh": "",
-			"mo": "%d trong %d khách nhắn tuần qua %s." % (d["hoi"], tong, d["chu"]), "cach": d["cach"]})
+			"mo": "%d trong %d cuộc chat tuần qua %s.%s" % (d["hoi"], tong, d["chu"], _chua_tinh(d)), "cach": d["cach"]})
 	for y in ra:
 		y.update({"hen": "", "kenh": list(KENH), "y_chinh": "%s\n%s\nCách làm: %s\nKiểm lại giá, ngày, số liệu trên web trước khi viết. Mời khách đặt trên web." % (y["ten"], y["mo"], y["cach"])})
 	return ra
@@ -202,14 +233,15 @@ def khoa_gan(ma, tuan):
 
 
 def _hoi_thoai(tu, chi=None):
-	"""Tên các hội thoại có khách nhắn từ mốc này mà Marketing được tính vào số đếm. chi: chỉ những bản này (ca bench)."""
+	"""{hội thoại: người} có khách nhắn từ mốc này mà Marketing được tính vào số đếm. Người là hồ sơ khách đã nối, chưa nối thì
+	là chính hội thoại. chi: chỉ những bản này (ca bench)."""
 	from vagabond import kenh_sonneto
 	from vagabond.pancake_tin_thuan import RIENG, la_nhom
 
 	ds = frappe.get_all("Vagabond Hoi Thoai", filters=[["khach_nhan_cuoi", ">=", tu]] + ([["name", "in", list(chi) or ["__khong__"]]] if chi is not None else []),
-		fields=["name", "kenh", "chu_rieng", "ma_khach_kenh", "khong_nhan", "loai_chat"], limit_page_length=0, ignore_permissions=True)
-	return [h.name for h in ds if h.kenh != RIENG and not h.chu_rieng and not la_nhom(h.ma_khach_kenh) and not kenh_sonneto.la(h.kenh)
-		and not int(h.khong_nhan or 0) and (h.loai_chat or "") != "Khiếu nại"]
+		fields=["name", "khach", "kenh", "chu_rieng", "ma_khach_kenh", "khong_nhan", "loai_chat"], limit_page_length=0, ignore_permissions=True)
+	return {h.name: "kh:" + h.khach if h.khach else h.name for h in ds if h.kenh != RIENG and not h.chu_rieng and not la_nhom(h.ma_khach_kenh) and not kenh_sonneto.la(h.kenh)
+		and not int(h.khong_nhan or 0) and (h.loai_chat or "") != "Khiếu nại"}
 
 
 def _tin(hts, chieu, tu, den):
@@ -221,24 +253,25 @@ def _tin(hts, chieu, tu, den):
 	return ra
 
 
-def _da_mua(hts, tu, den):
-	"""Các hội thoại đã mua, cùng phép với Chat khách chưa chốt (co_hoi_thuan.da_mua_xong). Chỉ đọc lời tiệm: ở đây
-	khách mua rồi hỏi thêm vẫn là khách đã mua."""
+def _mua_gi(ht_ai, tu, den):
+	"""({người: [tên món]} của đơn lên từ chat còn hiệu lực, {người đã trả tiền mà không thấy đơn}). Chỉ đọc lời tiệm: ở đây
+	khách mua rồi hỏi thêm vẫn là khách đã mua. Phép đọc lời báo nhận tiền là của Chat khách chưa chốt (co_hoi_thuan)."""
 	from vagabond import co_hoi
 	from vagabond.co_hoi_thuan import da_mua_xong
 
-	hts = sorted(hts)
-	if not hts:
-		return set()
+	hts, don, tra = sorted(ht_ai), {}, set()
+	for i in range(0, len(hts), LO):
+		for d in co_hoi.don_chat_con([["hoi_thoai", "in", hts[i:i + LO]], ["gui_luc", ">=", tu]], ("hoi_thoai", "du_lieu")):
+			mon = frappe.parse_json(d.du_lieu or "{}").get("mon") or []
+			don.setdefault(ht_ai[d.hoi_thoai], []).extend(str(m.get("ten") or "") for m in mon)
 	theo = {}
 	for t in _tin(hts, ("Ra",), tu, den):
 		theo.setdefault(t.hoi_thoai, []).append(t)
-	co = set()
-	for i in range(0, len(hts), LO):
-		co |= set(frappe.get_all("Vagabond Don Hop Thu", filters=[["hoi_thoai", "in", hts[i:i + LO]], ["gui_luc", ">=", tu]], pluck="hoi_thoai", limit_page_length=0, ignore_permissions=True))
-	don = {h: co_hoi._don_chat_con([["hoi_thoai", "=", h], ["gui_luc", ">=", tu]]) for h in co}
-	# Có đơn còn hiệu lực là đã mua; không có đơn thì xét lời tiệm báo nhận tiền.
-	return {h for h in hts if don.get(h) or da_mua_xong(theo.get(h), ())}
+	for h, ds in theo.items():
+		if da_mua_xong(ds, ()):
+			tra.add(ht_ai[h])
+	# Đơn không ghi món nào thì cũng là chưa rõ món.
+	return don, {a for a in tra | set(don) if not any(don.get(a) or ())}
 
 
 def _mon_ban(chi=None):
@@ -259,18 +292,19 @@ def tinh(tuan, bay_gio, bai, da_y, vang, bai_khac, chi=None):
 	from vagabond.de_xuat_tuan import NGAY_NGHI_MON
 
 	tu = bay_gio - timedelta(days=NGAY)
-	hts = _hoi_thoai(tu, chi)
-	chat = bo_bam_san([(t.hoi_thoai, t.noi_dung) for t in _tin(hts, ("Vào",), tu, bay_gio)])
+	ht_ai = _hoi_thoai(tu, chi)
+	chat, san = tach_bam_san([(ht_ai[t.hoi_thoai], t.noi_dung) for t in _tin(sorted(ht_ai), ("Vào",), tu, bay_gio)])
 	dong = dong_dang_ban(_mon_ban())
-	ds = dem_mon(chat, dong)
+	ds = dem_mon(chat, dong, san)
 	moi = [b for b in bai or [] if str(b["luc"])[:10] >= str(bay_gio - timedelta(days=NGAY_NGHI_MON - 1))[:10]]
 	chu = [khong_dau(b["chu"]) for b in moi] + [khong_dau(y.get("ten")) for y in da_y or []]
 	bo = {d["ma"] for d in dong if any(d["mau"].search(c) for c in chu)}
 	can = [d for d in ds if len(d["ai"]) >= IT_NHAT and d["ma"] not in bo]
-	mua = _da_mua(set().union(*[d["ai"] for d in can]) if can else set(), tu, bay_gio)
+	hoi = set().union(*[d["ai"] for d in can]) if can else set()
+	don, chua_ro = _mua_gi({h: a for h, a in ht_ai.items() if a in hoi}, tu, bay_gio) if hoi else ({}, set())
 	viet = {b.get("y") for b in bai or []}
 	bo_cau = {c[0] for c in CAU if viet & khoa_gan(c[0], tuan)}
-	return xep_gio(thanh_y(tuan, chon_mon(can, mua), chon_cau(chat, bo_cau), len(chat)), tuan, vang, bai_khac, bay_gio)
+	return xep_gio(thanh_y(tuan, chon_mon(can, mua_dong(don, dong), chua_ro), chon_cau(chat, san, bo_cau), len(chat)), tuan, vang, bai_khac, bay_gio)
 
 
 def con_hien(y, bai, bay_gio):

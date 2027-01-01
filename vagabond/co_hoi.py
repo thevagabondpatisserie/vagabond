@@ -181,13 +181,18 @@ def _da_mua(ch, sau):
 	return _web_cung_sdt(sdt, sau, ["Da nhan", "Da ghi so"])
 
 
-def _don_chat_con(loc):
-	"""Lúc lên của các đơn chat CÒN hiệu lực. huy_luc tới trễ nên hỏi thẳng chứng từ nguồn qua hop_thu_don.da_huy (Codex #1232)."""
+def don_chat_con(loc, them=()):
+	"""Các đơn chat CÒN hiệu lực. huy_luc tới trễ nên hỏi thẳng chứng từ nguồn qua hop_thu_don.da_huy (Codex #1232)."""
 	from vagabond import hop_thu_don
 
-	return [d.gui_luc for d in frappe.get_all("Vagabond Don Hop Thu", filters=[["trang_thai", "=", "Đã lên đơn"]] + loc,
-		fields=["huy_luc", "phieu_dat", "ma_don", "gui_luc"], order_by="gui_luc asc", limit_page_length=0, ignore_permissions=True)
+	return [d for d in frappe.get_all("Vagabond Don Hop Thu", filters=[["trang_thai", "=", "Đã lên đơn"]] + loc,
+		fields=["huy_luc", "phieu_dat", "ma_don", "gui_luc"] + list(them), order_by="gui_luc asc", limit_page_length=0, ignore_permissions=True)
 		if not hop_thu_don.da_huy(d)]
+
+
+def _don_chat_con(loc):
+	"""Lúc lên của các đơn chat còn hiệu lực."""
+	return [d.gui_luc for d in don_chat_con(loc)]
 
 
 def _web_cung_sdt(sdt, sau, cac_tt):
