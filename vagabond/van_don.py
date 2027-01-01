@@ -661,7 +661,7 @@ def dong_bo_pancake(ngay=None):
 		return _dong_bo_pancake(ngay)
 	except LockTimeoutError:
 		# v872: lượt kéo tự động đang chạy. Dịch câu lõi thành việc cần làm, giữ lớp lỗi gốc.
-		frappe.throw("Máy đang tự kéo đơn (mỗi 5 phút). Anh chị chờ khoảng 1 phút rồi bấm Đồng bộ lại.",
+		frappe.throw("Máy đang tự kéo đơn (mỗi 5 phút). Chờ khoảng 1 phút rồi bấm Kéo đơn lại.",
 			LockTimeoutError)
 
 
@@ -1189,7 +1189,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 			den=den if den and str(den) > ngay else None)
 	except Exception:
 		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
-		frappe.throw("Sổ đơn chưa trả dữ liệu, anh chị vui lòng thử lại sau ít phút.")
+		frappe.throw("Sổ đơn chưa trả dữ liệu. Thử lại sau ít phút.")
 
 	if don is not None:
 		don.extend(ds)

@@ -98,9 +98,12 @@ def _don(**k):
 
 @ca("v1338 chép đơn: giữ số đơn, giữ tới từng đồng tiền khách phải trả và đã trả, món tặng vẫn 0 đ")
 def _tien():
-	for ten, o in (("giảm phần trăm, quà, giảm cấp đơn", _don()), ("phụ thu", _don(surcharge=15000)), ("miễn phí giao", _don(is_free_shipping=True)), ("trả đủ tiền mặt", _don(cash=570000, transfer_money=0)),
-			("chưa trả", _don(transfer_money=0))):
-		tong, tra = S._tron(gia_pancake.tong_khach_tra(o)), S._tron(gia_pancake.da_tra(o))
+	def co(tong, **k):
+		return _don(total_price=tong, total_price_after_sub_discount=tong, **k)
+	for ten, o, tong, tra in (("giảm phần trăm, quà, giảm cấp đơn", co(550000), 550000, 200000), ("phụ thu", co(565000, surcharge=15000), 565000, 200000),
+			("miễn phí giao", co(520000, is_free_shipping=True), 520000, 200000), ("trả đủ tiền mặt", co(550000, cash=550000, transfer_money=0), 550000, 550000),
+			("chưa trả", co(550000, transfer_money=0), 550000, 0), ("Pancake báo khách số thấp hơn", co(545000), 545000, 200000), ("Pancake báo khách số cao hơn", co(560000), 560000, 200000),
+			("giảm hết", co(0, transfer_money=0), 0, 0), ("bản thiếu ô tổng thì tính từ món", _don(), 550000, 200000)):
 		m = T.chuan(T.gon(o), [])
 		la(ten, (str(m["id"]), m["total_price_after_sub_discount"], S._tron(gia_pancake.tong_khach_tra(m)), S._tron(gia_pancake.da_tra(m))), ("900001", tong, tong, tra))
 		la(ten + ": quà 0 đ", [(x["variation_id"], x["is_bonus_product"]) for x in m["items"]], [("BT01", False), ("BT02", True)])
@@ -143,12 +146,44 @@ def _ma_so():
 @ca("v1338 khoảng chép: phủ kín từ 60 ngày trước tới 400 ngày sau, không hở ngày nào")
 def _khuc():
 	k = T.khuc(datetime.datetime(2027, 1, 1, 10))
-	giao = [(a, b) for kieu, a, b in k if kieu == "estimate_delivery_date"]
+	giao = [(a, b) for kieu, a, b, _m in k if kieu == "estimate_delivery_date"]
 	la("liền mạch", [x[1] for x in giao[:-1]], [x[0] for x in giao[1:]])
 	la("hai đầu", ((giao[0][0] - datetime.datetime(2027, 1, 1)).days, (giao[-1][1] - datetime.datetime(2027, 1, 1)).days), (-60, 400))
-	sua = [(a, b) for kieu, a, b in k if kieu == "updated_at"]
+	sua = [(a, b) for kieu, a, b, _m in k if kieu == "updated_at"]
+	mo = [(a, b) for kieu, a, b, m in k if m]
+	la("đơn còn mở: lùi đủ một năm, liền với khoảng 30 ngày gần đây", ((datetime.datetime(2027, 1, 1) - mo[0][0]).days, [x[1] for x in sua[:-1]] == [x[0] for x in sua[1:]], mo == sua[:len(mo)]), (365, True, True))
 	dung("khoảng theo ngày sửa phủ tới hết hôm nay", sua[-1][1] >= datetime.datetime(2027, 1, 2))
 	la("giờ Việt Nam sang Unix", T.unix(datetime.datetime(1970, 1, 1, 7)), 0)
+
+
+@ca("v1338 một lần chuyển ghi hai đơn, mã số hay VGB: không tự chia, mọi chỗ đọc cùng một phép")
+def _hai_ma():
+	from vagabond import chiem_sao_ke
+
+	for cau, mong in (("S77O900001T1 S77O900002T2", True), ("S77O900001T1 VGB2701E0001", True), ("CK S77O900001T121 S77O900001T121", False), ("S77O900001T1 WOO2749", False), ("VGB2701E0001", False), ("", False)):
+		la(cau or "trống", (S.nhieu_ma(cau), chiem_sao_ke.ghi_nhieu_ma(cau)), (mong, mong))
+
+
+@ca("v1338 khoảng quá 1.000 đơn thì chẻ đôi, không kẹt; lỗi khác vẫn báo ra")
+def _che_doi():
+	from vagabond import chuyen_pancake as P, kiem_banh as K
+
+	goi, tu = [], datetime.datetime(2026, 12, 20)
+
+	def keo(c, k, kieu, a, b, mang=None):
+		goi.append((a, b))
+		if b - a > 2 * 86400:
+			raise K.QuaNhieuDon(0, "nhiều")
+		return [{"id": a}]
+	with um.patch.object(K, "_keo_don", keo), um.patch.dict("sys.modules", {"requests": object()}):
+		ra = P._keo({}, "", "updated_at", tu, tu + datetime.timedelta(days=5))
+		la("đủ cả khoảng", (len(ra), goi[-1][1], ra[0]["id"]), (4, T.unix(tu + datetime.timedelta(days=5)), T.unix(tu)))
+	with um.patch.object(K, "_keo_don", side_effect=K.LoiPancake(500, "hỏng")), um.patch.dict("sys.modules", {"requests": object()}):
+		try:
+			P._keo({}, "", "updated_at", tu, tu + datetime.timedelta(days=5))
+			dung("phải báo", False)
+		except K.LoiPancake as e:
+			la("mã lỗi", e.ma, 500)
 
 
 @ca("v1338 đổi địa chỉ ảnh: chỉ đổi ảnh Pancake, giữ ảnh của mình; ô danh sách đổi đúng chỗ")

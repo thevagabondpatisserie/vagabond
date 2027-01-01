@@ -126,6 +126,10 @@ class LoiPancake(Exception):
 		super().__init__(loi_nguoi_doc)
 
 
+class QuaNhieuDon(LoiPancake):
+	"""Khoảng này quá mức một lượt kéo. Bên gọi chẻ nhỏ khoảng được thì chẻ."""
+
+
 # Giau khoa API truoc khi bat ky chuoi nao di ra man hinh. Ban goc va ly do
 # nam trong vagabond/lib.py - dat o do vi Pancake khong phai mo dun duy nhat
 # gui khoa di trong duong dan.
@@ -189,7 +193,7 @@ def _keo_don(c, k, update_status, dau, cuoi, mang=None):
 		if len(ds or []) < 100:
 			return ra
 	# Ra khoi vong for nghia la trang thu MAX_TRANG van con day 100 don.
-	raise LoiPancake(
+	raise QuaNhieuDon(
 		0,
 		"Ngày này có hơn %d đơn, nhiều hơn mức máy kéo về một lượt. "
 		"Số trên bảng sẽ thiếu. Báo quản trị hệ thống để nới mức kéo."

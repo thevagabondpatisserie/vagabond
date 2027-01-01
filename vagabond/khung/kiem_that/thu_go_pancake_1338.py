@@ -23,9 +23,10 @@ from vagabond import van_don as vd
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
-from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang, _tai_khoan_cong_ty_moi, _tk_ngan_hang
 
-A, B, M = "913380001", "913380002", "913380003"
+A, B, M, N, X = "913380001", "913380002", "913380003", "913380004", "913380005"
 
 
 def _luc(phut=0):
@@ -34,7 +35,7 @@ def _luc(phut=0):
 
 def _don(ma, mon, **k):
 	return dict({"id": int(ma), "status": 1, "bill_full_name": "Khách Kiểm 1338", "bill_phone_number": "0900001338", "shipping_fee": 30000, "customer_pay_fee": True,
-		"total_discount": 0, "surcharge": 0, "cash": 0, "transfer_money": 100000, "inserted_at": _luc(-600), "updated_at": _luc(-300),
+		"total_price": 330000, "total_price_after_sub_discount": 330000, "total_discount": 0, "surcharge": 0, "cash": 0, "transfer_money": 100000, "inserted_at": _luc(-600), "updated_at": _luc(-300),
 		"estimate_delivery_date": S.utc_iso(get_datetime(NGAY + " 09:00:00")), "note_print": "", "note": "", "tags": [], "warehouse_info": {"name": "Kho giả"},
 		"shipping_address": {"full_name": "Khách Kiểm 1338", "phone_number": "0900001338", "full_address": "1 Đường Giả, TP Thử", "address": "1 Đường Giả"},
 		"items": [{"id": 1, "quantity": 2, "discount_each_product": 0, "is_discount_percent": False, "is_bonus_product": False, "note_product": "",
@@ -59,7 +60,7 @@ def _canh(kho):
 		def ghi(**k):
 			tt.update(k)
 			return dict(tt)
-		for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch("vagabond.lib.cfg", cfg), patch("vagabond.lib.key", lambda *a: "THU"), patch.object(P, "_khoa_mang", lambda: (cfg(), "THU")),
+		for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch("vagabond.lib.cfg", cfg), patch("vagabond.lib.key", lambda *a: "THU"), patch.object(vd, "cfg", cfg), patch.object(vd, "key", lambda *a: "THU"), patch.object(P, "_khoa_mang", lambda: (cfg(), "THU")),
 				patch.object(P, "_keo", keo), patch.object(P, "_tt", lambda: dict(tt)), patch.object(P, "_ghi_tt", ghi), patch.object(P, "_anh_bang", lambda *a: None),
 				patch.object(P, "_anh_mon", lambda *a: None), patch.object(C, "_keo_ngay", lambda giao: None), patch.object(C, "_giu_ben", lambda: None),
 				patch("vagabond.chuong_chat.bao_ca", lambda *a, **k: chuong.append(a[0])), patch("requests.get", _cam_mang), patch("requests.post", _cam_mang), patch("requests.put", _cam_mang)):
@@ -139,3 +140,33 @@ def _hong():
 		la("chưa bàn giao", (C.doc_pancake(), tt.get("ngat")), (True, None))
 		P.mot_luot()
 		la("lượt sau xong", (C.doc_pancake(), C.la_ma(A)), (False, True))
+
+
+@ca("v1338 đơn còn mở chưa ghi ngày giao, 40 ngày không ai sửa: vẫn được chép trước khi ngắt; đơn đã giao cùng lúc đó thì thôi")
+def _khong_ngay():
+	mon = _mon(None)
+	cu = _luc(-40 * 1440)
+	with _canh({N: _don(N, mon, updated_at=cu, estimate_delivery_date=None), X: _don(X, mon, updated_at=cu, status=3)}) as (tt, chuong):
+		khong_nem("một lượt", P.mot_luot)
+		la("đã ngắt, đơn mở còn đủ tiền, đơn đã giao không chép", (C.doc_pancake(), C.la_ma(N), C.la_ma(X)), (False, True, False))
+		la("phải thu", (C.doc(N) or {}).get("total_price_after_sub_discount"), 330000)
+
+
+@ca("v1338 một lần chuyển ghi hai đơn (hai mã số, hay mã số kèm mã VGB): quét hai lần cả hai đơn vẫn giữ nguyên số nợ; khoản ghi một mã thì vào đúng đơn")
+def _hai_ma():
+	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
+	with _canh({A: _don(A, mon), M: _don(M, mon)}) as (tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		khong_nem("một lượt", P.mot_luot)
+		for o in (A, M):
+			frappe.db.set_value(C.DT, o, "giao_luc", frappe.utils.now_datetime(), update_modified=False)
+		no = lambda: [(C.doc(o)["prepaid"], C.doc(o)["con_thu"]) for o in (A, M)]  # noqa: E731
+		la("lúc đầu", no(), [(100000, 230000)] * 2)
+		_sao_ke(ba, 230000, "CK S1338O%sT1 S1338O%sT2" % (A, M))
+		_sao_ke(ba, 230000, "CK S1338O%sT1 VGB2701E9999" % A)
+		for _ in range(2):
+			khong_nem("quét", lambda: C.quet_tien([A, M]))
+			la("không tự chia", no(), [(100000, 230000)] * 2)
+		_sao_ke(ba, 230000, "CK S1338O%sT1" % M)
+		khong_nem("quét khoản rõ", lambda: C.quet_tien([A, M]))
+		la("vào đúng đơn", no()[0], (100000, 230000))
+		la("đơn kia đủ tiền", no()[1][1], 0)

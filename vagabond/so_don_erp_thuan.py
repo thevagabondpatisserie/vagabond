@@ -318,9 +318,15 @@ def tach_duong(url, goc):
 	return ("don", m.group(1)) if m.group(1) and m.group(1) != "payment_qr" else (("ds", "") if not m.group(1) else ("", ""))
 
 
+def ma_so_trong(mo_ta):
+	"""Các đơn mang mã số (đơn cũ thời Pancake) ghi trong nội dung chuyển khoản, dạng S<shop>O<số đơn>T."""
+	return set(re.findall(r"S\d+O(\d+)T", str(mo_ta or ""), re.IGNORECASE))
+
+
 def nhieu_ma(mo_ta):
-	"""Nội dung chuyển khoản mang mã của hai đơn ERP trở lên: không biết chia cho đơn nào, người đối soát tay."""
-	return len({m.upper() for m in re.findall(r"(?<![0-9A-Za-z])" + RE_MA.pattern + r"(?![0-9A-Za-z])", str(mo_ta or ""), re.IGNORECASE)}) > 1
+	"""Nội dung chuyển khoản mang mã của hai đơn trở lên, mã VGB hay mã số: không biết chia cho đơn nào, người đối soát tay."""
+	vgb = {m.upper() for m in re.findall(r"(?<![0-9A-Za-z])" + RE_MA.pattern + r"(?![0-9A-Za-z])", str(mo_ta or ""), re.IGNORECASE)}
+	return len(vgb | ma_so_trong(mo_ta)) > 1
 
 
 def doi_chu(cau):

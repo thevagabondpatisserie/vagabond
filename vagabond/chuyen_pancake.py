@@ -3,7 +3,7 @@
 Anh Việt 01/01/2027: "pancake là dẹp rồi nha, huỷ luồng nào liên quan đến pancake đi, phải làm ngay từ lõi của mình, erp".
 
 Việc nền, tự chạy 5 phút một lượt tới khi xong rồi tự thôi:
-  1. Đơn: chép đơn giao từ 60 ngày trước trở đi (gồm đơn đặt trước chưa giao) vào sổ đơn ERP, giữ nguyên mã số. Trong lúc
+  1. Đơn: chép đơn giao từ 60 ngày trước trở đi và mọi đơn còn mở trong một năm (kể cả chưa ghi ngày giao) vào sổ đơn ERP, giữ nguyên mã số. Trong lúc
      chép, Pancake vẫn là bản đúng và bản chép chưa ai thấy (cua_don.doc_pancake).
   2. Bàn giao: giữ khoá chung của mọi lượt kéo đơn, đọc nốt những đơn vừa đổi, rồi tắt ô pancake_doc_cu trong CÙNG giao
      dịch. Từ đó mọi câu hỏi về đơn đều trả lời từ ERP.
@@ -98,9 +98,16 @@ def _keo(c, k, kieu, tu, den):
 	"""Đơn bên Pancake trong khoảng, hỏi thẳng Pancake chứ không qua cua_don: sau bàn giao cửa đó chỉ còn đọc ERP."""
 	import requests
 
-	from vagabond.kiem_banh import _keo_don
+	from vagabond.kiem_banh import QuaNhieuDon, _keo_don
 
-	return _keo_don(c, k, kieu, T.unix(tu), T.unix(den), mang=requests)
+	try:
+		return _keo_don(c, k, kieu, T.unix(tu), T.unix(den), mang=requests)
+	except QuaNhieuDon:
+		# Tuần lễ có thể quá 1.000 đơn một khoảng: chẻ đôi rồi đọc, không để việc chép kẹt mãi ở đó.
+		if den - tu < datetime.timedelta(hours=1):
+			raise
+		giua = tu + (den - tu) / 2
+		return _keo(c, k, kieu, tu, giua) + _keo(c, k, kieu, giua, den)
 
 
 def _don(c, k, han):
@@ -113,8 +120,8 @@ def _don(c, k, han):
 		for i in range(int(tt.get("o") or 0), len(khuc)):
 			if time.monotonic() > han:
 				return
-			kieu, dau, cuoi = khuc[i]
-			_chep(_keo(c, k, kieu, dau, cuoi))
+			kieu, dau, cuoi, chi_mo = khuc[i]
+			_chep([o for o in _keo(c, k, kieu, dau, cuoi) if not (chi_mo and isinstance(o, dict) and T.da_xong(o))])
 			_ghi_tt(o=i + 1)
 			frappe.db.commit()
 		_ban_giao(c, k, tt["tu"])
@@ -257,7 +264,7 @@ def _sao_ke(ma):
 		dong = {r.name: r for r in frappe.get_all("Bank Transaction", filters={"name": ["in", ten or [""]]},
 			fields=["name", "deposit", "withdrawal", "creation", "description"], limit_page_length=0)}
 		for m, x in theo.items():
-			ds = [dong[g] for g in x.get("gd") or [] if g in dong and not T.nhieu_don(dong[g].description)]
+			ds = [dong[g] for g in x.get("gd") or [] if g in dong and not S.nhieu_ma(dong[g].description)]
 			ra[str(m)] = [{"name": g.name, "tien": (g.deposit or 0) - (g.withdrawal or 0), "luc": str(g.creation)[:19]} for g in ds]
 	return ra
 

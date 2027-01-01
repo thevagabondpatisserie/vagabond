@@ -19,6 +19,8 @@ TT_DOI = {16: S.TT_DA_NHAN}
 # Các khối nặng, không chỗ nào trong app đọc. Nhật ký sửa của một đơn có thể dài hơn cả đơn.
 BO = ("histories", "activated_promotion_advances", "activated_combo_products", "link", "order_link", "link_confirm_order", "tracking_link")
 KHOA = "cu_pancake"
+# Đơn còn mở mà cả năm không ai đụng tới thì coi như bỏ.
+NGAY_MO = 365
 
 
 def _int(v):
@@ -85,6 +87,8 @@ def chuan(o, gd=()):
 	o = json.loads(json.dumps(o))
 	cu = dict(o.get(KHOA) or {}, nguyen=0)
 	tong, tra = S._tron(gia_pancake.tong_khach_tra(o)), S._tron(gia_pancake.da_tra(o))
+	# Bản thiếu ô tổng thì tính từ món: đừng coi là đơn 0 đồng.
+	co_tong = any(o.get(k) not in (None, "") for k in ("total_price_after_sub_discount", "total_price"))
 	tt = _int(o.get("status"))
 	tt = TT_DOI.get(tt, tt if tt in S.TEN_TT else S.TT_XAC_NHAN)
 	o.update(status=tt, status_name=S.TEN_TT[tt], shipping_fee=S._tron(gia_pancake.phi_thu_khach(o)))
@@ -97,7 +101,7 @@ def chuan(o, gd=()):
 	o["total_discount"], o["surcharge"] = max(0, S._tron(o.get("total_discount"))), max(0, S._tron(o.get("surcharge")))
 	S.tinh_tien(o)
 	lech = o["total_price_after_sub_discount"] - tong
-	if lech:
+	if lech and co_tong:
 		# Khách đã được báo số của Pancake: giữ đúng số đó, phần chênh vào giảm giá hay phụ thu của đơn.
 		o["total_discount" if lech > 0 else "surcharge"] += abs(lech)
 		S.tinh_tien(o)
@@ -164,19 +168,13 @@ def unix(luc):
 
 
 def khuc(luc):
-	"""Các khoảng phải chép, [(kiểu ngày, từ, tới)]. Chia nhỏ vì một lượt kéo chỉ lấy tối đa 1.000 đơn (kiem_banh.MAX_TRANG):
-	5 ngày một khoảng. Khoảng theo ngày sửa nhặt nốt đơn chưa có ngày giao."""
+	"""Các khoảng phải chép, [(kiểu ngày, từ, tới, chi_mo)]. Chia nhỏ vì một lượt kéo chỉ lấy tối đa 1.000 đơn (kiem_banh.MAX_TRANG):
+	5 ngày một khoảng. Khoảng theo ngày sửa nhặt nốt đơn chưa có ngày giao; lùi quá 30 ngày thì chỉ lấy đơn còn mở (chi_mo), để
+	đơn khách hẹn để đó, chưa ghi ngày giao, không bị bỏ lại khi ngắt."""
 	ngay = datetime.datetime(luc.year, luc.month, luc.day)
 
 	def moc(a, b, buoc):
 		ra = [ngay + datetime.timedelta(days=i) for i in range(a, b, buoc)]
 		return list(zip(ra, ra[1:] + [ngay + datetime.timedelta(days=b)]))
-	return ([("estimate_delivery_date", a, b) for a, b in moc(-60, 60, 5) + moc(60, 400, 85)]
-		+ [("updated_at", a, b) for a, b in moc(-30, 1, 5)])
-
-
-def nhieu_don(mo_ta):
-	"""Nội dung chuyển khoản mang mã của hai đơn trở lên: không biết chia cho đơn nào."""
-	import re
-
-	return S.nhieu_ma(mo_ta) or len(set(re.findall(r"S\d+O(\d+)T", str(mo_ta or ""), re.IGNORECASE))) > 1
+	return ([("estimate_delivery_date", a, b, 0) for a, b in moc(-60, 60, 5) + moc(60, 400, 85)]
+		+ [("updated_at", a, b, 1) for a, b in moc(-NGAY_MO, -30, 5)] + [("updated_at", a, b, 0) for a, b in moc(-30, 1, 5)])

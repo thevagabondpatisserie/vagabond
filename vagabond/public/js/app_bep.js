@@ -30913,7 +30913,7 @@ function mvVeSanPham(ds) {
   if (!ds.length) {
     return '<div class="emp"><div class="e1">📦</div><div>Chưa có sản phẩm nào trong mùa.</div>' +
       '<div style="font-size:12px;color:#9ca3af;margin-top:6px">Bấm Thêm sản phẩm để đặt số lượng sản xuất, ' +
-      'hoặc bấm Đồng bộ để máy tự kéo về từ đơn đặt.</div></div>';
+      'hoặc bấm Kéo đơn ngay để máy tự kéo về từ đơn đặt.</div></div>';
   }
   var dem = { all: ds.length, lo: 0, het: 0, con: 0, hop: 0 };
   ds.forEach(function (x) { dem[mvNhomCua(x)]++; });
