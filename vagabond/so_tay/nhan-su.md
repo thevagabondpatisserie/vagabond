@@ -1613,7 +1613,7 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 - Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.
 
 ## Việc trên hệ thống trước khi Ra ca
-Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, đơn đang giao, còn sót, không ra ca được, khoá ra ca
+Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, đơn đang giao, còn sót, khoá ra ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1626,7 +1626,7 @@ Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, �
 4. Kẹt thật (máy treo, hàng chuyển chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
 
 **Phải xong mới Ra ca được** (đổi ở [[Giao việc tự động]])
-- Chốt két, đếm hết bánh ở tấm Đếm bánh: người về sau cùng ở quầy. Ở Sales chỉ đếm bánh. Còn đồng nghiệp đếm được làm tiếp thì bạn về bình thường.
+- Chốt két, đếm hết bánh ở tấm Đếm bánh: người về sau cùng ở quầy. Ở Sales chỉ đếm bánh. Còn đồng nghiệp đếm được thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
 - Công thức món mới: có mục riêng trong sổ tay.
@@ -1636,7 +1636,7 @@ Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, �
 **Lưu ý**
 - Nút Ra ca ghi việc đang giữ, như "Còn: Chốt két".
 - Việc đếm phiếu nhập chỉ giao người có quyền.
-- Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
+- Xong trước khi về 10 điểm, còn sót 0 điểm, xử lý trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
 - Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca.
 
@@ -2070,7 +2070,7 @@ Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, 
 1. Đầu ca mở Nhân sự, xem Bảng thông báo. Phần Phải ghi là các món cả bếp cần ghi giấy hôm nay.
 2. Bấm [[Xung phong]] ở món bạn làm để mọi người biết. Bận quá thì bấm Thôi nhận.
 3. Ghi vào phiếu cân mẻ, sổ tay hay giấy trắng đều được, không cần chờ in: tên món, số cân từng thứ và mẻ ra bao nhiêu.
-4. Chụp, hoặc quét thành tệp PDF, gửi nhóm Zalo của bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
+4. Chụp, hoặc quét thành PDF, gửi nhóm Zalo bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
 5. Gửi rồi mà vẫn báo thiếu, hoặc hôm nay không làm: quản lý bếp bấm nút ⋯, chọn Đã ghi rồi hoặc Hôm nay không làm món này.
 
 **Lưu ý**
@@ -2082,7 +2082,7 @@ Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, 
 - Một ngày đủ giấy khi đủ số món phải ghi được nộp trước 12 giờ trưa hôm sau.
 - Hàng T2 tới T7: dấu tích là đủ giấy, dấu chéo là còn thiếu, gạch ngang là ngày đó không tính.
 - Mỗi ca app nhắc hai lần, không nêu tên ai. Thiếu giấy không chặn Ra ca.
-- Giám đốc chọn nhóm bếp ở Cài đặt Tin Zalo thì mới tự đánh dấu.
+- Giám đốc chọn nhóm bếp ở Tin Zalo thì mới tự đánh dấu.
 
 ## Thưởng bếp nộp đủ giấy
 Từ khoá: thưởng nộp giấy, thưởng bếp, thưởng tuần, mức trần thưởng, dự trù thưởng

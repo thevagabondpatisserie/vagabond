@@ -38,16 +38,11 @@ Việc Bếp / Kho: Hôm nay làm món nào thì ghi giấy món đó, chụp ho
 - Pâtisserie University: học 3 câu mỗi ca
 - Soạn thông báo, giao việc và nhắc người chưa làm
 - Bảng thông báo ở phân hệ Nhân sự
+Mới: Món mới có mã là tự lên Bảng thông báo của cả công ty, kèm hình, giá, thành phần. Mỗi người trả lời ba câu hỏi nhanh để thuộc món. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Mới: Hệ thống chia việc mở bán cho từng bộ phận theo ngày mở bán, bấm nút là mở đúng phiếu điền sẵn, tự đánh dấu việc đã xong. | Việc mở bán món mới: từng bước và phiếu phải mở
 Mới: Món mới đủ ảnh, giá, mô tả, dị ứng, hạn dùng, bảo quản thì tự hiện trên web đúng ngày mở bán. | Món mới tự lên web đúng ngày mở bán
-Mới: Đề xuất món mới có thêm phần khách đọc: vị bánh, nhóm dị ứng, hạn dùng, bảo quản, bán ở đâu. Hệ thống gợi ý sẵn. | Món mới tự lên web đúng ngày mở bán
 Mới: Món mới tới hạn mà chưa gửi phiếu công thức thì người phụ trách chưa Ra ca được, có công tắc tắt. | Món mới chưa có công thức thì chưa Ra ca
-Mới: Món mới có mã là tự lên Bảng thông báo của cả công ty, kèm hình, mã, giá, thành phần. Mỗi người trả lời ba câu hỏi nhanh để thuộc món. | Món mới: thẻ món, ba câu hỏi và việc mở bán
-Mới: Hệ thống chia việc mở bán cho Bếp, Thu mua, Marketing, Sales theo ngày mở bán, tự đánh dấu việc đã xong và nhắc riêng người phụ trách. | Việc mở bán món mới: từng bước và phiếu phải mở
-Mới: Mỗi việc mở bán chia sẵn từng bước, bấm nút là mở đúng phiếu với món điền sẵn. Thu mua thấy hộp, đế nào thiếu, đặt bao nhiêu, trễ nhất ngày nào. | Việc mở bán món mới: từng bước và phiếu phải mở
-Mới: Thông báo gắn được nút mở thẳng màn cần làm. | Soạn thông báo, giao việc và nhắc người chưa làm
-Mới: Thông báo soạn được chữ đậm, nghiêng, màu, danh sách, hình. Bảng ghim chỉ hiện tiêu đề, bấm vào ra đủ nội dung. | Soạn thông báo, giao việc và nhắc người chưa làm
-Mới: Thông báo ghi được Việc cần làm và Hạn. Tờ ghim lắc khi chưa đọc hoặc sắp tới hạn mà chưa xong. | Bảng thông báo ở phân hệ Nhân sự
-Mới: Người đăng xem được ai chưa đọc, ai chưa xong, ai đang hỏi và nhắc riêng những người đó. | Soạn thông báo, giao việc và nhắc người chưa làm
+Mới: Thông báo soạn được chữ màu, hình, nút mở màn, Việc cần làm và Hạn. Người đăng xem ai chưa đọc, chưa xong rồi nhắc riêng. | Soạn thông báo, giao việc và nhắc người chưa làm
 Việc Bếp / Kho: Mở thẻ Món mới, bấm Xác nhận để chốt dị ứng, hạn dùng, bảo quản. Chụp phiếu công thức gửi Kế toán trước hạn. | Món mới chưa có công thức thì chưa Ra ca
 Việc Marketing: Tải ảnh, sửa mô tả món mới ở trình biên tập web, không cần canh ngày để bật. | Món mới tự lên web đúng ngày mở bán
 Việc Kế toán / Thu mua: Duyệt phiếu công thức món mới Bếp gửi từ hôm trước trước khi Ra ca. | Món mới chưa có công thức thì chưa Ra ca

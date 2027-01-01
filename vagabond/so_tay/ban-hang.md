@@ -3717,7 +3717,7 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 - Đơn khách tự lấy, đơn đã huỷ thì không gửi. Khách hẹn tự lấy rồi đổi sang giao tận nơi thì có gửi.
 - Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
 - Khách không dùng Zalo hoặc chặn tin: hệ thống gửi qua WhatsApp, ô Lý do ghi rõ. Meta chưa duyệt mẫu vgb_dang_giao thì đơn ghi Lỗi, Sales chép link gửi khách.
-- Trạng thái Chua ro: đã gọi Zalo hoặc WhatsApp nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
+- Trạng thái Chua ro: đã gọi Zalo hoặc WhatsApp mà không có trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
 
 ## Đơn từ chat: link giao hàng tự gửi Zalo khi chat không gửi được
 Từ khoá: đơn chat, khung chat hết hạn, nhóm chat, link theo dõi, tin đang giao, Zalo dự phòng, WhatsApp

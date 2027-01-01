@@ -131,7 +131,7 @@ def _man_buoc():
 	ma = s[s.index("var BTB_DAU ="):s.index("/* THUẦN: việc mở bán của các bộ phận.")]
 	xk = doc("public/js/bep/45-xuat-kho-them.js")
 	ma += xk[xk.index("function xktNbMoi("):xk.index("async function scrXkNbNew()")]
-	la("chỉ một chỗ xoá trắng phiếu xuất dùng nội bộ", (xk.count("XKT.nb.gio = []"), xk.count("onFab: function () { xktNbMoi(); }")), (0, 1))
+	la("chỉ một chỗ xoá trắng phiếu xuất dùng nội bộ", (xk.count("XKT.nb.gio = []"), xk.count("      xktNbMoi(san);\n    }")), (0, 1))
 	import re
 	loai = set(re.findall(r'\bk="(\w+)"', may))
 	la("loại bước app chưa biết mở", sorted(k for k in loai if "m.k === '%s'" % k not in ma and k != "dua_web"), [])
