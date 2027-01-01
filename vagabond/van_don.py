@@ -2893,7 +2893,7 @@ def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, gh
 			"trang_thai": ["!=", "Từ chối"]}, "name", for_update=True)
 		if cu:
 			return cu
-	for u in (file_url, anh_km if sach["so_km"] else None):
+	for u in (file_url, anh_km if sach["so_km"] is not None else None):
 		so_xe.kiem_anh(u)
 	doc = frappe.get_doc(
 		{
@@ -2906,7 +2906,7 @@ def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, gh
 			"nha_cung_cap": nha_cung_cap,
 			"ghi_chu": ghi_chu,
 			"anh_hoa_don": file_url,
-			"anh_km": anh_km if sach["so_km"] else None,
+			"anh_km": anh_km if sach["so_km"] is not None else None,
 			**sach,
 		}
 	)
@@ -3139,6 +3139,7 @@ def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
 		 "Nơi chi", "Trạng thái", "Ngày hoàn ứng", "Ghi chú", "Ghi chú duyệt",
 		 "Xe", "Số km", "Số lít", "Hạng mục", "Cần xem lại"],
 	]
+	from vagabond import so_xe
 	_phan_xe(ds)
 	for r in ds:
 		bang.append([
@@ -3146,7 +3147,7 @@ def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
 			flt(r.so_tien), r.so_hoa_don or "", r.nha_cung_cap or "",
 			r.trang_thai or "", str(r.ngay_hoan_ung or ""),
 			r.ghi_chu or "", r.ghi_chu_duyet or "",
-			r.get("ten_xe") or "", r.so_km or "", r.so_lit or "", r.hang_muc or "", " ".join(r.get("canh_bao") or []),
+			r.get("ten_xe") or "", "" if so_xe.doc_km(r.so_km) is None else so_xe.doc_km(r.so_km), r.so_lit or "", r.hang_muc or "", " ".join(r.get("canh_bao") or []),
 		])
 	bang.append([])
 	bang.append(["TỔNG", "", "", "", sum(flt(r.so_tien) for r in ds)])

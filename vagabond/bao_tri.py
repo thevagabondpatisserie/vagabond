@@ -330,13 +330,18 @@ def chuan_may(d, diem_co, bo_phan_co=None):
 def chuan_o_xe(d):
 	"""Các ô chỉ có ở nhóm Xe giao hàng; máy khác thì để trống hết. Trả (sạch, lỗi). THUẦN."""
 	sach, loi = {"bien_so": " ".join(str(d.get("bien_so") or "").upper().split())[:20]}, []
-	for k, ten, tran, le in (("dung_tich_binh", "Dung tích bình xăng", 100, True), ("km_dau", "Số km hiện tại", so_xe.KM_TOI_DA, False),
-			("km_nhot", "Thay nhớt mỗi bao nhiêu km", 20000, False)):
+	for k, ten, tran, le in (("dung_tich_binh", "Dung tích bình xăng", 100, True), ("km_nhot", "Thay nhớt mỗi bao nhiêu km", 20000, False)):
 		try:
 			sach[k] = so_xe.doc_so(d.get(k) or None, tran, le) or 0
 		except ValueError as e:
 			sach[k] = 0
 			loi.append("%s: %s." % (ten, e))
+	try:
+		n = so_xe.doc_km(d.get("km_dau"))
+		sach["km_dau"] = "" if n is None else str(n)
+	except ValueError as e:
+		sach["km_dau"] = ""
+		loi.append("Số km hiện tại: %s." % e)
 	for k, ten in (("han_bao_hiem", "Hạn bảo hiểm"), ("han_kiem_dinh", "Hạn kiểm định")):
 		n = ngay(d.get(k))
 		if d.get(k) and n is None:
@@ -385,11 +390,11 @@ def chuan_ghi(loai, d, hom_nay):
 		sach["can_chuyen_hang"] = 1 if d.get("con_hang") == CON_HANG else 0
 	if loai in (so_xe.GHI_DUONG, so_xe.GHI_KM):
 		try:
-			sach["so_km"] = so_xe.doc_so(d.get("so_km"), so_xe.KM_TOI_DA)
+			sach["so_km"] = so_xe.doc_km(d.get("so_km"))
 		except ValueError as e:
 			sach["so_km"] = None
 			loi.append("Số km: %s." % e)
-		if loai == so_xe.GHI_KM and not sach["so_km"] and not loi:
+		if loai == so_xe.GHI_KM and sach["so_km"] is None and not loi:
 			loi.append("Chụp đồng hồ hoặc gõ số km.")
 		if loai == so_xe.GHI_DUONG:
 			hm = so_xe.ds_hang_muc(d.get("hang_muc"))
@@ -811,6 +816,10 @@ def chi_tiet(name):
 	ghi = frappe.get_all(DT_GHI, filters={"thiet_bi": name}, fields=["name", "loai_ghi", "ngay", "luc", "ho_ten",
 		"anh_truoc", "anh_sau", "anh", "loi", "ghi_chu", "so_tien", "de_nghi_chi", "tho", "can_chuyen_hang"],
 		order_by="luc desc", limit_page_length=0)
+	xe = so_xe.chi_tiet_xe(name) if d["nhom"] == so_xe.NHOM_XE else None
+	if xe is not None and "lich_su" not in xe:
+		# Người không giữ xe: chỉ thấy máy hỏng gì để khỏi báo trùng. Tiền, hoá đơn, người làm thì không.
+		ghi = [g if g.loai_ghi == GHI_HONG else frappe._dict({k: g.get(k) for k in ("name", "loai_ghi", "ngay", "luc")}) for g in ghi]
 	tong, lan = chi_phi_nam(ghi, nowdate())
 	d.update({k: str(m.get(k) or "") for k in ("dung_tich_binh", "km_dau", "km_nhot", "han_bao_hiem", "han_kiem_dinh")})
 	d.update({"tho": m.tho or "", "ten_tho": frappe.db.get_value("Supplier", m.tho, "supplier_name") if m.tho else "",
@@ -822,7 +831,7 @@ def chi_tiet(name):
 		"con_bao_hanh": 1 if con_bao_hanh(d["bao_hanh_toi"], nowdate()) else 0,
 		"mua": thiet_bi_mua.nguon_mua(m), "ngung_theo": m.ngung_theo or "",
 		"ban_giao": _ban_giao_cua(name), "co_tem": tai_san_ban_giao_mod().co_tem_cua(d["nhom"])["k"],
-		"xe": so_xe.chi_tiet_xe(name) if d["nhom"] == so_xe.NHOM_XE else None,
+		"xe": xe,
 		"ghi": [dict(g, luc=str(g.luc or "")[:16], ngay=str(g.ngay or ""), so_tien=flt(g.so_tien)) for g in ghi]})
 	return d
 

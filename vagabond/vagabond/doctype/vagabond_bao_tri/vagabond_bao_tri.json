@@ -108,8 +108,9 @@
    "label": "Ghi chú"
   },
   {
+   "description": "Để trống là chưa biết, 0 là xe mới.",
    "fieldname": "so_km",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "Số km xe"
   },
   {
@@ -136,7 +137,7 @@
   }
  ],
  "links": [],
- "modified": "2027-01-01 09:00:00.000000",
+ "modified": "2027-01-01 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bao Tri",

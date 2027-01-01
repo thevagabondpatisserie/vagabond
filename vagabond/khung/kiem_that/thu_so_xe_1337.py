@@ -71,7 +71,7 @@ def _vong_doi():
 			cp = vd.tao_chi_phi(sx.XANG, 100000, ngay=ngay(-10), file_url=a1, xe=xe, so_km="10600", so_lit="4,5", anh_km=a2)
 			nen._DA_TAO.append(("Chi Phi Shipper", cp))
 			la("gửi lại cùng ảnh trả đúng khoản cũ", vd.tao_chi_phi(sx.XANG, 100000, ngay=ngay(-10), file_url=a1, xe=xe, so_km="10600", so_lit="4,5"), cp)
-			la("ô trên khoản khai", frappe.db.get_value("Chi Phi Shipper", cp, ["xe", "so_km", "so_lit", "trang_thai", "shipper"]), (xe, 10600, 4.5, "Chờ duyệt", u1))
+			la("ô trên khoản khai", frappe.db.get_value("Chi Phi Shipper", cp, ["xe", "so_km", "so_lit", "trang_thai", "shipper"]), (xe, "10600", 4.5, "Chờ duyệt", u1))
 			la("hai ảnh gắn đúng khoản", [frappe.db.get_value("File", f, "attached_to_name") for f in (f1, f2)], [cp, cp])
 			ds = vd.chi_phi_danh_sach()
 			la("người giữ xe chỉ thấy khoản của mình", {x["shipper"] for x in ds["rows"]}, {u1})
@@ -105,6 +105,16 @@ def _vong_doi():
 			ct = bt.chi_tiet(xe)
 			la("thay nhớt xong thì hết trễ", {x["k"]: x["tt"] for x in ct["xe"]["muc"]}["nhot"], sx.DUNG)
 			la("lịch sử gộp đủ ba dòng, chi 12 tháng", (len(ct["xe"]["lich_su"]), ct["xe"]["tong"]["nam_tien"]), (3, 250000))
+			# Codex PR 1413: nhật ký máy nằm ngoài khối xe cũng mang tiền, người không giữ xe không được thấy.
+			frappe.set_user(u2)
+			ct = bt.chi_tiet(xe)
+			la("người không giữ xe: nhật ký không có tiền, người làm, ảnh", ([sorted(k for k, v in g.items() if v) for g in ct["ghi"]], ct["chi_phi_nam"], "150000" in frappe.as_json(ct)),
+				([["loai_ghi", "luc", "name", "ngay"]] * 2, 0, False))
+			frappe.set_user(goc)
+			la("Kho vẫn thấy tiền trong nhật ký", max(g["so_tien"] for g in bt.chi_tiet(xe)["ghi"]), 150000)
+			m0 = bt.luu_may(du_lieu={"ten_may": "Xe mới %s" % tag, "loai": "Xe số", "nhom": sx.NHOM_XE, "diem": "KIEM838", "bo_phan_dung": bp["quay"],
+				"bien_so": "MOI %s" % tag, "km_dau": "0"})
+			la("xe mới 0 km lưu rồi đọc lại vẫn là 0", (m0["km_dau"], m0["xe"]["km_cuoi"]), ("0", 0))
 			vd.duyet_chi_phi(cp, "tu_choi", ghi_chu="ca kiểm")
 			la("khoản bị từ chối rời lịch sử xe", bt.chi_tiet(xe)["xe"]["tong"]["nam_tien"], 150000)
 			la("không có bút toán nào", frappe.db.count("GL Entry"), so_gl)

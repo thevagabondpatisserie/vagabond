@@ -57,17 +57,23 @@ def ngay(v):
 		return None
 
 
-def doc_so(v, toi_da, le=False):
-	"""Số người gõ hoặc máy đọc: trống là None, sai dạng hay ngoài khoảng thì ValueError. THUẦN."""
+def doc_so(v, toi_da, le=False, tu_0=False):
+	"""Số người gõ hoặc máy đọc: trống là None, sai dạng hay ngoài khoảng thì ValueError. tu_0: nhận cả 0. THUẦN."""
 	if v is None or str(v).strip() == "":
 		return None
 	try:
 		n = float(str(v).strip().replace(",", ".") if le else str(v).strip())
 	except ValueError:
 		raise ValueError("không đọc được số %s" % str(v)[:20])
-	if not 0 < n <= toi_da:
+	if not (0 <= n <= toi_da if tu_0 else 0 < n <= toi_da):
 		raise ValueError("số %s nằm ngoài khoảng cho phép" % str(v)[:20])
 	return round(n, 2) if le else int(round(n))
+
+
+def doc_km(v):
+	"""Số km trên đồng hồ. Xe mới là 0 km, khác với chưa biết (None): mọi chỗ so bằng "is None". Ô trên sổ là Data vì ô Int
+	của Frappe lưu trống thành 0. THUẦN."""
+	return doc_so(v, KM_TOI_DA, tu_0=True)
 
 
 def ds_hang_muc(v):
@@ -91,12 +97,12 @@ def danh_dau_km(ds, km_dau=None, ngay_khai=None):
 	"""Số km nào tin được: không lùi, không nhảy quá KM_MOI_NGAY_TOI_DA mỗi ngày. Ghi km_ok vào từng dòng, trả
 	[(ngày, km)] tin được. Một lần gõ nhầm vì thế không làm hỏng hạn nhớt và mức xăng của cả xe. THUẦN."""
 	ra, khai = [], ngay(ngay_khai)
-	cho = [(khai, int(km_dau))] if km_dau and khai else []
+	cho = [(khai, int(km_dau))] if km_dau is not None and khai else []
 	for e in ds:
 		n = ngay(e.get("ngay"))
 		while cho and n and cho[0][0] <= n:
 			_them_moc(ra, *cho.pop())
-		if e.get("km") and n:
+		if e.get("km") is not None and n:
 			e["km_ok"] = _them_moc(ra, n, int(e["km"]))
 	while cho:
 		_them_moc(ra, *cho.pop())
@@ -229,7 +235,7 @@ def xet_khoan(e, truoc, xe, gia, giu=None):
 	e: khoản đang xét; truoc: mọi chuyện của xe trước nó (đã danh_dau_km); gia: giá xăng quanh ngày đó;
 	giu: {user, ten} người đang giữ xe. Trả danh sách câu."""
 	ra, n = [], ngay(e.get("ngay"))
-	if e.get("km") and e.get("km_ok") is False:
+	if e.get("km") is not None and e.get("km_ok") is False:
 		cu = [x["km"] for x in truoc if x.get("km_ok")] or [xe.get("km_dau") or 0]
 		ra.append("Số km %s không khớp lần trước (%s km), xem lại ảnh đồng hồ." % (so_vn(e["km"]), so_vn(cu[-1])))
 	if giu and giu.get("user") and e.get("nguoi") and giu["user"] != e["nguoi"]:
@@ -304,9 +310,9 @@ def tong_ket(xe, ds, moc, hom_nay):
 def chuan_khoan(d):
 	"""Các ô về xe trên một khoản khai. Trả (sạch, lỗi). Ô nào trống thì bỏ trống, không bắt buộc. THUẦN."""
 	loi, sach = [], {}
-	for k, ten, tran, le in (("so_km", "Số km", KM_TOI_DA, False), ("so_lit", "Số lít", LIT_TOI_DA, True)):
+	for k, ten, doc in (("so_km", "Số km", doc_km), ("so_lit", "Số lít", lambda v: doc_so(v, LIT_TOI_DA, True))):
 		try:
-			sach[k] = doc_so(d.get(k), tran, le)
+			sach[k] = doc(d.get(k))
 		except ValueError as e:
 			sach[k] = None
 			loi.append("%s: %s." % (ten, e))
@@ -326,9 +332,9 @@ def chuan_doc(v, kieu, hom_nay=None):
 	v = (v if isinstance(v, dict) else lay_json(v)) or {}
 	ra = {}
 
-	def so(k, tran, le=False):
+	def so(k, tran, le=False, tu_0=False):
 		try:
-			n = doc_so(v.get(k), tran, le)
+			n = doc_so(v.get(k), tran, le, tu_0)
 		except ValueError:
 			n = None
 		if n is not None:
@@ -340,7 +346,7 @@ def chuan_doc(v, kieu, hom_nay=None):
 			ra[k] = t
 
 	if kieu == "dong_ho":
-		so("so_km", KM_TOI_DA)
+		so("so_km", KM_TOI_DA, tu_0=True)
 	elif kieu == "ca_vet":
 		chu("bien_so", 20)
 		chu("hang", 80)
@@ -392,7 +398,7 @@ def ds_xe(ten=None, ca_ngung=False):
 		loc["ngung"] = 0
 	ra = {}
 	for r in frappe.get_all(DT_MAY, filters=loc, fields=TRUONG_XE, order_by="ten_may asc", limit_page_length=0):
-		ra[r.name] = {"name": r.name, "ten_may": r.ten_may, "loai": r.loai, "bien_so": r.bien_so or "", "km_dau": cint(r.km_dau),
+		ra[r.name] = {"name": r.name, "ten_may": r.ten_may, "loai": r.loai, "bien_so": r.bien_so or "", "km_dau": doc_km(r.km_dau),
 			"km_nhot": cint(r.km_nhot) or KM_NHOT, "dung_tich_binh": flt(r.dung_tich_binh), "gia_tri": flt(r.gia_tri),
 			"ngay_khai": r.creation, "han_bao_hiem": r.han_bao_hiem, "han_kiem_dinh": r.han_kiem_dinh}
 	return ra
@@ -406,12 +412,12 @@ def su_kien(ten):
 	for r in frappe.get_all(DT_CP, filters={"xe": ["in", list(ra)], "trang_thai": ["!=", TU_CHOI]}, fields=["name", "xe", "ngay", "creation",
 			"loai", "so_tien", "so_lit", "so_km", "hang_muc", "shipper", "ghi_chu", "nha_cung_cap", "anh_hoa_don", "trang_thai"], limit_page_length=0):
 		ra[r.xe].append({"ma": r.name, "nguon": "khai", "ngay": str(r.ngay), "luc": str(r.creation), "loai": r.loai, "tien": flt(r.so_tien),
-			"lit": flt(r.so_lit) or None, "km": cint(r.so_km) or None, "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.shipper,
+			"lit": flt(r.so_lit) or None, "km": doc_km(r.so_km), "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.shipper,
 			"ghi_chu": r.ghi_chu or "", "noi": r.nha_cung_cap or "", "anh": r.anh_hoa_don or "", "tt": r.trang_thai, "sua": r.loai in LOAI_SUA})
 	for r in frappe.get_all(DT_GHI, filters={"thiet_bi": ["in", list(ra)]}, fields=["name", "thiet_bi", "ngay", "luc", "loai_ghi", "so_tien",
 			"so_km", "hang_muc", "nguoi", "ho_ten", "ghi_chu", "loi", "anh"], limit_page_length=0):
 		ra[r.thiet_bi].append({"ma": r.name, "nguon": "kho", "ngay": str(r.ngay), "luc": str(r.luc), "loai": r.loai_ghi, "tien": flt(r.so_tien),
-			"lit": None, "km": cint(r.so_km) or None, "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.nguoi, "ten": r.ho_ten or "",
+			"lit": None, "km": doc_km(r.so_km), "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.nguoi, "ten": r.ho_ten or "",
 			"ghi_chu": " · ".join([x for x in (r.loi, r.ghi_chu) if x]), "noi": "", "anh": r.anh or "", "tt": "", "sua": r.loai_ghi in (GHI_DUONG, "Đã sửa")})
 	for ds in ra.values():
 		ds.sort(key=lambda e: (e["ngay"], e["luc"]))

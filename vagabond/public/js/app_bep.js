@@ -34077,7 +34077,7 @@ function cpKhoiXe(ds) {
     }).join('');
     return '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:10px;align-items:center;min-height:44px"><div style="font-size:24px">🛵</div>' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ten) + '</div><div style="font-size:13px;color:#4b5563">Xe bạn đang giữ' +
-      (x.km ? ' · ' + money(x.km) + ' km' : '') + '</div></div><button class="btn gh" data-cpxe="' + h(x.ma) + '" style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px">Sổ xe</button></div>' +
+      (x.km != null ? ' · ' + money(x.km) + ' km' : '') + '</div></div><button class="btn gh" data-cpxe="' + h(x.ma) + '" style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px">Sổ xe</button></div>' +
       (muc || '<div style="font-size:13.5px;color:#05603a;margin-top:4px">Nhớt, kiểm tra, giấy tờ đều còn hạn.</div>') + '</div>';
   }).join('');
 }
@@ -34137,7 +34137,7 @@ async function scrVdChiPhi() {
         (kq.hang_muc || []).map(function (x) { return posChipNut('data-cphm="' + h(x) + '"', h(x), (cpTay.hm || []).indexOf(x) >= 0, false, '#0f766e'); }).join('') + '</div></div>' : '') +
       '<div style="display:flex;gap:10px">' + cpO('cptTien', 'Số tiền (đ)', cpTay.tien, 'data-oso="tien" inputmode="numeric"', 'Ví dụ: 100.000') +
       (cpTay.loai === 'Đổ xăng' ? cpO('cptLit', 'Số lít', cpTay.lit, 'data-oso="1" inputmode="decimal"', 'trên hoá đơn') : '') + '</div>' +
-      '<div style="display:flex;gap:10px">' + (xeChon ? cpO('cptKm', 'Số km đồng hồ', cpTay.km, 'data-oso="tien" inputmode="numeric"', xeChon.km ? 'lần trước ' + money(xeChon.km) : 'Ví dụ: 12.500') : '') +
+      '<div style="display:flex;gap:10px">' + (xeChon ? cpO('cptKm', 'Số km đồng hồ', cpTay.km, 'data-oso="tien" inputmode="numeric"', xeChon.km != null ? 'lần trước ' + money(xeChon.km) : 'Ví dụ: 12.500') : '') +
       cpO('cptNgay', 'Ngày chi', cpTay.ngay || today(), 'type="date" max="' + today() + '"', '') + '</div>' +
       cpO('cptNoi', 'Nơi chi', cpTay.noi, '', 'Ví dụ: Petrolimex CHXD 25') +
       '<div style="display:flex;gap:10px">' + cpO('cptShd', 'Số hoá đơn', cpTay.shd, '', 'nếu có') + cpO('cptGhiChu', 'Ghi chú', cpTay.ghichu, '', 'nếu có') + '</div>' +
@@ -34188,7 +34188,7 @@ async function scrVdChiPhi() {
       '<div class="ht"><div class="h1">' + h(r.loai) + ' · ' + money(r.so_tien) + ' đ</div>' +
       '<div class="h2">' + vn + ' · ' + h(r.ten_nguoi || (r.shipper || '').split('@')[0]) + ' · ' + h(r.trang_thai) + (r.so_hoa_don ? ' · HĐ ' + h(r.so_hoa_don) : '') + '</div>' +
       (r.nha_cung_cap ? '<div class="h2">' + h(r.nha_cung_cap) + '</div>' : '') +
-      (r.ten_xe ? '<div class="h2">' + h([r.ten_xe, r.so_km ? money(r.so_km) + ' km' : '', r.so_lit ? String(r.so_lit).replace('.', ',') + ' lít' : '', r.hang_muc].filter(Boolean).join(' · ')) + '</div>' : '') +
+      (r.ten_xe ? '<div class="h2">' + h([r.ten_xe, r.so_km != null && r.so_km !== '' ? money(r.so_km) + ' km' : '', r.so_lit ? String(r.so_lit).replace('.', ',') + ' lít' : '', r.hang_muc].filter(Boolean).join(' · ')) + '</div>' : '') +
       (r.canh_bao || []).map(function (c) { return '<div class="h2" style="color:#7a3306;font-size:13px;line-height:1.4">⚠️ ' + h(c) + '</div>'; }).join('') +
       (r.ghi_chu_duyet ? '<div class="h2" style="color:#b3261e">' + h(r.ghi_chu_duyet) + '</div>' : '') + '</div>' +
       '<div style="flex:none">' + (r.anh_hoa_don ? '<a href="' + h(r.anh_hoa_don) + '" target="_blank" aria-label="Xem ảnh hoá đơn" style="flex:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px">📷</a>' : '') +
@@ -73749,7 +73749,7 @@ function tbiKhoiXe(x, may) {
   var b = '<div class="sec">Hạn bảo dưỡng, bảo hiểm</div><div class="card" style="padding:4px 13px 8px">' + (x.muc || []).map(function (m, i) {
     var c = TT[m.tt] || TT.dung;
     return '<div style="display:flex;gap:10px;align-items:center;padding:9px 0;min-height:44px' + (i ? ';border-top:1px solid #f1f5f9' : '') + '"><div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:700">' + h(m.cau) + '</div>' +
-      '<div style="font-size:13px;color:#4b5563">' + h((m.lan_cuoi ? 'Lần trước ' + dmy(m.lan_cuoi.ngay) + (m.lan_cuoi.km ? ', ' + money(m.lan_cuoi.km) + ' km' : '') : m.k === 'bao_hiem' || m.k === 'kiem_dinh' ? 'Hạn ' + dmy(m.han) : 'Chưa ghi lần nào, tính từ ngày khai xe')) + '</div></div>' +
+      '<div style="font-size:13px;color:#4b5563">' + h((m.lan_cuoi ? 'Lần trước ' + dmy(m.lan_cuoi.ngay) + (m.lan_cuoi.km != null ? ', ' + money(m.lan_cuoi.km) + ' km' : '') : m.k === 'bao_hiem' || m.k === 'kiem_dinh' ? 'Hạn ' + dmy(m.han) : 'Chưa ghi lần nào, tính từ ngày khai xe')) + '</div></div>' +
       tbiChipChu(c[0], c[1]) + '</div>';
   }).join('') + '</div>';
   if (x.giay) {
@@ -73764,7 +73764,7 @@ function tbiKhoiXe(x, may) {
   if (!t) return b;
   b += '<div class="sec">Xăng và chi phí</div><div class="card" style="padding:4px 13px 10px">' +
     (t.khuyen || []).map(function (c) { return '<div style="margin:8px 0;padding:9px 11px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:14px;line-height:1.5;color:#7a3306">⚠️ ' + h(c) + '</div>'; }).join('') +
-    tbiDong2('Số km hiện nay', x.km ? 'khoảng ' + money(x.km) : 'chưa có', x.km_cuoi ? 'Ghi lần cuối ' + money(x.km_cuoi) + ' km ngày ' + dmy(x.km_ngay) : 'Chụp đồng hồ khi đổ xăng hoặc bấm Ghi số km') +
+    tbiDong2('Số km hiện nay', x.km != null ? 'khoảng ' + money(x.km) : 'chưa có', x.km_cuoi != null ? 'Ghi lần cuối ' + money(x.km_cuoi) + ' km ngày ' + dmy(x.km_ngay) : 'Chụp đồng hồ khi đổ xăng hoặc bấm Ghi số km') +
     tbiDong2('Xăng 30 ngày', money(t.xang_tien) + ' đ', t.xang_lan + ' lần đổ') +
     tbiDong2('Mức xăng', t.l100 ? le(t.l100) + ' lít/100 km' : 'chưa đủ số', t.l100 ? (t.l100_quen ? 'Mức quen của xe ' + le(t.l100_quen) + ' lít' : 'Chưa đủ 7 lần đổ để biết mức quen') : 'Cần 4 lần đổ xăng có ghi số km') +
     (t.km30 || t.km_giao ? tbiDong2('Km chạy 30 ngày', t.km30 ? money(t.km30) + ' km' : 'chưa có', t.km_giao ? 'Các chặng giao máy xếp: ' + money(t.km_giao) + ' km, chỉ tính lượt đi' : '') : '') +
@@ -73776,7 +73776,7 @@ function tbiLichSuXe(ds, may) {
   var b = '<div class="sec">Lịch sử xe' + (ds.length ? ' · ' + ds.length : '') + '</div>';
   if (!ds.length) return b + '<div class="emp"><div class="e2">Chưa có lần đổ xăng, sửa xe nào ghi cho xe này. Khai chi phí thì chọn đúng xe là hiện ở đây.</div></div>';
   return b + '<div class="card" style="padding:0;overflow:hidden">' + ds.slice(0, 60).map(function (g) {
-    var phu = [g.km ? money(g.km) + ' km' : '', g.lit ? String(g.lit).replace('.', ',') + ' lít' : '', g.noi, g.ghi_chu, g.ten].filter(Boolean).join(' · ');
+    var phu = [g.km != null ? money(g.km) + ' km' : '', g.lit ? String(g.lit).replace('.', ',') + ' lít' : '', g.noi, g.ghi_chu, g.ten].filter(Boolean).join(' · ');
     return '<div style="display:flex;gap:10px;align-items:center;padding:11px 13px;border-top:1px solid #f1f5f9;min-height:48px"><div style="font-size:20px">' + (g.loai === 'Đổ xăng' ? '⛽' : g.loai === 'Báo hỏng' ? '⚠️' : g.loai === 'Ghi km' ? '🧭' : '🔧') + '</div>' +
       '<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:700">' + h(dmy(g.ngay)) + ' · ' + h((g.hang_muc || []).join(', ') || g.loai) + '</div>' +
       '<div style="font-size:13px;color:#4b5563;line-height:1.4">' + h(phu) + '</div>' + (g.km_sai ? '<div style="font-size:13px;color:#7a3306">Số km không khớp lần trước, máy không dùng để tính.</div>' : '') +
@@ -75002,7 +75002,7 @@ function scrTbiGhi(may, loai) {
   }
   if (loai === 'Bảo dưỡng' || loai === 'Ghi km') {
     var oKm = tbiNhan('Số km trên đồng hồ', loai === 'Ghi km' ? '' : 'để máy tính lần sau') +
-      '<input class="nt" id="tbiGKm" data-oso="tien" inputmode="numeric" placeholder="' + (d.xe && d.xe.km_cuoi ? 'Lần trước ' + money(d.xe.km_cuoi) : 'Ví dụ: 12.500') + '" value="' + h(g.so_km) + '" style="height:46px">' +
+      '<input class="nt" id="tbiGKm" data-oso="tien" inputmode="numeric" placeholder="' + (d.xe && d.xe.km_cuoi != null ? 'Lần trước ' + money(d.xe.km_cuoi) : 'Ví dụ: 12.500') + '" value="' + h(g.so_km) + '" style="height:46px">' +
       (g.cau_doc ? '<div style="font-size:13px;color:#4b5563;margin-top:5px">' + h(g.cau_doc) + '</div>' : '');
     b += (loai === 'Bảo dưỡng' ? tbiNhan('Đã làm gì', 'chọn được nhiều') + tbiChipChon('hang_muc', TBI.cai.hang_muc_xe || [], g.hang_muc || []) +
       tbiNhan('Ngày làm', 'ghi bù tối đa 30 ngày') + '<input class="nt" id="tbiGNgay" type="date" value="' + h(g.ngay) + '" max="' + h(tbiHomNay()) + '" style="height:46px">' : '') +
@@ -75057,8 +75057,8 @@ function scrTbiGhi(may, loai) {
     try { kq = await api('vagabond.so_xe.doc_anh', { anh: u, kieu: 'dong_ho' }); } catch (e) { loi = errMsg(e); }
     if (!tbiConDung(dau) || TBI.g !== g) return;
     tbiDocGhi();
-    if (kq && kq.so_km && !String(g.so_km || '').trim()) { g.so_km = String(kq.so_km); g.cau_doc = 'App đọc được ' + money(kq.so_km) + ' km. Xem lại, sai thì sửa.'; }
-    else g.cau_doc = kq && kq.so_km ? 'App đọc được ' + money(kq.so_km) + ' km, giữ số bạn đã gõ.' : 'Không đọc được số, gõ tay.' + (loi ? ' (' + loi + ')' : '');
+    if (kq && kq.so_km != null && !String(g.so_km || '').trim()) { g.so_km = String(kq.so_km); g.cau_doc = 'App đọc được ' + money(kq.so_km) + ' km. Xem lại, sai thì sửa.'; }
+    else g.cau_doc = kq && kq.so_km != null ? 'App đọc được ' + money(kq.so_km) + ' km, giữ số bạn đã gõ.' : 'Không đọc được số, gõ tay.' + (loi ? ' (' + loi + ')' : '');
     scrTbiGhi(may, loai);
   };
   o = bx.querySelector('#tbiGTho');

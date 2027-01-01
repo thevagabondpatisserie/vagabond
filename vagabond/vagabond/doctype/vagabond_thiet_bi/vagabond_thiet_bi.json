@@ -237,8 +237,9 @@
    "precision": "1"
   },
   {
+   "description": "Để trống là chưa biết, 0 là xe mới.",
    "fieldname": "km_dau",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "Số km lúc khai xe"
   },
   {
@@ -304,7 +305,7 @@
   }
  ],
  "links": [],
- "modified": "2027-01-01 09:30:00.000000",
+ "modified": "2027-01-01 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

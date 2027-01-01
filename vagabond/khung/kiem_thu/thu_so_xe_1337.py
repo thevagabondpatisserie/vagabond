@@ -43,7 +43,7 @@ def _km():
 	la("dòng tin được", [e["km_ok"] for e in ds], [True, False, False, True])
 	la("mốc", [x[1] for x in moc], [10000, 12000, 12500])
 	la("không có dòng nào thì vẫn có mốc lúc khai", sx.danh_dau_km([], 10000, "2027-01-01"), [(datetime.date(2027, 1, 1), 10000)])
-	la("chưa khai km thì trống", sx.danh_dau_km([], 0, "2027-01-01"), [])
+	la("chưa khai km thì trống", sx.danh_dau_km([], None, "2027-01-01"), [])
 	la("đổ cùng ngày khai xe", len(sx.danh_dau_km([_xang("2027-01-01", 10050)], 10000, "2027-01-01")), 2)
 
 
@@ -56,8 +56,13 @@ def _nhot_han():
 	la("thay xong thì hết trễ", _han(_xe(km_dau=19000, ngay_khai="2027-05-20"), ds)["nhot"]["tt"], sx.DUNG)
 	ds = [_nhot("2027-06-01", 20000), _xang("2027-06-30", 21800)]
 	la("còn dưới 300 km là sắp tới hạn", _han(_xe(km_dau=19000, ngay_khai="2027-05-20"), ds)["nhot"]["tt"], sx.SAP)
-	la("xe ít chạy thì theo 180 ngày", _han(_xe(km_dau=0), [_nhot("2026-12-20", None)])["nhot"]["tt"], sx.QUA)
-	la("không có km vẫn ra hạn theo ngày", _han(_xe(km_dau=0, ngay_khai="2027-06-29"), [])["nhot"]["con_ngay"], 179)
+	la("xe ít chạy thì theo 180 ngày", _han(_xe(km_dau=None), [_nhot("2026-12-20", None)])["nhot"]["tt"], sx.QUA)
+	la("không có km vẫn ra hạn theo ngày", _han(_xe(km_dau=None, ngay_khai="2027-06-29"), [])["nhot"]["con_ngay"], 179)
+	# Codex PR 1413: xe mới 0 km là mốc thật, không phải "chưa biết".
+	ds = [_xang("2027-05-30", 500), _xang("2027-06-29", 2000)]
+	la("xe mới 0 km, chạy 2.000 km là tới hạn nhớt đầu tiên", _han(_xe(km_dau=0, ngay_khai="2027-05-20"), ds)["nhot"]["tt"], sx.QUA)
+	la("chưa biết số km thì tính từ lần ghi đầu", _han(_xe(km_dau=None, ngay_khai="2027-05-20"), ds)["nhot"]["tt"], sx.DUNG)
+	la("lần thay nhớt ghi 0 km vẫn là mốc", _han(_xe(km_dau=None, ngay_khai="2027-05-20"), [_nhot("2027-05-20", 0)] + ds)["nhot"]["lan_cuoi"]["km"], 0)
 	la("xe điện không có nhớt, hộp số", sorted(_han(_xe(loai=sx.XE_DIEN), [])), ["kiem_tra"])
 	la("xe số không có dầu hộp số", sorted(_han(_xe(loai=sx.XE_SO), [])), ["kiem_tra", "nhot"])
 
@@ -144,21 +149,24 @@ def _khoan():
 	la("xe riêng", (s["so_km"], s["so_lit"], s["xe"], s["hang_muc"], loi), (None, None, None, "Phanh, Vỏ, ruột xe", []))
 	la("đọc ngược hạng mục có dấu phẩy", sx.ds_hang_muc("Phanh, Vỏ, ruột xe"), ["Phanh", "Vỏ, ruột xe"])
 	la("số sai thì có lỗi", len(sx.chuan_khoan({"loai": sx.XANG, "xe": "x", "so_km": "-5"})[1]), 1)
+	la("0 km là số đã ghi, không phải để trống", [sx.chuan_khoan({"loai": sx.XANG, "xe": "x", "so_km": v})[0]["so_km"] for v in ("0", 0, "", None)], [0, 0, None, None])
+	la("máy đọc đồng hồ ra 0", sx.chuan_doc({"so_km": "0"}, "dong_ho"), {"so_km": 0})
 
 
 @ca("v1337 sổ thiết bị: nhóm xe không nhắc vệ sinh, ô xe chỉ nhận ở nhóm xe, hỏng vẫn đứng trước hạn nhớt")
 def _so():
 	dung("nhóm xe có trong danh sách", sx.NHOM_XE in bt.NHOM_TEN)
 	s, loi = bt.chuan_o_xe({"bien_so": " 59a1  000.00 ", "km_dau": "12500", "dung_tich_binh": "5.2", "han_bao_hiem": "2027-12-31"})
-	la("ô xe", (s["bien_so"], s["km_dau"], s["dung_tich_binh"], s["han_bao_hiem"], s["km_nhot"], loi), ("59A1 000.00", 12500, 5.2, "2027-12-31", 0, []))
+	la("ô xe", (s["bien_so"], s["km_dau"], s["dung_tich_binh"], s["han_bao_hiem"], s["km_nhot"], loi), ("59A1 000.00", "12500", 5.2, "2027-12-31", 0, []))
 	la("ảnh giấy tờ ở chỗ công khai bị chặn", len(bt.chuan_o_xe({"anh_ca_vet": "/files/cv.jpg"})[1]), 1)
+	la("số km lúc khai: 0 khác để trống", [bt.chuan_o_xe({"km_dau": v})[0]["km_dau"] for v in ("0", 0, "", None)], ["0", "0", "", ""])
 	la("máy khác để trống", bt.chuan_o_xe({})[0]["bien_so"], "")
 	muc = [{"tt": sx.QUA, "han": "2027-06-01", "goc": "2027-01-01", "con_ngay": -29, "cau": "Thay nhớt trễ 29 ngày"}]
 	t = {"tt": bt.TT_DUNG, "han": None, "con_ngay": None, "moc": None}
 	la("trễ nhớt thành Quá hạn", (bt.trang_thai_xe(t, muc, {}), t["tt"]), ("Thay nhớt trễ 29 ngày", bt.TT_QUA_HAN))
 	t = {"tt": bt.TT_HONG}
 	la("đang hỏng giữ nguyên", (bt.trang_thai_xe(t, muc, {}), t["tt"]), ("", bt.TT_HONG))
-	for loai, d, n in ((sx.GHI_KM, {}, 1), (sx.GHI_KM, {"so_km": "12500"}, 0), (sx.GHI_DUONG, {"so_km": "12500"}, 1), (sx.GHI_DUONG, {"hang_muc": [sx.HM_NHOT]}, 0)):
+	for loai, d, n in ((sx.GHI_KM, {}, 1), (sx.GHI_KM, {"so_km": "12500"}, 0), (sx.GHI_KM, {"so_km": "0"}, 0), (sx.GHI_DUONG, {"so_km": "12500"}, 1), (sx.GHI_DUONG, {"hang_muc": [sx.HM_NHOT]}, 0)):
 		la("%s %s" % (loai, d), len(bt.chuan_ghi(loai, d, HN)[1]), n)
 
 
