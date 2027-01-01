@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1342
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khách xin đổi thì ô đơn nhấp nháy đỏ, nhãn ghi rõ đổi giờ giao hay địa chỉ. Trang khách có ô riêng cho giờ và địa chỉ. Đầu màn Đơn hàng bấm Xem là lọc các đơn đó. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Thấy ô đơn nhấp nháy thì mở đơn, sửa giờ hoặc địa chỉ, gọi hay nhắn khách rồi bấm Đã báo lại khách (trước là Đã sắp xếp). | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1341
 - Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
 Mới: Trang bánh theo mùa mà Google dẫn khách tới có đủ bộ ảnh vuốt được, thẻ vị có hình, lịch nhận và mức miễn phí giao, giống trang đặt bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận

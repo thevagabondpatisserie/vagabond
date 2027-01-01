@@ -5343,16 +5343,16 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 - Lọc riêng các đơn này ở chip Dấu hiệu. Ảnh kiểm hộp tự xoá cùng lúc với ảnh giao hàng.
 
 ## Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
-Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, chưa trả lời, khách xin đổi, nhờ nhận hộ, người nhận, cần gọi khách, thiếu số điện thoại, đã sắp xếp
+Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, chưa trả lời, khách xin đổi, nhờ nhận hộ, người nhận, cần gọi khách, đã báo lại khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng; Vận đơn | [[Đã sắp xếp]] |
+| Sales; nhân viên giao hàng | Đơn hàng; Vận đơn | [[Đã báo lại khách]] |
 
-Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
+Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link để khách bấm: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
 
 **Các bước**
-1. Đơn ghi "Khách xin đổi": mở đơn, chọn lại chip khung giờ, bấm [[💾 Lưu thay đổi]], báo khách rồi bấm [[Đã sắp xếp]].
+1. Ô đơn nhấp nháy đỏ là khách xin đổi, nhãn ghi rõ đổi giờ giao hay địa chỉ; đầu màn bấm [[Xem ›]] để lọc. Mở đơn, chọn chip khung giờ, bấm [[💾 Lưu thay đổi]], gọi hoặc nhắn khách rồi bấm [[Đã báo lại khách]].
 2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
@@ -5362,13 +5362,12 @@ Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), h�
 | Khách đồng ý giao | Đúng giờ, địa chỉ: khỏi gọi |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
 | Cần gọi khách | Hệ thống chưa nhắn được |
-| Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
+| Khách xin đổi giờ giao, địa chỉ | Xử trước |
 | Nhờ nhận hộ | Người khác nhận bánh |
 
 **Lưu ý**
 - Quản lý Sales bật, tắt tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách.
-- Đơn ngoài khung chat cần số người đặt.
-- Người nhận ghi ở ô riêng, không ghi vào địa chỉ.
+- Người nhận ghi ở ô riêng.
 - Trang khách không giá. Đơn thiếu khung giờ ghi "Trong ngày".
 - Đơn đổi giờ, địa chỉ sau khi khách xác nhận thì hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
