@@ -99,6 +99,10 @@ O = {
 		 "mo": "Hạng thẻ, điểm tích đơn này và số dư điểm."},
 		{"k": "chan_trang", "loai": "chu", "ten": "Dòng cảm ơn cuối hoá đơn", "dai": 80},
 		{"k": "web", "loai": "chu", "ten": "Dòng địa chỉ web cuối cùng", "dai": 60},
+		{"k": "wifi_ten", "loai": "chu", "ten": "Tên wifi cho khách", "dai": 32,
+		 "mo": "Hiện trên trang khách quét QR trên bàn. Để trống thì không hiện. Mỗi nơi một wifi thì chọn đúng điểm bán ở đầu màn rồi nhập."},
+		{"k": "wifi_mk", "loai": "chu", "ten": "Mật khẩu wifi", "dai": 63,
+		 "mo": "Gõ đúng chữ hoa, chữ thường. Wifi không có mật khẩu thì để trống."},
 	],
 	"phieu_mon": [
 		{"k": "tu_in_kem_bill", "loai": "bat", "ten": "Tự in kèm khi in hoá đơn",
@@ -141,6 +145,9 @@ MAC_DINH = {
 		"khoi_diem": 1,
 		"chan_trang": "Cảm ơn quý khách!",
 		"web": "thevagabondpatisserie.com",
+		# Giá trị thật chỉ nhập trên site: repo để công khai.
+		"wifi_ten": "",
+		"wifi_mk": "",
 	},
 	"phieu_mon": {
 		# BAT SAN (anh Viet 01/09/2026, de xuat cua De o TCV va NVH). Quay
@@ -224,6 +231,13 @@ def mau_cho(het, diem=""):
 	return rieng if isinstance(rieng, dict) and rieng else (het.get("chung") or {})
 
 
+def wifi_cua(ban):
+	"""Wifi cho khách trong một bản mẫu: {ten, mk}, hoặc None khi chưa nhập tên."""
+	hd = (ban or {}).get("hoa_don") or {}
+	ten = str(hd.get("wifi_ten") or "").strip()
+	return {"ten": ten, "mk": str(hd.get("wifi_mk") or "").strip()} if ten else None
+
+
 # ------------------------------------------------------------- cham he thong
 
 
@@ -240,6 +254,11 @@ def het():
 def theo_diem(diem=""):
 	"""Ban mau cua mot diem ban, dang gui thang cho app."""
 	return mau_cho(het(), diem)
+
+
+def wifi(diem=""):
+	"""Wifi của một điểm bán. Nguồn DUY NHẤT: tờ in và trang gọi món tại bàn cùng đọc ô này."""
+	return wifi_cua(theo_diem(diem))
 
 
 # ------------------------------------------------------------------ man app

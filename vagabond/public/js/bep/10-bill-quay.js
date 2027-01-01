@@ -1998,7 +1998,8 @@ var IN_MAU_MD = {
     logo: 1, dia_chi: 1, co_chu: 11.5, gop_mon: 0, an_mon_0d: 0,
     le_trai: 3, le_phai: 3, co_qr: 26,
     hien_tuy_chon: 1, qr_xhd: 1, khoi_diem: 1,
-    chan_trang: 'Cảm ơn quý khách!', web: 'thevagabondpatisserie.com'
+    chan_trang: 'Cảm ơn quý khách!', web: 'thevagabondpatisserie.com',
+    wifi_ten: '', wifi_mk: ''
   },
   phieu_mon: {
     tu_in_kem_bill: 1, co_chu: 14, hien_ban: 1, hien_tuy_chon: 1, hien_gio: 1

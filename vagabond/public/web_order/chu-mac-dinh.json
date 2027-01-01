@@ -6122,6 +6122,60 @@
     "mac_dinh": "Tiết kiệm {tien}",
     "nhieu_dong": true
   },
+  "o2o_wifi": {
+    "ten": "Gọi món tại bàn: Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam": {
+    "ten": "Gọi món tại bàn: Chạm để chép mật khẩu wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chạm để chép mật khẩu wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam_android": {
+    "ten": "Gọi món tại bàn: Chạm để chép mật khẩu và mở Cài đặt Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chạm để chép mật khẩu và mở Cài đặt Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam_mo": {
+    "ten": "Gọi món tại bàn: Wifi không cần mật khẩu, chạm để xem cách vào",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi không cần mật khẩu, chạm để xem cách vào",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi": {
+    "ten": "Gọi món tại bàn: Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi_loi": {
+    "ten": "Gọi món tại bàn: Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi_mo": {
+    "ten": "Gọi món tại bàn: Vào Cài đặt, Wifi, chọn {ten}.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Vào Cài đặt, Wifi, chọn {ten}.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_mk": {
+    "ten": "Gọi món tại bàn: Mật khẩu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mật khẩu",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_mo_cai_dat": {
+    "ten": "Gọi món tại bàn: Mở Cài đặt Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mở Cài đặt Wifi",
+    "nhieu_dong": true
+  },
   "o2o_xem_mon": {
     "ten": "Gọi món tại bàn: Xem {ten}",
     "nhom": "dat_banh",

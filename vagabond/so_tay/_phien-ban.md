@@ -1,7 +1,12 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1319
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1320
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách quét QR trên bàn thấy dòng wifi, chạm một cái là chép sẵn mật khẩu. Máy Android mở thẳng trang Wifi. | Trang khách quét QR trên bàn để chọn món
+Việc Sales / Quầy: Nhập tên và mật khẩu wifi của từng điểm bán ở màn Mẫu in ấn. Chưa nhập thì khách chưa thấy dòng wifi. | Trang khách quét QR trên bàn để chọn món
+
+## v1319
 - Hướng dẫn máy có hình từng bước
 Mới: Cân, tủ đông, tủ mát, lò, máy trộn bột, máy cán bột có bài hướng dẫn từng bước kèm hình. Người nhận xem ngay lúc Nhận tài sản. | Hướng dẫn máy có hình từng bước
 Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
