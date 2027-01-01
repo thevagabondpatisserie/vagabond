@@ -3033,7 +3033,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Xem hoá đơn mua vào và hoá đơn bán ra
 
 ## v688
-- Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
+- Hàng về chưa có hoá đơn: xem ở đâu
 - Xem tiền hiện có từng tài khoản, từng két
 
 ## v687
