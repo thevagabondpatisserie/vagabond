@@ -133,6 +133,7 @@ def _():
 	for c in ("Lịch nhận bánh: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày.", "Hộp Thử: miễn phí giao nội thành từ 5 hộp, trong bán kính 7 km."):
 		dung("cùng câu hai trang: " + c, c in k["khoi_lich"] and c in dat)
 	dung("hạn nhận đặt", "Nhận đặt tới hết 01/02" in k["khoi_lich"])
+	la("tên trong ngoặc kép không bị cắt đôi", gm.giu_cum('Hộp Thử "Một hai"'), 'Hộp Thử "Một\u00a0hai"')
 	la("mô tả thoát HTML, giữ xuống dòng", k["mo_ta"], "Dòng một.\n\nDòng &lt;hai&gt;.")
 
 

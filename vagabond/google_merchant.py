@@ -228,6 +228,11 @@ def ten_tren_web(g):
 	return str(g.get("ten") or "").strip() if g.get("gop") and len(g.get("sizes") or []) == 1 else ""
 
 
+def giu_cum(ten):
+	"""THUẦN: dấu cách trong ngoặc kép thành dấu cách dính, để tên như "Eau de Mùi" không bị cắt đôi khi xuống dòng."""
+	return re.sub(r'"[^"]*"', lambda x: x.group(0).replace(" ", "\u00a0"), str(ten or ""))
+
+
 def noi_dung_trang(d, g, m):
 	"""THUẦN (01/01/2027): phần trang /mon lấy chung nguồn với bảng chi tiết trên trang đặt bánh: bộ ảnh, mô tả, thẻ vị,
 	dị ứng, bảo quản, lịch nhận, mức miễn phí giao theo số hộp. Không đưa vào tệp gửi Google (mô tả ở thẻ Bánh

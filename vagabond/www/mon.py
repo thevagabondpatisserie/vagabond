@@ -36,7 +36,8 @@ def get_context(context):
 		raise frappe.Redirect
 	e = trang_khach._e
 	nhan = _nhan()
-	context.ten = e(m["ten"])
+	# Tên trong ngoặc kép là một cụm, xuống dòng thì xuống cả cụm.
+	context.ten = e(gm.giu_cum(m["ten"]))
 	context.mo_ta = e(m["mo_ta"])
 	# v708: title sửa "Buche" thành "Bûche"; mô tả cho Google lấy ô riêng nếu đã điền.
 	context.tieu_de = e(gm.tieu_de_trang(m))
