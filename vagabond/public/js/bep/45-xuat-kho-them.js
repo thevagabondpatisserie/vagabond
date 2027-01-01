@@ -496,30 +496,37 @@ async function xktBootNb() {
   return XKT.bootNb;
 }
 
-async function scrXkNbList() {
+/* Màn mới: đã so với scrXkNbList, anh Việt chọn 01/01/2027 cùng nút R&D. Vẫn là danh sách đó, chỉ phiếu mẫu thử. */
+function scrHangThu() { return scrXkNbList('rnd'); }
+
+async function scrXkNbList(che) {
+  var thu = che === 'rnd' ? 1 : 0;
+  if ((XKT.nb.thu || 0) !== thu) { XKT.nb.thu = thu; XKT.nb.nhom = ''; XKT.nb.tab = ''; XKT.nb.tim = ''; }
   xktCss();
-  frame('Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
+  frame(XKT.nb.thu ? 'Hàng dùng thử' : 'Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
   var b = await xktBootNb();
   var loiDs = '';
   var ds = [];
-  try { ds = (await api('vagabond.xuat_noi_bo.ds_phieu', { gioi_han: 200 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
-  var nhoms = (b.muc_dich || []).map(function (m) { return { k: m.ma, ten: m.ten }; });
+  try { ds = (await api('vagabond.xuat_noi_bo.ds_phieu', XKT.nb.thu ? { gioi_han: 200, muc_dich: 'rnd' } : { gioi_han: 200 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
+  var nhoms = XKT.nb.thu ? [] : (b.muc_dich || []).map(function (m) { return { k: m.ma, ten: m.ten }; });
   xktManDanhSach({
-    tieuDe: 'Xuất dùng nội bộ',
+    tieuDe: XKT.nb.thu ? 'Hàng dùng thử' : 'Xuất dùng nội bộ',
     st: XKT.nb,
     ds: ds,
     loi: loiDs,
-    moTa: 'Hàng ra khỏi kho mà <b>tiệm vẫn dùng</b>: chụp ảnh, mẫu thử, mời khách, ăn ca. Hàng hỏng thật thì vẫn đi đường Xuất huỷ.',
+    moTa: XKT.nb.thu ? 'Hệ thống soạn từ tờ thử món bếp chụp gửi nhóm Zalo. Kho so với hàng đã lấy rồi bấm <b>Ghi sổ</b>.' + (ds.length >= 200 ? ' Màn này hiện 200 phiếu, phiếu chờ ghi sổ luôn được lấy trước.' : '') : 'Hàng ra khỏi kho mà <b>tiệm vẫn dùng</b>: chụp ảnh, mẫu thử, mời khách, ăn ca. Hàng hỏng thật thì vẫn đi đường Xuất huỷ.',
     tenPhieu: 'phiếu',
     nhoms: nhoms,
-    nhomTatCa: 'Mọi mục đích',
+    nhomTatCa: XKT.nb.thu ? 'Mẫu thử' : 'Mọi mục đích',
     nhomCua: function (x) { return x.vgb_muc_dich_xuat || ''; },
     tienCua: function (x) { return x.total_outgoing_value; },
     timCua: function (x) { return [x.name, x.ten_muc_dich, x.nguoi_tao, x.remarks].join(' '); },
     timNhac: 'Tìm số phiếu, mục đích, người lập...',
-    rong: 'Chưa có phiếu xuất dùng nào. Bấm nút + để lập phiếu.',
+    rong: XKT.nb.thu ? 'Chưa có phiếu nào. Bếp chụp tờ thử món gửi nhóm Zalo thì phiếu hiện ở đây.' : 'Chưa có phiếu xuất dùng nào. Bấm nút + để lập phiếu.',
     row: function (x) {
-      return xktTheRow(x, x.ten_muc_dich || x.name,
+      /* Phiếu máy soạn từ giấy thử: tên món và lần thử đáng đọc hơn tên mục đích. */
+      var mon = /Món thử (.+, lần \d+)/.exec(x.remarks || '');
+      return xktTheRow(x, mon ? mon[1] : x.ten_muc_dich || x.name,
         [x.name, x.posting_date, x.so_dong ? x.so_dong + ' món' : '', x.nguoi_tao].filter(Boolean).join(' · '),
         x.total_outgoing_value);
     },
@@ -527,6 +534,7 @@ async function scrXkNbList() {
     onFab: function () {
       XKT.nb.gio = []; XKT.nb.mucDich = ''; XKT.nb.boPhan = '';
       XKT.nb.ghiChu = ''; XKT.nb.anh = '';
+      if (XKT.nb.thu) (b.muc_dich || []).forEach(function (m) { if (m.ma === 'rnd') { XKT.nb.mucDich = 'rnd'; XKT.nb.boPhan = m.bo_phan || ''; } });
       go(scrXkNbNew);
     }
   });

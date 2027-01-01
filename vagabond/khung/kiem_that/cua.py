@@ -534,3 +534,6 @@ from vagabond.khung.kiem_that import thu_huy_khong_lap_lai_1331  # noqa: F401,E4
 
 # v1340 giảm giờ máy: tra đường dẫn bằng bảng giữ sẵn ra đúng như Frappe, đọc bộ sao kê của phiếu thu theo lô.
 from vagabond.khung.kiem_that import thu_gio_may_1329  # noqa: F401,E402
+
+# v1343 món thử R&D đọc từ giấy: lần thử, phiếu xuất nháp, quyền, sổ kho và sổ cái khi kho ghi sổ.
+from vagabond.khung.kiem_that import thu_mon_thu_1334  # noqa: F401,E402

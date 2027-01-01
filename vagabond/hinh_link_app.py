@@ -16,7 +16,7 @@ HINH = {
 	# Kho
 	"nhap-kho": ("RCV", "PH:NK"),
 	"chuyen-kho": ("NHANDC", "XKD", "PTCH"),
-	"xuat-kho": ("XKNB", "XKPV", "XKTRA", "TRUKHO", "PH:XK"),
+	"xuat-kho": ("XKNB", "HTHU", "XKPV", "XKTRA", "TRUKHO", "PH:XK"),
 	"xuat-huy": ("XKH",),
 	"kiem-ke": ("KK", "PH:KK"),
 	"ton-kho": ("STOCK", "TONCHANG", "BCHH"),
@@ -25,7 +25,7 @@ HINH = {
 	"kiem-banh": ("KBM",),
 	"san-xuat": ("KIT", "Manufacture", "MFG", "INGIAY", "BILLBEP", "KHSX", "PH:SX"),
 	"cong-thuc": ("CTBOM", "CTNHATKY", "DXCT", "HDCB", "RND"),
-	"mon-moi": ("DXMON",),
+	"mon-moi": ("DXMON", "MTHU", "PH:RD"),
 	# Mua hàng
 	"mua-hang": ("PO", "GOMMUA", "KHMUA", "BGIA", "PH:TM", "PH:DH"),
 	"nha-cung-cap": ("NCC", "NCCTAO"),

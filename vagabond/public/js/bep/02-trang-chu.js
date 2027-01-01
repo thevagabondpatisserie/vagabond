@@ -1471,6 +1471,9 @@ function vgbGomNhom() {
      theo vai. Ô nằm ở Sản xuất mục Công thức (v1095 bỏ khỏi phân hệ Marketing vì ô
      này ai cũng thấy): người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
      vì Sản xuất ai cũng vào được. */
+  /* v1343 (anh Việt 01/01/2027): hai ô riêng của phân hệ R&D, các ô còn lại dùng chung với Đặt hàng, Sản xuất. */
+  VGB_HUB.MTHU = { cnt: 0, html: vgbODong('MTHU', '🧪', 'Món đang thử', 'Các lần thử đọc từ giấy, in tờ thử lần sau, tờ chờ xem lại') };
+  VGB_HUB.HTHU = { cnt: 0, html: vgbODong('HTHU', '🥣', 'Hàng dùng thử', 'Phiếu xuất kho cho món thử, chờ quản lý kho ghi sổ') };
   VGB_HUB.DXMON = {
     cnt: 0,
     html: vgbODong('DXMON', '🆕', 'Đề xuất món mới', 'Gửi Kế toán tên món, nhóm, giá, ảnh; Kế toán duyệt là hệ thống cấp mã')
@@ -2683,6 +2686,7 @@ var VGB_DUONG = {
   'giam-gia-food-app': 'GIAMGIA',
   'gom-yeu-cau-mua': 'GOMMUA',
   'hang-chuyen-ve-kho-toi': 'NHANDC',
+  'hang-dung-thu': 'HTHU',
   'hang-khach': 'CDHT',
   'hieu-qua-chien-dich': 'CRMHQ',
   'ho-so-nhan-su': 'HSNS',
@@ -2717,6 +2721,7 @@ var VGB_DUONG = {
   'mau-tin-zalo': 'MAUZL',
   'may-in': 'CDMI',
   'moi-nhan-vien': 'NSMOI',
+  'mon-dang-thu': 'MTHU',
   'mon-di-kem': 'MONDK',
   'nghien-cuu-phat-trien': 'RND',
   'nguoi-dung': 'QLND',
@@ -2740,6 +2745,7 @@ var VGB_DUONG = {
   'phan-he-marketing': 'PH:MKT',
   'phan-he-nhan-su': 'PH:NS',
   'phan-he-nhap-kho': 'PH:NK',
+  'phan-he-rd': 'PH:RD',
   'phan-he-san-xuat': 'PH:SX',
   'phan-he-tai-chinh': 'PH:TC',
   'phan-he-thu-mua': 'PH:TM',
@@ -3229,6 +3235,8 @@ function vgbGo(k) {
   if (k === 'DSMETA') return go(function () { return scrDsMeta(); });
   if (k === 'QCMETA') return go(function () { return scrQcMeta(); });
   if (k === 'GVT') return go(scrGiaVonTam);
+  if (k === 'MTHU') return go(scrMonThu);
+  if (k === 'HTHU') return go(scrHangThu);
   if (k === 'BT') return go(scrButToan);
   if (k === 'SKCHO') return go(scrSaoKeCho);
   if (k === 'QLND') return go(scrNguoiDung);

@@ -7,7 +7,7 @@ Anh Việt 30/12/2026: bếp không muốn đụng tay thêm; anh chọn "Lấy 
 KHOÁ RIÊNG TƯ (đây là Zalo cá nhân của giám đốc, xem zalo_gd.py)
 1. Chỉ đọc NHÓM chat chủ số Zalo đã tích ở Cài đặt của Tin Zalo. Chưa tích thì không đọc gì. Không nhận chat riêng một người.
 2. Chỉ lấy ảnh, không lấy chữ. Ảnh không phải giấy bếp thì không lưu, chỉ nhớ dấu băm để khỏi đọc lại.
-3. Ảnh giấy bếp lưu trong 14 ngày, chỉ người ghi được Kiểm bánh mở được, qua cửa `anh`. Tên nhóm, mã nhóm lưu dạng mã hoá.
+3. Ảnh giấy thử món của R&D giữ cùng lần thử (thu_mon.py), người xem được công thức mở được. Ảnh giấy bếp khác lưu trong 14 ngày, chỉ người ghi được Kiểm bánh mở được, qua cửa `anh`. Tên nhóm, mã nhóm lưu dạng mã hoá.
 4. Phần này không gửi tin nào.
 
 Không ghi số nào vào bảng. Người xem bấm Ghi thì đi đúng cửa giay_bep_so_banh.ghi."""
@@ -103,7 +103,19 @@ def quet():
 			return 0
 		return _mot_luot()
 	finally:
+		_doc_giay_thu()
 		frappe.db.sql("select release_lock(%s)", (khoa,))
+
+
+def _doc_giay_thu():
+	"""Giấy thử món của R&D đã cất thì đọc kỹ ở bước riêng (thu_mon.py). Tắt đọc nhóm rồi vẫn đọc nốt ảnh đã nhận."""
+	from vagabond import thu_mon
+
+	try:
+		thu_mon.doc_cho()
+	except Exception as e:
+		frappe.db.rollback()
+		_loi_ghi("đọc được giấy thử món", e)
 
 
 def _loi_ghi(viec, e):
@@ -176,7 +188,9 @@ def _them(cap, lo):
 
 
 def _doc_lo(nho, lo):
-	"""Tải ảnh, đọc số, lưu tờ nào là giấy bếp. Ảnh khác không lưu."""
+	"""Tải ảnh, đọc số, lưu tờ nào là giấy bếp. Giấy thử món thì cất cho thu_mon đọc kỹ. Ảnh khác không lưu."""
+	from vagabond import thu_mon
+
 	tep, moi = [], []
 	for x in lo:
 		b = _tai(x["url"])
@@ -191,7 +205,11 @@ def _doc_lo(nho, lo):
 		banh = _banh()
 		if not banh:
 			raise ValueError("chưa có bảng bánh")
-		to = T.to_giay_bep(G._goi_ai(tep, banh), len(tep))
+		v = G._goi_ai(tep, banh)
+		thu = T.anh_thu_mon(v, len(tep), thu_mon.ten_dang_thu())
+		if thu:
+			thu_mon.nhan_anh([tep[i - 1] for i in thu], _luc(lo))
+		to = T.to_giay_bep(v, len(tep))
 		if to:
 			d = _them({"trang_thai": XONG, "banh": json.dumps(banh, ensure_ascii=False), "kq": json.dumps(to, ensure_ascii=False),
 				"khoa": json.dumps([k for _b, _l, k in tep]), "xong": "[]"}, lo)

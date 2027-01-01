@@ -998,3 +998,11 @@
 ## Khách xin đổi giờ giao chỉ hiện trên màn (anh Việt 01/01/2027, v1342)
 - Ô đơn ở màn Đơn hàng, Vận đơn, Xếp tuyến nhấp nháy viền đỏ và nhãn nói đúng thứ khách xin đổi (giờ giao, địa chỉ), tới khi Sales bấm Đã báo lại khách. Tên nút phải nói được việc người bấm vừa làm. Không nhắn nhóm, không nhắn riêng từng người, không dựng chỗ chặn.
 - Khách đổi gấp quá, bếp không kịp thì giao trễ hơn một chút và xin lỗi khách. Ca chốt: `thu_hoi_truoc_giao_1142` (v1342).
+
+## Món thử của R&D: bếp chỉ ghi giấy rồi chụp (anh Việt 01/01/2027, v1343)
+- Anh Việt: "bếp không cần phải đụng quá nhiều vào máy, chỉ cần ghi giấy rồi chụp thôi", xuất kho "cũng là ghi giấy hết". Máy lấy ảnh ở nhóm Zalo bếp, lưu từng lần thử, soạn phiếu xuất NHÁP mục đích Mẫu thử. Ghi sổ vẫn là thao tác của quản lý kho.
+- Anh chọn "Làm đủ, chia hai bước": đọc giấy, lưu lần thử, soạn phiếu trước; giấy thật đọc đúng rồi mới bật gợi ý lần thử sau.
+- Máy chỉ lấy số ở cột Cân thật, không lấy số in lần trước. Số chưa chắc, mã chưa rõ thì không vào phiếu tới khi có người xác nhận. Giấy chưa rõ món hay lần nào thì để Tờ chờ xem lại, không đoán.
+- Cùng một tờ gửi lại chỉ sửa lần đó. Kho đã sửa số trên phiếu nháp hoặc đã bỏ phiếu thì máy không làm ngược lại.
+- Một nguồn: `thu_mon.py`, phép thuần `thu_mon_thuan.py`. Ca chốt `thu_mon_thu_1334` (khung và bench).
+- Giấy bếp ghi tay có chữ chìm khổ lớn dưới nền để phân loại (anh Việt 01/01/2027: "to thật to, ẩn ở dưới nền opacity thấp"). Một nguồn `chu_nen.py`: mẫu giấy mới phải khai chữ ở `NHAN`.

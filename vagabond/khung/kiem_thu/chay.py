@@ -1056,6 +1056,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_cach_tra_1310,
 	# v1331 huỷ tờ nháp thì nhịp sau không lập lại (anh Việt 31/12/2026).
 	thu_huy_khong_lap_lai_1331,
+	# v1343 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
+	thu_mon_thu_1334,
 )
 
 
