@@ -17,6 +17,7 @@ SO_TOI_DA = 999
 DONG_TOI_DA = 120
 # Một lượt tối đa 6 ảnh, tờ in theo bộ có tới vài mục, mỗi mục là một phiếu.
 TO_TOI_DA = 40
+LY_DO_THIEU = ("Hỏng", "Thiếu nguyên liệu", "Dời ngày", "Khác")
 RE_KHOA = re.compile(r"^giay:[0-9a-f]{16}$")
 LY_DO = "giay_bep"
 
@@ -28,15 +29,15 @@ HOI = """Danh sách bánh, mỗi dòng: số thứ tự | mã | tên và cỡ.
 Có %d ảnh, đánh số từ 1 theo thứ tự gửi. Một tờ giấy có thể nằm trên hai ảnh liền nhau (nửa trên và nửa dưới, hoặc hai mặt): gộp thành một tờ. Cùng một tờ chụp hai lần thì chỉ chép một lần.
 
 Có ba loại tờ:
-- "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
+- "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột ★ LÀM XONG (tờ cũ in SỐ THÀNH PHẨM) và cột Hỏng, bỏ. KHÔNG lấy cột Yêu cầu, Cần làm, Định làm, không lấy số ở dòng chữ nhỏ "Cho: ..." dưới tên món. Bỏ dòng VD. Cột Thiếu vì: có ô bếp tích thì chép chữ cạnh ô đó vào thieu_vi, không tích hay tờ cũ không có cột này thì bỏ khoá thieu_vi. Dòng để trống ô ★ thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
   Trang sổ tay hay giấy trắng viết tay ghi số cân nguyên liệu của một món cũng là "can_me": mỗi món một phiếu, ten chép đúng tên món như viết trên giấy, dong để trống.
-  Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Làm bao nhiêu" chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
+  Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Cân cho mấy bánh" (tờ cũ in "Làm bao nhiêu") chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
 - "thu_mon": giấy ghi một lần THỬ món mới: tờ in có chữ TỜ THỬ MÓN, hoặc giấy viết tay có ghi chữ "thử", "test" hay "lần thử". Chỉ ghi ten, anh, dong để trống; phần này đọc sau. Riêng loại này anh là DANH SÁCH mọi ảnh có tờ đó, ví dụ [1, 2] khi nửa trên ở ảnh 1 và nửa dưới ở ảnh 2. Giấy này không phải "can_me".
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "<so_lenh, can_me, thu_mon hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "<so_lenh, can_me, thu_mon hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>, "thieu_vi": "<so_lenh: Hỏng, Thiếu nguyên liệu, Dời ngày hoặc Khác>"}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -214,6 +215,8 @@ def ghep(v, banh, khoa, ngay, nay):
 					nhac.append("Giấy ghi ngày %s, bảng đang mở ngày %s" % (luc.strftime("%d/%m"), ngay.strftime("%d/%m")))
 				o = sx.setdefault(ma, {"o": "sx", "ma": ma, "khoa": "", "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 				o["hong"] += hong
+				vi = bo_dau(_chu(d.get("thieu_vi"), 40))
+				o["vi"] = next((x for x in LY_DO_THIEU if bo_dau(x) == vi), "") or o.get("vi", "")
 			o["so"] += so or 0
 			o["mo"] = 1 if so is None else o.get("mo", 0)
 			o["viet"].append(viet)
@@ -223,6 +226,24 @@ def ghep(v, banh, khoa, ngay, nay):
 		b = theo_ma[x["ma"].upper()]
 		dong.append(dict(x, ten=b["ten"], viet="; ".join(dict.fromkeys(y for y in x["viet"] if y))[:160]))
 	return {"dong": dong, "la": la[:20], "khac": khac}
+
+
+def so_yeu_cau(yc, sx):
+	"""So giấy Sổ lệnh với Yêu cầu sản xuất: {"thieu": [câu], "chua": [tên]}. Chỉ để người xem biết, không đổi số nào để ghi.
+
+	yc: [{ma, ten, can, bep}]. sx: {mã: {so, hong, vi, mo}} đã gộp. Thiếu bánh giao là số DÙNG ĐƯỢC ít hơn yêu cầu, kể cả khi cái hỏng
+	giải thích được. Bếp chưa gửi tờ nào thì không kể từng món chưa ghi. Số chưa đọc rõ thì không kết luận."""
+	co_giay = {y["bep"] for y in yc if y["ma"] in sx}
+	thieu, chua = [], []
+	for y in sorted(yc, key=lambda y: y["ten"].lower()):
+		x, can = sx.get(y["ma"]), float(y["can"] or 0)
+		if x is None:
+			if y["bep"] in co_giay:
+				chua.append(y["ten"])
+		elif not x.get("mo") and x["so"] < can:
+			vi = x.get("vi") or ("Hỏng" if x["hong"] >= can - x["so"] else "")
+			thieu.append("%s: cần %g, làm xong %d%s, %s" % (y["ten"], can, x["so"], ", hỏng %d" % x["hong"] if x["hong"] else "", "vì " + vi.lower() if vi else "chưa ghi lý do"))
+	return {"thieu": thieu, "chua": chua}
 
 
 def soat_sx(x, dang, huy=0):
@@ -451,7 +472,8 @@ def gop_giay(cac, ngay, nay):
 				x = dict(x, xong=xong)
 				nhac_trung(btp, x)
 				btp.append(x)
-	return {"dong": [x for x in list(sx.values()) + btp if not x.pop("xong")], "la": la[:20], "hong": hong, "khac": 0}
+	giay_sx = {m: {k: x.get(k) for k in ("so", "hong", "vi", "mo")} for m, x in sx.items()}
+	return {"dong": [x for x in list(sx.values()) + btp if not x.pop("xong")], "la": la[:20], "hong": hong, "khac": 0, "giay_sx": giay_sx}
 
 
 def _anh_cua(to, x, khoa):

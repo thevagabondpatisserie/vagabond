@@ -280,6 +280,22 @@ def _tp_tren_phieu(mon):
 		for m, d in co.items()), key=lambda x: (x["ten"].lower(), x["ma"]))
 
 
+def _noi_nhan(ngay):
+	"""{mã: [(kho nhận, số)]} của các phiếu Yêu cầu sản xuất đã gửi cho ngày, cùng điều kiện với _ycsx."""
+	ra = {}
+	for r in frappe.db.sql("""select mi.item_code, coalesce(nullif(mi.warehouse, ''), mr.set_warehouse) as kho, sum(mi.stock_qty) as sl
+		from `tabMaterial Request Item` mi join `tabMaterial Request` mr on mr.name = mi.parent
+		where mr.material_request_type = 'Manufacture' and mr.docstatus = 1 and mr.status != 'Stopped' and mi.schedule_date = %s
+		group by mi.item_code, coalesce(nullif(mi.warehouse, ''), mr.set_warehouse)""", (ngay,), as_dict=True):
+		ra.setdefault(r.item_code, []).append((r.kho or "", float(r.sl or 0)))
+	return ra
+
+
+def yeu_cau_banh(ngay):
+	"""Thành phẩm cần cho ngày, kèm bếp: [{ma, ten, can, dvt, bep}]. Màn Số từ giấy bếp so với số bếp ghi. Không bung công thức."""
+	return _mon_so_lenh({m: sum(s for _k, s in ds) for m, ds in _noi_nhan(_ngay_ycsx(ngay)).items()})
+
+
 def _mon_so_lenh(mon):
 	"""Mọi thành phẩm trên phiếu Yêu cầu sản xuất cho Sổ lệnh sản xuất, kể cả món chưa có công thức:
 	[{ma, ten, can, dvt, bep}]. Bếp theo ô Bếp phụ trách trên món, chưa khai thì theo nhóm hàng."""
@@ -441,6 +457,8 @@ def tep_ycsx(ngay, phan):
 		lenh = _mon_so_lenh(k["mon"])
 		if not lenh:
 			frappe.throw("Ngày này không có thành phẩm nào trên phiếu Yêu cầu sản xuất.")
+		noi = _noi_nhan(k["ngay"])
+		lenh = [dict(m, noi=noi.get(m["ma"])) for m in lenh]
 		return {"html": chim(html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh), "so_lenh"),
 			"so_to": len(chia_so_lenh(lenh))}
 	if phan == "trong":
@@ -476,6 +494,11 @@ def tep_can_me_chon(ma=None, so_trong=0, ngay=None):
 	if len(cac_ma) > TOI_DA_CHON:
 		frappe.throw("Mỗi lần in tối đa %d món. Bỏ bớt rồi in đợt sau." % TOI_DA_CHON)
 	cac_btp = _cac_phieu(cac_ma, "Soạn lại rồi chọn lại.")
+	if ngay and any(b.get("tp") for b in cac_btp):
+		# Phiếu thành phẩm in kèm số phiếu Yêu cầu sản xuất cần, để bếp không bỏ trống ô Cân cho mấy bánh.
+		d = _ngay_ycsx(ngay)
+		noi = _noi_nhan(d)
+		cac_btp = [dict(b, can=sum(s for _k, s in noi.get(b["ma"]) or []), can_ngay=frappe.utils.formatdate(d, "dd/MM")) if b.get("tp") else b for b in cac_btp]
 	if not cac_btp and not so_trong:
 		frappe.throw(DA_DU)
 	return {"html": chim(html_can_me_chon(cac_btp, so_trong), "can_me"), "so_to": dem_trang(cac_btp, 1) + so_trong}

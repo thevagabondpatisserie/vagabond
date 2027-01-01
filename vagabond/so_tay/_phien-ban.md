@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1386
+- Ghi Sổ lệnh sản xuất
+- In phiếu cân mẻ thành phẩm
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Mới: Sổ lệnh sản xuất in sẵn bánh cho nơi nào, bỏ cột Nhập kho nào. Bếp chỉ ghi số làm xong, số hỏng; làm thiếu thì tích lý do. | Ghi Sổ lệnh sản xuất
+Mới: Số từ giấy bếp báo món bếp làm thiếu so với Yêu cầu sản xuất kèm lý do, và món chưa thấy trên giấy. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: In lại Sổ lệnh sản xuất có sẵn thành phẩm, ghi cột LÀM XONG, mỗi món một dòng. Tờ cũ vẫn gửi được. | Ghi Sổ lệnh sản xuất
+
 ## v1377
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu có cách xem Theo công ty: gộp theo mã số thuế trên hoá đơn, khách lẻ một dòng, vẫn thấy người đặt từng tờ. Excel có hai trang: theo công ty và từng hoá đơn. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

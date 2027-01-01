@@ -78,6 +78,24 @@ def _so_lenh():
 	la("bảng có số khác: để người xem", (T.soat_sx(x, 3)["chac"], T.soat_sx(x, 3)["hien"]), (0, 3))
 
 
+@ca("v1386 giấy so với Yêu cầu sản xuất: thiếu bánh giao luôn báo, hỏng giải thích được thì không đòi lý do, tờ cũ vẫn đọc")
+def _so_yeu_cau():
+	def r(**k):
+		return _g(_lenh(dict({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 9, "hong": 0}, **k)))["dong"][0]
+	la("lý do chỉ nhận đúng bốn chữ in trên giấy", [r(**k)["vi"] for k in ({}, {"thieu_vi": "dời ngày"}, {"thieu_vi": "bịa"}, {"thieu_vi": None})], ["", "Dời ngày", "", ""])
+	la("lý do không làm dòng thành chưa chắc", (r(thieu_vi="Khác")["nhac"], T.soat_sx(r(thieu_vi="Khác"), 0)["chac"]), ([], 1))
+	yc = [{"ma": A, "ten": "Hoa Trà", "can": 10, "bep": "P"}, {"ma": B, "ten": "Hoa Sen", "can": 3, "bep": "P"}, {"ma": C, "ten": "Mây", "can": 5, "bep": "Q"}]
+	def t(**k):
+		return T.so_yeu_cau(yc, {A: dict({"so": 9, "hong": 0, "vi": "", "mo": 0}, **k)})
+	la("thiếu 1, không lý do; món cùng bếp chưa ghi; bếp chưa gửi tờ nào thì không kể", t(), {"thieu": ["Hoa Trà: cần 10, làm xong 9, chưa ghi lý do"], "chua": ["Hoa Sen"]})
+	la("làm 9 hỏng 1 vẫn thiếu bánh giao", t(hong=1)["thieu"], ["Hoa Trà: cần 10, làm xong 9, hỏng 1, vì hỏng"])
+	la("hỏng ít hơn số thiếu thì chưa đủ lý do", t(so=7, hong=1)["thieu"], ["Hoa Trà: cần 10, làm xong 7, hỏng 1, chưa ghi lý do"])
+	la("có tích lý do", t(vi="Dời ngày")["thieu"], ["Hoa Trà: cần 10, làm xong 9, vì dời ngày"])
+	la("đủ, dư, chưa đọc rõ thì không báo", [t(**k)["thieu"] for k in ({"so": 10}, {"so": 12}, {"so": 0, "mo": 1})], [[], [], []])
+	la("chưa có giấy thì im", T.so_yeu_cau(yc, {}), {"thieu": [], "chua": []})
+	dung("máy đọc biết cả cột mới lẫn cột cũ", all(x in T.HOI for x in ("★ LÀM XONG", "SỐ THÀNH PHẨM", "Cân cho mấy bánh", "Làm bao nhiêu", "thieu_vi")))
+
+
 @ca("v1302 Sổ lệnh: bếp ghi tên bánh vào cột Mã món thì vẫn lấy được dòng, tên và cỡ vẫn phải đúng mới tích sẵn")
 def _ten_o_cot_ma():
 	def r(**k):

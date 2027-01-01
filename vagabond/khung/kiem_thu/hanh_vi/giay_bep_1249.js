@@ -42,6 +42,8 @@ async function nap(kq, zalo) {
 }
 
 (async function () {
+  var y = await nap(null, { dong: [], la: [], du: 0, hong: 0, khac: 0, yc: { thieu: ['Bánh <A>: cần 10, làm xong 9, chưa ghi lý do'], chua: ['Bánh B'] } });
+  la('giấy đã ghi hết mà còn thiếu: vẫn hiện, không nói chưa có giấy, tên không thành thẻ', [y.el('gy-ds').innerHTML.indexOf('Bánh &lt;A&gt;: cần 10, làm xong 9, chưa ghi lý do') >= 0, y.el('gy-ds').textContent.indexOf('chưa thấy trên giấy: Bánh B') >= 0, y.el('gy-ds').textContent.indexOf('chưa có giấy mới')], [true, true, -1]);
   var a = await nap({ dong: [mon({ hong: 1 }), mon({ ma: 'BA2', ten: 'Bánh <b>', chac: 0, nhac: ['Số trên giấy chưa đọc rõ'], so: 0, mo: 1 }), mon({ o: 'btp', ma: 'BA3', khoa: 'giay:1', so: 19, duoc: 0 })], la: [{ ten: 'Lạ <i>', so: 2 }], du: 1, khac: 1 });
   await a.g.GIAY_BEP.chup([{}, {}]); await nghi();
   la('tải hai ảnh rồi đọc một lần', [a.tep, a.goi.length, a.goi[0]], [2, 1, ['doc', { ngay: '2026-12-30', anh: '["/private/files/1.jpg","/private/files/2.jpg"]' }]]);
