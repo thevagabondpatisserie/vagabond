@@ -199,7 +199,7 @@ function ve(d) {
   }
   if (d.dia_chi && !d.xn) h += '<p class="dia"><b>Giao tới</b>' + e(d.dia_chi) + '</p>';
   if (t && t.loai === "hang_xe" && t.link) h += '<a class="nut phu2" href="' + e(t.link) + '" target="_blank" rel="noopener"><span>Xem tài xế ' + e(t.hang) + '</span><em>&#8599;</em></a>';
-  if (d.nhan_tiem) h += '<a class="nut" href="' + ZALO + '" target="_blank" rel="noopener"><span>Nhắn tiệm qua Zalo</span><em>&#8599;</em></a><p class="chu-nho">' + e(d.chu_nhan_tiem) + '</p>';
+  if (d.nhan_tiem) h += '<a class="nut" href="' + ZALO + '" target="_blank" rel="noopener"><span>Nhắn The Vagabond qua Zalo</span><em>&#8599;</em></a><p class="chu-nho">' + e(d.chu_nhan_tiem) + '</p>';
   w.innerHTML = h;
 }
 ve(D);

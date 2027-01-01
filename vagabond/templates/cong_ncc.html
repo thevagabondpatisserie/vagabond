@@ -335,7 +335,7 @@ function quaHtml() {
   if (!q || q.tt && q.tt !== 'con') return '';
   var g = tienH(q.gia_tri);
   if (+q.thieu_mst) return '<section class="kinh"><h3>Quà đăng nhập lần đầu: ' + g + ' ăn uống tại The Vagabond</h3><p>Hồ sơ của quý công ty chưa có mã số thuế. Nhắn bộ phận Thu mua bổ sung mã số thuế thì mã quà hiện ở đây.</p></section>';
-  return '<section class="kinh qua"><p><b>Quà đăng nhập lần đầu: ' + g + ' ăn uống tại The Vagabond</b><br><span class="nhe">Đọc mã cho nhân viên khi tính tiền tại tiệm. Dùng một lần, đến hết ' + ngay(q.han) + '.</span></p><span class="ma">' + h(q.ma) + '</span><button type="button" class="vien" data-chepqua="1">Chép mã quà</button></section>';
+  return '<section class="kinh qua"><p><b>Quà đăng nhập lần đầu: ' + g + ' ăn uống tại The Vagabond</b><br><span class="nhe">Đọc mã cho nhân viên khi tính tiền tại The Vagabond. Dùng một lần, đến hết ' + ngay(q.han) + '.</span></p><span class="ma">' + h(q.ma) + '</span><button type="button" class="vien" data-chepqua="1">Chép mã quà</button></section>';
 }
 function veMuc() {
   var dl = S.dl[S.muc], cho = S.loi ? phu('Chưa tải được', S.loi, 1) : phu('Đang tải', 'Đang lấy số mới nhất.'), ben = '', than;

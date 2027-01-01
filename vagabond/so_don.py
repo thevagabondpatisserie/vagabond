@@ -199,7 +199,7 @@ def _doc_van_don(tu, den, ds_diem, loc=None):
 
 	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach(loc or {"ngay_giao": ["between", [tu, den]]}),
 		fields=sorted(set(t.O_VAN_DON) | {"creation", "khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup", "don_si", "don_event"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si", "don_event", "nguoi_nhan", "sdt_nhan"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -237,6 +237,9 @@ def _khoi_vd(d, mon):
 		v["xn"] = xn
 	if d.get("ban_chup"):
 		nay = chong_nham.chup(d, mon)
+		tien = chong_nham.tien(d.ban_chup, d.tien_thu_ho)
+		if tien and tien["tt"] == "cho":
+			v["tien"] = tien
 		doi, hop = chong_nham.doi(d.ban_chup, nay), chong_nham.hop(d.ban_chup, nay)
 		if doi:
 			v["doi"] = doi

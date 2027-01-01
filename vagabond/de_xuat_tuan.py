@@ -8,6 +8,7 @@ tự đăng gì. Hiện ở đầu mục Ý tưởng của Kế hoạch marketin
 
 import hashlib
 import json
+import re
 from datetime import datetime, timedelta
 
 import frappe
@@ -52,9 +53,16 @@ def ten_ngan(ten):
 
 
 def bai_cua_mon(ten, bai):
-	"""THUẦN: bài gần nhất có nhắc món này. bai: [{chu, luc, don}] mới trước."""
-	t = _chu(ten_ngan(ten))
-	return next((b for b in bai or [] if t and t in _chu(b.get("chu"))), None)
+	"""THUẦN: bài gần nhất có nhắc món này. bai: [{chu, luc, don}] mới trước. Món có tên riêng trong ngoặc kép
+	(Hộp ... "Tên riêng") thì bài chỉ cần nhắc tên riêng: người viết ít khi chép đủ tên món."""
+	tim = [_chu(x) for x in [ten_ngan(ten)] + re.findall(r'["“]([^"“”]{4,})["”]', str(ten or "")) if x.strip()]
+	return next((b for b in bai or [] if any(t in _chu(b.get("chu")) for t in tim)), None)
+
+
+def vua_co_bai(y, bai, bay_gio):
+	"""THUẦN: món của đề xuất này vừa có bài khác, không tính bài viết ra từ chính đề xuất."""
+	moc = str(bay_gio - timedelta(days=NGAY_NGHI_MON - 1))[:10]
+	return bool(bai_cua_mon(y.get("ten"), [b for b in bai or [] if b.get("y") != y.get("k") and str(b["luc"])[:10] >= moc]))
 
 
 def chon_mon(mon, bai, bay_gio, den_ngay="", so=SO_Y):
@@ -151,15 +159,15 @@ def _mon_mua():
 	return ra, d.get("den_ngay") or ""
 
 
-def _bai_gan(bay_gio):
-	"""Bài 30 ngày qua và bài đang chờ, đã hẹn của The Vagabond, mới trước, kèm số đơn web của bài."""
+def _bai_gan(bay_gio, chi=None):
+	"""Bài 30 ngày qua và bài đang chờ, đã hẹn của The Vagabond, mới trước, kèm số đơn web của bài. chi: chỉ những bài này (ca bench)."""
 	from vagabond import bai_dang as bd
 
-	ds = frappe.db.sql("""select b.name, b.tieu_de, b.y_chinh, b.chu_de, coalesce(b.hen_luc, b.duyet_luc, b.creation) luc,
+	ds = frappe.db.sql("""select b.name, b.tieu_de, b.y_chinh, b.chu_de, b.y_tuong, coalesce(b.hen_luc, b.duyet_luc, b.creation) luc,
 			(select sum(k.so_don) from `tab%s` k where k.parent = b.name) don
-		from `tab%s` b where b.trang_thai != %%s and coalesce(b.hen_luc, b.duyet_luc, b.creation) >= %%s order by luc desc""" % (bd.DT_KENH, bd.DT),
-		(bd.TT_HUY, bay_gio - timedelta(days=SO.SO_NGAY)), as_dict=True)
-	return [{"chu": "%s\n%s" % (d.tieu_de or "", d.y_chinh or ""), "luc": min(str(d.luc), str(bay_gio)), "don": d.don or 0} for d in ds if bd.hieu_chu_de(d.chu_de) == bd.HIEU_VGB]
+		from `tab%s` b where b.trang_thai != %%s and coalesce(b.hen_luc, b.duyet_luc, b.creation) >= %%s%s order by luc desc""" % (bd.DT_KENH, bd.DT, "" if chi is None else " and b.name in %s"),
+		(bd.TT_HUY, bay_gio - timedelta(days=SO.SO_NGAY)) + (() if chi is None else (tuple(chi) or ("",),)), as_dict=True)
+	return [{"chu": "%s\n%s" % (d.tieu_de or "", d.y_chinh or ""), "luc": min(str(d.luc), str(bay_gio)), "don": d.don or 0, "y": d.y_tuong or ""} for d in ds if bd.hieu_chu_de(d.chu_de) == bd.HIEU_VGB]
 
 
 def chay():
@@ -181,10 +189,12 @@ def chay():
 
 
 def cho_man():
-	"""Phần đầu mục Ý tưởng. Đề xuất tuần cũ thì không hiện."""
-	d = doc()
-	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "anh", "mo", "hen", "kenh")} for y in d.get("y") or []]} \
-		if d.get("tuan") == thu_hai(frappe.utils.now_datetime()) else {"ket_luan": "", "y": []}
+	"""Phần đầu mục Ý tưởng. Đề xuất tuần cũ thì không hiện, món đã có người viết bài trong tuần thì rút xuống."""
+	d, bay_gio = doc(), frappe.utils.now_datetime()
+	if d.get("tuan") != thu_hai(bay_gio):
+		return {"ket_luan": "", "y": []}
+	bai = _bai_gan(bay_gio) if d.get("y") else []
+	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "anh", "mo", "hen", "kenh")} for y in d.get("y") or [] if not vua_co_bai(y, bai, bay_gio)]}
 
 
 def viet(k):

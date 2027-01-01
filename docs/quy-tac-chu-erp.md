@@ -47,7 +47,7 @@ Ngoại lệ được giữ tên người: tên người lập, người duyệt
 - Chữ gửi khách không ghi "anh/chị" chung chung. Biết tên thì gọi theo tên; không có tên thì dùng "Quý khách".
 - Không dùng chữ "shipper". Người của tiệm là "nhân viên giao hàng", người của hãng là "tài xế".
 - `cong_cu/chot_chan.py` (C12) báo đỏ khi dòng mới có "anh chị" hay "shipper" trong chữ hiện ra. Tên chức vụ Shipper trên site thì ghi "gói Shipper", "chức vụ Shipper".
-- Chữ trên trang khách viết trang trọng, kiểu hành chính (anh Việt 27/12/2026): dùng "The Vagabond" thay "tiệm", "Quý khách vui lòng...", "Trân trọng cảm ơn Quý khách". Không viết "giúp tiệm", "ngay", "nha", "nhé", "là xong", "ngon miệng". Câu ngắn xuống dòng ở cụm có nghĩa, không cắt đôi từ ghép. Áp cả cho chữ mặc định của tin máy gửi khách trong chat (anh chọn đổi cả 13 tin 27/12/2026).
+- Chữ trên trang khách viết trang trọng, kiểu hành chính (anh Việt 27/12/2026): dùng "The Vagabond" thay "tiệm", "Quý khách vui lòng...", "Trân trọng cảm ơn Quý khách". Không viết "giúp tiệm", "ngay", "nha", "nhé", "là xong", "ngon miệng". Câu ngắn xuống dòng ở cụm có nghĩa, không cắt đôi từ ghép. Áp cả cho chữ mặc định của tin máy gửi khách trong chat (anh chọn đổi cả 13 tin 27/12/2026). Anh nhắc lại 31/12/2026: "tất cả không dùng chữ tiệm mà dùng The Vagabond", áp cho mọi trang, thư, tin khách đọc; chỉ giữ tên loại hình "tiệm bánh ngọt" trong mô tả trên Google. Máy chặn: `thu_chu_the_vagabond_1283`.
 - Tin việc nội bộ gửi đúng người; đường dẫn trong tin mở thẳng đúng phiếu, không mở màn chung.
 
 ### B2. Thứ tự chọn chữ
@@ -78,6 +78,7 @@ Cùng một việc mà mỗi màn gọi một kiểu thì người dùng nghĩ l
 | Huỷ chứng từ | Huỷ phiếu đã ghi sổ (ERPNext Cancel) | Xoá |
 | Xoá | Chỉ cho phiếu nháp hoặc một dòng chưa lưu | Huỷ |
 | Hàng có vấn đề | Hàng nhận về móp, thiếu, sai, đóng chung (anh Việt 24/12/2026: "Hàng hoá có vấn đề gì không?") | Vướng |
+| Chép size và giá của món này | Nút chép size, giá của món đang bán xuống phiếu đang lập (anh Việt 31/12/2026 hỏi "Lấy có nghĩa là sao?") | Lấy |
 | Phân công giao hàng | Nút chọn nhân viên giao hàng cho một đơn (anh Việt 27/12/2026: chữ Phân công một mình chưa rõ nghĩa) | Phân công |
 
 MISA dùng cặp **Ghi sổ / Bỏ ghi**, Odoo dùng **Vào sổ**. App mình đã dùng **Ghi sổ** ở hơn 100 chỗ, giữ nguyên.

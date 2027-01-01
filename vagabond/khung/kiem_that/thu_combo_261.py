@@ -238,7 +238,29 @@ def _chan_sua_rieng(hd):
         ban_hang.pos_sua_don(hd.name,items=gui)
     hd.reload()
     la('app thêm món lẻ cùng mã dùng giá danh mục',hd.grand_total,210000)
-    hd.remove(hd.items[-1]); hd.save(ignore_permissions=True); hd.reload()
+    # Codex PR #1340: tách ly món lẻ cùng mã với combo sau khi giá danh mục đổi 45.000 lên 60.000.
+    def sua_app(gui):
+        with patch.object(ban_hang,'_otp_la_sep',return_value=True), patch.object(ban_hang,'_otp_kiem',return_value='quản lý kiểm'):
+            ban_hang.pos_sua_don(hd.name,items=gui,gia_theo_diem=1)
+        hd.reload()
+    def dong_app(sl=None):
+        return [dict(item_code=d.item_code,qty=(sl or {}).get(d.name,d.qty),rate=d.rate,dong_goc=d.name) for d in hd.items]
+    le = hd.items[-1]
+    sua_app(dong_app({le.name:2}))
+    la('hai ly món lẻ',hd.grand_total,255000)
+    ma_le, goc = hd.items[-1].item_code, hd.items[-1].name
+    frappe.db.set_value('Item',ma_le,'standard_rate',60000)
+    sua_app(dong_app({goc:1})+[dict(item_code=ma_le,qty=1,rate=45000,tach_tu=goc,tuy_chon='Ít đá')])
+    # Dòng đầu bill là món lẻ 10.000 cùng mã, không thuộc phần tách.
+    dong_le = lambda:[d for d in hd.items[1:] if d.item_code==ma_le and not d.vgb_combo_luong]
+    tach = lambda:[(d.qty,d.rate) for d in dong_le()]
+    la('tách ly: hai dòng giá đã chốt, tổng giữ nguyên',(tach(),hd.grand_total),([(1,45000),(1,45000)],255000))
+    sua_app(dong_app())
+    la('mở lại lưu lần nữa vẫn vậy',(tach(),hd.grand_total),([(1,45000),(1,45000)],255000))
+    frappe.db.set_value('Item',ma_le,'standard_rate',45000)
+    for d in dong_le():
+        hd.remove(d)
+    hd.save(ignore_permissions=True); hd.reload()
     # Xóa trọn bộ phải lưu được và chỉ còn món lẻ; hoàn lại bằng mã cha.
     ma = hd.items[1].vgb_combo_ma
     hd.set('items',[hd.items[0]])

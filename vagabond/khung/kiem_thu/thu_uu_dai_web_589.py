@@ -102,7 +102,7 @@ def _():
     t = km.the_web(_ct(cach_thuc="Tang mon", cach_ma="Khong can ma"), "2026-10-09")
     la("tặng món", (t["dung_web"], t["dieu_kien"].split("\n")[-1]), (0, "Chương trình tặng món chỉ dùng tại cửa hàng."))
     t = km.the_web(_ct(cach_ma="Ma dung mot lan", ma_co_dinh=""), "2026-10-09")
-    la("mã dùng một lần không lộ mã", (t["ma_uu_dai"], "tiệm gửi riêng" in t["dieu_kien"]), ("", True))
+    la("mã dùng một lần không lộ mã", (t["ma_uu_dai"], "The Vagabond gửi riêng" in t["dieu_kien"]), ("", True))
 
 
 @ca("v589 trang khách: bỏ hết ưu đãi gõ tay, chèn thẻ ERP vào đúng chỗ khối ưu đãi đầu tiên")

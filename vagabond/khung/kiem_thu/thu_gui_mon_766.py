@@ -90,7 +90,7 @@ def _zalo():
 	g = t.goi_the_mon("zalo", sau, "")
 	nut = g[-1]["msg"]["attachment"]["payload"]["buttons"]
 	la("6 món: 4 nút web + 1 nút đặt", (len(nut), nut[-1]["type"]), (5, "oa.query.show"))
-	la("không câu kèm: câu mặc định", g[-1]["msg"]["text"], "Dạ tiệm gửi 6 món ạ.")
+	la("không câu kèm: câu mặc định", g[-1]["msg"]["text"], "Dạ The Vagabond gửi 6 món ạ.")
 
 
 @ca("v766 WhatsApp: câu kèm, rồi mỗi món một tin ảnh có nút trả lời Đặt qua tin nhắn, link web trong thân tin")

@@ -732,7 +732,7 @@ def hang_tang_doc():
         for suffix,cell in [('so_tang','SOTANG'),('duyet_tang','DUYETTANG')]:
             with _policy(w,[cell]),patch.object(ncc,'_cong_ty_doc',return_value=tag),patch.object(t,'_ten_diem',return_value=[]),patch.object(t,'_diem_cua_don',return_value=tag+'-DB'),patch.object(t,'_thieu_tai_khoan',return_value=0),patch.object(File,'get_content',return_value=b'THU'):
                 nen.la('chỉ đơn đúng công ty',[r['name'] for r in getattr(t,'ds_'+suffix)()['dong']],[hd])
-                nen.la('báo cáo cùng tập',getattr(t,'bao_cao_'+suffix)()['tien'],100)
+                nen.la('báo cáo cùng tập',getattr(t,'bao_cao_'+suffix)('2026-12-01','2026-12-31')['tien'],100)
                 nen.la('Excel cùng tập',[r['name'] for r in getattr(t,'xuat_'+suffix)()[2]],[hd])
                 nen.dung('chi tiết đọc món',getattr(t,'chi_tiet_'+suffix)(hd)['name']==hd)
                 getattr(t,'tai_anh_'+suffix)(hd,file);nen.la('ảnh giả',frappe.local.response.filecontent,b'THU')
@@ -745,7 +745,7 @@ def hang_tang_doc():
         with _policy(w,[],user=w['kt']),patch.object(t,'_ten_diem',return_value=[]),patch.object(t,'_diem_cua_don',return_value=tag+'-DB'),patch.object(t,'_thieu_tai_khoan',return_value=0):
             nen.la('DTQ đúng đơn xin mình',[r['name'] for r in t.ds_don()['dong']],[ql])
             nen.la('Excel cũ chỉ cùng tập',[r['name'] for r in t.xuat_ds()[2]],[ql])
-            nen.la('báo cáo cũ không lấy toàn sổ',t.bao_cao()['tien'],0)
+            nen.la('báo cáo cũ không lấy toàn sổ',t.bao_cao('2026-12-01','2026-12-31')['tien'],0)
             try:t.chi_tiet(hd)
             except frappe.PermissionError:frappe.clear_messages()
             else:raise AssertionError('DTQ đọc lại đơn trong sổ')

@@ -181,9 +181,12 @@ def _chia():
 	dong = [Doi(name="1", nhan_vien="NV1", bo_phan="BEP"), Doi(name="2", nhan_vien="NV2", bo_phan="KHO"), Doi(name="3", nhan_vien="NV3", bo_phan="BEP")]
 	tk = {"NV1": "nv1@x.test", "NV2": "nv2@x.test", "NV3": "tat@x.test"}
 
-	def get_all(dt, filters=None, fields=None, pluck=None, limit_page_length=None):
+	def get_all(dt, filters=None, fields=None, pluck=None, order_by=None, limit_page_length=None):
+		# Như trên app: Nhân viên để trống user_id, tài khoản nằm ở hồ sơ nhân sự (v1317).
 		if dt == "Employee":
-			return [Doi(name=k, user_id=v) for k, v in tk.items() if k in filters["name"][1]]
+			return []
+		if dt == "Vagabond Ho So Nhan Su":
+			return [Doi(nhan_vien=k, nguoi_dung=v) for k, v in tk.items() if k in filters["nhan_vien"][1]]
 		return [u for u in filters["name"][1] if u and u != "tat@x.test"]
 	with um.patch.object(bao_cham_cong.frappe, "get_all", get_all, create=True), um.patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd@x.test"}):
 		ten = lambda ai: (lambda rs: (ai, [r.name for r in rs]))

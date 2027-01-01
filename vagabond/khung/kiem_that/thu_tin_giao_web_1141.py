@@ -159,3 +159,17 @@ def _():
 		la("dấu trên Vận đơn", [frappe.db.get_value("Van Don", v, W.VD_TT) or "" for v in hai], ["", "Da gui"])
 		dung("Sales thấy dòng ghi trong khung chat", frappe.db.exists(H.DT_TIN, {"hoi_thoai": chan[1], "khoa_gui": "td:zl:" + chan[0], "chieu": "Nội bộ"}))
 		la("việc nền của chat", [TD._con_giao("dang_giao", b[0], b[2], "td:dg:" + b[0]) for b in (cho, chan)], [True, False])
+		# Codex #1367: hẹn giao lại thì tin lượt cũ không tính cho lượt mới, ở cả khung chat, Zalo dự phòng lẫn tin hỏi trước giao.
+		v, ht, d = cho
+		tin = lambda khoa_gui, **o: _luu(frappe.get_doc(dict({"doctype": H.DT_TIN, "hoi_thoai": ht, "noi_dung": "Tin giả", "luc": gio, "nguon": "Hệ thống",  # noqa: E731
+			"khoa_gui": khoa_gui}, **o)))
+		doc = lambda: frappe.db.get_value("Van Don", v, W.O_VD, as_dict=True)  # noqa: E731
+		tin("td:dg:" + v, chieu="Ra", trang_thai="Đã gửi")
+		tin("td:gx:%s:XE1" % v, chieu="Ra", trang_thai="Đã gửi")
+		la("lượt đầu đã nhận", W.tin_chat(doc(), gio), "da_gui")
+		frappe.db.set_value("Van Don", v, "giao_lai", 1, update_modified=False)
+		la("việc nền xếp từ lượt trước chạy muộn thì thôi, việc của lượt này thì gửi", [TD._con_giao(m, v, d, k) for m, k in (("dang_giao", "td:dg:" + v),
+			("sap_toi", "td:st:" + v), ("dang_giao", "td:dg:%s:L1" % v), ("sap_toi", "td:st:%s:L1" % v))], [False, False, True, True])
+		la("lượt giao lại: khung chat còn sẽ gửi", W.tin_chat(doc(), gio), "cho")
+		tin("td:dg:%s:L1" % v, chieu="Nội bộ", trang_thai="Đã nhận")
+		la("khung chat hết hạn: Zalo gửi đúng một tin mới", (W.quet([v]), W.quet([v]), len(goi)), (1, 0, 2))

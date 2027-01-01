@@ -1511,7 +1511,9 @@ function payKhongCo(e) {
 }
 
 /* v1026: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
-function pvTheLo(lo) {
+function pvTheLo(lo, chiDoc) {
+  /* v1303: phiếu hoàn tiền mở cho cả Sales, người không vào được Lô chi: chỉ báo, không mời bấm. */
+  if (lo && chiDoc) return '<div class="card" data-pvlodoc style="padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ.</div>';
   return lo ? '<button type="button" class="card" data-pvlo="' + h(lo) + '" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5;min-height:44px;cursor:pointer"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ. Bấm mở lô.</button>' : '';
 }
 /* ---------- v1187: phiếu trả trước trên màn Hồ sơ thanh toán ----------

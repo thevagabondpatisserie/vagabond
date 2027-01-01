@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 
 from vagabond import theo_doi_giao_thuan as TD
 from vagabond import tin_tu_dong_thuan as TT
+from vagabond.ten_goi import la_ten_nhom
 
 O_MAU = "zns_template_hoi_truoc_giao"
 TRUONG_MOI = {
@@ -286,6 +287,32 @@ def chi_so_nhan(vd):
 	return bool(_so9(vd, "sdt_nhan")) and not _so9(vd, "sdt_dat") and _so9(vd, "sdt") in ("", _so9(vd, "sdt_nhan"))
 
 
+_SO_DD = re.compile(r"(?<!\d)(?:\+?84[ .-]?|0)[35789](?:[ .-]?\d){8}(?!\d)")
+_TEN_NHAN = re.compile(r"(?:người nhận|\bnn)\s*:?\s*([^\d,;:\n]{2,60}?)[\s\-.(:]*(?:sđt|sdt|đt)?[\s\-.:(]*$", re.I)
+
+
+def nguoi_trong_dia_chi(dia_chi, sdt_dat, ten_nhan, sdt_nhan):
+	"""(tên, số) người nhận THẬT khi Sales để số người đặt ở ô người nhận còn người nhận gõ trong ô địa chỉ
+	(đơn quà ngày 31/12/2026: nhân viên giao hàng thấy số người tặng thay vì số người nhận). Chỉ nhận khi ô địa chỉ có đúng
+	MỘT số di động khác số người đặt; ô người nhận đã có số riêng, hay đơn không ghi số người đặt, thì giữ nguyên."""
+	so9 = lambda s: re.sub(r"\D", "", str(s or ""))[-9:]  # noqa: E731
+	giu = (ten_nhan, sdt_nhan)
+	dat = so9(sdt_dat)
+	if len(dat) != 9 or so9(sdt_nhan) not in ("", dat):
+		return giu
+	s = unicodedata.normalize("NFC", str(dia_chi or ""))
+	ds = [m for m in _SO_DD.finditer(s) if so9(m.group()) != dat]
+	if len({so9(m.group()) for m in ds}) != 1:
+		return giu
+	m = _TEN_NHAN.search(s[:ds[0].start()])
+	return (m.group(1).strip() if m else ten_nhan), "0" + so9(ds[0].group())
+
+
+def sales_da_chon(p):
+	"""Sales đã tự bấm "Người nhận là người đặt" trên thẻ Tạo đơn (Codex #1347): số lạ trong ô địa chỉ không phải người nhận."""
+	return isinstance(p, dict) and bool(p.get("nguoi_nhan_la_nguoi_dat")) and "nguoi_nhan_la_nguoi_dat" in (p.get("sales_chon") or [])
+
+
 def khac_nguoi_nhan(vd):
 	"""Người nhận không chắc là người đặt (theo số điện thoại): dặn người đặt chuyển link."""
 	return len(_so9(vd, "sdt_nhan")) == 9 and _so9(vd, "sdt_dat") != _so9(vd, "sdt_nhan")
@@ -307,7 +334,7 @@ def gia_tri_zalo(vd, ma):
 	d = _ngay(vd)
 	# Đơn không ghi tên người đặt thì ô khach là tên người nhận: không gọi người đặt bằng tên đó.
 	ten = "" if khac_nguoi_nhan(vd) and vd.get("khach") == vd.get("nguoi_nhan") else vd.get("khach")
-	return {"ten_khach": cat(ten or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
+	return {"ten_khach": cat("Quý khách" if la_ten_nhom(ten) else ten or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
 		"ngay_giao": d.strftime("%d/%m/%Y") if d else "", "khung_gio": chu_khung(vd) or "Trong ngày", "ma_theo_doi": ma}
 
 

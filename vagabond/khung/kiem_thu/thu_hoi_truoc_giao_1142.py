@@ -136,6 +136,99 @@ def _don_qua():
 	la("đơn gốc xoá số người đặt thì xoá theo, phản hồi thiếu ô thì giữ", ["sdt_dat" in V._giu_truong_thieu(o, {"sdt_dat": ""}, False) for o in ({"bill_phone_number": ""}, {})], [True, False])
 
 
+@ca("hỏi trước giao (anh Việt 31/12/2026): đơn tặng để số người đặt ở ô người nhận, người nhận gõ trong ô địa chỉ thì vận đơn lấy đúng người nhận; tin vẫn chỉ tới người đặt; đơn không rõ thì giữ nguyên")
+def _nhan_trong_dia_chi():
+	from vagabond import van_don as V
+
+	DAT, NHAN = "0900000001", "0900000002"
+	NHOM = "Chị Mẫu Hãng Thử x Vagabond"
+
+	def tu_don(dia_chi, dat=DAT, ten_nhan=NHOM, nhan=DAT):
+		xt = types.SimpleNamespace(buoi_tu_khung=lambda g: "Chiều")
+		with um.patch.dict(sys.modules, {"vagabond.xep_tuyen": xt}), um.patch.object(V, "_tach_the", lambda o: ("14h - 16h", [])), \
+				um.patch.object(V, "_phuong", lambda sa: ""):
+			return _vd(**dict(V._tu_pancake({"bill_full_name": NHOM, "bill_phone_number": dat,
+				"shipping_address": {"full_name": ten_nhan, "phone_number": nhan, "full_address": dia_chi}}), dia_chi=dia_chi))
+
+	def nhan(*a, **k):
+		v = tu_don(*a, **k)
+		return v.nguoi_nhan, v.sdt_nhan
+
+	for dc, nen in (("Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, người nhận Thử Duyên (SĐT: 0900 000 002)", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, Phường Thử +84 900.000.002", (NHOM, NHAN)),
+			("NN: Thử Duyên 0900000002, gọi lại 0900000002", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, Phường Thử", (NHOM, DAT)), ("", (NHOM, DAT)), (None, (NHOM, DAT)),
+			("9 Đường Mẫu, gọi 0900000001", (NHOM, DAT)),
+			("9 Đường Mẫu 0900000002 hoặc 0900000003", (NHOM, DAT)),
+			("Căn hộ 09000000021234, Đường Mẫu", (NHOM, DAT))):
+		la("địa chỉ %r" % dc, nhan(dc), nen)
+	la("ô người nhận đã có số riêng thì giữ", nhan("9 Đường Mẫu 0900000003", nhan=NHAN, ten_nhan="Thử Duyên"), ("Thử Duyên", NHAN))
+	la("ô số người nhận trống thì lấy", nhan("Người nhận: Thử Duyên 0900000002", nhan=""), ("Thử Duyên", NHAN))
+	v = tu_don("9 Đường Mẫu 0900000002", dat="", nhan="")
+	la("đơn không ghi số người đặt thì không đoán", (v.sdt, v.sdt_dat, v.sdt_nhan), ("", "", ""))
+	v = tu_don("Người nhận: Thử Duyên - 0900000002, 9 Đường Mẫu")
+	with Moi(v, chat=None) as m:
+		la("chỉ nhắn số người đặt", (G.gui("VD-1", LUC_HOI, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
+	la("dặn người đặt chuyển link", H.khac_nguoi_nhan(v), True)
+
+	# Codex #1347: Sales đã tự chọn "Người nhận là người đặt" thì vận đơn không đoán lại theo số trong ô địa chỉ.
+	hoi = []
+
+	def chon(luu, co_ma=True, **sa):
+		o = {"bill_full_name": "Khách Thử", "bill_phone_number": DAT,
+			"shipping_address": dict({"full_name": "Khách Thử", "phone_number": DAT, "full_address": "9 Đường Mẫu, bảo vệ 0900000002"}, **sa)}
+		if co_ma:
+			o["id"] = 101
+		with um.patch.object(V.frappe.db, "get_value", lambda dt_, loc, cot: hoi.append(loc) or luu, create=True):
+			return V._nguoi_nhan(o)
+	CHON, GIU, DOAN = ["nguoi_nhan_la_nguoi_dat"], ("Khách Thử", DAT), ("Khách Thử", NHAN)
+	la("Sales tự chọn trên thẻ thì giữ người đặt", chon(json.dumps({"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": CHON})), GIU)
+	la("tìm đúng đơn", hoi, [{"don_pancake": "101"}])
+	la("dấu trên sổ đơn ERP thì giữ, không tìm thẻ", (chon(None, nhan_chac=1), len(hoi)), (GIU, 1))
+	for ten, luu in (("chưa tự chọn", {"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": []}), ("chọn mục khác", {"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": ["tai_quay"]}),
+			("chọn người nhận riêng", {"nguoi_nhan_la_nguoi_dat": 0, "sales_chon": CHON})):
+		la(ten + ": vẫn lấy người trong địa chỉ", chon(json.dumps(luu)), DOAN)
+	la("đơn không lên từ thẻ, thẻ hỏng, đơn chưa có mã", [chon(None), chon("{hỏng"), chon("", co_ma=False)], [DOAN] * 3)
+	n = len(hoi)
+	la("địa chỉ không có số lạ thì không phải tìm thẻ", (chon(None, full_address="9 Đường Mẫu"), len(hoi)), (GIU, n))
+
+
+@ca("Tạo đơn (anh Việt chọn 31/12/2026): dán địa chỉ có tên, số khác thì chuyển sang ô người nhận; thẻ Quà tặng tự mở ô người nhận; lựa chọn Sales đã bấm và người nhận đã điền thì giữ (hanh_vi/nguoi_nhan_1292.js)")
+def _tao_don_nhan():
+	D9 = "9 Đường Mẫu, Phường Thử"
+	bo = (("Người nhận: Thử Duyên - 0900000002, " + D9, {}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + ", người nhận Thử Duyên (SĐT: 0900 000 002)", {}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + " +84 900.000.002", {}, [0, "", "0900000002", D9 + " +84 900.000.002"]),
+		("Người nhận: Thử Duyên - 0900000002, " + D9, {"sdt": ""}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + " 0900000002", {"sdt": ""}, [1, "", "", D9 + " 0900000002"]),
+		(D9 + " 0900000001", {}, [1, "", "", D9 + " 0900000001"]),
+		(D9 + " 0900000002 hoặc 0900000003", {}, [1, "", "", D9 + " 0900000002 hoặc 0900000003"]),
+		(D9, {}, [1, "", "", D9]),
+		(D9 + " 0900000003", {"nguoi_nhan_la_nguoi_dat": 0, "ten_nhan": "Có Sẵn", "sdt_nhan": "0900000002"}, [0, "Có Sẵn", "0900000002", D9 + " 0900000003"]),
+		(D9 + " 0900000002", {"sales_chon": ["nguoi_nhan_la_nguoi_dat"]}, [1, "", "", D9 + " 0900000002"]),
+		(D9 + " 0900000002", {"tai_quay": 1}, [1, "", "", D9 + " 0900000002"]))
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nguoi_nhan_1292.js")
+	r = subprocess.run(["node", tep, json.dumps([x[:2] for x in bo])], capture_output=True, text=True, timeout=60)
+	kq = json.loads(r.stdout or "{}")
+	la("chạy được", r.stderr[-400:], "")
+	for (dc, co, nen), ra in zip(bo, kq["dc"]):
+		la("%r, sẵn có %r" % (dc, co), ra, nen)
+	la("thẻ Quà tặng: gắn, gắn rồi bỏ, bỏ khi đã điền, Sales đã chọn, nhận tại quầy", kq["qua"], [0, 1, 0, 1, 1])
+	la("Điền từ chat cũng tách; trợ lý đọc được người nhận thì theo trợ lý", kq["ai"], [["dia_chi", "ten_nhan", "sdt_nhan"],
+		[0, "Thử Duyên", "0900000002", "9 Đường Mẫu"], [0, "Anh Nhận", "0900000003", "9 Đường Mẫu 0900000003"]])
+
+
+@ca("tên khách trong tin (anh Việt 31/12/2026): tên nhóm chat có Vagabond không dùng để gọi khách, ở mọi tin Zalo; tên người thì giữ")
+def _ten_nhom():
+	from vagabond import tin_giao_web as W
+	from vagabond import zalo_kich_ban as Z
+
+	for ten, nhom in (("Chị Mẫu Hãng Thử x Vagabond", 1), ("VGB - Công ty Thử", 1), ("the vagabond hỗ trợ", 1), ("Chị Mẫu", 0), ("Công ty Thử", 0), ("Avgbert", 0)):
+		la(ten, [H.gia_tri_zalo(_vd(khach=ten), MA)["ten_khach"], W._o_mau(ten, "1", _vd(), MA)["ten_khach"], Z.ten_goi(ten)],
+			["Quý khách", "thân mến", "Quý khách"] if nhom else [ten] * 3)
+
+
 @ca("hỏi trước giao (Codex #1151): đơn khách tự điền mà Sales chưa xác nhận thì chưa hỏi, kể cả khi đơn chưa ghi được vào khung chat; xác nhận rồi thì hỏi")
 def _cho_sales():
 	from vagabond.thanh_toan_web_thuan import CHO_XN, DA_XN
@@ -310,7 +403,7 @@ class Moi:
 			self.cho_luu = False
 
 		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, rollback=lambda: None)
-		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D(v) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
+		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D({o: v.get(o) for o in k["fields"]}) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
 			enqueue=lambda m, **k: self.viec.append((m, k["name"])), throw=td757.frappe.throw)
 
 		def chat(ma, ht, gt, khoa):
@@ -422,6 +515,11 @@ def _quet_nhieu():
 			la("lượt sau không gửi thêm", (G.quet(None, LUC_HOI), len(m.gui_zalo)), (0, 5))
 	with Moi(_vd(), kq="loi") as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: "M1"):
 		la("không rõ thì chỉ thử một lần", (G.quet(None, LUC_HOI), G.quet(None, LUC_HOI), len(m.gui_chat)), (0, 0, 1))
+	# Khung 14h - 16h, 13h10: tin đang giao đã tới lượt nên thôi hỏi; khách hẹn 16h thì tin đó chờ tới 15h, vẫn hỏi.
+	for ghi, mong in (("", 0), ("Nhận 16h", 1)):
+		with Moi(_vd(trang_thai="Đang giao", shipper="giao@thu.vn", ghi_chu=ghi)) as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), \
+				um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: ""):
+			la("13h10, ghi chú %r" % ghi, G.quet(None, LUC_HOI.replace(hour=13, minute=10)), mong)
 
 
 @ca("hỏi trước giao: khách trả lời đúng lúc máy đang gửi hỏng thì câu trả lời còn nguyên")

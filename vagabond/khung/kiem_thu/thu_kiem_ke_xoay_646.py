@@ -24,6 +24,7 @@ from vagabond import kiem_ke as kk  # noqa: E402
 from vagabond.khung.kiem_thu.thu_zalo_645_sql import Kho  # noqa: E402
 
 KHO = "Pastry - Nguyên liệu - TV"
+KHO_TONG = "Kho tổng 307 - TV"
 
 
 class KhoKK(Kho):
@@ -32,6 +33,7 @@ class KhoKK(Kho):
 		"tabItem": ["name", "item_name", "item_group", "stock_uom", "disabled"],
 		"tabPhieu Kiem Ke": ["name", "kho", "ngay_kiem", "trang_thai"],
 		"tabChi Tiet Kiem Ke": ["name", "parent", "item_code", "da_dem"],
+		"tabStock Ledger Entry": ["item_code", "warehouse", "actual_qty", "voucher_type", "is_cancelled", "posting_date"],
 	}
 
 
@@ -45,11 +47,12 @@ def _dung_kho(so_mon=40):
 	return k
 
 
-def _lich(k, ngay):
+def _lich(k, ngay, kho=KHO):
 	with um.patch.object(kk.frappe.db, "sql", k.sql), um.patch.object(kk, "nowdate", lambda: ngay), \
 			um.patch.object(kk, "getdate", lambda v: dt.date.fromisoformat(str(v)[:10])), \
+			um.patch.object(kk, "add_days", lambda d, n: dt.date.fromisoformat(str(d)[:10]) + dt.timedelta(days=n)), \
 			um.patch.object(kk, "duoc_duyet", lambda: False):
-		return kk.lich_kho(KHO, kk.MOI_NGAY_BEP)
+		return kk.lich_kho(kho, kk.MOI_NGAY_BEP)
 
 
 def _bep_dem(k, ten, ngay, ma_ds, trang_thai):
@@ -95,3 +98,59 @@ def _quay_lai_dung_chu_ky():
 	dung("món 0 (hạng A) chưa tới hạn sau 6 ngày", "NVL000" not in sau6)
 	sau7 = set(d["ma_hang"] for d in _lich(k, "2026-11-08")["dong"])
 	dung("món 0 (hạng A) tới hạn sau 7 ngày", "NVL000" in sau7)
+
+
+def _nhan(k, ma, sl, ngay="2026-12-20", kho=KHO, loai="Stock Entry", huy=0):
+	k.them("tabStock Ledger Entry", item_code=ma, warehouse=kho, actual_qty=sl, voucher_type=loai, is_cancelled=huy, posting_date=ngay)
+
+
+def _ma(k, ngay, **q):
+	return [d["ma_hang"] for d in _lich(k, ngay, **q)["dong"]]
+
+
+@ca("v1284 Đếm hôm nay: món tồn sổ cao hơn lượng nhận 30 ngày lên trước món chưa đếm, dù rẻ hơn và vẫn 10 món")
+def _so_vo_ly_len_truoc():
+	k = _dung_kho()
+	_bep_dem(k, "KK-CU", "2026-11-01", ["NVL030", "NVL020", "NVL025"], "Đã ghi sổ")
+	_nhan(k, "NVL030", 4)
+	_nhan(k, "NVL030", 5)
+	_nhan(k, "NVL020", 3)
+	_nhan(k, "NVL025", 6)
+	_nhan(k, "NVL025", 6)
+	ra = _lich(k, "2026-12-31")
+	ds = [d["ma_hang"] for d in ra["dong"]]
+	la("hai món vô lý đứng đầu, món đắt trước; NVL025 nhận 12, còn 10 là hợp lý nên không lên", ds[:3], ["NVL020", "NVL030", "NVL000"])
+	la("vẫn 10 món", len(ds), 10)
+	dung("không lộ cho người đếm món nào bị nghi", not any("vo_ly" in d for d in ra["dong"]))
+
+
+@ca("v1284 Đếm hôm nay: đếm xong thì món đó nhường chỗ, hôm sau tới món vô lý kế tiếp, sau 7 ngày không chiếm đầu lại")
+def _dem_xong_nhuong_cho():
+	k = _dung_kho()
+	for i in range(10, 25):
+		_nhan(k, "NVL%03d" % i, 2)
+	ngay1 = _ma(k, "2026-12-20")
+	la("ngày 1 toàn món vô lý", ngay1, ["NVL%03d" % i for i in range(10, 20)])
+	_bep_dem(k, "KK-1", "2026-12-20", ngay1, "Đã ghi sổ")
+	ngay2 = _ma(k, "2026-12-21")
+	la("ngày 2: 5 món vô lý còn lại rồi tới món chưa đếm", ngay2, ["NVL%03d" % i for i in list(range(20, 25)) + list(range(0, 5))])
+	_bep_dem(k, "KK-2", "2026-12-21", ngay2, "Đã ghi sổ")
+	la("sau 7 ngày món chưa đếm vẫn trước món vừa đếm", _ma(k, "2026-12-28"),
+		["NVL%03d" % i for i in list(range(5, 10)) + list(range(25, 30))])
+
+
+@ca("v1284 Đếm hôm nay: phiếu kiểm kê, phiếu huỷ, hàng về quá 30 ngày, kho khác không tính là hàng nhận; Kho tổng giữ cách cũ")
+def _khong_nham():
+	k = _dung_kho()
+	_nhan(k, "NVL030", 4, loai="Stock Reconciliation")
+	_nhan(k, "NVL031", 4, huy=1)
+	_nhan(k, "NVL032", 4, ngay="2026-11-30")
+	_nhan(k, "NVL033", 4, kho="Baker - Nguyên liệu - TV")
+	_nhan(k, "NVL034", -4)
+	la("không món nào bị đẩy lên", _ma(k, "2026-12-31"), ["NVL%03d" % i for i in range(10)])
+	_nhan(k, "NVL035", 4, ngay="2026-12-01")
+	la("đúng 30 ngày thì tính", _ma(k, "2026-12-31")[0], "NVL035")
+	k.db.execute("update `tabBin` set warehouse = ?", [KHO_TONG])
+	k.db.execute("update `tabStock Ledger Entry` set warehouse = ?", [KHO_TONG])
+	la("Kho tổng dự trữ: không áp", _ma(k, "2026-12-31", kho=KHO_TONG), ["NVL%03d" % i for i in range(10)])
+	la("mốc 30 ngày: đếm 29 ngày trước thì thôi, 30 ngày thì xét", [kk.ton_vo_ly(9, 3, n) for n in (29, 30, None)], [False, True, True])

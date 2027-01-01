@@ -41,6 +41,20 @@ def _so_dia_chi():
 	la("trùng dòng sổ: không hiện dòng riêng, chip Đang chọn", kq.get("trung"), {"giu": 0, "chip": ["Đang chọn", "Đã giao 1 lần"]})
 	la("đơn chưa có địa chỉ: sổ như cũ", kq.get("rong"), {"giu": 0, "chip": ["Đã giao 1 lần"]})
 	la("phép thuần", kq.get("thuan"), [True, False, False])
+	DAN = "Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu"
+	don, dc = [0, "Thử Duyên", "0900000002"], "Số nhà 9 Đường Mẫu"
+	la("v1292 dán địa chỉ kèm người nhận: vào đơn; vào sổ đúng ô riêng; Sales đã chọn người đặt nhận thì giữ", kq.get("dan"), [
+		{"don": don, "dc": dc, "so": []}, {"don": don, "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		{"don": [1, "", ""], "dc": "Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", "so": []},
+		# Codex #1342: đơn đã có người nhận riêng thì tên máy tách chỉ vào sổ.
+		{"don": [0, "Đã Chọn", "0900000009"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		# Lưu lỗi mạng rồi bấm lại: vẫn giữ người nhận của đơn; đơn chưa có người nhận thì vẫn điền.
+		{"don": [0, "Đã Chọn", "0900000009"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		{"don": don, "dc": dc, "so": [[dc, "Thử Duyên", "0900000002"]]},
+		# Sales tự sửa số trước khi bấm lại: đó là người Sales chọn, đơn theo sổ.
+		{"don": [0, "Thử Duyên", "0900000007"], "dc": dc, "so": [[dc, "Thử Duyên", "0900000007"]]},
+		# Codex #1342: có sổ địa chỉ mà Sales đã chốt người đặt nhận (kể cả mở lại đơn) thì không tách, đơn giữ nguyên.
+		{"don": [1, "", ""], "dc": DAN, "so": [[DAN, "", ""]]}])
 
 
 @ca("v759 món khách nhắc mà trợ lý chưa chọn mã: một món khớp thì thêm luôn, nhiều món thì gợi ý để Sales chọn, không món nào thì báo chưa khớp")

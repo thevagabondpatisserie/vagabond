@@ -12,6 +12,8 @@ Tệp này THUẦN, không chạm Frappe.
 
 FB, IG = "facebook_so", "instagram_so"
 KENH = (FB, IG)
+# Hai chip hiệu trong Madeleine, cùng chuỗi với HTK_HIEU của màn: Vagabond là mọi kênh trừ Sonneto.
+LOC_HIEU = {"vgb": "!" + "|".join(KENH), "so": "|".join(KENH)}
 _GOC = {FB: "facebook", IG: "instagram"}
 O_TRANG, O_IG = "so_fb_trang", "so_ig_trang"
 O_KENH = {FB: ("fbso_nhan", "fbso_gui"), IG: ("igso_nhan", "igso_gui")}

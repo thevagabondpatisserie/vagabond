@@ -85,7 +85,7 @@ def _():
 @ca("v722 tên mục mới ở mọi chữ khách đọc: không còn In season, Tại quầy, Có sẵn hôm nay làm tên mục; trang Vue, trang in sẵn và sổ nhãn cùng chữ")
 def _():
 	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
-	moi = {"dat_banh_323acda9d": "00 / Đặt bánh của mùa", "dat_banh_289234b8c": "00 / Giao bánh tại tiệm",
+	moi = {"dat_banh_323acda9d": "00 / Đặt bánh của mùa", "dat_banh_289234b8c": "00 / Giao bánh tại The Vagabond",
 		"dat_banh_5e7da44cb": "Đặt bánh ổ trước", "can_banh_hom_nay": "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay"}
 	la("sổ nhãn", {k: so[k]["mac_dinh"] for k in moi}, moi)
 	cu = re.compile(r"In season|Tại quầy|Xem tab Có sẵn hôm nay|'Đặt bánh trước'|\"Đặt bánh trước\"")

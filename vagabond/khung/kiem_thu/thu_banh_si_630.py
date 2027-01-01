@@ -386,7 +386,7 @@ def _giao_cong_no():
 	la("người nhận gọn", dn.vgb_nguoi_nhan, "chị Lan")
 	la("hoá đơn công nợ", (si.vgb_pt_thanh_toan, str(si.due_date), si.posting_date, si.update_stock, si.docstatus),
 		("Công nợ", "2026-11-20", "2026-11-05", 0, 1))
-	la("một đơn một hoá đơn", (si.custom_pancake_id, si.vgb_quay, si.custom_nguon), ("BSI-BSI26110001", "SALES", "Khách sỉ"))
+	la("một đơn một hoá đơn", (si.custom_pancake_id, si.vgb_quay, si.custom_nguon), ("BSI-BSI26110001", "", "Khách sỉ"))
 	la("bỏ mẫu điều khoản, lịch trả máy dựng lại theo hạn", (si.payment_terms_template, si.payment_schedule), (None, []))
 	la("không tự cấn, không ứng trước", (si.allocate_advances_automatically, si.advances, vet["cap"]), (0, [], None))
 	la("người mua theo MST", si.vgb_xhd_mst, "0312345678")

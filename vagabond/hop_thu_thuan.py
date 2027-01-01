@@ -23,7 +23,7 @@ import hashlib
 import re
 import unicodedata
 
-from vagabond import kenh_sonneto as SO, pancake_tin_thuan as P, trich_tin
+from vagabond import hang_tang_don, kenh_sonneto as SO, pancake_tin_thuan as P, trich_tin
 from vagabond.so_don_erp_thuan import la_ma as la_so_don
 
 KENH = ("facebook", "instagram", SO.FB, SO.IG, "tiktok", "zalo", "zalo_cn", "zalo_rieng", "whatsapp")
@@ -117,7 +117,7 @@ QUAN_TRONG_LUON = ("giam_gia",)
 DON_LON = 3000000
 
 GIO_LAM_MAC_DINH = ("08:00", "21:00")
-CAU_HEN_MAC_DINH = ("Dạ tiệm đã nhận tin của mình. Ngoài giờ làm việc nên sáng mai từ 8 giờ "
+CAU_HEN_MAC_DINH = ("Dạ The Vagabond đã nhận tin của mình. Ngoài giờ làm việc nên sáng mai từ 8 giờ "
 	"Sales sẽ trả lời mình ngay ạ. Cảm ơn mình đã nhắn The Vagabond ❤️")
 
 # Hình thức thanh toán của thẻ Tạo đơn (giá trị lưu, chữ chip, giải thích).
@@ -125,8 +125,11 @@ THANH_TOAN = (
 	("chuyen_khoan", "Chuyển khoản QR", "Gửi link của đơn. Trên link khách vẫn chọn trả thẻ được."),
 	("the", "Thẻ qua link", "Gửi link của đơn. Trên link khách vẫn chọn chuyển khoản được."),
 	("tien_mat", "Tiền mặt", "Khách trả khi nhận bánh."),
+	("hang_tang", "Hàng tặng", "The Vagabond tặng, khách không trả tiền. Hoá đơn vẫn xuất nguyên giá, ghi là hàng tặng; giám đốc duyệt rồi máy mới ghi sổ."),
 )
+TANG = "hang_tang"  # v1297: đơn tặng, không thu đồng nào ở mọi đường (tin, link, vận đơn)
 MA_THANH_TOAN = tuple(x[0] for x in THANH_TOAN)
+TEN_TRA = {x[0]: x[1] for x in THANH_TOAN}
 
 
 # ---------------------------------------------------------------- chữ
@@ -992,6 +995,10 @@ def o_thieu(p):
 		ra.append(("khung_gio", "Chưa chọn khung giờ nhận."))
 	if p.get("thanh_toan") not in MA_THANH_TOAN:
 		ra.append(("thanh_toan", "Chưa chọn cách thanh toán."))
+	if p.get("thanh_toan") == TANG:
+		loi = hang_tang_don.loi_ly_do(p.get("tang_ma"), p.get("tang_them"))
+		if loi:
+			ra.append(("tang_them" if p.get("tang_ma") else "tang_ma", loi))
 	if int(float(p.get("giam") or 0)) > 0 and not str(p.get("ly_do_giam") or "").strip():
 		ra.append(("ly_do_giam", "Giảm giá phải có lý do."))
 	if not str(p.get("sales") or "").strip():
@@ -1027,14 +1034,73 @@ def moc_da_qua(p, bay_gio):
 GIO_GAP = 3
 
 
-def nhac_don(p, bay_gio, don_trung, con_ban):
+RE_NGAY = re.compile(r"(?<![\d/.,-])(ngày\s+)?(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?(?![\d/])", re.I)
+CHU_NGAY = ((re.compile(r"\b(?:hôm nay|(?:sáng|trưa|chiều|tối) nay)\b", re.I), 0), (re.compile(r"\b(?:ngày|sáng|trưa|chiều|tối) mai\b", re.I), 1),
+	(re.compile(r"\b(?:ngày|sáng|trưa|chiều|tối) (?:mốt|kia)\b", re.I), 2))
+RE_LAM_QUA = re.compile(r"\b(?:(?:quà|để|gửi|mua|đem|mang) tặng|làm quà)\b", re.I)
+
+
+def ngay_khach_nhan(tin):
+	"""THUẦN (v1309): các ngày khách nhắc trong tin của khách, cũ trước mới sau. tin: [(chữ, lúc gửi)].
+	Chỉ nhận cách viết rõ: 24/12, ngày mai, chiều nay. "Mai" đứng một mình có thể là tên người, "1/2" có thể là nửa cái, nên bỏ qua
+	(trừ khi có chữ ngày đứng trước). Ngày xa quá 90 ngày sau tin thì không phải ngày nhận bánh."""
+	import datetime
+
+	ra = []
+	for chu, luc in tin or []:
+		goc = _thoi_diem(luc)
+		if goc is None:
+			continue
+		chu, co = unicodedata.normalize("NFC", str(chu or "")), []
+		for re_c, cong in CHU_NGAY:
+			co += [(m.start(), goc.date() + datetime.timedelta(days=cong)) for m in re_c.finditer(chu)]
+		for m in RE_NGAY.finditer(chu):
+			ng, th, nam = int(m.group(2)), int(m.group(3)), m.group(4)
+			if not m.group(1) and ng < 10 and th < 10 and "0" not in (m.group(2) + m.group(3)) and not nam and ng < th:
+				continue
+			for n in ([int(nam) + (2000 if len(nam) == 2 else 0)] if nam else [goc.year, goc.year + 1]):
+				try:
+					d = datetime.date(n, th, ng)
+				except ValueError:
+					continue
+				if 0 <= (d - goc.date()).days <= 90:
+					co.append((m.start(), d))
+					break
+		ra += [d.isoformat() for _vt, d in sorted(co)]
+	return ra
+
+
+def _nhac_nham(p, cong_ty, ngay_khach):
+	"""Năm chỗ hay nhầm trên thẻ Tạo đơn (anh Việt 31/12/2026). Chỉ nhắc."""
+	ra, giao = [], not p.get("tai_quay")
+	tang, qua = p.get("thanh_toan") == TANG, "Quà tặng" in (p.get("the") or [])
+	so = lambda v: re.sub(r"\D", "", str(v or ""))[-9:]  # noqa: E731
+	tu_nhan = p.get("nguoi_nhan_la_nguoi_dat") or not (so(p.get("sdt_nhan")) and so(p.get("sdt_nhan")) != so(p.get("sdt")))
+	if giao and qua and tu_nhan:
+		ra.append("Đơn có thẻ Quà tặng mà chưa có số người nhận, đang ghi số người đặt %s. Hỏi khách tên, số của người nhận." % (p.get("sdt") or ""))
+	if giao and p.get("thanh_toan") == "tien_mat" and (qua or RE_LAM_QUA.search(unicodedata.normalize("NFC", str(p.get("ghi_chu") or "")))):
+		ra.append("Đơn là quà mà cách trả là Tiền mặt: nhân viên giao hàng sẽ thu tiền của người nhận. Khách trả trước thì chọn Chuyển khoản QR.")
+	if giao and not tang and int(float(p.get("phi_giao") or 0)) == 0 and not p.get("mien_phi"):
+		ra.append("Giao tận nơi mà phí giao đang 0 đ và chưa bật Miễn phí giao. Kiểm lại phí.")
+	ngay = str(p.get("ngay") or "")[:10]
+	if ngay_khach and ngay and ngay not in ngay_khach:
+		ra.append("Khách nhắn ngày %s, thẻ đang ghi nhận ngày %s. Kiểm lại ngày." % tuple("/".join(reversed(x.split("-")[1:])) for x in (ngay_khach[-1], ngay)))
+	if p.get("vat") and len(cong_ty or []) > 1:
+		ra.append("Khách có %d công ty, hoá đơn đang ghi: %s, %s, email %s. Đọc lại với khách." % (len(cong_ty), p.get("ten_cty") or "chưa có tên",
+			"MST " + str(p["mst"]) if p.get("mst") else "không có mã số thuế", p.get("email_hd") or "chưa có"))
+	return ra
+
+
+def nhac_don(p, bay_gio, don_trung, con_ban, cong_ty=None, ngay_khach=None):
 	"""THUẦN (v975): những điều Sales cần đọc lại trước khi tạo đơn. Không chặn.
 	don_trung: [{ma, tien}] đơn còn hiệu lực cùng số điện thoại, cùng ngày nhận.
-	con_ban: {mã món: số Bán được ở Kiểm bánh hôm nay}; món không có trong bảng thì không nhắc."""
+	con_ban: {mã món: số Bán được ở Kiểm bánh hôm nay}; món không có trong bảng thì không nhắc.
+	cong_ty: các công ty hay xuất hoá đơn của khách. ngay_khach: các ngày khách nhắc trong chat (ngay_khach_nhan)."""
 	p, ra = p or {}, []
 	if don_trung:
 		ra.append("Số %s đã có đơn nhận cùng ngày: %s. Kiểm lại có phải lên trùng không." % (p.get("sdt") or "",
 			", ".join(x["ma"] + (" (%s đ)" % "{:,}".format(int(x["tien"])).replace(",", ".") if x.get("tien") else "") for x in don_trung[:5])))
+	ra += _nhac_nham(p, cong_ty, ngay_khach)
 	k = _khung(p.get("khung_gio"))
 	if str(p.get("ngay") or "")[:10] != bay_gio.strftime("%Y-%m-%d"):
 		return ra
@@ -1235,6 +1301,9 @@ def ghi_chu_don(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
 	tt = dict((a, b) for a, b, _ in THANH_TOAN).get(p.get("thanh_toan"), "")
 	if tt:
 		dong.append("Thanh toán: %s" % tt)
+	if p.get("thanh_toan") == TANG:
+		ly_do = hang_tang_don.cau_ly_do(p.get("tang_ma"), p.get("tang_them"))
+		dong.append("Không thu tiền khách." + (" Lý do tặng: %s" % ly_do if ly_do else ""))
 	if int(float(p.get("giam") or 0)) > 0:
 		dong.append("Giảm %s đ: %s" % ("{:,}".format(int(float(p.get("giam")))).replace(",", "."), str(p.get("ly_do_giam") or "").strip()))
 	if p.get("vat"):
@@ -1283,6 +1352,9 @@ def than_don_pancake(p, hang, shop_id, ma_nhap, ten_sales="", nguon_chu="", moc_
 	}
 	if p.get("mien_phi") and not tai_quay:
 		body["is_free_shipping"] = True
+	# Đơn Tạm chưa điền lý do tặng: chưa ghi dấu lên đơn, Sửa đơn điền đủ thì ghi, còn thiếu thì chưa Xác nhận được (Codex #1347).
+	if p.get("thanh_toan") == TANG and not hang_tang_don.loi_ly_do(p.get("tang_ma"), p.get("tang_them")):
+		body["hang_tang"] = {"ma": p.get("tang_ma"), "them": p.get("tang_them")}
 	if moc_pancake:
 		body["estimate_delivery_date"] = moc_pancake
 	# Thẻ ghi vào ghi chú đơn, không gửi ô tags: thẻ đơn Pancake là danh mục
@@ -1383,7 +1455,10 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		# bản nháp và đơn Pancake cùng một tổng (Codex #671).
 		"phi_giao": 0 if d.get("tai_quay") else so(d.get("phi_giao")),
 		"phi_nguon": "" if d.get("tai_quay") else chu(d.get("phi_nguon"), 120),
-		"mien_phi": 1 if d.get("mien_phi") and not d.get("tai_quay") else 0, "giam": so(d.get("giam")),
+		"mien_phi": 1 if d.get("mien_phi") and not d.get("tai_quay") else 0,
+		# Hàng tặng xuất nguyên giá nên không mang giảm giá (anh Việt 31/12/2026).
+		"giam": 0 if tt == TANG else so(d.get("giam")),
+		"tang_ma": chu(d.get("tang_ma"), 4).upper() if tt == TANG else "", "tang_them": chu(d.get("tang_them"), 140) if tt == TANG else "",
 		"ly_do_giam": chu(d.get("ly_do_giam"), 200),
 		"diem": 0, "vat": 1 if d.get("vat") else 0, "mst": re.sub(r"\D", "", str(d.get("mst") or ""))[:14],
 		"ten_cty": chu(d.get("ten_cty"), 200), "dia_chi_cty": chu(d.get("dia_chi_cty"), 300),
@@ -1554,6 +1629,7 @@ TIEN = {
 	"cho_tra": ("Chờ khách trả", "va"),
 	"chua_gui": ("Chưa gửi mã trả", "va"),
 	"khi_nhan": ("Trả khi nhận", "vi"),
+	"tang": ("Hàng tặng, không thu", "xa"),
 	"da_huy": ("Đã huỷ", "xm"),
 }
 
@@ -1565,6 +1641,8 @@ def tt_tien(thanh_toan, da_tra, co_link=False, huy=False):
 		ma = "da_huy"
 	elif da_tra:
 		ma = "da_tra"
+	elif thanh_toan == TANG:
+		ma = "tang"
 	elif thanh_toan == "tien_mat":
 		ma = "khi_nhan"
 	else:
@@ -1749,7 +1827,7 @@ def chu_menu_banh(nhom, link, kenh=""):
 		return ""
 	for n in range(len(dong), 0, -1):
 		giua = dong[:n] + (["- Và %d loại khác" % (len(dong) - n)] if n < len(dong) else [])
-		chu = "Dạ hôm nay tiệm đang có sẵn:\n%s\n\nXem ảnh và đặt bánh tại: %s" % ("\n".join(giua), link)
+		chu = "Dạ hôm nay The Vagabond đang có sẵn:\n%s\n\nXem ảnh và đặt bánh tại: %s" % ("\n".join(giua), link)
 		if _vua(kenh, chu):
 			return chu
 	return ""
@@ -1802,7 +1880,7 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 		nut = [{"title": _cat("Xem " + (m.get("ten") or "") + " trên web", 100), "type": "oa.open.url",
 			"payload": {"url": m["link"]}} for m in co_link]
 		nut.append({"title": NUT_DAT, "type": "oa.query.show", "payload": _payload_dat(", ".join(m.get("ten") or "" for m in mon))})
-		chu = chu_kem or "Dạ tiệm gửi %d món ạ." % len(mon)
+		chu = chu_kem or "Dạ The Vagabond gửi %d món ạ." % len(mon)
 		ra.append({"vai": "nut", "loai": "Chữ", "chu": chu, "the": [], "msg": {"text": chu, "attachment": {"type": "template",
 			"payload": {"buttons": nut}}}})
 		return ra

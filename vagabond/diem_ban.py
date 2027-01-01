@@ -345,6 +345,18 @@ def dong_combo_tao(items):
 	return {i for i, r in enumerate(items or []) if r.get("combo_ma")}
 
 
+def gia_dong_tach(items, dong_cu):
+	"""THUAN: ly tách ra từ một dòng đã lưu (tach_tu) giữ đúng giá đã chốt của dòng đó, lấy
+	từ MÁY CHỦ. tach_tu sai dòng, khác món, hay dòng thuộc combo thì bỏ, coi là món thêm mới."""
+	for r in items or []:
+		cu = (dong_cu or {}).get(r.get("tach_tu") or "")
+		if r.get("dong_goc") or not cu or cu.get("vgb_combo_luong") \
+				or str(r.get("item_code") or "").strip() != str(cu.get("item_code") or "").strip():
+			r.pop("tach_tu", None)
+			continue
+		r["rate"] = cu.get("rate")
+
+
 def dong_giu_gia_sua(items, dong_cu):
 	"""THUAN: dong GIU GIA khi SUA bill (Codex PR #532 vong 5). Chinh sach: dong
 	da luu tren hoa don (dong_goc co trong dong_cu doc tu MAY CHU) giu dung gia
@@ -362,7 +374,7 @@ def dong_giu_gia_sua(items, dong_cu):
 		if r.get("combo_ma"):
 			ra.add(i)
 			continue
-		cu = (dong_cu or {}).get(r.get("dong_goc") or "")
+		cu = (dong_cu or {}).get(r.get("dong_goc") or r.get("tach_tu") or "")
 		ma = str(r.get("item_code") or "").strip()
 		if cu and ma == str(cu.get("item_code") or "").strip():
 			ra.add(i)
@@ -909,24 +921,46 @@ def _diem_co_bang(ma):
 	return d
 
 
+def da_ban_gan_day(quay):
+	"""{mã món: số đã bán} của một quầy trong SO_NGAY_GOI_Y ngày, từ hoá đơn đã ghi sổ (không
+	tính hoá đơn trả hàng). Một nguồn cho màn Bảng giá và mục Được gọi nhiều của trang QR bàn."""
+	if not quay:
+		return {}
+	from frappe.utils import add_days, nowdate
+
+	return {r["item_code"]: flt(r["sl"]) for r in frappe.db.sql(
+		"select sii.item_code, sum(sii.qty) sl from `tabSales Invoice Item` sii "
+		"join `tabSales Invoice` si on si.name = sii.parent "
+		"where si.docstatus = 1 and si.is_return = 0 and si.vgb_quay = %s and si.posting_date >= %s "
+		"group by sii.item_code", (quay, add_days(nowdate(), -SO_NGAY_GOI_Y)), as_dict=True)}
+
+
+GIAY_GIU_DA_BAN = 6 * 3600
+
+
+def da_ban_nho(d):
+	"""da_ban_gan_day của điểm, nhớ 6 giờ: trang QR bàn tính lại mỗi 30 giây, còn thứ hạng món
+	thì không đổi theo phút."""
+	khoa = "vgb_da_ban_30:%s" % d["ma"]
+	c = frappe.cache()
+	co = c.get_value(khoa, expires=True)
+	if isinstance(co, dict):
+		return co
+	ra = da_ban_gan_day(d.get("quay"))
+	c.set_value(khoa, ra, expires_in_sec=GIAY_GIU_DA_BAN)
+	return ra
+
+
 @frappe.whitelist()
 def bang_gia_diem(ma):
 	"""Man Bang gia theo diem ban: moi mon ban, gia chung, gia rieng cua diem,
 	so da ban o diem trong 30 ngay."""
 	from vagabond.ban_hang import _kiem_quyen
-	from frappe.utils import add_days, nowdate
 
 	_kiem_quyen()
 	d = _diem_co_bang(ma)
 	gia = gia_dang_ap(_dong_gia_diem(d["bang_gia"]), _hom_nay())
-	da_ban = {}
-	if d["quay"]:
-		for r in frappe.db.sql(
-				"select sii.item_code, sum(sii.qty) sl from `tabSales Invoice Item` sii "
-				"join `tabSales Invoice` si on si.name = sii.parent "
-				"where si.docstatus = 1 and si.is_return = 0 and si.vgb_quay = %s and si.posting_date >= %s "
-				"group by sii.item_code", (d["quay"], add_days(nowdate(), -SO_NGAY_GOI_Y)), as_dict=True):
-			da_ban[r["item_code"]] = flt(r["sl"])
+	da_ban = da_ban_gan_day(d["quay"])
 	mon = []
 	for it in frappe.get_all("Item", filters={"is_sales_item": 1, "disabled": 0, "has_variants": 0},
 			fields=["name", "item_name", "item_group", "standard_rate", "image"], order_by="item_name asc", limit_page_length=0):

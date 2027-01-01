@@ -158,13 +158,17 @@ def _pv_cua(t, cua):
 		return True
 	if t["pham_vi"] == CONG_TY:
 		return False
-	bp = t["bo_phan"] if t["pham_vi"] == BO_PHAN else frappe.db.get_value("Employee", {"user_id": t["nguoi"], "status": "Active"}, "department")
+	from vagabond.ho_so_nhan_su import bo_phan_cua_tk
+
+	bp = t["bo_phan"] if t["pham_vi"] == BO_PHAN else bo_phan_cua_tk(t["nguoi"])
 	return cua[1] or bool(bp and bp in cua[2])
 
 
 def _tin(hs, cua):
+	from vagabond.ho_so_nhan_su import bo_phan_cua_tk
+
 	nay, toi = getdate(), frappe.session.user
-	e = frappe.db.get_value("Employee", {"user_id": toi, "status": "Active"}, "department") or (hs.bo_phan if hs else "")
+	e = bo_phan_cua_tk(toi) or (hs.bo_phan if hs else "")
 	ra = []
 	for t in frappe.get_all(DT, filters={"den_ngay": [">=", nay], "go_luc": ["is", "not set"]}, fields=O, order_by="creation desc", limit_page_length=0):
 		t.tu_ngay, t.den_ngay = getdate(t.tu_ngay), getdate(t.den_ngay)
@@ -207,12 +211,14 @@ def khung_ghim():
 	cua = _cua()
 	if not _ghim_duoc(cua):
 		frappe.throw("Chỉ giám đốc và quản lý ghim tin được.", frappe.PermissionError)
-	ds = frappe.get_all("Employee", filters={"status": "Active", "department": ["is", "set"]}, fields=["employee_name", "user_id", "department"],
-		order_by="employee_name asc", limit_page_length=0)
-	ds = [e for e in ds if cua[1] or e.department in cua[2]]
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
+	ds = frappe.get_all("Employee", filters={"status": "Active", "department": ["is", "set"] if cua[1] else ["in", list(cua[2]) or [""]]},
+		fields=["name", "employee_name", "department"], order_by="employee_name asc", limit_page_length=0)
+	tk = tai_khoan_nv([e.name for e in ds])
 	bp = {b: _ten_bp(b) for b in {e.department for e in ds}}
 	return {"cong_ty": 1 if cua[0] else 0, "bo_phan": [{"ma": b, "ten": t} for b, t in sorted(bp.items(), key=lambda x: x[1])],
-		"nguoi": [{"ma": e.user_id, "ten": e.employee_name, "bo_phan": bp[e.department]} for e in ds if e.user_id]}
+		"nguoi": [{"ma": tk[e.name], "ten": e.employee_name, "bo_phan": bp[e.department]} for e in ds if e.name in tk]}
 
 
 @frappe.whitelist(methods=["POST"])

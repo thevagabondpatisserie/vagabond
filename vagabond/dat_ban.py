@@ -181,11 +181,11 @@ def chuan_hoa(du_lieu, cau_hinh, luc):
         gio = str(du_lieu.get('gio'))
         den = datetime.strptime(str(ngay) + ' ' + gio, '%Y-%m-%d %H:%M')
     except (TypeError, ValueError, KeyError):
-        raise ValueError('Chọn ngày, giờ và số khách trong phạm vi tiệm nhận đặt bàn.')
+        raise ValueError('Chọn ngày, giờ và số khách trong phạm vi The Vagabond nhận đặt bàn.')
     if gio not in cau_hinh.get('khung_gio', []):
         raise ValueError('Khung giờ này chưa mở đặt bàn. Chọn lại giờ trên trang.')
     if qua_han_nhan(den, luc) or ngay > luc.date() + timedelta(days=int(cau_hinh['toi_da_ngay'])):
-        raise ValueError('Đặt trước ít nhất 1 giờ và trong khoảng ngày tiệm đang nhận.')
+        raise ValueError('Đặt trước ít nhất 1 giờ và trong khoảng ngày The Vagabond đang nhận.')
     if du_lieu.get('co_so') != cau_hinh.get('co_so'):
         raise ValueError('Chọn đúng cơ sở đang nhận đặt bàn.')
     ghi_chu = str(du_lieu.get('ghi_chu') or '').strip()
@@ -399,7 +399,7 @@ NGAY_DA_QUA = 14
 TRAN_DONG = 2000
 GIO_NHAC = 3
 THU_NGAN = ('CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7')
-LY_DO_MAU = ('Hết chỗ khung giờ này', 'Khách xin huỷ', 'Không liên lạc được khách', 'Tiệm đóng cửa hôm đó')
+LY_DO_MAU = ('Hết chỗ khung giờ này', 'Khách xin huỷ', 'Không liên lạc được khách', 'The Vagabond đóng cửa hôm đó')
 
 
 def khoang_ngay(khoang, hom_nay):

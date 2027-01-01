@@ -216,7 +216,8 @@ def mo_sua_don(ma=None):
 	kq["ma"] = ""
 	kq["trang_thai"] = "Nháp"
 	kq["sua"] = {"ma": d.name, "ma_don": d.ma_don, "nguon": n, "tong_cu": int(d.tong or 0), "phien_ban": _phien_ban(d.modified),
-		"giu_giam": 1 if n == "ERP" else 0, "trong_erp": 1 if n == "ERP" or cua_don.la_ma(d.don_pancake) else 0}
+		"giu_giam": 1 if n == "ERP" else 0, "trong_erp": 1 if n == "ERP" or cua_don.la_ma(d.don_pancake) else 0,
+		"tam": _tam(d), "tt_cu": str(kq["p"].get("thanh_toan") or "")}
 	return kq
 
 
@@ -238,7 +239,7 @@ def xem_sua(ma=None, du_lieu=None):
 	c = S.chenh_lech(tong, da)
 	return {"thay_doi": S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales()), "tong_cu": int(d.tong or 0), "tong_moi": tong,
 		"da_tra": da, "chenh": c, "cau": _cau_tien(d, c, p_moi, n),
-		"loi": loi + S.doi_khong_duoc(p_cu, p_moi, n) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]}
+		"loi": loi + S.doi_khong_duoc(p_cu, p_moi, n, _tam(d), cua_don.la_ma(d.don_pancake)) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -258,7 +259,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 	n, don_pc = _kiem_mo(d, p, khoa=True)
 	p_cu = _p_cu(p)
 	p_moi, loi = _p_moi(du_lieu, p_cu, d.get("khach"))
-	loi = loi + S.doi_khong_duoc(p_cu, p_moi, n) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]
+	loi = loi + S.doi_khong_duoc(p_cu, p_moi, n, _tam(d), cua_don.la_ma(d.don_pancake)) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]
 	if loi:
 		frappe.throw("<br>".join("- " + x for x in loi), title="Chưa cập nhật được đơn")
 	thay = S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales())
@@ -368,6 +369,8 @@ def _cap_nhat_pancake(d, p, don_pc):
 	body = S.than_sua_pancake(body)
 	if cua_don.la_ma(d.don_pancake):
 		body["invoice_info_list"] = D._hoa_don(p, True)
+		if p.get("thanh_toan") == t.TANG:
+			body.setdefault("hang_tang", None)  # đơn Tạm bỏ lý do cũ để chọn lại: sổ đơn không giữ lý do đã bỏ
 	from vagabond import gia_si_don
 
 	try:

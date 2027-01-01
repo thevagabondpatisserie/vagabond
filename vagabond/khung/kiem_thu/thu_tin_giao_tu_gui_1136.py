@@ -48,6 +48,32 @@ def _luc_gui():
 	la("không đọc được khung giờ thì từ 7 giờ", (f(_vd(), "", _luc(6, 59)), f(_vd(), None, _luc(7))), ("", "dang_giao"))
 
 
+@ca("v1345 giờ hẹn trong ghi chú: đọc đúng cách Sales hay gõ, chỉ nhận giờ nằm trong khung, bỏ trọng lượng, ngày, hạn chót, thời lượng")
+def _doc_gio_hen():
+	def g(chu, khung="14h - 16h", o="ghi_chu"):
+		p = T.gio_hen({o: chu}, khung)
+		return None if p is None else "%d:%02d" % divmod(p, 60)
+	for chu, muon in (("Khách nhận 16h", "16:00"), ("15g30 giao", "15:30"), ("15h30\r", "15:30"), ("hẹn 15:45 nha", "15:45"), ("15 giờ 15", "15:15"),
+			("Giờ nhận:16h", "16:00"), ("15h-16h", "15:00"), ("15-16h", "15:00"), ("4g chiều", "16:00"), ("29/12 15h", "15:00"),
+			("15h30 nhận, 16h tiệc", "15:30"), ("14h - 16h", "14:00"), ("Giao 16H", "16:00")):
+		la(chu, g(chu), muon)
+	la("ghi chú in", g("16h", o="ghi_chu_in"), "16:00")
+	for chu in ("", None, "250gr", "bánh 15gr", "21h", "18h30", "15/1", "1.5h", "giao trước 16h", "Khách đặt trước · Trễ nhất 15:30", "chậm nhất là 15h30", "trễ nhất lúc 15h", "Giao trước: 15h", "dùng trong 2h", "đường 15, hẻm 16", "0900015016", "Lầu 15: bảo vệ"):
+		la("không có giờ hẹn: %s" % chu, g(chu), None)
+	la("không có khung", g("16h", ""), None)
+
+
+@ca("v1345 nhân viên tiệm giao, khách hẹn 16h trong khung 14h - 16h: 13h và 14h59 chưa gửi, 15h mới gửi; xe hãng, đơn không ghi giờ và khách tự lấy giữ như cũ")
+def _cho_gio_hen():
+	f, k = T.tin_giao_can_gui, "14h - 16h"
+	v = _vd(ghi_chu="Khách nhận 16h")
+	la("nhân viên tiệm", [f(v, k, _luc(*x)) for x in ((13, 0), (14, 59), (15, 0), (17, 0), (17, 1))], ["", "", "dang_giao", "dang_giao", ""])
+	la("xe hãng", f(_vd(ghi_chu="Khách nhận 16h", kenh="BE", shipper=None), k, _luc(13)), "goi_xe")
+	la("không ghi giờ", f(_vd(ghi_chu="Ít ngọt"), k, _luc(13)), "dang_giao")
+	la("giờ ngoài khung", f(_vd(ghi_chu="21h tiệc"), k, _luc(13)), "dang_giao")
+	la("tự lấy", f(_vd(ghi_chu="16h", trang_thai="Chờ khách lấy", kenh="Khách tự lấy", shipper=None, diem_pickup="Q3"), k, _luc(14)), "san_sang")
+
+
 def _kho_giao(tin=None):
 	k = _kho(tin or {"goi_xe": {"bat": 1}, "san_sang": {"bat": 1}})
 	k.bang["Van Don"] = {}
@@ -63,13 +89,22 @@ def _them(k, so, don=None, p=None, **vd):
 		ma_don=ma, booking_id="", tag_gio="", tracking_url="", ma_theo_doi=""), **vd)
 
 
+def dung_cot(goc):
+	"""get_all chỉ trả đúng cột được hỏi như SQL thật: nơi gọi quên xin cột thì ca phải đỏ."""
+	def lay(dt_, *a, fields=None, **x):
+		ds = goc(dt_, *a, fields=fields, **x)
+		return [type(v)({o: v.get(o) for o in fields}) for v in ds] if dt_ == "Van Don" and fields else ds
+	return lay
+
+
 def _quet(k):
 	from vagabond import tin_tu_dong as td
 
 	k.hang_doi.clear()
 	with MoiTd(k):
 		goc = frappe.get_doc
-		with um.patch.object(frappe, "get_doc", lambda d, n=None, **x: Doi(k.bang[d][n]) if d == "Van Don" else goc(d, n, **x)):
+		with um.patch.object(frappe, "get_doc", lambda d, n=None, **x: Doi(k.bang[d][n]) if d == "Van Don" else goc(d, n, **x)), \
+				um.patch.object(frappe, "get_all", dung_cot(frappe.get_all)):
 			so = td.quet_giao()
 	return so, [(a[1]["ma"], a[1]["khoa"]) for a in k.hang_doi]
 
@@ -85,6 +120,7 @@ def _luoi():
 	_them(k, 6)
 	del k.bang["Vagabond Don Hop Thu"]["DON-6"]
 	doi = [("dang_giao", "td:dg:VD-1"), ("goi_xe", "td:gx:VD-2:"), ("san_sang", "td:ss:VD-3")]
+	_them(k, 7, ghi_chu="Nhận %dh" % (BAY_GIO.hour + 2))  # hẹn cuối khung: chưa tới lượt
 	so, x = _quet(k)
 	la("ba tin", (so, sorted(x)), (3, sorted(doi)))
 	lk = {a[1]["khoa"]: a[1]["gia_tri"]["[Link theo dõi]"] for a in k.hang_doi}

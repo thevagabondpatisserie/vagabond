@@ -12,7 +12,7 @@
     var u = '/api/method/vagabond.ban_hang.' + m + '?' + new URLSearchParams(args).toString();
     return fetch(u, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.exc_type || j.exception) {
-        var loi = 'Có lỗi, thử lại giúp tiệm.';
+        var loi = 'Hệ thống gặp lỗi. Quý khách vui lòng thử lại.';
         try { loi = JSON.parse(j._server_messages)[0]; loi = JSON.parse(loi).message || loi; } catch (e) { }
         throw new Error(String(loi).replace(/<[^>]+>/g, ''));
       }
@@ -20,16 +20,16 @@
     });
   }
   function tien(n) { return (Math.round(n || 0)).toLocaleString('vi-VN'); }
-  if (!D || !T) { goc.innerHTML = '<div class="loi">Đường dẫn không hợp lệ. Anh chị quét lại mã QR trên bill giúp tiệm.</div>'; return; }
+  if (!D || !T) { goc.innerHTML = '<div class="loi">Đường dẫn không hợp lệ. Quý khách vui lòng quét lại mã QR trên bill.</div>'; return; }
   goi('xhd_khach_xem', { d: D, t: T, e: E }).then(function (b) {
     if (b.da_xuat) {
-      goc.innerHTML = '<div class="ok"><div class="e">✅</div><b>Bill này đã gửi hoặc đang chờ đối chiếu hoá đơn điện tử.</b><div class="phu" style="margin-top:6px">Cần điều chỉnh thông tin thì anh chị liên hệ tiệm giúp em.</div></div>';
+      goc.innerHTML = '<div class="ok"><div class="e">✅</div><b>Bill này đã gửi hoặc đang chờ đối chiếu hoá đơn điện tử.</b><div class="phu" style="margin-top:6px">Nếu cần điều chỉnh thông tin, Quý khách vui lòng liên hệ The Vagabond.</div></div>';
       return;
     }
     var ngay = String(b.posting_date || '').split('-').reverse().join('/');
     goc.innerHTML =
       '<h1>Thông tin xuất hoá đơn</h1>' +
-      '<div class="phu">Anh chị điền thông tin trong thời hạn của link.<br>Hoá đơn điện tử sẽ gửi về email trong ngày.</div>' +
+      '<div class="phu">Quý khách vui lòng điền thông tin trong thời hạn của link.<br>Hoá đơn điện tử sẽ gửi về email trong ngày.</div>' +
       '<div class="card"><div class="dong"><span>Bill</span><b>' + h(D) + '</b></div>' +
       '<div class="dong"><span>Ngày</span><b>' + h(ngay) + '</b></div>' +
       '<div class="dong"><span>Tổng tiền</span><b class="to">' + tien(b.grand_total) + ' đ</b></div></div>' +
@@ -57,12 +57,12 @@
              ngay o day thi khach sua duoc lien. */
           if (kq.nghi_thieu) {
             oB.innerHTML = '<b style="color:#ffb020">Tên công ty tra về bị thiếu.</b> '
-              + 'Cổng thuế chỉ trả về "' + h(kq.ten || '') + '". Anh chị xem giấy phép kinh doanh '
-              + 'rồi gõ đủ tên vào ô bên dưới giúp tiệm.';
+              + 'Cổng thuế chỉ trả về "' + h(kq.ten || '') + '". Quý khách vui lòng xem giấy phép kinh doanh '
+              + 'rồi điền đủ tên vào ô bên dưới.';
             oT.focus();
           } else oB.textContent = 'Tra được: ' + (kq.ten || '');
-        } else oB.textContent = 'Không tra được mã này, anh chị điền tay giúp tiệm.';
-      }).catch(function () { oB.textContent = 'Không tra được mã này, anh chị điền tay giúp tiệm.'; });
+        } else oB.textContent = 'Không tra được mã này. Quý khách vui lòng tự điền tên và địa chỉ.';
+      }).catch(function () { oB.textContent = 'Không tra được mã này. Quý khách vui lòng tự điền tên và địa chỉ.'; });
     };
     oL.onclick = function () {
       var so = soMst(oM.value);
@@ -70,14 +70,14 @@
       if (!oT.value.trim()) return alert('Quý khách vui lòng điền tên đơn vị trên hoá đơn.');
       if (!so && !oD.value.trim()) return alert('Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.');
       var mail = (oE.value || '').trim();
-      if (!mail || mail.indexOf('@') < 0 || mail.indexOf('.') < 0) return alert('Vui lòng nhập email để tiệm gửi hoá đơn điện tử cho anh chị.');
+      if (!mail || mail.indexOf('@') < 0 || mail.indexOf('.') < 0) return alert('Quý khách vui lòng nhập email để nhận hoá đơn điện tử.');
       oL.disabled = true; oL.textContent = 'Đang lưu...';
       goi('xhd_khach_luu', { d: D, t: T, e: E, mst: so, ten: oT.value.trim(), dia_chi: oD.value.trim(), email: oE.value.trim() })
         .then(function () {
           goc.innerHTML = '<div class="ok"><div class="e">🧾</div><b>Đã nhận thông tin xuất hoá đơn!</b>' +
-            '<div class="phu" style="margin-top:8px">Hoá đơn điện tử của <b>' + h(oT.value.trim()) + '</b><br>sẽ gửi về <b>' + h(oE.value.trim() || 'email anh chị cung cấp') + '</b> trong ngày.<br><br>The Vagabond Pâtisserie cảm ơn anh chị!</div></div>';
+            '<div class="phu" style="margin-top:8px">Hoá đơn điện tử của <b>' + h(oT.value.trim()) + '</b><br>sẽ gửi về <b>' + h(oE.value.trim() || 'email Quý khách cung cấp') + '</b> trong ngày.<br><br>The Vagabond Pâtisserie trân trọng cảm ơn Quý khách.</div></div>';
         })
-        .catch(function (e) { oL.disabled = false; oL.textContent = 'Lưu thông tin xuất hoá đơn'; alert(e.message || 'Lưu lỗi, thử lại giúp tiệm.'); });
+        .catch(function (e) { oL.disabled = false; oL.textContent = 'Lưu thông tin xuất hoá đơn'; alert(e.message || 'Chưa lưu được. Quý khách vui lòng thử lại.'); });
     };
   }).catch(function (e) {
     goc.innerHTML = '<div class="loi">' + h(e.message || 'Không mở được bill này.') + '</div>';
