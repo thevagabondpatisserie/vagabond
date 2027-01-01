@@ -151,6 +151,10 @@ def _giu():
 		_don(D.DT, {"name": phieu})
 		dat = lambda **k: frappe.db.set_value(D.DT, phieu, k, update_modified=False)  # noqa: E731
 		la("phiếu thiếu một size thì vẫn giữ", doc(nv), [v.name])
+		for tt in (D.TT_CHO, D.TT_XONG):
+			dat(loai=D.LOAI_DIEU_CHINH, du_lieu=json.dumps({"sizes": [], "dong": []}), trang_thai=tt)
+			la("phiếu điều chỉnh công thức cũ không thay cho phiếu của size còn thiếu", (doc(nv), ht.con_treo("cong_thuc_moi", [v.name])), ([v.name], [v.name]))
+		dat(loai=D.LOAI_MOI)
 		dat(du_lieu=json.dumps({"sizes": ["12", "16"], "dong": []}), trang_thai=D.TT_NHAP)
 		la("phiếu còn nháp thì vẫn giữ", doc(nv), [v.name])
 		dat(trang_thai=D.TT_CHO)

@@ -52,11 +52,12 @@ def cua_viec(v, mon, ng):
 # ------------------------------------------------------------- Công thức
 
 def phieu_cong_thuc(mon):
-	"""Các phiếu Đề xuất công thức còn hiệu lực của món, mới sửa trước; kèm sizes ghi trong phiếu."""
+	"""Các phiếu Đề xuất công thức MỚI còn hiệu lực của món, mới sửa trước; kèm sizes ghi trong phiếu.
+	Phiếu điều chỉnh chỉ sửa một công thức đã có nên không bao giờ thay cho phiếu của size còn thiếu."""
 	from vagabond import de_xuat_cong_thuc as D
 
 	goc = T.chu(mon["ten"])
-	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai", "nguoi_de_xuat", "du_lieu", "modified"], order_by="modified desc", limit_page_length=0)
+	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY], "loai": ["!=", D.LOAI_DIEU_CHINH]}, fields=["name", "ten_banh", "trang_thai", "nguoi_de_xuat", "du_lieu", "modified"], order_by="modified desc", limit_page_length=0)
 		if T.chu(size_mon.tach_ten(p.ten_banh)[0]) == goc]
 	for p in ds:
 		p.sizes = D.doc_du_lieu(p.du_lieu)["sizes"]
