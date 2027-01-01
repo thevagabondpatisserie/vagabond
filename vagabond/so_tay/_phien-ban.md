@@ -1,7 +1,11 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1329
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1330
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Việc Sales để quá giờ nay chuyển đúng quản lý phòng Sales theo Nhân sự, không vào người bộ phận khác có vai quản lý Sales trên app. | Phòng Sales trên Hôm nay của giám đốc
+
+## v1329
 - Tạo chữ ký của bạn để in trên phiếu
 - Giấy tờ A4: bản để in và bản để gửi
 - Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán

@@ -28,6 +28,20 @@ def lay(tho):
 	return {"che_do": cd if cd in (TAT, HIEN, GIAO) else HIEN, "tu": str(tho.get("tu") or "")}
 
 
+def la_sales(bo_phan):
+	return str(bo_phan or "").split(" - ")[0].strip() == "Sales"
+
+
+def quan_ly_that(co_vai, bo_phan, quan):
+	"""Trong những người có vai quản lý Sales trên app, ai thật sự quản phòng Sales.
+
+	Vai này cấp cho nhiều bộ phận khác để xem đơn, nên không dùng một mình nó để chuyển việc (31/12/2026: việc đếm bánh vào Marketing).
+	bo_phan: {tài khoản: bộ phận trong Nhân sự}; quan: tài khoản được giao quản lý bộ phận Sales ở Quyền nhân sự.
+	Thứ tự: người của phòng Sales đang quản phòng này; không có thì người có vai trong phòng Sales; không có nữa thì người quản từ bộ phận khác."""
+	trong = [u for u in co_vai if la_sales((bo_phan or {}).get(u))]
+	return [u for u in trong if u in quan] or trong or [u for u in co_vai if u in quan]
+
+
 def chia(viec, trong_ca, quan_ly, da_giu):
 	"""Ai nhận việc nào. Trả [{khoa, nguoi, vi}], nguoi rỗng là chưa có ai nhận được.
 

@@ -1544,7 +1544,7 @@ Thanh tính theo tỉ lệ của từng món, số lượng đọc ở cuối d�
 | Nút | Máy làm gì |
 |---|---|
 | [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao ai, chưa nhắn ai. Mới lên là chế độ này |
-| [[Tự giao]] | Giao Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc, thêm 1 giờ thì chuyển quản lý Sales |
+| [[Tự giao]] | Giao Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc, thêm 1 giờ thì chuyển quản lý bộ phận Sales khai ở Quyền nhân sự |
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
