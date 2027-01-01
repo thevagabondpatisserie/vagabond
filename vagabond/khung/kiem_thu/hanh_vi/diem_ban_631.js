@@ -32,8 +32,8 @@ var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KM = doc('13-khuy
 var HAM = ['h', 'money', 'vgbChuan', 'vgbKhop', 'anhMon'].map(function (t) { return layHam(NEN, t); })
   .concat(['posChipNut', 'posDiemCuaToi', 'posDsDiemChon', 'posGiaMon', 'posDiemTheoQuay', 'posDiemVua', 'scrPosChonQuay', 'posDongBoQuay', 'posGiaVuaDoi', 'posDocGiaChung', 'posSuaGiaVuaDoi'].map(function (t) { return layHam(POS, t); }))
   .concat([layHam(KM, 'kmHangChip'), layHam(KM, 'posGiaTang'), layHam(POS, 'posDongCong'), layHam(KM, 'posThemMonTang'), layHam(KM, 'posNoiKm'), layHam(KHO, 'errMsg'), "var POS_MA_PHI_GIAO = 'DVBH00001';"])
-  .concat(['dbTenNguoi', 'dbChipNguoi', 'scrDiemBanSua', 'dbDoc', 'dbLuu', 'dbChipNguon', 'dbBamNguon', 'dbChuNguon'].map(function (t) { return layHam(CD, t); }))
-  .concat(['var dbDs = null, dbSuaDuoc = 0, dbMo = null, dbMoi = 0, dbNguonCoSan = [], dbKhoTang = [], dbGoiY = {}, dbNguoiDung = [], dsItemsCache = null, posSua = null;'])
+  .concat(['dbTenNguoi', 'dbChipNguoi', 'dbBaoNhom', 'scrDiemBanSua', 'dbDoc', 'dbLuu', 'dbChipNguon', 'dbBamNguon', 'dbChuNguon'].map(function (t) { return layHam(CD, t); }))
+  .concat(['var DB_PHUT_NHOM = [0, 3, 5];', 'var dbDs = null, dbSuaDuoc = 0, dbMo = null, dbMoi = 0, dbNguonCoSan = [], dbKhoTang = [], dbGoiY = {}, dbNguoiDung = [], dsItemsCache = null, posSua = null;'])
   .join('\n') + '\n' + doc('65-bang-gia-diem.js');
 
 var DIEM = [
@@ -218,6 +218,9 @@ function goiTen(m, t) { return m.goi.filter(function (x) { return x.duong === 'v
     bam(q(m, '[data-dbnvmoi]')[0]);
     bang('bảng thêm người chỉ có người chưa khai', m.g.bangChon.ds.map(function (x) { return x.value; }), ['uyen@vgb.vn']);
     m.g.bangChon.chon(m.g.bangChon.ds[0]); await tick();
+    dung('v1364: chưa khai thì đang chọn 3 phút', q(m, '[data-dbphut="3"]')[0].getAttribute('aria-pressed') === 'true' && chu(m.khung).indexOf('Quá 3 phút chưa ai nhận') >= 0);
+    bam(q(m, '[data-dbphut="0"]')[0]); await tick();
+    dung('v1364: chọn Báo ngay (số 0) được giữ', q(m, '[data-dbphut="0"]')[0].getAttribute('aria-pressed') === 'true' && chu(m.khung).indexOf('mỗi lần khách gọi là một tin') >= 0);
     bam(q(m, '[data-dbgia="1"]')[0]); await tick();
     dung('chọn Giá riêng NVHTN', q(m, '[data-dbgia="1"]')[0].getAttribute('aria-pressed') === 'true' && chu(m.khung).indexOf('Giá riêng NVHTN') >= 0);
     m.g.document.getElementById = function (id) { return { dbMa: { value: 'NVHTN' }, dbTen: { value: 'Nhà Văn Hóa Thanh Niên' }, dbTenNgan: { value: 'NVHTN' } }[id] || null; };

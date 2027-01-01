@@ -120,6 +120,21 @@ def _ds_nguoi(v):
 	return ra
 
 
+# v1364: bàn gọi món, bàn cần trợ giúp chờ bao nhiêu phút chưa ai nhận thì báo nhóm Zalo. 0 là báo ngay.
+# Đơn tại bàn hết hạn sau 10 phút nên mức lớn nhất phải còn đủ thời gian để người đọc tin kịp nhận.
+PHUT_BAO_NHOM = (0, 3, 5)
+PHUT_BAO_NHOM_MD = 3
+
+
+def phut_bao_nhom(v):
+	"""THUAN: muc da chon; chua khai hay gia tri la thi dung mac dinh. 0 la lua chon that."""
+	try:
+		v = int(v)
+	except (TypeError, ValueError):
+		return PHUT_BAO_NHOM_MD
+	return v if v in PHUT_BAO_NHOM else PHUT_BAO_NHOM_MD
+
+
 def _chuan(d, i=0):
 	"""Mot dong cau hinh bat ky ve dung khuon, thieu truong nao thi bu."""
 	ma = str(d.get("ma") or "").strip().upper()
@@ -157,6 +172,7 @@ def _chuan(d, i=0):
 		"mst": str(d.get("mst") or "").strip(),
 		"ky_hieu": str(d.get("ky_hieu") or "").strip(),
 		"kho_tang": str(d.get("kho_tang") or "").strip(),
+		"phut_bao_nhom": phut_bao_nhom(d.get("phut_bao_nhom")),
 		"nguon": nguon_ds,
 		"nhan_vien": _ds_nguoi(d.get("nhan_vien")),
 		# Man Cai dat gui gia_rieng 1/0; cau hinh da luu mang san ten bang.
@@ -759,7 +775,8 @@ def luu(diem=None):
 
 
 # v647: trường do màn khác lưu (In QR tại bàn), màn Cài đặt điểm bán không gửi.
-TRUONG_RIENG = ("so_do_ban", "dia_chi_qr")
+# v1364: app bản cũ còn mở chưa biết ô phút báo nhóm, lưu lên cũng không xoá mức đã chọn.
+TRUONG_RIENG = ("so_do_ban", "dia_chi_qr", "phut_bao_nhom")
 
 
 def giu_truong_rieng(moi, cu):

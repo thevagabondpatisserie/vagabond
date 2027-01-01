@@ -170,9 +170,9 @@ NOI_PHAT = {
 	("gia_si.py", "_bao_hd_kq"): "bh_si_gia_hd",
 	("gia_si.py", "_bao_hd_het"): "bh_si_hd_het_han",
 	# v638: khách gọi món tại bàn qua QR, báo nhóm quầy (không mang tiền).
-	("goi_mon_ban.py", "_bao_quay"): "bh_goi_mon_tai_ban",
 	# v639: khách bấm chuông gọi nhân viên tại bàn, báo nhóm quầy (không mang tiền).
-	("goi_mon_ban.py", "_bao_tro_giup"): "bh_khach_can_tro_giup",
+	# v1364: cả hai đi qua một hàm, chỉ khi chờ quá số phút của điểm bán.
+	("bao_ban.py", "bao_nhom"): ("bh_goi_mon_tai_ban", "bh_khach_can_tro_giup"),
 	# v838: quầy xin quản lý duyệt hàng tặng, báo nhóm quầy (không mang tiền).
 	("hang_tang.py", "_bao_ql"): "bh_tang_cho_ql",
 }

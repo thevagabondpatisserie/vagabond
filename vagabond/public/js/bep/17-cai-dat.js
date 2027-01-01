@@ -402,6 +402,7 @@ function scrDiemBanSua() {
       '<div style="font-size:13px;color:#475467;line-height:1.5;margin-bottom:9px">Người có tên ở đây mở Tính tiền là vào thẳng điểm này, không phải chọn. ' +
       'Người đứng nhiều điểm (quản lý) thì có tên ở nhiều điểm và chỉ chọn trong các điểm đó.</div>' +
       dbChipNguoi(d) +
+      dbBaoNhom(d) +
       (d._laGoiY ? '<div data-dbgoiy="1" style="font-size:13px;color:#166534;background:#ecfdf3;border-radius:9px;padding:8px 10px;margin-top:10px;line-height:1.5">' +
         'Gợi ý từ bill 30 ngày qua. Bấm Lưu để dùng; bỏ chip là bỏ người đó khỏi điểm.</div>' : '') + '</div>';
     var tenGia = 'Giá riêng ' + (d.ten_ngan || d.ma || '');
@@ -455,6 +456,8 @@ function scrDiemBanSua() {
       }), '', function (x) { d.nhan_vien = (d.nhan_vien || []).concat([x.value]); go(scrDiemBanSua, true); }, true);
       return;
     }
+    tn = e.target.closest('[data-dbphut]');
+    if (tn) { dbDoc(); d.phut_bao_nhom = +tn.getAttribute('data-dbphut'); return go(scrDiemBanSua, true); }
     tn = e.target.closest('[data-dbgia]');
     if (tn) { dbDoc(); d.gia_rieng = +tn.getAttribute('data-dbgia'); return go(scrDiemBanSua, true); }
     if (e.target.closest('[data-dbbanggia]')) { var maBg = d.ma; return go(function () { return scrBangGiaDiem(maBg); }); }
@@ -489,6 +492,21 @@ function scrDiemBanSua() {
     dbDs.splice(dbMo, 1);
     dbLuu(1);
   };
+}
+
+/* v1364: khách gọi món qua QR hay bấm chuông thì điện thoại những người ở trên báo trước; quá số phút này chưa ai nhận
+   mới báo nhóm Zalo. Các mức khớp diem_ban.PHUT_BAO_NHOM, máy chủ kiểm lại. */
+var DB_PHUT_NHOM = [0, 3, 5];
+function dbBaoNhom(d) {
+  var p = d.phut_bao_nhom == null ? 3 : +d.phut_bao_nhom;
+  return '<div style="border-top:1px solid #f2f4f7;margin-top:12px;padding-top:12px">' +
+    '<div style="font-size:14px;font-weight:700;color:#101828;margin-bottom:8px">Bàn gọi mà chưa ai nhận, báo nhóm Zalo sau</div>' +
+    kmHangChip(DB_PHUT_NHOM.map(function (x) {
+      return posChipNut('data-dbphut="' + x + '"', x ? x + ' phút' : 'Ngay', x === p);
+    }).join('')) +
+    '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:8px">' + (p
+      ? 'Khách gọi món hay xin tính tiền qua QR thì điện thoại người ở trên đang trong ca báo ngay. Quá ' + p + ' phút chưa ai nhận, hoặc không điện thoại nào nhận được thông báo, thì nhóm Zalo có một tin.'
+      : 'Điện thoại người đang trong ca và nhóm Zalo cùng báo ngay, mỗi lần khách gọi là một tin.') + '</div></div>';
 }
 
 function dbDoc() {

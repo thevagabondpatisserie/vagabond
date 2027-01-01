@@ -38,11 +38,14 @@ var GMB_NHIP_VE = 1500;
 var GMB_HOI_MOI = 15000;
 var GMB_KHOA_CHUONG = 'vgb_gmb_chuong';
 
+/* v1364: tắt chuông chỉ có hiệu lực trong ngày. Ca trước tắt rồi quên bật lại thì sáng hôm sau máy vẫn kêu.
+   Lần tắt từ bản cũ không ghi ngày cũng coi là đã qua ngày. */
+function gmbNgay() { var n = new Date(); return n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); }
 function gmbChuongBat() {
-  try { return localStorage.getItem(GMB_KHOA_CHUONG) !== '0'; } catch (e) { return true; }
+  try { return localStorage.getItem(GMB_KHOA_CHUONG) !== '0' || localStorage.getItem(GMB_KHOA_CHUONG + '_ngay') !== gmbNgay(); } catch (e) { return true; }
 }
 function gmbDatChuong(bat) {
-  try { localStorage.setItem(GMB_KHOA_CHUONG, bat ? '1' : '0'); } catch (e) { }
+  try { localStorage.setItem(GMB_KHOA_CHUONG, bat ? '1' : '0'); localStorage.setItem(GMB_KHOA_CHUONG + '_ngay', gmbNgay()); } catch (e) { }
 }
 /* v664 (chị Dễ 16/11/2026: chuông chỉ kêu một tiếng ngắn, dễ lỡ): phát mẫu chuông
    dài máy quầy đã chọn (77-chuong-mau.js). Dùng lại MỘT AudioContext: Safari giới
@@ -181,7 +184,11 @@ function gmbVeDai() {
     (bat ? '🔔 Tắt chuông' : '🔕 Bật chuông') + '</button>' +
     '<button data-gmbchon="1" aria-label="Chọn tiếng chuông" style="flex:none;min-width:44px;min-height:44px;border:1px solid #fdba74;background:#fff;border-radius:10px;font-size:13px;color:#9a3412;cursor:pointer">🎵 Chọn chuông</button></div>';
   dai.onclick = function (e) {
-    if (e.target.closest('[data-gmbchuong]')) { gmbDatChuong(!gmbChuongBat()); gmbVeDai(); return; }
+    if (e.target.closest('[data-gmbchuong]')) {
+      gmbDatChuong(!gmbChuongBat()); gmbVeDai();
+      if (!gmbChuongBat()) toast('Đã tắt chuông máy này hôm nay. Sáng mai chuông tự bật lại.', 4000);
+      return;
+    }
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
     if (e.target.closest('[data-gmbmo]')) {
       /* Chỉ có đơn giao chờ: mở thẳng màn Đơn giao của quầy. */

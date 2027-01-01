@@ -70,7 +70,7 @@ function moApp(o) {
   var cho = o.cho || THE;
   var g = {
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
-    RegExp: RegExp, Promise: Promise, Number: Number, Date: o.gio ? { now: function () { return o.gio.t; } } : Date, isNaN: isNaN, parseInt: parseInt,
+    RegExp: RegExp, Promise: Promise, Number: Number, Date: o.gio ? Object.assign(function () { return new Date(o.gio.t); }, { now: function () { return o.gio.t; } }) : Date, isNaN: isNaN, parseInt: parseInt,
     setTimeout: setTimeout, clearTimeout: clearTimeout,
     setInterval: function () { return 1; }, clearInterval: function () {},
     localStorage: { getItem: function (k) { return Object.prototype.hasOwnProperty.call(ls, k) ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); } },
@@ -158,6 +158,11 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     bamTrong(dai, '[data-gmbchuong]');
     bang('tắt chuông nhớ theo máy', m.ls.vgb_gmb_chuong, '0');
     dung('nút đổi chữ', chu(dai).indexOf('Bật chuông') >= 0);
+    bang('v1364: trong ngày vẫn tắt', m.g.gmbChuongBat(), false);
+    m.ls.vgb_gmb_chuong_ngay = '2020-1-1';
+    bang('v1364: sang ngày khác tự bật lại', m.g.gmbChuongBat(), true);
+    delete m.ls.vgb_gmb_chuong_ngay;
+    bang('v1364: tắt từ bản cũ, chưa ghi ngày, cũng bật lại', m.g.gmbChuongBat(), true);
   });
 
   await ca('v639 bàn cần trợ giúp: dải đỏ ghi "1 bàn cần trợ giúp", chuông kêu; thẻ đỏ đứng trước đơn, có bill tạm tính; Đã tới bàn gọi đúng cửa; Mở bill mở phiếu', async function () {

@@ -34938,7 +34938,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1360';
+var APPVER = '1364';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -45069,6 +45069,7 @@ function scrDiemBanSua() {
       '<div style="font-size:13px;color:#475467;line-height:1.5;margin-bottom:9px">Người có tên ở đây mở Tính tiền là vào thẳng điểm này, không phải chọn. ' +
       'Người đứng nhiều điểm (quản lý) thì có tên ở nhiều điểm và chỉ chọn trong các điểm đó.</div>' +
       dbChipNguoi(d) +
+      dbBaoNhom(d) +
       (d._laGoiY ? '<div data-dbgoiy="1" style="font-size:13px;color:#166534;background:#ecfdf3;border-radius:9px;padding:8px 10px;margin-top:10px;line-height:1.5">' +
         'Gợi ý từ bill 30 ngày qua. Bấm Lưu để dùng; bỏ chip là bỏ người đó khỏi điểm.</div>' : '') + '</div>';
     var tenGia = 'Giá riêng ' + (d.ten_ngan || d.ma || '');
@@ -45122,6 +45123,8 @@ function scrDiemBanSua() {
       }), '', function (x) { d.nhan_vien = (d.nhan_vien || []).concat([x.value]); go(scrDiemBanSua, true); }, true);
       return;
     }
+    tn = e.target.closest('[data-dbphut]');
+    if (tn) { dbDoc(); d.phut_bao_nhom = +tn.getAttribute('data-dbphut'); return go(scrDiemBanSua, true); }
     tn = e.target.closest('[data-dbgia]');
     if (tn) { dbDoc(); d.gia_rieng = +tn.getAttribute('data-dbgia'); return go(scrDiemBanSua, true); }
     if (e.target.closest('[data-dbbanggia]')) { var maBg = d.ma; return go(function () { return scrBangGiaDiem(maBg); }); }
@@ -45156,6 +45159,21 @@ function scrDiemBanSua() {
     dbDs.splice(dbMo, 1);
     dbLuu(1);
   };
+}
+
+/* v1364: khách gọi món qua QR hay bấm chuông thì điện thoại những người ở trên báo trước; quá số phút này chưa ai nhận
+   mới báo nhóm Zalo. Các mức khớp diem_ban.PHUT_BAO_NHOM, máy chủ kiểm lại. */
+var DB_PHUT_NHOM = [0, 3, 5];
+function dbBaoNhom(d) {
+  var p = d.phut_bao_nhom == null ? 3 : +d.phut_bao_nhom;
+  return '<div style="border-top:1px solid #f2f4f7;margin-top:12px;padding-top:12px">' +
+    '<div style="font-size:14px;font-weight:700;color:#101828;margin-bottom:8px">Bàn gọi mà chưa ai nhận, báo nhóm Zalo sau</div>' +
+    kmHangChip(DB_PHUT_NHOM.map(function (x) {
+      return posChipNut('data-dbphut="' + x + '"', x ? x + ' phút' : 'Ngay', x === p);
+    }).join('')) +
+    '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:8px">' + (p
+      ? 'Khách gọi món hay xin tính tiền qua QR thì điện thoại người ở trên đang trong ca báo ngay. Quá ' + p + ' phút chưa ai nhận, hoặc không điện thoại nào nhận được thông báo, thì nhóm Zalo có một tin.'
+      : 'Điện thoại người đang trong ca và nhóm Zalo cùng báo ngay, mỗi lần khách gọi là một tin.') + '</div></div>';
 }
 
 function dbDoc() {
@@ -94904,11 +94922,14 @@ var GMB_NHIP_VE = 1500;
 var GMB_HOI_MOI = 15000;
 var GMB_KHOA_CHUONG = 'vgb_gmb_chuong';
 
+/* v1364: tắt chuông chỉ có hiệu lực trong ngày. Ca trước tắt rồi quên bật lại thì sáng hôm sau máy vẫn kêu.
+   Lần tắt từ bản cũ không ghi ngày cũng coi là đã qua ngày. */
+function gmbNgay() { var n = new Date(); return n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); }
 function gmbChuongBat() {
-  try { return localStorage.getItem(GMB_KHOA_CHUONG) !== '0'; } catch (e) { return true; }
+  try { return localStorage.getItem(GMB_KHOA_CHUONG) !== '0' || localStorage.getItem(GMB_KHOA_CHUONG + '_ngay') !== gmbNgay(); } catch (e) { return true; }
 }
 function gmbDatChuong(bat) {
-  try { localStorage.setItem(GMB_KHOA_CHUONG, bat ? '1' : '0'); } catch (e) { }
+  try { localStorage.setItem(GMB_KHOA_CHUONG, bat ? '1' : '0'); localStorage.setItem(GMB_KHOA_CHUONG + '_ngay', gmbNgay()); } catch (e) { }
 }
 /* v664 (chị Dễ 16/11/2026: chuông chỉ kêu một tiếng ngắn, dễ lỡ): phát mẫu chuông
    dài máy quầy đã chọn (77-chuong-mau.js). Dùng lại MỘT AudioContext: Safari giới
@@ -95047,7 +95068,11 @@ function gmbVeDai() {
     (bat ? '🔔 Tắt chuông' : '🔕 Bật chuông') + '</button>' +
     '<button data-gmbchon="1" aria-label="Chọn tiếng chuông" style="flex:none;min-width:44px;min-height:44px;border:1px solid #fdba74;background:#fff;border-radius:10px;font-size:13px;color:#9a3412;cursor:pointer">🎵 Chọn chuông</button></div>';
   dai.onclick = function (e) {
-    if (e.target.closest('[data-gmbchuong]')) { gmbDatChuong(!gmbChuongBat()); gmbVeDai(); return; }
+    if (e.target.closest('[data-gmbchuong]')) {
+      gmbDatChuong(!gmbChuongBat()); gmbVeDai();
+      if (!gmbChuongBat()) toast('Đã tắt chuông máy này hôm nay. Sáng mai chuông tự bật lại.', 4000);
+      return;
+    }
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
     if (e.target.closest('[data-gmbmo]')) {
       /* Chỉ có đơn giao chờ: mở thẳng màn Đơn giao của quầy. */

@@ -663,23 +663,6 @@ def the_bill(hd, tong, ud=None, giam_diem=0):
 	return ra
 
 
-def soan_tin(r, ten_diem, link):
-	"""Tin Zalo báo nhóm quầy. KHÔNG có số tiền: tin bộ phận Bán hàng bị bỏ dòng
-	có tiền ở cửa ghi tin (kenh_zalo.bo_dong_tien, luật v613). Tạm tính xem trên
-	app. THUẦN. Trả (tiêu đề, các dòng)."""
-	mon = _doc_mon(r)
-	tieu_de = "Bàn %s · %s gọi món qua QR" % (r.get("ban"), ten_diem)
-	dong = ["Đơn %s, %d món:" % (r.get("name"), sum(int(d.get("sl") or 0) for d in mon))]
-	for d in mon[:12]:
-		dong.append("- %s x%d%s" % (d.get("ten"), int(d.get("sl") or 0), (" (%s)" % mo_ta_tc(tc_hien(d))) if tc_hien(d) else ""))
-	if len(mon) > 12:
-		dong.append("... và %d món nữa" % (len(mon) - 12))
-	if r.get("ghi_chu"):
-		dong.append("Ghi chú: %s" % str(r.get("ghi_chu"))[:120])
-	dong.append("Nhận đơn trong %d phút trên màn Tính tiền. Mở app: %s" % (PHUT_HET_HAN, link))
-	return tieu_de, dong
-
-
 def the_tro_giup(r, bay_gio, ten_diem="", bill=None):
 	"""Một thẻ "bàn cần trợ giúp" trên màn quầy (v639). bill: {"ma", "tam_tinh"}
 	của phiếu tạm tính hôm nay của bàn khi khách xin tính tiền. THUẦN."""
@@ -688,16 +671,6 @@ def the_tro_giup(r, bay_gio, ten_diem="", bill=None):
 		"ly_do": r.get("ly_do") or "", "chi_tiet": r.get("chi_tiet") or "", "phut": phut_cho(r.get("luc"), bay_gio),
 		"bill": (bill or {}).get("ma") or "", "tam_tinh": int((bill or {}).get("tam_tinh") or 0), "hoa_don": (bill or {}).get("hoa_don") or "",
 	}
-
-
-def soan_tin_tro_giup(r, ten_diem, link):
-	"""Tin Zalo nhóm quầy khi khách bấm chuông (v639). Không số tiền. THUẦN."""
-	tieu_de = "Bàn %s · %s cần trợ giúp: %s" % (r.get("ban"), ten_diem, r.get("ly_do") or "")
-	dong = []
-	if r.get("chi_tiet"):
-		dong.append("Khách nhắn: %s" % str(r.get("chi_tiet"))[:DAI_CHI_TIET])
-	dong.append("Tới bàn rồi bấm \"Đã tới bàn\" trên màn Tính tiền. Mở app: %s" % link)
-	return tieu_de, dong
 
 
 def chuan_ly_do(v):
@@ -1088,22 +1061,10 @@ def _goi_trong_khoa(d, n, nonce, bi_mat, bay, mon, ghi_chu, ten, sdt_gioi_thieu)
 		return {"ok": 1, "ma": cu, "token": token_khach(bi_mat, cu), "lap_lai": 1}
 	token = token_khach(bi_mat, doc.name)
 	frappe.db.set_value(DT, doc.name, "token_bam", bam(token), update_modified=False)
-	_bao_quay(doc, d)
+	from vagabond import bao_ban
+
+	bao_ban.xep(bao_ban.MON, doc.name)
 	return {"ok": 1, "ma": doc.name, "token": token}
-
-
-def _bao_quay(doc, d):
-	"""Tin Zalo cho nhóm quầy. Ghi trong giao dịch của yêu cầu POST, gửi sau commit."""
-	from vagabond import kenh_zalo
-	from vagabond.lien_ket_app import goc_app
-
-	try:
-		tieu_de, dong = soan_tin(doc.as_dict(), d.get("ten_ngan") or d["ten"], goc_app() + "/ban-tai-quay")
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "goi_mon_ban: soạn tin lỗi")
-		return
-	kenh_zalo.bao("viec", "ban_hang", tieu_de, dong, khoa="goi-mon:%s" % doc.name,
-		kiem="goi_mon_cho", nguon=doc.name, ma_tin="bh_goi_mon_tai_ban")
 
 
 def con_cho_nhan(ten):
@@ -1213,24 +1174,12 @@ def _goi_nhan_vien_trong_khoa(d, n, ly, chi_tiet, nonce, bay):
 		if not cu:
 			raise
 		return {"ok": 1, "ma": cu, "lap_lai": 1}
-	_bao_tro_giup(doc, d)
+	from vagabond import bao_ban
+
+	bao_ban.xep(bao_ban.GIUP, doc.name)
 	# Commit TRONG khoá: luồng sau vào đếm phải thấy lời này.
 	frappe.db.commit()
 	return {"ok": 1, "ma": doc.name, "luc": bay.strftime("%H:%M")}
-
-
-def _bao_tro_giup(doc, d):
-	"""Tin Zalo nhóm quầy: bàn nào cần gì. Không số tiền."""
-	from vagabond import kenh_zalo
-	from vagabond.lien_ket_app import goc_app
-
-	try:
-		tieu_de, dong = soan_tin_tro_giup(doc.as_dict(), d.get("ten_ngan") or d["ten"], goc_app() + "/ban-tai-quay")
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "goi_mon_ban: soạn tin trợ giúp lỗi")
-		return
-	kenh_zalo.bao("viec", "ban_hang", tieu_de, dong, khoa="tro-giup:%s" % doc.name,
-		kiem="tro_giup_cho", nguon=doc.name, ma_tin="bh_khach_can_tro_giup")
 
 
 def con_tro_giup(ten):
