@@ -108,6 +108,10 @@ def _dem():
 		dung("người không vai không lưu được số đếm", "quyền" in _la_nguoi(la_ai, lambda: _chan(K.luu_dem, "SALES", ngay, json.dumps([{"ma": ma, "so": {"mua": 1}}]))))
 		la("số chưa đổi", cint(_dong(doc).con_thuc_te), 70)
 
+		# Cửa lưu mở bảng Kiểm bánh của ngày trước, như lúc Sales đã bấm Đồng bộ. Bảng trống vì bánh mùa nằm ở mùa.
+		bang = frappe.get_doc({"doctype": "Kiem Banh Ngay", "ngay": ngay}).insert(ignore_permissions=True)
+		_DA_TAO.append((bang.doctype, bang.name))
+
 		def gui(so, **k):
 			return _la_nguoi(sales, lambda: K.luu_dem("SALES", ngay, json.dumps([dict({"ma": ma, "so": {"mua": so}}, **k)])))
 		kq = gui(0)
