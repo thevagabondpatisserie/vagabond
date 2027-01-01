@@ -3005,7 +3005,7 @@ Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tín
 
 
 ## Trang khách quét QR trên bàn để chọn món
-Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món bán chạy, ảnh món, đá, nóng, gọi nhân viên, wifi, mật khẩu wifi
+Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món bán chạy, ảnh món, đá, nóng, ghi chú, ít đường, mang đi, gọi nhân viên, wifi, mật khẩu wifi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3015,13 +3015,14 @@ Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp
 
 **Các bước**
 1. Khách chạm nhóm món ở hàng trên, hoặc gõ ô tìm món.
-2. Bấm dấu cộng trên ảnh để thêm. Món có đá và nóng thì chọn trong bảng món.
-3. Bấm [[Xem giỏ]], ghi chú nếu cần, rồi bấm [[Gọi món]].
+2. Bấm dấu cộng trên ảnh để thêm. Món nước mở bảng chọn: đá hay nóng, mức đá, mức đường, topping, và Ghi chú pha chế (Ít cà phê, Đậm trà, Đường riêng, Mang đi).
+3. Bấm [[Xem giỏ]], chạm Ghi chú cho quầy nếu cần (Mang đi cả đơn, Mang ra cùng lúc, Xin nước lọc), rồi bấm [[Gọi món]].
 4. Cần giúp thì bấm [[Gọi nhân viên]] ở đầu trang.
 5. Vào wifi: chạm dòng có tên wifi dưới ô tìm món. Mật khẩu được chép sẵn, khách vào Cài đặt, Wifi, chọn đúng tên rồi dán. Máy Android mở thẳng trang Wifi.
 
 **Lưu ý**
 - Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy, không phải chọn tay. Có từ ba món đang bán và có ảnh mới hiện.
+- Khách chạm để chọn ghi chú, không gõ chữ. Ghi chú pha chế nằm cùng dòng với mức đá, mức đường của ly đó. Yêu cầu khác thì khách bấm Gọi nhân viên.
 - Món chưa có ảnh: Marketing thêm ở Biên tập menu.
 - Bánh còn từ ba cái trở xuống thì thẻ ghi Chỉ còn.
 - Ngoài giờ mở cửa khách vẫn xem được món, chưa gọi được.

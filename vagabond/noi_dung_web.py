@@ -205,6 +205,8 @@ NHAN_DA_GO = frozenset((
     "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
     # v1296 trang quét QR trên bàn dạng thẻ ảnh: bỏ câu hướng dẫn đầu trang.
     "goi_ban_huong_dan",
+    # v1321 ghi chú tại bàn thành chip bấm chọn, bỏ câu ví dụ của ô gõ.
+    "goi_ban_ghi_chu_goi",
 ))
 
 

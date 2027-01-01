@@ -9,8 +9,11 @@ const root = path.resolve(__dirname, '..');
 const doi = (k, m) => { const i = process.argv.indexOf('--' + k); return i < 0 ? m : process.argv[i + 1]; };
 const RA = doi('ra', '/tmp/o2o'), [W, H] = doi('khung', '390x844').split('x').map(Number), CONG = doi('cong', '8796');
 const url = 'http://127.0.0.1:' + CONG;
-const TC = [{nhom: 'Độ đường', lua_chon: ['Không đường', 'Ít đường', 'Bình thường', 'Nhiều đường'], mac_dinh: 'Bình thường'}];
-const DA = {nhom: 'Lượng đá', lua_chon: ['Không đá', 'Ít đá', 'Bình thường', 'Đá riêng'], mac_dinh: 'Bình thường'};
+const TC = [{nhom: 'Đường', lua_chon: ['Bình thường', '50% đường', '0% đường'], mac_dinh: 'Bình thường'}];
+const DA = {nhom: 'Đá', lua_chon: ['Bình thường', 'Đá riêng', '50% đá', '0% đá'], mac_dinh: 'Bình thường'};
+/* Cùng dạng bien_tap_menu.ghi_chu_pha trả về. */
+const DAM = {'Cà phê': ['Ít cà phê', 'Nhiều cà phê'], 'Trà': ['Ít trà', 'Đậm trà'], 'Matcha': ['Ít matcha', 'Đậm matcha']};
+const GC = g => (DAM[g] ? [{nhom: g + ' đậm nhạt', lua_chon: DAM[g], gc: 1}] : []).concat([{nhom: 'Đường để riêng', lua_chon: ['Đường riêng'], gc: 1}, {nhom: 'Mang đi', lua_chon: ['Mang đi'], gc: 1}]);
 const NUOC = ['Cà phê', 'Trà', 'Matcha', 'Cacao', 'Ice Cream - Kem'];
 const MO = ['Vỏ giòn nhiều lớp, nhân kem mịn, vị ngọt nhẹ.', 'Hương thơm dịu, hậu vị dài, hợp dùng cùng bánh nướng.'];
 function mau() {
@@ -29,7 +32,7 @@ function quay() {
   const nhom = [...new Set(nuoc.map(x => x.item_group))];
   return {cap_nhat: '2026-12-31 10:00:00', quay: [{ma: 'TCV', ten: 'The Vagabond Quận 1', ten_ngan: 'Quận 1', dia_chi: '9 Trần Cao Vân',
     mon: banh.map((x, i) => ({...chung(x), nhom: x.item_group, con: i % 5 === 3 ? 2 : 6 + i, mo_ta: MO[0]})),
-    do_uong: nuoc.map(x => ({...chung(x), nhom_goc: x.item_group, nhom_hien: x.item_group, tc: /Đá/.test(x.item_name) ? [DA].concat(TC) : TC, tp: ['T1', 'T2'], mo_ta: MO[1]})),
+    do_uong: nuoc.map(x => ({...chung(x), nhom_goc: x.item_group, nhom_hien: x.item_group, tc: [DA].concat(TC, GC(x.item_group)), tp: ['T1', 'T2'], mo_ta: MO[1]})),
     nhom_menu: [{ma: 'banh', ten: 'Bánh', loai: 'banh', so: banh.length}].concat(nhom.map(n => ({ma: n, ten: n, loai: 'nuoc', so: 1}))),
     hot: [nuoc[0], banh[0], nuoc[2], banh[2], nuoc[4]].filter(Boolean).map(x => x.name),
     topping: [{ma: 'T1', ten: 'Trân châu ô long', gia: 15000}, {ma: 'T2', ten: 'Sữa yến mạch', gia: 20000}],
@@ -81,9 +84,18 @@ function quay() {
     await banh1.scrollIntoViewIfNeeded(); await banh1.click(); await p.waitForTimeout(200);
     const uong = Q.quay[0].do_uong[0].ma; 
     const b = p.locator('.oo-luoi [data-them="' + uong + '"]').first();
-    if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForSelector('#gbChon.open'); await p.waitForTimeout(2600); await chup('3-chon-mon'); await do_('chon mon'); await p.click('#gbThemLy'); }
+    if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForSelector('#gbChon.open'); await p.waitForTimeout(2600); await chup('3-chon-mon'); await do_('chon mon');
+      for (const k of ['Đá=50% đá', 'Đường=50% đường', 'Đường để riêng=Đường riêng']) await p.click('#gbChon [data-tc="' + k + '"]');
+      await p.locator('#gbGhiChuLy').scrollIntoViewIfNeeded(); await chup('3b-ghi-chu-ly'); await do_('ghi chu ly'); await p.click('#gbThemLy'); }
     await p.waitForTimeout(2600); await chup('4-co-gio'); await do_('co gio');
     await p.click('#gbXemGio'); await chup('5-gio'); await do_('gio');
+    for (const k of ['Mang ra cùng lúc', 'Xin nước lọc']) await p.click('[data-gc="' + k + '"]');
+    await chup('5b-ghi-chu-gio'); await do_('ghi chu gio');
+    /* Bấm cộng món nước ở khối gợi ý: bảng chọn phải nằm trên giỏ. */
+    const gy = p.locator('#gyBan button').first();
+    if (await gy.count()) { await gy.click(); await p.waitForSelector('#gbChon.open'); await p.waitForTimeout(700); await chup('5c-chon-tu-goi-y'); await do_('chon tu goi y');
+      const tren = await p.evaluate(() => { const n = document.querySelector('#gbThemLy').getBoundingClientRect(); return !!document.elementFromPoint(n.x + n.width / 2, n.y + n.height / 2).closest('#gbChon'); });
+      console.log('bảng chọn nằm trên giỏ:', tren); await p.click('#gbThemLy'); await p.waitForTimeout(500); }
     await p.click('#gbGoi'); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, 0)); await chup('6-da-goi'); await do_('da goi');
     await p.click('#gbXemDon'); await chup('7-don-ban'); await do_('don ban'); await p.click('#gbDonTra'); await chup('10-thanh-toan'); await do_('thanh toan'); await p.click('#gbTra .gb-x'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('.gb-sheet.open .gb-x')?.click()); await p.waitForTimeout(300);
     await p.click('#gbChuongNut'); await chup('8-goi-nhan-vien'); await do_('goi nhan vien'); await p.click('#gbChuong .gb-x');

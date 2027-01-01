@@ -68,7 +68,7 @@ export const ManO2o = {
     <button type="button" class="oo-chuong" id="gbChuongNut" v-if="gb.cheDo.value==='goi'" @click="gb.moChuong('')"><bieu-tuong ten="chuong"/><span>{{ t('goi_ban_chuong_nut','Gọi nhân viên') }}</span></button>
   </div>
   <div class="oo-dong" id="gbNgoaiGio" v-if="gb.cheDo.value==='dong'" role="status">{{ t('goi_ban_ngoai_gio','Quầy đang ngoài giờ mở cửa ({gio}). Quý khách xem món, quầy mở cửa thì gọi được.',{gio: G.ban.gio || ''}) }}</div>
-  <h1 class="oo-chao">{{ t('o2o_chao','Hôm nay Quý khách dùng gì?') }}</h1>
+  <h1 class="oo-chao">{{ t('o2o_chao','Lựa bánh gì đây cho tâm trạng hôm nay?') }}</h1>
   <div class="gb-tim oo-tim" id="gbTim">
     <bieu-tuong ten="kinhLup"/>
     <input id="gbTimO" type="search" enterkeyhint="search" autocomplete="off" :placeholder="t('goi_ban_tim','Tìm món, ví dụ trà lài, canelé')" :aria-label="t('goi_ban_tim','Tìm món, ví dụ trà lài, canelé')" v-model="S.timQuay">

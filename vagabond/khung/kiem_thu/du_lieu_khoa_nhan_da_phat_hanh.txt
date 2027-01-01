@@ -1396,6 +1396,13 @@ o2o_cuoi
 o2o_da
 o2o_da_hay_nong
 o2o_dang_tai
+o2o_gc_cung_luc
+o2o_gc_goi_rieng
+o2o_gc_ly
+o2o_gc_ly_da
+o2o_gc_mang_di
+o2o_gc_nuoc_loc
+o2o_gc_nuoc_truoc
 o2o_goi_nhieu
 o2o_het_mon
 o2o_ket_qua
