@@ -3043,16 +3043,15 @@ Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp
 2. Bấm dấu cộng trên ảnh để thêm. Món nước mở bảng chọn: đá hay nóng, mức đá, mức đường, topping, và Ghi chú pha chế (Ít cà phê, Đậm trà, Đường riêng, Mang đi).
 3. Bấm [[Xem giỏ]], chạm Ghi chú cho quầy nếu cần (Mang đi cả đơn, Mang ra cùng lúc, Xin nước lọc), rồi bấm [[Gọi món]].
 4. Cần giúp thì bấm [[Gọi nhân viên]] ở đầu trang.
-5. Vào wifi: chạm dòng có tên wifi dưới ô tìm món. Mật khẩu được chép sẵn, khách vào Cài đặt, Wifi, chọn đúng tên rồi dán. Máy Android mở thẳng trang Wifi.
+5. Vào wifi: chạm dòng có tên wifi dưới ô tìm món để chép mật khẩu, rồi vào Cài đặt, Wifi, chọn đúng tên và dán.
 
 **Lưu ý**
 - Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy, không phải chọn tay. Có từ ba món đang bán và có ảnh mới hiện.
-- Khách chạm để chọn ghi chú, không gõ chữ. Ghi chú pha chế nằm cùng dòng với mức đá, mức đường của ly đó. Yêu cầu khác thì khách bấm Gọi nhân viên.
+- Khách chạm để chọn ghi chú, không gõ chữ. Yêu cầu khác thì bấm Gọi nhân viên.
 - Món chưa có ảnh: Marketing thêm ở Biên tập menu.
 - Bánh còn từ ba cái trở xuống thì thẻ ghi Chỉ còn.
 - Ngoài giờ mở cửa khách vẫn xem được món, chưa gọi được.
 - Dòng wifi lấy ở Cài đặt, Mẫu in ấn: chọn đúng điểm bán, nhập ô Tên wifi cho khách và Mật khẩu wifi, bấm Lưu mẫu in. Điểm bán chưa nhập thì không hiện. Đổi mật khẩu thì sửa một chỗ đó.
-- Điện thoại không cho trang web tự nối wifi, khách vẫn phải chọn tên wifi và dán mật khẩu.
 
 ## Chọn tiếng chuông báo đơn gọi món tại bàn
 Từ khoá: tiếng chuông, đổi chuông, chuông dài, chuông pha lê, chuông tháp, chuông gió, hộp nhạc, chuông lễ tân, nghe thử, chuông kêu lại, O2O
