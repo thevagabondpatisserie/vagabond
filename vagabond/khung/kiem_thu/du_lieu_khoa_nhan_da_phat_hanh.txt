@@ -1167,6 +1167,7 @@ goi_ban_ma_gt
 goi_ban_mac_dinh
 goi_ban_may_nay
 goi_ban_moi_nhom
+goi_ban_mst_thieu_dc
 goi_ban_ngoai_gio
 goi_ban_nhac_qr
 goi_ban_nhac_qr_phu

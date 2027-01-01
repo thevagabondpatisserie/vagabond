@@ -1378,6 +1378,20 @@ await ca('v1370 tự tính tiền (anh Việt 01/01/2027): máy CHƯA gọi món
   await bam(theoId(goc, 'gbTraHdSua'));
   goVa(theoId(goc, 'gb-tra-hd'), '0100000002'); await chayHen();
   dung('tra không ra thì hiện ô tên, không giữ tên công ty cũ', !!theoId(goc, 'gb-tra-cty') && G.tra.vat.cty === '' && !theoId(goc, 'gbTraHdXong'));
+  /* Codex PR #1452: cổng thuế trả tên bị cắt, hay không có địa chỉ: phải mở ô cho khách điền rồi lưu được. */
+  const traCu = mang['vagabond.api.tra_mst'];
+  mang['vagabond.api.tra_mst'] = th => (th.mst === '0100000004' ? {ok: 1, ten: 'CÔNG TY CỔ PHẦN', dia_chi: '4 Đường Mẫu', nghi_thieu: 1}
+    : th.mst === '0100000005' ? {ok: 1, ten: 'CÔNG TY TNHH MẪU NĂM', dia_chi: ''} : traCu(th));
+  for (const [mst, bao, id, chuGo, ten, dc] of [
+    ['0100000004', 'bị thiếu', 'gb-tra-cty', 'CÔNG TY CỔ PHẦN MẪU BỐN', 'CÔNG TY CỔ PHẦN MẪU BỐN', '4 Đường Mẫu'],
+    ['0100000005', 'chưa có địa chỉ', 'gb-tra-dc', '5 Đường Mẫu', 'CÔNG TY TNHH MẪU NĂM', '5 Đường Mẫu']]) {
+    goVa(theoId(goc, 'gb-tra-hd'), mst); await chayHen();
+    dung('tra về thiếu (' + bao + '): nói rõ và mở ô điền', chu(theoId(goc, 'gbTraMstBao')).includes(bao) && !!theoId(goc, id));
+    go(theoId(goc, id), chuGo); await cho();
+    await bam(theoId(goc, 'gbTraHdLuu'));
+    la('điền xong lưu đúng tên, địa chỉ', [cuoi().hd, cuoi().ten, cuoi().dia_chi, !!theoId(goc, 'gbTraHdXong')], [mst, ten, dc, true]);
+    await bam(theoId(goc, 'gbTraHdSua'));
+  }
   /* Anh Việt 01/01/2027: điểm, voucher có sẵn mà khách không biết, nên mời ngay trong bảng trả tiền. */
   let daUd = 0, daDiem = 0;
   const soDu = () => ({so_du: 200, toi_da: 50, tien: daDiem ? 50000 : 50000, da_tru: daDiem ? 50 : 0});

@@ -1357,7 +1357,14 @@ export function taoGoiBan(moiTruong, S) {
         if (luot !== o.luot) return xong(null);
         if (d && d.ok && d.ten) {
           w.cty = d.ten; w.dcCty = d.dia_chi || '';
-          w.mstLoai = 'ok'; w.mstBao = t('dat_banh_0f9188544', 'Đã tìm thấy') + ' ' + d.ten + '.';
+          /* Codex PR #1452: tên bị cổng thuế cắt, hay thiếu địa chỉ, thì máy chủ không nhận. Mở ô cho khách sửa và nói rõ thiếu gì. */
+          if (d.nghi_thieu) {
+            w.mstLoai = 'do'; w.tay = true; w.mstBao = t('dat_banh_d329d680f', 'Tên công ty tra về bị thiếu.') + ' ' + t('dat_banh_e929e0d93', 'Cổng thuế chỉ trả về "{gia_tri_a}". Quý khách xem giấy phép kinh doanh rồi gõ đủ tên vào ô Tên công ty.', {gia_tri_a: d.ten});
+          } else if (!w.dcCty) {
+            w.mstLoai = ''; w.tay = true; w.mstBao = t('goi_ban_mst_thieu_dc', 'Đã tìm thấy {ten} nhưng chưa có địa chỉ. Quý khách điền địa chỉ trên hoá đơn.', {ten: d.ten});
+          } else {
+            w.mstLoai = 'ok'; w.mstBao = t('dat_banh_0f9188544', 'Đã tìm thấy') + ' ' + d.ten + '.';
+          }
         } else {
           w.mstLoai = ''; w.tay = true; w.mstBao = t('dat_banh_179f87055', 'Không tra được mã số thuế này. Quý khách điền tay tên và địa chỉ công ty, kế toán sẽ kiểm tra lại.');
         }
