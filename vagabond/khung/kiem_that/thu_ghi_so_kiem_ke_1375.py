@@ -163,7 +163,9 @@ def _ban_va():
 		la("lượt %d: phiếu hỏng" % lan, frappe.db.get_value("Phieu Kiem Ke", hong.name, ["trang_thai", "stock_reconciliation"]), ("Chờ duyệt", None))
 		la("lượt %d: phiếu tốt" % lan, frappe.db.get_value("Phieu Kiem Ke", tot.name, ["trang_thai", "stock_reconciliation"]), ("Đã ghi sổ", kq["name"]))
 	la("phiếu ngoài phạm vi giữ nguyên", frappe.db.get_value("Phieu Kiem Ke", ngoai.name, ["trang_thai", "stock_reconciliation"]), ("Đã ghi sổ", nhap.name))
-	la("phiếu nháp bị đánh dấu bỏ", frappe.db.get_value("Stock Reconciliation", nhap.name, "vgb_huy"), 1)
+	la("phiếu nháp vẫn là nháp, không ai nộp", frappe.db.get_value("Stock Reconciliation", nhap.name, "docstatus"), 0)
+	if frappe.db.has_column("Stock Reconciliation", "vgb_huy"):  # ô tạo trên site thật, bench trắng không có
+		la("phiếu nháp bị đánh dấu bỏ", frappe.db.get_value("Stock Reconciliation", nhap.name, "vgb_huy"), 1)
 	moi = khong_nem("ghi sổ lại", lambda: kiem_ke.ghi_so(hong.name, _vao(cty, [(a, 9)])))
 	if moi:
 		nen._DA_TAO.append(("Stock Reconciliation", moi["name"]))
