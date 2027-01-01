@@ -29,7 +29,7 @@ def _bu():
 		la("lượt chấm giữ giờ bấm thật", _gio(frappe.db.get_value(cc.DT_LUOT, {"lich_ca": a}, "luc")), "06:08")
 		nk = cc.nhat_ky_cho_man(frappe.db.get_value(cc.DT_LICH, a, ["nhat_ky_sua", "ly_do_sua", "nguoi_sua"], as_dict=True))
 		la("Chi tiết ca có một dòng dấu", [(x["ten"], x["vao_cu"], x["vao_moi"], x["ly_do"]) for x in nk], [("Hệ thống tự ghi", "06:08", "06:00", "App ngưng 05:58 tới 06:06")])
-		h.bam(0, "14:05")
+		h.bam(0, "14:35")
 		t = h.tinh(a)
 		la("ra ca xong: đúng giờ, đủ công", (t["k"], t["cong"], int(t.get("muon") or 0)), ("dung_gio", 1.0, 0))
 		_ngung(d, h.ngay[1], "05:58", "06:06")
