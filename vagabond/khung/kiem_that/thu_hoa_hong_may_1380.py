@@ -54,7 +54,7 @@ def _to(ct, mon, tien, nhom, **o):
 def _canh(nguoi, nv=None):
 	chuong = []
 	ds = [{"nguoi": u, "vai": v, "tu": "2001-01-01", "den": ""} for u, v in nguoi]
-	for t in ("2001-01", "2001-02", "2001-03"):
+	for t in ("2001-01", "2001-02", "2001-03", "2001-04"):
 		if frappe.db.exists("Sales Invoice", {"posting_date": ["like", t + "%"], "docstatus": 1}):
 			raise AssertionError("Tháng giả của ca đã có hoá đơn: %s" % t)
 	with patch.object(m, "KY_DAU", "2001-03"), patch.object(lap, "_cf", lambda: {"nguoi": ds, "muc": []}), \
@@ -95,6 +95,13 @@ def _chuoi():
 		for u, so in mong.items():
 			la("tiền trên phiếu", (round(flt(_phieu(u).hoa_hong)), _phieu(u).trang_thai), (round(so), kpi.TT_QUAN_LY))
 		r = lap.chay([sl, mk, ch], "2001-04-02")
+
+		def sua(o, v):
+			d = _phieu(sl)
+			d.set(o, v)
+			d.save(ignore_permissions=True)
+		_chan("sửa bảng tính qua API", lambda: sua("so_lieu", "{}"), "không sửa")
+		_chan("đổi loại phiếu qua API", lambda: sua("bo", "gioi_thieu"), "không sửa")
 		la("sáng hôm sau không lập thêm phiếu", (r["tao"], frappe.db.count(kpi.DT, {"ky": "2001-03", "nguoi": ["in", list(mong)]})), ([], 3))
 
 		kpi.bo_app(_phieu(mk).name, 1)
@@ -118,6 +125,21 @@ def _chuoi():
 				la("duyệt xong: đúng số, vào lương tháng 3", (round(flt(p.hoa_hong)), p.trang_thai, p.thang_luong), (round(so), kpi.TT_VAO_LUONG, "2001-03"))
 			la("bảng lương cộng đúng tổng", round(sum(flt(x.get("tien")) for x in tt.cua_thang("2001-03", nv))), round(sum(mong.values())))
 		la("không đề nghị chi, không ghi sổ", (frappe.db.count(dc.DT), frappe.db.count("GL Entry")), (so_chi, so_gl))
+
+
+@ca("v1380 vẫn giữ vị trí, đơn tháng trước bị trả hàng: máy đọc đúng tờ gốc và thu lại đúng phần đã trả")
+@_sach
+def _tra_thang_sau():
+	ct, *_ = _nen("KT1380-")
+	mon = _mon_thu("KT1380T" + nen.chu_thu(6).upper())
+	ch = _tk("Kiểm Trả Hàng")
+	with _canh([(ch, m.CUA_HANG)]):
+		goc = _to(ct, mon, 10 * TR, m.NHOM_BO, custom_pancake_id=_don(True))
+		_to(ct, mon, -4 * TR, m.NHOM_BO, is_return=1, return_against=goc, posting_date="2001-04-05")
+		kq = lap.tinh(ch, m.CUA_HANG, (lap.getdate("2001-01-01"), None), "2001-04")
+		la("5% của 4 triệu, chưa có gì để trừ thì mang sang", (kq["thu"], kq["hoa_hong"], kq["no_sau"], kq["so"]["bo_d1"]), (200000, 0, 200000, 0))
+		kq = lap.tinh(ch, m.CUA_HANG, (lap.getdate("2001-01-01"), None), "2001-03")
+		la("tháng 3 giữ nguyên số đã trả", (kq["thu"], kq["hoa_hong"]), (0, 500000))
 
 
 @ca("v1380 Bảng chỉ tiêu: lưu mức và người giữ giữ nguyên phần cấu hình khác, có nhật ký; hai người một vị trí bị chặn")

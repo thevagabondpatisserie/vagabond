@@ -72737,7 +72737,7 @@ function kpiKhoiMay(k) {
     }).join('') +
     '<div style="padding:12px 14px;display:flex;gap:10px;font-size:15px;color:#0f766e"><b style="flex:1">Cộng</b><b>' +
     money(k.hoa_hong) + ' đ</b></div>' +
-    (k.gt ? '<div style="padding:0 14px 12px;font-size:13px;color:#6b7280">Cộng thêm hoa hồng giới thiệu ' + money(k.gt) + ' đ, đã nằm trong trần.</div>' : '') +
+    (k.gt_tra ? '<div style="padding:0 14px 12px;font-size:13px;color:#6b7280">Cộng thêm hoa hồng giới thiệu ' + money(k.gt_tra) + ' đ, đã nằm trong trần.</div>' : '') +
     '</div>' +
     ((k.nhac || []).length ? '<div class="card" style="padding:11px 13px;border:1.5px solid #fcd34d;background:#fffbeb">' +
       '<div style="font-size:13px;color:#92400e;line-height:1.7">' + k.nhac.map(function (x) { return '· ' + h(x); }).join('<br>') + '</div></div>' : '');

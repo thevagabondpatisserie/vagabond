@@ -86,7 +86,7 @@ NHAN_TT = {
 O_MAY = ("trang_thai", "thang_luong", "nhan_vien", "phieu_chi", "dong_bang", "tu_khai",
 	"nguoi_ke_toan", "luc_ke_toan", "nguoi_giam_doc", "luc_giam_doc")
 # Phiếu đã rời bước quản lý thì người, kỳ và số tiền cũng giữ nguyên.
-O_TIEN = ("ky", "tu_ngay", "den_ngay", "nguoi", "hoa_hong", "vgb_hh_gioi_thieu")
+O_TIEN = ("ky", "tu_ngay", "den_ngay", "nguoi", "hoa_hong", "vgb_hh_gioi_thieu", "bo", "so_lieu")
 
 
 def ly_do_chan_sua(cu, moi):
@@ -103,7 +103,8 @@ def ly_do_chan_sua(cu, moi):
 		return ""
 	if any(chu(cu, o) != chu(moi, o) for o in O_MAY):
 		return "Bước duyệt và tháng lương của phiếu KPI chỉ đổi bằng nút trên màn KPI."
-	if cu.get("trang_thai") != TT_QUAN_LY and any(chu(cu, o) != chu(moi, o) for o in O_TIEN):
+	# Phiếu máy tính khoá từ bước đầu: kỳ sau đọc lại bảng tính nằm trong so_lieu.
+	if (cu.get("trang_thai") != TT_QUAN_LY or cu.get("bo") in hoa_hong_may.VAI) and any(chu(cu, o) != chu(moi, o) for o in O_TIEN):
 		return "Phiếu KPI đã gửi duyệt nên không sửa người, kỳ hay số tiền được. Trả phiếu về bước trước rồi sửa."
 	return ""
 

@@ -343,8 +343,15 @@ def tinh_thuong(vai, so, m, he_moc):
 	return ra
 
 
+def dau_ky_tinh(vai, ky):
+	"""Ngày đầu của kỳ quyết toán đang mở: đầu quý với Sales, Marketing, đầu tháng với Quản lý cửa hàng. Đơn bán trước
+	ngày này mà trả lại thì không trừ vào doanh thu kỳ này, đi đường thu_hoi."""
+	return dau_cuoi(cac_thang_quy(ky)[0] if vai in THEO_QUY else ky)[0]
+
+
 def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den):
-	"""Hoa hồng phải thu lại của một vị trí ĐÃ THÔI GIỮ, vì đơn của thời gian đó bị trả hàng trong khoảng (tu, den].
+	"""Hoa hồng phải thu lại vì đơn của kỳ ĐÃ QUYẾT TOÁN bị trả hàng trong khoảng (tu, den]. giu: phần thời gian giữ
+	vị trí nằm trong các kỳ đó.
 
 	Tính lại từng kỳ quyết toán hai lần, trước và sau các tờ trả đó, rồi lấy chênh lệch: trần, mốc áp đúng như lúc trả,
 	chạy lại bao nhiêu lần cũng ra một số (F2b, F2c). muc(ky): mức có hiệu lực ở kỳ đó, không phải mức đang dùng. truoc: phiếu cũ, để lấy khoản giới thiệu đã chiếm trần."""
@@ -385,7 +392,7 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 
 	giu: (ngày bắt đầu, ngày kết thúc hoặc None) giữ vị trí. doc_so(tu, den): số gom trong khoảng ngày.
 	truoc: các phiếu máy tính của người này ở các kỳ trước [{ky, vai, thuong, mua, gt, no_sau}], cũ trước mới sau.
-	thang_le: ô thử tính, bỏ phần quyết toán quý. thu: tiền thu lại của vị trí đã giữ trước đây (thu_hoi).
+	thang_le: ô thử tính, bỏ phần quyết toán quý. thu: tiền thu lại của các kỳ đã quyết toán (thu_hoi).
 	Trả {dong, hoa_hong, truoc_tran, thuong, mua, no_dau, tru_no, no_sau, quyet_toan, nhac}. None nếu không giữ vị trí."""
 	dau, cuoi = dau_cuoi(ky)
 	kt = giao(dau, cuoi, giu[0], giu[1])
@@ -449,17 +456,24 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 
 	no_dau = int(truoc[-1]["no_sau"]) if truoc else 0
 	if thu:
-		dong.append(_dong("Trả hàng của đơn bán khi giữ vị trí trước", "tính lại kỳ đã trả hoa hồng, trừ phần chênh", -thu))
+		dong.append(_dong("Trả hàng của đơn đã trả hoa hồng kỳ trước", "tính lại kỳ đó, trừ phần chênh", -thu))
 	duoc = thuong + mua - int(thu)
-	tru = min(no_dau, max(0, duoc))
-	no_sau = no_dau - tru + max(0, -duoc)
+	gt = int(round(gt))
+	# Khoản chi thừa trừ vào mọi hoa hồng của kỳ, kể cả giới thiệu (F2d). Trừ hoa hồng trước, thiếu mới trừ giới thiệu.
+	rong = duoc + gt - no_dau
+	tra, no_sau = max(0, rong), max(0, -rong)
+	gt_tra = min(gt, tra)
+	hoa_hong = tra - gt_tra
+	tru = max(0, duoc) - hoa_hong
 	if tru:
 		dong.append(_dong("Trừ phần đã chi thừa kỳ trước", "còn phải trừ %s đ" % tien(no_dau), -tru))
+	if gt > gt_tra:
+		nhac.append("Đã trừ %s đ chi thừa vào hoa hồng giới thiệu, còn trả %s đ." % (tien(gt - gt_tra), tien(gt_tra)))
 	if no_sau and nghi_viec and xong:
 		nhac.append("Chi thừa %s đ nhưng đã nghỉ việc nên không đòi lại." % tien(no_sau))
 		no_sau = 0
 	elif no_sau:
 		nhac.append("Chi thừa %s đ, trừ dần vào hoa hồng các kỳ sau, không trừ lương." % tien(no_sau))
-	return {"vai": vai, "ky": ky, "dong": dong, "hoa_hong": max(0, duoc - tru), "truoc_tran": int(round(tong)) + mua,
-		"thuong": thuong, "mua": mua, "gt": int(round(gt)), "thu": int(thu), "dau_van": dau_van(truoc), "no_sau": no_sau, "quyet_toan": 1 if quyet else 0, "so": {k: int(round(v)) for k, v in so.items()},
+	return {"vai": vai, "ky": ky, "dong": dong, "hoa_hong": hoa_hong, "truoc_tran": int(round(tong)) + mua,
+		"thuong": thuong, "mua": mua, "gt": gt, "gt_tra": gt_tra, "thu": int(thu), "dau_van": dau_van(truoc), "no_sau": no_sau, "quyet_toan": 1 if quyet else 0, "so": {k: int(round(v)) for k, v in so.items()},
 		"nhac": nhac}

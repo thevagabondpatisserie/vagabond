@@ -172,8 +172,26 @@ def _tran_gioi_thieu():
 	cu = [{"ky": ky, "vai": m.SALES, "thuong": 6 * TR, "mua": 0, "gt": 0, "no_sau": 0} for ky in Q1[:2]]
 	k = m.tinh_phieu(m.SALES, "2027-03", giu, _so(), dict(m.MUC), cu, 20 * TR)
 	la("quý: 12 triệu đã trả, giới thiệu chỉ còn 6", k["gt"], 6 * TR)
-	la("phần đã trả thừa thành nợ", k["no_sau"], 12 * TR)
+	la("phần đã trả thừa trừ luôn vào giới thiệu, còn lại mang sang", (k["gt_tra"], k["hoa_hong"], k["no_sau"]), (0, 0, 6 * TR))
 	la("đổi số kỳ trước thì dấu vân đổi", m.dau_van(cu) == m.dau_van([dict(cu[0], thuong=0), cu[1]]), False)
+
+
+@ca("v1380 vẫn giữ vị trí mà đơn quý trước bị trả: thu lại đúng phần quý đó; nợ trừ cả vào giới thiệu")
+def _tra_don_quy_truoc():
+	hd = [_ban("2027-01-10", 1900), _ban("2027-04-20", -100, "2027-01-10")]
+	giu, ky4 = (D(2027, 1, 1), None), m.dau_ky_tinh(m.SALES, "2027-04")
+	thu = m.thu_hoi(m.SALES, (giu[0], D(2027, 3, 31)), hd, {}, lambda k: dict(m.MUC), [], "2027-03-31", "2027-04-30")
+	la("3% x (1.900 trừ 1.800)", (str(ky4), thu), ("2027-04-01", 3 * TR))
+	doc = lambda a, b: m.gom(hd, {}, a, b, (), (ky4, None))
+	la("không trừ thêm lần nữa vào doanh thu quý này", doc("2027-04-01", "2027-04-30")["bo_online"], 0)
+	k = m.tinh_phieu(m.SALES, "2027-04", giu, doc, dict(m.MUC), (), 1 * TR, thu=thu)
+	la("giới thiệu 1 triệu trừ hết, nợ còn 2", (k["hoa_hong"], k["gt_tra"], k["no_sau"]), (0, 0, 2 * TR))
+	no = [{"ky": "2027-03", "vai": m.SALES, "thuong": 0, "mua": 0, "gt": 0, "no_sau": 6 * TR}]
+	k = m.tinh_phieu(m.SALES, "2027-04", giu, _so(), dict(m.MUC), no, 6 * TR)
+	la("nợ 6, giới thiệu 6: không trả, hết nợ", (k["hoa_hong"], k["gt_tra"], k["no_sau"], k["gt"]), (0, 0, 0, 6 * TR))
+	k = m.tinh_phieu(m.SALES, "2027-04", giu, _so(bo_online={"2027-04-10": 700}), dict(m.MUC), [dict(no[0], no_sau=1 * TR)], 2 * TR)
+	la("trừ hoa hồng trước, giới thiệu giữ đủ", (k["hoa_hong"], k["gt_tra"], k["no_sau"]), (2 * TR, 2 * TR, 0))
+	la("tổng các dòng", sum(d["tien"] for d in k["dong"]), k["hoa_hong"])
 
 
 @ca("v1380 đổi mức: Sales, Marketing từ đầu quý sau, cửa hàng từ đầu tháng sau; số 0 khác ô trống; phiếu tháng cũ giữ mức cũ")
