@@ -88,7 +88,7 @@ def _():
 	la("tiền dư", gt(1200000, LAM_LAI), None)
 	la("lượt thiếu có bill rồi", gt(700000, LAM_LAI), None)
 	la("lượt sau cách 16 phút", gt(800000, [LAM_LAI[0], _v("B", "12:16:00", 200000, "SI-1")]), None)
-	la("không có lượt làm lại nào có bill", gt(800000, [LAM_LAI[0], _v("B", "12:04:00", 200000)]), None)
+	la("không có lượt làm lại nào có bill", gt(800000, [LAM_LAI[0], _v("B", "12:04:00", 300000)]), None)
 	la("không phải voucher (đơn giao GF-)", gt(800000, [_v("A", "12:00:00", 200000, ma="GF-101"), LAM_LAI[1]]), None)
 	la("lượt đang chờ nối theo tiền thì chưa kết luận", gt(800000, [_v("A", "12:00:00", 200000, trong=False), LAM_LAI[1]]), None)
 	la("giao dịch ngày khác", gt(800000, LAM_LAI, ngay="2026-12-30"), None)
