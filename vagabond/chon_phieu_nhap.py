@@ -17,6 +17,8 @@ Nay:
 Phần THUẦN (ghép đợt) ở trên, phần chạm hệ ở dưới.
 """
 
+import hashlib
+
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
@@ -31,6 +33,13 @@ GAN_NGAY = 3
 # Phiếu cách xa hơn thì chờ hoá đơn đủ ngần này ngày tuổi mới tự nối: hoá đơn có
 # khi về trước lúc Kho nhập phiếu, nối vội là dính nhầm phiếu cũ cùng số lượng.
 CHO_NGAY = 3
+# Xa hơn ngần này thì không bao giờ tự nối, chỉ tích sẵn. Chạy lại 765 hoá đơn người đã nối
+# (09 tới 12/2026): cách quá 30 ngày máy chọn sai nhiều hơn đúng; ngày 25/12/2026 máy nối
+# hoá đơn tháng 7 vào phiếu nhập tháng 12 vì cùng món, cùng lượng, cùng giá.
+CACH_TOI_DA = 30
+# Chỉ tự điền mã hàng đã học cho hoá đơn nháp trong ngần này ngày, tờ cũ để nguyên.
+GAN_MA_TRONG = 60
+KHOA_TU_NOI = "vagabond_tu_noi_hoa_don_mua"
 # Hoá đơn nháp cũ hơn thì máy không tự nối, chỉ tích sẵn cho người bấm.
 TU_NOI_TRONG = 180
 O_MAY_NOI = "vgb_may_noi"
@@ -144,12 +153,15 @@ def chon_to_hop(can, phieu, ngay):
 def duoc_tu_noi(kq, phieu, ngay, hom_nay):
 	"""Tổ hợp này máy nối luôn được chưa. THUẦN.
 
-	Phiếu cùng chuyến giao thì nối ngay. Phiếu xa hơn thì chờ hoá đơn đủ CHO_NGAY
+	Cách quá CACH_TOI_DA ngày thì không. Phiếu cùng chuyến giao thì nối ngay. Phiếu xa hơn thì chờ hoá đơn đủ CHO_NGAY
 	ngày tuổi: hôm nay Kho có thể chưa kịp nhập phiếu của chính chuyến này."""
 	if kq.get("kieu") != "khop" or not kq.get("chac"):
 		return False
 	chon = [p for p in phieu if p["name"] in kq["phieu"]]
-	if _xa_nhat(chon, ngay) <= GAN_NGAY:
+	xa = _xa_nhat(chon, ngay)
+	if xa > CACH_TOI_DA:
+		return False
+	if xa <= GAN_NGAY:
 		return True
 	return (getdate(hom_nay) - getdate(ngay)).days >= CHO_NGAY
 
@@ -194,6 +206,44 @@ def can_cua_hoa_don(dong, nhom=None):
 		can[m] = can.get(m, 0.0) + dvt_mua.ton(d.get("qty"), dvt_mua.he_so(d.get("conversion_factor")))
 		tien[m] = tien.get(m, 0.0) + flt(d.get("amount"))
 	return can, tien
+
+
+def phan_da_hoa_don(dong):
+	"""Phần trăm một phiếu nhập đã lên hoá đơn, theo SỐ LƯỢNG. THUẦN.
+
+	per_billed của ERPNext tính theo tiền: hoá đơn rẻ hơn giá nhập thì phiếu đủ hoá đơn vẫn
+	hiện 96%. Dòng phải có `con_ngoai`, `nhan`. Còn thiếu thì không bao giờ ra 100."""
+	co_tien = any(flt(r.get("amount")) > 0 for r in dong)
+	tong = da = 0.0
+	thieu = False
+	for r in dong:
+		nhan = flt(r.get("nhan"))
+		nang = max(flt(r.get("amount")), 0.0) if co_tien else 1.0
+		if nhan <= EPS or not nang:
+			continue
+		con = min(max(flt(r.get("con_ngoai")), 0.0), nhan)
+		tong += nang
+		da += nang * (1 - con / nhan)
+		thieu = thieu or con > EPS
+	pt = round(da * 100.0 / tong, 2) if tong else 0.0
+	return min(pt, 99.9) if thieu else pt
+
+
+def dong_cung_luong_tien(sl, tien, dong, nguong):
+	"""Dòng phiếu nhập còn nguyên mà cùng số lượng và cùng tiền với dòng hoá đơn. THUẦN.
+
+	So số lượng theo đơn vị ghi trên phiếu hoặc theo đơn vị kho, vì dòng chưa gắn mã thì chưa
+	biết quy đổi. Đo trên lịch sử: dấu hiệu này chỉ đúng món hơn 99% khi chỉ ra một món."""
+	ra = []
+	for r in dong:
+		nhan, con = flt(r.get("nhan")), flt(r.get("con_ngoai"))
+		if nhan <= EPS or abs(con - nhan) > EPS or flt(sl) <= 0 or flt(tien) <= 0:
+			continue
+		if min(abs(flt(r.get("qty")) - flt(sl)), abs(nhan - flt(sl))) > EPS:
+			continue
+		if abs(flt(r.get("qty")) * flt(r.get("rate")) - flt(tien)) <= nguong:
+			ra.append(r)
+	return ra
 
 
 # -------------------------------------------------------------- chạm hệ
@@ -289,6 +339,53 @@ def _dang_giu(cho, ten_dong):
 		(cho, tuple(ten_dong)))}
 
 
+def gan_ma_da_hoc(doc):
+	"""Điền mã cho dòng còn trống khi tên hàng đó ĐÃ được người gắn mã ở tờ khác. Không lưu.
+
+	Bảng ghi nhớ chỉ được đọc lúc dựng hoá đơn, nên các tờ đã về trước khi người gắn mã vẫn
+	trống: 29/12/2026 cùng một tên hàng phải gắn tay ba lần. Dùng đúng phép tra lúc dựng
+	(đúng mã số thuế, đúng tên), không đoán theo tên gần giống. Trả số dòng đã điền."""
+	from vagabond import doi_chieu_mua as dc, dung_lai_hddt, minvoice_chung_tu as mc
+
+	trong = [d for d in doc.items if not (d.get("item_code") or "").strip()
+		and not str(d.get("vgb_mon_may_doan") or "").strip()]
+	if not trong or not doc.get("custom_minvoice_id") or cach_ngay(doc.posting_date, nowdate()) > GAN_MA_TRONG:
+		return 0
+	mst = dc._mst_cua_to(doc)
+	if not mst:
+		return 0
+	da = 0
+	for d in trong:
+		ten = str(dung_lai_hddt.ten_ncc_cua_dong(d) or "").strip()
+		if not ten:
+			continue
+		try:
+			ma, dvt, hs = mc._tra_ma_hang({"ten": ten, "ma": None, "dvt": d.get("vgb_dvt_ncc") or d.get("uom")}, mst, doc.supplier)
+		except frappe.ValidationError:
+			# Một tên đang nhớ nhiều món, hoặc chưa rõ quy cách: để người chọn.
+			frappe.clear_last_message()
+			continue
+		# Mã không qua kho thì không có phiếu nhập nào để đối chiếu: một ghi nhớ sai biến hàng
+		# thành phí sẽ lọt qua. Để người chọn.
+		if not ma or dc._khong_qua_kho(ma):
+			continue
+		d.item_code, d.uom, d.conversion_factor = ma, dvt, hs
+		d.stock_uom = frappe.db.get_value("Item", ma, "stock_uom")
+		if not (d.get("ten_hang_ncc") or "").strip():
+			d.ten_hang_ncc = ten[:140]
+		da += 1
+	return da
+
+
+def _ten_da_hoc(cac_ten):
+	"""Những tên hàng có trong bảng ghi nhớ và đã trỏ món. Để sàng, chưa xét nhà cung cấp."""
+	cac_ten = sorted({str(t or "").strip()[:140] for t in cac_ten} - {""})
+	if not cac_ten or not frappe.db.exists("DocType", "MInvoice NCC Map"):
+		return set()
+	return {(t or "").strip().casefold() for t in frappe.get_all("MInvoice NCC Map",
+		filters={"ten_ncc": ["in", cac_ten], "item_code": ["is", "set"]}, pluck="ten_ncc", limit_page_length=0)}
+
+
 def noi_mot(ten):
 	"""Nối MỘT hoá đơn nháp nếu khớp hẳn. Trả danh sách phiếu đã nối, hoặc [] nếu
 	để người xem. Chạy dưới khoá của tờ hoá đơn, không commit, không ghi sổ."""
@@ -302,68 +399,134 @@ def noi_mot(ten):
 	dieu = dc._dieu_chinh(ten)
 	if dieu.get("la_dieu_chinh") or dieu.get("cac_to") or dc._ho_so_chi_theo_hd([ten]):
 		return []
+	# Mã lấy từ ghi nhớ mới nằm trên tay, chưa lưu. Ghi nhớ nạp hàng loạt lúc đầu có chỗ sai
+	# (anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết"), nên chỉ tin khi cả tờ khớp
+	# lượng và tiền với phiếu nhập của đúng mã đó; không khớp thì dòng vẫn trống cho người chọn.
+	da_dien = gan_ma_da_hoc(doc)
+	khop = _khop_het(doc)
+	if not khop:
+		return []
+	if da_dien:
+		doc.flags.ignore_permissions = True
+		doc.flags.vgb_may_dien_ma = True
+		doc.save()
+		# Lưu nháp có thể kéo dòng hàng về đúng hoá đơn điện tử gốc (dung_lai_hddt), nên lượng và
+		# tiền vừa so chưa chắc còn đúng: so lại từ đầu trên số đã lưu (Codex #1415).
+		doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
+		khop = _khop_het(doc)
+		if not khop:
+			return []
+	frappe.flags.vgb_may_noi = True
+	try:
+		noi = dc._noi(doc, khop["phieu"], chi_tiet=True)
+	finally:
+		frappe.flags.vgb_may_noi = False
+	if noi["chan_ghi_so"] or not _noi_du(doc):
+		return []
+	doc.set(O_MAY_NOI, 1)
+	doc.flags.ignore_permissions = True
+	# Đọc lại tờ là mất cờ cũ. Cả lượt này không có mã nào do người chọn (Codex #1415).
+	doc.flags.vgb_may_dien_ma = True
+	doc.save()
+	# Lần lưu này cũng có thể đổi số, kể cả khi máy không điền mã nào: còn khớp mới giữ.
+	doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
+	if not _noi_du(doc) or not _con_khop(doc, khop):
+		return []
+	doc.add_comment("Info", "Máy tự nối phiếu nhập %s vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ."
+		% ", ".join(khop["phieu"]))
+	return khop["phieu"]
+
+
+def _khop_het(doc):
+	"""Tổ hợp phiếu nhập khớp hẳn lượng và tiền từng món với tờ này, hoặc None."""
+	from vagabond import doi_chieu_mua as dc
+
 	hang = []
 	for d in doc.items:
 		# Chưa gắn mã, hay mã do máy đoán mà chưa ai chốt: để người xem.
 		if not (d.get("item_code") or "").strip() or str(d.get("vgb_mon_may_doan") or "").strip():
-			return []
+			return None
 		if not dc._khong_qua_kho(d.item_code):
 			hang.append(d)
 	if not hang:
-		return []
+		return None
 	theo = phieu_con_hang(doc.supplier)
 	phieu = theo.get(doc.supplier) or []
-	giu = _dang_giu(ten, [r["name"] for p in phieu for r in p["dong"]])
+	giu = _dang_giu(doc.name, [r["name"] for p in phieu for r in p["dong"]])
 	phieu = [p for p in phieu if not any(r["name"] in giu for r in p["dong"])]
 	nhom = bang_ma(hang, {doc.supplier: phieu})
 	hop, kq = cham(hang, phieu, doc.posting_date, nhom)
 	if not duoc_tu_noi(kq, hop, doc.posting_date, nowdate()):
-		return []
-	_can, tien_hd = can_cua_hoa_don(hang, nhom)
+		return None
+	can, tien_hd = can_cua_hoa_don(hang, nhom)
 	tien_pn = {}
 	for p in hop:
 		if p["name"] in kq["phieu"]:
 			for m, t in p["tien"].items():
 				tien_pn[m] = tien_pn.get(m, 0.0) + t
 	if not khop_tien(tien_hd, tien_pn, dc.NGUONG_LECH):
-		return []
-	kho_hang = {id(d) for d in hang}
-	frappe.flags.vgb_may_noi = True
-	try:
-		noi = dc._noi(doc, kq["phieu"], chi_tiet=True)
-	finally:
-		frappe.flags.vgb_may_noi = False
-	if noi["chan_ghi_so"] or any(not d.get("pr_detail") for d in doc.items
-		if id(d) in kho_hang or not dc._khong_qua_kho(d.item_code)):
-		return []
-	doc.set(O_MAY_NOI, 1)
-	doc.flags.ignore_permissions = True
-	doc.save()
-	doc.add_comment("Info", "Máy tự nối phiếu nhập %s vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ."
-		% ", ".join(kq["phieu"]))
-	return kq["phieu"]
+		return None
+	return {"phieu": kq["phieu"], "nhom": nhom, "can": can, "tien_pn": tien_pn}
 
 
-def tu_noi(chi_ten=None):
-	"""Lịch mỗi giờ: nối các hoá đơn mua nháp khớp hẳn với phiếu nhập. KHÔNG ghi sổ.
+def _noi_du(doc):
+	"""Mọi dòng hàng qua kho đều đã trỏ đúng một dòng phiếu nhập."""
+	from vagabond import doi_chieu_mua as dc
+
+	return all(d.get("pr_detail") for d in doc.items if not dc._khong_qua_kho(d.item_code))
+
+
+def _con_khop(doc, khop):
+	"""Lượng và tiền từng món của tờ SAU khi lưu còn đúng bằng lúc chọn phiếu không."""
+	from vagabond import doi_chieu_mua as dc
+
+	can, tien = can_cua_hoa_don([d for d in doc.items if not dc._khong_qua_kho(d.item_code)], khop["nhom"])
+	# Chia dòng rồi lưu làm tròn ô số lượng, nên chừa một phần nghìn.
+	return khop_tien(tien, khop["tien_pn"], dc.NGUONG_LECH) and all(
+		abs(flt(can.get(m)) - flt(khop["can"].get(m))) <= max(EPS, abs(flt(khop["can"].get(m))) / 1000.0)
+		for m in set(can) | set(khop["can"]))
+
+
+def tu_noi(chi_ten=None, ncc=None):
+	"""Lịch mỗi giờ, và ngay khi hoá đơn về hay phiếu nhập ghi sổ (ncc): nối các hoá đơn mua
+	nháp khớp hẳn với phiếu nhập. KHÔNG ghi sổ.
+
+	Một lúc chỉ một lượt chạy: hai lượt song song có thể đưa hai hoá đơn giống nhau vào cùng
+	một phiếu. Không lấy được khoá thì bỏ lượt, nhịp mỗi giờ làm bù.
 
 	chi_ten: ca kiểm truyền danh sách hoá đơn của ca, để không chạm bản ghi khác.
 	Một tờ hỏng thì lùi đúng tờ đó, ghi Error Log, đi tiếp tờ sau."""
 	if not frappe.db.has_column("Purchase Invoice", O_MAY_NOI):
 		return []
+	if chi_ten is not None:
+		return _tu_noi(chi_ten, ncc)
+	from vagabond.minvoice_chung_tu import LockTimeoutError, filelock
+
+	try:
+		with filelock(KHOA_TU_NOI, timeout=20):
+			# Chờ khoá xong phải đọc lại từ đầu, không dùng ảnh dữ liệu chụp trước lúc chờ.
+			frappe.db.commit()
+			return _tu_noi(None, ncc)
+	except LockTimeoutError:
+		return []
+
+
+def _tu_noi(chi_ten, ncc):
 	loc = {"docstatus": 0, "is_return": 0, "update_stock": 0, O_MAY_NOI: 0,
 		"posting_date": [">=", str(add_days(nowdate(), -TU_NOI_TRONG))]}
 	if _co_huy():
 		loc["vgb_huy"] = 0
 	if chi_ten is not None:
 		loc["name"] = ["in", list(chi_ten) or [""]]
+	if ncc:
+		loc["supplier"] = ncc
 	ds = frappe.get_all("Purchase Invoice", filters=loc, fields=["name", "supplier", "posting_date"],
 		order_by="posting_date asc, name asc", limit_page_length=0)
 	if not ds:
 		return []
 	dong = {}
 	for r in frappe.get_all("Purchase Invoice Item", filters={"parent": ["in", [d["name"] for d in ds]]},
-		fields=["parent", "item_code", "qty", "conversion_factor", "amount", "pr_detail"], limit_page_length=0):
+		fields=["parent", "item_code", "item_name", *(["ten_hang_ncc"] if frappe.db.has_column("Purchase Invoice Item", "ten_hang_ncc") else []), "qty", "conversion_factor", "amount", "pr_detail"], limit_page_length=0):
 		dong.setdefault(r["parent"], []).append(r)
 	# Sàng một lượt bằng vài câu truy vấn, chỉ tờ có triển vọng mới mở và khoá.
 	ds = [d for d in ds if dong.get(d["name"]) and not any(r.get("pr_detail") for r in dong[d["name"]])]
@@ -372,16 +535,24 @@ def tu_noi(chi_ten=None):
 	if not ds:
 		return []
 	nhom = bang_ma([r for d in ds for r in dong[d["name"]]], theo)
+	moc_ma = getdate(add_days(nowdate(), -GAN_MA_TRONG))
+	trong = {d["name"]: [r.get("ten_hang_ncc") or r.get("item_name") for r in dong[d["name"]] if not (r.get("item_code") or "").strip()]
+		for d in ds if getdate(d["posting_date"]) >= moc_ma}
+	da_hoc = _ten_da_hoc(t for x in trong.values() for t in x)
 	ra = []
 	for d in ds:
 		co = {nhom.get(r["item_code"], r["item_code"]) for p in theo[d["supplier"]] for r in p["dong"]
 			if flt(r.get("con_ngoai")) > EPS}
-		if not any(nhom.get(r["item_code"], r["item_code"]) in co for r in dong[d["name"]]):
+		if not any(nhom.get(r["item_code"], r["item_code"]) in co for r in dong[d["name"]]) and not any(
+				str(t or "").strip()[:140].casefold() in da_hoc for t in trong.get(d["name"], ())):
 			continue
 		moc = "tu_noi_" + frappe.generate_hash(length=8)
 		frappe.db.savepoint(moc)
 		try:
 			phieu = noi_mot(d["name"])
+			if not phieu:
+				# Dừng sau khi đã lưu mã điền sẵn hay đã nối dở: trả tờ về nguyên trạng.
+				frappe.db.rollback(save_point=moc)
 		except Exception:
 			frappe.db.rollback(save_point=moc)
 			frappe.clear_messages()
@@ -393,3 +564,69 @@ def tu_noi(chi_ten=None):
 		if chi_ten is None:
 			frappe.db.commit()
 	return ra
+
+
+def xep_tu_noi(ncc):
+	"""Xếp một lượt nối riêng cho nhà cung cấp, chạy nền SAU khi chứng từ đang lưu đã commit.
+
+	Không làm chậm và không làm hỏng việc lưu hoá đơn hay phiếu nhập: hàng đợi trục trặc thì
+	thôi, nhịp mỗi giờ làm bù."""
+	if not ncc or frappe.flags.in_import or frappe.flags.in_migrate or frappe.flags.in_patch or frappe.flags.in_install:
+		return
+	frappe.db.after_commit.add(lambda: _xep(ncc))
+
+
+def _xep(ncc):
+	try:
+		frappe.enqueue("vagabond.chon_phieu_nhap.tu_noi", queue="short", ncc=ncc, deduplicate=True,
+			job_id="tu_noi_hd_mua_" + hashlib.sha1(str(ncc).encode("utf-8")).hexdigest()[:16])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "chon_phieu_nhap: xếp lượt nối", defer_insert=True)
+
+
+def khi_co_hoa_don(doc, method=None):
+	"""Purchase Invoice after_insert. Gồm cả tờ nhân bản để làm lại: bản sao không mang theo
+	phiếu nhập, 24/12/2026 hai tờ như vậy đã ghi sổ mà mất nối."""
+	if cint(doc.docstatus) == 0 and not cint(doc.get("is_return")) and not cint(doc.get("update_stock")):
+		xep_tu_noi(doc.supplier)
+
+
+def khi_ghi_so_phieu(doc, method=None):
+	"""Purchase Receipt on_submit."""
+	if not cint(doc.get("is_return")):
+		xep_tu_noi(doc.supplier)
+
+
+def phieu_khop_chua_noi(doc):
+	"""Phiếu nhập khớp đúng số lượng mà tờ hoá đơn này chưa nối dòng nào. [] nếu không có."""
+	from vagabond import doi_chieu_mua as dc
+
+	if cint(doc.get("is_return")) or cint(doc.get("update_stock")) or any(d.get("pr_detail") for d in doc.items):
+		return []
+	hang = dong_qua_kho([d for d in doc.items if (d.get("item_code") or "").strip()])
+	if not hang or dc._dieu_chinh(doc.name).get("la_dieu_chinh"):
+		return []
+	theo = phieu_con_hang(doc.supplier)
+	hop, kq = cham(hang, theo.get(doc.supplier), doc.posting_date, bang_ma(hang, theo))
+	if kq["kieu"] != "khop" or _xa_nhat([p for p in hop if p["name"] in kq["phieu"]], doc.posting_date) > CACH_TOI_DA:
+		return []
+	return kq["phieu"]
+
+
+def nhac_chua_noi(doc, method=None):
+	"""Purchase Invoice on_submit: vừa ghi sổ mà có phiếu nhập khớp chưa nối thì nhắc và ghi vết.
+
+	CHỈ NHẮC, không chặn ghi sổ (anh Việt: luồng ghi sổ không bao giờ bị chặn)."""
+	try:
+		phieu = phieu_khop_chua_noi(doc)
+		if phieu:
+			cau = ("Hoá đơn vừa ghi sổ chưa nối phiếu nhập %s, có cùng món và cùng số lượng. Nếu đúng là hàng của hoá "
+				"đơn này thì huỷ ghi sổ, nối phiếu ở màn Đối chiếu hoá đơn mua rồi ghi sổ lại." % ", ".join(phieu))
+			doc.add_comment("Info", cau)
+			frappe.msgprint(cau, title="Hoá đơn chưa nối phiếu nhập", indicator="orange")
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "chon_phieu_nhap: nhắc chưa nối", defer_insert=True)

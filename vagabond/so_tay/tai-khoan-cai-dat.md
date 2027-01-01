@@ -771,7 +771,6 @@ Tin chỉ tới nhóm đã tích tin đó. Tên đúng như trong hộp Chọn t
 | 07:30 | Kẹt ghi sổ, kẹt hoá đơn cuối ngày | Kế toán |
 | 08:00 | Đơn mua trễ hẹn chưa về đủ (08:00) | Thu mua |
 | 08:00 | Lệnh sản xuất quá ngày chưa ghi hoàn tất (08:00) | Bếp |
-| 08:25 | Hàng về quá 3 ngày chưa có hoá đơn (08:25) | Thu mua |
 | 09:00 | Việc kế toán buổi sáng (09:00) | Kế toán |
 | 09:00, 15:00 | Yêu cầu mua mới | Thu mua |
 | Thứ Hai 08:00 | Dữ liệu để tính hao hụt (thứ Hai 08:00) | Kế toán |

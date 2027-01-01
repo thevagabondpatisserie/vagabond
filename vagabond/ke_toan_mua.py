@@ -310,10 +310,11 @@ def kiem_tra(cong_ty=None):
 			"dong_co_doi_tac": sum(1 for d in dong if d.party),
 			"dang_khai": 1 if tk == hien_tai else 0,
 		})
-	chua_hoa_don = frappe.get_all("Purchase Receipt", filters={
-		"docstatus": 1, "company": cong_ty,
-		"status": ["in", ["To Bill", "Partly Billed"]],
-	}, fields=["name", "supplier", "grand_total", "per_billed"])
+	# Đếm theo số lượng còn lại: per_billed tính theo tiền nên phiếu đủ hoá đơn mà giá rẻ hơn vẫn bị đếm.
+	from vagabond import chon_phieu_nhap as cp
+	mo = {p.name: p.supplier for p in frappe.get_all("Purchase Receipt", filters={"docstatus": 1, "company": cong_ty,
+		"status": ["in", ["To Bill", "Partly Billed"]]}, fields=["name", "supplier"], limit_page_length=0)}
+	chua_hoa_don = [p for ds in cp.phieu_con_hang(list(mo.values()), cong_ty=cong_ty).values() for p in ds if p["name"] in mo]
 	return {
 		"cong_ty": cong_ty,
 		"tk_dang_khai": hien_tai,
@@ -322,8 +323,8 @@ def kiem_tra(cong_ty=None):
 		"cac_tai_khoan": du,
 		"so_phieu_chua_hoa_don": len(chua_hoa_don),
 		"tien_chua_hoa_don": sum(
-			flt(p.grand_total) * (100 - flt(p.per_billed)) / 100 for p in chua_hoa_don),
-		"so_nha_cung_cap": len({p.supplier for p in chua_hoa_don}),
+			flt(p["grand_total"]) * (100 - cp.phan_da_hoa_don(p["dong"])) / 100 for p in chua_hoa_don),
+		"so_nha_cung_cap": len({p["supplier"] for p in chua_hoa_don}),
 		# Từ v261 phải luôn rỗng. Còn tên lớp nào ở đây nghĩa là có phiên
 		# dựng lại việc đính đối tác, và nhập kho sẽ chết lần nữa.
 		"ghi_de_lop_mua_hang": [

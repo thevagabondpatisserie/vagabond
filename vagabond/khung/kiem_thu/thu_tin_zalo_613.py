@@ -63,7 +63,7 @@ def _danh_muc():
 		+ ["Bếp"] * 3 + ["Kho"] * 3)
 	cam = sorted(m for m in kz.TIN if kz.khong_duoc_tien(m))
 	dung("mọi tin đơn hàng bị cấm tiền", all(m in cam for m in ("bh_don_web_moi", "bh_don_web_treo", "bh_pancake_lech_tong",
-		"bh_ahamove_huy", "bh_tiec", "tm_don_mua_moi", "tm_don_mua_tre_hen", "tm_hang_ve_chua_hoa_don", "bh_hoan_tien_xong")))
+		"bh_ahamove_huy", "bh_tiec", "tm_don_mua_moi", "tm_don_mua_tre_hen", "bh_hoan_tien_xong")))
 	dung("tin kế toán, báo cáo giám đốc, phiếu chi chờ duyệt được mang tiền", not any(kz.khong_duoc_tien(m) for m in
 		("kt_hoan_tien", "kt_de_nghi_chi", "hd_don_chua_ghi_so", "bgd_bao_cao_ngay", "bgd_app_cho_duyet", "kt_app_da_chi")))
 	la("mã lạ không bị cấm (không có bộ phận)", kz.khong_duoc_tien("ma_la"), False)
@@ -100,7 +100,7 @@ def _cua_ghi():
 	dung("hoàn tiền giữ số", "50.000 đ" in ghi[1]["noi_dung"] and "100.000 đ" in ghi[1]["noi_dung"])
 
 
-@ca("v613 nơi phát tin đơn hàng soạn KHÔNG tiền: đơn web mới (bốn kiểu phí), đơn web treo, tiệc, đơn mua, đơn trễ, hàng về chưa hoá đơn")
+@ca("v613 nơi phát tin đơn hàng soạn KHÔNG tiền: đơn web mới (bốn kiểu phí), đơn web treo, tiệc, đơn mua, đơn trễ")
 def _noi_phat_khong_tien():
 	for phi in ({"trang_thai": "tu_lay"}, {"mien_phi": 1}, {"phi_khach": None}, {"phi_khach": 30000}):
 		d = tk.dong_tien_don_web(650000, phi)
@@ -117,16 +117,14 @@ def _noi_phat_khong_tien():
 	gia, goi = _zalo()
 	po = D(name="PO-1", supplier_name="Bơ Sữa", schedule_date="2026-10-29", grand_total=12500000, vgb_huy=0,
 		items=[D(item_code="BO", item_name="Bơ lạt", qty=2, uom="Thùng")])
-	# #610: mốc nhắc hoá đơn 01/11/2026 sau ngày giả của bộ kiểm; lùi mốc để tin còn chạy.
-	with um.patch.object(tk, "kenh_zalo", gia), um.patch.object(tk, "NHAC_HOA_DON_TU", "2026-07-01"):
+	with um.patch.object(tk, "kenh_zalo", gia):
 		tk.khi_ghi_so_don_mua(po)
 		# v930: tin trễ hẹn tự xét lại hẹn hiệu lực (don_mua_cho.la_qua_hen), nên đơn giả phải hẹn
 		# TRƯỚC ngày giả của bộ kiểm (15/08/2026) như một đơn trễ thật.
 		with um.patch.object(tk.frappe, "get_all", lambda dt, **k: [D(name="PO-9", supplier_name="NCC", schedule_date="2026-08-10",
 				posting_date="2026-10-20", per_received=50, grand_total=7000000)], create=True):
 			tk.nhac_don_mua_tre_hen()
-			tk.nhac_hang_ve_chua_hoa_don()
-	la("ba tin thu mua", [g.ma_tin for g in goi], ["tm_don_mua_moi", "tm_don_mua_tre_hen", "tm_hang_ve_chua_hoa_don"])
+	la("hai tin thu mua", [g.ma_tin for g in goi], ["tm_don_mua_moi", "tm_don_mua_tre_hen"])
 	for g in goi:
 		dung("%s không tiền" % g.ma_tin, not any(TIEN.search(x) or "12.500.000" in x or "7.000.000" in x for x in g.dong))
 	nguon = (GOI / "don_hang.py").read_text(encoding="utf-8").split("def _bao_lech_tong_pancake")[1].split("\ndef ")[0]

@@ -1201,11 +1201,14 @@ Từ khoá: tự nối, máy nối phiếu, phiếu nhập cũ, quá 60 ngày, k
 Phiếu nhập còn hàng chưa lên hoá đơn thì luôn hiện để nối, bao lâu cũng hiện. Nhà cung cấp giao nhiều đợt mới xuất một hoá đơn thì máy ghép các đợt cho đúng số và tích sẵn.
 
 **Các bước**
-1. Mỗi giờ máy tự nối hoá đơn khớp đủ số lượng và tiền từng món. Tờ đó nằm sẵn ở nhóm [[Chờ ghi sổ]].
+1. Hoá đơn vừa về, hoặc Kho vừa ghi sổ phiếu nhập, thì máy nối ngay nếu khớp đủ số lượng và tiền từng món. Tờ đó nằm sẵn ở nhóm [[Chờ ghi sổ]].
 2. Kế toán mở, kiểm rồi ghi sổ. Máy không bao giờ tự ghi sổ.
 3. Tờ chưa khớp: xem câu máy ghi trên danh sách phiếu, bấm vào phiếu để bỏ tích hoặc chọn thêm.
+4. Dòng chưa có mã hàng: bấm chọn món. Món có cùng số lượng, cùng tiền với phiếu nhập nằm đầu danh sách. Gắn một lần, các hoá đơn khác của nhà cung cấp có cùng tên hàng được điền theo.
 
 **Lưu ý**
+- Phiếu nhập cách hoá đơn quá 30 ngày: máy không tự nối, chỉ tích sẵn để người xem.
+- Ghi sổ một tờ chưa nối mà có phiếu nhập khớp: app nhắc tên phiếu, không chặn.
 - Hai chuyến giao giống hệt nhau, món chưa gắn mã, lệch tiền: máy không tự nối, chỉ tích sẵn.
 - Đã bấm [[Bỏ nối]] thì máy không nối lại tờ đó.
 - Màn báo "còn phần giao dư chờ duyệt": bấm [[Xem phần giao dư]], Thu mua duyệt xong mới đủ phiếu để nối.
