@@ -256,3 +256,16 @@ def _ud_cung_chu_cong_no():
 		la("không đổi", si.customer, KHACH_LE)
 		m.luu_khach_no(si.name, KHACH)
 		la("cùng chủ được", si.customer, KHACH)
+
+
+@ca("v1326 đổi khách trên phiếu nháp: bỏ sạch người liên hệ, địa chỉ hoá đơn, địa chỉ giao của khách cũ; giữ nguyên khách thì không đụng")
+def _doi_khach_sach():
+	o = ("contact_person", "contact_mobile", "customer_address", "shipping_address_name", "shipping_address")
+
+	class Phieu(types.SimpleNamespace):
+		get = lambda s, k, d=None: getattr(s, k, d)
+
+	for khach, mong in (("KH-B", [None] * 5), ("KH-A", ["cũ"] * 5)):
+		x = Phieu(customer="KH-A", **{k: "cũ" for k in o})
+		t.doi_khach_tren_don(x, khach)
+		la("đổi sang " + khach, (x.customer, [getattr(x, k) for k in o]), (khach, mong))
