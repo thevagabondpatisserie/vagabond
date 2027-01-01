@@ -290,9 +290,30 @@ DK_RIENG = "(h.kenh != '%s' or (h.chu_rieng = %%s and h.chu_rieng != ''))" % P.R
 
 # Khách đợi từ lúc nào: tin đầu tiên chưa được trả lời. MỘT câu cho nút Khách chờ tiếp theo và cách xếp Đợi lâu nhất.
 # tin: tên bảng tin nhắn.
+# v1372 (khách sót đơn 30/12/2026): thẻ, câu chào do Facebook, Zalo, Pancake tự bật ra thì lưu với tên này ở ô người gửi.
+# Tin đó không phải tiệm trả lời: khách vẫn ở Chưa trả lời, chuông vẫn nhắc.
+TU_BAT = "Tin tự động của trang"
+CHU_TU_BAT = "[Thẻ tự động của trang, không phải Sales trả lời]"
+TU_BAT_GIAY = 5
+DK_TIEM_DAP = "r.chieu = 'Ra' and r.trang_thai in ('Đã gửi', 'Đang gửi') and ifnull(r.nguoi_gui, '') != '" + TU_BAT + "'"
+_CHAO_TU_DONG = re.compile(r"(xin )?chào\b.{0,80}(chúng tôi có thể giúp gì cho bạn|bạn có thắc mắc nào cần trao đổi thêm với chúng tôi)", re.I | re.S)
+
+
+def la_tu_bat(kenh, loai, noi_dung, tep, giay):
+	"""THUẦN: tin chiều Ra từ trang có phải do máy của kênh tự bật, không phải người của tiệm trả lời.
+	giay: số giây sau tin khách gần nhất, None khi không rõ. Thẻ rỗng (Facebook xin địa chỉ giao), thẻ báo đã thanh toán, câu chào
+	mặc định thì nhận ra bằng nội dung. Facebook, Instagram đáp trong TU_BAT_GIAY giây thì không kịp là người gõ. Nhận nhầm chỉ làm khách
+	nằm lại danh sách chờ; bỏ sót thì mất khách, nên nghiêng về phía giữ lại."""
+	chu = str(noi_dung or "").strip()
+	if (loai or "Chữ") == "Chữ" and not chu and not tep:
+		return True
+	if chu.startswith("[Thẻ món] Payment confirmed") or _CHAO_TU_DONG.match(chu):
+		return True
+	return str(kenh or "").startswith(("facebook", "instagram")) and giay is not None and 0 <= giay <= TU_BAT_GIAY
+
+
 CHO_TU = """ifnull((select min(m.luc) from `tab%(tin)s` m where m.hoi_thoai = h.name and m.chieu = 'Vào'
-			and m.luc > ifnull((select max(r.luc) from `tab%(tin)s` r where r.hoi_thoai = h.name and r.chieu = 'Ra'
-				and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')), h.khach_nhan_cuoi)"""
+			and m.luc > ifnull((select max(r.luc) from `tab%(tin)s` r where r.hoi_thoai = h.name and """ + DK_TIEM_DAP + """), '2000-01-01')), h.khach_nhan_cuoi)"""
 SDT_CO, SDT_KHONG = "co", "khong"
 CHUA_CO_NGUOI = "_chua_co"
 
