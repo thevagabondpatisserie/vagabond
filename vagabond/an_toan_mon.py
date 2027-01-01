@@ -739,6 +739,12 @@ def di_ung_mon(ma):
 	return kq
 
 
+def gio_chinh(r, tt):
+	"""THUẦN: số giờ hạn dùng chính. r: dòng Món vừa đọc. Site có ô giờ của tem thì ô đó là nguồn; site chưa có ô (cài mới) thì đọc số giữ trong ô an toàn."""
+	gio = r.get(O_GIO) if O_GIO in r else (tt.get("chang") or {}).get("chinh")
+	return int(gio) if gio else None
+
+
 def doc_mon(ma):
 	"""Toàn bộ phần an toàn của một món, đã chuẩn hoá, kèm dị ứng suy ra."""
 	import frappe
@@ -747,10 +753,9 @@ def doc_mon(ma):
 	r = frappe.db.get_value("Item", ma, cot, as_dict=True) if cot else {}
 	r = r or {}
 	tt = doc_o(r.get(O_AN_TOAN))
-	gio = r.get(O_GIO)
 	# Ô giờ của tem là nguồn của chặng chính; số đã gõ trên Desk trước bản
 	# này vẫn hiện (nằm ngoài chip thì Bếp chọn lại).
-	tt["chang"]["chinh"] = int(gio) if gio else None
+	tt["chang"]["chinh"] = gio_chinh(r, tt)
 	du = di_ung_mon(ma)
 	return {"tt": tt, "di_ung": du, "bao_quan_cu": r.get(O_BQ_CU) or "",
 		"thieu": thieu(tt, du["co"], du["chua_gan"])}
@@ -775,6 +780,8 @@ def ghi_mon(ma, du_lieu):
 		if cu_xn is not None:
 			tt["co_xn"] = cu_xn
 	gio = tt["chang"].pop("chinh", None)
+	if not _co_o(O_GIO) and gio:
+		tt["chang"]["chinh"] = gio
 	vao = {O_AN_TOAN: json.dumps(tt, ensure_ascii=False, sort_keys=True)}
 	# Hai ô cũ tem đang đọc chỉ ghi khi có giá trị thật: chưa chọn giờ hay chọn
 	# bảo quản Khác thì GIỮ ô cũ, không xoá (Codex #904 vòng 2).
@@ -792,9 +799,9 @@ def ghi_xac_nhan(ma, x):
 	"""Ghi bốn ô đã chuẩn (chuan_xac_nhan) lên một món, các phần khác Bếp đã chọn ở Hướng dẫn chế biến giữ nguyên."""
 	import frappe
 
-	r = frappe.db.get_value("Item", ma, [O_AN_TOAN, O_GIO], as_dict=True) or {}
+	r = frappe.db.get_value("Item", ma, [o for o in (O_AN_TOAN, O_GIO) if _co_o(o)], as_dict=True) or {}
 	tt = doc_o(r.get(O_AN_TOAN))
-	tt["chang"]["chinh"] = x["han_gio"] or (int(r.get(O_GIO)) if r.get(O_GIO) else None)
+	tt["chang"]["chinh"] = x["han_gio"] or gio_chinh(r, tt)
 	tt["moc"], tt["bao_quan"] = x["moc_han"] or tt["moc"], x["bao_quan"] or tt["bao_quan"]
 	if x["di_ung"]:
 		tt["co_xn"] = doc_nhan_nl(x["di_ung"])

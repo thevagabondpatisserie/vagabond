@@ -54,6 +54,26 @@ def _lo():
 	la("thôi", [x(tu_bat_ngay="2027-01-09", **k) for k in ({"may_thoi_luc": t}, {"mua_vu": 1}, {"trang_thai": W.DANG_HIEN})], [False] * 3)
 
 
+@ca("v1334 giờ hạn dùng: site có ô giờ của tem thì đọc ô đó, kể cả khi ô trống; site chưa có ô thì đọc số giữ trong ô an toàn")
+def _gio():
+	tt = at.chuan_hoa({"chang": {"chinh": 24}})
+	la("giờ", [at.gio_chinh(r, tt) for r in ({at.O_GIO: 48}, {at.O_GIO: None}, {at.O_GIO: 0}, {})], [48, None, None, 24])
+
+
+@ca("v1334 thẻ món: việc web xong mà còn chờ ngày tự bật thì có đúng nút Không cần, kèm lời hẹn; hết chờ thì KHÔNG có nút")
+def _hen():
+	if not shutil.which("node"):
+		return
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	s = open(os.path.join(goc, "public/js/bep/02-trang-chu.js"), encoding="utf-8").read()
+	js = "var h = String, BTB_NUT = '', BTB_NHE = '', BTB_CHIP = {}; function btbTt() { return ''; } function btbBuoc() { return 'BUOC'; }\n" + s[s.index("function btbViecMon("):s.index("/* Màn con của scrNhom: thẻ một món mới")] + """
+var x = function (hen) { var t = btbViecMon({ xong: 1, viec: [{ ma: 'V', ten: 'T', bo_phan: 'M', cach: '', chip: 'Đã xong', xong: 1, may: 1, lam: 0, hen: hen }] }); return [(t.match(/data-mv="[a-z]+"/g) || []).join(), t.indexOf('BUOC') > 0]; };
+console.log(JSON.stringify([x(1), x(0)]));
+"""
+	r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
+	la("nút", (r.stdout.strip(), r.stderr[:300]), ('[["data-mv=\\"bo\\"",true],["",false]]', ""))
+
+
 @ca("v1334 màn: chip dị ứng, hạn, bảo quản bật tắt đúng; nhóm công thức đang có thì KHÔNG bỏ được; kênh bán không bỏ hết được")
 def _man():
 	if not shutil.which("node"):

@@ -58,6 +58,22 @@ def _tu_bat():
 			([x["ma_mon"] for x in r["cac_size"]], DU["cau_vi"], ["Bột giả", "Kem giả"], 1, getdate() + datetime.timedelta(days=3)))
 		la("khách chưa thấy", (W.hien_duoc(bg), doi), (False, []))
 		la("Marketing hết nợ, Bếp còn phải xác nhận", (bool(ma["web"].xong_luc), bool(ma["an_toan"].xong_luc)), (True, False))
+		viec = lambda k: next(v for v in M._viec(tin) if v.viec == k)  # noqa: E731
+		anh = bg.anh
+		frappe.db.set_value(W.DT, bg.name, "anh", "")
+		MW.quet([tin])
+		la("Marketing xoá ảnh trước ngày bán: việc web mở lại, còn bị nhắc", (bool(viec("web").xong_luc), viec("web").may, bool(_web(w).tu_bat_ngay)), (False, 0, True))
+		frappe.db.set_value(W.DT, bg.name, "anh", anh)
+		MW.quet([tin])
+		la("thêm lại ảnh thì tự xong", bool(viec("web").xong_luc), True)
+		the_web = lambda: next(v for v in _la_ai("Administrator", lambda: M.the(tin))["viec"] if v["ma"] == ma["web"].name)  # noqa: E731
+		la("xong mà chờ ngày bật: vẫn có nút Không cần và lời hẹn", (the_web()["xong"], the_web()["hen"], any("tự bật ngày" in b["chu"] for b in the_web()["buoc"])), (1, 1, True))
+		_la_ai(la_, lambda: _chan("người ngoài bộ phận huỷ hẹn", lambda: M.lam(ma["web"].name, "bo", "x"), "Marketing"))
+		_la_ai("Administrator", lambda: M.lam(ma["web"].name, "bo", "Chưa muốn đưa lên web"))
+		MW.quet([tin])
+		la("huỷ hẹn: lịch chạy lại KHÔNG hẹn lại", (_web(w).tu_bat_ngay, viec("web").bo, the_web()["hen"]), (None, "Chưa muốn đưa lên web", 0))
+		_la_ai("Administrator", lambda: M.lam(ma["web"].name, "lai"))
+		la("đổi ý thì hẹn lại", (bool(_web(w).tu_bat_ngay), bool(viec("web").xong_luc)), (True, True))
 		la("người ngoài Bếp khai thì chưa ghi vào món", [at.doc_mon(x)["tt"]["moc"] for x in M_ma(mon)], [None, None])
 		_den_ngay(tin)
 		la("tới ngày mà Bếp chưa xác nhận thì không bật", (MW.quet([tin]), W.hien_duoc(_web(w))), ([], False))

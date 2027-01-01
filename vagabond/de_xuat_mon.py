@@ -536,11 +536,12 @@ def _an_toan_goi_y(giong, thanh_phan):
 	ra = {"di_ung": [m for m in an_toan_mon.MA_DI_UNG if m in tp], "mon": None}
 	cua = {x["ma"]: m["ten"] for m in giong for x in m["sizes"]}
 	if cua and an_toan_mon._co_o(an_toan_mon.O_AN_TOAN):
-		co = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(cua)], an_toan_mon.O_AN_TOAN: ["is", "set"]}, fields=["name", an_toan_mon.O_AN_TOAN, an_toan_mon.O_GIO], limit_page_length=0)}
+		co = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(cua)], an_toan_mon.O_AN_TOAN: ["is", "set"]}, fields=["name"] + [o for o in (an_toan_mon.O_AN_TOAN, an_toan_mon.O_GIO) if an_toan_mon._co_o(o)], limit_page_length=0)}
 		for ma, ten in cua.items():
 			tt = an_toan_mon.doc_o(co[ma].get(an_toan_mon.O_AN_TOAN)) if ma in co else {}
-			if tt and tt["moc"] and tt["bao_quan"] and an_toan_mon.KHAC not in (tt["moc"], tt["bao_quan"]) and cint(co[ma].get(an_toan_mon.O_GIO)):
-				ra["mon"] = {"ten": ten, "moc_han": tt["moc"], "bao_quan": tt["bao_quan"], "han_gio": cint(co[ma].get(an_toan_mon.O_GIO))}
+			gio = an_toan_mon.gio_chinh(co[ma], tt) if tt else None
+			if gio and tt["moc"] and tt["bao_quan"] and an_toan_mon.KHAC not in (tt["moc"], tt["bao_quan"]):
+				ra["mon"] = {"ten": ten, "moc_han": tt["moc"], "bao_quan": tt["bao_quan"], "han_gio": gio}
 				break
 	return ra
 

@@ -221,17 +221,26 @@ def da_xong_theo_app(ma_viec, mon):
 
 
 def _tu_kiem(t, ds, mon):
-	"""Đánh dấu việc app thấy đã xong. Một nguồn đọc hỏng thì việc đó coi như chưa xong, không mất cả thẻ."""
+	"""Đánh dấu việc app thấy đã xong; việc app đã tự đánh dấu mà nay không còn đủ (xoá ảnh, huỷ công thức) thì mở lại. Người bấm Đã xong thì giữ.
+	Việc web chỉ mở lại khi còn đang hẹn tự bật: Marketing đã tự ẩn bánh thì thôi. Một nguồn đọc hỏng thì việc đó coi như chưa xong, không mất cả thẻ."""
+	from vagabond import mon_moi_web
+
 	mon = dict(mon, bo_an_toan=any(v.viec == "an_toan" and v.bo for v in ds))
 	for v in ds:
-		if v.xong_luc or v.bo or not T.THEO_MA[v.viec][4]:
+		if (v.xong_luc and not v.may) or v.bo or not T.THEO_MA[v.viec][4]:
 			continue
 		try:
 			xong = da_xong_theo_app(v.viec, mon)
+			giu = bool(v.xong_luc) and not xong and v.viec == "web" and not mon_moi_web.dang_hen(mon)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "mon_moi: tu kiem %s" % v.viec)
 			continue
-		if xong:
+		if v.xong_luc:
+			if not xong and not giu:
+				ghi = T.mo_mot(v, getdate(t.han), getdate())
+				v.update(ghi)
+				frappe.db.set_value(DT, v.name, ghi)
+		elif xong:
 			v.xong_luc, v.may = now_datetime(), 1
 			frappe.db.set_value(DT, v.name, {"xong_luc": v.xong_luc, "may": 1})
 	return ds
@@ -293,7 +302,7 @@ def _duoc(v, ng, u=None):
 
 
 def _cho_man(t):
-	from vagabond import de_xuat_mon as D, mon_moi_buoc
+	from vagabond import de_xuat_mon as D, mon_moi_buoc, mon_moi_web
 
 	mon, nay, toi = du_lieu(t.mon), getdate(), frappe.session.user
 	ds, ng = _tu_kiem(t, _viec(t.name), mon), _Nguoi()
@@ -302,13 +311,15 @@ def _cho_man(t):
 		_ma, _bp, ten, _lui, may, cach = T.THEO_MA[v.viec]
 		lam, giao = _duoc(v, ng)
 		con = not v.xong_luc and not v.bo
+		# Marketing chuẩn bị xong, bánh đang chờ ngày tự bật: vẫn bỏ được (Không cần) tới lúc khách thấy.
+		hen = bool(lam and v.viec == "web" and v.xong_luc and v.may and mon_moi_web.dang_hen(mon))
 		chip = T.chip_viec(v, nay)
 		lo = ng.lo(v) if con else []
 		v.ngay_ban = t.han
 		ra.append({"ma": v.name, "ten": ten, "bo_phan": T.TEN_BP[v.bo_phan], "cach": cach, "may": may, "chip": chip[0], "chip_mau": chip[1], "xong": 1 if v.xong_luc else 0, "bo": v.bo or "",
 			"ai": ("Hệ thống tự kiểm" if v.may else B._ten_nguoi(v.xong_boi)) if v.xong_luc else B._ten_nguoi(lo[0]) if len(lo) == 1 else "Chưa ai nhận" if con else "",
-			"cua_toi": 1 if con and toi in lo else 0, "lam": 1 if lam and (con or not v.may) else 0, "nhan": 1 if lam and con and v.nguoi != toi else 0, "giao": 1 if giao and con else 0,
-			"buoc": mon_moi_buoc.cua_viec(v, mon, ng) if lam and con else []})
+			"cua_toi": 1 if con and toi in lo else 0, "lam": 1 if lam and (con or not v.may) else 0, "nhan": 1 if lam and con and v.nguoi != toi else 0, "giao": 1 if giao and con else 0, "hen": 1 if hen else 0,
+			"buoc": mon_moi_buoc.cua_viec(v, mon, ng) if lam and (con or hen) else []})
 	r = frappe.db.get_value(B.DT_XEM, {"tin": t.name, "nguoi": toi}, "sai_ngay")
 	return {"mon": mon, "ngay_ban": str(t.han), "viec": ra, "xong": sum(1 for x in ra if x["xong"] or x["bo"]), "sai_nay": 1 if r and getdate(r) == nay else 0,
 		"doi_ngay": 1 if t.ghim_boi == toi or D.la_duyet() else 0}
@@ -368,6 +379,13 @@ def tra_loi(ma=None, tra_loi=None):
 	return {"dung": 1 if dung else 0, "cau": {k: {"dung": 1 if x[0] else 0, "dap": x[1]} for k, x in kq.items()}, "bang": B.lay()}
 
 
+def _bo_hen_duoc(v, t):
+	"""Việc web hệ thống đã đánh dấu xong mà bánh còn chờ ngày tự bật."""
+	from vagabond import mon_moi_web
+
+	return bool(v.viec == "web" and v.xong_luc and v.may and mon_moi_web.dang_hen(du_lieu(t.mon)))
+
+
 @frappe.whitelist(methods=["POST"])
 def lam(ma=None, viec=None, ly_do=None):
 	"""Một việc mở bán: nhan (nhận về mình), xong, lai (bấm nhầm), bo (món này không cần việc đó)."""
@@ -381,11 +399,11 @@ def lam(ma=None, viec=None, ly_do=None):
 		if T.THEO_MA[v.viec][4]:
 			frappe.throw("Việc này hệ thống tự đánh dấu. %s" % T.THEO_MA[v.viec][5])
 		ghi = {"xong_luc": now_datetime(), "xong_boi": toi, "may": 0}
-	elif viec == "bo" and con:
+	elif viec == "bo" and (con or _bo_hen_duoc(v, t)):
 		cau = " ".join(str(ly_do or "").split())[:140]
 		if not cau:
 			frappe.throw("Ghi lý do món này không cần việc đó.")
-		ghi = {"bo": cau, "nguoi": toi}
+		ghi = {"bo": cau, "nguoi": toi, "xong_luc": None, "may": 0}
 	elif viec == "lai" and not con and not v.may:
 		ghi = {"xong_luc": None, "xong_boi": None, "bo": None}
 	else:

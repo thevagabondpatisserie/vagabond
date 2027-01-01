@@ -46,10 +46,14 @@ def han_viec(ma, ngay_ban, nay):
 	return max(nay, ngay_ban - datetime.timedelta(days=THEO_MA[ma][3]))
 
 
+def mo_mot(v, ngay_ban, nay):
+	"""THUẦN: ô phải ghi để mở lại một việc đã đánh dấu xong. Người đã làm giữ tiếp, hạn tính lại."""
+	return {"xong_luc": None, "xong_boi": None, "may": 0, "nhac_ngay": None, "nguoi": v.get("xong_boi") or v.get("nguoi"), "han": han_viec(v["viec"], ngay_ban, nay)}
+
+
 def mo_lai(viec, ngay_ban, nay):
 	"""THUẦN: món vừa thêm mã. Các việc theo từng mã đã đánh dấu xong thì mở lại, người đã làm giữ tiếp. Việc đã bỏ thì thôi. Trả {mã dòng: ô phải ghi}."""
-	return {v["name"]: {"xong_luc": None, "xong_boi": None, "may": 0, "nhac_ngay": None, "nguoi": v.get("xong_boi") or v.get("nguoi"), "han": han_viec(v["viec"], ngay_ban, nay)}
-		for v in viec if v["viec"] in THEO_SIZE and v.get("xong_luc") and not v.get("bo")}
+	return {v["name"]: mo_mot(v, ngay_ban, nay) for v in viec if v["viec"] in THEO_SIZE and v.get("xong_luc") and not v.get("bo")}
 
 
 def ngay_mo_ban(chon, nay):

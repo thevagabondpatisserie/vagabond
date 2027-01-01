@@ -3950,14 +3950,14 @@ Từ khoá: tự lên web, tự bật bánh, dị ứng món mới, hạn dùng,
 **Các bước**
 1. Người đề xuất: ghi vị bánh, chạm nhóm dị ứng, hạn dùng, bảo quản, nơi bán. Ảnh đẹp thì bật Ảnh này đăng lên web được.
 2. Kế toán duyệt mã xong, hệ thống tạo bánh trong trình biên tập web và điền các ô trống từ phiếu.
-3. Bếp bấm [[Xác nhận]], xem lại phần chọn sẵn rồi bấm [[Xác nhận cho món này]]. Người đề xuất thuộc Bếp và đã điền đủ thì bỏ qua bước này.
-4. Marketing tải ảnh, sửa mô tả cho hay hơn lúc nào cũng được.
+3. Bếp bấm [[Xác nhận]], xem lại phần chọn sẵn rồi bấm [[Xác nhận cho món này]]. Bếp tự đề xuất và điền đủ thì khỏi bước này.
+4. Marketing tải ảnh, sửa mô tả lúc nào cũng được.
 5. Đúng ngày mở bán mà đủ ảnh, giá, mô tả, dị ứng, hạn dùng, bảo quản thì bánh tự hiện trên web.
 
 **Lưu ý**
-- Còn thiếu thì bánh chưa hiện, việc của bộ phận đó vẫn bị nhắc mỗi sáng. Đủ rồi thì trong vòng một giờ bánh hiện.
+- Còn thiếu, hay xoá ảnh, chữ sau khi đủ thì bánh chưa hiện, bộ phận đó bị nhắc mỗi sáng. Đủ rồi thì một giờ sau hiện.
 - Hệ thống chỉ bật một lần. Marketing tự bật hoặc tự ẩn thì hệ thống không bật lại.
-- Không muốn bán trên web: bấm [[Không cần]] ở việc web.
+- Không muốn bán trên web: bấm [[Không cần]] ở việc web trước ngày mở bán.
 
 ## Kế toán duyệt đề xuất món mới
 Từ khoá: duyệt món mới, tạo mã món, cấp mã, trả lại đề xuất món, mã dự kiến, tiền tố mã, nhiều size

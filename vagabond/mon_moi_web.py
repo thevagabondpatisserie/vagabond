@@ -60,6 +60,12 @@ def san_sang(mon):
 	return W.hien_duoc(bg) or bool(bg.tu_bat_ngay and not set(thieu(mon, bg)) - (set() if mon.get("bo_an_toan") else {"an_toan"}))
 
 
+def dang_hen(mon):
+	"""Bánh đang chờ ngày hệ thống tự bật, khách chưa thấy."""
+	bg = the(mon)
+	return bool(bg and bg.tu_bat_ngay and not W.hien_duoc(bg))
+
+
 def _tu_lo(bg, tu_luc):
 	"""THUẦN: hệ thống có được lo bánh này không. tu_luc: lúc thẻ món lên bảng. Bánh đã có từ trước mà đang ẩn là Marketing ẩn, không đụng."""
 	if bg.get("may_thoi_luc") or cint(bg.get("mua_vu")) or bg.get("trang_thai") == W.DANG_HIEN:
@@ -96,10 +102,11 @@ def dung_the(t, mon):
 	bg = the(mon, 1)
 	if not bg or not _tu_lo(bg, t.creation):
 		return bg
-	p, ghi = mon["phieu"], {}
+	# Chỉ điền giúp lúc bắt đầu hẹn. Sau đó Marketing xoá ảnh hay chữ nào thì để trống, việc web mở lại chứ không tự điền lại thứ vừa bỏ.
+	p, ghi = mon["phieu"] if not bg.tu_bat_ngay else {"cau_vi": "", "anh_web": ""}, {}
 	if not str(bg.mo_ta or "").strip() and p["cau_vi"]:
 		ghi["mo_ta"] = p["cau_vi"]
-	if not str(bg.tang or "").strip() and mon["thanh_phan"]:
+	if not str(bg.tang or "").strip() and mon["thanh_phan"] and not bg.tu_bat_ngay:
 		ghi["tang"] = "\n".join(size_mon.tach_thanh_phan(mon["thanh_phan"])[:W.SO_TANG_TOI_DA])
 	if not W.doc_anh(bg.anh) and p["anh_web"]:
 		ghi["anh"] = json.dumps([{"url": p["anh_web"], "bam": W.bam_url(p["anh_web"])}], ensure_ascii=False)
@@ -129,8 +136,11 @@ def bat(t, mon):
 
 def lo_mot(t, mon, viec):
 	"""Một thẻ món: dựng thẻ web rồi bật nếu tới ngày. Việc web đã bỏ (Không cần) thì thôi. viec: các dòng việc của thẻ."""
+	from vagabond import mon_moi as M
+
 	w = next((v for v in viec if v.viec == "web"), None)
-	if not w or w.bo:
+	# Khoá rồi đọc lại: Marketing vừa bấm Không cần thì lượt này không được hẹn lại.
+	if not w or frappe.db.sql("select ifnull(bo, '') from `tab%s` where name=%%s for update" % M.DT, (w.name,))[0][0]:
 		thoi(mon)
 		return None
 	return dung_the(t, mon) and bat(t, mon)
