@@ -1562,7 +1562,7 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
 4. Gộp chuyến, xếp tuyến, in phiếu: nút [[Giao nhiều đơn]].
-5. Xe hãng: mở đơn, bấm [[🚕 Xe hãng]], chọn hãng. Đặt trên app của hãng thì bấm [[Ghi cuốc xe]], đưa ảnh chụp màn hình vào.
+5. Xe hãng: mở đơn, bấm [[🚕 Xe hãng]], chọn hãng.
 
 **Các bước (shipper)**
 1. Mở đơn, bấm [[Nhận đơn]]. Trước khi đi, bấm [[Kiểm hộp, chụp ảnh]].
@@ -1645,34 +1645,30 @@ Mỗi đơn giao có một link delivery.thevagabondpatisserie.com/<mã>. Khách
 - Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
 ## Ghi cuốc xe đặt trên app của hãng
-Từ khoá: ghi cuốc xe, dán link, link tài xế, theo dõi tài xế, Be, Grab, GreenSM, Xanh SM, Lalamove, mã cuốc, mã giảm giá, chụp màn hình cuốc, nhiều điểm giao, đi chung cuốc, chia cước, nhập phí, đối soát cước
+Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xanh SM, Lalamove, mã cuốc, mã giảm giá, nhiều điểm giao, chia cước, nhập phí
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales, kế toán | Đơn hàng và Sales, ô Đơn hàng | [[Ghi cuốc xe]], [[Lưu cuốc xe]] |
 
-Be, Grab không gọi được từ hệ thống. Green đặt trên app của Green mới áp được mã giảm giá. Đặt bên đó xong thì ghi lại ở đây để cuối kỳ khớp sao kê của hãng.
-
 **Các bước**
-1. Bấm [[Phân công giao hàng]], chọn hãng xe. Màn Ghi cuốc xe tự mở. Để sau thì bấm [[Ghi cuốc xe]] trên thẻ đơn.
-2. Đặt xe trên app của hãng, bấm Chia sẻ chuyến để lấy link, chụp màn hình cuốc xe.
-3. Dán link vào ô Link chia sẻ chuyến xe. Khách mở link đơn của mình sẽ thấy nút Theo dõi tài xế. Dán cả câu chia sẻ cũng được, hệ thống tự lấy phần link.
-4. Bấm [[📷 Chụp hoặc chọn ảnh cuốc xe]]. Hệ thống tự điền hãng, mã cuốc, mã giảm giá, cước thực trả, số được giảm, điểm lấy hàng. Cuốc dài thì thêm được tới 3 ảnh.
-5. Cuốc nhiều điểm: hệ thống dò địa chỉ rồi tự thêm các đơn đi chung. Điểm nào chưa rõ thì bấm [[Chọn đơn]]. Thiếu đơn thì bấm [[+ Thêm đơn đi chung]].
-6. Xem lại, bấm [[Lưu cuốc xe]]. Các đơn trong cuốc cùng chuyển Đang giao, không phải ghi từng đơn.
+1. Bấm [[Phân công giao hàng]], chọn hãng xe, màn Ghi cuốc xe tự mở. Để sau thì bấm [[Ghi cuốc xe]] trên thẻ đơn.
+2. Đặt xe trên app của hãng. Bấm Chia sẻ chuyến để lấy link, chụp màn hình cuốc.
+3. Dán link vào ô Link chia sẻ chuyến xe. Khách mở link đơn của mình sẽ thấy nút Theo dõi tài xế.
+4. Bấm [[Chụp hoặc chọn ảnh cuốc xe]]. Hệ thống tự điền hãng, mã cuốc, mã giảm giá, cước, điểm lấy hàng.
+5. Cuốc nhiều điểm: hệ thống tự thêm đơn đi chung. Điểm chưa rõ thì bấm [[Chọn đơn]].
+6. Xem lại, bấm [[Lưu cuốc xe]]. Mọi đơn trong cuốc chuyển Đang giao.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Đơn ... đã đối soát nên cước đã khoá. | Nhờ Kế toán mở đối soát trước |
+| Đơn ... đã đối soát nên cước đã khoá. | Nhờ Kế toán mở đối soát |
 | Mã ... là cuốc đã gọi từ hệ thống cho đơn ... | Xem lại mã trên app của hãng |
-| Đơn ... đã huỷ, không ghi cuốc xe được. | Bỏ đơn đó khỏi cuốc |
 
 **Lưu ý**
-- Cước tự chia cho từng đơn: ảnh có số km từng chặng thì chia theo km, không thì chia đều. Cộng lại luôn đúng bằng cước thực trả.
-- Ảnh không đọc được thì gõ tay. Thiếu mã hay cước vẫn lưu được, bổ sung sau bằng [[Sửa cuốc xe]].
-- Một mã cuốc đã ghi ở đơn khác thì hệ thống hỏi có ghép chung không.
-- Chuyển đơn sang người giao khác thì đơn tự rời cuốc, cước dồn cho các đơn còn lại.
+- Cước tự chia theo km từng chặng, ảnh không có km thì chia đều. Cộng lại đúng bằng cước thực trả.
+- Thiếu mã hay cước vẫn lưu được, bổ sung bằng [[Sửa cuốc xe]].
+- Chuyển đơn sang người giao khác thì đơn tự rời cuốc.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
@@ -1682,7 +1678,7 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 | Sales | Đơn hàng và Sales, ô Đơn hàng | [[Xem giá]], [[Gọi xe]] |
 
 **Các bước**
-1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Xe hãng]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[🚕 Xe hãng]]. Đơn để khách lấy ở quầy thì nút ghi Xe hãng chở ra <tên điểm>. Ahamove mở thẳng màn Gọi xe. GreenSM mở màn Ghi cuốc xe, muốn gọi từ hệ thống thì bấm [[Gọi từ đây, không áp mã giảm giá]].
+1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Xe hãng]], chọn hãng. Đơn để khách lấy ở quầy thì nút ghi Xe hãng chở ra <tên điểm>. Ahamove mở thẳng màn Gọi xe. GreenSM mở màn Ghi cuốc xe, muốn gọi từ hệ thống thì bấm [[Gọi từ đây, không áp mã giảm giá]].
 2. Chọn Lấy hàng tại: 307/1, 9TCV hay NVHTN. Xe tới đúng chỗ đó lấy bánh.
 3. Chọn Loại xe, tích Dịch vụ thêm nếu cần (tính thêm tiền).
 4. Bấm [[Xem giá]], đọc Cước.
@@ -1700,7 +1696,6 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 - Khung vàng "GreenSM đang chạy thử" là giá giả, nút Gọi xe khoá.
 - Đổi điểm lấy, loại xe, dịch vụ thêm thì Xem giá lại.
 - Lỡ đặt trên app của hãng rồi thì bấm [[Đã đặt trên app, ghi cuốc xe]].
-- Dùng hãng nào, ai chịu cước: việc này do giám đốc quyết.
 
 ## Đối soát tiền COD shipper nộp về
 Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền COD, shipper nộp tiền, cash on delivery
