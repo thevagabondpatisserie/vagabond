@@ -27,6 +27,8 @@ LOAI = {
 	GIUP: (g.DT_TG, g.TG_CHO, g.PHUT_TG_HET_HAN),
 }
 
+MA_TIN = {MON: "bh_goi_mon_tai_ban", GIUP: "bh_khach_can_tro_giup"}
+
 
 # ------------------------------------------------------------------ THUẦN
 
@@ -100,7 +102,8 @@ def rung(loai, ten):
 
 def bao_nhom(loai, ten):
 	"""Một dòng vào nhóm Zalo, mỗi bản ghi một lần. Đọc lại SAU khoá: thu ngân vừa nhận hay lượt khác vừa báo thì thôi.
-	Tin chưa vào được sổ (lỗi lẻ) thì không đánh dấu, phút sau quet báo lại. Trả True khi đã báo."""
+	Chỉ đánh dấu khi dòng tin (nhóm Zalo hay chuông app) THẬT SỰ có trong sổ: kenh_zalo.bao nuốt lỗi lẻ, kết quả trả về
+	và dấu chuông không nói chắc được. Chưa có dòng thì phút sau quet báo lại. Trả True khi đã báo."""
 	from vagabond import diem_ban, kenh_zalo
 
 	r = _doc(loai, ten, khoa=True)
@@ -108,13 +111,12 @@ def bao_nhom(loai, ten):
 	da_bao = False
 	if d:
 		bay = now_datetime()
-		vet = {}
 		chu = chu_nhom(loai, r, _ten(d), bay)
 		if loai == MON:
-			co = kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="goi-mon:" + ten, kiem="goi_mon_cho", nguon=ten, ma_tin="bh_goi_mon_tai_ban", vet=vet)
+			kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="goi-mon:" + ten, kiem="goi_mon_cho", nguon=ten, ma_tin="bh_goi_mon_tai_ban")
 		else:
-			co = kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="tro-giup:" + ten, kiem="tro_giup_cho", nguon=ten, ma_tin="bh_khach_can_tro_giup", vet=vet)
-		da_bao = bool(co or vet.get("chuong"))
+			kenh_zalo.bao("viec", "ban_hang", chu, [], khoa="tro-giup:" + ten, kiem="tro_giup_cho", nguon=ten, ma_tin="bh_khach_can_tro_giup")
+		da_bao = bool(frappe.db.exists("Vagabond Tin Kenh", {"nguon": ten, "ma_tin": MA_TIN[loai]}))
 		if da_bao:
 			frappe.db.set_value(LOAI[loai][0], ten, "bao_nhom_luc", bay, update_modified=False)
 	frappe.db.commit()

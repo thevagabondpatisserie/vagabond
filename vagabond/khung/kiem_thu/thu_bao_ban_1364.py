@@ -61,12 +61,17 @@ class _He:
 		return [r for r in self.kho.get_all(doctype, filters=loc) if not r["bao_nhom_luc"] and r["luc"] > muc]
 
 	def _bao(self, *a, **k):
-		"""Như kenh_zalo.bao: trả các dòng đã vào sổ, None khi ghi hỏng (lỗi đã được nuốt)."""
+		"""Như kenh_zalo.bao với tin vào chuông app: bật dấu chuông và trả rỗng dù ghi được hay không."""
+		if k.get("vet") is not None:
+			k["vet"]["chuong"] = 1
 		if self.so_hong:
 			self.so_hong -= 1
-			return None
+			return []
 		self.zalo.append((a, k))
-		return ["T"]
+		return []
+
+	def _co(self, doctype, loc):
+		return any(k["nguon"] == loc["nguon"] and k["ma_tin"] == loc["ma_tin"] for _, k in self.zalo)
 
 	def _gui(self, u, *a, **k):
 		self.dt.append((u,) + a)
@@ -79,7 +84,7 @@ class _He:
 				patch.object(_fr, "get_traceback", lambda: "", create=True), patch.object(b, "now_datetime", lambda: self.bay), \
 				patch.object(diem_ban, "ds", lambda *x: self.diem), patch.object(diem_ban, "theo_ma", lambda m: next((d for d in self.diem if d["ma"] == m), None)), \
 				patch.object(bao_tien_quay, "_nguoi", lambda d: self.nguoi), patch.object(thong_bao, "gui", self._gui), \
-				patch.object(kenh_zalo, "bao", self._bao):
+				patch.object(kenh_zalo, "bao", self._bao), patch.object(_fr.db, "exists", self._co, create=True):
 			return ham(*a, **k)
 
 
@@ -125,7 +130,7 @@ def _du_phong():
 		la("lỗi một đơn", (h.chay(b.quet), len(h.loi), [k["nguon"] for _, k in h.zalo]), (1, 1, ["TQ-2"]))
 
 
-@ca("Codex PR #1438: ghi tin Zalo hỏng một lần thì không coi là đã báo, lượt quét sau báo lại và chỉ một tin")
+@ca("Codex PR #1438: ghi tin hỏng một lần, kể cả tin vào chuông app, thì không coi là đã báo, lượt quét sau báo lại và chỉ một tin")
 def _ghi_hong():
 	for loai, ten in ((b.MON, "TQ-1"), (b.GIUP, "GNV-1")):
 		h = _He(may=0)
