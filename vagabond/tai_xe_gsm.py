@@ -99,36 +99,59 @@ def doc_chuyen_be(v):
 	return dict(ra, viec="xong", xong_luc=max(luc)) if luc and all(luc) else ra
 
 
-def cua_cuoc(vd):
-	"""Dấu của cuốc đang gắn trên vận đơn: thông tin tài xế lưu kèm dấu này, đổi cuốc thì thông tin cũ tự hết hiệu lực. THUẦN."""
-	return str(vd.get("booking_id") or vd.get("tracking_url") or "")
-
-
-def o_luu(k, vd, luc):
-	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"],
-		"luc": luc.strftime("%H:%M")}, ensure_ascii=False)
-
-
-def o_xem(vd):
-	"""Tài xế cho màn hình, None khi chưa có hay là của cuốc cũ. THUẦN."""
-	try:
-		v = json.loads(vd.get("tai_xe") or "null")
-	except (TypeError, ValueError):
-		return None
-	return {k: v.get(k) or "" for k in ("tt", "ten", "sdt", "bien", "xe", "luc", "viec")} if isinstance(v, dict) and v.get("cuoc") and v["cuoc"] == cua_cuoc(vd) else None
-
-
 def la_link(vd):
 	"""Chuyến chỉ biết qua link người dán, không phải chuyến gọi từ hệ thống. THUẦN."""
 	return bool(vd.get("cuoc_ngoai")) or vd.get("kenh") != "GreenSM"
 
 
-def den_luot(vd, bay_gio):
-	"""Chuyến đọc qua link: đã kết thúc thì thôi hỏi, lượt trước không đọc được thì chờ PHUT_NGHI. THUẦN."""
-	k, luc = o_xem(vd), vd.get("tai_xe_luc")
-	if k and k["viec"]:
+def cua_cuoc(vd):
+	"""Dấu của chuyến đang gắn, đúng thứ máy dùng để hỏi hãng: link với cuốc ghi tay, mã chuyến với cuốc gọi từ hệ thống.
+
+	Thông tin tài xế lưu kèm dấu này, đổi cuốc hay chỉ sửa link thì thông tin cũ tự hết hiệu lực. THUẦN."""
+	return str((vd.get("tracking_url") if la_link(vd) else vd.get("booking_id")) or "")
+
+
+def o_luu(k, vd, luc):
+	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"],
+		"luc": luc.strftime("%H:%M"), "hoi": luc.isoformat()}, ensure_ascii=False)
+
+
+def o_hong(vd):
+	"""Link này hỏi rồi mà chưa đọc được lần nào. THUẦN."""
+	return json.dumps({"cuoc": cua_cuoc(vd), "hong": 1})
+
+
+def _cua_chuyen_nay(vd):
+	try:
+		v = json.loads(vd.get("tai_xe") or "null")
+	except (TypeError, ValueError):
+		return None
+	return v if isinstance(v, dict) and v.get("cuoc") and v["cuoc"] == cua_cuoc(vd) else None
+
+
+def o_xem(vd):
+	"""Tài xế cho màn hình, None khi chưa có hay là của cuốc cũ. THUẦN."""
+	v = _cua_chuyen_nay(vd)
+	return {k: v.get(k) or "" for k in ("tt", "ten", "sdt", "bien", "xe", "luc", "viec", "hoi")} if v and v.get("tt") else None
+
+
+def vua_thay_chay(vd, bay_gio):
+	"""Trong PHUT_BAO_KHACH vừa rồi máy còn thấy chuyến này đang chạy, nên việc hãng báo bây giờ là việc mới. THUẦN."""
+	k = o_xem(vd)
+	try:
+		return bool(k and not k["viec"] and bay_gio - datetime.datetime.fromisoformat(k["hoi"]) <= datetime.timedelta(minutes=PHUT_BAO_KHACH))
+	except ValueError:
 		return False
-	return not luc or bool(k and k["luc"] == luc.strftime("%H:%M")) or bay_gio - luc >= datetime.timedelta(minutes=PHUT_NGHI)
+
+
+def den_luot(vd, bay_gio):
+	"""Chuyến đọc qua link: link mới thì hỏi ngay, đã kết thúc thì thôi, lượt trước không đọc được thì chờ PHUT_NGHI. THUẦN."""
+	v, luc = _cua_chuyen_nay(vd), vd.get("tai_xe_luc")
+	if not v or not luc:
+		return True
+	if v.get("viec"):
+		return False
+	return str(v.get("hoi") or "")[:16] == luc.isoformat()[:16] or bay_gio - luc >= datetime.timedelta(minutes=PHUT_NGHI)
 
 
 # ---------------------------------------------------------------- phần chạm hệ
@@ -151,21 +174,24 @@ def _ap(ten, cuoc, k, bay_gio):
 	doc = frappe.get_doc(DT, ten, for_update=True)
 	if doc.kenh not in KENH or doc.trang_thai != "Đang giao" or cua_cuoc(doc) != cuoc:
 		return ""
-	da_theo = bool(o_xem(doc))
+	moi = vua_thay_chay(doc, bay_gio)
 	o = {"tai_xe_luc": bay_gio}
 	if k:
 		o["tai_xe"] = o_luu(k, doc, bay_gio)
+	elif la_link(doc) and not _cua_chuyen_nay(doc):
+		o["tai_xe"] = o_hong(doc)
 	frappe.db.set_value(DT, ten, o, update_modified=False)
 	doc.update(o)
 	viec = k["viec"] if k and not la_link(doc) and not doc.la_dieu_chuyen else ""
 	if viec == "xong":
 		luc = min(k["xong_luc"] or bay_gio, bay_gio)
-		van_don.xe_giao_xong(doc, luc, bay_gio - luc <= datetime.timedelta(minutes=PHUT_BAO_KHACH))
+		# Hãng không cho giờ giao thì chỉ nhắn khách khi máy vừa thấy chuyến còn chạy, không lấy giờ hỏi làm bằng chứng.
+		van_don.xe_giao_xong(doc, luc, bay_gio - luc <= datetime.timedelta(minutes=PHUT_BAO_KHACH) if k["xong_luc"] else moi)
 	elif viec == "hong":
 		van_don.xe_giao_hong(doc, LY_DO_HONG)
 	elif viec == "huy":
-		# Lần đầu hỏi mà chuyến đã huỷ từ trước thì không rõ huỷ lúc nào: chỉ báo Sales, không nhắn khách tin muộn.
-		van_don.xe_huy(doc, "GreenSM", da_theo)
+		# Không vừa thấy chuyến còn chạy thì không rõ huỷ lúc nào: chỉ báo Sales, không nhắn khách tin muộn.
+		van_don.xe_huy(doc, "GreenSM", moi)
 	return viec
 
 

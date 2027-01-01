@@ -66,7 +66,7 @@ function canhTx(ten, mo, v) { var c = canh(ten, mo, v), r = JSON.parse(JSON.stri
 module.exports = [
   canh('tai-xe', moCt, TXG),
   canhTx('tai-xe-don-hang', async function (t) { await moDon(t); await t.click('[data-sddthe$="0000"]', { position: { x: 30, y: 20 } }); await t.waitForSelector('[data-goitx]'); await cuon('[data-goitx]')(t); }, TXG),
-  canh('tai-xe-be', moCt, Object.assign({}, DA, { kenh: 'BE', booking_id: '1000000001', tai_xe: JSON.stringify({ cuoc: '1000000001', tt: 'Tài xế đã giao hàng', ten: 'Trần Văn Tài Xế Giả', sdt: '0900000002', bien: '59X2-0000', xe: 'Honda Wave', luc: '18:38', viec: 'xong' }) })),
+  canh('tai-xe-be', moCt, Object.assign({}, DA, { kenh: 'BE', booking_id: '1000000001', tai_xe: JSON.stringify({ cuoc: DA.tracking_url, tt: 'Tài xế đã giao hàng', ten: 'Trần Văn Tài Xế Giả', sdt: '0900000002', bien: '59X2-0000', xe: 'Honda Wave', luc: '18:38', viec: 'xong' }) })),
   canh('tai-xe-cho', moCt, Object.assign({}, TXG, { tai_xe: '' })),
   canhLink('dung-khach', docLink, linkTra([{ ten: 'Ngọc Lan', dia_chi: VD[0].dia_chi, km: 3.2, don: ['VD-THU-0'], gan: [] }])),
   canhLink('dia-chi-khac', docLink, linkTra([{ ten: 'Lễ tân toà nhà Thử', dia_chi: '77 Đường Khác, Phường Thử', km: 3.2, don: ['VD-THU-0'], gan: ['VD-THU-2'], khac: 1, hoi: 1 }])),

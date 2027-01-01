@@ -48,12 +48,25 @@ def _():
 	la("giờ lạ", [g._luc(x) for x in (None, "", "abc", "0", "-5", 1e30)], [None] * 6)
 
 
-@ca("v1369 THUẦN: đổi cuốc thì thông tin tài xế cũ tự hết hiệu lực, không cần ai xoá")
+@ca("v1369 THUẦN: đổi cuốc hay chỉ sửa link thì thông tin tài xế cũ tự hết hiệu lực, không cần ai xoá (Codex #1447)")
 def _():
-	vd = {"booking_id": "A1", "tracking_url": "https://x.example/1"}
+	vd = {"kenh": "GreenSM", "booking_id": "A1", "tracking_url": "https://x.example/1"}
 	vd["tai_xe"] = g.o_luu(g.doc_chuyen(_v("ASSIGNED")), vd, dt.datetime(2027, 1, 1, 9, 5))
 	la("cùng cuốc", (g.o_xem(vd)["sdt"], g.o_xem(vd)["luc"]), ("0900000001", "09:05"))
 	la("cuốc khác, gỡ cuốc, hỏng", [g.o_xem(dict(vd, **k)) for k in ({"booking_id": "A2"}, {"booking_id": "", "tracking_url": ""}, {"tai_xe": "{hỏng"}, {"tai_xe": None}, {"tai_xe": json.dumps({"ten": "x"})})], [None] * 5)
+	tay = {"kenh": "BE", "cuoc_ngoai": "CX", "booking_id": "A1", "tracking_url": "https://x.example/1"}
+	tay["tai_xe"] = g.o_luu(g.doc_chuyen_be(_be(1798790400)), tay, dt.datetime(2027, 1, 1, 9, 5))
+	moi = dict(tay, tracking_url="https://x.example/2", tai_xe_luc=dt.datetime(2027, 1, 1, 9, 5))
+	la("giữ mã, sửa link: bỏ người cũ, hỏi link mới ngay", (bool(g.o_xem(tay)), g.o_xem(moi), g.den_luot(moi, dt.datetime(2027, 1, 1, 9, 6))), (True, None, True))
+
+
+@ca("v1369 THUẦN: chỉ coi là việc mới khi máy vừa thấy chuyến còn chạy, để không nhắn khách muộn (Codex #1447)")
+def _():
+	vd, luc = {"kenh": "GreenSM", "booking_id": "A1"}, dt.datetime(2027, 1, 1, 9, 5)
+	co = lambda k: dict(vd, tai_xe=g.o_luu(k, vd, luc))  # noqa: E731
+	sau = lambda p: luc + dt.timedelta(minutes=p)  # noqa: E731
+	la("vừa thấy, thấy lâu rồi, chưa từng hỏi, đã kết thúc", [g.vua_thay_chay(a, sau(p)) for a, p in ((co(g.doc_chuyen(_v("ASSIGNED"))), 1), (co(g.doc_chuyen(_v("ASSIGNED"))), 46), (vd, 1), (co(g.doc_chuyen(_v("CANCELLED"))), 1))],
+		[True, False, False, False])
 
 
 def _be(giao=None, tt="Tài xế đang giao hàng", don=(), **k):
@@ -109,10 +122,10 @@ def _():
 @ca("v1369 THUẦN: chuyến qua link đã kết thúc thì thôi hỏi, link hết hạn thì mười phút mới hỏi lại")
 def _():
 	luc = dt.datetime(2027, 1, 1, 9, 5, 30)
-	vd = {"booking_id": "B1", "tai_xe_luc": luc}
+	vd = {"kenh": "BE", "tracking_url": "B1", "tai_xe_luc": luc}
 	dang = dict(vd, tai_xe=g.o_luu(g.doc_chuyen_be(_be()), vd, luc))
 	xong = dict(vd, tai_xe=g.o_luu(g.doc_chuyen_be(_be(1798790400)), vd, luc))
 	sau = lambda p: luc + dt.timedelta(minutes=p)  # noqa: E731
-	la("chưa hỏi lần nào, đang chạy, đã xong", [g.den_luot(x, sau(1)) for x in ({"booking_id": "B1"}, dang, xong)], [True, True, False])
+	la("chưa hỏi lần nào, đang chạy, đã xong", [g.den_luot(x, sau(1)) for x in ({"kenh": "BE", "tracking_url": "B1"}, dang, xong)], [True, True, False])
 	la("lượt trước hỏng", [g.den_luot(dict(dang, tai_xe_luc=sau(3)), sau(p)) for p in (4, 14)], [False, True])
-	la("chưa đọc được lần nào", [g.den_luot(vd, sau(p)) for p in (1, 10)], [False, True])
+	la("chưa đọc được lần nào", [g.den_luot(dict(vd, tai_xe=g.o_hong(vd)), sau(p)) for p in (1, 10)], [False, True])

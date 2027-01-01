@@ -35319,18 +35319,20 @@ function vdChonXe(name) {
     return { value: t, label: t, img: vdLogoApp(vdApp(t)), phu: t === 'Ahamove' ? 'Xem cước rồi gọi xe ngay từ đây' : VD_PHU_NGOAI };
   }), null, function (o) { vdMoXe(name, o.value); });
 }
+/* Cuốc chỉ biết qua link dán, cùng luật la_link ở máy chủ. */
+function vdXeQuaLink(d) { return !!d.cuoc_ngoai || d.kenh !== 'GreenSM'; }
 /* Tài xế GreenSM, Be của cuốc đang gắn (máy hỏi hãng mỗi phút, tai_xe_gsm.py). null khi chưa có, hay là của cuốc cũ. */
 function vdTaiXe(d) {
   var t = null;
   try { t = JSON.parse(d.tai_xe || 'null'); } catch (e) { t = null; }
-  return t && t.cuoc && t.cuoc === String(d.booking_id || d.tracking_url || '') ? t : null;
+  return t && t.tt && t.cuoc && t.cuoc === String((vdXeQuaLink(d) ? d.tracking_url : d.booking_id) || '') ? t : null;
 }
 /* dong(nhan, chu): cách vẽ một dòng của màn đang dùng. Một hàm cho chi tiết vận đơn và bảng xem đơn ở màn Đơn hàng. */
 function vdDongTaiXe(d, dong) {
   var t = vdTaiXe(d), chay = d.trang_thai === 'Đang giao';
-  if (!t) return d.kenh === 'GreenSM' && chay && d.booking_id && !d.cuoc_ngoai ? dong('Tài xế', 'Đang hỏi GreenSM, khoảng một phút nữa có tên và số điện thoại') : '';
+  if (!t) return d.kenh === 'GreenSM' && chay && d.booking_id && !vdXeQuaLink(d) ? dong('Tài xế', 'Đang hỏi GreenSM, khoảng một phút nữa có tên và số điện thoại') : '';
   /* Cuốc đọc qua link dán: máy không tự đóng đơn, chỉ nhắc người bấm. */
-  var nhac = !chay || !(d.cuoc_ngoai || d.kenh !== 'GreenSM') ? '' : { xong: 'Hãng báo đã giao. Kiểm rồi bấm Đã giao.', hong: 'Hãng báo không giao được. Gọi tài xế để hỏi.', huy: 'Hãng báo chuyến đã huỷ. Gọi xe khác rồi sửa cuốc xe.' }[t.viec] || '';
+  var nhac = !chay || !vdXeQuaLink(d) ? '' : { xong: 'Hãng báo đã giao. Kiểm rồi bấm Đã giao.', hong: 'Hãng báo không giao được. Gọi tài xế để hỏi.', huy: 'Hãng báo chuyến đã huỷ. Gọi xe khác rồi sửa cuốc xe.' }[t.viec] || '';
   return (nhac ? '<div style="margin:6px 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:13.5px;font-weight:700;line-height:1.45">' + nhac + '</div>' : '') + dong('Tài xế', [t.ten ? '<b>' + h(t.ten) + '</b>' : '', t.bien ? '<span style="white-space:nowrap">' + h(t.bien) + '</span>' : '', h(t.xe || '')].filter(Boolean).join(' · ')) +
     dong('Tình trạng', h(t.tt || '') + (chay && t.luc ? ' <span style="color:#475467">(lúc ' + h(t.luc) + ')</span>' : '')) +
     dong('Điện thoại', t.sdt ? '<a href="tel:' + h(t.sdt) + '" data-goitx="1" style="display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-weight:700">📞 Gọi tài xế ' + h(t.sdt) + '</a>' : '');
