@@ -167,6 +167,7 @@ NEN_LAM = {
 	"de_xuat_mon": "Đọc lý do trả lại, sửa rồi gửi lại.",
 	"tim_khach_si": "Liên hệ quán rồi ghi kết quả.",
 	"tai_san": "Kiểm tài sản rồi bấm Nhận tài sản.",
+	"chu_ky": "Ký trên màn hoặc chụp chữ ký một lần là xong.",
 }
 NEN_LAM_CHUNG = "Mở ra xem rồi xử lý."
 MAU_RA = {"Dat": ("Nên duyệt", "#067647"), "Can xem": ("Cần xem", "#b54708"), "Bi chan": ("Chưa nên duyệt", "#b42318")}

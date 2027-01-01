@@ -44,7 +44,21 @@ _GOI_IN = ('<script>window.onload=function(){var f=document.fonts&&document.font
 # v975: máy in công ty in đen trắng và trình duyệt mặc định bỏ màu nền khi in. Mọi mẫu giấy bếp
 # không dựa vào màu nền: tiêu đề cột chữ đen nền trắng, ô bắt buộc là viền đậm có dấu ★,
 # lời dặn cách điền là chữ xám nghiêng ngay trong ô (class goi). Gắn vào cuối CSS của mọi mẫu.
-_CSS_DEN_TRANG = """
+# v1329 (anh Việt 31/12/2026, mẫu "Khối chữ lớn"): giấy bếp chỉ đổi phông và đầu giấy. Mọi ô ghi, cỡ ô, thứ tự cột giữ
+# nguyên vì bếp đã quen và máy đọc số viết tay theo đúng các ô này.
+_CSS_DAU_GIAY = """
+@font-face { font-family:"Vagabond Giay Web"; src:url(/assets/vagabond/mau_in/VagabondGiay-Regular.woff2) format("woff2"); }
+@font-face { font-family:"Vagabond Giay Web"; font-weight:700; src:url(/assets/vagabond/mau_in/VagabondGiay-Bold.woff2) format("woff2"); }
+@font-face { font-family:"Vagabond Giay Web"; font-style:italic; src:url(/assets/vagabond/mau_in/VagabondGiay-Italic.woff2) format("woff2"); }
+@font-face { font-family:"Vagabond Giay Dam Web"; src:url(/assets/vagabond/mau_in/VagabondGiayDam-Regular.woff2) format("woff2"); }
+body { font-family:"Vagabond Giay Web","Be Vietnam Pro","Noto Sans",Arial,sans-serif; letter-spacing:-.012em; }
+.dau { border-bottom:0; border-top:2.4mm solid #101214; padding:1.2mm 0 0; }
+.dau h1 { font-family:"Vagabond Giay Dam Web","Vagabond Giay Web",Arial,sans-serif; font-weight:400; letter-spacing:-.035em; }
+.dau h1.ten { text-transform:lowercase; white-space:nowrap; } .dau h1.ten span { text-transform:none; }
+.dau > .nho { padding-right:27mm; background:url(/assets/vagabond/mau_in/logo-giay.png) right center/23mm auto no-repeat; min-height:9.5mm; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+"""
+
+_CSS_DEN_TRANG = _CSS_DAU_GIAY + """
 th, .nh { background:#fff !important; color:#1d2324 !important; font-weight:700; }
 th { border:1.2px solid #1d2324; border-bottom:2.4px solid #1d2324; }
 th small { display:block; font-size:8pt; line-height:1.2; }
@@ -109,7 +123,7 @@ h2 span { font-weight: 400; font-size: 9.5pt; color: #4a5455; }
 .chan { margin-top: 6px; font-size: 8.8pt; color: #4a5455; line-height: 1.35; }
 </style></head><body>
 <div class="dau">
-  <h1>PHIẾU CÂN MẺ SẢN XUẤT</h1>
+  <h1 class="ten">PHIẾU CÂN MẺ SẢN XUẤT</h1>
   <div class="nho">The Vagabond Pâtisserie · Bếp điền mỗi mẻ<br>Chụp hoặc scan gửi quản lý cuối ngày</div>
 </div>
 <div class="luat">
@@ -177,7 +191,7 @@ th.vang, td.vang { background:#fff6dc; } th.vang { color:#1d2324; }
 .ky { display:flex; gap:14px; margin-top:6px; }
 .ky div { flex:1; border:1.2px solid #1d2324; height:44px; padding:3px 8px; font-size:9.3pt; color:#4a5455; }
 </style></head><body>
-<div class="dau"><h1>SỔ LỆNH SẢN XUẤT TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Cuối ngày chụp hoặc scan gửi quản lý, máy lên lệnh và hoàn tất</div></div>
+<div class="dau"><h1 class="ten">SỔ LỆNH SẢN XUẤT TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Cuối ngày chụp hoặc scan gửi quản lý, máy lên lệnh và hoàn tất</div></div>
 <div class="hang"><div>Ngày:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</div><div>Bếp: <span style="font-weight:400">☐ Pastry&nbsp;&nbsp;☐ Baker&nbsp;&nbsp;☐ Lab&nbsp;&nbsp;☐ D1</span></div><div>Người ghi:</div></div>
 <div class="luat"><b>Chỉ ghi bánh thành phẩm, mỗi lần làm một món là một dòng.</b> Bánh ghi tên và size. Cột <b>★ viền đậm</b> ghi số <b>đếm thật</b> sau khi làm xong, không chép lại số định làm. <b>BTP không ghi ở đây:</b> mỗi mẻ BTP ghi một tờ Phiếu cân mẻ.</div>
 <table>
@@ -213,7 +227,7 @@ td.stt { width:4%; text-align:center; color:#4a5455; }
 .bang td { height:20px; font-size:8.6pt; border:1px solid #9aa3a4; padding:1px 5px; }
 .bang td.s { width:5%; text-align:center; font-weight:700; }
 </style></head><body>
-<div class="dau"><h1>SỔ KHO BẾP TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Cuối ngày chụp gửi quản lý cùng Sổ lệnh sản xuất</div></div>
+<div class="dau"><h1 class="ten">SỔ KHO BẾP TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Cuối ngày chụp gửi quản lý cùng Sổ lệnh sản xuất</div></div>
 <div class="hang"><div>Ngày:&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/ 20</div><div>Bếp: <span style="font-weight:400">☐ Pastry ☐ Baker ☐ Lab ☐ D1</span></div><div>Người ghi:</div></div>
 
 <h2>1. Hàng huỷ <span>(hỏng, hết hạn, lỗi, rơi vỡ)</span></h2>
@@ -268,7 +282,7 @@ td.stt { width:4%; text-align:center; color:#4a5455; }
 .bang td.s { width:5%; text-align:center; font-weight:700; }
 .o2 div { height:30px; }
 </style></head><body>
-<div class="dau"><h1>PHIẾU XUẤT LÀM EVENT</h1><div class="nho">The Vagabond Pâtisserie · mỗi event một tờ<br>Xong event chụp gửi quản lý, máy ghi xuất kho theo đúng event</div></div>
+<div class="dau"><h1 class="ten">PHIẾU XUẤT LÀM EVENT</h1><div class="nho">The Vagabond Pâtisserie · mỗi event một tờ<br>Xong event chụp gửi quản lý, máy ghi xuất kho theo đúng event</div></div>
 <div class="hang o2"><div>Tên event, khách:</div><div style="flex:.55">Ngày tổ chức:&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/ 20</div></div>
 <div class="hang"><div>Mã đơn event (nếu Sales báo):</div><div>Bếp: <span style="font-weight:400">&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</span></div><div>Người ghi:</div></div>
 
@@ -375,6 +389,10 @@ def sap_danh_muc(ds):
 
 # v975: gắn CSS in đen trắng vào cuối CSS của bốn mẫu tĩnh (các tờ máy soạn dựng từ chúng nên có theo).
 MAU_CAN_ME = MAU_CAN_ME.replace("@@RA_CAI@@", O_RA_CAI, 1)
+# Sổ kho vừa khít một trang: phông mới rộng hơn nên bảng chú giải và tiêu đề cột thu lại, ô ghi giữ nguyên.
+MAU_SO_KHO = MAU_SO_KHO.replace("</style>", """h2 { margin:5px 0 2px; } th { font-size:8.4pt; padding:2px 3px; letter-spacing:-.03em; }
+.bang td { height:17px; padding:0 5px; } .bang th { padding:1px 5px; } .ma { line-height:1.2; }
+</style>""", 1)
 MAU_CAN_ME, MAU_SO_LENH, MAU_SO_KHO, MAU_XUAT_EVENT = (
 	m.replace("</style>", _CSS_DEN_TRANG + "</style>", 1) for m in (MAU_CAN_ME, MAU_SO_LENH, MAU_SO_KHO, MAU_XUAT_EVENT))
 
@@ -409,7 +427,7 @@ def html_danh_muc(ds, ngay):
 				'<span class="o"></span></div>\n') % (e(d["ma"]), e(d["ten"]))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh mục bán thành phẩm</title>'
 		'<style>%s</style></head><body>'
-		'<div class="dau"><h1>DANH MỤC BÁN THÀNH PHẨM (BTP)</h1><div class="nho">The Vagabond Pâtisserie · dán cạnh bàn cân'
+		'<div class="dau"><h1 class="ten">DANH MỤC BÁN THÀNH PHẨM <span>(BTP)</span></h1><div class="nho">The Vagabond Pâtisserie · dán cạnh bàn cân'
 		'<br>%d BTP đang có công thức trên hệ thống, in ngày %s</div></div>'
 		'<div class="luat">Làm BTP nào thì chép <b>mã</b> (chữ đậm, ví dụ <b>BTPB00100</b>) vào ô mã trên Phiếu cân mẻ '
 		'(mỗi mẻ một tờ). Không thấy món trong danh mục: ghi "MỚI" và tên món, quản lý sẽ tạo mã. '
@@ -483,7 +501,7 @@ def html_danh_muc_nvl(ds, ngay):
 			than += '<div class="r"><span class="ma">%s</span><span class="t">%s</span></div>\n' % (e(d["ma"]), e(d["ten"]))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh mục nguyên liệu</title>'
 		'<style>%s</style></head><body>'
-		'<div class="dau"><h1>DANH MỤC NGUYÊN LIỆU</h1><div class="nho">The Vagabond Pâtisserie · dán cạnh bàn cân'
+		'<div class="dau"><h1 class="ten">DANH MỤC NGUYÊN LIỆU</h1><div class="nho">The Vagabond Pâtisserie · dán cạnh bàn cân'
 		'<br>%d nguyên liệu đang có trong công thức hoặc còn mua, in ngày %s</div></div>'
 		'<div class="luat">Ghi nguyên liệu trên Phiếu cân mẻ thì <b>chép đúng tên</b> như danh mục này, '
 		'<b>không viết tắt</b> (không ghi "Whip", "White C", "Mas"). Không cần chép mã. Dùng hàng thay thì ghi '
@@ -660,9 +678,9 @@ def mo_cong_thuc(dong, bom_cua, he_so=1.0, cap=0, duong=()):
 # Anh Việt 25/12/2026: tờ thành phẩm nhìn từ xa phải khác tờ bán thành phẩm để dễ phân loại. Trình duyệt
 # bỏ màu nền khi in nên dải đen là hình SVG (nội dung, luôn in ra), gờ đen bên trái là viền.
 _BANG_TP = ('<svg class="bang" viewBox="0 0 1000 86" role="img" aria-label="Thành phẩm"><rect width="1000" height="86" fill="#000"/>'
-	'<text x="22" y="66" fill="#fff" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="62" font-weight="800">THÀNH PHẨM</text>'
-	'<text x="845" y="36" fill="#fff" text-anchor="end" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="24" font-weight="600">Phiếu cân mẻ</text>'
-	'<text x="845" y="66" fill="#fff" text-anchor="end" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="24">chỉ ghi nguyên liệu</text>'
+	'<text x="22" y="66" fill="#fff" font-family="Vagabond Giay Web,Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="62" font-weight="800">THÀNH PHẨM</text>'
+	'<text x="845" y="36" fill="#fff" text-anchor="end" font-family="Vagabond Giay Web,Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="24" font-weight="600">Phiếu cân mẻ</text>'
+	'<text x="845" y="66" fill="#fff" text-anchor="end" font-family="Vagabond Giay Web,Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-size="24">chỉ ghi nguyên liệu</text>'
 	'<g fill="#fff"><circle cx="925" cy="16" r="7"/><path d="M885 30h80a8 8 0 0 1 8 8v10h-96v-10a8 8 0 0 1 8-8z"/><path d="M877 53h96v18h-96z"/><path d="M867 74h116v5h-116z"/></g></svg>')
 
 
@@ -753,7 +771,7 @@ def html_danh_muc_tp(ds, ngay):
 			than += '<div class="r"><span class="ma">%s</span><span class="t">%s</span></div>\n' % (e(d["ma"]), e(ten_gon(d["ten"])))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh mục thành phẩm</title>'
 		'<style>%s</style></head><body>'
-		'<div class="dau"><h1>DANH MỤC THÀNH PHẨM</h1><div class="nho">The Vagabond Pâtisserie · dán cạnh Sổ lệnh sản xuất'
+		'<div class="dau"><h1 class="ten">DANH MỤC THÀNH PHẨM</h1><div class="nho">The Vagabond Pâtisserie · dán cạnh Sổ lệnh sản xuất'
 		'<br>%d món đang có công thức trên hệ thống, in ngày %s</div></div>'
 		'<div class="luat">Làm bánh nào thì chép <b>mã</b> (chữ đậm) vào ô Mã món trên <b>Sổ lệnh sản xuất</b>, chọn đúng size. '
 		'Không thấy món trong danh mục: ghi "MỚI" và tên món, quản lý sẽ tạo mã và công thức.</div>'

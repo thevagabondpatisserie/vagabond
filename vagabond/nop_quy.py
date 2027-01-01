@@ -1185,157 +1185,13 @@ def chu_so_tien(so):
 
 
 def _html_bien_ban(d):
-	"""Dựng HTML biên bản bàn giao tiền mặt theo thể thức hành chính. THUẦN
-	theo nghĩa chỉ đọc dict `d`, không hỏi thêm hệ.
+	"""Biên bản bàn giao tiền mặt theo khuôn chung (`giay_noi_bo.ban_giao_tien`, v1329). THUẦN: chỉ đọc dict `d`.
 
-	Thể thức: quốc hiệu tiêu ngữ giữa trang, tên biên bản in hoa, hai bên
-	giao nhận, bảng kê mệnh giá, tổng bằng số và bằng chữ, hai chữ ký. Chữ
-	"BÊN GIAO" trái "BÊN NHẬN" phải theo đúng lối biên bản hai bên.
-	"""
-	def ky(anh, ten, luc):
-		o = ""
-		if anh:
-			o += "<img src='%s' style='height:64px;max-width:200px;object-fit:contain'><br>" % anh
-		else:
-			o += "<div style='height:64px'></div>"
-		o += "<b>%s</b>" % (ten or "")
-		if luc:
-			o += "<br><span style='font-size:11px;color:#333'>Ký lúc %s</span>" % str(luc)[:16]
-		return o
+	Hai chữ ký là chữ ký tay ghi trên chính phiếu lúc giao, lúc nhận. Chưa ai ký nhận thì ghi tên người dự kiến
+	kèm chữ "(dự kiến)" để không ai đọc nhầm thành đã nhận."""
+	from vagabond import giay_noi_bo, mau_giay
 
-	dong_mg = ""
-	for m in d.get("menh_gia") or []:
-		dong_mg += (
-			"<tr><td style='text-align:right'>%s</td>"
-			"<td style='text-align:center'>%s</td>"
-			"<td style='text-align:right'>%s</td></tr>"
-			% (_tien(m["menh_gia"]), cint(m["so_to"]), _tien(m["thanh_tien"]))
-		)
-	dong_ca = ""
-	for c in d.get("ca") or []:
-		dong_ca += (
-			"<tr><td>%s</td><td style='text-align:center'>%s</td>"
-			"<td style='text-align:center'>%s</td>"
-			"<td style='text-align:right'>%s</td></tr>"
-			% (c["ca"], c["quay"], c["ngay"], _tien(c["tien_mat_dem"]))
-		)
-
-	# Khối giữa biên bản đổi theo nguồn kỳ vọng: phiếu theo ca thì kê ca,
-	# phiếu theo ngày thì kê điểm bán và khoảng ngày. Một biên bản mà kê
-	# bảng ca rỗng thì người đọc không biết số kỳ vọng ở đâu ra.
-	if (d.get("nguon_ky_vong") or "") == NG_NGAY:
-		nhan_ngay = (
-			"ngày %s" % _ngay_chu(d.get("tu_ngay"))
-			if str(d.get("tu_ngay") or "") == str(d.get("den_ngay") or "")
-			else "từ %s đến %s (%s ngày)" % (
-				_ngay_chu(d.get("tu_ngay")), _ngay_chu(d.get("den_ngay")),
-				cint(d.get("so_ngay")))
-		)
-		khoi_nguon = (
-			"<p style='margin:10px 0 4px'>Hai bên cùng kiểm đếm và bàn giao số "
-			"tiền mặt bán hàng tại <b>%s</b>, doanh thu %s.</p>"
-			"<p style='margin:6px 0'>Nội dung nộp tiền: <b>%s</b>. "
-			"Nơi giao nhận: <b>%s</b>.</p>"
-			"<p style='margin:6px 0'>Doanh thu tiền mặt theo hệ thống trong "
-			"kỳ: <b>%s đồng</b>.</p>"
-			% (
-				frappe.utils.escape_html(d.get("ten_diem_ban") or d.get("diem_ban") or ""),
-				nhan_ngay,
-				frappe.utils.escape_html(d.get("noi_dung") or ""),
-				frappe.utils.escape_html(d.get("noi_giao_nhan") or ""),
-				_tien(d.get("tien_ky_vong")),
-			)
-		)
-	else:
-		khoi_nguon = (
-			"<p style='margin:10px 0 4px'>Hai bên cùng kiểm đếm và bàn giao số "
-			"tiền mặt thu tại quầy theo các ca làm việc sau:</p>"
-			"<table style='width:100%%;border-collapse:collapse;margin:4px 0' "
-			"border='1' cellpadding='5'>"
-			"<tr style='background:#f2f2f2'><th>Mã ca</th><th>Quầy</th>"
-			"<th>Ngày</th><th>Tiền mặt đếm lúc chốt (đ)</th></tr>%s</table>"
-			"<p style='margin:6px 0'>Tiền lẻ để lại quầy cho ca sau: "
-			"<b>%s đồng</b>. Số tiền kỳ vọng bàn giao: <b>%s đồng</b>.</p>"
-			% (
-				dong_ca or "<tr><td colspan='4' style='text-align:center'>(không có ca)</td></tr>",
-				_tien(d.get("tien_le_giu_lai")),
-				_tien(d.get("tien_ky_vong")),
-			)
-		)
-
-	lech = flt(d.get("lech"))
-	khoi_lech = ""
-	if abs(lech) >= 1:
-		khoi_lech = (
-			"<p style='margin:6px 0'>Chênh lệch so với kỳ vọng: <b>%s%s đồng</b> (%s)."
-			" Lý do: %s</p>"
-			% ("+" if lech > 0 else "-", _tien(abs(lech)),
-				"thừa" if lech > 0 else "thiếu",
-				frappe.utils.escape_html(d.get("ly_do_lech") or "(chưa ghi)"))
-		)
-
-	return """
-<div style="font-size:13px;color:#000;line-height:1.55">
-	<table style="width:100%%;border-collapse:collapse"><tr>
-		<td style="width:42%%;text-align:center;vertical-align:top;font-size:12px">
-			<b>THE VAGABOND P&Acirc;TISSERIE</b><br>Số: %(ma)s
-		</td>
-		<td style="text-align:center;vertical-align:top">
-			<b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br>
-			<b>Độc lập - Tự do - Hạnh phúc</b><br>
-			<span style="display:inline-block;border-top:1px solid #000;width:180px;margin-top:2px"></span>
-		</td>
-	</tr></table>
-	<p style="text-align:right;font-style:italic;margin:10px 0 0">Ngày %(ngay_chu)s</p>
-	<h2 style="text-align:center;margin:14px 0 4px;font-size:17px">BIÊN BẢN BÀN GIAO TIỀN MẶT</h2>
-	<p style="text-align:center;margin:0 0 12px;font-style:italic">(Kèm bảng kê mệnh giá)</p>
-
-	<p style="margin:4px 0"><b>Bên giao (Bên A):</b> Ông/Bà %(ben_giao)s, đại diện cửa hàng.</p>
-	<p style="margin:4px 0"><b>Bên nhận (Bên B):</b> Ông/Bà %(ben_nhan)s, đại diện kế toán/quỹ.</p>
-	%(khoi_nguon)s
-
-	<p style="margin:10px 0 4px"><b>Bảng kê mệnh giá thực nhận:</b></p>
-	<table style="width:70%%;border-collapse:collapse;margin:4px 0" border="1" cellpadding="5">
-		<tr style="background:#f2f2f2"><th>Mệnh giá (đ)</th><th>Số tờ</th><th>Thành tiền (đ)</th></tr>
-		%(dong_mg)s
-		<tr><td colspan="2" style="text-align:right"><b>Tổng cộng</b></td>
-		<td style="text-align:right"><b>%(thuc_nhan)s</b></td></tr>
-	</table>
-	<p style="margin:6px 0">Tổng số tiền thực nhận (bằng số): <b>%(thuc_nhan)s đồng</b>.</p>
-	<p style="margin:6px 0">Bằng chữ: <b><i>%(bang_chu)s</i></b>.</p>
-	%(khoi_lech)s
-	<p style="margin:10px 0 4px">Biên bản được lập khi hai bên đã cùng kiểm đếm, có giá trị làm chứng từ
-	gốc cho việc ghi sổ quỹ tiền mặt. Bên nhận chịu trách nhiệm về số tiền kể từ thời điểm ký nhận.</p>
-
-	<table style="width:100%%;border-collapse:collapse;margin-top:18px"><tr>
-		<td style="width:50%%;text-align:center;vertical-align:top">
-			<b>BÊN GIAO</b><br><span style="font-style:italic;font-size:11.5px">(Ký, ghi rõ họ tên)</span><br>%(ky_giao)s
-		</td>
-		<td style="text-align:center;vertical-align:top">
-			<b>BÊN NHẬN</b><br><span style="font-style:italic;font-size:11.5px">(Ký, ghi rõ họ tên)</span><br>%(ky_nhan)s
-		</td>
-	</tr></table>
-</div>""" % {
-		"ma": d.get("ma") or "",
-		"ngay_chu": _ngay_chu(d.get("ngay") or ""),
-		"ben_giao": frappe.utils.escape_html(d.get("ten_nguoi_giao") or ""),
-		# Chưa ai ký nhận thì in tên người DỰ KIẾN nhận, kèm chữ "(dự kiến)"
-		# để không ai đọc nhầm thành đã nhận. Trước đó chỗ này in một hàng
-		# dấu chấm, mà tờ in ra là để cầm đi đưa cho đúng người.
-		"ben_nhan": frappe.utils.escape_html(
-			d.get("ten_nguoi_nhan")
-			or ((d.get("ten_nguoi_nhan_du_kien") or "") + " (dự kiến)"
-				if (d.get("ten_nguoi_nhan_du_kien") or "").strip()
-				else "................................")),
-		"khoi_nguon": khoi_nguon,
-		"ky_vong": _tien(d.get("tien_ky_vong")),
-		"dong_mg": dong_mg or "<tr><td colspan='3' style='text-align:center'>(trống)</td></tr>",
-		"thuc_nhan": _tien(d.get("tong_thuc_nhan")),
-		"bang_chu": chu_so_tien(d.get("tong_thuc_nhan")),
-		"khoi_lech": khoi_lech,
-		"ky_giao": ky(d.get("chu_ky_ben_giao"), d.get("ten_nguoi_giao"), d.get("giao_luc")),
-		"ky_nhan": ky(d.get("chu_ky_ben_nhan"), d.get("ten_nguoi_nhan"), d.get("nhan_luc")),
-	}
+	return giay_noi_bo.ban_giao_tien(d, _ngay_chu, chu_so_tien, theo_ngay=(d.get("nguon_ky_vong") or "") == NG_NGAY, logo=mau_giay.logo_uri())
 
 
 def _ngay_chu(ngay):
@@ -1373,7 +1229,7 @@ def _doc_xuat_pdf(ma, loc_doc=None, cua_anh="", chi_doc=False):
 	# chủ KHÔNG có - nên wkhtmltopdf mượn phông khác cho riêng chữ có dấu và
 	# tờ in ra vỡ chữ. Xem `vagabond/phong_chu.py`.
 	khung = mau_chuan.khung_trang(
-		_html_bien_ban(d), "Biên bản bàn giao tiền mặt %s" % ma, le="16mm 15mm")
+		_html_bien_ban(d), "Biên bản bàn giao tiền mặt %s" % ma, le="15mm")
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
 		"ten_file": "Bien-ban-ban-giao-%s.pdf" % str(ma).replace("/", "-"),

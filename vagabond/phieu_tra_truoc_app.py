@@ -55,6 +55,36 @@ def vi_sao_khong_doi(docstatus, huy, lo="", viec="đổi tài khoản nhận"):
 	return ""
 
 
+def dong_to(don, hoa_don, tien):
+	"""Các dòng trên Giấy đề nghị thanh toán của phiếu trả trước. THUẦN.
+
+	`don`: [{ma, ngay, mon, so_mon, tong, tien}] đơn mua; `hoa_don`: [{ma, ngay, so_ncc, don, tien}] hoá đơn
+	đã cấn vào khoản trả trước. Tổng các dòng luôn bằng số tiền của phiếu: phần chưa gắn vào đơn hay hoá
+	đơn nào thì cộng vào đơn duy nhất, nhiều đơn thì đứng một dòng riêng chứ không đoán."""
+	so = lambda x: "{:,.0f}".format(float(x or 0)).replace(",", ".")  # noqa: E731
+	con = float(tien or 0) - sum(float(x.get("tien") or 0) for x in list(don) + list(hoa_don))
+	ra = []
+	for x in don:
+		t = float(x.get("tien") or 0)
+		if len(don) == 1 and con > 0.5:
+			t, con = t + con, 0.0
+		if t <= 0.5:
+			continue
+		mon = x.get("mon") or ""
+		if mon and int(x.get("so_mon") or 0) > 1:
+			mon += " và %d món khác" % (int(x["so_mon"]) - 1)
+		ra.append({"so_ct": x["ma"], "ngay_hd": x.get("ngay") or "", "so_hd_ncc": "", "so_tien": t,
+			"noi_dung": "Trả trước theo đơn mua hàng" + (": %s" % mon if mon else "")
+				+ (". Tổng giá trị đơn: %s đ" % so(x["tong"]) if x.get("tong") else "")
+				+ ". Chưa có hoá đơn, sẽ cấn trừ khi hoá đơn về."})
+	for x in hoa_don:
+		ra.append({"so_ct": x["ma"], "ngay_hd": x.get("ngay") or "", "so_hd_ncc": x.get("so_ncc") or "", "so_tien": float(x.get("tien") or 0),
+			"noi_dung": "Hoá đơn đã cấn vào khoản trả trước" + (" theo đơn mua hàng %s" % x["don"] if x.get("don") else "")})
+	if con > 0.5:
+		ra.append({"so_ct": "", "ngay_hd": "", "so_hd_ncc": "", "so_tien": con, "noi_dung": "Khoản trả trước chưa gắn vào đơn mua hàng nào"})
+	return [dict(x, hoa_don="", ben_ban="", ncc_hd="", ghi_chu="") for x in ra]
+
+
 # ------------------------------------------------------------- chạm hệ
 
 import frappe  # noqa: E402
@@ -218,6 +248,45 @@ def doc_chi_tiet(name, cong_ty=None, chi_doc=False):
 	ra["dong"] = _dong_cho_man(pe, don)
 	ra["ho_so_dinh_kem"] = [f for f in _dinh_kem([(PE, name)]) if f["url"] not in url_unc]
 	return ra
+
+
+def to_de_nghi(name, cong_ty=None, chi_doc=False):
+	"""Số liệu cho Giấy đề nghị thanh toán của phiếu trả trước, đúng dạng `ho_so_tt._to_app_html` đọc.
+
+	Kế toán xin 31/12/2026: phiếu trả trước in ra cùng mẫu với mọi hồ sơ thanh toán khác. Quyền xem
+	và phần che số tài khoản đi theo `doc_chi_tiet`."""
+	d = doc_chi_tiet(name, cong_ty=cong_ty, chi_doc=chi_doc)
+	if d.get("khong_phai"):
+		frappe.throw("Phiếu %s không phải phiếu trả trước nhà cung cấp." % name)
+	pe, hs = frappe.get_doc(PE, name), d["ho_so"]
+	if not chi_doc and cint(pe.docstatus) != 0 and not pe.get("party_bank_account"):
+		# Phiếu đã ghi sổ mà không lưu tài khoản nhận: không điền tài khoản hôm nay của nhà cung cấp
+		# vào tờ đã ký (Codex #346).
+		hs.update(ten_nhan=hs["ten_ncc"], stk_nhan="", ngan_hang_nhan="")
+	ky = {b["ma"]: b["ai"] for b in hs["chuoi"] if b["xong"]}
+	hs.update(nguoi_tao_ten=ky.get("lap") or "", fin_ten=ky.get("fin") or "", gd_ten=ky.get("gd") or "")
+	# Chữ ký trên giấy lấy theo đúng tài khoản đã bấm và lúc bấm (v1329).
+	hs.update(nguoi_tao=pe.owner, tao_luc=str(pe.creation or ""))
+	for b in hs["chuoi"]:
+		if b["ma"] in ("fin", "gd"):
+			hs.update({b["ma"] + "_boi": b.get("boi") or "", b["ma"] + "_luc": b.get("luc_ky") or ""})
+	hop = [r for r in pe.references if not chi_doc
+		or frappe.db.get_value(r.reference_doctype, r.reference_name, "company") == cong_ty]
+	don = []
+	for t in [t for t in hs["don_mua"] if not chi_doc or frappe.db.get_value("Purchase Order", t, "company") == cong_ty]:
+		o = frappe.db.get_value("Purchase Order", t, ["transaction_date", "grand_total"], as_dict=True) or {}
+		mon = frappe.get_all("Purchase Order Item", filters={"parent": t}, pluck="item_name", order_by="idx", limit_page_length=0)
+		don.append({"ma": t, "ngay": o.get("transaction_date"), "tong": flt(o.get("grand_total")), "mon": mon[0] if mon else "", "so_mon": len(mon),
+			"tien": sum(flt(r.allocated_amount) for r in hop if r.reference_doctype == "Purchase Order" and r.reference_name == t)})
+	hoa_don = []
+	for r in hop:
+		if r.reference_doctype != "Purchase Invoice":
+			continue
+		hd = frappe.db.get_value("Purchase Invoice", r.reference_name, ["bill_no", "bill_date", "posting_date"], as_dict=True) or {}
+		hoa_don.append({"ma": r.reference_name, "ngay": hd.get("bill_date") or hd.get("posting_date"), "so_ncc": hd.get("bill_no") or "",
+			"don": r.get("advance_voucher_no") if r.get("advance_voucher_type") == "Purchase Order" else "", "tien": flt(r.allocated_amount)})
+	d["dong"] = dong_to(don, hoa_don, flt(pe.paid_amount))
+	return d
 
 
 # ------------------------------------------------------------ uỷ nhiệm chi

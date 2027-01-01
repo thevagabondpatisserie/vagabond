@@ -1,7 +1,20 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1328
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1329
+- Tạo chữ ký của bạn để in trên phiếu
+- Giấy tờ A4: bản để in và bản để gửi
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Ký trên màn hình hoặc chụp chữ ký một lần, app tự đặt chữ ký vào phiếu bạn lập và duyệt. | Tạo chữ ký của bạn để in trên phiếu
+Sửa: Mọi giấy tờ A4 theo một mẫu mới, bản gửi có khối xanh, bản in nền trắng. | Giấy tờ A4: bản để in và bản để gửi
+Sửa: Phiếu trả trước in ra Giấy đề nghị thanh toán cùng mẫu với mọi hồ sơ thanh toán khác, không còn mẫu Chứng từ thanh toán riêng. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán: Vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Sales / Quầy: Xem trước một báo giá và một hợp đồng trước khi gửi khách. | Giấy tờ A4: bản để in và bản để gửi
+Việc Kế toán / Thu mua: Mở một đơn mua, xem lại địa chỉ giao trên bản in. | Giấy tờ A4: bản để in và bản để gửi
+Việc Bếp / Kho: Quản lý vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Kế toán: Mở phiếu trả trước, bấm Xem tờ đề nghị để in. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
+## v1328
 - Số từ giấy bếp: món hiện chữ cam
 Sửa: Tên hoặc cỡ viết trên Sổ lệnh khác với mã bánh hệ thống nhận ra thì món hiện chữ cam, không tích sẵn. | Số từ giấy bếp: món hiện chữ cam
 

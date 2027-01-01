@@ -206,6 +206,51 @@ Từ khoá: ảnh đại diện, avatar, đổi avatar, ảnh hồ sơ, ảnh c�
 - Ảnh hiện ở danh sách Nhân viên cho quản lý và trên hồ sơ Nhân viên. Đồng nghiệp có quyền xem danh sách nhìn thấy ảnh này, nên chọn ảnh lịch sự.
 - Ảnh cũ do app tạo được xoá khi đổi ảnh mới. Nhận ảnh JPG, PNG, WEBP.
 
+## Tạo chữ ký của bạn để in trên phiếu
+Từ khoá: chữ ký, ký tên, tạo chữ ký, chụp chữ ký, ký tay, chữ ký trên phiếu, phiếu không có chữ ký, đổi chữ ký
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý bộ phận, người lập và duyệt phiếu; ai cũng làm được | Tài khoản của tôi (/tai-khoan-cua-toi) | [[Ký trên màn hình]], [[Chụp chữ ký]] |
+
+Làm một lần. Từ đó app tự đặt chữ ký của bạn vào đúng ô ký trên phiếu bạn đã lập hoặc đã duyệt.
+
+**Các bước**
+1. Trang chủ, bấm ô [[Cài đặt]], rồi [[Tài khoản]]. Ai cần chữ ký mà chưa có thì thấy việc "Tạo chữ ký" ở Việc cần làm, bấm vào là tới đúng màn.
+2. Cách một: bấm [[Ký trên màn hình]], ký bằng ngón tay, bấm [[Xong, lưu chữ ký]].
+3. Cách hai: ký bằng bút đậm trên giấy trắng, bấm [[Chụp chữ ký]], chụp gần và đủ sáng. Hệ thống tự bỏ nền giấy. Xem lại, đủ nét thì bấm [[Dùng chữ ký này]].
+
+**Lưu ý**
+- Mỗi người chỉ làm được chữ ký của chính mình. Không ai làm hay ký thay được.
+- Chữ ký chỉ hiện khi chính bạn đã bấm lập hoặc duyệt phiếu đó trên app. Chưa bấm thì ô ký để trống.
+- Phiếu nháp, bị trả lại hoặc đã huỷ không mang chữ ký.
+- Ký lại thì phiếu mới dùng chữ ký mới, phiếu đã ký trước đó in lại vẫn ra chữ ký cũ.
+- Ảnh chữ ký lưu riêng tư, không có đường dẫn công khai.
+
+**Câu báo hay gặp**
+
+| Câu báo | Làm gì |
+|---|---|
+| Nét ký quá mờ | Ký bằng bút đậm trên giấy trắng, chụp gần, đủ sáng |
+| Không thấy nét ký nào | Chụp lại, để chữ ký nằm giữa ảnh |
+
+## Giấy tờ A4: bản để in và bản để gửi
+Từ khoá: in đơn đặt hàng, mẫu giấy tờ, bản in trắng, bản xanh, khối xanh, in tốn mực, in ra đen, mẫu phiếu mới, địa chỉ giao trên đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kho, Bếp, Kế toán, Sales | Nút in, xuất PDF, gửi email có sẵn ở từng màn | Không có nút mới |
+
+Đơn đặt hàng, Giấy đề nghị thanh toán, Phiếu công nợ, Phiếu thanh toán hợp đồng, Phiếu nhập kho, Chứng từ thanh toán, Biên bản bàn giao tiền, đối chiếu công nợ, bàn giao tài sản, báo giá, hợp đồng mua bán và phụ lục, phiếu giao hàng cho khách, phiếu giao hàng nội bộ, kế hoạch sản xuất dùng chung một mẫu. Giấy dùng trong bếp (phiếu cân mẻ, sổ lệnh, sổ kho, hướng dẫn chế biến, tờ Món theo đơn) đổi đầu giấy và kiểu chữ, các ô ghi giữ nguyên.
+
+**Lưu ý**
+- Giấy gửi nhà cung cấp, gửi khách là bản điện tử có khối xanh. Giấy nội bộ để in và ký có nền trắng, chỉ một vạch đen ở đầu nên không tốn mực.
+- Đơn đặt hàng: bấm In trên máy tính ra bản nền trắng, tải PDF hoặc gửi email ra bản có khối xanh.
+- Hợp đồng để trống ô ký cho hai bên ký tay và đóng dấu. Báo giá có chữ ký khi tên người lập trên tờ đúng là người đã lập.
+- Phiếu giao hàng nội bộ in đúng số lẻ (0,5 kg), hai liên: kho giao giữ một, liên kia đi theo hàng.
+- Đơn dài tự sang trang, đầu bảng lặp lại ở mỗi trang.
+- Địa chỉ từng kho và người nhận trên Đơn đặt hàng: quản trị hệ thống sửa ở Vagabond Settings, ô Địa chỉ giao trên đơn đặt hàng, mỗi dòng một kho.
+
 ## Đăng xuất khỏi app
 Từ khoá: đăng xuất, thoát, logout, sign out, thoát tài khoản, đổi tài khoản khác, xem tài khoản của tôi
 

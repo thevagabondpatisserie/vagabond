@@ -11,6 +11,7 @@ thuần, phần dựng mẫu có ca bench vagabond/khung/kiem_that/thu_mau_in.py
 
 import re
 
+from vagabond import giay_noi_bo as gn
 from vagabond import mau_in
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.mau_in import phieu_nhap as pn
@@ -123,7 +124,13 @@ def _dung_mau(docstatus, la_tra=0):
 		utils=NS(formatdate=lambda d, f=None: str(d), now_datetime=lambda: __import__("datetime").datetime(2026, 12, 10, 10, 0)),
 	)
 	return jinja2.Environment().from_string(mau_in.doc_mau(TEP)).render(
-		doc=doc, frappe=gia_frappe, pnk_so_in=so_in, code39_img=lambda *a, **k: "<img>")
+		doc=doc, frappe=gia_frappe, pnk_so_in=so_in, vgb_giay_nhap_kho=lambda dc, so, d: gn.nhap_kho(_dict(dc), so, dict(d, vach=lambda ma, cao: "<img>")))
+
+
+def _dict(dc):
+	d = dict(vars(dc))
+	d["items"] = [{k: v for k, v in vars(r).items() if k != "get"} for r in dc.items]
+	return d
 
 
 def _o_bang(html):
@@ -147,23 +154,23 @@ def _mau_that():
 	la("phiếu nháp: 3 dòng", len(h0), 3)
 	la("phiếu nháp: cột SL thực nhận trống", [x[5] for x in h0], ["", "", ""])
 	la("phiếu nháp: cột HSD trống", [x[6] for x in h0], ["", "", ""])
-	dung("phiếu nháp: còn chữ ghi tay", "(ghi tay)" in nhap)
-	dung("phiếu nháp: còn dấu chờ kiểm đếm", "CHỜ KIỂM ĐẾM" in nhap)
+	dung("phiếu nháp: còn chữ ghi tay", "ghi tay" in nhap)
+	dung("phiếu nháp: còn dấu chờ kiểm đếm", "chờ kiểm đếm" in nhap)
 
 	xong = _dung_mau(1)
 	h1 = _o_bang(xong)
-	la("đã nhập: cột SL đặt", [x[4] for x in h1], ["3", "2.5", "1,500"])
-	la("đã nhập: cột SL thực nhận", [x[5] for x in h1], ["2", "2.5", "1,250"])
-	la("đã nhập: cột HSD", [x[6] for x in h1], ["01-01-2027", "05-01-2027", ""])
+	la("đã nhập: cột SL đặt", [x[4] for x in h1], ["3", "2,5", "1.500"])
+	la("đã nhập: cột SL thực nhận", [x[5] for x in h1], ["2", "2,5", "1.250"])
+	la("đã nhập: cột HSD", [x[6] for x in h1], ["01/01/2027", "05/01/2027", ""])
 	la("đã nhập: cột Ghi chú", [x[7] for x in h1], ["", "Trả lại 0.5", ""])
-	dung("đã nhập: có dấu đã nhập kho", "ĐÃ NHẬP KHO" in xong)
-	dung("đã nhập: không còn chữ ghi tay", "(ghi tay)" not in xong)
-	dung("đã nhập: tổng thực nhận 1,254.5", "<b>1,254.5</b>" in xong)
+	dung("đã nhập: có dấu đã nhập kho", "Đã nhập kho" in xong)
+	dung("đã nhập: không còn chữ ghi tay", "ghi tay" not in xong)
+	dung("đã nhập: tổng thực nhận 1.254,5", "1.254,5" in xong)
 
 	tra = _dung_mau(1, la_tra=1)
 	h2 = _o_bang(tra)
 	la("phiếu trả đã ghi sổ: cột SL thực nhận trống", [x[5] for x in h2], ["", "", ""])
-	dung("phiếu trả đã ghi sổ: không có dấu đã nhập kho", "ĐÃ NHẬP KHO" not in tra)
+	dung("phiếu trả đã ghi sổ: không có dấu đã nhập kho", "Đã nhập kho" not in tra)
 
 
 @ca("PNK v769: hàm Jinja pnk_so_in được khai trong hooks")

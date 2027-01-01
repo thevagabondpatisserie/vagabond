@@ -35,6 +35,7 @@ import unicodedata
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
+from vagabond import giay_ban_hang, mau_giay
 from vagabond.cong_no import _chu_so_tien, _tien_vn
 
 DT = "Hop Dong Ban Hang"
@@ -210,6 +211,15 @@ def don_dau_dai(s):
 	return t
 
 
+def lam_sach(x):
+	"""Bỏ gạch dài trong mọi chuỗi của dữ liệu sắp in, trừ đường dẫn ảnh. THUẦN."""
+	if isinstance(x, dict):
+		return {k: v if k == "hinh" else lam_sach(v) for k, v in x.items()}
+	if isinstance(x, (list, tuple)):
+		return [lam_sach(v) for v in x]
+	return don_dau_dai(x) if isinstance(x, str) else x
+
+
 def _esc(s):
 	return (
 		don_dau_dai(s)
@@ -375,7 +385,6 @@ def chi_tiet(name):
 
 def _bang_hang(d):
 	"""Bang Dieu 1. Lay tung dong tu bao gia nguon neu con, khong thi mot dong gop."""
-	dong = d.get("dong_bao_gia") or []
 	# To tron nhieu muc thue thi KHONG duoc ghi mot con so phan tram o day:
 	# ghi "da gom VAT 8%" trong khi trong bang co ca dong 10% va dong 0% la
 	# noi sai voi khach. Truong hop do chi ghi "da gom VAT", con chi tiet
@@ -387,98 +396,14 @@ def _bang_hang(d):
 	vat = ""
 	if d.get("bg_gia_da_gom_vat") or flt(d.get("bg_thue_pt")):
 		if nhieu_muc:
-			vat = "<br>(đã gồm VAT)"
+			vat = "(đã gồm VAT)"
 		else:
 			from vagabond.thue_ban_ra import muc_theo_ngay
 
-			vat = "<br>(đã gồm VAT %s%%)" % (
+			vat = "(đã gồm VAT %s%%)" % (
 				_tien_vn(d.get("bg_thue_pt")) if flt(d.get("bg_thue_pt")) else _tien_vn(muc_theo_ngay(8, d.get("ngay_su_kien") or d.get("ngay_ky")))
 			)
-	def _th(vi, en, rong="", canh="center"):
-		return (
-			'<th style="border:1px solid #000;padding:5px 6px;text-align:%s;%s">'
-			"%s<div style=\"font-style:italic;color:#555;font-weight:normal;"
-			'font-size:10.5px">%s</div></th>' % (canh, rong, vi, en)
-		)
-
-	th = (
-		'<tr style="background:#f2f2f2">'
-		+ _th("STT", "No.", "width:36px")
-		+ _th("Tên hàng", "Description", "", "left")
-		+ _th("ĐVT", "Unit", "width:56px")
-		+ _th("Số lượng", "Qty", "width:62px")
-		+ _th("Đơn giá%s" % vat, "Unit price", "width:100px")
-		+ _th("Thành tiền%s" % vat, "Amount", "width:110px")
-		+ "</tr>"
-	)
-	hang = []
-	if dong:
-		for i, x in enumerate(dong, 1):
-			hang.append(
-				'<tr><td style="border:1px solid #000;padding:5px 6px;text-align:center">%d.</td>'
-				'<td style="border:1px solid #000;padding:5px 6px">%s</td>'
-				'<td style="border:1px solid #000;padding:5px 6px;text-align:center">%s</td>'
-				'<td style="border:1px solid #000;padding:5px 6px;text-align:center">%s</td>'
-				'<td style="border:1px solid #000;padding:5px 6px;text-align:right">%s</td>'
-				'<td style="border:1px solid #000;padding:5px 6px;text-align:right">%s</td></tr>'
-				% (i, _esc(x["ten_mon"]), _esc(x.get("dvt") or ""), _tien_vn(x["so_luong"]),
-				   _tien_vn(x["don_gia"]), _tien_vn(x["thanh_tien"]))
-			)
-	else:
-		hang.append(
-			'<tr><td style="border:1px solid #000;padding:5px 6px;text-align:center">1.</td>'
-			'<td style="border:1px solid #000;padding:5px 6px">%s</td>'
-			'<td style="border:1px solid #000;padding:5px 6px;text-align:center">Gói</td>'
-			'<td style="border:1px solid #000;padding:5px 6px;text-align:center">1</td>'
-			'<td style="border:1px solid #000;padding:5px 6px;text-align:right">%s</td>'
-			'<td style="border:1px solid #000;padding:5px 6px;text-align:right">%s</td></tr>'
-			% (_esc(d.get("ten") or "Hàng hoá theo báo giá đính kèm"),
-			   _tien_vn(d.get("gia_tri")), _tien_vn(d.get("gia_tri")))
-		)
-	tong = (
-		'<tr><td colspan="5" style="border:1px solid #000;padding:5px 6px;text-align:right;'
-		'font-weight:bold">TỔNG TIỀN%s'
-		'<div style="font-style:italic;color:#555;font-weight:normal;font-size:10.5px">'
-		"TOTAL</div></td>"
-		'<td style="border:1px solid #000;padding:5px 6px;text-align:right;font-weight:bold">%s</td></tr>'
-		% (vat.replace("<br>", " "), _tien_vn(d.get("gia_tri")))
-	)
-	# Ba dong khach hay hoi, in ngay duoi dong TONG TIEN (anh Viet
-	# 18/08/2026): *"nhieu khach ho yeu cau so tien truoc thue va so tien
-	# sau thue, so tien thue"*.
-	if tt0:
-		def _dong_cong(vi, en, tien, dam=False):
-			return (
-				'<tr><td colspan="5" style="border:1px solid #000;padding:4px 6px;'
-				'text-align:right;%s">%s'
-				'<div style="font-style:italic;color:#555;font-weight:normal;'
-				'font-size:10px">%s</div></td>'
-				'<td style="border:1px solid #000;padding:4px 6px;text-align:right;%s">%s</td></tr>'
-				% ("font-weight:bold" if dam else "", _esc(vi), _esc(en),
-				   "font-weight:bold" if dam else "", _tien_vn(tien))
-			)
-
-		muc = [m for m in tt0["theo_muc"] if flt(m["tien_hang"]) or flt(m["tien_thue"])]
-		tong += _dong_cong("Cộng tiền hàng chưa thuế", "Subtotal excluding VAT", tt0["tien_hang"])
-		if len(muc) > 1:
-			for m in muc:
-				tong += _dong_cong(
-					"Thuế GTGT %g%% trên %s" % (flt(m["thue_pt"]), _tien_vn(m["tien_hang"])),
-					"VAT %g%%" % flt(m["thue_pt"]), m["tien_thue"],
-				)
-			tong += _dong_cong("Cộng tiền thuế GTGT", "Total VAT", tt0["tien_thue"])
-		else:
-			tong += _dong_cong(
-				"Thuế GTGT %g%%" % (flt(muc[0]["thue_pt"]) if muc else 0),
-				"VAT", tt0["tien_thue"],
-			)
-		tong += _dong_cong(
-			"TỔNG CỘNG ĐÃ GỒM THUẾ", "Total including VAT", tt0["tong_cong"], dam=True
-		)
-	return (
-		'<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0">'
-		+ th + "".join(hang) + tong + "</table>"
-	)
+	return giay_ban_hang.bang_hang_hd(lam_sach(d), vat, _tien_vn)
 
 
 def _o_ben(nhan, nhan_en, b):
@@ -499,20 +424,7 @@ def _o_ben(nhan, nhan_en, b):
 		dong.append(("Email", "Email", b.get("email")))
 	if b.get("ngan_hang"):
 		dong.append(("Tài khoản", "Bank details", b.get("ngan_hang")))
-	than = "".join(
-		'<tr><td style="padding:2px 0;width:150px;vertical-align:top">%s'
-		'<div style="font-style:italic;color:#555;font-size:11px">%s</div></td>'
-		'<td style="padding:2px 0;vertical-align:top">: %s</td></tr>'
-		% (_esc(k), _esc(k_en), _br(v or "..........."))
-		for k, k_en, v in dong
-	)
-	return (
-		'<div style="margin:11px 0 3px">'
-		'<div style="font-weight:bold">%s</div>'
-		'<div style="font-style:italic;color:#555;font-size:11px">%s</div></div>'
-		'<table style="width:100%%;font-size:12px;border-collapse:collapse">%s</table>'
-		% (_esc(nhan), _esc(nhan_en), than)
-	)
+	return giay_ban_hang.ben_hd(nhan, nhan_en, [(k, k_en, _br(v)) for k, k_en, v in dong])
 
 
 def cau_dieu_2(tong, pt1, n1=3, n2=3):
@@ -534,8 +446,7 @@ def cau_dieu_2(tong, pt1, n1=3, n2=3):
 
 	def _dot(vi, en):
 		return (
-			'<div style="margin:4px 0 0 14px">%s</div>'
-			'<div style="margin:1px 0 0 14px;font-style:italic;color:#555">%s</div>'
+			'<div class="g-thut" style="margin-top:1.4mm">%s</div><div class="g-en g-thut">%s</div>'
 			% (vi, en)
 		)
 
@@ -640,13 +551,12 @@ def _en(chu):
 	chu = (chu or "").strip()
 	if not chu:
 		return ""
-	return '<div style="font-style:italic;color:#555;margin:1px 0 0">%s</div>' % chu
+	return '<div class="g-en">%s</div>' % chu
 
 
 def vi_en(vi, en, dam=False):
 	"""Mot cap cau Viet - Anh. THUAN."""
-	kieu = "font-weight:bold;" if dam else ""
-	return '<div style="%smargin:5px 0 0">%s</div>%s' % (kieu, vi, _en(en))
+	return '<div style="margin-top:1.8mm">%s</div>%s' % ("<b>%s</b>" % vi if dam else vi, _en(en))
 
 
 def _gach(vi, en):
@@ -656,8 +566,7 @@ def _gach(vi, en):
 	tiem, va anh Viet nhac lai 18/08/2026 cho rieng to hop dong.
 	"""
 	return (
-		'<div style="margin:5px 0 0 0;padding-left:14px;text-indent:-14px">- %s</div>'
-		'<div style="margin:1px 0 0 14px;font-style:italic;color:#555">%s</div>'
+		'<div class="g-gach">- %s</div><div class="g-en g-thut">%s</div>'
 		% (vi, en)
 	)
 
@@ -718,31 +627,13 @@ def _html(name):
 
 	def dieu(so_dieu, tua_vi, tua_en):
 		return (
-			'<div style="margin:14px 0 4px">'
-			'<div style="font-weight:bold;text-transform:uppercase">ĐIỀU %d: %s</div>'
-			'<div style="font-style:italic;color:#555;text-transform:uppercase">'
-			"ARTICLE %d: %s</div></div>" % (so_dieu, _esc(tua_vi), so_dieu, _esc(tua_en))
+			'<div class="g-muc" style="font-size:12.5pt">ĐIỀU %d: %s</div>'
+			'<div class="g-en">ARTICLE %d: %s</div>' % (so_dieu, _esc(tua_vi), so_dieu, _esc(tua_en))
 		)
 
 	ra = []
 	ra.append(
-		'<div style="text-align:center;line-height:1.5">'
-		'<div style="font-weight:bold;font-size:13px">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>'
-		'<div style="font-weight:bold;font-size:12.5px;text-decoration:underline">'
-		"Độc lập - Tự do - Hạnh phúc</div>"
-		'<div style="font-style:italic;color:#555;font-size:11.5px">'
-		"SOCIALIST REPUBLIC OF VIETNAM - Independence - Freedom - Happiness</div></div>"
-	)
-	ra.append(
-		'<div style="text-align:center;margin:18px 0 4px">'
-		'<div style="font-weight:bold;font-size:16px">HỢP ĐỒNG MUA BÁN HÀNG HÓA</div>'
-		'<div style="font-style:italic;color:#555;font-size:12.5px">GOODS SALE AND PURCHASE CONTRACT</div>'
-		'<div style="font-size:12px;margin-top:3px">Số / <i>No.</i>: %s</div></div>' % _esc(so)
-	)
-	ra.append(
-		'<div style="margin-top:12px;font-size:12px;line-height:1.6">'
-		"<b>Căn cứ:</b>"
-		'<div style="font-style:italic;color:#555">Pursuant to:</div>'
+		'<div class="g-doan"><b>Căn cứ:</b><div class="g-en">Pursuant to:</div>'
 		+ _gach(
 			"Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015 của Quốc hội nước "
 			"Cộng hòa Xã hội Chủ nghĩa Việt Nam;",
@@ -789,8 +680,7 @@ def _html(name):
 	)
 	ra.append(_bang_hang(d))
 	ra.append(
-		'<div style="margin-top:4px"><i>(Bằng chữ: %s./.)</i>'
-		'<div style="font-style:italic;color:#555">(In words: %s VND only.)</div></div>'
+		'<div style="margin-top:1.5mm">(Bằng chữ: %s./.)<div class="g-en">(In words: %s VND only.)</div></div>'
 		% (_chu_so_tien(tong), _tien_vn(tong))
 	)
 	if d.get("bao_gia") or d.get("phu_luc_scan"):
@@ -816,7 +706,7 @@ def _html(name):
 	ra.append(cau_dieu_2(tong, pt1, n1, n2))
 	if b.get("ngan_hang"):
 		ra.append(_gach("Thông tin chuyển khoản:", "Bank details:"))
-		ra.append('<div style="margin-left:14px">%s</div>' % _br(b["ngan_hang"]))
+		ra.append('<div class="g-thut">%s</div>' % _br(b["ngan_hang"]))
 	ra.append(
 		_gach(
 			"Chứng từ kèm theo: Hóa đơn giá trị gia tăng hợp lệ (cung cấp sau khi giao hàng).",
@@ -987,23 +877,21 @@ def _html(name):
 			"decision shall be final and binding on both Parties, and all related "
 			"costs shall be borne by the losing Party.",
 		)
-		+ _gach(
-			"Hợp đồng này có hiệu lực kể từ ngày ký, được lập thành 02 (hai) bản "
-			"có giá trị pháp lý như nhau, mỗi Bên giữ 01 (một) bản. Hợp đồng tự "
-			"động thanh lý khi hai Bên hoàn thành quyền và nghĩa vụ của mình.",
-			"This Contract takes effect from the signing date and is made in 02 "
-			"(two) counterparts of equal legal validity, each Party keeping 01 "
-			"(one). The Contract is automatically liquidated when both Parties "
-			"have fulfilled their rights and obligations.",
-		)
 	)
 
-	ra.append(
-		'<div style="text-align:right;margin-top:16px">'
-		'<div style="font-style:italic">Thành phố Hồ Chí Minh, %s</div>'
-		'<div style="font-style:italic;color:#555">Ho Chi Minh City, %s</div></div>'
-		% (_ngay_vn(d.get("ngay_ky") or nowdate()), _ngay_en(d.get("ngay_ky") or nowdate()))
+	# Câu hiệu lực đi cùng ô ký, để không có trang chỉ có chữ ký rời khỏi nội dung.
+	chot = _gach(
+		"Hợp đồng này có hiệu lực kể từ ngày ký, được lập thành 02 (hai) bản "
+		"có giá trị pháp lý như nhau, mỗi Bên giữ 01 (một) bản. Hợp đồng tự "
+		"động thanh lý khi hai Bên hoàn thành quyền và nghĩa vụ của mình.",
+		"This Contract takes effect from the signing date and is made in 02 "
+		"(two) counterparts of equal legal validity, each Party keeping 01 "
+		"(one). The Contract is automatically liquidated when both Parties "
+		"have fulfilled their rights and obligations.",
 	)
+
+	noi_ngay = '<div style="margin-top:6mm">Thành phố Hồ Chí Minh, %s</div><div class="g-en">Ho Chi Minh City, %s</div>' % (
+		_ngay_vn(d.get("ngay_ky") or nowdate()), _ngay_en(d.get("ngay_ky") or nowdate()))
 
 	# Khoi o ky. Anh Viet 18/08/2026: "tuyet doi khong duoc ghi Ms./Mr. va
 	# khong duoc lay mac dinh ten cua ban Sales" - nguoi ky thuong la Giam
@@ -1013,32 +901,20 @@ def _html(name):
 	cv_a = (d.get("chuc_vu_ky_a") or "").strip()
 	cv_b = (d.get("chuc_vu_ky_b") or "").strip()
 
-	def o_ky(nhan_vi, nhan_en, ten, chuc):
-		return (
-			'<td style="width:50%%;text-align:center;vertical-align:top">'
-			"<b>%s</b>"
-			'<div style="font-style:italic;color:#555;font-size:11px">%s</div>'
-			'<div style="font-size:11px"><i>(Ký, ghi rõ họ tên và đóng dấu)</i></div>'
-			'<div style="font-style:italic;color:#555;font-size:10.5px">'
-			"(Signature, full name and seal)</div>"
-			'<div style="height:78px"></div>'
-			'<div style="font-weight:bold">%s</div>'
-			'<div style="font-size:11px">%s</div></td>'
-			% (nhan_vi, nhan_en, _esc(ten) or "...........", _esc(chuc))
-		)
-
-	ra.append(
-		'<table style="width:100%%;margin-top:6px;font-size:12px;page-break-inside:avoid">'
-		"<tr>%s%s</tr></table>"
-		% (
-			o_ky("ĐẠI DIỆN BÊN A", "FOR AND ON BEHALF OF PARTY A", ky_a, cv_a),
-			o_ky("ĐẠI DIỆN BÊN B", "FOR AND ON BEHALF OF PARTY B", ky_b, cv_b),
-		)
+	quoc = (
+		'<div class="g-quoc" style="height:20mm"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập - Tự do - Hạnh phúc</b>'
+		'<div class="g-en">SOCIALIST REPUBLIC OF VIETNAM - Independence - Freedom - Happiness</div></div>'
 	)
-	return (
-		'<div style="font-family:%s;font-size:12.5px;line-height:1.55;color:#000">'
-		% FONT_TO
-	) + "".join(ra) + "</div>"
+	tua = (
+		'<div class="g-tin"><div style="font-size:14pt;font-weight:700">HỢP ĐỒNG MUA BÁN HÀNG HÓA</div>'
+		'<div class="g-en">GOODS SALE AND PURCHASE CONTRACT</div><div style="margin-top:1mm">Số / <i>No.</i>: <b>%s</b></div></div>' % _esc(so)
+	)
+	# Ô ký hợp đồng luôn trống: hai bên ký tay và đóng dấu, app không đặt chữ ký có sẵn vào đây.
+	cuoi = chot + noi_ngay + giay_ban_hang.ky_hd([
+		("ĐẠI DIỆN BÊN A", "FOR AND ON BEHALF OF PARTY A", don_dau_dai(ky_a), don_dau_dai(cv_a)),
+		("ĐẠI DIỆN BÊN B", "FOR AND ON BEHALF OF PARTY B", don_dau_dai(ky_b), don_dau_dai(cv_b)),
+	]) + mau_giay.chan(so)
+	return mau_giay.to_giay(("hợp", "đồng"), (72, 48), tua, "".join(ra), cuoi, False, mau_giay.logo_uri(), tren=quoc, gon=True)
 
 
 def _so_chu(n):
@@ -1108,50 +984,38 @@ def _khoi_phu_luc(name, so_hd):
 	tep = frappe.db.get_value(DT, name, "phu_luc_scan")
 	bg = frappe.db.get_value(DT, name, "bao_gia")
 	dau = (
-		'<div style="page-break-before:always"></div>'
-		'<div style="font-family:%s;text-align:center;font-weight:bold;'
-		'font-size:15px;margin:0 0 2px">PHỤ LỤC 01</div>'
-		'<div style="font-family:%s;text-align:center;font-style:italic;'
-		'color:#555;font-size:12px;margin:0 0 10px">APPENDIX 01</div>' % (FONT_TO, FONT_TO)
+		'<div style="page-break-before:always"></div><div class="vgb-g g-in" style="margin-bottom:6mm">'
+		'<div class="g-muc" style="margin-top:0">PHỤ LỤC 01</div><div class="g-en">APPENDIX 01</div>%s</div>'
 	)
 
 	if tep:
 		kieu, b64 = _anh_data(tep)
 		ghi = (
-			'<div style="font-family:%s;text-align:center;font-size:11.5px;margin:0 0 12px">'
-			"Bản báo giá đã được hai Bên xác nhận, là bộ phận không tách rời của "
-			"Hợp đồng số %s"
-			'<div style="font-style:italic;color:#555">The quotation confirmed by '
-			"both Parties, forming an integral part of Contract No. %s</div></div>"
-			% (FONT_TO, _esc(so_hd), _esc(so_hd))
+			"<div>Bản báo giá đã được hai Bên xác nhận, là bộ phận không tách rời của Hợp đồng số %s</div>"
+			'<div class="g-en">The quotation confirmed by both Parties, forming an integral part of Contract No. %s</div>'
+			% (_esc(so_hd), _esc(so_hd))
 		)
 		if b64 and kieu.startswith("image/"):
-			return dau + ghi + (
+			return dau % ghi + (
 				'<div style="text-align:center"><img src="data:%s;base64,%s" '
-				'style="max-width:100%%;max-height:250mm"></div>' % (kieu, b64)
+				'style="max-width:100%%;max-height:235mm"></div>' % (kieu, b64)
 			)
 		# Tep PDF hoac tep khong doc duoc: khong nhung vao duoc, nhung van
 		# phai noi ro cho nguoi doc biet ban da ky nam o dau.
-		return dau + ghi + (
-			'<div style="font-family:%s;text-align:center;font-size:12px;'
-			'border:1px dashed #888;padding:22px;margin-top:10px">'
-			"Bản báo giá đã ký được lưu kèm hồ sơ hợp đồng %s trên hệ thống."
-			'<div style="font-style:italic;color:#555">The signed quotation is '
-			"stored with contract record %s in the system.</div></div>"
-			% (FONT_TO, _esc(name), _esc(name))
-		)
+		return dau % (ghi + (
+			'<div class="g-doan">Bản báo giá đã ký được lưu kèm hồ sơ hợp đồng %s trên hệ thống.'
+			'<div class="g-en">The signed quotation is stored with contract record %s in the system.</div></div>'
+			% (_esc(name), _esc(name))
+		))
 
 	if bg and frappe.db.exists(DT_BG, bg):
 		from vagabond import bao_gia as mod_bg
 
-		return dau + (
-			'<div style="font-family:%s;text-align:center;font-size:11.5px;margin:0 0 4px">'
-			"Báo giá số %s, là bộ phận không tách rời của Hợp đồng số %s"
-			'<div style="font-style:italic;color:#555">Quotation No. %s, forming an '
-			"integral part of Contract No. %s</div></div>"
-			'<div style="font-family:%s;text-align:center;font-size:11px;color:#b3261e;'
-			'margin:0 0 12px">Bản hệ thống dựng, CHƯA có chữ ký hai bên.</div>'
-			% (FONT_TO, _esc(bg), _esc(so_hd), _esc(bg), _esc(so_hd), FONT_TO)
+		return dau % (
+			"<div>Báo giá số %s, là bộ phận không tách rời của Hợp đồng số %s</div>"
+			'<div class="g-en">Quotation No. %s, forming an integral part of Contract No. %s</div>'
+			"<div><b>Bản hệ thống dựng, CHƯA có chữ ký hai bên.</b></div>"
+			% (_esc(bg), _esc(so_hd), _esc(bg), _esc(so_hd))
 		) + mod_bg._html(d=dict(mod_bg._goi(_bao_gia_theo_hop_dong(
 			frappe.get_doc(DT_BG, bg),
 			frappe.db.get_value(DT, name, ["gia_tri", "ngay_su_kien", "ngay_ky"], as_dict=True),
@@ -1199,7 +1063,7 @@ def xuat_pdf(name, kem_phu_luc=1):
 	# ma ban PDF khong co bo chu do day du cho tieng Viet.
 	khung = (
 		"<html><head><meta charset='utf-8'>"
-		"<style>@page{margin:14mm 12mm}%s"
+		"<style>@page{margin:15mm}%s"
 		"body{margin:0}p{margin:5px 0}"
 		"table{page-break-inside:auto}tr{page-break-inside:avoid}</style>"
 		"</head><body>" % khung_style()

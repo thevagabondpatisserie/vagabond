@@ -227,7 +227,7 @@ Từ khoá: phiếu chi trả trước, phiếu trả trước, đính UNC trư�
 |---|---|---|
 | Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) hoặc Hồ sơ thanh toán | [[Đính kèm uỷ nhiệm chi]], [[Chọn tài khoản chi]], [[Chọn TK nhận]] |
 
-Phiếu trả trước dùng chung màn với hồ sơ thanh toán.
+Phiếu trả trước dùng chung màn, mẫu in với hồ sơ thanh toán.
 
 **Các bước**
 1. Mở phiếu trả trước. Thẻ đầu ghi trạng thái, số tiền, đơn mua, tỉ lệ trả trước, đã cấn và còn lại.
@@ -237,6 +237,7 @@ Phiếu trả trước dùng chung màn với hồ sơ thanh toán.
 5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
 6. Đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ. Chưa đủ thì kế toán bấm [[Xác nhận đã chuyển tiền]].
 7. Hoá đơn, phiếu giao hàng về: người lập phiếu, Thu mua hoặc Kế toán chọn tệp, bấm [[Lưu chứng từ vào phiếu]].
+8. In: bấm [[Xem tờ đề nghị]].
 
 **Lưu ý**
 - Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ. Tệp chứng từ khác mang tên "chung-tu".
