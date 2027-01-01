@@ -7,7 +7,7 @@ google_merchant.mon_dua_google); mã khác trả 404, không lộ hàng nội b�
 """
 import frappe
 
-from vagabond import don_web, google_merchant as gm, noi_dung_web, trang_khach
+from vagabond import don_web, google_merchant as gm, in_san_web, noi_dung_web, trang_khach
 
 
 def _nhan():
@@ -69,6 +69,10 @@ def get_context(context):
 	context.chu_dat_ban = e(gm.chu(nhan, "nut_dat_ban"))
 	context.chu_khach_si = e(gm.chu(nhan, "nut_khach_si"))
 	context.chu_thanh_vien = e(gm.chu(nhan, "nut_thanh_vien"))
+	# 01/01/2027 (anh Việt): trang Google dẫn khách tới có đủ ảnh, thẻ vị, ngày nhận và mức miễn phí giao như
+	# trang đặt bánh, cùng hàm vẽ với bản in sẵn của trang đó.
+	for o, v in in_san_web.khoi_trang_mon(m, nhan).items():
+		setattr(context, o, v)
 	context.chan_trang = trang_khach.chan_trang_html(
 		don_web.PHAP_NHAN, don_web.lien_he(), noi_dung_web.chinh_sach_dang_hien())
 	return context

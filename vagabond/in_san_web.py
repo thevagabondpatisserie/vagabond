@@ -487,6 +487,36 @@ def html_the_vi(vi, t):
 			e(x["ten"]), "<b>%s</b>" % e(x["luong"]) if x.get("luong") else "", "<p>%s</p>" % e(x["mo_ta"]) if x.get("mo_ta") else "", e(x["anh"]), e(x["ten"])) for x in vi))
 
 
+def khoi_trang_mon(m, nhan, bay=None):
+	"""THUẦN (01/01/2027): các khối của trang /mon/<bánh> vẽ từ nội dung thẻ Bánh và Mùa vụ (google_merchant.noi_dung_trang),
+	cùng câu chữ với html_mua_chi_tiet. Bánh không có phần nào thì khối đó rỗng, trang như cũ."""
+	w = m.get("web") or {}
+	t = _chu({"nhan": nhan})
+	bay = bay or datetime.datetime.now()
+	anhs = w.get("anhs") or []
+	ten = e(m["ten"])
+	ra = {"dai_anh": dai_anh(anhs, "mon-thumbs", t), "cac_anh": [e(u) for u in anhs] if len(anhs) > 1 else [],
+		"khoi_lich": "", "khoi_vi": "", "mo_ta": e(w.get("mo_ta") or m["mo_ta"])}
+	ra["nhan_anh"] = [e(t("anh_thu_tu", "Ảnh {so}", {"so": i + 1})) + ": " + ten for i in range(len(ra["cac_anh"]))]
+	dong = []
+	luat = chu_luat_loai(w, w.get("loai"), t)
+	if luat:
+		dong.append("%s %s." % (e(t("mv_luat_tieu", "Lịch nhận bánh:")), e(luat)))
+		han = han_mua(w, bay, t)
+		if han:
+			dong.append(e(han) + ".")
+	if w.get("hop"):
+		dong.append(e(cau_hop(w["hop"], t)))
+	if dong:
+		ra["khoi_lich"] = '<ul class="mon-lich">%s</ul>' % "".join("<li>%s</li>" % x for x in dong)
+	vi = [html_the_vi(w["vi"], t)] if w.get("vi") else []
+	for o, khoa, tieu in (("di_ung", "ct675_di_ung", "Thành phần dễ gây dị ứng"), ("bao_quan", "ct675_bao_quan", "Bảo quản và sử dụng")):
+		if w.get(o):
+			vi.append('<div class="mon-tt-them"><h2 class="h-sec">%s</h2><p>%s</p></div>' % (e(t(khoa, tieu)), e(w[o])))
+	ra["khoi_vi"] = "".join(vi)
+	return ra
+
+
 def html_mua_chi_tiet(d, nd, khoa, bay=None, duong_mon=""):
 	"""THUẦN: /in-season/<bánh>: màn In season và bảng chi tiết bánh đang mở (mau.js #sheetMua):
 	ảnh, tên, mô tả, nguyên liệu, dị ứng, bảo quản, các size và giá, lịch nhận. Tên bánh là link

@@ -110,6 +110,7 @@ def gop_mon(nhom, goc=GOC):
 				# v784: tên thẻ của món Đặc biệt tuần trên trang đặt bánh, để nút Đặt bánh mở đúng món.
 				"khoa_banh": str(m.get("khoa_banh") or ""),
 				"anhs": [u for u in (anh_tuyet_doi(x, goc) for x in m.get("anhs") or []) if u][:5],
+				"web": m.get("web") or {},
 				"vi": [{"ten": " ".join(x["ten"].split()), "chu": ". ".join(" ".join(c.split()).rstrip(". ") for c in (x.get("luong"), x.get("mo_ta")) if c)} for x in m.get("vi") or []]})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
@@ -220,13 +221,36 @@ def tim_theo_duong(ds, doan):
 	return trang_chinh(ds, m) if m else None
 
 
+def ten_tren_web(g):
+	"""THUẦN (01/01/2027): tên Marketing đặt ở ô Nhóm trên web của Mùa vụ, để trang /mon trùng tên với trang đặt
+	bánh. Thẻ gộp nhiều size thì trả "" (mỗi size giữ tên riêng), chưa đặt tên nhóm cũng vậy."""
+	g = g or {}
+	return str(g.get("ten") or "").strip() if g.get("gop") and len(g.get("sizes") or []) == 1 else ""
+
+
+def noi_dung_trang(d, g, m):
+	"""THUẦN (01/01/2027): phần trang /mon lấy chung nguồn với bảng chi tiết trên trang đặt bánh: bộ ảnh, mô tả, thẻ vị,
+	dị ứng, bảo quản, lịch nhận, mức miễn phí giao theo số hộp. Không đưa vào tệp gửi Google (mô tả ở thẻ Bánh
+	có câu ưu đãi, Google không nhận chữ khuyến mại trong mô tả sản phẩm)."""
+	if not g:
+		return {}
+	anhs = [u for u in g.get("anhs") or [] if u]
+	# Thẻ gộp nhiều size: ảnh của đúng size đang xem đứng đầu.
+	if anhs and len(g.get("sizes") or []) > 1 and m.get("anh"):
+		anhs = [m["anh"]] + [u for u in anhs if u != m["anh"]]
+	hop = d.get("mien_phi_hop")
+	return {"anhs": anhs[:5], "mo_ta": g.get("mo_ta") or "", "vi": g.get("vi_hinh") or [], "di_ung": g.get("di_ung") or "",
+		"bao_quan": g.get("bao_quan") or "", "loai": g.get("loai") or "", "luat": d.get("luat") or {}, "den_ngay": d.get("den_ngay") or "",
+		"hop": hop if hop and hop.get("ma") == m.get("ma") else None}
+
+
 def mon_theo_mua(d):
 	"""THUẦN: kết quả mua_vu.hang_theo_mua() thành danh sách bánh Theo mùa, mỗi bánh
 	kèm khoá thẻ của nó trên trang /in-season. Mô tả giữ như trước (ruột hộp, trống
 	thì câu mẫu): trang /mon/<mã> khách thấy không đổi."""
 	d = d or {}
 	nhom = {s.get("ma"): g for g in d.get("nhom") or [] for s in g.get("sizes") or []}
-	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
+	return [{"ma": m.get("ma"), "ten": ten_tren_web(nhom.get(m.get("ma"))) or m.get("ten"), "web": noi_dung_trang(d, nhom.get(m.get("ma")), m), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
 		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": (nhom.get(m.get("ma")) or {}).get("khoa") or "",
 		# 28/12/2026: bộ ảnh và các vị trong hộp, cho dữ liệu Product của Google.
 		"anhs": (nhom.get(m.get("ma")) or {}).get("anhs") or [], "vi": (nhom.get(m.get("ma")) or {}).get("vi_hinh") or []}
