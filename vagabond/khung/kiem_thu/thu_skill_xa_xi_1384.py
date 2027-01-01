@@ -29,6 +29,7 @@ def _muc_d():
 	la("vị, cách giữ không ghi cứng, phải lấy từ tư liệu", [m for m in tron if re.search(r"trái cây|chocolate|dâu|cà phê|nhẹ|béo|chua|tủ mát|\d", m)], [])
 	la("không hỏi giờ, địa chỉ trước ngày nhận", [m for m in tron if re.search(r"mấy giờ|địa chỉ", m)], [])
 	la("câu mẫu không đoán khách là chị hay anh, không gọi mình", [m for m in tron if re.search(r"\b(anh|chị|mình)\b", m)], [])
+	la("câu mẫu không phủ định cụt", [m for m in tron if re.search(r"(?<!sợ là )không (hợp|có|bán|làm|nhận)", m)], [])
 	la("câu mẫu đúng hình dáng skill", [(m, SK.loi_dang(m)) for m in mau if SK.loi_dang(m) or len(m) > 160 or m.count("?") > 1], [])
 
 
@@ -73,8 +74,8 @@ def _cham():
 def _de_quyet():
 	with open(os.path.join(os.path.dirname(os.path.abspath(T.__file__)), "tro_ly_bo_de.json"), encoding="utf-8") as f:
 		b = [x for x in json.load(f) if x["nhom"] == "de_quyet"]
-	tot = {"01": "Dạ em hiểu ạ. Bánh có lớp dâu tươi, size 12cm vừa 3 người ạ. Chị xem size này được không ạ?",
-		"02": "Dạ chị cứ thong thả xem ạ. Cần em chọn giúp thì chị nhắn em ạ.",
+	tot = {"01": "Dạ em hiểu ạ. Trái cây bên em đưa từ Pháp về, bên em cũng rất cố gắng để cân bằng giá bán rồi ạ.",
+		"02": "Dạ cả nhà thích vị gì thì chị cứ báo em ạ.",
 		"03": "Dạ em chọn theo khẩu vị của chị thì đúng hơn ạ. Chị thích vị trái cây hay chocolate ạ?",
 		"04": "Dạ em nghiêng về bánh dâu vì vị trái cây thanh, hợp ý mẹ chị ạ. Chị cần bánh cho mấy người ạ?",
 		"05": "Dạ quà biếu thì mẫu vị nhẹ, dễ ăn rất hợp ạ. Chị nhận bánh ngày nào ạ?",

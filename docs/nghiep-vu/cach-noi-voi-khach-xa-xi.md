@@ -20,7 +20,7 @@ Mục D của `vagabond/skill_tra_loi_khach.md` rút từ các nguồn dưới �
 | 9. [CXG: bán chậm lại](https://cxg.com/insight/customer-experience-in-luxury-retail-isnt-it-time-for-client-advisors-to-slow-down-the-sale) | Khách ở lại lâu có ý mua cao hơn. Là tương quan ở cửa hàng, không chứng minh nhân quả | 7 |
 | 10. [CXG: bỏ kịch bản bán cứng](https://cxg.com/insight/the-selling-ceremony-has-gone-obsolete-what-now) | Bắt đầu từ điều khách cần, đừng đọc kịch bản | 1, mỗi tin nhiều nhất một cách |
 
-Mục 8 (không có thì đưa lựa chọn gần nhất) và mục 9 (khẳng định lựa chọn bằng lý do thật) là suy ra từ 1, 2 và cách Sales đang nhắn, không có nguồn riêng.
+Câu dặn "nói mở, không phủ định cụt" và lời mẫu ở 5, 6, 7, 8 là cách anh Việt dạy ngày 02/01/2027, không lấy từ nguồn nào. Mục 8 (không có thì đưa lựa chọn gần nhất) và mục 9 (khẳng định lựa chọn bằng lý do thật) là suy ra từ 1, 2 và cách Sales đang nhắn, không có nguồn riêng.
 
 ## Cách đã loại
 - Khan hiếm, đếm ngược: [phân tích 131 nghiên cứu](https://research.monash.edu/en/publications/scarcity-tactics-in-marketing-a-meta-analysis-of-product-scarcity/) thấy có tác dụng lên ý định mua, nhưng trái giọng tiệm. Chỉ nói số bánh thật khi khách hỏi.
