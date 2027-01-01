@@ -92,7 +92,6 @@ class LoiNhap(ValueError):
 # mình với tin soạn sẵn; mỗi lần liên hệ ghi vào nhật ký hồ sơ. Không tốn phí
 # tin, không cần Zalo duyệt mẫu. Đây là NGUỒN DUY NHẤT của mẫu tin và kết quả
 # cuộc gọi: app nhận qua tong_quan, chỉ điền chỗ trống.
-HOTLINE = "0931 224 334"
 KENH_LIEN_HE = ("Gọi", "Zalo", "SMS")
 # (giá trị lưu, một dòng giải thích hiện dưới nút)
 KET_QUA_GOI = (
@@ -478,12 +477,13 @@ def cau_lien_he(kenh, ket_qua=None, mau=None):
 
 
 def mau_tin_app():
-	"""THUẦN: mẫu tin và kết quả cuộc gọi gửi cho app (app chỉ điền chỗ trống)."""
+	"""Mẫu tin và kết quả cuộc gọi gửi cho app (app chỉ điền chỗ trống)."""
+	from vagabond import thu_khung
 	return {
 		"mau_tin": [{"k": m[0], "ten": m[1], "p": m[2], "noi_dung": m[3]} for m in MAU_TIN],
 		"mau_theo_trang_thai": dict(MAU_THEO_TRANG_THAI),
 		"ket_qua_goi": [{"k": k, "p": p} for k, p in KET_QUA_GOI],
-		"hotline": HOTLINE,
+		"hotline": thu_khung.hotline(),
 	}
 
 
