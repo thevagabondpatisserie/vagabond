@@ -51,8 +51,8 @@ def _cham():
 
 @ca("v1331 hạn việc đếm lùi từ ngày mở bán, KHÔNG đặt hạn trong quá khứ; ngày trống hay đã qua thì một tuần nữa")
 def _han():
-	la("đủ ngày", [(T.han_viec(v[0], D(7), NAY) - D(7)).days for v in T.VIEC], [-5, -5, -3, -2, -1, -1, 0])
-	la("gấp", [T.han_viec(v[0], D(1), NAY) for v in T.VIEC], [D(0)] * 6 + [D(1)])
+	la("đủ ngày", [(T.han_viec(v[0], D(7), NAY) - D(7)).days for v in T.VIEC], [-5, -3, -5, -3, -2, -1, -1, 0])
+	la("gấp", [T.han_viec(v[0], D(1), NAY) for v in T.VIEC], [D(0)] * 7 + [D(1)])
 	la("ngày mở bán", [T.ngay_mo_ban(x, NAY) for x in (D(3), NAY, D(-1), None)], [(D(3), 0), (NAY, 0), (D(7), 1), (D(7), 1)])
 	la("mỗi việc có bộ phận", {v[1] for v in T.VIEC}, set(T.PHONG) & set(T.TEN_BP))
 

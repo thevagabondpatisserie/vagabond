@@ -1566,6 +1566,11 @@
     }, v => (v ? 'Khách thấy bánh này khi có tồn hoặc nhận đặt' : (bSua.anh.length ? 'Khách không thấy bánh này. ERP và Pancake không đổi' : 'Thêm ảnh rồi bật, khách mới thấy')));
     ct.dataset.congTacBanh = '1';
     if (!x.mua_vu) g.append(ct);
+    if (x.tu_bat_ngay && x.trang_thai !== DANG_HIEN) {
+      const hen = tao('p', 'bt-chu-phu', 'Món mới: hệ thống tự bật Hiện trên web ngày ' + x.tu_bat_ngay.split('-').reverse().join('/') + ' khi đủ ảnh, giá, mô tả, dị ứng, bảo quản. Bật sớm hơn cũng được. Đã tự bật hoặc tự ẩn ở đây thì hệ thống không can thiệp nữa.');
+      hen.dataset.tuBat = '1';
+      g.append(hen);
+    }
     const hang = tao('div', 'bt-hang-nut');
     const luu = tao('button', 'bt-nut chinh', 'Lưu bánh'); luu.type = 'button'; luu.dataset.luuBanh = '1';
     luu.onclick = () => luuBanh(x.khoa);

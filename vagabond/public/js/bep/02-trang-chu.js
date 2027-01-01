@@ -2546,7 +2546,7 @@ function btbBuoc(v) {
   return +v.cua_toi ? '<div style="margin-top:8px">' + than + '</div>' : '<details style="margin-top:4px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#1F3FA8;cursor:pointer">' + (con ? 'Xem ' + con + ' bước còn phải làm' : 'Xem các bước') + '</summary>' + than + '</details>';
 }
 /* Nút của một bước: đóng thẻ rồi mở đúng phiếu, hoặc phiếu mới điền sẵn món. Quyền do màn đó tự kiểm. */
-async function btbMoBuoc(m, hop) {
+async function btbMoBuoc(m, hop, moi) {
   if (m.k === 'chep') { try { await navigator.clipboard.writeText(m.chu); toast('Đã chép. Mở app giao hàng rồi dán vào.', 3000); } catch (e) { toast('Máy không cho chép. Chọn chữ trên thẻ món rồi chép tay.', 4000); } return; }
   if (m.k === 'anh') return rndXemAnh(m.url);
   if (m.k === 'web') return window.open('/bien-tap-web?banh=' + encodeURIComponent(m.khoa || ''), '_blank', 'noopener');
@@ -2554,6 +2554,7 @@ async function btbMoBuoc(m, hop) {
     busy(1);
     try { m = { k: 'bai', ma: (await api('vagabond.mon_moi_buoc.soan_bai', { ma: m.ma })).ma }; busy(0); } catch (e) { busy(0); return toast(errMsg(e), 5000); }
   }
+  if (m.k === 'an_toan') return dxmXacNhanAt(m, moi);
   hop.dong();
   if (m.k === 'dxct') return dxMo(m.ma);
   if (m.k === 'dxct_moi') return dxMoi({ ten_banh: m.ten, sizes: m.sizes });
@@ -2603,7 +2604,7 @@ async function btbXemMon(x) {
     if (t('mngay')) return pickDate(d.ngay_ban, function (v) { if (v && v !== d.ngay_ban) goi('doi_ngay', { ma: x.tin, ngay: v }, 'Đã dời ngày mở bán. Hạn các việc chưa xong tính lại theo ngày mới.'); }, 'Ngày mở bán');
     if ((n = t('mb') || n) && n.hasAttribute('data-mb')) {
       var b = d.viec.filter(function (v) { return v.ma === n.getAttribute('data-mm'); })[0].buoc[+n.getAttribute('data-mb')].mo;
-      return b.k === 'dua_web' ? goi('dua_web', { ma: b.ma }, 'Đã đưa vào trình biên tập web. Giờ tải ảnh, viết mô tả.', 'vagabond.mon_moi_buoc.') : btbMoBuoc(b, hop);
+      return b.k === 'dua_web' ? goi('dua_web', { ma: b.ma }, 'Đã đưa vào trình biên tập web. Giờ tải ảnh, viết mô tả.', 'vagabond.mon_moi_buoc.') : btbMoBuoc(b, hop, function (k) { d = k; hop.ve(); });
     }
     if (!n) return;
     var viec = n.getAttribute('data-mv'), ma = n.getAttribute('data-mm');

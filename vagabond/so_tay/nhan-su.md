@@ -1590,6 +1590,7 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa.
 - Chốt két: người về sau cùng ở quầy. Còn đồng nghiệp làm tiếp thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
+- Công thức món mới: xem mục Món mới chưa có công thức thì chưa Ra ca.
 
 **Chỉ nhắc, vẫn Ra ca được:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
 
@@ -1973,12 +1974,29 @@ Từ khoá: việc mở bán, hộp đế tem, yêu cầu mua hộp, đưa món 
 3. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]]. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
 
 **Lưu ý**
-- Công thức, ảnh, web, bài đăng: hệ thống tự đánh dấu, không có nút Đã xong.
+- Công thức, dị ứng, ảnh, web, bài đăng: hệ thống tự đánh dấu, không có nút Đã xong.
 - Hệ thống không tự gửi phiếu nào. [[Soạn bài]] tạo bài nháp, [[Đưa vào web]] tạo bánh trong trình biên tập, khách chưa thấy.
 - Dòng ghi Tên ghi cùng số đo thì mở hàng xem có vừa bánh không rồi mới đặt.
-- 9 giờ sáng nhắc người phụ trách từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý, trễ 3 ngày thêm giám đốc. Chỉ nhắc, không chặn bán.
+- 9 giờ sáng nhắc người phụ trách từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý, trễ 3 ngày thêm giám đốc. Không chặn bán.
 - Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
 - Món thêm size: công thức, ảnh, hộp đế tem, mở bán trên app mở lại để làm cho mã mới.
+
+## Món mới chưa có công thức thì chưa Ra ca
+Từ khoá: công thức món mới, chưa ra ca được, giữ ra ca, chụp phiếu công thức, duyệt công thức, khoá ra ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kế toán giá thành | Nhân sự, thẻ Việc của ca, dòng Công thức món mới | Chạm vào dòng đó |
+
+**Các bước**
+1. Bếp: chạm dòng Công thức món mới, mở thẻ món, bấm [[Lập phiếu]]. Chụp trang sổ công thức, soát số gram, bấm Gửi Kế toán. Đủ mọi size là Ra ca được.
+2. Kế toán giá thành: chạm dòng đó để mở phiếu Bếp gửi từ hôm trước, duyệt hoặc trả lại là Ra ca được.
+3. Kẹt thật thì bấm Không làm được, ghi lý do, vẫn Ra ca. Quản lý xem lý do.
+
+**Lưu ý**
+- Chỉ giữ người phụ trách: người đã nhận, được giao, người lần trước làm, hoặc quản lý Bếp. Không giữ cả bếp.
+- Chỉ giữ từ ngày hạn, tức năm ngày trước ngày mở bán. Phiếu gửi trong ngày thì chưa giữ Kế toán.
+- Quản lý tắt ở Giao việc tự động, mục Việc trên hệ thống trước khi Ra ca, dòng Công thức món mới.
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không
 Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy

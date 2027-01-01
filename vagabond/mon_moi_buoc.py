@@ -3,7 +3,7 @@
 
 Anh: bấm vào việc "vẫn chỉ mang tính chất là thông báo việc, chứ không có tính chất là đề xuất hành động cho người làm, mở các phiếu liên quan".
 Mỗi bước là {chu, phu, tt, nut, mo}. tt: xong, thieu (còn phải làm), xem (người tự xem). mo: app mở phiếu đang có, hoặc phiếu mới điền sẵn món.
-Tệp này CHỈ ĐỌC, không tạo phiếu nào; phiếu do người bấm trên đúng màn của nó, quyền kiểm ở màn đó. Riêng hai cửa ngõ cuối tệp ghi khi người bấm nút."""
+Tệp này CHỈ ĐỌC, không tạo phiếu nào; phiếu do người bấm trên đúng màn của nó, quyền kiểm ở màn đó. Riêng ba cửa ngõ cuối tệp ghi khi người bấm nút."""
 
 import datetime
 
@@ -38,7 +38,7 @@ def _nhan(mon, s):
 
 def cua_viec(v, mon, ng):
 	"""Các bước của một việc. Một nguồn đọc hỏng thì việc đó chỉ còn câu cách làm, không mất cả thẻ."""
-	ham = {"cong_thuc": _cong_thuc, "anh": _anh, "hop_tem": _hop_tem, "web": _web, "bai_dang": _bai_dang, "nem": _nem, "app_giao": _app_giao}[v.viec]
+	ham = {"cong_thuc": _cong_thuc, "an_toan": _an_toan, "anh": _anh, "hop_tem": _hop_tem, "web": _web, "bai_dang": _bai_dang, "nem": _nem, "app_giao": _app_giao}[v.viec]
 	diem = "vgb_mon_moi_buoc"
 	frappe.db.savepoint(diem)
 	try:
@@ -56,7 +56,7 @@ def phieu_cong_thuc(mon):
 	from vagabond import de_xuat_cong_thuc as D
 
 	goc = T.chu(mon["ten"])
-	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai", "du_lieu"], order_by="modified desc", limit_page_length=0)
+	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai", "du_lieu", "modified"], order_by="modified desc", limit_page_length=0)
 		if T.chu(size_mon.tach_ten(p.ten_banh)[0]) == goc]
 	for p in ds:
 		p.sizes = D.doc_du_lieu(p.du_lieu)["sizes"]
@@ -96,12 +96,65 @@ def _cong_thuc(v, mon, ng):
 	return ra
 
 
+def da_gui_cong_thuc(mon):
+	"""Bếp đã gửi phiếu công thức cho đủ size chưa. Size đã có công thức thì không cần phiếu."""
+	from vagabond import de_xuat_cong_thuc as D
+
+	co = set(frappe.get_all("BOM", filters={"item": ["in", _ma(mon) or [""]], "docstatus": ["<", 2]}, pluck="item", limit_page_length=0))
+	ds = [p for p in phieu_cong_thuc(mon) if p.trang_thai in (D.TT_CHO, D.TT_DA_TAO, D.TT_XONG)]
+	return bool(mon["sizes"]) and all(s["ma"] in co or any(_phieu_co_size(p, s) for p in ds) for s in mon["sizes"])
+
+
+# ------------------------------------------------------------- Dị ứng, bảo quản, hạn dùng
+
+def _dat_an_toan(mon):
+	"""(đang ghi trên món, phần công thức suy ra, {mã: còn thiếu}). Ô món chưa có thì lấy theo phiếu Đề xuất món mới."""
+	from vagabond import an_toan_mon as at
+
+	dat, suy, thieu = {"di_ung": "", "moc_han": "", "han_gio": 0, "bao_quan": ""}, set(), {}
+	xn = None
+	for ma in _ma(mon):
+		d = at.doc_mon(ma)
+		tt = d["tt"]
+		suy |= set(d["di_ung"]["co"])
+		thieu[ma] = at.thieu_cho_khach(tt, d["di_ung"])
+		xn = tt["co_xn"] if xn is None and tt.get("co_xn") is not None else xn
+		dat["moc_han"] = dat["moc_han"] or (tt["moc"] if tt["moc"] != at.KHAC else "") or ""
+		dat["bao_quan"] = dat["bao_quan"] or (tt["bao_quan"] if tt["bao_quan"] != at.KHAC else "") or ""
+		dat["han_gio"] = dat["han_gio"] or cint(tt["chang"].get("chinh"))
+	p = mon.get("phieu") or {}
+	for o in ("moc_han", "bao_quan", "han_gio"):
+		dat[o] = dat[o] or p.get(o) or dat[o]
+	khai = set(xn or []) if xn is not None else set((p.get("di_ung") or "").split(",")) - {"", at.KHONG_CO}
+	co = [m for m in at.MA_DI_UNG if m in khai | suy]
+	dat["di_ung"] = ",".join(co) or (at.KHONG_CO if xn is not None or p.get("di_ung") else "")
+	return dat, [m for m in at.MA_DI_UNG if m in suy], thieu
+
+
+def _an_toan(v, mon, ng):
+	from vagabond import an_toan_mon as at
+	from vagabond.de_xuat_mon import danh_muc_khach
+
+	dat, suy, thieu = _dat_an_toan(mon)
+	dm, con = danh_muc_khach(), sorted({x for ds in thieu.values() for x in ds})
+	ten = {k: {x["ma"]: x["ten"] for x in dm[k]} for k in ("di_ung", "moc", "bao_quan")}
+	du = {x: not {"dị ứng", "đối chiếu dị ứng với công thức"} & set(con) if x == "di_ung" else x not in con for x in ("di_ung", "bảo quản", "hạn dùng")}
+	co = [ten["di_ung"][m] for m in dat["di_ung"].split(",") if m in ten["di_ung"]]
+	tu_phieu = bool((mon.get("phieu") or {}).get("di_ung"))
+	phu = {"di_ung": "%s%s." % ("Người đề xuất khai: " if tu_phieu else "Theo công thức: " if co else "", _ke(co) if co else "không có nhóm nào" if dat["di_ung"] else "Chưa ai khai"),
+		"bảo quản": ten["bao_quan"].get(dat["bao_quan"], "Chưa chọn") + ".", "hạn dùng": "%s từ lúc %s." % (at.gio_ra_chu(dat["han_gio"]), ten["moc"].get(dat["moc_han"], "").lower()) if dat["han_gio"] and dat["moc_han"] else "Chưa chọn."}
+	ra = [_b(chu, phu[o], XONG if du[o] else THIEU) for o, chu in (("di_ung", "Nhóm dị ứng"), ("bảo quản", "Bảo quản"), ("hạn dùng", "Hạn dùng"))]
+	if con:
+		ra.insert(0, _b("Xem lại rồi xác nhận một lần cho cả món", "Phần đã biết được chọn sẵn. Khách có dị ứng sẽ đọc phần này, chọn cho đúng với công thức thật.", THIEU, "Xác nhận", k="an_toan", ma=v.name, ten=mon["ten"], dat=dat, suy=suy, dm=dm))
+	return ra
+
+
 # ------------------------------------------------------------- Ảnh, web, bài đăng
 
 def _the_web(mon):
 	from vagabond import banh_web as W
 
-	r = frappe.db.get_value(W.DT, {"khoa": W.khoa_banh(mon["ten"])}, ["khoa", "trang_thai", "anh", "mo_ta", "ma_hang"], as_dict=True)
+	r = frappe.db.get_value(W.DT, {"khoa": W.khoa_banh(mon["ten"])}, ["khoa", "trang_thai", "anh", "mo_ta", "ma_hang", "tu_bat_ngay"], as_dict=True)
 	return W, r, [m for m in _ma(mon) if not r or m not in W.tach_dong(r.ma_hang)]
 
 
@@ -130,9 +183,17 @@ def _anh(v, mon, ng):
 def _web(v, mon, ng):
 	W, r, sot = _the_web(mon)
 	ra, r0 = [_buoc_the_web(v, r, sot)], r or frappe._dict(anh="", mo_ta="", trang_thai="", khoa="")
-	for chu, phu, xong in (("Ảnh bìa", "Ảnh đầu tiên là ảnh khách thấy.", bool(W.doc_anh(r0.anh))), ("Mô tả cho khách đọc", "Hai ba câu: vị chính, lớp bánh, dùng lúc nào. Thành phần: %s." % (_ke(size_mon.tach_thanh_phan(mon["thanh_phan"])) or "phiếu chưa ghi"), bool((r0.mo_ta or "").strip())),
-			("Bật Hiện trên web rồi Lưu bánh", "Nên bật đúng ngày mở bán.", W.hien_duoc(r0))):
+	for chu, phu, xong in (("Ảnh bìa", "Ảnh đầu tiên là ảnh khách thấy.", bool(W.doc_anh(r0.anh))), ("Mô tả cho khách đọc", "Hai ba câu: vị chính, lớp bánh, dùng lúc nào. Thành phần: %s." % (_ke(size_mon.tach_thanh_phan(mon["thanh_phan"])) or "phiếu chưa ghi"), bool((r0.mo_ta or "").strip()))):
 		ra.append(_b(chu, "" if xong else phu, XONG if xong else THIEU, "" if xong or sot else "Mở bánh này", k="web", khoa=r0.khoa))
+	if W.hien_duoc(r0):
+		return ra + [_b("Khách đang thấy bánh trên web", "", XONG)]
+	if not r0.get("tu_bat_ngay"):
+		return ra + [_b("Bật Hiện trên web rồi Lưu bánh", "Bánh này hệ thống không tự bật: đã có người tự bật hoặc tự ẩn.", THIEU, "" if sot else "Mở bánh này", k="web", khoa=r0.khoa)]
+	from vagabond import mon_moi_web
+
+	con = mon_moi_web.thieu(mon, r0)
+	cho = ["%s (%s)" % (_ke(con[k]), bp) for k, bp in (("gia", "giá bán, Kế toán"), ("an_toan", "Bếp xác nhận")) if k in con]
+	ra.append(_b("Hệ thống tự bật ngày %s" % _ngay(max(getdate(r0.tu_bat_ngay), getdate())), ("Còn chờ %s. " % "; ".join(cho) if cho else "") + "Muốn khách thấy sớm hơn thì tự bật Hiện trên web. Không muốn đưa lên web thì bấm Không cần.", XEM))
 	return ra
 
 
@@ -262,7 +323,7 @@ def _app_giao(v, mon, ng):
 		_b("Mở app như khách, tìm tên món", "Thấy món, đúng giá, đúng ảnh ở cả hai app thì bấm Đã xong.", XEM)]
 
 
-# ------------------------------------------------------------- hai nút có ghi
+# ------------------------------------------------------------- ba nút có ghi
 
 def _khoa(ma, viec):
 	from vagabond import mon_moi as M
@@ -283,6 +344,33 @@ def dua_web(ma=None):
 	W._quyen_dua()
 	for m in sot:
 		W.dua_len_web(m)
+	return M._cho_man(t)
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_an_toan(ma=None, du_lieu=None):
+	"""Bếp xác nhận dị ứng, bảo quản, hạn dùng một lần cho mọi mã của món. Không bỏ được nhóm mà công thức đang có."""
+	import json
+
+	from vagabond import an_toan_mon as at, mon_moi as M
+
+	v, t, mon = _khoa(ma, ("an_toan",))
+	if not M._duoc(v, M._Nguoi())[0]:
+		frappe.throw("Phần dị ứng, bảo quản do Bếp xác nhận. Nhờ quản lý Bếp giao việc này cho bạn.", frappe.PermissionError)
+	try:
+		d = json.loads(du_lieu or "{}")
+		x = at.chuan_xac_nhan(d if isinstance(d, dict) else {})
+	except ValueError as e:
+		frappe.throw(str(e))
+	if not (x["di_ung"] and x["moc_han"] and x["han_gio"] and x["bao_quan"]):
+		frappe.throw("Chọn đủ nhóm dị ứng, mốc tính hạn, số giờ và cách bảo quản. Món không có nhóm dị ứng nào thì chọn Không có nhóm nào.")
+	_dat, suy, _thieu = _dat_an_toan(mon)
+	bo = [m for m in suy if m not in x["di_ung"].split(",")]
+	if bo:
+		ten = {a: b for a, b, _c in at.DI_UNG}
+		frappe.throw("Công thức đang có nguyên liệu chứa: %s. Chọn lại nhóm này; nếu nhãn nguyên liệu sai thì sửa nhãn ở Hướng dẫn chế biến." % _ke(ten[m] for m in bo))
+	for m in _ma(mon):
+		at.ghi_xac_nhan(m, x)
 	return M._cho_man(t)
 
 

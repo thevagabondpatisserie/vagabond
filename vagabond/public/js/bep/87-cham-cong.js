@@ -756,6 +756,8 @@ function ccMoManHt(mo) {
   mo = mo || {};
   if ((mo.ds || []).length) return ccChonPhieuHt(mo);
   if (mo.loai === 'chot_ket') return go(scrPosChonQuay);
+  if (mo.loai === 'mon_moi') return btbMoThe(mo.ma);
+  if (mo.loai === 'dxct') return dxMo(mo.ma);
   if (mo.loai === 'khach_cho') return go(scrHopThu);
   if (mo.loai === 'dem_mua') { location.href = '/kiem-banh?diem=SALES&dem=1'; return; }
   if (mo.loai === 'don_hang') return vgbGo('QLDT');

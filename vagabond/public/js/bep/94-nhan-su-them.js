@@ -513,7 +513,7 @@ function cvCaiDs() {
       ccChip(+q.hoat_dong ? 'Đang bật' : 'Đã tắt', +q.hoat_dong ? 'g' : 'x') + '</div>';
   }).join('') + '</div>';
 }
-/* v1163: tám việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). */
+/* v1163: các việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). */
 function cvTheHt(kq) {
   var ht = ((kq || {}).cv || {}).he_thong || {}, ds = (kq || {}).viec_ht || [];
   if (!ds.length) return '';

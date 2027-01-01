@@ -31,9 +31,9 @@ def _bat(**cd):
 
 @ca("v1163: tám việc, khoá được đúng ba; lúc mới lên bản này là khoá 3, nhắc 5; ba việc Sales của v1229 tắt sẵn; chưa có mốc thì coi như tắt")
 def _cai_dat():
-	la("tám việc cộng ba việc Sales, ba khoá", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.KHOA_DUOC), set(ht.NGUON) == set(ht.MA)), (8, ["chot_ket", "giao_hang", "nhan_hang"], True))
+	la("chín việc cộng ba việc Sales, bốn khoá", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.KHOA_DUOC), set(ht.NGUON) == set(ht.MA)), (9, ["chot_ket", "cong_thuc_moi", "giao_hang", "nhan_hang"], True))
 	md = ht.lay(ht.mac_dinh(BG))
-	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [1] * 5 + [2] * 3)
+	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [1] * 5 + [2] * 4)
 	la("việc Sales tắt cho tới khi bật Tự giao", [md[ma]["che_do"] for ma in ht.MA_SALES], [0, 0, 0])
 	la("chưa bật bao giờ", {x["che_do"] for x in ht.lay(None).values()} | {x["che_do"] for x in cv.lay_cai_dat({})["he_thong"].values()}, {0})
 	la("thiếu mốc là tắt, chế độ lạ là tắt, việc nhắc không thành khoá",

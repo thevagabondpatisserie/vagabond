@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1331: món mới tự lan chạy THẬT: duyệt mã là có thẻ và bảy việc; ba câu hỏi; quyền từng việc; app tự kiểm; nhắc theo bậc, mỗi ngày một lần.
+"""Bench v1331: món mới tự lan chạy THẬT: duyệt mã là có thẻ và tám việc; ba câu hỏi; quyền từng việc; app tự kiểm; nhắc theo bậc, mỗi ngày một lần.
 Món, người, bộ phận đều do ca tạo; không gửi gì ra ngoài."""
 
 import datetime
@@ -11,7 +11,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import getdate
 
-from vagabond import bang_tin as B, cham_cong as cc, de_xuat_mon as dx, mon_moi as M, mon_moi_thuan as T
+from vagabond import bang_tin as B, cham_cong as cc, de_xuat_mon as dx, mon_moi as M, mon_moi_thuan as T, size_mon
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_bang_tin_1262 import _chan, _don, _la_ai
@@ -43,6 +43,7 @@ def _duyet(w, ngay, ten=None, k="cm:12"):
 	tin = r["the_mon"]
 	_don(B.DT, {"name": tin})
 	_don(M.DT, {"tin": tin})
+	_don("Vagabond Banh Web", {"ten": size_mon.tach_ten(r["ten_mon"])[0]})
 	return r, tin
 
 
@@ -51,7 +52,7 @@ def _dung_het(d):
 	return {"ten": m["ten"], "tp": m["thanh_phan"].split("; ")[:3], "gia": {"k": m["sizes"][0]["k"], "gia": str(m["sizes"][0]["gia"])}}
 
 
-@ca("v1331 thật: duyệt mã là thẻ món lên bảng kèm bảy việc đúng hạn; hai phiếu cùng món một thẻ; trả lời đúng cả ba mới thuộc, sai thì mai mới hỏi lại; người đề xuất không phải trả lời")
+@ca("v1331 thật: duyệt mã là thẻ món lên bảng kèm tám việc đúng hạn; hai phiếu cùng món một thẻ; trả lời đúng cả ba mới thuộc, sai thì mai mới hỏi lại; người đề xuất không phải trả lời")
 def _lan():
 	w, ngay, bao, gui = _the_gioi(), getdate() + datetime.timedelta(days=10), [], []
 	hs, _nv, bp, _ho = _nguoi("MM" + uuid.uuid4().hex[:5], 1)
@@ -62,7 +63,7 @@ def _lan():
 		la("báo một lần", bao, [tin])
 		t = frappe.db.get_value(B.DT, tin, B.O, as_dict=True)
 		la("thẻ đứng tên người đề xuất, hạn là ngày mở bán", (t.ghim_boi, getdate(t.han), t.pham_vi, t.mon), (w["nguoi"], ngay, B.CONG_TY, r["name"]))
-		la("bảy việc đếm lùi", [(v.viec, (getdate(v.han) - ngay).days) for v in M._viec(tin)], [(v[0], -v[3]) for v in T.VIEC])
+		la("tám việc đếm lùi", [(v.viec, (getdate(v.han) - ngay).days) for v in M._viec(tin)], [(v[0], -v[3]) for v in T.VIEC])
 		moc = lambda ma_: next(v for v in M._viec(tin) if v.viec == ma_)  # noqa: E731
 		dung("size đầu có ảnh, hệ thống tự đánh dấu", bool(moc("anh").xong_luc and moc("anh").may))
 		for x in ("hop_tem", "nem"):
@@ -72,7 +73,7 @@ def _lan():
 			r2, tin2 = _duyet(w, None, k="cm:16")
 		la("thêm size: việc theo từng mã mở lại, người đã làm giữ tiếp; việc của cả món giữ nguyên", (bool(moc("anh").xong_luc), bool(moc("hop_tem").xong_luc), moc("hop_tem").nguoi, bool(moc("nem").xong_luc)), (False, False, w["khac"], True))
 		frappe.db.set_value(M.DT, moc("nem").name, {"xong_luc": None, "xong_boi": None})
-		la("phiếu thứ hai của món không ra thẻ thứ hai, không báo lại", (tin2, bao, frappe.db.count(M.DT, {"tin": tin})), (tin, [tin], 7))
+		la("phiếu thứ hai của món không ra thẻ thứ hai, không báo lại", (tin2, bao, frappe.db.count(M.DT, {"tin": tin})), (tin, [tin], 8))
 		nv = _tk("nv1331", ["Employee"])
 		d = _la_ai(nv, lambda: M.the(tin))
 		la("thẻ gom hai size", [(s["ma"], s["gia"]) for s in d["mon"]["sizes"]], [(x["cac_size"][0]["ma_mon"], 420000) for x in (r, r2)])
@@ -188,7 +189,7 @@ def _buoc():
 		thay = viec(mk)
 		dung("việc nào còn mở cũng có bước", all(v["buoc"] for v in thay.values() if not v["xong"]))
 		la("xem bước không tạo phiếu nào", dem(), truoc)
-		la("người ngoài bộ phận không thấy bước", [v["buoc"] for v in viec(_tk("la1331", ["Employee"])).values()], [[]] * 7)
+		la("người ngoài bộ phận không thấy bước", [v["buoc"] for v in viec(_tk("la1331", ["Employee"])).values()], [[]] * 8)
 		mo = lambda viec_, k: next((b for b in viec(mk)[ma[viec_]]["buoc"] if b["mo"] and b["mo"]["k"] == k), None)  # noqa: E731
 		ct = mo("cong_thuc", "dxct_moi")
 		la("lập công thức điền sẵn tên và size", (ct["tt"], ct["mo"]["ten"], ct["mo"]["sizes"]), ("thieu", ten, ["12"]))

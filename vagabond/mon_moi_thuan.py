@@ -17,16 +17,17 @@ TEN_BP = {BEP: "Bếp", THU_MUA: "Thu mua", MARKETING: "Marketing", SALES: "Sale
 # (mã, bộ phận, việc, số ngày trước ngày mở bán phải xong, hệ thống tự kiểm được không, cách làm)
 VIEC = (
 	("cong_thuc", BEP, "Nhập công thức cho đủ các mã", 5, 1, "Hệ thống tự đánh dấu khi mọi mã đều có công thức đã duyệt."),
+	("an_toan", BEP, "Xác nhận dị ứng, bảo quản và hạn dùng", 3, 1, "Khách đọc phần này trên web. Hệ thống tự đánh dấu khi mọi mã đã có đủ."),
 	("anh", MARKETING, "Chụp ảnh món", 5, 1, "Hệ thống tự đánh dấu khi mọi mã đều có ảnh."),
 	("hop_tem", THU_MUA, "Chuẩn bị đủ hộp, đế và tem", 3, 0, "Hàng đã về kho thì bấm Đã xong."),
-	("web", MARKETING, "Viết mô tả và bật bánh trên web", 2, 1, "Hệ thống tự đánh dấu khi khách đã thấy bánh trên web và bánh có mô tả."),
+	("web", MARKETING, "Viết mô tả và bật bánh trên web", 2, 1, "Đủ ảnh, giá, mô tả, dị ứng, bảo quản là hệ thống tự bật đúng ngày mở bán. Sửa lại lúc nào cũng được."),
 	("bai_dang", MARKETING, "Lên bài đăng giới thiệu món", 1, 1, "Hệ thống tự đánh dấu khi có bài đăng nhắc tên món này đã được duyệt."),
 	("nem", SALES, "Nếm thử và tập giới thiệu món", 1, 0, "Cả ca đã nếm, nói được vị và thành phần thì bấm Đã xong."),
 	("app_giao", SALES, "Mở bán trên GrabFood và ShopeeFood", 0, 0, "Khách đã thấy món trên hai app thì bấm Đã xong."),
 )
 THEO_MA = {v[0]: v for v in VIEC}
 # Việc phải làm cho từng mã: món có thêm size thì làm tiếp cho mã mới. Nếm thử, web, bài đăng là việc của cả món.
-THEO_SIZE = ("cong_thuc", "anh", "hop_tem", "app_giao")
+THEO_SIZE = ("cong_thuc", "an_toan", "anh", "hop_tem", "app_giao")
 MAC_DINH_NGAY = 7
 SAU_MO_BAN = 14
 SO_CHON = 4

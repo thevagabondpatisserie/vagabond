@@ -14,6 +14,7 @@ from vagabond import bang_tin as B, mon_moi_thuan as T, size_mon
 
 DT = "Vagabond Viec Mon Moi"
 DX = "Vagabond De Xuat Mon"
+O_PHIEU = ["cau_vi", "di_ung", "moc_han", "han_gio", "bao_quan", "kenh_ban", "anh_web"]
 VIEC_TIN = "Đọc thẻ món rồi trả lời ba câu hỏi"
 GIAM_DOC = ("Giám đốc", "AP Giám đốc")
 
@@ -23,7 +24,7 @@ GIAM_DOC = ("Giám đốc", "AP Giám đốc")
 def _phieu_cung_mon(ten):
 	"""Các phiếu đã có mã của đúng món này (nhiều phiếu lẻ, mỗi phiếu một size, vẫn là một món)."""
 	goc = T.chu(size_mon.tach_ten(ten)[0])
-	ds = frappe.get_all(DX, filters={"trang_thai": "Đã tạo mã", "ten_mon": ["like", "%" + size_mon.tach_ten(ten)[0] + "%"]}, fields=["name", "ten_mon", "nhom", "anh", "thanh_phan", "ma_mon", "gia_ban", "quy_cach"], order_by="ngay_duyet asc", limit_page_length=0)
+	ds = frappe.get_all(DX, filters={"trang_thai": "Đã tạo mã", "ten_mon": ["like", "%" + size_mon.tach_ten(ten)[0] + "%"]}, fields=["name", "ten_mon", "nhom", "anh", "thanh_phan", "ma_mon", "gia_ban", "quy_cach", "nguoi_de_xuat"] + O_PHIEU, order_by="ngay_duyet asc", limit_page_length=0)
 	return [p for p in ds if T.chu(size_mon.tach_ten(p.ten_mon)[0]) == goc]
 
 
@@ -47,7 +48,16 @@ def du_lieu(phieu):
 			size[g.item_code]["gia"] = cint(g.price_list_rate)
 	ds = sorted(size.values(), key=lambda s: size_mon.thu_tu(s["k"]))
 	anh = next((it[s["ma"]].image for s in ds if it.get(s["ma"]) and it[s["ma"]].image), "") or next((p.anh for p in cac if p.anh), "")
-	return {"ten": size_mon.tach_ten(p0.ten_mon)[0], "nhom": p0.nhom, "anh": anh, "thanh_phan": next((p.thanh_phan for p in reversed(cac) if p.thanh_phan), ""), "sizes": ds}
+	return {"phieu": _phan_khach(cac), "ten": size_mon.tach_ten(p0.ten_mon)[0], "nhom": p0.nhom, "anh": anh, "thanh_phan": next((p.thanh_phan for p in reversed(cac) if p.thanh_phan), ""), "sizes": ds}
+
+
+def _phan_khach(cac):
+	"""Phần khách đọc ghi trên các phiếu của món, phiếu duyệt sau đứng trước. Bốn ô an toàn lấy trọn của một phiếu, không ghép nửa nọ nửa kia."""
+	moi = list(reversed(cac))
+	lay = lambda o: next((p.get(o) for p in moi if p.get(o)), "")  # noqa: E731
+	an = next((p for p in moi if p.di_ung and p.moc_han and p.bao_quan and cint(p.han_gio)), None) or next((p for p in moi if p.di_ung or p.moc_han or p.bao_quan or cint(p.han_gio)), None) or frappe._dict()
+	return {"cau_vi": lay("cau_vi"), "anh_web": next((p.anh for p in moi if cint(p.anh_web) and p.anh), ""), "di_ung": an.di_ung or "", "moc_han": an.moc_han or "", "han_gio": cint(an.han_gio), "bao_quan": an.bao_quan or "",
+		"nguoi_an_toan": an.nguoi_de_xuat or "", "kenh_ban": next((p.kenh_ban or "" for p in moi), "")}
 
 
 def _tp_khac():
@@ -96,7 +106,7 @@ def _phat(doc, them_ma=0):
 			t = B._chuan(frappe.db.get_value(B.DT, co, B.O, as_dict=True))
 			for ma, ghi in T.mo_lai(_viec(co), t.han, getdate()).items():
 				frappe.db.set_value(DT, ma, ghi)
-			_tu_kiem(t, _viec(co), du_lieu(doc.name))
+			_len_web(t, doc.name)
 		return co
 	nay = getdate()
 	ngay = T.ngay_mo_ban(getdate(doc.ngay_ban) if doc.get("ngay_ban") else None, nay)[0]
@@ -105,18 +115,46 @@ def _phat(doc, them_ma=0):
 		"tu_ngay": nay, "den_ngay": ngay + datetime.timedelta(days=T.SAU_MO_BAN), "bao": 1, "ghim_boi": doc.nguoi_de_xuat, "ghim_ten": B._ten_nguoi(doc.nguoi_de_xuat)})
 	tin.flags.vgb_bang_tin = True
 	tin.insert(ignore_permissions=True)
-	phong = _phong()
-	from vagabond.ho_so_nhan_su import bo_phan_cua_tk
-
-	cua = bo_phan_cua_tk(doc.nguoi_de_xuat)
-	for ma, bp, _ten, _lui, _may, _cach in T.VIEC:
-		v = frappe.get_doc({"doctype": DT, "khoa": "%s-%s" % (tin.name, ma), "tin": tin.name, "viec": ma, "bo_phan": bp, "phong": cua if cua in phong.get(bp, []) else "", "han": T.han_viec(ma, ngay, nay)})
-		v.flags.vgb_mon_moi = True
-		v.insert(ignore_permissions=True)
 	t = B._chuan(frappe.db.get_value(B.DT, tin.name, B.O, as_dict=True))
-	_tu_kiem(t, _viec(t.name), du_lieu(doc.name))
+	du_viec(t)
+	_len_web(t, doc.name)
 	B._bao(list(B.nguoi_nhan(t)[0]), t)
 	return tin.name
+
+
+def du_viec(t):
+	"""Thẻ món có đủ mọi việc của T.VIEC: thẻ mới, và thẻ ghim từ trước khi có thêm việc. Việc của kênh món không bán thì đánh dấu không cần."""
+	from vagabond import de_xuat_mon as D, mon_moi_web
+	from vagabond.ho_so_nhan_su import bo_phan_cua_tk
+
+	co = set(frappe.get_all(DT, filters={"tin": t.name}, pluck="viec", limit_page_length=0))
+	con = [x for x in T.VIEC if x[0] not in co]
+	if not con:
+		return 0
+	p = frappe.db.get_value(DX, t.mon, ["nguoi_de_xuat", "kenh_ban"], as_dict=True) or frappe._dict()
+	phong, cua = _phong(), bo_phan_cua_tk(p.nguoi_de_xuat)
+	for ma, bp, _ten, _lui, _may, _cach in con:
+		v = frappe.get_doc({"doctype": DT, "khoa": "%s-%s" % (t.name, ma), "tin": t.name, "viec": ma, "bo_phan": bp, "phong": cua if cua in phong.get(bp, []) else "", "han": T.han_viec(ma, t.han, getdate()),
+			"bo": "" if ma not in mon_moi_web.KHONG_BAN or D.ban_o(p.kenh_ban, ma) else mon_moi_web.KHONG_BAN[ma]})
+		v.flags.vgb_mon_moi = True
+		v.insert(ignore_permissions=True)
+	return len(con)
+
+
+def _len_web(t, phieu):
+	"""Món vừa có mã: ghi dị ứng, bảo quản nếu Bếp đã khai, dựng thẻ web. Hỏng phần này không được làm mất thẻ món; lịch mỗi giờ làm lại."""
+	from vagabond import mon_moi_web
+	from vagabond.ho_so_nhan_su import bo_phan_cua_tk
+
+	mon, diem = du_lieu(phieu), "vgb_mon_moi_len_web"
+	frappe.db.savepoint(diem)
+	try:
+		mon_moi_web.ghi_an_toan(mon, lambda u: bool(u) and bo_phan_cua_tk(u) in _phong().get(T.BEP, []))
+		mon_moi_web.lo_mot(t, mon, _viec(t.name))
+	except Exception:
+		frappe.db.rollback(save_point=diem)
+		frappe.log_error(frappe.get_traceback(), "mon_moi: len web %s" % phieu)
+	_tu_kiem(t, _viec(t.name), mon)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -168,10 +206,13 @@ def da_xong_theo_app(ma_viec, mon):
 	if ma_viec == "anh":
 		return frappe.db.count("Item", {"name": ["in", ma], "image": ["is", "set"]}) == len(set(ma))
 	if ma_viec == "web":
-		from vagabond import banh_web as W
+		from vagabond import mon_moi_web
 
-		x = frappe.db.get_value(W.DT, {"khoa": W.khoa_banh(mon["ten"])}, ["trang_thai", "anh", "mo_ta"], as_dict=True)
-		return bool(x and W.hien_duoc(x) and (x.mo_ta or "").strip())
+		return mon_moi_web.san_sang(mon)
+	if ma_viec == "an_toan":
+		from vagabond import mon_moi_web
+
+		return not mon_moi_web.thieu_an_toan(mon)
 	if ma_viec == "bai_dang":
 		from vagabond import bai_dang as D, mon_moi_buoc
 
@@ -181,6 +222,7 @@ def da_xong_theo_app(ma_viec, mon):
 
 def _tu_kiem(t, ds, mon):
 	"""Đánh dấu việc app thấy đã xong. Một nguồn đọc hỏng thì việc đó coi như chưa xong, không mất cả thẻ."""
+	mon = dict(mon, bo_an_toan=any(v.viec == "an_toan" and v.bo for v in ds))
 	for v in ds:
 		if v.xong_luc or v.bo or not T.THEO_MA[v.viec][4]:
 			continue
@@ -223,15 +265,16 @@ class _Nguoi:
 		bat = lambda u: frappe.db.get_value("User", u, "enabled")  # noqa: E731
 		return sorted(u for u in {u for d in self.cac_phong(v) for u in nguoi_quan_ly(self.cd, d, None)} if bat(u))
 
-	def lo(self, v):
-		"""Người phải làm: người đã nhận hay được giao; người lần trước làm đúng việc này; quản lý bộ phận; rồi cả bộ phận."""
+	def lo(self, v, phu_trach=0):
+		"""Người phải làm: người đã nhận hay được giao; người lần trước làm đúng việc này; quản lý bộ phận; rồi cả bộ phận.
+		phu_trach=1: chỉ người phụ trách, không lan ra cả bộ phận (việc giữ Ra ca)."""
 		if v.nguoi and frappe.db.get_value("User", v.nguoi, "enabled"):
 			return [v.nguoi]
 		trong = self.trong(v)
 		if v.viec not in self.cu:
 			self.cu[v.viec] = frappe.get_all(DT, filters={"viec": v.viec, "xong_boi": ["is", "set"]}, pluck="xong_boi", order_by="xong_luc desc", limit_page_length=0)
 		truoc = next((u for u in self.cu[v.viec] if u in trong), None)
-		return [truoc] if truoc else self.quan_ly(v) or trong
+		return [truoc] if truoc else self.quan_ly(v) or ([] if phu_trach else trong)
 
 
 def _giam_doc():
@@ -348,6 +391,8 @@ def lam(ma=None, viec=None, ly_do=None):
 	else:
 		frappe.throw("Việc này vừa có người khác cập nhật. Tải lại màn.")
 	frappe.db.set_value(DT, v.name, ghi)
+	if v.viec == "web":
+		_len_web(t, t.mon)
 	return _cho_man(t)
 
 
@@ -391,6 +436,7 @@ def doi_ngay(ma=None, ngay=None):
 	for v in _viec(t.name):
 		if not v.xong_luc and not v.bo:
 			frappe.db.set_value(DT, v.name, "han", T.han_viec(v.viec, moi, nay))
+	_len_web(_the(ma), t.mon)
 	return _cho_man(_the(ma))
 
 

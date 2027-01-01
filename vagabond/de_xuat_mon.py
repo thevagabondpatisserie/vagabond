@@ -29,7 +29,7 @@ import datetime
 import json
 import re
 
-from vagabond import size_mon
+from vagabond import an_toan_mon, size_mon
 from vagabond.bo_loc_luu import dk_sql
 
 # ------------------------------------------------------------ phần thuần
@@ -58,6 +58,9 @@ VAI_DUYET = VAI_NHAN_VIEC | {"System Manager", "AP Giám đốc", "Giám đốc"
 BUOC_GIA = 5000
 TOI_DA_TEN = 140
 TOI_DA_CHU = 1000
+TOI_DA_VI = 300
+KENH = (("quay", "Tại quầy"), ("web", "Trang đặt bánh"), ("app_giao", "GrabFood, ShopeeFood"))
+O_KHACH = ("cau_vi", "di_ung", "moc_han", "bao_quan", "kenh_ban")
 
 # Mã tin Zalo (kenh_zalo.TIN). Một mã một bộ phận.
 TIN_CHO = "kt_mon_moi_cho"
@@ -124,7 +127,27 @@ def chuan_phieu(d):
 			loi.append("Chọn lại ngày mở bán.")
 	else:
 		sach["ngay_ban"] = None
+	# Phần khách đọc: không bắt buộc. Đủ thì hệ thống tự đưa bánh lên web đúng ngày mở bán (mon_moi_web.py).
+	sach["cau_vi"] = _gon(d.get("cau_vi"), TOI_DA_VI)
+	sach["anh_web"] = 1 if str(d.get("anh_web") or "0") not in ("0", "false", "False") and sach["anh"] else 0
+	try:
+		sach.update(an_toan_mon.chuan_xac_nhan(d))
+	except ValueError as e:
+		loi.append(str(e))
+	sach["kenh_ban"] = chuan_kenh(d.get("kenh_ban"))
 	return sach, loi
+
+
+def chuan_kenh(s):
+	"""THUẦN: các kênh bán món này. Trống, hoặc đủ mọi kênh, là bán mọi kênh."""
+	co = {x.strip() for x in str(s or "").split(",")}
+	ra = [k for k, _t in KENH if k in co]
+	return "" if len(ra) == len(KENH) else ",".join(ra)
+
+
+def ban_o(kenh_ban, kenh):
+	"""THUẦN: món có bán ở kênh này không."""
+	return not (kenh_ban or "").strip() or kenh in kenh_ban.split(",")
 
 
 def quy_cach_gon(dong):
@@ -472,7 +495,9 @@ def _cho_man(doc, vai=None):
 		"nguoi_de_xuat": _ten(doc.nguoi_de_xuat), "nguoi_duyet": _ten(doc.nguoi_duyet),
 		"ngay_gui": str(doc.ngay_gui or "")[:16], "ngay_duyet": str(doc.ngay_duyet or "")[:16],
 		"quyen": quyen(doc.trang_thai, la_duyet(vai), cua_toi),
+		"han_gio": cint(doc.get("han_gio")), "anh_web": cint(doc.get("anh_web")),
 	}
+	d.update({o: doc.get(o) or "" for o in O_KHACH})
 	if doc.trang_thai == TT_XONG and (la_duyet(vai) or cua_toi):
 		from vagabond import mon_moi
 		d["the_mon"] = mon_moi._the_dang_ghim(doc.ten_mon) or ""
@@ -496,11 +521,32 @@ def _du_kien(nhom, so_ma=1):
 def cai_dat():
 	_kiem_dang_nhap()
 	return {"nhom": _nhom_ban_ra(), "la_duyet": 1 if la_duyet() else 0, "trang_thai": list(TRANG_THAI),
-		"size": size_mon.khuon()}
+		"size": size_mon.khuon(), "kenh": [{"ma": a, "ten": b} for a, b in KENH], "an_toan": danh_muc_khach()}
+
+
+def danh_muc_khach():
+	"""Lựa chọn dị ứng, hạn dùng, bảo quản của an_toan_mon, bỏ phần Khác."""
+	dm = an_toan_mon.danh_muc()
+	return {"di_ung": dm["di_ung"], "moc": dm["moc"], "bao_quan": dm["bao_quan"], "gio": dm["chang"][0]["chip"]}
+
+
+def _an_toan_goi_y(giong, thanh_phan):
+	"""Dị ứng đoán theo tên thành phần; hạn dùng, bảo quản chép của món cùng nhóm giống nhất đã khai. Chỉ là gợi ý, người lập bấm mới nhận."""
+	tp = {g for x in size_mon.tach_thanh_phan(thanh_phan) for g in an_toan_mon.goi_y_di_ung_nl(x)}
+	ra = {"di_ung": [m for m in an_toan_mon.MA_DI_UNG if m in tp], "mon": None}
+	cua = {x["ma"]: m["ten"] for m in giong for x in m["sizes"]}
+	if cua and an_toan_mon._co_o(an_toan_mon.O_AN_TOAN):
+		co = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(cua)], an_toan_mon.O_AN_TOAN: ["is", "set"]}, fields=["name", an_toan_mon.O_AN_TOAN, an_toan_mon.O_GIO], limit_page_length=0)}
+		for ma, ten in cua.items():
+			tt = an_toan_mon.doc_o(co[ma].get(an_toan_mon.O_AN_TOAN)) if ma in co else {}
+			if tt and tt["moc"] and tt["bao_quan"] and an_toan_mon.KHAC not in (tt["moc"], tt["bao_quan"]) and cint(co[ma].get(an_toan_mon.O_GIO)):
+				ra["mon"] = {"ten": ten, "moc_han": tt["moc"], "bao_quan": tt["bao_quan"], "han_gio": cint(co[ma].get(an_toan_mon.O_GIO))}
+				break
+	return ra
 
 
 @frappe.whitelist()
-def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0):
+def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0, thanh_phan=None):
 	"""Mọi gợi ý của phiếu đang soạn, đọc từ các món đang bán: nhóm nên chọn, món tương tự
 	kèm size và giá, size nhóm này hay bán, giá từng size, size đã có mã, thành phần hay
 	dùng, và câu nhắc soát giá. het=1: trả đủ món cùng nhóm cho ô chọn món tương tự."""
@@ -535,6 +581,7 @@ def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0):
 		"size_ten": {"k": k_ten, "ngan": size_mon.ngan(k_ten)} if k_ten else None,
 		"thanh_phan": size_mon.thanh_phan_hay_dung(tp),
 		"nhac": size_mon.nhac_gia(dong),
+		"an_toan": _an_toan_goi_y(giong, thanh_phan),
 	}
 
 

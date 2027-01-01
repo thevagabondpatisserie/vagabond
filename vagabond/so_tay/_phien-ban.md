@@ -11,6 +11,19 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1334
+- Món mới tự lên web đúng ngày mở bán
+- Món mới chưa có công thức thì chưa Ra ca
+- Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
+- Việc mở bán món mới: từng bước và phiếu phải mở
+Mới: Món mới đủ ảnh, giá, mô tả, dị ứng, hạn dùng, bảo quản thì tự hiện trên web đúng ngày mở bán. | Món mới tự lên web đúng ngày mở bán
+Mới: Đề xuất món mới có thêm phần khách đọc: vị bánh, nhóm dị ứng, hạn dùng, bảo quản, bán ở đâu. Hệ thống gợi ý sẵn. | Món mới tự lên web đúng ngày mở bán
+Mới: Món mới tới hạn mà chưa gửi phiếu công thức thì người phụ trách chưa Ra ca được, có công tắc tắt. | Món mới chưa có công thức thì chưa Ra ca
+Việc Bếp / Kho: Mở thẻ Món mới, bấm Xác nhận để chốt dị ứng, hạn dùng, bảo quản. Chụp phiếu công thức gửi Kế toán trước hạn. | Món mới chưa có công thức thì chưa Ra ca
+Việc Marketing: Tải ảnh, sửa mô tả món mới ở trình biên tập web, không cần canh ngày để bật. | Món mới tự lên web đúng ngày mở bán
+Việc Kế toán / Thu mua: Duyệt phiếu công thức món mới Bếp gửi từ hôm trước trước khi Ra ca. | Món mới chưa có công thức thì chưa Ra ca
+
 ## v1331
 - Món mới: thẻ món, ba câu hỏi và việc mở bán
 - Việc mở bán món mới: từng bước và phiếu phải mở
