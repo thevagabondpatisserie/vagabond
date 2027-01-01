@@ -145,7 +145,7 @@ function dqVe() {
   } else {
     html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#4a5061;line-height:1.5">' +
       'Khách đặt qua tab Tại quầy trên trang chủ và đã trả online. Xác nhận thì máy lập phiếu tạm tính để chốt bằng đúng cách khách đã trả; đóng gói xong bấm Gọi xe GreenSM. ' +
-      'Sales thấy các đơn này ở màn Đơn hàng, quầy xử lý ở đây.</div>' +
+      'Sales thấy các đơn này ở màn Đơn hàng Madeleine, quầy xử lý ở đây.</div>' +
       /* Thẻ tóm tắt: tổng số đơn, tiền đã thu; bấm số từng trạng thái là lọc. */
       '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#4a5061">' + (DQ_NGAY === 7 ? '7 ngày qua' : '24 giờ qua') + '</div>' +
       '<div style="font-size:20px;font-weight:800;margin:2px 0 8px">' + tg.so + ' đơn · ' + dqTien(tg.tien) + '</div>' +

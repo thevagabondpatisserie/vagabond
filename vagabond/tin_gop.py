@@ -159,7 +159,7 @@ TEN_RIENG = {
 	"v14_bep": "Hàng bếp xin đã đặt mà trễ hẹn",
 	"v14_bh": "Hàng cửa hàng xin đã đặt mà trễ hẹn",
 	"v18_bgd": "Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc",
-	"v16_bh": "Đơn web treo chưa vào sổ đơn",
+	"v16_bh": "Đơn web treo chưa vào Đơn hàng Madeleine",
 	"b2_kt": "Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)",
 	"b2_bep": "Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)",
 	"b2_tm": "Nhật ký thu mua cuối ngày: đơn mua vừa đặt, hồ sơ đã chuyển tiền (22:00)",

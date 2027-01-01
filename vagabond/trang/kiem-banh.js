@@ -245,13 +245,13 @@ var KB_LOC = (function () {
 	function loiNguoiDoc(t) {
 		var x = sach(t);
 		if (/403|Forbidden/i.test(x)) {
-			return "Pancake đang từ chối lượt gọi. Thường do nhiều máy cùng mở màn "
+			return "Sổ đơn đang từ chối lượt gọi. Thường do nhiều máy cùng mở màn "
 				+ "kiểm bánh, đợi vài phút là hết. Số dưới đây là của lần đồng bộ trước.";
 		}
-		if (/401|Unauthorized/i.test(x)) return "Pancake không nhận khoá API. Báo quản trị hệ thống dán lại khoá.";
-		if (/50\d|Server Error/i.test(x)) return "Máy chủ Pancake đang trục trặc. Lát nữa thử lại.";
-		if (/Timeout|timed out|Connection/i.test(x)) return "Không nối được Pancake. Kiểm tra mạng rồi thử lại.";
-		return x.length > 160 ? "Chưa kéo được đơn từ Pancake. Lát nữa thử lại." : x;
+		if (/401|Unauthorized/i.test(x)) return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống.";
+		if (/50\d|Server Error/i.test(x)) return "Máy chủ sổ đơn đang trục trặc. Lát nữa thử lại.";
+		if (/Timeout|timed out|Connection/i.test(x)) return "Không nối được sổ đơn. Kiểm tra mạng rồi thử lại.";
+		return x.length > 160 ? "Chưa kéo được đơn từ sổ đơn. Lát nữa thử lại." : x;
 	}
 
 	function bao(t, xau) {
@@ -328,7 +328,7 @@ var KB_LOC = (function () {
 			NGHI_DEN = 0;
 		}
 		document.getElementById("kb-luc").textContent =
-			m.dong_bo_luc ? "Đồng bộ Pancake lúc " + m.dong_bo_luc.slice(11, 16) : "Chưa đồng bộ";
+			m.dong_bo_luc ? "Cập nhật đơn lúc " + m.dong_bo_luc.slice(11, 16) : "Chưa đồng bộ";
 		var chot = m.tinh_trang === "Da chot";
 		if (chot) document.getElementById("kb-chot").style.display = "none";
 		var oChot = document.getElementById("kb-dachot");
@@ -536,7 +536,7 @@ var KB_LOC = (function () {
 		if (khoa === VE_TRUOC && g.childElementCount) return;
 		VE_TRUOC = khoa;
 		if (!DL || !DL.dong.length) {
-			g.innerHTML = '<div class="kb-trong">Ngày ' + fmtVN(NGAY_CHON) + (DL && (DL.don_mua || []).length ? " chưa có dòng nào trên bảng." : " chưa có đơn nào và chưa có dòng nào.") + '<br>Bấm Đồng bộ để kéo đơn từ Pancake, hoặc Thêm mã cho bánh bếp định làm.</div>';
+			g.innerHTML = '<div class="kb-trong">Ngày ' + fmtVN(NGAY_CHON) + (DL && (DL.don_mua || []).length ? " chưa có dòng nào trên bảng." : " chưa có đơn nào và chưa có dòng nào.") + '<br>Bấm Đồng bộ để lấy đơn, hoặc Thêm mã cho bánh bếp định làm.</div>';
 			return;
 		}
 		var h = "";
@@ -902,7 +902,7 @@ var KB_LOC = (function () {
 			if (inp) { inp.focus(); inp.select(); ganInput(); }
 		});
 		document.getElementById("kb-dongbo").onclick = function () {
-			bao("Đang kéo đơn từ Pancake...");
+			bao("Đang cập nhật đơn...");
 			/* Bam tay thi BO ky nghi: nguoi dung dang dung truoc man hinh va
 			   co chu dinh, khac han vong tu dong chay ngam. */
 			NGHI_DEN = 0;

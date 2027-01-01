@@ -14,7 +14,7 @@ def _vd(**k):
 	return dict({"name": "VD-GIA-1", "trang_thai": "Chờ khách lấy", "diem_pickup": "QA", "cach_nhan": "Tự lấy", "ngay_giao": NAY}, **k)
 
 
-@ca("v1298 đơn nào có nút Khách đã lấy theo đúng luật màn Đơn hàng")
+@ca("v1298 đơn nào có nút Khách đã lấy theo đúng luật màn Đơn hàng Madeleine")
 def _():
 	from vagabond.thu_ho_quay import trao_banh
 

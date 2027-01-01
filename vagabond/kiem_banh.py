@@ -173,7 +173,7 @@ def _keo_don(c, k, update_status, dau, cuoi, mang=None):
 				if lan < len(THU_LAI):
 					time.sleep(THU_LAI[lan])
 					continue
-				raise LoiPancake(0, "Không nối được Pancake: %s" % _giau_khoa(e))
+				raise LoiPancake(0, "Không nối được sổ đơn: %s" % _giau_khoa(e))
 			if r.status_code == 200:
 				body = r.json()
 				if (not isinstance(body, dict) or body.get("success") is False
@@ -228,13 +228,13 @@ def _loi_theo_ma(ma):
 		return (
 			"Sổ đơn đang từ chối lượt gọi (mã %s). Thường là do nhiều máy cùng "
 			"mở màn kiểm bánh nên gọi quá dày, đợi vài phút là hết. Nếu vài "
-			"tiếng vẫn vậy thì khoá API Pancake trong Cài đặt đã hết hạn."
+			"tiếng vẫn vậy thì báo quản trị hệ thống."
 			% ma
 		)
 	if ma == 401:
-		return "Pancake không nhận khoá API. Vào Cài đặt dán lại khoá Pancake."
+		return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống."
 	if ma >= 500:
-		return "Máy chủ Pancake đang trục trặc (mã %s). Lát nữa thử lại." % ma
+		return "Máy chủ sổ đơn cũ đang trục trặc (mã %s). Lát nữa thử lại." % ma
 	return "Sổ đơn trả về mã %s, chưa kéo được đơn." % ma
 
 
@@ -646,7 +646,7 @@ def _dong_bo_mot_lan(ngay=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chua dien khoa Pancake trong Vagabond Settings")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	ngay = getdate(ngay) if ngay else getdate()
 

@@ -392,7 +392,8 @@ def _don_web():
 	# Codex #495 P2: Ahamove không báo được -> quyet_phi_giao trả phi_khach None.
 	chua_ro = quyet_phi_giao(1200000, 2000000, False, None)
 	la("tiền đề: phí chưa rõ", (chua_ro["phi_khach"], chua_ro["trang_thai"]), (None, "chua_ro"))
-	goi = _chay(lambda: tk.bao_don_web_moi("DW-1", "Nguyễn Văn An", "2026-10-25T13:00", False, "", "12 Lê Lợi, Q1", mon, 1200000, chua_ro, "PK-77"))
+	with um.patch.object(tk, "_url", lambda d: d):
+		goi = _chay(lambda: tk.bao_don_web_moi("DW-1", "Nguyễn Văn An", "2026-10-25T13:00", False, "", "12 Lê Lợi, Q1", mon, 1200000, chua_ro, "PK-77"))
 	la("một tin", [(g.ma_tin, g.loai, g.chu_de, g.khoa) for g in goi], [("bh_don_web_moi", "thong_bao", "don_web", "don-web-moi:DW-1")])
 	d = goi[0].dong
 	la("đầu tin", d[0], "Khách N. V. An, nhận Chủ nhật, 25/10 13h - 15h")
@@ -400,7 +401,8 @@ def _don_web():
 	la("món cắt ở 5", (d[2], d[7]), ("Bánh 0 x2", "+1 món khác"))
 	# v613 (anh Việt 27/10/2026): tin đơn hàng không hiện tiền; phí chưa rõ vẫn nói Sales báo phí.
 	la("phí chưa rõ: không tiền, nói Sales báo phí", d[8], "Phí giao CHƯA RÕ (đơn vị giao không báo được), Sales báo phí khi gọi khách")
-	la("mã Pancake", d[9:], ["Đã vào sổ đơn, mã PK-77"])
+	la("mã Pancake", d[9:], ["Đã vào Đơn hàng Madeleine, mã PK-77"])
+	la("bấm vào mở đúng đơn", goi[0].link, "/quan-ly-don-hang-dat-truoc?mo=PK-77&ngay=2026-10-25")
 	dung("không lộ họ tên đầy đủ", not any("Nguyễn Văn An" in x for x in d))
 	# Bốn trạng thái phí, chạy đúng hàm quyet_phi_giao thật.
 	mp = quyet_phi_giao(1200000, 1000000, False, None)

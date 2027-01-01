@@ -42,7 +42,7 @@ def _co_quyen(ds):
 
 def _kiem_quyen():
 	if not _co_quyen(QUYEN):
-		frappe.throw("Màn Đơn hàng mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.",
+		frappe.throw("Màn Đơn hàng Madeleine mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.",
 			frappe.PermissionError)
 
 
@@ -563,7 +563,7 @@ def da_mo(xem=None):
 	loai, _, ma = str(xem or "").partition(":")
 	dt = t.XEM_DT.get(loai)
 	if not dt or not ma or not frappe.db.exists(dt, ma):
-		frappe.throw("Không tìm thấy đơn này. Tải lại màn Đơn hàng rồi mở lại.")
+		frappe.throw("Không tìm thấy đơn này. Tải lại màn Đơn hàng Madeleine rồi mở lại.")
 	if not frappe.db.exists("View Log", {"reference_doctype": dt, "reference_name": ma}):
 		frappe.get_doc({"doctype": "View Log", "viewed_by": frappe.session.user, "reference_doctype": dt,
 			"reference_name": ma}).insert(ignore_permissions=True)

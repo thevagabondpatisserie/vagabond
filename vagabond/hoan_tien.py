@@ -362,7 +362,7 @@ def _sdt_don_pancake(ma_don):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake nên chưa kiểm được đơn cũ.")
+		frappe.throw("Thiếu khoá sổ đơn cũ nên chưa kiểm được đơn cũ.")
 	o = thanh_toan._don_pancake(c, k, ma_don)
 	if not o:
 		frappe.throw("Không tìm thấy đơn %s trong sổ đơn. Kiểm lại số đơn cũ." % ma_don)
@@ -595,7 +595,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"description": (
 				"Suy từ quầy trên hoá đơn gốc lúc lập phiếu. Phiếu huỷ đơn "
-				"Pancake luôn thuộc Sales Online vì đơn không có quầy."
+				"đặt trước luôn thuộc Sales Online vì đơn không có quầy."
 			),
 		},
 		{

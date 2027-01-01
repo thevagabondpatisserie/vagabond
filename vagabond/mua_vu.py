@@ -1159,7 +1159,7 @@ def _loi_pancake(e):
 			"Số của mùa vụ đang là số của lần kéo được gần nhất."
 		)
 	if "401" in chuoi or "Unauthorized" in chuoi:
-		return "Pancake không nhận khoá API. Vào Cài đặt dán lại khoá Pancake."
+		return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống."
 	if "429" in chuoi:
 		return "Sổ đơn chặn vì gọi quá dày (mã 429). Đợi vài phút rồi thử lại."
 	return "Chưa kéo được đơn mùa vụ từ sổ đơn: %s" % chuoi[:120]
@@ -1187,7 +1187,7 @@ def _keo_ve(mua=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chưa điền khoá Pancake trong Cài đặt. Báo bộ phận kỹ thuật để kiểm tra lại.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	if not _gianh_khoa(mua):
 		# Da co luot keo khac dang chay. Doi no thi cho lau ma khong duoc

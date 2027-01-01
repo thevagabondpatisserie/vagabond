@@ -136,7 +136,7 @@ async function chuanBi(a) {
 }
 
 (async function () {
-  console.log('#793 hành vi: màn Đơn hàng, số còn phải làm (nạp cả màn)');
+  console.log('#793 hành vi: màn Đơn hàng Madeleine, số còn phải làm (nạp cả màn)');
   var a = napApp();
   vm.runInContext('S.user = "sales@vi-du.test";', a.g);
   await a.g.reset(a.g.scrHome);

@@ -82,7 +82,7 @@ BANG = {
 	"sales-invoice": _co_dinh("/hoa-don-ban"),
 	"payment-entry": _co_dinh("/thanh-toan"),
 	"journal-entry": _co_dinh("/but-toan"),
-	"vagabond-don-web": _co_dinh("/doanh-so"),
+	"vagabond-don-web": _co_dinh("/quan-ly-don-hang-dat-truoc"),
 	"vagabond-dang-ky-tiec": _co_dinh("/don-tiec"),
 	"vagabond-dat-ban": _co_dinh("/thong-tin-dat-ban"),
 	"vagabond-kiem-kho-diem": _co_dinh("/kiem-banh"),

@@ -16,7 +16,24 @@ var DM = { 'vagabond.danh_muc.cai_dat': { message: { nhom: ['Bánh Ổ', 'Bánh 
     { name: 'BAWC99901', item_name: 'Bánh Ổ Dâu Mẫu size 16cm', item_group: 'Bánh Ổ', standard_rate: 620000, ban_duoc: 1, web: 'Đang hiện', image: '' },
     { name: 'BAWC99902', item_name: 'Bánh Ổ Xoài Mẫu size 18cm', item_group: 'Bánh Ổ', standard_rate: 750000, ban_duoc: 1, web: '', image: '' },
     { name: 'BAWC99903', item_name: 'Bánh Ổ Chờ Giá', item_group: 'Bánh Ổ', standard_rate: 0, ban_duoc: 1, web: '', image: '' }] } } };
+/* Ô và màn Đơn hàng Madeleine: tên dài hơn tên cũ nên đo chữ có bị cắt không. */
+var DH = require('./kich_ban_1142_xac_nhan_giao.cjs')[0];
+async function tenDu(t) {
+  return t.evaluate(function () {
+    var ra = [], co = 0;
+    document.querySelectorAll('#vgb *').forEach(function (e) {
+      if (e.children.length || e.textContent.trim() !== 'Đơn hàng Madeleine' || !e.getClientRects().length) return;
+      co++; if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') ra.push('tên bị cắt ở ' + e.className);
+    });
+    if (!co) ra.push('không thấy tên Đơn hàng Madeleine');
+    if (document.documentElement.scrollWidth > innerWidth) ra.push('tràn ngang');
+    return ra;
+  });
+}
 module.exports = [
+  { ten: 'dh-phan-he', cho: '.gwrap', du_lieu: DH.du_lieu, mo: async function (t) { await t.click('text=Đơn hàng và Sales'); await t.waitForSelector('[data-go="QLDT"]'); await toi(t, '[data-go="QLDT"]'); }, kiem: tenDu },
+  { ten: 'dh-tim', cho: '.gwrap', du_lieu: DH.du_lieu, mo: async function (t) { await t.fill('.vgbtim', 'madeleine'); await t.waitForSelector('#vgbKQ [data-go="QLDT"]'); await t.waitForTimeout(400); }, kiem: tenDu },
+  { ten: 'dh-man', cho: '.gwrap', du_lieu: DH.du_lieu, mo: DH.mo, kiem: tenDu },
   { ten: 'ket-noi-tren', cho: KN.cho, du_lieu: KN.du_lieu, mo: KN.mo },
   { ten: 'ket-noi-cuoi', cho: KN.cho, du_lieu: KN.du_lieu, mo: async function (t) { await KN.mo(t); await toi(t, '[data-luukn]'); } },
   { ten: 'de-xuat-mon', cho: DXM.cho, du_lieu: DXM.du_lieu, mo: async function (t) { await DXM.mo(t); await toi(t, '#dxmWebHet'); }, kiem: khongPancake },

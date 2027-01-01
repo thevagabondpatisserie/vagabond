@@ -162,7 +162,7 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	o = _don_pancake(c, k, ma_don)
 	if not o:

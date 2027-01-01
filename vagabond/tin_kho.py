@@ -229,7 +229,7 @@ def soan_don_web_moi(ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, p
 	dong += dong_don_web(mon)
 	dong.append(dong_tien_don_web(sau_giam, phi))
 	if ma_pancake:
-		dong.append("Đã vào sổ đơn, mã %s" % ma_pancake)
+		dong.append("Đã vào Đơn hàng Madeleine, mã %s" % ma_pancake)
 	return dong
 
 
@@ -1143,9 +1143,11 @@ def nhac_ton_duoi_muc():
 def bao_don_web_moi(ten_don, ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, phi, ma_pancake):
 	"""Gọi từ don_hang.tao_don sau khi Pancake đã nhận đơn. Không bao giờ làm hỏng đơn."""
 	try:
+		from vagabond import bao_du_tien
+
 		dong = soan_don_web_moi(ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, phi, ma_pancake)
 		kenh_zalo.bao("thong_bao", "don_web", "Đơn web mới", dong,
-			link=_url("/app/vagabond-don-web/%s" % ten_don), khoa="don-web-moi:%s" % ten_don, ma_tin="bh_don_web_moi")
+			link=_url(bao_du_tien.link_don_web(ma_pancake, ngay_nhan, ten_don)), khoa="don-web-moi:%s" % ten_don, ma_tin="bh_don_web_moi")
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise

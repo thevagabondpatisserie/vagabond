@@ -1262,7 +1262,7 @@ def _bao_cau_hinh_thieu(tieu_de, noi_dung):
 def _bao_thieu_webhook(r):
 	"""Báo chưa có nhóm Zalo nhận tin đơn web (giãn 6 giờ)."""
 	return _bao_cau_hinh_thieu(TIEU_DE_THIEU_WEBHOOK,
-		"Chua co nhom Zalo nao nhan chu de Don web, nen don web qua %d phut chua vao Pancake "
+		"Chua co nhom Zalo nao nhan chu de Don web, nen don web qua %d phut chua vao so don "
 		"khong bao duoc nhom Sales (vi du ban ghi %s). Vao Cai dat loi > Thong bao, gan nhom Sales "
 		"nhan chu de Don web; nhip 5 phut sau se bao cac ban ghi con treo." % (PHUT_BAO_SALES, (r or {}).get("name") or ""))
 

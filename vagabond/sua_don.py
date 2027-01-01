@@ -66,7 +66,7 @@ def _pancake():
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chưa điền khoá Pancake trong Cài đặt nên chưa sửa được đơn. Báo quản trị hệ thống.")
+		frappe.throw("Thiếu khoá sổ đơn cũ trong Cài đặt nên chưa sửa được đơn. Báo quản trị hệ thống.")
 	return c, k
 
 

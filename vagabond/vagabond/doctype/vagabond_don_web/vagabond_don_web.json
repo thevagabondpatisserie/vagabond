@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "autoname": "format:DW-{YY}{MM}-{#####}",
- "modified": "2026-12-30 13:00:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "track_changes": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
@@ -78,7 +78,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "reqd": 1,
-   "description": "Chờ đối soát: Pancake mất phản hồi, đơn CÓ THỂ đã vào. Máy tự tìm 5 phút một lần; quá 30 phút báo nhóm Sales qua Lark."
+   "description": "Chờ đối soát: sổ đơn mất phản hồi, đơn CÓ THỂ đã vào. Máy tự tìm 5 phút một lần; quá 30 phút báo nhóm Sales qua Zalo."
   },
   {
    "fieldname": "ly_do",
@@ -175,20 +175,20 @@
   {
    "fieldname": "sec_pancake",
    "fieldtype": "Section Break",
-   "label": "Pancake và hoá đơn"
+   "label": "Mã đơn và hoá đơn"
   },
   {
    "fieldname": "pancake_display_id",
    "fieldtype": "Data",
-   "label": "Mã đơn Pancake",
+   "label": "Mã đơn",
    "in_list_view": 1,
    "search_index": 1,
-   "description": "Chờ đối soát mà Sales tìm được đơn tay thì điền mã đơn Pancake vào đây rồi chuyển trạng thái sang Đã nhận."
+   "description": "Chờ đối soát mà Sales tìm được đơn tay thì điền mã đơn vào đây rồi chuyển trạng thái sang Đã nhận."
   },
   {
    "fieldname": "pancake_id",
    "fieldtype": "Data",
-   "label": "Mã nội bộ Pancake",
+   "label": "Mã nội bộ của đơn",
    "read_only": 1,
    "search_index": 1
   },

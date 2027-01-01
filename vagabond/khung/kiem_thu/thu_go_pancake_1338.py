@@ -143,12 +143,12 @@ def _ma_so():
 		la("nội dung chuyển khoản", (C.noi_dung_ck("900001"), C.noi_dung_ck("vgb2701e0001")), ("S77O900001T", "VGB2701E0001"))
 
 
-@ca("v1338 khoảng chép: phủ kín từ 60 ngày trước tới 400 ngày sau, không hở ngày nào")
+@ca("v1338 khoảng chép: phủ kín từ 125 ngày trước tới 400 ngày sau, không hở ngày nào")
 def _khuc():
 	k = T.khuc(datetime.datetime(2027, 1, 1, 10))
 	giao = [(a, b) for kieu, a, b, _m in k if kieu == "estimate_delivery_date"]
 	la("liền mạch", [x[1] for x in giao[:-1]], [x[0] for x in giao[1:]])
-	la("hai đầu", ((giao[0][0] - datetime.datetime(2027, 1, 1)).days, (giao[-1][1] - datetime.datetime(2027, 1, 1)).days), (-60, 400))
+	la("hai đầu", ((giao[0][0] - datetime.datetime(2027, 1, 1)).days, (giao[-1][1] - datetime.datetime(2027, 1, 1)).days), (-125, 400))
 	sua = [(a, b) for kieu, a, b, _m in k if kieu == "updated_at"]
 	mo = [(a, b) for kieu, a, b, m in k if m]
 	la("đơn còn mở: lùi đủ một năm, liền với khoảng 30 ngày gần đây", ((datetime.datetime(2027, 1, 1) - mo[0][0]).days, [x[1] for x in sua[:-1]] == [x[0] for x in sua[1:]], mo == sua[:len(mo)]), (365, True, True))
@@ -257,3 +257,73 @@ def _man_van_don():
 console.log(JSON.stringify([f({ma_don:'vgb2701e0001'}),f({ma_don:'900001'}),f({ma_don:'WOO-1',pancake_id:'900001'}),f({ma_don:'DW-123'}),f({}),f(null)]))"""
 	r = subprocess.run(["node", "-e", js, str(GOC / "public/js/bep/12-van-don.js")], capture_output=True, text=True, timeout=60)
 	la("bảng", json.loads(r.stdout or "null"), ["VGB2701E0001", "900001", "900001", "", "", ""])
+
+
+@ca("v1338 chữ người dùng đọc về đơn: không còn câu nào nói đơn nằm ở Pancake (anh Việt 01/01/2027)")
+def _chu_don():
+	import ast
+	import re
+
+	# Kênh tin nhắn còn đi qua Pancake (TikTok, Zalo cá nhân), lúc chép đơn cũ: được nhắc tên. Còn lại thì không.
+	duoc = ("pancake", "zalo_gd", "hop_thu_khach", "hop_thu_thuan", "chat_rieng", "goi_y_sales_thuan", "tin_tu_dong", "tro_ly_hoc", "suc_khoe_thuan",
+		"minvoice_kich_ban", "nhap_khach", "giay_bep_zalo")
+	# "trên Pancake POS": tên trạng thái của bản cũ; hai câu kể gốc gác đơn cũ.
+	cau_duoc = ("từ hồi còn Pancake", "trên Pancake POS", "trên Pancake", "bên Pancake")
+	sot = []
+	for p in sorted(GOC.glob("*.py")):
+		if any(x in p.stem for x in duoc):
+			continue
+		cay = ast.parse(p.read_text(encoding="utf-8"))
+		loi_dan = {id(n.value) for n in ast.walk(cay) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)}
+		for n in ast.walk(cay):
+			if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in loi_dan and "Pancake" in n.value:
+				if re.search(r"[À-ỹ]", n.value) and not (n.value in cau_duoc or cau_duoc[0] in n.value):
+					sot.append("%s:%s %s" % (p.name, n.lineno, n.value[:80]))
+	la("câu còn sót", sot, [])
+	man = []
+	for ten in ("kiem-banh.js", "kiem-banh.html"):
+		s = re.sub(r"/\*.*?\*/|<!--.*?-->", "", (GOC / "trang" / ten).read_text(encoding="utf-8"), flags=re.S)
+		man += [d.strip()[:80] for d in s.splitlines() if "Pancake" in d and not d.strip().startswith("//")]
+	la("màn Kiểm bánh", man, [])
+	o = json.loads((GOC / "vagabond/doctype/vagabond_don_web/vagabond_don_web.json").read_text(encoding="utf-8"))
+	la("phiếu đơn web mở từ tin báo", [f["fieldname"] for f in o["fields"] if "Pancake" in str(f.get("label")) + str(f.get("description"))], [])
+
+
+@ca("v1338 ghi chú hoá đơn của đơn VGB: ghi Đơn #, tên và số khách vẫn đọc ra được; đơn mã số giữ chữ cũ để đối soát")
+def _ghi_chu_hd():
+	import ast
+
+	from vagabond import hoan_tien, so_don_erp_thuan
+
+	cay = ast.parse((GOC / "ban_hang.py").read_text(encoding="utf-8"))
+	bt = [v for n in ast.walk(cay) if isinstance(n, ast.Dict) for k, v in zip(n.keys, n.values)
+		if isinstance(k, ast.Constant) and k.value == "remarks" and "so_don_erp_thuan" in ast.dump(v)]
+	la("một chỗ ghi", len(bt), 1)
+	f = lambda did: eval(compile(ast.Expression(bt[0]), "x", "eval"), {"so_don_erp_thuan": so_don_erp_thuan, "did": did, "ten_khach": "Lan Thử", "sdt": "0900000111"})
+	la("VGB", f("VGB2701E0001"), "Đơn #VGB2701E0001 - Lan Thử - 0900000111")
+	la("mã số", f("900001"), "Pancake #900001 - Lan Thử - 0900000111")
+	la("đọc lại", hoan_tien.tach_ghi_chu_don(f("VGB2701E0001")), ("Lan Thử", "0900000111"))
+
+
+@ca("v1338 nhịp đồng bộ hôm nay lập cả đơn bấm Đã giao trễ theo đúng ngày giao của nó; đồng bộ ngày cũ thì không kéo theo; chạy trong ca kiểm thì không chạm đơn thật")
+def _giao_tre():
+	import ast
+	import unittest.mock as um
+	from types import SimpleNamespace as NS
+
+	# ban_hang kéo thư viện mạng ở đầu tệp nên nạp đúng hai hàm thật từ nguồn.
+	cay = ast.parse((GOC / "ban_hang.py").read_text(encoding="utf-8"))
+	cay.body = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in ("_dong_bo_doanh_so", "_don_giao_tre")]
+	goi = []
+	g = dict(frappe=NS(db=um.MagicMock(), local=NS(), flags=NS(vagabond_kiem_that=True)), json=json, TT_DOANH_SO={3, 16}, cfg=lambda: None, key=lambda *a: "x",
+		_khoa_dong_bo=lambda **k: 1, _mo_khoa_dong_bo=lambda k: None, _khoang_unix=lambda n: (0, 1), _keo_don=lambda *a: [{"id": "VGB2701E0001", "status": 3}, {"id": "VGB2701E0002", "status": 1}],
+		_cong_ty=lambda: "CT", _khach_le=lambda: "KL", nowdate=lambda: "2027-01-02", now_datetime=lambda: "2027-01-02 10:00:00", cache_set=lambda *a: None,
+		getdate=lambda x=None: datetime.date.fromisoformat(str(x)[:10]), _upsert_hoa_don=lambda o, n, *a: goi.append((o["id"], str(n))) or ("tao_moi", "HD"))
+	exec(compile(cay, "ban_hang.py", "exec"), g)
+	la("ca bench không gọi đích danh", g["_don_giao_tre"]("2027-01-02"), [])
+	g["_don_giao_tre"] = lambda ngay: [({"id": "VGB2612E0009", "status": 3}, datetime.date(2026, 12, 31))]
+	kq = g["_dong_bo_doanh_so"]("2027-01-02")
+	la("hôm nay", (goi[:], kq["tao_moi"]), ([("VGB2701E0001", "2027-01-02"), ("VGB2612E0009", "2026-12-31")], 2))
+	goi.clear()
+	g["_dong_bo_doanh_so"]("2026-12-30")
+	la("ngày cũ", goi, [("VGB2701E0001", "2026-12-30")])

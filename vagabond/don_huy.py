@@ -530,10 +530,10 @@ def _keo_don_huy(so_ngay=NGAY_GIU):
 
 	c, shop = _shop()
 	if not shop:
-		frappe.throw("Chưa khai mã shop Pancake trong Vagabond Settings.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu mã shop trong Cài đặt. Báo quản trị hệ thống.")
 	k = key(c, "pancake_api_key")
 	if not k:
-		frappe.throw("Chưa khai khoá API Pancake trong Vagabond Settings.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 	dau, cuoi = khoang_quet(so_ngay)
 	ra = []
 	for trang in range(1, 11):
@@ -1553,7 +1553,7 @@ def tao_hoan(ma_don, so_tien=0, ly_do="", ten_tk="", so_tk="", ngan_hang="",
 		"ngan_hang": (ngan_hang or "").strip() or None,
 		"sdt": (sdt_khach or "").strip(),
 		"nguoi_duyet": frappe.session.user,
-		"cach_duyet": "Gui duyet tu man Don da huy (Pancake), duyet bang %s" % cach,
+		"cach_duyet": "Gui duyet tu man Don da huy, duyet bang %s" % cach,
 		"noi_dung_ck": noi_dung,
 	})
 	ho_so.flags.ignore_permissions = True

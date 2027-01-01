@@ -976,3 +976,8 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## Đơn hàng Madeleine (anh Việt 01/01/2027, v1338)
+- Ô, màn "Đơn hàng" của Sales tên là "Đơn hàng Madeleine". Đường dẫn và mã ô QLDT giữ nguyên. Tên nội bộ, không đưa vào tin gửi khách. "Đơn mua hàng" không đổi.
+- Tin báo đơn web ghi "Đã vào Đơn hàng Madeleine" và link mở thẳng đúng đơn. Một nguồn `bao_du_tien.link_don_web`.
+- Đơn đã giao mà máy chưa lập được hoá đơn: màn Doanh số và tin 23:55 nêu mã đơn, lý do. Ca chốt `thu_go_pancake_1338` (khung và bench).

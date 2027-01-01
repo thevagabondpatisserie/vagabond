@@ -50,7 +50,7 @@ def _chuyen():
 	la("đổi cách trả không sinh bút toán", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
 	la("chạy lại không đổi gì", (khong_nem("lại", lambda: bs.sang_cong_no(so.name)), khong_nem("bật lại", lambda: bs.luu_khach(kh.name, cuoi_ky=1)).get("don_cong_no"), len(_vd(so))), ("", [], 1))
 	r = [d for d in so_don._doc_si(today(), str(add_days(today(), 7))) if d["mo"] == so.name]
-	la("màn Đơn hàng: một dòng, chữ công nợ, phân công được", [(d["cong_no"], d["phan_cong"], d["cho_xep"]) for d in r], [(1, 1, 0)])
+	la("màn Đơn hàng Madeleine: một dòng, chữ công nợ, phân công được", [(d["cong_no"], d["phan_cong"], d["cho_xep"]) for d in r], [(1, 1, 0)])
 	g = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
 	if not g:
 		return

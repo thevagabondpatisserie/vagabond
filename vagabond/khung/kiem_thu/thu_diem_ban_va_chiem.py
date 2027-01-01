@@ -511,7 +511,7 @@ def _sales_khong_ve_qr_pancake():
 	i_ve = than.find("posQrUrl")
 	dung("chặn nằm trước chỗ dựng ảnh QR", 0 <= i_chan < i_ve)
 	# Va phai noi ro vi sao, khong thi sales lai tuong app hong.
-	dung("nói rõ mã QR gửi từ màn Đơn hàng", "gửi từ màn Đơn hàng" in than)
+	dung("nói rõ mã QR gửi từ màn Đơn hàng Madeleine", "gửi từ màn Đơn hàng Madeleine" in than)
 
 
 @ca("man Sales: phep soi nguon Pancake doi CA nguon LAN so don")

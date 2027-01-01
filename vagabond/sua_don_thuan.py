@@ -82,7 +82,7 @@ def doi_khong_duoc(p_cu, p_moi, nguon_don, tam=0, so_erp=True):
 		if tt_moi == "hang_tang" and not so_erp:
 			ra.append("Hàng tặng chỉ dùng cho đơn nằm trong ERP. Chọn cách trả khác.")
 	elif tt_cu != tt_moi:
-		ra.append("Không đổi cách trả ở thẻ Sửa đơn. Đổi ở màn Đơn hàng, mở đơn, mục Thanh toán." if so_erp else "Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
+		ra.append("Không đổi cách trả ở thẻ Sửa đơn. Đổi ở màn Đơn hàng Madeleine, mở đơn, mục Thanh toán." if so_erp else "Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
 	if not tam and tt_cu == tt_moi == "hang_tang" and _ly_do_tang(p_cu) != _ly_do_tang(p_moi):
 		ra.append("Đơn tặng đã xác nhận thì đổi lý do tặng ở Doanh số, không đổi khi sửa đơn.")
 	if nguon_don == "ERP" and _so(p_cu.get("giam")) != _so(p_moi.get("giam")):

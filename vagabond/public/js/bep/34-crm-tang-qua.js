@@ -771,7 +771,7 @@ function tqVeLenDon(dm, p) {
     (p.sao_tu ? '<div class="tqok" style="margin-top:0">Chép từ phiếu ' + h(p.sao_tu) +
       ': quà, ngày giờ và lời chúc giữ nguyên. Chọn người nhận, địa chỉ rồi lên đơn.</div>' : '') +
     (daDon ? '<div class="tqok" style="margin-top:0">Phiếu đã lên đơn ' + h(p.don_pancake) +
-      ' trong ERP. Cần đổi thì mở đơn ở màn Đơn hàng.</div>' : '') +
+      ' trong ERP. Cần đổi thì mở đơn ở màn Đơn hàng Madeleine.</div>' : '') +
 
     tqMuc(1, 'QUÀ TẶNG') +
     '<div id="tqDsMon">' + (mon || '<div class="vxl" style="margin:0 0 6px">Chưa chọn món nào</div>') + '</div>' +

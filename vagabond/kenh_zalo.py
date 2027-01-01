@@ -219,7 +219,7 @@ TIN = {
 	# v647 (anh Việt 10/11/2026): chiều ngược, bill thu ngân chọn thẻ/sàn mà báo cáo đối tác không khớp.
 	"kt_ds_bill_lech": ("Hoá đơn, kế toán", "Bill thẻ, sàn không khớp báo cáo đối tác (08:30)",
 		"08:30 mỗi sáng: bill chọn thẻ, sàn mà báo cáo đối tác không có, sai mã chuẩn chi hoặc lệch tiền.", "viec", "cong_no"),
-	"bh_don_web_treo": ("Bán hàng, cửa hàng", "Đơn web treo quá 30 phút chưa vào sổ đơn",
+	"bh_don_web_treo": ("Bán hàng, cửa hàng", "Đơn web treo quá 30 phút chưa vào Đơn hàng Madeleine",
 		"Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trong sổ đơn.", "viec", "don_web"),
 	# v638 (anh Việt 04/11/2026): khách trả ngay trên web; không mang số tiền (luật v613).
 	"bh_don_web_da_tra": ("Bán hàng, cửa hàng", "Đơn web khách đã thanh toán online",
@@ -284,7 +284,7 @@ TIN = {
 		"Tổng tiền trong sổ đơn khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.", "canh_bao", "don_web"),
 	"bh_ahamove_phi": ("Bán hàng, cửa hàng", "Không lấy được phí giao Ahamove",
 		"Trang đặt bánh không tính được phí giao vì Ahamove không trả lời.", "canh_bao", "don_web"),
-	"bh_don_web_moi": ("Bán hàng, cửa hàng", "Đơn web mới đã vào sổ đơn",
+	"bh_don_web_moi": ("Bán hàng, cửa hàng", "Đơn web mới đã vào Đơn hàng Madeleine",
 		"Khách vừa đặt trên web: giờ nhận, món, tổng tiền, miễn phí giao hay không.", "thong_bao", "don_web"),
 	"bh_hoan_tien_xong": ("Bán hàng, cửa hàng", "Đã hoàn tiền cho khách",
 		"Kế toán đã chuyển xong tiền hoàn, Sales báo khách.", "thong_bao", "ban_hang"),

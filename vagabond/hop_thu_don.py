@@ -1207,7 +1207,7 @@ def _tim_tren_pancake(c, k, ma, sdt):
 	r = cua_don.qua(requests).get("%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 		params={"api_key": k, "search": sdt, "page_size": 100}, timeout=TIMEOUT)
 	if r.status_code != 200:
-		frappe.throw("Chưa đọc được Pancake để kiểm đơn của bản nháp này (mã %s). Chờ một phút rồi bấm lại, "
+		frappe.throw("Chưa đọc được sổ đơn để kiểm đơn của bản nháp này (mã %s). Chờ một phút rồi bấm lại, "
 			"hệ thống chưa gửi đơn nào thêm." % r.status_code)
 	return t.tim_don_cua_nhap((r.json() or {}).get("data") or [], ma)
 
@@ -1477,7 +1477,7 @@ def len_don(ma=None, soat=0, tam=0):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chưa điền khoá Pancake trong Cài đặt nên chưa lên đơn được. Báo quản trị hệ thống.")
+		frappe.throw("Thiếu khoá sổ đơn cũ trong Cài đặt nên chưa lên đơn được. Báo quản trị hệ thống.")
 	# Khoá bản nháp rồi mới đọc trạng thái: hai người bấm cùng lúc thì người sau
 	# chờ ở đây và đọc thấy dấu của người trước.
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, ma)
@@ -1807,7 +1807,7 @@ def gui_qr(ma=None, khoa_gui=None, ht=None):
 	if d.get("tam"):
 		frappe.throw("Đơn %s đang giữ tạm. Bấm Xác nhận đơn trước." % d.ma_don, title="Đơn đang tạm")
 	if not d.get("hoi_thoai"):
-		frappe.throw("Đơn này lên ngoài chat. Mở đơn ở màn Đơn hàng, bấm Mã QR, link để gửi khách.")
+		frappe.throw("Đơn này lên ngoài chat. Mở đơn ở màn Đơn hàng Madeleine, bấm Mã QR, link để gửi khách.")
 	from vagabond import gop_kenh
 
 	ht = gop_kenh.ht_gui(d, ht)

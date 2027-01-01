@@ -31,8 +31,8 @@ NHOM_VAO = (
 		"Máy soạn sẵn bút toán: kế toán mở Sao kê chưa có chứng từ, kiểm rồi bấm Duyệt và ghi sổ.",
 		re.compile(r"GRAB|SHOPEE|AIRPAY|ONEPAY|\bGSM\b|XANH\s*SM|GREEN\s*SM|BEFOOD|BE\s*GROUP|PAYOO|"
 			r"SHINHAN\s*THANH\s*TOAN\s*CHO\s*MID", re.I)),
-	("pancake", "Khách chuyển cho đơn chưa có bill",
-		"Sales tạo bill hoặc gắn ở Đối soát chuyển khoản.",
+	("pancake", "Khách chuyển cho đơn chưa có hoá đơn",
+		"Đơn đặt trước: chờ tới ngày giao. Đơn đã giao: Sales bấm Đã giao, máy tự lập hoá đơn trong 30 phút.",
 		re.compile(r"S\d+O\d+T", re.I)),
 )
 NHOM_RA = (

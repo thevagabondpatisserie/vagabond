@@ -3,7 +3,7 @@
 Anh Việt 01/01/2027: "pancake là dẹp rồi nha, huỷ luồng nào liên quan đến pancake đi, phải làm ngay từ lõi của mình, erp".
 
 Việc nền, tự chạy 5 phút một lượt tới khi xong rồi tự thôi:
-  1. Đơn: chép đơn giao từ 60 ngày trước trở đi và mọi đơn còn mở trong một năm (kể cả chưa ghi ngày giao) vào sổ đơn ERP, giữ nguyên mã số. Trong lúc
+  1. Đơn: chép đơn giao từ 125 ngày trước trở đi và mọi đơn còn mở trong một năm (kể cả chưa ghi ngày giao) vào sổ đơn ERP, giữ nguyên mã số. Trong lúc
      chép, Pancake vẫn là bản đúng và bản chép chưa ai thấy (cua_don.doc_pancake).
   2. Bàn giao: giữ khoá chung của mọi lượt kéo đơn, đọc nốt những đơn vừa đổi, rồi tắt ô pancake_doc_cu trong CÙNG giao
      dịch. Từ đó mọi câu hỏi về đơn đều trả lời từ ERP.

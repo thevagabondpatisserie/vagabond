@@ -21,6 +21,8 @@ BO = ("histories", "activated_promotion_advances", "activated_combo_products", "
 KHOA = "cu_pancake"
 # Đơn còn mở mà cả năm không ai đụng tới thì coi như bỏ.
 NGAY_MO = 365
+# Đơn đã giao lùi tới đây: còn phải soát, lập bù hoá đơn cho đơn quý 4/2026 và tháng 9 sau khi ngắt.
+NGAY_LUI = 125
 
 
 def _int(v):
@@ -216,5 +218,5 @@ def khuc(luc):
 	def moc(a, b, buoc):
 		ra = [ngay + datetime.timedelta(days=i) for i in range(a, b, buoc)]
 		return list(zip(ra, ra[1:] + [ngay + datetime.timedelta(days=b)]))
-	return ([("estimate_delivery_date", a, b, 0) for a, b in moc(-60, 60, 5) + moc(60, 400, 85)]
+	return ([("estimate_delivery_date", a, b, 0) for a, b in moc(-NGAY_LUI, 60, 5) + moc(60, 400, 85)]
 		+ [("updated_at", a, b, 1) for a, b in moc(-NGAY_MO, -30, 5)] + [("updated_at", a, b, 0) for a, b in moc(-30, 1, 5)])

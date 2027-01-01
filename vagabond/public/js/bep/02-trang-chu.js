@@ -395,7 +395,7 @@ async function tcDungHtml(can) {
          v1143 (anh Việt chốt 28/12/2026): ô tên Madeleine, dòng nhỏ giữ chữ Chat tư vấn khách. */
       card('💬', 'Madeleine', 'Chat tư vấn khách: Facebook, Instagram, Zalo, WhatsApp, lên đơn', htk, 'HTK') +
       /* v745 (anh Việt 08/12/2026): mọi đơn theo ngày nhận và điểm bán, ngay dưới Chat tư vấn khách. */
-      (tcCoBatKy(["QLDT"]) ? card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT') : '') +
+      (tcCoBatKy(["QLDT"]) ? card('📒', 'Đơn hàng Madeleine', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT') : '') +
       /* v930 (anh Việt chọn A 21/12/2026): đơn event, tea break lên trên app có chi tiết gói, thôi Pancake. */
       ((tcCoBatKy(["EVT"])) ? card('🎉', 'Đơn event, bánh công ty', 'Tea break, event, bánh công ty, bánh sỉ làm riêng (cắt nhỏ, đổi cỡ, in logo): món trong gói, khách đổi lưu bản mới', 0, 'EVT') : '') +
       (tcCoBatKy(["TQV"]) ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
@@ -511,7 +511,7 @@ async function tcDungHtml(can) {
       /* v1097: Vận đơn gộp vào màn Đơn hàng. Sales đã có ô đó ở Bán hàng nên không lặp ở đây; kế toán, quản lý thấy
          ô Đơn hàng; nhân viên giao hàng và Thu mua giữ ô Vận đơn. */
       + (tcCoBatKy(["VD"]) ? card('🛵', 'Vận đơn', 'Đơn cần giao, nhận đơn, ảnh giao, ký nhận', 0, 'VD')
-        : tcCo('POS') ? '' : card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT'))
+        : tcCo('POS') ? '' : card('📒', 'Đơn hàng Madeleine', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT'))
       /* Chi phi xe truoc day lap trong chan man Van don. Chi Dung theo doi
          chi phi xe hang thang nen dua han ra ngoai (anh Viet 13/08/2026). */
       + card('⛽', 'Chi phí xăng xe - sửa xe', 'Khai chi phí, duyệt, hoàn ứng và xuất Excel theo dõi', 0, 'CPX')

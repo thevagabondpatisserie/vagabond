@@ -686,7 +686,7 @@ def _theo_ngay_giao(o, cu, pid):
 		luat = luat_doi_ngay(cu.get("trang_thai"), co_chuyen, qua_han)
 		if luat == DOI_NGAY_CHAN:
 			nhat_ky.ghi(
-				"van_don", ma, "Van Don", cu.name, "Pancake doi ngay giao khi dang giao",
+				"van_don", ma, "Van Don", cu.name, "don doi ngay giao khi dang giao",
 				"ngay_giao", ngay_cu, ngay_moi, can_nguoi_xem=1,
 				ghi_chu=("Shipper dang cam hang tren duong nen may KHONG tu doi ngay. "
 				         "Nho dieu phoi goi shipper roi tu doi tay."),
@@ -708,7 +708,7 @@ def _theo_ngay_giao(o, cu, pid):
 			if (cu.get("trang_thai") or "").strip() == "Đang giao":
 				ghi_chu = ("Van don nay nam o trang thai Dang giao ma ngay giao da "
 				           "troi qua, nen may hieu la trang thai bo quen chu khong "
-				           "phai shipper dang tren duong. Da doi ngay theo Pancake. "
+				           "phai nhan vien giao hang dang tren duong. Da doi ngay theo don. "
 				           "Nho dieu phoi soat lai trang thai giup.")
 			else:
 				ghi_chu = ("Don da duoc go khoi chuyen %s vi doi sang ngay khac. "
@@ -716,7 +716,7 @@ def _theo_ngay_giao(o, cu, pid):
 				           % ((cu.get("chuyen") or "").strip() or "(chua dat ten)"))
 		frappe.db.set_value("Van Don", cu.name, doi, update_modified=False)
 		nhat_ky.ghi(
-			"van_don", ma, "Van Don", cu.name, "doi ngay giao theo Pancake",
+			"van_don", ma, "Van Don", cu.name, "doi ngay giao theo don",
 			"ngay_giao", ngay_cu, ngay_moi, can_nguoi_xem=can_xem, ghi_chu=ghi_chu,
 		)
 		return True
@@ -753,18 +753,18 @@ def _theo_don_huy(o, ly_do=None):
 			frappe.db.set_value(
 				"Van Don", cu.name,
 				{"trang_thai": "Huỷ", "chuyen": "", "thu_tu": 0,
-				 "ly_do_loi": "Đơn đã huỷ: %s" % str(ly_do).strip()[:100] if ly_do else "Pancake bao don da huy"},
+				 "ly_do_loi": "Đơn đã huỷ: %s" % str(ly_do).strip()[:100] if ly_do else "Đơn đã huỷ trong sổ đơn"},
 				update_modified=False,
 			)
 			nhat_ky.ghi(
-				"van_don", ma, "Van Don", cu.name, "huy van don theo Pancake",
+				"van_don", ma, "Van Don", cu.name, "huy van don theo don",
 				"trang_thai", tt, "Huỷ", can_nguoi_xem=0,
 				ghi_chu="Don chua roi tiem nen may tu huy van don.",
 			)
 			return
 		if tt == "Đang giao":
 			nhat_ky.ghi(
-				"van_don", ma, "Van Don", cu.name, "Pancake huy don khi dang giao",
+				"van_don", ma, "Van Don", cu.name, "huy don khi dang giao",
 				"trang_thai", tt, "Huỷ", can_nguoi_xem=1,
 				ghi_chu=("Shipper dang cam hang tren duong. May KHONG tu huy. "
 				         "Nho dieu phoi goi shipper ngay."),
@@ -842,7 +842,7 @@ def loi_tam_pancake(ma_http):
 def vi_sao_khong_doc(ma_http, e):
 	"""THUẦN: lý do ngắn, không chứa địa chỉ gọi."""
 	if ma_http is None:
-		return "không gọi được Pancake (%s)" % type(e).__name__
+		return "không gọi được sổ đơn (%s)" % type(e).__name__
 	if ma_http != 200:
 		return "Sổ đơn trả mã %d" % ma_http
 	return str(e)[:140] if type(e) is ValueError else "Sổ đơn trả dữ liệu không đọc được"
@@ -1178,7 +1178,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	dau, cuoi = _khoang_unix(ngay)
 	if den and str(den) > ngay:
@@ -1295,7 +1295,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 							lam_moi += 1
 						nhat_ky.ghi_nhieu(
 							"van_don", str(o.get("display_id") or pid), "Van Don",
-							cu.name, "Pancake sua don",
+							cu.name, "sua theo don",
 							{k3: (cu.get(k3), v3) for k3, v3 in doi.items()},
 						)
 					# Bang mon: khach them banh hay doi loi chuc thi ghi lai.

@@ -1006,7 +1006,7 @@ Từ khoá: không có mã số thuế, không MST, cơ quan nhà nước, uỷ 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Thẻ Tạo đơn (Madeleine, Đơn hàng) | Xuất hoá đơn VAT |
+| Sales | Thẻ Tạo đơn (Madeleine, Đơn hàng Madeleine) | Xuất hoá đơn VAT |
 | Thu ngân | Bán tại quầy (/ban-tai-quay) | [[Khách cần hoá đơn công ty?]] |
 | Sales | Doanh số (/doanh-so) | [[Không có MST Việt Nam]] |
 
@@ -1422,17 +1422,17 @@ Từ khoá: đơn event, event nhanh, tea break, teabreak, catering, bánh thi�
 **Lưu ý**
 - Dưới 24 giờ tới giờ giao thì bản đổi chờ bếp trưởng bấm [[Đồng ý đổi]]; tới lúc đó đơn giữ bản cũ. Chỉ đổi giá gói thì lưu thẳng; tin Bếp không ghi giá.
 
-## Phân công giao đơn event ở màn Đơn hàng
+## Phân công giao đơn event ở màn Đơn hàng Madeleine
 Từ khoá: giao đơn event, phân công event, giao tea break, vận đơn event, chip Event, còn thu, đơn tiệc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, giám đốc | Đơn hàng | [[Phân công giao hàng]], [[Gọi xe]], [[Mở đơn event]] |
+| Sales, giám đốc | Đơn hàng Madeleine | [[Phân công giao hàng]], [[Gọi xe]], [[Mở đơn event]] |
 
-Đơn event, tea break, bánh công ty đã lên thì nằm chung màn Đơn hàng với đơn lẻ, có chip Event. Báo giá, hợp đồng chưa thành đơn thì chưa hiện ở đây.
+Đơn event, tea break, bánh công ty đã lên thì nằm chung màn Đơn hàng Madeleine với đơn lẻ, có chip Event. Báo giá, hợp đồng chưa thành đơn thì chưa hiện ở đây.
 
 **Các bước**
-1. Mở Đơn hàng, lọc nguồn Event nếu chỉ muốn xem đơn event.
+1. Mở Đơn hàng Madeleine, lọc nguồn Event nếu chỉ muốn xem đơn event.
 2. Xem trên thẻ: giờ giao, đủ món, nơi giao, số tiền còn thu hoặc trả sau.
 3. Bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
 4. Đổi món, ngày, nơi giao, giá, thu tiền: mở đơn, bấm [[Mở đơn event]].
@@ -1555,10 +1555,10 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công giao hàng]], [[Tạo vận đơn]] |
+| Sales; nhân viên giao hàng | Đơn hàng Madeleine (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công giao hàng]], [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công giao hàng]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
+1. Đơn đặt trước: vào ô Đơn hàng Madeleine, bấm [[Phân công giao hàng]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
 4. Gộp chuyến, xếp tuyến, in phiếu: nút [[Giao nhiều đơn]].
@@ -1575,7 +1575,7 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 |---|---|
 | Chỉ sales tạo được vận đơn | Nhờ Sales tạo |
 | Chưa có tài khoản nhân viên giao hàng nào | Báo quản trị hệ thống |
-| Đơn trong sổ đơn chưa đổi trạng thái | Sales mở đơn ở màn Đơn hàng kiểm lại |
+| Đơn trong sổ đơn chưa đổi trạng thái | Sales mở đơn kiểm lại |
 
 **Lưu ý**
 - Sales sửa đơn thì vận đơn tự cập nhật, 5 phút một lần.
@@ -1586,7 +1586,7 @@ Từ khoá: không giao được, khách không nghe máy, giao lại, đổi ng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Hẹn giao lại]], [[Nhờ Sales kiểm lại tiền]] |
+| Sales; nhân viên giao hàng | Đơn hàng Madeleine (Sales); Vận đơn (nhân viên giao hàng) | [[Hẹn giao lại]], [[Nhờ Sales kiểm lại tiền]] |
 
 **Hẹn giao lại (Sales)**
 1. Sales trong ca nhận chuông khi có đơn không giao được. Bấm chuông mở thẳng vận đơn, đọc lý do, gọi khách.
@@ -1595,12 +1595,12 @@ Từ khoá: không giao được, khách không nghe máy, giao lại, đổi ng
 
 **Khách nói đã trả tiền rồi**
 1. Nhân viên giao hàng mở vận đơn, bấm [[Nhờ Sales kiểm lại tiền]]. Khoan thu tiền, chờ trả lời.
-2. Sales mở đơn xem: khách đã trả thì ghi khách đã trả ở Đơn hàng, số phải thu tự đổi. Số đang đúng thì bấm [[Đã kiểm, số đang đúng]].
+2. Sales mở đơn xem: khách đã trả thì ghi khách đã trả ở Đơn hàng Madeleine, số phải thu tự đổi. Số đang đúng thì bấm [[Đã kiểm, số đang đúng]].
 3. Nhân viên giao hàng nhận chuông kèm số cuối cùng.
 
 **Lưu ý**
 - Hẹn giao lại không đổi tiền, không đụng hoá đơn.
-- Đơn Sales lên thì đổi ngày ở màn Đơn hàng, không có nút này.
+- Đơn Sales lên thì đổi ngày ở màn Đơn hàng Madeleine, không có nút này.
 - Đổi người nhận sau khi phân công cũng hiện "Đổi sau khi phân công", như đổi giờ, địa chỉ.
 
 ## Shipper chỉ thấy vận đơn của mình
@@ -1649,10 +1649,10 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng và Sales, ô Đơn hàng | [[Xem giá]], [[Gọi xe]] |
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Xem giá]], [[Gọi xe]] |
 
 **Các bước**
-1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Gọi xe]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
+1. Mở đơn, bấm [[🚕 Gọi xe]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
 2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công giao hàng]], chọn hãng.
 3. Chọn Loại xe, tích Dịch vụ thêm nếu cần (tính thêm tiền).
 4. Bấm [[Xem giá]], đọc Cước.
@@ -1680,7 +1680,7 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 | Sales, kế toán | Đối soát COD (/doi-soat-cod) | [[Đã nhận đủ]] |
 
 **Các bước**
-1. Mở Đối soát COD (hoặc nút [[Giao nhiều đơn]] ở ô Đơn hàng), chọn ngày.
+1. Mở Đối soát COD (hoặc nút [[Giao nhiều đơn]] ở ô Đơn hàng Madeleine), chọn ngày.
 2. Xem từng shipper: tổng COD phải nộp, còn chưa nộp về.
 3. Nhận đủ tiền thì bấm nút [[Đã nhận đủ]] ... đ từ tên shipper, xác nhận.
 
@@ -1688,7 +1688,7 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 - Lập vận đơn mà máy báo Chưa đọc được đơn trong sổ đơn: chờ một phút rồi lập lại, hoặc gõ số tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn trước.
 - Bấm xong, mọi đơn Đã giao của shipper đó trong ngày được đánh dấu đã đối soát.
 - Đơn ghi chưa chọn phương thức thì con số còn có thể sai: vào Doanh số sửa đơn rồi mở lại màn.
-- Khách cọc trước: màn Đơn hàng ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
+- Khách cọc trước: màn Đơn hàng Madeleine ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
 
 ## Khai chi phí xăng xe, sửa xe, phí book app
 Từ khoá: xăng xe, sửa xe, chi phí giao hàng, hoàn ứng shipper, phí book app, phí Ahamove, công tác phí, chi phí vận đơn
@@ -1746,7 +1746,7 @@ Từ khoá: đơn web, đơn web mới, đặt bánh online, trang đặt bánh,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Tin Zalo nhóm Bán hàng; Đơn hàng; Doanh số (/doanh-so) | Không có nút riêng |
+| Sales | Tin Zalo nhóm Bán hàng; Đơn hàng Madeleine; Doanh số (/doanh-so) | Không có nút riêng |
 
 Khách đặt trên web, đơn vào sổ đơn xong máy nhắn nhóm Zalo Bán hàng tin Đơn web mới.
 
@@ -1765,9 +1765,9 @@ Khách đặt trên web, đơn vào sổ đơn xong máy nhắn nhóm Zalo Bán 
 
 **Lưu ý**
 - Web không báo được phí thì khách thấy "Chúng tôi báo phí khi xác nhận". Khi GreenSM còn chạy thử, web chưa báo phí cho mọi đơn giao.
-- Tin đơn hàng không ghi tiền. Xem tiền ở màn Đơn hàng hoặc Doanh số.
+- Tin đơn hàng không ghi tiền. Xem tiền ở màn Đơn hàng Madeleine hoặc Doanh số.
 - Dĩa, nĩa tặng kèm thành dòng món trên đơn, 0 đ; thiệp nhỏ vẫn ở ghi chú.
-- Khách mất trang biên nhận: biên nhận chỉ mở được từ đường dẫn hiện ngay sau khi đặt; tra đơn theo số điện thoại ở màn Đơn hàng.
+- Khách mất trang biên nhận: biên nhận chỉ mở được từ đường dẫn hiện ngay sau khi đặt; tra đơn theo số điện thoại ở màn Đơn hàng Madeleine.
 - Mức miễn phí giao, đơn vị báo phí: việc này do giám đốc quyết.
 
 ## Đơn khách đặt trên web chưa vào sổ đơn
@@ -1775,13 +1775,13 @@ Từ khoá: đơn web, đặt bánh online, trang đặt bánh, order.thevagabon
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Tin Zalo nhóm Bán hàng; Đơn hàng; Doanh số (/doanh-so) | Không có nút riêng |
+| Sales | Tin Zalo nhóm Bán hàng; Đơn hàng Madeleine; Doanh số (/doanh-so) | Không có nút riêng |
 
 Khách đặt trên trang web thì máy ghi thẳng vào sổ đơn của ERP. Hiếm khi máy ghi hỏng giữa chừng, nhóm Bán hàng mới nhận tin này.
 
 **Các bước khi nhận tin "ĐƠN WEB CHƯA VÀO SỔ ĐƠN"**
 1. Đọc tên khách, số điện thoại, giờ nhận trong tin. Từ v613 tin không ghi tiền bánh.
-2. Mở màn Đơn hàng, tìm theo số điện thoại xem đơn đã có chưa.
+2. Mở màn Đơn hàng Madeleine, tìm theo số điện thoại xem đơn đã có chưa.
 3. Chưa có thì gọi khách xác nhận, bấm [[+ Tạo đơn]] lên đơn cho khách.
 4. Mở đường dẫn trong tin, điền mã đơn vừa lên vào bản ghi đơn web.
 
@@ -2513,7 +2513,7 @@ Từ khoá: dĩa giấy, nĩa gỗ, dụng cụ ăn, tặng kèm, BAPK00020, BAP
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách trên web; Sales; Bếp | Trang đặt bánh, Thông tin đơn hàng; màn Đơn hàng | Nút − và + ở khối Dụng cụ ăn tặng kèm |
+| Khách trên web; Sales; Bếp | Trang đặt bánh, Thông tin đơn hàng; màn Đơn hàng Madeleine | Nút − và + ở khối Dụng cụ ăn tặng kèm |
 
 Từ v678 (giám đốc chốt 20/11/2026).
 
@@ -2568,7 +2568,7 @@ Từ khoá: thẻ còn bánh mà không đặt được, chỉ còn 1 bánh, h�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách trên web; Sales; Bếp | Trang đặt bánh; bảng BTP (/btp); Đơn hàng | Thẻ bánh; ô Web nhận |
+| Khách trên web; Sales; Bếp | Trang đặt bánh; bảng BTP (/btp); Đơn hàng Madeleine | Thẻ bánh; ô Web nhận |
 
 Từ v720 (Sales báo 04/12/2026, giám đốc chốt).
 
@@ -2952,7 +2952,7 @@ Khách trả thẻ OnePay trên web thì máy ghi vào đơn đúng ô OnePay v�
 
 **Các bước**
 1. Đọc tin Zalo Đơn web khách đã thanh toán online: mã đơn, cách trả.
-2. Mở đơn ở màn Đơn hàng: số còn thu phải đã trừ phần khách trả.
+2. Mở đơn ở màn Đơn hàng Madeleine: số còn thu phải đã trừ phần khách trả.
 3. Chưa trừ thì bấm Ghi đã trả trên đơn.
 
 **Lưu ý**
@@ -3112,7 +3112,7 @@ Từ khoá: đơn bánh thiết kế riêng, đơn đặt trước, bánh thiế
 |---|---|---|
 | Thu ngân, Sales | Đơn bánh thiết kế riêng | [[Thu phần còn lại]], [[Giao bánh và xuất hoá đơn]] |
 
-Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng khách đặt và cọc trên web. Ô nằm ở phân hệ Đơn hàng và Sales, nhóm Đơn khách (bản v914 đổi tên từ "Đơn đặt trước" cho khỏi trùng với màn Đơn hàng). Mọi đơn khác theo ngày nhận xem ở màn Đơn hàng.
+Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng khách đặt và cọc trên web. Ô nằm ở phân hệ Đơn hàng và Sales, nhóm Đơn khách (bản v914 đổi tên từ "Đơn đặt trước" cho khỏi trùng với màn Đơn hàng Madeleine). Mọi đơn khác theo ngày nhận xem ở màn Đơn hàng Madeleine.
 
 **Các bước**
 1. Mở Đơn bánh thiết kế riêng, bấm một đơn để xem Chi tiết đơn đặt trước.
@@ -3130,12 +3130,12 @@ Từ khoá: bánh sỉ, công nợ khách sỉ, trả cuối kỳ, chờ chuyể
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Khách này trả công nợ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
+| Sales | Khách sỉ web, Đơn hàng Madeleine | [[Duyệt và mở đặt sỉ]], [[Khách này trả công nợ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
 **Các bước**
 1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: bấm [[＋ Thêm quán]].
 2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ).
-3. Mở Đơn hàng, chọn nguồn Sỉ (ô Đơn sỉ web mở sẵn bộ lọc này). Bấm một đơn, [[Chốt ngày giao]].
+3. Mở Đơn hàng Madeleine, chọn nguồn Sỉ (ô Đơn sỉ web lọc sẵn). Bấm đơn, [[Chốt ngày giao]].
 4. Khách trả công nợ mà đơn ghi Chờ chuyển khoản: bấm [[Khách này trả công nợ]]. Mọi đơn đang chờ của khách đổi theo.
 5. Khách chuyển khoản từng đơn: [[Khách đã chuyển, kiểm tiền về]].
 6. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
@@ -3156,7 +3156,7 @@ Từ khoá: hoá đơn đứng tên, tên pháp nhân khách sỉ, mã số thu�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Kế toán | Khách sỉ web, Đơn hàng | [[Khai tên xuất hoá đơn]], [[Tra]], [[Lưu]] |
+| Sales, Kế toán | Khách sỉ web, Đơn hàng Madeleine | [[Khai tên xuất hoá đơn]], [[Tra]], [[Lưu]] |
 
 Quán vẫn hiện tên quen trên mọi màn. Tên công ty hay hộ kinh doanh chỉ in trên hoá đơn.
 
@@ -3177,7 +3177,7 @@ Từ khoá: phí giao đơn sỉ, miễn phí giao đơn sỉ, tiền ship đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng, nguồn Sỉ | [[Điền phí giao]], [[Đổi phí giao]] |
+| Sales | Đơn hàng Madeleine, nguồn Sỉ | [[Điền phí giao]], [[Đổi phí giao]] |
 
 **Các bước**
 1. Quán đặt trên trang Bánh sỉ: hệ thống tự tra phí theo địa chỉ giao, cộng vào đơn, mã QR và hoá đơn. Sales không phải làm gì.
@@ -3333,7 +3333,7 @@ Từ khoá: ngày muốn nhận, ngày giao xác nhận, dời ngày giao sỉ, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Bếp | Đơn hàng, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
+| Sales, Bếp | Đơn hàng Madeleine, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
 
 Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày giao xác nhận trên cùng đơn, khách không đặt lại.
 
@@ -3356,7 +3356,7 @@ Từ khoá: ngày làm sỉ, làm trước ngày giao, đổi ngày làm, đơn 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, Sales | Kiểm bánh, Đơn hàng | [[Đổi ngày làm]], [[Lưu ngày làm]] |
+| Bếp, Sales | Kiểm bánh, Đơn hàng Madeleine | [[Đổi ngày làm]], [[Lưu ngày làm]] |
 
 Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp làm trước ngày giao 1 ngày: đơn giao thứ Sáu hiện ở Kiểm bánh thứ Năm.
 
@@ -3372,7 +3372,7 @@ Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp
 - Khách trả tiền sau ngày làm dự kiến: Kiểm bánh hôm nay hiện đơn ở mục Ngày làm dự kiến đã qua, chưa cộng vào số phải làm. Kiểm tra tủ, chưa có bánh thì bấm [[Đổi ngày làm]] chọn hôm nay. Chưa đủ tiền thì chờ tiền về. Quá ngày giao thì Sales hẹn lại với khách.
 - Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
 - Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
-- Mở đơn sỉ ở màn Đơn hàng, khối Nhận bánh có dòng Bếp làm để Sales xem.
+- Mở đơn sỉ ở Đơn hàng Madeleine, khối Nhận bánh có dòng Bếp làm.
 - Bảng ngày cũ chỉ xem, không đổi ngày làm được.
 
 ## Tin Zalo Bánh có sẵn hôm nay
@@ -3526,7 +3526,7 @@ Từ khoá: lời chúc, cờ cắm, không cần cờ, thiệp nhỏ, thiệp s
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách trên web; Sales; Bếp | Trang đặt bánh, Thông tin đơn hàng, mục 02 Lời chúc và thiệp; màn Đơn hàng | Cần cờ / Không cần cờ; Không cần thiệp / Cần thiệp |
+| Khách trên web; Sales; Bếp | Trang đặt bánh, Thông tin đơn hàng, mục 02 Lời chúc và thiệp; màn Đơn hàng Madeleine | Cần cờ / Không cần cờ; Không cần thiệp / Cần thiệp |
 
 Từ v681 (giám đốc duyệt 21/11/2026).
 
@@ -3674,7 +3674,7 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng | [[Phân công giao hàng]] |
+| Sales | Đơn hàng Madeleine | [[Phân công giao hàng]] |
 | Quản trị hệ thống | Desk Vagabond Settings, Vagabond Don Web | Mã mẫu ZNS đang giao hàng cho đơn web |
 
 **Khi nào khách nhận tin**
@@ -3694,7 +3694,7 @@ Từ khoá: đơn chat, khung chat hết hạn, nhóm chat, link theo dõi, tin 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng | [[Phân công giao hàng]] |
+| Sales | Đơn hàng Madeleine | [[Phân công giao hàng]] |
 
 **Hệ thống gửi thế nào**
 - Phân công xong, link theo dõi gửi trong khung chat trước, không tốn phí.
@@ -3759,7 +3759,7 @@ Từ khoá: huỷ tặng, đã nhận, đã giao, vận đơn, hàng tặng, gi�
 4. Khách không nhận quà nữa: bấm [[Huỷ tặng]] trên thẻ, ghi lý do.
 
 **Lưu ý**
-- [[Huỷ tặng]] hỏi lý do. Phiếu đã lên đơn mà chưa giao thì đơn được huỷ luôn; huỷ đơn không được thì phiếu giữ nguyên, huỷ đơn ở màn Đơn hàng rồi bấm lại. Khách đã nhận thì không huỷ được.
+- [[Huỷ tặng]] hỏi lý do. Phiếu đã lên đơn mà chưa giao thì đơn được huỷ luôn; huỷ đơn không được thì phiếu giữ nguyên, huỷ đơn ở màn Đơn hàng Madeleine rồi bấm lại. Khách đã nhận thì không huỷ được.
 - Thẻ có chip Chưa có SĐT riêng là phiếu mới có số người nhận thay: shipper gọi được nhưng hệ thống không gửi tin nhắn cho khách.
 - Đơn bị huỷ trước khi giao thì phiếu tự trở về chờ lên đơn.
 
@@ -4232,7 +4232,7 @@ Từ khoá: huỷ đơn, khách xin huỷ, nút huỷ đơn, cancel, đơn trùn
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales | Madeleine, khối Đơn của khách | [[Huỷ đơn]], [[Hoàn tiền]] |
-| Sales | Đơn hàng, mở đơn mã VGB | [[Huỷ đơn]] |
+| Sales | Đơn hàng Madeleine, mở đơn mã VGB | [[Huỷ đơn]] |
 
 **Các bước**
 1. Bấm vào đơn ở khối Đơn của khách, bấm [[Huỷ đơn]]. Khách nhắn xin huỷ thì phần gợi ý có sẵn nút này.
@@ -4601,7 +4601,7 @@ Từ khoá: chat tư vấn khách, link giao hàng, tin tự gửi, không tự 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng | [[Phân công giao hàng]] |
+| Sales | Đơn hàng Madeleine | [[Phân công giao hàng]] |
 
 **Khi nào khách nhận tin**
 - Phân công cho nhân viên giao hàng hoặc chọn BE, Grab, Lalamove xong: trong khoảng 5 phút khách nhận tin kèm link. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
@@ -4628,13 +4628,13 @@ Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có s
 - Số lấy từ cột Bán được của Kiểm bánh. Khách không thấy số còn lại.
 - Bánh còn trên Kiểm bánh mà chưa bày hoặc đang tắt bán trên web thì không vào tin; bảng ghi rõ tên để Sales biết.
 
-## Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+## Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng Madeleine và Madeleine
 Từ khoá: bánh có sẵn, còn bánh gì, hôm nay còn bánh nào, tra bánh, kiểm bánh, gợi ý bánh, giao liền, mai nhận
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales | Madeleine, khung Gợi ý cho Sales | [[Gửi bánh có sẵn]] |
-| Sales, cửa hàng | Đơn hàng | [[Bánh có sẵn hôm nay]] |
+| Sales, cửa hàng | Đơn hàng Madeleine | [[Bánh có sẵn hôm nay]] |
 
 **Khách nhắn tin**
 1. Khách hỏi kiểu "hôm nay bánh nào có sẵn", khung Gợi ý hiện ngay nút Gửi mấy bánh có sẵn.
@@ -4642,7 +4642,7 @@ Từ khoá: bánh có sẵn, còn bánh gì, hôm nay còn bánh nào, tra bánh
 3. Bỏ bánh không hợp, bấm [[Xem trước]] rồi [[Gửi]]. Máy không tự gửi.
 
 **Khách gọi điện**
-1. Màn Đơn hàng, bấm [[Bánh có sẵn hôm nay]]. Mỗi cỡ ghi còn mấy cái, đang giữ chỗ, mai nhận mấy cái.
+1. Màn Đơn hàng Madeleine, bấm [[Bánh có sẵn hôm nay]]. Mỗi cỡ ghi còn mấy cái, đang giữ chỗ, mai nhận mấy cái.
 2. Gõ tên bánh để tìm, bánh đã hết vẫn hiện. Chạm chip Có sẵn, Giao từ mai, Hết để xem một hay nhiều nhóm cùng lúc.
 3. [[Chép tin gửi khách]] để dán vào Zalo. [[Mở Kiểm bánh]] khi cần nhập số hay đếm bánh.
 
@@ -4891,17 +4891,17 @@ Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model A
 **Lưu ý**
 - Câu gửi khách thật vẫn dùng mô hình đang chọn ở Cài đặt chung.
 
-## Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+## Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 Từ khoá: đơn hàng, quản lý đơn hàng đặt trước, vận đơn, đơn đặt trước, đơn ngày mai, đơn của điểm bán, phân công, đang giao, chờ trả tiền, cần chuẩn bị bao nhiêu bánh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Đơn hàng và Sales, ô Đơn hàng | [[Phân công giao hàng]], [[Gọi xe]], [[Khách đã lấy]] |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Phân công giao hàng]], [[Gọi xe]], [[Khách đã lấy]] |
 
 Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ thấy đơn của mình.
 
 **Các bước**
-1. Bấm ô Đơn hàng. Màn mở sẵn đơn hôm nay; đổi điểm bán, ngày, nguồn, người giao ở hàng chip. Khách hỏi đơn ngày khác: gõ tên, số điện thoại hoặc mã ở ô tìm, không cần đổi ngày.
+1. Bấm ô Đơn hàng Madeleine. Màn mở sẵn đơn hôm nay; đổi điểm bán, ngày, nguồn, người giao ở hàng chip. Khách hỏi đơn ngày khác: gõ tên, số điện thoại hoặc mã ở ô tìm.
 2. Bấm một trong sáu ô số để chỉ xem nhóm đó, bấm lại để xem đủ.
 3. Bấm nút trên dòng để làm việc kế tiếp. Đơn nào cũng phân công, gọi xe, thu tiền ở đây.
 4. Bấm vào đơn để xem giao hàng, món, tiền, sửa đơn. Trên máy tính, đơn mở ở bên phải, danh sách vẫn còn.
@@ -4927,12 +4927,12 @@ Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quầy | Đơn hàng | [[In cờ]] |
+| Sales, quầy | Đơn hàng Madeleine | [[In cờ]] |
 
 Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, xếp kín trang A4. Không cần Figma.
 
 **Các bước**
-1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]: chỉ các đơn chưa in được đưa vào. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
+1. Mở Đơn hàng Madeleine, lọc đúng ngày và điểm. Bấm [[In cờ]]: chỉ các đơn chưa in được đưa vào. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
 2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu, cỡ]].
 3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
 4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
@@ -4947,19 +4947,19 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 | Muốn cỡ khác | Cả lượt in: bấm [[Chọn cỡ khác]] ở đầu màn. Chỉ một lá: bấm [[Sửa chữ, màu, cỡ]] rồi chọn, từ 10 tới 22 cm |
 | Bẻ hai đầu xong thấy cờ ngắn lại | Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. Cần cờ dài hơn thì chọn cỡ lớn hơn |
 | Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, bánh 12 cm ra cờ 15 cm, bánh lớn hơn ra cờ 22 cm |
-| Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
+| Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
 
 ## Xem đơn nào chưa in cờ
 Từ khoá: chưa in cờ, đã in cờ, thiếu cờ, in lại cờ, đổi lời chúc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quầy | Đơn hàng | [[Chưa in cờ]], [[Đã in cờ]] |
+| Sales, quầy | Đơn hàng Madeleine | [[Chưa in cờ]], [[Đã in cờ]] |
 
 Đơn có lời chúc thì trên dòng đơn có nhãn báo tình trạng cờ. Đơn không cần cờ thì không có nhãn.
 
 **Các bước**
-1. Ở đầu màn Đơn hàng, bấm [[Chưa in cờ]] để chỉ còn đơn thiếu cờ. Bấm lại lần nữa để bỏ lọc.
+1. Ở đầu màn Đơn hàng Madeleine, bấm [[Chưa in cờ]] để chỉ còn đơn thiếu cờ. Bấm lại lần nữa để bỏ lọc.
 2. Bấm [[In cờ]], rồi bấm in ở đáy màn. Trang in mở ra là các đơn đó được ghi Đã in cờ.
 3. In hỏng thì bấm [[Đã in cờ]], rồi [[In lại cờ]].
 
@@ -4982,10 +4982,10 @@ Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nh�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quầy | Đơn hàng | [[Tạo cờ nhanh]] |
+| Sales, quầy | Đơn hàng Madeleine | [[Tạo cờ nhanh]] |
 
 **Các bước**
-1. Ở Đơn hàng hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
+1. Ở Đơn hàng Madeleine hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
 2. Gõ lời chúc, hoặc bấm câu có sẵn rồi gõ thêm tên. Lá cờ hiện ngay ở trên.
 3. Bấm chọn màu. Hoặc bấm tên bánh thì cờ tự ra màu của bánh đó.
 4. Bấm [[+]] nếu cần nhiều lá giống nhau. Cần lá khác thì bấm [[Thêm cờ khác]].
@@ -5000,12 +5000,12 @@ Có sẵn nhiều lời chúc thì bấm [[Dán nhiều lời chúc]]: mỗi dò
 | Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
 | Khách dặn giữ chữ thường | Bấm [[Giữ nguyên chữ]], ở đây hoặc trong [[Sửa chữ, màu, cỡ]] |
 
-## Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+## Đơn hàng Madeleine: đọc nhanh bánh, lời chúc trên thẻ đơn
 Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lượng, màu bánh, ghi chú đơn, đọc đơn, đồ kèm, không cắm cờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Quầy, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | Bấm vào đơn để xem đủ chữ |
+| Sales, Quầy, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng Madeleine | Bấm vào đơn để xem đủ chữ |
 
 **Các bước**
 1. Đọc từng hàng bánh: ảnh, tên, cỡ, số lượng (1 cái, 2 cái), màu. Từ 2 cái trở lên, ô số lượng tô đậm.
@@ -5028,12 +5028,12 @@ Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lư
 - Hệ thống tự tách từ ô ghi chú của đơn. Phần nào chưa nhận ra thì nằm nguyên ở nhãn Ghi chú, không mất chữ.
 - Muốn sửa chữ thì sửa trong đơn như trước.
 
-## Đơn hàng: đơn mới đặt, để không sót đơn nào
+## Đơn hàng Madeleine: đơn mới đặt, để không sót đơn nào
 Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | [[Theo ngày giao]], [[Phát sinh trong ngày]], [[Khách mới đặt]] |
+| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Theo ngày giao]], [[Phát sinh trong ngày]], [[Khách mới đặt]] |
 
 **Các bước**
 1. Bấm [[Khách mới đặt]]. Đơn vừa đặt đứng đầu, đủ mọi ngày nhận. Số màu xanh trên nút là số đơn chưa ai mở.
@@ -5049,12 +5049,12 @@ Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao
 - Máy nào nhớ cách sắp xếp của máy đó.
 - Chỉ xem đơn chưa ai mở: chip Dấu hiệu, chọn Chưa xem.
 
-## Đơn hàng: đơn có thể quên giao
+## Đơn hàng Madeleine: đơn có thể quên giao
 Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa phân công, cảnh báo đỏ, đơn cũ chưa xong
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | Dòng đỏ có thể quên giao ở đầu màn |
+| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng Madeleine | Dòng đỏ có thể quên giao ở đầu màn |
 
 **Các bước**
 1. Thấy dòng đỏ ghi số đơn có thể quên giao thì bấm [[Xem]]: danh sách chỉ còn các đơn đó.
@@ -5067,12 +5067,12 @@ Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa ph�
 - Đơn đã có người giao, không giao được, khách tự lấy thì không báo.
 - Đơn ngày trước chưa bấm xong: chip ngày, chọn Đơn cũ chưa xong.
 
-## Đơn hàng: sáu ô số nghĩa là gì
+## Đơn hàng Madeleine: sáu ô số nghĩa là gì
 Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Đơn hàng và Sales, ô Đơn hàng | Sáu ô số ở đầu màn |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Đơn hàng và Sales, ô Đơn hàng Madeleine | Sáu ô số ở đầu màn |
 
 **Các bước**
 1. Bấm một ô số: danh sách chỉ còn đơn của ô đó. Bấm lại để xem đủ.
@@ -5092,15 +5092,15 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
-## Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+## Đơn hàng Madeleine và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
 Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách mới, ngày lên đơn, khoảng ngày nhận, có số điện thoại, chưa có số, nhân viên phụ trách, đợi lâu nhất, khách chờ lâu, bộ lọc Pancake
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Quầy | Đơn hàng | chip Nhân viên lên đơn, Khách cũ, mới, Ngày lên đơn |
+| Sales, Quầy | Đơn hàng Madeleine | chip Nhân viên lên đơn, Khách cũ, mới, Ngày lên đơn |
 | Sales | Chat tư vấn khách | chip Thứ tự, Số điện thoại, Nhân viên |
 
-**Màn Đơn hàng**
+**Màn Đơn hàng Madeleine**
 1. Nhân viên lên đơn: xem đơn của một hoặc nhiều người.
 2. Khách cũ, mới: khách cũ là người đã mua trước ngày lên đơn này, tính theo số điện thoại.
 3. Ngày lên đơn: xem đơn vừa lên hôm nay dù khách hẹn nhận ngày khác. Chọn được từ ngày tới ngày.
@@ -5116,12 +5116,12 @@ Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách m
 - Đơn lên từ hồi còn Pancake không ghi tên người lên đơn và ngày lên đơn nên nằm ở mục Chưa rõ.
 - Muốn chọn nhiều người hay loại trừ: xem mục Chọn nhiều, loại trừ và lưu bộ lọc hay dùng.
 
-## Đơn hàng: tìm đơn bằng mã khách đọc
+## Đơn hàng Madeleine: tìm đơn bằng mã khách đọc
 Từ khoá: tìm đơn, tìm nhiều đơn, dán nhiều mã, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Đơn hàng và Sales, ô Đơn hàng | Ô tìm |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Đơn hàng và Sales, ô Đơn hàng Madeleine | Ô tìm |
 
 Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip trắng cạnh mã chính, trên thẻ và trong đơn.
 
@@ -5143,28 +5143,28 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 **Lưu ý**
 - Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
 
-## Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
+## Đơn hàng Madeleine: máy báo đơn sắp tới giờ chưa phân công
 Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông báo điện thoại, nhắc phân công
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng và Sales, ô Đơn hàng | [[Phân công giao hàng]] |
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Phân công giao hàng]] |
 
 **Các bước**
 1. Còn 60 phút tới khung giờ mà đơn chưa phân công, điện thoại nhận thông báo ghi số đơn và giờ sớm nhất.
-2. Bấm thông báo để mở Đơn hàng. Các đơn đó nằm đầu danh sách, có dòng đỏ ghi còn bao nhiêu phút.
+2. Bấm thông báo để mở Đơn hàng Madeleine. Các đơn đó nằm đầu danh sách, có dòng đỏ ghi còn bao nhiêu phút.
 3. Bấm [[Phân công giao hàng]].
 
 **Lưu ý**
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
 - Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
 
-## Đơn hàng: điện thoại báo khi khách trả đủ tiền
+## Đơn hàng Madeleine: điện thoại báo khi khách trả đủ tiền
 Từ khoá: tiền về, chuyển khoản, đã nhận tiền, đủ tiền, thông báo điện thoại, SePay, báo Sales
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng và Sales, ô Đơn hàng | Bấm vào thông báo |
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | Bấm vào thông báo |
 
 **Các bước**
 1. Khách trả đủ tiền đơn đặt trước, điện thoại nhận thông báo ghi mã đơn, số tiền và ngày nhận.
@@ -5177,12 +5177,12 @@ Từ khoá: tiền về, chuyển khoản, đã nhận tiền, đủ tiền, th�
 - Trả chưa đủ, hoặc Sales tự bấm [[Ghi đã trả]], thì không có thông báo.
 - Đơn đã dời ngày nhận thì màn hiện nút Xem đơn ngày, bấm vào để mở.
 
-## Đơn hàng: gợi ý sẵn người giao, hãng xe
+## Đơn hàng Madeleine: gợi ý sẵn người giao, hãng xe
 Từ khoá: gợi ý phân công, giao cho ai, chọn nhân viên giao hàng, chọn hãng xe, đặt BE hay nhân viên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng và Sales, ô Đơn hàng | [[Phân công giao hàng]] |
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Phân công giao hàng]] |
 
 **Các bước**
 1. Đơn cần phân công có dòng Gợi ý, ghi một hoặc hai cái tên.
@@ -5195,12 +5195,12 @@ Từ khoá: gợi ý phân công, giao cho ai, chọn nhân viên giao hàng, ch
 - Chỉ có ở đơn giao tận nơi trong hôm nay. Đơn chưa đủ căn cứ thì không có dòng Gợi ý, phân công như cũ.
 - Hệ thống không tự phân công. Chọn BE, Grab, Lalamove thì vẫn phải tự đặt xe trên app của hãng.
 
-## Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+## Đơn hàng Madeleine: nhắc gửi lại mã QR khi gần giờ giao
 Từ khoá: khách chưa trả tiền, chưa chuyển khoản, nhắc khách trả tiền, gửi lại mã QR, gần giờ giao
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng và Sales, ô Đơn hàng | [[Mã QR]], [[Gửi lại mã QR]] |
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Mã QR]], [[Gửi lại mã QR]] |
 
 **Các bước**
 1. Còn 90 phút tới khung giờ mà khách chưa trả tiền, điện thoại nhận thông báo ghi số đơn chưa trả.
@@ -5211,12 +5211,12 @@ Từ khoá: khách chưa trả tiền, chưa chuyển khoản, nhắc khách tr�
 - Hệ thống chỉ nhắc Sales, không tự nhắn khách. Mỗi đơn nhắc một lần, dời giờ thì nhắc lại.
 - Không nhắc đơn thu tiền khi giao và đơn khách tự lấy.
 
-## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+## Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán | Đơn hàng và Sales, ô Đơn hàng | [[Phân công giao hàng]], [[Đổi điểm, đổi sang giao]], [[Chuyển lại tiền dư]] |
+| Sales, quản lý cửa hàng, Kế toán | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Phân công giao hàng]], [[Đổi điểm, đổi sang giao]], [[Chuyển lại tiền dư]] |
 
 Đơn hẹn tự lấy nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
 
@@ -5236,12 +5236,12 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 **Lưu ý**
 - Đơn lên từ hồi còn Pancake đổi cách nhận, phí giao ngay trên đơn như đơn mới.
 
-## Đơn hàng: dấu nhắc để không nhầm đơn
+## Đơn hàng Madeleine: dấu nhắc để không nhầm đơn
 Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số điện thoại, đổi giờ, đổi địa chỉ, kiểm hộp, đã báo, sắp tới giờ, chưa có người giao, phân công đè
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quầy; nhân viên giao hàng | Đơn hàng; Vận đơn (nhân viên giao hàng) | [[Kiểm hộp]], [[Đã báo người giao]], [[Đúng rồi, khách đã lấy]] |
+| Sales, quầy; nhân viên giao hàng | Đơn hàng Madeleine; Vận đơn (nhân viên giao hàng) | [[Kiểm hộp]], [[Đã báo người giao]], [[Đúng rồi, khách đã lấy]] |
 
 **Các bước**
 1. Đơn ghi "Còn 40 phút, chưa có người giao" nằm đầu danh sách: phân công trước.
@@ -5268,7 +5268,7 @@ Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, ch�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng; Vận đơn | [[Đã sắp xếp]] |
+| Sales; nhân viên giao hàng | Đơn hàng Madeleine; Vận đơn | [[Đã sắp xếp]] |
 
 Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
 
@@ -5290,16 +5290,16 @@ Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), h�
 - Quản lý Sales bật, tắt tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách.
 - Đơn ngoài khung chat cần số người đặt.
 - Người nhận ghi ở ô riêng, không ghi vào địa chỉ.
-- Trang khách không giá. Đơn thiếu khung giờ ghi "Trong ngày".
+- Trang khách không giá. Thiếu khung giờ ghi "Trong ngày".
 - Đơn đổi giờ, địa chỉ sau khi khách xác nhận thì hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 
-## Đơn hàng: giao nhiều đơn cùng lúc
+## Đơn hàng Madeleine: giao nhiều đơn cùng lúc
 Từ khoá: in danh sách món, tổng món trong ngày, gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, kéo đơn, tạo vận đơn tay
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; Kế toán (đối soát) | Đơn hàng và Sales, ô Đơn hàng | [[Giao nhiều đơn]] |
+| Sales; Kế toán (đối soát) | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Giao nhiều đơn]] |
 
 **Các bước**
 1. Chọn ngày ở chip ngày, bấm [[Giao nhiều đơn]] ở đáy màn.
@@ -5319,13 +5319,13 @@ Từ khoá: đơn đặt trước ERP, gợi ý YCSX, yêu cầu sản xuất
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng; Phiếu yêu cầu sản xuất | [[Gợi ý từ hệ thống]] |
+| Sales, quản lý cửa hàng | Đơn hàng Madeleine; Phiếu yêu cầu sản xuất | [[Gợi ý từ hệ thống]] |
 
 Đơn web, đơn chat, đơn tặng, đơn Sales lên đều có một đơn đặt trước trong ERP, tự đổi theo khi Sales sửa đơn.
 
 **Các bước**
 1. Lập Phiếu yêu cầu sản xuất cho ngày cần, bấm [[Gợi ý từ hệ thống]], [[Thêm vào phiếu]] rồi gửi bếp. Các đơn của những món đó thành Đã lên YCSX.
-2. Mở màn Đơn hàng, bấm chip YCSX: xem đơn Chưa lên, Đã lên, Đổi sau YCSX, Chưa vào ERP.
+2. Mở màn Đơn hàng Madeleine, bấm chip YCSX: xem đơn Chưa lên, Đã lên, Đổi sau YCSX, Chưa vào ERP.
 
 **Lưu ý**
 - Kiểm bánh, Vận đơn, hoá đơn chạy như cũ, không trừ bánh hai lần. Đơn đặt trước ERP chưa ghi doanh thu.
@@ -5336,7 +5336,7 @@ Từ khoá: chip YCSX, chưa lên YCSX, đã lên YCSX, đổi sau YCSX, huỷ s
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | [[Đã báo bếp]] |
+| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[Đã báo bếp]] |
 
 
 **Các bước**
@@ -5394,7 +5394,7 @@ Từ khoá: lên đơn, tạo đơn, đơn điện thoại, khách tới tiệm,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | [[+ Tạo đơn]], [[Tạo đơn]] |
+| Sales, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[+ Tạo đơn]], [[Tạo đơn]] |
 
 Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi điện, tới tiệm thì bấm nút này: mở đúng thẻ Tạo đơn của Madeleine.
 
@@ -5407,7 +5407,7 @@ Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi �
 
 **Lưu ý**
 - Khách chuyển đúng nội dung có mã đơn thì tiền tự lên đơn trong khoảng 5 phút.
-- Đơn có ngay ở Đơn hàng, Kiểm bánh. Bấm hai lần vẫn ra một đơn.
+- Đơn có ngay ở Đơn hàng Madeleine, Kiểm bánh. Bấm hai lần vẫn ra một đơn.
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
@@ -5417,12 +5417,12 @@ Từ khoá: đổi cách trả, lên nhầm cách trả, chọn nhầm tiền m�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB, khối Thanh toán | [[Đổi]] |
+| Sales, quản lý cửa hàng | Đơn hàng Madeleine, mở đơn mã VGB, khối Thanh toán | [[Đổi]] |
 
 Chọn nhầm cách trả, hay khách đổi ý, thì đổi ngay trên đơn. Không phải huỷ đơn lên lại.
 
 **Các bước**
-1. Vào Đơn hàng, mở đơn, tìm dòng Cách trả ở khối Thanh toán.
+1. Vào Đơn hàng Madeleine, mở đơn, tìm dòng Cách trả ở khối Thanh toán.
 2. Bấm [[Đổi]], chọn Chuyển khoản QR, Thẻ qua link hoặc Tiền mặt.
 3. Khách trả trước thì bấm [[Mã QR, link]] để gửi lại khách.
 
@@ -5438,7 +5438,7 @@ Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB, khối Thanh toán | Không cần bấm |
+| Sales, quản lý cửa hàng | Đơn hàng Madeleine, mở đơn mã VGB, khối Thanh toán | Không cần bấm |
 | Quản trị | Cài đặt, Tài khoản nhận tiền, ô Số riêng cho từng đơn đặt trước | [[Lưu]] |
 
 Gửi mã QR cho khách, hay khách tự đặt ở trang bánh và chọn chuyển khoản, thì máy cấp cho đơn một số tài khoản riêng. Khách sửa hay xoá nội dung, tiền vẫn vào đúng đơn trong khoảng 5 phút. Cách làm của Sales không đổi.
@@ -5460,7 +5460,7 @@ Từ khoá: chuyển khoản quên mã, sai nội dung, xoá nội dung, máy đ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán | Đơn hàng, mở đơn mã VGB, khối Thanh toán | [[Gỡ]] |
+| Sales, quản lý cửa hàng, Kế toán | Đơn hàng Madeleine, mở đơn mã VGB, khối Thanh toán | [[Gỡ]] |
 
 Khách xoá mã đơn khỏi nội dung thì máy vẫn tự nối tiền vào đơn, chậm nhất khoảng 15 phút, không ai phải bấm gì. Đơn đã nối có dòng "Máy đã nhận" kèm số tiền và giờ. Đơn khách tự đặt trên trang bánh cũng vậy, biên nhận của khách tự chuyển sang đã trả.
 
@@ -5475,7 +5475,7 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB | [[Sửa đơn]], [[Cập nhật đơn]] |
+| Sales, quản lý cửa hàng | Đơn hàng Madeleine, mở đơn mã VGB | [[Sửa đơn]], [[Cập nhật đơn]] |
 
 **Các bước**
 1. Mở đơn mã VGB (chat, web, đơn tặng, Sales lên), bấm [[Sửa đơn]]. Thẻ Tạo đơn mở ra với đủ thông tin của đơn.
@@ -5497,12 +5497,12 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 - Mỗi lần sửa có ghi lại ai đổi gì, lúc nào.
 - Đơn lên từ hồi còn Pancake giữ nguyên số cũ, sửa và huỷ như đơn mới.
 
-## Sửa đơn chat ngay ở màn Đơn hàng
+## Sửa đơn chat ngay ở màn Đơn hàng Madeleine
 Từ khoá: sửa đơn, khách đổi ngày, đổi giờ nhận, đổi lời chúc, đổi điểm làm bánh, bớt món, xuất hoá đơn VAT, chi tiết đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Đơn hàng và Sales, ô Đơn hàng | [[💾 Lưu thay đổi]] |
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[💾 Lưu thay đổi]] |
 
 Đơn Sales lên (mã VGB, CHT, hay dãy số cũ) sửa được ở đây; đơn web, thiết kế riêng, sỉ sửa ở màn gốc (dòng 🔒 ghi rõ chỗ sửa).
 
@@ -5553,7 +5553,7 @@ Từ khoá: khách đã lấy, khách tới lấy bánh, xác nhận đã lấy,
 |---|---|---|
 | Thu ngân quầy | Thu ngân POS > Đơn giao của quầy, thẻ Thu tại quầy | [[Khách đã lấy]] |
 
-Khách đặt trước tới quầy lấy bánh thì ghi đã lấy ngay ở màn thu ngân, không phải sang màn Đơn hàng. Sales thấy đơn chuyển sang Đã giao ngay lúc đó.
+Khách đặt trước tới quầy lấy bánh thì ghi đã lấy ngay ở màn thu ngân, không phải sang màn Đơn hàng Madeleine. Sales thấy đơn chuyển sang Đã giao ngay lúc đó.
 
 **Các bước**
 1. Mở Đơn giao của quầy, thẻ [[Thu tại quầy]], chọn khoảng ngày [[Nhận hôm nay]], hoặc gõ mã đơn, tên khách.

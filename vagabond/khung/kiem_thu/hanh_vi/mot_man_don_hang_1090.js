@@ -127,7 +127,7 @@ if (require.main === module) (async function () {
   la('mở bảng chọn người giao, có người và điểm lấy, chưa có người chở thì không mời gỡ', a.sheet[0].ds.map(function (x) { return x.value; }).slice(0, 3), ['giao@vi-du.test', 'diem:TCV', 'app:Ahamove']);
   a.sheet[0].chon(a.sheet[0].ds[0]); await nghi();
   la('gán đúng vận đơn, đúng người, kèm ai đang giữ đơn theo màn', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A1', shipper: 'giao@vi-du.test', thay: thay({ kenh: 'Shipper nội bộ' }) }]]);
-  la('gán xong ở lại màn Đơn hàng', a.dinh(), 'scrSoDonDatTruoc');
+  la('gán xong ở lại màn Đơn hàng Madeleine', a.dinh(), 'scrSoDonDatTruoc');
 
   /* Đơn chưa vào giao hàng: hệ thống tự đồng bộ ngày đó rồi mới cho chọn người. */
   a.sheet = []; a.sauDongBo = function () { a.ds[1].vdo = { name: 'VD-A2', trang_thai: 'Chờ giao' }; };
@@ -149,7 +149,7 @@ if (require.main === module) (async function () {
   la('T7 trao bánh: hiện mã, món, lời chúc, bốn số cuối; chưa bấm thì chưa ghi', [/D1/.test(trao.textContent), /Bánh A/.test(trao.textContent), /Mừng bé Mẫu/.test(trao.textContent), trao.querySelector('[data-dcso]').textContent, a.ghi()], [true, true, true, '0123', []]);
   await a.bam(trao.querySelector('[data-dcthoi]')); la('Chưa trao thì không ghi, đóng bảng', [a.ghi(), !!bang(a)], [[], false]);
   await a.bam(a.nut('D1')); await a.bam(bang(a).querySelector('[data-dcok]')); la('đúng khách mới đóng đơn', a.ghi(), [['van_don.giao_xong', { name: 'VD-D1' }]]);
-  await a.bam(a.nut('S1')); la('đơn sỉ mở ngay ở màn Đơn hàng, đúng phiếu đặt', [a.den(), a.ghi(), a.dinh(), !!bang(a).querySelector('[data-bsithegiao]')], [[], [['banh_si.xem_don', { name: 'SO-S1' }]], 'scrSoDonDatTruoc', true]); bang(a).remove();
+  await a.bam(a.nut('S1')); la('đơn sỉ mở ngay ở màn Đơn hàng Madeleine, đúng phiếu đặt', [a.den(), a.ghi(), a.dinh(), !!bang(a).querySelector('[data-bsithegiao]')], [[], [['banh_si.xem_don', { name: 'SO-S1' }]], 'scrSoDonDatTruoc', true]); bang(a).remove();
 
   /* v1102 (anh Việt 27/12/2026): đơn sỉ đã chốt ngày thì phân công, gọi xe, in ngay ở đây như đơn lẻ. */
   var si = napApp(['Sales User']), donSi = function (ma, nhom, vdo, them) { return don(ma, nhom, vdo, Object.assign({ khoa: 'si:' + ma, nguon: 'si', nhan_nguon: 'Sỉ', man: 'BSI', diem: '', mo: 'SO-' + ma, dia_chi: vdo && !them ? '1 Đường Giả' : '' }, them || {})); };
@@ -291,7 +291,7 @@ if (require.main === module) (async function () {
 
   /* Màn Vận đơn cũ. */
   var s = napApp(['Sales User']); await s.mo('scrVanDon');
-  la('Sales mở Vận đơn cũ thì vào màn Đơn hàng', [s.dinh(), !!s.tl.querySelector('[data-sddso]')], ['scrSoDonDatTruoc', true]);
+  la('Sales mở Vận đơn cũ thì vào màn Đơn hàng Madeleine', [s.dinh(), !!s.tl.querySelector('[data-sddso]')], ['scrSoDonDatTruoc', true]);
   var gh = napApp(['Shipper']); await gh.mo('scrVanDon');
   la('nhân viên giao hàng giữ màn Vận đơn', [gh.dinh(), !!gh.tl.querySelector('[data-sddso]')], ['scrVanDon', false]);
   gh.goi = []; gh.g.go(gh.g.scrSoDonDatTruoc); await nghi();

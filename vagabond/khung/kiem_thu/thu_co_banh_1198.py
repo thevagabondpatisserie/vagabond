@@ -198,7 +198,7 @@ def _():
 		["chua", "", "roi", "doi", "doi", "roi"])
 
 
-@ca("v1214 cửa ghi đã in cờ: kiểm quyền trước, giữ dấu của lúc đọc đơn, bỏ dấu được, không đổi mốc sửa vận đơn; màn Đơn hàng đọc lại đúng")
+@ca("v1214 cửa ghi đã in cờ: kiểm quyền trước, giữ dấu của lúc đọc đơn, bỏ dấu được, không đổi mốc sửa vận đơn; màn Đơn hàng Madeleine đọc lại đúng")
 def _():
 	from vagabond import don_ve_erp, so_don
 

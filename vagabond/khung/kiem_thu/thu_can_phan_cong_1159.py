@@ -48,8 +48,8 @@ def _bao():
 
 	ds = [r("A", 60), r("B", 61), r("C", 0, "cho_tt"), r("D", -60), r("E", -61), r("F", None), r("G", 30, vdo=0)]
 	la("trong 60 phút trước và sau giờ hẹn", [x["ma"] for x in n.chon(ds)], ["A", "C", "D"])
-	la("chữ còn phút", n.chu([r("A", 45), r("B", 50)]), ("2 đơn chưa phân công", "Sớm nhất 10h - 12h, còn 45 phút. Bấm để mở Đơn hàng."))
-	la("đã tới giờ, có đơn chưa trả", n.chu([r("C", -5, "cho_tt")]), ("1 đơn chưa phân công", "Sớm nhất 10h - 12h, đã tới giờ. 1 đơn khách chưa trả tiền. Bấm để mở Đơn hàng."))
+	la("chữ còn phút", n.chu([r("A", 45), r("B", 50)]), ("2 đơn chưa phân công", "Sớm nhất 10h - 12h, còn 45 phút. Bấm để mở Đơn hàng Madeleine."))
+	la("đã tới giờ, có đơn chưa trả", n.chu([r("C", -5, "cho_tt")]), ("1 đơn chưa phân công", "Sớm nhất 10h - 12h, đã tới giờ. 1 đơn khách chưa trả tiền. Bấm để mở Đơn hàng Madeleine."))
 	cu = chong_nham.ghi_chup("", "in", {"gio": "x"})
 	moi = chong_nham.ghi_nhac(cu, "2026-12-28 10h - 12h")
 	la("một lần, dời giờ thì báo lại", [chong_nham.can_nhac(x, h) for x, h in ((cu, "2026-12-28 10h - 12h"), (moi, "2026-12-28 10h - 12h"), (moi, "2026-12-28 14h - 16h"))], [True, False, True])

@@ -286,7 +286,7 @@ DANH_BA = (
     {'ma': 'BMH', 'ten': 'Báo máy hỏng', 'vi_tri': [['KK', 3, []]], 'dieu_kien': ['va'], 'ai_cung_vao': True},
     {'ma': 'TBI', 'ten': 'Thiết bị và bảo trì', 'vi_tri': [['KK', 4, []]], 'dieu_kien': ['va'], 'ai_cung_vao': True},
     {'ma': 'HTK', 'ten': 'Madeleine', 'vi_tri': [['BH', 0, [(0, 0)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales']]], 'ai_cung_vao': False},
-    {'ma': 'QLDT', 'ten': 'Đơn hàng', 'vi_tri': [['BH', 1, [(0, 1)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales'], ['luat', 'coQuyenSdd']], ['va', ['hoac', ['hoac', ['hoac', ['luat', 'isSales'], ['vai', 'Shipper']], ['vai', 'Accounts User']], ['vai', 'Purchase User']], ['khong', ['khong', ['luat', 'coQuyenSdd']]], ['khong', ['luat', 'isSales']]]], 'ai_cung_vao': False},
+    {'ma': 'QLDT', 'ten': 'Đơn hàng Madeleine', 'vi_tri': [['BH', 1, [(0, 1)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales'], ['luat', 'coQuyenSdd']], ['va', ['hoac', ['hoac', ['hoac', ['luat', 'isSales'], ['vai', 'Shipper']], ['vai', 'Accounts User']], ['vai', 'Purchase User']], ['khong', ['khong', ['luat', 'coQuyenSdd']]], ['khong', ['luat', 'isSales']]]], 'ai_cung_vao': False},
     {'ma': 'EVT', 'ten': 'Đơn event, bánh công ty', 'vi_tri': [['BH', 3, [(0, 3)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales'], ['hoac', ['luat', 'isSales'], ['vai', 'Giám đốc']]]], 'ai_cung_vao': False},
     {'ma': 'DDT', 'ten': 'Đơn bánh thiết kế riêng', 'vi_tri': [['BH', 4, [(0, 4)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales'], ['luat', 'coQuyenDdt']]], 'ai_cung_vao': False},
     {'ma': 'TQV', 'ten': 'Tặng quà khách VIP', 'vi_tri': [['BH', 5, [(0, 5)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales'], ['luat', 'isSales']]], 'ai_cung_vao': False},

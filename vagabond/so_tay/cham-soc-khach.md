@@ -445,7 +445,7 @@ Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales lên đơn giao bằng thẻ Tạo đơn | Đơn hàng, thẻ Tạo đơn trong Madeleine | Không có, máy tự xét |
+| Sales lên đơn giao bằng thẻ Tạo đơn | Đơn hàng Madeleine, thẻ Tạo đơn trong Madeleine | Không có, máy tự xét |
 
 Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn giao chỉ có tin khi máy chắc số trên đơn là của người đặt: người nhận có số riêng, hoặc người đặt tự nhận (cùng số, cùng tên). Cùng số mà khác tên (khách chỉ cho số người được tặng), hay cùng số mà thiếu tên một bên, thì KHÔNG gửi.
 

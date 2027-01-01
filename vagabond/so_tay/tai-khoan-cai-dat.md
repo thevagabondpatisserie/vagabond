@@ -1155,7 +1155,7 @@ Từ khoá: Pancake, đơn cũ, số đơn cũ, sổ đơn ERP, chép đơn, ng�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Đơn hàng | [[+ Tạo đơn]] |
+| Sales, quản lý cửa hàng | Đơn hàng Madeleine | [[+ Tạo đơn]] |
 
 Từ v1338 đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. Món tạo ở Danh mục là lên đơn được ngay, đưa ra web bằng [[Đưa lên web]]; không còn bước đẩy sang Pancake.
 
@@ -1166,7 +1166,8 @@ Từ v1338 đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. M�
 
 **Lưu ý**
 - Đơn cũ mở, sửa, huỷ, gửi mã QR, thu tiền như đơn mới.
-- Không lên đơn bên Pancake nữa. Bấm [[+ Tạo đơn]] ở màn Đơn hàng hoặc thẻ Tạo đơn trong Madeleine.
+- Không lên đơn bên Pancake nữa. Bấm [[+ Tạo đơn]] ở màn Đơn hàng Madeleine hoặc thẻ Tạo đơn trong Madeleine.
+- Đơn giao từ 01/01/2027 mà bấm Đã giao trễ sang hôm sau: máy vẫn tự lập hoá đơn nháp trong vòng 30 phút. Đơn số cũ giao trước ngày đó mà thiếu hoá đơn thì kế toán xem từng đơn.
 - Chưa ngưng gói Pancake: tin TikTok, Zalo cá nhân và Zalo riêng vẫn đi qua đó.
 
 ## Nhận tin Facebook, Instagram, TikTok qua Pancake
@@ -1240,7 +1241,7 @@ Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. M
 
 **Lưu ý**
 - Danh sách ít hơn bình thường: nhìn chip tô đậm đầu hàng trước, có thể đang lọc.
-- Nút Bỏ lọc chỉ hiện khi đang lọc. Màn Đơn hàng bỏ lọc là hiện đơn mọi điểm, mọi ngày tới.
+- Nút Bỏ lọc chỉ hiện khi đang lọc. Màn Đơn hàng Madeleine bỏ lọc là hiện đơn mọi điểm, mọi ngày tới.
 - Chip bắt buộc phải chọn một (điểm bán, bảng giá, điểm làm) và khoảng ngày chọn sẵn (30 ngày, 60 ngày) thì giữ nguyên.
 - Chip trạng thái trên từng dòng, chip để điền phiếu và các thẻ chuyển màn giữ như cũ.
 

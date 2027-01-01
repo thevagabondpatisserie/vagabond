@@ -478,7 +478,8 @@ def _don_treo():
 	g = dict(frappe=_fr(), _quet_don_treo=lambda n, chi=None, ca_hom_nay=0: hoi.append((n, chi, ca_hom_nay)) or ds,
 		LY_DO_TREO={"chua_pt": "Chưa có phương thức thanh toán"}, nowdate=lambda: "2026-10-18", _job_dang_chay=lambda n: False,
 		_loi_ghi_so_gan_nhat=lambda ten: {"SI-HN": "Kho đang khoá"}, _nhac_don_tang=lambda nhom: tang.append(nhom),
-		getdate=lambda x: __import__("datetime").date.fromisoformat(x), _nhap_qua_lau=lambda chi: dung("Chủ nhật không đếm đơn cũ", False))
+		getdate=lambda x: __import__("datetime").date.fromisoformat(x), _nhap_qua_lau=lambda chi: dung("Chủ nhật không đếm đơn cũ", False),
+		json=json, cache_get=lambda k: None)
 	with _zalo_gia() as goi:
 		nap("ban_hang.py", "canh_bao_don_treo", g)()
 	la("báo một tin", len(goi), 1)

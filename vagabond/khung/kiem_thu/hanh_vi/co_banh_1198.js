@@ -36,7 +36,7 @@ function app(vai) {
   assert.equal(a.dinh(), 'scrInCo');
   const chu = a.q('#vgbBody').textContent;
   assert(/1 đơn chưa lên cờ/.test(chu), 'đơn chưa có vận đơn phải báo, không im lặng');
-  await a.bam(a.q('[data-coxemthieu]')); assert(/A3\. Ở màn Đơn hàng/.test(a.q('[data-cothieu]').textContent));
+  await a.bam(a.q('[data-coxemthieu]')); assert(/A3\. Ở màn Đơn hàng Madeleine/.test(a.q('[data-cothieu]').textContent));
   assert(chu.indexOf('Khách A1') < chu.indexOf('Khách A2'), 'đơn không thấy lời chúc xuống cuối');
   assert.equal(a.q('#coIn').textContent, 'In 2 cờ · 1 trang A4');
 

@@ -15,7 +15,7 @@ const document = { createElement: () => ({ innerHTML: '', querySelector(l) {
 const html = (a, b) => '<div class="hub"><div class="hi">*</div><div class="h1">' + a + '</div><div class="h2">' + b + '</div></div>';
 const g = { document, VGB_HUB: {
   HTK: { ten: the[1], html: html(the[1], the[2]) },
-  QLDT: { ten: 'Đơn hàng', html: html('Đơn hàng', 'Mọi đơn của mọi nguồn') },
+  QLDT: { ten: 'Đơn hàng Madeleine', html: html('Đơn hàng Madeleine', 'Mọi đơn của mọi nguồn') },
   LA: { html: html('Ô chưa có tên', 'mô tả') } } };
 vm.createContext(g);
 vm.runInContext(ham('vgbBoDau') + ham('vgbTimNghiepVu') + ham('vgbDocNhanHub') + 'vgbDocNhanHub();', g);

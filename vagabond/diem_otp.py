@@ -90,7 +90,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"description": (
 				"Phần giảm giá đến TỪ ĐIỂM của khách. Tách riêng khỏi "
-				"discount_amount vì nhịp đồng bộ Pancake ghi đè discount_amount "
+				"discount_amount vì nhịp đồng bộ đơn ghi đè discount_amount "
 				"vô điều kiện mỗi 30 phút; ghi thẳng vào đó thì giảm giá từ điểm "
 				"biến mất trong khi bút trừ điểm vẫn nằm trong sổ."
 			),

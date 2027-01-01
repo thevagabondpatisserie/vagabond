@@ -448,7 +448,7 @@ def _lech_pancake(o, rows, giam_don=0):
 		loi_gian.ghi(
 			"ban_hang: lech tong don Pancake %s" % ((o or {}).get("display_id") or (o or {}).get("id") or "?"),
 			"Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
-			"tổng trong sổ đơn %s. Phí giao %s, phụ thu Pancake %s, giảm cấp đơn %s."
+			"tổng trong sổ đơn %s. Phí giao %s, phụ thu %s, giảm cấp đơn %s."
 			% (
 				(o or {}).get("display_id") or (o or {}).get("id") or "?",
 				d, _tong_niem_yet(o), tong_pk, phi,
@@ -1751,6 +1751,8 @@ def giu_ten_dong(rows, ten_cu):
 
 def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	"""Mot don Pancake = mot Sales Invoice nhap. Tra (trang_thai, ghi_chu)."""
+	from vagabond import so_don_erp_thuan
+
 	pid = str(o.get("id") or "")
 	did = str(o.get("display_id") or o.get("id") or "")
 	# To DA HUY GHI SO that (docstatus 2) thi dung lai o day, du no co mang
@@ -1911,7 +1913,7 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 			# 0 la khop. Khac 0 la co mot loai gia hoac giam gia ma minh chua
 			# hieu - man Doanh so ve dai bang do de ke toan dung ghi so.
 			"vgb_lech_pancake": lech_pk,
-			"remarks": "Pancake #%s - %s%s" % (did, ten_khach or "Khách lẻ", " - " + sdt if sdt else ""),
+			"remarks": "%s #%s - %s%s" % ("Đơn" if so_don_erp_thuan.la_ma(did) else "Pancake", did, ten_khach or "Khách lẻ", " - " + sdt if sdt else ""),
 			# v803: khách chỉ cho số người được tặng (anh Việt 13/12/2026) thì
 			# tin cảm ơn báo điểm không gửi số này (zalo_kich_ban._gia_tri_sau_mua).
 			"vgb_so_tren_don": so_tren_don_pancake(o),
@@ -2022,16 +2024,15 @@ def _loi_pancake_nguoi_doc(e):
 	if "403" in chuoi or "Forbidden" in chuoi:
 		return (
 			"Sổ đơn đang từ chối lượt gọi (mã 403). Thường là do gọi quá dày, "
-			"đợi vài phút là hết. Nếu vài tiếng vẫn vậy thì khoá API Pancake "
-			"trong Cài đặt đã hết hạn."
+			"đợi vài phút là hết. Nếu vài tiếng vẫn vậy thì báo quản trị hệ thống."
 		)
 	if "401" in chuoi or "Unauthorized" in chuoi:
-		return "Pancake không nhận khoá API. Vào Cài đặt dán lại khoá Pancake."
+		return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống."
 	if "429" in chuoi:
 		return "Sổ đơn chặn vì gọi quá dày (mã 429). Đợi vài phút rồi thử lại."
 	for m in ("500", "502", "503", "504"):
 		if m in chuoi:
-			return "Máy chủ Pancake đang trục trặc (mã %s). Lát nữa thử lại." % m
+			return "Máy chủ sổ đơn cũ đang trục trặc (mã %s). Lát nữa thử lại." % m
 	return "Chưa kéo được đơn từ sổ đơn: %s" % chuoi[:120]
 
 
@@ -2049,7 +2050,7 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k:
-		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	khoa = _khoa_dong_bo(im_lang=im_lang)
 	if khoa is None:
@@ -2073,7 +2074,9 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 				continue
 			da_thay.add(ma)
 			sach.append(o)
-		dons = sach
+		dons = [(o, ngay) for o in sach]
+		if str(ngay) == nowdate():
+			dons += _don_giao_tre(ngay)
 
 		cong_ty = _cong_ty()
 		khach = _khach_le()
@@ -2081,9 +2084,9 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 		# thu ma khong ai biet vi sao chinh la kieu loi da lam 149 don nam
 		# nhap nua thang hoi dau thang 8. Dem duoc thi man hinh con noi ra.
 		kq = {"tao_moi": 0, "cap_nhat": 0, "da_chot": 0, "da_huy": 0, "loi": []}
-		for o in dons:
+		for o, ngay_don in dons:
 			try:
-				tt, ghi_chu = _upsert_hoa_don(o, ngay, cong_ty, khach)
+				tt, ghi_chu = _upsert_hoa_don(o, ngay_don, cong_ty, khach)
 				if tt in ("tao_moi", "cap_nhat", "da_chot"):
 					kq[tt] += 1
 				elif tt == "da_huy_si":
@@ -2095,8 +2098,10 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 				frappe.db.commit()
 			except Exception:
 				frappe.db.rollback()
-				frappe.log_error(frappe.get_traceback(), "ban_hang: don %s" % o.get("display_id"))
-				kq["loi"].append("Đơn %s lỗi khi tạo, xem Error Log." % o.get("display_id"))
+				ma_don = o.get("display_id") or o.get("id")
+				vet = frappe.get_traceback()
+				frappe.log_error(vet, "ban_hang: don %s" % ma_don)
+				kq["loi"].append("Đơn %s chưa lập được hoá đơn: %s" % (ma_don, _cau_loi_cuoi(vet) or "báo quản trị hệ thống"))
 		frappe.db.commit()
 	finally:
 		_mo_khoa_dong_bo(khoa)
@@ -2108,6 +2113,38 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 	cache_set("bh_luc_%s" % ngay, str(now_datetime())[:16], 6 * 3600)
 	kq["so_don_pancake"] = len(dons)
 	return kq
+
+
+# Đơn số cũ giao trước ngày này mà chưa có hoá đơn: anh Việt quyết từng đơn, máy không tự lập.
+NGAY_TU_LAP_DON_CU = "2027-01-01"
+SO_NGAY_GIAO_TRE = 60
+
+
+def _don_giao_tre(ngay, chi=None):
+	"""[(đơn, ngày giao)] đơn trong sổ đơn ERP đã giao TRƯỚC hôm nay mà chưa từng có hoá đơn (v1338).
+
+	Nhịp đồng bộ chỉ đọc đơn giao đúng hôm nay và đã bấm Đã giao. Sales bấm trễ sang hôm sau là đơn không bao giờ thành hoá đơn:
+	quý 4/2026 sót 28 đơn khách đã trả tiền. Hoá đơn nháp mang ngày giao, rồi đi đường tự ghi sổ đơn hôm trước có sẵn
+	(tu_keo_don_hom_truoc, anh Việt chọn 28/12/2026), không mở đường ghi sổ mới.
+
+	Hoá đơn bị huỷ (nhả mã sang vgb_ma_pancake_huy) cũng tính là đã có: người đã quyết huỷ thì máy không dựng lại.
+	chi: danh sách mã đơn của ca kiểm."""
+	from vagabond import cua_don
+
+	if chi is None and getattr(frappe.flags, "vagabond_kiem_that", False):
+		return []
+	dk, gt = "", {"tt": tuple(TT_DOANH_SO), "den": str(ngay), "tu": str(add_days(ngay, -SO_NGAY_GIAO_TRE)), "cu": NGAY_TU_LAP_DON_CU}
+	if chi is not None:
+		dk, gt["chi"] = " and d.name in %(chi)s", tuple(chi) or ("",)
+	# Đang chép đơn cũ thì bản chép chưa phải bản đúng, để sau bàn giao.
+	so_cu = "0=1" if cua_don.doc_pancake() else "d.giao_luc >= %(cu)s"
+	ten = frappe.db.sql("""select d.name, date(d.giao_luc) from `tabVagabond So Don` d
+		where d.trang_thai in %(tt)s and d.giao_luc >= %(tu)s and d.giao_luc < %(den)s and (d.name like 'VGB%%' or """ + so_cu + """)""" + dk + """
+		and not exists (select 1 from `tabSales Invoice` i where i.custom_pancake_id = d.name)
+		and not exists (select 1 from `tabSales Invoice` i where i.custom_pancake_display_id = d.name)
+		and not exists (select 1 from `tabSales Invoice` i where i.vgb_ma_pancake_huy = d.name)
+		order by d.giao_luc""", gt)
+	return [(cua_don.doc(m), getdate(n)) for m, n in ten]
 
 
 def _sepay_theo_don(shop_id, ma_dons, cong_ty=None, nem=False):
@@ -4697,6 +4734,15 @@ def _bill_quay_nhap_cu(ten, so_ngay=14):
 		"posting_date": ["between", [tu, add_days(nowdate(), -1)]]},
 		fields=["name", "posting_date", "grand_total", "custom_pancake_display_id"], limit_page_length=0)
 
+def _cau_loi_cuoi(vet):
+	"""Dòng cuối của traceback là "lớp lỗi: câu". Chỉ giữ câu cho người đọc, bỏ thẻ HTML."""
+	dong = [x.strip() for x in str(vet or "").splitlines() if x.strip()]
+	if not dong:
+		return ""
+	cau = re.sub(r"<[^>]+>", " ", re.sub(r"^[\w.]+(Error|Exception|Exists|Link)?: ", "", dong[-1]))
+	return giau_khoa(" ".join(cau.split()))[:160]
+
+
 def _loi_ghi_so_gan_nhat(ten):
 	"""{tên đơn: câu lỗi} lần máy ghi sổ hỏng trong 24 giờ qua, để Kế toán biết vì sao đơn đủ điều kiện vẫn nằm nháp.
 
@@ -4709,11 +4755,9 @@ def _loi_ghi_so_gan_nhat(ten):
 		try:
 			ds = frappe.get_all("Error Log", filters={"method": loi_gian.cat_tieu_de("ban_hang tu ghi so: %s" % t), "creation": [">=", tu]},
 				fields=["error"], order_by="creation desc", limit_page_length=1)
-			dong = [x.strip() for x in str(ds[0].get("error") or "").splitlines() if x.strip()] if ds else []
-			if dong:
-				# Dòng cuối của traceback: "lớp lỗi: câu". Chỉ giữ câu cho người đọc, bỏ thẻ HTML.
-				cau = re.sub(r"<[^>]+>", " ", re.sub(r"^[\w.]+(Error|Exception|Exists|Link)?: ", "", dong[-1]))
-				ra[t] = giau_khoa(" ".join(cau.split()))[:160]
+			cau = _cau_loi_cuoi(ds[0].get("error")) if ds else ""
+			if cau:
+				ra[t] = cau
 		except Exception:
 			continue
 	return ra
@@ -4747,15 +4791,17 @@ def canh_bao_don_treo(chi_don=None):
 		ds = _quet_don_treo(14, chi_don, ca_hom_nay=1)
 		# Thứ Hai nhắc thêm đơn nháp đã quá 14 ngày (v1229), để không đơn nào lặng lẽ rơi khỏi mọi tin.
 		cu = _nhap_qua_lau(chi_don) if getdate(nowdate()).weekday() == 0 else (0, 0)
-		if not ds and not cu[0]:
+		# Đơn đã giao mà lập hoá đơn hỏng thì không có nháp nào để đếm, trước đây chỉ nằm trong Error Log (v1338).
+		chua_lap = json.loads(cache_get("bh_loi_%s" % nowdate()) or "[]") if chi_don is None else []
+		if not ds and not cu[0] and not chua_lap:
 			return
 		nhom = dcg.chia(ds, {r.name for r in ds if r["ly_do"] == "san_sang" and r["hom_nay"] and _job_dang_chay(r.name)})
-		tin = dcg.soan_tin_toi(nhom, LY_DO_TREO, _loi_ghi_so_gan_nhat([r.name for r in nhom["may_ket"][:8]]), cu=cu)
+		tin = dcg.soan_tin_toi(nhom, LY_DO_TREO, _loi_ghi_so_gan_nhat([r.name for r in nhom["may_ket"][:8]]), cu=cu, chua_lap=chua_lap)
 		if tin:
 			from vagabond import kenh_zalo
 
 			kenh_zalo.bao_hoac_ghi_loi("canh_bao", "hoa_don", tin[0], tin[1],
-				link=frappe.utils.get_url("/don-con-treo?mo=ca-hom-nay"),
+				link=frappe.utils.get_url("/don-con-treo?mo=ca-hom-nay" if ds or cu[0] else "/doanh-so"),
 				khoa="don-treo:%s" % nowdate(), ma_tin="hd_don_chua_ghi_so")
 		_nhac_don_tang(nhom)
 		frappe.db.commit()

@@ -13,7 +13,7 @@ from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _don, _la_nguoi, _
 NGAY_XA = 3730
 
 
-@ca("v1298 thật: quầy ghi Khách đã lấy thì vận đơn đóng, thẻ quầy và màn Đơn hàng cùng thấy; bấm lần hai bị chặn")
+@ca("v1298 thật: quầy ghi Khách đã lấy thì vận đơn đóng, thẻ quầy và màn Đơn hàng Madeleine cùng thấy; bấm lần hai bị chặn")
 def _khach_da_lay():
 	ngay = str(add_days(nowdate(), NGAY_XA))
 	ma = "KT1293" + frappe.generate_hash(length=8).upper()
@@ -56,7 +56,7 @@ def _khach_da_lay():
 		else:
 			dung("bấm lần hai phải bị chặn", False)
 		theo = {r["vd"]: r["nhom"] for r in so_don.danh_sach(ngay, ngay)["rows"] if r.get("vd")}
-		la("màn Đơn hàng của Sales", {k: theo.get(k) for k in (vd, khac)}, {vd: "xong", khac: "lay"})
+		la("màn Đơn hàng Madeleine của Sales", {k: theo.get(k) for k in (vd, khac)}, {vd: "xong", khac: "lay"})
 
 	_la_nguoi(_nguoi("Sales User"), quay)
 	la("vận đơn khác giữ nguyên", frappe.db.get_value("Van Don", [["name", "=", khac]], "trang_thai"), "Chờ khách lấy")

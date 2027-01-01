@@ -40,7 +40,7 @@
   {
    "fieldname": "dong_bo_luc",
    "fieldtype": "Datetime",
-   "label": "Dong bo Pancake luc",
+   "label": "Đồng bộ đơn lúc",
    "read_only": 1
   },
   {
@@ -87,7 +87,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-31 05:00:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Kiem Banh Ngay",

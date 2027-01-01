@@ -245,6 +245,12 @@ def _gd_don_khac_da_dung(ten_gd, tru):
 	return ra
 
 
+def _link_don(d):
+	from vagabond import bao_du_tien
+
+	return frappe.utils.get_url(bao_du_tien.link_don_web(d.pancake_display_id, d.get("ngay_nhan"), d.name))
+
+
 def _bao_ck_nhieu_don(d, mo_ho):
 	"""Báo Sales đối soát tay giao dịch mang mã nhiều đơn; mỗi giao dịch một lần."""
 	from vagabond.kenh_zalo import bao
@@ -252,7 +258,7 @@ def _bao_ck_nhieu_don(d, mo_ho):
 	for x in mo_ho:
 		tieu_de, dong = ttt.tin_ck_nhieu_don(d.name, d.pancake_display_id, x["ma_khac"])
 		bao("canh_bao", "don_web", tieu_de, dong, khoa="don-web-ck-nhieu-don:%s:%s" % (d.name, x["gd"]),
-			link=frappe.utils.get_url_to_form(DT, d.name), ma_tin="bh_don_web_da_tra")
+			link=_link_don(d), ma_tin="bh_don_web_da_tra")
 
 
 def khop_ck(ten):
@@ -339,7 +345,7 @@ def ghi_pancake(d):
 			raise RuntimeError("Thiếu thư viện requests.")
 		c, k = _pancake_khoa()
 		if not (k and c.pancake_shop_id):
-			raise ValueError("Chưa điền khoá Pancake.")
+			raise ValueError("Thiếu khoá sổ đơn cũ.")
 		don = _doc_don_pancake(c, k, pid)
 		if ttt.nen_cho_ngan_hang(ttt.doc_ds_gd(d.get("vgb_tt_ma_gd")), d.get("vgb_tt_cach"), d.get("vgb_tt_luc"), now_datetime(), don):
 			return "cho_ngan_hang"
@@ -388,7 +394,7 @@ def sau_thu(ten):
 		tieu_de, dong = ttt.tin_da_tra(ten, d.pancake_display_id, d.vgb_tt_cach, tien["phi_sau"], kq)
 		dong = [cua_don.chu(x, d.pancake_display_id) if d.pancake_display_id else x for x in dong]
 		bao("thong_bao", "don_web", tieu_de, dong, khoa="don-web-da-tra:%s" % ten,
-			link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
+			link=_link_don(d), ma_tin="bh_don_web_da_tra")
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
@@ -416,7 +422,7 @@ def _ghi_pancake_sau(ten):
 		so_hien = d.pancake_display_id or ten
 		bao(muc, "don_web", cua_don.chu(tieu, so_hien) % so_hien,
 			["Khách đã trả online qua %s." % cach, cua_don.chu(ttt.CAU_PANCAKE[kq], so_hien)], khoa=khoa % ten,
-			link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
+			link=_link_don(d), ma_tin="bh_don_web_da_tra")
 	frappe.db.commit()
 
 

@@ -129,7 +129,7 @@ def doi_soat_mot_don(ma_don=None, ap=0):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 	o = thanh_toan._don_pancake(c, k, ma_don)
 	if not o:
 		frappe.throw("Không tìm thấy đơn %s trong sổ đơn." % ma_don)

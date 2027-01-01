@@ -21,7 +21,7 @@ DIEM = [dict(CUA_HANG, ten_ngan="KT965")]
 
 def _tat_ca_dong():
 	with patch.object(so_don, "_ds_diem", lambda: DIEM):
-		return (khong_nem("mở màn Đơn hàng", lambda: so_don.danh_sach(NGAY, NGAY)) or {}).get("rows") or []
+		return (khong_nem("mở màn Đơn hàng Madeleine", lambda: so_don.danh_sach(NGAY, NGAY)) or {}).get("rows") or []
 
 
 def _dong(ma):
@@ -68,7 +68,7 @@ def _doi_qua_lai():
 		la("đơn: tự lấy, không phí giao, dấu trả lại, chưa có hoá đơn", (d["p"]["tu_lay"], d["tien"]["phi"], d["tien"]["tong"], d["tra_lai"]),
 			(1, 0, 540000, {"so": 30000, "hoa_don": "", "hddt": "", "co_phieu": 0}))
 		r = _dong(m)
-		la("màn Đơn hàng: ô Khách tự lấy, nhắc trả lại, không thu gì", (r.get("nhom"), r.get("tra_lai"), flt(r.get("thu"))), ("lay", 30000, 0.0))
+		la("màn Đơn hàng Madeleine: ô Khách tự lấy, nhắc trả lại, không thu gì", (r.get("nhom"), r.get("tra_lai"), flt(r.get("thu"))), ("lay", 30000, 0.0))
 		la("vận đơn theo", _tt(m), ("Tự lấy", "Khách tự lấy", "KT965", "Chờ khách lấy"))
 		la("bấm lại không đổi gì", SD.doi_tu_lay(m, "KT965", 1), {"doi": 0})
 

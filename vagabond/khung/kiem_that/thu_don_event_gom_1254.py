@@ -32,7 +32,7 @@ def _hang(ten, tu, den):
 	return [(r["tt"], bool(r.get("vd")), r["con"], len(r["mon"])) for r in _doc(ten, tu, den)]
 
 
-@ca("v1254 thật: đơn event hiện ở Đơn hàng, Phân công lập đúng một vận đơn không thu hộ; đổi ngày, chỗ, món thì vận đơn đổi theo; Sales huỷ vận đơn thì bấm lại mới mở; huỷ đơn thì huỷ vận đơn; không ghi sổ")
+@ca("v1254 thật: đơn event hiện ở Đơn hàng Madeleine, Phân công lập đúng một vận đơn không thu hộ; đổi ngày, chỗ, món thì vận đơn đổi theo; Sales huỷ vận đơn thì bấm lại mới mở; huỷ đơn thì huỷ vận đơn; không ghi sổ")
 def _ca_doi():
 	kh = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách giả 1254 " + frappe.generate_hash(length=6), "customer_type": "Company",
 		"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
