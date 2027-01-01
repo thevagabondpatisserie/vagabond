@@ -182,6 +182,8 @@ ca('Giao việc tự động: lọc Khoá, Chỉ nhắc, Tắt, giao theo; tóm 
   var ds = [{ ten: 'Đóng cửa', hoat_dong: 1, chan_ra: 1, doi_tuong: 'ca', gia_tri: ['FT'], viec: [{ ten: 'Tắt đèn' }], lap: 'thu', thu: [0, 4], tu: '21:45', den: '22:30' },
     { ten: 'Vệ sinh tuần', hoat_dong: 0, doi_tuong: 'bo_phan', gia_tri: ['BP'], viec: [{ ten: 'Lau kính' }], lap: 'ngay' }];
   dung('khoá', g.cvLocQt(ds, { tt: 'khoa', dt: '', tim: '' })[0].ten === 'Đóng cửa' && !g.cvLocQt(ds, { tt: 'nhac', dt: '', tim: '' }).length);
+  dung('chọn nhiều: còn bật', g.cvLocQt(ds, { tt: 'khoa|nhac', dt: '', tim: '' }).map(function (x) { return x.ten; }).join() === 'Đóng cửa');
+  dung('loại trừ Khoá', g.cvLocQt(ds, { tt: '!khoa|nhac', dt: '', tim: '' }).map(function (x) { return x.ten; }).join() === 'Vệ sinh tuần');
   dung('đã tắt', g.cvLocQt(ds, { tt: 'tat', dt: '', tim: '' })[0].ten === 'Vệ sinh tuần');
   dung('tìm theo tên việc', g.cvLocQt(ds, { tt: '', dt: '', tim: 'lau kinh' }).length === 1);
   var tt = g.cvTomQt(ds[0], chon);

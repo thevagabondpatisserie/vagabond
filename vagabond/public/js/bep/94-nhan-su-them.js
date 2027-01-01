@@ -504,7 +504,7 @@ function cvBaNac(attr, cd, bo) {
 function cvLocQt(ds, s) {
   var q = nsgBoDau(s.tim).trim();
   return (ds || []).filter(function (x) {
-    if (s.tt && cvCheDo(x) !== { khoa: 2, nhac: 1, tat: 0 }[s.tt]) return false;
+    if (!locKhop(s.tt, ['tat', 'nhac', 'khoa'][cvCheDo(x)])) return false;
     if (!locKhop(s.dt, x.doi_tuong)) return false;
     if (q && nsgBoDau(x.ten + ' ' + (x.viec || []).map(function (v) { return v.ten; }).join(' ')).indexOf(q) < 0) return false;
     return true;
@@ -547,7 +547,7 @@ function cvCaiVe() {
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">VIỆC TỰ THÊM</div>' +
     '<input class="nt" id="cvCTim" type="search" placeholder="Tìm tên việc" value="' + h(cvC.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     locGon([
-      { ten: 'Trạng thái', html: ccHang(ccNutChip('data-cvctt=""', 'Tất cả', qt.length, !cvC.tt, '#0d9488') + ccNutChip('data-cvctt="khoa"', 'Khoá Ra ca', dem(2), cvC.tt === 'khoa', '#b42318') + ccNutChip('data-cvctt="nhac"', 'Chỉ nhắc', dem(1), cvC.tt === 'nhac', '#0d9488') + ccNutChip('data-cvctt="tat"', 'Tắt', dem(0), cvC.tt === 'tat', '#475467')) },
+      { ten: 'Trạng thái', tap: cvC.tt || '', html: ccHang(ccNutChip('data-cvctt=""', 'Tất cả', qt.length, !cvC.tt, '#0d9488') + ccNutChip('data-cvctt="khoa"', 'Khoá Ra ca', dem(2), cvC.tt === 'khoa', '#b42318') + ccNutChip('data-cvctt="nhac"', 'Chỉ nhắc', dem(1), cvC.tt === 'nhac', '#0d9488') + ccNutChip('data-cvctt="tat"', 'Tắt', dem(0), cvC.tt === 'tat', '#475467')) },
       { ten: 'Giao theo', tap: cvC.dt || '', html: ccHang(ccNutChip('data-cvcdt=""', 'Tất cả', null, !cvC.dt, '#4338ca') + Object.keys(CV_DT_TEN).map(function (k) { return ccNutChip('data-cvcdt="' + k + '"', CV_DT_TEN[k], null, cvC.dt === k, '#4338ca'); }).join('')) }]) + '</div>';
   var mau = cv.mau || [];
   var theMau = '<div class="card" style="padding:4px 16px 8px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">MẪU CÔNG VIỆC</div>' + (mau.length ? mau.map(function (m, i) {
