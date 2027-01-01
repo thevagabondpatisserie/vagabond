@@ -9,7 +9,7 @@ import random
 import frappe
 
 from vagabond import gop_kenh, hop_thu_khach as H, tim_tin
-from vagabond.khung.kiem_that.nen import ca, la
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, la
 from vagabond.khung.kiem_that.thu_gop_kenh_1060 import _ht, _khach, _luu, _quyen, _so
 
 
@@ -41,7 +41,15 @@ def _():
 def _so_dt():
 	so = _so()
 	ht = _ht("zalo", so, 4)
-	d = _luu(frappe.get_doc({"doctype": "Vagabond So Don", "trang_thai": 1, "ten_khach": "Khách Giả", "sdt": so, "giao_luc": "2099-01-01 10:00:00", "du_lieu": "{}"}))
-	la("theo số người đặt", list(tim_tin.ht_theo_don(d.name)), [ht])
-	web = _luu(frappe.get_doc({"doctype": "Vagabond Don Web", "trang_thai": "Da nhan", "ho_ten": "Khách Giả", "dien_thoai": so, "ngay_nhan": "2099-01-01 10:00:00", "snapshot": '{"mon": []}'}))
-	la("đơn đặt trên web: cả mã, mã viết thường, bỏ phần DW", [list(tim_tin.ht_theo_don(x)) for x in (web.name, web.name.lower(), web.name.split("-", 1)[1])], [[ht]] * 3)
+	def don(dt, ten, **o):
+		"""Ghi thẳng dòng đơn mang mã giả: ca chỉ thử phép tìm, không đi qua cửa lên đơn, không dùng số của dãy mã thật."""
+		d = frappe.get_doc(dict({"doctype": dt}, **o))
+		d.name = ten
+		d.db_insert()
+		_DA_TAO.append((dt, ten))
+
+	ma, web = _ma(), "DW-99%02d-%05d" % (random.randint(0, 99), random.randint(0, 99999))
+	don("Vagabond So Don", ma, trang_thai=1, ten_khach="Khách Giả", sdt=so, giao_luc="2099-01-01 10:00:00", du_lieu="{}")
+	la("theo số người đặt", list(tim_tin.ht_theo_don(ma)), [ht])
+	don("Vagabond Don Web", web, trang_thai="Da nhan", ho_ten="Khách Giả", dien_thoai=so, ngay_nhan="2099-01-01 10:00:00", snapshot="{}")
+	la("đơn đặt trên web: cả mã, chữ thường, bỏ phần DW", [list(tim_tin.ht_theo_don(x)) for x in (web, web.lower(), web[3:])], [[ht]] * 3)
