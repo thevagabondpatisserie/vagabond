@@ -905,6 +905,7 @@
         "vagabond.khuyen_mai.xem_truoc",
         "vagabond.kiem_kho.con_lai",
         "vagabond.kpi.nguoi_dung",
+        "vagabond.man_khach.quang_cao",
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
         "vagabond.phieu_mon.khong_ra",
@@ -4277,6 +4278,10 @@
     "vagabond.cua_tinh_tien.hoi": {
       "loai": "giu_cu",
       "ly_do": "Hỏi chính người gọi còn được đứng quầy không (v1369); giữ cửa vai bán hàng, không trả dữ liệu hoá đơn."
+    },
+    "vagabond.man_khach.quang_cao": {
+      "loai": "giu_cu",
+      "ly_do": "Hình quảng cáo cho màn hình khách ở quầy, chỉ tên, giá, ảnh đã công khai; giữ cổng quyền bán hàng của màn hoá đơn."
     }
   },
   "doc_chung_khong_nam_trong_man": {

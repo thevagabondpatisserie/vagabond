@@ -53,7 +53,7 @@ function moi(traLoi, dongY, search) {
   vm.runInContext(s.slice(i), g, { filename: '97-hop-thu.js (Bình luận)' });
   ['htkChu', 'htkNgay', 'htkLuc', 'htkTt'].forEach(function (x) { vm.runInContext(ham(s, x), g); });
   g.htkCss = g.blCss = function () {}; g.htkIc = function () { return ''; }; g.anhMon = function (u) { return '[' + (u || '') + ']'; };
-  vm.runInContext(ham(doc('75-bai-dang.js'), 'kmkTuan'), g);
+  vm.runInContext(ham(doc('75-bai-dang.js'), 'kmkTuan') + ham(doc('75-bai-dang.js'), 'kmkHoi'), g);
   return g;
 }
 function bam(g, attr, gt) {
@@ -165,5 +165,12 @@ ca('Tuần này nên đăng: có lý do, giờ, một nút; đã có bài thì M
   dung('trống', g.kmkTuan(null) === '' && g.kmkTuan({ y: [], ket_luan: '' }) === '');
   var s = g.kmkTuan({ ket_luan: 'Chưa đủ số', y: [{ k: 't1', ten: 'Bánh <A>', mo: 'Còn 5 phần', hen: '2026-12-31 19:30', kenh: ['fb', 'th'] }, { k: 't2', ten: 'B', mo: 'x', hen: '', kenh: [], viet: 'BD-1' }] });
   dung('nút, chữ', s.indexOf('data-kmkyv="t1">Viết bài') > 0 && s.indexOf('data-kmkyv="t2">Mở bài') > 0 && s.indexOf('Bánh &lt;A&gt;') > 0 && s.indexOf('Chưa đủ số') > 0);
+});
+ca('v1367 Khách đang hỏi trong chat: món có ảnh, câu hỏi không ảnh, một nút; không có ý thì không hiện', async function () {
+  var g = moi(function () { return kq(); });
+  dung('trống', g.kmkHoi(null) === '' && g.kmkHoi({ y: [] }) === '' && g.kmkHoi({ hoi: [] }) === '');
+  var s = g.kmkHoi({ hoi: [{ k: 't1', loai: 'mon', ten: 'Bánh <A>', anh: '/a.jpg', mo: '9 khách hỏi', cach: 'Nói giá', hen: '2027-01-05 19:30' }, { k: 't2', loai: 'cau', ten: 'Cỡ nào', mo: 'x', cach: 'y', hen: '', viet: 'BD-1' }] });
+  dung('nút, chữ', s.indexOf('data-kmkyv="t1">Viết bài') > 0 && s.indexOf('data-kmkyv="t2">Mở bài') > 0 && s.indexOf('Bánh &lt;A&gt;') > 0 && s.indexOf('9 khách hỏi') > 0);
+  dung('ảnh chỉ ở món', s.split('[/a.jpg]').length === 2 && s.indexOf('[]') < 0);
 });
 chuoi.then(function () { console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong'); process.exit(ket.hong ? 1 : 0); });

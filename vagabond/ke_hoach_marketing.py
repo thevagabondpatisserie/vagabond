@@ -880,7 +880,7 @@ def banh_con():
 	from vagabond import mua_vu_dem
 	T = mua_vu_dem.T
 	thu_tu = [k for k, _ten in T.NEN]
-	ds = [dict({k: d[k] for k in ("ma", "ten", "hinh", "con", "chua_so", "da_ban", "nhip", "thua", "den_ngay", "dem_luc", "dem_cu", "cho_chot", "tren_web", "ten_mua")}, nen=T.nen_dang(d))
+	ds = [dict({k: d[k] for k in ("ma", "ten", "hinh", "con", "chua_so", "da_ban", "nhip", "thua", "den_ngay", "dem_luc", "dem_cu", "tren_web", "ten_mua")}, nen=T.nen_dang(d))
 		for d in mua_vu_dem.tinh_hinh()]
 	ds.sort(key=lambda d: (thu_tu.index(d["nen"]), -d["thua"], -d["con"], d["ten"]))
 	return {"ds": ds, "nen": [{"k": k, "ten": t} for k, t in T.NEN]}

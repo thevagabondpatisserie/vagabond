@@ -328,6 +328,7 @@ from vagabond.khung.kiem_that import thu_shipper_don_minh_942  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_hang_van_don_1090  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chong_nham_1090  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cuoc_ngoai_1340  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tai_xe_gsm_1369  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_si_van_don_1102  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_si_cong_no_1253  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_event_gom_1254  # noqa: F401,E402
@@ -448,6 +449,7 @@ from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hinh_xem_truoc_cu_1334  # noqa: F401,E402
 # v1250 bình luận mạng xã hội, số của bài, đề xuất tuần trên bảng thật.
 from vagabond.khung.kiem_that import thu_binh_luan_1240  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_khach_hoi_1364  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402
 # v1133 kế hoạch sản xuất: mã đã gộp, đã tắt trên phiếu yêu cầu cũ không làm hỏng cả phiếu.
 from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E402
@@ -561,3 +563,8 @@ from vagabond.khung.kiem_that import thu_can_ba_lan_1343  # noqa: F401,E402
 
 # v1349 app ngưng đúng giờ vào ca thì tính đúng giờ.
 from vagabond.khung.kiem_that import thu_app_ngung_1342  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_man_khach_1367  # noqa: F401,E402
+
+
+# v1370 bàn tự tính tiền: khách khai hoá đơn công ty, chốt xong lời xin tính tiền tự xong.
+from vagabond.khung.kiem_that import thu_tu_tinh_tien_1369  # noqa: F401,E402

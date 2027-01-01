@@ -469,7 +469,7 @@ def _luot():
 def doc_link(chu=None, name=None):
 	"""Đọc câu chia sẻ chuyến xe Sales vừa dán. Không ghi gì vào đơn.
 
-	cuoc: mã cuốc, cước, các điểm giao đọc từ link (mới có GreenSM), None khi hãng chưa cho đọc: Sales chụp màn hình như cũ.
+	cuoc: mã cuốc, cước, các điểm giao đọc từ link (GreenSM, Be), None khi hãng chưa cho đọc: Sales chụp màn hình như cũ.
 	trung: đơn KHÁC cuốc đang gắn đúng link này (chép nhầm link chuyến trước), để màn nhắc trước khi khách thấy tài xế của người khác."""
 	from vagabond import link_chuyen, pickup
 

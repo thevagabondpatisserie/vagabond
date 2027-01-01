@@ -139,7 +139,7 @@ def danh_sach():
 		frappe.get_all(DT, filters={"da_bo": 0}, fields=["name", "ten", "mo", "nguoi_luu"], order_by="creation desc", limit_page_length=0)]
 	from vagabond import de_xuat_tuan
 	tuan = de_xuat_tuan.cho_man()
-	moi = [y for g in dip + nam for y in g["y"]] + luu + tuan["y"]
+	moi = [y for g in dip + nam for y in g["y"]] + luu + tuan["y"] + tuan["hoi"]
 	da = _da_viet([y["k"] for y in moi])
 	for y in moi:
 		y["viet"] = da.get(y["k"], "")

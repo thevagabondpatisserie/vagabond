@@ -241,7 +241,7 @@
 
 - **QT-55. Chỉ thu ngân và quản lý tính tiền ở quầy; Ra ca thì màn Tính tiền đăng xuất.** Anh Việt 01/01/2027: "Màn này
   mà tính tiền được là chỉ để cho thu ngân với lại quản lý thôi nhé" và "bắt bạn đã check out thì nó cũng sẽ tự out luôn
-  ở trên cái màn tính tiền... ca sau mà vào thì phải đăng nhập tiếp", v1369. Anh chọn siết theo tài khoản, không khoá máy,
+  ở trên cái màn tính tiền... ca sau mà vào thì phải đăng nhập tiếp", v1374. Anh chọn siết theo tài khoản, không khoá máy,
   không mã riêng. Một nguồn `cua_tinh_tien.kiem`, chặn ở máy chủ. Xét theo phiên đăng nhập: phiên mở trước lượt Ra ca thì
   hết quyền, đăng nhập lại là dùng được. Điểm không có quầy (Sales Online) giữ cửa cũ; kế toán xem, đối soát và xử lý
   bill ngày trước.
@@ -445,6 +445,9 @@
 - Chọn món ở kho bếp: món có tồn sổ cao hơn cả lượng nhận 30 ngày qua lên trước, món đắt trước (anh Việt chọn "Đếm trước món sổ vô lý" 31/12/2026, v1284).
   Đã đếm trong 30 ngày thì không đẩy lên nữa. Vẫn 10 món. Kho tổng giữ dự trữ nên không áp. Một nguồn `kiem_ke.ton_vo_ly`, ca chốt `thu_kiem_ke_xoay_646`.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
+- Nhắc lại 01/01/2027, v1368, nguyên văn: "Anh đã đồng ý cứ kiểm kê thì nhập luôn mà. Đâu cần duyệt". Áp cho mọi số đếm nhân viên lưu hằng ngày, gồm đếm bánh mùa:
+  lưu là có hiệu lực ngay, không thiết kế bước chờ người khác nhận. Lệch hẳn (từ 10 cái và gấp 10 lần) thì hỏi lại chính người đếm một câu, không chặn, không nói số hệ thống.
+  Một nguồn `mua_vu_dem.luu`, mốc `mua_vu_dem_thuan.lech_han`; ca chốt `thu_mua_vu_dem_1229` (khung), `thu_truong_phong_sales_1229` (bench).
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
   Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.
@@ -1092,6 +1095,8 @@
 - Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
 - Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
 - Máy phải chống dán nhầm link xe giữa hai khách (anh Việt 01/01/2027 15:24): đọc được điểm giao thì tự so, báo xe giao cho ai và mời chuyển sang đúng đơn; không đọc được thì hỏi lại tên khách khi lưu. Chỉ nhắc, không chặn.
+- Chuyến GreenSM gọi từ hệ thống thì máy tự lấy tên, số điện thoại tài xế và tự chuyển Đã giao khi MỌI điểm giao đã xong (Sales báo lỗi 01/01/2027, v1371). Mang bánh về, giao hỏng thì là Không giao được. Cuốc ghi tay bằng link dán (GreenSM, Be): hiện tài xế và nhắc khi hãng báo đã giao, không bao giờ tự đóng đơn vì link có thể dán nhầm.
+- Be không có API. Link chia sẻ của Be (tracking.be.com.vn) có đủ mã cuốc, cước gốc, được giảm, thực trả, tài xế, vị trí: máy đọc từ link, không bắt gõ hay chụp màn hình (anh Việt 01/01/2027 10:18, v1371). Grab ít dùng, làm sau (anh Việt 01/01/2027 18:31).
 - Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.
 
 ## Bước chờ ai thì hiện ở Việc cần làm của người đó (anh Việt 01/01/2027, v1361)
@@ -1105,3 +1110,9 @@
 - Món ít bán tại quầy (chưa có giá, vé lớp học, phụ thu, chọn màu bánh, bánh trung thu ngoài mùa) không bày sẵn nhưng gõ tên vẫn ra, không chặn thu ngân. Một nguồn `posMonAn`, `posDonMon` (09-tinh-tien-quay.js).
 - Cột hoá đơn giữ cỡ mặc định, có nút Mở rộng màn (mũi tên chéo hai đầu), nhớ riêng từng máy.
 - Ca chốt `pos_o_anh_1296.js`.
+
+## Trang quét QR tại bàn: máy làm trước, cần người mới gọi người (anh Việt 01/01/2027, v1370)
+- "Xin tính tiền" là mời khách tự trả ngay trên điện thoại (số tiền, món, điểm, voucher, hoá đơn công ty, chuyển khoản). Gọi nhân viên chỉ là lựa chọn phụ, khi khách vẫn muốn. Thêm việc trợ giúp mới thì hỏi trước: máy làm trọn được không.
+- Điểm và voucher tự trừ đã có sẵn mà khách không biết, nên phải MỜI ở đúng chỗ khách trả tiền, không giấu trong màn khác.
+- Chỗ trợ giúp (trang khách và màn quầy) dùng chip, mỗi loại việc một màu. Không tô đỏ cả dải, cả thẻ; đỏ chỉ dành cho chữ số phút khi bàn chờ từ 5 phút.
+- Khách ghi thông tin xuất hoá đơn được khi ô còn trống hoặc do chính khách ghi; không đè thông tin thu ngân nhập.

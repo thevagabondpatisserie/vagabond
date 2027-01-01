@@ -63,6 +63,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_cuoc_ngoai_1340,
+	thu_tai_xe_gsm_1369,
 	thu_phi_book_app,
 	thu_doi_soat_sepay, thu_don_du_lieu, thu_don_huy, thu_don_rac_tep,
 	thu_don_dep_db_284,
@@ -1054,6 +1055,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_co_banh_1198,
 	# v1250 máy chăm kênh mạng xã hội: bình luận, link đo, số bài, đề xuất tuần (anh Việt chọn 30/12/2026).
 	thu_cham_kenh_1240,
+	# v1367 câu khách hỏi trong chat thành gợi ý bài (anh Việt chọn 01/01/2027).
+	thu_khach_hoi_1364,
 	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).
 	thu_the_don_1216,
 	# v1227 bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026).
@@ -1080,12 +1083,15 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_app_ngung_1342,
 	# v1350 gỡ hẳn Pancake (anh Việt 01/01/2027).
 	thu_go_pancake_1338,
+	# v1370 bàn tự tính tiền trên điện thoại, chỗ trợ giúp vẽ lại (anh Việt 01/01/2027).
+	thu_tu_tinh_tien_1369,
 )
 
 
 from vagabond.khung.kiem_thu import thu_ngung_cap_bu_1132
 from vagabond.khung.kiem_thu import thu_quyen_man_1134
 from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
+from vagabond.khung.kiem_thu import thu_man_khach_1367  # noqa: F401,E402
 
 
 def main():

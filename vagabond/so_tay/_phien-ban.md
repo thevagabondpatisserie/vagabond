@@ -11,12 +11,49 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1369
+## v1374
 - Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 Mới: Chấm Ra ca xong, màn Tính tiền tự đăng xuất trong khoảng nửa phút. Thu ngân ca sau đăng nhập tài khoản của mình, giỏ đang làm dở còn nguyên. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 Sửa: Chỉ thu ngân và quản lý cửa hàng tính tiền được ở quầy. Sales chỉ vào điểm bán online. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 Sửa: Máy tính tiền màn gần vuông hay màn thấp: hàng thẻ phía trên thu gọn, thấy nhiều món và nhiều dòng hoá đơn hơn. | Màn Tính tiền trên máy tính, iPad để ngang
 Việc Sales / Quầy: Đổi ca thì người về chấm Ra ca, người vào đăng nhập bằng tài khoản của mình trên máy quầy. Không dùng chung tài khoản. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+
+## v1371
+- Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+- Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link Be là tự có mã cuốc, cước, số tiền được giảm và nơi giao, không cần gõ hay chụp màn hình. Khách thấy xe Be trên bản đồ ngay trong trang đơn. | Ghi cuốc xe đặt trên app của hãng
+Mới: Gọi xe GreenSM từ đơn hoặc dán link Be thì đơn hiện tên, biển số và nút gọi điện cho tài xế. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Sửa: GreenSM báo giao xong thì đơn tự sang Đã giao. Trước đây đơn đứng ở Đang giao dù khách đã nhận bánh. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Việc Sales / Quầy: Cần gặp tài xế GreenSM thì mở đơn, bấm Gọi tài xế. Xe gọi từ đơn không cần bấm Đã giao; xe đặt trên app của hãng thì thấy khung vàng Hãng báo đã giao là kiểm rồi bấm. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+
+## v1370
+- Khách chuyển khoản ngay tại bàn, bill tự chốt
+- Nhận đơn khách gọi món tại bàn qua QR
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách quét QR bấm Tính tiền là tự xem hoá đơn và trả ngay trên điện thoại, dùng luôn điểm và voucher. Gọi nhân viên là nút phụ. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Mới: Khách tự nhập mã số thuế và email tại bàn, hệ thống tra tên công ty rồi ghi vào bill. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Sửa: Chỗ báo bàn cần trợ giúp vẽ lại: mỗi việc một chip màu riêng, một bàn một thẻ, không còn tô đỏ cả thẻ. | Nhận đơn khách gọi món tại bàn qua QR
+Việc Sales / Quầy: Khách hỏi tính tiền thì chỉ khách bấm Tính tiền trên trang quét QR. Khách muốn trả tiền mặt hoặc thẻ mới mang bill, máy thẻ ra bàn. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+
+## v1369
+- Màn hình khách ở quầy: bill, mã QR và quảng cáo
+- Đặt hình quảng cáo trên màn hình quầy
+Mới: Màn hình phụ ở quầy hiện bill một bên, một bên chạy hộp bánh mùa, món mới, ưu đãi. Quầy trống khách thì quảng cáo chạy cả màn. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Sửa: Khách ăn tại bàn ra quầy trả tiền: mở hoá đơn của bàn là màn khách hiện bill, chọn Chuyển khoản là hiện mã QR. Trước đây màn khách trống. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Mới: Marketing thêm được hình tự thiết kế cho màn hình quầy ở thẻ Banner. | Đặt hình quảng cáo trên màn hình quầy
+Việc Sales / Quầy: Mở màn hình khách một lần bằng nút Mở ở màn Tính tiền. Những hôm sau, cú chạm đầu tiên tự mở lại. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Việc Marketing: Muốn chạy hình riêng thì vào thẻ Banner, chọn chỗ đặt Màn hình quầy, tải ảnh vuông. | Đặt hình quảng cáo trên màn hình quầy
+
+## v1368
+- Đếm bánh mùa cuối ngày
+Sửa: Sales lưu số đếm bánh mùa là vào số ngay, kể cả khi lệch. Bỏ nút Nhận số đếm này, không ai phải duyệt. | Đếm bánh mùa cuối ngày
+Mới: Số đếm lệch hẳn so với hệ thống thì hỏi lại người đếm một câu trước khi lưu. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh, lưu là xong. Hỏi lại thì nhìn tủ lần nữa rồi bấm OK, hoặc bấm Huỷ và gõ số đúng. | Đếm bánh mùa cuối ngày
+
+## v1367
+- Gợi ý bài từ câu khách hỏi trong chat
+Mới: Mục Ý tưởng có thêm khối Khách đang hỏi trong chat: món nhiều khách hỏi mà ít người mua, câu hỏi lặp lại, kèm cách làm bài. | Gợi ý bài từ câu khách hỏi trong chat
+Việc Marketing: Mở Kế hoạch marketing, mục Ý tưởng, xem khối Khách đang hỏi trong chat rồi bấm Viết bài ở ý muốn làm. | Gợi ý bài từ câu khách hỏi trong chat
 
 ## v1366
 - Màn Tính tiền trên máy tính, iPad để ngang
@@ -34,6 +71,7 @@ Việc Sales / Quầy: Khách đặt combo thì bấm Thêm món, combo, chọn 
 ## v1364
 - Ghi cuốc xe đặt trên app của hãng
 Mới: Dán nhầm link chuyến xe của khách khác, máy báo đỏ xe giao cho ai và có nút chuyển sang đúng đơn. Link máy chưa đọc được thì hỏi lại tên khách trước khi lưu. | Ghi cuốc xe đặt trên app của hãng
+Sửa: Dán link GreenSM chép thẳng từ app (có đoạn vnm-vi) là đọc được mã cuốc, cước và điểm giao. | Ghi cuốc xe đặt trên app của hãng
 Việc Sales / Quầy: Dán link xe mà thấy khung đỏ Nhầm khách thì bấm Chuyển sang đơn đúng, không cần dán lại. Link Be, Grab thì đọc tên khách máy hỏi rồi mới bấm Đúng, lưu. | Ghi cuốc xe đặt trên app của hãng
 
 ## v1363
@@ -546,11 +584,11 @@ Mới: Nhận đủ tiền thì mã QR tự ẩn. Mã đã nhận tiền mà ho�
 Sửa: Khoản chuyển khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó. | Khách sau quét nhầm mã QR của hoá đơn trước
 
 ## v1280
-- Đếm bánh mùa cuối ngày, nhận số lệch
+- Đếm bánh mùa cuối ngày
 - Bánh mùa còn bán: biết nên đăng món nào
 - Phòng Sales trên Hôm nay của giám đốc
-Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày, nhận số lệch
-Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày
 
 ## v1279
 - Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
@@ -771,16 +809,16 @@ Việc Marketing: Khai từ 2 tới 6 món quà ở mục Ưu đãi để khách
 Việc Marketing: Muốn thay bìa, nền trời, ngôi sao hay hành tinh thì đổi ở trình biên tập web, mục Ảnh trên trang. Để trống thì dùng hình có sẵn. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
 
 ## v1241
-- Đếm bánh mùa cuối ngày, nhận số lệch
+- Đếm bánh mùa cuối ngày
 - Bánh mùa còn bán: biết nên đăng món nào
 - Phòng Sales trên Hôm nay của giám đốc
 - Việc hôm nay: xem nhận định và giao việc
-Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày, nhận số lệch
-Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày
+Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày
 Mới: Kế hoạch marketing có khối Bánh mùa còn bán: món nào nên đăng, món nào khoan đăng, bấm là có bài nháp. | Bánh mùa còn bán: biết nên đăng món nào
 Mới: Hôm nay của giám đốc có khối Phòng Sales: bốn ô số, thanh bánh mùa đã bán và còn, bảng cột việc Sales, báo cáo lúc 21 giờ. | Phòng Sales trên Hôm nay của giám đốc
 Mới: Việc giao nhầm người thì quản lý chuyển được sang người khác. | Việc hôm nay: xem nhận định và giao việc
-Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày
 Việc Marketing: Trước khi soạn bài bánh mùa, xem nhãn ở khối Bánh mùa còn bán trong Kế hoạch marketing. | Bánh mùa còn bán: biết nên đăng món nào
 
 ## v1240
