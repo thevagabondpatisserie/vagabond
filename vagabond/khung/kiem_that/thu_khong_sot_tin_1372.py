@@ -72,8 +72,8 @@ def _ghi_bu():
 	cu = H.t._tin("facebook", trang, ma, ma + "-0", "Vào", D._ms_site(H, frappe.db.get_value(H.DT_HT, ht, "khach_nhan_cuoi")), "Tin facebook")
 	cap = [(D.cac_khoa("facebook", x["ma_tin"]), [x]) for x in (cu, tin)]
 	with patch.object(H, "nhan_bat", lambda c, k: k == "facebook"), patch.object(H, "cd", lambda: frappe._dict(bat=1)), patch.object(H.P, "qua_pancake", lambda *a: False):
-		la("bù một tin", D.ghi_bu("facebook", trang, cap), 1)
-		la("lần hai", D.ghi_bu("facebook", trang, cap), 0)
+		la("bù một tin", D.ghi_bu("facebook", trang, cap, []), 1)
+		la("lần hai", D.ghi_bu("facebook", trang, cap, []), 0)
 	h = frappe.db.get_value(H.DT_HT, ht, ["cho_tra_loi", "so_chua_doc", "khach_nhan_cuoi"], as_dict=True)
 	la("khách chờ từ lúc khách nhắn", (h.cho_tra_loi, h.so_chua_doc, get_datetime(h.khach_nhan_cuoi)), (1, 1, luc))
 	la("đúng hai tin khách", frappe.db.count(H.DT_TIN, {"hoi_thoai": ht, "chieu": "Vào"}), 2)

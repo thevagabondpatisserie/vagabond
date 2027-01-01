@@ -3,6 +3,7 @@
 Chưa trả lời, chuông nhắc lại. Dữ liệu giả. Bảng thật: kiem_that/thu_khong_sot_tin_1372.py."""
 
 import datetime as dt
+import json
 import random
 from unittest.mock import patch
 
@@ -78,23 +79,32 @@ class _KhoLoc(Kho):
 		return all(ss[op](r.get(o), v) for o, op, v in loc)
 
 
-def _chay(cac_chat, truoc=(), gio=D.GIO_GAN, trang=None, cd=CD_BAT):
+def _chay(cac_chat, truoc=(), gio=D.GIO_GAN, trang=None, cd=CD_BAT, them=None, zalo=None):
 	"""Webhook ghi `truoc`, rồi máy đọc lại cac_chat. Trả (kết quả, hội thoại, tin, kho, tham số từng lần gọi)."""
 	kho, goi = _KhoLoc(cd), []
 	kho.bao = []
 
 	def graph(pp, duong, *, kenh, params):
 		goi.append(params)
+		if duong.endswith("/messages"):
+			return them(duong, params, hk)
 		if params.get("folder"):
 			raise hk.LoiGui("không có mục này")
 		return trang(params, hk) if trang else {"data": cac_chat}
 
+	def doc_zalo(duong, params, goc=None):
+		p = json.loads(params["data"])
+		goi.append((duong, p))
+		ds = zalo["gan"] if duong == "listrecentchat" else zalo["cuoc"][str(p["user_id"])]
+		return True, "", {"data": ds[p["offset"]:p["offset"] + p["count"]]}
+
+	kenh_thu, ma_thu = ("zalo", "OA") if zalo else ("facebook", MA)
 	with Moi(kho) as hk:
 		for x in truoc:
 			hk.ghi_tin(x)
-		with patch.object(hk, "_graph_trang", graph), patch.object(D, "_bao", lambda a, b: kho.bao.append(a)), patch.object(D, "now_datetime", lambda: BAY_GIO), \
+		with patch.object(hk, "_graph_trang", graph), patch.object(hk, "_zalo_get", doc_zalo), patch.object(D, "_bao", lambda a, b: kho.bao.append(a)), patch.object(D, "now_datetime", lambda: BAY_GIO), \
 				patch.object(D, "_ms_site", lambda H, d: int((d - dt.timedelta(hours=7)).replace(tzinfo=UTC).timestamp() * 1000)), \
-				patch.object(D, "_tu_luc", lambda H, kenh, g: (MA, BAY_GIO - dt.timedelta(hours=g)) if kenh == "facebook" else ("", None)), \
+				patch.object(D, "_tu_luc", lambda H, kenh, g: (ma_thu, BAY_GIO - dt.timedelta(hours=g)) if kenh == kenh_thu else ("", None)), \
 				patch.object(D, "add_to_date", lambda d, **k: d + dt.timedelta(**k)):
 			ra = D.chay(gio)
 	return ra, list(kho.bang["Vagabond Hoi Thoai"].values()), list(kho.bang["Vagabond Tin Nhan"].values()), kho, goi
@@ -113,6 +123,8 @@ def _bu():
 	la("hai đường hai mã, cùng chữ cùng lúc: vẫn một tin", len(ds), 1)
 	_, _, ds, _, _ = _chay([_chat([_m("ma-khac", 1.1, "Đổi sang 2 bánh")])], [_tin_vao("a", "Cho hỏi bánh sinh nhật")])
 	la("khác chữ thì là tin khác", len(ds), 2)
+	_, _, ds, _, _ = _chay([_chat([_m("k2", 0, "Cho hỏi bánh sinh nhật", created_time=_gio(1.05)), _m("k1", 1.1, "Cho hỏi bánh sinh nhật")])], [_tin_vao("a", "Cho hỏi bánh sinh nhật")])
+	la("một dòng trong sổ chỉ khớp một tin", len(ds), 2)
 
 
 @ca("v1372 đọc lại thấy tiệm đã trả lời trên trang thì khách không bị kéo về Chưa trả lời; mất riêng phần chữ của tin có ảnh thì bù phần chữ")
@@ -126,6 +138,60 @@ def _da_dap():
 	dau = t._tin("facebook", MA, K, "a", "Vào", D.ms(_gio(20)), "[Tin khác]", "Khác")
 	_, _, ds, _, _ = _chay([_chat([_m("a", 20, attachments={"data": [{"mime_type": "image/jpeg", "image_data": {"url": "u"}}] * 2})])], [dau])
 	la("kênh gọi tên tệp khác nhau: không bày hai lần", len(ds), 1)
+
+
+@ca("v1372 khách hỏi lại đúng câu cũ, gửi hai ảnh liền nhau: là tin mới, không coi là trùng; hai ảnh một tin thì đủ hai ảnh")
+def _lap_cau():
+	truoc = [t._tin("facebook", MA, K, "a", "Vào", D.ms(_gio(10)), "Còn bánh không"), t._tin("facebook", MA, K, "b", "Ra", D.ms(_gio(9)), "Dạ còn ạ")]
+	_, ht, ds, _, _ = _chay([_chat([_m("c", 8.5, "Còn bánh không"), _m("b", 9, "Dạ còn ạ", tu=MA), _m("a", 10, "Còn bánh không")])], truoc)
+	la("câu hỏi lại vào sổ, khách chờ", (len(ds), ht[0]["cho_tra_loi"]), (3, 1))
+	anh = lambda u: {"data": [{"mime_type": "image/jpeg", "image_data": {"url": u}}]}
+	_, _, ds, _, _ = _chay([_chat([_m("d2", 9, attachments=anh("u2")), _m("d1", 10, attachments=anh("u1"))])])
+	la("hai ảnh cách một phút", sorted(x["tep"] for x in ds), ["u1", "u2"])
+	_, _, ds, _, _ = _chay([_chat([_m("e", 9, attachments={"data": anh("u1")["data"] + anh("u2")["data"]})])])
+	la("một tin hai ảnh", sorted(x["tep"] for x in ds), ["u1", "u2"])
+
+
+@ca("v1372 một cuộc chat hơn 20 tin trong khoảng xét: đọc tiếp tới mốc; kênh chặn giữa chừng thì giữ phần đã đọc và báo")
+def _nhieu_tin():
+	may = [_m("m%d" % i, 5 + i * 0.1, "câu tự động %d" % i, tu=MA) for i in range(20)]
+	chat = _chat(may)
+	chat["messages"]["paging"] = {"cursors": {"after": "s1"}, "next": "x"}
+	hoi = []
+
+	def them(duong, p, hk):
+		hoi.append((duong, p["after"]))
+		if p["after"] == "s1":
+			return {"data": [_m("k1", 30, "Cho hỏi bánh sinh nhật")], "paging": {"cursors": {"after": "s2"}, "next": "x"}}
+		return {"data": [_m("k0", 60 * 5, "tin trước mốc")], "paging": {"cursors": {"after": "s3"}, "next": "x"}}
+
+	ra, _, ds, kho, _ = _chay([chat], them=them)
+	la("bù câu khách ở trang sau, dừng ở mốc", (ra["facebook"], [x["noi_dung"] for x in ds if x["chieu"] == "Vào"], [b for _, b in hoi], kho.bao),
+		(1, ["Cho hỏi bánh sinh nhật"], ["s1", "s2"], []))
+
+	def chan(duong, p, hk):
+		raise hk.LoiGui("chỉ cho đọc 20 tin")
+
+	_, _, ds, kho, _ = _chay([chat], them=chan)
+	la("giữ 20 tin, có báo", (len(ds), kho.bao), (20, ["doi_chieu_tin: có cuộc chat nhiều tin quá, kênh không cho đọc hết"]))
+	la("lượt 26 giờ đọc dở thì không báo", _chay([chat], them=chan, gio=D.GIO_NGAY)[3].bao, [])
+
+
+@ca("v1372 Zalo OA: tin cuối rỗng hay vừa tới vẫn đọc lịch sử cuộc chat; cuộc hơn 10 tin thì đọc tiếp; cuộc im từ trước mốc thì bỏ")
+def _zalo_doc():
+	g = lambda p: D.ms(_gio(p))
+	v = lambda ma, p, chu="câu %s", k="U1": {"src": 1, "time": g(p), "type": "text", "message": chu, "message_id": ma, "from_id": k, "to_id": "OA"}
+	r = lambda ma, p, chu="", k="U1": {"src": 0, "time": g(p), "type": "nosupport" if not chu else "text", "message": chu, "message_id": ma, "from_id": "OA", "to_id": k}
+	cd = dict(CD_BAT, fb_nhan=0, zl_nhan=1)
+	f = lambda gan, cuoc: _chay(None, cd=cd, zalo={"gan": gan, "cuoc": cuoc})
+	ra, ht, ds, _, _ = f([r("z2", 10)], {"U1": [r("z2", 10), v("z1", 11, "Còn bánh không")]})
+	la("tin cuối rỗng", (ra["zalo"], [x["noi_dung"] for x in ds], ht[0]["cho_tra_loi"]), (1, ["Còn bánh không"], 1))
+	ra, _, ds, _, _ = f([v("z9", 0.3, "alo")], {"U1": [v("z9", 0.3, "alo"), v("z1", 11, "Còn bánh không")]})
+	la("tin cuối vừa tới", (ra["zalo"], [x["noi_dung"] for x in ds]), (1, ["Còn bánh không"]))
+	dai = [r("r%d" % i, 5 + i, "Dạ %d" % i) for i in range(12)] + [v("z1", 30, "Cho hỏi bánh")]
+	ra, _, ds, _, goi = f([dai[0], v("cu", 60 * 30, "cũ", "U2")], {"U1": dai, "U2": []})
+	la("hơn 10 tin", (ra["zalo"], len(ds)), (1, 13))
+	la("cuộc im lâu không đọc", {p["user_id"] for d, p in goi if d == "conversation"}, {"U1"})
 
 
 @ca("v1372 đọc hết các trang tới mốc; yêu cầu nặng thì đọc bản gọn; mục Tin nhắn chờ hỏng không chặn hộp thư chính; kênh tắt, kênh qua Pancake không đọc")
@@ -223,14 +289,14 @@ def _lich():
 
 
 def _pha(hat):
-	"""Một cuộc chat ngẫu nhiên (khách, tiệm đáp, máy của trang đáp trong 3 giây), webhook rơi khoảng một phần ba, có tin tới hai lần, tới lộn thứ tự,
+	"""Một cuộc chat ngẫu nhiên (khách, tiệm đáp, máy của trang đáp trong 3 giây), webhook rơi khoảng một phần ba, có tin tới hai lần, tới lộn thứ tự, khách hay lặp đúng câu cũ,
 	rồi máy đọc lại từ kênh. Trả (mất hay lặp tin khách, sót khách, nhắc thừa)."""
 	r, phut, ev = random.Random(hat), 118.0, []
 	for i in range(r.randint(1, 7)):
 		phut -= r.choice([0.05, 0.5, 3, 9])
 		kieu = r.choice("KKKST")
 		if kieu == "K":
-			ev.append(("K", phut, "khách %d" % i))
+			ev.append(("K", phut, r.choice(["Còn bánh không", "alo", "khách %d" % i])))
 		elif kieu == "S":
 			phut -= 0.3
 			ev.append(("S", phut, "tiệm đáp %d" % i))
