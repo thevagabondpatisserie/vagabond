@@ -106,6 +106,13 @@ def _la_ai(phong="", giu=(), duyet=False):
 
 @ca("v1085: Kho tổng 307 có phiếu 10 món mỗi sáng; chỉ bộ phận Kho, người giữ kho, quản lý kho thấy thẻ và chốt được; bếp không")
 def _kho_tong():
+	from vagabond import cham_cong
+	# v1332: hồ sơ nhân sự cũng được xét; ca này không có hồ sơ, xem _quyen_dem ở thu_dem_chan_ra_ca_1146.
+	with um.patch.object(cham_cong, "toi", lambda: None):
+		_kho_tong_ai()
+
+
+def _kho_tong_ai():
 	def thu(**ai):
 		a, b = _la_ai(**ai)
 		with a, b, um.patch.object(kk, "_duoc_dem", lambda: None), um.patch.object(kk, "nowdate", lambda: NGAY), \

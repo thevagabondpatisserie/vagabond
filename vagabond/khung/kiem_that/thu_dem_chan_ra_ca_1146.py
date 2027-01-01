@@ -62,6 +62,21 @@ def _chan_ra():
 		_gui(nay, bp, [a])
 		la("vào ca không bị chặn", cham("06:05")["loai"], "Vào ca")
 		bi_chan("chưa mở phiếu")
+		# Codex #1402: lịch xếp trước khi chuyển bộ phận còn ghi bộ phận cũ; hồ sơ hiện tại quyết.
+		frappe.db.set_value(cc.DT_LICH, a, "bo_phan", None, update_modified=False)
+		bi_chan("lịch không còn đúng bộ phận")
+		frappe.db.set_value(cc.DT_LICH, a, "bo_phan", bp, update_modified=False)
+		# v1332: các lối vòng. Nghỉ giữa ca sát giờ hết ca, rồi xin bổ sung giờ ra.
+		from vagabond import yeu_cau_ns as yc
+		for ten, ham in (("nghỉ sát giờ", lambda: cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 13:40:00" % nay, y="nghi")),
+				("bổ sung giờ ra", lambda: yc._gui(ho, "bo_sung", {"lich_ca": a, "gio_ra": "14:00", "ly_do": "Quên bấm"}, bay_gio="%s 23:30:00" % nay))):
+			try:
+				ham()
+				dung(ten + ": phải bị chặn", False)
+			except frappe.ValidationError as e:
+				frappe.clear_messages()
+				dung("%s: %s" % (ten, e), "chưa đếm xong 2 món" in str(e))
+		la("lịch chưa đổi", tuple(frappe.db.get_value(cc.DT_LICH, a, ["nghi_tu", "ra_luc", "sua_ra"])), (None, None, None))
 		# Codex #1143: phiếu lập tay chép đúng ghi chú của máy, gửi thẳng Chờ duyệt, không mở khoá Ra ca.
 		gia = frappe.get_doc({"doctype": "Phieu Kiem Ke", "kho": kho, "ngay_kiem": nay, "pham_vi": "Tất cả", "trang_thai": "Chờ duyệt",
 			"ghi_chu": kiem_ke.GHI_CHU_LICH % nay, "vgb_may_chia": 1, "items": [{"item_code": mon[0], "item_name": mon[0], "dvt": "Gram", "so_luong": 0, "da_dem": 0}]})

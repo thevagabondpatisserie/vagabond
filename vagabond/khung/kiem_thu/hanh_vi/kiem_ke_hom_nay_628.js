@@ -34,7 +34,7 @@ function dung(tl) {
   var that = {
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
     RegExp: RegExp, Promise: Promise, Number: Number, Date: Date, setTimeout: setTimeout, isNaN: isNaN,
-    S: { wh: [] },
+    S: { wh: [], me: {} },
     h: function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
     dmy: String, shortWh: String, num: String,
     toast: function (m) { toastDs.push(m); },

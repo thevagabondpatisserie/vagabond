@@ -498,6 +498,10 @@ def _gui(hs, loai, du, bay_gio=None):
 			gt["lich_ca"] = cham_hoi.ca_thieu_ngay(hs.nhan_vien, ngay_yc, du, bg)
 			if gt["lich_ca"] and frappe.db.exists(DT, {"lich_ca": gt["lich_ca"], "loai": loai, "trang_thai": ["in", list(DANG_CHO)]}):
 				frappe.throw("Ca này đã có yêu cầu bổ sung công đang chờ.")
+		if du.get("gio_ra"):
+			from vagabond import cong_viec
+			ca_bp = frappe.db.get_value(cc.DT_LICH, gt["lich_ca"], "bo_phan") if gt["lich_ca"] else ""
+			cong_viec.kiem_bo_sung_ra(ca_bp or hs.bo_phan, ngay_yc)
 		gt.update({"gio_vao": du.get("gio_vao") or "", "gio_ra": du.get("gio_ra") or ""})
 	elif loai in ("doi_ca", "lam_thay"):
 		from vagabond import ho_so_nhan_su as hs_m

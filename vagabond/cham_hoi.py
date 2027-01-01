@@ -27,6 +27,16 @@ def nghi_duoc(r, bay_gio):
 	return bool(kt and r.get("vao_luc") and not r.get("ra_luc") and not r.get("nghi_tu") and not int(r.get("phat_sinh") or 0) and cc.luc(bay_gio) < kt)
 
 
+NGHI_SAT_GIO = 60      # phút
+
+
+def nghi_la_ve(r, bay_gio):
+	"""THUẦN v1332: bấm Nghỉ giữa ca khi còn dưới một tiếng là hết ca thì coi như về: việc phải làm trước Ra ca vẫn giữ.
+	Ca không có Ra ca được tính công tới lúc bắt đầu nghỉ, nên bấm Nghỉ sát giờ rồi về là khỏi đếm mà vẫn đủ công."""
+	_bd, kt = cc.khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
+	return bool(kt and kt - cc.luc(bay_gio) < datetime.timedelta(minutes=NGHI_SAT_GIO))
+
+
 def cau_hoi(nut, dong, bay_gio, cd):
 	"""THUẦN: số liệu để màn tự biết lúc bấm có phải hỏi không. Màn cộng thêm số phút đã mở, vì điện thoại chỉ mở máy ảnh
 	ngay trong lượt bấm, không chờ hỏi máy chủ được. con: số phút tới giờ hết ca (âm là đã quá). sau: số phút nữa thì

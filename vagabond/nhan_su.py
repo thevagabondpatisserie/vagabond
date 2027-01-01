@@ -140,8 +140,30 @@ def thu_dat_lai_mk_html(ten, lien_ket, phut=0):
 	return _tk.khung("Đặt lại mật khẩu", than, chan="nhan_vien", nhan="Tài khoản", banner="dat_lai_mat_khau")
 
 
+O_BO_PHAN = ("custom_phong_ban", "custom_bo_phan", "custom_kho_phu_trach")
+
+
+def doi_bo_phan(cu, moi):
+	"""THUẦN: các ô bộ phận, kho phụ trách khác nhau giữa hai bản tài khoản. Trống và None là một."""
+	return [o for o in O_BO_PHAN if str(cu.get(o) or "").strip() != str(moi.get(o) or "").strip()]
+
+
 class NguoiDung(User):
 	"""Thư tài khoản và chốt trải bộ vai mẫu của User v16."""
+
+	def validate(self):
+		self._giu_bo_phan()
+		super().validate()
+
+	def _giu_bo_phan(self):
+		"""v1332: không ai tự đổi bộ phận, kho phụ trách của chính mình (việc phải làm trước Ra ca và phạm
+		vi xem việc đọc các ô này). Màn Quản lý người dùng, Nhân sự ghi bằng db.set_value nên không qua đây."""
+		if self.is_new() or self.name != frappe.session.user or self.flags.ignore_permissions or "System Manager" in frappe.get_roles():
+			return
+		cu = self.get_doc_before_save() or frappe.db.get_value("User", self.name, "*", as_dict=True) or {}
+		if doi_bo_phan(cu, self):
+			frappe.throw("Bộ phận và kho phụ trách của tài khoản do quản lý đổi ở Quản lý người dùng. Lập phiếu cho bộ phận khác thì chọn ngay trên phiếu.",
+				frappe.PermissionError)
 
 	def populate_role_profile_roles(self):
 		from vagabond.quyen_cap_ban_dau import TRUONG

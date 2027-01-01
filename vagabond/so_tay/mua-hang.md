@@ -11,7 +11,7 @@ Chỉ xin món ít dùng hoặc cần nhiều hơn mọi khi; món hay dùng đ�
 
 **Các bước**
 1. Mở Yêu cầu mua hàng, bấm nút tròn dấu cộng ở góc dưới bên phải.
-2. Chọn Kho nhận hàng (mặc định Kho tổng 307), Ngày cần, Bộ phận yêu cầu.
+2. Chọn Kho nhận hàng (mặc định Kho tổng 307), Ngày cần, Bộ phận yêu cầu (của phiếu).
 3. Bấm [[Tiếp tục]].
 4. Tìm theo tên hoặc mã, hoặc lọc theo nhóm, chạm từng món để chọn. Bấm [[Tiếp tục]].
 5. Nhập số lượng, chọn đơn vị, ghi chú từng món nếu cần. Bấm [[Tiếp tục]].

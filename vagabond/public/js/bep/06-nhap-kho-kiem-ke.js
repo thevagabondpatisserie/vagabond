@@ -1679,6 +1679,9 @@ async function kkMoHomNay(kho, el) {
   try {
     var r = (await api('vagabond.kiem_ke.mo_phieu_hom_nay', { kho: kho })) || {};
     if (!r.name) { toast(r.ly_do || 'Hôm nay kho này không có món nào đến hạn đếm.'); return; }
+    /* v1332: máy chủ đã xét được đếm kho này (theo cả hồ sơ nhân sự) thì màn cho sửa số, khỏi khoá nhầm theo bộ phận tài khoản. */
+    S.me.khoGiu = S.me.khoGiu || [];
+    if (S.me.khoGiu.indexOf(kho) < 0) S.me.khoGiu.push(kho);
     go(function () { return scrKkDoc(r.name); });
   } catch (e) { toast(errMsg(e)); }
   finally { if (el) delete el.dataset.dang; }
