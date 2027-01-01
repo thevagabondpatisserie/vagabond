@@ -1149,5 +1149,7 @@ vagabond.patches.dong_bo_cau_truc #v1371
 vagabond.patches.dong_bo_cau_truc #v1372
 vagabond.patches.dong_bo_cau_truc #v1373
 vagabond.patches.dong_bo_cau_truc #v1374
+vagabond.patches.v1372_khach_bi_the_tu_dong_an
+vagabond.patches.dong_bo_cau_truc #v1375
 vagabond.patches.dong_bo_cau_truc #v1379
 vagabond.patches.dong_bo_cau_truc #v1380

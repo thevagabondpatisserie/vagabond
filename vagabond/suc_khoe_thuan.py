@@ -240,6 +240,8 @@ CHUYEN_LOI = (
 	("chu_ky_cqt: M-Invoice từ chối tải XML", NHE, "M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào", ""),
 	("hop_thu_khach: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
 	("pancake_tin: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
+	("doi_chieu_tin:", VUA, "máy đọc lại tin khách trên Facebook, Instagram, Zalo gặp trục trặc, có thể sót tin khách",
+		"Sales mở thẳng ứng dụng của kênh xem có tin chưa trả lời; Kỹ thuật đọc nhật ký lỗi để biết kênh nào."),
 	("thong_bao: gui that bai", VUA, "có máy của nhân viên không nhận được thông báo của app, các máy khác vẫn nhận",
 		"Kỹ thuật đọc nhật ký lỗi để biết máy nào; người dùng máy đó tắt rồi bật lại thông báo ở Cài đặt."),
 	("thong_bao: may chu day ban", NHE, "máy chủ thông báo của Apple, Google hoặc Microsoft bận trong chốc lát", ""),

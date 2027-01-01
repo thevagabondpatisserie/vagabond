@@ -18,6 +18,15 @@ Mới: Từ kỳ tháng 01/2027, hệ thống tự tính và lập phiếu hoa h
 Mới: Mở KPI của tôi là thấy số đang chạy của tháng, từng khoản tính từ đâu. | Xem KPI và hoa hồng của tôi
 Việc Kế toán / Thu mua: Từ ngày 6 mở KPI, soát phiếu máy lập. Phiếu Marketing thì xem tỷ lệ huỷ đơn và điểm đánh giá trên app giao hàng, không đạt thì bấm Bỏ khoản app. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
 
+## v1375
+- Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+- Madeleine: không để mất, không để sót tin khách
+Mới: Máy tự đọc lại tin trên Facebook, Instagram, Zalo OA, kể cả trả lời story và tin nhắn chờ. Tin nào chưa vào Madeleine thì tự ghi bù, đúng giờ khách nhắn. | Madeleine: không để mất, không để sót tin khách
+Mới: Đã mở đọc mà 30 phút chưa ai trả lời thì khách tự về lại Chưa trả lời, tối đa hai lần. Khách chỉ cảm ơn, nhắn ok thì không nhắc. | Madeleine: không để mất, không để sót tin khách
+Mới: Chuông khách nhắn nhắc lại 30 phút một lần, từ 7 giờ tới 22 giờ, tới khi có người trả lời. | Madeleine: không để mất, không để sót tin khách
+Sửa: Facebook, Zalo tự bật thẻ xin địa chỉ hay câu chào thì khách vẫn nằm ở Chưa trả lời, chuông vẫn nhắc. Trước đây khách biến mất khỏi danh sách chờ. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+Việc Sales / Quầy: Mở Madeleine, xem lọc Chưa trả lời và Hết giờ nhắn: có khách mấy ngày qua bị ẩn nay hiện lại. Hết giờ nhắn thì gọi điện. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+
 ## v1374
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
