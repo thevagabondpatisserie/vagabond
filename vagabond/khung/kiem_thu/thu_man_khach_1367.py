@@ -91,8 +91,8 @@ def _():
 
 	la("nhận chỗ", _loi(_nd(_bn(vi_tri="man_quay"))), "")
 	dung("khối thường không đặt được", "chỉ dùng cho banner" in _loi(_nd({"id": "k1", "loai": "thong_bao", "vi_tri": "man_quay", "hien": True, "tieu_de": "x"})))
-	nd = nw.chuan_hoa(_nd(_bn(id="q", vi_tri="man_quay"), _bn(id="w", vi_tri="dau_trang", anh="/files/w.png")))
-	la("màn quầy", [x["anh"] for x in m.tu_banner(nw.banner_hien(nd, m.VI_TRI, "2027-01-01"))], ["/files/banner-pc.png"])
+	nd = nw.chuan_hoa(_nd(_bn(id="q", vi_tri="man_quay", ket_thuc="2027-01-05"), _bn(id="w", vi_tri="dau_trang", anh="/files/w.png")))
+	la("màn quầy", [(x["anh"], x["den"]) for x in m.banner_quay(nd, nw.banner_hien, NAY)], [("/files/banner-pc.png", "2027-01-05")])
 	la("đầu trang", [x["anh"] for x in nw.banner_hien(nd, "dau_trang", "2027-01-01")], ["/files/w.png"])
 
 

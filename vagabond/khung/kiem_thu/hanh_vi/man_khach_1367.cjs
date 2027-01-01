@@ -119,6 +119,18 @@ exports.main = async function () {
     assert(!JSON.stringify(tin).includes('Bánh mẫu dâu') && !k.man().includes('Bánh mẫu dâu'), 'bill ' + ten + ' không lên màn khách');
   }
 
+  /* 6b. Codex PR 1441: câu trả lời tiền về của lần mở TRƯỚC đến muộn, sau khi bill đã sửa và mở lại. */
+  bill = BILL({ vgb_pt_thanh_toan: 'Chuyển khoản' }); let tra = null; sepay = new Promise(r => { tra = r; });
+  await mo('HD-MAU-1'); await toi(5500);
+  bill = BILL({ vgb_pt_thanh_toan: 'Chuyển khoản', grand_total: 300000, net_total: 300000 }); await mo('HD-MAU-1');
+  assert(k.man().includes('300.000 đ')); sepay = { nhan: 0, du: 0 };
+  tra({ nhan: 235000, du: 1 }); await cho();
+  assert(k.man().includes('300.000 đ') && !k.man().includes('Đã nhận'), 'trả lời muộn không kéo màn khách về số cũ');
+  const hoiTruoc = hoi.filter(x => x[0] === 'pos_kiem_sepay').length; await toi(11000);
+  assert(hoi.filter(x => x[0] === 'pos_kiem_sepay').length >= hoiTruoc + 2, 'nhịp hỏi của lần mở mới vẫn chạy');
+  sepay = { nhan: 300000, du: 1 }; await toi(5500); assert(k.man().includes('Đã nhận 300.000 đ'));
+  await run('go(scrPosDs)'); await cho(); await toi(3500);
+
   /* 7. Combo giữ tiền thật của dòng. */
   const cb = JSON.parse(run('JSON.stringify(cfdDungGoi({mon:cfdMonBill([{ten:"Combo mẫu",item_code:"X",qty:2,rate:99999,combo_tien:150000}],{})},{},150000,null,"T",1,""))'));
   assert.deepStrictEqual([cb.mon[0].tien, cb.tong, cb.giam], [150000, 150000, 0]);

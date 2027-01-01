@@ -26111,7 +26111,7 @@ function pbDongDan(m, i) {
   return '<div style="flex-basis:100%;display:flex;flex-wrap:wrap;column-gap:7px">' + (posLaNuoc(m) ? nut('stc', 'Đá, đường') : '') + nut('sgc', m.gc ? 'Ghi chú: ' + h(m.gc) : 'Ghi chú món') + posNutTach(m, i) + '</div>';
 }
 
-var pbPollId = null;
+var pbPollId = null, pbLuot = 0;
 function pbPollTat() { if (pbPollId) { clearInterval(pbPollId); pbPollId = null; } }
 async function scrPosBill(name) {
   pbPollTat();
@@ -26300,8 +26300,9 @@ async function scrPosBill(name) {
   /* v628 TH2: chỗ báo khách đã chuyển thừa (vẽ sau khi hỏi máy chủ). */
   html += '<div id="pbThua"></div>';
   /* Bill đang chờ thu thì đẩy sang màn hình khách (25-man-hinh-khach.js). Máy có màn phụ mà chưa mở thì nhắc ngay đây. */
-  var cfdCho = cfdBillCho(d);
-  if (cfdCho) html += '<div id="cfdBill" data-ten="' + h(d.name) + '" hidden></div>' + (cfdCo() && cfdCoManPhu() ? '<div id="cfdOBill">' + cfdKhoi() + '</div>' : '');
+  /* Mỗi lần dựng màn một số lượt: sửa món hay mở lại CÙNG bill thì câu trả lời muộn của lượt trước phải bỏ. */
+  var cfdCho = cfdBillCho(d), luotMan = String(++pbLuot);
+  if (cfdCho) html += '<div id="cfdBill" data-luot="' + luotMan + '" hidden></div>' + (cfdCo() && cfdCoManPhu() ? '<div id="cfdOBill">' + cfdKhoi() + '</div>' : '');
   /* Noi thang la con thieu gi, dung de thu ngan tu doan. Cau nay chi hien
      dung ca don nhap chua co phuong thuc. */
   if (chuaCoPt && !suaMo) {
@@ -26500,7 +26501,7 @@ async function scrPosBill(name) {
     posSepayMa = maCk; posSepayNhan = daVe.nhan; posSepayGoiY = daVe.goi_y; posSepayNhieu = daVe.nhieu;
     try { return viec(); } finally { posSepayMa = cu[0]; posSepayNhan = cu[1]; posSepayGoiY = cu[2]; posSepayNhieu = cu[3]; }
   }
-  function conChoThu() { var o = document.getElementById('cfdBill'); return cfdCho && !!o && o.getAttribute('data-ten') === d.name; }
+  function conChoThu() { var o = document.getElementById('cfdBill'); return cfdCho && !!o && o.getAttribute('data-luot') === luotMan; }
   function dayManKhach() {
     if (!conChoThu()) return;
     /* Đơn Pancake có mã QR riêng nên không bày mã khác. Mã điểm đưa đúng như khối QR của thu ngân. */
@@ -26512,9 +26513,9 @@ async function scrPosBill(name) {
   function hoiTienBill() {
     pbPollTat();
     if (!conChoThu() || !posLaCk(PB_PT) || pbTuPancake() || !(phaiThu > 0) || daVe.nhan >= phaiThu - 1) return;
-    var dangHoi = false;
-    pbPollId = setInterval(async function () {
-      if (!conChoThu()) return pbPollTat();
+    var dangHoi = false, nhip = pbPollId = setInterval(async function () {
+      /* Chỉ tắt nhịp của chính mình: nhịp đang chạy có thể đã là của lần dựng màn sau. */
+      if (!conChoThu()) { clearInterval(nhip); if (pbPollId === nhip) pbPollId = null; return; }
       if (dangHoi) return;
       dangHoi = true;
       try {
@@ -26522,7 +26523,7 @@ async function scrPosBill(name) {
         if (kq && conChoThu()) {
           var moi = { nhan: Math.max(daVe.nhan, flt0(kq.nhan)), goi_y: parseInt(kq.goi_y, 10) || 0, nhieu: kq.nhieu_ma ? flt0(kq.nhan_chung) : null };
           if (JSON.stringify(moi) !== JSON.stringify(daVe)) { daVe = moi; veQrThuNgan(); dayManKhach(); }
-          if (kq.du) { pbPollTat(); if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + maCk); }
+          if (kq.du) { clearInterval(nhip); if (pbPollId === nhip) pbPollId = null; if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + maCk); }
         }
       } catch (e) { }
       dangHoi = false;

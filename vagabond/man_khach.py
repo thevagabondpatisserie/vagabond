@@ -87,6 +87,13 @@ def tu_banner(ds):
 	return [trang("hinh", x.get("mo_ta_anh") or x.get("tieu_de"), x.get("anh"), den=x.get("ket_thuc")) for x in ds or []]
 
 
+def banner_quay(nd, hien, hom_nay):
+	"""Banner đang hiện ở màn quầy, KÈM ngày kết thúc. `hien` là noi_dung_web.banner_hien, chỉ trả ô trang web
+	cần vẽ nên không có ngày; màn khách nhớ danh sách tới ba ngày nên phải tự biết ngày gỡ."""
+	han = {str(k.get("id") or ""): k.get("ket_thuc") for k in (nd or {}).get("khoi") or []}
+	return tu_banner([dict(x, ket_thuc=han.get(x["id"])) for x in hien(nd, VI_TRI, str(hom_nay))])
+
+
 def tu_mua(mua):
 	"""Mỗi thẻ bánh mùa còn hàng một trang; thẻ có hình từng vị thì thêm một trang các vị."""
 	ra = []
@@ -225,7 +232,7 @@ def quang_cao():
 	hom_nay = frappe.utils.getdate(frappe.utils.nowdate())
 	the = _an_toan("thẻ Bánh", _the_banh)
 	return {"ds": soan(
-		banner=_an_toan("banner", lambda: tu_banner(nw.banner_hien(nw._ban_cong_khai(), VI_TRI, str(hom_nay)))),
+		banner=_an_toan("banner", lambda: banner_quay(nw._ban_cong_khai(), nw.banner_hien, hom_nay)),
 		mua=_an_toan("bánh mùa", lambda: tu_mua(mua_vu.hang_theo_mua())),
 		moi=_an_toan("món mới", lambda: _mon_moi(the, hom_nay)),
 		uu_dai=_an_toan("ưu đãi", lambda: tu_uu_dai(nw._the_uu_dai_erp(), nw.trang_thai_muc, hom_nay)),
