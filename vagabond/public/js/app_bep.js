@@ -34193,7 +34193,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1318';
+var APPVER = '1339';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -56386,7 +56386,7 @@ function skcNhanNhom(ma, ten) {
 }
 
 /* THUẦN: chữ nút duyệt theo việc máy làm. Phiếu thu chỉ là bản nháp nên không ghi "ghi sổ". */
-function skcNutDuyet(r) { return r.cach === 'thu' ? 'Lập phiếu thu nháp' : (r.cach === 'lo' || r.cach === 'ho_so') ? 'Ghi nhận đã thanh toán' : 'Duyệt và ghi sổ'; }
+function skcNutDuyet(r) { return r.cach === 'gan' ? 'Gắn vào bút toán đó' : r.cach === 'thu' ? 'Lập phiếu thu nháp' : (r.cach === 'lo' || r.cach === 'ho_so') ? 'Ghi nhận đã thanh toán' : 'Duyệt và ghi sổ'; }
 
 function skcGhiDau(ten, kq) { if (kq.nhan) skcDaXong[ten] = kq.nhan; else skcDaGan[ten] = kq.ma; }
 
@@ -56429,7 +56429,7 @@ function scrSaoKeChoXem(r) {
         '<span class="vxtag ' + (+x.no ? 'd">Nợ' : 'c2">Có') + '</span>' +
         '<div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(x.nhan || x.tk) + '<div style="font-size:13px;color:#475467">' + h(x.tk) + '</div></div>' +
         '<b style="white-space:nowrap">' + money(+x.no || +x.co) + ' đ</b></div>';
-    }).join('') + (r.cach === 'the' || r.cach === 'lai'
+    }).join('') + (['the', 'lai', 'phi_nh', 'hd_mua'].indexOf(r.cach) >= 0
       ? '<div style="font-size:13px;color:#475467;padding:10px 0">' + h(r.may_viec || '') + '</div></div>'
       : r.nhom === 'tra_no_the'
       ? '<div style="font-size:13px;color:#475467;padding:10px 0">Ngân hàng tự trừ đúng số Đến hạn thanh toán của ' + h(r.nhan_ky_the || 'kỳ sao kê thẻ') + '. Không lập hồ sơ thanh toán cho khoản này.</div></div>'
@@ -106842,7 +106842,7 @@ async function cp2SheetThang(ky) {
       Số tham khảo, không phải số trừ thẻ; không gắn nhãn ROAS.
    2. Đối soát chi phí Meta (Kế toán): mỗi tháng ba con số tách riêng (Đã tiêu trên Meta,
       Đã trừ trên thẻ, Đã ghi sổ), giao dịch thẻ đã loại trùng, quyết định tay của kế toán,
-      và MỘT bút toán nháp Nợ 6417 / Có 3411 (phí thẻ đi kèm vào 6427) chờ ghi sổ.
+      và MỘT bút toán nháp Nợ 6417 / Có 3411 (phí thẻ Shinhan vào 6427, phí thẻ Visa MB vào 331 ngân hàng) chờ ghi sổ.
    Máy chủ chốt mọi con số (QT-19). */
 var QCM_P = 'vagabond.quang_cao_meta.';
 var DSM_P = 'vagabond.chi_phi_meta.';
@@ -107260,7 +107260,7 @@ async function scrDsMetaThang(ky) {
       }
       if (id === 'dsmLap') { var r = await api(DSM_P + 'lap', { ky: ky }); toast((r.cap_nhat ? 'Đã cập nhật ' : 'Đã lập nháp ') + r.journal_entry); return scrDsMetaThang(ky); }
       if (id === 'dsmGhi') {
-        if (!await xacNhan('Ghi sổ bút toán chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4) + '?\n\nSổ cái ghi Nợ 6417 (và 6427 nếu có phí thẻ), Có 3411 phần thẻ Shinhan, Có tài khoản MB phần thẻ Visa MB.', 'Ghi sổ', 'Ghi sổ')) return;
+        if (!await xacNhan('Ghi sổ bút toán chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4) + '?\n\nSổ cái ghi Nợ 6417 (phí thẻ Visa MB ghi Nợ 331 ngân hàng, phí thẻ Shinhan ghi Nợ 6427), Có 3411 phần thẻ Shinhan, Có tài khoản MB phần thẻ Visa MB.', 'Ghi sổ', 'Ghi sổ')) return;
         await api(DSM_P + 'ghi_so', { ky: ky }); toast('Đã ghi sổ.'); return scrDsMetaThang(ky);
       }
       if (id === 'dsmBoNhap') {

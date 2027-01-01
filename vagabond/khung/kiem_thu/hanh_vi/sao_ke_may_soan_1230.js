@@ -133,6 +133,18 @@ async function moDong(ds, i, duyet) {
     dung('đủ hai dòng, đúng lý do', c.indexOf(CP) >= 0 && c.indexOf(MB) >= 0 && c.indexOf('mọi lần ghi sổ trước') >= 0 && c.indexOf('Phí đối tác') < 0);
   });
 
+  await ca('v1339: bút toán có sẵn thì nút Gắn vào bút toán đó, hộp hỏi không nói ghi sổ; phí ngân hàng bày Nợ 331 và lý do, không nói phí đối tác', async function () {
+    var GAN = DONG('BT-GAN', { chieu: 'ra', tien: 2300000, nhom: 'khac', ten_nhom: 'Chưa rõ nội dung', doi_tac: '', soan: [], but_toan_duoc: 1,
+      cach: 'gan', may_viec: 'Bút toán JE-MAU-1 đã ghi sổ đúng khoản này, chỉ còn thiếu bước gắn sao kê.' });
+    var m = await moDong([GAN], 0, { ok: 1, ma: 'JE-MAU-1', nhan: 'Đã gắn vào bút toán JE-MAU-1 có sẵn, không lập thêm', loi_nhan: 'ok' });
+    bang('chữ nút', chu(m.tai.getElementById('skcDuyet')), 'Gắn vào bút toán đó');
+    bam(m.tai.getElementById('skcDuyet')); await tick(); await tick();
+    dung('hộp hỏi: ' + m.g._hoi, m.g._hoi[1].indexOf('JE-MAU-1') >= 0 && m.g._hoi[1].indexOf('Ghi sổ bút toán') < 0);
+    var PHI = Object.assign({}, THE, { name: 'BT-PHI', cach: 'phi_nh', may_viec: 'Phí ngân hàng, số tham chiếu CHG26001ABC2D. Chờ hoá đơn của ngân hàng.' });
+    var c = chu((await moDong([PHI], 0)).khung);
+    dung('lý do phí', c.indexOf('Chờ hoá đơn của ngân hàng') >= 0 && c.indexOf('Phí đối tác') < 0);
+  });
+
   await ca('khách trả theo số hoá đơn: nút Lập phiếu thu nháp, hộp hỏi không nói đã ghi sổ', async function () {
     var m = await moDong([HD], 0, { ok: 1, ma: 'PE-MAU', nhan: 'Đã lập phiếu thu nháp PE-MAU', loi_nhan: 'ok' });
     bang('chữ nút', chu(m.tai.getElementById('skcDuyet')), 'Lập phiếu thu nháp');

@@ -776,6 +776,11 @@
 - Thẻ Visa MB ngoài Meta theo tài khoản các lần trước, kể cả lần quẹt thẻ tín dụng. Đơn vị mới: phần mềm 6417, còn lại 3311 chờ hoá đơn; lãi tiền gửi 515.
 - Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.
 
+## Tiền ra chưa có chứng từ: máy nhận hết phần nhận được (anh Việt 01/01/2027, v1339)
+- Nguyên văn: "rà kỹ xem có tự làm được hay không vậy. Xử lý hết đi". Máy soạn, kế toán bấm Duyệt mới ghi sổ. Việc cho máy tự ghi sổ hằng ngày anh chưa quyết.
+- Phí ngân hàng và phí thẻ Visa MB ghi Nợ 331 chính ngân hàng, vì ngân hàng xuất hoá đơn riêng và hoá đơn đó đã vào 6427. Thay phần phí của cách ghi 19/11/2026 (Nợ 6427), cách cũ tính chi phí hai lần. Một nguồn `may_soan_sao_ke.ncc_phi`.
+- Bút toán Meta của tháng đã hết do lịch 07:20 soạn NHÁP. Kế toán đã sửa hay đã bỏ nháp thì máy để yên.
+
 ## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
 - *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
 - Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.

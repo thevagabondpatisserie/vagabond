@@ -68,7 +68,7 @@ class _DongBo(object):
 		return self._get_all_that(doctype, *a, **k)
 
 	def __enter__(self):
-		from vagabond import ban_hang, doi_soat_ck
+		from vagabond import ban_hang, doi_soat_ck, may_soan_sao_ke
 
 		nhan = {b.name: "KT · %s" % str(b.bank_account_no)[-4:] for b in self.ba}
 		chip = [{"ma": b.name, "nhan": nhan[b.name], "ten_day_du": "Ngân hàng kiểm thử"} for b in self.ba]
@@ -79,6 +79,8 @@ class _DongBo(object):
 			um.patch.object(ban_hang, "_gd_co_chu_toan_he", self._chu),
 			um.patch.object(dss, "chu_cua_giao_dich", lambda *a, **k: self.ngoai.append("hỏi chủ toàn hệ (chu_cua_giao_dich)") or {}),
 			um.patch.object(doi_soat_ck, "bang_dau_he", lambda: doi_soat_ck.bang_dau({}, {})),
+			# v1339: hoá đơn mua còn nợ đọc toàn hệ; ca nào cần thì tự thay bằng hoá đơn của ca.
+			um.patch.object(may_soan_sao_ke, "_hoa_don_mua", lambda *a, **k: []),
 			um.patch.object(frappe, "get_all", self._get_all)]
 		for v in self.v:
 			v.start()

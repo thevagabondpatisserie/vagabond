@@ -1030,6 +1030,28 @@ Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền
 | Các lần trước ghi vào nhiều tài khoản | Lập bút toán, chọn tài khoản |
 | Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
 
+## Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+Từ khoá: tiền ra chưa rõ, phí MB, phí thẻ Visa, trả hoá đơn mua, gắn sao kê, máy soạn sẵn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Duyệt N khoản máy soạn sẵn]] |
+
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, chip [[Tiền ra]].
+2. Bấm [[Duyệt N khoản máy soạn sẵn]], đọc từng dòng, bấm [[Duyệt N khoản]].
+
+Máy nhận thêm:
+- Phí ngân hàng trừ thẳng, phí thẻ Visa: Nợ 331 chính ngân hàng, Có ngân hàng. Chi phí vào sổ theo hoá đơn ngân hàng xuất. Hoá đơn đã về thì cấn luôn.
+- Đúng số còn nợ của duy nhất một hoá đơn mua, gần ngày hoặc nội dung ghi đúng nhà cung cấp: Nợ 331 hoá đơn đó.
+- Bút toán đã ghi tay đúng số tiền mà chưa gắn: nút [[Gắn vào bút toán đó]], không lập thêm.
+
+**Vì sao không thấy**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Phí ngân hàng trừ thẳng. Kế toán lập bút toán ... | Ngân hàng này chưa ghi lần nào: lập tay một lần, chọn nhà cung cấp là ngân hàng, rồi gắn sao kê |
+| Có thể là tiền trả hoá đơn ... | Kiểm hoá đơn đó, đúng thì lập bút toán |
+| Hoá đơn ... vừa được trả ở chứng từ khác | Tải lại màn |
+
 ## Sao kê chưa có chứng từ: ngân hàng tự trừ nợ thẻ tín dụng
 Từ khoá: trả nợ thẻ, thẻ tín dụng Shinhan, tự trừ ngày 10, 3411, dư nợ thẻ, đến hạn thanh toán
 
@@ -2499,13 +2521,13 @@ Ghi đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan, thẻ Visa MB
 2. Xem ba số: Meta đã tiêu, Đã trừ thẻ, Đã ghi sổ.
 3. Dòng Chờ kế toán chọn: bấm [[Là phí Meta]] / [[Không phải]] hoặc [[Một giao dịch]] / [[Hai giao dịch]].
 4. Có chứng từ Meta khác: bấm [[Đã ghi ở chứng từ khác]] cho giao dịch tờ đó đã ghi, rồi [[Đã đối chiếu]].
-5. Bấm [[Lập bút toán nháp]], kiểm, rồi bấm Ghi sổ bút toán.
+5. Hết tháng, 07:20 máy soạn sẵn nháp. Kiểm rồi bấm Ghi sổ bút toán. Chưa có nháp: bấm [[Lập bút toán nháp]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Thiếu sao kê thẻ Shinhan | Chờ; phần thẻ MB lập trước được |
-| Sao kê đã đủ tháng này (nền vàng) | Lập ngay; kỳ sau có giao dịch trễ thì lập bổ sung |
+| Sao kê đã đủ tháng này (nền vàng) | Lập ngay; có giao dịch trễ thì lập bổ sung |
 | Tháng chưa hết | Lập sau ngày cuối tháng |
 | Còn dòng chờ chọn | Làm bước 3 |
 | Đã có chứng từ Meta khác | Làm bước 4 |
@@ -2516,11 +2538,11 @@ Ghi đúng số trừ thẻ theo ngày giao dịch: thẻ Shinhan, thẻ Visa MB
 |---|---|---|
 | 6417 chi quảng cáo (hoàn tiền ghi giảm) | 3411 | Khi kế toán ghi sổ bút toán tháng |
 | 6427 phí thẻ đi kèm quảng cáo | 3411 | Cùng bút toán |
-| 6417, 6427 phần thẻ Visa MB | 1121 MB | Cùng bút toán; máy tự đối chiếu sao kê |
+| 6417 phần thẻ Visa MB, 331 ngân hàng cho phí thẻ | 1121 MB | Cùng bút toán; chi phí phí thẻ theo hoá đơn |
 | 3411 | 112 | Máy soạn khi ngân hàng tự trừ nợ thẻ |
 
 **Lưu ý**
-- Tự hạch toán thì ghi FACEBK hoặc Meta ở diễn giải để hệ thống nhận ra.
+- Tự hạch toán thì ghi FACEBK hoặc Meta ở diễn giải.
 
 
 ## Tin Zalo đối soát: tệp đọc lỗi gửi nhóm Hệ thống

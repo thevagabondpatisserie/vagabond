@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1339
+- Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+- Đối soát chi phí quảng cáo Meta và bút toán tháng
+Mới: Tiền ra chưa có chứng từ: máy soạn sẵn phí ngân hàng, khoản trả đúng một hoá đơn mua, và gắn giúp bút toán đã ghi tay. | Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+Mới: Hết tháng, máy soạn sẵn bút toán nháp chi phí Meta. Phí thẻ Visa MB vào phải trả ngân hàng, không tính chi phí hai lần. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+Việc Kế toán / Thu mua: Mở Sao kê chưa có chứng từ, bấm Duyệt N khoản máy soạn sẵn. Đầu tháng mở Đối soát chi phí Meta, kiểm nháp tháng trước rồi bấm Ghi sổ bút toán. | Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
