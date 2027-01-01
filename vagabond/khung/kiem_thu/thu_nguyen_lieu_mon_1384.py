@@ -19,6 +19,8 @@ def _hang():
 	la("trong tên", g("Dark Chocolate, Callebaut")[1:], ("Callebaut", "Bỉ"))
 	la("trong tên hoá đơn", g("Dark chocolate", "Callebaut Socola đen 2.5kg")[1:], ("Callebaut", "Bỉ"))
 	la("ô Nhãn hiệu thắng", g("Dark Chocolate, Callebaut", "", "Nhãn hiệu: Puratos")[1], None)
+	la("ô Nhãn hiệu để trống là người đã chọn", g("Dark Chocolate, Callebaut", "", "Nhãn hiệu:\nQuy cách: Túi 2,5 kg")[1], None)
+	la("để trống thì cả nguyên liệu không nói hãng", N.hang_chac([{"ten": "x, Callebaut"}, {"ten": "x, Callebaut", "chu": "Nhãn hiệu:"}]), None)
 	la("không ghi hãng", g("Milk chocolate"), None)
 	la("chữ gần giống không nhận nhầm", g("Cream cheese"), None)
 	c, p, k = {"ten": "x, Callebaut"}, {"ten": "x, Puratos"}, {"ten": "x"}
@@ -53,3 +55,24 @@ def _tu_lieu():
 	cu = T.dong_mon([m])
 	la("không có", T.dong_mon([dict(m, nguyen_lieu="")]), cu)
 	la("có", T.dong_mon([dict(m, nguyen_lieu="chocolate của hãng Callebaut, Bỉ")]), cu + " Nguyên liệu thật: chocolate của hãng Callebaut, Bỉ.")
+
+
+@ca("v1384 mã theo hãng gom về mã chung: gộp đơn mua của mọi mã trước khi xét hãng (Codex #1469)")
+def _ma_chung():
+	from unittest.mock import patch
+
+	from vagabond import hang_duoc_mua as H
+
+	don = [frappe._dict(ma="CHUNG", ten="Chocolate đen, Callebaut", hang_mua="", chu="")]
+
+	def sql(q, *a, **k):
+		if "tabBOM" in q:
+			return [frappe._dict(cha="B", ma="CHUNG")] if "B" in a[0]["ma"] else []
+		return [d for d in don if d.ma in a[0]["ma"]]
+
+	with patch.object(H, "ma_chung_cua", lambda ds: {}), patch.object(H, "ma_con_cua", lambda ds: {"HANG2": "CHUNG"} if "CHUNG" in ds else {}), \
+			patch.object(frappe.db, "sql", sql, create=True), patch.object(frappe.db, "has_column", lambda *a: True, create=True), \
+			patch.object(frappe, "get_all", lambda *a, **k: [frappe._dict(name="CHUNG", item_name="Chocolate đen, Dark chocolate")], create=True):
+		la("một hãng", N.cho_mon(["B"]), {"B": "chocolate đen của hãng Callebaut, Bỉ"})
+		don.append(frappe._dict(ma="HANG2", ten="Chocolate đen, Puratos", hang_mua="", chu=""))
+		la("mã kia mua hãng khác", N.cho_mon(["B"]), {})

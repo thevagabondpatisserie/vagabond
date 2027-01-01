@@ -34,5 +34,6 @@ def _noi():
 	la("chưa có đơn mua", N.cho_mon([banh, khong]), {})
 	_don(w, 190000, "Callebaut Socola Thử 2.5kg")
 	la("đã mua", N.cho_mon([banh, khong]), {banh: "chocolate thử của hãng Callebaut, Bỉ"})
-	_don(w, 190000, "Puratos Socola Thử 1kg")
-	la("lẫn hãng", N.cho_mon([banh, khong]), {})
+	frappe.db.set_value("Item", w.m, "vgb_ma_chung", w.f, update_modified=False)
+	_don(frappe._dict(w, f=w.m), 190000, "Puratos Socola Thử 1kg")
+	la("mã gom về cùng nguyên liệu mua hãng khác", N.cho_mon([banh, khong]), {})

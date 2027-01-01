@@ -30,13 +30,16 @@ def hang_cua(dong):
 	"""Hãng của một dòng mua {ten, hang_mua, chu}: ô Nhãn hiệu đã ghi thì theo ô đó, không thì đọc trong tên.
 	Trả (khoá, tên nói, nước) hoặc None khi không ghi hãng. THUẦN."""
 	o = dict(doc(dong.get("chu")))
-	ghi = (o.get(HIEU) or "").strip()
+	ghi = o.get(HIEU)
+	if ghi is not None and not ghi.strip():
+		# Thu mua chủ động để trống: không đọc lại hãng từ tên, và nguyên liệu này chưa chắc hãng nào.
+		return ("", None, None)
 	chu = (ghi or " ".join([dong.get("ten") or "", dong.get("hang_mua") or ""])).lower()
 	thay = [h for h in HANG if re.search(r"(?<!\w)" + re.escape(h[0]) + r"(?!\w)", chu)]
 	if thay:
 		# Tên cũ có khi ghi hai hãng trên một dòng: không chắc là hãng nào.
 		return thay[0] if len(thay) == 1 else ("|".join(h[0] for h in thay), None, None)
-	return (ghi.lower(), None, None) if ghi else None
+	return (ghi.strip().lower(), None, None) if ghi else None
 
 
 def hang_chac(cac_dong):
@@ -115,11 +118,18 @@ def cho_mon(cac_ma):
 	if not can:
 		return {}
 	co = lambda o: "poi.`%s`" % o if frappe.db.has_column("Purchase Order Item", o) else "''"  # noqa: E731
-	mua = {}
+	# Mã theo hãng đã gom về mã chung (vgb_ma_chung) là cùng một nguyên liệu: gộp đơn mua của mọi mã trước khi xét hãng.
+	from vagabond.hang_duoc_mua import ma_chung_cua, ma_con_cua
+
+	chung = ma_chung_cua(can)
+	goc = dict(chung, **ma_con_cua(set(can) | set(chung.values())))
+	hoi = tuple(sorted(set(can) | set(goc) | set(goc.values())))
+	gom = {}
 	for r in frappe.db.sql("""select poi.item_code as ma, poi.item_name as ten, %s as hang_mua, %s as chu
 			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 			where po.docstatus = 1 and po.transaction_date >= %%(tu)s and poi.item_code in %%(ma)s""" % (co("vgb_hang_mua"), co(O)),
-			{"tu": add_days(nowdate(), -SO_NGAY), "ma": tuple(can)}, as_dict=True):
-		mua.setdefault(r.ma, []).append(r)
+			{"tu": add_days(nowdate(), -SO_NGAY), "ma": hoi}, as_dict=True):
+		gom.setdefault(goc.get(r.ma, r.ma), []).append(r)
+	mua = {m: gom.get(goc.get(m, m)) or [] for m in can}
 	ra = {m: cau_nguyen_lieu([(x, ten.get(x)) for x in la[m]], mua) for m in cac_ma}
 	return {m: c for m, c in ra.items() if c}

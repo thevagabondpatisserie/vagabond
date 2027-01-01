@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1384
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
-Mới: Trợ lý Madeleine biết nói với khách đang phân vân, chê giá, cần suy nghĩ: chọn giúp hai mẫu, nói lý do thật, không giục, nói đúng hãng chocolate, trái cây của bánh theo công thức và đơn mua. | Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+Mới: Trợ lý Madeleine biết chọn giúp khách hai mẫu, nói lý do thật khi khách chê giá, kể đúng hãng chocolate, trái cây của bánh, không giục. | Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 
 ## v1377
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
