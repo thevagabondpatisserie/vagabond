@@ -3075,7 +3075,7 @@ function tbChatKhach(ck) {
   if (!ck || !ck.la_sales) return '';
   return tbTheLoai('tbChatKhach', 'Madeleine (chat khách)', 'Khách chờ quá ' + (+ck.cho_phut) +
     ' phút chưa ai trả lời thì báo gộp một lần, cách nhau ít nhất ' + (+ck.gian_phut) + ' phút, từ ' + (+ck.gio_tu) + ' giờ tới ' + (+ck.gio_den) +
-    ' giờ. Tắt ở đây thì các thông báo khác vẫn nhận.', ck.bat);
+    ' giờ. ' + (+ck.nhac_lai_phut ? 'Vẫn chưa ai trả lời thì ' + (+ck.nhac_lai_phut) + ' phút nhắc lại một lần. ' : '') + 'Tắt ở đây thì các thông báo khác vẫn nhận.', ck.bat);
 }
 /* THUẦN v1079: thẻ công tắc Vào ca, Ra ca. Chỉ giám đốc và người phụ trách bộ phận, điểm làm thấy. */
 function tbChamCong(cc) {
