@@ -2762,7 +2762,7 @@ def _chu_trung(ds, diem, ten_diem, pv):
 		chu = chu if _trong_pham_vi(r, pv) else "ca ở điểm khác"
 		if chu not in ra:
 			ra.append(chu)
-	return ", ".join(ra)
+	return ra
 
 
 def _nhan_vien_bp(bo_phan, chi_nv=None):

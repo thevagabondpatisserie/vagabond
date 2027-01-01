@@ -475,10 +475,10 @@ def _dang_ky_trung_1363():
 			return {(str(r.ngay), r.ca): r for r in ds}
 
 		def man():
-			return [(r["ngay"], r["ca"], r["trang_thai"], r.get("trung_dk", "")) for r in cc.xep_lich_xem(str(tuan), "d-kt", bp)["dong"]]
+			return [(r["ngay"], r["ca"], r["trang_thai"], r.get("trung_dk", [])) for r in cc.xep_lich_xem(str(tuan), "d-kt", bp)["dong"]]
 		la("gửi cả hai ca trùng giờ và một ca ngày khác", cc.dang_ky_gui(str(tuan), json.dumps(hai + [{"ngay": n2, "k": "sang-kt|d-kt"}]))["them"], 3)
 		ma = {k: r.name for k, r in tt().items()}
-		la("quản lý thấy cả hai kèm lời nhắc", man(), [(n1, "sang-kt", cc.DANG_KY, "Tối Kiểm Thử 14:00 - 21:00"), (n1, "toi-kt", cc.DANG_KY, "Sáng Kiểm Thử 06:00 - 14:30"), (n2, "sang-kt", cc.DANG_KY, "")])
+		la("quản lý thấy cả hai kèm lời nhắc", man(), [(n1, "sang-kt", cc.DANG_KY, ["Tối Kiểm Thử 14:00 - 21:00"]), (n1, "toi-kt", cc.DANG_KY, ["Sáng Kiểm Thử 06:00 - 14:30"]), (n2, "sang-kt", cc.DANG_KY, [])])
 		la("Nhận hết chỉ nhận ca không trùng", cc.xep_nhan_het(str(tuan), "d-kt", bp), {"da": 1, "bo": 0, "chon": 2})
 		la("hai ca trùng còn nguyên", [tt()[(n1, c)].trang_thai for c in ("sang-kt", "toi-kt")], [cc.DANG_KY] * 2)
 		cc.xep_nhan(ma[(n1, "toi-kt")])
@@ -493,7 +493,7 @@ def _dang_ky_trung_1363():
 		r = cc.dang_ky_gui(str(tuan), json.dumps([hai[0], {"ngay": n3, "k": "toi-kt|d-kt"}]))
 		la("màn cũ gửi kèm ca hết chờ: không chặn, không mất, chỉ đếm ca còn chờ", (r, (n1, "sang-kt") in tt()), ({"them": 1, "xoa": 0, "so": 1}, True))
 		cc.xep_bo(ma[(n1, "toi-kt")])
-		la("bỏ ca đã nhận: ca kia hiện lại", man()[0], (n1, "sang-kt", cc.DANG_KY, ""))
+		la("bỏ ca đã nhận: ca kia hiện lại", man()[0], (n1, "sang-kt", cc.DANG_KY, []))
 
 
 @ca("v706 đăng ký ca trên ERPNext thật: nhân viên đăng ký hai ca tuần sau (chưa là lịch, chưa chấm được); trùng giờ bị chặn; quản lý Nhận thì thành Nháp, Gửi lịch thành Đã gửi; đăng ký không chặn quản lý xếp người khác giờ")

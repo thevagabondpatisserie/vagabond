@@ -59,8 +59,7 @@ function dkVe() {
     '<div style="flex:1;text-align:center;font-size:15px;font-weight:700">Tuần ' + ccDm(s.tuan) + ' - ' + ccDm(ccCong(s.tuan, 6)) + '</div>' +
     '<button type="button" data-dktuan="7" aria-label="Tuần sau" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">›</button></div>';
   var so = Object.keys(s.chon).length;
-  var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Chọn ca muốn làm rồi bấm Gửi đăng ký. Người phụ trách ' +
-    h(kq.ten_bo_phan || 'bộ phận') + ' nhận vào lịch; lịch đã gửi mới hiện ở Lịch làm việc.' + (+kq.truoc_ngay ? ' Đăng ký trước ngày làm ít nhất ' + kq.truoc_ngay + ' ngày.' : '') + ' Ngày nào làm được nhiều ca thì chọn hết, kể cả ca trùng giờ; lịch chỉ xếp một trong các ca trùng giờ.</div>';
+  var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Chọn hết ca làm được, kể cả ca trùng giờ, lịch chỉ xếp một.' + (+kq.truoc_ngay ? ' Đăng ký trước ít nhất ' + kq.truoc_ngay + ' ngày.' : '') + '</div>';
   var hetCho = {};
   (kq.da_dk || []).forEach(function (x) { if (+x.het_cho) hetCho[dkKhoa(x.ngay, x.k)] = 1; });
   if (!lc.length) {
