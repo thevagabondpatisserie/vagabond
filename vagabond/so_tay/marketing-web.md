@@ -1161,6 +1161,27 @@ Sáng thứ Hai hệ thống chọn tối đa ba bánh mùa còn bán mà lâu c
 - Chưa đủ 5 bài có số ở mỗi kênh thì hệ thống nói thẳng là chưa kết luận được kênh nào hơn.
 - Bản 1240.
 
+## Gợi ý bài từ câu khách hỏi trong chat
+Từ khoá: khách hỏi gì, câu hỏi lặp lại, hỏi nhiều mà ít mua, ý tưởng bài đăng, Sales báo Marketing, chat tư vấn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống đếm câu khách hỏi trong chat 7 ngày qua, chọn tối đa hai món nhiều khách hỏi mà ít người mua và ba câu hỏi lặp lại nhiều nhất. Sales không phải báo lại.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Khách đang hỏi trong chat, ngay dưới khối Tuần này nên đăng.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Chỉ có số khách, không có câu chat hay tên khách. Dưới 5 khách thì không nêu.
+- Chỉ nêu món đang bán. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
+- Số khách đã mua tính theo đơn và lời xác nhận nhận tiền trong chat, không tính khách mua ở quầy.
+- Không tính câu bấm sẵn từ quảng cáo, nhóm chat, chat riêng của nhân viên và chat khiếu nại.
+- Chưa tuần nào đủ câu hỏi thì khối này không hiện. Không tự đăng gì.
+- Bản 1364.
+
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời
 

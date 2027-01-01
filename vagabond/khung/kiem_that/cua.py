@@ -447,6 +447,7 @@ from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hinh_xem_truoc_cu_1334  # noqa: F401,E402
 # v1250 bình luận mạng xã hội, số của bài, đề xuất tuần trên bảng thật.
 from vagabond.khung.kiem_that import thu_binh_luan_1240  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_khach_hoi_1364  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402
 # v1133 kế hoạch sản xuất: mã đã gộp, đã tắt trên phiếu yêu cầu cũ không làm hỏng cả phiếu.
 from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E402
