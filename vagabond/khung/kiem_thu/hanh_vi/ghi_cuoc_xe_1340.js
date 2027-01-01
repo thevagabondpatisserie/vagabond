@@ -20,7 +20,7 @@ function don(i, them) { return Object.assign({ name: 'VD-' + i, ma: 'D' + i, kha
 function napMan(them) {
   var tai = dg.taiLieuGia(), khung = new dg.ElementGia('div'), m = { goi: [], tin: [], toast: [], hoi: [], sheet: [], den: [], traLoi: [], doc: null, dongY: true };
   khung.parentNode = tai.body; tai.body.children.push(khung);
-  var mo = Object.assign({ don: [don(1), don(2), don(3), don(4, { khoa: 1 })], diem: [{ ma: 'SALES', ngan: '307/1', dia_chi: '1 Bếp Giả' }, { ma: 'TCV', ngan: '9TCV', dia_chi: '2 Quầy Giả' }], kenh: '', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: 'SALES' }, them || {});
+  var mo = Object.assign({ don: [don(1), don(2), don(3), don(4, { khoa: 1 })], diem: [{ ma: 'SALES', ngan: '307/1', dia_chi: '1 Bếp Giả' }, { ma: 'TCV', ngan: '9TCV', dia_chi: '2 Quầy Giả' }], dau: 'DAU-LUC-MO', kenh: '', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: 'SALES' }, them || {});
   var g = { document: tai, console: console, Math: Math, JSON: JSON, String: String, Number: Number, Object: Object, Promise: Promise, vtDiem: mo.diem,
     vgbManNay: function () { return function () { return true; }; },
     frame: function (t, html, o) { khung.innerHTML = html + ((o && o.footer) || ''); khung._nghe = {}; m.opt = o; return khung; },
@@ -29,9 +29,9 @@ function napMan(them) {
     vdChupAnh: function (cb, nguon, canh) { m.canh = canh; m.xong = cb('BLOB'); }, vdUpload: function (b, dt, n, o) { m.goi.push(['tai', [dt, n, o]]); return Promise.resolve('/private/files/anh' + m.goi.length + '.jpg'); },
     sheet: function (t, ds, c, cb) { m.sheet.push({ t: t, ds: ds, cb: cb }); }, confirmSheet: function (t, n) { m.hoi.push(n); return Promise.resolve(m.dongY); },
     go: function (f) { return f(); }, scrVdView: function (n) { m.den.push(['xem', n]); }, scrVdGoiXe: function (n, k) { m.den.push(['goi', k]); },
-    busy: function () {}, toast: function (x) { m.toast.push(x); }, baoTin: function (x) { m.tin.push(x); }, errMsg: function (e) { return e.message; }, isSales: function () { return true; }, oTep: function (o) { return '<i ' + (o.go || '') + '></i>'; }, rndXemAnh: function () {} };
+    busy: function () {}, toast: function (x) { m.toast.push(x); }, baoTin: function (x) { m.tin.push(x); }, errMsg: function (e) { return e.message; }, isSales: function () { return true; }, SD: { dk: '', loai: '' }, oTep: function (o) { return '<i ' + (o.go || '') + '></i>'; }, rndXemAnh: function () {} };
   vm.runInNewContext(MA, g);
-  m.g = g; m.khung = khung;
+  m.g = g; m.khung = khung; m.may = mo;
   m.chu = function () { var f = function (e) { return (e._chu || '') + (e.children || []).map(f).join(''); }; return f(khung); };
   m.bam = async function (sel) { var e = khung.querySelectorAll(sel)[0]; if (!e) throw new Error('Không thấy ' + sel); e.dispatchEvent(dg.suKien('click', {}, e)); await nghi(); };
   m.go = function (id, v) { tai.getElementById(id).value = v; };
@@ -62,7 +62,7 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la(m.sheet[0].ds.map(function (x) { return x.value; }), ['VD-3'], 'đơn đã đối soát và đơn đã chọn không mời');
     m.sheet[0].cb(m.sheet[0].ds[0]);
     await m.luu();
-    la(m.ghi()[0][1].du, { kenh: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', link: '', tra: '70000', giam: '15000', diem_lay: 'TCV', anh: ['/private/files/anh2.jpg'], don: [{ name: 'VD-1', km: 2 }, { name: 'VD-2', km: 3 }, { name: 'VD-3', km: 4 }], dong_y: [] });
+    la(m.ghi()[0][1].du, { dau: 'DAU-LUC-MO', kenh: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', link: '', tra: '70000', giam: '15000', diem_lay: 'TCV', anh: ['/private/files/anh2.jpg'], don: [{ name: 'VD-1', km: 2 }, { name: 'VD-2', km: 3 }, { name: 'VD-3', km: 4 }], dong_y: [] });
     la(Object.keys(m.ghi()[0][2]), ['VD-1', 'VD-2', 'VD-3'], 'kèm trạng thái đơn theo màn để bắt hai người cùng sửa');
     la(m.hoi.length, 0); la(m.den, [['xem', 'VD-1']]);
   });
@@ -82,6 +82,12 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     await m.luu(); la(m.ghi().map(function (x) { return x[1].du.dong_y; }), [[], ['gop']]); la(/D1 25.000 đ, D9 25.000 đ/.test(m.toast[0]), true);
     var k = napMan(); await k.mo('BE'); k.go('cxMa', 'GIA2'); k.go('cxTra', '50000'); k.dongY = false; k.traLoi = [{ hoi: [{ k: 'gop', cau: 'x' }] }];
     await k.luu(); la([k.ghi().length, k.den.length, k.o('cxMa')], [1, 0, 'GIA2']);
+  });
+  await ca('màn vẽ lại khi máy chủ đã đổi: vẫn gửi dấu và trạng thái đơn lúc người này mở, để máy chủ biết mà hỏi', async function () {
+    var m = napMan(); await m.mo('BE'); m.g.SD.dk = 'x'; m.g.SD.loai = 'cuoc_xe'; m.go('cxMa', 'GIA5'); m.go('cxTra', '1');
+    m.khung.dispatchEvent(dg.suKien('input', {}, m.khung));
+    m.may.dau = 'DAU-MOI'; m.may.don[0].thay = { kenh: 'BE', shipper: 'nguoi khac' }; await m.mo('BE'); la(m.o('cxMa'), 'GIA5');
+    await m.luu(); la([m.ghi()[0][1].du.dau, m.ghi()[0][2]['VD-1'].shipper], ['DAU-LUC-MO', 'k1']);
   });
   await ca('thiếu mã, thiếu cước: nhắc một lần rồi cho lưu, không chặn; chưa chọn hãng thì báo', async function () {
     var m = napMan(); await m.mo('BE'); await m.luu();

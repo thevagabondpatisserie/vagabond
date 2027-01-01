@@ -13,6 +13,7 @@ Bốn điều phải giữ:
 4. Không ghi sổ. Sao kê hãng về thì doi_soat_vendor nối dòng chuyến với đơn theo mã cuốc (khop_cuoc).
 """
 
+import hashlib
 import json
 import re
 
@@ -253,7 +254,33 @@ def doc_yeu_cau(du, chinh):
 		raise ValueError("Chưa nhận ra link chuyến xe. Vào app của hãng bấm Chia sẻ rồi dán lại, hoặc xoá trống ô này.")
 	return {"link": link, "kenh": du["kenh"], "ma": chuan_ma(du.get("ma")), "ma_giam": re.sub(r"\s+", " ", str(du.get("ma_giam") or "")).strip()[:60],
 		"tra": tien["tra"], "giam": tien["giam"], "don": don, "anh": anh[:ANH_TOI_DA], "diem_lay": str(du.get("diem_lay") or "")[:20],
-		"dong_y": set(str(x) for x in du.get("dong_y") or []) if isinstance(du.get("dong_y"), list) else set()}
+		"dau": str(du.get("dau") or "")[:40], "dong_y": set(str(x) for x in du.get("dong_y") or []) if isinstance(du.get("dong_y"), list) else set()}
+
+
+O_DAU = ("name", "cuoc_ngoai", "booking_id", "kenh", "cuoc_tong", "cuoc_da_ghi", "cuoc_giam", "ma_giam_gia", "tracking_url", "anh_cuoc",
+	"diem_lay", "cuoc_km", "phi_giao")
+
+
+def dau_cuoc(ds):
+	"""THUẦN. Dấu của CẢ cuốc: đủ thành viên, tiền, mã, link, ảnh. Màn mở ra giữ dấu này, lúc lưu so lại sau khi khoá.
+
+	So từng đơn (chong_nham.O_THAY) không đủ: người khác thêm một đơn vào cuốc thì các đơn cũ không đổi gì."""
+	so = ("cuoc_tong", "cuoc_da_ghi", "cuoc_giam", "phi_giao", "cuoc_km")
+	dong = sorted([("%.3f" % float(d.get(o) or 0)) if o in so else str(d.get(o) or "") for o in O_DAU] for d in ds)
+	return hashlib.sha256(json.dumps(dong).encode()).hexdigest()[:20]
+
+
+def cau_da_doi(nay, chon):
+	"""THUẦN. Câu hỏi khi cuốc đã đổi từ lúc mở màn. nay: các đơn đang trong cuốc, chon: tên đơn màn gửi lên."""
+	goi = lambda ds: ", ".join(str(d.get("ma_don") or d["name"]) for d in ds[:8])
+	co = [d for d in nay if d.get("cuoc_ngoai")]
+	if not co:
+		return "Đơn này vừa có người sửa cước hoặc bỏ khỏi cuốc xe sau khi màn này mở. Vẫn ghi theo màn đang mở?"
+	d = co[0]
+	bo = [x for x in co if x["name"] not in chon]
+	return "Cuốc này vừa có người sửa sau khi màn này mở. Nay là mã %s, cước %s, gồm đơn %s. Vẫn ghi đè theo màn đang mở%s?" % (
+		d.get("booking_id") or "chưa ghi", _tien_chu(d.get("cuoc_tong")) + " đ" if int(d.get("cuoc_da_ghi") or 0) else "chưa ghi", goi(co),
+		" và bỏ đơn %s khỏi cuốc" % goi(bo) if bo else "")
 
 
 def gom_nhom(don):
@@ -386,12 +413,13 @@ def mo(name):
 
 	_kiem_quyen()
 	doc = frappe.get_doc("Van Don", name)
-	nhom = frappe.get_all("Van Don", filters={"cuoc_ngoai": doc.cuoc_ngoai}, pluck="name", order_by="name asc") if doc.get("cuoc_ngoai") else []
+	trong = frappe.get_all("Van Don", filters={"cuoc_ngoai": doc.cuoc_ngoai}, fields=list(O_DAU), order_by="name asc", limit_page_length=0) if doc.get("cuoc_ngoai") else []
+	nhom = [d.name for d in trong]
 	diem = pickup.ds()
 	ds = _don_trong_ngay(doc.ngay_giao, [name] + nhom)
 	ten = {u: van_don._ten_nguoi(u) for u in {d.shipper for d in ds if d.shipper}}
 	return {
-		"don": [_gon_don(d, diem, ten) for d in ds], "diem": diem,
+		"dau": dau_cuoc(trong or [doc]), "don": [_gon_don(d, diem, ten) for d in ds], "diem": diem,
 		"kenh": doc.kenh if doc.kenh in HANG else "", "goi_tu_app": 1 if doc.booking_id and not doc.get("cuoc_ngoai") else 0,
 		"cuoc": {"nhom": doc.cuoc_ngoai, "ma": doc.booking_id or "", "ma_giam": doc.ma_giam_gia or "", "giam": flt(doc.cuoc_giam),
 			"tra": flt(doc.cuoc_tong) if cint(doc.cuoc_da_ghi) else None, "don": nhom, "anh": _ds_anh(doc.anh_cuoc), "link": doc.tracking_url or ""} if doc.get("cuoc_ngoai") else None,
@@ -565,15 +593,27 @@ def luu(name, du=None, thay=None):
 		dinh |= set(frappe.get_all("Van Don", filters={"booking_id": y["ma"]}, pluck="name"))
 	docs = {t: frappe.get_doc("Van Don", t, for_update=True) for t in sorted(dinh)}
 	nhom = docs[name].get("cuoc_ngoai") or ""
+	# Đọc lại thành viên SAU khoá: trong lúc chờ khoá, người trước có thể vừa thêm đơn vào cuốc.
+	for r in frappe.db.sql("select name from `tabVan Don` where cuoc_ngoai = %s order by name for update", (nhom,), as_dict=True) if nhom else []:
+		if r.name not in docs:
+			docs[r.name] = frappe.get_doc("Van Don", r.name, for_update=True)
 	hoi = []
+
+	def can_hoi(loai, ds, cau):
+		# Câu đồng ý gắn với đúng trạng thái đã hỏi: giữa hai lần bấm mà có người sửa tiếp thì hỏi lại.
+		k = "%s:%s" % (loai, dau_cuoc(ds))
+		if k not in y["dong_y"]:
+			hoi.append({"k": k, "cau": cau})
+
+	nay = [docs[t] for t in sorted(docs) if nhom and docs[t].get("cuoc_ngoai") == nhom] or [docs[name]]
+	if y["dau"] != dau_cuoc(nay):
+		can_hoi("doi", nay, cau_da_doi([d.as_dict() for d in nay], ten))
 	if y["ma"]:
 		# Đọc có khoá theo chỉ mục: hai người cùng ghi một mã cho hai đơn khác nhau thì chỉ một người ghi được trước.
 		trung = frappe.db.sql("select name, ma_don, cuoc_ngoai, kenh from `tabVan Don` where booking_id = %s for update", (y["ma"],), as_dict=True)
 		la_khac = [d for d in trung if d.name not in ten and not (nhom and d.cuoc_ngoai == nhom)]
 		if any(not d.cuoc_ngoai for d in la_khac):
 			frappe.throw("Mã %s là cuốc đã gọi từ hệ thống cho đơn %s. Kiểm lại mã trên app của hãng." % (y["ma"], la_khac[0].ma_don or la_khac[0].name))
-		if la_khac and "gop" not in y["dong_y"]:
-			hoi.append({"k": "gop", "cau": "Mã cuốc này đã ghi cho đơn %s. Ghép đơn đang mở vào cùng cuốc đó và chia lại cước?" % ", ".join(d.ma_don or d.name for d in la_khac[:5])})
 		for d in la_khac:
 			if d.name not in docs:
 				docs[d.name] = frappe.get_doc("Van Don", d.name, for_update=True)
@@ -588,6 +628,8 @@ def luu(name, du=None, thay=None):
 			y["ma_giam"] = y["ma_giam"] or o.ma_giam_gia or ""
 			y["link"] = y["link"] or o.tracking_url or ""
 			y["anh"] += [a for a in _ds_anh(o.anh_cuoc) if a not in y["anh"]]
+		if la_khac:
+			can_hoi("gop", [docs[d.name] for d in la_khac], "Mã cuốc này đã ghi cho đơn %s. Ghép đơn đang mở vào cùng cuốc đó và chia lại cước?" % ", ".join(d.ma_don or d.name for d in la_khac[:5]))
 	chon = [docs[t] for t in ten]
 	for d in chon:
 		goi = d.ma_don or d.name
@@ -602,12 +644,12 @@ def luu(name, du=None, thay=None):
 	if xung:
 		return xung
 	xe = [d for d in chon if d.booking_id and not d.get("cuoc_ngoai")]
-	if xe and "xe" not in y["dong_y"]:
-		hoi.append({"k": "xe", "cau": "Đơn %s đã gọi xe từ hệ thống (%s). Chỉ ghi đè khi chuyến đó đã huỷ bên app của hãng." % (", ".join(d.ma_don or d.name for d in xe), ", ".join(d.booking_id for d in xe))})
+	if xe:
+		can_hoi("xe", xe, "Đơn %s đã gọi xe từ hệ thống (%s). Chỉ ghi đè khi chuyến đó đã huỷ bên app của hãng." % (", ".join(d.ma_don or d.name for d in xe), ", ".join(d.booking_id for d in xe)))
 	# Nhóm của chính mã này đã hỏi ở câu gop, không hỏi lần hai.
 	khac = [d for d in chon if d.get("cuoc_ngoai") and d.cuoc_ngoai != nhom and not (y["ma"] and d.booking_id == y["ma"])]
-	if khac and "chuyen" not in y["dong_y"]:
-		hoi.append({"k": "chuyen", "cau": "Đơn %s đang nằm trong cuốc khác. Chuyển sang cuốc này và chia lại cước cuốc cũ?" % ", ".join(d.ma_don or d.name for d in khac)})
+	if khac:
+		can_hoi("chuyen", khac, "Đơn %s đang nằm trong cuốc khác. Chuyển sang cuốc này và chia lại cước cuốc cũ?" % ", ".join(d.ma_don or d.name for d in khac))
 	if hoi:
 		return {"hoi": hoi}
 	con_cu = {d.cuoc_ngoai for d in chon if d.get("cuoc_ngoai")}

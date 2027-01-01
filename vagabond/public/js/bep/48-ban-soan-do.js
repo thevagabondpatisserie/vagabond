@@ -631,6 +631,15 @@ sdKhai('don_bao_gia', 'scrDonBaoGia', {
   tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
   luu: ['vagabond.bao_gia_mua.luu']
 });
+/* Cuốc xe đặt ở app của hãng (v1340): ảnh đã nằm trên máy chủ nên bản nháp giữ được cả ảnh. */
+sdKhai('cuoc_xe', 'scrVdCuoc', {
+  ten: 'Cuốc xe', khongO: 1,
+  lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; return o; },
+  dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },
+  luu: ['vagabond.cuoc_ngoai.luu'], chuaLuu: function (kq) { return !!(kq && (kq.hoi || kq.xung_dot)); }
+});
 sdKhai('thu_vien_bg', 'scrTvSua', {
   ten: 'Mục thư viện báo giá', lay: function () { return tvTay; },
   dat: function (v) { tvTay = v; }, ma: function (a) { return a[0] || ''; },
@@ -1236,6 +1245,7 @@ scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
 scrDonBaoGia = sdBoc('don_bao_gia', 'scrDonBaoGia', scrDonBaoGia);
+scrVdCuoc = sdBoc('cuoc_xe', 'scrVdCuoc', scrVdCuoc);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

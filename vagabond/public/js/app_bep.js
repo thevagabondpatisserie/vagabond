@@ -34748,14 +34748,19 @@ async function scrVdCuoc(name, kenh) {
   try { dl = await api('vagabond.cuoc_ngoai.mo', { name: name }); }
   catch (e) { if (con()) frame(TD, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Chưa đọc được đơn') + '</div></div>'); return; }
   if (!con()) return;
-  if (!vdCx || vdCx.name !== name || !vdCx.sua) {
+  /* Phiếu đang gõ chỉ giữ lại khi phần 48 vừa điền bản nháp, hoặc vẫn đang theo dõi đúng màn này (vẽ lại, quay về từ màn con).
+     Mở mới thì đọc từ máy chủ, phần 48 tự hỏi có mở tiếp bản đang soạn không. */
+  var giu = vdCx && vdCx.name === name && vdCx.sua && (vdCx.nhap || (SD.dk && SD.loai === 'cuoc_xe'));
+  if (!giu) {
     var cu = dl.cuoc;
-    vdCx = { name: name, sua: 0, cho: [], anh: cu ? cu.anh.slice() : [], kenh: (!cu && kenh) || dl.kenh || kenh || '', ma: cu ? cu.ma : '', ma_giam: cu ? cu.ma_giam : '', link: cu ? (cu.link || '') : '',
+    vdCx = { name: name, sua: 0, dau: dl.dau || '', thay: {}, cho: [], anh: cu ? cu.anh.slice() : [], kenh: (!cu && kenh) || dl.kenh || kenh || '', ma: cu ? cu.ma : '', ma_giam: cu ? cu.ma_giam : '', link: cu ? (cu.link || '') : '',
       tra: cu ? cu.tra : (dl.phi_cu || ''), giam: cu ? (cu.giam || '') : '', diem_lay: dl.diem_lay, don: cu ? cu.don.map(function (n) { return { name: n, km: 0 }; }) : [] };
     if (cu) vdCx.don.forEach(function (x) { x.km = (dl.don.filter(function (d) { return d.name === x.name; })[0] || {}).km || 0; });
     if (!vdCx.don.some(function (x) { return x.name === name; })) vdCx.don.unshift({ name: name, km: 0 });
   }
-  var c = vdCx; c.dl = dl;
+  var c = vdCx; c.dl = dl; c.nhap = 0;
+  /* Đơn đã chọn giữ trạng thái lúc chọn, kể cả khi mở lại bản nháp: máy chủ so với nó để biết có người sửa ở giữa. */
+  dl.don.forEach(function (d) { if (!c.thay[d.name] || !c.don.some(function (x) { return x.name === d.name; })) c.thay[d.name] = d.thay; });
   var tc = function (v) { return v === null || v === undefined ? '' : v; };
   var nhan = function (t, id) { return '<label for="' + id + '" style="display:block;font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">' + t + '</label>'; };
   var KHOI = '<div class="card" style="display:block;padding:12px 14px">', oSt = ' style="height:48px;padding:0 12px;font-size:16px"';
@@ -34871,11 +34876,11 @@ async function scrVdCuoc(name, kenh) {
     if (c.cho.length) thieu.push('Còn ' + c.cho.length + ' điểm trên ảnh chưa chọn đơn.');
     if (thieu.length && !await confirmSheet('Cuốc xe còn thiếu', thieu.join('\n') + '\n\nThiếu thì sao kê của hãng về khó khớp. Vẫn lưu và bổ sung sau?', 'Vẫn lưu')) return;
     var thay = {}, dongY = [];
-    c.don.forEach(function (x) { var d = dl.don.filter(function (y) { return y.name === x.name; })[0]; if (d) thay[x.name] = d.thay; });
+    c.don.forEach(function (x) { if (c.thay[x.name]) thay[x.name] = c.thay[x.name]; });
     busy(true);
     try {
       for (;;) {
-        var kq = await vdGoiThay('vagabond.cuoc_ngoai.luu', { name: name, du: JSON.stringify({ kenh: c.kenh, ma: c.ma, ma_giam: c.ma_giam, link: c.link, tra: c.tra, giam: c.giam, diem_lay: c.diem_lay, anh: c.anh, don: c.don, dong_y: dongY }) }, thay);
+        var kq = await vdGoiThay('vagabond.cuoc_ngoai.luu', { name: name, du: JSON.stringify({ dau: c.dau, kenh: c.kenh, ma: c.ma, ma_giam: c.ma_giam, link: c.link, tra: c.tra, giam: c.giam, diem_lay: c.diem_lay, anh: c.anh, don: c.don, dong_y: dongY }) }, thay);
         if (!kq) { toast('Chưa ghi gì.'); return; }
         if (!kq.hoi) break;
         busy(false);
@@ -76349,6 +76354,15 @@ sdKhai('don_bao_gia', 'scrDonBaoGia', {
   tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
   luu: ['vagabond.bao_gia_mua.luu']
 });
+/* Cuốc xe đặt ở app của hãng (v1340): ảnh đã nằm trên máy chủ nên bản nháp giữ được cả ảnh. */
+sdKhai('cuoc_xe', 'scrVdCuoc', {
+  ten: 'Cuốc xe', khongO: 1,
+  lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; return o; },
+  dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },
+  luu: ['vagabond.cuoc_ngoai.luu'], chuaLuu: function (kq) { return !!(kq && (kq.hoi || kq.xung_dot)); }
+});
 sdKhai('thu_vien_bg', 'scrTvSua', {
   ten: 'Mục thư viện báo giá', lay: function () { return tvTay; },
   dat: function (v) { tvTay = v; }, ma: function (a) { return a[0] || ''; },
@@ -76954,6 +76968,7 @@ scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
 scrDonBaoGia = sdBoc('don_bao_gia', 'scrDonBaoGia', scrDonBaoGia);
+scrVdCuoc = sdBoc('cuoc_xe', 'scrVdCuoc', scrVdCuoc);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

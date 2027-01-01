@@ -163,3 +163,16 @@ def _():
 	la("chữ thường không thành mã", t("Mã đơn: khongcoso")[2], "")
 	_nem(lambda: cn.doc_yeu_cau({"kenh": "BE", "link": "abc"}, "A"), "Chưa nhận ra link")
 	la("trống là bỏ link", cn.doc_yeu_cau({"kenh": "BE", "link": " "}, "A")["link"], "")
+
+
+@ca("v1340 dấu của cả cuốc: thêm đơn, đổi tiền, mã, link, ảnh đều đổi dấu; thứ tự và kiểu số không đổi dấu")
+def _():
+	d = lambda n, **k: dict({"name": n, "cuoc_ngoai": "n", "booking_id": "1", "cuoc_tong": 50000, "cuoc_da_ghi": 1, "phi_giao": 25000}, **k)
+	goc = cn.dau_cuoc([d("A"), d("B")])
+	la("thứ tự, kiểu số, ô trống", cn.dau_cuoc([d("B", cuoc_tong=50000.0, tracking_url=None), d("A", ma_giam_gia="")]), goc)
+	khac = [cn.dau_cuoc([d("A"), d("B"), d("C")]), cn.dau_cuoc([d("A")])] + [cn.dau_cuoc([d("A"), d("B", **k)]) for k in (
+		{"phi_giao": 1}, {"cuoc_tong": 0}, {"cuoc_da_ghi": 0}, {"booking_id": "2"}, {"tracking_url": "x"}, {"anh_cuoc": "x"}, {"cuoc_km": 1}, {"cuoc_ngoai": "m"}, {"diem_lay": "x"}, {"cuoc_giam": 1}, {"ma_giam_gia": "x"}, {"kenh": "BE"})]
+	la("mỗi thay đổi một dấu khác", len(set(khac + [goc])), 15)
+	cau = cn.cau_da_doi([d("A", ma_don="D1"), d("C", ma_don="D3")], ["A"])
+	dung("nói rõ đơn sắp bị bỏ", "gồm đơn D1, D3" in cau and "bỏ đơn D3 khỏi cuốc" in cau and "50.000 đ" in cau)
+	dung("không bỏ đơn nào thì không nói", "bỏ đơn" not in cn.cau_da_doi([d("A")], ["A"]))

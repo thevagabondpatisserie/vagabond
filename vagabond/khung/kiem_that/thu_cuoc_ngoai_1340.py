@@ -24,7 +24,14 @@ def _phi(*ten):
 	return [int(frappe.db.get_value("Van Don", t, "phi_giao") or 0) for t in ten]
 
 
+def _dau(ten):
+	"""Dấu cuốc như màn vừa mở ra."""
+	d = frappe.get_doc("Van Don", ten)
+	return cuoc_ngoai.dau_cuoc(frappe.get_all("Van Don", filters={"cuoc_ngoai": d.cuoc_ngoai}, fields=list(cuoc_ngoai.O_DAU)) if d.cuoc_ngoai else [d])
+
+
 def _luu(ten, don, thay=None, **du):
+	du.setdefault("dau", _dau(ten))
 	return cuoc_ngoai.luu(ten, json.dumps(dict({"kenh": "BE", "don": [{"name": n, "km": km} for n, km in don]}, **du)), json.dumps(thay) if thay else None)
 
 
@@ -75,8 +82,8 @@ def _chan():
 	def lam():
 		_luu(a, [(a, 0)], ma="GIA1340B", tra=60000)
 		kq = _luu(b, [(b, 0)], ma="gia1340b", tra=60000)
-		la("hỏi trước khi ghép, chưa ghi", ([x["k"] for x in kq["hoi"]], _o(b, "booking_id", "phi_giao")), (["gop"], ["", ""]))
-		_luu(b, [(b, 0)], ma="GIA1340B", tra=60000, dong_y=["gop"])
+		la("hỏi trước khi ghép, chưa ghi", ([x["k"].split(":")[0] for x in kq["hoi"]], _o(b, "booking_id", "phi_giao")), (["gop"], ["", ""]))
+		_luu(b, [(b, 0)], ma="GIA1340B", tra=60000, dong_y=[x["k"] for x in kq["hoi"]])
 		la("ghép: chia đều, không tính hai lần", _phi(a, b), [30000, 30000])
 		la("một mã là một cuốc khi sao kê về", [(x["ma"], x["tong"], sorted(x["don"])) for x in cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)], [("GIA1340B", 60000, sorted([a, b]))])
 		_nem("đơn huỷ", lambda: _luu(h, [(h, 0)], ma="GIA1340C", tra=1000), "đã huỷ")
@@ -95,6 +102,28 @@ def _chan():
 		la("tiền giữ nguyên", _phi(a, b), [30000, 30000])
 
 	_la_nguoi(sales, khoa)
+
+
+@ca("v1340 thật: hai người cùng mở một cuốc, người trước thêm đơn thì màn cũ lưu phải hỏi, không tự gỡ đơn vừa thêm; đồng ý rồi mà cuốc lại đổi thì hỏi tiếp")
+def _hai_nguoi():
+	ngay, sales = str(add_days(nowdate(), NGAY_XA + 3)), _nguoi("Sales User")
+	a, b, c, d = [_don("G%d" % i, ngay, trang_thai="Chờ giao") for i in range(4)]
+
+	def lam():
+		_luu(a, [(a, 0), (b, 0)], ma="GIA1340H", tra=60000)
+		cu = cuoc_ngoai.mo(a)["dau"]
+		la("dấu màn mở bằng dấu lúc lưu tính", cu, _dau(a))
+		_luu(b, [(a, 0), (b, 0), (c, 0)], ma="GIA1340H", tra=90000)
+		kq = _luu(a, [(a, 0), (b, 0)], dau=cu, ma="GIA1340H", tra=60000)
+		la("hỏi, chưa ghi gì", ([x["k"].split(":")[0] for x in kq["hoi"]], _phi(a, b, c), _o(c, "booking_id", "trang_thai")), (["doi"], [30000, 30000, 30000], ["GIA1340H", "Đang giao"]))
+		ok = [x["k"] for x in kq["hoi"]]
+		_luu(b, [(a, 0), (b, 0), (c, 0), (d, 0)], ma="GIA1340H", tra=120000)
+		la("lời đồng ý cũ không dùng cho lần đổi sau", [x["k"] in ok for x in _luu(a, [(a, 0), (b, 0)], dau=cu, ma="GIA1340H", tra=60000, dong_y=ok)["hoi"]], [False])
+		kq = _luu(a, [(a, 0), (b, 0)], dau=cu, ma="GIA1340H", tra=60000)
+		la("đồng ý đúng trạng thái thì ghi", _luu(a, [(a, 0), (b, 0)], dau=cu, ma="GIA1340H", tra=60000, dong_y=[x["k"] for x in kq["hoi"]]).get("ok"), 1)
+		la("tiền khớp", (_phi(a, b, c, d), _o(c, "booking_id")), ([30000, 30000, 0, 0], [""]))
+
+	_la_nguoi(sales, lam)
 
 
 @ca("v1340 thật: sao kê hãng về khớp đúng cuốc theo mã và báo lệch cước; cước trống khác cước 0 đồng")

@@ -1669,6 +1669,8 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 - Cước tự chia theo km từng chặng, ảnh không có km thì chia đều. Cộng lại đúng bằng cước thực trả.
 - Thiếu mã hay cước vẫn lưu được, bổ sung bằng [[Sửa cuốc xe]].
 - Chuyển đơn sang người giao khác thì đơn tự rời cuốc.
+- Đang ghi dở mà máy tắt: mở lại đơn, hệ thống hỏi để làm tiếp.
+- Có người vừa sửa cùng cuốc: hệ thống hỏi trước khi ghi đè.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
