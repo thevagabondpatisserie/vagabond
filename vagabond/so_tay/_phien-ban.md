@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1340
+- Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+- Việc trên hệ thống trước khi Ra ca
+- Công việc: theo dõi, chấm điểm, điểm tháng
+Mới: Việc nào ở Giao việc tự động cũng có ba nút Khoá Ra ca, Chỉ nhắc, Tắt, kể cả việc quản lý tự thêm. Bấm là có tác dụng ngay. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Mới: Có thêm việc Gửi giấy bếp, hệ thống tự biết xong từ ảnh gửi nhóm Zalo bếp. Đang để Tắt. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Việc Kế toán / Thu mua: Muốn thêm việc bắt buộc trước khi về thì bấm + Thêm việc mới, chọn Khoá Ra ca. | Công việc: theo dõi, chấm điểm, điểm tháng
+
 ## v1334
 - Việc trên hệ thống trước khi Ra ca
 - Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc

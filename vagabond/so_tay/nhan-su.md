@@ -1583,36 +1583,38 @@ Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, �
 3. Có phiếu nhập mà hàng chưa tới: bấm dòng Đếm phiếu nhập kho, chọn [[Hàng chưa về]]. Không trừ điểm, Thu mua được báo, mai hỏi lại.
 4. Kẹt thật (máy treo, hàng chuyển chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
 
-**Phải xong mới Ra ca được**
+**Phải xong mới Ra ca được** (đổi ở [[Giao việc tự động]])
 - Chốt két, đếm hết bánh ở tấm Đếm bánh: người về sau cùng ở quầy. Ở Sales chỉ đếm bánh. Còn đồng nghiệp đếm được làm tiếp thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
 
-**Chỉ nhắc, vẫn Ra ca được:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
+**Chỉ nhắc:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
 
 **Lưu ý**
 - Nút Ra ca ghi việc đang giữ, như "Còn: Chốt két".
 - Việc đếm phiếu nhập chỉ giao người có quyền.
 - Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
-- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca. Phiếu lập sau giờ đó không trừ điểm bạn.
+- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca.
 
 ## Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
-Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thống, còn sót, nhân viên khiếu nại
+Từ khoá: tắt khoá ra ca, thêm việc, việc tự thêm, gửi giấy bếp, công tắc việc, còn sót, nhân viên khiếu nại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, giám đốc, người có vai Cài đặt nhân sự | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]] |
 
 **Các bước**
-1. Mở [[Giao việc tự động]], kéo tới thẻ VIỆC TRÊN HỆ THỐNG TRƯỚC KHI RA CA.
-2. Mỗi việc chọn một trong ba: [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]]. Có tác dụng ngay.
+1. Mở [[Giao việc tự động]]. Việc quản lý tự thêm nằm trên, việc trên hệ thống nằm dưới.
+2. Mỗi việc bấm một trong ba: [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]]. Có tác dụng ngay, kể cả việc đã giao hôm nay.
+3. Cần việc mới: bấm [[+ Thêm việc mới]], ghi tên, các việc, Giao cho, chọn một trong ba nút rồi [[Lưu]].
 
 **Lưu ý**
-- Năm việc chỉ có Chỉ nhắc và Tắt.
+- Việc tự thêm thì nhân viên bấm Đã xong, cần thì kèm ảnh. Việc trên hệ thống thì hệ thống tự biết xong.
+- Gửi giấy bếp đang Tắt. Hệ thống đọc ảnh bếp gửi nhóm Zalo, khoảng 10 phút một lượt. Xem ở Bảng thông báo thấy giấy được ghi nhận đúng rồi mới bấm [[Khoá Ra ca]].
+- Kẹt thật thì nhân viên chọn Không làm được, ghi lý do rồi Ra ca. Riêng Đếm 10 món hôm nay chỉ có Khoá và Tắt.
 - Tắt rồi bật lại thì máy chỉ tính phiếu phát sinh từ lúc bật lại. Đếm bánh tính từ ca vào làm sau lúc bật.
 - Người đứng quầy nào lấy ở Cài đặt điểm bán. Quầy chưa khai người thì máy không giữ ai đếm.
-- Các công tắc này không theo công tắc Xong việc mới được Ra ca.
 - Thông báo Ra ca trên điện thoại của quản lý có dòng "Còn sót", ghi việc nào, mấy phiếu. Mở việc đó ở màn Công việc để thấy mã phiếu và xét lý do.
 
 ## Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
@@ -1642,10 +1644,10 @@ Từ khoá: công việc, giao việc tự động, chấm điểm việc, đi�
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Người phụ trách bộ phận, quầy, người được gán Quyền nhân sự, Kế toán, giám đốc | Nhân sự > Công việc (/cong-viec) | [[Lưu điểm]], [[Lưu xét lý do]], [[Xuất Excel]], [[Đưa vào đánh giá]] |
-| Kế toán, giám đốc | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[+ Thêm cấu hình]], [[Lưu]], [[Mẫu công việc]] |
+| Kế toán, giám đốc | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[+ Thêm việc mới]], [[Lưu]], [[Mẫu công việc]] |
 
 **Các bước**
-1. Kế toán, giám đốc: [[Giao việc tự động]], [[+ Thêm cấu hình]]: tên, các việc (chọn Ảnh hoặc Video nếu cần), Giao cho, Lặp lại, Khung giờ, vi phạm, rồi [[Lưu]]. Bộ việc hay dùng thì lưu thành [[Mẫu công việc]].
+1. Kế toán, giám đốc: [[Giao việc tự động]], [[+ Thêm việc mới]]: tên, các việc (chọn Ảnh hoặc Video nếu cần), Giao cho, Lặp lại, Khung giờ, chưa xong thì sao, vi phạm, rồi [[Lưu]]. Bộ việc hay dùng thì lưu thành [[Mẫu công việc]].
 2. Quản lý mở [[Công việc]], bấm một việc để xem người làm, ảnh, video; chấm 10, 8, 5 hay 0 rồi [[Lưu điểm]]. Việc Không làm được thì Chấp nhận hoặc Không chấp nhận lý do.
 3. Cuối tháng mở [[Điểm hoàn thành việc]]: chip Dưới mức (mặc định dưới 8). [[Xuất Excel]] hoặc [[Đưa vào đánh giá]] gửi nhóm Nhân sự trên Zalo.
 

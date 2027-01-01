@@ -428,6 +428,8 @@
 - Kẹt thật thì báo lý do rồi vẫn Ra ca, điểm 0 tới khi quản lý chấp nhận. Máy đọc lỗi thì không giữ người lại.
 - Chỉ tính phiếu phát sinh từ lúc bật, không bắt gánh tồn cũ. Chốt két và khách chưa ai nhận là việc của người về sau cùng.
 - Đếm bánh cuối ngày giữ Ra ca (anh Việt 01/01/2027, v1334): "Mấy cái việc mà đếm số này thì em phải cho vào việc cứng, nếu mà không làm thì sẽ không check out được." Giữ người về sau cùng có quyền đếm ở từng quầy và ở tủ Sales, tới khi mọi món trên tấm Đếm bánh có số. Đếm một lần trong ngày là đủ, món đếm từ sáng không phải đếm lại (anh Việt chọn 01/01/2027). Vẫn có công tắc tắt, vẫn có lối Không làm được. Một nguồn `kiem_cuoi_ngay.con_phai_dem`. Ca chốt `thu_dem_banh_ra_ca_1334` (khung và bench).
+- Việc nào cũng có nút Khoá Ra ca (anh Việt 01/01/2027, v1340): "Em làm luôn cái nút khóa ra ca cho tất cả các việc sau này thêm vào đi. Có nút đó vào trong tất cả các việc để chủ động thêm bớt. Em khỏi cần phải deploy." Mọi việc ở Giao việc tự động, tự thêm lẫn trên hệ thống, có đủ Khoá Ra ca, Chỉ nhắc, Tắt; không còn công tắc chung. Thêm việc hệ thống mới thì phải có đủ ba nút và chạy được lối Không làm được. Nút đọc lúc Ra ca (`cong_viec.ma_khoa`), không đọc ô chép lúc giao. Ca chốt `thu_nut_khoa_1340` (khung và bench).
+- Gửi giấy bếp là việc trên hệ thống từ v1340, mặc định Tắt vì còn chờ đọc ảnh nhóm Zalo ghi nhận đúng.
 - Bỏ việc Bếp ghi sản lượng (anh Việt 28/12/2026 18:09): tháng đầu nhập từ ảnh tờ giấy bếp, hết tháng hỏi lại.
 - Một nguồn: `viec_he_thong.py`; chặn ở `cong_viec.kiem_ra_ca`. Ca chốt: `thu_viec_he_thong_1163` (khung và bench).
 

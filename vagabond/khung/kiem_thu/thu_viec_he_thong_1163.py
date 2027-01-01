@@ -31,13 +31,13 @@ def _bat(**cd):
 
 @ca("v1163: tám việc, khoá được đúng ba, v1334 thêm đếm bánh; cài mới là khoá 4, nhắc 5; ba việc Sales của v1229 tắt sẵn; chưa có mốc thì coi như tắt")
 def _cai_dat():
-	la("chín việc cộng ba việc Sales, bốn khoá", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.KHOA_DUOC), set(ht.NGUON) == set(ht.MA)), (9, ["chot_ket", "dem_banh", "giao_hang", "nhan_hang"], True))
+	la("chín việc, giấy bếp, ba việc Sales; cài mới khoá bốn", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.MAC_KHOA), set(ht.NGUON) == set(ht.MA)), (10, ["chot_ket", "dem_banh", "giao_hang", "nhan_hang"], True))
 	md = ht.lay(ht.mac_dinh(BG))
-	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [1] * 5 + [2] * 4)
-	la("việc Sales tắt cho tới khi bật Tự giao", [md[ma]["che_do"] for ma in ht.MA_SALES], [0, 0, 0])
+	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [0] + [1] * 5 + [2] * 4)
+	la("giấy bếp và việc Sales tắt cho tới khi bật", [md[ma]["che_do"] for ma in ("giay_bep",) + ht.MA_SALES], [0] * 4)
 	la("chưa bật bao giờ", {x["che_do"] for x in ht.lay(None).values()} | {x["che_do"] for x in cv.lay_cai_dat({})["he_thong"].values()}, {0})
-	la("thiếu mốc là tắt, chế độ lạ là tắt, việc nhắc không thành khoá",
-		[ht.lay({"nhan_hang": {"che_do": 2}})["nhan_hang"]["che_do"], _bat(nhan_hang=9)["nhan_hang"]["che_do"], _bat(khach_cho=2)["khach_cho"]["che_do"]], [0, 0, 1])
+	la("thiếu mốc là tắt, chế độ lạ là tắt; v1340 việc nào cũng khoá được",
+		[ht.lay({"nhan_hang": {"che_do": 2}})["nhan_hang"]["che_do"], _bat(nhan_hang=9)["nhan_hang"]["che_do"], _bat(khach_cho=2)["khach_cho"]["che_do"]], [0, 0, 2])
 
 
 @ca("v1163: đổi từng việc một, việc khác giữ nguyên; tắt rồi bật lại thì tính từ lúc bật, đổi khoá sang nhắc thì giữ mốc")
@@ -47,11 +47,11 @@ def _doi():
 	la("tắt một việc", (loi, m["nhan_hang"]["che_do"], m["chot_ket"]["che_do"]), ("", 0, 2))
 	la("bật lại", ht.doi(m, {"nhan_hang": 2}, BG)[1]["nhan_hang"], {"che_do": 2, "tu": BG})
 	la("khoá sang nhắc", ht.doi(cu, {"nhan_hang": 1}, BG)[1]["nhan_hang"], {"che_do": 1, "tu": TU})
-	for ten, g in (("việc lạ", {"abc": 1}), ("việc nhắc đòi khoá", {"khach_cho": 2}), ("chế độ lạ", {"nhan_hang": 5}), ("chữ", {"nhan_hang": "2"}), ("không phải khối", [1])):
+	for ten, g in (("việc lạ", {"abc": 1}), ("chế độ lạ", {"nhan_hang": 5}), ("chữ", {"nhan_hang": "2"}), ("không phải khối", [1])):
 		dung(ten + " bị từ chối", ht.doi(cu, g, BG)[0])
 	# Lưu phần khác của khối Công việc không được làm mất cài đặt này.
-	loi, k = cv.kiem_khoi({"cai_dat": {"chan_ra": 1}}, {"he_thong": cu}, {}, NAY, BG)
-	la("lưu công tắc chung", (loi, k["he_thong"]), ("", cu))
+	loi, k = cv.kiem_khoi({"cai_dat": {"chan_dem": 1}}, {"he_thong": cu}, {}, NAY, BG)
+	la("lưu công tắc khác", (loi, k["he_thong"]), ("", cu))
 	la("lưu qua khối chung", cv.kiem_khoi({"he_thong": {"giao_hang": 0}}, {"he_thong": cu}, {}, NAY, BG)[1]["he_thong"]["giao_hang"]["che_do"], 0)
 
 
@@ -89,7 +89,7 @@ class _So:
 		return self.dong[ma]
 
 
-def _ra(cd, nguon, chan_ra=0, so=None, viec=()):
+def _ra(cd, nguon, so=None, viec=()):
 	"""Chạy thật kiem_ra_ca và cho_cua_toi, chỉ thay phần đọc và ghi dữ liệu. nguon: {mã: [phiếu] | None | lỗi}."""
 	so, nk = so or _So(), []
 
@@ -100,7 +100,7 @@ def _ra(cd, nguon, chan_ra=0, so=None, viec=()):
 				raise x
 			return None if x is None else {"con": list(x), "mo": {"loai": ma}}
 		return f
-	khoi = dict(cv.lay_cai_dat({"cai_dat": {"chan_ra": chan_ra, "chan_dem": 0}}), he_thong=cd)
+	khoi = dict(cv.lay_cai_dat({"cai_dat": {"chan_dem": 0}}), he_thong=cd)
 	dong = [_fr._dict(name="LC-1", ngay=NAY, bo_phan="Phục vụ - TV", diem="d1", nhan_vien="NV-1", vao_luc=NAY + " 06:00:00")]
 	with um.patch.object(cv, "cai_dat", lambda: khoi), um.patch.object(cv, "dam_bao", lambda *a: 0), um.patch.object(cv, "viec_cua_dong", lambda r: list(viec)), \
 			um.patch.object(ht, "NGUON", {m: mot(m) for m in ht.MA}), um.patch.object(ht, "_boi_canh", lambda *a: _fr._dict()), \
@@ -117,9 +117,9 @@ def _ra(cd, nguon, chan_ra=0, so=None, viec=()):
 		return ra, the, so, nk
 
 
-@ca("v1163: ba việc khoá: còn phiếu thì chặn Ra ca dù công tắc chung đang tắt, xử lý xong thì ra được, không ai phải bấm Đã xong")
+@ca("v1163, v1340: việc nào cũng khoá được: còn phiếu thì chặn Ra ca, xử lý xong thì ra được, không ai phải bấm Đã xong")
 def _khoa():
-	for ma in sorted(ht.KHOA_DUOC):
+	for ma in ht.MA:
 		ra, the, so, _n = _ra(_bat(**{ma: 2}), {ma: ["P1", "P2"]})
 		dung("%s chặn: %s" % (ma, ra), ht.TEN[ma] + " (còn 2 " in ra and "Không làm được" in ra)
 		la(ma + ": thẻ khoá nút, chưa ghi điểm", (the["con_chan"], the["chan_bat"], the["ds"][0]["mau"], so.dong), (1, 1, "r", {}))

@@ -30,7 +30,7 @@ def _cv_ca():
 		{"ma": "v-ban", "ten": "Lau bàn kiểm thử", "bang_chung": ""}], "doi_tuong": "ca", "gia_tri": ["sang-kt"], "cach": "chung",
 		"diem": [], "lap": "ngay", "thu": [], "ngay": "", "tu": "", "den": "", "chan_ra": 1, "cho_muon": 1, "phat_muon": 1, "tien_muon": 20000,
 		"phat_khong": 1, "tien_khong": 50000, "chi_khi_vao": 0, "nhac_phut": 0, "hoat_dong": 1, "tu_ngay": "", "tu_luc": ""}
-	return cv.lay_cai_dat({"cai_dat": {"chan_ra": 1, "bao_khong": 0}, "quy_tac": [q], "mau": []})
+	return cv.lay_cai_dat({"cai_dat": {"bao_khong": 0}, "quy_tac": [q], "mau": []})
 
 
 def _gui(ngay, bp, ma):

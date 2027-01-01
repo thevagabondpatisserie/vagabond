@@ -72,7 +72,7 @@ def _nguoi_lam(che_do, kho):
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
 	ip = "203.0.113.%d" % (int(tag[:2], 16) % 200 + 1)
-	cd, cvc = _cd_ca(ip), cv.lay_cai_dat({"cai_dat": {"chan_ra": 0, "chan_dem": 0, "bao_khong": 0}, "he_thong": {"nhan_hang": {"che_do": che_do, "tu": _tu()}}})
+	cd, cvc = _cd_ca(ip), cv.lay_cai_dat({"cai_dat": {"chan_dem": 0, "bao_khong": 0}, "he_thong": {"nhan_hang": {"che_do": che_do, "tu": _tu()}}})
 	ho = frappe._dict(frappe.db.get_value(hs_m.DT, hs[0], ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True))
 	dy = {"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}
 	x = frappe._dict(cvc=cvc, ho=ho, bp=bp, hs=hs[0], nay=_nay())
@@ -103,7 +103,7 @@ def _diem(x):
 	return [(n["so"], n["tb"]) for n in cv.lam_diem_thang(x.nay[:7], chi_lich=[x.lich], bay_gio="%s 12:00:00" % add_days(x.nay, 1))["nguoi"]]
 
 
-@ca("v1163 thật: còn phiếu chuyển chưa bấm nhận thì không Ra ca dù công tắc chung tắt; bấm nhận xong Ra ca được, 10 điểm")
+@ca("v1163 thật: còn phiếu chuyển chưa bấm nhận thì không Ra ca; bấm nhận xong Ra ca được, 10 điểm")
 def _khoa_nhan_hang():
 	cty, nguon, den, mon, co = _kho_co_hang()
 	if not co:
@@ -407,13 +407,13 @@ def _ban_va():
 		frappe.db.set_single_value(cc.DT_CD, {"cong_viec": '{"cai_dat": {"chan_ra": 0, "muc_dat": 7}}', "ban_cong_viec": 4})
 		bv.execute()
 		x = cv.cai_dat()
-		la("khoá 4, nhắc 5, cài đặt cũ còn", (sorted(v["che_do"] for ma, v in x["he_thong"].items() if ma not in ht.MA_SALES), x["cai_dat"]["chan_ra"], x["cai_dat"]["muc_dat"], cv._ban()),
-			([1] * 5 + [2] * 4, 0, 7, 5))
+		la("khoá 4, nhắc 5, cài đặt cũ còn", (sorted(v["che_do"] for ma, v in x["he_thong"].items() if ma not in ht.MA_SALES), "chan_ra" in x["cai_dat"], x["cai_dat"]["muc_dat"], cv._ban()),
+			([0] + [1] * 5 + [2] * 4, False, 7, 5))
 		moc = x["he_thong"]["chot_ket"]["tu"]
 		dung("mốc là lúc chạy: " + moc, moc[:10] == _nay())
 		kq = cv.cai_dat_luu({"he_thong": {"chot_ket": 0}}, 5)
 		la("tắt một việc, việc khác giữ nguyên", (kq["cv"]["he_thong"]["chot_ket"]["che_do"], kq["cv"]["he_thong"]["nhan_hang"], len(kq["viec_ht"])),
-			(0, {"che_do": 2, "tu": moc}, 9 + len(ht.MA_SALES)))
+			(0, {"che_do": 2, "tu": moc}, len(ht.MA)))
 		la("ba việc Sales tắt, chờ bật Tự giao", [x["he_thong"][ma]["che_do"] for ma in ht.MA_SALES], [0, 0, 0])
 		bv.execute()
 		la("chạy lại không bật lại việc đã tắt", (cv.cai_dat()["he_thong"]["chot_ket"]["che_do"], cv._ban()), (0, 6))

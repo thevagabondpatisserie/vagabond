@@ -156,14 +156,14 @@ ca('màn Công việc: ba hàng chip có đếm, tìm không dấu, dòng có ch
   dung('Kế toán thấy Giao việc tự động', g.ra.footer.indexOf('Giao việc tự động') >= 0 && g.ra.footer.indexOf('+ Giao việc') >= 0);
 });
 
-ca('form Giao việc: thêm nhiều việc một lần, bỏ gạch đầu dòng; chip chọn nhiều bật tắt; mặc định chặn Ra ca, cho xong muộn', function () {
+ca('form Giao việc: thêm nhiều việc một lần, bỏ gạch đầu dòng; chip chọn nhiều bật tắt; mặc định Chỉ nhắc, cho xong muộn', function () {
   var g = moi();
   var ds = g.cvTachViec('- Tắt đèn bảng hiệu\n\n2. Đóng lò nướng\n• Đổ rác  ');
   dung('tách: ' + JSON.stringify(ds), JSON.stringify(ds) === JSON.stringify(['Tắt đèn bảng hiệu', 'Đóng lò nướng', 'Đổ rác']));
   dung('bật', JSON.stringify(g.cvDao(['d1'], 'd2')) === '["d1","d2"]');
   dung('tắt', JSON.stringify(g.cvDao(['d1', 'd2'], 'd1')) === '["d2"]');
   var q = g.cvQMoi('mot_lan', '2026-12-08');
-  dung('mặc định', q.chan_ra === 1 && q.cho_muon === 1 && q.phat_muon === 0 && q.ngay === '2026-12-08' && q.lap === 'mot_lan');
+  dung('mặc định', q.chan_ra === 0 && g.cvCheDo(q) === 1 && q.cho_muon === 1 && q.phat_muon === 0 && q.ngay === '2026-12-08' && q.lap === 'mot_lan');
   g.cvCKq = { hom_nay: '2026-12-08', chon: { ca: [{ ma: 'FT', ten: 'Full Tối' }], diem: [{ ma: 'd1', ten: 'Điểm Mẫu A' }] }, cv: { quy_tac: [], mau: [] } };
   g.cvQ = Object.assign(q, { ten: 'Đóng cửa', gia_tri: ['FT'], viec: [{ ten: 'Tắt đèn', bang_chung: 'anh' }], phat_khong: 1, tien_khong: 50000 });
   g.cvQVe();
@@ -176,12 +176,12 @@ ca('form Giao việc: thêm nhiều việc một lần, bỏ gạch đầu dòng
   dung('nút Mẫu và Lưu', g.ra.footer.indexOf('Mẫu công việc') >= 0 && g.ra.footer.indexOf('>Lưu<') >= 0);
 });
 
-ca('Giao việc tự động: lọc Đang bật, Đã tắt, giao theo; tóm tắt cấu hình đọc được', function () {
+ca('Giao việc tự động: lọc Khoá, Chỉ nhắc, Tắt, giao theo; tóm tắt cấu hình đọc được', function () {
   var g = moi();
   var chon = { ca: [{ ma: 'FT', ten: 'Full Tối' }] };
-  var ds = [{ ten: 'Đóng cửa', hoat_dong: 1, doi_tuong: 'ca', gia_tri: ['FT'], viec: [{ ten: 'Tắt đèn' }], lap: 'thu', thu: [0, 4], tu: '21:45', den: '22:30' },
+  var ds = [{ ten: 'Đóng cửa', hoat_dong: 1, chan_ra: 1, doi_tuong: 'ca', gia_tri: ['FT'], viec: [{ ten: 'Tắt đèn' }], lap: 'thu', thu: [0, 4], tu: '21:45', den: '22:30' },
     { ten: 'Vệ sinh tuần', hoat_dong: 0, doi_tuong: 'bo_phan', gia_tri: ['BP'], viec: [{ ten: 'Lau kính' }], lap: 'ngay' }];
-  dung('đang bật', g.cvLocQt(ds, { tt: 'bat', dt: '', tim: '' }).length === 1);
+  dung('khoá', g.cvLocQt(ds, { tt: 'khoa', dt: '', tim: '' })[0].ten === 'Đóng cửa' && !g.cvLocQt(ds, { tt: 'nhac', dt: '', tim: '' }).length);
   dung('đã tắt', g.cvLocQt(ds, { tt: 'tat', dt: '', tim: '' })[0].ten === 'Vệ sinh tuần');
   dung('tìm theo tên việc', g.cvLocQt(ds, { tt: '', dt: '', tim: 'lau kinh' }).length === 1);
   var tt = g.cvTomQt(ds[0], chon);

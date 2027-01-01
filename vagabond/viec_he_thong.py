@@ -9,7 +9,9 @@ anh chọn "Cả 8 việc: khoá 3, nhắc 5" và dặn "nhớ cho công tắc �
   kèm lý do, vẫn Ra ca, nhưng điểm là 0 cho tới khi quản lý chấp nhận lý do.
 - v1334 đếm bánh cuối ngày (anh Việt 01/01/2027: "Mấy cái việc mà đếm số này thì em phải cho vào việc cứng, nếu mà không
   làm thì sẽ không check out được"): cũng khoá, cho người về sau cùng có quyền đếm ở từng quầy và ở tủ Sales.
-- Nhắc (năm việc còn lại): không giữ người, chỉ tính điểm và báo quản lý.
+- v1340 (anh Việt 01/01/2027: "Có nút đó vào trong tất cả các việc để chủ động thêm bớt"): việc nào cũng có đủ ba nút Khoá Ra ca,
+  Chỉ nhắc, Tắt. Việc thêm sau này cũng vậy.
+- Nhắc: không giữ người, chỉ tính điểm và báo quản lý.
 - Lúc Ra ca máy ghi kết quả từng việc thành một dòng Vagabond Viec Ca (cau_hinh = MA_CH): hết việc 10 điểm, còn việc 0;
   trong 24 giờ sau mà phiếu được xử lý xong thì thành Xong muộn, 5 điểm. Điểm vào thẳng màn Điểm hoàn thành việc có sẵn.
 - Chỉ tính phiếu phát sinh từ lúc việc được bật (mốc `tu`), không bắt ai gánh tồn cũ.
@@ -32,26 +34,28 @@ XONG_MUON_GIO = 24     # xử lý xong trong chừng này giờ sau Ra ca thì l
 QUEN_RA_GIO = 2        # ca hết quá chừng này giờ mà chưa bấm Ra ca thì máy tự ghi kết quả
 SAP_VAO_PHUT = 60      # đồng nghiệp chưa vào ca, trễ quá chừng này thì coi như không tới
 
-# ma, tên, khoá được không, đơn vị đếm, việc phải làm
+# ma, tên, nấc lúc cài mới (0 tắt, 1 nhắc, 2 khoá), đơn vị đếm, việc phải làm. Việc nào cũng đổi được đủ ba nấc trên màn
+# Giao việc tự động. Thêm một việc mới: một dòng ở đây, một hàm trong NGUON, một nhánh ở con_treo và _co_truoc.
 VIEC = (
-	("chot_ket", "Chốt két", 1, "ca", "Người về sau cùng ở quầy chốt ca, đếm tiền trong két."),
-	("nhan_hang", "Nhận hàng chuyển tới", 1, "phiếu", "Kho D1, Kho NVHTN: mở phiếu, đếm hàng, bấm Đã nhận."),
-	("giao_hang", "Kết thúc đơn đang giao", 1, "đơn", "Đơn mình đang giao phải bấm Đã giao hoặc Không giao được."),
-	("dem_banh", "Đếm bánh cuối ngày", 1, "món", "Người về sau cùng ở quầy, ở Sales đếm hết bánh trong tủ ở tấm Đếm bánh."),
-	("dem_nhap", "Đếm phiếu nhập kho", 0, "phiếu", "Hàng nhà cung cấp về kho mình giữ: đếm rồi ghi phiếu nhập."),
-	("soan_hang", "Soạn hàng các nơi yêu cầu", 0, "yêu cầu", "Yêu cầu chuyển hàng tới hẹn, lấy từ kho mình giữ."),
-	("xuat_nhap", "Xử lý phiếu xuất còn nháp", 0, "phiếu", "Phiếu xuất ở kho mình giữ còn nháp: người có quyền thì ghi sổ hoặc bỏ phiếu."),
-	("khach_cho", "Trả lời khách đang chờ", 0, "khách", "Khách nhắn quá %d giờ mà tin chưa ai đọc. Khách chưa ai nhận là của Sales về sau cùng." % CHO_KHACH_GIO),
-	("thu_mua", "Đặt mua và theo đơn mua quá hẹn", 0, "phiếu", "Yêu cầu mua quá ngày cần chưa đặt đủ, đơn mua quá hẹn chưa nhập đủ."),
-	# v1229 trưởng phòng Sales ảo: bật tắt cùng công tắc ở Hôm nay của giám đốc, chỉ hiện trên thẻ, không tính điểm.
-	("dem_mua", "Đếm bánh mùa cuối ngày", 0, "món", "Sales về sau cùng đếm bánh mùa ở tấm Đếm bánh. Không tính điểm."),
-	("phan_cong", "Phân công đơn sắp tới giờ", 0, "đơn", "Đơn hôm nay còn một giờ tới hẹn mà chưa ai nhận giao. Không tính điểm."),
-	("cho_tra", "Nhắc khách trả tiền", 0, "đơn", "Đơn hôm nay gần giờ giao mà khách chưa trả. Không tính điểm."),
+	("chot_ket", "Chốt két", KHOA, "ca", "Người về sau cùng ở quầy chốt ca, đếm tiền trong két."),
+	("nhan_hang", "Nhận hàng chuyển tới", KHOA, "phiếu", "Kho D1, Kho NVHTN: mở phiếu, đếm hàng, bấm Đã nhận."),
+	("giao_hang", "Kết thúc đơn đang giao", KHOA, "đơn", "Đơn mình đang giao phải bấm Đã giao hoặc Không giao được."),
+	("dem_banh", "Đếm bánh cuối ngày", KHOA, "món", "Người về sau cùng ở quầy, ở Sales đếm hết bánh trong tủ ở tấm Đếm bánh."),
+	("dem_nhap", "Đếm phiếu nhập kho", NHAC, "phiếu", "Hàng nhà cung cấp về kho mình giữ: đếm rồi ghi phiếu nhập."),
+	("soan_hang", "Soạn hàng các nơi yêu cầu", NHAC, "yêu cầu", "Yêu cầu chuyển hàng tới hẹn, lấy từ kho mình giữ."),
+	("xuat_nhap", "Xử lý phiếu xuất còn nháp", NHAC, "phiếu", "Phiếu xuất ở kho mình giữ còn nháp: người có quyền thì ghi sổ hoặc bỏ phiếu."),
+	("khach_cho", "Trả lời khách đang chờ", NHAC, "khách", "Khách nhắn quá %d giờ mà tin chưa ai đọc. Khách chưa ai nhận là của Sales về sau cùng." % CHO_KHACH_GIO),
+	("thu_mua", "Đặt mua và theo đơn mua quá hẹn", NHAC, "phiếu", "Yêu cầu mua quá ngày cần chưa đặt đủ, đơn mua quá hẹn chưa nhập đủ."),
+	("giay_bep", "Gửi giấy bếp", TAT, "món", "Món phải ghi giấy hôm nay: ghi xong chụp gửi nhóm Zalo bếp, chờ máy đọc khoảng 10 phút. Người nhận món nào lo món đó, còn lại của người về sau cùng."),
+	# v1229 trưởng phòng Sales ảo: bật tắt cùng công tắc ở Hôm nay của giám đốc, lúc Chỉ nhắc thì chỉ hiện trên thẻ, không tính điểm.
+	("dem_mua", "Đếm bánh mùa cuối ngày", TAT, "món", "Sales về sau cùng đếm bánh mùa ở tấm Đếm bánh. Chỉ nhắc thì không tính điểm."),
+	("phan_cong", "Phân công đơn sắp tới giờ", TAT, "đơn", "Đơn hôm nay còn một giờ tới hẹn mà chưa ai nhận giao. Chỉ nhắc thì không tính điểm."),
+	("cho_tra", "Nhắc khách trả tiền", TAT, "đơn", "Đơn hôm nay gần giờ giao mà khách chưa trả. Chỉ nhắc thì không tính điểm."),
 )
 MA_SALES = ("dem_mua", "phan_cong", "cho_tra")
 MA = tuple(v[0] for v in VIEC)
 TEN = {v[0]: v[1] for v in VIEC}
-KHOA_DUOC = {v[0] for v in VIEC if v[2]}
+MAC_KHOA = {v[0] for v in VIEC if v[2] == KHOA}
 DON_VI = {v[0]: v[3] for v in VIEC}
 CACH = {v[0]: v[4] for v in VIEC}
 
@@ -75,8 +79,6 @@ def lay(tho):
 		x = tho.get(ma) if isinstance(tho.get(ma), dict) else {}
 		cd = x.get("che_do")
 		cd = cd if cd in (TAT, NHAC, KHOA) and not isinstance(cd, bool) else TAT
-		if cd == KHOA and ma not in KHOA_DUOC:
-			cd = NHAC
 		ra[ma] = {"che_do": cd if _ra_luc(x.get("tu")) else TAT, "tu": x.get("tu") or ""}
 	return ra
 
@@ -89,7 +91,7 @@ def doi(cu, gui, bay_gio):
 	for ma, cd in gui.items():
 		if ma not in MA:
 			return "Không có việc %s." % ma, None
-		if isinstance(cd, bool) or cd not in (TAT, NHAC, KHOA) or (cd == KHOA and ma not in KHOA_DUOC):
+		if isinstance(cd, bool) or cd not in (TAT, NHAC, KHOA):
 			return "Việc %s không có chế độ này." % TEN[ma], None
 		if cd and not ra[ma]["che_do"]:
 			ra[ma]["tu"] = str(bay_gio)[:19]
@@ -98,8 +100,8 @@ def doi(cu, gui, bay_gio):
 
 
 def mac_dinh(bay_gio):
-	"""THUẦN: lúc mới lên bản này, đúng lựa chọn của anh Việt: khoá 4 (v1334 thêm đếm bánh), nhắc 5."""
-	return {ma: {"che_do": KHOA if ma in KHOA_DUOC else NHAC, "tu": str(bay_gio)[:19]} for ma in MA if ma not in MA_SALES}
+	"""THUẦN: nấc lúc cài mới, đúng lựa chọn của anh Việt: khoá 4 (v1334 thêm đếm bánh), nhắc 5."""
+	return {v[0]: {"che_do": v[2], "tu": str(bay_gio)[:19]} for v in VIEC if v[2]}
 
 
 def con_nguoi_sau(toi, nhom, bay_gio):
@@ -536,6 +538,9 @@ def _con_dem_banh(cac_ma):
 
 def ten_sot(ma, cac_ma):
 	"""Danh sách còn sót cho quản lý đọc. Đếm bánh thì ghi nơi, ngày và tên món thay cho mã."""
+	if ma == "giay_bep" and cac_ma:
+		ten = dict(frappe.get_all("Vagabond To Nop", filters={"name": ["in", list(cac_ma)]}, fields=["name", "ten"], as_list=True, limit_page_length=0))
+		return [ten.get(x) or x for x in cac_ma]
 	if ma != "dem_banh" or not cac_ma:
 		return cac_ma
 	from vagabond import kiem_cuoi_ngay
@@ -544,6 +549,28 @@ def ten_sot(ma, cac_ma):
 	ten = dict(frappe.get_all("Item", filters={"name": ["in", [t[2] for t in tach]]}, fields=["name", "item_name"], as_list=True, limit_page_length=0))
 	noi = {d: kiem_cuoi_ngay._ten_noi(d) for d in {t[0] for t in tach}}
 	return ["%s %s/%s: %s" % (noi[d], n[8:10], n[5:7], ten.get(m) or m) for d, n, m in tach]
+
+
+def phan_giay(to, user, sau_cung):
+	"""THUẦN: trong các món phải ghi giấy của bếp hôm nay, món nào là việc của người này: món chính mình nhận, và mọi món nếu là
+	người về sau cùng. Trả (còn thiếu, đã ghi)."""
+	cua = [t for t in to if not t.get("bo_luc") and (sau_cung or t.get("nhan_boi") == user)]
+	return [t for t in cua if not t.get("nop_luc")], [t for t in cua if t.get("nop_luc")]
+
+
+def _giay_bep(b, tu):
+	"""v1340: giấy bếp của ngày (giay_nop.py lập danh sách món, đọc ảnh nhóm Zalo). Chưa bật đọc ảnh thì món nào cũng hiện thiếu
+	nên không tính. Ca vào làm trước lúc bật việc này thì chưa tính."""
+	from vagabond import giay_nop
+
+	bep = giay_nop._ten_bep(b.bo_phan)
+	if not bep or not giay_nop.dang_doc_anh() or (_ra_luc(tu) and (b.vao or _ra_luc(b.ngay + " 00:00:00")) < _ra_luc(tu)):
+		return None
+	to = giay_nop.cac_to(b.ngay, b.ngay, [bep])
+	if not to:
+		return None
+	con, xong = phan_giay(to, b.user, not _con_nguoi(b, moi_diem=True))
+	return {"con": [t.name for t in con], "xong": [t.name for t in xong], "mo": {"loai": "giay_bep"}} if con or xong else None
 
 
 def _dem_mua(b, tu):
@@ -578,7 +605,7 @@ def _cho_tra(b, tu):
 
 
 NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_banh": _dem_banh, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
-	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua, "dem_mua": _dem_mua, "phan_cong": _phan_cong, "cho_tra": _cho_tra}
+	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua, "giay_bep": _giay_bep, "dem_mua": _dem_mua, "phan_cong": _phan_cong, "cho_tra": _cho_tra}
 
 
 def con_treo(ma, cac_ma):
@@ -600,6 +627,10 @@ def con_treo(ma, cac_ma):
 		return ds("Van Don", trang_thai="Đang giao")
 	if ma == "dem_banh":
 		return _con_dem_banh(cac_ma)
+	if ma == "giay_bep":
+		return ds("Vagabond To Nop", nop_luc=["is", "not set"], bo_luc=["is", "not set"])
+	if ma in MA_SALES:  # việc trong ngày, không có đường làm bù sau Ra ca
+		return list(cac_ma)
 	if ma == "dem_nhap":
 		from vagabond.nhan_du import phieu_het_don
 
@@ -655,7 +686,8 @@ def _co_truoc(ma, cac_ma, het, luc_ghi=None):
 	if ma == "khach_cho":
 		return _khach_truoc(cac_ma, het, luc_ghi)
 	dt = {"chot_ket": [ca_quay.CA], "nhan_hang": ["Stock Entry"], "giao_hang": ["Van Don"], "dem_nhap": ["Purchase Receipt"],
-		"soan_hang": ["Material Request"], "xuat_nhap": ["Stock Entry"], "thu_mua": ["Material Request", "Purchase Order"]}[ma]
+		"soan_hang": ["Material Request"], "xuat_nhap": ["Stock Entry"], "thu_mua": ["Material Request", "Purchase Order"],
+		"giay_bep": ["Vagabond To Nop"]}[ma]
 	luc = {d.name: d.creation for t in dt for d in frappe.get_all(t, filters={"name": ["in", list(cac_ma)]}, fields=["name", "creation"], limit_page_length=0)}
 	return loc_truoc(cac_ma, luc, het)
 
@@ -673,7 +705,7 @@ def doc(r, cd, user=None, bay_gio=None, het=None):
 	for ma in MA:
 		if ma not in bat or (het and ma in MA_SALES):
 			continue
-		if ma == "dem_mua" and "dem_banh" in bat:  # v1334: tấm Đếm bánh của Sales đã gồm bánh mùa, không hiện hai dòng
+		if ma == "dem_mua" and bat.get("dem_banh", {"che_do": TAT})["che_do"] >= bat[ma]["che_do"]:  # v1334: tấm Đếm bánh của Sales đã gồm bánh mùa, không hiện hai dòng
 			continue
 		try:
 			b = b or _boi_canh(r, user or frappe.session.user, bay_gio, het)
@@ -766,7 +798,7 @@ def ghi_ket_qua(dong, cd, user=None, bay_gio=None, co=None):
 	try:
 		cu = _da_ghi(dong)
 		for ma, x in (doc(r, cd, user, bay_gio) if co is None else co).items():
-			tt = None if ma in MA_SALES else ket_qua_moi(cu.get(ma), x["con"], bay_gio)
+			tt = None if ma in MA_SALES and cd[ma]["che_do"] != KHOA else ket_qua_moi(cu.get(ma), x["con"], bay_gio)
 			if not tt:
 				continue
 			gt = {"trang_thai": tt, "gia_tri": json.dumps(x["con"]), "ly_do": ""}
@@ -792,8 +824,8 @@ def bao_khong(hs, ma, ly_do, bay_gio=None):
 	cv = _dt()
 	ma = str(ma or "")[3:]
 	ly = cv._chu(ly_do, 300)
-	if ma not in KHOA_DUOC:
-		frappe.throw("Việc này không giữ Ra ca nên không cần báo Không làm được.")
+	if ma not in MA:
+		frappe.throw("Không có việc này. Mở lại màn Chấm công.")
 	if len(ly) < 3:
 		frappe.throw("Ghi lý do không làm được để quản lý xem.")
 	bg = _ra_luc(bay_gio) or cc._bay_gio()
@@ -801,6 +833,8 @@ def bao_khong(hs, ma, ly_do, bay_gio=None):
 	if not dong:
 		frappe.throw("Bạn chưa vào ca nên chưa báo được việc này.")
 	cd = cv.cai_dat()["he_thong"]
+	if cd[ma]["che_do"] != KHOA:
+		frappe.throw("Việc này không giữ Ra ca nên không cần báo Không làm được.")
 	x = doc(dong[-1], cd, bay_gio=bg).get(ma)
 	if not x or not x["con"]:
 		return {"ok": 1, "da_co": 1, "viec": {"chu": "đã xong"}}
@@ -893,4 +927,4 @@ def con_sot_cua(cac_lich):
 
 def danh_muc():
 	"""Các việc cho màn Cài đặt."""
-	return [{"ma": v[0], "ten": v[1], "khoa_duoc": v[2], "phu": v[4]} for v in VIEC]
+	return [{"ma": v[0], "ten": v[1], "phu": v[4]} for v in VIEC]

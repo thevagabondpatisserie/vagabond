@@ -46,7 +46,7 @@ def _cv_nhac():
 		{"ma": "v-ban", "ten": "Lau bàn kiểm thử", "bang_chung": ""}], "doi_tuong": "ca", "gia_tri": ["sang-kt"], "cach": "chung",
 		"diem": [], "lap": "ngay", "thu": [], "ngay": "", "tu": "", "den": "", "chan_ra": 0, "cho_muon": 1, "phat_muon": 0, "tien_muon": 0,
 		"phat_khong": 0, "tien_khong": 0, "chi_khi_vao": 0, "nhac_phut": 30, "hoat_dong": 1, "tu_ngay": "", "tu_luc": ""}
-	return cv.lay_cai_dat({"cai_dat": {"chan_ra": 0, "bao_khong": 0}, "quy_tac": [q], "mau": []})
+	return cv.lay_cai_dat({"cai_dat": {"bao_khong": 0}, "quy_tac": [q], "mau": []})
 
 
 def _nhom(chat):

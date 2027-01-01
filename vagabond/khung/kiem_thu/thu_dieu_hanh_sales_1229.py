@@ -183,7 +183,7 @@ def _cd():
 	la("mặc định", [T.lay(x)["che_do"] for x in (None, {}, "x", {"che_do": "la"}, {"che_do": "tat"})], ["hien"] * 4 + ["tat"])
 	from vagabond import cong_viec as cv
 	cu = {"dieu_hanh_sales": {"che_do": "giao", "tu": "2026-12-01 08:00:00"}}
-	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_ra": 1}}, cu, {}, "2026-12-20")
+	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_dem": 1}}, cu, {}, "2026-12-20")
 	la("còn nguyên công tắc", (loi, kq and kq.get("dieu_hanh_sales")), ("", cu["dieu_hanh_sales"]))
 
 
@@ -252,7 +252,7 @@ def _ca_sales():
 	for ten, bp, con in (("bộ phận khác", False, False), ("còn đồng nghiệp ở lại", True, True)):
 		with um.patch.object(ht, "_la_bp", lambda b, x: bp), um.patch.object(ht, "_con_nguoi", lambda b, moi_diem=False: con):
 			la(ten, [ht.NGUON[m](b, "") for m in ht.MA_SALES], [None] * 3)
-	dung("không khoá được việc nào", not set(ht.MA_SALES) & set(ht.KHOA_DUOC))
+	dung("cài mới không khoá việc nào", not set(ht.MA_SALES) & set(ht.MAC_KHOA))
 
 
 @ca("v1229 chuyển việc và công tắc: chỉ quản lý chuyển được, chỉ Giám đốc đổi được chế độ")

@@ -38,7 +38,7 @@ var NSG_NHOM = [
     { t: 'Giao việc tự động', p: 'Việc lặp lại theo ca, bộ phận, cấp quản lý, nhân viên; khung giờ, vi phạm', tu: 'giao viec tu dong checklist cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Mẫu công việc', p: 'Lưu bộ việc hay dùng: mở cửa, đóng cửa, vệ sinh tuần', tu: 'mau cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Điểm hoàn thành việc', p: 'Thang 10, mức đạt mỗi tháng, giữ video bằng chứng', tu: 'diem danh gia thang muc dat video', moi: 1, mo: function () { go(scrCvCai); } },
-    { t: 'Xong việc mới được Ra ca', p: 'Bật thì nút Ra ca khoá tới khi xong việc của ca', tu: 'ra ca checkout bat buoc', moi: 1, mo: function () { go(scrCvCai); } }] },
+    { t: 'Xong việc mới được Ra ca', p: 'Mỗi việc chọn Khoá Ra ca, Chỉ nhắc hay Tắt', tu: 'ra ca checkout bat buoc', moi: 1, mo: function () { go(scrCvCai); } }] },
   { k: 'dt', i: '🎓', t: 'Pâtisserie University', muc: [
     { t: 'Câu hỏi và đáp án', p: 'Thêm, sửa, duyệt câu hỏi cho các bạn học mỗi ca', tu: 'dao tao pastry university cau hoi dap an hoc', moi: 1, mo: function () { go(scrPuKho); } }] },
   { k: 'hh', i: '💰', t: 'Hoa hồng và thưởng', muc: [
@@ -492,12 +492,19 @@ function cvTomQt(q, chon) {
   var lap = q.lap === 'thu' ? (q.thu || []).map(function (i) { return CV_THU[i]; }).join(', ') : (q.lap === 'mot_lan' ? 'Một lần ' + ccDm(q.ngay) : CV_LAP_TEN.ngay);
   return (q.viec || []).length + ' việc · ' + CV_DT_TEN[q.doi_tuong] + ': ' + cvTenGt(q, chon) + ' · ' + lap + (q.tu ? ' · ' + q.tu + ' - ' + q.den : ' · trong giờ ca');
 }
+/* v1340 THUẦN: nấc của một việc tự thêm: 2 Khoá Ra ca, 1 Chỉ nhắc, 0 Tắt. Cùng luật cong_viec.che_do. */
+function cvCheDo(q) { return !+q.hoat_dong ? 0 : (+q.chan_ra ? 2 : 1); }
+/* v1340 THUẦN: ba nút dùng chung cho MỌI việc (anh Việt 01/01/2027: "Có nút đó vào trong tất cả các việc để chủ động thêm bớt"). */
+function cvBaNac(attr, cd, bo) {
+  return ccHang([[2, 'Khoá Ra ca', '#b42318'], [1, 'Chỉ nhắc', '#0d9488'], [0, 'Tắt', '#475467']].filter(function (x) { return x[0] !== bo; }).map(function (x) {
+    return ccNutChip(attr(x[0]) + ' aria-pressed="' + (cd === x[0]) + '"', x[1], null, cd === x[0], x[2]);
+  }).join(''));
+}
 /* THUẦN: lọc cấu hình theo chip và chữ tìm. */
 function cvLocQt(ds, s) {
   var q = nsgBoDau(s.tim).trim();
   return (ds || []).filter(function (x) {
-    if (s.tt === 'bat' && !+x.hoat_dong) return false;
-    if (s.tt === 'tat' && +x.hoat_dong) return false;
+    if (s.tt && cvCheDo(x) !== { khoa: 2, nhac: 1, tat: 0 }[s.tt]) return false;
     if (!locKhop(s.dt, x.doi_tuong)) return false;
     if (q && nsgBoDau(x.ten + ' ' + (x.viec || []).map(function (v) { return v.ten; }).join(' ')).indexOf(q) < 0) return false;
     return true;
@@ -505,49 +512,50 @@ function cvLocQt(ds, s) {
 }
 function cvCaiDs() {
   var kq = cvCKq || {}, cv = kq.cv || {}, ds = cvLocQt(cv.quy_tac || [], cvC);
-  if (!(cv.quy_tac || []).length) return '<div class="emp"><div class="e1">📋</div><div class="e2">Chưa có cấu hình giao việc nào</div><div class="e3">Bấm + Thêm cấu hình, ví dụ "Đóng cửa ca tối" giao cho ca Full Tối, mỗi ngày.</div></div>';
-  if (!ds.length) return '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có cấu hình nào khớp bộ lọc</div><div class="e3">Bấm chip Tất cả để xem đủ.</div></div>';
+  if (!(cv.quy_tac || []).length) return '<div class="emp"><div class="e1">📋</div><div class="e2">Chưa có việc tự thêm nào</div><div class="e3">Bấm + Thêm việc mới, ví dụ "Đóng cửa ca tối" giao cho ca Full Tối, mỗi ngày.</div></div>';
+  if (!ds.length) return '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có việc nào khớp bộ lọc</div><div class="e3">Bấm chip Tất cả để xem đủ.</div></div>';
   return '<div class="card" style="padding:4px 16px">' + ds.map(function (q, i) {
-    return '<div role="button" tabindex="0" data-phim="1" data-cvqt="' + h(q.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+    return '<div style="padding:8px 0 10px;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '"><div role="button" tabindex="0" data-phim="1" data-cvqt="' + h(q.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;cursor:pointer">' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(q.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4">' + h(cvTomQt(q, kq.chon)) + '</div></div>' +
-      ccChip(+q.hoat_dong ? 'Đang bật' : 'Đã tắt', +q.hoat_dong ? 'g' : 'x') + '</div>';
+      '<span style="color:#175cd3;font-size:14px;font-weight:700">Sửa ›</span></div><div style="height:4px"></div>' + cvBaNac(function (k) { return 'data-cvqcd="' + h(q.ma) + ':' + k + '"'; }, cvCheDo(q)) + '</div>';
   }).join('') + '</div>';
 }
-/* v1163: các việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). */
+/* v1163: các việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). v1340: việc nào
+   cũng đủ ba nút; phiếu Đếm hôm nay nằm cùng danh sách, chỉ có Khoá và Tắt vì không có phần tính điểm khi còn sót. */
 function cvTheHt(kq) {
   var ht = ((kq || {}).cv || {}).he_thong || {}, ds = (kq || {}).viec_ht || [];
   if (!ds.length) return '';
+  var the = function (ten, phu, nut) {
+    return '<div style="border-top:1px solid #f2f4f7;padding:10px 0"><div style="font-size:15px;font-weight:700">' + h(ten) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4;margin:2px 0 6px">' + h(phu) + '</div>' + nut + '</div>';
+  };
   return '<div class="card" style="padding:4px 16px 12px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">VIỆC TRÊN HỆ THỐNG TRƯỚC KHI RA CA</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:6px">Máy tự biết xong khi phiếu được xử lý. Khoá Ra ca: chưa xong thì chưa Ra ca được. Chỉ nhắc: vẫn Ra ca, việc còn sót tính 0 điểm và báo quản lý. Tắt: thôi nhắc, thôi giữ, có tác dụng ngay.</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:6px">Máy tự biết xong khi phiếu được xử lý. Khoá Ra ca: chưa xong thì chưa Ra ca được, kẹt thật thì chọn Không làm được và ghi lý do. Chỉ nhắc: vẫn Ra ca, việc còn sót tính 0 điểm và báo quản lý. Tắt: thôi nhắc, thôi giữ, có tác dụng ngay.</div>' +
+    the('Đếm 10 món hôm nay', 'Bếp, bộ phận Kho phải chốt phiếu Đếm hôm nay. Một người đếm là cả bộ phận xong. Việc này không có Chỉ nhắc và Không làm được.',
+      cvBaNac(function (k) { return 'data-cvdem="' + (k ? 1 : 0) + '"'; }, +(((kq || {}).cv || {}).cai_dat || {}).chan_dem ? 2 : 0, 1)) +
     ds.map(function (v) {
-      var cd = +((ht[v.ma] || {}).che_do) || 0;
-      var chip = function (k, t, mau) { return ccNutChip('data-cvht="' + v.ma + ':' + k + '" aria-pressed="' + (cd === k) + '"', t, null, cd === k, mau); };
-      return '<div style="border-top:1px solid #f2f4f7;padding:10px 0"><div style="font-size:15px;font-weight:700">' + h(v.ten) + '</div>' +
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4;margin:2px 0 6px">' + h(v.phu) + '</div>' +
-        ccHang((+v.khoa_duoc ? chip(2, 'Khoá Ra ca', '#b42318') : '') + chip(1, 'Chỉ nhắc', '#0d9488') + chip(0, 'Tắt', '#475467')) + '</div>';
+      return the(v.ten, v.phu, cvBaNac(function (k) { return 'data-cvht="' + v.ma + ':' + k + '"'; }, +((ht[v.ma] || {}).che_do) || 0));
     }).join('') + '</div>';
 }
 function cvCaiVe() {
   var kq = cvCKq || {}, cv = kq.cv || {}, cd = cv.cai_dat || {}, qt = cv.quy_tac || [];
-  var bat = qt.filter(function (x) { return +x.hoat_dong; }).length;
+  var dem = function (n) { return qt.filter(function (x) { return cvCheDo(x) === n; }).length; };
   var chung = '<div class="card" style="padding:0 16px 6px">' +
-    ccCongTac('data-cvcong="chan_ra"', cd.chan_ra, 'Xong việc mới được Ra ca', 'Bật: nút Ra ca khoá tới khi mọi việc chặn Ra ca là Đã xong hoặc Không làm được. Tắt: không chặn ở mọi cấu hình.') +
-    ccCongTac('data-cvcong="chan_dem"', cd.chan_dem, 'Đếm 10 món mới được Ra ca', 'Bật: bếp, bộ phận Kho chưa chốt phiếu Đếm hôm nay thì chưa Ra ca được, kể cả khi công tắc trên đang tắt.') +
     ccCongTac('data-cvcong="bao_khong"', cd.bao_khong, 'Báo quản lý khi có việc Không làm được', 'Qua Zalo nhóm Nhân sự, kèm lý do') +
     '<div role="button" tabindex="0" data-phim="1" data-cvso="muc_dat" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;border-top:1px solid #f2f4f7;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:700">Mức điểm đạt mỗi tháng</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Dưới mức này thì vào danh sách Dưới mức trên màn Điểm hoàn thành việc</div></div>' + ccChip(cd.muc_dat + ' điểm', 'b') + '</div>' +
     '<div role="button" tabindex="0" data-phim="1" data-cvso="giu_video_ngay" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;border-top:1px solid #f2f4f7;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:700">Giữ video bằng chứng</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Quá hạn thì tự xoá video; ảnh giữ theo hạn ảnh chấm công</div></div>' + ccChip(cd.giu_video_ngay + ' ngày', 'b') + '</div></div>';
-  var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
-    '<input class="nt" id="cvCTim" type="search" placeholder="Tìm cấu hình hoặc tên việc" value="' + h(cvC.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
+  var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">VIỆC TỰ THÊM</div>' +
+    '<input class="nt" id="cvCTim" type="search" placeholder="Tìm tên việc" value="' + h(cvC.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     locGon([
-      { ten: 'Trạng thái', html: ccHang(ccNutChip('data-cvctt=""', 'Tất cả', qt.length, !cvC.tt, '#0d9488') + ccNutChip('data-cvctt="bat"', 'Đang bật', bat, cvC.tt === 'bat', '#15803d') + ccNutChip('data-cvctt="tat"', 'Đã tắt', qt.length - bat, cvC.tt === 'tat', '#475467')) },
+      { ten: 'Trạng thái', html: ccHang(ccNutChip('data-cvctt=""', 'Tất cả', qt.length, !cvC.tt, '#0d9488') + ccNutChip('data-cvctt="khoa"', 'Khoá Ra ca', dem(2), cvC.tt === 'khoa', '#b42318') + ccNutChip('data-cvctt="nhac"', 'Chỉ nhắc', dem(1), cvC.tt === 'nhac', '#0d9488') + ccNutChip('data-cvctt="tat"', 'Tắt', dem(0), cvC.tt === 'tat', '#475467')) },
       { ten: 'Giao theo', tap: cvC.dt || '', html: ccHang(ccNutChip('data-cvcdt=""', 'Tất cả', null, !cvC.dt, '#4338ca') + Object.keys(CV_DT_TEN).map(function (k) { return ccNutChip('data-cvcdt="' + k + '"', CV_DT_TEN[k], null, cvC.dt === k, '#4338ca'); }).join('')) }]) + '</div>';
   var mau = cv.mau || [];
   var theMau = '<div class="card" style="padding:4px 16px 8px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">MẪU CÔNG VIỆC</div>' + (mau.length ? mau.map(function (m, i) {
     return '<div role="button" tabindex="0" data-phim="1" data-cvmau="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(m.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((m.viec || []).length + ' việc: ' + cvTomTen((m.viec || []).map(function (v) { return v.ten; }))) + '</div></div>' + ccChip('Mẫu', 'x') + '</div>';
   }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0 12px">Chưa có mẫu. Trong một cấu hình, bấm Mẫu công việc, chọn Lưu danh sách việc thành mẫu.</div>') + '</div>';
-  var k = frame('Giao việc tự động', chung + cvTheHt(kq) + loc + '<div id="cvCDs">' + cvCaiDs() + '</div>' + theMau + '<div style="height:20px"></div>', {
-    footer: '<button type="button" class="btn" data-cvqmoi="1" style="min-height:48px">+ Thêm cấu hình</button>' });
+  var k = frame('Giao việc tự động', loc + '<div id="cvCDs">' + cvCaiDs() + '</div>' + cvTheHt(kq) + chung + theMau + '<div style="height:20px"></div>', {
+    footer: '<button type="button" class="btn" data-cvqmoi="1" style="min-height:48px">+ Thêm việc mới</button>' });
   var o = k.querySelector('#cvCTim');
   if (o) o.oninput = function () { cvC.tim = o.value; var d = document.getElementById('cvCDs'); if (d) d.innerHTML = cvCaiDs(); };
   ccGanBam(k, cvCaiBam);
@@ -568,6 +576,15 @@ async function cvCaiBam(e) {
   var t, cv = (cvCKq || {}).cv || {};
   if ((t = e.target.closest('[data-cvctt]'))) { cvC.tt = t.getAttribute('data-cvctt'); cvCaiVe(); return; }
   if ((t = e.target.closest('[data-cvcdt]'))) { cvC.dt = t.getAttribute('data-cvcdt'); cvCaiVe(); return; }
+  if ((t = e.target.closest('[data-cvqcd]'))) {
+    var pq = t.getAttribute('data-cvqcd').split(':'), gq = {}; gq[pq[0]] = +pq[1];
+    if (await cvLuuKhoi({ che_do: gq })) cvCaiVe();
+    return;
+  }
+  if ((t = e.target.closest('[data-cvdem]'))) {
+    if (await cvLuuKhoi({ cai_dat: { chan_dem: +t.getAttribute('data-cvdem') } })) cvCaiVe();
+    return;
+  }
   if ((t = e.target.closest('[data-cvqt]'))) { var ma = t.getAttribute('data-cvqt'); cvQ = null; go(function () { return scrCvQt(ma); }); return; }
   if (e.target.closest('[data-cvqmoi]')) { cvQ = null; go(function () { return scrCvQt(''); }); return; }
   if ((t = e.target.closest('[data-cvcong]'))) {
@@ -612,7 +629,7 @@ var cvQ = null;
 /* THUẦN: cấu hình mới mặc định. lap: 'mot_lan' khi bấm + Giao việc (việc một lần, hôm nay). */
 function cvQMoi(lap, homNay) {
   return { ma: '', ten: '', viec: [], doi_tuong: 'ca', gia_tri: [], cach: 'chung', diem: [], lap: lap || 'ngay', thu: [], ngay: lap === 'mot_lan' ? homNay : '',
-    tu: '', den: '', chan_ra: 1, cho_muon: 1, phat_muon: 0, tien_muon: 0, phat_khong: 0, tien_khong: 0, chi_khi_vao: 0, nhac_phut: 0, hoat_dong: 1 };
+    tu: '', den: '', chan_ra: 0, cho_muon: 1, phat_muon: 0, tien_muon: 0, phat_khong: 0, tien_khong: 0, chi_khi_vao: 0, nhac_phut: 0, hoat_dong: 1 };
 }
 async function scrCvQt(ma, lap) {
   if (!cvCKq) {
@@ -644,7 +661,9 @@ function cvQVe() {
   var gt = cvTenGt(q, chon);
   var the1 = '<div class="card" style="padding:4px 16px 16px">' +
     cvO('Tên', 'Ví dụ: Đóng cửa ca tối', '<input class="nt" id="cvQTen" value="' + h(q.ten) + '" placeholder="Tên cấu hình" style="height:48px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">') +
-    cvO('Danh sách việc', 'Bấm tên để sửa. Chọn Ảnh hoặc Video với việc cần bằng chứng.', viec) + '</div>';
+    cvO('Danh sách việc', 'Bấm tên để sửa. Chọn Ảnh hoặc Video với việc cần bằng chứng.', viec) +
+    cvO('Chưa xong thì sao', 'Khoá Ra ca: chưa xong thì chưa Ra ca được, kẹt thật thì chọn Không làm được và ghi lý do. Chỉ nhắc: vẫn Ra ca. Tắt: thôi giao từ hôm nay, việc đã làm giữ làm lịch sử.',
+      cvBaNac(function (k) { return 'data-cvqnac="' + k + '"'; }, cvCheDo(q))) + '</div>';
   var the2 = '<div class="card" style="padding:4px 16px 16px">' +
     cvO('Giao cho', 'Ai có lịch ca khớp thì nhận việc, không cần chọn từng người.', ccHang(Object.keys(CV_DT_TEN).map(function (k) { return ccNutChip('data-cvqdt="' + k + '"', CV_DT_TEN[k], null, q.doi_tuong === k, '#0d9488'); }).join(''))) +
     '<div style="height:8px"></div><div style="display:flex">' + cvONut('data-cvqgt="1"', gt || 'Chọn ' + CV_DT_TEN[q.doi_tuong].toLowerCase(), !gt) + '</div>' +
@@ -657,12 +676,10 @@ function cvQVe() {
       (q.tu ? '<button type="button" data-cvqbogio="1" style="min-height:44px;border:0;background:none;color:#175cd3;font-size:14px;font-weight:700;padding:0;cursor:pointer">Bỏ khung giờ, dùng giờ ca</button>' : '')) + '</div>';
   var tien = function (k) { return '<div role="button" tabindex="0" data-phim="1" data-cvqtien="' + k + '" style="display:flex;flex-direction:row;align-items:center;min-height:44px;padding:0 14px;border:1px solid #d0d5dd;border-radius:12px;background:#fff;font-size:15px;width:170px;margin:0 0 8px;cursor:pointer"><span style="flex:1">' + money(q[k] || 0) + '</span><span style="color:#667085">đ</span></div>'; };
   var the3 = '<div class="card" style="padding:0 16px 6px">' +
-    ccCongTac('data-cvqct="chan_ra"', q.chan_ra, 'Phải xong mới được Ra ca', 'Nút Ra ca khoá tới khi mọi việc là Đã xong hoặc Không làm được') +
     ccCongTac('data-cvqct="cho_muon"', q.cho_muon, 'Được xong muộn', 'Quá giờ vẫn đánh dấu được, ghi là Xong muộn') +
     ccCongTac('data-cvqct="phat_muon"', q.phat_muon, 'Tính vi phạm khi xong muộn', 'Trừ vào thưởng hoặc KPI, không trừ lương') + (+q.phat_muon ? tien('tien_muon') : '') +
     ccCongTac('data-cvqct="phat_khong"', q.phat_khong, 'Tính vi phạm khi không xong', 'Gồm cả Không làm được mà quản lý không chấp nhận lý do') + (+q.phat_khong ? tien('tien_khong') : '') +
-    ccCongTac('data-cvqct="chi_khi_vao"', q.chi_khi_vao, 'Chỉ giao khi đã Vào ca', 'Tắt: giao cho mọi người có lịch ca này') +
-    ccCongTac('data-cvqct="hoat_dong"', q.hoat_dong, 'Đang bật cấu hình này', 'Tắt: thôi giao từ hôm nay, việc đã làm giữ làm lịch sử') + '</div>';
+    ccCongTac('data-cvqct="chi_khi_vao"', q.chi_khi_vao, 'Chỉ giao khi đã Vào ca', 'Tắt: giao cho mọi người có lịch ca này') + '</div>';
   var the4 = '<div class="card" style="padding:4px 16px 16px">' +
     cvO('Nhắc trước hạn', 'Tin Zalo cho nhóm Nhân sự, kèm tên người chưa làm.', ccHang([[0, 'Không nhắc'], [15, '15 phút'], [30, '30 phút']].map(function (x) { return ccNutChip('data-cvqnhac="' + x[0] + '"', x[1], null, +q.nhac_phut === x[0], '#0d9488'); }).join(''))) +
     (moi ? '' : '<button type="button" class="btn gh" data-cvqxoa="1" style="margin:14px 0 0;min-height:48px;color:#b42318">Xoá cấu hình này</button>') + '</div>';
@@ -728,6 +745,7 @@ async function cvQBam(e) {
     return;
   }
   if (e.target.closest('[data-cvqbogio]')) { q.tu = ''; q.den = ''; cvQVe(); return; }
+  if ((t = e.target.closest('[data-cvqnac]'))) { var nac = +t.getAttribute('data-cvqnac'); q.hoat_dong = nac ? 1 : 0; if (nac) q.chan_ra = nac === 2 ? 1 : 0; cvQVe(); return; }
   if ((t = e.target.closest('[data-cvqct]'))) { var kc = t.getAttribute('data-cvqct'); q[kc] = +q[kc] ? 0 : 1; cvQVe(); return; }
   if ((t = e.target.closest('[data-cvqtien]'))) { var kt = t.getAttribute('data-cvqtien'); var n = await hoiSo('Tiền vi phạm', 'Trừ vào thưởng hoặc KPI, không trừ lương. Tối đa 10.000.000 đ.', q[kt]); if (n !== null) { q[kt] = n; cvQVe(); } return; }
   if ((t = e.target.closest('[data-cvqnhac]'))) { q.nhac_phut = +t.getAttribute('data-cvqnhac'); cvQVe(); return; }
