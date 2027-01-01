@@ -17,8 +17,10 @@ GIAY_CO, GIAY_KHONG = 15, 60  # giữ vị trí vừa đọc; không đọc đư
 
 
 def ma_chia_se(link):
-	"""Mã chia sẻ trong link GreenSM, "" khi không đúng link đó. THUẦN."""
-	m = re.match(r"^https://%s/([A-Za-z0-9]{4,20})/?(?:[?#].*)?$" % re.escape(MIEN), str(link or ""), re.I | re.A)
+	"""Mã chia sẻ trong link GreenSM, "" khi không đúng link đó. THUẦN.
+
+	App GreenSM chia sẻ link có thêm đoạn nước và ngôn ngữ trước mã (/vnm-vi/, /vnm-en/); link không có đoạn đó cũng nhận."""
+	m = re.match(r"^https://%s/(?:[a-z]{2,3}-[a-z]{2}/)?([A-Za-z0-9]{4,20})/?(?:[?#].*)?$" % re.escape(MIEN), str(link or ""), re.I | re.A)
 	return m.group(1) if m else ""
 
 
