@@ -11,6 +11,15 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1362
+- Bán theo set: mở mã một cái rồi khai combo
+- Đề xuất món mới và Kế toán tạo mã
+Mới: Không mở được mã kiểu "set 10 cái", "hộp 6 cái" ở mọi chỗ tạo mã. Câu báo chỉ mã một cái đang có và cách khai combo. | Bán theo set: mở mã một cái rồi khai combo
+Mới: Combo cần mã để bán trên web, trang quét QR thì chọn Cấp mã mới khi lưu ngay trong combo. | Bán theo set: mở mã một cái rồi khai combo
+Sửa: Chọn Mã hàng combo trong màn Khuyến mãi - combo lưu đúng mã đã chọn. | Bán theo set: mở mã một cái rồi khai combo
+Việc Bếp / Kho: Đề xuất món bán theo set thì đề xuất mã cho một cái. Hộp bánh theo mùa vẫn đề xuất như cũ. | Đề xuất món mới và Kế toán tạo mã
+Việc Sales / Quầy: Muốn bán nhiều cái với giá rẻ hơn thì quản lý mở Khuyến mãi - combo, chọn mã một cái và ghi số lượng. | Bán theo set: mở mã một cái rồi khai combo
+
 ## v1361
 - Việc của Kế toán hiện trong Việc cần làm
 Mới: Việc cần làm của Kế toán có thêm sao kê, hoá đơn mua, đơn bán, khoản 242, bút toán tháng đang chờ. Bấm dòng mở đúng chỗ, làm xong thì dòng tự mất. | Việc của Kế toán hiện trong Việc cần làm

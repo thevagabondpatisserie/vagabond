@@ -233,6 +233,11 @@
   - Giờ chuẩn tuần chỉ giới hạn lúc máy đề xuất lịch, không giới hạn người.
   - Ca chốt: `thu_tu_lo_lich_953` (khung và bench).
 
+- **QT-54. Mã hàng chỉ mở cho một cái; bán theo set thì khai combo.** Anh Việt 01/01/2027: "nghiêm cấm tạo những cái
+  code như vậy. Nó phải là tạo từ code đơn vị đi lên", v1362. Chặn ở Đề xuất món mới, Danh mục sản phẩm, máy tính và
+  nhập hàng loạt, một nguồn `ma_theo_set.xet`. Mã combo KMCB chỉ do `khuyen_mai.luu_combo` cấp khi combo đã khai đủ
+  món. Không áp: Hộp bánh theo mùa (anh chọn 26/12/2026 giữ mã riêng), dịch vụ, khoá học, hàng mua vào, set trà theo
+  số người. Mã theo set có từ trước vẫn sửa được.
 - **QT-49. Máy đề xuất lịch, người phụ trách gửi.** Anh Việt chọn "Nút đề xuất + báo ngày bận" 30/12/2026, v1234, thay lịch
   tự lặp vì "mỗi tuần mỗi khác hết". Máy chỉ ghi Nháp, KHÔNG tự gửi, không đụng ca xếp tay và ca đã gửi.
   - Cửa hàng chốt cùng ngày: "Nhân viên đăng ký lịch trễ nhất tối thứ 6"; "Thu ngân off. MOD mở ca"; "làm tối rồi làm sáng

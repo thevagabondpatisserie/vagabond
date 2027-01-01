@@ -1888,10 +1888,19 @@ def luu_combo(du_lieu, ma=None):
 				"nhom": str(r.get("nhom") or "").strip(),
 				"chon_trong_nhom": cint(r.get("chon_trong_nhom") or 0),
 			})
+	cap_ma = cint(du_lieu.get("cap_ma")) and not d.get("ma_hang")
+	if cap_ma and d.nhom:
+		frappe.throw("Combo cho khách chọn món thì bấm thẳng ở nhóm Combo tại quầy, không cần mã hàng. Bỏ phần cấp mã rồi lưu lại.")
 	d.flags.ignore_permissions = True
 	d.save()
+	if cap_ma:
+		# Mã KMCB chỉ mở ở đây, khi combo đã khai đủ món (ma_theo_set, anh Việt 01/01/2027).
+		from vagabond import danh_muc, ma_theo_set
+		d.ma_hang = danh_muc.mo_ma(nhom=ma_theo_set.NHOM_COMBO, loai="dich_vu", ten=d.ten, gia_ban=flt(d.gia_combo),
+			tien_to=ma_theo_set.DAU_COMBO, tu_combo=True)["ma"]
+		d.save()
 	frappe.db.commit()
-	return {"ma": d.name, "ten": d.ten, "tiet_kiem": flt(d.tiet_kiem), "gia_goc": flt(d.gia_goc)}
+	return {"ma": d.name, "ten": d.ten, "tiet_kiem": flt(d.tiet_kiem), "gia_goc": flt(d.gia_goc), "ma_hang": d.get("ma_hang") or ""}
 
 
 @frappe.whitelist()
