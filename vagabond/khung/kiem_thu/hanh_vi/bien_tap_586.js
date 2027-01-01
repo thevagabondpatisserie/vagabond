@@ -128,7 +128,7 @@ function appMoi(tuy) {
       if (ham === 'ds_bien_tap') return tra(JSON.parse(JSON.stringify(BL)));
       if (ham === 'luu_bai') {
         var bai = Object.assign({}, a.bai, {name: a.bai.name || 'BL-MOI', dau: 'd2'});
-        bai.tt = bai.trang_thai !== 'Đăng' ? 'nhap' : (bai.ngay_dang > '2027' ? 'hen_gio' : 'da_dang');
+        bai.tt = bai.trang_thai !== 'Đăng' ? 'nhap' : (bai.ngay_dang > new Date(Date.now() + 7 * 3600e3).toISOString().replace('T', ' ') ? 'hen_gio' : 'da_dang');
         BL.bai = BL.bai.filter(function (x) { return x.name !== bai.name; }).concat([bai]);
         return tra({name: bai.name, bang: JSON.parse(JSON.stringify(BL))});
       }

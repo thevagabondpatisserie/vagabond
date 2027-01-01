@@ -52,7 +52,7 @@ def _ban(ngay, gia=(110000,), muc=(8,), gom=1, tang=False):
 	hd.set("items", [])
 	for g, m in zip(gia, muc):
 		hd.append("items", dict(mon, rate=g, price_list_rate=g, qty=1, item_tax_template=_mau(tk, m) if m is not None else None))
-	hd.taxes[0].description = "VAT 8%"
+	hd.taxes[0].description = "VAT %d%%" % hd.taxes[0].rate  # tờ gốc lập hôm nay: sau 31/12/2026 dòng thuế đã là 10%
 	hd.taxes[0].included_in_print_rate = gom
 	_doi_ngay(hd, ngay)
 	return hd, tk
