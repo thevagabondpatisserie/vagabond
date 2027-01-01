@@ -58,12 +58,38 @@ Từ khoá: banner, ảnh quảng cáo, banner sinh nhật, đầu trang, giỏ 
 | Máy báo | Cách gỡ |
 |---|---|
 | Tải ảnh máy tính trước khi bật hiện trên web. | Tải ảnh, hoặc tắt Hiện trên web để lưu trước |
-| Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong hoặc Trang thành viên. | Bấm một chỗ |
+| Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy. | Bấm một chỗ |
 
 **Lưu ý**
 - Thay ảnh: bấm Sửa ở banner đó, tải ảnh mới, lưu. Tắt công tắc Hiện trên web là gỡ ngay.
 - Không có ảnh điện thoại thì điện thoại dùng ảnh máy tính, chữ nhỏ khó đọc.
 - Qua ngày kết thúc web tự gỡ. Nội dung quà sinh nhật: việc này do giám đốc quyết.
+
+## Đặt hình quảng cáo trên màn hình quầy
+Từ khoá: màn hình khách, màn hình phụ, quảng cáo ở quầy, hộp bánh Tết, món mới, banner quầy, ảnh vuông
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập website (/bien-tap-web), thẻ Banner | nút + Thêm banner |
+
+Màn hình phụ ở quầy tự chạy bánh theo mùa đang bán, món mới lập trong 60 ngày, ưu đãi đang chạy. Không khai gì vẫn có hình. Muốn chạy hình tự thiết kế thì thêm banner.
+
+**Các bước**
+1. Mở Biên tập website, chọn thẻ Banner, bấm nút + Thêm banner.
+2. Đặt tên, chọn chỗ đặt Màn hình quầy.
+3. Tải ảnh vuông 1600 x 1600. Chữ nằm sẵn trong ảnh.
+4. Chọn ngày hiện nếu cần, bấm nút Lưu banner. Màn quầy đổi trong khoảng 10 phút.
+
+**Vì sao chưa thấy món mới**
+| Trường hợp | Cách gỡ |
+|---|---|
+| Món chưa có ảnh hoặc chưa có giá | Thêm ảnh món, nhờ Sales đặt giá |
+| Bánh ổ mới | Bật Đang hiện ở thẻ Bánh |
+| Món lập quá 60 ngày | Thêm banner Màn hình quầy |
+
+**Lưu ý**
+- Banner của Marketing chạy đầu vòng, mỗi hình 8 giây.
+- Ưu đãi chỉ lên màn quầy khi có ảnh.
 
 ## Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
 Từ khoá: thông báo, banner Giáng sinh, thẻ ảnh bánh, đặt bánh ngay, dưới logo, thay ảnh, vệt sáng

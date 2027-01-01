@@ -832,6 +832,23 @@ function appMoi(tuy) {
     dung('dong co nhan Dang hien', String(dong.textContent).indexOf('Đang hiện') >= 0);
   });
 
+  await ca('v1367 Banner: dat o Man hinh quay thi form chi con o anh vuong, bo o anh dien thoai va o link, xem truoc mot khung', async function () {
+    var app = appMoi(); await nghi();
+    await app.the('banner');
+    await app.bam(app.mot('[data-them="banner"]'));
+    await app.go(app.oTen('tieu_de'), 'Hộp mẫu');
+    await app.bam(app.mot('[data-chip="Màn hình quầy"]'));
+    bang('ten da go con nguyen', app.oTen('tieu_de').value, 'Hộp mẫu');
+    bang('khong con o anh dien thoai, o link', [app.tim('[data-tep-anh="anh_dt"]').length, app.tim('[data-tep-anh="anh"]').length, app.tim('[name="lien_ket"]').length], [0, 1, 0]);
+    var tep = app.mot('[data-tep-anh="anh"]');
+    tep.files = [{ name: 'vuong.png', size: 400000 }];
+    await tep.onchange(); await nghi();
+    bang('xem truoc mot khung', app.tim('.bt-xem-banner-o').length, 1);
+    await app.luu();
+    var m = app.cuoi('luu_muc').muc;
+    bang('luu dung cho', [m.loai, m.vi_tri, m.anh, m.hien], ['banner', 'man_quay', '/files/web-moi.png', true]);
+  });
+
   await ca('v647 Banner: bat hien ma chua co anh thi chan tai may, khong goi luu; bo chon cho cung chan', async function () {
     var app = appMoi(); await nghi();
     await app.the('banner');
