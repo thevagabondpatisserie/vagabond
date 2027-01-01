@@ -170,8 +170,8 @@ def sao_ke():
 def hoa_don():
 	from vagabond import doi_chieu_mua
 
-	# Chỉ nhóm còn việc: màn cắt ở TRAN_DONG tờ mới nhất, đọc cả tờ đã xong thì tờ cũ còn việc bị cắt mất.
-	kq = doi_chieu_mua._doc_danh_sach(NGAY_HOA_DON, nhom="|".join(k for k, _c, _v in NHOM_HOA_DON))
+	# tran=None: đếm và cộng trên ĐỦ các tờ, không phải phần màn bày (màn cắt 300 tờ mới nhất).
+	kq = doi_chieu_mua._doc_danh_sach(NGAY_HOA_DON, nhom="|".join(k for k, _c, _v in NHOM_HOA_DON), tran=None)
 	return gom_hoa_don(kq.get("hd"), _hom_nay())
 
 

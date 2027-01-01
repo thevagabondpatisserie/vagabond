@@ -52,6 +52,24 @@ def _hoa_don():
 	la("không còn đơn", K.gom_don_treo([t("san_sang", 1)], NAY), [])
 
 
+@ca("v1348 (Codex #1430): hơn 300 tờ hoá đơn mua còn việc thì việc vẫn đếm đủ, tờ cũ khác nhóm không bị cắt; màn vẫn bày 300 tờ")
+def _qua_tran():
+	from vagabond import chon_phieu_nhap as cp
+	from vagabond import doi_chieu_mua as D
+
+	hd = [frappe._dict(name="HDM-%03d" % i, posting_date="2027-01-09", supplier="N1", supplier_name="NCC MAU", bill_no="", grand_total=10, total=10, docstatus=0)
+		for i in range(D.TRAN_DONG)] + [frappe._dict(name="HDM-CU", posting_date="2026-12-01", supplier="N1", supplier_name="NCC MAU", bill_no="", grand_total=7, total=7, docstatus=0)]
+	doc = lambda dt, **k: list(hd) if dt == "Purchase Invoice" else []
+	with um.patch.object(frappe, "get_all", doc), um.patch.object(D, "_co_tt_hddt", lambda: False), um.patch.object(D, "_co_o_thay_the", lambda: False), \
+			um.patch.object(D, "hd_noi_cu", lambda *a, **k: {}), um.patch.object(D, "_ho_so_chi_theo_hd", lambda *a, **k: {}), \
+			um.patch.object(D, "_lam_duoc", lambda: 1), um.patch.object(D, "_ghi_so_duoc", lambda: 1), um.patch.object(cp, "phieu_con_hang", lambda *a, **k: {}), \
+			um.patch.object(D, "_la_dieu_chinh_nhanh", lambda r: r.name == "HDM-CU"), um.patch.object(K, "_hom_nay", lambda: NAY):
+		la("việc", [(d["nhom_hd"], d["so"], d["tien"], d["tt"]) for d in K.hoa_don()],
+			[("cho_ghi_so", 1, 7, "tre_hen"), ("khong_thay", D.TRAN_DONG, 10 * D.TRAN_DONG, "cho_lam")])
+		kq = D._doc_danh_sach(60)
+		la("màn", (len(kq["hd"]), kq["tong_dong"], kq["bi_cat"]), (D.TRAN_DONG, D.TRAN_DONG + 1, 1))
+
+
 @ca("v1348: bảng kê 242 và Meta: khoản chờ khai, nháp chờ ghi sổ, tháng chưa lập; đã ghi hay đã bỏ nháp thì thôi")
 def _but_toan():
 	can = [{"so_tien": 30}, {"so_tien": 20}]
