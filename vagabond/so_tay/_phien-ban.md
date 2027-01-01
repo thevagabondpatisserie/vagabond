@@ -1,7 +1,10 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1337
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1338
+- Không đổi thao tác: link app, link ERP từng gửi trên Zalo đổi sang hình xem trước mới; màn quay ra khách, Biên tập website có hình khi dán link.
+
+## v1337
 - Không đổi thao tác: thư gửi khách, tin tuyển dụng và thông tin gửi Google lấy số hotline từ thẻ Liên hệ của Biên tập web, không ghi cứng số cũ nữa.
 
 ## v1336

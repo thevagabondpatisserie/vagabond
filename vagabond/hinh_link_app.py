@@ -82,7 +82,12 @@ TRANG = {
 	"kho-moi": ("ton-kho", "Kho"),
 	"kho-v2": ("ton-kho", "Kho"),
 	"in-tem": ("san-xuat", "In tem"),
+	"man-hinh-khach": (CHUNG, "Màn hình quay ra khách"),
+	"bien-tap-web": (CHUNG, "Biên tập website"),
 }
+
+# Trang nội bộ mở được cả trên tên miền khách. Frappe lưu đệm theo ĐƯỜNG, không theo tên miền, nên mở ở đâu cũng đặt cùng một thẻ.
+NOI_BO = ("/man-hinh-khach", "/bien-tap-web")
 
 _CUA_MAN = {khoa: hinh for hinh, ds in HINH.items() for khoa in ds}
 
