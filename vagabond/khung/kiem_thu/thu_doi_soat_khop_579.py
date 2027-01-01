@@ -476,7 +476,7 @@ def _():
 
 @ca("Codex #450: nhiều giao dịch cùng số tiền thì không tự chọn; chỉ khớp đúng một mới giữ giao dịch")
 def _():
-	# v1375: Shinhan nay cộng theo ngày trả nên ca này chuyển sang GrabFood.
+	# v1378: Shinhan nay cộng theo ngày trả nên ca này chuyển sang GrabFood.
 	gd = [_gd("BT-1", 900000, "Grab TT 1"), _gd("BT-2", 900000, "Grab TT 2"), _gd("BT-3", 455000, "x")]
 	tt, ds, ghi = K.khop_ngan_hang("grabfood", 900000, "2026-07-17", "2026-07-24", gd)
 	la("hai giao dịch cùng tiền: cần chọn, không gắn", (tt, ds), ("Cần chọn tiền về", []))
@@ -945,9 +945,9 @@ def _():
 	la("không ghi gì", ghi, {})
 
 
-@ca("Codex #450, v1375: không tự nhận tiền về khi nguồn chưa đủ dòng hay nội dung CK không phải của đối tác; Grab có đơn tiền mặt thì nhận khi đúng số")
+@ca("Codex #450, v1378: không tự nhận tiền về khi nguồn chưa đủ dòng hay nội dung CK không phải của đối tác; Grab có đơn tiền mặt thì nhận khi đúng số")
 def _():
-	la("v1375 Shinhan, Grab có đơn tiền mặt, Payoo: được tự nhận", [K.ly_do_khong_tu_nhan("shinhan_ngay"),
+	la("v1378 Shinhan, Grab có đơn tiền mặt, Payoo: được tự nhận", [K.ly_do_khong_tu_nhan("shinhan_ngay"),
 		K.ly_do_khong_tu_nhan("grabfood", True), K.ly_do_khong_tu_nhan("grabfood"), K.ly_do_khong_tu_nhan("payoo_the")], [""] * 4)
 	la("nguồn không có mẫu nội dung: vẫn phải xem tay", bool(K.ly_do_khong_tu_nhan("mau_la")), True)
 	la("có dòng bản sửa của vendor: vẫn phải xem tay", bool(K.ly_do_khong_tu_nhan("grabfood", False, True)), True)

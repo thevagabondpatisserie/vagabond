@@ -179,7 +179,7 @@ def _():
 		la("nguồn", (n.trang_thai, n.vendor, n.so_moi, int(n.thuc_nhan), n.kenh_nhan), ("Đã nhận", "GrabFood", 2, 355617, "Tải tay"))
 		dong = {d.ma_don: d for d in frappe.get_all(dv.DT_DONG, filters={"nguon": n.name}, fields=["*"])}
 		la("dòng GF nối đúng hoá đơn thật", (dong["GF-%s" % so].trang_thai_khop, dong["GF-%s" % so].sales_invoice), ("Đã nối", si.name))
-		# v1375: báo cáo có đơn tiền mặt vẫn tự nhận khi tiền về đúng bằng tổng
+		# v1378: báo cáo có đơn tiền mặt vẫn tự nhận khi tiền về đúng bằng tổng
 		# (Codex #450 từng chặn vì chưa rõ Grab có trừ tiền mặt không; nay đã rõ là không).
 		la("tiền về: tự nhận giao dịch thật dù có đơn tiền mặt", (n.trang_thai_tien, n.giao_dich_ngan_hang or ""),
 			("Đã thấy tiền về", g.name))

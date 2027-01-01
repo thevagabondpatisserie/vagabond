@@ -65,7 +65,7 @@ def _():
 	la("chờ duyệt của ngày khác không tính cho hôm qua", [x["cho_duyet"] for x in ra], [0])
 
 
-@ca("v797, v1375 tin Zalo: tệp tải tay đang chờ Giám đốc duyệt không nhắc Kế toán; thư thiếu thật thì nhắc đủ")
+@ca("v797, v1378 tin Zalo: tệp tải tay đang chờ Giám đốc duyệt không nhắc Kế toán; thư thiếu thật thì nhắc đủ")
 def _():
 	la("chỉ còn tệp chờ duyệt: không nhắc", T.thu_qua_han(LICH_THANG, HOM, _thang(), "2026-11-01"), [])
 	ng = _thang()[:2]
@@ -158,7 +158,7 @@ def _():
 	ht = k.chay("hop_thu_tom_tat", ["CT-MAU"])
 	la("khối Hộp thư: đếm chưa về, đếm chờ duyệt", (ht["chua_ve"], ht["cho_duyet"]), (1, 1))
 	la("thẻ Chờ duyệt có đúng tệp Grab", [x["vendor"] for x in k.chay("ds_thu", "tai_tay", ["CT-MAU"])["ds"]], ["Grab for Business"])
-	la("v1375: tệp chờ Giám đốc duyệt là việc của Giám đốc, không nhắc Kế toán", (k.chay("_thu_qua_han"), k.chay("con_thieu_thu")), ([], False))
+	la("v1378: tệp chờ Giám đốc duyệt là việc của Giám đốc, không nhắc Kế toán", (k.chay("_thu_qua_han"), k.chay("con_thieu_thu")), ([], False))
 	k = KhoNguon([dict(n, duong_vao="Đã duyệt") for n in _thang()])
 	la("duyệt đủ bốn: không còn thư chưa về", k.chay("_thieu_hien"), [])
 	la("điều kiện gửi tin bỏ tin đang giữ", k.chay("con_thieu_thu"), False)

@@ -1,4 +1,4 @@
-"""v1375 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"): tin đối soát đối tác.
+"""v1378 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"): tin đối soát đối tác.
 
 Hai tin Zalo anh gửi: "Lệch tiền về: GrabFood" và "Còn 4 thư đối soát chưa về". Máy tự
 tìm lý do, tự khớp, tự đọc lại, tự xác nhận; chỉ nhắc việc đã quá hạn thật, mỗi việc một
@@ -29,7 +29,7 @@ def _sh(gd, can=3000000, mid=M1 + "," + M2, ngay="2026-12-31", tay="", da_dung=(
 		ky=(ngay, ngay), ma_chuyen=mid, ngay_ve=ngay)
 
 
-@ca("v1375 Shinhan: mỗi máy thẻ trả một khoản, cộng các khoản đúng ngày trả bằng báo cáo thì tự nhận đủ các khoản")
+@ca("v1378 Shinhan: mỗi máy thẻ trả một khoản, cộng các khoản đúng ngày trả bằng báo cáo thì tự nhận đủ các khoản")
 def _():
 	hai = [_gd("BT-1", 1200000, SH % (M1, "31/12/2026"), ngay="2026-12-31"), _gd("BT-2", 1800000, SH % (M2, "31/12/2026"), ngay="2026-12-31")]
 	la("nhận cả hai khoản", _sh(hai)[:2], ("Đã thấy tiền về", ["BT-1", "BT-2"]))
@@ -41,7 +41,7 @@ def _():
 	la("có bản sửa của vendor: không tự nhận", _sh(hai, tay="có bản sửa")[:2], ("Cần chọn tiền về", []))
 
 
-@ca("v1375 Shinhan: không nhận khoản của ngày trả khác, máy thẻ không có trong báo cáo, hay khách chuyển khoản trùng số")
+@ca("v1378 Shinhan: không nhận khoản của ngày trả khác, máy thẻ không có trong báo cáo, hay khách chuyển khoản trùng số")
 def _():
 	la("ngày trả khác, trùng số", _sh([_gd("BT-1", 3000000, SH % (M1, "30/12/2026"), ngay="2026-12-31")], mid=M1)[:2], ("Chưa thấy tiền về", []))
 	la("máy thẻ lạ, trùng số", _sh([_gd("BT-1", 3000000, SH % ("1000000009", "31/12/2026"), ngay="2026-12-31")], mid=M1)[:2], ("Chưa thấy tiền về", []))
@@ -49,7 +49,7 @@ def _():
 	la("đọc máy thẻ", (K.mid_noi_dung(SH % (M1, "31/12/2026")), K.mid_noi_dung("SHINHAN")), (M1, ""))
 
 
-@ca("v1375 Shinhan _tien_ve thật: kỳ lấy theo ngày trả tiền, mã máy thẻ lấy từ báo cáo, giữ đủ hai giao dịch")
+@ca("v1378 Shinhan _tien_ve thật: kỳ lấy theo ngày trả tiền, mã máy thẻ lấy từ báo cáo, giữ đủ hai giao dịch")
 def _():
 	from vagabond import doi_soat_vendor as V
 	n = _nguon("DSN-SH", "2026-12-30", 3000000, "Chưa thấy tiền về", mau="shinhan_ngay",
@@ -78,7 +78,7 @@ def _gr(tien, ngay="2026-12-31", ten="BT-G"):
 	return _gd(ten, tien, "Grab TT 1", ngay=ngay)
 
 
-@ca("v1375 GrabFood: tiền thiếu đúng bằng lượt voucher bị làm lại (lượt sau trong 15 phút đã có bill) thì máy tự hiểu")
+@ca("v1378 GrabFood: tiền thiếu đúng bằng lượt voucher bị làm lại (lượt sau trong 15 phút đã có bill) thì máy tự hiểu")
 def _():
 	def gt(tien, dong, **k):
 		kq = K.giai_thich_voucher(1000000, [_gr(tien, **k)], dong, "2026-12-31")
@@ -109,7 +109,7 @@ def _chay_grab(gd, dong, **nguon):
 	return k.nguon["DSN-GR"], ghi
 
 
-@ca("v1375 GrabFood _tien_ve thật: voucher làm lại thì Đã thấy tiền về, lượt bỏ đi thành Không áp dụng kèm lý do; không giải thích được thì vẫn lệch")
+@ca("v1378 GrabFood _tien_ve thật: voucher làm lại thì Đã thấy tiền về, lượt bỏ đi thành Không áp dụng kèm lý do; không giải thích được thì vẫn lệch")
 def _():
 	n, ghi = _chay_grab([("BT-G", "2026-12-31", 800000, "Grab TT 1")], LAM_LAI)
 	la("đã thấy tiền", (n["trang_thai_tien"], n["giao_dich_ngan_hang"], n["_ghi"]["lech_tien"]), ("Đã thấy tiền về", "BT-G", None))
@@ -120,7 +120,7 @@ def _():
 	la("đủ hai số cho tin sáng", n["_ghi"]["lech_tien"], {"gd": "BT-G", "nhan": 790000, "bao": 1000000})
 
 
-@ca("v1375 GrabFood: tiền của ngày báo khác không bị lấy làm khoản gần nhất để báo lệch")
+@ca("v1378 GrabFood: tiền của ngày báo khác không bị lấy làm khoản gần nhất để báo lệch")
 def _():
 	def kq(gd):
 		return K.khop_ngan_hang("grabfood", 1000000, "2026-12-29", "2027-01-05", gd, ngay_ve="2026-12-31")[:2]
@@ -135,7 +135,7 @@ DONG_591 = " 5:28 PM      GF-591       Trả thẻ / Ví        115.000      0  
 TIEN_591 = "115.000      0        -    -17.250        -14.389             0    83.361"
 
 
-@ca("v1375 GrabFood PDF: đơn bị cắt theo cột (giờ, mã, phương thức, tiền nằm khác dòng) vẫn đọc đủ, kể cả có đơn khác chen giữa")
+@ca("v1378 GrabFood PDF: đơn bị cắt theo cột (giờ, mã, phương thức, tiền nằm khác dòng) vẫn đọc đủ, kể cả có đơn khác chen giữa")
 def _():
 	dung("dòng mẫu còn trong tệp", DONG_591 in NVHTN_DON)
 	muon = sorted((d["ma_don"], d["thuc_nhan"]) for d in M.doc(_nvhtn())["dong"] if d["loai"] == "ban")
@@ -152,7 +152,7 @@ def _():
 	la("một đơn đủ chen giữa hai mảnh", (kq["dong_loi"], kq["loi"], sorted((d["ma_don"], d["thuc_nhan"]) for d in kq["dong"] if d["loai"] == "ban")), ([], [], muon))
 
 
-@ca("v1375 GrabFood PDF: thiếu mảnh, mảnh của hai đơn, chữ lạ thì vẫn báo, không đoán")
+@ca("v1378 GrabFood PDF: thiếu mảnh, mảnh của hai đơn, chữ lạ thì vẫn báo, không đoán")
 def _():
 	la("thiếu tiền", M.ghep_don_grab(["5:28 PM  Trả thẻ / Ví", "GF-591"]), None)
 	nem("hai giờ", lambda: M.ghep_don_grab(["5:28 PM  Trả thẻ / Ví", "5:29 PM GF-591 " + TIEN_591]), M.LoiDong)
@@ -164,7 +164,7 @@ def _():
 	la("mất nửa đơn thì báo đúng một dòng lỗi", len(kq["dong_loi"]), 1)
 
 
-@ca("v1375 GrabFood PDF: khoản bồi hoàn mã MC- được đọc và cộng vào tổng")
+@ca("v1378 GrabFood PDF: khoản bồi hoàn mã MC- được đọc và cộng vào tổng")
 def _():
 	mkt = """Điều chỉnh
  10 Th11, 6:16 PM      MC-001      GF-451     Customer Complaint          -47.292
@@ -176,7 +176,7 @@ Hướng dẫn đọc hiểu báo cáo
 	la("một khoản điều chỉnh", [(d["ma_don"], d["thuc_nhan"]) for d in kq["dong"] if d["loai"] == "dieu_chinh"], [("GF-451", -47292)])
 
 
-@ca("v1375 beFood: đơn thất bại có in thu nhập bị bỏ, nhưng tổng đơn thành công vẫn là cổng chặn cuối")
+@ca("v1378 beFood: đơn thất bại có in thu nhập bị bỏ, nhưng tổng đơn thành công vẫn là cổng chặn cuối")
 def _():
 	hong = _don("20:00:00", "10000004", "90000", "90000", "90000", "0", "76500", tt="Thất bại")
 	la("bỏ đơn, tổng đúng", (len(M.doc(_tep(DON + [hong]))["dong"]), M.doc(_tep(DON + [hong]))["loi"]), (3, []))
@@ -203,7 +203,7 @@ def _qh(hom, nguon, vendor="GrabFood", le=None, tien=(), bat="2026-11-01"):
 	return [(x["vendor"], x["tai_khoan"], x["viec"]) for x in T.thu_qua_han([l for l in LICH if l["vendor"] == vendor], hom, nguon, bat, le, tien)]
 
 
-@ca("v1375 thư quá hạn: GrabFood, ShopeeFood nhắc sau 3 ngày làm việc, không tính cuối tuần và ngày lễ; đúng cửa hàng nào thiếu")
+@ca("v1378 thư quá hạn: GrabFood, ShopeeFood nhắc sau 3 ngày làm việc, không tính cuối tuần và ngày lễ; đúng cửa hàng nào thiếu")
 def _():
 	tk = ("GRABFOOD:5-A", "GRABFOOD:5-B")
 	thieu = {("2026-12-31", tk[0])}
@@ -217,7 +217,7 @@ def _():
 	la("trước ngày bật hộp thư: không nhắc", _qh("2027-01-06", _du("2027-01-06", thieu, tk=tk), le=LE, bat="2027-01-01"), [])
 
 
-@ca("v1375 thư quá hạn: OnePay, Shinhan không có giao dịch thì không nhắc; tiền đã về quá 2 ngày làm việc mà chưa có báo cáo mới nhắc, gộp theo ngày")
+@ca("v1378 thư quá hạn: OnePay, Shinhan không có giao dịch thì không nhắc; tiền đã về quá 2 ngày làm việc mà chưa có báo cáo mới nhắc, gộp theo ngày")
 def _():
 	la("không có tiền mở: không nhắc dù chưa có báo cáo nào", _qh("2027-01-06", [], "Shinhan POS"), [])
 	tien = [dict(vendor="Shinhan POS", ngay="2026-12-31", tien=1200000), dict(vendor="Shinhan POS", ngay="2026-12-31", tien=1800000),
@@ -227,7 +227,7 @@ def _():
 		[("Shinhan POS", "", "tiền về ngày 31/12 (3.000.000 đ) mà chưa có báo cáo")])
 
 
-@ca("v1375 nhắc một lần: việc đã nhắc không lên Zalo lại, việc mới vẫn lên; gửi lỗi thì sáng sau thử lại")
+@ca("v1378 nhắc một lần: việc đã nhắc không lên Zalo lại, việc mới vẫn lên; gửi lỗi thì sáng sau thử lại")
 def _():
 	nho, loi, gui = {}, [], []
 	import sys
@@ -255,7 +255,7 @@ def _():
 
 # ------------------------------------------------------------ máy đọc lại, máy xác nhận
 
-@ca("v1375 máy đọc lại: chỉ nguồn lỗi đọc bằng bộ đọc cũ, mỗi phiên bản một lần; nguồn hỏng không chặn nguồn sau")
+@ca("v1378 máy đọc lại: chỉ nguồn lỗi đọc bằng bộ đọc cũ, mỗi phiên bản một lần; nguồn hỏng không chặn nguồn sau")
 def _():
 	from vagabond import doi_soat_vendor as V
 	kho = {n: Doi(name=n, trang_thai="Cần xử lý", phien_ban="v643") for n in ("N1", "N2", "N3")}
@@ -290,7 +290,7 @@ DU = dict(kenh_nhan=T.KENH, duong_vao=T.DV_THU, trang_thai="Đã nhận", nhom="
 	so_chua_noi=0, so_da_noi=3, kiem_so_du="", phi_vuot=0, xac_nhan_luc=None, xac_nhan_boi=None)
 
 
-@ca("v1375 máy xác nhận: chỉ nguồn đủ năm bước, đọc lại trong khoá; còn kẹt bước nào thì để nguyên")
+@ca("v1378 máy xác nhận: chỉ nguồn đủ năm bước, đọc lại trong khoá; còn kẹt bước nào thì để nguyên")
 def _():
 	from vagabond import doi_soat_vendor as V
 	kho = {"DU": Doi(DU, name="DU"), "LECH": Doi(DU, name="LECH", trang_thai_tien="Lệch tiền về"),
@@ -313,7 +313,7 @@ def _():
 	la("kế toán bấm thì vẫn ghi kế toán", T.buoc_nguon(Doi(DU, xac_nhan_luc="x", xac_nhan_boi="ketoan@vi-du.vn"))["nhan"][5], "Kế toán đã xác nhận")
 
 
-@ca("v1375 lượt mỗi giờ: đọc lại tệp trước, dò tiền, nối chứng từ, xác nhận sau cùng; một bước hỏng không chặn bước sau")
+@ca("v1378 lượt mỗi giờ: đọc lại tệp trước, dò tiền, nối chứng từ, xác nhận sau cùng; một bước hỏng không chặn bước sau")
 def _():
 	from vagabond import doi_soat_vendor as V
 	viec, loi = [], []

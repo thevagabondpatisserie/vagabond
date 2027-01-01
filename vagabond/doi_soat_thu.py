@@ -15,7 +15,7 @@ Luồng một thư:
   tay -> khớp tiền, nối chứng từ -> xác nhận.
 
 Sáu bước trên app (buoc_nguon) chính là sáu bước của luồng: 1 Nhận thư, 2 Xác
-thực, 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Xác nhận (v1375: đủ năm bước
+thực, 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Xác nhận (v1378: đủ năm bước
 thì máy tự xác nhận, kế toán chỉ xem nguồn còn kẹt).
 
 Đường vào của một nguồn (trường duong_vao):
@@ -99,7 +99,7 @@ LICH_MAC_DINH = (
 )
 
 TEN_BUOC = ("Nhận thư", "Xác thực", "Đọc tệp", "Khớp tiền", "Nối chứng từ", "Xác nhận")
-# v1375: nguồn đủ năm bước thì máy tự xác nhận, ghi tên người dùng này.
+# v1378: nguồn đủ năm bước thì máy tự xác nhận, ghi tên người dùng này.
 MAY = "Administrator"
 DUONG = (
 	("thu", "Từ thư ✓"), ("cho_duyet", "Chờ duyệt"), ("da_duyet", "Tải tay đã duyệt"),
@@ -526,18 +526,18 @@ def _d(x):
 
 
 def nghi(d, le=None):
-	"""THUẦN (v1375). Ngày ngân hàng và đối tác không làm việc: thứ Bảy, Chủ nhật, ngày lễ."""
+	"""THUẦN (v1378). Ngày ngân hàng và đối tác không làm việc: thứ Bảy, Chủ nhật, ngày lễ."""
 	d = _d(d)
 	return d.weekday() >= 5 or bool(le and le(d))
 
 
 def so_ngay_lam_viec(tu, den, le=None):
-	"""THUẦN (v1375). Số ngày làm việc SAU ngày tu, tới hết ngày den."""
+	"""THUẦN (v1378). Số ngày làm việc SAU ngày tu, tới hết ngày den."""
 	tu, den = _d(tu), _d(den)
 	return sum(1 for i in range(1, (den - tu).days + 1) if not nghi(tu + timedelta(days=i), le))
 
 
-# v1375 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"). Đo trên site từ 24/11 tới
+# v1378 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"). Đo trên site từ 24/11 tới
 # 31/12/2026: GrabFood, ShopeeFood không thiếu ngày nào, thư về muộn nhất 2 ngày; hai lần
 # nhắc 12:30 và 18:30 trong ngày toàn báo thư chưa tới giờ gửi hay ngày ngân hàng nghỉ.
 TRE_THU = 3      # thư của ngày bán d: nhắc khi đã qua 3 ngày làm việc
@@ -546,7 +546,7 @@ NGAY_XET_THU = 14
 
 
 def thu_qua_han(lich, hom_nay, nguon, ngay_bat, le=None, tien_mo=()):
-	"""THUẦN (v1375). Thư đối soát cần NGƯỜI tìm, mỗi thư một dict(khoa, vendor, tai_khoan, viec).
+	"""THUẦN (v1378). Thư đối soát cần NGƯỜI tìm, mỗi thư một dict(khoa, vendor, tai_khoan, viec).
 
 	Đối tác gửi mọi ngày (GrabFood, ShopeeFood): ngày bán nào qua TRE_THU ngày làm việc
 	mà chưa có báo cáo. Đối tác chỉ gửi ngày làm việc (OnePay, Shinhan POS) thì ngày không
@@ -741,7 +741,7 @@ def _gon_dong(dong, ten):
 
 
 def tin_thieu_thu(ds):
-	"""THUẦN. Tin 2 (v1375): thư đã quá hạn thật, mỗi thư chỉ nhắc một lần."""
+	"""THUẦN. Tin 2 (v1378): thư đã quá hạn thật, mỗi thư chỉ nhắc một lần."""
 	return ("%s báo cáo đối tác quá hạn chưa về" % len(ds), _gon_dong(["%s: %s" % (x["vendor"], x["viec"]) for x in ds], "báo cáo") + [
 		"Tìm thư của đối tác trong hộp thư của tiệm rồi chuyển tiếp tới %s. Không có thì hỏi đối tác, hoặc tải tay tệp gốc." % HOP])
 
@@ -784,7 +784,7 @@ def tin_tep_loi(vendor, ky, ly_do):
 
 
 def tin_lech_tien(ds):
-	"""THUẦN. Tin 5 (v1375): các đợt lệch tiền mà máy đã tìm không ra lý do.
+	"""THUẦN. Tin 5 (v1378): các đợt lệch tiền mà máy đã tìm không ra lý do.
 	ds: [{vendor, ky, bao, nhan}]."""
 	def mot(x):
 		lech = int(x["nhan"]) - int(x["bao"])
@@ -1435,7 +1435,7 @@ def sau_khi_ghi(name, moi=True):
 
 
 def sau_doi_chieu(name, tien_cu):
-	"""Gọi từ doi_soat_vendor._doi_chieu. Ghi phí vượt biểu, số dư thẻ. v1375: lệch tiền
+	"""Gọi từ doi_soat_vendor._doi_chieu. Ghi phí vượt biểu, số dư thẻ. v1378: lệch tiền
 	không báo ngay nữa (tiền, bill, voucher còn có thể khớp ở lượt sau), để tin 08:30."""
 	frappe = _frappe()
 	try:
@@ -1656,7 +1656,7 @@ TOI_DA_MAY_XAC_NHAN = 200
 
 
 def may_xac_nhan(chi=None):
-	"""v1375 (anh Việt 01/01/2027): nguồn đủ năm bước xanh (đúng thư, đọc đủ, tiền khớp, đủ
+	"""v1378 (anh Việt 01/01/2027): nguồn đủ năm bước xanh (đúng thư, đọc đủ, tiền khớp, đủ
 	chứng từ) thì máy tự xác nhận, kế toán khỏi bấm từng nguồn. Xác nhận chỉ là dấu đã đối
 	soát xong, không ghi sổ, không tạo chứng từ. Kết quả đổi thì kiem_xac_nhan gỡ như cũ.
 	chi: danh sách nguồn (ca bench)."""
@@ -1893,7 +1893,7 @@ KHOA_DA_NHAC = "vgb_ds_da_nhac"
 
 
 def loc_chua_nhac(ds, da):
-	"""THUẦN (v1375). Việc chưa từng nhắc, theo khoá: mỗi việc lên Zalo đúng một lần,
+	"""THUẦN (v1378). Việc chưa từng nhắc, theo khoá: mỗi việc lên Zalo đúng một lần,
 	sau đó nằm ở màn Đối soát nhà cung cấp và Việc cần làm."""
 	return [x for x in ds if x["khoa"] not in da]
 
@@ -1948,7 +1948,7 @@ def _tien_lech(hom):
 
 
 def nhac_sang():
-	"""08:30 mỗi sáng, gom vào một tin 09:00 của Kế toán (tin_gop). v1375: chỉ việc máy
+	"""08:30 mỗi sáng, gom vào một tin 09:00 của Kế toán (tin_gop). v1378: chỉ việc máy
 	không tự xử được và đã quá hạn thật, mỗi việc nhắc một lần; thay hai lượt nhắc thư
 	12:30, 18:30 và tin lệch tiền gửi ngay."""
 	frappe = _frappe()

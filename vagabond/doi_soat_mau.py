@@ -37,7 +37,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-PHIEN_BAN = "v1375"
+PHIEN_BAN = "v1378"
 
 
 class LoiDong(ValueError):
@@ -1081,7 +1081,7 @@ _RE_DON = re.compile(r"^\s*(\d{1,2}:\d{2}\s?[AP]M|Đã hủy)\s+(G[A-Z]-\s?[A-Z0
 # 2026-11-10  -45.500  -3.639  -49.139"). Trước v649 mẫu bắt buộc ADS-số nên dòng
 # bị bỏ qua lặng lẽ và tổng thu nhập lệch đúng bằng phí quảng cáo.
 _RE_ADS = re.compile(r"^\s*(\d{1,2})\s+Th(\d{1,2}),\s*(\d{1,2}:\d{2}\s?[AP]M)\s+(ADS-\d+|-)\s+(.*?)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$")
-# v1375 (site thật 13/12/2026): khoản bồi hoàn do khách báo sự cố mang mã MC-, không phải MPA-.
+# v1378 (site thật 13/12/2026): khoản bồi hoàn do khách báo sự cố mang mã MC-, không phải MPA-.
 _RE_DC = re.compile(r"^\s*(\d{1,2})\s+Th(\d{1,2}),\s*(\d{1,2}:\d{2}\s?[AP]M)\s+(M[A-Z]{1,3}-\d+|-)\s+(?:(G[A-Z]-\s?[A-Z0-9]+)\s+)?(.*?)\s+(-?[\d.]+)\s*$")
 # Mở đầu một dòng giao dịch của mục Marketing hay Điều chỉnh. Dòng mở đầu như
 # vậy mà không khớp mẫu thì phải báo lỗi, không được bỏ qua.
@@ -1178,7 +1178,7 @@ def loai_manh_grab(s):
 
 
 def manh_don_grab(s):
-	"""THUẦN (v1375). Tách một mảnh dòng đơn thành dict(gio, ma, pt, tien, duoi),
+	"""THUẦN (v1378). Tách một mảnh dòng đơn thành dict(gio, ma, pt, tien, duoi),
 	hoặc None khi có chữ lạ hay không có gì của một đơn.
 
 	Site thật tháng 12/2026: PyMuPDF còn cắt một đơn theo cột, không chỉ cắt mã
@@ -1208,7 +1208,7 @@ def manh_don_grab(s):
 
 
 def ghep_don_grab(manh):
-	"""THUẦN (v649, v1375). Ghép các mảnh của MỘT đơn bị ngắt dòng thành dòng đơn đủ.
+	"""THUẦN (v649, v1378). Ghép các mảnh của MỘT đơn bị ngắt dòng thành dòng đơn đủ.
 
 	Trả dòng đã ghép, hoặc None khi còn thiếu mảnh. Mảnh thừa hay mâu thuẫn
 	(hai giờ, hai phương thức, hai dãy tiền, hai mã, hai phần đuôi) thì LoiDong.
@@ -1332,7 +1332,7 @@ def doc_grab(tep, mau):
 		if vung == "don":
 			d = chuan_dong_don_grab(d)
 		s = d.strip()
-		# v1375: mảnh của một đơn có thể nằm cách nhau vài dòng đơn đủ, nên dòng đơn
+		# v1378: mảnh của một đơn có thể nằm cách nhau vài dòng đơn đủ, nên dòng đơn
 		# đủ và dòng chỉ có số không huỷ mảnh đang chờ; gặp mục khác mới huỷ.
 		if cho and not (vung == "don" and (loai_manh_grab(d) or re.fullmatch(r"[\d.\s-]*", s))):
 			bo_cho()
@@ -2160,7 +2160,7 @@ def doc_befood(tep, mau):
 			tt = chuan(o_tai(h, cot["trang_thai"]))
 			nhan = tien_dong_shopee(o_tai(h, cot["nhan"]), "Thu nhập tạm tính", cho_rong=True)
 			if tt != "thanh cong":
-				# v1375: beFood vẫn in thu nhập tạm tính của đơn thất bại nhưng không
+				# v1378: beFood vẫn in thu nhập tạm tính của đơn thất bại nhưng không
 				# cộng vào dòng tổng "Đơn thành công" (5 báo cáo thật tháng 10, 11). Bỏ
 				# dòng đó; số đơn và tổng thu nhập vẫn phải đúng dòng tổng của tệp.
 				bo_qua += 1

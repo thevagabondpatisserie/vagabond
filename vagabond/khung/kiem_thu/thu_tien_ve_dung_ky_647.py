@@ -223,7 +223,7 @@ def _():
 	la("không lỗi", k.loi, [])
 
 
-@ca("v647 dò lại: tiền đúng kỳ về mà khác số thì thành Lệch tiền về, ghi đủ hai con số cho tin sáng (v1375)")
+@ca("v647 dò lại: tiền đúng kỳ về mà khác số thì thành Lệch tiền về, ghi đủ hai con số cho tin sáng (v1378)")
 def _():
 	from vagabond import doi_soat_vendor as V
 	k = Kho([_nguon("DSN-2611-06683", "2026-11-09", 1613010, "Chưa thấy tiền về")],
@@ -234,7 +234,7 @@ def _():
 	la("lượt sau không đổi gì", k.chay(V.do_lai_tien_ve), {"so_nguon": 1, "doi": 0})
 
 
-@ca("v647 dò lại chỉ lấy nguồn Tiền bán đã nhận, còn chờ tiền, 120 ngày gần đây (v1375, trước là 14); bỏ nguồn giám đốc từ chối")
+@ca("v647 dò lại chỉ lấy nguồn Tiền bán đã nhận, còn chờ tiền, 120 ngày gần đây (v1378, trước là 14); bỏ nguồn giám đốc từ chối")
 def _():
 	from vagabond import doi_soat_vendor as V
 	k = Kho([_nguon("CU", "2026-07-12", 1613010, "Chưa thấy tiền về"),

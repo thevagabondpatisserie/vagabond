@@ -85,7 +85,7 @@ def _():
 	nem("số lẻ đồng không đoán", lambda: M.tien_dong_shopee("165,00"), M.LoiDong)
 
 
-@ca("v765 beFood: đơn không thành công thu nhập 0 bỏ qua có cảnh báo; v1375 có in thu nhập cũng bỏ qua, cảnh báo nói số tiền; phép trừ phí sai là lỗi dòng")
+@ca("v765 beFood: đơn không thành công thu nhập 0 bỏ qua có cảnh báo; v1378 có in thu nhập cũng bỏ qua, cảnh báo nói số tiền; phép trừ phí sai là lỗi dòng")
 def _():
 	that_bai = _don("20:00:00", "10000004", "90000", "90000", "90000", "0", "0", tt="Thất bại")
 	kq = M.doc(_tep(DON + [that_bai]))

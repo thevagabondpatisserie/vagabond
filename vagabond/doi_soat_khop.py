@@ -520,7 +520,7 @@ MAU_TIEN_VE = {
 	"greensm_ngon": r"xanh ?sm|gsm|green ?sm",
 	# v765: "<mã> beFood thanh toan ky 05112026 06112026".
 	"befood": r"befood",
-	# v1375: "Shinhan thanh toan cho MID <số> ngay DD/MM/YYYY", mỗi MID (máy thẻ) một khoản.
+	# v1378: "Shinhan thanh toan cho MID <số> ngay DD/MM/YYYY", mỗi MID (máy thẻ) một khoản.
 	"shinhan": r"shinhan thanh toan cho mid",
 }
 
@@ -610,7 +610,7 @@ def _ky_befood(nd):
 
 
 def _ky_shinhan(nd):
-	"""v1375: "shinhan thanh toan cho mid 123 ngay 31/12/2026". Ngày là NGÀY TRẢ
+	"""v1378: "shinhan thanh toan cho mid 123 ngay 31/12/2026". Ngày là NGÀY TRẢ
 	TIỀN, không phải ngày quẹt thẻ: nơi gọi đưa ngày tiền về của báo cáo làm kỳ."""
 	r = re.search(r"cho mid\s*\d+\s*ngay\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", nd)
 	if not r:
@@ -665,7 +665,7 @@ def ma_chuyen_noi_dung(mo_ta):
 
 
 def mid_noi_dung(mo_ta):
-	"""v1375: số máy thẻ (MID) Shinhan ghi trong nội dung chuyển khoản, hoặc "". THUẦN."""
+	"""v1378: số máy thẻ (MID) Shinhan ghi trong nội dung chuyển khoản, hoặc "". THUẦN."""
 	r = re.search(r"cho mid\s*(\d+)", _bo_dau(mo_ta))
 	return r.group(1) if r else ""
 
@@ -845,7 +845,7 @@ def ly_do_khong_tu_nhan(mau, co_tien_mat=False, bi_thay=False):
 
 	Codex #450: nguồn không có mẫu nội dung chuyển khoản thì mọi tiền vào cùng
 	số đều thành ứng viên.
-	v1375: báo cáo GrabFood có đơn tiền mặt thì TỰ NHẬN được. Trước đây chặn vì
+	v1378: báo cáo GrabFood có đơn tiền mặt thì TỰ NHẬN được. Trước đây chặn vì
 	chưa rõ Grab có trừ tiền tài xế thu hộ không; 5 báo cáo thật tháng 12/2026 đều
 	về đúng bằng tổng, tức Grab không trừ. Số khác tổng thì vẫn ra lệch như thường."""
 	if not MAU_TIEN_VE.get(nhom_tien_ve(mau), ""):
@@ -918,7 +918,7 @@ def ung_vien_chon(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None
 	dung = [g for g in cung if g["tien"] == can_ve]
 	if dung:
 		return dung
-	# v1375: Shinhan có mẫu nội dung nhưng một đợt gồm nhiều khoản, chọn một khoản khác số là sai.
+	# v1378: Shinhan có mẫu nội dung nhưng một đợt gồm nhiều khoản, chọn một khoản khác số là sai.
 	return (dung_ky or khong_ngay) if mau_nd and nhom_tien_ve(mau) != "shinhan" else []
 
 
@@ -944,7 +944,7 @@ def ket_qua_chon(can_ve, gd):
 
 
 def _khop_shinhan(can_ve, dung_ky, ly_do_tay, ky, ma_chuyen):
-	"""THUẦN (v1375). Shinhan trả mỗi MID một khoản riêng cùng ngày, báo cáo thì
+	"""THUẦN (v1378). Shinhan trả mỗi MID một khoản riêng cùng ngày, báo cáo thì
 	gộp mọi MID: cộng các khoản đúng ngày trả rồi so với báo cáo (42 trên 42 báo cáo
 	thật từ 15/09/2026 bằng nhau từng đồng). Thiếu khoản của một MID là CHỜ, đủ MID
 	mà khác số mới là lệch."""
@@ -965,7 +965,7 @@ def _khop_shinhan(can_ve, dung_ky, ly_do_tay, ky, ma_chuyen):
 		" ngày %s" % _ky_chu(ky) if ky else "", _vn(tong), _vn(can_ve))
 
 
-# v1375: khách quét voucher GrabFood Dine-Out, thu ngân làm lại trong ít phút.
+# v1378: khách quét voucher GrabFood Dine-Out, thu ngân làm lại trong ít phút.
 GD_LAM_LAI_PHUT = 15
 
 
@@ -978,7 +978,7 @@ def _phut(gio):
 
 
 def giai_thich_voucher(can_ve, giao_dich, dong, ngay_ve=""):
-	"""THUẦN (v1375). Tiền GrabFood về thiếu có đúng bằng lượt voucher Dine-Out bị
+	"""THUẦN (v1378). Tiền GrabFood về thiếu có đúng bằng lượt voucher Dine-Out bị
 	làm lại không.
 
 	Bốn lần lệch thật (22/11, 23/12, 29/12, 31/12/2026) và một lần lẫn khoản bồi hoàn
@@ -1019,7 +1019,7 @@ def khop_ngan_hang(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ly_do_
 	tai_khoan) không là ứng viên, kể cả trùng số tiền. Chưa có tiền đúng kỳ là
 	CHỜ, không phải lệch.
 	"Lệch tiền về" chỉ khi có đúng một ứng viên; nhiều ứng viên thì kế toán chọn.
-	ngay_ve (v1375): ngày Grab báo sẽ chuyển. Nội dung Grab không ghi ngày kỳ, mà
+	ngay_ve (v1378): ngày Grab báo sẽ chuyển. Nội dung Grab không ghi ngày kỳ, mà
 	tiền luôn về đúng ngày báo (138 trên 138 lần), nên khoản khác số của ngày khác là
 	tiền của báo cáo khác: không lấy làm "gần nhất" để báo lệch.
 	"""

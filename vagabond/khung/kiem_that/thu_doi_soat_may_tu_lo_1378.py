@@ -1,4 +1,4 @@
-"""v1375 bench: máy tự lo đối soát đối tác trên ERPNext thật (anh Việt 01/01/2027).
+"""v1378 bench: máy tự lo đối soát đối tác trên ERPNext thật (anh Việt 01/01/2027).
 
 Khung chứng minh luật bằng kho trong bộ nhớ; ở đây chứng minh trên MariaDB thật: bộ lọc
 "is set", "not set" chạy đúng, máy đọc lại đúng tệp đã lưu, máy xác nhận ghi được dấu, tiền
@@ -28,7 +28,7 @@ def _so_sach():
 	return frappe.db.count("Journal Entry"), frappe.db.count("Payment Entry"), frappe.db.count("GL Entry")
 
 
-@ca("v1375 bench: Shinhan trả hai khoản theo hai máy thẻ, máy cộng lại khớp báo cáo, giữ cả hai giao dịch")
+@ca("v1378 bench: Shinhan trả hai khoản theo hai máy thẻ, máy cộng lại khớp báo cáo, giữ cả hai giao dịch")
 def _():
 	cty, _tk, _mau = _nen()
 	truoc, ngay = _so_sach(), nowdate()
@@ -63,7 +63,7 @@ def _bao_cao_voucher(ngay, ma1, ma2):
 		" Tổng cộng                                       VND 344.000", "Hướng dẫn đọc hiểu báo cáo"]
 
 
-@ca("v1375 bench: voucher Dine-Out làm lại, Grab chỉ trả lượt sau: máy tự hiểu, nguồn đủ bước thì máy tự xác nhận, không ghi sổ gì")
+@ca("v1378 bench: voucher Dine-Out làm lại, Grab chỉ trả lượt sau: máy tự hiểu, nguồn đủ bước thì máy tự xác nhận, không ghi sổ gì")
 def _():
 	cty, tk, _mau = _nen()
 	ngay = nowdate()
@@ -71,8 +71,8 @@ def _():
 	ma1, ma2 = "GD-A%s" % so, "GD-B%s" % so
 	si = _hd_grab(tk, cty, ma2, 200000)
 	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(cty)).name
-	g = _gd(ba, 172000, "Grab TT 1 KT1375 Tran Cao Van", add_days(ngay, 1))
-	ai, sha = _ke_toan(), "kt1375-v-" + frappe.generate_hash(length=16)
+	g = _gd(ba, 172000, "Grab TT 1 KT1378 Tran Cao Van", add_days(ngay, 1))
+	ai, sha = _ke_toan(), "kt1378-v-" + frappe.generate_hash(length=16)
 	url = _tai(ai, "5-C4E1NPWGG2WZFA-%s.pdf" % ngay.replace("-", ""))
 	truoc = _so_sach()
 	with patch.object(tep_doc, "doc_tep", lambda ten, byte, **_k: _tep(ten, _bao_cao_voucher(ngay, ma1, ma2), sha)), \
@@ -99,14 +99,14 @@ def _():
 	la("không thêm bút toán, phiếu, sổ cái", _so_sach(), truoc)
 
 
-@ca("v1375 bench: máy đọc lại tệp đã lưu của nguồn lỗi, giữ đường duyệt; nguồn đọc bằng bộ đọc hiện tại hay ngoài danh sách thì không đụng")
+@ca("v1378 bench: máy đọc lại tệp đã lưu của nguồn lỗi, giữ đường duyệt; nguồn đọc bằng bộ đọc hiện tại hay ngoài danh sách thì không đụng")
 def _():
 	cty, _tk, _mau = _nen()
 	ngay, ai, truoc = nowdate(), _ke_toan(), _so_sach()
 	ten, sha = [], []
 	for i in range(2):
 		so = int(frappe.generate_hash(length=6), 16) % 9000000 + 1000000
-		sha.append("kt1375-dl%s-%s" % (i, frappe.generate_hash(length=14)))
+		sha.append("kt1378-dl%s-%s" % (i, frappe.generate_hash(length=14)))
 		url = _tai(ai, "5-C4E1NPWGG2WZFA-dl%s.pdf" % i)
 		with patch.object(tep_doc, "doc_tep", lambda t, byte, so=so, s=sha[i], **_k: _tep(t, _bao_cao_grab(ngay, so), s)), \
 				patch.object(dv, "_cong_ty", return_value=cty):

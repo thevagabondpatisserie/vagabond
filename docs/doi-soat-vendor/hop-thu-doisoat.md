@@ -11,7 +11,7 @@ kế toán, giám đốc và người làm kỹ thuật sau.
 4. Xác thực: thư phải có chữ ký số DKIM hợp lệ của đúng tên miền đối tác (bảng "Người gửi tin cậy" ở Cài đặt lõi). Sai thì chặn, giữ để tra, báo Zalo.
 5. Đọc tệp đính kèm bằng các mẫu sẵn có (`doi_soat_mau`), qua đúng một lối với tải tay.
 6. Khớp tiền với ngân hàng (SePay), nối chứng từ.
-7. Đủ năm bước xanh thì máy tự xác nhận mỗi giờ (v1375, anh Việt 01/01/2027); kế toán vẫn bấm "Xác nhận đã đối soát" được khi cần ngay.
+7. Đủ năm bước xanh thì máy tự xác nhận mỗi giờ (v1378, anh Việt 01/01/2027); kế toán vẫn bấm "Xác nhận đã đối soát" được khi cần ngay.
 
 Sáu bước trên app: 1 Nhận thư, 2 Xác thực, 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Xác nhận.
 
@@ -73,11 +73,11 @@ Bật "Bật đọc hộp thư đối soát" sau khi khai đủ, rồi bấm "Th
 | Mã | Tin | Khi nào |
 |---|---|---|
 | kt_ds_thu_gia_danh | Thư đối soát giả danh bị chặn | Ngay khi đọc thư |
-| kt_ds_thieu_thu | Báo cáo đối tác quá hạn chưa về | 08:30, quá 2 tới 3 ngày làm việc, mỗi báo cáo một lần (v1375) |
+| kt_ds_thieu_thu | Báo cáo đối tác quá hạn chưa về | 08:30, quá 2 tới 3 ngày làm việc, mỗi báo cáo một lần (v1378) |
 | ht_ds_hop_thu_loi | Không đọc được hộp thư | Lỗi 2 lần liên tiếp |
 | kt_ds_tep_loi | Tệp từ thư không đọc được | Ngay khi đọc |
-| kt_ds_lech_tien | Tiền về khác số đối tác báo, máy không tìm ra lý do | 08:30, mỗi đợt một lần (v1375) |
-| kt_ds_chua_thay_tien | Chưa thấy tiền về | 08:30, quá 2 ngày làm việc, mỗi đợt một lần (v1375) |
+| kt_ds_lech_tien | Tiền về khác số đối tác báo, máy không tìm ra lý do | 08:30, mỗi đợt một lần (v1378) |
+| kt_ds_chua_thay_tien | Chưa thấy tiền về | 08:30, quá 2 ngày làm việc, mỗi đợt một lần (v1378) |
 | kt_ds_phi_cao | Phí cao hơn biểu phí hợp đồng | Ngay khi đọc báo cáo Shinhan POS |
 | kt_ds_don_thieu_erp | Giao dịch đối tác đã thu mà ERP chưa có đơn | 08:30 |
 | bgd_ds_tai_tay | Tệp tải tay chờ giám đốc duyệt | Ngay khi tải |

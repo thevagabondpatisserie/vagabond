@@ -1,6 +1,6 @@
-/* v1375 Đối soát nhà cung cấp: nguồn máy đã tự xác nhận và nguồn chờ máy xác nhận. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1375_may_tu_lo.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh1375
+/* v1378 Đối soát nhà cung cấp: nguồn máy đã tự xác nhận và nguồn chờ máy xác nhận. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1378_may_tu_lo.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh1378
  */
 'use strict';
 var VAI = ['System Manager', 'Accounts Manager', 'Accounts User'];
@@ -32,4 +32,4 @@ async function mo(t) {
 async function moCt(t) { await mo(t); await t.click('[data-dsvnct="DSN-2"]'); await t.waitForSelector('#dsvnXacNhan'); await t.waitForTimeout(500); }
 var DL = { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.doi_soat_vendor.hop_thu': HT, 'vagabond.doi_soat_vendor.ds': DS,
   'vagabond.doi_soat_vendor.chi_tiet': ct(B), 'vagabond.doi_soat_vendor.suc_khoe': { message: [] } };
-module.exports = [{ ten: 'v1375-doi-soat-ds', cho: '.gwrap', mo: mo, du_lieu: DL }, { ten: 'v1375-doi-soat-ct', cho: '.gwrap', mo: moCt, du_lieu: DL }];
+module.exports = [{ ten: 'v1378-doi-soat-ds', cho: '.gwrap', mo: mo, du_lieu: DL }, { ten: 'v1378-doi-soat-ct', cho: '.gwrap', mo: moCt, du_lieu: DL }];

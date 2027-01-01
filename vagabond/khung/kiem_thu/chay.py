@@ -1087,8 +1087,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_go_pancake_1338,
 	# v1370 bàn tự tính tiền trên điện thoại, chỗ trợ giúp vẽ lại (anh Việt 01/01/2027).
 	thu_tu_tinh_tien_1369,
-	# v1375 đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận (anh Việt 01/01/2027).
-	thu_doi_soat_may_tu_lo_1375,
+	# v1378 đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận (anh Việt 01/01/2027).
+	thu_doi_soat_may_tu_lo_1378,
 )
 
 

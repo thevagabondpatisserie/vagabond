@@ -330,7 +330,7 @@ def _():
 
 @ca("v641 tin Zalo: đúng số tiền, đúng chiều thiếu dư, không dấu gạch dài")
 def _():
-	# v1375: gom một tin mỗi sáng thay tin ngay từng đợt.
+	# v1378: gom một tin mỗi sáng thay tin ngay từng đợt.
 	t, d = T.tin_lech_tien([dict(vendor="Shinhan POS", ky="ngày 05/11", bao=12418440, nhan=12356880),
 		dict(vendor="Payoo", ky="ngày 05/11", bao=1000, nhan=1500)])
 	la("lệch", (t, d[:2]), ("Lệch tiền về: 2 đợt cần hỏi đối tác", [

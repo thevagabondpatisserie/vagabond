@@ -44,7 +44,7 @@ def _():
 	la("18:00 báo GrabFood", _thieu(18), ["GrabFood"])
 
 
-@ca("v1375 lịch thư: chỉ còn MỘT lượt nhắc 08:30 mỗi sáng, không nhắc trong ngày lúc thư còn đang tới")
+@ca("v1378 lịch thư: chỉ còn MỘT lượt nhắc 08:30 mỗi sáng, không nhắc trong ngày lúc thư còn đang tới")
 def _():
 	la("không còn lượt nhắc riêng trong ngày", _gio_nhac("nhac_thieu_thu"), [])
 	la("một lượt 08:30", _gio_nhac("nhac_sang"), [(8, 30)])

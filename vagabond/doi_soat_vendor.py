@@ -1350,7 +1350,7 @@ def _tien_ve(nguon):
 
 
 def _voucher_lam_lai(nguon, can_ve, x, ngay_ve):
-	"""v1375: tiền GrabFood thiếu đúng bằng lượt voucher Dine-Out bị làm lại
+	"""v1378: tiền GrabFood thiếu đúng bằng lượt voucher Dine-Out bị làm lại
 	(khop.giai_thich_voucher). Đủ dấu thì nguồn tính là đã thấy tiền, lượt bỏ đi ghi
 	"Không áp dụng" kèm lý do, không bắt ai tìm bill cho nó. Chỉ đổi trạng thái đối
 	soát, không tạo chứng từ. Trả (trạng thái, [giao dịch], ghi chú) hoặc None."""
@@ -1404,7 +1404,7 @@ def _vao_tien_ve(nguon):
 
 def _ky_tien_ve(nguon):
 	"""(từ, đến) để so với ngày ghi trong nội dung chuyển khoản. Shinhan ghi ngày TRẢ
-	TIỀN nên lấy ngày tiền về của báo cáo (v1375); đối tác khác ghi ngày của kỳ bán."""
+	TIỀN nên lấy ngày tiền về của báo cáo (v1378); đối tác khác ghi ngày của kỳ bán."""
 	if khop.nhom_tien_ve(nguon.mau or "") == "shinhan":
 		n = str(nguon.ngay_tien_ve or "")
 		return (n, n) if n else None
@@ -1511,7 +1511,7 @@ def _chan_ke_toan():
 
 def _ma_chuyen(nguon):
 	"""Mã đợt trả OnePay (PVS...) đọc từ tab Summary của thông báo tạm ứng, lưu
-	trong du_lieu.them.ma_chuyen lúc nhận tệp. Shinhan (v1375): các máy thẻ (MID) có
+	trong du_lieu.them.ma_chuyen lúc nhận tệp. Shinhan (v1378): các máy thẻ (MID) có
 	trong báo cáo, cách nhau dấu phẩy. Rỗng khi không có."""
 	try:
 		them = (json.loads(getattr(nguon, "du_lieu", None) or "{}") or {}).get("them") or {}
@@ -2267,7 +2267,7 @@ def quet_moi_gio():
 		frappe.log_error(frappe.get_traceback(), "Đối soát: máy xác nhận nguồn đủ năm bước")
 
 
-# v1375 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"): bộ đọc tệp sửa xong thì
+# v1378 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"): bộ đọc tệp sửa xong thì
 # trước đây phải có người bấm Đọc lại từng nguồn, nên 55 báo cáo nằm lỗi từ tháng 10
 # dù mẫu đọc đã sửa từ tháng 11. Nay mỗi giờ máy tự đọc lại, mới nhất trước; mỗi nguồn
 # một lần cho mỗi phiên bản bộ đọc (ô phien_ban), nên không lặp mãi.
@@ -2429,7 +2429,7 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 # v647 (10/11/2026): tiền về sau lúc đọc báo cáo (ShopeeFood về trưa hôm sau) thì
 # nguồn kẹt "Chưa thấy tiền về" vì _tien_ve chỉ chạy lúc đọc hay khi bấm đối
 # chiếu lại. Lượt mỗi giờ dò lại các nguồn còn chờ tiền.
-# v1375: 120 ngày, để tiền đã về từ lâu mà máy chưa biết cách khớp (Shinhan trả hai
+# v1378: 120 ngày, để tiền đã về từ lâu mà máy chưa biết cách khớp (Shinhan trả hai
 # khoản) tự khớp được; nguồn khớp rồi thì ra khỏi hàng nên lượt sau nhẹ lại.
 NGAY_DO_LAI = 120
 TOI_DA_DO_LAI = 300
