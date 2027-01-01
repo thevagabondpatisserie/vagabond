@@ -647,7 +647,8 @@ def viec(nguoi, vai):
 		for r in cho:
 			if r["canh_bao"]:
 				v = vtd.dong_viec("xe_giao", r["name"], "Xem lại khoản khai", r["canh_bao"][0], str(r["ngay"]), False)
-				v.update({"tt": "cho_duyet", "tieu_de": "%s %s đ, %s" % (r["loai"], so_vn(r["so_tien"]), r["ten_nguoi"]), "muc": "duyet"})
+				v.update({"tt": "cho_duyet", "tieu_de": "%s %s đ, %s" % (r["loai"], so_vn(r["so_tien"]), r["ten_nguoi"]), "muc": "duyet",
+					"ben_cho": "Kế toán"})  # Thu mua, Kế toán duyệt; giám đốc không phải bấm
 				ra.append(v)
 	return ra
 

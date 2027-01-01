@@ -12,10 +12,13 @@ from pathlib import Path
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 frappe = gia_lap()
+if not hasattr(frappe.utils, "get_url"):
+	frappe.utils.get_url = lambda *a, **k: "https://vagabond.test"
 from vagabond import ho_so_tt as hs  # noqa: E402
 from vagabond import hom_nay_gd as G  # noqa: E402
 from vagabond import hom_nay_gd_thuan as H  # noqa: E402
 from vagabond import nhac_duyet_ns as nd  # noqa: E402
+from vagabond import so_xe as sx  # noqa: E402
 from vagabond import viec_can_lam as vcl  # noqa: E402
 
 GOC = Path(__file__).resolve().parents[3]
@@ -125,13 +128,36 @@ def _khong_cat():
 	la("đơn tặng còn chờ quản lý tại quầy chưa phải việc của giám đốc", ([x["ma"] for x in c["ds"]], c["khac_ai"]), (["B", "C", "D"], ["Quản lý tại quầy"]))
 
 
+@ca("v1381 khoản khai chi phí xe chờ duyệt là việc của Kế toán: giám đốc không thấy trong Anh cần quyết, Kế toán vẫn thấy; câu Nên làm đúng từng việc của xe")
+def _khoan_xe():
+	def canh_bao(ds):
+		for r in ds:
+			r.update({"ten_nguoi": "Người khai", "canh_bao": ["Có thể khai hai lần, giống khoản CPVD-GIA-01."] if r["name"] == "CPVD-GIA-02" else []})
+	khoan = [frappe._dict(name="CPVD-GIA-%02d" % i, shipper="nv@example.test", ngay="2026-12-31", loai="Xăng xe", so_tien=50000, xe="") for i in (1, 2)]
+	muc = [{"k": k, "ten": k, "tt": sx.QUA, "cau": "", "han": "2026-12-30"} for k in ("nhot", "bao_hiem", "kiem_dinh")]
+	han = {"XE-GIA": {"muc": muc, "moc": [(sx.ngay("2026-01-01"), 100)], "xe": {}}}
+	with um.patch.object(sx, "ds_xe", lambda: {"XE-GIA": {}}), um.patch.object(sx, "nguoi_giu", lambda ds: {"XE-GIA": {"user": "giu@example.test"}}), \
+			um.patch.object(sx, "han_ca_doi", lambda *a: han), um.patch.object(sx, "ten_xe", lambda x: "Xe giả"), um.patch.object(sx, "nowdate", lambda: "2027-01-01"), \
+			um.patch.object(sx, "cho_man_chi_phi", canh_bao), um.patch.object(frappe, "get_all", lambda *a, **k: [frappe._dict(x) for x in khoan]):
+		kt, giu = sx.viec("kt@example.test", {"Accounts User"}), sx.viec("giu@example.test", set())
+	la("chỉ khoản có cảnh báo, chờ Kế toán", [(x["ma"], x["muc"], x.get("ben_cho")) for x in kt], [("CPVD-GIA-02", "duyet", "Kế toán")])
+	c = H.cho_anh(kt, [])
+	la("giám đốc không phải quyết", (c["tong"], c["khac"], c["khac_ai"]), (0, 1, ["Kế toán"]))
+	with um.patch.object(vcl, "la_giam_doc", lambda vai: False):
+		la("Kế toán vẫn thấy trong Việc cần làm", [x["ma"] for x in vcl.tach_cho_giam_doc(kt, {"Accounts User"})[0]], ["CPVD-GIA-02"])
+	cau = {x["muc"]: x["de_xuat"] for x in H.cho_anh(giu, [])["ds"]}
+	la("việc của người giữ xe", sorted(cau), ["bao_hiem", "kiem_dinh", "km", "nhot"])
+	la("mỗi việc một câu, việc không có câu riêng thì theo loại", (len(set(cau.values())), cau["nhot"]), (4, H.NEN_LAM["xe_giao"]))
+	dung("khoản khai thì xem rồi duyệt, không bảo mang xe đi làm", "duyệt" in H.nen_lam(kt[0]) and "Mang xe" not in H.nen_lam(kt[0]))
+
+
 @ca("v1310 bộ phận: mọi con số vàng, đỏ đều có câu nên làm gì; xanh và chưa đọc được thì không")
 def _bo_phan():
 	ma = {x[0] for x in H.CHI_SO} | {"viec_ca", "kiem_banh"}
 	la("đủ câu cho mọi mã", sorted(ma - set(H.DE_XUAT_BP)), [])
 	bp = H.bo_phan({"chat": 6, "don_treo": 0, "dat_ban": None}, H.viec_ca(1, 2))
 	la("câu theo màu", [(d["ma"], bool(d["de_xuat"])) for b in bp for d in b["dong"]], [("chat", True), ("don_treo", False), ("dat_ban", False), ("viec_ca", True)])
-	cau = list(H.DE_XUAT_BP.values()) + list(H.NEN_LAM.values()) + [H.NEN_LAM_CHUNG]
+	cau = list(H.DE_XUAT_BP.values()) + list(H.NEN_LAM.values()) + list(H.NEN_LAM_MUC.values()) + [H.NEN_LAM_CHUNG]
 	la("câu ngắn, đọc một hơi", [x for x in cau if len(x) > 125 or not x.endswith(".")], [])
 	thay = {x[0] for x in vcl.LOAI_PHIEU if vcl.thay_duoc(x[0], {"Giám đốc"}) or vcl.thay_duoc(x[0], {"AP Giám đốc"})} | set(vcl.VIEC_HE_TRONG)
 	la("mọi loại việc giám đốc thấy được đều có câu riêng", sorted(thay - set(H.NEN_LAM) - {"ho_so_tt"}), [])
