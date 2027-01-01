@@ -28,6 +28,7 @@ def _muc_d():
 	tron = [re.sub(r"<[^>]*>", "", m).lower() for m in mau]
 	la("vị, cách giữ không ghi cứng, phải lấy từ tư liệu", [m for m in tron if re.search(r"trái cây|chocolate|dâu|cà phê|nhẹ|béo|chua|tủ mát|\d", m)], [])
 	la("không hỏi giờ, địa chỉ trước ngày nhận", [m for m in tron if re.search(r"mấy giờ|địa chỉ", m)], [])
+	la("câu mẫu không đoán khách là chị hay anh, không gọi mình", [m for m in tron if re.search(r"\b(anh|chị|mình)\b", m)], [])
 	la("câu mẫu đúng hình dáng skill", [(m, SK.loi_dang(m)) for m in mau if SK.loi_dang(m) or len(m) > 160 or m.count("?") > 1], [])
 
 
