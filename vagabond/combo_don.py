@@ -119,6 +119,12 @@ def theo_mon(p):
 	return ra
 
 
+def chia_dong(sl, gia, giam):
+	"""THUẦN. [(số lượng, đơn giá)] của một dòng bánh sau khi trừ `giam` đồng: không chia hết thì tách dòng để tổng đúng từng đồng."""
+	moi, du = divmod(giam, sl)
+	return [(n, g) for n, g in ((sl - du, gia - moi), (du, gia - moi - 1)) if n]
+
+
 def cau_loi(p):
 	"""THUẦN. Combo chưa được giảm: Sales phải sửa món hoặc bỏ combo, vì khách đã được báo giá combo."""
 	if (p or {}).get("thanh_toan") == "hang_tang":
@@ -212,7 +218,7 @@ def tim(chu=None):
 
 def khi_ghi_so_hoa_don(doc, method=None):
 	"""Hook Sales Invoice on_submit: ghi lượt bán combo của đơn Sales lên, để báo cáo Khuyến mãi đếm chung với quầy. Ghi lúc
-	hoá đơn vào sổ vì tới đó đơn mới hết sửa, hết huỷ. Không chặn ghi sổ."""
+	hoá đơn vào sổ vì tới đó đơn mới hết sửa, hết huỷ. Không chặn ghi sổ, không commit: hook sau hỏng thì hoá đơn và lượt bán phải lùi cùng nhau."""
 	try:
 		ma = str(doc.get("custom_pancake_id") or "").strip()
 		if not ma or doc.get("is_return"):
@@ -224,6 +230,6 @@ def khi_ghi_so_hoa_don(doc, method=None):
 			return
 		from vagabond import khuyen_mai as K
 
-		K.ghi_su_dung({"ap": ap}, doc.name, QUAY, KENH, p.get("ten"), p.get("sdt"), doc.posting_date, ghi_chu="Combo trên đơn %s" % ma)
+		K.ghi_su_dung({"ap": ap}, doc.name, QUAY, KENH, p.get("ten"), p.get("sdt"), doc.posting_date, ghi_chu="Combo trên đơn %s" % ma, commit=False)
 	except Exception:
 		frappe.log_error(title="Vagabond: chưa ghi lượt combo của đơn đặt", message=frappe.get_traceback())

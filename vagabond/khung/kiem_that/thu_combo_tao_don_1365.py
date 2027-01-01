@@ -3,35 +3,67 @@
 
   1. Lên đơn có combo và món lẻ: tổng đơn đúng giá combo, món ngoài combo giữ nguyên giá, Vận đơn đúng bánh, đúng tiền thu.
   2. Combo hết hạn sau khi lên đơn: sửa đơn giữ số đã giảm; thêm bộ mới hay bớt bánh thì báo, không tự giảm.
-  3. H10.5: hoá đơn nháp bằng đúng tổng đơn, từng dòng đúng đơn giá, không bút toán; ghi sổ thì có đúng một lượt bán combo.
+  3. H10.5: hoá đơn nháp bằng đúng tổng đơn, từng dòng đúng đơn giá, không bút toán; ghi sổ thật thì sổ cái đúng tài khoản,
+     đúng chiều, cân, và có đúng một lượt bán combo; hook không commit giữa lúc ghi sổ.
+  4. Phiếu đặt ERP (Sales Order) của đơn có combo: giảm nằm ở dòng bánh trong combo, món lẻ và phí giao giữ giá.
 Món, combo, ngày giao mười năm sau do ca tạo, không commit, không ra mạng (_canh)."""
 
 import json
+import traceback
 from unittest.mock import patch
 
 import frappe
 from frappe.utils import flt, today
 
-from vagabond import combo_don, khuyen_mai
+from vagabond import ban_hang, combo_don, khuyen_mai, the_pancake
 from vagabond import cua_don as C
 from vagabond import don_erp as E
 from vagabond import hop_thu_don as D
 from vagabond import sua_don as SD
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
-from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _ban_nhap, _khach, _lap, _mau_thue
 from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _keo, _len, _nhap, _p, _sua, _vd, nem
 
 
 def _combo(a, b, **k):
-	"""Combo 2 vị, mỗi vị 4 miếng, 900.000; mua lẻ 4 x 150.000 + 4 x 100.000 = 1.000.000. Gọi trong _canh (commit đã khoá)."""
+	"""Combo chọn 2 trong 3 vị, mỗi vị 4 miếng, 900.000; mua lẻ 4 x 150.000 + 4 x 100.000 = 1.000.000. Gọi trong _canh (commit đã khoá)."""
+	c = _banh(150000)
 	return khuyen_mai.luu_combo(json.dumps(dict({"ten": "Combo Kiểm 1365 " + frappe.generate_hash(length=5), "bat": 1, "kieu": "Gia tron goi", "gia_combo": 900000,
 		"nhom": [{"ten": "Vị bánh", "chon_toi_thieu": 2, "chon_toi_da": 2}],
-		"dong": [{"item_code": a, "so_luong": 4, "gia_goc": 150000, "nhom": "Vị bánh"}, {"item_code": b, "so_luong": 4, "gia_goc": 100000, "nhom": "Vị bánh"}]}, **k)))["ma"]
+		"dong": [{"item_code": a, "so_luong": 4, "gia_goc": 150000, "nhom": "Vị bánh"}, {"item_code": b, "so_luong": 4, "gia_goc": 100000, "nhom": "Vị bánh"},
+			{"item_code": c, "so_luong": 4, "gia_goc": 150000, "nhom": "Vị bánh"}]}, **k)))["ma"]
 
 
 def _chon(cb, a, b, so_bo=1):
 	return [{"ma": cb, "so_bo": so_bo, "chon": [{"nhom": "Vị bánh", "item_code": a}, {"nhom": "Vị bánh", "item_code": b}]}]
+
+
+def _ghi_so(si, tong):
+	"""Kế toán ghi sổ THẬT hoá đơn nháp, rồi đọc sổ cái đối chiếu: Nợ phải thu đúng khách, Có doanh thu và thuế, cân."""
+	if not frappe.db.exists("Mode of Payment", the_pancake.PT_THE):
+		frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": the_pancake.PT_THE, "type": "Bank"}).insert(ignore_permissions=True)
+	frappe.db.set_value("Sales Invoice", si.name, {"vgb_pt_thanh_toan": the_pancake.PT_THE,
+		"vgb_ma_tham_chieu": "Z" + frappe.generate_hash(length=4).upper() + "7"}, update_modified=False)
+	si.reload()
+	ban_hang._chuan_bi_ghi_so(si)
+	si.flags.ignore_permissions = True
+	commit = []
+	with patch.object(frappe.db, "commit", lambda *a, **k: commit.append("".join(traceback.format_stack()))):
+		khong_nem("ghi sổ hoá đơn", si.submit)
+	la("hook combo không commit giữa lúc ghi sổ", [c for c in commit if "combo_don.py" in c], [])
+	si.reload()
+	la("đã ghi sổ", si.docstatus, 1)
+	gl = frappe.get_all("GL Entry", filters={"voucher_type": "Sales Invoice", "voucher_no": si.name, "is_cancelled": 0},
+		fields=["account", "debit", "credit", "party"])
+	rong = lambda tk: round(sum(flt(r.credit) - flt(r.debit) for r in gl if r.account in tk))  # noqa: E731
+	dt, thue = {i.income_account for i in si.items}, {t.account_head for t in si.taxes}
+	la("Nợ phải thu đúng khách, đúng giá combo", [(r.account, r.party, flt(r.debit), flt(r.credit)) for r in gl if r.party], [(si.debit_to, si.customer, float(tong), 0.0)])
+	la("Nợ bằng Có", round(sum(flt(r.debit) for r in gl), 2), round(sum(flt(r.credit) for r in gl), 2))
+	la("doanh thu bên Có bằng tiền bánh trước thuế", rong(dt), round(sum(flt(i.base_net_amount) for i in si.items)))
+	la("thuế bên Có bằng thuế trên hoá đơn", rong(thue), round(sum(flt(t.base_tax_amount_after_discount_amount) for t in si.taxes)))
+	dung("có doanh thu và có thuế, cộng lại bằng số khách trả", rong(dt) > 0 and rong(thue) > 0 and abs(rong(dt) + rong(thue) - tong) <= 1)
+	la("không tài khoản lạ", {frappe.db.get_value("Account", r.account, "root_type") for r in gl if r.account not in dt | thue | {si.debit_to} and abs(flt(r.debit) - flt(r.credit)) > 1}, set())
 
 
 def _dong(ma_don):
@@ -49,7 +81,7 @@ def _len_don():
 	with _canh():
 		cb = _combo(a, b)
 		x = [c for c in D.tim_mon("Combo Kiểm 1365", 1) if c.get("combo") and c["name"] == cb]
-		la("combo trong ô Thêm món, đủ vị để chọn", [(c["gia_combo"], sorted(m["item_code"] for m in c["nhom_ds"][0]["mon"])) for c in x], [(900000, sorted([a, b]))])
+		la("combo trong ô Thêm món, đủ vị để chọn", [(c["gia_combo"], len(c["nhom_ds"][0]["mon"]), {a, b} <= {m["item_code"] for m in c["nhom_ds"][0]["mon"]}) for c in x], [(900000, 3, True)])
 		dung("màn đời cũ không nhận combo", not any(c.get("combo") for c in D.tim_mon("Combo Kiểm 1365")))
 		mon = [{"ma": a, "sl": 4}, {"ma": b, "sl": 4}, {"ma": le, "sl": 1}]
 		thieu = _nhap(_p(a, mon=[{"ma": a, "sl": 3}, {"ma": b, "sl": 4}], combo=_chon(cb, a, b)))
@@ -98,8 +130,6 @@ def _sua_don():
 
 @ca("v1365 H10.5 hoá đơn nháp của đơn có combo: đúng bánh, đúng số lượng, tổng bằng tổng đơn, đồng bộ lại không đôi, không bút toán; hoá đơn ghi sổ thì có đúng một lượt bán combo đúng tiền giảm")
 def _hoa_don():
-	from vagabond import ban_hang
-
 	a, b, le, ct = _banh(150000), _banh(100000), _banh(70000), nen.cong_ty()
 	with _canh():
 		cb = _combo(a, b)
@@ -127,6 +157,27 @@ def _hoa_don():
 		dung("nối vào lúc ghi sổ hoá đơn", "vagabond.combo_don.khi_ghi_so_hoa_don" in str(frappe.get_hooks("doc_events").get("Sales Invoice", {}).get("on_submit")))
 		loc = {"hoa_don": si.name, "loai": "Combo"}
 		la("còn nháp thì chưa tính lượt", frappe.db.count("Vagabond CTKM Su Dung", loc), 0)
-		combo_don.khi_ghi_so_hoa_don(si)
+		_ghi_so(si, 970000)
+		la("ghi sổ xong có ngay một lượt", frappe.db.count("Vagabond CTKM Su Dung", loc), 1)
 		combo_don.khi_ghi_so_hoa_don(si)
 		la("một lượt, đúng combo, đúng tiền", [(x.combo, flt(x.tien_giam), x.quay) for x in frappe.get_all("Vagabond CTKM Su Dung", filters=loc, fields=["combo", "tien_giam", "quay"])], [(cb, 100000.0, "SALES")])
+
+
+@ca("v1365 H10.5 phiếu đặt ERP của đơn có combo: giảm nằm đúng dòng bánh trong combo, món lẻ và phí giao giữ giá, tổng bằng thẻ Tạo đơn, không bút toán")
+def _phieu_dat():
+	a, b, le, phi, ct = _banh(150000), _banh(100000), _banh(70000), _banh(30000), nen.cong_ty()
+	with _canh():
+		cb = _combo(a, b, gia_combo=899999)
+		mon = [{"ma": a, "sl": 4, "gia": 150000}, {"ma": b, "sl": 4, "gia": 100000}, {"ma": le, "sl": 1, "gia": 70000}]
+		p = combo_don.gan(dict(_ban_nhap(a), mon=mon, giam=0, combo=_chon(cb, a, b)))
+		la("combo tính đúng, không chia hết", [(c["giam"], c["loi"]) for c in p["combo"]], [(100001, "")])
+		so = _lap("KT1365-" + frappe.generate_hash(length=12), p, _khach(), _mau_thue(ct), phi)
+		if not so:
+			return
+		tien = {}
+		for i in so.items:
+			tien[i.item_code] = tien.get(i.item_code, 0) + flt(i.amount)
+		la("tiền từng dòng đúng tới đồng", tien, {a: 539999.0, b: 360000.0, le: 70000.0, phi: 30000.0})
+		la("không còn giảm chung rải sang món lẻ", flt(so.discount_amount), 0.0)
+		la("tổng phiếu, đã ghi", (flt(so.rounded_total) or flt(so.grand_total), so.docstatus), (999999.0, 1))
+		la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)

@@ -173,3 +173,50 @@ def _():
 	p = _p(_tinh())
 	la("ghi", chay(p), [[("CB1", 140000)]])
 	la("không ghi", [chay(p, is_return=1), chay(p, co=True), chay(_p([])), chay(dict(p, thanh_toan="hang_tang"))], [[], [], [], []])
+
+
+@ca("v1365 phiếu đặt ERP: giảm combo hạ đơn giá bánh trong combo, món lẻ và phí giao giữ giá; giảm thêm vẫn là giảm chung; lẻ đồng thì tách dòng")
+def _():
+	from vagabond import don_chat_erp as dce
+
+	def xem(p):
+		d, tien = dce.dong_phieu_dat(dict(p, ngay="2027-01-05"), "PHI"), {}
+		for x in d["dong"]:
+			tien[x["item_code"]] = tien.get(x["item_code"], 0) + x["qty"] * x["rate"]
+		la("cộng dòng trừ giảm chung bằng tổng thẻ", sum(tien.values()) - d["giam"], d["tong"])
+		return d, tien
+
+	le = {"ma": "LE", "sl": 2, "gia": 70000, "ten": "Lẻ"}
+	c = _tinh()
+	goc = xem(_p([], (A, B, le)))[1]
+	d, tien = xem(_p(c, (A, B, le), giam=20000))
+	la("chỉ còn giảm Sales gõ", d["giam"], 20000)
+	la("món lẻ, phí giao giữ giá", (tien["LE"], tien["PHI"]), (140000, 30000))
+	la("giảm đúng vào bánh trong combo", {m: goc[m] - tien[m] for m in (A["ma"], B["ma"])}, C.theo_mon(_p(c, (A, B, le))))
+	dung("giá gốc còn nguyên để đối chiếu", {x["item_code"]: x["price_list_rate"] for x in d["dong"]}[A["ma"]] == A["gia"])
+	d, tien = xem(_p([dict(c[0], giam=100001)], (A, B, le)))
+	dung("lẻ đồng: giá nguyên, tách dòng, tổng đúng", d["giam"] == 0 and all(isinstance(x["rate"], int) for x in d["dong"]) and len(d["dong"]) > 4)
+
+
+@ca("v1365 ghi lượt combo từ hook ghi sổ: không commit giữa chừng; quầy gọi như cũ thì vẫn commit")
+def _():
+	from vagabond import khuyen_mai as K
+
+	class Doc:
+		def insert(self, **k):
+			return self
+
+	class HD(dict):
+		name, posting_date = "HD-THU", "2027-01-02"
+
+	dem, ghi = [], []
+	with um.patch.object(C.frappe.db, "get_value", lambda dt, *a, **b: json.dumps(_p(_tinh())) if dt == "Vagabond Don Hop Thu" else 0, create=True), \
+			um.patch.object(C.frappe.db, "exists", lambda *a, **b: False, create=True), um.patch.object(C.frappe.db, "set_value", lambda *a, **b: None, create=True), \
+			um.patch.object(C.frappe.db, "commit", lambda *a, **b: dem.append(1), create=True), \
+			um.patch.object(C.frappe, "get_doc", lambda d, *a: ghi.append(d["combo"]) or Doc(), create=True), \
+			um.patch.object(K, "now_datetime", lambda: "2027-01-02 10:00:00"), um.patch.object(K, "getdate", lambda d: d), \
+			um.patch.object(C.frappe, "session", um.Mock(user="kt@thu.vn"), create=True):
+		C.khi_ghi_so_hoa_don(HD(custom_pancake_id="VGB-THU"))
+		la("hook: ghi lượt, không commit", (ghi, dem), (["CB1"], []))
+		K.ghi_su_dung({"ap": [{"loai": "combo", "ma": "CB2", "giam": 1}]}, "HD2", ngay="2027-01-02")
+		la("quầy: ghi lượt, có commit", (ghi, dem), (["CB1", "CB2"], [1]))

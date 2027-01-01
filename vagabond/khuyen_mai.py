@@ -1402,11 +1402,12 @@ def xem_truoc(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 # --------------------------------------------------------------- ghi vet dung
 
 def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
-                ngay=None, cach_duyet="", ghi_chu=""):
+                ngay=None, cach_duyet="", ghi_chu="", commit=True):
 	"""Ghi vet moi chuong trinh da ap len mot hoa don, va tieu ma voucher.
 
 	Goi tu ban_hang.tao_don_tay SAU khi hoa don da luu thanh cong. Neu ghi vet
 	loi thi chi log, khong lam hong hoa don - tien da thu cua khach roi.
+	commit=False: goi tu hook dang ghi so (combo_don), giao dich do Frappe giu toi khi ghi so xong.
 	"""
 	ngay = str(getdate(ngay or nowdate()))
 	so = re.sub(r"\D", "", str(sdt or ""))
@@ -1471,7 +1472,8 @@ def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
 				_dem_lai_lo(v.lo)
 		except Exception:
 			frappe.log_error(title="Vagabond: tieu ma voucher", message=frappe.get_traceback())
-	frappe.db.commit()
+	if commit:
+		frappe.db.commit()
 
 
 def _dem_lai_lo(lo):
