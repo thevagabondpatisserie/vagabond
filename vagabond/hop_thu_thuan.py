@@ -343,13 +343,14 @@ def _dk_tt(tt, nguoi, bay_gio_sql):
 	return ("not ifnull((%s), 0)" if tru else "(%s)") % c, [v for x in ds for v in mot[x][1]]
 
 
-def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sdt="", sales=""):
+def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sdt="", sales="", don=()):
 	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
 
 	Mọi bộ lọc chạy trong SQL để số đếm và danh sách khớp nhau trên ĐỦ dữ
 	liệu (sổ mẫu lỗi loại 2), không lọc sau khi đã cắt trang.
 	nguoi: người đang xem. Chat Zalo riêng chỉ ra khi nguoi đúng là chủ; nguoi rỗng thì loại hẳn (v1144).
 	bay_gio_sql: chuỗi 'YYYY-MM-DD HH:MM:SS' giờ của site.
+	don: mã các hội thoại của đơn đang tìm (tim_tin.ht_theo_don), chỉ có nghĩa khi đang tìm.
 	"""
 	dk, ts = ["ifnull(h.luu_tru, 0) = 0", DK_RIENG], [nguoi or ""]
 	if kenh:
@@ -389,14 +390,19 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sd
 		ts.extend(p)
 	tim = str(tim or "").strip()
 	if tim:
-		so = re.sub(r"\D", "", tim)
+		so, c = re.sub(r"\D", "", tim), []
 		if len(so) >= 4 and re.match(r"^[\d\s+.\-]+$", tim):
-			dk.append("h.sdt like %s")
+			c.append("h.sdt like %s")
 			ts.append("%" + so[-9:] + "%")
 		else:
 			for t in tim.split()[:5]:
-				dk.append("(h.ten_hien like %s or h.tin_cuoi like %s)")
+				c.append("(h.ten_hien like %s or h.tin_cuoi like %s)")
 				ts.extend(["%" + t + "%", "%" + t + "%"])
+		c = " and ".join(c)
+		if don:
+			c = "((%s) or h.name in (%s))" % (c, ", ".join(["%s"] * len(don)))
+			ts.extend(don)
+		dk.append(c)
 	return " and ".join(dk), ts
 
 

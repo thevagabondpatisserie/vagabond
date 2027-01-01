@@ -4058,6 +4058,27 @@ Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
 - Tin cũ trước lúc bật kênh: xem ở Pancake.
 
+## Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Từ khoá: tìm tin nhắn, tìm kiếm trong chat, tìm nội dung, tìm lại thông tin, từ khoá, mã đơn, tìm khách theo đơn, không thấy hội thoại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Việc khác]], [[Tìm trong cuộc chat]] |
+
+**Tìm chữ trong một cuộc chat**
+1. Mở cuộc chat, bấm dấu ba chấm ([[Việc khác]]), chọn [[Tìm trong cuộc chat]]. Máy tính màn rộng có sẵn nút kính lúp cạnh đó.
+2. Gõ từ hai chữ trở lên. Không dấu cũng ra, số điện thoại viết liền hay cách đều ra.
+3. Bấm một kết quả: khung chat cuộn tới đúng tin đó và viền sáng lên. Tin ở xa thì hệ thống tự mở phần cũ.
+
+**Tìm cuộc chat theo mã đơn**
+1. Ở danh sách hội thoại, gõ mã đơn vào ô tìm, ví dụ VGB2612E0123, hoặc chỉ E0123. Đơn đặt trên web thì gõ cả mã, ví dụ DW-2612-00123.
+2. Ra cuộc chat đã lên đơn đó. Đơn lên ngoài Madeleine thì ra cuộc chat có số điện thoại của người đặt.
+
+**Lưu ý**
+- Đang tìm thì danh sách xem mọi ngày. Xoá chữ thì về khoảng ngày trước đó.
+- Khách nhắn nhiều kênh đã gộp: tìm một lần ra tin của mọi kênh.
+- Ô tìm ở danh sách không tìm chữ trong tin nhắn. Tìm chữ thì mở cuộc chat rồi tìm.
+
 ## Biết khách đã xem tin nhắn của tiệm
 Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lời, nhắc lại khách
 

@@ -1166,6 +1166,7 @@ CUA_NGO = {
 	"hop_thu_tro_ly.py": ["soan_lai"],
 	# v1060 Gộp các kênh của cùng khách: Sales bấm Gộp hay Không phải ở đầu khung chat; cả hai kiểm vai Sales.
 	"gop_kenh.py": ["gop", "khong_gop"],
+	"tim_tin.py": ["trong_chat"],
 	"khach_cho.py": ["tiep"],
 	# v772 Gợi ý cho Sales: doi_loai (Sales chọn loại chat), ai_cho (thẻ Tạo đơn hỏi phần tự điền); cả hai kiểm vai Sales. v777 #716: don_truoc (nút Dùng lại đơn trước).
 	# v1227 nút Bánh có sẵn ở màn Đơn hàng: chỉ đọc Kiểm bánh, cùng nhóm người với Đơn hàng (so_don._kiem_quyen).
