@@ -266,7 +266,7 @@ def _bo_phieu_nhap_tay(don):
 			continue
 		if any(r.get("purchase_order") != don for r in pr.items):
 			frappe.throw("Phần giao dư đang nằm chung phiếu nhập nháp %s với hàng khác. Nhờ Kho đếm rồi ghi sổ phiếu đó." % ten)
-		chung_tu.danh_dau_huy(pr, "Máy nhập kho phần giao dư bằng phiếu khác")
+		chung_tu.danh_dau_huy(pr, "Máy nhập kho phần giao dư bằng phiếu khác", chot=False)
 
 
 def _kiem_goc(po):

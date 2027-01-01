@@ -124,6 +124,25 @@ def _tin():
 	dung("mở thẳng phiếu", k["link"].endswith("/nhap-kho?mo=PNK-GIA"))
 
 
+@ca("v1385 bỏ phiếu nháp của phần giao dư nằm trong giao dịch duyệt: không tự chốt, nhập hỏng thì lùi được cả (Codex #1475)")
+def _bo_nhap_tay():
+	from vagabond import bao_ve_hddt, chung_tu, nhan_du
+
+	class D(dict):
+		def __init__(self, **k):
+			super().__init__(k)
+			self.__dict__.update(k)
+	chot, ghi = [], []
+	db = type("B", (), {"set_value": staticmethod(lambda dt, ten, gt, *a, **k: ghi.append((ten, gt["vgb_huy"]))), "commit": staticmethod(lambda: chot.append(1))})()
+	phieu = lambda: D(doctype="Purchase Receipt", name="PNK-GIA", docstatus=0, items=[D(purchase_order="DM-GIA")])
+	with patch.object(frappe, "db", db, create=True), patch.object(frappe, "get_all", lambda *a, **k: ["PNK-GIA"]), \
+			patch.object(frappe, "get_doc", lambda *a, **k: phieu()), patch.object(chung_tu, "_ghi_vet", lambda *a: None), patch.object(bao_ve_hddt, "chan_huy", lambda d: None):
+		nhan_du._bo_phieu_nhap_tay("DM-GIA")
+		la("đã bỏ phiếu, chưa chốt giao dịch", (ghi, chot), ([("PNK-GIA", 1)], []))
+		chung_tu.danh_dau_huy(phieu(), "bỏ")
+		la("nút huỷ phiếu thường vẫn chốt ngay như cũ", chot, [1])
+
+
 @ca("v1385 màn Nhập kho thật: hai khối, lọc, điền sẵn số hoá đơn, mất mạng không giấu phiếu, mở thẳng từ tin")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "may_lo_nhap_kho_1385.js")], capture_output=True, text=True, timeout=110)
