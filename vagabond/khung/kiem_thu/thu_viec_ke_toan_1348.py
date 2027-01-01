@@ -1,0 +1,112 @@
+# -*- coding: utf-8 -*-
+"""Ca kiểm v1348: bước chờ Kế toán hiện ở màn Việc cần làm của đúng người (anh Việt 01/01/2027: "Cứ tới bước
+nào của người nào thì nó phải hiện vào đúng màn cần làm của người đó chứ"). Dữ liệu giả."""
+
+import json
+import os
+import shutil
+import subprocess
+import unittest.mock as um
+
+import frappe
+
+from vagabond import but_toan_nhap as BN
+from vagabond import viec_can_lam as V
+from vagabond import viec_ke_toan as K
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+NAY = "2027-01-10"
+
+
+def _k(**k):
+	return dict({"chieu": "ra", "nhom": "khac", "ten_nhom": "Chưa rõ nội dung", "ngay": "2027-01-09", "tien": 100000, "may_soan": 0}, **k)
+
+
+@ca("v1348: khoản máy soạn sẵn gom một dòng chờ duyệt; khoản phải tự làm gom theo chiều và nhóm, cộng đúng tiền")
+def _sao_ke():
+	ds = [_k(may_soan=1), _k(may_soan=1, chieu="vao", nhom="doi_tac", tien=50000), _k(), _k(ngay="2027-01-05", tien=7000), _k(chieu="vao", ten_nhom="Chưa rõ nguồn")]
+	ra = K.gom_sao_ke(ds, NAY)
+	la("dòng", [(d["tieu"], d["so"], d["tien"], d["tt"], d["chieu"], d["nhom_sk"]) for d in ra], [
+		("2 khoản máy soạn sẵn, chờ Duyệt", 2, 150000, "cho_duyet", "", ""),
+		("2 khoản tiền ra: Chưa rõ nội dung", 2, 107000, "tre_hen", "ra", "khac"),
+		("1 khoản tiền vào: Chưa rõ nguồn", 1, 100000, "cho_lam", "vao", "khac")])
+	la("mã không trùng", len({d["ma"] for d in ra}), 3)
+	la("hết việc thì hết dòng", K.gom_sao_ke([], NAY), [])
+
+
+@ca("v1348 CỔNG CHẶN: khoản chưa tới lúc không thành việc; tháng Meta đã có dòng chờ ghi sổ thì không đếm hai lần")
+def _chua_toi():
+	la("Meta tháng này, đơn mới trả trước", K.gom_sao_ke([_k(nhom="meta_the"), _k(chieu="vao", nhom="pancake")], NAY), [])
+	cu = _k(nhom="meta_the", ngay="2026-12-20")
+	la("Meta tháng trước", len(K.gom_sao_ke([cu], NAY)), 1)
+	la("đã có nháp", K.gom_sao_ke([cu], NAY, {"2026-12"}), [])
+
+
+@ca("v1348: hoá đơn mua bốn nhóm còn việc, tờ xong và huỷ không hiện; đơn bán chỉ tính ngày cũ đã đủ điều kiện")
+def _hoa_don():
+	h = lambda n, t=10: {"nhom": n, "posting_date": "2027-01-09", "grand_total": t}
+	ra = K.gom_hoa_don([h("xong"), h("huy"), h("khong_thay"), h("cho_ghi_so", 5), h("cho_ghi_so", 6), h("lech")], NAY)
+	la("nhóm", [(d["nhom_hd"], d["so"], d["tien"]) for d in ra], [("cho_ghi_so", 2, 11), ("lech", 1, 10), ("khong_thay", 1, 10)])
+	t = lambda ly, hn=0: {"ly_do": ly, "hom_nay": hn, "posting_date": "2027-01-09", "grand_total": 9}
+	la("đơn", [(d["so"], d["tien"]) for d in K.gom_don_treo([t("san_sang"), t("san_sang", 1), t("chua_ve_tien")], NAY)], [(1, 9)])
+	la("không còn đơn", K.gom_don_treo([t("san_sang", 1)], NAY), [])
+
+
+@ca("v1348: bảng kê 242 và Meta: khoản chờ khai, nháp chờ ghi sổ, tháng chưa lập; đã ghi hay đã bỏ nháp thì thôi")
+def _but_toan():
+	can = [{"so_tien": 30}, {"so_tien": 20}]
+	f = lambda cho, can, tt: [(d["ma"], d["mo"], d["tien"], d["tt"]) for d in K.dong_242(cho, can, tt, "2026-12", NAY)]
+	la("chờ khai, chưa lập", f([{"ngay": "2027-01-09", "tien": 8}], can, BN.TT_CHUA),
+		[("ke_242_cho_khai", "khai_242", 8, "cho_lam"), ("ke_242_2026-12", "thang_242", 50, "cho_lam")])
+	la("nháp", [f([], can, x)[0][3] for x in (BN.TT_NHAP, BN.TT_SUA_TAY)], ["cho_duyet"] * 2)
+	la("thôi", [f([], can, BN.TT_GHI), f([], can, BN.TT_BO), f([], [], BN.TT_CHUA)], [[], [], []])
+	la("Meta", [d["ky"] for d in K.dong_meta([("2027-01", BN.TT_CHUA), ("2026-12", BN.TT_NHAP), ("2026-11", BN.TT_GHI)])], ["2026-12"])
+
+
+@ca("v1348 CỔNG CHẶN: chỉ người ghi sổ thấy; giám đốc, quản lý bếp mang vai kế toán, Sales, kho không thấy")
+def _vai():
+	for loai in K.LOAI:
+		la(loai, [V.thay_duoc(loai, set(v)) for v in (["AP Kiểm soát (FIN)"], ["AP Kiểm soát (FIN)", "Accounts Manager", "Sales Manager"],
+			["AP Kiểm soát (FIN)", "AP Giám đốc"], ["Accounts Manager", "Accounts User", "Manufacturing Manager"],
+			["Sales Manager"], ["Stock User"])], [True, True, False, False, False, False])
+		dung("có nhãn chip, vào được khi không mang vai bán hàng", loai in [x[0] for x in V.LOAI_PHIEU] and loai in V.VIEC_KHONG_CAN_BAN_HANG)
+	la("đủ hàm đọc", set(K.HAM), set(K.LOAI))
+
+
+class _Kho(dict):
+	def get_value(self, k):
+		return self.get(k)
+
+	def set_value(self, k, v, expires_in_sec=None):
+		dung("bản nhớ phải có hạn", 0 < (expires_in_sec or 0) <= 300)
+		self[k] = v
+
+
+@ca("v1348: mở màn luôn đọc tươi; con số trang chủ dùng bản nhớ, kể cả khi đang là 0 việc")
+def _nho():
+	kho, goi, co = _Kho(), [], {}
+	with um.patch.dict(K.HAM, {"kt_sao_ke": lambda: goi.append(1) or []}), um.patch.object(frappe, "cache", lambda: kho, create=True), \
+			um.patch.object(frappe, "flags", co, create=True):
+		K.viec("kt_sao_ke"); K.viec("kt_sao_ke")
+		la("màn đọc tươi", len(goi), 2)
+		co["vcl_chi_dem"] = 1
+		K.viec("kt_sao_ke")
+		la("đếm dùng bản nhớ", len(goi), 2)
+
+
+@ca("v1348 chạy app thật: bấm từng dòng mở đúng màn, lọc sẵn đúng nhóm, bộ lọc cũ bị xoá")
+def _man():
+	if not shutil.which("node"):
+		return
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "viec_ke_toan_1348.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=120)
+	dung("node chạy được: " + r.stderr[-600:], r.returncode == 0)
+	kq = json.loads(r.stdout.strip().splitlines()[-1])
+	la("sao kê", kq["sao_ke"], ["vagabond.sao_ke_cho.danh_sach", {"chieu": "ra", "nhom": "khac", "so_ngay": 0, "tu_khoa": ""}])
+	la("máy soạn", kq["may_soan"], ["vagabond.sao_ke_cho.danh_sach", {"chieu": "", "nhom": "", "so_ngay": 0, "tu_khoa": ""}])
+	la("hoá đơn", kq["hoa_don"], ["vagabond.doi_chieu_mua.danh_sach", {"so_ngay": 60, "nhom": "lech", "tu_khoa": ""}])
+	la("đơn treo", kq["don_treo"], ["vagabond.ban_hang.don_treo", {"so_ngay": 14, "ca_hom_nay": 0}])
+	la("Meta", kq["meta"], ["vagabond.chi_phi_meta.chi_tiet_thang", {"ky": "2026-12"}])
+	la("242 chờ khai", [kq["khai_242"][0], kq["khai_242"][1].get("trang_thai"), kq["khai_242"][1].get("khoang")],
+		["vagabond.chi_phi_242.danh_sach", "Chờ khai số tháng", ""])
+	la("242 tháng", kq["thang_242"], ["vagabond.chi_phi_242.xem_thang", {"ky": "2026-12"}])

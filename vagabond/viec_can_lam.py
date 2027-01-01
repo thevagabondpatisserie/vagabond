@@ -133,6 +133,12 @@ LOAI_PHIEU = (
 	("don_event", "Đơn event", "🎉"),
 	# v1171 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
 	("danh_gia_google", "Đánh giá Google", "⭐"),
+	# v1348 (anh Việt 01/01/2027: "tới bước nào của người nào thì nó phải hiện vào đúng màn cần làm của
+	# người đó"): các bước chờ Kế toán, mỗi nhóm một dòng (viec_ke_toan.py).
+	("kt_sao_ke", "Sao kê chưa có chứng từ", "🏧"),
+	("kt_hoa_don", "Hoá đơn mua chờ ghi sổ", "🔗"),
+	("kt_don_treo", "Đơn bán chờ ghi sổ", "⏳"),
+	("kt_but_toan", "Bút toán tháng", "📒"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -175,7 +181,7 @@ VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_m
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_but_toan")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -257,6 +263,12 @@ MA_TRAN = {
 	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
 	# v1171: quản lý cửa hàng, giám đốc đã có chuông; việc trả lời là của Marketing.
 	"danh_gia_google": set(VAI_MKT),
+	# v1348: đúng người GHI SỔ. Chỉ vai Kiểm soát, không dùng cả VAI_KE_TOAN: quản lý bếp cũng mang
+	# Accounts Manager để xem giá vốn, việc ghi sổ không phải của họ.
+	"kt_sao_ke": {"AP Kiểm soát (FIN)"},
+	"kt_hoa_don": {"AP Kiểm soát (FIN)"},
+	"kt_don_treo": {"AP Kiểm soát (FIN)"},
+	"kt_but_toan": {"AP Kiểm soát (FIN)"},
 }
 
 
@@ -980,6 +992,32 @@ def _viec_du_chi(vai):
 	return du_chi.viec(set(vai))
 
 
+def _viec_ke_toan(loai):
+	from vagabond import viec_ke_toan
+
+	return viec_ke_toan.viec(loai)
+
+
+def _viec_kt_sao_ke():
+	"""v1348: khoản sao kê máy soạn sẵn chờ Duyệt, khoản phải tự lập."""
+	return _viec_ke_toan("kt_sao_ke")
+
+
+def _viec_kt_hoa_don():
+	"""v1348: hoá đơn mua chờ ghi sổ, lệch tiền, chờ đối chiếu, không thấy phiếu nhập."""
+	return _viec_ke_toan("kt_hoa_don")
+
+
+def _viec_kt_don_treo():
+	"""v1348: đơn bán ngày cũ đã đủ điều kiện, chờ ghi sổ."""
+	return _viec_ke_toan("kt_don_treo")
+
+
+def _viec_kt_but_toan():
+	"""v1348: khoản 242 chờ khai, bút toán 242 và Meta chờ ghi sổ."""
+	return _viec_ke_toan("kt_but_toan")
+
+
 def _viec_goi_y(nguoi):
 	"""Việc từ màn Việc hôm nay đang giao cho đích danh người này."""
 	from vagabond import phan_tich
@@ -1072,6 +1110,10 @@ def danh_sach(loai="", trang_thai=""):
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 		("don_event", lambda: _viec_don_event(nguoi, vai)),
 		("danh_gia_google", lambda: _viec_danh_gia_google()),
+		("kt_sao_ke", lambda: _viec_kt_sao_ke()),
+		("kt_hoa_don", lambda: _viec_kt_hoa_don()),
+		("kt_don_treo", lambda: _viec_kt_don_treo()),
+		("kt_but_toan", lambda: _viec_kt_but_toan()),
 	]
 
 	if chi_viec_giao:
@@ -1192,7 +1234,12 @@ def dem():
 	Tra ve dung hai con so nen man trang chu goi duoc ma khong phai keo ve
 	ca danh sach.
 	"""
-	kq = danh_sach()
+	# v1348: con số này được hỏi mỗi lần mở trang chủ, nên việc Kế toán đọc bản nhớ vài phút; mở màn thì đọc tươi.
+	frappe.flags.vcl_chi_dem = 1
+	try:
+		kq = danh_sach()
+	finally:
+		frappe.flags.vcl_chi_dem = None
 	return {
 		"tong": kq.get("tong") or 0,
 		"dich_danh": kq.get("so_dich_danh") or 0,

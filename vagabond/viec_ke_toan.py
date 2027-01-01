@@ -1,0 +1,209 @@
+# -*- coding: utf-8 -*-
+"""Bước nào tới lượt Kế toán thì hiện ở màn Việc cần làm của Kế toán (v1348).
+
+Anh Việt 01/01/2027: "Kế toán hiện trong màn việc cần làm nhé"; "Cứ tới bước nào của người nào thì nó
+phải hiện vào đúng màn cần làm của người đó chứ". Trước bản này các bước dưới chỉ nằm ở màn riêng và ở tin
+Zalo, kế toán phải tự mở từng màn mới biết còn việc:
+
+  kt_sao_ke    Sao kê chưa có chứng từ: khoản máy soạn sẵn chờ Duyệt, khoản còn phải tự lập;
+  kt_hoa_don   Đối chiếu hoá đơn mua: chờ ghi sổ, lệch tiền, chờ đối chiếu, không thấy phiếu nhập;
+  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ;
+  kt_but_toan  Bảng kê 242 và Chi phí Meta: khoản chờ khai số tháng, bút toán tháng chờ ghi sổ.
+
+Mỗi NHÓM việc là một dòng, không phải mỗi chứng từ một dòng: mấy chục khoản sao kê sẽ đẩy trôi hồ sơ
+chờ duyệt. Số liệu đọc lại từ chính hàm của màn đích (một nguồn), nên làm xong ở màn đó là dòng tự mất.
+
+Chỉ ĐỌC. Ghi sổ vẫn do kế toán bấm ở màn đích.
+"""
+
+import frappe
+from frappe.utils import cint, flt
+
+# Quá số ngày này mà chưa làm thì dòng lên đầu danh sách, đỏ.
+NGAY_TRE = 3
+NGAY_HOA_DON = 60
+NGAY_DON = 14
+HAN_NHO = 300
+LOAI = ("kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_but_toan")
+
+# Câu việc cần làm của từng nhóm sao kê, ngắn hơn câu của tin 08:00 vì bấm vào là tới đúng nhóm đó.
+VIEC_SAO_KE = {
+	"pancake": "Gắn vào đơn hoặc lập hoá đơn cho đơn đó",
+	"meta_the": "Ghi sổ bút toán tháng ở Đối soát chi phí Meta",
+	"ncc": "Nối với phiếu chi đã lập",
+	"lo_chi": "Ghi nhận lô chi đã trừ tiền",
+}
+VIEC_SAO_KE_KHAC = "Lập bút toán, hoặc gắn bút toán đã có"
+
+NHOM_HOA_DON = (
+	("cho_ghi_so", "chờ ghi sổ", "Đã nối đủ phiếu nhập, kiểm rồi ghi sổ"),
+	("lech", "lệch tiền với phiếu nhập", "Xem chỗ lệch rồi khớp và ghi sổ"),
+	("cho_doi_chieu", "chờ đối chiếu", "Nối phiếu nhập máy tìm sẵn rồi ghi sổ"),
+	("khong_thay", "không thấy phiếu nhập", "Dịch vụ thì ghi sổ thẳng, hàng thì chờ kho nhập"),
+)
+
+
+# ------------------------------------------------------------- phép thuần
+
+
+def _tt(ngay, hom_nay, thuong="cho_lam"):
+	"""THUẦN: trạng thái của dòng theo chứng từ CŨ NHẤT trong nhóm."""
+	from datetime import date
+
+	try:
+		n, h = date(*map(int, str(ngay)[:10].split("-"))), date(*map(int, str(hom_nay)[:10].split("-")))
+	except (TypeError, ValueError):
+		return thuong
+	return "tre_hen" if (h - n).days > NGAY_TRE else thuong
+
+
+def _dong(loai, ma, nhom, tieu, phu, ds, hom_nay, thuong="cho_lam", **them):
+	"""THUẦN: một dòng việc gom từ ds = [{"ngay", "tien"}]."""
+	ngay = min([str(d.get("ngay") or "")[:10] for d in ds if d.get("ngay")] or [""])
+	return dict({"loai": loai, "ma": ma, "nhom": nhom, "tieu": tieu, "phu": phu, "ngay": ngay,
+		"tien": sum(flt(d.get("tien")) for d in ds), "so": len(ds), "tt": _tt(ngay, hom_nay, thuong)}, **them)
+
+
+def gom_sao_ke(ds, hom_nay, ky_meta=()):
+	"""THUẦN: dòng việc từ các khoản của màn Sao kê chưa có chứng từ (tcc.dong_man).
+
+	Khoản máy soạn sẵn gom MỘT dòng vì màn đích có nút duyệt cả loạt. Khoản chưa tới lúc (Meta tháng chưa
+	hết, tiền đặt trước của đơn chưa giao) không phải việc hôm nay nên bỏ, cùng phép với tin 08:00.
+	ky_meta: tháng Meta đã có bút toán nháp chờ ghi sổ. Việc đó đã là một dòng riêng (dong_meta), không đếm hai lần."""
+	from vagabond.tien_chua_chung_tu import chua_toi_luc
+
+	soan, nhom = [], {}
+	for d in ds or []:
+		if cint(d.get("may_soan")):
+			soan.append(d)
+		elif d.get("nhom") == "meta_the" and str(d.get("ngay") or "")[:7] in ky_meta:
+			continue
+		elif not chua_toi_luc(d.get("nhom"), d.get("ngay"), hom_nay):
+			nhom.setdefault((d.get("chieu") or "", d.get("nhom") or ""), []).append(d)
+	ten = "Sao kê chưa có chứng từ"
+	ra = []
+	if soan:
+		ra.append(_dong("kt_sao_ke", "sao_ke_may_soan", ten, "%d khoản máy soạn sẵn, chờ Duyệt" % len(soan),
+			"Kiểm từng khoản rồi bấm Duyệt", soan, hom_nay, "cho_duyet", chieu="", nhom_sk=""))
+	for (chieu, k), gs in sorted(nhom.items(), key=lambda x: (-len(x[1]), x[0])):
+		ra.append(_dong("kt_sao_ke", "sao_ke_%s_%s" % (chieu, k), ten,
+			"%d khoản tiền %s: %s" % (len(gs), "vào" if chieu == "vao" else "ra", gs[0].get("ten_nhom") or "Chưa rõ"),
+			VIEC_SAO_KE.get(k, VIEC_SAO_KE_KHAC), gs, hom_nay, chieu=chieu, nhom_sk=k))
+	return ra
+
+
+def gom_hoa_don(ds, hom_nay):
+	"""THUẦN: dòng việc từ các tờ của màn Đối chiếu hoá đơn mua, mỗi nhóm còn việc một dòng."""
+	ra = []
+	for k, chu, viec in NHOM_HOA_DON:
+		gs = [{"ngay": d.get("posting_date"), "tien": d.get("grand_total")} for d in ds or [] if d.get("nhom") == k]
+		if gs:
+			ra.append(_dong("kt_hoa_don", "hoa_don_" + k, "Hoá đơn mua vào", "%d hoá đơn mua %s" % (len(gs), chu),
+				viec, gs, hom_nay, nhom_hd=k))
+	return ra
+
+
+def gom_don_treo(ds, hom_nay):
+	"""THUẦN: đơn ngày cũ đã đủ điều kiện mà chưa ghi sổ. Đơn hôm nay để chuỗi cuối ngày lo."""
+	gs = [{"ngay": d.get("posting_date"), "tien": d.get("grand_total")} for d in ds or []
+		if d.get("ly_do") == "san_sang" and not cint(d.get("hom_nay"))]
+	return [_dong("kt_don_treo", "don_treo_san_sang", "Hoá đơn bán ra", "%d đơn đủ điều kiện, chờ ghi sổ" % len(gs),
+		"Mở từng đơn kiểm ngày lập rồi ghi sổ", gs, hom_nay)] if gs else []
+
+
+def _chu_ky(ky):
+	return "%s/%s" % (ky[5:7], ky[:4])
+
+
+def dong_242(khoan_cho, can, tt, ky, hom_nay):
+	"""THUẦN: việc của Bảng kê 242. khoan_cho: khoản chờ khai số tháng; can: khoản cần phân bổ tháng ky;
+	tt: trạng thái bút toán tháng ky. Bút toán kế toán đã tự bỏ nháp thì không nhắc lập lại."""
+	from vagabond import but_toan_nhap as BN
+
+	ten, ra = "Chi phí trả trước 242", []
+	if khoan_cho:
+		ra.append(_dong("kt_but_toan", "ke_242_cho_khai", ten, "%d khoản chờ khai số tháng" % len(khoan_cho),
+			"Khai số tháng phân bổ cho từng khoản", khoan_cho, hom_nay, mo="khai_242"))
+	gs = [{"ngay": "", "tien": c.get("so_tien")} for c in can or []]
+	if tt in (BN.TT_NHAP, BN.TT_SUA_TAY):
+		ra.append(_dong("kt_but_toan", "ke_242_" + ky, ten, "Bút toán phân bổ tháng %s chờ ghi sổ" % _chu_ky(ky),
+			"Kiểm bản nháp rồi bấm Ghi sổ", gs, hom_nay, "cho_duyet", mo="thang_242", ky=ky))
+	elif tt == BN.TT_CHUA and gs:
+		ra.append(_dong("kt_but_toan", "ke_242_" + ky, ten, "Phân bổ tháng %s chưa lập bút toán" % _chu_ky(ky),
+			"%d khoản cần phân bổ: bấm Lập bút toán nháp" % len(gs), gs, hom_nay, mo="thang_242", ky=ky))
+	return ra
+
+
+def dong_meta(cac_ky):
+	"""THUẦN: [(kỳ, trạng thái bút toán)] ra các tháng Meta máy đã soạn nháp, chờ kế toán ghi sổ."""
+	from vagabond import but_toan_nhap as BN
+
+	return [_dong("kt_but_toan", "meta_" + ky, "Chi phí Meta", "Bút toán Meta tháng %s chờ ghi sổ" % _chu_ky(ky),
+		"Kiểm bản nháp rồi bấm Ghi sổ bút toán", [], "", "cho_duyet", mo="meta", ky=ky)
+		for ky, tt in cac_ky if tt in (BN.TT_NHAP, BN.TT_SUA_TAY)]
+
+
+# ------------------------------------------------------------- chạm hệ
+
+
+def _hom_nay():
+	from frappe.utils import nowdate
+
+	return str(nowdate())
+
+
+def _ky_meta():
+	"""[(kỳ, trạng thái bút toán)] chi phí Meta của tháng này và ba tháng trước."""
+	from vagabond import but_toan_nhap as BN
+	from vagabond import chi_phi_meta as M
+
+	cty, nay = M._cty(), BN.ky_cua(_hom_nay())
+	return [(ky, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_META, cty, ky))[0]) for ky in (BN.cong_thang(nay, -i) for i in range(4))]
+
+
+def sao_ke():
+	from vagabond import sao_ke_cho
+
+	return gom_sao_ke(sao_ke_cho.moi_khoan(), _hom_nay(), {d["ky"] for d in dong_meta(_ky_meta())})
+
+
+def hoa_don():
+	from vagabond import doi_chieu_mua
+
+	# Chỉ nhóm còn việc: màn cắt ở TRAN_DONG tờ mới nhất, đọc cả tờ đã xong thì tờ cũ còn việc bị cắt mất.
+	kq = doi_chieu_mua._doc_danh_sach(NGAY_HOA_DON, nhom="|".join(k for k, _c, _v in NHOM_HOA_DON))
+	return gom_hoa_don(kq.get("hd"), _hom_nay())
+
+
+def don_treo():
+	from vagabond import ban_hang
+
+	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON), _hom_nay())
+
+
+def but_toan():
+	from vagabond import but_toan_nhap as BN
+	from vagabond import chi_phi_242 as P
+
+	hn = _hom_nay()
+	cty = P._cty()
+	truoc = BN.cong_thang(BN.ky_cua(hn), -1)
+	can, _cho = P._can_thang(cty, truoc)
+	khoan = [{"ngay": r.ngay, "tien": r.nguyen_gia} for r in P._rows(cty) if r["trang_thai_hien"] == P.TT_CHO]
+	return dong_242(khoan, can, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_242, cty, truoc))[0], truoc, hn) + dong_meta(_ky_meta())
+
+
+HAM = {"kt_sao_ke": sao_ke, "kt_hoa_don": hoa_don, "kt_don_treo": don_treo, "kt_but_toan": but_toan}
+
+
+def viec(loai):
+	"""Việc của một loại. Màn đọc tươi để làm xong là mất ngay; con số trên chuông và trang chủ
+	(frappe.flags.vcl_chi_dem) dùng bản nhớ HAN_NHO giây, vì trang chủ hỏi số này mỗi lần mở."""
+	khoa = "vgb_viec_ke_toan:" + loai
+	if frappe.flags.get("vcl_chi_dem"):
+		nho = frappe.cache().get_value(khoa)
+		if nho is not None:
+			return nho
+	ra = HAM[loai]()
+	frappe.cache().set_value(khoa, ra, expires_in_sec=HAN_NHO)
+	return ra
