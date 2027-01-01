@@ -1,4 +1,5 @@
 """v1334: bản vá thay ruột hình xem trước cũ, chạy execute() thật trên tệp GIẢ của ca."""
+import io
 import os
 
 import frappe
@@ -7,11 +8,19 @@ from vagabond.khung.kiem_that.nen import _DA_TAO, ca, la
 from vagabond.patches import v1334_hinh_xem_truoc_cu as V
 
 
+def _jpeg_gia():
+	"""File đọc ảnh .jpg thật bằng PIL lúc lưu, nên tệp giả phải là JPEG đúng khuôn; điểm ảnh ngẫu nhiên để không trùng tệp nào."""
+	from PIL import Image
+	ra = io.BytesIO()
+	Image.frombytes("RGB", (16, 16), os.urandom(768)).save(ra, "JPEG")
+	return ra.getvalue()
+
+
 @ca("v1334 bản vá thay hình xem trước cũ: địa chỉ giữ nguyên, mã băm đúng tệp mới, bản cũ được cất, tệp thật của site không bị chạm")
 def thay_hinh():
 	that = frappe.get_site_path("public", "files", V.TEP)
 	truoc = V._doc(that) if os.path.isfile(that) else None
-	f = frappe.get_doc({"doctype": "File", "file_name": "og-thu-1334.jpg", "content": b"hinh gia 1334 " + frappe.generate_hash().encode(), "is_private": 0})
+	f = frappe.get_doc({"doctype": "File", "file_name": "og-thu-1334.jpg", "content": _jpeg_gia(), "is_private": 0})
 	f.flags.ignore_permissions = True
 	f.insert()
 	_DA_TAO.append(("File", f.name))
