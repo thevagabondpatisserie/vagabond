@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1337
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Món quầy đếm trước 18:00 thì tối phải đếm lại; bấm Chốt ngày khi chưa đếm lại, hệ thống hỏi một lần rồi vẫn cho chốt. NVHTN không hiện số Còn từ 18:00. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Đếm tủ sau 18:00, trước khi bấm Chốt ngày. Số đếm buổi sáng không thay được số cuối ngày. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

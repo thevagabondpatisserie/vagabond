@@ -66,6 +66,16 @@ function nap() {
 }
 
 (async function () {
+  /* v1337: món quầy đếm từ sáng phải đếm lại. Ghi 0 hàng loạt không được đè lên số đã đếm đó. */
+  var s = nap();
+  s.db.dong[2].dem_lai = '10:18';
+  await s.g.DEM_BANH.mo('NVHTN', '2026-12-29'); await nghi();
+  la('ghi giờ đếm cũ, mời đếm lại', s.kq('BA3'), 'Đếm lúc 10:18, đếm lại số cuối ngày.');
+  s.goi = []; await s.bam(s.lop().querySelector('[data-het]'));
+  la('ghi 0 chừa món đã đếm sớm', s.ghi()[0].map(function (x) { return x.ma; }), ['BA1', 'BA2']);
+  await s.roi(s.go('BA3', 'dem_sx', '2'));
+  la('đếm lại lưu được', s.ghi(), [[{ ma: 'BA3', so: { dem_sx: '2' } }]]);
+
   var a = nap();
   await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
   la('mở đúng nơi, đúng ngày', a.goi[0], ['phieu_dem', { diem: 'SALES', ngay: '2026-12-29' }]);

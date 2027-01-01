@@ -209,35 +209,72 @@ def chot_som(gio, gio_som_nhat=GIO_CHOT_SOM_NHAT):
 
 # Anh Việt chọn 31/12/2026: hai quầy đều ghi đủ mà không lệch món nào, vì số Còn nằm sẵn trên bảng.
 GIO_AN_CON = 20
+# NVHTN chốt ngày trước 20:00 (31/12/2026 chốt 19:59) nên mốc chung không chạm tới.
+GIO_AN_RIENG = {"NVHTN": 18}
+# Số đếm ghi trước giờ này không phải số tủ cuối ngày: 31/12/2026 một quầy ghi gần đủ món từ sáng rồi chốt luôn.
+GIO_DEM_CUOI_NGAY = 18
 # Đã bán đi cùng số Còn: các ô kia quầy tự gõ, để lại Đã bán là cộng trừ ra đúng số Còn.
 O_AN = ("co_the_ban", "da_ban")
+
+
+def gio_an(diem):
+	"""Giờ bắt đầu giấu số Còn của một quầy. THUẦN."""
+	return GIO_AN_RIENG.get(str(diem or "").strip().upper(), GIO_AN_CON)
+
+
+def co_so_quay(o):
+	"""Dòng này có số nào ngoài lần đếm không. THUẦN."""
+	return any(cint(o.get(k)) for k in ("ton_dau", "da_ban", "hong", "dieu_chinh")) or bool(tong_nhap(o))
+
+
+def dem_som(o, ngay, bay_gio):
+	"""Giờ đếm "HH:MM" nếu món đếm trước 18:00 mà nay đã tới giờ đếm cuối ngày, còn lại trả "". THUẦN.
+
+	Chỉ xét phiếu của hôm nay: phiếu ngày cũ mà mời đếm lại là lấy số tủ hôm nay ghi vào hôm qua."""
+	ngay, luc = str(ngay)[:10], str(o.get("dem_luc") or "")
+	if not _co_kiem(o) or not luc or str(bay_gio)[:10] != ngay or bay_gio.hour < GIO_DEM_CUOI_NGAY:
+		return ""
+	if luc[:16] >= "%s %02d:00" % (ngay, GIO_DEM_CUOI_NGAY) or not (co_so_quay(o) or cint(o.get("kiem_tay"))):
+		return ""
+	return luc[11:16]
+
+
+def cau_dem_lai(ten):
+	"""Câu hỏi lại lúc chốt khi có món đếm từ sớm. ten: tên các món. THUẦN."""
+	con = len(ten) - 3
+	return "%d món đếm trước %d:00, chưa đếm lại: %s%s.\n\nVẫn chốt thì tồn ngày mai tính theo số đếm đó. Bấm OK để chốt, bấm Huỷ để đếm lại." % (
+		len(ten), GIO_DEM_CUOI_NGAY, ", ".join(ten[:3]), " và %d món khác" % con if con > 0 else "")
 
 
 def an_con(o, ngay, bay_gio, da_chot=False, gio=GIO_AN_CON):
 	"""Món này có phải giấu số Còn ở Kiểm bánh không. THUẦN.
 
-	Từ 20:00 của ngày trên phiếu tới khi đếm món đó. Phiếu ngày cũ mở lại cũng giấu. Phiếu đã chốt thì
+	Từ 20:00 (quầy có giờ riêng: gio_an) của ngày trên phiếu tới khi đếm món đó. Đếm từ trước 18:00 thì
+	phải đếm lại, không thì cả tối vẫn nhìn số Còn mà chốt. Phiếu ngày cũ mở lại cũng giấu. Phiếu đã chốt thì
 	hết ngày mới cho xem, để không ai chốt, nhìn số rồi mở lại mà ghi. Món không có số nào thì không cần đếm."""
-	if _co_kiem(o):
+	if _co_kiem(o) and not dem_som(o, ngay, bay_gio):
 		return False
 	ngay, hom_nay = str(ngay)[:10], str(bay_gio)[:10]
 	if hom_nay < ngay or (hom_nay == ngay and bay_gio.hour < gio) or (da_chot and hom_nay > ngay):
 		return False
-	from vagabond.kiem_cuoi_ngay import co_so
+	return bool(_co_kiem(o) or co_so_quay(o))
 
-	return bool(co_so(False, o))
+
+def an_con_phieu(r, doc, bay_gio):
+	"""an_con theo đúng giờ của quầy và trạng thái phiếu. Mọi chỗ trả số ra màn gọi hàm này."""
+	return an_con(r, doc.ngay, bay_gio, doc.tinh_trang == TT_CHOT, gio_an(doc.diem))
 
 
 def ma_an_con(diem, ngay):
 	"""Mã đang giấu số Còn của một quầy, cho khối khác trên cùng màn Kiểm bánh (Món trên sàn)."""
 	bay_gio = now_datetime()
-	if str(bay_gio)[:10] == str(ngay)[:10] and bay_gio.hour < GIO_AN_CON:
+	if str(bay_gio)[:10] == str(ngay)[:10] and bay_gio.hour < gio_an(diem):
 		return set()
 	ten = ten_phieu(diem, getdate(ngay))
 	if not frappe.db.exists(DT, ten):
 		return set()
 	doc = frappe.get_doc(DT, ten)
-	return {r.ma_hang for r in doc.dong if an_con(r, doc.ngay, bay_gio, doc.tinh_trang == TT_CHOT)}
+	return {r.ma_hang for r in doc.dong if an_con_phieu(r, doc, bay_gio)}
 
 
 def con_lai_ngay_mai(kiem_tay, co_kiem, co_the_ban):
@@ -431,10 +468,13 @@ def _luu_may(doc, ban=None):
 
 def _ra_dong(r, doc):
 	"""Một dòng cho màn Kiểm bánh. Món đang giấu số Còn thì số đó không rời máy chủ."""
-	o = _ra_so(r)
-	o["an_con"] = 1 if an_con(r, doc.ngay, now_datetime(), doc.tinh_trang == TT_CHOT) else 0
+	o, bay_gio = _ra_so(r), now_datetime()
+	o["an_con"] = 1 if an_con_phieu(r, doc, bay_gio) else 0
 	if o["an_con"]:
 		o.update({k: None for k in O_AN})
+		if o["da_kiem"]:
+			# Số đếm cũ trừ phần bán sau đó cũng ra số Còn: giấu luôn, chỉ để lại giờ đếm.
+			o.update(kiem_tay=0, da_kiem=0, lech=0, sau_dem=0, ly_do="", dem_luc="", dem_som=dem_som(r, doc.ngay, bay_gio))
 	return o
 
 
@@ -699,6 +739,7 @@ def chot(diem, ngay=None, dong_y_som=0):
 	Bấm chốt sớm hơn giờ đóng cửa thì máy HỎI LẠI một lần chứ không chặn:
 	trả về `hoi_lai` kèm câu hỏi, màn hình hiện lên, người bấm đồng ý thì
 	gọi lại kèm `dong_y_som`. Xem `chot_som`.
+	Món đếm từ trước 18:00 chưa đếm lại thì cũng hỏi một lần như vậy (`dem_som`), cùng cờ đồng ý.
 	"""
 	_chan_neu_khong_duoc_sua()
 	ngay = getdate(ngay) if ngay else getdate()
@@ -718,6 +759,12 @@ def chot(diem, ngay=None, dong_y_som=0):
 			),
 		}
 	_tinh_lai(doc)
+	if not cint(dong_y_som):
+		bay_gio = now_datetime()
+		som = [r for r in doc.dong if dem_som(r, doc.ngay, bay_gio)]
+		if som:
+			ten = _ten_hang([r.ma_hang for r in som])
+			return {"hoi_lai": 1, "dem_lai": 1, "cau_hoi": cau_dem_lai([ten.get(r.ma_hang) or r.ten_banh or r.ma_hang for r in som])}
 	doc.tinh_trang = TT_CHOT
 	doc.chot_luc = now_datetime()
 	doc.chot_boi = frappe.session.user

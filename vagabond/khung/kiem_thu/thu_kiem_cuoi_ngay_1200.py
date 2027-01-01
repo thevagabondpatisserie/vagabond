@@ -314,7 +314,7 @@ def _an_con():
 	la("chốt trong tối rồi vẫn giấu tới hết ngày", an(D(2026, 12, 31, 22, 0), True), True)
 	la("phiếu ngày mai mở trước", kiem_kho.an_con(r, "2027-01-01", toi), False)
 
-	doc = N(ngay=ngay, tinh_trang=kiem_kho.TT_BAN)
+	doc = N(diem="TCV", ngay=ngay, tinh_trang=kiem_kho.TT_BAN)
 	with patch.object(kiem_kho, "now_datetime", lambda: toi):
 		o = kiem_kho._ra_dong(r, doc)
 		la("câu trả lời không có số", (o["an_con"], o["co_the_ban"], o["da_ban"], o["ton_dau"]), (1, None, None, 5))
@@ -323,6 +323,78 @@ def _an_con():
 		la("đếm xong hiện ngay", (o["an_con"], o["co_the_ban"], o["da_ban"]), (0, 4, 3))
 	with patch.object(kiem_kho, "now_datetime", lambda: trua):
 		la("ban ngày như cũ", (kiem_kho._ra_dong(r, doc)["co_the_ban"], kiem_kho.ma_an_con("Q", ngay)), (4, set()))
+
+
+@ca("v1337 món đếm trước 18:00: tới giờ thì coi như chưa đếm, NVHTN giấu số Còn từ 18:00; lúc chốt hỏi lại một lần, đồng ý vẫn chốt được")
+def _dem_som():
+	import json
+	from datetime import datetime as D
+	from types import SimpleNamespace as N
+	from unittest.mock import patch
+
+	from vagabond import kiem_cuoi_ngay as K
+
+	class R(dict):
+		__getattr__ = dict.get
+
+	ngay = "2026-12-31"
+	r = R(ma_hang="BA1", ten_banh="Bánh Một", ton_dau=5, nhap_1=2, da_ban=3, co_the_ban=4, theo_doi=1, da_kiem=1, kiem_tay=6, ban_luc_dem=1, dem_luc="2026-12-31 10:18:24")
+	luc = lambda h, m=0, d=31: D(2026, 12, d, h, m)
+	som = lambda x, **k: kiem_kho.dem_som(R(r, **k), ngay, x)
+	la("17:59 chưa nhắc, 18:00 nhắc", (som(luc(17, 59)), som(luc(18))), ("", "10:18"))
+	la("đếm 17:59 là sớm, đúng 18:00 là cuối ngày", [som(luc(21), dem_luc="2026-12-31 " + x) for x in ("17:59:59", "18:00:00", "19:14:17")], ["17:59", "", ""])
+	la("giờ dạng datetime", som(luc(21), dem_luc=luc(10, 18)), "10:18")
+	la("đếm bản cũ không có giờ, món chưa đếm, món không có số nào: không nhắc", (som(luc(21), dem_luc=None), som(luc(21), da_kiem=0),
+		som(luc(21), ton_dau=0, nhap_1=0, da_ban=0, kiem_tay=0)), ("", "", ""))
+	la("phiếu hôm qua không mời đếm lại", kiem_kho.dem_som(r, ngay, D(2027, 1, 1, 21, 0)), "")
+	la("đếm trước nửa đêm cho phiếu hôm nay", som(luc(21), dem_luc="2026-12-30 22:00:00"), "22:00")
+
+	la("giờ riêng", [kiem_kho.gio_an(x) for x in ("NVHTN", "nvhtn", "TCV", None)], [18, 18, 20, 20])
+	phieu = lambda diem, tt=kiem_kho.TT_BAN: N(diem=diem, ngay=ngay, tinh_trang=tt)
+	an = lambda diem, x, o=r: kiem_kho.an_con_phieu(o, phieu(diem), x)
+	la("NVHTN 17:59, 18:00; District 1 19:59, 20:00", [an("NVHTN", luc(17, 59)), an("NVHTN", luc(18)), an("TCV", luc(19, 59)), an("TCV", luc(20))], [False, True, False, True])
+	la("chưa đếm cũng theo giờ riêng", an("NVHTN", luc(18), R(r, da_kiem=0)), True)
+	la("đếm lại rồi thì hiện", an("NVHTN", luc(19), R(r, dem_luc="2026-12-31 18:30:00")), False)
+
+	with patch.object(kiem_kho, "now_datetime", lambda: luc(19)), patch.object(K, "now_datetime", lambda: luc(19)):
+		o = kiem_kho._ra_dong(r, phieu("NVHTN"))
+		la("dòng: còn mỗi giờ đếm cũ", [o[k] for k in ("an_con", "co_the_ban", "da_ban", "da_kiem", "kiem_tay", "lech", "sau_dem", "dem_luc", "dem_som")], [1, None, None, 0, 0, 0, 0, "", "10:18"])
+		dong = [{"ma": "BA1", "ket": {"dem": 6}, "lo": [{"o": "kiem_tay", "so": 6}]}]
+		K._giau_dem_som(R(diem="NVHTN", ngay=ngay, tinh_trang=kiem_kho.TT_BAN, dong=[r]), dong)
+		la("tấm Đếm bánh: như chưa đếm", dong, [{"ma": "BA1", "ket": None, "dem_lai": "10:18", "lo": [{"o": "kiem_tay", "so": None}]}])
+		dong = [{"ma": "BA1", "ket": {"dem": 6}, "lo": [{"o": "kiem_tay", "so": 6}]}]
+		K._giau_dem_som(R(diem="TCV", ngay=ngay, tinh_trang=kiem_kho.TT_BAN, dong=[r]), dong)
+		la("District 1 lúc 19:00 chưa giấu", dong[0]["ket"], {"dem": 6})
+	la("tồn ngày mai không đổi phép: số đếm trừ phần bán sau", kiem_kho.ton_sang_mai(r), 4)
+
+	class Phieu(R):
+		def save(self, **k):
+			self["luu"] = 1
+
+	def chot(x, dong_y=0, **k):
+		p = Phieu(name="P", diem="NVHTN", ngay=ngay, tinh_trang=kiem_kho.TT_BAN, dong=[R(r, **k), R(r, ma_hang="BA2", dem_luc="2026-12-31 18:40:00")])
+		p.__class__ = type("PhieuGhi", (Phieu,), {"__setattr__": lambda s, a, v: s.__setitem__(a, v)})
+
+		class Dung(Exception):
+			pass
+
+		def het(*a):
+			raise Dung()
+		with patch.object(kiem_kho, "_chan_neu_khong_duoc_sua", lambda: None), patch.object(kiem_kho, "_lay_hoac_tao", lambda d, n: p), \
+				patch.object(kiem_kho, "_tinh_lai", lambda d: False), patch.object(kiem_kho, "now_datetime", lambda: x), patch.object(kiem_kho, "getdate", lambda v=None: str(v or ngay)), \
+				patch.object(kiem_kho, "_ten_hang", lambda ds: {}), patch.object(kiem_kho, "add_days", het), patch.object(kiem_kho.frappe, "session", N(user="thu@x.invalid"), create=True):
+			try:
+				return kiem_kho.chot("NVHTN", ngay, dong_y), p.get("luu")
+			except Dung:
+				return "chot", p.get("luu")
+	kq, luu = chot(luc(19, 59))
+	la("hỏi lại, chưa ghi gì", (kq["hoi_lai"], kq["dem_lai"], luu), (1, 1, None))
+	dung("chỉ kể món đếm sớm", kq["cau_hoi"].startswith("1 món đếm trước 18:00, chưa đếm lại: Bánh Một."))
+	la("đồng ý thì chốt", chot(luc(19, 59), 1), ("chot", 1))
+	la("đếm lại đủ thì chốt thẳng", chot(luc(19, 59), dem_luc="2026-12-31 19:10:00"), ("chot", 1))
+	dung("trước 17:00 vẫn là câu hỏi chốt sớm như cũ", "chưa tới giờ đóng cửa" in json.dumps(chot(luc(16))[0], ensure_ascii=False))
+	la("nhiều món thì kể ba tên", "A, B, C và 2 món khác." in kiem_kho.cau_dem_lai(["A", "B", "C", "D", "E"]), True)
+	la("đúng ba món", "A, B, C." in kiem_kho.cau_dem_lai(["A", "B", "C"]), True)
 
 
 @ca("v1299 bấm trên màn Kiểm bánh của quầy: món đang giấu không có số Còn, phép tính, không lọt vào chip Còn hàng hay Hết")

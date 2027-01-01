@@ -1978,13 +1978,14 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 | Việc | Cách làm |
 |---|---|
 | Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
+| Quầy đã đếm trước 18:00 | Tối đếm lại. Bấm [[Chốt ngày]] khi chưa đếm lại thì hệ thống hỏi một lần, vẫn chốt được |
 | Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
 | Bánh giao hỏng mang về tủ | Đếm cả, báo dư là đúng |
 | Món không có trong danh sách | Bấm [[Thêm mã]] rồi đếm |
 | Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
 
 **Lưu ý**
-- Quầy: từ 20:00, đếm món nào mới hiện số Còn của món đó.
+- Quầy: từ 20:00 (NVHTN từ 18:00), đếm món nào mới hiện số Còn của món đó. Món đếm trước 18:00 cũng phải đếm lại mới hiện.
 - Lệch chỉ để nhắc, không chặn chốt ngày, không trừ tồn kho.
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
 - Sales đếm trong hôm nay. Quầy đếm khi bảng chưa chốt.

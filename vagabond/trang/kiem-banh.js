@@ -1980,7 +1980,7 @@ window.MON_SAN = (function () {
 				/* Dòng máy tự thêm vì có bán ra mà chưa ai khai tồn: màn tính tiền chưa vẽ chip còn/hết cho món này. */
 				+ (d.theo_doi ? "" : '<div class="kb-tts"><span class="kk-chuakhai">chưa khai tồn</span></div>')
 				+ '<div class="kb-khoi kb-k-quay"><div class="kb-ban-hang">'
-				/* Từ 20:00 món chưa đếm: máy chủ không gửi số Còn và Đã bán xuống (kiem_kho.an_con). */
+				/* Từ 20:00 (NVHTN 18:00) món chưa đếm, hay đếm trước 18:00: máy chủ không gửi số Còn và Đã bán xuống (kiem_kho.an_con). */
 				+ o(d, "co_the_ban", "CÒN", d.an_con ? "" : d.co_the_ban, false, "kb-ban con " + (d.co_the_ban < 0 ? "am" : d.co_the_ban ? "duong" : ""))
 				+ '<div class="kb-phep">' + phepQuay(d) + '</div></div><div class="kb-so kb-l4 kk-ton">'
 				+ o(d, "ton_dau", "Tồn đầu", d.ton_dau, sua) + o(d, "da_ban", "Đã bán", d.an_con ? "" : d.da_ban, false)
@@ -1989,7 +1989,7 @@ window.MON_SAN = (function () {
 				+ d.nhap.map(function (n, i) { return o(d, "nhap_" + (i + 1), "Đợt " + (i + 1), n, sua, n ? "" : "khong"); }).join("")
 				/* v1200: bấm ô này mở tấm Đếm bánh đúng món, không gõ tại chỗ cạnh ô CÒN nữa. */
 				+ '</div></div><div class="kk-kiem">'
-				+ o(d, "kiem_tay", "Kiểm tay", d.da_kiem ? d.kiem_tay : sua ? "Đếm món này" : "Chưa đếm", sua, d.da_kiem ? "" : "chuakiem")
+				+ o(d, "kiem_tay", "Kiểm tay", d.da_kiem ? d.kiem_tay : sua ? (d.dem_som ? "Đếm lại" : "Đếm món này") : d.dem_som ? "Chưa đếm lại" : "Chưa đếm", sua, d.da_kiem ? "" : "chuakiem")
 				+ (d.da_kiem ? o(d, "lech", "Lệch", d.lech, false, "lech" + (d.lech ? " co" : "")) : "")
 				+ "</div>" + ghiDong(d) + "</div>";
 		});
@@ -2000,6 +2000,7 @@ window.MON_SAN = (function () {
 
 	/* Phép tính ra số Còn, cùng công thức co_the_ban của máy chủ; chỉ ghi phần khác 0. */
 	function phepQuay(d) {
+		if (d.dem_som) return "Đếm lúc " + d.dem_som + ", chưa phải số cuối ngày." + (DL.sua_duoc ? " Đếm lại xong thì hiện số Còn." : "");
 		if (d.an_con) return DL.sua_duoc ? "Đếm món này xong thì hiện số Còn." : "Món này chưa đếm.";
 		var c = "Tồn đầu " + (d.ton_dau || 0) + " + nhập " + (d.tong_nhap || 0) + " - đã bán " + (d.da_ban || 0);
 		if (d.hong) c += " - hỏng " + d.hong;
@@ -2065,6 +2066,8 @@ window.MON_SAN = (function () {
 				   vi doi ca. */
 				if (r && r.hoi_lai) {
 					if (confirm(sachKK(r.cau_hoi))) return chotThat(1);
+					/* Chọn đếm lại thì mở sẵn tấm Đếm bánh, khỏi đi tìm. */
+					if (r.dem_lai) return tai().then(function () { moDem(""); });
 					return;
 				}
 				bao("Đã chốt. Tồn đã chuyển sang ngày mai.");
@@ -2296,6 +2299,7 @@ window.DEM_BANH = (function () {
 	function chuKet(x) {
 		var k = x.ket;
 		if (!k && !DANG[x.ma] && !CHO[x.ma] && (KD[x.ma] || nghiKhay(x.ma).so)) return '<span class="vang">' + h(chuKhay(x)) + "</span>";
+		if (!k && x.dem_lai && !DANG[x.ma] && !CHO[x.ma] && !MAY[x.ma]) return '<span class="vang">Đếm lúc ' + h(x.dem_lai) + ", đếm lại số cuối ngày.</span>";
 		if (!k) return DANG[x.ma] ? "Đang lưu..." : CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : (MAY[x.ma] ? '<span class="vang">Máy đọc từ ảnh. Xem lại rồi bấm Lưu.</span>' : "");
 		var ai = " · " + h(k.luc + (k.boi ? " " + k.boi : "")), sau = k.sau ? " · sau đó đã đi " + k.sau : "";
 		var loiLuu = CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : "";
@@ -2405,8 +2409,8 @@ window.DEM_BANH = (function () {
 	/* ------------------------------------------------ lưu */
 	function choLuu() { return DL.dong.filter(function (x) { return GO[x.ma] && soGo(x) && !DANG[x.ma]; }); }
 	function conTrong() { return phaiDem().filter(function (x) { return !x.ket && !GO[x.ma] && !DANG[x.ma]; }); }
-	/* Món ảnh khay có thấy mà người chưa ghi số thì không được ghi 0 hàng loạt. */
-	function conHet() { return conTrong().filter(function (x) { return !coKhay(x.ma); }); }
+	/* Món ảnh khay có thấy, hay đã có số đếm từ sớm, mà người chưa ghi số thì không được ghi 0 hàng loạt. */
+	function conHet() { return conTrong().filter(function (x) { return !coKhay(x.ma) && !x.dem_lai; }); }
 	function luuMon(ds, het) {
 		var gui = [], giu = {};
 		ds.forEach(function (x) {

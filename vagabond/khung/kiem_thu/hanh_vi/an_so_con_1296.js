@@ -50,15 +50,17 @@ function dungMan(canh) {
       var ts = JSON.parse((tuy && tuy.body) || '{}');
       goi.push({ ten: ten, ts: ts });
       var than = ten === 'diem_ds' ? [{ ma: 'TCV', ten: 'District 1', phu: '9 TCV' }]
-        : ten === 'bang' ? canh.bang(goi) : { ok: 1 };
+        : ten === 'bang' ? canh.bang(goi) : ten === 'chot' && canh.chot ? canh.chot(ts) : { ok: 1 };
       return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ message: than }); } });
     }
   };
   g.window = g;
   g.window.addEventListener = function () {};
-  g.window.confirm = function () { return true; };
+  g.window.confirm = function (t) { (canh.hoi = canh.hoi || []).push(t); return !!canh.dongY; };
   g.csrf_token = 'x';
   vm.runInNewContext(MA, g, { filename: 'kiem-banh-kk.js' });
+  /* Tấm Đếm bánh nằm cùng khối cắt ra: thay sau khi nạp để biết màn mở nó với gì. */
+  g.window.DEM_BANH = { mo: function (d, n, ma) { (canh.moDem = canh.moDem || []).push([d, ma]); } };
   return { g: g, tai: tai, goi: goi };
 }
 
@@ -100,6 +102,32 @@ async function ca(ten, ham) {
     m = dungMan({ bang: function () { return bangMay(1, [mon('BANU00001', 'Bánh Một')]); } });
     await choToi('một thẻ', function () { return m.tai.getElementById('kk-luoi').querySelectorAll('.kb-the').length === 1; });
     bang('đầu màn', chu(m.tai.getElementById('kk-phu')), 'Đang bán');
+  });
+
+  await ca('v1337 món đếm trước 18:00: mời đếm lại, có giờ đếm cũ, không có số; đã chốt thì ghi Chưa đếm lại', async function () {
+    var SOM = Object.assign({ dem_som: '10:18' }, AN);
+    var m = dungMan({ bang: function () { return bangMay(1, [mon('BANU00001', 'Bánh Một', SOM)]); } });
+    await choToi('một thẻ', function () { return m.tai.getElementById('kk-luoi').querySelectorAll('.kb-the').length === 1; });
+    bang('thẻ', [o(the(m, 'BANU00001'), 'kiem_tay'), chu(the(m, 'BANU00001').querySelector('.kb-phep'))],
+      ['Kiểm tayĐếm lại', 'Đếm lúc 10:18, chưa phải số cuối ngày. Đếm lại xong thì hiện số Còn.']);
+    m = dungMan({ bang: function () { return bangMay(0, [mon('BANU00001', 'Bánh Một', SOM)]); } });
+    await choToi('một thẻ', function () { return m.tai.getElementById('kk-luoi').querySelectorAll('.kb-the').length === 1; });
+    bang('đã chốt', [o(the(m, 'BANU00001'), 'kiem_tay'), chu(the(m, 'BANU00001').querySelector('.kb-phep'))], ['Kiểm tayChưa đếm lại', 'Đếm lúc 10:18, chưa phải số cuối ngày.']);
+  });
+
+  await ca('v1337 Chốt ngày: máy hỏi đếm lại, bấm Huỷ mở tấm Đếm bánh, đồng ý thì chốt kèm cờ', async function () {
+    for (var i = 0; i < 2; i++) {
+      var canh = { dongY: i, bang: function () { return bangMay(1, [mon('BANU00001', 'Bánh Một')]); },
+        chot: function (ts) { return ts.dong_y_som ? { ok: 1 } : { hoi_lai: 1, dem_lai: 1, cau_hoi: '1 món đếm trước 18:00' }; } };
+      var m = dungMan(canh);
+      await choToi('một thẻ', function () { return m.tai.getElementById('kk-luoi').querySelectorAll('.kb-the').length === 1; });
+      var chot = function () { return m.goi.filter(function (x) { return x.ten === 'chot'; }).map(function (x) { return x.ts.dong_y_som; }); };
+      canh.dongY = 1; m.tai.getElementById('kk-chot').onclick();
+      canh.dongY = i;
+      await choToi('xong', function () { return i ? chot().length === 2 : (canh.moDem || []).length; });
+      bang('lượt gọi chốt', chot(), i ? [0, 1] : [0]);
+      bang('mở tấm đếm', canh.moDem || [], i ? [] : [['TCV', '']]);
+    }
   });
 
   console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

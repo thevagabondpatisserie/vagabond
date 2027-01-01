@@ -109,7 +109,7 @@ def co_so(sales, d):
 		return 1 if T.vao_tu(d) or T.roi_tong(d) or cint(d.get("giu_cho")) else 0
 	from vagabond import kiem_kho
 
-	return 1 if any(cint(d.get(k)) for k in ("ton_dau", "da_ban", "hong", "dieu_chinh")) or kiem_kho.tong_nhap(d) else 0
+	return 1 if kiem_kho.co_so_quay(d) else 0
 
 
 def ket_qua(sales, d):
@@ -160,6 +160,7 @@ def _bang(diem, doc):
 			x["hinh"] = h.get("hinh") or ""
 			if h.get("ten"):
 				x["ten"], x["size"] = T.tach_size(h["ten"])
+		_giau_dem_som(doc, dong)
 	if sales:
 		sua = 0 if doc.tinh_trang == "Da chot" or ngay < getdate() else 1
 		# v1229: bánh mùa đếm chung tấm này nhưng số nằm ở mùa. Món của mùa mà bảng ngày cũng có thì chỉ hiện một lần.
@@ -174,6 +175,17 @@ def _bang(diem, doc):
 	dong.sort(key=lambda x: (str(x["ma"])[:4], x["ten"], x["size"]))
 	return {"diem": SALES if sales else doc.diem, "ten": _ten_noi(diem), "ngay": str(ngay), "sua": sua, "dong": dong,
 		"ly_do": [{"k": k, "ten": t} for k, t in T.LY_DO]}
+
+
+def _giau_dem_som(doc, dong):
+	"""Món quầy đếm từ trước 18:00: tới giờ giấu số Còn thì coi như chưa đếm, chỉ giữ giờ đếm cũ để nhắc."""
+	from vagabond import kiem_kho
+
+	bay_gio = now_datetime()
+	som = {r.ma_hang: kiem_kho.dem_som(r, doc.ngay, bay_gio) for r in doc.dong if da_dem(False, r) and kiem_kho.an_con_phieu(r, doc, bay_gio)}
+	for x in dong:
+		if som.get(x["ma"]):
+			x.update(ket=None, dem_lai=som[x["ma"]], lo=[dict(l, so=None) for l in x["lo"]])
 
 
 def _dong_mua(ngay):

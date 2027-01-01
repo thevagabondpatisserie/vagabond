@@ -82,6 +82,23 @@ def _quay():
 			m = {x["ma_hang"]: x for x in kiem_kho.bang(q["ma"], ngay)["dong"]}
 			la("đếm món a thì chỉ món a hiện", [m[x]["co_the_ban"] for x in (a, b)], [6, None])
 			la("mã còn giấu", kiem_kho.ma_an_con(q["ma"], ngay), {b})
+		# v1337: món đếm từ sáng thì tối phải đếm lại, không lộ số qua lần đếm cũ; chốt hỏi lại mà chưa ghi gì.
+		sang = get_datetime("%s 10:18:00" % ngay)
+		with patch.object(kiem_kho, "now_datetime", lambda: toi), patch.object(K, "now_datetime", lambda: toi):
+			p = frappe.get_doc(kiem_kho.DT, ten)
+			for r in p.dong:
+				if r.ma_hang == a:
+					r.dem_luc = sang
+			p.save(ignore_permissions=True)
+			m = {x["ma_hang"]: x for x in kiem_kho.bang(q["ma"], ngay)["dong"]}[a]
+			la("bảng: chỉ còn giờ đếm cũ", (m["an_con"], m["co_the_ban"], m["da_kiem"], m["kiem_tay"], m["dem_som"]), (1, None, 0, 0, "10:18"))
+			m = {x["ma"]: x for x in K.phieu_dem(q["ma"], ngay)["dong"]}[a]
+			la("tấm đếm: như chưa đếm", (m["ket"], m["lo"][0]["so"], m["dem_lai"]), (None, None, "10:18"))
+			la("số đếm cũ còn nguyên trong phiếu", (cint(dong()[a].da_kiem), cint(dong()[a].kiem_tay)), (1, 6))
+			m = kiem_kho.chot(q["ma"], ngay)
+			la("chốt hỏi lại, phiếu vẫn mở", (m.get("dem_lai"), frappe.db.get_value(kiem_kho.DT, ten, "tinh_trang")), (1, kiem_kho.TT_BAN))
+			K.luu_dem(q["ma"], ngay, json.dumps([{"ma": a, "so": {"kiem_tay": 6}}]))
+			la("đếm lại xong hiện số", {x["ma_hang"]: x for x in kiem_kho.bang(q["ma"], ngay)["dong"]}[a]["co_the_ban"], 6)
 		kq = {x["ma"]: x for x in K.luu_dem(q["ma"], ngay, json.dumps([{"ma": a, "so": {"kiem_tay": 6}}, {"ma": b, "so": {"kiem_tay": 0}}]))["dong"]}
 		la("món a khớp, món b thiếu 5", (kq[a]["ket"]["lech"], kq[b]["ket"]["lech"], kq[b]["ket"]["may"]), (0, -5, 5))
 		ban[a] = 5
