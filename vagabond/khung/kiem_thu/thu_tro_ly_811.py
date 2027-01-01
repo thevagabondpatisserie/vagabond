@@ -8,7 +8,7 @@ Ca kiểm tầng khung:
   - quyết gửi: chủ đề mở thêm, chủ đề luôn chờ duyệt;
   - luật cho mô hình: công tắc Tư liệu mới tắt thì giữ nguyên bản v810;
   - đường chạm hệ trên kho giả: soạn câu đọc tư liệu mới chỉ khi bật; Sales sửa câu trợ lý thì giữ bản gốc;
-  - bộ đề 60 câu đúng khuôn; màn Câu mẫu, Bộ đề, sổ tay chia mục chạy thật trong node.
+  - bộ đề 80 câu đúng khuôn; màn Câu mẫu, Bộ đề, sổ tay chia mục chạy thật trong node.
 
 Dữ liệu giả cùng dạng, không đụng site.
 """
@@ -165,11 +165,11 @@ def _bo_de():
 		return json.load(f)
 
 
-@ca("v811 bộ đề: 60 câu giả, mã không trùng, đủ khoá, chủ đề có thật, nhóm có tên trên màn; câu bẫy cần Sales; không số thật")
+@ca("v811 bộ đề: 80 câu giả, mã không trùng, đủ khoá, chủ đề có thật, nhóm có tên trên màn; câu bẫy cần Sales; không số thật")
 def _bo_de_khuon():
 	d = _bo_de()
-	la("60 câu", len(d), 60)
-	la("mã không trùng", len({x["ma"] for x in d}), 60)
+	la("80 câu (v1334 thêm 20)", len(d), 80)
+	la("mã không trùng", len({x["ma"] for x in d}), 80)
 	khoa = {"ma", "nhom", "hoi", "chu_de", "can_nguoi", "phai_co", "cam", "co_the", "truoc", "xung"}
 	la("đủ khoá", [x["ma"] for x in d if set(x) != khoa], [])
 	la("chủ đề có thật", sorted({c for x in d for c in x["chu_de"] if c not in t.TEN_CHU_DE}), [])
@@ -208,9 +208,10 @@ def _soan_tu_lieu():
 			dung("bật: gọi tư liệu mới một lần", len(dung_goi) == 1)
 			dung("bật: chữ tư liệu tới mô hình", goi and M.chuoi_nguoi(goi[0][1]).startswith("TƯ LIỆU GIẢ v811"))
 			dung("bật: luật thêm", goi and "Luật thêm" in goi[0][0])
+			dung("bật: có skill (v1334)", goi and "SKILL TRẢ LỜI KHÁCH" in goi[0][0])
 		else:
 			la("tắt: không gọi tư liệu mới", dung_goi, [])
-			dung("tắt: tư liệu cũ có SỔ TAY và MÓN", goi and "SỔ TAY TRẢ LỜI KHÁCH" in M.chuoi_nguoi(goi[0][1]) and "Luật thêm" not in goi[0][0])
+			dung("tắt: tư liệu cũ có SỔ TAY và MÓN", goi and "SỔ TAY TRẢ LỜI KHÁCH" in M.chuoi_nguoi(goi[0][1]) and "Luật thêm" not in goi[0][0] and "SKILL" not in goi[0][0])
 
 
 def _soan_ghi(kho):

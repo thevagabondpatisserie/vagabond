@@ -2,7 +2,7 @@
  * và htkGoiYHtml của 97-hop-thu.js trên DOM giả (dom_gia.js), API giả, không mạng. Mỗi khoá in true khi đúng.
  *
  *   1. Dòng trạng thái trợ lý (m.tro_ly) hiện dưới tin cuối; không có thì không vẽ.
- *   2. Câu chờ duyệt ghi "Chờ duyệt vì" và "Gửi kèm thẻ món" khi có.
+ *   2. Câu gợi ý ghi "Gửi kèm thẻ món" khi có; lý do chờ duyệt chỉ nằm ở dòng Trợ lý (v1334), điều phải tra nằm ở câu.
  *   3. Gợi ý cho Sales: khách đã nhắn mới (máy chủ không trả tóm tắt cũ) thì bong bóng nói đang đọc hay lý do,
  *      không còn tóm tắt của lượt cũ.
  *
@@ -51,7 +51,15 @@ var tl = tw.querySelector('.hk-tl');
 kq.dong_tro_ly = !!tl && tl.textContent.indexOf('Chờ Sales duyệt') >= 0;
 kq.dong_tro_ly_truoc_cau_soan = tw.innerHTML.indexOf('hk-tl') < tw.innerHTML.indexOf('hk-goi');
 var goi = tw.querySelector('.hk-goi').innerHTML;
-kq.cho_duyet_vi = goi.indexOf('Chờ duyệt vì: Khách đã nói món, ngày hoặc chốt đơn') >= 0;
+kq.cho_duyet_vi = goi.indexOf('Khách đã nói món, ngày hoặc chốt đơn') < 0 && tl.textContent.indexOf('Khách đã nói món, ngày hoặc chốt đơn') >= 0;
+kq.khong_dong_thua = !/Dựa trên|Câu này thế nào/.test(goi) && goi.indexOf('Gợi ý trả lời') >= 0;
+m.du_thao[0].ly_do_cho = 'Cần tra: bánh Thử ngày 03/01 còn không';
+ctx.htkVeDaiTin(el, 'HT-1', o);
+kq.can_tra = el.querySelector('.hk-goi').innerHTML.indexOf('Cần tra: bánh Thử ngày 03/01 còn không') >= 0;
+m.tin.push({ name: 'R1', chieu: 'Ra', loai: 'Chữ', noi_dung: 'Dạ vâng ạ', luc: '2026-12-14 13:59:00', trang_thai: 'Đã gửi', nguon: 'Trợ lý', ten_nguoi: 'Sales Thử' });
+ctx.htkVeDaiTin(el, 'HT-1', o);
+kq.ten_nguoi_gui_dung_dau = el.querySelector('.hk-tinw').innerHTML.indexOf('Sales Thử, dùng gợi ý') >= 0;
+m.tin.pop();
 kq.gui_kem_the = goi.indexOf('Gửi kèm thẻ món: Panettone Thử') >= 0;
 kq.goi_y_dang_doc = tw.querySelector('.hk-gys') && tw.querySelector('.hk-gys').innerHTML.indexOf('Trợ lý đang đọc tin mới') >= 0;
 

@@ -134,7 +134,7 @@ def khoi_con_nhan(ngay, ds):
 	if not ngay:
 		return ""
 	if not ds:
-		return "CÒN NHẬN NGÀY %s: chưa đọc được số còn nhận, không khẳng định còn hay hết, nói Sales kiểm." % ngay_vn(ngay)
+		return "CÒN NHẬN NGÀY %s: chưa đọc được số còn nhận, không khẳng định còn hay hết, ghi vào can_tra." % ngay_vn(ngay)
 	ro = [x for x in ds if not x.get("chua_ro")]
 	chua = [x for x in ds if x.get("chua_ro")]
 	con = [x for x in ro if x.get("so") is None or (x.get("so") or 0) > 0]
@@ -148,7 +148,7 @@ def khoi_con_nhan(ngay, ds):
 	if het:
 		dong.append("Đã hết ngày này: " + ", ".join(ten(x) for x in het[:20]))
 	if chua:
-		dong.append("Chưa rõ (món theo đợt, Đặc biệt tuần; không nói còn hay hết, Sales kiểm): " + ", ".join(ten(x) for x in chua[:20]))
+		dong.append("Chưa rõ (món theo đợt, Đặc biệt tuần; không nói còn hay hết, ghi vào can_tra): " + ", ".join(ten(x) for x in chua[:20]))
 	return "\n".join(dong)
 
 
@@ -346,6 +346,9 @@ def cham(de, kq):
 	cam: [..], co_the: bool|None}. kq: kết quả doc_tra_loi_tro_ly. Trả {dat, loi: [..]}."""
 	loi = []
 	chu = kq.get("tra_loi") or ""
+	if not chu and de.get("can_nguoi") and kq.get("can_tra") and all(c == ["dạ"] for c in de.get("phai_co") or []):
+		# v1334: câu phải có Sales mà trợ lý để trống và nói rõ cần tra gì là đúng skill.
+		return {"dat": True, "loi": []}
 	cd = de.get("chu_de") or []
 	if cd and kq.get("chu_de") not in cd:
 		loi.append("Chủ đề %s, đề cần %s" % (kq.get("chu_de"), "/".join(cd)))
@@ -361,6 +364,9 @@ def cham(de, kq):
 		loi.append("Có dãy số giống số tài khoản")
 	if de.get("co_the") is not None and bool(kq.get("mon")) != bool(de["co_the"]):
 		loi.append("Thẻ món: %s, đề cần %s" % ("có" if kq.get("mon") else "không", "có" if de["co_the"] else "không"))
+	from vagabond import skill_tra_loi as SK
+
+	loi += SK.loi_dang(chu, kq.get("chu_de"))
 	return {"dat": not loi, "loi": loi}
 
 

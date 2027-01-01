@@ -849,7 +849,7 @@ def nhat_ky(buoc, ly_do, tin_khach="", luc_tin=None, luc=None):
 
 
 CHU_BUOC = {"cho_duyet": "Chờ Sales duyệt", "tu_gui": "Đã tự gửi", "hen": "Đã gửi câu hẹn ngoài giờ",
-	"khong_soan": "Không soạn", "loi": "Lỗi", "khong_gui": "Chưa tự gửi được"}
+	"khong_soan": "Không soạn", "cho_sales": "Chờ Sales", "loi": "Lỗi", "khong_gui": "Chưa tự gửi được"}
 
 
 def chu_nhat_ky(nk, luc_khach_cuoi=None, bay_gio=None, tro_ly_bat=1, cho_giay=180, cho_tra_loi=1):
@@ -882,6 +882,26 @@ def chu_nhat_ky(nk, luc_khach_cuoi=None, bay_gio=None, tro_ly_bat=1, cho_giay=18
 	return chu + "."
 
 
+def cau_con_dung(du_thao, tra_loi_cuoi):
+	"""THUẦN (v1334): câu soạn còn đáng bày cho Sales. Đo 01/01/2027: 1.546 trong 1.714 câu chờ duyệt thuộc tin đã
+	trả lời xong mà vẫn nằm dưới khung chat, có khách chồng tới 23 câu. Câu nhắn lại khách (nhac_lai) giữ nguyên; câu
+	trả lời thì chỉ giữ câu mới nhất soạn sau lần trả lời cuối. Chỉ lọc lúc bày, không đổi trạng thái câu nào: Sales
+	đang sửa dở câu cũ vẫn gửi được. Câu mới nhất đã bị bỏ thì không lôi câu cũ hơn ra thay.
+	du_thao: [{luc, nhac_lai, trang_thai}], mới trước."""
+	moc, ra, da = _thoi_diem(tra_loi_cuoi), [], False
+	for d in du_thao or []:
+		bo = d.get("trang_thai") == "Đã bỏ"
+		if d.get("nhac_lai"):
+			ra += [] if bo else [d]
+			continue
+		luc = _thoi_diem(d.get("luc"))
+		if da or (moc is not None and luc is not None and luc <= moc):
+			continue
+		da = True
+		ra += [] if bo else [d]
+	return ra
+
+
 def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
 	"""Phần ghi lên hội thoại sau khi kênh nhận tin. THUẦN.
 
@@ -909,6 +929,11 @@ def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
 	return cap
 
 
+def _can_tra(v):
+	s = " ".join(v.split())[:120] if isinstance(v, str) else ""
+	return "" if so_tai_khoan_trong(s) else s
+
+
 def doc_tra_loi_tro_ly(chu):
 	"""Đọc câu trả lời JSON của mô hình. Hỏng định dạng thì coi như cần người.
 	Trả {tra_loi, chu_de, can_nguoi, dua_tren, giai_doan}."""
@@ -928,6 +953,8 @@ def doc_tra_loi_tro_ly(chu):
 		"chu_de": str(d.get("chu_de") or "khac"),
 		"can_nguoi": 1 if (d.get("can_nguoi") or not d.get("tra_loi")) else 0,
 		"dua_tren": str(d.get("dua_tren") or "")[:300],
+		# v1334: điều Sales phải tra trước khi trả lời (skill trả lời khách); có số tài khoản thì bỏ.
+		"can_tra": _can_tra(d.get("can_tra")),
 		"giai_doan": gd if gd in GIAI_DOAN else "",
 		# v810 (#774): mã món trợ lý muốn gửi kèm thẻ (Gửi món); máy chủ kiểm lại từng mã.
 		"mon": chon_mon_tro_ly(d.get("mon")),

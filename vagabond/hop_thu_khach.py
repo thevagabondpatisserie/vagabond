@@ -862,6 +862,13 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	return {"ok": 1, "tin": d.name, "loi": ""}
 
 
+def _tra_loi_cuoi(ht):
+	"""Lúc tiệm trả lời khách gần nhất (Sales, Trang, Pancake hay trợ lý tự gửi); tin hệ thống tự báo không tính."""
+	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": "Đã gửi",
+		"nguon": ["in", ["Sales", "Trợ lý", "Trang hoặc Pancake"]]}, pluck="luc", order_by="luc desc", limit_page_length=1)
+	return r[0] if r else None
+
+
 def _tinh_du_thao(ht):
 	"""MỘT nơi tính hội thoại còn câu soạn chờ Sales không, và có phải câu nhắn lại khách (v1219)."""
 	cho = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}, pluck="nhac_lai", limit_page_length=0)
@@ -1000,6 +1007,8 @@ def _ds_dong(r, bay_gio_giay):
 	han = _giay(r.get("han_nhan"))
 	r["tt"] = t.trang_thai_dong(dict(r, han_nhan=han), bay_gio_giay)
 	r["tt_chu"], r["tt_mau"] = t.TT_DONG[r["tt"]]
+	# v1334: đã trả lời khách rồi thì nhãn "Trợ lý đã soạn" không còn đúng (câu soạn cũ không bày nữa).
+	r["co_du_thao"] = 1 if cint(r.get("co_du_thao")) and (cint(r.get("cho_tra_loi")) or cint(r.get("cho_nhac"))) else 0
 	r["con"] = t.chu_con_lai(han - bay_gio_giay) if han > bay_gio_giay else "Hết giờ nhắn"
 	r["tin_cuoi_luc"] = str(r.get("tin_cuoi_luc") or "")
 	r["han_nhan"] = str(r.get("han_nhan") or "")
@@ -1176,9 +1185,11 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
-	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
-		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia", "nhac_lai"], order_by="luc desc",
-		limit_page_length=3)
+	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": ["in", ["Chờ duyệt", "Đã bỏ"]]},
+		fields=["name", "trang_thai", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia", "nhac_lai"], order_by="luc desc",
+		limit_page_length=0)
+	# v1334: câu soạn cho tin đã trả lời xong thì không bày nữa, mỗi lúc chỉ một câu mới nhất.
+	du_thao = t.cau_con_dung(du_thao, _tra_loi_cuoi(ht))
 	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ["in", cac_ht], "chieu": "Nội bộ"},
 		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
 	ten = _ten_nguoi([x.nguoi for x in tin] + [x.nguoi for x in ghi_chu] + [h.sales])

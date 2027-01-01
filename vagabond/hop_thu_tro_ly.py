@@ -6,7 +6,7 @@ không thêm khoá mới. Mỗi tin khách mới, việc nền `soan` đọc 20 
 sổ tay trả lời khách, món đang bán kèm giá, rồi soạn MỘT câu.
 
 Ba chế độ (hop_thu_thuan.quyet_gui):
-  - Duyệt từng tin: câu nằm ở thẻ "Trợ lý soạn sẵn, chờ duyệt", Sales bấm Gửi.
+  - Duyệt từng tin: câu nằm ở khung "Gợi ý trả lời", Sales bấm Gửi.
   - Duyệt tin quan trọng: câu hỏi thường gặp tự gửi; nhóm quan trọng chờ duyệt.
   - Tự động: tự gửi trong giờ làm, trừ nhóm quan trọng và câu trợ lý không chắc.
 Ngoài giờ ở hai chế độ tự gửi: gửi câu hẹn một lần, câu soạn chờ Sales.
@@ -51,7 +51,7 @@ Trả về đúng MỘT khối JSON, không thêm chữ nào khác:
 LUAT_THEM = """
 Luật thêm (tư liệu mới):
 6. Dùng KHÁCH ĐÃ BIẾT trước khi hỏi: có Sổ địa chỉ thì hỏi khách giao tới địa chỉ nào trong sổ, nói gọn theo đường, quận (ví dụ "Dạ em giao tới đường Lê Lợi, Quận 1 hay đường Hoa Lan, Phú Nhuận ạ?"), không đọc số thứ tự trong ngoặc; có đơn trước thì nhắc nhẹ khi hợp. Không đọc lại số điện thoại, tên người nhận.
-7. Khách hỏi menu, nhờ chọn bánh, hỏi còn bánh mà CHƯA nói ngày nhận: hỏi ngày nhận trước (chu_de "tu_van_chon"), "mon": [].
+7. Khách hỏi menu, nhờ chọn bánh, hỏi còn bánh mà CHƯA nói ngày nhận: hỏi ngày nhận trước (chu_de "tu_van_chon"), "mon": []. Khách nói hôm nay, bây giờ mà có khối BÁNH CÓ SẴN HÔM NAY thì trả lời theo khối đó.
 8. Có khối CÒN NHẬN NGÀY thì chỉ nói bánh còn nhận theo khối đó, câu mềm ("hiện web còn nhận ..."), không giữ chỗ, không chốt; khách muốn món đã hết ngày đó thì gợi ý ngày khác và đặt can_nguoi = true. Không có khối thì không khẳng định còn hay hết.
 9. Gửi link web thì mời đặt qua web. Chỉ nhắc ưu đãi khi có khối ƯU ĐÃI ĐANG CHẠY, đúng số trong khối.
 10. Giao hàng: The Vagabond giao trong bán kính cho phép để bánh tới nơi đẹp nhất; xin địa chỉ cụ thể để kiểm (hoặc hỏi theo Sổ địa chỉ). Không tự báo phí giao cụ thể: khách hỏi phí thì can_nguoi = true.
@@ -62,6 +62,20 @@ Luật thêm (tư liệu mới):
 _CHU_DE_V810 = "hoi_gia | hoi_vi | gio_giao | chao_hoi | muon_dat | dat_don | khieu_nai | khac"
 _CHU_DE_V811 = _CHU_DE_V810 + " | tu_van_chon | bao_quan | thong_tin_quan | thanh_toan | hoi_don | con_banh"
 
+# v1334 (anh Việt 01/01/2027): bật tư liệu mới thì nạp skill trả lời khách. Các câu dặn cũ bảo AI viết câu hẹn
+# ("nói Sales sẽ kiểm") trái với skill nên đổi hẳn, không để hai lời dặn ngược nhau. (câu cũ, câu mới)
+LUAT_SKILL_DOI = (
+	("Ngắn gọn, thân thiện, tối đa 4 câu.", "Ngắn như Sales nhắn: một tới hai câu, mỗi tin chỉ hỏi một ý, đúng SKILL TRẢ LỜI KHÁCH bên dưới."),
+	("(nét chính của món, hỏi khách dùng hay làm quà), không liệt kê giá từng cỡ.",
+		"(khách hỏi giá thì nói luôn giá cỡ khách hỏi, chưa rõ cỡ thì giá thấp nhất và cao nhất), không liệt kê hết các cỡ."),
+	("3. Không tự nhận đơn và không khẳng định còn bánh cho một ngày cụ thể: nói Sales sẽ kiểm và xác nhận, đặt can_nguoi = true.",
+		'3. Không tự nhận đơn. Còn bánh hay không chỉ nói theo tư liệu, đặt can_nguoi = true; tư liệu không có thì ghi vào "can_tra", không viết câu hẹn.'),
+	("Không chắc thì không bịa: viết câu hẹn ngắn và đặt can_nguoi = true.",
+		'Không chắc thì không bịa, không viết câu hẹn: ghi điều cần tra vào "can_tra", "tra_loi" để rỗng hoặc chỉ là một câu hỏi cần thiết, can_nguoi = true.'),
+	("xin lỗi ngắn, nói Sales xử lý ngay, đặt can_nguoi = true.", "xin lỗi một câu, xin một thứ còn thiếu để xử lý, đặt can_nguoi = true."),
+	('{"tra_loi": "câu gửi khách", ', '{"tra_loi": "câu gửi khách, hoặc rỗng", "can_tra": "điều Sales phải tra trước khi trả lời, dưới 80 ký tự, không có thì rỗng", '),
+)
+
 
 def luat(c, kenh, goi):
 	"""Câu dặn hệ thống cho trợ lý: v810 khi tư liệu mới tắt, thêm luật 6 tới 13 khi bật."""
@@ -70,7 +84,12 @@ def luat(c, kenh, goi):
 	co = LUAT_SALES_GUI_KHACH % {"kenh": kenh, "goi": goi}
 	if not TL.bat(c):
 		return co
-	return co.replace(_CHU_DE_V810, _CHU_DE_V811).replace("\nTrả về đúng MỘT khối JSON", LUAT_THEM + "\nTrả về đúng MỘT khối JSON")
+	from vagabond import skill_tra_loi as SK
+
+	for cu, moi in LUAT_SKILL_DOI:
+		co = co.replace(cu, moi)
+	return co.replace(_CHU_DE_V810, _CHU_DE_V811).replace("\nTrả về đúng MỘT khối JSON",
+		LUAT_THEM + "\n" + SK.skill() + "\n\nTrả về đúng MỘT khối JSON")
 
 
 def _mon_tro_ly():
@@ -203,8 +222,22 @@ def soan(ht, ep=0):
 	from vagabond import mo_hinh_ai
 	from vagabond import tro_ly_tu_lieu as TL
 
+	from vagabond import hop_thu_goi_y
+	from vagabond import skill_tra_loi as SK
 	from vagabond import tra_banh
 
+	def cho_sales(can_tra):
+		"""v1334: không có câu đáng gửi thì không bày câu cho Sales đọc, chỉ nói cần xem gì. Ngoài giờ vẫn gửi
+		câu hẹn cho khách như khi có câu soạn (cùng quyet_va_ly_do)."""
+		quyet, ly_do = t.quyet_va_ly_do(ma_che_do, kenh_td, [], [], 1, "khac", trong)
+		if quyet == "hen" and _gui_cau_hen(ht, c, bay_gio):
+			ghi("hen", ly_do)
+		else:
+			ghi("cho_sales", can_tra)
+		return ""
+
+	if TL.bat(c) and not cint(ep) and SK.chi_co_tep(tin):
+		return cho_sales("khách gửi ảnh hoặc tệp, Sales xem rồi trả lời")
 	if TL.bat(c):
 		# v811 (#774 mục 7): hồ sơ món theo chữ khách, khách đã biết, còn nhận theo ngày, ưu đãi, câu mẫu.
 		on_dinh, tu_lieu = TL.dung_hai_phan(c, h, tin, xung, t.chu_de_tu_loai(h.get("loai_chat")), bay_gio)[0]
@@ -231,6 +264,14 @@ def soan(ht, ep=0):
 		ghi("loi", "Trợ lý gọi AI lỗi, quản trị xem Error Log")
 		return ""
 	tra_loi = kq["tra_loi"]
+	if TL.bat(c):
+		tra_loi, da_bo = SK.bo_cau_hen(tra_loi, kq["chu_de"])
+		if da_bo or kq["can_tra"]:
+			# Câu vừa bị cắt, hay AI tự nói còn điều phải tra: không bao giờ tự gửi.
+			kq["can_nguoi"] = 1
+		if not tra_loi:
+			hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)
+			return cho_sales("cần tra: " + kq["can_tra"] if kq["can_tra"] else "câu này cần Sales trả lời")
 	if not tra_loi:
 		ghi("khong_soan", "Trợ lý không soạn được câu")
 		return ""
@@ -240,8 +281,6 @@ def soan(ht, ep=0):
 		ghi("khong_soan", "Câu soạn có dãy số giống số tài khoản, đã bỏ")
 		return ""
 	nhom = t.nhom_quan_trong(vao[-1].noi_dung, tra_loi)
-	from vagabond import hop_thu_goi_y
-
 	# v777: chủ đề trợ lý vừa đoán thành loại chat (ánh xạ rõ, enum chu_de giữ nguyên cho luật tự gửi).
 	hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)
 	if h.get("loai_chat") == "Khiếu nại":
@@ -264,7 +303,7 @@ def soan(ht, ep=0):
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,
 		"ma_tin": "soan:" + secrets.token_hex(10), "luc": bay_gio, "nguon": "Trợ lý", "trang_thai": "Chờ duyệt",
 		"dua_tren": kq["dua_tren"] or "Sổ tay trả lời khách, bảng giá", "nhom": ",".join(nhom), "tra_loi_tin": vao[-1].name,
-		"ly_do_cho": ly_do, "mon_kem": json.dumps(mon, ensure_ascii=False) if mon else "", "chu_de": kq["chu_de"][:40]})
+		"ly_do_cho": ("Cần tra: " + kq["can_tra"]) if TL.bat(c) and kq["can_tra"] else ly_do, "mon_kem": json.dumps(mon, ensure_ascii=False) if mon else "", "chu_de": kq["chu_de"][:40]})
 	d.insert(ignore_permissions=True)
 	frappe.db.set_value(hop_thu.DT_HT, ht, "co_du_thao", 1, update_modified=False)
 	frappe.db.commit()

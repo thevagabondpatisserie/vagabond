@@ -976,3 +976,10 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## AI gợi ý cho Sales trong Madeleine phải có skill và trí nhớ (anh Việt 01/01/2027, v1334)
+- Anh Việt: "phải làm skill em ạ, rồi nạp vào cho model AI ở trong chat để có thể gợi ý được tốt hơn, chứ hiện tại hình như là đang gợi ý không có skill, không có memory". Về Sales: "đây là AI đang hỗ trợ các bạn".
+- Skill là tệp `vagabond/skill_tra_loi_khach.md`, rút từ cách Sales nhắn khách. Sửa cách AI trả lời thì sửa tệp này, không rải thêm câu dặn ở nơi khác. Dùng chung cho câu soạn sẵn và Gợi ý cho Sales; cùng công tắc Skill và trí nhớ (`tl_tu_lieu_moi`).
+- Câu gợi ý: một tới hai câu, hỏi một ý, trả lời thẳng. Không biết thì nói Sales cần tra gì, không viết câu hẹn suông cho khách. Câu đã bị cắt hoặc còn điều cần tra không bao giờ tự gửi.
+- Khung gợi ý không bày câu của tin đã trả lời. Tin đã gửi ghi tên Sales trước, AI chỉ là gợi ý.
+- Ca chốt `thu_skill_tra_loi_1334`.

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v811 (#774 mục 7.3): bộ đề 60 câu hỏi giả cho Trợ lý trả lời khách, so mô hình.
+"""v811 (#774 mục 7.3): bộ đề 80 câu hỏi giả cho Trợ lý trả lời khách, so mô hình.
 
 Chạy trên đúng luật và tư liệu như câu gửi khách thật (hop_thu_tro_ly.luat, tro_ly_tu_lieu.dung),
 với một hội thoại giả không có hồ sơ khách. KHÔNG gửi tin cho khách nào, không ghi tin nhắn.
