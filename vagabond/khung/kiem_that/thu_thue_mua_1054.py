@@ -32,7 +32,7 @@ def _dung(w, *muc):
 
 def _po(w, mon, can, dau_phieu=8, dat=None):
 	can = str(can)
-	po = frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": dat or min(can, today()),
+	po = frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": dat or min(can, today(), "2026-12-31"),
 		"schedule_date": can, "currency": "VND", "conversion_rate": 1, "ignore_pricing_rule": 1,
 		"items": [{"item_code": m, "qty": 1, "uom": w.dvt, "conversion_factor": 1, "rate": 100000, "warehouse": w.kho, "schedule_date": can} for m in mon],
 		"taxes": [{"charge_type": "On Net Total", "account_head": _tk(w), "rate": dau_phieu, "description": "VAT %d%%" % dau_phieu,

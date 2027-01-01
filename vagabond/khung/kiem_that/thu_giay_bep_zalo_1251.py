@@ -38,8 +38,10 @@ def _chay(b, goc, ma):
 	chu, sales, bep, ngoai = _nguoi("chu1251", ["Giám đốc"]), _nguoi("sales1251", ["Sales User"]), _nguoi("bep1251", ["Bếp phó", "Stock User"]), _nguoi("ngoai1251", ["Employee"])
 	trang, nhom = "pzl_7%d" % bay, "pzl_g_%d_1" % bay
 	chat = {"id": nhom, "type": "INBOX", "updated_at": "2026-01-01T00:00:00", "customers": [], "from": {"id": "pzl_g_%d1" % bay, "name": "Nhóm Bếp Giả", "is_group": True}}
+	# Nhóm mới chọn chỉ đọc ảnh từ đầu ngày, nên tin của ca không được rơi sang hôm trước khi chạy ngay sau 0:00.
+	luc_tin = time.time() - min(600, (now_datetime() - now_datetime().replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds() / 2)
 	tin = {"id": "t%d" % bay, "type": "INBOX", "original_message": "chữ riêng giả", "from": {"id": "pzl_u_1", "name": "Người Giả"},
-		"inserted_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - 600)), "attachments": [{"type": "photo", "url": "https://anh.example.test/1.jpg"}]}
+		"inserted_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(luc_tin)), "attachments": [{"type": "photo", "url": "https://anh.example.test/1.jpg"}]}
 	goi = lambda pt, duong, tok, params=None, than=None, phien="v1", tep=None: {"conversations": [chat]} if duong.endswith("/conversations") else {"messages": [tin]}  # noqa: E731
 	tep = io.BytesIO()
 	Image.effect_noise((300, 200), bay % 90 + 5).convert("RGB").save(tep, "JPEG")
