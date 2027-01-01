@@ -1,5 +1,9 @@
 """v1371 (Sales báo 01/01/2027): lịch sử gắn người giao, xe, điểm lấy của vận đơn. Phép thuần, dữ liệu giả."""
 
+import json
+import os
+import subprocess
+
 from vagabond import so_don_thuan as t
 from vagabond.khung.kiem_thu.nen import ca, la
 
@@ -57,3 +61,11 @@ def _ai_sua():
 	la("huỷ đơn", ai([m("trang_thai", "Chờ giao", "Huỷ")], v("09:58:00", "a@vi-du.test", "Huỷ đơn: khách đổi ý")), "Nhân viên A")
 	la("không rõ thì để Hệ thống", [ai(giao), ai(giao, v("10:00:06", "a@vi-du.test", "Sửa đơn: Đổi sang giao tận nơi")), ai(giao, v("09:58:00", "a@vi-du.test", "Sửa đơn: Đổi cửa hàng")),
 		ai(giao, v("09:58:00", "a@vi-du.test", "Sửa đơn: Ghi chú: trống thành Đổi sang giao tận nơi")), ai(giao, v("09:58:00", "", "Sửa đơn: Đổi sang giao tận nơi"))], [""] * 5)
+
+
+@ca("v1371 Chi tiết vận đơn chạy thật: lịch sử phân công hiện cả khi vận đơn đã huỷ, các khối khác của vận đơn huỷ giữ như cũ (hanh_vi/lich_su_gan_1371.js)")
+def _man():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "lich_su_gan_1371.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
+	la("kết quả", json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else r.stdout[-800:] + r.stderr[-800:],
+		{"cho": [True, True], "huy": [True, False], "hong": [False, True]})
