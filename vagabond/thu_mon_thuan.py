@@ -290,15 +290,23 @@ def ket_luan(cac_lan):
 	return {"Đạt": "dat", "Bỏ món": "bo"}.get(c[-1].get("chot") or "", "dang_thu")
 
 
+def _bang_so(a, b):
+	"""1,5 kg bếp ghi và 1.500 g người xác nhận là cùng một số."""
+	doi = dsc.quy_doi(a[0], a[1], b[1]) if a[1] != b[1] else a[0]
+	if doi is None:
+		doi, b = a[0], (dsc.quy_doi(b[0], b[1], a[1]), a[1])
+	return doi is not None and b[0] is not None and abs(doi - b[0]) < 0.00005
+
+
 def khac_lan_truoc(nay, truoc):
 	"""Chỗ đổi so với lần trước: ["Đường cát 135 g thành 120 g", "Thêm Gelatin 4 g"]. Chỉ so số đã chắc."""
 	gon = lambda ds: {k: x for k, x in zip(_khoa_dong(ds), ds)}  # noqa: E731
 	a, b, ra = gon(nay), gon(truoc), []
-	so = lambda x: dong_in([x])[0]["truoc"]  # noqa: E731
+	so = _chu_so
 	for k, x in a.items():
 		if k not in b:
 			ra.append(" ".join(("Thêm", x["ten"], so(x))).strip())
-		elif so(x) and so(b[k]) and so(x) != so(b[k]):
+		elif so(x) and so(b[k]) and not _bang_so(so_dung(x), so_dung(b[k])):
 			ra.append("%s %s thành %s" % (x["ten"], so(b[k]), so(x)))
 	# Dòng chưa ghi số trên tờ gửi về có thể chỉ là quên, nên không nói là bỏ.
 	return ra
@@ -330,10 +338,24 @@ def so_vn(x):
 	return "{:,}".format(int(nguyen)).replace(",", ".") + ("," + le if le else "")
 
 
+def so_dung(x):
+	"""(số, đơn vị) của một dòng: người đã xác nhận thì lấy số xác nhận theo đơn vị kho, không thì số máy đọc chắc. Chưa chắc thì (None, "").
+	MỘT nguồn cho tờ in và chỗ so hai lần thử. Chữ gốc trên giấy vẫn nằm ở "viet"."""
+	if x.get("xac") and x.get("sl"):
+		return x["sl"], x.get("dvt_kho") or "Gram"
+	if x.get("so") and (x.get("chac") or x.get("xac")):
+		return x["so"], dsc.dvt_chuan(x["dvt"]) or x["dvt"] or "Gram"
+	return None, ""
+
+
+def _chu_so(x):
+	so, dv = so_dung(x)
+	return "" if so is None else ("%s %s" % (so_vn(so), "g" if dv == "Gram" else dv)).strip()
+
+
 def dong_in(dong):
 	"""Các dòng của lần trước để in lên tờ sau: chỉ tên, mã và số đã chắc."""
-	return [{"ten": x["ten"], "ma": x.get("ma") or "", "ten_ma": x.get("ten_ma") or "", "dvt_kho": x.get("dvt_kho") or "",
-		"truoc": ("%s %s" % (so_vn(x["so"]), {"Gram": "g", "": "g"}.get(dsc.dvt_chuan(x["dvt"]) or "", x["dvt"]))).strip() if x.get("so") and (x.get("chac") or x.get("xac")) else ""} for x in dong]
+	return [{"ten": x["ten"], "ma": x.get("ma") or "", "ten_ma": x.get("ten_ma") or "", "dvt_kho": x.get("dvt_kho") or "", "truoc": _chu_so(x)} for x in dong]
 
 
 def html_to(ma="", ten="", lan=None, dong=()):

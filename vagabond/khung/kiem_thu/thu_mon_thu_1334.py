@@ -128,8 +128,43 @@ def _doi():
 	b = [_dong("duong", "135"), _dong("bot", "100"), _dong("trung", "3", dvt="Quả")]
 	la("chỉ nói chỗ đổi và chỗ thêm", T.khac_lan_truoc(a, b), ["Đường Cát 135 g thành 120 g", "Thêm Kem Chanh Dây 40 g"])
 	la("số chưa chắc thì không so", T.khac_lan_truoc([_dong("duong", "1.500")], [_dong("duong", "135")]), [])
+	# Máy đọc 1.500, người xem sửa thành 150 Gram: phiếu kho, tờ in lần sau và chỗ so phải cùng nói 150.
+	xac = _dong("duong", "1.500")
+	xac.update(sl=150, dvt_kho="Gram", xac=1)
+	la("số người xác nhận lên tờ in, chữ trên giấy vẫn giữ", (T.dong_in([xac])[0]["truoc"], xac["viet"]), ("150 g", "1.500"))
+	la("và vào chỗ so, cả hai chiều", (T.khac_lan_truoc([_dong("duong", "135")], [xac]), T.khac_lan_truoc([xac], [_dong("duong", "135")])),
+		(["Đường Cát 150 g thành 135 g"], ["Đường Cát 135 g thành 150 g"]))
+	mo = dict(xac, so=None, viet="?")
+	la("máy không đọc ra số mà người đã ghi thì vẫn in", T.dong_in([mo])[0]["truoc"], "150 g")
+	kg = _dong("duong", "0,15", dvt="kg")
+	la("0,15 kg và 150 g là một số", (T.khac_lan_truoc([kg], [xac]), T.khac_lan_truoc([xac], [kg])), ([], []))
 	kl = lambda *c: T.ket_luan([{"trang_thai": T.DA_DOC, "chot": x} for x in c])  # noqa: E731
 	la("kết luận theo lần sau cùng", (kl(), kl(""), kl("Đạt", "Sửa tiếp"), kl("Sửa tiếp", "Đạt"), kl("Bỏ món")), ("chua_thu", "dang_thu", "dang_thu", "dat", "bo"))
+
+
+@ca("v1337 Hàng dùng thử: máy chủ lọc mục đích trước khi cắt số dòng, phiếu chờ ghi sổ lấy trước, mục đích lạ thì chặn")
+def _loc_phieu():
+	from types import SimpleNamespace
+	from unittest.mock import patch
+
+	from vagabond import xuat_kho, xuat_noi_bo
+
+	goi = []
+
+	def chan(cau, *a):
+		raise ValueError(cau)
+	gia = SimpleNamespace(get_all=lambda dt, **k: goi.append(k) or [], throw=chan)
+	with patch.object(xuat_noi_bo, "frappe", gia), patch.object(xuat_kho, "_duoc_xuat", lambda: None):
+		xuat_noi_bo.ds_phieu(200, "rnd")
+		xuat_noi_bo.ds_phieu(200)
+		for sai in ("khong-co", xuat_kho.MA_PHUC_VU_BAN):
+			try:
+				xuat_noi_bo.ds_phieu(200, sai)
+				la("phải chặn", sai, "")
+			except ValueError:
+				pass
+	la("lọc và thứ tự", [(k["filters"]["vgb_muc_dich_xuat"], k["order_by"]) for k in goi],
+		[("rnd", "docstatus asc, creation desc"), (["not in", ["", xuat_kho.MA_PHUC_VU_BAN]], "creation desc")])
 
 
 @ca("v1337 tờ in: số lần trước ở cột riêng, cột Cân thật để trống; số chưa chắc không in; tên món lạ không chèn được mã HTML")

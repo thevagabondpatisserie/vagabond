@@ -38,11 +38,11 @@ function tra(m, a) {
   if (t === 'thu_mon.mot_lan' || t === 'thu_mon.xac_dong') return LAN2;
   if (t === 'thu_mon.cho_xem') return { to: [Object.assign({}, gan1, { ten: 'TM2701-004', ten_giay: '', trang_thai: 'Chờ xem lại', vi_sao: 'Giấy không ghi tên món' })], anh: [{ ten: 'AT2701-0003', luc: '2027-01-05 09:12', so_anh: 2, loi: 'Máy chưa đọc được giấy này.' }], mon: [{ name: 'M1', ten_mon: 'Tart Chanh Dây' }], sua_duoc: true };
   if (t === 'thu_mon.in_to' || t === 'giay_bep.tep_in') return { html: giay, ten: 'TM2701-003', lan: 3 };
-  return m === 'frappe.client.get_list' ? [] : TRA_THEM(t);
+  return m === 'frappe.client.get_list' ? [] : TRA_THEM(t, a || {});
 }
-function TRA_THEM(t) {
+function TRA_THEM(t, a) {
   if (t === 'xuat_noi_bo.khoi_dong') return { muc_dich: [{ ma: 'rnd', ten: 'Mẫu thử, nghiên cứu công thức', mo: '', bo_phan: 'Sonneto Lab' }, { ma: 'marketing', ten: 'Chụp hình', mo: '', bo_phan: 'Marketing' }], kho: [{ name: 'Kho Lab - TV', warehouse_name: 'Kho Lab' }], duoc_duyet: 1, bo_phan: [], cach_phan_bo: [], chon_so_ky: [], toi: Q.user };
-  if (t === 'xuat_noi_bo.ds_phieu') return [['rnd', 'Mẫu thử, nghiên cứu công thức', 'Mẫu thử, nghiên cứu công thức. Bộ phận chịu: Sonneto Lab. Món thử Tart Chanh Dây, lần 2, tờ TM2701-002', 0], ['marketing', 'Chụp hình', 'Chụp hình', 1]].map(function (x, i) {
+  if (t === 'xuat_noi_bo.ds_phieu') return [['rnd', 'Mẫu thử, nghiên cứu công thức', 'Mẫu thử, nghiên cứu công thức. Bộ phận chịu: Sonneto Lab. Món thử Tart Chanh Dây, lần 2, tờ TM2701-002', 0], ['marketing', 'Chụp hình', 'Chụp hình', 1]].filter(function (x) { return !a.muc_dich || x[0] === a.muc_dich; }).map(function (x, i) {
     return { name: 'MAT-STE-2027-0001' + i, posting_date: '2027-01-04', docstatus: x[3], from_warehouse: 'Kho Lab - TV', total_outgoing_value: 86000, owner: Q.user, nguoi_tao: 'Hệ thống', remarks: x[2], vgb_muc_dich_xuat: x[0], ten_muc_dich: x[1], trang_thai: x[3] ? 'Đã ghi sổ' : 'Chờ ghi sổ', so_dong: 2 };
   });
   return {};

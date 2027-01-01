@@ -123,6 +123,16 @@ def _tron():
 		r = M.xac_dong(lan, 1, "1.500", ma=o.b, sl="150")
 		la("người xác nhận rồi vào đúng phiếu đó", (_sl(p[0]), [x["ten"] for x in r["phieu"]]), ({o.a: 120.0, o.b: 150.0}, p))
 
+		# Phiếu thử đã ghi sổ và phiếu mục đích khác, lập sau, không được đẩy phiếu thử còn chờ ra khỏi danh sách.
+		da_ghi, khac = frappe.copy_doc(se), frappe.copy_doc(se)
+		_luu(da_ghi).submit()
+		khac.vgb_muc_dich_xuat = "marketing"
+		_luu(khac)
+		la("danh sách một dòng vẫn ra phiếu thử còn chờ", [x.name for x in xuat_noi_bo.ds_phieu(1, "rnd")], p)
+		la("không lọc thì phiếu lập sau cùng đứng đầu", [x.name for x in xuat_noi_bo.ds_phieu(1)], [khac.name])
+		da_ghi.reload()
+		da_ghi.cancel()
+
 		o.gui(dict(to1, ma_to=lan, dong=[_d(a, "110"), _d(b, "1.500")]))
 		la("chụp lại cùng tờ: vẫn một lần, một phiếu, số mới", (len(o.lan()), o.phieu(lan), _sl(p[0])), (1, p, {o.a: 110.0, o.b: 150.0}))
 		o.gui(to1)
