@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1378
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+
 ## v1377
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu có cách xem Theo công ty: gộp theo mã số thuế trên hoá đơn, khách lẻ một dòng, vẫn thấy người đặt từng tờ. Excel có hai trang: theo công ty và từng hoá đơn. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

@@ -127,21 +127,26 @@ def truoc_khi_luu(doc):
 		d.loai_chung_tu = dc.CT_DUYET_TRUOC
 
 
-def vao_luong(doc):
-	"""Giám đốc đã duyệt: xếp phiếu vào tháng lương. Người gọi lưu phiếu trong cùng giao dịch."""
+def thang_mo(ngay):
+	"""Tháng lương chưa chốt đầu tiên cho một khoản phát sinh ngày này, giữ khoá dòng kỳ công của tháng đó."""
 	from vagabond import luong_ky
-	dc = _dc()
-	thang = thang_dau(doc.ngay_su_kien, nowdate())
+	thang = thang_dau(ngay, nowdate())
 	while int(luong_ky._ky_khoa_dong(thang).khoa or 0):
 		thang = thang_sau(thang)
-	doc.thang_luong = thang
+	return thang
+
+
+def vao_luong(doc):
+	"""Giám đốc đã duyệt: xếp phiếu vào tháng lương. Người gọi lưu phiếu trong cùng giao dịch."""
+	dc = _dc()
+	doc.thang_luong = thang_mo(doc.ngay_su_kien)
 	doc.gd_boi, doc.gd_luc = frappe.session.user, now_datetime()
 	doc.trang_thai = dc.TT_VAO_LUONG
 	doc.flags.vgb_buoc_ttnb = True
 
 
 def cua_thang(thang, chi_nv=None, khoa=False):
-	"""Các khoản thưởng cộng vào tháng lương này. khoa: đọc bản mới nhất và giữ dòng (lúc chốt kỳ), vì giao
+	"""Các khoản thưởng và hoa hồng KPI cộng vào tháng lương này. khoa: đọc bản mới nhất và giữ dòng (lúc chốt kỳ), vì giao
 	dịch chốt có thể đã mở từ trước khi phiếu vừa duyệt được ghi."""
 	dc = _dc()
 	loc, gt = "", [dc.NV_THUONG, dc.TT_VAO_LUONG, thang]
@@ -153,6 +158,8 @@ def cua_thang(thang, chi_nv=None, khoa=False):
 		from `tabVagabond De Nghi Chi` p join `tabVagabond De Nghi Chi Dong` k on k.parent=p.name and k.parenttype='Vagabond De Nghi Chi'
 		where p.loai_nghiep_vu=%s and p.trang_thai=%s and p.thang_luong=%s""" + loc + """
 		order by p.ngay_su_kien, p.name, k.idx""" + (" for update" if khoa else ""), tuple(gt), as_dict=True)
+	from vagabond import kpi
+	ds = list(ds) + kpi.khoan_luong(thang, chi_nv, khoa)
 	nv = {e.name: e for e in frappe.get_all("Employee", filters={"name": ["in", sorted({d.nhan_vien for d in ds}) or [""]]},
 		fields=["name", "employee_number", "employee_name", "department"], limit_page_length=0)}
 	from vagabond.onboard import _ten_bp

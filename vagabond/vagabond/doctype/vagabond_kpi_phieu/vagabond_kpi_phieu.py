@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import frappe
 from frappe.model.document import Document
 
 
@@ -10,4 +11,11 @@ class VagabondKPIPhieu(Document):
 	một trong hai sẽ sai vào một ngày không ai để ý.
 	"""
 
-	pass
+	def validate(self):
+		from vagabond import kpi
+
+		if self.flags.vgb_kpi_buoc:
+			return
+		chan = kpi.ly_do_chan_sua(None if self.is_new() else self.get_doc_before_save(), self)
+		if chan:
+			frappe.throw(chan, frappe.PermissionError)
