@@ -1064,10 +1064,14 @@ function mthVeDs() {
 }
 
 /* Cửa sổ in phải mở ngay trong cú chạm, gọi máy chủ xong mới mở thì trình duyệt chặn (như igIn). */
+/* Đang gửi thì lần bấm sau bỏ qua: bấm liền năm lần chỉ ra một tờ, một lần ghi. */
+var MTH_BAN = 0;
 async function mthIn(ham, tham) {
+  if (MTH_BAN) return null;
   var w = window.open('', '_blank');
   if (!w) { toast('Trình duyệt đang chặn cửa sổ in. Cho phép cửa sổ bật lên rồi bấm lại.'); return null; }
   try { w.document.write('<p style="font:16px sans-serif;padding:24px">Đang chuẩn bị tờ thử món...</p>'); } catch (e) { }
+  MTH_BAN = 1;
   try {
     var kq = await api(ham, tham);
     w.document.open(); w.document.write(kq.html); w.document.close();
@@ -1076,7 +1080,7 @@ async function mthIn(ham, tham) {
     try { w.close(); } catch (e2) { }
     toast(errMsg(e));
     return null;
-  }
+  } finally { MTH_BAN = 0; }
 }
 
 /* Màn con của scrMonThu: các lần thử của một món, mới trước. */
@@ -1109,7 +1113,7 @@ async function scrMonThuLan(mon) {
     var el = e.target.closest('[data-mthlan]');
     if (el) { var ten = el.getAttribute('data-mthlan'); return go(function () { return scrMonThuTo(ten); }); }
   };
-  var xong = function (kq) { if (kq) scrMonThuLan(mon); };
+  var xong = function (kq) { if (kq && con()) scrMonThuLan(mon); };
   document.getElementById('mthInTo').onclick = function () {
     if (!d.to_cho.length) return mthIn('vagabond.thu_mon.in_to', { mon: mon }).then(xong);
     /* Đã in mà giấy chưa gửi về: in lại đúng tờ đó thì số lần không nhảy. */
@@ -1184,15 +1188,17 @@ async function scrMonThuTo(ten, san) {
     (d.sua_duoc && !coPhieu.some(function (p) { return p.tt === 'so'; }) ? '<button class="btn gh" id="mthBo" style="margin:0 0 10px;color:#b3261e">Bỏ tờ này</button>' : '');
   var b = frame(td, html, cho && d.sua_duoc ? { footer: '<button class="btn" id="mthXep">Chọn món cho tờ này</button>' } : {});
   var lam = async function (ham, tham, cau) {
-    busy(true);
-    try { var r = await api('vagabond.thu_mon.' + ham, Object.assign({ ten: d.ten }, tham)); busy(false); if (cau) toast(cau); return r; }
+    if (MTH_BAN) return null;
+    MTH_BAN = 1; busy(true);
+    try { var r = await api('vagabond.thu_mon.' + ham, Object.assign({ ten: d.ten }, tham)); busy(false); if (cau) toast(cau); return con() ? r : null; }
     catch (e) { busy(false); baoTin(errMsg(e) || 'Chưa lưu được. Thử lại.'); return null; }
+    finally { MTH_BAN = 0; }
   };
   b.onclick = function (e) {
     var el;
     if ((el = e.target.closest('[data-mthanh]'))) return rndXemAnh(mthAnh(d.ten, el.getAttribute('data-mthanh')));
     if ((el = e.target.closest('[data-mthp]'))) { var p = el.getAttribute('data-mthp'); return go(function () { return scrXkNbView(p); }); }
-    if ((el = e.target.closest('[data-mthd]'))) return mthSuaDong(d, d.dong[+el.getAttribute('data-mthd')], function (r) { scrMonThuTo(d.ten, r); });
+    if ((el = e.target.closest('[data-mthd]'))) return mthSuaDong(d, d.dong[+el.getAttribute('data-mthd')], function (r) { if (con()) scrMonThuTo(d.ten, r); });
   };
   var nut = function (id, f) { var n = document.getElementById(id); if (n) n.onclick = f; };
   nut('mthKho', async function () {
@@ -1207,7 +1213,7 @@ async function scrMonThuTo(ten, san) {
     if (!await confirmSheet('Bỏ tờ này', 'Ảnh và số vẫn giữ để tra lại. Phiếu xuất còn nháp của tờ này cũng bỏ theo.', 'Bỏ tờ', true)) return;
     if (await lam('bo_to', {}, 'Đã bỏ tờ')) back();
   });
-  nut('mthXep', function () { return mthXepTo(d); });
+  nut('mthXep', function () { return mthXepTo(d, con); });
   return b;
 }
 
@@ -1246,16 +1252,21 @@ function mthSuaDong(d, x, xong) {
       kq = []; q('[data-mthkq]').innerHTML = '<div style="padding:10px 0;font-size:13px;color:#6b7280">' + (r ? 'Không thấy nguyên liệu nào.' : 'Chưa tìm được, kiểm mạng rồi gõ lại.') + '</div>';
     }, 300);
   };
+  /* Lùi màn khi hộp còn mở thì hộp đóng theo. */
+  var dong = function () { removeEventListener('popstate', dong); ov.remove(); };
+  addEventListener('popstate', dong);
   var gui = async function (tham) {
-    busy(true);
+    if (MTH_BAN) return;
+    MTH_BAN = 1; busy(true);
     try {
       var r = await api('vagabond.thu_mon.xac_dong', Object.assign({ ten: d.ten, i: x.i, viet: x.viet }, tham));
-      busy(false); ov.remove(); toast('Đã xác nhận'); xong(r);
+      busy(false); dong(); toast('Đã xác nhận'); xong(r);
     } catch (e) { busy(false); baoTin(errMsg(e) || 'Chưa lưu được. Thử lại.'); }
+    finally { MTH_BAN = 0; }
   };
   ov.onclick = function (e) {
     var el;
-    if (e.target === ov || e.target.closest('[data-mthx]')) return ov.remove();
+    if (e.target === ov || e.target.closest('[data-mthx]')) return dong();
     if ((el = e.target.closest('[data-mthu]'))) { chon = kq[+el.getAttribute('data-mthu')]; q('[data-mthtim]').value = ''; veKq([]); return ve(); }
     if (e.target.closest('[data-mthkhong]')) return gui({ khong_xuat: 1 });
     if (e.target.closest('[data-mthok]')) {
@@ -1268,14 +1279,16 @@ function mthSuaDong(d, x, xong) {
 }
 
 /* Tờ chờ xem lại: chọn món, rồi nói đây là lần mới hay bản chụp lại của lần đã có. */
-async function mthXepTo(d) {
+async function mthXepTo(d, con) {
   var ds;
   busy(true);
   try { ds = (await api('vagabond.thu_mon.cho_xem')).mon; busy(false); } catch (e) { busy(false); return baoTin(errMsg(e)); }
   var gui = async function (tham) {
-    busy(true);
-    try { var r = await api('vagabond.thu_mon.xep_to', Object.assign({ ten: d.ten }, tham)); busy(false); toast('Đã xếp vào món'); go(function () { return scrMonThuTo(r.ten); }, true); }
+    if (MTH_BAN) return;
+    MTH_BAN = 1; busy(true);
+    try { var r = await api('vagabond.thu_mon.xep_to', Object.assign({ ten: d.ten }, tham)); busy(false); toast('Đã xếp vào món'); if (con()) go(function () { return scrMonThuTo(r.ten); }, true); }
     catch (e) { busy(false); baoTin(errMsg(e) || 'Chưa lưu được. Thử lại.'); }
+    finally { MTH_BAN = 0; }
   };
   var items = ds.map(function (m) { return { value: m.name, label: m.ten_mon, icon: '🧪' }; });
   items.sort(function (a, b) { return (b.value === d.mon) - (a.value === d.mon); });
@@ -1315,9 +1328,11 @@ async function scrMonThuCho() {
           '<button class="btn gh" data-mthbo="' + h(x.ten) + '" style="flex:1;margin:0;color:#b3261e">Bỏ ảnh này</button></div>' : '') + '</div>';
     }).join('') + '</div>' : ''));
   var lam = async function (ham, ten, cau) {
-    busy(true);
-    try { await api('vagabond.thu_mon.' + ham, { ten: ten }); busy(false); toast(cau); return scrMonThuCho(); }
+    if (MTH_BAN) return;
+    MTH_BAN = 1; busy(true);
+    try { await api('vagabond.thu_mon.' + ham, { ten: ten }); busy(false); toast(cau); if (con()) scrMonThuCho(); }
     catch (e) { busy(false); baoTin(errMsg(e) || 'Chưa lưu được. Thử lại.'); }
+    finally { MTH_BAN = 0; }
   };
   b.onclick = function (e) {
     var el;

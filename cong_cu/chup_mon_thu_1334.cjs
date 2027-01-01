@@ -24,7 +24,9 @@ var LAN2 = Object.assign({}, gan2, { mon: 'M1', ten_mon: 'Tart Chanh Dây', kho:
   dong: [D(0, 'Đường cát', '120', 'NVLX01', 120), D(1, 'Kem tươi', '300', 'NVLX02', 300),
     D(2, 'Chanh dây ép', '1.500', 'NVLX03', 1500, { du: 0, phieu: '', nhac: 'Số viết 1.500, xem lại trên ảnh' }),
     D(3, 'Bột lạ', '4', '', null, { ten_ma: '', du: 0, phieu: '', nhac: 'Chưa rõ là nguyên liệu nào', chon: [{ ma: 'NVLX09', ten: 'Gelatin Lá', dvt: 'Gram' }] })] });
-var goi = [];
+var goi = [], che = {};
+/* Dữ liệu lạ: tên rất dài có thẻ HTML, ô trống. */
+function lam_la(o) { return JSON.parse(JSON.stringify(o), function (k, v) { return /^(ten_mon|ten_giay|ten_ma|nhan_xet|vi_sao|nhac|viet)$/.test(k) && typeof v === 'string' ? '<img src=x onerror="window.DINH=1">' + 'TênRấtDàiKhôngCáchChữ'.repeat(6) : /^(ngay|cach_lam|nguoi|ra_duoc|anh|kho)$/.test(k) && typeof v === 'string' ? '' : v; }); }
 function tra(m, a) {
   var t = m.replace('vagabond.', '');
   if (m === 'frappe.auth.get_logged_user') return Q.user;
@@ -58,7 +60,11 @@ function TRA_THEM(t) {
     if (u.pathname.startsWith('/api/method/')) {
       var a = {}; try { a = JSON.parse(r.request().postData() || '{}'); } catch (e) { }
       var m = u.pathname.slice(12); goi.push([m, a]);
-      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ message: tra(m, a) }) });
+      if (che.cham && /thu_mon/.test(m)) await new Promise(function (x) { setTimeout(x, che.cham); });
+      if (che.rot && /thu_mon/.test(m)) return r.abort();
+      if (che.loi && /thu_mon/.test(m)) return r.fulfill({ status: 417, contentType: 'application/json', body: JSON.stringify({ exc_type: 'ValidationError', _server_messages: JSON.stringify([JSON.stringify({ message: 'Giấy này vừa có người khác sửa.' })]) }) });
+      var tl = tra(m, a); if (che.la && /thu_mon\.(mot_lan|cac_lan|cho_xem|ds_mon)/.test(m)) tl = lam_la(tl);
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ message: tl }) });
     }
     if (u.pathname.startsWith('/assets/vagabond/')) { var f = path.join(PUB, u.pathname.slice(17)); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); }
     return r.fulfill({ contentType: 'text/html', body: '<!doctype html><html class="ui-b"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.__VGB_UI={b:1,v:"' + APPVER + '"};window.frappe={session:{user:"thu@example.invalid"},csrf_token:"x",boot:{}};</script></head><body><div id="vgb"></div><script src="/assets/vagabond/js/app_bep.js"></script></body></html>' });
@@ -98,8 +104,22 @@ function TRA_THEM(t) {
     var chu = await p.evaluate(function () { return document.getElementById('vgb').innerText; });
     if (!/Tart Chanh Dây, lần 2/.test(chu) || /Chụp hình/.test(chu)) hong.push('Hàng dùng thử phải lọc sẵn mẫu thử');
   } catch (e) { hong.push(String(e.message).slice(0, 500)); await p.screenshot({ path: path.join(RA, 'loi.png') }).catch(function () { }); }
+  /* PHÁ THỬ: bấm liền, mạng rớt, máy chủ từ chối, rời màn giữa chừng, dữ liệu lạ. */
+  var dem = function (ham) { return goi.filter(function (c) { return c[0] === 'vagabond.thu_mon.' + ham; }).length; };
+  var mo = async function (ds) { che = {}; await p.goto('http://app.test/bep'); await p.click('[data-nhom="RD"]'); await p.click('[data-go="MTHU"]'); for (var i = 0; i < ds.length; i++) { await p.waitForSelector(ds[i]); await p.click(ds[i]); } };
+  var M = '[data-gvtp="M1"]', L = '[data-mthlan="TM2701-002"]', lien = function (s) { return p.evaluate(function (s) { for (var i = 0; i < 5; i++) { var n = document.querySelector(s); if (n) n.click(); } }, s); };
+  var canh = async function (ten, f) { n++; try { await f(); } catch (e) { hong.push('phá ' + ten + ': ' + String(e.message).slice(0, 300)); await p.screenshot({ path: path.join(RA, 'pha-loi-' + n + '.png') }).catch(function () { }); } };
+  var phai = function (dk, cau) { if (!dk) throw new Error(cau); };
+  await canh('in bấm liền', async function () { await mo([M]); await p.waitForSelector('#mthInTo'); goi = []; che.cham = 400; await lien('#mthInTo'); await p.waitForTimeout(900); phai(dem('in_to') === 1, 'bấm 5 lần in ra ' + dem('in_to') + ' tờ'); });
+  await canh('xác nhận bấm liền', async function () { await mo([M, L, '[data-mthd="2"]']); await p.waitForSelector('[data-mthok]'); await p.fill('[data-mthsl]', '5'); goi = []; che.cham = 400; await lien('[data-mthok]'); await p.waitForTimeout(900); phai(dem('xac_dong') === 1, 'bấm 5 lần gửi ' + dem('xac_dong') + ' lần'); });
+  await canh('số lạ', async function () { await mo([M, L, '[data-mthd="2"]']); goi = []; for (var v of ['', '0', '-5', 'abc']) { await p.evaluate(function (v) { document.querySelector('[data-mthsl]').value = v; document.querySelector('[data-mthok]').click(); }, v); } await p.waitForTimeout(200); phai(!dem('xac_dong'), 'số rỗng, 0, âm, chữ vẫn gửi'); });
+  for (var kieu of ['rot', 'loi']) await canh('lưu hỏng ' + kieu, async function () { await mo([M, L, '[data-mthd="2"]']); await p.waitForSelector('[data-mthok]'); await p.fill('[data-mthsl]', '77'); che[kieu] = 1; await p.click('[data-mthok]'); await p.waitForTimeout(500); phai(await p.$eval('[data-mthsl]', function (o) { return o.value; }) === '77', 'mất số đang gõ'); phai(!/undefined|TypeError/.test(await p.evaluate(function () { return document.body.innerText; })), 'câu lỗi lạ'); });
+  await canh('mở màn khi rớt mạng rồi thử lại', async function () { await mo([M]); await p.waitForSelector(L); che.rot = 1; await p.click(L); await p.waitForSelector('#mthLai'); che = {}; await p.click('#mthLai'); await p.waitForSelector('[data-mthd]'); });
+  await canh('rời màn lúc đang tải', async function () { await mo([M]); await p.waitForSelector(L); che.cham = 600; await p.click(L); await p.waitForTimeout(100); await p.goBack(); await p.waitForTimeout(1500); phai(!await p.$('[data-mthd]'), 'màn cũ trả lời muộn đè màn mới'); });
+  await canh('lùi khi hộp xác nhận đang mở', async function () { await mo([M, L, '[data-mthd="2"]']); await p.waitForSelector('[data-mthok]'); await p.goBack(); await p.waitForTimeout(600); phai(!await p.$('[data-mthok]'), 'hộp còn nằm lại sau khi lùi'); });
+  await canh('dữ liệu lạ', async function () { await mo([]); await p.waitForSelector(M); await p.goBack(); che.la = 1; await p.click('[data-go="MTHU"]'); await p.waitForSelector(M); await chup('pha-1-ds'); await p.click(M); await p.waitForSelector(L); await chup('pha-2-lan'); await p.click(L); await p.waitForSelector('[data-mthd]'); await chup('pha-3-to'); await p.goBack(); await p.waitForSelector(L); await p.goBack(); await p.click('#mthCho'); await p.waitForSelector('[data-mthdoc]'); await chup('pha-4-cho'); phai(!await p.evaluate(function () { return window.DINH; }), 'chữ trên giấy chạy được thành mã'); });
   if (tt) console.log(goi.map(function (c) { return c[0]; }).join(' '));
   await b.close();
-  console.log(hong.length ? 'HỎNG\n' + hong.join('\n') : 'ĐẠT ' + n + ' màn');
+  console.log(hong.length ? 'HỎNG\n' + hong.join('\n') : 'ĐẠT ' + n + ' cảnh');
   process.exit(hong.length ? 1 : 0);
 })();
