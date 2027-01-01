@@ -924,10 +924,12 @@ var KB_LOC = (function () {
 		var nutGiay = document.getElementById("kb-giay");
 		if (nutGiay) nutGiay.onclick = function () { window.GIAY_BEP.mo(NGAY_CHON, function () { VE_TRUOC = null; taiLai(); taiBTP(); }); };
 		document.getElementById("kb-chot").onclick = function () {
-			if (!window.confirm("Chốt sổ hôm nay? Số còn lại sẽ chuyển thành tồn đầu ngày mai và bảng hôm nay bị khoá.")) return;
-			bao("Đang chốt ngày...");
-			API("chot_ngay", { ngay: NGAY_CHON }).then(function () { taiLai(); bao("Đã chốt. Tồn đã chuyển sang ngày mai."); })
-				.catch(function (e) { bao(loiNguoiDoc(e.message), true); });
+			var ngay = NGAY_CHON;
+			window.DEM_BANH.hoiChot("SALES", ngay, "Chốt sổ hôm nay? Số còn lại sẽ chuyển thành tồn đầu ngày mai và bảng hôm nay bị khoá.", function () {
+				bao("Đang chốt ngày...");
+				API("chot_ngay", { ngay: ngay }).then(function () { taiLai(); bao("Đã chốt. Tồn đã chuyển sang ngày mai."); })
+					.catch(function (e) { bao(loiNguoiDoc(e.message), true); });
+			});
 		};
 	}
 
@@ -2171,8 +2173,10 @@ window.MON_SAN = (function () {
 				.catch(function (e) { bao(loiKK(e), true); });
 		});
 		document.getElementById("kk-chot").onclick = function () {
-			if (!confirm("Chốt sổ ngày này? Số còn lại sẽ chuyển thành tồn đầu ngày mai.")) return;
-			chotThat(0);
+			var diem = DIEM_CHON, ngay = NGAY;
+			window.DEM_BANH.hoiChot(diem, ngay, "Chốt sổ ngày này? Số còn lại sẽ chuyển thành tồn đầu ngày mai.", function () {
+				if (diem === DIEM_CHON && ngay === NGAY) chotThat(0);
+			});
 		};
 		/* Nut mo lai chi hien khi ngay do da chot. Ngay 02/09/2026 quay
 		   District 1 bam Chot ngay luc giua buoi va bang khoa cung toi nua
@@ -2188,8 +2192,9 @@ window.MON_SAN = (function () {
 	}
 
 	function moTamDem(lan) {
-		var n = document.getElementById("kb-dem");
-		if (n && n.offsetParent) return n.click();
+		/* v1334: tab quầy có nút Đếm bánh riêng, trước đây chỉ tìm nút của tab Sales nên link của quầy không mở được tấm. */
+		var n = document.getElementById(DIEM_CHON ? "kk-dem" : "kb-dem");
+		if (n && n.offsetParent && (!DIEM_CHON || NGAY)) return n.click();
 		if (lan > 0) setTimeout(function () { moTamDem(lan - 1); }, 300);
 	}
 
@@ -2205,6 +2210,9 @@ window.MON_SAN = (function () {
 			var link = /[?&]diem=(\w+)/.exec((window.location && window.location.search) || "");
 			if (link) cu = link[1];
 			if (cu && !DIEM.filter(function (d) { return d.ma === cu; }).length) cu = "";
+			/* v1334: về sau 0 giờ thì việc đếm vẫn là tủ của ngày vào ca. */
+			var lNgay = /[?&]ngay=(\d{4}-\d{2}-\d{2})(?:&|$)/.exec((window.location && window.location.search) || "");
+			if (lNgay && link) NGAY = lNgay[1];
 			chonTab(cu);
 			/* v1229: việc "đếm lại bánh mùa" mở thẳng tấm Đếm bánh, không bắt tìm nút. */
 			if (/[?&]dem=1(?:&|$)/.test((window.location && window.location.search) || "")) moTamDem(20);
@@ -2776,7 +2784,7 @@ window.DEM_BANH = (function () {
 			DL = m; NGAY = m.ngay;
 			el("db-tieu").textContent = "Đếm bánh " + m.ten + " " + ngayVN(NGAY).slice(0, 5);
 			el("db-chup").style.display = el("db-khay").style.display = m.sua ? "" : "none";
-			if (!m.sua) bao("Ngày này chỉ xem được số đã đếm.");
+			if (!m.sua) bao("Ngày này chỉ xem được số đã đếm." + (conHet().length && DIEM.toUpperCase() !== "SALES" ? " Còn " + conHet().length + " món chưa đếm: đóng tấm này, bấm Mở lại ngày rồi đếm tiếp." : ""));
 			/* Bấm ô của món nào trên bảng thì tấm chỉ hiện đúng món đó, không sổ cả danh sách ra bắt tìm lại. */
 			if (ma && mon(ma)) MOT = NEO = ma;
 			else if (ma) bao("Phiếu đếm chưa có mã " + ma + ". Tải lại bảng rồi bấm lại.", true);
@@ -2784,10 +2792,21 @@ window.DEM_BANH = (function () {
 			if (MOT) vaoO(MOT);
 		}).catch(function (e) { if (pv.con()) el("db-ds").innerHTML = '<div class="db-rong">' + h(loi(e)) + "</div>"; });
 	}
+	/* v1334: chốt khi chưa đếm xong là khoá mất đường đếm, mà người về sau cùng chưa đếm thì chưa Ra ca được. Nói trước
+	   khi bấm, không chặn. Đọc hỏng thì hỏi câu thường. */
+	function hoiChot(diem, ngay, cau, lam) {
+		var hoi = function (n) {
+			if (window.confirm(n ? "Còn " + n + " món chưa đếm. Người về sau cùng phải đếm xong mới Ra ca được, chốt rồi thì "
+				+ (diem === "SALES" ? "không đếm thêm được nữa." : "phải bấm Mở lại ngày mới đếm được.") + "\n\n" + cau : cau)) lam();
+		};
+		return goi("phieu_dem", { diem: diem, ngay: ngay }).then(function (m) {
+			return ((m && m.dong) || []).filter(function (x) { return x.co && !x.ket; }).length;
+		}).catch(function () { return 0; }).then(hoi);
+	}
 	function traLoi(diem, ngay, ma, dot, o) {
 		return goi("tra_loi_chuyen", { diem: diem, ngay: ngay, ma_hang: ma, dot: dot, o: o });
 	}
-	return { mo: mo, traLoi: traLoi, dangMo: function () { return !!LOP; }, dung: { h: h, dau: dau, doc: doc, loi: loi, nenAnh: nenAnh } };
+	return { mo: mo, hoiChot: hoiChot, traLoi: traLoi, dangMo: function () { return !!LOP; }, dung: { h: h, dau: dau, doc: doc, loi: loi, nenAnh: nenAnh } };
 })();
 
 /* ------------------------------------------------------------------

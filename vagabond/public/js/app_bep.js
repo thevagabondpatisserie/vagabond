@@ -34193,7 +34193,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1318';
+var APPVER = '1334';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -113321,6 +113321,7 @@ function ccMoManHt(mo) {
   if (mo.loai === 'chot_ket') return go(scrPosChonQuay);
   if (mo.loai === 'khach_cho') return go(scrHopThu);
   if (mo.loai === 'dem_mua') { location.href = '/kiem-banh?diem=SALES&dem=1'; return; }
+  if (mo.loai === 'dem_banh') { var noi = String(mo.ma || '').split('|'); location.href = '/kiem-banh?diem=' + encodeURIComponent(noi[0]) + '&dem=1&ngay=' + encodeURIComponent(noi[1] || ''); return; }
   if (mo.loai === 'don_hang') return vgbGo('QLDT');
   if (mo.loai === 'giao_hang') return go(mo.ma ? function () { return scrVdView(mo.ma); } : scrVanDon);
   if (mo.loai === 'nhan_hang') return go(mo.ma ? function () { return scrNhanDcXacNhan(mo.ma); } : scrHangVeKho);
@@ -117672,7 +117673,7 @@ function cvCaiDs() {
       ccChip(+q.hoat_dong ? 'Đang bật' : 'Đã tắt', +q.hoat_dong ? 'g' : 'x') + '</div>';
   }).join('') + '</div>';
 }
-/* v1163: tám việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). */
+/* v1163: các việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). */
 function cvTheHt(kq) {
   var ht = ((kq || {}).cv || {}).he_thong || {}, ds = (kq || {}).viec_ht || [];
   if (!ds.length) return '';

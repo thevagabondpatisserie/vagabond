@@ -427,6 +427,7 @@
 - "Phần việc bắt buộc khi ra ca em nhớ cho công tắc để tắt nhé phòng mấy bạn khiếu nại": mọi việc giữ Ra ca phải có công tắc tắt riêng trong Cài đặt nhân sự, kèm ca kiểm tắt là hết giữ.
 - Kẹt thật thì báo lý do rồi vẫn Ra ca, điểm 0 tới khi quản lý chấp nhận. Máy đọc lỗi thì không giữ người lại.
 - Chỉ tính phiếu phát sinh từ lúc bật, không bắt gánh tồn cũ. Chốt két và khách chưa ai nhận là việc của người về sau cùng.
+- Đếm bánh cuối ngày giữ Ra ca (anh Việt 01/01/2027, v1334): "Mấy cái việc mà đếm số này thì em phải cho vào việc cứng, nếu mà không làm thì sẽ không check out được." Giữ người về sau cùng có quyền đếm ở từng quầy và ở tủ Sales, tới khi mọi món trên tấm Đếm bánh có số. Vẫn có công tắc tắt, vẫn có lối Không làm được. Một nguồn `kiem_cuoi_ngay.con_phai_dem`. Ca chốt `thu_dem_banh_ra_ca_1334` (khung và bench).
 - Bỏ việc Bếp ghi sản lượng (anh Việt 28/12/2026 18:09): tháng đầu nhập từ ảnh tờ giấy bếp, hết tháng hỏi lại.
 - Một nguồn: `viec_he_thong.py`; chặn ở `cong_viec.kiem_ra_ca`. Ca chốt: `thu_viec_he_thong_1163` (khung và bench).
 

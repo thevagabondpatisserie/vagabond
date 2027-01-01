@@ -7,6 +7,8 @@ anh chọn "Cả 8 việc: khoá 3, nhắc 5" và dặn "nhớ cho công tắc �
 - Không có nút Đã xong: phiếu xử lý xong thì việc tự xong.
 - Khoá (chốt két, nhận hàng chuyển, đơn đang giao): còn việc thì chưa Ra ca được. Kẹt thật thì báo Không làm được
   kèm lý do, vẫn Ra ca, nhưng điểm là 0 cho tới khi quản lý chấp nhận lý do.
+- v1334 đếm bánh cuối ngày (anh Việt 01/01/2027: "Mấy cái việc mà đếm số này thì em phải cho vào việc cứng, nếu mà không
+  làm thì sẽ không check out được"): cũng khoá, cho người về sau cùng có quyền đếm ở từng quầy và ở tủ Sales.
 - Nhắc (năm việc còn lại): không giữ người, chỉ tính điểm và báo quản lý.
 - Lúc Ra ca máy ghi kết quả từng việc thành một dòng Vagabond Viec Ca (cau_hinh = MA_CH): hết việc 10 điểm, còn việc 0;
   trong 24 giờ sau mà phiếu được xử lý xong thì thành Xong muộn, 5 điểm. Điểm vào thẳng màn Điểm hoàn thành việc có sẵn.
@@ -35,6 +37,7 @@ VIEC = (
 	("chot_ket", "Chốt két", 1, "ca", "Người về sau cùng ở quầy chốt ca, đếm tiền trong két."),
 	("nhan_hang", "Nhận hàng chuyển tới", 1, "phiếu", "Kho D1, Kho NVHTN: mở phiếu, đếm hàng, bấm Đã nhận."),
 	("giao_hang", "Kết thúc đơn đang giao", 1, "đơn", "Đơn mình đang giao phải bấm Đã giao hoặc Không giao được."),
+	("dem_banh", "Đếm bánh cuối ngày", 1, "món", "Người về sau cùng ở quầy, ở Sales đếm hết bánh trong tủ ở tấm Đếm bánh."),
 	("dem_nhap", "Đếm phiếu nhập kho", 0, "phiếu", "Hàng nhà cung cấp về kho mình giữ: đếm rồi ghi phiếu nhập."),
 	("soan_hang", "Soạn hàng các nơi yêu cầu", 0, "yêu cầu", "Yêu cầu chuyển hàng tới hẹn, lấy từ kho mình giữ."),
 	("xuat_nhap", "Xử lý phiếu xuất còn nháp", 0, "phiếu", "Phiếu xuất ở kho mình giữ còn nháp: người có quyền thì ghi sổ hoặc bỏ phiếu."),
@@ -65,7 +68,7 @@ def _ra_luc(v):
 
 
 def lay(tho):
-	"""THUẦN: {mã: {che_do, tu}} đủ tám việc. Chưa có mốc bật thì coi như tắt: không biết tính từ phiếu nào."""
+	"""THUẦN: {mã: {che_do, tu}} đủ mọi việc. Chưa có mốc bật thì coi như tắt: không biết tính từ phiếu nào."""
 	tho = tho if isinstance(tho, dict) else {}
 	ra = {}
 	for ma in MA:
@@ -95,7 +98,7 @@ def doi(cu, gui, bay_gio):
 
 
 def mac_dinh(bay_gio):
-	"""THUẦN: lúc mới lên bản này, đúng lựa chọn của anh Việt: khoá 3, nhắc 5."""
+	"""THUẦN: lúc mới lên bản này, đúng lựa chọn của anh Việt: khoá 4 (v1334 thêm đếm bánh), nhắc 5."""
 	return {ma: {"che_do": KHOA if ma in KHOA_DUOC else NHAC, "tu": str(bay_gio)[:19]} for ma in MA if ma not in MA_SALES}
 
 
@@ -224,12 +227,17 @@ def _la_bp(b, ten):
 	return b.bo_phan.split(" - ")[0].strip() == ten
 
 
-def _con_nguoi(b, moi_diem=False):
-	"""Cùng bộ phận (và cùng điểm) còn đồng nghiệp đang làm hay sắp vào ca không. Người đã duyệt nghỉ thì không tính."""
+def _con_nguoi(b, moi_diem=False, nhom_nv=None):
+	"""Cùng bộ phận (và cùng điểm) còn đồng nghiệp đang làm hay sắp vào ca không. Người đã duyệt nghỉ thì không tính.
+	nhom_nv: chỉ xét đúng các nhân viên này, ở bộ phận và điểm nào cũng được."""
 	from vagabond import cham_cong as cc
 
-	loc = {"ngay": ["in", sorted({b.ngay, str(b.bay_gio)[:10]})], "bo_phan": b.bo_phan, "trang_thai": cc.DA_GUI}
-	if not moi_diem:
+	loc = {"ngay": ["in", sorted({b.ngay, str(b.bay_gio)[:10]})], "trang_thai": cc.DA_GUI}
+	if nhom_nv is not None:
+		loc["nhan_vien"] = ["in", sorted(nhom_nv) or [""]]
+	else:
+		loc["bo_phan"] = b.bo_phan
+	if nhom_nv is None and not moi_diem:
 		loc["diem"] = b.diem
 	nhom = []
 	for r in cc.dong_lich(loc):
@@ -443,6 +451,88 @@ def _sales_sau_cung(b):
 	return _la_bp(b, "Sales") and not _con_nguoi(b, moi_diem=True)
 
 
+def quay_dem(ds_diem, user):
+	"""THUẦN: {mã quầy: người đứng quầy đó} của các quầy đang bật có khai tài khoản này ở Cài đặt điểm bán."""
+	return {d["ma"]: list(d.get("nhan_vien") or []) for d in ds_diem if d.get("bat") and d.get("co_quay") and user in (d.get("nhan_vien") or [])}
+
+
+def quay_cua_ca(quay, chi_mot, lich_cung_diem):
+	"""THUẦN: người đứng nhiều quầy thì hôm nay đang ở quầy nào. Quầy được giữ khi có người CHỈ đứng quầy đó đang có lịch cùng
+	điểm làm với mình. quay: {mã: người}; chi_mot: {tài khoản: mã quầy duy nhất}; lich_cung_diem: tài khoản có lịch cùng điểm."""
+	if len(quay) < 2:
+		return sorted(quay)
+	return sorted({chi_mot[u] for u in lich_cung_diem if chi_mot.get(u) in quay})
+
+
+def _noi_dem(b):
+	"""Các nơi người này là người về sau cùng nên phải đếm. Đồng nghiệp chỉ tính người ĐẾM ĐƯỢC: người pha chế còn ở lại mà
+	tài khoản không ghi được số đếm thì việc vẫn là của mình."""
+	from vagabond import cham_cong as cc
+	from vagabond import diem_ban, kiem_cuoi_ngay, kiem_kho
+	from vagabond import ho_so_nhan_su as hs_m
+
+	noi = []
+	if _la_bp(b, "Sales") and frappe.has_permission("Kiem Banh Ngay", "write", user=b.user) and not _con_nguoi(b, moi_diem=True):
+		noi.append(kiem_cuoi_ngay.SALES)
+	ds = diem_ban.ds()
+	quay = quay_dem(ds, b.user) if kiem_kho.vai_sua() & b.vai else {}
+	if not quay:
+		return noi
+	nguoi = {u for cac in quay.values() for u in cac}
+	nv = {h.nguoi_dung: h.nhan_vien for h in frappe.get_all(hs_m.DT, filters={"nguoi_dung": ["in", sorted(nguoi)], "nhan_vien": ["is", "set"]},
+		fields=["nguoi_dung", "nhan_vien"], limit_page_length=0)}
+	if len(quay) > 1:
+		dung = {u: [d["ma"] for d in ds if d.get("bat") and d.get("co_quay") and u in (d.get("nhan_vien") or [])] for u in nguoi}
+		co = {r.nhan_vien for r in cc.dong_lich({"ngay": b.ngay, "diem": b.diem, "trang_thai": cc.DA_GUI, "nhan_vien": ["in", sorted(nv.values()) or [""]]})}
+		cua_ca = quay_cua_ca(quay, {u: m[0] for u, m in dung.items() if len(m) == 1}, [u for u, n in nv.items() if n in co])
+	else:
+		cua_ca = list(quay)
+	for ma in cua_ca:
+		dem_duoc = {nv[u] for u in quay[ma] if u != b.user and nv.get(u) and kiem_kho.vai_sua() & set(frappe.get_roles(u))}
+		if not _con_nguoi(b, nhom_nv=dem_duoc):
+			noi.append(ma)
+	return noi
+
+
+def _dem_banh(b, tu):
+	"""v1334: bánh trong tủ ngày của ca phải đếm hết. Ca vào làm trước lúc bật việc này thì chưa tính."""
+	from vagabond import kiem_cuoi_ngay
+
+	if _ra_luc(tu) and (b.vao or _ra_luc(b.ngay + " 00:00:00")) < _ra_luc(tu):
+		return None
+	con, xong, mo = [], [], []
+	for diem in _noi_dem(b):
+		c, x = kiem_cuoi_ngay.con_phai_dem(diem, b.ngay)
+		dau = "%s|%s" % (diem, b.ngay)
+		con += ["%s|%s" % (dau, m) for m in c]
+		xong += ["%s|%s" % (dau, m) for m in x]
+		if c:
+			mo.append({"ma": dau, "ten": "Đếm bánh %s: còn %d món" % (kiem_cuoi_ngay._ten_noi(diem), len(c)), "ngay": b.ngay, "phu": ""})
+	return {"con": con, "xong": xong, "mo": _mo("dem_banh", mo)} if con or xong else None
+
+
+def _con_dem_banh(cac_ma):
+	"""Món trong danh sách còn sót tới giờ vẫn chưa đếm."""
+	from vagabond import kiem_cuoi_ngay
+
+	con = set()
+	for diem, ngay in {tuple(x.split("|")[:2]) for x in cac_ma}:
+		con |= {"%s|%s|%s" % (diem, ngay, m) for m in kiem_cuoi_ngay.con_phai_dem(diem, ngay)[0]}
+	return [x for x in cac_ma if x in con]
+
+
+def ten_sot(ma, cac_ma):
+	"""Danh sách còn sót cho quản lý đọc. Đếm bánh thì ghi nơi, ngày và tên món thay cho mã."""
+	if ma != "dem_banh" or not cac_ma:
+		return cac_ma
+	from vagabond import kiem_cuoi_ngay
+
+	tach = [x.split("|", 2) for x in cac_ma]
+	ten = dict(frappe.get_all("Item", filters={"name": ["in", [t[2] for t in tach]]}, fields=["name", "item_name"], as_list=True, limit_page_length=0))
+	noi = {d: kiem_cuoi_ngay._ten_noi(d) for d in {t[0] for t in tach}}
+	return ["%s %s/%s: %s" % (noi[d], n[8:10], n[5:7], ten.get(m) or m) for d, n, m in tach]
+
+
 def _dem_mua(b, tu):
 	from vagabond import mua_vu_dem
 
@@ -474,7 +564,7 @@ def _cho_tra(b, tu):
 	return _don_gan_gio(b, "con_phut_tra", n.NHAC_TRA_PHUT)
 
 
-NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
+NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_banh": _dem_banh, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
 	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua, "dem_mua": _dem_mua, "phan_cong": _phan_cong, "cho_tra": _cho_tra}
 
 
@@ -495,6 +585,8 @@ def con_treo(ma, cac_ma):
 		return ds("Stock Entry", docstatus=1, vgb_huy=["!=", 1], vgb_nhan_tt=["is", "not set"])
 	if ma == "giao_hang":
 		return ds("Van Don", trang_thai="Đang giao")
+	if ma == "dem_banh":
+		return _con_dem_banh(cac_ma)
 	if ma == "dem_nhap":
 		from vagabond.nhan_du import phieu_het_don
 
@@ -545,6 +637,8 @@ def _co_truoc(ma, cac_ma, het, luc_ghi=None):
 
 	if not cac_ma:
 		return []
+	if ma == "dem_banh":  # tủ của ngày, không có giờ lập phiếu
+		return list(cac_ma)
 	if ma == "khach_cho":
 		return _khach_truoc(cac_ma, het, luc_ghi)
 	dt = {"chot_ket": [ca_quay.CA], "nhan_hang": ["Stock Entry"], "giao_hang": ["Van Don"], "dem_nhap": ["Purchase Receipt"],
@@ -565,6 +659,8 @@ def doc(r, cd, user=None, bay_gio=None, het=None):
 	b, ra = None, {}
 	for ma in MA:
 		if ma not in bat or (het and ma in MA_SALES):
+			continue
+		if ma == "dem_mua" and "dem_banh" in bat:  # v1334: tấm Đếm bánh của Sales đã gồm bánh mùa, không hiện hai dòng
 			continue
 		try:
 			b = b or _boi_canh(r, user or frappe.session.user, bay_gio, het)
@@ -783,5 +879,5 @@ def con_sot_cua(cac_lich):
 
 
 def danh_muc():
-	"""Tám việc cho màn Cài đặt."""
+	"""Các việc cho màn Cài đặt."""
 	return [{"ma": v[0], "ten": v[1], "khoa_duoc": v[2], "phu": v[4]} for v in VIEC]

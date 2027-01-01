@@ -1329,7 +1329,7 @@ def chi_tiet(ma=None):
 		"vi_pham": t["vi_pham"], "tien": t["tien"], "cau_hinh": v.ten_cau_hinh or ""})
 	if v.cau_hinh == MA_HE_THONG and v.trang_thai != XONG:
 		from vagabond import viec_he_thong
-		x["con_sot"] = viec_he_thong.doc_ma(v.gia_tri)
+		x["con_sot"] = viec_he_thong.ten_sot(v.ma_viec, viec_he_thong.doc_ma(v.gia_tri))
 	return x
 
 
