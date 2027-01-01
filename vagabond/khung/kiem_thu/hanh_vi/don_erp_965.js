@@ -103,6 +103,15 @@ var CA = {
     may.don.VGB1.noi = []; await a.mo('VGB1'); bang('một khoản thì hiện thẳng', a.q('[data-dde-lan]').tagName.toLowerCase(), 'div');
     may.don.VGB1.lan_tra = []; may.don.VGB1.noi = []; await a.mo('VGB1'); bang('chưa trả thì không có khối', !!a.q('[data-dde-lan]'), false);
   },
+  'v1373 lịch sử phân công trong đơn: thu gọn một dòng đếm số, mở ra có giờ, việc, người bấm hay Hệ thống; đơn chưa có vận đơn thì không có khối': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { lan_gan: [{ luc: '2027-01-02 08:00', cau: 'Lập vận đơn, khách hẹn tự lấy', ai: '' }, { luc: '2027-01-02 09:34', cau: 'Khách lấy tại <Quầy>', ai: 'Nhân viên A' }] }) }), a = appMoi(may);
+    await a.mo('VGB1');
+    var o = a.q('[data-vdlangan]'), c = o.textContent;
+    bang('thu gọn', [o.tagName.toLowerCase(), o.getAttribute('open'), /1 lần/.test(o.querySelector('summary').textContent)], ['details', null, true]);
+    bang('dòng', ['08:00 02/01', 'Hệ thống', '09:34 02/01', 'Khách lấy tại &lt;Quầy', 'Nhân viên A'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, true, true]);
+    may.don.VGB1.lan_gan.pop(); await a.mo('VGB1'); bang('mới lập', /Chưa phân công/.test(a.q('[data-vdlangan]').querySelector('summary').textContent), true);
+    may.don.VGB1.lan_gan = []; await a.mo('VGB1'); bang('không vận đơn', !!a.q('[data-vdlangan]'), false);
+  },
   'lên đơn ngoài chat: nháp tự lưu không kèm hội thoại, gõ số điện thoại thì nhận ra khách cũ, tạo xong hiện mã QR': async function () {
     var may = mayChu(), a = appMoi(may); may.khach = 'KH-1';
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();

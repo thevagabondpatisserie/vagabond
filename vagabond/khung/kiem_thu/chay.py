@@ -506,6 +506,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quy_tac_ma_1004,
 	thu_ma_theo_set_1361,
 	thu_combo_tao_don_1365,
+	# v1372 chỉ thu ngân, quản lý tính tiền; Ra ca thì màn Tính tiền đăng xuất (anh Việt 01/01/2027).
+	thu_cua_tinh_tien_1369,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
@@ -962,6 +964,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_diem_don_1117,
 	thu_khach_tu_lay_1134,
 	thu_diem_lay_lich_su_1347,
+	thu_lich_su_gan_1371,
 	thu_bao_tien_quay_1190,
 	thu_don_moi_1186,
 	thu_can_phan_cong_1159,
@@ -1066,6 +1069,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_may_nhan_tien_ra_1339,
 	# v1361 bước chờ Kế toán hiện ở Việc cần làm (anh Việt 01/01/2027).
 	thu_viec_ke_toan_1348,
+	thu_viec_da_duyet_1373,
 	# v1268 đối chiếu sổ phụ ngân hàng (anh Việt 30/12/2026).
 	thu_so_phu_1268,
 	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.

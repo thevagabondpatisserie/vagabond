@@ -2545,6 +2545,8 @@ input:is([data-otim],[type=search],[placeholder*="Tìm"],[placeholder*="tìm"],[
 .lcg-m{flex:none;transition:transform .15s}
 .lcg-cap{flex:0 0 auto;display:inline-flex;align-items:stretch}
 #vgb .lcg-cap .posc.lcg-n,.sh .lcg-cap .posc.lcg-n,html.ui-b .lcg-cap .posc.lcg-n{border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important;padding-right:8px!important}
+/* v1374: điện thoại hẹp thì chip đang lọc bỏ mũi xổ, nhường chỗ cho dấu X cạnh nó hiện đủ. */
+@media(max-width:430px){.lcg-cap .lcg-m{display:none}#vgb .posc.lcg-x,.posc.lcg-x{padding:0 9px!important;gap:3px}}
 .lcg-dx{flex:none;width:44px;min-height:44px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #0d9488;border-left:1px solid rgba(255,255,255,.55);border-radius:0 999px 999px 0;background:#0d9488;color:#fff;cursor:pointer}
 html.ui-b .lcg-dx{background:var(--ui-ink,#0d9488);border-color:var(--ui-ink,#0d9488);border-left-color:rgba(255,255,255,.35)}
 #vgb .posc.lcg-l,html.ui-b .posc.lcg-l{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:220px;padding:0 12px!important;border:1.5px dashed #98a2b3;border-radius:999px;background:#fff;color:#0b2a33;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap!important}
@@ -17516,14 +17518,18 @@ async function scrAccount() {
   var o = document.getElementById('acOut');
   if (o) o.onclick = async function () {
     if (!await confirmSheet('Đăng xuất khỏi app?', 'Bạn sẽ phải nhập lại tài khoản và mật khẩu.', 'Đăng xuất')) return;
-    busy(1);
-    var hdo = { 'Accept': 'application/json' };
-    try { if (window.frappe && frappe.csrf_token) hdo['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
-    try { await fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' }); } catch (e) { }
-    try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
-    pwaSoGoc(0);
-    clearFresh(); hardNav();
+    await vgbDangXuat();
   };
+}
+/* Một đường đăng xuất cho nút ở Tài khoản và màn Tính tiền khi hết ca. */
+async function vgbDangXuat() {
+  busy(1);
+  var hdo = { 'Accept': 'application/json' };
+  try { if (window.frappe && frappe.csrf_token) hdo['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
+  try { await fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' }); } catch (e) { }
+  try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
+  pwaSoGoc(0);
+  clearFresh(); hardNav();
 }
 
 function acAnhVe(url) {
@@ -22060,6 +22066,12 @@ function posDoc() {
    đó; khai nhiều điểm (quản lý) thì chỉ chọn trong các điểm đó, điểm vừa
    đứng xếp đầu; chưa khai thì chọn như cũ, kèm dòng nhắc quản lý khai. */
 function posDiemCuaToi() { return ((CFGBH || {}).diem_cua_toi) || []; }
+/* PHÉP THUẦN: người không phải thu ngân, quản lý chỉ thấy điểm không có quầy (Sales Online).
+   Máy chủ chưa gửi cờ (bản cũ) thì giữ nguyên danh sách. */
+function posDiemDuocVao(ds, tinhTien) {
+  if (tinhTien === undefined || tinhTien === null || tinhTien) return ds;
+  return ds.filter(function (q) { return !q.co_quay; });
+}
 /* PHÉP THUẦN: các điểm được hiện ở màn chọn điểm. */
 function posDsDiemChon(dsAll, cua, vua) {
   var ds = (cua && cua.length) ? dsAll.filter(function (q) { return cua.indexOf(q.ma) >= 0; }) : dsAll.slice();
@@ -22191,6 +22203,89 @@ async function posSuaGiaVuaDoi(e, quay) {
 }
 function posDiemVua() { try { return localStorage.getItem('vgb_diem_vua') || ''; } catch (e) { return ''; } }
 
+/* ---------------- Cửa màn Tính tiền (v1372) ----------------
+   Anh Việt 01/01/2027: chỉ thu ngân và quản lý được tính tiền; người đã chấm Ra ca thì màn này tự
+   đăng xuất, thu ngân ca sau đăng nhập bằng tài khoản của mình. Luật nằm ở vagabond/cua_tinh_tien.py,
+   máy chủ cũng chặn; ở đây chỉ để người đứng quầy biết ngay. */
+var posCua = null, posCuaNhipId = null, posCuaDinh = null, posCuaDangRa = false;
+var POS_GIU_KHOA = 'vgb_pos_giu', POS_GIU_HAN = 12 * 3600 * 1000;
+
+/* THUẦN: giỏ cất lúc đăng xuất có lấy lại được cho quầy này không. */
+function posGioLay(o, quay, luc) {
+  if (!o || !o.don || o.quay !== quay || !(o.don.mon || []).length) return null;
+  return luc - (+o.luc || 0) < POS_GIU_HAN && luc >= (+o.luc || 0) ? o.don : null;
+}
+function posGioCat() {
+  if (!posQuay || !posDon) return;
+  try { posDoc(); } catch (e) { /* màn không còn ô nhập: giữ số đang có */ }
+  if (!(posDon.mon || []).length) return;
+  var d = Object.assign({}, posDon, { anhApp: null, anhThe: null });
+  try { localStorage.setItem(POS_GIU_KHOA, JSON.stringify({ quay: posQuay.ma, luc: Date.now(), don: d })); }
+  catch (e) { /* máy chặn lưu: không giữ được giỏ */ }
+}
+function posGioTra() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(POS_GIU_KHOA) || 'null'); } catch (e) { o = null; }
+  if (!o) return null;
+  var d = posGioLay(o, posQuay.ma, Date.now());
+  /* Quầy khác thì để yên cho quầy của nó, trừ khi đã quá hạn. */
+  if (d || o.quay === posQuay.ma || Date.now() - (+o.luc || 0) >= POS_GIU_HAN) {
+    try { localStorage.removeItem(POS_GIU_KHOA); } catch (e) { }
+  }
+  return d ? Object.assign(posMoi(), d) : null;
+}
+function posDangO() {
+  var m = S.stack[S.stack.length - 1];
+  return m === scrPosQuay || m === scrPosDs || m === scrChotCa || (!!posCuaDinh && m === posCuaDinh);
+}
+/* Máy chủ không trả lời được, hay trả câu lạ, thì cho làm tiếp: thao tác thật vẫn bị máy chủ xét. */
+async function posCuaHoi(q) {
+  try { var kq = await api('vagabond.cua_tinh_tien.hoi', { diem: q.ma }); return kq && kq.duoc !== undefined ? kq : null; }
+  catch (e) { return null; }
+}
+function posCuaNhip() {
+  if (posCuaNhipId) return;
+  posCuaNhipId = setInterval(async function () {
+    if (!posQuay || !posDangO() || posCuaDangRa) return;
+    var q = posQuay, kq = await posCuaHoi(q);
+    if (!kq || posQuay !== q || !posDangO()) return;
+    posCua = { ma: q.ma, user: S.user, kq: kq };
+    if (kq.het_ca) posHetCa();
+    else if (!kq.duoc && !kq.xem) posCuaVe(kq);
+  }, 30000);
+}
+/* Đã chấm Ra ca: cất giỏ cho người ca sau rồi đăng xuất máy này. */
+async function posHetCa() {
+  if (posCuaDangRa) return;
+  posCuaDangRa = true;
+  posGioCat();
+  toast('Bạn đã chấm Ra ca. Màn Tính tiền đăng xuất để người ca sau đăng nhập.', 4000);
+  await vgbDangXuat();
+}
+function posCuaVe(kq) {
+  var b = frame('Tính tiền', '<div class="emp" data-poscua="1"><div class="e1">🔒</div>' +
+    '<div style="font-size:15px;line-height:1.5;max-width:420px;margin:0 auto">' + h(kq.cau || '') + '</div>' +
+    (kq.het_ca ? '<button class="btn" id="posCuaRa" style="margin:16px auto 0;min-height:48px;max-width:320px">Đăng xuất để đổi người</button>' : '') + '</div>');
+  var n = document.getElementById('posCuaRa');
+  if (n) n.onclick = function () { posHetCa(); };
+  return b;
+}
+/* Trả true khi được vào. Hỏi máy chủ một lần cho mỗi quầy, sau đó nhịp nửa phút lo, để bấm món không phải chờ.
+   conMan lấy từ đầu màn gọi: đã sang màn khác thì dừng, lời đáp muộn không được vẽ đè (Codex PR 1446). */
+async function posQuaCua(chiXem, conMan) {
+  var q = posQuay;
+  posCuaNhip();
+  if (!posCua || posCua.ma !== q.ma || posCua.user !== S.user) {
+    var kq = await posCuaHoi(q);
+    if (posQuay !== q || !conMan()) return false;
+    if (!kq) return true;
+    posCua = { ma: q.ma, user: S.user, kq: kq };
+  }
+  if (posCua.kq.duoc || (chiXem && posCua.kq.xem)) return true;
+  posCuaVe(posCua.kq);
+  return false;
+}
+
 async function scrPosChonQuay() {
   var conMan = vgbManNay(scrPosChonQuay);
   await cfgBanHang();
@@ -22209,7 +22304,7 @@ async function scrPosChonQuay() {
 
      Nay cả ba đọc chung từ `diem`, tức từ đúng bảng Điểm bán mà màn Cài đặt
      sửa. Mở điểm thứ tư là khai trong Cài đặt, không phải sửa mã rồi deploy. */
-  var dsGoc = ((CFGBH || {}).diem) || ((CFGBH || {}).quay) || [];
+  var dsGoc = posDiemDuocVao(((CFGBH || {}).diem) || ((CFGBH || {}).quay) || [], (CFGBH || {}).tinh_tien);
   var cua = posDiemCuaToi(), vua = posDiemVua();
   var dsAll = posDsDiemChon(dsGoc, cua, cua.length > 1 ? vua : '');
   if (cua.length === 1 && dsAll.length === 1) {
@@ -22531,12 +22626,16 @@ function posChoCkKhoi(ds) {
 }
 
 async function scrPosQuay() {
+  var conMan = vgbManNay();
   await cfgBanHang();
+  if (!conMan()) return;
   posPollTat();
   /* Do QZ Tray NGAY luc mo man quay, khong doi toi luc bam In. Do luc bam
      la mat nhip user gesture va bi chan popup - xem ghi chu hai nhip o
      27-in-ngam.js. Khong await: do xong hay chua thi man van ve. */
   if (!posQuay) return go(scrPosChonQuay, true);
+  if (!(await posQuaCua(false, conMan))) return;
+  if (!posDon && (posDon = posGioTra())) toast('Đã giữ lại giỏ đang làm dở của ca trước.', 4000);
   var nGiaDoi = posDongBoQuay();
   if (nGiaDoi) toast('Bảng giá ' + (posQuay.ten_ngan || posQuay.ma) + ' vừa đổi: ' + nGiaDoi + ' món trong giỏ đã sang giá mới.', 5000);
   /* Dò máy in SAU khi đã biết đứng ở điểm bán nào, và dò lại khi đổi điểm.
@@ -25139,6 +25238,8 @@ function posxCss() {
     '.posx .posmon{display:grid!important;grid-template-columns:72px minmax(0,1fr) 44px 28px 44px;gap:0!important;padding:12px 0!important;align-items:center}.posx .posmon:last-of-type{border-bottom:0!important}',
     '.posx .posmon>div:nth-child(2),.posx .pm-dem{display:contents!important}.posx .posmon>:first-child{width:72px!important;height:72px!important;grid-column:1;grid-row:1/6;align-self:start;border-radius:16px!important;border:0!important;background:#F8F1E7!important}',
     '.posx .pm-ten{grid-column:2/5;grid-row:1;padding-left:12px;font-size:15px!important;font-weight:600;color:var(--ui-ink,#121619)}.posx .pm-gia{grid-column:2;grid-row:2;padding-left:12px;font-size:13.5px!important;color:var(--ui-text-2,#4B5359)!important;margin-top:3px!important}.posx .pm-tien{grid-column:3/6;grid-row:2;font-size:15px!important}',
+    /* Máy quầy 15 inch gần vuông (1024x768, trừ thanh trình duyệt còn khoảng 650): hàng thẻ phía trên thu thấp, nhường chỗ cho món và hoá đơn. */
+    '@media (max-height:820px){.posx-tren>.card{padding:1px 12px!important;min-height:48px}.posx-tren>.card>.hub{gap:0!important}.posx-tren .hub .h1{font-size:14px!important;margin:0!important}.posx-tren .hub div{line-height:1.25!important}.posx-tren .hub{min-height:44px!important}.posx-tren #posCaTt,.posx-tren #cfdChip{-webkit-line-clamp:1}.posx-tren [data-t="posDsBill"] div>div:has(+#posHomNay){display:none}.posx-tren #posHomNay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.posx-trai>.posx-luoi{grid-auto-rows:128px}.posx-o .posx-ten{-webkit-line-clamp:2}}',
     '@media (max-width:1300px){.posx .posmon{grid-template-columns:58px minmax(0,1fr) 44px 26px 44px}.posx .posmon>:first-child{width:58px!important;height:58px!important}}',
     '.posx .pm-tc>span,.posx .pm-gc>span:only-child{white-space:nowrap}html.ui-b #vgb .posx-gapt .tin{font-size:15px!important;font-weight:500!important;text-align:left!important;padding:0 14px!important;letter-spacing:0!important}.posx #posTenGoi>*{box-sizing:border-box;max-width:100%}',
     '.posx .pm-tc{grid-column:2;grid-row:3;padding-left:12px}.posx .pm-gc{grid-column:2;grid-row:4;padding-left:12px}.posx .pm-tc span,.posx .pm-gc span{font-size:13px!important}.posx .pm-tc>span:only-child,.posx .pm-gc>span:only-child{border:0!important;background:transparent!important;padding:5px 0!important}.posx .pm-gc>span:only-child{color:var(--ui-text-2,#4B5359)!important}',
@@ -25546,6 +25647,7 @@ function posChipBill(r) {
 }
 async function scrPosDs() {
   if (!posQuay) return go(scrPosChonQuay, true);
+  if (!(await posQuaCua(true, vgbManNay()))) return;
   if (!posDsNgay) posDsNgay = today();
   var laHomNay = posDsNgay === today();
   var tieuDe = (laHomNay ? 'Hoá đơn hôm nay' : 'Hoá đơn ' + posDsNgay.split('-').reverse().join('/')) + ' · ' + (posQuay.ma || '');
@@ -26169,6 +26271,7 @@ var pbPollId = null, pbLuot = 0;
 function pbPollTat() { if (pbPollId) { clearInterval(pbPollId); pbPollId = null; } }
 async function scrPosBill(name) {
   pbPollTat();
+  posCuaDinh = S.stack[S.stack.length - 1];
   frame('Hoá đơn ' + name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('frappe.client.get', { doctype: 'Sales Invoice', name: name }); }
@@ -34400,7 +34503,9 @@ async function scrVdView(name) {
   if (!conMan()) return;
   /* Đơn đổi sau khi phân công, hộp đã kiểm chưa: đọc hỏng thì màn vẫn mở như thường. */
   var cn = {};
-  if (d.trang_thai !== 'Huỷ') { try { cn = await api('vagabond.van_don.dau_chong_nham', { name: name }) || {}; } catch (eN) { cn = {}; } if (!conMan()) return; }
+  try { cn = await api('vagabond.van_don.dau_chong_nham', { name: name }) || {}; } catch (eN) { cn = {}; }
+  if (!conMan()) return;
+  if (d.trang_thai === 'Huỷ') cn = { lan_gan: cn.lan_gan }; /* vận đơn huỷ chỉ còn xem lại lịch sử phân công */
   d.diem_hen = cn.diem_hen || '';
   var hopO = { vd: 1, name: name, khach: d.khach, ma: d.ma_don || name, sdt: d.sdt, loi_chuc: d.ghi_chu_in, mon: cn.mon || (d.mon || []).map(function (m) { return { ten: m.ten || m.ma_hang, sl: m.so_luong }; }) };
   /* v617: thanh tiến độ 1-2-3-4 của vận đơn, ngay đầu màn (anh Việt 28/10/2026). */
@@ -34545,6 +34650,7 @@ async function scrVdView(name) {
       (d.khong_ky ? '' : '<button class="btn gh" data-va="khongky" style="flex:1">Khách không ký</button>') +
       '</div>';
   }
+  html += vdLanGan(cn.lan_gan);
   var b = frame('Chi tiết vận đơn', html);
   if (coTien) tdwVdNap(b.querySelector('#vdTien') || document.getElementById('vdTien'), d);
   b.addEventListener('click', async function (e) {
@@ -35047,7 +35153,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1372';
+var APPVER = '1375';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -35949,7 +36055,17 @@ async function vdDoiCachNhan(o, d) {
   if (chon === 'doigiao') return vdSangGiao(d);
   return chon === 'gan' ? {} : { diem: chon.slice(5) };
 }
-/* Chọn cửa hàng khác nơi khách hẹn (đơn 307 bị gắn District 1, Loan Anh 01/01/2027): hỏi lại một lần, không chặn.
+/* Lịch sử phân công (Sales xin 01/01/2027): ai hay hệ thống gắn người giao, xe, điểm lấy, lúc nào. Một dòng đếm số, bấm mới mở
+   (nguyên tắc 17), đặt dưới các nút. Dùng chung cho chi tiết vận đơn và bảng xem đơn. */
+function vdLanGan(ds) {
+  if (!(ds || []).length) return '';
+  return '<details data-vdlangan style="background:#f8fafc;border:1px solid #eaecf0;border-radius:12px;padding:2px 12px;margin:12px 0 0"><summary style="min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer"><span>Lịch sử phân công</span><b style="flex:none">' + (ds.length > 1 ? (ds.length - 1) + ' lần' : 'Chưa phân công') + ' ▾</b></summary>' +
+    ds.map(function (x) {
+      var l = String(x.luc || '');
+      return '<div style="padding:6px 0;font-size:14px;line-height:1.4"><b>' + h(l.slice(11, 16) + ' ' + l.slice(8, 10) + '/' + l.slice(5, 7)) + '</b> ' + h(x.cau) + '<span style="display:block;font-size:13px;color:#475467">' + h(x.ai || 'Hệ thống, theo đơn') + '</span></div>';
+    }).join('') + '</details>';
+}
+/* Chọn cửa hàng khác nơi khách hẹn (đơn hẹn Tân Bình bị gắn District 1, 01/01/2027): hỏi lại một lần, không chặn.
    Khách đổi thật thì đổi luôn trên đơn để thẻ, biên nhận, tin gửi khách cùng ghi một nơi. */
 async function vdDoiNoiLay(d, diem, ma) {
   var hen = vdDiemNgan(d.diem_hen), moi = vdDiemNgan(diem);
@@ -86291,9 +86407,10 @@ function hngdNen(cau) {
 function hngdChoAnh(c) {
   if (c.loi) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">Chưa đọc được Việc cần làm. Kéo xuống để tải lại, hoặc mở màn Việc cần làm.</div>';
   var ds = c.ds || [], hien = c.hien || 5;
-  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. */
-  var khac = c.khac ? '<button type="button" data-hngdgo="VCL" style="display:block;width:100%;min-height:44px;padding:4px;border:0;background:none;text-align:left;font:inherit;font-size:13px;line-height:1.4;color:#475467;cursor:pointer">' +
-    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm ›') + '</button>' : '';
+  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. v1374: dòng chữ thường, không bấm được:
+     Việc cần làm của giám đốc không còn các phiếu này, bấm vào sẽ ra màn không có gì. */
+  var khac = c.khac ? '<div data-hngdkhac style="padding:10px 4px;font-size:13px;line-height:1.4;color:#475467">' +
+    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm.') + '</div>' : '';
   if (!ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#067647;font-weight:700">Không có việc nào đang chờ anh quyết.</div>' + khac;
   var dong = function (x, i) {
     var phu = [x.kieu === 'ra' || x.muc ? '' : x.nhom, x.ngay && !x.muc ? dmy(x.ngay) : '', x.tien ? money(x.tien) + '\u00a0đ' : ''].filter(Boolean).join(' · ');
@@ -92532,7 +92649,7 @@ function ddeVe(d) {
     /* v1162: đơn đang giao khoá sửa nhưng vẫn gửi mã QR, ghi đã trả được (anh Việt 28/12/2026). */
     (khoa ? (d.ghi && don.khoa_tra === '' && tra ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (con ? nut('ddeQr', 'Mã QR, link') : '') + nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') + '</div>' : '') : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (don.tt === 0 ? nut('ddeChot', 'Khách đã chốt đơn', ';grid-column:1/-1') : '') +
       (con ? nut('ddeQr', 'Mã QR, link') : '') + (tra ? nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') : '') +
-      nut('ddeHuy', 'Huỷ đơn', ';color:#b42318;grid-column:1/-1') + '</div>') +
+      nut('ddeHuy', 'Huỷ đơn', ';color:#b42318;grid-column:1/-1') + '</div>') + vdLanGan(don.lan_gan) +
     '<div style="height:12px"></div><div style="position:sticky;bottom:-18px;background:#f8fafc;padding:10px 0;display:flex;flex-direction:row;gap:10px;border-top:1px solid #eaecf0">' +
     '<button type="button" class="btn gh" id="ddeGoc" style="margin:0;flex:1 1 0;width:auto;min-width:0;min-height:48px">' + (r.man === 'HTK' && r.mo ? 'Mở chat' : 'Chi tiết vận đơn') + '</button>' +
     (khoa ? '' : '<button type="button" class="btn" id="ddeSua" style="margin:0;flex:1.3 1 0;width:auto;min-width:0;min-height:48px">Sửa đơn</button>') + '</div>';
@@ -121401,7 +121518,7 @@ async function qhLichSu() {
      2. lăn chuột dọc trên hàng thì hàng lướt ngang (chỉ khi hàng còn lướt được về phía đó,
         hết hàng thì trang cuộn như thường);
      3. kéo chuột trên hàng cũng lướt; lần nhả chuột sau khi kéo không tính là bấm chip.
-   Hàng không tràn thì không có mũi tên. Điện thoại vẫn vuốt như cũ.
+   Hàng không tràn thì không có mũi tên. Điện thoại, iPad vuốt bằng ngón tay, không có mũi tên (v1374).
    Kiểm: vagabond/khung/kiem_thu/thu_cuon_ngang_727.py (phép thuần) và
    cong_cu/ui_b/kich_ban_727_cuon_ngang.cjs (Chromium có CSS). */
 
@@ -121433,6 +121550,12 @@ var CN_CSS = '.cn-mui{position:sticky;z-index:3;flex:0 0 auto;align-self:center;
   '.cn-mui:focus-visible{outline:3px solid #52d8f0;outline-offset:1px}' +
   '.cn-trai{left:0;order:-1;margin-right:-6px}.cn-phai{right:0;order:9999;margin-left:auto}' +
   '.cn-co-trai>.cn-trai,.cn-co-phai>.cn-phai{display:inline-flex}' +
+  /* v1374: máy cảm ứng vuốt được sẵn, nút tròn 44 điểm chỉ che mất chip ở mép (ảnh anh Việt 01/01/2027). Bỏ nút, mép còn
+     chip khuất thì mờ dần. */
+  '@media (hover:none) and (pointer:coarse){#vgb .cuon-ngang>.cn-mui,.cuon-ngang>.cn-mui{display:none!important}' +
+  '.cuon-ngang.cn-co-phai{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}' +
+  '.cuon-ngang.cn-co-trai{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}' +
+  '.cuon-ngang.cn-co-trai.cn-co-phai{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}}' +
   '.cuon-ngang.cn-dang-keo{cursor:grabbing;user-select:none}.cuon-ngang.cn-dang-keo *{cursor:grabbing}';
 
 /* Mép dính của position:sticky tính từ mép trong lớp đệm của hàng, nên hàng có padding thì

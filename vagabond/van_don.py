@@ -2007,6 +2007,30 @@ def _tra_loi_tien(name, shipper, ma_don, ban_chup, thu):
 			than="Đơn %s: %s" % (ma_don or name, "thu %s đ." % so if flt(thu) else "không thu tiền khách."), duong_dan="/bep?vd=" + name, tag="tien-" + name)
 
 
+def lich_su_gan(doc):
+	"""Lịch sử gắn người giao, xe, điểm lấy của một vận đơn (Sales báo 01/01/2027: thấy vận đơn tự có nhãn mà không biết ai gắn).
+	Chỉ đọc: Version là lần lưu có người bấm, sổ nhật ký đồng bộ là phần hệ thống đổi theo đơn."""
+	from html import unescape
+
+	from vagabond import so_don
+
+	sua = []
+	for v in frappe.get_all("Version", filters={"ref_doctype": "Van Don", "docname": doc.name}, fields=["owner", "creation", "data"],
+			order_by="creation asc, name asc", limit_page_length=0):
+		doi = {d[0]: (d[1], d[2]) for d in (json.loads(v.data or "{}") or {}).get("changed") or [] if d[0] in so_don_thuan.O_GAN}
+		if doi:
+			sua.append({"luc": str(v.creation), "ai": "" if v.owner in ("Administrator", "Guest") else v.owner, "doi": doi})
+	may = [{"luc": str(n.creation), "o": n.truong, "cu": n.gia_tri_cu, "moi": n.gia_tri_moi, "ai": n.owner} for n in frappe.get_all(nhat_ky.DT,
+		# Việc "... khi dang giao" chỉ là lời báo có đơn huỷ giữa đường, vận đơn không đổi.
+		filters={"doi_tuong": "Van Don", "ten_doi_tuong": doc.name, "truong": ["in", list(so_don_thuan.O_GAN) + ["cach_nhan"]], "viec": ["not like", "%khi dang giao"]},
+		fields=["creation", "owner", "truong", "gia_tri_cu", "gia_tri_moi"], order_by="creation asc", limit_page_length=0)]
+	ten = {x["ma"]: x["ten_ngan"] or x["ten"] for x in so_don._ds_diem()}
+	vet = [{"luc": str(c.creation), "ai": "" if c.owner in ("Administrator", "Guest") else c.owner, "chu": unescape(c.content or "")} for c in frappe.get_all("Comment",
+		filters={"reference_doctype": "Vagabond So Don", "reference_name": doc.pancake_id, "comment_type": "Info"}, fields=["creation", "owner", "content"],
+		limit_page_length=0)] if may and doc.get("pancake_id") else []
+	return so_don_thuan.lich_su_gan(doc, sua, may, _ten_nguoi, lambda m: ten.get(str(m).upper(), m), vet)
+
+
 @frappe.whitelist()
 def huy_van_don(name):
 	if not _la_sales():
@@ -2153,7 +2177,7 @@ def dau_chong_nham(name):
 		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
 		"dau_hop": chong_nham.dau_hop(nay), "xn": hoi_truoc_giao_thuan.kem_xn(doc),
 		"tien": chong_nham.tien(doc.get("ban_chup"), doc.tien_thu_ho) if con else None, "hen_lai": 1 if _la_sales() and hen_lai_duoc(doc) else 0,
-		"diem_hen": _diem_hen()(doc)}
+		"diem_hen": _diem_hen()(doc), "lan_gan": lich_su_gan(doc)}
 
 
 @frappe.whitelist(methods=["POST"])

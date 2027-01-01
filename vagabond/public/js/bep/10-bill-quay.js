@@ -381,6 +381,7 @@ function posChipBill(r) {
 }
 async function scrPosDs() {
   if (!posQuay) return go(scrPosChonQuay, true);
+  if (!(await posQuaCua(true, vgbManNay()))) return;
   if (!posDsNgay) posDsNgay = today();
   var laHomNay = posDsNgay === today();
   var tieuDe = (laHomNay ? 'Hoá đơn hôm nay' : 'Hoá đơn ' + posDsNgay.split('-').reverse().join('/')) + ' · ' + (posQuay.ma || '');
@@ -1004,6 +1005,7 @@ var pbPollId = null, pbLuot = 0;
 function pbPollTat() { if (pbPollId) { clearInterval(pbPollId); pbPollId = null; } }
 async function scrPosBill(name) {
   pbPollTat();
+  posCuaDinh = S.stack[S.stack.length - 1];
   frame('Hoá đơn ' + name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('frappe.client.get', { doctype: 'Sales Invoice', name: name }); }

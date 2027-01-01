@@ -30,6 +30,32 @@ Từ khoá: mở ca, chốt ca, kết ca, giao ca, đóng ca, tiền lẻ đầu
 - Grab giữ tiền tới hôm sau, công nợ khách sỉ chưa thu: hiện ở dòng Tiền chưa về két, KHÔNG đếm vào két.
 - Tiền mặt đã chốt của ca là số máy dùng khi lập biên nhận nộp tiền.
 
+## Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Từ khoá: quyền tính tiền, thu ngân, không vào được màn tính tiền, bị đăng xuất, tự đăng xuất, đổi ca, giao ca, ra ca, đăng nhập lại, dùng chung tài khoản, mất giỏ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quản lý cửa hàng | Bán tại quầy (/ban-tai-quay) | [[Đăng xuất để đổi người]] |
+
+Mỗi bill mang tên người đang đăng nhập, nên mỗi thu ngân dùng tài khoản của mình.
+
+**Các bước đổi ca**
+1. Người về chốt ca xong thì chấm Ra ca trên điện thoại.
+2. Trong khoảng nửa phút, màn Tính tiền trên máy quầy tự đăng xuất.
+3. Người ca sau đăng nhập bằng tài khoản của mình, chọn điểm bán. Giỏ đang làm dở hiện lại trên đúng máy đó.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chỉ thu ngân và quản lý cửa hàng được tính tiền ở quầy | Báo quản lý cửa hàng đứng quầy |
+| Bạn đã chấm Ra ca nên lượt đăng nhập này hết quyền tính tiền | Bấm [[Đăng xuất để đổi người]], người đứng quầy đăng nhập |
+
+**Lưu ý**
+- Nghỉ giữa ca không bị đăng xuất.
+- Giỏ giữ trong 12 giờ, chỉ trên máy đó. Bấm món xong nên lưu bill trước khi chấm Ra ca.
+- Sales vẫn lập và thu đơn online ở điểm bán online.
+- Kế toán xem hoá đơn, đối soát tiền và xử lý bill ngày trước như cũ.
+
 ## Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
 Từ khoá: hoá đơn hôm nay, xem hoá đơn hôm qua, mất hoá đơn, bỏ lọc, danh sách hoá đơn, đang xem ngày khác, không thấy hoá đơn, đang lọc
 
@@ -5140,6 +5166,22 @@ Từ khoá: lịch sử thanh toán, ngày trả tiền, khách trả lúc nào,
 - Chuyển khoản lấy giờ ngân hàng ghi tiền về. Thẻ OnePay lấy giờ hệ thống ghi nhận.
 - Dòng có chữ Sales ghi là khoản bấm [[Ghi đã trả]], giờ là lúc bấm.
 - Chưa rõ ngày: khoản được ghi thẳng lúc lên đơn, không có giao dịch kèm theo.
+
+## Đơn hàng: lịch sử phân công của vận đơn
+Từ khoá: ai phân công, tự gắn, khách tự lấy, người giao, lịch sử vận đơn, gắn nhầm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng | Lịch sử phân công |
+
+**Các bước**
+1. Mở Đơn hàng, bấm vào đơn. Đơn không có mã VGB thì mở tiếp [[Chi tiết vận đơn]].
+2. Kéo xuống dưới các nút, bấm dòng Lịch sử phân công. Mỗi dòng là một lần: giờ, việc đã làm, người bấm.
+
+**Lưu ý**
+- Có người sửa đơn sang giao tận nơi hay tự lấy thì thẻ vận đơn đổi theo. Dòng đó ghi tên người đã sửa đơn.
+- Dòng ghi Hệ thống là hệ thống làm theo đơn mà không có người bấm, ví dụ lúc lập vận đơn.
+- Khách hẹn tự lấy thì vận đơn ghi Khách tự lấy ngay từ lúc lập. Vẫn phải bấm [[Phân công giao hàng]] để chọn cửa hàng.
 
 ## Đơn hàng: khách đổi cửa hàng lấy bánh
 Từ khoá: tự lấy, đổi điểm lấy, sai cửa hàng, District 1, Sales Online, Tân Bình, 307/1

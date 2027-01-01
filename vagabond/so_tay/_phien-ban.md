@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1372
+## v1375
 - Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 - Madeleine: không để mất, không để sót tin khách
 Mới: Máy tự đọc lại tin trên Facebook, Instagram, Zalo OA, kể cả trả lời story và tin nhắn chờ. Tin nào chưa vào Madeleine thì tự ghi bù, đúng giờ khách nhắn. | Madeleine: không để mất, không để sót tin khách
@@ -19,6 +19,22 @@ Mới: Đã mở đọc mà 30 phút chưa ai trả lời thì khách tự về 
 Mới: Chuông khách nhắn nhắc lại 30 phút một lần, từ 7 giờ tới 22 giờ, tới khi có người trả lời. | Madeleine: không để mất, không để sót tin khách
 Sửa: Facebook, Zalo tự bật thẻ xin địa chỉ hay câu chào thì khách vẫn nằm ở Chưa trả lời, chuông vẫn nhắc. Trước đây khách biến mất khỏi danh sách chờ. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 Việc Sales / Quầy: Mở Madeleine, xem lọc Chưa trả lời và Hết giờ nhắn: có khách mấy ngày qua bị ẩn nay hiện lại. Hết giờ nhắn thì gọi điện. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+
+## v1374
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Trên điện thoại, hàng chip lọc không còn nút mũi tên che chip. Vuốt ngang để xem chip phía sau. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v1373
+- Đơn hàng: lịch sử phân công của vận đơn
+Mới: Chi tiết vận đơn và đơn mã VGB có dòng Lịch sử phân công: ai gắn người giao, xe, điểm lấy, lúc nào. Đơn bị sửa làm thẻ đổi theo thì ghi tên người sửa đơn. | Đơn hàng: lịch sử phân công của vận đơn
+
+## v1372
+- Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Mới: Chấm Ra ca xong, màn Tính tiền tự đăng xuất trong khoảng nửa phút. Thu ngân ca sau đăng nhập tài khoản của mình, giỏ đang làm dở còn nguyên. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Sửa: Chỉ thu ngân và quản lý cửa hàng tính tiền được ở quầy. Sales chỉ vào điểm bán online. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Sửa: Máy tính tiền màn gần vuông hay màn thấp: hàng thẻ phía trên thu gọn, thấy nhiều món và nhiều dòng hoá đơn hơn. | Màn Tính tiền trên máy tính, iPad để ngang
+Việc Sales / Quầy: Đổi ca thì người về chấm Ra ca, người vào đăng nhập bằng tài khoản của mình trên máy quầy. Không dùng chung tài khoản. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 
 ## v1371
 - Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
