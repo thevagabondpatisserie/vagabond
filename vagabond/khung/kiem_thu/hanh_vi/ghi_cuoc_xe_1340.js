@@ -216,6 +216,8 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la(await thu(NHAM, Object.assign({}, NHAM, { da_huy: 1 })), ['VD-2', LX, 1, 'GIA0022', 1], 'ảnh cuốc đã huỷ cùng của B: vẫn hỏi'); la(await thu(Object.assign({}, NHAM, { da_huy: 1 }), NHAM), ['VD-2', LX, 1, 'GIA0022', 1], 'link cuốc đã huỷ');
     var HAI = function (ma) { return Object.assign({}, NHAM, { ma: ma, lac: ['VD-2', 'VD-3'], diem: NHAM.diem.concat([{ dia_chi: '3 Đường Giả', km: 4, don: ['VD-3'], gan: [] }]) }); }, donGui = async function (link, anh) { var m = napMan(); await m.mo('GreenSM'); m.khay = LX; m.link = linkTra(link); await m.bam('[data-cxdan]'); m.doc = anh; await m.bam('[data-cxchup]'); await nghi(); await m.bam('[data-cxchuyen]'); await m.luu(); return m.ghi()[0][1].du.don; }, HAIDON = [{ name: 'VD-2', km: 3 }, { name: 'VD-3', km: 4 }];
     la(await donGui(NHAM, HAI('gia-0022')), HAIDON, 'ảnh đủ hai điểm'); la(await donGui(HAI('GIA0022'), NHAM), HAIDON, 'link đủ hai điểm'); la(await donGui(NHAM, HAI('GIA0099')), [HAIDON[0]], 'hai cuốc khác nhau thì không gộp');
+    var C1 = Object.assign({}, NHAM, { diem: [{ dia_chi: 'x', km: 4, don: ['VD-2'], gan: [] }] }), C2 = Object.assign({}, NHAM, { lac: ['VD-2', 'VD-3'], diem: [{ dia_chi: 'x', km: 4, don: ['VD-2', 'VD-3'], gan: [] }] }), DEU = [{ name: 'VD-2', km: 2 }, { name: 'VD-3', km: 2 }];
+    la(await donGui(C2, C1), DEU, 'cùng một điểm, ảnh chỉ nhận ra một đơn'); la(await donGui(C1, C2), DEU, 'cùng một điểm, link chỉ nhận ra một đơn');
     la((await thu(NHAM, HAI('GIA0099')))[4], 1, 'hai cuốc khác nhau thì hỏi');
   });
   await ca('v1362 chiều ngược lại: ảnh nhầm, link đúng thì lưu vẫn hỏi về ảnh; xoá ảnh nhầm là hết hỏi; còn ảnh thì đọc lại; kiểm link lỗi cũng hỏi', async function () {
@@ -238,6 +240,10 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
   await ca('hai đơn cùng một điểm: km chặng chia cho hai đơn, không đếm hai lần', async function () {
     var m = napMan(); m.doc = Object.assign({}, ANH, { diem: [{ dia_chi: 'x', km: 4, don: ['VD-1', 'VD-2'], gan: [] }] }); await m.mo('BE'); await m.bam('[data-cxchup]'); await nghi(); await m.luu();
     la(m.ghi()[0][1].du.don, [{ name: 'VD-1', km: 2 }, { name: 'VD-2', km: 2 }]);
+  });
+  await ca('v1362 không chuyển đơn: link rồi ảnh cùng cuốc, chung điểm thì km chặng vẫn tính một lần; đơn đã bỏ không tự quay lại', async function () {
+    var P = function (don) { return Object.assign({}, DUNG, { diem: [{ dia_chi: 'x', km: 4, don: don, gan: [] }] }); }, thu = async function (bo) { var m = napMan(); await m.mo('GreenSM'); m.khay = LX; m.link = linkTra(P(['VD-1', 'VD-2'])); await m.bam('[data-cxdan]'); if (bo) await m.bam('[data-cxbo="VD-2"]'); m.doc = P(['VD-1']); await m.bam('[data-cxchup]'); await nghi(); await m.luu(); return m.ghi()[0][1].du.don; };
+    la(await thu(), [{ name: 'VD-1', km: 2 }, { name: 'VD-2', km: 2 }]); la(await thu(1), [{ name: 'VD-1', km: 4 }]);
   });
   await ca('khối cuốc trên chi tiết đơn: nhắc khi chưa ghi, khoá nút khi đã đối soát, chỉ hiện cho đơn đi xe hãng', async function () {
     var g = napMan().g, k = function (d, q) { return g.vdKhoiCuoc(d, q !== false); };

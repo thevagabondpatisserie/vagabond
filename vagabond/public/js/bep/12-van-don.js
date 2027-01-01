@@ -1820,13 +1820,27 @@ function vdCxDocKhay() { return typeof navigator !== 'undefined' && navigator.cl
 async function vdCxDuocDoc() { try { return (await navigator.permissions.query({ name: 'clipboard-read' })).state === 'granted'; } catch (e) { return false; } }
 /* THUẦN: đơn nào đang được chọn vào cuốc, tìm nhanh theo mã vận đơn. */
 function vdCxDon(c, name) { return c.dl.don.filter(function (x) { return x.name === name; })[0] || { name: name, ma: name, khach: '', dia_chi: '', gio: '' }; }
+/* THUẦN: gộp điểm giao của hai lần đọc CÙNG một cuốc. Chung một đơn là cùng một điểm: thêm đơn còn thiếu vào điểm đó, km của chặng giữ một lần. */
+function vdCxGopDiem(moi, cu) {
+  var ra = moi.map(function (p) { return Object.assign({}, p, { don: (p.don || []).slice() }); });
+  cu.forEach(function (p) {
+    var trung = ra.filter(function (x) { return x.don.some(function (n) { return p.don.indexOf(n) >= 0; }); })[0];
+    var them = p.don.filter(function (n) { return !ra.some(function (x) { return x.don.indexOf(n) >= 0; }); });
+    if (trung) { trung.don = trung.don.concat(them); trung.km = trung.km || p.km; } else if (them.length) ra.push(Object.assign({}, p, { don: them }));
+  });
+  return ra;
+}
 /* THUẦN: đưa kết quả đọc ảnh hoặc đọc link vào phiếu đang ghi. Ô nguồn không có thì giữ cái đang có, không xoá chữ người đã gõ. */
 function vdCxDien(c, kq) {
   ['ma', 'ma_giam', 'diem_lay'].forEach(function (k) { if (kq[k]) c[k] = kq[k]; });
   if (kq.hang) c.kenh = kq.hang;
   ['tra', 'giam'].forEach(function (k) { if (kq[k] !== null && kq[k] !== undefined) c[k] = kq[k]; });
   c.huy = kq.da_huy; c.khac = '';
-  var diem = kq.diem || [], co = function (n) { return c.don.some(function (x) { return x.name === n; }); };
+  var co = function (n) { return c.don.some(function (x) { return x.name === n; }); };
+  /* Lần đọc trước của cùng cuốc này, bỏ đơn người bấm đã gỡ. */
+  var truoc = c.diemDoc && (!c.diemDoc.ma || !kq.ma || vdCxCungMa(c.diemDoc.ma, kq.ma)) ? c.diemDoc.ds.map(function (p) { return Object.assign({}, p, { don: p.don.filter(co) }); }).filter(function (p) { return p.don.length; }) : [];
+  var diem = vdCxGopDiem(kq.diem || [], truoc);
+  c.diemDoc = { ma: kq.ma || (c.diemDoc || {}).ma || '', ds: diem.filter(function (p) { return p.don.length; }) };
   c.cho = [];
   diem.forEach(function (p, i) {
     if (p.khac) c.khac = p.dia_chi;
@@ -2171,7 +2185,7 @@ async function scrVdCuoc(name, kenh) {
     c.link = mang.link || (cung ? c.link : ''); c.anh = (cung ? c.anh.filter(function (u) { return mang.anh.indexOf(u) < 0; }) : []).concat(mang.anh).slice(-3); c.sua = 1; vdCxVua = { nguon: mang.nguon };
     /* Đơn này đã có cuốc KHÁC: bắt đầu phiếu trống, không lẫn mã giảm giá, cước, đơn đi chung của cuốc cũ. Đơn đi chung vẫn ở cuốc cũ. */
     if (dl.cuoc && !cung) {
-      Object.assign(c, { moi: 1, ma: '', ma_giam: '', tra: '', giam: '', don: [{ name: name, km: 0 }], cho: [] });
+      Object.assign(c, { moi: 1, ma: '', ma_giam: '', tra: '', giam: '', don: [{ name: name, km: 0 }], cho: [], diemDoc: null });
       c.linkLa = 'Đơn này đã ghi cuốc ' + h(dl.cuoc.ma || 'chưa có mã') + '. Bấm Lưu là thay bằng cuốc vừa chuyển sang' + (dl.cuoc.don.length > 1 ? ', các đơn đi chung vẫn ở cuốc cũ.' : '.');
     }
     c.so = mang.so; mang.ds.forEach(function (k) { vdCxDien(c, k); });
