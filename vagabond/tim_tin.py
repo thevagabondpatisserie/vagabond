@@ -7,7 +7,6 @@ import re
 import unicodedata
 
 KET_QUA = 50      # số tin trả về một lần tìm
-DOC_TOI_DA = 5000  # số tin mới nhất đem dò
 DAI_DOAN = 110    # độ dài đoạn trích quanh chữ tìm thấy
 
 
@@ -108,9 +107,9 @@ def ht_theo_don(tim):
 		khach.update(x.name for x in H.khach_trung_sdt(s))
 	dang = [d for s in so for d in H.t.dang_so_luu(s)]
 	if dang:
-		ht.update(frappe.get_all(H.DT_HT, filters={"sdt": ["in", dang]}, pluck="name", limit_page_length=50))
+		ht.update(frappe.get_all(H.DT_HT, filters={"sdt": ["in", dang]}, pluck="name", limit_page_length=0))
 	if khach:
-		ht.update(frappe.get_all(H.DT_HT, filters={"khach": ["in", sorted(khach)]}, pluck="name", limit_page_length=50))
+		ht.update(frappe.get_all(H.DT_HT, filters={"khach": ["in", sorted(khach)]}, pluck="name", limit_page_length=0))
 	return tuple(sorted(ht))
 
 
@@ -130,7 +129,7 @@ def trong_chat(ht=None, tim=None):
 		return {"ds": [], "con_nua": 0}
 	tin = frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ["in", gop_kenh.nhom(ht, h.khach)], "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]],
 		"chieu": ["!=", "Nội bộ"], "noi_dung": ["is", "set"]}, fields=["name", "chieu", "noi_dung", "luc", "nguoi", "nguoi_gui"],
-		order_by="luc desc, creation desc", limit_page_length=DOC_TOI_DA)
+		order_by="luc desc, creation desc", limit_page_length=0)
 	if chat_rieng.la_rieng(h):
 		chat_rieng.mo_dong(tin)
 	thay = tim_trong_ds(tin, tim)
