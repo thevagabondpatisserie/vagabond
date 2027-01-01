@@ -157,7 +157,7 @@ def _cuoc_moi():
 		la("tiền từng cuốc khớp", _phi(a, b, c), [45000, 29000, 45000])
 		la("đơn đi chung giữ cuốc cũ", [_o(x, "booking_id", "kenh", "trang_thai") for x in (a, c)], [["GIA1340K", "BE", "Đang giao"]] * 2)
 		la("hai cuốc khi sao kê về", sorted((x["ma"], x["tong"], len(x["don"])) for x in cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)), [("GIA1340K", 90000, 2), ("GIA1340L", 29000, 1)])
-		la("cùng mã thì vẫn là một cuốc", (_luu(a, [(a, 0), (c, 0)], ma="gia-1340k", tra=80000, cuoc_moi=1).get("so_don"), _phi(a, c)), (2, [40000, 40000]))
+		la("cùng mã khác dấu gạch thì vẫn là một cuốc, không gỡ đơn đi chung", (_luu(a, [(a, 0)], ma="gia-1340k", tra=80000, cuoc_moi=1).get("so_don"), _phi(a, c)), (2, [40000, 40000]))
 
 	_la_nguoi(sales, lam)
 

@@ -1853,6 +1853,8 @@ function vdCxKet(c, name) {
   var dau = ds.slice().sort(function (a, b) { return hang[b.k.mau] - hang[a.k.mau]; })[0] || { k: null, lac: null, tu: '' };
   return { k: dau.k, lac: dau.lac, tu: dau.tu, hoi: hoi };
 }
+/* THUẦN: hai mã cùng một cuốc, bỏ dấu gạch và hoa thường như khoa_ma ở máy chủ. */
+function vdCxCungMa(a, b) { var g = function (v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }; return !!g(a) && g(a) === g(b); }
 /* THUẦN: kết luận link hoặc ảnh vừa đưa vào có đúng đơn đang mở không. Trả {mau, tieu, phu, diem, mo, hoi}; hoi là câu hỏi lại lúc lưu. */
 function vdCxSoi(c, name) {
   var s = c.soi; if (!s) return null;
@@ -1943,7 +1945,10 @@ async function scrVdCuoc(name, kenh) {
     var ket = vdCxKet(c, name), toi = ket.lac.don[0], cuoc = Object.assign({}, ket.lac.cuoc, { lac: [] });
     /* Bên kia đã đọc ra là của đơn khác đơn đích thì không mang theo. Chưa đọc được thì mang, lúc lưu hỏi lại. */
     var theo = function (k) { var x = c.so[k]; return k === ket.tu || !x || !x.soi.doc || !!x.lac && x.lac.don.indexOf(toi) >= 0; };
-    vdCxMang = { name: toi, tu: ket.tu, link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc, nguon: '' };
+    /* Kết luận của từng bên đi theo đúng bên đó, kể cả dấu đã huỷ: sang đơn đích chỉ hết câu nhầm khách. */
+    var so = {};
+    ['link', 'anh'].forEach(function (k) { if (c.so[k] && theo(k)) so[k] = { soi: c.so[k].soi, lac: null }; });
+    vdCxMang = { name: toi, tu: ket.tu, so: so, link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc, nguon: '' };
     if (SD.dk && SD.loai === 'cuoc_xe') { sdLuuNgay(); vdCxMang.nguon = SD.dk; if (SD.roi && SD.roi.dk === SD.dk) SD.roi = null; sdThoi(); }
     vdCx = null;
     return go(function () { return scrVdCuoc(toi, c.kenh); }, true);
@@ -2156,15 +2161,17 @@ async function scrVdCuoc(name, kenh) {
     finally { busy(false); }
   }
   if (mang && !giu) {
-    c.link = mang.link; c.anh = mang.anh; c.sua = 1; vdCxVua = { nguon: mang.nguon };
+    var cung = dl.cuoc && vdCxCungMa(dl.cuoc.ma, mang.cuoc.ma);
+    /* Cùng một cuốc đã ghi thì bổ sung, không bỏ link và ảnh đang có. */
+    c.link = mang.link || (cung ? c.link : ''); c.anh = (cung ? c.anh.filter(function (u) { return mang.anh.indexOf(u) < 0; }) : []).concat(mang.anh).slice(-3); c.sua = 1; vdCxVua = { nguon: mang.nguon };
     /* Đơn này đã có cuốc KHÁC: bắt đầu phiếu trống, không lẫn mã giảm giá, cước, đơn đi chung của cuốc cũ. Đơn đi chung vẫn ở cuốc cũ. */
-    if (dl.cuoc && !(dl.cuoc.ma && dl.cuoc.ma === mang.cuoc.ma)) {
+    if (dl.cuoc && !cung) {
       Object.assign(c, { moi: 1, ma: '', ma_giam: '', tra: '', giam: '', don: [{ name: name, km: 0 }], cho: [] });
       c.linkLa = 'Đơn này đã ghi cuốc ' + h(dl.cuoc.ma || 'chưa có mã') + '. Bấm Lưu là thay bằng cuốc vừa chuyển sang' + (dl.cuoc.don.length > 1 ? ', các đơn đi chung vẫn ở cuốc cũ.' : '.');
     }
-    if (mang.tu === 'anh') nhan1(mang.cuoc, 'anh'); else nhanCuoc(mang.cuoc);
+    c.so = mang.so; vdCxDien(c, mang.cuoc);
+    c.tuLink = mang.tu === 'link' && c.ma && c.tra !== '' && c.tra !== null ? 1 : 0;
     c.doc = 'Đã chuyển sang đúng đơn. Xem lại rồi bấm Lưu.';
-    if (!c.link) c.tuLink = 0;
   }
   ve();
   vdCxVe = tuLay;

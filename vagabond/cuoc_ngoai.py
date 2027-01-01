@@ -662,8 +662,15 @@ def luu(name, du=None, thay=None):
 	if y["dau"] != dau_cuoc(nay):
 		can_hoi("doi", nay, cau_da_doi([d.as_dict() for d in nay], ten))
 	# Màn vừa nhận một cuốc KHÁC cho đơn này: đơn đi chung cuốc cũ vẫn đi cuốc cũ, không bị gỡ. Câu "chuyen" bên dưới tự hỏi.
-	if y["cuoc_moi"] and len(nay) > 1 and not (y["ma"] and khoa_ma(docs[name].booking_id) == khoa_ma(y["ma"])):
-		nhom = ""
+	if y["cuoc_moi"] and len(nay) > 1:
+		if y["ma"] and khoa_ma(docs[name].booking_id) == khoa_ma(y["ma"]):
+			# Hoá ra vẫn là cuốc đang ghi (mã viết khác dấu gạch, hay người bấm gõ lại mã cũ): giữ đủ đơn đi chung, không gỡ ai.
+			for d in nay:
+				if d.name not in ten:
+					y["don"].append({"name": d.name, "km": flt(d.cuoc_km)})
+					ten.append(d.name)
+		else:
+			nhom = ""
 	if y["ma"]:
 		# Đọc có khoá theo chỉ mục: hai người cùng ghi một mã cho hai đơn khác nhau thì chỉ một người ghi được trước.
 		trung = cung_ma(y["ma"], khoa=True)

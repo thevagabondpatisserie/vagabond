@@ -172,6 +172,8 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     k.may.cuoc = { nhom: 'CX-9', ma: 'GIACU', ma_giam: 'CU10', giam: 9000, tra: 90000, don: ['VD-2', 'VD-3'], anh: ['/cu.jpg'], link: 'https://gia.greensm.com/cu' };
     await k.bam('[data-cxchuyen]'); la(/đi chung vẫn ở cuốc cũ/.test(k.chu()), true); await k.luu(); var d = k.ghi()[0][1].du;
     la([d.don, d.ma, d.ma_giam, d.giam, d.tra, d.link, d.anh.length, d.cuoc_moi], [[{ name: 'VD-2', km: 3 }], 'GIA0022', '', '', '29000', '', 1, 1], 'không lẫn cuốc cũ');
+    var q = napMan(); await q.mo('BE'); q.doc = NHAM; await q.bam('[data-cxchup]'); await nghi(); q.may.cuoc = Object.assign({}, k.may.cuoc, { ma: 'gia-0022' });
+    await q.bam('[data-cxchuyen]'); await q.luu(); la([q.ghi()[0][1].du.don.length, q.ghi()[0][1].du.cuoc_moi || 0, q.ghi()[0][1].du.link, q.ghi()[0][1].du.anh.length], [2, 0, 'https://gia.greensm.com/cu', 2], 'cùng cuốc, mã khác dấu gạch: giữ đơn đi chung');
   });
   await ca('v1362 link máy không đọc được: lưu thì hỏi lại đúng tên khách một lần; link đọc được, link đã lưu từ trước, hay không có link thì KHÔNG hỏi', async function () {
     var L = 'https://gia.be.com.vn/t/9', m = napMan(); await m.mo('BE'); m.khay = L; m.link = { link: L, hang: 'BE', ma: 'GIA778899', trung: [], cuoc: null }; await m.bam('[data-cxdan]'); m.go('cxTra', '1000');
@@ -211,6 +213,7 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     var thu = async function (link, anh) { var m = napMan(); await m.mo('GreenSM'); m.khay = LX; m.link = linkTra(link); await m.bam('[data-cxdan]'); m.doc = anh; await m.bam('[data-cxchup]'); await nghi(); await m.bam('[data-cxchuyen]'); await m.luu(); var d = m.ghi()[0][1]; return [d.name, d.du.link, d.du.anh.length, d.du.ma, m.hoi.length]; };
     la(await thu(DUNG, NHAM), ['VD-2', '', 1, 'GIA0022', 0], 'link A, ảnh B'); la(await thu(NHAM, ANHC), ['VD-2', LX, 0, 'GIA0022', 0], 'link B, ảnh C');
     la(await thu(NHAM, NHAM), ['VD-2', LX, 1, 'GIA0022', 0], 'link, ảnh cùng của B'); la(await thu(null, NHAM), ['VD-2', LX, 1, 'GIA0022', 1], 'link chưa đọc được');
+    la(await thu(NHAM, Object.assign({}, NHAM, { da_huy: 1 })), ['VD-2', LX, 1, 'GIA0022', 1], 'ảnh cuốc đã huỷ cùng của B: vẫn hỏi'); la(await thu(Object.assign({}, NHAM, { da_huy: 1 }), NHAM), ['VD-2', LX, 1, 'GIA0022', 1], 'link cuốc đã huỷ');
   });
   await ca('v1362 chiều ngược lại: ảnh nhầm, link đúng thì lưu vẫn hỏi về ảnh; xoá ảnh nhầm là hết hỏi; còn ảnh thì đọc lại; kiểm link lỗi cũng hỏi', async function () {
     var m = napMan(); await m.mo('GreenSM'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi(); m.khay = LX; m.link = linkTra(DUNG); await m.bam('[data-cxdan]');
