@@ -382,14 +382,14 @@ def _cho_goi_neo_phieu():
 # ------------------------------------------------- Ô rỗng màn Duyệt phiếu chi
 
 
-@ca("viec can lam: tach o buoc khoi o mau, tre hen khong an mat buoc")
+@ca("viec can lam: khoan chi co o buoc rieng, khong gan tre hen (anh Viet 01/01/2027)")
 def _tach_buoc_khoi_mau():
 	s = _doc("viec_can_lam.py")
 	dung("co o buoc rieng", '"buoc": buoc,' in s)
-	dung("tt van uu tien tre hen de bay do va len dau",
-		'"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,' in s)
+	chi = s.split("def _viec_de_nghi_chi")[1].split("def _viec_hoan_tien")[0] + s.split("def _viec_ho_so_tt")[1].split("def _viec_nop_quy")[0]
+	dung("khoan chi khong con tre hen", '"tre_hen"' not in chi)
 	dung("khong con nhanh long ba tang cu",
-		'else ("cho_chi" if x["trang_thai"] == hs.TT_DA_DUYET' not in s.split("def _viec_tra_truoc")[0].split('"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,')[1])
+		'else ("cho_chi" if x["trang_thai"] == hs.TT_DA_DUYET' not in s.split("def _viec_tra_truoc")[0].split('"buoc": buoc,')[1])
 
 
 @ca("man Duyet phieu chi: dem ho so theo BUOC chu khong theo mau")
@@ -399,7 +399,7 @@ def _dem_theo_buoc():
 		"(x.buoc || x.tt) !== 'ban_nhap'" in s)
 	dung("khong con dem bang tt === cho_duyet",
 		"x.tt === 'cho_duyet'" not in s)
-	dung("dem rieng so qua han", "paySoTre" in s)
+	dung("khong dem rieng so qua han (v1348)", "paySoTre" not in s)
 
 
 @ca("man Duyet phieu chi: nhac ho so ca khi danh sach KHONG rong")

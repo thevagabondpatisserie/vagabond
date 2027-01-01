@@ -19,8 +19,6 @@ Chỉ ĐỌC. Ghi sổ vẫn do kế toán bấm ở màn đích.
 import frappe
 from frappe.utils import cint, flt
 
-# Quá số ngày này mà chưa làm thì dòng lên đầu danh sách, đỏ.
-NGAY_TRE = 3
 NGAY_HOA_DON = 60
 NGAY_DON = 14
 HAN_NHO = 300
@@ -46,22 +44,13 @@ NHOM_HOA_DON = (
 # ------------------------------------------------------------- phép thuần
 
 
-def _tt(ngay, hom_nay, thuong="cho_lam"):
-	"""THUẦN: trạng thái của dòng theo chứng từ CŨ NHẤT trong nhóm."""
-	from datetime import date
+def _dong(loai, ma, nhom, tieu, phu, ds, tt="cho_lam", **them):
+	"""THUẦN: một dòng việc gom từ ds = [{"ngay", "tien"}]. `ngay` là chứng từ cũ nhất, màn xếp cũ trước.
 
-	try:
-		n, h = date(*map(int, str(ngay)[:10].split("-"))), date(*map(int, str(hom_nay)[:10].split("-")))
-	except (TypeError, ValueError):
-		return thuong
-	return "tre_hen" if (h - n).days > NGAY_TRE else thuong
-
-
-def _dong(loai, ma, nhom, tieu, phu, ds, hom_nay, thuong="cho_lam", **them):
-	"""THUẦN: một dòng việc gom từ ds = [{"ngay", "tien"}]."""
+	Không có trạng thái trễ hẹn: làm trước làm sau do kế toán sắp xếp (anh Việt 01/01/2027)."""
 	ngay = min([str(d.get("ngay") or "")[:10] for d in ds if d.get("ngay")] or [""])
 	return dict({"loai": loai, "ma": ma, "nhom": nhom, "tieu": tieu, "phu": phu, "ngay": ngay,
-		"tien": sum(flt(d.get("tien")) for d in ds), "so": len(ds), "tt": _tt(ngay, hom_nay, thuong)}, **them)
+		"tien": sum(flt(d.get("tien")) for d in ds), "so": len(ds), "tt": tt}, **them)
 
 
 def gom_sao_ke(ds, hom_nay, ky_meta=()):
@@ -84,38 +73,38 @@ def gom_sao_ke(ds, hom_nay, ky_meta=()):
 	ra = []
 	if soan:
 		ra.append(_dong("kt_sao_ke", "sao_ke_may_soan", ten, "%d khoản máy soạn sẵn, chờ Duyệt" % len(soan),
-			"Kiểm từng khoản rồi bấm Duyệt", soan, hom_nay, "cho_duyet", chieu="", nhom_sk=""))
+			"Kiểm từng khoản rồi bấm Duyệt", soan, "cho_duyet", chieu="", nhom_sk=""))
 	for (chieu, k), gs in sorted(nhom.items(), key=lambda x: (-len(x[1]), x[0])):
 		ra.append(_dong("kt_sao_ke", "sao_ke_%s_%s" % (chieu, k), ten,
 			"%d khoản tiền %s: %s" % (len(gs), "vào" if chieu == "vao" else "ra", gs[0].get("ten_nhom") or "Chưa rõ"),
-			VIEC_SAO_KE.get(k, VIEC_SAO_KE_KHAC), gs, hom_nay, chieu=chieu, nhom_sk=k))
+			VIEC_SAO_KE.get(k, VIEC_SAO_KE_KHAC), gs, chieu=chieu, nhom_sk=k))
 	return ra
 
 
-def gom_hoa_don(ds, hom_nay):
+def gom_hoa_don(ds):
 	"""THUẦN: dòng việc từ các tờ của màn Đối chiếu hoá đơn mua, mỗi nhóm còn việc một dòng."""
 	ra = []
 	for k, chu, viec in NHOM_HOA_DON:
 		gs = [{"ngay": d.get("posting_date"), "tien": d.get("grand_total")} for d in ds or [] if d.get("nhom") == k]
 		if gs:
 			ra.append(_dong("kt_hoa_don", "hoa_don_" + k, "Hoá đơn mua vào", "%d hoá đơn mua %s" % (len(gs), chu),
-				viec, gs, hom_nay, nhom_hd=k))
+				viec, gs, nhom_hd=k))
 	return ra
 
 
-def gom_don_treo(ds, hom_nay):
+def gom_don_treo(ds):
 	"""THUẦN: đơn ngày cũ đã đủ điều kiện mà chưa ghi sổ. Đơn hôm nay để chuỗi cuối ngày lo."""
 	gs = [{"ngay": d.get("posting_date"), "tien": d.get("grand_total")} for d in ds or []
 		if d.get("ly_do") == "san_sang" and not cint(d.get("hom_nay"))]
 	return [_dong("kt_don_treo", "don_treo_san_sang", "Hoá đơn bán ra", "%d đơn đủ điều kiện, chờ ghi sổ" % len(gs),
-		"Mở từng đơn kiểm ngày lập rồi ghi sổ", gs, hom_nay)] if gs else []
+		"Mở từng đơn kiểm ngày lập rồi ghi sổ", gs)] if gs else []
 
 
 def _chu_ky(ky):
 	return "%s/%s" % (ky[5:7], ky[:4])
 
 
-def dong_242(khoan_cho, can, tt, ky, hom_nay):
+def dong_242(khoan_cho, can, tt, ky):
 	"""THUẦN: việc của Bảng kê 242. khoan_cho: khoản chờ khai số tháng; can: khoản cần phân bổ tháng ky;
 	tt: trạng thái bút toán tháng ky. Bút toán kế toán đã tự bỏ nháp thì không nhắc lập lại."""
 	from vagabond import but_toan_nhap as BN
@@ -123,14 +112,14 @@ def dong_242(khoan_cho, can, tt, ky, hom_nay):
 	ten, ra = "Chi phí trả trước 242", []
 	if khoan_cho:
 		ra.append(_dong("kt_but_toan", "ke_242_cho_khai", ten, "%d khoản chờ khai số tháng" % len(khoan_cho),
-			"Khai số tháng phân bổ cho từng khoản", khoan_cho, hom_nay, mo="khai_242"))
+			"Khai số tháng phân bổ cho từng khoản", khoan_cho, mo="khai_242"))
 	gs = [{"ngay": "", "tien": c.get("so_tien")} for c in can or []]
 	if tt in (BN.TT_NHAP, BN.TT_SUA_TAY):
 		ra.append(_dong("kt_but_toan", "ke_242_" + ky, ten, "Bút toán phân bổ tháng %s chờ ghi sổ" % _chu_ky(ky),
-			"Kiểm bản nháp rồi bấm Ghi sổ", gs, hom_nay, "cho_duyet", mo="thang_242", ky=ky))
+			"Kiểm bản nháp rồi bấm Ghi sổ", gs, "cho_duyet", mo="thang_242", ky=ky))
 	elif tt == BN.TT_CHUA and gs:
 		ra.append(_dong("kt_but_toan", "ke_242_" + ky, ten, "Phân bổ tháng %s chưa lập bút toán" % _chu_ky(ky),
-			"%d khoản cần phân bổ: bấm Lập bút toán nháp" % len(gs), gs, hom_nay, mo="thang_242", ky=ky))
+			"%d khoản cần phân bổ: bấm Lập bút toán nháp" % len(gs), gs, mo="thang_242", ky=ky))
 	return ra
 
 
@@ -139,7 +128,7 @@ def dong_meta(cac_ky):
 	from vagabond import but_toan_nhap as BN
 
 	return [_dong("kt_but_toan", "meta_" + ky, "Chi phí Meta", "Bút toán Meta tháng %s chờ ghi sổ" % _chu_ky(ky),
-		"Kiểm bản nháp rồi bấm Ghi sổ bút toán", [], "", "cho_duyet", mo="meta", ky=ky)
+		"Kiểm bản nháp rồi bấm Ghi sổ bút toán", [], "cho_duyet", mo="meta", ky=ky)
 		for ky, tt in cac_ky if tt in (BN.TT_NHAP, BN.TT_SUA_TAY)]
 
 
@@ -172,25 +161,24 @@ def hoa_don():
 
 	# tran=None: đếm và cộng trên ĐỦ các tờ, không phải phần màn bày (màn cắt 300 tờ mới nhất).
 	kq = doi_chieu_mua._doc_danh_sach(NGAY_HOA_DON, nhom="|".join(k for k, _c, _v in NHOM_HOA_DON), tran=None)
-	return gom_hoa_don(kq.get("hd"), _hom_nay())
+	return gom_hoa_don(kq.get("hd"))
 
 
 def don_treo():
 	from vagabond import ban_hang
 
-	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON), _hom_nay())
+	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON))
 
 
 def but_toan():
 	from vagabond import but_toan_nhap as BN
 	from vagabond import chi_phi_242 as P
 
-	hn = _hom_nay()
 	cty = P._cty()
-	truoc = BN.cong_thang(BN.ky_cua(hn), -1)
+	truoc = BN.cong_thang(BN.ky_cua(_hom_nay()), -1)
 	can, _cho = P._can_thang(cty, truoc)
 	khoan = [{"ngay": r.ngay, "tien": r.nguyen_gia} for r in P._rows(cty) if r["trang_thai_hien"] == P.TT_CHO]
-	return dong_242(khoan, can, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_242, cty, truoc))[0], truoc, hn) + dong_meta(_ky_meta())
+	return dong_242(khoan, can, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_242, cty, truoc))[0], truoc) + dong_meta(_ky_meta())
 
 
 HAM = {"kt_sao_ke": sao_ke, "kt_hoa_don": hoa_don, "kt_don_treo": don_treo, "kt_but_toan": but_toan}

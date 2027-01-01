@@ -496,7 +496,8 @@ def _viec_de_nghi_chi(vai):
 			"phu": x.get("ten_khoan_chi") or "",
 			"tien": float(x.get("tong_tien") or x.get("so_tien") or 0),
 			"ngay": str(x.get("ngay_can_tt") or ""),
-			"tt": "tre_hen" if _tre(x.get("ngay_can_tt")) else "cho_duyet",
+			# v1348: khoản chi không gắn "trễ hẹn" (anh Việt 01/01/2027: trả trước trả sau tuỳ tiền, kế toán sắp xếp).
+			"tt": "cho_duyet",
 		})
 	return ra
 
@@ -641,8 +642,8 @@ def _viec_ho_so_tt(vai):
 		# HAI o khac nhau, dung lan.
 		#
 		# `buoc` la viec dang nam o khau nao, thuan tuy theo trang thai.
-		# `tt` la mau va thu tu bay tren man Viec can lam, nen tre han an
-		# tren tat ca - viec tre thi phai do va phai len dau.
+		# `tt` la mau bay tren man Viec can lam. v1348: khoan chi khong con mang
+		# `tre_hen` (anh Viet 01/01/2027), qua han chi con la ngay ghi tren dong.
 		#
 		# Truoc 03/09/2026 chi co mot o `tt`, va o rong cua man Duyet phieu
 		# chi dem "co bao nhieu ho so cho toi" bang cach loc `tt == cho_duyet`.
@@ -665,7 +666,7 @@ def _viec_ho_so_tt(vai):
 			"tien": float(x.get("con_lai") if x.get("con_lai") is not None else (x.get("tong_tien") or 0)),
 			"ngay": str(x.get("han_tra_som_nhat") or ""),
 			"buoc": buoc,
-			"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,
+			"tt": buoc,
 			"ben_cho": ben_cho_ho_so(x["trang_thai"], x.get("nguoi_tao"), frappe.session.user),
 		})
 
@@ -689,7 +690,7 @@ def _viec_lo_thieu_unc():
 	return [{
 		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC", "ben_cho": KE_TOAN,
 		"phu": "Thiếu %d/%d tờ UNC, tải tệp zip từ BIZ MBBank" % (x["thieu"], x["so_dong"]),
-		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "tre_hen" if _tre(x["ngay"]) else "cho_chi",
+		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "cho_chi",
 	} for x in lo_chi.viec_thieu_unc()]
 
 
@@ -735,9 +736,7 @@ def _viec_tra_truoc(vai):
 			"ngay": str(o.get("ngay") or ""),
 			"buoc": b,
 			"ben_cho": "" if o.get("buoc_phieu_chi") == tt.TT_CHO_GD else KE_TOAN,
-			# Nam cho qua mot tuan thi coi nhu tre: tien da hua voi nha cung
-			# cap tu luc dat don, giu phieu lai chi lam don giao cham.
-			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else b,
+			"tt": b,
 		})
 	return ra
 

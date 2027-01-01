@@ -985,4 +985,5 @@
 ## Bước chờ ai thì hiện ở Việc cần làm của người đó (anh Việt 01/01/2027, v1348)
 - Anh Việt: "Cứ tới bước nào của người nào thì nó phải hiện vào đúng màn cần làm của người đó chứ". Luồng mới có bước chờ người bấm thì làm sẵn dòng ở Việc cần làm ngay trong PR đó.
 - Kế toán: mỗi nhóm việc một dòng, đọc từ chính hàm của màn đích (`viec_ke_toan.py`), làm xong tự mất. Chỉ người ghi sổ thấy (vai AP Kiểm soát), quản lý bếp mang vai kế toán để xem giá vốn thì không.
+- Việc chi tiền và việc ghi sổ không gắn nhãn "trễ hẹn", không đếm "đã quá hạn" ở Duyệt phiếu chi. Anh Việt 01/01/2027: "nhiều khi trễ hẹn mà không có đủ tiền hoặc là cần ưu tiên tiền cho chuyện khác thì tùy vào kế toán sắp xếp thôi chứ". Hạn trả vẫn xem được ở Hồ sơ thanh toán. Nhãn này còn cho việc có ngày hẹn thật: hàng về, chuyển kho, quà tặng.
 - Ca chốt `thu_viec_ke_toan_1348` (khung và bench).

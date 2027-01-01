@@ -28,7 +28,7 @@ def _sao_ke():
 	ra = K.gom_sao_ke(ds, NAY)
 	la("dòng", [(d["tieu"], d["so"], d["tien"], d["tt"], d["chieu"], d["nhom_sk"]) for d in ra], [
 		("2 khoản máy soạn sẵn, chờ Duyệt", 2, 150000, "cho_duyet", "", ""),
-		("2 khoản tiền ra: Chưa rõ nội dung", 2, 107000, "tre_hen", "ra", "khac"),
+		("2 khoản tiền ra: Chưa rõ nội dung", 2, 107000, "cho_lam", "ra", "khac"),
 		("1 khoản tiền vào: Chưa rõ nguồn", 1, 100000, "cho_lam", "vao", "khac")])
 	la("mã không trùng", len({d["ma"] for d in ra}), 3)
 	la("hết việc thì hết dòng", K.gom_sao_ke([], NAY), [])
@@ -45,11 +45,11 @@ def _chua_toi():
 @ca("v1348: hoá đơn mua bốn nhóm còn việc, tờ xong và huỷ không hiện; đơn bán chỉ tính ngày cũ đã đủ điều kiện")
 def _hoa_don():
 	h = lambda n, t=10: {"nhom": n, "posting_date": "2027-01-09", "grand_total": t}
-	ra = K.gom_hoa_don([h("xong"), h("huy"), h("khong_thay"), h("cho_ghi_so", 5), h("cho_ghi_so", 6), h("lech")], NAY)
+	ra = K.gom_hoa_don([h("xong"), h("huy"), h("khong_thay"), h("cho_ghi_so", 5), h("cho_ghi_so", 6), h("lech")])
 	la("nhóm", [(d["nhom_hd"], d["so"], d["tien"]) for d in ra], [("cho_ghi_so", 2, 11), ("lech", 1, 10), ("khong_thay", 1, 10)])
 	t = lambda ly, hn=0: {"ly_do": ly, "hom_nay": hn, "posting_date": "2027-01-09", "grand_total": 9}
-	la("đơn", [(d["so"], d["tien"]) for d in K.gom_don_treo([t("san_sang"), t("san_sang", 1), t("chua_ve_tien")], NAY)], [(1, 9)])
-	la("không còn đơn", K.gom_don_treo([t("san_sang", 1)], NAY), [])
+	la("đơn", [(d["so"], d["tien"]) for d in K.gom_don_treo([t("san_sang"), t("san_sang", 1), t("chua_ve_tien")])], [(1, 9)])
+	la("không còn đơn", K.gom_don_treo([t("san_sang", 1)]), [])
 
 
 @ca("v1348 (Codex #1430): hơn 300 tờ hoá đơn mua còn việc thì việc vẫn đếm đủ, tờ cũ khác nhóm không bị cắt; màn vẫn bày 300 tờ")
@@ -65,7 +65,7 @@ def _qua_tran():
 			um.patch.object(D, "_lam_duoc", lambda: 1), um.patch.object(D, "_ghi_so_duoc", lambda: 1), um.patch.object(cp, "phieu_con_hang", lambda *a, **k: {}), \
 			um.patch.object(D, "_la_dieu_chinh_nhanh", lambda r: r.name == "HDM-CU"), um.patch.object(K, "_hom_nay", lambda: NAY):
 		la("việc", [(d["nhom_hd"], d["so"], d["tien"], d["tt"]) for d in K.hoa_don()],
-			[("cho_ghi_so", 1, 7, "tre_hen"), ("khong_thay", D.TRAN_DONG, 10 * D.TRAN_DONG, "cho_lam")])
+			[("cho_ghi_so", 1, 7, "cho_lam"), ("khong_thay", D.TRAN_DONG, 10 * D.TRAN_DONG, "cho_lam")])
 		kq = D._doc_danh_sach(60)
 		la("màn", (len(kq["hd"]), kq["tong_dong"], kq["bi_cat"]), (D.TRAN_DONG, D.TRAN_DONG + 1, 1))
 
@@ -73,7 +73,7 @@ def _qua_tran():
 @ca("v1348: bảng kê 242 và Meta: khoản chờ khai, nháp chờ ghi sổ, tháng chưa lập; đã ghi hay đã bỏ nháp thì thôi")
 def _but_toan():
 	can = [{"so_tien": 30}, {"so_tien": 20}]
-	f = lambda cho, can, tt: [(d["ma"], d["mo"], d["tien"], d["tt"]) for d in K.dong_242(cho, can, tt, "2026-12", NAY)]
+	f = lambda cho, can, tt: [(d["ma"], d["mo"], d["tien"], d["tt"]) for d in K.dong_242(cho, can, tt, "2026-12")]
 	la("chờ khai, chưa lập", f([{"ngay": "2027-01-09", "tien": 8}], can, BN.TT_CHUA),
 		[("ke_242_cho_khai", "khai_242", 8, "cho_lam"), ("ke_242_2026-12", "thang_242", 50, "cho_lam")])
 	la("nháp", [f([], can, x)[0][3] for x in (BN.TT_NHAP, BN.TT_SUA_TAY)], ["cho_duyet"] * 2)

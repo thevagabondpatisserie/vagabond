@@ -812,7 +812,7 @@ Từ khoá: thưởng, thưởng sự kiện, tiền thưởng, bonus, thưởng
 - Sai thì giám đốc bấm [[Huỷ phiếu (giám đốc)]] rồi lập lại. Kỳ lương đã chốt thì Kế toán mở lại kỳ công, khoá lại để gửi bản thay thế.
 
 ## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
-Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
+Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, uỷ nhiệm chi, UNC, SePay
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -986,7 +986,7 @@ Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơ
 |---|---|---|
 | Kế toán ghi sổ | Việc cần làm | Bấm vào dòng |
 
-1. Mở Việc cần làm. Mỗi dòng là một nhóm, ghi sẵn số chứng từ và số tiền. Dòng đỏ là có chứng từ để quá 3 ngày.
+1. Mở Việc cần làm. Mỗi dòng là một nhóm, ghi sẵn số chứng từ và số tiền. Ngày trên dòng là chứng từ cũ nhất. Làm trước làm sau do Kế toán sắp xếp.
 2. Bấm dòng: hệ thống mở đúng màn, lọc sẵn đúng nhóm.
 3. Làm xong, quay lại thì dòng đó tự mất.
 

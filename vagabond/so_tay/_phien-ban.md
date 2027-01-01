@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1348
 - Việc của Kế toán hiện trong Việc cần làm
 Mới: Việc cần làm của Kế toán có thêm sao kê, hoá đơn mua, đơn bán, khoản 242, bút toán tháng đang chờ. Bấm dòng mở đúng chỗ, làm xong thì dòng tự mất. | Việc của Kế toán hiện trong Việc cần làm
-Việc Kế toán / Thu mua: Mỗi sáng mở Việc cần làm, làm lần lượt từ trên xuống. Không cần mở từng màn để dò. | Việc của Kế toán hiện trong Việc cần làm
+Việc Kế toán / Thu mua: Mỗi sáng mở Việc cần làm, làm lần lượt từ trên xuống. Khoản chi không còn nhãn trễ hẹn, trả khoản nào trước do Kế toán sắp xếp. | Việc của Kế toán hiện trong Việc cần làm
 
 ## v1339
 - Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
