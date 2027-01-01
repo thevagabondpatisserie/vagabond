@@ -15,7 +15,7 @@ function layHam(src, ten) {
 }
 function khoi(dau, cuoi) { var i = VD.indexOf(dau), j = VD.indexOf(cuoi, i); if (i < 0 || j < 0) throw new Error('Không thấy ' + dau); return VD.slice(i, j); }
 var MA = ['h', 'money', 'num'].map(function (t) { return layHam(NEN, t); }).join('\n') + VD.match(/var VD_PHU_NGOAI = .*/)[0] + layHam(VD, 'vdCxDiem') + layHam(VD, 'vdLaBookApp') +
-  layHam(VD, 'vdDiemNgan') + khoi('/* ---------- Ghi cuốc xe đặt ở app của hãng', '/* Mot o, hai viec khac nhau: AI CHO');
+  layHam(VD, 'vdDiemNgan') + layHam(VD, 'vdTaiXe') + layHam(VD, 'vdDongTaiXe') + khoi('/* ---------- Ghi cuốc xe đặt ở app của hãng', '/* Mot o, hai viec khac nhau: AI CHO');
 function don(i, them) { return Object.assign({ name: 'VD-' + i, ma: 'D' + i, khach: 'Khách Mẫu ' + i, dia_chi: i + ' Đường Giả', sdt: '090000000' + i, gio: '14h', tt: 'Chờ giao', ai: '', khoa: 0, cuoc: '', km: 0, phi: 0, thay: { kenh: '', shipper: 'k' + i } }, them || {}); }
 function napMan(them) {
   var tai = dg.taiLieuGia(), khung = new dg.ElementGia('div'), m = { goi: [], tin: [], toast: [], hoi: [], sheet: [], den: [], traLoi: [], doc: null, dongY: true };
@@ -252,6 +252,14 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     var da = { kenh: 'BE', cuoc_ngoai: 'CX-1', booking_id: 'GIA4', cuoc_da_ghi: 1, cuoc_tong: 90000, phi_giao: 30000 };
     la([/30.000 đ/.test(k(da)), /cả cuốc 90.000 đ/.test(k(da)), /Sửa cuốc xe/.test(k(da)), /data-va/.test(k(Object.assign({ da_doi_soat: 1 }, da)))], [true, true, true, false]);
     la(/data-va="phi_book"/.test(k({ kenh: 'GreenSM', booking_id: 'API1', phi_giao: 1 })), true, 'cuốc gọi từ hệ thống giữ đường sửa cước cũ');
+  });
+  await ca('v1369 tài xế GreenSM: có tên, biển số, nút gọi; cuốc đã đổi thì không hiện người cũ; chữ lạ không thành thẻ', async function () {
+    var g = napMan().g, TX = { cuoc: 'API1', tt: 'Tài xế đang giao', ten: '<i>Tài Xế Giả', sdt: '0900000001', bien: '59X1-000.00', xe: 'Xe Giả xanh', luc: '09:05' };
+    var d = { kenh: 'GreenSM', trang_thai: 'Đang giao', booking_id: 'API1', phi_giao: 1, tai_xe: JSON.stringify(TX) }, k = function (o) { return g.vdKhoiCuoc(Object.assign({}, d, o), true); };
+    la([/href="tel:0900000001"/, /min-height:44px/, /59X1-000.00/, /lúc 09:05/, /&lt;i&gt;Tài Xế Giả/, /<i>/].map(function (r) { return r.test(k()); }), [true, true, true, true, true, false]);
+    la([/0900000001/.test(k({ booking_id: 'API2' })), /Đang hỏi GreenSM/.test(k({ booking_id: 'API2' }))], [false, true]);
+    la([/lúc 09:05/.test(k({ trang_thai: 'Đã giao' })), /Tài xế/.test(k({ trang_thai: 'Đã giao', tai_xe: '{hỏng' })), /tel:/.test(k({ tai_xe: JSON.stringify(Object.assign({}, TX, { sdt: '' })) }))], [false, false, false]);
+    la([/Đang hỏi GreenSM/.test(k({ cuoc_ngoai: 'CX-1', tai_xe: '' })), /Tài Xế Giả/.test(k({ cuoc_ngoai: 'CX-1' }))], [false, true]);
   });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.'); process.exit(hong ? 1 : 0);
 })();

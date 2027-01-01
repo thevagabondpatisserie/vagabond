@@ -1404,7 +1404,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1362';
+var APPVER = '1369';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1785,6 +1785,20 @@ function vdChonXe(name) {
     return { value: t, label: t, img: vdLogoApp(vdApp(t)), phu: t === 'Ahamove' ? 'Xem cước rồi gọi xe ngay từ đây' : VD_PHU_NGOAI };
   }), null, function (o) { vdMoXe(name, o.value); });
 }
+/* Tài xế GreenSM của cuốc đang gắn (máy hỏi hãng mỗi phút, tai_xe_gsm.py). null khi chưa có, hay là của cuốc cũ. */
+function vdTaiXe(d) {
+  var t = null;
+  try { t = JSON.parse(d.tai_xe || 'null'); } catch (e) { t = null; }
+  return t && t.cuoc && t.cuoc === String(d.booking_id || d.tracking_url || '') ? t : null;
+}
+/* dong(nhan, chu): cách vẽ một dòng của màn đang dùng. Một hàm cho chi tiết vận đơn và bảng xem đơn ở màn Đơn hàng. */
+function vdDongTaiXe(d, dong) {
+  var t = vdTaiXe(d), chay = d.trang_thai === 'Đang giao';
+  if (!t) return d.kenh === 'GreenSM' && chay && d.booking_id && !d.cuoc_ngoai ? dong('Tài xế', 'Đang hỏi GreenSM, khoảng một phút nữa có tên và số điện thoại') : '';
+  return dong('Tài xế', [t.ten ? '<b>' + h(t.ten) + '</b>' : '', t.bien ? '<span style="white-space:nowrap">' + h(t.bien) + '</span>' : '', h(t.xe || '')].filter(Boolean).join(' · ')) +
+    dong('Tình trạng', h(t.tt || '') + (chay && t.luc ? ' <span style="color:#475467">(lúc ' + h(t.luc) + ')</span>' : '')) +
+    dong('Điện thoại', t.sdt ? '<a href="tel:' + h(t.sdt) + '" data-goitx="1" style="display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-weight:700">📞 Gọi tài xế ' + h(t.sdt) + '</a>' : '');
+}
 /* Khối cuốc xe trong chi tiết vận đơn. quyen: người xem là Sales hoặc Kế toán. */
 function vdKhoiCuoc(d, quyen) {
   if (!vdLaBookApp(d) && !d.cuoc_ngoai) return '';
@@ -1797,12 +1811,12 @@ function vdKhoiCuoc(d, quyen) {
       dong('Cước', Number(d.cuoc_da_ghi) ? '<b>' + money(d.phi_giao) + ' đ</b>' + (chung ? ' là phần của đơn này, cả cuốc ' + money(d.cuoc_tong) + ' đ' : '') : '<b style="color:#b45309">Chưa ghi</b>') +
       dong('Được giảm', Number(d.cuoc_giam) ? money(d.cuoc_giam) + ' đ cả cuốc' : '') + dong('Mã giảm giá', h(d.ma_giam_gia || '')) +
       dong('Link tài xế', d.tracking_url ? '<a href="' + h(d.tracking_url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;margin:-11px 0">Theo dõi tài xế</a>' : '<span style="color:#b45309">Chưa dán, khách chưa xem được tài xế</span>') +
-      dong('Lấy hàng tại', d.diem_lay ? h(vdDiemNgan(d.diem_lay)) : '') +
+      vdDongTaiXe(d, dong) + dong('Lấy hàng tại', d.diem_lay ? h(vdDiemNgan(d.diem_lay)) : '') +
       (d.anh_cuoc ? '<div style="display:flex;gap:10px;padding-top:8px">' + String(d.anh_cuoc).split('\n').map(function (u) { return oTep({ url: u, ten: 'Ảnh cuốc xe', anh: 1, co: 76, mo: 'data-cxxem="' + h(u) + '"' }); }).join('') + '</div>' : '') +
       (con ? nut('cuoc', 'Sửa cuốc xe') : '');
   } else if (goi) {
-    ra = dong('Mã cuốc', '<b>' + h(d.booking_id) + '</b>' + (d.tracking_url ? ' · <a href="' + h(d.tracking_url) + '" target="_blank">theo dõi</a>' : '')) +
-      dong('Cước', '<b>' + money(d.phi_giao || 0) + ' đ</b>') + (con ? nut('phi_book', 'Sửa cước') : '');
+    ra = dong('Mã cuốc', '<b>' + h(d.booking_id) + '</b>' + (d.tracking_url ? ' · <a href="' + h(d.tracking_url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin:-11px 0">theo dõi</a>' : '')) +
+      vdDongTaiXe(d, dong) + dong('Cước', '<b>' + money(d.phi_giao || 0) + ' đ</b>') + (con ? nut('phi_book', 'Sửa cước') : '');
   } else {
     ra = dong('Cước', Number(d.phi_giao) ? '<b>' + money(d.phi_giao) + ' đ</b>, chưa có mã cuốc' : '') +
       (Number(d.phi_giao) ? '' : '<div style="font-size:14px;line-height:1.5;color:#93370d">Chưa ghi cuốc nào. Ghi lại để sao kê của hãng về là khớp được.</div>') +

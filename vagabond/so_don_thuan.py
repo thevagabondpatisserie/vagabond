@@ -65,7 +65,7 @@ NHOM = (
 # Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
 O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id", "cuoc_ngoai",
 	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
-	"so_kien", "kiem_hop_luc", "roi_bep_luc", "cach_nhan")
+	"so_kien", "kiem_hop_luc", "roi_bep_luc", "cach_nhan", "tai_xe")
 
 # Cách khách nhận bánh theo đơn (Van Don.cach_nhan).
 TU_LAY, GIAO_TAN_NOI = "Tự lấy", "Giao tận nơi"

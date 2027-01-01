@@ -1726,6 +1726,22 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 - Đổi điểm lấy, loại xe, dịch vụ thêm thì Xem giá lại.
 - Lỡ đặt trên app của hãng rồi thì bấm [[Đã đặt trên app, ghi cuốc xe]].
 
+## Xe GreenSM: gọi tài xế, đơn tự sang Đã giao
+Từ khoá: số điện thoại tài xế, tên tài xế, biển số, gọi tài xế, GreenSM, Xanh SM, đơn đứng Đang giao, tự Đã giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[📞 Gọi tài xế]] |
+
+**Các bước**
+1. Gọi xe GreenSM từ đơn, chờ khoảng một phút rồi mở lại đơn.
+2. Xem tên, biển số, tình trạng của tài xế. Cần gọi thì bấm [[📞 Gọi tài xế]].
+
+**Lưu ý**
+- Xe gọi từ đơn: GreenSM báo giao xong thì đơn tự sang Đã giao, không cần bấm. Bánh để khách lấy ở quầy thì sang Chờ khách lấy.
+- GreenSM báo không giao được thì đơn sang Không giao được. Tài xế huỷ chuyến thì đơn về Chờ giao. Cả hai đều báo Sales.
+- Đơn đặt xe trên app của hãng rồi dán link: chỉ hiện tên, biển số tài xế GreenSM, không có số điện thoại. Giao xong vẫn bấm Đã giao như cũ.
+
 ## Đối soát tiền COD shipper nộp về
 Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền COD, shipper nộp tiền, cash on delivery
 
