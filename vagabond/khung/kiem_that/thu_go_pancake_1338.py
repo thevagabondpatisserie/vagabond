@@ -219,6 +219,7 @@ def _thieu_gio():
 @ca("v1350 bấm Đã giao trễ hơn ngày giao: lập đúng một hoá đơn nháp mang ngày giao, không ghi sổ; đơn đã có tờ, tờ đã huỷ, đơn số cũ trước 2027 thì thôi")
 def _giao_tre():
 	from vagabond import ban_hang as bh
+	from vagabond.ngay_ban import TRUONG
 
 	mon = _mon(None)
 	qua, nay = str(frappe.utils.add_days(frappe.utils.nowdate(), -1)), frappe.utils.nowdate()
@@ -255,3 +256,15 @@ def _giao_tre():
 			la("đã có tờ: thôi", tim(), [])
 			frappe.db.set_value("Sales Invoice", {"custom_pancake_id": v3}, {"vgb_huy": 1, "vgb_ma_pancake_huy": v3, "custom_pancake_id": None}, update_modified=False)
 			la("tờ người đã huỷ: không dựng lại", tim(), [])
+			# Đổi ngày hoá đơn rồi mới huỷ, quét hai lượt: ngày giao nằm ở ô ngày bán gốc, vẫn không dựng lại.
+			ba, bon = (str(frappe.utils.add_days(nay, -x)) for x in (3, 4))
+			frappe.db.set_value("Sales Invoice", {"vgb_ma_pancake_huy": v3}, {"posting_date": ba, TRUONG: qua}, update_modified=False)
+			la("đổi ngày hoá đơn rồi huỷ: không dựng lại", [tim(), tim()], [[], []])
+			frappe.db.set_value(C.DT, v3, "giao_luc", bon + " 09:00:00", update_modified=False)
+			with patch.object(frappe.local, "vgb_dong_bo", True, create=True), patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), \
+					patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
+				for o, n in bh._don_giao_tre(nay, [v3]):
+					la("dời hẳn sang ngày giao khác: lập mới", bh._upsert_hoa_don(o, n, ct, khach)[0], "tao_moi")
+			la("một tờ nháp đúng ngày mới, quét nữa thì thôi", ([(x.docstatus, str(x.posting_date)) for x in frappe.get_all("Sales Invoice",
+				filters={"custom_pancake_id": v3}, fields=["docstatus", "posting_date"])], tim()), ([(0, bon)], []))
+			la("vẫn không bút toán nào", frappe.db.count("GL Entry"), but)
