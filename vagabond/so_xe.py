@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Sổ xe giao hàng (v1334, anh Việt 01/01/2027: "đưa vào lịch sử sửa của cái xe", "máy tự đề xuất là thấy
+"""Sổ xe giao hàng (v1337, anh Việt 01/01/2027: "đưa vào lịch sử sửa của cái xe", "máy tự đề xuất là thấy
 sao đổ xăng nhiều thế", "tự nhắc cho [người] có cái xe máy đấy").
 
 Không có màn mới, không có sổ tiền mới. Mỗi xe là một dòng trong sổ Thiết bị và bảo trì, nhóm "Xe giao hàng"

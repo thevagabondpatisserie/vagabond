@@ -1142,7 +1142,7 @@ function cpTayDoc() {
     if (document.getElementById(c[1])) cpTay[c[0]] = g(c[1]);
   });
 }
-/* v1334 (anh Việt 01/01/2027): chụp hoá đơn, chụp đồng hồ là app tự điền. Ảnh tải lên RIÊNG TƯ, chưa gắn phiếu;
+/* v1337 (anh Việt 01/01/2027): chụp hoá đơn, chụp đồng hồ là app tự điền. Ảnh tải lên RIÊNG TƯ, chưa gắn phiếu;
    máy chủ gắn vào đúng khoản khai lúc gửi (so_xe.nhan_anh). */
 function cpMoi() { return { loai: 'Đổ xăng', tien: '', shd: '', noi: '', ghichu: '', lit: '', km: '', ngay: today(), hm: [], anh: '', anh_km: '' }; }
 function cpO(id, nhan, gt, them, goiY) {
@@ -1412,7 +1412,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1334';
+var APPVER = '1337';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

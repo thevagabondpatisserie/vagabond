@@ -1,4 +1,4 @@
-"""v1334 ca TÍCH HỢP cho sổ xe giao hàng.
+"""v1337 ca TÍCH HỢP cho sổ xe giao hàng.
 
 Hỏi điều bản giả không trả lời được: các ô mới có thật trên ba doctype, người giữ xe không mang vai giao hàng vẫn khai
 được còn người khác thì không, gửi hai lần cùng ảnh chỉ ra một khoản, ảnh riêng tư được gắn vào đúng khoản, khoản từ
@@ -19,7 +19,7 @@ from vagabond.khung.kiem_that.thu_tai_san_ban_giao_889 import _nguoi
 
 def _anh(tag, i):
 	"""Một ảnh riêng tư chưa gắn phiếu nào, do người đang đăng nhập tải lên."""
-	f = frappe.get_doc({"doctype": "File", "file_name": "kiem1334-%s-%d.txt" % (tag, i), "is_private": 1, "content": "anh gia %s %d" % (tag, i)})
+	f = frappe.get_doc({"doctype": "File", "file_name": "kiem1337-%s-%d.txt" % (tag, i), "is_private": 1, "content": "anh gia %s %d" % (tag, i)})
 	f.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("File", f.name))
 	return f.name, f.file_url
@@ -33,7 +33,7 @@ def _bi_chan(ham, *a, **k):
 	return False
 
 
-@ca("v1334 thật: người giữ xe khai xăng, thay nhớt; gửi lại không ra khoản thứ hai; lịch sử, hạn nhớt, tin nhắc đúng; người khác bị chặn; không có bút toán")
+@ca("v1337 thật: người giữ xe khai xăng, thay nhớt; gửi lại không ra khoản thứ hai; lịch sử, hạn nhớt, tin nhắc đúng; người khác bị chặn; không có bút toán")
 def _vong_doi():
 	from vagabond import bao_tri as bt
 	from vagabond import kenh_zalo as kz
@@ -62,7 +62,7 @@ def _vong_doi():
 			bt.luu_may(name=xe, du_lieu=dict({k: m[k] for k in ("ten_may", "loai", "nhom", "diem", "bo_phan_dung", "bien_so", "km_dau", "km_nhot", "dung_tich_binh", "han_bao_hiem")},
 				anh_ca_vet=cv, noi_giu_ca_vet="Tủ hồ sơ giả"))
 			la("cà vẹt gắn đúng xe", frappe.db.get_value("File", _f, ["attached_to_doctype", "attached_to_name"]), ("Vagabond Thiet Bi", xe))
-			r = ts.ban_giao(may=xe, du_lieu=frappe.as_json({"nhan_vien": nv1, "mon_kem": "Chìa khoá", "anh_giao_1": "/files/kiem1334.jpg", "tu": ""}))
+			r = ts.ban_giao(may=xe, du_lieu=frappe.as_json({"nhan_vien": nv1, "mon_kem": "Chìa khoá", "anh_giao_1": "/files/kiem1337.jpg", "tu": ""}))
 			frappe.set_user(u1)
 			dung("chưa nhận xe thì chưa khai được", _bi_chan(vd.tao_chi_phi, sx.XANG, 100000, xe=xe))
 			ts.nhan(ma=r["cho"]["ma"], dong_y=1)

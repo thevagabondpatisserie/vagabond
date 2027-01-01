@@ -2151,7 +2151,7 @@ function vclMo(x) {
   /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */
   if (l === 'lich_tuan') return llvMoTuan(x.tuan, x.tu);
   if (l === 'tai_san') return tsMoViec(x);
-  /* v1334: hạn nhớt, giấy tờ, số km của xe mình giữ, khoản khai cần nhìn lại: mở màn khai chi phí, khối xe của mình ở đầu. */
+  /* v1337: hạn nhớt, giấy tờ, số km của xe mình giữ, khoản khai cần nhìn lại: mở màn khai chi phí, khối xe của mình ở đầu. */
   if (l === 'xe_giao') return cpMoViec(x);
   /* v1171: đánh giá Google cần trả lời: mở thẳng đúng đánh giá đó. */
   if (l === 'danh_gia_google') return go(function () { return scrDggMo(x.ma); });

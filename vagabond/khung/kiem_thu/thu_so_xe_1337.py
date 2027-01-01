@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ca kiểm v1334: sổ xe giao hàng (so_xe.py), các ô xe ở bao_tri.py. Phần thuần, dữ liệu giả."""
+"""Ca kiểm v1337: sổ xe giao hàng (so_xe.py), các ô xe ở bao_tri.py. Phần thuần, dữ liệu giả."""
 
 import datetime
 import json
@@ -36,7 +36,7 @@ def _han(xe, ds, hn=HN):
 	return {m["k"]: m for m in sx.tinh_han(xe, ds, moc, hn)}
 
 
-@ca("v1334 số km: gõ nhầm lùi hay nhảy vọt thì không dùng để tính, lần sau vẫn tính đúng")
+@ca("v1337 số km: gõ nhầm lùi hay nhảy vọt thì không dùng để tính, lần sau vẫn tính đúng")
 def _km():
 	ds = [_xang("2027-06-01", 12000), _xang("2027-06-05", 1250), _xang("2027-06-06", 125000), _xang("2027-06-10", 12500)]
 	moc = sx.danh_dau_km(ds, 10000, "2027-01-01")
@@ -47,7 +47,7 @@ def _km():
 	la("đổ cùng ngày khai xe", len(sx.danh_dau_km([_xang("2027-01-01", 10050)], 10000, "2027-01-01")), 2)
 
 
-@ca("v1334 hạn nhớt: theo km hoặc ngày, cái nào tới trước; sau khi thay thì tính lại từ lần thay")
+@ca("v1337 hạn nhớt: theo km hoặc ngày, cái nào tới trước; sau khi thay thì tính lại từ lần thay")
 def _nhot_han():
 	ds = [_nhot("2027-06-01", 20000), _xang("2027-06-15", 21000), _xang("2027-06-30", 22300)]
 	h = _han(_xe(km_dau=19000, ngay_khai="2027-05-20"), ds)
@@ -62,7 +62,7 @@ def _nhot_han():
 	la("xe số không có dầu hộp số", sorted(_han(_xe(loai=sx.XE_SO), [])), ["kiem_tra", "nhot"])
 
 
-@ca("v1334 giấy tờ: trước hạn 15 ngày là sắp, đúng ngày hết hạn chưa trễ, qua một ngày là trễ")
+@ca("v1337 giấy tờ: trước hạn 15 ngày là sắp, đúng ngày hết hạn chưa trễ, qua một ngày là trễ")
 def _giay():
 	for han, tt in (("2027-07-16", sx.DUNG), ("2027-07-15", sx.SAP), (HN, sx.SAP), ("2027-06-29", sx.QUA)):
 		la("bảo hiểm %s" % han, _han(_xe(han_bao_hiem=han), [])["bao_hiem"]["tt"], tt)
@@ -74,7 +74,7 @@ def _doi_xang(n, buoc=200, lit=4.0):
 	return [_xang((goc + datetime.timedelta(days=4 * i)).isoformat(), 10200 + buoc * i, lit) for i in range(n)]
 
 
-@ca("v1334 xăng nhiều: so với mức quen của chính xe, chưa đủ lịch sử thì so trần loại xe")
+@ca("v1337 xăng nhiều: so với mức quen của chính xe, chưa đủ lịch sử thì so trần loại xe")
 def _tieu_hao():
 	deu = [(e["km"], e["lit"]) for e in _doi_xang(10)]
 	t = sx.tieu_hao(deu, sx.XE_GA)
@@ -91,7 +91,7 @@ def _xet(ds, xe=None, **k):
 	return sx.xet_khoan(ds[-1], ds[:-1], xe, k.get("gia"), k.get("giu"))
 
 
-@ca("v1334 điều cần nhìn lại trên khoản khai: mỗi dấu hiệu ra đúng một câu, khoản bình thường không có câu nào")
+@ca("v1337 điều cần nhìn lại trên khoản khai: mỗi dấu hiệu ra đúng một câu, khoản bình thường không có câu nào")
 def _xet_khoan():
 	ds = _doi_xang(4)
 	la("bình thường", _xet(list(ds), gia=25000, giu={"user": "a@vi-du.invalid", "ten": "A"}), [])
@@ -103,7 +103,7 @@ def _xet_khoan():
 	dung("thay nhớt sớm", "500 km" in _xet([_nhot("2027-04-01", 10200), _nhot("2027-04-09", 10700)])[0])
 
 
-@ca("v1334 khai hai lần: trùng hoá đơn và tiền, hoặc cùng người, ngày, loại, tiền; khoản từ chối không tính")
+@ca("v1337 khai hai lần: trùng hoá đơn và tiền, hoặc cùng người, ngày, loại, tiền; khoản từ chối không tính")
 def _trung():
 	g = {"shipper": "a", "ngay": "2027-04-01", "loai": sx.XANG, "so_tien": 100000, "so_hoa_don": "", "trang_thai": "Chờ duyệt"}
 	r = lambda n, **k: dict(g, name=n, **k)  # noqa: E731
@@ -113,7 +113,7 @@ def _trung():
 	la("khoản trước bị từ chối", sx.khai_trung([r("1", trang_thai="Từ chối"), r("2")]), {})
 
 
-@ca("v1334 tổng kết xe: xăng 30 ngày, tiền mỗi km, lời khuyên thay xe khi sửa quá 30% giá trị")
+@ca("v1337 tổng kết xe: xăng 30 ngày, tiền mỗi km, lời khuyên thay xe khi sửa quá 30% giá trị")
 def _tong():
 	xe = _xe(gia_tri=1000000)
 	ds = [_xang("2027-01-10", 10000), _nhot("2027-03-01", 11000, tien=400000), _xang("2027-06-20", 12000)]
@@ -125,7 +125,7 @@ def _tong():
 	la("chưa khai giá trị thì không khuyên", sx.tong_ket(_xe(), ds, moc, HN)["khuyen"], [])
 
 
-@ca("v1334 đọc ảnh: chỉ nhận số, ngày hợp lệ; rác và thẻ HTML bị bỏ")
+@ca("v1337 đọc ảnh: chỉ nhận số, ngày hợp lệ; rác và thẻ HTML bị bỏ")
 def _doc():
 	la("hoá đơn", sx.chuan_doc({"so_tien": "100000", "so_lit": "4.35", "so_hoa_don": "HD1", "nha_cung_cap": "<b>x</b>", "ngay": "2027-06-29"}, "hoa_don", HN),
 		{"so_tien": 100000, "so_lit": 4.35, "so_hoa_don": "HD1", "ngay": "2027-06-29"})
@@ -136,7 +136,7 @@ def _doc():
 	la("giấy tờ", sx.chuan_doc({"han_bao_hiem": "2028-01-31", "han_kiem_dinh": "1999-01-01"}, "giay_to", HN), {"han_bao_hiem": "2028-01-31"})
 
 
-@ca("v1334 ô khai: trống là trống, xe riêng thì bỏ km, không phải xăng thì bỏ lít")
+@ca("v1337 ô khai: trống là trống, xe riêng thì bỏ km, không phải xăng thì bỏ lít")
 def _khoan():
 	s, loi = sx.chuan_khoan({"loai": sx.XANG, "xe": "TB-GIA", "so_km": "12500", "so_lit": "4,2", "hang_muc": ["Phanh"]})
 	la("đủ ô", (s, loi), ({"so_km": 12500, "so_lit": 4.2, "hang_muc": "", "xe": "TB-GIA"}, []))
@@ -146,7 +146,7 @@ def _khoan():
 	la("số sai thì có lỗi", len(sx.chuan_khoan({"loai": sx.XANG, "xe": "x", "so_km": "-5"})[1]), 1)
 
 
-@ca("v1334 sổ thiết bị: nhóm xe không nhắc vệ sinh, ô xe chỉ nhận ở nhóm xe, hỏng vẫn đứng trước hạn nhớt")
+@ca("v1337 sổ thiết bị: nhóm xe không nhắc vệ sinh, ô xe chỉ nhận ở nhóm xe, hỏng vẫn đứng trước hạn nhớt")
 def _so():
 	dung("nhóm xe có trong danh sách", sx.NHOM_XE in bt.NHOM_TEN)
 	s, loi = bt.chuan_o_xe({"bien_so": " 59a1  000.00 ", "km_dau": "12500", "dung_tich_binh": "5.2", "han_bao_hiem": "2027-12-31"})
@@ -162,9 +162,9 @@ def _so():
 		la("%s %s" % (loai, d), len(bt.chuan_ghi(loai, d, HN)[1]), n)
 
 
-@ca("v1334 màn app: form khai đứng trước bộ lọc, chụp rồi mới gửi, không đè số đã gõ, giấy tờ xe mở qua cửa kiểm quyền")
+@ca("v1337 màn app: form khai đứng trước bộ lọc, chụp rồi mới gửi, không đè số đã gõ, giấy tờ xe mở qua cửa kiểm quyền")
 def _man():
-	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "so_xe_1334.js")], capture_output=True)
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "so_xe_1337.js")], capture_output=True)
 	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8") or "{}")
 	la("màn", k.get("man"), {"han": True, "canh_bao": True, "form_truoc_loc": True, "xe_san": "TB-GIA-1", "khong_shipper": True})

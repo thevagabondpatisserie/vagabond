@@ -7714,7 +7714,7 @@ function vclMo(x) {
   /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */
   if (l === 'lich_tuan') return llvMoTuan(x.tuan, x.tu);
   if (l === 'tai_san') return tsMoViec(x);
-  /* v1334: hạn nhớt, giấy tờ, số km của xe mình giữ, khoản khai cần nhìn lại: mở màn khai chi phí, khối xe của mình ở đầu. */
+  /* v1337: hạn nhớt, giấy tờ, số km của xe mình giữ, khoản khai cần nhìn lại: mở màn khai chi phí, khối xe của mình ở đầu. */
   if (l === 'xe_giao') return cpMoViec(x);
   /* v1171: đánh giá Google cần trả lời: mở thẳng đúng đánh giá đó. */
   if (l === 'danh_gia_google') return go(function () { return scrDggMo(x.ma); });
@@ -34032,7 +34032,7 @@ function cpTayDoc() {
     if (document.getElementById(c[1])) cpTay[c[0]] = g(c[1]);
   });
 }
-/* v1334 (anh Việt 01/01/2027): chụp hoá đơn, chụp đồng hồ là app tự điền. Ảnh tải lên RIÊNG TƯ, chưa gắn phiếu;
+/* v1337 (anh Việt 01/01/2027): chụp hoá đơn, chụp đồng hồ là app tự điền. Ảnh tải lên RIÊNG TƯ, chưa gắn phiếu;
    máy chủ gắn vào đúng khoản khai lúc gửi (so_xe.nhan_anh). */
 function cpMoi() { return { loai: 'Đổ xăng', tien: '', shd: '', noi: '', ghichu: '', lit: '', km: '', ngay: today(), hm: [], anh: '', anh_km: '' }; }
 function cpO(id, nhan, gt, them, goiY) {
@@ -34302,7 +34302,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1334';
+var APPVER = '1337';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -73737,7 +73737,7 @@ async function tbiNoiMa(d) {
   }, 'tim');
 }
 
-/* v1334 (anh Việt 01/01/2027): ba khối của một xe trong chi tiết máy: hạn từng mục, xăng và chi phí, lịch sử gộp.
+/* v1337 (anh Việt 01/01/2027): ba khối của một xe trong chi tiết máy: hạn từng mục, xăng và chi phí, lịch sử gộp.
    Số liệu do máy chủ tính (so_xe.chi_tiet_xe), màn chỉ vẽ. */
 function tbiDong2(nhan, gt, phu) {
   return '<div style="display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid #f1f5f9"><div style="flex:1;min-width:0;font-size:14px;color:#374151">' + h(nhan) +
@@ -74732,7 +74732,7 @@ function tbiDienGiay(f, kq, truong) {
   if (k && kq[k]) { f[k] = kq[k]; ra.push('ngày hết hạn ' + dmy(kq[k])); }
   return ra.length ? 'App đã điền ' + ra.join(', ') + '. Xem lại rồi lưu.' : '';
 }
-/* Các ô chỉ có ở nhóm Xe giao hàng (v1334). */
+/* Các ô chỉ có ở nhóm Xe giao hàng (v1337). */
 function tbiOXe(f) {
   var o = function (id, k, nhan, phu, goiY, them) {
     return '<div style="flex:1;min-width:0">' + tbiNhan(nhan, phu) + '<input class="nt" id="' + id + '" ' + them + ' placeholder="' + h(goiY) + '" value="' + h(f[k] && f[k] !== '0' && f[k] !== '0.0' ? f[k] : '') + '" style="height:46px"></div>';

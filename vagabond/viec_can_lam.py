@@ -127,7 +127,7 @@ LOAI_PHIEU = (
 	# v889 (anh Việt 17/12/2026): tài sản giao cho mình chờ bấm nhận; Kế toán, giám đốc thấy lần trả
 	# thiếu món chưa xử lý (tai_san_ban_giao.viec, tự lọc theo người).
 	("tai_san", "Tài sản bàn giao", "📷"),
-	# v1334 (anh Việt 01/01/2027): nhớt, giấy tờ xe mình đang giữ; khoản xăng, sửa xe cần nhìn lại trước khi duyệt (so_xe.viec).
+	# v1337 (anh Việt 01/01/2027): nhớt, giấy tờ xe mình đang giữ; khoản xăng, sửa xe cần nhìn lại trước khi duyệt (so_xe.viec).
 	("xe_giao", "Xe giao hàng", "🛵"),
 	# v890: từng lần Meta trừ tiền thẻ: Marketing lập hồ sơ, kế toán duyệt (meta_tru_the.viec).
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
@@ -906,7 +906,7 @@ def _viec_tai_san(nguoi, vai):
 
 
 def _viec_xe_giao(nguoi, vai):
-	"""v1334: hạn nhớt, giấy tờ của xe mình giữ; khoản khai cần nhìn lại của Thu mua, Kế toán (so_xe.viec)."""
+	"""v1337: hạn nhớt, giấy tờ của xe mình giữ; khoản khai cần nhìn lại của Thu mua, Kế toán (so_xe.viec)."""
 	from vagabond import so_xe
 	return so_xe.viec(nguoi, set(vai))
 

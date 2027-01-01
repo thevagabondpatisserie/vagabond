@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1334
+## v1337
 - Khai chi phí xăng xe, sửa xe, phí book app
 - Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
 Mới: Chụp hoá đơn xăng, chụp đồng hồ xe là app tự điền số tiền, số lít, số km. Chọn đúng xe thì khoản chi vào lịch sử của xe. | Khai chi phí xăng xe, sửa xe, phí book app

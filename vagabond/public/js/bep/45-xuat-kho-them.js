@@ -1416,7 +1416,7 @@ async function tbiNoiMa(d) {
   }, 'tim');
 }
 
-/* v1334 (anh Việt 01/01/2027): ba khối của một xe trong chi tiết máy: hạn từng mục, xăng và chi phí, lịch sử gộp.
+/* v1337 (anh Việt 01/01/2027): ba khối của một xe trong chi tiết máy: hạn từng mục, xăng và chi phí, lịch sử gộp.
    Số liệu do máy chủ tính (so_xe.chi_tiet_xe), màn chỉ vẽ. */
 function tbiDong2(nhan, gt, phu) {
   return '<div style="display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid #f1f5f9"><div style="flex:1;min-width:0;font-size:14px;color:#374151">' + h(nhan) +
@@ -2411,7 +2411,7 @@ function tbiDienGiay(f, kq, truong) {
   if (k && kq[k]) { f[k] = kq[k]; ra.push('ngày hết hạn ' + dmy(kq[k])); }
   return ra.length ? 'App đã điền ' + ra.join(', ') + '. Xem lại rồi lưu.' : '';
 }
-/* Các ô chỉ có ở nhóm Xe giao hàng (v1334). */
+/* Các ô chỉ có ở nhóm Xe giao hàng (v1337). */
 function tbiOXe(f) {
   var o = function (id, k, nhan, phu, goiY, them) {
     return '<div style="flex:1;min-width:0">' + tbiNhan(nhan, phu) + '<input class="nt" id="' + id + '" ' + them + ' placeholder="' + h(goiY) + '" value="' + h(f[k] && f[k] !== '0' && f[k] !== '0.0' ? f[k] : '') + '" style="height:46px"></div>';

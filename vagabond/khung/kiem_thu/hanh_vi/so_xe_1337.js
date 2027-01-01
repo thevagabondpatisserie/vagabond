@@ -1,4 +1,4 @@
-/* v1334: sổ xe giao hàng trên app, màn khai chi phí và khối xe. Khung chép từ tai_san_889.js. Dữ liệu giả. */
+/* v1337: sổ xe giao hàng trên app, màn khai chi phí và khối xe. Khung chép từ tai_san_889.js. Dữ liệu giả. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dom = require('./dom_gia.js');

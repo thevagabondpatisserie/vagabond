@@ -52,7 +52,7 @@ NHOM_MAY = (
 	# v889 bàn giao tài sản (anh Việt 17/12/2026: camera giao nhân viên Marketing): máy giao tận tay
 	# một người. Không nhắc vệ sinh (chu kỳ 0), tem nhỏ.
 	("Thiết bị văn phòng", ("Máy ảnh", "Ống kính", "Máy quay", "Micro", "Máy tính xách tay", "Điện thoại", "Máy tính bảng")),
-	# v1334 (nhóm mới, anh Việt chọn 01/01/2027): xe của tiệm giao nhân viên giữ. Không nhắc vệ sinh; hạn là nhớt, kiểm tra, giấy tờ (so_xe.py).
+	# v1337 (nhóm mới, anh Việt chọn 01/01/2027): xe của tiệm giao nhân viên giữ. Không nhắc vệ sinh; hạn là nhớt, kiểm tra, giấy tờ (so_xe.py).
 	(so_xe.NHOM_XE, so_xe.LOAI_XE),
 	("Khác", ("Khác",)),
 )
