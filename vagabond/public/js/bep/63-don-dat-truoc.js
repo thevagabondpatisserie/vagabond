@@ -928,7 +928,7 @@ function sddDongDoi(n) {
   return '<button type="button" data-sdddoi="1" aria-pressed="' + dang + '" class="sdd-tre" style="display:flex;align-items:center;gap:9px;width:auto;min-height:46px;' +
     'padding:6px 16px 6px 8px;border-radius:999px;border:0;background:#fee4e2;color:#912018;font:inherit;text-align:left;cursor:pointer">' +
     '<span style="flex:none;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:16px;background:#b42318;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15.5px;font-weight:800">' + n + '</span>' +
-    '<b style="flex:1;min-width:0;font-size:15px;font-weight:700">khách xin đổi giao</b><span style="flex:none;font-size:14px;font-weight:700">' + (dang ? 'Xem hết' : 'Xem ›') + '</span></button>';
+    '<b style="flex:1;min-width:0;font-size:15px;font-weight:700">khách xin đổi giờ, địa chỉ</b><span style="flex:none;font-size:14px;font-weight:700">' + (dang ? 'Xem hết' : 'Xem ›') + '</span></button>';
 }
 function sddTomTat(rows, kq, soQuen, demCo, soDoi) {
   var con = sddConLam(rows), dem = sddDemO(rows), haiO = con.filter(function (r) { return (r.o || []).length > 1; });

@@ -5,11 +5,12 @@ var M = require('./mot_man_don_hang_1090.js');
 function nhay(tl, sel, o) { return tl.querySelectorAll(sel).filter(function (x) { return /xd-nhay/.test(x.className); }).map(function (x) { return x.getAttribute(o); }); }
 (async function () {
   var ra = {}, a = M.napApp(['Sales User']), so = function () { return a.tl.querySelectorAll('[data-sddthe]').length; };
-  var hai = [M.don('X1', 'gan', { xn: { k: 'xin_doi', nd: 'Giao lúc <b>10:30', luc: 'L1' } }), M.don('X2', 'gan', { xn: { k: 'da_hoi' } }), M.don('X3', 'dang', { trang_thai: 'Đang giao', xn: { k: 'dung_gio' } }), M.don('X4', 'gan', {})];
+  var hai = [M.don('X1', 'gan', { xn: { k: 'xin_doi', nd: 'Giờ giao mới: <b>10:30', chu: 'Khách xin đổi giờ giao', luc: 'L1' } }), M.don('X2', 'gan', { xn: { k: 'da_hoi' } }), M.don('X3', 'dang', { trang_thai: 'Đang giao', xn: { k: 'dung_gio' } }), M.don('X4', 'gan', {})];
   a.ds = hai;
   await a.mo();
   ra.nhay = nhay(a.tl, '[data-sddthe]', 'data-sddthe');
   ra.nd = a.tl.querySelectorAll('[data-xdnd]').map(function (x) { return x.textContent; });
+  ra.chip = a.the('X1').querySelector('[data-xdlac]').textContent;
   ra.dong = a.tl.querySelector('[data-sdddoi]').textContent; ra.du = so();
   await a.bam(a.tl.querySelector('[data-sdddoi]'));
   ra.loc = [so(), a.tl.querySelector('[data-sdddoi]').textContent, a.goi.length];

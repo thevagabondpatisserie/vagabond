@@ -538,39 +538,39 @@ function vdHenLai(name, lyDo, xong) {
 }
 /* Khách xác nhận trước khi giao. x là ô xn máy chủ tính (hoi_truoc_giao_thuan.kem_xn), màn không tự suy. */
 var VD_XN = {
-  dung_gio: ['#15803d', '✅ Khách đồng ý giao'], nguoi_khac: ['#15803d', '✅ Nhờ nhận hộ'], da_xep: ['#15803d', '✅ Đã sắp xếp'],
+  dung_gio: ['#15803d', '✅ Khách đồng ý giao'], nguoi_khac: ['#15803d', '✅ Nhờ nhận hộ'], da_xep: ['#15803d', '✅ Đã báo lại khách'],
   da_hoi: ['#a16207', '⏳ Chưa trả lời'], khong_nhan: ['#a16207', '📞 Cần gọi khách'], xin_doi: ['#b42318', '🔁 Khách xin đổi']
 };
 /* THUẦN: các dấu [màu, chữ] của một đơn, dùng chung cho Vận đơn và Đơn hàng. */
 function vdDauXn(x) {
   var t = [];
-  if (x && VD_XN[x.k]) t.push(VD_XN[x.k]);
+  if (x && VD_XN[x.k]) t.push(x.k === 'xin_doi' && x.chu ? [VD_XN.xin_doi[0], '🔁 ' + h(x.chu)] : VD_XN[x.k]);
   if (x && x.thieu_sdt) t.push(['#b42318', '📞 Thiếu số ĐT']);
   if (x && x.thieu_dat) t.push(['#b42318', '🎁 Chỉ có số nhận']);
   return t;
 }
 /* Hàng chip nằm ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy (anh Việt 28/12/2026). */
-/* ds: thẻ trong danh sách thì ghi luôn khách muốn đổi gì (tối đa hai dòng), khỏi mở đơn mới biết (anh Việt 01/01/2027). */
+/* ds: thẻ trong danh sách thì ghi luôn khách muốn đổi gì (tối đa ba dòng), khỏi mở đơn mới biết (anh Việt 01/01/2027). */
 function vdChipXn(x, ds) {
   var nen = { '#15803d': '#ecfdf3;border:1px solid #a6f4c5', '#a16207': '#fffaeb;border:1px solid #fedf89', '#b42318': '#fef3f2;border:1px solid #fecdca' };
   var t = vdDauXn(x).map(function (d) {
-    return '<span' + (d === VD_XN.xin_doi ? ' data-xdlac' : '') + ' style="display:inline-block;background:' + nen[d[0]] + ';color:' + d[0] + ';border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;line-height:18px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere">' + d[1] + '</span>';
+    return '<span' + (x && x.k === 'xin_doi' && d[1].indexOf('🔁') === 0 ? ' data-xdlac' : '') + ' style="display:inline-block;background:' + nen[d[0]] + ';color:' + d[0] + ';border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;line-height:18px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere">' + d[1] + '</span>';
   }).join('');
   var nd = ds && x && x.k === 'xin_doi' ? String(x.nd || '').trim() : '';
   return t ? '<div data-chipxn style="display:flex;flex-direction:row;flex-wrap:wrap;gap:5px;margin:6px 0 4px">' + t + '</div>' +
-    (nd ? '<div data-xdnd style="font-size:14px;font-weight:700;line-height:1.4;color:#912018;margin:0 0 4px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2">' + h(nd) + '</div>' : '') : '';
+    (nd ? '<div data-xdnd style="font-size:14px;font-weight:700;line-height:1.4;color:#912018;margin:0 0 4px;white-space:pre-line;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3">' + h(nd) + '</div>' : '') : '';
 }
-/* Lớp nhấp nháy của ô đơn khách đang xin đổi. Sales bấm Đã sắp xếp, hoặc đơn giao xong, thì máy chủ thôi trả xin_doi. */
+/* Lớp nhấp nháy của ô đơn khách đang xin đổi. Sales bấm Đã báo lại khách, hoặc đơn giao xong, thì máy chủ thôi trả xin_doi. */
 function vdNhay(x) { return x && x.k === 'xin_doi' ? ' xd-nhay' : ''; }
 function vdCanGoi(x) { return !!x && (x.k === 'da_hoi' || x.k === 'khong_nhan'); }
-/* Khối trong chi tiết đơn: khách xin đổi gì, ai nhận hộ. coNut: Sales có nút Đã sắp xếp. */
+/* Khối trong chi tiết đơn: khách xin đổi gì, ai nhận hộ. coNut: Sales có nút Đã báo lại khách. */
 function vdKhoiXn(x, coNut) {
   if (x && x.thieu_dat) return '<div data-vdxn style="background:#fffaeb;border:1.5px solid #fdb022;border-radius:12px;padding:11px 13px;margin:0 0 10px;font-size:14px;line-height:1.5;color:#1d2939"><b style="color:#93370d">🎁 Đơn chỉ có số người nhận</b><div style="margin-top:4px">Bánh có thể là quà tặng. Xin số người đặt rồi ghi vào đơn, đừng gọi người nhận để xác nhận trước.</div></div>';
   if (!x || (x.k !== 'xin_doi' && x.k !== 'nguoi_khac')) return '';
   var doi = x.k === 'xin_doi';
   return '<div data-vdxn style="background:' + (doi ? '#fef3f2;border:1.5px solid #fda29b' : '#ecfdf3;border:1.5px solid #a6f4c5') + ';border-radius:12px;padding:11px 13px;margin:0 0 10px;font-size:14px;line-height:1.5;color:#1d2939">' +
-    (doi ? '<b style="color:#b42318">🔁 Khách xin đổi giờ hoặc địa chỉ</b><div style="margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + h(x.nd) + '</div>' +
-      (coNut ? '<div style="font-size:13px;color:#475467;margin-top:6px">Sửa đơn và báo lại khách rồi bấm Đã sắp xếp.</div><button type="button" class="btn gh" data-xnxong="' + h(x.luc) + '" style="margin:8px 0 0;min-height:44px">Đã sắp xếp</button>' : '')
+    (doi ? '<b style="color:#b42318">🔁 ' + h(x.chu || 'Khách xin đổi giờ hoặc địa chỉ') + '</b><div style="margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + h(x.nd) + '</div>' +
+      (coNut ? '<div style="font-size:13px;color:#475467;margin-top:6px">Đổi được thì sửa giờ, địa chỉ trên đơn. Gọi hoặc nhắn cho khách xong thì bấm nút này, ô đơn hết nhấp nháy.</div><button type="button" class="btn gh" data-xnxong="' + h(x.luc) + '" style="margin:8px 0 0;min-height:44px">Đã báo lại khách</button>' : '')
       : '<b style="color:#15803d">✅ Người khác nhận bánh</b><div style="margin-top:4px;overflow-wrap:anywhere"><b>' + h(x.ten) + '</b> · <a href="tel:' + h(x.sdt) + '" style="display:inline-block;min-height:44px;line-height:44px;font-size:15px">' + h(x.sdt) + '</a></div>') + '</div>';
 }
 async function vdXnXong(name, luc, xong) {
@@ -578,7 +578,7 @@ async function vdXnXong(name, luc, xong) {
   try {
     var kq = await api('vagabond.hoi_truoc_giao.da_sap_xep', { name: name, luc: luc });
     busy(false);
-    toast(kq && kq.doi_tiep ? 'Khách vừa trả lời lại. Xem câu trả lời mới.' : 'Đã ghi: yêu cầu của khách đã được sắp xếp.', 4000);
+    toast(kq && kq.doi_tiep ? 'Khách vừa trả lời lại. Xem câu trả lời mới.' : 'Đã ghi: khách đã được báo lại.', 4000);
   } catch (e) { busy(false); return baoTin(errMsg(e) || 'Chưa ghi được'); }
   xong();
 }
