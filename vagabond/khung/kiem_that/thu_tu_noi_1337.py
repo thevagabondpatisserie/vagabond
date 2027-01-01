@@ -118,19 +118,28 @@ def _dem_luong():
 	ncc, a = _ncc(), _mon()
 	p = _pn(ct, ncc, kho, [(a, 10, 1000)], ngay)
 
-	def ghi(so, gia):
+	def noi(so, gia):
 		hd = _hd(ncc, [(a, so, gia)], ngay)
-		dc._noi(hd, [p.name])
-		_luu(hd)
+		la("nối %s" % so, dc._noi(hd, [p.name]), [])
+		hd.save(ignore_permissions=True)
 		hd.reload()
-		hd.flags.ignore_permissions = True
-		khong_nem("ghi sổ %s" % so, hd.submit)
 		return hd
 
-	h1 = ghi(4, 900)
-	con = cp.phieu_con_hang(ncc).get(ncc) or []
-	la("còn 6 trên 10", [(x["name"], cp.phan_da_hoa_don(x["dong"])) for x in con], [(p.name, 40.0)])
-	la("màn đối chiếu hiện cùng số", [x["da_hoa_don"] for x in dc.xem(h1.name)["goi_y"] if x["name"] == p.name], [40.0])
-	ghi(6, 900)
-	dung("ERPNext tính theo tiền nên vẫn dưới 100", flt(frappe.db.get_value("Purchase Receipt", p.name, "per_billed")) < 99.99)
-	la("hết chờ hoá đơn", cp.phieu_con_hang(ncc), {})
+	def ghi(hd):
+		hd.flags.ignore_permissions = True
+		khong_nem("ghi sổ %s" % hd.name, hd.submit)
+
+	# Cài đặt mua hàng riêng của ca, trống: không giữ nguyên đơn giá, như khi Kế toán cho qua giá khác.
+	with nen.singles_rieng("Buying Settings"):
+		ghi(noi(4, 900))
+		con = cp.phieu_con_hang(ncc).get(ncc) or []
+		la("còn 6 trên 10", [(x["name"], cp.phan_da_hoa_don(x["dong"])) for x in con], [(p.name, 40.0)])
+		# Màn chỉ gợi ý phiếu cho tờ còn nháp.
+		h2 = _hd(ncc, [(a, 6, 900)], ngay)
+		la("màn đối chiếu hiện cùng số", [x["da_hoa_don"] for x in dc.xem(h2.name)["goi_y"] if x["name"] == p.name], [40.0])
+		la("nối nốt", dc._noi(h2, [p.name]), [])
+		h2.save(ignore_permissions=True)
+		h2.reload()
+		ghi(h2)
+		dung("ERPNext tính theo tiền nên vẫn dưới 100", flt(frappe.db.get_value("Purchase Receipt", p.name, "per_billed")) < 99.99)
+		la("hết chờ hoá đơn", cp.phieu_con_hang(ncc), {})
