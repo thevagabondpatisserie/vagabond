@@ -15,6 +15,12 @@ Bảng Thanh toán của trang gọi món tại bàn có thêm cách "Chuyển k
   - trang_thai: trang hỏi lại vài giây một lần; bill còn tạm tính thì thử tự
     chốt (tu_chot_ck.thu_chot, lưới an toàn khi hàng đợi webhook chậm).
 
+v1369 (anh Việt 01/01/2027): "Xin tính tiền" trên trang bàn mở thẳng bảng này,
+gọi nhân viên chỉ là lựa chọn phụ. Nên thong_tin trả thêm món trên hoá đơn để
+khách xem thay tờ tạm tính in, và khách tự khai đủ thông tin hoá đơn công ty.
+Cửa nhận theo BÀN, không theo máy đã gọi món: máy thứ hai của bàn, hay bàn do
+quầy nhập món, vẫn tự trả được.
+
 Không lộ mã hoá đơn nội bộ (HDB-...): trang chỉ biết mã bill in trên tờ tạm
 tính, cũng là nội dung chuyển khoản.
 """
@@ -91,6 +97,55 @@ def tt_cho_khach(b, ket_qua_chot=None):
 	return "da_tra" if pt_ck.la_ck(b.get("vgb_pt_thanh_toan")) else "da_chot"
 
 
+def mon_cua_bill(items, tien):
+	"""Các dòng món và số được giảm để khách xem trên điện thoại thay tờ tạm
+	tính in. THUẦN. Trả (dòng [{ten, sl, tien}], giảm)."""
+	from vagabond.uu_dai_ban import tong_dong
+
+	ds = [{"ten": str(d.get("item_name") or d.get("item_code") or ""), "sl": flt(d.get("qty")),
+		"tien": int(round(tong_dong([d])))} for d in items or []]
+	return ds, max(0, sum(x["tien"] for x in ds) - int(round(flt(tien))))
+
+
+def doc_hoa_don(hd, mail, ten, dia_chi, tra):
+	"""Thông tin hoá đơn khách gõ thành bốn ô người mua của bill. THUẦN: `tra`
+	là hàm tra mã số thuế. Trả (dict ô cần ghi, câu lỗi). Khách tự trả tiền thì
+	thu ngân không còn hỏi tên công ty, nên có mã số thuế là phải đủ tên, địa chỉ."""
+	from vagabond import hoa_don_vat as hv
+
+	hd, mail = str(hd or "").strip()[:80], str(mail or "").strip()[:140]
+	if RE_EMAIL.match(hd):
+		hd, mail = "", mail or hd
+	loi = hv.loi_email_hd(mail)
+	if loi:
+		return {}, loi
+	mst, loi = hv.doc_mst(hd)
+	if loi:
+		return {}, loi
+	ten, dia_chi = str(ten or "").strip()[:200], str(dia_chi or "").strip()[:300]
+	o = {"vgb_xhd_email": mail} if mail else {}
+	if not mst:
+		return o, ""
+	kq = (tra(mst) or {}) if tra else {}
+	if kq.get("ok") and not kq.get("nghi_thieu"):
+		ten, dia_chi = ten or kq.get("ten") or "", dia_chi or kq.get("dia_chi") or ""
+	if hv.thieu_ten_rieng(ten) or not dia_chi:
+		return {}, "Quý khách vui lòng điền đủ tên và địa chỉ công ty để xuất hoá đơn."
+	o.update(vgb_xhd_mst=mst, vgb_xhd_ten=ten, vgb_xhd_dia_chi=hv.sach_dia_chi_xhd(dia_chi))
+	return o, ""
+
+
+def duoc_ghi_hoa_don(cu, moi, khach_ghi, ten_mac_dinh=""):
+	"""Khách có được ghi bốn ô này lên bill không. THUẦN. Ô còn trống thì được;
+	ô đã có thì chỉ được khi đúng là bản chính khách đã ghi (sửa mã gõ nhầm),
+	không đè thông tin thu ngân đã nhập."""
+	trong = not str(cu.get("vgb_xhd_mst") or "").strip() and str(cu.get("vgb_xhd_ten") or "").strip() in ("", ten_mac_dinh)
+	if moi.get("vgb_xhd_mst") and not (trong or (khach_ghi and cu.get("vgb_xhd_mst") == khach_ghi.get("vgb_xhd_mst"))):
+		return False
+	email = str(cu.get("vgb_xhd_email") or "").strip()
+	return not (moi.get("vgb_xhd_email") and email and email not in (moi["vgb_xhd_email"], (khach_ghi or {}).get("vgb_xhd_email")))
+
+
 # ------------------------------------------------------------ phần chạm hệ
 
 
@@ -100,33 +155,39 @@ def _bill_ban(d, n):
 	return uu_dai_ban._hoa_don_ban(d, n)
 
 
-def _ghi_hoa_don(si, hd):
-	"""Lưu mã số thuế hay email xuất hoá đơn khách gõ, khi bill còn trống ô đó."""
-	from vagabond import ban_hang, uu_dai_ban
+O_XHD = ("vgb_xhd_mst", "vgb_xhd_ten", "vgb_xhd_dia_chi", "vgb_xhd_email")
 
-	hd = str(hd or "").strip()[:80]
-	if not hd:
-		return False
-	if RE_EMAIL.match(hd):
-		o, gt = "vgb_xhd_email", hd
-	else:
-		o, gt = "vgb_xhd_mst", ban_hang._chuan_mst(hd)
-	if not gt or (si.get(o) or "").strip():
-		return False
+
+def _ghi_hoa_don(si, hd, mail="", ten="", dia_chi=""):
+	"""Lưu thông tin hoá đơn khách gõ lên bill tạm tính. Trả (đã lưu, câu báo)."""
+	from vagabond import api, ban_hang, uu_dai_ban
+
+	if not (str(hd or "").strip() or str(mail or "").strip()):
+		return False, ""
+	# Tra mã số thuế ra ngoài mạng TRƯỚC khi khoá bill.
+	moi, loi = doc_hoa_don(hd, mail, ten, dia_chi, api.tra_mst)
+	if loi or not moi:
+		return False, loi
+	khoa = "ck_ban:khach_ghi_hd:" + si.name
 	si = frappe.get_doc(SI, si.name, for_update=True)
-	if si.docstatus != 0 or (si.get(o) or "").strip():
-		return False
-	si.set(o, gt)
+	if si.docstatus != 0 or not cint(si.get("vgb_tam_tinh")):
+		return False, "Hoá đơn của bàn đã tính xong. Quý khách báo nhân viên để ghi thông tin xuất hoá đơn."
+	if not duoc_ghi_hoa_don({o: si.get(o) for o in O_XHD}, moi, frappe.cache().get_value(khoa), ban_hang.XHD_MAC_DINH):
+		return False, "Hoá đơn của bàn đã có thông tin xuất hoá đơn. Cần đổi, quý khách báo nhân viên."
+	for o, gt in moi.items():
+		si.set(o, gt)
 	with uu_dai_ban._luu_bang_quyen_he_thong():
 		si.flags.ignore_permissions = True
 		si.save(ignore_permissions=True)
-	return True
+	frappe.cache().set_value(khoa, {o: si.get(o) for o in O_XHD}, expires_in_sec=43200)
+	return True, ""
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-@rate_limit(limit=30, seconds=600)
-def thong_tin(diem=None, ban=None, k=None, hd=""):
-	"""Thông tin để khách chuyển khoản hoá đơn tạm tính của bàn."""
+@rate_limit(key="k", limit=60, seconds=600)
+def thong_tin(diem=None, ban=None, k=None, hd="", mail="", ten="", dia_chi=""):
+	"""Thông tin để khách chuyển khoản hoá đơn tạm tính của bàn. Đếm lượt theo
+	TỪNG BÀN (khoá k): cả tiệm dùng chung một wifi là chung một địa chỉ mạng."""
 	from vagabond import goi_mon_ban, qr_chuyen_khoan, tai_khoan
 	from vagabond import thanh_toan_nhieu as ttn
 
@@ -147,19 +208,22 @@ def thong_tin(diem=None, ban=None, k=None, hd=""):
 	anh = qr_chuyen_khoan.anh_qr(tk, tien, nd)
 	ma_nh = pt_ck.ma_nh_vietqr(tk.get("bank"))
 	try:
-		_ghi_hoa_don(si, hd)
+		hd_luu, hd_cau = _ghi_hoa_don(si, hd, mail, ten, dia_chi)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ck_ban: lưu thông tin xuất hoá đơn lỗi")
+		hd_luu, hd_cau = False, "Chưa lưu được thông tin hoá đơn. Quý khách thử lại hoặc báo nhân viên."
+	mon, giam = mon_cua_bill(si.get("items"), tien)
 	return {
 		"ok": 1, "ma": ma, "tien": tien, "noi_dung": nd,
 		"ngan_hang": tai_khoan._ten_ngan_hang(tk.get("bank")), "stk": tk.get("stk") or "",
 		"chu_tk": tk.get("ten") or "", "anh": anh,
-		"app": ds_app(tk, tien, nd, ma_nh),
+		"app": ds_app(tk, tien, nd, ma_nh), "mon": mon, "giam": giam,
+		"hd_luu": cint(hd_luu), "hd_cau": hd_cau,
 	}
 
 
 @frappe.whitelist(allow_guest=True)
-@rate_limit(limit=150, seconds=600)
+@rate_limit(key="k", limit=300, seconds=600)
 def trang_thai(diem=None, ban=None, k=None, ma=None):
 	"""Trang khách hỏi tiền đã về chưa. Bill còn tạm tính thì thử tự chốt."""
 	from vagabond import goi_mon_ban, tu_chot_ck, uu_dai_ban

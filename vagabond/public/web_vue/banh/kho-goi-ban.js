@@ -46,8 +46,13 @@ export const LY_DO_GOI = ['Gọi nhân viên tới bàn', 'Xin tính tiền', 'X
    (tu_chot_ck). Hai cách cũ vẫn báo quầy như trước. */
 export const CACH_TRA = [
   {ma: 'ck', ten: 'Chuyển khoản ngay', phu: 'Chọn app ngân hàng, số tiền và nội dung điền sẵn', chi: 'Khách chuyển khoản'},
-  {ma: 'ban', ten: 'Nhân viên mang bill ra bàn', phu: 'Tiền mặt, chuyển khoản hoặc quẹt thẻ ngay tại bàn', chi: 'Mang bill ra bàn'},
-  {ma: 'quay', ten: 'Trả tại quầy', phu: 'Quý khách ra quầy, báo số bàn với thu ngân', chi: 'Khách ra quầy trả'}];
+  {ma: 'ban', ten: 'Nhân viên tới bàn thu', phu: 'Tiền mặt hoặc thẻ. Quý khách vui lòng chờ nhân viên', chi: 'Thu tại bàn, tiền mặt hoặc thẻ'},
+  {ma: 'quay', ten: 'Trả tại quầy', phu: 'Tiền mặt hoặc thẻ. Quý khách báo số bàn với thu ngân', chi: 'Khách ra quầy trả'}];
+/* v1369 (anh Việt 01/01/2027: "xin tính tiền thì app có mời khách tự tính tiền luôn được
+   không... nếu khách vẫn muốn gọi nhân viên thì mới có thêm option"): mọi chỗ tính tiền mở
+   bảng Thanh toán với Chuyển khoản ngay chọn sẵn; hai cách cần người nằm sau một nút phụ.
+   Bảng Trợ giúp cũng vậy: việc máy làm được đứng trước, việc cần người đứng sau. */
+export const LY_DO_CAN_NGUOI = [LY_DO_GOI[2], LY_DO_GOI[3], LY_DO_GOI[4], LY_DO_GOI[0]];
 /* Đơn còn tính tiền: bỏ đơn quầy từ chối hoặc hết hạn (quầy chưa nhận nên
    không vào bill). */
 export const TT_KHONG_TINH = ['Từ chối', 'Hết hạn'];
@@ -549,11 +554,13 @@ export function taoGoiBan(moiTruong, S) {
     wifi: {mo: false, chep: ''},   // dòng Wifi trên trang quét QR: chep '' | 'xong' | 'loi'
     chuong: {mo: false, lyDo: '', chiTiet: '', dangGui: false, loi: '', xong: null, nonce: '', nonceNd: ''},
     moDon: false,        // v642: màn "Đơn của bàn"
-    tra: {mo: false, cach: '', hd: '', dangGui: false, loi: '', xong: null, nonce: '', nonceNd: '',
+    tra: {mo: false, cach: 'ck', khac: false, xemMon: false, dangGui: false, loi: '', xong: null, nonce: '', nonceNd: '',
       /* v678 chuyển khoản ngay: info từ ck_ban.thong_tin, tt 'cho' | 'da_tra' | 'da_chot' | 'huy'. */
-      ck: {info: null, dang: false, loi: '', tt: '', chep: '', them: false, lan: 0}},
+      ck: {info: null, dang: false, loi: '', tt: '', chep: '', them: false, lan: 0},
+      /* v1369 hoá đơn công ty khách tự khai: luu '' | 'dang' | 'xong'; tay: tra không ra, khách điền tên và địa chỉ. */
+      vat: {mo: false, mst: '', cty: '', dcCty: '', mail: '', mstBao: '', mstLoai: '', tay: false, luu: '', loi: ''}},
     /* v643 ưu đãi tại bàn: buoc '' | 'dang' | 'sdt' | 'ma' | 'ds'. */
-    ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', coHoaDon: 0, dangGui: false, loi: '', bao: '', kenh: 'zalo'},
+    ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', ve: 'don', coHoaDon: 0, dangGui: false, loi: '', bao: '', kenh: 'zalo'},
     /* v677 tích điểm (tich_diem_ban): trang_thai '' chưa biết | 'cho' bàn chưa có
        hoá đơn | 'trong' hoá đơn còn đứng tên khách chung | 'gan' | 'khac'. */
     tv: {trang_thai: '', dangGan: false, loi: '', hoi: 0},
@@ -880,16 +887,23 @@ export function taoGoiBan(moiTruong, S) {
   /* ---------------- đơn của bàn và thanh toán (v642) ---------------- */
   function moDon() { if (cheDo.value !== 'goi' || !G.don.length) return false; G.moDon = true; void hoiTrangThai(true); void napUd(); return true; }
   function dongDon() { G.moDon = false; }
-  function moTra() {
-    if (cheDo.value !== 'goi' || !G.don.length) return false;
-    const c = G.tra;
-    G.moDon = false;
-    c.mo = true; c.loi = ''; c.xong = null;
+  /* Theo BÀN, không theo máy: máy chưa gọi món nào vẫn xem và trả được hoá đơn của bàn. */
+  function moTra(o) {
+    if (cheDo.value !== 'goi') return false;
+    const c = G.tra, tuDon = G.moDon;  /* Đơn của bàn vừa đọc ưu đãi rồi */
+    G.moDon = false; G.moGio = false; G.chuong.mo = false;
+    c.mo = true; c.loi = ''; c.xong = null; c.cach = 'ck'; c.khac = false; c.xemMon = false;
+    if (o && o.hoaDon) c.vat.mo = true;
     /* Mở lại bảng là đọc lại số tiền: bàn có thể vừa gọi thêm món. */
     c.ck.lan++; c.ck.info = null; c.ck.loi = ''; c.ck.tt = ''; c.ck.chep = ''; c.ck.dang = false;
     void hoiTrangThai(true);
+    void napCk();
+    /* Điểm và voucher dùng được thì bày ngay trước nút trả (anh Việt 01/01/2027). */
+    if (!tuDon && !(o && o.giuUd)) void napUd();
     return true;
   }
+  /* Mở, đóng phần tiền mặt và thẻ. Đóng thì về lại chuyển khoản. */
+  function traKhac(mo) { G.tra.khac = !!mo; chonCach(mo ? 'ban' : 'ck'); }
   function dongTra() { G.tra.mo = false; huyHen(henCk); henCk = null; }
   function chonCach(ma) {
     G.tra.cach = ma; G.tra.loi = '';
@@ -898,16 +912,14 @@ export function taoGoiBan(moiTruong, S) {
 
   /* ---------------- chuyển khoản ngay tại bàn (v678) ---------------- */
   let henCk = null;
-  async function napCk() {
+  async function napCk(hoaDon) {
     const c = G.tra, k = c.ck;
-    if (k.dang || cheDo.value !== 'goi') return null;
-    const hd = chuanHoaDon(c.hd);
-    if (!hd.ok) { k.loi = hd.cau; return null; }
+    if (cheDo.value !== 'goi') return null;
     /* Sổ mẫu lỗi loại 8: mỗi lần bấm một lượt; trả lời của lượt cũ đến muộn bị bỏ. */
     const lan = ++k.lan;
     k.dang = true; k.loi = '';
     let m = null;
-    try { m = await ghi('vagabond.ck_ban.thong_tin', Object.assign(thamBan(), {hd: hd.gt})); } catch (e) { m = null; }
+    try { m = await ghi('vagabond.ck_ban.thong_tin', Object.assign(thamBan(), hoaDon || {})); } catch (e) { m = null; }
     if (lan !== k.lan) return null;
     k.dang = false;
     if (!m || !m.ok) {
@@ -919,6 +931,21 @@ export function taoGoiBan(moiTruong, S) {
     henHoiCk();
     return m;
   }
+  /* Lưu hoá đơn công ty lên bill. Máy chủ kiểm lại mã số thuế, tên, địa chỉ, email. */
+  async function luuHd() {
+    const v = G.tra.vat;
+    if (v.luu === 'dang') return null;
+    const hd = chuanHoaDon(v.mst), mail = chuanHoaDon(v.mail);
+    v.loi = !hd.ok ? hd.cau : (!mail.ok || (mail.gt && !mail.gt.includes('@')) ? t('goi_ban_hd_mail_sai', 'Email chưa đúng dạng, ví dụ ketoan@congty.vn.')
+      : (!hd.gt && !mail.gt ? t('goi_ban_hd_trong', 'Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.') : ''));
+    if (v.loi) return null;
+    v.luu = 'dang';
+    const m = await napCk({hd: hd.gt, mail: mail.gt, ten: String(v.cty || '').trim(), dia_chi: String(v.dcCty || '').trim()});
+    v.luu = m && m.ok && Number(m.hd_luu) ? 'xong' : '';
+    if (!v.luu) v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
+    return m;
+  }
+  function suaHd() { G.tra.vat.luu = ''; G.tra.vat.loi = ''; }
   function henHoiCk() {
     huyHen(henCk); henCk = null;
     const c = G.tra;
@@ -981,7 +1008,7 @@ export function taoGoiBan(moiTruong, S) {
     if (c.dangGui || cheDo.value !== 'goi') return null;
     if (c.cach === 'ck') return c.ck.info ? hoiCk() : napCk();
     if (!CACH_TRA.some(x => x.ma === c.cach)) { c.loi = t('goi_ban_tra_chon', 'Quý khách chọn cách thanh toán.'); return null; }
-    const hd = chuanHoaDon(c.hd);
+    const hd = c.vat.mo ? chuanHoaDon(c.vat.mst || c.vat.mail) : {ok: true, gt: ''};
     if (!hd.ok) { c.loi = hd.cau; return null; }
     const chiTiet = chiTietTra(c.cach, hd.gt);
     const nonce = nonceTheo(c, LY_DO_GOI[1] + '|' + chiTiet);
@@ -1057,19 +1084,21 @@ export function taoGoiBan(moiTruong, S) {
     /* Mất mạng giữa chừng: máy chủ có thể đã trừ, đọc lại trước khi cho bấm tiếp. */
     if (!m) { const loi = c.loi; await napUd(); c.loi = loi; }
     await hoiTrangThai(true);
+    if (G.tra.mo) await napCk();
     c.dangGui = false;
     return m;
   }
+  /* Mở từ Đơn của bàn hoặc từ Thanh toán; đóng thì về đúng chỗ vừa mở. */
   function moUd() {
-    if (cheDo.value !== 'goi' || !G.don.length) return false;
-    G.moDon = false;
+    if (cheDo.value !== 'goi') return false;
     const c = G.ud;
+    c.ve = G.tra.mo ? 'tra' : 'don';
+    G.moDon = false; if (G.tra.mo) dongTra();
     c.mo = true; c.loi = ''; c.bao = ''; c.ma = '';
     void napUd();
     return true;
   }
-  /* Đóng thì về lại màn Đơn của bàn, nơi khách mở ưu đãi. */
-  function dongUd() { G.ud.mo = false; G.moDon = true; }
+  function dongUd() { G.ud.mo = false; if (G.ud.ve === 'tra') moTra({giuUd: true}); else G.moDon = true; }
   async function guiMaUd(kenh) {
     const c = G.ud;
     if (c.dangGui) return null;
@@ -1118,7 +1147,7 @@ export function taoGoiBan(moiTruong, S) {
       return m;
     }
     c.hienTai = m.chon || null;
-    c.mo = false; G.moDon = true;
+    dongUd();
     G.diem.lan++; G.diem.the = m.diem || null; G.diem.loi = '';
     toast(Number(m.tra_diem) > 0 ? t('goi_ban_ud_da_ap_diem', 'Đã trừ ưu đãi. Phần điểm vượt mức đã trả lại tài khoản của quý khách.') : t('goi_ban_ud_da_ap', 'Đã trừ ưu đãi vào hoá đơn của bàn.'));
     await hoiTrangThai(true);
@@ -1133,7 +1162,7 @@ export function taoGoiBan(moiTruong, S) {
     c.dangGui = false;
     if (!m || !m.ok) { c.loi = (m && m.cau) || t('goi_ban_ud_chua_bo', 'Chưa bỏ được ưu đãi. Quý khách thử lại.'); return m; }
     c.hienTai = null; c.chon = '';
-    c.mo = false; G.moDon = true;
+    dongUd();
     await hoiTrangThai(true);
     return m;
   }
@@ -1269,13 +1298,14 @@ export function taoGoiBan(moiTruong, S) {
   let luotDat = null;
   /* v727: gõ mã số thuế thì tra tên, địa chỉ công ty (cùng hàm máy chủ với trang Đặt bánh,
      vagabond.api.tra_mst). Lượt tra cũ về muộn sau khi khách đã gõ mã khác thì bỏ. */
-  let mstHenWeb = null, luotMstWeb = 0;
-  function traMstWeb() {
-    const w = G.web;
+  const mstTra = {hen: null, luot: 0}, mstWeb = {hen: null, luot: 0};
+  const traMstWeb = () => traMst(G.web, mstWeb);
+  const traMstBan = () => { suaHd(); G.tra.vat.tay = false; G.tra.vat.cty = ''; G.tra.vat.dcCty = ''; return traMst(G.tra.vat, mstTra); };
+  function traMst(w, o) {
     const raw = String(w.mst || '').replace(/[^0-9]/g, '');
     if (raw !== w.mst) w.mst = raw;
-    huyHen(mstHenWeb);
-    const luot = ++luotMstWeb;
+    huyHen(o.hen);
+    const luot = ++o.luot;
     if (raw.length !== 10 && raw.length !== 12 && raw.length !== 13) {
       w.mstLoai = T.soMst(raw) ? 'do' : '';
       w.mstBao = T.soMst(raw) ? t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.') : '';
@@ -1283,15 +1313,15 @@ export function taoGoiBan(moiTruong, S) {
     }
     w.mstLoai = ''; w.mstBao = t('dat_banh_6566710b9', 'Đang tra mã số thuế...');
     return new Promise(xong => {
-      mstHenWeb = hen(async () => {
+      o.hen = hen(async () => {
         let d = null;
         try { d = await doc('vagabond.api.tra_mst', {mst: raw}); } catch (e) { d = null; }
-        if (luot !== luotMstWeb) return xong(null);
+        if (luot !== o.luot) return xong(null);
         if (d && d.ok && d.ten) {
           w.cty = d.ten; w.dcCty = d.dia_chi || '';
           w.mstLoai = 'ok'; w.mstBao = t('dat_banh_0f9188544', 'Đã tìm thấy') + ' ' + d.ten + '.';
         } else {
-          w.mstLoai = ''; w.mstBao = t('dat_banh_179f87055', 'Không tra được mã số thuế này. Quý khách điền tay tên và địa chỉ công ty, kế toán sẽ kiểm tra lại.');
+          w.mstLoai = ''; w.tay = true; w.mstBao = t('dat_banh_179f87055', 'Không tra được mã số thuế này. Quý khách điền tay tên và địa chỉ công ty, kế toán sẽ kiểm tra lại.');
         }
         xong(d);
       }, 600);
@@ -1342,7 +1372,7 @@ export function taoGoiBan(moiTruong, S) {
   return {G, cheDo, nhanBan, soMon, tong, barMo, quayCua, toppingQuay, macDinh, kiemLink, conThem, daChon, coBangChon, bamThem, moBangChon, xemMon, slCua, bot, nhanNhiet, nhanBienThe, chonBienThe,
     xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, anhNhe, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
     chonTc, chonTp, chonGhiChu, ghiChuBan, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
-    moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra,
+    moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra, traKhac, luuHd, suaHd, traMstBan,
     chonCach, napCk, hoiCk, chepCk, moApp,
     vaoWifi, chepWifi, mayWifi,
     moUd, dongUd, napUd, ganTv, guiMaUd, suaSoUd, xacThucUd, dungUd, boUd, doiDiem, udHienTai};

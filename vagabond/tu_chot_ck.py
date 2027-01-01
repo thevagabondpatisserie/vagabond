@@ -189,8 +189,25 @@ def thu_chot(ten):
 		uu_dai_ban.sau_chot(si, kq_ud)
 		ban_hang._ghi_vet(si.name, "Tự chốt bill %s bằng %s: %s" % (ma, pt, dong), "hệ thống tự chốt khi tiền về")
 		_bao_quay(si, pt)
+		_xong_xin_tinh_tien(si)
 	frappe.db.commit()
 	return {"ok": 1, "pt": pt, "name": si.name, "ma": ma}
+
+
+def _xong_xin_tinh_tien(si):
+	"""v1369: bàn đã tự trả xong thì lời "Xin tính tiền" còn chờ của bàn tự
+	thành Đã xong, khỏi có người ra bàn thu tiền. Lời gọi khác giữ nguyên."""
+	try:
+		from vagabond import goi_mon_ban as g
+
+		ban = str(si.get("vgb_so_ban") or "").strip()
+		if not ban or not si.get("vgb_quay"):
+			return
+		for ma in frappe.get_all(g.DT_TG, filters={"diem": si.vgb_quay, "ban": ban, "ly_do": g.LY_DO_GOI[1],
+				"trang_thai": g.TG_CHO}, pluck="name", limit_page_length=0):
+			frappe.db.set_value(g.DT_TG, ma, {"trang_thai": g.TG_XONG, "xong_luc": now_datetime()})
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "tu_chot_ck: đóng lời xin tính tiền lỗi")
 
 
 def _bao_quay(si, pt):

@@ -11,6 +11,15 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1369
+- Khách chuyển khoản ngay tại bàn, bill tự chốt
+- Nhận đơn khách gọi món tại bàn qua QR
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách quét QR bấm Tính tiền là tự xem hoá đơn và trả ngay trên điện thoại, dùng luôn điểm và voucher. Gọi nhân viên là nút phụ. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Mới: Khách tự nhập mã số thuế và email tại bàn, hệ thống tra tên công ty rồi ghi vào bill. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Sửa: Chỗ báo bàn cần trợ giúp vẽ lại: mỗi việc một chip màu riêng, một bàn một thẻ, không còn tô đỏ cả thẻ. | Nhận đơn khách gọi món tại bàn qua QR
+Việc Sales / Quầy: Khách hỏi tính tiền thì chỉ khách bấm Tính tiền trên trang quét QR. Khách muốn trả tiền mặt hoặc thẻ mới mang bill, máy thẻ ra bàn. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn

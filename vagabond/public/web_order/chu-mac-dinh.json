@@ -5696,12 +5696,6 @@
     "mac_dinh": "Gọi món · {tien}",
     "nhieu_dong": true
   },
-  "goi_ban_thanh_toan": {
-    "ten": "Gọi món tại bàn: Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn {ban}.",
-    "nhieu_dong": true
-  },
   "goi_ban_ngoai_gio": {
     "ten": "Gọi món tại bàn: Quầy đang ngoài giờ mở cửa ({gio}). Quý khách xem món, quầy ",
     "nhom": "dat_banh",
@@ -5762,24 +5756,6 @@
     "mac_dinh": "Gọi thêm · {tien}",
     "nhieu_dong": true
   },
-  "goi_ban_cung_bill": {
-    "ten": "Gọi món tại bàn: Gọi thêm sẽ cộng vào cùng bill của bàn {ban}. Thanh toán tại qu",
-    "nhom": "dat_banh",
-    "mac_dinh": "Gọi thêm sẽ cộng vào cùng bill của bàn {ban}. Thanh toán tại quầy khi dùng xong, hoặc bấm Xin tính tiền để nhân viên mang bill ra bàn.",
-    "nhieu_dong": true
-  },
-  "goi_ban_chuong_nut": {
-    "ten": "Gọi món tại bàn: Gọi nhân viên",
-    "nhom": "dat_banh",
-    "mac_dinh": "Gọi nhân viên",
-    "nhieu_dong": true
-  },
-  "goi_ban_xin_tinh_tien": {
-    "ten": "Gọi món tại bàn: Xin tính tiền",
-    "nhom": "dat_banh",
-    "mac_dinh": "Xin tính tiền",
-    "nhieu_dong": true
-  },
   "goi_ban_e9f3a4b5c": {
     "ten": "Gọi món tại bàn: Gọi nhân viên · {ban}",
     "nhom": "dat_banh",
@@ -5790,18 +5766,6 @@
     "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} trong giây lát.",
     "nhom": "dat_banh",
     "mac_dinh": "Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} trong giây lát.",
-    "nhieu_dong": true
-  },
-  "goi_ban_chuong_qua_lau": {
-    "ten": "Gọi món tại bàn: Quá 3 phút chưa thấy, quý khách bấm lại hoặc nhắn Zalo.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Quá 3 phút chưa thấy, quý khách bấm lại hoặc nhắn Zalo.",
-    "nhieu_dong": true
-  },
-  "goi_ban_chuong_hoi": {
-    "ten": "Gọi món tại bàn: Quý khách cần gì? Nhân viên tới ngay.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Quý khách cần gì? Nhân viên tới ngay.",
     "nhieu_dong": true
   },
   "goi_ban_chuong_chi_tiet": {
@@ -5820,36 +5784,6 @@
     "ten": "Gọi món tại bàn: Mỗi bàn bấm được tối đa 3 lần trong 10 phút để tránh bấm nhầm.",
     "nhom": "dat_banh",
     "mac_dinh": "Mỗi bàn bấm được tối đa 3 lần trong 10 phút để tránh bấm nhầm.",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_1": {
-    "ten": "Gọi món tại bàn: Có việc cần hỏi, cần hỗ trợ tại bàn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Có việc cần hỏi, cần hỗ trợ tại bàn",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_2": {
-    "ten": "Gọi món tại bàn: Nhân viên mang bill ra, trả tại bàn hoặc tại quầy",
-    "nhom": "dat_banh",
-    "mac_dinh": "Nhân viên mang bill ra, trả tại bàn hoặc tại quầy",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_3": {
-    "ten": "Gọi món tại bàn: Miễn phí",
-    "nhom": "dat_banh",
-    "mac_dinh": "Miễn phí",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_4": {
-    "ten": "Gọi món tại bàn: Nhân viên mang ra bàn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Nhân viên mang ra bàn",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_5": {
-    "ten": "Gọi món tại bàn: Gõ vài chữ cho quầy",
-    "nhom": "dat_banh",
-    "mac_dinh": "Gõ vài chữ cho quầy",
     "nhieu_dong": true
   },
   "goi_ban_tp_toi_da": {
@@ -5966,12 +5900,6 @@
     "mac_dinh": "Thanh toán",
     "nhieu_dong": true
   },
-  "goi_ban_tra_xong_ban": {
-    "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Nhân viên mang bill ra bàn {ban} trong giây lát.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Đã báo quầy lúc {gio}. Nhân viên mang bill ra bàn {ban} trong giây lát.",
-    "nhieu_dong": true
-  },
   "goi_ban_tra_xong_quay": {
     "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Quý khách ra quầy, báo bàn {ban} với thu ngân.",
     "nhom": "dat_banh",
@@ -5984,34 +5912,10 @@
     "mac_dinh": "Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.",
     "nhieu_dong": true
   },
-  "goi_ban_tra_hd": {
-    "ten": "Gọi món tại bàn: Xuất hoá đơn điện tử (không bắt buộc)",
-    "nhom": "dat_banh",
-    "mac_dinh": "Xuất hoá đơn điện tử (không bắt buộc)",
-    "nhieu_dong": true
-  },
-  "goi_ban_tra_hd_goi": {
-    "ten": "Gọi món tại bàn: Mã số thuế hoặc email nhận hoá đơn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Mã số thuế hoặc email nhận hoá đơn",
-    "nhieu_dong": true
-  },
-  "goi_ban_tra_hd_phu": {
-    "ten": "Gọi món tại bàn: Có mã số thuế thì thu ngân hỏi thêm tên công ty khi in bill.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Có mã số thuế thì thu ngân hỏi thêm tên công ty khi in bill.",
-    "nhieu_dong": true
-  },
   "goi_ban_tra_chua_online": {
     "ten": "Gọi món tại bàn: Thanh toán online ngay tại bàn sẽ mở sau. Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.",
     "nhom": "dat_banh",
     "mac_dinh": "Thanh toán online ngay tại bàn sẽ mở sau. Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.",
-    "nhieu_dong": true
-  },
-  "goi_ban_tra_gui": {
-    "ten": "Gọi món tại bàn: Báo quầy tính tiền",
-    "nhom": "dat_banh",
-    "mac_dinh": "Báo quầy tính tiền",
     "nhieu_dong": true
   },
   "goi_ban_luot": {
@@ -8529,16 +8433,6 @@
     "nhom": "dat_banh",
     "mac_dinh": "Tích điểm cho {sdt}"
   },
-  "goi_ban_sec_cach": {
-    "ten": "Gọi món tại bàn: mục 01 của Thanh toán",
-    "nhom": "dat_banh",
-    "mac_dinh": "Cách thanh toán"
-  },
-  "goi_ban_sec_hd": {
-    "ten": "Gọi món tại bàn: mục 02 của Thanh toán",
-    "nhom": "dat_banh",
-    "mac_dinh": "Hoá đơn điện tử"
-  },
   "goi_ban_club_gan": {
     "ten": "Gọi món tại bàn: câu đã gắn số",
     "nhom": "dat_banh",
@@ -8605,12 +8499,6 @@
     "ten": "Gọi món tại bàn: Đã chép nội dung chuyển khoản",
     "nhom": "dat_banh",
     "mac_dinh": "Đã chép nội dung chuyển khoản",
-    "nhieu_dong": true
-  },
-  "goi_ban_sec_ck": {
-    "ten": "Gọi món tại bàn: Chuyển khoản",
-    "nhom": "dat_banh",
-    "mac_dinh": "Chuyển khoản",
     "nhieu_dong": true
   },
   "goi_ban_ck_buoc": {
@@ -8737,12 +8625,6 @@
     "ten": "Gọi món tại bàn: Kiểm tra tiền về",
     "nhom": "dat_banh",
     "mac_dinh": "Kiểm tra tiền về",
-    "nhieu_dong": true
-  },
-  "goi_ban_ck_lay": {
-    "ten": "Gọi món tại bàn: Hiện cách chuyển khoản",
-    "nhom": "dat_banh",
-    "mac_dinh": "Hiện cách chuyển khoản",
     "nhieu_dong": true
   },
   "hoi_bo_chiec_sua": {
@@ -11662,5 +11544,275 @@
     "ten": "Hộ chiếu bánh: số phần quà đã nhận",
     "nhom": "thanh_vien",
     "mac_dinh": "Đã nhận {so} phần quà"
+  },
+  "goi_ban_hd_mail_sai": {
+    "ten": "Gọi món tại bàn: Email chưa đúng dạng, ví dụ ketoan@congty.vn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Email chưa đúng dạng, ví dụ ketoan@congty.vn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_trong": {
+    "ten": "Gọi món tại bàn: Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_loi": {
+    "ten": "Gọi món tại bàn: Chưa lưu được thông tin hoá đơn. Quý khách thử lại.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chưa lưu được thông tin hoá đơn. Quý khách thử lại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_cung_bill_1369": {
+    "ten": "Gọi món tại bàn: Gọi thêm sẽ cộng vào cùng hoá đơn của bàn {ban}. Dùng xong, quý",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi thêm sẽ cộng vào cùng hoá đơn của bàn {ban}. Dùng xong, quý khách bấm Tính tiền để thanh toán trên điện thoại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_thanh_toan_1369": {
+    "ten": "Gọi món tại bàn: Nhân viên mang món ra bàn {ban}. Dùng xong, quý khách thanh toá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhân viên mang món ra bàn {ban}. Dùng xong, quý khách thanh toán trên điện thoại này.",
+    "nhieu_dong": true
+  },
+  "goi_ban_tro_giup": {
+    "ten": "Gọi món tại bàn: Trợ giúp",
+    "nhom": "dat_banh",
+    "mac_dinh": "Trợ giúp",
+    "nhieu_dong": true
+  },
+  "goi_ban_tinh_tien": {
+    "ten": "Gọi món tại bàn: Tính tiền",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tính tiền",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_xong_ban_1369": {
+    "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} thu tiền trong g",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} thu tiền trong giây lát.",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_con_cho": {
+    "ten": "Gọi món tại bàn: Còn {n} lượt gọi đang chờ quầy nhận, chưa có trong số tiền này.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Còn {n} lượt gọi đang chờ quầy nhận, chưa có trong số tiền này. Quý khách nên chờ quầy nhận rồi thanh toán một lần.",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_an_mon": {
+    "ten": "Gọi món tại bàn: Thu gọn hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Thu gọn hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_xem_mon": {
+    "ten": "Gọi món tại bàn: Xem {n} món trong hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem {n} món trong hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_giam": {
+    "ten": "Gọi món tại bàn: Ưu đãi, điểm đã trừ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Ưu đãi, điểm đã trừ",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_truoc": {
+    "ten": "Gọi món tại bàn: Điền trước khi thanh toán, hoá đơn điện tử gửi vào email",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điền trước khi thanh toán, hoá đơn điện tử gửi vào email",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_da_luu": {
+    "ten": "Gọi món tại bàn: Đã ghi thông tin hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã ghi thông tin hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_sua": {
+    "ten": "Gọi món tại bàn: Sửa thông tin",
+    "nhom": "dat_banh",
+    "mac_dinh": "Sửa thông tin",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_luu": {
+    "ten": "Gọi món tại bàn: Lưu thông tin hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Lưu thông tin hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_sec_khac": {
+    "ten": "Gọi món tại bàn: Tiền mặt hoặc thẻ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tiền mặt hoặc thẻ",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ve_ck": {
+    "ten": "Gọi món tại bàn: Chuyển khoản ngay, không phải chờ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chuyển khoản ngay, không phải chờ",
+    "nhieu_dong": true
+  },
+  "goi_ban_ck_dang": {
+    "ten": "Gọi món tại bàn: Đang lấy hoá đơn của bàn...",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang lấy hoá đơn của bàn...",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_khac": {
+    "ten": "Gọi món tại bàn: Gọi nhân viên, trả tiền mặt hoặc thẻ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi nhân viên, trả tiền mặt hoặc thẻ",
+    "nhieu_dong": true
+  },
+  "goi_ban_bar_ban_tien": {
+    "ten": "Gọi món tại bàn: Bàn {ban} · {tien}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bàn {ban} · {tien}",
+    "nhieu_dong": true
+  },
+  "goi_ban_bar_moi_tra": {
+    "ten": "Gọi món tại bàn: Tự trả, dùng điểm, voucher",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tự trả, dùng điểm, voucher",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ud": {
+    "ten": "Gọi món tại bàn: Điểm và voucher",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm và voucher",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ud_moi": {
+    "ten": "Gọi món tại bàn: Đăng nhập thành viên, trừ thẳng vào hoá đơn này",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đăng nhập thành viên, trừ thẳng vào hoá đơn này",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ud_mo": {
+    "ten": "Gọi món tại bàn: Dùng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng",
+    "nhieu_dong": true
+  },
+  "goi_ban_chuong_qua_lau_1369": {
+    "ten": "Gọi món tại bàn: Quá 3 phút chưa thấy nhân viên, quý khách vui lòng bấm lại.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quá 3 phút chưa thấy nhân viên, quý khách vui lòng bấm lại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_may": {
+    "ten": "Gọi món tại bàn: Làm ngay trên điện thoại",
+    "nhom": "dat_banh",
+    "mac_dinh": "Làm ngay trên điện thoại",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_nguoi": {
+    "ten": "Gọi món tại bàn: Cần nhân viên tới bàn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Cần nhân viên tới bàn",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_tra": {
+    "ten": "Gọi món tại bàn: Xem hoá đơn, dùng điểm, voucher rồi thanh toán",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem hoá đơn, dùng điểm, voucher rồi thanh toán",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_hd": {
+    "ten": "Gọi món tại bàn: Hoá đơn công ty",
+    "nhom": "dat_banh",
+    "mac_dinh": "Hoá đơn công ty",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_hd_phu": {
+    "ten": "Gọi món tại bàn: Nhập mã số thuế, hệ thống tự tra tên",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhập mã số thuế, hệ thống tự tra tên",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_don": {
+    "ten": "Gọi món tại bàn: Món đã gọi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Món đã gọi",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_don_phu": {
+    "ten": "Gọi món tại bàn: Xem quầy đã nhận món chưa",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem quầy đã nhận món chưa",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi": {
+    "ten": "Gọi món tại bàn: Wifi {ten}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi {ten}",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi_mo": {
+    "ten": "Gọi món tại bàn: Không cần mật khẩu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Không cần mật khẩu",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi_xong": {
+    "ten": "Gọi món tại bàn: Đã chép mật khẩu {mk}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã chép mật khẩu {mk}",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi_mk": {
+    "ten": "Gọi món tại bàn: Mật khẩu: {mk}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mật khẩu: {mk}",
+    "nhieu_dong": true
+  },
+  "goi_ban_da_tra": {
+    "ten": "Gọi món tại bàn: Đã thanh toán",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã thanh toán",
+    "nhieu_dong": true
+  },
+  "goi_ban_ck_lai": {
+    "ten": "Gọi món tại bàn: Thử lại",
+    "nhom": "dat_banh",
+    "mac_dinh": "Thử lại",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_goi_nv": {
+    "ten": "Gọi món tại bàn: Gọi nhân viên tới thu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi nhân viên tới thu",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_bao_quay": {
+    "ten": "Gọi món tại bàn: Báo quầy chuẩn bị",
+    "nhom": "dat_banh",
+    "mac_dinh": "Báo quầy chuẩn bị",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_nv": {
+    "ten": "Gọi món tại bàn: Gọi nhân viên",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi nhân viên",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_nuoc": {
+    "ten": "Gọi món tại bàn: Nước lọc, đá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nước lọc, đá",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_dao": {
+    "ten": "Gọi món tại bàn: Dao nĩa, khăn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dao nĩa, khăn",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_khac": {
+    "ten": "Gọi món tại bàn: Việc khác",
+    "nhom": "dat_banh",
+    "mac_dinh": "Việc khác",
+    "nhieu_dong": true
   }
 }

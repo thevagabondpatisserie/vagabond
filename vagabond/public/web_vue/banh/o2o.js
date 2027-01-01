@@ -65,7 +65,7 @@ export const ManO2o = {
   <div class="oo-dau" id="gbDau">
     <img class="oo-logo" v-if="logo" :src="logo" :alt="t('dat_banh_913466c0d','The Vagabond Pâtisserie')">
     <div class="oo-ban"><b>{{ t('goi_ban_ban','Bàn') }} {{ G.ban.ban }}</b><small>{{ G.ban.ten }}</small></div>
-    <button type="button" class="oo-chuong" id="gbChuongNut" v-if="gb.cheDo.value==='goi'" @click="gb.moChuong('')"><bieu-tuong ten="chuong"/><span>{{ t('goi_ban_chuong_nut','Gọi nhân viên') }}</span></button>
+    <button type="button" class="oo-chuong" id="gbChuongNut" v-if="gb.cheDo.value==='goi'" @click="gb.moChuong('')"><bieu-tuong ten="chuong"/><span>{{ t('goi_ban_tro_giup','Trợ giúp') }}</span></button>
   </div>
   <div class="oo-dong" id="gbNgoaiGio" v-if="gb.cheDo.value==='dong'" role="status">{{ t('goi_ban_ngoai_gio','Quầy đang ngoài giờ mở cửa ({gio}). Quý khách xem món, quầy mở cửa thì gọi được.',{gio: G.ban.gio || ''}) }}</div>
   <h1 class="oo-chao">{{ t('o2o_chao','Lựa bánh gì đây cho tâm trạng hôm nay?') }}</h1>

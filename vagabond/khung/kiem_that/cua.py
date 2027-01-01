@@ -557,3 +557,6 @@ from vagabond.khung.kiem_that import thu_can_ba_lan_1343  # noqa: F401,E402
 
 # v1349 app ngưng đúng giờ vào ca thì tính đúng giờ.
 from vagabond.khung.kiem_that import thu_app_ngung_1342  # noqa: F401,E402
+
+# v1369 bàn tự tính tiền: khách khai hoá đơn công ty, chốt xong lời xin tính tiền tự xong.
+from vagabond.khung.kiem_that import thu_tu_tinh_tien_1369  # noqa: F401,E402
