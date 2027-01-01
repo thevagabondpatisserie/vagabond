@@ -1008,6 +1008,7 @@ Một chương trình học chung cho mọi nhân viên, không chia theo bộ p
 
 **Lưu ý**
 - Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Có món mới thì mục Món mới nằm ngay đầu màn, bấm vào để trả lời ba câu về món đó.
 - Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
 - Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
 - Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
@@ -1944,29 +1945,40 @@ Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc c
 - Quản lý ghim trong bộ phận mình phụ trách, tin cả công ty do giám đốc ghim. Không ghi tiền, lương lên bảng.
 
 ## Món mới: thẻ món, ba câu hỏi và việc mở bán
-Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thành phần, ngày mở bán, việc mở bán, ra mắt món
+Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thành phần, ngày mở bán, ra mắt món
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên | Nhân sự, Bảng thông báo, tờ Món mới, hoặc Pâtisserie University | [[Trả lời 3 câu hỏi]] |
-| Bếp, Thu mua, Marketing, Sales | Thẻ món, mục Việc để mở bán | Nút ở từng bước |
 
 **Các bước**
 1. Kế toán duyệt mã xong, tờ Món mới tự lên bảng. Bấm vào để xem hình, mã, giá từng size, thành phần.
 2. Bấm [[Trả lời 3 câu hỏi]] để sang Pâtisserie University: chọn tên và mã, chọn thành phần, chọn giá. Đúng cả ba thì tờ thôi lắc. Sai thì xem đáp án, ngày mai trả lời lại.
-3. Mục Việc để mở bán: việc nền vàng là việc của bạn, chia sẵn từng bước. Dấu chấm than đỏ là còn phải làm, dấu tích xanh là xong. Bấm nút ở bước nào thì phiếu của bước đó mở ra, món đã điền sẵn; soát lại rồi gửi. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]] để giao người khác.
-4. Thu mua: mỗi hộp, đế, túi ghi nên đặt thêm bao nhiêu, đặt trễ nhất ngày nào, còn bao nhiêu, lần trước mua của ai. Bấm [[Lập yêu cầu mua]] để xin một lần các thứ đang thiếu.
-5. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
+3. Kéo xuống mục Việc để mở bán: việc nền vàng là việc của bạn.
 
 **Lưu ý**
-- Công thức, ảnh món, bánh trên web, bài đăng: hệ thống tự kiểm và tự đánh dấu, không có nút Đã xong.
-- 9 giờ sáng hệ thống nhắc riêng người phụ trách, từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý bộ phận, trễ 3 ngày thêm giám đốc. Hệ thống chỉ nhắc, không chặn bán.
-- Hộp, đế gợi ý theo món cùng nhóm, cùng size đang dùng. Dòng ghi Tên ghi cùng số đo thì mở hàng xem có vừa bánh không rồi mới đặt.
-- Hệ thống không tự gửi phiếu nào. [[Soạn bài]] tạo bài nháp, [[Đưa vào web]] tạo bánh trong trình biên tập, khách chưa thấy.
-- Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
 - Người đề xuất, Kế toán bấm [[Dời ngày]] để đổi ngày mở bán, hạn các việc chưa xong đổi theo.
-- Món có thêm size: công thức, ảnh, hộp đế tem, mở bán trên app đang Đã xong sẽ mở lại để làm tiếp cho mã mới.
 - Phiếu có mã từ trước: mở phiếu, bấm [[Báo món này cho cả công ty]].
+
+## Việc mở bán món mới: từng bước và phiếu phải mở
+Từ khoá: việc mở bán, hộp đế tem, yêu cầu mua hộp, đưa món lên web, soạn bài món mới, nếm thử, mở bán GrabFood
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Thu mua, Marketing, Sales | Thẻ Món mới, mục Việc để mở bán | Nút ở từng bước |
+
+**Các bước**
+1. Dấu chấm than đỏ là bước còn phải làm, dấu tích xanh là xong. Bấm nút ở bước nào thì phiếu của bước đó mở ra, món đã điền sẵn; soát lại rồi gửi.
+2. Thu mua: mỗi hộp, đế, túi ghi nên đặt thêm bao nhiêu, trễ nhất ngày nào, lần trước mua của ai. Bấm [[Lập yêu cầu mua]] để xin một lần các thứ đang thiếu.
+3. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]]. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
+
+**Lưu ý**
+- Công thức, ảnh, web, bài đăng: hệ thống tự đánh dấu, không có nút Đã xong.
+- Hệ thống không tự gửi phiếu nào. [[Soạn bài]] tạo bài nháp, [[Đưa vào web]] tạo bánh trong trình biên tập, khách chưa thấy.
+- Dòng ghi Tên ghi cùng số đo thì mở hàng xem có vừa bánh không rồi mới đặt.
+- 9 giờ sáng nhắc người phụ trách từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý, trễ 3 ngày thêm giám đốc. Chỉ nhắc, không chặn bán.
+- Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
+- Món thêm size: công thức, ảnh, hộp đế tem, mở bán trên app mở lại để làm cho mã mới.
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không
 Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy
