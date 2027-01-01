@@ -33,13 +33,30 @@ Thêm phân hệ khoá `RD` vào `PHAN_HE`, địa chỉ `/phan-he-rd`. Các ô 
 ### 3.2 Mở rộng phiếu món thử thành mạch từ ý tưởng tới bán
 Phiếu `Vagabond Gia Thu` là hồ sơ của món thử: ý tưởng, các lần thử, kết quả nếm, tiền hàng. Nội dung công thức KHÔNG giữ ở đây, vì phiếu này chỉ có dòng nguyên liệu phẳng (`gia_von_tam.chuan_phieu`), không có công thức con và lượng theo size. Công thức nằm ở một phiếu Đề xuất công thức còn Nháp, nối với món thử.
 
-1. Trạng thái: Ý tưởng, Đang thử, Chờ nếm, Đạt, Tạm gác. Ý tưởng chỉ cần tên và một ảnh hoặc một dòng ghi.
-2. Công thức: chụp trang sổ hoặc nhập như Đề xuất công thức hiện nay, máy lưu Nháp. Mỗi món thử một nháp, dùng suốt các lần thử.
-3. Lần thử: ngày, số mẻ, ảnh, nhận xét, kèm bản chụp nội dung công thức lúc đó để xem lại lần trước khác gì.
-4. Bấm "Lấy hàng để thử": máy soạn phiếu Xuất dùng nội bộ nháp, mục đích `rnd`, từ nguyên liệu của lần thử. Quản lý kho vẫn ghi sổ như hiện nay. Nguyên liệu chưa có mã thì mở Yêu cầu mua hàng phát sinh điền sẵn.
-5. Bếp trưởng nếm: Đạt, Sửa tiếp, Tạm gác, kèm một câu nhận xét.
-6. Đạt thì phiếu Đề xuất công thức nháp đã đủ nội dung, người làm R&D xem lại rồi bấm gửi. Đề xuất món mới mở biểu mẫu điền sẵn tên, thành phần, size; người đề xuất điền giá từng size rồi tự bấm gửi. Máy không tự gửi phiếu nào.
-7. Mỗi món thử thấy đã tốn bao nhiêu tiền hàng, cộng theo tháng.
+Bổ sung 01/01/2027, anh Việt: bếp "chỉ cần ghi giấy rồi chụp thôi", xuất kho cũng ghi giấy, máy "tự lấy giấy ở trong nhóm Zalo cũng được" và "gợi ý được lần thử tiếp theo nên sửa công thức như thế nào dựa trên những cái công thức trước đấy". Vì vậy mạch dưới đây không bắt bếp bấm gì trên app.
+
+1. **Tờ thử món.** Một tờ giấy cho một lần thử: tên món, nguyên liệu và số cân, cách làm khác lần trước, ra được bao nhiêu, năm hàng nếm đánh dấu (ngọt, chua, béo, nhân, vỏ), bếp trưởng chốt Đạt, Sửa tiếp hay Bỏ món. Sổ tay, giấy trắng cũng nhận: tối thiểu tên món, nguyên liệu và số cân.
+2. **Lấy ảnh.** Mở rộng đường `giay_bep_zalo` đang đọc các nhóm đã được chọn, trong đó có nhóm Lab: thêm loại tờ `thu_mon`, khi nhận ra thì giao cho `doc_so_cong_thuc` đọc nguyên liệu và số cân. Không thêm nhóm, không đọc chữ trong chat. Nút chụp trên app giữ để dự phòng. Ảnh tờ thử giữ theo món thử, không xoá sau 14 ngày như giấy bếp.
+3. **Xếp đúng món, đúng lần.** Tờ in sẵn mang mã món thử. Giấy trắng thì khớp theo tên; khớp không chắc thì để ở mục Chưa rõ món nào, không tự gộp. Ảnh gửi lại thì thay tờ cũ, không tính thành lần mới.
+4. **Công thức.** Mỗi món thử nối với một phiếu Đề xuất công thức còn Nháp. Mỗi lần thử giữ bản chụp số đã đọc, máy so với lần trước và ghi chỗ khác nhau.
+5. **Xuất kho.** Từ cột Cân thật và kho đã đánh dấu, máy soạn phiếu Xuất dùng nội bộ nháp, mục đích `rnd`. Quản lý kho vẫn là người ghi sổ, mỗi ngày một lượt. Bếp không lập phiếu.
+6. **Gợi ý lần sau.** Xem mục 3.3.
+7. **Món đạt.** Bếp trưởng đánh dấu Đạt và ký trên giấy. Máy điền sẵn Đề xuất công thức và Đề xuất món mới; người gửi vẫn là người bấm. Các thông tin chốt một lần lúc này: tên, size, công thức, dị ứng, bảo quản và hạn dùng, hộp, ảnh, câu tả vị, giá, kênh bán, ngày mở bán.
+8. Tiền hàng thử của mỗi món và cộng theo tháng lấy từ phiếu xuất đã ghi sổ.
+
+### 3.3 Máy gợi ý lần thử sau
+- Đầu vào: mọi lần thử của món (số cân, cách làm, kết quả nếm), cộng công thức đang bán cùng loại của tiệm.
+- Đầu ra: nhiều nhất hai chỗ nên đổi, số cũ thành số mới, lý do dẫn về đúng lần thử nào. Các nguyên liệu khác giữ nguyên để biết nhờ đâu mà khác.
+- Máy chủ tính, không để AI tự tính: tỷ lệ so với tổng mẻ, chênh giữa hai lần, giá vốn. Gợi ý ra nguyên liệu không có trong công thức hoặc đổi quá xa các lần đã thử thì bỏ.
+- Báo khi thử lại đúng công thức cũ: "Lần này giống lần 2, hôm đó chê quá ngọt".
+- Mới có một lần thử, hoặc tờ không ghi kết quả nếm, thì nói chưa đủ dữ liệu, không gợi ý.
+- Gợi ý chỉ in lên tờ thử lần sau. Bếp quyết định, cột Cân thật mới là số được ghi nhận.
+
+### 3.4 Nơi khác làm thế nào
+- Mondelez (Oreo): người đặt vị, chi phí, yêu cầu dinh dưỡng; máy đưa công thức; người nếm, kết quả nếm nạp lại để máy sửa tiếp. Theo Fast Company, đã dùng ở hơn 70 dự án, nhanh hơn hai tới năm lần; việc nếm vẫn do người làm. Nguồn: fastcompany.com/91248565
+- Google thử với bánh quy: mỗi mẻ được chấm điểm, máy chỉnh lượng nguyên liệu cho mẻ sau; giai đoạn làm với đầu bếp mất 59 mẻ trong hai tháng. Nguồn: blog.google/technology/research/makings-smart-cookie
+- AKA Foods: gom công thức cũ, kết quả nếm vào một kho, mỗi vòng nếm nuôi vòng sau, việc gì cũng chờ người duyệt. Nguồn: vegconomist.com, bài AKA Atlas
+- Rút ra: giá trị nằm ở chỗ lần nào cũng có số cân đi kèm kết quả nếm. Tối ưu bằng thống kê như Google cần vài chục mẻ, tiệm thử vài lần một món nên dùng cách so các lần trước và đổi ít chỗ.
 
 Màn mới: không. Chỗ mới là phân hệ `RD` và các ô nhập mới trên phiếu món thử đang có; anh Việt chọn trước khi làm.
 
@@ -50,8 +67,8 @@ Màn mới: không. Chỗ mới là phân hệ `RD` và các ô nhập mới tr�
 - PR #1396 giữ phần sau khi có mã. Phân hệ R&D dừng ở lúc gửi đề xuất.
 
 ## 5. Chia đợt
-- Đợt 1: nút phân hệ, mở quyền thẻ Món thử cho R&D, nối lấy hàng vào món thử.
-- Đợt 2: nối nháp công thức, lần thử, nếm duyệt, mở sẵn hai đề xuất, tiền thử theo tháng.
+- Đợt 1: nút phân hệ, tờ thử món, đọc ảnh từ nhóm Zalo thành các lần thử, soạn phiếu xuất nháp.
+- Đợt 2: máy gợi ý lần sau và in lên tờ thử, điền sẵn hai đề xuất, tiền thử theo tháng. Cần có vài tờ thật đọc đúng ở đợt 1 rồi mới bật gợi ý.
 
 ## 6. Kết quả bàn
 Vòng 1, Codex chỉ hai điểm, đã kiểm với mã và đều đúng: phiếu món thử không giữ được công thức con và size; Đề xuất món mới không có trạng thái nháp. Mục 3.2 đã sửa theo.
@@ -62,4 +79,8 @@ Các câu còn lại, hướng đề nghị:
 3. Không trừ kho hai lần: mỗi lần thử giữ mã phiếu xuất của nó, soạn phiếu trong khoá dòng. Phiếu còn nháp thì mở lại đúng phiếu đó; đã ghi sổ thì muốn lấy thêm phải tạo phiếu bổ sung có chủ ý; đã bỏ hoặc huỷ thì soạn được phiếu khác.
 4. Tiền hàng thử: cộng giá trị các phiếu xuất ĐÃ GHI SỔ nối với lần thử, không lấy số ước tính. Phiếu nháp ghi rõ chờ kho ghi sổ.
 5. Lần thử để ở bảng con của món thử, mỗi dòng giữ bản chụp công thức; không lập thêm loại phiếu.
-6. Ít thao tác: bắt buộc duy nhất là tên món. Lần thử mới chép từ lần trước.
+6. Ít thao tác: bếp chỉ ghi giấy và chụp.
+
+Số đọc trên site ngày 01/01/2027: chưa có phiếu Xuất dùng nội bộ nào mục đích mẫu thử. Người R&D nhận ra theo phòng ban của tài khoản app.
+
+Nhờ Codex phản biện phần mới (3.2, 3.3): đọc nhầm số cân rồi soạn phiếu xuất thì chặn ở đâu; một ảnh có nhiều món; tờ gửi lại sau khi phiếu xuất đã ghi sổ; tên món viết khác nhau giữa các lần; AI gợi ý sai thì có đường nào lọt vào công thức thật không.
