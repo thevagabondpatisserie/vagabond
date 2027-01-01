@@ -854,6 +854,9 @@ def _ap_dung(doc):
 		frappe.db.set_value(L, doc.lich_ca, "trang_thai", cc.DA_GUI)
 	elif doc.loai == "thiet_bi":
 		frappe.db.set_value(cc.DT_TB, doc.thiet_bi, "trang_thai", "Đã duyệt")
+		# v1337: lượt đã bấm trên máy này trong lúc chờ: đủ Wifi, ảnh thì hệ thống tự duyệt luôn, giữ nguyên giờ bấm.
+		from vagabond import tu_duyet_cham
+		tu_duyet_cham.xep_chay()
 	elif doc.loai == "khuon_mat":
 		from vagabond import ho_so_nhan_su as hs_m
 		ma = frappe.db.get_value(hs_m.DT, {"nhan_vien": doc.nhan_vien}, "name")
@@ -949,6 +952,26 @@ def _ap_bo_sung(doc):
 		doc.lich_ca = l.name
 
 
+def _tu_choi_luot_cua_may(doc):
+	"""v1337: máy bị từ chối thì các lượt bấm trên máy đó đang chờ cũng bị từ chối, bỏ giờ khỏi ca. Lượt người duyệt đã
+	duyệt riêng thì giữ. Khoá đơn rồi khoá dòng lịch, cùng thứ tự với tu_duyet_cham._mot."""
+	ma_tb = frappe.db.get_value(cc.DT_TB, doc.thiet_bi, "ma")
+	luot = frappe.get_all(cc.DT_LUOT, filters={"nhan_vien": doc.nhan_vien, "thiet_bi": ma_tb, "cho_xac_nhan": 1}, pluck="name", limit_page_length=0) if ma_tb else []
+	for ma in frappe.get_all(DT, filters={"loai": "xac_nhan", "trang_thai": CHO_DUYET, "luot_cham": ["in", luot or [""]]}, pluck="name",
+			order_by="creation asc", limit_page_length=0):
+		d = _doc_khoa(ma)
+		if d.trang_thai != CHO_DUYET:
+			continue
+		frappe.db.sql("select name from `tab%s` where name=%%s for update" % cc.DT_LICH, (d.lich_ca,))
+		d.ly_do_tu_choi = "Điện thoại đã bấm bị từ chối: %s" % (doc.ly_do_tu_choi or "")
+		_khi_tu_choi(d)
+		d.trang_thai = TU_CHOI
+		d.ban_luu = int(d.ban_luu or 0) + 1
+		_nk(d, "Từ chối", d.ly_do_tu_choi)
+		d.flags.vgb_yc = True
+		d.save(ignore_permissions=True)
+
+
 def _khi_tu_choi(doc):
 	"""Từ chối ca phát sinh thì huỷ dòng; từ chối thiết bị thì đánh dấu Từ chối; từ chối xác nhận
 	lượt chấm thì bỏ giờ của lượt đó khỏi ca; từ chối ảnh khuôn mặt thì để nhân viên chụp lại."""
@@ -956,6 +979,7 @@ def _khi_tu_choi(doc):
 		frappe.db.set_value(cc.DT_LICH, doc.lich_ca, "trang_thai", cc.HUY)
 	elif doc.loai == "thiet_bi":
 		frappe.db.set_value(cc.DT_TB, doc.thiet_bi, "trang_thai", "Từ chối")
+		_tu_choi_luot_cua_may(doc)
 	elif doc.loai == "khuon_mat":
 		from vagabond import ho_so_nhan_su as hs_m
 		ma = frappe.db.get_value(hs_m.DT, {"nhan_vien": doc.nhan_vien}, "name")

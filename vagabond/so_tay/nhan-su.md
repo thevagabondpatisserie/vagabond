@@ -772,7 +772,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 **Lưu ý**
 - Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
-- Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
+- Báo thiết bị mới thì cứ bấm, giờ vẫn được ghi.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
@@ -1209,6 +1209,8 @@ Từ khoá: thiết bị mới, đổi thiết bị, ghim app, màn hình chính
 **Lưu ý**
 - iPhone nhận lại được máy cũ từ iOS 17.2. iPhone cũ hơn, hoặc đổi trình duyệt (ví dụ từ Zalo sang Safari), thì vẫn phải duyệt một lần.
 - Hệ thống không tự duyệt khi chỉ giống loại máy, vì hai người có thể dùng cùng loại điện thoại.
+- Trong lúc chờ duyệt, nhân viên vẫn bấm [[Vào ca]], [[Ra ca]] bình thường, giờ bấm được giữ. Duyệt điện thoại xong thì lượt đúng Wifi tự được tính, không phải bấm lại.
+- Từ chối điện thoại thì các lượt đang chờ của điện thoại đó bị bỏ. Sai Wifi thì nối Wifi rồi bấm lại.
 
 ## Lượt chấm chờ duyệt, hệ thống tự duyệt
 Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công

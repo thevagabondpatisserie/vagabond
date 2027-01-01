@@ -700,8 +700,9 @@ CAU_NOI_WIFI = "Chưa vào Wifi công ty. Nối Wifi rồi hãy bấm: bấm lú
 CHU_4G = "4G có định vị"
 CAU_4G_VT = "Chưa lấy được định vị. Bật định vị cho app rồi bấm lại, không có định vị thì lượt chấm chờ quản lý duyệt."
 CAU_4G_XA = "Vào ca bằng 4G thì phải đang ở điểm làm. Ở xa thì lượt chấm chờ quản lý duyệt."
-CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."
-CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt."
+CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị, giờ bấm vẫn được ghi."
+CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt. Cứ bấm chấm công, giờ bấm vẫn được ghi."
+LY_DO_TB = "điện thoại mới chờ duyệt"     # lượt bấm trên máy chờ duyệt: ghi giờ, duyệt máy xong thì tự tính
 
 def cach_chu(m):
 	"""THUẦN: khoảng cách cho người đọc: 180 m, 2,3 km."""
@@ -831,6 +832,8 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 			dk.append({"k": "thiet_bi", "ok": 1, "chu": "Thiết bị đúng", "cach": ""})
 		elif tb_tt == "cho":
 			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": CAU_TB_CHO})
+			# v1337 (01/01/2027): trước đây lượt bấm bị bỏ, duyệt máy xong thì mất giờ đến. Nay ghi giờ, chờ xác nhận.
+			ly_do_duyet.append(LY_DO_TB)
 		elif tb_tt == "tu_choi":
 			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Quản lý đã từ chối thiết bị này. Dùng điện thoại đã đăng ký."})
 		else:
@@ -848,7 +851,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 		else:
 			chan = sai_mang_vt[0]["cach"]
 	tb = [x for x in dk if x["k"] == "thiet_bi" and not x["ok"]]
-	if tb and (dong_y or {}).get("thiet_bi") and not chan:
+	if tb and tb_tt != "cho" and (dong_y or {}).get("thiet_bi") and not chan:
 		chan = tb[0]["cach"]
 	return {"dk": dk, "diem": diem_khop, "cho_duyet": 1 if ly_do_duyet else 0, "ly_do_duyet": ", ".join(ly_do_duyet), "chan": chan}
 
@@ -856,8 +859,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 def chan_luc_mo_man(chan, tb_tt):
 	"""THUẦN. v913 (Codex #883): câu chặn gửi app lúc MỞ màn Chấm công. App thấy "chan" là không gọi máy
 	chủ khi bấm. Điện thoại mới (chưa có trong danh sách) mà lý do chặn chỉ là thiết bị thì KHÔNG chặn ở
-	app: lượt bấm phải tới máy chủ để ghi thiết bị chờ duyệt và gửi yêu cầu cho quản lý (_cham vẫn không
-	ghi lượt chấm). Trước v913 app chặn ngay, yêu cầu duyệt không bao giờ được gửi (Test chấm công 20/12).
+	app: lượt bấm phải tới máy chủ để ghi thiết bị chờ duyệt, gửi yêu cầu cho quản lý và ghi giờ (v1337). Trước v913 app chặn ngay, yêu cầu duyệt không bao giờ được gửi (Test chấm công 20/12).
 	Trả {"chan": câu hoặc "", "gui_tb": 1 khi bấm sẽ gửi duyệt thiết bị}."""
 	if tb_tt == "moi" and chan == CAU_TB_MOI:
 		return {"chan": "", "gui_tb": 1}
@@ -2319,10 +2321,9 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 			# v913 (Test chấm công 20/12/2026): frappe.throw lùi CẢ giao dịch của lượt gọi, nên thiết bị
 			# chờ duyệt và yêu cầu duyệt vừa ghi ở trên mất theo. Trên site chưa từng có thiết bị nào
 			# "Chờ duyệt": quản lý không có gì để duyệt, người chấm bấm mãi vẫn "Thiết bị mới". Trả lời
-			# thường (không ném) để hai bản ghi đó được lưu; lượt chấm vẫn KHÔNG ghi.
-			# Còn lý do chặn khác (mạng, vị trí) thì nói luôn để người chấm xử trong lúc chờ duyệt.
-			chu = CAU_DA_GUI_TB if dk["chan"] == CAU_TB_CHO else CAU_DA_GUI_TB + " " + dk["chan"]
-			return {"ok": 0, "cho_tb": 1, "chu": chu}
+			# thường (không ném) để hai bản ghi đó được lưu. Từ v1337 máy chờ duyệt không tự chặn: tới đây là
+			# vướng mạng hoặc vị trí, nói rõ lượt chưa ghi và phải làm gì.
+			return {"ok": 0, "cho_tb": 1, "chu": CAU_DA_GUI_TB + " " + dk["chan"]}
 		frappe.throw(dk["chan"])
 	if cd["chup_anh"] and dy.get("anh") and not anh:
 		frappe.throw("Chụp một ảnh khuôn mặt để chấm công.")
@@ -2391,7 +2392,7 @@ VAO_LAI, NGHI_GIUA = "Vào lại", "Nghỉ giữa ca"
 CHUA_VAO_LAI = "chưa bấm Vào lại"     # lý do chờ xác nhận không gỡ được bằng Wifi: tu_duyet_cham.xet để người duyệt
 
 
-CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại."
+CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Lượt chấm CHƯA ghi."
 
 
 def bien_nhan_lap(v, bg):
