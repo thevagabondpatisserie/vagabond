@@ -2020,6 +2020,35 @@ Từ khoá: hộp thư đối soát, doisoat, email đối soát, ShopeeFood, Gr
 - Dòng lỗi có Máy đọc được: "...": còn lỗi thì gửi nguyên câu đó cho kỹ thuật.
 - Shinhan ký số hỏng từ phía ngân hàng; máy nhận theo xác nhận của Gmail. Thư cũ: bấm [[Kiểm lại thư]].
 
+## Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Từ khoá: lệch tiền về, thư đối soát chưa về, báo cáo quá hạn, máy tự xác nhận, máy đọc lại tệp, Shinhan hai khoản, voucher Dine-Out, Grab thiếu tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đối soát nhà cung cấp | Chip Cần xử lý, Lệch tiền về |
+
+Mỗi giờ máy tự làm phần kế toán từng phải bấm từng nguồn. Kế toán chỉ mở nguồn máy để lại.
+
+**Máy tự làm**
+- Đọc lại tệp còn lỗi mỗi khi cách đọc được sửa.
+- Shinhan trả mỗi máy thẻ một khoản: máy cộng các khoản cùng ngày trả rồi so với báo cáo.
+- GrabFood có đơn tiền mặt: tiền về đúng bằng báo cáo thì nhận luôn.
+- GrabFood thiếu đúng bằng một lượt voucher Dine-Out bị làm lại (lượt sau trong 15 phút đã có bill): máy ghi Đã thấy tiền về, lượt bỏ đi thành Không áp dụng, có ghi lý do.
+- Nguồn đủ năm bước xanh: máy tự xác nhận. Cần ngay thì bấm [[Xác nhận đã đối soát]].
+
+**Tin Zalo**
+Nằm trong tin Việc kế toán buổi sáng, mỗi việc nhắc một lần:
+- Báo cáo đối tác quá 3 ngày làm việc chưa về. OnePay, Shinhan: tiền đã về quá 2 ngày làm việc mà chưa có báo cáo. Cuối tuần, ngày lễ không tính.
+- Lệch tiền về máy không tìm ra lý do; báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền.
+
+**Khi có tin**
+1. Báo cáo chưa về: tìm thư của đối tác trong hộp thư của tiệm, chuyển tiếp tới doisoat@. Không có thì hỏi đối tác hoặc tải tay tệp gốc.
+2. Lệch tiền về: mở nguồn xem hai con số và lý do, hỏi đối tác phần chênh.
+
+**Lưu ý**
+- Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ, không ghi sổ.
+- Số liệu đổi thì xác nhận tự gỡ, đủ bước lại thì máy xác nhận lại.
+
 ## Đối soát beFood: tải tay Báo cáo kinh doanh
 Từ khoá: beFood, befood, Be Food, báo cáo kinh doanh, tải tay, mẫu chưa nhận, đối soát beFood, 1317, phải thu đối tác beFood
 
@@ -2044,7 +2073,7 @@ beFood không gửi file đối soát qua email. Kế toán tải tệp Báo cá
 | Giá trị sau KM trừ các khoản phí, thuế khác thu nhập tạm tính | Kiểm dòng đó trên trang beFood |
 
 **Lưu ý**
-- Đơn không thành công có thu nhập 0 thì máy bỏ qua.
+- Đơn không thành công thì máy bỏ qua, kể cả khi tệp còn in thu nhập.
 - Bill BeFood chưa có báo cáo thì hiện Chờ báo cáo ở màn Bill chưa khớp đối tác, không gửi tin nhắc.
 
 ## Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
@@ -2092,7 +2121,7 @@ Từ khoá: không thấy chứng từ, chưa có hoá đơn bán, hoá đơn nh
 - "chưa có hoá đơn nào": khách trả trước nhiều hôm. Máy tự lập hoá đơn vào ngày giao rồi tự nối dòng. Quá ngày giao mà dòng vẫn còn thì báo kỹ thuật.
 - "có 2 giao dịch OnePay" hoặc "đã có hoá đơn ... nhưng không nối được": kế toán xem lại dòng đó (khách trả hai lần, tiền thêm, khác phương thức).
 
-Nút Xác nhận của nguồn mở khi mọi dòng đã nối.
+Mọi dòng đã nối, tiền đã khớp thì máy tự xác nhận nguồn trong một giờ.
 
 **Tệp tải tay bị lỗi, nằm ở "Mẫu chưa nhận"**
 Tệp tải lên trước khi máy có cách đọc mẫu đó (ví dụ beFood tải trước v765) nằm ở chip "Mẫu chưa nhận", trạng thái Lỗi tệp.
@@ -2107,7 +2136,7 @@ Từ khoá: Grab for Business, Xanh SM doanh nghiệp, Be for Business, thẻ t�
 |---|---|---|
 | Kế toán, giám đốc duyệt | Đối soát nhà cung cấp | [[Duyệt]], [[Đối chiếu lại]] |
 
-Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v797 tệp tải tay giám đốc đã duyệt tính là đã có: tin "thư đối soát chưa về" thôi nhắc kỳ đó. Sao kê thẻ Shinhan về email hoadon@ đầu tháng, nằm trong thân thư: chuyển tiếp thư đó tới doisoat@ thì máy tự đọc, không cần tải tay.
+Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v797 tệp tải tay giám đốc đã duyệt tính là đã có: tin báo cáo quá hạn thôi nhắc kỳ đó. Sao kê thẻ Shinhan về email hoadon@ đầu tháng, nằm trong thân thư: chuyển tiếp thư đó tới doisoat@ thì máy tự đọc, không cần tải tay.
 
 **Các bước**
 1. Kế toán tải tay tệp gốc của kỳ.
@@ -2132,7 +2161,7 @@ Từ khoá: tiền về, lệch tiền về, chưa thấy tiền về, cần ch�
 |---|---|---|
 | Kế toán công nợ | Đối soát nhà cung cấp | Thẻ Chờ tiền về |
 
-Mỗi báo cáo đối tác có số "báo chuyển". Máy tìm giao dịch tiền vào ngân hàng cùng số đó và mỗi giờ dò lại các đợt còn chờ trong 14 ngày gần đây, nên tiền về muộn tự sang Đã thấy tiền về, không có tin Zalo đính chính.
+Mỗi báo cáo đối tác có số "báo chuyển". Máy tìm giao dịch tiền vào ngân hàng cùng số đó và mỗi giờ dò lại các đợt còn chờ trong 120 ngày gần đây, nên tiền về muộn tự sang Đã thấy tiền về, không có tin Zalo đính chính.
 
 **Các bước**
 1. Mở Đối soát nhà cung cấp, bấm thẻ Chờ tiền về.
@@ -2141,9 +2170,9 @@ Mỗi báo cáo đối tác có số "báo chuyển". Máy tìm giao dịch ti�
 4. Cần chọn tiền về (chip Trùng số tiền): có nhiều giao dịch có thể là của đợt này. Mở nguồn, bấm [[Chọn tiền về]].
 
 **Lưu ý**
-- Máy chỉ so với tiền của ĐÚNG đợt, nhận ra qua nội dung chuyển khoản: ShopeeFood ghi ngày của đợt, Payoo ghi ngày từ đến của kỳ, OnePay ghi mã đợt trả PVS và khung giờ kỳ, GrabFood ghi tên cửa hàng. Tiền của đợt khác hay cửa hàng khác không bao giờ được lấy để báo lệch, kể cả trùng số tiền.
+- Máy chỉ so với tiền của ĐÚNG đợt, nhận ra qua nội dung chuyển khoản: ShopeeFood ghi ngày của đợt, Payoo ghi ngày từ đến của kỳ, OnePay ghi mã đợt trả PVS và khung giờ kỳ, GrabFood ghi tên cửa hàng, Shinhan ghi mã máy thẻ và ngày trả. Tiền của đợt khác hay cửa hàng khác không bao giờ được lấy để báo lệch, kể cả trùng số tiền.
 - Nội dung không ghi gì để nhận ra đợt (Xanh SM Ngon, hoặc khi ngân hàng cắt mất nội dung): máy chỉ báo Lệch tiền về khi có đúng một giao dịch của đối tác đó; nhiều giao dịch thì để kế toán chọn.
-- Tin Lệch tiền về chỉ gửi một lần cho mỗi đợt.
+- Tin Lệch tiền về gom vào tin buổi sáng, mỗi đợt một lần.
 
 ## Chọn tiền về khi trùng số tiền
 Từ khoá: trùng số tiền, cần chọn tiền về, kế toán chọn, chọn giao dịch, chọn tiền về, đổi giao dịch, bỏ lựa chọn, GrabFood, Shinhan, sao kê
@@ -2169,7 +2198,7 @@ Trước đây: nguồn ghi "Trùng số tiền, kế toán chọn" nằm vàng 
 
 **Lưu ý**
 - Mỗi giờ máy dò lại vẫn giữ lựa chọn của kế toán. Giao dịch bị huỷ hay đã gắn cho nguồn khác thì máy bỏ lựa chọn và ghi lý do ở bước Khớp tiền.
-- Chọn hay bỏ lựa chọn làm mất xác nhận đối soát cũ (nếu có): bấm [[Xác nhận đã đối soát]] lại.
+- Chọn hay bỏ lựa chọn làm mất xác nhận đối soát cũ (nếu có). Đủ năm bước thì máy tự xác nhận lại.
 - Chỉ đối chiếu, không tạo chứng từ.
 
 ## OnePay nối theo số đơn Pancake và tự đối chiếu lại mỗi giờ

@@ -51,7 +51,9 @@
   "tu_khai",
   "ly_do_tu_khai",
   "tep_dinh_kem",
-  "phieu_chi"
+  "phieu_chi",
+  "thang_luong",
+  "nhan_vien"
  ],
  "fields": [
   {
@@ -102,7 +104,7 @@
    "fieldname": "trang_thai",
    "fieldtype": "Select",
    "label": "Trang thai",
-   "options": "Cho quan ly\nCho ke toan\nCho giam doc\nDa duyet\nDa day chi\nDa huy",
+   "options": "Cho quan ly\nCho ke toan\nCho giam doc\nDa duyet\nCong vao luong\nDa day chi\nDa huy",
    "in_list_view": 1,
    "in_standard_filter": 1
   },
@@ -324,11 +326,26 @@
    "label": "De nghi chi da day",
    "options": "Vagabond De Nghi Chi",
    "read_only": 1
+  },
+  {
+   "fieldname": "thang_luong",
+   "fieldtype": "Data",
+   "label": "Cong vao luong thang (2026-12)",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "label": "Nhan vien nhan luong",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2027-01-01 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond KPI Phieu",
