@@ -2715,19 +2715,19 @@ Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, mức hoa 
 | Kế toán | KPI (/kpi) | [[Bỏ khoản app, app không đạt điều kiện]] |
 | Giám đốc | Bảng chỉ tiêu và bậc hoa hồng | [[Lưu mức và người giữ vị trí]] |
 
-Áp từ kỳ tháng 01/2027. Hệ thống đọc hoá đơn đã ghi sổ và chi phí quảng cáo, không cần bảng kê.
+Áp từ kỳ 01/2027. Hệ thống đọc hoá đơn đã ghi sổ và chi phí quảng cáo.
 
 **Các bước**
 1. Giám đốc chọn người giữ từng vị trí, ngày bắt đầu, bấm [[Lưu mức và người giữ vị trí]]. Chưa chọn người thì không có phiếu.
 2. Muốn đổi mức: gõ số mới, chọn tháng, bấm [[Thử tính]] xem chênh bao nhiêu rồi mới lưu.
 3. Ngày 1 hệ thống lập phiếu tháng trước. Người nhận góp ý tới hết ngày 5.
-4. Từ ngày 6 kế toán đọc dòng nhắc trên phiếu, soát từng khoản, bấm duyệt.
+4. Từ ngày 6 kế toán đọc dòng nhắc, soát từng khoản, bấm duyệt.
 5. Phiếu Marketing: app giao hàng huỷ đơn quá 3% hoặc điểm dưới 4,7 thì bấm [[Bỏ khoản app, app không đạt điều kiện]].
 6. Giám đốc duyệt xong, hoa hồng vào tệp tính lương của tháng.
 
 **Lưu ý**
 - Bánh nhận tại quầy tính cho Quản lý cửa hàng, còn lại là đơn online.
-- Hàng trả trước khi kế toán nhận phiếu thì trừ ngay. Trả sau thì thu lại theo tỷ lệ tiền hoàn trên tiền đơn, đúng người đã hưởng. Hàng tặng, nội bộ, hợp đồng không tính.
+- Hàng trả trước khi kế toán nhận phiếu thì trừ ngay; trả sau thì thu theo tỷ lệ tiền hoàn, đúng người đã hưởng. Hàng tặng, nội bộ, hợp đồng không tính.
 - Phiếu kỳ trước chưa duyệt xong thì phiếu kỳ sau chờ. Hoa hồng giới thiệu nằm trong trần.
 - Tháng cuối quý tính lại cả quý cho Sales, Marketing. Chi thừa trừ hoa hồng kỳ sau, không trừ lương.
 - Mức Sales, Marketing đổi thì áp từ quý sau; mức Quản lý cửa hàng áp từ tháng sau.
