@@ -1134,3 +1134,12 @@
 - Mã số thuế lấy từ người mua trên chính hoá đơn (`vgb_xhd_mst`), không lấy từ hồ sơ khách. Mã sai dạng thì tính vào khách lẻ và báo rõ trên tờ đó.
 - Số còn nợ chỉ có một phép `cong_no.tinh_con_doi`; tổng theo công ty phải bằng `tong_ca_phieu`. Tờ đã nằm trong phiếu đề nghị thanh toán vẫn có mặt.
 - Một nguồn gom `gom_phap_nhan.gom_theo_mst`; ca chốt `thu_cong_no_cong_ty_1377` (khung và bench).
+
+## Máy lo giấy tờ nhập kho, Kho đếm một lần (anh Việt chọn trên thẻ 02/01/2027, v1385)
+- Nguyên văn câu hỏi: "thế phải làm sao để máy thay?". Chọn "Máy lo giấy tờ, Kho đếm một lần", KHÔNG chọn máy tự nhập kho khi giấy tờ khớp.
+- Phiếu nhập nháp Thu mua lập sẵn là hàng chưa về, không tính là việc của Kho và không che đơn trễ hẹn. Chỉ tính khi có hoá đơn đúng món, ảnh phiếu giao, hoặc phiếu lập lúc hàng tới. Một nguồn `hang_ve.phan_loai`, mọi màn và tin hỏi hàm này.
+- Số trên hoá đơn chỉ điền sẵn. Người đếm luôn là người bấm ghi sổ. Hàng cân không điền.
+- Thu mua xác nhận đơn phần giao dư ở nút nào cũng là duyệt, máy nhập kho luôn, đúng một lần (`nhan_du.khi_xac_nhan_don`).
+- Phiếu chuyển về kho phải bấm Đã nhận, quá 48 giờ không ai báo thiếu thì máy đóng việc (`nhan_dieu_chuyen.tu_dong`). Không ghi số thực nhận, không đụng sổ kho, khai lệch sau đó vẫn được.
+- Tin cần đếm và đơn mua trễ hẹn chỉ ở app, không vào nhóm Zalo.
+- Ca chốt `thu_may_lo_nhap_kho_1385` (khung và bench).

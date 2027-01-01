@@ -280,6 +280,15 @@ def _loc_pn_song():
 	return " and ifnull(pr.vgb_huy, 0) = 0" if co else ""
 
 
+def _loc_da_ve(ts):
+	"""v1385: chỉ phiếu nháp mà hàng ĐÃ tới mới là "Kho đang nhận" (hang_ve.py). Phiếu Thu mua lập sẵn lúc đặt không được
+	che đơn trễ hẹn."""
+	from vagabond import hang_ve
+
+	ts["da_ve"] = tuple(sorted(hang_ve.da_toi_kho())) or ("",)
+	return " and pr.name in %(da_ve)s"
+
+
 def doc_dong_mo(cac_ma=None, bo_qua_don=None):
 	"""Dòng đơn mua đã ghi sổ còn nợ hàng (chưa đóng, chưa huỷ mềm), theo món.
 
@@ -304,7 +313,7 @@ def doc_dong_mo(cac_ma=None, bo_qua_don=None):
 			sum((poi.qty - poi.received_qty) * poi.conversion_factor) as con_lai, max(poi.stock_uom) as dvt,
 			exists(select 1 from `tabPurchase Receipt Item` pri
 				join `tabPurchase Receipt` pr on pr.name = pri.parent
-				where pr.docstatus = 0""" + _loc_pn_song() + """ and pr.creation >= %(moc_nhap)s
+				where pr.docstatus = 0""" + _loc_pn_song() + _loc_da_ve(ts) + """ and pr.creation >= %(moc_nhap)s
 					and pri.purchase_order = po.name and pri.item_code = poi.item_code) as dang_nhan
 		from `tabPurchase Order Item` poi
 		join `tabPurchase Order` po on po.name = poi.parent
@@ -589,10 +598,11 @@ def _co_phieu_nhap_nhap(don):
 	"""Đơn có món nào đang nằm trên phiếu nhập kho nháp còn sống không."""
 	from frappe.utils import add_days, nowdate
 
+	ts = {"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "don": don}
 	return bool(frappe.db.sql("""select 1 from `tabPurchase Receipt Item` pri
 		join `tabPurchase Receipt` pr on pr.name = pri.parent
-		where pr.docstatus = 0""" + _loc_pn_song() + """ and pr.creation >= %(moc)s and pri.purchase_order = %(don)s
-		limit 1""", {"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "don": don}))
+		where pr.docstatus = 0""" + _loc_pn_song() + _loc_da_ve(ts) + """ and pr.creation >= %(moc)s and pri.purchase_order = %(don)s
+		limit 1""", ts))
 
 
 def don_dang_nhan(cac_don):
@@ -603,14 +613,14 @@ def don_dang_nhan(cac_don):
 	ds = sorted({x for x in (cac_don or []) if x})
 	if not ds:
 		return set()
+	ts = {"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "ds": ds, "eps": EPS}
 	return don_nhan_het(frappe.db.sql("""select poi.parent, poi.item_code,
 			exists(select 1 from `tabPurchase Receipt Item` pri
 				join `tabPurchase Receipt` pr on pr.name = pri.parent
-				where pr.docstatus = 0""" + _loc_pn_song() + """ and pr.creation >= %(moc)s
+				where pr.docstatus = 0""" + _loc_pn_song() + _loc_da_ve(ts) + """ and pr.creation >= %(moc)s
 					and pri.purchase_order = poi.parent and pri.item_code = poi.item_code) as nhan
 		from `tabPurchase Order Item` poi
-		where poi.parent in %(ds)s and poi.qty - poi.received_qty > %(eps)s""",
-		{"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "ds": ds, "eps": EPS}))
+		where poi.parent in %(ds)s and poi.qty - poi.received_qty > %(eps)s""", ts))
 
 
 def ds_qua_hen(hom_nay=None):

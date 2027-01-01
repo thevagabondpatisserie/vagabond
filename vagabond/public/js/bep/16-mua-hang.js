@@ -153,7 +153,7 @@ function gduKhoi(d) {
   var mau = g.cho ? 'background:#fffbeb;border:1.5px solid #fcd34d' : 'background:#f7f8fa;border:1.5px solid #e5e7eb';
   var html = '<div class="card" style="padding:13px 14px;' + mau + '">' +
     '<div style="font-size:15px;font-weight:700;color:' + (g.cho ? '#7c4a03' : '#374151') + '">' +
-    (g.cho ? 'Nhà cung cấp giao dư, chờ duyệt' : g.tra ? 'Phần giao dư đã trả nhà cung cấp' : 'Phần giao dư đã nhập kho') + '</div>' +
+    (g.cho ? (g.da_xn ? 'Phần giao dư chưa vào kho' : 'Nhà cung cấp giao dư, chờ duyệt') : g.tra ? 'Phần giao dư đã trả nhà cung cấp' : 'Phần giao dư đã nhập kho') + '</div>' +
     '<div style="font-size:13px;color:#5a6070;line-height:1.55;margin-top:4px">Giao cùng phiếu nhập ' + h(g.tu_phieu) + (g.ngay ? ' ngày ' + ngayNgan(g.ngay) : '') +
     ' của đơn ' + h(g.tu_don) + '. ' + (g.cho ? 'Kho đang để riêng, chưa vào sổ kho. Giá máy lấy theo đơn gốc.' : '') + '</div>';
   if (g.cho) {
@@ -168,7 +168,7 @@ function gduKhoi(d) {
   }
   if (g.cho && g.duyet_duoc) {
     html += '<button type="button" class="btn" data-gduok="' + h(d.name) + '" style="margin:10px 0 0;width:100%">Nhập kho phần dư</button>' +
-      '<button type="button" class="btn gh" data-gdutra="' + h(d.name) + '" style="margin:8px 0 0;width:100%;color:#b3261e;border-color:#fecdca">Trả nhà cung cấp</button>';
+      (g.da_xn ? '' : '<button type="button" class="btn gh" data-gdutra="' + h(d.name) + '" style="margin:8px 0 0;width:100%;color:#b3261e;border-color:#fecdca">Trả nhà cung cấp</button>');
   } else if (g.cho) {
     html += '<div style="font-size:13px;color:#7c4a03;margin-top:8px">Chờ Thu mua duyệt.</div>';
   }

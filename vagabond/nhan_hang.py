@@ -182,15 +182,23 @@ def go_anh_nhan(name=None, truong=None):
 
 @frappe.whitelist()
 def phieu_cho_nhan():
-	"""Tên các phiếu nhập nháp còn hàng để chờ: bỏ phiếu đã huỷ và phiếu của đơn đã đóng, đã huỷ.
-	Tab Chờ nhận và số trên ô Nhập kho cùng đọc hàm này."""
+	"""Tên các phiếu nhập nháp Kho phải đếm: hàng đã về (v1385). Số trên ô Nhập kho đọc hàm này."""
+	from vagabond import hang_ve
+
 	_kiem_quyen()
-	loc = {"docstatus": 0, "is_return": 0}
-	if nhan_du.co_o("Purchase Receipt", "vgb_huy"):
-		loc["vgb_huy"] = ["!=", 1]
-	ds = frappe.get_all("Purchase Receipt", filters=loc, pluck="name", order_by="name asc", limit_page_length=0)
-	het = nhan_du.phieu_het_don(ds)
-	return [x for x in ds if x not in het]
+	return sorted(hang_ve.can_dem())
+
+
+@frappe.whitelist()
+def phieu_nhap_nhap(phieu=None):
+	"""Tab Chờ nhận và màn đếm: {phiếu nháp: {nhom, vi, hen, tre, hd, sl}}. Bỏ phiếu đã huỷ và phiếu của đơn đã đóng,
+	đã huỷ. `sl` là số trên hoá đơn theo đơn vị của dòng, chỉ để điền sẵn; người đếm vẫn là người bấm."""
+	from vagabond import hang_ve
+
+	_kiem_quyen()
+	if phieu is None:
+		return hang_ve.phan_loai()
+	return hang_ve.phan_loai([str(x) for x in (frappe.parse_json(phieu) or [])][:50])
 
 
 @frappe.whitelist()

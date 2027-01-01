@@ -823,7 +823,7 @@ def hang_chuyen_ve(so_ngay=14, kho=None):
 	Tra ve kem so dong va tong so luong de nhin phat biet phieu to hay nho,
 	khong phai mo tung cai.
 	"""
-	from vagabond.nhan_dieu_chuyen import phai_bam_nhan
+	from vagabond.nhan_dieu_chuyen import TU_DONG, phai_bam_nhan
 
 	so_ngay = max(1, min(cint(so_ngay) or 14, 90))
 	cua_toi = _kho_phu_trach()
@@ -893,6 +893,7 @@ def hang_chuyen_ve(so_ngay=14, kho=None):
 				"kho_xuat": d.get("s_warehouse") or "",
 				"kho_nhan": d.get("t_warehouse") or "",
 				"da_nhan": p.get("vgb_nhan_tt") or "",
+				"tu_dong": 1 if p.get("vgb_nhan_tt") == TU_DONG else 0,
 				"can_nhan": 1 if phai_bam_nhan(d.get("t_warehouse")) else 0,
 				"nhan_boi": p.get("vgb_nhan_boi") or "",
 				"so_dong": 0,

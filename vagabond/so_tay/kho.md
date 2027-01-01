@@ -7,7 +7,7 @@ Từ khoá: phiếu nhập kho nháp, lập phiếu nháp, in phiếu nhập, ph
 |---|---|---|
 | Thu mua | Desk: Đơn mua hàng | [[desk:Tạo]] |
 
-Phiếu nhập kho nháp là tờ in sẵn để thủ kho cầm đi đếm. Phiếu này hiện ở thẻ [[Chờ nhận]] của màn Nhập kho.
+Phiếu nhập kho nháp là tờ in sẵn để thủ kho cầm đi đếm. Phiếu này nằm ở khối Chờ hàng về của thẻ [[Chờ nhận]], màn Nhập kho, chưa tính là việc của Kho tới khi hàng về.
 
 **Các bước**
 1. Trên Desk, mở Đơn mua hàng đã xác nhận.
@@ -109,6 +109,34 @@ Chụp phiếu giao của nhà cung cấp, máy đọc số từng món và đi�
 - Món có trên phiếu giao mà không có trong đơn thì máy kể ra, báo Thu mua.
 - Máy đọc không được thì gõ tay như thường, ảnh vẫn lưu theo phiếu nhập. Tệp PDF thì chỉ lưu, máy không đọc.
 
+## Phiếu nào cần đếm, phiếu nào còn chờ hàng về
+Từ khoá: cần đếm, chờ hàng về, trễ hẹn, hàng chưa về, phiếu lập sẵn, hoá đơn đã về, điền sẵn số, đếm hàng, báo Kho
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thủ kho | Nhập kho (/nhap-kho), thẻ Chờ nhận | [[Xác nhận nhập kho]] |
+
+Máy tự tách phiếu hàng đã về với phiếu còn chờ nhà cung cấp. Kho chỉ lo khối Cần đếm.
+
+**Các bước**
+1. Có thông báo "Đếm hàng" trên app thì bấm vào, máy mở đúng phiếu. Hoặc mở Nhập kho, xem khối Cần đếm.
+2. Số trên hoá đơn máy điền sẵn vào ô Số lượng thực nhận. Đếm rồi sửa cho đúng số thật.
+3. Bấm [[Xác nhận nhập kho]] một lần là xong.
+
+**Máy xếp thế nào**
+| Khối | Khi nào |
+|---|---|
+| Cần đếm | Hoá đơn của đúng món đã về máy, hoặc phiếu có ảnh phiếu giao, hoặc phiếu lập lúc hàng tới |
+| Chờ hàng về | Thu mua lập sẵn lúc đặt, chưa có dấu hiệu hàng về. Chip đỏ Trễ là quá hẹn, Thu mua lo |
+| Chờ hàng về, chip Hàng dư | Phần giao dư chờ Thu mua duyệt, Kho không phải đếm lại |
+
+**Lưu ý**
+- Hàng tới mà chưa có hoá đơn: mở phiếu ở khối Chờ hàng về, đếm và ghi sổ như thường.
+- Có hoá đơn mà hàng chưa tới: bấm [[Hàng chưa về]] ở việc trước Ra ca, hôm sau máy hỏi lại.
+- Hàng cân không điền sẵn số, phải cân.
+- Số trên ô Nhập kho ở trang chủ chỉ đếm phiếu cần đếm.
+- Lọc theo Tình trạng: [[Cần đếm]], [[Chờ hàng về]], [[Trễ hẹn]].
+
 ## Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 Từ khoá: giao thiếu, nhận đợt 2, nhận tiếp, còn nợ hàng, còn phải nhận, giao làm nhiều đợt, giao từng phần, partial receipt, đơn mua còn thiếu, hàng về sau, nhận theo đơn
 
@@ -177,7 +205,7 @@ Dư quá mức cho phép thì phần đặt vào kho ngay, phần dư máy soạ
 1. Gõ số đếm được vào ô Số lượng thực nhận. Dưới món hiện câu báo dư bao nhiêu và phần nào chờ duyệt.
 2. Bấm xác nhận như thường. Máy báo phần dư chờ Thu mua duyệt.
 3. Để riêng phần dư, chưa xuất dùng.
-4. Thu mua chọn [[Nhập kho phần dư]] thì máy tự lập phiếu nhập, Kho không làm thêm gì. Chọn [[Trả nhà cung cấp]] thì Kho nhận tin Zalo kèm lý do, giữ hàng riêng chờ nhà cung cấp lấy về.
+4. Thu mua bấm [[Nhập kho phần dư]], hay xác nhận đơn phần dư ở bất kỳ nút nào, thì máy nhập kho luôn, Kho không làm thêm gì. Chọn [[Trả nhà cung cấp]] thì Kho nhận tin Zalo kèm lý do, giữ hàng riêng chờ nhà cung cấp lấy về.
 
 ## Vì sao không xác nhận nhập kho được
 Từ khoá: lỗi nhập kho, không nhập kho được, bị chặn nhập kho, phiếu nhập báo lỗi, không ghi được phiếu nhập, lỗi nhận hàng, quét phiếu không thấy
@@ -418,8 +446,9 @@ Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Ch�
 - Mỗi món một dòng, gồm cả phần kho giao dư số xin.
 - Khai thiếu: máy lập phiếu trả về kho giao. Khai thừa: thủ kho đối chiếu.
 - Đã xác nhận thì không xác nhận đè. Khai sai thì báo thủ kho.
-- Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: nhóm Zalo kho nhận tin VIỆC CẦN LÀM gộp theo kho nhận, mỗi phiếu nhắc một lần, link mở đúng các phiếu trong tin.
+- Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: nhóm Zalo kho nhận tin VIỆC CẦN LÀM gộp theo kho, mỗi phiếu một lần.
 - Khai thiếu thì phần thiếu tự quay lại chờ giao trên phiếu xin, không phải xin lại.
+- Quá 48 giờ không ai báo thiếu thì máy tự đóng. Đếm thấy lệch vẫn bấm [[Khai số đếm lệch]].
 
 ## Xuất điều chuyển hàng sang kho khác
 Từ khoá: điều chuyển, chuyển kho, xuất chuyển, chuyển hàng sang bếp, chuyển bánh ra cửa hàng, chuyển nguyên liệu, material transfer, stock transfer, PDC, chuyển nội bộ
@@ -1095,7 +1124,7 @@ Nhà cung cấp giao một chuyến cho nhiều đơn mua thì đếm và xác n
 | Phiếu vừa được sửa | Quay lại, mở lại chuyến |
 
 **Lưu ý**
-- Phiếu nháp lập quá 7 ngày có chip đỏ Quá hạn. Ở màn nhận gộp, phiếu quá hạn mặc định Không về lần này. Thu mua lọc bằng chip [[Quá 7 ngày]] để dọn.
+- Ở màn nhận gộp, phiếu lập quá 7 ngày mà chưa có dấu hiệu hàng về mặc định Không về lần này. Thu mua lọc bằng chip [[Quá 7 ngày]] để dọn.
 - Ảnh hàng và biên bản đính một lần, gắn cho mọi phiếu của chuyến.
 - Muốn mở từng phiếu như cũ thì chọn chip [[Từng phiếu]].
 

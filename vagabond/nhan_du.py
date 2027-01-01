@@ -16,6 +16,7 @@ Nay Kho gõ đúng số đếm được:
       Nhập kho phần dư        đơn được xác nhận, phiếu nhập được ghi sổ, hàng vào kho.
       Trả nhà cung cấp        đơn nháp bị huỷ kèm lý do, hàng không vào sổ.
 
+v1385: Thu mua xác nhận đơn phần dư ở bất kỳ nút nào (app, Desk) cũng là duyệt, máy nhập kho luôn.
 Không có đường nào tự ghi phần dư vào kho mà không có người ở phân hệ Thu mua bấm.
 Đơn gốc giữ nguyên số đặt, không ai sửa số cũ.
 """
@@ -207,9 +208,11 @@ def cho_duyet(ncc=None, cong_ty=None):
 		loc["supplier"] = ncc
 	if cong_ty is not None:
 		loc["company"] = cong_ty
-	return frappe.get_all("Purchase Order", filters=loc,
-		fields=["name", "supplier", "supplier_name", "transaction_date", "grand_total", O_TU_PHIEU + " as tu_phieu"],
-		order_by="transaction_date asc, name asc", limit_page_length=0)
+	o = ["name", "supplier", "supplier_name", "transaction_date", "grand_total", O_TU_PHIEU + " as tu_phieu"]
+	xep = {"order_by": "transaction_date asc, name asc", "limit_page_length": 0}
+	ra = frappe.get_all("Purchase Order", filters=loc, fields=o, **xep)
+	# v1385: đơn đã xác nhận mà phần dư chưa vào kho (máy nhập hỏng, hoặc xác nhận trước bản này) vẫn là việc chờ.
+	return ra + [x for x in frappe.get_all("Purchase Order", filters=dict(loc, docstatus=1, status=["not in", ("Closed", "Completed")], per_received=["<", 0.01]), fields=o, **xep)]
 
 
 def thong_tin(doc):
@@ -223,7 +226,9 @@ def thong_tin(doc):
 	return {
 		"tu_don": doc.get(O_TU_DON) or "", "tu_phieu": phieu, "ngay": str(p.get("posting_date") or ""),
 		"duyet_duoc": 1 if duoc_thu_mua() else 0,
-		"cho": 1 if cint(doc.docstatus) == 0 and not cint(doc.get("vgb_huy")) else 0,
+		"cho": 1 if not cint(doc.get("vgb_huy")) and (cint(doc.docstatus) == 0 or chua_nhap(doc)) else 0,
+		# Đơn đã xác nhận thì chỉ còn nút Nhập kho: trả nhà cung cấp là đóng đơn ở Huỷ phần chưa giao.
+		"da_xn": 1 if cint(doc.docstatus) == 1 else 0,
 		"tra": 1 if cint(doc.get("vgb_huy")) else 0,
 		"anh": [p.get(o) for o in O_ANH if p.get(o)],
 		"anh_mon": {r.name: r.image for r in frappe.get_all("Item", filters={"name": ["in", [x.item_code for x in doc.get("items") or []] or [""]]},
@@ -242,7 +247,59 @@ def _mo_don(don):
 
 
 def _phieu_cua_don(don):
-	return frappe.db.get_value("Purchase Receipt Item", {"purchase_order": don, "docstatus": 1}, "parent") or ""
+	# Đọc dưới khoá: người thứ hai bấm phải thấy phiếu người trước vừa ghi.
+	return frappe.db.get_value("Purchase Receipt Item", {"purchase_order": don, "docstatus": 1}, "parent", for_update=True) or ""
+
+
+def chua_nhap(po):
+	"""Đơn phần dư đã xác nhận, còn mở, mà chưa nhập kho được gì. THUẦN."""
+	return cint(po.get("docstatus")) == 1 and po.get("status") not in ("Closed", "Completed") and flt(po.get("per_received")) < 0.01
+
+
+def _bo_phieu_nhap_tay(don):
+	"""Phiếu nhập nháp Thu mua lập tay cho đơn phần dư: bỏ (huỷ mềm) trước khi máy nhập, để hàng không vào kho hai lần."""
+	from vagabond import chung_tu
+
+	for ten in sorted(set(frappe.get_all("Purchase Receipt Item", filters={"purchase_order": don, "docstatus": 0}, pluck="parent", limit_page_length=0))):
+		pr = frappe.get_doc("Purchase Receipt", ten, for_update=True)
+		if cint(pr.docstatus) or cint(pr.get("vgb_huy")):
+			continue
+		if any(r.get("purchase_order") != don for r in pr.items):
+			frappe.throw("Phần giao dư đang nằm chung phiếu nhập nháp %s với hàng khác. Nhờ Kho đếm rồi ghi sổ phiếu đó." % ten)
+		chung_tu.danh_dau_huy(pr, "Máy nhập kho phần giao dư bằng phiếu khác")
+
+
+def _kiem_goc(po):
+	goc = po.get(O_TU_PHIEU)
+	if cint(frappe.db.get_value("Purchase Receipt", goc, "docstatus")) != 1:
+		frappe.throw("Phiếu nhập %s của chuyến giao này đã huỷ. Bấm Trả nhà cung cấp để bỏ phần dư này; "
+			"Kho nhận lại chuyến hàng thì máy soạn phần dư mới." % goc)
+	return goc
+
+
+def khi_xac_nhan_don(doc, method=None):
+	"""Hook Purchase Order on_submit, v1385 (anh Việt chọn 02/01/2027: Thu mua duyệt phần giao dư là máy nhập luôn).
+
+	Trước đây chỉ nút Nhập kho phần dư mới ghi phiếu nhập. Xác nhận đơn ở nút thường hay trên Desk thì phần dư không vào
+	kho, rồi có người lập phiếu nháp tay và nằm mãi. Người xác nhận phải là Thu mua, như nút kia. Nhập hỏng thì đơn vẫn
+	xác nhận, khối Hàng giao dư giữ nút để bấm lại."""
+	from vagabond import kenh_zalo, nhan_hang
+	from vagabond.quyen_phan_he import duoc_thu_mua
+
+	if not str(doc.get(O_TU_PHIEU) or "").strip() or doc.flags.get("vgb_dang_duyet_du") or not duoc_thu_mua():
+		return
+	moc = "xn_du_" + frappe.generate_hash(length=8)
+	frappe.db.savepoint(moc)
+	try:
+		pr = _nhap_kho(doc, _kiem_goc(doc))
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		frappe.db.rollback(save_point=moc)
+		frappe.log_error(frappe.get_traceback(), "nhan_du: nhập phần dư lúc xác nhận đơn %s" % doc.name)
+		frappe.msgprint("Đơn đã xác nhận nhưng phần giao dư chưa vào kho. Mở đơn, bấm Nhập kho phần dư.", indicator="orange")
+		return
+	nhan_hang._ghi_vet("Purchase Order", doc.name, "Xác nhận đơn phần giao dư, máy nhập kho phiếu %s" % pr.name)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -254,22 +311,24 @@ def duyet(don, ly_do_vuot=None):
 	po = _mo_don(don)
 	if cint(po.get("vgb_huy")):
 		frappe.throw("Phần giao dư này đã chọn Trả nhà cung cấp nên không nhập kho được nữa.")
-	if po.docstatus == 1:
-		return {"don": po.name, "phieu": _phieu_cua_don(po.name), "da_duyet": 1}
-	if po.docstatus != 0:
+	da_xn = po.docstatus == 1
+	if da_xn:
+		co = _phieu_cua_don(po.name)
+		if co or not chua_nhap(po):
+			return {"don": po.name, "phieu": co, "da_duyet": 1}
+	elif po.docstatus != 0:
 		frappe.throw("Đơn %s đã huỷ, không nhập kho được." % po.name)
-	goc = po.get(O_TU_PHIEU)
-	if cint(frappe.db.get_value("Purchase Receipt", goc, "docstatus")) != 1:
-		frappe.throw("Phiếu nhập %s của chuyến giao này đã huỷ. Bấm Trả nhà cung cấp để bỏ phần dư này; "
-			"Kho nhận lại chuyến hàng thì máy soạn phần dư mới." % goc)
+	goc = _kiem_goc(po)
 	moc = "duyet_du_" + frappe.generate_hash(length=8)
 	frappe.db.savepoint(moc)
 	try:
-		from vagabond import nen_dat
+		if not da_xn:
+			from vagabond import nen_dat
 
-		nen_dat.dat_ly_do(po, ly_do_vuot)
-		po.flags.ignore_permissions = True
-		po.submit()
+			nen_dat.dat_ly_do(po, ly_do_vuot)
+			po.flags.ignore_permissions = True
+			po.flags.vgb_dang_duyet_du = 1
+			po.submit()
 		pr = _nhap_kho(po, goc)
 	except Exception:
 		frappe.db.rollback(save_point=moc)
@@ -287,6 +346,7 @@ def _nhap_kho(po, phieu_goc):
 
 	from vagabond import nhan_hang
 
+	_bo_phieu_nhap_tay(po.name)
 	try:
 		hsd = json.loads(po.get(O_HSD) or "{}")
 	except ValueError:
@@ -333,6 +393,8 @@ def tra_ncc(don, ly_do=None):
 	po = _mo_don(don)
 	if cint(po.get("vgb_huy")):
 		return {"don": po.name, "da_tra": 1}
+	if chua_nhap(po):
+		frappe.throw("Đơn phần giao dư này đã xác nhận. Muốn trả thì bấm Huỷ phần chưa giao trên đơn.")
 	if po.docstatus != 0:
 		frappe.throw("Phần giao dư này đã nhập kho rồi. Muốn trả thì lập phiếu ở màn Trả hàng nhà cung cấp.")
 	ly = " ".join(str(ly_do or "").split())[:200]

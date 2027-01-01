@@ -316,9 +316,10 @@ def nhac_don_mua_tre_hen():
 			% d.tre_ngay if d.can_chon else (", kho đang nhận, phiếu nhập chưa ghi sổ" if d.get("dang_nhan") else ""))
 			for d in ds]
 		dong = kenh_zalo.cat_dong(dong, 8, "đơn")
+		# v1385 (anh Việt chọn 02/01/2027): việc của Thu mua, báo trên app, không vào nhóm Zalo.
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "%d đơn mua trễ hẹn chưa về đủ" % len(ds), dong,
-			link=_url("/app/purchase-order?status=To%20Receive%20and%20Bill"), khoa="dmh-tre:%s" % hom_nay,
-			ma_tin="tm_don_mua_tre_hen", nguon="Purchase Order")
+			link=_app("/don-mua-hang"), khoa="dmh-tre:%s" % hom_nay,
+			ma_tin="tm_don_mua_tre_hen", nguon="Purchase Order", chi_app=1)
 	except Exception:
 		_ghi_loi("đơn mua trễ hẹn")
 
@@ -378,6 +379,11 @@ def khi_lap_phieu_nhap(doc, method=None):
 		# Codex #495 vòng 4: phiếu trả hàng nhà cung cấp (is_return) là hàng ĐI, không báo nhập.
 		if cint(doc.get("docstatus")) != 0 or getattr(doc.flags, "vgb_nhap_ngay", False) or cint(doc.get("is_return")):
 			return
+		# v1385: Thu mua lập sẵn phiếu lúc đặt thì hàng chưa về, chưa có gì để đếm. Có dấu hiệu hàng về máy mới báo (hang_ve.bao_can_dem).
+		from vagabond import hang_ve
+
+		if not hang_ve.la_co_dau_hieu(doc):
+			return
 		dong = ["Phiếu %s, nhà cung cấp %s, kho %s" % (doc.name, doc.get("supplier_name") or doc.get("supplier") or "",
 			ten_kho(doc.get("set_warehouse")))]
 		dong += dong_hang(hang_tu_items(doc.get("items")))
@@ -388,6 +394,22 @@ def khi_lap_phieu_nhap(doc, method=None):
 		if kenh_zalo.chet_giao_dich(e):
 			raise
 		_ghi_loi("phiếu nhập chờ kiểm")
+
+
+def bao_can_dem(ten, v, nguoi):
+	"""v1385: hàng của phiếu nháp đã về (v: hang_ve.xep). Riêng người giữ kho, chỉ trong app, không Zalo."""
+	try:
+		p = frappe.db.get_value("Purchase Receipt", ten, ["supplier", "supplier_name"], as_dict=True) or {}
+		hang = dong_hang(hang_tu_items(frappe.get_all("Purchase Receipt Item", filters={"parent": ten}, fields=["item_code", "item_name", "qty", "uom", "stock_uom"],
+			order_by="idx", limit_page_length=0)))
+		ncc = p.get("supplier_name") or p.get("supplier") or ""
+		return kenh_zalo.bao("viec", "kho", "Đếm hàng: %s" % ncc, ["Phiếu %s. %s." % (ten, v["vi"])] + hang, link=_app("/nhap-kho?mo=%s" % ten),
+			khoa="pnk-dem:%s:%s" % (ten, v["hd"] or "anh"), ma_tin="kho_nhap_cho_kiem", kiem="pnk_cho_dem", nguon=ten, chi_app=1,
+			nguoi_giu=[list(nguoi)] if nguoi else None, day=("Đếm hàng: %s" % ncc, "%s. %s" % (v["vi"], ", ".join(hang[:3]))))
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("hàng về cần đếm")
 
 
 def con_cho_dem(nguon):
@@ -845,7 +867,7 @@ def soan_lai_chua_nhan(nguon):
 
 def trang_thai_nhan(d):
 	"""THUẦN: (khoá, chữ, màu) của một phiếu điều chuyển trên màn Việc được nhắc."""
-	from vagabond.nhan_dieu_chuyen import DU, THIEU
+	from vagabond.nhan_dieu_chuyen import DU, THIEU, TU_DONG
 
 	if cint(d.get("docstatus")) == 2 or cint(d.get("vgb_huy")):
 		return "huy", "Đã huỷ", "x"
@@ -854,6 +876,8 @@ def trang_thai_nhan(d):
 		return "xong", "Đã nhận đủ", "g"
 	if tt == THIEU:
 		return "thieu", "Nhận thiếu", "r"
+	if tt == TU_DONG:
+		return "xong", "Máy tự đóng", "x"
 	if tt:
 		return "xong", tt[:16], "g"
 	return "cho", "Chờ xác nhận", "y"

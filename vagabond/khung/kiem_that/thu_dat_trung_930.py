@@ -97,6 +97,11 @@ def _chan_that():
 	pn = make_purchase_receipt(cu.name)
 	pn.insert(ignore_permissions=True)
 	la("phiếu nhập còn nháp", pn.docstatus, 0)
+	# v1385: Thu mua lập sẵn phiếu lúc đặt không che đơn trễ hẹn; có ảnh phiếu giao mới là kho đang nhận.
+	la("phiếu lập sẵn, hàng chưa về: đơn vẫn là chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
+	from vagabond.nhan_du import O_ANH
+
+	frappe.db.set_value("Purchase Receipt", pn.name, O_ANH[0], "/files/anh-gia-930.jpg", update_modified=False)
 	t = don_mua_cho.tinh_trang(cu.name)
 	la("Desk: đơn kho đang nhận, vẫn chờ giao", (t["cho_giao"], t["qua_hen"], t["dang_nhan"]), (1, 1, 1))
 	la("màn xin mua nói kho đang nhận", [x["cau"].startswith("Kho đang nhận") for x in
