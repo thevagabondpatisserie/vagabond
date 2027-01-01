@@ -3800,11 +3800,21 @@ function kmkTuan(t) {
   }).join('') + (t.y.length ? '' : '<div class="brf-p" style="padding:12px 0">Bánh mùa còn bán đều vừa có bài, tuần này chưa cần thêm.</div>') +
     (t.ket_luan ? '<div class="brf-p" style="padding:4px 0 12px">' + h(t.ket_luan) + '</div>' : '') + '</div>';
 }
+/* v1364: câu khách hỏi trong chat thành gợi ý bài (khach_hoi.py). Chỉ có con số, không có câu chat hay tên khách. */
+function kmkHoi(t) {
+  var ds = (t && t.hoi) || [];
+  if (!ds.length) return '';
+  return '<div class="brf-n" style="margin:16px 2px 8px">Khách đang hỏi trong chat</div><div class="card" style="padding:2px 14px">' + ds.map(function (y) {
+    return '<div class="brf-r" style="align-items:center">' + (y.loai === 'mon' ? anhMon(y.anh) : '') + '<div style="flex:1;min-width:0"><div class="brf-t">' + h(y.ten) + '</div><div class="brf-p" style="margin-top:2px;color:#0B5C6D;font-weight:600">' + h(y.mo) + '</div>' +
+      '<div class="brf-p" style="margin-top:2px">' + h(y.cach) + '</div><div class="brf-p" style="margin-top:2px">' + h(y.viet ? 'Đã có bài nháp' : y.hen ? 'Nên đăng ' + bdLucChu(y.hen) : 'Bạn tự chọn giờ đăng') + '</div></div>' +
+      '<button class="btn gh brf-nho" data-kmkyv="' + h(y.k) + '">' + (y.viet ? 'Mở bài' : 'Viết bài') + '</button></div>';
+  }).join('') + '</div>';
+}
 function kmkVeY() {
   var d = KMKY.d, f = KMKY.f, nh = d.nam.filter(function (g) { return g.k === KMKY.nhom; })[0] || d.nam[0];
   var the = function (ds) { return '<div class="card" style="padding:2px 14px">' + ds.map(kmkDongY).join('') + '</div>'; };
   var dau = function (t) { return '<div class="brf-n" style="margin:16px 2px 8px">' + h(t) + '</div>'; };
-  var html = kmkMuc('y') + kmkTuan(d.tuan) + (f ? '<div class="card" style="padding:14px;border:1.5px solid #0d9488">' + kmkO('kmkYTen', 'Ý tưởng mới', f.ten, 'Ví dụ: Quay cảnh khách mở hộp quà') +
+  var html = kmkMuc('y') + kmkTuan(d.tuan) + kmkHoi(d.tuan) + (f ? '<div class="card" style="padding:14px;border:1.5px solid #0d9488">' + kmkO('kmkYTen', 'Ý tưởng mới', f.ten, 'Ví dụ: Quay cảnh khách mở hộp quà') +
       kmkO('kmkYMo', 'Cách làm (nếu có)', f.mo, 'Dạng bài, cảnh cần quay') +
       '<div class="brf-f" style="margin-top:12px"><button class="btn gh" id="kmkYThoi">Thôi</button><button class="btn" id="kmkYLuu">Lưu ý tưởng</button></div></div>' : '') +
     (d.luu.length ? dau('Ý đã lưu (' + d.luu.length + ')') + the(d.luu) : '') +

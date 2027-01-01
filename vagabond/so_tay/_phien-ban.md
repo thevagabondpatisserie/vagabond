@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1364
+- Gợi ý bài từ câu khách hỏi trong chat
+Mới: Mục Ý tưởng có thêm khối Khách đang hỏi trong chat: món nhiều khách hỏi mà ít người mua, câu hỏi lặp lại, kèm cách làm bài. | Gợi ý bài từ câu khách hỏi trong chat
+Việc Marketing: Mở Kế hoạch marketing, mục Ý tưởng, xem khối Khách đang hỏi trong chat rồi bấm Viết bài ở ý muốn làm. | Gợi ý bài từ câu khách hỏi trong chat
+
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn
