@@ -65,20 +65,17 @@ def _():
 	la("chờ duyệt của ngày khác không tính cho hôm qua", [x["cho_duyet"] for x in ra], [0])
 
 
-@ca("v797 tin Zalo: chỉ còn tệp chờ duyệt thì không báo 'chưa về', nói rõ chờ Giám đốc; lẫn thì đếm đúng số thật thiếu")
+@ca("v797, v1383 tin Zalo: tệp tải tay đang chờ Giám đốc duyệt không nhắc Kế toán; thư thiếu thật thì nhắc đủ")
 def _():
-	ra = T.thu_thieu(LICH_THANG, HOM, 9, _thang(), "2026-11-01")
-	t, d = T.tin_thieu_thu(ra, 2)
-	la("tiêu đề", t, "1 tệp đối soát tải tay chờ Giám đốc duyệt")
-	dung("dòng nói rõ chờ duyệt", "Grab for Business, tháng 11/2026: đã tải tay, chờ Giám đốc duyệt" in d)
-	dung("không bảo kế toán tải tay lại", not any("hỏi đối tác" in x for x in d))
+	la("chỉ còn tệp chờ duyệt: không nhắc", T.thu_qua_han(LICH_THANG, HOM, _thang(), "2026-11-01"), [])
 	ng = _thang()[:2]
-	t, d = T.tin_thieu_thu(T.thu_thieu(LICH_THANG, HOM, 9, ng, "2026-11-01"), 2)
-	la("hai thiếu thật, một chờ duyệt", t, "Còn 2 thư đối soát chưa về")
+	la("một chờ duyệt, còn lại thiếu thật", len(T.thu_qua_han(LICH_THANG, HOM, ng, "2026-11-01")),
+		sum(1 for x in T.thu_thieu(LICH_THANG, HOM, 24, ng, "2026-11-01") if not x["cho_duyet"]))
+	la("có thư thiếu thật", len(T.thu_qua_han(LICH_THANG, HOM, ng, "2026-11-01")), 2)
 
 
 class KhoNguon:
-	"""Frappe giả cho các đường Hộp thư thật (_thieu_hien, nhac_thieu_thu,
+	"""Frappe giả cho các đường Hộp thư thật (_thieu_hien, _thu_qua_han,
 	hop_thu_tom_tat, ds_thu, con_thieu_thu): đọc nguồn qua get_all áp đúng bộ
 	lọc mà mã gửi (Codex #745: chạy luồng, không dò chuỗi mã nguồn)."""
 
@@ -117,6 +114,8 @@ class KhoNguon:
 	def get_all(self, dt, filters=None, fields=None, **k):
 		if dt != T.DT_NGUON:
 			return []
+		if k.get("pluck"):
+			return [n[k["pluck"]] for n in self.nguon if n.get(k["pluck"])]
 		return [_Hang({f: n.get(f) for f in fields}) for n in self.nguon if self._khop(n, filters)]
 
 	def count(self, dt, filters=None):
@@ -135,6 +134,7 @@ class KhoNguon:
 			st.enter_context(patch.object(T, "_frappe", lambda: self.fr))
 			st.enter_context(patch.object(T, "cau_hinh", lambda: ch))
 			st.enter_context(patch.object(T, "trang_thai", lambda: {"ngay_bat": "2026-11-01", "doc_luc": "2026-12-11 18:15:00"}))
+			st.enter_context(patch.object(T, "la_le", lambda: None))
 			st.enter_context(patch.object(T, "_vai", lambda: {"Accounts User"}))
 			st.enter_context(patch.object(T, "la_giam_doc", lambda: False))
 			st.enter_context(patch.dict(sys.modules, {"vagabond.kenh_zalo": kz}))
@@ -158,17 +158,11 @@ def _():
 	ht = k.chay("hop_thu_tom_tat", ["CT-MAU"])
 	la("khối Hộp thư: đếm chưa về, đếm chờ duyệt", (ht["chua_ve"], ht["cho_duyet"]), (1, 1))
 	la("thẻ Chờ duyệt có đúng tệp Grab", [x["vendor"] for x in k.chay("ds_thu", "tai_tay", ["CT-MAU"])["ds"]], ["Grab for Business"])
-	la("điều kiện gửi tin còn đúng", k.chay("con_thieu_thu"), True)
-	k.chay("nhac_thieu_thu")
-	la("gửi đúng một tin", len(k.tin), 1)
-	a, kw = k.tin[0]
-	la("tiêu đề tin thật", a[2], "1 tệp đối soát tải tay chờ Giám đốc duyệt")
-	dung("dòng tin thật nói chờ duyệt", "Grab for Business, tháng 11/2026: đã tải tay, chờ Giám đốc duyệt" in a[3])
+	la("v1383: tệp chờ Giám đốc duyệt là việc của Giám đốc, không nhắc Kế toán", (k.chay("_thu_qua_han"), k.chay("con_thieu_thu")), ([], False))
 	k = KhoNguon([dict(n, duong_vao="Đã duyệt") for n in _thang()])
 	la("duyệt đủ bốn: không còn thư chưa về", k.chay("_thieu_hien"), [])
 	la("điều kiện gửi tin bỏ tin đang giữ", k.chay("con_thieu_thu"), False)
-	k.chay("nhac_thieu_thu")
-	la("không gửi tin", k.tin, [])
+	la("không còn gì để nhắc", k.chay("_thu_qua_han"), [])
 	k = KhoNguon([dict(n, company="CT-KHAC", duong_vao="Đã duyệt") for n in _thang()])
 	la("tệp đã duyệt của pháp nhân khác không tính cho pháp nhân đang xem", len(k.chay("ds_thu", "chua_ve", ["CT-MAU"])["ds"]), 4)
 

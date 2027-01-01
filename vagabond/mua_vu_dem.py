@@ -339,7 +339,8 @@ def luu(ngay, cac_dong, chac=()):
 				# Đếm lại trong ngày: số máy lúc này đã theo lần đếm trước. Trả về số máy gốc, không thì lần hai tự so với lần một.
 				may += cint(truoc.dem_may) - cint(truoc.dem_tu) - cint(truoc.dem_quay)
 			if T.lech_han(dem, may) and ma not in chac:
-				hoi.append({"ma": ma, "ten": d.ten_banh or ma, "dem": cint(n)})
+				nhac = T.nhac_hop_khong(cint(n), dem, any(m.get("ma_hop") == ma for m in dm_doi[0]), lambda: ma in _dang_mo_ban(doc))
+				hoi.append(dict({"ma": ma, "ten": d.ten_banh or ma, "dem": cint(n)}, **({"nhac": nhac} if nhac else {})))
 				continue
 			xong.add(ma)
 			for x in o:

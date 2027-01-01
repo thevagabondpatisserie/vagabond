@@ -705,20 +705,26 @@ def _kpi():
 	la("đọc lại trong khoá hàng", khoa, [(gt.DT_KPI, "KPI-A")])
 
 
-@ca("v638 phiếu KPI đẩy chi: hoa hồng giới thiệu là một dòng riêng trong đề nghị chi; phiếu chỉ có khoản giới thiệu vẫn đẩy được")
-def _day_chi():
-	from vagabond import de_nghi_chi, kpi
-	gui = []
+@ca("v1378 phiếu KPI cộng vào lương: hoa hồng giới thiệu là một khoản riêng; phiếu chỉ có khoản giới thiệu vẫn cộng được; không lập đề nghị chi")
+def _cong_luong():
+	from vagabond import bang_ns, de_nghi_chi, kpi, ttnb_thuong
 	for hh, gtt, can in ((1500000, 20000, [1500000, 20000]), (0, 28000, [28000]), (900000, 0, [900000])):
 		db = _db()
-		db.bang[kpi.DT] = {"P": {"name": "P", "ky": "2026-11", "nguoi": "ngan@x", "ten_nguoi": "Ngân", "trang_thai": kpi.TT_DUYET,
-			"hoa_hong": hh, gt.O_KPI_HH: gtt, "diem_tong": 90, "xep_loai": "Tốt"}}
+		db.bang[kpi.DT] = {"P": {"name": "P", "ky": "2026-11", "den_ngay": "2026-11-30", "nguoi": "ngan@x", "ten_nguoi": "Ngân",
+			"trang_thai": kpi.TT_DUYET, "hoa_hong": hh, gt.O_KPI_HH: gtt}}
 		with moi_truong(db, vai=("Giám đốc",), toi="gd@x"), patch.object(kpi, "duoc_bam", lambda d: (True, "")), \
-				patch.object(de_nghi_chi, "tao", lambda du_lieu, gui_luon=0: gui.append(du_lieu) or {"ma": "DNC-1"}):
-			kq = kpi.day_chi("P")
-		la("các dòng chi", [k["so_tien"] for k in gui[-1]["cac_khoan"]], can)
-		la("phiếu sang đã đẩy chi", (kq["phieu_chi"], db.bang[kpi.DT]["P"]["trang_thai"]), ("DNC-1", kpi.TT_DA_CHI))
-	dung("dòng giới thiệu có tên rõ", any("Hoa hồng giới thiệu" in k["noi_dung"] for k in gui[0]["cac_khoan"]))
+				patch.object(de_nghi_chi, "tao", lambda *a, **k: dung("không được lập đề nghị chi", False)), \
+				patch.object(kpi, "_nhan_vien_cua", lambda u: "NV-1"), patch.object(bang_ns, "an", lambda nv: set()), \
+				patch.object(ttnb_thuong, "thang_mo", lambda ngay: str(ngay)[:7]):
+			kq = kpi.cong_luong("P")
+			p = db.bang[kpi.DT]["P"]
+			la("vào lương tháng 11", (kq["thang_luong"], p["trang_thai"], p["nhan_vien"]), ("2026-11", kpi.TT_VAO_LUONG, "NV-1"))
+			nem("bấm lần hai bị chặn", lambda: kpi.cong_luong("P"))
+			_fr.db.has_column = lambda *a: True
+			_fr.db.sql = lambda *a, **k: [_D(p, gioi_thieu=p[gt.O_KPI_HH])]
+			ds = kpi.khoan_luong("2026-11")
+		la("các khoản trong bảng lương", [k.tien for k in ds], can)
+		la("khoản giới thiệu có tên rõ", any("Hoa hồng giới thiệu kỳ 11/2026" == k.su_kien for k in ds), gtt > 0)
 
 
 @ca("v638 ô mới: Cài đặt mục Bán hàng (công tắc, hai % mặc định 2) đủ insert_after, mô tả tiếng Việt; đăng ký trong truong_tu_them; không em dash")

@@ -103,6 +103,7 @@
 				'Cho ke toan': 'orange',
 				'Cho giam doc': 'orange',
 				'Da duyet': 'green',
+				'Cong vao luong': 'green',
 				'Da day chi': 'green',
 				'Da huy': 'gray',
 			},

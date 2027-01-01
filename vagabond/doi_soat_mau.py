@@ -37,7 +37,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-PHIEN_BAN = "v643"
+PHIEN_BAN = "v1383"
 
 
 class LoiDong(ValueError):
@@ -1081,7 +1081,8 @@ _RE_DON = re.compile(r"^\s*(\d{1,2}:\d{2}\s?[AP]M|Đã hủy)\s+(G[A-Z]-\s?[A-Z0
 # 2026-11-10  -45.500  -3.639  -49.139"). Trước v649 mẫu bắt buộc ADS-số nên dòng
 # bị bỏ qua lặng lẽ và tổng thu nhập lệch đúng bằng phí quảng cáo.
 _RE_ADS = re.compile(r"^\s*(\d{1,2})\s+Th(\d{1,2}),\s*(\d{1,2}:\d{2}\s?[AP]M)\s+(ADS-\d+|-)\s+(.*?)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$")
-_RE_DC = re.compile(r"^\s*(\d{1,2})\s+Th(\d{1,2}),\s*(\d{1,2}:\d{2}\s?[AP]M)\s+(MPA-\d+|-)\s+(?:(G[A-Z]-\s?[A-Z0-9]+)\s+)?(.*?)\s+(-?[\d.]+)\s*$")
+# v1383 (site thật 13/12/2026): khoản bồi hoàn do khách báo sự cố mang mã MC-, không phải MPA-.
+_RE_DC = re.compile(r"^\s*(\d{1,2})\s+Th(\d{1,2}),\s*(\d{1,2}:\d{2}\s?[AP]M)\s+(M[A-Z]{1,3}-\d+|-)\s+(?:(G[A-Z]-\s?[A-Z0-9]+)\s+)?(.*?)\s+(-?[\d.]+)\s*$")
 # Mở đầu một dòng giao dịch của mục Marketing hay Điều chỉnh. Dòng mở đầu như
 # vậy mà không khớp mẫu thì phải báo lỗi, không được bỏ qua.
 _RE_DAU_MUC = re.compile(r"^\s*\d{1,2}\s+Th\d{1,2},\s*\d{1,2}:\d{2}")
@@ -1172,43 +1173,65 @@ def loai_manh_grab(s):
 		return "tien_to"
 	if _RE_DUOI_MA.match(s) and re.search(r"[A-Z]", s):
 		return "duoi"
-	return ""
+	# Số trần ("12", số trang) chỉ là đuôi mã khi đang chờ ghép; nơi gọi tự xét.
+	return "manh" if manh_don_grab(s) and not s.strip().isdigit() else ""
+
+
+def manh_don_grab(s):
+	"""THUẦN (v1383). Tách một mảnh dòng đơn thành dict(gio, ma, pt, tien, duoi),
+	hoặc None khi có chữ lạ hay không có gì của một đơn.
+
+	Site thật tháng 12/2026: PyMuPDF còn cắt một đơn theo cột, không chỉ cắt mã
+	("1:24 PM Trả thẻ / Ví" rồi "GF-213 170.000 ... 117.259"; "4:31 PM GF-423
+	95.000 ... 81.016" rồi "Trả thẻ / Ví"; "GD-" rồi "11:22 AM M3ZQ Trả thẻ / Ví
+	...")."""
+	s = _RE_MA_DINH_GIO.sub(r"\1 \2", s)
+	gio, pt = _RE_GIO_DON.findall(s), _RE_PT_DON.findall(s)
+	ma, tien, duoi = [], [], []
+	cac = _RE_PT_DON.sub(" ", _RE_GIO_DON.sub(" ", s)).split()
+	for t in cac:
+		if _RE_MA_DON.match(t):
+			ma.append(t.rstrip(","))
+		elif _RE_TIEN_DON.match(t) and not (len(cac) == 1 and t.isdigit()):
+			tien.append(t)
+		elif re.fullmatch(r"[A-Z0-9]{2,20}", t):
+			duoi.append(t)
+		else:
+			return None
+	if not (gio or pt or ma or duoi) or len(gio) > 1 or len(pt) > 1 or len(duoi) > 1:
+		return None
+	if len(tien) == 8 and gio == ["Đã hủy"] and tien[0] == "-" and not pt:
+		pt, tien = ["-"], tien[1:]
+	if len(tien) not in (0, 7):
+		return None
+	return dict(gio=gio, ma=ma, pt=pt, tien=tien, duoi=duoi)
 
 
 def ghep_don_grab(manh):
-	"""THUẦN (v649). Ghép các mảnh của MỘT đơn bị ngắt dòng thành dòng đơn đủ.
+	"""THUẦN (v649, v1383). Ghép các mảnh của MỘT đơn bị ngắt dòng thành dòng đơn đủ.
 
 	Trả dòng đã ghép, hoặc None khi còn thiếu mảnh. Mảnh thừa hay mâu thuẫn
-	(hai dòng đơn, hai tiền tố, hai phần đuôi) thì LoiDong."""
-	loai = [loai_manh_grab(m) if loai_manh_grab(m) else ("duoi" if _RE_DUOI_MA.match(m) else "") for m in manh]
-	if "" in loai or "du" in loai:
-		raise LoiDong("Dòng trong mục đơn hàng không đọc được; đối chiếu PDF.")
-	dong = [m for m, l in zip(manh, loai) if l in ("cut", "khong_ma")]
-	tien_to = [m for m, l in zip(manh, loai) if l == "tien_to"]
-	duoi = [m.strip() for m, l in zip(manh, loai) if l == "duoi"]
-	if len(dong) > 1 or len(tien_to) > 1 or len(duoi) > 1:
+	(hai giờ, hai phương thức, hai dãy tiền, hai mã, hai phần đuôi) thì LoiDong.
+	Ghép nhầm hai đơn không lọt được: từng đơn phải cộng đúng thu nhập, rồi số đơn
+	và tổng thu nhập phải đúng dòng tổng của tệp."""
+	gom = dict(gio=[], ma=[], pt=[], tien=[], duoi=[])
+	for m in manh:
+		x = manh_don_grab(m)
+		if not x:
+			raise LoiDong("Dòng trong mục đơn hàng không đọc được; đối chiếu PDF.")
+		for k, v in x.items():
+			if v and gom[k]:
+				raise LoiDong("Mã đơn bị ngắt dòng nhưng không ghép lại được; đối chiếu PDF.")
+			gom[k] = v or gom[k]
+	cut = [i for i, m in enumerate(gom["ma"]) if m.endswith("-")]
+	if gom["ma"] and (len(cut) > 1 or (gom["duoi"] and not cut)):
 		raise LoiDong("Mã đơn bị ngắt dòng nhưng không ghép lại được; đối chiếu PDF.")
-	if not dong:
+	if not (gom["gio"] and gom["ma"] and gom["pt"] and gom["tien"]) or (cut and not gom["duoi"]):
 		return None
-	md = _RE_DON.match(dong[0])
-	if md:
-		gio, ma, pt, con = md.groups()
-		ma = re.sub(r"\s+", "", ma)
-		if tien_to:
-			raise LoiDong("Mã đơn bị ngắt dòng nhưng không ghép lại được; đối chiếu PDF.")
-	else:
-		gio, pt, con = _RE_DON_KHONG_MA.match(dong[0]).groups()
-		if not tien_to:
-			return None
-		a, b = _RE_TIEN_TO_MA.match(tien_to[0]).groups()
-		ma = a + b
-	if ma.endswith("-"):
-		if not duoi:
-			return None
-		ma += duoi[0]
-	elif duoi:
-		raise LoiDong("Mã đơn bị ngắt dòng nhưng không ghép lại được; đối chiếu PDF.")
-	return "%s %s %s %s" % (gio, ma, pt, con)
+	ma = list(gom["ma"])
+	if cut:
+		ma[cut[0]] += gom["duoi"][0]
+	return "%s %s %s %s" % (gom["gio"][0], ",".join(ma), gom["pt"][0], " ".join(gom["tien"]))
 
 
 def _so_grab(s):
@@ -1309,8 +1332,9 @@ def doc_grab(tep, mau):
 		if vung == "don":
 			d = chuan_dong_don_grab(d)
 		s = d.strip()
-		if cho and not (vung == "don" and (loai_manh_grab(d) in ("cut", "khong_ma", "tien_to", "duoi")
-				or (_RE_DUOI_MA.match(d) and not re.search(r"\.", s)))):
+		# v1383: mảnh của một đơn có thể nằm cách nhau vài dòng đơn đủ, nên dòng đơn
+		# đủ và dòng chỉ có số không huỷ mảnh đang chờ; gặp mục khác mới huỷ.
+		if cho and not (vung == "don" and (loai_manh_grab(d) or re.fullmatch(r"[\d.\s-]*", s))):
 			bo_cho()
 		if s.startswith("Hướng dẫn đọc hiểu báo cáo"):
 			break
@@ -1353,7 +1377,7 @@ def doc_grab(tep, mau):
 				if lm == "du":
 					doc_don(d)
 					continue
-				if lm in ("cut", "khong_ma", "tien_to", "duoi") or (cho and _RE_DUOI_MA.match(d) and "." not in s):
+				if lm or (cho and _RE_DUOI_MA.match(d) and "." not in s):
 					cho.append((i, d))
 					ghep = ghep_don_grab([x for _, x in cho])
 					if ghep is not None:
@@ -1364,7 +1388,7 @@ def doc_grab(tep, mau):
 							doc_don(ghep)
 						except LoiDong as e:
 							them_loi(kq, vi, e, tho)
-					elif len(cho) >= 3:
+					elif len(cho) >= 4:
 						bo_cho()
 					continue
 				if re.fullmatch(r"[\d.\s-]*", s):
@@ -2112,8 +2136,8 @@ def doc_befood(tep, mau):
 	(khop.tien_so_sanh) là giá niêm yết; bill ghi giá đã giảm hay ghi thực nhận
 	vẫn khớp theo các cách so phụ của sàn. Phí = tiền hàng trừ thu nhập tạm
 	tính; phải bằng Phí DV TMĐT + VAT + PIT + phí thúc đẩy hiển thị (lệch quá
-	1 đồng là lỗi dòng, không đoán). Đơn không thành công thu nhập 0 thì bỏ qua;
-	khác 0 là lỗi dòng. Tổng kiểm là dòng "Đơn thành công" phần trên."""
+	1 đồng là lỗi dòng, không đoán). Đơn không thành công thì bỏ qua, kể cả
+	khi beFood còn in thu nhập tạm tính. Tổng kiểm là dòng "Đơn thành công" phần trên."""
 	o = next(t["o"] for t in _trang_luoi(tep) if tim_tieu_de(t["o"], _BEFOOD, 60)[0] is not None)
 	r0, cot = tim_tieu_de(o, _BEFOOD, 60)
 	tieu_de = [chuan(v) for v in o[r0]]
@@ -2124,7 +2148,7 @@ def doc_befood(tep, mau):
 	m = re.search(r"(\d{4}-\d{2}-\d{2})\s*(?:đến|den|-)\s*(\d{4}-\d{2}-\d{2})", ky)
 	if m:
 		kq["tu_ngay"], kq["den_ngay"] = ngay(m.group(1), "Thời gian"), ngay(m.group(2), "Thời gian")
-	bo_qua = 0
+	bo_qua = huy_co_tien = 0
 	for r in range(r0 + 1, len(o)):
 		h = o[r]
 		if dong_trong(h):
@@ -2136,9 +2160,11 @@ def doc_befood(tep, mau):
 			tt = chuan(o_tai(h, cot["trang_thai"]))
 			nhan = tien_dong_shopee(o_tai(h, cot["nhan"]), "Thu nhập tạm tính", cho_rong=True)
 			if tt != "thanh cong":
-				if nhan:
-					raise LoiDong("Đơn trạng thái %s mà có thu nhập; chưa có mẫu, giữ để xem." % chu(o_tai(h, cot["trang_thai"])))
+				# v1383: beFood vẫn in thu nhập tạm tính của đơn thất bại nhưng không
+				# cộng vào dòng tổng "Đơn thành công" (5 báo cáo thật tháng 10, 11). Bỏ
+				# dòng đó; số đơn và tổng thu nhập vẫn phải đúng dòng tổng của tệp.
 				bo_qua += 1
+				huy_co_tien += nhan
 				continue
 			ng, gio = ngay_gio(o_tai(h, cot["ngay"]), "Thời gian đặt hàng")
 			niem_yet = tien_dong_shopee(o_tai(h, cot["niem_yet"]), "Giá trị đơn hàng theo giá niêm yết")
@@ -2164,7 +2190,8 @@ def doc_befood(tep, mau):
 		except LoiDong as e:
 			them_loi(kq, r + 1, e, h)
 	if bo_qua:
-		kq["canh_bao"].append("Bỏ qua %s đơn không thành công (thu nhập 0)." % bo_qua)
+		kq["canh_bao"].append("Bỏ qua %s đơn không thành công (%s)." % (bo_qua, "beFood không trả %s đồng in ở các đơn này"
+			% _so_vn(huy_co_tien) if huy_co_tien else "thu nhập 0"))
 	thanh_cong = tong.get("don thanh cong")
 	if thanh_cong is None:
 		kq["loi"].append("Không thấy dòng 'Đơn thành công' trong phần Chi tiết doanh thu của beFood.")

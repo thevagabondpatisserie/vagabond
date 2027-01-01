@@ -21,10 +21,10 @@ HOM = date(2026, 11, 12)  # thứ Năm
 BAT = "2026-11-01"
 
 
-def _gio_nhac():
+def _gio_nhac(ham):
 	ra = []
 	for k, v in hooks.scheduler_events["cron"].items():
-		if "vagabond.doi_soat_thu.nhac_thieu_thu" in v:
+		if "vagabond.doi_soat_thu." + ham in v:
 			phut, gio = k.split()[:2]
 			ra.append((int(gio), int(phut)))
 	return sorted(ra)
@@ -44,14 +44,10 @@ def _():
 	la("18:00 báo GrabFood", _thieu(18), ["GrabFood"])
 
 
-@ca("v651 lịch thư: mọi nguồn hằng ngày đều có ít nhất một lượt nhắc chạy sau hạn của nó")
+@ca("v1383 lịch thư: chỉ còn MỘT lượt nhắc 08:30 mỗi sáng, không nhắc trong ngày lúc thư còn đang tới")
 def _():
-	nhac = _gio_nhac()
-	la("hai lượt 12:30 và 18:30", nhac, [(12, 30), (18, 30)])
-	sot = [l["vendor"] for l in LICH if l["tan_suat"] == "Hằng ngày" and not any(g >= l["han_gio"] for g, _ in nhac)]
-	la("không nguồn nào không bao giờ được nhắc", sot, [])
-	t, d = T.tin_thieu_thu([dict(vendor="GrabFood", tai_khoan="", ngay="2026-11-11")], 2)
-	la("tin lượt chiều nói đúng giờ", d[-1].startswith("Vẫn chưa về sau 18:30"), True)
+	la("không còn lượt nhắc riêng trong ngày", _gio_nhac("nhac_thieu_thu"), [])
+	la("một lượt 08:30", _gio_nhac("nhac_sang"), [(8, 30)])
 
 
 @ca("v651 Shinhan: chữ ký hợp lệ của bccardvn.com được nhận, chữ ký hỏng vẫn chặn")
