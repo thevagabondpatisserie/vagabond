@@ -13,7 +13,11 @@ dl['vagabond.van_don.ds_diem_pickup'] = { message: [{ ma: 'SALES', ngan: 'Sales 
 var dlX = JSON.parse(JSON.stringify(xem.du_lieu)), d = dlX['vagabond.don_erp.mo'].message.don;
 d.noi = [{ gd: 'GD-1', tien: 300000, luc: '14:40 02/01' }];
 d.lan_tra = [{ cach: 'Chuyển khoản', tien: 300000, luc: '2027-01-02 14:40', gd: 'GD-1' }, { cach: 'Chuyển khoản', tien: 120000, luc: '2027-01-02 09:31', gd: 'GD-2' }, { cach: 'Tiền mặt', tien: 50000, luc: '2027-01-02 18:05', tay: 1 }, { cach: 'Khoản khác', tien: 30000, luc: '' }];
+d.lan_gan = [{ luc: '2027-01-02 08:00', cau: 'Lập vận đơn, khách hẹn tự lấy', ai: '' }, { luc: '2027-01-02 09:34', cau: 'Khách lấy tại District 1', ai: 'Nhân viên Thử' }, { luc: '2027-01-02 09:41', cau: 'Khách lấy tại Sales Online', ai: 'Nhân viên Mẫu' }];
+async function moGan(t, mo) { await xem.mo(t); if (mo) await t.click('[data-vdlangan] summary'); await t.evaluate(function () { document.querySelector('[data-vdlangan]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }
 module.exports = [
+  { ten: 'phan-cong-gon', cho: '.gwrap', du_lieu: dlX, mo: function (t) { return moGan(t, 0); } },
+  { ten: 'phan-cong-mo', cho: '.gwrap', du_lieu: dlX, mo: function (t) { return moGan(t, 1); } },
   { ten: 'the-don', cho: '.gwrap', du_lieu: dl, mo: mo },
   { ten: 'hoi-lai', cho: '.gwrap', du_lieu: dl, mo: async function (t) {
     await mo(t); await t.click('[data-sddthe$="VGB2611E0202"] [data-sddviec]'); await t.waitForSelector('.shi'); await t.waitForTimeout(300);

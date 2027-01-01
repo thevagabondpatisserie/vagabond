@@ -441,6 +441,7 @@ def _quay(si, sep=False, otp_dung="123456", muc="tu_do"):
 			patch.object(khuyen_mai, "ds_ctkm", return_value=ds), \
 			patch.object(khuyen_mai, "tinh", side_effect=ma_hay_ctkm), \
 			patch.object(khuyen_mai, "tinh_co_khoa", side_effect=ma_hay_ctkm), \
+			patch.object(u.cua_tinh_tien, "_cau", return_value=""), \
 			patch.object(vagabond.quyen_quay, "muc", return_value=muc), \
 			patch.object(_fr, "session", _fr._dict(user="thungan@vgb"), create=True):
 		yield

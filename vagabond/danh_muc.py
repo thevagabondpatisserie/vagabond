@@ -33,7 +33,7 @@ from frappe.model.naming import getseries
 from frappe.utils import cint, flt
 
 from vagabond import bao_bi as mua_bao_bi
-from vagabond import diem_ban, ma_trung, size_mon
+from vagabond import diem_ban, ma_theo_set, ma_trung, size_mon
 
 QUYEN_TAO = {
 	"System Manager",
@@ -335,6 +335,9 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None, thuong_hieu=None):
 	loi = _loi_ten_loai(nhom, ten_moi, thuong_hieu) if len(chuan_ten(ten_moi)) >= 3 else ""
 	if not loi and l["ban"] and size_mon.nhieu_size(qc):
 		loi = size_mon.cau_gop(qc)
+	theo_set = ma_theo_set.xet(nhom, ten_moi) if l["ban"] and not loi else None
+	if theo_set:
+		loi = theo_set["cau"]
 	if loi:
 		canh_bao.append(loi)
 	if gan:
@@ -492,13 +495,15 @@ def mo_ma(
 	anh=None,
 	thuong_hieu=None,
 	bao_bi=None,
+	tu_combo=False,
 ):
 	"""Than mo mot ma hang moi, MOT nguon cho moi duong cap ma thanh pham.
 
 	Khong kiem vai va khong commit: noi goi tu kiem vai cua minh (tao o tren:
 	ke toan, thu mua, giam doc; v732 de_xuat_mon.duyet: Ke toan duyet de xuat
 	mon moi) va de giao dich cua minh quyet. anh (v732): anh mon nguoi de xuat
-	da tai len, gan vao o image cua ma."""
+	da tai len, gan vao o image cua ma. tu_combo: chỉ khuyen_mai.luu_combo dùng, mở mã
+	KMCB cho combo đã khai đủ món."""
 	nhom = str(nhom or "").strip()
 	if not nhom:
 		frappe.throw("Chưa chọn nhóm món.")
@@ -519,6 +524,9 @@ def mo_ma(
 	if l["ban"] and size_mon.nhieu_size(qc):
 		frappe.throw(size_mon.cau_gop(qc))
 	day_du = _ten_day_du(l, ten, qc)
+	theo_set = ma_theo_set.xet(nhom, day_du) if l["ban"] and not tu_combo else None
+	if theo_set:
+		frappe.throw(theo_set["cau"])
 
 	# v992: cùng phép kiểm với hook của Item, chạy sớm để chưa cấp số đã báo.
 	ly_do = str(ly_do or "").strip()
@@ -611,6 +619,7 @@ def mo_ma(
 	for o, v in khai_bb.items():
 		doc.set(o, v)
 	doc.flags.ignore_permissions = True
+	doc.flags.vgb_tu_combo = bool(tu_combo)
 	doc.insert()
 	if flt(gia_ban):
 		_dat_gia_chung(doc, flt(gia_ban))

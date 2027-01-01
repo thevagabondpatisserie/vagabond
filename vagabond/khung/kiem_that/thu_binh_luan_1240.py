@@ -324,8 +324,8 @@ def _():
 	den = str(add_to_date(now_datetime(), days=60))[:10]
 	bai_gan = W._bai_gan
 	with _rieng(), patch.object(W, "_mon_mua", lambda: (mon, den)), patch.object(W, "_bai_gan", lambda t: []), patch.object(BD, "_bai_khac", lambda *a, **k: []), \
-			patch.object(W.SO, "dong_da_do", lambda *a: []), patch.object(thong_bao, "bao_cho_vai", lambda *a, **k: chuong.append(a)):
-		la("lập", (W.chay(), W.chay(), len(chuong)), ({"y": 1}, {"bo": 1}, 1))
+			patch.object(W.SO, "dong_da_do", lambda *a: []), patch.object(W, "_khach_hoi", lambda *a: []), patch.object(thong_bao, "bao_cho_vai", lambda *a, **k: chuong.append(a)):
+		la("lập", (W.chay(), W.chay(), len(chuong)), ({"y": 1, "hoi": 0}, {"bo": 1}, 1))
 		y = W.cho_man()["y"][0]
 		a = khong_nem("viết", lambda: W.viet(y["k"]))
 		_DA_TAO.append((BD.DT, a["bai"]))

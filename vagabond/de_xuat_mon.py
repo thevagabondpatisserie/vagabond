@@ -29,7 +29,7 @@ import datetime
 import json
 import re
 
-from vagabond import an_toan_mon, size_mon
+from vagabond import an_toan_mon, ma_theo_set, size_mon
 from vagabond.bo_loc_luu import dk_sql
 
 # ------------------------------------------------------------ phần thuần
@@ -105,7 +105,8 @@ def chuan_phieu(d):
 	if not nhom:
 		loi.append("Chọn nhóm món.")
 	k_ten = size_mon.tach_ten(ten)[1]
-	if k_ten:
+	# Tên ghi "hộp 6 cái" là bán theo set: gui() báo cách khai combo, không mời chuyển xuống mục Size.
+	if k_ten and not ma_theo_set.doc_nhom(nhom, ten):
 		loi.append("Tên món đang ghi %s. Tên chỉ ghi tên món, còn size thì chọn ở mục Size và giá." % size_mon.ngan(k_ten).lower())
 	dong, loi_size = doc_cac_size(d)
 	loi += loi_size
@@ -425,7 +426,7 @@ def _nhom_ban_ra():
 	if goc:
 		loc.update({"lft": [">", goc.lft], "rgt": ["<", goc.rgt]})
 	return [r.name for r in frappe.get_all("Item Group", filters=loc, fields=["name"], order_by="name asc",
-		limit_page_length=0) if r.name != NHOM_V524]
+		limit_page_length=0) if r.name not in (NHOM_V524, ma_theo_set.NHOM_COMBO)]
 
 
 def _kiem_nhom(nhom):
@@ -521,7 +522,7 @@ def _du_kien(nhom, so_ma=1):
 def cai_dat():
 	_kiem_dang_nhap()
 	return {"nhom": _nhom_ban_ra(), "la_duyet": 1 if la_duyet() else 0, "trang_thai": list(TRANG_THAI),
-		"size": size_mon.khuon(), "kenh": [{"ma": a, "ten": b} for a, b in KENH], "an_toan": danh_muc_khach()}
+		"size": size_mon.khuon(), "nhom_hop": ma_theo_set.NHOM_HOP_MUA, "kenh": [{"ma": a, "ten": b} for a, b in KENH], "an_toan": danh_muc_khach()}
 
 
 def danh_muc_khach():
@@ -546,6 +547,18 @@ def _an_toan_goi_y(giong, thanh_phan):
 	return ra
 
 
+def _theo_set(nhom, ten, dong):
+	"""Tên món hoặc một size đang ghi nhiều cái gộp lại: trả lời chỉ dẫn mở mã một cái và khai
+	combo. Cùng phép với danh_muc.mo_ma, báo sớm lúc đang gõ."""
+	from vagabond import danh_muc
+	loai = danh_muc._loai("thanh_pham")
+	for k in [size_mon.MOT_CO] + [x["k"] for x in dong]:
+		kq = ma_theo_set.xet(nhom, danh_muc._ten_day_du(loai, ten, size_mon.nhan(k)))
+		if kq:
+			return dict(kq, o_ten=0 if k else 1)
+	return None
+
+
 @frappe.whitelist()
 def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0, thanh_phan=None):
 	"""Mọi gợi ý của phiếu đang soạn, đọc từ các món đang bán: nhóm nên chọn, món tương tự
@@ -564,6 +577,7 @@ def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0, thanh_phan=N
 	dong = [{"k": x["k"], "gia_ban": x["gia_ban"], "gia_goi_y": (gia_size.get(x["k"]) or {}).get("gia")}
 		for x in doc_cac_size({"cac_size": doc_ds(cac_size)})[0]]
 	nhom_ban = set(_nhom_ban_ra())
+	theo_set = _theo_set(nhom, ten, dong)
 	tp = frappe.get_all(DT, filters={"nhom": nhom, "trang_thai": ["!=", TT_HUY], "thanh_phan": ["is", "set"]},
 		pluck="thanh_phan", limit_page_length=0) if nhom else []
 	return {
@@ -573,13 +587,14 @@ def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0, thanh_phan=N
 			"sizes": [{"k": x["k"], "ngan": size_mon.ngan(x["k"]), "gia": x["gia"]} for x in m["sizes"]]}
 			for m in (giong if cint(het) else giong[:3])],
 		"so_mon": len(giong),
-		"size": size_mon.size_quen(giong),
+		"size": [x for x in size_mon.size_quen(giong) if nhom == ma_theo_set.NHOM_HOP_MUA or not x["k"].startswith("cai:")],
+		"theo_set": theo_set,
 		"gia_size": gia_size,
 		"da_co": da_co,
 		"nhom_goi_y": [n for n in size_mon.nhom_hop(ten, [d for d in mon if d["nhom"] in nhom_ban]) if n != nhom],
 		"dau_ten": size_mon.dau_ten(giong),
-		"ten_goc": goc if k_ten else "",
-		"size_ten": {"k": k_ten, "ngan": size_mon.ngan(k_ten)} if k_ten else None,
+		"ten_goc": goc if k_ten and not theo_set else "",
+		"size_ten": {"k": k_ten, "ngan": size_mon.ngan(k_ten)} if k_ten and not theo_set else None,
 		"thanh_phan": size_mon.thanh_phan_hay_dung(tp),
 		"nhac": size_mon.nhac_gia(dong),
 		"an_toan": _an_toan_goi_y(giong, thanh_phan),
@@ -678,6 +693,10 @@ def gui(du_lieu=None, name=None):
 			loi.append(str(e))
 	if p.get("ngay_ban") and p["ngay_ban"] < getdate():
 		loi.append("Ngày mở bán đã qua. Chọn lại từ hôm nay trở đi.")
+	if not loi:
+		theo_set = _theo_set(p["nhom"], p["ten_mon"], p["cac_size"])
+		if theo_set:
+			loi.append(theo_set["cau"])
 	mon = _mon_ban() if not loi else []
 	if not loi:
 		co = _da_co(p["ten_mon"], mon)

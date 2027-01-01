@@ -145,7 +145,15 @@ def _xem(ma):
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
 		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
-		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "lan_tra": _lich_su_tra(r, o), "erp": _erp(o), "tra_lai": _tra_lai(o), "cach": _cach(r.name, o)}
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "lan_tra": _lich_su_tra(r, o), "lan_gan": _lich_su_gan(r.name), "erp": _erp(o), "tra_lai": _tra_lai(o), "cach": _cach(r.name, o)}
+
+
+def _lich_su_gan(ma):
+	"""Vận đơn của đơn được ai gắn người giao, xe, điểm lấy, lúc nào. Chưa có vận đơn thì rỗng."""
+	from vagabond import van_don
+
+	ten = frappe.db.get_value("Van Don", {"pancake_id": ma}, "name")
+	return van_don.lich_su_gan(frappe.get_doc("Van Don", ten)) if ten else []
 
 
 def diem_lay_moi(pid, snap):

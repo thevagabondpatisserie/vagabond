@@ -103,6 +103,20 @@ def _hen(t, bp):
 		return "không còn ngày nào" in _loi(dx.de_xuat, str(t), "d-km", bp)
 
 
+@ca("v1363 Đề xuất lịch gặp người đăng ký hai ca trùng giờ: vào ca đang thiếu người hơn, chỉ một ca")
+def _dang_ky_trung():
+	_hs, nv, bp, _ho, cd, t, them, dong = _bo(2)
+	c = next(x for x in cd["ca"] if x["ma"] == "toi-km")
+	s = next(x for x in cd["ca"] if x["ma"] == "sang-km")
+	c["vao"] = s["vao"]
+	them(0, 0, "sang-km", cc.DA_GUI)
+	them(0, 1, "sang-km", cc.DANG_KY)
+	them(0, 1, "toi-km", cc.DANG_KY)
+	with patch.object(cc, "_cd", lambda: cd):
+		la("nhận đúng một", dx._nhan_dang_ky(cd, bp, "d-km", t, t, (True, set(), set())), 1)
+	la("ca còn thiếu người", [(r.ca, r.trang_thai) for r in dong() if r.nhan_vien == nv[1]], [("sang-km", cc.DANG_KY), ("toi-km", cc.NHAP)])
+
+
 @ca("v1234 (Codex 1265) đề xuất lại giữa tuần: đã làm ba ca đầu tuần thì thêm tối đa ba ca, người toàn thời gian còn một ngày nghỉ")
 def _giua_tuan():
 	hs, _nv, bp, _ho, cd, t, them, dong = _bo(1)

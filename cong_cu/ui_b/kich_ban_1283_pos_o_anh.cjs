@@ -64,9 +64,32 @@ async function gio(t) {
   await them(t, goc(MON.length - 2), ''); 
 }
 function nhom(n) { return async function (t) { if (await RONG(t)) { await t.click('.posx-n[data-nh="' + n + '"]'); await t.waitForTimeout(300); } }; }
+/* v1372: cửa màn Tính tiền. cau: câu máy chủ trả; hết ca thì có nút đổi người. */
+function cua(ten, tra) {
+  var x = man(ten);
+  x.du_lieu['vagabond.cua_tinh_tien.hoi'] = { message: tra };
+  x.mo = async function (t) {
+    await t.click('.gt[data-nhom="TN"]'); await t.waitForSelector('[data-go="POS"]'); await t.click('[data-go="POS"]'); await t.waitForTimeout(500);
+    if (!(await t.$('[data-poscua]'))) await t.click('text=Trần Cao Vân');
+    await t.waitForSelector('[data-poscua]', { timeout: 8000 }); await t.waitForTimeout(300);
+  };
+  x.kiem = async function (t) {
+    return t.evaluate(function () {
+      var loi = [], n = document.getElementById('posCuaRa');
+      if (document.documentElement.scrollWidth > innerWidth) loi.push('tràn ngang');
+      if (document.getElementById('posLuu')) loi.push('còn nút thu tiền');
+      if (n && n.getBoundingClientRect().height < 44) loi.push('nút đổi người thấp hơn 44');
+      return loi;
+    });
+  };
+  return x;
+}
 module.exports = [
+  cua('1369-1-het-ca', { duoc: 0, xem: 0, het_ca: 1, cau: 'Bạn đã chấm Ra ca nên lượt đăng nhập này hết quyền tính tiền. Người đứng quầy đăng nhập bằng tài khoản của mình.' }),
+  cua('1369-2-khong-quyen', { duoc: 0, xem: 0, het_ca: 0, cau: 'Chỉ thu ngân và quản lý cửa hàng được tính tiền ở quầy. Ca không có thu ngân thì báo quản lý cửa hàng đứng quầy.' }),
   man('1283-1-trong'),
   man('1283-2-gio', gio),
+  man('1283-11-mo-rong', async function (t) { await gio(t); if (await RONG(t)) await t.click('#posxTo'); }),
   man('1283-3-chuyen-khoan', async function (t) { await gio(t); if (await RONG(t)) { await t.click('[data-pt="Chuyển khoản"]'); } }),
   man('1283-4-ban', async function (t) { if (await RONG(t)) await t.click('#posxBan'); }),
   man('1283-5-banh', async function (t) { await gio(t); await nhom('Bánh lạnh')(t); }),

@@ -1509,7 +1509,7 @@ Một màn gom việc mỗi sáng: việc chờ chính giám đốc quyết, b�
 1. Trên trang chủ bấm ô Hôm nay của giám đốc (ô nằm trên Việc cần làm, chỉ giám đốc thấy).
 2. Ba ô đầu màn: Chờ anh (cuộn tới Anh cần quyết), Bộ phận vướng (cuộn tới phần Bộ phận), Việc ca xong (mở Công việc).
 3. Phần Anh cần quyết: chỉ việc tới lượt chính anh bấm, mỗi việc có câu Nên làm. Dòng hồ sơ thanh toán duyệt được: bấm Xem và duyệt để duyệt một lần cả nhóm. Dòng khác: bấm là mở đúng phiếu. Quá 5 việc thì bấm Xem các việc còn lại.
-4. Việc đang chờ Kế toán, Thu mua chỉ còn một dòng chữ nhỏ; bấm vào thì mở Việc cần làm.
+4. Việc đang chờ Kế toán, Thu mua chỉ còn một dòng chữ nhỏ để biết. Phiếu nằm ở Việc cần làm của bên đang giữ.
 5. Phần Bộ phận: con số vàng, đỏ kèm câu Nên làm; mục đang ổn thu lại một dòng. Bấm một dòng để mở màn.
 
 **Màu chip bộ phận**

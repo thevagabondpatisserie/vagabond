@@ -292,7 +292,8 @@ def _doc_so(v, ma):
 @frappe.whitelist(methods=["POST"])
 def luu_dem(diem=None, ngay=None, dong=None):
 	"""Ghi số đếm của một hay nhiều món, rồi mới trả số máy và lệch của các món đó.
-	dong: [{"ma": mã, "so": {ô: số}}]; so trống là xoá lần đếm của món."""
+	dong: [{"ma": mã, "so": {ô: số}, "chac": 1 nếu đã hỏi lại}]; so trống là xoá lần đếm của món.
+	Trả thêm `hoi`: món bánh mùa lệch hẳn, CHƯA ghi, màn hỏi người đếm một câu rồi gửi lại kèm chac."""
 	from vagabond import kiem_kho
 
 	ngay, sales = getdate(ngay), _la_sales(diem)
@@ -304,10 +305,10 @@ def luu_dem(diem=None, ngay=None, dong=None):
 	if not sales:
 		kiem_kho._tinh_lai(doc)
 	co, luc, xong = {d.ma_hang: d for d in doc.dong}, now_datetime(), []
-	dong, xong = _luu_mua(ngay, dong) if sales else (dong, xong)
+	dong, xong, hoi = _luu_mua(ngay, dong) if sales else (dong, xong, [])
 	if not dong:
 		frappe.db.commit()
-		return dict(_bang(diem, doc), vua=xong)
+		return dict(_bang(diem, doc), vua=xong, hoi=hoi)
 	for x in dong:
 		ma, so = str((x or {}).get("ma") or "").strip(), (x or {}).get("so")
 		d = co.get(ma)
@@ -330,14 +331,14 @@ def luu_dem(diem=None, ngay=None, dong=None):
 			d.theo_doi = 1
 		xong.append(ma)
 	_luu(diem, doc)
-	return dict(_bang(diem, doc), vua=xong)
+	return dict(_bang(diem, doc), vua=xong, hoi=hoi)
 
 
 def _luu_mua(ngay, dong):
-	"""v1229: tách và ghi phần bánh mùa. Trả (các dòng còn lại của bảng ngày, mã đã ghi). Chưa commit: bảng ngày hỏng thì lùi cả hai."""
+	"""v1229: tách và ghi phần bánh mùa. Trả (các dòng còn lại của bảng ngày, mã đã ghi, món phải hỏi lại). Chưa commit: bảng ngày hỏng thì lùi cả hai."""
 	from vagabond import mua_vu_dem
 
-	mua, con, gui = _dong_mua(ngay), [], {}
+	mua, con, gui, chac = _dong_mua(ngay), [], {}, set()
 	for x in dong:
 		ma, so = str((x or {}).get("ma") or "").strip(), (x or {}).get("so")
 		if ma not in mua:
@@ -347,18 +348,10 @@ def _luu_mua(ngay, dong):
 		if so and n is None:
 			frappe.throw("Chưa có số đếm của %s." % mua[ma]["ten"])
 		gui[ma] = n
-	return con, sorted(mua_vu_dem.luu(ngay, gui)) if gui else []
-
-
-@frappe.whitelist(methods=["POST"])
-def chot_mua(diem=None, ngay=None, ma_hang=None):
-	"""v1229: quản lý Sales nhận số đếm đang lệch của một món bánh mùa. Số còn bán đổi theo từ lúc này."""
-	from vagabond import mua_vu_dem
-
-	_chan_xem(diem)
-	mua_vu_dem.chot(getdate(ngay), ma_hang)
-	frappe.db.commit()
-	return _bang(diem, _mo(diem, getdate(ngay)))
+		if cint(x.get("chac")):
+			chac.add(ma)
+	xong, hoi = mua_vu_dem.luu(ngay, gui, chac) if gui else ((), [])
+	return con, sorted(xong), hoi
 
 
 @frappe.whitelist(methods=["POST"])

@@ -13,6 +13,7 @@ def _bill_hoan(giam=0):
     cha=frappe.copy_doc(frappe.get_doc('Item',a))
     cha.item_code='KMCB-KIEM-'+frappe.generate_hash(length=8)
     cha.item_name='Combo '+cha.item_code
+    cha.flags.vgb_tu_combo = True
     cha.insert(ignore_permissions=True); nen._DA_TAO.append((cha.doctype,cha.name))
     cb=frappe.get_doc(dict(doctype='Vagabond Combo',ten='Combo kiểm hoàn tiền',ma_hang=cha.name,bat=1,
         kieu='Gia tron goi',gia_combo=155000,dong=[dict(item_code=a,so_luong=3,gia_goc=45000),
@@ -96,6 +97,7 @@ def _combo():
     cha = frappe.copy_doc(frappe.get_doc('Item', mon))
     cha.item_code = 'KMCB-KIEM-' + frappe.generate_hash(length=8)
     cha.item_name = 'Combo kiểm ba bánh'
+    cha.flags.vgb_tu_combo = True
     cha.insert(ignore_permissions=True)
     nen._DA_TAO.append((cha.doctype, cha.name))
     cb = frappe.get_doc(dict(doctype='Vagabond Combo',ten='Combo kiểm ba bánh',ma_hang=cha.name,bat=1,
@@ -138,6 +140,7 @@ def _tien():
     cha = frappe.copy_doc(frappe.get_doc('Item', a))
     cha.item_code = 'KMCB-KIEM-' + frappe.generate_hash(length=8)
     cha.item_name = 'Combo ' + cha.item_code
+    cha.flags.vgb_tu_combo = True
     cha.insert(ignore_permissions=True); nen._DA_TAO.append((cha.doctype, cha.name))
     cb = frappe.get_doc(dict(doctype='Vagabond Combo',ten='Combo kiểm tiền',ma_hang=cha.name,bat=1,
         kieu='Gia tron goi',gia_combo=155000,dong=[dict(item_code=a,so_luong=3,gia_goc=45000),

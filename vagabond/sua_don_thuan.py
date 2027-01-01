@@ -85,7 +85,7 @@ def doi_khong_duoc(p_cu, p_moi, nguon_don, tam=0, so_erp=True):
 		ra.append("Không đổi cách trả ở thẻ Sửa đơn. Đổi ở màn Đơn hàng Madeleine, mở đơn, mục Thanh toán." if so_erp else "Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
 	if not tam and tt_cu == tt_moi == "hang_tang" and _ly_do_tang(p_cu) != _ly_do_tang(p_moi):
 		ra.append("Đơn tặng đã xác nhận thì đổi lý do tặng ở Doanh số, không đổi khi sửa đơn.")
-	if nguon_don == "ERP" and _so(p_cu.get("giam")) != _so(p_moi.get("giam")):
+	if nguon_don == "ERP" and _so(p_cu.get("giam")) + _giam_combo(p_cu) != _so(p_moi.get("giam")) + _giam_combo(p_moi):
 		# Update Items của ERPNext không đổi chiết khấu trên tổng của phiếu đặt đã ghi sổ.
 		ra.append("Đơn ERP không đổi giảm giá khi sửa. Cần đổi thì huỷ đơn rồi lên đơn mới.")
 	return ra
@@ -169,6 +169,12 @@ def _ly_do_tang(p):
 	return du or ": ".join(x for x in (nhan, str(p.get("tang_them") or "").strip()) if x)
 
 
+def _giam_combo(p):
+	from vagabond import combo_don
+
+	return combo_don.giam_cua(p)
+
+
 def _ten_cach_tra(ma):
 	from vagabond import hop_thu_thuan
 
@@ -227,6 +233,8 @@ def thay_doi(p_cu, p_moi, ten_cua_hang=None, ten_sales=None):
 		ra.append("Phí giao: %s thành %s" % (_vnd(phi(p_cu)), _vnd(phi(p_moi))))
 	if _so(p_cu.get("giam")) != _so(p_moi.get("giam")):
 		ra.append("Giảm giá: %s thành %s" % (_vnd(p_cu.get("giam")), _vnd(p_moi.get("giam"))))
+	if _giam_combo(p_cu) != _giam_combo(p_moi):
+		ra.append("Giảm theo combo: %s thành %s" % (_vnd(_giam_combo(p_cu)), _vnd(_giam_combo(p_moi))))
 	doi("Lý do giảm", p_cu.get("ly_do_giam"), p_moi.get("ly_do_giam"))
 	doi("Cách trả", _ten_cach_tra(p_cu.get("thanh_toan")), _ten_cach_tra(p_moi.get("thanh_toan")))
 	doi("Lý do tặng", _ly_do_tang(p_cu), _ly_do_tang(p_moi))
