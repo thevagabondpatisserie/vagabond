@@ -190,8 +190,9 @@ def _me_dong():
 
 @ca("v1382 ô ★ có ghi kèm số mâm, cỡ khuôn thì lấy đúng số gram đầu; phép cộng, số âm, ngày tháng thì KHÔNG đoán")
 def _mam():
-	la("lấy số đầu", [C.doc_gram(v) for v in ("2400gr (2 mâm 30x50)", "2.400 gram, 2 mâm", "2 400 g", "khoảng 900g", "1.500.")], [2400.0, 2400.0, 2400.0, 900.0, 1500.0])
-	la("không đoán", [C.doc_gram(v) for v in ("1200+300", "1200 + 300", "-5", "30x50", "30/12", "gram")], [None] * 6)
+	la("lấy số đầu", [C.doc_gram(v) for v in ("2400gr (2 mâm 30x50)", "2.400 gram, 2 mâm", "2 400 g", "khoảng 900g", "1.500.", "2 400,5 g", "12 000,25", "1\u00a0500 g", "1.500,5")],
+		[2400.0, 2400.0, 2400.0, 900.0, 1500.0, 2400.5, 12000.25, 1500.0, 1500.5])
+	la("không đoán", [C.doc_gram(v) for v in ("1200+300", "1200 + 300", "12 000 + 500", "12 000+500", "2 400 x 3", "2400 3000", "-5", "30x50", "30/12", "gram")], [None] * 10)
 
 
 @ca("v1382 ngày cân: hai lượt đọc khác nhau thì lấy ngày gần ngày gửi, một lượt đọc ra ngày quá xa thì lấy ngày gửi, hai lượt cùng một ngày cũ thì tin; đi qua đúng đường ghi phiếu")
@@ -199,8 +200,8 @@ def _ngay():
 	from vagabond import can_ba_lan as M, giay_nop_thuan as N
 
 	gui = date(2027, 1, 31)
-	la("chọn ngày", [C.chon_ngay(a, b, gui) for a, b in ((date(2027, 1, 3), gui), (date(2027, 1, 10), date(2027, 1, 30)), (date(2027, 1, 3), None), (date(2027, 1, 20), date(2027, 1, 20)), (date(2027, 1, 29), None), (None, None), (date(2027, 2, 9), None))],
-		[gui, date(2027, 1, 30), gui, date(2027, 1, 20), date(2027, 1, 29), gui, gui])
+	la("chọn ngày", [C.chon_ngay(a, b, gui) for a, b in ((date(2027, 1, 3), gui), (date(2027, 1, 10), date(2027, 1, 30)), (date(2027, 1, 3), None), (date(2027, 1, 20), date(2027, 1, 20)), (date(2027, 1, 29), None), (None, None), (date(2027, 2, 9), None), (date(2027, 1, 26), date(2027, 1, 27)), (None, date(2027, 1, 26)))],
+		[gui, date(2027, 1, 30), gui, date(2027, 1, 20), date(2027, 1, 29), gui, gui, date(2027, 1, 27), gui])
 	dm = N.danh_muc([{"ma": DU_MA, "ten": "Kem thử"}, {"ma": CON_MA, "ten": "Mứt thử"}])
 	kq = json.dumps([{"loai": "can_me", "ma_btp": DU_MA, "ten": "Kem thử", "ngay": "30/01"}, {"loai": "can_me", "ma_btp": CON_MA, "ten": "Mứt thử", "ngay": "30/01"},
 		{"loai": "can_me", "ma_btp": CON_MA, "ten": "Mứt thử", "ngay": "29/01"}, {"loai": "so_lenh", "ngay": "28/01"}, 3])

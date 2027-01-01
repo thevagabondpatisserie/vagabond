@@ -39,10 +39,15 @@ def doc_gram(v):
 	if isinstance(v, bool) or v is None:
 		return None
 	if isinstance(v, str):
-		m = re.match(r"[^0-9+\-]*(\d{1,3}(?: \d{3})+(?!\d)|\d[\d.,]*)(?![\d.,]|\s*[+x*/-]\s*\d)", v)
-		s = m.group(1).replace(" ", "").rstrip(".,") if m else ""
+		# Lấy TRỌN số đầu rồi mới nhìn phần sau, để "12 000 + 500" không thành 12.
+		m = re.match(r"[^0-9+\-]*(\d{1,3}(?: \d{3}(?!\d))+(?:[.,]\d+)?|\d[\d.,]*)", " ".join(v.split()))
+		if not m or re.match(r"\s*[+x×*/-]?\s*\d", " ".join(v.split())[m.end():]):
+			return None
+		s = m.group(1).replace(" ", "").rstrip(".,")
 		if re.fullmatch(r"\d{1,3}([.,]\d{3})+", s):
 			s = re.sub(r"[.,]", "", s)
+		elif re.fullmatch(r"\d{1,3}(\.\d{3})+,\d+", s):
+			s = s.replace(".", "")
 		try:
 			v = float(s.replace(",", "."))
 		except ValueError:
@@ -74,9 +79,8 @@ def chon_ngay(doc_sau, doc_dau, gui):
 	"""Ngày cân của một phiếu. Giấy được đọc hai lượt (lượt phân loại, lượt lấy số), chữ viết tay "31" hay bị nhìn thành "3", "30" thành "10".
 	Hai lượt cùng một ngày thì tin. Khác nhau thì lấy ngày gần ngày gửi ảnh nhất. Chỉ một lượt thấy mà cách ngày gửi quá NGAY_XA thì lấy ngày gửi."""
 	co = [n for n in (doc_sau, doc_dau) if n and -30 <= (n - gui).days <= 1]
-	if len(co) == 2 and co[0] == co[1]:
-		return co[0]
-	co = [n for n in co if abs((n - gui).days) <= NGAY_XA]
+	if len(co) == 1 and abs((co[0] - gui).days) > NGAY_XA:
+		return gui
 	return min(co, key=lambda n: abs((n - gui).days)) if co else gui
 
 
