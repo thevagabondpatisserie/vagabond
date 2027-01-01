@@ -9,6 +9,6 @@
 .vi-chu{min-width:0}
 .vi-chu h3{margin:0;font-family:"Times New Roman",Georgia,serif;font-weight:400;font-size:23px;line-height:1.15;color:#463FA6;text-wrap:balance}
 .vi-chu b{display:block;margin-top:8px;font:600 14px/1.4 var(--sans);color:#262626}
-.vi-chu p{margin:4px 0 0;font:400 14px/1.45 var(--sans);color:#463FA6;text-wrap:pretty}
+.vi-chu p{margin:4px 0 0;font:400 14px/1.45 var(--sans);color:#463FA6;text-wrap:pretty;white-space:pre-line}
 .vi-the img{width:100%;height:auto;max-height:128px;object-fit:contain}
 @media(min-width:900px){.vi-ds{grid-template-columns:1fr 1fr}}

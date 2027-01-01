@@ -79,6 +79,8 @@ def _():
 def _():
 	a = {"ten": " Bánh  Mãng\u00a0Cầu ", "luong": "2 bánh", "mo_ta": "", "anh": "/files/a.webp"}
 	la("đọc", bw.doc_vi(json.dumps([a])), [{"ten": "Bánh Mãng\u00a0Cầu", "luong": "2 bánh", "mo_ta": "", "anh": "/files/a.webp"}])
+	la("vỏ và nhân hai dòng giữ hai dòng, tên một dòng", [(x["ten"], x["mo_ta"]) for x in bw.doc_vi(json.dumps([dict(a, ten="Bánh\nThử", mo_ta=" Vỏ  xám \r\n\nNhân thử ")]))], [("Bánh Thử", "Vỏ xám\nNhân thử")])
+	la("dữ liệu Google nối hai dòng bằng dấu phẩy", gm.gop_mon([[{"ma": "A", "ten": "A", "anh": "/files/a.jpg", "gia": 1, "vi": [dict(a, mo_ta="Vỏ xám\nNhân thử")]}]])[0]["vi"][0]["chu"], "2 bánh. Vỏ xám, Nhân thử")
 	for xau in (None, "", "{", "[1]", json.dumps([a, dict(a, anh="")]), json.dumps([dict(a, ten=" ")]), json.dumps([dict(a, anh="https://vi-du.test/a.png")])):
 		la("hỏng hay thiếu: %r" % (xau or "")[:20], bw.doc_vi(xau), [])
 	nem("thiếu hình", lambda: bw.chuan_vi([a, dict(a, anh="")]))
@@ -117,7 +119,7 @@ def _ds(d):
 	return gm.gop_mon([[dict(m, tieu_de_gg="Tiêu đề Google", duong="hop-thu") if m["ma"] == "HOP" else m for m in gm.mon_theo_mua(d)]])
 
 
-@ca("v1338 trang /mon của hộp: tên, 5 ảnh, 6 thẻ vị, lịch nhận, miễn phí giao lấy cùng nguồn và cùng câu với trang đặt bánh")
+@ca("v1339 trang /mon của hộp: tên, 5 ảnh, 6 thẻ vị, lịch nhận, miễn phí giao lấy cùng nguồn và cùng câu với trang đặt bánh")
 def _():
 	d = _mua()
 	m = _ds(d)[0]
@@ -137,7 +139,7 @@ def _():
 	la("mô tả thoát HTML, giữ xuống dòng", k["mo_ta"], "Dòng một.\n\nDòng &lt;hai&gt;.")
 
 
-@ca("v1338 trang /mon của bánh khác không hứa nhầm: mã khác mã miễn phí thì không có câu miễn phí, thẻ gộp nhiều size giữ tên và ảnh riêng, bánh không có nội dung thì trang như cũ")
+@ca("v1339 trang /mon của bánh khác không hứa nhầm: mã khác mã miễn phí thì không có câu miễn phí, thẻ gộp nhiều size giữ tên và ảnh riêng, bánh không có nội dung thì trang như cũ")
 def _():
 	d = _mua(sizes=[{"ma": "HOP", "gia": 820000}, {"ma": "NHO", "gia": 300000}])
 	nho = gm.tim(_ds(d), "NHO")

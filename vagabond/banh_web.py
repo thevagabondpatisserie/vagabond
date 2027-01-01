@@ -90,6 +90,13 @@ def _gon_vi(s):
 	return re.sub(r"[^\S\u00a0]+", " ", str(s or "")).strip()
 
 
+def _gon_o_vi(k, s):
+	"""Một ô chữ của thẻ vị. Ô Vỏ và nhân giữ chỗ xuống dòng (catalogue ghi vỏ một dòng, nhân một dòng); ô khác một dòng."""
+	if k != "mo_ta":
+		return _gon_vi(s)
+	return "\n".join(d for d in (_gon_vi(x) for x in str(s or "").replace("\r", "").split("\n")) if d)
+
+
 def doc_vi(s):
 	"""THUẦN: ô vi_hinh đã lưu thành [{ten, luong, mo_ta, anh}]. Có thẻ thiếu tên hay thiếu hình, hoặc
 	ô hỏng, thì trả rỗng: trang khách giữ danh sách chữ."""
@@ -100,7 +107,7 @@ def doc_vi(s):
 	ra = []
 	for x in ds if isinstance(ds, (list, tuple)) else []:
 		x = x if isinstance(x, dict) else {}
-		v = {k: _gon_vi(x.get(k)) for k in TRAN_VI}
+		v = {k: _gon_o_vi(k, x.get(k)) for k in TRAN_VI}
 		v["anh"] = _anh_vi(x.get("anh"))
 		if not v["ten"] or not v["anh"]:
 			return []
@@ -124,7 +131,7 @@ def chuan_vi(s):
 		if not _anh_vi(x.get("anh")):
 			raise ValueError("Thẻ vị thứ %d chưa có hình. Tải hình hoặc bỏ thẻ đó." % i)
 		for k, tran in TRAN_VI.items():
-			if len(_gon_vi(x.get(k))) > tran:
+			if len(_gon_o_vi(k, x.get(k))) > tran:
 				raise ValueError("Thẻ vị thứ %d: mỗi dòng chữ quá dài, tối đa %d ký tự." % (i, tran))
 	return doc_vi(ds)
 

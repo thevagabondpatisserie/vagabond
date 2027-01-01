@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1338
+## v1339
 - Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
 Mới: Trang bánh theo mùa mà Google dẫn khách tới có đủ bộ ảnh vuốt được, thẻ vị có hình, lịch nhận và mức miễn phí giao, giống trang đặt bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
 Việc Marketing: Sửa ảnh, mô tả, thẻ vị ở Biên tập web, mục Bánh, một lần là đổi cả trang đặt bánh và trang từng bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận

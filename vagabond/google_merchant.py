@@ -111,7 +111,7 @@ def gop_mon(nhom, goc=GOC):
 				"khoa_banh": str(m.get("khoa_banh") or ""),
 				"anhs": [u for u in (anh_tuyet_doi(x, goc) for x in m.get("anhs") or []) if u][:5],
 				"web": m.get("web") or {},
-				"vi": [{"ten": " ".join(x["ten"].split()), "chu": ". ".join(" ".join(c.split()).rstrip(". ") for c in (x.get("luong"), x.get("mo_ta")) if c)} for x in m.get("vi") or []]})
+				"vi": [{"ten": " ".join(x["ten"].split()), "chu": ". ".join(", ".join(" ".join(d.split()) for d in c.split("\n")).rstrip(". ") for c in (x.get("luong"), x.get("mo_ta")) if c)} for x in m.get("vi") or []]})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
 

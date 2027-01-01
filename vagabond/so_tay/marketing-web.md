@@ -1798,7 +1798,7 @@ Mỗi vị trong hộp là một thẻ có hình, thay cho danh sách chữ Nguy
 **Các bước**
 1. Mở trình biên tập web, thẻ Bánh, chọn hộp.
 2. Tới mục Thẻ vị bánh có hình. Bấm nút Thêm thẻ vị, hoặc sửa thẻ đang có.
-3. Mỗi thẻ điền Tên bánh, Số bánh và gram, Vỏ và nhân, rồi tải Hình bánh.
+3. Mỗi thẻ điền Tên bánh, Số bánh và gram, Vỏ và nhân, rồi tải Hình bánh. Ô Vỏ và nhân xuống dòng thế nào thì web hiện đúng thế.
 4. Đổi thứ tự bằng hai nút mũi tên, bỏ thẻ bằng nút Bỏ thẻ.
 5. Bấm [[Lưu bánh]]. Khách thấy ngay.
 
@@ -1942,7 +1942,7 @@ Từ khoá: /mon, Google, hộp Tết, Eau de Mùi, thẻ vị, bộ ảnh, lị
 | Khách | Trang từng bánh /mon/<bánh> | Đặt bánh trên trang của The Vagabond |
 | Marketing | Biên tập web, thẻ Bánh, mở một bánh mùa vụ | nút Lưu bánh |
 
-Từ v1338 (giám đốc yêu cầu 01/01/2027).
+Từ v1339 (giám đốc yêu cầu 01/01/2027).
 
 **Trước đây**
 - Trang Google dẫn khách tới chỉ có một ảnh, các vị là một dòng chữ, không có ngày nhận bánh.
