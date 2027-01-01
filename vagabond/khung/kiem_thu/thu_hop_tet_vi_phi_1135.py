@@ -154,6 +154,14 @@ def _():
 		la("trang như cũ, kể cả bộ nhớ đệm bản trước", (k["cac_anh"], k["dai_anh"], k["khoi_lich"], k["khoi_vi"], k["mo_ta"]), ([], "", "", "", "Chữ cũ"))
 
 
+@ca("v1339 Codex #1418: thẻ Bánh chỉ có một ảnh thì trang /mon vẫn dùng ảnh đó; bánh loại Khác không có lịch nhận vẫn hiện hạn nhận đặt của mùa")
+def _():
+	d = _mua(anhs=["/files/marketing.jpg"], anh="/files/marketing.jpg", loai="")
+	k = isw.khoi_trang_mon(gm.tim(_ds(d), "HOP"), {}, datetime.datetime(2027, 1, 1))
+	la("một ảnh biên tập, không dải ảnh nhỏ", (k["cac_anh"], k["dai_anh"]), (["/files/marketing.jpg"], ""))
+	dung("loại Khác: có hạn nhận đặt, không có lịch nhận", "Nhận đặt tới hết 01/02" in k["khoi_lich"] and "Lịch nhận bánh" not in k["khoi_lich"])
+
+
 # Chữ cam còn được dùng: trạng thái, lỗi, nhắc hạn và nhãn nhỏ. Không có tên bánh hay tiêu đề.
 CAM_DUOC = {".td-tren", ".gb-dau.gb-nhac b", ".loi", ".trang-thai-don.vang", ".vang", ".td-dau span:first-child"}
 

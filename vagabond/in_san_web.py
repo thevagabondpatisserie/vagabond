@@ -495,16 +495,17 @@ def khoi_trang_mon(m, nhan, bay=None):
 	bay = bay or datetime.datetime.now()
 	anhs = w.get("anhs") or []
 	ten = e(m["ten"])
-	ra = {"dai_anh": dai_anh(anhs, "mon-thumbs", t), "cac_anh": [e(u) for u in anhs] if len(anhs) > 1 else [],
+	ra = {"dai_anh": dai_anh(anhs, "mon-thumbs", t), "cac_anh": [e(u) for u in anhs],
 		"khoi_lich": "", "khoi_vi": "", "mo_ta": e(w.get("mo_ta") or m["mo_ta"])}
 	ra["nhan_anh"] = [e(t("anh_thu_tu", "Ảnh {so}", {"so": i + 1})) + ": " + ten for i in range(len(ra["cac_anh"]))]
 	dong = []
 	luat = chu_luat_loai(w, w.get("loai"), t)
 	if luat:
 		dong.append("%s %s." % (e(t("mv_luat_tieu", "Lịch nhận bánh:")), e(luat)))
-		han = han_mua(w, bay, t)
-		if han:
-			dong.append(e(han) + ".")
+	# Hạn nhận đặt là của cả mùa: bánh loại Khác không có lịch nhận riêng vẫn phải hiện (Codex #1418).
+	han = han_mua(w, bay, t)
+	if han:
+		dong.append(e(han) + ".")
 	if w.get("hop"):
 		dong.append(e(cau_hop(w["hop"], t)))
 	if dong:
