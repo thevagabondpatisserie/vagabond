@@ -52,10 +52,12 @@ def _tiem(lich, vai, quyen_sales=True, ds=None, bay_gio="22:30", ngay=NAY):
 		return [r for r in dong if all(khop(r, k, v) for k, v in f.items() if k != "trang_thai")]
 	with um.patch.object(cc, "dong_lich", loc), um.patch.object(cc, "_nghi_va_xin", lambda ds: {}), um.patch.object(diem_ban, "ds", lambda chi_bat=False: ds), \
 			um.patch.object(cc, "khung_ca", lambda *a: (_t("06:00", ngay), _t("22:30", ngay))), \
-			um.patch.object(_fr, "get_roles", lambda u=None: vai.get(u, []), create=True), um.patch.object(_fr, "has_permission", lambda *a, **k: quyen_sales, create=True), \
+			um.patch.object(_fr, "get_roles", lambda u=None: vai.get(u, []), create=True), um.patch.object(_fr, "has_permission", lambda *a, user=None, **k: quyen_sales is True or user in (quyen_sales or ()), create=True), \
+			um.patch.object(_fr, "db", um.MagicMock(get_value=lambda dt, loc, o: loc["nhan_vien"][3:])), \
 			um.patch.object(_fr, "get_all", lambda *a, filters=None, **k: [_fr._dict(nguoi_dung=u, nhan_vien="NV-" + u) for u in filters["nguoi_dung"][1]]):
-		def boi(nv, diem="d1", bp="Thu ngân - KT", tu=TU, vao=NAY + " 14:00:00"):
-			return _fr._dict(user=nv, nv="NV-" + nv, bo_phan=bp, diem=diem, ngay=ngay, nay=NAY, bay_gio=_t(bay_gio), het=_t(bay_gio), vao=ht._ra_luc(vao), vai=set(vai.get(nv, [])))
+		def boi(nv, diem="d1", bp="Thu ngân - KT", vao=NAY + " 14:00:00", luc=None, het=None):
+			luc = luc or _t(bay_gio)
+			return _fr._dict(user=nv, nv="NV-" + nv, bo_phan=bp, diem=diem, ngay=ngay, nay=NAY, bay_gio=luc, het=het or luc, vao=ht._ra_luc(vao), vai=set(vai.get(nv, [])))
 		yield boi
 
 
@@ -79,6 +81,12 @@ def _ai():
 	with _tiem([("ql", "d1", "Quản lý cửa hàng - KT", vao, None), ("a", "d1", "Thu ngân - KT", vao, NAY + " 20:00:00"), ("b", "d2", "Phục vụ - KT", vao, NAY + " 21:00:00")],
 			{"a": QL, "b": QL, "ql": QL}, ds=ds) as b:
 		la("quản lý đứng hai quầy: chỉ quầy của ca hôm nay", ht._noi_dem(b("ql", bp="Quản lý cửa hàng - KT")), ["Q1"])
+	# Codex #1408: quản lý hai quầy đang đứng quầy 2 thì không nhận hộ việc đếm của quầy 1.
+	hai = [("a", "d1", "Thu ngân - KT", vao, None), ("ql", "d2", "Quản lý cửa hàng - KT", vao, None), ("b", "d2", "Phục vụ - KT", vao, NAY + " 21:00:00")]
+	with _tiem(hai, {"a": QL, "b": QL, "ql": QL}, ds=ds) as b:
+		la("mỗi người giữ đúng quầy mình đang đứng", (ht._noi_dem(b("a")), ht._noi_dem(b("ql", "d2", "Quản lý cửa hàng - KT"))), (["Q1"], ["Q2"]))
+	with _tiem([hai[0], ("ql", "d1") + hai[1][2:]], {"a": QL, "b": QL, "ql": QL}, ds=ds) as b:
+		la("quản lý đứng cùng quầy 1 thì nhận việc được", ht._noi_dem(b("a")), [])
 
 
 @ca("v1334: Sales về sau cùng đếm tủ Sales; còn đồng nghiệp Sales hay không có quyền ghi thì không giữ")
@@ -91,6 +99,16 @@ def _sales():
 		la("còn đồng nghiệp ở điểm khác", ht._noi_dem(b("s", "bep", "Sales - KT")), [])
 	with _tiem(mot, {}, quyen_sales=False) as b:
 		la("không ghi được số đếm", ht._noi_dem(b("s", "bep", "Sales - KT")), [])
+	# Codex #1408: đồng nghiệp Sales không ghi được số đếm thì không nhận việc thay.
+	with _tiem(mot + [("s2", "nha", "Sales - KT", vao, None)], {}, quyen_sales=("s",)) as b:
+		la("chỉ mình ghi được", (ht._noi_dem(b("s", "bep", "Sales - KT")), ht._noi_dem(b("s2", "nha", "Sales - KT"))), (["SALES"], []))
+	# Codex #1408: qua 0 giờ bảng Sales ngày cũ đã khoá, không còn chỗ ghi số nên không giữ; quầy vẫn mở lại ngày được nên vẫn giữ.
+	khuya = _t("00:10", "2027-01-03")
+	with _tiem(mot, {}) as b:
+		la("Sales qua nửa đêm", ht._noi_dem(b("s", "bep", "Sales - KT", luc=khuya)), [])
+		la("quên Ra ca, máy chấm lúc khuya theo giờ hết ca: vẫn tính", ht._noi_dem(b("s", "bep", "Sales - KT", luc=khuya, het=_t("22:30"))), ["SALES"])
+	with _tiem([("a", "d1", "Thu ngân - KT", NAY + " 14:00:00", None)], {"a": QL}) as b:
+		la("quầy qua nửa đêm", ht._noi_dem(b("a", luc=khuya)), ["Q1"])
 
 
 @ca("v1334: món chưa đếm thì còn, đếm hết thì xong; ca vào làm trước lúc bật thì không giữ; ca chưa bấm Vào tính theo ngày")

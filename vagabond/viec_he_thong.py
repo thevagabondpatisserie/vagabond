@@ -227,9 +227,9 @@ def _la_bp(b, ten):
 	return b.bo_phan.split(" - ")[0].strip() == ten
 
 
-def _con_nguoi(b, moi_diem=False, nhom_nv=None):
+def _con_nguoi(b, moi_diem=False, nhom_nv=None, giu=None):
 	"""Cùng bộ phận (và cùng điểm) còn đồng nghiệp đang làm hay sắp vào ca không. Người đã duyệt nghỉ thì không tính.
-	nhom_nv: chỉ xét đúng các nhân viên này, ở bộ phận và điểm nào cũng được."""
+	nhom_nv: chỉ xét đúng các nhân viên này, ở bộ phận và điểm nào cũng được. giu: dòng lịch nào được tính."""
 	from vagabond import cham_cong as cc
 
 	loc = {"ngay": ["in", sorted({b.ngay, str(b.bay_gio)[:10]})], "trang_thai": cc.DA_GUI}
@@ -242,7 +242,7 @@ def _con_nguoi(b, moi_diem=False, nhom_nv=None):
 	nhom = []
 	for r in cc.dong_lich(loc):
 		bd, kt = cc.khung_ca(r.ngay, r.gio_vao, r.gio_ra)
-		if kt and kt > b.bay_gio - datetime.timedelta(hours=QUEN_RA_GIO):
+		if kt and kt > b.bay_gio - datetime.timedelta(hours=QUEN_RA_GIO) and (giu is None or giu(r)):
 			nhom.append(dict(r, bd=bd, kt=kt))
 	nghi = cc._nghi_va_xin([r["name"] for r in nhom]) or {}
 	return con_nguoi_sau(b.nv, [r for r in nhom if not (nghi.get(r["name"]) or {}).get("nghi")], b.bay_gio)
@@ -464,32 +464,45 @@ def quay_cua_ca(quay, chi_mot, lich_cung_diem):
 	return sorted({chi_mot[u] for u in lich_cung_diem if chi_mot.get(u) in quay})
 
 
+def _tu_dem_sales(b):
+	"""Người về sau cùng trong những bạn Sales GHI ĐƯỢC số đếm. Qua 0 giờ thì bảng Sales của ngày vào ca đã khoá, không còn
+	đường đếm nên không giữ người (Codex #1408); người quên Ra ca thì vẫn tính."""
+	from vagabond import ho_so_nhan_su as hs_m
+
+	def ghi_duoc(r):
+		u = frappe.db.get_value(hs_m.DT, {"nhan_vien": r["nhan_vien"], "nguoi_dung": ["is", "set"]}, "nguoi_dung")
+		return bool(u) and bool(frappe.has_permission("Kiem Banh Ngay", "write", user=u))
+
+	if not _la_bp(b, "Sales") or str(b.het)[:10] > b.ngay or not frappe.has_permission("Kiem Banh Ngay", "write", user=b.user):
+		return False
+	return not _con_nguoi(b, moi_diem=True, giu=ghi_duoc)
+
+
 def _noi_dem(b):
-	"""Các nơi người này là người về sau cùng nên phải đếm. Đồng nghiệp chỉ tính người ĐẾM ĐƯỢC: người pha chế còn ở lại mà
-	tài khoản không ghi được số đếm thì việc vẫn là của mình."""
+	"""Các nơi người này là người về sau cùng nên phải đếm. Đồng nghiệp chỉ tính người ĐẾM ĐƯỢC và hôm nay đang ở ĐÚNG quầy đó:
+	pha chế không ghi được số đếm, hay quản lý hai quầy đang đứng quầy kia, thì việc vẫn là của mình."""
 	from vagabond import cham_cong as cc
 	from vagabond import diem_ban, kiem_cuoi_ngay, kiem_kho
 	from vagabond import ho_so_nhan_su as hs_m
 
-	noi = []
-	if _la_bp(b, "Sales") and frappe.has_permission("Kiem Banh Ngay", "write", user=b.user) and not _con_nguoi(b, moi_diem=True):
-		noi.append(kiem_cuoi_ngay.SALES)
+	noi = [kiem_cuoi_ngay.SALES] if _tu_dem_sales(b) else []
 	ds = diem_ban.ds()
-	quay = quay_dem(ds, b.user) if kiem_kho.vai_sua() & b.vai else {}
-	if not quay:
+	if not kiem_kho.vai_sua() & b.vai or not quay_dem(ds, b.user):
 		return noi
-	nguoi = {u for cac in quay.values() for u in cac}
-	nv = {h.nguoi_dung: h.nhan_vien for h in frappe.get_all(hs_m.DT, filters={"nguoi_dung": ["in", sorted(nguoi)], "nhan_vien": ["is", "set"]},
+	dung = {u: quay_dem(ds, u) for d in ds for u in (d.get("nhan_vien") or [])}
+	chi_mot = {u: next(iter(q)) for u, q in dung.items() if len(q) == 1}
+	tk = {h.nhan_vien: h.nguoi_dung for h in frappe.get_all(hs_m.DT, filters={"nguoi_dung": ["in", sorted(dung)], "nhan_vien": ["is", "set"]},
 		fields=["nguoi_dung", "nhan_vien"], limit_page_length=0)}
-	if len(quay) > 1:
-		dung = {u: [d["ma"] for d in ds if d.get("bat") and d.get("co_quay") and u in (d.get("nhan_vien") or [])] for u in nguoi}
-		co = {r.nhan_vien for r in cc.dong_lich({"ngay": b.ngay, "diem": b.diem, "trang_thai": cc.DA_GUI, "nhan_vien": ["in", sorted(nv.values()) or [""]]})}
-		cua_ca = quay_cua_ca(quay, {u: m[0] for u, m in dung.items() if len(m) == 1}, [u for u, n in nv.items() if n in co])
-	else:
-		cua_ca = list(quay)
-	for ma in cua_ca:
-		dem_duoc = {nv[u] for u in quay[ma] if u != b.user and nv.get(u) and kiem_kho.vai_sua() & set(frappe.get_roles(u))}
-		if not _con_nguoi(b, nhom_nv=dem_duoc):
+	cung = {}
+	for r in cc.dong_lich({"ngay": ["in", sorted({b.ngay, str(b.bay_gio)[:10]})], "trang_thai": cc.DA_GUI, "nhan_vien": ["in", sorted(tk) or [""]]}):
+		cung.setdefault((str(r.ngay)[:10], r.diem or ""), set()).add(tk[r.nhan_vien])
+
+	def o_quay(u, ngay, diem):
+		return quay_cua_ca(dung[u], chi_mot, cung.get((str(ngay)[:10], diem or ""), ()))
+
+	for ma in o_quay(b.user, b.ngay, b.diem):
+		nhom = {nv for nv, u in tk.items() if u != b.user and ma in dung[u] and kiem_kho.vai_sua() & set(frappe.get_roles(u))}
+		if not _con_nguoi(b, nhom_nv=nhom, giu=lambda r, ma=ma: ma in o_quay(tk[r["nhan_vien"]], r["ngay"], r["diem"])):
 			noi.append(ma)
 	return noi
 
