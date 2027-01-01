@@ -3,6 +3,7 @@
 Mã hàng là bản ghi tạm của ca. Truy vấn thật vẫn chạy trọn cột và bộ lọc, chỉ thêm điều kiện đúng mã của ca;
 banner, bánh mùa, ưu đãi dùng nguồn giả nên không đọc bản ghi sẵn có (Codex PR 1441).
 """
+import sys
 from unittest.mock import patch
 
 import frappe
@@ -23,12 +24,14 @@ def _():
 	ten = "Bánh màn khách " + nen.chu_thu()
 	ma = _mon_thu("KT1367-" + frappe.generate_hash(length=8))
 	frappe.db.set_value("Item", ma, {"item_name": ten, "item_group": "Bánh lạnh", "image": "/files/kt1367.png", "standard_rate": 123000, "is_sales_item": 1})
-	# Nạp sẵn cấu trúc hai doctype: lần nạp đầu, chính Frappe đọc Custom DocPerm bằng get_all.
-	for dt in ("Item", banh_web.DT):
-		frappe.get_meta(dt)
 	loi, doc, that = [], [], frappe.get_all
 
+	# Dựng đúng lúc bộ nhớ đệm còn lạnh: Frappe tự đọc Role, Custom DocPerm bằng get_all. Bench từng đỏ vì chỗ này.
+	frappe.cache.hdel("roles", frappe.session.user)
+
 	def rieng(dt, *a, **k):
+		if not sys._getframe(1).f_globals["__name__"].startswith("vagabond."):
+			return that(dt, *a, **k)  # Frappe tự đọc quyền, cấu trúc; không phải app đọc dữ liệu tiệm
 		cot = {"Item": "item_code", banh_web.DT: "ma_hang"}[dt]  # nguồn khác là đọc ngoài phạm vi ca: KeyError, ca đỏ
 		loc = dict(k.pop("filters", None) or {})
 		kq = that(dt, *a, filters=[[dt, c] + (list(v) if isinstance(v, (list, tuple)) else ["=", v]) for c, v in loc.items()] + [[dt, cot, "=", ma]], **k)
