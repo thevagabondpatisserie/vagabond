@@ -422,7 +422,7 @@ def cau_mon_am(am, ngay):
 	ke = ["%s: đếm %s, từ %s bị thiếu %s %s" % (x["ten"], so(x["dem"]), nv(x["ngay"]), so(x["thieu"]), x["dvt"]) for x in am[:15]]
 	if len(am) > 15:
 		ke.append("và %d món nữa" % (len(am) - 15))
-	return ("Chưa ghi sổ được. %d món bán, xuất sau lúc đếm nhiều hơn số đếm:<br>%s<br><br>"
+	return ("Chưa ghi sổ được: %d món bán, xuất sau lúc đếm nhiều hơn số đếm.<br>%s<br><br>"
 		"Thường là thiếu phiếu nhập hoặc phiếu chuyển hàng về kho này sau ngày %s. Lập đủ phiếu đúng ngày giờ hàng về rồi ghi sổ lại. "
 		"Đếm sai thì mở lại phiếu và sửa số đếm. Chưa lập kịp phiếu thì ghi sổ các món còn lại trước." % (len(am), "<br>".join(ke), nv(ngay)))
 
@@ -1174,14 +1174,16 @@ def _nop_dieu_chinh(sr, tu_dong):
 SO_NGAY_THU_LAI = 2
 
 
-def tra_phieu_chua_vao_so():
+def tra_phieu_chua_vao_so(chi_phieu=None):
 	"""Phiếu đếm mang "Đã ghi sổ" mà phiếu điều chỉnh còn NHÁP thì chưa có gì vào sổ: trả về Chờ duyệt, bỏ liên kết, đánh dấu
-	bỏ phiếu nháp để không ai nộp nhầm về sau. Không đụng phiếu điều chỉnh đã nộp hay đã huỷ. Chạy lại không đổi gì thêm."""
+	bỏ phiếu nháp để không ai nộp nhầm về sau. Không đụng phiếu điều chỉnh đã nộp hay đã huỷ. Chạy lại không đổi gì thêm.
+	`chi_phieu`: ca bench chỉ đưa phiếu của mình."""
 	from vagabond import chung_tu
 
 	ds = frappe.db.sql("""select p.name, s.name as sr from `tabPhieu Kiem Ke` p
 		join `tabStock Reconciliation` s on s.name = p.stock_reconciliation
-		where p.trang_thai = 'Đã ghi sổ' and s.docstatus = 0""", as_dict=True)
+		where p.trang_thai = 'Đã ghi sổ' and s.docstatus = 0""" + (" and p.name in %(ten)s" if chi_phieu is not None else ""),
+		{"ten": tuple(chi_phieu or [""])}, as_dict=True)
 	for r in ds:
 		frappe.db.set_value("Phieu Kiem Ke", r.name, {"trang_thai": "Chờ duyệt", "stock_reconciliation": None})
 		if frappe.db.has_column("Stock Reconciliation", "vgb_huy"):

@@ -18679,8 +18679,13 @@ function kkpDraw() {
   var noRate = kkp.rows.filter(function (r) { return kkNum(r.so_luong) > 0 && !kkp.rates[r.item_code]; });
   var batchN = kkp.rows.filter(function (r) { return (kkp.info[r.item_code] || {}).has_batch_no && kkNum(r.so_luong) > 0; }).length;
 
-  var body = (kkp.loiSo ? '<div class="kwn" id="kkploiso" style="white-space:pre-line">' + h(kkp.loiSo) + '</div>' +
-    '<button class="btn gh" id="kkpboam" style="margin:8px 0 12px">Ghi sổ các món còn lại</button>' : '') +
+  /* Cảnh báo một câu, nút xử lý ngay dưới, danh sách món thu gọn bên dưới nút (mục 17 luật giao diện). */
+  var loiDau = String(kkp.loiSo || '').split('\n')[0].replace(/:$/, '');
+  var loiCt = String(kkp.loiSo || '').split('\n').slice(1).join('\n').trim();
+  var body = (kkp.loiSo ? '<div class="kwn" id="kkploiso">' + h(loiDau) + '</div>' +
+    '<button class="btn gh" id="kkpboam" style="margin:8px 0">Ghi sổ các món còn lại</button>' +
+    '<details class="card" style="margin-bottom:12px"><summary style="min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;cursor:pointer">Xem món thiếu và cách xử lý &#8250;</summary>' +
+    '<div style="white-space:pre-line;font-size:14px;line-height:1.5;padding:0 14px 14px">' + h(loiCt) + '</div></details>' : '') +
     '<div class="rcvh">Bước này ghi số đã đếm vào sổ kho thật. Máy sẽ tạo <b>một phiếu điều chỉnh tồn kho</b> (Stock Reconciliation) và nộp luôn. Sau khi nộp thì tồn kho đổi theo số đã đếm.</div>' +
     '<div class="card">' +
     '<div class="kv"><span>Phiếu kiểm kê</span><b>' + h(d.name) + '</b></div>' +

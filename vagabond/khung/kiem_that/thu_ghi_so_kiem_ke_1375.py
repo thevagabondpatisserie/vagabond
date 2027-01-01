@@ -60,7 +60,7 @@ def _gl(sr):
 @ca("v1375 thật: đếm hôm sau cho ngày trước, có phiếu xuất 23:30 đã nằm trong số đếm: vào sổ cuối ngày, không âm, Nợ Có đúng số lệch")
 def _cuoi_ngay():
 	cty, ngay = cong_ty(), NGAY()
-	kho = _kho_rieng(cty, "KK1375A")[0]
+	kho, tk_kho = _kho_rieng(cty, "KK1375A")
 	ma = _mon("NVLT-KT1375A")
 	_se(cty, kho, ma, 100, ngay, "08:00:00")
 	_se(cty, kho, ma, -60, ngay, "23:30:00")
@@ -77,8 +77,7 @@ def _cuoi_ngay():
 	la("tồn nay = 42 đếm trừ 30 xuất hôm sau", _ton(ma, kho), 12.0)
 	tk, _cc = _tk_lech(cty)
 	gl = _gl(sr.name)
-	la("Có tài khoản chênh lệch đúng 2 x 400", gl.get(tk), -800.0)
-	la("Nợ kho đúng bằng vậy", round(sum(v for k, v in gl.items() if k != tk), 2), 800.0)
+	la("Nợ đúng tài khoản kho, Có đúng tài khoản chênh lệch, 2 x 400", gl, {tk_kho: 800.0, tk: -800.0})
 
 
 @ca("v1375 thật: âm kho thì kể đủ hai món, không sót phiếu dở; lập phiếu hàng về rồi thì ghi được; hoặc ghi món còn lại trước")
@@ -143,7 +142,7 @@ def _ban_va():
 	tot = _kk(kho, ngay, [(b, 7)])
 	kq = kiem_ke.ghi_so(tot.name, _vao(cty, [(b, 7)]))
 	nen._DA_TAO.append(("Stock Reconciliation", kq["name"]))
-	hong = _kk(kho, ngay, [(a, 9)])
+	hong, ngoai = _kk(kho, ngay, [(a, 9)]), _kk(kho, ngay, [(a, 3)])
 	tk, cc = _tk_lech(cty)
 	nhap = frappe.get_doc({"doctype": "Stock Reconciliation", "company": cty, "purpose": "Stock Reconciliation", "set_posting_time": 1,
 		"posting_date": ngay, "posting_time": "12:00:00", "expense_account": tk, "cost_center": cc,
@@ -151,10 +150,12 @@ def _ban_va():
 	nhap.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("Stock Reconciliation", nhap.name))
 	frappe.db.set_value("Phieu Kiem Ke", hong.name, {"trang_thai": "Đã ghi sổ", "stock_reconciliation": nhap.name})
+	frappe.db.set_value("Phieu Kiem Ke", ngoai.name, {"trang_thai": "Đã ghi sổ", "stock_reconciliation": nhap.name})
 	for lan in (1, 2):
-		bv.execute()
+		bv.execute([hong.name, tot.name])
 		la("lượt %d: phiếu hỏng" % lan, frappe.db.get_value("Phieu Kiem Ke", hong.name, ["trang_thai", "stock_reconciliation"]), ("Chờ duyệt", None))
 		la("lượt %d: phiếu tốt" % lan, frappe.db.get_value("Phieu Kiem Ke", tot.name, ["trang_thai", "stock_reconciliation"]), ("Đã ghi sổ", kq["name"]))
+	la("phiếu ngoài phạm vi giữ nguyên", frappe.db.get_value("Phieu Kiem Ke", ngoai.name, ["trang_thai", "stock_reconciliation"]), ("Đã ghi sổ", nhap.name))
 	la("phiếu nháp bị đánh dấu bỏ", frappe.db.get_value("Stock Reconciliation", nhap.name, "vgb_huy"), 1)
 	moi = khong_nem("ghi sổ lại", lambda: kiem_ke.ghi_so(hong.name, _vao(cty, [(a, 9)])))
 	if moi:
