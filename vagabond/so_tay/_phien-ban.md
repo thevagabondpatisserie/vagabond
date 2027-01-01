@@ -1,7 +1,10 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1336
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1337
+- Không đổi thao tác: thư gửi khách, tin tuyển dụng và thông tin gửi Google lấy số hotline từ thẻ Liên hệ của Biên tập web, không ghi cứng số cũ nữa.
+
+## v1336
 - Không đổi thao tác: ảnh món trên trang khách quét QR trên bàn tải bản nhẹ, hệ thống tự làm từ ảnh gốc, hiện nhanh hơn trên điện thoại.
 
 ## v1335

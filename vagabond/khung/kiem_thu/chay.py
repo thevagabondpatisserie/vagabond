@@ -392,6 +392,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhat_ky_btp_653,
 	# v653 WhatsApp đường phụ cho mã xác thực và ưu đãi (Zalo trước).
 	thu_whatsapp_653,
+	thu_hotline_1334,
 	thu_kenh_ma_767,
 	# v653 tin Zalo Bánh có sẵn hôm nay kèm ảnh bánh và số lượng.
 	thu_banh_co_san_653,
