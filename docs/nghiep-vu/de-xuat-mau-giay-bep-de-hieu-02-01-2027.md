@@ -23,16 +23,16 @@ Yêu cầu sản xuất đã có kho nhận trên từng dòng, nên máy biết
 
 ## Bốn luật chung cho mọi mẫu
 1. **Dòng đầu nói tờ này để làm gì, và không dùng để làm gì.** Một câu.
-2. **Máy biết thì máy in sẵn.** Mã, tên, size, số yêu cầu, nơi nhận, bếp, ngày. Bếp chỉ ghi số đếm và số cân.
+2. **Máy biết thì máy in sẵn.** Mã, tên, size, số yêu cầu, nơi nhận, bếp, ngày cần bánh. Ngày làm thật là ô riêng, bếp ghi, vì bánh hay làm trước ngày cần. Bếp chỉ ghi số đếm và số cân.
 3. **Một ô một nghĩa.** Bỏ mọi ô hỏi tên kho.
 4. **Lệch thì tích lý do, không phải viết câu.** Để trống nghĩa là chưa ghi, không bao giờ coi là 0.
 
 ## Áp vào từng mẫu
 **Sổ lệnh sản xuất.** Đầu tờ: "Ghi số bánh LÀM XONG hôm nay. Không phải sổ giao hàng."
 
-| Mã, tên món (in sẵn) | Cần làm (in sẵn) | ★ Làm xong, dùng được | Hỏng | Thiếu vì (tích một ô) |
-|---|---|---|---|---|
-| BAEN00000 Bánh Mẫu A. Cho: D1 15, Sales 5 | 20 cái | ___ cái | ___ cái | ☐ Hỏng ☐ Thiếu nguyên liệu ☐ Dời ngày ☐ Khác |
+| Mã, tên món (in sẵn) | Yêu cầu cho ngày dd/mm (in sẵn) | ★ Làm xong, dùng được | Hỏng | Thiếu vì (tích một ô) | Ghi chú: thay nguyên liệu, làm khác công thức |
+|---|---|---|---|---|---|
+| BAEN00000 Bánh Mẫu A. Cho: D1 15, Sales 5 | 20 cái | ___ cái | ___ cái | ☐ Hỏng ☐ Thiếu nguyên liệu ☐ Dời ngày ☐ Khác | |
 
 - Nơi nhận in chữ nhỏ dưới tên món, chỉ để xem. Mỗi món một dòng dù giao hai nơi.
 - Cuối tờ giữ vài dòng trống cho món làm thêm. Tờ trống chỉ dùng khi không có Yêu cầu sản xuất.
@@ -40,7 +40,7 @@ Yêu cầu sản xuất đã có kho nhận trên từng dòng, nên máy biết
 
 **Phiếu cân mẻ bán thành phẩm, cả tờ trống, tờ in sẵn và bộ theo bánh.** Bỏ ô "Nhập kho nào". Kho lấy theo bếp đã in hoặc đã tích. Vị trí và cỡ ô ★ giữ nguyên.
 
-**Phiếu cân mẻ thành phẩm.** Ô "Làm bao nhiêu" đổi thành "★ Cân cho mấy bánh", in kèm "Cần làm hôm nay: 5 cái" khi có Yêu cầu sản xuất. Thiếu ô này thì máy không quy số cân về một bánh được.
+**Phiếu cân mẻ thành phẩm.** Ô "Làm bao nhiêu" đổi thành "★ Cân cho mấy bánh", in kèm "Yêu cầu cho ngày dd/mm: 5 cái" khi có Yêu cầu sản xuất. Thiếu ô này thì máy không quy số cân về một bánh được.
 
 **Sổ kho bếp.** "Lấy từ kho" thành ô tích các kho bếp hay lấy. Phần lý do huỷ đánh số giữ nguyên.
 
@@ -48,7 +48,10 @@ Yêu cầu sản xuất đã có kho nhận trên từng dòng, nên máy biết
 
 ## Phía máy đọc
 - Đọc được cả mẫu cũ và mẫu mới. Cột "Thiếu vì" thêm vào kết quả, tờ cũ thì để rỗng.
-- Làm xong + Hỏng khác Cần làm mà không tích lý do: máy liệt kê cho quản lý bếp một lần, không chặn, không tự điền Hỏng.
+- Hai phép so tách riêng:
+  - Làm xong ít hơn Yêu cầu là **thiếu bánh giao**: luôn báo, kể cả khi bánh hỏng giải thích được.
+  - Làm xong + Hỏng là **tổng đã làm**, dùng cho bán thành phẩm đã hao như hiện nay.
+- Hỏng bằng hoặc hơn số thiếu thì coi là đã có lý do, không đòi tích. Còn lại mà chưa tích thì liệt kê cho quản lý bếp một lần. Không chặn, không tự điền Hỏng.
 - Dòng in sẵn để trống: báo "chưa ghi", không coi là 0.
 - Việc ghi sổ không đổi: người có quyền vẫn bấm Ghi như hiện nay.
 
