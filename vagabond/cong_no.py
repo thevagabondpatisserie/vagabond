@@ -276,6 +276,16 @@ def _hd_da_gom():
 	return set(r["hoa_don"] for r in ds)
 
 
+def _phieu_giu_hd(cac_hd):
+	"""{hoá đơn: mã phiếu đề nghị thanh toán chưa thu xong đang giữ nó}, cùng điều kiện với _hd_da_gom."""
+	if not cac_hd:
+		return {}
+	return {r[0]: r[1] for r in frappe.db.sql(
+		"""select d.hoa_don, coalesce(nullif(p.ma_phieu, ''), p.name) from `tabVagabond Cong No Dong` d
+		inner join `tabVagabond Cong No` p on p.name = d.parent
+		where p.trang_thai in ('Cho thu', 'Thu thieu') and d.hoa_don in %(hd)s""", {"hd": tuple(cac_hd)})}
+
+
 # Các ô hoá đơn mà phép tính nợ đọc. Một danh sách cho mọi nơi đọc hoá đơn nợ.
 TRUONG_NO = [
 	"name", "customer", "customer_name", "posting_date",
@@ -343,13 +353,46 @@ def con_lap_phieu(rows, nhap, khoa=False):
 
 
 @frappe.whitelist()
-def ds_khach_no(tim=""):
+def ds_khach_no(tim="", xem="", ky="", tu="", den=""):
 	"""Danh sách khách đang còn nợ (màn Công nợ phải thu). Cổng quyền ở đây,
 	phép tính ở `bang_khach_no` (v630: trang Bánh sỉ gọi phép tính đó cho
-	MỘT khách trong phiên Guest, bài học Codex #517 vòng 8)."""
+	MỘT khách trong phiên Guest, bài học Codex #517 vòng 8).
+
+	xem="cong_ty" (v1375, anh Việt chọn 01/01/2027): thêm khoá `cong_ty`, cùng
+	những hoá đơn đó gom theo mã số thuế cho kế toán, khách lẻ một dòng. Ngày lọc
+	theo ngày hoá đơn. Chỉ ĐỌC: không đổi khách trên hoá đơn, không đổi sổ 131."""
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("CN", _kiem_quyen_cong_no)
-	return bang_khach_no(tim, cong_ty=_cong_ty_doc_cn())
+	if xem != "cong_ty":
+		return bang_khach_no(tim, cong_ty=_cong_ty_doc_cn())
+	hd = []
+	kq = bang_khach_no(cong_ty=_cong_ty_doc_cn(), het_hd=hd)
+	kq["cong_ty"] = _theo_cong_ty(hd, tim, ky, tu, den)
+	return kq
+
+
+def _theo_cong_ty(hd, tim="", ky="", tu="", den=""):
+	"""Gắn người mua, số hoá đơn điện tử, phiếu đang giữ vào từng tờ rồi gom theo mã số thuế."""
+	from vagabond import gom_phap_nhan as gpn
+	from vagabond.khung.cong_cu_ds import khoang_ky
+
+	ten, mua = [d["name"] for d in hd], {}
+	for i in range(0, len(ten), 200):
+		for r in frappe.get_all("Sales Invoice", filters={"name": ["in", ten[i:i + 200]]},
+				fields=["name", "vgb_xhd_mst", "vgb_xhd_ten", "custom_hddt_so"], limit_page_length=0):
+			mua[r["name"]] = r
+	giu = _phieu_giu_hd(ten)
+	for d in hd:
+		m = mua.get(d["name"]) or {}
+		d.update(mst=m.get("vgb_xhd_mst") or "", ten_xhd=m.get("vgb_xhd_ten") or "",
+			hddt_so=m.get("custom_hddt_so") or "", phieu=giu.get(d["name"]) or "")
+	tu, den = khoang_ky(ky, nowdate(), tu, den)
+	ds, tong, tong_loc = gpn.gom_theo_mst(hd, tim, tu, den)
+	hom_nay = getdate(nowdate())
+	for v in ds:
+		v["so_ngay"] = (hom_nay - getdate(v["cu_nhat"])).days if v["cu_nhat"] else 0
+	return {"ds": ds, "tong": tong, "tong_loc": tong_loc, "so_hd": sum(v["so_hd"] for v in ds),
+		"tien_gom": sum(v["tien_gom"] for v in ds), "dang_loc": 1 if (tim or "").strip() or tu or den else 0}
 
 
 def _hd_no_tho(khach=None, cong_ty=None):
@@ -393,13 +436,16 @@ def hd_con_doi():
 	return [r for r in rows if flt(r.get("con_doi")) > 0]
 
 
-def bang_khach_no(tim="", khach=None, cong_ty=None):
+def bang_khach_no(tim="", khach=None, cong_ty=None, het_hd=None):
 	"""Danh sach khach dang con no, kem so tien va so hoa don. KHÔNG cổng quyền:
 	chỉ gọi từ cửa đã kiểm quyền (ds_khach_no) hoặc từ phiên khách sỉ đã xác
 	thực OTP (`no_cua_khach`, chỉ của chính khách đó).
 
 	`khach` (v630): chỉ đọc hoá đơn mà chủ nợ là khách này (customer, hoặc
 	vgb_khach_no khi kế toán gán lại), cùng một phép tính với màn Công nợ.
+
+	`het_hd` (v1375): danh sách rỗng nơi gọi đưa vào để nhận MỌI tờ còn phải đòi,
+	kể cả tờ đã nằm trong phiếu chờ thu (cộng lại đúng bằng `tong_ca_phieu`).
 
 	Chi tinh hoa don DA GHI SO - hoa don con o ban nhap thi chua phai no.
 
@@ -452,13 +498,7 @@ def bang_khach_no(tim="", khach=None, cong_ty=None):
 				"hd": [],
 			},
 		)
-		if r.name in da_gom:
-			continue
-		o["so_hd"] += 1
-		o["tien"] += flt(r["con_doi"])
-		if not o["cu_nhat"] or str(r.posting_date) < o["cu_nhat"]:
-			o["cu_nhat"] = str(r.posting_date)
-		o["hd"].append(
+		dong = (
 			{
 				"name": r.name,
 				"ngay": str(r.posting_date),
@@ -475,6 +515,15 @@ def bang_khach_no(tim="", khach=None, cong_ty=None):
 				"ma": r.vgb_ma_tham_chieu or "",
 			}
 		)
+		if het_hd is not None:
+			het_hd.append(dict(dong, khach=o["khach"], ten_khach=o["ten"]))
+		if r.name in da_gom:
+			continue
+		o["so_hd"] += 1
+		o["tien"] += flt(r["con_doi"])
+		if not o["cu_nhat"] or str(r.posting_date) < o["cu_nhat"]:
+			o["cu_nhat"] = str(r.posting_date)
+		o["hd"].append(dong)
 	ra = [v for v in khach.values() if v["so_hd"]]
 	# Khach no lau nhat len dau - do la khoan de mat nhat.
 	ra.sort(key=lambda x: (x["cu_nhat"] or "9999"))
@@ -609,6 +658,33 @@ COT_NO = [
 	{"k": "nguon", "nhan": "Nguồn", "kieu": "chu"},
 ]
 
+# v1375: bản theo công ty cho kế toán. Trang đầu một dòng một mã số thuế, trang sau từng hoá đơn.
+COT_CONG_TY = [
+	{"k": "mst", "nhan": "Mã số thuế", "kieu": "chu"},
+	{"k": "ten", "nhan": "Công ty", "kieu": "chu"},
+	{"k": "nguoi", "nhan": "Người đặt", "kieu": "chu"},
+	{"k": "so_hd", "nhan": "Số hoá đơn", "kieu": "so"},
+	{"k": "cu_nhat", "nhan": "Hoá đơn cũ nhất", "kieu": "ngay"},
+	{"k": "tong_don", "nhan": "Tổng tiền hoá đơn (đ)", "kieu": "tien"},
+	{"k": "da_thu", "nhan": "Đã thu (đ)", "kieu": "tien"},
+	{"k": "da_ve", "nhan": "Tiền đã về, chờ ghi sổ (đ)", "kieu": "tien"},
+	{"k": "tien", "nhan": "Còn phải đòi (đ)", "kieu": "tien"},
+]
+COT_CONG_TY_HD = [
+	{"k": "mst", "nhan": "Mã số thuế", "kieu": "chu"},
+	{"k": "cty", "nhan": "Công ty", "kieu": "chu"},
+	{"k": "ten_khach", "nhan": "Người đặt", "kieu": "chu"},
+	{"k": "name", "nhan": "Hoá đơn", "kieu": "chu"},
+	{"k": "hddt_so", "nhan": "Số hoá đơn điện tử", "kieu": "chu"},
+	{"k": "ngay", "nhan": "Ngày hoá đơn", "kieu": "ngay"},
+	{"k": "tong_don", "nhan": "Tổng tiền hoá đơn (đ)", "kieu": "tien"},
+	{"k": "da_thu", "nhan": "Đã thu (đ)", "kieu": "tien"},
+	{"k": "da_ve", "nhan": "Tiền đã về, chờ ghi sổ (đ)", "kieu": "tien"},
+	{"k": "tien", "nhan": "Còn phải đòi (đ)", "kieu": "tien"},
+	{"k": "phieu", "nhan": "Phiếu đề nghị thanh toán", "kieu": "chu"},
+	{"k": "ghi_chu", "nhan": "Ghi chú", "kieu": "chu"},
+]
+
 COT_VE = [
 	{"k": "ngay_ve", "nhan": "Ngày tiền về", "kieu": "ngay"},
 	{"k": "ten_khach", "nhan": "Khách", "kieu": "chu"},
@@ -622,8 +698,18 @@ COT_VE = [
 ]
 
 
-def xuat_no(tim="", **khac):
-	"""Adapter Excel tab Đang nợ (khung/cong_cu_ds.MAN_XUAT). Một dòng một hoá đơn."""
+def xuat_no(tim="", xem="", ky="", tu="", den="", **khac):
+	"""Adapter Excel tab Đang nợ (khung/cong_cu_ds.MAN_XUAT). Một dòng một hoá đơn.
+	Cách xem theo công ty thì hai trang: theo mã số thuế, và từng hoá đơn."""
+	if xem == "cong_ty":
+		bang, tung_to = [], []
+		for v in ds_khach_no(tim=tim, xem=xem, ky=ky, tu=tu, den=den)["cong_ty"]["ds"]:
+			x = dict(v, nguoi=", ".join(v["nguoi"]) if v["mst"] else "%d người đặt" % len(v["nguoi"]))
+			for k in ("tong_don", "da_thu", "da_ve"):
+				x[k] = sum(flt(d.get(k)) for d in v["hd"])
+			bang.append(x)
+			tung_to += [dict(d, cty=v["ten"], ghi_chu="Mã số thuế trên hoá đơn sai dạng" if d.get("mst_sai") else "") for d in v["hd"]]
+		return ("Cong-no-theo-cong-ty", COT_CONG_TY, bang, [("Tung-hoa-don", COT_CONG_TY_HD, tung_to)])
 	kq = ds_khach_no(tim=tim)
 	dong = []
 	for k in kq["khach"]:

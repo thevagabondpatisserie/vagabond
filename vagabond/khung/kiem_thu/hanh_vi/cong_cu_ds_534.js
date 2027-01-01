@@ -69,6 +69,15 @@ function mayChu(canh) {
         return { ten_file: a.man + '.xlsx', b64: 'UEsDBA==', so_dong: 3 };
       }
       if (m === 'vagabond.cong_no.ds_khach_no') {
+        if (a.xem === 'cong_ty') {
+          var toCt = [{ name: 'HDB-1', ten_khach: 'Người <b>Một</b>', tien: 600000, tong_don: 1000000, da_thu: 400000, da_ve: 0, ngay: '2026-09-25', hddt_so: '777', phieu: '' },
+            { name: 'HDB-9', ten_khach: 'Người Hai', tien: 300000, tong_don: 300000, da_thu: 0, da_ve: 0, ngay: '2026-09-26', hddt_so: '', phieu: 'DNTT-1' }];
+          return { khach: [], tong: 1000000, so_khach_tat_ca: 1, cho_ghi_so: { so_hd: 0, tien: 0, so_khach: 0 },
+            cong_ty: a.tim === 'zzz' ? { ds: [], tong: 950000, tong_loc: 0, so_hd: 0, tien_gom: 0, dang_loc: 1 } : { ds: [
+              { mst: '0100000001', ten: 'Công ty TNHH Mẫu A', so_hd: 2, tien: 900000, tien_gom: 300000, nguoi: ['Người <b>Một</b>', 'Người Hai'], hd: toCt },
+              { mst: '', ten: 'Khách lẻ', so_hd: 1, tien: 50000, tien_gom: 0, nguoi: ['Người Ba'], hd: [{ name: 'HDB-5', ten_khach: 'Người Ba', tien: 50000, ngay: '2026-09-27', mst_sai: 1 }] }],
+              tong: 950000, tong_loc: 950000, so_hd: 3, tien_gom: 300000, dang_loc: 0 } };
+        }
         if (a.tim) {
           return { khach: [{ khach: 'KL1', ten: 'Công ty A', so_hd: 1, tien: 1000000, so_ngay: 3, hd: [{ name: 'HDB-1', tien: 1000000, ngay: '2026-09-25' }] }],
             tong: 6000000, tong_loc: 1000000, dang_loc: 1, so_khach_tat_ca: 2, cho_ghi_so: { so_hd: 0, tien: 0, so_khach: 0 } };
@@ -211,6 +220,39 @@ async function moCongNo(canh) {
 }
 
 (async function () {
+  await ca('v1375 Công nợ: bấm Theo công ty thì gom theo mã số thuế, mở ra thấy người đặt, số hoá đơn điện tử, phiếu đang giữ', async function () {
+    var app = await moCongNo();
+    bang('mặc định theo người đặt, không gửi xem', app.mc.cuoi('vagabond.cong_no.ds_khach_no').a, { tim: '' });
+    await app.bam(app.mot('[data-cnxemtheo="cong_ty"]'));
+    bang('hỏi máy chủ', app.mc.cuoi('vagabond.cong_no.ds_khach_no').a, { tim: '', xem: 'cong_ty', ky: '', tu: '', den: '' });
+    bang('hai dòng', app.tim('[data-cnctmo]').map(function (x) { return x.getAttribute('data-cnctmo'); }), ['0100000001', '']);
+    bang('chưa dòng nào tự mở', app.tim('[data-cncthd]').length, 0);
+    await app.bam(app.mot('[data-cnctmo="0100000001"]'));
+    var chu = app.tim('[data-cncthd]').map(function (x) { return x.textContent; }).join(' ');
+    bang('hai tờ', app.tim('[data-cncthd]').length, 2);
+    dung('đủ thông tin: ' + chu, /Hoá đơn điện tử số 777/.test(chu) && /Chưa có số hoá đơn điện tử/.test(chu) && /Trong phiếu DNTT-1/.test(chu) && /đã thu 400000/.test(chu));
+    bang('không có chỗ tick gom phiếu ở bản kế toán', app.tim('[data-cnhd]').length + app.tim('[data-cngom]').length, 0);
+    await app.bam(app.mot('[data-cnctmo=""]'));
+    dung('mở Khách lẻ, mã sai dạng báo rõ', /sai dạng/.test(app.mot('[data-cncthd="HDB-5"]').textContent));
+  });
+  await ca('v1375 Công nợ theo công ty: lọc ngày, tìm, Excel gửi cùng một bộ lọc; quay lại Theo người đặt thì sạch', async function () {
+    var app = await moCongNo();
+    await app.bam(app.mot('[data-cnxemtheo="cong_ty"]'));
+    await app.bam(chip(app, 'ky|tuy_chon'));
+    await app.doiNgay('cnctDsDen', '2026-12-31');
+    await app.goTim('cnctDsTim', 'mẫu a');
+    var mong = { tim: 'mẫu a', xem: 'cong_ty', ky: 'tuy_chon', tu: '', den: '2026-12-31' };
+    bang('màn', app.mc.cuoi('vagabond.cong_no.ds_khach_no').a, mong);
+    await app.bam(app.mot('[data-dsxuat]'));
+    var x = app.mc.cuoi('vagabond.khung.cong_cu_ds.xuat_excel').a;
+    bang('Excel cùng bộ lọc', [x.man, JSON.parse(x.loc)], ['cong_no', mong]);
+    await app.goTim('cnctDsTim', 'zzz');
+    dung('rỗng có câu chữ', /Không có hoá đơn nợ nào khớp/.test(app.tl.body.textContent));
+    await app.goTim('cnctDsTim', '');
+    await app.bam(app.mot('[data-cnxemtheo="nguoi"]'));
+    bang('về bản cũ', app.mc.cuoi('vagabond.cong_no.ds_khach_no').a, { tim: '' });
+    bang('thấy khách', app.tim('[data-cnmo]').length, 1);
+  });
   await ca('Hàng tặng: màn mở với bốn khối thanh công cụ, đúng thứ tự', async function () {
     var app = await moTang();
     var cc = app.mot('[data-dscongcu]');

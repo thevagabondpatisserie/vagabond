@@ -1080,3 +1080,9 @@
 - Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
 - Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
 - Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.
+
+## Công nợ phải thu theo công ty cho kế toán (anh Việt 01/01/2027, v1375)
+- Kế toán theo dõi công nợ theo mã số thuế, mỗi mã một dòng, khách lẻ chung một dòng; Sales vẫn theo tên người đặt. Làm bằng cách xem thứ hai trên màn Công nợ phải thu và Excel, KHÔNG gộp mã khách, KHÔNG đổi sổ 131.
+- Mã số thuế lấy từ người mua trên chính hoá đơn (`vgb_xhd_mst`), không lấy từ hồ sơ khách. Mã sai dạng thì tính vào khách lẻ và báo rõ trên tờ đó.
+- Số còn nợ chỉ có một phép `cong_no.tinh_con_doi`; tổng theo công ty phải bằng `tong_ca_phieu`. Tờ đã nằm trong phiếu đề nghị thanh toán vẫn có mặt.
+- Một nguồn gom `gom_phap_nhan.gom_theo_mst`; ca chốt `thu_cong_no_cong_ty_1375` (khung và bench).
