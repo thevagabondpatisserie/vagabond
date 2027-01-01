@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1343 Bán thành phẩm chỉ cân 3 lần (anh Việt 01/01/2027: "chỉ cần cân 3 lần thôi... đã xong rồi thì em đừng cho in nữa").
+"""v1346 Bán thành phẩm chỉ cân 3 lần (anh Việt 01/01/2027: "chỉ cần cân 3 lần thôi... đã xong rồi thì em đừng cho in nữa").
 Ca khẳng định việc KHÔNG được xảy ra: in phiếu cân cho món đã đủ, tính số đọc nhầm, tính một ngày thành hai lần. Dữ liệu giả."""
 
 import json
@@ -22,7 +22,7 @@ def _x(ma, ngay, mot=1000, chua=""):
 	return {"ma": ma, "ngay": ngay, "mot_me": mot, "chua": chua}
 
 
-@ca("v1343 đếm lần cân: ba NGÀY khác nhau mới đủ, hai tờ cùng ngày là một lần và lấy tờ sau; phiếu thiếu số không tính; trung bình cộng đúng")
+@ca("v1346 đếm lần cân: ba NGÀY khác nhau mới đủ, hai tờ cùng ngày là một lần và lấy tờ sau; phiếu thiếu số không tính; trung bình cộng đúng")
 def _gom():
 	k = C.gom([_x("A", N1, 900), _x("A", N1, 1000), _x("A", N2, 1100), _x("B", N1), _x("B", N2), _x("B", N3, 1030), _x("C", N1, 0, C.THIEU_SAO), _x("B", N3, 0, C.THIEU_SAO)])
 	la("A hai ngày, chưa đủ", (k["A"]["so"], k["A"]["du"], k["A"]["tb"]), (2, 0, 1050.0))
@@ -30,7 +30,7 @@ def _gom():
 	la("C có giấy mà chưa tính được lần nào", (k["C"]["so"], k["C"]["du"], k["C"]["tb"], k["C"]["chua"]), (0, 0, 0, [{"ngay": N1, "vi": C.THIEU_SAO}]))
 
 
-@ca("v1343 một phiếu thành một lần cân: bếp bỏ trống số mẻ thì tính theo nguyên liệu; ô ★ trống, số lệch xa, không rõ số mẻ thì KHÔNG tính và có lý do")
+@ca("v1346 một phiếu thành một lần cân: bếp bỏ trống số mẻ thì tính theo nguyên liệu; ô ★ trống, số lệch xa, không rõ số mẻ thì KHÔNG tính và có lý do")
 def _xet():
 	dong = [{"ct": 100, "can": 1120}, {"ct": "1.500", "can": "16.800"}, {"ct": 20, "can": 224}, {"ct": 5, "can": None}]
 	x = C.xet(None, "12.540 gram", 1126, dong)
@@ -46,7 +46,7 @@ def _xet():
 		[1500.0, 12540.0, 0.5, 1234567.0, 2.28, None, None, None, None])
 
 
-@ca("v1343 câu trả lời của máy đọc sai dạng thì bỏ, không nổ")
+@ca("v1346 câu trả lời của máy đọc sai dạng thì bỏ, không nổ")
 def _doc():
 	la("rác", [C.doc_tra_loi(v) for v in (None, [], {"phieu": "x"}, {"phieu": [1, {}, {"ten": "", "dong": "x"}]})], [[]] * 4)
 	p = C.doc_tra_loi({"phieu": [{"ma": "btpb90001", "ten": " Kem  thử ", "ngay": "04/01", "me": 1, "ra": "1.000", "dong": [{"ten": "Đường", "ct": "80", "can": 80}, 3]}]})
@@ -57,7 +57,7 @@ def _btp(ma, ten, lan, **k):
 	return dict({"ma": ma, "ten": ten, "me": 1000, "dvt": "Gram", "lan": lan, "dong": [{"ma": "NVLT90001", "ten": "Đường", "sl": 80, "dvt": "Gram"}]}, **k)
 
 
-@ca("v1343 phiếu rời: chọn 3 tờ thì chỉ in số lần còn thiếu, ghi đúng lần mấy; thành phẩm in đủ số tờ; số tờ báo trên màn đúng bằng số trang")
+@ca("v1346 phiếu rời: chọn 3 tờ thì chỉ in số lần còn thiếu, ghi đúng lần mấy; thành phẩm in đủ số tờ; số tờ báo trên màn đúng bằng số trang")
 def _roi():
 	ds = [_btp("BTPB90001", "Kem thử", 2), _btp("BTPB90002", "Mứt thử", 0), _btp("BAWC90001", "Bánh thử", 0, tp=1, bom="B"),
 		{"so_cai": [{"ma": "BTPB9%04d" % i, "ten": "Mousse thử %d" % i} for i in range(13)]}]
@@ -80,7 +80,7 @@ def _bo():
 	return BO.soan_bo([{"ma": "BAWC90001", "ten": "Bánh thử, size 12cm", "can": 2, "dvt": "Cái", "bep": "Bếp Pastry", "me": 1, "dong": dong, "anh": ""}], btp, {}, bom)
 
 
-@ca("v1343 bộ theo bánh: món đủ 3 lần KHÔNG còn bảng cân, mousse còn ô số cái, chỗ lấy ghi làm theo công thức, bộ không còn gì thì bỏ; món 2 lần vẫn in")
+@ca("v1346 bộ theo bánh: món đủ 3 lần KHÔNG còn bảng cân, mousse còn ô số cái, chỗ lấy ghi làm theo công thức, bộ không còn gì thì bỏ; món 2 lần vẫn in")
 def _bo_banh():
 	lan = {"BTPB90001": 2, "BTPB90002": 3, "BTPB90003": 5, "BTPB90004": 3}
 	bo = BO.ngung_can(_bo(), lan)
@@ -95,13 +95,13 @@ def _bo_banh():
 	la("chưa cân lần nào thì in đủ bốn món", (h0.count("★ Phần dùng được"), h0.count("Lần cân 1 trên 3")), (4, 4))
 
 
-@ca("v1343 Sổ kho máy soạn vẫn cho cân tồn món đã đủ nhưng ghi rõ không in phiếu")
+@ca("v1346 Sổ kho máy soạn vẫn cho cân tồn món đã đủ nhưng ghi rõ không in phiếu")
 def _so_kho():
 	h = G.html_so_kho_ycsx("05/01/2027", 1, 2, [dict(_btp("BTPB90001", "Kem thử", 3), can=500, du_can=1), dict(_btp("BTPB90002", "Mứt thử", 1), can=500, du_can=0)], [], [])
 	la("chỉ món đủ có ghi chú", h.count("đã đủ 3 lần cân, không in phiếu"), 1)
 
 
-@ca("v1343 màn Tiến độ cân 3 lần chạy thật trong node: xem số lần, ghi tay, cân lại, người chỉ xem không sửa được, số tờ in theo lần còn thiếu")
+@ca("v1346 màn Tiến độ cân 3 lần chạy thật trong node: xem số lần, ghi tay, cân lại, người chỉ xem không sửa được, số tờ in theo lần còn thiếu")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "can_ba_lan_1343.js")], capture_output=True, text=True, timeout=120)
 	dung("màn: " + (r.stderr or r.stdout)[-600:], r.returncode == 0)
@@ -114,7 +114,7 @@ def _khoi():
 	return [dict(_btp(VO_MA, "Mousse thử", 0), can=900), dict(_btp(DU_MA, "Kem thử", 0), can=900), dict(_btp(CON_MA, "Mứt thử", 0), can=900)]
 
 
-@ca("v1343 CHẶN ở mọi cửa máy chủ: món đủ 3 lần KHÔNG vào ô chọn, không in riêng, không in theo phiếu, không in chung; món còn thiếu vẫn in; chỉ còn món đủ thì báo làm theo công thức")
+@ca("v1346 CHẶN ở mọi cửa máy chủ: món đủ 3 lần KHÔNG vào ô chọn, không in riêng, không in theo phiếu, không in chung; món còn thiếu vẫn in; chỉ còn món đủ thì báo làm theo công thức")
 def _moi_cua():
 	from vagabond import can_ba_lan as M, giay_bep as GB
 
@@ -135,7 +135,7 @@ def _moi_cua():
 		nem("chỉ còn món đủ, in chung", lambda: GB.tep_can_me_chon(ma=json.dumps([DU_MA])))
 
 
-@ca("v1343 Bảng thông báo KHÔNG đòi giấy món đã đủ 3 lần, món đó nằm ở phần không cần ghi; món còn thiếu vẫn giao")
+@ca("v1346 Bảng thông báo KHÔNG đòi giấy món đã đủ 3 lần, món đó nằm ở phần không cần ghi; món còn thiếu vẫn giao")
 def _bang():
 	from vagabond import can_ba_lan as M, giay_bep as GB, giay_nop as P
 
@@ -151,7 +151,7 @@ def _bang():
 	la("món đủ ở phần không cần ghi", luu[0]["bep"]["Bếp Pastry"]["khong"], ["Kem thử", "Mousse thử"])
 
 
-@ca("v1343 món đủ 3 lần đã CHỐT: ảnh gửi chung có ngày cân mới của món đó thì KHÔNG cộng thêm, ngày đã có vẫn sửa được, món còn thiếu vẫn ghi; ghi tay ngày mới cũng bị chặn")
+@ca("v1346 món đủ 3 lần đã CHỐT: ảnh gửi chung có ngày cân mới của món đó thì KHÔNG cộng thêm, ngày đã có vẫn sửa được, món còn thiếu vẫn ghi; ghi tay ngày mới cũng bị chặn")
 def _chot():
 	from vagabond import can_ba_lan as M, giay_nop_thuan as N
 
@@ -168,7 +168,7 @@ def _chot():
 	la("không ghi thêm", len(ghi), 2)
 
 
-@ca("v1343 phiếu nằm trên hai ảnh: giữ cả ảnh liền kề để máy đọc đủ tên và số gram; Sổ lệnh và ảnh lạ xa phiếu thì không giữ; số món một tờ số cái ở màn bằng máy chủ")
+@ca("v1346 phiếu nằm trên hai ảnh: giữ cả ảnh liền kề để máy đọc đủ tên và số gram; Sổ lệnh và ảnh lạ xa phiếu thì không giữ; số món một tờ số cái ở màn bằng máy chủ")
 def _anh():
 	from vagabond import giay_bep_zalo as Z
 

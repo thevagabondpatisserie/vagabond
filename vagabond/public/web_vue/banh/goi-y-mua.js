@@ -95,7 +95,8 @@ export const GoiYMua = {
     if (!ds.length && !thanh) return null;
     const the = u => h('article', {class: 'gy-the', 'data-ma': u.ma}, [
       h('div', {class: 'gy-anh'}, [
-        h('img', {src: u.anh, alt: '', loading: 'lazy', decoding: 'async', onError: e => { e.target.style.display = 'none'; }}),
+        h('img', {src: u.nhe || u.anh, alt: '', loading: 'lazy', decoding: 'async', onError: e => {
+          const i = e.target; if (u.nhe && i.getAttribute('src') === u.nhe) i.src = u.anh; else i.style.display = 'none'; }}),
         h('button', {class: 'gy-cong', type: 'button', 'aria-label': t('gy_them', 'Thêm {ten} vào giỏ', {ten: u.ten}), onClick: () => this.them && this.them(u)},
           [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M12 5v14M5 12h14', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round'})])])]),
       h('p', {class: 'gy-ten'}, u.ten),

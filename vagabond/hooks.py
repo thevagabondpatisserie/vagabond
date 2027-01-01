@@ -32,6 +32,15 @@ jinja = {
 		# v1183: Nhãn hiệu, Xuất xứ, Quy cách dưới từng món; số trên bản in có dấu chấm hàng nghìn.
 		"vagabond.dac_diem_hang.vgb_dac_diem_in",
 		"vagabond.in_don_mua.vgb_so_in",
+		# v1329: chữ ký của đúng người đã bấm trên app.
+		"vagabond.chu_ky_nguoi.vgb_chu_ky",
+		# v1329: mẫu Đơn đặt hàng theo khuôn chung giấy tờ A4.
+		"vagabond.don_dat_hang.vgb_giay_don_mua",
+		"vagabond.giay_noi_bo.vgb_giay_nhap_kho",
+		"vagabond.giay_noi_bo.vgb_giay_chi_tien",
+		"vagabond.giay_noi_bo.vgb_giay_noi_bo",
+		"vagabond.giay_noi_bo.vgb_giay_ke_hoach",
+		"vagabond.mau_giay.vgb_phong_dau",
 	]
 }
 
@@ -153,6 +162,8 @@ scheduler_events = {
 		"*/30 * * * *": [
 			# v1047: bản ảnh nhỏ cho bảng Chọn món (anh_nho.py).
 			"vagabond.anh_nho.tao_thieu",
+			# v1336: bản ảnh nhẹ cho trang khách quét QR trên bàn.
+			"vagabond.anh_nho.tao_khach",
 			"vagabond.ban_hang.dong_bo_doanh_so_tu_dong",
 			# Don khach HUY ben Pancake: tien khach van nam o minh nen khong
 			# duoc cho ai bam nut. Truoc 31/08/2026 mo dun nay khong co nhip
@@ -1286,9 +1297,10 @@ page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_
 # v930: cùng hàm này lo tên miền delivery (chỉ phát trang theo dõi giao hàng).
 # v1022: thay hai hàm tìm mã hàng của ERPNext cho ô chọn (Frappe 16.36 không áp
 # override_whitelisted_methods cho search_link). Xem vagabond/tim_mon.py.
-before_request = ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"]
+# v1340: bảng đường dẫn dựng một lần cho mỗi tiến trình. Xem vagabond/dinh_tuyen_nhanh.py.
+before_request = ["vagabond.ten_mien.truoc_request", "vagabond.dinh_tuyen_nhanh.gan_vao_frappe", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"]
 # v1146: Facebook quét dồn một trang khách thì trả bản đã dựng. Xem vagabond/may_quet.py.
-after_request = ["vagabond.may_quet.sau_request"]
+after_request = ["vagabond.may_quet.sau_request", "vagabond.dinh_tuyen_nhanh.sau_request"]
 
 # v1148: dòng đơn mua gộp hai phiếu xin. Chạy ngay sau lõi để số đã đặt, đã nhận của phiếu xin đủ cả hai nguồn.
 for _dt_gd, _sk_gd, _ham_gd in (
@@ -1744,7 +1756,7 @@ scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vag
 # v1288: 03:40 mỗi đêm xoá video brief đã hết việc, giữ app nhẹ (anh Việt 31/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).append("vagabond.video_brief.don_dem")
 
-# v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
+# v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu nửa tháng kế tiếp (trước 7 ngày, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")
 
 # v1130: dữ liệu quyền đề xuất chỉ đi qua dịch vụ, không mở Desk/API tài liệu.
@@ -1762,3 +1774,9 @@ scheduler_events.setdefault("cron", {}).setdefault("5 7 * * *", []).append("vaga
 
 # v1159: đơn sắp tới giờ mà chưa phân công thì báo Sales trong ca. Chỉ báo điện thoại, mỗi đơn một lần.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.nhac_phan_cong.quet")
+
+# v1329: chữ ký gắn tay trên Desk từng để tệp công khai, đưa về riêng tư. Sau truong_tu_them (ô chữ ký).
+after_migrate.append("vagabond.chu_ky_nguoi.dua_ve_rieng_tu")
+
+# v1344 (anh Việt 01/01/2027): 07:40 nhắc riêng người giữ xe giao hàng khi tới hạn nhớt, kiểm tra, giấy tờ (so_xe.py).
+scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vagabond.so_xe.nhac")

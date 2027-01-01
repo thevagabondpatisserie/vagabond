@@ -181,11 +181,14 @@ def _duong_doi(pt, nguon, bang_nguon):
 
 	Trả {"pt", "nguon"}; nguon rỗng là giữ nguồn. None khi không có nguồn nào đi được."""
 	theo = {n["v"]: n for n in bang_nguon or []}
+	# Cách trả của sàn đi theo đúng nguồn của sàn. Cài đặt có thể bật GrabFood cả cho Tại chỗ,
+	# đổi mỗi cách trả thì bill thành đơn Tại chỗ trả bằng GrabFood (thấy trên site 31/12/2026).
+	# Nguồn của sàn trùng tên cách trả; Khách sỉ cũng có danh sách riêng nhưng không phải sàn.
+	san = theo.get(pt) or {}
+	if san.get("rieng") and pt in (san.get("pt") or []):
+		return {"pt": pt, "nguon": "" if pt == nguon else pt}
 	if pt in ((theo.get(nguon) or {}).get("pt") or []):
 		return {"pt": pt, "nguon": ""}
-	for n in bang_nguon or []:
-		if n.get("rieng") and list(n.get("pt") or []) == [pt]:
-			return {"pt": pt, "nguon": n["v"]}
 	for n in bang_nguon or []:
 		if not n.get("rieng") and pt in (n.get("pt") or []):
 			return {"pt": pt, "nguon": n["v"]}
@@ -229,7 +232,8 @@ def nghi_nham(pt, ma, nguon, bang, bang_nguon, ma_bill="", an_ma=0, pt_ck=()):
 		if _hop(p, chuan_ma(pt, ma)):
 			return None
 		ds = [x["ten"] for x in bang if x["ten"] != pt and x.get("mau") and not _mau_chung(x)
-			and bool(x.get("quay")) == bool(p.get("quay")) and _hop(x, chuan_ma(x["ten"], ma))]
+			and bool(x.get("quay")) == bool(p.get("quay")) and _hop(x, chuan_ma(x["ten"], ma))
+			and not (ma.isdigit() and SO_CHU_SO.get(x["ten"], len(ma)) != len(ma))]
 		return ra("sai_dang", "Mã %s không đúng dạng mã của %s." % (ma, pt), ds) if ds else None
 	if pt == "Tiền mặt" or (la_ck and an_ma):
 		# Phải có chữ số: ô này đôi khi được gõ chữ thường làm ghi chú.

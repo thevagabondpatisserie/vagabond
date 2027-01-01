@@ -214,7 +214,7 @@ function chuDong(m) { return m.tai.getElementById('kb-web-xa').textContent; }
 
 
 function menu(kw) {
-  var d = { thang: '2027-01', ten: 'tháng 1/2027', duyet: 0, nguoi: '', luc: '', so_co: 0, den: '2027-01-31', dong: 0, banh: [
+  var d = { thang: '2027-01-01', ten: 'nửa đầu tháng 1/2027', duyet: 0, nguoi: '', luc: '', so_co: 0, den: '2027-01-15', dong: 0, banh: [
     { ten: 'Kem <i>', anh: '/k.jpg', deu: 1, ban: 60, chon: 1, sizes: [{ ma: 'K12', cm: 12, ban: 58, goi_y: 3, so: 3 }, { ma: 'K16', cm: 16, ban: 2, goi_y: 0, so: 0 }] },
     { ten: 'Đào', anh: '', deu: 1, ban: 20, chon: 1, sizes: [{ ma: 'D12', cm: 12, ban: 20, goi_y: 2, so: 2 }] },
     { ten: 'Cũ', anh: '', deu: 0, ban: 1, chon: 0, sizes: [{ ma: 'C12', cm: 12, ban: 1, goi_y: 2, so: 0 }] },
@@ -222,7 +222,7 @@ function menu(kw) {
   Object.keys(kw || {}).forEach(function (k) { d[k] = kw[k]; });
   return d;
 }
-var CHO = { thang: '2027-01', ten: 'tháng 1/2027', duyet: 0, nguoi: '', luc: '', so_co: 0 };
+var CHO = { thang: '2027-01-01', ten: 'nửa đầu tháng 1/2027', duyet: 0, nguoi: '', luc: '', so_co: 0 };
 var id = function (m, i) { return m.tai.getElementById(i); };
 async function mo(canh) {
   var m = await man(Object.assign({ xa: xa({ menu: [CHO], thang: { BAWC00055: { '2026-12': 5, '2027-01': 2 } } }), sua: 1, menu: menu() }, canh || {}));
@@ -240,7 +240,7 @@ function bao(m, loai, el) { el.dispatchEvent({ type: loai, target: el, bubbles: 
 
 ca('dong dau man bao menu cho duyet, the banh ghi so tung thang', async function () {
   var m = await man({ xa: xa({ menu: [CHO], thang: { BAWC00055: { '2026-12': 5, '2027-01': 2 } } }), sua: 1 });
-  dung('cho duyet: ' + chuDong(m), /Menu tháng 1\/2027: chờ duyệt/.test(chuDong(m)));
+  dung('cho duyet: ' + chuDong(m), /Nửa đầu tháng 1: chờ duyệt/.test(chuDong(m)));
   dung('so tung thang', /tối đa: 5 bánh \(tháng 12\), 2 bánh \(tháng 1\)\./.test(id(m, "kb-luoi").textContent));
 });
 
@@ -261,7 +261,7 @@ ca('sua so, bo mot banh, Duyet hai lan: gui mot lan, chi banh dang chon, kem ban
   id(m, 'kb-rf-luu').click(); id(m, 'kb-rf-luu').click();
   await choToi('tam dong', function () { return !id(m, 'kb-rf-lop'); });
   bang('mot lan', duyet(m).length, 1);
-  bang('noi dung', JSON.stringify(duyet(m)[0].ts), JSON.stringify({ thang: '2027-01', so: '{"K12":"3","K16":"1"}', lan: 3 }));
+  bang('noi dung', JSON.stringify(duyet(m)[0].ts), JSON.stringify({ thang: '2027-01-01', so: '{"K12":"3","K16":"1"}', lan: 3 }));
 });
 
 ca('tim khong dau, Chon va Bo chon tat ca chi ap cho banh dang hien', async function () {
@@ -297,6 +297,21 @@ ca('link trong tin nhac mo thang menu, mot lan; khong co quyen thi khong mo', as
   bang('dong roi khong tu mo lai', id(m, 'kb-rf-lop'), null);
   m = await man({ xa: xa({ menu: [CHO] }), sua: 0, tim: '?menu=2027-01' });
   bang('khong quyen', id(m, 'kb-rf-lop'), null);
+});
+
+ca('v1334 nua sau thang: link co ngay mo dung ky, man noi dang dung lai menu nua dau, Duyet gui dung khoa ky', async function () {
+  var sau = { thang: '2027-01-16', ten: 'nửa sau tháng 1/2027', co_menu: 1, den: '2027-01-31', lan: 1 };
+  var m = await mo({ tim: '?menu=2027-01-16', menu: menu(sau) });
+  bang('hoi dung ky', m.goi.filter(function (g) { return g.ten === 'menu_dat_truoc.xem'; })[0].ts.thang, '2027-01-16');
+  dung('noi ro', /nửa sau tháng 1\/2027/.test(id(m, 'kb-rf-lop').textContent) && /Đang dùng lại menu nửa đầu tháng/.test(id(m, 'kb-rf-lop').textContent) && /hết ngày 31\/01\/2027/.test(id(m, 'kb-rf-lop').textContent));
+  id(m, 'kb-rf-luu').click();
+  await choToi('tam dong', function () { return !id(m, 'kb-rf-lop'); });
+  bang('gui dung ky', duyet(m)[0].ts.thang, '2027-01-16');
+  /* Tin cu chi co thang: gui duyet theo ky may chu tra ve, khong gui lai chu tren link. */
+  m = await mo({ tim: '?menu=2027-01', menu: menu(sau) });
+  id(m, 'kb-rf-luu').click();
+  await choToi('tam dong', function () { return !id(m, 'kb-rf-lop'); });
+  bang('link cu', duyet(m)[0].ts.thang, '2027-01-16');
 });
 
 ca('chua tai duoc menu thi noi loi; web dang dong thi khong co nut Duyet', async function () {

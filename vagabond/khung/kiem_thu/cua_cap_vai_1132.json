@@ -1,6 +1,13 @@
 [
   {
     "ma": [
+      "chu_ky_nguoi.py",
+      "theo_vai = frappe.get_all(\"Has Role\", filters={\"parenttype\": \"User\", \"role\": [\"in\", VAI_KY]}, pluck=\"parent\", limit_page_length=0)"
+    ],
+    "ly_do": "Chỉ đọc người mang vai lập, duyệt chứng từ chi để nhắc tạo chữ ký; không cấp hay gỡ vai."
+  },
+  {
+    "ma": [
       "chuong_chat.py",
       "join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'"
     ],

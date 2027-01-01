@@ -151,9 +151,9 @@ def _to_in():
 	s = _doc("thu_hop_dong.py")
 	than = _than_ham(s, "def _phieu_html(")
 	dung("goi lai ba ham dinh dang cua cong_no", "from vagabond.cong_no import" in than)
-	dung("dung ma QR cua cong_no", "_qr_data_uri(" in than)
-	dung("so tien bang chu", "_chu_so_tien(" in than)
-	dung("khong ve khuon thu hai", "PHIẾU THANH TOÁN HỢP ĐỒNG" in than)
+	dung("dung ma QR cua cong_no", "import anh_qr" in than and "anh_qr(qr, con_thieu, nd)" in than)
+	dung("so tien bang chu", "_chu_so_tien" in than)
+	dung("khong ve khuon thu hai", "giay_khach.hop_dong(" in than and "<table" not in than)
 
 
 @ca("phieu HD: thu gui tu hop sales, ban sao ve ke toan")

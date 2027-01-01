@@ -116,6 +116,17 @@ def nguon_lap(doc):
         bank_account=dau.bank_account,payment_entries=[]),doc,b
 
 
+def co_bo(cac_pe):
+    """Tên những phiếu thu có bộ sao kê, đọc theo lô. Phiếu ngoài tập này thì thong_tin() chắc chắn là None,
+    nên màn đọc hàng nghìn phiếu nháp không phải hỏi từng phiếu."""
+    ten=[t for t in cac_pe if t]
+    ra=set()
+    for i in range(0,len(ten),500):
+        ra.update(r.name for r in frappe.get_all('Payment Entry',filters={'name':['in',ten[i:i+500]],O_CHU:['is','set']},
+            fields=['name'],limit_page_length=0))
+    return ra
+
+
 def thong_tin(ten_pe):
     """Đọc xác minh cùng nguồn DB cho tab nháp; None nếu phiếu không dùng bộ."""
     from frappe.utils import flt

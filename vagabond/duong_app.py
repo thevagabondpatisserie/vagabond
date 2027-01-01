@@ -281,6 +281,9 @@ MAN = (
 	# phai "xuat-khac", vi "khac" la cai ten da lam iPOS hong - phieu nao
 	# khong biet xep dau thi nem vao do, va cuoi thang khong doc duoc gi.
 	("XKNB", "Xuất dùng nội bộ", None),
+	# v1343 Phân hệ R&D (thu_mon.py, 53-gia-von-tam.js). Hàng dùng thử là màn Xuất dùng nội bộ lọc sẵn Mẫu thử.
+	("MTHU", "Món đang thử", None),
+	("HTHU", "Hàng dùng thử", None),
 	# v507 quen khai o day nen may sinh bang xoa mat slug; F5 tren man roi ve phan he.
 	("XKPV", "Xuất kho phục vụ bán hàng", None),
 	("XKD", "Xuất điều chuyển", None),
@@ -441,11 +444,12 @@ TIEN_TO_PHAN_HE = "phan-he"
 # v661: phân hệ đổi TÊN HIỂN THỊ thì đường dẫn đã chạy phải giữ nguyên, không thì
 # link nhân viên đã lưu và link trong tin Zalo cũ mở ra trang chủ. Khai slug cũ ở
 # đây; phân hệ không có trong bảng này thì slug sinh từ tên như trước.
-SLUG_PHAN_HE_GIU = {"KHG": "khach-hang", "BH": "ban-hang"}
+SLUG_PHAN_HE_GIU = {"KHG": "khach-hang", "BH": "ban-hang", "RD": "rd"}
 
 PHAN_HE = (
 	("DH", "Đặt hàng"),
 	("SX", "Sản xuất"),
+	("RD", "R&D"),
 	("NK", "Nhập kho"),
 	("XK", "Xuất kho"),
 	("KK", "Kiểm kê"),

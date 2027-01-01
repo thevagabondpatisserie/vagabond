@@ -53,6 +53,7 @@ function appMoi(khoChung, sua) {
   g.window = g; g.self = g;
   g.__api = function (m, a) {
     goi.push(m.replace('vagabond.', ''));
+    if (m === 'vagabond.bao_tri.luu_huong_dan') { g.__hd = a; return Promise.resolve({ name: a.name, ghi: [], ban_giao: {}, sua: 1, huong_dan: JSON.parse(a.du_lieu), huong_dan_ban: 'B2' }); }
     if (m === 'vagabond.bao_tri.cai_dat') return Promise.resolve({ diem: [{ ma: 'Q1', ten: 'Điểm giả Q1' }, { ma: 'Q3', ten: 'Điểm giả Q3' }],
       nhom: [{ ten: 'Tủ lạnh, tủ đông', loai: ['Tủ đông', 'Tủ mát'] }, { ten: 'Lò nướng', loai: ['Lò đối lưu'] }, { ten: 'Máy bếp', loai: ['Máy trộn bột'] },
         { ten: 'Dụng cụ làm bánh', loai: ['Cân điện tử'] }, { ten: 'Khác', loai: ['Khác'] }],
@@ -193,6 +194,88 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   };
   kq.web_xem_lai = [await lai(0, 'TB-00004'), await lai(0, 'TB-00009'), await lai(1, 'TB-00004')];
   kq.nhan_web = [w.chay('window.__mo'), w.chay('window.__hs')];
+  /* v1319: hướng dẫn máy trên màn Nhận tài sản, chi tiết máy, màn Sửa hướng dẫn. */
+  {
+    const HD = [
+      { k: 'dem', nhap: 1, ten: 'Đếm <b>', khi: 'Khi giả', can: ['khay'], buoc: [
+        { ten: 'Bật máy', mo_ta: 'Chờ số.', can_than: 'Coi chừng', hinh: 'bat_can', dau: [{ x: 20, y: 30, chu: 'Màn hình' }] },
+        { ten: 'Lau khe', hinh: 'khe', anh: '/files/that.jpg', anh_ban: '/files/ban.jpg', dau: [{ x: 60, y: 70, chu: 'Góc này' }] }],
+        dat: ['Về 0'], loi: [{ gap: 'Số nhảy', lam: 'Tắt quạt' }] },
+      { k: 've_sinh', ten: 'Vệ sinh', buoc: [{ ten: 'Lau' }], dat: [], loi: [] }];
+    const cacBuoc = t => (t.match(/Bước \d · [^<·]+/g) || []).map(x => x.trim());
+    const bam = (a, id) => a.chay('document.getElementById("' + id + '").onclick()');
+    const bamDl = (a, k, v) => a.chay('Array.from(document.querySelectorAll("[data-' + k + ']")).filter(function (x) { return x.getAttribute("data-' + k + '") === "' + v + '"; })[0]').onclick({ clientX: 50, clientY: 30 });
+    const go = 'window.CHONG = []; go = function (f) { window.CHONG.push(f); return f(); }; back = function () { window.CHONG.pop(); return window.CHONG[window.CHONG.length - 1](); };';
+    const n = appMoi(khoMoi(), false), r = { ma: 'X', may: 'TB-00004', ten_may: 'Cân giả', mon_kem: ['Sạc'], huong_dan: HD };
+    const nhan = () => n.chay('TS.nhan = ' + JSON.stringify({ r: r, cam_ket: ['Điều giả'], dong_y: 0 }) + '; go(scrTsNhan);');
+    n.chay(go); nhan();
+    let t = cuoi(n); const CD = 'Chưa đối chiếu với máy thật'; const o = { chua: [t.indexOf(CD) >= 0], buoc: cacBuoc(t), thoat: [t.indexOf('Đếm &lt;b&gt;') >= 0, t.indexOf('Đếm <b>') >= 0], tich: /đã kiểm đủ món và đồng ý/i.test(t) };
+    const tk = n.chay('document.querySelector("#tsDy")'); tk.checked = true; tk.onchange();
+    /* mở bài: mặc định từng bước, vuốt ngang: mọi bước nằm sẵn trên một dải, bấm hay vuốt chỉ đổi chữ, không vẽ lại màn */
+    const chu = id => { const x = n.chay('document.getElementById("' + id + '")'); return x.textContent; };
+    const soVe = () => n.chay('window.VE.length');
+    bamDl(n, 'hdbai', '0'); t = cuoi(n); o.chua.push(t.indexOf(CD) >= 0); const v0 = soVe();
+    o.ngang = [/id="hdRay"[^>]*scroll-snap-type:x mandatory/.test(t), chu('hdDem'), chu('hdTiep')];
+    bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'));
+    bam(n, 'hdLui'); o.ngang.push(chu('hdDem')); bam(n, 'hdTiep');
+    o.xem_do = n.chay('Object.keys(TS.nhan.xem).length');
+    bam(n, 'hdTiep'); o.ngang.push(chu('hdDem'), chu('hdTiep'), soVe() === v0); o.xem_do = [o.xem_do, n.chay('Object.keys(TS.nhan.xem).length')];
+    /* vuốt tay: dải dừng ở tấm nào thì số bước theo tấm đó */
+    const ray = n.chay('document.getElementById("hdRay")');
+    const gia = { rong: 340, trai: 340 };
+    let hen = null; n.g.setTimeout = f => { hen = f; return 1; };
+    n.chay('window.__ray = function (r, g) { Array.from(r.children).forEach(function (c, i) { Object.defineProperty(c, "offsetLeft", { configurable: true, value: 24 + i * g.rong }); }); Object.defineProperty(r, "clientWidth", { configurable: true, value: 390 }); Object.defineProperty(r, "scrollWidth", { configurable: true, value: 1100 }); r.scrollLeft = g.trai; r.onscroll(); }')(ray, gia);
+    if (hen) hen(); n.g.setTimeout = () => 0; o.ngang.push(chu('hdDem'));
+    /* cả bài cuộn dọc, đủ mọi bước, Đạt khi, Nếu gặp */
+    bam(n, 'hdCa'); t = cuoi(n); o.chua.push(t.indexOf(CD) >= 0);
+    o.ca_bai = ['Bật máy', 'Lau khe', 'Đạt khi', 'Về 0', 'Nếu gặp', 'Tắt quạt', 'Khi giả', 'khay', 'Coi chừng', 'Xem từng bước'].filter(x => t.indexOf(x) < 0);
+    o.anh = [/<svg/.test(t), t.indexOf('src="/files/that.jpg"') >= 0, /Lúc bẩn/.test(t), t.indexOf('left:60%;top:70%') >= 0, /data-hdmchup/.test(t)];
+    bam(n, 'hdLui'); t = cuoi(n); o.ve = [/Xem cách dùng, vệ sinh · 1\/2/.test(t), n.chay('TS.nhan.dong_y')];
+    /* lựa chọn cả bài được nhớ cho bài sau */
+    bamDl(n, 'hdbai', '1'); o.nho = /Xem từng bước/.test(cuoi(n)); o.chua.push(cuoi(n).indexOf(CD) >= 0);
+    delete r.huong_dan; nhan(); t = cuoi(n); o.khong = [cacBuoc(t), /Xem cách dùng/i.test(t)];
+    /* chi tiết máy, chụp ảnh thật ngay lúc xem, sửa bài */
+    const m = appMoi(khoMoi(), true);
+    m.chay(go + 'confirmSheet = async function () { return true; };');
+    const d = Object.assign(may('TB-00004', 'Q1', 'Đúng hạn', 12, 'g'), { ghi: [], ban_giao: {}, sua: 1, huong_dan: HD, huong_dan_ban: 'B1' });
+    const ve = x => { m.chay('window.CHONG = []; TBI.d = ' + JSON.stringify(x) + '; go(scrTbiCt);'); return cuoi(m); };
+    const trong = Object.assign({}, d, { huong_dan: [] });
+    o.may = [/Hướng dẫn máy/.test(ve(d)) && /tbiSuaHd/.test(cuoi(m)), !/tbiSuaHd/.test(ve(Object.assign({}, d, { sua: 0 }))), /Hướng dẫn máy/.test(ve(Object.assign({}, trong, { sua: 0 })))];
+    const gui = () => { const a = m.g.__hd; m.g.__hd = null; return a && { name: a.name, ban: a.ban, bai: JSON.parse(a.du_lieu) }; };
+    ve(Object.assign({}, d, { sua: 0 })); bamDl(m, 'hdbai', '0'); o.may.push(/data-hdmchup/.test(cuoi(m)));
+    ve(d); bamDl(m, 'hdbai', '0'); bamDl(m, 'hdmchup', '0'); await nghi(); await nghi(); await nghi();
+    let g1 = gui(); o.chup = g1 && [g1.name, g1.ban, g1.bai.length, g1.bai[0].buoc[0].anh, g1.bai[0].buoc[0].mo_ta, g1.bai[0].buoc[0].dau, cuoi(m).indexOf('src="/files/tem-gia.jpg"') >= 0, m.chay('TBI.d.huong_dan_ban')];
+    /* chụp lại ảnh thật: chữ của số không mất; dồn không vừa 300 chữ thì giữ số để đặt lại */
+    o.chup_lai = m.chay('[["a", "b"], ["' + 'x'.repeat(296) + '", "chữ dài"]].map(function (x) { var b = tbiHdGanAnh({ mo_ta: x[0], anh: "/files/cu.jpg", dau: [{ x: 1, y: 2, chu: x[1] }] }, "/files/moi.jpg"); return [b.anh, b.mo_ta.length, b.dau.map(function (v) { return v.chu; })]; })');
+    ve(d); bam(m, 'tbiSuaHd'); await nghi();
+    let sh = m.chay('window.SH[window.SH.length - 1]'); o.chon = sh.items.map(x => x.value); sh.onPick(sh.items[0]);
+    const dat = (id, v) => { m.chay('document.getElementById("' + id + '")').value = v; };
+    o.chua.push(/id="tbiHdDoi"[^>]* checked/.test(cuoi(m)));
+    dat('tbiHdTen', 'Đếm hàng'); dat('tbiHdDat', 'Một\n\n Hai '); dat('tbiHdLoi', 'Kêu bíp: tháo bớt: nhẹ tay'); dat('tbiHdD1_0', 'Góc mới');
+    bamDl(m, 'hdsua', 'xuong:0');
+    m.chay('Array.from(document.querySelectorAll("[data-hddau]"))[0]').getBoundingClientRect = function () { return { left: 0, top: 0, width: 200, height: 100 }; };
+    bamDl(m, 'hddau', '0'); dat('tbiHdD0_1', 'Chỗ hai'); bamDl(m, 'hdsua', 'them'); dat('tbiHdB2', 'Cất máy'); m.chay('document.getElementById("tbiHdDoi")').checked = true; /* DOM giả không đọc thuộc tính checked */
+    bam(m, 'tbiHdOk'); await nghi(); await nghi();
+    g1 = gui(); const b0 = g1 && g1.bai[0];
+    o.chua.push(b0 && b0.nhap); o.sua = b0 && [g1.ban, b0.ten, b0.buoc.map(x => x.ten), b0.buoc[0].dau, b0.dat, b0.loi, g1.bai.length];
+    ve(d); bam(m, 'tbiSuaHd'); sh = m.chay('window.SH[window.SH.length - 1]'); sh.onPick(sh.items[1]); bamDl(m, 'hdsua', 'bobai'); await nghi(); await nghi(); await nghi();
+    g1 = gui(); o.bo_bai = g1 && g1.bai.map(x => x.k);
+    /* phiếu Đã vệ sinh: người lau chỉ đọc phiếu này vẫn thấy lời Cẩn thận và dấu chưa đối chiếu */
+    o.phieu = [1, 0].map(function (nh) {
+      m.chay('TBI.cai = TBI.cai || {}; TBI.d = ' + JSON.stringify(Object.assign({}, d, { buoc: ['Tháo dao. Lau <b>. Cẩn thận: Lưỡi bén.'], huong_dan: [Object.assign({}, HD[1], { nhap: nh })] })) + '; TBI.g = { may: "TB-00004", loai: "Vệ sinh", ngay: "2026-12-31", loi: [] }; scrTbiGhi("TB-00004", "Vệ sinh")');
+      const v = cuoi(m); return [/Lau &lt;b&gt;\. <br><b[^>]*>Cẩn thận: <\/b>Lưỡi bén\./.test(v), v.indexOf(CD) >= 0];
+    });
+    m.chay('TBI.hd = null; tbiHdKhoiPhuc = { may: "TB-00004", ten: "Cân", model: "", ban: "B1", i: 0, bai: [{ ten: "nháp giữ", buoc: [{ ten: "a" }] }] }; scrTbiHd("TB-00004")');
+    o.nhap = cuoi(m).indexOf('nháp giữ') >= 0 && m.chay('SD_MAN.thiet_bi_hd.man') === 'scrTbiHd';
+    /* tài khoản web đã nhận máy: mở lại được cả biên bản lẫn từng bài */
+    const w = appMoi(khoMoi(), false); w.chay(go);
+    w.g.__chiTietLoi = 'Không có quyền'; w.g.__cuaToi = { xem_may: 0, cho_nhan: [], da_tra: [], dang_giu: [{ ma: 'BG-GIA-1', may: 'TB-00004', ten_may: 'Cân giả', nhan_luc: '2026-12-31 18:00', huong_dan: HD }] };
+    w.chay('tbiMo("TB-00004")'); await nghi(); await nghi(); await nghi();
+    sh = w.chay('window.SH[window.SH.length - 1]'); o.web = sh && sh.items.map(x => x.value);
+    if (sh) { sh.onPick(sh.items[1]); o.chua.push(cuoi(w).indexOf(CD) >= 0); o.web.push(cuoi(w).indexOf('Bật máy') >= 0); }
+    o.hinh = n.chay('Object.keys(HDM_HINH)');
+    kq.huong_dan = o;
+  }
   /* 6. Việc cần làm: Nhận tài sản mở màn nhận; Tài sản trả thiếu mở đúng máy. */
   b.chay('window.__mo = ""; window.__tn = ""; tsMoNhan = function (r) { window.__tn = r.ma; };');
   await b.chay('tsMoViec({ loai: "tai_san", ma: "BG-GIA-3", nhom: "Nhận tài sản", tt: "qua_han" })');

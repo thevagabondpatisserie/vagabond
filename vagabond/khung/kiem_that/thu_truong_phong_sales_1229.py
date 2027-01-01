@@ -16,7 +16,7 @@ import frappe
 from frappe.utils import add_days, cint, getdate, now_datetime, nowdate
 
 from vagabond import dieu_hanh_sales as S, kiem_cuoi_ngay as K, kiem_kho, mua_vu as M, mua_vu_dem as D, phan_tich as pt, thong_bao
-from vagabond.khung.kiem_that.nen import _DA_TAO, _mot, ca, cau_loi, chu_thu, dung, khong_nem, la
+from vagabond.khung.kiem_that.nen import _DA_TAO, _mot, ca, cau_loi, chu_thu, dung, khong_nem, la, singles_rieng
 from vagabond.khung.kiem_that.thu_kiem_banh_document import _bang_moi
 from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi
 
@@ -282,13 +282,38 @@ def _giao():
 	dung("đã đóng thì không chuyển nữa", "vừa đóng" in _chan(pt.chuyen, viec[0], json.dumps([q])))
 
 
+@ca("v1330 vai Sales Manager cấp cho nhiều bộ phận: việc chỉ chuyển người quản phòng Sales, không ghi gì")
+def _quan_ly_that():
+	from vagabond import cham_cong as cc, ho_so_nhan_su as hs
+	mk, nv, ql = _nguoi("mk1327", ["Sales Manager"]), _nguoi("nv1327", ["Sales User", "Sales Manager"]), _nguoi("ql1327", ["Sales User", "Sales Manager"])
+	bp, truoc = {mk: "Marketing - KT", nv: "Sales - KT", ql: "Sales - KT"}, frappe.db.count("Task")
+	cd = {"bo_phan": {}, "diem": [], "quyen": {ql: {"bang_cong": 1, "bo_phan": ["Sales - KT"]}}}
+	# Câu SQL đọc vai là thật nhưng chỉ xét ba tài khoản giả của ca; bộ phận, quyền nhân sự cũng là của ca.
+	goc = S._theo_vai
+	with patch.object(S, "_theo_vai", lambda v: goc(v, chi=[mk, nv, ql])), patch.object(cc, "_cd", lambda: cd), patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), patch.object(S, "_dang_ca", lambda b: [nv, ql, mk]):
+		co = S._theo_vai(("Sales Manager",))
+		la("cả ba đều giữ vai trên app, không đọc thêm ai", set(co), {mk, nv, ql})
+		la("chỉ người quản phòng Sales nhận việc chuyển lên", S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00")), ([nv], [ql]))
+	la("không sinh việc", frappe.db.count("Task"), truoc)
+
+
 @ca("v1229 báo cáo của giám đốc chạy được trên cột thật, đủ năm dòng, không ghi gì; Sales không mở và không đổi công tắc được")
 def _bao_cao():
+	from vagabond import cham_cong as cc
 	sales, gd = _nguoi("s1229", ["Sales User"]), _nguoi("gd1229", ["Giám đốc"])
 	truoc = frappe.db.count("Task"), _so_cai()
-	loi, goc, khach = [], S._viec_may, S.khach_cho_lau
+	loi, goc, khach, theo_vai, dang_ca, sql, doc_that = [], S._viec_may, S.khach_cho_lau, S._theo_vai, S._dang_ca, frappe.db.sql, []
+	xa = datetime.datetime.fromisoformat(XA + " 11:00:00")
+
+	def ghi_lai(q, *a, **k):
+		if "tabSingles" in str(q) and any("'%s'" % cc.DT_CD in x for x in (str(q), repr((a, k)))):
+			doc_that.append(str(q)[:80])
+		return sql(q, *a, **k)
+
 	# Chỉ đọc phạm vi của ca: ngày xa chưa có đơn nào, hội thoại và Task mang khoá không ai có. Cột, vai, câu SQL vẫn là thật.
-	with patch.object(S, "nowdate", lambda: XA), patch.object(S, "khach_cho_lau", lambda: khach(chi=["KT1229-khong-co"])), patch.object(S, "_viec_may", lambda **k: goc(**dict(k, vgb_goi_y_khoa="KT1229|khong|co"))), \
+	# Chọn người: lịch của ngày xa, vai chỉ xét hai tài khoản của ca, Cài đặt nhân sự riêng của ca; ghi_lai chứng minh không đọc cài đặt thật.
+	with patch.object(frappe.db, "sql", ghi_lai), singles_rieng(cc.DT_CD), patch.object(S, "_theo_vai", lambda v: theo_vai(v, chi=[sales, gd])), \
+			patch.object(S, "_dang_ca", lambda b: dang_ca(xa)), patch.object(S, "nowdate", lambda: XA), patch.object(S, "khach_cho_lau", lambda: khach(chi=["KT1229-khong-co"])), patch.object(S, "_viec_may", lambda **k: goc(**dict(k, vgb_goi_y_khoa="KT1229|khong|co"))), \
 			patch.object(M, "mua_dang_chay", lambda *a: []), patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a) + str(k))):
 		kq = _la_nguoi(gd, lambda: khong_nem("báo cáo", S.bao_cao)) or {}
 		la("không phần nào đọc hỏng", loi, [])
@@ -296,5 +321,6 @@ def _bao_cao():
 		la("đủ bốn ô số, bốn cột việc, không phần nào hỏng", ([x["phu"] for x in kq.get("o") or [] if x["so"] == "?"], len(kq.get("o") or []), [c["k"] for c in kq.get("cot") or []]), ([], 4, ["cho", "giao", "lam", "xong"]))
 		dung("Sales không mở được", _la_nguoi(sales, lambda: _chan(S.bao_cao)))
 		dung("Sales không đổi được công tắc", "Giám đốc" in _la_nguoi(sales, lambda: _chan(S.dat_che_do, "giao")))
+		la("hàm chọn người chạy trên bảng lịch thật", khong_nem("người nhận", lambda: S.nguoi(xa)), ([], []))
+	la("không đọc Cài đặt nhân sự thật", doc_that, [])
 	la("không sinh việc, bút toán", (frappe.db.count("Task"), _so_cai()), truoc)
-	dung("hàm chọn người chạy trên bảng lịch thật", isinstance(khong_nem("người nhận", lambda: S.nguoi(datetime.datetime.fromisoformat(XA + " 11:00:00"))), tuple))

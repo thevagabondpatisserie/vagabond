@@ -539,8 +539,8 @@ def them_vao_mau_in(ten=MAU_IN_DON_MUA):
 	lượt cập nhật site."""
 	try:
 		cu = frappe.db.get_value("Print Format", ten, "html")
-		if not cu:
-			return 0
+		if not cu or "vgb_giay_don_mua" in cu:
+			return 0  # v1329: thân mẫu nằm trong mã nguồn (don_dat_hang.py)
 		moi = chen_vao_mau_in(cu)
 		if moi is None:
 			frappe.log_error("Mẫu in %s không còn đúng một ô tên món, chưa chèn được tên hàng." % ten, "ten_hang_ncc: mẫu in đơn mua")

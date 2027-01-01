@@ -168,7 +168,7 @@ def _ky_khoa(ngay):
 def cho_man(hs, gan, cd):
 	"""Phần tăng ca của màn Chấm công. gan: các ca 7 ngày gần đây. ds: ca ra trễ chưa gửi (khong=1 là đã bấm Không
 	làm thêm); gui: {mã ca: câu} của ca đã gửi; bị từ chối thì có ở cả hai để gửi lại. Tắt thì None."""
-	if not cd.get("tang_ca"):
+	if not cc.co_tang_ca(cd, hs.get("bo_phan")):
 		return None
 	from vagabond import yeu_cau_ns as yc
 	tre = [(r, phut_o_lai(r, cd)) for r in gan if r.trang_thai == cc.DA_GUI]
@@ -192,6 +192,8 @@ def _ca_cua_toi(ma):
 	cd = cc._cd()
 	if not cd.get("tang_ca"):
 		frappe.throw("Gửi tăng ca đang tắt trong Cài đặt nhân sự.")
+	if not cc.co_tang_ca(cd, hs.get("bo_phan")):
+		frappe.throw("Bộ phận này tính công theo giờ của ca, không gửi tăng ca. Hỏi Kế toán nếu cần.")
 	_khoa_nguoi(hs.nhan_vien)
 	r = cc.dong_lich({"name": ma or ""})
 	if not r or r[0].nhan_vien != hs.nhan_vien or r[0].trang_thai != cc.DA_GUI:

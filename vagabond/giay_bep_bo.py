@@ -209,13 +209,13 @@ _CSS_BO = """
 """
 # Tờ số cái in chung với phiếu rời: giữ lề giấy của phiếu rời.
 CSS_SO_CAI = _CSS_BO.replace("@page { size:A4; margin:8mm 9mm; }", "")
-_PHONG = 'font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" fill="#fff"'
+_PHONG = 'font-family="Vagabond Giay Web,Be Vietnam Pro,Noto Sans,Arial,sans-serif" fill="#fff"'
 
 
 def _dai(b, i, n, ngay):
 	"""Dải đen đầu tờ bằng hình SVG vì trình duyệt bỏ màu nền khi in."""
 	ten = b["ten"].upper()
-	co = min(44, int(610 / max(1, len(ten)) / 0.66))
+	co = min(44, int(610 / max(1, len(ten)) / 0.72))
 	tren = "CÂN MỘT LẦN CHO NHIỀU BÁNH" if b["chung"] else "BỘ BÁNH" if b["rap"] else "PHẦN %s LÀM CHO BÁNH" % b["bep"].upper()
 	return ('<svg class="dai" viewBox="0 0 1000 92" role="img" aria-label="%s"><rect width="1000" height="92" fill="#000"/>'
 		'<text x="18" y="30" %s font-size="21" font-weight="600">%s</text><text x="18" y="76" %s font-size="%d" font-weight="800">%s</text>'

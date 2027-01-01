@@ -107,12 +107,18 @@ async function scrBangCong() {
   bcVe();
 }
 
-/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ); hai nơi cắt ra trùng nhau thì giữ
-   phần đuôi. Tên đầy đủ có ở dòng Đang xem khi lọc và trong tệp Excel. */
+/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ). Từ v1327 các tên cắt ra trùng nhau thì bỏ đoạn
+   đầu giống nhau, giữ phần giúp phân biệt ("Ca Sáng…", "Ca Tối…"). Tên đủ nằm ở data-lcgdu cho bảng chọn. */
 function bcTenChip(ten, moi) {
-  var cat = function (s) { return s.length > 16 ? s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15) + '…' : s; };
-  var gon = cat(ten);
-  return gon !== ten && (moi || []).filter(function (x) { return cat(x) === gon; }).length > 1 ? '…' + ten.slice(-15).trim() : gon;
+  var cat = function (s) { return s.length > 16 ? (s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15)) + '…' : s; };
+  var gon = cat(ten), nhom = (moi || []).filter(function (x) { return cat(x) === gon; });
+  if (gon === ten || nhom.length < 2) return gon;
+  var tu = nhom.map(function (x) { return x.split(/\s+/); }), chung = 0;
+  while (tu.every(function (t) { return t.length > chung + 1 && t[chung] === tu[0][chung]; })) chung++;
+  var rieng = function (bo) { return function (x) { return cat(x.split(/\s+/).slice(bo).join(' ')); }; };
+  var cach = [rieng(Math.max(chung - 1, 0)), rieng(chung), function (x) { return '…' + x.slice(-15).trim(); }];
+  var hop = cach.filter(function (f) { return nhom.map(f).filter(function (x) { return x === f(ten); }).length === 1; })[0];
+  return (hop || cach[2])(ten);
 }
 /* THUẦN v1305: một hàng lọc của màn: chip "mọi" đứng đầu, mỗi mục một chip, giá trị đang chọn luôn có mặt để bỏ được
    dù kỳ này không ai có. Chỉ một mục mà chưa lọc thì không bày. ds: [{ k, ten, so }]. */
@@ -122,7 +128,7 @@ function bcHangChon(ten, attr, moi, dang, ds) {
   if (ds.length < 2 && !dang) return null;
   var ca = ds.map(function (d) { bcTenNho[attr + d.k] = d.ten; return d.ten; });
   return { ten: ten, tap: dang || '', html: ccHang(ccNutChip(attr + '=""', moi, null, !dang, '#0d9488') + ds.map(function (d) {
-    return ccNutChip(attr + '="' + h(d.k) + '" title="' + h(d.ten) + '"', h(bcTenChip(d.ten, ca)), d.so, dang === d.k, '#0d9488');
+    return ccNutChip(attr + '="' + h(d.k) + '" data-lcgdu="' + h(d.ten) + '" title="' + h(d.ten) + '"', h(bcTenChip(d.ten, ca)), d.so, dang === d.k, '#0d9488');
   }).join('')) };
 }
 /* Tên của các mục từng hiện, để mục đang lọc mà kỳ này không có ai vẫn ghi đúng tên. */

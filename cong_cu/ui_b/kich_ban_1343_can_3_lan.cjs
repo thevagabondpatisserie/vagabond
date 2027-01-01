@@ -1,5 +1,5 @@
 'use strict';
-/* v1343: In giấy cho bếp có nút Tiến độ cân 3 lần, ô xem món đã cân mấy lần. Mã, tên, số đều bịa.
+/* v1346: In giấy cho bếp có nút Tiến độ cân 3 lần, ô xem món đã cân mấy lần. Mã, tên, số đều bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1343_can_3_lan.cjs --che-do bat --khung 390x844 --ra /tmp/anh1343 */
 function x(ma, ten, lan, chua) {
   var tb = lan.length ? Math.round(lan.reduce(function (a, b) { return a + b; }, 0) / lan.length) : 0;

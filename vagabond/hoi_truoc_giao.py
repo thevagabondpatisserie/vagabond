@@ -267,7 +267,7 @@ def quet(chi=None, bay_gio=None):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(key="ma", limit=20, seconds=3600)
-def tra_loi(ma=None, viec=None, dau=None, noi_dung=None, ten=None, sdt=None):
+def tra_loi(ma=None, viec=None, dau=None, noi_dung=None, ten=None, sdt=None, gio=None, dia_chi=None, khac=None):
 	"""Khách bấm trên trang theo dõi. Trả {"trang": dữ liệu trang mới, "loi": câu cho khách nếu chưa ghi}."""
 	from vagabond import theo_doi_giao
 
@@ -275,7 +275,7 @@ def tra_loi(ma=None, viec=None, dau=None, noi_dung=None, ten=None, sdt=None):
 	r = theo_doi_giao._tim(ma)
 	if not r:
 		return {"loi": "Link này không đúng hoặc đã bị đổi.", "trang": {"khong_co": 1}}
-	gt, loi = H.kiem_tra_loi(str(viec or ""), noi_dung, ten, sdt)
+	gt, loi = H.kiem_tra_loi(str(viec or ""), noi_dung, ten, sdt, gio, dia_chi, khac)
 	if loi:
 		return {"loi": loi}
 	vd = _khoa(r.name)
@@ -308,7 +308,7 @@ def bao_sales(name):
 		if d and d.hoi_thoai:
 			khoa = "xn:%s:%s" % (name, get_datetime(vd.xn_luc).strftime("%y%m%d%H%M%S"))
 			if not frappe.db.exists(hop_thu_khach.DT_TIN, {"hoi_thoai": d.hoi_thoai, "khoa_gui": khoa}):
-				tin_tu_dong._ghi_noi_bo(d.hoi_thoai, "Khách xin đổi giờ hoặc địa chỉ giao đơn %s: %s" % (d.ma_don or name, vd.xn_noi_dung), khoa)
+				tin_tu_dong._ghi_noi_bo(d.hoi_thoai, "%s, đơn %s: %s" % (H.chu_doi(vd.xn_noi_dung), d.ma_don or name, vd.xn_noi_dung), khoa)
 				frappe.db.commit()
 				hop_thu_khach.bao_man(d.hoi_thoai)
 	except Exception:
@@ -341,7 +341,7 @@ def da_sap_xep(name, luc=None):
 	from vagabond.van_don import _la_sales
 
 	if not _la_sales():
-		frappe.throw("Chỉ Sales bấm được Đã sắp xếp.")
+		frappe.throw("Chỉ Sales bấm được Đã báo lại khách.")
 	vd = _khoa(name)
 	if not vd or vd.xn_tt != H.XIN_DOI or str(vd.xn_luc or "") != str(luc or ""):
 		frappe.db.rollback()

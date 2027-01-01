@@ -133,16 +133,6 @@ import frappe  # noqa: E402
 from frappe.utils import cint, getdate  # noqa: E402
 
 
-def _tep_trong_may(url):
-	import os
-
-	from vagabond import anh_nho
-
-	ten = anh_nho.ten_goc(url)
-	duong = os.path.join(frappe.get_site_path("public", "files"), ten) if ten else ""
-	return duong if duong and os.path.isfile(duong) else ""
-
-
 def _lay_o(url, duong):
 	"""Chạy trong luồng phụ nên không đụng frappe. Hỏng thì None, món đó chỉ còn tên."""
 	from PIL import Image
@@ -163,6 +153,8 @@ def anh_mau(mon):
 	"""{số thứ tự: ô JPEG}. Lấy từ bộ nhớ đệm trước; món thiếu thì tải song song, quá giờ thì lần sau lấy tiếp."""
 	from concurrent.futures import ThreadPoolExecutor, wait
 
+	from vagabond.anh_nho import tep_trong_may
+
 	kho, ra, thieu = frappe.cache(), {}, {}
 	for i, x in enumerate(mon, 1):
 		if not x.get("hinh"):
@@ -176,7 +168,7 @@ def anh_mau(mon):
 	if thieu:
 		het = time.monotonic() + CHO_ANH_MAU
 		tho = ThreadPoolExecutor(8)
-		viec = {tho.submit(_lay_o, u, _tep_trong_may(u)): (k, ds) for (k, u), ds in thieu.items()}
+		viec = {tho.submit(_lay_o, u, tep_trong_may(u)): (k, ds) for (k, u), ds in thieu.items()}
 		xong, _con = wait(viec, timeout=max(0, het - time.monotonic()))
 		tho.shutdown(wait=False, cancel_futures=True)
 		for t in xong:

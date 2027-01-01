@@ -1,4 +1,4 @@
-/* v1343 Tiến độ cân 3 lần: chạy thật phần In giấy cho bếp trong DOM giả. */
+/* v1346 Tiến độ cân 3 lần: chạy thật phần In giấy cho bếp trong DOM giả. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const dom = require('./dom_gia.js');

@@ -6,6 +6,7 @@ từ app, luôn theo dữ liệu mới nhất.
 """
 import frappe
 
+from vagabond.chu_nen import chim
 from vagabond.dong_bo_ten_bom import ten_cac_dong
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
@@ -207,7 +208,7 @@ def _to_huong_dan(ma):
 	if thieu:
 		frappe.throw("Không có công thức đang dùng cho: %s. Chọn lại trong danh sách." % ", ".join(thieu[:5]))
 	mon = [dict(_cong_thuc_cua(m, co[m]["bom"]), ma=m, ten=co[m]["ten"]) for m in cac_ma]
-	return {"html": html_huong_dan(mon), "so_to": sum(len(cac_mat(m)) // 2 for m in mon)}
+	return {"html": chim(html_huong_dan(mon), "huong_dan"), "so_to": sum(len(cac_mat(m)) // 2 for m in mon)}
 
 
 @frappe.whitelist()
@@ -217,18 +218,21 @@ def tep_in(loai, ma=None, so_to=1):
 	if loai not in LOAI_MAU:
 		frappe.throw("Chưa có mẫu giấy này.")
 	if loai == "so_lenh":
-		return {"html": html_tinh(MAU_SO_LENH)}
+		return {"html": chim(html_tinh(MAU_SO_LENH), loai)}
 	if loai == "so_kho":
-		return {"html": html_tinh(MAU_SO_KHO)}
+		return {"html": chim(html_tinh(MAU_SO_KHO), loai)}
 	if loai == "can_me":
-		return {"html": html_tinh(MAU_CAN_ME)}
+		return {"html": chim(html_tinh(MAU_CAN_ME), loai)}
 	if loai == "xuat_event":
-		return {"html": html_tinh(MAU_XUAT_EVENT)}
+		return {"html": chim(html_tinh(MAU_XUAT_EVENT), loai)}
+	if loai == "thu_mon":
+		from vagabond.thu_mon_thuan import html_to
+		return {"html": html_to()}
 	if loai == "huong_dan":
 		return _to_huong_dan(ma)
 	if loai == "huong_dan_trong":
 		from vagabond.giay_huong_dan import html_huong_dan
-		return {"html": html_huong_dan([{}])}
+		return {"html": chim(html_huong_dan([{}]), loai)}
 	if loai == "danh_muc_nvl":
 		ds = _nvl_dang_dung()
 		return {"html": html_danh_muc_nvl(ds, frappe.utils.formatdate(frappe.utils.nowdate(), "dd/MM/yyyy")),
@@ -254,7 +258,7 @@ def tep_in(loai, ma=None, so_to=1):
 	cac_btp = _cac_phieu(cac_ma, "Chọn lại trong danh sách.")
 	if not cac_btp:
 		frappe.throw(DA_DU)
-	return {"html": html_can_me_in_san(cac_btp, so_to), "so_to": dem_trang(cac_btp, so_to)}
+	return {"html": chim(html_can_me_in_san(cac_btp, so_to), loai), "so_to": dem_trang(cac_btp, so_to)}
 
 
 def _ngay_ycsx(ngay):
@@ -405,7 +409,7 @@ def tep_bo_banh(ngay, ma, bep=""):
 		frappe.throw(DA_DU)
 	if not so:
 		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
-	return {"html": h, "so_to": so}
+	return {"html": chim(h, "bo_banh"), "so_to": so}
 
 
 @frappe.whitelist()
@@ -431,26 +435,26 @@ def tep_ycsx(ngay, phan):
 		frappe.throw("Chưa có tệp này.")
 	k = _ycsx(ngay)
 	if phan == "danh_sach":
-		return {"html": html_so_kho_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"],
-			k["so_mon"], k["chac"], k["nho"], [x["ten"] for x in k["khong_mon"]])}
+		return {"html": chim(html_so_kho_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"],
+			k["so_mon"], k["chac"], k["nho"], [x["ten"] for x in k["khong_mon"]]), "so_kho")}
 	if phan == "so_lenh":
 		lenh = _mon_so_lenh(k["mon"])
 		if not lenh:
 			frappe.throw("Ngày này không có thành phẩm nào trên phiếu Yêu cầu sản xuất.")
-		return {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
+		return {"html": chim(html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh), "so_lenh"),
 			"so_to": len(chia_so_lenh(lenh))}
 	if phan == "trong":
 		so_to = so_to_trong(len(k["khong_mon"]))
 		if not so_to:
 			frappe.throw("Ngày này mọi món trên phiếu đều có công thức, không cần phiếu trống.")
-		return {"html": html_can_me_trong(so_to), "so_to": so_to}
+		return {"html": chim(html_can_me_trong(so_to), "can_me"), "so_to": so_to}
 	cac = k["chac"] if phan == "chac" else k["nho"]
 	if not cac:
 		frappe.throw("Ngày này không có bán thành phẩm nào trong tệp này.")
 	cac_btp = [dict(_phieu_btp(b), lan=b["lan"]) for b in cac if not b["du_can"]] + _to_so_cai([b for b in cac if b["du_can"]])
 	if not cac_btp:
 		frappe.throw(DA_DU)
-	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": dem_trang(cac_btp, 1)}
+	return {"html": chim(html_can_me_in_san(cac_btp, 1), "can_me"), "so_to": dem_trang(cac_btp, 1)}
 
 
 @frappe.whitelist()
@@ -474,4 +478,4 @@ def tep_can_me_chon(ma=None, so_trong=0, ngay=None):
 	cac_btp = _cac_phieu(cac_ma, "Soạn lại rồi chọn lại.")
 	if not cac_btp and not so_trong:
 		frappe.throw(DA_DU)
-	return {"html": html_can_me_chon(cac_btp, so_trong), "so_to": dem_trang(cac_btp, 1) + so_trong}
+	return {"html": chim(html_can_me_chon(cac_btp, so_trong), "can_me"), "so_to": dem_trang(cac_btp, 1) + so_trong}

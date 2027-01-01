@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1343
+## v1346
 - Bán thành phẩm chỉ cân 3 lần
 - In giấy cho bếp
 - In thành bộ theo bánh
@@ -20,6 +20,148 @@ Mới: Mỗi bán thành phẩm chỉ cân 3 lần, ở 3 ngày khác nhau. Phi�
 Mới: Món đã đủ 3 lần thì hệ thống tự thôi in phiếu cân và thôi đòi giấy. | Bán thành phẩm chỉ cân 3 lần
 Mới: Màn In giấy cho bếp có nút Tiến độ cân 3 lần, xem món nào đủ, món nào còn thiếu, số trung bình một mẻ. | Bán thành phẩm chỉ cân 3 lần
 Việc Bếp / Kho: Cân ngày nào thì ghi đủ ô ★ bằng gram. Bỏ trống ô này thì lần cân không được tính, phải cân lại. Món không còn phiếu nghĩa là đã đủ, cứ làm theo công thức. | Bán thành phẩm chỉ cân 3 lần
+
+## v1345
+- Chấm công: vào ca, ra ca
+- Ghim app ra màn hình chính bị báo điện thoại mới
+- Chấm công bằng 4G cho nhân viên giao hàng
+Sửa: Nhân viên giao hàng Ra ca ở đâu cũng được ghi ngay, không chờ duyệt. Công tính theo giờ của ca, không hỏi tăng ca. | Chấm công bằng 4G cho nhân viên giao hàng
+Sửa: Hệ thống báo thiết bị mới thì bấm Vào ca, Ra ca vẫn giữ giờ. Quản lý duyệt điện thoại xong, lượt đúng Wifi tự được tính, không phải bấm lại. | Chấm công: vào ca, ra ca
+
+## v1344
+- Khai chi phí xăng xe, sửa xe, phí book app
+- Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Mới: Chụp hoá đơn xăng, chụp đồng hồ xe là app tự điền số tiền, số lít, số km. Chọn đúng xe thì khoản chi vào lịch sử của xe. | Khai chi phí xăng xe, sửa xe, phí book app
+Mới: Mỗi xe giao hàng có lịch sử sửa, mức xăng, tiền mỗi km. Máy nhắc riêng người giữ xe khi tới hạn thay nhớt, bảo hiểm. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Việc Bếp / Kho: Thêm từng xe ở Thiết bị và bảo trì, nhóm Xe giao hàng, chụp xe, cà vẹt, bảo hiểm, ghi chỗ cất giấy, rồi Bàn giao cho người giữ xe. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Việc Kế toán / Thu mua: Khoản có dòng cảnh báo màu nâu thì xem ảnh hoá đơn, ảnh đồng hồ trước khi duyệt. Máy chỉ nhắc, không chặn. | Khai chi phí xăng xe, sửa xe, phí book app
+
+## v1343
+- Món thử của R&D: ghi giấy rồi chụp
+- Xem các lần thử món và xuất kho hàng dùng thử
+- In giấy cho bếp
+Mới: Phân hệ R&D: bếp ghi tờ thử món rồi chụp gửi nhóm Zalo, hệ thống lưu từng lần thử và soạn sẵn phiếu xuất kho. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: Thử món thì in Tờ thử món, ghi số ở cột Cân thật, đánh dấu Lấy ở, chụp gửi nhóm Zalo. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: Quản lý kho mở R&D, Hàng dùng thử, so với hàng đã lấy rồi bấm Ghi sổ. | Xem các lần thử món và xuất kho hàng dùng thử
+Việc Bếp / Kho: Giấy bếp in mới có chữ chìm lớn dưới nền để xếp nhanh từng loại. | In giấy cho bếp
+
+## v1342
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khách xin đổi thì ô đơn nhấp nháy đỏ, nhãn ghi rõ đổi giờ giao hay địa chỉ. Trang khách có ô riêng cho giờ và địa chỉ. Đầu màn Đơn hàng bấm Xem là lọc các đơn đó. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Thấy ô đơn nhấp nháy thì mở đơn, sửa giờ hoặc địa chỉ, gọi hay nhắn khách rồi bấm Đã báo lại khách (trước là Đã sắp xếp). | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1341
+- Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+Mới: Trang bánh theo mùa mà Google dẫn khách tới có đủ bộ ảnh vuốt được, thẻ vị có hình, lịch nhận và mức miễn phí giao, giống trang đặt bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+Việc Marketing: Sửa ảnh, mô tả, thẻ vị ở Biên tập web, mục Bánh, một lần là đổi cả trang đặt bánh và trang từng bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+
+## v1340
+- Không đổi thao tác: mở trang web, màn Công nợ phải thu nhẹ máy hơn; màn Đơn hàng để không thì ba phút mới đọc lại một lần. Để không chạm trần giờ máy mỗi ngày của Frappe Cloud.
+
+## v1339
+- Tin Zalo Bánh có sẵn hôm nay
+Sửa: Ảnh trong tin Bánh có sẵn hôm nay hiện đủ. Trước đây nhiều bánh đã có ảnh mà tin vẫn ghi Chưa có ảnh. | Tin Zalo Bánh có sẵn hôm nay
+
+## v1338
+- Không đổi thao tác: link app, link ERP từng gửi trên Zalo đổi sang hình xem trước mới; màn quay ra khách, Biên tập website có hình khi dán link.
+
+## v1337
+- Không đổi thao tác: thư gửi khách, tin tuyển dụng và thông tin gửi Google lấy số hotline từ thẻ Liên hệ của Biên tập web, không ghi cứng số cũ nữa.
+
+## v1336
+- Không đổi thao tác: ảnh món trên trang khách quét QR trên bàn tải bản nhẹ, hệ thống tự làm từ ảnh gốc, hiện nhanh hơn trên điện thoại.
+
+## v1335
+- Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+- Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+Sửa: Câu gợi ý trong Madeleine ngắn như Sales nhắn, không còn câu "em kiểm rồi báo lại"; câu cũ của tin đã trả lời tự ẩn. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Việc Sales / Quầy: Đọc câu Gợi ý trả lời dưới tin khách, đúng thì bấm Gửi, cần thêm thì bấm Sửa. Thấy "Cần tra" thì xem điều đó rồi trả lời khách. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+
+## v1334
+- Duyệt menu bánh đặt trước của tháng
+
+## v1333
+- Nhập tệp sao kê ngân hàng
+Sửa: Nhập sao kê chỉ còn tài khoản của công ty và tài khoản tạm ứng, không lẫn tài khoản nhà cung cấp, không chọn sẵn tài khoản nào. | Nhập tệp sao kê ngân hàng
+
+## v1332
+- Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Tự thêm, sửa, tắt lỗi trong phiếu phạt ở Cài đặt nhân sự, lưu xong là áp dụng ngay. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Sửa: Hệ thống chỉ gợi ý lập phiếu khi đi muộn trên 5 phút. Số phút đổi được trong Cài đặt nhân sự. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Việc Kế toán: Mở Cài đặt nhân sự, nhóm Phiếu phạt, xem lại danh sách lỗi cho đúng nội quy. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+
+## v1331
+- Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Sửa: Hoá đơn đã huỷ không còn tự lập lại sau 30 phút. Phiếu thu nháp của đơn đặt trước đã huỷ không còn tính là tiền đã nhận. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Sales / Quầy: Huỷ một lần là đủ, không phải huỷ lại. Huỷ nhầm thì báo kế toán. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Doanh số, mở đơn đã huỷ nhầm, bấm Gỡ dấu huỷ. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Phiếu thu đơn đặt trước đã ghi sổ mà huỷ thì hệ thống không tự lập lại. Cần lập lại: mở phiếu trên máy tính, bấm Amend. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+
+## v1330
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Việc Sales để quá giờ nay chuyển đúng quản lý phòng Sales theo Nhân sự, không vào người bộ phận khác có vai quản lý Sales trên app. | Phòng Sales trên Hôm nay của giám đốc
+
+## v1329
+- Tạo chữ ký của bạn để in trên phiếu
+- Giấy tờ A4: bản để in và bản để gửi
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Ký trên màn hình hoặc chụp chữ ký một lần, app tự đặt chữ ký vào phiếu bạn lập và duyệt. | Tạo chữ ký của bạn để in trên phiếu
+Sửa: Mọi giấy tờ A4 theo một mẫu mới, bản gửi có khối xanh, bản in nền trắng. | Giấy tờ A4: bản để in và bản để gửi
+Sửa: Phiếu trả trước in ra Giấy đề nghị thanh toán cùng mẫu với mọi hồ sơ thanh toán khác, không còn mẫu Chứng từ thanh toán riêng. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán: Vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Sales / Quầy: Xem trước một báo giá và một hợp đồng trước khi gửi khách. | Giấy tờ A4: bản để in và bản để gửi
+Việc Kế toán / Thu mua: Mở một đơn mua, xem lại địa chỉ giao trên bản in. | Giấy tờ A4: bản để in và bản để gửi
+Việc Bếp / Kho: Quản lý vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Kế toán: Mở phiếu trả trước, bấm Xem tờ đề nghị để in. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
+## v1328
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Tên hoặc cỡ viết trên Sổ lệnh khác với mã bánh hệ thống nhận ra thì món hiện chữ cam, không tích sẵn. | Số từ giấy bếp: món hiện chữ cam
+
+## v1327
+- Không đổi thao tác: bộ lọc Ca làm ở Bảng chấm công hiện đủ tên ca trong danh sách chọn, chip giữ phần phân biệt; trước đây tên dài bị cắt chỉ còn mẩu giờ.
+
+## v1326
+- Không đổi thao tác: đơn chưa xác nhận mà Sales đổi số điện thoại sang khách khác thì phiếu đặt trong ERP tự nhận khách mới, trước đây bị kẹt ở nội dung cũ.
+
+## v1325
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Rà hồ sơ chờ duyệt ghi rõ "Thu mua đã duyệt lệch giá" kèm ngày khi chỗ lệch với phiếu nhập đã được duyệt lúc nối phiếu. Hồ sơ vẫn ở nhóm Cần xem. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+
+## v1324
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+
+## v1323
+- Chụp đơn app, bill thẻ: hệ thống tự điền
+Mới: Màn Tính tiền có nút Chụp đơn app: chụp đơn Grab, ShopeeFood là hệ thống điền nguồn, mã đơn, từng món. Xem lại rồi lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+Mới: Trả bằng thẻ thì bấm Chụp bill thẻ, hệ thống điền mã và so số tiền trên bill với số phải thu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+Sửa: Quầy không còn hiện Thẻ - Payoo đã tắt, Sales vẫn dùng. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Bill Tại chỗ gõ mã GrabFood thì nút Đổi sang đổi luôn cả nguồn đơn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Đơn Tại chỗ, Mang về không còn nút GrabFood, BeFood, ShopeeFood, GreenSM ở phần cách trả. Đơn app thì chọn Nguồn đơn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Đang lưu mà hoá đơn đổi nguồn, cách trả hay món thì hệ thống dừng lại để kiểm, không lưu khác với hộp xác nhận. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Đơn app từ 2 món trở lên và bill cà thẻ thì bấm Chụp thay vì gõ. Điền xong so lại từng món, mã với đơn rồi mới lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+
+## v1322
+- Bánh nổi bật và bánh theo mùa lên Google
+Sửa: Hệ thống gửi Google đủ bộ ảnh của từng bánh (tối đa 5 ảnh), trước đây chỉ gửi một ảnh. | Bánh nổi bật và bánh theo mùa lên Google
+Việc Marketing: Thẻ Bánh nào chưa đủ 5 ảnh nét thì thêm ảnh ở Biên tập web. | Bánh nổi bật và bánh theo mùa lên Google
+
+## v1321
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách gọi món tại bàn chạm chọn ghi chú (Ít cà phê, Đậm trà, Đường riêng, Mang đi, Xin nước lọc), không phải gõ. Món nước trong khối gợi ý cũng cho chọn đá, đường. | Trang khách quét QR trên bàn để chọn món
+Việc Sales / Quầy: Đọc ghi chú của từng ly trên phiếu làm món, cùng dòng với mức đá, mức đường, ví dụ Ít cà phê, Đường riêng. | Trang khách quét QR trên bàn để chọn món
+
+## v1320
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách quét QR trên bàn thấy dòng wifi, chạm một cái là chép sẵn mật khẩu. Máy Android mở thẳng trang Wifi. | Trang khách quét QR trên bàn để chọn món
+Việc Sales / Quầy: Nhập tên và mật khẩu wifi của từng điểm bán ở màn Mẫu in ấn. Chưa nhập thì khách chưa thấy dòng wifi. | Trang khách quét QR trên bàn để chọn món
+
+## v1319
+- Hướng dẫn máy có hình từng bước
+Mới: Cân, tủ đông, tủ mát, lò, máy trộn bột, máy cán bột có bài hướng dẫn từng bước kèm hình. Người nhận xem ngay lúc Nhận tài sản. | Hướng dẫn máy có hình từng bước
+Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
 
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
@@ -2571,7 +2713,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v816
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-- Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
 
 ## v815
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm

@@ -52,6 +52,12 @@ HO_PHONG = "Vagabond Sans"
 # tien mat ngay 31/08/2026.
 NGAN_XEP = "'Vagabond Sans','DejaVu Sans',Arial,'Liberation Sans',Helvetica,sans-serif"
 
+# Giấy tờ A4 (v1329, vagabond/mau_giay.py). Máy chủ đọc phông đã chép vào thư mục người dùng; trình duyệt đọc bản
+# "Web" ở public/mau_in. Hai tên khác nhau để @font-face hỏng trong wkhtmltopdf không che mất phông đã chép.
+NGAN_XEP_GIAY = "'Vagabond Giay','Vagabond Giay Web'," + NGAN_XEP
+NGAN_XEP_DAM = "'Vagabond Giay Dam','Vagabond Giay Dam Web','Vagabond Giay'," + NGAN_XEP
+
+
 def css_ep(phong=None):
 	"""Cau CSS ep phong cho CA to in.
 
@@ -71,6 +77,10 @@ CAC_TEP = (
 	"VagabondSans-Bold.ttf",
 	"VagabondSans-Italic.ttf",
 	"VagabondSans-BoldItalic.ttf",
+	"VagabondGiay-Regular.ttf",
+	"VagabondGiay-Bold.ttf",
+	"VagabondGiay-Italic.ttf",
+	"VagabondGiayDam-Regular.ttf",
 )
 
 

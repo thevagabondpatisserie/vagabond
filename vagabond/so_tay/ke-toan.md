@@ -227,7 +227,7 @@ Từ khoá: phiếu chi trả trước, phiếu trả trước, đính UNC trư�
 |---|---|---|
 | Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) hoặc Hồ sơ thanh toán | [[Đính kèm uỷ nhiệm chi]], [[Chọn tài khoản chi]], [[Chọn TK nhận]] |
 
-Phiếu trả trước dùng chung màn với hồ sơ thanh toán.
+Phiếu trả trước dùng chung màn, mẫu in với hồ sơ thanh toán.
 
 **Các bước**
 1. Mở phiếu trả trước. Thẻ đầu ghi trạng thái, số tiền, đơn mua, tỉ lệ trả trước, đã cấn và còn lại.
@@ -237,6 +237,7 @@ Phiếu trả trước dùng chung màn với hồ sơ thanh toán.
 5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
 6. Đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ. Chưa đủ thì kế toán bấm [[Xác nhận đã chuyển tiền]].
 7. Hoá đơn, phiếu giao hàng về: người lập phiếu, Thu mua hoặc Kế toán chọn tệp, bấm [[Lưu chứng từ vào phiếu]].
+8. In: bấm [[Xem tờ đề nghị]].
 
 **Lưu ý**
 - Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ. Tệp chứng từ khác mang tên "chung-tu".
@@ -1421,11 +1422,11 @@ Từ khoá: nhập sao kê, sao kê ngân hàng, sổ phụ, đối chiếu sổ
 |---|---|---|
 | Kế toán | Nhập sao kê (/nhap-sao-ke) | Ghi ... dòng vào sổ, Chốt số dư ngày ... |
 
-Mỗi tháng thả sổ phụ từng tài khoản vào đây. Máy so số dư và từng giao dịch với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch.
+Mỗi tháng thả sổ phụ từng tài khoản. Máy so với SePay, sổ cái, chỉ đúng khoản thiếu hay lệch.
 
 **Các bước**
-1. Trên trang ngân hàng, tải sổ phụ đủ một tháng dạng Excel, có cột Số dư.
-2. Mục 1. Chọn tài khoản. Tệp có ghi số tài khoản thì máy tự chọn đúng tài khoản.
+1. Tải sổ phụ đủ một tháng dạng Excel, có cột Số dư.
+2. Mục 1. Chọn tài khoản. Tệp có ghi số tài khoản thì máy tự chọn.
 3. Mục 2. Bấm [[Chọn tệp Excel hoặc CSV]].
 4. Mục 3. Đọc kết quả đối chiếu: Đủ dòng hay Tệp thiếu dòng, số khoản App thiếu, số khoản Sổ phụ không có, và chênh lệch với sổ cái.
 5. Mục 4. Có dòng app còn thiếu thì bấm Ghi ... dòng vào sổ.
@@ -1435,13 +1436,14 @@ Mỗi tháng thả sổ phụ từng tài khoản vào đây. Máy so số dư v
 | Máy báo | Cách gỡ |
 |---|---|
 | Tệp nặng quá 20 MB. ... | Cắt sao kê theo tháng |
+| Tệp không ghi số tài khoản. ... | Chọn tài khoản ở mục 1 rồi chọn lại tệp |
 | Chưa chốt được số dư: ... tệp đang thiếu dòng ... | Tải lại sổ phụ đủ kỳ |
 | Chưa chốt được số dư: Kỳ sổ phụ còn trong ngày hôm nay. ... | Tải lại sổ phụ vào ngày hôm sau |
 | Có ... khoản trong sổ mà sổ phụ không có. ... | Xem các khoản liệt kê, thường là tệp chưa đủ kỳ |
 
 **Lưu ý**
-- Máy chỉ thêm dòng còn thiếu, không ghi đè, không tự ghi bút toán.
-- Khoản kế toán đã huỷ thì máy không thêm lại, có mục riêng nêu lý do.
+- Máy chỉ thêm dòng thiếu, không ghi đè, không ghi bút toán.
+- Khoản kế toán đã huỷ thì máy không thêm lại, có mục riêng.
 - Thu mua không thấy số dư sổ cái.
 
 ## Số dư ngân hàng so với sổ cái
@@ -2193,7 +2195,7 @@ Từ khoá: rà hồ sơ, giám đốc duyệt, duyệt APP, duyệt nhiều h�
 | Giám đốc | Việc cần làm > nhóm Chờ giám đốc duyệt | [[Xem kết quả và duyệt]] |
 | Giám đốc | Từng hồ sơ thanh toán | [[Giám đốc duyệt]] |
 
-Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm. Giám đốc vẫn là người bấm duyệt.
+Hệ thống rà từng hồ sơ Kế toán đã ký, xếp ba nhóm. Giám đốc bấm duyệt.
 
 **Các bước**
 1. Bấm link tin Zalo 17:00, hoặc Việc cần làm > [[Xem kết quả và duyệt]].
@@ -2204,11 +2206,12 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 
 **Lưu ý**
 - Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
-- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Chưa từng mua, hoặc hàng tặng mà vẫn bị tính tiền thì vào Cần xem.
+- Phiếu nhập ghi 0 đ thì so giá lần mua trước. Chưa từng mua, hàng tặng vẫn tính tiền: Cần xem.
 - Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận chưa khai, sao kê đã chi nhiều hơn số phải trả.
-- Hoá đơn thấp hơn phiếu nhập và khoản không có hoá đơn chỉ được ghi chú.
-- Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
-- Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.
+- "Thu mua đã duyệt lệch giá ngày ...": giá lệch đã được duyệt lúc nối phiếu nhập.
+- Hoá đơn thấp hơn phiếu nhập, khoản không có hoá đơn: chỉ ghi chú.
+- Hồ sơ đổi sau khi rà: xem lại kết quả mới rồi duyệt.
+- Phiếu trả trước duyệt riêng ở Việc cần làm.
 
 ## Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
 Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP, xuất tệp chuyển khoản, ghi nhận các dòng đã khớp

@@ -145,6 +145,35 @@ def _ve():
 
 
 
+@ca("v1339 ảnh /files của tiệm đọc thẳng từ đĩa, ảnh nền trong thành nền trắng; thiếu tệp thì ô ghi Chưa có ảnh (bản tin 01/01/2027 mất 11 trong 14 ảnh)")
+def _anh_trong_may():
+	import io
+	import os
+	import tempfile
+
+	from vagabond import anh_nho
+
+	with tempfile.TemporaryDirectory() as goc, um.patch.object(anh_nho.frappe, "get_site_path", lambda *a: os.path.join(goc, *a), create=True):
+		os.makedirs(os.path.join(goc, "public", "files"))
+		for ten in ("banh.jpg", "banh o.png"):
+			open(os.path.join(goc, "public", "files", ten), "wb").close()
+		la("tìm đúng tệp, kể cả tên có dấu cách", [os.path.basename(anh_nho.tep_trong_may(u)) for u in
+			("/files/banh.jpg?v=2", "/files/banh%20o.png", "/files/khong-co.jpg", "https://anh.vi-du.vn/files/banh.jpg", "/private/files/banh.jpg", "")],
+			["banh.jpg", "banh o.png", "", "", "", ""])
+		try:
+			from PIL import Image
+		except ImportError:
+			return
+		Image.new("RGB", (900, 1350), (200, 30, 30)).save(os.path.join(goc, "public", "files", "banh.jpg"))
+		Image.new("RGBA", (500, 500), (0, 0, 0, 0)).save(os.path.join(goc, "public", "files", "banh o.png"))
+		o = [{"ten": "A", "so": 2, "anh": "/files/banh.jpg"}, {"ten": "B", "so": 1, "anh": "/files/banh%20o.png"}, {"ten": "C", "so": 1, "anh": "/files/khong-co.jpg"}]
+		h = Image.open(io.BytesIO(anh_bang.ve_luoi("Bánh", "", o, anh_bang.tai_anh)))
+		khe = (anh_bang.RONG - 2 * anh_bang.LE - 3 * anh_bang.O_LUOI) // 2
+		mau = [h.getpixel((anh_bang.LE + i * (anh_bang.O_LUOI + khe) + 5, 200)) for i in range(3)]
+		dung("ô một là ảnh bánh", mau[0][0] > 180 and mau[0][1] < 60)
+		la("ô hai nền trắng, ô ba là ô xám chưa có ảnh", mau[1:], [(255, 255, 255), anh_bang.MAU_SOC])
+
+
 @ca("v653 bản vá tích tin mới: nhóm nhận đơn web mới thêm Bánh có sẵn, nhóm gom mua thêm Dự chi; nhóm trống không đụng; chạy lại không đổi")
 def _tich():
 	from vagabond import kenh_zalo

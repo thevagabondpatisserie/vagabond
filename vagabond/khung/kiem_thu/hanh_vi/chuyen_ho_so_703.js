@@ -347,7 +347,7 @@ function thuMau() {
   await ca('v793 màn Tài khoản: chưa có ảnh hiện chữ cái đầu; đổi ảnh nén rồi gửi đúng hàm kèm mã chống giả mạo; xong thay ảnh ngay; tệp không phải ảnh thì không gửi', async function () {
     var NK = doc('06-nhap-kho-kiem-ke.js');
     var m = dungMoi([]);
-    vm.runInNewContext(['acAnhVe', 'acDatAnh', 'acDoiAnh'].map(function (t) { return layHam(NK, t); }).join('\n'), m.g, { filename: '06-nhap-kho-kiem-ke.js' });
+    vm.runInNewContext(['acAnhVe', 'acDatAnh', 'acGuiTep', 'acDoiAnh'].map(function (t) { return layHam(NK, t); }).join('\n'), m.g, { filename: '06-nhap-kho-kiem-ke.js' });
     m.g.S.me = { full_name: 'Nhân Viên Mẫu' };
     bang('chưa có ảnh: chữ cái đầu của tên', /<div id="acAnh"[^>]*>M<\/div>/.test(m.g.acAnhVe('')), true);
     dung('có ảnh: thẻ img', m.g.acAnhVe('/files/a.jpg').indexOf('<img id="acAnh" src="/files/a.jpg"') === 0);

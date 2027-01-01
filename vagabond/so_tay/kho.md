@@ -1247,12 +1247,12 @@ Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên b
 | Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[Bàn giao]], [[Chuyển người khác]], [[Thu về Kho]] |
 | Người nhận | Việc cần làm, hoặc Hồ sơ nhân sự > Tài sản đang giữ | [[Nhận tài sản]] |
 
-Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
+Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nhận, máy tự lập biên bản.
 
 **Các bước**
 1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
 2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm, chụp ảnh, hạn trả nếu có.
-3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
+3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, xem hướng dẫn, đọc cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
 4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
 5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
 6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc xử lý.
@@ -1263,6 +1263,51 @@ Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nh�
 - Xem lại biên bản của mình: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
 - Chỉ người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
+
+## Hướng dẫn máy có hình từng bước
+Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, tủ đông, tủ mát, lưới lọc, dàn nóng, Hoshizaki, lò nướng, lò sàn, máy trộn bột, máy cán bột, chất tẩy rửa, cân đếm, chụp ảnh từng bước, sách hướng dẫn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, quản lý | Kiểm kê > Thiết bị và bảo trì > chi tiết máy > Hướng dẫn máy | [[Sửa hướng dẫn]], [[Chụp ảnh thật thay hình vẽ]] |
+| Người nhận máy | Việc cần làm > Nhận tài sản | Bấm vào từng bài |
+
+Mỗi máy có vài bài theo việc, mỗi bước một hình.
+
+**Các bước**
+1. Bấm một bài, vuốt ngang để xem từng bước. Muốn đọc một mạch thì bấm [[Xem cả bài]].
+2. Kho muốn thay hình vẽ bằng ảnh thật: ngay dưới hình, bấm [[Chụp ảnh thật thay hình vẽ]]. Chụp xong là lưu.
+3. Chỗ khó lau: bấm [[Sửa hướng dẫn]], chọn bài, chụp ảnh gần, chạm lên ảnh để đánh số, thêm [[Ảnh lúc bẩn]], bấm [[Lưu hướng dẫn]].
+
+**Lưu ý**
+- Máy cùng hãng, model và loại dùng chung bài: sửa một máy là đổi hết.
+- Bài ghi Chưa đối chiếu với máy thật: Kho so với sách kèm máy, sửa, rồi tích [[Đã đối chiếu bài này]].
+- Mùi khét, khói: dừng hẳn, bấm [[Báo hỏng]].
+- Cân đếm Vibra ALC có sẵn ba bài.
+- Tủ đông, tủ mát có sẵn bốn bài. Lò, máy trộn, máy cán có sẵn ba bài. Máy khác có bài vệ sinh theo loại; thêm thì bấm [[Thêm bài mới]].
+- Chất tẩy là Nước tẩy rửa trung tính (CCDC00257). Không dùng javel.
+- Bài Lau cân cuối ca, Vệ sinh lớn, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
+- Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
+
+## Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Từ khoá: xe máy, xe giao hàng, thay nhớt, bảo dưỡng xe, lịch sử sửa xe, xăng nhiều, bảo hiểm xe, kiểm định khí thải, biển số, cà vẹt, giấy đăng ký xe, số km
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, quản lý; người đang giữ xe | Thiết bị và bảo trì (/thiet-bi-va-bao-tri) | [[Ghi bảo dưỡng]] |
+
+**Các bước**
+1. Thêm xe: bấm thêm máy, chọn loại trong nhóm Xe giao hàng, chụp cà vẹt hai mặt, giấy bảo hiểm: app tự điền biển số, số khung, ngày hết hạn. Ghi chỗ cất cà vẹt gốc, chỗ để xe, số km.
+2. Bấm [[Bàn giao]], chọn người giữ xe. Người đó nhận xong thì máy mới nhắc được đúng người.
+3. Người giữ xe khai xăng, sửa xe ở Chi phí xăng xe - sửa xe. Khoản khai tự vào Lịch sử xe.
+4. Tiệm trả tiền thẳng cho chỗ sửa xe thì Kho bấm [[Ghi bảo dưỡng]].
+
+**Lưu ý**
+- Mặc định nhắc thay nhớt mỗi 2.000 km hoặc 180 ngày, cái nào tới trước. Sửa số km ở [[Sửa thông tin xe]].
+- 07:40 máy nhắn riêng người giữ xe: sắp tới hạn một lần, trễ thì mỗi tuần một lần.
+- Mức xăng hiện sau 4 lần đổ có ghi số km, mức quen của xe sau 7 lần.
+- Ảnh cà vẹt, bảo hiểm chỉ Kho, quản lý, Kế toán, Thu mua và người đang giữ xe xem được.
+- Bảo hiểm, kiểm định có điền ngày thì máy mới nhắc, trước hạn 15 ngày.
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp
 Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy

@@ -261,6 +261,8 @@ from vagabond.khung.kiem_that import thu_nhan_su_ipos_793  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_phan_2_794  # noqa: F401,E402
 # v1273 phiếu phạt chỉ ghi lỗi: quyền theo bộ phận, nhân viên xem của mình.
 from vagabond.khung.kiem_that import thu_phieu_phat_1273  # noqa: F401,E402
+# v1329 cài đặt phiếu phạt: lưu, khoá bản, quyền.
+from vagabond.khung.kiem_that import thu_cai_dat_phieu_phat_1329  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cham_cong_823  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_vai_cai_dat_ns_800  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_ho_quay_801  # noqa: F401,E402
@@ -288,6 +290,7 @@ from vagabond.khung.kiem_that import thu_ke_hoach_mua_881  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_tri_838  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_tri_tem_889  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tai_san_ban_giao_889  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_so_xe_1337  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_duyet_chi_truoc_871  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_tru_the_890  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_brief_thiet_ke_949  # noqa: F401,E402
@@ -428,6 +431,7 @@ from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402
 # v1127 đánh giá Google: doctype thật, đọc nhiều trang, gửi không đè, mã kết nối không mất.
 from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hinh_xem_truoc_cu_1334  # noqa: F401,E402
 # v1250 bình luận mạng xã hội, số của bài, đề xuất tuần trên bảng thật.
 from vagabond.khung.kiem_that import thu_binh_luan_1240  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402
@@ -491,6 +495,10 @@ from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhac_sinh_nhat_1220  # noqa: F401,E402
 # v1211 tên tệp phiếu chi, ngày ghi sổ phiếu trả trước, việc chờ chuyển tiền.
 from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
+# v1300 giấy đề nghị thanh toán của phiếu trả trước.
+from vagabond.khung.kiem_that import thu_giay_de_nghi_tra_truoc_1300  # noqa: F401,E402
+# v1329 khuôn chung giấy A4 và chữ ký từng người.
+from vagabond.khung.kiem_that import thu_mau_giay_1315  # noqa: F401,E402
 # v1227 tra bánh có sẵn từ Kiểm bánh cho Đơn hàng, Madeleine.
 from vagabond.khung.kiem_that import thu_tra_banh_1227  # noqa: F401,E402
 # v1230 máy tự chuyển nguyên liệu món pha tại quầy về kho quầy mỗi đêm.
@@ -511,6 +519,7 @@ from vagabond.khung.kiem_that import thu_may_soan_1287  # noqa: F401,E402
 # v1298 quầy bấm Khách đã lấy, màn Đơn hàng thấy ngay.
 from vagabond.khung.kiem_that import thu_khach_da_lay_1293  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nham_pt_1307  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_doc_anh_quay_1311  # noqa: F401,E402
 # v1306 chip Vagabond, Sonneto trong Madeleine: số chip bằng số dòng khi lọc.
 from vagabond.khung.kiem_that import thu_chip_hieu_1289  # noqa: F401,E402
 # v1292 hoá đơn trả ngay một phần, còn lại công nợ: gom phiếu đòi nợ, thu tiền, sổ cái.
@@ -521,5 +530,14 @@ from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402
 # v1313 đổi cách trả của đơn đã lên: link, số phải thu, tiền thẻ về muộn, đơn đã trả hay đã giao thì khoá.
 from vagabond.khung.kiem_that import thu_doi_cach_tra_1310  # noqa: F401,E402
-# v1343 bán thành phẩm cân đủ 3 lần thì thôi in phiếu, thôi đòi giấy.
+# v1331 người bấm Huỷ hoá đơn nháp, phiếu thu nháp thì nhịp chạy sau không lập lại.
+from vagabond.khung.kiem_that import thu_huy_khong_lap_lai_1331  # noqa: F401,E402
+
+# v1340 giảm giờ máy: tra đường dẫn bằng bảng giữ sẵn ra đúng như Frappe, đọc bộ sao kê của phiếu thu theo lô.
+from vagabond.khung.kiem_that import thu_gio_may_1329  # noqa: F401,E402
+
+# v1343 món thử R&D đọc từ giấy: lần thử, phiếu xuất nháp, quyền, sổ kho và sổ cái khi kho ghi sổ.
+from vagabond.khung.kiem_that import thu_mon_thu_1334  # noqa: F401,E402
+
+# v1346 bán thành phẩm cân đủ 3 lần thì thôi in phiếu, thôi đòi giấy.
 from vagabond.khung.kiem_that import thu_can_ba_lan_1343  # noqa: F401,E402

@@ -67,7 +67,7 @@ def thu_xac_nhan(d, loi_nhan="", goc_anh="", cac_quay=None):
 		than += tk.nhan_hoa("Lời nhắn từ cửa hàng") + tk.doan(tk.h(loi_nhan.strip()), 14)
 	than += tk.o_canh_bao(
 		"Quý khách đến trễ, muốn đổi giờ hoặc không đến được, xin gọi "
-		"<b>%s</b> để The Vagabond sắp xếp lại bàn kịp thời." % tk.h(tk.HOTLINE))
+		"<b>%s</b> để The Vagabond sắp xếp lại bàn kịp thời." % tk.h(tk.hotline()))
 	than += tk.doan("Hẹn gặp Quý khách tại The Vagabond.", 4)
 	nut = tk.nut("https://www.google.com/maps/search/?api=1&query=" + _q(d.get("dia_chi") or ""),
 		"Xem đường đến The Vagabond", goc_anh=goc_anh)
@@ -83,7 +83,7 @@ def thu_huy(d, ly_do, goc_anh="", cac_quay=None):
 			"Rất tiếc, lần này The Vagabond chưa giữ được bàn cho Quý khách.")
 		+ tk.cap(_cap_dat_ban(d)[:4] + [("Lý do", tk.h((ly_do or "").strip()))])
 		+ tk.doan("Quý khách có thể chọn một khung giờ khác trên trang đặt bàn, hoặc gọi "
-			"<b>%s</b> để The Vagabond tư vấn giờ còn chỗ." % tk.h(tk.HOTLINE))
+			"<b>%s</b> để The Vagabond tư vấn giờ còn chỗ." % tk.h(tk.hotline()))
 		+ tk.doan("Mong sớm được đón Quý khách.", 4)
 	)
 	nut = tk.nut(WEB_DAT_BAN, "Chọn giờ khác", goc_anh=goc_anh)

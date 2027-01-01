@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1343: bán thành phẩm chỉ cân 3 lần, chạy THẬT trên Frappe. Ảnh đã đọc thành dòng Vagabond Lan Can, đủ 3 ngày thì mọi cửa in
+"""Bench v1346: bán thành phẩm chỉ cân 3 lần, chạy THẬT trên Frappe. Ảnh đã đọc thành dòng Vagabond Lan Can, đủ 3 ngày thì mọi cửa in
 phiếu cân đều thôi in món đó, cân lại thì in trở lại, không ai tự tạo dòng được, và không dòng nào đụng công thức, sổ kho, sổ cái.
 Món, lượt ảnh, số cân đều do ca tạo; máy đọc ảnh là giả; chỉ đọc các lượt ảnh của ca."""
 
@@ -55,7 +55,7 @@ def _luot(ngay, ma, ten):
 	return g.name
 
 
-@ca("v1343 thật: cân đủ 3 ngày thì thôi in phiếu, cân lại thì in trở lại; không tự tạo được lần cân; công thức và sổ không đổi")
+@ca("v1346 thật: cân đủ 3 ngày thì thôi in phiếu, cân lại thì in trở lại; không tự tạo được lần cân; công thức và sổ không đổi")
 def _():
 	tag = uuid.uuid4().hex[:4].upper()
 	nl = _mon_thu("KT1343-NL-" + tag)

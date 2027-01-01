@@ -430,7 +430,7 @@ def ghi_so(name=None):
 
 
 @frappe.whitelist()
-def ds_phieu(gioi_han=40):
+def ds_phieu(gioi_han=40, muc_dich=None):
 	"""Danh sach phieu xuat dung noi bo gan day.
 
 	Loc bang `vgb_muc_dich_xuat` co gia tri: day chinh la thu phan biet no
@@ -440,18 +440,28 @@ def ds_phieu(gioi_han=40):
 	man do cung ghi vao chinh o nay. Khong tru thi danh sach cua man nay
 	keo luon phieu chot kho cua quay sang, dung cai loi ma man nay sinh ra
 	de chua voi Xuat huy.
+
+	muc_dich: chi lay mot muc dich, loc TRUOC khi cat so dong. Khi do phieu
+	cho ghi so duoc lay truoc, de phieu con viec khong bi phieu da xong day ra.
 	"""
 	xuat_kho._duoc_xuat()
+	loc = ["not in", ["", xuat_kho.MA_PHUC_VU_BAN]]
+	if muc_dich:
+		m = muc_dich_theo_ma(muc_dich)
+		if not m or m["ma"] == xuat_kho.MA_PHUC_VU_BAN:
+			frappe.throw("Không có mục đích xuất này.")
+		loc = m["ma"]
 	ds = frappe.get_all(
 		"Stock Entry",
 		filters={
 			"purpose": xuat_kho.LOAI["huy"],
 			"docstatus": ["<", 2],
 			"vgb_huy": 0,
-			"vgb_muc_dich_xuat": ["not in", ["", xuat_kho.MA_PHUC_VU_BAN]],
+			"vgb_muc_dich_xuat": loc,
 		},
 		fields=[
 			"name",
+			"creation",
 			"posting_date",
 			"docstatus",
 			"from_warehouse",
@@ -460,9 +470,11 @@ def ds_phieu(gioi_han=40):
 			"remarks",
 			"vgb_muc_dich_xuat",
 		],
-		order_by="creation desc",
+		order_by="docstatus asc, creation desc" if muc_dich else "creation desc",
 		limit_page_length=int(gioi_han or 40),
 	)
+	if muc_dich:
+		ds.sort(key=lambda d: str(d.creation), reverse=True)
 	ten = {}
 	for u in {d.owner for d in ds}:
 		ten[u] = frappe.db.get_value("User", u, "full_name") or u

@@ -1,0 +1,100 @@
+# -*- coding: utf-8 -*-
+"""v1335 Skill trả lời khách cho AI trong Madeleine (Chat tư vấn khách), phần THUẦN (không chạm Frappe).
+
+Anh Việt 01/01/2027: Sales không dùng câu AI soạn, "phải làm skill rồi nạp vào cho model AI ở trong chat".
+Đo trên site 27/12/2026 tới 01/01/2027: câu AI dài gấp ba câu Sales gõ, hỏi dồn ba bốn ý, và phần lớn là
+câu hẹn suông ("em kiểm với bếp rồi báo lại") trong khi Sales trả lời thẳng.
+
+Skill nằm ở skill_tra_loi_khach.md (rút từ cách Sales nhắn, không có dữ liệu khách), nạp vào CẢ HAI chỗ dùng AI:
+câu soạn sẵn (hop_thu_tro_ly.luat) và câu hỏi thiếu của Gợi ý cho Sales (hop_thu_goi_y.doc_mot). Cùng công tắc
+tl_tu_lieu_moi với trí nhớ khách, không thêm công tắc. Giống từng byte giữa các lượt nên đọc được cache."""
+
+import os
+import re
+
+from vagabond import goi_y_sales_thuan as G
+
+TEP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skill_tra_loi_khach.md")
+_NHO = {}
+
+
+def skill():
+	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình."""
+	if "chu" not in _NHO:
+		with open(TEP, encoding="utf-8") as f:
+			_NHO["chu"] = f.read().strip()
+	return _NHO["chu"]
+
+
+def cho_goi_y():
+	"""Khối nối vào lời dặn Gợi ý cho Sales: chỉ áp cho câu chèn được của việc hoi_thieu."""
+	return ("\nCâu \"cau\" của việc hoi_thieu viết đúng theo skill dưới đây (skill nhắc tới \"tra_loi\" là nói câu này; "
+		"không thêm khoá can_tra hay khoá nào khác vào JSON):\n" + skill() + "\n")
+
+
+# ---------------------------------------------------------------- tin không có chữ
+_RE_NHAN = re.compile(r"^\[(Ảnh|Nhãn dán|Tệp đính kèm|Tin khác|Vị trí)\]$")
+
+
+def chi_co_tep(tin):
+	"""THUẦN: mọi tin khách từ sau tin tiệm cuối đều không có chữ (ảnh, nhãn dán, tệp): AI không xem được nên
+	không gọi, chờ Sales xem. tin: [{chieu, noi_dung}] cũ trước."""
+	cuoi = []
+	for x in reversed(list(tin or [])):
+		if x.get("chieu") != "Vào":
+			break
+		cuoi.append(str(x.get("noi_dung") or "").strip())
+	return bool(cuoi) and all(not c or _RE_NHAN.match(c) for c in cuoi)
+
+
+# ---------------------------------------------------------------- câu hẹn suông
+# Câu chỉ hẹn đi kiểm rồi báo lại. Câu xin khách thông tin ("cho em xin địa chỉ để em kiểm tra") không phải.
+RE_HEN_KHACH = re.compile(r"\b(em|sales|the vagabond|bo phan)\b.*\b(kiem|hoi|check|chuyen|nho|doi chieu|xem lai)\b.*"
+	r"\b(bao|xac nhan|phan hoi|tra loi|nhan lai|ho tro)\b|\bsales se\b|\b(check|confirm)\b.*\b(let you know|get back|confirm)\b"
+	r"|\bour sales team\b")
+RE_XIN_KHACH = re.compile(r"\bxin (so|dia|ten|ma|anh|ngay|gio|them|email|noi|size|hinh|thong tin|link|sdt)\b|\bcho em (biet|hoi|xin)\b|\bcould you\b|\bplease\b")
+RE_CHAO_KHACH = re.compile(r"^(da )?((em|the vagabond) )?(chao|cam on|xin loi|vang|hi|hello|thank)\b")
+# Chủ đề mà việc đi kiểm tra chính là câu trả lời khách đang chờ: giữ nguyên.
+CHU_DE_GIU = ("khieu_nai", "hoi_don", "thanh_toan")
+_RE_DI_UNG = re.compile(r"\b(di ung|thanh phan|gluten|allerg\w*)\b")
+DAU_CAU_KHACH = ("Chị", "Anh", "Quý", "Bánh", "Em", "Với", "Hiện", "Nếu", "Mẫu", "Ngày", "Cho")
+
+
+def _tach(chu):
+	return [s for s in re.split(r"(?<=[.!?])\s+|\n+", str(chu or "").strip()) if s.strip()]
+
+
+def bo_cau_hen(chu, chu_de=""):
+	"""THUẦN: bỏ câu hẹn suông khỏi câu soạn. Trả (chữ còn lại, đã bỏ hay không). Còn lại chỉ câu chào, cảm ơn
+	thì trả rỗng: Sales không phải đọc một câu không nói gì. Không đổi một chữ nào của câu không dính."""
+	chu = str(chu or "").strip()
+	if chu_de in CHU_DE_GIU or _RE_DI_UNG.search(G.bo_dau(chu)):
+		return chu, False
+	cau = _tach(chu)
+	giu = [s for s in cau if "?" in s or RE_XIN_KHACH.search(G.bo_dau(s)) or not RE_HEN_KHACH.search(G.bo_dau(s))]
+	if len(giu) == len(cau):
+		return chu, False
+	if all(RE_CHAO_KHACH.match(G.bo_dau(s)) and "?" not in s and not RE_XIN_KHACH.search(G.bo_dau(s)) for s in giu):
+		return "", True
+	ra = " ".join(s.strip() for s in giu)
+	if cau[0].startswith("Dạ") and not ra.startswith("Dạ"):
+		dau = ra.split(" ", 1)[0]
+		ra = "Dạ " + (ra[0].lower() + ra[1:] if dau in DAU_CAU_KHACH else ra)
+	return ra, True
+
+
+DAI_TOI_DA = 220
+_RE_LINK = re.compile(r"https?://\S+")
+
+
+def loi_dang(chu, chu_de=""):
+	"""THUẦN: câu soạn lệch hình dáng của skill ở chỗ nào (bộ đề dùng để chấm): dài, hỏi dồn, hẹn suông."""
+	loi = []
+	gon = _RE_LINK.sub("", str(chu or ""))
+	if len(gon) > DAI_TOI_DA:
+		loi.append("Dài quá (%d ký tự)" % len(gon))
+	if gon.count("?") > 2:
+		loi.append("Hỏi dồn %d câu" % gon.count("?"))
+	if bo_cau_hen(chu, chu_de)[1]:
+		loi.append("Câu hẹn suông")
+	return loi

@@ -54,7 +54,7 @@ def _luong():
 	luong_truoc = bd.luong_hien_tai(nv[0], hs[0])
 	bang = ("Vagabond Yeu Cau Nhan Su", "Vagabond Bien Dong NS")
 	dem_truoc = [frappe.db.count(t, {"nhan_vien": nv[0]}) for t in bang]
-	with patch.object(cc, "_cd", lambda: cd):
+	with patch.object(cc, "_cd", lambda: cd), patch.object(pp, "_cd", lambda: pp.lay_cd({})):
 		try:
 			frappe.set_user(ql)
 			r = pp.tao(hs[0], _du())
@@ -106,6 +106,11 @@ def _luong():
 
 @ca("v1273 gợi ý từ chấm công trên ERPNext thật: đi muộn và nghỉ không đơn được soạn sẵn, quên Ra ca thì không; lập xong hết gợi ý; bộ phận khác không thấy")
 def _goi_y():
+	with patch.object(pp, "_cd", lambda: pp.lay_cd({})):
+		_goi_y_chay()
+
+
+def _goi_y_chay():
 	tag = uuid.uuid4().hex[:5]
 	hs, nv, bp, ho = _nguoi("PG" + tag, 3)
 	cd = _cd()
@@ -128,3 +133,6 @@ def _goi_y():
 	la("hết gợi ý việc đã lập", [y["lich"] for y in pp.lam_goi_y({bp}, ma, cd, bg)], [ma[1]])
 	pp.xu_ly(r["ma"], "huy", "Có lý do chính đáng")
 	la("phiếu đã huỷ không gợi ý lại", [y["lich"] for y in pp.lam_goi_y({bp}, ma, cd, bg)], [ma[1]])
+
+
+nen.cai_dat_rieng_cho_tep(__name__, cc.DT_CD)

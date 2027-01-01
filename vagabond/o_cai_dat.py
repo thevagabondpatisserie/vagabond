@@ -188,6 +188,13 @@ TRUONG_MOI = {
 			"read_only": 1,
 		},
 		{
+			"fieldname": "vgb_dia_chi_giao",
+			"insert_after": "sec_du_lieu_goc",
+			"label": "Địa chỉ giao trên đơn đặt hàng",
+			"fieldtype": "Small Text",
+			"description": "Mỗi dòng một kho: chữ có trong tên kho, dấu hai chấm, địa chỉ. Ví dụ D1: 9 Đường Mẫu. Dòng Người nhận: tên, số điện thoại in dưới địa chỉ.",
+		},
+		{
 			"fieldname": "vgb_nhap_khach_tien_do",
 			"insert_after": "sec_du_lieu_goc",
 			"label": "Tiến độ nhập danh sách khách",
