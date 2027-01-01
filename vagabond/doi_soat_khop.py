@@ -987,10 +987,10 @@ def _khop_shinhan(can_ve, dung_ky, ly_do_tay, ky, ma_chuyen):
 GD_LAM_LAI_PHUT = 15
 
 
-def _phut(gio):
+def _giay(gio):
 	try:
 		a = str(gio).split(":")
-		return int(a[0]) * 60 + int(a[1])
+		return int(a[0]) * 3600 + int(a[1]) * 60 + (int(float(a[2])) if len(a) > 2 else 0)
 	except (ValueError, IndexError):
 		return None
 
@@ -1007,9 +1007,9 @@ def giai_thich_voucher(can_ve, giao_dich, dong, ngay_ve=""):
 
 	dong: [{name, ma, gio, nhan, bill, trong}] các dòng bán của báo cáo, trong là
 	dòng máy không thấy chứng từ. Trả (giao dịch, [dòng]) hoặc None."""
-	gd = [d for d in dong if str(d.get("ma") or "").upper().startswith("GD-") and _phut(d.get("gio")) is not None]
+	gd = [d for d in dong if str(d.get("ma") or "").upper().startswith("GD-") and _giay(d.get("gio")) is not None]
 	lai = [d for d in gd if d.get("trong") and not d.get("bill") and int(d.get("nhan") or 0) > 0
-		and any(x.get("bill") and abs(_phut(x["gio"]) - _phut(d["gio"])) <= GD_LAM_LAI_PHUT for x in gd)]
+		and any(x.get("bill") and 0 < _giay(x["gio"]) - _giay(d["gio"]) <= GD_LAM_LAI_PHUT * 60 for x in gd)]
 	if not lai or len(lai) > 8:
 		return None
 	ra = []
