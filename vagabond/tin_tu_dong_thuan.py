@@ -430,6 +430,10 @@ KHUNG_MAC_DINH = (8, 21)  # đơn không đọc được khung giờ
 # "16h", "16g30", "16 giờ 30", "16:30", đầu của "16h-17h" và "16-17h". Không nhận "250gr", "15/1", "1.5h".
 RE_GIO_HEN = re.compile(r"(?<!\d:)(?<![\w/.,-])(\d{1,2})(?:\s*(?:giờ|h|g|:)\s*([0-5]\d)?(?!\w)|\s*-\s*\d{1,2}\s*(?:giờ|h|g)(?:[0-5]\d)?(?!\w))", re.I)
 
+# Hạn chót hay khoảng thời gian, không phải giờ hẹn. Giữa chữ hạn chót và giờ có thể có từ đệm: "chậm nhất là lúc 16h", "trước khoảng 16h".
+RE_HAN_TRUOC = re.compile(r"(?<!\w)(?:trong|(?:trước|vòng|(?:trễ|chậm|muộn|lâu|tối) (?:nhất|đa)|(?:không|ko|đừng|chớ) (?:quá|trễ hơn|muộn hơn|sau)|hạn(?: chót)?|deadline)(?:[\s:,]+(?:là|lúc|vào|khoảng|tầm|cỡ|chừng|đến|tới|giờ|mốc))*)[\s:,]*$", re.I)
+RE_HAN_SAU = re.compile(r"\s*(?:là\s+)?(?:(?:trễ|chậm|muộn) nhất|(?:trở|đổ) (?:lại|về trước|xuống)|là hạn)(?!\w)", re.I)
+
 
 def gio_hen(vd, khung):
 	"""Phút trong ngày của giờ khách hẹn riêng, đọc từ ghi chú Vận đơn, hoặc None. THUẦN.
@@ -443,7 +447,7 @@ def gio_hen(vd, khung):
 	for o in ("ghi_chu", "ghi_chu_in"):
 		chu = str(vd.get(o) or "")
 		for m in RE_GIO_HEN.finditer(chu):
-			if m.group(0).rstrip().endswith(":") or re.search(r"(trước|trong|vòng|(trễ|chậm|muộn) nhất)(\s+(là|lúc))?\s*:?\s*$", chu[:m.start()], re.I):
+			if m.group(0).rstrip().endswith(":") or RE_HAN_TRUOC.search(chu[:m.start()]) or RE_HAN_SAU.match(chu, m.end()):
 				continue
 			for gio in (int(m.group(1)), int(m.group(1)) + 12):  # "4g chiều" là 16 giờ
 				phut = gio * 60 + int(m.group(2) or 0)

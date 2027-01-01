@@ -58,7 +58,7 @@ def _doc_gio_hen():
 			("15h30 nhận, 16h tiệc", "15:30"), ("14h - 16h", "14:00"), ("Giao 16H", "16:00")):
 		la(chu, g(chu), muon)
 	la("ghi chú in", g("16h", o="ghi_chu_in"), "16:00")
-	for chu in ("", None, "250gr", "bánh 15gr", "21h", "18h30", "15/1", "1.5h", "giao trước 16h", "Khách đặt trước · Trễ nhất 15:30", "chậm nhất là 15h30", "trễ nhất lúc 15h", "Giao trước: 15h", "dùng trong 2h", "đường 15, hẻm 16", "0900015016", "Lầu 15: bảo vệ"):
+	for chu in ("", None, "250gr", "bánh 15gr", "21h", "18h30", "15/1", "1.5h", "giao trước 16h", "Khách đặt trước · Trễ nhất 15:30", "chậm nhất là 15h30", "trễ nhất lúc 15h", "Giao trước: 15h", "Giao chậm nhất là lúc 16h", "Giao trước khoảng 16h", "muộn nhất vào khoảng 15h30", "không quá 16h", "hạn chót là 15h", "trong vòng khoảng 2h", "16h là trễ nhất", "giao từ 15h trở lại", "dùng trong 2h", "đường 15, hẻm 16", "0900015016", "Lầu 15: bảo vệ"):
 		la("không có giờ hẹn: %s" % chu, g(chu), None)
 	la("không có khung", g("16h", ""), None)
 
