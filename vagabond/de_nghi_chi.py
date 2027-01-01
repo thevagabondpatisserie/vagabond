@@ -1454,6 +1454,7 @@ def _bao_buoc_ke_tiep(doc):
 				doc.name, _tien(tien),
 				(doc.get("ten_khoan_chi") or "").strip() or "đề nghị chi",
 			),
+			tru_giam_doc=doc.trang_thai != TT_CHO_GIAM_DOC,
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "de_nghi_chi: bao buoc ke tiep loi")

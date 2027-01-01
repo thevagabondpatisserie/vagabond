@@ -31,6 +31,8 @@ GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 
 class _Item(dict):
+	flags = {}
+
 	def __init__(self, moi=True, cu=None, **k):
 		super().__init__(k)
 		self._moi, self._cu, self.name = moi, cu, k.get("item_code")

@@ -58,12 +58,38 @@ Từ khoá: banner, ảnh quảng cáo, banner sinh nhật, đầu trang, giỏ 
 | Máy báo | Cách gỡ |
 |---|---|
 | Tải ảnh máy tính trước khi bật hiện trên web. | Tải ảnh, hoặc tắt Hiện trên web để lưu trước |
-| Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong hoặc Trang thành viên. | Bấm một chỗ |
+| Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy. | Bấm một chỗ |
 
 **Lưu ý**
 - Thay ảnh: bấm Sửa ở banner đó, tải ảnh mới, lưu. Tắt công tắc Hiện trên web là gỡ ngay.
 - Không có ảnh điện thoại thì điện thoại dùng ảnh máy tính, chữ nhỏ khó đọc.
 - Qua ngày kết thúc web tự gỡ. Nội dung quà sinh nhật: việc này do giám đốc quyết.
+
+## Đặt hình quảng cáo trên màn hình quầy
+Từ khoá: màn hình khách, màn hình phụ, quảng cáo ở quầy, hộp bánh Tết, món mới, banner quầy, ảnh vuông
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập website (/bien-tap-web), thẻ Banner | nút + Thêm banner |
+
+Màn hình phụ ở quầy tự chạy bánh theo mùa đang bán, món mới lập trong 60 ngày, ưu đãi đang chạy. Không khai gì vẫn có hình. Muốn chạy hình tự thiết kế thì thêm banner.
+
+**Các bước**
+1. Mở Biên tập website, chọn thẻ Banner, bấm nút + Thêm banner.
+2. Đặt tên, chọn chỗ đặt Màn hình quầy.
+3. Tải ảnh vuông 1600 x 1600. Chữ nằm sẵn trong ảnh.
+4. Chọn ngày hiện nếu cần, bấm nút Lưu banner. Màn quầy đổi trong khoảng 10 phút.
+
+**Vì sao chưa thấy món mới**
+| Trường hợp | Cách gỡ |
+|---|---|
+| Món chưa có ảnh hoặc chưa có giá | Thêm ảnh món, nhờ Sales đặt giá |
+| Bánh ổ mới | Bật Đang hiện ở thẻ Bánh |
+| Món lập quá 60 ngày | Thêm banner Màn hình quầy |
+
+**Lưu ý**
+- Banner của Marketing chạy đầu vòng, mỗi hình 8 giây.
+- Ưu đãi chỉ lên màn quầy khi có ảnh.
 
 ## Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
 Từ khoá: thông báo, banner Giáng sinh, thẻ ảnh bánh, đặt bánh ngay, dưới logo, thay ảnh, vệt sáng
@@ -1160,6 +1186,27 @@ Sáng thứ Hai hệ thống chọn tối đa ba bánh mùa còn bán mà lâu c
 - Không tự đăng gì. Không có bánh mùa đang bán thì khối này chỉ còn câu về kênh.
 - Chưa đủ 5 bài có số ở mỗi kênh thì hệ thống nói thẳng là chưa kết luận được kênh nào hơn.
 - Bản 1240.
+
+## Gợi ý bài từ câu khách hỏi trong chat
+Từ khoá: khách hỏi gì, câu hỏi lặp lại, hỏi nhiều mà ít mua, ý tưởng bài đăng, Sales báo Marketing, chat tư vấn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống đếm câu khách hỏi trong chat 7 ngày qua, chọn tối đa hai món nhiều khách hỏi mà ít người mua và ba câu hỏi lặp lại nhiều nhất. Sales không phải báo lại.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Khách đang hỏi trong chat, ngay dưới khối Tuần này nên đăng.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Chỉ có số khách, không có câu chat hay tên khách. Dưới 5 khách thì không nêu.
+- Chỉ nêu món đang bán. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
+- Số khách đã mua tính theo đơn và lời xác nhận nhận tiền trong chat, không tính khách mua ở quầy.
+- Không tính câu bấm sẵn từ quảng cáo, nhóm chat, chat riêng của nhân viên và chat khiếu nại.
+- Chưa tuần nào đủ câu hỏi thì khối này không hiện. Không tự đăng gì.
+- Bản 1364.
 
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời

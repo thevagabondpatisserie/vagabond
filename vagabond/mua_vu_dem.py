@@ -2,8 +2,9 @@
 """v1229 Đếm bánh mùa cuối ngày: phần chạm hệ. Phép tính ở mua_vu_dem_thuan.py.
 
 Không có màn riêng: bánh mùa nằm chung tấm Đếm bánh của tab Sales (kiem_cuoi_ngay), nên người đếm chỉ mở
-một chỗ. Số đếm ghi vào bảng chot_ton của mùa, dòng của ngày hôm sau. Lệch thì chờ quản lý Sales bấm chốt mới
-đổi số bán. KHÔNG ghi sổ kho, không chặn bán hàng hay hoá đơn (QT-35).
+một chỗ. Số đếm ghi vào bảng chot_ton của mùa, dòng của ngày hôm sau. Lưu là có hiệu lực ngay,
+kể cả khi lệch: không ai phải duyệt (anh Việt 26/12/2026 và 01/01/2027, v1368). Lệch hẳn thì hỏi lại chính người đếm
+một câu. KHÔNG ghi sổ kho, không chặn bán hàng hay hoá đơn (QT-35).
 """
 
 import json
@@ -24,7 +25,7 @@ def la_quan_ly():
 
 
 def _moc_dem(doc):
-	"""Mọi thứ quyết định số còn bán theo lần đếm: từng dòng có hiệu lực hay chờ nhận, và bản đơn đã cất để tính lại."""
+	"""Mọi thứ quyết định số còn bán theo lần đếm: từng dòng có hiệu lực hay chưa, và bản đơn đã cất để tính lại."""
 	if not doc:
 		return [], "", ""
 	return sorted((x.ma_hang, str(getdate(x.ngay)), str(x.dem_ngay or "")[:10], cint(x.so_luong), cint(x.dem_tu), cint(x.dem_quay), cint(x.dem_may), cint(x.dem_sx), cint(x.cho_chot), x.chot_boi or "",
@@ -32,7 +33,7 @@ def _moc_dem(doc):
 
 
 def chan_sua_dem(doc):
-	"""Số đếm và số quản lý đã nhận chỉ đổi qua tấm Đếm bánh hoặc bởi quản lý Sales. Gọi khi lưu mùa nên chặn cả Desk (Codex #1253).
+	"""Số đếm chỉ đổi qua tấm Đếm bánh hoặc bởi quản lý Sales. Gọi khi lưu mùa nên chặn cả Desk (Codex #1253).
 	Máy tính lại theo đơn mới (đồng bộ) và lưu đếm thì tự đặt cờ vgb_dem trên bản ghi vừa mở ở máy chủ; cờ không gửi được từ trình duyệt."""
 	if getattr(doc.flags, "vgb_dem", 0) or la_quan_ly() or _moc_dem(doc) == _moc_dem(doc.get_doc_before_save()):
 		return
@@ -166,7 +167,7 @@ def sx_toi(doc, ngay):
 
 
 def dem_moi_nhat(doc):
-	"""{món: dòng đếm gần nhất}, gồm cả dòng đang chờ chốt."""
+	"""{món: dòng đếm gần nhất}, gồm cả dòng cũ chưa được tính (trước v1368 số lệch phải chờ quản lý nhận)."""
 	ra = {}
 	for x in doc.get("chot_ton") or []:
 		if x.get("dem_ngay") and (x.ma_hang not in ra or str(ra[x.ma_hang].luc_chot) <= str(x.luc_chot)):
@@ -215,7 +216,7 @@ def con_phai_dem(ngay):
 
 
 def _dong_dem(doc, ma, ngay):
-	"""Lần đếm đang xem của ngày này. Đếm lại sau khi đã nhận mà lệch thì có hai dòng: dòng đang có hiệu lực và dòng chờ nhận; người đếm thấy dòng chờ."""
+	"""Lần đếm đang xem của ngày này. Dòng cũ chưa được tính (trước v1368) đứng trước để người đếm thấy mà đếm lại."""
 	ds = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and x.get("dem_ngay") and str(getdate(x.dem_ngay)) == str(ngay)]
 	return next((x for x in ds if cint(x.cho_chot)), ds[-1] if ds else None)
 
@@ -223,9 +224,9 @@ def _dong_dem(doc, ma, ngay):
 def _ket(x):
 	if x is None:
 		return None
-	dem = cint(x.dem_tu) + cint(x.dem_quay)
-	k = {"dem": dem, "may": cint(x.dem_may), "lech": dem - cint(x.dem_may), "sau": 0, "ly_do": x.get("ly_do_lech") or "",
-		"luc": str(x.luc_chot or "")[11:16], "boi": x.nguoi_chot or "", "cho": cint(x.cho_chot), "duoc_chot": 1 if cint(x.cho_chot) and la_quan_ly() else 0,
+	dem, dau = cint(x.dem_tu) + cint(x.dem_quay), T.DAU_CHUA_SO in (x.get("dem_ghi") or "")
+	k = {"dem": dem, "may": cint(x.dem_may), "lech": 0 if dau else dem - cint(x.dem_may), "dau": int(dau), "sau": 0, "ly_do": x.get("ly_do_lech") or "",
+		"luc": str(x.luc_chot or "")[11:16], "boi": x.nguoi_chot or "", "cho": cint(x.cho_chot),
 		"con_ban": None if cint(x.cho_chot) else cint(x.so_luong)}
 	if x.get("dem_ghi"):
 		k["phu"] = x.dem_ghi
@@ -287,17 +288,20 @@ def _bill_nay(doc):
 	return bill
 
 
-def luu(ngay, cac_dong):
-	"""Ghi số đếm bánh mùa. cac_dong: {món: số} hoặc None để xoá lần đếm. KHÔNG tự commit. Trả tập món đã ghi."""
+def luu(ngay, cac_dong, chac=()):
+	"""Ghi số đếm bánh mùa, có hiệu lực ngay. cac_dong: {món: số} hoặc None để xoá lần đếm. KHÔNG tự commit.
+
+	Trả (tập món đã ghi, [món lệch hẳn cần hỏi lại người đếm]). Món cần hỏi thì CHƯA ghi; người đếm đáp đúng thì màn gửi lại
+	với tên món trong `chac` và số vào luôn. Câu hỏi không kèm số hệ thống, để người đếm không chép theo."""
 	from vagabond import kiem_cuoi_ngay_thuan as K, mua_vu as M
 	from vagabond.trang_don_thuan import dang_giao
 
-	ngay, xong, luc = str(getdate(ngay)), set(), now_datetime().replace(microsecond=0)
+	ngay, xong, luc, hoi = str(getdate(ngay)), set(), now_datetime().replace(microsecond=0), []
 	so_quay, ghi_quay = _so_quay(set(cac_dong), ngay)
 	for ten in M.mua_dang_chay(ngay):
 		# Hai người đếm cùng lúc, hay đang có lượt đồng bộ: giữ khoá rồi mới đọc.
 		doc = frappe.get_doc(M.DT, ten, for_update=True)
-		cua = {m: n for m, n in cac_dong.items() if m in ma_dem(doc) and m not in xong}
+		cua = {m: n for m, n in cac_dong.items() if m in ma_dem(doc) and m not in xong and not any(h["ma"] == m for h in hoi)}
 		if not cua:
 			continue
 		cat, dm_doi = _doc_cat(doc), _khai(doc)
@@ -317,35 +321,37 @@ def luu(ngay, cac_dong):
 		mai = str(getdate(ngay) + timedelta(days=1))
 		for ma, n in cua.items():
 			d = next(x for x in doc.dong if x.ma_hang == ma)
-			xong.add(ma)
 			o = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and str(getdate(x.ngay)) == mai]
-			cho, hieu_luc = [x for x in o if cint(x.cho_chot)], [x for x in o if not cint(x.cho_chot)]
-			nhan_boi = next((x.chot_boi for x in hieu_luc if x.chot_boi), "")
 			if n is None:
-				# Còn lần đếm chờ nhận thì chỉ bỏ lần đó, số đã nhận trước vẫn có hiệu lực.
-				if not cho and nhan_boi and not la_quan_ly():
-					frappe.throw("Số đếm của %s đã được quản lý nhận. Đếm sai thì gõ số đúng rồi lưu lại." % (d.ten_banh or ma))
-				for x in cho or [x for x in hieu_luc if x.get("dem_ngay")]:
+				xong.add(ma)
+				for x in [x for x in o if x.get("dem_ngay")]:
 					doc.remove(x)
 				continue
 			tong_sx = cint(d.san_xuat) + cint(d.nha_in_giao)
 			may = cint(d.co_the_ban) - (tong_sx - sx.get(ma, 0)) - (khac.get(ma, 0) - cint(d.don_khac)) + dang_giu.get(ma, 0)
 			dem = cint(n) + so_quay.get(ma, 0)
-			# Lần đếm đầu của món chưa ai ghi số làm: số máy không phải số thật, tình cờ bằng nhau cũng phải chờ nhận (Codex #1318).
-			lan_dau = not T.co_nguon(d) and not _da_co_so(doc, ma)
-			khop = dem == may and not lan_dau
-			# Lần mới lệch thì phải chờ nhận, nên số đang có hiệu lực giữ nguyên tới lúc đó (Codex #1253).
-			for x in cho + (hieu_luc if khop else []):
+			# Lần đếm đầu của món chưa ai ghi số làm: số máy chỉ là số đã bán đổi dấu, không đem ra so.
+			truoc = next((x for x in o if x.get("dem_ngay") and not cint(x.cho_chot)), None)
+			lan_dau = T.DAU_CHUA_SO in (truoc.dem_ghi or "") if truoc else not T.co_nguon(d) and not _da_co_so(doc, ma)
+			if lan_dau:
+				may = dem
+			elif truoc:
+				# Đếm lại trong ngày: số máy lúc này đã theo lần đếm trước. Trả về số máy gốc, không thì lần hai tự so với lần một.
+				may += cint(truoc.dem_may) - cint(truoc.dem_tu) - cint(truoc.dem_quay)
+			if T.lech_han(dem, may) and ma not in chac:
+				hoi.append({"ma": ma, "ten": d.ten_banh or ma, "dem": cint(n)})
+				continue
+			xong.add(ma)
+			for x in o:
 				doc.remove(x)
 			doc.append("chot_ton", {"ngay": mai, "ma_hang": ma, "ten_banh": d.ten_banh or "", "dem_ngay": ngay, "dem_tu": cint(n), "dem_quay": so_quay.get(ma, 0),
 				"dem_ghi": ". ".join(c for c in (ghi_quay.get(ma, ""), T.CAU_CHUA_SO if lan_dau else "") if c)[:500], "dem_may": may, "dem_sx": sx.get(ma, 0), "giu": json.dumps(sorted(giu)), "moc_don": doc.don_doc_luc,
-				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 0 if khop else 1, "chot_boi": nhan_boi if khop else "",
+				"nguoi_chot": frappe.session.user, "luc_chot": luc, "ap_mua": 1, "cho_chot": 0, "chot_boi": "",
 				"so_luong": T.ton_sang_mai(dem, ngay, ma, don, giu, doc.don_doc_luc, luc, *dm_doi)})
-			if khop:
-				_bo_anh_chup_cu(doc, ma, mai)
+			_bo_anh_chup_cu(doc, ma, mai)
 		doc.flags.vgb_dem = True
 		doc.save(ignore_permissions=True)
-	return xong
+	return xong, hoi
 
 
 def _bo_anh_chup_cu(doc, ma, tru_ngay):
@@ -368,22 +374,26 @@ def _tim(ngay, ma):
 
 def _chan_quan_ly():
 	if not la_quan_ly():
-		frappe.throw("Chỉ quản lý Sales hoặc Giám đốc chốt được số lệch của bánh mùa.", frappe.PermissionError)
+		frappe.throw("Chỉ quản lý Sales hoặc Giám đốc xác nhận được đơn đã giao trước lúc đếm.", frappe.PermissionError)
 
 
-def chot(ngay, ma):
-	"""Quản lý Sales nhận số đếm đang lệch: từ lúc này số còn bán đi theo số đếm. KHÔNG tự commit."""
-	_chan_quan_ly()
-	doc, x = _tim(ngay, ma)
-	if cint(x.cho_chot):
+def nhan_so_cho(doc):
+	"""Bản vá v1368: số đếm đang nằm chờ quản lý nhận của mùa này cho vào số luôn. Chỉ lần đếm gần nhất của từng món; lệch hẳn thì
+	để nguyên, món đó báo cần đếm lại (hộp Tết đếm 0 mà hệ thống còn nhiều: nhận bừa là web ngưng bán). Trả tên món đã nhận."""
+	xong, don = [], T.don_mo(json.dumps(_doc_cat(doc).get("don")))
+	for ma, x in dem_moi_nhat(doc).items():
+		if not cint(x.cho_chot) or don is None or (not _ket(x)["dau"] and T.lech_han(_ket(x)["dem"], x.dem_may)):
+			continue
 		for y in [y for y in doc.chot_ton if y is not x and y.ma_hang == ma and getdate(y.ngay) == getdate(x.ngay)]:
 			doc.remove(y)
-		x.cho_chot, x.chot_boi = 0, frappe.session.user
+		x.cho_chot = 0
 		_bo_anh_chup_cu(doc, ma, str(getdate(x.ngay)))
-		don = T.don_mo(json.dumps(_doc_cat(doc).get("don")))
-		if don is not None:
-			_tinh_mot(doc, x, don)
+		_tinh_mot(doc, x, don)
+		xong.append(ma)
+	if xong:
+		doc.flags.vgb_dem = True
 		doc.save(ignore_permissions=True)
+	return xong
 
 
 def _tinh_mot(doc, x, don):
@@ -490,6 +500,7 @@ def tinh_hinh(doc=None):
 			if d.ma_hang not in ma_dem(doc) or cint(d.khong_tran):
 				continue
 			x, dat = moi.get(d.ma_hang), (cat.get("dat") or {}).get(d.ma_hang) or {}
+			k = _ket(x)
 			nhip, con_ngay = T.nhip_ban(dat, mo.get(d.ma_hang) or []), max(0, (getdate(doc.den_ngay) - hom_nay).days + 1)
 			so_ngay = (hom_nay - getdate(x.dem_ngay)).days if x else 0
 			# Chưa ghi số làm, chưa đếm: số máy chỉ là số đã bán đổi dấu, không phải số còn.
@@ -498,8 +509,8 @@ def tinh_hinh(doc=None):
 			sx_dem = sx_toi(doc, str(getdate(x.dem_ngay))).get(d.ma_hang, 0) if x else sx.get(d.ma_hang, 0)
 			ra.append({"mua": doc.name, "ten_mua": doc.ten_mua, "ma": d.ma_hang, "ten": d.ten_banh or d.ma_hang, "hinh": d.hinh or "", "la_hop": 1 if d.ma_hang in la_hop else 0,
 				"con": con, "chua_so": chua_so, "da_ban": cint(d.da_dat) + cint(d.cho_chot) + cint(d.don_khac), "den_ngay": str(doc.den_ngay),
-				"dem_ngay": str(x.dem_ngay) if x else "", "dem_luc": str(x.luc_chot or "")[:16] if x else "", "dem_boi": ten_nguoi(x.nguoi_chot) if x else "", "cho_chot": cint(x.cho_chot) if x else 0,
-				"dem_cu": "" if _ban_het(doc, d) and not (x and cint(x.cho_chot)) else T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
+				"dem_ngay": str(x.dem_ngay) if x else "", "dem_luc": str(x.luc_chot or "")[:16] if x else "", "dem_boi": ten_nguoi(x.nguoi_chot) if x else "", "lech_han": int(bool(k and not k["cho"] and not k["dau"] and T.lech_han(k["dem"], k["may"]))),
+				"dem_cu": "lần đếm %s chưa được tính" % getdate(x.dem_ngay).strftime("%d/%m") if k and k["cho"] else "" if _ban_het(doc, d) else T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
 				"nhip": round(nhip, 1) if nhip is not None else None, "ngay_con": con_ngay, "thua": T.du_kien_thua(con, nhip, con_ngay),
 				"tren_web": 1 if not cint((tat.get(d.ma_hang) or {}).get("tat")) and mua_vu_web.co_ban_tren_web(d.as_dict(), d.ma_hang in la_hop, loai.get(d.ma_hang)) else 0})
 	return ra

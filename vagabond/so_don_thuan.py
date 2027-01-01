@@ -65,7 +65,7 @@ NHOM = (
 # Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
 O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id", "cuoc_ngoai",
 	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
-	"so_kien", "kiem_hop_luc", "roi_bep_luc", "cach_nhan")
+	"so_kien", "kiem_hop_luc", "roi_bep_luc", "cach_nhan", "tai_xe")
 
 # Cách khách nhận bánh theo đơn (Van Don.cach_nhan).
 TU_LAY, GIAO_TAN_NOI = "Tự lấy", "Giao tận nơi"
@@ -424,6 +424,75 @@ def hen_tu_lay(d):
 	chưa có ô cach_nhan thì đọc theo kênh như cũ. THUẦN."""
 	cach = d.get("cach_nhan")
 	return cach == TU_LAY if cach else d.get("kenh") == "Khách tự lấy"
+
+
+O_GAN = ("shipper", "kenh", "diem_pickup", "trang_thai")
+TT_KET = ("Đã giao", "Không giao được", "Huỷ")
+
+
+def _cau_gan(doi, ten_nguoi, ten_diem):
+	"""Một lần đổi vận đơn thành câu đọc được. doi {ô: (cũ, mới)}."""
+	kenh_nha = ("", "Shipper nội bộ", "Khách tự lấy")
+	c, m = {o: str(v[0] or "") for o, v in doi.items()}, {o: str(v[1] or "") for o, v in doi.items()}
+	ra = []
+	if m.get("shipper"):
+		ra.append("Phân công cho " + ten_nguoi(m["shipper"]))
+	elif c.get("shipper"):
+		ra.append("Gỡ người giao " + ten_nguoi(c["shipper"]))
+	if m.get("kenh", "") not in kenh_nha:
+		ra.append("Giao bằng xe " + m["kenh"])
+	elif c.get("kenh", "") not in kenh_nha:
+		ra.append("Gỡ xe " + c["kenh"])
+	if m.get("diem_pickup"):
+		ra.append("Khách lấy tại " + ten_diem(m["diem_pickup"]))
+	elif c.get("diem_pickup"):
+		ra.append("Gỡ điểm lấy " + ten_diem(c["diem_pickup"]))
+	if m.get("trang_thai") in TT_KET:
+		ra.append(m["trang_thai"])
+	# Lượt đầu chỉ ghi cách nhận cho vận đơn cũ thì cũ rỗng: không phải khách đổi.
+	if c.get("cach_nhan") and m.get("cach_nhan"):
+		ra.insert(0, "Đơn đổi sang " + m["cach_nhan"].lower())
+	elif not ra and m.get("kenh") == "Khách tự lấy":
+		ra.append("Chuyển sang khách tự lấy")
+	if not ra and m.get("trang_thai"):
+		ra.append("Chuyển sang " + m["trang_thai"])
+	return ". ".join(ra)
+
+
+def _ai_sua_don(vet, doi, luc, boi=""):
+	"""Hệ thống đổi vận đơn vì có người sửa ĐƠN: lấy người đó từ vết sửa gần nhất trước lượt đổi, đúng việc đã đổi. Không thấy thì rỗng.
+	boi: người đứng tên lượt đổi. Huỷ đơn đổi vận đơn TRƯỚC rồi mới ghi vết trong cùng lượt bấm, nên vết của chính người đó trong một phút sau vẫn tính."""
+	han = str(datetime.datetime.fromisoformat(luc) + datetime.timedelta(minutes=1))
+	dau = (("Đổi sang khách tự lấy", "Đổi sang giao tận nơi", "Cách nhận:") if "cach_nhan" in doi else ("Đổi cửa hàng", "Cửa hàng:") if "diem_pickup" in doi
+		else ("Huỷ đơn",) if str((doi.get("trang_thai") or ("", ""))[1]) == "Huỷ" else ())
+	for x in sorted(vet or [], key=lambda x: str(x["luc"]), reverse=True):
+		if dau and str(x["luc"])[:19] <= (han if boi and x.get("ai") == boi else luc) and any(c.startswith(dau) for c in re.sub("^Sửa đơn: ", "", str(x["chu"])).split("; ")):
+			return x.get("ai") or ""
+	return ""
+
+
+def lich_su_gan(vd, sua=None, may=None, ten_nguoi=str, ten_diem=str, vet=None):
+	"""Ai hay hệ thống gắn người giao, xe, điểm lấy cho vận đơn, lúc nào. Cũ trước mới sau. THUẦN.
+
+	vd: vận đơn hiện tại. sua: [{luc, ai, doi: {ô: (cũ, mới)}}] lần lưu có người bấm, ai rỗng là hệ thống. may: các ô lượt đồng bộ
+	đổi theo đơn [{luc, o, cu, moi, ai}], ai là người đứng tên lượt đó. vet: vết sửa trên đơn gốc [{luc, ai, chu}], để lượt đổi theo đơn mang tên người đã sửa đơn. Dòng đầu nói cách nhận lúc vận đơn lập, vì nhãn Khách tự lấy có ngay từ lúc đó."""
+	nhom, boi, l = {}, {}, ""
+	for x in sorted(may or [], key=lambda x: str(x["luc"])):
+		# Một lượt đồng bộ ghi mỗi ô một dòng, có thể vắt qua giây kế: cách nhau dưới 2 giây và ô chưa có thì vẫn là một lượt.
+		nay = str(x["luc"])[:19]
+		if not l or x["o"] in nhom[l] or (datetime.datetime.fromisoformat(nay) - datetime.datetime.fromisoformat(l)).total_seconds() > 2:
+			l = nay
+		nhom.setdefault(l, {})[x["o"]] = (x["cu"], x["moi"])
+		boi.setdefault(l, x.get("ai") or "")
+	dau = next((g["cach_nhan"][0] for _l, g in sorted(nhom.items()) if g.get("cach_nhan") and g["cach_nhan"][0]), vd.get("cach_nhan"))
+	ra = [{"luc": str(vd.get("creation") or "")[:16], "cau": "Lập vận đơn" + (", khách hẹn tự lấy" if dau == TU_LAY else ", giao tận nơi" if dau else ""), "ai": ""}]
+	tiep = [(str(x["luc"])[:19], x.get("ai") or "", {o: v for o, v in x["doi"].items() if o in O_GAN}) for x in sua or []]
+	tiep += [(l, _ai_sua_don(vet, g, l, boi[l]), g) for l, g in nhom.items()]
+	for luc, ai, doi in sorted(tiep, key=lambda x: x[0]):
+		cau = _cau_gan(doi, ten_nguoi, ten_diem)
+		if cau:
+			ra.append({"luc": luc[:16], "cau": cau, "ai": ten_nguoi(ai) if ai else ""})
+	return ra
 
 
 def theo_cach_nhan(cu, tu_lay):

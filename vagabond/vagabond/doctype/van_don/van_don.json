@@ -26,6 +26,8 @@
   "booking_id",
   "khoa_cuoc",
   "tracking_url",
+  "tai_xe",
+  "tai_xe_luc",
   "cuoc_ngoai",
   "ma_giam_gia",
   "cuoc_tong",
@@ -243,6 +245,22 @@
    "fieldtype": "Small Text",
    "label": "Link theo doi",
    "read_only": 1
+  },
+  {
+   "fieldname": "tai_xe",
+   "fieldtype": "Small Text",
+   "label": "Tài xế hãng xe (máy đọc)",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "tai_xe_luc",
+   "fieldtype": "Datetime",
+   "label": "Hỏi hãng xe lúc",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
   },
   {
    "fieldname": "cuoc_ngoai",
@@ -784,7 +802,7 @@
   }
  ],
  "links": [],
- "modified": "2027-01-01 13:15:00.000000",
+ "modified": "2027-01-01 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

@@ -83,6 +83,7 @@ def _():
 	y = cn.doc_yeu_cau({"kenh": "BE", "ma": "0123", "tra": "", "don": [{"name": "V2", "km": 2}, {"name": "V1", "km": 3}, {"name": "V2"}], "anh": ["/private/files/a.jpg", "https://la.vn/x"]}, "V1")
 	la("đơn", y["don"], [{"name": "V1", "km": 3.0}, {"name": "V2", "km": 2.0}])
 	la("chưa biết cước, ảnh", (y["tra"], y["anh"]), (None, ["/private/files/a.jpg"]))
+	la("cuốc mới", [cn.doc_yeu_cau({"kenh": "BE", "cuoc_moi": v}, "V1")["cuoc_moi"] for v in (1, None, "x")], [1, 0, 0])
 	la("0 đồng là số thật", cn.doc_yeu_cau({"kenh": "BE", "tra": 0}, "V1")["tra"], 0)
 	_nem(lambda: cn.doc_yeu_cau({"kenh": "Uber"}, "V1"), "Chọn hãng")
 	_nem(lambda: cn.doc_yeu_cau({"kenh": "BE", "tra": "-5"}, "V1"), "Cước thực trả")
@@ -199,11 +200,18 @@ def _():
 @ca("v1360 chỉ gọi đúng địa chỉ của GreenSM: link miền khác, mã lạ, http, tên miền giả thì KHÔNG gọi ra ngoài")
 def _():
 	la("đúng link", lc.ma_chia_se("https://tracking.greensm.com/Gia123?x=1"), "Gia123")
+	G = "https://tracking.greensm.com/"
+	for duoi in ("vnm-vi/Gia123", "vnm-en/Gia123", "vnm-vi/Gia123/", "vnm-vi/Gia123?x=1", "vnm-vi/Gia123#a", "Gia123", "Gia123/"):
+		la("nhận %s" % duoi, lc.ma_chia_se(G + duoi), "Gia123")
+	tin = cn.tach_link("Tài xế: Tên Giả\nPhương tiện: Xe giả, 59X1-000.00\nĐường dẫn: %svnm-vi/Gia123" % G)
+	la("dán cả tin app chia sẻ", (tin["link"], tin["hang"], tin["ma"], lc.ma_chia_se(tin["link"])), (G + "vnm-vi/Gia123", "GreenSM", "", "Gia123"))
 	goi, cu = [], lc._goi
 	lc._goi = lambda d: goi.append(d)
 	try:
 		for u in ("", None, "http://tracking.greensm.com/Gia123", "https://tracking.greensm.com.la.example/Gia123", "https://la.example/tracking.greensm.com/Gia123", "https://a@tracking.greensm.com/Gia123",
-				"https://tracking.greensm.com/../Gia123", "https://tracking.greensm.com/Gia123/locations", "https://tracking.greensm.com/Gia%2F12", "https://gia.be.com.vn/t/1"):
+				"https://tracking.greensm.com/../Gia123", "https://tracking.greensm.com/Gia123/locations", "https://tracking.greensm.com/Gia%2F12", 
+				G + "vnm-vi/", G + "vnm-vi/vnm-vi/Gia123", G + "abc/Gia123", G + "vnm-vi/../Gia123", G + "vnm-vi/Gia123/them", "https://tracking.greensm.com.la.example/vnm-vi/Gia123", "http://tracking.greensm.com/vnm-vi/Gia123",
+				"https://gia.be.com.vn/t/1"):
 			la("không đọc %s" % u, (lc.chuyen(u), lc.vi_tri(u)), (None, None))
 		la("không lần nào gọi ra ngoài", goi, [])
 	finally:
@@ -305,3 +313,30 @@ def _():
 		cn.frappe.db = cu
 	la("mã toàn dấu", [cn.chuan_ma(m) for m in ("-", "#./", "gia-1")], ["", "", "GIA-1"])
 	la("lưu cuốc không tự so mã kiểu khác", ["booking_id = %s" in inspect.getsource(cn.luu), "booking_id == y" in inspect.getsource(cn.luu)], [False, False])
+
+
+@ca("v1364 dán nhầm link của khách khác: mọi điểm ra đơn mà không có đơn đang mở thì báo đúng đơn; còn điểm chưa rõ, hoặc có đơn đang mở, thì KHÔNG báo nhầm")
+def _():
+	def lac(*diem, chinh="V1"):
+		return cn.lac_don(cn.khop_diem(list(diem), DON, chinh), chinh)
+	hai, mot = _d(dia_chi="45/6 Lê Ví Dụ, Quận 1"), _d(sdt="0900000001")
+	la("chuyến của V2, mở V1", lac(hai), ["V2"])
+	la("mở đúng V2", lac(hai, chinh="V2"), [])
+	la("đi chung cả hai", lac(mot, hai), [])
+	la("hai điểm đều của khách khác", lac(hai, _d(sdt="0900000003")), ["V2", "V3"])
+	la("còn một điểm lạ: chưa kết luận", lac(hai, _d(dia_chi="99 Chỗ Lạ")), [])
+	la("một điểm lạ là đơn đang mở", lac(_d(dia_chi="99 Chỗ Lạ")), [])
+	la("không có điểm nào", lac(), [])
+
+
+@ca("v1364 cuốc một điểm, địa chỉ khác đơn: giống tên hay số nhà thì chỉ nhắc, không giống gì thì hỏi lại, kèm đơn gần giống để nhân viên nhìn ra")
+def _():
+	def x(**k):
+		r = cn.khop_diem([_d(**k)], DON, "V1")[0]
+		return r["don"], r.get("khac"), r.get("hoi"), r["gan"]
+	la("lạ hẳn", x(dia_chi="99 Chỗ Lạ"), (["V1"], 1, 1, []))
+	la("trùng tên khách", x(dia_chi="99 Chỗ Lạ", ten=DON[0]["khach"]), (["V1"], 1, 0, []))
+	la("giống tên khách khác", x(dia_chi="99 Chỗ Lạ", ten="Khách Hai"), (["V1"], 1, 1, ["V2"]))
+	la("không có địa chỉ: không hỏi", x(), (["V1"], 0, 0, []))
+	la("khớp hẳn: không có cờ", x(dia_chi=DON[0]["dia_chi"])[:3], (["V1"], None, None))
+	la("số điện thoại trên ảnh đi theo", cn.khop_diem([_d(sdt="0900000001")], DON, "V1")[0]["sdt"], "0900000001")

@@ -58,6 +58,18 @@ function quay() {
     await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', r => J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: mo, gio: '7:00 - 22:00', gioi_thieu: 0, wifi: mo ? {ten: 'Wifi Mẫu  Cửa Hàng', mk: 'mat  khaumau'} : null})(r));
     await c.route('**/api/method/vagabond.goi_y_mua.cap_quay*', J({bat: 1, toi_da: 4, nguong: 3, thanh_mien_phi: 0, cap: Q.quay[0].do_uong.slice(4, 8).map((m, i) => ({mon_goc: Q.quay[0].mon[1].ma, mon_goi_y: m.ma, ly_do_vn: 'Hợp dùng cùng', uu_tien: i})), ly_do_nhom: {'Bánh trên tủ': ['Ngon khi dùng cùng nước', ''], 'Đồ uống': ['Hợp dùng cùng bánh', '']}}));
     await c.route('**/api/method/vagabond.goi_mon_ban.goi', J({ok: 1, ma: 'GMB-THU-1', token: 'x'}));
+    /* v1370 tự tính tiền: quầy nhận món thì bàn có hoá đơn, khách tự trả; đăng nhập thì có điểm và voucher. */
+    let nhan = 0, dn = 0;
+    const QR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/>' + Array.from({length: 200}, (_, i) => '<rect x="' + (i * i * 7 + i * 3) % 21 + '" y="' + (i * 13 + (i >> 2)) % 21 + '" width="1" height="1"/>').join('') + '</svg>');
+    const UD = {ok: 1, dang_nhap: 1, sdt: '0900 *** 001', co_hoa_don: 1, chon: null, tv: {trang_thai: 'gan'}, diem: {so_du: 320, toi_da: 60, tien: 60000, da_tru: 0, ly_do: ''},
+      ds: [{loai: 'ma', ma: 'MAU10', nhom: 'vi', ten: 'Giảm 10% hoá đơn', phu: 'Mã MAU10', giam: 23000, dung_duoc: 1}]};
+    await c.route('**/api/method/vagabond.goi_mon_ban.trang_thai*', r => J(nhan ? {ok: 1, trang_thai: 'Đã nhận', luc: '10:20', nhan_luc: '10:21', tam_tinh: 230000, bill: {khoa: 'b1', tong: 230000}, mon: []} : {ok: 1, trang_thai: 'Chờ nhận', luc: '10:20', tam_tinh: 230000, mon: []})(r));
+    await c.route('**/api/method/vagabond.uu_dai_ban.ds*', r => J(dn ? UD : {ok: 1, dang_nhap: 0})(r));
+    await c.route('**/api/method/vagabond.ck_ban.trang_thai*', J({ok: 1, tt: 'cho', tien: 230000}));
+    await c.route('**/api/method/vagabond.api.tra_mst*', J({ok: 1, ten: 'CÔNG TY TNHH MẪU', dia_chi: '1 Đường Mẫu, TP HCM'}));
+    await c.route('**/api/method/vagabond.ck_ban.thong_tin*', r => J({ok: 1, ma: 'TCVA5MAU', tien: 230000, noi_dung: 'TCVA5MAU', ngan_hang: 'MB Bank', stk: '0000000000', chu_tk: 'TAI KHOAN MAU', anh: QR, giam: 0,
+      mon: [{ten: 'Croissant', sl: 2, tien: 110000}, {ten: 'Cà phê Latte', sl: 2, tien: 120000}], hd_luu: /hd=\d|"hd":"\d/.test(r.request().postData() || '') ? 1 : 0, hd_cau: '',
+      app: ['Vietcombank', 'BIDV', 'MB Bank', 'Techcombank', 'VietinBank', 'ACB'].map((t, i) => ({ma: 'a' + i, ten: t, link: '#', tu_dien: 1}))})(r));
     const p = await c.newPage(); const loi = []; p.on('pageerror', e => { loi.push(e.message); console.log('LỖI TRANG', e.message.slice(0, 400)); }); p.on('console', m => { if (/error|warn/.test(m.type()) && !/ERR_FAILED|404/.test(m.text())) console.log(m.text().slice(0, 300)); }); p.setDefaultTimeout(6000);
     const chup = async t => { await p.waitForTimeout(450); await p.screenshot({path: path.join(RA, t + '-' + W + '.png')}); };
     const do_ = async t => { const o = await p.evaluate(() => {
@@ -97,8 +109,16 @@ function quay() {
       const tren = await p.evaluate(() => { const n = document.querySelector('#gbThemLy').getBoundingClientRect(); return !!document.elementFromPoint(n.x + n.width / 2, n.y + n.height / 2).closest('#gbChon'); });
       console.log('bảng chọn nằm trên giỏ:', tren); await p.click('#gbThemLy'); await p.waitForTimeout(500); }
     await p.click('#gbGoi'); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, 0)); await chup('6-da-goi'); await do_('da goi');
-    await p.click('#gbXemDon'); await chup('7-don-ban'); await do_('don ban'); await p.click('#gbDonTra'); await chup('10-thanh-toan'); await do_('thanh toan'); await p.click('#gbTra .gb-x'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('.gb-sheet.open .gb-x')?.click()); await p.waitForTimeout(300);
-    await p.click('#gbChuongNut'); await chup('8-goi-nhan-vien'); await do_('goi nhan vien'); await p.click('#gbChuong .gb-x');
+    await p.click('#gbXemDon'); await chup('7-don-ban'); await do_('don ban'); await p.click('#gbDonBan .gb-x'); await p.waitForTimeout(400);
+    nhan = 1; await p.waitForSelector('#gbBarTra', {timeout: 60000}); await chup('7b-moi-tu-tra'); await do_('moi tu tra');
+    await p.click('#gbChuongNut'); await chup('8-tro-giup'); await do_('tro giup');
+    await p.click('[data-lydo="Gọi nhân viên tới bàn"]'); await chup('8b-tro-giup-chon'); await do_('tro giup chon');
+    await p.click('[data-tulam="tra"]'); await p.waitForSelector('#gbCkApp'); await chup('10-thanh-toan'); await do_('thanh toan'); await p.click('#gbTra .gb-x'); await p.waitForTimeout(300);
+    dn = 1; await p.click('#gbBarTra'); await p.waitForSelector('#gbTraDiem'); await chup('10b-diem-voucher'); await do_('diem voucher');
+    await p.click('#gbTraXem'); await p.click('#gbTraVat'); await p.fill('#gb-tra-hd', '0100000001'); await p.waitForTimeout(900); await p.fill('#gb-tra-mail', 'ketoan@congty.vn');
+    await p.locator('#gbTraHdLuu').scrollIntoViewIfNeeded(); await chup('10c-hoa-don'); await do_('hoa don');
+    await p.locator('#gbTraKhac').scrollIntoViewIfNeeded(); await chup('10d-ma-qr'); await do_('ma qr');
+    await p.click('#gbTraKhac'); await p.locator('#gbTraVeCk').scrollIntoViewIfNeeded(); await chup('10e-tien-mat-the'); await do_('tien mat the'); await p.click('#gbTra .gb-x'); await p.waitForTimeout(300);
     await p.fill('#gbTimO', 'tra'); await chup('9-tim'); await do_('tim');
     mo = 0; const p2 = await c.newPage(); await p2.goto(url + '/web_moi/banh?diem=TCV&ban=A5&k=0123456789abcdef#/in-store'); await p2.waitForSelector('#gbNgoaiGio'); await p2.waitForTimeout(900);
     await p2.screenshot({path: path.join(RA, '11-ngoai-gio-' + W + '.png')});
