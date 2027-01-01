@@ -3,6 +3,7 @@
 Chưa trả lời, chuông nhắc lại. Dữ liệu giả. Bảng thật: kiem_that/thu_khong_sot_tin_1372.py."""
 
 import datetime as dt
+import random
 from unittest.mock import patch
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -219,3 +220,35 @@ def _lich():
 	cron = hooks.scheduler_events["cron"]
 	for gio, h in (("*/10 * * * *", "doi_chieu_tin.quet"), ("27 * * * *", "doi_chieu_tin.quet_ngay"), ("25 6 * * *", "doi_chieu_tin.quet_tuan"), ("*/5 * * * *", "khach_bo_quen.quet")):
 		dung(h, "vagabond." + h in cron[gio] and callable(getattr({"doi_chieu_tin": D, "khach_bo_quen": Q}[h.split(".")[0]], h.split(".")[1])))
+
+
+def _pha(hat):
+	"""Một cuộc chat ngẫu nhiên (khách, tiệm đáp, máy của trang đáp trong 3 giây), webhook rơi khoảng một phần ba, có tin tới hai lần, tới lộn thứ tự,
+	rồi máy đọc lại từ kênh. Trả (mất hay lặp tin khách, sót khách, nhắc thừa)."""
+	r, phut, ev = random.Random(hat), 118.0, []
+	for i in range(r.randint(1, 7)):
+		phut -= r.choice([0.05, 0.5, 3, 9])
+		kieu = r.choice("KKKST")
+		if kieu == "K":
+			ev.append(("K", phut, "khách %d" % i))
+		elif kieu == "S":
+			phut -= 0.3
+			ev.append(("S", phut, "tiệm đáp %d" % i))
+		elif ev and ev[-1][0] == "K":
+			phut = ev[-1][1] - 0.05
+			ev.append(("T", phut, r.choice(["", "Cảm ơn bạn đã liên hệ %d" % i])))
+	tin = [t._tin("facebook", MA, K, "m%d" % i, "Vào" if k == "K" else "Ra", D.ms(_gio(p)), c) for i, (k, p, c) in enumerate(ev)]
+	den = [x for x in tin if r.random() > 0.35]
+	den += [x for x in den if r.random() < 0.3]
+	r.shuffle(den)
+	chat = [_chat([_m("m%d" % i, p, c, tu=K if k == "K" else MA) for i, (k, p, c) in reversed(list(enumerate(ev)))])] if ev else []
+	_, ht, ds, _, _ = _chay(chat, den)
+	nguoi = [k for k, _p, _c in ev if k != "T"]
+	mong, co = int(bool(nguoi) and nguoi[-1] == "K"), int((ht[0].get("cho_tra_loi") or 0) if ht else 0)
+	lech = sorted(x["noi_dung"] for x in ds if x["chieu"] == "Vào") != sorted(c for k, _p, c in ev if k == "K")
+	return lech, mong and not co, co and not mong
+
+
+@ca("v1372 thử phá: 300 cuộc chat ngẫu nhiên, tin rơi, tới hai lần, tới lộn thứ tự: không mất, không lặp, không sót khách, không nhắc thừa")
+def _thu_pha():
+	la("mất hay lặp, sót, nhắc thừa", [sum(bool(x) for x in c) for c in zip(*(_pha(h) for h in range(300)))], [0, 0, 0])
