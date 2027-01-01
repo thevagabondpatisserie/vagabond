@@ -532,10 +532,9 @@ async function scrXkNbList(che) {
     },
     xem: scrXkNbView,
     onFab: function () {
-      XKT.nb.gio = []; XKT.nb.mucDich = ''; XKT.nb.boPhan = '';
-      XKT.nb.ghiChu = ''; XKT.nb.anh = '';
-      if (XKT.nb.thu) (b.muc_dich || []).forEach(function (m) { if (m.ma === 'rnd') { XKT.nb.mucDich = 'rnd'; XKT.nb.boPhan = m.bo_phan || ''; } });
-      go(scrXkNbNew);
+      var san = null;
+      if (XKT.nb.thu) (b.muc_dich || []).forEach(function (m) { if (m.ma === 'rnd') san = { mucDich: 'rnd', boPhan: m.bo_phan || '' }; });
+      xktNbMoi(san);
     }
   });
 }
@@ -550,6 +549,11 @@ function xktKeoGioVe(st) {
   st.gio = (XK.gio || []).slice();
 }
 
+/* Mọi lối lập phiếu MỚI đi qua đây: phiếu trống, hàng và ghi chú của phiếu soạn dở trước đó không dính sang. san: ô điền sẵn. */
+function xktNbMoi(san) {
+  Object.assign(XKT.nb, { gio: [], mucDich: '', boPhan: '', ghiChu: '', anh: '', cachPb: null, soKy: null, dangChon: false }, san || {});
+  go(scrXkNbNew);
+}
 async function scrXkNbNew() {
   xktCss();
   if (!XKT.nb.kho) { try { XKT.nb.kho = localStorage.getItem('vgbKhoXuat') || ''; } catch (e) { } }

@@ -14,6 +14,21 @@ function startDraft(T) {
   go(scrStep1);
 }
 
+/* Phiếu mới điền sẵn món, mở từ việc mở bán món mới. mon: như buildItems nhận; o: ô ghi đè; chup: bánh chụp hình. Người dùng soát rồi mới gửi. */
+async function moPhieuSan(loai, mon, o, chup) {
+  startDraft(typeOf(loai));
+  var d = Object.assign(S.draft, o);
+  busy(1);
+  try { d.items = await buildItems(mon); } catch (e) { toast(errMsg(e), 4000); }
+  busy(0);
+  if (S.draft !== d) return;
+  var bep = (d.items[0] || {}).bep;
+  if (loai === 'Manufacture' && BEP_LAM.indexOf(bep) >= 0) d.bep_nhan = bep;
+  if (chup) chupDat(d, true);
+  if (S.stack[S.stack.length - 1] === scrStep1) scrStep1();
+  if (d.items.length) toast('Đã điền sẵn ' + d.items.length + ' món. Điền các ô còn trống rồi bấm Tiếp tục.', 4000);
+}
+
 /* v1073 (anh Việt chọn 26/12/2026 "Mở rộng Phiếu yêu cầu sản xuất"): bánh làm để chụp hình, quay phim.
    Máy điền bộ phận Marketing, kho nhận là kho thành phẩm của bếp làm. Máy chủ kiểm lại ở banh_chup_hinh.chuan. */
 var MR_CHUP = 'marketing';

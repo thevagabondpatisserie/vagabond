@@ -41,6 +41,7 @@ VIEC = (
 	("nhan_hang", "Nhận hàng chuyển tới", KHOA, "phiếu", "Kho D1, Kho NVHTN: mở phiếu, đếm hàng, bấm Đã nhận."),
 	("giao_hang", "Kết thúc đơn đang giao", KHOA, "đơn", "Đơn mình đang giao phải bấm Đã giao hoặc Không giao được."),
 	("dem_banh", "Đếm bánh cuối ngày", KHOA, "món", "Người về sau cùng ở quầy, ở Sales đếm hết bánh trong tủ ở tấm Đếm bánh."),
+	("cong_thuc_moi", "Công thức món mới", KHOA, "món", "Món mới tới hạn mà Bếp chưa gửi phiếu Đề xuất công thức, hoặc Kế toán chưa duyệt phiếu từ hôm trước. Chỉ giữ người phụ trách."),
 	("dem_nhap", "Đếm phiếu nhập kho", NHAC, "phiếu", "Hàng nhà cung cấp về kho mình giữ: đếm rồi ghi phiếu nhập."),
 	("soan_hang", "Soạn hàng các nơi yêu cầu", NHAC, "yêu cầu", "Yêu cầu chuyển hàng tới hẹn, lấy từ kho mình giữ."),
 	("xuat_nhap", "Xử lý phiếu xuất còn nháp", NHAC, "phiếu", "Phiếu xuất ở kho mình giữ còn nháp: người có quyền thì ghi sổ hoặc bỏ phiếu."),
@@ -604,7 +605,47 @@ def _cho_tra(b, tu):
 	return _don_gan_gio(b, "con_phut_tra", n.NHAC_TRA_PHUT)
 
 
-NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_banh": _dem_banh, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
+def _cong_thuc_moi(b, tu):
+	"""Anh Việt 01/01/2027: món mới chưa có công thức thì dí Bếp và Kế toán giá thành, chưa gửi phiếu thì chưa Ra ca.
+	Bếp: người phụ trách việc Nhập công thức đã tới hạn mà chưa gửi phiếu đủ size. Kế toán giá thành: phiếu gửi từ hôm trước chưa duyệt."""
+	from vagabond import de_xuat_cong_thuc as D, mon_moi as M, mon_moi_buoc as U
+	from vagabond.vai_cua_hang import VAI_QLCT
+
+	ke_toan = VAI_QLCT in b.vai and _la_bp(b, "Kế toán")
+	the_, con, dong, ng = {t.name: t for t in M._the_con(b.get("the"))}, [], [], None
+	if not the_:
+		return None
+	for v in frappe.get_all(M.DT, filters={"viec": "cong_thuc", "tin": ["in", list(the_)], "creation": [">=", tu], "xong_luc": ["is", "not set"], "bo": ["is", "not set"]}, fields=["*"], order_by="han asc", limit_page_length=0):
+		t, mon = the_[v.tin], None
+		if str(v.han) <= b.nay:
+			ng = ng or M._Nguoi()
+			if b.user in ng.lo(v, phu_trach=1):
+				mon = M.du_lieu(t.mon)
+				if not M.da_xong_theo_app("cong_thuc", mon) and not U.da_gui_cong_thuc(mon):
+					con.append(v.name)
+					dong.append({"loai": "mon_moi", "ma": t.name, "ten": "Công thức %s" % mon["ten"], "ngay": str(v.han), "phu": "Chụp phiếu công thức gửi Kế toán"})
+		if ke_toan:
+			mon = mon or M.du_lieu(t.mon)
+			for p in U.phieu_cong_thuc(mon):
+				if p.trang_thai in (D.TT_CHO, D.TT_DA_TAO) and str(p.modified)[:10] < b.nay:
+					con.append(p.name)
+					dong.append({"loai": "dxct", "ma": p.name, "ten": "Duyệt công thức %s" % p.ten_banh, "ngay": "", "phu": p.trang_thai})
+	return {"con": con, "mo": _mo("mon_moi", dong)} if con else None
+
+
+def _cong_thuc_con(cac_ma):
+	"""Trong các việc, phiếu đã ghi, cái nào vẫn còn: việc của Bếp chưa gửi phiếu, phiếu Kế toán chưa duyệt."""
+	from vagabond import bang_tin as B, de_xuat_cong_thuc as D, mon_moi as M, mon_moi_buoc as U
+
+	con = frappe.get_all(D.DT, filters={"name": ["in", cac_ma], "trang_thai": ["in", [D.TT_CHO, D.TT_DA_TAO]]}, pluck="name", limit_page_length=0)
+	for v in frappe.get_all(M.DT, filters={"name": ["in", cac_ma], "xong_luc": ["is", "not set"], "bo": ["is", "not set"]}, fields=["name", "tin"], limit_page_length=0):
+		t = frappe.db.get_value(B.DT, v.tin, ["mon", "go_luc"], as_dict=True)
+		if t and not t.go_luc and not U.da_gui_cong_thuc(M.du_lieu(t.mon)):
+			con.append(v.name)
+	return con
+
+
+NGUON = {"cong_thuc_moi": _cong_thuc_moi, "chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_banh": _dem_banh, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
 	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua, "giay_bep": _giay_bep, "dem_mua": _dem_mua, "phan_cong": _phan_cong, "cho_tra": _cho_tra}
 
 
@@ -642,6 +683,8 @@ def con_treo(ma, cac_ma):
 		return sorted(phieu_xin.soan_duoc(phieu_xin.dong_con(phieu=cac_ma)))
 	if ma == "xuat_nhap":
 		return ds("Stock Entry", docstatus=0, vgb_huy=["!=", 1])
+	if ma == "cong_thuc_moi":
+		return _cong_thuc_con(list(cac_ma))
 	if ma == "khach_cho":
 		return ds(H.DT_HT, cho_tra_loi=1, luu_tru=0, so_chua_doc=[">", 0])  # cùng luật hop_thu_thuan.DK_CHUA_DOC
 	mr = {d["phieu"] for d in gom_mua.dong_cho_gom()} & set(cac_ma)
@@ -654,6 +697,8 @@ def _chi_trong_ca(ma, x, het):
 	if ma == "khach_cho":
 		return x
 	con = _co_truoc(ma, x["con"], het)
+	if ma == "cong_thuc_moi":
+		return dict(x, con=con) if con else None
 	if "xong" not in x:  # Thu mua: không còn phiếu nào quá hẹn là xong
 		return dict(x, con=con)
 	xong = _co_truoc(ma, x["xong"], het)
@@ -685,7 +730,7 @@ def _co_truoc(ma, cac_ma, het, luc_ghi=None):
 		return list(cac_ma)
 	if ma == "khach_cho":
 		return _khach_truoc(cac_ma, het, luc_ghi)
-	dt = {"chot_ket": [ca_quay.CA], "nhan_hang": ["Stock Entry"], "giao_hang": ["Van Don"], "dem_nhap": ["Purchase Receipt"],
+	dt = {"cong_thuc_moi": ["Vagabond Viec Mon Moi", "Vagabond De Xuat Cong Thuc"], "chot_ket": [ca_quay.CA], "nhan_hang": ["Stock Entry"], "giao_hang": ["Van Don"], "dem_nhap": ["Purchase Receipt"],
 		"soan_hang": ["Material Request"], "xuat_nhap": ["Stock Entry"], "thu_mua": ["Material Request", "Purchase Order"],
 		"giay_bep": ["Vagabond To Nop"]}[ma]
 	luc = {d.name: d.creation for t in dt for d in frappe.get_all(t, filters={"name": ["in", list(cac_ma)]}, fields=["name", "creation"], limit_page_length=0)}

@@ -407,8 +407,8 @@ def _ban_va():
 		frappe.db.set_single_value(cc.DT_CD, {"cong_viec": '{"cai_dat": {"chan_ra": 0, "muc_dat": 7}}', "ban_cong_viec": 4})
 		bv.execute()
 		x = cv.cai_dat()
-		la("khoá 4, nhắc 5, cài đặt cũ còn", (sorted(v["che_do"] for ma, v in x["he_thong"].items() if ma not in ht.MA_SALES), "chan_ra" in x["cai_dat"], x["cai_dat"]["muc_dat"], cv._ban()),
-			([0] + [1] * 5 + [2] * 4, False, 7, 5))
+		la("khoá 5, nhắc 5, cài đặt cũ còn", (sorted(v["che_do"] for ma, v in x["he_thong"].items() if ma not in ht.MA_SALES), "chan_ra" in x["cai_dat"], x["cai_dat"]["muc_dat"], cv._ban()),
+			([0] + [1] * 5 + [2] * 5, False, 7, 5))
 		moc = x["he_thong"]["chot_ket"]["tu"]
 		dung("mốc là lúc chạy: " + moc, moc[:10] == _nay())
 		kq = cv.cai_dat_luu({"he_thong": {"chot_ket": 0}}, 5)

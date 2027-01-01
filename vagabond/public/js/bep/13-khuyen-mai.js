@@ -1712,7 +1712,8 @@ function kmChonAnhWeb(xong, tuy) {
     busy(true);
     try {
       var fd = new FormData();
-      fd.append('file', f, f.name);
+      /* tuy.ten: ảnh nội bộ mang tên ngẫu nhiên, người ngoài không đoán được đường dẫn. */
+      fd.append('file', f, tuy.ten ? tuy.ten + '-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[f.type] || 'jpg') : f.name);
       /* Anh uu dai la tai nguyen cong khai cua trang khach. */
       fd.append('is_private', '0');
       fd.append('folder', 'Home');

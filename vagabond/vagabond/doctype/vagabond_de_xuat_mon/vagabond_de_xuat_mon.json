@@ -21,6 +21,14 @@
   "cac_size",
   "anh",
   "thanh_phan",
+  "ngay_ban",
+  "cau_vi",
+  "di_ung",
+  "moc_han",
+  "han_gio",
+  "bao_quan",
+  "kenh_ban",
+  "anh_web",
   "mo_ta",
   "ly_do_tra"
  ],
@@ -132,6 +140,55 @@
    "read_only": 1
   },
   {
+   "fieldname": "ngay_ban",
+   "fieldtype": "Date",
+   "label": "Ngày mở bán"
+  },
+  {
+   "fieldname": "cau_vi",
+   "fieldtype": "Small Text",
+   "label": "Câu tả vị cho khách đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "di_ung",
+   "fieldtype": "Small Text",
+   "label": "Nhóm dị ứng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "moc_han",
+   "fieldtype": "Data",
+   "label": "Mốc tính hạn dùng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "han_gio",
+   "fieldtype": "Int",
+   "label": "Hạn dùng (giờ)",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "bao_quan",
+   "fieldtype": "Data",
+   "label": "Bảo quản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kenh_ban",
+   "fieldtype": "Data",
+   "label": "Kênh bán",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_web",
+   "fieldtype": "Check",
+   "label": "Ảnh dùng được cho khách xem",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
    "fieldname": "mo_ta",
    "fieldtype": "Small Text",
    "label": "Mô tả ngắn",
@@ -146,7 +203,7 @@
  ],
  "image_field": "anh",
  "links": [],
- "modified": "2026-12-31 15:00:00.000000",
+ "modified": "2027-01-01 09:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond De Xuat Mon",

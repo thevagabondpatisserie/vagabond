@@ -1024,6 +1024,7 @@ Một chương trình học chung cho mọi nhân viên, không chia theo bộ p
 
 **Lưu ý**
 - Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Có món mới thì mục Món mới nằm ngay đầu màn, bấm vào để trả lời ba câu về món đó.
 - Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
 - Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
 - Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
@@ -1628,6 +1629,7 @@ Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, �
 - Chốt két, đếm hết bánh ở tấm Đếm bánh: người về sau cùng ở quầy. Ở Sales chỉ đếm bánh. Còn đồng nghiệp đếm được làm tiếp thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
+- Công thức món mới: có mục riêng trong sổ tay.
 
 **Chỉ nhắc:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
 
@@ -1967,23 +1969,95 @@ Giám đốc hoặc Chủ công ty bấm [[Áp dụng]], xem người thêm/bớ
 Trong [[Lịch sử]], chọn [[Quay lại bản này]] hoặc [[Tắt áp dụng]], xem trước rồi xác nhận. Tắt trở về quyền theo gói, máy vẫn không cấp lại quyền đã gỡ. Không thay quyền lập, duyệt, chi. Người khác nhận quyền khi mở lại app.
 
 ## Bảng thông báo ở phân hệ Nhân sự
-Từ khoá: bảng thông báo, ghim tin, tin công ty, nhắc nhở, việc riêng, thông báo chung, gỡ tin
+Từ khoá: bảng thông báo, tin công ty, nhắc nhở, việc riêng, thông báo chung, tờ ghim lắc, đã làm xong, chưa rõ, hỏi lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên; ghim tin: giám đốc, quản lý bộ phận | Nhân sự, dưới nút Chấm công | [[Ghim tin]] |
+| Mọi nhân viên | Nhân sự, dưới nút Chấm công | [[Đã làm xong]] |
 
 **Các bước**
 1. Mở phân hệ Nhân sự. Hệ thống tự ghim việc của bạn: ca sắp tới, hồ sơ còn thiếu, đơn chờ bạn duyệt, lịch mới, ngày lễ sắp tới.
 2. Bấm vào tờ nào thì mở đúng màn để làm việc đó. Làm xong thì tờ tự gỡ.
-3. Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
-4. Giám đốc, quản lý bấm [[Ghim tin]], chọn Thông báo hay Nhắc nhở, chọn ai thấy tin, ghi tiêu đề, chọn ngày cuối còn hiện rồi bấm [[Ghim lên bảng]].
+3. Tờ Thông báo chỉ hiện tiêu đề. Bấm vào để đọc đủ. Khung vàng trên cùng là việc bạn phải làm và hạn.
+4. Làm xong thì bấm [[Đã làm xong]]. Chưa hiểu thì bấm [[Chưa rõ, hỏi lại]], câu hỏi tới thẳng người đăng, câu trả lời hiện ngay trong thông báo đó.
 
 **Lưu ý**
-- Chỉ ghim điều app không tự biết. Tin tự gỡ sau ngày cuối đã chọn, tối đa 60 ngày.
-- Nhắc nhở chỉ hiện vào những thứ đã chọn.
-- Quản lý ghim trong bộ phận mình phụ trách. Tin cho cả công ty do giám đốc ghim.
-- Tin chọn Một nhân viên thì chỉ người đó và người ghim thấy, app báo lên điện thoại của họ. Không ghi tiền, lương lên bảng.
+- Tờ lắc nhẹ là bạn chưa đọc. Tờ lắc mạnh, có nhãn đỏ là việc còn tối đa một ngày tới hạn mà chưa xong. Mỗi lúc chỉ một tờ lắc.
+- Còn một ngày tới hạn mà chưa xong thì 9 giờ sáng điện thoại của bạn được nhắc một lần.
+- Bấm nhầm Đã làm xong thì mở lại thông báo, bấm Bấm nhầm, chưa xong.
+- Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
+
+## Soạn thông báo, giao việc và nhắc người chưa làm
+Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc cần làm, hạn, ai chưa đọc, nhắc nhân viên, gỡ tin, sửa thông báo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản lý bộ phận | Nhân sự, Bảng thông báo | [[Ghim tin]] |
+
+**Các bước**
+1. Bấm [[Ghim tin]], ghi tiêu đề và nội dung. Bôi đen chữ rồi bấm nút trên thanh để làm đậm, nghiêng, đổi màu, tạo danh sách, gắn liên kết, thêm hình.
+2. Ghi một việc vào ô Việc cần làm, chọn hạn. Bấm [[Viết gọn giúp]] thì hệ thống đọc nội dung và điền sẵn hai ô này, bạn đọc lại. Việc làm trên app thì bấm [[Chọn màn]] để gắn nút mở thẳng màn đó.
+3. Chọn ai nhận, có báo lên điện thoại không, ngày cuối còn hiện. Bấm Xem trước rồi [[Ghim lên bảng]].
+4. Mở lại thông báo, bấm [[Ai đã đọc, đã làm]] để xem ai chưa đọc, ai chưa xong, ai đang hỏi. Bấm nút Nhắc để báo điện thoại đúng những người đó.
+
+**Lưu ý**
+- Tin chỉ để biết thì bỏ trống Việc cần làm. Theo thứ trong tuần thì mỗi ngày hiện là một lượt đọc, làm mới; bật Báo lên điện thoại thì hệ thống báo lúc 9 giờ sáng ngày đó.
+- Sửa chữ thì người nhận không bị báo lại. Đổi việc hay đổi hạn thì mọi người phải đọc và làm lại.
+- Mỗi người được nhắc cách nhau ít nhất 3 giờ, tính cả lượt tự nhắc 9 giờ sáng. Tin tối đa 60 ngày.
+- Quản lý ghim trong bộ phận mình phụ trách, tin cả công ty do giám đốc ghim. Không ghi tiền, lương lên bảng.
+
+## Món mới: thẻ món, ba câu hỏi và việc mở bán
+Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thành phần, ngày mở bán, ra mắt món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Bảng thông báo, tờ Món mới, hoặc Pâtisserie University | [[Trả lời 3 câu hỏi]] |
+
+**Các bước**
+1. Kế toán duyệt mã xong, tờ Món mới tự lên bảng. Bấm vào để xem hình, mã, giá từng size, thành phần.
+2. Bấm [[Trả lời 3 câu hỏi]] để sang Pâtisserie University: chọn tên và mã, chọn thành phần, chọn giá. Đúng cả ba thì tờ thôi lắc. Sai thì xem đáp án, ngày mai trả lời lại.
+3. Kéo xuống mục Việc để mở bán: việc nền vàng là việc của bạn.
+
+**Lưu ý**
+- Người đề xuất, Kế toán bấm [[Dời ngày]] để đổi ngày mở bán, hạn các việc chưa xong đổi theo.
+- Phiếu có mã từ trước: mở phiếu, bấm [[Báo món này cho cả công ty]].
+
+## Việc mở bán món mới: từng bước và phiếu phải mở
+Từ khoá: việc mở bán, hộp đế tem, yêu cầu mua hộp, đưa món lên web, soạn bài món mới, nếm thử, mở bán GrabFood
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Thu mua, Marketing, Sales | Thẻ Món mới, mục Việc để mở bán | Nút ở từng bước |
+
+**Các bước**
+1. Dấu chấm than đỏ là bước còn phải làm, dấu tích xanh là xong. Bấm nút ở bước nào thì phiếu của bước đó mở ra, món đã điền sẵn; soát lại rồi gửi.
+2. Thu mua: mỗi hộp, đế, túi ghi nên đặt thêm bao nhiêu, trễ nhất ngày nào, lần trước mua của ai. Bấm [[Lập yêu cầu mua]] để xin một lần các thứ đang thiếu.
+3. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]]. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
+
+**Lưu ý**
+- Công thức, dị ứng, ảnh, web, bài đăng: hệ thống tự đánh dấu, không có nút Đã xong.
+- Hệ thống không tự gửi phiếu nào. [[Soạn bài]] tạo bài nháp, [[Đưa vào web]] tạo bánh trong trình biên tập, khách chưa thấy.
+- Dòng ghi Tên ghi cùng số đo thì mở hàng xem có vừa bánh không rồi mới đặt.
+- 9 giờ sáng nhắc người phụ trách từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý, trễ 3 ngày thêm giám đốc. Không chặn bán.
+- Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
+- Món thêm size: công thức, ảnh, hộp đế tem, mở bán trên app mở lại để làm cho mã mới.
+
+## Món mới chưa có công thức thì chưa Ra ca
+Từ khoá: công thức món mới, chưa ra ca được, giữ ra ca, chụp phiếu công thức, duyệt công thức, khoá ra ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kế toán giá thành | Nhân sự, thẻ Việc của ca, dòng Công thức món mới | Chạm vào dòng đó |
+
+**Các bước**
+1. Bếp: chạm dòng Công thức món mới, mở thẻ món, bấm [[Lập phiếu]]. Chụp trang sổ công thức, soát số gram, bấm Gửi Kế toán. Đủ mọi size là Ra ca được.
+2. Kế toán giá thành: chạm dòng đó để mở phiếu Bếp gửi từ hôm trước, duyệt hoặc trả lại là Ra ca được.
+3. Kẹt thật thì bấm Không làm được, ghi lý do, vẫn Ra ca. Quản lý xem lý do.
+
+**Lưu ý**
+- Chỉ giữ người phụ trách: người đã nhận, được giao, người lần trước làm, hoặc quản lý Bếp. Không giữ cả bếp.
+- Chỉ giữ từ ngày hạn, tức một ngày trước ngày mở bán, sau buổi R&D hướng dẫn Bếp. Phiếu gửi trong ngày thì chưa giữ Kế toán.
+- Quản lý tắt ở Giao việc tự động, mục Việc trên hệ thống trước khi Ra ca, dòng Công thức món mới.
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không
 Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy

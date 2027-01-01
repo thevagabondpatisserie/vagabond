@@ -3926,7 +3926,7 @@ Trước đây: khách muốn bánh Candle màu khác phải nhắn Sales, Sales
 - Khách bấm Mua lại ở trang Thành viên thì giỏ giữ đúng màu của đơn cũ; màu đã ngừng bán thì về màu sẵn.
 
 ## Đề xuất món mới và Kế toán tạo mã
-Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuất món, BANU, nhóm Zalo tạo code, nhiều size, bốn size, mỗi size một giá, size khác
+Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuất món, nhóm Zalo tạo code, nhiều size, mỗi size một giá, size khác
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3940,23 +3940,46 @@ Thay nhóm Zalo "Tạo code món mới". Phần của Kế toán ở mục Kế 
 3. Mục Size và giá: chạm mọi size sẽ bán, mỗi size ra một dòng để ghi giá. Size chưa có nút thì bấm [[＋ Size khác]]. Món chỉ có một cỡ thì chạm [[Một cỡ]].
 4. Chưa chắc giá thì chạm số ở cột Gợi ý. Muốn nhanh hơn, bấm [[Chép size và giá của món này]] ở một món tương tự: size và giá món đó chép xuống phiếu, rồi sửa.
 5. Bấm [[Chọn thành phần]], tìm và chọn. Tên chưa có thì bấm [[＋ Tên chưa có]].
-6. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
+6. Chọn Ngày mở bán. Để trống thì hệ thống lấy một tuần sau khi có mã.
+7. Phần khách đọc: điền nếu biết, xem mục Món mới tự lên web đúng ngày mở bán.
+8. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
 
 **Lưu ý**
 - Bánh bốn size vẫn là một đề xuất, không lập bốn phiếu.
 - Thêm size mới cho món đang bán: đề xuất đúng tên món đó, chỉ chọn size chưa có. Size đã có mã thì hệ thống báo mã.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
+## Món mới tự lên web đúng ngày mở bán
+Từ khoá: tự lên web, tự bật bánh, dị ứng món mới, hạn dùng, bảo quản, vị bánh, phần khách đọc, xác nhận dị ứng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người đề xuất | Đề xuất món mới, mục Phần khách đọc | [[Gửi Kế toán tạo mã]] |
+| Bếp | Thẻ Món mới, việc Xác nhận dị ứng, bảo quản và hạn dùng | [[Xác nhận]] |
+| Marketing | Trình biên tập web | [[Lưu bánh]] |
+
+**Các bước**
+1. Người đề xuất: ghi vị bánh, chạm nhóm dị ứng, hạn dùng, bảo quản, nơi bán. Ảnh đẹp thì bật Ảnh này đăng lên web được.
+2. Kế toán duyệt mã xong, hệ thống tạo bánh trong trình biên tập web và điền các ô trống từ phiếu.
+3. Bếp bấm [[Xác nhận]], xem lại phần chọn sẵn rồi bấm [[Xác nhận cho món này]]. Bếp tự đề xuất và điền đủ thì khỏi bước này.
+4. Marketing tải ảnh, sửa mô tả lúc nào cũng được.
+5. Đúng ngày mở bán mà đủ ảnh, giá, mô tả, dị ứng, hạn dùng, bảo quản thì bánh tự hiện trên web.
+
+**Lưu ý**
+- Còn thiếu, hay xoá ảnh, chữ sau khi đủ thì bánh chưa hiện, bộ phận đó bị nhắc mỗi sáng. Đủ rồi thì một giờ sau hiện.
+- Hệ thống chỉ bật một lần. Marketing tự bật hoặc tự ẩn thì hệ thống không bật lại.
+- Không muốn bán trên web: bấm [[Không cần]] ở việc web trước ngày mở bán.
+
 ## Kế toán duyệt đề xuất món mới
 Từ khoá: duyệt món mới, tạo mã món, cấp mã, trả lại đề xuất món, mã dự kiến, tiền tố mã, nhiều size
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán | Việc cần làm, dòng Món mới chờ mã | [[Duyệt và tạo mã]] |
+| Kế toán | Việc cần làm, dòng Món mới | [[Duyệt và tạo mã]] |
 
-1. Việc cần làm, chạm dòng Món mới chờ mã. Đổi nhóm nếu cần, xem giá từng size cạnh giá gợi ý và Mã dự kiến.
-2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mỗi size một mã, đặt giá, gắn ảnh, báo Zalo. Phiếu nhiều size thì nút ghi rõ số mã.
-3. Món bán trên web thì bấm [[Đưa lên web]]. Nhiều size thì có nút làm một lần cho tất cả. Sales lên đơn được ngay, không phải đẩy đi đâu.
+1. Việc cần làm, chạm dòng Món mới. Đổi nhóm nếu cần, xem giá từng size cạnh giá gợi ý và Mã dự kiến.
+2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mỗi size một mã, đặt giá, gắn ảnh, báo Zalo và ghim thẻ món cho cả công ty. Phiếu nhiều size thì nút ghi rõ số mã.
+3. Món bán trên web thì bấm [[Đưa lên web]]. Nhiều size thì có nút làm một lần cho tất cả. Sales lên đơn được ngay, không phải đẩy đi đâu. Món có thẻ món thì hệ thống tự đưa lên trình biên tập web.
 4. Sai giá hay thiếu thông tin thì bấm [[Trả lại người đề xuất]] và ghi lý do.
 
 **Lưu ý**

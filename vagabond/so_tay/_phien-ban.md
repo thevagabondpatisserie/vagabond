@@ -11,6 +11,38 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1354
+- Món mới tự lên web đúng ngày mở bán
+- Món mới chưa có công thức thì chưa Ra ca
+- Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
+- Việc mở bán món mới: từng bước và phiếu phải mở
+- Món mới: thẻ món, ba câu hỏi và việc mở bán
+- Pâtisserie University: học 3 câu mỗi ca
+- Soạn thông báo, giao việc và nhắc người chưa làm
+- Bảng thông báo ở phân hệ Nhân sự
+Mới: Món mới đủ ảnh, giá, mô tả, dị ứng, hạn dùng, bảo quản thì tự hiện trên web đúng ngày mở bán. | Món mới tự lên web đúng ngày mở bán
+Mới: Đề xuất món mới có thêm phần khách đọc: vị bánh, nhóm dị ứng, hạn dùng, bảo quản, bán ở đâu. Hệ thống gợi ý sẵn. | Món mới tự lên web đúng ngày mở bán
+Mới: Món mới tới hạn mà chưa gửi phiếu công thức thì người phụ trách chưa Ra ca được, có công tắc tắt. | Món mới chưa có công thức thì chưa Ra ca
+Mới: Món mới có mã là tự lên Bảng thông báo của cả công ty, kèm hình, mã, giá, thành phần. Mỗi người trả lời ba câu hỏi nhanh để thuộc món. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Mới: Hệ thống chia việc mở bán cho Bếp, Thu mua, Marketing, Sales theo ngày mở bán, tự đánh dấu việc đã xong và nhắc riêng người phụ trách. | Việc mở bán món mới: từng bước và phiếu phải mở
+Mới: Mỗi việc mở bán chia sẵn từng bước, bấm nút là mở đúng phiếu với món điền sẵn. Thu mua thấy hộp, đế nào thiếu, đặt bao nhiêu, trễ nhất ngày nào. | Việc mở bán món mới: từng bước và phiếu phải mở
+Mới: Thông báo gắn được nút mở thẳng màn cần làm. | Soạn thông báo, giao việc và nhắc người chưa làm
+Mới: Thông báo soạn được chữ đậm, nghiêng, màu, danh sách, hình. Bảng ghim chỉ hiện tiêu đề, bấm vào ra đủ nội dung. | Soạn thông báo, giao việc và nhắc người chưa làm
+Mới: Thông báo ghi được Việc cần làm và Hạn. Tờ ghim lắc khi chưa đọc hoặc sắp tới hạn mà chưa xong. | Bảng thông báo ở phân hệ Nhân sự
+Mới: Người đăng xem được ai chưa đọc, ai chưa xong, ai đang hỏi và nhắc riêng những người đó. | Soạn thông báo, giao việc và nhắc người chưa làm
+Việc Bếp / Kho: Mở thẻ Món mới, bấm Xác nhận để chốt dị ứng, hạn dùng, bảo quản. Chụp phiếu công thức gửi Kế toán trước hạn. | Món mới chưa có công thức thì chưa Ra ca
+Việc Marketing: Tải ảnh, sửa mô tả món mới ở trình biên tập web, không cần canh ngày để bật. | Món mới tự lên web đúng ngày mở bán
+Việc Kế toán / Thu mua: Duyệt phiếu công thức món mới Bếp gửi từ hôm trước trước khi Ra ca. | Món mới chưa có công thức thì chưa Ra ca
+Việc Sales / Quầy: Mở thẻ Món mới trên Bảng thông báo, trả lời 3 câu hỏi. Nếm thử, mở bán trên GrabFood và ShopeeFood rồi bấm Đã xong. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Bếp / Kho: Mở thẻ Món mới, trả lời 3 câu hỏi. Lập phiếu đề xuất thì chọn thêm Ngày mở bán. Nhập đủ công thức là hệ thống tự đánh dấu. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Marketing: Mở thẻ Món mới, trả lời 3 câu hỏi. Có ảnh, bật bánh trên web, lên bài đăng là hệ thống tự đánh dấu. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Kế toán / Thu mua: Thu mua mở thẻ Món mới, bấm Lập yêu cầu mua cho hộp, đế còn thiếu, hàng về thì bấm Đã xong. Kế toán duyệt mã như cũ, thẻ tự ghim. | Việc mở bán món mới: từng bước và phiếu phải mở
+Việc Sales / Quầy: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Bếp / Kho: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Marketing: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Kế toán / Thu mua: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+
 ## v1353
 - Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
 - Web đặt bánh: tin Zalo kèm link giao hàng cho khách

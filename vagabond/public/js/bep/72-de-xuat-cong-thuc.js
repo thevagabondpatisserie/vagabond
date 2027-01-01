@@ -246,8 +246,10 @@ function dxDem(dl) {
   return { khop: khop, cho: cho };
 }
 
-function dxMoi() {
-  DX.f = { name: '', loai: 'Mới', ten_banh: '', trang_thai: 'Nháp', du_lieu: { sizes: [], dong: [] }, ma_tp: {}, gia: {}, thieu_gia: [],
+/* san: {ten_banh, sizes} điền sẵn khi mở từ việc mở bán món mới. */
+function dxMoi(san) {
+  san = san && san.ten_banh ? san : { ten_banh: '', sizes: [] };
+  DX.f = { name: '', loai: 'Mới', ten_banh: san.ten_banh, trang_thai: 'Nháp', du_lieu: { sizes: san.sizes, dong: [] }, ma_tp: {}, gia: {}, thieu_gia: [],
     quyen: { sua: 1, duyet: ctGhiSoDuoc() ? 1 : 0 } };
   DX.goiY = {};
   go(function () { return scrDxSua(''); });

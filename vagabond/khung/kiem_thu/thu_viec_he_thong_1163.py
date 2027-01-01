@@ -31,9 +31,9 @@ def _bat(**cd):
 
 @ca("v1163: tám việc, khoá được đúng ba, v1334 thêm đếm bánh; cài mới là khoá 4, nhắc 5; ba việc Sales của v1229 tắt sẵn; chưa có mốc thì coi như tắt")
 def _cai_dat():
-	la("chín việc, giấy bếp, ba việc Sales; cài mới khoá bốn", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.MAC_KHOA), set(ht.NGUON) == set(ht.MA)), (10, ["chot_ket", "dem_banh", "giao_hang", "nhan_hang"], True))
+	la("mười việc, giấy bếp, ba việc Sales; cài mới khoá năm", (len(ht.MA) - len(ht.MA_SALES), sorted(ht.MAC_KHOA), set(ht.NGUON) == set(ht.MA)), (11, ["chot_ket", "cong_thuc_moi", "dem_banh", "giao_hang", "nhan_hang"], True))
 	md = ht.lay(ht.mac_dinh(BG))
-	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [0] + [1] * 5 + [2] * 4)
+	la("mặc định", sorted(x["che_do"] for ma, x in md.items() if ma not in ht.MA_SALES), [0] + [1] * 5 + [2] * 5)
 	la("giấy bếp và việc Sales tắt cho tới khi bật", [md[ma]["che_do"] for ma in ("giay_bep",) + ht.MA_SALES], [0] * 4)
 	la("chưa bật bao giờ", {x["che_do"] for x in ht.lay(None).values()} | {x["che_do"] for x in cv.lay_cai_dat({})["he_thong"].values()}, {0})
 	la("thiếu mốc là tắt, chế độ lạ là tắt; v1351 việc nào cũng khoá được",
