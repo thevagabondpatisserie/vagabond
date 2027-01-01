@@ -21,6 +21,7 @@ GOC = Path(__file__).resolve().parents[3]
 
 
 def chon_mo_dun():
+	return ["thu_mon_moi_web_1334"]  # nhánh thử tạm, không merge
 	tay = [t.strip() for t in os.environ.get("VGB_CA_SOM", "").split(",") if t.strip()]
 	if tay:
 		return tay

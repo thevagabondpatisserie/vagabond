@@ -199,3 +199,83 @@ def _ban_va():
 		cv.cai_dat_luu({"he_thong": {"cong_thuc_moi": 0}}, 5)
 		bv.execute()
 		la("đã tắt thì để tắt", (cv.cai_dat()["he_thong"]["cong_thuc_moi"]["che_do"], cv._ban()), (0, 6))
+
+
+# ---- NHÁNH THỬ TẠM, KHÔNG MERGE: cố tình làm hỏng từng chỗ, ca phải đỏ.
+def _bang_hong():
+	N = M._Nguoi
+	return [
+		("giu", ht, "_cong_thuc_moi", '"creation": [">=", tu], ', ""),
+		("giu", ht, "_cong_thuc_moi", '"bo": ["is", "not set"]}', "}"),
+		("giu", ht, "_cong_thuc_moi", "if str(v.han) <= b.nay:", "if True:"),
+		("giu", ht, "_cong_thuc_moi", "if b.user in ng.lo(v, phu_trach=1):", "if True:"),
+		("giu", ht, "_cong_thuc_moi", " and not U.da_gui_cong_thuc(mon)", ""),
+		("giu", ht, "_cong_thuc_moi", ' and _la_bp(b, "Kế toán")', ""),
+		("giu", ht, "_cong_thuc_moi", "VAI_QLCT in b.vai and ", ""),
+		("giu", ht, "_cong_thuc_moi", " and str(p.modified)[:10] < b.nay", ""),
+		("giu", ht, "_cong_thuc_moi", "if p.trang_thai in (D.TT_CHO, D.TT_DA_TAO) and", "if"),
+		("giu", ht, "_cong_thuc_con", '"bo": ["is", "not set"]}', "}"),
+		("giu", ht, "_cong_thuc_con", " and not U.da_gui_cong_thuc(M.du_lieu(t.mon))", ""),
+		("giu", ht, "_cong_thuc_con", ', "trang_thai": ["in", [D.TT_CHO, D.TT_DA_TAO]]', ""),
+		("giu", U, "da_gui_cong_thuc", "if p.trang_thai in (D.TT_CHO, D.TT_DA_TAO, D.TT_XONG)", ""),
+		("giu", U, "da_gui_cong_thuc", "and all(", "and any("),
+		("giu", U, "phieu_cong_thuc", ', "loai": ["!=", D.LOAI_DIEU_CHINH]', ""),
+		("giu", N, "lo", "return [v.nguoi]", "pass"),
+		("bat", MW, "bat", "getdate(t.han) > getdate() or ", ""),
+		("bat", MW, "bat", " or thieu(mon, bg)", ""),
+		("bat", MW, "bat", '"may_thoi_luc": now_datetime()', '"may_thoi_luc": None'),
+		("bat", MW, "thieu", "if an:", "if False:"),
+		("bat", MW, "thieu", "if chua or", "if"),
+		("bat", MW, "lo_mot", "thoi(mon)\n\t\treturn None", "pass"),
+		("cu", MW, "_tu_lo", ' or bg.get("trang_thai") == W.CHO_ANH or bool(bg.get("dua_luc") and str(bg["dua_luc"])[:19] >= str(tu_luc)[:19])', " or True"),
+	]
+
+
+@ca("THỬ TẠM: làm hỏng từng chỗ")
+def _lam_hong():
+	import inspect
+	import textwrap
+
+	ham = {"giu": _giu, "bat": _tu_bat, "cu": _banh_cu}
+
+	def chay(k):
+		n = len(nen._LOI)
+		frappe.db.savepoint("thu_hong")
+		try:
+			ham[k]()
+		except Exception as e:
+			nen._LOI.append("nổ %s: %s" % (type(e).__name__, str(e)[:150]))
+		frappe.db.rollback(save_point="thu_hong")
+		frappe.clear_cache()
+		ra = nen._LOI[n:]
+		del nen._LOI[n:]
+		return ra
+
+	kq = []
+	for k in ham:
+		kq.append("NGUYÊN BẢN %s: %s" % (k, chay(k) or "đạt"))
+	for i, (k, noi, ten, cu, moi) in enumerate(_bang_hong(), 1):
+		goc = getattr(noi, ten)
+		nguon = textwrap.dedent(inspect.getsource(goc))
+		if nguon.count(cu) != 1:
+			kq.append("%d KHÔNG KHỚP %s %s" % (i, ten, nguon.count(cu)))
+			continue
+		cho = vars(inspect.getmodule(goc))
+		giu = cho.get(ten)
+		exec(compile(nguon.replace(cu, moi), "hong", "exec"), cho)
+		ham_hong = cho[ten]
+		if giu is None:
+			del cho[ten]
+		else:
+			cho[ten] = giu
+		setattr(noi, ten, ham_hong)
+		try:
+			r = chay(k)
+		finally:
+			setattr(noi, ten, goc)
+		kq.append("%d %s %s [%s] %s" % (i, "BẮT ĐƯỢC" if r else "LỌT", ten, cu[:60].replace("\n", " "), str(r[:1])[:220]))
+	for k in ham:
+		kq.append("NGUYÊN BẢN SAU %s: %s" % (k, chay(k) or "đạt"))
+	for x in kq:
+		print("THUHONG " + x, flush=True)
+	nen._LOI.append("thử tạm xong, cố ý đỏ để dừng sớm")
