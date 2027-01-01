@@ -238,6 +238,7 @@ function dungMan(tuyChon) {
   };
   that.window = that;
   require('./loc_gon_that.js')(that);
+  that.vgbManNay = function () { return function () { return true; }; }; that.tcCo = function () { return true; }; /* v1337: vỏ app thật có sẵn hai hàm này. */
   vm.runInNewContext(NEN_HAM, that, { filename: '00-nen.js' });
   vm.runInNewContext(SRC, that, { filename: '53-gia-von-tam.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, hoi: hoi, bao: bao };
