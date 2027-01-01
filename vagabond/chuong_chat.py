@@ -97,7 +97,7 @@ def _cho_tu(bay_gio, chi_ht=None, chu_rieng=None):
 		where """ + H.t.DK_CHUA_DOC + """ and ifnull(h.luu_tru, 0) = 0 and h.kenh in %(kenh)s and h.han_nhan > %(nay)s
 			and h.khach_nhan_cuoi > %(tu)s
 			and m.luc > ifnull((select max(r.luc) from `tabVagabond Tin Nhan` r where r.hoi_thoai = h.name
-				and r.chieu = 'Ra' and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')
+				and """ + H.t.DK_TIEM_DAP + """), '2000-01-01')
 			""" + loc + " group by h.name", {"kenh": tuple(kenh), "chi": tuple(chi_ht or ()), "chu": chu_rieng, "nay": bay_gio, "tu": bay_gio - datetime.timedelta(hours=24)}) if r[0]]
 
 

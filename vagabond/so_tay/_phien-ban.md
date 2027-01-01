@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1372
+- Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+Sửa: Facebook, Zalo tự bật thẻ xin địa chỉ hay câu chào thì khách vẫn nằm ở Chưa trả lời, chuông vẫn nhắc. Trước đây khách biến mất khỏi danh sách chờ. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+Việc Sales / Quầy: Mở Madeleine, xem lọc Chưa trả lời và Hết giờ nhắn: có khách mấy ngày qua bị ẩn nay hiện lại. Hết giờ nhắn thì gọi điện. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn
