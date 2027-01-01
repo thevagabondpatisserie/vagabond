@@ -442,16 +442,22 @@ def _luot():
 
 @frappe.whitelist()
 def doc_link(chu=None, name=None):
-	"""Đọc câu chia sẻ chuyến xe Sales vừa dán. Không ghi gì, không mở link.
+	"""Đọc câu chia sẻ chuyến xe Sales vừa dán. Không ghi gì vào đơn.
 
+	cuoc: mã cuốc, cước, các điểm giao đọc từ link (mới có GreenSM), None khi hãng chưa cho đọc: Sales chụp màn hình như cũ.
 	trung: đơn KHÁC cuốc đang gắn đúng link này (chép nhầm link chuyến trước), để màn nhắc trước khi khách thấy tài xế của người khác."""
+	from vagabond import link_chuyen, pickup
+
 	_kiem_quyen()
 	kq = tach_link(chu)
-	kq["trung"] = []
+	kq.update(trung=[], cuoc=None)
 	if kq["link"] and name:
 		nhom = frappe.db.get_value("Van Don", name, "cuoc_ngoai")
 		kq["trung"] = [d.ma_don or d.name for d in frappe.get_all("Van Don", filters={"tracking_url": kq["link"], "name": ["!=", name], "ngay_giao": [">=", add_days(nowdate(), -30)]},
 			fields=["name", "ma_don", "cuoc_ngoai"], order_by="name desc", limit_page_length=50) if not (nhom and d.cuoc_ngoai == nhom)][:5]
+		v = doc_tra_loi(link_chuyen.chuyen(kq["link"]))
+		if v:
+			kq["cuoc"] = dien_san(frappe.get_doc("Van Don", name), v, pickup.ds())
 	return kq
 
 

@@ -108,6 +108,17 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     var k = napMan(); await k.mo('Grab'); k.link = { link: 'https://la.example/x', hang: '', ma: 'KHAC123' }; k.go('cxMa', 'TUGO1'); k.go('cxLink', 'https://la.example/x');
     await k.g.document.getElementById('cxLink').onchange(); await nghi(); la([k.o('cxMa'), /Kiểm lại trước khi lưu/.test(k.chu())], ['TUGO1', true]);
   });
+  await ca('dán link GreenSM: máy chủ đọc được chuyến thì điền mã, cước, đơn đi chung; giữ mã giảm giá đã gõ; link của đơn khác thì KHÔNG điền', async function () {
+    var L = 'https://gia.greensm.com/a', cuoc = { hang: 'GreenSM', ma: 'GIA0009', ma_giam: '', giam: null, tra: 0, da_huy: 0, diem_lay: 'TCV', diem: [{ dia_chi: '1 Đường Giả', km: 1, don: ['VD-1'], gan: [] }, { dia_chi: '2 Đường Giả', km: 3, don: ['VD-2'], gan: [] }] };
+    var dan = async function (sua) { var m = napMan(); await m.mo('GreenSM'); m.go('cxMaGiam', 'GIAM5'); m.khay = L; m.link = Object.assign({ link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: cuoc }, sua); await m.bam('[data-cxdan]'); return m; };
+    var m = await dan(); la([m.o('cxMa'), m.o('cxTra'), m.o('cxMaGiam')], ['GIA0009', '0', 'GIAM5']);
+    la([/không cần chụp màn hình/.test(m.chu()), /cước 0 đ, 2 điểm giao/.test(m.chu())], [true, true]);
+    await m.luu(); la(m.ghi()[0][1].du.don, [{ name: 'VD-1', km: 1 }, { name: 'VD-2', km: 3 }]); la([m.ghi()[0][1].du.diem_lay, m.ghi()[0][1].du.link, m.hoi.length], ['TCV', L, 0]);
+    var k = await dan({ trung: ['D9'] }); la([k.o('cxMa'), /đang gắn cho đơn D9/.test(k.chu())], ['', true], 'link đơn khác');
+    var n = await dan({ cuoc: null }); la([n.o('cxMa'), /chụp màn hình cuốc xe rồi đưa vào/.test(n.chu())], ['', true], 'hãng không cho đọc thì vẫn mời chụp');
+    var t = napMan(); await t.mo('GreenSM'); t.link = { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: Object.assign({}, cuoc, { tra: null }) }; t.go('cxTra', '5000'); t.khay = L; await t.bam('[data-cxdan]');
+    la([t.o('cxTra'), /không cần chụp/.test(t.chu())], ['5000', true], 'link không có cước thì giữ số đã gõ');
+  });
   await ca('trang đặt xe của hãng: Grab, Lalamove có nút mở đúng trang, hãng khác không có; chép địa chỉ, số điện thoại đúng đơn', async function () {
     var m = napMan(), web = function () { return m.khung.querySelectorAll('[data-cxweb]').map(function (x) { return x.getAttribute('href'); }); };
     await m.mo('Grab'); la(web(), ['https://express.grab.com/']); await m.bam('[data-cxhang="Lalamove"]'); la(web(), ['https://web.lalamove.com/']);

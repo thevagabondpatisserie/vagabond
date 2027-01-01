@@ -17,6 +17,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
 Mới: Đặt Be, Grab, Green trên app của hãng rồi chụp màn hình: hệ thống đọc mã cuốc, mã giảm giá, cước, tự chia cho từng đơn khi cuốc có nhiều điểm. | Ghi cuốc xe đặt trên app của hãng
 Mới: Dán link chia sẻ chuyến xe vào đơn, trang đơn của khách hiện nút Theo dõi tài xế cả với Be, Grab. | Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link chuyến GreenSM là tự có mã cuốc, cước và các đơn đi chung, không cần chụp màn hình. Khách thấy xe GreenSM trên bản đồ ngay trong trang đơn. | Ghi cuốc xe đặt trên app của hãng
 Mới: Chọn Grab, Lalamove thì có nút mở thẳng trang đặt xe của hãng, đặt xong quay lại dán link bằng một nút. | Ghi cuốc xe đặt trên app của hãng
 Sửa: Màn Gọi xe hết bị cắt chữ, chọn được lấy hàng tại 307/1, 9TCV hay NVHTN. | Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Việc Sales / Quầy: Đặt xe trên app của hãng xong thì bấm Ghi cuốc xe, dán link chia sẻ chuyến, đưa ảnh chụp màn hình vào, xem lại rồi bấm Lưu cuốc xe. Cuốc nhiều đơn chỉ ghi một lần. | Ghi cuốc xe đặt trên app của hãng

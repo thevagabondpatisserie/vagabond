@@ -16,6 +16,7 @@ var ROWS = VD.map(function (v, i) {
 });
 var DL = { 'vagabond.van_don.danh_sach': { message: VD }, 'vagabond.van_don.bo_loc': { message: {} }, 'vagabond.van_don.ds_shipper': { message: [] }, 'vagabond.van_don.ds_diem_pickup': { message: DIEM }, 'vagabond.van_don.dau_chong_nham': { message: { xn: {}, mon: [] } },
   'vagabond.cuoc_ngoai.mo': { message: { don: VD.map(function (v) { return { name: v.name, ma: v.ma_don, khach: v.khach, sdt: v.sdt, dia_chi: v.dia_chi, gio: v.tag_gio, tt: v.trang_thai, ai: '', khoa: 0, cuoc: '', km: 0, phi: 0, thay: {} }; }), diem: DIEM, kenh: 'BE', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: 'SALES' } },
+  'vagabond.cuoc_ngoai.doc_link': { message: { link: 'https://gia.greensm.com/t/1', hang: 'GreenSM', ma: '', trung: [], cuoc: { hang: 'GreenSM', ma: '01GIATHU0000000000000001AB', ma_giam: '', giam: null, tra: 58000, da_huy: 0, diem_lay: 'TCV', diem: [{ dia_chi: VD[0].dia_chi, km: 3.2, don: ['VD-THU-0'], gan: [] }, { dia_chi: VD[1].dia_chi, km: 1.8, don: ['VD-THU-1'], gan: [] }] } } },
   'vagabond.cuoc_ngoai.doc': { message: { hang: 'GreenSM', ma: 'GIATHU0001', ma_giam: 'THU20', giam: 20000, tra: 96000, da_huy: 0, diem_lay: 'TCV', diem: [{ dia_chi: VD[0].dia_chi, km: 3.2, don: ['VD-THU-0'], gan: [] }, { dia_chi: VD[1].dia_chi, km: 1.8, don: ['VD-THU-1'], gan: [] }, { dia_chi: '12 Đường Mẫu, toà nhà Thử', ten: 'Chị Lễ Tân', km: 2.5, don: [], gan: ['VD-THU-2'] }] } },
   upload_file: { message: { file_url: ANH } },
   'vagabond.van_don.gsm_dich_vu': { message: { dang_thu: false, mac_dinh: 1, dich_vu: [{ id: 1, ten: 'Express for partner', addon: [{ id: 10, ten: 'Giao tận tay' }, { id: 11, ten: 'Hàng dễ vỡ, cần giữ thăng bằng trên đường đi', gia: 10000 }] }, { id: 2, ten: 'Van Express', addon: [] }] } },
@@ -53,7 +54,10 @@ function kiem(t) {
 }
 function canh(ten, mo, v) { return { ten: ten, cho: '.gwrap', kiem: kiem, mo: mo, du_lieu: Object.assign({ 'frappe.client.get': { message: v || VD[0] } }, DL) }; }
 function cuon(sel) { return function (t) { return t.evaluate(function (s) { document.querySelector(s).scrollIntoView({ block: 'center' }); }, sel).then(function () { return t.waitForTimeout(300); }); }; }
+async function docLink(t) { await moGhi(t); await t.fill('#cxLink', 'https://gia.greensm.com/t/1'); await t.press('#cxLink', 'Tab'); await t.waitForTimeout(900); }
 module.exports = [
+  canh('doc-link', docLink),
+  canh('doc-link-duoi', async function (t) { await docLink(t); await cuon('[data-cxthem]')(t); }),
   canh('don-hang', async function (t) { await moDon(t); await t.evaluate(function () { document.querySelector('[data-sddthe]').scrollIntoView(); }); await t.waitForTimeout(300); }),
   canh('chua-ghi', moCt),
   canh('da-ghi', moCt, DA),

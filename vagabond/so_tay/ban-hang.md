@@ -1640,7 +1640,7 @@ Mỗi đơn giao có một link delivery.thevagabondpatisserie.com/<mã>. Khách
 
 **Lưu ý**
 - Đơn khách tự lấy, điều chuyển nội bộ không có link.
-- Đơn gọi Ahamove, GreenSM: link của tiệm có nút Xem tài xế của hãng.
+- Đơn đi xe của hãng: link của tiệm có nút Xem tài xế của hãng. Xe GreenSM hiện luôn trên bản đồ.
 - Tin Đã phân công giao, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
 - Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
@@ -1654,8 +1654,8 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 **Các bước**
 1. Bấm [[Phân công giao hàng]], chọn hãng xe, màn Ghi cuốc xe tự mở. Để sau thì bấm [[Ghi cuốc xe]] trên thẻ đơn.
 2. Đặt xe trên app của hãng. Grab, Lalamove có nút Mở trang đặt xe để đặt trên web. Bấm Chia sẻ để chép link, chụp màn hình cuốc.
-3. Bấm [[Dán link vừa chép]]. Khách mở link đơn của mình sẽ thấy nút Theo dõi tài xế.
-4. Bấm [[Chụp hoặc chọn ảnh cuốc xe]]. Hệ thống tự điền hãng, mã cuốc, mã giảm giá, cước, điểm lấy hàng.
+3. Bấm [[Dán link vừa chép]]. Link GreenSM tự điền mã cuốc, cước, các đơn đi chung, chỉ gõ thêm mã giảm giá rồi sang bước 6. Khách xem được tài xế trên link đơn.
+4. Hãng khác: bấm [[Chụp hoặc chọn ảnh cuốc xe]], hệ thống tự điền mã cuốc, mã giảm giá, cước.
 5. Cuốc nhiều điểm: hệ thống tự thêm đơn đi chung. Điểm chưa rõ thì bấm [[Chọn đơn]].
 6. Xem lại, bấm [[Lưu cuốc xe]]. Mọi đơn trong cuốc chuyển Đang giao.
 

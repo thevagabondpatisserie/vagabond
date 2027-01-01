@@ -3,7 +3,7 @@ app mới áp được mã giảm giá, một cuốc hay nối nhiều điểm. 
 
 import random
 
-from vagabond import cuoc_ngoai as cn, greensm
+from vagabond import cuoc_ngoai as cn, greensm, link_chuyen as lc
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 
@@ -176,3 +176,80 @@ def _():
 	cau = cn.cau_da_doi([d("A", ma_don="D1"), d("C", ma_don="D3")], ["A"])
 	dung("nói rõ đơn sắp bị bỏ", "gồm đơn D1, D3" in cau and "bỏ đơn D3 khỏi cuốc" in cau and "50.000 đ" in cau)
 	dung("không bỏ đơn nào thì không nói", "bỏ đơn" not in cn.cau_da_doi([d("A")], ["A"]))
+
+
+def _chuyen(diem, **them):
+	return dict({"id": "GIA0000000001", "status": "IN PROCESS", "distance": 6, "fee": {"display": 50000, "total_pay": 42000}, "path": [
+		dict({"type": t, "name": n, "address": o, "address_note": "", "latitude": la_, "longitude": 106.0}) for t, n, o, la_ in diem]}, **them)
+
+
+@ca("v1340 đọc link GreenSM: mã, cước, điểm lấy, từng điểm giao, km chia theo chặng; thiếu toạ độ thì để trống; dữ liệu lạ thì None")
+def _():
+	D = [("PICK UP", "Bếp", "1 Bếp Giả", 10.0), ("DROP OFF", "Khách A", "1 Đường Giả", 10.1), ("DROP OFF", "Khách B", "2 Đường Giả", 10.3)]
+	r = cn.doc_tra_loi(lc.doc_chuyen(_chuyen(D)))
+	la("mã, cước, hãng", (r["hang"], r["ma"], r["tra"], r["giam"], r["da_huy"], r["diem_lay"]), ("GreenSM", "GIA0000000001", 42000, None, 0, "1 Bếp Giả"))
+	la("điểm giao và km", [(d["ten"], d["dia_chi"], d["km"]) for d in r["diem"]], [("Khách A", "1 Đường Giả", 2.0), ("Khách B", "2 Đường Giả", 4.0)])
+	la("một điểm: cả quãng đường", cn.doc_tra_loi(lc.doc_chuyen(_chuyen(D[:2])))["diem"][0]["km"], 6.0)
+	la("thiếu toạ độ: không đoán km", [d["km"] for d in cn.doc_tra_loi(lc.doc_chuyen(_chuyen([D[0], D[1], ("DROP OFF", "B", "2 Đường Giả", None)])))["diem"]], [cn.so_km(None)] * 2)
+	la("chuyến đã huỷ", cn.doc_tra_loi(lc.doc_chuyen(_chuyen(D, status="CANCELLED")))["da_huy"], 1)
+	la("cước 0 đồng khác chưa có cước", [cn.doc_tra_loi(lc.doc_chuyen(_chuyen(D, fee=f)))["tra"] for f in ({"total_pay": 0}, {}, None)], [0, None, None])
+	la("dữ liệu lạ", [lc.doc_chuyen(x) for x in (None, [], {}, {"id": "<b>"}, _chuyen([]), _chuyen(D[:1]))], [None] * 6)
+
+
+@ca("v1340 chỉ gọi đúng địa chỉ của GreenSM: link miền khác, mã lạ, http, tên miền giả thì KHÔNG gọi ra ngoài")
+def _():
+	la("đúng link", lc.ma_chia_se("https://tracking.greensm.com/Gia123?x=1"), "Gia123")
+	goi, cu = [], lc._goi
+	lc._goi = lambda d: goi.append(d)
+	try:
+		for u in ("", None, "http://tracking.greensm.com/Gia123", "https://tracking.greensm.com.la.example/Gia123", "https://la.example/tracking.greensm.com/Gia123", "https://a@tracking.greensm.com/Gia123",
+				"https://tracking.greensm.com/../Gia123", "https://tracking.greensm.com/Gia123/locations", "https://tracking.greensm.com/Gia%2F12", "https://gia.be.com.vn/t/1"):
+			la("không đọc %s" % u, (lc.chuyen(u), lc.vi_tri(u)), (None, None))
+		la("không lần nào gọi ra ngoài", goi, [])
+	finally:
+		lc._goi = cu
+
+
+@ca("v1340 vị trí tài xế: lấy lần mới nhất, đổi sang giờ Việt Nam; quá 10 phút thì bỏ; hai trang của khách cùng một ô bản đồ")
+def _():
+	import datetime as dt
+
+	from vagabond import theo_doi_giao_thuan as G, trang_don_thuan as TD
+
+	v = lc.doc_vi_tri({"locations": [{"lat": 10.5, "lng": 106.5, "time": "2027-01-01T04:00:00Z"}, {"lat": 10.61234567, "lng": 106.6, "time": "2027-01-01T04:05:00.123Z"}, {"lat": 0, "lng": 0, "time": "2027-01-01T04:09:00Z"}, {"lat": 10, "lng": 106, "time": "la"}]})
+	la("mới nhất, giờ VN", v, {"lat": 10.61234567, "lng": 106.6, "luc": dt.datetime(2027, 1, 1, 11, 5)})
+	la("không có", [lc.doc_vi_tri(x) for x in (None, {}, {"locations": []}, {"locations": "x"})], [None] * 4)
+	vd = {"trang_thai": "Đang giao", "kenh": "GreenSM", "tracking_url": "https://hang.vi-du.test/x", "ngay_giao": dt.date(2027, 1, 1)}
+	nay = dt.datetime(2027, 1, 1, 11, 10)
+	mong = {"lat": 10.61235, "lng": 106.6, "luc": "11:05"}
+	a = TD.dung_hanh({"da_tra": 1, "ngay": "2027-01-01"}, vd, nay, vi_tri_xe=v)["the"]
+	b = G.dung_trang(vd, [], nay, "", v)["the"]
+	la("cùng bản đồ", (a["ban_do"], b["ban_do"]), (mong, mong))
+	la("vẫn còn nút của hãng", (a["link"], b["link"]), (vd["tracking_url"],) * 2)
+	tre = nay + dt.timedelta(minutes=6)
+	dung("cũ thì bỏ", "ban_do" not in TD.dung_hanh({"da_tra": 1, "ngay": "2027-01-01"}, vd, tre, vi_tri_xe=v)["the"] and "ban_do" not in G.dung_trang(vd, [], tre, "", v)["the"])
+	xong = dict(vd, trang_thai="Đã giao", giao_luc=nay)
+	dung("đã giao thì không còn bản đồ", not TD.dung_hanh({"da_tra": 1, "ngay": "2027-01-01"}, xong, nay, vi_tri_xe=v)["the"] and not G.dung_trang(xong, [], nay, "", v)["the"])
+
+
+@ca("v1340 nhiều khách cùng mở: một lần hỏi hãng; hãng không trả lời thì nghỉ rồi mới hỏi lại; bộ nhớ đệm hỏng vẫn mở được trang")
+def _():
+	import types
+
+	import frappe
+
+	kho, goi, han = {}, [], []
+	dem = types.SimpleNamespace(get_value=kho.get, set_value=lambda k, v, expires_in_sec=None: (kho.__setitem__(k, v), han.append(expires_in_sec)))
+	cu, cu_dem, tra = lc._goi, getattr(frappe, "cache", None), [{"locations": [{"lat": 10.5, "lng": 106.5, "time": "2027-01-01T04:00:00Z"}]}]
+	lc._goi, frappe.cache = (lambda d: goi.append(d) or tra[0]), (lambda: dem)
+	try:
+		u = "https://tracking.greensm.com/Gia123"
+		la("hai lượt như nhau", lc.vi_tri(u), lc.vi_tri(u))
+		la("một lần hỏi, đúng địa chỉ", goi, ["/location-handler/v1/public/driver/shared_order/Gia123/locations"])
+		kho.clear(); goi.clear(); tra[0] = None
+		la("không trả lời", (lc.vi_tri(u), lc.vi_tri(u), len(goi)), (None, None, 1))
+		la("thời gian giữ", han, [lc.GIAY_CO, lc.GIAY_KHONG])
+		kho.update({"vgb_vi_tri_xe:Gia123": "hong"})
+		la("đệm hỏng", lc.vi_tri(u), None)
+	finally:
+		lc._goi, frappe.cache = cu, cu_dem

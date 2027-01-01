@@ -80,6 +80,7 @@
   #tt .lon{text-align:center;font-family:var(--vsans);font-weight:400;font-size:42px;line-height:1.02;color:var(--cyan);text-transform:uppercase;margin:28px 0 8px;text-wrap:balance}
   #tt .cau{white-space:pre-line;text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
   #tt .cau b{color:var(--paper);font-weight:600}
+  #tt .ban-do{display:block;width:100%;height:240px;border:0;border-radius:12px;margin-bottom:14px;background:var(--line)}
   #tt .xe{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:16px;line-height:1.4}
   #tt .xe u{flex:0 0 48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);font-weight:600;font-size:20px;line-height:48px;text-align:center;text-decoration:none}
   #tt .xe span{display:block;color:var(--fog);font-size:14px}
@@ -237,6 +238,14 @@
     })();
   }
   /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
+  function linkBanDo(b) { return 'https://maps.google.com/maps?q=' + Number(b.lat) + ',' + Number(b.lng) + '&z=15&output=embed'; }
+  /* Chỉ vị trí xe đổi thì dời bản đồ, không vẽ lại cả trang: khách đang đọc không bị giật. */
+  function doiViTri(d) {
+    var t = k_(d).the || {}, o = $('#ttBanDo'), p = $('#ttXePhu'), moi = t.ban_do && linkBanDo(t.ban_do);
+    if (!moi || !o || !p) return;
+    if (o.getAttribute('src') !== moi) o.setAttribute('src', moi);
+    p.textContent = t.phu;
+  }
   function veHanh(d) {
     tat = !!k_(d).xong && !Number(k_(d).con_tra);
     var k = d.hanh, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
@@ -245,8 +254,9 @@
     [k.the].forEach(function (t) {
       if (!t) return;
       h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Hình ảnh giao hàng">' : '') +
-        '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
-        (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
+        (t.ban_do ? '<iframe class="ban-do" id="ttBanDo" loading="lazy" referrerpolicy="no-referrer" title="Vị trí tài xế trên bản đồ" src="' + linkBanDo(t.ban_do) + '"></iframe>' : '') +
+        '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span id="ttXePhu">' + esc(t.phu) + '</span>' : '') + '</div></div>' +
+        (/^https:\/\//.test(t.link || '') ? '<a class="nut ' + (t.ban_do ? 'phu' : 'chinh') + '" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     });
     h += theDiem(d) + theQua(d);
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
@@ -475,7 +485,7 @@
   /* Một link: đang ở trang trạng thái thì hỏi lại, đổi gì vẽ lại đúng chỗ đó (tài xế vừa nhận, vừa giao xong). */
   var dangTheo = 0, lan = 0, tat = false, dau = '', hetHan = false, hanDem = 0;
   /* So hai lần đọc: bỏ số giây còn lại, không thì lần nào cũng khác và trang vẽ lại liên tục. */
-  function vet(d) { return JSON.stringify(d, function (ten, gt) { return ten === 'con_giay' ? undefined : gt; }); }
+  function vet(d) { return JSON.stringify(d, function (ten, gt) { return ten === 'con_giay' ? undefined : gt && gt.ban_do ? Object.assign({}, gt, { ban_do: 1, phu: '' }) : gt; }); }
   function k_(d) { return (d || {}).hanh || {}; }
   function theoDoi() {
     if (dangTheo) return;
@@ -486,7 +496,7 @@
         if (!d.ok) return;
         /* Khách đang mở trang mà đơn vừa sửa hay link vừa gửi lại: số tiền, mã QR và hạn phải theo lần gửi mới. */
         var moi = vet(d), giay = k_(d).con_giay, hanMoi = k_(d).man === 'tra' && typeof giay === 'number' && giay > 0 && Math.abs(Date.now() + giay * 1000 - hanDem) > 120000;
-        if (moi === dau && !hanMoi && !(hetHan && k_(d).man === 'tra')) return;
+        if (moi === dau && !hanMoi && !(hetHan && k_(d).man === 'tra')) { doiViTri(d); return; }
         dau = moi;
         $('#ttBang').innerHTML = '';
         ve(d);

@@ -8,7 +8,7 @@ import json
 import frappe
 from frappe.utils import add_days, nowdate
 
-from vagabond import chong_nham, cuoc_ngoai, van_don
+from vagabond import chong_nham, cuoc_ngoai, link_chuyen, van_don
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _bi_chan, _don, _la_nguoi, _nguoi
 
@@ -60,6 +60,17 @@ def _nhieu_diem():
 			la("link dài không bị cắt " + x, len(_o(x, "tracking_url")[0]), 224)
 		lk = _o(a, "tracking_url")[0]
 		la("link đã gắn cuốc khác thì báo, cùng cuốc thì không", (len(cuoc_ngoai.doc_link(lk, d)["trung"]), cuoc_ngoai.doc_link(lk, b)["trung"]), (3, []))
+		goi, cu = [], link_chuyen._goi
+		diem = [{"type": t, "name": n, "address": o, "latitude": 10 + i, "longitude": 106} for i, (t, n, o) in enumerate((("PICK UP", "Bếp", "1 Bếp Giả"), ("DROP OFF", "Khách Giả", "9 Đường Không Có")))]
+		link_chuyen._goi = lambda duong: goi.append(duong) or {"id": "GIA0000001", "path": diem, "distance": 4, "fee": {"total_pay": 29000}}
+		try:
+			lx = cuoc_ngoai.doc_link("https://tracking.greensm.com/Gia123", d)
+			la("đọc link GreenSM ra cuốc, không ghi gì vào đơn", (lx["cuoc"]["ma"], lx["cuoc"]["tra"], lx["cuoc"]["diem"][0]["don"], _o(d, "booking_id", "tracking_url")), ("GIA0000001", 29000, [d], ["", ""]))
+			la("link hãng khác thì không hỏi ra ngoài", (cuoc_ngoai.doc_link(lk, d)["cuoc"], len(goi)), (None, 1))
+			link_chuyen._goi = lambda duong: None
+			la("hãng không trả lời: vẫn có link", (cuoc_ngoai.doc_link("https://tracking.greensm.com/Gia123", d)["cuoc"], cuoc_ngoai.doc_link("https://tracking.greensm.com/Gia123", d)["hang"]), (None, "GreenSM"))
+		finally:
+			link_chuyen._goi = cu
 		la("đơn không chọn giữ nguyên", _o(d, "booking_id", "kenh", "trang_thai"), ["", "Shipper nội bộ", "Chờ giao"])
 		van_don.gan_shipper(b, giao)
 		la("đơn rời cuốc sạch dấu", _o(b, "cuoc_ngoai", "booking_id", "cuoc_tong", "phi_giao", "shipper"), ["", "", "", "", giao])

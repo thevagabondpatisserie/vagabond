@@ -163,6 +163,10 @@ document.addEventListener("click", function (ev) {
   MO = k === "quay" ? "" : k;
   veLaiXn();
 });
+function banDo(t, ten) {
+  return t.ban_do ? '<div class="ban-do"><iframe loading="lazy" referrerpolicy="no-referrer" title="' + ten + '" src="https://maps.google.com/maps?q=' +
+    Number(t.ban_do.lat) + ',' + Number(t.ban_do.lng) + '&z=15&output=embed"></iframe><div class="cap"><i></i>Vị trí cập nhật lúc ' + e(t.ban_do.luc) + '</div></div>' : '';
+}
 function ve(d) {
   var w = document.getElementById("w");
   if (d.khong_co) { w.innerHTML = trong("Không tìm thấy đơn", "Link này không đúng hoặc đã bị đổi. Quý khách nhắn The Vagabond để được gửi lại link."); return; }
@@ -175,14 +179,10 @@ function ve(d) {
     h += '<div class="the"><img class="anh-giao" src="/theo-doi/' + MA + '/anh" alt="Ảnh chụp giao hàng thành công">' +
       '<div class="sp"><div class="t"><div>Ảnh chụp giao hàng thành công</div><div>' + e(t.phu) + '</div></div></div></div>';
   } else if (t && t.loai === "hang_xe") {
-    h += '<div class="the"><div class="sp"><div class="av">' + e(t.hang.slice(0, 1)) + '</div><div class="t"><div>Tài xế ' + e(t.hang) + '</div>' +
-      '<div>' + (t.link ? 'Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.' : 'Tài xế đang mang bánh tới địa chỉ nhận.') + '</div></div></div></div>';
+    h += '<div class="the">' + banDo(t, 'Vị trí tài xế ' + e(t.hang)) + '<div class="sp"><div class="av">' + e(t.hang.slice(0, 1)) + '</div><div class="t"><div>Tài xế ' + e(t.hang) + '</div>' +
+      '<div>' + (t.ban_do ? 'Vị trí tự cập nhật trong lúc giao.' : t.link ? 'Bấm nút dưới để xem tài xế trên bản đồ của ' + e(t.hang) + '.' : 'Tài xế đang mang bánh tới địa chỉ nhận.') + '</div></div></div></div>';
   } else if (t && t.loai === "nguoi") {
-    h += '<div class="the">';
-    if (t.ban_do) {
-      h += '<div class="ban-do"><iframe loading="lazy" referrerpolicy="no-referrer" title="Vị trí nhân viên giao hàng" src="https://maps.google.com/maps?q=' +
-        t.ban_do.lat + ',' + t.ban_do.lng + '&z=15&output=embed"></iframe><div class="cap"><i></i>Vị trí cập nhật lúc ' + e(t.ban_do.luc) + '</div></div>';
-    }
+    h += '<div class="the">' + banDo(t, 'Vị trí nhân viên giao hàng');
     h += '<div class="sp"><div class="av">' + e(t.chu_cai) + '</div><div class="t"><div>' + e(t.ten) +
       '<span class="nhan2">' + e(t.nhan) + '</span></div>' + (t.phu ? '<div>' + e(t.phu) + '</div>' : '') + '</div></div></div>';
   }
