@@ -160,6 +160,10 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     var k = napMan(); k.doc = NHAM; await k.mo('BE'); await k.bam('[data-cxchup]'); await nghi(); await k.bam('[data-cxvan]'); await k.luu();
     la([k.ghi()[0][1].name, k.ghi()[0][1].du.ma, k.ghi()[0][1].du.don.length, k.hoi.length], ['VD-1', 'GIA0022', 2, 0]);
   });
+  await ca('v1362 mất mạng lúc mở đơn đích: mở lại đơn đó thì link, mã còn nguyên', async function () {
+    var m = napMan(); await m.mo('BE'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi(); var api = m.g.api; m.g.api = function () { return Promise.reject(new Error('mất mạng')); };
+    await m.bam('[data-cxchuyen]'); la(/mất mạng/.test(m.chu()), true); m.g.api = api; await m.g.scrVdCuoc('VD-2', 'BE'); await nghi(); la(m.o('cxMa'), 'GIA0022');
+  });
   await ca('v1362 đơn đúng đã ghi cuốc khác: chuyển sang thì báo sẽ thay, chưa lưu gì', async function () {
     var m = napMan(); await m.mo('BE'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi();
     m.may.cuoc = { nhom: 'CX-9', ma: 'GIACU', ma_giam: '', giam: 0, tra: 1000, don: ['VD-2'], anh: [], link: '' };
@@ -197,6 +201,12 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     }
     var k = napMan(); await k.mo('GreenSM'); k.khay = LX; k.link = linkTra(NHAM); await k.bam('[data-cxdan]'); k.doc = DUNG; await k.bam('[data-cxchup]'); await nghi(); await k.bam('[data-cxchuyen]'); await k.luu();
     la([k.ghi()[0][1].name, k.ghi()[0][1].du.link, k.ghi()[0][1].du.anh.length, k.ghi()[0][1].du.ma], ['VD-2', LX, 0, 'GIA0022']);
+  });
+  await ca('v1362 chuyển đơn chỉ mang thứ thuộc đơn đích (Codex #1435): link đơn A, ảnh đơn B thì link ở lại; link B, ảnh C thì ảnh ở lại; link chưa đọc được đi cùng ảnh thì lưu vẫn hỏi', async function () {
+    var ANHC = Object.assign({}, NHAM, { ma: 'GIA0033', lac: ['VD-3'], diem: [{ dia_chi: '3 Đường Giả', km: 1, don: ['VD-3'], gan: [] }] });
+    var thu = async function (link, anh) { var m = napMan(); await m.mo('GreenSM'); m.khay = LX; m.link = linkTra(link); await m.bam('[data-cxdan]'); m.doc = anh; await m.bam('[data-cxchup]'); await nghi(); await m.bam('[data-cxchuyen]'); await m.luu(); var d = m.ghi()[0][1]; return [d.name, d.du.link, d.du.anh.length, d.du.ma, m.hoi.length]; };
+    la(await thu(DUNG, NHAM), ['VD-2', '', 1, 'GIA0022', 0], 'link A, ảnh B'); la(await thu(NHAM, ANHC), ['VD-2', LX, 0, 'GIA0022', 0], 'link B, ảnh C');
+    la(await thu(NHAM, NHAM), ['VD-2', LX, 1, 'GIA0022', 0], 'link, ảnh cùng của B'); la(await thu(null, NHAM), ['VD-2', LX, 1, 'GIA0022', 1], 'link chưa đọc được');
   });
   await ca('v1362 chiều ngược lại: ảnh nhầm, link đúng thì lưu vẫn hỏi về ảnh; xoá ảnh nhầm là hết hỏi; còn ảnh thì đọc lại; kiểm link lỗi cũng hỏi', async function () {
     var m = napMan(); await m.mo('GreenSM'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi(); m.khay = LX; m.link = linkTra(DUNG); await m.bam('[data-cxdan]');
