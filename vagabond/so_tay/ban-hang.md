@@ -5580,7 +5580,7 @@ Khách nhắn đặt combo thì lên đơn như thường. Đơn ghi từng bán
 
 **Các bước**
 1. Ở mục Món, bấm Thêm món, combo. Combo đang bán đứng đầu danh sách.
-2. Chọn combo, chọn đủ vị khách muốn, bấm [[OK, thêm vào đơn]].
+2. Chọn combo, chọn đủ vị khách muốn, bấm OK, thêm vào đơn.
 3. Xem dòng combo dưới danh sách bánh: ghi số tiền đã giảm.
 4. Khách lấy thêm bộ nữa thì thêm combo lần nữa. Khách đổi ý thì bấm [[Bỏ combo]], bánh của combo đó ra khỏi đơn.
 
