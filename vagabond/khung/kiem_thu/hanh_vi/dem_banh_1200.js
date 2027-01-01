@@ -39,7 +39,7 @@ function nap() {
       var hoi = [];
       if (ten === 'luu_dem') JSON.parse(b.dong).forEach(function (x) {
         var d = a.db.dong.filter(function (y) { return y.ma === x.ma; })[0], t = 0;
-        if (a.lech && a.lech[x.ma] && !x.chac) return hoi.push({ ma: x.ma, ten: d.ten, dem: Number(x.so[d.lo[0].o]) });
+        if (a.lech && a.lech[x.ma] && !x.chac) return hoi.push({ ma: x.ma, ten: d.ten, dem: Number(x.so[d.lo[0].o]), nhac: a.nhac });
         d.lo.forEach(function (l) { l.so = x.so ? Number(x.so[l.o]) : null; t += l.so || 0; });
         d.ket = x.so ? { dem: t, may: MAY[x.ma], lech: t - MAY[x.ma], sau: 0, ly_do: '', luc: '20:15', boi: 'Người Đếm' } : null;
       });
@@ -194,6 +194,9 @@ function nap() {
     a.lech = {}; await a.roi(a.go('BA1', 'dem_sx', '4'));
     la('đếm lại số khác thì lưu, hết câu nhắc', [/Máy 5, đếm 4/.test(a.kq('BA1')), /Chưa lưu/.test(a.kq('BA1'))], [true, false]);
   }
+  a = nap(); a.lech = { BA1: 1 }; a.nhac = 'Câu nhắc hộp.'; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
+  await a.roi(a.go('BA1', 'dem_sx', '0'));
+  la('v1381 câu nhắc của hộp nằm trong câu hỏi, bấm OK vẫn lưu', [/đếm được 0 cái. Câu nhắc hộp./.test(a.hoi[0]), a.ghi().length], [true, 2]);
   a = nap(); a.lech = { BA1: 1 }; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
   await a.bam(a.lop().querySelector('[data-het]'));
   la('ghi 0 hàng loạt: món thường vào luôn, món lệch hẳn vẫn phải hỏi', [a.hoi.length, a.ghi().map(function (x) { return x.length; }), a.kq('BA1') !== ''], [2, [3, 1], true]);
