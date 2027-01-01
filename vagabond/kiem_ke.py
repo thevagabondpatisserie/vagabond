@@ -402,8 +402,13 @@ def duoc_dem_kho(kho):
 		return True
 	# v1332: ho so nhan su ghi Kho thi dem duoc, du tai khoan ghi bo phan khac. Khong thi vua khong dem duoc
 	# vua khong bi giu Ra ca.
+	return zalo_rieng.ten_phong_ban(_bo_phan_ho_so()) == "Kho"
+
+
+def _bo_phan_ho_so():
+	"""Bo phan HIEN TAI trong ho so nhan su cua nguoi dang dang nhap."""
 	from vagabond import cham_cong
-	return zalo_rieng.ten_phong_ban((cham_cong.toi() or {}).get("bo_phan")) == "Kho"
+	return (cham_cong.toi() or {}).get("bo_phan") or ""
 
 
 def _can_dem_kho(kho):
@@ -456,7 +461,7 @@ def kho_dem_cua_nguoi(bo_phan_hs, bo_phan_tk, ds_kho):
 	return hs
 
 
-def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
+def viec_dem_cua_toi(bo_phan_lich, ds_ngay_ca):
 	"""Viec "Đếm 10 món" cua nguoi dang dang nhap truoc khi Ra ca (anh Viet 28/12/2026: "đưa
 	luôn vào việc phải làm nếu không làm thì không được check out"). Mot nguoi trong bo phan dem la
 	ca bo phan xong. None la khong co viec nay: viec Dem hom nay dang tat, kho khong co mon den han, hay
@@ -471,7 +476,8 @@ def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
 	if (ca != ngay and ca < NGAY_GIU_CA_CU) or not VAI_DEM & set(frappe.get_roles()) or not viec_tu_dong.bat("dem_hom_nay"):
 		return None
 	ds = kho_dem_ngay()
-	kho = kho_dem_cua_nguoi(bo_phan_hs, viec_can_lam._bo_phan(), ds)
+	# Codex #1402: lich xep truoc khi chuyen bo phan con ghi bo phan cu, nen doc ho so hien tai truoc.
+	kho = kho_dem_cua_nguoi(_bo_phan_ho_so() or bo_phan_lich, viec_can_lam._bo_phan(), ds)
 	if not kho or not duoc_dem_kho(kho):
 		return None
 	if ca != ngay and (_phieu_hom_nay(kho, ca) or {}).get("trang_thai") in TRANG_THAI_DA_DEM:

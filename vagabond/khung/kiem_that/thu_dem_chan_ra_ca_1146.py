@@ -62,6 +62,10 @@ def _chan_ra():
 		_gui(nay, bp, [a])
 		la("vào ca không bị chặn", cham("06:05")["loai"], "Vào ca")
 		bi_chan("chưa mở phiếu")
+		# Codex #1402: lịch xếp trước khi chuyển bộ phận còn ghi bộ phận cũ; hồ sơ hiện tại quyết.
+		frappe.db.set_value(cc.DT_LICH, a, "bo_phan", None, update_modified=False)
+		bi_chan("lịch không còn đúng bộ phận")
+		frappe.db.set_value(cc.DT_LICH, a, "bo_phan", bp, update_modified=False)
 		# v1332: các lối vòng. Nghỉ giữa ca sát giờ hết ca, rồi xin bổ sung giờ ra.
 		from vagabond import yeu_cau_ns as yc
 		for ten, ham in (("nghỉ sát giờ", lambda: cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 13:40:00" % nay, y="nghi")),

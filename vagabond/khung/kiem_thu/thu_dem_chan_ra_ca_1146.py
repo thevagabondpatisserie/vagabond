@@ -22,7 +22,7 @@ PASTRY, BAKER, LAB, TONG = "Pastry - Nguyên liệu - TV", "Baker - Nguyên li�
 DS = [BAKER, LAB, TONG, PASTRY]
 
 
-def _toi(hs="Bếp Pastry - TV", tk="", vai=("Kiểm kê viên",), bat=True, phieu=None, mon=10, ngay_ca=(NGAY,), duoc=True):
+def _toi(hs="Bếp Pastry - TV", tk="", vai=("Kiểm kê viên",), bat=True, phieu=None, mon=10, ngay_ca=(NGAY,), duoc=True, hs_nay=""):
 	hoi = []
 
 	def doc_phieu(kho, ngay):
@@ -30,7 +30,7 @@ def _toi(hs="Bếp Pastry - TV", tk="", vai=("Kiểm kê viên",), bat=True, phi
 		return phieu
 	with um.patch.object(kk, "nowdate", lambda: NGAY), um.patch.object(_fr, "get_roles", lambda *a: list(vai), create=True), \
 			um.patch.object(vtd, "bat", lambda ma: bat), um.patch.object(kk, "kho_dem_ngay", lambda: DS), \
-			um.patch.object(vcl, "_bo_phan", lambda *a: tk), um.patch.object(kk, "duoc_dem_kho", lambda k: duoc), \
+			um.patch.object(vcl, "_bo_phan", lambda *a: tk), um.patch.object(kk, "_bo_phan_ho_so", lambda: hs_nay), um.patch.object(kk, "duoc_dem_kho", lambda k: duoc), \
 			um.patch.object(kk, "_phieu_hom_nay", doc_phieu), um.patch.object(kk, "lich_kho", lambda k, n: {"dong": [{}] * mon}):
 		return kk.viec_dem_cua_toi(hs, list(ngay_ca)), hoi
 
@@ -50,6 +50,8 @@ def _theo_ho_so():
 	la("thủ kho, tài khoản ghi Lab", _toi(hs="Kho - TV", tk="Sonneto Lab - TV")[0]["kho"], TONG)
 	la("Baker, tài khoản ghi Kho", _toi(hs="Bếp Baker - TV", tk="Kho - TV")[0]["kho"], BAKER)
 	la("kế toán, tài khoản ghi Bếp Baker", _toi(hs="Kế toán - TV", tk="Bếp Baker - TV")[0], None)
+	la("Codex #1402: lịch xếp lúc còn ở Pastry, nay hồ sơ đã sang Kho", _toi(hs="Bếp Pastry - TV", tk="Kho - TV", hs_nay="Kho - TV")[0]["kho"], TONG)
+	la("lịch cũ ghi Kho, nay đã sang văn phòng", _toi(hs="Kho - TV", tk="Kho - TV", hs_nay="Kế toán - TV")[0], None)
 	la("hồ sơ chưa ghi bộ phận thì theo tài khoản", [_toi(hs=x, tk="Bếp Baker - TV")[0]["kho"] for x in ("", None)], [BAKER, BAKER])
 
 
@@ -95,7 +97,8 @@ def _ca_hom_truoc():
 		ph = {"2027-01-04": hom_qua, "2027-01-05": hom_nay}
 		with um.patch.object(kk, "nowdate", lambda: "2027-01-05"), um.patch.object(_fr, "get_roles", lambda *a: ["Kiểm kê viên"], create=True), \
 				um.patch.object(vtd, "bat", lambda ma: True), um.patch.object(kk, "kho_dem_ngay", lambda: DS), um.patch.object(vcl, "_bo_phan", lambda *a: ""), \
-				um.patch.object(kk, "duoc_dem_kho", lambda k: True), um.patch.object(kk, "lich_kho", lambda k, n: {"dong": [{}] * 10}), \
+				um.patch.object(kk, "duoc_dem_kho", lambda k: True), um.patch.object(kk, "_bo_phan_ho_so", lambda: ""), \
+				um.patch.object(kk, "lich_kho", lambda k, n: {"dong": [{}] * 10}), \
 				um.patch.object(kk, "_phieu_hom_nay", lambda k, n: ph.get(n) and {"trang_thai": ph[n], "so_mon": 10, "da_dem": 1}):
 			d = kk.viec_dem_cua_toi("Kho - TV", [ngay_ca])
 			return d and d["xong"]
