@@ -141,7 +141,7 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False, vi_tri_xe=None):
 				"link": vd.get("tracking_url") or "", "nut": "Theo dõi tài xế"}
 			bd = G.o_ban_do(vi_tri_xe, bay_gio)
 			if bd:
-				the.update(ban_do=bd, phu="Vị trí cập nhật lúc " + bd["luc"], nut="Mở trang theo dõi của " + hang)
+				the.update(ban_do=bd, phu="Vị trí cập nhật lúc " + bd["luc"])
 		elif nguoi_giao:
 			the = {"dau": G.ten_ngan(nguoi_giao), "ten": nguoi_giao, "phu": "Nhân viên giao hàng nội bộ", "link": "", "nut": ""}
 			if co_ban_do and G.ma_hop_le(vd.get("ma_theo_doi")):

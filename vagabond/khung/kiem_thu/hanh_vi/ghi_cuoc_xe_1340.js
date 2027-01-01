@@ -115,7 +115,7 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la([/không cần chụp màn hình/.test(m.chu()), /cước 0 đ, 2 điểm giao/.test(m.chu())], [true, true]);
     await m.luu(); la(m.ghi()[0][1].du.don, [{ name: 'VD-1', km: 1 }, { name: 'VD-2', km: 3 }]); la([m.ghi()[0][1].du.diem_lay, m.ghi()[0][1].du.link, m.hoi.length], ['TCV', L, 0]);
     var k = await dan({ trung: ['D9'] }); la([k.o('cxMa'), /đang gắn cho đơn D9/.test(k.chu())], ['', true], 'link đơn khác');
-    var n = await dan({ cuoc: null }); la([n.o('cxMa'), /chụp màn hình cuốc xe rồi đưa vào/.test(n.chu())], ['', true], 'hãng không cho đọc thì vẫn mời chụp');
+    var n = await dan({ cuoc: null }); la([n.o('cxMa'), /chụp màn hình cuốc xe rồi đưa vào/.test(n.chu()), /chỉ xem được khi xe đang chạy/.test(n.chu()), /chỉ xem được khi/.test(m.chu())], ['', true, true, false], 'link hết hạn thì nói rõ, vẫn mời chụp');
     var t = napMan(); await t.mo('GreenSM'); t.link = { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: Object.assign({}, cuoc, { tra: null }) }; t.go('cxTra', '5000'); t.khay = L; await t.bam('[data-cxdan]');
     la([t.o('cxTra'), /không cần chụp/.test(t.chu())], ['5000', true], 'link không có cước thì giữ số đã gõ');
   });
