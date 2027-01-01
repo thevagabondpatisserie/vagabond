@@ -85,7 +85,8 @@ def dong_mon(ds):
 	for m in ds or []:
 		mt = mo_ta_gon(m.get("mo_ta"))
 		ra.append(" | ".join(x for x in (m.get("ma") or "", m.get("ten") or m.get("ma") or "", tien(m.get("gia")),
-			m.get("nhom") or "", ("Bánh mùa. " if m.get("mua") else "") + (mt or "chưa có mô tả")) if x is not None))
+			m.get("nhom") or "", ("Bánh mùa. " if m.get("mua") else "") + (mt or "chưa có mô tả")
+			+ ((" Nguyên liệu thật: %s." % m["nguyen_lieu"]) if m.get("nguyen_lieu") else "")) if x is not None))
 	return "\n".join(ra)
 
 

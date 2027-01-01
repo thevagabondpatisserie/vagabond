@@ -1051,6 +1051,7 @@
   - Khách hỏi người nhà: "Nếu anh chồng thích vị gì chị cứ báo em ạ", quan tâm tới người khách vừa nhắc.
   - Chưa có món: "mùa này bên em chưa có dâu để làm bánh ạ", nói "chưa" kèm lý do thật.
   - Rượu, dị ứng, hết bánh vẫn nói rõ sự thật, chỉ nói nhẹ đi.
+  - 00:40, hãng chocolate: "Dùng callebaut đấy em, em có thể tự link với dữ liệu mua hàng". Máy nối công thức đang dùng với đơn mua 180 ngày (`nguyen_lieu_mon.py`), chỉ nói hãng có trong đúng bánh đó. Nước là nước của hãng, không phải nơi trồng trái cây.
 
 ## Khách xin đổi giờ giao chỉ hiện trên màn (anh Việt 01/01/2027, v1342)
 - Ô đơn ở màn Đơn hàng, Vận đơn, Xếp tuyến nhấp nháy viền đỏ và nhãn nói đúng thứ khách xin đổi (giờ giao, địa chỉ), tới khi Sales bấm Đã báo lại khách. Tên nút phải nói được việc người bấm vừa làm. Không nhắn nhóm, không nhắn riêng từng người, không dựng chỗ chặn.

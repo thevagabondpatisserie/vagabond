@@ -5077,13 +5077,14 @@ Từ khoá: skill, trí nhớ, skill và trí nhớ, tư liệu mới, trợ lý
 
 **Các bước**
 1. Quản lý Sales bật công tắc Skill và trí nhớ, bấm [[Lưu cài đặt]]. Mặc định tắt.
-2. Bật rồi thì trợ lý trả lời theo skill rút từ cách Sales nhắn khách: câu ngắn, hỏi một ý, không hẹn "kiểm rồi báo lại". Trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món. Khách phân vân, chê giá hay cần suy nghĩ thì trợ lý nói theo cách chăm khách của nhà bánh cao cấp: nhắc đúng điều khách kể, đưa hai mẫu và nói nên chọn mẫu nào, không giục, không tự giảm giá.
+2. Bật rồi thì trợ lý trả lời theo skill rút từ cách Sales nhắn khách: câu ngắn, hỏi một ý, không hẹn "kiểm rồi báo lại". Trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món. Khách phân vân, chê giá hay cần suy nghĩ thì trợ lý nói theo cách chăm khách của nhà bánh cao cấp: nhắc đúng điều khách kể, đưa hai mẫu và nói nên chọn mẫu nào, không giục, không tự giảm giá. Trợ lý nói hãng chocolate, trái cây của bánh theo công thức và đơn mua.
 3. Sổ tay chia mục: bấm [[Thêm mục]], ghi tên mục (Giao hàng, Dĩa nĩa...) và nội dung. Mục quá 60 ngày chưa sửa có nhãn Cần xem lại.
 4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do.
 
 **Lưu ý**
 - Câu Sales sửa từ bản trợ lý tự thành câu mẫu chờ duyệt mỗi đêm.
 - Câu soạn có lời giục ("sắp hết", "nhanh tay") hay khoe "bán chạy nhất" không bao giờ tự gửi, luôn chờ Sales xem.
+- Bánh chưa có công thức, hoặc đơn mua không ghi Nhãn hiệu, thì trợ lý không nhắc hãng. Muốn trợ lý nói được: bếp lập công thức bánh, Thu mua ghi Nhãn hiệu trên đơn mua.
 - Số điện thoại, số tài khoản, email trong câu mẫu được che.
 
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
