@@ -51,4 +51,4 @@ def _mot_nguon():
 def _pos():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/pos_o_anh_1296.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
 	la(r.stdout[-2000:] + r.stderr[-1000:], r.returncode, 0)
-	dung("đủ 5 ca", "5 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 8 ca", "8 ca dat, 0 ca hong" in r.stdout)
