@@ -238,6 +238,13 @@
   nhập hàng loạt, một nguồn `ma_theo_set.xet`. Mã combo KMCB chỉ do `khuyen_mai.luu_combo` cấp khi combo đã khai đủ
   món. Không áp: Hộp bánh theo mùa (anh chọn 26/12/2026 giữ mã riêng), dịch vụ, khoá học, hàng mua vào, set trà theo
   số người. Mã theo set có từ trước vẫn sửa được.
+
+- **QT-55. Chỉ thu ngân và quản lý tính tiền ở quầy; Ra ca thì màn Tính tiền đăng xuất.** Anh Việt 01/01/2027: "Màn này
+  mà tính tiền được là chỉ để cho thu ngân với lại quản lý thôi nhé" và "bắt bạn đã check out thì nó cũng sẽ tự out luôn
+  ở trên cái màn tính tiền... ca sau mà vào thì phải đăng nhập tiếp", v1372. Anh chọn siết theo tài khoản, không khoá máy,
+  không mã riêng. Một nguồn `cua_tinh_tien.kiem`, chặn ở máy chủ. Xét theo phiên đăng nhập: phiên mở trước lượt Ra ca thì
+  hết quyền, đăng nhập lại là dùng được. Điểm không có quầy (Sales Online) giữ cửa cũ; kế toán xem, đối soát và xử lý
+  bill ngày trước.
 - **QT-49. Máy đề xuất lịch, người phụ trách gửi.** Anh Việt chọn "Nút đề xuất + báo ngày bận" 30/12/2026, v1234, thay lịch
   tự lặp vì "mỗi tuần mỗi khác hết". Máy chỉ ghi Nháp, KHÔNG tự gửi, không đụng ca xếp tay và ca đã gửi.
   - Cửa hàng chốt cùng ngày: "Nhân viên đăng ký lịch trễ nhất tối thứ 6"; "Thu ngân off. MOD mở ca"; "làm tối rồi làm sáng

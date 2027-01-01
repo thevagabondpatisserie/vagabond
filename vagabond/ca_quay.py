@@ -52,6 +52,7 @@ import re
 import frappe
 from frappe.utils import cint, flt, get_datetime, now_datetime, nowdate
 
+from vagabond import cua_tinh_tien
 from vagabond import thu_ho_quay as _thq
 
 CA = "Vagabond Ca Quay"
@@ -514,6 +515,7 @@ def mo_ca(quay, tien_le_dau_ca=0):
 	"""
 	_kiem_quyen()
 	quay = (quay or "").strip()
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(quay))
 	if not quay:
 		frappe.throw("Thiếu mã điểm bán.")
 	tien_le = flt(tien_le_dau_ca)
@@ -570,6 +572,7 @@ def chot_ca(quay, dem, ly_do_lech="", ghi_chu=""):
 	"""
 	_kiem_quyen()
 	quay = (quay or "").strip()
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(quay))
 	ten = _ca_dang_mo(quay)
 	if not ten:
 		frappe.throw("Điểm bán này không có ca nào đang mở.")

@@ -506,6 +506,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quy_tac_ma_1004,
 	thu_ma_theo_set_1361,
 	thu_combo_tao_don_1365,
+	# v1372 chỉ thu ngân, quản lý tính tiền; Ra ca thì màn Tính tiền đăng xuất (anh Việt 01/01/2027).
+	thu_cua_tinh_tien_1369,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).

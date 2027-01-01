@@ -113,7 +113,7 @@ def _may(so):
 	va = [
 		patch.dict(sys.modules, {"vagabond.ban_hang": bh, "vagabond.khach_hang": kh, "vagabond.nhap_khach": nk}),
 		patch.object(vagabond, "ban_hang", bh, create=True), patch.object(vagabond, "khach_hang", kh, create=True),
-		patch.object(vagabond, "nhap_khach", nk, create=True),
+		patch.object(vagabond, "nhap_khach", nk, create=True), patch.object(u.cua_tinh_tien, "_cau", return_value=""),
 		patch.object(_fr, "throw", side_effect=_nem), patch.object(_fr, "get_doc", side_effect=lambda dt, *a, **k: so.si),
 		patch.object(_fr, "get_all", side_effect=so.get_all), patch.object(_fr, "new_doc", side_effect=so.new_doc, create=True),
 		patch.object(_fr, "log_error", lambda *a, **k: None, create=True), patch.object(_fr, "get_traceback", lambda: "", create=True),

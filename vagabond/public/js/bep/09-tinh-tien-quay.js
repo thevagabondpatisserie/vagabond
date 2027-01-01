@@ -240,6 +240,12 @@ function posDoc() {
    đó; khai nhiều điểm (quản lý) thì chỉ chọn trong các điểm đó, điểm vừa
    đứng xếp đầu; chưa khai thì chọn như cũ, kèm dòng nhắc quản lý khai. */
 function posDiemCuaToi() { return ((CFGBH || {}).diem_cua_toi) || []; }
+/* PHÉP THUẦN: người không phải thu ngân, quản lý chỉ thấy điểm không có quầy (Sales Online).
+   Máy chủ chưa gửi cờ (bản cũ) thì giữ nguyên danh sách. */
+function posDiemDuocVao(ds, tinhTien) {
+  if (tinhTien === undefined || tinhTien === null || tinhTien) return ds;
+  return ds.filter(function (q) { return !q.co_quay; });
+}
 /* PHÉP THUẦN: các điểm được hiện ở màn chọn điểm. */
 function posDsDiemChon(dsAll, cua, vua) {
   var ds = (cua && cua.length) ? dsAll.filter(function (q) { return cua.indexOf(q.ma) >= 0; }) : dsAll.slice();
@@ -371,6 +377,89 @@ async function posSuaGiaVuaDoi(e, quay) {
 }
 function posDiemVua() { try { return localStorage.getItem('vgb_diem_vua') || ''; } catch (e) { return ''; } }
 
+/* ---------------- Cửa màn Tính tiền (v1372) ----------------
+   Anh Việt 01/01/2027: chỉ thu ngân và quản lý được tính tiền; người đã chấm Ra ca thì màn này tự
+   đăng xuất, thu ngân ca sau đăng nhập bằng tài khoản của mình. Luật nằm ở vagabond/cua_tinh_tien.py,
+   máy chủ cũng chặn; ở đây chỉ để người đứng quầy biết ngay. */
+var posCua = null, posCuaNhipId = null, posCuaDinh = null, posCuaDangRa = false;
+var POS_GIU_KHOA = 'vgb_pos_giu', POS_GIU_HAN = 12 * 3600 * 1000;
+
+/* THUẦN: giỏ cất lúc đăng xuất có lấy lại được cho quầy này không. */
+function posGioLay(o, quay, luc) {
+  if (!o || !o.don || o.quay !== quay || !(o.don.mon || []).length) return null;
+  return luc - (+o.luc || 0) < POS_GIU_HAN && luc >= (+o.luc || 0) ? o.don : null;
+}
+function posGioCat() {
+  if (!posQuay || !posDon) return;
+  try { posDoc(); } catch (e) { /* màn không còn ô nhập: giữ số đang có */ }
+  if (!(posDon.mon || []).length) return;
+  var d = Object.assign({}, posDon, { anhApp: null, anhThe: null });
+  try { localStorage.setItem(POS_GIU_KHOA, JSON.stringify({ quay: posQuay.ma, luc: Date.now(), don: d })); }
+  catch (e) { /* máy chặn lưu: không giữ được giỏ */ }
+}
+function posGioTra() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(POS_GIU_KHOA) || 'null'); } catch (e) { o = null; }
+  if (!o) return null;
+  var d = posGioLay(o, posQuay.ma, Date.now());
+  /* Quầy khác thì để yên cho quầy của nó, trừ khi đã quá hạn. */
+  if (d || o.quay === posQuay.ma || Date.now() - (+o.luc || 0) >= POS_GIU_HAN) {
+    try { localStorage.removeItem(POS_GIU_KHOA); } catch (e) { }
+  }
+  return d ? Object.assign(posMoi(), d) : null;
+}
+function posDangO() {
+  var m = S.stack[S.stack.length - 1];
+  return m === scrPosQuay || m === scrPosDs || m === scrChotCa || (!!posCuaDinh && m === posCuaDinh);
+}
+/* Máy chủ không trả lời được, hay trả câu lạ, thì cho làm tiếp: thao tác thật vẫn bị máy chủ xét. */
+async function posCuaHoi(q) {
+  try { var kq = await api('vagabond.cua_tinh_tien.hoi', { diem: q.ma }); return kq && kq.duoc !== undefined ? kq : null; }
+  catch (e) { return null; }
+}
+function posCuaNhip() {
+  if (posCuaNhipId) return;
+  posCuaNhipId = setInterval(async function () {
+    if (!posQuay || !posDangO() || posCuaDangRa) return;
+    var q = posQuay, kq = await posCuaHoi(q);
+    if (!kq || posQuay !== q || !posDangO()) return;
+    posCua = { ma: q.ma, user: S.user, kq: kq };
+    if (kq.het_ca) posHetCa();
+    else if (!kq.duoc && !kq.xem) posCuaVe(kq);
+  }, 30000);
+}
+/* Đã chấm Ra ca: cất giỏ cho người ca sau rồi đăng xuất máy này. */
+async function posHetCa() {
+  if (posCuaDangRa) return;
+  posCuaDangRa = true;
+  posGioCat();
+  toast('Bạn đã chấm Ra ca. Màn Tính tiền đăng xuất để người ca sau đăng nhập.', 4000);
+  await vgbDangXuat();
+}
+function posCuaVe(kq) {
+  var b = frame('Tính tiền', '<div class="emp" data-poscua="1"><div class="e1">🔒</div>' +
+    '<div style="font-size:15px;line-height:1.5;max-width:420px;margin:0 auto">' + h(kq.cau || '') + '</div>' +
+    (kq.het_ca ? '<button class="btn" id="posCuaRa" style="margin:16px auto 0;min-height:48px;max-width:320px">Đăng xuất để đổi người</button>' : '') + '</div>');
+  var n = document.getElementById('posCuaRa');
+  if (n) n.onclick = function () { posHetCa(); };
+  return b;
+}
+/* Trả true khi được vào. Hỏi máy chủ một lần cho mỗi quầy, sau đó nhịp nửa phút lo, để bấm món không phải chờ.
+   conMan lấy từ đầu màn gọi: đã sang màn khác thì dừng, lời đáp muộn không được vẽ đè (Codex PR 1446). */
+async function posQuaCua(chiXem, conMan) {
+  var q = posQuay;
+  posCuaNhip();
+  if (!posCua || posCua.ma !== q.ma || posCua.user !== S.user) {
+    var kq = await posCuaHoi(q);
+    if (posQuay !== q || !conMan()) return false;
+    if (!kq) return true;
+    posCua = { ma: q.ma, user: S.user, kq: kq };
+  }
+  if (posCua.kq.duoc || (chiXem && posCua.kq.xem)) return true;
+  posCuaVe(posCua.kq);
+  return false;
+}
+
 async function scrPosChonQuay() {
   var conMan = vgbManNay(scrPosChonQuay);
   await cfgBanHang();
@@ -389,7 +478,7 @@ async function scrPosChonQuay() {
 
      Nay cả ba đọc chung từ `diem`, tức từ đúng bảng Điểm bán mà màn Cài đặt
      sửa. Mở điểm thứ tư là khai trong Cài đặt, không phải sửa mã rồi deploy. */
-  var dsGoc = ((CFGBH || {}).diem) || ((CFGBH || {}).quay) || [];
+  var dsGoc = posDiemDuocVao(((CFGBH || {}).diem) || ((CFGBH || {}).quay) || [], (CFGBH || {}).tinh_tien);
   var cua = posDiemCuaToi(), vua = posDiemVua();
   var dsAll = posDsDiemChon(dsGoc, cua, cua.length > 1 ? vua : '');
   if (cua.length === 1 && dsAll.length === 1) {
@@ -711,12 +800,16 @@ function posChoCkKhoi(ds) {
 }
 
 async function scrPosQuay() {
+  var conMan = vgbManNay();
   await cfgBanHang();
+  if (!conMan()) return;
   posPollTat();
   /* Do QZ Tray NGAY luc mo man quay, khong doi toi luc bam In. Do luc bam
      la mat nhip user gesture va bi chan popup - xem ghi chu hai nhip o
      27-in-ngam.js. Khong await: do xong hay chua thi man van ve. */
   if (!posQuay) return go(scrPosChonQuay, true);
+  if (!(await posQuaCua(false, conMan))) return;
+  if (!posDon && (posDon = posGioTra())) toast('Đã giữ lại giỏ đang làm dở của ca trước.', 4000);
   var nGiaDoi = posDongBoQuay();
   if (nGiaDoi) toast('Bảng giá ' + (posQuay.ten_ngan || posQuay.ma) + ' vừa đổi: ' + nGiaDoi + ' món trong giỏ đã sang giá mới.', 5000);
   /* Dò máy in SAU khi đã biết đứng ở điểm bán nào, và dò lại khi đổi điểm.
@@ -3319,6 +3412,8 @@ function posxCss() {
     '.posx .posmon{display:grid!important;grid-template-columns:72px minmax(0,1fr) 44px 28px 44px;gap:0!important;padding:12px 0!important;align-items:center}.posx .posmon:last-of-type{border-bottom:0!important}',
     '.posx .posmon>div:nth-child(2),.posx .pm-dem{display:contents!important}.posx .posmon>:first-child{width:72px!important;height:72px!important;grid-column:1;grid-row:1/6;align-self:start;border-radius:16px!important;border:0!important;background:#F8F1E7!important}',
     '.posx .pm-ten{grid-column:2/5;grid-row:1;padding-left:12px;font-size:15px!important;font-weight:600;color:var(--ui-ink,#121619)}.posx .pm-gia{grid-column:2;grid-row:2;padding-left:12px;font-size:13.5px!important;color:var(--ui-text-2,#4B5359)!important;margin-top:3px!important}.posx .pm-tien{grid-column:3/6;grid-row:2;font-size:15px!important}',
+    /* Máy quầy 15 inch gần vuông (1024x768, trừ thanh trình duyệt còn khoảng 650): hàng thẻ phía trên thu thấp, nhường chỗ cho món và hoá đơn. */
+    '@media (max-height:820px){.posx-tren>.card{padding:1px 12px!important;min-height:48px}.posx-tren>.card>.hub{gap:0!important}.posx-tren .hub .h1{font-size:14px!important;margin:0!important}.posx-tren .hub div{line-height:1.25!important}.posx-tren .hub{min-height:44px!important}.posx-tren #posCaTt,.posx-tren #cfdChip{-webkit-line-clamp:1}.posx-tren [data-t="posDsBill"] div>div:has(+#posHomNay){display:none}.posx-tren #posHomNay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.posx-trai>.posx-luoi{grid-auto-rows:128px}.posx-o .posx-ten{-webkit-line-clamp:2}}',
     '@media (max-width:1300px){.posx .posmon{grid-template-columns:58px minmax(0,1fr) 44px 26px 44px}.posx .posmon>:first-child{width:58px!important;height:58px!important}}',
     '.posx .pm-tc>span,.posx .pm-gc>span:only-child{white-space:nowrap}html.ui-b #vgb .posx-gapt .tin{font-size:15px!important;font-weight:500!important;text-align:left!important;padding:0 14px!important;letter-spacing:0!important}.posx #posTenGoi>*{box-sizing:border-box;max-width:100%}',
     '.posx .pm-tc{grid-column:2;grid-row:3;padding-left:12px}.posx .pm-gc{grid-column:2;grid-row:4;padding-left:12px}.posx .pm-tc span,.posx .pm-gc span{font-size:13px!important}.posx .pm-tc>span:only-child,.posx .pm-gc>span:only-child{border:0!important;background:transparent!important;padding:5px 0!important}.posx .pm-gc>span:only-child{color:var(--ui-text-2,#4B5359)!important}',
