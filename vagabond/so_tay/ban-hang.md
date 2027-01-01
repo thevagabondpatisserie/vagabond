@@ -144,7 +144,7 @@ Món nằm bên trái, hoá đơn và nút thu tiền luôn nằm bên phải. �
 3. Bên phải: chọn Tại chỗ, Mang về hoặc tên app; bấm ô Bàn để chọn bàn, ô Tên khách để gõ khách.
 4. Cần giảm giá, phí giao: mở [[Giảm giá, phí giao]]. Cần ghi chú, hoá đơn công ty: mở [[Khách, ghi chú, hoá đơn]].
 5. Chọn cách trả ở cuối cột; bấm [[Cách khác]] để thấy đủ. Bấm [[Thu tiền]].
-6. Cột hoá đơn nhỏ, khó bấm: bấm [[Mở rộng]] ở đầu cột; bấm [[Thu nhỏ]] để về cỡ cũ. Máy nhớ cỡ đã chọn.
+6. Cột hoá đơn nhỏ, khó bấm: bấm [[Mở rộng màn]] ở đầu cột; bấm [[Thu nhỏ màn]] để về cỡ cũ. Máy nhớ cỡ đã chọn.
 
 **Lưu ý**
 - Số trên ảnh món là số đang có trong hoá đơn.

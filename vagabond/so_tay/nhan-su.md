@@ -1059,14 +1059,15 @@ Từ khoá: đăng ký ca, báo ngày bận, chọn ca, ca muốn làm, đăng k
 **Các bước**
 1. Nhân viên mở Đăng ký ca (hoặc nút Đăng ký ca ở màn Chấm công, Lịch làm việc). Màn mở sẵn tuần sau.
 2. Ở Ngày bạn không làm được, chạm ngày bận rồi bấm báo, trễ nhất hết Thứ Sáu tuần trước. Tuần nào cũng rảnh thì bấm [[Tôi làm được cả tuần]].
-3. Chạm các ca muốn làm, bấm [[Gửi đăng ký]]. Gửi lại thì danh sách mới thay danh sách cũ.
-4. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần.
+3. Chạm các ca muốn làm, bấm [[Gửi đăng ký]]. Một ngày chọn được nhiều ca, kể cả ca trùng giờ (ví dụ ca sáng và ca chiều) để người phụ trách chọn. Gửi lại thì danh sách mới thay danh sách cũ.
+4. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần. Ai đăng ký ca trùng giờ thì có dòng Chọn một ca: nhận một ca, ca kia tự hết chờ.
 5. Bấm [[Gửi lịch cả tuần]]. Nhân viên thấy ca trong Lịch làm việc và chấm công theo ca đó.
 
 **Lưu ý**
 - Đăng ký chưa phải lịch: chưa nhận và gửi lịch thì chưa chấm công theo ca đó.
 - Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
 - Ngày đã được duyệt nghỉ, ngày báo bận hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
+- [[Nhận hết]] không chọn thay giữa các ca trùng giờ. Bỏ ca đã nhận thì đăng ký kia hiện lại để chọn. [[Đề xuất lịch]] tự xếp vào ca đang thiếu người hơn, vẫn là nháp.
 
 ## Nhân viên tự nhận ca, nhường ca
 Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ chuẩn tuần, đủ 48 giờ, nhận thêm ca

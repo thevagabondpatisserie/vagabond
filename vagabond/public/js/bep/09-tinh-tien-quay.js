@@ -3138,18 +3138,20 @@ function posxDung() {
   };
 }
 
-/* Mở rộng cột hoá đơn (anh Việt 01/01/2027: "làm thêm một nút nữa kiểu nút mở rộng để mở cái phần đó rộng ra").
+/* Mở rộng cột hoá đơn (anh Việt 01/01/2027: "làm thêm một nút nữa kiểu nút mở rộng để mở cái phần đó rộng ra";
+   cùng ngày: "phải là một cái nút mũi tên 2 đầu theo hướng chéo", "ghi rõ ra là mở rộng màn").
    Cỡ mặc định giữ nguyên; máy nào đang mở rộng thì nhớ riêng trên máy đó. */
 var posxTo = (function () { try { return localStorage.getItem('vgb_posx_to') === '1'; } catch (e) { return false; } })();
+function posxChuTo() { return uiBSvg(posxTo ? 'minimize-2' : 'maximize-2', 20) + '<span>' + (posxTo ? 'Thu nhỏ màn' : 'Mở rộng màn') + '</span>'; }
 function posxNutTo() {
-  return '<button type="button" id="posxTo" aria-pressed="' + posxTo + '">' + uiBSvg('chevron-left', 20) + '<span>' + (posxTo ? 'Thu nhỏ' : 'Mở rộng') + '</span></button>';
+  return '<button type="button" id="posxTo" aria-pressed="' + posxTo + '">' + posxChuTo() + '</button>';
 }
 function posxDoiTo() {
   posxTo = !posxTo;
   try { localStorage.setItem('vgb_posx_to', posxTo ? '1' : '0'); } catch (e) { /* máy không cho lưu thì chỉ đổi lần này */ }
   document.querySelector('.posx-than').classList.toggle('to', posxTo);
   var n = document.getElementById('posxTo');
-  n.setAttribute('aria-pressed', String(posxTo)); n.querySelector('span').textContent = posxTo ? 'Thu nhỏ' : 'Mở rộng';
+  n.setAttribute('aria-pressed', String(posxTo)); n.innerHTML = posxChuTo();
   posxVeTiep();
 }
 
@@ -3332,7 +3334,7 @@ function posxCss() {
     '.posx-pt.gon{grid-template-columns:3fr 1fr}.posx-pt.gon #posPt{grid-template-columns:repeat(3,minmax(0,1fr))!important}',
     '.posx-pt.gon .ptc:nth-child(n+4){display:none!important}.posx-pt.gon.ngoai .ptc:nth-child(3){display:none!important}.posx-pt.gon .ptc[aria-pressed="true"]{display:flex!important}',
     '.posx-chan .btn{min-height:54px;font-size:16px!important;padding:0 12px!important;white-space:nowrap}.posx-chan .btn::after{display:none!important}',
-    '#posxTo{flex:none;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--ui-ink,#121619);border-radius:999px;background:#fff;display:flex;align-items:center;gap:4px;font:600 14px var(--ui-font,"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--ui-ink,#121619);cursor:pointer}#posxTo[aria-pressed="true"]{background:var(--ui-ink,#121619);color:#fff}#posxTo[aria-pressed="true"] .uii{transform:rotate(180deg)}',
+    '#posxTo{flex:none;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--ui-ink,#121619);border-radius:999px;background:#fff;display:flex;align-items:center;gap:8px;white-space:nowrap;font:600 14px var(--ui-font,"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--ui-ink,#121619);cursor:pointer}#posxTo[aria-pressed="true"]{background:var(--ui-ink,#121619);color:#fff}',
     '.posx>.posx-than.to{grid-template-columns:minmax(0,1fr) minmax(0,54%)}',
     '.to .posx-cuon{padding:12px 20px}.to .posx-day{padding:12px 20px 14px}.to .posx .posmon,.to .posmon{grid-template-columns:84px minmax(0,1fr) 54px 44px 54px!important}.to .posx-gio{padding:0 16px}',
     '.posx .to .posmon>:first-child{width:84px!important;height:84px!important}.posx .to .pm-ten{font-size:18px!important;padding-left:16px}.posx .to .pm-gia{font-size:15.5px!important;padding-left:16px}.posx .to .pm-tien{font-size:18px!important}.posx .to .pm-tc,.posx .to .pm-gc{padding-left:16px}.posx .to .pm-tc span,.posx .to .pm-gc span{font-size:15px!important}.posx .to .posmon [data-tach]{padding-left:16px!important}',

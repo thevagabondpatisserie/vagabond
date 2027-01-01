@@ -82,13 +82,14 @@ ca('bảng Chọn món trên điện thoại cùng luật: vé lớp không bày
   o.value = 'vé lớp'; o.oninput(); la('gõ', co(), [false, true]);
 });
 ca('nút Mở rộng cột hoá đơn: mặc định cỡ cũ, bấm thì rộng và nhớ trên máy, bấm lần nữa về cũ; máy cấm lưu vẫn bấm được', function () {
-  var m = may().m, kho = {}, lop = {}, chu = { textContent: '' }, at = {};
+  var m = may().m, kho = {}, lop = {}, nut = { innerHTML: '', setAttribute: function (k, v) { at[k] = v; } }, at = {};
+  m.uiBSvg = function (t) { return '[' + t + ']'; };
   var kh = { quay: '', dsBill: '', ca: '', bao: '', tam: '', nguon: '', ban: '', gio: '', tt: '', giam: '', khach: '', tong: '', pt: '', chan: '' };
-  la('mặc định', [/posx-than"/.test(m.posxGhep(kh, [], '')), /id="posxTo" aria-pressed="false"[^]*Mở rộng/.test(m.posxGhep(kh, [], ''))], [true, true]);
+  la('mặc định', [/posx-than"/.test(m.posxGhep(kh, [], '')), /id="posxTo" aria-pressed="false"[^]*\[maximize-2\]<span>Mở rộng màn</.test(m.posxGhep(kh, [], ''))], [true, true]);
   m.localStorage = { setItem: function (k, v) { kho[k] = v; } }; m.posxVeTiep = function () { };
-  m.document = { querySelector: function () { return { classList: { toggle: function (c, b) { lop[c] = b; } } }; }, getElementById: function () { return { setAttribute: function (k, v) { at[k] = v; }, querySelector: function () { return chu; } }; } };
-  m.posxDoiTo(); la('bấm', [lop.to, chu.textContent, at['aria-pressed'], kho.vgb_posx_to, /posx-than to"/.test(m.posxGhep(kh, [], ''))], [true, 'Thu nhỏ', 'true', '1', true]);
+  m.document = { querySelector: function () { return { classList: { toggle: function (c, b) { lop[c] = b; } } }; }, getElementById: function () { return nut; } };
+  m.posxDoiTo(); la('bấm', [lop.to, nut.innerHTML, at['aria-pressed'], kho.vgb_posx_to, /posx-than to"/.test(m.posxGhep(kh, [], ''))], [true, '[minimize-2]<span>Thu nhỏ màn</span>', 'true', '1', true]);
   m.localStorage = { setItem: function () { throw new Error('cấm'); } };
-  m.posxDoiTo(); la('bấm lại', [lop.to, chu.textContent], [false, 'Mở rộng']);
+  m.posxDoiTo(); la('bấm lại', [lop.to, nut.innerHTML], [false, '[maximize-2]<span>Mở rộng màn</span>']);
 });
 console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong'); process.exit(hong ? 1 : 0);

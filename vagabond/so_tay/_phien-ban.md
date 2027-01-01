@@ -13,9 +13,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1366
 - Màn Tính tiền trên máy tính, iPad để ngang
-Mới: Cột hoá đơn ở màn Tính tiền có nút Mở rộng: cột rộng hơn nửa màn, chữ và nút to hơn. Bấm Thu nhỏ để về cỡ cũ. | Màn Tính tiền trên máy tính, iPad để ngang
+Mới: Cột hoá đơn ở màn Tính tiền có nút Mở rộng màn: cột rộng hơn nửa màn, chữ và nút to hơn. Bấm Thu nhỏ màn để về cỡ cũ. | Màn Tính tiền trên máy tính, iPad để ngang
 Sửa: Bảng chọn món ở quầy bỏ bánh sỉ, không bày vé lớp học, món chưa có giá; nhóm bán chạy đứng trước. | Màn Tính tiền trên máy tính, iPad để ngang
-Việc Sales / Quầy: Cột hoá đơn nhỏ thì bấm Mở rộng. Không thấy món thì gõ tên vào ô tìm. | Màn Tính tiền trên máy tính, iPad để ngang
+Việc Sales / Quầy: Cột hoá đơn nhỏ thì bấm Mở rộng màn. Không thấy món thì gõ tên vào ô tìm. | Màn Tính tiền trên máy tính, iPad để ngang
 
 ## v1365
 - Lên đơn có combo ở thẻ Tạo đơn
@@ -23,6 +23,11 @@ Việc Sales / Quầy: Cột hoá đơn nhỏ thì bấm Mở rộng. Không th�
 Mới: Thẻ Tạo đơn, Sửa đơn thêm được combo: chọn vị theo ý khách, đơn tự ra đúng bánh và đúng giá combo. | Lên đơn có combo ở thẻ Tạo đơn
 Sửa: Bảng chọn món của combo có ảnh bánh ở thẻ Tạo đơn, chữ to hơn. | Lên đơn có combo ở thẻ Tạo đơn
 Việc Sales / Quầy: Khách đặt combo thì bấm Thêm món, combo, chọn combo và vị. Đừng tự gõ tiền giảm. | Lên đơn có combo ở thẻ Tạo đơn
+
+## v1363
+- Đăng ký ca
+Mới: Một ngày đăng ký được nhiều ca, kể cả ca trùng giờ như ca sáng và ca chiều, để người phụ trách chọn một. | Đăng ký ca
+Việc Sales / Quầy: Người phụ trách mở Xếp lịch, chỗ có dòng Chọn một ca thì bấm Nhận ca cần người; ca kia tự hết chờ. | Đăng ký ca
 
 ## v1362
 - Bán theo set: mở mã một cái rồi khai combo

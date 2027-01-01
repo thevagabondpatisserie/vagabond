@@ -1095,5 +1095,5 @@
 ## Bảng chọn món ở quầy (anh Việt 01/01/2027, v1366)
 - Bánh mã sỉ (BAWS, nhóm Bánh Wholesale) không hiện ở quầy. Ẩn bằng bộ lọc, không tắt mã: kế toán vẫn cần mã để xuất hoá đơn cho khách sỉ.
 - Món ít bán tại quầy (chưa có giá, vé lớp học, phụ thu, chọn màu bánh, bánh trung thu ngoài mùa) không bày sẵn nhưng gõ tên vẫn ra, không chặn thu ngân. Một nguồn `posMonAn`, `posDonMon` (09-tinh-tien-quay.js).
-- Cột hoá đơn giữ cỡ mặc định, có nút Mở rộng, nhớ riêng từng máy.
+- Cột hoá đơn giữ cỡ mặc định, có nút Mở rộng màn (mũi tên chéo hai đầu), nhớ riêng từng máy.
 - Ca chốt `pos_o_anh_1296.js`.
