@@ -95,23 +95,21 @@ def _don_pancake(c, k, ma_don):
 
 
 def _minh_tinh(o):
-	"""So tien minh tu tinh, chi de doi chieu voi so Pancake dua ra.
+	"""Số tiền đòi khách trên mã QR: (còn phải thu, tiền hàng sau giảm, phí giao, đã trả).
 
-	Phan biet hai truong de khong tinh nham:
-	  shipping_fee  tien tiem THU cua khach
-	  partner_fee   tien tiem TRA cho ben giao (chi phi cua tiem)
-	Chi shipping_fee moi duoc cong vao so khach phai tra. Don len truoc
-	07/08/2026 chua co shipping_fee nhung van thu phi giao, nen lay tam
-	partner_fee - tru khi don duoc danh dau mien phi giao.
-	"""
+	Số này đi thẳng vào mã QR (v1350) nên đọc đúng phép chung của gia_pancake: tổng SAU giảm, đã trả gồm mọi kênh.
+	Đơn cũ không có ô tổng sau giảm thì cộng tiền hàng với phí giao. shipping_fee là tiền tiệm THU của khách, partner_fee
+	là tiền tiệm TRẢ bên giao; đơn lên trước 07/08/2026 chưa có shipping_fee mà vẫn thu phí nên lấy tạm partner_fee, trừ
+	khi đơn đánh dấu miễn phí giao."""
 	if o.get("so_don_erp"):
 		phi = int(o.get("shipping_fee") or 0)
 		return int(o["con_thu"]), int(o["total_price_after_sub_discount"]) - phi, phi, int(o["prepaid"])
+	phi, da = int(gia_pancake.phi_thu_khach(o)), int(gia_pancake.da_tra(o))
+	if o.get("total_price_after_sub_discount") not in (None, ""):
+		return int(gia_pancake.con_phai_thu(o)), max(0, int(gia_pancake.tong_khach_tra(o)) - phi), phi, da
 	tong = int(o.get("total_price") or 0)
-	phi = int(gia_pancake.phi_thu_khach(o))
 	if not phi and not o.get("is_free_shipping"):
 		phi = int(o.get("partner_fee") or 0)
-	da = int(o.get("prepaid") or 0)
 	return max(0, tong + phi - da), tong, phi, da
 
 
