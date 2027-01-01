@@ -12,8 +12,8 @@ Người làm R&D cần ghi được trong một chỗ: đang thử món gì, h�
 | Thử công thức, tính giá | Kế toán, Giá vốn tạm tính, thẻ Món thử (R&D): `gia_von_tam.ds_thu`, doctype `Vagabond Gia Thu` | Nằm trong phân hệ Kế toán, mở theo `coQuyenGvt`; gói Quản lý sản xuất không có vai này. Chưa có lần thử, kết quả nếm, trạng thái |
 | Lấy hàng ra thử | Xuất kho, Xuất dùng nội bộ, mục đích `rnd` "Mẫu thử, nghiên cứu công thức" (`xuat_noi_bo.py`), chi phí 627, bộ phận gợi ý Sonneto Lab | Phiếu không nối với món thử, phải chọn lại từng nguyên liệu |
 | Mua hàng lạ để thử | Đặt hàng, Yêu cầu mua hàng phát sinh (ô `RND`, `RnD Purchase Request`) | Tên ô không nói là của R&D, mục đích là chữ tự do |
-| Chốt công thức | Sản xuất, Đề xuất công thức (`DXCT`), chụp trang sổ máy đọc | Không lấy được từ phiếu thử |
-| Xin mã món | Sản xuất, Đề xuất món mới (`DXMON`) | Không lấy được từ phiếu thử |
+| Chốt công thức | Sản xuất, Đề xuất công thức (`DXCT`), chụp trang sổ máy đọc | Không lấy được từ phiếu thử. Đã có nháp, ảnh sổ, công thức con, lượng theo size (`de_xuat_cong_thuc.py`) |
+| Xin mã món | Sản xuất, Đề xuất món mới (`DXMON`) | Không lấy được từ phiếu thử. Không có nháp: `de_xuat_mon.gui` tạo phiếu là vào Chờ Kế toán và báo ngay |
 | Sau khi có mã | PR #1396 `mon_moi.py`: thẻ món, việc mở bán theo bộ phận | Đang chờ duyệt, chưa có phần việc của R&D |
 | Ghi ý tưởng món | Chưa có. Mục Ý tưởng của Kế hoạch marketing là ý tưởng bài viết | |
 
@@ -31,13 +31,15 @@ Thêm phân hệ khoá `RD` vào `PHAN_HE`, địa chỉ `/phan-he-rd`. Các ô 
 | Chuyển sang bán | Đề xuất công thức, Đề xuất món mới, Danh mục công thức |
 
 ### 3.2 Mở rộng phiếu món thử thành mạch từ ý tưởng tới bán
-Một món thử là một phiếu `Vagabond Gia Thu`, thêm:
+Phiếu `Vagabond Gia Thu` là hồ sơ của món thử: ý tưởng, các lần thử, kết quả nếm, tiền hàng. Nội dung công thức KHÔNG giữ ở đây, vì phiếu này chỉ có dòng nguyên liệu phẳng (`gia_von_tam.chuan_phieu`), không có công thức con và lượng theo size. Công thức nằm ở một phiếu Đề xuất công thức còn Nháp, nối với món thử.
+
 1. Trạng thái: Ý tưởng, Đang thử, Chờ nếm, Đạt, Tạm gác. Ý tưởng chỉ cần tên và một ảnh hoặc một dòng ghi.
-2. Lần thử: mỗi lần có ngày, số mẻ, nguyên liệu lúc đó, ảnh, nhận xét. Lần sau chép từ lần trước, chỉ sửa chỗ đổi.
-3. Bấm "Lấy hàng cho lần thử này": máy soạn phiếu Xuất dùng nội bộ nháp từ nguyên liệu của lần thử, qua `xuat_noi_bo.dung_nhap`. Quản lý kho vẫn ghi sổ như hiện nay. Nguyên liệu chưa có mã thì soạn vào Yêu cầu mua hàng phát sinh.
-4. Bếp trưởng nếm: Đạt, Sửa tiếp, Tạm gác, kèm một câu nhận xét.
-5. Đạt thì máy soạn sẵn Đề xuất công thức và Đề xuất món mới ở dạng nháp. Kế toán vẫn duyệt như cũ.
-6. Mỗi món thử thấy đã tốn bao nhiêu tiền hàng, cộng theo tháng.
+2. Công thức: chụp trang sổ hoặc nhập như Đề xuất công thức hiện nay, máy lưu Nháp. Mỗi món thử một nháp, dùng suốt các lần thử.
+3. Lần thử: ngày, số mẻ, ảnh, nhận xét, kèm bản chụp nội dung công thức lúc đó để xem lại lần trước khác gì.
+4. Bấm "Lấy hàng để thử": máy soạn phiếu Xuất dùng nội bộ nháp, mục đích `rnd`, từ nguyên liệu của lần thử. Quản lý kho vẫn ghi sổ như hiện nay. Nguyên liệu chưa có mã thì mở Yêu cầu mua hàng phát sinh điền sẵn.
+5. Bếp trưởng nếm: Đạt, Sửa tiếp, Tạm gác, kèm một câu nhận xét.
+6. Đạt thì phiếu Đề xuất công thức nháp đã đủ nội dung, người làm R&D xem lại rồi bấm gửi. Đề xuất món mới mở biểu mẫu điền sẵn tên, thành phần, size; người đề xuất điền giá từng size rồi tự bấm gửi. Máy không tự gửi phiếu nào.
+7. Mỗi món thử thấy đã tốn bao nhiêu tiền hàng, cộng theo tháng.
 
 Màn mới: không. Chỗ mới là phân hệ `RD` và các ô nhập mới trên phiếu món thử đang có; anh Việt chọn trước khi làm.
 
@@ -49,12 +51,15 @@ Màn mới: không. Chỗ mới là phân hệ `RD` và các ô nhập mới tr�
 
 ## 5. Chia đợt
 - Đợt 1: nút phân hệ, mở quyền thẻ Món thử cho R&D, nối lấy hàng vào món thử.
-- Đợt 2: lần thử, nếm duyệt, soạn sẵn hai đề xuất, tiền thử theo tháng.
+- Đợt 2: nối nháp công thức, lần thử, nếm duyệt, mở sẵn hai đề xuất, tiền thử theo tháng.
 
-## 6. Nhờ Codex trả lời
-1. Bảng mục 2 có đọc sai chỗ nào không, còn sót màn nào của R&D không? Chỉ rõ tệp, dòng.
-2. Mở rộng `Vagabond Gia Thu` có đúng chỗ không, hay nên bắt đầu từ Đề xuất công thức vì nó đã có ảnh sổ, mẻ và công thức con? Chọn một và nêu lý do.
-3. Ai được thấy phân hệ: theo phòng ban Sonneto Lab, theo vai đang có, hay cả hai? Thẻ Món thử hiện giá vốn, mở cho nhân viên bếp thì có cần giấu cột tiền không?
-4. Lấy hàng cho lần thử: cách nào để bấm hai lần, sửa lần thử sau khi đã soạn phiếu, hoặc phiếu xuất bị bỏ thì không trừ kho hai lần và không tính tiền sai?
-5. Nguyên liệu mỗi lần nên giữ ở bảng con hay phiếu riêng? Cách nào nhẹ hơn mà không mất lịch sử?
-6. Có cách nào ít thao tác hơn cho người thử mỗi ngày không? Bỏ được phần nào của mục 3.2?
+## 6. Kết quả bàn
+Vòng 1, Codex chỉ hai điểm, đã kiểm với mã và đều đúng: phiếu món thử không giữ được công thức con và size; Đề xuất món mới không có trạng thái nháp. Mục 3.2 đã sửa theo.
+
+Các câu còn lại, hướng đề nghị:
+1. Ai thấy phân hệ: người có vai đang xem được công thức, giữ nguyên phép kiểm quyền của từng ô. Không lấy phòng ban làm quyền, vì bếp trưởng có thể đứng tên ở phòng khác. Giá vốn chỉ hiện với vai đang được xem giá; người khác thấy lần thử và nguyên liệu, máy chủ không trả số tiền.
+2. Người khác xem nháp công thức: hiện người lập chỉ thấy phiếu của mình, người duyệt thấy hết (`de_xuat_cong_thuc.danh_sach`). Giữ nguyên, bếp trưởng mở qua món thử bằng vai duyệt đang có.
+3. Không trừ kho hai lần: mỗi lần thử giữ mã phiếu xuất của nó, soạn phiếu trong khoá dòng. Phiếu còn nháp thì mở lại đúng phiếu đó; đã ghi sổ thì muốn lấy thêm phải tạo phiếu bổ sung có chủ ý; đã bỏ hoặc huỷ thì soạn được phiếu khác.
+4. Tiền hàng thử: cộng giá trị các phiếu xuất ĐÃ GHI SỔ nối với lần thử, không lấy số ước tính. Phiếu nháp ghi rõ chờ kho ghi sổ.
+5. Lần thử để ở bảng con của món thử, mỗi dòng giữ bản chụp công thức; không lập thêm loại phiếu.
+6. Ít thao tác: bắt buộc duy nhất là tên món. Lần thử mới chép từ lần trước.
