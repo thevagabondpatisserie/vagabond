@@ -295,7 +295,7 @@ def _dung_dong_tai_cho(doc, g):
 	# còn thấy gì để chặn. Chỉ ba cửa chốt tay mới được xoá dấu.
 	giu_dau = _dau_dang_co(doc, dong_goc)
 	dp_gia, dp_tien, dp_sl = _do_chinh_xac(doc, g)
-	moi = []
+	moi, may_tra = [], {}
 	for vi_tri, it in enumerate(dong_goc):
 		x = mc.dong_may_ghi(it, mc.dau_cua_to(g.get("tong_tien")), dp_gia, dp_tien, dp_sl)
 		# Nguồn không ghi UOM không phải là một UOM lạ. Khi dựng lại một
@@ -310,6 +310,8 @@ def _dung_dong_tai_cho(doc, g):
 			uom, he_so = cu.pop()
 		else:
 			ma, uom, he_so = mc._tra_ma_hang(x, goc_mst, doc.supplier)
+			if ma and ma != giu.get(vi_tri):
+				may_tra[vi_tri] = ma
 			if not ma and giu.get(vi_tri):
 				ma = giu[vi_tri]
 				uom, he_so = mc.don_vi_theo_ma(ma, x.get("dvt"), goc_mst, x.get("ten"))
@@ -331,10 +333,12 @@ def _dung_dong_tai_cho(doc, g):
 		}, tk))
 	doc.set("items", [])
 	tt = doc.get("cost_center")
-	for d in moi:
+	for vi_tri, d in enumerate(moi):
 		if tt:
 			d["cost_center"] = tt
-		doc.append("items", d)
+		dong = doc.append("items", d)
+		if may_tra.get(vi_tri):
+			ghi_ma_may(dong, may_tra[vi_tri])
 	doc.apply_discount_on = "Net Total"
 	doc.discount_amount = dau * so_tien if viec == "giam" else 0
 	if dau < 0:
@@ -481,11 +485,21 @@ def _ma_san_co(doc):
 	return dong, cap
 
 
+def ghi_ma_may(d, ma):
+	"""Đánh dấu mã này do máy đặt lên dòng trong lần lưu này, không phải người chọn. Dấu chỉ nằm trên tay."""
+	co = getattr(d, "flags", None)
+	if isinstance(co, dict):
+		co["vgb_ma_may"] = ma
+
+
 def _vua_chon(d, ma, san_co):
 	"""Mã của dòng này là người vừa chọn? So với CHÍNH dòng đó trước khi lưu: hai dòng cùng tên mang
 	hai mã, người sửa dòng sau cho giống dòng đầu vẫn là một lần chọn (Codex #1415). Dòng mới thêm
 	hoặc vừa được dựng lại thì không còn dòng cũ để so, xét cặp tên và mã của cả tờ."""
 	dong, cap = san_co
+	co = getattr(d, "flags", None)
+	if isinstance(co, dict) and ma and co.get("vgb_ma_may") == ma:
+		return False
 	if d.get("name") in dong:
 		return dong[d.get("name")] != ma
 	return (khoa_ten(ten_ncc_cua_dong(d)), ma) not in cap
@@ -1174,6 +1188,7 @@ def dung_lai(name):
 	_dung_dong_tai_cho(doc, g)
 	loi_noi = _noi_lai(doc, phieu)
 	doc.flags.ignore_permissions = True
+	doc.flags.vgb_may_dien_ma = True
 	doc.save()
 	frappe.db.commit()
 
@@ -1228,6 +1243,7 @@ def dung_lai_tat_ca(gioi_han=40):
 			_dung_dong_tai_cho(doc, g)
 			_noi_lai(doc, phieu)
 			doc.flags.ignore_permissions = True
+			doc.flags.vgb_may_dien_ma = True
 			doc.save()
 			viec, _lech = huong_lech(doc.base_grand_total, g.get("tong_tien"))
 			if viec != "khop":
@@ -1303,6 +1319,7 @@ def dung_lai_lech_don_vi(gioi_han=40):
 			_dung_dong_tai_cho(doc, g)
 			_noi_lai(doc, phieu)
 			doc.flags.ignore_permissions = True
+			doc.flags.vgb_may_dien_ma = True
 			doc.save()
 			viec, _l = huong_lech(doc.base_grand_total, g.get("tong_tien"))
 			if viec != "khop":

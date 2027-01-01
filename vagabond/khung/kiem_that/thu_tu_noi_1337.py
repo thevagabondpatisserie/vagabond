@@ -163,6 +163,49 @@ def _khong_song_lai():
 	la("người đổi sang món đúng: học", luu(dung_mon), dung_mon)
 
 
+@ca("v1337 thật: máy điền mã theo hãng rồi nối vào phiếu mang mã chung thì không đẻ thêm ghi nhớ; nối tay cũng vậy (Codex #1415)")
+def _khong_de_ghi_nho():
+	from unittest import mock
+
+	from vagabond import dung_lai_hddt as dl, hang_duoc_mua as hm
+
+	ct = cong_ty()
+	kho, _tk = _kho_rieng(ct, "1337N")
+	ngay = add_days(today(), -2)
+	ncc, hang, chung = _ncc(), _mon(), _mon()
+	frappe.db.set_value("Item", hang, hm.O_CHUNG, chung)
+	frappe.clear_document_cache("Item", hang)
+	mst, ten = "0312345655", "Hàng giả 1337 chung " + frappe.generate_hash(length=6)
+	_nho(mst + "-001", ten, hang)
+	g = {"mst_doi_tac": mst, "chi_tiet": [{"ten": ten, "tchat": "1", "sluong": 10, "dgia": 1000, "dvtinh": frappe.db.get_value("Item", hang, "stock_uom")}]}
+
+	def nho():
+		return sorted((d.supplier_mst, d.item_code) for d in frappe.get_all("MInvoice NCC Map", filters={"ten_ncc": ten}, fields=["supplier_mst", "item_code"]))
+
+	def to(ma):
+		p = _pn(ct, ncc, kho, [(chung, 10, 1000)], ngay)
+		hd = _hd(ncc, [(hang, 10, 1000)], ngay)
+		if ma:
+			frappe.db.set_value("Purchase Invoice Item", hd.items[0].name, "ten_hang_ncc", ten, update_modified=False)
+		else:
+			_bo_ma(hd, ten, mst)
+		return p, hd
+
+	def dang(hd):
+		d = frappe.db.get_value("Purchase Invoice Item", {"parent": hd.name}, ["item_code", "pr_detail"], as_dict=1)
+		return d.item_code, d.pr_detail
+	goc = [(mst + "-001", hang)]
+	with mock.patch.object(dl, "dong_bo_luc_luu", lambda doc, method=None: dl.hoc_ma_hang(doc, g)):
+		p, hd = to(0)
+		kq = khong_nem("tự nối", lambda: cp.tu_noi([hd.name]))
+		la("máy nối, đổi sang mã của phiếu", (kq, dang(hd)), ([{"hd": hd.name, "phieu": [p.name]}], (chung, p.items[0].name)))
+		la("ghi nhớ giữ nguyên một dòng", nho(), goc)
+		p, hd = to(1)
+		khong_nem("nối tay", lambda: dc.noi_phieu(hd.name, [p.name], 0))
+		la("nối tay: đổi sang mã của phiếu", dang(hd), (chung, p.items[0].name))
+		la("nối tay: ghi nhớ giữ nguyên", nho(), goc)
+
+
 @ca("v1337 thật: phiếu nhập cách hoá đơn 31 ngày không tự nối mà vẫn được tích sẵn; cách 30 ngày thì nối")
 def _xa():
 	ct = cong_ty()

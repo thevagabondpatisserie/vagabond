@@ -279,7 +279,7 @@ def doi_ma_theo_phieu(cac_dong, dong_phieu):
 	nhom = ma_chung_cua({d.get("item_code") for d in con} | co_ma)
 	if not nhom:
 		return 0
-	from vagabond.dung_lai_hddt import ten_ncc_cua_dong
+	from vagabond.dung_lai_hddt import ghi_ma_may, ten_ncc_cua_dong
 
 	n = 0
 	for d, r in ghep_ma_phieu(con, dong_phieu, nhom):
@@ -295,6 +295,8 @@ def doi_ma_theo_phieu(cac_dong, dong_phieu):
 			# Tên nhà cung cấp ghi là khoá để dựng lại tờ theo hoá đơn điện tử, giữ trước khi đổi tên món.
 			dat("ten_hang_ncc", str(ten_ncc_cua_dong(d) or "")[:140])
 		dat("item_code", r["item_code"])
+		# Mã đổi theo phiếu nhập không phải người chọn: lần lưu này không được học (Codex #1415).
+		ghi_ma_may(d, r["item_code"])
 		dat("item_name", r.get("item_name") or r["item_code"])
 		dat("stock_uom", r.get("stock_uom"))
 		n += 1

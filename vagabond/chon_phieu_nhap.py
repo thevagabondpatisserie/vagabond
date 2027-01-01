@@ -425,6 +425,8 @@ def noi_mot(ten):
 		return []
 	doc.set(O_MAY_NOI, 1)
 	doc.flags.ignore_permissions = True
+	# Đọc lại tờ là mất cờ cũ. Cả lượt này không có mã nào do người chọn (Codex #1415).
+	doc.flags.vgb_may_dien_ma = True
 	doc.save()
 	# Lần lưu này cũng có thể đổi số, kể cả khi máy không điền mã nào: còn khớp mới giữ.
 	doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)

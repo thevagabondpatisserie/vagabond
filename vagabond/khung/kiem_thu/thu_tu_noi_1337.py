@@ -287,6 +287,112 @@ def _doi_so_luc_luu():
 	la("mã có sẵn, lưu xong giá gấp đôi: không nối", chay("MON", 20000), ([], []))
 
 
+@ca("v1337 máy đổi mã theo phiếu lúc nối thì không lượt lưu nào được học mã đó; dòng khác người vừa chọn vẫn học (Codex #1415)")
+def _doi_ma_khong_hoc():
+	from vagabond import doi_chieu_mua as dcm, dung_lai_hddt as dl, hang_duoc_mua as hm
+
+	g = {"mst_doi_tac": "0000000000", "chi_tiet": [{"ten": "Hàng giả", "tchat": "1"}, {"ten": "Hàng giả hai", "tchat": "1"}]}
+	ghi = []
+
+	def tao(x):
+		ghi.append((x["ten_ncc"], x["item_code"]))
+		return types.SimpleNamespace(flags=types.SimpleNamespace(), insert=lambda **k: None)
+	fr_hoc = types.SimpleNamespace(get_doc=tao, db=types.SimpleNamespace(get_value=lambda *a, **k: None))
+
+	class Dong(dict):
+		"""Dòng chứng từ: có set, có flags riêng như Document."""
+		__getattr__ = dict.get
+
+		def __init__(self, **k):
+			super().__init__(**k)
+			object.__setattr__(self, "flags", {})
+
+		def set(self, k, v):
+			self[k] = v
+
+	class To(dict):
+		__getattr__ = dict.get
+
+	kho = {"name": "TO-GIẢ", "items": []}
+
+	def doc_lai(*a, **k):
+		t = To(name=kho["name"], docstatus=0, supplier="NCC GIẢ", posting_date="2027-01-01", items=[Dong(**d) for d in kho["items"]])
+		for ten, v in (("flags", types.SimpleNamespace(get=lambda k: getattr(t.flags, k, None))), ("set", t.__setitem__), ("add_comment", lambda *a: None),
+				("items", t["items"]), ("get_doc_before_save", lambda: {"items": [dict(d) for d in kho["items"]]})):
+			object.__setattr__(t, ten, v)
+
+		def luu():
+			with um.patch.object(dl, "frappe", fr_hoc):
+				dl.hoc_ma_hang(t, g)
+			kho["items"] = [dict(d) for d in t["items"]]
+		object.__setattr__(t, "save", luu)
+		return t
+
+	def dong(ten, ma):
+		return {"name": ten, "item_code": ma, "item_name": ten, "ten_hang_ncc": ten, "qty": 10, "uom": "Kg", "stock_uom": "Kg", "rate": 10000, "amount": 100000}
+	r = {"name": "r1", "item_code": "MA-CHUNG", "item_name": "Chung", "stock_uom": "Kg", "qty": 10, "conversion_factor": 1}
+	nhom = {"MA-HANG": "MA-CHUNG", "MA-CHUNG": "MA-CHUNG"}
+
+	def noi(t, *a, **k):
+		with um.patch.object(hm, "ma_chung_cua", lambda m: {k: v for k, v in nhom.items() if k in m}), um.patch.object(hm, "ghep_ma_phieu", lambda con, *a: [(con[0], r)]):
+			hm.doi_ma_theo_phieu(t["items"], [r])
+		t["items"][0]["pr_detail"] = "r1"
+		return {"chan_ghi_so": []}
+
+	def dien(t):
+		if t["items"][0]["item_code"]:
+			return 0
+		t["items"][0]["item_code"] = "MA-HANG"
+		return 1
+
+	def may(ma):
+		kho["items"] = [dong("Hàng giả", ma)]
+		del ghi[:]
+		with um.patch.object(cp, "frappe", types.SimpleNamespace(get_doc=doc_lai, flags=types.SimpleNamespace())), um.patch.object(cp, "gan_ma_da_hoc", dien), \
+				um.patch.object(dcm, "_dieu_chinh", lambda t: {}), um.patch.object(dcm, "_ho_so_chi_theo_hd", lambda t: {}), um.patch.object(dcm, "_noi", noi), \
+				um.patch.object(cp, "_khop_het", lambda d: {"phieu": ["PN-GIẢ"]}), um.patch.object(cp, "_noi_du", lambda d: True), um.patch.object(cp, "_con_khop", lambda *a: True):
+			return cp.noi_mot("TO-GIẢ"), kho["items"][0]["item_code"], list(ghi)
+	la("máy điền mã theo hãng rồi đổi sang mã của phiếu: nối, không học", may(""), (["PN-GIẢ"], "MA-CHUNG", []))
+	la("mã có sẵn, máy chỉ đổi: nối, không học", may("MA-HANG"), (["PN-GIẢ"], "MA-CHUNG", []))
+
+	# Người bấm Nối phiếu, hay dựng lại tờ: không có cờ cả tờ, chỉ có dấu trên đúng dòng máy đổi.
+	kho["items"] = [dong("Hàng giả", "MA-HANG"), dong("Hàng giả hai", "")]
+	del ghi[:]
+	t = doc_lai()
+	noi(t)
+	t["items"][1]["item_code"] = "MON-NGUOI-CHON"
+	t.save()
+	la("nối tay: dòng máy đổi không học, dòng người chọn thì học", ghi, [("Hàng giả hai", "MON-NGUOI-CHON")])
+
+	# Dựng lại tờ theo hoá đơn gốc: mã máy tra ra thì đánh dấu, mã người đã gõ được giữ thì không.
+	from vagabond import minvoice_chung_tu as mc
+
+	def dung_lai(tra):
+		t = doc_lai()
+		t["items"][:] = [Dong(item_code="MON-GO", ten_hang_ncc="Hàng giả", uom="Kg", conversion_factor=1)]
+		object.__setattr__(t, "set", lambda k, v: t["items"].__setitem__(slice(None), v) if k == "items" else t.__setitem__(k, v))
+
+		def them(k, v):
+			t["items"].append(Dong(**v))
+			return t["items"][-1]
+		object.__setattr__(t, "append", them)
+		with um.patch.object(mc, "_tra_ma_hang", lambda *a: (tra, "Kg", 1)), um.patch.object(mc, "don_vi_theo_ma", lambda *a: ("Kg", 1)), \
+				um.patch.object(dl, "_do_chinh_xac", lambda *a: (2, 0, 3)), um.patch.object(dl, "_dung_thue_tai_cho", lambda *a: None), \
+				um.patch.object(mc, "bo_mau_thue_mat_hang", lambda d: None):
+			dl._dung_dong_tai_cho(t, {"chi_tiet": [{"ten": "Hàng giả", "dvtinh": "Kg", "sluong": 2, "dgia": 1000, "thtien": 2000}], "tong_tien": 2000, "tien_thue": 0,
+				"mst_doi_tac": "0000000000"})
+		return [(d["item_code"], d.flags.get("vgb_ma_may")) for d in t["items"]]
+	la("dựng lại, máy tra ra mã khác: đánh dấu", dung_lai("MA-MAY"), [("MA-MAY", "MA-MAY")])
+	la("dựng lại, giữ mã người gõ: không đánh dấu", dung_lai(None), [("MON-GO", None)])
+
+	t = doc_lai()
+	dl.ghi_ma_may(t["items"][0], "MA-MAY")
+	t["items"][0]["item_code"] = "MON-DUNG"
+	del ghi[:]
+	t.save()
+	la("máy đặt xong người đổi sang mã khác: học mã của người", ghi, [("Hàng giả", "MON-DUNG")])
+
+
 @ca("v1337 nối dây: ba móc có thật, móc cũ còn nguyên; tin phiếu nhập chưa có hoá đơn đã gỡ hết")
 def _day():
 	g = {"__file__": os.path.join(GOI, "hooks.py")}
