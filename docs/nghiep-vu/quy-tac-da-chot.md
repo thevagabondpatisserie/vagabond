@@ -901,6 +901,7 @@
 ## Phiếu phạt nhân sự chỉ ghi lỗi (anh Việt chọn 30/12/2026, v1273)
 - Anh chọn "Chỉ ghi lỗi, không tính tiền": phiếu lưu lỗi, nhân viên xem được, dùng khi đánh giá hoặc xét thưởng Tết. Không trừ tiền, không trừ phép, không vào công hay tệp tính lương. Điều 127 Bộ luật Lao động 2019 cấm phạt tiền, cắt lương thay kỷ luật.
 - Quên Ra ca đi theo luật riêng của chấm công, trừ phép được (anh nhắc lại 23:15 cùng ngày). Không gợi ý phiếu phạt cho lỗi này để khỏi phạt hai lần.
+- Danh sách lỗi và mức gợi ý sửa ở Cài đặt nhân sự, nhóm Phiếu phạt, không chờ bản mới (anh Việt 31/12/2026: "phải có nút để cài đặt"). Đi muộn chỉ gợi ý khi trên 5 phút, mặc định đổi được (v1332).
 - Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không dựng form thứ hai. Một nguồn `phieu_phat_ns.py`; ca chốt `thu_phieu_phat_1273` (khung và bench).
 
 ## Bill ngày cũ ghi sổ bù không hiện ở Hôm nay; một mã QR nhận tiền hai khách (anh Việt 31/12/2026, v1281)

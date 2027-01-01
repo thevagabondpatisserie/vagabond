@@ -34495,7 +34495,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1331';
+var APPVER = '1332';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -117898,6 +117898,8 @@ var NSG_NHOM = [
     { t: 'Mẫu công việc', p: 'Lưu bộ việc hay dùng: mở cửa, đóng cửa, vệ sinh tuần', tu: 'mau cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Điểm hoàn thành việc', p: 'Thang 10, mức đạt mỗi tháng, giữ video bằng chứng', tu: 'diem danh gia thang muc dat video', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Xong việc mới được Ra ca', p: 'Bật thì nút Ra ca khoá tới khi xong việc của ca', tu: 'ra ca checkout bat buoc', moi: 1, mo: function () { go(scrCvCai); } }] },
+  { k: 'pp', i: '📄', t: 'Phiếu phạt', muc: [
+    { t: 'Danh sách lỗi và gợi ý lập phiếu', p: 'Thêm, sửa, tắt lỗi; đi muộn từ bao nhiêu phút thì gợi ý', tu: 'phieu phat loi di muon ve som phut goi y ky luat', moi: 1, mo: function () { go(scrPpCai); } }] },
   { k: 'dt', i: '🎓', t: 'Pâtisserie University', muc: [
     { t: 'Câu hỏi và đáp án', p: 'Thêm, sửa, duyệt câu hỏi cho các bạn học mỗi ca', tu: 'dao tao pastry university cau hoi dap an hoc', moi: 1, mo: function () { go(scrPuKho); } }] },
   { k: 'hh', i: '💰', t: 'Hoa hồng và thưởng', muc: [
@@ -118692,7 +118694,7 @@ function bdVe() {
       { ten: 'Trạng thái', tap: s.tt || '', html: ccHang(hT) },
       { ten: 'Loại phiếu', tap: s.loai || '', html: ccHang(hL) },
       { ten: 'Ngày', ngay: 1, html: ccHang(hK) }]) + '</div>' +
-    '<div id="bd_goiy">' + ppGoiYHtml(ppGy) + '</div>' +
+    '<div id="bd_goiy">' + ppGoiYHtml(ppGy, ppGyCau) + '</div>' +
     '<div style="margin:0 12px 8px"><input class="nt" id="bd_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận, nội dung" value="' + h(s.tim || '') + '" aria-label="Tìm phiếu"></div>';
   var ds = bdLoc(dong, s, hn, '');
   html += !dong.length ? '<div class="emp"><div class="e1">🗂️</div><div>Chưa có phiếu nào. Bấm Đề xuất mới, hoặc chạm một người ở ô Nhân viên.</div></div>' :
@@ -118838,20 +118840,20 @@ async function bdTaoBam(e) {
 /* ==================== v1273 Phiếu phạt, lối Phiếu thưởng ====================
 Anh Việt chọn 30/12/2026: phiếu phạt "Chỉ ghi lỗi, không tính tiền". Lưu lỗi để đánh giá, xét thưởng Tết.
 Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không có form thứ hai. Máy chủ: phieu_phat_ns.py. */
-var ppTay = null, ppKhoiPhuc = null, ppDm = null, ppGy = [];
+var ppTay = null, ppKhoiPhuc = null, ppDm = null, ppGy = [], ppGyCau = '';
 
 /* Thẻ gợi ý từ chấm công. Đọc sau khi danh sách đã hiện, chỉ thay đúng khung của thẻ để không mất chữ đang gõ. */
 async function ppGoiY() {
   if ((bdKq || {}).ghi === 0) { ppGy = []; return; }
-  try { ppGy = (await api('vagabond.phieu_phat_ns.goi_y', {})).dong || []; } catch (e) { ppGy = []; }
+  try { var g = await api('vagabond.phieu_phat_ns.goi_y', {}); ppGy = g.dong || []; ppGyCau = g.cau || ''; } catch (e) { ppGy = []; }
   var o = document.getElementById('bd_goiy');
-  if (o) o.innerHTML = ppGoiYHtml(ppGy);
+  if (o) o.innerHTML = ppGoiYHtml(ppGy, ppGyCau);
 }
-function ppGoiYHtml(ds) {
+function ppGoiYHtml(ds, cau) {
   if (!ds || !ds.length) return '';
   return '<div class="card" role="button" tabindex="0" data-phim="1" data-ppgoiy="1" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
     '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + ds.length + ' lỗi giờ giấc chưa lập phiếu</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5">Đi muộn, về sớm, nghỉ không có đơn trong 14 ngày qua</div></div><span aria-hidden="true" style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5">' + h(cau || '') + '</div></div><span aria-hidden="true" style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
 }
 function ppChonGoiY() {
   sheet('Lỗi giờ giấc chưa lập phiếu', ppGy.map(function (x, i) {
@@ -118871,6 +118873,64 @@ async function ppThuong(nv) {
   dncForm.ngay_su_kien = ngay;
   dncForm.nguoi = [{ nv: nv.nhan_vien, ten: nv.ho_ten, bo_phan: nv.bo_phan, da_thuong: da, so_tien: '' }];
   go(scrDeNghiChi);
+}
+
+/* ---- v1329 (anh Việt 31/12/2026: "phải có nút để cài đặt chứ mỗi lần mà đổi phiếu hay thêm phiếu phải deploy à") ---- */
+var ppCai = null;
+/* Màn con của scrNsCdGom: sửa danh sách lỗi và mức gợi ý của phiếu phạt. */
+async function scrPpCai() {
+  var td = 'Cài đặt phiếu phạt', conMan = vgbManNay(scrPpCai), kq;
+  frame(td, ccCho('Đang đọc cài đặt...'));
+  try { kq = await api('vagabond.phieu_phat_ns.cai_dat_xem', {}); if (!conMan()) return; }
+  catch (e) { if (!conMan()) return; var k0 = frame(td, ccLoi(errMsg(e), 'data-pctl="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-pctl]')) go(scrPpCai, true); }; return; }
+  ppCai = { cd: kq.cd, ban: kq.ban, mo: -1 };
+  ppCaiVe();
+}
+function ppCaiO(ma, nhan, gt, them) {
+  return '<label for="' + ma + '" style="display:block;font-size:14px;font-weight:700;color:var(--ui-ink,#101828);margin:10px 0 4px">' + nhan + '</label><input class="nt" id="' + ma + '" ' + them + ' value="' + h(gt == null ? '' : gt) + '" style="height:46px">';
+}
+function ppCaiDong(x, i, mo) {
+  return '<div style="border-top:1px solid #f2f4f7"><div role="button" tabindex="0" data-phim="1" data-pcmo="' + i + '" aria-expanded="' + mo + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:8px 0;cursor:pointer">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ten || 'Lỗi mới') + '</div>' + (x.mo ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4">' + h(x.mo) + '</div>' : '') + '</div>' +
+    ccChip(+x.dung ? 'Đang dùng' : 'Tạm tắt', +x.dung ? 'g' : 'x') + '<span aria-hidden="true" style="font-size:18px;color:#475467' + (mo ? ';transform:rotate(90deg)' : '') + '">›</span></div>' +
+    (mo ? '<div style="padding:0 0 12px">' + (+x.he_thong ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5">' + (x.ten === 'Lỗi khác' ? 'Lỗi này luôn có, để ghi việc chưa nằm trong danh sách.' : 'Hệ thống dùng tên này để gợi ý từ chấm công nên không đổi tên, không xoá. Không cần thì tắt.') + '</div>'
+        : ppCaiO('pc_ten', 'Tên lỗi', x.ten, 'data-pco="ten" maxlength="60" placeholder="Ví dụ: Dùng điện thoại trong ca"')) +
+      ppCaiO('pc_mo', 'Giải thích ngắn', x.mo, 'data-pco="mo" maxlength="140" placeholder="Quản lý đọc dòng này khi chọn lỗi"') +
+      (x.ten === 'Lỗi khác' && +x.he_thong ? '' : '<div style="height:10px"></div>' + ccCongTac('data-pcdung="' + i + '"', x.dung, 'Đang dùng', 'Tắt thì lỗi không hiện khi lập phiếu. Phiếu đã lập giữ nguyên.')) +
+      (+x.he_thong ? '' : '<button type="button" class="btn gh" data-pcxoa="' + i + '" style="margin:6px 0 0;width:auto;min-height:44px;padding:0 14px">Xoá lỗi này</button>') + '</div>' : '') + '</div>';
+}
+function ppCaiVe() {
+  var s = ppCai, c = s.cd;
+  var html = '<div class="card" style="padding:12px 16px 14px"><div style="font-size:16px;font-weight:700">Danh sách lỗi</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin:2px 0 8px">Chạm một lỗi để sửa. Lưu xong là quản lý chọn được ngay.</div>' +
+    c.loi.map(function (x, i) { return ppCaiDong(x, i, s.mo === i); }).join('') +
+    '<button type="button" class="btn gh" data-pcthem="1" style="margin:10px 0 0;width:100%;min-height:48px">+ Thêm lỗi</button></div>' +
+    '<div class="card" style="padding:12px 16px 14px"><div style="font-size:16px;font-weight:700">Gợi ý từ chấm công</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin-top:2px">Đã trừ phút cho phép của ca và đơn đã duyệt. Ghi 0 thì trễ phút nào cũng gợi ý.</div>' +
+    ppCaiO('pc_muon', 'Gợi ý khi đi muộn trên (phút)', c.muon_tu, 'data-pcs="muon_tu" data-oso="tien" inputmode="numeric"') +
+    ppCaiO('pc_som', 'Gợi ý khi về sớm trên (phút)', c.som_tu, 'data-pcs="som_tu" data-oso="tien" inputmode="numeric"') + '<div style="height:12px"></div>' +
+    ccCongTac('data-pcnghi="1"', c.goi_y_nghi, 'Gợi ý người có lịch mà không chấm công', 'Có thể do lịch ca chưa sửa. Quản lý xem lại lịch trước khi lập phiếu.') + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 12px;line-height:1.5">Phiếu phạt chỉ ghi lỗi, không trừ tiền, không trừ phép. Mỗi lần lưu ghi lại người sửa, giá trị cũ và mới.</div>';
+  var k = frame('Cài đặt phiếu phạt', html + '<div style="height:20px"></div>', { footer: '<button type="button" class="btn" data-pcluu="1" style="min-height:48px">Lưu cài đặt</button>' });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-pco]'), function (o) { o.oninput = function () { c.loi[s.mo][o.getAttribute('data-pco')] = o.value; }; });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-pcs]'), function (o) { o.oninput = function () { c[o.getAttribute('data-pcs')] = o.value; }; });
+  ccGanBam(k, ppCaiBam);
+}
+async function ppCaiBam(e) {
+  var s = ppCai, c = s.cd, t, i;
+  if ((t = e.target.closest('[data-pcmo]'))) { i = +t.getAttribute('data-pcmo'); s.mo = s.mo === i ? -1 : i; ppCaiVe(); return; }
+  if ((t = e.target.closest('[data-pcdung]'))) { i = +t.getAttribute('data-pcdung'); c.loi[i].dung = +c.loi[i].dung ? 0 : 1; ppCaiVe(); return; }
+  if (e.target.closest('[data-pcnghi]')) { c.goi_y_nghi = +c.goi_y_nghi ? 0 : 1; ppCaiVe(); return; }
+  if ((t = e.target.closest('[data-pcxoa]'))) { c.loi.splice(+t.getAttribute('data-pcxoa'), 1); s.mo = -1; ppCaiVe(); toast('Đã bỏ khỏi danh sách. Bấm Lưu cài đặt để áp dụng.', 3500); return; }
+  if (e.target.closest('[data-pcthem]')) { i = c.loi.length - 1; c.loi.splice(i, 0, { ten: '', mo: '', dung: 1, he_thong: 0 }); s.mo = i; ppCaiVe(); return; }
+  if (e.target.closest('[data-pcluu]')) {
+    var con = vgbManNay(); busy(true);
+    try {
+      var kq = await api('vagabond.phieu_phat_ns.cai_dat_luu', { du_lieu: JSON.stringify(c), ban: s.ban });
+      busy(false); if (!con() || ppCai !== s) return;
+      ppCai = { cd: kq.cd, ban: kq.ban, mo: -1 }; ppCaiVe(); toast('Đã lưu. Áp dụng ngay.', 3000);
+    } catch (er) { busy(false); toast(errMsg(er), 5000); }
+  }
 }
 
 /* Màn con của scrBienDong: lập một phiếu phạt cho người vừa chọn. x: {ho_so, ho_ten} hoặc một dòng gợi ý. */

@@ -109,7 +109,7 @@ def _dem():
 def _khong_tien():
 	j = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_phieu_phat/vagabond_phieu_phat.json").read_text())
 	la("không ô tiền, số thực", [f["fieldname"] for f in j["fields"] if f["fieldtype"] in ("Currency", "Float", "Percent")], [])
-	la("lỗi trên doctype trùng danh mục", tuple([f for f in j["fields"] if f["fieldname"] == "loi"][0]["options"].split("\n")), pp.TEN_LOI)
+	la("v1329 ô lỗi là ô chữ, danh sách nằm ở cài đặt", [f["fieldtype"] for f in j["fields"] if f["fieldname"] == "loi"], ["Data"])
 	la("chỉ quản trị đọc trên Desk", [p["role"] for p in j["permissions"]], ["System Manager"])
 	for t in ("luong_ky.py", "bang_ns.py", "cham_cong.py", "ttnb_thuong.py", "trang_doi_tac_ns.py"):
 		src = (GOC / "vagabond" / t).read_text()

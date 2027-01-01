@@ -1,7 +1,14 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1331
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1332
+- Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Tự thêm, sửa, tắt lỗi trong phiếu phạt ở Cài đặt nhân sự, lưu xong là áp dụng ngay. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Sửa: Hệ thống chỉ gợi ý lập phiếu khi đi muộn trên 5 phút. Số phút đổi được trong Cài đặt nhân sự. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Việc Kế toán: Mở Cài đặt nhân sự, nhóm Phiếu phạt, xem lại danh sách lỗi cho đúng nội quy. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+
+## v1331
 - Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
 Sửa: Hoá đơn đã huỷ không còn tự lập lại sau 30 phút. Phiếu thu nháp của đơn đặt trước đã huỷ không còn tính là tiền đã nhận. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
 Việc Sales / Quầy: Huỷ một lần là đủ, không phải huỷ lại. Huỷ nhầm thì báo kế toán. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
