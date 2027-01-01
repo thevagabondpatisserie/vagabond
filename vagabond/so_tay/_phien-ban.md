@@ -1,7 +1,17 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1322
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1323
+- Chụp đơn app, bill thẻ: hệ thống tự điền
+Mới: Màn Tính tiền có nút Chụp đơn app: chụp đơn Grab, ShopeeFood là hệ thống điền nguồn, mã đơn, từng món. Xem lại rồi lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+Mới: Trả bằng thẻ thì bấm Chụp bill thẻ, hệ thống điền mã và so số tiền trên bill với số phải thu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+Sửa: Quầy không còn hiện Thẻ - Payoo đã tắt, Sales vẫn dùng. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Bill Tại chỗ gõ mã GrabFood thì nút Đổi sang đổi luôn cả nguồn đơn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Đơn Tại chỗ, Mang về không còn nút GrabFood, BeFood, ShopeeFood, GreenSM ở phần cách trả. Đơn app thì chọn Nguồn đơn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Đang lưu mà hoá đơn đổi nguồn, cách trả hay món thì hệ thống dừng lại để kiểm, không lưu khác với hộp xác nhận. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Đơn app từ 2 món trở lên và bill cà thẻ thì bấm Chụp thay vì gõ. Điền xong so lại từng món, mã với đơn rồi mới lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+
+## v1322
 - Bánh nổi bật và bánh theo mùa lên Google
 Sửa: Hệ thống gửi Google đủ bộ ảnh của từng bánh (tối đa 5 ảnh), trước đây chỉ gửi một ảnh. | Bánh nổi bật và bánh theo mùa lên Google
 Việc Marketing: Thẻ Bánh nào chưa đủ 5 ảnh nét thì thêm ảnh ở Biên tập web. | Bánh nổi bật và bánh theo mùa lên Google

@@ -79,6 +79,29 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 - Bill đã thu nằm yên 4 tiếng là máy tự ghi sổ, xuất hoá đơn điện tử.
 - Mức giảm giá tay và cho khách nào nợ: việc này do giám đốc quyết.
 
+## Chụp đơn app, bill thẻ: hệ thống tự điền
+Từ khoá: chụp đơn, chụp đơn app, chụp bill thẻ, đọc ảnh, tự điền món, tự điền mã, đơn Grab, đơn Shopee, mã chuẩn chi, đỡ gõ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân các điểm bán | Bán tại quầy (/ban-tai-quay) | [[Chụp đơn app, tự điền món]], [[Chụp bill thẻ, tự điền mã]] |
+
+**Đơn app**
+1. Mở đơn trên máy của app, thấy đủ tên món và số lượng. Ở khối Nguồn đơn bấm [[Chụp đơn app, tự điền món]].
+2. Hệ thống điền nguồn đơn, mã đơn, món. Dòng Trên đơn dưới tên món là tên app ghi, so lại cho đúng.
+3. Khung vàng còn món chưa chắc: bấm món đúng, hoặc [[Tìm món khác]], [[Bỏ dòng này]]. Món chưa đọc được số lượng thì hệ thống hỏi, nhập số ghi trên đơn.
+4. Đơn dài thì chụp tiếp ảnh thứ hai, chọn Thêm vào bill.
+5. Bấm [[Lưu hoá đơn]].
+
+**Bill thẻ**
+1. Chọn cách trả bằng thẻ, bấm [[Chụp bill thẻ, tự điền mã]].
+2. So mã vừa điền với bill. Khung vàng là số tiền trên bill khác số phải thu: kiểm lại trước khi thu.
+
+**Lưu ý**
+- Chỉ điền sẵn, không tự lưu. Đọc không ra thì nhập tay như trước.
+- Giá luôn theo bảng giá của điểm bán, không lấy giá trên app.
+- Ảnh không lưu lại trong hệ thống.
+
 ## Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 Từ khoá: chọn nhầm phương thức, chọn nhầm nguồn, nhầm cách trả, nhầm mã, có chọn nhầm không, mã Grab, mã thẻ, tiền đã về, lưu trùng, trùng bill, khách trả bằng gì
 
@@ -98,12 +121,13 @@ Hệ thống nhắc khi:
 2. Hộp "Có chọn nhầm không?": bấm [[Đổi sang ...]], kiểm lại rồi bấm lưu lần nữa.
 3. Hộp "Có lưu trùng không?": bấm [[Để tôi kiểm lại]], tìm bill vừa nêu. Đúng là hai đơn thì bấm [[Không trùng, lưu tiếp]].
 4. Hộp "Khách trả bằng gì?" hiện khi chưa chọn cách trả: bấm một cách.
-5. Mã gõ sai thì bấm [[Để tôi kiểm lại]]. Chắc chắn đúng thì bấm [[Không nhầm, giữ ...]].
+5. Mã gõ sai hoặc hiện "Hoá đơn vừa thay đổi": xem lại rồi bấm lưu lần nữa. Chắc chắn đúng: [[Không nhầm, giữ ...]].
 
 **Lưu ý**
-- Chỉ nhắc, không chặn. Mạng chậm quá 3 giây thì bỏ qua lời nhắc.
+- Chỉ nhắc, không chặn.
 - Mã Payoo và Shinhan cùng dạng 6 ký tự, hệ thống không phân biệt được: nhìn tên trên bill cà thẻ.
 - Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.
+- Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
 Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
