@@ -108,3 +108,63 @@ def ds_email_thu(cac_khach, email_cua):
 		if e and e.lower() not in {x.lower() for x in ra}:
 			ra.append(e)
 	return ra
+
+
+# ---- v1377: công nợ phải thu theo mã số thuế cho kế toán (anh Việt chọn 01/01/2027)
+
+KHACH_LE = "Khách lẻ"
+
+
+def ten_phap_nhan(cac_ten):
+	"""Tên hiện cho một mã số thuế. THUẦN.
+
+	Cùng một mã số thuế mà tờ thì ghi tên công ty, tờ thì ghi tên người đặt.
+	Lấy tên có loại hình pháp lý trước, rồi tên gặp nhiều nhất, rồi tên trên tờ
+	mới nhất. `cac_ten` theo thứ tự ngày hoá đơn tăng dần."""
+	from vagabond.hoa_don_vat import _got, phan_rieng
+
+	ten = [str(t or "").strip() for t in cac_ten or []]
+	ten = [t for t in ten if t]
+	if not ten:
+		return ""
+	return max(enumerate(ten), key=lambda x: (phan_rieng(x[1]) not in ("", _got(x[1])), ten.count(x[1]), x[0]))[1]
+
+
+def gom_theo_mst(hd, tim="", tu=None, den=None):
+	"""Gom hoá đơn còn nợ theo mã số thuế người mua trên hoá đơn. THUẦN.
+
+	`hd`: mỗi dòng có name, ngay, tien, mst, ten_xhd, khach, ten_khach, hddt_so,
+	phieu (mã phiếu đề nghị thanh toán đang giữ tờ này, rỗng là chưa gom). Số
+	`tien` lấy nguyên từ cong_no.tinh_con_doi, ở đây chỉ cộng.
+
+	Mọi tờ không có mã số thuế đúng dạng vào MỘT dòng Khách lẻ, đứng cuối. Mã gõ
+	sai dạng cũng vào đó nhưng mang cờ `mst_sai` để kế toán thấy mà sửa nguồn.
+	Trả (các dòng, tổng mọi tờ không lọc, tổng phần khớp lọc)."""
+	from vagabond import tim_kiem
+	from vagabond.hoa_don_vat import doc_mst
+	from vagabond.khung.cong_cu_ds import trong_khoang
+
+	nhom = {}
+	for d in sorted((dict(x) for x in hd or []), key=lambda x: (str(x.get("ngay") or ""), str(x.get("name") or ""))):
+		d["mst"], loi = doc_mst(d.get("mst"))
+		d["mst_sai"] = 1 if loi else 0
+		nhom.setdefault(d["mst"], []).append(d)
+	ra, tong, tong_loc = [], 0.0, 0.0
+	for mst, ds in nhom.items():
+		tong += sum(float(d.get("tien") or 0) for d in ds)
+		ten = (ten_phap_nhan([d.get("ten_xhd") for d in ds]) or ds[-1].get("ten_khach") or mst) if mst else KHACH_LE
+		# Mã hoá đơn, mã khách so RIÊNG từng ô: ghép chung thì "000044" của số hoá đơn khớp nhầm mã khách KL000044 của tờ khác.
+		ds = [d for d in ds if trong_khoang(d.get("ngay"), tu, den) and any(tim_kiem.khop(o, tim) for o in (
+			[mst, ten, d.get("ten_khach"), d.get("ten_xhd")], d.get("name"), d.get("khach"), d.get("hddt_so")))]
+		if not ds:
+			continue
+		nguoi = []
+		for d in ds:
+			if d.get("ten_khach") and d["ten_khach"] not in nguoi:
+				nguoi.append(d["ten_khach"])
+		tien = sum(float(d.get("tien") or 0) for d in ds)
+		tong_loc += tien
+		ra.append({"mst": mst, "ten": ten, "so_hd": len(ds), "tien": tien, "nguoi": nguoi, "cu_nhat": str(ds[0].get("ngay") or ""),
+			"tien_gom": sum(float(d.get("tien") or 0) for d in ds if d.get("phieu")), "hd": ds})
+	ra.sort(key=lambda v: (not v["mst"], -v["tien"], v["ten"]))
+	return ra, tong, tong_loc
