@@ -7634,7 +7634,8 @@ function vclIcon(l) {
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
     ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', don_event: '🎉', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
-    chu_ky: '✍️', lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', xe_giao: '🛵', meta_tru_the: '🧾', danh_gia_google: '⭐'
+    chu_ky: '✍️', lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', xe_giao: '🛵', meta_tru_the: '🧾', danh_gia_google: '⭐',
+    kt_sao_ke: '🏧', kt_hoa_don: '🔗', kt_don_treo: '⏳', kt_but_toan: '📒'
   }[l] || '';
 }
 
@@ -7729,6 +7730,16 @@ function vclMo(x) {
   if (l === 'xe_giao') return cpMoViec(x);
   /* v1171: đánh giá Google cần trả lời: mở thẳng đúng đánh giá đó. */
   if (l === 'danh_gia_google') return go(function () { return scrDggMo(x.ma); });
+  /* v1361: bước chờ Kế toán: mở đúng màn, lọc sẵn đúng nhóm việc, xoá bộ lọc cũ để không che mất việc. */
+  if (l === 'kt_sao_ke') return go(function () { skcLoc.chieu = x.chieu || ''; skcLoc.nhom = x.nhom_sk || ''; skcLoc.so_ngay = 0; skcLoc.tim = ''; return scrSaoKeCho(); });
+  if (l === 'kt_hoa_don') return go(function () { dcmNhom = x.nhom_hd || ''; dcmNgay = 60; dcmTim = ''; return scrDoiChieuMua(); });
+  if (l === 'kt_don_treo') return go(function () { dtNgay = 14; dtHomNay = 0; dtLoc = 'san_sang'; return scrDonTreo(); });
+  if (l === 'kt_but_toan' && x.mo === 'meta') return go(function () { return scrDsMetaThang(x.ky); });
+  if (l === 'kt_but_toan') return go(async function () {
+    CP2.tt = x.mo === 'khai_242' ? 'Chờ khai số tháng' : ''; CP2.nguon = ''; CP2.khoang = ''; CP2.tim = '';
+    await scrCp242();
+    if (x.mo === 'thang_242') cp2SheetThang(x.ky);
+  });
   /* v890: lần Meta trừ tiền thẻ chưa lập hồ sơ, bị trả lại, hay chờ kế toán duyệt: mở thẳng hồ sơ. */
   if (l === 'meta_tru_the') return go(function () { return qmtHoSo(x.ma); });
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
@@ -12290,8 +12301,7 @@ async function scrPayList() {
        tam bo cho ho. */
     var nhac = (paySoHoSo && rows.length)
       ? '<div class="card" style="padding:10px 12px;background:#fff7ed;border:1.5px solid #fed7aa;font-size:12.5px;color:#9a3412;line-height:1.55">' +
-        '🏦 Còn <b>' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' +
-        (paySoTre ? ', <b>' + paySoTre + '</b> đã quá hạn' : '') + '. ' +
+        '🏦 Còn <b>' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' + '. ' +
         '<button class="btn gh" data-hstt="1" style="margin:8px 0 0;padding:7px 10px;font-size:12.5px">Mở Hồ sơ thanh toán</button></div>'
       : '';
     var nhacLac = lac.length
@@ -12313,10 +12323,9 @@ async function scrPayList() {
 /* So ho so thanh toan dang cho CHINH nguoi nay, doc mot lan moi lan mo man. */
 var paySoHoSo = 0;
 
-var paySoTre = 0;
 
 async function payDoHoSo(ve) {
-  paySoHoSo = 0; paySoTre = 0;
+  paySoHoSo = 0;
   try {
     var kq = await api('vagabond.viec_can_lam.danh_sach', { loai: 'ho_so_tt' });
     var ds = (kq && kq.ds) || [];
@@ -12335,7 +12344,6 @@ async function payDoHoSo(ve) {
        nguoi nay. Nen dem tat ca, tru ban nhap cua nguoi khac. */
     var cua_toi = ds.filter(function (x) { return (x.buoc || x.tt) !== 'ban_nhap' && !+x.lo_chi; });
     paySoHoSo = cua_toi.length;
-    paySoTre = cua_toi.filter(function (x) { return x.tt === 'tre_hen'; }).length;
   } catch (e) { return; }
   if (paySoHoSo && ve) ve();
 }
@@ -12357,8 +12365,7 @@ function payRong() {
     return '<div class="emp"><div class="e1">🏦</div>' +
       '<div class="e2">Không có phiếu chi lẻ nào ở bước này</div>' +
       '<div style="font-size:13px;color:#8a90a0;margin-top:10px;line-height:1.6;padding:0 18px">' +
-      'Nhưng còn <b style="color:#c0392b">' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' +
-      (paySoTre ? ', trong đó <b style="color:#c0392b">' + paySoTre + '</b> hồ sơ đã quá hạn trả' : '') + '. ' +
+      'Nhưng còn <b style="color:#c0392b">' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' + '. ' +
       'Hồ sơ thanh toán gom nhiều hoá đơn của một nhà cung cấp vào một bộ, nằm ở màn riêng.</div>' +
       '<button class="btn" data-hstt="1" style="margin:14px 18px 0">Mở Hồ sơ thanh toán</button></div>';
   }
@@ -34938,7 +34945,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1360';
+var APPVER = '1361';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
