@@ -385,6 +385,7 @@
 ## Nhóm Zalo nội bộ chỉ nhận tin phải làm ngay (anh Việt chọn trên thẻ 26/12/2026, v1071)
 - Rút hoặc gom 6 loại tin máy khỏi nhóm; tin rút khỏi nhóm phải còn ở chuông trong app. Danh sách ở [tin-zalo-noi-bo.md](tin-zalo-noi-bo.md).
 - Đơn web mới vẫn báo từng đơn. Ca chốt: `thu_bot_tin_nhom_1071` (khung và bench).
+- Nhật ký cuối ngày 22:00 (kho, kế toán, bếp, thu mua) không gửi nhóm Zalo nữa, chỉ đọc ở chuông app (anh Việt 01/01/2027, v1381: "Em hãy tắt hết mấy cái tin này đi chứ nó nhiều tin rối quá"). Một nguồn `tin_gop.NHAT_KY`; ca chốt `thu_tat_nhat_ky_1381`.
 
 ## Món hết trên Grab, ShopeeFood (anh Việt chọn trên thẻ 26/12/2026, v1074)
 - Kiểm bánh nhắc Sales trong ca tắt món còn 1 hoặc hết, mở lại khi có bánh, theo từng sàn, từng cửa hàng; đồng thời xin hai sàn cấp

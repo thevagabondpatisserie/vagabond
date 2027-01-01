@@ -700,7 +700,8 @@ TIN_MOC = {
 # viên) chỉ tới nhóm đã TÍCH RÕ mã nguồn hoặc mã gom của nó. Không tự tích theo mốc, nhóm
 # để trống Tin nhận (nhận theo Loại tin, Chủ đề) không nhận. Chưa nhóm nào chọn thì không
 # gửi Zalo, việc nằm lại trong app (màn Ứng viên).
-CHI_KHI_TICH = frozenset({"bgd_ung_vien_qua_han"})
+# v1381: nhật ký cuối ngày cũng vậy, nhóm để trống Tin nhận không nhận, tin nằm ở chuông app.
+CHI_KHI_TICH = frozenset({"bgd_ung_vien_qua_han"} | set(tin_gop.NHAT_KY))
 
 
 def tin_them_theo_moc(tin_nhan, moi, moc):
@@ -755,6 +756,28 @@ def rut_tin_khoi_nhom():
 	if doi:
 		frappe.clear_cache(doctype="Vagabond Settings")
 	return len(doi)
+
+
+def rut_nhat_ky_khoi_nhom():
+	"""v1381 (anh Việt 01/01/2027): nhóm Zalo thôi nhận nhật ký cuối ngày (tin_gop.NHAT_KY). Tin đang
+	giữ chờ 22:00 của các nhóm chuyển sang chuông app, không gửi thêm một lượt sau khi lên bản.
+	Người nối Zalo riêng không đụng tới. Không commit. Trả (số nhóm đã đổi, số tin đã chuyển)."""
+	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
+		return 0, 0
+	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
+		fields=["name", "tin_nhan", "bat", "chat_id"], order_by="idx asc", limit_page_length=0)
+	doi = tin_gop.rut_nhat_ky(rows, TIN_GOP)
+	for ten, o in doi.items():
+		frappe.db.set_value("Vagabond Kenh Zalo", ten, o, update_modified=False)
+	if doi:
+		frappe.clear_cache(doctype="Vagabond Settings")
+	chat = sorted({str(r.get("chat_id") or "").strip() for r in rows} - {""})
+	giu = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": ["in", chat], "ma_tin": ["in", list(tin_gop.NHAT_KY)],
+		"trang_thai": ["in", [CHO_GUI, HOAN_GOM, "Hoãn giờ im"]]}, pluck="name", limit_page_length=0) if chat else []
+	for ten in giu:
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": TRONG_APP, "luc_gui": now_datetime(), "ma_lo": None},
+			update_modified=False)
+	return len(doi), len(giu)
 
 
 def doi_sang_tin_gop():

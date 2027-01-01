@@ -798,7 +798,7 @@ Tên đúng như trong hộp Chọn tin nhận.
 | 20:30 | Tổng yêu cầu sản xuất cho ngày mai (20:30) | Bếp |
 | 20:45 | Thiếu nguyên liệu cho yêu cầu ngày mai (20:45) | Bếp |
 | 21:00 | Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00) | Bếp |
-| 22:00 | Nhật ký cuối ngày (tin gộp) | Từng bộ phận |
+| Ngay khi ghi sổ | Nhật ký kho, bếp, thu mua, kế toán: đọc ở chuông app, không gửi nhóm Zalo | Từng bộ phận |
 | 23:00 | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | Kho |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Ban giám đốc |
 | 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 | Kế toán |
@@ -832,14 +832,13 @@ Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc m
 | 09:00 | Việc kế toán buổi sáng (09:00) | Tiền chưa gắn chứng từ, đối soát lệch, hoá đơn đầu vào, điểm khách hết hạn |
 | 09:00, 15:00 | Việc thu mua | Yêu cầu mua mới |
 | 10:00, 16:00 | Phiếu kho chờ đếm, ghi sổ, xác nhận | Phiếu nhập chờ đếm, hàng chuyển tới chưa nhận |
-| 22:00 | Nhật ký kho cuối ngày (22:00) | Mọi phiếu kho đã ghi sổ trong ngày |
-| 22:00 | Nhật ký kho, kèm giá vốn (Kế toán) | Huỷ hàng, kiểm kê lệch |
 | 22:00 | Phiếu chi, đề nghị chi tới lượt bạn | Phiếu đã chi trong ngày |
-| 22:00 | Nhật ký bếp, nhật ký thu mua (22:00) | Lệnh đã xuất nguyên liệu, đơn mua vừa đặt |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Báo cáo cuối ngày, tiền cuối ngày |
 
 **Lưu ý**
-- Phiếu kho đã xong không còn báo từng phiếu. Đơn web vẫn báo từng đơn.
+- Nhật ký cuối ngày của kho, kế toán, bếp, thu mua không còn gửi nhóm Zalo. Mở chuông trong app để đọc.
+- Nhóm nào cần nhận lại thì bấm [[Chọn tin nhận]], tích dòng Nhật ký của bộ phận đó. Nhóm nhận gộp lúc 22:00. Nhóm chưa tích tin nào không nhận nhật ký.
+- Đơn web vẫn báo từng đơn.
 - Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày báo nhóm đã tích, không kèm tên.
 - Giờ im trùng giờ gộp thì tin gửi khi hết giờ im.
 
