@@ -1370,7 +1370,7 @@ async function scrVdChiPhi() {
     if (e.target.closest('[data-t="xe"]')) {
       cpTayDoc();
       return sheet('Chi cho xe nào?', dsXe.map(function (x) { return { value: x.ma, label: x.ten, phu: x.cua_toi ? 'Xe bạn đang giữ' : x.giu ? x.giu + ' đang giữ' : 'Chưa giao ai', icon: '🛵' }; })
-        .concat([{ value: '', label: 'Xe riêng, không theo dõi', phu: 'Không tính vào lịch sử xe của tiệm', icon: '🏍️' }]), cpTay.xe, function (o) { cpTay.xe = o.value; ve(); });
+        .concat([{ value: '', label: 'Xe riêng, không theo dõi', phu: 'Không tính vào lịch sử xe của tiệm', icon: '👤' }]), cpTay.xe, function (o) { cpTay.xe = o.value; ve(); });
     }
     if (e.target.closest('[data-t="loai"]')) {
       cpTayDoc();

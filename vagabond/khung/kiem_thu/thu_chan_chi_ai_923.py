@@ -177,6 +177,8 @@ def _mot_nguon():
 				continue  # _goi nhận viec từ người gọi; mặc định tra_loi_khach chốt ở ca dưới.
 			elif isinstance(v, ast.Name) and v.id == "viec" and p.name == "bai_dang.py":
 				continue  # v954: _goi_ai nhận viec từ người gọi; mặc định và người gọi chốt ở dưới.
+			elif isinstance(v, ast.Name) and v.id == "viec" and p.name == "bao_tri.py":
+				continue  # v1337: ai_doc_anh nhận viec từ người gọi; mọi người gọi chốt ở dưới.
 			else:
 				loi.append("%s:%d viec không đọc được" % (p.name, n.lineno))
 				continue
@@ -192,6 +194,19 @@ def _mot_nguon():
 			if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) == "_goi_ai":
 				ma = [k.value.value for k in n.keywords if k.arg == "viec"] or (["soan_bai"] if ten == "bai_dang.py" else ["thiếu"])
 				dung("%s:%d mã việc có tên" % (ten, n.lineno), ma[0] in T.TEN_VIEC and ma[0] != "khac")
+	goi_anh = []
+	for p in sorted(goc.glob("*.py")):
+		s = p.read_text(encoding="utf-8")
+		if "ai_doc_anh" not in s:
+			continue
+		cay = ast.parse(s)
+		hang = _ten_hang(cay)
+		for n in ast.walk(cay):
+			if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) == "ai_doc_anh":
+				v = n.args[3]
+				goi_anh.append(v.value if isinstance(v, ast.Constant) else hang.get(getattr(v, "id", "")))
+	la("v1337 mọi nơi gọi ai_doc_anh truyền mã việc có tên", sorted(str(x) for x in goi_anh), ["doc_anh_xe", "doc_tem_may"])
+	dung("mã đọc ảnh có tên", all(x in T.TEN_VIEC for x in goi_anh))
 	s = (goc / "hop_thu_tro_ly.py").read_text(encoding="utf-8")
 	dung("_goi mặc định trả lời khách", 'viec="tra_loi_khach"' in s)
 	for ten in ("hop_thu_tro_ly.py", "hop_thu_goi_y.py", "hop_thu_don.py", "tro_ly_bo_de.py"):
