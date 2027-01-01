@@ -462,7 +462,7 @@ def ghim_lai_theo_goc(doc, g):
 
 
 def _ma_san_co(doc):
-	"""{(tên hàng, mã)} đã nằm trên tờ TRƯỚC lần lưu này. None: cả lượt do máy điền, đừng học.
+	"""({dòng: mã}, {(tên hàng, mã)}) trên tờ TRƯỚC lần lưu này. None: cả lượt do máy điền, đừng học.
 
 	Anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết... làm vào đâu mà cứ sai hoài". Học mọi mã
 	đang nằm trên tờ thì xoá một ghi nhớ sai xong, tờ nháp cũ còn mang mã đó chỉ cần lưu lại là ghi
@@ -472,11 +472,23 @@ def _ma_san_co(doc):
 		return None
 	lay = getattr(doc, "get_doc_before_save", None)
 	if not callable(lay):
-		return set()
+		return {}, set()
 	truoc = lay()
 	if truoc is None:
 		return None
-	return {(khoa_ten(ten_ncc_cua_dong(d)), str(d.get("item_code") or "").strip()) for d in truoc.get("items") or []}
+	dong = {d.get("name"): str(d.get("item_code") or "").strip() for d in truoc.get("items") or [] if d.get("name")}
+	cap = {(khoa_ten(ten_ncc_cua_dong(d)), str(d.get("item_code") or "").strip()) for d in truoc.get("items") or []}
+	return dong, cap
+
+
+def _vua_chon(d, ma, san_co):
+	"""Mã của dòng này là người vừa chọn? So với CHÍNH dòng đó trước khi lưu: hai dòng cùng tên mang
+	hai mã, người sửa dòng sau cho giống dòng đầu vẫn là một lần chọn (Codex #1415). Dòng mới thêm
+	hoặc vừa được dựng lại thì không còn dòng cũ để so, xét cặp tên và mã của cả tờ."""
+	dong, cap = san_co
+	if d.get("name") in dong:
+		return dong[d.get("name")] != ma
+	return (khoa_ten(ten_ncc_cua_dong(d)), ma) not in cap
 
 
 def hoc_ma_hang(doc, g):
@@ -527,7 +539,7 @@ def hoc_ma_hang(doc, g):
 	da = 0
 	for d in doc.get("items") or []:
 		ma = str(d.get("item_code") or "").strip()
-		if (khoa_ten(ten_ncc_cua_dong(d)), ma) in san_co:
+		if not _vua_chon(d, ma, san_co):
 			continue
 		ten = ten_goc.get(khoa_ten(ten_ncc_cua_dong(d)))
 		if not (ma and ten) or ma == in_tang.MA or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:

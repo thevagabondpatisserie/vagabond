@@ -115,6 +115,17 @@ def _pha():
 		la("còn vướng: không nối, dòng vẫn trống", (cp.tu_noi([hd.name]), vuong.call_count, to()), ([], 1, ("", "")))
 	with mock.patch.object(dc, "_noi", side_effect=ValueError("lỗi giả của ca kiểm")):
 		la("hỏng giữa chừng: không ném, dòng vẫn trống", (khong_nem("không ném", lambda: cp.tu_noi([hd.name])), to()), ([], ("", "")))
+	# Lần lưu kéo giá về hoá đơn gốc (Codex #1415): tiền hết khớp phiếu thì không được giữ nối.
+	from vagabond import dung_lai_hddt as dl
+
+	def keo_gia(doc, method=None):
+		for d in doc.items:
+			d.rate = d.price_list_rate = 2000
+	with nen.singles_rieng("Buying Settings"):
+		frappe.db.set_single_value("Buying Settings", "maintain_same_rate", 0)
+		with mock.patch.object(dl, "dong_bo_luc_luu", keo_gia):
+			la("giá đổi lúc lưu: không nối, dòng vẫn trống, tiền như cũ", (khong_nem("không ném", lambda: cp.tu_noi([hd.name])), to(),
+				flt(frappe.db.get_value("Purchase Invoice", hd.name, "total"))), ([], ("", ""), 6000.0))
 	la("hết lỗi thì lượt sau nối bù", ([x["phieu"] for x in cp.tu_noi([hd.name])], to()), ([[p.name]], (a, p.items[0].name)))
 
 

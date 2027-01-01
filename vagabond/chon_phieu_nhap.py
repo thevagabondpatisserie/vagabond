@@ -403,52 +403,86 @@ def noi_mot(ten):
 	# (anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết"), nên chỉ tin khi cả tờ khớp
 	# lượng và tiền với phiếu nhập của đúng mã đó; không khớp thì dòng vẫn trống cho người chọn.
 	da_dien = gan_ma_da_hoc(doc)
+	khop = _khop_het(doc)
+	if not khop:
+		return []
+	if da_dien:
+		doc.flags.ignore_permissions = True
+		doc.flags.vgb_may_dien_ma = True
+		doc.save()
+		# Lưu nháp có thể kéo dòng hàng về đúng hoá đơn điện tử gốc (dung_lai_hddt), nên lượng và
+		# tiền vừa so chưa chắc còn đúng: so lại từ đầu trên số đã lưu (Codex #1415).
+		doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
+		khop = _khop_het(doc)
+		if not khop:
+			return []
+	frappe.flags.vgb_may_noi = True
+	try:
+		noi = dc._noi(doc, khop["phieu"], chi_tiet=True)
+	finally:
+		frappe.flags.vgb_may_noi = False
+	if noi["chan_ghi_so"] or not _noi_du(doc):
+		return []
+	doc.set(O_MAY_NOI, 1)
+	doc.flags.ignore_permissions = True
+	doc.save()
+	# Lần lưu này cũng có thể đổi số, kể cả khi máy không điền mã nào: còn khớp mới giữ.
+	doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
+	if not _noi_du(doc) or not _con_khop(doc, khop):
+		return []
+	doc.add_comment("Info", "Máy tự nối phiếu nhập %s vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ."
+		% ", ".join(khop["phieu"]))
+	return khop["phieu"]
+
+
+def _khop_het(doc):
+	"""Tổ hợp phiếu nhập khớp hẳn lượng và tiền từng món với tờ này, hoặc None."""
+	from vagabond import doi_chieu_mua as dc
+
 	hang = []
 	for d in doc.items:
 		# Chưa gắn mã, hay mã do máy đoán mà chưa ai chốt: để người xem.
 		if not (d.get("item_code") or "").strip() or str(d.get("vgb_mon_may_doan") or "").strip():
-			return []
+			return None
 		if not dc._khong_qua_kho(d.item_code):
 			hang.append(d)
 	if not hang:
-		return []
+		return None
 	theo = phieu_con_hang(doc.supplier)
 	phieu = theo.get(doc.supplier) or []
-	giu = _dang_giu(ten, [r["name"] for p in phieu for r in p["dong"]])
+	giu = _dang_giu(doc.name, [r["name"] for p in phieu for r in p["dong"]])
 	phieu = [p for p in phieu if not any(r["name"] in giu for r in p["dong"])]
 	nhom = bang_ma(hang, {doc.supplier: phieu})
 	hop, kq = cham(hang, phieu, doc.posting_date, nhom)
 	if not duoc_tu_noi(kq, hop, doc.posting_date, nowdate()):
-		return []
-	_can, tien_hd = can_cua_hoa_don(hang, nhom)
+		return None
+	can, tien_hd = can_cua_hoa_don(hang, nhom)
 	tien_pn = {}
 	for p in hop:
 		if p["name"] in kq["phieu"]:
 			for m, t in p["tien"].items():
 				tien_pn[m] = tien_pn.get(m, 0.0) + t
 	if not khop_tien(tien_hd, tien_pn, dc.NGUONG_LECH):
-		return []
-	if da_dien:
-		doc.flags.ignore_permissions = True
-		doc.flags.vgb_may_dien_ma = True
-		doc.save()
-		doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
-		hang = [d for d in doc.items if not dc._khong_qua_kho(d.item_code)]
-	kho_hang = {id(d) for d in hang}
-	frappe.flags.vgb_may_noi = True
-	try:
-		noi = dc._noi(doc, kq["phieu"], chi_tiet=True)
-	finally:
-		frappe.flags.vgb_may_noi = False
-	if noi["chan_ghi_so"] or any(not d.get("pr_detail") for d in doc.items
-		if id(d) in kho_hang or not dc._khong_qua_kho(d.item_code)):
-		return []
-	doc.set(O_MAY_NOI, 1)
-	doc.flags.ignore_permissions = True
-	doc.save()
-	doc.add_comment("Info", "Máy tự nối phiếu nhập %s vì khớp đủ số lượng và tiền từng món. Kế toán kiểm rồi ghi sổ."
-		% ", ".join(kq["phieu"]))
-	return kq["phieu"]
+		return None
+	return {"phieu": kq["phieu"], "nhom": nhom, "can": can, "tien_pn": tien_pn}
+
+
+def _noi_du(doc):
+	"""Mọi dòng hàng qua kho đều đã trỏ đúng một dòng phiếu nhập."""
+	from vagabond import doi_chieu_mua as dc
+
+	return all(d.get("pr_detail") for d in doc.items if not dc._khong_qua_kho(d.item_code))
+
+
+def _con_khop(doc, khop):
+	"""Lượng và tiền từng món của tờ SAU khi lưu còn đúng bằng lúc chọn phiếu không."""
+	from vagabond import doi_chieu_mua as dc
+
+	can, tien = can_cua_hoa_don([d for d in doc.items if not dc._khong_qua_kho(d.item_code)], khop["nhom"])
+	# Chia dòng rồi lưu làm tròn ô số lượng, nên chừa một phần nghìn.
+	return khop_tien(tien, khop["tien_pn"], dc.NGUONG_LECH) and all(
+		abs(flt(can.get(m)) - flt(khop["can"].get(m))) <= max(EPS, abs(flt(khop["can"].get(m))) / 1000.0)
+		for m in set(can) | set(khop["can"]))
 
 
 def tu_noi(chi_ten=None, ncc=None):

@@ -234,6 +234,58 @@ def _xoa_khong_song_lai():
 	la("người vừa chọn cho dòng trống: học", hoc(to("MON-DUNG", trong)), ["MON-DUNG"])
 	la("người đổi mã sai sang mã đúng: học", hoc(to("MON-DUNG", cu)), ["MON-DUNG"])
 
+	def hai(ma2):
+		return [{"name": "d1", "item_code": "MON-DUNG", "ten_hang_ncc": "Hàng giả"}, {"name": "d2", "item_code": ma2, "ten_hang_ncc": "Hàng giả"}]
+	t = to("x", {"items": hai("MON-SAI")})
+	t["items"] = hai("MON-DUNG")
+	la("hai dòng cùng tên, người sửa dòng sau cho giống dòng đầu: học", hoc(t), ["MON-DUNG"])
+	t = to("x", {"items": hai("MON-DUNG")})
+	t["items"] = hai("MON-DUNG")
+	la("hai dòng không ai đổi: không học", hoc(t), [])
+
+
+@ca("v1337 lưu nháp kéo giá về hoá đơn gốc làm tiền hết khớp thì không nối, dù máy có điền mã hay không")
+def _doi_so_luc_luu():
+	from vagabond import doi_chieu_mua as dcm
+
+	def chay(ma, gia_goc):
+		class Obj(types.SimpleNamespace):
+			def get(self, k, m=None):
+				return getattr(self, k, m)
+
+			def set(self, k, v):
+				setattr(self, k, v)
+		d = Obj(name="d1", idx=1, item_code=ma, item_name="Hàng giả", ten_hang_ncc="Hàng giả", qty=10, uom="Kg", conversion_factor=1, rate=10000, amount=100000)
+		vet = []
+		doc = Obj(name="HD-GIẢ", docstatus=0, supplier="NCC GIẢ", posting_date="2027-01-01", flags=types.SimpleNamespace(), items=[d],
+			add_comment=lambda *a: vet.append("ghi chú"))
+
+		def luu():
+			d.rate = gia_goc
+			d.amount = d.qty * gia_goc
+		doc.save = luu
+		phieu = {"name": "PN-GIẢ", "ngay": "2027-01-01", "tien": {"MON": 100000.0}, "dong": [{"name": "r1", "item_code": "MON"}]}
+
+		def dien(t):
+			if t.items[0].item_code:
+				return 0
+			t.items[0].item_code = "MON"
+			return 1
+
+		def noi(t, *a, **k):
+			t.items[0].pr_detail = "r1"
+			return {"chan_ghi_so": []}
+		fr = types.SimpleNamespace(get_doc=lambda *a, **k: doc, flags=types.SimpleNamespace())
+		with um.patch.object(cp, "frappe", fr), um.patch.object(cp, "nowdate", lambda: "2027-01-01"), um.patch.object(cp, "gan_ma_da_hoc", dien), \
+				um.patch.object(dcm, "_dieu_chinh", lambda t: {}), um.patch.object(dcm, "_ho_so_chi_theo_hd", lambda t: {}), \
+				um.patch.object(dcm, "_khong_qua_kho", lambda m: False), um.patch.object(dcm, "_noi", noi), um.patch.object(cp, "_dang_giu", lambda *a: set()), \
+				um.patch.object(cp, "phieu_con_hang", lambda n: {"NCC GIẢ": [phieu]}), um.patch.object(cp, "bang_ma", lambda *a: {}), \
+				um.patch.object(cp, "cham", lambda *a: ([phieu], {"phieu": ["PN-GIẢ"]})), um.patch.object(cp, "duoc_tu_noi", lambda *a: True):
+			return cp.noi_mot("HD-GIẢ"), vet
+	la("máy điền mã, giá giữ nguyên: nối", chay("", 10000), (["PN-GIẢ"], ["ghi chú"]))
+	la("máy điền mã, lưu xong giá gấp đôi: không nối", chay("", 20000), ([], []))
+	la("mã có sẵn, lưu xong giá gấp đôi: không nối", chay("MON", 20000), ([], []))
+
 
 @ca("v1337 nối dây: ba móc có thật, móc cũ còn nguyên; tin phiếu nhập chưa có hoá đơn đã gỡ hết")
 def _day():
