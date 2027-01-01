@@ -140,12 +140,12 @@ def _tron():
 		for so, ten in ((120, "giấy trùng số kho vừa sửa"), (130, "giấy đổi nữa")):
 			nhap = frappe.get_doc("Stock Entry", p[0])
 			next(x for x in nhap.items if x.item_code == o.a).qty = 120
-			_luu(nhap)
+			nhap.save(ignore_permissions=True)
 			o.gui(dict(to1, ma_to=lan, dong=[_d(a, str(so)), _d(b, "150")]))
 			la("kho sửa tay trên nháp, %s: giữ số của kho" % ten, _sl(p[0]), {o.a: 120.0, o.b: 150.0})
 		nhap = frappe.get_doc("Stock Entry", p[0])
 		next(x for x in nhap.items if x.item_code == o.a).qty = 110
-		_luu(nhap)
+		nhap.save(ignore_permissions=True)
 		o.gui(dict(to1, ma_to=lan, dong=[_d(a, "110"), _d(b, "150")]))
 
 		o.gui(to1)
