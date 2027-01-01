@@ -1898,8 +1898,10 @@ def loc_chua_nhac(ds, da):
 	return [x for x in ds if x["khoa"] not in da]
 
 
-def _nhac(ten, doc, gui):
-	"""Một mục của tin sáng: đọc, bỏ việc đã nhắc, gửi, nhớ. Lỗi mục này không chặn mục kia."""
+def _nhac(ten, doc, gui, ma_tin):
+	"""Một mục của tin sáng: đọc, bỏ việc đã nhắc, gửi, nhớ. Lỗi mục này không chặn mục kia.
+	Chỉ nhớ khi tin THẬT SỰ nằm trong sổ tin (Zalo hay chuông app): kenh_zalo.bao không ném
+	lỗi khi ghi hỏng, nên đọc lại sổ theo dấu của đúng danh sách này (Codex #1458)."""
 	frappe = _frappe()
 	from vagabond import ghi_moc
 
@@ -1913,7 +1915,10 @@ def _nhac(ten, doc, gui):
 		ds = loc_chua_nhac(doc(), da)
 		if not ds:
 			return
-		gui(ds)
+		dau = hashlib.sha256("\n".join(sorted(x["khoa"] for x in ds)).encode("utf-8")).hexdigest()[:20]
+		gui(ds, dau)
+		if not frappe.db.exists("Vagabond Tin Kenh", {"ma_tin": ma_tin, "dau": dau}):
+			return
 		bo = str(frappe.utils.add_days(hom, -120))
 		da = {k: v for k, v in da.items() if str(v) >= bo}
 		da.update({x["khoa"]: str(hom) for x in ds})
@@ -1956,23 +1961,24 @@ def nhac_sang():
 
 	hom = frappe.utils.nowdate()
 
-	def gui_thu(ds):
+	def gui_thu(ds, dau):
 		t, d = tin_thieu_thu(ds)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu:%s" % hom,
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu:%s:%s" % (hom, dau), dau=dau,
 			kiem="ds_thieu_thu", nguon=str(hom), ma_tin="kt_ds_thieu_thu")
 
-	def gui_lech(ds):
+	def gui_lech(ds, dau):
 		t, d = tin_lech_tien(ds)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_lech:%s" % hom, ma_tin="kt_ds_lech_tien")
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_lech:%s:%s" % (hom, dau), dau=dau,
+			ma_tin="kt_ds_lech_tien")
 
-	def gui_tien(ds):
+	def gui_tien(ds, dau):
 		t, d = tin_chua_thay_tien(ds)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_chua_tien:%s" % hom,
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_chua_tien:%s:%s" % (hom, dau), dau=dau,
 			ma_tin="kt_ds_chua_thay_tien")
 
-	_nhac("nhắc thư chưa về", _thu_qua_han, gui_thu)
-	_nhac("nhắc lệch tiền", lambda: _tien_lech(hom), gui_lech)
-	_nhac("nhắc tiền chưa về", lambda: _tien_chua_ve(hom, la_le()), gui_tien)
+	_nhac("nhắc thư chưa về", _thu_qua_han, gui_thu, "kt_ds_thieu_thu")
+	_nhac("nhắc lệch tiền", lambda: _tien_lech(hom), gui_lech, "kt_ds_lech_tien")
+	_nhac("nhắc tiền chưa về", lambda: _tien_chua_ve(hom, la_le()), gui_tien, "kt_ds_chua_thay_tien")
 	try:
 		hqua = frappe.utils.add_days(hom, -1)
 		ds = [dict(vendor=x.vendor, ngay=str(x.ngay), gio=str(x.gio or ""), tien=float(x.tien_hang or 0))

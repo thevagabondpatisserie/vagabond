@@ -1323,7 +1323,7 @@ def _tien_ve(nguon):
 		g = khop.con_hop_le(nguon.mau, chon.get("gd"), x["tu"], x["den"], x["gd"], x["da_dung"], **x["luat"])
 		if g:
 			tt, ghi = khop.ket_qua_chon(can_ve, g)
-			nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": g["name"]})
+			nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": "\n".join(g.get("ten") or [g["name"]])})
 			_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=g["name"], nhan=g["tien"], bao=can_ve)
 				if tt == "Lệch tiền về" else None)
 			return

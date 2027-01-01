@@ -906,6 +906,16 @@ def _ung_vien_tien_ve(mau, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, ma
 	return dung_ky, khong_ngay, mau_nd
 
 
+def gop_khoan(cac):
+	"""THUẦN (v1378). Nhiều khoản Shinhan của một đợt thành MỘT lựa chọn: kế toán bấm
+	một lần, nguồn giữ đủ các giao dịch trong ten."""
+	if len(cac) == 1:
+		return cac[0]
+	ten = [g["name"] for g in cac]
+	return dict(name=", ".join(ten), ten=ten, ngay=cac[0]["ngay"], tien=sum(g["tien"] for g in cac),
+		mo_ta="%s khoản cộng lại: %s. %s" % (len(cac), ", ".join(_vn(g["tien"]) for g in cac), cac[0]["mo_ta"] or ""))
+
+
 def ung_vien_chon(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, ma_chuyen="", tai_khoan=""):
 	"""THUẦN. Giao dịch kế toán được chọn cho nguồn "Cần chọn tiền về" (v673,
 	chị Dung 18/11/2026: "trùng tiền thì mình làm gì tiếp"). Đúng các giao dịch
@@ -918,8 +928,11 @@ def ung_vien_chon(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None
 	dung = [g for g in cung if g["tien"] == can_ve]
 	if dung:
 		return dung
-	# v1378: Shinhan có mẫu nội dung nhưng một đợt gồm nhiều khoản, chọn một khoản khác số là sai.
-	return (dung_ky or khong_ngay) if mau_nd and nhom_tien_ve(mau) != "shinhan" else []
+	if nhom_tien_ve(mau) == "shinhan":
+		# v1378: một đợt Shinhan gồm nhiều khoản, chọn một khoản khác số là sai; các khoản
+		# cộng đúng báo cáo thì chọn cả tổ hợp.
+		return [gop_khoan(dung_ky)] if dung_ky and sum(g["tien"] for g in dung_ky) == can_ve else []
+	return (dung_ky or khong_ngay) if mau_nd else []
 
 
 def con_hop_le(mau, gd_ten, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, ma_chuyen="", tai_khoan=""):
@@ -929,7 +942,9 @@ def con_hop_le(mau, gd_ten, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, m
 	chọn khoản khác số để báo lệch với đối tác."""
 	dung_ky, khong_ngay, _m = _ung_vien_tien_ve(mau, ngay_tu, ngay_den, giao_dich, da_dung, ky,
 		ma_chuyen, tai_khoan)
-	return next((g for g in dung_ky + khong_ngay if g["name"] == gd_ten), None)
+	ten = [x for x in str(gd_ten or "").split(", ") if x]
+	co = [g for g in dung_ky + khong_ngay if g["name"] in ten]
+	return gop_khoan(co) if co and len(co) == len(ten) else None
 
 
 def ket_qua_chon(can_ve, gd):
@@ -947,17 +962,20 @@ def _khop_shinhan(can_ve, dung_ky, ly_do_tay, ky, ma_chuyen):
 	"""THUẦN (v1378). Shinhan trả mỗi MID một khoản riêng cùng ngày, báo cáo thì
 	gộp mọi MID: cộng các khoản đúng ngày trả rồi so với báo cáo (42 trên 42 báo cáo
 	thật từ 15/09/2026 bằng nhau từng đồng). Thiếu khoản của một MID là CHỜ, đủ MID
-	mà khác số mới là lệch."""
+	mà khác số mới là lệch. Tổng đúng mà còn thiếu MID thì máy không tự nhận, kế toán
+	xem sao kê (Codex #1458)."""
 	tong = sum(g["tien"] for g in dung_ky)
 	ten = [g["name"] for g in dung_ky]
+	ve = {mid_noi_dung(g["mo_ta"]) for g in dung_ky}
+	con_cho = [m for m in str(ma_chuyen or "").split(",") if m and m not in ve]
 	if dung_ky and tong == can_ve:
+		if con_cho and not ly_do_tay:
+			ly_do_tay = "chưa thấy khoản của %s máy thẻ khác trong báo cáo" % len(con_cho)
 		if ly_do_tay:
 			return "Cần chọn tiền về", [], "Có %s khoản cộng đúng %s đồng nhưng %s; kế toán xem sao kê rồi xác nhận." % (
 				len(ten), _vn(can_ve), ly_do_tay)
 		return GIU_GIAO_DICH, ten, "Shinhan trả %s khoản theo từng máy thẻ, cộng đúng %s đồng." % (len(ten), _vn(can_ve)) \
 			if len(ten) > 1 else ""
-	ve = {mid_noi_dung(g["mo_ta"]) for g in dung_ky}
-	con_cho = [m for m in str(ma_chuyen or "").split(",") if m and m not in ve]
 	if dung_ky and ma_chuyen and not con_cho:
 		return "Lệch tiền về", ten, "Shinhan trả %s khoản cộng %s, báo cáo %s (lệch %s)." % (
 			len(ten), _vn(tong), _vn(can_ve), _vn(tong - can_ve))

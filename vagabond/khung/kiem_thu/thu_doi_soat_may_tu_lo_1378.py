@@ -43,6 +43,8 @@ def _():
 
 @ca("v1378 Shinhan: không nhận khoản của ngày trả khác, máy thẻ không có trong báo cáo, hay khách chuyển khoản trùng số")
 def _():
+	la("tổng trùng mà thiếu một máy thẻ: máy không tự nhận", _sh([_gd("BT-1", 3000000, SH % (M1, "31/12/2026"), ngay="2026-12-31")])[:2],
+		("Cần chọn tiền về", []))
 	la("ngày trả khác, trùng số", _sh([_gd("BT-1", 3000000, SH % (M1, "30/12/2026"), ngay="2026-12-31")], mid=M1)[:2], ("Chưa thấy tiền về", []))
 	la("máy thẻ lạ, trùng số", _sh([_gd("BT-1", 3000000, SH % ("1000000009", "31/12/2026"), ngay="2026-12-31")], mid=M1)[:2], ("Chưa thấy tiền về", []))
 	la("khách chuyển khoản trùng số", _sh([_gd("BT-1", 3000000, "NGUYEN VAN A chuyen khoan", ngay="2026-12-31")], mid=M1)[:2], ("Chưa thấy tiền về", []))
@@ -63,6 +65,30 @@ def _():
 	k.chay(lambda: V._tien_ve(k._doc("DSN-SH")))
 	la("lệch ghi tổng các khoản", k.nguon["DSN-SH"]["_ghi"]["lech_tien"], {"gd": "BT-1, BT-3", "nhan": 2900000, "bao": 3000000})
 	la("lệch thì không giữ giao dịch", k.nguon["DSN-SH"]["giao_dich_ngan_hang"], "")
+
+
+@ca("v1378 Shinhan có bản sửa của vendor: kế toán chọn một lần cả tổ hợp khoản, giữ đủ giao dịch, sống qua lượt dò lại")
+def _():
+	from vagabond import doi_soat_khop as K2
+	from vagabond import doi_soat_vendor as V
+	from vagabond.khung.kiem_thu.thu_chon_tien_ve_673 import Kho as KhoChon
+	n = _nguon("DSN-SH", "2026-12-30", 3000000, "Chưa thấy tiền về", mau="shinhan_ngay",
+		du_lieu=json.dumps({"them": {"mid": [M1, M2]}}))
+	k = KhoChon([n], [("BT-1", "2026-12-31", 1200000, SH % (M1, "31/12/2026")), ("BT-2", "2026-12-31", 1800000, SH % (M2, "31/12/2026"))])
+	with patch.object(K2, "ly_do_khong_tu_nhan", lambda *a: "có dòng đã thay bằng bản sửa"):
+		k.chay(lambda: V._tien_ve(k._doc("DSN-SH")))
+		la("máy không tự nhận", k.nguon["DSN-SH"]["trang_thai_tien"], "Cần chọn tiền về")
+		ds = k.chay(lambda: V.ung_vien_tien_ve(name="DSN-SH"))["ds"]
+		la("một lựa chọn gồm hai khoản, cùng số", [(g["name"], g["tien"], g["cung_so"]) for g in ds], [("BT-1, BT-2", 3000000, True)])
+		k.chay(lambda: V.chon_tien_ve(name="DSN-SH", gd="BT-1, BT-2"))
+		for lan in ("chọn", "dò lại"):
+			la(lan, (k.nguon["DSN-SH"]["trang_thai_tien"], k.nguon["DSN-SH"]["giao_dich_ngan_hang"]), ("Đã thấy tiền về", "BT-1\nBT-2"))
+			k.chay(lambda: V._tien_ve(k._doc("DSN-SH")))
+		k.gd = k.gd[:1]
+		k.chay(lambda: V._tien_ve(k._doc("DSN-SH")))
+		la("mất một khoản: bỏ lựa chọn, chờ lại", (k.nguon["DSN-SH"]["trang_thai_tien"], k.nguon["DSN-SH"]["giao_dich_ngan_hang"]), ("Chưa thấy tiền về", ""))
+	la("khoản cộng không đúng báo cáo thì không có lựa chọn", K2.ung_vien_chon("shinhan_ngay", 3000000, "2026-12-29", "2027-01-05",
+		[_gd("BT-1", 1200000, SH % (M1, "31/12/2026"), ngay="2026-12-31")], ky=("2026-12-31", "2026-12-31"), ma_chuyen=M1 + "," + M2), [])
 
 
 # ------------------------------------------------------------ GrabFood: voucher Dine-Out làm lại
@@ -234,15 +260,25 @@ def _():
 
 	import vagabond
 	gm = NS(ghi=lambda k, v, cha=None: nho.__setitem__(k, v), MAC_DINH="__default")
-	fr = NS(db=NS(get_default=lambda k: nho.get(k)), utils=NS(nowdate=lambda: "2027-01-05", add_days=_ngay),
+	so, ghi_hong = [], []
+	fr = NS(db=NS(get_default=lambda k: nho.get(k), exists=lambda dt, loc: (loc["ma_tin"], loc["dau"]) in so), utils=NS(nowdate=lambda: "2027-01-05", add_days=_ngay),
 		log_error=lambda title=None, **k: loi.append(title))
+
+	def gui_that(x, dau):
+		gui.append([i["khoa"] for i in x])
+		if not ghi_hong:
+			so.append(("kt_thu", dau))
 
 	def chay(ds, ham=None):
 		with patch.dict(sys.modules, {"vagabond.ghi_moc": gm}), patch.object(vagabond, "ghi_moc", gm, create=True), \
 				patch.object(T, "_frappe", lambda: fr):
-			T._nhac("thử", lambda: [dict(khoa=k) for k in ds], ham or (lambda x: gui.append([i["khoa"] for i in x])))
-	chay(["a", "b"], lambda x: 1 / 0)
+			T._nhac("thử", lambda: [dict(khoa=k) for k in ds], ham or gui_that, "kt_thu")
+	chay(["a", "b"], lambda x, dau: 1 / 0)
 	la("gửi lỗi: ghi lỗi, chưa nhớ", (len(loi), nho), (1, {}))
+	ghi_hong.append(1)
+	chay(["a", "b"])
+	la("ghi tin hỏng mà không ném lỗi: chưa nhớ, sáng sau gửi lại", (gui, nho), ([["a", "b"]], {}))
+	ghi_hong.clear(), gui.clear()
 	chay(["a", "b"]), chay(["a", "b"]), chay(["b", "c"]), chay([])
 	la("mỗi việc một lần", gui, [["a", "b"], ["c"]])
 	nho[T.KHOA_DA_NHAC] = json.dumps({"cu": "2026-01-01", "a": "2027-01-04"})
