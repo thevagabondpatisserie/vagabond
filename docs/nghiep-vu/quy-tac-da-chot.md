@@ -234,7 +234,7 @@
   - Ca chốt: `thu_tu_lo_lich_953` (khung và bench).
 
 - **QT-54. Mã hàng chỉ mở cho một cái; bán theo set thì khai combo.** Anh Việt 01/01/2027: "nghiêm cấm tạo những cái
-  code như vậy. Nó phải là tạo từ code đơn vị đi lên", v1361. Chặn ở Đề xuất món mới, Danh mục sản phẩm, máy tính và
+  code như vậy. Nó phải là tạo từ code đơn vị đi lên", v1362. Chặn ở Đề xuất món mới, Danh mục sản phẩm, máy tính và
   nhập hàng loạt, một nguồn `ma_theo_set.xet`. Mã combo KMCB chỉ do `khuyen_mai.luu_combo` cấp khi combo đã khai đủ
   món. Không áp: Hộp bánh theo mùa (anh chọn 26/12/2026 giữ mã riêng), dịch vụ, khoá học, hàng mua vào, set trà theo
   số người. Mã theo set có từ trước vẫn sửa được.
@@ -1085,6 +1085,12 @@
 - Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
 - Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
 - Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.
+
+## Bước chờ ai thì hiện ở Việc cần làm của người đó (anh Việt 01/01/2027, v1361)
+- Anh Việt: "Cứ tới bước nào của người nào thì nó phải hiện vào đúng màn cần làm của người đó chứ". Luồng mới có bước chờ người bấm thì làm sẵn dòng ở Việc cần làm ngay trong PR đó.
+- Kế toán: mỗi nhóm việc một dòng, đọc từ chính hàm của màn đích (`viec_ke_toan.py`), làm xong tự mất. Chỉ người ghi sổ thấy (vai AP Kiểm soát), quản lý bếp mang vai kế toán để xem giá vốn thì không.
+- Việc chi tiền và việc ghi sổ không gắn nhãn "trễ hẹn", không đếm "đã quá hạn" ở Duyệt phiếu chi. Anh Việt 01/01/2027: "nhiều khi trễ hẹn mà không có đủ tiền hoặc là cần ưu tiên tiền cho chuyện khác thì tùy vào kế toán sắp xếp thôi chứ". Hạn trả vẫn xem được ở Hồ sơ thanh toán. Nhãn này còn cho việc có ngày hẹn thật: hàng về, chuyển kho, quà tặng.
+- Ca chốt `thu_viec_ke_toan_1348` (khung và bench).
 
 ## Bảng chọn món ở quầy (anh Việt 01/01/2027, v1366)
 - Bánh mã sỉ (BAWS, nhóm Bánh Wholesale) không hiện ở quầy. Ẩn bằng bộ lọc, không tắt mã: kế toán vẫn cần mã để xuất hoá đơn cho khách sỉ.

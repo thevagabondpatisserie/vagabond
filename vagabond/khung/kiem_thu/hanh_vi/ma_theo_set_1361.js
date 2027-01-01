@@ -1,4 +1,4 @@
-/* v1361: không mở mã theo set. Chạy NGUYÊN app_bep.js, chỉ thay máy chủ. Dữ liệu giả.
+/* v1362: không mở mã theo set. Chạy NGUYÊN app_bep.js, chỉ thay máy chủ. Dữ liệu giả.
  * Chạy: node vagabond/khung/kiem_thu/hanh_vi/ma_theo_set_1361.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');

@@ -25,6 +25,8 @@ Sửa: Bảng chọn món của combo có ảnh bánh ở thẻ Tạo đơn, ch�
 Việc Sales / Quầy: Khách đặt combo thì bấm Thêm món, combo, chọn combo và vị. Đừng tự gõ tiền giảm. | Lên đơn có combo ở thẻ Tạo đơn
 
 ## v1361
+
+## v1362
 - Bán theo set: mở mã một cái rồi khai combo
 - Đề xuất món mới và Kế toán tạo mã
 Mới: Không mở được mã kiểu "set 10 cái", "hộp 6 cái" ở mọi chỗ tạo mã. Câu báo chỉ mã một cái đang có và cách khai combo. | Bán theo set: mở mã một cái rồi khai combo
@@ -32,6 +34,11 @@ Mới: Combo cần mã để bán trên web, trang quét QR thì chọn Cấp m�
 Sửa: Chọn Mã hàng combo trong màn Khuyến mãi - combo lưu đúng mã đã chọn. | Bán theo set: mở mã một cái rồi khai combo
 Việc Bếp / Kho: Đề xuất món bán theo set thì đề xuất mã cho một cái. Hộp bánh theo mùa vẫn đề xuất như cũ. | Đề xuất món mới và Kế toán tạo mã
 Việc Sales / Quầy: Muốn bán nhiều cái với giá rẻ hơn thì quản lý mở Khuyến mãi - combo, chọn mã một cái và ghi số lượng. | Bán theo set: mở mã một cái rồi khai combo
+
+## v1361
+- Việc của Kế toán hiện trong Việc cần làm
+Mới: Việc cần làm của Kế toán có thêm sao kê, hoá đơn mua, đơn bán, khoản 242, bút toán tháng đang chờ. Bấm dòng mở đúng chỗ, làm xong thì dòng tự mất. | Việc của Kế toán hiện trong Việc cần làm
+Việc Kế toán / Thu mua: Mỗi sáng mở Việc cần làm, làm lần lượt từ trên xuống. Khoản chi không còn nhãn trễ hẹn, trả khoản nào trước do Kế toán sắp xếp. | Việc của Kế toán hiện trong Việc cần làm
 
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng

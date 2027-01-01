@@ -51,7 +51,7 @@ def _viec():
 		for i, (b, n) in enumerate(((tt.TT_CHO_FIN, 1), (tt.TT_CHO_GD, 1), (tt.TT_DA_DUYET_CHI, 1), (tt.TT_DA_DUYET_CHI, 9), (tt.TT_DA_GHI_SO, 0)))]
 	with um.patch.object(tt, "gom_phieu", lambda **k: phieu):
 		xem = lambda vai: [(x["ma"][-1], x["buoc"], x["tt"]) for x in vcl._viec_tra_truoc(set(vai))]  # noqa: E731
-		la("kế toán", xem(vcl.VAI_KE_TOAN), [("0", "cho_duyet", "cho_duyet"), ("2", "cho_chi", "cho_chi"), ("3", "cho_chi", "tre_hen")])
+		la("kế toán", xem(vcl.VAI_KE_TOAN), [("0", "cho_duyet", "cho_duyet"), ("2", "cho_chi", "cho_chi"), ("3", "cho_chi", "cho_chi")])
 		la("giám đốc", [x[0] for x in xem(vcl.VAI_GIAM_DOC)], ["0", "1", "2", "3"])
 		la("thu mua", xem(vcl.VAI_THU_MUA - vcl.VAI_KE_TOAN - vcl.VAI_GIAM_DOC), [])
 

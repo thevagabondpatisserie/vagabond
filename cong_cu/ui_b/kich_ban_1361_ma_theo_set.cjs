@@ -1,4 +1,4 @@
-/* v1361: không mở mã theo set. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
+/* v1362: không mở mã theo set. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1361_ma_theo_set.cjs --che-do bat --khung 390x844 --ra /tmp/anh1361
  */
 'use strict';
@@ -21,8 +21,8 @@ async function moCb(t) {
   await t.waitForSelector('[data-kmthe="cb"]'); await t.click('[data-kmthe="cb"]'); await t.waitForTimeout(500); await t.click('[data-kmcb]'); await t.waitForSelector('#cbMaHang');
 }
 module.exports = [
-  { ten: 'v1361-1-da-co-ma-mot-cai', cho: '.gwrap', du_lieu: dx(1), mo: moDx },
-  { ten: 'v1361-2-chua-co-ma-mot-cai', cho: '.gwrap', du_lieu: dx(0), mo: moDx },
-  { ten: 'v1361-3-chon-cap-ma', cho: '.gwrap', du_lieu: KM, mo: async function (t) { await moCb(t); await t.click('#cbMaHang'); await t.waitForSelector('.shi'); await t.waitForTimeout(300); } },
-  { ten: 'v1361-4-cap-ma-khi-luu', cho: '.gwrap', du_lieu: KM, mo: async function (t) { await moCb(t); await t.click('#cbMaHang'); await t.click('text=Cấp mã mới khi lưu'); await t.waitForTimeout(300); } }
+  { ten: 'v1362-1-da-co-ma-mot-cai', cho: '.gwrap', du_lieu: dx(1), mo: moDx },
+  { ten: 'v1362-2-chua-co-ma-mot-cai', cho: '.gwrap', du_lieu: dx(0), mo: moDx },
+  { ten: 'v1362-3-chon-cap-ma', cho: '.gwrap', du_lieu: KM, mo: async function (t) { await moCb(t); await t.click('#cbMaHang'); await t.waitForSelector('.shi'); await t.waitForTimeout(300); } },
+  { ten: 'v1362-4-cap-ma-khi-luu', cho: '.gwrap', du_lieu: KM, mo: async function (t) { await moCb(t); await t.click('#cbMaHang'); await t.click('text=Cấp mã mới khi lưu'); await t.waitForTimeout(300); } }
 ];

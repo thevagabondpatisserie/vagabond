@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1361 chạy THẬT: mã theo set bị chặn ở hook Item và danh_muc.mo_ma; combo lưu thì tự có mã KMCB.
+"""v1362 chạy THẬT: mã theo set bị chặn ở hook Item và danh_muc.mo_ma; combo lưu thì tự có mã KMCB.
 Tên ngẫu nhiên, mọi bản ghi do ca tạo; lưu combo không commit."""
 
 import json
@@ -13,7 +13,7 @@ from vagabond.khung.kiem_that.nen import ca, chu_thu, dung, la
 from vagabond.khung.kiem_that.thu_ma_trung_992 import _loi, _mon, _nhom
 
 
-@ca("v1361 thật: mã set bị chặn trên máy tính và khi app cấp mã, câu báo ghi mã một cái; mã set cũ sửa được")
+@ca("v1362 thật: mã set bị chặn trên máy tính và khi app cấp mã, câu báo ghi mã một cái; mã set cũ sửa được")
 def _chan():
 	nhom, ten = _nhom("Bánh nướng"), "Bánh mì thử " + chu_thu()
 	le = _mon(ten, nhom, is_sales_item=1)
@@ -29,7 +29,7 @@ def _chan():
 	dung("mã KMCB gõ tay", ms.CAU_COMBO in _loi(lambda: _mon("Bữa thử " + chu_thu(), nhom, "KMCB-" + chu_thu())))
 
 
-@ca("v1361 thật: lưu combo chọn cấp mã thì có mã KMCB đúng tên, đúng giá, rã ra đúng món và tiền")
+@ca("v1362 thật: lưu combo chọn cấp mã thì có mã KMCB đúng tên, đúng giá, rã ra đúng món và tiền")
 def _cap():
 	nhom, ten = _nhom("Bánh nướng"), "Bánh thử " + chu_thu()
 	_nhom(ms.NHOM_COMBO)
