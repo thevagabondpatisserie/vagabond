@@ -132,7 +132,7 @@ Repo này công khai nên tài liệu không ghi tên người, không ghi lươ
 ### 3.7 Thứ tự áp trần (đổi so với bản 1)
 
 1. Tính từng khoản thường của người đó: hoa hồng bánh ổ, foodapp, bán kèm, mã giới thiệu đơn D1, thưởng gọi thêm tại bàn, món chỉ định, phần chia quỹ đội.
-2. **Cộng tất cả khoản thường rồi mới chặn ở 6 triệu/tháng** (18 triệu/quý khi quyết toán quý). Hiện `kpi.day_chi` cộng tiền giới thiệu ngoài trần; sẽ đưa vào trong trần.
+2. **Cộng tất cả khoản thường rồi mới chặn ở 6 triệu/tháng** (18 triệu/quý khi quyết toán quý). Hiện phiếu cộng tiền giới thiệu ngoài trần; sẽ đưa vào trong trần.
 3. Thưởng mùa vụ tính riêng, **trần 4 triệu/người/mùa** (một mùa có thể trải qua hai tháng, trần tính trên cả mùa).
 4. Thưởng hiệu quả bộ phận hỗ trợ (3.6) không thuộc hai trần trên.
 5. Phần bị chặn ghi vào sổ vượt trần của người đó để minh bạch. Không tự chi bổ sung; giám đốc có thể duyệt chi thưởng riêng.
@@ -210,7 +210,7 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 | F16 | Gộp hoặc tách bill để đổi quỹ đội | Quỹ theo doanh thu, không theo số bill (3.4) |
 
 **F2, thu hồi khi huỷ hoặc hoàn tiền:**
-- F2a. Ba trạng thái tách bạch: phiếu **đã duyệt**, **đã đẩy đề nghị chi** (hiện `kpi.day_chi` chỉ tạo nháp đề nghị chi), **đã chi** (kế toán đánh dấu khi Phòng Nhân sự đã trả). Đơn hoàn trước khi phiếu đã chi thì tính lại phiếu, không thu hồi.
+- F2a. Ba trạng thái tách bạch: phiếu **đã duyệt**, **đã cộng vào lương** của một tháng (anh chốt 01/01/2027: thưởng và hoa hồng trả cùng lương, không qua luồng chi), **đã chi** (tháng lương đó đã chốt và gửi Phòng Nhân sự). Đơn hoàn trước khi phiếu đã chi thì tính lại phiếu, không thu hồi.
 - F2b. Sau khi đã chi: thu hồi đúng người **đã nhận tiền** của đơn đó, đọc từ dòng phiếu đã chi, không đọc người giới thiệu hiện tại trên hoá đơn (quản lý có thể đã đổi người sau đó).
 - F2c. Mỗi **chứng từ hoàn** xử lý đúng một lần, khoá theo mã chứng từ hoàn (không khoá theo mã đơn). Một đơn hoàn một phần nhiều lần thì mỗi lần hoàn là một dòng thu hồi riêng.
   - Tiền thu hồi lần đó = hoa hồng đã chi của đơn x tiền hoàn lần đó / tiền tính hoa hồng của đơn.

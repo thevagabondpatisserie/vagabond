@@ -3,8 +3,8 @@
 
 Nhân viên mời người quen đặt bánh trên web hoặc gọi món tại bàn. Khách gõ
 SỐ ĐIỆN THOẠI của nhân viên đó vào ô "Mã giới thiệu". Đơn ghi sổ hoá đơn xong
-thì nhân viên được hoa hồng, cuối tháng cộng vào phiếu KPI tháng có sẵn rồi đi
-Đề nghị chi như hoa hồng doanh số.
+thì nhân viên được hoa hồng, cuối tháng cộng vào phiếu KPI tháng có sẵn rồi vào
+bảng lương như hoa hồng doanh số.
 
 Những điều anh Việt chốt, và chỗ mỗi điều được giữ trong tệp này:
 
@@ -365,7 +365,7 @@ def phieu_da_chot(p):
 	"""Phiếu KPI đã chốt (đóng băng, đã đẩy chi, đã huỷ): không ghi đè. THUẦN,
 	một phép cho cả bước lập kế hoạch lẫn bước ghi trong khoá."""
 	p = p or {}
-	return bool(int(_so(p.get("dong_bang")))) or p.get("trang_thai") in ("Da day chi", "Da huy")
+	return bool(int(_so(p.get("dong_bang")))) or p.get("trang_thai") in ("Cong vao luong", "Da day chi", "Da huy")
 
 
 def ke_hoach_kpi(rows, phieu):

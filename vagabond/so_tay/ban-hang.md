@@ -1963,6 +1963,9 @@ Từ khoá: KPI, hoa hồng, commission, thưởng doanh số, chỉ tiêu, đi�
 
 **Lưu ý**
 - Phiếu đi qua kế toán soát rồi giám đốc duyệt, không ai tự duyệt phiếu của mình.
+- Giám đốc duyệt xong thì máy cộng hoa hồng vào bảng lương của tháng, trả cùng lương. Không lập đề nghị chi. Tháng đó đã chốt lương thì sang tháng kế.
+- Phiếu của kỳ cũ hơn tháng trước thì máy không tự cộng: kế toán hoặc giám đốc xem đã trả chưa rồi bấm [[Cộng vào lương]].
+- Duyệt nhầm mà lương tháng đó chưa chốt: giám đốc mở phiếu, bấm [[Rút khỏi bảng lương, duyệt lại]].
 - Chỉ tiêu và bậc hoa hồng: việc này do giám đốc quyết.
 
 ## Lên danh sách tặng quà khách VIP
@@ -3225,7 +3228,7 @@ Khách gõ số điện thoại của nhân viên ở ô Mã giới thiệu (web
 1. Mở Hoa hồng giới thiệu, chọn tháng.
 2. Xem từng nhân viên: số đơn, tiền tính, hoa hồng.
 3. Gắn nhầm người: bấm [[Đổi]] ở dòng đơn (chỉ quản lý, máy ghi ai đổi).
-4. Cuối tháng bấm [[Đưa vào phiếu KPI tháng]]. Cần file thì bấm [[Xuất Excel]].
+4. Cuối tháng bấm [[Đưa vào phiếu KPI tháng]]. Phiếu duyệt xong thì khoản này vào bảng lương cùng hoa hồng. Cần file thì bấm [[Xuất Excel]].
 
 **Lưu ý**
 - Tính trên tiền hàng sau ưu đãi, không gồm phí giao. Huỷ hoặc hoàn tiền thì hoa hồng về 0.
