@@ -63,7 +63,7 @@ def _vai():
 	diem = "KT1369" + frappe.generate_hash(length=6).upper()
 	sales, kt = _nguoi("Sales User"), _nguoi("Accounts User")
 	hd = _hoa_don(False)
-	hd.db_set({"vgb_quay": diem, "vgb_ghi_chu": "gốc"})
+	hd.db_set({"vgb_quay": diem, "remarks": "gốc"})
 	with _la_nguoi(sales, "Sales - TV"):
 		_chan(lambda: ca_quay.mo_ca(diem, 0), C.CAU_QUYEN)
 		for ham in (ban_hang.pos_luu_don, ban_hang.pos_sua_don, ban_hang.pos_xoa, ban_hang.pos_chot):
@@ -72,7 +72,7 @@ def _vai():
 		la("điểm không có quầy", C.hoi("SALES")["duoc"], 1)
 		la("quầy", (C.hoi(diem)["duoc"], C.hoi(diem)["xem"]), (0, 0))
 	la("không ca nào được mở", frappe.db.count(ca_quay.CA, {"quay": diem}), 0)
-	la("bill giữ nguyên", tuple(frappe.db.get_value("Sales Invoice", hd.name, ["docstatus", "vgb_quay", "vgb_ghi_chu"])), (0, diem, "gốc"))
+	la("bill giữ nguyên", tuple(frappe.db.get_value("Sales Invoice", hd.name, ["docstatus", "vgb_quay", "remarks"])), (0, diem, "gốc"))
 	with _la_nguoi(kt, "Kế toán - TV"):
 		_chan(lambda: C.kiem(diem, nowdate()), C.CAU_QUYEN)
 		C.kiem(diem, add_days(nowdate(), -1))
