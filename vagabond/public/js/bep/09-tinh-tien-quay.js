@@ -412,9 +412,9 @@ function posDangO() {
   var m = S.stack[S.stack.length - 1];
   return m === scrPosQuay || m === scrPosDs || m === scrChotCa || (!!posCuaDinh && m === posCuaDinh);
 }
-/* Máy chủ không trả lời được thì cho làm tiếp: thao tác thật vẫn bị máy chủ xét. */
+/* Máy chủ không trả lời được, hay trả câu lạ, thì cho làm tiếp: thao tác thật vẫn bị máy chủ xét. */
 async function posCuaHoi(q) {
-  try { return await api('vagabond.cua_tinh_tien.hoi', { diem: q.ma }); }
+  try { var kq = await api('vagabond.cua_tinh_tien.hoi', { diem: q.ma }); return kq && kq.duoc !== undefined ? kq : null; }
   catch (e) { return null; }
 }
 function posCuaNhip() {

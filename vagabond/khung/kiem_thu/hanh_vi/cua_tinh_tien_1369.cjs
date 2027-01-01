@@ -45,6 +45,7 @@ exports.main = async function () {
   dat(DUOC, 1); run('posQuay=window.cfg.diem[0];');
   eq([await xem('false'), await xem('false'), await xem('false'), soHoi()], [true, true, true, 1]);
   dat(DUOC, 1); run('posQuay=window.cfg.diem[0];'); loi = true; eq(await xem('false'), true); loi = false;
+  dat({}, 1); run('posQuay=window.cfg.diem[0];'); eq(await xem('false'), true, 'câu lạ thì vẫn bán');
 
   /* 4. Nhịp nửa phút: còn trong ca thì yên; Ra ca thì cất giỏ, đăng xuất đúng một lần; đang ở màn khác thì không đụng. */
   eq(nhip.filter(x => x.ms === 30000).length, 1, 'một nhịp dù vẽ lại nhiều lần');
