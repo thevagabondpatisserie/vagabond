@@ -40,6 +40,12 @@
   "km_nhot",
   "han_bao_hiem",
   "han_kiem_dinh",
+  "anh_ca_vet",
+  "anh_ca_vet_sau",
+  "anh_bao_hiem",
+  "anh_kiem_dinh",
+  "chu_xe",
+  "noi_giu_ca_vet",
   "ngung",
   "ghi_chu"
  ],
@@ -251,6 +257,42 @@
    "label": "Hạn kiểm định khí thải"
   },
   {
+   "fieldname": "anh_ca_vet",
+   "fieldtype": "Attach",
+   "label": "Cà vẹt mặt trước",
+   "depends_on": "eval:doc.nhom=='Xe giao hàng'"
+  },
+  {
+   "fieldname": "anh_ca_vet_sau",
+   "fieldtype": "Attach",
+   "label": "Cà vẹt mặt sau",
+   "depends_on": "eval:doc.nhom=='Xe giao hàng'"
+  },
+  {
+   "fieldname": "anh_bao_hiem",
+   "fieldtype": "Attach",
+   "label": "Giấy bảo hiểm",
+   "depends_on": "eval:doc.nhom=='Xe giao hàng'"
+  },
+  {
+   "fieldname": "anh_kiem_dinh",
+   "fieldtype": "Attach",
+   "label": "Giấy kiểm định",
+   "depends_on": "eval:doc.nhom=='Xe giao hàng'"
+  },
+  {
+   "fieldname": "chu_xe",
+   "fieldtype": "Data",
+   "label": "Xe đứng tên",
+   "depends_on": "eval:doc.nhom=='Xe giao hàng'"
+  },
+  {
+   "fieldname": "noi_giu_ca_vet",
+   "fieldtype": "Data",
+   "label": "Bản chính cà vẹt cất ở đâu",
+   "depends_on": "eval:doc.nhom=='Xe giao hàng'"
+  },
+  {
    "fieldname": "ngung",
    "fieldtype": "Check",
    "label": "Ngưng dùng"
@@ -262,7 +304,7 @@
   }
  ],
  "links": [],
- "modified": "2027-01-01 09:00:00.000000",
+ "modified": "2027-01-01 09:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

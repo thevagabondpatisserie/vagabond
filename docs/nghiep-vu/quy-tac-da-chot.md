@@ -976,3 +976,10 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## Sổ xe giao hàng nằm trong Thiết bị và bảo trì (anh Việt 01/01/2027, v1334)
+- Anh Việt: "đưa vào lịch sử sửa của cái xe đấy", "máy tự đề xuất luôn là thấy sao đổ xăng nhiều thế", "nhớ có biển số, cà vẹt xe, hình chụp, chỗ lưu". Anh chọn thêm nhóm Xe giao hàng ngày 01/01/2027, không làm màn mới.
+- Nhân viên ứng tiền thì khai ở Chi phí xăng xe - sửa xe; tiệm trả thẳng thì Kho ghi Bảo dưỡng. Hai nơi này là nguồn, hạn nhớt, mức xăng, tiền mỗi km luôn tính lại từ đó (`so_xe.py`). Không tạo bút toán, hoàn ứng vẫn do Thu mua, Kế toán duyệt.
+- Dấu hiệu lạ (quá bình, hai lần một ngày, khai trùng, km lùi, xăng nhiều) chỉ nhắc người duyệt, không chặn.
+- Mặc định nhớt 2.000 km hoặc 180 ngày, cái nào tới trước; Kho sửa từng xe. Nhắc riêng người giữ xe, không vào nhóm Zalo.
+- Ảnh cà vẹt, bảo hiểm là ảnh riêng tư, mở qua `so_xe.xem_anh`. Ca chốt `thu_so_xe_1334` (khung và bench).

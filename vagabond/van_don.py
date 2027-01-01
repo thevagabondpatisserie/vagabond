@@ -2893,6 +2893,8 @@ def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, gh
 			and trang_thai!='Từ chối' limit 1 for update""", (frappe.session.user, file_url, loai, flt(so_tien)))
 		if cu:
 			return cu[0][0]
+	for u in (file_url, anh_km if sach["so_km"] else None):
+		so_xe.kiem_anh(u)
 	doc = frappe.get_doc(
 		{
 			"doctype": "Chi Phi Shipper",
@@ -2909,8 +2911,6 @@ def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, gh
 		}
 	)
 	doc.insert(ignore_permissions=True)
-	so_xe.nhan_anh(file_url, doc.name, "anh_hoa_don")
-	so_xe.nhan_anh(doc.anh_km, doc.name, "anh_km")
 	return doc.name
 
 

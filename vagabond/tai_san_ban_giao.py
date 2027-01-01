@@ -60,7 +60,7 @@ CO_TEM = (
 	{"k": "nho", "ten": "Nhỏ 62 x 20mm", "rong": 62, "cao": 20, "phu": "Máy ảnh, laptop, micro: dán dưới đáy"},
 )
 TEM_THEO_NHOM = {"Tủ lạnh, tủ đông": "to", "Máy lạnh": "to", "Lò nướng": "to", "Máy bếp": "to",
-	"Pha chế": "vua", "Dụng cụ làm bánh": "vua", "Thiết bị văn phòng": "nho", "Khác": "vua"}
+	"Pha chế": "vua", "Dụng cụ làm bánh": "vua", "Thiết bị văn phòng": "nho", "Xe giao hàng": "nho", "Khác": "vua"}
 
 PHIEN_BAN_CAM_KET = "v889-1"
 CAM_KET = (

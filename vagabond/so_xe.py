@@ -289,7 +289,7 @@ def tong_ket(xe, ds, moc, hom_nay):
 	moc30 = [x for x in moc if x[0] > tu30]
 	khuyen = []
 	if t["vuot"]:
-		khuyen.append("Xe uống xăng hơn %s %d%%. Kiểm áp suất lốp, lọc gió, bugi, phanh bó; xe vẫn tốt thì xem lại các lần đổ xăng."
+		khuyen.append("Xe tốn xăng hơn %s %d%%. Kiểm áp suất lốp, lọc gió, bugi, phanh bó; xe vẫn tốt thì xem lại các lần đổ xăng."
 			% ("mức quen" if t["quen"] else "mức thường của loại xe", t["vuot"]))
 	gt = xe.get("gia_tri") or 0
 	if gt and t_sua > gt * CU_XE:
@@ -321,7 +321,7 @@ def chuan_khoan(d):
 
 
 def chuan_doc(v, kieu, hom_nay=None):
-	"""Câu trả lời của AI thành các ô của form; không tin được thì bỏ. kieu: hoa_don, dong_ho, giay_to. THUẦN."""
+	"""Câu trả lời của AI thành các ô của form; không tin được thì bỏ. kieu: hoa_don, dong_ho, ca_vet, giay_to. THUẦN."""
 	from vagabond.doc_so_cong_thuc import lay_json
 	v = (v if isinstance(v, dict) else lay_json(v)) or {}
 	ra = {}
@@ -341,6 +341,11 @@ def chuan_doc(v, kieu, hom_nay=None):
 
 	if kieu == "dong_ho":
 		so("so_km", KM_TOI_DA)
+	elif kieu == "ca_vet":
+		chu("bien_so", 20)
+		chu("hang", 80)
+		chu("so_seri", 80)
+		chu("chu_xe", 120)
 	elif kieu == "giay_to":
 		for k in ("han_bao_hiem", "han_kiem_dinh"):
 			n = ngay(v.get(k))
@@ -372,6 +377,8 @@ TU_CHOI = "Từ chối"
 CAU_LAM = {"": "Làm xong thì khai ở Chi phí xăng xe - sửa xe, chụp hoá đơn và đồng hồ km.",
 	"bao_hiem": "Mua xong gửi giấy cho Kho chụp vào sổ xe.", "kiem_dinh": "Làm xong gửi giấy cho Kho chụp vào sổ xe."}
 GHI_DUONG, GHI_KM = "Bảo dưỡng", "Ghi km"
+ANH_GIAY = ("anh_ca_vet", "anh_ca_vet_sau", "anh_bao_hiem", "anh_kiem_dinh")
+O_GIAY = ANH_GIAY + ("chu_xe", "noi_giu_ca_vet")
 TRUONG_XE = ["name", "ten_may", "loai", "bien_so", "dung_tich_binh", "km_dau", "km_nhot", "han_bao_hiem", "han_kiem_dinh",
 	"gia_tri", "creation", "ngung"]
 
@@ -441,13 +448,13 @@ def chi_tiet_xe(name, hom_nay=None):
 	giu = nguoi_giu([name]).get(name) or {}
 	ra = {"bien_so": d["xe"]["bien_so"], "muc": d["muc"], "km": km_nay(d["moc"], hn), "km_cuoi": d["moc"][-1][1] if d["moc"] else None,
 		"km_ngay": d["moc"][-1][0].isoformat() if d["moc"] else "", "cua_toi": 1 if giu.get("user") == frappe.session.user else 0}
-	from vagabond import bao_tri, van_don
-	if not (ra["cua_toi"] or bao_tri.sua_duoc() or van_don._la_ke_toan()):
+	if not xem_duoc(name, giu):
 		return ra
+	ra["giay"] = {k: v or "" for k, v in frappe.db.get_value(DT_MAY, name, list(O_GIAY), as_dict=True).items()}
 	ten = _ten_nguoi([e["nguoi"] for e in d["ds"]])
 	ra["tong"] = tong_ket(d["xe"], d["ds"], d["moc"], hn)
 	ra["tong"]["km_giao"] = _km_giao(giu.get("user"), hn)
-	ra["lich_su"] = [{"ma": e["ma"], "ngay": e["ngay"], "loai": e["loai"], "tien": e["tien"], "lit": e["lit"], "km": e["km"],
+	ra["lich_su"] = [{"ma": e["ma"], "nguon": e["nguon"], "ngay": e["ngay"], "loai": e["loai"], "tien": e["tien"], "lit": e["lit"], "km": e["km"],
 		"km_sai": 1 if e.get("km_ok") is False else 0, "hang_muc": e["hang_muc"], "ten": e.get("ten") or ten.get(e["nguoi"]) or "", "noi": e["noi"],
 		"ghi_chu": e["ghi_chu"], "anh": e["anh"], "tt": e["tt"], "sua": 1 if e["sua"] else 0} for e in reversed(d["ds"])]
 	return ra
@@ -517,15 +524,41 @@ def kiem_xe(ma):
 		frappe.throw("Không thấy xe %s đang dùng. Chọn lại xe." % ma)
 
 
-def nhan_anh(url, ten_phieu, truong):
-	"""Gắn ảnh riêng tư vừa chụp vào khoản khai. Chỉ nhận ảnh do chính người đang khai tải lên và chưa gắn vào đâu."""
-	if not url:
-		return
-	f = [x.name for x in frappe.get_all("File", filters={"file_url": url, "owner": frappe.session.user}, fields=["name", "attached_to_name"],
-		limit_page_length=0) if not x.attached_to_name]
-	if not f:
+def kiem_anh(url):
+	"""Ảnh riêng tư gửi kèm phiếu phải do chính người đang bấm tải lên và chưa gắn vào đâu, không thì ai biết đường dẫn
+	cũng gắn được ảnh của người khác vào phiếu mình rồi xem. Frappe tự gắn ảnh vào phiếu lúc lưu (attach_files_to_document)."""
+	if url and not [x for x in frappe.get_all("File", filters={"file_url": url, "owner": frappe.session.user}, fields=["attached_to_name"],
+			limit_page_length=0) if not x.attached_to_name]:
 		frappe.throw("Không thấy ảnh vừa chụp trên máy chủ. Chụp lại rồi gửi.")
-	frappe.db.set_value("File", f[0], {"attached_to_doctype": DT_CP, "attached_to_name": ten_phieu, "attached_to_field": truong})
+
+
+def xem_duoc(name, giu=None):
+	"""Ai thấy tiền, giấy tờ của xe: Kho, quản lý, Kế toán, Thu mua và người đang giữ xe."""
+	from vagabond import bao_tri, van_don
+	giu = nguoi_giu([name]).get(name) or {} if giu is None else giu
+	return bao_tri.sua_duoc() or van_don._la_ke_toan() or giu.get("user") == frappe.session.user
+
+
+@frappe.whitelist()
+def xem_anh(xe=None, truong=None, khoan=None):
+	"""Mở ảnh riêng tư của một xe: cà vẹt, giấy bảo hiểm, hoá đơn trong lịch sử xe. Kho và người giữ xe không có quyền
+	đọc hai sổ này trên Desk nên mở qua đây, kiểm đúng xe trước."""
+	if not frappe.db.exists(DT_MAY, {"name": str(xe or ""), "nhom": NHOM_XE}) or not xem_duoc(xe):
+		frappe.throw("Không có quyền xem giấy tờ xe này.", frappe.PermissionError)
+	if khoan:
+		if truong not in ("anh_hoa_don", "anh_km") or frappe.db.get_value(DT_CP, khoan, "xe") != xe:
+			frappe.throw("Không thấy ảnh này.")
+		dt, ma = DT_CP, khoan
+	else:
+		if truong not in ANH_GIAY:
+			frappe.throw("Không thấy ảnh này.")
+		dt, ma = DT_MAY, xe
+	url = frappe.db.get_value(dt, ma, truong)
+	ten = url and frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": dt, "attached_to_name": ma}, "name")
+	if not ten:
+		frappe.throw("Không thấy ảnh này.")
+	f = frappe.get_doc("File", ten)
+	frappe.local.response.update({"type": "download", "filename": f.file_name, "filecontent": f.get_content(encodings=[]), "display_content_as": "inline"})
 
 
 HE_THONG = "Bạn chép số và chữ trên ảnh thành JSON. Chỉ chép thứ thấy trên ảnh, không đoán. Ô nào không thấy rõ thì để chuỗi rỗng."
@@ -535,6 +568,8 @@ HOI = {
 		'"nha_cung_cap": "<tên cửa hàng>", "ngay": "<YYYY-MM-DD>", "hang_muc": ["<chỉ lấy trong danh sách: ' + "; ".join(HANG_MUC[:-1]) + '>"]}',
 	"dong_ho": "Ảnh là mặt đồng hồ xe máy. Đọc tổng số km đã chạy (ODO), không lấy vận tốc, không lấy TRIP, bỏ chữ số phần mười nếu ô đó khác "
 		'màu. Trả về DUY NHẤT: {"so_km": "<chỉ chữ số>"}',
+	"ca_vet": "Ảnh là giấy đăng ký xe máy (cà vẹt) ở Việt Nam. Trả về DUY NHẤT: "
+		'{"bien_so": "<biển số>", "hang": "<nhãn hiệu>", "so_seri": "<số khung>", "chu_xe": "<tên chủ xe>"}',
 	"giay_to": "Ảnh là giấy chứng nhận bảo hiểm trách nhiệm dân sự hoặc giấy kiểm định khí thải của xe máy. Trả về DUY NHẤT: "
 		'{"han_bao_hiem": "<ngày hết hạn bảo hiểm YYYY-MM-DD>", "han_kiem_dinh": "<ngày hết hạn kiểm định YYYY-MM-DD>"}',
 }

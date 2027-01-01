@@ -16,7 +16,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
 Mới: Chụp hoá đơn xăng, chụp đồng hồ xe là app tự điền số tiền, số lít, số km. Chọn đúng xe thì khoản chi vào lịch sử của xe. | Khai chi phí xăng xe, sửa xe, phí book app
 Mới: Mỗi xe giao hàng có lịch sử sửa, mức xăng, tiền mỗi km. Máy nhắc riêng người giữ xe khi tới hạn thay nhớt, bảo hiểm. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
-Việc Bếp / Kho: Thêm từng xe ở Thiết bị và bảo trì, nhóm Xe giao hàng, điền biển số, số km, hạn bảo hiểm, rồi Bàn giao cho người giữ xe. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Việc Bếp / Kho: Thêm từng xe ở Thiết bị và bảo trì, nhóm Xe giao hàng, chụp xe, cà vẹt, bảo hiểm, ghi chỗ cất giấy, rồi Bàn giao cho người giữ xe. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
 Việc Kế toán / Thu mua: Khoản có dòng cảnh báo màu nâu thì xem ảnh hoá đơn, ảnh đồng hồ trước khi duyệt. Máy chỉ nhắc, không chặn. | Khai chi phí xăng xe, sửa xe, phí book app
 
 ## v1319

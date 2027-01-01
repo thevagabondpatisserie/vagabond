@@ -52,7 +52,7 @@ NHOM_MAY = (
 	# v889 bàn giao tài sản (anh Việt 17/12/2026: camera giao nhân viên Marketing): máy giao tận tay
 	# một người. Không nhắc vệ sinh (chu kỳ 0), tem nhỏ.
 	("Thiết bị văn phòng", ("Máy ảnh", "Ống kính", "Máy quay", "Micro", "Máy tính xách tay", "Điện thoại", "Máy tính bảng")),
-	# v1334 (anh Việt 01/01/2027): xe của tiệm giao nhân viên giữ. Không nhắc vệ sinh; hạn là nhớt, kiểm tra, giấy tờ (so_xe.py).
+	# v1334 (nhóm mới, anh Việt chọn 01/01/2027): xe của tiệm giao nhân viên giữ. Không nhắc vệ sinh; hạn là nhớt, kiểm tra, giấy tờ (so_xe.py).
 	(so_xe.NHOM_XE, so_xe.LOAI_XE),
 	("Khác", ("Khác",)),
 )
@@ -342,6 +342,12 @@ def chuan_o_xe(d):
 		if d.get(k) and n is None:
 			loi.append("%s không đọc được." % ten)
 		sach[k] = n.isoformat() if n else None
+	for k in so_xe.ANH_GIAY:
+		sach[k] = str(d.get(k) or "").strip()[:300]
+		if sach[k] and not sach[k].startswith("/private/files/"):
+			loi.append("Ảnh giấy tờ xe phải chụp trong app.")
+	sach["chu_xe"] = str(d.get("chu_xe") or "").strip()[:140]
+	sach["noi_giu_ca_vet"] = str(d.get("noi_giu_ca_vet") or "").strip()[:140]
 	return sach, loi
 
 
@@ -899,6 +905,9 @@ def luu_may(du_lieu=None, name=None):
 		doc = frappe.get_doc(DT_MAY, name)
 	else:
 		doc = frappe.new_doc(DT_MAY)
+	for k in so_xe.ANH_GIAY:
+		if p[k] and p[k] != doc.get(k):
+			so_xe.kiem_anh(p[k])
 	doc.update(p)
 	if not p["ngung"]:
 		doc.ngung_theo = None

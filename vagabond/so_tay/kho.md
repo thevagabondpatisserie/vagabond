@@ -1290,14 +1290,14 @@ Mỗi máy có vài bài theo việc, mỗi bước một hình.
 - Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
 
 ## Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
-Từ khoá: xe máy, xe giao hàng, thay nhớt, bảo dưỡng xe, lịch sử sửa xe, xăng nhiều, bảo hiểm xe, kiểm định khí thải, biển số, số km
+Từ khoá: xe máy, xe giao hàng, thay nhớt, bảo dưỡng xe, lịch sử sửa xe, xăng nhiều, bảo hiểm xe, kiểm định khí thải, biển số, cà vẹt, giấy đăng ký xe, số km
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kho, quản lý; người đang giữ xe | Thiết bị và bảo trì (/thiet-bi-va-bao-tri) | [[Ghi bảo dưỡng]] |
 
 **Các bước**
-1. Thêm xe: bấm thêm máy, chọn loại trong nhóm Xe giao hàng, điền biển số, số km, bình xăng. Bấm [[Chụp giấy, app điền hạn]] để app đọc hạn bảo hiểm.
+1. Thêm xe: bấm thêm máy, chọn loại trong nhóm Xe giao hàng, chụp cà vẹt hai mặt, giấy bảo hiểm: app tự điền biển số, số khung, ngày hết hạn. Ghi chỗ cất cà vẹt gốc, chỗ để xe, số km.
 2. Bấm [[Bàn giao]], chọn người giữ xe. Người đó nhận xong thì máy mới nhắc được đúng người.
 3. Người giữ xe khai xăng, sửa xe ở Chi phí xăng xe - sửa xe. Khoản khai tự vào Lịch sử xe.
 4. Tiệm trả tiền thẳng cho chỗ sửa xe thì Kho bấm [[Ghi bảo dưỡng]].
@@ -1306,6 +1306,7 @@ Từ khoá: xe máy, xe giao hàng, thay nhớt, bảo dưỡng xe, lịch sử 
 - Mặc định nhắc thay nhớt mỗi 2.000 km hoặc 180 ngày, cái nào tới trước. Sửa số km ở [[Sửa thông tin xe]].
 - 07:40 máy nhắn riêng người giữ xe: sắp tới hạn một lần, trễ thì mỗi tuần một lần.
 - Mức xăng hiện sau 4 lần đổ có ghi số km, mức quen của xe sau 7 lần.
+- Ảnh cà vẹt, bảo hiểm chỉ Kho, quản lý, Kế toán, Thu mua và người đang giữ xe xem được.
 - Bảo hiểm, kiểm định có điền ngày thì máy mới nhắc, trước hạn 15 ngày.
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp

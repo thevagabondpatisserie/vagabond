@@ -2,6 +2,9 @@
 """Ca kiểm v1334: sổ xe giao hàng (so_xe.py), các ô xe ở bao_tri.py. Phần thuần, dữ liệu giả."""
 
 import datetime
+import json
+import os
+import subprocess
 
 from vagabond import bao_tri as bt
 from vagabond import so_xe as sx
@@ -129,6 +132,7 @@ def _doc():
 	la("ngày tương lai bỏ", sx.chuan_doc({"ngay": "2027-07-29"}, "hoa_don", HN), {})
 	la("đồng hồ", sx.chuan_doc('{"so_km": "12345"}', "dong_ho", HN), {"so_km": 12345})
 	la("đồng hồ đọc ra chữ", sx.chuan_doc({"so_km": "không rõ"}, "dong_ho", HN), {})
+	la("cà vẹt", sx.chuan_doc({"bien_so": "59X1 000.00", "chu_xe": "Chủ Giả", "so_seri": ""}, "ca_vet", HN), {"bien_so": "59X1 000.00", "chu_xe": "Chủ Giả"})
 	la("giấy tờ", sx.chuan_doc({"han_bao_hiem": "2028-01-31", "han_kiem_dinh": "1999-01-01"}, "giay_to", HN), {"han_bao_hiem": "2028-01-31"})
 
 
@@ -147,6 +151,7 @@ def _so():
 	dung("nhóm xe có trong danh sách", sx.NHOM_XE in bt.NHOM_TEN)
 	s, loi = bt.chuan_o_xe({"bien_so": " 59a1  000.00 ", "km_dau": "12500", "dung_tich_binh": "5.2", "han_bao_hiem": "2027-12-31"})
 	la("ô xe", (s["bien_so"], s["km_dau"], s["dung_tich_binh"], s["han_bao_hiem"], s["km_nhot"], loi), ("59A1 000.00", 12500, 5.2, "2027-12-31", 0, []))
+	la("ảnh giấy tờ ở chỗ công khai bị chặn", len(bt.chuan_o_xe({"anh_ca_vet": "/files/cv.jpg"})[1]), 1)
 	la("máy khác để trống", bt.chuan_o_xe({})[0]["bien_so"], "")
 	muc = [{"tt": sx.QUA, "han": "2027-06-01", "goc": "2027-01-01", "con_ngay": -29, "cau": "Thay nhớt trễ 29 ngày"}]
 	t = {"tt": bt.TT_DUNG, "han": None, "con_ngay": None, "moc": None}
@@ -155,3 +160,19 @@ def _so():
 	la("đang hỏng giữ nguyên", (bt.trang_thai_xe(t, muc, {}), t["tt"]), ("", bt.TT_HONG))
 	for loai, d, n in ((sx.GHI_KM, {}, 1), (sx.GHI_KM, {"so_km": "12500"}, 0), (sx.GHI_DUONG, {"so_km": "12500"}, 1), (sx.GHI_DUONG, {"hang_muc": [sx.HM_NHOT]}, 0)):
 		la("%s %s" % (loai, d), len(bt.chuan_ghi(loai, d, HN)[1]), n)
+
+
+@ca("v1334 màn app: form khai đứng trước bộ lọc, chụp rồi mới gửi, không đè số đã gõ, giấy tờ xe mở qua cửa kiểm quyền")
+def _man():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "so_xe_1334.js")], capture_output=True)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("màn", k.get("man"), {"han": True, "canh_bao": True, "form_truoc_loc": True, "xe_san": "TB-GIA-1", "khong_shipper": True})
+	la("điền ô trống, giữ số đã gõ", k.get("dien"), {"o": ["số lít", "nơi chi"], "tien": "90000", "lit": "4.2"})
+	la("hoá đơn thay nhớt thì đổi sang Bảo trì xe", k.get("hoa_don_nhot"), {"loai": "Bảo trì xe", "hm": ["Thay nhớt"]})
+	la("chưa có ảnh thì chưa gửi", k.get("chua_gui"), 0)
+	la("chụp xong app điền, không đọc lại danh sách", k.get("sau_chup"), {"anh": "/private/files/gia-1.jpg", "tien": "88200", "ve_lai_khong_doc_lai": True})
+	la("gửi đủ ô", k.get("gui"), {"lan": 1, "xe": "TB-GIA-1", "km": "12500", "lit": "4.2", "anh": "/private/files/gia-1.jpg", "tien": 88200, "xong_xoa_form": True})
+	la("người ngoài không thấy giấy tờ, chi phí", k.get("an"), True)
+	la("giấy tờ", k.get("giay"), {"noi": True, "qua_cua": True, "khong_lo_duong": True})
+	la("không nổ ngầm", k.get("no_nen"), [])
