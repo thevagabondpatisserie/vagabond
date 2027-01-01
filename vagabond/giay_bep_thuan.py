@@ -30,7 +30,7 @@ from vagabond.ten_btp import la_ma_btp
 
 
 LOAI_MAU = ("so_lenh", "so_kho", "danh_muc", "danh_muc_tp", "danh_muc_nvl", "can_me", "can_me_in_san", "xuat_event",
-	"huong_dan", "huong_dan_trong")
+	"huong_dan", "huong_dan_trong", "thu_mon")
 TOI_DA_MON = 30
 TOI_DA_TO = 7
 

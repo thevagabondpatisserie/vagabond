@@ -202,6 +202,9 @@ def tep_in(loai, ma=None, so_to=1):
 		return {"html": html_tinh(MAU_CAN_ME)}
 	if loai == "xuat_event":
 		return {"html": html_tinh(MAU_XUAT_EVENT)}
+	if loai == "thu_mon":
+		from vagabond.thu_mon_thuan import html_to
+		return {"html": html_to()}
 	if loai == "huong_dan":
 		return _to_huong_dan(ma)
 	if loai == "huong_dan_trong":

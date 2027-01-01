@@ -85,6 +85,13 @@ async function open(app,c,typing,mode,ui){
  const xk=/(<div class="gn">Xuất kho<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
  before.html=before.html.replace(xk,(_,a,n,b)=>a+(+n-1)+b);
 
+ // v1333 (anh Việt 01/01/2027): thêm phân hệ R&D ngay sau Sản xuất. Chỉ người có ô Món đang thử mới thấy; quầy, Sales,
+ // Marketing tuy có ô dùng chung (Yêu cầu mua...) vẫn không thấy. Tập API không đổi.
+ if({ketoan:1,giamdoc:1}[name]){
+  const sx=/<div class="gt" data-nhom="SX">.*?<\/div><\/div><\/div>/;assert(sx.test(before.html),name+' mẫu phải có Sản xuất');
+  before.html=before.html.replace(sx,x=>x+'<div class="gt" data-nhom="RD"><div class="gi">🧪</div><div><div class="gn">R&amp;D</div><div class="gs">7 nghiệp vụ</div></div></div>');
+ }
+
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');
  if(JSON.stringify([...new Set(after.calls)])!==JSON.stringify([...new Set(before.calls)])) console.error('EXTRA',after.calls.filter(x=>!before.calls.includes(x)),'MISSING',before.calls.filter(x=>!after.calls.includes(x)));

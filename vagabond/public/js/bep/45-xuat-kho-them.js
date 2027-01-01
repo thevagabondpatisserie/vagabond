@@ -327,7 +327,7 @@ function xktManDanhSach(cfg) {
     var loc = xktLoc(cfg.ds, st, cfg.khoa, cfg.nhomCua, cfg.timCua);
     var demTT = xktDemTT(cfg.ds);
     var demNhom = xktDemNhom(cfg.ds, cfg.nhomCua);
-    var nhoms = [{ k: '', ten: cfg.nhomTatCa || 'Mọi nhóm' }].concat(cfg.nhoms.filter(function (n) { return demNhom[n.k]; }));
+    var nhoms = [{ k: '', ten: cfg.nhomTatCa || 'Mọi nhóm' }].concat(cfg.nhoms.filter(function (n) { return demNhom[n.k] || st.nhom === n.k; }));
     var rows = '';
     for (var i = 0; i < loc.length; i++) rows += cfg.row(loc[i]);
     if (cfg.loi && !cfg.ds.length) {
@@ -496,7 +496,18 @@ async function xktBootNb() {
   return XKT.bootNb;
 }
 
-async function scrXkNbList() {
+/* Màn con của scrXkNbList: cùng danh sách, lọc sẵn mục đích Mẫu thử cho ô Hàng dùng thử của R&D. */
+function scrHangThu() {
+  if (!XKT.nb.thu) { XKT.nb.thu = 1; XKT.nb.nhom = 'rnd'; XKT.nb.tab = ''; XKT.nb.tim = ''; }
+  return scrXkNbVe();
+}
+function scrXkNbList() {
+  if (XKT.nb.thu) { XKT.nb.thu = 0; XKT.nb.nhom = ''; }
+  return scrXkNbVe();
+}
+
+/* Màn con của scrXkNbList: thân chung của hai lối vào trên. */
+async function scrXkNbVe() {
   xktCss();
   frame('Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
   var b = await xktBootNb();
@@ -505,7 +516,7 @@ async function scrXkNbList() {
   try { ds = (await api('vagabond.xuat_noi_bo.ds_phieu', { gioi_han: 200 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
   var nhoms = (b.muc_dich || []).map(function (m) { return { k: m.ma, ten: m.ten }; });
   xktManDanhSach({
-    tieuDe: 'Xuất dùng nội bộ',
+    tieuDe: XKT.nb.thu ? 'Hàng dùng thử' : 'Xuất dùng nội bộ',
     st: XKT.nb,
     ds: ds,
     loi: loiDs,
@@ -527,6 +538,7 @@ async function scrXkNbList() {
     onFab: function () {
       XKT.nb.gio = []; XKT.nb.mucDich = ''; XKT.nb.boPhan = '';
       XKT.nb.ghiChu = ''; XKT.nb.anh = '';
+      if (XKT.nb.thu) (b.muc_dich || []).forEach(function (m) { if (m.ma === 'rnd') { XKT.nb.mucDich = 'rnd'; XKT.nb.boPhan = m.bo_phan || ''; } });
       go(scrXkNbNew);
     }
   });
