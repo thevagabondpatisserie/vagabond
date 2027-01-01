@@ -6,7 +6,8 @@ với link đó nhé, dare to know là khẩu hiệu cho nhân viên nội bộ 
 
   - Link gửi ra ngoài: mỗi loại một dòng ở LOAI, ảnh 1200x630 trong public/images/xem_truoc/khach, cùng
     mẫu với hình link app (31/12/2026). Đổi hình thì ĐỔI TÊN TỆP: Zalo, Messenger giữ ảnh cũ theo địa chỉ ảnh.
-    Năm tệp .jpg ở thư mục trên là ảnh của các link đã gửi trước v1288, giữ để tin cũ còn hình.
+    Năm tệp .jpg ở thư mục trên là địa chỉ ảnh của các link đã gửi trước v1288. 01/01/2027: ruột đã thay bằng hình mới để
+    thẻ Zalo lưu sẵn cũng đổi theo. Hình cũ của link app là /files/og-vagabond-app.jpg, thay bằng bản vá v1334.
   - Link app nội bộ (tên miền app): mỗi loại việc một hình, tiêu đề là tên màn. Xem hinh_link_app.py.
   - Câu chữ là CHUNG cho mọi người nhận: ứng dụng nhắn tin lưu lại thẻ này nên không ghi tên công ty, tên khách, số tiền.
 
@@ -82,8 +83,22 @@ def chen(trang, loai):
 
 def doan_the(loai, ca_mo_ta=True):
 	"""THUẦN: đoạn <meta> của một loại. ca_mo_ta=False thì bỏ thẻ description vì trang đã tự viết."""
-	return "\n".join('<meta %s="%s" content="%s">' % ("property" if k.startswith("og:") else "name", k, html.escape(v, quote=True))
-		for k, v in the(loai).items() if k != "title" and (ca_mo_ta or k != "description"))
+	return doan(the(loai), ca_mo_ta)
+
+
+def doan(tags, ca_mo_ta=True):
+	"""THUẦN: bảng thẻ -> đoạn <meta>."""
+	return "\n".join('<meta %s="%s" content="%s">' % ("property" if k.startswith("og:") else "name", k, html.escape(str(v), quote=True))
+		for k, v in tags.items() if k != "title" and (ca_mo_ta or k != "description"))
+
+
+def danh_dau(doan_meta):
+	"""Đánh dấu là HTML để Jinja không thoát ký tự lần nữa."""
+	try:
+		from markupsafe import Markup
+	except ImportError:  # máy kiểm thử không có Jinja
+		Markup = str
+	return Markup(doan_meta)
 
 
 def loai_theo_duong(duong):
@@ -107,11 +122,7 @@ def ngu_canh(context=None):
 			tags = context.get("metatags") or {}
 			tags.update(the(loai))
 			context["metatags"] = tags
-			try:
-				from markupsafe import Markup
-			except ImportError:  # máy kiểm thử không có Jinja
-				Markup = str
-			context["vgb_xem_truoc"] = Markup(doan_the(loai, ca_mo_ta=False))
+			context["vgb_xem_truoc"] = danh_dau(doan_the(loai, ca_mo_ta=False))
 	except Exception:
 		pass
 	return context

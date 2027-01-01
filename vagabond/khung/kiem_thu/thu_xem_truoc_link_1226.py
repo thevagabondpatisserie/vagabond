@@ -153,7 +153,7 @@ def _du_man():
 			b = f.read()
 		la(x, (b[:8], int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"), len(b) < 300 * 1024), (b"\x89PNG\r\n\x1a\n", 1200, 630, True))
 	for hinh, _ in H.TRANG.values():
-		dung("trang ngoài bảng có hình " + hinh, hinh in H.HINH)
+		dung("trang ngoài bảng có hình " + hinh, hinh in H.HINH or hinh == H.CHUNG)
 
 
 @ca("v1288 trang khách nào cũng có thẻ riêng, cả khi mở trên tên miền app (mã QR cũ của /xhd); không trang nào dính hình nội bộ")
@@ -196,6 +196,37 @@ def _duong_hooks():
 	for d in ("dieu-khoan", "chinh-sach-bao-mat", "giao-hang-doi-tra"):
 		la(d, [X.loai_theo_duong(g + d) for g in ("/", "/web_moi/")], ["chinh_sach"] * 2)
 		dung("đọc được đường bản Vue từ hooks: " + d, "/web_moi/" + d in thay)
+
+
+@ca("v1334 link ERP, màn quay ra khách, Biên tập website đều ra hình dare to know mới; trang khách không dính")
+def _noi_bo():
+	for host, d, tua in (("erp.thevagabondpatisserie.com", "/login", X.TIEM), ("erp.thevagabondpatisserie.com", "/desk", X.TIEM),
+			("app.thevagabondpatisserie.com", "/man-hinh-khach", "Màn hình quay ra khách"), ("thevagabondpatisserie.com", "/man-hinh-khach", "Màn hình quay ra khách"),
+			("app.thevagabondpatisserie.com", "/bien-tap-web", "Biên tập website"), ("thevagabondpatisserie.com", "/bien-tap-web/", "Biên tập website")):
+		r = _hook(host, d, lay=1)
+		t = _doc("<head>%s</head>" % r["vgb_xem_truoc"])
+		la(host + d, (t["og:image"], t["og:title"], len(t["description"])), (["https://%s/assets/vagabond/images/xem_truoc/app/chung.png" % host], [tua], 1))
+	la("trang khách không có thẻ nội bộ", _hook("thevagabondpatisserie.com", "/man-hinh-khach-x", lay=1).get("vgb_xem_truoc"), None)
+	for x in ("man-hinh-khach", "bien-tap-web"):
+		with open(os.path.join(GOC, "vagabond", "www", x + ".html"), encoding="utf-8") as f:
+			dau = f.read().split("</head>")[0]
+		la(x + " có chỗ đặt thẻ", (dau.count('{{ vgb_xem_truoc or "" }}'), dau.count("og:"), dau.count('name="description"')), (1, 0, 0))
+
+
+@ca("v1334 địa chỉ hình cũ trong thẻ Zalo đã lưu nay mang hình mới: cất bản cũ một lần, chạy lại không đổi gì, thiếu tệp thì bỏ qua")
+def _hinh_cu():
+	import tempfile
+
+	from vagabond.patches import v1334_hinh_xem_truoc_cu as V
+	moi = os.path.join(GOC, "vagabond", "public", "images", "xem_truoc", "cu", "dare-to-know.jpg")
+	dung("ảnh mới là JPEG, nhẹ", V._doc(moi)[:3] == b"\xff\xd8\xff" and len(V._doc(moi)) < 300 * 1024)
+	with tempfile.TemporaryDirectory() as d:
+		cu, cat = os.path.join(d, "og.jpg"), os.path.join(d, "cat.jpg")
+		la("thiếu tệp", (V.thay_ruot(cu, moi, cat), os.listdir(d)), (False, []))
+		with open(cu, "wb") as f:
+			f.write(b"hinh cu")
+		la("lần đầu có thay, lần hai không", [V.thay_ruot(cu, moi, cat) for _ in (1, 2)], [True, False])
+		la("đúng ruột mới, bản cũ còn nguyên, không sót tệp tạm", (V._doc(cu) == V._doc(moi), V._doc(cat), sorted(os.listdir(d))), (True, b"hinh cu", ["cat.jpg", "og.jpg"]))
 
 
 @ca("v1288 trang 404 dùng chung một bản lưu đệm: link hỏng đầu tiên không được để lại hình của mình cho link hỏng khác")

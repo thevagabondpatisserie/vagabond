@@ -203,7 +203,9 @@ def og_theo_ten_mien(context=None):
 		return context
 	from vagabond import hinh_link_app, xem_truoc_link
 
-	if not host.startswith("app.") or xem_truoc_link.la_trang_404(context):
+	# 01/01/2027 anh Việt: "link nào mà nhỏ nhặt quá thì dùng cái thumbnail dare to know mới": thêm tên miền erp và hai trang tự viết <head>.
+	noi_bo = host.startswith(("app.", "erp.")) or "/" + str(req.path or "").strip("/") in hinh_link_app.NOI_BO
+	if not noi_bo or xem_truoc_link.la_trang_404(context):
 		return context
 
 	try:
@@ -225,6 +227,7 @@ def og_theo_ten_mien(context=None):
 	tags["twitter:description"] = OG_APP_MOTA
 	tags["description"] = OG_APP_MOTA
 	context["metatags"] = tags
+	context["vgb_xem_truoc"] = xem_truoc_link.danh_dau(xem_truoc_link.doan(tags))  # trang www tự viết <head>; trang khách thì ngu_canh đè lại
 	context["meta_image"] = anh
 	context["meta_title"] = tua
 	context["meta_description"] = OG_APP_MOTA
