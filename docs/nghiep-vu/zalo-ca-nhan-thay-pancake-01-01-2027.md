@@ -21,9 +21,13 @@ Zalo cá nhân không có API chính thức, Pancake cũng đăng nhập qua mã
 
 ## Khuyên chọn: A, làm theo bước
 1. Chat Zalo cá nhân của tiệm có câu mẫu mời khách sang OA kèm link. Người bấm gửi, chỉ gửi trong cuộc chat khách vừa nhắn, mỗi khách một lần. Máy không nhắn hàng loạt.
-2. Khách nhắn OA thì đề nghị gộp vào cùng khung chat bằng phép gộp kênh sẵn có (`gop_kenh.py`), Sales xác nhận.
-3. Đếm mỗi tuần: bao nhiêu khách của Zalo cá nhân đã nhắn OA, bao nhiêu còn chỉ nhắn số cá nhân.
-4. Pancake chỉ ngừng khi đủ ba điều: TikTok có đường thẳng, khách còn lại ở Zalo cá nhân có người trực trên điện thoại, và phần nhắn nhân viên từ Zalo giám đốc có đường khác hoặc được bỏ.
+2. Khách nhắn OA thì xác định đúng khách trước, rồi mới gộp khung chat. Nhắn OA đơn thuần không kèm số điện thoại, nên `gop_kenh.goi_y` chưa gợi ý được. Cách có số: khách bấm chia sẻ số trên OA, hoặc Sales nối tay đúng hồ sơ. Có số rồi thì dùng phép gộp sẵn có, Sales xác nhận.
+3. Đếm mỗi tuần: bao nhiêu khách của Zalo cá nhân đã nhắn OA, bao nhiêu còn chỉ nhắn số cá nhân. Khách chưa đối chiếu được là ai thì đếm riêng, không tính là đã chuyển.
+4. Pancake chỉ ngừng khi đủ bốn điều:
+   - TikTok có đường thẳng.
+   - Khách còn lại ở Zalo cá nhân của tiệm có người trực trên điện thoại.
+   - Từng chủ số Zalo riêng đã có đường thay, hoặc đồng ý thôi dùng chat riêng trong app và tự trực trên điện thoại. Kênh `zalo_rieng` chỉ có đường Pancake, chưa đồng ý thì vẫn giữ Pancake cho số đó.
+   - Phần nhắn nhân viên từ Zalo giám đốc có đường khác hoặc được bỏ.
 
 Zalo riêng của nhân viên: chủ số tự quyết có mời khách sang OA hay không; khoá riêng tư ở `chat_rieng.py` giữ nguyên.
 
@@ -31,6 +35,7 @@ Zalo riêng của nhân viên: chủ số tự quyết có mời khách sang OA 
 - Thử trên một số phụ không có khách, ít nhất bốn tuần. Không thử trên số đang chở khách.
 - Máy chủ riêng, phiên đăng nhập mã hoá, không nằm trong repo. Ghim đúng phiên bản thư viện.
 - Một số chỉ một cầu nối: phải tắt Pancake của số đó trước khi bật.
+- Giữ nguyên hội thoại cũ: app tìm hội thoại theo kênh, mã trang, mã khách và gửi theo `pc_hoi_thoai`. Mã của nguồn mới khác thì phải có bảng ánh xạ, không thì khách cũ thành cuộc chat mới, rời lịch sử, hồ sơ và đơn. Nghiệm thu: một khách cũ nhắn lại vẫn vào đúng cuộc chat, câu trả lời đi đường mới chứ không đi Pancake.
 - Mã tin của nguồn mới khác mã Pancake, nên phải có khoá chống ghi trùng lúc chuyển. Mất phản hồi khi gửi thì dừng ở Chưa rõ, không gửi lại.
 - Rớt kết nối quá 5 phút thì báo người trực; nối lại thì đối chiếu tin bị sót. Chưa chắc thư viện đọc bù được đủ, đây là điều phải đo ở bản thử.
 
