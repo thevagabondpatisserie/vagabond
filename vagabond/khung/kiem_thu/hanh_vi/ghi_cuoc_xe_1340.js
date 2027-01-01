@@ -214,6 +214,9 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la(await thu(DUNG, NHAM), ['VD-2', '', 1, 'GIA0022', 0], 'link A, ảnh B'); la(await thu(NHAM, ANHC), ['VD-2', LX, 0, 'GIA0022', 0], 'link B, ảnh C');
     la(await thu(NHAM, NHAM), ['VD-2', LX, 1, 'GIA0022', 0], 'link, ảnh cùng của B'); la(await thu(null, NHAM), ['VD-2', LX, 1, 'GIA0022', 1], 'link chưa đọc được');
     la(await thu(NHAM, Object.assign({}, NHAM, { da_huy: 1 })), ['VD-2', LX, 1, 'GIA0022', 1], 'ảnh cuốc đã huỷ cùng của B: vẫn hỏi'); la(await thu(Object.assign({}, NHAM, { da_huy: 1 }), NHAM), ['VD-2', LX, 1, 'GIA0022', 1], 'link cuốc đã huỷ');
+    var HAI = function (ma) { return Object.assign({}, NHAM, { ma: ma, lac: ['VD-2', 'VD-3'], diem: NHAM.diem.concat([{ dia_chi: '3 Đường Giả', km: 4, don: ['VD-3'], gan: [] }]) }); }, donGui = async function (link, anh) { var m = napMan(); await m.mo('GreenSM'); m.khay = LX; m.link = linkTra(link); await m.bam('[data-cxdan]'); m.doc = anh; await m.bam('[data-cxchup]'); await nghi(); await m.bam('[data-cxchuyen]'); await m.luu(); return m.ghi()[0][1].du.don; }, HAIDON = [{ name: 'VD-2', km: 3 }, { name: 'VD-3', km: 4 }];
+    la(await donGui(NHAM, HAI('gia-0022')), HAIDON, 'ảnh đủ hai điểm'); la(await donGui(HAI('GIA0022'), NHAM), HAIDON, 'link đủ hai điểm'); la(await donGui(NHAM, HAI('GIA0099')), [HAIDON[0]], 'hai cuốc khác nhau thì không gộp');
+    la((await thu(NHAM, HAI('GIA0099')))[4], 1, 'hai cuốc khác nhau thì hỏi');
   });
   await ca('v1362 chiều ngược lại: ảnh nhầm, link đúng thì lưu vẫn hỏi về ảnh; xoá ảnh nhầm là hết hỏi; còn ảnh thì đọc lại; kiểm link lỗi cũng hỏi', async function () {
     var m = napMan(); await m.mo('GreenSM'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi(); m.khay = LX; m.link = linkTra(DUNG); await m.bam('[data-cxdan]');

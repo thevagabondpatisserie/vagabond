@@ -35384,6 +35384,9 @@ function vdCxKet(c, name) {
     return { tu: x[0], lac: x[1].lac || null, k: vdCxSoi(Object.assign({}, c, { soi: x[1].soi, lac: x[1].lac || null }), name) };
   }).filter(function (x) { return x.k; });
   ds.forEach(function (x) { if (x.k.hoi && hoi.indexOf(x.k.hoi) < 0) hoi.push(x.k.hoi); });
+  /* Link một cuốc, ảnh một cuốc: khách sẽ xem tài xế này mà cước tính theo cuốc kia. */
+  var m1 = (so.link || {}).ma, m2 = (so.anh || {}).ma;
+  if (m1 && m2 && !vdCxCungMa(m1, m2)) hoi.push('Link và ảnh là hai cuốc khác nhau: link mã ' + m1 + ', ảnh mã ' + m2 + '.');
   var dau = ds.slice().sort(function (a, b) { return hang[b.k.mau] - hang[a.k.mau]; })[0] || { k: null, lac: null, tu: '' };
   return { k: dau.k, lac: dau.lac, tu: dau.tu, hoi: hoi };
 }
@@ -35451,7 +35454,7 @@ async function scrVdCuoc(name, kenh) {
   /* Nhận một kết quả đọc link hay ảnh. Chuyến của khách khác thì KHÔNG điền gì, chỉ báo và mời chuyển sang đúng đơn. */
   function nhan1(kq, tu) {
     var lac = (kq.lac || []).length ? { don: kq.lac, cuoc: kq } : null;
-    c.so[tu] = { soi: { tu: tu === 'anh' ? 'ảnh' : 'link', doc: 1, diem: kq.diem || [], huy: kq.da_huy ? 1 : 0, trung: [] }, lac: lac };
+    c.so[tu] = { soi: { tu: tu === 'anh' ? 'ảnh' : 'link', doc: 1, diem: kq.diem || [], huy: kq.da_huy ? 1 : 0, trung: [] }, lac: lac, ma: kq.ma || '' };
     if (lac) return false;
     vdCxDien(c, kq);
     return true;
@@ -35481,8 +35484,10 @@ async function scrVdCuoc(name, kenh) {
     var theo = function (k) { var x = c.so[k]; return k === ket.tu || !x || !x.soi.doc || !!x.lac && x.lac.don.indexOf(toi) >= 0; };
     /* Kết luận của từng bên đi theo đúng bên đó, kể cả dấu đã huỷ: sang đơn đích chỉ hết câu nhầm khách. */
     var so = {};
-    ['link', 'anh'].forEach(function (k) { if (c.so[k] && theo(k)) so[k] = { soi: c.so[k].soi, lac: null }; });
-    vdCxMang = { name: toi, tu: ket.tu, so: so, link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc, nguon: '' };
+    ['link', 'anh'].forEach(function (k) { if (c.so[k] && theo(k)) so[k] = { soi: c.so[k].soi, lac: null, ma: c.so[k].ma }; });
+    /* Link và ảnh cùng một cuốc mà một bên đọc ra nhiều điểm hơn: gộp, bên đủ điểm điền sau cùng, không sót đơn đi chung. */
+    var kia = (c.so[ket.tu === 'link' ? 'anh' : 'link'] || {}).lac, them = kia && kia.don.indexOf(toi) >= 0 && (!kia.cuoc.ma || !cuoc.ma || vdCxCungMa(kia.cuoc.ma, cuoc.ma)) ? [kia.cuoc] : [];
+    vdCxMang = { name: toi, tu: ket.tu, so: so, ds: [cuoc].concat(them).sort(function (a, b) { return (a.diem || []).length - (b.diem || []).length; }), link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc, nguon: '' };
     if (SD.dk && SD.loai === 'cuoc_xe') { sdLuuNgay(); vdCxMang.nguon = SD.dk; if (SD.roi && SD.roi.dk === SD.dk) SD.roi = null; sdThoi(); }
     vdCx = null;
     return go(function () { return scrVdCuoc(toi, c.kenh); }, true);
@@ -35581,7 +35586,7 @@ async function scrVdCuoc(name, kenh) {
         /* GreenSM xoá link khi chuyến xong (thử link thật 01/01/2027): nói rõ để nhân viên chụp màn hình, không dán đi dán lại. */
         if (kq.hang === 'GreenSM' && !kq.cuoc) c.linkLa = 'Chưa đọc được chuyến này. Link GreenSM chỉ xem được khi xe đang chạy, chuyến xong rồi thì chụp màn hình cuốc xe.';
         if (!(kq.trung || []).length) nhanCuoc(kq.cuoc);
-        else c.so.link = { soi: { tu: 'link', doc: kq.cuoc ? 1 : 0, diem: (kq.cuoc || {}).diem || [], trung: kq.trung, huy: (kq.cuoc || {}).da_huy ? 1 : 0 } };
+        else c.so.link = { soi: { tu: 'link', doc: kq.cuoc ? 1 : 0, diem: (kq.cuoc || {}).diem || [], trung: kq.trung, huy: (kq.cuoc || {}).da_huy ? 1 : 0 }, ma: (kq.cuoc || {}).ma || '' };
       }
     } catch (e) { c.linkLa = errMsg(e) || 'Chưa kiểm được link.'; }
     finally { busy(false); }
@@ -35703,7 +35708,7 @@ async function scrVdCuoc(name, kenh) {
       Object.assign(c, { moi: 1, ma: '', ma_giam: '', tra: '', giam: '', don: [{ name: name, km: 0 }], cho: [] });
       c.linkLa = 'Đơn này đã ghi cuốc ' + h(dl.cuoc.ma || 'chưa có mã') + '. Bấm Lưu là thay bằng cuốc vừa chuyển sang' + (dl.cuoc.don.length > 1 ? ', các đơn đi chung vẫn ở cuốc cũ.' : '.');
     }
-    c.so = mang.so; vdCxDien(c, mang.cuoc);
+    c.so = mang.so; mang.ds.forEach(function (k) { vdCxDien(c, k); });
     c.tuLink = mang.tu === 'link' && c.ma && c.tra !== '' && c.tra !== null ? 1 : 0;
     c.doc = 'Đã chuyển sang đúng đơn. Xem lại rồi bấm Lưu.';
   }
