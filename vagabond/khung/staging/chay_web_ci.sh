@@ -29,8 +29,8 @@ python3 -m unittest vagabond.khung.staging.thu_do_truy_van vagabond.khung.stagin
 node vagabond/khung/staging/thu_tai_van_don.cjs || hong=1
 node vagabond/khung/staging/thu_quyen_nen.cjs || hong=1
 node vagabond/khung/staging/kiem_man.cjs || hong=1
-node vagabond/khung/staging/kiem_pancake.cjs || hong=1
-node vagabond/khung/staging/thu_loi_pancake.cjs || hong=1
+node vagabond/khung/staging/kiem_desk_so_don.cjs || hong=1
+node vagabond/khung/staging/thu_loi_desk.cjs || hong=1
 # #403: thẻ chờ duyệt trả trước ERP đo trên Chromium thật (CSS .card).
 node vagabond/khung/staging/do_the_cho_549.cjs || hong=1
 # Cac fixture dung ma rieng. Thu bang chung tung cua ke ca cua truoc do,
