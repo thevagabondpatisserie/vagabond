@@ -2343,15 +2343,26 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 		cong_viec.kiem_ra_ca([x for x in (r, ca_noi_tiep_da_vao(r2)) if x])
 	xn = 1 if cho_xn else int(r.cho_xac_nhan or 0)
 	loai = {"vao": "Vào ca", "vao_lai": VAO_LAI}.get(viec) or (NGHI_GIUA if nghi else "Ra ca")
-	lich = r.name
+	lich, them_bu = r.name, ""
 	if viec == "vao":
-		vao = bg
+		vao, o_bu = bg, {}
 		if r2:
 			# Đến sớm: Ca phát sinh đóng ở giờ vào ca, người này đã có mặt nên không tính đi muộn.
 			bd, _kt = khung_ca(r.ngay, r.gio_vao, r.gio_ra)
 			vao = min(bg, bd)
 			_ghi_dong(r2.name, {"ra_luc": vao})
-		_ghi_dong(r.name, {"vao_luc": vao, "diem": r.diem or diem, "cho_xac_nhan": xn})
+		elif not int(r.get("phat_sinh") or 0) and not r.get("sua_vao"):
+			# v1342 (anh Việt 01/01/2027): app ngưng đúng giờ vào ca thì tính đúng giờ. Lượt chấm giữ giờ bấm thật.
+			from vagabond import app_ngung
+			bd, _kt = khung_ca(r.ngay, r.gio_vao, r.gio_ra)
+			lan = app_ngung.bu_gio_vao(bd, bg)
+			if lan:
+				vao = bd
+				them_bu = "%s nên giờ vào tính %s, không bị trễ." % (app_ngung.khoang(lan), gio_phut(bd))
+				cu = frappe.db.get_value(DT_LICH, r.name, ["nhat_ky_sua", "ly_do_sua", "nguoi_sua", "sua_vao", "sua_ra"], as_dict=True)
+				o_bu = {"nhat_ky_sua": them_nhat_ky(nhat_ky_goc(cu), muc_nhat_ky(bg, "", "Hệ thống tự ghi", (gio_phut(bg), ""),
+					(gio_phut(bd), ""), app_ngung.khoang(lan), "app_ngung"))}
+		_ghi_dong(r.name, dict(o_bu, vao_luc=vao, diem=r.diem or diem, cho_xac_nhan=xn))
 	elif viec == "vao_lai":
 		_ghi_dong(r.name, dict(mo_lai(r, bg), cho_xac_nhan=xn))
 	elif nghi:
@@ -2382,7 +2393,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	from vagabond import gio_thang
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"ly_do": luot.ly_do_xac_nhan or "", "noi_tiep": 1 if r2 else 0,
-		"them": cham_hoi.sau_ra(hs, cd, lich, y) if loai == "Ra ca" else "",
+		"them": cham_hoi.sau_ra(hs, cd, lich, y) if loai == "Ra ca" else them_bu,
 		"gio_thang": gio_thang.cau(gio_thang.cua_ca(r if lich == r.name else r2, cd, bg)) if loai in ("Vào ca", "Ra ca") else "",
 		"mang_doi": 1 if cho_xn and ip and dong_nghiep_cung_mang(cd["diem"], _luot_gan_day(bg, gio=NHANH_GIO, ip=ip), ip, hs.nhan_vien) else 0}
 

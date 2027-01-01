@@ -521,3 +521,5 @@ from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402
 # v1313 đổi cách trả của đơn đã lên: link, số phải thu, tiền thẻ về muộn, đơn đã trả hay đã giao thì khoá.
 from vagabond.khung.kiem_that import thu_doi_cach_tra_1310  # noqa: F401,E402
+# v1342 app ngưng đúng giờ vào ca thì tính đúng giờ.
+from vagabond.khung.kiem_that import thu_app_ngung_1342  # noqa: F401,E402
