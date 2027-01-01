@@ -302,10 +302,11 @@ def ghi_ngan_hang(o, gd):
 	# kê chứ không cộng thêm. Khách chuyển thêm ngoài mã đơn thì Sales ghi lại tổng ở Ghi đã trả.
 	tay = so(o.get("transfer_money"))
 	# Đơn cũ chép từ Pancake (v1338): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
-	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó.
+	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó. Không đủ
+	# giờ để biết thì coi là khoản cũ (không cộng hai lần) và cua_don báo người soát.
 	chot = o.get("pancake_chot") or {}
 	them_cu = sum(max(0, moi[g["name"]] - so((o.get("bank_payments") or {}).get(g["name"]))) for g in gd
-		if g["name"] in moi and truoc_moc(g, chot.get("moc"))) if chot else 0
+		if g["name"] in moi and not sau_moc(g, chot.get("moc"))) if chot else 0
 	bo = min(tay, them_cu)
 	bo += min(max(0, tay - bo - max(0, so(chot.get("ck")) - bo)), them - them_cu)
 	if bo > 0:
@@ -313,9 +314,25 @@ def ghi_ngan_hang(o, gd):
 	return ra
 
 
-def truoc_moc(g, moc):
-	"""Dòng sao kê có giờ giao dịch không muộn hơn mốc (bản đơn Pancake mà ERP đã chép)."""
-	return bool(moc) and str(g.get("gio") or g.get("luc") or "")[:19] <= str(moc)[:19]
+def sau_moc(g, moc):
+	"""Khách chuyển dòng sao kê này sau mốc (giờ của bản đơn Pancake mà ERP đã chép) hay không. None là không đủ giờ để biết.
+	gio: giờ giao dịch ngân hàng ghi, rỗng khi sao kê chỉ có ngày. ngay: ngày giao dịch. luc: lúc dòng vào ERP, chỉ chứng minh
+	được là KHÔNG muộn hơn lúc đó: sao kê về muộn không phải tiền mới."""
+	moc = str(moc or "")[:19]
+	if not moc:
+		return None
+	if g.get("gio"):
+		return str(g["gio"])[:19] > moc
+	if g.get("luc") and str(g["luc"])[:19] <= moc:
+		return False
+	ngay = str(g.get("ngay") or "")[:10]
+	return None if not ngay or ngay == moc[:10] else ngay > moc[:10]
+
+
+def can_soat(o, gd):
+	"""Khoản vừa về đơn cũ mà không biết là cọc cũ hay lần trả mới, trong khi đơn đang giữ tiền cọc từ Pancake."""
+	chot, co = o.get("pancake_chot") or {}, o.get("bank_payments") or {}
+	return so(chot.get("ck")) > 0 and any(g["name"] not in co and so(g["tien"]) > 0 and sau_moc(g, chot.get("moc")) is None for g in gd or [])
 
 
 def tu_ngan_hang(o):

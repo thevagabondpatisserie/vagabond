@@ -178,7 +178,7 @@ def _tra_them():
 			o = S.ap_than(o, {"transfer_money": tay}, {}, {})
 		gd = list(san)
 		for n, tien, gio in dot:
-			gd.append({"name": n, "tien": tien, "luc": SAU, "gio": gio})
+			gd.append({"name": n, "tien": tien, "luc": SAU, "gio": gio if len(gio) > 10 else "", "ngay": gio[:10]})
 			for _ in range(2):
 				than = S.ghi_ngan_hang(S.hien("900001", o, luc, luc), gd)
 				o = S.ap_than(o, than, {}, {}) if than else o
@@ -193,8 +193,19 @@ def _tra_them():
 	la("Sales ghi tay khoản mới, sao kê báo sau", chay(100000, ("G1", 150000, SAU), tay=250000), (250000, 300000))
 	moi = {"name": "G0", "tien": 150000, "luc": SAU, "gio": SAU}
 	la("tiền mới tới trước lượt chép, Pancake chưa ghi", chay(100000, san=[moi]), (250000, 300000))
-	la("Pancake đã ghi khoản đó", chay(0, san=[moi], bank_payments={"MBB_1": 150000}, prepaid=150000), (150000, 400000))
+	lich = [{"type": "mbbank", "amount": 150000, "result_code": "00", "date": "2027-01-02T02:03:00"}]  # 09:03 giờ Việt Nam
+	la("Pancake đã ghi đúng khoản đó: cùng số tiền, cùng lúc", chay(0, san=[moi], bank_payments={"MBB_1": 150000}, prepaid=150000, payment_purchase_histories=lich), (150000, 400000))
+	la("cọc 150.000 Pancake ghi, sao kê không thấy, khách chuyển thêm đúng 150.000", chay(0, san=[moi], bank_payments={"MBB_1": 150000}, prepaid=150000,
+		payment_purchase_histories=[dict(lich[0], date="2026-12-30T02:00:00")]), (300000, 250000))
+	la("sao kê chỉ có ngày: ngày sau mốc là tiền mới", chay(100000, ("G1", 150000, SAU[:10])), (250000, 300000))
+	la("sao kê chỉ có ngày: ngày trước mốc về muộn là cọc cũ", chay(100000, ("G1", 100000, "2026-12-29")), (100000, 450000))
+	la("sao kê chỉ có ngày, cùng ngày mốc: không cộng hai lần", chay(100000, ("G1", 100000, MOC[:10])), (100000, 450000))
 	la("sao kê trước mốc là tiền Pancake đã tính", chay(100000, san=[dict(moi, tien=100000, gio=TRUOC)]), (100000, 450000))
+	dong = lambda **k: [dict({"name": "G1", "tien": 100000, "luc": SAU}, **k)]  # noqa: E731
+	don = S.hien("900001", T.chuan(T.gon(_don(transfer_money=100000)), [], MOC), luc, luc)
+	la("chỉ báo người soát khi thiếu giờ", [S.can_soat(don, dong(**k)) for k in ({"ngay": MOC[:10]}, {"ngay": SAU[:10]}, {"gio": TRUOC}, {})], [True, False, False, True])
+	dung("lúc chép, thiếu giờ mà số không khớp thì đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(tien=70000, ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
+	dung("số khớp hết thì không", not T.chuan(T.gon(_don(transfer_money=100000)), dong(ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
 	vgb = {"transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
 	la("đơn VGB", S.ghi_ngan_hang(S.hien("VGB2701E0001", vgb, luc, luc), [{"name": "G1", "tien": 230000}])["transfer_money"], 0)
 

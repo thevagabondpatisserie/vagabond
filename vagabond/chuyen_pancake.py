@@ -228,6 +228,8 @@ def _ghi_mot(m, o, gd):
 		cot = dict(T.tim_cot(luu), cu_nguyen=1)
 	else:
 		luu = T.chuan(luu, gd, _gio_vn(o.get("updated_at")) or now_datetime())
+		if luu[T.KHOA].get("chua_ro"):
+			cua_don.bao_soat_tien(m)
 		cot = dict(S.o_tim(luu), cu_nguyen=0)
 	d = frappe.get_doc(cua_don.DT, m) if r else frappe.new_doc(cua_don.DT)
 	d.update(dict(cot, giao_luc=cua_don._giao_vn(o), ma_cu=T.ma_tim(luu), nguon=str(o.get("order_sources_name") or o.get("account_name") or "Pancake")[:140],
@@ -252,7 +254,7 @@ def _gio_vn(v):
 
 
 def _sao_ke(ma):
-	"""{mã đơn: [{name, tien, luc, gio}]} các dòng sao kê mang đúng một mã đơn."""
+	"""{mã đơn: [{name, tien, luc, gio, ngay}]} các dòng sao kê mang đúng một mã đơn."""
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.chiem_sao_ke import ghi_nhieu_ma
 	from vagabond.lib import cfg
@@ -263,10 +265,10 @@ def _sao_ke(ma):
 		theo = _sepay_theo_don(shop, ma[i:i + 100], nem=True)
 		ten = sorted({g for x in theo.values() for g in x.get("gd") or []})
 		dong = {r.name: r for r in frappe.get_all("Bank Transaction", filters={"name": ["in", ten or [""]]},
-			fields=["name", "deposit", "withdrawal", "creation", "vgb_gio_gd", "description"], limit_page_length=0)}
+			fields=["name", "deposit", "withdrawal", "creation", "date", "vgb_gio_gd", "description"], limit_page_length=0)}
 		for m, x in theo.items():
 			ds = [dong[g] for g in x.get("gd") or [] if g in dong and not ghi_nhieu_ma(dong[g].description)]
-			ra[str(m)] = [{"name": g.name, "tien": (g.deposit or 0) - (g.withdrawal or 0), "luc": str(g.creation)[:19], "gio": str(g.vgb_gio_gd or g.creation)[:19]} for g in ds]
+			ra[str(m)] = [{"name": g.name, "tien": (g.deposit or 0) - (g.withdrawal or 0), "luc": str(g.creation)[:19], "gio": str(g.vgb_gio_gd or "")[:19], "ngay": str(g.date or "")[:10]} for g in ds]
 	return ra
 
 

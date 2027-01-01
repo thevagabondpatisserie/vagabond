@@ -23,7 +23,7 @@ from vagabond import van_don as vd
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
-from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke as _sao_ke_747
 from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang, _tai_khoan_cong_ty_moi, _tk_ngan_hang
 
 A, B, M, N, X = "913380001", "913380002", "913380003", "913380004", "913380005"
@@ -40,6 +40,14 @@ def _don(ma, mon, **k):
 		"shipping_address": {"full_name": "Khách Kiểm 1338", "phone_number": "0900001338", "full_address": "1 Đường Giả, TP Thử", "address": "1 Đường Giả"},
 		"items": [{"id": 1, "quantity": 2, "discount_each_product": 0, "is_discount_percent": False, "is_bonus_product": False, "note_product": "",
 			"variation_id": "uuid-gia", "variation_info": {"display_id": mon, "name": "Bánh kiểm 1338", "retail_price": 150000}}]}, **k)
+
+
+def _sao_ke(ba, tien, noi_dung, gio=True):
+	"""Khách chuyển lúc này. gio=False: sao kê chỉ có ngày, như nhịp kéo SePay đôi khi trả."""
+	g = _sao_ke_747(ba, tien, noi_dung)
+	if gio:
+		frappe.db.set_value("Bank Transaction", g.name, "vgb_gio_gd", str(frappe.utils.now_datetime())[:19], update_modified=False)
+	return g
 
 
 @contextmanager
@@ -190,3 +198,18 @@ def _nhieu_dot():
 			for _ in range(2):
 				khong_nem("quét", lambda: C.quet_tien([A, M]))
 				la("sau khi về %s" % tien, no(), [mong] * 2)
+
+
+@ca("v1338 sao kê không ghi giờ, cùng ngày với mốc chép: không cộng hai lần khoản cọc, báo Sales soát đúng một lần")
+def _thieu_gio():
+	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
+	with _canh({A: _don(A, mon)}) as (tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		khong_nem("một lượt", P.mot_luot)
+		frappe.db.set_value(C.DT, A, "giao_luc", frappe.utils.now_datetime(), update_modified=False)
+		# Ngày trên sao kê theo đúng ngày của bản đơn: ca chạy lúc rạng sáng vẫn đúng.
+		g = _sao_ke(ba, 100000, "CK S1338O%sT1" % A, gio=False)
+		frappe.db.set_value("Bank Transaction", g.name, "date", str(C.doc(A)["pancake_chot"]["moc"])[:10], update_modified=False)
+		for _ in range(2):
+			khong_nem("quét", lambda: C.quet_tien([A]))
+			la("giữ nguyên số đã trả", (C.doc(A)["prepaid"], C.doc(A)["con_thu"]), (100000, 230000))
+		la("báo soát một lần", [x for x in chuong if "soát tiền" in x], ["Đơn %s cần soát tiền" % A])

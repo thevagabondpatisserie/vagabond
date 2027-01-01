@@ -85,14 +85,31 @@ def _dong(x, i):
 
 
 def _khoan_pancake(o):
-	"""Số tiền từng khoản ngân hàng mà chính Pancake đã ghi trên đơn."""
-	bp = o.get("bank_payments") or []
-	ra = [S._tron((v.get("amount") or v.get("money")) if isinstance(v, dict) else v) for v in (bp.values() if isinstance(bp, dict) else bp)]
-	return [x for x in ra if x > 0]
+	"""[(số tiền, giờ Việt Nam)] các khoản ngân hàng mà chính Pancake đã ghi trên đơn và có giờ."""
+	from vagabond.ngay_pancake import unix_tu_iso
+
+	ra = []
+	for g in gia_pancake.lich_su_thanh_toan(o):
+		giay = unix_tu_iso(g["luc"]) if g["kieu"] != "onepay" else None
+		if giay:
+			ra.append((S._tron(g["tien"]), S.tu_unix_vn(giay)))
+	return ra
+
+
+def _pancake_da_ghi(g, khoan):
+	"""Cùng số tiền VÀ cách nhau không quá 10 phút mới là cùng một khoản. Khách có thể chuyển hai lần cùng số tiền."""
+	try:
+		gio = datetime.datetime.strptime(str(g.get("gio") or "")[:19], "%Y-%m-%d %H:%M:%S")
+	except ValueError:
+		return False
+	x = next((x for x in khoan if x[0] == S._tron(g["tien"]) and abs((x[1] - gio).total_seconds()) <= 600), None)
+	if x:
+		khoan.remove(x)
+	return bool(x)
 
 
 def chuan(o, gd=(), moc=""):
-	"""Đơn dạng Pancake -> dạng sổ đơn ERP. gd: [{name, tien, luc, gio}] các dòng sao kê đã về mang mã đơn này.
+	"""Đơn dạng Pancake -> dạng sổ đơn ERP. gd: [{name, tien, luc, gio, ngay}] các dòng sao kê đã về mang mã đơn này.
 	moc: giờ Việt Nam của bản đơn đang đọc. Tiền chuyển sau mốc mà Pancake chưa ghi thì là tiền thêm, không nằm trong số đã trả.
 
 	Tiền ngân hàng ghi lại theo TÊN dòng sao kê của ERP: nhịp dò tiền thấy đúng các dòng đó thì không cộng lần nữa. Phần Pancake
@@ -108,14 +125,16 @@ def chuan(o, gd=(), moc=""):
 	o["items"] = [_dong(x, i) for i, x in enumerate(x for x in o.get("items") or [] if S.so(x.get("quantity")) > 0)]
 	ngan_hang = {g["name"]: S._tron(g["tien"]) for g in gd or [] if S._tron(g["tien"]) > 0}
 	khac = sum(max(0, S._tron(o.get(k))) for k in S.O_TIEN if k != "transfer_money")
-	da_ghi, sau = _khoan_pancake(o), 0
-	for g in sorted(gd or [], key=lambda g: str(g.get("gio") or g.get("luc") or "")):
-		v = ngan_hang.get(g["name"])
-		if v and v in da_ghi:
-			da_ghi.remove(v)
-		elif v and moc and not S.truoc_moc(g, moc):
-			sau += v
+	khoan, sau, chua_ro = _khoan_pancake(o), 0, 0
+	for g in gd or []:
+		v, moi = ngan_hang.get(g["name"]), S.sau_moc(g, moc)
+		if not v or _pancake_da_ghi(g, khoan):
+			continue
+		sau += v if moi else 0
+		chua_ro += v if moi is None else 0
 	ck = max(0, tra - khac - (sum(ngan_hang.values()) - sau))
+	if moc and chua_ro and sum(ngan_hang.values()) - sau != tra - khac:
+		cu["chua_ro"] = 1  # coi là khoản Pancake đã tính, chuyen_pancake báo người soát
 	cu.update(ck_chot=ck, moc=str(moc or "")[:19])
 	o.update(bank_payments=ngan_hang, transfer_money=ck, tra_truoc=0,
 		payment_purchase_histories=[{"type": "mbbank", "amount": ngan_hang[g["name"]], "date": str(g.get("luc") or ""), "result_code": "00",

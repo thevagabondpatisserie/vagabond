@@ -498,14 +498,17 @@ def quet_tien(chi=None):
 def _ghi_tien(ma, ten_gd):
 	from vagabond.chiem_sao_ke import ghi_nhieu_ma  # gồm cả mã bill quầy
 
-	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19], "gio": str(r.get("vgb_gio_gd") or r.creation)[:19]} for r in frappe.get_all("Bank Transaction",
-		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "vgb_gio_gd", "description"],
+	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19], "gio": str(r.get("vgb_gio_gd") or "")[:19],
+		"ngay": str(r.get("date") or "")[:10]} for r in frappe.get_all("Bank Transaction",
+		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "date", "vgb_gio_gd", "description"],
 		order_by="creation asc", limit_page_length=0) if not ghi_nhieu_ma(r.description)]
 	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,))
 	o = doc(ma)
 	than = t.ghi_ngan_hang(o or {}, gd)
 	if not o or not than:
 		return 0
+	if t.can_soat(o, gd):
+		bao_soat_tien(ma)
 	tay = t.so(o.get("transfer_money"))
 	o_truoc = o
 	o = sua(ma, than)
@@ -517,6 +520,17 @@ def _ghi_tien(ma, ten_gd):
 		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
 	_bao_tra_hai_lan(ma, o)
 	return 1
+
+
+def bao_soat_tien(ma):
+	"""Đơn cũ từ Pancake có dòng sao kê thiếu giờ: máy không cộng hai lần, nhờ người xem khách trả mới hay là khoản cọc cũ."""
+	from vagabond import chuong_chat
+
+	try:
+		chuong_chat.bao_ca("Đơn %s cần soát tiền" % ma, "Sao kê vừa về không ghi giờ nên chưa rõ là khoản cọc cũ hay khách trả thêm. Máy đang tính là khoản cọc cũ. "
+			"Khách trả thêm thì bấm Ghi đã trả, nhập tổng khách đã chuyển.", "/bep", "pc-tien-" + ma)
+	except Exception:
+		frappe.log_error(title="Sổ đơn ERP: báo soát tiền", message=frappe.get_traceback())
 
 
 def _thu_ngay(o):
