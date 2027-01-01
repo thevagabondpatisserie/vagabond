@@ -57,7 +57,7 @@ def _doi_nac():
 def _moc():
 	la("đổi nút", cv._moc_ap(_q(chan_ra=0), _q(tu_luc="x"), NAY, BG), ("2026-12-01", "x"))
 	from vagabond.khung.kiem_thu.thu_cong_viec_752 import _v
-	la("màn hiện theo nút hiện tại, không theo ô chép lúc giao", [cv.cho_man_nv(_v(chan_ra=c), BG, k)["chan_ra"] for c, k in ((0, {"q1"}), (1, set()))], [1, 0])
+	la("màn hiện theo nút hiện tại, không theo ô chép lúc giao", [cv.cho_man_nv(_fr._dict(_v(chan_ra=c)), BG, k)["chan_ra"] for c, k in ((0, {"q1"}), (1, set()))], [1, 0])
 	la("đổi giờ", cv._moc_ap(_q(tu="21:00"), _q(tu_luc="x"), NAY, BG), (NAY, BG))
 
 
