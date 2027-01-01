@@ -2214,7 +2214,7 @@ function dmVeXem() {
       '<div style="font-size:13.5px;color:#374151;margin-top:2px">' + h(dmVuaTao.ten) + '</div>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(dmVuaTao.nhom) + ' · ' + h(dmVuaTao.dvt) +
       (dmVuaTao.gia_ban ? ' · ' + money(dmVuaTao.gia_ban) + ' đ' : ' · chưa có giá bán') + '</div>' +
-      /* v1338: ERP là gốc của danh mục. Tạo mã xong là bán được ở mọi màn, chỉ còn bước Đưa lên web. */
+      /* v1347: ERP là gốc của danh mục. Tạo mã xong là bán được ở mọi màn, chỉ còn bước Đưa lên web. */
       '<button class="btn gh" id="dmWeb" style="margin-top:10px">Đưa lên web</button>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.5">Tạo thẻ bánh trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật. Giá, tồn vẫn lấy từ ERP.</div>' +
       '<div id="dmWebBao" style="font-size:13px;color:#374151;margin-top:7px;line-height:1.5"></div></div>';
@@ -2779,7 +2779,7 @@ async function scrNhapSaoKe() {
     return;
   }
   var ds = (tk && tk.ds) || [];
-  if (!skTk && ds.length) skTk = ds[0].ma;
+  /* v1333: không chọn sẵn tài khoản nào. Tệp có số tài khoản thì máy tự nhận, không thì người dùng chọn. */
   var dang = ds.filter(function (x) { return x.ma === skTk; })[0];
 
   var html =

@@ -945,7 +945,7 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 		from vagabond import cua_don
 
 		if not cua_don.doc_pancake():
-			# v1338: vận đơn cũ từ trước đợt chép đơn về ERP không còn nơi nào để hỏi lại; người đóng tay trên Vận đơn.
+			# v1347: vận đơn cũ từ trước đợt chép đơn về ERP không còn nơi nào để hỏi lại; người đóng tay trên Vận đơn.
 			qua_han = {x for x in qua_han if cua_don.la_ma(x)}
 	bat_dau = time.monotonic()
 	khoa = "van_don_237_v2:" + str(c.pancake_shop_id) + ":"
@@ -1666,7 +1666,16 @@ def phieu_in(names):
 	_chup_in(da_in)
 	# giu dung thu tu tuyen de shipper cam xap giay la chay theo thu tu
 	ra.sort(key=lambda x: (x.get("chuyen") or "", x.get("thu_tu") or 999, x.get("tag_gio") or ""))
+	from vagabond import giay_ban_hang, mau_giay
+
+	logo = mau_giay.logo_uri()
+	for i, d in enumerate(ra):
+		d["html"] = giay_ban_hang.phieu_giao(d, _ngay_vn_in, logo, dau=not i)
 	return ra
+
+
+def _ngay_vn_in(ngay):
+	return "/".join(reversed(str(ngay or "")[:10].split("-")))
 
 
 @frappe.whitelist()
@@ -2881,9 +2890,26 @@ def _bao_tai_xe_huy(doc):
 # ---------------------------------------------------------------- Chi phi shipper
 
 @frappe.whitelist()
-def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, ghi_chu=None, file_url=None):
-	if not (_la_shipper() or _la_sales() or _la_ke_toan()):
+def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, ghi_chu=None, file_url=None, xe=None, so_km=None,
+		so_lit=None, hang_muc=None, anh_km=None):
+	if not _khai_chi_phi_duoc():
 		frappe.throw("Tài khoản chưa được cấp quyền khai chi phí.")
+	from vagabond import so_xe
+
+	hm = frappe.parse_json(hang_muc) if str(hang_muc or "").startswith("[") else hang_muc
+	sach, loi = so_xe.chuan_khoan({"loai": loai, "xe": xe, "so_km": so_km, "so_lit": so_lit, "hang_muc": hm})
+	if loi:
+		frappe.throw("<br>".join(frappe.utils.escape_html(x) for x in loi))
+	so_xe.kiem_xe(sach["xe"])
+	if file_url:
+		# Bấm hai lần trên mạng chậm: khoá dòng người khai rồi mới tìm, lần sau trả lại đúng khoản của lần trước.
+		frappe.db.sql("select name from `tabUser` where name=%s for update", (frappe.session.user,))
+		cu = frappe.db.get_value("Chi Phi Shipper", {"shipper": frappe.session.user, "anh_hoa_don": file_url, "loai": loai, "so_tien": flt(so_tien),
+			"trang_thai": ["!=", "Từ chối"]}, "name", for_update=True)
+		if cu:
+			return cu
+	for u in (file_url, anh_km if sach["so_km"] is not None else None):
+		so_xe.kiem_anh(u)
 	doc = frappe.get_doc(
 		{
 			"doctype": "Chi Phi Shipper",
@@ -2895,6 +2921,8 @@ def tao_chi_phi(loai, so_tien, ngay=None, so_hoa_don=None, nha_cung_cap=None, gh
 			"nha_cung_cap": nha_cung_cap,
 			"ghi_chu": ghi_chu,
 			"anh_hoa_don": file_url,
+			"anh_km": anh_km if sach["so_km"] is not None else None,
+			**sach,
 		}
 	)
 	doc.insert(ignore_permissions=True)
@@ -3010,6 +3038,7 @@ def go_anh(name=None, truong=None, tep=None):
 CP_TRUONG = [
 	"name", "shipper", "ngay", "loai", "so_tien", "so_hoa_don", "nha_cung_cap",
 	"anh_hoa_don", "ghi_chu", "trang_thai", "ghi_chu_duyet", "ngay_hoan_ung",
+	"xe", "so_km", "so_lit", "hang_muc", "anh_km",
 ]
 CP_TRANG_THAI = ["Chờ duyệt", "Đã duyệt", "Từ chối", "Đã hoàn ứng"]
 CP_LOAI = ["Đổ xăng", "Bảo trì xe", "Gửi xe", "Rửa xe", "Vá/thay vỏ xe", "Khác"]
@@ -3025,7 +3054,7 @@ def _chi_phi_quet(tu_ngay=None, den_ngay=None):
 		loc["ngay"] = [">=", str(tu_ngay)]
 	elif den_ngay:
 		loc["ngay"] = ["<=", str(den_ngay)]
-	if _la_shipper() and not _la_ke_toan():
+	if not _la_ke_toan() and (_la_shipper() or not _la_sales()):
 		loc["shipper"] = frappe.session.user
 	return frappe.get_all(
 		"Chi Phi Shipper",
@@ -3036,6 +3065,24 @@ def _chi_phi_quet(tu_ngay=None, den_ngay=None):
 	)
 
 
+def _khai_chi_phi_duoc():
+	"""Ai khai và xem chi phí xe của mình: nhân viên giao hàng, Sales, Kế toán, Thu mua, và người đang giữ xe của tiệm."""
+	from vagabond import so_xe
+
+	return _la_shipper() or _la_sales() or _la_ke_toan() or so_xe.co_viec(frappe.session.user)
+
+
+def _phan_xe(ds):
+	"""Xe và điều cần nhìn lại trên từng khoản (so_xe.py). Hỏng phần này thì màn khai, duyệt tiền vẫn phải mở được."""
+	from vagabond import so_xe
+
+	try:
+		return so_xe.cho_man_chi_phi(ds)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "van_don: phan xe cua chi phi")
+		return {"xe": [], "hang_muc": list(so_xe.HANG_MUC), "loai_sua": list(so_xe.LOAI_SUA)}
+
+
 @frappe.whitelist()
 def chi_phi_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, loai=None):
 	"""Ke toan / thu mua thay het; shipper chi thay cua minh.
@@ -3044,7 +3091,7 @@ def chi_phi_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, loai=None):
 	man nay de theo doi. Nen ham tra ve them phan DEM theo trang thai, theo
 	loai va theo nguoi khai - de moi chip mang dung con so cua no.
 	"""
-	if not (_la_shipper() or _la_ke_toan() or _la_sales()):
+	if not _khai_chi_phi_duoc():
 		frappe.throw("Không có quyền.")
 	ds = _chi_phi_quet(tu_ngay, den_ngay)
 	dem_tt, dem_loai, dem_nguoi = {}, {}, {}
@@ -3066,6 +3113,7 @@ def chi_phi_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, loai=None):
 	if loai:
 		ra = [r for r in ra if (r.loai or "") == loai]
 	return {
+		**_phan_xe(ra),
 		"rows": ra,
 		"tong_dong": len(ra),
 		"tong_tien": sum(flt(r.so_tien) for r in ra),
@@ -3103,14 +3151,18 @@ def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
 		["Số khoản", len(ds), "Tổng tiền", sum(flt(r.so_tien) for r in ds)],
 		[],
 		["Mã", "Ngày", "Người khai", "Loại", "Số tiền", "Số hoá đơn",
-		 "Nơi chi", "Trạng thái", "Ngày hoàn ứng", "Ghi chú", "Ghi chú duyệt"],
+		 "Nơi chi", "Trạng thái", "Ngày hoàn ứng", "Ghi chú", "Ghi chú duyệt",
+		 "Xe", "Số km", "Số lít", "Hạng mục", "Cần xem lại"],
 	]
+	from vagabond import so_xe
+	_phan_xe(ds)
 	for r in ds:
 		bang.append([
 			r.name, str(r.ngay or ""), r.shipper or "", r.loai or "",
 			flt(r.so_tien), r.so_hoa_don or "", r.nha_cung_cap or "",
 			r.trang_thai or "", str(r.ngay_hoan_ung or ""),
 			r.ghi_chu or "", r.ghi_chu_duyet or "",
+			r.get("ten_xe") or "", "" if so_xe.km_da_luu(r.so_km) is None else so_xe.km_da_luu(r.so_km), r.so_lit or "", r.hang_muc or "", " ".join(r.get("canh_bao") or []),
 		])
 	bang.append([])
 	bang.append(["TỔNG", "", "", "", sum(flt(r.so_tien) for r in ds)])

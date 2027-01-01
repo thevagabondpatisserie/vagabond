@@ -81,7 +81,7 @@ def _():
 		trang = theo_doi_giao.du_lieu(theo)
 		dung("trang không có giá", "780" not in json.dumps(trang, ensure_ascii=False, default=str) and trang["xn"]["k"] == "")
 		viec.clear()
-		kq = khong_nem("khách bấm", lambda: tra(theo, "xin_doi", trang["xn"]["dau"], "Giao sau 17h"))
+		kq = khong_nem("khách bấm", lambda: tra(theo, "xin_doi", trang["xn"]["dau"], gio="Giao sau 17h"))
 		la("trang mới", kq["trang"]["xn"]["k"], "xin_doi")
 		la("báo Sales một việc", viec, [("vagabond.hoi_truoc_giao.bao_sales", v1)])
 		khong_nem("việc nền báo", lambda: G.bao_sales(v1))
@@ -92,7 +92,7 @@ def _():
 			r = [x for x in so_don.danh_sach(hom_nay, hom_nay)["rows"] if x.get("vd") == v1][0]
 			d = [x for x in van_don.danh_sach(hom_nay) if x.name == v1][0]
 			la("hai màn cùng một nội dung", (r["vdo"]["xn"], van_don.dau_chong_nham(v1)["xn"]), (d["xn"], d["xn"]))
-			la("đúng yêu cầu", (d["xn"]["k"], d["xn"]["nd"]), ("xin_doi", "Giao sau 17h"))
+			la("đúng yêu cầu", (d["xn"]["k"], d["xn"]["nd"], d["xn"]["chu"]), ("xin_doi", "Giờ giao mới: Giao sau 17h", "Khách xin đổi giờ giao"))
 			return d["xn"]["luc"]
 
 		moc = _la_nguoi(sales, xem)

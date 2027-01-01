@@ -39,7 +39,7 @@ function layBien(src, ten) {
 }
 
 var MA = ['h', 'money', 'today', 'anhMon'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
-  layHam(POS, 'posChipNut') + '\n' + layHam(SALES, 'nguonBH') + '\n' + layHam(SALES, 'ptTheoNguon') + '\n' +
+  layHam(POS, 'posChipNut') + '\n' + layHam(SALES, 'nguonBH') + '\n' + layHam(SALES, 'ptCuaSan') + '\n' + layHam(SALES, 'ptTheoNguon') + '\n' +
   layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') +
   ['posLaNuoc', 'posMonNuoc', 'inKho', 'inMau', 'posInPhieuMon'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(IN, 'inThemLenhIn') + '\n' + GMB + '\n' + doc('77-chuong-mau.js');

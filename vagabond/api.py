@@ -29,7 +29,7 @@ def tra_khach(phone=None):
 	if len(phone) < 9:
 		return {"addresses": []}
 
-	# v1338: sổ địa chỉ trong ERP. Chỉ sổ của đúng khách mang số đã xác thực.
+	# v1347: sổ địa chỉ trong ERP. Chỉ sổ của đúng khách mang số đã xác thực.
 	from vagabond import so_dia_chi
 
 	return {"addresses": [{"ho_ten": r["ho_ten"], "dia_chi": r["dia_chi"], "phone": phone,

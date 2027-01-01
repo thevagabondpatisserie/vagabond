@@ -1039,6 +1039,7 @@ def cau_hinh_ban_hang():
 				"lg": q.get("lg") or "",
 				"ic": q.get("ic") or "",
 				"bat": 1 if q.get("bat") else 0,
+				"quay": 1 if q.get("quay") else 0,
 				"nhan": q.get("nhan") or "Mã tham chiếu",
 				"vd": q.get("vd") or "",
 			}
@@ -1749,6 +1750,34 @@ def giu_ten_dong(rows, ten_cu):
 	return ra
 
 
+def to_nhap_da_huy_cua_don(pid, ngay):
+	"""Tờ nháp người đã bấm Huỷ của đúng đơn này, đúng ngày này. Không có thì None.
+
+	Huỷ tờ nháp phải nhả mã đơn ra (khoá duy nhất, xem chung_tu.danh_dau_huy),
+	nên phép tìm theo mã đơn không thấy tờ đó. Trước 01/01/2027 nhịp đồng bộ vì
+	vậy lập ngay một tờ nháp mới cho đơn vừa huỷ, tờ mới lại ghi sổ và xuất hoá
+	đơn cuối ngày. Huỷ là quyết định của người, máy không lập lại.
+
+	Chỉ tính tờ CÙNG NGÀY: đơn dời sang ngày giao khác thì ngày mới vẫn lập hoá
+	đơn như thường. Huỷ nhầm thì kế toán bấm Gỡ dấu huỷ, tờ cũ nhận lại mã đơn.
+
+	"Cùng ngày" xét cả ngày hoá đơn lẫn ngày bán gốc (vgb_ngay_ban): kế toán đổi
+	ngày hoá đơn rồi mới huỷ thì ngày giao của đơn nằm ở ô ngày bán gốc (Codex
+	#1399). Không chỉ xét ngày gốc: đơn dời ngày sau đó thì nhịp đồng bộ chỉ
+	đẩy ngày hoá đơn, ngày gốc vẫn là ngày cũ.
+	"""
+	if not pid:
+		return None
+	from vagabond.ngay_ban import TRUONG
+
+	for o in ("posting_date", TRUONG):
+		ten = frappe.db.get_value("Sales Invoice",
+			{"vgb_ma_pancake_huy": pid, "vgb_huy": 1, "docstatus": 0, o: ngay}, "name")
+		if ten:
+			return ten
+	return None
+
+
 def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	"""Mot don Pancake = mot Sales Invoice nhap. Tra (trang_thai, ghi_chu)."""
 	from vagabond import so_don_erp_thuan
@@ -1789,6 +1818,10 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 		return "da_chot", cu.name
 	if cu and cu.docstatus == 2:
 		return "da_huy_si", cu.name
+	if not cu:
+		da_huy = to_nhap_da_huy_cua_don(pid, ngay)
+		if da_huy:
+			return "da_huy_si", da_huy
 
 	rows, thieu = _dong_hang(o)
 	if thieu:
@@ -2121,13 +2154,13 @@ SO_NGAY_GIAO_TRE = 60
 
 
 def _don_giao_tre(ngay, chi=None):
-	"""[(đơn, ngày giao)] đơn trong sổ đơn ERP đã giao TRƯỚC hôm nay mà chưa từng có hoá đơn (v1338).
+	"""[(đơn, ngày giao)] đơn trong sổ đơn ERP đã giao TRƯỚC hôm nay mà chưa từng có hoá đơn (v1347).
 
 	Nhịp đồng bộ chỉ đọc đơn giao đúng hôm nay và đã bấm Đã giao. Sales bấm trễ sang hôm sau là đơn không bao giờ thành hoá đơn:
 	quý 4/2026 sót 28 đơn khách đã trả tiền. Hoá đơn nháp mang ngày giao, rồi đi đường tự ghi sổ đơn hôm trước có sẵn
 	(tu_keo_don_hom_truoc, anh Việt chọn 28/12/2026), không mở đường ghi sổ mới.
 
-	Hoá đơn bị huỷ (nhả mã sang vgb_ma_pancake_huy) cũng tính là đã có: người đã quyết huỷ thì máy không dựng lại.
+	Tờ người đã huỷ thì máy không dựng lại, cùng luật với nhịp đồng bộ (to_nhap_da_huy_cua_don).
 	chi: danh sách mã đơn của ca kiểm."""
 	from vagabond import cua_don
 
@@ -2141,10 +2174,9 @@ def _don_giao_tre(ngay, chi=None):
 	ten = frappe.db.sql("""select d.name, date(d.giao_luc) from `tabVagabond So Don` d
 		where d.trang_thai in %(tt)s and d.giao_luc >= %(tu)s and d.giao_luc < %(den)s and (d.name like 'VGB%%' or """ + so_cu + """)""" + dk + """
 		and not exists (select 1 from `tabSales Invoice` i where i.custom_pancake_id = d.name)
-		and not exists (select 1 from `tabSales Invoice` i where i.custom_pancake_display_id = d.name)
-		and not exists (select 1 from `tabSales Invoice` i where i.vgb_ma_pancake_huy = d.name)
+		and not exists (select 1 from `tabSales Invoice` i where i.custom_pancake_display_id = d.name and not (ifnull(i.vgb_huy, 0) = 1 and i.docstatus = 0))
 		order by d.giao_luc""", gt)
-	return [(cua_don.doc(m), getdate(n)) for m, n in ten]
+	return [(cua_don.doc(m), getdate(n)) for m, n in ten if not to_nhap_da_huy_cua_don(m, getdate(n))]
 
 
 def _sepay_theo_don(shop_id, ma_dons, cong_ty=None, nem=False):
@@ -4791,7 +4823,7 @@ def canh_bao_don_treo(chi_don=None):
 		ds = _quet_don_treo(14, chi_don, ca_hom_nay=1)
 		# Thứ Hai nhắc thêm đơn nháp đã quá 14 ngày (v1229), để không đơn nào lặng lẽ rơi khỏi mọi tin.
 		cu = _nhap_qua_lau(chi_don) if getdate(nowdate()).weekday() == 0 else (0, 0)
-		# Đơn đã giao mà lập hoá đơn hỏng thì không có nháp nào để đếm, trước đây chỉ nằm trong Error Log (v1338).
+		# Đơn đã giao mà lập hoá đơn hỏng thì không có nháp nào để đếm, trước đây chỉ nằm trong Error Log (v1347).
 		chua_lap = json.loads(cache_get("bh_loi_%s" % nowdate()) or "[]") if chi_don is None else []
 		if not ds and not cu[0] and not chua_lap:
 			return

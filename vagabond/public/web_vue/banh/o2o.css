@@ -35,6 +35,20 @@ html.o2o body .gb-tim.oo-tim input{font-size:16px}
 .oo-tim>svg{color:var(--fog)}
 .oo-tim .gb-tim-xoa{display:grid;place-items:center;border-radius:50%}
 
+/* Wifi: một dòng gọn dưới ô tìm, chạm thì mở phần chỉ cách vào. */
+.oo-wifi{margin:10px 0 0;border:1px solid var(--line-2);border-radius:16px;background:var(--bg-2);overflow:hidden}
+.oo-wifi b,#gbWifiBao{white-space:pre-wrap}   /* tên, mật khẩu phải đúng từng dấu cách */
+.oo-wifi-nut{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 14px;border:0;background:none;text-align:left}
+.oo-wifi-nut svg{flex:none;width:24px;height:24px;color:var(--cyan)}
+.oo-wifi-nut span{min-width:0}
+.oo-wifi-nut b{display:block;font-size:15px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+.oo-wifi-nut small{display:block;font-size:13px;line-height:1.4;color:var(--fog)}
+.oo-wifi-chi{padding:0 14px 12px 50px;font-size:14px;line-height:1.5}
+.oo-wifi-chi p{margin:0 0 6px}
+.oo-wifi-mk span{color:var(--fog);margin-right:8px}
+.oo-wifi-mk b{font-size:17px;font-weight:400;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.oo-wifi-mo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--cyan);border-radius:999px;color:var(--cyan);font-size:15px;text-decoration:none}
+
 /* Dải nhóm: dính ngay dưới đầu trang, chạm là tới mục. */
 .oo-nhom{position:sticky;top:60px;z-index:29;display:flex;gap:4px;margin:12px -16px 0;padding:0 12px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line-2)}
 .oo-nhom::-webkit-scrollbar{display:none}
@@ -161,3 +175,5 @@ html.o2o .toast::before{background-color:var(--o2o-xanh)}
 @media(min-width:680px){.oo-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}.oo-bang .oo-the{flex-basis:230px}.oo-bang .oo-the:only-child{flex:0 0 min(100%,440px)}}
 @media(max-width:359px){.oo-chuong span{display:none}.oo-chuong{padding:0 11px}.oo-loai{display:block;margin-left:0}html.o2o body .gb-sheet #gbThemLy{padding:0 10px;font-size:16px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.oo-anh img{transition:none}}
+/* Bấm cộng ở khối gợi ý trong giỏ: bảng chọn đá, đường phải nằm TRÊN giỏ đang mở. */
+html body #gbChon.open{z-index:62}

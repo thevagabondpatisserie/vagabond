@@ -191,7 +191,7 @@ def _tren_quay():
 	la("giá bánh theo điểm", q["TCV"]["mon"][0]["gia"], 99000)
 	la("TCV đồ uống đang bật", [m["ma"] for m in q["TCV"]["do_uong"]], ["NUTR00021"])
 	la("nhóm hiển thị", q["TCV"]["do_uong"][0]["nhom"], "Đồ uống")
-	la("lựa chọn đá đường của trà, không có Size Matcha", [n["nhom"] for n in q["TCV"]["do_uong"][0]["tc"]], ["Đá", "Đường"])
+	la("lựa chọn đá đường của trà, không có Size Matcha", [n["nhom"] for n in q["TCV"]["do_uong"][0]["tc"] if not n.get("gc")], ["Đá", "Đường"])
 	dung("đồ uống không có số còn", "con" not in q["TCV"]["do_uong"][0])
 	la("NVHTN không có đồ uống", q["NVHTN"]["do_uong"], [])
 	dung("không đồ uống nào lọt vào mon", not any(m["ma"].startswith("NU") for x in ra["quay"] for m in x["mon"]))
@@ -1051,7 +1051,7 @@ def _feed_639():
 		bm = g.bang_mon(diem[0])
 	q = ra["quay"][0]
 	la("bánh có mô tả", q["mon"][0]["mo_ta"], "Chanh dây Đà Lạt")
-	la("đồ uống: nhóm gốc, mô tả, đóng sẵn", [(m["ma"], m["nhom_goc"], m["mo_ta"], m["khong_pha"], [n["nhom"] for n in m["tc"]]) for m in q["do_uong"]],
+	la("đồ uống: nhóm gốc, mô tả, đóng sẵn", [(m["ma"], m["nhom_goc"], m["mo_ta"], m["khong_pha"], [n["nhom"] for n in m["tc"] if not n.get("gc")]) for m in q["do_uong"]],
 		[("NUTR00040", "Trà", "Lên men tại tiệm", 1, []), ("NUTR00021", "Trà", "", 0, ["Đá", "Đường"])])
 	la("topping của quầy", [t["ma"] for t in q["topping"]], ["TPNC00001", "TPNC00002"])
 	la("bảng món có topping loai topping, chai không lựa chọn", [(k, v["loai"]) for k, v in bm.items() if k.startswith("TP")] + [bm["NUTR00040"]["tc"], bm["NUTR00040"]["khong_pha"]],
@@ -1373,3 +1373,42 @@ def _bill_ban_642():
 	la("thuần: tổng làm tròn đồng", g.the_bill("X", "140000.4"), {"khoa": g.the_bill("X", 0)["khoa"], "tong": 140000})
 	la("thuần: tổng 0 đ vẫn là số, không rỗng", g.the_bill("X", 0)["tong"], 0)
 	la("thuần: tổng lạ là rỗng", [g.the_bill("X", None)["tong"], g.the_bill("X", "abc")["tong"]], [None, None])
+
+
+@ca("v1320 wifi trên trang quét QR: chỉ trả khi link đúng và quầy đang mở, đúng điểm của bàn; chưa nhập thì None; đọc hỏng thì trang vẫn mở")
+def _wifi_1320():
+	import types
+	import vagabond
+	hoi = []
+
+	def mo(tra, k=None, dang_mo=True):
+		def wifi(diem):
+			hoi.append(diem)
+			if isinstance(tra, Exception):
+				raise tra
+			return tra
+		gia = types.SimpleNamespace(wifi=wifi)
+		with _he(Kho(), mo=dang_mo), patch.object(vagabond, "mau_in_quay", gia, create=True), \
+				patch.dict("sys.modules", {"vagabond.mau_in_quay": gia}), patch.object(_fr, "log_error") as nk:
+			return g.mo_ban("TCV", "5", _k() if k is None else k), nk.call_count
+
+	du = {"ten": "Wifi Mẫu", "mk": "matkhaumau"}
+	la("link đúng, đang mở", (mo(du)[0]["wifi"], hoi), (du, ["TCV"]))
+	from vagabond import mau_in_quay
+	with _he(Kho()), patch.object(mau_in_quay, "theo_diem", side_effect=lambda ma: {"hoa_don": {"wifi_ten": "Wifi " + ma, "wifi_mk": "matkhaumau"}}):
+		la("nối thật với ô ở màn Mẫu in ấn", g.mo_ban("TCV", "5", _k())["wifi"], {"ten": "Wifi TCV", "mk": "matkhaumau"})
+	het = mau_in_quay.chuan_het({"diem": {"d1": {"hoa_don": {"wifi_ten": " Mẫu ", "wifi_mk": "mk  1"}}, "d2": {"hoa_don": {}}}, "chung": {"hoa_don": {"wifi_ten": "Chung"}}})
+	doc = lambda ma: mau_in_quay.wifi_cua(mau_in_quay.mau_cho(het, ma))
+	la("đúng điểm; điểm có mẫu riêng chưa nhập thì không mượn wifi của mẫu chung", (doc("D1"), doc("D2")), ({"ten": "Mẫu", "mk": "mk  1"}, None))
+	la("mặc định để trống", mau_in_quay.wifi_cua(mau_in_quay.chuan_het({}).get("chung")), None)
+	hai = {"ten": "Wifi  Mẫu", "mk": "mat  khau"}
+	la("giữ hai dấu cách liền nhau", mo(hai)[0]["wifi"], hai)
+	css = (GOC / "vagabond/public/web_vue/banh/o2o.css").read_text()
+	dung("trang hiện đủ dấu cách", ".oo-wifi b,#gbWifiBao{white-space:pre-wrap}" in css)
+	la("wifi mở", mo({"ten": "Wifi Mẫu", "mk": None})[0]["wifi"], {"ten": "Wifi Mẫu", "mk": ""})
+	la("điểm chưa nhập", (mo(None)[0]["wifi"], mo({"ten": "", "mk": "x"})[0]["wifi"]), (None, None))
+	r, nk = mo(RuntimeError("hỏng"))
+	la("đọc hỏng: trang vẫn mở, có ghi lỗi", (r["ok"], r["mo_cua"], r["wifi"], nk), (1, 1, None, 1))
+	hoi.clear()
+	la("sai khoá: không lộ, không đọc", (mo(du, k="0" * 16)[0], hoi), ({"ok": 0}, []))
+	la("ngoài giờ: không trả, không đọc", (mo(du, dang_mo=False)[0]["wifi"], hoi), (None, []))

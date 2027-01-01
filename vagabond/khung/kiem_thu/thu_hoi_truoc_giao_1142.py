@@ -313,7 +313,7 @@ def _dau():
 	la("khác thì đổi dấu", [H.dau(_vd(**k)) != a for k in ({"tag_gio": "15h - 17h"}, {"ngay_giao": dt.date(2026, 12, 30)}, {"dia_chi": "13 Đường Mẫu"})], [True] * 3)
 
 
-@ca("hỏi trước giao: đơn đổi giờ thì câu trả lời cũ hết hiệu lực và máy hỏi lại; RIÊNG khách xin đổi thì giữ tới khi Sales bấm Đã sắp xếp")
+@ca("hỏi trước giao: đơn đổi giờ thì câu trả lời cũ hết hiệu lực và máy hỏi lại; RIÊNG khách xin đổi thì giữ tới khi Sales bấm Đã báo lại khách")
 def _hieu_luc():
 	v = _tl(_vd(), H.DUNG_GIO)
 	la("còn hiệu lực", H.tinh_trang(v), "dung_gio")
@@ -350,7 +350,21 @@ def _tra_loi():
 	la("việc lạ", H.kiem_tra_loi("xoa")[0], None)
 	la("số sai", [bool(H.kiem_tra_loi("nguoi_khac", ten="Nguyễn Mẫu", sdt=s)[1]) for s in ("123", "", "0900 000 009", "+84900000009")], [True, True, False, False])
 	la("chuẩn số", H.kiem_tra_loi("nguoi_khac", ten="Nguyễn Mẫu", sdt="+84 900 000 009")[0]["xn_sdt"], "0900000009")
-	la("cắt dài", len(H.kiem_tra_loi("xin_doi", "a" * 999)[0]["xn_noi_dung"]), 300)
+	la("cắt dài", len(H.kiem_tra_loi("xin_doi", "a" * 999)[0]["xn_noi_dung"]), H.TRAN_NOI_DUNG)
+
+
+@ca("v1342 (anh Việt 01/01/2027): nhãn nói đúng thứ khách xin đổi: giờ giao, địa chỉ, cả hai hay yêu cầu khác; khách gõ gì cũng không giả được đầu dòng")
+def _chu_doi():
+	ghi = lambda **o: H.kiem_tra_loi("xin_doi", **o)[0]["xn_noi_dung"]  # noqa: E731
+	la("giờ", (ghi(gio=" sau 17h "), H.chu_doi(ghi(gio="sau 17h"))), ("Giờ giao mới: sau 17h", "Khách xin đổi giờ giao"))
+	la("địa chỉ", H.chu_doi(ghi(dia_chi="1 Đường Giả")), "Khách xin đổi địa chỉ")
+	la("cả hai", H.chu_doi(ghi(gio="17h", dia_chi="1 Đường Giả", khac="để lễ tân")), "Khách xin đổi giờ, địa chỉ")
+	la("yêu cầu khác", H.chu_doi(ghi(khac="để lễ tân\nĐịa chỉ mới: giả")), "Khách có yêu cầu khác")
+	la("trang mở từ trước, một ô chung: không đoán", H.chu_doi(ghi(noi_dung="Giao sau 17h")), "Khách xin đổi giao")
+	dung("ba ô trống thì báo khách", H.kiem_tra_loi("xin_doi", gio=" ", dia_chi="", khac=None)[1])
+	dung("ba ô đầy không quá trần", len(ghi(gio="a" * 999, dia_chi="b" * 999, khac="c" * 999)) <= H.TRAN_NOI_DUNG)
+	gop = H.giu_xin_doi({"xn_tt": H.XIN_DOI, "xn_noi_dung": ghi(gio="17h")}, {"xn_tt": H.NGUOI_KHAC, "xn_ten": "Mẫu", "xn_sdt": "0900000009"})
+	la("thêm người nhận hộ vẫn là xin đổi giờ", H.chu_doi(gop["xn_noi_dung"]), "Khách xin đổi giờ giao")
 
 
 @ca("hỏi trước giao: app nhận một ô xn máy chủ tính; đơn xong không hiện; thiếu số điện thoại thì báo")
@@ -552,7 +566,7 @@ def _bam():
 		la("không ghi gì", m.vd.xn_tt, None)
 
 
-@ca("hỏi trước giao: Đã sắp xếp chỉ Sales bấm, đúng yêu cầu đang hiện; khách vừa gửi yêu cầu khác thì chưa ghi")
+@ca("hỏi trước giao: Đã báo lại khách chỉ Sales bấm, đúng yêu cầu đang hiện; khách vừa gửi yêu cầu khác thì chưa ghi")
 def _xep():
 	from vagabond import van_don
 
@@ -585,7 +599,7 @@ def _trang_node():
 	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
 
 
-@ca("hỏi trước giao: app vẽ đúng dấu theo ô xn, chữ khách gõ được thoát HTML, chỉ Sales có nút Đã sắp xếp")
+@ca("hỏi trước giao: app vẽ đúng dấu theo ô xn, chữ khách gõ được thoát HTML, chỉ Sales có nút Đã báo lại khách")
 def _dau_app():
 	from vagabond.khung.kiem_thu import thu_ui_b_sua_707 as u
 
@@ -597,7 +611,7 @@ def _dau_app():
 		"thieu:vdDauXn({k:'',thieu_sdt:1}).length,qua:[vdDauXn({k:'khong_nhan',thieu_dat:1}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join(),vdKhoiXn({k:'khong_nhan',thieu_dat:1},false),vdKhoiXn({k:'khong_nhan'},false)],trong:vdDauXn(null).length,goi:['da_hoi','khong_nhan','dung_gio','xin_doi'].map(function(k){return vdCanGoi({k:k})}),"
 		"sales:vdKhoiXn({k:'xin_doi',nd:'<b>17h',luc:'L1'},true),giao:vdKhoiXn({k:'xin_doi',nd:'x',luc:'L1'},false),ho:vdKhoiXn({k:'nguoi_khac',ten:'Mẫu',sdt:'0900000009'})}))")
 	k = u._node(ma)
-	la("chữ trên dấu", k["chu"], ["Khách đồng ý giao", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
+	la("chữ trên dấu", k["chu"], ["Khách đồng ý giao", "Nhờ nhận hộ", "Đã báo lại khách", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
 	la("chip không ghi kênh (anh Việt 28/12/2026 23:58)", ["Khách đồng ý giao<" in k["chip"], k["trong_chip"]], [True, ""])
 	la("đơn chỉ có số người nhận", (k["qua"][0], "đừng gọi người nhận" in k["qua"][1], k["qua"][2]), ("Cần gọi khách,Chỉ có số nhận", True, ""))
 	la("dài tối đa 16 ký tự", [x for x in k["chu"][1:] if len(x) > 16], [])
@@ -605,3 +619,21 @@ def _dau_app():
 	dung("thoát HTML, có nút cho Sales", "&lt;b>17h" in k["sales"] and 'data-xnxong="L1"' in k["sales"])
 	dung("nhân viên giao hàng không có nút", "data-xnxong" not in k["giao"])
 	dung("số nhận hộ bấm gọi được", 'href="tel:0900000009"' in k["ho"])
+
+
+@ca("v1342 (anh Việt 01/01/2027): ô đơn khách xin đổi nhấp nháy ở Đơn hàng Madeleine và Vận đơn, ghi luôn khách muốn gì; dòng đếm đầu màn bấm lọc, bấm lại bỏ; sắp xếp rồi thì thôi nháy (hanh_vi/o_don_nhap_nhay_1341.js)")
+def _nhap_nhay():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "o_don_nhap_nhay_1341.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
+	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	la("chỉ đơn xin đổi nháy", k["nhay"], ["web:X1"])
+	dung("ghi khách muốn gì, thoát HTML", len(k["nd"]) == 1 and "10:30" in k["nd"][0])
+	dung("nhãn nói rõ đổi giờ giao", k["chip"].endswith("Khách xin đổi giờ giao"))
+	la("dòng đếm", ("1" in k["dong"] and "khách xin đổi giờ, địa chỉ" in k["dong"], k["du"]), (True, 4))
+	la("bấm là lọc, không đọc lại máy chủ", (k["loc"][0], "Xem hết" in k["loc"][1], k["loc"][2]), (1, True, 0))
+	la("bấm lại đủ đơn", k["bo"], 4)
+	la("đang lọc trạng thái, cờ, gõ tìm: bấm Xem vẫn ra đủ đơn đã báo", k["lech"], [[False, True, 1]] * 3)
+	la("lọc hết đơn vẫn có lối ra", k["het"], [0, True])
+	la("đã sắp xếp: không nháy, không dòng đếm", k["xep"], [2, False, []])
+	la("nhân viên giao hàng cũng thấy", k["giao"], [["V1"], 1, 2])

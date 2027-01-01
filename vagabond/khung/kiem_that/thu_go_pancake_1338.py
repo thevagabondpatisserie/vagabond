@@ -1,4 +1,4 @@
-"""v1338 ca TÍCH HỢP: chép đơn cũ từ Pancake về sổ đơn ERP rồi bàn giao (anh Việt 01/01/2027).
+"""v1347 ca TÍCH HỢP: chép đơn cũ từ Pancake về sổ đơn ERP rồi bàn giao (anh Việt 01/01/2027).
 
 Trên ERPNext thật, Pancake là bản giả trong ca, mọi lượt ra mạng bị cấm:
   1. Bản vá: công tắc bỏ Pancake bật, hết ngày bắt đầu; ô đọc đơn cũ giữ nguyên để việc chép tự tắt.
@@ -53,7 +53,7 @@ def _sao_ke(ba, tien, noi_dung, gio=True):
 
 @contextmanager
 def _canh(kho):
-	"""kho: {mã: đơn} bên Pancake giả. Công tắc ở trạng thái site thật trước v1338: đã bỏ Pancake nhưng còn đọc đơn cũ."""
+	"""kho: {mã: đơn} bên Pancake giả. Công tắc ở trạng thái site thật trước v1347: đã bỏ Pancake nhưng còn đọc đơn cũ."""
 	def keo(c, k, kieu, tu, den):
 		if kieu != "updated_at":
 			return []
@@ -77,7 +77,7 @@ def _canh(kho):
 		yield tt, chuong
 
 
-@ca("v1338 bản vá: bỏ Pancake luôn bật, hết ngày bắt đầu, không đụng ô đọc đơn cũ; chạy hai lần như một")
+@ca("v1347 bản vá: bỏ Pancake luôn bật, hết ngày bắt đầu, không đụng ô đọc đơn cũ; chạy hai lần như một")
 def _ban_va():
 	from vagabond.patches import v1338_bo_han_pancake as V
 
@@ -95,7 +95,7 @@ def _ban_va():
 	C.quen()
 
 
-@ca("v1338 chép đơn cũ: bàn giao xong thì đơn mã số đọc, tìm, sửa ở ERP; Vận đơn đúng món đúng tiền; không chứng từ kế toán")
+@ca("v1347 chép đơn cũ: bàn giao xong thì đơn mã số đọc, tìm, sửa ở ERP; Vận đơn đúng món đúng tiền; không chứng từ kế toán")
 def _chep():
 	import requests
 
@@ -140,7 +140,7 @@ def _chep():
 	la("không bút toán, không dòng kho, không phiếu thu", so(), truoc)
 
 
-@ca("v1338 chép hỏng giữa chừng: vẫn đọc Pancake, không mất đơn, lượt sau bàn giao được")
+@ca("v1347 chép hỏng giữa chừng: vẫn đọc Pancake, không mất đơn, lượt sau bàn giao được")
 def _hong():
 	mon = _mon(None)
 	with _canh({A: _don(A, mon)}) as (tt, chuong):
@@ -151,7 +151,7 @@ def _hong():
 		la("lượt sau xong", (C.doc_pancake(), C.la_ma(A)), (False, True))
 
 
-@ca("v1338 đơn còn mở chưa ghi ngày giao, 40 ngày không ai sửa: vẫn được chép trước khi ngắt; đơn đã giao cùng lúc đó thì thôi")
+@ca("v1347 đơn còn mở chưa ghi ngày giao, 40 ngày không ai sửa: vẫn được chép trước khi ngắt; đơn đã giao cùng lúc đó thì thôi")
 def _khong_ngay():
 	mon = _mon(None)
 	cu = _luc(-40 * 1440)
@@ -165,7 +165,7 @@ def _khong_ngay():
 			la("tiền về sau khi ngắt: nhận đúng một lần", (C.doc(N)["prepaid"], C.doc(N)["con_thu"]), (330000, 0))
 
 
-@ca("v1338 một lần chuyển ghi hai đơn (hai mã số, hay mã số kèm mã VGB): quét hai lần cả hai đơn vẫn giữ nguyên số nợ; khoản ghi một mã thì vào đúng đơn")
+@ca("v1347 một lần chuyển ghi hai đơn (hai mã số, hay mã số kèm mã VGB): quét hai lần cả hai đơn vẫn giữ nguyên số nợ; khoản ghi một mã thì vào đúng đơn")
 def _hai_ma():
 	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
 	with _canh({A: _don(A, mon), M: _don(M, mon)}) as (tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
@@ -185,7 +185,7 @@ def _hai_ma():
 		la("vào đúng đơn", no(), [(100000, 230000), (330000, 0)])
 
 
-@ca("v1338 đơn cũ trả nhiều đợt, đơn đã giao còn nợ: tiền về sau khi ngắt cộng đủ vào phần đã cọc, quét lại không cộng nữa")
+@ca("v1347 đơn cũ trả nhiều đợt, đơn đã giao còn nợ: tiền về sau khi ngắt cộng đủ vào phần đã cọc, quét lại không cộng nữa")
 def _nhieu_dot():
 	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
 	with _canh({A: _don(A, mon), M: _don(M, mon, status=3)}) as (tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
@@ -201,7 +201,7 @@ def _nhieu_dot():
 				la("sau khi về %s" % tien, no(), [mong] * 2)
 
 
-@ca("v1338 sao kê không ghi giờ, cùng ngày với mốc chép: không cộng hai lần khoản cọc, báo Sales soát đúng một lần")
+@ca("v1347 sao kê không ghi giờ, cùng ngày với mốc chép: không cộng hai lần khoản cọc, báo Sales soát đúng một lần")
 def _thieu_gio():
 	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
 	with _canh({A: _don(A, mon)}) as (tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
@@ -216,7 +216,7 @@ def _thieu_gio():
 		la("báo soát một lần", [x for x in chuong if "soát tiền" in x], ["Đơn %s cần soát tiền" % A])
 
 
-@ca("v1338 bấm Đã giao trễ hơn ngày giao: lập đúng một hoá đơn nháp mang ngày giao, không ghi sổ; đơn đã có tờ, tờ đã huỷ, đơn số cũ trước 2027 thì thôi")
+@ca("v1347 bấm Đã giao trễ hơn ngày giao: lập đúng một hoá đơn nháp mang ngày giao, không ghi sổ; đơn đã có tờ, tờ đã huỷ, đơn số cũ trước 2027 thì thôi")
 def _giao_tre():
 	from vagabond import ban_hang as bh
 

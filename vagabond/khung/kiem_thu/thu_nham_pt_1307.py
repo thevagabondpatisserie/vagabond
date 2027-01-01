@@ -51,6 +51,19 @@ def _nhan_ra():
 			dung("không gợi ý lại chính nó, tối đa ba", pt not in [d["pt"] for d in x["doi"]] and len(x["doi"]) <= 3)
 
 
+@ca("v1323 Cài đặt bật cách trả của sàn cho cả Tại chỗ: đổi sang GrabFood vẫn phải đổi luôn nguồn đơn")
+def _doi_ca_nguon():
+	rong = [dict(NGUON[0], pt=QUAY + ["GrabFood", "BeFood"])] + NGUON[1:]
+	def doi(pt, ma, nguon):
+		return _doi(L.nghi_nham(pt, ma, nguon, BANG, rong, ma_bill=MA, pt_ck=pt_ck.DS_CK))
+	la("bill Tại chỗ gõ mã Grab", doi("Thẻ - ShinhanBank", "GF-123", "Tại chỗ"), [("GrabFood", "GrabFood")])
+	la("đang đúng nguồn GrabFood mà chọn thẻ", doi("Thẻ - ShinhanBank", "GF-123", "GrabFood"), [("GrabFood", "")])
+	# Tắt Tiền mặt ở Cài đặt thì Khách sỉ (Chuyển khoản, Tiền mặt) cũng chỉ còn một cách trả, nhưng không phải nguồn của sàn.
+	si = [{"v": "Khách sỉ", "pt": ["Chuyển khoản"], "rieng": 1}]
+	la("còn mỗi chuyển khoản ở Khách sỉ: giữ nguồn Tại chỗ", _doi(L.nghi_nham("Thẻ - ShinhanBank", MA, "Tại chỗ", BANG, si + rong, ma_bill=MA, pt_ck=pt_ck.DS_CK)), [("Chuyển khoản", "")])
+	la("đơn GrabFood mà mã OnePay thì về Tại chỗ", doi("GrabFood", "PL_VAGABOND_260801143012", "GrabFood"), [("OnePay", "Tại chỗ")])
+
+
 @ca("v1307 bill đúng thì im: không nhắc sai")
 def _im():
 	for nhan, a in (
@@ -197,3 +210,40 @@ def _chuan():
 def _man():
 	r = subprocess.run(["node", str(Path(__file__).with_name("gia_lap_trang.js")), "--nham-pt"], capture_output=True, text=True, timeout=120)
 	dung("node: " + (r.stderr or r.stdout)[-900:], r.returncode == 0 and "nham_pt: đạt" in r.stdout)
+
+
+SAN = ("GrabFood", "BeFood", "GreenSM Food", "ShopeeFood")
+
+
+def _tiem(tat=()):
+	"""Cài đặt như tiệm đang chạy: sàn bật cả cho quầy, Payoo chỉ bật cho Sales. tat: cách trả tắt hẳn."""
+	bang = [dict(p, **({"quay": 1} if p["ten"] in SAN else {"quay": 0, "online": 1} if p["ten"] == "Thẻ - Payoo" else {})) for p in BANG if p["ten"] not in tat]
+	con = [p["ten"] for p in bang]
+	chung = [p["ten"] for p in bang if p["quay"] or p.get("online")]
+	rieng = [(x, [x]) for x in SAN] + [("Khách sỉ", ["Chuyển khoản", "Tiền mặt"])]
+	return bang, [{"v": x, "pt": chung, "rieng": 0} for x in ("Tại chỗ", "Mang về")] + [
+		{"v": v, "pt": [x for x in pt if x in con], "rieng": 1} for v, pt in rieng]
+
+
+@ca("v1323 phá thử phép soi: mọi cách trả, nguồn, mã, tắt từng cách trả; đổi xong phải hợp lệ, đơn sàn đúng nguồn, không nhắc lại")
+def _pha_soi():
+	ma = ("GF-123", "gf 689", "689", "3621", "#3621", "76481763", "XSM-3621", "046327", "F72162", "PL_VAGABOND_260801143012", MA, "123456789012", "A" * 40, "GF-", "0", "khach")
+	loi, dem = set(), 0
+	for tat in [()] + [(p["ten"],) for p in BANG] + [SAN, ("Tiền mặt", "Chuyển khoản")]:
+		bang, nguon = _tiem(tat)
+		theo = {n["v"]: n["pt"] for n in nguon}
+		for p, n, m, an in ((p["ten"], n, m, an) for p in bang for n in nguon if p["ten"] in n["pt"] for m in ma for an in (0, 1)):
+			for d in (L.nghi_nham(p, m, n["v"], bang, nguon, ma_bill=MA, an_ma=an, pt_ck=pt_ck.DS_CK) or {}).get("doi", []):
+				dem += 1
+				ng = d["nguon"] or n["v"]
+				lai = L.nghi_nham(d["pt"], "" if d["pt"] in pt_ck.DS_CK else m, ng, bang, nguon, ma_bill=MA, pt_ck=pt_ck.DS_CK)
+				if d["pt"] not in theo[ng] or d["pt"] == p or (d["pt"] in SAN and ng != d["pt"]) or lai:
+					loi.add((p, n["v"], m, d["pt"], ng, tat))
+	la("lựa chọn đổi sai", sorted(loi)[:5], [])
+	dung("có đủ lựa chọn để soi, có %d" % dem, dem > 300)
+
+
+@ca("v1323 thu ngân bấm loạn 240 lượt trên app thật: bill lưu xuống đúng như hộp xác nhận, đơn sàn đúng nguồn, mã lạ phải được hỏi")
+def _pha_man():
+	r = subprocess.run(["node", str(Path(__file__).with_name("gia_lap_trang.js")), "--pha-thu", "240", "1"], capture_output=True, text=True, timeout=120)
+	dung((r.stdout + r.stderr)[-1800:], r.returncode == 0 and "0 lượt hỏng" in r.stdout)

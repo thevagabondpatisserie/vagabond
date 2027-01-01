@@ -299,7 +299,7 @@ def _hanh_vi():
 	la("hàng chip một dòng: lăn chuột lướt ngang, tới mép thì trả cho trang", kq.get("luot_ngang"), [120, 300, 2, 2])
 
 
-@ca("v1338 trang đặt bánh gọi lại địa chỉ đã lưu: đọc sổ trong ERP, đúng khách của số đã xác thực, không lộ người nhận số khác")
+@ca("v1347 trang đặt bánh gọi lại địa chỉ đã lưu: đọc sổ trong ERP, đúng khách của số đã xác thực, không lộ người nhận số khác")
 def _tra_khach():
 	kho = Kho({"KH-1": {"mobile_no": "0900000001", "customer_name": "Chị Thử"}})
 	kho.so = [{"khach": "KH-1", "dia_chi": "12/3 Đường Thử, Phường Thử", "nguoi_nhan": "", "sdt_nhan": ""},

@@ -12,7 +12,7 @@ KHOÁ RIÊNG TƯ (trong Zalo này có tin gia đình)
    31/12/2026: "anh không vào duyệt đâu"): cuộc máy không tự trả lời được nằm lại cho người soạn, chủ trả lời thẳng trên Zalo.
 5. Tin đi bằng hai đường. Chủ bấm Gửi. Hoặc máy TỰ GỬI (v1222, anh Việt 30/12/2026: "anh chỉ cần em tự gửi tin đi trao đổi mỗi khi có
    nhân viên nhắn đến"), khi đủ cả: khung chat nằm trong danh sách Chat nhân viên chủ đã chọn, chữ không chạm tiền, lương, nhân sự, duyệt
-   (T.nhay_cam), trong giờ, chưa quá T.TRAN_TU_GUI tin một ngày. Thiếu một điều thì nằm lại chờ chủ. Danh sách trống là không tự gửi gì.
+   (T.cau_nhay), trong giờ, chưa quá T.TRAN_TU_GUI tin một ngày. Thiếu một điều thì nằm lại chờ chủ. Danh sách trống là không tự gửi gì.
 6. _dang() là chỗ duy nhất gọi Pancake để gửi. Trước khi gọi luôn ghi Đang gửi và lưu; mất phản hồi thì dừng ở Chưa rõ, không gửi lại.
 Không chặn được: người giữ khoá site trên máy chủ, người có quyền trang này bên Pancake. Nội dung có gửi cho mô hình AI để soạn."""
 
@@ -342,7 +342,9 @@ def _soan(c):
 		tin = d.get("tin") or []
 		nd, vai = T.loi_nguoi(d.get("ten"), x.la_nhom, tin), T.xung_ho(tin, d.get("ten"), cint(x.la_nhom), goi_chi(c), x.name in nv)
 		chon = T.doc_chon(_ai(mo_hinh_ai.MO_HINH_DOC_ANH, T.LUAT_CHON, nd, 300))
-		tu = _soan_tu_gui(nd, chon, vai, tin) if chon and chon["muc"] == T.TRA_LOI and T.dang_hoi(tin) and T.tu_gui_duoc(tin) else ""
+		lk = _lien_ket(tin)
+		nd += T.khoi_lien_ket(lk)
+		tu = _soan_tu_gui(nd, chon, vai, tin, lk) if chon and chon["muc"] == T.TRA_LOI and T.dang_hoi(tin) and T.tu_gui_duoc(tin) else ""
 		soan = tu or (_soan_cho_chu(nd, vai, tin) if chon and chon["muc"] != T.DE_BIET else "")
 		# Gọi mô hình mất chừng chục giây: đọc lại dưới khoá, có tin mới hay đã xử lý thì bỏ bản vừa soạn.
 		nay = _khoa_dong(x.name, c.chu)
@@ -381,12 +383,32 @@ def _soan_cho_chu(nd, vai, tin):
 	return T.CAU_HEN[vai or T.XUNG_ANH]
 
 
-def _soan_tu_gui(nd, chon, vai, tin):
-	"""Câu máy gửi thẳng cho nhân viên. "" khi không chắc: cuộc đó nằm lại chờ người."""
+def _lien_ket(tin):
+	"""{mã phiếu: link mở thẳng phiếu đó} cho các mã có trong cuộc chat, phiếu có thật và màn mở thẳng được. Không ra link thì câu đáp không kèm link."""
+	from vagabond import lien_ket_app
+
+	ra = {}
+	for ma in T.ma_phieu("\n".join(x["chu"] for x in reversed(tin or [])))[:T.TRAN_PHIEU]:
+		loai, man = T.MAN_PHIEU.get(ma.split("-")[0], ("", ""))
+		if loai and frappe.db.exists(loai, ma):
+			d = lien_ket_app.link("%s?mo=%s" % (man, ma))
+			if d.startswith("http"):  # chưa có địa chỉ app thì link() trả đường cụt, bấm trong Zalo không mở được
+				ra[ma] = d
+	return ra
+
+
+def _soan_tu_gui(nd, chon, vai, tin, lk):
+	"""Câu máy gửi thẳng cho nhân viên, một hai câu, link khi cần. Dài hay đặt link sai chỗ thì soạn lại một lần. "" khi không chắc: cuộc đó nằm lại chờ người."""
 	from vagabond import mo_hinh_ai
 
-	tl = _tu_lieu(chon["hoi_app"]) if chon.get("hoi_app") else ""
-	return T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else "") + ("\n" + T.LOI_XUNG[vai] if vai else ""), 900), vai, tin)
+	tl, them = _tu_lieu(chon["hoi_app"]) if chon.get("hoi_app") else "", ""
+	nd += ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else "") + ("\n" + T.LOI_XUNG[vai] if vai else "")
+	for _i in range(2):
+		s, loi = T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + them, 900), vai, tin, lk, tl)
+		if not loi:
+			return s
+		them = "\nCâu soạn trước bị loại vì %s. Soạn lại một câu ngắn; không rút gọn được mà vẫn đủ ý thì du là false." % loi
+	return ""
 
 
 def _tu_lieu(cau):
@@ -422,7 +444,7 @@ def _tu_gui(c):
 		if not cint(cd.bat):
 			frappe.db.commit()
 			break
-		if loi or d.name not in nhan_vien(cd) or not con_luot(d.name) or T.nhay_cam(cau) or not T.tu_gui_duoc(nd.get("tin")):
+		if loi or T.loi_khuon(cau) or d.name not in nhan_vien(cd) or not con_luot(d.name) or T.cau_nhay(cau) or not T.tu_gui_duoc(nd.get("tin")):
 			_luu(d.name, {"kin": _dong(dict(nd, tu=0), c.chu)})
 			frappe.db.commit()
 			continue

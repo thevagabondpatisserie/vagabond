@@ -79,6 +79,29 @@ Từ khoá: bán hàng, tính tiền, thu tiền, lên bill, tạo bill, hoá đ
 - Bill đã thu nằm yên 4 tiếng là máy tự ghi sổ, xuất hoá đơn điện tử.
 - Mức giảm giá tay và cho khách nào nợ: việc này do giám đốc quyết.
 
+## Chụp đơn app, bill thẻ: hệ thống tự điền
+Từ khoá: chụp đơn, chụp đơn app, chụp bill thẻ, đọc ảnh, tự điền món, tự điền mã, đơn Grab, đơn Shopee, mã chuẩn chi, đỡ gõ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân các điểm bán | Bán tại quầy (/ban-tai-quay) | [[Chụp đơn app, tự điền món]], [[Chụp bill thẻ, tự điền mã]] |
+
+**Đơn app**
+1. Mở đơn trên máy của app, thấy đủ tên món và số lượng. Ở khối Nguồn đơn bấm [[Chụp đơn app, tự điền món]].
+2. Hệ thống điền nguồn đơn, mã đơn, món. Dòng Trên đơn dưới tên món là tên app ghi, so lại cho đúng.
+3. Khung vàng còn món chưa chắc: bấm món đúng, hoặc [[Tìm món khác]], [[Bỏ dòng này]]. Món chưa đọc được số lượng thì hệ thống hỏi, nhập số ghi trên đơn.
+4. Đơn dài thì chụp tiếp ảnh thứ hai, chọn Thêm vào bill.
+5. Bấm [[Lưu hoá đơn]].
+
+**Bill thẻ**
+1. Chọn cách trả bằng thẻ, bấm [[Chụp bill thẻ, tự điền mã]].
+2. So mã vừa điền với bill. Khung vàng là số tiền trên bill khác số phải thu: kiểm lại trước khi thu.
+
+**Lưu ý**
+- Chỉ điền sẵn, không tự lưu. Đọc không ra thì nhập tay như trước.
+- Giá luôn theo bảng giá của điểm bán, không lấy giá trên app.
+- Ảnh không lưu lại trong hệ thống.
+
 ## Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
 Từ khoá: chọn nhầm phương thức, chọn nhầm nguồn, nhầm cách trả, nhầm mã, có chọn nhầm không, mã Grab, mã thẻ, tiền đã về, lưu trùng, trùng bill, khách trả bằng gì
 
@@ -98,12 +121,13 @@ Hệ thống nhắc khi:
 2. Hộp "Có chọn nhầm không?": bấm [[Đổi sang ...]], kiểm lại rồi bấm lưu lần nữa.
 3. Hộp "Có lưu trùng không?": bấm [[Để tôi kiểm lại]], tìm bill vừa nêu. Đúng là hai đơn thì bấm [[Không trùng, lưu tiếp]].
 4. Hộp "Khách trả bằng gì?" hiện khi chưa chọn cách trả: bấm một cách.
-5. Mã gõ sai thì bấm [[Để tôi kiểm lại]]. Chắc chắn đúng thì bấm [[Không nhầm, giữ ...]].
+5. Mã gõ sai hoặc hiện "Hoá đơn vừa thay đổi": xem lại rồi bấm lưu lần nữa. Chắc chắn đúng: [[Không nhầm, giữ ...]].
 
 **Lưu ý**
-- Chỉ nhắc, không chặn. Mạng chậm quá 3 giây thì bỏ qua lời nhắc.
+- Chỉ nhắc, không chặn.
 - Mã Payoo và Shinhan cùng dạng 6 ký tự, hệ thống không phân biệt được: nhìn tên trên bill cà thẻ.
 - Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.
+- Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
 Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
@@ -639,6 +663,8 @@ Lỡ bấm Huỷ đơn rồi mới biết khách đã chuyển: mở lại đơn
 
 **Lưu ý**
 - Bấm gửi là máy đánh dấu huỷ ngay, chuỗi cuối ngày không tự ghi sổ đơn đó. Tiền chỉ ra khi kế toán chuyển thật.
+- Đơn đã huỷ thì [[Kéo đơn ngay]] không lập lại hoá đơn trong ngày. Dời sang ngày khác thì vẫn lập.
+- Huỷ nhầm: kế toán mở đơn, bấm [[Gỡ dấu huỷ]].
 
 ## Hoàn tiền khi khách trả hàng hoặc chuyển thừa tiền
 Từ khoá: hoàn tiền, trả tiền khách, refund, cash back, trả hàng, bánh hỏng, giao sai, giao trễ, dị ứng, tiền dư, chuyển thừa, nộp thừa, trả lại tiền dư, hoá đơn thay thế
@@ -1691,24 +1717,22 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 - Khách cọc trước: màn Đơn hàng Madeleine ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
 
 ## Khai chi phí xăng xe, sửa xe, phí book app
-Từ khoá: xăng xe, sửa xe, chi phí giao hàng, hoàn ứng shipper, phí book app, phí Ahamove, công tác phí, chi phí vận đơn
+Từ khoá: xăng xe, đổ xăng, sửa xe, thay nhớt, chi phí giao hàng, hoàn ứng, phí book app, phí Ahamove, công tác phí, chi phí vận đơn, số km
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Shipper, Sales (khai); thu mua, kế toán (duyệt) | Chi phí vận đơn (/chi-phi-van-don) | [[Chụp hoá đơn và gửi duyệt]] |
+| Nhân viên giao hàng, người giữ xe, Sales (khai); Thu mua, Kế toán (duyệt) | Chi phí vận đơn (/chi-phi-van-don) | [[Gửi duyệt]] |
 
 **Các bước**
-1. Vào màn, phần khai chi phí mới.
-2. Chọn loại chi phí, gõ số tiền, số hoá đơn hoặc biên lai, nơi chi, ghi chú.
-3. Bấm [[Chụp hoá đơn và gửi duyệt]].
-4. Người duyệt mở khoản chi, chọn [[Duyệt khoản chi này]], [[Đã hoàn ứng (đưa tiền lại shipper)]] hoặc [[Từ chối]] kèm lý do.
-
-**Vì sao bị chặn**
-| Máy báo | Cách gỡ |
-|---|---|
-| Nhập số tiền đã nhé | Gõ số tiền |
+1. Bấm khung Hoá đơn, chụp hoá đơn. App tự điền số tiền, số lít, nơi chi.
+2. Bấm khung Đồng hồ km, chụp mặt đồng hồ xe. App tự điền số km.
+3. Xem lại loại chi phí, xe, các ô đã điền. Sai thì sửa. Sửa xe thì chọn đã làm gì, ví dụ Thay nhớt.
+4. Bấm [[Gửi duyệt]].
+5. Người duyệt bấm vào khoản chi, chọn [[Duyệt khoản chi này]], [[Đã hoàn ứng (đưa tiền lại nhân viên)]] hoặc [[Từ chối]] kèm lý do.
 
 **Lưu ý**
+- Xe đang giữ được chọn sẵn. Chạy xe riêng thì chọn Xe riêng, không theo dõi.
+- Dòng cảnh báo màu nâu: đổ quá bình, đổ hai lần một ngày, khai hai lần, số km lùi, xăng nhiều hơn mức quen. Máy chỉ nhắc, người duyệt quyết.
 - Mức chi được duyệt: việc này do giám đốc quyết.
 
 ## Xem doanh thu Sales, kéo đơn và nhập đơn tay
@@ -2056,7 +2080,7 @@ Từ khoá: chữ cam, không tích sẵn, giấy ghi khác, cái hỏng, ô Hu�
 - Phiếu cân mẻ thành phẩm (dải đen đầu tờ) không hiện ở đây vì chỉ ghi nguyên liệu lấy ra. Số bánh lấy ở Sổ lệnh.
 - Hai phiếu cùng bánh khác số thì không tích sẵn. Bếp sửa phiếu gửi lại thì chỉ tích phiếu sau, hai mẻ khác nhau thì tích cả hai.
 - Cái hỏng trên Sổ lệnh tính vào Bếp làm và sang ô Huỷ. Ô Huỷ đang có số thì hệ thống không cộng thêm, xem lại rồi sửa tay.
-- Tên khớp nhiều bánh hoặc thiếu cỡ thì không tích sẵn. Ghi đủ tên và cỡ trên giấy thì khỏi phải chọn lại.
+- Tên khớp nhiều bánh, thiếu cỡ hoặc khác mã thì không tích sẵn. Ghi đủ tên và cỡ trên giấy thì khỏi phải chọn lại.
 - Bếp vừa đếm lại tủ thì phiếu đang xem không cộng nữa. Mở lại để xem số mới.
 - Ảnh giấy giữ 14 ngày. Ảnh khác trong nhóm không lưu.
 
@@ -2223,28 +2247,29 @@ Từ v1096 (giám đốc chọn 27/12/2026).
 - Khi ngày nhận còn trong 3 ngày tới, đơn đó tự trừ vào BTP sẵn như mọi đơn khác.
 
 ## Duyệt menu bánh đặt trước của tháng
-Từ khoá: menu đặt trước, menu tháng, duyệt menu, máy soạn menu, bánh nào cho đặt xa, bánh hết BTP vẫn cho đặt, khách không thấy bánh ngày xa
+Từ khoá: mở nửa tháng, mở tiếp nửa sau, menu đặt trước, menu tháng, duyệt menu, máy soạn menu, bánh hết BTP vẫn cho đặt, khách không thấy bánh ngày xa
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý bán hàng, quản lý cửa hàng, bếp trưởng, bếp phó, giám đốc | Kiểm bánh (/kiem-banh) | Đổi, rồi Xem, duyệt |
 
-Từ v1100 (giám đốc chọn 27/12/2026).
+Từ v1100 (giám đốc chọn 27/12/2026). Từ v1334 mỗi lần chỉ mở nửa tháng (giám đốc chốt 31/12/2026).
 
 **Trước đây:** bánh hôm nay hết BTP thì khách không đặt được cho cả tháng sau.
-**Từ nay:** máy soạn sẵn menu của tháng. Duyệt xong thì khách chọn ngày xa thấy đủ menu, không phụ thuộc BTP trong tủ hôm nay.
+**Từ nay:** máy soạn sẵn menu, duyệt hai lần một tháng: nửa đầu nhận tới ngày 15, nửa sau nhận tới hết tháng. Duyệt xong thì khách chọn ngày xa thấy đủ menu, không phụ thuộc BTP trong tủ hôm nay.
 
 **Cách duyệt**
-1. Bấm link trong tin nhắc. Hoặc mở Kiểm bánh, bấm **Đổi** ở dòng "Web nhận đặt trước tới", rồi **Xem, duyệt** ở menu của tháng.
-2. Bỏ chọn bánh tháng đó không làm. Bật thêm bánh ở nhóm "Bán ít hoặc đã ngưng" nếu cần.
+1. Bấm link trong tin nhắc. Hoặc mở Kiểm bánh, bấm **Đổi** ở dòng "Web nhận đặt trước tới", rồi **Xem, duyệt** ở menu của nửa tháng đó.
+2. Bỏ chọn bánh không làm. Nửa sau có sẵn menu nửa đầu, chỉ sửa chỗ thay đổi.
 3. Sửa số trong ô của từng cỡ: số bánh web nhận tối đa mỗi ngày, 0 là không nhận cỡ đó.
 4. Bấm **Duyệt menu**. Trang đặt bánh đổi theo sau khoảng 1 phút.
 
 **Lưu ý**
-- Chưa duyệt thì web giữ như cũ, máy không tự mở.
-- Đã duyệt vẫn sửa được: mở lại, bấm **Sửa**. Bỏ một bánh không huỷ đơn đã nhận.
+- Đã duyệt vẫn sửa được: bấm **Sửa**. Bỏ một bánh không huỷ đơn đã nhận.
 - Bánh bán đều: có bán ít nhất 8 ngày trong 60 ngày qua và mới bán trong 21 ngày.
-- Từ ngày 20 mỗi tháng máy nhắc duyệt tháng sau lúc 08:40, 3 ngày một lần tới khi duyệt. Người nhận chọn ở màn Ai đã nhận tin Zalo, dòng "Menu đặt trước trên web".
+- Hai nửa tháng dùng chung menu: sửa ở nửa sau thì ngày còn lại của nửa đầu cũng theo số mới.
+- Chưa duyệt nửa sau thì khách không đặt được ngày sau ngày 15.
+- Trước mỗi nửa tháng 7 ngày máy nhắc duyệt lúc 08:40, 3 ngày một lần tới khi duyệt. Người nhận chọn ở màn Ai đã nhận tin Zalo.
 
 ## Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
 Từ khoá: web nhận, còn nhận mai, còn nhận 3 ngày, BTP sẵn, đủ decor, số web không khớp bảng, ngày kia, hết ngày
@@ -2986,7 +3011,7 @@ Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tín
 
 
 ## Trang khách quét QR trên bàn để chọn món
-Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món bán chạy, ảnh món, đá, nóng, gọi nhân viên
+Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món bán chạy, ảnh món, đá, nóng, ghi chú, ít đường, mang đi, gọi nhân viên, wifi, mật khẩu wifi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2996,15 +3021,18 @@ Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp
 
 **Các bước**
 1. Khách chạm nhóm món ở hàng trên, hoặc gõ ô tìm món.
-2. Bấm dấu cộng trên ảnh để thêm. Món có đá và nóng thì chọn trong bảng món.
-3. Bấm [[Xem giỏ]], ghi chú nếu cần, rồi bấm [[Gọi món]].
+2. Bấm dấu cộng trên ảnh để thêm. Món nước mở bảng chọn: đá hay nóng, mức đá, mức đường, topping, và Ghi chú pha chế (Ít cà phê, Đậm trà, Đường riêng, Mang đi).
+3. Bấm [[Xem giỏ]], chạm Ghi chú cho quầy nếu cần (Mang đi cả đơn, Mang ra cùng lúc, Xin nước lọc), rồi bấm [[Gọi món]].
 4. Cần giúp thì bấm [[Gọi nhân viên]] ở đầu trang.
+5. Vào wifi: chạm dòng có tên wifi dưới ô tìm món để chép mật khẩu, rồi vào Cài đặt, Wifi, chọn đúng tên và dán.
 
 **Lưu ý**
 - Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy, không phải chọn tay. Có từ ba món đang bán và có ảnh mới hiện.
+- Khách chạm để chọn ghi chú, không gõ chữ. Yêu cầu khác thì bấm Gọi nhân viên.
 - Món chưa có ảnh: Marketing thêm ở Biên tập menu.
 - Bánh còn từ ba cái trở xuống thì thẻ ghi Chỉ còn.
 - Ngoài giờ mở cửa khách vẫn xem được món, chưa gọi được.
+- Dòng wifi lấy ở Cài đặt, Mẫu in ấn: chọn đúng điểm bán, nhập ô Tên wifi cho khách và Mật khẩu wifi, bấm Lưu mẫu in. Điểm bán chưa nhập thì không hiện. Đổi mật khẩu thì sửa một chỗ đó.
 
 ## Chọn tiếng chuông báo đơn gọi món tại bàn
 Từ khoá: tiếng chuông, đổi chuông, chuông dài, chuông pha lê, chuông tháp, chuông gió, hộp nhạc, chuông lễ tân, nghe thử, chuông kêu lại, O2O
@@ -3385,6 +3413,7 @@ Từ khoá: bánh có sẵn, còn bánh gì, tư vấn khách, tin Zalo, ảnh b
 Máy gửi vào nhóm một ảnh: ảnh từng bánh còn bán, số còn ở góc. Từ bản 1071 mỗi ngày nhiều nhất hai tin: từ 09:00 và từ 15:00. Muốn biết số ngay lúc này thì mở màn Kiểm bánh.
 
 **Lưu ý**
+- Từ bản 1337: ô ghi Chưa có ảnh nghĩa là bánh đó chưa có ảnh trên bảng Kiểm bánh, hoặc ảnh không tải được lúc gửi tin.
 - Số trên ảnh là số BÁN ĐƯỢC của Kiểm bánh lúc gửi; khách chốt thì xem lại màn Kiểm bánh.
 - Nhóm chưa nhận tin này: quản lý tích tin Bánh có sẵn hôm nay ở Cài đặt lõi, mục Bắn tin vào nhóm Zalo.
 - Từ bản 654: số bán được không đổi thì không có tin mới, kể cả khi bảng Kiểm bánh vừa đồng bộ lại, đổi thứ tự hay giờ cập nhật. Một bánh giảm 1, bánh khác tăng 1 thì vẫn có tin. Tin đầu ngày chỉ đi khi bảng đã có ít nhất một bánh bán được.
@@ -3990,7 +4019,7 @@ Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền
 **Các bước**
 1. Phân hệ Đơn hàng và Sales, bấm [[Madeleine]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
 2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi thẻ món có ảnh và giá.
-3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
+3. Khung "Gợi ý trả lời": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
 5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ. Ô Nhịp mua có chip đỏ "Quá N ngày" khi khách quá nhịp (nên nhắn chăm sóc), xanh "Đúng nhịp" khi chưa tới.
 
@@ -4820,7 +4849,7 @@ Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay
 - Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
 
 ## Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh, chat tư vấn khách
+Từ khoá: gợi ý trả lời, cần tra, câu AI, AI gợi ý, trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4828,18 +4857,21 @@ Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý tr�
 
 **Các bước**
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
-2. Câu soạn sẵn ghi "Chờ duyệt vì: ...". Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]].
+2. Khung "Gợi ý trả lời" là câu soạn sẵn. Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]]. Có dòng "Cần tra: ..." thì xem điều đó trước khi gửi.
 3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
 4. Máy không hỏi khách là anh hay chị: gọi theo hồ sơ, cách Sales đang gọi, cách khách tự xưng; chưa rõ thì "Quý khách".
 5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
 6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
 
 **Lưu ý**
+- Gợi ý là để Sales đỡ gõ. Sales quyết câu gửi, tin ghi tên người bấm Gửi.
+- Mỗi lúc chỉ có một câu gợi ý mới nhất. Trả lời khách rồi thì câu cũ tự ẩn.
+- Khách chỉ gửi ảnh: trợ lý không xem được ảnh nên không soạn, Sales xem rồi trả lời.
 - Máy gọi sai: nút ba chấm, [[Gọi khách là]], chọn một lần là nhớ.
 - Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
 
 ## Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
-Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web, chat tư vấn khách
+Từ khoá: skill, trí nhớ, skill và trí nhớ, tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4847,10 +4879,10 @@ Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu,
 | Sales | Madeleine, khung hội thoại | [[Lưu làm câu mẫu]] |
 
 **Các bước**
-1. Quản lý Sales bật công tắc Tư liệu mới, bấm [[Lưu cài đặt]]. Mặc định tắt.
-2. Bật rồi thì trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
+1. Quản lý Sales bật công tắc Skill và trí nhớ, bấm [[Lưu cài đặt]]. Mặc định tắt.
+2. Bật rồi thì trợ lý trả lời theo skill rút từ cách Sales nhắn khách: câu ngắn, hỏi một ý, không hẹn "kiểm rồi báo lại". Trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
 3. Sổ tay chia mục: bấm [[Thêm mục]], ghi tên mục (Giao hàng, Dĩa nĩa...) và nội dung. Mục quá 60 ngày chưa sửa có nhãn Cần xem lại.
-4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do. Câu soạn sẵn cũng có hai nút đánh giá.
+4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do.
 
 **Lưu ý**
 - Câu Sales sửa từ bản trợ lý tự thành câu mẫu chờ duyệt mỗi đêm.
@@ -4875,7 +4907,7 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
-## Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+## Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
 Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model API, khoá Meta
 
 | Ai dùng | Màn hình | Nút chính |
@@ -4884,7 +4916,7 @@ Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model A
 
 **Các bước**
 1. Cài đặt trợ lý, bấm [[Bộ đề, so mô hình]].
-2. Bấm [[Mô hình đang dùng]] để chấm 60 câu hỏi giả (khoảng 5 tới 10 phút). Không gửi tin cho khách nào.
+2. Bấm [[Mô hình đang dùng]] để chấm 80 câu hỏi giả (khoảng 7 tới 13 phút). Không gửi tin cho khách nào.
 3. Muốn so Muse Ember: giám đốc dán khoá tạo ở dev.meta.ai vào ô Khoá Meta Model API, bấm [[Lưu khoá]], rồi bấm [[Muse Ember 1.1]].
 4. Chạm một lượt để xem điểm theo nhóm và các câu chưa đạt.
 
@@ -5257,23 +5289,23 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 | Bánh đổi sau khi kiểm hộp | Mở hộp kiểm lại |
 
 **Lưu ý**
-- Màn tự cập nhật mỗi phút. Đang chọn đơn, đang gõ thì màn để yên.
+- Màn tự cập nhật mỗi phút, để không thì ba phút. Đang chọn đơn, đang gõ thì màn để yên.
 - Đơn vừa có người khác phân công thì màn hỏi lại, ghi đang giao cho ai. Muốn đổi thì bấm [[Vẫn đổi]].
 - Mọi dấu chỉ để nhắc. Nhân viên giao hàng gấp vẫn bấm được [[Bỏ qua, đi giao luôn]].
 - Đơn phân công trước ngày có tính năng này thì không có dấu đổi.
 - Lọc riêng các đơn này ở chip Dấu hiệu. Ảnh kiểm hộp tự xoá cùng lúc với ảnh giao hàng.
 
 ## Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
-Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, chưa trả lời, khách xin đổi, nhờ nhận hộ, người nhận, cần gọi khách, thiếu số điện thoại, đã sắp xếp
+Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, chưa trả lời, khách xin đổi, nhờ nhận hộ, người nhận, cần gọi khách, đã báo lại khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng Madeleine; Vận đơn | [[Đã sắp xếp]] |
+| Sales; nhân viên giao hàng | Đơn hàng Madeleine; Vận đơn | [[Đã báo lại khách]] |
 
-Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
+Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), hệ thống nhắn người đặt link để khách bấm: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
 
 **Các bước**
-1. Đơn ghi "Khách xin đổi": mở đơn, chọn lại chip khung giờ, bấm [[💾 Lưu thay đổi]], báo khách rồi bấm [[Đã sắp xếp]].
+1. Ô đơn nhấp nháy đỏ là khách xin đổi, nhãn ghi rõ đổi giờ giao hay địa chỉ; đầu màn bấm [[Xem ›]] để lọc. Mở đơn, chọn chip khung giờ, bấm [[💾 Lưu thay đổi]], gọi hoặc nhắn khách rồi bấm [[Đã báo lại khách]].
 2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
@@ -5283,13 +5315,12 @@ Trước khung giờ 1 tiếng rưỡi (sớm nhất 6h45, khung 7h: gọi), h�
 | Khách đồng ý giao | Đúng giờ, địa chỉ: khỏi gọi |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
 | Cần gọi khách | Hệ thống chưa nhắn được |
-| Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
+| Khách xin đổi giờ giao, địa chỉ | Xử trước |
 | Nhờ nhận hộ | Người khác nhận bánh |
 
 **Lưu ý**
 - Quản lý Sales bật, tắt tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách.
-- Đơn ngoài khung chat cần số người đặt.
-- Người nhận ghi ở ô riêng, không ghi vào địa chỉ.
+- Người nhận ghi ở ô riêng.
 - Trang khách không giá. Thiếu khung giờ ghi "Trong ngày".
 - Đơn đổi giờ, địa chỉ sau khi khách xác nhận thì hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.

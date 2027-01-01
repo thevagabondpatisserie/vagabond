@@ -205,6 +205,8 @@ NHAN_DA_GO = frozenset((
     "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
     # v1296 trang quét QR trên bàn dạng thẻ ảnh: bỏ câu hướng dẫn đầu trang.
     "goi_ban_huong_dan",
+    # v1321 ghi chú tại bàn thành chip bấm chọn, bỏ câu ví dụ của ô gõ.
+    "goi_ban_ghi_chu_goi",
 ))
 
 
@@ -410,7 +412,7 @@ def kiem_lien_he(lh):
             raise ValueError("%s quá dài hoặc không hợp lệ." % TEN_LIEN_HE[k])
         ra[k] = v.strip()
     if ra["dien_thoai"] and not re.fullmatch(r"\+?[0-9]{8,12}", chu_so_dien_thoai(ra["dien_thoai"])):
-        raise ValueError("Số điện thoại chỉ gồm 8 đến 12 chữ số, ví dụ 0931 224 334 hoặc 1900 1234.")
+        raise ValueError("Số điện thoại chỉ gồm 8 đến 12 chữ số, ví dụ 0773 122 743 hoặc 1900 1234.")
     if ra["email"] and not RE_EMAIL.fullmatch(ra["email"]):
         raise ValueError("Email không hợp lệ, ví dụ hello@thevagabondpatisserie.com.")
     for k in ("zalo", "messenger", "facebook", "instagram", "tiktok"):

@@ -263,10 +263,20 @@ def ve_luoi(tieu_de, phu_de, o, anh_cua=None, chu_thich=""):
 
 
 def tai_anh(url, toi_da=3 * 1024 * 1024):
-	"""Tải ảnh bánh (Pancake, web) cho ô lưới; hỏng hay quá nặng thì None."""
+	"""Ảnh bánh cho ô lưới; hỏng hay quá nặng thì None. Ảnh /files của tiệm đọc thẳng từ đĩa
+	(v1339: trước đó đem đường dẫn /files đi tải qua mạng nên ô nào cũng ghi "Chưa có ảnh"),
+	ảnh nơi khác (Pancake) thì tải về."""
 	from io import BytesIO
 
+	from vagabond import anh_nho
+
 	try:
+		duong = anh_nho.tep_trong_may(url)
+		if duong:
+			from PIL import Image
+
+			with open(duong, "rb") as f:
+				return Image.open(BytesIO(anh_nho.thu_nho(f.read(), 2 * O_LUOI)))
 		import requests
 		from PIL import Image
 

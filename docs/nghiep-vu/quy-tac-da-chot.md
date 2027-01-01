@@ -116,6 +116,11 @@
     (nhân viên giao hàng) thì Ra ca, nghỉ, vào lại bằng 4G ở đâu cũng được, Vào ca bằng 4G phải có định vị ở điểm làm.
     Vẫn cần ảnh, đúng điện thoại, có định vị; thiếu thì chờ duyệt. Mạng 4G của các lượt này không bao giờ thành gợi ý
     Thêm mạng này (`cham_cong.bo_mang_4g`). Ca chốt: `thu_cham_hoi_1022`.
+  - 01/01/2027, v1345: anh Việt chọn giữ cách kiểm "Wifi hoặc định vị" (một trong hai đúng là đủ), thay câu chốt chỉ Wifi ở trên.
+  - 01/01/2027, v1345, anh Việt: "nhân viên giao hàng thì ra ca là ra ca thôi chứ duyệt làm gì. Giờ thì cứ tính 8 tiếng thôi, tăng ca làm gì".
+    Bộ phận bật Chấm công bằng 4G: Ra ca, nghỉ ở đâu, mạng nào cũng ghi ngay, kể cả không có định vị; Vào ca vẫn phải ở điểm làm, điện thoại
+    mới vẫn chờ duyệt. Ô Chỉ tính giờ trong ca của bộ phận tắt tăng ca (`cham_cong.co_tang_ca`). Bộ phận khác Ra ca ở ngoài (bán hội chợ) là
+    trường hợp hiếm, vẫn chờ duyệt.
 
 - **QT-44. Không ai mất công vì bấm lệch.** Anh Việt 24/12/2026: đừng để nhân viên phải ra ca rồi vào lại mới tính làm
   thêm; chấm công phải "nhân văn, có tình người, dễ thao tác". Anh chọn cả 4 màn, v1022:
@@ -454,7 +459,7 @@
 - Từ ngày thứ tư, mỗi cỡ của mỗi bánh nhận tối đa 5 bánh một ngày, chỉ đếm đơn khách đặt trên web. Ngày cuối và số bánh sửa ở màn Kiểm bánh, không cần cập nhật phần mềm.
 - Một nguồn cho thẻ web, cửa nhận đơn, cửa giữ hàng và màn Kiểm bánh: `dat_xa_web`. Đọc cài đặt hỏng thì web trở lại ba ngày. Ca chốt: `thu_dat_xa_web_1096` (khung và bench).
 - Tháng chưa duyệt menu: bánh mà mọi cỡ đều hết BTP sẵn thì không nhận ngày xa (cách máy hiểu là bếp đã thôi làm). Hộp bánh và bánh theo mùa vẫn theo lịch riêng của Bánh mùa.
-- Menu đặt trước theo tháng (anh Việt đồng ý 27/12/2026): máy soạn từ bánh bán đều 60 ngày kèm số gợi ý, quản lý duyệt trong nút Đổi ở Kiểm bánh, không thêm màn. Tháng đã duyệt thì web nhận đúng theo menu, mỗi cỡ một số, không xét BTP hôm nay. Chưa duyệt thì không đổi gì. Từ ngày 20 máy nhắc riêng người giữ mảng `bh_menu_web`. Một nguồn: `menu_dat_truoc` và `dat_xa_web.tran_theo_thang`. Ca chốt: `thu_menu_dat_truoc_1100`.
+- Menu đặt trước theo tháng (anh Việt đồng ý 27/12/2026): máy soạn từ bánh bán đều 60 ngày kèm số gợi ý, quản lý duyệt trong nút Đổi ở Kiểm bánh, không thêm màn. Tháng đã duyệt thì web nhận đúng theo menu, mỗi cỡ một số, không xét BTP hôm nay. Chưa duyệt thì không đổi gì. Từ 31/12/2026 anh Việt chốt mỗi lần chỉ mở nửa tháng (1 tới 15, 16 tới cuối tháng), nửa sau dùng lại menu nửa đầu để duyệt tiếp; trước kỳ mới 7 ngày máy nhắc riêng người giữ mảng `bh_menu_web`. Một nguồn: `menu_dat_truoc` và `dat_xa_web.tran_theo_thang`. Ca chốt: `thu_menu_dat_truoc_1100`.
 
 ## Một màn Đơn hàng, gộp Vận đơn (anh Việt chọn phương án A ngày 27/12/2026 08:33, v1097)
 - "Quản lý 2 tab riêng... nhìn qua nhìn lại dễ bị quáng gà lắm". Vận đơn gộp vào Quản lý đơn hàng đặt trước, đổi tên thành Đơn hàng. Không làm lại danh sách vận đơn thứ hai cho Sales, quản lý, Kế toán.
@@ -807,6 +812,7 @@
 - 31/12/2026 11:51, nguyên văn: "đừng cắt tròn hết graphic như vậy mà dùng nguyên graphic của bên GM trong design system". Hình có hoạ tiết vũ trụ thì để nguyên hoạ tiết, không cắt vào khung, không đè lên chữ, chỉ lấy hoạ tiết có trong design system. Áp cho cả link app và link gửi khách.
 - Đặt bàn, Club, Bánh sỉ, Bảng giá sỉ, Ứng tuyển, Trả thẻ, Xuất hoá đơn, Chính sách, biên nhận đặt bánh cũng có thẻ riêng (`xem_truoc_link.DUONG_KHACH`).
 - Một nguồn `xem_truoc_link.LOAI`. Ca chốt `thu_xem_truoc_link_1226`: thêm mẫu trang gửi ngoài mà quên thẻ là đỏ.
+- 01/01/2027 (v1338), nguyên văn: "Vẫn có những link mà cái thumbnail nó còn bị cũ nè em. Rà soát đổi lại hết đi. Hoặc là mấy cái link nào mà nhỏ nhặt quá thì dùng cái thumbnail dare to know mới." Zalo lưu thẻ theo địa chỉ link, nên bỏ một hình thì phải thay luôn ruột tệp ở địa chỉ hình cũ, không chỉ đổi thẻ trên trang.
 
 ## Số bánh lấy từ giấy bếp chụp, bếp thôi gõ (anh Việt 30/12/2026, v1257)
 - Bếp không gõ số ở Kiểm bánh nữa. Máy đọc ảnh: Sổ lệnh sản xuất cho ô Bếp làm (anh chọn "Bếp chụp thêm Sổ lệnh"), ô Ra được của phiếu cân mẻ cho phần cộng vào BTP sẵn.
@@ -901,6 +907,7 @@
 ## Phiếu phạt nhân sự chỉ ghi lỗi (anh Việt chọn 30/12/2026, v1273)
 - Anh chọn "Chỉ ghi lỗi, không tính tiền": phiếu lưu lỗi, nhân viên xem được, dùng khi đánh giá hoặc xét thưởng Tết. Không trừ tiền, không trừ phép, không vào công hay tệp tính lương. Điều 127 Bộ luật Lao động 2019 cấm phạt tiền, cắt lương thay kỷ luật.
 - Quên Ra ca đi theo luật riêng của chấm công, trừ phép được (anh nhắc lại 23:15 cùng ngày). Không gợi ý phiếu phạt cho lỗi này để khỏi phạt hai lần.
+- Danh sách lỗi và mức gợi ý sửa ở Cài đặt nhân sự, nhóm Phiếu phạt, không chờ bản mới (anh Việt 31/12/2026: "phải có nút để cài đặt"). Đi muộn chỉ gợi ý khi trên 5 phút, mặc định đổi được (v1332).
 - Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không dựng form thứ hai. Một nguồn `phieu_phat_ns.py`; ca chốt `thu_phieu_phat_1273` (khung và bench).
 
 ## Bill ngày cũ ghi sổ bù không hiện ở Hôm nay; một mã QR nhận tiền hai khách (anh Việt 31/12/2026, v1281)
@@ -966,6 +973,7 @@
 - Hồ sơ hệ thống rà đạt gom một dòng để duyệt một lần; hồ sơ có điểm phải xem thì đứng riêng kèm lý do. Hệ thống không tự duyệt.
 - Ca chốt `thu_viec_giam_doc_1306` (khung), `thu_hom_nay_gd_822` (bench).
 - Không để tin Zalo chờ giám đốc duyệt trên màn này. Nguyên văn 31/12/2026 17:10: "tắt cái tính năng này ở màn giám đốc luôn đi, anh không vào duyệt đâu, cho em tự quyết". Màn chỉ còn dòng Zalo của giám đốc ở cuối, dẫn vào Cài đặt; điện thoại không rung gọi vào duyệt. Máy chủ vẫn đọc tin, tự trả lời chat nhân viên đã chọn (`zalo_gd.quet`); chữ chạm tiền, lương, nhân sự, duyệt vẫn không tự gửi. Giờ làm từ 7 giờ tới 19 giờ ("từ 7AM đến 7PM"); chat chưa chọn thì không đưa AI đọc; `zalo_gd_hen.tong_hop` cho số liệu bản tổng hợp mỗi giờ. Câu máy viết đủ chữ "không", không viết "k".
+- Câu nhắn nhân viên thay giám đốc phải chỉ đích xác việc cần làm ("phiếu đang chờ chị duyệt", không viết "có phiếu đang chờ chị"), anh Việt 31/12/2026 21:30. Ngày 01/01/2027 anh chọn "Ít tin, máy vẫn trả lời khi hỏi", rồi 10:19 dặn thêm "Cứ cho link khi cần thiết chứ": mỗi tin một hai câu, việc cần mở đúng phiếu hay màn thì kèm một link ở cuối, không bắt buộc. Giọng theo lời anh 09:56: "gãy gọn, có quyết định, có action, không có vòng vo tam quốc, cũng không la làng dãy nảy lên mất bình tĩnh"; tối đa 5 tin chủ động một ngày; hướng dẫn, nhắc việc lên chuông app và Bảng thông báo. Máy chủ giữ khuôn ở `zalo_gd_thuan.loi_ngan`, link dựng theo `MAN_PHIEU`; số tin một ngày do người soạn giữ, máy chủ chưa chặn.
 
 ## Chống nhầm đơn đợt 2: hẹn giao lại, kiểm lại tiền, nhắc trước khi tạo (anh Việt 31/12/2026, v1312)
 - Anh Việt: "cả quầy, cả sales, còn những chỗ nào dễ nhầm nữa em làm luôn". Mọi chỗ mới chỉ nhắc, không chặn.
@@ -977,7 +985,45 @@
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
 
-## Đơn hàng Madeleine (anh Việt 01/01/2027, v1338)
+## Mẫu giấy tờ A4 và chữ ký (anh Việt chốt 31/12/2026, v1329)
+- Toàn bộ giấy A4 theo một mẫu "khối chữ lớn": tên giấy thật to, một màu nhấn, bảng thẳng cột. Bản gửi điện tử có khối xanh; bản để in nền trắng, chỉ một vạch đen ("cái dải xanh này in ra thì chắc đen thui").
+- Chữ trong bảng từ 10,5 pt, nhỏ nhất 9 pt ("chữ bé thế nhỉ"). Luôn có dòng thuế. Ô ký của nhà cung cấp, của khách để trống.
+- App tự đặt chữ ký đúng người vào ô ký. Chỉ hiện khi chính người đó đã bấm lập hoặc duyệt trên app; không ai ký thay; phiếu nháp, trả lại, huỷ không mang chữ ký. Ảnh chữ ký lưu riêng tư.
+- Mỗi người tự làm chữ ký: ký trên màn hình hoặc chụp để hệ thống bỏ nền. Người lập, duyệt chi và phụ trách bộ phận, điểm trong Cài đặt nhân sự chưa có thì được nhắc ở Việc cần làm.
+- "Toàn bộ" là mọi giấy A4 của tiệm, gồm báo giá, hợp đồng, phiếu giao hàng, kế hoạch sản xuất. Giấy bếp chỉ đổi đầu giấy và kiểu chữ, giữ nguyên ô ghi. Hợp đồng để trống ô ký. Hoá đơn in nhiệt, tem, cờ cắm bánh làm riêng.
+- Một nguồn: `mau_giay` (khuôn), `chu_ky_nguoi` (chữ ký). Giấy A4 mới phải dựng từ khuôn này. Ca chốt `thu_mau_giay_1315` (khung và bench).
+
+## AI gợi ý cho Sales trong Madeleine phải có skill và trí nhớ (anh Việt 01/01/2027, v1335)
+- Anh Việt: "phải làm skill em ạ, rồi nạp vào cho model AI ở trong chat để có thể gợi ý được tốt hơn, chứ hiện tại hình như là đang gợi ý không có skill, không có memory". Về Sales: "đây là AI đang hỗ trợ các bạn".
+- Skill là tệp `vagabond/skill_tra_loi_khach.md`, rút từ cách Sales nhắn khách. Sửa cách AI trả lời thì sửa tệp này, không rải thêm câu dặn ở nơi khác. Dùng chung cho câu soạn sẵn và Gợi ý cho Sales; cùng công tắc Skill và trí nhớ (`tl_tu_lieu_moi`).
+- Câu gợi ý: một tới hai câu, hỏi một ý, trả lời thẳng. Không biết thì nói Sales cần tra gì, không viết câu hẹn suông cho khách. Câu đã bị cắt hoặc còn điều cần tra không bao giờ tự gửi.
+- Khung gợi ý không bày câu của tin đã trả lời. Tin đã gửi ghi tên Sales trước, AI chỉ là gợi ý.
+- Ca chốt `thu_skill_tra_loi_1334`.
+
+## Khách xin đổi giờ giao chỉ hiện trên màn (anh Việt 01/01/2027, v1342)
+- Ô đơn ở màn Đơn hàng, Vận đơn, Xếp tuyến nhấp nháy viền đỏ và nhãn nói đúng thứ khách xin đổi (giờ giao, địa chỉ), tới khi Sales bấm Đã báo lại khách. Tên nút phải nói được việc người bấm vừa làm. Không nhắn nhóm, không nhắn riêng từng người, không dựng chỗ chặn.
+- Khách đổi gấp quá, bếp không kịp thì giao trễ hơn một chút và xin lỗi khách. Ca chốt: `thu_hoi_truoc_giao_1142` (v1342).
+
+## Món thử của R&D: bếp chỉ ghi giấy rồi chụp (anh Việt 01/01/2027, v1343)
+- Anh Việt: "bếp không cần phải đụng quá nhiều vào máy, chỉ cần ghi giấy rồi chụp thôi", xuất kho "cũng là ghi giấy hết". Máy lấy ảnh ở nhóm Zalo bếp, lưu từng lần thử, soạn phiếu xuất NHÁP mục đích Mẫu thử. Ghi sổ vẫn là thao tác của quản lý kho.
+- Anh chọn "Làm đủ, chia hai bước": đọc giấy, lưu lần thử, soạn phiếu trước; giấy thật đọc đúng rồi mới bật gợi ý lần thử sau.
+- Máy chỉ lấy số ở cột Cân thật, không lấy số in lần trước. Số chưa chắc, mã chưa rõ thì không vào phiếu tới khi có người xác nhận. Giấy chưa rõ món hay lần nào thì để Tờ chờ xem lại, không đoán.
+- Cùng một tờ gửi lại chỉ sửa lần đó. Kho đã sửa số trên phiếu nháp hoặc đã bỏ phiếu thì máy không làm ngược lại.
+- Một nguồn: `thu_mon.py`, phép thuần `thu_mon_thuan.py`. Ca chốt `thu_mon_thu_1334` (khung và bench).
+- Giấy bếp ghi tay có chữ chìm khổ lớn dưới nền để phân loại (anh Việt 01/01/2027: "to thật to, ẩn ở dưới nền opacity thấp"). Một nguồn `chu_nen.py`: mẫu giấy mới phải khai chữ ở `NHAN`.
+
+## Sổ xe giao hàng nằm trong Thiết bị và bảo trì (anh Việt 01/01/2027, v1344)
+- Anh Việt: "đưa vào lịch sử sửa của cái xe đấy", "máy tự đề xuất luôn là thấy sao đổ xăng nhiều thế", "nhớ có biển số, cà vẹt xe, hình chụp, chỗ lưu". Anh chọn thêm nhóm Xe giao hàng ngày 01/01/2027, không làm màn mới.
+- Nhân viên ứng tiền thì khai ở Chi phí xăng xe - sửa xe; tiệm trả thẳng thì Kho ghi Bảo dưỡng. Hai nơi này là nguồn, hạn nhớt, mức xăng, tiền mỗi km luôn tính lại từ đó (`so_xe.py`). Không tạo bút toán, hoàn ứng vẫn do Thu mua, Kế toán duyệt.
+- Dấu hiệu lạ (quá bình, hai lần một ngày, khai trùng, km lùi, xăng nhiều) chỉ nhắc người duyệt, không chặn.
+- Mặc định nhớt 2.000 km hoặc 180 ngày, cái nào tới trước; Kho sửa từng xe. Nhắc riêng người giữ xe, không vào nhóm Zalo.
+- Ảnh cà vẹt, bảo hiểm là ảnh riêng tư, mở qua `so_xe.xem_anh`. Ca chốt `thu_so_xe_1337` (khung và bench).
+
+## Điện thoại chờ duyệt vẫn giữ giờ bấm (01/01/2027, v1345)
+- Máy chưa duyệt mà đúng Wifi, đủ ảnh: lượt Vào ca, Ra ca được ghi giờ, chờ xác nhận. Duyệt điện thoại xong thì hệ thống tự duyệt lượt đủ bằng chứng, giờ giữ nguyên. Từ chối điện thoại thì bỏ các lượt đang chờ của máy đó. Máy đã bị từ chối vẫn bị chặn.
+- Hệ thống vẫn không tự duyệt điện thoại. Lý do trên lượt: một nguồn `cham_cong.LY_DO_TB`. Ca chốt `thu_man_treo_913` (khung), `thu_cham_cong_703` (bench).
+
+## Đơn hàng Madeleine (anh Việt 01/01/2027, v1347)
 - Ô, màn "Đơn hàng" của Sales tên là "Đơn hàng Madeleine". Đường dẫn và mã ô QLDT giữ nguyên. Tên nội bộ, không đưa vào tin gửi khách. "Đơn mua hàng" không đổi.
 - Tin báo đơn web ghi "Đã vào Đơn hàng Madeleine" và link mở thẳng đúng đơn. Một nguồn `bao_du_tien.link_don_web`.
 - Đơn đã giao mà máy chưa lập được hoá đơn: màn Doanh số và tin 23:55 nêu mã đơn, lý do. Ca chốt `thu_go_pancake_1338` (khung và bench).

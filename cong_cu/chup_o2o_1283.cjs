@@ -9,8 +9,11 @@ const root = path.resolve(__dirname, '..');
 const doi = (k, m) => { const i = process.argv.indexOf('--' + k); return i < 0 ? m : process.argv[i + 1]; };
 const RA = doi('ra', '/tmp/o2o'), [W, H] = doi('khung', '390x844').split('x').map(Number), CONG = doi('cong', '8796');
 const url = 'http://127.0.0.1:' + CONG;
-const TC = [{nhom: 'Độ đường', lua_chon: ['Không đường', 'Ít đường', 'Bình thường', 'Nhiều đường'], mac_dinh: 'Bình thường'}];
-const DA = {nhom: 'Lượng đá', lua_chon: ['Không đá', 'Ít đá', 'Bình thường', 'Đá riêng'], mac_dinh: 'Bình thường'};
+const TC = [{nhom: 'Đường', lua_chon: ['Bình thường', '50% đường', '0% đường'], mac_dinh: 'Bình thường'}];
+const DA = {nhom: 'Đá', lua_chon: ['Bình thường', 'Đá riêng', '50% đá', '0% đá'], mac_dinh: 'Bình thường'};
+/* Cùng dạng bien_tap_menu.ghi_chu_pha trả về. */
+const DAM = {'Cà phê': ['Ít cà phê', 'Nhiều cà phê'], 'Trà': ['Ít trà', 'Đậm trà'], 'Matcha': ['Ít matcha', 'Đậm matcha']};
+const GC = g => (DAM[g] ? [{nhom: g + ' đậm nhạt', lua_chon: DAM[g], gc: 1}] : []).concat([{nhom: 'Đường để riêng', lua_chon: ['Đường riêng'], gc: 1}, {nhom: 'Mang đi', lua_chon: ['Mang đi'], gc: 1}]);
 const NUOC = ['Cà phê', 'Trà', 'Matcha', 'Cacao', 'Ice Cream - Kem'];
 const MO = ['Vỏ giòn nhiều lớp, nhân kem mịn, vị ngọt nhẹ.', 'Hương thơm dịu, hậu vị dài, hợp dùng cùng bánh nướng.'];
 function mau() {
@@ -29,7 +32,7 @@ function quay() {
   const nhom = [...new Set(nuoc.map(x => x.item_group))];
   return {cap_nhat: '2026-12-31 10:00:00', quay: [{ma: 'TCV', ten: 'The Vagabond Quận 1', ten_ngan: 'Quận 1', dia_chi: '9 Trần Cao Vân',
     mon: banh.map((x, i) => ({...chung(x), nhom: x.item_group, con: i % 5 === 3 ? 2 : 6 + i, mo_ta: MO[0]})),
-    do_uong: nuoc.map(x => ({...chung(x), nhom_goc: x.item_group, nhom_hien: x.item_group, tc: /Đá/.test(x.item_name) ? [DA].concat(TC) : TC, tp: ['T1', 'T2'], mo_ta: MO[1]})),
+    do_uong: nuoc.map(x => ({...chung(x), nhom_goc: x.item_group, nhom_hien: x.item_group, tc: [DA].concat(TC, GC(x.item_group)), tp: ['T1', 'T2'], mo_ta: MO[1]})),
     nhom_menu: [{ma: 'banh', ten: 'Bánh', loai: 'banh', so: banh.length}].concat(nhom.map(n => ({ma: n, ten: n, loai: 'nuoc', so: 1}))),
     hot: [nuoc[0], banh[0], nuoc[2], banh[2], nuoc[4]].filter(Boolean).map(x => x.name),
     topping: [{ma: 'T1', ten: 'Trân châu ô long', gia: 15000}, {ma: 'T2', ten: 'Sữa yến mạch', gia: 20000}],
@@ -43,7 +46,7 @@ function quay() {
   try {
     for (let i = 0; i < 80; i++) { try { await fetch(url + '/banh'); break; } catch (e) { await new Promise(r => setTimeout(r, 100)); } }
     br = await chromium.launch();
-    const c = await br.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 2, hasTouch: true, isMobile: W < 700, timezoneId: 'Asia/Ho_Chi_Minh'});
+    const c = await br.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 2, hasTouch: true, isMobile: W < 700, permissions: ['clipboard-write'], timezoneId: 'Asia/Ho_Chi_Minh'});
     await c.route('**/*', r => r.request().url().startsWith(url) ? r.continue() : r.abort());
     await c.route('**/files/**', r => { const f = path.join(process.env.VGB_ANH_THU || '/khong', path.basename(decodeURIComponent(new URL(r.request().url()).pathname))); return fs.existsSync(f) ? r.fulfill({path: f}) : r.fulfill({status: 404}); });
     const J = m => r => r.fulfill({json: {message: m}});
@@ -52,7 +55,7 @@ function quay() {
     const Q = quay();
     await c.route('**/api/method/vagabond.kiem_kho.con_tren_quay_web*', J(Q));
     let mo = 1;
-    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', r => J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: mo, gio: '7:00 - 22:00', gioi_thieu: 0})(r));
+    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*', r => J({ok: 1, diem: 'TCV', ten: 'Quận 1', ban: 'A5', mo_cua: mo, gio: '7:00 - 22:00', gioi_thieu: 0, wifi: mo ? {ten: 'Wifi Mẫu  Cửa Hàng', mk: 'mat  khaumau'} : null})(r));
     await c.route('**/api/method/vagabond.goi_y_mua.cap_quay*', J({bat: 1, toi_da: 4, nguong: 3, thanh_mien_phi: 0, cap: Q.quay[0].do_uong.slice(4, 8).map((m, i) => ({mon_goc: Q.quay[0].mon[1].ma, mon_goi_y: m.ma, ly_do_vn: 'Hợp dùng cùng', uu_tien: i})), ly_do_nhom: {'Bánh trên tủ': ['Ngon khi dùng cùng nước', ''], 'Đồ uống': ['Hợp dùng cùng bánh', '']}}));
     await c.route('**/api/method/vagabond.goi_mon_ban.goi', J({ok: 1, ma: 'GMB-THU-1', token: 'x'}));
     const p = await c.newPage(); const loi = []; p.on('pageerror', e => { loi.push(e.message); console.log('LỖI TRANG', e.message.slice(0, 400)); }); p.on('console', m => { if (/error|warn/.test(m.type()) && !/ERR_FAILED|404/.test(m.text())) console.log(m.text().slice(0, 300)); }); p.setDefaultTimeout(6000);
@@ -71,14 +74,28 @@ function quay() {
     await p.goto(url + '/web_moi/banh?diem=TCV&ban=A5&k=0123456789abcdef#/in-store');
     await p.waitForSelector('#storeLuoi [data-them]'); await p.waitForTimeout(700);
     await chup('1-mo-trang'); await do_('mo trang');
+    await p.click('#gbWifiNut'); await p.waitForSelector('#gbWifiBao');
+    /* Khách phải gõ lại hoặc nhấn giữ để chép: innerText là chữ khách thấy, hai dấu cách liền nhau không được gộp thành một. */
+    const wf = await p.evaluate(() => ['#gbWifiNut b', '#gbWifiMk', '#gbWifiBao'].map(k => document.querySelector(k).innerText));
+    if (wf[0] !== 'Wifi Mẫu  Cửa Hàng' || wf[1] !== 'mat  khaumau' || !wf[2].includes('Wifi Mẫu  Cửa Hàng')) { console.log('HỎNG wifi mất dấu cách', JSON.stringify(wf)); process.exitCode = 1; }
+    await chup('1b-wifi'); await do_('wifi');
     await p.locator('#ooNhom button').nth(3).click(); await p.waitForTimeout(900); await chup('2-danh-sach'); await do_('danh sach');
     const banh1 = p.locator('.oo-luoi [data-them="' + Q.quay[0].mon[1].ma + '"]').first();
     await banh1.scrollIntoViewIfNeeded(); await banh1.click(); await p.waitForTimeout(200);
     const uong = Q.quay[0].do_uong[0].ma; 
     const b = p.locator('.oo-luoi [data-them="' + uong + '"]').first();
-    if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForSelector('#gbChon.open'); await p.waitForTimeout(2600); await chup('3-chon-mon'); await do_('chon mon'); await p.click('#gbThemLy'); }
+    if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForSelector('#gbChon.open'); await p.waitForTimeout(2600); await chup('3-chon-mon'); await do_('chon mon');
+      for (const k of ['Đá=50% đá', 'Đường=50% đường', 'Đường để riêng=Đường riêng']) await p.click('#gbChon [data-tc="' + k + '"]');
+      await p.locator('#gbGhiChuLy').scrollIntoViewIfNeeded(); await chup('3b-ghi-chu-ly'); await do_('ghi chu ly'); await p.click('#gbThemLy'); }
     await p.waitForTimeout(2600); await chup('4-co-gio'); await do_('co gio');
     await p.click('#gbXemGio'); await chup('5-gio'); await do_('gio');
+    for (const k of ['Mang ra cùng lúc', 'Xin nước lọc']) await p.click('[data-gc="' + k + '"]');
+    await chup('5b-ghi-chu-gio'); await do_('ghi chu gio');
+    /* Bấm cộng món nước ở khối gợi ý: bảng chọn phải nằm trên giỏ. */
+    const gy = p.locator('#gyBan button').first();
+    if (await gy.count()) { await gy.click(); await p.waitForSelector('#gbChon.open'); await p.waitForTimeout(700); await chup('5c-chon-tu-goi-y'); await do_('chon tu goi y');
+      const tren = await p.evaluate(() => { const n = document.querySelector('#gbThemLy').getBoundingClientRect(); return !!document.elementFromPoint(n.x + n.width / 2, n.y + n.height / 2).closest('#gbChon'); });
+      console.log('bảng chọn nằm trên giỏ:', tren); await p.click('#gbThemLy'); await p.waitForTimeout(500); }
     await p.click('#gbGoi'); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, 0)); await chup('6-da-goi'); await do_('da goi');
     await p.click('#gbXemDon'); await chup('7-don-ban'); await do_('don ban'); await p.click('#gbDonTra'); await chup('10-thanh-toan'); await do_('thanh toan'); await p.click('#gbTra .gb-x'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('.gb-sheet.open .gb-x')?.click()); await p.waitForTimeout(300);
     await p.click('#gbChuongNut'); await chup('8-goi-nhan-vien'); await do_('goi nhan vien'); await p.click('#gbChuong .gb-x');

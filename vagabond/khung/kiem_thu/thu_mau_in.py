@@ -26,7 +26,7 @@ def _khai_bao():
 	dung("co khai chung tu thanh toan", "Vagabond - Chứng từ thanh toán" in mau_in.MAU_IN)
 	for ten, (tep, doctype) in mau_in.MAU_IN.items():
 		noi_dung = mau_in.doc_mau(tep)
-		dung("tep %s doc duoc va khong rong" % tep, len(noi_dung) > 500)
+		dung("tep %s doc duoc va khong rong" % tep, len(noi_dung) > 500 or "vgb_giay_" in noi_dung)
 		dung("mau %s co khai doctype" % ten, bool(doctype))
 
 
@@ -80,24 +80,30 @@ def _khong_co_tham_chieu():
 	dung("nhanh do co so tien", "doc.paid_amount" in khuc)
 
 
+def _to_chi(**them):
+	from vagabond import giay_noi_bo as gn
+
+	doc = {"name": "PC-GIA-1", "docstatus": 1, "paid_amount": 700000, "total_allocated_amount": 1000000}
+	d = {"dong": [{"ngay": "01/01/2027", "so": "0001", "nd": "Trả <hàng> mẫu", "tien": 1000000}], "chi_hoa_don": True, "nhan_ma": ("Mã nhà cung cấp", "Vendor code"),
+		"ma": "NC-GIA", "ten": "Nhà Mẫu", "ky": [], "bang_chu": "Bảy trăm nghìn đồng"}
+	return gn.chi_tien(doc, dict(d, **them))
+
+
 @ca("mau in: cot Noi dung phai in bien cua dong, khong bo trong")
 def _cot_noi_dung():
 	s = _mau()
-	dung("co o cot noi dung", 'class="nd"' in s)
-	i = s.find('<td class="nd">')
-	khuc = s[i:i + 90]
-	dung("cot noi dung in r.nd", "r.nd" in khuc)
-	la("so lan append vao bang", s.count('"nd":'), s.count("dong.append"))
+	la("so lan append vao bang", s.count('"nd":') - 1, s.count("dong.append"))
+	dung("dua noi dung tung dong vao khuon", '"nd": r.nd' in s)
+	t = _to_chi()
+	dung("noi dung hien tren to, da escape", "Trả &lt;hàng&gt; mẫu" in t)
+	dung("tong, tam ung, con lai", all(x in t for x in ("1.000.000", "-300.000", "700.000 đ")))
 
 
 @ca("mau in: nhan cot doi theo loai chung tu, khong cung nhac 'So hoa don'")
 def _nhan_cot():
-	s = _mau()
-	dung("co bien chi_hoa_don", "chi_hoa_don" in s)
-	dung("co nhan So chung tu", "Số chứng từ" in s)
-	# 22/08/2026 doi sang chinh ta "hoá đơn" cho khop 1245 cho khac trong
-	# repo; ban in cu lac mot minh mot kieu.
-	dung("van giu nhan So hoa don cho ca chi co hoa don", "Số hoá đơn" in s)
+	dung("mau truyen chi_hoa_don", '"chi_hoa_don": chi_hoa_don' in _mau())
+	dung("chi co hoa don", "Số hoá đơn" in _to_chi() and "Số chứng từ" not in _to_chi())
+	dung("co chung tu khac", "Số chứng từ" in _to_chi(chi_hoa_don=False) and "Số hoá đơn" not in _to_chi(chi_hoa_don=False))
 
 
 @ca("mau in: chi hoi Supplier va Customer, khong hoi bua bang khac")

@@ -149,7 +149,7 @@ _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 def _uuid_tu_ma(c, k, ma, don=None):
 	"""Mã món ghi vào đơn: sổ đơn ERP nhận thẳng mã món (v965). don là mã đơn đang sửa, không có thì là đơn mới.
 
-	v1338: danh mục Pancake không còn được hỏi nữa. Đơn lên từ hồi còn Pancake chỉ sửa món được sau khi máy chép nó về ERP."""
+	v1347: danh mục Pancake không còn được hỏi nữa. Đơn lên từ hồi còn Pancake chỉ sửa món được sau khi máy chép nó về ERP."""
 	if don and not cua_don.la_ma(don):
 		frappe.throw("Đơn %s lên từ hồi còn Pancake, máy đang chép về ERP. Chờ khoảng mười phút rồi bấm lại." % don, title="Đơn đang được chép về ERP")
 	return str(ma or "").strip()

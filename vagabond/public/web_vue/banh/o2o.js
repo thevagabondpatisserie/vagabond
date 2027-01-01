@@ -10,7 +10,7 @@ import * as T from '../kho/thuan.js';
 import {AnhMon} from './thanh-phan.js';
 import {BieuTuong} from './bieu-tuong.js';
 import {GoiTaiBan} from './goi-tai-ban.js';
-import {khoiO2O, cacNhiet, moTaCombo} from './kho-goi-ban.js';
+import {khoiO2O, cacNhiet, moTaCombo, LINK_CAI_DAT_WIFI} from './kho-goi-ban.js';
 
 /* Bánh còn từ mức này trở xuống mới ghi "Chỉ còn N": báo đúng lúc cần, không rối thẻ. */
 export const CON_IT = 3;
@@ -25,7 +25,7 @@ export const TheMonO2o = {
   template: `
 <article class="oo-the" :class="{lon: kieu==='lon', het: het}" :data-ma="m.ma">
   <div class="oo-khung">
-    <button type="button" class="oo-anh" :aria-label="t('o2o_xem_mon','Xem {ten}',{ten})" @click="gb.xemMon(m)"><anh-mon :src="m.anh"/></button>
+    <button type="button" class="oo-anh" :aria-label="t('o2o_xem_mon','Xem {ten}',{ten})" @click="gb.xemMon(m)"><anh-mon :src="m.anh" :nhe="gb.anhNhe(m.anh)"/></button>
     <span class="oo-nhan it" v-if="it">{{ t('o2o_chi_con','Chỉ còn {so}',{so: m.con}) }}</span>
     <span class="oo-nhan" v-else-if="tietKiem">{{ t('o2o_tiet_kiem','Tiết kiệm {tien}',{tien: tietKiem}) }}</span>
     <div class="oo-dem" v-if="goi" :class="{nhieu: sl > 0}">
@@ -68,12 +68,20 @@ export const ManO2o = {
     <button type="button" class="oo-chuong" id="gbChuongNut" v-if="gb.cheDo.value==='goi'" @click="gb.moChuong('')"><bieu-tuong ten="chuong"/><span>{{ t('goi_ban_chuong_nut','Gọi nhân viên') }}</span></button>
   </div>
   <div class="oo-dong" id="gbNgoaiGio" v-if="gb.cheDo.value==='dong'" role="status">{{ t('goi_ban_ngoai_gio','Quầy đang ngoài giờ mở cửa ({gio}). Quý khách xem món, quầy mở cửa thì gọi được.',{gio: G.ban.gio || ''}) }}</div>
-  <h1 class="oo-chao">{{ t('o2o_chao','Hôm nay Quý khách dùng gì?') }}</h1>
+  <h1 class="oo-chao">{{ t('o2o_chao','Lựa bánh gì đây cho tâm trạng hôm nay?') }}</h1>
   <div class="gb-tim oo-tim" id="gbTim">
     <bieu-tuong ten="kinhLup"/>
     <input id="gbTimO" type="search" enterkeyhint="search" autocomplete="off" :placeholder="t('goi_ban_tim','Tìm món, ví dụ trà lài, canelé')" :aria-label="t('goi_ban_tim','Tìm món, ví dụ trà lài, canelé')" v-model="S.timQuay">
     <button v-if="S.timQuay" type="button" class="gb-tim-xoa" :aria-label="t('goi_ban_tim_xoa','Xoá chữ tìm')" @click="S.timQuay=''"><bieu-tuong ten="dong"/></button>
   </div>
+  <section class="oo-wifi" id="gbWifi" v-if="wifi" :aria-label="t('o2o_wifi','Wifi')">
+    <button type="button" class="oo-wifi-nut" id="gbWifiNut" :aria-expanded="G.wifi.mo ? 'true' : 'false'" @click="gb.vaoWifi()"><bieu-tuong ten="wifi"/><span><b>{{ wifi.ten }}</b><small>{{ wifiMoi }}</small></span></button>
+    <div class="oo-wifi-chi" id="gbWifiChi" v-if="G.wifi.mo">
+      <p v-if="wifi.mk" class="oo-wifi-mk"><span>{{ t('o2o_wifi_mk','Mật khẩu') }}</span><b id="gbWifiMk">{{ wifi.mk }}</b></p>
+      <p role="status" id="gbWifiBao">{{ wifiBao }}</p>
+      <a v-if="gb.mayWifi==='android'" class="oo-wifi-mo" id="gbWifiCaiDat" :href="LINK_CAI_DAT_WIFI">{{ t('o2o_wifi_mo_cai_dat','Mở Cài đặt Wifi') }}</a>
+    </div>
+  </section>
   <goi-tai-ban :kho="kho" :tab="tab"/>
   <template v-if="qh">
     <nav class="oo-nhom" id="ooNhom" v-if="khoi.length > 1" :aria-label="t('o2o_nhom','Nhóm món')"><button v-for="k in khoi" :key="k.k" type="button" :data-nhom="k.k" :aria-pressed="String(k.k===dang)" @click="toi(k.k)">{{ k.ten }}</button></nav>
@@ -121,6 +129,17 @@ export const ManO2o = {
     }));
     onMounted(() => { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('scroll', cuon, {passive: true}); });
     onBeforeUnmount(() => { if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('scroll', cuon); });
-    return {gb, G, S, t, khoi, dang, toi};
+    /* Wifi của cửa hàng: máy chủ chỉ trả khi QR của bàn đúng và quầy đang mở. */
+    const wifi = computed(() => (G.ban && G.ban.wifi) || null);
+    const wifiMoi = computed(() => (wifi.value.mk ? (gb.mayWifi === 'android' ? t('o2o_wifi_bam_android', 'Chạm để chép mật khẩu và mở Cài đặt Wifi') : t('o2o_wifi_bam', 'Chạm để chép mật khẩu wifi'))
+      : t('o2o_wifi_bam_mo', 'Wifi không cần mật khẩu, chạm để xem cách vào')));
+    const wifiBao = computed(() => {
+      const w = wifi.value, ten = w.ten;
+      if (!w.mk) return t('o2o_wifi_chi_mo', 'Vào Cài đặt, Wifi, chọn {ten}.', {ten});
+      if (G.wifi.chep === 'loi') return t('o2o_wifi_chi_loi', 'Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.', {ten});
+      if (!G.wifi.chep) return '';
+      return t('o2o_wifi_chi', 'Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.', {ten});
+    });
+    return {gb, G, S, t, khoi, dang, toi, wifi, wifiMoi, wifiBao, LINK_CAI_DAT_WIFI};
   }
 };

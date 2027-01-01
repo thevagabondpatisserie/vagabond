@@ -1058,7 +1058,7 @@
       ['instagram', 'Instagram', 'https://instagram.com/...', AN], ['tiktok', 'TikTok', 'https://www.tiktok.com/@...', AN]];
     f.append(
       muc(1, 'Liên lạc'),
-      o('Số điện thoại', lh.dien_thoai, dat('dien_thoai'), {kieu: 'tel', ten: 'dien_thoai', goi: '0931 224 334', chu: 'Đổi ở đây là đổi ở đầu trang, chân trang, nút gọi và mọi câu nhắc gọi trên web.'}),
+      o('Số điện thoại', lh.dien_thoai, dat('dien_thoai'), {kieu: 'tel', ten: 'dien_thoai', goi: '0773 122 743', chu: 'Đổi ở đây là đổi ở đầu trang, chân trang, nút gọi và mọi câu nhắc gọi trên web.'}),
       o('Email', lh.email, dat('email'), {kieu: 'email', ten: 'email', goi: 'hello@thevagabondpatisserie.com', chu: 'Hiện ở chân trang. Vị trí tuyển dụng mới tự điền sẵn email này.'}),
       muc(2, 'Mạng xã hội'),
     );

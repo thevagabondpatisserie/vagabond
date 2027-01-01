@@ -537,8 +537,8 @@ def _():
 	for vao, ra in (("Cái đó k cần làm nữa", "Cái đó không cần làm nữa"), ("K cần em nhé", "Không cần em nhé"), ("Em ko phải bấm. Ko sao", "Em không phải bấm. Không sao"), ("làm k?", "làm không?"),
 			("vitamin K có ở kho", "vitamin K có ở kho"), ("mã KEM-k 12", "mã KEM-k 12"), ("kem khô", "kem khô"), ("Kho nhận đi", "Kho nhận đi"), ("còn 50 k", "còn 50 k")):
 		la(vao, T.du_chu_khong(vao), ra)
-	la("đường tự gửi", T.doc_tu_gui(_DU_HOI % "Em k cần đếm nữa", T.XUNG_ANH, _HOI_DEM), "Em không cần đếm nữa")
-	la("số tiền vẫn chặn", T.doc_tu_gui(_DU_HOI % "Em trả 50 k", T.XUNG_ANH, _HOI_DEM), "")
+	la("đường tự gửi", T.doc_tu_gui(_DU_HOI % "Em k cần đếm nữa", T.XUNG_ANH, _HOI_DEM)[0], "Em không cần đếm nữa")
+	la("số tiền vẫn chặn", T.doc_tu_gui(_DU_HOI % "Em trả 50 k", T.XUNG_ANH, _HOI_DEM)[0], "")
 
 
 @ca("v1222 chọn chat nhân viên: chỉ nhận khung Pancake trả về; khung đã chọn mà Pancake không trả nữa vẫn hiện để bỏ; đang tắt thì không tự gửi; đổi số Zalo thì xoá")
@@ -606,7 +606,7 @@ def _():
 		"Anh từ chối phiếu này", "Cho em nghỉ mai", "Ok em", "anh ok rồi", "Anh hứa tuần sau có", "Em bấm Duyệt giá. Anh duyệt phiếu kia rồi")
 	for x in CAM:
 		dung("chặn: " + x, T.nhay_cam(x))
-		la("mô hình soạn ra thì bỏ: " + x, T.doc_tu_gui(_DU_HOI % x, "", _HOI_DEM), "")
+		la("mô hình soạn ra thì bỏ: " + x, T.doc_tu_gui(_DU_HOI % x, "", _HOI_DEM)[0], "")
 	DI = ("Em mở phiếu, bấm Duyệt giá", "Bấm Duyệt không được thì tải lại màn", "Vào mục Chờ duyệt, bấm vào phiếu", 'Bấm nút "Duyệt giá", cao quá thì bấm "Chưa đồng bộ"', "Mở bằng trình duyệt Chrome",
 		"Đếm xong bấm Chốt phiếu", "Anh chờ số của em", "App mới lên, em thử màn Kho")
 	for x in DI:
@@ -617,7 +617,7 @@ def _():
 	ma = _them(kho, "Người Giả A", CAM[0], None)
 	cu = _them(kho, "Người Giả A", "câu thường", None)
 	# Dòng đã nằm sẵn trong hàng đợi với câu cam kết (thêm từ bản lọc cũ): lúc gửi vẫn phải chặn.
-	with um.patch.object(T, "nhay_cam", lambda chu: False):
+	with um.patch.object(T, "nhay_cam", lambda chu: False), um.patch.object(H, "_ro_viec", lambda chu: None):
 		san = _them(kho, "Người Giả A", CAM[2], None)
 	la("lúc thêm", [kho.hen[x]["trang_thai"] for x in (ma, cu, san)], [T.CHO_DUYET, T.DA_DUYET, T.DA_DUYET])
 	for i in (1, 2, 3):
@@ -827,3 +827,168 @@ def _():
 	for chu, mong in (("Đếm bánh ở đâu", True), ("dem banh o dau", True), ("Anh ơi em không mở được màn này", True), ("chỉ em với", True), ("ok?", True), ("dạ anh", False), ("dễ huông", False), ("", False), ("Tuyệt vời", False)):
 		la("đang hỏi: " + chu, T.co_hoi(chu), mong)
 	la("chưa có câu nào của giám đốc thì cả cuộc là đang chờ", T.loi_nguoi("A", 0, [{"ra": 0, "ai": "B", "chu": "x"}]).split("<dang_cho>")[1].count("B: x"), 1)
+
+
+GOC = "https://app.vi-du.test"
+MA_DON = "DMH-261201-000001"
+LINK_DON = GOC + "/don-mua-hang?mo=" + MA_DON
+DAI_BA_CAU = "Em mở màn Kiểm bánh. Bấm Thêm món. Xong bấm Lưu."
+
+
+def _goc():
+	from vagabond import lien_ket_app
+	return um.patch.multiple(lien_ket_app, goc_app=lambda: GOC, may_cua_site=lambda: {"app.vi-du.test"})
+
+
+@ca("v1324 anh Việt 31/12/2026: câu nhắn thay phải nói đúng việc phải làm; được nói phiếu đang chờ người nhận duyệt, KHÔNG được duyệt thay; tin đến có chữ duyệt vẫn để giám đốc")
+def _():
+	for chu in ("Phiếu DMH-261201-000001 đang chờ chị duyệt", "Hồ sơ còn chờ kế toán duyệt", "Đơn này đang chờ duyệt", "Phiếu đợi em duyệt nhé"):
+		la("gửi được: " + chu, (T.cau_nhay(chu), T.tu_quyet(chu), T.noi_chung(chu)), (False, False, False))
+		la("tin đến thì vẫn để giám đốc: " + chu, T.nhay_cam(chu), True)
+	for chu in ("Anh duyệt rồi", "Phiếu này duyệt nhé", "Phiếu không còn chờ duyệt", "Hết chờ duyệt rồi em", "Khỏi chờ chị duyệt", "Phiếu chờ duyệt xong rồi", "Khong can chờ duyệt", "cho em duyet", "cho em duyệt",
+			"Phiếu đang chờ chị duyệt. Anh đồng ý", "Đang chờ chị duyệt lương", "Đang chờ chị duyệt 500.000 đ", "Đang chờ anh duyệt", "Chờ chị duyệt, anh đã duyệt phần anh"):
+		la("vẫn chặn: " + chu, T.cau_nhay(chu), True)
+	for chu, mong in (("Có phiếu đang chờ chị", True), ("Có phiếu đang chờ chị nhé", True), ("Hoá đơn này chờ em xử lý", True), ("Đơn DMH-261201-000001 đang chờ chị", True), ("Phiếu đang chờ chị duyệt", False),
+			("Đơn chờ em nhận hàng", False), ("Anh chờ em ở quầy", False), ("Phiếu chờ em ghi sổ", False)):
+		la("nói chung chung: " + chu, T.noi_chung(chu), mong)
+
+
+@ca("v1324 anh Việt 01/01/2027: mỗi tin một hai câu, cho link khi cần; nhận đúng câu dài, link thừa, link giữa câu")
+def _():
+	for chu in ("Em mở màn Kiểm bánh", "Chụp tờ công thức bánh dâu TOCHIGI 5.0 nhé", "Đơn %s đang chờ em nhận hàng. Nhận xong nhắn anh nhé" % MA_DON, "Em bấm Lưu... rồi in lại", "Cân 1.5 kg bột, 2.000 g đường", "1. Mở màn A\n2. Bấm Lưu",
+			"x" * 200, "Em nhận hàng nhé " + LINK_DON, "Em nhận hàng nhé. Xong nhắn anh.\n" + LINK_DON + ".", "x" * 200 + " " + LINK_DON):
+		la("đúng khuôn: " + chu[:60], T.loi_ngan(chu), "")
+	for chu, mong in (("Xem %s rồi nhận hàng" % LINK_DON, "có link không nằm ở cuối"), ("Xem %s %s" % (LINK_DON, LINK_DON), "có nhiều hơn một link"), (LINK_DON, "chỉ có link, chưa nói việc phải làm"),
+			(DAI_BA_CAU, "dài quá 2 câu"), (DAI_BA_CAU + " " + LINK_DON, "dài quá 2 câu"), ("Mở màn A\nBấm Thêm\nBấm Lưu", "dài quá 2 câu"), ("Được! Em làm đi? Nhớ lưu\u2026", "dài quá 2 câu"), ("x" * 201, "dài quá 200 chữ cái")):
+		la("sai khuôn: " + chu[:60], T.loi_ngan(chu), mong)
+	for luat in (T.LUAT_TU_GUI, T.LUAT_SOAN_ZALO):
+		la("lời dặn mô hình: ngắn, một link, bình tĩnh", [x in luat for x in ("nhiều nhất HAI câu", "Nhiều nhất MỘT link", "không dấu chấm than", "không tự quyết")], [True] * 4)
+
+
+@ca("v1324 máy tự trả lời ngắn, link khi cần: link đúng phiếu thì gửi, không link vẫn gửi; dài hay link sai chỗ thì soạn lại một lần; link lạ, mã lạ, link phiếu khác, nói chung chung thì KHÔNG gửi")
+def _():
+	hoi = "Đơn %s giờ sao anh" % MA_DON
+	ngan = "Đơn %s đang chờ em nhận hàng" % MA_DON
+	tl = lambda x: json.dumps({"cau_hoi": hoi, "du": True, "tra_loi": x}, ensure_ascii=False)  # noqa: E731
+	for viec, ai, gui, lan in (
+			("không link vẫn gửi", [tl(ngan)], [ngan], 1),
+			("link đúng phiếu, bỏ dấu chấm sau link", [tl(ngan + " " + LINK_DON + ".")], [ngan + " " + LINK_DON], 1),
+			("link giữa câu rồi soạn lại", [tl("Xem %s rồi nhận hàng" % LINK_DON), tl(ngan)], [ngan], 2),
+			("dài rồi soạn lại", [tl(DAI_BA_CAU), tl("Em mở màn Kiểm bánh")], ["Em mở màn Kiểm bánh"], 2),
+			("hai lần đều dài", [tl(DAI_BA_CAU), tl(DAI_BA_CAU), "s"], [], 2),
+			("soạn lại thì không chắc", [tl(DAI_BA_CAU), '{"du": false}', "s"], [], 2),
+			("soạn lại lại duyệt thay", [tl(DAI_BA_CAU), tl("Anh duyệt rồi"), "s"], [], 2),
+			("link tự ghép", [tl("Em nhận hàng nhé " + GOC + "/don-mua-hang?mo=DMH-261201-000009"), "s"], [], 1),
+			("link ngoài", [tl(ngan + " https://vi-du-la.test/x"), "s"], [], 1),
+			("phiếu không có trong cuộc chat", [tl("Đơn DMH-261201-000009 đang chờ em nhận hàng"), "s"], [], 1),
+			("nói chung chung", [tl("Đơn %s đang chờ em" % MA_DON), "s"], [], 1)):
+		kho = KhoHen()
+		kho.phieu = {("Purchase Order", MA_DON)}
+		_la_nv(kho, _cuoc(kho, [_tin("a1", hoi)]))
+		kho.ai = [HOI % ""] + ai
+		with _goc():
+			nd = _quet_ghi(kho)[0] + _quet_ghi(kho, 5)[0]
+		goi = [x[1] for x in nd if x[0] == T.LUAT_TU_GUI]
+		la(viec, ([x[1] for x in kho.gui], len(goi)), (gui, lan))
+		dung("mô hình nhận link đúng phiếu", "<lien_ket>\n%s: %s\n</lien_ket>" % (MA_DON, LINK_DON) in goi[0])
+		if lan == 2:
+			la("%s: lượt hai có lý do" % viec, ("bị loại vì" in goi[0], "bị loại vì" in goi[1]), (False, True))
+	hai = "DMH-261201-000002"
+	la("link của phiếu khác với phiếu đang nhắc", [T.loi_link("Em nhận đơn %s nhé %s" % (m, LINK_DON), {MA_DON: LINK_DON, hai: GOC + "/x"}, [MA_DON + " " + hai]) for m in (hai, MA_DON)], [True, False])
+	for ma in ("VGB-PQ-270101-000099", "BD-26-12-10608", "YCNS-27-01-00001", "VGB2612E0099", "SINV_000099", "101001", "DMH-261201-000009", "DMH-261201-000001-1"):
+		cau = "Em mở %s rồi bấm In nhé" % ma
+		la("Codex #1387: mã không có trong nguồn thì không gửi, có thì gửi: " + ma, [T.loi_link(cau, {}, n) for n in (["Em gửi báo giá ở màn nào anh " + MA_DON], ["Mã %s." % ma.lower()], [GOC + "/x/" + ma])], [True, False, True])
+		la("qua cả đường tự gửi: " + ma, T.doc_tu_gui(json.dumps({"cau_hoi": "In ở màn nào anh", "du": True, "tra_loi": cau}), "", [{"ra": 0, "ai": "A", "chu": "In ở màn nào anh"}]), ("", ""))
+	for cau in ("Nộp trước 05/01/2027", "Cân 2.000 g bột, 250 g đường", "Mở màn v3 nhé", "10:30 ra lò"):
+		la("số thường không bị chặn: " + cau, T.loi_link(cau, {}, [""]), False)
+	lk2 = GOC + "/don-mua-hang?mo=" + hai
+	cu = [{"ra": 0, "ai": "A", "chu": "Đơn kia đâu anh"}, {"ra": 1, "ai": "B", "chu": "Xem " + lk2}, {"ra": 0, "ai": "A", "chu": hoi}]
+	for viec, cau, mong in (("nhắc A mà link B", ngan + " " + lk2, ""), ("không nhắc mã, link B", "Em nhận hàng nhé " + lk2, ""), ("link A", ngan + " " + LINK_DON, ngan + " " + LINK_DON), ("không nhắc mã, link A", "Em nhận hàng nhé " + LINK_DON, "Em nhận hàng nhé " + LINK_DON)):
+		la("Codex #1387: link phiếu cũ trong cuộc chat, " + viec, T.doc_tu_gui(tl(cau), "", cu, {MA_DON: LINK_DON})[0], mong)
+	la("link có trong sổ tay, trong cuộc chat thì được", T.loi_link("Em xem " + GOC + "/huong-dan", {}, ["", "Mở: " + GOC + "/huong-dan."]), False)
+	la("link chỉ trùng phần đầu với nguồn thì không", T.loi_link("Em xem " + GOC + "/huong", {}, [GOC + "/huong-dan"]), True)
+
+
+@ca("v1324 link phiếu: phiếu có thật, màn mở thẳng được mới có link; chưa có địa chỉ app thì không; mỗi màn trong bảng có thật và đọc ?mo=")
+def _():
+	import glob
+	import os
+
+	from vagabond import lien_ket_app
+	kho = KhoHen()
+	with _g(kho), _goc():
+		la("phiếu không có thật, mã lạ thì không có link", Z._lien_ket([{"chu": MA_DON + " PXD-261201-000001"}]), {})
+		kho.phieu = {("Purchase Order", MA_DON)}
+		la("mã gõ thường, lặp lại", Z._lien_ket([{"chu": MA_DON.lower()}, {"chu": MA_DON}]), {MA_DON: LINK_DON})
+	with _g(kho), um.patch.object(lien_ket_app, "goc_app", lambda: 1 / 0):
+		la("không có địa chỉ app thì không có link", Z._lien_ket([{"chu": MA_DON}]), {})
+	la("mã trong link không tính là nhắc phiếu", T.ma_phieu(LINK_DON), [])
+	goc = os.path.dirname(lien_ket_app.__file__)
+	ma = "\n".join(open(x, encoding="utf-8").read() for x in glob.glob(os.path.join(goc, "public/js/bep/*.js")))
+	for tien_to, (_loai, man) in T.MAN_PHIEU.items():
+		dung("%s: màn đọc ?mo=" % tien_to, "location.pathname, '%s')" % man in ma or "!== '%s') return null" % man in ma)
+
+
+@ca("v1324 tài khoản soạn: tin dài, link thừa hay nói chung chung thì trả lại để viết lại, không thành bản chờ; đúng khuôn, có hay không có link, thì gửi; mỗi đoạn xét riêng")
+def _():
+	kho = KhoHen()
+	_khung(kho, "Người Giả A")
+	_chon(kho, "Người Giả A")
+	for viec, chu, chua in (("hai link", "Em nhận hàng nhé %s %s" % (LINK_DON, LINK_DON), "một link"), ("ba câu", DAI_BA_CAU, "2 câu"), ("quá dài", "x" * 201, "200"), ("chung chung", "Đơn %s đang chờ em" % MA_DON, "việc phải làm"),
+			("đoạn hai dài", "Em nhận hàng nhé\n\n" + DAI_BA_CAU, "2 câu")):
+		r = _thu(_them, kho, "Người Giả A", chu, None)
+		la("đưa tin vào, " + viec, (r[0], chua in r[1]), ("loi", True))
+		if "\n\n" not in chu:
+			with _g(kho, MAY, (H.VAI_SOAN,)):
+				la("trả lời câu hỏi, " + viec, chua in _thu(H.tra_loi, "x", "y", chu)[1], True)
+	la("không thành bản chờ", len(kho.hen), 0)
+	for duoi in ("", " " + LINK_DON + "."):
+		ma = _them(kho, "Người Giả A", "Đơn %s đang chờ em duyệt%s" % (MA_DON, duoi), None)
+		la("đúng khuôn thì gửi thẳng", kho.hen[ma]["trang_thai"], T.DA_DUYET)
+		_quet(kho, 1)
+	la("đã gửi, sau link không có dấu chấm", [x[1] for x in kho.gui], ["Đơn %s đang chờ em duyệt" % MA_DON, "Đơn %s đang chờ em duyệt %s" % (MA_DON, LINK_DON)])
+
+
+@ca("v1324 Codex #1387: tin tự gửi đã xếp từ bản cũ mà dài, link thừa hay nói chung chung thì không đoạn nào đi, về chờ soạn lại; đúng khuôn thì gửi đúng một lần; tin giám đốc đã duyệt vẫn đi")
+def _():
+	for viec, sai in (("ba câu", DAI_BA_CAU), ("hai link", "Xem %s %s" % (LINK_DON, LINK_DON)), ("chung chung", "Đơn %s đang chờ em" % MA_DON)):
+		kho = KhoHen()
+		_khung(kho, "Người Giả A")
+		_chon(kho, "Người Giả A")
+		with um.patch.object(H, "_ro_viec", lambda *a: None):
+			ma = _them(kho, "Người Giả A", "Em nhận hàng nhé\n\n" + sai, None)
+		_quet(kho, 1)
+		_quet(kho, 5)
+		with _g(kho):
+			nd = Z._mo(kho.hen[ma]["kin"], CHU)
+		la("tin hẹn, " + viec, (kho.gui, kho.hen[ma]["trang_thai"], nd["tu"], "Chưa gửi vì tin" in nd["loi"]), ([], T.CHO_DUYET, 0, True))
+		with _g(kho):
+			kho.hen[ma].update(trang_thai=T.DA_DUYET)
+		_quet(kho, 6)
+		la("giám đốc đã duyệt thì vẫn đi, " + viec, [x[1] for x in kho.gui], ["Em nhận hàng nhé", sai])
+		kho = KhoHen()
+		ten = _cuoc(kho, [_tin("a1", "Đơn này sao anh")])
+		_la_nv(kho, ten)
+		kho.ai = [HOI % "", '{"du": false}', "s"]
+		_quet(kho, 1)
+		_quet(kho, 3)
+		for cau, gui in ((sai, []), ("Em nhận hàng nhé", ["Em nhận hàng nhé"])):
+			with _g(kho):
+				d = kho.dong[ten]
+				d.update(trang_thai=T.CHO_DUYET, muc=T.TRA_LOI, kin=Z._dong(dict(Z._mo(d["kin"], CHU), soan=cau, tu=1), CHU))
+			kho.ai = []
+			_quet(kho, 5)
+			_quet(kho, 6)
+			la("câu trả lời, %s: %s" % (viec, cau[:20]), [x[1] for x in kho.gui], gui)
+
+
+@ca("v1324 câu hỏi cũ đã đáp, qua nhiều lượt nói chuyện khác, nhân viên chỉ dạ một tiếng thì máy im và không gọi mô hình soạn câu tự gửi")
+def _():
+	hoi = "Khai mã mới hay thêm kích thước vào mã cũ vậy anh"
+	for da in ("dạ", "Dạ anh", "dạ vâng ạ"):
+		kho = KhoHen()
+		_la_nv(kho, _cuoc(kho, [_tin("a1", hoi, 9000), _tin("a2", "Thêm vào mã cũ em nhé", 8900, ra=1), _tin("a3", "Dạ, còn túi giấy sao anh", 5000), _tin("a4", "Để anh hỏi kho", 4900, ra=1),
+			_tin("a5", "[Video]", 3000, ra=1), _tin("a6", "dễ huông", 2900), _tin("a7", "Mai em ghé kho nhé", 600, ra=1), _tin("a8", da, 300)]))
+		kho.ai = [HOI % "Tạo mã thế nào", json.dumps({"cau_hoi": hoi, "du": True, "tra_loi": "Bước 1"}, ensure_ascii=False), "s"]
+		nd = _quet_ghi(kho)[0] + _quet_ghi(kho, 5)[0]
+		la(da, (kho.gui, sum(x[0] == T.LUAT_TU_GUI for x in nd)), ([], 0))

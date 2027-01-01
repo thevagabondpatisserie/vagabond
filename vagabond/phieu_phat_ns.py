@@ -10,6 +10,7 @@ gửi ý kiến. Phiếu nằm chung màn Biến động nhân sự (bien_dong_n
 """
 
 import datetime
+import json
 
 CHO, DUYET, TU_CHOI, HUY = "Chờ duyệt", "Đã duyệt", "Từ chối", "Đã huỷ"
 MAU = {CHO: "y", DUYET: "g", TU_CHOI: "r", HUY: "x"}
@@ -28,6 +29,10 @@ LOI = (
 )
 TEN_LOI = tuple(k for k, _m in LOI)
 NGAY_GOI_Y = 14
+# v1329 (anh Việt 31/12/2026): danh sách lỗi và mức gợi ý sửa ở Cài đặt nhân sự, không phải chờ bản mới.
+HE_THONG = (MUON, SOM, NGHI, KHAC)   # tên này máy dùng để gợi ý hoặc xét trùng nên không đổi, không xoá
+MUON_TU, SOM_TU = 5, 0
+PHUT_TOI_DA, LOI_TOI_DA, TEN_DAI, MO_DAI = 240, 40, 60, 140
 
 
 # ------------------------------------------------------------- thuần
@@ -43,11 +48,86 @@ def _ngay(v):
 		return None
 
 
-def kiem(du, hom_nay):
+def _phut(v, mac_dinh):
+	"""THUẦN: 0 là số người dùng đã chọn, chỉ ô chưa khai hoặc hỏng mới về mặc định."""
+	try:
+		n = int(v)
+	except (TypeError, ValueError):
+		return mac_dinh
+	return n if 0 <= n <= PHUT_TOI_DA else mac_dinh
+
+
+def lay_cd(tho):
+	"""THUẦN: cài đặt đang áp, gộp mặc định. Lỗi hệ thống luôn có mặt; "Lỗi khác" luôn dùng được và đứng cuối."""
+	tho = tho if isinstance(tho, dict) else {}
+	mo_goc, ds, co = dict(LOI), [], set()
+	goc = tho.get("loi") if isinstance(tho.get("loi"), list) else [{"ten": k, "mo": m, "dung": 1} for k, m in LOI]
+	for x in goc + [{"ten": k, "mo": mo_goc[k], "dung": 1} for k in HE_THONG]:
+		ten = str((x or {}).get("ten") or "").strip()
+		if not ten or ten.lower() in co:
+			continue
+		co.add(ten.lower())
+		ds.append({"ten": ten, "mo": str(x.get("mo") or "").strip(), "dung": 1 if ten == KHAC or x.get("dung") else 0, "he_thong": 1 if ten in HE_THONG else 0})
+	return {"loi": [x for x in ds if x["ten"] != KHAC] + [x for x in ds if x["ten"] == KHAC], "muon_tu": _phut(tho.get("muon_tu"), MUON_TU),
+		"som_tu": _phut(tho.get("som_tu"), SOM_TU), "goi_y_nghi": 1 if tho.get("goi_y_nghi") is None or tho.get("goi_y_nghi") else 0}
+
+
+def kiem_cd(du):
+	"""THUẦN: (câu lỗi, khối để ghi). Màn luôn gửi đủ khối; thiếu ô thì chặn, không tự điền mặc định đè lên cài đặt cũ."""
+	du = du if isinstance(du, dict) else {}
+	if not isinstance(du.get("loi"), list) or any(k not in du for k in ("muon_tu", "som_tu", "goi_y_nghi")):
+		return "Thiếu dữ liệu cài đặt. Mở lại màn rồi lưu.", None
+	if len(du["loi"]) > LOI_TOI_DA:
+		return "Tối đa %d lỗi." % LOI_TOI_DA, None
+	ds, co = [], set()
+	for x in du["loi"]:
+		x = x if isinstance(x, dict) else {}
+		ten, mo = " ".join(str(x.get("ten") or "").split()), " ".join(str(x.get("mo") or "").split())
+		if not ten:
+			return "Có lỗi chưa ghi tên.", None
+		if len(ten) > TEN_DAI:
+			return "Tên lỗi dài tối đa %d chữ: %s" % (TEN_DAI, ten[:30]), None
+		if len(mo) > MO_DAI:
+			return "Dòng giải thích của %s dài tối đa %d chữ." % (ten, MO_DAI), None
+		if ten.lower() in co:
+			return "Hai lỗi trùng tên: %s." % ten, None
+		co.add(ten.lower())
+		ds.append({"ten": ten, "mo": mo, "dung": 1 if x.get("dung") else 0})
+	thieu = [k for k in HE_THONG if k not in {x["ten"] for x in ds}]
+	if thieu:
+		return "Không đổi tên hay xoá được lỗi %s vì hệ thống dùng để gợi ý. Không cần thì tắt." % thieu[0], None
+	ra = {"loi": ds, "goi_y_nghi": 1 if du["goi_y_nghi"] else 0}
+	for k, ten in (("muon_tu", "đi muộn"), ("som_tu", "về sớm")):
+		n = _phut(du[k], None)
+		if n is None or str(du[k]).strip() != str(n):
+			return "Số phút %s là số nguyên từ 0 tới %d." % (ten, PHUT_TOI_DA), None
+		ra[k] = n
+	return "", ra
+
+
+def loi_dang_dung(cd):
+	"""THUẦN: danh sách lỗi cho người lập phiếu chọn."""
+	return [x for x in cd["loi"] if x["dung"]]
+
+
+def cau_goi_y(cd):
+	"""THUẦN: dòng giải thích trên thẻ gợi ý, nói đúng mức đang cài."""
+	bat, ra = {x["ten"] for x in loi_dang_dung(cd)}, []
+	if MUON in bat:
+		ra.append("đi muộn trên %d phút" % cd["muon_tu"] if cd["muon_tu"] else "đi muộn")
+	if SOM in bat:
+		ra.append("về sớm trên %d phút" % cd["som_tu"] if cd["som_tu"] else "về sớm")
+	if NGHI in bat and cd["goi_y_nghi"]:
+		ra.append("có lịch mà không chấm công")
+	cau = ", ".join(ra)
+	return cau[:1].upper() + cau[1:] + " trong %d ngày qua, không có đơn" % NGAY_GOI_Y if ra else ""
+
+
+def kiem(du, hom_nay, ten_loi=TEN_LOI):
 	"""THUẦN: (lỗi, giá trị) của một phiếu sắp lập. Sự việc bắt buộc để nhân viên đọc hiểu được."""
 	du = du or {}
 	ngay, loi, mo_ta = _ngay(du.get("ngay")), str(du.get("loi") or "").strip(), str(du.get("mo_ta") or "").strip()[:500]
-	if loi not in TEN_LOI:
+	if loi not in ten_loi:
 		return "Chọn lỗi trong danh sách.", None
 	if not ngay:
 		return "Chọn ngày xảy ra.", None
@@ -89,23 +169,26 @@ def kiem_xu_ly(tt, viec, ke_toan, nguoi_lap, chinh_minh):
 	return "Phiếu đang %s, không huỷ được." % tt, None
 
 
-def loi_tu_ca(t):
+def loi_tu_ca(t, cd=None):
 	"""THUẦN: các lỗi hệ thống thấy từ một ca đã tính (cham_cong.tinh_ca): [(lỗi, câu sự việc)].
 	Giờ xin đi muộn, về sớm đã duyệt và phút cho phép đã trừ sẵn. Quên chấm có luật riêng nên bỏ qua."""
-	k = (t or {}).get("k")
+	cd = cd or lay_cd({})
+	bat, k = {x["ten"] for x in loi_dang_dung(cd)}, (t or {}).get("k")
 	if k == "nghi_khong_phep":
+		if NGHI not in bat or not cd["goi_y_nghi"]:
+			return []
 		return [(NGHI, "Có lịch %s nhưng không vào ca, không có đơn xin nghỉ.")]
 	if k not in ("di_muon", "ve_som"):
 		return []
 	ra = []
-	if int(t.get("muon") or 0) > 0:
+	if MUON in bat and int(t.get("muon") or 0) > cd["muon_tu"]:
 		ra.append((MUON, "Vào ca %%s trễ %d phút, không có đơn xin đi muộn." % int(t["muon"])))
-	if int(t.get("som") or 0) > 0:
+	if SOM in bat and int(t.get("som") or 0) > cd["som_tu"]:
 		ra.append((SOM, "Ra ca %%s sớm %d phút, không có đơn xin về sớm." % int(t["som"])))
 	return ra
 
 
-def loc_goi_y(ca_tinh, co_don, phieu):
+def loc_goi_y(ca_tinh, co_don, phieu, cd=None):
 	"""THUẦN: gợi ý lập phiếu. ca_tinh: [(dòng lịch, ca đã tính)]; co_don: mã lịch còn đơn chờ duyệt;
 	phieu: phiếu đã có, mọi trạng thái (đã từ chối, đã huỷ thì cũng không gợi ý lại việc đó)."""
 	co_lich = {(p.get("lich_ca"), p.get("loi")) for p in phieu or [] if p.get("lich_ca")}
@@ -114,7 +197,7 @@ def loc_goi_y(ca_tinh, co_don, phieu):
 	for r, t in ca_tinh or []:
 		if r.get("name") in co_don:
 			continue
-		for loi, cau in loi_tu_ca(t):
+		for loi, cau in loi_tu_ca(t, cd):
 			ngay = str(r.get("ngay"))[:10]
 			if (r.get("name"), loi) in co_lich or (r.get("nhan_vien"), ngay, loi) in co_ngay:
 				continue
@@ -145,6 +228,58 @@ F = ["name", "trang_thai", "ho_so", "nhan_vien", "ho_ten", "bo_phan", "ten_bo_ph
 def _bd():
 	from vagabond import bien_dong_ns
 	return bien_dong_ns
+
+
+def _cd_tho(khoa=False):
+	"""(khối cài đặt thô, số bản). khoa: đọc bản mới nhất và giữ dòng tới hết giao dịch, cho nơi ghi."""
+	r = dict(frappe.db.sql("select field, value from `tabSingles` where doctype=%s and field in ('phieu_phat', 'ban_phieu_phat')"
+		+ (" for update" if khoa else ""), _bd()._cc().DT_CD))
+	try:
+		tho = json.loads(r.get("phieu_phat") or "{}")
+	except ValueError:
+		tho = {}
+	return tho, int(r.get("ban_phieu_phat") or 0)
+
+
+def _cd():
+	return lay_cd(_cd_tho()[0])
+
+
+def _kiem_cai_dat():
+	if not _bd()._cc().la_cai_dat_ns():
+		frappe.throw("Cài đặt phiếu phạt chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
+
+
+@frappe.whitelist()
+def cai_dat_xem():
+	_kiem_cai_dat()
+	tho, ban = _cd_tho()
+	return {"cd": lay_cd(tho), "ban": ban}
+
+
+@frappe.whitelist(methods=["POST"])
+def cai_dat_luu(du_lieu=None, ban=None):
+	"""Lưu cả khối. ban: số bản lúc mở màn; người khác vừa lưu thì báo mở lại, không ghi đè."""
+	_kiem_cai_dat()
+	cc = _bd()._cc()
+	loi, moi = kiem_cd(_bd()._j(du_lieu, {}))
+	if loi:
+		frappe.throw(loi)
+	if not frappe.db.sql("select get_lock('vgb_cai_dat_phieu_phat', 10)")[0][0]:
+		frappe.throw("Đang có người lưu cài đặt phiếu phạt. Đợi vài giây rồi bấm lại.")
+	try:
+		tho, so = _cd_tho(khoa=True)
+		if str(ban if ban is not None else "") != str(so):
+			frappe.throw("Cài đặt vừa được người khác lưu. Mở lại màn rồi sửa tiếp.")
+		cu, sau = lay_cd(tho), lay_cd(moi)
+		if cu != sau:
+			frappe.db.set_single_value(cc.DT_CD, {"phieu_phat": json.dumps(moi, ensure_ascii=False), "ban_phieu_phat": so + 1})
+			doi = {k: {"cu": cu[k], "moi": sau[k]} for k in sau if cu[k] != sau[k]}
+			frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": cc.DT_CD, "reference_name": cc.DT_CD,
+				"content": frappe.utils.escape_html("Sửa cài đặt phiếu phạt: " + json.dumps(doi, ensure_ascii=False)[:5000])}).insert(ignore_permissions=True)
+	finally:
+		frappe.db.sql("select release_lock('vgb_cai_dat_phieu_phat')")
+	return cai_dat_xem()
 
 
 def _nv_cua_toi():
@@ -178,7 +313,7 @@ def dong_man(vai, pv, tu=None, den=None):
 def chon():
 	"""Danh mục lỗi cho màn lập phiếu."""
 	_bd()._kiem_xem()
-	return {"loi": [{"k": k, "mo": m} for k, m in LOI], "hom_nay": str(_bd()._hom_nay())}
+	return {"loi": [{"k": x["ten"], "mo": x["mo"]} for x in loi_dang_dung(_cd())], "hom_nay": str(_bd()._hom_nay())}
 
 
 @frappe.whitelist()
@@ -188,12 +323,13 @@ def goi_y():
 	vai, pv = _bd()._kiem_xem()
 	from vagabond import onboard as ob_m
 	if _bd().chi_xem(vai, _bd()._cc().la_ke_toan_gd(vai), ob_m.pns_thao_tac_duoc(vai)):
-		return {"dong": []}
-	return {"dong": lam_goi_y(pv)}
+		return {"dong": [], "cau": ""}
+	cd_pp = _cd()
+	return {"dong": lam_goi_y(pv, cd_pp=cd_pp), "cau": cau_goi_y(cd_pp)}
 
 
-def lam_goi_y(pv, chi_ma=None, cd=None, bay_gio=None):
-	"""chi_ma, cd, bay_gio: ca bench truyền dòng lịch và cài đặt của ca."""
+def lam_goi_y(pv, chi_ma=None, cd=None, bay_gio=None, cd_pp=None):
+	"""chi_ma, cd, bay_gio, cd_pp: ca bench truyền dòng lịch và cài đặt của ca."""
 	from vagabond import ho_so_nhan_su as hs_m, yeu_cau_ns as yc
 	cc = _bd()._cc()
 	bg = bay_gio or cc._bay_gio()
@@ -213,7 +349,7 @@ def lam_goi_y(pv, chi_ma=None, cd=None, bay_gio=None):
 		order_by="creation asc", limit_page_length=0)}
 	dang_lam = set(frappe.get_all("Employee", filters={"name": ["in", nv], "status": "Active"}, pluck="name", limit_page_length=0))
 	ra = []
-	for x in loc_goi_y(cc.tinh_nhieu(lich, cd, bg), co_don, phieu):
+	for x in loc_goi_y(cc.tinh_nhieu(lich, cd, bg), co_don, phieu, cd_pp or _cd()):
 		r = hs.get(x["nhan_vien"])
 		# Quyền lập phiếu xét theo bộ phận trên hồ sơ (tao): người vừa chuyển bộ phận thì không gợi ý cho quản lý cũ.
 		if r and x["nhan_vien"] in dang_lam and _bd()._trong(pv, r.bo_phan):
@@ -258,7 +394,7 @@ def tao(ho_so=None, du_lieu=None):
 	if hs.nhan_vien in _nv_cua_toi():
 		frappe.throw("Không lập phiếu cho chính mình.", frappe.PermissionError)
 	du = bd._j(du_lieu, {})
-	loi, gt = kiem(du, bd._hom_nay())
+	loi, gt = kiem(du, bd._hom_nay(), [x["ten"] for x in loi_dang_dung(_cd())])
 	if loi:
 		frappe.throw(loi)
 	lich = str(du.get("lich") or "")[:140]

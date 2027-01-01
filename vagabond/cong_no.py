@@ -1521,276 +1521,39 @@ def _chu_so_tien(so):
 
 
 def _phieu_html(name):
-	"""To phieu yeu cau thanh toan gui khach, dung khuon ban in Don mua hang.
+	"""Tờ phiếu đề nghị thanh toán gửi khách sỉ (anh Việt 14/08/2026 đặt; v1329 theo khuôn chung giấy tờ A4).
 
-	Anh Viet 14/08/2026: *"Thêm nút Xuất phiếu sẽ xuất ra phiếu pdf để gửi
-	cho bên khách với đầy đủ thông tin mà em thấy là hợp lý nhất, biên soạn
-	theo branding của mẫu phiếu PO cho đẹp"*.
-
-	To nay khac han giay de nghi thanh toan ben ho_so_tt: cai kia gui NOI BO
-	de xin duyet chi, cai nay gui RA NGOAI cho khach si. Nen o day khong co
-	o ky duyet hai cap, ma co khoi thong tin chuyen khoan that to va dong
-	so tien bang chu - hai thu ke toan ben khach can de trinh len sep ho.
-	"""
-	d = _doc_xem_phieu(name)
-	qr = d.get("qr") or {}
-	esc = frappe.utils.escape_html
-
-	# Xâu phông lấy từ một nơi duy nhất, xem vagabond/phong_chu.py.
-	from vagabond.mau_chuan import PHONG
-	VIEN = "1px solid #c9c4bd"
-	o_th = (
-		'style="border:%s;padding:6px 7px;background:#f3f0ec;font-size:10.5px;'
-		'font-weight:bold;text-align:center"' % VIEN
-	)
-
-	def _td(noi, canh="left", dam=False, khong_ngat=False):
-		return (
-			'<td style="border:%s;padding:5px 7px;font-size:10.5px;text-align:%s;%s%s">%s</td>'
-			% (VIEN, canh, "font-weight:bold;" if dam else "",
-			   "white-space:nowrap;" if khong_ngat else "", noi)
-		)
-
-	# v575: phieu gom nhieu phap nhan thi moi dong ghi kem ten khach cua
-	# chinh hoa don do, de ke toan ben khach biet bill nao cua ai.
-	cac_khach = d.get("cac_khach") or []
-	ten_khach_dong = {x["khach"]: x["ten"] for x in cac_khach}
-	nhieu = len(cac_khach) > 1
-	hang = []
-	for i, x in enumerate(d.get("dong") or [], 1):
-		o_hd = esc(x.get("hoa_don") or "-")
-		if nhieu:
-			o_hd += '<div style="font-size:9.5px;color:#555;white-space:normal">%s</div>' % esc(
-				ten_khach_dong.get(x.get("khach")) or x.get("khach") or "")
-		hang.append(
-			"<tr>"
-			+ _td(str(i), "center")
-			+ _td(_ngay_vn(x.get("ngay")) or "-", "center", khong_ngat=True)
-			+ _td(o_hd, khong_ngat=True)
-			+ _td(esc(x.get("so_gtgt") or "-"), "center", khong_ngat=True)
-			+ _td(_tien_vn(x.get("so_tien")), "right", dam=True, khong_ngat=True)
-			+ "</tr>"
-		)
-	if not hang:
-		hang.append(
-			'<tr><td colspan="5" style="border:%s;padding:10px;text-align:center;'
-			'font-size:10.5px;color:#777">Phiếu chưa có hoá đơn nào.</td></tr>' % VIEN
-		)
-
-	tong = flt(d.get("tong_tien"))
-	da_thu = flt(d.get("sepay"))
-	con_thieu = max(0.0, tong - da_thu)
-
-	cuoi = (
-		'<tr><td colspan="4" style="border:%s;padding:6px 7px;font-size:11px;'
-		'text-align:right;font-weight:bold">TỔNG CỘNG</td>'
-		'<td style="border:%s;padding:6px 7px;font-size:12px;text-align:right;'
-		'white-space:nowrap;font-weight:bold">%s</td></tr>' % (VIEN, VIEN, _tien_vn(tong))
-	)
-	if da_thu > 0:
-		cuoi += (
-			'<tr><td colspan="4" style="border:%s;padding:6px 7px;font-size:11px;'
-			'text-align:right">Đã nhận</td>'
-			'<td style="border:%s;padding:6px 7px;font-size:11px;text-align:right;'
-			'white-space:nowrap">%s</td></tr>'
-			'<tr><td colspan="4" style="border:%s;padding:6px 7px;font-size:11px;'
-			'text-align:right;font-weight:bold">CÒN PHẢI THANH TOÁN</td>'
-			'<td style="border:%s;padding:6px 7px;font-size:12px;text-align:right;'
-			'white-space:nowrap;font-weight:bold">%s</td></tr>'
-			% (VIEN, VIEN, _tien_vn(da_thu), VIEN, VIEN, _tien_vn(con_thieu))
-		)
-
-	def _o_tt(nhan, gt, to=False):
-		return (
-			'<tr><td style="border:none;padding:3px 0;font-size:11px;color:#555;'
-			'width:38%%;vertical-align:top">%s</td>'
-			'<td style="border:none;padding:3px 0;font-size:%s;font-weight:bold;'
-			'vertical-align:top">%s</td></tr>'
-			% (nhan, "14px" if to else "11.5px", gt)
-		)
-
-	tien_ck = con_thieu if da_thu > 0 else tong
-	anh_qr = _qr_data_uri(qr, tien_ck, d.get("ma_phieu") or "")
-	loi_qr = "Không vẽ được mã QR. Vui lòng nhờ nhân viên kiểm tra thư viện tạo ảnh."
-	if not anh_qr:
-		from vagabond.qr_chuyen_khoan import cau_loi_qr
-		loi_qr = cau_loi_qr(qr, tien_ck, d.get("ma_phieu") or "")
-	o_qr = (
-		'<td style="border:none;width:170px;text-align:center;vertical-align:top;'
-		'padding-left:12px">'
-		'<img src="%s" width="150" height="150" '
-		'style="width:150px !important;height:150px !important">'
-		'<div style="font-size:9.5px;color:#555;margin-top:4px">Quét mã để chuyển khoản</div>'
-		"</td>" % anh_qr
-	) if anh_qr else '<td style="border:none;width:170px;text-align:center;vertical-align:top;padding-left:12px">%s Vui lòng chuyển tay theo thông tin bên cạnh.</td>' % esc(loi_qr)
-
-	khoi_ck = (
-		'<div style="border:2px solid #1c1a17;padding:12px 14px;margin-top:14px">'
-		'<div style="font-size:11px;font-weight:bold;letter-spacing:.5px;'
-		'margin-bottom:7px">THÔNG TIN CHUYỂN KHOẢN</div>'
-		'<table style="width:100%;border:none;border-collapse:collapse"><tr>'
-		'<td style="border:none;vertical-align:top">'
-		'<table style="width:100%;border:none;border-collapse:collapse">'
-		+ _o_tt("Ngân hàng:", esc(
-			TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or "...............")
-		))
-		+ _o_tt("Số tài khoản:", esc(qr.get("stk") or "..............."), to=True)
-		+ _o_tt("Tên tài khoản:", esc(qr.get("ten") or "..............."))
-		+ _o_tt("Số tiền:", _tien_vn(tien_ck) + " đ", to=True)
-		+ _o_tt("Nội dung chuyển khoản:", esc(d.get("ma_phieu") or ""), to=True)
-		+ "</table></td>"
-		+ o_qr
-		+ "</tr></table>"
-		'<div style="font-size:10px;color:#555;margin-top:8px;line-height:1.5">'
-		"Quý khách vui lòng thêm dòng mã nội bộ của The Vagabond vào nội dung "
-		"chuyển khoản để đối soát công nợ được thuận tiện.</div></div>"
-	)
-
-	# v633 (anh Việt duyệt mẫu 03/11/2026): bật thanh toán thẻ OnePay thì khối
-	# chuyển khoản đổi thành "CÁCH THANH TOÁN" hai ô cạnh nhau, khách tự chọn.
-	# Tắt hoặc chưa khai đủ thì giữ nguyên khối cũ.
+	Khác giấy đề nghị bên ho_so_tt (nội bộ xin duyệt chi): tờ này ra ngoài, có cách thanh toán và số tiền bằng chữ.
+	Bật thu thẻ OnePay thì khách có hai cách, xem `giay_khach.cach_tra`."""
+	from vagabond import giay_khach, mau_giay
 	from vagabond import onepay as op
 
+	d = _doc_xem_phieu(name)
+	qr, ma = d.get("qr") or {}, d.get("ma_phieu") or ""
+	tong, da_thu = flt(d.get("tong_tien")), flt(d.get("sepay"))
+	tien = max(0.0, tong - da_thu) if da_thu > 0 else tong
+	anh, loi = _qr_data_uri(qr, tien, ma), ""
+	if not anh:
+		from vagabond.qr_chuyen_khoan import cau_loi_qr
+
+		loi = cau_loi_qr(qr, tien, ma)
+	the = None
 	if op.dung_duoc():
-		khoi_ck = _khoi_hai_cach(qr, tien_ck, d.get("ma_phieu") or "", anh_qr, loi_qr, op.link_phieu(d.get("ma_phieu") or ""))
-
-	ben_nhan = (
-		'<table style="width:100%;border:none;border-collapse:collapse">'
-		+ _o_tt("Kính gửi:", esc(d.get("ten_khach") or d.get("khach") or ""), to=True)
-		# Ben Next, ma khach hang chinh la ten khach nen hai dong se trung
-		# nhau. Chi bay dong ma khi no that su khac ten.
-		+ (
-			_o_tt("Mã khách hàng:", esc(d.get("khach") or ""))
-			if (d.get("khach") or "") != (d.get("ten_khach") or "")
-			else ""
-		)
-		+ (
-			_o_tt("Gồm hoá đơn của:", "<br>".join(
-				"%s (%s hoá đơn)" % (esc(x["ten"]), x["so_hd"]) for x in cac_khach))
-			if nhieu
-			else ""
-		)
-		+ _o_tt("Số hoá đơn trong phiếu:", str(len(d.get("dong") or [])))
-		+ _o_tt("Hạn thanh toán:", _ngay_vn(d.get("han_qr")) or "...............")
-		+ "</table>"
-	)
-
-	ghi_chu = ""
-	if (d.get("ghi_chu") or "").strip():
-		ghi_chu = (
-			'<div style="margin-top:12px;font-size:11px"><b>Ghi chú:</b> %s</div>'
-			% esc(d["ghi_chu"])
-		)
-
-	return (
-		'<div style="font-family:%s;color:#1c1a17;font-size:12px;line-height:1.45">'
-		'<table style="width:100%%;border:none;border-collapse:collapse"><tr>'
-		'<td style="border:none;width:45%%;vertical-align:middle">'
-		'<img src="/files/vagabond_logo_print.png" width="150" height="62" '
-		'style="width:150px !important;height:62px !important;object-fit:contain">'
-		"</td>"
-		'<td style="border:none;text-align:right;vertical-align:middle;font-size:9.5px;'
-		'color:#444;line-height:1.5">'
-		'<b style="font-size:10.5px;color:#1c1a17">CÔNG TY TNHH PATISSERIE VAGABOND</b><br>'
-		"MST: 0318561568<br>"
-		"9 Trần Cao Vân, Phường Sài Gòn, TP.HCM<br>"
-		"www.thevagabondpatisserie.com"
-		"</td></tr></table>"
-		'<div style="text-align:center;margin:14px 0 2px">'
-		'<div style="font-size:19px;font-weight:bold;letter-spacing:1px">'
-		"PHIẾU ĐỀ NGHỊ THANH TOÁN</div>"
-		'<div style="font-size:11px;color:#555;margin-top:3px">'
-		"Số: <b>%s</b> &nbsp;·&nbsp; Ngày %s</div></div>"
-		"%s"
-		'<table style="width:100%%;border-collapse:collapse;margin-top:12px">'
-		"<tr><th %s>STT</th><th %s>Ngày hoá đơn</th><th %s>Số hoá đơn</th>"
-		"<th %s>Số hoá đơn GTGT</th><th %s>Số tiền</th></tr>%s%s</table>"
-		'<div style="margin-top:8px;font-size:11px">Số tiền bằng chữ: '
-		"<i>%s</i></div>"
-		"%s%s"
-		'<table style="width:100%%;border:none;border-collapse:collapse;margin-top:26px">'
-		'<tr><td style="border:none;width:50%%;text-align:center;font-size:11px">'
-		'<b>ĐẠI DIỆN BÊN MUA</b><div style="font-size:10px;color:#666;margin-top:2px">'
-		"(Ký, ghi rõ họ tên)</div>"
-		'<div style="height:58px"></div></td>'
-		'<td style="border:none;width:50%%;text-align:center;font-size:11px">'
-		"<b>THE VAGABOND PÂTISSERIE</b>"
-		'<div style="font-size:10px;color:#666;margin-top:2px">(Ký, ghi rõ họ tên)</div>'
-		'<div style="height:58px"></div>'
-		'<div style="font-size:10.5px">%s</div></td></tr></table>'
-		'<div style="margin-top:14px;font-size:9.5px;color:#777;text-align:center">'
-		"Phiếu này được lập từ hệ thống The Vagabond Pâtisserie. "
-		"Mọi thắc mắc xin liên hệ bộ phận kinh doanh.</div>"
-		"</div>"
-	) % (
-		PHONG,
-		esc(d.get("ma_phieu") or ""), _ngay_vn(d.get("ngay_tao")),
-		ben_nhan,
-		o_th, o_th, o_th, o_th, o_th,
-		"".join(hang), cuoi,
-		_chu_so_tien(con_thieu if da_thu > 0 else tong),
-		khoi_ck, ghi_chu,
-		esc(frappe.db.get_value("User", d.get("nguoi_tao") or frappe.session.user, "full_name") or ""),
-	)
+		# In đủ cả khoá ?k=: thiếu khoá thì trang báo không tìm thấy phiếu.
+		link = op.link_phieu(ma)
+		the = {"link": link.split("://", 1)[-1], "anh": _anh_qr_the(link)}
+	ck = {"ngan_hang": TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or ""), "stk": qr.get("stk"), "ten": qr.get("ten"), "noi_dung": ma, "tien": tien, "anh": anh, "loi": loi}
+	return giay_khach.cong_no(d, ck, the, _ngay_vn, _chu_so_tien, frappe.db.get_value("User", d.get("nguoi_tao") or frappe.session.user, "full_name") or "", mau_giay.logo_uri())
 
 
-def _khoi_hai_cach(qr, tien, ma_phieu, anh_qr_ck, loi_qr, link_the):
-	"""Khối "CÁCH THANH TOÁN" trên phiếu gửi khách: ô chuyển khoản (VietQR như
-	cũ) và ô thẻ qua OnePay (QR trỏ trang /tra-the của tiệm). Mẫu anh Việt
-	duyệt 03/11/2026, bỏ câu về phí thẻ."""
+def _anh_qr_the(link):
 	from vagabond.qr_chuyen_khoan import anh_lien_ket
 
-	esc = frappe.utils.escape_html
-	vien = "2px solid #1c1a17"
-
-	def _dong(nhan, gt, to=False):
-		return ('<tr><td style="border:none;padding:2px 0;font-size:10.5px;color:#555;width:40%%;vertical-align:top">%s</td>'
-			'<td style="border:none;padding:2px 0;font-size:%s;font-weight:bold;vertical-align:top">%s</td></tr>'
-			% (nhan, "13px" if to else "11px", gt))
-
 	try:
-		anh_the = anh_lien_ket(link_the)
+		return anh_lien_ket(link)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "cong_no: vẽ QR trả thẻ")
-		anh_the = ""
-	o_qr_ck = ('<img src="%s" width="118" height="118" style="width:118px !important;height:118px !important">' % anh_qr_ck
-		if anh_qr_ck else '<div style="font-size:10px;color:#b42318">%s</div>' % esc(loi_qr))
-	o_qr_the = ('<img src="%s" width="118" height="118" style="width:118px !important;height:118px !important">' % anh_the
-		if anh_the else "")
-	the = "".join('<span style="display:inline-block;border:1px solid #c9c4bd;border-radius:3px;padding:1px 5px;'
-		'font-size:9px;font-weight:bold;margin:0 2px">%s</span>' % x for x in ("VISA", "Mastercard", "JCB", "AMEX", "ATM nội địa"))
-	# In đủ cả khoá ?k=: thiếu khoá thì trang báo không tìm thấy phiếu.
-	link_ngan = esc(link_the.split("://", 1)[-1])
-	return (
-		'<div style="margin-top:14px;font-size:11px;font-weight:bold;letter-spacing:.5px">CÁCH THANH TOÁN '
-		'<span style="font-weight:normal;color:#555;letter-spacing:0">(quý khách chọn một trong hai)</span></div>'
-		'<table style="width:100%;border:none;border-collapse:separate;border-spacing:0;margin-top:6px"><tr>'
-		'<td style="width:48%;vertical-align:top;border:' + vien + ';padding:10px 12px">'
-		'<div style="font-size:11.5px;font-weight:bold">1. CHUYỂN KHOẢN NGÂN HÀNG</div>'
-		'<div style="font-size:9.5px;color:#555;margin:2px 0 6px">Quét bằng ứng dụng ngân hàng bất kỳ.</div>'
-		'<div style="text-align:center">' + o_qr_ck + '</div>'
-		'<table style="width:100%;border:none;border-collapse:collapse;margin-top:6px">'
-		+ _dong("Ngân hàng:", esc(TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or "...............")))
-		+ _dong("Số tài khoản:", esc(qr.get("stk") or "..............."), True)
-		+ _dong("Tên tài khoản:", esc(qr.get("ten") or "..............."))
-		+ _dong("Nội dung:", esc(ma_phieu), True)
-		+ '</table></td>'
-		'<td style="width:4%;border:none"></td>'
-		'<td style="width:48%;vertical-align:top;border:' + vien + ';padding:10px 12px">'
-		'<div style="font-size:11.5px;font-weight:bold">2. THẺ TÍN DỤNG, THẺ GHI NỢ</div>'
-		'<div style="font-size:9.5px;color:#555;margin:2px 0 6px">Qua cổng thanh toán OnePay.</div>'
-		'<div style="text-align:center">' + o_qr_the + '</div>'
-		'<div style="text-align:center;margin-top:5px">' + the + '</div>'
-		'<div style="font-size:10px;line-height:1.5;margin-top:6px">Quét mã bằng camera điện thoại, trang thanh toán '
-		'hiện đúng số tiền còn phải trả; nhập thông tin thẻ và xác nhận OTP.</div>'
-		'<div style="font-size:10px;margin-top:4px;word-break:break-all">Hoặc mở: <b>' + link_ngan + '</b></div>'
-		'</td></tr></table>'
-		'<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr>'
-		'<td style="font-size:11px;padding:6px 10px;background:#f3f0ec;border:1px solid #c9c4bd">Số tiền cần thanh toán: '
-		'<b style="font-size:13px">' + _tien_vn(tien) + ' đ</b></td></tr></table>'
-		'<div style="font-size:9.5px;color:#555;margin-top:6px;line-height:1.5">Tiền về là phiếu tự chuyển "Đã thanh toán". '
-		'Quý khách cũng có thể trả tiền mặt tại cửa hàng 9 Trần Cao Vân.</div>'
-	)
+		return ""
 
 
 @frappe.whitelist()
@@ -1813,7 +1576,7 @@ def xuat_phieu(name):
 	# phông cho cả tờ. Xem vagabond/phong_chu.py.
 	from vagabond import mau_chuan
 
-	khung = mau_chuan.khung_trang((_phieu_html_doc(name) if _cong_ty_doc_cn() else _phieu_html(name)), name, le="12mm 10mm")
+	khung = mau_chuan.khung_trang((_phieu_html_doc(name) if _cong_ty_doc_cn() else _phieu_html(name)), name, le="15mm")
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	import base64
 

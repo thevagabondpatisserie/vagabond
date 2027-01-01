@@ -1125,7 +1125,7 @@ def _():
 		la("không nhận " + ten, anh_web.la_anh_pancake_da_chep("/files/" + ten), False)
 
 
-@ca("#367 I nhánh Hôm nay và Đặt trước: ảnh hồ sơ món đứng trước, ảnh đính kèm món và mô tả đọc ở ERP (v1338)")
+@ca("#367 I nhánh Hôm nay và Đặt trước: ảnh hồ sơ món đứng trước, ảnh đính kèm món và mô tả đọc ở ERP (v1347)")
 def _():
 	ham = nap("kiem_banh.py", "_bo_anh_mo_ta", dict(chon_anh=anh_web.chon_anh,
 		ho_so_mon=lambda ds: {m: {"anhs": ["/files/mon-%s.jpg" % m], "mo_ta": "Giới thiệu\nLớp một"} for m in ds}))

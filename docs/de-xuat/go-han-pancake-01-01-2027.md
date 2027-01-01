@@ -21,7 +21,7 @@ Ngoại lệ anh chốt cùng ngày: tin nhắn TikTok và Zalo cá nhân còn �
 4. **Khoá Pancake** không còn là điều kiện để lên đơn, gửi mã QR, xem đơn. Mã shop vẫn giữ: cần để đọc nội dung chuyển khoản cũ dạng `S<shop>O<đơn>T`.
 5. **Chốt chặn máy**: ca kiểm quét cây cú pháp, mã nào ngoài danh sách được phép mà gọi địa chỉ Pancake là đỏ.
 
-## Bản đã làm (v1338), khác đề xuất ở đâu
+## Bản đã làm (v1347), khác đề xuất ở đâu
 - Đơn chép vào sổ nhưng CHƯA ai thấy tới lúc bàn giao (`cua_don.doc_pancake`). Bàn giao: giữ khoá kéo đơn, đọc nốt đơn vừa đổi, tắt ô "Vẫn đọc đơn cũ trên Pancake" trong cùng giao dịch. Sau đó 14 ngày vẫn soi bên Pancake: đơn lên nhầm thì chép về và báo Sales, đơn ERP đã sửa thì không đè.
 - Phạm vi: đơn giao từ 125 ngày trước tới 400 ngày sau, đơn sửa trong 30 ngày, và mọi đơn còn mở có người đụng tới trong một năm.
 - Tổng khách phải trả giữ đúng số Pancake đã báo khách; lệch phép tính của ERP thì phần chênh vào giảm giá hay phụ thu của đơn, không bỏ đơn lại.

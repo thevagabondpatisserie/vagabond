@@ -9,7 +9,7 @@ Luong dung la:
   khach dat -> sales xem co giao duoc khong -> BAM MOT NUT
   -> he thong gui tin Zalo ZNS kem link trang QR -> khach quet, chuyen khoan
 
-MA QR DUNG TAI CHO (v1338): vao tai khoan nhan tien cua tiem, noi dung la ma
+MA QR DUNG TAI CHO (v1347): vao tai khoan nhan tien cua tiem, noi dung la ma
 don; don cu tu hoi Pancake giu noi dung S<shop>O<so don>T. May doc sao ke
 khop tien theo noi dung do (cua_don.quet_tien).
 """

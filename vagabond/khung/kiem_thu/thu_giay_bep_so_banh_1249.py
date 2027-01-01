@@ -90,6 +90,18 @@ def _ten_o_cot_ma():
 	la("mã có số mà lạ thì vẫn không ghép", r(ma="BAWC99999")["dong"], [])
 
 
+@ca("v1328 Sổ lệnh: mã máy đọc phải hợp tên và cỡ viết trên giấy, lệch thì không tích sẵn")
+def _ma_lech_ten():
+	def r(ten, ma=A):
+		return _g(_lenh({"stt": None, "ma": ma, "ten": ten, "so": 4, "hong": 0}))["dong"][0]
+	for ten in ("Hoa Sen 12", "Hoa Trà 18", "Mây 12"):
+		x = r(ten)
+		la(ten + ": nhắc, không tích sẵn", (x["ma"], len(x["nhac"]), T.soat_sx(x, 0)["chac"]), (A, 1, 0))
+	for ten in ("Hoa Trà 12", "Hoa Trà", "hoa tra size 12cm", "", '"', "size 12"):
+		la((ten or "không tên") + ": hợp mã thì vẫn chắc", (r(ten)["nhac"], T.soat_sx(r(ten), 0)["chac"]), ([], 1))
+	dung("dặn máy không tự điền mã", "KHÔNG tự điền mã từ danh sách bánh" in T.HOI)
+
+
 @ca("v1302 phiếu cân mẻ THÀNH PHẨM ghi vỏ lấy ra: không bao giờ cộng vào BTP sẵn, tờ khác trong lượt vẫn tính")
 def _phieu_thanh_pham():
 	d = {"stt": 1, "ma": A, "ten": "Vỏ Hoa Trà 12", "so": 3}

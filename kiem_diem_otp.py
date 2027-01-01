@@ -1479,6 +1479,39 @@ _pc_src = open("vagabond/phong_chu.py", encoding="utf-8").read()
 _NGAN_XEP = re.search(r'NGAN_XEP = "([^"]+)"', _pc_src).group(1)
 
 
+def _phong_gia():
+	"""phong_chu gia: chi mang ten phong, lay tu tep goc, khong keo theo frappe."""
+	import types
+	pc = types.ModuleType("vagabond.phong_chu")
+	for _t in ("NGAN_XEP", "NGAN_XEP_GIAY", "NGAN_XEP_DAM"):
+		_d = re.search(r"^%s = .*$" % _t, _pc_src, re.M).group(0)
+		exec(_d, pc.__dict__)
+	pc.HO_PHONG = "Vagabond Sans"
+	pc.bao_dam_phong = lambda: 0
+	return pc
+
+
+def _nap_khuon_giay():
+	"""Khuon giay A4 THAT (mau_giay, giay_ban_hang, v1329), chi thay logo vi logo doc qua frappe."""
+	import importlib
+	import sys
+	cu = sys.modules.get("vagabond.phong_chu")
+	sys.modules["vagabond.phong_chu"] = _phong_gia()
+	try:
+		mg = importlib.import_module("vagabond.mau_giay")
+		gb = importlib.import_module("vagabond.giay_ban_hang")
+	finally:
+		if cu is None:
+			del sys.modules["vagabond.phong_chu"]
+		else:
+			sys.modules["vagabond.phong_chu"] = cu
+	mg.logo_uri = lambda: ""
+	return mg, gb
+
+
+_mau_giay, _giay_ban_hang = _nap_khuon_giay()
+
+
 def _nap_hop_dong_pdf():
 	"""Nap hop_dong_pdf.py voi frappe gia lap. Tra ve khong gian ten."""
 	import datetime
@@ -1520,6 +1553,7 @@ def _nap_hop_dong_pdf():
 		"flt": _u.flt, "cint": _u.cint, "getdate": _gd, "nowdate": _u.nowdate,
 		"_tien_vn": _cn._tien_vn, "_chu_so_tien": _cn._chu_so_tien,
 		"FONT_TO": _NGAN_XEP,
+		"mau_giay": _mau_giay, "giay_ban_hang": _giay_ban_hang,
 	}
 	# Bo cac dong import that di, phan con lai chay duoc nguyen ven.
 	than = "\n".join(
@@ -1866,7 +1900,7 @@ if _ns_full:
 
 # --- 3. Song ngu: tieng Anh nam ngay duoi tieng Viet, in nghieng ---
 la("co phep ghep cap Viet Anh", "def vi_en(" in _hdp_src, True)
-la("phan tieng Anh in nghieng", "font-style:italic" in _hdp_src, True)
+la("phan tieng Anh in nghieng", ".g-en{font-style:italic" in _mau_giay.CSS and bool(_to_a) and 'class="g-en"' in _to_a, True)
 if _ns_full and _to_a:
 	la("co du sau ARTICLE tieng Anh",
 	   sum(1 for _i in range(1, 7) if ("ARTICLE %d:" % _i) in _to_a), 6)
@@ -2163,12 +2197,15 @@ la("nhanh moi dung chung phep bang_thue", "bang_thue(" in _than_tinh, True)
 la("dong moi lay muc thue cua to lam mac dinh", "else flt(doc.thue_pt)" in _bg2_src, True)
 la("bang tom tat tinh luc doc, khong luu", "def tom_tat_thue(doc):" in _bg2_src, True)
 la("bang tom tat khong nam trong doctype", '"fieldname": "tom_tat_thue"' in _bgto, False)
-la("to bao gia in dong tien hang chua thue", "Cộng tiền hàng chưa thuế" in _bg2_src, True)
-la("to hop dong in dong tien hang chua thue", "Cộng tiền hàng chưa thuế" in _hdp_src, True)
-la("to hop dong in dong tong da gom thue", "TỔNG CỘNG ĐÃ GỒM THUẾ" in _hdp_src, True)
-la("to hop dong co ban tieng Anh cua ba dong",
-   "Subtotal excluding VAT" in _hdp_src and "Total including VAT" in _hdp_src, True)
-la("to tron muc thi nhan cot bo con so", '"<br>(đã gồm VAT)"' in _hdp_src, True)
+# v1329: soi tren chinh to in, khong do chuoi trong ma nguon.
+if _ns_full:
+	_to_t = _dung_to({"tom_tat_thue": {"theo_muc": [{"thue_pt": 8, "tien_hang": 10000000, "tien_thue": 800000},
+		{"thue_pt": 10, "tien_hang": 13563636, "tien_thue": 1356364}], "tien_hang": 23563636, "tien_thue": 2156364, "tong_cong": 25720000}}) or ""
+	la("to hop dong in dong tien hang chua thue", "Cộng tiền hàng chưa thuế" in _to_t and "23.563.636" in _to_t, True)
+	la("to hop dong in dong tong da gom thue", "TỔNG CỘNG ĐÃ GỒM THUẾ" in _to_t and "25.720.000" in _to_t, True)
+	la("to hop dong co ban tieng Anh cua ba dong",
+	   "Subtotal excluding VAT" in _to_t and "Total including VAT" in _to_t, True)
+	la("to tron muc thi nhan cot bo con so", "(đã gồm VAT)" in _to_t and "(đã gồm VAT 8%)" not in _to_t, True)
 la("hop dong lay bang thue tu to bao gia", "tom_tat_thue as _tt_bg" in _hdp_src, True)
 
 # --- Man hinh va may chu phai ra CUNG mot con so ---
@@ -2468,10 +2505,10 @@ def _nap_bao_gia():
 	_tk.qr_ngan_hang = lambda *a, **k: ""
 	_tk.tk_nhan = lambda *a, **k: {}
 	_sys.modules["vagabond.tai_khoan"] = _tk
-	_pc = types.ModuleType("vagabond.phong_chu")
-	_pc.NGAN_XEP = _NGAN_XEP
-	_pc.HO_PHONG = "Vagabond Sans"
-	_pc.bao_dam_phong = lambda: 0
+	_pc = _phong_gia()
+	_vgb.mau_giay, _vgb.giay_ban_hang = _mau_giay, _giay_ban_hang
+	_sys.modules["vagabond.mau_giay"], _sys.modules["vagabond.giay_ban_hang"] = _mau_giay, _giay_ban_hang
+	_hdp.lam_sach = _ns_full["lam_sach"]
 	_sys.modules["vagabond.phong_chu"] = _pc
 	_vgb.phong_chu = _pc
 	_vgb.tai_khoan = _tk
@@ -2607,7 +2644,7 @@ if _ns_bg:
 	_to_bg = _dung_bg()
 	if not str(_to_bg).startswith("LOI:"):
 		for _c in ("Cộng tiền hàng chưa thuế", "Subtotal excluding VAT",
-		           "Cộng tiền thuế GTGT", "TỔNG TIỀN TẠM TÍNH"):
+		           "Cộng tiền thuế GTGT", "Tổng tiền tạm tính"):
 			la("to bao gia in dong %s" % _c[:26], _c in _to_bg, True)
 		# Va cac muc de muc khac VAN PHAI CON - day chinh la cho bi ghi de.
 		# Ba muc nay do ham muc() in ra. Chung la BANG CHUNG rang ham do
@@ -3398,10 +3435,13 @@ la("kieu_ck cua dong chi nhan hai chuoi da biet",
 la("kieu_ck cua dong duoc goi ra man hinh", '"kieu_ck": d.get("kieu_ck") or ""' in _bg32_src, True)
 
 # --- To in phai ghi dung don vi ---
-la("to in khong ghi phan tram khi chiet khau la so tien",
-   'nhan_ck = ("Chiết khấu" if (d.get("kieu_ck") or "") == CK_TIEN' in _bg32_src, True)
-la("o CK cua dong in ra tien khi kieu la so tien",
-   '_tien_vn(x["chiet_khau"]), "center"' in _bg32_src, True)
+if _ns_bg:
+	_to_ck = _dung_bg({"kieu_ck": "So tien", "chiet_khau_pt": 500000,
+		"dong": [dict(_BG_GIA["dong"][0], kieu_ck="So tien", chiet_khau=41000, thanh_tien=6559000)]})
+	_chu_ck = re.sub(r"<style>.*?</style>|<[^>]+>", " ", _to_ck, flags=re.S)
+	la("to in khong ghi phan tram khi chiet khau la so tien",
+	   "Chiết khấu" in _chu_ck and "500.000" in _chu_ck and "500000%" not in _chu_ck and "500.000%" not in _chu_ck, True)
+	la("o CK cua dong in ra tien khi kieu la so tien", "41.000" in _chu_ck and "41000%" not in _chu_ck and "41.000%" not in _chu_ck, True)
 
 # --- Man hinh phai co du bon chip ---
 la("co chip chiet khau tong theo phan tram", "data-t=\"ck-pt\"" in _js32_src, True)
@@ -3929,7 +3969,9 @@ la("thu bao NCC bi chan voi ho so hoan ung",
 la("moi dong luu ten nha cung cap cua rieng no",
    '"ben_ban": hd.supplier_name or hd.supplier or "",' in _hs35, True)
 la("chi tiet tra ve so nha cung cap", '"so_ncc": len({' in _hs35, True)
-la("to in ghi ten nha cung cap trong bang khi gom nhieu nha", "nhieu_nha = len({" in _hs35, True)
+# v1329: ten nha tren to in dung that o khung/kiem_thu/thu_mau_giay_1315.py (ca hoan ung nhieu nha).
+_gd35 = open("vagabond/giay_de_nghi.py", encoding="utf-8").read()
+la("to in ghi ten nha cung cap trong bang khi gom nhieu nha", "if nhieu_nha and ben:" in _gd35, True)
 
 # --- Man hinh ---
 # v433 them `hsPhieuCua = {}` vao cung nhanh do (bat bien "xoa tick toi dau

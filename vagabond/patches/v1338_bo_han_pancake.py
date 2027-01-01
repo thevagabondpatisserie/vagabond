@@ -1,4 +1,4 @@
-"""v1338 Đơn hàng nằm hẳn trong ERP (anh Việt 01/01/2027: "pancake là dẹp rồi nha").
+"""v1347 Đơn hàng nằm hẳn trong ERP (anh Việt 01/01/2027: "pancake là dẹp rồi nha").
 
 Công tắc "Bỏ Pancake" không còn trên màn nữa nên phải chắc nó đang bật, không kèm ngày bắt đầu: không ai lỡ tay đưa đơn mới
 quay lại Pancake. Ô "Vẫn đọc đơn cũ" KHÔNG đụng ở đây: chuyen_pancake chép xong mọi đơn cũ rồi mới tự tắt ô đó."""
