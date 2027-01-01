@@ -2285,6 +2285,12 @@ def _lap_cap_phieu_huy_don(ho_so):
 	return thu, chi
 
 
+def _bo_unc(ds):
+	"""Bỏ tờ uỷ nhiệm chi khỏi danh sách tệp của phiếu. THUẦN. Tờ này do lô chi đính tạm vào
+	phiếu khi chưa có phiếu chi, không phải ảnh bằng chứng của Sales."""
+	return [f for f in ds if f.get(ths.O_LOAI) != "uy-nhiem-chi"]
+
+
 def _chep_bang_chung_sang_phieu(ten_ho_so, ten_pe):
 	"""Chép ảnh bằng chứng của hồ sơ sang phiếu chi, để chế độ riêng tư.
 
@@ -2302,13 +2308,13 @@ def _chep_bang_chung_sang_phieu(ten_ho_so, ten_pe):
 		ds = frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ten_ho_so},
-			fields=["name", "file_name", "file_url"],
+			fields=["name", "file_name", "file_url"] + ths.cot(),
 			limit_page_length=0,
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hoan_tien: doc bang chung cua ho so")
 		return
-	for f in ds:
+	for f in _bo_unc(ds):
 		try:
 			ban = frappe.get_doc({
 				"doctype": "File",
@@ -2713,6 +2719,10 @@ def _sinh_va_ghi_loi(ten):
 		if not kq.get("bo_qua"):
 			frappe.db.set_value(DT, ten, "loi_sinh_ct", "")
 			kq["ho_so"] = ten
+			# Uỷ nhiệm chi tải từ MB cho lô chi có thể về trước lúc có phiếu chi.
+			from vagabond.lo_chi_hoan_tien import chuyen_unc
+
+			chuyen_unc(ten, kq["phieu_chi"])
 		frappe.db.commit()
 		return None if kq.get("bo_qua") else kq
 	except Exception as e:
@@ -2840,6 +2850,10 @@ def sepay_tien_ra(mo_ta="", so_tien=0, ma_gd=""):
 			"noi_dung_ck", "ma_don_pancake"],
 		limit_page_length=0,
 	)
+	# Lệnh đi từ lô chi mang thêm mã phiếu: hai phiếu cùng hoá đơn thì theo đúng mã phiếu.
+	from vagabond.lo_chi import ma_hoan
+	rieng = ma_hoan(mo_ta)
+	cho = [c for c in cho if not rieng or c["name"] in rieng]
 	# Dò theo cùng một phép với đường chạy theo giờ. Xem ghi chú ở
 	# `chon_ma_khop` về việc hai đường lệch nhau đã tốn của tiệm một ngày.
 	for c in cho:
@@ -3359,12 +3373,12 @@ def _doc_ds(trang_thai="", so_dong=100, tim="", cong_ty=None, chi_doc=False):
 	# anh Sales chup. Tra thang duong dan de man ve thanh o anh bam xem to.
 	anh = {}
 	if ds_:
-		for f in frappe.get_all(
+		for f in _bo_unc(frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ["in", [d["name"] for d in ds_]]},
 			fields=["name", "attached_to_name", "file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
-		):
+		)):
 			anh.setdefault(f["attached_to_name"], []).append(
 				{"url": f["file_url"], "ten": ths.ten_hien(f), "tep": f["name"]}
 			)
@@ -3546,6 +3560,12 @@ def chi_tiet_ht(ho_so):
 	return _doc_chi_tiet(ho_so=ho_so, cong_ty=ct, chi_doc=ct is not None)
 
 
+def _lo_cua(ho_so):
+	from vagabond.lo_chi import _lo_khac
+
+	return _lo_khac(ho_so) or ""
+
+
 def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	"""Mot phieu hoan tien, du thu de ke toan quyet chi hay tu choi.
 
@@ -3583,12 +3603,12 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	# tro ve cung mot duong.
 	ra["anh"] = [
 		{"url": f["file_url"], "ten": ths.ten_hien(f), "tep": f["name"]}
-		for f in frappe.get_all(
+		for f in _bo_unc(frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ho_so},
 			fields=["name", "file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
-		)
+		))
 	]
 
 	# Hoa don goc: ke toan can biet don nay ban gi, bao nhieu tien, da thu
@@ -3656,6 +3676,8 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	ra["con_tu_choi_duoc"] = (
 		1 if (d.trang_thai == "Cho chi" and not cint(d.da_doi_soat) and not d.phieu_chi) else 0
 	)
+	# Phiếu đang đi chung lô chi thì màn nói rõ, để không ai chuyển lẻ thêm một lần.
+	ra["lo_chi"] = "" if chi_doc else _lo_cua(d.name)
 	ra["kho_huy"] = _cd()["kho_huy"]
 	ra["tk_chi"] = "" if chi_doc else _cd()["tk_chi"]
 
@@ -3982,11 +4004,14 @@ def tu_choi(ho_so, ly_do=None):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hoan_tien: ghi vet tu choi")
 	frappe.db.commit()
+	lo = _lo_cua(ho_so)
 	return {
 		"ok": 1,
 		"ho_so": ho_so,
+		"lo_chi": lo,
 		"ghi_chu": "Đã từ chối phiếu %s. Phiếu chuyển sang Đã huỷ và không "
-		"còn được máy tự đối soát nữa." % ho_so,
+		"còn được máy tự đối soát nữa.%s" % (ho_so, (" Phiếu đang nằm trong lô %s: mở lô bỏ phiếu này ra. "
+			"Tệp lô đã tải lên MB thì huỷ lệnh này trên MB trước khi duyệt OTP." % lo) if lo else ""),
 	}
 
 

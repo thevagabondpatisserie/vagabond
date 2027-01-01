@@ -308,16 +308,18 @@ def khop_gan_day(chi_giay=None):
 
 def _dang_ca(bay):
 	"""Nhân viên bếp đang trong ca: [{u, bep, bd, kt}]."""
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
 	ds = cc.dong_lich({"ngay": ["between", [bay.date() - datetime.timedelta(days=1), bay.date()]], "trang_thai": cc.DA_GUI, "vao_luc": ["is", "set"], "ra_luc": ["is", "not set"]})
-	tk = {e.name: e for e in frappe.get_all("Employee", filters={"name": ["in", [r.nhan_vien for r in ds] or [""]], "status": "Active"},
-		fields=["name", "user_id", "department"], limit_page_length=0)}
-	ra = []
+	nv = {e.name: e for e in frappe.get_all("Employee", filters={"name": ["in", [r.nhan_vien for r in ds] or [""]], "status": "Active"},
+		fields=["name", "department"], limit_page_length=0)}
+	tk, ra = tai_khoan_nv(list(nv)), []
 	for r in ds:
-		e = tk.get(r.nhan_vien)
-		b = _ten_bep(e.department) if e and e.user_id else ""
+		u = tk.get(r.nhan_vien)
+		b = _ten_bep(nv[r.nhan_vien].department) if u else ""
 		if b and r.gio_vao and r.gio_ra:
 			bd, kt = cc.khung_ca(r.ngay, r.gio_vao, r.gio_ra)
-			ra.append({"u": e.user_id, "bep": b, "bd": bd, "kt": kt})
+			ra.append({"u": u, "bep": b, "bd": bd, "kt": kt})
 	return ra
 
 

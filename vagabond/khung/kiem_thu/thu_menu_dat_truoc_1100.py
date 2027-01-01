@@ -39,7 +39,7 @@ MENU = {"2027-01": {"ma": {"C12": 2, "K12": 3}, "nguoi": "Người Thử", "luc"
 
 # ------------------------------------------------------------ phần thuần
 
-@ca("v1298 kỳ duyệt được: nửa tháng này khi còn từ 3 ngày nhận xa, và nửa tháng kế tiếp; ngày 15, 16, cuối tháng, tháng 2, sang năm")
+@ca("v1334 kỳ duyệt được: nửa tháng này khi còn từ 3 ngày nhận xa, và nửa tháng kế tiếp; ngày 15, 16, cuối tháng, tháng 2, sang năm")
 def _ky():
 	for nay, can in (((2026, 12, 31), ["2027-01-01"]), ((2027, 1, 1), ["2027-01-01", "2027-01-16"]), ((2027, 1, 9), ["2027-01-01", "2027-01-16"]),
 			((2027, 1, 10), ["2027-01-16"]), ((2027, 1, 15), ["2027-01-16"]), ((2027, 1, 16), ["2027-01-16", "2027-02-01"]),
@@ -49,7 +49,7 @@ def _ky():
 	la("tên", [m.ten_ky("2027-01-01"), m.ten_ky("2027-02-16")], ["nửa đầu tháng 1/2027", "nửa sau tháng 2/2027"])
 
 
-@ca("v1298 kỳ đã duyệt: menu duyệt trước bản này tính là nửa đầu; nửa sau chỉ khi có người duyệt nửa sau, không suy từ ngày cuối")
+@ca("v1334 kỳ đã duyệt: menu duyệt trước bản này tính là nửa đầu; nửa sau chỉ khi có người duyệt nửa sau, không suy từ ngày cuối")
 def _da_duyet():
 	def d(ky, menu=MENU, **k):
 		return m.da_duyet(x.chuan(_cd(menu, **dict({"den": "2027-01-15"}, **k))), ky)
@@ -120,7 +120,7 @@ def _kiem():
 		nem("từ chối %r" % (so,), lambda so=so: m.kiem_menu(so, {"A", "B"}), x.LoiDatXa)
 
 
-@ca("v1298 lịch nhắc: từ 7 ngày trước nửa tháng mới, ba ngày một lần, duyệt rồi thì thôi; web đang đóng ngày xa thì không nhắc")
+@ca("v1334 lịch nhắc: từ 7 ngày trước nửa tháng mới, ba ngày một lần, duyệt rồi thì thôi; web đang đóng ngày xa thì không nhắc")
 def _nhac():
 	def n(nay, **k):
 		return m.can_nhac(x.chuan(_cd(k.pop("menu", {}), **dict({"den": "2027-01-15"}, **k))), date(*nay))
@@ -138,7 +138,7 @@ def _nhac():
 	la("web đóng", [n((2026, 12, 28), tran=0), n((2026, 12, 28), den="")], [None, None])
 
 
-@ca("v1298 lời nhắc nói vì sao phải duyệt: ngày khách bị chặn, hoặc bánh hết BTP không đặt được")
+@ca("v1334 lời nhắc nói vì sao phải duyệt: ngày khách bị chặn, hoặc bánh hết BTP không đặt được")
 def _loi():
 	sau = m.loi_nhac(x.chuan(_cd(MENU, den="2027-01-15")), "2027-01-16")
 	dung("dùng lại menu nửa đầu: %s" % sau, "giữ sẵn" in sau[0] and "tới hết ngày 15/01" in sau[1])
@@ -261,7 +261,7 @@ def _tu_choi():
 	la("màn mới xem được số lần để sửa tiếp", _goi(sau, m.xem, "2027-01")["lan"], 2)
 
 
-@ca("v1298 mở tiếp nửa sau: có sẵn menu nửa đầu, ngày cuối tới hết tháng, web nhận cả tháng theo menu mới; bấm lại bằng màn cũ thì từ chối")
+@ca("v1334 mở tiếp nửa sau: có sẵn menu nửa đầu, ngày cuối tới hết tháng, web nhận cả tháng theo menu mới; bấm lại bằng màn cũ thì từ chối")
 def _nua_sau():
 	nay, cd = date(2027, 1, 10), _cd(MENU, den="2027-01-15", nhac={"2027-01-16": "2027-01-09"})
 	r = _goi(_May(cd=cd), m.xem, "2027-01-16", nay=nay)

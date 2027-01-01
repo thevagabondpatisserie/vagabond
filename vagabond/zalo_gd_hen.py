@@ -6,12 +6,12 @@ nhân viên nhắn đến thôi, hoặc sau khi deploy, hoặc bàn bạc khi l�
 
 KHOÁ
 1. Tài khoản có vai VAI_SOAN đưa tin vào. Gửi tới khung chat chủ đã chọn làm Chat nhân viên, chữ không chạm tiền, lương, nhân sự, duyệt thì
-   máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi cho tới khi chủ bấm.
+   máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi. Từ v1310 màn Hôm nay không còn chỗ duyệt (anh Việt 31/12/2026).
 2. Vai đó chỉ đọc được câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên, chỉ các tin chưa được đáp.
    Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
 3. Chỉ chủ số Zalo chọn Chat nhân viên và duyệt. Duyệt đúng chữ, đúng khung chat, đúng giờ đang thấy trên màn.
 4. Mỗi đoạn ghi Đang gửi và lưu TRƯỚC khi gọi Pancake; mất phản hồi thì dừng ở Chưa rõ, không gửi lại.
-5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng trong Máy đã gửi để chủ xem lại."""
+5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng nhật ký đã mã hoá."""
 
 import json
 import time
@@ -127,6 +127,36 @@ def cau_hoi():
 
 @frappe.whitelist(methods=["POST"])
 @Z._kin
+def tong_hop(tu=None):
+	"""v1310 Số liệu cho bản tổng hợp mỗi giờ (anh Việt 31/12/2026: "cứ 1 tiếng gom lại tổng hợp cho anh 1 lần"). Lượt sau truyền tu = luc của
+	lượt này. Chỉ Chat nhân viên đã chọn; việc giám đốc quyết thì chỉ có tên, giờ, lý do, KHÔNG có nội dung; chat chưa chọn chỉ có số đếm."""
+	c = Z._cd()
+	_kiem_soan(c)
+	nay, moc = now_datetime(), _gio(tu)
+	if tu and not moc:
+		frappe.throw("Mốc giờ không đúng.")
+	ra = {"luc": str(nay)[:19], "bat": cint(c.bat), "da_gui": [], "cho": [], "giam_doc": [], "ngoai": 0, "hen": []}
+	if not cint(c.bat) or not Z._chu_con_dung(c.chu):
+		return ra
+	nv, moc = Z.nhan_vien(c), str(moc or add_to_date(nay, days=-1))[:19]
+	ra["da_gui"] = [{"luc": x["luc"], "ten": x.get("ten") or "", "chu": x.get("chu") or ""} for x in Z._mo(c.get("nhat_ky"), c.chu).get("ds") or [] if x.get("k") in nv and x["luc"] >= moc]
+	ra["cho"] = cau_hoi()
+	for x in frappe.get_all(Z.DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)], "khong_doc": 0},
+			fields=["name", "trang_thai", "muc", "khong_doc", "la_nhom", "luc", "kin"], order_by="luc asc", limit_page_length=0):
+		nd = Z._mo(x.kin, c.chu)
+		if not T.chua_dap(nd.get("tin")):
+			continue
+		if x.name not in nv:
+			ra["ngoai"] += 1
+		elif x.trang_thai == T.CHUA_RO or not (cint(nd.get("tu")) or _doc_duoc(c, x, nv)):
+			ra["giam_doc"].append({"ten": nd.get("ten") or "", "nhom": cint(x.la_nhom), "luc": str(x.luc or "")[:16], "co": T.co_cho(x.trang_thai, x.muc, nd.get("tin"))})
+	ra["hen"] = [{"ma": x.name, "tt": x.trang_thai} for x in frappe.get_all(DT, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)]},
+		fields=["name", "trang_thai"], limit_page_length=0)]
+	return ra
+
+
+@frappe.whitelist(methods=["POST"])
+@Z._kin
 def tra_loi(ma=None, dau=None, chu=None):
 	"""Người soạn trả lời một câu lấy từ cau_hoi. Chỉ xếp gửi: lượt chạy kế tiếp kiểm lại mọi điều kiện rồi mới gửi."""
 	c = Z._cd()
@@ -236,9 +266,13 @@ def luu_nhan_vien(ks=None):
 			x = cu.get(k) or _tim_khung(c, k)
 			if not x:
 				frappe.throw("Có khung chat không còn trên Pancake. Mở lại danh sách rồi chọn lại.")
-			moi[k] = {"ma": x["ma"], "ten": x["ten"], "nhom": cint(x.get("nhom"))}
+			# tu: chỉ tin gửi từ lúc chọn trở đi mới cho máy đọc. Khung đã chọn từ trước giữ mốc cũ của nó.
+			moi[k] = {"ma": x["ma"], "ten": x["ten"], "nhom": cint(x.get("nhom")), "tu": cint(cu[k].get("tu")) if k in cu else int(time.time() * 1000)}
 	except PT.LoiPancakeTin as e:
 		frappe.throw(Z._loi(e), title="Chưa đọc được danh sách chat")
+	for k in moi:
+		if k not in cu:
+			Z.de_chu(c, k)
 	frappe.db.set_single_value(Z.DT, "nhan_vien", Z._dong(moi, c.chu) if moi else "", update_modified=False)
 	frappe.db.commit()
 	return Z._goi_man(Z._cd())
@@ -335,7 +369,7 @@ def _gui_mot(c, ma):
 		return 0
 	tu = cint(nd.get("tu"))
 	if tu and not T.trong_gio(nay):
-		# Thêm sát 22 giờ, lượt chạy tới sau 22 giờ: dời sang sáng, không nhắn nhân viên ban đêm (Codex #1243).
+		# Thêm sát giờ nghỉ, lượt chạy tới sau giờ đó: dời sang sáng, không nhắn nhân viên ban đêm (Codex #1243).
 		_luu(ma, {"hen": T.gio_gui(nay)})
 		frappe.db.commit()
 		return 0
@@ -363,22 +397,6 @@ def _gui_mot(c, ma):
 		doan = doan[1:]
 	_luu(ma, _het(T.XONG))
 	if tu:
-		Z.ghi_nhat_ky(c, nd.get("ten"), chua)
+		Z.ghi_nhat_ky(c, nd.get("ten"), chua, nd.get("k"))
 	frappe.db.commit()
 	return 1
-
-
-def bao(c):
-	"""Chuông cho chủ: có tin chờ duyệt, hay tin hẹn chưa gửi được. Không ghi nội dung, không ghi người nhận."""
-	from vagabond import thong_bao
-
-	if not T.trong_gio(now_datetime()):
-		return 0
-	cac = frappe.get_all(DT, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)], "da_bao": 0}, pluck="name", limit_page_length=0)
-	if not cac:
-		return 0
-	for x in cac:
-		_luu(x, {"da_bao": 1})
-	frappe.db.commit()
-	thong_bao.gui(c.chu, "Tin Zalo soạn sẵn", "%d tin cần xem. Mở để duyệt." % len(cac), "/hom-nay-giam-doc", tag="zalo-giam-doc-hen")
-	return len(cac)

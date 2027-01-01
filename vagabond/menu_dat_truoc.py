@@ -9,7 +9,7 @@ khỏi cả tháng sau dù bếp vẫn làm kịp. Từ v1100:
 - duyệt xong web nhận tháng đó đúng theo menu (dat_xa_web.tran_theo_thang) và ngày cuối tự dời tới
   hết kỳ nếu đang gần hơn.
 
-Từ v1298 (anh Việt chốt 31/12/2026) mỗi lần chỉ mở NỬA THÁNG: kỳ là ngày 1 tới 15, ngày 16 tới cuối
+Từ v1334 (anh Việt chốt 31/12/2026) mỗi lần chỉ mở NỬA THÁNG: kỳ là ngày 1 tới 15, ngày 16 tới cuối
 tháng. Menu vẫn lưu theo tháng, nửa sau mở lên có sẵn menu nửa đầu để duyệt tiếp. Trước kỳ mới 7 ngày
 máy nhắc người giữ mảng "Menu đặt trước trên web" (nguoi_giu), 3 ngày một lần tới khi duyệt xong.
 
@@ -59,7 +59,7 @@ def ky_can(nay):
 
 def da_duyet(ch, ky):
 	"""Kỳ đã mở chưa. THUẦN. Menu lưu theo THÁNG, hai nửa dùng chung: nửa đầu mở khi tháng có menu;
-	nửa sau mở khi đã duyệt tới hết tháng (`toi`). Không suy từ ngày cuối: bản trước v1298 duyệt là tự dời
+	nửa sau mở khi đã duyệt tới hết tháng (`toi`). Không suy từ ngày cuối: bản trước v1334 duyệt là tự dời
 	ngày cuối tới hết tháng, chưa ai duyệt nửa sau cả (Codex, PR 1350)."""
 	menu = (ch.get("menu") or {}).get(ky[:7])
 	if not menu:
@@ -69,7 +69,7 @@ def da_duyet(ch, ky):
 
 
 def tim_ky(chu, ch, nay):
-	"""Kỳ ứng với `chu`, hoặc None. THUẦN. Link trong tin gửi trước v1298 chỉ có tháng ("2027-01"):
+	"""Kỳ ứng với `chu`, hoặc None. THUẦN. Link trong tin gửi trước v1334 chỉ có tháng ("2027-01"):
 	lấy nửa chưa duyệt của tháng đó, duyệt cả rồi thì nửa đầu tiên còn mở."""
 	cac = ky_can(nay)
 	if chu in cac:
@@ -277,7 +277,7 @@ def duyet(thang=None, so=None, lan=None):
 
 
 def con_cho(nguon):
-	"""Tin nhắc còn đúng không lúc gửi: kỳ đó chưa duyệt (kenh_zalo.DIEU_KIEN). Tin xếp trước v1298 ghi tháng."""
+	"""Tin nhắc còn đúng không lúc gửi: kỳ đó chưa duyệt (kenh_zalo.DIEU_KIEN). Tin xếp trước v1334 ghi tháng."""
 	from vagabond import dat_xa_web
 
 	nguon = str(nguon)

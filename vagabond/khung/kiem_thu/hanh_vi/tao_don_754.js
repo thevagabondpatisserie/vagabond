@@ -58,7 +58,7 @@ function duLieu() {
     ht: { kenh: 'facebook', ten_kenh: 'Facebook', ten_kenh_khach: 'Chị Thử', khach: '', nguon: 'Facebook' },
     p: JSON.parse(JSON.stringify(may.p)), ma: 'DHT-1', trang_thai: 'Nháp', tong: {},
     cua_hang: [{ ma: 'D1', nhan: 'Pickup tại 9TCV', ngan: '9TCV', dia_chi: '9 Đường Thử' }], khung_gio: ['9:00 - 11:00', '14:00 - 16:00'], sales: [], da_len: [], diem_club: 0,
-    thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản', dung: 1, giai_thich: 'QR' }], ai: may.ai
+    thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản', dung: 1, giai_thich: 'QR' }].concat(may.tang ? [{ ma: 'hang_tang', ten: 'Hàng tặng', dung: 1, giai_thich: 'Tặng' }] : []), tang: may.tang || null, ai: may.ai
   };
 }
 
@@ -102,7 +102,7 @@ var ctx = {
 ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong', 'htkVePhiSi',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkQuaTangHtml', 'htkDoiMonQua', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkQuaTangHtml', 'htkDoiMonQua', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkTangCua', 'htkTangLyDo', 'htkTangChon', 'htkTangHtml'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGhepAi = htkGhepAi;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -244,6 +244,32 @@ function ghep() {
     chon_giao: [c, p3.tai_quay, p3.dia_chi], mac_dinh: [d, p4.nguoi_nhan_la_nguoi_dat], chon_nhan: [e, p5.nguoi_nhan_la_nguoi_dat, p5.ten_nhan] };
 }
 
+/* v1297: bấm thật chip Hàng tặng, loại, lý do trên thẻ Tạo đơn. tg: danh sách thật từ hang_tang_don.ds_ly_do. */
+async function hangTang(tg) {
+  may.tang = tg;
+  var el = await moThe({ ten: 'Chị Đặt', sdt: '0900000001', dia_chi: '9 Đường Mẫu', mon: [], tai_quay: 0, nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Thử Duyên', sdt_nhan: '0900000002',
+    cua_hang: 'D1', thanh_toan: 'chuyen_khoan', giam: 5000, ly_do_giam: 'Khách quen' }, 0);
+  thieuMay = { tong: { tong: 850000, tien_mon: 850000 }, loi: [], thieu: ['Chọn một lý do tặng trong danh sách.'], o_thieu: ['tang_ma'] };
+  var kb = el.querySelector('.hk-kb'), kq = {}, q = function (c) { return kb.querySelector(c); };
+  kq.dau = [!!q('[data-tangloai]'), !!q('[data-o="giam"]')];
+  q('[data-tt="hang_tang"]').onclick(); await xa(); await chayHen(); await xa();
+  kq.chon = [kb.querySelectorAll('[data-tangloai]').length === tg.loai.length, !!q('[data-tangma]'), !!q('[data-o="giam"]'), may.p.giam, may.p.ly_do_giam];
+  kq.tong = q('.hk-tongw').textContent.indexOf('Khách cần trả0 đ') >= 0 && q('.hk-tongw').textContent.indexOf('nguyên giá 850000 đ') > 0;
+  kq.vien = ctx.htkOTim(kb, 'tang_ma').classList.contains('hk-oth');
+  q('[data-tangloai="vip"]').onclick(); await xa();
+  kq.vip = kb.querySelectorAll('[data-tangma]').length === tg.ly_do.filter(function (x) { return x.loai === 'vip'; }).length;
+  q('[data-tangma="V1"]').onclick(); await xa(); await chayHen(); await xa();
+  kq.v1 = [may.p.tang_ma, may.p.tang_them, q('[data-o="tang_them"]').value];
+  var o = q('[data-o="tang_them"]'); o.value = 'Thử Hai'; o.oninput(); await xa(); await chayHen(); await xa();
+  q('[data-tangloai="vip"]').onclick(); await xa(); await chayHen();
+  kq.sua = [may.p.tang_ma, may.p.tang_them];
+  q('[data-tangloai="den_bu"]').onclick(); await xa(); await chayHen(); await xa();
+  kq.doi_loai = [may.p.tang_ma, kb.textContent.indexOf('cần ảnh chứng minh') > 0];
+  q('[data-tt="chuyen_khoan"]').onclick(); await xa(); await chayHen(); await xa();
+  kq.bo = [may.p.thanh_toan, may.p.tang_ma, may.p.tang_them, !!q('[data-tangloai]'), !!q('[data-o="giam"]')];
+  return kq;
+}
+
 (async function () {
   var kq = await dienTuChat();
   kq.tra_muon = await traMuon();
@@ -251,5 +277,6 @@ function ghep() {
   kq.sales_chon = await salesChon();
   kq.ve_lai = await veLai();
   kq.ghep = ghep();
+  if (process.argv[3]) kq = await hangTang(JSON.parse(process.argv[3]));
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

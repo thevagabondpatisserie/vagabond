@@ -116,7 +116,7 @@ const MENU = [
   {loai: 'nuoc', ma: 'NUMC00008', ten: 'Matcha Latte', anh: '', gia: 95000, nhom_goc: 'Matcha', bienThe: [{ma: 'NUMC00008', gia: 95000, ten: 'Matcha Latte'}]}
 ];
 const CFG = {bat: 1, toi_da: 4, nguong: 3, thanh_mien_phi: 1, mien_phi_tu: 500000, ghim: [], hom_nay: '2026-11-17',
-  ly_do_nhom: {'Đồ uống': ['Uống kèm cho hợp', 'A drink'], 'Bánh trên tủ': ['Bánh còn trên tủ hôm nay', 'On the counter']},
+  ly_do_nhom: {'Đồ uống': ['Dùng chung nâng vị', 'A drink'], 'Bánh trên tủ': ['Bánh còn trên tủ hôm nay', 'On the counter']},
   cap: [{mon_goc: '', nhom_goc: 'Bánh lạnh', mon_goi_y: 'NUCF00007', ly_do_vn: 'Caramel muối hợp kem béo', uu_tien: 10},
     {mon_goc: '', nhom_goc: 'Bánh lạnh', mon_goi_y: 'NUTR00017', ly_do_vn: 'Trà lài thanh vị', uu_tien: 20},
     {mon_goc: '', nhom_goc: 'Bánh lạnh', mon_goi_y: 'NUMC00008', ly_do_vn: 'Thiếu ảnh', uu_tien: 5}]};
@@ -127,7 +127,7 @@ await ca('6. Tại quầy, giỏ có bánh: UỐNG KÈM theo cặp đã duyệt 
   la('món và câu', r.ds.map(u => [u.ma, u.ly_do_vn]), [['NUCF00007', 'Caramel muối hợp kem béo'], ['NUTR00017', 'Trà lài thanh vị']]);
   la('size theo cặp', r.ds[0].bt.ma, 'NUCF00007');
   const g = goiYQuay([{ma: 'BN01', loai: 'banh'}], MENU, Object.assign({}, CFG, {cap: []}));
-  la('nhóm chưa có cặp: đồ uống không cần chọn, câu chung', g.ds.map(u => [u.ma, u.ly_do_vn]), [['NUTR00017', 'Uống kèm cho hợp']]);
+  la('nhóm chưa có cặp: đồ uống không cần chọn, câu chung', g.ds.map(u => [u.ma, u.ly_do_vn]), [['NUTR00017', 'Dùng chung nâng vị']]);
 });
 
 await ca('7. Tại quầy, giỏ chỉ có đồ uống: ĂN KÈM bánh còn trên tủ từ ngưỡng 3, nhiều trước; tắt thì không có', async () => {
@@ -197,7 +197,7 @@ await ca('9. Khối vẽ thật: tiêu đề in hoa, thẻ có ảnh, + (nhãn �
   await nextTick();
   la('không món không thanh: không vẽ', tim(g2, 'gy').length, 0);
   const g3 = nut('div');
-  createApp({render: () => h(GoiYMua, {tieu: 'UỐNG KÈM CHO HỢP', ds: [BIS], them: () => {}, nho: true})}).mount(g3);
+  createApp({render: () => h(GoiYMua, {tieu: 'DÙNG CHUNG NÂNG VỊ', ds: [BIS], them: () => {}, nho: true})}).mount(g3);
   await nextTick();
   dung('khung Đặt giao dùng thẻ nhỏ', String(tim(g3, 'gy')[0].props.class).includes('gy-nho'));
   la('monBay', monBay([BIS, CROI, CAN], ['BANU00015'], 1).map(u => u.ma), ['BACF00027']);

@@ -34,7 +34,8 @@ DAI_TU_KHOA = 160
 # v1100: 150.000 lên 160.000 (khoảng 80.000 token) vì sổ tay đã 704 mục, quá trần là mất hết từ khoá.
 # v1188: 170.000 (khoảng 85.000 token), sổ tay 752 mục. Còn chỗ tới 200.000, gần tới thì rút DAI_TU_KHOA.
 # v1250: 180.000 (khoảng 90.000 token), sổ tay 798 mục.
-TRAN_MUC_LUC = 180000
+# v1316: 190.000 (khoảng 95.000 token), sổ tay 846 mục. Lần sau rút DAI_TU_KHOA, không nâng nữa.
+TRAN_MUC_LUC = 190000
 TRAN_NUT_MAN = 25
 
 LINH_VUC = {

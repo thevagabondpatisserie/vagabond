@@ -63,7 +63,7 @@ def _():
 			pass
 		la("menu giữ nguyên", x.cau_hinh()["menu"]["2098-02"]["ma"], {HET: 2})
 
-		# v1298: nửa sau chưa mở thì cửa giữ hàng không nhận, duyệt tiếp mới nhận.
+		# v1334: nửa sau chưa mở thì cửa giữ hàng không nhận, duyệt tiếp mới nhận.
 		dung("ngày 20/02 chưa mở", bool(g.kiem_va_giu([{"variation_id": HET, "quantity": 1}], "2098-02-20")[0]))
 		with patch.object(ton, "hom_nay", lambda: date(2098, 2, 10)), patch.object(g, "hom_nay", lambda: date(2098, 2, 10)):
 			r = m.xem("2098-02-16")

@@ -435,6 +435,8 @@ doc_events = {
 			"vagabond.ncc_tra_loi.nhac_nghi", "vagabond.don_mua_cho.chan_dat_trung",
 			# 30/12/2026: hộp, cup bánh mùa đặt vượt số cần thì giữ lý do, người đặt; chỉ nhắc, không chặn.
 			"vagabond.nen_dat.ghi_vet_don_mua"],
+		# v1304: hàng in để tặng không nhập kho, xác nhận xong là không còn gì phải nhận (in_tang.py).
+		"on_submit": "vagabond.in_tang.khi_xac_nhan_don",
 	},
 	# Tu chon lo cho nguyen lieu bi tru. Xem dau tep lo_hang.py: bep khong
 	# the go so lo tren dien thoai, va ba luong khac nhau cua app cung sinh
@@ -781,6 +783,8 @@ doc_events = {
 			# doi no (khoa GO:THU:) khong ghi so duoc, khong doi khoa lai duoc.
 			# Doc thu_tien.chan_nhap_da_go.
 			"vagabond.thu_tien.chan_nhap_da_go",
+			# v1292: giu dau phieu thu phan khach tra ngay luc ghi so hoa don.
+			"vagabond.thu_tien.giu_dau_ghi_so",
 		],
 		"before_submit": [
 			# Chung tu qua NGAN HANG phai co Uy nhiem chi dinh kem. Chi Dung
@@ -1122,6 +1126,8 @@ for _dt_mk, _sk_mk, _ham_mk in (
 	("Customer", "on_update", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
 	("Supplier", "after_insert", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
 	("Supplier", "on_update", "vagabond.ma_ke_toan.cap_ma_khi_luu"),
+	# v1297: đổi qua lại Hàng tặng ở Doanh số thì đơn, link thanh toán đổi theo.
+	("Sales Invoice", "on_update", "vagabond.hang_tang.khi_doi_cach_tra"),
 ):
 	_cu_mk = doc_events.setdefault(_dt_mk, {}).get(_sk_mk, [])
 	doc_events[_dt_mk][_sk_mk] = ([_cu_mk] if isinstance(_cu_mk, str) else list(_cu_mk)) + [_ham_mk]
@@ -1304,6 +1310,11 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	("Purchase Order", "on_submit", "vagabond.tin_kho.khi_ghi_so_don_mua"),
 	("Purchase Receipt", "after_insert", "vagabond.tin_kho.khi_lap_phieu_nhap"),
 	("Purchase Receipt", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_nhap"),
+	# v1294: hàng về thì tự có dòng thiết bị; chỉ xếp việc nền, không chặn nhận hàng.
+	("Purchase Receipt", "on_submit", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
+	("Purchase Receipt", "on_cancel", "vagabond.thiet_bi_mua.khi_phieu_nhap"),
+	# v1308: báo ngay người đặt hàng, chỉ trong app.
+	("Purchase Receipt", "on_submit", "vagabond.tin_kho.bao_nguoi_dat_da_nhap"),
 	("Stock Entry", "after_insert", "vagabond.tin_kho.khi_lap_phieu_kho"),
 	("Stock Entry", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_kho"),
 	# v668: phiếu chuyển từ bếp ra cửa hàng làm tồn bếp dưới Mức giữ cho đơn web: cảnh báo, không chặn.
@@ -1328,6 +1339,7 @@ for _dt_tm in ("Purchase Order", "Purchase Receipt", "Purchase Invoice", "Suppli
 		"vagabond.thue_don_mua.bo_thue_ra_chung_tu_mua"]
 del _dt_tm, _cu_tm
 # v1054: hook trên cũng đổi thuế phiếu nhập kho theo ngày nhập, sau khi bỏ dòng thừa.
+scheduler_events.setdefault("cron", {}).setdefault("25 1 * * *", []).append("vagabond.thiet_bi_mua.quet")
 # v817: tin kho đầu ngày gom một tin lúc 06:00 (anh Việt chốt 14/12/2026), nên nơi phát chạy 05:40.
 scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_lo_sap_het_han")
 # v660: đợt refill vừa qua ngày nhận đơn thì chốt số đã nhận một lần, giữ 60 ngày.
@@ -1585,6 +1597,8 @@ after_migrate.append("vagabond.bao_bi.them_vao_mau_in")
 after_migrate.append("vagabond.in_don_mua.sua_mau_in_tren_site")
 # v992: chỉ mục cho phép đọc mã hàng vừa sửa khi chặn mã trùng.
 after_migrate.append("vagabond.ma_trung.dung_chi_muc")
+# v1304 (31/12/2026): mã mua chung cho hàng in để tặng, ghi thẳng chi phí 6418.
+after_migrate.append("vagabond.in_tang.sau_cap_nhat")
 # v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
 # (Custom Field tạo trên Desk). Chỉ chèn lựa chọn thiếu, không đổi giá trị nào.
 after_migrate.append("vagabond.bep_phu_trach.dung")
@@ -1726,6 +1740,9 @@ scheduler_events.setdefault("cron", {}).setdefault("0 8 * * 5", []).append("vaga
 
 # v1093: 03:25 mỗi đêm xoá ảnh, video, tài liệu đã gửi khách trong chat quá 30 ngày (anh Việt 27/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vagabond.tep_khach.don_cu")
+
+# v1288: 03:40 mỗi đêm xoá video brief đã hết việc, giữ app nhẹ (anh Việt 31/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).append("vagabond.video_brief.don_dem")
 
 # v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu nửa tháng kế tiếp (trước 7 ngày, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")

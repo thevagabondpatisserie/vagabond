@@ -299,7 +299,7 @@ ca('link trong tin nhac mo thang menu, mot lan; khong co quyen thi khong mo', as
   bang('khong quyen', id(m, 'kb-rf-lop'), null);
 });
 
-ca('v1298 nua sau thang: link co ngay mo dung ky, man noi dang dung lai menu nua dau, Duyet gui dung khoa ky', async function () {
+ca('v1334 nua sau thang: link co ngay mo dung ky, man noi dang dung lai menu nua dau, Duyet gui dung khoa ky', async function () {
   var sau = { thang: '2027-01-16', ten: 'nửa sau tháng 1/2027', co_menu: 1, den: '2027-01-31', lan: 1 };
   var m = await mo({ tim: '?menu=2027-01-16', menu: menu(sau) });
   bang('hoi dung ky', m.goi.filter(function (g) { return g.ten === 'menu_dat_truoc.xem'; })[0].ts.thang, '2027-01-16');
