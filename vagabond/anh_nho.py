@@ -41,6 +41,13 @@ def ten_goc(url):
 	return ten if ten.lower().endswith(DUOI_NHAN) else ""
 
 
+def tep_trong_may(url):
+	"""Đường dẫn trên đĩa của ảnh /files của tiệm, hoặc "" khi ảnh nằm nơi khác hay thiếu tệp."""
+	ten = ten_goc(url)
+	duong = os.path.join(frappe.get_site_path("public", "files"), ten) if ten else ""
+	return duong if duong and os.path.isfile(duong) else ""
+
+
 def thu_nho(noi_dung, canh=CANH):
 	"""THUẦN (cần Pillow). Byte JPEG cạnh dài tối đa `canh`; nền trong thành nền trắng."""
 	from io import BytesIO
