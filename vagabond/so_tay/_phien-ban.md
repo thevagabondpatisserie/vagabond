@@ -29,6 +29,9 @@ Mới: Madeleine có Tìm trong cuộc chat: gõ chữ cần tìm, bấm kết q
 Sửa: Ô tìm của Madeleine gõ được mã đơn, và tìm trong mọi ngày. Trước đây chỉ tìm tên, số điện thoại trong khoảng ngày đang chọn. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
 Việc Sales / Quầy: Cần xem lại khách đã nhắn gì thì mở cuộc chat, bấm dấu ba chấm, chọn Tìm trong cuộc chat. Có mã đơn thì gõ mã vào ô tìm ở danh sách. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
 
+## v1358
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+
 ## v1357
 - Đơn hàng: lịch sử thanh toán của đơn
 - Đơn hàng: khách đổi cửa hàng lấy bánh
