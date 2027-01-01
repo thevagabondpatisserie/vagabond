@@ -2053,7 +2053,7 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 
 **Các bước**
 1. Bếp làm bánh xong thì ghi cột Số thành phẩm, cột Hỏng, bỏ trên Sổ lệnh sản xuất. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
-2. Bếp chụp giấy gửi nhóm Zalo của bếp như mọi ngày. Khoảng 15 phút sau, nút [[Số từ giấy bếp]] hiện số món chờ ghi.
+2. Bếp chụp giấy, hoặc quét thành tệp PDF, gửi nhóm Zalo của bếp như mọi ngày. Khoảng 15 phút sau, nút [[Số từ giấy bếp]] hiện số món chờ ghi.
 3. Chọn đúng ngày của bánh, bấm [[Số từ giấy bếp]]. Bấm Xem giấy để so số với ảnh. Món chắc đã tích sẵn, món chữ cam thì đọc lý do rồi mới tích.
 4. Bấm nút Ghi ở cuối tấm. Sổ lệnh vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.
 5. Giấy chưa gửi nhóm thì bấm [[Chụp giấy trên tay]], mỗi lần tối đa 6 ảnh.

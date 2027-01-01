@@ -318,7 +318,7 @@ Từ khoá: cân 3 lần, ngày nào cũng cân, số trung bình, đủ 3 lần
 - Mousse, cheesecake đủ 3 lần thì thôi cân, vẫn chọn được để in tờ chỉ ghi số cái.
 - Món đã đủ thì số đã chốt, ảnh gửi thêm không cộng vào.
 - Số trung bình chỉ để xem. Công thức chỉ đổi khi người có quyền sửa và ghi sổ.
-- Hệ thống đọc ảnh chụp, chưa đọc tệp PDF gửi trong nhóm.
+- Hệ thống đọc cả ảnh chụp và tệp PDF gửi trong nhóm.
 
 ## Món thử của R&D: ghi giấy rồi chụp
 Từ khoá: R&D, món thử, thử món, test món, thử công thức, tờ thử món, lần thử, mẫu thử, xuất kho thử món, Sonneto Lab
