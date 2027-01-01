@@ -204,6 +204,19 @@ def _khong_de_ghi_nho():
 		khong_nem("nối tay", lambda: dc.noi_phieu(hd.name, [p.name], 0))
 		la("nối tay: đổi sang mã của phiếu", dang(hd), (chung, p.items[0].name))
 		la("nối tay: ghi nhớ giữ nguyên", nho(), goc)
+		# Một dòng hoá đơn chia vào hai phiếu: dòng con là bản chép của dòng máy vừa đổi mã.
+		for cach in ("tay", "máy"):
+			hai = [_pn(ct, ncc, kho, [(chung, sl, 1000)], ngay) for sl in (6, 7)]
+			hd = _hd(ncc, [(hang, 13, 1000)], ngay)
+			_bo_ma(hd, ten, mst)
+			if cach == "tay":
+				frappe.db.set_value("Purchase Invoice Item", hd.items[0].name, "item_code", hang, update_modified=False)
+				khong_nem("nối tay hai phiếu", lambda: dc.noi_phieu(hd.name, [p.name for p in hai], 0))
+			else:
+				khong_nem("tự nối hai phiếu", lambda: cp.tu_noi([hd.name]))
+			la("%s: chia đúng hai dòng, mã của phiếu" % cach, sorted((d.item_code, flt(d.qty), d.pr_detail) for d in frappe.get_doc("Purchase Invoice", hd.name).items),
+				sorted((chung, sl, p.items[0].name) for sl, p in zip((6.0, 7.0), hai)))
+			la("%s, hai phiếu: ghi nhớ giữ nguyên" % cach, nho(), goc)
 
 
 @ca("v1337 thật: phiếu nhập cách hoá đơn 31 ngày không tự nối mà vẫn được tích sẵn; cách 30 ngày thì nối")

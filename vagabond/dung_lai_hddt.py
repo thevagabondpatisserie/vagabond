@@ -492,14 +492,23 @@ def ghi_ma_may(d, ma):
 		co["vgb_ma_may"] = ma
 
 
+def _cap_may(doc):
+	"""{(tên hàng, mã)} do máy đặt trong lần lưu này. Xét theo cặp chứ không theo dòng: nối một dòng
+	vào hai phiếu thì dòng con là bản chép, không mang theo dấu (Codex #1415 vòng 3)."""
+	ra = set()
+	for d in doc.get("items") or []:
+		co = getattr(d, "flags", None)
+		ma = str(d.get("item_code") or "").strip()
+		if isinstance(co, dict) and ma and co.get("vgb_ma_may") == ma:
+			ra.add((khoa_ten(ten_ncc_cua_dong(d)), ma))
+	return ra
+
+
 def _vua_chon(d, ma, san_co):
 	"""Mã của dòng này là người vừa chọn? So với CHÍNH dòng đó trước khi lưu: hai dòng cùng tên mang
 	hai mã, người sửa dòng sau cho giống dòng đầu vẫn là một lần chọn (Codex #1415). Dòng mới thêm
 	hoặc vừa được dựng lại thì không còn dòng cũ để so, xét cặp tên và mã của cả tờ."""
 	dong, cap = san_co
-	co = getattr(d, "flags", None)
-	if isinstance(co, dict) and ma and co.get("vgb_ma_may") == ma:
-		return False
 	if d.get("name") in dong:
 		return dong[d.get("name")] != ma
 	return (khoa_ten(ten_ncc_cua_dong(d)), ma) not in cap
@@ -550,10 +559,11 @@ def hoc_ma_hang(doc, g):
 	san_co = _ma_san_co(doc)
 	if san_co is None:
 		return 0
+	may = _cap_may(doc)
 	da = 0
 	for d in doc.get("items") or []:
 		ma = str(d.get("item_code") or "").strip()
-		if not _vua_chon(d, ma, san_co):
+		if (khoa_ten(ten_ncc_cua_dong(d)), ma) in may or not _vua_chon(d, ma, san_co):
 			continue
 		ten = ten_goc.get(khoa_ten(ten_ncc_cua_dong(d)))
 		if not (ma and ten) or ma == in_tang.MA or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:

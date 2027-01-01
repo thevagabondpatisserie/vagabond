@@ -307,6 +307,9 @@ def _doi_ma_khong_hoc():
 			super().__init__(**k)
 			object.__setattr__(self, "flags", {})
 
+		def __setattr__(self, k, v):
+			self[k] = v
+
 		def set(self, k, v):
 			self[k] = v
 
@@ -385,6 +388,35 @@ def _doi_ma_khong_hoc():
 	la("dựng lại, máy tra ra mã khác: đánh dấu", dung_lai("MA-MAY"), [("MA-MAY", "MA-MAY")])
 	la("dựng lại, giữ mã người gõ: không đánh dấu", dung_lai(None), [("MON-GO", None)])
 
+	# Nối một dòng vào hai phiếu, chạy `_noi` thật: dòng con chép từ dòng đầu, không mang dấu.
+	kho["items"] = [dong("Hàng giả", "MA-HANG")]
+	del ghi[:]
+	t = doc_lai()
+
+	def dat(k, v):
+		t[k] = v
+		object.__setattr__(t, k, v)
+
+	def them(k, v):
+		t["items"].append(Dong(**v))
+		return t["items"][-1]
+	object.__setattr__(t, "set", dat)
+	object.__setattr__(t, "append", them)
+	object.__setattr__(t["items"][0], "as_dict", lambda: dict(t["items"][0]))
+	hai = [dict(r, name="r%d" % i, phieu="PN%d" % i, uom="Kg", hs=1, con=5, qty=5, rate=10000, nhan=5) for i in (1, 2)]
+
+	def con_lai(t, *a):
+		with um.patch.object(hm, "ma_chung_cua", lambda m: {k: v for k, v in nhom.items() if k in m}):
+			hm.doi_ma_theo_phieu(t["items"], hai)
+		return {"MA-CHUNG": hai}
+	with um.patch.object(dcm, "_kho_con_lai", con_lai), um.patch.object(dcm, "_go_noi_cu", lambda *a: []), um.patch.object(dcm, "_gop_truoc_khi_noi", lambda *a: []), \
+			um.patch.object(dcm, "_xep_theo_hang", lambda t, d, ds: ds), um.patch.object(dcm, "_do_chinh_xac_cua", lambda t: (2, 0, 3)), \
+			um.patch.object(dcm, "_noi_tung_dong", lambda *a: {}):
+		dcm._noi(t, ["PN1", "PN2"], True)
+	t.save()
+	la("một dòng chia hai phiếu: cả hai dòng mang mã phiếu, không học", ([(d["item_code"], d["qty"]) for d in t["items"]], ghi), ([("MA-CHUNG", 5), ("MA-CHUNG", 5)], []))
+
+	kho["items"] = [dong("Hàng giả", "MA-HANG")]
 	t = doc_lai()
 	dl.ghi_ma_may(t["items"][0], "MA-MAY")
 	t["items"][0]["item_code"] = "MON-DUNG"
