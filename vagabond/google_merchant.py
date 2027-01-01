@@ -69,6 +69,17 @@ def anh_tuyet_doi(u, goc=GOC):
 	return u if u.startswith("https://") else ""
 
 
+def bo_anh(anh, anhs, goc=GOC):
+	"""THUẦN: bộ ảnh của một bánh gửi Google: ảnh chính đứng đầu, rồi các ảnh khác của bánh,
+	bỏ trùng và bỏ ảnh không dùng được. MỘT nguồn cho tệp Merchant và dữ liệu Product trên trang."""
+	ra = []
+	for u in [anh] + list(anhs or []):
+		u = anh_tuyet_doi(u, goc)
+		if u and u not in ra:
+			ra.append(u)
+	return ra[:anh_web.SO_ANH_TOI_DA]
+
+
 def mo_ta_mac_dinh(ten):
 	return "%s, bánh của %s, 9 Trần Cao Vân, Phường Sài Gòn, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại The Vagabond." % (ten, THUONG_HIEU)
 
@@ -109,7 +120,7 @@ def gop_mon(nhom, goc=GOC):
 				"khoa_nhom": str(m.get("khoa_nhom") or ""),
 				# v784: tên thẻ của món Đặc biệt tuần trên trang đặt bánh, để nút Đặt bánh mở đúng món.
 				"khoa_banh": str(m.get("khoa_banh") or ""),
-				"anhs": [u for u in (anh_tuyet_doi(x, goc) for x in m.get("anhs") or []) if u][:5],
+				"anhs": bo_anh(anh, m.get("anhs"), goc),
 				"vi": [{"ten": " ".join(x["ten"].split()), "chu": ". ".join(" ".join(c.split()).rstrip(". ") for c in (x.get("luong"), x.get("mo_ta")) if c)} for x in m.get("vi") or []]})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
@@ -366,6 +377,9 @@ def xml_tep(ds, goc=GOC):
 		dong.append("<description>%s</description>" % e(m["mo_ta"]))
 		dong.append("<link>%s</link>" % e(duong_cua(m, goc)))
 		dong.append("<g:image_link>%s</g:image_link>" % e(m["anh"]))
+		# 31/12/2026: Google chấm "Hình ảnh cho mỗi mặt hàng" theo số ảnh gửi kèm; trước đó tệp chỉ có một ảnh.
+		for u in (m.get("anhs") or [])[1:]:
+			dong.append("<g:additional_image_link>%s</g:additional_image_link>" % e(u))
 		dong.append("<g:availability>%s</g:availability>" % e(m["con"]))
 		if m["con"] == DAT_TRUOC:
 			dong.append("<g:availability_date>%s</g:availability_date>" % e(luc_gg(m["tu_luc"])))
@@ -555,7 +569,8 @@ def _dac_biet():
 		x = the.get(m["khoa"])
 		if not x or not banh_web.hien_duoc(x):
 			continue
-		anh = (banh_web.doc_anh(x.anh) or [{}])[0].get("url") or m.get("anh")
+		anhs = [a["url"] for a in banh_web.doc_anh(x.anh)]
+		anh = m.get("anh") or (anhs or [""])[0]
 		con_mon = con_theo_suat(con, m.get("toi_da"), dat.get(m["khoa"]))
 		for ma in banh_web.tach_dong(x.ma_hang):
 			i = it.get(ma)
@@ -563,7 +578,7 @@ def _dac_biet():
 				continue
 			cm = _tach_ten_size(i.item_name)[1]
 			ra.append({"ma": ma, "ten": ("%s %dcm" % (x.ten, cm)) if cm else x.ten, "mo_ta": m.get("mo_ta") or x.mo_ta or "",
-				"anh": m.get("anh") or anh, "gia": i.standard_rate, "con": con_mon,
+				"anh": anh, "anhs": anhs, "gia": i.standard_rate, "con": con_mon,
 				"tu_luc": dot.get("mo_don") if con == DAT_TRUOC else "", "nguon": NGUON_DAC_BIET, "khoa_banh": m["khoa"]})
 	return ra
 

@@ -1,7 +1,12 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1321
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1322
+- Bánh nổi bật và bánh theo mùa lên Google
+Sửa: Hệ thống gửi Google đủ bộ ảnh của từng bánh (tối đa 5 ảnh), trước đây chỉ gửi một ảnh. | Bánh nổi bật và bánh theo mùa lên Google
+Việc Marketing: Thẻ Bánh nào chưa đủ 5 ảnh nét thì thêm ảnh ở Biên tập web. | Bánh nổi bật và bánh theo mùa lên Google
+
+## v1321
 - Trang khách quét QR trên bàn để chọn món
 Mới: Khách gọi món tại bàn chạm chọn ghi chú (Ít cà phê, Đậm trà, Đường riêng, Mang đi, Xin nước lọc), không phải gõ. Món nước trong khối gợi ý cũng cho chọn đá, đường. | Trang khách quét QR trên bàn để chọn món
 Việc Sales / Quầy: Đọc ghi chú của từng ly trên phiếu làm món, cùng dòng với mức đá, mức đường, ví dụ Ít cà phê, Đường riêng. | Trang khách quét QR trên bàn để chọn món

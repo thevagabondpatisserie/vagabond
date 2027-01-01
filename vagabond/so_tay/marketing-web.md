@@ -1229,7 +1229,7 @@ Từ khoá: Google Merchant, Google Mua sắm, Google Shopping, sản phẩm tr�
 |---|---|---|
 | Marketing | Biên tập web, mục Đặc biệt tuần này; Mùa vụ | [[Xuất bản]] |
 
-Trước đây bánh của tiệm không hiện trong mục sản phẩm của Google. Từ nay bánh của đợt Đặc biệt tuần này đang hiện trên trang đặt bánh và bánh của mùa vụ đang chạy tự lên Google Merchant Center: hiện miễn phí trên Google Tìm kiếm, Google Mua sắm, Google Maps và Google Business Profile của tiệm, kèm giá, ảnh, tình trạng còn hàng. Mỗi bánh có trang riêng thevagabondpatisserie.com/mon/<mã hàng>, bấm nút trên trang để sang trang đặt bánh.
+Bánh của đợt Đặc biệt tuần này đang hiện trên trang đặt bánh và bánh của mùa vụ đang chạy tự lên Google Merchant Center: hiện miễn phí trên Google Tìm kiếm, Google Mua sắm, Google Maps và Google Business Profile của tiệm, kèm giá, ảnh, tình trạng còn hàng. Mỗi bánh có trang riêng thevagabondpatisserie.com/mon/<mã hàng>, bấm nút trên trang để sang trang đặt bánh.
 
 **Các bước**
 1. Không cần thao tác thêm: mở đợt Đặc biệt tuần này hoặc chạy mùa vụ như bình thường. Google đọc lại danh sách mỗi ngày.
@@ -1240,6 +1240,7 @@ Trước đây bánh của tiệm không hiện trong mục sản phẩm của G
 - Đợt Đặc biệt chưa tới giờ mở đơn thì Google ghi "Đặt trước" kèm giờ mở; đã chốt đơn thì ghi hết hàng. Bánh theo mùa hết suất thì ghi hết hàng.
 - Danh sách chỉ có bánh nổi bật và theo mùa, không đưa cả thực đơn lên Google.
 - Trang từng bánh tự có trong sơ đồ trang /sitemap.xml cho Google Tìm kiếm.
+- Mỗi thẻ Bánh nên có đủ 5 ảnh, cạnh từ 1200 điểm ảnh: Google chấm điểm theo số ảnh và độ nét.
 - Không có đợt Đặc biệt và không có mùa vụ đang chạy thì danh sách trống, Google tạm không hiện bánh nào.
 
 ## Gửi giám đốc duyệt bài đăng
