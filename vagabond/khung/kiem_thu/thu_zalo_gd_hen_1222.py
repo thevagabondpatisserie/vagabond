@@ -7,13 +7,14 @@ import datetime as dt
 import json
 import os
 import subprocess
+import time
 import types
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 from vagabond.khung.kiem_thu.thu_zalo_gd_1192 import BI_MAT, CHU, DAY, KHAC, NAY, TR, Kho, _chep_cau, _cuoc, _gia, _la_nv, _thu, _tin
-from vagabond import pancake_tin as PT, vai_cua_hang, zalo_gd as Z, zalo_gd_hen as H, zalo_gd_thuan as T
+from vagabond import pancake_tin as PT, pancake_tin_thuan as P, vai_cua_hang, zalo_gd as Z, zalo_gd_hen as H, zalo_gd_thuan as T
 
 MAY = "may-soan@vi-du.test"
 GIO = "2026-12-29 16:00"
@@ -474,7 +475,7 @@ def _():
 	la("lượt sau gửi", [g[1] for g in kho.gui], ["Còn, em lấy ở Kho tổng"])
 
 
-@ca("v1310 bản tổng hợp mỗi giờ: đủ tin máy đã gửi từ mốc, câu còn chờ; việc giám đốc quyết không có nội dung; chat chưa chọn chỉ có số đếm; quản trị, người thường bị chặn")
+@ca("v1310 bản tổng hợp mỗi giờ: đủ tin máy đã gửi từ mốc, câu còn chờ; từ v1351 chat được đọc có nguyên văn tin chưa đáp; chat chưa chọn chỉ có số đếm; quản trị, người thường bị chặn")
 def _():
 	kho = KhoHen()
 	hoi = _cuoc(kho, [_tin("a1", "Túi giấy còn không anh")])
@@ -497,13 +498,14 @@ def _():
 		la("còn chờ", [x["ma"] for x in r["cho"]], [hoi])
 		la("giám đốc quyết", sorted(x["co"] for x in r["giam_doc"]), ["có ảnh hoặc tệp", "cần giám đốc quyết"])
 		la("chưa chọn, tin hẹn", (r["ngoai"], r["hen"], r["luc"]), (1, [{"ma": "H1", "tt": T.CHUA_RO}], "2026-12-29 15:00:00"))
-		dung("không lọt nội dung", not any(x in str(r) for x in (BI_MAT, "lương", "[Ảnh]", "pzl_")))
+		dung("chat chưa chọn không lọt nội dung, không lộ mã", not any(x in str(r) for x in (BI_MAT, "pzl_")) and "lương" not in str(r["giam_doc"]))
+		la("nguyên văn tin chưa đáp", sorted(t["chu"] for x in r["chua_tra_loi"] for t in x["tin"]), ["Túi giấy còn không anh", "[Ảnh]", "lương em sao anh"])
 		la("từ mốc sau thì hết tin đã gửi, câu chờ vẫn còn", [(len(y["da_gui"]), len(y["cho"])) for y in (H.tong_hop("2026-12-29 15:00:01"), H.tong_hop("2026-12-29T15:00:00"))], [(0, 1), (1, 1)])
 		la("mốc hỏng", _thu(H.tong_hop, "hôm nay")[0], "loi")
 	_la_nv(kho, hoi)
 	with _g(kho, MAY, (H.VAI_SOAN,)):
 		r = H.tong_hop()
-		la("bỏ chọn chat thì thôi thấy tin của chat đó", (r["da_gui"], r["giam_doc"], r["ngoai"]), ([], [], 3))
+		la("bỏ chọn chat thì thôi thấy tin của chat đó", (r["da_gui"], r["giam_doc"], r["ngoai"], len(r["chua_tra_loi"])), ([], [], 3, 1))
 	for ng, vai in ((KHAC, ("System Manager",)), (KHAC, ("Giám đốc",)), (KHAC, ("Sales User",))):
 		with _g(kho, ng, vai):
 			la(str(vai), _thu(H.tong_hop)[0], "chan")
@@ -992,3 +994,131 @@ def _():
 		kho.ai = [HOI % "Tạo mã thế nào", json.dumps({"cau_hoi": hoi, "du": True, "tra_loi": "Bước 1"}, ensure_ascii=False), "s"]
 		nd = _quet_ghi(kho)[0] + _quet_ghi(kho, 5)[0]
 		la(da, (kho.gui, sum(x[0] == T.LUAT_TU_GUI for x in nd)), ([], 0))
+
+
+# ---------------------------------------------------------------- v1351 quét hết tin chưa trả lời
+
+def _vgb(kho, tin, ten="Đối tác giả _ vgb", khach="91", doi="1"):
+	k = _cuoc(kho, tin, khach=khach, doi=doi)
+	h = next(x for x in kho.ht if x["id"].endswith("_" + khach))
+	h["from"] = dict(h["from"], name=ten)
+	return k
+
+
+def _chua(kho):
+	with _g(kho, MAY, (H.VAI_SOAN,)):
+		return H.tong_hop()
+
+
+@ca("v1351 anh Việt 01/01/2027: chat có chữ VGB trong tên luôn được đọc dù chưa chọn, có người gửi, giờ, nguyên văn, ảnh; KHÔNG gọi AI, KHÔNG đường nào gửi vào")
+def _():
+	kho = KhoHen()
+	k = _vgb(kho, [_tin("a1", "Đếm bánh ở màn nào vậy anh", 330), _tin("a2", "", 200, attachments=[{"type": "photo", "url": "https://vi-du.test/a.jpg"}])])
+	_cuoc(kho, [_tin("b1", BI_MAT)], khach="92")
+	kho.ai = [HOI % "", DU % "Em mở màn Kiểm bánh"]
+	_quet(kho, 0)
+	r = _chua(kho)
+	la("không gọi AI, không gửi", (kho.viec.count("ai"), kho.gui), (0, []))
+	la("một chat", [(x["ten"], x["nhom"], x["tu_dap"], x["may_sap_dap"], x["thieu"]) for x in r["chua_tra_loi"]], [("Đối tác giả _ vgb", 0, 0, 0, 0)])
+	la("từng tin", [(t["ai"], t["chu"], t["anh"]) for t in r["chua_tra_loi"][0]["tin"]], [("Đối tác giả _ vgb", "Đếm bánh ở màn nào vậy anh", 0), ("Đối tác giả _ vgb", "[Ảnh]", 1)])
+	la("giờ của tin", r["chua_tra_loi"][0]["tin"][0]["luc"], str(NAY - dt.timedelta(seconds=330))[:16])
+	la("chat khác chỉ đếm", (r["ngoai"], BI_MAT in str(r), r["cho"], r["giam_doc"]), (1, False, [], []))
+	with _g(kho, MAY, (H.VAI_SOAN,)):
+		la("trả lời bị chặn", _thu(H.tra_loi, k, kho.dong[k]["tin_cuoi"], "Em mở màn Kiểm bánh")[0], "loi")
+		la("đưa tin vào thì nằm chờ, không gửi", H.them("Đối tác giả _ vgb", "Em mở màn Kiểm bánh")["tt"], T.CHO_DUYET)
+	# Dòng bị xếp nhầm là tự gửi vẫn không đi: cửa gửi hỏi Chat nhân viên, không hỏi chữ VGB.
+	kho.dong[k].update(trang_thai=T.CHO_DUYET, muc=T.TRA_LOI, kin=Z_dong(dict(Z_mo(kho, k), tu=1, soan="Em mở màn Kiểm bánh", tin=Z_mo(kho, k)["tin"][:1])))
+	_quet(kho, 1)
+	la("cửa tự gửi vẫn chặn", kho.gui, [])
+
+
+def Z_mo(kho, k):
+	with _g(kho):
+		return Z._mo(kho.dong[k]["kin"], CHU)
+
+
+def Z_dong(d):
+	with _g(KhoHen()):
+		return Z._dong(d, CHU)
+
+
+@ca("v1351 danh sách theo chưa trả lời, không theo mốc: tin để biết vẫn còn tới khi giám đốc nhắn; câu chỉ dạ vâng, tin bot không tính; không đọc thì thôi")
+def _():
+	for chu, mong in (("Dạ", 1), ("Dạ anh", 1), ("dạ vâng ạ.", 1), ("Ok anh ạ 👍", 1), ("Dạ?", 0), ("Anh ơi", 0), ("Dạ rồi anh", 0), ("Dạ em gửi báo cáo", 0), ("", 0), ("[Ảnh]", 0)):
+		la("chỉ dạ: %r" % chu, int(T.chi_da(chu)), mong)
+	for ten, mong in (("VGB Người Giả", True), ("nhóm vgb x đối tác", True), ("ＶＧＢ giả", True), ("Người Giả", False), (None, False)):
+		la("tên %r" % ten, T.chat_vgb(ten), mong)
+	kho, k = _nv("Em gửi báo cáo tháng ạ", ai=['{"muc": "de_biet", "tom_tat": ""}'])
+	_quet(kho, 0)
+	la("để biết: máy không đáp mà vẫn báo còn chờ", (kho.gui, [[t["chu"] for t in x["tin"]] for x in _chua(kho)["chua_tra_loi"]]), ([], [["Em gửi báo cáo tháng ạ"]]))
+	_cuoc(kho, [_tin("m1", "Em gửi báo cáo tháng ạ"), _tin("m2", "Dạ anh", 100)], doi="2")
+	kho.ai = ['{"muc": "de_biet", "tom_tat": ""}']
+	_quet(kho, 5)
+	with _g(kho, MAY, (H.VAI_SOAN,)):
+		r = H.tong_hop("2026-12-29 15:04:00")
+	la("lượt sau, mốc mới: vẫn còn, bỏ câu dạ", [[t["chu"] for t in x["tin"]] for x in r["chua_tra_loi"]], [["Em gửi báo cáo tháng ạ"]])
+	_cuoc(kho, [_tin("m1", "Em gửi báo cáo tháng ạ"), _tin("m3", "Ok em", 50, ra=1)], doi="3")
+	_quet(kho, 6)
+	la("giám đốc nhắn rồi thì hết, xoá nội dung", (_chua(kho)["chua_tra_loi"], kho.dong[k]["kin"]), ([], ""))
+	kho = KhoHen()
+	k = _vgb(kho, [_tin("a1", "Dạ anh")])
+	_quet(kho, 0)
+	la("chỉ dạ thì không báo", _chua(kho)["chua_tra_loi"], [])
+	_vgb(kho, [_tin("a2", "Anh xem giúp em")], doi="2")
+	_quet(kho, 1)
+	kho.dong[k]["khong_doc"] = 1
+	la("chủ bảo không đọc thì thôi", _chua(kho)["chua_tra_loi"], [])
+
+
+@ca("v1351 nhớ nối tin qua nhiều ngày: lượt sau chỉ đọc phần mới mà không mất tin cũ; tin nhắn lại thu hồi thì bỏ; nhóm nhắn dày vẫn đủ và ghi rõ khi có thể còn thiếu")
+def _():
+	x = lambda ma, ms, ra=0: {"ma": ma, "ms": ms, "ra": ra, "ai": "A", "chu": ma}  # noqa: E731
+	la("nối", [t["ma"] for t in T.gop_cho([x("a", 1), x("b", 5)], [x("c", 6)], 5)], ["a", "c"])
+	la("đã đáp thì bỏ phần cũ", [t["ma"] for t in T.gop_cho([x("a", 1)], [x("b", 5, 1), x("c", 6)], 5)], ["c"])
+	NGAY = 86400
+	kho = KhoHen(tu=int(time.time()) - 20 * NGAY)
+	goi = []
+
+	def tin_cua(trang, tok, ma, tu):
+		goi.append(round((time.time() - tu) / NGAY))
+		if kho.hong and goi[-1] > 1:
+			raise PT.LoiPancakeTin("lật không kịp")
+		ds = kho.tin[ma]
+		return [m for m in ds if P.giay_utc(m["inserted_at"]) >= tu], {}
+	kho.hong = 0
+	with um.patch.object(PT, "_tin_cua", tin_cua):
+		_vgb(kho, [_tin("a0", "quá cũ", 9 * NGAY), _tin("a1", "hôm kia", 2 * NGAY), _tin("a2", "sáng nay", 3600)])
+		_quet(kho, 0)
+		la("lần đầu đọc lùi", ([t["chu"] for t in _chua(kho)["chua_tra_loi"][0]["tin"]], goi), (["hôm kia", "sáng nay"], [1, 7]))
+		_vgb(kho, [_tin("a3", "mới", 60)], doi="2")
+		kho.tin[next(iter(kho.tin))] = [_tin("a2", "sáng nay", 3600), _tin("a3", "mới", 60)]
+		goi.clear()
+		_quet(kho, 1)
+		la("lượt sau chỉ đọc một ngày, vẫn đủ", ([t["chu"] for t in _chua(kho)["chua_tra_loi"][0]["tin"]], goi), (["hôm kia", "sáng nay", "mới"], [1]))
+		kho = KhoHen(tu=int(time.time()) - 20 * NGAY)
+		kho.hong = 1
+		_vgb(kho, [_tin("b%d" % i, "câu %d" % i, 9000 - i) for i in range(80)])
+		_quet(kho, 0)
+		r = _chua(kho)["chua_tra_loi"][0]
+		la("nhóm dày: giữ phần gần nhất, báo có thể thiếu", (len(r["tin"]), r["tin"][-1]["chu"], r["thieu"]), (T.SO_CHO, "câu 79", 1))
+		_vgb(kho, [_tin("c1", "Anh báo rồi", 50, ra=1), _tin("c2", "Còn việc này", 40)], doi="2")
+		_quet(kho, 1)
+		r = _chua(kho)["chua_tra_loi"][0]
+		la("giám đốc nhắn rồi thì hết thiếu", ([t["chu"] for t in r["tin"]], r["thieu"]), (["Còn việc này"], 0))
+
+
+@ca("v1351 đọc lại một lần sau khi lên app: tin bản cũ đã bỏ thì hiện là chưa trả lời, KHÔNG soạn, KHÔNG gửi; tin chủ bấm bỏ qua thì không hiện lại; câu quá một ngày máy không tự đáp")
+def _():
+	for muc, mong in (("", 1), (T.BO_QUA, 0)):
+		kho, k = _nv("Đếm bánh ở màn nào vậy anh")
+		with _g(kho):
+			dau = T.dau("m1")
+			kho.dong[k] = {"name": k, "chu": CHU, "trang_thai": T.XONG, "muc": muc, "tin_cuoi": dau, "khong_doc": 0, "kin": "", "la_nhom": 0, "luc": NAY, "cho_tu": NAY, "lan_loi": 0}
+		_quet(kho, 0)
+		la("dòng cũ %r" % muc, (len(_chua(kho)["chua_tra_loi"]), kho.gui, kho.viec.count("ai")), (mong, [], 0))
+	kho, k = _nv("Đếm bánh ở màn nào vậy anh", chon=False)
+	kho.cd["tu"] = int(time.time()) - 5 * 86400
+	_cuoc(kho, [_tin("m1", "Đếm bánh ở màn nào vậy anh", 2 * 86400)])
+	_chon(kho, "Người Giả")
+	_quet(kho, 0)
+	la("câu hai ngày trước", (len(_chua(kho)["chua_tra_loi"]), kho.gui, kho.viec.count("ai")), (1, [], 0))

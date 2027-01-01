@@ -17,6 +17,11 @@ TRAN_TU_GUI = 10
 # Nhật ký tin máy đã gửi: đủ một ngày cho bản tổng hợp mỗi giờ (anh Việt 31/12/2026), có trần để ô không phình.
 SO_NHAT_KY = 400
 DANG_MO = (CHO_DUYET, DANG_GUI, CHUA_RO)
+# Tin chỉ để biết mà giám đốc chưa đáp: giữ lại cho bản tổng hợp, máy không soạn, không gửi.
+CHUA_DAP = "Chưa đáp"
+CHUA_TRA_LOI = (CHO_SOAN, CHO_DUYET, CHUA_RO, CHUA_DAP)
+BO_QUA = "bo_qua"
+SO_CHO = 60
 # v1222 tin soạn sẵn: thêm hai trạng thái, tin đã xếp gửi vẫn hiện để rút lại được.
 DA_DUYET, DA_BO = "Đã duyệt", "Đã bỏ"
 HEN_MO = (CHO_DUYET, DA_DUYET, DANG_GUI, CHUA_RO)
@@ -264,6 +269,8 @@ KHONG_TEN = ("", "thành viên nhóm", "người nhắn")
 RE_TIN_BOT = re.compile(r"\s*(?:(?:ℹ️?|✅|🚨|📊|🚀) (?:THÔNG BÁO|VIỆC CẦN LÀM|CẢNH BÁO|BẢN TIN|PHÁT HÀNH):.*(?:\n(?:- |Phụ trách: |Hạn: |Mở: ).*)*"
 	r"|✅ ERP Vagabond đã nhận nhóm Zalo này\. Mã nhóm: .*\nĐể nhóm nhận tin từ ERP: .*\nKhông cần trả lời tin này\.)\s*")
 GIU_TIN_MAY = 3
+_TU_DA = ("dạ", "vâng", "ok", "oke", "okie", "okay")
+_TU_DEM = ("anh", "a", "ạ", "ah", "em", "sếp", "nha", "nhé")
 
 
 def la_may(x):
@@ -355,6 +362,24 @@ def chua_dap(tin):
 	return ra[::-1]
 
 
+def chat_vgb(ten):
+	"""Chat có chữ VGB trong tên thì luôn được đọc (anh Việt 01/01/2027: "Những tên ai có chữ VGB thì phải quét hết"). Chỉ ĐỌC, không phải quyền tự gửi."""
+	return "vgb" in unicodedata.normalize("NFKC", str(ten or "")).lower()
+
+
+def chi_da(chu):
+	"""Câu chỉ để dạ vâng ("Dạ", "Dạ anh", "Ok anh ạ"): không ai chờ trả lời. Có dấu hỏi thì vẫn là câu hỏi."""
+	s = unicodedata.normalize("NFC", str(chu or "")).lower()
+	tu = re.findall(r"\w+", s)
+	return "?" not in s and any(x in _TU_DA for x in tu) and all(x in _TU_DA or x in _TU_DEM for x in tu)
+
+
+def gop_cho(cu, moi, tu_ms):
+	"""Các tin chưa được trả lời, cũ trước. moi: các tin vừa đọc; cu: phần đã nhớ từ lượt trước; tu_ms: lượt này đọc đủ từ lúc nào trở đi.
+	Giám đốc đã nhắn trong phần vừa đọc thì phần cũ coi như đã trả lời."""
+	return ([] if any(x["ra"] for x in moi) else [x for x in cu or [] if x["ms"] < tu_ms]) + chua_dap(moi)
+
+
 def tu_gui_duoc(tin):
 	"""Cuộc của nhân viên được máy tự trả lời: chỉ có chữ, không chạm việc giám đốc quyết. Ảnh, tệp thì máy không đọc được nên để giám đốc."""
 	moi = chua_dap(tin)
@@ -423,10 +448,15 @@ def dau(ma_tin):
 	return hashlib.sha256(str(ma_tin or "").encode("utf-8")).hexdigest()[:32] if ma_tin else ""
 
 
+def gon_tin(ds):
+	"""Tin từ pancake_tin_thuan.doc_tin (cũ trước) thành dạng gọn để cất: {ma, ra, ai, chu, ms}, thêm loai khi là ảnh hay tệp."""
+	return [dict({"ma": x["ma_tin"], "ra": 1 if x["chieu"] == "Ra" else 0, "ai": x.get("nguoi_gui") or x.get("ten") or "",
+		"chu": str(x.get("noi_dung") or "[%s]" % (x.get("loai") or "Tin"))[:DAI_TIN], "ms": x["luc_ms"]}, **({"loai": x["loai"]} if x.get("loai") not in (None, "", "Chữ") else {})) for x in ds or []]
+
+
 def rut_tin(ds):
-	"""Tin từ pancake_tin_thuan.doc_tin (cũ trước) thành dạng gọn để cất: {ma, ra, ai, chu, ms}."""
-	ra = [{"ma": x["ma_tin"], "ra": 1 if x["chieu"] == "Ra" else 0, "ai": x.get("nguoi_gui") or x.get("ten") or "",
-		"chu": str(x.get("noi_dung") or "[%s]" % (x.get("loai") or "Tin"))[:DAI_TIN], "ms": x["luc_ms"]} for x in ds or []]
+	"""gon_tin rồi chỉ giữ phần gần nhất, đủ ngữ cảnh để soạn."""
+	ra = gon_tin(ds)
 	# Bot nhắn dày không được đẩy câu người hỏi ra khỏi phần giữ lại: đếm riêng.
 	may = [x for x in ra if la_may(x)]
 	bo = {id(x) for x in may[:-GIU_TIN_MAY]} | {id(x) for x in [y for y in ra if not la_may(y)][:-SO_TIN]}

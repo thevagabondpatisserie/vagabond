@@ -7,8 +7,9 @@ nhân viên nhắn đến thôi, hoặc sau khi deploy, hoặc bàn bạc khi l�
 KHOÁ
 1. Tài khoản có vai VAI_SOAN đưa tin vào. Gửi tới khung chat chủ đã chọn làm Chat nhân viên, chữ không chạm tiền, lương, nhân sự, duyệt thì
    máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi. Từ v1310 màn Hôm nay không còn chỗ duyệt (anh Việt 31/12/2026).
-2. Vai đó chỉ đọc được câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên, chỉ các tin chưa được đáp.
-   Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
+2. Vai đó đọc được: câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên; và từ v1351 mọi tin CHƯA được đáp
+   (tong_hop, chua_tra_loi) của Chat nhân viên và của chat có chữ VGB trong tên (anh Việt 01/01/2027). Chat có chữ VGB mà chủ chưa chọn thì
+   chỉ đọc, không đường nào gửi vào. Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
 3. Chỉ chủ số Zalo chọn Chat nhân viên và duyệt. Duyệt đúng chữ, đúng khung chat, đúng giờ đang thấy trên màn.
 4. Mỗi đoạn ghi Đang gửi và lưu TRƯỚC khi gọi Pancake; mất phản hồi thì dừng ở Chưa rõ, không gửi lại.
 5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng nhật ký đã mã hoá."""
@@ -138,30 +139,50 @@ def cau_hoi():
 @Z._kin
 def tong_hop(tu=None):
 	"""v1310 Số liệu cho bản tổng hợp mỗi giờ (anh Việt 31/12/2026: "cứ 1 tiếng gom lại tổng hợp cho anh 1 lần"). Lượt sau truyền tu = luc của
-	lượt này. Chỉ Chat nhân viên đã chọn; việc giám đốc quyết thì chỉ có tên, giờ, lý do, KHÔNG có nội dung; chat chưa chọn chỉ có số đếm."""
+	lượt này. v1351 (anh Việt 01/01/2027: "Quét những tin nào mà chưa rep"): chua_tra_loi liệt kê đủ, không theo mốc tu, và có nguyên văn; da_gui
+	và giam_doc như trước. Chat không được đọc (Z.duoc_doc) chỉ có số đếm ở ngoai."""
 	c = Z._cd()
 	_kiem_soan(c)
 	nay, moc = now_datetime(), _gio(tu)
 	if tu and not moc:
 		frappe.throw("Mốc giờ không đúng.")
-	ra = {"luc": str(nay)[:19], "bat": cint(c.bat), "da_gui": [], "cho": [], "giam_doc": [], "ngoai": 0, "hen": []}
+	ra = {"luc": str(nay)[:19], "bat": cint(c.bat), "da_gui": [], "cho": [], "giam_doc": [], "chua_tra_loi": [], "ngoai": 0, "hen": []}
 	if not cint(c.bat) or not Z._chu_con_dung(c.chu):
 		return ra
 	nv, moc = Z.nhan_vien(c), str(moc or add_to_date(nay, days=-1))[:19]
 	ra["da_gui"] = [{"luc": x["luc"], "ten": x.get("ten") or "", "chu": x.get("chu") or ""} for x in Z._mo(c.get("nhat_ky"), c.chu).get("ds") or [] if x.get("k") in nv and x["luc"] >= moc]
 	ra["cho"] = cau_hoi()
-	for x in frappe.get_all(Z.DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)], "khong_doc": 0},
+	gio = Z.doi_gio()
+	for x in frappe.get_all(Z.DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", T.CHUA_TRA_LOI], "khong_doc": 0},
 			fields=["name", "trang_thai", "muc", "khong_doc", "la_nhom", "luc", "kin"], order_by="luc asc", limit_page_length=0):
 		nd = Z._mo(x.kin, c.chu)
 		if not T.chua_dap(nd.get("tin")):
 			continue
-		if x.name not in nv:
+		if not Z.duoc_doc(c, x.name, nd.get("ten")):
 			ra["ngoai"] += 1
-		elif x.trang_thai == T.CHUA_RO or not (cint(nd.get("tu")) or _doc_duoc(c, x, nv)):
+			continue
+		cho = _chua_tra_loi(x, nd, nv, gio)
+		if cho:
+			ra["chua_tra_loi"].append(cho)
+		if x.name not in nv or x.trang_thai not in (T.CHO_DUYET, T.CHUA_RO):
+			continue
+		if x.trang_thai == T.CHUA_RO or not (cint(nd.get("tu")) or _doc_duoc(c, x, nv)):
 			ra["giam_doc"].append({"ten": nd.get("ten") or "", "nhom": cint(x.la_nhom), "luc": str(x.luc or "")[:16], "co": T.co_cho(x.trang_thai, x.muc, nd.get("tin"))})
 	ra["hen"] = [{"ma": x.name, "tt": x.trang_thai} for x in frappe.get_all(DT, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)]},
 		fields=["name", "trang_thai"], limit_page_length=0)]
 	return ra
+
+
+def _chua_tra_loi(x, nd, nv, gio):
+	"""Một chat còn tin chưa được đáp, nguyên văn từng tin. None khi chỉ còn câu dạ vâng. Chat chọn vì tên khác (không có chữ VGB) thì chỉ tin gửi từ lúc
+	chọn. tu_dap: chat máy được phép trả lời; 0 là chỉ đọc, có thể có người ngoài."""
+	tu = 0 if T.chat_vgb(nd.get("ten")) else cint((nv.get(x.name) or {}).get("tu"))
+	cho = nd.get("cho")
+	tin = [t for t in (T.chua_dap(nd.get("tin")) if cho is None else cho) if t["ms"] >= tu and not T.la_may(t) and not T.chi_da(t["chu"])]
+	if not tin:
+		return None
+	return {"ten": nd.get("ten") or "", "nhom": cint(x.la_nhom), "tu_dap": 1 if x.name in nv else 0, "may_sap_dap": cint(nd.get("tu")), "thieu": cint(nd.get("thieu")),
+		"tin": [{"ai": t["ai"], "luc": str(gio(t["ms"]))[:16], "chu": t["chu"], "anh": 1 if t.get("loai") == "Ảnh" else 0, "tep": t.get("loai") or ""} for t in tin]}
 
 
 @frappe.whitelist(methods=["POST"])
