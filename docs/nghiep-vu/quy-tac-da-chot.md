@@ -1114,6 +1114,7 @@
 ## Tiền về không rõ giờ của đơn cũ: máy tự kết luận, không báo từng đơn (anh Việt 01/01/2027, v1382)
 - Anh Việt (loạt chuông "Đơn ... cần soát tiền" lúc 23:00): "Cái mớ này là sao? Máy lo được không em". Máy tự quyết được thì không báo ai; phần thật sự cần người thì gom một dòng ở Việc cần làm của Kế toán, không rung máy, không tới giám đốc.
 - Một nguồn `so_don_erp_thuan.phai_hoi`: đơn hết nợ, Pancake chưa ghi khoản nào, hay tiền về nằm gọn trong số Pancake đã ghi thì máy tự kết luận. Chỉ hỏi khi đơn còn nợ mà tiền về nhiều hơn số đã ghi, hoặc đúng bằng số còn thiếu. Lúc chờ vẫn coi là khoản cũ, không cộng hai lần.
+- Kế toán ghi sổ được bấm Ghi đã trả phần chuyển khoản của đúng đơn đang có dấu này, không được sửa gì khác trên đơn.
 - Lượt chép hay quét hàng loạt không được bắn chuông theo từng bản ghi.
 - Ca chốt `thu_go_pancake_1338`, `thu_viec_ke_toan_1348` (khung và bench).
 

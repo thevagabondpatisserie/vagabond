@@ -340,7 +340,7 @@ def sua(ma, than, ly_do=None, diem=None, soat=None):
 	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới.
 	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa.
 	diem: hàm của diem_don đổi số điểm khách dùng cho đơn, nhận đơn dưới khoá; trả rỗng là không đổi gì.
-	soat: 1 là đánh dấu đơn cũ cho Kế toán xem tiền (don_cho_soat), 0 là có người vừa ghi lại tổng đã trả nên bỏ dấu."""
+	soat: {mo, chua_ro} của đơn thời Pancake (so_don_erp_thuan.soat_moi): dấu cho Kế toán xem tiền (don_cho_soat)."""
 	ma = str(ma or "").strip().upper()
 	if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
 		raise t.LoiDon("Không có đơn %s." % ma)
@@ -361,7 +361,7 @@ def sua(ma, than, ly_do=None, diem=None, soat=None):
 		# Từ đây ERP là bản đúng: lượt đọc nốt Pancake không được chép đè lên.
 		o["cu_pancake"]["da_sua"] = 1
 		if soat is not None:
-			o["cu_pancake"]["chua_ro"] = int(soat)
+			o["cu_pancake"].update(soat)
 	if t.la_ma(ma) and ("items" in than or "status" in than):
 		# Đổi món, huỷ hay mở lại đơn thì xét lại quà. Ghi tiền, đổi địa chỉ thì không.
 		o, _luot = _dat_qua(o, get_datetime(d.creation), ma)
@@ -512,7 +512,7 @@ def _ghi_tien(ma, ten_gd):
 		return 0
 	tay = t.so(o.get("transfer_money"))
 	o_truoc = o
-	o = sua(ma, than, soat=1 if t.can_soat(o, gd) else None)
+	o = sua(ma, than, soat=t.soat_moi(o, gd))
 	_thu_ngay(o)
 	if "transfer_money" in than:
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,

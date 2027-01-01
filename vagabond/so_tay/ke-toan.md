@@ -996,7 +996,7 @@ Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơ
 | Sao kê chưa có chứng từ | Khoản máy soạn sẵn thì bấm Duyệt; khoản khác thì lập hoặc gắn bút toán |
 | Hoá đơn mua vào (60 ngày) | Đối chiếu hoá đơn mua, đúng nhóm chờ ghi sổ, lệch tiền, chờ đối chiếu hay không thấy phiếu nhập |
 | Hoá đơn bán ra (14 ngày) | Đơn còn treo, các đơn ngày cũ đã đủ điều kiện |
-| Đơn cần soát tiền | Đơn cũ còn nợ, chưa rõ khách trả thêm hay là tiền cọc. Xem sao kê rồi bấm [[Ghi đã trả]], nhập tổng khách đã chuyển khoản |
+| Đơn cần soát tiền | Đơn cũ còn nợ, chưa rõ khách trả thêm hay là tiền cọc. Xem sao kê rồi bấm [[Ghi đã trả]], nhập tổng khách đã chuyển khoản. Vẫn là tiền cọc thì giữ nguyên số, bấm để xong việc |
 | Chi phí trả trước 242 | Khoản chờ khai số tháng, bút toán phân bổ tháng trước |
 | Chi phí Meta | Bút toán tháng đã soạn sẵn |
 

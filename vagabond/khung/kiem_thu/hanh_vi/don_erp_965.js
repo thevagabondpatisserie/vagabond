@@ -245,6 +245,17 @@ var CA = {
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.so]; }), [['D', 50000]]);
     may.chi_xem = 1; bang('chỉ xem', await nut('D'), [false, false, false, false]);
   },
+  'v1382 Kế toán mở đơn cần soát tiền: chỉ có nút Ghi đã trả, chỉ ghi được chuyển khoản; đơn khác thì không có nút': async function () {
+    var tra = [{ k: 'tien_mat', ten: 'Tiền mặt', so: 0 }, { k: 'chuyen_khoan', ten: 'Chuyển khoản', so: 150000 }];
+    var may = mayChu({ S: don('S', { khoa: '', khoa_tra: '', cho_soat: 1, duoc_soat: 1, tra: tra, tu_ngan_hang: 150000 }), T: don('T', { khoa: '', khoa_tra: '' }) }), a = appMoi(may);
+    may.chi_xem = 1;
+    async function nut(ma) { await a.mo(ma); return ['#ddeQr', '#ddeTra', '#ddeSua', '#ddeHuy'].map(function (x) { return !!a.q(x); }); }
+    bang('đơn khác', await nut('T'), [false, false, false, false]); bang('đơn cần soát', await nut('S'), [false, true, false, false]);
+    await a.bam('#ddeTra');
+    bang('chỉ chuyển khoản', [!!a.q('[data-ddecach="chuyen_khoan"]'), !!a.q('[data-ddecach="tien_mat"]'), a.chu().indexOf('Vẫn là tiền cọc thì giữ nguyên số') >= 0], [true, false, true]);
+    await a.bam('#ddeTraOk');
+    bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.cach, x.so]; }), [['S', 'chuyen_khoan', 150000]]);
+  },
   'v1310 đổi cách trả ngay ở bảng xem đơn: đang chọn sẵn thì không gửi, chọn cách khác gửi đúng một lần; chưa đổi được thì nói lý do, không có nút': async function () {
     var c = { ma: 'tien_mat', ten: 'Tiền mặt', khoa: '', ds: [{ k: 'chuyen_khoan', ten: 'Chuyển khoản QR', mo_ta: 'Gửi link' }, { k: 'tien_mat', ten: 'Tiền mặt', mo_ta: '' }] }, ly = 'Khách đang ở trang trả thẻ từ 09:30.';
     var may = mayChu({ D: don('D', { tt: 2, khoa: 'Đơn đang giao.', khoa_tra: '', cach: c }), T: don('T', { khoa_tra: '', cach: Object.assign({}, c, { khoa: ly }) }), X: don('X', { khoa: 'Đơn đã giao.', khoa_tra: 'Đơn đã giao.', cach: Object.assign({}, c, { khoa: 'Đơn đã giao.' }) }), W: don('W', { cach: null }) });

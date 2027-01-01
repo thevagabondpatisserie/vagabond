@@ -149,7 +149,8 @@ def chuan(o, gd=(), moc=""):
 		S.tinh_tien(o)
 		cu["lech"] = lech
 	cu.pop("chua_ro", None)
-	if S.phai_hoi(mo_ho, tra - khac - (sum(ngan_hang.values()) - sau - sum(mo_ho)), o["con_thu"]):
+	cu["mo"] = {"ds": mo_ho, "da": max(0, tra - khac - (sum(ngan_hang.values()) - sau - sum(mo_ho)))}
+	if S.phai_hoi(mo_ho, cu["mo"]["da"], o["con_thu"]):
 		cu["chua_ro"] = 1  # Việc cần làm của Kế toán đọc dấu này (cua_don.don_cho_soat)
 	o[KHOA] = cu
 	return o

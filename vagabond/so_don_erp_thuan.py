@@ -267,7 +267,7 @@ def hien(ma, o, tao_vn, sua_vn):
 	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
 	o.pop("giam_diem", None)
 	if o.pop("cu_pancake", None):
-		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or "")}  # ghi_ngan_hang đọc
+		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or ""), "mo": cu.get("mo") or {}, "chua_ro": int(cu.get("chua_ro") or 0)}  # ghi_ngan_hang, soat_moi đọc
 	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 
@@ -342,16 +342,23 @@ def phai_hoi(ds, da_ghi, no):
 	return bool(ds) and no > 0 and da_ghi > 0 and (sum(ds) > da_ghi or sum(ds) == no or no in ds)
 
 
-def can_soat(o, gd):
-	"""Dòng vừa về đơn cũ mà không biết là cọc cũ hay lần trả mới, và máy không tự kết luận được (phai_hoi)."""
+def soat_moi(o, gd):
+	"""Các dòng vừa về đơn cũ đổi sổ theo dõi thế nào: {mo, chua_ro} để cua_don.sua ghi vào đơn, None là không có gì đổi.
+	mo = {"ds": tiền các dòng thiếu giờ chưa ai xác nhận, "da": phần chuyển khoản Pancake đã ghi mà chưa dòng có giờ nào giải thích}.
+	Giữ qua các lượt quét: hai dòng về hai lượt phải ra cùng kết luận với hai dòng về cùng lượt (Codex #1467)."""
 	chot, co = o.get("pancake_chot") or {}, o.get("bank_payments") or {}
-	tay = so(o.get("transfer_money"))
 	than = ghi_ngan_hang(o, gd)
 	if not chot or not than:
-		return False
+		return None
+	moi = [(_tron(g["tien"]), sau_moc(g, chot.get("moc"))) for g in gd if g["name"] not in co and _tron(g["tien"]) > 0]
+	tay, mo = so(o.get("transfer_money")), chot.get("mo") or {}
+	cu, them = list(mo.get("ds") or []), [v for v, s in moi if s is None]
+	# Ô Chuyển khoản có thể vừa được sửa thấp xuống: không coi Pancake đã ghi nhiều hơn phần còn trên đơn cộng phần đã trừ.
+	da = max(0, min(so(mo["da"]) if "da" in mo else so(chot.get("ck")), tay + sum(cu)) - sum(v for v, s in moi if s is False))
 	tang = sum(max(0, so(v) - so(co.get(k))) for k, v in than["bank_payments"].items())
 	no = so(o.get("con_thu")) - tang + tay - so(than.get("transfer_money", tay))
-	return phai_hoi([g["tien"] for g in gd if g["name"] not in co and sau_moc(g, chot.get("moc")) is None], min(so(chot.get("ck")), tay), no)
+	hoi = bool(chot.get("chua_ro")) or (bool(them) and phai_hoi(cu + them, da, no))
+	return {"mo": {"ds": cu + them, "da": _tron(da)}, "chua_ro": int(hoi)}
 
 
 def tu_ngan_hang(o):
