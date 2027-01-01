@@ -25,7 +25,7 @@ export const TheMonO2o = {
   template: `
 <article class="oo-the" :class="{lon: kieu==='lon', het: het}" :data-ma="m.ma">
   <div class="oo-khung">
-    <button type="button" class="oo-anh" :aria-label="t('o2o_xem_mon','Xem {ten}',{ten})" @click="gb.xemMon(m)"><anh-mon :src="m.anh"/></button>
+    <button type="button" class="oo-anh" :aria-label="t('o2o_xem_mon','Xem {ten}',{ten})" @click="gb.xemMon(m)"><anh-mon :src="m.anh" :nhe="gb.anhNhe(m.anh)"/></button>
     <span class="oo-nhan it" v-if="it">{{ t('o2o_chi_con','Chỉ còn {so}',{so: m.con}) }}</span>
     <span class="oo-nhan" v-else-if="tietKiem">{{ t('o2o_tiet_kiem','Tiết kiệm {tien}',{tien: tietKiem}) }}</span>
     <div class="oo-dem" v-if="goi" :class="{nhieu: sl > 0}">

@@ -98,7 +98,7 @@ export const MAU_GOI_BAN_NOI = `
       <header class="gb-dau-bang"><div class="gb-dau-chu"><small v-if="G.chon.m.nhomTen">{{ G.chon.m.nhomTen }}</small><h2 id="gb-chon-ten">{{ G.chon.m.ten }}</h2></div>
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="G.chon=null"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
-        <div class="gb-anh" v-if="G.chon.bt.anh || G.chon.m.anh"><anh-mon :src="G.chon.bt.anh || G.chon.m.anh"/></div>
+        <div class="gb-anh" v-if="G.chon.bt.anh || G.chon.m.anh"><anh-mon :src="G.chon.bt.anh || G.chon.m.anh" :nhe="gb.anhNhe(G.chon.bt.anh || G.chon.m.anh)"/></div>
         <div class="gb-gia" id="gbGiaChon">{{ tien(gb.giaChon.value) }}</div>
         <p class="gb-mo-ta" v-if="G.chon.m.mo_ta">{{ G.chon.m.mo_ta }}</p>
         <div class="gb-nhom" id="gbSize" v-if="G.chon.m.bienThe.length > 1">
@@ -132,7 +132,7 @@ export const MAU_GOI_BAN_NOI = `
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="G.moGio=false"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
         <div class="gb-dong" v-for="(x,i) in G.gio" :key="x.khoa" :data-dong="x.ma">
-          <span class="gb-dong-anh"><anh-mon :src="x.anh"/></span>
+          <span class="gb-dong-anh"><anh-mon :src="x.anh" :nhe="gb.anhNhe(x.anh)"/></span>
           <div class="gb-dong-ten"><b>{{ x.ten }}</b><small v-if="chuDong(x)">{{ chuDong(x) }}</small>
             <div class="gb-dong-duoi"><em>{{ tien(giaDong(x) * x.sl) }}</em>
               <div class="gb-step gb-step-nho"><button type="button" :aria-label="t('goi_ban_bot','Bớt một')" @click="gb.doiSl(i,-1)"><bieu-tuong ten="tru"/></button><span>{{ x.sl }}</span><button type="button" :aria-label="t('goi_ban_them','Thêm một')" @click="gb.doiSl(i,1)"><bieu-tuong ten="cong"/></button></div></div>

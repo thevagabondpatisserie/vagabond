@@ -1,7 +1,10 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1335
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1336
+- Không đổi thao tác: ảnh món trên trang khách quét QR trên bàn tải bản nhẹ, hệ thống tự làm từ ảnh gốc, hiện nhanh hơn trên điện thoại.
+
+## v1335
 - Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember

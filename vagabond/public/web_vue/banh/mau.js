@@ -77,7 +77,7 @@ export const MAU = `
         <div v-else-if="quayHien.rong" class="store-empty" :id="kho.goiBan.cheDo.value==='giao' ? 'webGiaoRong' : null">{{ kho.goiBan.cheDo.value==='giao' ? t('web_giao_rong','Quầy này hiện chưa có món nào đặt giao được. Quý khách ghé quầy hoặc đặt qua ứng dụng giao hàng.') : t('dat_banh_a85783ffc','Quầy này đã bán hết bánh trong tủ. Bánh mới lên tủ theo từng đợt trong ngày.') }}</div>
         <div v-else-if="kho.goiBan.cheDo.value" class="gb-ds" id="storeLuoi">
           <div class="gb-mon" v-for="m in quayHien.mon" :key="m.loai + m.ma" :data-ma="m.ma">
-            <div class="gb-mon-anh"><anh-mon :src="m.anh"/></div>
+            <div class="gb-mon-anh"><anh-mon :src="m.anh" :nhe="kho.goiBan.anhNhe(m.anh)"/></div>
             <div class="gb-mon-chu">
               <b>{{ m.loai==='banh' ? tMon(m.ma,'ten',m.ten) : m.ten }}</b>
               <small class="gb-mon-mo" v-if="m.mo_ta">{{ m.mo_ta }}</small>
@@ -92,7 +92,7 @@ export const MAU = `
         </div>
         <div v-else class="grid" id="storeLuoi">
           <div class="card-o" v-for="m in quayHien.mon" :key="m.loai + m.ma" :data-ma="m.ma"><div class="card">
-            <div class="ph"><i class="tagline">{{ m.loai==='nuoc' ? t('quay_chip_nuoc','Đồ uống') : (quayHien.chon.ten_ngan || quayHien.chon.ten) }}</i><anh-mon :src="m.anh"/></div>
+            <div class="ph"><i class="tagline">{{ m.loai==='nuoc' ? t('quay_chip_nuoc','Đồ uống') : (quayHien.chon.ten_ngan || quayHien.chon.ten) }}</i><anh-mon :src="m.anh" :nhe="kho.goiBan.anhNhe(m.anh)"/></div>
             <div class="c-body">
               <div class="c-name">{{ m.loai==='nuoc' ? m.ten : tMon(m.ma,'ten',m.ten) }}</div>
               <div class="c-price" v-if="m.gia"><b>{{ tienTom(m.gia) }}</b></div>
