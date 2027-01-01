@@ -18,6 +18,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Phân hệ R&D: bếp ghi tờ thử món rồi chụp gửi nhóm Zalo, hệ thống lưu từng lần thử và soạn sẵn phiếu xuất kho. | Món thử của R&D: ghi giấy rồi chụp
 Việc Bếp / Kho: Thử món thì in Tờ thử món, ghi số ở cột Cân thật, đánh dấu Lấy ở, chụp gửi nhóm Zalo. | Món thử của R&D: ghi giấy rồi chụp
 Việc Bếp / Kho: Quản lý kho mở R&D, Hàng dùng thử, so với hàng đã lấy rồi bấm Ghi sổ. | Xem các lần thử món và xuất kho hàng dùng thử
+Việc Bếp / Kho: Giấy bếp in mới có chữ chìm lớn dưới nền để xếp nhanh từng loại. | In giấy cho bếp
 
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

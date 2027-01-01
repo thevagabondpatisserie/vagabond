@@ -983,3 +983,4 @@
 - Máy chỉ lấy số ở cột Cân thật, không lấy số in lần trước. Số chưa chắc, mã chưa rõ thì không vào phiếu tới khi có người xác nhận. Giấy chưa rõ món hay lần nào thì để Tờ chờ xem lại, không đoán.
 - Cùng một tờ gửi lại chỉ sửa lần đó. Kho đã sửa số trên phiếu nháp hoặc đã bỏ phiếu thì máy không làm ngược lại.
 - Một nguồn: `thu_mon.py`, phép thuần `thu_mon_thuan.py`. Ca chốt `thu_mon_thu_1334` (khung và bench).
+- Giấy bếp ghi tay có chữ chìm khổ lớn dưới nền để phân loại (anh Việt 01/01/2027: "to thật to, ẩn ở dưới nền opacity thấp"). Một nguồn `chu_nen.py`: mẫu giấy mới phải khai chữ ở `NHAN`.

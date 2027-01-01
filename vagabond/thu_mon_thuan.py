@@ -11,6 +11,7 @@ import re
 from datetime import timedelta
 
 from vagabond import doc_so_cong_thuc as dsc
+from vagabond.chu_nen import chim
 from vagabond.giay_bep_so_banh_thuan import _chu, _nguyen, bo_dau, doc_ngay
 from vagabond.giay_bep_thuan import _GOI_IN, e
 
@@ -344,10 +345,10 @@ def html_to(ma="", ten="", lan=None, dong=()):
 	than = "".join(r(x["ten"], x["truoc"]) for x in dong) + r() * max(4, 12 - len(dong))
 	nem = "".join("<span><b>%s</b></span>%s" % (e(t), "".join("<span>%s%s</span>" % (q, e(c)) for c in cac)) for _k, t, cac in NEM)
 	dau = ('<div>TỜ THỬ MÓN<small>%s</small></div><div class="m">%s</div>' % (e("%s · Lần %d" % (ten, lan)), e(ma))) if ma else "<div>TỜ THỬ MÓN</div>"
-	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tờ thử món</title><style>%s</style></head><body><div class="to"><div class="b">%s</div>%s'
+	return chim('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tờ thử món</title><style>%s</style></head><body><div class="to"><div class="b">%s</div>%s'
 		'<div class="h"><div>Ngày thử:</div><div>Người thử:</div><div style="flex:1.7">Lấy ở: %sLab &nbsp; %sPastry &nbsp; %sBaker</div></div><table>%s%s</table>'
 		'<div class="k">Cách làm khác lần trước (nhiệt độ, số phút, thứ tự)</div><div class="l"></div><div class="l"></div>'
 		'<div class="h"><div>Ra được:</div><div>Bỏ đi:</div></div><div class="k">Nếm thử, đánh dấu một ô mỗi hàng</div><div class="n">%s</div>'
 		'<div class="k">Nhận xét thêm</div><div class="l"></div><div class="h" style="margin-top:14px"><div><b>Bếp trưởng chốt:</b> %sĐạt &nbsp;&nbsp;%sSửa tiếp &nbsp;&nbsp;%sBỏ món</div>'
-		'<div style="flex:.5">Ký tên:</div></div><div class="f">%s</div></div>%s</body></html>') % (
-		_CSS, dau, "" if ma else '<div class="h" style="margin-bottom:0"><div>Tên món:</div></div>', q, q, q, h, than, nem, q, q, q, e(CAU_GUI), _GOI_IN)
+		'<div style="flex:.5">Ký tên:</div></div><div class="f">%s</div></div>%s</body></html>' % (
+		_CSS, dau, "" if ma else '<div class="h" style="margin-bottom:0"><div>Tên món:</div></div>', q, q, q, h, than, nem, q, q, q, e(CAU_GUI), _GOI_IN), "thu_mon")

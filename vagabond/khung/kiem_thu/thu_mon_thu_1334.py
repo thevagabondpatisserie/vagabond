@@ -166,3 +166,23 @@ def _quyen():
 			dung(n.name + " kiểm quyền", bool({"_kiem_xem", "_kiem_sua", "_lay_de_sua"} & set(goi)))
 			ghi = any("POST" in ast.dump(x) for x in n.decorator_list)
 			dung(n.name + ": cửa ghi phải kiểm quyền sửa (in tờ thì bếp nào cũng in được)", not ghi or n.name == "in_to" or bool({"_kiem_sua", "_lay_de_sua"} & set(goi)))
+
+
+@ca("v1337 chữ chìm: mọi tờ bếp ghi tay đều có, tệp trộn thì mỗi tờ đúng loại, là ảnh in được chứ không phải màu nền")
+def _chu_chim():
+	from urllib.parse import unquote
+
+	from vagabond import chu_nen as C, giay_bep_thuan as G
+	la("loại giấy ghi tay", sorted(set(G.LOAI_MAU) - set(C.NHAN)), ["danh_muc", "danh_muc_nvl", "danh_muc_tp"])
+	la("hai loại khác nhau không chung chữ", C.NHAN["can_me"] == C.TP, False)
+	chu = lambda ht: [unquote(x.split('" style=')[0]).split("</text>")[0].split(">")[-1] for x in ht.split('<img class="chim" ')[1:]]  # noqa: E731
+	la("tờ thử món", (chu(T.html_to()), chu(T.html_to("TM2701-001", "Tart", 1))), (["THỬ MÓN"], ["THỬ MÓN"]))
+	dong = [{"ten": "Đường Cát", "ma": "NVLX01", "sl": 120, "dvt": "Gram"}]
+	tron = C.chim(G.html_can_me_chon([{"ma": "BTPX01", "ten": "Kem", "me": 1, "dvt": "Gram", "dong": dong},
+		{"ma": "BAWCX01", "ten": "Bánh", "me": 1, "dvt": "Cái", "bom": "B", "tp": 1, "dong": dong}], 1), "can_me")
+	la("tệp trộn", chu(tron), ["BTP", "THÀNH PHẨM", "BTP"])
+	for loai, mau in (("so_lenh", G.MAU_SO_LENH), ("so_kho", G.MAU_SO_KHO), ("xuat_event", G.MAU_XUAT_EVENT), ("can_me", G.MAU_CAN_ME)):
+		la(loai, chu(C.chim(G.html_tinh(mau), loai)), [C.NHAN[loai]])
+	la("danh mục dán tường giữ nguyên", C.chim("<body>x", "danh_muc"), "<body>x")
+	ma = (GOC / "giay_bep.py").read_text()
+	dung("cửa in nào cũng qua chữ chìm", all("chim(" in d or "danh_muc" in d or "html_to()" in d for d in ma.splitlines() if 'return {"html"' in d))
