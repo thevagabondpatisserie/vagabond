@@ -370,8 +370,10 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 	return _doc_danh_sach(so_ngay=so_ngay, nhom=nhom, tu_khoa=tu_khoa, cong_ty=ct, chi_doc=ct is not None)
 
 
-def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=False):
+def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=False, tran=TRAN_DONG):
 	"""Danh sach hoa don mua kem trang thai doi chieu.
+
+	tran: số tờ trả về để BÀY. None là trả đủ, cho nơi cần đếm và cộng (viec_ke_toan, Codex #1430).
 
 	Doc TAT CA trong vai cau truy van roi ghep trong bo nho, khong doc
 	tung to mot: hien co hon tam tram hoa don mua con nhap, doc tung to la
@@ -486,9 +488,9 @@ def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=Fals
 	chon = (nhom or "").strip()
 	loc = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
-		"hd": loc[:TRAN_DONG],
+		"hd": loc[:tran],
 		"tong_dong": len(loc),
-		"bi_cat": max(0, len(loc) - TRAN_DONG),
+		"bi_cat": max(0, len(loc) - tran) if tran is not None else 0,
 		"dem": dem,
 		"nhom": NHOM,
 		"lam_duoc": 1 if _lam_duoc() else 0,

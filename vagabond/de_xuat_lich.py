@@ -281,9 +281,22 @@ def _bo_nhap_may(bo_phan, diem, tu, den):
 
 
 def _nhan_dang_ky(cd, bo_phan, diem, tu, den, pv):
-	"""Nhận ca nhân viên đã đăng ký, còn chỗ thì vào Nháp. Trùng giờ, đã nghỉ, đủ người thì để nguyên cho người phụ trách."""
+	"""Nhận ca nhân viên đã đăng ký, còn chỗ thì vào Nháp. Trùng giờ, đã nghỉ, đủ người thì để nguyên cho người phụ trách.
+	v1363: người đăng ký nhiều ca trùng giờ thì xét sau cùng, vào ca đang thiếu nhiều người nhất trong các ca đó."""
 	khai, n = {c["ma"]: c for c in cd["ca"]}, 0
-	for r in cc.dong_lich({"bo_phan": bo_phan, "ngay": ["between", [tu, den]], "trang_thai": cc.DANG_KY}):
+	cho = cc._dk_cho(cc.dong_lich({"bo_phan": bo_phan, "ngay": ["between", [tu, den]], "trang_thai": cc.DANG_KY}))
+	trung = cc.dang_ky_trung(cho)
+
+	def thieu(r):
+		c = khai.get(r["ca"])
+		return cc.so_nguoi_ca(cd, bo_phan, c)[0] - tl.so_dung_ca(cc.ngay(r["ngay"]), bo_phan, r["ca"], diem) if c else 0
+	ds, sau = [r for r in cho if r["ma"] not in trung], [r for r in cho if r["ma"] in trung and (r["diem"] or "") == diem]
+	while ds or sau:
+		if ds:
+			r = frappe._dict(ds.pop(0))
+		else:
+			r = frappe._dict(max(sau, key=thieu))
+			sau = [x for x in sau if x["ma"] != r.ma]
 		c = khai.get(r.ca)
 		if (r.diem or "") != diem or not c:
 			continue

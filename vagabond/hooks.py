@@ -1095,6 +1095,8 @@ doc_events["Sales Invoice"]["on_submit"] = ([_cu_dw] if isinstance(_cu_dw, str) 
 	"vagabond.meta_don_that.khi_ghi_so_hoa_don",
 	# v1161: nối lượt quà tặng kèm của đơn với hoá đơn. Một câu cập nhật có chỉ mục, nuốt mọi lỗi.
 	"vagabond.qua_tang_don.khi_ghi_so_hoa_don",
+	# v1365: lượt bán combo của đơn Sales lên từ thẻ Tạo đơn. Nuốt mọi lỗi.
+	"vagabond.combo_don.khi_ghi_so_hoa_don",
 ]
 del _cu_dw
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_web.doi_soat_tu_dong")

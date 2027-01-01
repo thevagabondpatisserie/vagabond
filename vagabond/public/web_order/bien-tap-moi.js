@@ -48,6 +48,7 @@
     {ma: 'gio_hang', ten: 'Giỏ hàng', mo: 'Màn Thông tin đơn hàng, ngay trên phần tổng tiền.'},
     {ma: 'dat_xong', ten: 'Đặt xong', mo: 'Hiện ngay sau khi khách gửi đơn thành công.'},
     {ma: 'club', ten: 'Trang thành viên', mo: 'Ảnh lớn trên trang đăng nhập The Vagabond Club. Banner thứ nhất là ảnh dọc bên trái, banner thứ hai là ảnh nhỏ bên phải.'},
+    {ma: 'man_quay', ten: 'Màn hình quầy', mo: 'Màn hình phụ quay ra khách ở quầy, chạy xen với bánh mùa và món mới hệ thống tự lấy. Dùng ảnh vuông 1600 x 1600, khách không bấm được. Lưu xong, màn quầy tự đổi trong khoảng 10 phút.'},
   ];
   const tenCho = ma => (CHO_BANNER.find(c => c.ma === ma) || {}).ten || '';
   /* v821 (anh Việt chọn A 15/12/2026): banner chữ "Mời vào Club" không cần ảnh, mời
@@ -602,9 +603,9 @@
     const dat = truong => v => { m[truong] = v; xem(); };
 
     if (loai === 'banner') {
-      const dsCho = choCua(m);
+      const dsCho = choCua(m), oQuay = m.vi_tri === 'man_quay';
       const cho = chip('Chỗ đặt banner', dsCho.map(c => c.ten), () => tenCho(m.vi_tri),
-        v => { const c = dsCho.find(x => x.ten === v); m.vi_tri = c ? c.ma : ''; const p = cho.querySelector('[data-mo-cho]'); if (p) p.textContent = c ? c.mo : ''; xem(); }, false);
+        v => { const c = dsCho.find(x => x.ten === v); m.vi_tri = c ? c.ma : ''; const p = cho.querySelector('[data-mo-cho]'); if (p) p.textContent = c ? c.mo : ''; if ((m.vi_tri === 'man_quay') !== oQuay) ve(); else xem(); }, false);
       const moCho = tao('span', 'bt-goi-y', (dsCho.find(c => c.ma === m.vi_tri) || {}).mo || 'Chọn một chỗ.'); moCho.dataset.moCho = '1';
       cho.append(moCho);
       /* v821: đổi kiểu thì vẽ lại form (ô ảnh hay ô câu mời). */
@@ -613,7 +614,7 @@
       kieu.append(tao('span', 'bt-goi-y', (KIEU_BANNER.find(c => c.ma === (m.kieu || '')) || {}).mo || ''));
       const ngay = tao('div', 'bt-hai-cot');
       ngay.append(o('Hiện từ ngày (không bắt buộc)', m.bat_dau, dat('bat_dau'), {kieu: 'date', ten: 'bat_dau', chu: 'Để trống là hiện ngay khi lưu.'}),
-        o('Đến hết ngày (không bắt buộc)', m.ket_thuc, dat('ket_thuc'), {kieu: 'date', ten: 'ket_thuc', chu: 'Qua ngày này web tự gỡ banner. Để trống là hiện tới khi tắt.'}));
+        o('Đến hết ngày (không bắt buộc)', m.ket_thuc, dat('ket_thuc'), {kieu: 'date', ten: 'ket_thuc', chu: oQuay ? 'Qua ngày này màn hình quầy tự gỡ hình. Để trống là hiện tới khi tắt.' : 'Qua ngày này web tự gỡ banner. Để trống là hiện tới khi tắt.'}));
       if (laMoiClub(m)) f.append(
         muc(1, 'Tên, kiểu và chỗ đặt'),
         o('Tên banner', m.tieu_de, dat('tieu_de'), {ten: 'tieu_de', goi: 'Mời thêm ngày sinh nhận quà', chu: 'Chỉ để nhận ra trong danh sách này, khách không thấy.'}),
@@ -624,6 +625,14 @@
         o('Chữ trên nút (không bắt buộc)', m.nut, dat('nut'), {ten: 'nut', goi: 'Nhận quà', chu: 'Để trống thì nút ghi "Nhận quà". Nên dưới 12 ký tự để vừa màn điện thoại.'}),
         muc(3, 'Khi khách bấm và ngày hiện'),
         o('Mở trang khi bấm', m.lien_ket, dat('lien_ket'), {ten: 'lien_ket', goi: '/thanh-vien#ho-so', chu: '/thanh-vien#ho-so mở trang thành viên, khách xác minh số qua Zalo rồi vào thẳng phần Hồ sơ để thêm ngày sinh.'}),
+        ngay);
+      else if (oQuay) f.append(
+        muc(1, 'Tên, kiểu và chỗ đặt'),
+        o('Tên banner', m.tieu_de, dat('tieu_de'), {ten: 'tieu_de', goi: 'Hộp bánh Tết', chu: 'Chỉ để nhận ra trong danh sách này, khách không thấy.'}),
+        kieu, cho,
+        muc(2, 'Ảnh'),
+        oAnh(m, xem, 'anh', 'Ảnh màn hình quầy', 'Ảnh vuông 1600 x 1600, PNG, JPG hoặc WebP dưới 10 MB. Ảnh hiện trọn, không bị cắt. Bắt buộc trước khi bật hiện.'),
+        muc(3, 'Ngày hiện'),
         ngay);
       else f.append(
         muc(1, 'Tên, kiểu và chỗ đặt'),
@@ -942,7 +951,7 @@
     if (laMoiClub(m)) {
       if (!choCua(m).some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt lời mời Club: Đầu trang hoặc Giỏ hàng.';
       if (m.hien && !String(m.noi_dung || '').trim()) return 'Viết câu mời trước khi bật hiện trên web.';
-    } else if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng hoặc Đặt xong.';
+    } else if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy.';
     else if (m.hien && !m.anh) return 'Tải ảnh máy tính trước khi bật hiện trên web.';
     if (m.bat_dau && m.ket_thuc && m.bat_dau > m.ket_thuc) return 'Ngày kết thúc không được trước ngày bắt đầu.';
     return '';
@@ -958,13 +967,14 @@
       g.append(d, tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. Bấm mở ' + (m.lien_ket || '/thanh-vien#ho-so') + '. Khách bấm X thì ẩn 30 ngày.'));
       return g;
     }
-    [['Máy tính', m.anh], ['Điện thoại', m.anh_dt || m.anh]].forEach(([ten, url]) => {
+    const oQuay = m.vi_tri === 'man_quay';
+    (oQuay ? [['Màn hình quầy', m.anh]] : [['Máy tính', m.anh], ['Điện thoại', m.anh_dt || m.anh]]).forEach(([ten, url]) => {
       const o2 = tao('figure', 'bt-xem-banner-o'); o2.append(tao('figcaption', '', ten + (ten === 'Điện thoại' && !m.anh_dt && m.anh ? ' (dùng ảnh máy tính)' : '')));
       if (url) { const i = tao('img', ''); i.src = url; i.alt = m.mo_ta_anh || ''; o2.append(i); }
       else o2.append(tao('p', 'bt-rong', 'Chưa có ảnh.'));
       g.append(o2);
     });
-    g.append(tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. ' + (m.lien_ket ? 'Bấm mở ' + m.lien_ket + '.' : 'Không bấm được.')));
+    g.append(tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. ' + (m.lien_ket && !oQuay ? 'Bấm mở ' + m.lien_ket + '.' : 'Không bấm được.')));
     return g;
   }
 

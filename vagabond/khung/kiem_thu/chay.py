@@ -503,6 +503,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ma_trung_992,
 	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
 	thu_quy_tac_ma_1004,
+	thu_ma_theo_set_1361,
+	thu_combo_tao_don_1365,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).
@@ -1051,6 +1053,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_co_banh_1198,
 	# v1250 máy chăm kênh mạng xã hội: bình luận, link đo, số bài, đề xuất tuần (anh Việt chọn 30/12/2026).
 	thu_cham_kenh_1240,
+	# v1367 câu khách hỏi trong chat thành gợi ý bài (anh Việt chọn 01/01/2027).
+	thu_khach_hoi_1364,
 	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).
 	thu_the_don_1216,
 	# v1227 bánh có sẵn từ Kiểm bánh trong Đơn hàng và Madeleine (anh Việt 30/12/2026).
@@ -1058,6 +1062,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
 	thu_may_soan_sao_ke_1230,
 	thu_may_nhan_tien_ra_1339,
+	# v1361 bước chờ Kế toán hiện ở Việc cần làm (anh Việt 01/01/2027).
+	thu_viec_ke_toan_1348,
 	# v1268 đối chiếu sổ phụ ngân hàng (anh Việt 30/12/2026).
 	thu_so_phu_1268,
 	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.
@@ -1075,12 +1081,15 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_app_ngung_1342,
 	# v1350 gỡ hẳn Pancake (anh Việt 01/01/2027).
 	thu_go_pancake_1338,
+	# v1370 bàn tự tính tiền trên điện thoại, chỗ trợ giúp vẽ lại (anh Việt 01/01/2027).
+	thu_tu_tinh_tien_1369,
 )
 
 
 from vagabond.khung.kiem_thu import thu_ngung_cap_bu_1132
 from vagabond.khung.kiem_thu import thu_quyen_man_1134
 from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
+from vagabond.khung.kiem_thu import thu_man_khach_1367  # noqa: F401,E402
 
 
 def main():

@@ -406,7 +406,7 @@ CUA_NGO = {
 	# v1200 Kiểm bánh cuối ngày: đọc danh sách đếm (không kèm số máy của món chưa đếm), ghi số đếm,
 	# ghi lý do lệch, trả lời đợt Nhận bánh cùng chuyến hay không, xem chỗ lệch, đọc ảnh phiếu.
 	"dem_khay_banh.py": ["doc"],
-	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "chot_mua", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
+	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
 	# v1249 máy đọc giấy bếp: đọc ảnh (không ghi), ghi món người xem đã tích.
 	"giay_bep_so_banh.py": ["doc", "ghi"],
 	# v1262 Bảng thông báo: đọc tờ của người xem, ghim và gỡ trong phạm vi mình; giấy bếp phải nộp; thưởng chỉ giám đốc, chỉ ra phiếu nháp.
@@ -439,6 +439,8 @@ CUA_NGO = {
 	# đòi link bàn ký). tu_chot_ck không mở cửa nào: chỉ webhook SePay và ck_ban gọi.
 	"ck_ban.py": ["thong_tin", "trang_thai"],
 	# v644: bánh trên web (nút Đưa lên web ở app, thẻ Bánh của trình biên tập).
+	# Quảng cáo cho màn hình khách ở quầy (_kiem_quyen_ban), chỉ đọc.
+	"man_khach.py": ["quang_cao"],
 	"banh_web.py": ["dua_len_web", "ds_bien_tap", "them_anh", "luu"],
 	# v640: Biên tập menu theo điểm bán (chỉ quản lý cửa hàng).
 	"bien_tap_menu.py": ["mo", "luu_nhap", "xuat_ban", "bo_nhap", "khoi_phuc"],

@@ -289,4 +289,4 @@ Vẽ thành chấm tròn tô màu, không thành biểu tượng nét.
 
 ## Biểu tượng khung chung gọi theo tên
 
-chevron-left, chevron-right, chevron-down, arrow-up-right, house, bell, circle-user-round, message-circle, x, check, search, plus, ellipsis.
+chevron-left, chevron-right, chevron-down, arrow-up-right, house, bell, circle-user-round, message-circle, x, check, search, plus, ellipsis, maximize-2, minimize-2.

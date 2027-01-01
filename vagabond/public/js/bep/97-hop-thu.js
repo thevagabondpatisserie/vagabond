@@ -3070,11 +3070,13 @@ function htkVeDon(kb, ht, S2, o) {
       (+p.nguoi_nhan_la_nguoi_dat ? '' : '<div class="hk-o2">' + o1('ten_nhan', 'Tên người nhận', p.ten_nhan) + o1('sdt_nhan', 'Số người nhận', p.sdt_nhan, 'tel', ' inputmode="tel"') + '</div>');
   }
   html += '</div>';
+  /* Đơn web, đơn tặng (goc) và phiếu đặt ERP cũ không đổi được tiền giảm nên không thêm combo. */
+  var coCombo = !goc && !(sua && sua.giu_giam);
   html += '<div class="sec">Món</div><div class="card">' + (p.mon || []).map(function (m, i) {
     if (+m.qua_may) return '';
     return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span data-giamon="' + i + '">' + (+m.qua ? 'Quà tặng' : htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
       '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div></div>';
-  }).join('') + '<div class="hk-quaw">' + htkQuaTangHtml(S2.quaTang, p.mon) + '</div>' + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
+  }).join('') + htkComboHtml(p.combo, khoa || (sua && sua.giu_giam)) + '<div class="hk-quaw">' + htkQuaTangHtml(S2.quaTang, p.mon) + '</div>' + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>' + (coCombo ? 'Thêm món, combo' : 'Thêm món') + '</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
   var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
   html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
     '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
@@ -3127,7 +3129,7 @@ function htkVeDon(kb, ht, S2, o) {
     api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' }).then(function (r) {
       if (!song() || S2.oThieu != null) return;
       S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-      htkGiaTuMay(kb, p, r); veQua(r); htkVePhiSi(kb, S2, r); htkVeTong(kb, S2); htkDanhDau(kb, S2);
+      htkGiaTuMay(kb, p, r); htkComboTuMay(kb, p, r); veQua(r); htkVePhiSi(kb, S2, r); htkVeTong(kb, S2); htkDanhDau(kb, S2);
     }).catch(function () { });
   }
   if (khoa) kb.querySelectorAll('input,button.chip,.hk-sl button,.hk-ct').forEach(function (e) { e.disabled = true; });
@@ -3159,7 +3161,7 @@ function htkVeDon(kb, ht, S2, o) {
         var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' });
         if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-        if (kb.isConnected) { htkGiaTuMay(kb, p, r); veQua(r); htkVePhiSi(kb, S2, r); htkVeTong(kb, S2); htkDanhDau(kb, S2); } else { S2.quaTang = r.qua_tang; if (htkDoiMonQua(p, r.qua_doi, r.qua_lai, r.mon)) doi(false); }
+        if (kb.isConnected) { htkGiaTuMay(kb, p, r); htkComboTuMay(kb, p, r); veQua(r); htkVePhiSi(kb, S2, r); htkVeTong(kb, S2); htkDanhDau(kb, S2); } else { S2.quaTang = r.qua_tang; if (htkDoiMonQua(p, r.qua_doi, r.qua_lai, r.mon)) doi(false); }
       } catch (e) { }
     }, 350);
     /* Tự lưu nháp lên máy chủ 1,5 giây sau lần sửa cuối, kể cả khi thẻ đã đóng; rời màn
@@ -3262,6 +3264,14 @@ function htkVeDon(kb, ht, S2, o) {
     };
   });
   ganBoQua();
+  kb.querySelectorAll('[data-bocombo]').forEach(function (b) {
+    if (khoa) return;
+    b.onclick = function () {
+      htkBoCombo(p, +b.dataset.bocombo);
+      htkBoAi(p, 'mon'); htkSuaTay(p, 'mon');
+      doi(true);
+    };
+  });
   kb.querySelectorAll('[data-diania]').forEach(function (b) {
     if (khoa) return;
     b.onclick = function () {
@@ -3273,10 +3283,19 @@ function htkVeDon(kb, ht, S2, o) {
   var tm = kb.querySelector('[data-themmon]');
   if (tm && !khoa) tm.onclick = function () {
     htkSheetTim({
-      tieuDe: 'Thêm món', goiY: 'Tìm món theo tên',
-      hoi: function (q) { return api(HTK_D + 'tim_mon', { tim: q }); },
-      dong: function (m) { return anhMon(m.anh) + '<span style="flex:1;min-width:0">' + h(m.ten) + '<div style="color:#8a90a0;font-size:13px;margin-top:2px">' + htkGiaMon(m) + '</div></span>'; },
+      tieuDe: coCombo ? 'Thêm món, combo' : 'Thêm món', goiY: coCombo ? 'Tìm món, combo theo tên' : 'Tìm món theo tên',
+      hoi: function (q) { return api(HTK_D + 'tim_mon', { tim: q, combo: coCombo ? 1 : 0 }); },
+      dong: function (m) { return +m.combo ? htkComboDong(m) : anhMon(m.anh) + '<span style="flex:1;min-width:0">' + h(m.ten) + '<div style="color:#5f6672;font-size:13px;margin-top:2px">' + htkGiaMon(m) + '</div></span>'; },
       chon: function (m) {
+        if (+m.combo) {
+          posSheetChonCombo(m, function (chon) {
+            if (!song()) return;
+            htkThemCombo(p, m, chon);
+            htkBoAi(p, 'mon'); htkSuaTay(p, 'mon');
+            doi(true);
+          }, 'đơn');
+          return;
+        }
         p.mon = p.mon || [];
         var co = p.mon.filter(function (z) { return z.ma === m.ma && !+z.qua; })[0];
         if (co) co.sl = (+co.sl || 0) + 1; else p.mon.push({ ma: m.ma, sl: 1, ten: m.ten, gia: m.gia, anh: m.anh });
@@ -3583,6 +3602,65 @@ function htkGiaTuMay(kb, p, r) {
     m.gia = x.gia; m.gia_si = x.gia_si || 0;
     var s = kb.querySelector('[data-giamon="' + i + '"]');
     if (s) s.textContent = htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '');
+  });
+}
+/* v1365 combo trên thẻ Tạo đơn (anh Việt chọn 01/01/2027). Đơn ghi từng bánh, p.combo nhớ bánh nào đi theo combo; tiền giảm
+   do máy chủ tính (combo_don.py), thẻ chỉ hiện. THUẦN trừ htkComboTuMay. */
+function htkComboCung(a, b) {
+  var k = function (c) { return c.ma + '|' + (c.chon || []).map(function (x) { return x.nhom + ':' + x.item_code; }).sort().join('|'); };
+  return k(a) === k(b);
+}
+function htkComboMon(c, chon) {
+  var ra = (c.bat_buoc || []).slice();
+  (c.nhom_ds || []).forEach(function (g) {
+    (g.mon || []).forEach(function (m) {
+      if (chon.some(function (x) { return x.nhom === g.ten && x.item_code === m.item_code; })) ra.push(m);
+    });
+  });
+  return ra.map(function (m) { return { ma: m.item_code, ten: m.ten_mon || m.item_code, sl: +m.so_luong || 0, gia: +m.gia_goc || 0, anh: m.anh || '' }; });
+}
+function htkThemCombo(p, c, chon) {
+  var mon = htkComboMon(c, chon || []);
+  p.mon = p.mon || []; p.combo = p.combo || [];
+  mon.forEach(function (m) {
+    var co = p.mon.filter(function (z) { return z.ma === m.ma && !+z.qua; })[0];
+    if (co) co.sl = (+co.sl || 0) + m.sl; else p.mon.push({ ma: m.ma, sl: m.sl, ten: m.ten, gia: m.gia, anh: m.anh });
+  });
+  var moi = { ma: c.name, ten: c.ten, so_bo: 1, chon: chon || [], giam: 0, loi: '', cho: 1, mon: mon.map(function (m) { return { ma: m.ma, ten: m.ten, sl: m.sl }; }) };
+  var cu = p.combo.filter(function (x) { return htkComboCung(x, moi); })[0];
+  if (cu) { cu.so_bo = (+cu.so_bo || 0) + 1; cu.cho = 1; } else p.combo.push(moi);
+}
+/* Bỏ combo là bỏ luôn bánh của combo đó, bánh thêm lẻ giữ nguyên. */
+function htkBoCombo(p, i) {
+  var c = (p.combo || [])[i];
+  if (!c) return;
+  p.combo.splice(i, 1);
+  (c.mon || []).forEach(function (m) {
+    var d = (p.mon || []).filter(function (z) { return z.ma === m.ma && !+z.qua; })[0];
+    if (d) d.sl = (+d.sl || 0) - m.sl * c.so_bo;
+  });
+  p.mon = (p.mon || []).filter(function (m) { return +m.sl > 0; });
+}
+function htkComboChu(c) { return c.loi ? 'Chưa giảm: ' + c.loi : c.cho ? 'Đang tính giá combo...' : +c.giam ? 'Giảm ' + money(c.giam) + ' đ' : 'Không giảm'; }
+function htkComboHtml(ds, khoa) {
+  return (ds || []).map(function (c, i) {
+    return '<div class="hk-g"><div class="hk-am">' + htkIc('tag', 20) + '</div><div class="g"><b>' + h(c.ten || 'Combo') + (+c.so_bo > 1 ? ' x' + c.so_bo : '') + '</b><span data-combochu="' + i + '"' + (c.loi ? ' style="color:#b42318;font-weight:700"' : '') + '>' + h(htkComboChu(c)) + '</span></div>' +
+      (khoa ? '' : '<button class="hk-nb d" data-bocombo="' + i + '">Bỏ combo</button>') + '</div>';
+  }).join('');
+}
+function htkComboDong(c) {
+  var gia = c.kieu === 'Gia tron goi' ? money(c.gia_combo) + ' đ' : +c.tiet_kiem ? 'Giảm khoảng ' + money(c.tiet_kiem) + ' đ' : '';
+  return anhMon(c.anh) + '<span style="flex:1;min-width:0">' + h(c.ten) + '<div style="color:#5f6672;font-size:13px;margin-top:2px">' + (gia ? gia + ' · ' : '') + comboMoTa(c) + '</div></span>' + htkTt('xa', 'Combo');
+}
+function htkComboTuMay(kb, p, r) {
+  if (!r || !r.combo || !(p.combo || []).length) return;
+  p.combo.forEach(function (c, i) {
+    var x = r.combo.filter(function (y) { return htkComboCung(y, c) && +y.so_bo === +c.so_bo; })[0];
+    if (!x) return;
+    c.ten = x.ten || c.ten; c.giam = +x.giam || 0; c.loi = x.loi || ''; c.cho = 0;
+    if ((x.mon || []).length) c.mon = x.mon;
+    var s = kb.querySelector('[data-combochu="' + i + '"]');
+    if (s) { s.textContent = htkComboChu(c); s.style.color = c.loi ? '#b42318' : ''; s.style.fontWeight = c.loi ? '700' : ''; }
   });
 }
 /* v1255: lên đơn hộ quán sỉ thì nhắc luật phí giao theo mức miễn phí (si_phi_giao.nhac_the). Chỉ nhắc, không chặn. */

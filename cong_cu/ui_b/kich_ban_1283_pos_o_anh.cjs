@@ -67,6 +67,7 @@ function nhom(n) { return async function (t) { if (await RONG(t)) { await t.clic
 module.exports = [
   man('1283-1-trong'),
   man('1283-2-gio', gio),
+  man('1283-11-mo-rong', async function (t) { await gio(t); if (await RONG(t)) await t.click('#posxTo'); }),
   man('1283-3-chuyen-khoan', async function (t) { await gio(t); if (await RONG(t)) { await t.click('[data-pt="Chuyển khoản"]'); } }),
   man('1283-4-ban', async function (t) { if (await RONG(t)) await t.click('#posxBan'); }),
   man('1283-5-banh', async function (t) { await gio(t); await nhom('Bánh lạnh')(t); }),

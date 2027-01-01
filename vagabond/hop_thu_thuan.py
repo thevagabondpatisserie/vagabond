@@ -1030,6 +1030,15 @@ def tinh_tong(mon, phi_giao=0, mien_phi=0, giam=0, diem=0):
 		"tong": tien_mon - giam - diem + phi}
 
 
+def tong_don(p, diem=0):
+	"""Số tiền của cả một bản nháp hay đơn: giảm Sales gõ cộng giảm theo combo. Mọi nơi có p thì gọi hàm này."""
+	from vagabond import combo_don
+
+	p = p or {}
+	giam = max(0, int(float(p.get("giam") or 0))) + combo_don.giam_cua(p)
+	return tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), giam, diem)
+
+
 def o_thieu(p):
 	"""THUẦN (v751, anh Việt 08/12): mọi chỗ còn thiếu của bản nháp đơn, mỗi chỗ kèm mã ô
 	để màn Tạo đơn viền đỏ đúng ô đó. MỘT nguồn: thieu_de_len_don chỉ lấy câu từ đây."""
@@ -1041,6 +1050,9 @@ def o_thieu(p):
 		ra.append(("sdt", "Số điện thoại người đặt chưa đúng dạng."))
 	if not [x for x in (p.get("mon") or []) if int(x.get("sl") or 0) > 0]:
 		ra.append(("mon", "Chưa chọn món."))
+	from vagabond import combo_don
+
+	ra += [("mon", c) for c in combo_don.cau_loi(p)]
 	if not str(p.get("cua_hang") or "").strip():
 		ra.append(("cua_hang", "Chưa chọn cửa hàng làm và giao bánh."))
 	if not p.get("tai_quay"):
@@ -1368,6 +1380,9 @@ def ghi_chu_don(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
 		dong.append("Không thu tiền khách." + (" Lý do tặng: %s" % ly_do if ly_do else ""))
 	if int(float(p.get("giam") or 0)) > 0:
 		dong.append("Giảm %s đ: %s" % ("{:,}".format(int(float(p.get("giam")))).replace(",", "."), str(p.get("ly_do_giam") or "").strip()))
+	from vagabond import combo_don
+
+	dong += combo_don.dong_ghi_chu(p)
 	if p.get("vat"):
 		dong.append("Khách lấy hoá đơn VAT")
 	the = [str(x).strip() for x in (p.get("the") or []) if str(x).strip()][:10]
@@ -1398,7 +1413,7 @@ def than_don_pancake(p, hang, shop_id, ma_nhap, ten_sales="", nguon_chu="", moc_
 	ch = cua_hang or {}
 	# Nhận tại quầy: địa chỉ đơn là địa chỉ cửa hàng, như đơn web tự đến lấy.
 	dia_chi = str(ch.get("dia_chi") or "").strip() if tai_quay else str(p.get("dia_chi") or "").strip()
-	tong = tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), p.get("diem"))
+	tong = tong_don(p, p.get("diem"))
 	body = {
 		"shop_id": int(shop_id),
 		"bill_full_name": ten,
@@ -1550,6 +1565,11 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		loi_hd = hoa_don_vat.loi_nguoi_mua(sach["mst"], sach["ten_cty"])
 		if loi_hd:
 			loi.append(loi_hd)
+	from vagabond import combo_don
+
+	combo = combo_don.sach(d.get("combo"))
+	if combo:
+		sach["combo"] = combo
 	return sach, loi
 
 
@@ -1760,7 +1780,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"anh": m.get("anh") or ""} for m in p.get("mon") or [] if isinstance(m, dict)]
 	# Codex #693: phí khách trả, giảm giá lấy từ MỘT nơi tính tinh_tong (như lúc lên đơn), không đọc phí gốc.
 	phi_goc = 0 if tai_quay else int(float(p.get("phi_giao") or 0))
-	tg = tinh_tong(mon, phi_goc, p.get("mien_phi"), p.get("giam"), 0)
+	tg = tong_don(dict(p, mon=mon, phi_giao=phi_goc))
 	return {
 		"name": d.get("name"), "ma_don": str(d.get("ma_don") or ""), "tong": int(d.get("tong") or 0),
 		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") or la_so_don(d.get("ma_don")) else "Pancake",
