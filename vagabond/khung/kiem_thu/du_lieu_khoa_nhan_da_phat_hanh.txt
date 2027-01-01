@@ -1153,6 +1153,7 @@ goi_ban_hd_mail_sai
 goi_ban_hd_sua
 goi_ban_hd_trong
 goi_ban_hd_truoc
+goi_ban_hd_vua_doi
 goi_ban_het_con
 goi_ban_huong_dan
 goi_ban_loi

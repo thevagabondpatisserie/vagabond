@@ -947,11 +947,16 @@ export function taoGoiBan(moiTruong, S) {
     /* Nhớ trước khi gửi: mất mạng lúc nhận trả lời thì bill vẫn có thể đã ghi. */
     const nho = () => { v.da.cty = v.da.cty || !!hd.gt; v.da.mail = v.da.mail || !!mail.gt; };
     nho();
+    /* Khách sửa ô trong lúc đang gửi: thứ vừa sửa chưa lên bill, không được báo đã ghi. Tên máy tự tra về thì không tính là sửa. */
+    const chup = () => JSON.stringify([v.mst, v.mail].concat(v.tay ? [v.cty, v.dcCty] : ['', '']).map(x => String(x || '').trim()));
+    const daGui = chup();
     const m = await napCk(Object.assign({hd: hd.gt, mail: mail.gt, ten: String(v.cty || '').trim(), dia_chi: String(v.dcCty || '').trim()}, xoa ? {xoa} : {}));
-    v.luu = m && m.ok && Number(m.hd_luu) ? 'xong' : '';
+    const ok = !!(m && m.ok && Number(m.hd_luu));
+    v.luu = ok && chup() === daGui ? 'xong' : '';
     if (m && m.ok) { v.bill = m.ma; nho(); }
-    if (v.luu) v.da = {cty: !!hd.gt, mail: !!mail.gt};
-    if (!v.luu) v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
+    if (ok) v.da = {cty: !!hd.gt, mail: !!mail.gt};
+    if (ok && !v.luu) v.loi = t('goi_ban_hd_vua_doi', 'Thông tin vừa được sửa. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.');
+    else if (!v.luu) v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
     return m;
   }
   /* Bàn sang hoá đơn khác (trả xong rồi gọi thêm): lời "đã ghi" của bill cũ không còn đúng. Giữ chữ khách đã gõ, bấm Lưu một lần. */
@@ -976,7 +981,8 @@ export function taoGoiBan(moiTruong, S) {
     v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
     return m;
   }
-  function suaHd() { G.tra.vat.luu = ''; G.tra.vat.loi = ''; }
+  /* Đang gửi thì giữ nguyên trạng thái đang gửi, để không có hai lượt lưu chồng nhau. */
+  function suaHd() { if (G.tra.vat.luu !== 'dang') G.tra.vat.luu = ''; G.tra.vat.loi = ''; }
   function henHoiCk() {
     huyHen(henCk); henCk = null;
     const c = G.tra;
@@ -1043,6 +1049,7 @@ export function taoGoiBan(moiTruong, S) {
     if (!hd.ok) { c.loi = hd.cau; return null; }
     const chiTiet = chiTietTra(c.cach, hd.gt);
     const nonce = nonceTheo(c, LY_DO_GOI[1] + '|' + chiTiet);
+    const cach = c.cach;
     c.dangGui = true; c.loi = '';
     const than = {diem: G.ban.diem, ban: G.ban.ban, k: G.link.k, nonce, ly_do: LY_DO_GOI[1], chi_tiet: chiTiet};
     let m = null;
@@ -1052,7 +1059,7 @@ export function taoGoiBan(moiTruong, S) {
       c.loi = (m && m.cau) || t('goi_ban_loi', 'Chưa gửi được. Quý khách thử lại hoặc nhắn nhân viên gần nhất.');
       return m;
     }
-    c.xong = {ma: m.ma, cach: c.cach, luc: m.luc || ''};
+    c.xong = {ma: m.ma, cach, luc: m.luc || ''};
     c.nonce = ''; c.nonceNd = '';
     return m;
   }

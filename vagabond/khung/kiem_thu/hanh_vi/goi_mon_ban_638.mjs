@@ -1359,6 +1359,22 @@ await ca('v1369 tự tính tiền (anh Việt 01/01/2027): máy CHƯA gọi món
   dung('sang bill khác: thôi báo đã ghi, mời lưu lại, giữ chữ đã gõ', !theoId(goc, 'gbTraHdXong') && !!theoId(goc, 'gbTraHdLuu') && chu(theoId(goc, 'gbTraHdLoi')).includes('hoá đơn mới') && G.tra.vat.mst === '0100000001');
   await bam(theoId(goc, 'gbTraHdLuu'));
   la('lưu cho bill mới', [cuoi().hd, cuoi().xoa, !!theoId(goc, 'gbTraHdXong'), G.tra.vat.bill], ['0100000001', undefined, true, 'TCVMOI01']);
+  /* Mạng chậm: khách sửa ô trong lúc đang lưu. */
+  const nhanh = mang['vagabond.ck_ban.thong_tin'];
+  for (const [ten, id, moi] of [['email', 'gb-tra-mail', 'moi@congty.vn'], ['mã số thuế', 'gb-tra-hd', '0100000003']]) {
+    await bam(theoId(goc, 'gbTraHdSua'));
+    let tra; const cho1 = new Promise(r => { tra = r; });
+    mang['vagabond.ck_ban.thong_tin'] = async th => { await cho1; return nhanh(th); };
+    await bam(theoId(goc, 'gbTraHdLuu'));
+    (id === 'gb-tra-hd' ? goVa : go)(theoId(goc, id), moi); await cho();
+    la('sửa ' + ten + ' lúc đang lưu: chưa gửi chồng', G.tra.vat.luu, 'dang');
+    tra(); await cho(); await cho();
+    dung('sửa ' + ten + ' lúc đang lưu: không báo đã ghi, mời lưu lại', !theoId(goc, 'gbTraHdXong') && chu(theoId(goc, 'gbTraHdLoi')).includes('vừa được sửa'));
+    mang['vagabond.ck_ban.thong_tin'] = nhanh; await chayHen();
+    if (G.tra.vat.tay) { go(theoId(goc, 'gb-tra-cty'), 'CÔNG TY MẪU BA'); go(theoId(goc, 'gb-tra-dc'), '3 Đường Mẫu'); await cho(); }
+    await bam(theoId(goc, 'gbTraHdLuu'));
+    dung('lưu lại thì gửi thứ mới', !!theoId(goc, 'gbTraHdXong') && [cuoi().hd, cuoi().mail].includes(moi));
+  }
   await bam(theoId(goc, 'gbTraHdSua'));
   goVa(theoId(goc, 'gb-tra-hd'), '0100000002'); await chayHen();
   dung('tra không ra thì hiện ô tên, không giữ tên công ty cũ', !!theoId(goc, 'gb-tra-cty') && G.tra.vat.cty === '' && !theoId(goc, 'gbTraHdXong'));
