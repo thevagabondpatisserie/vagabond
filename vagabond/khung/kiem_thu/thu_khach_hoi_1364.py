@@ -118,3 +118,14 @@ def _chay():
 def _man(d):
 	with um.patch.object(W, "doc", lambda: d), um.patch.object(W, "_bai_gan", lambda t: []), um.patch.object(frappe.utils, "now_datetime", lambda: NAY + timedelta(hours=3), create=True):
 		return W.cho_man()
+
+
+@ca("v1364 chat không được đọc: kênh riêng, chat có chủ riêng, nhóm, Sonneto, khiếu nại, ngừng nhận")
+def _khong_doc():
+	goc = {"kenh": "zalo", "chu_rieng": "", "ma_khach_kenh": "pzl_u_1", "khong_nhan": 0, "loai_chat": "Hỏi mua"}
+	doi = [{}, {"kenh": "zalo_rieng"}, {"chu_rieng": "nv@mau.invalid"}, {"ma_khach_kenh": "pzl_g_1"}, {"kenh": "facebook_so"}, {"khong_nhan": 1}, {"loai_chat": "Khiếu nại"}, {"loai_chat": None, "chu_rieng": None, "khong_nhan": None, "ma_khach_kenh": None}]
+	ds = [um.MagicMock(**dict(goc, **d)) for d in doi]
+	for i, h in enumerate(ds):
+		h.name = "H%d" % i
+	with um.patch.object(frappe, "get_all", lambda *a, **k: ds):
+		la("chỉ chat thường và chat cũ trống ô", K._hoi_thoai(NAY), ["H0", "H7"])
