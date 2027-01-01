@@ -36,6 +36,13 @@ function cnDangTick() {
    Việt chốt 28/09/2026: có tệp đó mới ghi sổ). Chỉ phiếu đã khớp giao dịch
    ngân hàng thật mới vào tab này; phiếu chưa khớp vẫn tính là nợ. */
 var cnNguon = 'cong_no', cnKy = '', cnTu = '', cnDen = '', cnTimNo = '', cnTimVe = '';
+/* v1377 (kế toán xin, anh Việt chọn 01/01/2027): cách xem thứ hai của tab Đang
+   nợ. 'nguoi' là theo người đặt cho Sales gom phiếu; 'cong_ty' là theo mã số
+   thuế trên hoá đơn cho kế toán, khách lẻ một dòng. Chỉ xem, không đổi sổ. */
+var cnXem = 'nguoi', cnCtyMo = null, cnCtKy = '', cnCtTu = '', cnCtDen = '';
+function cnLocNo() {
+  return cnXem === 'cong_ty' ? { tim: cnTimNo, xem: 'cong_ty', ky: cnCtKy, tu: cnCtTu, den: cnCtDen } : { tim: cnTimNo };
+}
 function cnLocVe() { return { nguon: cnNguon, ky: cnKy, tu: cnTu, den: cnDen, tim: cnTimVe }; }
 
 async function scrCongNo() {
@@ -45,7 +52,7 @@ async function scrCongNo() {
   var conMan = vgbManNay(scrCongNo);
   var kq, kp, kv = null;
   try {
-    kq = await api('vagabond.cong_no.ds_khach_no', { tim: cnTimNo });
+    kq = await api('vagabond.cong_no.ds_khach_no', cnTab === 'no' ? cnLocNo() : { tim: cnTimNo });
     kp = await api('vagabond.cong_no.ds_phieu', {});
     /* Codex #382 vòng 6: chip "Tiền đã về" và danh sách tab đó đọc CHUNG
        một lần gọi, cùng bộ lọc đang chọn, nên số trên chip luôn là số phiếu
@@ -69,8 +76,9 @@ async function scrCongNo() {
   var soKhach = kq.so_khach_tat_ca != null ? kq.so_khach_tat_ca : khach.length;
   var o3 = function (nhan, tien, mau, phu, vien) {
     return '<div style="flex:1;min-width:0' + (vien ? ';border-left:1px solid #eef0f4;padding-left:10px' : '') + '">' +
-      '<div style="font-size:11.5px;color:#98a2b3;line-height:1.3">' + nhan + '</div>' +
-      '<div style="font-size:17px;font-weight:800;color:' + mau + ';white-space:nowrap">' + money(tien || 0) + ' đ</div>' +
+      '<div style="font-size:11.5px;color:#98a2b3;line-height:1.3;min-height:2.6em">' + nhan + '</div>' +
+      /* v1377: số trăm triệu ở máy 390 px từng đè sang cột bên. */
+      '<div style="font-size:clamp(13px,3.5vw,17px);letter-spacing:-.02em;font-weight:800;color:' + mau + ';white-space:nowrap">' + money(tien || 0) + ' đ</div>' +
       '<div style="font-size:12px;color:#98a2b3">' + phu + '</div></div>';
   };
   var html = '<div class="card" style="padding:12px 14px">' +
@@ -86,10 +94,19 @@ async function scrCongNo() {
   html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
     posChipNut('data-cntab="no"', '📒 Đang nợ ' + soKhach, cnTab === 'no') +
     posChipNut('data-cntab="ve"', '💰 Tiền đã về' + (kv ? ' ' + (kv.tong_dong || 0) : ''), cnTab === 've', false, '#15803d') +
-    posChipNut('data-cntab="phieu"', '📤 Phiếu đã gửi ' + phieu.length, cnTab === 'phieu')) + '</div>';
+    posChipNut('data-cntab="phieu"', '📤 Phiếu đã gửi ' + phieu.length, cnTab === 'phieu')) +
+    (cnTab === 'no' ? '<div style="border-top:1px solid #eef0f4;margin-top:9px;padding-top:9px">' + kmHangChip(
+      posChipNut('data-cnxemtheo="nguoi"', 'Theo người đặt', cnXem === 'nguoi', false, '#4338ca') +
+      posChipNut('data-cnxemtheo="cong_ty"', 'Theo công ty', cnXem === 'cong_ty', false, '#4338ca')) + '</div>' : '') + '</div>';
   var cc = null;
 
-  if (cnTab === 'no') {
+  if (cnTab === 'no' && cnXem === 'cong_ty') {
+    var ct = kq.cong_ty || { ds: [] };
+    cc = { ma: 'cnct', ky: { chon: cnCtKy, tu: cnCtTu, den: cnCtDen },
+      tim: { gt: cnTimNo, goiY: 'Tìm công ty, MST, tên, số hoá đơn' },
+      xuat: { man: 'cong_no', so: ct.so_hd || 0, loc: cnLocNo } };
+    html += dsCongCu(cc) + cnCongTyDs(ct);
+  } else if (cnTab === 'no') {
     cc = { ma: 'cnno', tim: { gt: cnTimNo, goiY: 'Tìm tên khách hoặc số hoá đơn' },
       xuat: { man: 'cong_no', so: khach.reduce(function (t, k) { return t + (k.so_hd || 0); }, 0), loc: function () { return { tim: cnTimNo }; } } };
     html += dsCongCu(cc);
@@ -204,7 +221,12 @@ async function scrCongNo() {
   if (!conMan()) return;
   var b = frame('Công nợ phải thu', html);
   if (cc) dsCongCuNoi(b, cc, function (ho, k) {
-    if (cnTab === 'no') { if (ho === 'tim') cnTimNo = k; }
+    if (cnTab === 'no') {
+      if (ho === 'tim') cnTimNo = k;
+      else if (ho === 'ky') { cnCtKy = k; if (k !== 'tuy_chon') { cnCtTu = ''; cnCtDen = ''; } }
+      else if (ho === 'tu') cnCtTu = k;
+      else if (ho === 'den') cnCtDen = k;
+    }
     else {
       if (ho === 'nguon') cnNguon = k;
       else if (ho === 'ky') { cnKy = k; if (k !== 'tuy_chon') { cnTu = ''; cnDen = ''; } }
@@ -221,6 +243,10 @@ async function scrCongNo() {
     if (t) return cnGhiSo(t.getAttribute('data-cngs'), null);
     t = e.target.closest('[data-cntab]');
     if (t) { cnTab = t.getAttribute('data-cntab'); return go(scrCongNo, true); }
+    t = e.target.closest('[data-cnxemtheo]');
+    if (t) { cnXem = t.getAttribute('data-cnxemtheo'); return go(scrCongNo, true); }
+    t = e.target.closest('[data-cnctmo]');
+    if (t) { var cm = t.getAttribute('data-cnctmo'); cnCtyMo = cnCtyMo === cm ? null : cm; return go(scrCongNo, true); }
     t = e.target.closest('[data-cnlp]');
     if (t) { cnLocPhieu = t.getAttribute('data-cnlp'); return go(scrCongNo, true); }
     t = e.target.closest('[data-cnmo]');
@@ -315,6 +341,46 @@ async function cnGomChung() {
     toast('Đã tạo phiếu ' + r.ma_phieu);
     return go(function () { return scrCnPhieu(r.name); });
   } catch (er) { busy(false); toast((er && er.message) || 'Không tạo được phiếu', 5000); }
+}
+
+/* v1377: danh sách theo mã số thuế. Kế toán xem cả tờ đã nằm trong phiếu đề
+   nghị thanh toán, vì khách vẫn đang nợ; tờ nào đã gom thì ghi mã phiếu. */
+function cnCongTyDs(ct) {
+  var ds = ct.ds || [];
+  if (!ds.length) {
+    return '<div class="card"><div class="emp" style="padding:26px"><div class="e1">' + (ct.dang_loc ? '🔎' : '🎉') + '</div><div>' +
+      (ct.dang_loc ? 'Không có hoá đơn nợ nào khớp ô tìm và khoảng ngày đang chọn.' : 'Không còn hoá đơn nào khách đang nợ.') + '</div></div></div>';
+  }
+  var html = '<div data-cncttong="1" class="sec">' + (ct.dang_loc ? 'Khớp bộ lọc: ' : 'Tổng cộng: ') + money(ct.tong_loc || 0) + ' đ · ' + ct.so_hd + ' hoá đơn</div>' +
+    '<div style="font-size:13px;color:#667085;line-height:1.5;margin:0 4px 10px">' +
+    (ct.tien_gom ? 'Gồm cả ' + money(ct.tien_gom) + ' đ đã nằm trong phiếu đã gửi, chờ tiền. ' : '') + 'Số còn nợ tính tới lúc này.</div>';
+  ds.forEach(function (v) {
+    var mo = cnCtyMo === v.mst;
+    html += '<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden">' +
+      '<div data-cnctmo="' + h(v.mst) + '" style="padding:13px 14px;cursor:pointer;display:flex;align-items:center;gap:10px">' +
+      '<div style="flex:1;min-width:0"><b style="font-size:15px;line-height:1.35">' + h(v.ten) + '</b>' +
+      '<div style="font-size:13px;color:#475467;margin-top:3px">' + (v.mst ? 'MST ' + h(v.mst) : 'Hoá đơn không có mã số thuế') + '</div>' +
+      '<div style="font-size:13px;color:#667085;margin-top:2px;overflow-wrap:anywhere">' + v.so_hd + ' hoá đơn · ' +
+      (v.nguoi.length > 2 ? v.nguoi.length + ' người đặt' : 'người đặt: ' + h(v.nguoi.join(', '))) + '</div></div>' +
+      '<b style="font-size:16px;white-space:nowrap">' + money(v.tien) + ' đ</b>' +
+      '<span style="color:#c3c8d4;font-size:20px">' + (mo ? '▾' : '▸') + '</span></div>';
+    if (mo) {
+      html += '<div style="border-top:1px solid #f0f2f6;padding:4px 14px 12px">' + (v.hd || []).map(function (d) {
+        return '<div data-cncthd="' + h(d.name) + '" style="padding:10px 0;border-bottom:1px solid #f6f7f9;font-size:13px;color:#667085;line-height:1.5;overflow-wrap:anywhere">' +
+          '<div style="display:flex;gap:10px;font-size:14px;color:#1d2939"><b style="flex:1;min-width:0;font-weight:600">' + h(d.ten_khach) + '</b>' +
+          '<b style="white-space:nowrap">' + money(d.tien) + ' đ</b></div>' +
+          '<div>' + h(d.name) + ' · ' + h(String(d.ngay || '').slice(0, 10).split('-').reverse().join('/')) + '</div>' +
+          '<div>' + (d.hddt_so ? 'Hoá đơn điện tử số ' + h(d.hddt_so) : 'Chưa có số hoá đơn điện tử') + '</div>' +
+          (d.da_thu > 0 ? '<div style="color:#15803d">đã thu ' + money(d.da_thu) + ' đ trên tổng ' + money(d.tong_don) + ' đ</div>' : '') +
+          (d.da_ve > 0 ? '<div style="color:#0b7c93">' + money(d.da_ve) + ' đ đã về tài khoản, chờ ghi sổ</div>' : '') +
+          (d.phieu ? '<div style="color:#0b7c93">Trong phiếu ' + h(d.phieu) + ', chờ tiền</div>' : '') +
+          (d.mst_sai ? '<div style="color:#b45309;font-weight:600">Mã số thuế trên hoá đơn sai dạng, đang tính vào khách lẻ</div>' : '') +
+          '</div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+  });
+  return html;
 }
 
 /* ---- v534: tab Tiền đã về ---- */
