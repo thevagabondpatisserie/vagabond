@@ -28,6 +28,12 @@ def nem_loi(nhan, ham, mong):
 	dung("%s: phải bị chặn" % nhan, False)
 
 
+def _dm(ma, ten):
+	from vagabond import giay_nop_thuan as N
+
+	return N.danh_muc([{"ma": ma, "ten": ten}])
+
+
 def _mon(ten, nl):
 	ma = _btp(_ma_btp(), ten)
 	b = frappe.get_doc({"doctype": "BOM", "item": ma, "company": cong_ty(), "quantity": 1000, "is_active": 1, "is_default": 1, "rm_cost_as_per": "Valuation Rate",
@@ -105,6 +111,9 @@ def _chay(ma, khac, kem):
 		n = len(goi)
 		g = doc(nay)
 		la("món đủ rồi thì không tốn lượt đọc", (len(goi), frappe.db.get_value(Q.DT, g, "can_doc")), (n, 1))
+
+		la("ngày mới không cộng vào món đã chốt", (C._ghi_phieu(frappe.get_doc(Q.DT, g), C.T.doc_tra_loi({"phieu": [dict(tra, ma=ma, ten=kem)]}), _dm(ma, kem)), C.da_can([ma])[ma]["tb"]), (0, 1000.0))
+		nem_loi("ghi tay ngày mới khi đã đủ", lambda: C.ghi_tay(ma, str(nay), 900), "đã đủ 3 lần")
 
 		d = frappe.new_doc(C.DT)
 		d.update({"ma": khac, "ngay": nay, "mot_me": 1, "khoa": "tay-" + uuid.uuid4().hex})

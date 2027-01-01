@@ -138,6 +138,12 @@ def _me_cong_thuc(cac_ma):
 		fields=["item", "quantity"], limit_page_length=0)}
 
 
+def _khong_them_ngay(ma, ngay):
+	"""Món đã đủ thì số đã chốt: ngày cân mới không cộng vào nữa, chỉ sửa được số của ngày đã có."""
+	x = da_can([ma]).get(ma)
+	return bool(x and x["du"] and getdate(ngay) not in {getdate(k["ngay"]) for k in x["lan"]})
+
+
 def _ghi_phieu(g, phieu, dm):
 	"""Ghi các phiếu của một lượt ảnh. Món không chắc là món nào thì bỏ qua, không đoán."""
 	import datetime
@@ -150,14 +156,17 @@ def _ghi_phieu(g, phieu, dm):
 		m = N.tim_mon(p["ma"], p["ten"], dm) or (N.tim_mon("", p["ten"], dm) if p["ma"] else None)
 		if m:
 			hop.append((m, p))
-	me_ct = _me_cong_thuc({m["ma"] for m, _p in hop})
+	me_ct, n = _me_cong_thuc({m["ma"] for m, _p in hop}), 0
 	for i, (m, p) in enumerate(hop):
 		ngay = N.doc_ngay(p["ngay"], hom)
 		if not ngay or not -30 <= (ngay - hom).days <= 1:
 			ngay = hom
+		if _khong_them_ngay(m["ma"], ngay):
+			continue
+		n += 1
 		x = T.xet(p["me"], p["ra"], me_ct.get(m["ma"]), p["dong"])
 		_them(dict(x, ma=m["ma"], ten=m["ten"][:140], ngay=ngay, dong=json.dumps(p["dong"], ensure_ascii=False), giay=g.name, khoa="%s|%s|%d" % (g.name, m["ma"], i)))
-	return len(hop)
+	return n
 
 
 # ---------------------------------------------------------------- màn In giấy cho bếp, Tiến độ cân 3 lần
@@ -203,6 +212,8 @@ def ghi_tay(ma=None, ngay=None, mot_me=None):
 		ngay = None
 	if not ngay or ngay > getdate():
 		frappe.throw("Chọn ngày cân trên giấy, không chọn ngày chưa tới.")
+	if _khong_them_ngay(d["ma"], ngay):
+		frappe.throw("Món này đã đủ 3 lần cân. Muốn cân thêm thì chọn Cân lại từ đầu.")
 	x = T.xet(1, mot_me, _me_cong_thuc([d["ma"]]).get(d["ma"]))
 	if x["chua"]:
 		frappe.throw("Số gram một mẻ ra được %s. Xem lại giấy rồi ghi lại." % (x["chua"] if x["ra"] else "phải lớn hơn 0"))

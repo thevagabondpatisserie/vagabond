@@ -315,7 +315,8 @@ Từ khoá: cân 3 lần, ngày nào cũng cân, số trung bình, đủ 3 lần
 **Lưu ý**
 - Bỏ trống ô ★ thì lần cân đó không tính.
 - Cân nhiều tờ trong một ngày vẫn là một lần, lấy tờ gửi sau.
-- Mousse, cheesecake đủ 3 lần thì thôi cân nhưng vẫn in ô ghi số cái.
+- Mousse, cheesecake đủ 3 lần thì thôi cân, vẫn chọn được để in tờ chỉ ghi số cái.
+- Món đã đủ thì số đã chốt, ảnh gửi thêm không cộng vào.
 - Số trung bình chỉ để xem. Công thức chỉ đổi khi người có quyền sửa và ghi sổ.
 - Hệ thống đọc ảnh chụp, chưa đọc tệp PDF gửi trong nhóm.
 

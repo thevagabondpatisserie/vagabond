@@ -107,30 +107,30 @@ def _man():
 	dung("màn: " + (r.stderr or r.stdout)[-600:], r.returncode == 0)
 
 
-DU_MA, CON_MA = "BTPB90001", "BTPB90002"
+DU_MA, CON_MA, VO_MA = "BTPB90001", "BTPB90002", "BTPB90003"
 
 
 def _khoi():
-	return [dict(_btp(DU_MA, "Kem thử", 0), can=900), dict(_btp(CON_MA, "Mứt thử", 0), can=900)]
+	return [dict(_btp(VO_MA, "Mousse thử", 0), can=900), dict(_btp(DU_MA, "Kem thử", 0), can=900), dict(_btp(CON_MA, "Mứt thử", 0), can=900)]
 
 
 @ca("v1343 CHẶN ở mọi cửa máy chủ: món đủ 3 lần KHÔNG vào ô chọn, không in riêng, không in theo phiếu, không in chung; món còn thiếu vẫn in; chỉ còn món đủ thì báo làm theo công thức")
 def _moi_cua():
 	from vagabond import can_ba_lan as M, giay_bep as GB
 
-	co = {m: {"ma": m, "ten": t, "bom": "B"} for m, t in ((DU_MA, "Kem thử"), (CON_MA, "Mứt thử"))}
+	co = {m: {"ma": m, "ten": t, "bom": "B"} for m, t in ((DU_MA, "Kem thử"), (CON_MA, "Mứt thử"), (VO_MA, "Mousse thử"))}
 	k = lambda: {"mon": [], "khong_mon": [], "chac": _khoi(), "nho": [], "bom_cua": {}}  # noqa: E731
 	sql = lambda q, *a, **kw: [] if kw.get("as_dict") else [[1]]  # noqa: E731
 	with patch.object(GB, "_kiem_quyen", lambda: None), patch.object(GB, "_btp_dang_dung", lambda: co), patch.object(GB, "_phieu_btp", lambda d: _btp(d["ma"], d["ten"], 0)), \
 			patch.object(GB, "bung_mon", lambda d: k()), patch.object(GB, "_ngay_ycsx", lambda n: N1), patch.object(GB, "_du_lieu_bo", lambda k: ([], {}, {}, {})), \
 			patch.object(GB, "_anh_in", lambda a: lambda u: ""), patch.object(GB, "_mon_so_lenh", lambda m: []), patch.object(GB, "_tp_tren_phieu", lambda m: []), patch.object(GB.frappe.db, "sql", sql, create=True), \
-			patch.object(M, "so_lan", lambda ma=None: {DU_MA: 3, CON_MA: 1}):
+			patch.object(M, "so_lan", lambda ma=None: {DU_MA: 3, CON_MA: 1, VO_MA: 3}):
 		x = GB.danh_sach_btp()
-		la("ô chọn", ([d["ma"] for d in x["ds"]], x["du"]), ([CON_MA], 1))
+		la("ô chọn", ([(d["ma"], d["so_cai"]) for d in x["ds"]], x["du"]), ([(VO_MA, 1), (CON_MA, 0)], 2))
 		x = GB.tom_tat_ycsx("2027-01-04")
-		la("danh sách máy soạn", ([(d["ma"], d["lan"]) for d in x["ds"]], x["du_can"]), ([(CON_MA, 1)], 1))
-		for ten, r in (("theo phiếu", GB.tep_ycsx("2027-01-04", "chac")), ("in chung", GB.tep_can_me_chon(ma=json.dumps([DU_MA, CON_MA]))), ("in riêng", GB.tep_in("can_me_in_san", ma=json.dumps([DU_MA, CON_MA]), so_to=1))):
-			la(ten, (r["so_to"], DU_MA in r["html"], CON_MA in r["html"], "Lần cân 2 trên 3" in r["html"]), (1, False, True, True))
+		la("danh sách máy soạn", ([(d["ma"], d["lan"], d["so_cai"]) for d in x["ds"]], x["du_can"]), ([(VO_MA, 3, 1), (CON_MA, 1, 0)], 1))
+		for ten, r in (("theo phiếu", GB.tep_ycsx("2027-01-04", "chac")), ("in chung", GB.tep_can_me_chon(ma=json.dumps([DU_MA, CON_MA, VO_MA]))), ("in riêng", GB.tep_in("can_me_in_san", ma=json.dumps([DU_MA, CON_MA, VO_MA]), so_to=1))):
+			la(ten, (r["so_to"], DU_MA in r["html"], CON_MA in r["html"], "Lần cân 2 trên 3" in r["html"], VO_MA in r["html"], r["html"].count("CHỈ GHI SỐ CÁI"), r["html"].count("Cân phần dùng được")), (2, False, True, True, True, 1, 1))
 		nem("chỉ còn món đủ", lambda: GB.tep_in("can_me_in_san", ma=json.dumps([DU_MA]), so_to=1))
 		nem("chỉ còn món đủ, in chung", lambda: GB.tep_can_me_chon(ma=json.dumps([DU_MA])))
 
@@ -145,7 +145,34 @@ def _bang():
 	with patch.object(P.frappe, "db", db), patch.object(P, "now_datetime", lambda: datetime(2027, 1, 4, 8, 0)), patch.object(P, "cac_bep", lambda: ["Bếp Pastry"]), \
 			patch.object(P, "_mon_phieu", lambda n: {}), patch.object(GB, "bung_mon", lambda d: k), patch.object(GB, "_mon_so_lenh", lambda m: []), \
 			patch.object(P, "_bep_cua_mon", lambda ma: {m: "Bếp Pastry" for m in ma}), patch.object(P, "cac_to", lambda *a: []), patch.object(P, "_lan_ghi", lambda n: {}), \
-			patch.object(P, "_them", lambda n, b, ma, ten, **k: giao.append(ma)), patch.object(M, "da_du", lambda ma=None: {DU_MA}):
+			patch.object(P, "_them", lambda n, b, ma, ten, **k: giao.append(ma)), patch.object(M, "da_du", lambda ma=None: {DU_MA, VO_MA}):
 		P.lap_mon()
 	la("chỉ giao món còn thiếu", giao, [CON_MA])
-	la("món đủ ở phần không cần ghi", luu[0]["bep"]["Bếp Pastry"]["khong"], ["Kem thử"])
+	la("món đủ ở phần không cần ghi", luu[0]["bep"]["Bếp Pastry"]["khong"], ["Kem thử", "Mousse thử"])
+
+
+@ca("v1343 món đủ 3 lần đã CHỐT: ảnh gửi chung có ngày cân mới của món đó thì KHÔNG cộng thêm, ngày đã có vẫn sửa được, món còn thiếu vẫn ghi; ghi tay ngày mới cũng bị chặn")
+def _chot():
+	from vagabond import can_ba_lan as M, giay_nop_thuan as N
+
+	dm = N.danh_muc([{"ma": DU_MA, "ten": "Kem thử"}, {"ma": CON_MA, "ten": "Mứt thử"}])
+	da = C.gom([_x(DU_MA, N1), _x(DU_MA, N2), _x(DU_MA, N3), _x(CON_MA, N1)])
+	p = lambda ma, ten, ngay: {"ma": ma, "ten": ten, "ngay": ngay, "me": 1, "ra": 900, "dong": []}  # noqa: E731
+	ghi = []
+	with patch.object(M, "da_can", lambda ma=None: da), patch.object(M, "_me_cong_thuc", lambda ma: {}), patch.object(M, "_them", lambda d: ghi.append((d["ma"], d["ngay"]))), \
+			patch.object(M, "_kiem_sua", lambda ma: {"ma": ma, "ten": ma}), patch.object(M, "tien_do", lambda: {}), patch.object(M, "getdate", lambda x=None: x or date(2027, 1, 20)), \
+			patch.object(M, "get_datetime", lambda x: x):
+		M._ghi_phieu(SimpleNamespace(name="G1", luc=datetime(2027, 1, 11, 10, 0)), [p(DU_MA, "Kem thử", "11/01"), p(DU_MA, "Kem thử", "09/01"), p(CON_MA, "Mứt thử", "11/01")], dm)
+		la("chỉ sửa ngày đã có và ghi món còn thiếu", ghi, [(DU_MA, N3), (CON_MA, date(2027, 1, 11))])
+		nem("ghi tay ngày mới", lambda: M.ghi_tay(DU_MA, date(2027, 1, 12), 900))
+	la("không ghi thêm", len(ghi), 2)
+
+
+@ca("v1343 phiếu nằm trên hai ảnh: giữ cả ảnh liền kề để máy đọc đủ tên và số gram; Sổ lệnh và ảnh lạ xa phiếu thì không giữ; số món một tờ số cái ở màn bằng máy chủ")
+def _anh():
+	from vagabond import giay_bep_zalo as Z
+
+	la("ảnh giữ", [Z.T.anh_giu(to, 5) for to in ([{"loai": "can_me", "anh": 2}], [{"loai": "can_me", "anh": 1}], [{"loai": "can_me", "anh": 5}], [{"loai": "so_lenh", "anh": 3}], [{"loai": "can_me", "anh": None}])],
+		[[1, 2, 3], [1, 2], [4, 5], [3], []])
+	js = open(os.path.join(os.path.dirname(os.path.abspath(C.__file__)), "public", "js", "bep", "05-san-xuat.js"), encoding="utf-8").read()
+	dung("số món một tờ số cái", "IG_SO_CAI = %d;" % BO.SO_CAI_MOI_TO in js)

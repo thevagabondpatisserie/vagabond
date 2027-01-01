@@ -112,8 +112,13 @@ def _cac_phieu(cac_ma, cau_chon_lai):
 	anh = _anh_in([tp[m].get("anh") for m in cac_ma if m not in co])
 	lan, du = _lan_du([m for m in cac_ma if m in co])
 	ra = [dict(_phieu_btp(co[m]), lan=lan.get(m, 0)) if m in co else _phieu_tp(dict(tp[m], anh=anh(tp[m].get("anh")))) for m in cac_ma if m not in du]
-	vo = [{"ma": m, "ten": co[m]["ten"]} for m in cac_ma if m in du and la_vo(co[m]["ten"])]
-	return ra + ([{"so_cai": vo}] if vo else [])
+	return ra + _to_so_cai([co[m] for m in cac_ma if m in du])
+
+
+def _to_so_cai(cac_du):
+	"""Mousse, cheesecake trong các món đã đủ gom vào tờ chỉ ghi số cái, món khác thôi in hẳn."""
+	vo = [{"ma": b["ma"], "ten": b["ten"]} for b in cac_du if la_vo(b["ten"])]
+	return [{"so_cai": vo}] if vo else []
 
 
 DA_DU = "Các món này đã đủ 3 lần cân, không cần in phiếu nữa. Cứ làm theo công thức."
@@ -159,12 +164,12 @@ def _kiem_quyen():
 
 @frappe.whitelist()
 def danh_sach_btp():
-	"""Bán thành phẩm còn phải cân cho ô chọn của màn In giấy cho bếp. Món đủ 3 lần cân không còn ở đây."""
+	"""Bán thành phẩm còn phải cân cho ô chọn của màn In giấy cho bếp. Món đủ 3 lần cân không còn ở đây, trừ mousse, cheesecake còn phải ghi số cái (so_cai)."""
 	_kiem_quyen()
 	co = _btp_dang_dung()
 	lan, du = _lan_du(list(co))
-	ds = sorted((d for d in co.values() if d["ma"] not in du), key=lambda d: ten_gon(d["ten"]).lower())
-	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"]), "anh": d.get("anh") or "", "lan": lan.get(d["ma"], 0)}
+	ds = sorted((d for d in co.values() if d["ma"] not in du or la_vo(d["ten"])), key=lambda d: ten_gon(d["ten"]).lower())
+	return {"ds": [{"ma": d["ma"], "ten": ten_gon(d["ten"]), "nhom": nhom_cua(d["ma"], d["ten"]), "anh": d.get("anh") or "", "lan": lan.get(d["ma"], 0), "so_cai": 1 if d["ma"] in du else 0}
 		for d in ds], "du": len(du)}
 
 
@@ -409,11 +414,11 @@ def tom_tat_ycsx(ngay):
 	_kiem_quyen()
 	k = _ycsx(ngay)
 	ds = [{"ma": b["ma"], "ten": ten_gon(b["ten"]), "can": round(float(b["can"])), "me": float(b["me"] or 0), "anh": b.get("anh") or "",
-		"chac": 1 if i < len(k["chac"]) else 0, "lan": b["lan"]} for i, b in enumerate(k["chac"] + k["nho"]) if not b["du_can"]]
+		"chac": 1 if i < len(k["chac"]) else 0, "lan": b["lan"], "so_cai": b["du_can"]} for i, b in enumerate(k["chac"] + k["nho"]) if not b["du_can"] or la_vo(b["ten"])]
 	lenh = _mon_so_lenh(k["mon"])
 	mon, *cong_thuc = _du_lieu_bo(k)
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
-		"khong": len(k["khong_mon"]), "khong_mon": k["khong_mon"], "trong": so_to_trong(len(k["khong_mon"])), "ds": ds, "du_can": sum(b["du_can"] for b in k["chac"] + k["nho"]),
+		"khong": len(k["khong_mon"]), "khong_mon": k["khong_mon"], "trong": so_to_trong(len(k["khong_mon"])), "ds": ds, "du_can": sum(1 for b in k["chac"] + k["nho"] if b["du_can"] and not la_vo(b["ten"])),
 		"tp": _tp_tren_phieu(k["mon"]), "lenh": len(lenh), "lenh_to": len(chia_so_lenh(lenh)),
 		"bo": tom_tat_bo(mon, ngung_can(soan_bo(mon, *cong_thuc), can_ba_lan.so_lan()))}
 
@@ -442,10 +447,10 @@ def tep_ycsx(ngay, phan):
 	cac = k["chac"] if phan == "chac" else k["nho"]
 	if not cac:
 		frappe.throw("Ngày này không có bán thành phẩm nào trong tệp này.")
-	cac_btp = [dict(_phieu_btp(b), lan=b["lan"]) for b in cac if not b["du_can"]]
+	cac_btp = [dict(_phieu_btp(b), lan=b["lan"]) for b in cac if not b["du_can"]] + _to_so_cai([b for b in cac if b["du_can"]])
 	if not cac_btp:
 		frappe.throw(DA_DU)
-	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": len(cac_btp)}
+	return {"html": html_can_me_in_san(cac_btp, 1), "so_to": dem_trang(cac_btp, 1)}
 
 
 @frappe.whitelist()

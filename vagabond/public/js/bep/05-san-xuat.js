@@ -2770,11 +2770,12 @@ var IG_NUT = 'display:flex;gap:12px;align-items:center;width:100%;min-height:64p
 function igSoTo(soMon, soTo) { return Math.max(0, soMon | 0) * Math.max(1, Math.min(7, soTo | 0)); }
 
 /* Bán thành phẩm chỉ cân 3 lần (anh Việt 01/01/2027): món đã cân mấy lần thì chỉ in số tờ còn thiếu. THUẦN. */
-var IG_LAN = 3;
+var IG_LAN = 3, IG_SO_CAI = 11;
 function igTongTo(chon, soTo) {
-  return chon.reduce(function (t, x) { return t + (x.tp ? igSoTo(1, soTo) : Math.min(igSoTo(1, soTo), Math.max(0, IG_LAN - (x.lan | 0)))); }, 0);
+  /* Mousse, cheesecake đủ 3 lần gom chung tờ chỉ ghi số cái, cùng số món một tờ với SO_CAI_MOI_TO ở máy chủ. */
+  return Math.ceil(chon.filter(function (x) { return x.so_cai; }).length / IG_SO_CAI) + chon.filter(function (x) { return !x.so_cai; }).reduce(function (t, x) { return t + (x.tp ? igSoTo(1, soTo) : Math.min(igSoTo(1, soTo), Math.max(0, IG_LAN - (x.lan | 0)))); }, 0);
 }
-function igChuLan(lan) { return 'Đã cân ' + (lan | 0) + '/' + IG_LAN; }
+function igChuLan(lan, soCai) { return soCai ? 'Đủ 3 lần, chỉ ghi số cái' : 'Đã cân ' + (lan | 0) + '/' + IG_LAN; }
 
 function igNutMau(m) {
   return '<button data-ig="' + m[0] + '" style="' + IG_NUT + '"><span style="flex:none;font-size:24px">' + m[1] + '</span>' +
@@ -2908,7 +2909,7 @@ function igYcKhung() {
     var nhom = function (c, tieu) {
       var r = dsMon.filter(function (x) { return !!x.chac === c; });
       return r.length ? '<div class="lb" style="font-size:13px;margin-top:10px">' + tieu + ' (' + r.length + ')</div>' + r.map(function (x) {
-        return igYcDong(x, chon, 'Cần ' + num(x.can) + ' g' + (x.me ? ', một mẻ ' + num(x.me) + ' g' : '') + ' · ' + igChuLan(x.lan), yc.tim);
+        return igYcDong(x, chon, 'Cần ' + num(x.can) + ' g' + (x.me ? ', một mẻ ' + num(x.me) + ' g' : '') + ' · ' + igChuLan(x.lan, x.so_cai), yc.tim);
       }).join('') : '';
     };
     var nutTep = function (phan, icon, ten, ta, mo, so) {
@@ -3005,7 +3006,7 @@ function igYcLoc(tim) {
 /* v942 (Codex #921 vòng 3): một dòng bán thành phẩm cho mọi ô chọn (sheet). Món chưa có ảnh vẫn có ô
    giữ chỗ 🍰 qua icon của sheet(), như anhMon trên màn. */
 function igMucBtp(x) {
-  return { value: x.ma, label: x.ten, phu: x.ma + (x.lan === undefined ? '' : ' · ' + igChuLan(x.lan)), lan: x.lan, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', icon: x.anh ? '' : '🍰', anh: x.anh || '' };
+  return { value: x.ma, label: x.ten, phu: x.ma + (x.lan === undefined ? '' : ' · ' + igChuLan(x.lan, x.so_cai)), lan: x.lan, so_cai: x.so_cai, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', icon: x.anh ? '' : '🍰', anh: x.anh || '' };
 }
 function igTenLoai(tp) { return tp ? 'thành phẩm' : 'bán thành phẩm'; }
 
@@ -3032,7 +3033,7 @@ async function igYcThem() {
   if (!items.length) return toast('Không còn ' + igTenLoai(tp) + ' nào khác có công thức đang dùng.');
   sheet(tp ? 'Thành phẩm khác bếp làm hôm nay' : 'Món khác bếp làm hôm nay', items, null, function (it) {
     if (IG.yc !== yc) return;
-    yc.them.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0, lan: it.lan });
+    yc.them.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0, lan: it.lan, so_cai: it.so_cai });
     if (yc.chon.indexOf(it.value) < 0) yc.chon.push(it.value);
     scrInGiay();
   }, 'tim');
@@ -3073,7 +3074,7 @@ function scrInGiay() {
       (IG.chon.length ? IG.chon.map(function (x, i) {
         return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
           '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(x.ten) + '</div>' +
-          '<div style="font-size:13px;color:#5a6070">' + h((x.tp ? 'Thành phẩm' : 'Bán thành phẩm') + ' · ' + x.ma + (x.tp ? '' : ' · ' + igChuLan(x.lan))) + '</div></div>' +
+          '<div style="font-size:13px;color:#5a6070">' + h((x.tp ? 'Thành phẩm' : 'Bán thành phẩm') + ' · ' + x.ma + (x.tp ? '' : ' · ' + igChuLan(x.lan, x.so_cai))) + '</div></div>' +
           '<button class="btn gh" data-igbo="' + i + '" aria-label="Bỏ ' + h(x.ten) + '" style="flex:none;width:48px;min-height:44px;padding:0;font-size:16px">✕</button></div>';
       }).join('') : '<div class="emp" style="padding:8px 0"><div class="e2">Chưa chọn món nào để cân.</div></div>') +
       '<div style="display:flex;gap:8px;margin-top:8px">' +
@@ -3254,7 +3255,7 @@ async function igChon(tp) {
   if (!items.length) return toast(ds.length ? 'Đã chọn hết ' + loai + '.' : 'Chưa có ' + loai + ' nào có công thức đang dùng.');
   sheet('Chọn ' + loai, items, null, function (it) {
     if (IG.chon.length >= 30) return toast('Mỗi lần in tối đa 30 món. In đợt này trước rồi chọn tiếp.');
-    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0, lan: it.lan });
+    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0, lan: it.lan, so_cai: it.so_cai });
     scrInGiay();
   }, 'tim');
 }

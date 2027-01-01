@@ -99,7 +99,7 @@ const MON = (so, them) => Object.assign({ ma: 'BTPB9000' + so, ten: 'Món ' + so
   let sua = 1;
   const kq = () => ({ ds: [MON(1, { chua: [{ ngay: '2027-01-05', vi: 'chưa có số ô ★' }] }), MON(3), MON(0)], du: 1, dang: 1, can: 3, sua });
   const a = appMoi({ tien_do: kq, ghi_tay: kq, can_lai: kq,
-    danh_sach_btp: () => ({ ds: [{ ma: 'BTPB90001', ten: 'Món 1', lan: 2 }, { ma: 'BTPB90002', ten: 'Món 2', lan: 0 }], du: 1 }) }, () => true);
+    danh_sach_btp: () => ({ ds: [{ ma: 'BTPB90001', ten: 'Món 1', lan: 2 }, { ma: 'BTPB90002', ten: 'Món 2', lan: 0 }, { ma: 'BTPB90005', ten: 'Mousse', lan: 3, so_cai: 1 }], du: 1 }) }, () => true);
   a.g.__hoi = []; a.g.__traHoi = null; a.g.__traSo = 0; a.g.__dongY = false;
   vm.runInContext('function hoiChon(t, m, ds) { __hoi.push(ds.map(function (x) { return x.k; })); return Promise.resolve(__traHoi); } function hoiSo() { return Promise.resolve(__traSo); } function xacNhan() { return Promise.resolve(__dongY); }', a.g);
   const gui = () => a.goi.filter(x => /ghi_tay|can_lai/.test(x.m)).map(x => [x.m.split('.').pop(), x.a]);
@@ -132,5 +132,8 @@ const MON = (so, them) => Object.assign({ ma: 'BTPB9000' + so, ten: 'Món ' + so
   await a.bam('[data-igto="3"]');
   assert(a.html().indexOf('In 4 tờ') >= 0, 'một tờ lần 3 cộng ba tờ món mới');
   assert(a.html().indexOf('BTPB90001 · Đã cân 2/3') >= 0);
+  /* Mousse đủ rồi vẫn chọn được, thêm đúng một tờ chỉ ghi số cái. */
+  a.g.__chon.push('BTPB90005'); await a.bam('#igChon');
+  assert(a.html().indexOf('In 5 tờ') >= 0 && a.html().indexOf('BTPB90005 · Đủ 3 lần, chỉ ghi số cái') >= 0, 'tờ số cái');
   console.log('OK');
 })().catch(e => { console.error(e); process.exit(1); });
