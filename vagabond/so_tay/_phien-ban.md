@@ -101,7 +101,7 @@ Việc Sales / Quầy: Muốn bán nhiều cái với giá rẻ hơn thì quản
 - Việc của Kế toán hiện trong Việc cần làm
 Mới: Việc cần làm của Kế toán có thêm sao kê, hoá đơn mua, đơn bán, khoản 242, bút toán tháng đang chờ. Bấm dòng mở đúng chỗ, làm xong thì dòng tự mất. | Việc của Kế toán hiện trong Việc cần làm
 Việc Kế toán / Thu mua: Mỗi sáng mở Việc cần làm, làm lần lượt từ trên xuống. Khoản chi không còn nhãn trễ hẹn, trả khoản nào trước do Kế toán sắp xếp. | Việc của Kế toán hiện trong Việc cần làm
-## v1375
+## v1379
 - Xem KPI và hoa hồng của tôi
 - Xem hoa hồng giới thiệu của nhân viên
 

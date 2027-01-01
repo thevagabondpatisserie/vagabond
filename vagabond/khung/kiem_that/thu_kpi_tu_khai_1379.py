@@ -1,4 +1,4 @@
-"""v1375: phiếu hoa hồng đi trọn chuỗi duyệt trên ERPNext thật rồi cộng vào bảng lương của tháng.
+"""v1379: phiếu hoa hồng đi trọn chuỗi duyệt trên ERPNext thật rồi cộng vào bảng lương của tháng.
 
 Số trong tệp tính lương phải bằng đúng số đã duyệt, không có đề nghị chi, không ghi sổ. Mã cũ chốt phiếu tự khai
 ở 0 đ và lập đề nghị chi. Người, phiếu và kỳ công (tháng 3, 4 năm 2001) là dữ liệu giả của ca.
@@ -20,7 +20,7 @@ from vagabond.khung.kiem_that.thu_ttnb_may_1040 import _chan, _ky
 
 
 def _tk(ten):
-	u = frappe.get_doc({"doctype": "User", "email": "kt1375-%s@example.test" % uuid.uuid4().hex[:8],
+	u = frappe.get_doc({"doctype": "User", "email": "kt1379-%s@example.test" % uuid.uuid4().hex[:8],
 		"first_name": ten, "enabled": 1, "send_welcome_email": 0}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))
 	return u.name
@@ -40,7 +40,7 @@ def _xem(ma):
 	return frappe.db.get_value(kpi.DT, ma, ["trang_thai", "hoa_hong", "dong_bang", "thang_luong", "nhan_vien", "phieu_chi"], as_dict=True)
 
 
-@ca("v1375 phiếu hoa hồng: duyệt xong giữ đúng tiền và cộng vào bảng lương; không đề nghị chi, không ghi sổ; rút được khi chưa chốt, chốt rồi thì không")
+@ca("v1379 phiếu hoa hồng: duyệt xong giữ đúng tiền và cộng vào bảng lương; không đề nghị chi, không ghi sổ; rút được khi chưa chốt, chốt rồi thì không")
 def _tron_chuoi():
 	from openpyxl import load_workbook
 	_hs, nv, _bp, _ho = _nguoi("KP" + uuid.uuid4().hex[:5], 2)
@@ -86,7 +86,7 @@ def _tron_chuoi():
 	la("không lập đề nghị chi, không ghi sổ cái", (frappe.db.count(dc.DT), frappe.db.count("GL Entry")), (so_chi, so_gl))
 
 
-@ca("v1375 phiếu kỳ cũ hoặc người chưa nối hồ sơ: duyệt xong đứng chờ, bấm Cộng vào lương mới vào; bấm lần hai bị chặn")
+@ca("v1379 phiếu kỳ cũ hoặc người chưa nối hồ sơ: duyệt xong đứng chờ, bấm Cộng vào lương mới vào; bấm lần hai bị chặn")
 def _cho_bam():
 	_hs, nv, _bp, _ho = _nguoi("KC" + uuid.uuid4().hex[:5], 1)
 	u = _tk("Kiểm Kỳ Cũ")

@@ -66,7 +66,7 @@ TT_KE_TOAN = "Cho ke toan"
 TT_GIAM_DOC = "Cho giam doc"
 TT_DUYET = "Da duyet"
 TT_VAO_LUONG = "Cong vao luong"
-TT_DA_CHI = "Da day chi"  # chỉ còn ở phiếu cũ trước v1375, máy không đặt nữa
+TT_DA_CHI = "Da day chi"  # chỉ còn ở phiếu cũ trước v1379, máy không đặt nữa
 TT_HUY = "Da huy"
 
 CHUOI = [TT_QUAN_LY, TT_KE_TOAN, TT_GIAM_DOC, TT_DUYET, TT_VAO_LUONG]
@@ -82,7 +82,7 @@ NHAN_TT = {
 }
 
 # Các ô chỉ đổi bằng nút trên màn KPI. Phiếu đã duyệt đổ thẳng vào bảng lương,
-# mà quyền doctype cho nhiều vai ghi phiếu qua Desk và API (v1375).
+# mà quyền doctype cho nhiều vai ghi phiếu qua Desk và API (v1379).
 O_MAY = ("trang_thai", "thang_luong", "nhan_vien", "phieu_chi", "dong_bang", "tu_khai",
 	"nguoi_ke_toan", "luc_ke_toan", "nguoi_giam_doc", "luc_giam_doc")
 # Phiếu đã rời bước quản lý thì người, kỳ và số tiền cũng giữ nguyên.
@@ -846,7 +846,7 @@ def tinh_lai(doc, cf=None, sl=None):
 
 	Phiếu TỰ KHAI giữ nguyên số tiền đã khai: phiếu này không có dòng tiêu chí,
 	không có bộ tiêu chí trong cấu hình, nên đi qua phép tính dưới là hoa hồng
-	thành 0 đ rồi bị chốt luôn ở bước giám đốc (v1375).
+	thành 0 đ rồi bị chốt luôn ở bước giám đốc (v1379).
 	"""
 	if cint(doc.get("tu_khai")):
 		doc.con_thieu = 0
@@ -1176,7 +1176,7 @@ def _rut_khoi_luong(doc):
 
 @frappe.whitelist()
 def cong_luong(ma=None):
-	"""Cộng phiếu đã duyệt vào bảng lương: phiếu duyệt trước v1375, phiếu kỳ cũ, hoặc người vừa nối hồ sơ."""
+	"""Cộng phiếu đã duyệt vào bảng lương: phiếu duyệt trước v1379, phiếu kỳ cũ, hoặc người vừa nối hồ sơ."""
 	_kiem_quyen()
 	doc = frappe.get_doc(DT, ma)
 	if doc.trang_thai != TT_DUYET:
