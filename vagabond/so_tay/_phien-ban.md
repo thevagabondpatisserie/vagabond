@@ -1,7 +1,10 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1323
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1324
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+
+## v1323
 - Chụp đơn app, bill thẻ: hệ thống tự điền
 Mới: Màn Tính tiền có nút Chụp đơn app: chụp đơn Grab, ShopeeFood là hệ thống điền nguồn, mã đơn, từng món. Xem lại rồi lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
 Mới: Trả bằng thẻ thì bấm Chụp bill thẻ, hệ thống điền mã và so số tiền trên bill với số phải thu. | Chụp đơn app, bill thẻ: hệ thống tự điền

@@ -1583,15 +1583,16 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 |---|---|
 | Hỏi cách dùng app | Trả lời theo sổ tay |
 | Hỏi việc đã có câu trả lời trong cuộc chat | Trả lời luôn |
-| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, giám đốc trả lời trên Zalo |
+| Tiền, lương, thưởng, nghỉ phép, xin duyệt, câu nói đã duyệt hay đồng ý, hợp đồng, khiếu nại | Không gửi, giám đốc tự trả lời |
 | Tin do bot gửi trong nhóm | Bỏ qua |
 | Có ảnh, tệp, không có câu hỏi, hoặc máy không chắc | Không gửi, chờ người soạn tin |
-| Chat chưa chọn, tin gửi trước lúc chọn chat | Máy không đọc, giám đốc trả lời trên Zalo |
+| Chat chưa chọn, tin gửi trước lúc chọn chat | Máy không đọc, giám đốc tự trả lời |
 
 **Lưu ý**
 - Máy chỉ tự gửi từ 7 giờ tới 19 giờ (v1310), tin sau 19 giờ chờ 7 giờ sáng. Mỗi chat tối đa 10 câu một ngày.
 - Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
 - Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
+- Máy đáp một hai câu, cần thì có link.
 - Xem lại tin máy đã gửi ngay trong khung chat Zalo.
 
 ## Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy

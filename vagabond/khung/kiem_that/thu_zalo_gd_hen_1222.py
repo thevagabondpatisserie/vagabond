@@ -148,3 +148,10 @@ def _():
 		la("đã đổi số thì không ghi", Z.goi_chi(Z._cd()), {"người giả": 1})
 		Z._hoc_goi(Z._cd(), "Người Giả", [{"ra": 1, "chu": "Báo anh nhé"}])
 		la("xưng lại anh thì bỏ", Z.goi_chi(Z._cd()), {})
+
+
+@ca("v1324 link phiếu: loại chứng từ trong bảng có thật; mã không có phiếu thật thì không có link")
+def _():
+	for tien_to, (loai, _man) in T.MAN_PHIEU.items():
+		dung("%s: %s" % (tien_to, loai), frappe.db.exists("DocType", loai))
+		la("%s: mã không có thật" % tien_to, Z._lien_ket([{"chu": "Phiếu %s-990101-999999 sao rồi" % tien_to}]), {})
