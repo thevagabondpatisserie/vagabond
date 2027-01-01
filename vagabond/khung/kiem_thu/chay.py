@@ -940,6 +940,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhac_mon_san_1074,
 	thu_gop_kenh_1060,
 	thu_tim_tin_1345,
+	thu_tin_tu_bat_1372,
+	thu_khong_sot_tin_1372,
 	thu_zalo_ca_nhan_1066,
 	# v1071 rút 6 loại tin máy khỏi nhóm Zalo nội bộ, giữ đơn web (anh Việt 26/12/2026).
 	thu_bot_tin_nhom_1071,

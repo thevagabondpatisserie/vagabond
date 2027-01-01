@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-30 00:30:00.000000",
+ "modified": "2027-01-01 21:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -74,6 +74,8 @@
   "khach_xem_luc",
   "cho_tra_loi",
   "so_chua_doc",
+  "doc_luc",
+  "quay_lai",
   "co_du_thao",
   "cho_nhac",
   "goi_y",
@@ -326,6 +328,18 @@
    "fieldname": "so_chua_doc",
    "fieldtype": "Int",
    "label": "Số tin chưa đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doc_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nhân viên mở đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quay_lai",
+   "fieldtype": "Int",
+   "label": "Số lần tự về Chưa trả lời",
    "read_only": 1
   },
   {
