@@ -24,8 +24,6 @@ Mới: Thẻ Tạo đơn, Sửa đơn thêm được combo: chọn vị theo ý 
 Sửa: Bảng chọn món của combo có ảnh bánh ở thẻ Tạo đơn, chữ to hơn. | Lên đơn có combo ở thẻ Tạo đơn
 Việc Sales / Quầy: Khách đặt combo thì bấm Thêm món, combo, chọn combo và vị. Đừng tự gõ tiền giảm. | Lên đơn có combo ở thẻ Tạo đơn
 
-## v1361
-
 ## v1362
 - Bán theo set: mở mã một cái rồi khai combo
 - Đề xuất món mới và Kế toán tạo mã
