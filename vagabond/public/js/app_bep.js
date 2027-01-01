@@ -74735,7 +74735,7 @@ function tbiDienGiay(f, kq, truong) {
 /* Các ô chỉ có ở nhóm Xe giao hàng (v1337). */
 function tbiOXe(f) {
   var o = function (id, k, nhan, phu, goiY, them) {
-    return '<div style="flex:1;min-width:0">' + tbiNhan(nhan, phu) + '<input class="nt" id="' + id + '" ' + them + ' placeholder="' + h(goiY) + '" value="' + h(f[k] && f[k] !== '0' && f[k] !== '0.0' ? f[k] : '') + '" style="height:46px"></div>';
+    return '<div style="flex:1;min-width:0">' + tbiNhan(nhan, phu) + '<input class="nt" id="' + id + '" ' + them + ' placeholder="' + h(goiY) + '" value="' + h(f[k] && (k === 'km_dau' || (f[k] !== '0' && f[k] !== '0.0')) ? f[k] : '') + '" style="height:46px"></div>';
   };
   var so = 'data-oso="tien" inputmode="numeric"';
   return '<div style="display:flex;gap:10px">' + o('tbiKmDau', 'km_dau', 'Số km lúc khai', '', 'Ví dụ: 12.500', so) + o('tbiKmNhot', 'km_nhot', 'Thay nhớt mỗi', 'km', String(vxSo((TBI.cai || {}).km_nhot || 2000)), so) + '</div>' +

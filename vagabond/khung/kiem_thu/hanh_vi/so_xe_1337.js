@@ -98,6 +98,9 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   a.g.__x.giay = { anh_ca_vet: '/private/files/cv.jpg', chu_xe: 'Chủ Giả', noi_giu_ca_vet: 'Tủ giả' };
   v = a.chay('tbiKhoiXe(window.__x, "TB-GIA-1")');
   kq.giay = { noi: v.indexOf('Tủ giả') > 0, qua_cua: v.indexOf('vagabond.so_xe.xem_anh?xe=TB-GIA-1&amp;truong=anh_ca_vet') > 0, khong_lo_duong: v.indexOf('/private/files') < 0 };
+  /* Codex PR 1413: mở Sửa thông tin xe rồi lưu không được làm mất mốc 0 km; bình xăng, chu kỳ 0 vẫn là để trống. */
+  const oCua = (km) => { const m = /id="tbiKmDau"[^>]* value="([^"]*)"/.exec(a.chay('tbiOXe({ km_dau: ' + JSON.stringify(km) + ', km_nhot: "0", dung_tich_binh: "0.0" })')); return m && m[1]; };
+  kq.km_form = [oCua('0'), oCua(''), oCua('12500')];
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stderr.write(String(e && e.stack)); process.exit(1); });

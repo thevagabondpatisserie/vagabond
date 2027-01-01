@@ -150,6 +150,8 @@ def _khoan():
 	la("đọc ngược hạng mục có dấu phẩy", sx.ds_hang_muc("Phanh, Vỏ, ruột xe"), ["Phanh", "Vỏ, ruột xe"])
 	la("số sai thì có lỗi", len(sx.chuan_khoan({"loai": sx.XANG, "xe": "x", "so_km": "-5"})[1]), 1)
 	la("0 km là số đã ghi, không phải để trống", [sx.chuan_khoan({"loai": sx.XANG, "xe": "x", "so_km": v})[0]["so_km"] for v in ("0", 0, "", None)], [0, 0, None, None])
+	la("số km viết có dấu ngăn nghìn", [sx.doc_km(v) for v in ("12.500", "12,500", "112.500")], [12500, 12500, 112500])
+	la("chữ lạ đã nằm trong sổ thì coi như chưa biết, không nổ", [sx.km_da_luu(v) for v in ("12.500 km", "-3", "0", None)], [None, None, 0, None])
 	la("máy đọc đồng hồ ra 0", sx.chuan_doc({"so_km": "0"}, "dong_ho"), {"so_km": 0})
 
 
@@ -183,4 +185,5 @@ def _man():
 	la("gửi đủ ô", k.get("gui"), {"lan": 1, "xe": "TB-GIA-1", "km": "12500", "lit": "4.2", "anh": "/private/files/gia-1.jpg", "tien": 88200, "xong_xoa_form": True})
 	la("người ngoài không thấy giấy tờ, chi phí", k.get("an"), True)
 	la("giấy tờ", k.get("giay"), {"noi": True, "qua_cua": True, "khong_lo_duong": True})
+	la("form sửa xe giữ mốc 0 km", k.get("km_form"), ["0", "", "12500"])
 	la("không nổ ngầm", k.get("no_nen"), [])

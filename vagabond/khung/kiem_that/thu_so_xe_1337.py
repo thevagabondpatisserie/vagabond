@@ -112,6 +112,16 @@ def _vong_doi():
 				([["loai_ghi", "luc", "name", "ngay"]] * 2, 0, False))
 			frappe.set_user(goc)
 			la("Kho vẫn thấy tiền trong nhật ký", max(g["so_tien"] for g in bt.chi_tiet(xe)["ghi"]), 150000)
+			# Codex PR 1413 vòng 2: khoản sửa bằng đường lưu chuẩn (Desk, API) cũng phải qua bộ chuẩn hoá.
+			d1 = frappe.get_doc("Chi Phi Shipper", cp)
+			d1.so_km = "10.650 km"
+			dung("lưu thẳng chứng từ với số km lạ bị chặn", _bi_chan(d1.save))
+			d1 = frappe.get_doc("Chi Phi Shipper", cp)
+			d1.so_km = "10.650"
+			d1.save()
+			la("lưu thẳng chứng từ thì số km được chuẩn hoá", frappe.db.get_value("Chi Phi Shipper", cp, ["so_km", "so_lit"]), ("10650", 4.5))
+			frappe.db.set_value("Chi Phi Shipper", cp, "so_km", "hỏng", update_modified=False)
+			la("một dòng hỏng sẵn không làm đứng danh sách máy", [x["name"] for x in bt.tinh_ca_so(ten_may=[xe])], [xe])
 			m0 = bt.luu_may(du_lieu={"ten_may": "Xe mới %s" % tag, "loai": "Xe số", "nhom": sx.NHOM_XE, "diem": "KIEM838", "bo_phan_dung": bp["quay"],
 				"bien_so": "MOI %s" % tag, "km_dau": "0"})
 			la("xe mới 0 km lưu rồi đọc lại vẫn là 0", (m0["km_dau"], m0["xe"]["km_cuoi"]), ("0", 0))

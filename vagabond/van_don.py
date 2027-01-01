@@ -3147,7 +3147,7 @@ def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
 			flt(r.so_tien), r.so_hoa_don or "", r.nha_cung_cap or "",
 			r.trang_thai or "", str(r.ngay_hoan_ung or ""),
 			r.ghi_chu or "", r.ghi_chu_duyet or "",
-			r.get("ten_xe") or "", "" if so_xe.doc_km(r.so_km) is None else so_xe.doc_km(r.so_km), r.so_lit or "", r.hang_muc or "", " ".join(r.get("canh_bao") or []),
+			r.get("ten_xe") or "", "" if so_xe.km_da_luu(r.so_km) is None else so_xe.km_da_luu(r.so_km), r.so_lit or "", r.hang_muc or "", " ".join(r.get("canh_bao") or []),
 		])
 	bang.append([])
 	bang.append(["TỔNG", "", "", "", sum(flt(r.so_tien) for r in ds)])

@@ -17,6 +17,7 @@ Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 """
 
 import datetime
+import re
 
 NHOM_XE = "Xe giao hàng"
 XE_GA, XE_SO, XE_DIEN, XE_TAI = "Xe tay ga", "Xe số", "Xe điện", "Xe tải nhỏ"
@@ -73,7 +74,17 @@ def doc_so(v, toi_da, le=False, tu_0=False):
 def doc_km(v):
 	"""Số km trên đồng hồ. Xe mới là 0 km, khác với chưa biết (None): mọi chỗ so bằng "is None". Ô trên sổ là Data vì ô Int
 	của Frappe lưu trống thành 0. THUẦN."""
-	return doc_so(v, KM_TOI_DA, tu_0=True)
+	t = str(v if v is not None else "").strip()
+	return doc_so(re.sub("[.,]", "", t) if re.fullmatch(r"\d{1,3}([.,]\d{3})+", t) else v, KM_TOI_DA, tu_0=True)
+
+
+def km_da_luu(v):
+	"""Số km đọc từ sổ. Chữ lạ (ghi thẳng vào cơ sở dữ liệu) thì coi như chưa biết: một dòng hỏng không được làm đứng
+	danh sách máy và lượt nhắc của cả đội. Đường lưu đã chặn bằng doc_km. THUẦN."""
+	try:
+		return doc_km(v)
+	except ValueError:
+		return None
 
 
 def ds_hang_muc(v):
@@ -398,7 +409,7 @@ def ds_xe(ten=None, ca_ngung=False):
 		loc["ngung"] = 0
 	ra = {}
 	for r in frappe.get_all(DT_MAY, filters=loc, fields=TRUONG_XE, order_by="ten_may asc", limit_page_length=0):
-		ra[r.name] = {"name": r.name, "ten_may": r.ten_may, "loai": r.loai, "bien_so": r.bien_so or "", "km_dau": doc_km(r.km_dau),
+		ra[r.name] = {"name": r.name, "ten_may": r.ten_may, "loai": r.loai, "bien_so": r.bien_so or "", "km_dau": km_da_luu(r.km_dau),
 			"km_nhot": cint(r.km_nhot) or KM_NHOT, "dung_tich_binh": flt(r.dung_tich_binh), "gia_tri": flt(r.gia_tri),
 			"ngay_khai": r.creation, "han_bao_hiem": r.han_bao_hiem, "han_kiem_dinh": r.han_kiem_dinh}
 	return ra
@@ -412,12 +423,12 @@ def su_kien(ten):
 	for r in frappe.get_all(DT_CP, filters={"xe": ["in", list(ra)], "trang_thai": ["!=", TU_CHOI]}, fields=["name", "xe", "ngay", "creation",
 			"loai", "so_tien", "so_lit", "so_km", "hang_muc", "shipper", "ghi_chu", "nha_cung_cap", "anh_hoa_don", "trang_thai"], limit_page_length=0):
 		ra[r.xe].append({"ma": r.name, "nguon": "khai", "ngay": str(r.ngay), "luc": str(r.creation), "loai": r.loai, "tien": flt(r.so_tien),
-			"lit": flt(r.so_lit) or None, "km": doc_km(r.so_km), "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.shipper,
+			"lit": flt(r.so_lit) or None, "km": km_da_luu(r.so_km), "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.shipper,
 			"ghi_chu": r.ghi_chu or "", "noi": r.nha_cung_cap or "", "anh": r.anh_hoa_don or "", "tt": r.trang_thai, "sua": r.loai in LOAI_SUA})
 	for r in frappe.get_all(DT_GHI, filters={"thiet_bi": ["in", list(ra)]}, fields=["name", "thiet_bi", "ngay", "luc", "loai_ghi", "so_tien",
 			"so_km", "hang_muc", "nguoi", "ho_ten", "ghi_chu", "loi", "anh"], limit_page_length=0):
 		ra[r.thiet_bi].append({"ma": r.name, "nguon": "kho", "ngay": str(r.ngay), "luc": str(r.luc), "loai": r.loai_ghi, "tien": flt(r.so_tien),
-			"lit": None, "km": doc_km(r.so_km), "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.nguoi, "ten": r.ho_ten or "",
+			"lit": None, "km": km_da_luu(r.so_km), "hang_muc": ds_hang_muc(r.hang_muc), "nguoi": r.nguoi, "ten": r.ho_ten or "",
 			"ghi_chu": " · ".join([x for x in (r.loi, r.ghi_chu) if x]), "noi": "", "anh": r.anh or "", "tt": "", "sua": r.loai_ghi in (GHI_DUONG, "Đã sửa")})
 	for ds in ra.values():
 		ds.sort(key=lambda e: (e["ngay"], e["luc"]))
@@ -521,6 +532,20 @@ def _trung_quanh(ds):
 	tu = frappe.utils.add_days(min(str(r["ngay"]) for r in ds), -60)
 	return khai_trung(frappe.get_all(DT_CP, filters={"ngay": [">=", tu]}, fields=["name", "shipper", "ngay", "loai", "so_tien", "so_hoa_don",
 		"trang_thai"], order_by="creation asc", limit_page_length=0))
+
+
+def chuan_phieu(doc):
+	"""Chi Phi Shipper.validate: khoản sửa trên Desk hay API cũng qua đúng bộ chuẩn hoá của app.
+	Chỉ xét khi các ô này đổi: dòng cũ có chữ lạ không được làm kẹt việc duyệt, hoàn ứng."""
+	if not doc.is_new() and not any(doc.has_value_changed(o) for o in ("loai", "xe", "so_km", "so_lit", "hang_muc")):
+		return
+	sach, loi = chuan_khoan({"loai": doc.loai, "xe": doc.xe, "so_km": doc.so_km, "so_lit": doc.so_lit or None, "hang_muc": doc.hang_muc})
+	if loi:
+		frappe.throw("<br>".join(frappe.utils.escape_html(x) for x in loi))
+	if sach["xe"] and doc.has_value_changed("xe"):
+		kiem_xe(sach["xe"])
+	sach["so_km"] = None if sach["so_km"] is None else str(sach["so_km"])
+	doc.update(sach)
 
 
 def kiem_xe(ma):
