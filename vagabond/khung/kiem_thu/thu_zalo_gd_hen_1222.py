@@ -1198,3 +1198,15 @@ def _():
 		r = _chua(kho)["chua_tra_loi"][0]
 		la("nghỉ bốn ngày vẫn đủ", ([t["chu"] for t in r["tin"]], r["thieu"]), (["năm"] + ["t%d" % i for i in range(9, 0, -1)], 0))
 
+
+@ca("v1351 Codex: câu dạ vâng không chiếm chỗ của câu cần trả lời; đã ghi thiếu thì cảnh báo còn đó dù phần tin đang giữ bị lọc hết")
+def _():
+	kho = KhoHen()
+	k = _vgb(kho, [_tin("h", "Anh duyệt giúp mẫu này", 5000)] + [_tin("d%d" % i, "Dạ anh", 4000 - i) for i in range(70)])
+	_quet(kho, 0)
+	la("còn câu cần xử lý", [([t["chu"] for t in x["tin"]], x["thieu"]) for x in _chua(kho)["chua_tra_loi"]], [(["Anh duyệt giúp mẫu này"], 0)])
+	kho.dong[k]["kin"] = Z_dong(dict(Z_mo(kho, k), cho=[], thieu=1))
+	la("chỉ còn cảnh báo thiếu", [(x["ten"], x["tin"], x["thieu"]) for x in _chua(kho)["chua_tra_loi"]], [("Đối tác giả _ vgb", [], 1)])
+	kho, k = _nv("Dạ anh", ai=['{"muc": "de_biet", "tom_tat": ""}'])
+	_quet(kho, 0)
+	la("chỉ dạ: khép, không giữ nội dung", (kho.dong[k]["trang_thai"], kho.dong[k]["kin"]), (T.XONG, ""))

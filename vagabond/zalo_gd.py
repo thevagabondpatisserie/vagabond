@@ -277,7 +277,7 @@ def _doc_cuoc(c, trang, tok, h, ten):
 	nay, tu = int(time.time()), cint(c.tu)
 	doc = duoc_doc(c, ten, P.ten_khach(h, trang))
 	nho = _mo(frappe.db.get_value(DT_TIN, ten, "kin"), c.chu) if doc else {}
-	cu, xa = nho.get("cho"), max(tu, nay - LUI_CHO)
+	cu, xa = nho.get("cho") or None, max(tu, nay - LUI_CHO)
 	# Đã nhớ phần trước thì đọc lùi tới tin cuối đã nhớ, để máy chủ nghỉ hơn một ngày không để lại khoảng hở.
 	cuoi_cu = cu[-1]["ms"] // 1000 if cu else nay
 	lui = max(xa, min(nay - 86400, cuoi_cu))
@@ -340,7 +340,7 @@ def _ghi_cuoc(c, trang, tok, h, ten):
 	dau = T.dau(cuoi["ma"])
 	lai = bool(cu) and cu.tin_cuoi == dau
 	# Dòng đã khép mà tin vẫn chưa được đáp (bản cũ bỏ tin "để biết"): chỉ giữ để tổng hợp, không soạn, không gửi lại.
-	if lai and not (cho and cu.trang_thai == T.XONG and cu.muc != T.BO_QUA):
+	if lai and not ((cho or thieu) and cu.trang_thai == T.XONG and cu.muc != T.BO_QUA):
 		_lam_moi(c, cu, P.ten_khach(h, trang), cho, thieu)
 		return True
 	# Ranh giới đọc chốt NGAY khi nhận tin, giờ nào cũng vậy: chat chưa chọn, hay tin gửi trước lúc chọn chat, thì chỉ của giám đốc.
@@ -418,7 +418,7 @@ def _soan(c):
 			frappe.db.commit()
 			continue
 		if chon and chon["muc"] == T.DE_BIET:
-			_luu(x.name, {"trang_thai": T.CHUA_DAP, "muc": T.DE_BIET} if d.get("cho") else _don())
+			_luu(x.name, {"trang_thai": T.CHUA_DAP, "muc": T.DE_BIET} if d.get("cho") or cint(d.get("thieu")) else _don())
 		elif (chon and soan) or cint(nay.lan_loi) + 1 >= LAN_LOI:
 			chon = chon or {"muc": T.TRA_LOI, "tom_tat": ""}
 			_luu(x.name, {"trang_thai": T.CHO_DUYET, "muc": chon["muc"], "kin": _dong(dict(d, tom_tat=chon["tom_tat"], soan=soan, tu=1 if tu else 0), c.chu)})

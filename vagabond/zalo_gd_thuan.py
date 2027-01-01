@@ -376,8 +376,8 @@ def chi_da(chu):
 
 def gop_cho(cu, moi, tu_ms):
 	"""Các tin chưa được trả lời, cũ trước. moi: các tin vừa đọc; cu: phần đã nhớ từ lượt trước; tu_ms: lượt này đọc đủ từ lúc nào trở đi.
-	Giám đốc đã nhắn trong phần vừa đọc thì phần cũ coi như đã trả lời."""
-	return ([] if any(x["ra"] for x in moi) else [x for x in cu or [] if x["ms"] < tu_ms]) + chua_dap(moi)
+	Giám đốc đã nhắn trong phần vừa đọc thì phần cũ coi như đã trả lời. Câu chỉ dạ vâng bỏ ngay ở đây, không để chiếm chỗ của câu cần trả lời."""
+	return ([] if any(x["ra"] for x in moi) else [x for x in cu or [] if x["ms"] < tu_ms]) + [x for x in chua_dap(moi) if not chi_da(x["chu"])]
 
 
 def tu_gui_duoc(tin):

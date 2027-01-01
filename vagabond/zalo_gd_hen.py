@@ -179,7 +179,8 @@ def _chua_tra_loi(x, nd, nv, gio):
 	tu = 0 if T.chat_vgb(nd.get("ten")) else cint((nv.get(x.name) or {}).get("tu"))
 	cho = nd.get("cho")
 	tin = [t for t in (T.chua_dap(nd.get("tin")) if cho is None else cho) if t["ms"] >= tu and not T.la_may(t) and not T.chi_da(t["chu"])]
-	if not tin:
+	# Đã biết là thiếu thì vẫn báo chat này, để người soạn mở Pancake xem, dù phần đang giữ không còn câu nào cần trả lời.
+	if not tin and not cint(nd.get("thieu")):
 		return None
 	return {"ten": nd.get("ten") or "", "nhom": cint(x.la_nhom), "tu_dap": 1 if x.name in nv else 0, "may_sap_dap": cint(nd.get("tu")), "thieu": cint(nd.get("thieu")),
 		"tin": [{"ai": t["ai"], "luc": str(gio(t["ms"]))[:16], "chu": t["chu"], "anh": 1 if t.get("loai") == "Ảnh" else 0, "tep": t.get("loai") or ""} for t in tin]}
