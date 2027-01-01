@@ -1,4 +1,4 @@
-/* v1334: ảnh nhẹ trên trang khách. Chạy phép vẽ thật của AnhMon và GoiYMua. */
+/* v1336: ảnh nhẹ trên trang khách. Chạy phép vẽ thật của AnhMon và GoiYMua. */
 import {AnhMon} from '../../../public/web_vue/banh/thanh-phan.js';
 import {GoiYMua} from '../../../public/web_vue/banh/goi-y-mua.js';
 const la = (ten, co, can) => { if (JSON.stringify(co) !== JSON.stringify(can)) throw new Error(ten + ': ' + JSON.stringify(co) + ' khác ' + JSON.stringify(can)); };

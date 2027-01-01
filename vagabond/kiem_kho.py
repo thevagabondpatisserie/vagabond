@@ -1065,7 +1065,7 @@ def _con_tren_quay_web_tinh():
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "kiem_kho: goi nhieu tai quay loi")
 			q["hot"] = []
-	# v1334: bản ảnh nhẹ cho điện thoại của khách; ảnh chưa có bản nhẹ thì trang dùng ảnh gốc.
+	# v1336: bản ảnh nhẹ cho điện thoại của khách; ảnh chưa có bản nhẹ thì trang dùng ảnh gốc.
 	from vagabond import anh_nho
 
 	ra["anh_nhe"] = anh_nho.cho_khach([m.get("anh") for q in ra["quay"]

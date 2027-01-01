@@ -583,7 +583,7 @@ export function taoGoiBan(moiTruong, S) {
     if (G.ban && G.ban.ok) return ds.find(q => q.ma === G.ban.diem) || null;
     return ds.find(q => q.ma === S.quayChon) || ds[0] || null;
   };
-  /* v1334: bản ảnh nhẹ máy chủ làm sẵn cho ảnh món tại quầy; chưa có thì '' (dùng ảnh gốc). */
+  /* v1336: bản ảnh nhẹ máy chủ làm sẵn cho ảnh món tại quầy; chưa có thì '' (dùng ảnh gốc). */
   const anhNhe = url => { const b = (S.STORE && S.STORE.anh_nhe) || {}; return Object.prototype.hasOwnProperty.call(b, url) ? b[url] : ''; };
   const toppingQuay = () => ((quayCua() || {}).topping) || [];
   /* Thanh giỏ hiện khi có món và không bảng nào đang mở (nút nổi Zalo, Grab

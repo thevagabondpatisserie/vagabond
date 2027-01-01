@@ -11,7 +11,7 @@ gọi thử đường dẫn (tệp thiếu là một lượt 404 rơi về luồ
 Ảnh gốc không bị đụng tới. Tên bản nhỏ gồm mốc sửa và cỡ của tệp gốc: thay ảnh là có tên mới, bản
 cũ được dọn ở nhịp sau.
 
-Trang khách quét QR trên bàn (v1334, anh Việt 01/01/2027 "Làm luôn bản nhẹ đi"): ảnh trên trang đo
+Trang khách quét QR trên bàn (v1336, anh Việt 01/01/2027 "Làm luôn bản nhẹ đi"): ảnh trên trang đo
 108 tấm nặng 21 MB. Bản nhẹ cho khách cạnh `CANH_KHACH`, kiểu WebP GIỮ nền trong (trang nền đen, nền
 trắng sẽ thành miếng trắng), để riêng ở /files/vgb_khach. Hàm dựng dữ liệu tại quầy gọi `cho_khach`:
 nhận bảng {ảnh gốc: bản nhẹ} và ghi lại danh sách ảnh đang bày cho việc nền `tao_khach`.

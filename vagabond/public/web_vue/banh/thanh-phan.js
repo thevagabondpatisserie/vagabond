@@ -32,7 +32,7 @@ export const BieuTuong = {
 };
 
 /* Ảnh món: hỏng thì thay ảnh nền thương hiệu, chỉ một lần (anhHong cũ).
-   nhe (v1334): bản nhẹ của src; bản nhẹ hỏng thì về ảnh gốc trước, rồi mới tới ảnh nền. */
+   nhe (v1336): bản nhẹ của src; bản nhẹ hỏng thì về ảnh gốc trước, rồi mới tới ảnh nền. */
 export const AnhMon = {
   name: 'AnhMon',
   props: {src: String, nhe: {type: String, default: ''}, alt: {type: String, default: ''}, lazy: {type: Boolean, default: true}},

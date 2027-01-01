@@ -2071,7 +2071,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await p.locator('[data-si-sl=A0]').fill('60'); await p.waitForTimeout(100); assert.deepEqual(await p.locator('.si-mon .sz.has').allInnerTexts(),['Từ 50 cái 30.000 đ']); assert.equal(await p.locator('[data-si-tam]').innerText(),'1.800.000 đ');
       const s=await p.locator('.si-mon').evaluateAll(ds=>ds.flatMap(d=>[...d.querySelectorAll('.si-qty button')].map(e=>e.getBoundingClientRect())).every(r=>r.width>=44&&r.height>=44)); assert.ok(s,'nút 44'); await p.context().close(); }
   });
-  await test('F105 v1334 ảnh nhẹ trên trang quét QR (anh Việt 01/01/2027): thẻ món, bảng chọn, giỏ tải bản nhẹ, không tải ảnh gốc; bản nhẹ mất thì về ảnh gốc; món chưa có bản nhẹ dùng ảnh gốc',async()=>{
+  await test('F105 v1336 ảnh nhẹ trên trang quét QR (anh Việt 01/01/2027): thẻ món, bảng chọn, giỏ tải bản nhẹ, không tải ảnh gốc; bản nhẹ mất thì về ảnh gốc; món chưa có bản nhẹ dùng ảnh gốc',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
     const tai=[],anh=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64');
     await c.route('**/files/**',r=>{const u=new URL(r.request().url()).pathname;tai.push(u);return /mat\.webp$/.test(u)?r.fulfill({status:404}):r.fulfill({body:anh,contentType:'image/png'});});

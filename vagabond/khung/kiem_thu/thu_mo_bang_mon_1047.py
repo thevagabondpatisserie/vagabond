@@ -126,7 +126,7 @@ def _tao():
 	dung("thu nhỏ ra nhẹ hẳn", len(an.thu_nho(_anh("PNG", (2000, 2000)))) < 5000 and Image.open(BytesIO(an.thu_nho(_anh("PNG", (50, 40))))).size == (50, 40))
 
 
-@ca("v1334 ảnh nhẹ trang khách: giữ nền trong, chỉ bày ảnh đã có bản, lỗi thì về ảnh gốc, chỉ dọn bản cũ quá hạn")
+@ca("v1336 ảnh nhẹ trang khách: giữ nền trong, chỉ bày ảnh đã có bản, lỗi thì về ảnh gốc, chỉ dọn bản cũ quá hạn")
 def _khach():
 	from importlib.util import find_spec
 
@@ -167,9 +167,9 @@ def _khach():
 			la("kho nhớ hỏng: bảng rỗng, có ghi lỗi", [an.cho_khach(urls), len(loi)], [{}, 1])
 
 
-@ca("v1334 trang khách: ảnh nhẹ trước, hỏng về ảnh gốc rồi ảnh nền; khối gợi ý cũng vậy")
+@ca("v1336 trang khách: ảnh nhẹ trước, hỏng về ảnh gốc rồi ảnh nền; khối gợi ý cũng vậy")
 def _khach_js():
-	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "anh_nhe_1334.mjs")], capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "anh_nhe_1336.mjs")], capture_output=True, text=True, timeout=60)
 	la("node đạt " + (r.stdout + r.stderr)[-600:], r.returncode, 0)
 
 

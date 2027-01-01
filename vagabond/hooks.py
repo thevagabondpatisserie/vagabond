@@ -153,7 +153,7 @@ scheduler_events = {
 		"*/30 * * * *": [
 			# v1047: bản ảnh nhỏ cho bảng Chọn món (anh_nho.py).
 			"vagabond.anh_nho.tao_thieu",
-			# v1334: bản ảnh nhẹ cho trang khách quét QR trên bàn.
+			# v1336: bản ảnh nhẹ cho trang khách quét QR trên bàn.
 			"vagabond.anh_nho.tao_khach",
 			"vagabond.ban_hang.dong_bo_doanh_so_tu_dong",
 			# Don khach HUY ben Pancake: tien khach van nam o minh nen khong
