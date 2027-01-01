@@ -80,6 +80,10 @@ def _mua_lai():
 	w = _dung()
 	la("đặt đủ thì Gom không còn", _cho(w), [])
 	pn = _nhan(w)
+	# v1385: phiếu nháp chỉ tính là kho đang nhận khi có dấu hiệu hàng về, ở đây là hoá đơn của chuyến 4 món A.
+	from vagabond.khung.kiem_that.thu_nhan_du_1053 import _hd
+
+	_hd(w.ncc, [(w.a, 4, 1000)], today())
 	loi = _loi(lambda: don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng", 1))
 	dung("kho đang nhận dở thì chưa cho mua lại: " + str(loi)[:120], "Kho đang nhận" in str(loi))
 	la("bị chặn thì đơn còn mở, chưa có phiếu xin", (frappe.db.get_value("Purchase Order", w.po.name, "status") != "Closed", _phieu_moi(w)), (True, []))

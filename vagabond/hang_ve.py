@@ -15,7 +15,7 @@ Máy chỉ phân loại và điền sẵn số. Ghi sổ vẫn do người đế
 """
 
 import frappe
-from frappe.utils import cint, flt, nowdate
+from frappe.utils import flt, nowdate
 
 from vagabond.don_mua_cho import _ngay, hen_hieu_luc, ngay_vn, so_ngay_tre
 
@@ -84,19 +84,23 @@ def gan_hoa_don(phieu, hd):
 
 
 def xep(p, hd, hom_nay):
-	"""Một phiếu nháp thành {nhom, vi, hen, tre, hd, sl}. THUẦN."""
+	"""Một phiếu nháp thành {nhom, vi, hen, tre, hd, vi_hd, sl}. THUẦN.
+
+	hd, vi_hd, sl là tờ hoá đơn để điền sẵn số, giữ cả khi lý do xếp nhóm là thứ khác (có ảnh, Kho báo chưa về)."""
 	hen = p.get("hen") or ""
 	tre = so_ngay_tre(hen, None, hom_nay) if hen else 0
-	o = {"nhom": CHO, "vi": "", "hen": hen, "tre": tre, "hd": "", "sl": {}}
+	o = {"nhom": CHO, "vi": "", "hen": hen, "tre": tre, "hd": "", "vi_hd": "", "sl": {}}
 	cho = "Trễ hẹn %d ngày" % tre if tre else ("Hẹn hôm nay" if hen and hen == _ngay(hom_nay) else "Hẹn %s" % ngay_vn(hen) if hen else "Chưa có ngày hẹn")
 	if p.get("la_du"):
 		return dict(o, nhom=DU, tre=0, vi="Hàng giao dư, chờ Thu mua duyệt")
+	if hd:
+		o.update(hd=hd["hd"], vi_hd="Hoá đơn %s đã về" % ngay_vn(hd["ngay"]), sl=hd["sl"])
 	if p.get("chua_ve") and _ngay(p["chua_ve"]) >= _ngay(hom_nay):
 		return dict(o, vi="Kho báo hôm nay chưa về")
 	if p.get("anh"):
 		return dict(o, nhom=DEM, vi="Đã có ảnh phiếu giao")
 	if hd:
-		return dict(o, nhom=DEM, vi="Hoá đơn %s đã về" % ngay_vn(hd["ngay"]), hd=hd["hd"], sl=hd["sl"])
+		return dict(o, nhom=DEM, vi=o["vi_hd"])
 	if not p.get("co_don"):
 		return dict(o, nhom=DEM, vi="Phiếu lập lúc hàng tới")
 	return dict(o, vi=cho)
@@ -209,7 +213,7 @@ def _nguoi_dem(phieu):
 def bao_can_dem(chi_ten=None):
 	"""Lịch 7:10 tới 20:10 mỗi giờ: phiếu vừa có dấu hiệu hàng về thì báo riêng người giữ kho đó, CHỈ trong app.
 
-	Mỗi phiếu mỗi dấu hiệu một lần: khoá tin theo phiếu và hoá đơn, sổ tin tự chặn trùng."""
+	Mỗi phiếu mỗi dấu hiệu một lần: khoá tin theo phiếu và lý do (ảnh, hay số hoá đơn), sổ tin tự chặn trùng."""
 	from vagabond import tin_kho
 
 	n = 0

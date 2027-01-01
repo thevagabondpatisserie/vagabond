@@ -135,7 +135,7 @@ Máy tự tách phiếu hàng đã về với phiếu còn chờ nhà cung cấp
 - Có hoá đơn mà hàng chưa tới: bấm [[Hàng chưa về]] ở việc trước Ra ca, hôm sau máy hỏi lại.
 - Hàng cân không điền sẵn số, phải cân.
 - Số trên ô Nhập kho ở trang chủ chỉ đếm phiếu cần đếm.
-- Lọc theo Tình trạng: [[Cần đếm]], [[Chờ hàng về]], [[Trễ hẹn]].
+- Lọc theo Tình trạng: [[Cần đếm]], [[Chờ hàng về]], [[Trễ hẹn]]. Xem nhiều mục hay loại trừ: [[Chọn nhiều, loại trừ]].
 
 ## Nhận hàng đợt sau khi nhà cung cấp giao thiếu
 Từ khoá: giao thiếu, nhận đợt 2, nhận tiếp, còn nợ hàng, còn phải nhận, giao làm nhiều đợt, giao từng phần, partial receipt, đơn mua còn thiếu, hàng về sau, nhận theo đơn

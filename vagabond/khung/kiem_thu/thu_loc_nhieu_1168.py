@@ -172,7 +172,7 @@ _TAM = "lọc tạm trên kết quả vừa tính, đổi sang mục khác là x
 _THAO_TAC = "chọn để làm việc tiếp, không phải để xem"
 _BO_QUA = {
 	"04-tao-phieu.js": {"Trạng thái": "ba tab hàng việc của người duyệt"},
-	"06-nhap-kho-kiem-ke.js": {"Tình trạng": "Trễ hẹn nằm trong Chờ hàng về, chọn nhiều không thêm gì", "Cách xem": _IT, "Ngày lập phiếu": "khoảng ngày"},
+	"06-nhap-kho-kiem-ke.js": {"Cách xem": _IT, "Ngày lập phiếu": "khoảng ngày"},
 	"09-tinh-tien-quay.js": {"Tài khoản": _THAO_TAC},
 	"19-ho-so-tt.js": {"Loại chi phí": _IT},
 	"20-danh-muc-quyen.js": {"Gợi ý": _IT},

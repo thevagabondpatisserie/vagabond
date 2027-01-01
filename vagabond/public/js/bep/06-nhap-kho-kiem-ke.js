@@ -26,10 +26,11 @@ function rcvLocHan(ds, han, homNay) {
 /* v1385 (anh Việt chọn 02/01/2027 "Máy lo giấy tờ, Kho đếm một lần"): phiếu nháp nào hàng đã về (Cần đếm), phiếu nào
    còn chờ nhà cung cấp. Máy chủ xếp (hang_ve.py), màn chỉ bày. Máy chủ không trả lời thì coi là Cần đếm, không giấu phiếu. */
 function rcvXep(ve, ten) { return (ve && ve[ten]) || { nhom: 'dem', vi: 'Chờ nhận', hen: '', tre: 0, sl: {} }; }
+/* tt kiểu chọn nhiều, loại trừ: '' là tất cả, 'dem|tre', '!cho' (locQua). */
 function rcvLocTt(ds, tt, ve) {
   return (ds || []).filter(function (x) {
     var v = rcvXep(ve, x.name);
-    return tt === 'dem' ? v.nhom === 'dem' : tt === 'cho' ? v.nhom !== 'dem' : tt === 'tre' ? v.nhom === 'cho' && v.tre > 0 : true;
+    return locQua(tt, function (k) { return k === 'dem' ? v.nhom === 'dem' : k === 'cho' ? v.nhom !== 'dem' : v.nhom === 'cho' && v.tre > 0; });
   });
 }
 function rcvChip(v) {
@@ -106,7 +107,7 @@ async function scrRecvList() {
     { k: 'huy', ten: 'Đã huỷ', ds: 2 }
   ];
   if (!rcv.tab) rcv.tab = 'cho';
-  if (!rcv.tt) rcv.tt = 'all';
+  if (!rcv.tt) rcv.tt = '';
   var VE = null;
   var D = {}, dem = {};
   var poDs = [];
@@ -205,7 +206,7 @@ async function scrRecvList() {
       function khoi(ten, phu, ds, ham) {
         return '<div class="sec" style="font-size:13px">' + ten + ' · ' + ds.length + '</div>' + (phu ? '<div class="rcvh">' + phu + '</div>' : '') + (ds.length ? ham(ds) : '');
       }
-      return (rcv.tt === 'all' || rcv.tt === 'dem' ? khoi('Cần đếm', can.length ? '' : 'Chưa có phiếu nào báo hàng đã về.', can, veDs) : '') +
+      return (locQua(rcv.tt, function (k) { return k === 'dem'; }) ? khoi('Cần đếm', can.length ? '' : 'Chưa có phiếu nào báo hàng đã về.', can, veDs) : '') +
         (cho.length ? khoi('Chờ hàng về', 'Chưa phải đếm. Hàng tới thật thì mở phiếu đếm như thường.', cho, veDs) : '');
     }
     return veDs(ls);
@@ -246,8 +247,8 @@ async function scrRecvList() {
         'border:1px solid ' + (on ? '#0B7C93' : '#d0d5dd') + ';background:' + (on ? '#e6f8fb' : '#fff') + ';font:inherit;font-size:14px;font-weight:' + (on ? 800 : 600) + ';color:' + (on ? '#05323C' : '#344054') + '">' + h(ten) + '</button>';
     }
     var nGom = rcvGomNcc(ds, {}, homNay).length;
-    return '<div style="padding:8px 12px 0">' + locGon([{ ten: 'Tình trạng', html: '<div style="display:flex;gap:8px">' +
-      [['all', 'Tất cả'], ['dem', 'Cần đếm'], ['cho', 'Chờ hàng về'], ['tre', 'Trễ hẹn']].map(function (t) { return c('data-rtt', t[0], t[1] + ' · ' + rcvLocTt(ds, t[0], VE).length, rcv.tt === t[0]); }).join('') + '</div>' },
+    return '<div style="padding:8px 12px 0">' + locGon([{ ten: 'Tình trạng', tap: rcv.tt, html: '<div style="display:flex;gap:8px">' +
+      [['', 'Tất cả'], ['dem', 'Cần đếm'], ['cho', 'Chờ hàng về'], ['tre', 'Trễ hẹn']].map(function (t) { return c('data-rtt', t[0], t[1] + ' · ' + rcvLocTt(ds, t[0], VE).length, rcv.tt === t[0]); }).join('') + '</div>' },
     { ten: 'Cách xem', html: '<div style="display:flex;gap:8px">' +
       c('data-rgom', 'ncc', 'Theo nhà cung cấp · ' + nGom, rcv.gom === 'ncc') + c('data-rgom', 'phieu', 'Từng phiếu · ' + ds.length, rcv.gom !== 'ncc') + '</div>' },
     { ten: 'Ngày lập phiếu', html: '<div style="display:flex;gap:8px">' +
@@ -633,7 +634,7 @@ async function scrRecvDoc(name) {
          giữ nguyên cách cũ. */
       var tran = po ? Math.min(tren, po.con) : tren, ve = rcvXep(veD, docs[r.__pi].name), hdSl = (ve.sl || {})[r.name] || 0;
       return {
-        hdSl: hdSl, hdVi: hdSl ? ve.vi : '',
+        hdSl: hdSl, hdVi: hdSl ? ve.vi_hd : '',
         row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code, hang: r.vgb_hang_mua || '', dd: r.vgb_dac_diem || '',
         uom: r.uom || r.stock_uom || '', wh: r.warehouse, ord: tran,
         giao: shortDep(r.vgb_giao_cho || ''), dan: r.vgb_dan_ncc || '',

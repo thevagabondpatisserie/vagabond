@@ -404,7 +404,7 @@ def bao_can_dem(ten, v, nguoi):
 			order_by="idx", limit_page_length=0)))
 		ncc = p.get("supplier_name") or p.get("supplier") or ""
 		return kenh_zalo.bao("viec", "kho", "Đếm hàng: %s" % ncc, ["Phiếu %s. %s." % (ten, v["vi"])] + hang, link=_app("/nhap-kho?mo=%s" % ten),
-			khoa="pnk-dem:%s:%s" % (ten, v["hd"] or "anh"), ma_tin="kho_nhap_cho_kiem", kiem="pnk_cho_dem", nguon=ten, chi_app=1,
+			khoa="pnk-dem:%s:%s" % (ten, "anh" if "ảnh" in v["vi"] else v["hd"]), ma_tin="kho_nhap_cho_kiem", kiem="pnk_cho_dem", nguon=ten, chi_app=1,
 			nguoi_giu=[list(nguoi)] if nguoi else None, day=("Đếm hàng: %s" % ncc, "%s. %s" % (v["vi"], ", ".join(hang[:3]))))
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):

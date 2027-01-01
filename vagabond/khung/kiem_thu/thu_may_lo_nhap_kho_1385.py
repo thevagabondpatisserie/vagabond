@@ -39,6 +39,13 @@ def _xep():
 	la("chưa có hẹn", x(hen="")[:2], ("cho", "Chưa có ngày hẹn"))
 	la("có hoá đơn", x(hd)[0], "dem")
 	la("có ảnh phiếu giao", x(anh=True)[0], "dem")
+	ca_hai = hv.xep({"co_don": 1, "hen": NAY, "anh": True}, hd, NAY)
+	la("vừa có ảnh vừa có hoá đơn: giữ số hoá đơn để điền sẵn (Codex #1475)", [ca_hai[k] for k in ("nhom", "vi", "hd", "vi_hd", "sl")],
+		["dem", "Đã có ảnh phiếu giao", "H", "Hoá đơn 31/12 đã về", {"d": 3}])
+	ve_sau = hv.xep({"co_don": 1, "hen": NAY, "chua_ve": NAY}, hd, NAY)
+	la("báo chưa về rồi hoá đơn tới trong ngày: vẫn chờ, mở ra đếm thì có số", (ve_sau["nhom"], ve_sau["sl"]), ("cho", {"d": 3}))
+	du = hv.xep({"co_don": 1, "la_du": True}, hd, NAY)
+	la("phần giao dư đã đếm rồi, không lấy số hoá đơn đè lên", (du["hd"], du["sl"]), ("", {}))
 	la("phiếu không có đơn mua: lập lúc hàng tới", x(co_don=0)[0], "dem")
 	la("phần giao dư là việc Thu mua, dù có hoá đơn", x(hd, la_du=True)[0], "du")
 	la("Kho bấm Hàng chưa về hôm nay thì thôi, hôm qua thì hỏi lại", (x(hd, chua_ve=NAY)[0], x(hd, chua_ve="2027-01-01")[0]), ("cho", "dem"))
@@ -109,6 +116,9 @@ def _tin():
 			patch.object(frappe, "db", type("B", (), {"get_value": staticmethod(lambda *a, **k: D(supplier_name="NCC giả"))})(), create=True), \
 			patch.object(frappe, "get_all", lambda *a, **k: [D(item_code="A", item_name="Món", qty=2, uom="Kg")]):
 		tin_kho.bao_can_dem("PNK-GIA", {"vi": "Hoá đơn 31/12/2026 đã về", "hd": "HD-GIA"}, ["k@gia.invalid"])
+		for hd in ("", "HD-GIA"):
+			tin_kho.bao_can_dem("PNK-GIA", {"vi": "Đã có ảnh phiếu giao", "hd": hd}, ["k@gia.invalid"])
+	la("đã báo vì có ảnh thì hoá đơn về sau không báo lần hai", [x[1]["khoa"] for x in tin[1:]], ["pnk-dem:PNK-GIA:anh"] * 2)
 	k = tin[0][1]
 	la("chỉ app, đúng người, khoá theo hoá đơn", (k["chi_app"], k["nguoi_giu"], k["khoa"]), (1, [["k@gia.invalid"]], "pnk-dem:PNK-GIA:HD-GIA"))
 	dung("mở thẳng phiếu", k["link"].endswith("/nhap-kho?mo=PNK-GIA"))
@@ -123,9 +133,13 @@ def _man():
 	la("hai khối có đếm", k["hai_khoi"], [True, True])
 	la("chip từng dòng", k["chip"], [True] * 4)
 	la("lọc", k["loc"], {"dem": ["PNK-GIA-3"], "cho": ["PNK-GIA-2", "PNK-GIA-1", "PNK-GIA-4"], "tre": ["PNK-GIA-2"]})
+	la("chọn nhiều: Cần đếm cùng Trễ hẹn, bỏ phiếu chưa tới hạn (Codex #1475)", k["loc_nhieu"], ["PNK-GIA-3", "PNK-GIA-2"])
+	la("loại trừ Cần đếm: không còn khối Cần đếm", k["loc_tru"], [["PNK-GIA-2", "PNK-GIA-1", "PNK-GIA-4"], False])
+	la("về Tất cả", k["loc_het"], 4)
 	la("máy chủ không trả lời: giữ đủ năm phiếu", k["mat_mang"], 5)
 	la("hoá đơn 8 trên phiếu 10 thì điền 8; hoá đơn vượt thì giữ số phiếu; chưa ai bấm đã đếm", k["dien"], [[8, 0], [5, 0], [7, 0]])
-	la("câu nói rõ số từ đâu", k["goi_y"], [True])
+	la("câu nói rõ số từ hoá đơn, kể cả khi phiếu có ảnh", k["goi_y"], [True, True, False])
+	la("có ảnh và hoá đơn ghi 8: vẫn điền 8", k["dien_anh"], 8)
 	la("phiếu đã ghi sổ mở từ tin cũ: chỉ xem", k["da_ghi"], False)
 	la("mở thẳng phiếu một lần", k["mo_thang"], [True, None])
 	la("phiếu chuyển: máy đóng thì vẫn khai lệch được, người đã nhận thì thôi, chưa nhận thì như cũ", k["chuyen"],

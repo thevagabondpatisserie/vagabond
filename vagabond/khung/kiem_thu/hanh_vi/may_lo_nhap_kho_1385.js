@@ -6,7 +6,7 @@ const MUC = { dem: 1, sl: {}, hen: '', tre: 0, hd: '' };
 const VE = {
   'PNK-GIA-1': Object.assign({}, MUC, { nhom: 'cho', vi: 'Hẹn 30/01/2027', hen: '2027-01-30' }),
   'PNK-GIA-2': Object.assign({}, MUC, { nhom: 'cho', vi: 'Trễ hẹn 4 ngày', hen: '2026-12-28', tre: 4 }),
-  'PNK-GIA-3': Object.assign({}, MUC, { nhom: 'dem', vi: 'Hoá đơn 31/12/2026 đã về', hen: '2026-12-31', hd: 'HD-GIA', sl: { 'PNK-GIA-3-R1': 8, 'PNK-GIA-3-R2': 99 } }),
+  'PNK-GIA-3': Object.assign({}, MUC, { nhom: 'dem', vi: 'Hoá đơn 31/12/2026 đã về', hen: '2026-12-31', hd: 'HD-GIA', vi_hd: 'Hoá đơn 31/12/2026 đã về', sl: { 'PNK-GIA-3-R1': 8, 'PNK-GIA-3-R2': 99 } }),
   'PNK-GIA-4': Object.assign({}, MUC, { nhom: 'du', vi: 'Hàng giao dư, chờ Thu mua duyệt' })
 };
 const DS = Object.keys(VE).concat('PNK-GIA-HUY').map((n, i) => ({ name: n, supplier: 'NCC-' + i, supplier_name: 'NCC giả ' + i, posting_date: '2026-12-20', set_warehouse: 'Kho tổng - GIA' }));
@@ -36,6 +36,16 @@ const thuTu = a => (String(a.tim('#rcvl').innerHTML).match(/data-(?:g|p)="PNK-GI
   ra.chip = ['Trễ 4 ngày', 'Hàng dư', 'Hoá đơn 31/12/2026 đã về', 'Hẹn 30/01/2027'].map(x => chu.indexOf(x) > 0);
   ra.loc = {};
   for (const t of ['dem', 'cho', 'tre']) { await a.bam('[data-rtt="' + t + '"]'); ra.loc[t] = thuTu(a); }
+  /* Bảng Chọn nhiều, loại trừ thật của hàng chip. Trang giả không có bộ nghe chung nên gọi thẳng hàm mở bảng. */
+  const nhieu = async (ds, tru) => {
+    await a.bam('[data-rtt=""]');
+    a.chay('locTapMo')(Array.from(a.g.document.body.querySelectorAll('[data-locnhieu]')).filter(n => n.getAttribute('data-locnhieu').indexOf('@rtt') === 0)[0]);
+    for (const k of ds) await a.bam('[data-ln="' + k + '"]');
+    await a.bam('[data-lnk="' + (tru ? 1 : 0) + '"]'); await a.bam('[data-lnok]'); await nghi();
+  };
+  await nhieu(['dem', 'tre'], 0); ra.loc_nhieu = thuTu(a);
+  await nhieu(['dem'], 1); ra.loc_tru = [thuTu(a), a.tim('#rcvl').innerHTML.indexOf('Cần đếm · ') >= 0];
+  await a.bam('[data-rtt=""]'); ra.loc_het = thuTu(a).length;
   const b = appMoi(may({ 'vagabond.nhan_hang.phieu_nhap_nhap': () => { throw new Error('mạng'); } }));
   b.chay('scrRecvList()'); for (let i = 0; i < 8; i++) await nghi();
   ra.mat_mang = thuTu(b).length;
@@ -43,6 +53,10 @@ const thuTu = a => (String(a.tim('#rcvl').innerHTML).match(/data-(?:g|p)="PNK-GI
   c.chay('scrRecvDoc("PNK-GIA-3")'); for (let i = 0; i < 4; i++) await nghi();
   ra.dien = P(c.chay('rcvD.lines.map(function (x) { return [x.got, x.ok ? 1 : 0]; })'));
   ra.goi_y = [c.chu().indexOf('Hoá đơn 31/12/2026 đã về, ghi') > 0];
+  const c2 = appMoi(may({ 'vagabond.nhan_hang.phieu_nhap_nhap': () => ({ 'PNK-GIA-3': Object.assign({}, VE['PNK-GIA-3'], { vi: 'Đã có ảnh phiếu giao' }) }) }));
+  c2.chay('scrRecvDoc("PNK-GIA-3")'); for (let i = 0; i < 4; i++) await nghi();
+  ra.dien_anh = c2.chay('rcvD.lines[0].got');
+  ra.goi_y.push(c2.chu().indexOf('Hoá đơn 31/12/2026 đã về, ghi') > 0, c2.chu().indexOf('ảnh phiếu giao, ghi') > 0);
   const d = appMoi(may({ ds: 1 }));
   d.chay('scrRecvDoc("PNK-GIA-3")'); for (let i = 0; i < 4; i++) await nghi();
   ra.da_ghi = !!d.tim('#rcvSub');

@@ -13,7 +13,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_to_date, flt, now_datetime, today
 
-from vagabond import don_mua_cho, hang_ve, nhan_dieu_chuyen as ndc, nhan_du, nhan_hang, tin_kho, viec_he_thong
+from vagabond import chung_tu, don_mua_cho, hang_ve, nhan_dieu_chuyen as ndc, nhan_du, nhan_hang, tin_kho, viec_he_thong
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
@@ -106,12 +106,17 @@ def _xac_nhan_roi_moi_nhap():
 	la("phiếu nháp của phần dư là việc Thu mua, không phải việc đếm", hang_ve.phan_loai([tay.name])[tay.name]["nhom"], "du")
 	with patch("vagabond.quyen_phan_he.duoc_thu_mua", lambda *a: False):
 		_nem("không phải Thu mua thì không nhập được", lambda: nhan_du.duyet(du.name), "không có quyền")
-	r = khong_nem("bấm Nhập kho phần dư", lambda: nhan_du.duyet(du.name))
+	# Site kiểm mới cài không có ô Huỷ trên phiếu nhập (site thật có): khi đó chỉ xem máy có gọi bỏ đúng phiếu.
+	co, goi, that = nhan_du.co_o("Purchase Receipt", "vgb_huy"), [], chung_tu.danh_dau_huy
+	with patch.object(chung_tu, "danh_dau_huy", lambda d, *a, **k: goi.append(d.name) or (that(d, *a, **k) if co else None)):
+		r = khong_nem("bấm Nhập kho phần dư", lambda: nhan_du.duyet(du.name))
 	if not r:
 		return
 	nen._DA_TAO.append(("Purchase Receipt", r["phieu"]))
 	la("kho 15, đúng một phiếu ghi sổ", (_ton(ma, kho), _phieu_nhap_cua(du.name)), (15.0, [r["phieu"]]))
-	la("phiếu nháp lập tay đã bỏ", (frappe.db.get_value("Purchase Receipt", tay.name, ["docstatus", "vgb_huy"]), hang_ve.phan_loai([tay.name])), ((0, 1), {}))
+	la("bỏ đúng phiếu nháp lập tay", goi, [tay.name])
+	if co:
+		la("phiếu nháp lập tay đã bỏ", (frappe.db.get_value("Purchase Receipt", tay.name, ["docstatus", "vgb_huy"]), hang_ve.phan_loai([tay.name])), ((0, 1), {}))
 	n = _so_sle(ma)
 	la("bấm lần hai không nhập thêm", (nhan_du.duyet(du.name)["phieu"], _so_sle(ma)), (r["phieu"], n))
 
