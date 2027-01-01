@@ -217,15 +217,21 @@ def _mot_nam(cac, rd):
 	"""Một năm bán giả có trả hàng rải rác: số máy trả cộng dồn trừ cho số đúng theo chính sách, phải bằng 0.
 
 	cac: các lần giữ vị trí của một người [(vai, (từ, tới))], tới None là giữ tới hết."""
-	hd, muc = [], (lambda k: dict(m.MUC))
-	for i in range(24):
-		ngay = "2027-%02d-%02d" % (i // 2 + 1, rd.randint(1, 28))
+	hd, muc = [], (lambda k: dict(m.MUC, ch_sp_ct=30 * TR))
+	qc = {"2027-%02d-05" % i: rd.choice([0, 60, 90]) * TR for i in range(1, 13)}
+	bo_app = {"2027-%02d" % i for i in range(1, 13) if rd.random() < .3}
+	for i in range(36):
+		ngay = "2027-%02d-%02d" % (i // 3 + 1, rd.randint(1, 28))
+		app = i % 3 == 2
 		bo, mua = (0, rd.choice([200, 500, 1500]) * TR) if rd.random() < .4 else (rd.choice([200, 400, 700]) * TR, 0)
-		g = dict(ngay=ngay, kenh="dat", shopee=0, d1=rd.random() < .3, bo=bo, mua=mua, kem=0, co_bo=1, tong=0, km=0)
+		g = dict(ngay=ngay, kenh="dat", shopee=0, d1=rd.random() < .3, bo=bo, mua=mua, kem=20 * TR if bo else 0, co_bo=1, tong=0, km=0)
+		if app:
+			g.update(kenh="app", shopee=rd.random() < .5, bo=0, mua=0, kem=0, tong=rd.choice([40, 100]) * TR, km=rd.choice([5, 15]) * TR)
 		hd.append(g)
 		if rd.random() < .4:
 			p = rd.choice([.3, .6, 1])
-			hd.append(dict(g, ngay=str(D.fromisoformat(ngay) + datetime.timedelta(rd.randint(1, 120))), goc=ngay, bo=-bo * p, mua=-mua * p))
+			hd.append(dict(g, ngay=str(D.fromisoformat(ngay) + datetime.timedelta(rd.randint(1, 120))), goc=ngay,
+				**{o: -g[o] * p for o in ("bo", "mua", "kem", "tong", "km")}))
 	thang = ["2027-%02d" % i for i in range(1, 13)] + ["2028-%02d" % i for i in range(1, 7)]
 	truoc, tra = [], 0
 	for ky in thang:
@@ -236,10 +242,11 @@ def _mot_nam(cac, rd):
 		thu = 0
 		if truoc:
 			tu = m.dau_cuoi(truoc[-1]["ky"])[1]
-			thu = sum(m.thu_hoi(v, g, co, {}, muc, truoc, tu, den) for v, g in [(vai, (giu[0], mo - datetime.timedelta(1)))] + cac[:i]) + m.thu_hoi_mua(
+			thu = sum(m.thu_hoi(v, g, co, qc, muc, truoc, tu, den) for v, g in [(vai, (giu[0], mo - datetime.timedelta(1)))] + cac[:i]) + m.thu_hoi_mua(
 				da, co, muc, tu, den, m.mua_cua(ky))
-		k = m.tinh_phieu(vai, ky, giu, lambda a, b: m.gom(co, {}, a, b, (), (max(mo, giu[0]), giu[1])), muc(ky), truoc,
+		k = m.tinh_phieu(vai, ky, giu, lambda a, b: m.gom(co, qc, a, b, bo_app, (max(mo, giu[0]), giu[1])), muc(ky), truoc,
 			rd.choice([0, 0, 2 * TR]) if ky < "2028" else 0, thu=thu, mua_ca=m.mua_duoc(da, co, muc, m.mua_cua(ky), den, den))
+		k["app_bo"] = ky in bo_app
 		truoc.append(k)
 		tra += k["hoa_hong"] + k["gt_tra"]
 	# Số đúng: coi mọi tờ trả như trừ thẳng vào ngày bán của đơn gốc, rồi tính từng quý (tháng) và từng mùa một lần.
@@ -250,8 +257,8 @@ def _mot_nam(cac, rd):
 			kt = m.giao(*ky, *g)
 			if kt:
 				he = float(len(q)) * m.so_ngay(kt) / m.so_ngay(ky)
-				x = sum(d["tien"] for d in m.tinh_thuong(v, m.gom(goc, {}, *kt), muc(0), he))
-				dung_ += min(6 * TR * he, x + sum(p["gt"] for p in truoc if p["ky"] in q and p["vai"] == v))
+				x = sum(d["tien"] for d in m.tinh_thuong(v, m.gom(goc, qc, *kt, bo_app), muc(0), he))
+				dung_ += min(6 * TR * he, x + sum(p["gt"] for p in truoc if p["ky"] in q and p["vai"] == v and m.giao(*m.dau_cuoi(p["ky"]), *g)))
 	dung_ += sum(min(4 * TR, m.mua_duoc(cac, hd, muc, s, "9999", "9999")) for s in {m.mua_cua(k) for k in thang})
 	return tra - truoc[-1]["no_sau"] - dung_
 
@@ -265,6 +272,9 @@ def _khop_ca_nam():
 	for a, b, c, d in ((m.SALES, m.MARKETING, m.CUA_HANG, m.SALES), (m.CUA_HANG, m.SALES, m.MARKETING, m.CUA_HANG), (m.MARKETING, m.CUA_HANG, m.SALES, m.MARKETING)):
 		hom = [x - datetime.timedelta(1) for x in moc]
 		ds.append([(a, (dau, hom[0])), (b, (moc[0], hom[1])), (c, (moc[1], hom[2])), (d, (moc[2], None))])
+	# Rời đi rồi quay lại đúng vị trí cũ trong cùng một quý.
+	for a, b in ((m.SALES, m.MARKETING), (m.MARKETING, m.SALES), (m.SALES, m.CUA_HANG)):
+		ds.append([(a, (dau, D(2027, 1, 31))), (b, (D(2027, 2, 1), D(2027, 2, 28))), (a, (D(2027, 3, 1), None))])
 	for cac in ds:
 		la("lệch lớn nhất trong 25 năm giả, %s" % ", ".join(m.VAI[v] for v, _g in cac), round(max(abs(_mot_nam(cac, rd)) for _ in range(25)), -2), 0)
 

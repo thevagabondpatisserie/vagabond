@@ -270,7 +270,7 @@ def gom(hoa_don, quang_cao, tu, den, bo_app=(), giu=None, hoan_den=None):
 			continue
 		if goc and giu and not trong(goc, giu):
 			continue
-		if h["kenh"] == "app" and str(h["ngay"])[:7] in bo_app:
+		if h["kenh"] == "app" and str(goc or h["ngay"])[:7] in bo_app:
 			continue
 		if h["kenh"] == "app":
 			ra["app"] += h["tong"]
@@ -343,6 +343,11 @@ def tinh_thuong(vai, so, m, he_moc):
 	return ra
 
 
+def phieu_cua(truoc, vai, giu, cac):
+	"""Phiếu của đúng lần giữ vị trí này trong các tháng `cac`. Rời đi rồi quay lại là hai lần, không trừ lẫn nhau."""
+	return [p for p in truoc if p["ky"] in cac and p["vai"] == vai and giao(*dau_cuoi(p["ky"]), *giu)]
+
+
 def dau_ky_tinh(vai, ky):
 	"""Ngày đầu của kỳ quyết toán đang mở: đầu quý với Sales, Marketing, đầu tháng với Quản lý cửa hàng. Đơn bán trước
 	ngày này mà trả lại thì không trừ vào doanh thu kỳ này, đi đường thu_hoi."""
@@ -367,7 +372,7 @@ def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den):
 		dau, cuoi = dau_cuoi(cac[0])[0], dau_cuoi(cac[-1])[1]
 		kt = giao(dau, cuoi, *giu)
 		he = float(len(cac)) * so_ngay(kt) / so_ngay((dau, cuoi))
-		cu = [p for p in truoc if p["ky"] in cac and p["vai"] == vai]
+		cu = phieu_cua(truoc, vai, giu, cac)
 		bo = [p["ky"] for p in cu if p.get("app_bo")]
 		con = max(0.0, m["tran_thang"] * (he if vai in THEO_QUY else 1.0) - sum(p["gt"] for p in cu))
 
@@ -375,7 +380,8 @@ def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den):
 			cua_ky = [h for h in hoa_don if not h.get("goc") or trong(h["goc"], kt)]
 			s = gom(cua_ky, quang_cao, kt[0], kt[1], bo, giu, moc)
 			return min(con, sum(d["tien"] for d in tinh_thuong(vai, s, m, he)))
-		tong += max(0, int(round(duoc(tu) - duoc(den))))
+		# Giữ cả dấu âm: trả đơn app khuyến mãi sâu làm tỷ lệ khuyến mãi của kỳ giảm, phần chênh là tiền trả bù.
+		tong += int(round(duoc(tu) - duoc(den)))
 	return tong
 
 
@@ -456,7 +462,7 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 	if quyet:
 		dq, cq = dau_cuoi(quy[0])[0], dau_cuoi(quy[2])[1]
 		kq = giao(dq, cq, giu[0], giu[1])
-		cu = [p for p in truoc if p["ky"] in quy and p["ky"] < ky and p["vai"] == vai]
+		cu = phieu_cua(truoc, vai, giu, [k for k in quy if k < ky])
 		heq = 3.0 * so_ngay(kq) / so_ngay((dq, cq))
 		dong = tinh_thuong(vai, doc_so(*kq), m, heq)
 		tong, tran = sum(d["tien"] for d in dong), m["tran_thang"] * heq
@@ -515,7 +521,7 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 
 	no_dau = int(truoc[-1]["no_sau"]) if truoc else 0
 	if thu:
-		dong.append(_dong("Trả hàng của đơn đã trả hoa hồng kỳ trước", "tính lại kỳ đó, trừ phần chênh", -thu))
+		dong.append(_dong("Trả hàng của đơn đã trả hoa hồng kỳ trước", "tính lại kỳ đó, lấy phần chênh", -thu))
 	duoc = thuong + mua - int(thu)
 	gt = int(round(gt))
 	# Khoản chi thừa trừ vào mọi hoa hồng của kỳ, kể cả giới thiệu (F2d). Trừ hoa hồng trước, thiếu mới trừ giới thiệu.
