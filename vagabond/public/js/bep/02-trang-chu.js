@@ -2563,7 +2563,7 @@ async function btbMoBuoc(m, hop) {
   if (m.k === 'bai') return go(function () { return scrBaiDangSoan(m.ma); });
   if (m.k === 'brief') return go(function () { return scrBrfXem(m.ma); });
   if (m.k === 'brief_moi') return brfMoi(m.san);
-  if (m.k === 'xuat_nem') { XKT.nb.mucDich = 'dao_tao'; XKT.nb.ghiChu = XKT.nb.ghiChu || 'Nếm thử món mới ' + m.ten; return go(scrXkNbNew); }
+  if (m.k === 'xuat_nem') return xktNbMoi({ mucDich: 'dao_tao', ghiChu: 'Nếm thử món mới ' + m.ten });
   if (m.k === 'pu') return go(scrPU);
   if (m.k === 'man') return vgbGo(m.man);
 }

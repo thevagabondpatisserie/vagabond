@@ -218,3 +218,30 @@ def _buoc():
 		la("bài đã duyệt thì hệ thống tự đánh dấu", viec(mk)[ma["bai_dang"]]["xong"], 1)
 		hoc = lambda u: [m["xong"] for m in _la_ai(u, M.can_hoc)["mon"] if m["tin"] == tin]  # noqa: E731
 		la("Pâtisserie University có bài món mới, người đề xuất thì không", (hoc(nv), hoc(w["nguoi"])), ([0], []))
+
+
+@ca("v1331 thật: size đầu đã có công thức, thêm size sau: phiếu đã ghi sổ không chặn lối lập phiếu cho size còn thiếu; phiếu còn sửa được thì thêm size vào chính phiếu đó")
+def _them_size():
+	from vagabond import de_xuat_cong_thuc as D, mon_moi_buoc as U
+
+	w, tag = _the_gioi(), uuid.uuid4().hex[:8]
+	ten, ma = "Bánh Hai Cỡ %s" % tag, ["KT1331A-" + tag, "KT1331B-" + tag]
+	for m, c in zip(ma, (12, 16)):
+		frappe.get_doc({"doctype": "Item", "item_code": m, "item_name": "%s, size %dcm" % (ten, c), "item_group": w["nhom"], "stock_uom": "Cái", "is_stock_item": 1}).insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Item", m))
+	mon = {"ten": ten, "nhom": w["nhom"], "thanh_phan": "", "anh": "", "sizes": [{"k": "cm:%d" % c, "ngan": "Size %dcm" % c, "ma": m, "gia": 1} for m, c in zip(ma, (12, 16))]}
+	# Chỉ dựng dòng dữ liệu để đọc, không ghi sổ công thức nào.
+	frappe.get_doc({"doctype": "BOM", "name": "BOM-" + ma[0], "item": ma[0], "docstatus": 1, "is_active": 1}).db_insert()
+	p = frappe.get_doc({"doctype": D.DT, "name": "KT1331-" + tag, "ten_banh": ten, "trang_thai": D.TT_XONG, "du_lieu": json.dumps({"sizes": ["12"], "dong": []})})
+	p.db_insert()
+	_don("BOM", {"item": ["in", ma]})
+	_don(D.DT, {"ten_banh": ten})
+	nut = lambda: [(b["mo"]["k"], b["mo"].get("sizes")) for b in U._cong_thuc(None, mon, None) if b["mo"]]  # noqa: E731
+	la("đã ghi sổ size 12: lập phiếu cho size 16", nut(), [("dxct_moi", ["16"])])
+	doi = lambda tt, sizes: frappe.db.set_value(D.DT, p.name, {"trang_thai": tt, "du_lieu": json.dumps({"sizes": sizes, "dong": []})})  # noqa: E731
+	doi(D.TT_NHAP, ["12"])
+	la("phiếu còn nháp: thêm size vào phiếu đó", nut(), [("dxct", None)])
+	doi(D.TT_CHO, ["12"])
+	la("phiếu đã gửi chưa có size 16: thêm một phiếu", nut(), [("dxct", None), ("dxct_moi", ["16"])])
+	doi(D.TT_CHO, ["12", "16cm"])
+	la("phiếu đã gửi đủ size: chỉ chờ duyệt", nut(), [("dxct", None)])

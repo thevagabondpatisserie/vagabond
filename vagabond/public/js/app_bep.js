@@ -8126,7 +8126,7 @@ async function btbMoBuoc(m, hop) {
   if (m.k === 'bai') return go(function () { return scrBaiDangSoan(m.ma); });
   if (m.k === 'brief') return go(function () { return scrBrfXem(m.ma); });
   if (m.k === 'brief_moi') return brfMoi(m.san);
-  if (m.k === 'xuat_nem') { XKT.nb.mucDich = 'dao_tao'; XKT.nb.ghiChu = XKT.nb.ghiChu || 'Nếm thử món mới ' + m.ten; return go(scrXkNbNew); }
+  if (m.k === 'xuat_nem') return xktNbMoi({ mucDich: 'dao_tao', ghiChu: 'Nếm thử món mới ' + m.ten });
   if (m.k === 'pu') return go(scrPU);
   if (m.k === 'man') return vgbGo(m.man);
 }
@@ -73030,11 +73030,7 @@ async function scrXkNbList() {
         x.total_outgoing_value);
     },
     xem: scrXkNbView,
-    onFab: function () {
-      XKT.nb.gio = []; XKT.nb.mucDich = ''; XKT.nb.boPhan = '';
-      XKT.nb.ghiChu = ''; XKT.nb.anh = '';
-      go(scrXkNbNew);
-    }
+    onFab: function () { xktNbMoi(); }
   });
 }
 
@@ -73048,6 +73044,11 @@ function xktKeoGioVe(st) {
   st.gio = (XK.gio || []).slice();
 }
 
+/* Mọi lối lập phiếu MỚI đi qua đây: phiếu trống, hàng và ghi chú của phiếu soạn dở trước đó không dính sang. san: ô điền sẵn. */
+function xktNbMoi(san) {
+  Object.assign(XKT.nb, { gio: [], mucDich: '', boPhan: '', ghiChu: '', anh: '', cachPb: null, soKy: null, dangChon: false }, san || {});
+  go(scrXkNbNew);
+}
 async function scrXkNbNew() {
   xktCss();
   if (!XKT.nb.kho) { try { XKT.nb.kho = localStorage.getItem('vgbKhoXuat') || ''; } catch (e) { } }

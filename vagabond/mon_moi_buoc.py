@@ -51,23 +51,45 @@ def cua_viec(v, mon, ng):
 
 # ------------------------------------------------------------- Công thức
 
+def phieu_cong_thuc(mon):
+	"""Các phiếu Đề xuất công thức còn hiệu lực của món, mới sửa trước; kèm sizes ghi trong phiếu."""
+	from vagabond import de_xuat_cong_thuc as D
+
+	goc = T.chu(mon["ten"])
+	ds = [p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai", "du_lieu"], order_by="modified desc", limit_page_length=0)
+		if T.chu(size_mon.tach_ten(p.ten_banh)[0]) == goc]
+	for p in ds:
+		p.sizes = D.doc_du_lieu(p.du_lieu)["sizes"]
+	return ds
+
+
+def _phieu_co_size(p, s):
+	"""Phiếu có ghi size này không. Món một cỡ thì phiếu nào của món cũng tính."""
+	from vagabond import de_xuat_cong_thuc as D
+
+	if not s["k"] or not p.sizes:
+		return True
+	return any(("cm:%g" % D.so_size(x) if D.so_size(x) else "") == s["k"] or T.chu(x) == T.chu(s["ngan"]) for x in p.sizes)
+
+
 def _cong_thuc(v, mon, ng):
 	from vagabond import de_xuat_cong_thuc as D
 
 	bom = {}
 	for r in frappe.get_all("BOM", filters={"item": ["in", _ma(mon)], "docstatus": ["<", 2]}, fields=["item", "docstatus", "is_active"], limit_page_length=0):
 		bom[r.item] = max(bom.get(r.item, 0), 2 if r.docstatus == 1 and r.is_active else 1 if r.docstatus == 0 else 0)
-	goc = T.chu(mon["ten"])
-	phieu = next((p for p in frappe.get_all(D.DT, filters={"ten_banh": ["like", "%" + mon["ten"] + "%"], "trang_thai": ["!=", D.TT_HUY]}, fields=["name", "ten_banh", "trang_thai"], order_by="modified desc", limit_page_length=0)
-		if T.chu(size_mon.tach_ten(p.ten_banh)[0]) == goc), None)
 	ra, thieu = [], [s for s in mon["sizes"] if bom.get(s["ma"], 0) < 2]
-	if phieu:
-		cho = phieu.trang_thai in (D.TT_CHO, D.TT_DA_TAO)
-		ra.append(_b("Phiếu Đề xuất công thức đang %s" % phieu.trang_thai.lower(), "Chờ Kế toán duyệt, chưa cần làm gì thêm." if cho and thieu else "Ghi nguyên liệu, số gram từng thành phần rồi bấm Gửi Kế toán." if thieu else "",
-			XONG if not thieu else XEM if cho else THIEU, "Mở phiếu", k="dxct", ma=phieu.name))
-	elif thieu:
-		ra.append(_b("Lập phiếu Đề xuất công thức", "Chụp trang sổ công thức, hệ thống đọc và điền sẵn nguyên liệu. Soát số gram rồi bấm Gửi Kế toán.", THIEU, "Lập phiếu",
-			k="dxct_moi", ten=mon["ten"], sizes=[s["k"][3:] if s["k"].startswith("cm:") else s["ngan"] for s in mon["sizes"] if s["k"]]))
+	ds = phieu_cong_thuc(mon)
+	dang, chua = [p for p in ds if p.trang_thai != D.TT_XONG], [s for s in thieu if not bom.get(s["ma"])]
+	for p in dang if thieu else ds[:1]:
+		sua = p.trang_thai in D.TT_SUA_DUOC
+		ra.append(_b("Phiếu Đề xuất công thức đang %s" % p.trang_thai.lower(), "Ghi nguyên liệu, số gram từng thành phần cho đủ các size rồi bấm Gửi Kế toán." if sua else "Chờ Kế toán duyệt, chưa cần làm gì thêm.",
+			XONG if not thieu else THIEU if sua else XEM, "Mở phiếu", k="dxct", ma=p.name))
+	# Phiếu còn sửa được thì thêm size vào chính phiếu đó; phiếu đã gửi, đã ghi sổ thì size còn thiếu cần một phiếu nữa.
+	con = [] if any(p.trang_thai in D.TT_SUA_DUOC for p in dang) else [s for s in chua if not any(_phieu_co_size(p, s) for p in dang)]
+	if con:
+		ra.append(_b("Lập phiếu Đề xuất công thức" + (" cho %s" % _ke(_nhan(mon, s) for s in con) if len(con) < len(mon["sizes"]) else ""), "Chụp trang sổ công thức, hệ thống đọc và điền sẵn nguyên liệu. Soát số gram rồi bấm Gửi Kế toán.", THIEU, "Lập phiếu",
+			k="dxct_moi", ten=mon["ten"], sizes=[s["k"][3:] if s["k"].startswith("cm:") else s["ngan"] for s in con if s["k"]]))
 	for s in mon["sizes"]:
 		n = bom.get(s["ma"], 0)
 		ra.append(_b("Công thức %s" % _nhan(mon, s), ("Đã duyệt", "Có bản nháp, chờ Kế toán ghi sổ", "Chưa có")[{2: 0, 1: 1}.get(n, 2)], XONG if n == 2 else THIEU))

@@ -121,12 +121,15 @@ def _man_buoc():
 	doc = lambda p: open(os.path.join(goc, p), encoding="utf-8").read()  # noqa: E731
 	s, may = doc("public/js/bep/02-trang-chu.js"), doc("mon_moi_buoc.py")
 	ma = s[s.index("var BTB_DAU ="):s.index("/* THUẦN: việc mở bán của các bộ phận.")]
+	xk = doc("public/js/bep/45-xuat-kho-them.js")
+	ma += xk[xk.index("function xktNbMoi("):xk.index("async function scrXkNbNew()")]
+	la("chỉ một chỗ xoá trắng phiếu xuất dùng nội bộ", (xk.count("XKT.nb.gio = []"), xk.count("onFab: function () { xktNbMoi(); }")), (0, 1))
 	import re
 	loai = set(re.findall(r'\bk="(\w+)"', may))
 	la("loại bước app chưa biết mở", sorted(k for k in loai if "m.k === '%s'" % k not in ma and k != "dua_web"), [])
 	if not shutil.which("node"):
 		return
-	js = """var S=[],ghi=function(n){return function(){S.push([n].concat([].slice.call(arguments)))}},window={open:ghi('open')},XKT={nb:{ghiChu:''}},BTB_NUT='',BTB_NHE='';
+	js = """var S=[],ghi=function(n){return function(){S.push([n].concat([].slice.call(arguments)))}},window={open:ghi('open')},XKT={nb:{ghiChu:'phiếu cũ',gio:[{ma:'HANG CU'}],boPhan:'Bếp cũ',anh:'a',cachPb:'nhieu',soKy:3}},BTB_NUT='',BTB_NHE='';
 function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')} function go(f){f()} function typeOf(x){return x}
 var dxMo=ghi('dxMo'),dxMoi=ghi('dxMoi'),scrMRView=ghi('mr'),moPhieuSan=ghi('phieu'),scrBaiDangSoan=ghi('bai'),scrBrfXem=ghi('brief'),brfMoi=ghi('brfMoi'),scrXkNbNew=ghi('xk'),scrPU=ghi('pu'),vgbGo=ghi('go'),rndXemAnh=ghi('anh'),busy=function(){},toast=ghi('toast'),errMsg=String,api=function(){return Promise.resolve({ma:'B1'})};
 %s
@@ -140,5 +143,5 @@ console.log(JSON.stringify({S:S,nb:XKT.nb,man:[a.indexOf('<details')<0,b.indexOf
 	la("mở", kq["S"], ["dong", ["phieu", "Purchase", [{"item_code": "H", "qty": 5, "uom": "Cái", "trong": 0}, {"item_code": "K", "qty": 0, "uom": "Cái", "trong": 1}], {"schedule_date": "n"}],
 		"dong", ["phieu", "Manufacture", [{"item_code": "M"}], {"schedule_date": "n", "note": ""}, 1], "dong", ["dxMoi", {"ten_banh": "T", "sizes": ["16"]}], "dong", ["bai", "B1"],
 		["open", "/bien-tap-web?banh=b%C3%A1nh%20a", "_blank", "noopener"], "dong", ["xk"]])
-	la("xuất nếm", (kq["nb"]["mucDich"], kq["nb"]["ghiChu"]), ("dao_tao", "Nếm thử món mới T"))
+	la("xuất nếm là phiếu trống, không dính phiếu soạn dở", kq["nb"], {"mucDich": "dao_tao", "ghiChu": "Nếm thử món mới T", "gio": [], "boPhan": "", "anh": "", "cachPb": None, "soKy": None, "dangChon": False})
 	la("màn", kq["man"], [True, True, True, True, 1, ""])
