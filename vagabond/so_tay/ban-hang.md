@@ -3435,6 +3435,7 @@ Từ khoá: bánh có sẵn, còn bánh gì, tư vấn khách, tin Zalo, ảnh b
 Máy gửi vào nhóm một ảnh: ảnh từng bánh còn bán, số còn ở góc. Từ bản 1071 mỗi ngày nhiều nhất hai tin: từ 09:00 và từ 15:00. Muốn biết số ngay lúc này thì mở màn Kiểm bánh.
 
 **Lưu ý**
+- Từ bản 1337: ô ghi Chưa có ảnh nghĩa là bánh đó chưa có ảnh trên bảng Kiểm bánh, hoặc ảnh không tải được lúc gửi tin.
 - Số trên ảnh là số BÁN ĐƯỢC của Kiểm bánh lúc gửi; khách chốt thì xem lại màn Kiểm bánh.
 - Nhóm chưa nhận tin này: quản lý tích tin Bánh có sẵn hôm nay ở Cài đặt lõi, mục Bắn tin vào nhóm Zalo.
 - Từ bản 654: số bán được không đổi thì không có tin mới, kể cả khi bảng Kiểm bánh vừa đồng bộ lại, đổi thứ tự hay giờ cập nhật. Một bánh giảm 1, bánh khác tăng 1 thì vẫn có tin. Tin đầu ngày chỉ đi khi bảng đã có ít nhất một bánh bán được.

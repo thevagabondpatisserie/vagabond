@@ -1,7 +1,11 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1338
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1339
+- Tin Zalo Bánh có sẵn hôm nay
+Sửa: Ảnh trong tin Bánh có sẵn hôm nay hiện đủ. Trước đây nhiều bánh đã có ảnh mà tin vẫn ghi Chưa có ảnh. | Tin Zalo Bánh có sẵn hôm nay
+
+## v1338
 - Không đổi thao tác: link app, link ERP từng gửi trên Zalo đổi sang hình xem trước mới; màn quay ra khách, Biên tập website có hình khi dán link.
 
 ## v1337
