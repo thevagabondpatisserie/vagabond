@@ -154,7 +154,10 @@ def _nhan_ra():
 @ca("v1334 quyền: vai đặt hàng, Sales, quầy không có ô R&D; mọi cửa của thu_mon đều kiểm quyền trước khi trả lời")
 def _quyen():
 	o = lambda *v: {"MTHU", "HTHU"} & set(D.tinh_o(list(v), {}))  # noqa: E731
-	la("bếp, kho có", (len(o("Manufacturing User")), len(o("Stock Manager")), len(o("Bếp phó"))), (2, 2, 2))
+	la("bếp, kho có cả hai", (len(o("Manufacturing User")), len(o("Stock Manager")), len(o("Bếp phó", "Stock User"))), (2, 2, 2))
+	la("không xuất kho được thì không bày ô Hàng dùng thử", (o("Giám đốc"), o("Stock User")), ({"MTHU"}, set()))
+	from vagabond import xuat_kho
+	la("hai bảng vai xuất kho là một", set(D.VAI["coQuyenXuatKho"]), xuat_kho.VAI_XUAT)
 	la("Sales, thu ngân, đặt hàng không có", (o("Sales User"), o("Sales Manager"), o("Employee")), (set(), set(), set()))
 	cay = ast.parse((GOC / "thu_mon.py").read_text())
 	for n in cay.body:

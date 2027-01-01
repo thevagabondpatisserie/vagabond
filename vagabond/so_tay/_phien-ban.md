@@ -12,10 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 ## v1334
-- Món thử của R&D: ghi giấy, chụp, hệ thống lưu từng lần thử
+- Món thử của R&D: ghi giấy rồi chụp
+- Xem các lần thử món và xuất kho hàng dùng thử
 - In giấy cho bếp
-Mới: Phân hệ R&D: bếp ghi tờ thử món rồi chụp gửi nhóm Zalo, hệ thống lưu từng lần thử và soạn sẵn phiếu xuất kho. | Món thử của R&D: ghi giấy, chụp, hệ thống lưu từng lần thử
-Việc Bếp / Kho: Thử món thì in Tờ thử món, ghi số ở cột Cân thật, đánh dấu Lấy ở, chụp gửi nhóm Zalo. Quản lý kho mở R&D, Hàng dùng thử để ghi sổ. | Món thử của R&D: ghi giấy, chụp, hệ thống lưu từng lần thử
+Mới: Phân hệ R&D: bếp ghi tờ thử món rồi chụp gửi nhóm Zalo, hệ thống lưu từng lần thử và soạn sẵn phiếu xuất kho. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: Thử món thì in Tờ thử món, ghi số ở cột Cân thật, đánh dấu Lấy ở, chụp gửi nhóm Zalo. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: Quản lý kho mở R&D, Hàng dùng thử, so với hàng đã lấy rồi bấm Ghi sổ. | Xem các lần thử món và xuất kho hàng dùng thử
 
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

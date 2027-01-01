@@ -72548,7 +72548,7 @@ function xktManDanhSach(cfg) {
     var loc = xktLoc(cfg.ds, st, cfg.khoa, cfg.nhomCua, cfg.timCua);
     var demTT = xktDemTT(cfg.ds);
     var demNhom = xktDemNhom(cfg.ds, cfg.nhomCua);
-    var nhoms = [{ k: '', ten: cfg.nhomTatCa || 'Mọi nhóm' }].concat(cfg.nhoms.filter(function (n) { return demNhom[n.k] || st.nhom === n.k; }));
+    var nhoms = [{ k: '', ten: cfg.nhomTatCa || 'Mọi nhóm' }].concat(cfg.nhoms.filter(function (n) { return demNhom[n.k]; }));
     var rows = '';
     for (var i = 0; i < loc.length; i++) rows += cfg.row(loc[i]);
     if (cfg.loi && !cfg.ds.length) {
@@ -72717,41 +72717,38 @@ async function xktBootNb() {
   return XKT.bootNb;
 }
 
-/* Màn con của scrXkNbList: cùng danh sách, lọc sẵn mục đích Mẫu thử cho ô Hàng dùng thử của R&D. */
-function scrHangThu() {
-  if (!XKT.nb.thu) { XKT.nb.thu = 1; XKT.nb.nhom = 'rnd'; XKT.nb.tab = ''; XKT.nb.tim = ''; }
-  return scrXkNbVe();
-}
-function scrXkNbList() {
-  if (XKT.nb.thu) { XKT.nb.thu = 0; XKT.nb.nhom = ''; }
-  return scrXkNbVe();
-}
+/* Màn con của scrXkNbList: cùng danh sách, chỉ phiếu mẫu thử, cho ô Hàng dùng thử của R&D. */
+function scrHangThu() { return scrXkNbList('rnd'); }
 
-/* Màn con của scrXkNbList: thân chung của hai lối vào trên. */
-async function scrXkNbVe() {
+async function scrXkNbList(che) {
+  var thu = che === 'rnd' ? 1 : 0;
+  if ((XKT.nb.thu || 0) !== thu) { XKT.nb.thu = thu; XKT.nb.nhom = ''; XKT.nb.tab = ''; XKT.nb.tim = ''; }
   xktCss();
-  frame('Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
+  frame(XKT.nb.thu ? 'Hàng dùng thử' : 'Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
   var b = await xktBootNb();
   var loiDs = '';
   var ds = [];
   try { ds = (await api('vagabond.xuat_noi_bo.ds_phieu', { gioi_han: 200 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
-  var nhoms = (b.muc_dich || []).map(function (m) { return { k: m.ma, ten: m.ten }; });
+  if (XKT.nb.thu) ds = ds.filter(function (x) { return x.vgb_muc_dich_xuat === 'rnd'; });
+  var nhoms = XKT.nb.thu ? [] : (b.muc_dich || []).map(function (m) { return { k: m.ma, ten: m.ten }; });
   xktManDanhSach({
     tieuDe: XKT.nb.thu ? 'Hàng dùng thử' : 'Xuất dùng nội bộ',
     st: XKT.nb,
     ds: ds,
     loi: loiDs,
-    moTa: 'Hàng ra khỏi kho mà <b>tiệm vẫn dùng</b>: chụp ảnh, mẫu thử, mời khách, ăn ca. Hàng hỏng thật thì vẫn đi đường Xuất huỷ.',
+    moTa: XKT.nb.thu ? 'Hệ thống soạn từ tờ thử món bếp chụp gửi nhóm Zalo. Kho so với hàng đã lấy rồi bấm <b>Ghi sổ</b>.' : 'Hàng ra khỏi kho mà <b>tiệm vẫn dùng</b>: chụp ảnh, mẫu thử, mời khách, ăn ca. Hàng hỏng thật thì vẫn đi đường Xuất huỷ.',
     tenPhieu: 'phiếu',
     nhoms: nhoms,
-    nhomTatCa: 'Mọi mục đích',
+    nhomTatCa: XKT.nb.thu ? 'Mẫu thử' : 'Mọi mục đích',
     nhomCua: function (x) { return x.vgb_muc_dich_xuat || ''; },
     tienCua: function (x) { return x.total_outgoing_value; },
     timCua: function (x) { return [x.name, x.ten_muc_dich, x.nguoi_tao, x.remarks].join(' '); },
     timNhac: 'Tìm số phiếu, mục đích, người lập...',
-    rong: 'Chưa có phiếu xuất dùng nào. Bấm nút + để lập phiếu.',
+    rong: XKT.nb.thu ? 'Chưa có phiếu nào. Bếp chụp tờ thử món gửi nhóm Zalo thì phiếu hiện ở đây.' : 'Chưa có phiếu xuất dùng nào. Bấm nút + để lập phiếu.',
     row: function (x) {
-      return xktTheRow(x, x.ten_muc_dich || x.name,
+      /* Phiếu máy soạn từ giấy thử: tên món và lần thử đáng đọc hơn tên mục đích. */
+      var mon = /Món thử (.+, lần \d+)/.exec(x.remarks || '');
+      return xktTheRow(x, mon ? mon[1] : x.ten_muc_dich || x.name,
         [x.name, x.posting_date, x.so_dong ? x.so_dong + ' món' : '', x.nguoi_tao].filter(Boolean).join(' · '),
         x.total_outgoing_value);
     },
@@ -80025,15 +80022,15 @@ function gvtThamSoDs() {
 
 /* Ô Món đang thử của R&D (cuối tệp này) dùng chung danh sách này, nhưng đọc về các lần thử chứ không về giá. */
 function gvtDuongDs() { return GVT.rd ? 'vagabond.thu_mon.ds_mon' : 'vagabond.gia_von_tam.ds_thu'; }
-function gvtXoaLoc() { GVT.thu = null; GVT.thuQ = ''; GVT.thuTt = ''; GVT.thuNhom = ''; GVT.thuKh = ''; }
+function gvtXoaLoc() { GVT.lanDs++; GVT.thu = null; GVT.thuQ = ''; GVT.thuTt = ''; GVT.thuNhom = ''; GVT.thuKh = ''; }
 
 async function gvtTaiThu() {
   frame(GVT.rd ? MTH_TIEU_DE : GVT_TIEU_DE, (GVT.rd ? '' : gvtTab()) + '<div class="emp"><div class="e1">⏳</div><div>' + (GVT.rd ? 'Đang mở các món thử...' : 'Đang tính các phiếu thử...') + '</div></div>');
-  var lan = ++GVT.lanDs;
+  var lan = ++GVT.lanDs, con = vgbManNay();
   var kq;
   try { kq = await api(gvtDuongDs(), gvtThamSoDs()); }
-  catch (e) { if (lan === GVT.lanDs) { GVT.thu = null; gvtLoi(e); } return; }
-  if (lan !== GVT.lanDs) return;
+  catch (e) { if (lan === GVT.lanDs && con()) { GVT.thu = null; gvtLoi(e); } return; }
+  if (lan !== GVT.lanDs || !con()) return;
   GVT.thu = kq;
   gvtVeThu();
 }
@@ -80628,7 +80625,7 @@ function mthVeDs() {
   var b = frame(MTH_TIEU_DE, (t.cho ? '<button class="btn gh" id="mthCho" style="margin:0 0 10px;color:#b45309">' + t.cho + ' tờ chờ xem lại</button>' : '') +
     '<div class="card" style="padding:12px 14px"><div style="font-size:13.5px;color:#4b5563;line-height:1.55">Bếp ghi tờ thử món rồi chụp gửi nhóm Zalo như mọi khi. ' +
     'Hệ thống lưu thành từng lần thử và soạn sẵn phiếu xuất kho.</div>' +
-    '<input class="tin" id="gvtThuQ" placeholder="Tìm tên món thử" value="' + h(GVT.thuQ) + '" style="margin:10px 0 0"></div>' +
+    '<input class="tin" id="gvtThuQ" placeholder="Tìm tên món thử" value="' + h(GVT.thuQ) + '" style="margin:10px 0 0;text-align:left;font-size:16px;font-weight:500;"></div>' +
     '<div id="gvtThuDs">' + gvtDsThu() + '</div>', { footer: '<button class="btn" id="mthTrong">In tờ thử món trống</button>' });
   b.onclick = function (e) {
     var el;
@@ -80669,10 +80666,12 @@ async function mthIn(ham, tham) {
 /* Màn con của scrMonThu: các lần thử của một món, mới trước. */
 async function scrMonThuLan(mon) {
   gvtCss();
+  var con = vgbManNay(scrMonThuLan);
   frame(MTH_TIEU_DE, '<div class="emp"><div class="e1">⏳</div><div>Đang mở các lần thử...</div></div>');
   var d;
   try { d = await api('vagabond.thu_mon.cac_lan', { mon: mon }); }
-  catch (e) { return mthLoi(MTH_TIEU_DE, e, function () { return scrMonThuLan(mon); }); }
+  catch (e) { return con() ? mthLoi(MTH_TIEU_DE, e, function () { return scrMonThuLan(mon); }) : null; }
+  if (!con()) return null;
   var gan = d.ds[0];
   var lanSau = Math.max.apply(null, [0].concat(d.ds.map(function (x) { return x.lan; }), d.to_cho.map(function (x) { return x.lan; }))) + 1;
   var html = '<div class="card" style="padding:14px"><div class="gvt-dau">' + anhMon('') + '<div class="gvt-th"><div class="gvt-ten">' + h(d.ten_mon) + '</div>' +
@@ -80731,12 +80730,13 @@ function mthDong(x, sua) {
 /* Màn con của scrMonThu: một lần thử, số đọc được cạnh ảnh giấy, phiếu xuất kho của nó. */
 async function scrMonThuTo(ten, san) {
   gvtCss();
-  var td = 'Lần thử';
+  var td = 'Lần thử', con = vgbManNay(scrMonThuTo);
   var d = san;
   if (!d) {
     frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang mở lần thử...</div></div>');
     try { d = await api('vagabond.thu_mon.mot_lan', { ten: ten }); }
-    catch (e) { return mthLoi(td, e, function () { return scrMonThuTo(ten); }); }
+    catch (e) { return con() ? mthLoi(td, e, function () { return scrMonThuTo(ten); }) : null; }
+    if (!con()) return null;
   }
   var cho = d.trang_thai === 'Chờ xem lại';
   var sua = d.sua_duoc && d.trang_thai === 'Đã đọc';
@@ -80753,7 +80753,7 @@ async function scrMonThuTo(ten, san) {
     (d.lech.length ? '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.5;color:#b45309"><b>Giấy gửi lại có chỗ khác</b><br>' + d.lech.map(h).join('<br>') + '</div>' : '') +
     (cho ? '' : '<div class="sec">Phiếu xuất kho</div><div class="card" style="padding:12px 14px">' +
       (coPhieu.length ? coPhieu.map(function (p) {
-        return '<div data-mthp="' + h(p.ten) + '" role="button" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><b style="flex:1;min-width:0;font-size:14.5px">' + h(p.ten) + '</b>' +
+        return '<div data-mthp="' + h(p.ten) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><b style="flex:1;min-width:0;font-size:14.5px">' + h(p.ten) + '</b>' +
           mthChip(p.tt === 'so' ? ['Đã ghi sổ', '#047857', '#ecfdf5'] : ['Chờ ghi sổ', '#b45309', '#fffbeb']) + '<span aria-hidden="true">›</span></div>';
       }).join('') : '<div style="font-size:14px;line-height:1.5;color:#475467">' + h(d.loi_phieu || (!d.kho ? 'Giấy chưa đánh dấu Lấy ở, chọn kho thì hệ thống soạn phiếu.' :
         daBo ? 'Phiếu trước đã bị bỏ.' : 'Chưa có dòng nào đủ chắc để soạn phiếu.')) + '</div>') +
@@ -80799,9 +80799,9 @@ async function scrMonThuTo(ten, san) {
 function mthSuaDong(d, x, xong) {
   var chon = x.ma ? { ma: x.ma, ten: x.ten_ma, dvt: x.dvt_kho } : null, kq = [], hen = null, lan = 0;
   var ov = document.createElement('div'); ov.className = 'sh';
-  ov.innerHTML = '<div class="shb"><div class="shh"><b>Giấy ghi: ' + h(x.ten + ' ' + x.viet + ' ' + (x.viet.indexOf(x.dvt) < 0 ? x.dvt : '')) + '</b><div class="x" role="button" aria-label="Đóng" data-mthx>&times;</div></div>' +
+  ov.innerHTML = '<div class="shb"><div class="shh"><b>Giấy ghi: ' + h(x.ten + ' ' + x.viet + ' ' + (x.viet.indexOf(x.dvt) < 0 ? x.dvt : '')) + '</b><div class="x" role="button" tabindex="0" data-phim="1" aria-label="Đóng" data-mthx>&times;</div></div>' +
     '<div style="padding:4px 14px 14px"><div class="t2" style="margin:6px 0 4px">Nguyên liệu</div><div data-mthchon></div>' +
-    '<input class="tin" data-mthtim placeholder="Tìm nguyên liệu, bán thành phẩm" aria-label="Tìm nguyên liệu" style="margin:8px 0 0"><div data-mthkq style="max-height:30vh;overflow:auto"></div>' +
+    '<input class="tin" data-mthtim placeholder="Tìm nguyên liệu, bán thành phẩm" aria-label="Tìm nguyên liệu" style="margin:8px 0 0;text-align:left;font-size:16px;font-weight:500;"><div data-mthkq style="max-height:30vh;overflow:auto"></div>' +
     '<div class="t2" style="margin:12px 0 4px">Số lượng đã lấy, <span data-mthdv></span></div>' +
     '<input class="nt" data-mthsl data-oso="1" inputmode="decimal" aria-label="Số lượng" value="' + h(x.sl ? String(x.sl).replace('.', ',') : '') + '" style="width:100%;height:48px;text-align:right;font-size:17px;padding:0 12px">' +
     '<button class="btn" data-mthok style="margin-top:14px">Xác nhận dòng này</button>' +
@@ -80882,9 +80882,10 @@ async function mthXepTo(d) {
 /* Màn con của scrMonThu: tờ máy chưa xếp được vào món nào và ảnh chưa đọc được. */
 async function scrMonThuCho() {
   gvtCss();
-  var td = 'Tờ chờ xem lại', d;
+  var td = 'Tờ chờ xem lại', con = vgbManNay(scrMonThuCho), d;
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
-  try { d = await api('vagabond.thu_mon.cho_xem'); } catch (e) { return mthLoi(td, e, scrMonThuCho); }
+  try { d = await api('vagabond.thu_mon.cho_xem'); } catch (e) { return con() ? mthLoi(td, e, scrMonThuCho) : null; }
+  if (!con()) return null;
   var b = frame(td, (d.to.length + d.anh.length ? '' : '<div class="emp"><div class="e1">✅</div><div class="e2">Không còn tờ nào chờ xem lại.</div></div>') +
     (d.to.length ? '<div class="sec">Chưa rõ món hay lần thử</div><div class="card">' + d.to.map(function (x) {
       return '<div class="gvt-the" data-mthlan="' + h(x.ten) + '"><div class="gvt-dau"><img src="' + h(mthAnh(x.ten, 1)) + '" alt="" loading="lazy" style="width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid #d7dce5">' +

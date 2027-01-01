@@ -87,9 +87,10 @@ async function open(app,c,typing,mode,ui){
 
  // v1334 (anh Việt 01/01/2027): thêm phân hệ R&D ngay sau Sản xuất. Chỉ người có ô Món đang thử mới thấy; quầy, Sales,
  // Marketing tuy có ô dùng chung (Yêu cầu mua...) vẫn không thấy. Tập API không đổi.
- if({ketoan:1,giamdoc:1}[name]){
+ const rd={ketoan:7,giamdoc:6}[name]; // giám đốc không có vai xuất kho nên không có ô Hàng dùng thử
+ if(rd){
   const sx=/<div class="gt" data-nhom="SX">.*?<\/div><\/div><\/div>/;assert(sx.test(before.html),name+' mẫu phải có Sản xuất');
-  before.html=before.html.replace(sx,x=>x+'<div class="gt" data-nhom="RD"><div class="gi">🧪</div><div><div class="gn">R&amp;D</div><div class="gs">7 nghiệp vụ</div></div></div>');
+  before.html=before.html.replace(sx,x=>x+'<div class="gt" data-nhom="RD"><div class="gi">🧪</div><div><div class="gn">R&amp;D</div><div class="gs">'+rd+' nghiệp vụ</div></div></div>');
  }
 
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
