@@ -46656,8 +46656,8 @@ function spkSoPhu(p) {
   if (!p) return '';
   var du = p.so_thieu + p.so_thua === 0;
   var html = '<div class="card" style="padding:13px 15px">' +
-    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : 'Chưa kiểm được')),
-      p.can ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
+    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : (du ? 'Giao dịch đã đủ' : 'Chưa kiểm được'))),
+      p.can || (du && !p.kiem_duoc && p.cuoi != null) ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
     spkHang('Số dư đầu kỳ', p.dau) + spkHang('Tiền vào', p.vao, '#047857') + spkHang('Tiền ra', p.ra, '#b3261e') + spkHang('Số dư cuối kỳ', p.cuoi) +
     (p.lech_can ? spkNho('Đầu kỳ cộng vào trừ ra lệch số dư cuối ' + money(Math.abs(p.lech_can)) + ' đ. Vui lòng tải lại sổ phụ đủ kỳ.', '#b3261e') : '') +
     (p.dut || []).slice(0, 2).map(function (d) { return spkNho('Ngày ' + dmy(d.ngay) + ' số dư không nối tiếp, lệch ' + money(Math.abs(d.lech)) + ' đ: ' + h(d.noi_dung), '#b3261e'); }).join('') +

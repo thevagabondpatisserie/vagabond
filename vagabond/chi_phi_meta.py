@@ -364,6 +364,18 @@ def nhap_da_cu(lan_lap, khoa_moi, qc_moi, phi_moi):
 	return "; ".join(ra)
 
 
+def cach_ghi_doi(dong_cu, dong_moi):
+	"""THUẦN. Nháp cùng giao dịch, cùng số tiền nhưng tài khoản hay nhà cung cấp nay đã khác (phí thẻ Visa từ
+	6427 sang phải trả ngân hàng) thì nháp cũng đã cũ. So số ròng của từng tài khoản và nhà cung cấp."""
+	def gom(ds):
+		ra = {}
+		for d in ds or []:
+			k = (d["account"], d.get("party") or "")
+			ra[k] = ra.get(k, 0) + BN.lam_tron_dong(d.get("debit")) - BN.lam_tron_dong(d.get("credit"))
+		return {k: v for k, v in ra.items() if v}
+	return "" if gom(dong_cu) == gom(dong_moi) else "tài khoản ghi phí thẻ đã đổi"
+
+
 def dong_but_toan(vao, tk_qc, tk_phi, tk_the, bo_phan, ky, ncc_phi=None):
 	"""Các dòng bút toán Meta của tháng. THUẦN. Hoàn tiền ghi giảm 6417.
 
@@ -884,7 +896,12 @@ def kiem_cu_thang(cty, ky, bg):
 		return chan.rstrip(".")
 	lan = [l for l in _lich_su(bg) if l.get("je") == bg.journal_entry]
 	_d, qc, phi = dong_but_toan(t["vao_lap"], "qc", "phi", "the", "", ky)
-	return nhap_da_cu(lan[-1] if lan else None, [g["khoa"] for g in t["vao_lap"]], qc, phi)
+	doi = nhap_da_cu(lan[-1] if lan else None, [g["khoa"] for g in t["vao_lap"]], qc, phi)
+	if doi:
+		return doi
+	# Nháp kế toán đã sửa tay thì tài khoản là do kế toán chọn, không so.
+	tt, info = BN.tinh_trang(bg)
+	return cach_ghi_doi(BN.dong_cua_je(info["doc"]), _dong_thang(cty, ky, t["vao_lap"])[0]) if tt == BN.TT_NHAP else ""
 
 
 def noi_sao_ke_mb(doc, method=None):

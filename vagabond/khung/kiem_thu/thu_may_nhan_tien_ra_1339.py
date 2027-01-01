@@ -116,3 +116,44 @@ def _tin():
 	la("dòng máy soạn", dong[1], "Máy đã soạn sẵn 1 khoản, 2.000.000 đ. Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt 1 khoản máy soạn sẵn.")
 	dung("không liệt kê lại", not any("S0000001" in x for x in dong) and any(x.startswith("Chưa rõ nội dung: 1 khoản") for x in dong))
 	dung("Meta: %s" % dong[2], "Đối soát chi phí Meta" in dong[2] and "Ghi sổ bút toán" in dong[2])
+
+
+@ca("v1339: nháp Meta lập theo cách cũ (phí vào 6427) bị nhận là đã cũ khi nay phí ghi 331 ngân hàng (Codex #1417)")
+def _cach_ghi():
+	moi = [{"account": "6417", "debit": 100, "credit": 0}, {"account": "331", "debit": 5, "credit": 0, "party": "NH"}, {"account": "112", "debit": 0, "credit": 105}]
+	cu = [dict(moi[0], party=""), {"account": "6427", "debit": 5.0, "credit": 0, "party": ""}, moi[2]]
+	dung("phí đổi chỗ", "phí thẻ" in M.cach_ghi_doi(cu, moi))
+	la("cùng cách ghi, khác thứ tự, số lẻ kiểu tệp", M.cach_ghi_doi([dict(moi[2], credit=105.0), dict(moi[1]), dict(moi[0], party="")], moi), "")
+	dung("đổi nhà cung cấp", bool(M.cach_ghi_doi([moi[0], dict(moi[1], party="KHAC"), moi[2]], moi)))
+
+
+def _tep_mb(*dong):
+	"""Sổ phụ MB Biz: có kỳ, số dư đầu kỳ, không có cột Số dư."""
+	return [["Từ ngày 01/09/2026 đến ngày 30/09/2026"], ["Số dư đầu kỳ", "1.000.000"], ["Ngày giao dịch", "Số bút toán", "Phát sinh nợ", "Phát sinh có", "Nội dung"]] + [list(x) for x in dong]
+
+
+@ca("v1339: sổ phụ MB không có cột Số dư: khớp đủ hai chiều với SePay thì coi là đủ dòng, chốt được; dòng tự nhập từ sổ phụ, khoản thiếu, khoản dư thì không")
+def _so_phu_mb():
+	from vagabond import nhap_sao_ke as N
+	from vagabond import so_phu as P
+
+	ds, loi = N.doc_bang(_tep_mb(("31/08/2026", "FT001", "", "760.000", "KHACH A"), ("02/09/2026", "FT002", "", "300.000", "KHACH B"), ("30/09/2026", "FT003", "100.000", "", "TRA NCC")))
+	la("đọc", (loi, len(ds)), ("", 3))
+	so = [{"name": "S%d" % i, "ngay": n, "vao": v, "ra": r, "ref": ref, "tid": "SEPAY-%d" % i, "mo_ta": ""} for i, (n, v, r, ref) in enumerate(
+		[("2026-08-31", 760000, 0, "FT001"), ("2026-09-02", 300000, 0, "FT002"), ("2026-09-30", 0, 100000, "FT003"), ("2026-08-31", 55000, 0, "FT000")])]
+
+	def chay(so, ds=ds):
+		kq = P.tom_tat(ds, P.dau_tep(_tep_mb()))
+		with um.patch.object(N, "_dong_so", lambda tk, d, tu, den, da_huy=False: [] if da_huy else [dict(x) for x in so]):
+			kq, g = P.ghep_tep("TK", _tep_mb(), ds)
+		kq.update(so_thua=len(g["thua"]), thua=g["thua"])
+		return kq, g
+	kq, g = chay(so)
+	la("khoản 31/08 không thuộc kỳ không bị báo thừa; đủ dòng", (len(g["thua"]), kq["can"], kq["kiem_duoc"], kq["cuoi"]), (0, 1, 1, 1960000))
+	la("chốt được", P.loi_chot(kq, "2026-10-02"), "")
+	la("một dòng do sổ phụ nhập", chay([dict(so[0], tid="OCBSK-FT001")] + so[1:])[0]["can"], 0)
+	la("thiếu, dư", (chay(so[1:])[0]["can"], chay(so + [dict(so[1], name="D", ref="FT009", tid="SEPAY-9", vao=910000)])[0]["can"]), (0, 0))
+	g0 = {"thieu": [], "thua": [], "trung_tep": [], "cap": [(0, "S0")], "lech_ngay": []}
+	k0 = {"kiem_duoc": 0, "cuoi": 5}
+	la("tệp không có số dư nào, dòng trùng trong tệp, không khớp dòng nào", [P.kiem_bang_so(k, g, so) for k, g in (
+		(k0, g0), (dict(k0, cuoi=None), g0), (k0, dict(g0, trung_tep=[1])), (k0, dict(g0, cap=[])))], [1, 0, 0, 0])

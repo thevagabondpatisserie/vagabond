@@ -13,26 +13,33 @@ import json
 import unittest.mock as um
 
 import frappe
-from frappe.utils import flt, today
+from frappe.utils import add_days, flt, today
 
 from vagabond import but_toan_nhap as BN
 from vagabond import but_toan_sao_ke as bsk
 from vagabond import chi_phi_meta as M
 from vagabond import may_soan_sao_ke as S
+from vagabond import nhap_sao_ke as N
 from vagabond import sao_ke_duyet as skd
+from vagabond import tai_chinh as TC
+from vagabond.so_phu import ngay_vn
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_chi_phi_674 import _cach_ly, _tk
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _hoa_don_mua
 from vagabond.khung.kiem_that.thu_lo_chi_848 import _ho_so_chung
 from vagabond.khung.kiem_that.thu_may_soan_sao_ke_1230 import _man, _Nguon, _the
+from vagabond.khung.kiem_that.thu_so_phu_1268 import _bt, _TepGia
 from vagabond.khung.kiem_that.thu_sao_ke_but_toan_718 import _but_toan, _doi_chieu_khac, _hai_tk, _nem, _sao_ke, _so_cai
 from vagabond.khung.kiem_that.thu_sao_ke_duyet_728 import _gan, _tk_cho
 from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _ncc_gia, _ngan_hang_gia
 
 
+# Giữ hàm đọc thật từ lúc nạp tệp: _Nguon (qua _DongBo) đã thay nó bằng nguồn rỗng trước khi _nguon_hd chạy.
+_HOA_DON_MUA_THAT = S._hoa_don_mua
+
+
 def _nguon_hd(ten):
-	that = S._hoa_don_mua
-	return um.patch.object(S, "_hoa_don_mua", lambda cty, tien: that(cty, tien, trong=ten))
+	return um.patch.object(S, "_hoa_don_mua", lambda cty, tien: _HOA_DON_MUA_THAT(cty, tien, trong=ten))
 
 
 def _phi(a, tien, ref=""):
@@ -160,7 +167,7 @@ def _gan_san():
 def _meta():
 	ct, ky = cong_ty(), "2026-11"
 	qc = _tk(ct, "6417", "Expense", "KT674 Chi phí dịch vụ mua ngoài bán hàng")
-	_tk(ct, "6427", "Expense", "KT674 Chi phí dịch vụ mua ngoài quản lý")
+	tk6427 = _tk(ct, "6427", "Expense", "KT674 Chi phí dịch vụ mua ngoài quản lý")
 	_tk(ct, "3411", "Liability", "KT674 Các khoản đi vay")
 	a, b = _hai_tk()
 	nh = _ncc_gia()
@@ -182,10 +189,47 @@ def _meta():
 				la("chạy lại: không lập thêm", M.tu_lap([ky], ct), {})
 				M.bo_nhap(ky, "kiểm thử")
 				la("kế toán đã bỏ: máy để yên", M.tu_lap([ky], ct), {})
-				ma = M.lap(ky)["journal_entry"]
+				# Nháp lập theo cách cũ (chưa biết ngân hàng nên phí vào 6427): ghi sổ bị chặn, lịch dựng lại đúng tờ đó.
+				from vagabond import may_soan_sao_ke
+				with um.patch.object(may_soan_sao_ke, "ncc_phi", lambda tk: None):
+					ma = M.lap(ky)["journal_entry"]
 				_DA_TAO.append(("Journal Entry", ma))
+				dung("nháp cũ ghi phí vào 6427", any(r.account == tk6427 and flt(r.debit) == 66000 for r in frappe.get_doc("Journal Entry", ma).accounts))
+				_nem("ghi sổ nháp cũ", lambda: M.ghi_so(ky), "phí thẻ đã đổi")
+				la("bị chặn: sổ cái trống", _gl(ma), [])
+				la("lịch dựng lại tại chỗ", M.tu_lap([ky], ct), {ky: ma})
+				la("dựng xong thì yên", M.tu_lap([ky], ct), {})
 				M.ghi_so(ky)
 				la("sổ cái sau khi kế toán ghi sổ", _gl(ma), sorted([(qc, 6000000.0, 0.0, ""), (tk331, 66000.0, 0.0, nh), (a.account, 0.0, 6066000.0, "")]))
 				la("hai dòng sao kê gắn đủ", [_gan(g)[0] for g in ds], [0.0, 0.0])
 				t = M.chi_tiet_thang(ky)
 				la("màn: đã trừ bằng đã ghi sổ", (t["da_tru"], t["da_ghi_so"]), (6066000, 6066000))
+
+
+@ca("v1339 bench sổ phụ MB không có cột Số dư: mọi dòng khớp SePay thì chốt được đúng số dư cuối, chỉ thêm một mốc, không sinh bút toán; còn dòng thiếu hay dòng do sổ phụ nhập vào thì không cho chốt")
+def _so_phu_mb():
+	a, _b = _hai_tk()
+	a.reload()
+	h0, h1, h2 = [add_days(today(), -n) for n in (4, 3, 2)]
+	ma = "FT" + frappe.generate_hash(length=10).upper()
+	bang = [["Số tài khoản", a.bank_account_no], ["Từ ngày %s đến ngày %s" % (ngay_vn(h1), ngay_vn(h2))], ["Số dư đầu kỳ", 1000000],
+		["Ngày giao dịch", "Số bút toán", "Phát sinh nợ", "Phát sinh có", "Nội dung"],
+		[h0, ma + "1", None, 300000, "KHACH A"], [h2, ma + "2", 100000, None, "TRA NCC"]]
+	_bt(a, h0, vao=300000, ref=ma + "1", nd="KHACH A")
+	_bt(a, h0, vao=55000, ref=ma + "9", nd="KHOAN KY TRUOC")
+	with _TepGia(bang, [a]):
+		p = N.xem_truoc("x", a.name)["so_phu"]
+		la("còn thiếu một dòng: chưa kiểm được", (p["so_thieu"], p["so_thua"], p["can"]), (1, 0, 0))
+		_nem("chốt khi còn thiếu", lambda: N.chot_so_du("x", a.name), "số dư")
+		g = _bt(a, h2, ra=100000, ref=ma + "2", nd="TRA NCC")
+		p = N.xem_truoc("x", a.name)["so_phu"]
+		la("đủ hai chiều", (p["so_thieu"], p["so_thua"], p["can"], p["cuoi"], p["loi_chot"]), (0, 0, 1, 1200000, ""))
+		frappe.db.set_value("Bank Transaction", g.name, "transaction_id", N.TIEN_TO + ma, update_modified=False)
+		la("dòng do sổ phụ nhập vào không tự chứng minh", N.xem_truoc("x", a.name)["so_phu"]["can"], 0)
+		frappe.db.set_value("Bank Transaction", g.name, "transaction_id", "KIEM-" + ma, update_modified=False)
+		gl = frappe.db.count("GL Entry")
+		N.chot_so_du("x", a.name)
+		moc = TC._cac_moc()
+		_DA_TAO.extend((TC.DT_MOC, m["name"]) for m in moc)
+		la("một mốc đúng ngày, đúng số", [(str(m["ngay_chot"]), flt(m["so_du"])) for m in moc], [(h2, 1200000.0)])
+		la("không sinh bút toán", frappe.db.count("GL Entry"), gl)
