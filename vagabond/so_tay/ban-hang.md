@@ -2722,20 +2722,18 @@ Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán 
 1. Mở tab Sales, bấm [[Đếm bánh]].
 2. Đếm hết bánh mùa trong tủ, gồm cả bánh khách đặt chưa lấy. Bánh ở quầy hệ thống tự cộng.
 3. Gõ xong là số còn bán đổi ngay, kể cả khi lệch. Không ai phải duyệt.
-4. Hệ thống hỏi lại khi số lệch hẳn, ví dụ đếm 0 mà hệ thống còn nhiều. Đếm đúng thì bấm OK. Chưa chắc thì bấm Huỷ rồi đếm lại.
+4. Lệch hẳn thì hệ thống hỏi lại: đếm đúng bấm OK, chưa chắc bấm Huỷ rồi đếm lại.
 5. Món lệch: bấm [[Xem chỗ lệch]], chọn lý do.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
 | Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
-| Bấm Huỷ ở câu hỏi lại | Số đó chưa lưu, web vẫn bán theo số cũ |
 | Món ghi "chưa được tính" | Số lưu từ trước, lệch hẳn. Đếm lại rồi lưu |
 | Lưu rồi mới thấy đếm sai | Gõ số đúng rồi lưu lại, lần sau thay lần trước |
-| Số lệch hẳn đã xác nhận | Hệ thống báo quản lý Sales để biết, số vẫn đang áp dụng |
-| Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu là số bắt đầu, không so lệch. Đếm hết sạch thì thôi nhắc. Khách huỷ đơn mà còn bánh thì món vẫn nằm đó |
+| Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu là số bắt đầu. Đếm hết sạch thì thôi nhắc |
 | Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
-| Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được. Sales đếm sai thì lưu lại số đúng ở tấm Đếm bánh |
+| Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được |
 | Xin bếp làm thêm món số đếm đã cũ hoặc đang thừa | Hệ thống hỏi Đếm lại trước hay Vẫn gửi bếp, chọn cách nào cũng được |
 
 **Lưu ý**
