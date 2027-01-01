@@ -3,6 +3,8 @@ phiếu trên 100 dòng vào sổ thật rồi mới báo Đã ghi sổ; bản v
 
 Kho, món, phiếu đều do ca tạo.
 """
+import unittest.mock as um
+
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
@@ -37,6 +39,17 @@ def _se(cty, kho, ma, so, ngay, gio, gia=400):
 def _moi_so(cty, kho, ngay):
 	"""Site trắng chưa có dòng sổ kho nào thì ERPNext coi phiếu kiểm kê là tồn đầu kỳ và đòi tài khoản khác."""
 	_se(cty, kho, _mon("NVLT-KT1375M"), 1, ngay, "00:10:00")
+
+
+def _nhap(cty, kho, ngay, ma, so):
+	"""Phiếu điều chỉnh còn nháp, như khi việc nộp chạy nền hỏng."""
+	tk, cc = _tk_lech(cty)
+	sr = frappe.get_doc({"doctype": "Stock Reconciliation", "company": cty, "purpose": "Stock Reconciliation", "set_posting_time": 1,
+		"posting_date": ngay, "posting_time": "12:00:00", "expense_account": tk, "cost_center": cc,
+		"items": [{"item_code": ma, "warehouse": kho, "qty": so, "valuation_rate": 400}]})
+	sr.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Stock Reconciliation", sr.name))
+	return sr.name
 
 
 def _kk(kho, ngay, dong):
@@ -150,23 +163,33 @@ def _ban_va():
 	kq = kiem_ke.ghi_so(tot.name, _vao(cty, [(b, 7)]))
 	nen._DA_TAO.append(("Stock Reconciliation", kq["name"]))
 	hong, ngoai = _kk(kho, ngay, [(a, 9)]), _kk(kho, ngay, [(a, 3)])
-	tk, cc = _tk_lech(cty)
-	nhap = frappe.get_doc({"doctype": "Stock Reconciliation", "company": cty, "purpose": "Stock Reconciliation", "set_posting_time": 1,
-		"posting_date": ngay, "posting_time": "12:00:00", "expense_account": tk, "cost_center": cc,
-		"items": [{"item_code": a, "warehouse": kho, "qty": 9, "valuation_rate": 400}]})
-	nhap.insert(ignore_permissions=True)
-	nen._DA_TAO.append(("Stock Reconciliation", nhap.name))
-	frappe.db.set_value("Phieu Kiem Ke", hong.name, {"trang_thai": "Đã ghi sổ", "stock_reconciliation": nhap.name})
-	frappe.db.set_value("Phieu Kiem Ke", ngoai.name, {"trang_thai": "Đã ghi sổ", "stock_reconciliation": nhap.name})
+	nhap, nhap_ngoai = _nhap(cty, kho, ngay, a, 9), _nhap(cty, kho, ngay, a, 3)
+	frappe.db.set_value("Phieu Kiem Ke", hong.name, {"trang_thai": "Đã ghi sổ", "stock_reconciliation": nhap})
+	frappe.db.set_value("Phieu Kiem Ke", ngoai.name, {"trang_thai": "Đã ghi sổ", "stock_reconciliation": nhap_ngoai})
+	pkk = lambda d: frappe.db.get_value("Phieu Kiem Ke", d.name, ["trang_thai", "stock_reconciliation"])
+	huy = lambda n: frappe.db.get_value("Stock Reconciliation", n, ["docstatus", "vgb_huy"])
+	# Thiếu ô huỷ mềm thì không khoá được phiếu nháp cũ: bản vá phải đứng yên, không gỡ liên kết.
+	co = frappe.db.has_column
+	with um.patch.object(frappe.db, "has_column", lambda dt, o: False if (dt, o) == ("Stock Reconciliation", "vgb_huy") else co(dt, o)):
+		bv.execute([hong.name, tot.name])
+	la("thiếu ô huỷ: giữ nguyên liên kết", pkk(hong), ("Đã ghi sổ", nhap))
 	for lan in (1, 2):
 		bv.execute([hong.name, tot.name])
-		la("lượt %d: phiếu hỏng" % lan, frappe.db.get_value("Phieu Kiem Ke", hong.name, ["trang_thai", "stock_reconciliation"]), ("Chờ duyệt", None))
-		la("lượt %d: phiếu tốt" % lan, frappe.db.get_value("Phieu Kiem Ke", tot.name, ["trang_thai", "stock_reconciliation"]), ("Đã ghi sổ", kq["name"]))
-	la("phiếu ngoài phạm vi giữ nguyên", frappe.db.get_value("Phieu Kiem Ke", ngoai.name, ["trang_thai", "stock_reconciliation"]), ("Đã ghi sổ", nhap.name))
-	la("phiếu nháp vẫn là nháp, không ai nộp", frappe.db.get_value("Stock Reconciliation", nhap.name, "docstatus"), 0)
-	if frappe.db.has_column("Stock Reconciliation", "vgb_huy"):  # ô tạo trên site thật, bench trắng không có
-		la("phiếu nháp bị đánh dấu bỏ", frappe.db.get_value("Stock Reconciliation", nhap.name, "vgb_huy"), 1)
+		la("lượt %d: phiếu hỏng" % lan, pkk(hong), ("Chờ duyệt", None))
+		la("lượt %d: phiếu tốt" % lan, pkk(tot), ("Đã ghi sổ", kq["name"]))
+		la("lượt %d: phiếu nháp cũ bị đánh dấu bỏ" % lan, huy(nhap), (0, 1))
+		la("lượt %d: phiếu ngoài phạm vi và nháp của nó giữ nguyên" % lan, (pkk(ngoai), huy(nhap_ngoai)), (("Đã ghi sổ", nhap_ngoai), (0, 0)))
 	moi = khong_nem("ghi sổ lại", lambda: kiem_ke.ghi_so(hong.name, _vao(cty, [(a, 9)])))
-	if moi:
-		nen._DA_TAO.append(("Stock Reconciliation", moi["name"]))
-		la("tồn đúng số đếm, một lần", _ton(a, kho), 9.0)
+	if not moi:
+		return
+	nen._DA_TAO.append(("Stock Reconciliation", moi["name"]))
+	la("tồn đúng số đếm, một lần", _ton(a, kho), 9.0)
+	gl = _gl(moi["name"])
+	loi = ""
+	try:
+		frappe.get_doc("Stock Reconciliation", nhap).submit()
+	except frappe.ValidationError as e:
+		loi = str(e)
+	dung("nộp nháp cũ bị chặn vì đã huỷ", "đã huỷ nên không ghi sổ được" in loi)
+	la("nháp cũ không sinh dòng sổ nào", (frappe.db.count("Stock Ledger Entry", {"voucher_no": nhap}), frappe.db.count("GL Entry", {"voucher_no": nhap})), (0, 0))
+	la("tồn và sổ cái không đổi", (_ton(a, kho), _gl(moi["name"])), (9.0, gl))

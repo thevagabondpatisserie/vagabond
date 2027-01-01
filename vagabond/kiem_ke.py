@@ -745,6 +745,13 @@ TRUONG_MOI = {
 			"description": "Máy tự đặt khi bếp bấm Đếm hôm nay. Phiếu có dấu này chốt xong là vào sổ kho luôn.",
 		},
 	],
+	# Site that da co san bon o huy mem nay (tao tay tu truoc), site moi cai thi chua: thieu o thi khong khoa duoc phieu nhap da bo.
+	"Stock Reconciliation": [
+		{"fieldname": "vgb_huy", "insert_after": "cost_center", "label": "Đã huỷ", "fieldtype": "Check", "read_only": 1, "no_copy": 1},
+		{"fieldname": "vgb_huy_ly_do", "insert_after": "vgb_huy", "label": "Lý do huỷ", "fieldtype": "Small Text", "read_only": 1, "no_copy": 1},
+		{"fieldname": "vgb_huy_luc", "insert_after": "vgb_huy_ly_do", "label": "Huỷ lúc", "fieldtype": "Datetime", "read_only": 1, "no_copy": 1},
+		{"fieldname": "vgb_huy_boi", "insert_after": "vgb_huy_luc", "label": "Người huỷ", "fieldtype": "Data", "read_only": 1, "no_copy": 1},
+	],
 	"Chi Tiet Kiem Ke": [
 		{
 			"fieldname": "vgb_ly_do_lech",
@@ -1180,14 +1187,15 @@ def tra_phieu_chua_vao_so(chi_phieu=None):
 	`chi_phieu`: ca bench chỉ đưa phiếu của mình."""
 	from vagabond import chung_tu
 
+	if not frappe.db.has_column("Stock Reconciliation", "vgb_huy"):
+		return []  # không khoá được phiếu nháp cũ thì không gỡ liên kết, kẻo nộp cả nháp cũ lẫn phiếu mới
 	ds = frappe.db.sql("""select p.name, s.name as sr from `tabPhieu Kiem Ke` p
 		join `tabStock Reconciliation` s on s.name = p.stock_reconciliation
 		where p.trang_thai = 'Đã ghi sổ' and s.docstatus = 0""" + (" and p.name in %(ten)s" if chi_phieu is not None else ""),
 		{"ten": tuple(chi_phieu or [""])}, as_dict=True)
 	for r in ds:
 		frappe.db.set_value("Phieu Kiem Ke", r.name, {"trang_thai": "Chờ duyệt", "stock_reconciliation": None})
-		if frappe.db.has_column("Stock Reconciliation", "vgb_huy"):
-			frappe.db.set_value("Stock Reconciliation", r.sr, {"vgb_huy": 1, "vgb_huy_ly_do": "Chưa vào sổ, ghi sổ lại từ phiếu đếm %s" % r.name})
+		frappe.db.set_value("Stock Reconciliation", r.sr, {"vgb_huy": 1, "vgb_huy_ly_do": "Chưa vào sổ, ghi sổ lại từ phiếu đếm %s" % r.name})
 		chung_tu._ghi_vet("Phieu Kiem Ke", r.name, "Phiếu điều chỉnh %s chưa vào sổ kho, máy trả phiếu đếm về Chờ duyệt để ghi sổ lại." % r.sr)
 	return [r.name for r in ds]
 
