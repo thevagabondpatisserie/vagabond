@@ -6222,7 +6222,7 @@ async function tcDungHtml(can) {
       (tcCoBatKy(["TD"]) ? card('🧑‍💼', 'Tuyển dụng',
         'Hồ sơ ứng viên từ web và mã QR, hẹn phỏng vấn, chấm phiếu, bật tắt vị trí trên web', tdn, 'TD') : '') +
       (tcCoBatKy(["KPI"]) ? card('📊', 'Duyệt KPI và hoa hồng',
-        'Chấm điểm theo kỳ tháng, tính hoa hồng bậc thang, duyệt ba cấp rồi đẩy sang đề nghị chi',
+        'Chấm điểm theo kỳ tháng, tính hoa hồng bậc thang, duyệt ba cấp rồi cộng vào bảng lương',
         0, 'KPI') +
       '' : '') +
       (tcCoBatKy(["NSDY"]) ? card('✅', 'Cấp quản lý duyệt đơn', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +
@@ -73415,7 +73415,7 @@ async function scrKPITuKhai() {
     'background:#eff6ff"><div style="font-size:12.5px;color:#1e40af;line-height:1.7">' +
     '<b>Sau khi gửi</b><br>Phiếu sang thẳng bước <b>chờ kế toán soát</b>, rồi tới ' +
     '<b>giám đốc duyệt</b>. Không ai tự duyệt phiếu của chính mình. Duyệt xong ' +
-    'kế toán đẩy sang đề nghị chi, tiền chuyển tách khỏi lương cứng.</div></div>';
+    'máy cộng vào bảng lương, tiền trả cùng kỳ lương.</div></div>';
 
   var b = frame('Phiếu duyệt commission', html, {
     footer: '<button class="btn" id="kpiTkGui" style="width:100%;margin:0">Gửi</button>',

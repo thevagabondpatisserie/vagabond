@@ -649,7 +649,7 @@ async function tcDungHtml(can) {
       (tcCoBatKy(["TD"]) ? card('🧑‍💼', 'Tuyển dụng',
         'Hồ sơ ứng viên từ web và mã QR, hẹn phỏng vấn, chấm phiếu, bật tắt vị trí trên web', tdn, 'TD') : '') +
       (tcCoBatKy(["KPI"]) ? card('📊', 'Duyệt KPI và hoa hồng',
-        'Chấm điểm theo kỳ tháng, tính hoa hồng bậc thang, duyệt ba cấp rồi đẩy sang đề nghị chi',
+        'Chấm điểm theo kỳ tháng, tính hoa hồng bậc thang, duyệt ba cấp rồi cộng vào bảng lương',
         0, 'KPI') +
       '' : '') +
       (tcCoBatKy(["NSDY"]) ? card('✅', 'Cấp quản lý duyệt đơn', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +

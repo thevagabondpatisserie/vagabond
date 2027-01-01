@@ -149,7 +149,7 @@ TRUONG_MOI = {
 		{"fieldname": O_KPI_HH, "label": "Hoa hồng giới thiệu (cộng thêm)", "fieldtype": "Currency",
 			"insert_after": "bi_tran", "read_only": 1,
 			"description": "Tổng hoa hồng giới thiệu của các hoá đơn đã ghi sổ trong tháng. Không nhân hệ số xếp loại, "
-				"không tính vào trần. Đẩy chi cùng hoa hồng doanh số."},
+				"không tính vào trần. Cộng vào bảng lương cùng hoa hồng doanh số."},
 		{"fieldname": O_KPI_LUC, "label": "Đưa hoa hồng giới thiệu vào lúc", "fieldtype": "Datetime",
 			"insert_after": O_KPI_HH, "read_only": 1},
 		{"fieldname": O_KPI_DON, "label": "Hoá đơn tính hoa hồng giới thiệu (JSON)", "fieldtype": "Long Text",

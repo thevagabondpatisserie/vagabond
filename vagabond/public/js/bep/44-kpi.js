@@ -723,7 +723,7 @@ async function scrKPITuKhai() {
     'background:#eff6ff"><div style="font-size:12.5px;color:#1e40af;line-height:1.7">' +
     '<b>Sau khi gửi</b><br>Phiếu sang thẳng bước <b>chờ kế toán soát</b>, rồi tới ' +
     '<b>giám đốc duyệt</b>. Không ai tự duyệt phiếu của chính mình. Duyệt xong ' +
-    'kế toán đẩy sang đề nghị chi, tiền chuyển tách khỏi lương cứng.</div></div>';
+    'máy cộng vào bảng lương, tiền trả cùng kỳ lương.</div></div>';
 
   var b = frame('Phiếu duyệt commission', html, {
     footer: '<button class="btn" id="kpiTkGui" style="width:100%;margin:0">Gửi</button>',
