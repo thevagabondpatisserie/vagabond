@@ -2658,7 +2658,7 @@ Sales ghi khách đã trả trên đơn event; phiếu nằm chờ tới khi k�
 - Hoá đơn của đơn cấn đúng các khoản trả trước này.
 
 ## Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
-Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, phiếu hoa hồng, mức hoa hồng, bảng chỉ tiêu, thử tính, bỏ khoản app, người giữ vị trí
+Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, mức hoa hồng, thử tính, bỏ khoản app, người giữ vị trí
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
