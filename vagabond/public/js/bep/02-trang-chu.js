@@ -1471,7 +1471,7 @@ function vgbGomNhom() {
      theo vai. Ô nằm ở Sản xuất mục Công thức (v1095 bỏ khỏi phân hệ Marketing vì ô
      này ai cũng thấy): người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
      vì Sản xuất ai cũng vào được. */
-  /* v1333 (anh Việt 01/01/2027): hai ô riêng của phân hệ R&D, các ô còn lại dùng chung với Đặt hàng, Sản xuất. */
+  /* v1334 (anh Việt 01/01/2027): hai ô riêng của phân hệ R&D, các ô còn lại dùng chung với Đặt hàng, Sản xuất. */
   VGB_HUB.MTHU = { cnt: 0, html: vgbODong('MTHU', '🧪', 'Món đang thử', 'Các lần thử đọc từ giấy, in tờ thử lần sau, tờ chờ xem lại') };
   VGB_HUB.HTHU = { cnt: 0, html: vgbODong('HTHU', '🥣', 'Hàng dùng thử', 'Phiếu xuất kho cho món thử, chờ quản lý kho ghi sổ') };
   VGB_HUB.DXMON = {

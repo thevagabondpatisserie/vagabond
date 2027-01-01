@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1333 Món thử của R&D ghi giấy (anh Việt chọn 01/01/2027: "bếp chỉ cần ghi giấy rồi chụp thôi"). Phần THUẦN:
+"""v1334 Món thử của R&D ghi giấy (anh Việt chọn 01/01/2027: "bếp chỉ cần ghi giấy rồi chụp thôi"). Phần THUẦN:
 lời dặn máy đọc, đọc câu trả lời, xếp giấy vào đúng món và lần thử, gộp bản chụp lại, tính phiếu xuất, dựng tờ giấy.
 
 Ba điều giữ cho số không sai:
@@ -218,19 +218,35 @@ def _khoa_dong(ds):
 	return ra
 
 
+def _theo_ma(cap):
+	ra = {}
+	for x, k in cap:
+		if x.get("ma"):
+			ra.setdefault(x["ma"], []).append(k)
+	return ra
+
+
 def gop(cu, moi, da_ghi_so=()):
 	"""Bếp chụp lại cùng một tờ: (dòng sau khi gộp, [chỗ lệch]).
 
 	Số mới đọc chắc thì thay số cũ; chưa chắc thì giữ số cũ đã chắc. Dòng người đã xác nhận, dòng đã ghi sổ kho thì giữ và
 	nêu chỗ lệch. Dòng cũ không thấy trên ảnh mới vẫn giữ: ảnh sau có thể chỉ chụp nửa tờ."""
 	ra, lech, vi = [dict(x) for x in cu], [], {k: i for i, k in enumerate(_khoa_dong(cu))}
-	for k, m in zip(_khoa_dong(moi), moi):
+	# Hai lần đọc có thể chép tên hơi khác ("Đường cát", "Đường cát trắng"). Cùng mã, mỗi bên đúng một dòng chưa khớp tên thì
+	# là cùng một dòng: không nhận ra thì kho bị trừ hai lần.
+	kmoi = _khoa_dong(moi)
+	le = lambda ds, ks, kia: {m: v[0] for m, v in _theo_ma([(x, k) for x, k in zip(ds, ks) if k not in kia]).items() if len(v) == 1}  # noqa: E731
+	con, them = le(cu, _khoa_dong(cu), set(kmoi)), le(moi, kmoi, set(vi))
+	vi.update({them[m]: vi[con[m]] for m in them if m in con})
+	for k, m in zip(kmoi, moi):
 		if k not in vi:
 			ra.append(dict(m))
 			continue
 		x = ra[vi[k]]
 		khac = m["so"] is not None and (m["so"], dsc.dvt_chuan(m["dvt"])) != (x["so"], dsc.dvt_chuan(x["dvt"]))
 		if not khac:
+			if m["chac"] and not (x["chac"] or x.get("xac") or x.get("khong_xuat")):
+				ra[vi[k]] = dict(m, phieu=x.get("phieu") or "")  # ảnh sau rõ hơn, cùng số
 			continue
 		if x.get("phieu") in da_ghi_so and x.get("phieu"):
 			lech.append("%s: đã xuất kho theo số %s, giấy gửi lại ghi %s" % (x["ten"], x["viet"], m["viet"]))

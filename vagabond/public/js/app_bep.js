@@ -7034,7 +7034,7 @@ function vgbGomNhom() {
      theo vai. Ô nằm ở Sản xuất mục Công thức (v1095 bỏ khỏi phân hệ Marketing vì ô
      này ai cũng thấy): người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
      vì Sản xuất ai cũng vào được. */
-  /* v1333 (anh Việt 01/01/2027): hai ô riêng của phân hệ R&D, các ô còn lại dùng chung với Đặt hàng, Sản xuất. */
+  /* v1334 (anh Việt 01/01/2027): hai ô riêng của phân hệ R&D, các ô còn lại dùng chung với Đặt hàng, Sản xuất. */
   VGB_HUB.MTHU = { cnt: 0, html: vgbODong('MTHU', '🧪', 'Món đang thử', 'Các lần thử đọc từ giấy, in tờ thử lần sau, tờ chờ xem lại') };
   VGB_HUB.HTHU = { cnt: 0, html: vgbODong('HTHU', '🥣', 'Hàng dùng thử', 'Phiếu xuất kho cho món thử, chờ quản lý kho ghi sổ') };
   VGB_HUB.DXMON = {
@@ -34202,7 +34202,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1318';
+var APPVER = '1334';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80568,7 +80568,7 @@ async function gvtBoPhieu() {
 }
 
 /* ===================================================================
-   MÓN ĐANG THỬ, phân hệ R&D (v1333)
+   MÓN ĐANG THỬ, phân hệ R&D (v1334)
 
    Anh Việt 01/01/2027: "bếp không cần phải đụng quá nhiều vào máy, chỉ cần ghi giấy rồi chụp thôi". Bếp gửi ảnh vào nhóm Zalo
    như đang gửi; máy chủ đọc thành từng lần thử và soạn phiếu xuất kho nháp (vagabond/thu_mon.py). Các màn ở đây để XEM lại

@@ -283,7 +283,7 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
 5. In thêm: bấm [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
 6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
-7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]].
+7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]]. Món đang thử: bấm [[Tờ thử món trống]].
 8. Xem "Tờ giấy Hướng dẫn chế biến".
 
 **Vì sao bị chặn**
@@ -296,6 +296,46 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 - Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Tên nguyên liệu chép đúng Danh mục.
 - Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Cách điền đã in sẵn trong ô.
+
+## Món thử của R&D: ghi giấy, chụp, hệ thống lưu từng lần thử
+Từ khoá: R&D, món thử, thử món, test món, thử công thức, tờ thử món, lần thử, mẫu thử, hàng dùng thử, xuất kho thử món, Sonneto Lab, món đang thử, tờ chờ xem lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, R&D | Giấy và nhóm Zalo của bếp | Chụp, gửi |
+| Bếp, R&D, kế toán giá thành | R&D, Món đang thử (/mon-dang-thu) | [[In tờ thử lần ...]] |
+| Quản lý kho | R&D, Hàng dùng thử (/hang-dung-thu) | [[Ghi sổ]] |
+
+Bếp không nhập gì trên máy. Khoảng 15 phút sau khi gửi ảnh, lần thử hiện ở Món đang thử và phiếu xuất kho nháp hiện ở Hàng dùng thử.
+
+**Bếp ghi giấy**
+1. Món thử lần đầu: in [[Tờ thử món trống]] ở In giấy cho bếp. Lần sau: mở món, bấm [[In tờ thử lần ...]], tờ có sẵn số lần trước.
+2. Cân tới đâu ghi vào cột Cân thật tới đó. Ô trống là chưa ghi, hệ thống không lấy số lần trước thay vào.
+3. Đánh dấu Lấy ở (Lab, Pastry hoặc Baker), các ô nếm thử, Bếp trưởng chốt.
+4. Chụp cả tờ, gửi nhóm Zalo của bếp.
+5. Không có tờ in: ghi sổ hay giấy trắng, đầu trang ghi chữ THỬ, rồi tên món, nguyên liệu, số cân.
+
+**Xem lại và xuất kho**
+1. Mở [[Món đang thử]], chọn món: mỗi lần thử có ngày, chỗ đổi so với lần trước, nếm ra sao.
+2. Chạm một lần để xem ảnh giấy cạnh số đọc được. Dòng Chờ xác nhận: chạm vào, chọn nguyên liệu, sửa số, bấm [[Xác nhận dòng này]].
+3. Giấy chưa đánh dấu Lấy ở: bấm [[Chọn kho]].
+4. Quản lý kho mở [[Hàng dùng thử]], xem phiếu Chờ ghi sổ, bấm [[Ghi sổ]].
+5. Có nút [[... tờ chờ xem lại]]: mở ra, bấm [[Chọn món cho tờ này]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Dòng này đã ghi sổ kho nên không sửa được nữa. | Nhờ quản lý kho lập phiếu điều chỉnh |
+| Phiếu xuất của lần thử này đã ghi sổ nên phải giữ lại. | Không bỏ tờ này |
+| Đã có phiếu xuất ở kho ... Bỏ phiếu đó trước rồi đổi kho. | Bỏ phiếu nháp ở Hàng dùng thử rồi đổi kho |
+| Giấy này vừa được đọc lại. Mở lại để xem số mới. | Mở lại lần thử |
+| Chỉ quản lý kho, kế toán giá thành và người soạn công thức được xác nhận tờ thử. | Nhờ một trong những người đó |
+
+**Lưu ý**
+- Gửi lại cùng một tờ thì hệ thống sửa số của lần đó, không thành lần mới, không lấy hàng hai lần.
+- Số có dấu chấm như 1.500 luôn chờ xác nhận vì có thể là 1,5.
+- Nhóm Zalo phải được chọn ở Cài đặt, Tin Zalo thì hệ thống mới đọc ảnh.
+- Tiền hàng chỉ người xem được giá vốn mới thấy.
 
 ## In thành bộ theo bánh
 Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp giấy theo bánh, in theo bếp, bếp pastry, bếp baker

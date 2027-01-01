@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1333 Món thử của R&D: bếp ghi giấy rồi chụp, máy lấy ảnh ở nhóm Zalo bếp, lưu từng lần thử, soạn phiếu xuất kho NHÁP.
+"""v1334 Món thử của R&D: bếp ghi giấy rồi chụp, máy lấy ảnh ở nhóm Zalo bếp, lưu từng lần thử, soạn phiếu xuất kho NHÁP.
 
 Anh Việt chọn 01/01/2027: "Trước là đọc giấy, lưu từng lần thử, soạn phiếu xuất. Giấy thật đọc đúng rồi mới bật gợi ý lần thử sau."
 

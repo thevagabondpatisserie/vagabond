@@ -154,7 +154,7 @@ VAI = {'coMoCaiDatNs': ['Accounts Manager',
                'AP Giám đốc',
                'System Manager',
                'Quầy Bar'],
- # v1333: người xem được công thức cộng quản lý kho (kho xác nhận số trên giấy thử). Máy chủ: thu_mon._kiem_xem.
+ # v1334: người xem được công thức cộng quản lý kho (kho xác nhận số trên giấy thử). Máy chủ: thu_mon._kiem_xem.
  'coQuyenMonThu': ['Manufacturing User',
                    'Bếp phó',
                    'Manufacturing Manager',
@@ -183,7 +183,7 @@ PHAN_HE = [{'k': 'DH',
   'ten': 'Sản xuất',
   'icon': '🧑\u200d🍳',
   'nhom': [{'t': 'Việc bếp hôm nay', 'p': ''}, {'t': 'Kế hoạch', 'p': ''}, {'t': 'Công thức', 'p': ''}]},
- # v1333 (anh Việt 01/01/2027): R&D gom ô sẵn có về một chỗ. Các ô dùng chung ai cũng vào được, nên chỉ người có ô
+ # v1334 (anh Việt 01/01/2027): R&D gom ô sẵn có về một chỗ. Các ô dùng chung ai cũng vào được, nên chỉ người có ô
  # Món đang thử mới thấy phân hệ này.
  {'k': 'RD',
   'ten': 'R&D',

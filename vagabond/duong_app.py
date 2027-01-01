@@ -281,7 +281,7 @@ MAN = (
 	# phai "xuat-khac", vi "khac" la cai ten da lam iPOS hong - phieu nao
 	# khong biet xep dau thi nem vao do, va cuoi thang khong doc duoc gi.
 	("XKNB", "Xuất dùng nội bộ", None),
-	# v1333 Phân hệ R&D (thu_mon.py, 53-gia-von-tam.js). Hàng dùng thử là màn Xuất dùng nội bộ lọc sẵn Mẫu thử.
+	# v1334 Phân hệ R&D (thu_mon.py, 53-gia-von-tam.js). Hàng dùng thử là màn Xuất dùng nội bộ lọc sẵn Mẫu thử.
 	("MTHU", "Món đang thử", None),
 	("HTHU", "Hàng dùng thử", None),
 	# v507 quen khai o day nen may sinh bang xoa mat slug; F5 tren man roi ve phan he.
