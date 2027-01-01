@@ -118,6 +118,14 @@ def _khong_tu_gui():
 	la("còn điều phải tra: không gửi", goi, [])
 	la("ghi rõ phải tra gì", [x["ly_do_cho"] for x in cho], ["Cần tra: bánh Thử ngày 03/01 còn không"])
 
+	# Codex #1405: điều phải tra bị che (có dãy số) hay sai kiểu thì vẫn là "còn phải tra".
+	for ten, v in (("dãy số giống số tài khoản", "kiểm khoản chuyển 123456789012"), ("danh sách", ["giá size 18"]), ("true", True), ("khối", {"a": 1})):
+		goi, nk, cho, _ = _chay(dict(sach, can_tra=v), ["Bánh ngọt không em"])
+		la("can_tra là %s: không gửi, chờ Sales" % ten, (goi, len(cho)), ([], 1))
+		dung("can_tra là %s: có lời nhắc, không lộ số" % ten, cho and cho[0]["ly_do_cho"].startswith("Cần tra: ") and "123456789012" not in cho[0]["ly_do_cho"])
+	for v in ("", "  ", None, False, [], {}):
+		la("can_tra rỗng %r: như không có" % (v,), _chay(dict(sach, can_tra=v), ["Bánh ngọt không em"])[0], [sach["tra_loi"]])
+
 
 @ca("v1334 không có câu đáng gửi: không bày câu cho Sales, dòng Trợ lý nói cần tra gì; ngoài giờ khách vẫn nhận câu hẹn")
 def _cho_sales():

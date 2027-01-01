@@ -929,9 +929,17 @@ def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
 	return cap
 
 
+CAN_TRA_CHUNG = "xem lại tin khách trước khi trả lời"
+
+
 def _can_tra(v):
-	s = " ".join(v.split())[:120] if isinstance(v, str) else ""
-	return "" if so_tai_khoan_trong(s) else s
+	"""Điều Sales phải tra. Codex #1405: nội dung không bày được (có dãy số giống số tài khoản, sai kiểu) thì thay
+	bằng lời nhắc chung, KHÔNG thành rỗng: chữ này còn là cờ chặn tự gửi."""
+	if not v or (isinstance(v, str) and not v.strip()):
+		return ""
+	if not isinstance(v, str) or so_tai_khoan_trong(v):
+		return CAN_TRA_CHUNG
+	return " ".join(v.split())[:120]
 
 
 def doc_tra_loi_tro_ly(chu):
@@ -953,7 +961,7 @@ def doc_tra_loi_tro_ly(chu):
 		"chu_de": str(d.get("chu_de") or "khac"),
 		"can_nguoi": 1 if (d.get("can_nguoi") or not d.get("tra_loi")) else 0,
 		"dua_tren": str(d.get("dua_tren") or "")[:300],
-		# v1334: điều Sales phải tra trước khi trả lời (skill trả lời khách); có số tài khoản thì bỏ.
+		# v1334: điều Sales phải tra trước khi trả lời (skill trả lời khách); có số tài khoản thì thay lời nhắc chung.
 		"can_tra": _can_tra(d.get("can_tra")),
 		"giai_doan": gd if gd in GIAI_DOAN else "",
 		# v810 (#774): mã món trợ lý muốn gửi kèm thẻ (Gửi món); máy chủ kiểm lại từng mã.
