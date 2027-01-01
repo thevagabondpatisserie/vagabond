@@ -339,7 +339,7 @@ def khop_cuoc(dong, cuoc, hang):
 				nhan(d, ds[0], cach)
 
 	cap(lambda d, i: cuoc[i]["kenh"] == hang and any(duoi(m, ma_c[i]) for m in ma_d[d["name"]] if ma_c[i]), "ma")
-	cap(lambda d, i: hang and cuoc[i]["kenh"] == hang and cuoc[i]["tong"] and str(d.get("ngay") or "")[:10] == cuoc[i]["ngay"]
+	cap(lambda d, i: hang and cuoc[i]["kenh"] == hang and cuoc[i]["tong"] is not None and d.get("thuc_nhan") is not None and str(d.get("ngay") or "")[:10] == cuoc[i]["ngay"]
 		and abs(flt(d.get("thuc_nhan")) - cuoc[i]["tong"]) < 1000, "tien")
 	return ra
 

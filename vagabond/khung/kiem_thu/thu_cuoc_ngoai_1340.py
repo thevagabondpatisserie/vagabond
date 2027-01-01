@@ -253,3 +253,15 @@ def _():
 		la("đệm hỏng", lc.vi_tri(u), None)
 	finally:
 		lc._goi, frappe.cache = cu, cu_dem
+
+
+@ca("v1340 cước giảm hết còn 0 đồng vẫn nối được sao kê theo ngày và tiền; chưa ghi cước, sao kê trống tiền thì KHÔNG nối; hai cuốc 0 đồng thì không đoán")
+def _():
+	d = {"name": "D1", "loai": "chuyen", "ngay": "2027-01-01", "thuc_nhan": 0}
+	c = {"don": ["A"], "ma_don": ["A"], "ma": "", "kenh": "GreenSM", "ngay": "2027-01-01", "tong": 0.0}
+	noi = lambda dong, cuoc: {k: v[1] for k, v in cn.khop_cuoc(dong, cuoc, "GreenSM").items()}  # noqa: E731
+	la("0 đồng", noi([d], [c]), {"D1": "tien"})
+	la("chưa ghi cước", noi([d], [dict(c, tong=None)]), {})
+	la("sao kê trống tiền", noi([dict(d, thuc_nhan=None)], [c]), {})
+	la("hai cuốc", noi([d], [c, dict(c, don=["B"])]), {})
+	la("không kêu lệch", cn.ghi_chu_cuoc(d, c, "ma"), "")
