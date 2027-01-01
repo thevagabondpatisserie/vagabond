@@ -634,7 +634,7 @@ sdKhai('don_bao_gia', 'scrDonBaoGia', {
 /* Cuốc xe đặt ở app của hãng (v1340): ảnh đã nằm trên máy chủ nên bản nháp giữ được cả ảnh. */
 sdKhai('cuoc_xe', 'scrVdCuoc', {
   ten: 'Cuốc xe', khongO: 1,
-  lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; return o; },
+  lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; delete o.doiLink; delete o.dangLay; return o; },
   dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
   ma: function (a) { return a[0] || ''; },
   tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },

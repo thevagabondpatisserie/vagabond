@@ -18,7 +18,7 @@ import json
 import re
 
 import frappe
-from frappe.utils import cint, flt, now_datetime, nowdate
+from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 
 from vagabond.so_don_thuan import bo_dau
 
@@ -401,7 +401,7 @@ def _noi_cua(d, diem):
 def _gon_don(d, diem, thay):
 	from vagabond import chong_nham
 
-	return {"name": d.name, "ma": d.ma_don or d.name, "khach": d.khach or "Khách lẻ", "dia_chi": _noi_cua(d, diem), "gio": d.tag_gio or d.gio_giao or "",
+	return {"name": d.name, "ma": d.ma_don or d.name, "khach": d.khach or "Khách lẻ", "dia_chi": _noi_cua(d, diem), "sdt": d.sdt_nhan or d.sdt or "", "gio": d.tag_gio or d.gio_giao or "",
 		"tt": d.trang_thai, "ai": chong_nham.mo_ta_giu(d, thay.get(d.shipper) or ""), "khoa": 1 if cint(d.da_doi_soat) else 0,
 		"cuoc": d.cuoc_ngoai or "", "km": flt(d.cuoc_km), "phi": flt(d.phi_giao), "thay": chong_nham.thay_cua(d)}
 
@@ -441,10 +441,18 @@ def _luot():
 
 
 @frappe.whitelist()
-def doc_link(chu=None):
-	"""Đọc câu chia sẻ chuyến xe Sales vừa dán. Không ghi gì, không mở link."""
+def doc_link(chu=None, name=None):
+	"""Đọc câu chia sẻ chuyến xe Sales vừa dán. Không ghi gì, không mở link.
+
+	trung: đơn KHÁC cuốc đang gắn đúng link này (chép nhầm link chuyến trước), để màn nhắc trước khi khách thấy tài xế của người khác."""
 	_kiem_quyen()
-	return tach_link(chu)
+	kq = tach_link(chu)
+	kq["trung"] = []
+	if kq["link"] and name:
+		nhom = frappe.db.get_value("Van Don", name, "cuoc_ngoai")
+		kq["trung"] = [d.ma_don or d.name for d in frappe.get_all("Van Don", filters={"tracking_url": kq["link"], "name": ["!=", name], "ngay_giao": [">=", add_days(nowdate(), -30)]},
+			fields=["name", "ma_don", "cuoc_ngoai"], order_by="name desc", limit_page_length=50) if not (nhom and d.cuoc_ngoai == nhom)][:5]
+	return kq
 
 
 @frappe.whitelist(methods=["POST"])

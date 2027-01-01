@@ -1653,8 +1653,8 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 
 **Các bước**
 1. Bấm [[Phân công giao hàng]], chọn hãng xe, màn Ghi cuốc xe tự mở. Để sau thì bấm [[Ghi cuốc xe]] trên thẻ đơn.
-2. Đặt xe trên app của hãng. Bấm Chia sẻ chuyến để lấy link, chụp màn hình cuốc.
-3. Dán link vào ô Link chia sẻ chuyến xe. Khách mở link đơn của mình sẽ thấy nút Theo dõi tài xế.
+2. Đặt xe trên app của hãng. Grab, Lalamove có nút Mở trang đặt xe để đặt trên web. Bấm Chia sẻ để chép link, chụp màn hình cuốc.
+3. Bấm [[Dán link vừa chép]]. Khách mở link đơn của mình sẽ thấy nút Theo dõi tài xế.
 4. Bấm [[Chụp hoặc chọn ảnh cuốc xe]]. Hệ thống tự điền hãng, mã cuốc, mã giảm giá, cước, điểm lấy hàng.
 5. Cuốc nhiều điểm: hệ thống tự thêm đơn đi chung. Điểm chưa rõ thì bấm [[Chọn đơn]].
 6. Xem lại, bấm [[Lưu cuốc xe]]. Mọi đơn trong cuốc chuyển Đang giao.
@@ -1667,10 +1667,10 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 
 **Lưu ý**
 - Cước tự chia theo km từng chặng, ảnh không có km thì chia đều. Cộng lại đúng bằng cước thực trả.
+- Máy tính hỏi quyền đọc phần vừa chép thì bấm Cho phép, lần sau hệ thống tự điền link.
 - Thiếu mã hay cước vẫn lưu được, bổ sung bằng [[Sửa cuốc xe]].
 - Chuyển đơn sang người giao khác thì đơn tự rời cuốc.
-- Đang ghi dở mà máy tắt: mở lại đơn, hệ thống hỏi để làm tiếp.
-- Có người vừa sửa cùng cuốc: hệ thống hỏi trước khi ghi đè.
+- Đang ghi dở mà máy tắt: mở lại đơn để làm tiếp.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver

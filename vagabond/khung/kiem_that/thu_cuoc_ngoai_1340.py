@@ -58,6 +58,8 @@ def _nhieu_diem():
 		for x in (a, b, c):
 			la("đủ ô " + x, _o(x, "booking_id", "kenh", "shipper", "trang_thai", "ma_giam_gia", "diem_lay", "cuoc_tong", "cuoc_giam"), ["GIA-1340A", "BE", "", "Đang giao", "THU10", gd, 100001, 9000])
 			la("link dài không bị cắt " + x, len(_o(x, "tracking_url")[0]), 224)
+		lk = _o(a, "tracking_url")[0]
+		la("link đã gắn cuốc khác thì báo, cùng cuốc thì không", (len(cuoc_ngoai.doc_link(lk, d)["trung"]), cuoc_ngoai.doc_link(lk, b)["trung"]), (3, []))
 		la("đơn không chọn giữ nguyên", _o(d, "booking_id", "kenh", "trang_thai"), ["", "Shipper nội bộ", "Chờ giao"])
 		van_don.gan_shipper(b, giao)
 		la("đơn rời cuốc sạch dấu", _o(b, "cuoc_ngoai", "booking_id", "cuoc_tong", "phi_giao", "shipper"), ["", "", "", "", giao])

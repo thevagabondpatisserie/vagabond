@@ -15,7 +15,7 @@ var ROWS = VD.map(function (v, i) {
     dia_chi: v.dia_chi, tt: 'cho_giao', nhan_tt: v.trang_thai, nhom: i ? 'gan' : 'dang', nguoi_giao: i ? '' : 'Be', anh: '', mo: v.name, man: 'VD', pancake_id: '', tien: null, ghi_chu: '', thu: 0, loi_chuc: '', sales: '', tre: 0, vd: v.name, vdo: v };
 });
 var DL = { 'vagabond.van_don.danh_sach': { message: VD }, 'vagabond.van_don.bo_loc': { message: {} }, 'vagabond.van_don.ds_shipper': { message: [] }, 'vagabond.van_don.ds_diem_pickup': { message: DIEM }, 'vagabond.van_don.dau_chong_nham': { message: { xn: {}, mon: [] } },
-  'vagabond.cuoc_ngoai.mo': { message: { don: VD.map(function (v) { return { name: v.name, ma: v.ma_don, khach: v.khach, dia_chi: v.dia_chi, gio: v.tag_gio, tt: v.trang_thai, ai: '', khoa: 0, cuoc: '', km: 0, phi: 0, thay: {} }; }), diem: DIEM, kenh: 'BE', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: 'SALES' } },
+  'vagabond.cuoc_ngoai.mo': { message: { don: VD.map(function (v) { return { name: v.name, ma: v.ma_don, khach: v.khach, sdt: v.sdt, dia_chi: v.dia_chi, gio: v.tag_gio, tt: v.trang_thai, ai: '', khoa: 0, cuoc: '', km: 0, phi: 0, thay: {} }; }), diem: DIEM, kenh: 'BE', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: 'SALES' } },
   'vagabond.cuoc_ngoai.doc': { message: { hang: 'GreenSM', ma: 'GIATHU0001', ma_giam: 'THU20', giam: 20000, tra: 96000, da_huy: 0, diem_lay: 'TCV', diem: [{ dia_chi: VD[0].dia_chi, km: 3.2, don: ['VD-THU-0'], gan: [] }, { dia_chi: VD[1].dia_chi, km: 1.8, don: ['VD-THU-1'], gan: [] }, { dia_chi: '12 Đường Mẫu, toà nhà Thử', ten: 'Chị Lễ Tân', km: 2.5, don: [], gan: ['VD-THU-2'] }] } },
   upload_file: { message: { file_url: ANH } },
   'vagabond.van_don.gsm_dich_vu': { message: { dang_thu: false, mac_dinh: 1, dich_vu: [{ id: 1, ten: 'Express for partner', addon: [{ id: 10, ten: 'Giao tận tay' }, { id: 11, ten: 'Hàng dễ vỡ, cần giữ thăng bằng trên đường đi', gia: 10000 }] }, { id: 2, ten: 'Van Express', addon: [] }] } },
@@ -60,6 +60,7 @@ module.exports = [
   canh('ghi-trong', moGhi),
   canh('ghi-doc-anh', docAnh),
   canh('ghi-doc-anh-duoi', async function (t) { await docAnh(t); await cuon('[data-cxchon]')(t); }),
+  canh('ghi-grab', async function (t) { await moGhi(t); await t.click('[data-cxhang="Grab"]'); await t.waitForTimeout(300); await t.evaluate(function () { document.querySelector('[data-cxchep]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
   canh('goi-green', moGoi),
   canh('goi-green-gia', async function (t) { await moGoi(t); await t.click('[data-gxlay="TCV"]'); await t.click('[data-add="11"]'); await t.click('#gxGia'); await t.waitForTimeout(400); await cuon('[data-gxghi]')(t); })
 ];

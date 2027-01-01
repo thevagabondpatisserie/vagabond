@@ -16,7 +16,7 @@ function layHam(src, ten) {
 function khoi(dau, cuoi) { var i = VD.indexOf(dau), j = VD.indexOf(cuoi, i); if (i < 0 || j < 0) throw new Error('Không thấy ' + dau); return VD.slice(i, j); }
 var MA = ['h', 'money', 'num'].map(function (t) { return layHam(NEN, t); }).join('\n') + VD.match(/var VD_PHU_NGOAI = .*/)[0] + layHam(VD, 'vdCxDiem') + layHam(VD, 'vdLaBookApp') +
   layHam(VD, 'vdDiemNgan') + khoi('/* ---------- Ghi cuốc xe đặt ở app của hãng', '/* Mot o, hai viec khac nhau: AI CHO');
-function don(i, them) { return Object.assign({ name: 'VD-' + i, ma: 'D' + i, khach: 'Khách Mẫu ' + i, dia_chi: i + ' Đường Giả', gio: '14h', tt: 'Chờ giao', ai: '', khoa: 0, cuoc: '', km: 0, phi: 0, thay: { kenh: '', shipper: 'k' + i } }, them || {}); }
+function don(i, them) { return Object.assign({ name: 'VD-' + i, ma: 'D' + i, khach: 'Khách Mẫu ' + i, dia_chi: i + ' Đường Giả', sdt: '090000000' + i, gio: '14h', tt: 'Chờ giao', ai: '', khoa: 0, cuoc: '', km: 0, phi: 0, thay: { kenh: '', shipper: 'k' + i } }, them || {}); }
 function napMan(them) {
   var tai = dg.taiLieuGia(), khung = new dg.ElementGia('div'), m = { goi: [], tin: [], toast: [], hoi: [], sheet: [], den: [], traLoi: [], doc: null, dongY: true };
   khung.parentNode = tai.body; tai.body.children.push(khung);
@@ -29,7 +29,7 @@ function napMan(them) {
     vdChupAnh: function (cb, nguon, canh) { m.canh = canh; m.xong = cb('BLOB'); }, vdUpload: function (b, dt, n, o) { m.goi.push(['tai', [dt, n, o]]); return Promise.resolve('/private/files/anh' + m.goi.length + '.jpg'); },
     sheet: function (t, ds, c, cb) { m.sheet.push({ t: t, ds: ds, cb: cb }); }, confirmSheet: function (t, n) { m.hoi.push(n); return Promise.resolve(m.dongY); },
     go: function (f) { return f(); }, scrVdView: function (n) { m.den.push(['xem', n]); }, scrVdGoiXe: function (n, k) { m.den.push(['goi', k]); },
-    busy: function () {}, toast: function (x) { m.toast.push(x); }, baoTin: function (x) { m.tin.push(x); }, errMsg: function (e) { return e.message; }, isSales: function () { return true; }, SD: { dk: '', loai: '' }, oTep: function (o) { return '<i ' + (o.go || '') + '></i>'; }, rndXemAnh: function () {} };
+    busy: function () {}, toast: function (x) { m.toast.push(x); }, baoTin: function (x) { m.tin.push(x); }, errMsg: function (e) { return e.message; }, isSales: function () { return true; }, SD: { dk: '', loai: '' }, window: { addEventListener: function (l, f) { m[l] = f; } }, navigator: { clipboard: { readText: function () { m.soDoc = (m.soDoc || 0) + 1; return m.khay instanceof Error ? Promise.reject(m.khay) : Promise.resolve(m.khay || ''); }, writeText: function (x) { m.khay = x; return Promise.resolve(); } }, permissions: { query: function () { return Promise.resolve({ state: m.quyen || 'prompt' }); } } }, oTep: function (o) { return '<i ' + (o.go || '') + '></i>'; }, rndXemAnh: function () {} };
   vm.runInNewContext(MA, g);
   m.g = g; m.khung = khung; m.may = mo;
   m.chu = function () { var f = function (e) { return (e._chu || '') + (e.children || []).map(f).join(''); }; return f(khung); };
@@ -107,6 +107,29 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la([m.ghi()[0][1].du.link, m.ghi()[0][1].du.kenh], ['https://gia.be.com.vn/t/1', 'BE']);
     var k = napMan(); await k.mo('Grab'); k.link = { link: 'https://la.example/x', hang: '', ma: 'KHAC123' }; k.go('cxMa', 'TUGO1'); k.go('cxLink', 'https://la.example/x');
     await k.g.document.getElementById('cxLink').onchange(); await nghi(); la([k.o('cxMa'), /Kiểm lại trước khi lưu/.test(k.chu())], ['TUGO1', true]);
+  });
+  await ca('trang đặt xe của hãng: Grab, Lalamove có nút mở đúng trang, hãng khác không có; chép địa chỉ, số điện thoại đúng đơn', async function () {
+    var m = napMan(), web = function () { return m.khung.querySelectorAll('[data-cxweb]').map(function (x) { return x.getAttribute('href'); }); };
+    await m.mo('Grab'); la(web(), ['https://express.grab.com/']); await m.bam('[data-cxhang="Lalamove"]'); la(web(), ['https://web.lalamove.com/']);
+    await m.bam('[data-cxhang="GreenSM"]'); la(web(), []); await m.bam('[data-cxchep="sdt"]'); la(m.khay, '0900000001'); await m.bam('[data-cxchep="dia_chi"]'); la(m.khay, '1 Đường Giả');
+  });
+  await ca('bấm Dán link vừa chép: lấy link; khay không có link hay không được đọc thì báo và không đổi phiếu', async function () {
+    var m = napMan(); await m.mo('Grab'); m.khay = 'so dien thoai'; await m.bam('[data-cxdan]'); la([m.tin.length, m.o('cxLink')], [1, '']);
+    m.khay = new Error('chan'); await m.bam('[data-cxdan]'); la([/Giữ vào ô link/.test(m.tin[1]), m.o('cxLink')], [true, '']);
+    m.khay = 'Theo dõi chuyến\n https://gia.grab.com/1'; m.link = { link: 'https://gia.grab.com/1', hang: 'Grab', ma: '', trung: ['D9'] }; await m.bam('[data-cxdan]');
+    la([m.o('cxLink'), /đang gắn cho đơn D9/.test(m.chu())], ['https://gia.grab.com/1', true], 'link của đơn khác thì nhắc');
+  });
+  await ca('quay lại từ trang Grab: tự lấy link mới; KHÔNG tự lấy khi chưa cho phép, link cũ, link hãng khác, link đã gắn đơn khác, ô đã có link, chưa bấm mở trang', async function () {
+    var thu = async function (sua) {
+      var m = napMan(); await m.mo('Grab'); m.quyen = 'granted'; m.khay = 'cu'; m.link = { link: 'https://gia.grab.com/2', hang: 'Grab', ma: 'GIA22', trung: [] }; sua = sua || {};
+      if (sua.truoc) sua.truoc(m); if (!sua.khongMo) await m.bam('[data-cxweb]'); if (!sua.cu) m.khay = 'https://gia.grab.com/2'; if (sua.sau) sua.sau(m);
+      await m.focus(); await nghi(); return m;
+    };
+    var m = await thu(); la([m.o('cxLink'), m.o('cxMa'), m.toast.length], ['https://gia.grab.com/2', 'GIA22', 1]);
+    var k = await thu({ truoc: function (x) { x.quyen = 'prompt'; } }); la([k.o('cxLink'), k.soDoc || 0], ['', 0], 'chưa cho phép thì không đọc khay');
+    var ds = { 'link cũ': { cu: 1, truoc: function (x) { x.khay = 'https://gia.grab.com/2'; } }, 'hãng khác': { sau: function (x) { x.link.hang = 'BE'; } }, 'đơn khác': { sau: function (x) { x.link.trung = ['D9']; } }, 'chưa mở trang': { khongMo: 1 } };
+    for (var t in ds) la((await thu(ds[t])).o('cxLink'), '', t);
+    var d = await thu({ sau: function (x) { x.go('cxLink', 'https://tu.go/1'); x.khung.dispatchEvent(dg.suKien('input', {}, x.khung)); } }); la(d.o('cxLink'), 'https://tu.go/1');
   });
   await ca('hai đơn cùng một điểm: km chặng chia cho hai đơn, không đếm hai lần', async function () {
     var m = napMan(); m.doc = Object.assign({}, ANH, { diem: [{ dia_chi: 'x', km: 4, don: ['VD-1', 'VD-2'], gan: [] }] }); await m.mo('BE'); await m.bam('[data-cxchup]'); await nghi(); await m.luu();
