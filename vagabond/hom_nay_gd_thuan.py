@@ -168,6 +168,7 @@ NEN_LAM = {
 	"tim_khach_si": "Liên hệ quán rồi ghi kết quả.",
 	"tai_san": "Kiểm tài sản rồi bấm Nhận tài sản.",
 	"chu_ky": "Ký trên màn hoặc chụp chữ ký một lần là xong.",
+	"xe_giao": "Mang xe đi làm, xong khai ở Chi phí xăng xe - sửa xe.",
 }
 NEN_LAM_CHUNG = "Mở ra xem rồi xử lý."
 MAU_RA = {"Dat": ("Nên duyệt", "#067647"), "Can xem": ("Cần xem", "#b54708"), "Bi chan": ("Chưa nên duyệt", "#b42318")}

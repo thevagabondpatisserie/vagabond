@@ -1777,3 +1777,6 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 
 # v1329: chữ ký gắn tay trên Desk từng để tệp công khai, đưa về riêng tư. Sau truong_tu_them (ô chữ ký).
 after_migrate.append("vagabond.chu_ky_nguoi.dua_ve_rieng_tu")
+
+# v1344 (anh Việt 01/01/2027): 07:40 nhắc riêng người giữ xe giao hàng khi tới hạn nhớt, kiểm tra, giấy tờ (so_xe.py).
+scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vagabond.so_xe.nhac")

@@ -1006,3 +1006,10 @@
 - Cùng một tờ gửi lại chỉ sửa lần đó. Kho đã sửa số trên phiếu nháp hoặc đã bỏ phiếu thì máy không làm ngược lại.
 - Một nguồn: `thu_mon.py`, phép thuần `thu_mon_thuan.py`. Ca chốt `thu_mon_thu_1334` (khung và bench).
 - Giấy bếp ghi tay có chữ chìm khổ lớn dưới nền để phân loại (anh Việt 01/01/2027: "to thật to, ẩn ở dưới nền opacity thấp"). Một nguồn `chu_nen.py`: mẫu giấy mới phải khai chữ ở `NHAN`.
+
+## Sổ xe giao hàng nằm trong Thiết bị và bảo trì (anh Việt 01/01/2027, v1344)
+- Anh Việt: "đưa vào lịch sử sửa của cái xe đấy", "máy tự đề xuất luôn là thấy sao đổ xăng nhiều thế", "nhớ có biển số, cà vẹt xe, hình chụp, chỗ lưu". Anh chọn thêm nhóm Xe giao hàng ngày 01/01/2027, không làm màn mới.
+- Nhân viên ứng tiền thì khai ở Chi phí xăng xe - sửa xe; tiệm trả thẳng thì Kho ghi Bảo dưỡng. Hai nơi này là nguồn, hạn nhớt, mức xăng, tiền mỗi km luôn tính lại từ đó (`so_xe.py`). Không tạo bút toán, hoàn ứng vẫn do Thu mua, Kế toán duyệt.
+- Dấu hiệu lạ (quá bình, hai lần một ngày, khai trùng, km lùi, xăng nhiều) chỉ nhắc người duyệt, không chặn.
+- Mặc định nhớt 2.000 km hoặc 180 ngày, cái nào tới trước; Kho sửa từng xe. Nhắc riêng người giữ xe, không vào nhóm Zalo.
+- Ảnh cà vẹt, bảo hiểm là ảnh riêng tư, mở qua `so_xe.xem_anh`. Ca chốt `thu_so_xe_1337` (khung và bench).

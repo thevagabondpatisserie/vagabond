@@ -444,6 +444,9 @@ TIN = {
 		"06:00 (sửa được) khi việc bảo trì máy đang bật: máy hỏng, quá hạn, còn 7 ngày tới hạn.", "viec", "kho"),
 	"kho_bao_tri": ("Kho", "Máy báo hỏng, máy của kho quá hạn vệ sinh",
 		"Ngay khi có người báo hỏng bất kỳ tủ, máy lạnh nào; hoặc máy của kho quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
+	# v1344 (anh Việt 01/01/2027, so_xe.py): chỉ người đang giữ xe nhận, không vào nhóm.
+	"kho_xe_giao": ("Kho", "Xe giao hàng tới hạn thay nhớt, kiểm tra, giấy tờ (07:40)",
+		"07:40 mỗi sáng, nhắn riêng người đang giữ xe: sắp tới hạn nhắc một lần, trễ thì mỗi tuần một lần.", "viec", "kho"),
 	# v622 (anh Việt 30/10/2026): phân hệ Tuyển dụng (tuyen_dung.py). Người tốt nộp nhiều
 	# nơi cùng lúc, nên tin quan trọng nhất là hồ sơ quá 24 giờ chưa ai gọi.
 	"ns_ung_vien_moi": ("Nhân sự", "Hồ sơ ứng tuyển mới",

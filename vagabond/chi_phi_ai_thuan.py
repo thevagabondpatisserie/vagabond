@@ -57,6 +57,7 @@ TEN_VIEC = {
 	"doc_so_cong_thuc": "Đọc sổ công thức",
 	"doc_bao_gia_mua": "Đọc báo giá nhà cung cấp",
 	"doc_tem_may": "Đọc tem máy",
+	"doc_anh_xe": "Đọc hoá đơn, đồng hồ, giấy tờ xe",
 	"doc_phieu_giao": "Đọc phiếu giao hàng",
 	"doc_phieu_dem": "Đọc phiếu đếm bánh",
 	"doc_anh_quay": "Đọc đơn app, bill thẻ ở quầy",

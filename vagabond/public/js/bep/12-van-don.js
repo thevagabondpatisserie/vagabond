@@ -25,13 +25,15 @@ function vdChupAnh(cb, nguon) {
   };
   inp.style.display = 'none'; document.body.appendChild(inp); inp.click();
 }
-async function vdUpload(blob, doctype, docname, fieldname) {
+function vdUpload(blob, doctype, docname, fieldname) {
+  return vdTaiAnh(blob, (fieldname === 'anh_kiem_hop' ? 'kiem-hop-' : 'giao-') + docname, { doctype: doctype, docname: docname, fieldname: fieldname });
+}
+/* Tải một ảnh RIÊNG TƯ lên máy chủ, gan rỗng thì chưa gắn vào phiếu nào. */
+async function vdTaiAnh(blob, ten, gan) {
   var fd = new FormData();
-  fd.append('file', new File([blob], (fieldname === 'anh_kiem_hop' ? 'kiem-hop-' : 'giao-') + docname + '-' + Date.now() + '.jpg', { type: 'image/jpeg' }));
+  fd.append('file', new File([blob], ten + '-' + Date.now() + '.jpg', { type: 'image/jpeg' }));
   fd.append('is_private', '1');
-  fd.append('doctype', doctype);
-  fd.append('docname', docname);
-  fd.append('fieldname', fieldname);
+  Object.keys(gan).forEach(function (k) { fd.append(k, gan[k]); });
   var hd = {};
   hd['X-Frappe-' + 'CSRF-' + 'Token'] = frappe.csrf_token;
   var r = await fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd });
@@ -1141,7 +1143,58 @@ var cpTay = null;
 function cpTayDoc() {
   if (!cpTay) return;
   var g = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
-  cpTay.tien = g('cptTien'); cpTay.shd = g('cptShd'); cpTay.noi = g('cptNoi'); cpTay.ghichu = g('cptGhiChu');
+  [['tien', 'cptTien'], ['shd', 'cptShd'], ['noi', 'cptNoi'], ['ghichu', 'cptGhiChu'], ['lit', 'cptLit'], ['km', 'cptKm'], ['ngay', 'cptNgay']].forEach(function (c) {
+    if (document.getElementById(c[1])) cpTay[c[0]] = g(c[1]);
+  });
+}
+/* v1344 (anh Việt 01/01/2027): chụp hoá đơn, chụp đồng hồ là app tự điền. Ảnh tải lên RIÊNG TƯ, chưa gắn phiếu;
+   máy chủ gắn vào đúng khoản khai lúc gửi (so_xe.nhan_anh). */
+function cpMoi() { return { loai: 'Đổ xăng', tien: '', shd: '', noi: '', ghichu: '', lit: '', km: '', ngay: today(), hm: [], anh: '', anh_km: '' }; }
+function cpO(id, nhan, gt, them, goiY) {
+  return '<label style="flex:1;min-width:0;display:block"><span style="display:block;font-size:13px;color:#4b5563;font-weight:700;margin:0 0 5px">' + h(nhan) + '</span>' +
+    '<input class="nt" id="' + id + '" ' + them + ' placeholder="' + h(goiY) + '" value="' + h(gt || '') + '" style="height:46px;width:100%"></label>';
+}
+function cpChupDoc(kieu, xong) {
+  vdChupAnh(async function (blob) {
+    var u = '', kq = null, loi = '';
+    try { u = await vdTaiAnh(blob, 'xe-' + (kieu || 'giay-to').replace('_', '-'), {}); }
+    catch (e) { busy(false); return baoTin((e && e.message) || 'Không tải được ảnh, chụp lại.'); }
+    busy(false); xong(u, null, 'dang_doc');
+    if (!kieu) return;
+    try { kq = await api('vagabond.so_xe.doc_anh', { anh: u, kieu: kieu }); } catch (e2) { loi = errMsg(e2); }
+    xong(u, kq || {}, loi);
+  });
+}
+/* Điền ô đang trống từ kết quả đọc ảnh, không đè ô người đã gõ. THUẦN trên f. Trả tên các ô đã điền. */
+function cpDien(f, kq) {
+  var ra = [];
+  [['so_tien', 'tien', 'số tiền'], ['so_lit', 'lit', 'số lít'], ['so_hoa_don', 'shd', 'số hoá đơn'], ['nha_cung_cap', 'noi', 'nơi chi'], ['so_km', 'km', 'số km']].forEach(function (c) {
+    if (kq[c[0]] == null || kq[c[0]] === '' || String(f[c[1]] || '').trim()) return;
+    f[c[1]] = String(kq[c[0]]); ra.push(c[2]);
+  });
+  if (kq.ngay && kq.ngay !== f.ngay && (!f.ngay || f.ngay === today())) { f.ngay = kq.ngay; ra.push('ngày'); }
+  if (kq.hang_muc && kq.hang_muc.length && !(f.hm || []).length) {
+    f.hm = kq.hang_muc.slice(); ra.push('hạng mục');
+    if (f.loai === 'Đổ xăng' && !kq.so_lit) f.loai = 'Bảo trì xe';
+  }
+  return ra;
+}
+function cpMoViec(x) {
+  if (x.muc === 'duyet') { cpTT = 'Chờ duyệt'; cpLoai = ''; cpKhoang = 90; cpTu = null; cpDen = null; }
+  return go(scrVdChiPhi);
+}
+/* Khối xe mình đang giữ: mục tới hạn đứng đầu, bấm vào mở sổ của xe. */
+function cpKhoiXe(ds) {
+  return ds.map(function (x) {
+    var muc = (x.muc || []).map(function (m) {
+      return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #f1f5f9"><div style="flex:1;min-width:0;font-size:14px">' + h(m.cau) + '</div>' +
+        tbiChipChu(m.tt === 'qua' ? 'r' : 'w', m.tt === 'qua' ? 'Trễ hạn' : 'Sắp tới hạn') + '</div>';
+    }).join('');
+    return '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:10px;align-items:center;min-height:44px"><div style="font-size:24px">🛵</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ten) + '</div><div style="font-size:13px;color:#4b5563">Xe bạn đang giữ' +
+      (x.km != null ? ' · ' + money(x.km) + ' km' : '') + '</div></div><button class="btn gh" data-cpxe="' + h(x.ma) + '" style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px">Sổ xe</button></div>' +
+      (muc || '<div style="font-size:13.5px;color:#05603a;margin-top:4px">Nhớt, kiểm tra, giấy tờ đều còn hạn.</div>') + '</div>';
+  }).join('');
 }
 /* ---------- Chi phi xang xe - sua xe (anh Viet + chi Dung 13/08/2026) -------
    Truoc day man nay nam lap trong chan man Van don, chi co mot danh sach
@@ -1149,7 +1202,7 @@ function cpTayDoc() {
    chip loc, chip trang thai va nut xuat Excel.
 
    Nay tach han ra mot cua rieng duoi nut Van don. */
-var cpTu = null, cpDen = null, cpKhoang = 30, cpTT = '', cpLoai = '';
+var cpGiu = null, cpTu = null, cpDen = null, cpKhoang = 30, cpTT = '', cpLoai = '';
 
 function cpKhoangNgay() {
   if (cpTu && cpDen) return { tu_ngay: cpTu, den_ngay: cpDen };
@@ -1159,15 +1212,19 @@ function cpKhoangNgay() {
 }
 
 async function scrVdChiPhi() {
-  if (!cpTay) cpTay = { loai: 'Đổ xăng', tien: '', shd: '', noi: '', ghichu: '' };
-  frame('Chi phí xăng xe - sửa xe', '<div class="emp"><div class="e1">⏳</div><div>Đang tải chi phí...</div></div>');
+  if (!cpTay) cpTay = cpMoi();
+  /* Chỉ đổi ô trên form thì vẽ lại từ số liệu vừa đọc, không gọi máy chủ. */
+  var kq = cpGiu; cpGiu = null;
+  if (!kq) frame('Chi phí xăng xe - sửa xe', '<div class="emp"><div class="e1">⏳</div><div>Đang tải chi phí...</div></div>');
   var conMan = vgbManNay(scrVdChiPhi);
-  var kq;
-  try { kq = await api('vagabond.van_don.chi_phi_danh_sach', cpKhoangNgay()); }
+  if (!kq) try { kq = await api('vagabond.van_don.chi_phi_danh_sach', cpKhoangNgay()); }
   catch (e) { if (!conMan()) return; frame('Chi phí xăng xe - sửa xe', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   if (!conMan()) return;
   var ds = kq.rows || [];
   var laKt = !!kq.la_ke_toan;
+  var dsXe = kq.xe || [], xeToi = dsXe.filter(function (x) { return x.cua_toi; });
+  if (cpTay.xe == null) cpTay.xe = xeToi.length ? xeToi[0].ma : '';
+  if (cpTay.xe && !dsXe.some(function (x) { return x.ma === cpTay.xe; })) cpTay.xe = '';
 
   var hNgay = kmHangChip(
     [[7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày'], [365, '1 năm']].map(function (x) {
@@ -1177,7 +1234,33 @@ async function scrVdChiPhi() {
     '<span style="color:#9aa1ad">đến</span>' +
     '<input type="date" class="hin" id="cpDen" value="' + h(cpKhoangNgay().den_ngay) + '" max="' + today() + '" style="flex:1;margin:0;min-width:0">' +
     '</div>';
-  var html = '';
+  var html = cpKhoiXe(xeToi);
+
+  var hKhai = '';
+  if (vdLaShipper() || laKt || xeToi.length) {
+    var xeChon = dsXe.filter(function (x) { return x.ma === cpTay.xe; })[0], laSua = (kq.loai_sua || []).indexOf(cpTay.loai) >= 0;
+    hKhai = '<div class="sec">Khai chi phí mới</div>' +
+      '<div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
+      '<div style="display:flex;gap:10px">' + tbiOAnh('cptAnh', cpTay.anh, 'Hoá đơn', 'app tự điền tiền, lít') +
+      (xeChon ? tbiOAnh('cptAnhKm', cpTay.anh_km, 'Đồng hồ km', 'app tự điền số km') : '') + '</div>' +
+      (cpTay.dang_doc ? '<div style="font-size:13.5px;color:#475467">Đang đọc ảnh, bạn vẫn gõ được.</div>'
+        : cpTay.cau_doc ? '<div style="font-size:13.5px;line-height:1.45;color:' + (cpTay.doc_loi ? '#a1201a' : '#05603a') + '">' + h(cpTay.cau_doc) + '</div>' : '') +
+      '<div class="hub" data-t="loai" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Loại chi phí</div><div class="h1">' + h(cpTay.loai) + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
+      (dsXe.length ? '<div class="hub" data-t="xe" style="padding:10px 0;border:none;border-top:1px solid #f1f5f9"><div class="ht"><div class="h2">Xe</div><div class="h1">' +
+        h(xeChon ? xeChon.ten : 'Xe riêng, không theo dõi') + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' : '') +
+      (laSua ? '<div><div style="font-size:13px;color:#4b5563;margin-bottom:6px">Đã làm gì (chọn được nhiều, để máy nhắc lần sau)</div><div style="display:flex;flex-wrap:wrap;gap:7px">' +
+        (kq.hang_muc || []).map(function (x) { return posChipNut('data-cphm="' + h(x) + '"', h(x), (cpTay.hm || []).indexOf(x) >= 0, false, '#0f766e'); }).join('') + '</div></div>' : '') +
+      '<div style="display:flex;gap:10px">' + cpO('cptTien', 'Số tiền (đ)', cpTay.tien, 'data-oso="tien" inputmode="numeric"', 'Ví dụ: 100.000') +
+      (cpTay.loai === 'Đổ xăng' ? cpO('cptLit', 'Số lít', cpTay.lit, 'data-oso="1" inputmode="decimal"', 'trên hoá đơn') : '') + '</div>' +
+      '<div style="display:flex;gap:10px">' + (xeChon ? cpO('cptKm', 'Số km đồng hồ', cpTay.km, 'data-oso="tien" inputmode="numeric"', xeChon.km != null ? 'lần trước ' + money(xeChon.km) : 'Ví dụ: 12.500') : '') +
+      cpO('cptNgay', 'Ngày chi', cpTay.ngay || today(), 'type="date" max="' + today() + '"', '') + '</div>' +
+      cpO('cptNoi', 'Nơi chi', cpTay.noi, '', 'Ví dụ: Petrolimex CHXD 25') +
+      '<div style="display:flex;gap:10px">' + cpO('cptShd', 'Số hoá đơn', cpTay.shd, '', 'nếu có') + cpO('cptGhiChu', 'Ghi chú', cpTay.ghichu, '', 'nếu có') + '</div>' +
+      '<button class="btn" id="cptLuu">' + (cpTay.anh ? 'Gửi duyệt' : '📷 Chụp hoá đơn') + '</button>' +
+      '</div>';
+  }
+  /* Người khai mở màn là để khai: form đứng trước bộ lọc. Người duyệt thì danh sách cần trước. */
+  if (!laKt) html += hKhai;
 
   /* Chip TRANG THAI va chip LOAI CHI: hai hang rieng, giao nhau duoc, moi
      chip deo so khoan cua nhom do. */
@@ -1209,18 +1292,7 @@ async function scrVdChiPhi() {
   if (laKt || isSales()) {
     html += '<button class="btn gh" id="cpXuat" style="margin:0 0 10px">📊 Xuất Excel ' + loc.length + ' khoản</button>';
   }
-
-  if (vdLaShipper() || laKt) {
-    html += '<div class="sec">Khai chi phí mới (chụp kèm hoá đơn Petrolimex, biên lai...)</div>' +
-      '<div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
-      '<div class="hub" data-t="loai" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Loại chi phí</div><div class="h1">' + h(cpTay.loai) + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
-      '<input class="tin" id="cptTien" placeholder="Số tiền (đ)" data-oso="tien" inputmode="numeric" value="' + h(cpTay.tien) + '">' +
-      '<input class="tin" id="cptShd" placeholder="Số hoá đơn / biên lai (nếu có)" value="' + h(cpTay.shd) + '">' +
-      '<input class="tin" id="cptNoi" placeholder="Nơi chi (vd Petrolimex CHXD 25)" value="' + h(cpTay.noi) + '">' +
-      '<input class="tin" id="cptGhiChu" placeholder="Ghi chú" value="' + h(cpTay.ghichu) + '">' +
-      '<button class="btn" id="cptLuu">📷 Chụp hoá đơn và gửi duyệt</button>' +
-      '</div>';
-  }
+  if (laKt) html += hKhai;
 
   html += '<div class="sec">' + (laKt ? 'Tất cả chi phí · bấm vào để duyệt' : 'Chi phí của tôi') + '</div><div class="card">';
   if (!ds.length) html += '<div class="emp" style="padding:20px"><div class="e1">⛽</div><div>Chưa có khoản nào trong khoảng này.</div></div>';
@@ -1229,10 +1301,13 @@ async function scrVdChiPhi() {
     var vn = String(r.ngay || '').split('-').reverse().join('/');
     html += '<div class="hub" data-cp="' + h(r.name) + '"><div class="hi">' + (TTICON[r.trang_thai] || '⏳') + '</div>' +
       '<div class="ht"><div class="h1">' + h(r.loai) + ' · ' + money(r.so_tien) + ' đ</div>' +
-      '<div class="h2">' + vn + ' · ' + h((r.shipper || '').split('@')[0]) + ' · ' + h(r.trang_thai) + (r.so_hoa_don ? ' · HĐ ' + h(r.so_hoa_don) : '') + '</div>' +
+      '<div class="h2">' + vn + ' · ' + h(r.ten_nguoi || (r.shipper || '').split('@')[0]) + ' · ' + h(r.trang_thai) + (r.so_hoa_don ? ' · HĐ ' + h(r.so_hoa_don) : '') + '</div>' +
       (r.nha_cung_cap ? '<div class="h2">' + h(r.nha_cung_cap) + '</div>' : '') +
+      (r.ten_xe ? '<div class="h2">' + h([r.ten_xe, r.so_km != null && r.so_km !== '' ? money(r.so_km) + ' km' : '', r.so_lit ? String(r.so_lit).replace('.', ',') + ' lít' : '', r.hang_muc].filter(Boolean).join(' · ')) + '</div>' : '') +
+      (r.canh_bao || []).map(function (c) { return '<div class="h2" style="color:#7a3306;font-size:13px;line-height:1.4">⚠️ ' + h(c) + '</div>'; }).join('') +
       (r.ghi_chu_duyet ? '<div class="h2" style="color:#b3261e">' + h(r.ghi_chu_duyet) + '</div>' : '') + '</div>' +
-      (r.anh_hoa_don ? '<a href="' + h(r.anh_hoa_don) + '" target="_blank" aria-label="Xem ảnh hoá đơn">📷</a>' : '') + '</div>';
+      '<div style="flex:none">' + (r.anh_hoa_don ? '<a href="' + h(r.anh_hoa_don) + '" target="_blank" aria-label="Xem ảnh hoá đơn" style="flex:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px">📷</a>' : '') +
+      (r.anh_km ? '<a href="' + h(r.anh_km) + '" target="_blank" aria-label="Xem ảnh đồng hồ km" style="flex:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px">🧭</a>' : '') + '</div></div>';
   });
   html += '</div>';
 
@@ -1270,17 +1345,48 @@ async function scrVdChiPhi() {
     } catch (e) { busy(false); baoTin((e && e.message) || 'Xuất Excel lỗi'); }
   };
 
+  var chup = function (kieu, truong) {
+    cpTayDoc(); var f = cpTay;
+    cpChupDoc(kieu, function (u, k, loi) {
+      if (cpTay !== f) return;
+      if (conMo()) cpTayDoc();
+      f[truong] = u; f.dang_doc = loi === 'dang_doc' ? 1 : 0;
+      if (k) {
+        var o = cpDien(f, k);
+        f.doc_loi = o.length ? 0 : 1;
+        f.cau_doc = o.length ? 'App đã điền ' + o.join(', ') + '. Xem lại, sai thì sửa.' : (loi ? 'Không đọc được ảnh, gõ tay các ô. (' + loi + ')' : 'App không đọc thêm được ô nào trên ảnh này, gõ tay phần còn trống.');
+      }
+      ve();
+    });
+  };
+  var conMo = function () { return S.stack[S.stack.length - 1] === scrVdChiPhi; };
+  var ve = function () { if (!conMo()) return; cpGiu = kq; scrVdChiPhi(); };
   b.addEventListener('click', function (e) {
+    if (e.target.closest('#cptAnh')) return chup('hoa_don', 'anh');
+    if (e.target.closest('#cptAnhKm')) return chup('dong_ho', 'anh_km');
+    var hm = e.target.closest('[data-cphm]');
+    if (hm) {
+      cpTayDoc(); var x = hm.getAttribute('data-cphm'), co = (cpTay.hm || []).slice(), vt = co.indexOf(x);
+      if (vt >= 0) co.splice(vt, 1); else co.push(x);
+      cpTay.hm = co; return ve();
+    }
+    var sx = e.target.closest('[data-cpxe]');
+    if (sx) return tbiMo(sx.getAttribute('data-cpxe'));
+    if (e.target.closest('[data-t="xe"]')) {
+      cpTayDoc();
+      return sheet('Chi cho xe nào?', dsXe.map(function (x) { return { value: x.ma, label: x.ten, phu: x.cua_toi ? 'Xe bạn đang giữ' : x.giu ? x.giu + ' đang giữ' : 'Chưa giao ai', icon: '🛵' }; })
+        .concat([{ value: '', label: 'Xe riêng, không theo dõi', phu: 'Không tính vào lịch sử xe của tiệm', icon: '👤' }]), cpTay.xe, function (o) { cpTay.xe = o.value; ve(); });
+    }
     if (e.target.closest('[data-t="loai"]')) {
       cpTayDoc();
-      return sheet('Loại chi phí', (kq.loai_co || []).map(function (t) { return { value: t, label: t, icon: '⛽' }; }), cpTay.loai, function (o) { cpTay.loai = o.value; go(scrVdChiPhi, true); });
+      return sheet('Loại chi phí', (kq.loai_co || []).map(function (t) { return { value: t, label: t, icon: '⛽' }; }), cpTay.loai, function (o) { cpTay.loai = o.value; ve(); });
     }
     var cp = e.target.closest('[data-cp]');
     if (cp && laKt && !e.target.closest('a')) {
       var nm = cp.getAttribute('data-cp');
       return sheet('Xử lý ' + nm, [
         { value: 'duyet', label: 'Duyệt khoản chi này', icon: '👍' },
-        { value: 'hoan_ung', label: 'Đã hoàn ứng (đưa tiền lại shipper)', icon: '✅' },
+        { value: 'hoan_ung', label: 'Đã hoàn ứng (đưa tiền lại nhân viên)', icon: '✅' },
         { value: 'tu_choi', label: 'Từ chối', icon: '⛔' }
       ], null, async function (o) {
         var gc = o.value === 'tu_choi' ? (await hoiNhap('Lý do từ chối?', '') || '') : '';
@@ -1297,20 +1403,21 @@ async function scrVdChiPhi() {
   if (nl) nl.onclick = function () {
     cpTayDoc();
     var tien = parseFloat(cpTay.tien || 0) || 0;
+    if (!cpTay.anh) return chup('hoa_don', 'anh');
     if (tien <= 0) return baoTin('Nhập số tiền đã nhé.');
-    vdChupAnh(async function (blob) {
+    var f = cpTay; busy(true);
+    (async function () {
       try {
-        var nm = await api('vagabond.van_don.tao_chi_phi', { loai: cpTay.loai, so_tien: tien, so_hoa_don: cpTay.shd, nha_cung_cap: cpTay.noi, ghi_chu: cpTay.ghichu });
-        var fu = await vdUpload(blob, 'Chi Phi Shipper', nm, 'anh_hoa_don');
-        await api('vagabond.van_don.gan_anh', { doctype: 'Chi Phi Shipper', name: nm, fieldname: 'anh_hoa_don', file_url: fu });
-        busy(false); toast('Đã gửi, chờ Thu mua/Kế toán duyệt'); cpTay = null;
-      } catch (er) { busy(false); baoTin((er && er.message) || 'Lỗi khi lưu'); }
-      go(scrVdChiPhi, true);
-    });
+        await api('vagabond.van_don.tao_chi_phi', { loai: f.loai, so_tien: tien, ngay: f.ngay || today(), so_hoa_don: f.shd, nha_cung_cap: f.noi, ghi_chu: f.ghichu, file_url: f.anh,
+          xe: f.xe || '', so_km: f.km || '', so_lit: f.lit || '', hang_muc: JSON.stringify(f.hm || []), anh_km: f.anh_km || '' });
+        busy(false); toast('Đã gửi, chờ Thu mua/Kế toán duyệt'); if (cpTay === f) cpTay = null;
+      } catch (er) { busy(false); return baoTin((er && er.message) || 'Lỗi khi lưu'); }
+      if (conMo()) go(scrVdChiPhi, true);
+    })();
   };
 }
 
-var APPVER = '1343';
+var APPVER = '1344';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
