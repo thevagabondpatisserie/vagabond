@@ -461,6 +461,24 @@ def ghim_lai_theo_goc(doc, g):
 	return da
 
 
+def _ma_san_co(doc):
+	"""{(tên hàng, mã)} đã nằm trên tờ TRƯỚC lần lưu này. None: cả lượt do máy điền, đừng học.
+
+	Anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết... làm vào đâu mà cứ sai hoài". Học mọi mã
+	đang nằm trên tờ thì xoá một ghi nhớ sai xong, tờ nháp cũ còn mang mã đó chỉ cần lưu lại là ghi
+	nhớ sai sống dậy; mã máy tự điền lúc dựng tờ cũng tự thành "đã có người chọn"."""
+	flags = getattr(doc, "flags", None)
+	if flags is not None and flags.get("vgb_may_dien_ma"):
+		return None
+	lay = getattr(doc, "get_doc_before_save", None)
+	if not callable(lay):
+		return set()
+	truoc = lay()
+	if truoc is None:
+		return None
+	return {(khoa_ten(ten_ncc_cua_dong(d)), str(d.get("item_code") or "").strip()) for d in truoc.get("items") or []}
+
+
 def hoc_ma_hang(doc, g):
 	"""Ghi nhớ mã hàng người gõ tay vào bảng ánh xạ. Trả số dòng đã nhớ.
 
@@ -478,6 +496,8 @@ def hoc_ma_hang(doc, g):
 
 	Chỉ học từ dòng có tên KHỚP một dòng của bản gốc, để không bao giờ học
 	nhầm từ dòng bù chênh lệch do chính máy thêm vào.
+
+	v1337: và chỉ học mã NGƯỜI VỪA CHỌN trong lần lưu này (xem `_ma_san_co`).
 	"""
 	mst = (g.get("mst_doi_tac") or "").split("-")[0]
 	if not mst:
@@ -501,9 +521,14 @@ def hoc_ma_hang(doc, g):
 	for d in doc.get("items") or []:
 		if str(d.get("item_code") or "").strip():
 			ma_theo_ten.setdefault(khoa_ten(ten_ncc_cua_dong(d)), set()).add(d.get("item_code"))
+	san_co = _ma_san_co(doc)
+	if san_co is None:
+		return 0
 	da = 0
 	for d in doc.get("items") or []:
 		ma = str(d.get("item_code") or "").strip()
+		if (khoa_ten(ten_ncc_cua_dong(d)), ma) in san_co:
+			continue
 		ten = ten_goc.get(khoa_ten(ten_ncc_cua_dong(d)))
 		if not (ma and ten) or ma == in_tang.MA or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:
 			continue

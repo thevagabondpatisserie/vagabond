@@ -56,6 +56,26 @@ def _dien_ma():
 		[(a, 10.0, 1000.0, p.items[0].name, ten)])
 	la("vẫn nháp, không dòng sổ cái", (hd.docstatus, len(nen.so_cai_cua(hd)), flt(hd.total)), (0, 0, 10000.0))
 
+	# Ghi nhớ trỏ nhầm món: số lượng, tiền không khớp phiếu nào của món đó thì không lưu mã lên tờ.
+	sai = ten + " nhớ nhầm"
+	_pn(ct, ncc, kho, [(b, 3, 1000)], ngay)
+	h3 = _hd(ncc, [(b, 8, 1000)], ngay)
+	_bo_ma(h3, sai, mst)
+	_nho(mst, sai, b)
+	la("nhớ nhầm món: không nối, dòng vẫn trống", (khong_nem("không ném", lambda: cp.tu_noi([h3.name])), _noi_vao(h3),
+		frappe.db.get_value("Purchase Invoice Item", {"parent": h3.name}, "item_code") or ""), ([], [""], ""))
+
+	# Ghi nhớ biến hàng thành phí không qua kho: không phiếu nào kiểm được, không được lọt theo dòng kia.
+	phi, sai = _mon(), ten + " nhớ thành phí"
+	frappe.db.set_value("Item", phi, "is_stock_item", 0)
+	frappe.clear_document_cache("Item", phi)
+	_pn(ct, ncc, kho, [(a, 4, 1000)], ngay)
+	h4 = _hd(ncc, [(b, 9, 1000), (a, 4, 1000)], ngay)
+	_bo_ma(h4, sai, mst)
+	_nho(mst, sai, phi)
+	la("nhớ hàng thành phí: không nối", (khong_nem("không ném", lambda: cp.tu_noi([h4.name])), _noi_vao(h4),
+		[x.item_code or "" for x in frappe.get_doc("Purchase Invoice", h4.name).items]), ([], [""], ["", a]))
+
 	ten2 = ten + " hai món"
 	_pn(ct, ncc, kho, [(b, 7, 1000)], ngay)
 	h2 = _hd(ncc, [(b, 7, 1000)], ngay)
@@ -64,6 +84,72 @@ def _dien_ma():
 	_nho(mst + "-001", ten2, b)
 	la("đang nhớ hai món: để người chọn", (khong_nem("không ném", lambda: cp.tu_noi([h2.name])), _noi_vao(h2),
 		frappe.db.get_value("Purchase Invoice Item", {"parent": h2.name}, "item_code") or ""), ([], [""], ""))
+
+
+@ca("v1337 thật, thử phá: hai hoá đơn giống hệt chỉ một tờ vào phiếu; dừng hay hỏng giữa chừng thì tờ trở về nguyên trạng; chạy lại không nối thêm")
+def _pha():
+	from unittest import mock
+
+	ct = cong_ty()
+	kho, _tk = _kho_rieng(ct, "1337P")
+	ngay = add_days(today(), -2)
+	ncc, a = _ncc(), _mon()
+	p = _pn(ct, ncc, kho, [(a, 10, 1000)], ngay)
+	h1, h2 = _hd(ncc, [(a, 10, 1000)], ngay), _hd(ncc, [(a, 10, 1000)], ngay)
+	la("hai tờ giống hệt, một phiếu: nối đúng một tờ", [x["phieu"] for x in cp.tu_noi([h1.name, h2.name])], [[p.name]])
+	la("chạy lại hai lượt: không nối thêm", (cp.tu_noi([h1.name, h2.name]), cp.tu_noi([h2.name, h1.name])), ([], []))
+	la("phiếu chỉ nằm trên một tờ", sorted(_noi_vao(h1) + _noi_vao(h2)), ["", p.name])
+
+	ncc, a = _ncc(), _mon()
+	mst, ten = "0312345688", "Hàng giả 1337 phá " + frappe.generate_hash(length=6)
+	p = _pn(ct, ncc, kho, [(a, 6, 1000)], ngay)
+	hd = _hd(ncc, [(a, 6, 1000)], ngay)
+	_bo_ma(hd, ten, mst)
+	_nho(mst, ten, a)
+
+	def to():
+		d = frappe.db.get_value("Purchase Invoice Item", {"parent": hd.name}, ["item_code", "pr_detail"], as_dict=1)
+		return d.item_code or "", d.pr_detail or ""
+	# Lúc này mã điền sẵn đã lưu xuống: bước nối báo còn vướng, rồi bước nối ném lỗi.
+	with mock.patch.object(dc, "_noi", return_value={"chan_ghi_so": [{"cau": "giả"}]}) as vuong:
+		la("còn vướng: không nối, dòng vẫn trống", (cp.tu_noi([hd.name]), vuong.call_count, to()), ([], 1, ("", "")))
+	with mock.patch.object(dc, "_noi", side_effect=ValueError("lỗi giả của ca kiểm")):
+		la("hỏng giữa chừng: không ném, dòng vẫn trống", (khong_nem("không ném", lambda: cp.tu_noi([hd.name])), to()), ([], ("", "")))
+	la("hết lỗi thì lượt sau nối bù", ([x["phieu"] for x in cp.tu_noi([hd.name])], to()), ([[p.name]], (a, p.items[0].name)))
+
+
+@ca("v1337 thật: xoá món sai khỏi ghi nhớ thì bảng học cũ không kéo về; lưu lại tờ còn mã sai không học lại; người đổi món thì học")
+def _khong_song_lai():
+	from unittest import mock
+
+	from vagabond import dung_lai_hddt as dl, minvoice_chung_tu as mc
+
+	ngay = add_days(today(), -2)
+	ncc, sai, dung_mon = _ncc(), _mon(), _mon()
+	mst, ten = "0312345677", "Hàng giả 1337 xoá " + frappe.generate_hash(length=6)
+	ax = _nho(mst, ten, sai)
+	dvt = frappe.db.get_value("Item", sai, "stock_uom")
+	x = {"ten": ten, "ma": None, "dvt": dvt}
+	la("đang nhớ", mc._tra_ma_hang(dict(x), mst, ncc)[0], sai)
+	if frappe.db.exists("DocType", "Anh Xa Mat Hang NCC"):
+		_luu(frappe.get_doc(dict(doctype="Anh Xa Mat Hang NCC", nha_cung_cap=ncc, ten_hang_ncc=ten, ma_hang=sai)))
+	frappe.db.set_value("MInvoice NCC Map", ax.name, "item_code", "")
+	la("xoá rồi: để trống", mc._tra_ma_hang(dict(x), mst, ncc)[0], None)
+
+	hd = _hd(ncc, [(sai, 5, 1000)], ngay)
+	frappe.db.set_value("Purchase Invoice Item", hd.items[0].name, "ten_hang_ncc", ten, update_modified=False)
+	g = {"mst_doi_tac": mst, "chi_tiet": [{"ten": ten, "tchat": "1", "sluong": 5, "dgia": 1000, "dvtinh": dvt}]}
+
+	def luu(ma=None):
+		d = frappe.get_doc("Purchase Invoice", hd.name)
+		if ma:
+			d.items[0].item_code = ma
+		d.flags.ignore_permissions = True
+		with mock.patch.object(dl, "dong_bo_luc_luu", lambda doc, method=None: dl.hoc_ma_hang(doc, g)):
+			d.save()
+		return frappe.db.get_value("MInvoice NCC Map", ax.name, "item_code") or ""
+	la("lưu lại tờ còn mã sai: không học", luu(), "")
+	la("người đổi sang món đúng: học", luu(dung_mon), dung_mon)
 
 
 @ca("v1337 thật: phiếu nhập cách hoá đơn 31 ngày không tự nối mà vẫn được tích sẵn; cách 30 ngày thì nối")

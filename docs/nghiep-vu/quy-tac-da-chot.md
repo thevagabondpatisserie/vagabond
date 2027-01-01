@@ -301,6 +301,10 @@
   ghi sổ. Phiếu nhập cách hoá đơn quá 30 ngày thì không tự nối (`chon_phieu_nhap.CACH_TOI_DA`).
 - "Chưa có hoá đơn" đếm theo SỐ LƯỢNG còn lại (`chon_phieu_nhap.phieu_con_hang`, `phan_da_hoa_don`), không đếm theo `per_billed` vì ô đó tính theo
   tiền. Trước khi báo thiếu hoá đơn phải tìm cả tờ nháp và tờ đã ghi sổ mà mất nối.
+- (anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết") Ánh xạ tên hàng chỉ lấy từ người đã chọn. Lượt tự nối
+  chỉ lưu mã lấy từ ghi nhớ khi cả tờ khớp lượng và tiền với phiếu nhập của đúng mã đó; mã không qua kho thì để người chọn.
+  Ghi nhớ chỉ học khi người vừa chọn hoặc đổi món, không học mã máy điền hay mã có sẵn trên tờ. Ghi nhớ đã xoá món thì
+  để trống cho tới khi có người chọn lại, không lấy từ bảng học cũ (Anh Xa Mat Hang NCC).
 
 ## Chat tư vấn khách: thông báo, đầu màn, công ty của khách (anh Việt 25/12/2026, v1059)
 - Khách nhắn thì báo người có vai Sales, không làm loãng loại khác: chờ quá 2 phút mới báo, gộp một thông báo, cách nhau 10 phút, từ 7 giờ tới 22 giờ, mỗi người tự tắt riêng được. Một nguồn `chuong_chat.py`.

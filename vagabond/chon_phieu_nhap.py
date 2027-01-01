@@ -365,7 +365,9 @@ def gan_ma_da_hoc(doc):
 			# Một tên đang nhớ nhiều món, hoặc chưa rõ quy cách: để người chọn.
 			frappe.clear_last_message()
 			continue
-		if not ma:
+		# Mã không qua kho thì không có phiếu nhập nào để đối chiếu: một ghi nhớ sai biến hàng
+		# thành phí sẽ lọt qua. Để người chọn.
+		if not ma or dc._khong_qua_kho(ma):
 			continue
 		d.item_code, d.uom, d.conversion_factor = ma, dvt, hs
 		d.stock_uom = frappe.db.get_value("Item", ma, "stock_uom")
@@ -397,10 +399,10 @@ def noi_mot(ten):
 	dieu = dc._dieu_chinh(ten)
 	if dieu.get("la_dieu_chinh") or dieu.get("cac_to") or dc._ho_so_chi_theo_hd([ten]):
 		return []
-	if gan_ma_da_hoc(doc):
-		doc.flags.ignore_permissions = True
-		doc.save()
-		doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
+	# Mã lấy từ ghi nhớ mới nằm trên tay, chưa lưu. Ghi nhớ nạp hàng loạt lúc đầu có chỗ sai
+	# (anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết"), nên chỉ tin khi cả tờ khớp
+	# lượng và tiền với phiếu nhập của đúng mã đó; không khớp thì dòng vẫn trống cho người chọn.
+	da_dien = gan_ma_da_hoc(doc)
 	hang = []
 	for d in doc.items:
 		# Chưa gắn mã, hay mã do máy đoán mà chưa ai chốt: để người xem.
@@ -426,6 +428,12 @@ def noi_mot(ten):
 				tien_pn[m] = tien_pn.get(m, 0.0) + t
 	if not khop_tien(tien_hd, tien_pn, dc.NGUONG_LECH):
 		return []
+	if da_dien:
+		doc.flags.ignore_permissions = True
+		doc.flags.vgb_may_dien_ma = True
+		doc.save()
+		doc = frappe.get_doc("Purchase Invoice", ten, for_update=True)
+		hang = [d for d in doc.items if not dc._khong_qua_kho(d.item_code)]
 	kho_hang = {id(d) for d in hang}
 	frappe.flags.vgb_may_noi = True
 	try:
@@ -506,6 +514,9 @@ def _tu_noi(chi_ten, ncc):
 		frappe.db.savepoint(moc)
 		try:
 			phieu = noi_mot(d["name"])
+			if not phieu:
+				# Dừng sau khi đã lưu mã điền sẵn hay đã nối dở: trả tờ về nguyên trạng.
+				frappe.db.rollback(save_point=moc)
 		except Exception:
 			frappe.db.rollback(save_point=moc)
 			frappe.clear_messages()

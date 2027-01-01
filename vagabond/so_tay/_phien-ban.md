@@ -15,7 +15,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Máy tự nối phiếu nhập với hoá đơn mua
 - Hàng về chưa có hoá đơn: xem ở đâu
 Mới: Hoá đơn mua vừa về hoặc Kho vừa ghi sổ phiếu nhập thì hệ thống nối ngay nếu khớp đủ số lượng và tiền, không chờ nhịp mỗi giờ. Kế toán vẫn là người ghi sổ. | Máy tự nối phiếu nhập với hoá đơn mua
-Mới: Gắn mã hàng một lần, các hoá đơn khác của nhà cung cấp có cùng tên hàng được điền mã theo. | Máy tự nối phiếu nhập với hoá đơn mua
+Mới: Gắn mã hàng một lần, hoá đơn khác có cùng tên hàng được điền mã theo nếu khớp phiếu nhập của đúng món đó. Không khớp thì để trống cho Thu mua chọn. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Hệ thống chỉ nhớ món cho một tên hàng khi có người chọn. Ghi nhớ sai đã xoá thì không tự quay lại. | Máy tự nối phiếu nhập với hoá đơn mua
 Sửa: Phiếu nhập cách hoá đơn quá 30 ngày chỉ được gợi ý, không tự nối. | Máy tự nối phiếu nhập với hoá đơn mua
 Sửa: Tắt tin Zalo phiếu nhập quá 3 ngày chưa có hoá đơn. Phiếu đủ hoá đơn mà giá rẻ hơn không còn bị đếm là thiếu. | Hàng về chưa có hoá đơn: xem ở đâu
 Việc Kế toán / Thu mua: Mở Đối chiếu mua, nhóm Chờ ghi sổ là các tờ hệ thống đã nối. Kế toán kiểm rồi ghi sổ. Tờ còn lại xem phiếu đã tích sẵn, đúng thì bấm nối. | Máy tự nối phiếu nhập với hoá đơn mua

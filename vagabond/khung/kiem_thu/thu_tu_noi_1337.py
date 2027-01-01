@@ -133,6 +133,108 @@ def _nhac():
 		la("lỗi thì ghi lại, không ném", (len(bao), len(loi)), (1, 1))
 
 
+@ca("v1337 ghi nhớ sai: mã máy vừa điền chỉ được lưu khi cả tờ khớp; mã không qua kho thì không điền")
+def _ghi_nho_sai():
+	from vagabond import dung_lai_hddt, minvoice_chung_tu as mc
+
+	luu = []
+
+	class To(types.SimpleNamespace):
+		def get(self, k, m=None):
+			return getattr(self, k, m)
+
+		def save(self):
+			luu.append([d.item_code for d in self.items])
+
+	class Dong(types.SimpleNamespace):
+		def get(self, k, m=None):
+			return getattr(self, k, m)
+
+	def to():
+		return To(name="HD-GIẢ", docstatus=0, supplier="NCC GIẢ", posting_date="2027-01-01", custom_minvoice_id="X", flags=types.SimpleNamespace(),
+			items=[Dong(name="d1", idx=1, item_code="", item_name="Hàng giả", ten_hang_ncc="Hàng giả", qty=5, uom="Kg", conversion_factor=1, amount=5000)])
+	doc = [to()]
+	fr = types.SimpleNamespace(get_doc=lambda *a, **k: doc[0], ValidationError=ValueError, clear_last_message=lambda: None,
+		db=types.SimpleNamespace(get_value=lambda *a, **k: "Kg"), flags=types.SimpleNamespace())
+	with um.patch.object(cp, "frappe", fr), um.patch.object(cp, "nowdate", lambda: "2027-01-01"), \
+			um.patch.object(dc, "_mst_cua_to", lambda d: "0000000000"), um.patch.object(dc, "_dieu_chinh", lambda t: {}), \
+			um.patch.object(dc, "_ho_so_chi_theo_hd", lambda t: {}), um.patch.object(dc, "_khong_qua_kho", lambda ma: ma == "PHI"), \
+			um.patch.object(dung_lai_hddt, "ten_ncc_cua_dong", lambda d: d.ten_hang_ncc), um.patch.object(cp, "phieu_con_hang", lambda n: {}), \
+			um.patch.object(cp, "_dang_giu", lambda *a: set()), um.patch.object(cp, "bang_ma", lambda *a: {}), \
+			um.patch.object(cp, "cham", lambda *a: ([], {"phieu": []})), um.patch.object(cp, "duoc_tu_noi", lambda *a: False):
+		with um.patch.object(mc, "_tra_ma_hang", lambda *a: ("MON-SAI", "Kg", 1)):
+			la("điền trên tay", (cp.noi_mot("HD-GIẢ"), doc[0].items[0].item_code), ([], "MON-SAI"))
+			la("không khớp thì không lưu", luu, [])
+		doc[0] = to()
+		with um.patch.object(mc, "_tra_ma_hang", lambda *a: ("PHI", "Kg", 1)):
+			la("mã không qua kho: để trống", (cp.noi_mot("HD-GIẢ"), doc[0].items[0].item_code, luu), ([], "", []))
+
+
+@ca("v1337 thử phá: không nối được thì tờ trở về nguyên trạng, mã điền dở không ở lại")
+def _lui_dang_do():
+	viec = []
+	db = types.SimpleNamespace(has_column=lambda *a: True, savepoint=lambda m: viec.append("mốc"), commit=lambda: viec.append("commit"),
+		rollback=lambda save_point=None: viec.append("lùi" if save_point else "lùi hết"))
+	def get_all(dt, **k):
+		if dt == "Purchase Invoice":
+			return [{"name": n, "supplier": "NCC GIẢ", "posting_date": "2027-01-01"} for n in ("HD-HỎNG", "HD-KHÔNG", "HD-ĐƯỢC")]
+		return [{"parent": n, "item_code": "A", "item_name": "A", "qty": 1, "amount": 1, "pr_detail": ""} for n in ("HD-HỎNG", "HD-KHÔNG", "HD-ĐƯỢC")]
+	fr = types.SimpleNamespace(db=db, get_all=get_all, generate_hash=lambda length=8: "x", clear_messages=lambda: None,
+		get_traceback=lambda: "", log_error=lambda *a, **k: viec.append("ghi lỗi"))
+
+	def noi(ten):
+		viec.append(ten)
+		if ten == "HD-HỎNG":
+			raise ValueError("giả")
+		return ["PN-GIẢ"] if ten == "HD-ĐƯỢC" else []
+	with um.patch.object(cp, "frappe", fr), um.patch.object(cp, "nowdate", lambda: "2027-01-01"), um.patch.object(cp, "_co_huy", lambda: False), \
+			um.patch.object(cp, "phieu_con_hang", lambda n: {"NCC GIẢ": [{"dong": [{"item_code": "A", "con_ngoai": 1}]}]}), \
+			um.patch.object(cp, "bang_ma", lambda *a: {}), um.patch.object(cp, "_ten_da_hoc", lambda t: set()), um.patch.object(cp, "noi_mot", noi):
+		ra = cp._tu_noi(None, None)
+	la("chỉ tờ nối được mới tính", ra, [{"hd": "HD-ĐƯỢC", "phieu": ["PN-GIẢ"]}])
+	la("tờ hỏng, tờ không nối đều lùi; lỗi ghi sau khi lùi", viec, ["mốc", "HD-HỎNG", "lùi", "ghi lỗi", "commit",
+		"mốc", "HD-KHÔNG", "lùi", "commit", "mốc", "HD-ĐƯỢC", "commit"])
+
+
+@ca("v1337 ghi nhớ sai đã xoá thì không sống lại: không lấy từ bảng học cũ, không học mã đang nằm sẵn trên tờ hay mã máy điền")
+def _xoa_khong_song_lai():
+	from vagabond import dung_lai_hddt as dl, minvoice_chung_tu as mc, quy_cach_ncc as qc
+
+	def tra(bang):
+		fr = types.SimpleNamespace(db=types.SimpleNamespace(exists=lambda *a: True,
+			get_value=lambda dt, *a: "MON-CU" if dt == "Anh Xa Mat Hang NCC" else None))
+		with um.patch.object(mc, "frappe", fr), um.patch.object(qc, "_anh_xa", lambda mst, truong, gt: bang if truong == "ten_ncc" else []), \
+				um.patch.object(mc, "quy_doi_theo_ma", lambda *a: ("Kg", 1)):
+			return mc._tra_ma_hang({"ten": "Hàng giả", "ma": None, "dvt": "Kg"}, "0000000000", "NCC GIẢ")
+	la("đã xoá món: để trống, không lấy món cũ", tra([types.SimpleNamespace(item_code="")]), (None, "Kg", 1))
+	la("tên chưa từng ghi ở bảng chính: vẫn dùng bảng cũ", tra([]), ("MON-CU", "Kg", 1))
+
+	class To(dict):
+		pass
+
+	def to(ma, truoc=None, may=0):
+		t = To(items=[{"item_code": ma, "ten_hang_ncc": "Hàng giả"}])
+		t.flags = {"vgb_may_dien_ma": may}
+		t.get_doc_before_save = lambda: truoc
+		return t
+	cu = {"items": [{"item_code": "MON-SAI", "ten_hang_ncc": "Hàng giả"}]}
+	trong = {"items": [{"item_code": "", "ten_hang_ncc": "Hàng giả"}]}
+	g = {"mst_doi_tac": "0000000000", "chi_tiet": [{"ten": "Hàng giả", "tchat": "1"}]}
+
+	def hoc(t):
+		ghi = []
+		fr = types.SimpleNamespace(db=types.SimpleNamespace(get_value=lambda dt, k, o=None: "AX" if isinstance(k, dict) else "",
+			set_value=lambda dt, ten, v: ghi.append(v["item_code"])), get_meta=lambda dt: types.SimpleNamespace(has_field=lambda f: False))
+		with um.patch.object(dl, "frappe", fr):
+			dl.hoc_ma_hang(t, g)
+		return ghi
+	la("lưu lại tờ nháp cũ còn mã sai: không học lại", hoc(to("MON-SAI", cu)), [])
+	la("máy vừa dựng tờ: không học", hoc(to("MON-SAI")), [])
+	la("máy vừa điền mã: không học", hoc(to("MON-SAI", trong, 1)), [])
+	la("người vừa chọn cho dòng trống: học", hoc(to("MON-DUNG", trong)), ["MON-DUNG"])
+	la("người đổi mã sai sang mã đúng: học", hoc(to("MON-DUNG", cu)), ["MON-DUNG"])
+
+
 @ca("v1337 nối dây: ba móc có thật, móc cũ còn nguyên; tin phiếu nhập chưa có hoá đơn đã gỡ hết")
 def _day():
 	g = {"__file__": os.path.join(GOI, "hooks.py")}
