@@ -90,15 +90,20 @@ def _nhieu_diem():
 @ca("v1340 thật: mã trùng thì hỏi rồi mới ghép; đơn đã đối soát, đã huỷ không ghi được và không bị đổi tiền; người sau bấm với màn cũ thì hỏi lại")
 def _chan():
 	ngay, sales = str(add_days(nowdate(), NGAY_XA + 1)), _nguoi("Sales User")
-	a, b, c, h = [_don("E%d" % i, ngay, trang_thai="Huỷ" if i == 3 else "Chờ giao") for i in range(4)]
+	a, b, c, h, d = [_don("E%d" % i, ngay, trang_thai="Huỷ" if i == 3 else "Chờ giao") for i in range(5)]
 
 	def lam():
 		_luu(a, [(a, 0)], ma="GIA1340B", tra=60000)
-		kq = _luu(b, [(b, 0)], ma="gia1340b", tra=60000)
+		kq = _luu(b, [(b, 0)], ma="gia-1340.b", tra=60000)
 		la("hỏi trước khi ghép, chưa ghi", ([x["k"].split(":")[0] for x in kq["hoi"]], _o(b, "booking_id", "phi_giao")), (["gop"], ["", ""]))
-		_luu(b, [(b, 0)], ma="GIA1340B", tra=60000, dong_y=[x["k"] for x in kq["hoi"]])
+		_luu(b, [(b, 0)], ma="gia-1340.b", tra=60000, dong_y=[x["k"] for x in kq["hoi"]])
 		la("ghép: chia đều, không tính hai lần", _phi(a, b), [30000, 30000])
-		la("một mã là một cuốc khi sao kê về", [(x["ma"], x["tong"], sorted(x["don"])) for x in cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)], [("GIA1340B", 60000, sorted([a, b]))])
+		la("một mã là một cuốc khi sao kê về", [(x["ma"], x["tong"], sorted(x["don"])) for x in cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)], [("GIA-1340.B", 60000, sorted([a, b]))])
+		x = frappe.get_doc("Van Don", d)
+		x.update({"kenh": "Ahamove", "booking_id": "gia-1340-x"})
+		x.flags.ignore_permissions = True
+		x.save()
+		_nem("mã của xe gọi từ hệ thống, gõ khác dấu gạch", lambda: _luu(c, [(c, 0)], ma="GIA1340X", tra=1000), "đã gọi từ hệ thống")
 		_nem("đơn huỷ", lambda: _luu(h, [(h, 0)], ma="GIA1340C", tra=1000), "đã huỷ")
 		cu = {c: chong_nham.thay_cua(frappe.db.get_value("Van Don", c, list(chong_nham.O_THAY), as_dict=True))}
 		_luu(c, [(c, 0)], ma="GIA1340D", tra=10000)

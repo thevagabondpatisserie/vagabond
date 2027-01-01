@@ -46,7 +46,7 @@ Mã chuyến phải đủ từng ký tự; không đọc rõ thì để rỗng. 
 
 def chuan_ma(v):
 	"""Mã cuốc để lưu: viết hoa, bỏ khoảng trắng và dấu # người chép kèm. THUẦN."""
-	return re.sub(r"[^A-Z0-9_\-./]", "", str(v or "").upper())[:60]
+	return re.sub(r"[^A-Z0-9_\-./]", "", str(v or "").upper())[:60] if khoa_ma(v) else ""
 
 
 def khoa_ma(v):
@@ -593,6 +593,19 @@ def chia_lai(nhom):
 		frappe.db.set_value("Van Don", ten, "phi_giao", phi)
 
 
+def cung_ma(ma, khoa=False):
+	"""Mọi đơn mang mã cuốc này, so theo khoa_ma như lúc nối sao kê: GIA-123 và GIA123 là một.
+
+	Không lọc theo hãng: cùng mã mà khác hãng thường là chọn nhầm hãng, màn hỏi người bấm trước khi ghép.
+	booking_id: xe gọi từ trước khi có ô khoa_cuoc."""
+	ra = {}
+	for o, v in (("khoa_cuoc", khoa_ma(ma)), ("booking_id", ma)):
+		if v:
+			for d in frappe.db.sql("select name, ma_don, cuoc_ngoai, kenh from `tabVan Don` where %s = %%s order by name%s" % (o, " for update" if khoa else ""), (v,), as_dict=True):
+				ra[d.name] = d
+	return [ra[k] for k in sorted(ra)]
+
+
 @frappe.whitelist(methods=["POST"])
 def luu(name, du=None, thay=None):
 	"""Ghi một cuốc xe đặt ở app của hãng cho đơn này và các đơn đi chung.
@@ -615,7 +628,7 @@ def luu(name, du=None, thay=None):
 	nhom_cu = frappe.db.get_value("Van Don", name, "cuoc_ngoai")
 	dinh = set(ten) | set(frappe.get_all("Van Don", filters={"cuoc_ngoai": nhom_cu}, pluck="name") if nhom_cu else [])
 	if y["ma"]:
-		dinh |= set(frappe.get_all("Van Don", filters={"booking_id": y["ma"]}, pluck="name"))
+		dinh |= {d.name for d in cung_ma(y["ma"])}
 	docs = {t: frappe.get_doc("Van Don", t, for_update=True) for t in sorted(dinh)}
 	nhom = docs[name].get("cuoc_ngoai") or ""
 	# Đọc lại thành viên SAU khoá: trong lúc chờ khoá, người trước có thể vừa thêm đơn vào cuốc.
@@ -635,7 +648,7 @@ def luu(name, du=None, thay=None):
 		can_hoi("doi", nay, cau_da_doi([d.as_dict() for d in nay], ten))
 	if y["ma"]:
 		# Đọc có khoá theo chỉ mục: hai người cùng ghi một mã cho hai đơn khác nhau thì chỉ một người ghi được trước.
-		trung = frappe.db.sql("select name, ma_don, cuoc_ngoai, kenh from `tabVan Don` where booking_id = %s for update", (y["ma"],), as_dict=True)
+		trung = cung_ma(y["ma"], khoa=True)
 		la_khac = [d for d in trung if d.name not in ten and not (nhom and d.cuoc_ngoai == nhom)]
 		if any(not d.cuoc_ngoai for d in la_khac):
 			frappe.throw("Mã %s là cuốc đã gọi từ hệ thống cho đơn %s. Kiểm lại mã trên app của hãng." % (y["ma"], la_khac[0].ma_don or la_khac[0].name))
@@ -672,7 +685,7 @@ def luu(name, du=None, thay=None):
 	if xe:
 		can_hoi("xe", xe, "Đơn %s đã gọi xe từ hệ thống (%s). Chỉ ghi đè khi chuyến đó đã huỷ bên app của hãng." % (", ".join(d.ma_don or d.name for d in xe), ", ".join(d.booking_id for d in xe)))
 	# Nhóm của chính mã này đã hỏi ở câu gop, không hỏi lần hai.
-	khac = [d for d in chon if d.get("cuoc_ngoai") and d.cuoc_ngoai != nhom and not (y["ma"] and d.booking_id == y["ma"])]
+	khac = [d for d in chon if d.get("cuoc_ngoai") and d.cuoc_ngoai != nhom and not (y["ma"] and khoa_ma(d.booking_id) == khoa_ma(y["ma"]))]
 	if khac:
 		can_hoi("chuyen", khac, "Đơn %s đang nằm trong cuốc khác. Chuyển sang cuốc này và chia lại cước cuốc cũ?" % ", ".join(d.ma_don or d.name for d in khac))
 	if hoi:

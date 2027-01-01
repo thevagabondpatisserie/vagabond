@@ -274,8 +274,34 @@ def _():
 	for a, b in (("12 Nguyễn Thị Minh Khai", "12 Nguyễn Thị Thập"), ("12 Nguyễn Văn Cừ, Phường 1", "12 Nguyễn Văn Linh, Phường 1"), ("12 Lê Văn Sỹ", "12 Lê Văn"), ("12 Đường số 7", "12 Đường số 9"),
 			("12 Trần Hưng Đạo", "12 Trần Hưng"), ("Tầng 5, 12 Lê Lợi", "Tầng 5, 14 Lê Lợi"), ("Tầng 5", "Tầng 5")):
 		la("khác nơi: %s | %s" % (a, b), g(a, b), (False, False))
-	for a, b in (("12 Nguyễn Thị Minh Khai, P. Bến Thử, Q.1", "12 Đ. Nguyễn Thị Minh Khai Phường Bến Thử"), ("12 Đường số 7, Quận 2", "12 Đường Số 7"), ("Tầng 5, 12 Lê Lợi, Q1", "12 Lê Lợi"),
+	for a, b in (("12 Nguyễn Thị Minh Khai, P. Bến Thử, Q.1", "12 Đ. Nguyễn Thị Minh Khai Phường Bến Thử"), ("12 Đường số 7, Quận 2", "12 Đường Số 7"), ("Tầng 5, 12 Lê Lợi, Q1", "12 Lê Lợi"), ("Tầng 5 12 Lê Lợi", "12 Lê Lợi"),
 			("12 Lê Lợi P3 Q1", "12 lê lợi"), ("12 Thành Thái, Quận 10", "12 Thành Thái Thành phố Hồ Chí Minh"), ("1 / 2 Lê Lợi", "1/2 Lê Lợi")):
 		la("cùng nơi: %s | %s" % (a, b), g(a, b), (True, True))
 	don = [dict(DON[0], name="A", dia_chi="12 Nguyễn Thị Minh Khai"), dict(DON[1], name="B", dia_chi="12 Nguyễn Thị Thập")]
 	la("điểm của A không kéo B", [(x["don"], x["gan"]) for x in cn.khop_diem([_d(dia_chi="12 Nguyễn Thị Minh Khai"), _d(dia_chi="12 Nguyễn Thị Định")], don, "A")], [(["A"], []), ([], ["B"])])
+
+
+@ca("v1340 một mã cuốc gõ khác dấu gạch là một cuốc, cùng luật với lúc nối sao kê; mã toàn dấu thì như để trống, KHÔNG dính đơn nào")
+def _():
+	import inspect
+	import types
+
+	kho = [types.SimpleNamespace(name=t, booking_id=m, khoa_cuoc=k) for t, m, k in (("A", "GIA-123456", "GIA123456"), ("B", "GIA123456", "GIA123456"), ("CU", "GIA.123456", ""), ("TRONG", "", ""), ("K", "GIA-999", "GIA999"))]
+	hoi = []
+
+	def sql(cau, v, as_dict=False):
+		hoi.append(cau)
+		o = "khoa_cuoc" if "where khoa_cuoc = %s" in cau else "booking_id"
+		return [d for d in kho if getattr(d, o) == v[0]]
+	cu = cn.frappe.db
+	cn.frappe.db = types.SimpleNamespace(sql=sql)
+	try:
+		la("gõ khác dấu", [[d.name for d in cn.cung_ma(m)] for m in ("GIA123456", "GIA-123.456", "GIA.123456", "GIA888", "", "-.-")], [["A", "B"], ["A", "B"], ["A", "B", "CU"], [], [], []])
+		la("chưa khoá khi chỉ xem", [c for c in hoi if "for update" in c], [])
+		del hoi[:]
+		cn.cung_ma("GIA1", khoa=True)
+		la("khoá cả hai lượt đọc", [c.endswith("for update") for c in hoi], [True, True])
+	finally:
+		cn.frappe.db = cu
+	la("mã toàn dấu", [cn.chuan_ma(m) for m in ("-", "#./", "gia-1")], ["", "", "GIA-1"])
+	la("lưu cuốc không tự so mã kiểu khác", ["booking_id = %s" in inspect.getsource(cn.luu), "booking_id == y" in inspect.getsource(cn.luu)], [False, False])

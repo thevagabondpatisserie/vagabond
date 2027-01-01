@@ -16,6 +16,7 @@ class VanDon(Document):
 		from vagabond import cuoc_ngoai
 
 		cuoc_ngoai.roi_cuoc(self)
+		self.khoa_cuoc = cuoc_ngoai.khoa_ma(self.booking_id)
 
 	def on_update(self):
 		from vagabond import cuoc_ngoai
