@@ -27,7 +27,8 @@ Không gọi thẳng hàm danh sách của màn với `day_du=1`: mỗi hàm nh�
 tham số khác nhau, có hàm còn ép trần 500 dòng. Mỗi màn khai MỘT adapter
 `xuat_*(**loc)` trong chính mô đun của nó. Adapter tự kiểm quyền bằng đúng
 cổng quyền của màn, tự chọn những khoá lọc nó hiểu, bỏ qua khoá lạ, và lấy
-ĐỦ dòng. Trả về (tên tệp, cột, dòng).
+ĐỦ dòng. Trả về (tên tệp, cột, dòng), thêm phần tử thứ tư khi tệp có nhiều
+trang: [(tên trang, cột, dòng), ...] (v1377, công nợ theo công ty).
 """
 
 import re
@@ -207,12 +208,23 @@ def xuat_excel(man=None, loc=None):
 	loc = loc if isinstance(loc, dict) else {}
 	mo_dun, ham = duong.rsplit(".", 1)
 	adapter = getattr(frappe.get_module(mo_dun), ham)
-	ten, cot, dong = adapter(**loc)
+	ten, cot, dong, *them = adapter(**loc)
 	from frappe.utils import nowdate
 	from frappe.utils.xlsxutils import make_xlsx
 	import base64
 
-	tep = make_xlsx(dung_bang(cot, dong), (ten or "Danh sach")[:30])
+	if them and them[0]:
+		import io
+		import xlsxwriter
+
+		tep = io.BytesIO()
+		wb = xlsxwriter.Workbook(tep, {"constant_memory": True})
+		for t, c, d in [(ten, cot, dong)] + list(them[0]):
+			make_xlsx(dung_bang(c, d), (t or "Danh sach")[:30], wb=wb,
+				column_widths=[30 if x.get("kieu") == "chu" else 18 for x in c])
+		wb.close()
+	else:
+		tep = make_xlsx(dung_bang(cot, dong), (ten or "Danh sach")[:30])
 	return {
 		"ten_file": ten_tep(ten, nowdate()),
 		"b64": base64.b64encode(tep.getvalue()).decode(),
