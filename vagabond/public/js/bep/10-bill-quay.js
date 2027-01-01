@@ -381,7 +381,7 @@ function posChipBill(r) {
 }
 async function scrPosDs() {
   if (!posQuay) return go(scrPosChonQuay, true);
-  if (!(await posQuaCua(true))) return;
+  if (!(await posQuaCua(true, vgbManNay()))) return;
   if (!posDsNgay) posDsNgay = today();
   var laHomNay = posDsNgay === today();
   var tieuDe = (laHomNay ? 'Hoá đơn hôm nay' : 'Hoá đơn ' + posDsNgay.split('-').reverse().join('/')) + ' · ' + (posQuay.ma || '');

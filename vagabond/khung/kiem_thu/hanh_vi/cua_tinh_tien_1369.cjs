@@ -37,7 +37,7 @@ exports.main = async function () {
   await vao('scrPosQuay'); assert(than().includes('data-poscua') && than().includes('Chỉ thu ngân')); eq(run('posDon'), null);
   await vao('scrPosDs'); assert(than().includes('data-poscua'), 'Sales không xem hoá đơn quầy');
   eq(tl.getElementById('posCuaRa'), null, 'không phải hết ca thì không mời đăng xuất');
-  const xem = async cx => { const r = await run('posQuaCua(' + cx + ')'); return r; };
+  const xem = async cx => { const r = await run('posQuaCua(' + cx + ',vgbManNay())'); return r; };
   dat({ duoc: 0, xem: 1, het_ca: 0, cau: 'Chỉ thu ngân' }, 0); run('posQuay=window.cfg.diem[0];');
   eq([await xem('true'), await xem('false')], [true, false], 'kế toán chỉ xem');
 
@@ -68,5 +68,18 @@ exports.main = async function () {
   dat({ duoc: 0, xem: 0, het_ca: 1, cau: 'Bạn đã chấm Ra ca' }, 1);
   await vao('scrPosQuay'); assert(than().includes('posCuaRa'), 'có nút đổi người');
   tl.getElementById('posCuaRa').onclick(); await nghi(); eq(ra, 2);
+  /* 7. Câu hỏi quyền về muộn khi đã sang màn khác: không vẽ đè, dù bị từ chối, được vào hay mất mạng; cả hai màn. */
+  const cu = g.reply; let tha = null;
+  g.reply = async (ten, a) => { if (ten.split('.').pop() === 'hoi') { await new Promise(r => { tha = r; }); if (loi) throw new Error('mất mạng'); return sao(tl_cua); } return cu(ten, a); };
+  run('window.manKhac=function(){frame("Tài khoản",\'<div data-khac="1">Tài khoản mẫu</div>\');};');
+  for (const man of ['scrPosQuay', 'scrPosDs']) for (const cau of ['chặn', 'được', 'mất mạng']) {
+    dat(cau === 'được' ? DUOC : { duoc: 0, xem: 0, het_ca: 0, cau: 'Chỉ thu ngân' }, 1); loi = cau === 'mất mạng'; tha = null;
+    await vao(man); assert(tha, man + ': đang chờ máy chủ');
+    run('go(window.manKhac)'); tha(); await nghi();
+    assert(than().includes('data-khac') && !than().includes('data-poscua'), man + ', ' + cau + ': lời đáp muộn không đè màn đang mở');
+    eq(goi.filter(x => x === 'pos_ds_bill').length, 0, man + ': màn đã rời thì dừng hẳn');
+    run('back()'); await nghi(); if (tha) tha(); await nghi();
+  }
+  loi = false; g.reply = cu;
   console.log('cua_tinh_tien_1369: dat');
 };

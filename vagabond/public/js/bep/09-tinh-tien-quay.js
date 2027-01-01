@@ -444,13 +444,14 @@ function posCuaVe(kq) {
   if (n) n.onclick = function () { posHetCa(); };
   return b;
 }
-/* Trả true khi được vào. Hỏi máy chủ một lần cho mỗi quầy, sau đó nhịp nửa phút lo, để bấm món không phải chờ. */
-async function posQuaCua(chiXem) {
+/* Trả true khi được vào. Hỏi máy chủ một lần cho mỗi quầy, sau đó nhịp nửa phút lo, để bấm món không phải chờ.
+   conMan lấy từ đầu màn gọi: đã sang màn khác thì dừng, lời đáp muộn không được vẽ đè (Codex PR 1446). */
+async function posQuaCua(chiXem, conMan) {
   var q = posQuay;
   posCuaNhip();
   if (!posCua || posCua.ma !== q.ma || posCua.user !== S.user) {
     var kq = await posCuaHoi(q);
-    if (posQuay !== q) return false;
+    if (posQuay !== q || !conMan()) return false;
     if (!kq) return true;
     posCua = { ma: q.ma, user: S.user, kq: kq };
   }
@@ -799,13 +800,15 @@ function posChoCkKhoi(ds) {
 }
 
 async function scrPosQuay() {
+  var conMan = vgbManNay();
   await cfgBanHang();
+  if (!conMan()) return;
   posPollTat();
   /* Do QZ Tray NGAY luc mo man quay, khong doi toi luc bam In. Do luc bam
      la mat nhip user gesture va bi chan popup - xem ghi chu hai nhip o
      27-in-ngam.js. Khong await: do xong hay chua thi man van ve. */
   if (!posQuay) return go(scrPosChonQuay, true);
-  if (!(await posQuaCua(false))) return;
+  if (!(await posQuaCua(false, conMan))) return;
   if (!posDon && (posDon = posGioTra())) toast('Đã giữ lại giỏ đang làm dở của ca trước.', 4000);
   var nGiaDoi = posDongBoQuay();
   if (nGiaDoi) toast('Bảng giá ' + (posQuay.ten_ngan || posQuay.ma) + ' vừa đổi: ' + nGiaDoi + ' món trong giỏ đã sang giá mới.', 5000);
