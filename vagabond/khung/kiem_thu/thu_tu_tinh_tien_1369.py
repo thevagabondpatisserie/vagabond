@@ -50,18 +50,33 @@ def _doc():
 		dung("sai dạng: %s %s" % (hd, mail), not o and loi)
 
 
-@ca("v1369 thuần: khách chỉ ghi ô trống hoặc sửa đúng thứ chính khách đã ghi, KHÔNG đè thông tin thu ngân nhập")
+@ca("v1369 thuần: khách chỉ ghi nhóm còn trống, sửa và xoá đúng thứ chính khách đã ghi; KHÔNG đè, KHÔNG xoá thông tin thu ngân nhập; ghi email không biến công ty của thu ngân thành của khách")
 def _duoc():
-	moi = {"vgb_xhd_mst": MST, "vgb_xhd_ten": "CÔNG TY TNHH MẪU", "vgb_xhd_email": "a@b.vn"}
-	f = ck_ban.duoc_ghi_hoa_don
-	dung("trống", f(TRONG, moi, None))
-	dung("tên mặc định coi như trống", f({**TRONG, "vgb_xhd_ten": "Khách lẻ mẫu"}, moi, None, "Khách lẻ mẫu"))
-	dung("thu ngân đã có mã số thuế", not f({**TRONG, "vgb_xhd_mst": "0100000002"}, moi, None))
-	dung("thu ngân đã có tên", not f({**TRONG, "vgb_xhd_ten": "Công ty khác"}, moi, None))
-	dung("thu ngân đã có email", not f({**TRONG, "vgb_xhd_email": "c@d.vn"}, {"vgb_xhd_email": "a@b.vn"}, None))
-	da = {**TRONG, "vgb_xhd_mst": "0100000002", "vgb_xhd_ten": "GÕ NHẦM", "vgb_xhd_email": "x@y.vn"}
-	dung("khách sửa thứ mình ghi", f(da, moi, da))
-	dung("khách ghi rồi thu ngân đổi thì thôi", not f({**da, "vgb_xhd_mst": "0100000003"}, moi, da))
+	cty = {"vgb_xhd_mst": MST, "vgb_xhd_ten": "CÔNG TY TNHH MẪU", "vgb_xhd_dia_chi": "1 Đường Mẫu"}
+	mail, moi = {"vgb_xhd_email": "a@b.vn"}, None
+	moi = {**cty, **mail}
+	f = lambda cu, m, kg=None, xoa=(): ck_ban.xep_hoa_don({**TRONG, **cu}, m, kg, xoa, "Khách lẻ mẫu")
+	la("trống", f({}, moi), (moi, moi))
+	la("tên mặc định coi như trống", f({"vgb_xhd_ten": "Khách lẻ mẫu"}, moi), (moi, moi))
+	for o, gt in (("vgb_xhd_mst", "0100000002"), ("vgb_xhd_ten", "Công ty khác"), ("vgb_xhd_dia_chi", "Nơi khác"), ("vgb_xhd_email", "c@d.vn")):
+		la("thu ngân đã có %s" % o, f({o: gt}, moi)[0], None)
+	tn = {"vgb_xhd_mst": "0100000002", "vgb_xhd_ten": "THU NGÂN", "vgb_xhd_dia_chi": "2 Đường Mẫu"}
+	ghi, cua = f(tn, mail)
+	la("thu ngân có công ty, khách thêm email: chỉ email là của khách", (ghi, cua), (mail, mail))
+	la("lượt sau đổi công ty thì không được", f({**tn, **mail}, {**cty, **mail}, cua)[0], None)
+	la("lượt sau đòi xoá công ty thì công ty còn nguyên, email vẫn lưu", f({**tn, **mail}, mail, cua, ["cty"])[0], {})
+	la("chỉ xoá mà không phải của khách thì báo", f(tn, {}, None, ["cty"])[0], None)
+	la("trùng y thứ thu ngân nhập: không đổi, không nhận là của khách", f(tn, tn), ({}, {}))
+	cu = {**cty, **mail, "vgb_xhd_mst": "0100000003"}
+	la("khách sửa thứ mình ghi", f(cu, moi, cu), ({**cty}, moi))
+	for o in cty:
+		la("khách ghi rồi thu ngân sửa %s thì thôi" % o, f({**cu, o: "khác"}, moi, cu)[0], None)
+	trong_cty = {"vgb_xhd_mst": "", "vgb_xhd_ten": "Khách lẻ mẫu", "vgb_xhd_dia_chi": ""}
+	la("khách bỏ công ty, giữ email", f(moi, mail, moi, ["cty"]), (trong_cty, mail))
+	la("khách bỏ email, giữ công ty", f(moi, cty, moi, ["mail"]), ({"vgb_xhd_email": ""}, cty))
+	la("khách bỏ hết", f(moi, {}, moi, ["cty", "mail"]), ({**trong_cty, "vgb_xhd_email": ""}, {}))
+	la("không gửi khác với bỏ", f(moi, mail, moi), ({}, moi))
+	la("bỏ thứ vốn trống", f({}, {}, None, ["cty", "mail"]), ({}, {}))
 
 
 class _Nho(dict):
@@ -103,6 +118,18 @@ def _cua():
 		si.vgb_xhd_mst = "0100000009"  # thu ngân sửa
 		r = ck_ban.thong_tin("TCV", 5, "k", MST)
 		la("không đè thu ngân", (r["ok"], r["hd_luu"], "báo nhân viên" in r["hd_cau"], si.vgb_xhd_mst, len(luu)), (1, 0, True, "0100000009", 2))
+		si.update({**TRONG, "vgb_xhd_mst": "0100000009", "vgb_xhd_ten": "THU NGÂN"}); nho.clear()
+		r = ck_ban.thong_tin("TCV", 5, "k", "", "a@b.vn")
+		la("thu ngân có công ty, khách thêm email", (r["hd_luu"], si.vgb_xhd_email), (1, "a@b.vn"))
+		r = ck_ban.thong_tin("TCV", 5, "k", MST, "a@b.vn")
+		la("rồi đổi công ty thì không được", (r["hd_luu"], si.vgb_xhd_mst, si.vgb_xhd_ten), (0, "0100000009", "THU NGÂN"))
+		si.update(TRONG); nho.clear()
+		ck_ban.thong_tin("TCV", 5, "k", MST, "a@b.vn")
+		r = ck_ban.thong_tin("TCV", 5, "k", "", "a@b.vn", xoa="cty")
+		la("bỏ công ty, chỉ nhận qua email", (r["hd_luu"], si.vgb_xhd_mst, si.vgb_xhd_ten, si.vgb_xhd_dia_chi, si.vgb_xhd_email), (1, "", "Khách lẻ mẫu", "", "a@b.vn"))
+		r = ck_ban.thong_tin("TCV", 5, "k", xoa="cty,mail,la")
+		la("bỏ nốt email", (r["hd_luu"], si.vgb_xhd_email), (1, ""))
+		del luu[2:]
 		si.update(TRONG); nho.clear(); si.vgb_tam_tinh = 0
 		r = ck_ban.thong_tin("TCV", 5, "k", MST)
 		la("bill vừa chốt", (r["hd_luu"], "đã tính xong" in r["hd_cau"], len(luu)), (0, True, 2))

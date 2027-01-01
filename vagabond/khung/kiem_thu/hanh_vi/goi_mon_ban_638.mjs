@@ -1329,6 +1329,37 @@ await ca('v1369 tự tính tiền (anh Việt 01/01/2027): máy CHƯA gọi món
   la('gửi đủ bốn ô', [g.hd, g.mail, g.ten, g.dia_chi], ['0100000001', 'ketoan@congty.vn', 'CÔNG TY TNHH MẪU', '1 Đường Mẫu']);
   dung('báo đã ghi, kèm tên', chu(theoId(goc, 'gbTraHdXong')).includes('CÔNG TY TNHH MẪU'));
   await bam(theoId(goc, 'gbTraHdSua'));
+  /* Codex PR #1444: xoá ô đã ghi, bỏ chọn, và bill khác. */
+  const cuoi = () => vet.filter(x => x[1] === 'vagabond.ck_ban.thong_tin').pop()[2];
+  let maBill = 'TCVQ4PFX';
+  const cu = mang['vagabond.ck_ban.thong_tin'];
+  mang['vagabond.ck_ban.thong_tin'] = th => Object.assign(cu(th), {ma: maBill, hd_luu: (th.hd || th.mail || th.xoa) && !hdCau ? 1 : 0});
+  goVa(theoId(goc, 'gb-tra-hd'), ''); await chayHen();
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  la('bỏ mã số thuế, giữ email: báo máy chủ xoá công ty', [cuoi().hd, cuoi().mail, cuoi().xoa], ['', 'ketoan@congty.vn', 'cty']);
+  await bam(theoId(goc, 'gbTraHdSua')); await bam(theoId(goc, 'gbTraHdLuu'));
+  la('đã xoá rồi thì không xoá lại', cuoi().xoa, undefined);
+  hdCau = 'Máy chủ chưa bỏ được.';
+  await bam(theoId(goc, 'gbTraVat'));
+  dung('bỏ chọn mà máy chủ chưa bỏ: còn mở, nói rõ', G.tra.vat.mo && chu(theoId(goc, 'gbTraHdLoi')).includes('chưa bỏ được'));
+  hdCau = '';
+  await bam(theoId(goc, 'gbTraVat'));
+  la('bỏ chọn là bỏ luôn trên bill', [G.tra.vat.mo, cuoi().xoa, cuoi().hd], [false, 'mail', undefined]);
+  const soLan = vet.length;
+  await bam(theoId(goc, 'gbTraVat')); await bam(theoId(goc, 'gbTraVat'));
+  la('chưa ghi gì thì bật tắt không gọi máy chủ', vet.length, soLan);
+  await bam(theoId(goc, 'gbTraVat'));
+  goVa(theoId(goc, 'gb-tra-hd'), '0100000001'); await chayHen();
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  dung('bill A đã ghi', !!theoId(goc, 'gbTraHdXong'));
+  kho.goiBan.moTra(); await cho(); await cho();
+  dung('mở lại cùng bill: vẫn đã ghi', !!theoId(goc, 'gbTraHdXong'));
+  maBill = 'TCVMOI01';
+  kho.goiBan.moTra(); await cho(); await cho();
+  dung('sang bill khác: thôi báo đã ghi, mời lưu lại, giữ chữ đã gõ', !theoId(goc, 'gbTraHdXong') && !!theoId(goc, 'gbTraHdLuu') && chu(theoId(goc, 'gbTraHdLoi')).includes('hoá đơn mới') && G.tra.vat.mst === '0100000001');
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  la('lưu cho bill mới', [cuoi().hd, cuoi().xoa, !!theoId(goc, 'gbTraHdXong'), G.tra.vat.bill], ['0100000001', undefined, true, 'TCVMOI01']);
+  await bam(theoId(goc, 'gbTraHdSua'));
   goVa(theoId(goc, 'gb-tra-hd'), '0100000002'); await chayHen();
   dung('tra không ra thì hiện ô tên, không giữ tên công ty cũ', !!theoId(goc, 'gb-tra-cty') && G.tra.vat.cty === '' && !theoId(goc, 'gbTraHdXong'));
   /* Anh Việt 01/01/2027: điểm, voucher có sẵn mà khách không biết, nên mời ngay trong bảng trả tiền. */

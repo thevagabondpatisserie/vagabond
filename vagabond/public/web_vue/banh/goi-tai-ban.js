@@ -334,7 +334,7 @@ export const MAU_GOI_BAN_NOI = `
               <button type="button" class="gb-ud" id="gbTraDiem" v-if="diemO" :class="{dung: diemO.dung}" :disabled="diemO.tat" @click="gb.doiDiem()"><i class="gb-ud-ic" aria-hidden="true">★</i><span><b>{{ diemO.ten }}</b><small>{{ diemO.phu }}</small></span><em v-if="diemO.nut">{{ diemO.nut }}</em></button>
               <p class="gb-loi" role="status" v-if="G.diem.loi">{{ G.diem.loi }}</p>
             </div>
-            <button type="button" class="chk" id="gbTraVat" :class="{on: V.mo}" role="checkbox" :aria-checked="V.mo ? 'true' : 'false'" aria-controls="gbTraVatKhoi" @click="V.mo=!V.mo"><span class="bx">{{ V.mo ? '✓' : '' }}</span>
+            <button type="button" class="chk" id="gbTraVat" :class="{on: V.mo}" role="checkbox" :aria-checked="V.mo ? 'true' : 'false'" aria-controls="gbTraVatKhoi" @click="gb.doiVat()"><span class="bx">{{ V.mo ? '✓' : '' }}</span>
               <span class="tx"><span>{{ t('dat_banh_2b9cdf192','Xuất hoá đơn cho công ty') }}</span><small>{{ t('goi_ban_hd_truoc','Điền trước khi thanh toán, hoá đơn điện tử gửi vào email') }}</small></span></button>
             <div id="gbTraVatKhoi" v-if="V.mo">
               <div class="gb-xong" id="gbTraHdXong" v-if="V.luu==='xong'"><b>{{ t('goi_ban_hd_da_luu','Đã ghi thông tin hoá đơn') }}</b><span>{{ hdTom }}</span>

@@ -558,7 +558,9 @@ export function taoGoiBan(moiTruong, S) {
       /* v678 chuyển khoản ngay: info từ ck_ban.thong_tin, tt 'cho' | 'da_tra' | 'da_chot' | 'huy'. */
       ck: {info: null, dang: false, loi: '', tt: '', chep: '', them: false, lan: 0},
       /* v1369 hoá đơn công ty khách tự khai: luu '' | 'dang' | 'xong'; tay: tra không ra, khách điền tên và địa chỉ. */
-      vat: {mo: false, mst: '', cty: '', dcCty: '', mail: '', mstBao: '', mstLoai: '', tay: false, luu: '', loi: ''}},
+      vat: {mo: false, mst: '', cty: '', dcCty: '', mail: '', mstBao: '', mstLoai: '', tay: false, luu: '', loi: '',
+        /* Đã ghi lên bill nào, ghi nhóm nào: bill khác thì phải lưu lại; khách xoá ô đã ghi thì báo máy chủ xoá. */
+        bill: '', da: {cty: false, mail: false}}},
     /* v643 ưu đãi tại bàn: buoc '' | 'dang' | 'sdt' | 'ma' | 'ds'. */
     ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', ve: 'don', coHoaDon: 0, dangGui: false, loi: '', bao: '', kenh: 'zalo'},
     /* v677 tích điểm (tich_diem_ban): trang_thai '' chưa biết | 'cho' bàn chưa có
@@ -928,6 +930,7 @@ export function taoGoiBan(moiTruong, S) {
       return m;
     }
     k.info = m; k.tt = 'cho'; k.chep = '';
+    hdTheoBill(m.ma);
     henHoiCk();
     return m;
   }
@@ -940,9 +943,37 @@ export function taoGoiBan(moiTruong, S) {
       : (!hd.gt && !mail.gt ? t('goi_ban_hd_trong', 'Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.') : ''));
     if (v.loi) return null;
     v.luu = 'dang';
-    const m = await napCk({hd: hd.gt, mail: mail.gt, ten: String(v.cty || '').trim(), dia_chi: String(v.dcCty || '').trim()});
+    const xoa = [!hd.gt && v.da.cty ? 'cty' : '', !mail.gt && v.da.mail ? 'mail' : ''].filter(Boolean).join(',');
+    /* Nhớ trước khi gửi: mất mạng lúc nhận trả lời thì bill vẫn có thể đã ghi. */
+    const nho = () => { v.da.cty = v.da.cty || !!hd.gt; v.da.mail = v.da.mail || !!mail.gt; };
+    nho();
+    const m = await napCk(Object.assign({hd: hd.gt, mail: mail.gt, ten: String(v.cty || '').trim(), dia_chi: String(v.dcCty || '').trim()}, xoa ? {xoa} : {}));
     v.luu = m && m.ok && Number(m.hd_luu) ? 'xong' : '';
+    if (m && m.ok) { v.bill = m.ma; nho(); }
+    if (v.luu) v.da = {cty: !!hd.gt, mail: !!mail.gt};
     if (!v.luu) v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
+    return m;
+  }
+  /* Bàn sang hoá đơn khác (trả xong rồi gọi thêm): lời "đã ghi" của bill cũ không còn đúng. Giữ chữ khách đã gõ, bấm Lưu một lần. */
+  function hdTheoBill(ma) {
+    const v = G.tra.vat;
+    if (!v.bill || v.bill === ma) return;
+    v.bill = ''; v.da = {cty: false, mail: false};
+    if (v.luu === 'xong') { v.luu = ''; v.loi = t('goi_ban_hd_bill_moi', 'Đây là hoá đơn mới của bàn. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.'); }
+  }
+  /* Bỏ chọn Xuất hoá đơn cho công ty: thứ khách đã ghi lên bill cũng phải bỏ theo. */
+  async function doiVat() {
+    const v = G.tra.vat;
+    if (v.luu === 'dang') return null;
+    v.mo = !v.mo; v.loi = '';
+    const xoa = [v.da.cty ? 'cty' : '', v.da.mail ? 'mail' : ''].filter(Boolean).join(',');
+    if (v.mo || !xoa) return null;
+    v.luu = 'dang';
+    const m = await napCk({xoa});
+    v.luu = '';
+    if (m && m.ok && Number(m.hd_luu)) { v.da = {cty: false, mail: false}; v.bill = ''; return m; }
+    v.mo = true;
+    v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
     return m;
   }
   function suaHd() { G.tra.vat.luu = ''; G.tra.vat.loi = ''; }
@@ -1372,7 +1403,7 @@ export function taoGoiBan(moiTruong, S) {
   return {G, cheDo, nhanBan, soMon, tong, barMo, quayCua, toppingQuay, macDinh, kiemLink, conThem, daChon, coBangChon, bamThem, moBangChon, xemMon, slCua, bot, nhanNhiet, nhanBienThe, chonBienThe,
     xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, anhNhe, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
     chonTc, chonTp, chonGhiChu, ghiChuBan, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
-    moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra, traKhac, luuHd, suaHd, traMstBan,
+    moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra, traKhac, luuHd, suaHd, doiVat, traMstBan,
     chonCach, napCk, hoiCk, chepCk, moApp,
     vaoWifi, chepWifi, mayWifi,
     moUd, dongUd, napUd, ganTv, guiMaUd, suaSoUd, xacThucUd, dungUd, boUd, doiDiem, udHienTai};

@@ -11557,6 +11557,12 @@
     "mac_dinh": "Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.",
     "nhieu_dong": true
   },
+  "goi_ban_hd_bill_moi": {
+    "ten": "Gọi món tại bàn: Đây là hoá đơn mới của bàn. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đây là hoá đơn mới của bàn. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
+    "nhieu_dong": true
+  },
   "goi_ban_hd_loi": {
     "ten": "Gọi món tại bàn: Chưa lưu được thông tin hoá đơn. Quý khách thử lại.",
     "nhom": "dat_banh",

@@ -1144,6 +1144,7 @@ goi_ban_goi_mon
 goi_ban_goi_them
 goi_ban_gt_co
 goi_ban_hd_ban
+goi_ban_hd_bill_moi
 goi_ban_hd_da_luu
 goi_ban_hd_gom
 goi_ban_hd_loi
