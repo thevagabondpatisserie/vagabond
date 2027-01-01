@@ -126,13 +126,19 @@ def _cach(ma, o):
 
 
 def _lich_su_tra(r, o):
-	"""Từng khoản khách đã trả kèm ngày giờ, để đối chiếu nhanh (Loan Anh 01/01/2027). Chỉ đọc."""
+	"""Từng khoản khách đã trả kèm ngày giờ, để đối chiếu nhanh (Sales xin 01/01/2027). Chỉ đọc."""
 	from vagabond import onepay, the_so_don, thu_ho_quay
+	from vagabond import thanh_toan_web as tw
 
 	gd = list(o.get("bank_payments") or {})
 	vet = frappe.get_all("Comment", filters={"reference_doctype": cua_don.DT, "reference_name": r.name, "content": ["like", "Ghi khách đã trả %"]},
 		fields=["content as chu", "creation as luc"], order_by="creation asc", limit_page_length=0)
-	return t.lich_su_tra(o, noi_tien_don.gio_ve(gd), onepay.doc_nhat_ky(frappe.db.get_value(cua_don.DT, r.name, the_so_don.O_NK)),
+	# Thẻ quẹt trên link của đơn ghi ở sổ đơn; đơn khách đặt trên web thì quẹt ở trang bánh, nhật ký nằm trên Don Web (v1381).
+	the = onepay.doc_nhat_ky(frappe.db.get_value(cua_don.DT, r.name, the_so_don.O_NK))
+	web = tw.ten_cua_don(r.name)
+	if web:
+		the = the + onepay.doc_nhat_ky(frappe.db.get_value(tw.DT, web, tw.O_NK))
+	return t.lich_su_tra(o, noi_tien_don.gio_ve(gd), the,
 		thu_ho_quay.da_thu_theo_don([r.name]).get(r.name), [dict(v, luc=str(v.luc)[:16]) for v in vet])
 
 

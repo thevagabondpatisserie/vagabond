@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1381
+- Đơn hàng: lịch sử thanh toán của đơn
+Mới: khách đặt và quẹt thẻ trên web thì Lịch sử thanh toán có ngày giờ quẹt thẻ, trước đây ghi Chưa rõ ngày. | Đơn hàng: lịch sử thanh toán của đơn
+
 ## v1374
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI

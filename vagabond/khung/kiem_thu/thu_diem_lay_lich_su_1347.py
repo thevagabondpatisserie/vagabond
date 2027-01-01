@@ -60,3 +60,21 @@ def _lich_su():
 	la("ghi về 0", E.lich_su_tra({"cash": 0, "prepaid": 0}, vet=vet), [])
 	la("quầy thu hộ là dòng riêng", [(x["cach"], x["tien"], x.get("quay")) for x in E.lich_su_tra({"prepaid": 0}, quay={"so": 70000, "luc": "2027-01-01 08:00:00"})], [("Quầy thu hộ", 70000, 1)])
 	la("chưa trả gì", E.lich_su_tra({}), [])
+
+
+@ca("v1381 đơn đặt trên web: giờ quẹt thẻ đọc ở nhật ký Don Web; đơn không từ web chỉ đọc nhật ký sổ đơn")
+def _the_web():
+	import json
+	from types import SimpleNamespace as N
+	from unittest.mock import patch
+
+	from vagabond import don_erp, noi_tien_don, thanh_toan_web, thu_ho_quay
+
+	nk = lambda luc: json.dumps([{"trang_thai": "da_ghi", "so_ghi": 200000, "ghi_luc": luc}])  # noqa: E731
+	kho = {("Vagabond So Don", "WEB1"): None, ("Vagabond So Don", "CHAT1"): nk("2027-01-01 11:00:00"), (thanh_toan_web.DT, "DW1"): nk("2027-01-01 09:15:20")}
+	gia = N(get_all=lambda *a, **k: [], db=N(get_value=lambda dt, ten, o: kho[(dt, ten)]))
+	with patch.object(don_erp, "frappe", gia), patch.object(noi_tien_don, "gio_ve", lambda g: {}), patch.object(thu_ho_quay, "da_thu_theo_don", lambda ds: {}), \
+			patch.object(thanh_toan_web, "ten_cua_don", lambda m: "DW1" if m == "WEB1" else ""):
+		o = {"charged_by_onepay": 200000, "prepaid": 200000}
+		la("web", _rut(don_erp._lich_su_tra(N(name="WEB1"), o)), [("Thẻ OnePay", 200000, "2027-01-01 09:15")])
+		la("không từ web", _rut(don_erp._lich_su_tra(N(name="CHAT1"), o)), [("Thẻ OnePay", 200000, "2027-01-01 11:00")])
