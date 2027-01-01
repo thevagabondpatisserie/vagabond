@@ -1267,6 +1267,10 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 					_giu_truong_thieu(o, moi, bool(si_cu))
 					if "received_at_shop" in o:
 						moi.update(so_don_thuan.theo_cach_nhan(cu, _khach_tu_lay(o)))
+						if cu.get("diem_pickup"):
+							from vagabond import so_don
+
+							moi.update(so_don_thuan.theo_diem_lay(cu.as_dict(), moi, so_don._ds_diem()))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
 					# trang thai van don moi biet duoc phep de hay khong.
@@ -1456,7 +1460,21 @@ def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 		toi = frappe.session.user
 		ds = [d for d in ds if d.shipper == toi]
 	_gan_tom_tat_mon(ds)
+	lay = [d for d in ds if so_don_thuan.hen_tu_lay(d)]
+	if lay:
+		ghi_chu = dict(frappe.get_all("Van Don", filters={"name": ["in", [d.name for d in lay]]}, fields=["name", "ghi_chu"], as_list=True, limit_page_length=0))
+		cua = _diem_hen()
+		for d in lay:
+			d["diem_hen"] = cua(dict(d, ghi_chu=ghi_chu.get(d.name)))
 	return _gan_xn(ds)
+
+
+def _diem_hen():
+	"""Hàm đọc cửa hàng khách hẹn lấy theo ĐƠN, để bảng phân công đưa đúng nơi lên đầu và hỏi lại khi chọn nơi khác."""
+	from vagabond import so_don
+
+	ds = so_don._ds_diem()
+	return lambda d: so_don_thuan.diem_cua_don(d, ds) if so_don_thuan.hen_tu_lay(d) else ""
 
 
 def _gan_xn(ds):
@@ -2090,7 +2108,8 @@ def dau_chong_nham(name):
 		"gc": gc_cua([{"ma": m.ma_hang, "ten": m.ten or m.ma_hang, "sl": m.so_luong} for m in doc.get("mon") or []], doc.get("ghi_chu_in")),
 		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
 		"dau_hop": chong_nham.dau_hop(nay), "xn": hoi_truoc_giao_thuan.kem_xn(doc),
-		"tien": chong_nham.tien(doc.get("ban_chup"), doc.tien_thu_ho) if con else None, "hen_lai": 1 if _la_sales() and hen_lai_duoc(doc) else 0}
+		"tien": chong_nham.tien(doc.get("ban_chup"), doc.tien_thu_ho) if con else None, "hen_lai": 1 if _la_sales() and hen_lai_duoc(doc) else 0,
+		"diem_hen": _diem_hen()(doc)}
 
 
 @frappe.whitelist(methods=["POST"])

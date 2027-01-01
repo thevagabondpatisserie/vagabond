@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1357
+- Đơn hàng: lịch sử thanh toán của đơn
+- Đơn hàng: khách đổi cửa hàng lấy bánh
+Mới: Mở đơn mã VGB ở màn Đơn hàng, mục Thanh toán có Lịch sử thanh toán: từng khoản khách trả kèm ngày giờ, cách trả. | Đơn hàng: lịch sử thanh toán của đơn
+Mới: Phân công khác nơi khách hẹn lấy thì hệ thống hỏi lại một lần, đơn và phân công lệch nhau thì thẻ đơn có dòng đỏ. | Đơn hàng: khách đổi cửa hàng lấy bánh
+Sửa: Khách đặt web đổi cửa hàng lấy bánh thì thẻ đơn, bảng phân công và biên nhận của khách ghi cửa hàng mới. Trước đây vẫn ghi cửa hàng lúc đặt. | Đơn hàng: khách đổi cửa hàng lấy bánh
+Việc Sales / Quầy: Thấy dòng đỏ Đơn ghi lấy tại nơi này, đang phân công ở nơi khác thì gọi khách hỏi lại, rồi bấm Phân công giao hàng chọn đúng điểm. | Đơn hàng: khách đổi cửa hàng lấy bánh
+
 ## v1356
 - Máy tự nối phiếu nhập với hoá đơn mua
 - Hàng về chưa có hoá đơn: xem ở đâu

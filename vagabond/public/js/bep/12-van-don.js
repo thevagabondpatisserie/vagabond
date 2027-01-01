@@ -757,6 +757,7 @@ async function scrVdView(name) {
   /* Đơn đổi sau khi phân công, hộp đã kiểm chưa: đọc hỏng thì màn vẫn mở như thường. */
   var cn = {};
   if (d.trang_thai !== 'Huỷ') { try { cn = await api('vagabond.van_don.dau_chong_nham', { name: name }) || {}; } catch (eN) { cn = {}; } if (!conMan()) return; }
+  d.diem_hen = cn.diem_hen || '';
   var hopO = { vd: 1, name: name, khach: d.khach, ma: d.ma_don || name, sdt: d.sdt, loi_chuc: d.ghi_chu_in, mon: cn.mon || (d.mon || []).map(function (m) { return { ten: m.ten || m.ma_hang, sl: m.so_luong }; }) };
   /* v617: thanh tiến độ 1-2-3-4 của vận đơn, ngay đầu màn (anh Việt 28/10/2026). */
   var vdB = buocVanDon(d);
@@ -1417,7 +1418,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1356';
+var APPVER = '1357';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1833,6 +1834,7 @@ async function vdDoiCachNhan(o, d) {
   if (!d || !d.name) return {};
   if (v === 'doigiao') return vdSangGiao(d);
   if (v.indexOf('diem:') === 0) {
+    if (vdHenLay(d) && d.diem_hen && v.slice(5) !== d.diem_hen) return vdDoiNoiLay(d, v.slice(5), ma);
     if (vdHenLay(d) || d.diem_pickup || !ma) return {};
     var x, diem = v.slice(5), noi = vdDiemNgan(diem);
     busy(true);
@@ -1858,6 +1860,25 @@ async function vdDoiCachNhan(o, d) {
   if (chon === 'doigiao') return vdSangGiao(d);
   return chon === 'gan' ? {} : { diem: chon.slice(5) };
 }
+/* Chọn cửa hàng khác nơi khách hẹn (đơn 307 bị gắn District 1, Loan Anh 01/01/2027): hỏi lại một lần, không chặn.
+   Khách đổi thật thì đổi luôn trên đơn để thẻ, biên nhận, tin gửi khách cùng ghi một nơi. */
+async function vdDoiNoiLay(d, diem, ma) {
+  var hen = vdDiemNgan(d.diem_hen), moi = vdDiemNgan(diem);
+  var chon = await vdHoiChon('Đơn ghi khách lấy tại ' + hen, [
+    { value: 'dung', label: 'Khách lấy tại ' + hen, icon: '🏬', phu: 'Phân công đúng nơi khách hẹn' },
+    { value: 'doi', label: 'Khách đổi sang ' + moi, icon: '🔁', phu: ma ? 'Đổi luôn trên đơn, tổng tiền giữ nguyên' : 'Chỉ phân công, nhớ sửa nơi lấy trên đơn gốc' }], d);
+  if (chon === 'dung') return { noi: d.diem_hen };
+  if (!ma) return {};
+  busy(true);
+  /* Đơn đã khoá (ghi sổ hoá đơn) thì vẫn phân công được, chỉ nói rõ là đơn chưa đổi. */
+  try {
+    var x = await api('vagabond.sua_don.doi_tu_lay', { ma: ma, diem: diem, xem: 1 });
+    if (!x.doi) return {};
+    if ((x.loi || []).length) throw new Error(x.loi.join(' '));
+    return { tin: (await api('vagabond.sua_don.doi_tu_lay', { ma: ma, diem: diem, xem: 0, phien_ban: x.phien_ban })).loi_nhan };
+  } catch (e) { return { tin: 'Đã phân công tại ' + moi + '. Nơi lấy trên đơn chưa đổi được: ' + errMsg(e) }; }
+  finally { busy(false); }
+}
 /* Mở thẻ Sửa đơn đang có, chọn sẵn Giao tận nơi. */
 function vdSangGiao(d) {
   var ma = vdDonVgb(d);
@@ -1866,7 +1887,7 @@ function vdSangGiao(d) {
   return null;
 }
 async function vdGanNguoiGiao(name, o, d, them) {
-  var v = o.value || '';
+  var v = them && them.noi ? 'diem:' + them.noi : o.value || '';
   var ten = v.indexOf('app:') === 0 ? v.slice(4) : '';
   var gan = function (ts) { return vdGoiThay('vagabond.van_don.gan_shipper', Object.assign({ name: name }, them && them.diem ? { diem: them.diem } : {}, ts), vdThay(d)); };
   if (d && d.chua_tra && v && v !== 'bodiem' && v.indexOf('diem:') !== 0) {

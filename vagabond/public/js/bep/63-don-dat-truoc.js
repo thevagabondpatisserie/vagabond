@@ -829,6 +829,7 @@ function sddDauNham(r, trongDon) {
   if (r.con_phut !== undefined && r.con_phut !== null) d.push(dong('#b42318', '⏰ ' + sddConPhut(Number(r.con_phut)) + (r.tu_lay ? ', chưa gắn điểm khách lấy' : ', chưa có người giao')));
   if (r.quen === 'khong_gio') d.push(dong('#b42318', '⚠️ Đơn không ghi giờ, chưa có người giao'));
   if (r.quen === 'hom_qua') d.push(dong('#b42318', '⚠️ Đơn hôm qua, chưa có ai nhận giao'));
+  if (v.lech_diem && r.nhom !== 'xong' && r.nhom !== 'huy') d.push(dong('#b42318', '⚠️ Đơn ghi lấy tại ' + h(v.lech_diem.don) + ', đang phân công ở ' + h(v.lech_diem.gan) + '. Hỏi lại khách'));
   if (sddThieuDiaChi(r)) d.push(dong('#b42318', '📍 ' + sddChuThieuDc(r)));
   if (v.tien) d.push(dong('#93370d', '💰 Người giao nhờ kiểm lại tiền'));
   if (v.doi && !trongDon) d.push(dong('#93370d', '🔁 Đổi sau khi ' + h(v.doi.viec) + ': ' + v.doi.ds.map(function (x) { return h(x.nhan.toLowerCase()); }).join(', ')));
@@ -1718,7 +1719,7 @@ function sddLam(r, k) {
   sddGhiMo(r);
   if (k === 'goc') return sddMo(r);
   if (k === 'qr') return ddeMoQr(r.don_erp);
-  if (k === 'gan') return sddCoVd(r, function (v) { return vdChonShipper(v.name, Object.assign({}, v, { khach: r.khach, gio_giao: r.gio, ma_don: r.don_erp || r.ma, hen_lay: r.tu_lay ? 1 : 0, diem_hen: r.diem, chua_tra: sddChuaTra(r), goi_y: r.gy }), sddTaiLai); });
+  if (k === 'gan') return sddCoVd(r, function (v) { return vdChonShipper(v.name, Object.assign({}, v, { khach: r.khach, gio_giao: r.gio, ma_don: r.don_erp || r.ma, hen_lay: r.tu_lay ? 1 : 0, diem_hen: v.lech_diem ? v.lech_diem.ma : r.diem, chua_tra: sddChuaTra(r), goi_y: r.gy }), sddTaiLai); });
   if (k === 'hop') return sddCoVd(r, function () { vdKiemHop(sddDoiChieu(r), sddTaiLai); });
   if (k === 'td') return vdChepLinkTheoDoi(r.vdo.name);
   if (k === 'duong') return vdMoDuong(vdDich(r.vdo && (r.vdo.dia_chi || r.vdo.lat) ? r.vdo : r));
@@ -2080,7 +2081,7 @@ function ddeVe(d) {
     (p.loi_chuc || p.ghi_chu || p.hd ? sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', (d.gc ? vdGcDu(d.gc) : dong('Lời chúc', h(p.loi_chuc))) +
       dong('Ghi chú', h(p.ghi_chu).replace(/\n/g, '<br>')) + dong('Hoá đơn VAT', p.hd ? h([p.mst || 'Không có mã số thuế', p.ten_cty].filter(Boolean).join(' · ')) : '') + (don.tt >= 6 ? '' : sddNutCo1(r))) : '') +
     sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') + ddeDongCach(don, d.ghi) +
-      dong('Đã trả', money(t.da_tra) + ' đ') + (don.noi || []).map(function (x) { return ddeDongNoi(x, d.ghi); }).join('') + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
+      dong('Đã trả', money(t.da_tra) + ' đ') + ddeLanTra(don, d.ghi) + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
     (don.tra_lai ? '<div style="background:#fef3f2;border:1px solid #fecdca;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5"><b style="color:#b42318">💸 Trả lại khách ' + money(don.tra_lai.so) + ' đ</b><div style="color:#475467">' +
       (don.tra_lai.co_phieu ? 'Đã có phiếu hoàn tiền, Kế toán xử lý ở màn Hoàn tiền.' : don.tra_lai.hoa_don ? 'Gửi Kế toán chuyển lại phần khách trả dư.' : 'Lập phiếu được sau khi hoá đơn của đơn ghi sổ. Dấu này còn trên đơn tới khi có phiếu.') + '</div>' +
       (don.tra_lai.hoa_don && !don.tra_lai.co_phieu ? '<button type="button" class="btn" id="ddeDu" style="margin:10px 0 0;width:100%;min-height:48px">Chuyển lại tiền dư</button>' : '') + '</div>' : '') +
@@ -2123,6 +2124,20 @@ async function ddeDoiCach() {
     c.ds.map(function (x) { return { k: x.k, nhan: x.ten, mo_ta: x.mo_ta }; }), c.ma);
   if (!k || k === c.ma || dde !== d) return;
   return ddeGui('vagabond.don_erp.doi_cach', { ma: d.ma, cach: k });
+}
+/* Lịch sử thanh toán: từng khoản kèm ngày giờ (Loan Anh 01/01/2027). Từ hai khoản thì thu về một dòng đếm số, bấm mới mở
+   (nguyên tắc 17). Khoản máy tự nối vẫn có dòng riêng bên dưới vì có nút Gỡ; chỉ có khoản đó thì không lặp lại. */
+function ddeLanTra(don, ghi) {
+  var noi = don.noi || [], ds = don.lan_tra || [], co = {}, nen = 'data-dde-lan style="background:#f8fafc;border-radius:12px;padding:2px 12px;margin:6px 0"';
+  noi.forEach(function (x) { co[x.gd] = 1; });
+  if (ds.every(function (x) { return co[x.gd]; })) ds = [];
+  var ngay = function (x) { var l = String(x.luc || ''); return l.length >= 16 ? l.slice(8, 10) + '/' + l.slice(5, 7) + '/' + l.slice(0, 4) + ' ' + l.slice(11, 16) : ''; };
+  var dong = ds.map(function (x) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;line-height:1.4"><span style="min-width:0"><b>' + (ngay(x) || 'Chưa rõ ngày') + '</b><span style="display:block;font-size:13px;color:#475467">' + h(x.cach) +
+      (x.tay ? ', Sales ghi' : x.quay ? ', chưa gộp vào Đã trả' : '') + '</span></span><b style="flex:none">' + money(x.tien) + ' đ</b></div>';
+  }).join('');
+  return (ds.length > 1 ? '<details ' + nen + '><summary style="min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer"><span>Lịch sử thanh toán</span><b style="flex:none">' + ds.length + ' khoản ▾</b></summary>' + dong + '</details>' :
+    dong ? '<div ' + nen + '>' + dong + '</div>' : '') + noi.map(function (x) { return ddeDongNoi(x, ghi); }).join('');
 }
 /* v1128: khoản chuyển khoản không ghi mã đơn, máy nối theo số tiền và giờ. Nối nhầm thì gỡ được. */
 function ddeDongNoi(x, ghi) {

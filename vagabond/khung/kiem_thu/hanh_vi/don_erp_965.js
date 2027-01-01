@@ -92,6 +92,17 @@ var CA = {
     may.chi_xem = 1; may.don.VGB1.noi = [{ gd: 'GD-1', tien: 1, luc: 'x' }]; await a.mo('VGB1');
     bang('chỉ xem', [!!a.q('[data-dde-noi]'), !!a.q('[data-dde-go]')], [true, false]);
   },
+  'v1357 lịch sử thanh toán: từng khoản có ngày giờ, cách trả; từ hai khoản thì thu gọn; chưa rõ ngày thì ghi rõ': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { noi: [{ gd: 'GD-1', tien: 200000, luc: '14:40 27/12' }], lan_tra: [{ cach: 'Chuyển khoản', tien: 200000, luc: '2026-12-27 14:40', gd: 'GD-1' },
+      { cach: 'Tiền mặt', tien: 50000, luc: '2027-01-02 09:05', tay: 1 }, { cach: 'Khoản khác', tien: 7000, luc: '' }] }) }), a = appMoi(may);
+    await a.mo('VGB1');
+    var c = a.q('[data-dde-lan]').textContent;
+    bang('nhiều khoản thì thu về một dòng đếm số', [a.q('[data-dde-lan]').tagName.toLowerCase(), a.q('[data-dde-lan]').getAttribute('open'), /3 khoản/.test(a.q('[data-dde-lan]').querySelector('summary').textContent)], ['details', null, true]);
+    bang('dòng', ['02/01/2027 09:05', 'Tiền mặt, Sales ghi', '50000', 'Chưa rõ ngày', '200000'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, true, true]);
+    may.don.VGB1.lan_tra = may.don.VGB1.lan_tra.slice(0, 1); await a.mo('VGB1'); bang('chỉ có khoản máy tự nối thì không lặp', !!a.q('[data-dde-lan]'), false);
+    may.don.VGB1.noi = []; await a.mo('VGB1'); bang('một khoản thì hiện thẳng', a.q('[data-dde-lan]').tagName.toLowerCase(), 'div');
+    may.don.VGB1.lan_tra = []; may.don.VGB1.noi = []; await a.mo('VGB1'); bang('chưa trả thì không có khối', !!a.q('[data-dde-lan]'), false);
+  },
   'lên đơn ngoài chat: nháp tự lưu không kèm hội thoại, gõ số điện thoại thì nhận ra khách cũ, tạo xong hiện mã QR': async function () {
     var may = mayChu(), a = appMoi(may); may.khach = 'KH-1';
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();

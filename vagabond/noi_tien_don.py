@@ -498,6 +498,14 @@ def cua_don_nay(ma):
 		for r in frappe.get_all(BT, filters={O: ma, "docstatus": ["<", 2]}, fields=["name", "deposit", "creation", "date", "vgb_gio_gd"], order_by="creation", limit_page_length=0)]
 
 
+def gio_ve(gd):
+	"""{dòng sao kê: giờ tiền về} theo giờ ngân hàng ghi, cho lịch sử thanh toán của đơn."""
+	if not gd:
+		return {}
+	o = ["name", "creation", "date"] + (["vgb_gio_gd"] if co_o() else [])
+	return {r.name: str(_luc_ve(r))[:16] for r in frappe.get_all(BT, filters={"name": ["in", list(gd)]}, fields=o, limit_page_length=0)}
+
+
 def _mo_lai_yeu_cau(ma, con):
 	"""Gỡ khoản nối nhầm thì link khách đang giữ phải trả tiền lại được: mở lại yêu cầu mới nhất đúng số còn thu."""
 	for y in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": ["!=", "Da huy"]}, fields=["name", "so_tien", "tinh_trang"],

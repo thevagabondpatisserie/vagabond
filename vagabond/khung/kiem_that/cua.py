@@ -420,6 +420,7 @@ from vagabond.khung.kiem_that import thu_tem_nhan_banh_1091  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_the_so_don_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_diem_don_1117  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_khach_tu_lay_1134  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_diem_lay_lich_su_1347  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
 # v1093 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402

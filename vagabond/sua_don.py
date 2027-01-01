@@ -294,8 +294,8 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 
 @frappe.whitelist(methods=["POST"])
 def doi_tu_lay(ma=None, diem=None, xem=1, phien_ban=None):
-	"""Bước phân công giao hàng gắn điểm lấy cho đơn đang hẹn giao tận nơi: khách đổi ý, tự ra lấy. Đổi cách nhận,
-	bỏ phí giao, đúng một đường với thẻ Sửa đơn. xem=1 chỉ tính tiền, không ghi gì."""
+	"""Bước phân công giao hàng gắn điểm lấy cho đơn đang hẹn giao tận nơi hoặc hẹn lấy ở cửa hàng khác: khách đổi ý. Đổi cách nhận,
+	cửa hàng, bỏ phí giao, đúng một đường với thẻ Sửa đơn. xem=1 chỉ tính tiền, không ghi gì."""
 	from vagabond import pickup
 
 	if not cua_don.la_ma(ma):
@@ -304,7 +304,8 @@ def doi_tu_lay(ma=None, diem=None, xem=1, phien_ban=None):
 		frappe.throw(pickup.loi_ma_la(diem, pickup.ds()))
 	kq = mo_sua_don(ma)
 	p = dict(kq["p"])
-	if int(p.get("tai_quay") or 0):
+	# Đang tự lấy đúng cửa hàng này thì không có gì để đổi; tự lấy ở cửa hàng khác thì đổi cửa hàng, tiền giữ nguyên.
+	if int(p.get("tai_quay") or 0) and pickup.chuan_ma(p.get("cua_hang")) == pickup.chuan_ma(diem):
 		return {"doi": 0}
 	p.update({"tai_quay": 1, "cua_hang": pickup.chuan_ma(diem), "phi_giao": 0, "mien_phi": 0})
 	dl = json.dumps(p, ensure_ascii=False, default=str)
