@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 Mới: Chấm Ra ca xong, màn Tính tiền tự đăng xuất trong khoảng nửa phút. Thu ngân ca sau đăng nhập tài khoản của mình, giỏ đang làm dở còn nguyên. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 Sửa: Chỉ thu ngân và quản lý cửa hàng tính tiền được ở quầy. Sales chỉ vào điểm bán online. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Sửa: Máy tính tiền màn gần vuông hay màn thấp: hàng thẻ phía trên thu gọn, thấy nhiều món và nhiều dòng hoá đơn hơn. | Màn Tính tiền trên máy tính, iPad để ngang
 Việc Sales / Quầy: Đổi ca thì người về chấm Ra ca, người vào đăng nhập bằng tài khoản của mình trên máy quầy. Không dùng chung tài khoản. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
 
 ## v1366
