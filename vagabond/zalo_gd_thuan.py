@@ -29,7 +29,7 @@ TRAN_CHO = 600
 SO_TIN = 30
 DAI_TIN = 1000
 DAI_GUI = 2000
-# Tin gửi thay giám đốc (anh Việt 01/01/2027: "mỗi tin một hai câu, không link").
+# Tin gửi thay giám đốc (anh Việt 01/01/2027: mỗi tin một hai câu, "Cứ cho link khi cần thiết chứ").
 DAI_NGAN, SO_CAU = 200, 2
 # Máy chỉ gọi AI và tự gửi trong khung giờ này (anh Việt 31/12/2026: "từ 7AM đến 7PM"); tin đêm để tới GIO_BAO[0].
 GIO_BAO = (7, 19)
@@ -50,10 +50,13 @@ Trong nhóm chat, chỉ xếp quyet hay tra_loi khi tin nhắm tới giám đố
 hoi_app: chỉ điền khi chính tin trong <dang_cho> hỏi cách thao tác trên phần mềm của tiệm (app, ERP), không lấy câu hỏi từ <da_xong>; viết lại thành một câu hỏi đủ nghĩa, không tên người.
 Không phải vậy thì để chuỗi rỗng."""
 
-# Anh Việt 31/12/2026: "phải chỉ đích xác cái hành động cần phải làm". 01/01/2027 anh chọn: mỗi tin một hai câu, KHÔNG link (thay phần kèm link).
+# Anh Việt 31/12/2026: "phải chỉ đích xác cái hành động cần phải làm". 01/01/2027 anh chọn mỗi tin một hai câu, rồi
+# dặn thêm: "Cứ cho link khi cần thiết chứ".
 LUAT_DUNG_VIEC = """- Nói ĐÍCH XÁC việc người nhận phải làm, đúng tên việc trên app: duyệt, ghi sổ, nhận hàng, nhập số đếm, đính hoá đơn. Viết "phiếu đang chờ chị duyệt",
 KHÔNG viết chung chung như "có phiếu đang chờ chị", "chờ em xử lý". Chỉ nói việc có trong cuộc chat, không đoán phiếu đang ở bước nào. Mã phiếu chỉ chép từ cuộc chat.
-- MỘT câu, nhiều nhất HAI câu ngắn, dưới 200 chữ cái. Không giải thích, không liệt kê, không kể thêm. KHÔNG có link nào, kể cả khi tư liệu có link."""
+- MỘT câu, nhiều nhất HAI câu ngắn, dưới 200 chữ cái. Không giải thích, không liệt kê, không kể thêm.
+- Chỉ kèm link khi người nhận phải mở ĐÚNG phiếu hay màn đó mới làm được việc. Nhiều nhất MỘT link, để ở CUỐI tin, sau link không có dấu chấm.
+Link chỉ chép nguyên từ thẻ <lien_ket>, <tu_lieu> hoặc cuộc chat, KHÔNG tự ghép. Không có link đúng thì vẫn trả lời, không kèm link."""
 
 LUAT_SOAN_ZALO = LUAT_CHUNG + """
 Soạn MỘT câu trả lời để giám đốc xem rồi tự bấm gửi. Chỉ trả về câu đó, không giải thích, không ngoặc kép bao quanh.
@@ -80,7 +83,7 @@ chuyện riêng.
 không câu kết xã giao, không in đậm, không gạch đầu dòng, không đánh số. Hỏi cách làm thì chỉ nói mở màn nào, bấm nút gì.
 - Trả lời điều người ta hỏi, không chép lại ý người ta vừa nhắn.
 - Viết đủ chữ "không", cấm viết tắt "k", "ko". Viết hoa một hai chữ khi cấm, bắt buộc hoặc nêu hạn chót: KHÔNG ĐƯỢC, PHẢI.
-- Tên màn, tên nút giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài.
+- Tên màn, tên nút, địa chỉ link giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài.
 """ + LUAT_DUNG_VIEC
 
 # Chữ chạm việc chỉ giám đốc quyết. Có một chữ là máy không tự gửi, dù mô hình xếp mức nào.
@@ -163,16 +166,51 @@ def cau_nhay(chu):
 	return nhay_cam(_bo_cho_duyet(chu))
 
 
-# ---------------------------------------------------------------- chỉ đích xác việc, một hai câu, không link (anh Việt 31/12/2026, 01/01/2027)
+# ---------------------------------------------------------------- chỉ đích xác việc, một hai câu, link khi cần (anh Việt 31/12/2026, 01/01/2027)
+# Tiền tố mã -> (loại chứng từ, màn đọc ?mo=). Chỉ ghi màn mở thẳng được đúng phiếu; ca kiểm đối chiếu với mã màn trong bep/.
+MAN_PHIEU = {
+	"PDC": ("Stock Entry", "/hang-chuyen-ve-kho-toi"),
+	"DMH": ("Purchase Order", "/don-mua-hang"),
+	"HDM": ("Purchase Invoice", "/doi-chieu-mua"),
+	"YCSX": ("Material Request", "/phieu-yeu-cau-san-xuat"),
+	"APP": ("Vagabond Ho So TT", "/ho-so-thanh-toan"),
+	"TTNB": ("Vagabond De Nghi Chi", "/danh-sach-thanh-toan-noi-bo"),
+	"HT": ("Vagabond Hoan Tien", "/hoan-tien"),
+}
+TRAN_PHIEU = 10
 _RE_MA = re.compile(r"(?<![\w-])[A-Z]{2,6}-(?:\d{6}|\d{4}|\d{2}-\d{2})-\d{3,8}(?:-\d{1,3})?(?![\w-])", re.I)
-_RE_LINK = re.compile(r"https?://|www\.|(?<![\w@.])(?:[\w-]+\.)+[a-z]{2,}/\S|(?<![\w@.])(?:[\w-]+\.)+(?:com|vn|net|org|app|io|me|ly|gl)(?!\w)", re.I)
+_RE_URL = re.compile(r"https?://[^\s<>\"']+", re.I)
+_DUOI = ".,;:!?)]}\u2026"
 _LOAI_PHIEU = r"(?:phiếu|đơn|hồ sơ|hoá đơn|hóa đơn|đề nghị|yêu cầu)"
 _RE_CHUNG = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:chị|em|anh)(?:\s+(?:xử lý|xử lí|nhé|nha|đó|đấy|nè|đây))*\s*(?=$|[.,!?;:\n(])" % _LOAI_PHIEU, re.I)
 
 
 def ma_phieu(chu):
-	"""Các mã phiếu trong một đoạn chữ."""
-	return {x.upper() for x in _RE_MA.findall(str(chu or ""))}
+	"""Các mã phiếu trong một đoạn chữ, không tính mã nằm trong link."""
+	return list(dict.fromkeys(x.upper() for x in _RE_MA.findall(_RE_URL.sub(" ", str(chu or "")))))
+
+
+def cac_link(chu):
+	return [x.rstrip(_DUOI) for x in _RE_URL.findall(str(chu or ""))]
+
+
+def sach_duoi_link(chu):
+	"""Bỏ dấu câu dính sau link: Zalo tính luôn dấu đó vào địa chỉ."""
+	return _RE_URL.sub(lambda m: m.group(0).rstrip(_DUOI), str(chu or ""))
+
+
+def khoi_lien_ket(lien_ket):
+	return "\n<lien_ket>\n%s\n</lien_ket>" % "\n".join("%s: %s" % x for x in lien_ket.items()) if lien_ket else ""
+
+
+def loi_link(chu, lien_ket, nguon):
+	"""True khi câu máy soạn có link không nằm trong nguồn nào đã đưa, nhắc mã phiếu lạ, hay kèm link của phiếu khác với phiếu đang nhắc."""
+	co, ma, lk = cac_link(chu), ma_phieu(chu), lien_ket or {}
+	if any(x not in lk.values() and not any(x in cac_link(n) for n in nguon) for x in co):
+		return True
+	if set(ma) - set(ma_phieu("\n".join(nguon))):
+		return True
+	return bool(ma) and any(x == v and k not in ma for x in co for k, v in lk.items())
 
 
 def noi_chung(chu):
@@ -181,10 +219,16 @@ def noi_chung(chu):
 
 
 def loi_ngan(chu):
-	"""Vì sao một tin gửi thay giám đốc chưa đúng khuôn một hai câu, không link. "" là đúng."""
-	s = str(chu or "").strip()
-	if _RE_LINK.search(s):
-		return "có link"
+	"""Vì sao một tin gửi thay giám đốc chưa đúng khuôn: một hai câu ngắn, nhiều nhất một link ở cuối. "" là đúng. Link không tính vào độ dài."""
+	s = sach_duoi_link(chu).strip()
+	co = cac_link(s)
+	if len(co) > 1:
+		return "có nhiều hơn một link"
+	if co and not s.endswith(co[0]):
+		return "có link không nằm ở cuối"
+	s = _RE_URL.sub("", s).strip()
+	if co and not s:
+		return "chỉ có link, chưa nói việc phải làm"
 	if len(s) > DAI_NGAN:
 		return "dài quá %d chữ cái" % DAI_NGAN
 	cau = [x for x in re.split(r"[.!?\u2026]+(?=\s|$)|\n", s) if re.search(r"[^\W\d_]", x)]
@@ -328,14 +372,14 @@ def hoi_that(cau, tin):
 	return bool(c) and co_hoi(cau) and any((" %s " % c) in (" %s " % _tron(_sach(x["chu"]))) for x in chua_dap(tin))
 
 
-def doc_tu_gui(chu, vai="", tin=None, tu_lieu=""):
+def doc_tu_gui(chu, vai="", tin=None, lien_ket=None, tu_lieu=""):
 	"""(câu tự gửi, vì sao chưa đúng khuôn). Câu rỗng khi mô hình không chắc, không chỉ ra được câu đang chờ, câu chạm việc giám đốc quyết, sai vai
-	xưng hô, chép lại tin hay nhắc mã phiếu lạ. Chỉ câu dài hay có link mới có lý do, để soạn lại cho ngắn."""
+	xưng hô, chép lại tin, nhắc mã phiếu lạ hay link lạ. Chỉ câu dài hay đặt link sai chỗ mới có lý do, để soạn lại."""
 	d = _json(chu)
 	if not d or d.get("du") is not True or not isinstance(d.get("tra_loi"), str) or not hoi_that(d.get("cau_hoi"), tin):
 		return "", ""
-	s = du_chu_khong(gon(d["tra_loi"]))
-	if not s or cau_nhay(s) or loi_cau(s, vai, tin) or ma_phieu(s) - ma_phieu("\n".join([tu_lieu] + [x["chu"] for x in tin or []])):
+	s = sach_duoi_link(du_chu_khong(gon(d["tra_loi"])))
+	if not s or cau_nhay(s) or loi_cau(s, vai, tin) or loi_link(s, lien_ket, [tu_lieu] + [x["chu"] for x in tin or []]):
 		return "", ""
 	loi = loi_ngan(s)
 	return ("", loi) if loi else (s, "")
@@ -433,7 +477,7 @@ def doc_soan(chu):
 	s = gon(chu)
 	if len(s) > 1 and s[0] in "\"\u201c" and s[-1] in "\"\u201d":
 		s = s[1:-1].strip()
-	return s[:DAI_GUI]
+	return sach_duoi_link(s)[:DAI_GUI]
 
 
 def kiem_gui(chu):

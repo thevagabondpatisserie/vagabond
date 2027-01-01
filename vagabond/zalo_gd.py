@@ -342,7 +342,9 @@ def _soan(c):
 		tin = d.get("tin") or []
 		nd, vai = T.loi_nguoi(d.get("ten"), x.la_nhom, tin), T.xung_ho(tin, d.get("ten"), cint(x.la_nhom), goi_chi(c), x.name in nv)
 		chon = T.doc_chon(_ai(mo_hinh_ai.MO_HINH_DOC_ANH, T.LUAT_CHON, nd, 300))
-		tu = _soan_tu_gui(nd, chon, vai, tin) if chon and chon["muc"] == T.TRA_LOI and T.dang_hoi(tin) and T.tu_gui_duoc(tin) else ""
+		lk = _lien_ket(tin)
+		nd += T.khoi_lien_ket(lk)
+		tu = _soan_tu_gui(nd, chon, vai, tin, lk) if chon and chon["muc"] == T.TRA_LOI and T.dang_hoi(tin) and T.tu_gui_duoc(tin) else ""
 		soan = tu or (_soan_cho_chu(nd, vai, tin) if chon and chon["muc"] != T.DE_BIET else "")
 		# Gọi mô hình mất chừng chục giây: đọc lại dưới khoá, có tin mới hay đã xử lý thì bỏ bản vừa soạn.
 		nay = _khoa_dong(x.name, c.chu)
@@ -381,17 +383,31 @@ def _soan_cho_chu(nd, vai, tin):
 	return T.CAU_HEN[vai or T.XUNG_ANH]
 
 
-def _soan_tu_gui(nd, chon, vai, tin):
-	"""Câu máy gửi thẳng cho nhân viên, một hai câu, không link. Dài hay có link thì soạn lại một lần. "" khi không chắc: cuộc đó nằm lại chờ người."""
+def _lien_ket(tin):
+	"""{mã phiếu: link mở thẳng phiếu đó} cho các mã có trong cuộc chat, phiếu có thật và màn mở thẳng được. Không ra link thì câu đáp không kèm link."""
+	from vagabond import lien_ket_app
+
+	ra = {}
+	for ma in T.ma_phieu("\n".join(x["chu"] for x in reversed(tin or [])))[:T.TRAN_PHIEU]:
+		loai, man = T.MAN_PHIEU.get(ma.split("-")[0], ("", ""))
+		if loai and frappe.db.exists(loai, ma):
+			d = lien_ket_app.link("%s?mo=%s" % (man, ma))
+			if d.startswith("http"):  # chưa có địa chỉ app thì link() trả đường cụt, bấm trong Zalo không mở được
+				ra[ma] = d
+	return ra
+
+
+def _soan_tu_gui(nd, chon, vai, tin, lk):
+	"""Câu máy gửi thẳng cho nhân viên, một hai câu, link khi cần. Dài hay đặt link sai chỗ thì soạn lại một lần. "" khi không chắc: cuộc đó nằm lại chờ người."""
 	from vagabond import mo_hinh_ai
 
 	tl, them = _tu_lieu(chon["hoi_app"]) if chon.get("hoi_app") else "", ""
 	nd += ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else "") + ("\n" + T.LOI_XUNG[vai] if vai else "")
 	for _i in range(2):
-		s, loi = T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + them, 900), vai, tin, tl)
+		s, loi = T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + them, 900), vai, tin, lk, tl)
 		if not loi:
 			return s
-		them = "\nCâu soạn trước bị loại vì %s. Soạn lại một câu ngắn, không link; không rút gọn được mà vẫn đủ ý thì du là false." % loi
+		them = "\nCâu soạn trước bị loại vì %s. Soạn lại một câu ngắn; không rút gọn được mà vẫn đủ ý thì du là false." % loi
 	return ""
 
 

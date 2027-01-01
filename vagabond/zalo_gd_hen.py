@@ -68,7 +68,7 @@ def them(nguoi=None, chu=None, hen=None):
 	if not Z._chu_con_dung(c.chu):
 		frappe.throw("Chưa có giám đốc nào nối Zalo.")
 	nguoi, gio = str(nguoi or "").strip()[:140], _gio(hen)
-	cac, loi = T.tach_doan(chu)
+	cac, loi = T.tach_doan(T.sach_duoi_link(chu) if isinstance(chu, str) else chu)
 	if loi or not nguoi or (hen and not gio):
 		frappe.throw(loi or ("Giờ gửi không đúng." if nguoi else "Thiếu người nhận."))
 	_ro_viec(cac)
@@ -93,13 +93,13 @@ def them(nguoi=None, chu=None, hen=None):
 
 
 def _ro_viec(cac):
-	"""Nói đúng việc phải làm (anh Việt 31/12/2026), mỗi tin một hai câu, không link (01/01/2027). Sai thì trả lại cho người soạn viết lại."""
+	"""Nói đúng việc phải làm (anh Việt 31/12/2026), mỗi tin một hai câu, nhiều nhất một link ở cuối khi cần (01/01/2027). Sai thì trả lại cho người soạn viết lại."""
 	for x in cac:
 		if T.noi_chung(x):
 			frappe.throw("Câu mới báo có phiếu đang chờ. Ghi rõ việc phải làm, ví dụ đang chờ chị duyệt.")
 		loi = T.loi_ngan(x)
 		if loi:
-			frappe.throw("Tin gửi thay giám đốc %s. Mỗi tin chỉ một hai câu, không link; hướng dẫn thì đưa lên Bảng thông báo." % loi)
+			frappe.throw("Tin gửi thay giám đốc %s. Mỗi tin chỉ một hai câu, cần mở đúng phiếu thì một link ở cuối; hướng dẫn thì đưa lên Bảng thông báo." % loi)
 
 
 def _nhan_vien_ten(c, nguoi):
@@ -172,7 +172,7 @@ def tra_loi(ma=None, dau=None, chu=None):
 	"""Người soạn trả lời một câu lấy từ cau_hoi. Chỉ xếp gửi: lượt chạy kế tiếp kiểm lại mọi điều kiện rồi mới gửi."""
 	c = Z._cd()
 	_kiem_soan(c)
-	cau, loi = T.kiem_gui(chu)
+	cau, loi = T.kiem_gui(T.sach_duoi_link(chu) if isinstance(chu, str) else chu)
 	if loi:
 		frappe.throw(loi)
 	_ro_viec([cau])
