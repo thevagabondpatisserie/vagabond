@@ -203,10 +203,21 @@ def _tra_them():
 	la("sao kê trước mốc là tiền Pancake đã tính", chay(100000, san=[dict(moi, tien=100000, gio=TRUOC)]), (100000, 450000))
 	dong = lambda **k: [dict({"name": "G1", "tien": 100000, "luc": SAU}, **k)]  # noqa: E731
 	don = S.hien("900001", T.chuan(T.gon(_don(transfer_money=100000)), [], MOC), luc, luc)
-	la("chỉ báo người soát khi thiếu giờ", [S.can_soat(don, dong(**k)) for k in ({"ngay": MOC[:10]}, {"ngay": SAU[:10]}, {"gio": TRUOC}, {})], [True, False, False, True])
-	dung("lúc chép, thiếu giờ mà số không khớp thì đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(tien=70000, ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
-	dung("số tiền tình cờ bằng đúng cọc cũng vẫn đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
-	dung("đủ giờ thì không", not T.chuan(T.gon(_don(transfer_money=100000)), dong(gio=TRUOC), MOC)[T.KHOA].get("chua_ro"))
+	# v1382: thiếu giờ chưa đủ để nhờ người; cọc 100.000, đơn 550.000.
+	o_mo = {"ngay": MOC[:10]}
+	for ten, tien, k, mong in (("đúng bằng khoản cọc", 100000, o_mo, False), ("nhỏ hơn khoản cọc", 70000, o_mo, False), ("không có cả ngày, đúng khoản cọc", 100000, {}, False),
+			("nhiều hơn khoản cọc mà đơn vẫn còn nợ", 150000, o_mo, True), ("nhiều hơn nhưng ngày sau mốc là tiền mới", 150000, {"ngay": SAU[:10]}, False),
+			("nhiều hơn nhưng có giờ", 150000, {"gio": TRUOC}, False), ("đủ cả đơn", 550000, o_mo, False)):
+		la("dòng về sau, " + ten, S.can_soat(don, dong(tien=tien, **k)), mong)
+		la("lúc chép, " + ten, bool(T.chuan(T.gon(_don(transfer_money=100000)), dong(tien=tien, **k), MOC)[T.KHOA].get("chua_ro")), mong)
+	nua = S.hien("900001", T.chuan(T.gon(_don(transfer_money=275000)), [], MOC), luc, luc)
+	la("cọc một nửa, tiền về đúng nửa còn thiếu: phải hỏi", (S.can_soat(nua, dong(tien=275000, **o_mo)),
+		T.chuan(T.gon(_don(transfer_money=275000)), dong(tien=275000, **o_mo), MOC)[T.KHOA].get("chua_ro")), (True, 1))
+	la("hai dòng nửa và nửa: đã đủ tiền, thôi", T.chuan(T.gon(_don(transfer_money=275000)), dong(tien=275000, **o_mo) + [dict(dong(tien=275000, **o_mo)[0], name="G2")], MOC)[T.KHOA].get("chua_ro"), None)
+	la("hai dòng nhỏ gộp lại đúng số còn thiếu", S.phai_hoi([100000, 175000], 275000, 275000), True)
+	la("Pancake chưa ghi khoản nào: dòng đã tính đủ, không hỏi", T.chuan(T.gon(_don(transfer_money=0)), dong(tien=150000, **o_mo), MOC)[T.KHOA].get("chua_ro"), None)
+	la("đơn đã trả đủ từ Pancake, sao kê thiếu giờ đúng số đó: không hỏi", T.chuan(T.gon(_don(transfer_money=550000)), dong(tien=550000, **o_mo), MOC)[T.KHOA].get("chua_ro"), None)
+	la("quẹt thẻ một phần, chuyển khoản một phần, đủ tiền: không hỏi", T.chuan(T.gon(_don(transfer_money=200000, charged_by_card=350000)), dong(tien=200000, **o_mo), MOC)[T.KHOA].get("chua_ro"), None)
 	vgb = {"transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
 	la("đơn VGB", S.ghi_ngan_hang(S.hien("VGB2701E0001", vgb, luc, luc), [{"name": "G1", "tien": 230000}])["transfer_money"], 0)
 

@@ -222,7 +222,7 @@ def _cua():
 		m = _Mang()
 		with um.patch.object(C, "bat", lambda: bat), um.patch.object(C, "co_don", lambda: co), um.patch.object(C, "doc_pancake", lambda: doc_cu), \
 				um.patch.object(C, "tim", lambda p: [{"id": E}]), um.patch.object(C, "tao", lambda b: {"id": E}), \
-				um.patch.object(C, "sua", lambda a, b: {"id": a}), um.patch.object(C, "doc", lambda a: {"id": a} if a == E else None):
+				um.patch.object(C, "sua", lambda a, b, **k: {"id": a}), um.patch.object(C, "doc", lambda a: {"id": a} if a == E else None):
 			q = C.qua(m)
 			if q is m:
 				return "nguyên"

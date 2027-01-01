@@ -375,7 +375,7 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	than, loi = t.ghi_tra(o, cach, so)
 	if loi:
 		frappe.throw(loi, title="Chưa ghi được")
-	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than)))
+	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than, soat=0 if cach == "chuyen_khoan" else None)))
 	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
 	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
 

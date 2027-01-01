@@ -303,7 +303,7 @@ def ghi_ngan_hang(o, gd):
 	tay = so(o.get("transfer_money"))
 	# Đơn cũ chép từ Pancake (v1350): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
 	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó. Không đủ
-	# giờ để biết thì coi là khoản cũ (không cộng hai lần) và cua_don báo người soát.
+	# giờ để biết thì coi là khoản cũ (không cộng hai lần); thật sự mơ hồ (phai_hoi) thì cua_don ghi dấu cho Kế toán.
 	chot = o.get("pancake_chot") or {}
 	them_cu = sum(max(0, moi[g["name"]] - so((o.get("bank_payments") or {}).get(g["name"]))) for g in gd
 		if g["name"] in moi and not sau_moc(g, chot.get("moc"))) if chot else 0
@@ -329,10 +329,29 @@ def sau_moc(g, moc):
 	return None if not ngay or ngay == moc[:10] else ngay > moc[:10]
 
 
+def phai_hoi(ds, da_ghi, no):
+	"""Các dòng sao kê không đủ giờ (máy đang coi là khoản cọc cũ) có phải nhờ người xem hay không. Anh Việt 01/01/2027: máy tự
+	lo loại này, không báo từng đơn. ds: số tiền từng dòng. da_ghi: phần chuyển khoản Pancake đã ghi mà chưa thấy trên sao kê
+	có giờ. no: đơn còn thiếu bao nhiêu sau khi coi các dòng này là khoản cũ.
+
+	Máy tự kết luận khi đơn không còn nợ, khi Pancake chưa ghi khoản nào (cả dòng là tiền thật, đã tính đủ), hay khi dòng nằm gọn
+	trong số Pancake đã ghi: cùng ngày, không lớn hơn khoản đó. Chỉ hỏi khi còn nợ mà tiền về nhiều hơn số Pancake ghi, hoặc
+	tiền về đúng bằng số còn thiếu: cọc một nửa rồi trả nốt nửa kia trong cùng ngày."""
+	ds = [_tron(v) for v in ds if _tron(v) > 0]
+	no, da_ghi = _tron(no), _tron(da_ghi)
+	return bool(ds) and no > 0 and da_ghi > 0 and (sum(ds) > da_ghi or sum(ds) == no or no in ds)
+
+
 def can_soat(o, gd):
-	"""Khoản vừa về đơn cũ mà không biết là cọc cũ hay lần trả mới, trong khi đơn đang giữ tiền cọc từ Pancake."""
+	"""Dòng vừa về đơn cũ mà không biết là cọc cũ hay lần trả mới, và máy không tự kết luận được (phai_hoi)."""
 	chot, co = o.get("pancake_chot") or {}, o.get("bank_payments") or {}
-	return so(chot.get("ck")) > 0 and any(g["name"] not in co and so(g["tien"]) > 0 and sau_moc(g, chot.get("moc")) is None for g in gd or [])
+	tay = so(o.get("transfer_money"))
+	than = ghi_ngan_hang(o, gd)
+	if not chot or not than:
+		return False
+	tang = sum(max(0, so(v) - so(co.get(k))) for k, v in than["bank_payments"].items())
+	no = so(o.get("con_thu")) - tang + tay - so(than.get("transfer_money", tay))
+	return phai_hoi([g["tien"] for g in gd if g["name"] not in co and sau_moc(g, chot.get("moc")) is None], min(so(chot.get("ck")), tay), no)
 
 
 def tu_ngan_hang(o):
