@@ -128,6 +128,13 @@
   - Ra ca rồi vào lại thì nối tiếp ca cũ (`cham_cong.ca_vua_ra`), không đẻ Ca phát sinh.
   - Nhân viên KHÔNG tự chọn lại giờ đến, giờ về (anh Việt 25/12/2026: "Chọn lại giờ về là không cho nhé", "Check out là phải check
     out đúng giờ"). Giờ công chỉ lấy từ lượt bấm. Ca thiếu một đầu là 0 công, màn báo rõ. Tăng ca vẫn phải duyệt mới có hệ số.
+  - Quên Ra ca (anh Việt chốt 30/12/2026: "Không tha, máy trả lại hết", nhắc lại "Không tha nhé"): ca có Vào mà không có lượt Ra nào
+    thì 0 công, không nhận bổ sung giờ ra, không chuyển quản lý. Màn Chấm công hỏi chính người đó "Trừ ngày phép hay nghỉ không
+    lương?", chọn xong là đơn nghỉ đã duyệt. Hết phép hoặc thử việc chỉ còn nghỉ không lương; một ngày trừ một lần; ngày còn ca khác
+    có công thì không trừ cả ngày.
+  - Ngoại lệ của "thiếu một đầu là 0 công": đã Ra ca rồi vào lại mà quên lần Ra cuối thì "giữ công đã có bằng chứng, không công nhận
+    phần giờ quên chấm" (`cham_cong.ra_du_phong`). Quên Vào ca mà có Ra ca thì người phụ trách duyệt như cũ.
+  - Hiệu lực: ca từ ngày bản có luật này lên app; ca cũ, đơn cũ, kỳ đã khoá giữ nguyên. Trước ngày đó vẫn theo cách đang chạy.
   - Luật chọn ca một nguồn `cham_cong.chon_ca_cham`; câu hỏi một nguồn `cham_hoi.py`.
   - Từ lúc hết ca (v1057): bấm Ra ca thì hỏi về bây giờ hay còn làm tiếp; điện thoại đã bật thông báo được nhắc riêng, mỗi giờ
     một lần, nhiều nhất 3 lần. Thông báo chỉ mở app, không tự ghi. Ra ca VẪN chụp ảnh (anh Việt chọn 25/12/2026).
