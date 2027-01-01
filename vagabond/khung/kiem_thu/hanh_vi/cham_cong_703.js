@@ -896,6 +896,33 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('nhận hết đúng tuần', goiCua(m, 'vagabond.cham_cong.xep_nhan_het').map(function (x) { return x.ts.tuan; }), ['2026-12-07']);
   });
 
+  await ca('v1363 Đăng ký nhiều ca trùng giờ: nhân viên chọn cả hai ca rồi gửi; đăng ký đã hết chờ thì khoá, không gửi kèm; Xếp lịch nhắc chọn một, Nhận hết nói còn bao nhiêu ca chờ chọn', async function () {
+    var DK = { co_ho_so: 1, bat: 1, tuan: '2026-12-07', hom_nay: '2026-12-01', truoc_ngay: 1, ten_bo_phan: 'Phục vụ', lich: [],
+      lua_chon: [{ k: 'fs|d1', ca: 'fs', diem: 'd1', ten: 'Ca Sáng', gio: '07:00 - 15:30', ten_diem: '' }, { k: 'ft|d1', ca: 'ft', diem: 'd1', ten: 'Ca Chiều', gio: '14:00 - 22:30', ten_diem: '' }],
+      ngay: [{ ngay: '2026-12-08', ten: 'Thứ Ba' }, { ngay: '2026-12-09', ten: 'Thứ Tư' }], da_dk: [{ ma: 'L8', ngay: '2026-12-09', k: 'ft|d1', het_cho: 1 }] };
+    TRA_THEO = { 'vagabond.cham_cong.dang_ky_xem': DK, 'vagabond.cham_cong.dang_ky_gui': { so: 2, them: 2, xoa: 0 } };
+    var m = dungMoi([]);
+    await m.g.scrDkCa(); await tick();
+    dung('nói rõ chọn được ca trùng giờ', chu(m.khung).indexOf('kể cả ca trùng giờ') >= 0);
+    bang('ca hết chờ: không đánh dấu, khoá', [q(m, '[data-dkchon="2026-12-09#ft|d1"]').getAttribute('aria-checked'), q(m, '[data-dkchon="2026-12-09#ft|d1"]').getAttribute('disabled') != null], ['false', true]);
+    dung('nói vì sao', chu(q(m, '[data-dkchon="2026-12-09#ft|d1"]')).indexOf('Đã xếp ca khác cùng giờ') >= 0);
+    bam(q(m, '[data-dkchon="2026-12-08#fs|d1"]')); await tick();
+    bam(q(m, '[data-dkchon="2026-12-08#ft|d1"]')); await tick();
+    bam(q(m, '[data-dkgui]')); await tick(); await tick();
+    bang('gửi cả hai ca', JSON.parse(goiCua(m, 'vagabond.cham_cong.dang_ky_gui')[0].ts.chon), [{ ngay: '2026-12-08', k: 'fs|d1' }, { ngay: '2026-12-08', k: 'ft|d1' }]);
+    var r = function (ma, c, trung) { return { ma: ma, ngay: '2026-12-08', ca: c, nhan_vien: 'E1', ho_ten: 'Nhân Viên A', trang_thai: 'Đăng ký', gio_vao: '07:00', gio_ra: '15:30', da_cham: 0, trung_dk: trung }; };
+    TRA_THEO = { 'vagabond.cham_cong.xep_lich_xem': { tuan: '2026-12-07', diem: 'd1', bo_phan: 'BP1', ds_diem: [{ ma: 'd1', ten: 'Điểm Mẫu' }], ds_bo_phan: [{ ma: 'BP1', ten: 'Phục vụ' }],
+      ca: [{ ma: 'fs', ten: 'Ca Sáng', vao: '07:00', ra: '15:30', so_nguoi: 1 }, { ma: 'ft', ten: 'Ca Chiều', vao: '14:00', ra: '22:30', so_nguoi: 1 }], nhan_vien: [{ nhan_vien: 'E1', ho_ten: 'Nhân Viên A' }], nghi: {}, hom_nay: '2026-12-01',
+      dong: [r('L1', 'fs', 'Ca Chiều 14:00 - 22:30'), r('L2', 'ft', 'Ca Sáng 07:00 - 15:30')] }, 'vagabond.cham_cong.xep_nhan_het': { da: 0, bo: 0, chon: 2 } };
+    m = dungMoi(['Accounts Manager']);
+    m.g.xepS = { tuan: '2026-12-07', ngay: '2026-12-08', diem: 'd1', bo_phan: 'BP1' };
+    await m.g.scrXepLich(); await tick();
+    bang('hai dòng đều nhắc chọn một', m.khung.querySelectorAll('[data-xltrung]').map(chu), ['Cũng đăng ký Ca Chiều 14:00 - 22:30. Chọn một ca.', 'Cũng đăng ký Ca Sáng 07:00 - 15:30. Chọn một ca.']);
+    var nhac = []; m.g.toast = function (t) { nhac.push(t); };
+    bam(q(m, '[data-xlnhanhet]')); await tick(); await tick();
+    dung('Nhận hết nói còn mấy đăng ký chờ chọn', nhac.join(' ').indexOf('Còn 2 đăng ký trùng giờ') >= 0);
+  });
+
   await ca('v706 Quyền nhân sự: gán người, bật Duyệt và Xếp lịch, chọn bộ phận, Lưu gửi đúng khối quyen; Bỏ hết quyền xoá người đó', async function () {
     var Q = CD6();
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': Q, 'vagabond.cham_cong.cai_dat_luu': Q, 'vagabond.cham_cong.ds_nguoi': [{ ma: 'a@example.com', ten: 'Người A' }] };

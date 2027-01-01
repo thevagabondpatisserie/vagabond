@@ -25,7 +25,8 @@ async function scrDkCa() {
   catch (e) { var k0 = frame('Đăng ký ca', ccLoi(errMsg(e), 'data-dkthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-dkthu]')) go(scrDkCa, true); }; return; }
   if (dkKq.tuan) dkS.tuan = dkKq.tuan;
   dkS.chon = {};
-  (dkKq.da_dk || []).forEach(function (x) { dkS.chon[dkKhoa(x.ngay, x.k)] = 1; });
+  /* v1363: đăng ký đã có ca khác cùng giờ trong lịch thì hết chờ: không tính là đang chọn, máy chủ tự giữ. */
+  (dkKq.da_dk || []).forEach(function (x) { if (!+x.het_cho) dkS.chon[dkKhoa(x.ngay, x.k)] = 1; });
   dkS.ban = {};
   (dkKq.ngay || []).forEach(function (d) { if (+d.ban) dkS.ban[d.ngay] = 1; });
   dkVe();
@@ -59,7 +60,9 @@ function dkVe() {
     '<button type="button" data-dktuan="7" aria-label="Tuần sau" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">›</button></div>';
   var so = Object.keys(s.chon).length;
   var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Chọn ca muốn làm rồi bấm Gửi đăng ký. Người phụ trách ' +
-    h(kq.ten_bo_phan || 'bộ phận') + ' nhận vào lịch; lịch đã gửi mới hiện ở Lịch làm việc.' + (+kq.truoc_ngay ? ' Đăng ký trước ngày làm ít nhất ' + kq.truoc_ngay + ' ngày.' : '') + '</div>';
+    h(kq.ten_bo_phan || 'bộ phận') + ' nhận vào lịch; lịch đã gửi mới hiện ở Lịch làm việc.' + (+kq.truoc_ngay ? ' Đăng ký trước ngày làm ít nhất ' + kq.truoc_ngay + ' ngày.' : '') + ' Ngày nào làm được nhiều ca thì chọn hết, kể cả ca trùng giờ; lịch chỉ xếp một trong các ca trùng giờ.</div>';
+  var hetCho = {};
+  (kq.da_dk || []).forEach(function (x) { if (+x.het_cho) hetCho[dkKhoa(x.ngay, x.k)] = 1; });
   if (!lc.length) {
     var k1 = frame('Đăng ký ca', tuan + '<div class="emp"><div class="e1">🗓️</div><div style="line-height:1.55">Chưa có ca nào cho bộ phận của bạn. Kế toán khai ca ở Cài đặt chấm công.</div></div>');
     ccGanBam(k1, dkBam); return;
@@ -68,13 +71,13 @@ function dkVe() {
     var lich = (kq.lich || []).filter(function (x) { return x.ngay === d.ngay; });
     var chip = +d.nghi ? ccChip('Đã duyệt nghỉ', 'x') : +d.ban ? ccChip('Bạn báo bận', 'x') : (+d.khoa ? ccChip('Qua hạn', 'x') : (lich.length ? ccChip('Đã có lịch', 'g') : ''));
     var dong = +d.ban ? '' : lc.map(function (o) {
-      var kk = dkKhoa(d.ngay, o.k), on = !!s.chon[kk], tat = +d.khoa || +d.nghi;
+      var kk = dkKhoa(d.ngay, o.k), on = !!s.chon[kk], tat = +d.khoa || +d.nghi || hetCho[kk];
       return '<button type="button" data-dkchon="' + h(kk) + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"' + (tat ? ' disabled' : '') +
         ' style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;margin-top:6px;border-radius:12px;text-align:left;cursor:' + (tat ? 'default' : 'pointer') + ';' +
         'border:1px solid ' + (on ? '#0d9488' : '#e4e7ec') + ';background:' + (on ? '#f0fdfa' : '#fff') + ';opacity:' + (tat && !on ? '.55' : '1') + '">' +
         '<span aria-hidden="true" style="width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;background:' + (on ? '#0d9488' : '#fff') + ';border:2px solid ' + (on ? '#0d9488' : '#98a2b3') + '">' + (on ? '✓' : '') + '</span>' +
         '<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(o.ten + (o.ten_diem ? ' · ' + o.ten_diem : '')) + '</span>' +
-        '<span style="display:block;font-size:13px;color:var(--ui-text-2,#475467)">' + h(o.gio) + '</span></span></button>';
+        '<span style="display:block;font-size:13px;color:var(--ui-text-2,#475467)">' + h(o.gio + (hetCho[kk] ? '. Đã xếp ca khác cùng giờ' : '')) + '</span></span></button>';
     }).join('');
     return '<div class="card" style="padding:12px 16px"><div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;font-size:15px;font-weight:700">' + h(d.ten) + '</div>' + chip + '</div>' +
       (lich.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h('Lịch: ' + lich.map(function (x) { return x.ten_ca + ' ' + x.gio + (x.trang_thai === 'Nháp' ? ' (chưa gửi)' : ''); }).join(', ')) + '</div>' : '') +
