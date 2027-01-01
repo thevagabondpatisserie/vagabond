@@ -167,6 +167,28 @@ def _la_vong_cua_minh(ht, tin):
 	return bool(frappe.db.exists(DT_TIN, loc))
 
 
+def _tu_bat(ht, tin, luc):
+	khach = frappe.db.get_value(DT_HT, ht, "khach_nhan_cuoi")
+	return t.la_tu_bat(tin["kenh"], tin.get("loai"), tin.get("noi_dung"), tin.get("tep"), (luc - get_datetime(khach)).total_seconds() if khach else None)
+
+
+def _xet_lai_tu_bat(ht, tin, luc):
+	"""Câu tự động tới TRƯỚC tin khách thì lúc ghi chưa biết nó cách tin khách mấy giây, nên bị ghi là tiệm trả lời. Tin khách tới rồi thì xét
+	lại các tin chiều Ra ngay sau đó (Codex #1449)."""
+	for r in frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "nguon": "Trang hoặc Pancake", "luc": [">=", luc]},
+			fields=["name", "loai", "noi_dung", "tep", "luc"], order_by="luc asc", limit_page_length=20):
+		if t.la_tu_bat(tin["kenh"], r.loai, r.noi_dung, r.tep, (get_datetime(r.luc) - luc).total_seconds()):
+			frappe.db.set_value(DT_TIN, r.name, {"nguon": "Hệ thống", "nguoi_gui": t.TU_BAT}, update_modified=False)
+
+
+TIEM_DAP = ["Sales", "Trợ lý", "Trang hoặc Pancake"]
+
+
+def _tiem_dap_sau(ht, luc):
+	return bool(frappe.db.exists(DT_TIN, {"hoi_thoai": ht, "chieu": "Ra", "trang_thai": ["in", ["Đã gửi", "Đang gửi"]], "luc": [">=", luc],
+		"nguon": ["in", TIEM_DAP]}))
+
+
 def _xac_nhan_chua_ro(ht, tin, ma_tin):
 	"""Tin vọng của Trang trùng câu đang Chưa rõ hoặc CÒN Đang gửi (vọng tới trước
 	khi lời gọi kênh trả về, Codex #671 vòng 3): kênh đã gửi thật, ghi Đã gửi.
@@ -217,22 +239,29 @@ def ghi_tin(tin, nguon="Meta"):
 		return ""
 	luc = _luc(tin.get("luc_ms"))
 	vao = tin["chieu"] == "Vào"
+	nhom = rieng or P.la_nhom(tin["ma_khach"])
+	tu_bat = not vao and not nhom and _tu_bat(ht, tin, luc)
 	d = frappe.get_doc({
 		"doctype": DT_TIN, "hoi_thoai": ht, "chieu": tin["chieu"], "loai": tin.get("loai") or "Chữ",
-		"noi_dung": tin.get("noi_dung") or "", "tep": tin.get("tep") or "", "ma_tin": ma_tin, "luc": luc,
-		"nguon": "Khách" if vao else "Trang hoặc Pancake", "trang_thai": "Đã nhận" if vao else "Đã gửi",
-		"nguoi_gui": tin.get("nguoi_gui") or "", "trich": json.dumps(tin["trich"], ensure_ascii=False) if tin.get("trich") else None,
+		"noi_dung": tin.get("noi_dung") or (t.CHU_TU_BAT if tu_bat else ""), "tep": tin.get("tep") or "", "ma_tin": ma_tin, "luc": luc,
+		"nguon": "Khách" if vao else "Hệ thống" if tu_bat else "Trang hoặc Pancake", "trang_thai": "Đã nhận" if vao else "Đã gửi",
+		"nguoi_gui": t.TU_BAT if tu_bat else tin.get("nguoi_gui") or "", "trich": json.dumps(tin["trich"], ensure_ascii=False) if tin.get("trich") else None,
 	})
 	# v1082 nhóm Zalo: nhiều người chung một khung, nên số điện thoại, xưng hô không đoán từ tin và trợ lý không đọc, không soạn.
 	# v1144 chat riêng cũng vậy: trợ lý không đọc, không đoán gì từ chữ trong tin.
-	nhom = rieng or P.la_nhom(tin["ma_khach"])
 	# Kênh Sonneto: vẫn nhận số điện thoại khách gõ, nhưng trợ lý (soạn cho The Vagabond) không đọc, không soạn.
 	tro_ly = not nhom and not SO.la(tin["kenh"])
 	try:
 		d.insert(ignore_permissions=True)
 	except frappe.DuplicateEntryError:
 		return ""
-	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt",
+	if tu_bat and not moi:
+		# v1372: chỉ lưu để xem lại. Không đụng tin cuối, nhãn Chưa trả lời, lời hứa, câu đang soạn.
+		bao_man(ht, sau_commit=True)
+		return d.name
+	if vao and not nhom:
+		_xet_lai_tu_bat(ht, tin, luc)
+	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "tin_cuoi_chieu", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt",
 		"xung_ho", "cho_nhac", "hua_nhan_lai", "hen_luc"], as_dict=True) or {}
 	if cint(h.get("cho_nhac")):
 		# v1219: khách hay tiệm vừa nhắn thêm thì câu nhắn lại đang chờ hết hợp.
@@ -248,9 +277,12 @@ def ghi_tin(tin, nguon="Meta"):
 	if vao:
 		if not h.get("khach_nhan_cuoi") or get_datetime(h["khach_nhan_cuoi"]) <= luc:
 			cap.update({"khach_nhan_cuoi": luc, "han_nhan": _han(tin["kenh"], luc)})
-		if moi_nhat:
+		if moi_nhat or (h.get("tin_cuoi_chieu") == "Ra" and not _tiem_dap_sau(ht, luc)):
+			# Vế sau: thẻ tự động mở đầu cuộc chat tới trước, tin khách tới sau mà mang giờ sớm hơn.
 			cap["cho_tra_loi"] = 1
-		cap["so_chua_doc"] = cint(h.get("so_chua_doc")) + 1
+			if not moi_nhat:
+				cap.update({"tin_cuoi": t.xem_truoc("Vào", tin.get("noi_dung"), tin.get("loai")), "tin_cuoi_luc": luc, "tin_cuoi_chieu": "Vào"})
+		cap.update({"so_chua_doc": cint(h.get("so_chua_doc")) + 1, "doc_luc": None, "quay_lai": 0})
 		# Lần hỏi mới sau khi đơn cũ đã xong: giai đoạn quay về Mới hỏi.
 		if h.get("giai_doan") == "Đã nhận":
 			cap["giai_doan"] = "Mới hỏi"
@@ -424,8 +456,7 @@ def meta(**_ts):
 		goi = json.loads(than.decode("utf-8") or "{}")
 		bang_so = SO.bang_ma(c.get(SO.O_TRANG), c.get(SO.O_IG))
 		for tin in t.doc_meta(goi, bang_so):
-			ghi_tin(tin)
-		frappe.db.commit()
+			nhan_tin(tin)
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý sự kiện Meta", message=frappe.get_traceback())
@@ -434,11 +465,33 @@ def meta(**_ts):
 	return _tra("ok")
 
 
+LAN_GHI = 3
+
+
+def nhan_tin(tin):
+	"""v1372: cửa nhận từ kênh. Mỗi tin một giao dịch: trước đây một tin lỗi là mất mọi tin chung gói, mà kênh đã nhận câu trả lời 200 nên không
+	gửi lại. Lỗi (hai gói cùng khách giành khoá) thì ghi lại tới LAN_GHI lần; vẫn không được thì để dấu, doi_chieu_tin đọc lại từ kênh sau."""
+	if frappe.flags.get("vagabond_kiem_that"):
+		return ghi_tin(tin)
+	for lan in range(LAN_GHI):
+		try:
+			ten = ghi_tin(tin)
+			frappe.db.commit()
+			return ten
+		except Exception:
+			loi = frappe.get_traceback()
+			frappe.db.rollback()
+			time.sleep(0.2 * lan)
+	frappe.log_error(title="Chat tư vấn khách: chưa ghi được một tin từ %s" % t.TEN_KENH.get(tin.get("kenh"), "kênh lạ"), message=loi)
+	frappe.db.commit()
+	return ""
+
+
 def nhan_whatsapp(goi):
 	"""Gọi từ whatsapp.webhook sau khi chữ ký đã đúng."""
 	n = 0
 	for tin in t.doc_whatsapp(goi):
-		if ghi_tin(tin):
+		if nhan_tin(tin):
 			n += 1
 	return n
 
@@ -447,7 +500,7 @@ def nhan_zalo(goi):
 	"""Gọi từ zalo_oa.nhan_su_kien sau khi chữ ký đã đúng."""
 	n = 0
 	for tin in t.doc_zalo(goi):
-		if ghi_tin(tin):
+		if nhan_tin(tin):
 			n += 1
 	return n
 
@@ -657,7 +710,8 @@ def _graph(phuong_thuc, duong, tok, params=None, than=None, form=None, tep=None)
 	return j if isinstance(j, dict) else {}
 
 
-def _zalo_get(duong, params):
+def _zalo_get(duong, params, goc=None):
+	"""goc: gốc đường dẫn khác OA_API (zalo_oa.OA_API_DOC_TIN)."""
 	import requests
 
 	from vagabond import zalo
@@ -667,7 +721,7 @@ def _zalo_get(duong, params):
 	from vagabond.lib import cfg
 
 	tok = zalo.token(cfg())
-	r = requests.get("%s/%s" % (OA_API, duong), headers={"access_token": tok}, params=params, timeout=TIMEOUT)
+	r = requests.get("%s/%s" % (goc or OA_API, duong), headers={"access_token": tok}, params=params, timeout=TIMEOUT)
 	j = r.json() if r.content else {}
 	ok, loi = ket_qua_zalo(j)
 	return ok, loi, j
@@ -865,7 +919,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 def _tra_loi_cuoi(ht):
 	"""Lúc tiệm trả lời khách gần nhất (Sales, Trang, Pancake hay trợ lý tự gửi); tin hệ thống tự báo không tính."""
 	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": "Đã gửi",
-		"nguon": ["in", ["Sales", "Trợ lý", "Trang hoặc Pancake"]]}, pluck="luc", order_by="luc desc", limit_page_length=1)
+		"nguon": ["in", TIEM_DAP]}, pluck="luc", order_by="luc desc", limit_page_length=1)
 	return r[0] if r else None
 
 
@@ -1219,7 +1273,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 			x["mon_kem"] = []
 	if chua_doc and cint(xem) and not truoc:
 		for x in chua_doc.values():
-			frappe.db.sql("update `tab%s` set so_chua_doc = 0 where name = %%s and modified = %%s" % DT_HT, (x.name, x.modified))
+			frappe.db.sql("update `tab%s` set so_chua_doc = 0, doc_luc = %%s where name = %%s and modified = %%s" % DT_HT, (bay_gio, x.name, x.modified))
 		frappe.db.commit()
 		bao_man(ht)
 		chua_doc = {}
@@ -1400,7 +1454,7 @@ def danh_dau_chua_doc(ht=None):
 	h = frappe.db.get_value(DT_HT, ht, ["name", "so_chua_doc", "han_nhan"], as_dict=True, for_update=True) if ht else None
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
-	frappe.db.set_value(DT_HT, ht, {"cho_tra_loi": 1, "so_chua_doc": max(1, cint(h.so_chua_doc)), "luu_tru": 0})
+	frappe.db.set_value(DT_HT, ht, {"cho_tra_loi": 1, "so_chua_doc": max(1, cint(h.so_chua_doc)), "luu_tru": 0, "doc_luc": None, "quay_lai": 0})
 	frappe.db.commit()
 	bao_man(ht)
 	return {"ok": 1, "het_gio": 0 if h.han_nhan and get_datetime(h.han_nhan) > now_datetime() else 1}

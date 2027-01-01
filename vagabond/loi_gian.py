@@ -23,6 +23,7 @@ TIEN_TO_GIAN = (
 	"hop_thu_khach: chưa lấy được tên khách",
 	"pancake_tin: chưa lấy được tin",
 	"pancake_tin: lỗi xử lý tin",
+	"doi_chieu_tin:",
 	"ban_hang: lech tong don Pancake",
 	"ban_hang tu ghi so",
 	"Don web: chua gui duoc su kien Meta",

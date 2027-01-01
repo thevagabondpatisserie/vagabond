@@ -353,6 +353,12 @@
 - Máy tự mở khách đầu danh sách, tự tải lại khung chat thì không tính là đọc.
 - Danh sách, số trang chủ, chuông Chat khách, nút Khách chờ tiếp theo, Cần làm hôm nay dùng chung `hop_thu_thuan.DK_CHUA_DOC`. Ca chốt `thu_doc_la_roi_1116`, bench `thu_gop_kenh_1060`.
 
+## Madeleine: không để mất, không để sót tin khách (anh Việt giao 01/01/2027, v1372)
+- Tin do trang tự bật (thẻ xin địa chỉ, câu chào) không phải tiệm trả lời. Một nguồn `hop_thu_thuan.la_tu_bat`.
+- Kênh đẩy tin bằng webhook thì phải có thêm đường đọc lại để ghi bù: `doi_chieu_tin.py` (Facebook, Instagram, Zalo OA), `pancake_tin.quet` (TikTok, Zalo cá nhân). Thêm kênh mới thì thêm vào đó.
+- Mỗi tin ghi bằng một giao dịch riêng (`hop_thu_khach.nhan_tin`): một tin lỗi không kéo mất tin khác.
+- Đọc xong vẫn rời Chưa trả lời (27/12), nhưng 30 phút chưa ai đáp thì tự quay lại, tối đa hai lần một lượt nhắn: `khach_bo_quen.py`. Chuông Chat khách nhắc lại 30 phút một lần, Zalo riêng thì không.
+
 ## Cổng nhà cung cấp (anh Việt chốt 23/12 và 25/12/2026, v1061)
 - Bắt buộc đăng nhập bằng email và mã 6 số mới xem được số. Có link thì vẫn phải đăng nhập.
 - Mỗi phiên chỉ xem đúng một nhà cung cấp và một công ty. Một email khai ở hai mã số thuế khác nhau thì khoá cả hai tới khi Kế toán duyệt.
