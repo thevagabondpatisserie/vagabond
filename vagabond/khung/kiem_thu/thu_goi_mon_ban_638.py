@@ -387,7 +387,7 @@ def _he(kho, bay=BAY, mo=True, gt=None):
 		sys.modules["vagabond.gioi_thieu"] = gt
 		_goi.gioi_thieu = gt
 	try:
-		with _co_bh(), patch.object(_fr, "get_all", side_effect=kho.get_all), \
+		with _co_bh(), patch.object(g.cua_tinh_tien, "_cau", return_value=""), patch.object(_fr, "get_all", side_effect=kho.get_all), \
 				patch.object(_fr, "get_doc", side_effect=lambda d, *a, **k: Doc(kho, d) if isinstance(d, dict) else None), \
 				patch.object(g, "_bi_mat", return_value=KHOA), patch.object(g, "now_datetime", side_effect=lambda: bay[0] if isinstance(bay, list) else bay), \
 				patch.object(diem_ban, "cfg_o", return_value=""), \
