@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "creation": "2027-01-01 10:00:00.000000",
+ "description": "Mỗi chat nhà cung cấp đã chọn một dòng, tên và mã đã mã hoá. Hệ thống ghi. Không vai nào mở được trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "chu",
+  "bat",
+  "cho",
+  "tu",
+  "da_toi",
+  "doi",
+  "lan_loi",
+  "thu_lai",
+  "kin"
+ ],
+ "fields": [
+  {
+   "fieldname": "chu",
+   "fieldtype": "Link",
+   "label": "Tài khoản dùng số Zalo",
+   "options": "User",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bat",
+   "fieldtype": "Check",
+   "label": "Đang đọc",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cho",
+   "fieldtype": "Check",
+   "label": "Có tin chờ đọc",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tu",
+   "fieldtype": "Int",
+   "label": "Đọc từ lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_toi",
+   "fieldtype": "Int",
+   "label": "Đã đọc tới",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doi",
+   "fieldtype": "Data",
+   "label": "Dấu lần đổi cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lan_loi",
+   "fieldtype": "Int",
+   "label": "Số lần đọc hỏng",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thu_lai",
+   "fieldtype": "Datetime",
+   "label": "Thử lại lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kin",
+   "fieldtype": "Long Text",
+   "label": "Nội dung đã mã hoá",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Zalo Thu Mua Chat",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "autoname": "prompt",
+ "in_create": 1
+}

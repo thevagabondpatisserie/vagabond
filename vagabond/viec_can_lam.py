@@ -133,6 +133,8 @@ LOAI_PHIEU = (
 	("don_event", "Đơn event", "🎉"),
 	# v1171 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
 	("danh_gia_google", "Đánh giá Google", "⭐"),
+	# Việc máy tìm thấy trong chat Zalo với nhà cung cấp, chỉ chủ số Zalo thu mua thấy (zalo_tm.viec_can_lam).
+	("zalo_tm", "Zalo nhà cung cấp", "💬"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -170,12 +172,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "zalo_tm")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "zalo_tm")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -968,6 +970,14 @@ def _viec_tim_khach_si(nguoi, vai):
 	return tim_khach_si.viec(nguoi, set(vai))
 
 
+def _viec_zalo_tm(nguoi, vai):
+	"""Việc từ Zalo nhà cung cấp, chỉ chủ số Zalo thấy, chỉ mang số lượng (zalo_tm.viec_can_lam)."""
+	if not set(vai or ()) & set(VAI_LAM_THU_MUA):
+		return []
+	from vagabond import zalo_tm
+	return zalo_tm.viec_can_lam(nguoi)
+
+
 def _viec_danh_gia_google():
 	"""v1171: đánh giá Google cần người trả lời (danh_gia_google.viec)."""
 	from vagabond import danh_gia_google
@@ -1026,7 +1036,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai) or _viec_zalo_tm(nguoi, vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1072,6 +1082,7 @@ def danh_sach(loai="", trang_thai=""):
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 		("don_event", lambda: _viec_don_event(nguoi, vai)),
 		("danh_gia_google", lambda: _viec_danh_gia_google()),
+		("zalo_tm", lambda: _viec_zalo_tm(nguoi, vai)),
 	]
 
 	if chi_viec_giao:

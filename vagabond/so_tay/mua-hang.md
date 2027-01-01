@@ -1467,3 +1467,49 @@ Từ khoá: shopee, lazada, mua trên sàn, mua online, link sản phẩm, dán 
 - Shop không hiện mục Hoá đơn điện tử thì không yêu cầu được trên Shopee: hỏi shop trước khi mua.
 - Khối này hiện với Shopee, sàn khác và nhà cung cấp có Kênh đặt hàng mặc định là App nhà cung cấp, hoặc nhà đã có món được dán link. Nhận đủ hàng thì khối ẩn.
 - Địa chỉ kho lấy từ mẫu in Đơn đặt hàng.
+
+## Nối Zalo Thu mua với Đơn mua hàng
+Từ khoá: nối Zalo, Zalo Thu mua, Pancake, mã trang, mã truy cập, chọn chat, quét mã, tắt đọc tin
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Mua hàng > Đơn mua hàng (/don-mua-hang), khối Tin Zalo nhà cung cấp | [[Cài đặt]], [[Lưu và bật]] |
+
+Giám đốc chỉ thấy Cài đặt, không xem được chat.
+
+**Các bước**
+1. Trên Pancake, nối số Zalo Thu mua: quét mã bằng điện thoại đang đăng nhập số đó.
+2. Mở Đơn mua hàng, bấm [[Nối Zalo]], dán Mã trang và Mã truy cập trang, bấm [[Lưu và bật]].
+3. Tích các chat nhà cung cấp. Xem tên hệ thống gợi ý dưới từng chat, sai thì bấm Đổi. Bên mới để Chưa có trong hệ thống.
+4. Bấm Lưu. Hệ thống chỉ đọc tin gửi sau lúc này.
+
+| Máy báo | Cách gỡ |
+|---|---|
+| Mã truy cập hết hạn | Cài đặt, dán mã mới lấy từ Pancake |
+
+Lưu ý: tin của chat đã chọn có gửi cho AI để đọc. Người quản trị trang trên Pancake đọc được mọi tin của số Zalo này.
+
+## Tin Zalo nhà cung cấp trên màn Đơn mua hàng
+Từ khoá: tin Zalo, nhà cung cấp nhắn, ngày giao, báo giá, tăng giá, gửi đơn, gửi uỷ nhiệm chi, UNC, nguồn mới, mẫu thử
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua (tài khoản dùng số Zalo Thu mua) | Mua hàng > Đơn mua hàng (/don-mua-hang) | [[Gửi đơn, uỷ nhiệm chi]], [[Gửi qua Zalo]] |
+
+Hệ thống soạn sẵn, người bấm thì tin mới đi.
+
+**Hằng ngày**
+1. Bấm một việc để xem tin gốc và số liệu đối chiếu.
+2. Giao hàng: chọn đơn mua, bấm [[Ghi ngày giao vào đơn]].
+3. Thanh toán: chọn hoá đơn. Đã trả thì gửi kèm uỷ nhiệm chi.
+4. Báo giá: xem tăng giảm, nơi khác bán giá nào. Sai mã hay đơn vị thì sửa. [[Lưu thành báo giá nháp]] không đổi giá đang mua.
+5. Nguồn mới: bấm [[Đổi bước, hẹn ngày nhắc]]. Nhận làm nhà cung cấp thì bấm [[Tạo mới]].
+6. Sửa câu trả lời nếu cần, bấm [[Gửi qua Zalo]], xong bấm [[Đã xử lý xong]].
+7. Bấm [[Gửi đơn, uỷ nhiệm chi]], bỏ tích tờ không gửi rồi gửi một lần. Đã gửi bằng tay thì bấm [[Đã gửi tay]].
+
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa rõ tệp đã tới chưa | Mở Zalo xem. Tới rồi bấm Đã gửi tay, chưa tới thì gửi tay trên Zalo |
+| Không thấy đơn mua, hoá đơn | Bấm Chọn nhà cung cấp cho chat |
+
+Lưu ý: uỷ nhiệm chi trả chung nhiều nhà cung cấp không hiện ở đây.

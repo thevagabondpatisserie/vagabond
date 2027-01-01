@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "creation": "2027-01-01 10:00:00.000000",
+ "description": "Mỗi việc tìm thấy trong tin nhà cung cấp, và mỗi chứng từ đã gửi qua Zalo, một dòng. Hệ thống ghi. Không vai nào mở được trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "chu",
+  "chat",
+  "loai",
+  "trang_thai",
+  "luc",
+  "nhac_ngay",
+  "gui_tt",
+  "gui_luc",
+  "kin"
+ ],
+ "fields": [
+  {
+   "fieldname": "chu",
+   "fieldtype": "Link",
+   "label": "Tài khoản dùng số Zalo",
+   "options": "User",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "chat",
+   "fieldtype": "Data",
+   "label": "Chat",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Loại việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nhắn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_ngay",
+   "fieldtype": "Date",
+   "label": "Ngày nhắc lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_tt",
+   "fieldtype": "Data",
+   "label": "Trạng thái gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Bấm gửi lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kin",
+   "fieldtype": "Long Text",
+   "label": "Nội dung đã mã hoá",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Zalo Thu Mua Viec",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "autoname": "prompt",
+ "in_create": 1
+}

@@ -65,6 +65,7 @@ TEN_VIEC = {
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",
 	"atelier_app_ai": "App AI của Vagabond Atelier",
 	"zalo_giam_doc": "Đọc và soạn trả lời Zalo của giám đốc",
+	"zalo_thu_mua": "Đọc Zalo nhà cung cấp",
 	"thu_giam_doc": "Tóm tắt thư của giám đốc",
 	"khac": "Việc khác",
 }
@@ -74,7 +75,7 @@ TEN_VIEC = {
 UU_TIEN = frozenset()
 # v923: việc TỰ CHẠY theo tin khách hay hồ sơ mới (không ai bấm). Các việc này dừng ở MUC_TU_DONG
 # phần trăm của trần, phần còn lại để dành cho việc người bấm (soạn bài, đọc tem, Điền từ chat...).
-TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "tra_loi_binh_luan", "zalo_giam_doc", "thu_giam_doc"])
+TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "tra_loi_binh_luan", "zalo_giam_doc", "zalo_thu_mua", "thu_giam_doc"])
 MUC_TU_DONG = 80
 # Báo trước khi tới mức này (phần trăm của trần).
 MUC_BAO = 80

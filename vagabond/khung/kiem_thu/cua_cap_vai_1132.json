@@ -320,5 +320,12 @@
       "\"Has Role\","
     ],
     "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "zalo_tm.py",
+      "ten = frappe.get_all(\"Has Role\", filters={\"role\": [\"in\", list(VAI_LAM_THU_MUA)], \"parenttype\": \"User\"}, pluck=\"parent\", distinct=True, limit_page_length=0)"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
   }
 ]
