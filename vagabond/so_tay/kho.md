@@ -804,7 +804,7 @@ Từ khoá: không ghi sổ được kiểm kê, âm kho khi kiểm kê, bán xu
 - Giờ bấm ghi sổ không ảnh hưởng. Hàng nhập, xuất sau mốc đó giữ nguyên.
 
 **Máy báo món bán, xuất sau lúc đếm nhiều hơn số đếm**
-1. Đọc danh sách món trên màn. Thường là hàng về sau lúc đếm mà chưa có phiếu nhập hoặc phiếu chuyển.
+1. Bấm [[Xem món thiếu và cách xử lý]] để đọc danh sách món. Thường là hàng về sau lúc đếm mà chưa có phiếu nhập hoặc phiếu chuyển.
 2. Lập đủ phiếu, đúng ngày giờ hàng về, rồi ghi sổ lại.
 3. Đếm sai thì mở lại phiếu và sửa số đếm.
 4. Chưa lập kịp phiếu thì bấm [[Ghi sổ các món còn lại]]. Món thiếu phiếu giữ tồn máy, chờ lần đếm sau. Số đã đếm nằm ở ghi chú của dòng.
