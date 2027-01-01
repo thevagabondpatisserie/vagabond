@@ -331,7 +331,7 @@ var VGB_CD = (function () {
 	Object.keys(ZALO_TIN_GOP).forEach(function (g) { ZALO_TIN_GOP[g][4].forEach(function (m) { ZALO_GOP[m] = g; }); });
 	// v817: mã gom của một mã nguồn (kenh_zalo.GOP); mã gom thì trả chính nó.
 	// Bản sao kenh_zalo.CHI_KHI_TICH (ca thu_gom_tin_zalo_817 chốt hai bên trùng).
-	var ZALO_CHI_KHI_TICH = { bgd_ung_vien_qua_han: 1 };
+	var ZALO_CHI_KHI_TICH = { bgd_ung_vien_qua_han: 1, tm_hstt_da_chi: 1, kt_don_hom_truoc: 1, kt_xuat_huy_gia_von: 1, kt_kiem_ke_lech: 1, bep_lenh_sx_xuat_nvl: 1, tm_don_mua_moi: 1, kho_da_nhap: 1, kho_da_chuyen: 1, kho_da_nhan_chuyen: 1, kho_da_huy: 1, kho_xuat_noi_bo: 1, kho_giao_si: 1, kho_kiem_ke_da_ghi_so: 1 };
 	function maGom(ma) { return ZALO_TIN_GOP[ma] ? ma : (ZALO_GOP[ma] || null); }
 	function boDau(s) {
 		return String(s == null ? '' : s).toLowerCase()

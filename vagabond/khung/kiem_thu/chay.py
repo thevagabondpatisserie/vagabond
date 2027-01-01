@@ -945,6 +945,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_ca_nhan_1066,
 	# v1071 rút 6 loại tin máy khỏi nhóm Zalo nội bộ, giữ đơn web (anh Việt 26/12/2026).
 	thu_bot_tin_nhom_1071,
+	# v1382 nhóm Zalo thôi nhận nhật ký cuối ngày, tin vào chuông app (anh Việt 01/01/2027).
+	thu_tat_nhat_ky_1381,
 	# v1232 tin Marketing báo đúng người qua app, nhóm Zalo thôi nhận (anh Việt 30/12/2026).
 	thu_tin_marketing_1232,
 	# v1311 kho story, Dùng lại, đăng tay để gắn sticker (anh Việt 31/12/2026).

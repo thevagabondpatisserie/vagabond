@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1382
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+Sửa: Nhóm Zalo không còn nhận Nhật ký kho, kế toán, bếp, thu mua lúc 22:00. Cần xem phiếu đã ghi sổ thì mở chuông trong app. | Tin Zalo gộp theo giờ và nhật ký cuối ngày
+
 ## v1381
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 Sửa: Khoản khai chi phí xe cần xem lại chỉ còn ở Việc cần làm của Kế toán, Thu mua, không hiện ở phần của giám đốc. Câu Nên làm của việc xe ghi đúng từng việc: nhớt, số km, bảo hiểm, kiểm định. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI

@@ -26,6 +26,14 @@ Tài liệu này dựng theo lời anh tóm tắt trong tin 13/12. Anh gửi l�
   Tin chỉ có vị trí, thời gian chờ và đường mở hồ sơ, không họ tên, số điện thoại, email.
 - Kế hoạch đầy đủ: /mnt/project-files/nhac-viec/ke-hoach-gom-tin-zalo-13-12-2026.md (thư mục dự án).
 
+## Tắt nhật ký cuối ngày ở nhóm Zalo (v1382, anh Việt 01/01/2027)
+
+- Nguyên văn: "Em hãy tắt hết mấy cái tin này đi chứ nó nhiều tin rối quá" (bản tin Nhật ký kho cuối ngày chia nhiều phần).
+- 13 mã nguồn của loại b2 (`tin_gop.NHAT_KY`) không tới nhóm nào, chỉ vào chuông app của bộ phận (`VAN_VAO_CHUONG`).
+  Nhóm để trống Tin nhận cũng không nhận (`kenh_zalo.CHI_KHI_TICH`). Nhóm tự tích lại thì nhận gộp 22:00 như cũ.
+- Bản vá `v1381_tat_nhat_ky_nhom`: bỏ tích; nhóm chỉ có nhật ký thì tắt nhóm (để trống là nhận tất cả); tin đang giữ chờ 22:00 chuyển sang chuông.
+- Người nối Zalo riêng không đổi. Ca chốt `thu_tat_nhat_ky_1381` (khung và bench).
+
 ## Rút 6 loại tin khỏi nhóm (v1071, anh Việt chọn 26/12/2026 "Rút 6 loại, giữ đơn web")
 
 - Rút khỏi mọi nhóm: bàn đã chuyển khoản, đặt bàn đã xác nhận, đã huỷ (`tin_gop.RUT_KHOI_NHOM`). Kẹt ghi sổ, đơn chưa ghi sổ chỉ nhóm

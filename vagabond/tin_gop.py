@@ -299,7 +299,11 @@ RUT_KHOI_NHOM = ("bh_ban_da_chuyen_khoan", "bh_dat_ban_xac_nhan", "bh_dat_ban_hu
 CHI_KE_TOAN = ("hd_ket_ghi_so", "hd_don_chua_ghi_so")
 # Không nhóm nào nhận thì tin vẫn vào chuông trong app cho đúng bộ phận:
 CHUONG_RIENG = "Chuông riêng"     # v1183: dòng chuông chỉ của một người (ô nguoi_giu)
-VAN_VAO_CHUONG = frozenset(RUT_KHOI_NHOM + ("bep_ycsx_moi",))
+# v1382 (anh Việt 01/01/2027 "tắt hết mấy cái tin này đi chứ nó nhiều tin rối quá"): nhật ký cuối ngày
+# 22:00 (loại b2) thôi gửi nhóm Zalo, chỉ còn ở chuông. Nhóm nào muốn nhận lại thì tự tích.
+NHAT_KY = tuple(m for m, loai in LOAI_CUA_MA.items() if loai == "b2")
+# tm_hstt_da_chi gửi đích danh người lập hồ sơ (chuông riêng của họ), không đưa lên chuông cả bộ phận.
+VAN_VAO_CHUONG = frozenset(RUT_KHOI_NHOM + ("bep_ycsx_moi",) + tuple(m for m in NHAT_KY if m != "tm_hstt_da_chi"))
 
 
 def can_dong_trong_app(ma_tin, nhan):
@@ -333,6 +337,24 @@ def rut_khoi_cac_nhom(rows, tin_gop):
 		moi = bo_tin(r.get("tin_nhan"), bo, tin_gop)
 		if moi:
 			ra[r["name"]] = moi
+	return ra
+
+
+def rut_nhat_ky(rows, tin_gop):
+	"""THUẦN, v1382: {tên dòng: {ô: giá trị}} cho các nhóm đang tích nhật ký cuối ngày.
+
+	Nhóm còn tin khác thì bỏ tích phần nhật ký. Nhóm CHỈ nhận nhật ký thì tắt nhóm, không để trống
+	ô Tin nhận (trống là nhận tất cả). Nhóm để trống sẵn không đổi: kenh_zalo.CHI_KHI_TICH đã chặn."""
+	ra = {}
+	for r in rows or []:
+		co = [m.strip() for m in str(r.get("tin_nhan") or "").replace(";", ",").split(",") if m.strip()]
+		if not any(set(tin_gop[m][4] if m in tin_gop else [m]) & set(NHAT_KY) for m in co):
+			continue
+		moi = bo_tin(r.get("tin_nhan"), NHAT_KY, tin_gop)
+		if moi:
+			ra[r["name"]] = {"tin_nhan": moi}
+		elif int(r.get("bat") or 0):
+			ra[r["name"]] = {"bat": 0}
 	return ra
 
 
