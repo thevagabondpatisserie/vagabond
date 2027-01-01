@@ -241,12 +241,12 @@ def _da_mua(hts, tu, den):
 	return {h for h in hts if don.get(h) or da_mua_xong(theo.get(h), ())}
 
 
-def _mon_ban():
-	"""Món khách mua được lúc này: món thường đang bật bán, và bánh mùa còn số."""
+def _mon_ban(chi=None):
+	"""Món khách mua được lúc này: món thường đang bật bán, và bánh mùa còn số. chi: chỉ những mã này (ca bench)."""
 	from vagabond import phan_tich, tat_ban_web
 	from vagabond.de_xuat_tuan import _mon_mua
 
-	ds = frappe.get_all("Item", filters=[["disabled", "=", 0], ["is_sales_item", "=", 1], ["standard_rate", ">", 0], ["item_code", "like", "BA%"]],
+	ds = frappe.get_all("Item", filters=[["disabled", "=", 0], ["is_sales_item", "=", 1], ["standard_rate", ">", 0], ["item_code", "like", "BA%"]] + ([["item_code", "in", list(chi) or ["__khong__"]]] if chi is not None else []),
 		fields=["item_code", "item_name", "image"], limit_page_length=0, ignore_permissions=True)
 	ds = [d for d in ds if phan_tich.la_mon_ban(d.item_code) and not phan_tich.la_mua_vu(d.item_code) and not d.item_code.upper().startswith(("BAWS", "BAEV"))]
 	tat = tat_ban_web.bang([d.item_code for d in ds])

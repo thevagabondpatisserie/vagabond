@@ -3,18 +3,20 @@
 Hỏi điều tầng khung không trả lời được: các câu đọc Hoi Thoai, Tin Nhan, Don Hop Thu có chạy trên cột thật không,
 và chat không được đọc (chat riêng của nhân viên, nhóm, Sonneto, khiếu nại, ngừng nhận) có thật bị lọc ra không.
 
-Hội thoại, tin, đơn đều giả, do ca tạo. Lượt tính chỉ nhận danh sách hội thoại của ca; món đang bán là bản giả.
+Hội thoại, tin, đơn, mã hàng đều giả, do ca tạo. Lượt tính chỉ nhận danh sách hội thoại và mã hàng của ca.
 """
 
 from datetime import timedelta
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import now_datetime
+from frappe.utils import add_to_date, now_datetime, nowdate
 
 from vagabond import de_xuat_tuan as W
 from vagabond import khach_hoi as K
-from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
+from vagabond import tat_ban_web
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, la
 
 HT, TIN = "Vagabond Hoi Thoai", "Vagabond Tin Nhan"
 
@@ -58,8 +60,17 @@ def _():
 		la("món vừa có bài, câu đã có bài thì nghỉ", K.tinh(tuan, bg, bai, [], {}, [], chi=ds + cam), [])
 
 
-@ca("1364 món đang bán: câu đọc danh mục chạy được, không có mã bán sỉ, mã theo yêu cầu")
+@ca("1364 món đang bán: chỉ món thường bật bán, có giá, không tắt trên web; mã sỉ, mã mùa, bao bì không vào; bánh mùa phải còn số")
 def _():
+	duoi = frappe.generate_hash(length=8).upper()
+	ma = {}
+	# Chèn bằng mã thường rồi ghi thẳng ô cần thử: ca hỏi câu đọc, không hỏi luật đặt mã của từng nhóm.
+	for k, o in (("thuong", {}), ("nghi", {"disabled": 1}), ("khong_ban", {"is_sales_item": 0}), ("khong_gia", {"standard_rate": 0}), ("tat_web", {tat_ban_web.TRUONG: add_to_date(nowdate(), days=1)}),
+			("mua", {"dau": "BASS"}), ("si", {"dau": "BAWS"}), ("bao_bi", {"dau": "BAPK"}), ("dich_vu", {"dau": "DV"})):
+		d = _luu(frappe.get_doc({"doctype": "Item", "item_code": "BAWC-KIEM1364-%s-%d" % (duoi, len(ma)), "item_name": "Bánh Kiểm %s" % nen.chu_thu(),
+			"item_group": nen._mot("Item Group", {"is_group": 0}), "stock_uom": nen._mot("UOM", {}), "is_stock_item": 0, "is_sales_item": 1, "standard_rate": 100000}))
+		ma[k] = o.pop("dau", "BAWC") + d.name[4:]
+		frappe.db.set_value("Item", d.name, dict({"item_code": ma[k], "item_name": "Bánh Kiểm " + k}, **o), update_modified=False)
 	with patch.object(W, "_mon_mua", lambda: ([{"ten": "Bánh Giả Hết", "anh": "", "con": 0}, {"ten": "Bánh Giả Còn", "anh": "", "con": 3}], "")):
-		ten = [m["ten"] for m in K._mon_ban()]
-	dung("bánh mùa hết hàng thì không có", "Bánh Giả Còn" in ten and "Bánh Giả Hết" not in ten)
+		la("món", [m["ten"] for m in K._mon_ban(list(ma.values()))], ["Bánh Giả Còn", "Bánh Kiểm thuong"])
+		la("danh sách rỗng là không đọc món nào của danh mục", [m["ten"] for m in K._mon_ban([])], ["Bánh Giả Còn"])
