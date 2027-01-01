@@ -1,7 +1,11 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1324
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1325
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Rà hồ sơ chờ duyệt ghi rõ "Thu mua đã duyệt lệch giá" kèm ngày khi chỗ lệch với phiếu nhập đã được duyệt lúc nối phiếu. Hồ sơ vẫn ở nhóm Cần xem. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+
+## v1324
 - Tin Zalo của giám đốc: máy tự trả lời nhân viên
 
 ## v1323

@@ -2193,7 +2193,7 @@ Từ khoá: rà hồ sơ, giám đốc duyệt, duyệt APP, duyệt nhiều h�
 | Giám đốc | Việc cần làm > nhóm Chờ giám đốc duyệt | [[Xem kết quả và duyệt]] |
 | Giám đốc | Từng hồ sơ thanh toán | [[Giám đốc duyệt]] |
 
-Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm. Giám đốc vẫn là người bấm duyệt.
+Hệ thống rà từng hồ sơ Kế toán đã ký, xếp ba nhóm. Giám đốc bấm duyệt.
 
 **Các bước**
 1. Bấm link tin Zalo 17:00, hoặc Việc cần làm > [[Xem kết quả và duyệt]].
@@ -2204,11 +2204,12 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 
 **Lưu ý**
 - Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.
-- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Chưa từng mua, hoặc hàng tặng mà vẫn bị tính tiền thì vào Cần xem.
+- Phiếu nhập ghi 0 đ thì so giá lần mua trước. Chưa từng mua, hàng tặng vẫn tính tiền: Cần xem.
 - Chưa nên duyệt khi: hoá đơn đã huỷ hoặc trả vượt dư nợ, tài khoản nhận chưa khai, sao kê đã chi nhiều hơn số phải trả.
-- Hoá đơn thấp hơn phiếu nhập và khoản không có hoá đơn chỉ được ghi chú.
-- Hồ sơ thay đổi sau khi rà thì không được duyệt theo, xem lại kết quả mới.
-- Phiếu trả trước nhà cung cấp duyệt riêng ở Việc cần làm.
+- "Thu mua đã duyệt lệch giá ngày ...": giá lệch đã được duyệt lúc nối phiếu nhập.
+- Hoá đơn thấp hơn phiếu nhập, khoản không có hoá đơn: chỉ ghi chú.
+- Hồ sơ đổi sau khi rà: xem lại kết quả mới rồi duyệt.
+- Phiếu trả trước duyệt riêng ở Việc cần làm.
 
 ## Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
 Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP, xuất tệp chuyển khoản, ghi nhận các dòng đã khớp
