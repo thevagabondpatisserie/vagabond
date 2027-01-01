@@ -33,6 +33,29 @@ def _nghi(chi):
 	return [x.name for x in frappe.get_all(H.DT_HT, filters=loc, fields=["name", "ma_khach_kenh"], limit_page_length=0) if not H.P.la_nhom(x.ma_khach_kenh)]
 
 
+def _tin_tu(ht, moc):
+	"""Tin của hội thoại từ lúc moc, cũ trước mới sau. Chiều Ra chỉ lấy tin đã hay đang gửi."""
+	ds = frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ht, "luc": [">=", moc]},
+		fields=["name", "chieu", "loai", "noi_dung", "tep", "luc", "nguon", "nguoi_gui", "trang_thai"], order_by="luc asc, creation asc", limit_page_length=0)
+	return [x for x in ds if x.chieu == "Vào" or x.trang_thai in ("Đã gửi", "Đang gửi")]
+
+
+def tach(kenh, ds, khach):
+	"""THUẦN: tách tin chiều Ra thành (tự động của trang, tiệm trả lời thật). khach: lúc khách nhắn gần nhất trước ds, None khi không rõ.
+	Tin Hệ thống tự báo (ngoài giờ, trạng thái đơn) không phải câu trả lời, như H._tra_loi_cuoi."""
+	may, that = [], []
+	for x in ds:
+		luc = get_datetime(x["luc"])
+		if x["chieu"] == "Vào":
+			khach = luc
+		elif x.get("nguoi_gui") == H.t.TU_BAT or (x["nguon"] == "Trang hoặc Pancake" and H.t.la_tu_bat(
+				kenh, x.get("loai"), x.get("noi_dung"), x.get("tep"), (luc - khach).total_seconds() if khach else None)):
+			may.append(x)
+		elif x["nguon"] in H.TIEM_DAP:
+			that.append(x)
+	return may, that
+
+
 def _tra_lai(ht, nhan):
 	"""Hội thoại mà sau tin khách cuối chỉ có tin tự động thì đưa lại Chưa trả lời. Trả 1 khi có đổi."""
 	from vagabond import gop_kenh
@@ -40,15 +63,13 @@ def _tra_lai(ht, nhan):
 	t = H.t
 	h = frappe.db.get_value(H.DT_HT, ht, ["name", "kenh", "khach", "khach_nhan_cuoi", "so_chua_doc"], as_dict=True)
 	moc = get_datetime(h.khach_nhan_cuoi)
-	sau = frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": ["in", ["Đã gửi", "Đang gửi"]], "luc": [">=", moc]},
-		fields=["name", "loai", "noi_dung", "tep", "luc", "nguon", "nguoi_gui"], limit_page_length=0)
-	may = [x for x in sau if x.nguoi_gui == t.TU_BAT or (x.nguon == "Trang hoặc Pancake"
-		and t.la_tu_bat(h.kenh, x.loai, x.noi_dung, x.tep, (get_datetime(x.luc) - moc).total_seconds()))]
-	if not may or len(may) < len(sau):
+	may, that = tach(h.kenh, _tin_tu(ht, moc), moc)
+	if that or not may:
 		return 0
-	khac = gop_kenh.nhom(ht, h.khach)[1:]
-	if khac and frappe.db.exists(H.DT_TIN, {"hoi_thoai": ["in", khac], "chieu": "Ra", "trang_thai": "Đã gửi", "nguon": ["in", H.TIEM_DAP], "luc": [">=", moc]}):
-		return 0
+	# Kênh khác cùng hồ sơ: cũng phải bỏ tin tự động của kênh đó ra, không thì hai kênh cùng có câu chào sẽ che lẫn nhau (Codex #1449).
+	for k in gop_kenh.nhom(ht, h.khach)[1:]:
+		if tach(frappe.db.get_value(H.DT_HT, k, "kenh"), _tin_tu(k, moc), None)[1]:
+			return 0
 	for x in may:
 		if x.nguoi_gui != t.TU_BAT:
 			frappe.db.set_value(H.DT_TIN, x.name, nhan, update_modified=False)

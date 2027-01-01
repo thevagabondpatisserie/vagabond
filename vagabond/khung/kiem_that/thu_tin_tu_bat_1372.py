@@ -32,9 +32,9 @@ def _va():
 	fb, ig = _ht("facebook", so, 20, khach=k, cho=0), _ht("instagram", "", 25, khach=k, cho=0)
 	for x in (che, dap, luu, cu, fb):
 		_ra(x, 6)
-	_ra(dap, 90, "Dạ em lên đơn ạ", "Sales")
+	_ra(dap, 90, "Đã lên đơn", "Sales")
 	_ra(chao, 30, "Chào Khách Giả, chúng tôi có thể giúp gì cho bạn.")
-	_ra(ig, 600, "Dạ em trả lời bên này ạ", "Sales")
+	_ra(ig, 600, "Đã trả lời bên này", "Sales")
 	ds = [che, dap, luu, cu, chao, fb, ig]
 	for x in ds:
 		_bi_an(x)
@@ -44,6 +44,18 @@ def _va():
 	la("khách bị che", (h.cho_tra_loi, h.so_chua_doc, h.tin_cuoi, h.tin_cuoi_chieu), (1, 1, "Tin facebook", "Vào"))
 	la("thẻ rỗng mọi lúc đều ghi lại", frappe.db.count(H.DT_TIN, {"hoi_thoai": ["in", ds], "nguoi_gui": t.TU_BAT, "nguon": "Hệ thống"}), 6)
 	la("chạy lần hai không đổi gì", V.execute(ds), [])
+
+
+@ca("1372 bản vá: hai kênh cùng hồ sơ đều chỉ có câu chào tự động thì cả hai về lại Chưa trả lời, không che lẫn nhau")
+def _va_hai_kenh():
+	so = _so()
+	k = _khach(so)
+	ds = [_ht("facebook", so, 20, khach=k, cho=0), _ht("instagram", "", 25, khach=k, cho=0)]
+	for x in ds:
+		_ra(x, 400, "Chào Khách Giả, chúng tôi có thể giúp gì cho bạn.")
+		_bi_an(x)
+	_ra(ds[0], 420, "Hiện ngoài giờ làm việc.", "Hệ thống")
+	la("cả hai", sorted(V.execute(ds)), sorted(ds))
 
 
 @ca("1372 cửa nhận tin thật, chuông và hàng chờ: thẻ rỗng tới sau tin khách thì khách vẫn chờ tính từ lúc khách nhắn; Sales đáp thì thôi")
@@ -63,5 +75,5 @@ def _song():
 		la("vẫn chờ", frappe.db.get_value(H.DT_HT, ht, ["cho_tra_loi", "tin_cuoi"]), (1, "Tin facebook"))
 		la("chuông vẫn đếm", len(chuong_chat._cho_tu(now_datetime(), [ht])), 1)
 		la("hàng chờ tính từ lúc khách nhắn", [get_datetime(x["tu"]) for x in khach_cho._ds(H.cd(), now_datetime(), [ht])], [khach])
-		_ra(ht, 60, "Dạ em đây ạ", "Sales")
+		_ra(ht, 60, "Đã trả lời", "Sales")
 		la("Sales đáp thì chuông thôi", chuong_chat._cho_tu(now_datetime(), [ht]), [])

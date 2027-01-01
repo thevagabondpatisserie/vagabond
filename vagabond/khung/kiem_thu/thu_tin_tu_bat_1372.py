@@ -57,6 +57,24 @@ def _nguoc():
 	la("đã đáp", h.get("cho_tra_loi") or 0, 0)
 
 
+@ca("v1372 bản vá tách tin tự động khỏi câu trả lời thật, xét theo tin khách ngay trước nó; tin Hệ thống tự báo không phải câu trả lời")
+def _tach():
+	from vagabond.patches import v1372_khach_bi_the_tu_dong_an as V
+
+	chao = "Chào Khách Giả, chúng tôi có thể giúp gì cho bạn."
+	x = lambda ten, chieu, giay, chu, nguon="Trang hoặc Pancake": {"name": ten, "chieu": chieu, "luc": GIO + dt.timedelta(seconds=giay), "noi_dung": chu,
+		"loai": "Chữ", "nguon": nguon}
+	ten = lambda c: ([a["name"] for a in c[0]], [a["name"] for a in c[1]])
+	from unittest.mock import patch
+
+	with patch.object(V, "get_datetime", lambda v: v):
+		la("kênh kia chỉ có câu chào", ten(V.tach("instagram", [x("a", "Ra", 40, chao)], None)), (["a"], []))
+		la("trong 5 giây sau tin khách của chính kênh đó", ten(V.tach("facebook", [x("k", "Vào", 100, "alo", "Khách"), x("a", "Ra", 103, "Dạ"), x("b", "Ra", 160, "Dạ")], None)),
+			(["a"], ["b"]))
+		la("không rõ khách nhắn lúc nào thì coi là người trả lời", ten(V.tach("facebook", [x("a", "Ra", 3, "Dạ")], None)), ([], ["a"]))
+		la("ngoài giờ tự báo", ten(V.tach("facebook", [x("a", "Ra", 6, ""), x("b", "Ra", 9, "Hiện ngoài giờ", "Hệ thống")], GIO)), (["a"], []))
+
+
 @ca("v1372 gợi ý bánh và mốc chờ cũng bỏ qua tin tự động; chuông và danh sách dùng chung một điều kiện")
 def _noi_khac():
 	luc = lambda g: GIO + dt.timedelta(seconds=g)
