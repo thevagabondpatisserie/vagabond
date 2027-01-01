@@ -1001,6 +1001,8 @@ CUA_NGO = {
 	"doc_phieu_giao.py": ["doc"],
 	# v1323: nút Chụp ở màn Tính tiền, chỉ đọc ảnh, không ghi gì.
 	"doc_anh_quay.py": ["doc"],
+	# v1360: ghi cuốc xe đặt ở app của hãng. doc chỉ đọc ảnh, không ghi gì.
+	"cuoc_ngoai.py": ["mo", "doc_link", "doc", "luu"],
 	"nhan_hang.py": [
 		"phieu_cho_nhan",
 		"chi_tiet", "danh_sach", "dong_con_lai", "go_anh_nhan",

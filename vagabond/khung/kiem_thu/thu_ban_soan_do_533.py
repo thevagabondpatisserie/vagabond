@@ -62,6 +62,7 @@ MAN_LAP_PHIEU = [
 	"scrTbiHd",  # v1319: sửa hướng dẫn máy (bài, bước, ảnh)
 	"scrTsGiao", "scrTsThu",  # v889 Codex #846: Bàn giao tài sản, Thu về Kho
 	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
+	"scrVdCuoc",  # v1360 Codex #1421: ghi cuốc xe đặt ở app của hãng
 	"qmtHoSo",  # v890 Codex #850: hồ sơ trừ tiền Meta, ghi chú Marketing gõ trước khi Gửi duyệt (80, sau 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).

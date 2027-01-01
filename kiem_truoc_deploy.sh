@@ -300,6 +300,9 @@ node vagabond/khung/kiem_thu/hanh_vi/banh_si_app_630.js
 # v614: phan he Khach hang (58-crm.js that): hoi dong y o quay, danh sach goi, chien dich, hieu qua.
 node vagabond/khung/kiem_thu/hanh_vi/crm_614.js
 node vagabond/khung/kiem_thu/hanh_vi/goi_xe_greensm_612.js
+# v1360: ghi cuốc xe đặt ở app của hãng: đọc ảnh, ghép đơn, chia cước, hỏi lại khi mã trùng.
+node vagabond/khung/kiem_thu/hanh_vi/ghi_cuoc_xe_1340.js
+node vagabond/khung/kiem_thu/hanh_vi/cuoc_xe_ban_nhap_1340.js
 # v617: man Danh sach khach hang (tong tren du nhom, chip hang, o tim) va thanh buoc 1-2-3-4 (van don, don ban).
 node vagabond/khung/kiem_thu/hanh_vi/khach_ds_617.js
 # v618: man Hoa don hom nay cua quay (10-bill-quay.js that): the flex ghi huong, bien ngay khac, Bo loc.

@@ -110,6 +110,13 @@ def con_han(trang_thai, giao_luc, bay_gio):
 	return (bay_gio - giao_luc).total_seconds() < GIO_HET_HAN * 3600
 
 
+def o_ban_do(vi_tri, bay_gio):
+	"""Ô bản đồ từ một vị trí {lat, lng, luc}; None khi không có hoặc đã cũ. THUẦN. Dùng chung cho mọi trang khách."""
+	if not vi_tri or not vi_tri.get("luc") or abs((bay_gio - vi_tri["luc"]).total_seconds()) > PHUT_VI_TRI_MOI * 60:
+		return None
+	return {"lat": round(float(vi_tri["lat"]), 5), "lng": round(float(vi_tri["lng"]), 5), "luc": _gio(vi_tri["luc"])}
+
+
 def km_giua(a_lat, a_lng, b_lat, b_lng):
 	"""Khoảng cách đường chim bay (km), Haversine."""
 	r = 6371.0
@@ -258,13 +265,15 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 				else _gio(vd.get("giao_luc"))}
 	elif dang_chay and hang_xe:
 		the = {"loai": "hang_xe", "hang": kenh, "link": vd.get("tracking_url") or ""}
+		bd = o_ban_do(vi_tri, bay_gio)
+		if bd:
+			the["ban_do"] = bd
 	elif dang_chay and ten_nguoi_giao:
 		the = {"loai": "nguoi", "ten": ten_nguoi_giao, "chu_cai": ten_ngan(ten_nguoi_giao), "nhan": NHAN_NOI_BO,
 			"phu": "Nhận bánh lúc %s" % _gio(roi) if roi else ""}
-		moi = vi_tri and vi_tri.get("luc") and (bay_gio - vi_tri["luc"]).total_seconds() <= PHUT_VI_TRI_MOI * 60
-		if ke_tiep and moi:
-			the["ban_do"] = {"lat": round(float(vi_tri["lat"]), 5), "lng": round(float(vi_tri["lng"]), 5),
-				"luc": _gio(vi_tri["luc"])}
+		bd = o_ban_do(vi_tri, bay_gio) if ke_tiep else None
+		if bd:
+			the["ban_do"] = bd
 			if vd.get("lat") and vd.get("lng"):
 				the["phu"] = "Còn khoảng %s" % chu_km(km_giua(float(vi_tri["lat"]), float(vi_tri["lng"]),
 					float(vd["lat"]), float(vd["lng"])))

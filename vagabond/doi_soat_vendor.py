@@ -1493,12 +1493,13 @@ def _ghi_them(name, **k):
 def _noi_chuyen(nguon, dong):
 	"""Chuyến giao hàng nối Vận đơn theo mã đặt chuyến; chuyến có số hoá đơn
 	riêng (Grab for Business) nối Hoá đơn mua theo ký hiệu + số."""
-	ma = [d.ma_su_kien for d in dong] + [d.ma_don for d in dong if d.ma_don]
-	vd = {}
-	if ma and frappe.db.table_exists("Van Don") and frappe.get_meta("Van Don").has_field("booking_id"):
-		for i in range(0, len(ma), 500):
-			for r in frappe.get_all("Van Don", filters={"booking_id": ["in", ma[i:i + 500]]}, fields=["name", "booking_id"]):
-				vd[r.booking_id] = r.name
+	# 01/01/2027: cuốc Sales đặt ở app của hãng rồi ghi lại (cuoc_ngoai.py). Nối theo mã, thiếu mã thì theo ngày và tiền.
+	from vagabond import cuoc_ngoai
+
+	ngay = sorted(str(d.ngay)[:10] for d in dong if d.get("ngay"))
+	vd = cuoc_ngoai.khop_cuoc([d for d in dong if d.loai in ("chuyen", "dieu_chinh")],
+		cuoc_ngoai.cuoc_cho_sao_ke(frappe.utils.add_days(ngay[0], -2), frappe.utils.add_days(ngay[-1], 2)),
+		cuoc_ngoai.HANG_THEO_MAU.get(nguon.mau)) if ngay else {}
 	pi_meta = frappe.get_meta("Purchase Invoice")
 	# v797: hoá đơn mua tự lên từ hoá đơn đầu vào giữ số hoá đơn ở ô Số hoá
 	# đơn nhà cung cấp (bill_no); custom_hddt_so là ô của hoá đơn bán, site
@@ -1510,9 +1511,9 @@ def _noi_chuyen(nguon, dong):
 		if d.loai not in ("chuyen", "phi_quan_ly", "dieu_chinh"):
 			continue
 		cap = {"van_don": None, "purchase_invoice": None}
-		v = vd.get(d.ma_su_kien) or vd.get(d.ma_don)
+		v = vd.get(d.name)
 		if v:
-			cap["van_don"] = v
+			cap["van_don"] = v[0]["don"][0]
 		if d.hoa_don_nguon and "#" in d.hoa_don_nguon:
 			ky, so = d.hoa_don_nguon.split("#", 1)
 			# Codex #450: chỉ hoá đơn mua của đúng người bán (số hoá đơn không
@@ -1528,6 +1529,8 @@ def _noi_chuyen(nguon, dong):
 				cap["purchase_invoice"] = ung[0].name
 		cap["trang_thai_khop"], cap["ghi_chu_khop"] = khop.chung_tu_chuyen(
 			d.giao_hang, d.hoa_don_nguon, cap["van_don"], cap["purchase_invoice"], hd_ky)
+		if v:
+			cap["ghi_chu_khop"] = " ".join(x for x in (cap["ghi_chu_khop"], cuoc_ngoai.ghi_chu_cuoc(d, *v)) if x)
 		# v797: lượt mỗi giờ đối chiếu lại cả nguồn chuyến (vài trăm dòng): chỉ
 		# ghi dòng có đổi.
 		if any((d.get(k) or None) != (v or None) for k, v in cap.items()):

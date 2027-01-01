@@ -27,6 +27,7 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import flt, get_datetime, now_datetime
 
 from vagabond import hoi_truoc_giao_thuan as H
+from vagabond import link_chuyen
 from vagabond import theo_doi_giao_thuan as T
 
 DT = "Van Don"
@@ -225,6 +226,8 @@ def du_lieu(ma):
 			ke_tiep = T.la_diem_ke_tiep(vd.name, _dang_cho(vd.shipper))
 			if ke_tiep:
 				vi_tri = _vi_tri(vd.shipper)
+	elif vd.trang_thai == "Đang giao" and vd.tracking_url:
+		vi_tri = link_chuyen.vi_tri(vd.tracking_url)
 	d = T.dung_trang(dict(vd), [dict(m) for m in mon], now_datetime(), ten, vi_tri, ke_tiep)
 	if not d.get("het_han"):
 		d["xn"] = H.khoi_trang(vd, now_datetime())

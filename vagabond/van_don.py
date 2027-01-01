@@ -7,7 +7,8 @@ Chot voi anh Viet 02/08/2026:
 - Giao xong tu day trang thai "da nhan" (status 3) sang Pancake.
 - Book xe: Ahamove chay that (dung san client giao_hang). v612: GreenSM
   xem gia roi goi xe theo tai lieu cong khai (greensm.py); dang moi truong
-  thu thi chi xem gia gia, khong goi xe cho van don that. BE chua co API.
+  thu thi chi xem gia gia, khong goi xe cho van don that. BE, Grab khong co
+  API: dat tren app cua hang roi ghi lai cuoc (cuoc_ngoai.py, 01/01/2027).
 - Chi phi shipper (xang, bao tri...): shipper khai kem anh hoa don,
   Thu mua / Ke toan duyet roi danh dau hoan ung.
 """
@@ -2174,6 +2175,9 @@ def luu_phi_book(name, phi):
 	doc = frappe.get_doc("Van Don", name, for_update=True)
 	if doc.kenh not in KENH_NGOAI or doc.get("da_doi_soat") or doc.trang_thai == "Huỷ":
 		frappe.throw("Chỉ sửa phí đơn book app chưa đối soát và chưa huỷ.")
+	if doc.get("cuoc_ngoai"):
+		# Cước của cuốc là một số chung cho mọi đơn đi cùng, sửa lẻ một đơn là tổng sai.
+		frappe.throw("Đơn này nằm trong một cuốc xe đã ghi. Sửa cước ở nút Ghi cuốc xe.")
 	cu = flt(doc.phi_giao)
 	doc.phi_giao = so
 	doc.save(ignore_permissions=True)
@@ -2489,14 +2493,36 @@ def xac_nhan_cod(shipper, ngay=None):
 
 # ---------------------------------------------------------------- Book xe
 
-def _diem_lay(c):
+DIEM_BEP = "SALES"
+
+
+def _diem_lay(c, ma=None):
+	"""Xe tới đâu lấy bánh. Trống là bếp 307/1; Sales chọn điểm khác (9 Trần Cao Vân...) thì lấy toạ độ của
+	điểm đó (anh Việt 01/01/2027: trước đây mọi cuốc gọi từ đây đều lấy ở bếp)."""
+	ma = pickup.chuan_ma(ma)
+	if ma and ma != DIEM_BEP:
+		from vagabond import diem_ban, don_quay
+
+		d = next((x for x in diem_ban.ds(chi_bat=True) if pickup.chuan_ma(x.get("ma")) == ma), None)
+		if not d:
+			frappe.throw("Điểm lấy hàng vừa chọn không còn bật. Vui lòng chọn lại.")
+		t = don_quay.toa_do_diem(d)
+		if not t:
+			frappe.throw("Chưa tìm được vị trí của %s trên bản đồ. Kiểm địa chỉ của điểm này trong Cài đặt, mục Điểm bán." % (d.get("ten") or ma))
+		return {"lat": flt(t["lat"]), "lng": flt(t["lng"]), "dia_chi": t["dia_chi"], "ten": "The Vagabond Patisserie"}
 	return {
 		"lat": flt(c.kitchen_lat), "lng": flt(c.kitchen_lng),
 		"dia_chi": c.kitchen_address or "", "ten": "The Vagabond Patisserie",
 	}
 
 
-def _ahamove_dat_don(doc, service_id=None, them_reqs=None):
+def _kiem_diem_lay(doc, diem_lay):
+	"""Lấy ở đúng quầy mà đơn cần chở tới thì xe không chạy đi đâu cả."""
+	if doc.get("diem_pickup") and pickup.chuan_ma(doc.diem_pickup) == (pickup.chuan_ma(diem_lay) or DIEM_BEP):
+		frappe.throw("Điểm lấy hàng và nơi giao đang là cùng một chỗ. Chọn điểm lấy hàng khác.")
+
+
+def _ahamove_dat_don(doc, service_id=None, them_reqs=None, diem_lay=None):
 	from vagabond.dia_chi import geocode
 	from vagabond.giao_hang import _token as _aha_token
 
@@ -2510,6 +2536,7 @@ def _ahamove_dat_don(doc, service_id=None, them_reqs=None):
 	if not toa or not toa.get("lat"):
 		frappe.throw("Không tìm được toạ độ cho địa chỉ này, vui lòng sửa lại địa chỉ.")
 	dv = (service_id or c.ma_dich_vu or "").strip()
+	lay = _diem_lay(c, diem_lay)
 	if them_reqs is None:
 		reqs = []
 		if c.dung_dich_vu_de_vo:
@@ -2519,7 +2546,7 @@ def _ahamove_dat_don(doc, service_id=None, them_reqs=None):
 	body = {
 		"order_time": 0,
 		"path": [
-			dict(_diem_lay(c), mobile=c.ahamove_mobile, name="The Vagabond", address=c.kitchen_address or ""),
+			dict(lay, mobile=c.ahamove_mobile, name="The Vagabond", address=lay["dia_chi"]),
 			{
 				"lat": toa["lat"], "lng": toa["lng"], "address": noi["dia_chi"],
 				"name": noi["ten"], "mobile": noi["sdt"] or c.ahamove_mobile,
@@ -2554,7 +2581,7 @@ def _ahamove_dat_don(doc, service_id=None, them_reqs=None):
 	return oid, ("https://cloud.ahamove.com/share-order/%s" % oid if oid else ""), phi
 
 
-def _gsm_diem(c, doc):
+def _gsm_diem(c, doc, diem_lay=None):
 	"""Hai điểm GreenSM cho một vận đơn: bếp và nơi giao (một nguồn _noi_giao)."""
 	from vagabond import greensm
 	from vagabond.dia_chi import geocode
@@ -2567,7 +2594,7 @@ def _gsm_diem(c, doc):
 	toa = geocode(c, noi["dia_chi"])
 	if not toa or not toa.get("lat"):
 		frappe.throw("Không tìm được toạ độ cho địa chỉ này, vui lòng sửa lại địa chỉ.")
-	bep = _diem_lay(c)
+	bep = _diem_lay(c, diem_lay)
 	ma = doc.ma_don or doc.name
 	lay = greensm.diem("PICK UP", bep["lat"], bep["lng"], bep["ten"], c.ahamove_mobile, bep["dia_chi"],
 		ghi_chu="Mã đơn %s" % ma, hang=True)
@@ -2605,7 +2632,7 @@ def gsm_dich_vu():
 
 
 @frappe.whitelist()
-def gsm_bao_gia(name, service_id=None, addon_ids=None):
+def gsm_bao_gia(name, service_id=None, addon_ids=None, diem_lay=None):
 	"""Giá GreenSM cho đúng vận đơn này. Bản giá (fee_id, order_time, điểm,
 	add-on) được giữ ở máy chủ để Gọi xe tạo đơn từ chính bản đó."""
 	from vagabond import greensm
@@ -2617,13 +2644,14 @@ def gsm_bao_gia(name, service_id=None, addon_ids=None):
 	c = cfg()
 	_gsm_can_khoa(c)
 	doc = frappe.get_doc("Van Don", name)
-	lay, giao, cod = _gsm_diem(c, doc)
+	_kiem_diem_lay(doc, diem_lay)
+	lay, giao, cod = _gsm_diem(c, doc, diem_lay)
 	try:
 		bg, than = greensm.bao_gia(c, lay, giao, int(time.time()), service_id, addon_ids or [], cod)
 	except greensm.LoiGsm as e:
 		frappe.throw(str(e))
 	con = max(60, int(bg["het_han"] or 0) - int(time.time()) - 30) if bg.get("het_han") else 600
-	dau = greensm.dau_giao(_noi_giao(doc), _diem_lay(c))
+	dau = greensm.dau_giao(_noi_giao(doc), _diem_lay(c, diem_lay))
 	cache_set(_gsm_khoa_gia(name), json.dumps({"bg": bg, "than": than, "dau": dau}), min(con, 1800))
 	return {
 		"tong": bg["tong"], "km": bg["km"], "phut": bg["phut"], "ten_xe": bg["ten_xe"],
@@ -2634,7 +2662,7 @@ def gsm_bao_gia(name, service_id=None, addon_ids=None):
 	}
 
 
-def _greensm_dat_don(doc, service_id=None, addon_ids=None, ma_gia=None):
+def _greensm_dat_don(doc, service_id=None, addon_ids=None, ma_gia=None, diem_lay=None):
 	"""Tạo đơn GreenSM từ bản giá đã giữ lúc bấm Xem giá. `ma_gia` là mã bản
 	giá màn đã hiện cho người bấm; thiếu hoặc khác bản đang giữ thì không đặt."""
 	from vagabond import greensm
@@ -2655,12 +2683,12 @@ def _greensm_dat_don(doc, service_id=None, addon_ids=None, ma_gia=None):
 		# đặt âm thầm theo cước mới. Không xoá bản giá: nó là của màn kia.
 		frappe.throw("Giá GreenSM của đơn này vừa được xem lại ở màn khác, cước có thể đã đổi. "
 			"Bấm Xem giá lại rồi Gọi xe.")
-	if giu.get("dau") != greensm.dau_giao(_noi_giao(doc), _diem_lay(c)):
+	if giu.get("dau") != greensm.dau_giao(_noi_giao(doc), _diem_lay(c, diem_lay)):
 		# Vận đơn đổi sau khi xem giá (đồng bộ Pancake đổi địa chỉ hoặc tiền
 		# thu hộ, gán điểm khách lấy). Tạo đơn từ bản cũ là gọi tài xế giao
 		# sai nơi hoặc thu tiền khách đã trả (Codex #499).
 		cache_set(_gsm_khoa_gia(doc.name), "", 1)
-		frappe.throw("Địa chỉ, người nhận hoặc tiền thu hộ của vận đơn đã đổi sau khi xem giá. "
+		frappe.throw("Địa chỉ, người nhận, tiền thu hộ hoặc điểm lấy hàng đã đổi sau khi xem giá. "
 			"Bấm Xem giá lại rồi Gọi xe.")
 	da_chon = sorted(int(a) for a in (addon_ids or []))
 	da_bao = sorted(int(a["id"]) for a in (than["service_ids"][0].get("addons") or []) if int(a["id"]) != greensm.ADDON_COD)
@@ -2677,7 +2705,7 @@ def _greensm_dat_don(doc, service_id=None, addon_ids=None, ma_gia=None):
 
 
 @frappe.whitelist()
-def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None, thay=None):
+def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None, thay=None, diem_lay=None):
 	"""Dat xe cho van don qua app ngoai.
 
 	service_id va requests_them den tu man xac nhan trong app: nhan vien chon
@@ -2696,14 +2724,16 @@ def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None, thay=N
 		return dict(xung, thay=xung["thay"][name])
 	if isinstance(requests_them, str):
 		requests_them = json.loads(requests_them or "[]")
+	if doc.get("cuoc_ngoai"):
+		frappe.throw("Đơn này đã ghi một cuốc xe đặt bên ngoài. Bỏ đơn khỏi cuốc đó trước khi gọi xe mới.")
+	if kenh not in ("Ahamove", "GreenSM"):
+		frappe.throw("%s không gọi xe từ đây được. Đặt xe trên app của hãng rồi bấm Ghi cuốc xe." % kenh)
+	_kiem_diem_lay(doc, diem_lay)
 	if kenh == "Ahamove":
-		oid, link, phi = _ahamove_dat_don(doc, service_id, requests_them)
-	elif kenh == "GreenSM":
-		oid, link, phi = _greensm_dat_don(doc, service_id, requests_them, ma_gia)
-	elif kenh == "BE":
-		frappe.throw("BE Delivery chưa cấp API (đang xin). Có key là nối được, khung dùng chung với GreenSM.")
+		oid, link, phi = _ahamove_dat_don(doc, service_id, requests_them, diem_lay)
 	else:
-		frappe.throw("Kênh %s không book qua API được." % kenh)
+		oid, link, phi = _greensm_dat_don(doc, service_id, requests_them, ma_gia, diem_lay)
+	doc.diem_lay = pickup.chuan_ma(diem_lay) or DIEM_BEP
 	doc.kenh = kenh
 	doc.booking_id = oid
 	doc.tracking_url = link
@@ -2782,7 +2812,7 @@ def aha_dich_vu():
 
 
 @frappe.whitelist()
-def aha_bao_gia(name, service_id=None, requests_them=None):
+def aha_bao_gia(name, service_id=None, requests_them=None, diem_lay=None):
 	"""Gia that cua Ahamove cho dung don nay, kem add-on da tick.
 
 	Endpoint hoi phi dung `services: [{_id, requests}]`, KHAC endpoint tao don
@@ -2802,11 +2832,12 @@ def aha_bao_gia(name, service_id=None, requests_them=None):
 	toa = geocode(c, noi["dia_chi"])
 	if not toa or not toa.get("lat"):
 		frappe.throw("Không tìm được toạ độ cho địa chỉ này, vui lòng sửa lại địa chỉ.")
-	diem = _diem_lay(c)
+	_kiem_diem_lay(doc, diem_lay)
+	diem = _diem_lay(c, diem_lay)
 	body = {
 		"order_time": 0,
 		"path": [
-			{"lat": diem["lat"], "lng": diem["lng"], "address": c.kitchen_address or ""},
+			{"lat": diem["lat"], "lng": diem["lng"], "address": diem["dia_chi"]},
 			{"lat": toa["lat"], "lng": toa["lng"], "address": noi["dia_chi"],
 				"cod": noi["cod"]},
 		],

@@ -24,7 +24,15 @@
   "phi_giao",
   "cb2",
   "booking_id",
+  "khoa_cuoc",
   "tracking_url",
+  "cuoc_ngoai",
+  "ma_giam_gia",
+  "cuoc_tong",
+  "cuoc_giam",
+  "cuoc_da_ghi",
+  "cuoc_km",
+  "anh_cuoc",
   "ma_theo_doi",
   "roi_bep_luc",
   "sec_xac_nhan",
@@ -217,13 +225,75 @@
    "fieldname": "booking_id",
    "fieldtype": "Data",
    "label": "Ma van don ben app (Ahamove/GreenSM/BE)",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "khoa_cuoc",
+   "fieldtype": "Data",
+   "label": "Ma cuoc de so",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Ma van don ben app bo dau gach, may tu dien de do ma trung."
   },
   {
    "fieldname": "tracking_url",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Link theo doi",
    "read_only": 1
+  },
+  {
+   "fieldname": "cuoc_ngoai",
+   "fieldtype": "Data",
+   "label": "Cuoc dat o app cua hang",
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Cac don di chung mot cuoc mang chung gia tri nay."
+  },
+  {
+   "fieldname": "ma_giam_gia",
+   "fieldtype": "Data",
+   "label": "Ma giam gia cua cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_tong",
+   "fieldtype": "Currency",
+   "label": "Cuoc thuc tra ca cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_giam",
+   "fieldtype": "Currency",
+   "label": "Giam gia ca cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_da_ghi",
+   "fieldtype": "Check",
+   "label": "Da ghi cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_km",
+   "fieldtype": "Float",
+   "label": "Km chang cua don nay",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "anh_cuoc",
+   "fieldtype": "Small Text",
+   "label": "Anh man hinh cuoc xe",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "description": "Mã trong link delivery.thevagabondpatisserie.com/<mã> gửi khách theo dõi đơn (v930).",
@@ -518,9 +588,8 @@
   },
   {
    "fieldname": "diem_lay",
-   "fieldtype": "Select",
-   "label": "Diem lay banh",
-   "options": "\nBếp\nTiệm"
+   "fieldtype": "Data",
+   "label": "Diem lay hang (ma diem ban)"
   },
   {
    "fieldname": "sec_tuyen",
@@ -715,7 +784,7 @@
   }
  ],
  "links": [],
- "modified": "2027-01-01 11:20:00.000000",
+ "modified": "2027-01-01 13:15:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",
