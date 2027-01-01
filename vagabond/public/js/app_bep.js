@@ -35319,7 +35319,7 @@ function vdChonXe(name) {
     return { value: t, label: t, img: vdLogoApp(vdApp(t)), phu: t === 'Ahamove' ? 'Xem cước rồi gọi xe ngay từ đây' : VD_PHU_NGOAI };
   }), null, function (o) { vdMoXe(name, o.value); });
 }
-/* Tài xế GreenSM của cuốc đang gắn (máy hỏi hãng mỗi phút, tai_xe_gsm.py). null khi chưa có, hay là của cuốc cũ. */
+/* Tài xế GreenSM, Be của cuốc đang gắn (máy hỏi hãng mỗi phút, tai_xe_gsm.py). null khi chưa có, hay là của cuốc cũ. */
 function vdTaiXe(d) {
   var t = null;
   try { t = JSON.parse(d.tai_xe || 'null'); } catch (e) { t = null; }
@@ -35329,7 +35329,9 @@ function vdTaiXe(d) {
 function vdDongTaiXe(d, dong) {
   var t = vdTaiXe(d), chay = d.trang_thai === 'Đang giao';
   if (!t) return d.kenh === 'GreenSM' && chay && d.booking_id && !d.cuoc_ngoai ? dong('Tài xế', 'Đang hỏi GreenSM, khoảng một phút nữa có tên và số điện thoại') : '';
-  return dong('Tài xế', [t.ten ? '<b>' + h(t.ten) + '</b>' : '', t.bien ? '<span style="white-space:nowrap">' + h(t.bien) + '</span>' : '', h(t.xe || '')].filter(Boolean).join(' · ')) +
+  /* Cuốc đọc qua link dán: máy không tự đóng đơn, chỉ nhắc người bấm. */
+  var nhac = !chay || !(d.cuoc_ngoai || d.kenh !== 'GreenSM') ? '' : { xong: 'Hãng báo đã giao. Kiểm rồi bấm Đã giao.', hong: 'Hãng báo không giao được. Gọi tài xế để hỏi.', huy: 'Hãng báo chuyến đã huỷ. Gọi xe khác rồi sửa cuốc xe.' }[t.viec] || '';
+  return (nhac ? '<div style="margin:6px 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:13.5px;font-weight:700;line-height:1.45">' + nhac + '</div>' : '') + dong('Tài xế', [t.ten ? '<b>' + h(t.ten) + '</b>' : '', t.bien ? '<span style="white-space:nowrap">' + h(t.bien) + '</span>' : '', h(t.xe || '')].filter(Boolean).join(' · ')) +
     dong('Tình trạng', h(t.tt || '') + (chay && t.luc ? ' <span style="color:#475467">(lúc ' + h(t.luc) + ')</span>' : '')) +
     dong('Điện thoại', t.sdt ? '<a href="tel:' + h(t.sdt) + '" data-goitx="1" style="display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-weight:700">📞 Gọi tài xế ' + h(t.sdt) + '</a>' : '');
 }
@@ -35583,7 +35585,7 @@ async function scrVdCuoc(name, kenh) {
     ds = ds.filter(function (d) { return dau.indexOf(d.name) >= 0; }).concat(ds.filter(function (d) { return dau.indexOf(d.name) < 0; }));
     sheet(tieuDe, ds.map(function (d) { return { value: d.name, label: d.ma + ' · ' + d.khach, phu: [d.gio, d.dia_chi, d.ai].filter(Boolean).join(' · '), tim: d.dia_chi }; }), null, function (o) { c.sua = 1; xong(o.value); ve(); }, 'tim');
   }
-  /* Link của GreenSM cho đọc luôn mã cuốc, cước, các điểm giao. Mã giảm giá thì link không có, nhắc gõ thêm. */
+  /* Link của GreenSM, Be cho đọc luôn mã cuốc, cước, các điểm giao. Mã giảm giá thì link không có, nhắc gõ thêm. */
   function nhanCuoc(kq) {
     if (!kq) { c.so.link = { soi: { tu: 'link', doc: 0, diem: [], trung: [] } }; return; }
     if (!nhan1(kq, 'link')) return;
@@ -35611,8 +35613,8 @@ async function scrVdCuoc(name, kenh) {
         c.link = kq.link;
         if (kq.hang) c.kenh = kq.hang; else c.linkLa = 'Link này không phải tên miền quen của hãng xe. Kiểm lại trước khi lưu vì khách sẽ thấy.';
         if (kq.ma && !c.ma) c.ma = kq.ma;
-        /* GreenSM xoá link khi chuyến xong (thử link thật 01/01/2027): nói rõ để nhân viên chụp màn hình, không dán đi dán lại. */
-        if (kq.hang === 'GreenSM' && !kq.cuoc) c.linkLa = 'Chưa đọc được chuyến này. Link GreenSM chỉ xem được khi xe đang chạy, chuyến xong rồi thì chụp màn hình cuốc xe.';
+        /* Be: link đọc được từ v1369. GreenSM xoá link khi chuyến xong (thử link thật 01/01/2027): nói rõ để nhân viên chụp màn hình, không dán đi dán lại. */
+        if ((kq.hang === 'GreenSM' || kq.hang === 'BE') && !kq.cuoc) c.linkLa = 'Chưa đọc được chuyến này. Link ' + (kq.hang === 'BE' ? 'Be' : 'GreenSM') + ' chỉ xem được khi xe đang chạy, chuyến xong rồi thì chụp màn hình cuốc xe.';
         if (!(kq.trung || []).length) nhanCuoc(kq.cuoc);
         else c.so.link = { soi: { tu: 'link', doc: kq.cuoc ? 1 : 0, diem: (kq.cuoc || {}).diem || [], trung: kq.trung, huy: (kq.cuoc || {}).da_huy ? 1 : 0 }, ma: (kq.cuoc || {}).ma || '' };
       }

@@ -259,6 +259,8 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la([/href="tel:0900000001"/, /min-height:44px/, /59X1-000.00/, /lúc 09:05/, /&lt;i&gt;Tài Xế Giả/, /<i>/].map(function (r) { return r.test(k()); }), [true, true, true, true, true, false]);
     la([/0900000001/.test(k({ booking_id: 'API2' })), /Đang hỏi GreenSM/.test(k({ booking_id: 'API2' }))], [false, true]);
     la([/lúc 09:05/.test(k({ trang_thai: 'Đã giao' })), /Tài xế/.test(k({ trang_thai: 'Đã giao', tai_xe: '{hỏng' })), /tel:/.test(k({ tai_xe: JSON.stringify(Object.assign({}, TX, { sdt: '' })) }))], [false, false, false]);
+    var KX = { cuoc: 'API1', tt: 'Tài xế đã giao hàng', viec: 'xong' }, nhac = function (o, t) { return /Hãng báo đã giao/.test(k(Object.assign({ kenh: 'BE', cuoc_ngoai: 'CX-1', tai_xe: JSON.stringify(Object.assign({}, KX, t)) }, o))); };
+    la([nhac(), nhac({ trang_thai: 'Đã giao' }), nhac({ kenh: 'GreenSM', cuoc_ngoai: '' }), nhac({}, { viec: '' })], [true, false, false, false], 'cuốc dán link: nhắc người bấm');
     la([/Đang hỏi GreenSM/.test(k({ cuoc_ngoai: 'CX-1', tai_xe: '' })), /Tài Xế Giả/.test(k({ cuoc_ngoai: 'CX-1' }))], [false, true]);
   });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.'); process.exit(hong ? 1 : 0);

@@ -1080,5 +1080,6 @@
 - Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
 - Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
 - Máy phải chống dán nhầm link xe giữa hai khách (anh Việt 01/01/2027 15:24): đọc được điểm giao thì tự so, báo xe giao cho ai và mời chuyển sang đúng đơn; không đọc được thì hỏi lại tên khách khi lưu. Chỉ nhắc, không chặn.
-- Chuyến GreenSM gọi từ hệ thống thì máy tự lấy tên, số điện thoại tài xế và tự chuyển Đã giao khi MỌI điểm giao đã xong (Sales báo lỗi 01/01/2027, v1369). Mang bánh về, giao hỏng thì là Không giao được. Cuốc ghi tay bằng link dán: chỉ hiện tài xế, không bao giờ tự đóng đơn vì link có thể dán nhầm.
+- Chuyến GreenSM gọi từ hệ thống thì máy tự lấy tên, số điện thoại tài xế và tự chuyển Đã giao khi MỌI điểm giao đã xong (Sales báo lỗi 01/01/2027, v1369). Mang bánh về, giao hỏng thì là Không giao được. Cuốc ghi tay bằng link dán (GreenSM, Be): hiện tài xế và nhắc khi hãng báo đã giao, không bao giờ tự đóng đơn vì link có thể dán nhầm.
+- Be không có API. Link chia sẻ của Be (tracking.be.com.vn) có đủ mã cuốc, cước gốc, được giảm, thực trả, tài xế, vị trí: máy đọc từ link, không bắt gõ hay chụp màn hình (anh Việt 01/01/2027 10:18, v1369). Grab ít dùng, làm sau (anh Việt 01/01/2027 18:31).
 - Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.

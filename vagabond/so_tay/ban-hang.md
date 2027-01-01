@@ -1666,7 +1666,7 @@ Mỗi đơn giao có một link delivery.thevagabondpatisserie.com/<mã>. Khách
 
 **Lưu ý**
 - Đơn khách tự lấy, điều chuyển nội bộ không có link.
-- Đơn đi xe của hãng: link có nút Xem tài xế, xe GreenSM có bản đồ.
+- Đơn đi xe của hãng: link có nút Xem tài xế, xe GreenSM, Be có bản đồ.
 - Tin Đã phân công giao, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
 - Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
@@ -1680,7 +1680,7 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 **Các bước**
 1. Bấm [[Phân công giao hàng]], chọn hãng xe, màn Ghi cuốc xe tự mở. Để sau thì bấm [[Ghi cuốc xe]] trên thẻ đơn.
 2. Đặt xe trên app của hãng. Grab, Lalamove có nút Mở trang đặt xe để đặt trên web. Bấm Chia sẻ để chép link, chụp màn hình cuốc.
-3. Bấm [[Dán link vừa chép]]. Link GreenSM tự điền mã cuốc, cước, đơn đi chung: gõ thêm mã giảm giá, sang bước 6. Dán lúc xe đang chạy, chuyến xong là link hết hạn.
+3. Bấm [[Dán link vừa chép]]. Link GreenSM, Be tự điền mã cuốc, cước, đơn đi chung: gõ thêm mã giảm giá, sang bước 6. Dán lúc xe đang chạy, xong là link hết hạn.
 4. Hãng khác: bấm [[Chụp hoặc chọn ảnh cuốc xe]], hệ thống tự điền mã cuốc, mã giảm giá, cước.
 5. Cuốc nhiều điểm: hệ thống tự thêm đơn đi chung. Điểm chưa rõ thì bấm [[Chọn đơn]].
 6. Xem lại, bấm [[Lưu cuốc xe]]. Mọi đơn trong cuốc chuyển Đang giao.
@@ -1726,21 +1726,21 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 - Đổi điểm lấy, loại xe, dịch vụ thêm thì Xem giá lại.
 - Lỡ đặt trên app của hãng rồi thì bấm [[Đã đặt trên app, ghi cuốc xe]].
 
-## Xe GreenSM: gọi tài xế, đơn tự sang Đã giao
-Từ khoá: số điện thoại tài xế, tên tài xế, biển số, gọi tài xế, GreenSM, Xanh SM, đơn đứng Đang giao, tự Đã giao
+## Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Từ khoá: số điện thoại tài xế, tên tài xế, biển số, gọi tài xế, GreenSM, Xanh SM, Be, đơn đứng Đang giao, tự Đã giao
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[📞 Gọi tài xế]] |
 
 **Các bước**
-1. Gọi xe GreenSM từ đơn, chờ khoảng một phút rồi mở lại đơn.
+1. Gọi xe GreenSM từ đơn, hoặc đặt trên app GreenSM, Be rồi dán link vào [[Ghi cuốc xe]]. Chờ khoảng một phút rồi mở lại đơn.
 2. Xem tên, biển số, tình trạng của tài xế. Cần gọi thì bấm [[📞 Gọi tài xế]].
 
 **Lưu ý**
-- Xe gọi từ đơn: GreenSM báo giao xong thì đơn tự sang Đã giao, không cần bấm. Bánh để khách lấy ở quầy thì sang Chờ khách lấy.
+- Xe GreenSM gọi từ đơn: GreenSM báo giao xong thì đơn tự sang Đã giao, không cần bấm. Bánh để khách lấy ở quầy thì sang Chờ khách lấy.
 - GreenSM báo không giao được thì đơn sang Không giao được. Tài xế huỷ chuyến thì đơn về Chờ giao. Cả hai đều báo Sales.
-- Đơn đặt xe trên app của hãng rồi dán link: chỉ hiện tên, biển số tài xế GreenSM, không có số điện thoại. Giao xong vẫn bấm Đã giao như cũ.
+- Xe đặt trên app rồi dán link: hãng báo giao xong thì đơn hiện khung vàng nhắc, nhân viên kiểm rồi bấm Đã giao. Link GreenSM không có số điện thoại tài xế, link Be thì có.
 
 ## Đối soát tiền COD shipper nộp về
 Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền COD, shipper nộp tiền, cash on delivery

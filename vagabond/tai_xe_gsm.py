@@ -1,4 +1,4 @@
-"""Theo dõi chuyến GreenSM của vận đơn: tên, số điện thoại, biển số tài xế; giao xong thì vận đơn tự sang Đã giao.
+"""Theo dõi chuyến GreenSM, Be của vận đơn: tên, số điện thoại, biển số tài xế; giao xong thì vận đơn tự sang Đã giao.
 
 Loan Anh 01/01/2027: gọi xe từ đơn thì không thấy số điện thoại tài xế, giao xong rồi đơn vẫn Đang giao. Trước bản này
 máy chỉ đặt xe chứ không hỏi lại GreenSM lần nào.
@@ -6,7 +6,7 @@ máy chỉ đặt xe chứ không hỏi lại GreenSM lần nào.
 Luật:
 1. Chuyến gọi từ hệ thống (có mã, không phải cuốc ghi tay): hỏi GreenSM mỗi phút. Giao xong, giao hỏng, chuyến huỷ thì
    vận đơn đổi theo đúng các đường sẵn có của van_don.
-2. Cuốc ghi tay có link GreenSM: chỉ lấy tên, biển số để xem. Link do người dán nên KHÔNG BAO GIỜ dùng để tự đóng đơn.
+2. Cuốc ghi tay có link GreenSM hoặc Be: chỉ lấy tài xế để xem, hãng báo đã giao thì nhắc Sales bấm. Link do người dán nên KHÔNG BAO GIỜ dùng để tự đóng đơn.
 3. Chỉ coi là giao xong khi MỌI điểm giao của chuyến đã xong. Chuyến kết thúc vì mang bánh quay về thì không phải giao xong.
 4. Hỏi hãng xong mới khoá vận đơn, rồi đọc lại: chuyến đã đổi hay người đã bấm trước thì máy thôi."""
 
@@ -15,6 +15,8 @@ import json
 import time
 
 DT = "Van Don"
+KENH = ("GreenSM", "BE")
+PHUT_NGHI = 10      # link ghi tay không đọc được (chuyến xong, hãng xoá link) thì thưa bớt lượt hỏi
 NGAY_LUI = 2        # chuyến cũ hơn thì thôi hỏi
 GIAY_CHAY = 45      # mỗi lượt tối đa chừng này, chuyến lâu chưa hỏi đi trước nên lượt sau tới phần còn lại
 PHUT_BAO_KHACH = 45 # giao xong lâu hơn thì không nhắn khách "đã giao" nữa
@@ -74,13 +76,36 @@ def doc_chuyen(v):
 	return dict(ra, tt="Đang tìm tài xế", ten="", sdt="", bien="", xe="")
 
 
+def doc_chuyen_be(v):
+	"""Một chuyến Be (đọc từ link) thành đúng dạng doc_chuyen. THUẦN. None khi không đọc được."""
+	from vagabond.link_chuyen import be_huy
+
+	don = v.get("order") if isinstance(v, dict) and isinstance(v.get("order"), dict) else {}
+	chu = _chu(don.get("status_text"))
+	if not chu:
+		return None
+	tx = v.get("driver") if isinstance(v.get("driver"), dict) else {}
+	xe = tx.get("vehicle_info") if isinstance(tx.get("vehicle_info"), dict) else {}
+	bc = v.get("order_proof") if isinstance(v.get("order_proof"), dict) else {}
+	bc = bc.get("proof") if isinstance(bc.get("proof"), dict) else {}
+	giao = [p for p in (bc.get("deliveries") if isinstance(bc.get("deliveries"), list) else []) if isinstance(p, dict)]
+	luc = [_luc(p.get("unix_delivered_at")) for p in giao]
+	ra = {"viec": "", "tt": chu[:60], "ten": _chu(tx.get("name"))[:60], "sdt": _so(tx.get("phone")), "bien": _chu(tx.get("vehicle_no"))[:20],
+		"xe": " ".join(x for x in (_chu(xe.get("brand")).capitalize(), _chu(xe.get("model")).capitalize()) if x)[:60], "xong_luc": None}
+	if be_huy(v):
+		return dict(ra, viec="huy")
+	if bc.get("returned"):
+		return dict(ra, viec="hong")
+	return dict(ra, viec="xong", xong_luc=max(luc)) if luc and all(luc) else ra
+
+
 def cua_cuoc(vd):
 	"""Dấu của cuốc đang gắn trên vận đơn: thông tin tài xế lưu kèm dấu này, đổi cuốc thì thông tin cũ tự hết hiệu lực. THUẦN."""
 	return str(vd.get("booking_id") or vd.get("tracking_url") or "")
 
 
 def o_luu(k, vd, luc):
-	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"],
+	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"],
 		"luc": luc.strftime("%H:%M")}, ensure_ascii=False)
 
 
@@ -90,7 +115,20 @@ def o_xem(vd):
 		v = json.loads(vd.get("tai_xe") or "null")
 	except (TypeError, ValueError):
 		return None
-	return {k: v.get(k) or "" for k in ("tt", "ten", "sdt", "bien", "xe", "luc")} if isinstance(v, dict) and v.get("cuoc") and v["cuoc"] == cua_cuoc(vd) else None
+	return {k: v.get(k) or "" for k in ("tt", "ten", "sdt", "bien", "xe", "luc", "viec")} if isinstance(v, dict) and v.get("cuoc") and v["cuoc"] == cua_cuoc(vd) else None
+
+
+def la_link(vd):
+	"""Chuyến chỉ biết qua link người dán, không phải chuyến gọi từ hệ thống. THUẦN."""
+	return bool(vd.get("cuoc_ngoai")) or vd.get("kenh") != "GreenSM"
+
+
+def den_luot(vd, bay_gio):
+	"""Chuyến đọc qua link: đã kết thúc thì thôi hỏi, lượt trước không đọc được thì chờ PHUT_NGHI. THUẦN."""
+	k, luc = o_xem(vd), vd.get("tai_xe_luc")
+	if k and k["viec"]:
+		return False
+	return not luc or bool(k and k["luc"] == luc.strftime("%H:%M")) or bay_gio - luc >= datetime.timedelta(minutes=PHUT_NGHI)
 
 
 # ---------------------------------------------------------------- phần chạm hệ
@@ -98,10 +136,10 @@ def o_xem(vd):
 def _hoi(c, vd):
 	from vagabond import greensm, link_chuyen
 
-	if vd.cuoc_ngoai:
-		ma = link_chuyen.ma_chia_se(vd.tracking_url)
-		return link_chuyen._goi("/order/v1/public/shared/%s" % ma) if ma else None
-	return (greensm.goi(c, "/orders/%s?extra_components=driver,path" % vd.booking_id, phuong_thuc="GET") or {}).get("data")
+	if la_link(vd):
+		v = link_chuyen.tho(vd.tracking_url)
+		return doc_chuyen_be(v) if link_chuyen.ma_be(vd.tracking_url) else doc_chuyen(v)
+	return doc_chuyen((greensm.goi(c, "/orders/%s?extra_components=driver,path" % vd.booking_id, phuong_thuc="GET") or {}).get("data"))
 
 
 def _ap(ten, cuoc, k, bay_gio):
@@ -111,7 +149,7 @@ def _ap(ten, cuoc, k, bay_gio):
 	from vagabond import van_don
 
 	doc = frappe.get_doc(DT, ten, for_update=True)
-	if doc.kenh != "GreenSM" or doc.trang_thai != "Đang giao" or cua_cuoc(doc) != cuoc:
+	if doc.kenh not in KENH or doc.trang_thai != "Đang giao" or cua_cuoc(doc) != cuoc:
 		return ""
 	da_theo = bool(o_xem(doc))
 	o = {"tai_xe_luc": bay_gio}
@@ -119,7 +157,7 @@ def _ap(ten, cuoc, k, bay_gio):
 		o["tai_xe"] = o_luu(k, doc, bay_gio)
 	frappe.db.set_value(DT, ten, o, update_modified=False)
 	doc.update(o)
-	viec = k["viec"] if k and not doc.cuoc_ngoai and not doc.la_dieu_chuyen else ""
+	viec = k["viec"] if k and not la_link(doc) and not doc.la_dieu_chuyen else ""
 	if viec == "xong":
 		luc = min(k["xong_luc"] or bay_gio, bay_gio)
 		van_don.xe_giao_xong(doc, luc, bay_gio - luc <= datetime.timedelta(minutes=PHUT_BAO_KHACH))
@@ -136,14 +174,14 @@ def quet(chi=None):
 	import frappe
 	from frappe.utils import add_days, now_datetime, nowdate
 
-	loc = {"kenh": "GreenSM", "trang_thai": "Đang giao", "ngay_giao": [">=", add_days(nowdate(), -NGAY_LUI)]}
+	loc = {"kenh": ["in", KENH], "trang_thai": "Đang giao", "ngay_giao": [">=", add_days(nowdate(), -NGAY_LUI)]}
 	if chi is not None:
-		loc = {"kenh": "GreenSM", "trang_thai": "Đang giao", "name": ["in", list(chi)]}
-	ds = [d for d in frappe.get_all(DT, filters=loc, fields=["name", "booking_id", "tracking_url", "cuoc_ngoai"],
+		loc = {"kenh": ["in", KENH], "trang_thai": "Đang giao", "name": ["in", list(chi)]}
+	ds = [d for d in frappe.get_all(DT, filters=loc, fields=["name", "kenh", "booking_id", "tracking_url", "cuoc_ngoai", "tai_xe", "tai_xe_luc"],
 		order_by="tai_xe_luc asc, creation asc", limit_page_length=0) if cua_cuoc(d)]
 	if not ds:
 		return 0
-	from vagabond import greensm
+	from vagabond import greensm, link_chuyen
 	from vagabond.lib import cfg
 
 	c, dau, so = cfg(), time.monotonic(), 0
@@ -151,12 +189,12 @@ def quet(chi=None):
 	for d in ds:
 		if time.monotonic() - dau > GIAY_CHAY:
 			break
-		if not d.cuoc_ngoai and not (d.booking_id and hoi_duoc):
+		if not (link_chuyen.co_doc(d.tracking_url) and den_luot(d, now_datetime()) if la_link(d) else d.booking_id and hoi_duoc):
 			continue
 		so += 1
 		loi, k = "", None
 		try:
-			k = doc_chuyen(_hoi(c, d))
+			k = _hoi(c, d)
 		except Exception:
 			loi = frappe.get_traceback()
 		try:
@@ -184,5 +222,5 @@ def _ghi_loi(ten, chu):
 	if cache_get(khoa):
 		return
 	cache_set(khoa, "1", 3600)
-	frappe.log_error(title="GreenSM: chưa đọc được chuyến %s" % ten, message=che_loi(chu[-500:]))
+	frappe.log_error(title="Xe hãng: chưa đọc được chuyến %s" % ten, message=che_loi(chu[-500:]))
 	frappe.db.commit()
