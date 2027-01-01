@@ -92,7 +92,9 @@ def ghi_an_toan(mon, nguoi_bep):
 
 def dung_the(t, mon):
 	"""Đưa mọi mã vào thẻ web, điền ô đang trống, hẹn ngày tự bật. Trả thẻ web, None khi chưa đưa được (chưa có giá bán)."""
-	ma = [r.name for r in frappe.get_all("Item", filters={"name": ["in", _ma(mon) or [""]], "disabled": 0, "is_sales_item": 1, "standard_rate": [">", 0]}, fields=["name"], limit_page_length=0) if not r.name.upper().startswith("BAWS")]
+	ban = set(frappe.get_all("Item", filters={"name": ["in", _ma(mon) or [""]], "disabled": 0, "is_sales_item": 1, "standard_rate": [">", 0]}, pluck="name", limit_page_length=0))
+	# Giữ thứ tự size của phiếu (nhỏ tới lớn): mã đầu là mã trang khách đọc trước.
+	ma = [m for m in _ma(mon) if m in ban and not m.upper().startswith("BAWS")]
 	if not ma:
 		return None
 	bg = the(mon, 1)
