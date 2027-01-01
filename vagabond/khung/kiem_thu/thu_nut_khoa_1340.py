@@ -154,6 +154,8 @@ def _ban_them():
 	la("bán món có dòng, món chưa có dòng; cà phê không phải bánh", doc("Dang mo", {"M1": 1, "M9": 2, "CAPHE": 5}), (["M1", "M9"], []))
 	la("đã chốt", doc(kk.TT_CHOT, {"M1": 1}), ([], []))
 	la("chưa ai mở bảng", doc("", {"M9": 2, "CAPHE": 5}, co=False), (["M9"], []))
+	for co in (True, False):
+		la("bán rồi trả hết thì không phải đếm, có bảng hay chưa: %s" % co, doc("Dang ban", {"M1": 0, "M9": 0.0}, co=co), ([], []))
 
 
 @ca("v1340: bật lại Tự giao cho Sales thì việc đang Khoá giữ Khoá")
