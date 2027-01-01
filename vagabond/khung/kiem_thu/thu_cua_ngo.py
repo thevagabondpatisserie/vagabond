@@ -356,8 +356,8 @@ CUA_NGO = {
 	# do tinh ra tien hoa hong; mo ra ngoai la cho trinh duyet tu quyet so
 	# tien. Man hinh chi duoc XEM so may chu da tinh, khong duoc tu tinh.
 	"kpi.py": [
-		"cai_dat", "cham", "chi_tiet", "cua_toi", "cong_luong", "danh_sach",
-		"dung_phieu", "duyet", "luu_cai_dat", "nguoi_dung", "tra_lai",
+		"bo_app", "cai_dat", "cham", "chi_tiet", "cua_toi", "cong_luong", "danh_sach",
+		"dung_phieu", "duyet", "luu_cai_dat", "luu_may", "nguoi_dung", "thu_may", "tra_lai",
 		# Them 02/09/2026: nhan vien tu lap phieu duyet KPI va hoa hong cho
 		# nhung ky may chua co so lieu.
 		"tu_khai",

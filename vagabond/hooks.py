@@ -1803,3 +1803,6 @@ scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vag
 
 # v1348: 07:20 mỗi sáng soạn sẵn bút toán NHÁP chi phí Meta của tháng đã hết, kế toán ghi sổ (anh Việt 01/01/2027).
 scheduler_events.setdefault("cron", {}).setdefault("20 7 * * *", []).append("vagabond.chi_phi_meta.tu_lap")
+
+# v1380: 06:40 mỗi sáng máy lập phiếu hoa hồng tháng trước cho Sales, Marketing, Quản lý cửa hàng (anh Việt 01/01/2027).
+scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vagabond.hoa_hong_lap.chay")

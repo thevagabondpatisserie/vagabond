@@ -538,7 +538,7 @@ from vagabond.lib import cfg, cfg_o  # noqa: E402
 # Truoc 04/09/2026 ten cfg_o bi day sang sau dau thang cua noqa, nhin luot
 # tuong da nhap ca hai. Python khong bao gi luc nap mo dun, chi khi co nguoi
 # mo man KPI thi `cau_hinh()` goi `cfg_o` va ca man tra ve loi 500.
-from vagabond import tep_dinh_kem  # noqa: E402
+from vagabond import hoa_hong_lap, hoa_hong_may, tep_dinh_kem  # noqa: E402
 
 DT = "Vagabond KPI Phieu"
 
@@ -794,8 +794,13 @@ def dung_phieu(ky=None, nguoi=None, bo="sales"):
 	if bo not in (cf.get("bo") or {}):
 		frappe.throw("Không có bộ tiêu chí %s." % bo)
 
+	if hoa_hong_lap.vai_cua(nguoi, ky):
+		frappe.throw("%s giữ vị trí có hoa hồng máy tự tính, phiếu kỳ %s máy tự lập." % (_ten_nguoi(nguoi), ky))
+
 	ten = frappe.db.get_value(DT, {"ky": ky, "nguoi": nguoi}, "name")
 	doc = frappe.get_doc(DT, ten) if ten else frappe.new_doc(DT)
+	if ten and doc.bo in hoa_hong_may.VAI:
+		frappe.throw("Phiếu kỳ %s của %s do máy tính, không dựng lại bằng tay." % (ky, _ten_nguoi(nguoi)))
 	if ten and cint(doc.dong_bang):
 		frappe.throw("Phiếu kỳ %s của %s đã chốt, không dựng lại được." % (ky, _ten_nguoi(nguoi)))
 	if ten and cint(doc.get("tu_khai")):
@@ -847,9 +852,10 @@ def tinh_lai(doc, cf=None, sl=None):
 
 	Phiếu TỰ KHAI giữ nguyên số tiền đã khai: phiếu này không có dòng tiêu chí,
 	không có bộ tiêu chí trong cấu hình, nên đi qua phép tính dưới là hoa hồng
-	thành 0 đ rồi bị chốt luôn ở bước giám đốc (v1379).
+	thành 0 đ rồi bị chốt luôn ở bước giám đốc (v1379). Phiếu MÁY TÍNH (v1380) có công thức riêng
+	ở hoa_hong_lap, cũng không đi qua phép bậc thang này.
 	"""
-	if cint(doc.get("tu_khai")):
+	if cint(doc.get("tu_khai")) or doc.get("bo") in hoa_hong_may.VAI:
 		doc.con_thieu = 0
 		return doc
 	cf = cf or cau_hinh()
@@ -882,7 +888,8 @@ def tinh_lai(doc, cf=None, sl=None):
 	doc.xep_loai = nhan
 	doc.he_so = he_so
 
-	if cint(bo.get("co_hoa_hong")):
+	# Từ kỳ 01/2027 hoa hồng chỉ theo chính sách mới (máy tự tính), bậc thang cũ chỉ còn cho kỳ trước đó.
+	if cint(bo.get("co_hoa_hong")) and str(doc.get("ky") or "") < hoa_hong_may.KY_DAU:
 		tien, tho = hoa_hong(
 			doc.doanh_thu, cf.get("bac"), cf.get("san"), he_so, cf.get("tran")
 		)
@@ -996,7 +1003,7 @@ def cham(ma=None, du_lieu=None):
 			dong.ghi_chu = str(gc)[:300]
 	if d.get("nhan_xet") is not None:
 		doc.ghi_chu_quan_ly = str(d.get("nhan_xet"))[:1000]
-	if d.get("don_gan_tay") is not None:
+	if d.get("don_gan_tay") is not None and doc.bo not in hoa_hong_may.VAI:
 		_gan_don(doc, d.get("don_gan_tay"))
 	tinh_lai(doc)
 	doc.nguoi_cham = frappe.session.user
@@ -1030,7 +1037,11 @@ def duyet(ma=None, ghi_chu=None):
 		frappe.throw(vi_sao)
 	nhac = ""
 	if doc.trang_thai == TT_QUAN_LY:
-		tinh_lai(doc)
+		if doc.bo in hoa_hong_may.VAI:
+			if not hoa_hong_lap.tinh_vao(doc):
+				frappe.throw("Người này không còn giữ vị trí có hoa hồng trong kỳ %s. Xem lại ở Bảng chỉ tiêu." % doc.ky)
+		else:
+			tinh_lai(doc)
 		if cint(doc.con_thieu):
 			frappe.throw(
 				"Còn %s tiêu chí định tính chưa chấm. Chấm đủ rồi mới chuyển "
@@ -1108,7 +1119,7 @@ def y_kien(ma=None, noi_dung=None):
 	if doc.nguoi != frappe.session.user:
 		frappe.throw("Chỉ người được chấm mới ghi ý kiến vào phiếu của mình.")
 	if cint(doc.dong_bang):
-		frappe.throw("Phiếu đã chốt. Anh chị trao đổi trực tiếp với quản lý nhé.")
+		frappe.throw("Phiếu đã chốt. Cần thì trao đổi trực tiếp với quản lý.")
 	doc.y_kien_nhan_vien = (str(noi_dung or "").strip())[:1000]
 	doc.y_kien_luc = now_datetime()
 	doc.flags.ignore_permissions = doc.flags.vgb_kpi_buoc = True
@@ -1253,8 +1264,8 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 		"tong_hoa_hong": round(sum(flt(r["hoa_hong"]) for r in ds), 0),
 		"tong_hh_gioi_thieu": round(sum(flt(r["hh_gioi_thieu"]) for r in ds), 0),
 		"so_phieu": len(ds),
-		"bo": [{"k": k, "ten": v.get("ten"), "co_hoa_hong": cint(v.get("co_hoa_hong"))}
-		       for k, v in (cf.get("bo") or {}).items()],
+		"bo": [{"k": k, "ten": v + ", máy tính", "co_hoa_hong": 1} for k, v in hoa_hong_may.VAI.items()] +
+			[{"k": k, "ten": v.get("ten"), "co_hoa_hong": cint(v.get("co_hoa_hong"))} for k, v in (cf.get("bo") or {}).items()],
 		"trang_thai": CHUOI + [TT_DA_CHI, TT_HUY],
 		"nhan_trang_thai": NHAN_TT,
 		"chua_gan": {
@@ -1262,7 +1273,7 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 			"tien": sl.get("tien_chua_gan"),
 		},
 		"la_giam_doc": 1 if _la_gd() else 0,
-		"canh_bao_bac": kiem_bac(cf.get("bac"), cf.get("san")),
+		"canh_bao_bac": kiem_bac(cf.get("bac"), cf.get("san")) if ky < hoa_hong_may.KY_DAU else [],
 	}
 
 
@@ -1287,6 +1298,11 @@ def chi_tiet(ma=None):
 	ra["tong_buoc"] = len(CHUOI)
 	ra["rut_duoc"] = 1 if doc.trang_thai == TT_VAO_LUONG and _la_gd() else 0
 	ra["tien_phieu"] = tien_phieu(doc)
+	# Phiếu máy tính: từng khoản kèm cách tính, chỗ số liệu còn thiếu.
+	ra["may"] = hoa_hong_lap.doc_kq(ra)
+	ra["bo_app_duoc"] = 1 if doc.bo == hoa_hong_may.MARKETING and doc.trang_thai in (TT_QUAN_LY, TT_KE_TOAN) and ra["may"] and (
+		_la_gd() or (_vai() & VAI_KE_TOAN and doc.nguoi != frappe.session.user)) else 0
+	ra["ten_vai"] = hoa_hong_may.VAI.get(doc.bo) or ""
 	# Kỳ trước để so, đúng thứ người xem cần nhất khi nhìn một con số điểm.
 	kt = frappe.db.get_value(
 		DT, {"ky": ky_truoc(doc.ky), "nguoi": doc.nguoi},
@@ -1295,7 +1311,7 @@ def chi_tiet(ma=None):
 	ra["ky_truoc"] = kt or None
 	# Bang ke dinh kem cua phieu tu khai, doi thanh duong dan xem duoc.
 	ra["tep_hien"] = tep_dinh_kem.hien(doc.get("tep_dinh_kem"))
-	if doc.trang_thai == TT_QUAN_LY and not cint(doc.dong_bang):
+	if doc.trang_thai == TT_QUAN_LY and not cint(doc.dong_bang) and not ra["may"]:
 		sl = so_lieu_tu_dong(doc.ky)
 		da = _don_da_gan(doc.ky, tru_phieu=doc.name)
 		ra["chua_gan"] = [x for x in (sl.get("chua_gan") or []) if x["ma"] not in da][:200]
@@ -1313,9 +1329,10 @@ def cua_toi(ky=None):
 	ky, tu, den = khoang_ky(ky)
 	ten = frappe.db.get_value(DT, {"ky": ky, "nguoi": frappe.session.user}, "name")
 	if not ten:
-		return {"ky": ky, "co": 0}
+		return {"ky": ky, "co": 0, "may": hoa_hong_lap.dang_chay(frappe.session.user, ky), "ky_nay": nowdate()[:7]}
 	d = chi_tiet(ten)
 	d["co"] = 1
+	d["ky_nay"] = nowdate()[:7]
 	return d
 
 
@@ -1418,7 +1435,8 @@ def cai_dat():
 	_kiem_quyen()
 	cf = cau_hinh()
 	return {
-		"cf": cf,
+		"cf": {k: v for k, v in cf.items() if k != "may"},
+		"may": hoa_hong_lap.cai_dat_may(),
 		"sua_duoc": 1 if _la_gd() else 0,
 		"canh_bao": kiem_bac(cf.get("bac"), cf.get("san")),
 		"tong_trong_so": {k: tong_trong_so(v) for k, v in (cf.get("bo") or {}).items()},
@@ -1443,6 +1461,8 @@ def luu_cai_dat(du_lieu=None):
 	if not isinstance(d, dict):
 		frappe.throw("Dữ liệu gửi lên không đúng định dạng.")
 	moi = gop_cau_hinh(d)
+	# Khối máy tự tính có đường lưu riêng (luu_may): giữ nguyên bản đang có.
+	moi["may"] = cau_hinh().get("may") or {}
 	for vai, bo in (moi.get("bo") or {}).items():
 		ts = tong_trong_so(bo)
 		if abs(ts - 100) > 0.01:
@@ -1456,6 +1476,40 @@ def luu_cai_dat(du_lieu=None):
 	)
 	frappe.db.commit()
 	return cai_dat()
+
+
+@frappe.whitelist()
+def luu_may(muc=None, nguoi=None):
+	"""Ghi mức hoa hồng máy tự tính và người giữ vị trí. Chỉ giám đốc."""
+	if not _la_gd():
+		frappe.throw("Chỉ ban giám đốc đổi được mức hoa hồng và người giữ vị trí.", frappe.PermissionError)
+	hoa_hong_lap.luu(frappe.parse_json(muc) if muc else None, frappe.parse_json(nguoi) if nguoi else None)
+	return cai_dat()
+
+
+@frappe.whitelist()
+def thu_may(ky=None, muc=None):
+	"""Thử tính ba vị trí bằng số thật của một tháng với mức đang gõ trên màn. Không lưu."""
+	if not _la_gd():
+		frappe.throw("Ô thử tính chỉ mở cho ban giám đốc.", frappe.PermissionError)
+	return hoa_hong_lap.thu(ky, frappe.parse_json(muc) if muc else {})
+
+
+@frappe.whitelist()
+def bo_app(ma=None, bo=1):
+	"""Kế toán bỏ (hoặc tính lại) khoản app giao hàng của phiếu Marketing: app huỷ đơn quá 3% hoặc điểm dưới 4,7."""
+	_kiem_quyen()
+	doc = frappe.get_doc(DT, ma, for_update=True)
+	if doc.bo != hoa_hong_may.MARKETING or doc.trang_thai not in (TT_QUAN_LY, TT_KE_TOAN):
+		frappe.throw("Chỉ bỏ khoản app ở phiếu Marketing chưa qua bước kế toán.")
+	if not (_vai() & (VAI_KE_TOAN | VAI_GIAM_DOC)) or (doc.nguoi == frappe.session.user and not _la_gd()):
+		frappe.throw("Việc này của kế toán hoặc giám đốc.", frappe.PermissionError)
+	if not hoa_hong_lap.tinh_vao(doc, cint(bo)):
+		frappe.throw("Người này không còn giữ vị trí có hoa hồng trong kỳ %s." % doc.ky)
+	doc.flags.ignore_permissions = doc.flags.vgb_kpi_buoc = True
+	doc.save(ignore_permissions=True)
+	frappe.db.commit()
+	return chi_tiet(doc.name)
 
 
 @frappe.whitelist()
