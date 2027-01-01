@@ -2,7 +2,7 @@
 """v1372 (khách sót đơn 30/12/2026): thẻ, câu chào do trang tự bật từng bị tính là tiệm đã trả lời, nên khách rời danh sách chờ.
 
 1. Mọi thẻ rỗng cũ ghi lại đúng là tin tự động của trang, không còn hiện "[Chữ]". Chỉ đổi nhãn, không đổi giờ, không gửi gì.
-2. Khách nhắn trong 7 ngày gần đây, sau đó chỉ có tin tự động: đưa trở lại Chưa trả lời. Khách đã được đáp ở kênh khác cùng hồ sơ thì thôi.
+2. Khách nhắn trong 7 ngày gần đây, sau đó chỉ có tin tự động: đưa trở lại Chưa trả lời. Khách đã được đáp ở kênh khác cùng hồ sơ, hay Sales đã lên đơn sau tin đó thì thôi.
 """
 
 import frappe
@@ -67,7 +67,11 @@ def _tra_lai(ht, nhan):
 	if that or not may:
 		return 0
 	# Kênh khác cùng hồ sơ: cũng phải bỏ tin tự động của kênh đó ra, không thì hai kênh cùng có câu chào sẽ che lẫn nhau (Codex #1449).
-	for k in gop_kenh.nhom(ht, h.khach)[1:]:
+	nhom = gop_kenh.nhom(ht, h.khach)
+	if frappe.db.exists("Vagabond Don Hop Thu", {"hoi_thoai": ["in", nhom], "trang_thai": "Đã lên đơn", "gui_luc": [">=", moc]}):
+		# Sales lên đơn luôn, khách chỉ nhận tin xác nhận của Hệ thống: việc đã xong.
+		return 0
+	for k in nhom[1:]:
 		truoc = frappe.get_all(H.DT_TIN, filters={"hoi_thoai": k, "chieu": "Vào", "luc": ["<", moc]}, pluck="luc", order_by="luc desc", limit_page_length=1)
 		if tach(frappe.db.get_value(H.DT_HT, k, "kenh"), _tin_tu(k, moc), get_datetime(truoc[0]) if truoc else None)[1]:
 			return 0

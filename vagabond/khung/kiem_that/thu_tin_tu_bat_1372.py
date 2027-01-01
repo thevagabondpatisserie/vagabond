@@ -94,3 +94,14 @@ def _song():
 		la("hàng chờ tính từ lúc khách nhắn", [get_datetime(x["tu"]) for x in khach_cho._ds(H.cd(), now_datetime(), [ht])], [khach])
 		_ra(ht, 60, "Đã trả lời", "Sales")
 		la("Sales đáp thì chuông thôi", chuong_chat._cho_tu(now_datetime(), [ht]), [])
+
+
+@ca("1372 bản vá: Sales đã lên đơn sau tin khách, khách chỉ nhận tin xác nhận của Hệ thống thì không mở lại")
+def _va_da_len_don():
+	ht, cu = _ht("facebook", _so(), 60, cho=0), _ht("facebook", _so(), 60, cho=0)
+	for x, phut in ((ht, 30), (cu, 120)):
+		_ra(x, 6)
+		_ra(x, 1800, "Xác nhận đơn hàng", "Hệ thống")
+		_bi_an(x)
+		_luu(frappe.get_doc({"doctype": "Vagabond Don Hop Thu", "hoi_thoai": x, "trang_thai": "Đã lên đơn", "gui_luc": add_to_date(now_datetime(), minutes=-phut)}))
+	la("chỉ khách có đơn cũ từ trước là về lại", V.execute([ht, cu]), [cu])

@@ -82,7 +82,7 @@ def _va_hai_kenh():
 	from vagabond import gop_kenh
 	from vagabond.patches import v1372_khach_bi_the_tu_dong_an as V
 
-	def chay(them=()):
+	def chay(them=(), don=None):
 		kho = Kho(CD_BAT)
 		ht, tin = kho.bang["Vagabond Hoi Thoai"], kho.bang["Vagabond Tin Nhan"]
 		for ten, kenh, giay, luu in (("FB", "facebook", 2, 0), ("IG", "instagram", 0, 1)):
@@ -91,12 +91,17 @@ def _va_hai_kenh():
 				("IG", "Ra", 3, "Dạ", "Trang hoặc Pancake"), ("FB", "Ra", 8, "", "Trang hoặc Pancake")] + list(them)):
 			tin["T%d" % i] = {"name": "T%d" % i, "hoi_thoai": ten, "chieu": chieu, "luc": GIO + dt.timedelta(seconds=giay), "noi_dung": chu, "loai": "Chữ",
 				"tep": "", "nguon": nguon, "nguoi_gui": "", "trang_thai": "Đã nhận" if chieu == "Vào" else "Đã gửi"}
+		if don:
+			kho.bang["Vagabond Don Hop Thu"]["D1"] = dict({"name": "D1", "trang_thai": "Đã lên đơn"}, hoi_thoai=don[0], gui_luc=GIO + dt.timedelta(seconds=don[1]))
 		with Moi(kho), patch.object(V, "get_datetime", lambda v: v), patch.object(gop_kenh, "nhom", lambda a, k: [a] + [x for x in ht if x != a]):
 			doi = V._tra_lai("FB", {"nguon": "Hệ thống", "nguoi_gui": t.TU_BAT})
 		return doi, ht["FB"]["cho_tra_loi"], ht["FB"].get("tin_cuoi"), ht["IG"]["cho_tra_loi"], ht["IG"]["luu_tru"]
 
 	la("Facebook về lại, Instagram giữ nguyên", chay(), (1, 1, "Giá bao nhiêu", 0, 1))
 	la("Sales đáp bên Instagram", chay([("IG", "Ra", 60, "Giá 300.000đ", "Sales")])[:2], (0, 0))
+	la("Sales đã lên đơn sau tin khách, chỉ có tin Hệ thống xác nhận: việc đã xong, không mở lại",
+		[chay([("FB", "Ra", 900, "Xác nhận đơn hàng", "Hệ thống")], (o, 900))[:2] for o in ("FB", "IG")], [(0, 0), (0, 0)])
+	la("đơn cũ lên từ trước thì không tính", chay((), ("FB", -900))[:2], (1, 1))
 	la("nhân viên đáp bên Instagram từ Pancake", chay([("IG", "Ra", 60, "Giá 300.000đ", "Trang hoặc Pancake")])[:2], (0, 0))
 
 
