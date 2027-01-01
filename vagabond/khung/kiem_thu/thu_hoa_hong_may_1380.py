@@ -206,9 +206,12 @@ def _tra_nhieu_quy():
 		d = m.xep_hoa_don(_hd(posting_date=ngay), [{"item_code": "M", "item_group": m.NHOM_MUA, "amount": trieu * TR}])
 		return dict(d, goc=goc) if goc else d
 	ban = [mua("2027-07-10", 2000), mua("2027-10-10", 1000)]
-	tra = lambda hd, t, d: m.thu_hoi_mua([(m.SALES, giu)], hd, muc, t, d, "")
+	tra = lambda hd, t, d: m.thu_hoi_mua([(m.SALES, giu)], hd, muc, (), t, d, "")
 	la("trả hết đơn tháng 10, tháng 7 vẫn đủ trần", tra(ban + [mua("2028-01-10", -1000, "2027-10-10")], "2027-12-31", "2028-01-31"), 0)
 	la("trả đơn tháng 7 trong tháng 10, cả mùa còn đủ trần", tra(ban + [mua("2027-10-20", -1000, "2027-07-10")], "2027-09-30", "2027-10-31"), 0)
+	# Trần đổi từ 4 lên 6 triệu ở 01/10, mùa đã trả 6 triệu: trả hết 2.000 của tháng 7 thì còn quyền hưởng 3 triệu.
+	la("trần đổi giữa mùa: lấy trần của phiếu cuối mùa", m.thu_hoi_mua([(m.SALES, giu)], ban + [mua("2028-01-10", -2000, "2027-07-10")], lambda k: dict(m.MUC, tran_mua=(6 if k >= "2027-10" else 4) * TR),
+		[{"ky": "2027-07"}, {"ky": "2027-10"}, {"ky": "2027-11"}], "2027-12-31", "2028-01-31", "Tết 2028"), 3 * TR)
 	la("trả 1.000 đơn tháng 7, cả mùa còn 1.000: thu 1 triệu", tra([ban[0], mua("2027-10-20", -1000, "2027-07-10")], "2027-09-30", "2027-10-31"), 1 * TR)
 	la("đọc đủ mùa và quý", [m.dau_mua(k) for k in ("2027-10", "2027-11", "2027-09", "2027-02")], ["2027-07", "2027-10", "2027-07", "2027-01"])
 
@@ -217,7 +220,11 @@ def _mot_nam(cac, rd):
 	"""Một năm bán giả có trả hàng rải rác: số máy trả cộng dồn trừ cho số đúng theo chính sách, phải bằng 0.
 
 	cac: các lần giữ vị trí của một người [(vai, (từ, tới))], tới None là giữ tới hết."""
-	hd, muc = [], (lambda k: dict(m.MUC, ch_sp_ct=30 * TR))
+	hd = []
+	# Giám đốc đổi mức giữa năm: mức Sales, Marketing và trần từ đầu quý, có lúc nằm giữa mùa Trung thu.
+	ban = [{"tu": "2027-%02d-01" % t, "muc": {"tran_mua": rd.choice([3, 4, 6]) * TR, "tran_thang": rd.choice([5, 6, 8]) * TR, "sl_mua": rd.choice([.2, .3, .5]),
+		"mk_mua": rd.choice([.2, .3]), "sl_pt": rd.choice([2, 3])}} for t in (4, 7, 10)] + [{"tu": "2027-%02d-01" % t, "muc": {"ch_pt": rd.choice([3, 5])}} for t in (5, 8, 11)] + [{"tu": "2000-01-01", "muc": {"ch_sp_ct": 30 * TR}}]
+	muc = lambda k: m.muc_cua(ban, k)  # noqa: E731
 	qc = {"2027-%02d-05" % i: rd.choice([0, 60, 90]) * TR for i in range(1, 13)}
 	bo_app = {"2027-%02d" % i for i in range(1, 13) if rd.random() < .3}
 	for i in range(36):
@@ -243,7 +250,7 @@ def _mot_nam(cac, rd):
 		if truoc:
 			tu = m.dau_cuoi(truoc[-1]["ky"])[1]
 			thu = sum(m.thu_hoi(v, g, co, qc, muc, truoc, tu, den) for v, g in [(vai, (giu[0], mo - datetime.timedelta(1)))] + cac[:i]) + m.thu_hoi_mua(
-				da, co, muc, tu, den, m.mua_cua(ky))
+				da, co, muc, truoc, tu, den, m.mua_cua(ky))
 		k = m.tinh_phieu(vai, ky, giu, lambda a, b: m.gom(co, qc, a, b, bo_app, (max(mo, giu[0]), giu[1])), muc(ky), truoc,
 			rd.choice([0, 0, 2 * TR]) if ky < "2028" else 0, thu=thu, mua_ca=m.mua_duoc(da, co, muc, m.mua_cua(ky), den, den))
 		k["app_bo"] = ky in bo_app
@@ -257,9 +264,9 @@ def _mot_nam(cac, rd):
 			kt = m.giao(*ky, *g)
 			if kt:
 				he = float(len(q)) * m.so_ngay(kt) / m.so_ngay(ky)
-				x = sum(d["tien"] for d in m.tinh_thuong(v, m.gom(goc, qc, *kt, bo_app), muc(0), he))
-				dung_ += min(6 * TR * he, x + sum(p["gt"] for p in truoc if p["ky"] in q and p["vai"] == v and m.giao(*m.dau_cuoi(p["ky"]), *g)))
-	dung_ += sum(min(4 * TR, m.mua_duoc(cac, hd, muc, s, "9999", "9999")) for s in {m.mua_cua(k) for k in thang})
+				x = sum(d["tien"] for d in m.tinh_thuong(v, m.gom(goc, qc, *kt, bo_app), muc(q[-1]), he))
+				dung_ += min(muc(q[-1])["tran_thang"] * he, x + sum(p["gt"] for p in truoc if p["ky"] in q and p["vai"] == v and m.giao(*m.dau_cuoi(p["ky"]), *g)))
+	dung_ += sum(min(muc(max(k for k in thang if m.mua_cua(k) == s))["tran_mua"], m.mua_duoc(cac, hd, muc, s, "9999", "9999")) for s in {m.mua_cua(k) for k in thang})
 	return tra - truoc[-1]["no_sau"] - dung_
 
 

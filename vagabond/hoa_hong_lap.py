@@ -212,7 +212,7 @@ def _thu_hoi(nguoi, vai, giu, ky, truoc):
 	hd, _kr = doc_hoa_don(dau, den)
 	qc = doc_quang_cao(dau, den)
 	muc = lambda k: m.muc_cua(ds_ban(), k)
-	return sum(m.thu_hoi(v, g, hd, qc, muc, truoc, t, den) for v, g, t in viec) + m.thu_hoi_mua(cac, hd, muc, tu, den, m.mua_cua(ky))
+	return sum(m.thu_hoi(v, g, hd, qc, muc, truoc, t, den) for v, g, t in viec) + m.thu_hoi_mua(cac, hd, muc, truoc, tu, den, m.mua_cua(ky))
 
 
 def ly_do_cho(doc, khoa=False):

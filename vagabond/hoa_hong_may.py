@@ -405,9 +405,9 @@ def mua_duoc(cac_giu, hoa_don, muc, ten, hoan_den, den):
 	return tong
 
 
-def thu_hoi_mua(cac_giu, hoa_don, muc, tu, den, mua_nay):
+def thu_hoi_mua(cac_giu, hoa_don, muc, truoc, tu, den, mua_nay):
 	"""Thưởng mùa vụ phải thu lại của các mùa ĐÃ HẾT, vì hàng trả trong khoảng (tu, den]. Mùa đang chạy (mua_nay) thì
-	tinh_phieu tính lại cả mùa nên không thu ở đây."""
+	tinh_phieu tính lại cả mùa nên không thu ở đây. truoc: phiếu cũ, mùa chốt ở phiếu nào thì lấy trần của kỳ phiếu đó."""
 	mua = {}
 	for h in hoa_don or []:
 		if h.get("goc") and h["mua"] and str(tu) < str(h["ngay"])[:10] <= str(den):
@@ -416,6 +416,7 @@ def thu_hoi_mua(cac_giu, hoa_don, muc, tu, den, mua_nay):
 				mua[mua_cua(k)] = max(k, mua.get(mua_cua(k), ""))
 	tong = 0
 	for ten, k in mua.items():
+		k = max([p["ky"] for p in truoc if mua_cua(p["ky"]) == ten] or [k])
 		a, b = (min(muc(k)["tran_mua"], mua_duoc(cac_giu, hoa_don, muc, ten, x, den)) for x in (tu, den))
 		tong += max(0, int(round(a - b)))
 	return tong
