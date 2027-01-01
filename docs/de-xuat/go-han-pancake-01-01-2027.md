@@ -21,6 +21,13 @@ Ngoại lệ anh chốt cùng ngày: tin nhắn TikTok và Zalo cá nhân còn �
 4. **Khoá Pancake** không còn là điều kiện để lên đơn, gửi mã QR, xem đơn. Mã shop vẫn giữ: cần để đọc nội dung chuyển khoản cũ dạng `S<shop>O<đơn>T`.
 5. **Chốt chặn máy**: ca kiểm quét cây cú pháp, mã nào ngoài danh sách được phép mà gọi địa chỉ Pancake là đỏ.
 
+## Bản đã làm (v1338), khác đề xuất ở đâu
+- Đơn chép vào sổ nhưng CHƯA ai thấy tới lúc bàn giao (`cua_don.doc_pancake`). Bàn giao: giữ khoá kéo đơn, đọc nốt đơn vừa đổi, tắt ô "Vẫn đọc đơn cũ trên Pancake" trong cùng giao dịch. Sau đó 14 ngày vẫn soi bên Pancake: đơn lên nhầm thì chép về và báo Sales, đơn ERP đã sửa thì không đè.
+- Phạm vi: đơn giao từ 60 ngày trước tới 400 ngày sau, đơn sửa trong 30 ngày, và mọi đơn còn mở có người đụng tới trong một năm.
+- Tổng khách phải trả giữ đúng số Pancake đã báo khách; lệch phép tính của ERP thì phần chênh vào giảm giá hay phụ thu của đơn, không bỏ đơn lại.
+- Tiền ngân hàng ghi theo tên dòng sao kê của ERP nên nhịp dò tiền không cộng lại. Một lần chuyển ghi hai mã thì không tự chia.
+- Quà QR: đơn mã số không được cấp trước đây, nay vẫn vậy.
+
 ## Muốn Codex phản biện
 1. Giữ mã số Pancake làm tên bản ghi So Don: có chỗ nào phân nhánh theo `la_ma()` mà đơn cũ vào sổ sẽ đi sai đường (điểm, quà, tin cho khách, mã QR, hoá đơn)?
 2. `quet_tien` dò sao kê theo cả mã cũ: làm sao để khoản Pancake đã ghi trên đơn không bị cộng lần hai và khách không nhận lại tin "đã nhận tiền"?

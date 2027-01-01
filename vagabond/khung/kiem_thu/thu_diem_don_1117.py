@@ -325,7 +325,7 @@ def _do_khi_giu_diem():
 		do, quen = [], []
 		with _mo_dun_gia("ban_hang", _sepay_theo_don=lambda shop, ds: do.extend(ds) or {"VGB1": {"gd": ["BT"]}, "VGB4": {"gd": []}}), _mo_dun_gia("trang_don", quen_tien=quen.append), \
 				um.patch.object(C, "_ghi_tien", lambda ma, gd: len(gd)), um.patch.object(frappe, "db", Doi(commit=lambda: None), create=True), um.patch.object(frappe, "get_all", lambda *a, **k: don, create=True), um.patch.object(D, "ma_dang_giu", lambda chi=None: giu), \
-				um.patch("vagabond.lib.cfg", lambda: Doi(pancake_shop_id="1")), um.patch.object(C, "add_days", lambda *a: "2026-12-01"), um.patch.object(C, "nowdate", lambda: "2026-12-27"):
+				um.patch.object(C, "doc_pancake", lambda: False), um.patch("vagabond.lib.cfg", lambda: Doi(pancake_shop_id="1")), um.patch.object(C, "add_days", lambda *a: "2026-12-01"), um.patch.object(C, "nowdate", lambda: "2026-12-27"):
 			C.quet_tien()
 		la(ten, do, mong)
 		la("đơn vừa ghi tiền thì trang của khách đọc lại ngay", quen, ["VGB1"])

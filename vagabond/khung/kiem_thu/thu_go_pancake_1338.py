@@ -168,8 +168,10 @@ def _hai_ma():
 
 @ca("v1338 đơn cũ đã ghi trả trước một phần: khoản mới đúng bằng số còn nợ thì cộng thêm; khoản cũ về muộn thì không cộng hai lần; đơn VGB giữ luật cũ")
 def _tra_them():
+	# Đi qua hien như cua_don.doc trả, không dựng tay: bản dựng tay từng che mất lỗi dấu đơn cũ bị bỏ ở hien.
+	qua = lambda o: S.hien("913380001", o, datetime.datetime(2027, 1, 1), datetime.datetime(2027, 1, 1))  # noqa: E731
 	o = {"cu_pancake": {"nguyen": 0}, "transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
-	gh = lambda o, n: S.ghi_ngan_hang(o, [{"name": "G1", "tien": n}]).get("transfer_money", "giữ")  # noqa: E731
+	gh = lambda o, n: S.ghi_ngan_hang(qua(o), [{"name": "G1", "tien": n}]).get("transfer_money", "giữ")  # noqa: E731
 	la("trả nốt", gh(o, 230000), "giữ")
 	la("khoản cũ về muộn", gh(o, 100000), 0)
 	la("cọc một nửa, chưa rõ khoản nào: không cộng hai lần", gh(dict(o, transfer_money=165000, con_thu=165000), 165000), 0)

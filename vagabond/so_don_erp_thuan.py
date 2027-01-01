@@ -263,7 +263,8 @@ def hien(ma, o, tao_vn, sua_vn):
 			con_thu=_tron(gia_pancake.con_phai_thu(o)), **hai_ma)
 	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
 	o.pop("giam_diem", None)
-	o.pop("cu_pancake", None)
+	if o.pop("cu_pancake", None):
+		o["don_pancake_cu"] = 1  # ghi_ngan_hang đọc
 	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 
@@ -299,7 +300,7 @@ def ghi_ngan_hang(o, gd):
 	tay = so(o.get("transfer_money"))
 	# Đơn cũ chép từ Pancake (v1338): lúc chép đã khớp mọi dòng sao kê có sẵn. Khoản tới sau đúng bằng số còn nợ, khác số đã
 	# ghi, là lần trả mới của khách, không phải khoản cũ về muộn.
-	tra_moi = bool(o.get("cu_pancake")) and them == so(o.get("con_thu")) and them != tay
+	tra_moi = bool(o.get("don_pancake_cu")) and them == so(o.get("con_thu")) and them != tay
 	if tay > 0 and them > 0 and not tra_moi:
 		ra["transfer_money"] = _tron(max(0, tay - them))
 	return ra
