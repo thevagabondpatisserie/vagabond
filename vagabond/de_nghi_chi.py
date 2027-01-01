@@ -1424,7 +1424,7 @@ def _bao_buoc_ke_tiep(doc):
 	Giao theo VAI chứ không theo tên người, cùng lý do đã ghi ở đầu tệp: viết
 	cứng tên thì ai nghỉ phép là tắc.
 
-	Việc giao đi qua giao_viec.giao, và chính hàm đó bắn chuông - nên ở
+	Việc giao đi qua giao_viec.giao_vai, và chính hàm đó bắn chuông - nên ở
 	đây KHÔNG gọi thong_bao nữa, gọi nữa là mỗi bước rung hai lần.
 
 	KHÔNG BAO GIỜ ném lỗi: phiếu đã duyệt xong và đã lưu rồi, một cái chuông
@@ -1446,15 +1446,15 @@ def _bao_buoc_ke_tiep(doc):
 			giao_viec.go_giao(DT, doc.name)
 			return
 		tien = tien_phieu(doc.as_dict() if hasattr(doc, "as_dict") else doc)
-		nguoi = giao_viec._nguoi_theo_vai(vai)
-		giao_viec.giao(
+		giao_viec.giao_vai(
 			DT,
 			doc.name,
-			nguoi if doc.trang_thai == TT_CHO_GIAM_DOC else giao_viec.bo_giam_doc(nguoi),
+			sorted(vai),
 			"%s · %s đ · %s" % (
 				doc.name, _tien(tien),
 				(doc.get("ten_khoan_chi") or "").strip() or "đề nghị chi",
 			),
+			tru_giam_doc=doc.trang_thai != TT_CHO_GIAM_DOC,
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "de_nghi_chi: bao buoc ke tiep loi")

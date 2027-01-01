@@ -195,10 +195,11 @@ def giao(doctype, name, nguoi, mo_ta, han=None, doc_lap=1, bao=1):
 		return {"giao": 0}
 
 
-def giao_vai(doctype, name, vai, mo_ta, han=None, doc_lap=1, bao=1):
-	"""Giao phiếu cho mọi người đang giữ một trong các vai này."""
+def giao_vai(doctype, name, vai, mo_ta, han=None, doc_lap=1, bao=1, tru_giam_doc=0):
+	"""Giao phiếu cho mọi người đang giữ một trong các vai này. tru_giam_doc: bước của bên khác, xem bo_giam_doc."""
 	try:
-		return giao(doctype, name, _nguoi_theo_vai(vai), mo_ta, han, doc_lap, bao)
+		nguoi = _nguoi_theo_vai(vai)
+		return giao(doctype, name, bo_giam_doc(nguoi) if tru_giam_doc else nguoi, mo_ta, han, doc_lap, bao)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "giao_viec: giao vai loi")
 		return {"giao": 0}
