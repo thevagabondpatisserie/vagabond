@@ -131,7 +131,7 @@ def _mon():
 @ca("v1334: bật đếm bánh thì không hiện thêm dòng đếm bánh mùa; tắt đi thì dòng đếm bánh mùa hiện lại")
 def _mot_dong():
 	cd = lambda k: ht.lay({"dem_banh": {"che_do": k, "tu": TU}, "dem_mua": {"che_do": 1, "tu": TU}})
-	nguon = {m: (lambda b, tu: {"con": ["X"], "mo": {}}) for m in ht.MA}
+	nguon = {m: (lambda b, tu: {"con": ["SALES|x|X"], "mo": {}}) for m in ht.MA}
 	with um.patch.object(ht, "NGUON", nguon), um.patch.object(ht, "_boi_canh", lambda *a: _fr._dict()):
 		la("bật, tắt", [sorted(ht.doc({"name": "L"}, cd(k), "u", _t("22:00"))) for k in (2, 0)], [["dem_banh"], ["dem_mua"]])
 

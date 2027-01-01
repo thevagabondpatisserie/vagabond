@@ -70,9 +70,17 @@ def _sales_khoa():
 		la(ma + " kẹt", _ra(_bat(**{ma: 2}), {ma: ["P1"]}, so=so)[0], "ra")
 	la("việc trong ngày không thành Xong muộn", ht.con_treo("cho_tra", ["V1"]), ["V1"])
 	# Đếm bánh chỉ nhắc mà đếm bánh mùa khoá thì nút khoá phải còn tác dụng.
+	tu_sales = "SALES|%s|M" % NAY
 	for dem, mua, mong in ((1, 2, False), (2, 2, True), (1, 1, True), (0, 1, False)):
-		_r, the, _s, _n = _ra(_bat(dem_banh=dem, dem_mua=mua), {"dem_banh": ["P1"], "dem_mua": ["P1"]})
+		_r, the, _s, _n = _ra(_bat(dem_banh=dem, dem_mua=mua), {"dem_banh": [tu_sales], "dem_mua": ["P1"]})
 		la("đếm bánh %s, bánh mùa %s: bánh mùa được gộp" % (dem, mua), "ht:dem_mua" not in [x["ma"] for x in the["ds"]], mong)
+	# Codex #1420: bật đếm bánh giữa ca thì người đã vào ca chưa bị tính đếm bánh, hay chỉ đếm quầy: bánh mùa vẫn phải giữ.
+	for ten, nguon in (("bật giữa ca", None), ("đọc đếm bánh hỏng", ValueError("x")), ("chỉ đếm quầy", ["Q1|%s|M" % NAY])):
+		ra, _the, _s, _n = _ra(_bat(dem_banh=2, dem_mua=2), {"dem_banh": nguon, "dem_mua": ["P1"]})
+		dung(ten + ": " + ra, ht.TEN["dem_mua"] in ra)
+	with um.patch.dict(ht.NGUON, {"dem_banh": lambda b, tu: {"con": [], "xong": [tu_sales], "mo": {}}, "dem_mua": lambda b, tu: {"con": ["P1"], "mo": {}}}), \
+			um.patch.object(ht, "_boi_canh", lambda *a: _fr._dict()):
+		la("tủ Sales đếm xong rồi thì bánh mùa không hiện lại", list(ht.doc({"name": "L"}, _bat(dem_banh=2, dem_mua=1), "u", BG)), ["dem_banh"])
 
 
 @ca("v1340: báo Không làm được chỉ nhận khi việc đang Khoá; mọi việc đều báo được")

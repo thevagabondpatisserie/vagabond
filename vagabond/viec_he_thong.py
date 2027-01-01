@@ -692,6 +692,14 @@ def _co_truoc(ma, cac_ma, het, luc_ghi=None):
 	return loc_truoc(cac_ma, luc, het)
 
 
+def da_gom_mua(dem_banh):
+	"""THUẦN: dòng Đếm bánh ĐÃ giao cho người này có gồm tủ Sales không, mà bảng của Sales gồm cả bánh mùa nên khỏi hiện hai dòng.
+	Xét kết quả chứ không xét cài đặt: bật giữa ca, đọc hỏng hay chỉ đếm quầy thì bánh mùa vẫn phải nhắc (Codex #1420)."""
+	from vagabond.kiem_cuoi_ngay import SALES
+
+	return any(x.split("|")[0] == SALES for k in ("con", "xong") for x in (dem_banh or {}).get(k) or [])
+
+
 def doc(r, cd, user=None, bay_gio=None, het=None):
 	"""{mã việc: {con, mo}} của một người. Việc nào đọc hỏng thì ghi lỗi và bỏ qua: lỗi máy không được giữ người lại.
 	het: giờ hết ca của người quên Ra ca. Phiếu lập sau giờ đó không phải việc của họ, việc chỉ có phiếu như vậy thì không tính."""
@@ -705,7 +713,7 @@ def doc(r, cd, user=None, bay_gio=None, het=None):
 	for ma in MA:
 		if ma not in bat or (het and ma in MA_SALES):
 			continue
-		if ma == "dem_mua" and bat.get("dem_banh", {"che_do": TAT})["che_do"] >= bat[ma]["che_do"]:  # v1334: tấm Đếm bánh của Sales đã gồm bánh mùa, không hiện hai dòng
+		if ma == "dem_mua" and da_gom_mua(ra.get("dem_banh")) and bat["dem_banh"]["che_do"] >= bat[ma]["che_do"]:
 			continue
 		try:
 			b = b or _boi_canh(r, user or frappe.session.user, bay_gio, het)
