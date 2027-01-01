@@ -116,6 +116,11 @@
     (nhân viên giao hàng) thì Ra ca, nghỉ, vào lại bằng 4G ở đâu cũng được, Vào ca bằng 4G phải có định vị ở điểm làm.
     Vẫn cần ảnh, đúng điện thoại, có định vị; thiếu thì chờ duyệt. Mạng 4G của các lượt này không bao giờ thành gợi ý
     Thêm mạng này (`cham_cong.bo_mang_4g`). Ca chốt: `thu_cham_hoi_1022`.
+  - 01/01/2027, v1345: anh Việt chọn giữ cách kiểm "Wifi hoặc định vị" (một trong hai đúng là đủ), thay câu chốt chỉ Wifi ở trên.
+  - 01/01/2027, v1345, anh Việt: "nhân viên giao hàng thì ra ca là ra ca thôi chứ duyệt làm gì. Giờ thì cứ tính 8 tiếng thôi, tăng ca làm gì".
+    Bộ phận bật Chấm công bằng 4G: Ra ca, nghỉ ở đâu, mạng nào cũng ghi ngay, kể cả không có định vị; Vào ca vẫn phải ở điểm làm, điện thoại
+    mới vẫn chờ duyệt. Ô Chỉ tính giờ trong ca của bộ phận tắt tăng ca (`cham_cong.co_tang_ca`). Bộ phận khác Ra ca ở ngoài (bán hội chợ) là
+    trường hợp hiếm, vẫn chờ duyệt.
 
 - **QT-44. Không ai mất công vì bấm lệch.** Anh Việt 24/12/2026: đừng để nhân viên phải ra ca rồi vào lại mới tính làm
   thêm; chấm công phải "nhân văn, có tình người, dễ thao tác". Anh chọn cả 4 màn, v1022:
@@ -1013,3 +1018,7 @@
 - Dấu hiệu lạ (quá bình, hai lần một ngày, khai trùng, km lùi, xăng nhiều) chỉ nhắc người duyệt, không chặn.
 - Mặc định nhớt 2.000 km hoặc 180 ngày, cái nào tới trước; Kho sửa từng xe. Nhắc riêng người giữ xe, không vào nhóm Zalo.
 - Ảnh cà vẹt, bảo hiểm là ảnh riêng tư, mở qua `so_xe.xem_anh`. Ca chốt `thu_so_xe_1337` (khung và bench).
+
+## Điện thoại chờ duyệt vẫn giữ giờ bấm (01/01/2027, v1345)
+- Máy chưa duyệt mà đúng Wifi, đủ ảnh: lượt Vào ca, Ra ca được ghi giờ, chờ xác nhận. Duyệt điện thoại xong thì hệ thống tự duyệt lượt đủ bằng chứng, giờ giữ nguyên. Từ chối điện thoại thì bỏ các lượt đang chờ của máy đó. Máy đã bị từ chối vẫn bị chặn.
+- Hệ thống vẫn không tự duyệt điện thoại. Lý do trên lượt: một nguồn `cham_cong.LY_DO_TB`. Ca chốt `thu_man_treo_913` (khung), `thu_cham_cong_703` (bench).

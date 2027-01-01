@@ -511,7 +511,7 @@ function scrCdcBp(ma) {
     QB.bp = null;
     var b = (cdcBp.bo_phan || []).filter(function (x) { return x.ma === ma; })[0] || { ma: '', ten: '', dung: 1 };
     var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
-    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, cham_4g: +v.cham_4g ? 1 : 0, tu_lo: +v.tu_lo ? 1 : 0, mod_mo: +v.mod_mo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
+    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, cham_4g: +v.cham_4g ? 1 : 0, khong_tang_ca: +v.khong_tang_ca ? 1 : 0, tu_lo: +v.tu_lo ? 1 : 0, mod_mo: +v.mod_mo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
       can_ca: v.can_ca == null ? '' : v.can_ca, toi_da_ca: v.toi_da_ca == null ? '' : v.toi_da_ca, ca_can: (v.ca_can || []).slice(),
       nguoi: (cdcBp.nguoi || []).filter(function (n) { return ma && n.bo_phan === ma; }).map(function (n) { return n.k; }) };
     cdcBpNapCv(cdcBpS, b.chuc_danh);
@@ -588,7 +588,8 @@ function cdcBpVe() {
       '<button type="button" class="btn gh" data-cdcbppt="1" style="min-height:48px;text-align:left;padding:0 14px">' + h(b.phu_trach.length ? b.phu_trach.map(cdcTenNguoi).join(', ') : '+ Chọn người phụ trách') + '</button>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Duyệt yêu cầu, xếp lịch và xem bảng chấm công của bộ phận.</div></div>' +
       (b.ma ? cdcBat('dung', 'Đang dùng', b.dung, 'Tắt khi bộ phận không còn ai. Bộ phận ngừng dùng không hiện ở các ô chọn.') : '')) + theCv +
-    cdcThe(cdcBat('cham_4g', 'Chấm công bằng 4G', b.cham_4g, 'Dành cho nhân viên giao hàng. Bật: Ra ca bằng 4G ở đâu cũng được, Vào ca bằng 4G phải đang ở điểm làm; điện thoại phải gửi được định vị. Tắt: chỉ dùng Wifi tiệm.')) +
+    cdcThe(cdcBat('cham_4g', 'Chấm công bằng 4G', b.cham_4g, 'Dành cho nhân viên giao hàng. Bật: Ra ca ở đâu, mạng nào cũng được ghi ngay, không chờ duyệt. Vào ca bằng 4G phải đang ở điểm làm và có định vị. Tắt: chấm như các bộ phận khác.')) +
+    cdcThe(cdcBat('khong_tang_ca', 'Chỉ tính giờ trong ca, không tăng ca', b.khong_tang_ca, 'Bật: Ra ca trễ thì app không hỏi làm thêm, không gửi tăng ca, công vẫn đủ theo ca. Tắt: theo công tắc Cho nhân viên gửi tăng ca chung.')) +
     cdcThe(cdcBat('tu_lo', 'Nhân viên tự lo lịch', b.tu_lo, 'Bật: ca còn thiếu người thì nhân viên bấm Nhận ca là vào lịch, bận thì Nhường ca cho đồng nghiệp hôm đó không có ca. Không ai phải duyệt. Tắt: đăng ký rồi chờ người phụ trách nhận.') +
       (b.tu_lo ? cdcO('gio_tuan', 'Giờ chuẩn mỗi người một tuần', b.gio_tuan, 'Từ 1 tới 48. Đề xuất lịch không xếp quá số này. Nhân viên vẫn tự nhận thêm ca được.', 'so') : '')) +
     cdcBpSoNguoi(b) +
@@ -724,7 +725,7 @@ async function cdcBpBam(e) {
     cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {});
     var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
     if (maCu && r.ma !== maCu) delete bpCd[maCu];
-    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), cham_4g: b.cham_4g, tu_lo: b.tu_lo, mod_mo: b.mod_mo, gio_tuan: b.gio_tuan,
+    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da), cham_4g: b.cham_4g, khong_tang_ca: b.khong_tang_ca, tu_lo: b.tu_lo, mod_mo: b.mod_mo, gio_tuan: b.gio_tuan,
       can_ca: b.can_ca === '' ? null : +b.can_ca, toi_da_ca: b.can_ca === '' || b.toi_da_ca === '' ? null : +b.toi_da_ca, ca_can: b.ca_can };
     if (await cdcLuu({ bo_phan: bpCd })) {
       try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); } catch (er) { }

@@ -210,28 +210,30 @@ def _cham():
 		# v823 (anh Việt 15/12/2026): Ca phát sinh ghi nhận ngay, không tạo đơn chờ duyệt.
 		la("ca phát sinh ghi nhận ngay", (x.phat_sinh, x.trang_thai), (1, cc.DA_GUI))
 		dung("không có yêu cầu duyệt ca phát sinh", not frappe.db.get_value(yc.DT, {"lich_ca": ps, "loai": "phat_sinh"}, "name"))
-		# Máy khác: lượt chấm không ghi, có yêu cầu duyệt thiết bị.
-		# v913 (Test chấm công 20/12/2026): bản cũ ném lỗi sau khi ghi thiết bị chờ duyệt. Trong ca bench lỗi bị
-		# bắt ngay trong cùng giao dịch nên yêu cầu vẫn thấy, còn trên site lượt gọi HTTP ném lỗi thì Frappe lùi
-		# cả giao dịch: 41 thiết bị trên site đều "Đã duyệt", chưa từng có yêu cầu duyệt thiết bị nào. Nay phải
-		# là trả lời thường (không ném), thì giao dịch mới được lưu.
+		# Máy khác, v1345 (01/01/2027): ghi giờ, chờ duyệt điện thoại; không ném (v913: ném là mất cả yêu cầu duyệt).
+		may = lambda luc, ma="c" * 30: cc._cham(ho, dy, cd, ma, None, None, None, "Máy khác", bay_gio="%s %s" % (mai, luc))
 		so_luot = frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]})
-		try:
-			r = cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:00:00" % mai)
-		except frappe.ValidationError as e:
-			frappe.clear_messages()
-			r = {"loi": str(e)}
-		la("máy thứ hai: trả lời thường, không ném (giao dịch được lưu)", (r.get("ok"), r.get("cho_tb"), r.get("chu")), (0, 1, cc.CAU_DA_GUI_TB))
-		la("máy thứ hai: lượt chấm không ghi", frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]}), so_luot)
-		dung("thiết bị mới chờ duyệt", bool(frappe.db.get_value(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi", "trang_thai": yc.CHO_DUYET}, "name")))
+		# Máy khác mà sai mạng: lượt không ghi, yêu cầu duyệt máy vẫn được lưu, câu báo nói rõ chưa ghi.
+		with patch.object(cc, "_ip", lambda: "198.51.100.77"):
+			r = may("10:00:00")
+		dung("sai mạng: không ghi, nói rõ", (r.get("ok"), r.get("cho_tb")) == (0, 1) and r["chu"].startswith(cc.CAU_DA_GUI_TB) and "Wifi" in r["chu"])
+		la("sai mạng: không có lượt", frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]}), so_luot)
 		la("thiết bị ghi Chờ duyệt", frappe.db.count(cc.DT_TB, {"nhan_vien": nv[0], "trang_thai": "Chờ duyệt"}), 1)
-		# Bấm lại khi còn chờ duyệt: chặn, không gửi thêm yêu cầu.
+		r = may("10:02:00")
+		la("đúng mạng: ghi giờ, chờ duyệt điện thoại", (r["ok"], r["loai"], r["cho_xac_nhan"], r["ly_do"]), (1, "Ra ca", 1, cc.LY_DO_TB))
+		la("không gửi thêm yêu cầu duyệt máy", frappe.db.count(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi"}), 1)
+		# Từ chối máy: lượt đã bấm trên máy đó bị bỏ, hết đơn chờ của lượt.
+		don = frappe.get_doc(yc.DT, frappe.db.get_value(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi"}, "name"))
+		don.ly_do_tu_choi = "không phải máy của người này"
+		yc._khi_tu_choi(don)
+		la("từ chối máy: bỏ giờ ra, hết chờ", tuple(frappe.db.get_value(cc.DT_LICH, ps, ["ra_luc", "cho_xac_nhan"])), (None, 0))
+		la("đơn của lượt cũng từ chối, có lý do", frappe.get_all(yc.DT, filters={"nhan_vien": nv[0], "loai": "xac_nhan"}, fields=["trang_thai", "ly_do_tu_choi"]),
+			[{"trang_thai": yc.TU_CHOI, "ly_do_tu_choi": "Điện thoại đã bấm bị từ chối: không phải máy của người này"}])
 		try:
-			cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:02:00" % mai)
-			dung("máy chờ duyệt phải bị chặn", False)
+			may("10:04:00")
+			dung("máy bị từ chối phải bị chặn", False)
 		except frappe.ValidationError:
 			frappe.clear_messages()
-		la("không gửi thêm yêu cầu", frappe.db.count(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi"}), 1)
 		# Mạng khác: chặn.
 		with patch.object(cc, "_ip", lambda: "198.51.100.77"):
 			try:
@@ -244,7 +246,7 @@ def _cham():
 			r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 12:05:00" % mai)
 			cau = "không đúng Wifi công ty, điện thoại không lấy được định vị"
 			la("lượt ghi, chờ xác nhận, biên nhận có lý do", (r["ok"], r["cho_xac_nhan"], r["ly_do"]), (1, 1, cau))
-			dc = frappe.get_all(yc.DT, filters={"nhan_vien": nv[0], "loai": "xac_nhan"}, fields=["ly_do", "luot_cham"])
+			dc = frappe.get_all(yc.DT, filters={"nhan_vien": nv[0], "loai": "xac_nhan", "trang_thai": yc.CHO_DUYET}, fields=["ly_do", "luot_cham"])
 			la("đơn chờ duyệt ghi đúng lý do", [x.ly_do for x in dc], ["Ra ca lúc 12:05: " + cau])
 			la("lượt chấm ghi đúng lý do", frappe.db.get_value(cc.DT_LUOT, dc[0].luot_cham, "ly_do_xac_nhan"), cau)
 
@@ -323,6 +325,41 @@ def _tu_duyet_978():
 		la("hệ thống không tự duyệt lượt 4G", td.chay([m4], bg), [])
 		la("người duyệt thấy đứng đúng tiệm", [x["chu"] for x in yc.lam_ds_duyet("cho", nay, nay, chi_ma=[m4])["dong"][0]["bang_chung"]][:2], ["Wifi lạ", "Đúng vị trí"])
 		dung("đơn đã duyệt hiện vì sao", yc.lam_ds_duyet("da_duyet", nay, nay, chi_ma=[don[0]])["dong"][0]["tu_duyet"].startswith("Hệ thống tự duyệt"))
+
+
+@ca("v1345 điện thoại mới chờ duyệt: Vào ca vẫn giữ giờ bấm; duyệt điện thoại xong thì hệ thống tự duyệt lượt đó, giờ vào không đổi; chưa duyệt máy thì không tự duyệt; duyệt máy mà lượt còn sai mạng thì người xem")
+def _giu_gio_1337():
+	from vagabond import tu_duyet_cham as td
+	tag = uuid.uuid4().hex[:6]
+	hs, nv, bp, _t, _d = _chuyen(tag, 2)
+	ip = "203.0.113.%d" % (int(tag[:2], 16) % 200 + 1)
+	cd = _cd_ca(ip)
+	cd["ngoai_vi_tri_cho_duyet"] = 1
+	nay, bg = "2031-04-10", cc.luc("2031-04-10 09:00:00")
+	dy = {"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}
+	ho = [frappe._dict(frappe.db.get_value(hs_m.DT, x, ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True)) for x in hs]
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())), \
+			patch.object(td, "xep_chay") as xep:
+		lich, don = [], []
+		for i in range(2):
+			t = frappe.get_doc({"doctype": cc.DT_TB, "nhan_vien": nv[i], "ho_ten": ho[i].ho_ten, "ma": cc.ma_thiet_bi("o%s%d" % (tag, i) * 4), "trang_thai": "Đã duyệt"})
+			t.flags.vgb_cc_tb = True
+			t.insert(ignore_permissions=True)
+			nen._DA_TAO.append((cc.DT_TB, t.name))
+			lich.append(cc._xep_them(nay, "sang-kt", nv[i], "d-kt")["ma"])
+			nen._DA_TAO.append((cc.DT_LICH, lich[i]))
+			frappe.db.set_value(cc.DT_LICH, lich[i], "trang_thai", cc.DA_GUI)
+			with patch.object(cc, "_ip", lambda: ip if i == 0 else "198.51.100.77"):
+				r = cc._cham(ho[i], dy, cd, "n%s%d" % (tag, i) * 4, None, None, None, "Máy mới", bay_gio="%s 05:36:00" % nay)
+			la("máy mới: ghi Vào ca, chờ duyệt", (r["ok"], r["loai"], r["luc"], r["cho_xac_nhan"]), (1, "Vào ca", "05:36", 1))
+			don.append(frappe.db.get_value(yc.DT, {"nhan_vien": nv[i], "loai": "xac_nhan"}, "name"))
+			nen._DA_TAO.append((yc.DT, don[i]))
+		la("chưa duyệt máy: không tự duyệt lượt", td.chay(don, bg), [])
+		for i in range(2):
+			yc._ap_dung(frappe.get_doc(yc.DT, frappe.db.get_value(yc.DT, {"nhan_vien": nv[i], "loai": "thiet_bi"}, "name")))
+		la("duyệt máy thì xếp việc xét lại ngay", xep.call_count, 2)
+		la("duyệt máy xong: chỉ tự duyệt lượt đúng Wifi", td.chay(don, bg), [don[0]])
+		la("giờ vào giữ 05:36", [(str(v)[11:16], c) for v, c in (frappe.db.get_value(cc.DT_LICH, m, ["vao_luc", "cho_xac_nhan"]) for m in lich)], [("05:36", 0), ("05:36", 1)])
 
 
 @ca("v703 yêu cầu và duyệt trên ERPNext thật: không tự duyệt; quản lý khác duyệt Xin đi muộn thì ca không tính muộn; Đổi ca qua người nhận và hai cấp thì đổi đúng người hai dòng lịch; Từ chối phải có lý do")

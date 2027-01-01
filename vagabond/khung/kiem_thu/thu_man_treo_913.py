@@ -80,18 +80,20 @@ def _kq_cua_toi_moi(tb_tt="moi", ip="203.0.113.5"):
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": None}
 
 
-@ca("v913 (Codex #883 vòng 2) câu chặn lúc mở màn Chấm công: điện thoại mới chỉ vướng thiết bị thì không chặn ở app (bấm để gửi duyệt); đang chờ duyệt, bị từ chối, sai mạng vẫn chặn")
+@ca("v913 (Codex #883 vòng 2) câu chặn lúc mở màn Chấm công: điện thoại mới chỉ vướng thiết bị thì không chặn ở app (bấm để gửi duyệt); đang chờ duyệt cũng không chặn (v1345); bị từ chối, sai mạng vẫn chặn")
 def _chan_luc_mo_man():
 	from vagabond import cham_cong as cc
 	la("máy mới chỉ vướng thiết bị: không chặn, bấm sẽ gửi duyệt", cc.chan_luc_mo_man(cc.CAU_TB_MOI, "moi"), {"chan": "", "gui_tb": 1})
-	la("máy đang chờ duyệt: vẫn chặn", cc.chan_luc_mo_man(cc.CAU_TB_CHO, "cho"), {"chan": cc.CAU_TB_CHO, "gui_tb": 0})
 	tc = "Quản lý đã từ chối thiết bị này. Dùng điện thoại đã đăng ký."
 	la("máy bị từ chối: vẫn chặn", cc.chan_luc_mo_man(tc, "tu_choi"), {"chan": tc, "gui_tb": 0})
 	la("máy mới nhưng sai mạng: chặn theo mạng", cc.chan_luc_mo_man("Chưa kết nối Wifi công ty. Kết nối rồi bấm lại.", "moi")["gui_tb"], 0)
 	la("không chặn gì", cc.chan_luc_mo_man("", "dung"), {"chan": "", "gui_tb": 0})
 	k = _kq_cua_toi_moi()
 	la("đủ đường cua_toi: máy mới, đúng Wifi", (k["chan"], k["gui_tb"]), ("", 1))
-	la("đủ đường cua_toi: máy chờ duyệt vẫn chặn", _kq_cua_toi_moi("cho")["chan"], cc.CAU_TB_CHO)
+	k = _kq_cua_toi_moi("cho")
+	la("v1345 máy chờ duyệt, đúng Wifi: không chặn, lượt chờ duyệt, nói rõ giờ vẫn ghi", (k["chan"], k["cho_duyet"], "vẫn được ghi" in k["dk"][-1]["cach"]), ("", 1, True))
+	dung("v1345 máy chờ duyệt mà sai mạng: vẫn chặn theo mạng", "Wifi" in _kq_cua_toi_moi("cho", ip="198.51.100.1")["chan"])
+	dung("máy bị từ chối, đúng Wifi: vẫn chặn", "từ chối" in _kq_cua_toi_moi("tu_choi")["chan"])
 
 
 @ca("v913 (Codex #883 vòng 2) NGUYÊN app_bep.js: điện thoại mới bấm nút Vào ca thì app gọi máy chủ chấm (để gửi duyệt thiết bị) và báo đã gửi quản lý duyệt, không dừng ở câu chặn")
@@ -106,4 +108,4 @@ def _vao_ca_may_moi_app():
 	la("có nút chấm, màn nói bấm để gửi duyệt", (k.get("co_nut"), k.get("man_noi_bam_de_gui")), (1, 1))
 	la("bấm Vào ca: gọi máy chủ chấm đúng một lần, kèm mã máy " + json.dumps(k.get("toast"), ensure_ascii=False),
 		(k.get("so_lan_goi_cham"), k.get("gui_ma_may")), (1, 1))
-	la("báo đã gửi quản lý duyệt", k.get("toast_da_gui"), 1)
+	la("báo giờ đã ghi, chờ duyệt điện thoại", k.get("toast_da_ghi"), 1)

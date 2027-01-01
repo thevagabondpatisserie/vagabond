@@ -772,7 +772,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 **Lưu ý**
 - Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
-- Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
+- Báo thiết bị mới thì cứ bấm, giờ vẫn được ghi.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
@@ -796,7 +796,7 @@ Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượ
 **Lưu ý**
 - Lỡ ra ca mà còn làm tiếp: trong 2 giờ sau giờ hết ca nút là [[Vào lại]], ca cũ được nối tiếp, không thành Ca phát sinh.
 - Nghỉ giữa ca tới 30 phút không trừ giờ công. Ca có khai phút nghỉ thì theo số đó. Nghỉ lâu hơn thì chỉ trừ phần dư.
-- Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt.
+- Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt (trừ bộ phận chấm công bằng 4G).
 - Từ v1057 không chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm [[Vào ca]], [[Ra ca]]. Ca thiếu một giờ thì không có công, đầu màn báo ca đó.
 - Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút không tính làm thêm.
 
@@ -841,7 +841,7 @@ Nhân viên bấm [[Vào ca]] hay [[Ra ca]] là điện thoại báo ngay. Dòng
 - Nghỉ giữa ca rồi vào lại thì không báo. Đã báo Ra ca mà nhân viên vào lại thì có báo.
 
 ## Chấm công bằng 4G cho nhân viên giao hàng
-Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị
+Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị, giao hàng tăng ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -849,15 +849,15 @@ Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm,
 | Kế toán, giám đốc | Cài đặt chấm công, Bộ phận và người phụ trách | [[Lưu bộ phận]] |
 
 **Các bước**
-1. Kế toán mở bộ phận Giao hàng ở Cài đặt chấm công, bật Chấm công bằng 4G, bấm [[Lưu bộ phận]].
-2. Nhân viên giao hàng cho phép app dùng định vị.
-3. Giao xong đơn cuối thì bấm [[Ra ca]] ngay tại chỗ, không phải về tiệm bắt Wifi.
+1. Kế toán mở bộ phận Giao hàng ở Cài đặt chấm công, bật Chấm công bằng 4G và Chỉ tính giờ trong ca, không tăng ca, bấm [[Lưu bộ phận]].
+2. Vào ca ở điểm làm: dùng Wifi tiệm, hoặc 4G có bật định vị.
+3. Giao xong đơn cuối thì bấm [[Ra ca]] ngay tại chỗ. Hệ thống ghi luôn, không chờ duyệt, không có định vị cũng được.
 
 **Lưu ý**
 - Vào ca bằng 4G thì phải đang ở điểm làm. Ở xa thì lượt chấm chờ người phụ trách duyệt.
-- Điện thoại không gửi được định vị thì lượt chấm chờ duyệt.
-- Vẫn cần ảnh và đúng điện thoại đã đăng ký.
-- Bộ phận khác vẫn chỉ dùng Wifi tiệm.
+- Công tính theo giờ của ca. Ra ca trễ vẫn đủ công, app không hỏi làm thêm, không gửi tăng ca.
+- Vẫn cần ảnh và đúng điện thoại đã đăng ký. Điện thoại mới thì lượt chấm chờ duyệt.
+- Bộ phận khác Ra ca ở ngoài, ví dụ bán ở hội chợ, thì lượt chấm chờ người phụ trách duyệt.
 
 ## Chưa chấm công được vì hồ sơ chưa xong
 Từ khoá: chưa có hồ sơ nhân viên, nút vào ca mờ, chưa nối hồ sơ, không chấm công được, nhầm tài khoản, đổi tài khoản
@@ -1130,7 +1130,7 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 - Ngày lễ 2026, 2027 điền sẵn, gồm Tết, 27/7 từ 2027 và 24/11. Nghỉ Tết khác ngày thì bấm [[Bỏ]] rồi [[+ Thêm ngày lễ]].
 - Lỡ bấm [[Không làm thêm]] hoặc bị từ chối thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
 - Mỗi ca tính tới 10 giờ làm thêm và không quá 4 giờ sáng, mỗi năm tối đa 200 giờ. Quá 4 giờ một ngày thì thẻ duyệt có dòng nhắc. Tăng ca chưa duyệt thì không tính.
-- Ca phát sinh tính theo giờ tháng nên không gửi tăng ca.
+- Ca phát sinh tính theo giờ tháng nên không gửi tăng ca. Bộ phận bật Chỉ tính giờ trong ca (Giao hàng) cũng không gửi.
 
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
@@ -1209,6 +1209,8 @@ Từ khoá: thiết bị mới, đổi thiết bị, ghim app, màn hình chính
 **Lưu ý**
 - iPhone nhận lại được máy cũ từ iOS 17.2. iPhone cũ hơn, hoặc đổi trình duyệt (ví dụ từ Zalo sang Safari), thì vẫn phải duyệt một lần.
 - Hệ thống không tự duyệt khi chỉ giống loại máy, vì hai người có thể dùng cùng loại điện thoại.
+- Trong lúc chờ duyệt, nhân viên vẫn bấm [[Vào ca]], [[Ra ca]] bình thường, giờ bấm được giữ. Duyệt điện thoại xong thì lượt đúng Wifi tự được tính, không phải bấm lại.
+- Từ chối điện thoại thì các lượt đang chờ của điện thoại đó bị bỏ. Sai Wifi thì nối Wifi rồi bấm lại.
 
 ## Lượt chấm chờ duyệt, hệ thống tự duyệt
 Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công

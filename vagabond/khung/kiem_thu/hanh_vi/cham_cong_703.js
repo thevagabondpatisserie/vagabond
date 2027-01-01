@@ -1701,7 +1701,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('mới đến', m.cham().map(function (x) { return x.ts.y; }), ['']);
   });
 
-  await ca('v1022 Cài đặt bộ phận: bật Chấm công bằng 4G thì lưu đúng ô đó', async function () {
+  await ca('v1022, v1345 Cài đặt bộ phận: bật Chấm công bằng 4G, Chỉ tính giờ trong ca thì lưu đúng ô đó', async function () {
     var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Giao hàng', dung: 1, so_nguoi: 0, chuc_danh: [] }], nguoi: [] };
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.cai_dat_luu': { phien_ban: 9 }, 'vagabond.cham_cong.ds_nguoi': [],
       'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': Object.assign({}, BP, { ma: 'BP1 - TV', them: 0, bo: 0, doi_chuc_danh: 0 }) };
@@ -1710,9 +1710,11 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
     bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
     bam(q(m, '[data-cdcb="cham_4g"]')); await tick();
+    bam(q(m, '[data-cdcb="khong_tang_ca"]')); await tick();
     bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
     var g = goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0], du = typeof g.ts.du_lieu === 'string' ? JSON.parse(g.ts.du_lieu) : g.ts.du_lieu;
     bang('ô 4G', du.bo_phan['BP1 - TV'].cham_4g, 1);
+    bang('ô không tăng ca', du.bo_phan['BP1 - TV'].khong_tang_ca, 1);
   });
 
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1345
+- Chấm công: vào ca, ra ca
+- Ghim app ra màn hình chính bị báo điện thoại mới
+- Chấm công bằng 4G cho nhân viên giao hàng
+Sửa: Nhân viên giao hàng Ra ca ở đâu cũng được ghi ngay, không chờ duyệt. Công tính theo giờ của ca, không hỏi tăng ca. | Chấm công bằng 4G cho nhân viên giao hàng
+Sửa: Hệ thống báo thiết bị mới thì bấm Vào ca, Ra ca vẫn giữ giờ. Quản lý duyệt điện thoại xong, lượt đúng Wifi tự được tính, không phải bấm lại. | Chấm công: vào ca, ra ca
+
 ## v1344
 - Khai chi phí xăng xe, sửa xe, phí book app
 - Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
