@@ -415,6 +415,7 @@ Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, l
 **Lưu ý**
 - Tờ này ghi bánh LÀM XONG, không phải sổ giao hàng. Giao cho nơi nào thì theo phiếu chuyển kho.
 - Không còn cột Nhập kho nào. Hệ thống lấy nơi nhận từ Yêu cầu sản xuất.
+- Làm thêm rồi gửi tờ nữa thì ghi TỔNG cả ngày, vì tờ sau thay tờ trước.
 - Tờ trống dùng khi chưa có Yêu cầu sản xuất. Món trong tờ in sẵn mà không làm thì ghi 0.
 - Tờ in từ trước vẫn gửi được, hệ thống đọc được cả hai mẫu.
 

@@ -2162,7 +2162,7 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 **Lưu ý**
 - Giám đốc chọn nhóm bếp ở Cài đặt của Tin Zalo thì số mới tự hiện.
 - Hệ thống không tự ghi. Chưa ai bấm Ghi thì bảng giữ nguyên.
-- Đầu tấm có dòng báo món bếp làm thiếu so với Yêu cầu sản xuất kèm lý do, và món chưa thấy trên giấy. Chỉ để biết, không đổi số nào.
+- Đầu tấm có dòng báo món bếp làm thiếu so với Yêu cầu sản xuất kèm lý do, món cần xem lại giấy, và món chưa thấy trên giấy. Chỉ để biết, không đổi số nào.
 - Sales ghi được cả BTP sẵn từ giấy trong nhóm. Phiếu cân mẻ chụp tay thì BTP sẵn do Bếp ghi.
 - Món hiện chữ cam thì xem mục "Số từ giấy bếp: món hiện chữ cam".
 

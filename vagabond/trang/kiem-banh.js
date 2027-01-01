@@ -2872,6 +2872,7 @@ window.GIAY_BEP = (function () {
 		if (m.du) them.push(m.du + " món trên giấy đã đúng số trong bảng.");
 		var yc = m.yc || {};
 		if ((yc.thieu || []).length) them.push("Bếp làm thiếu so với Yêu cầu sản xuất. " + yc.thieu.join("; ") + ".");
+		if ((yc.xem || []).length) them.push("Số ít hơn Yêu cầu sản xuất nhưng chưa chắc đọc đúng, xem giấy trước: " + yc.xem.join("; ") + ".");
 		if ((yc.chua || []).length) them.push("Có trong Yêu cầu sản xuất mà chưa thấy trên giấy: " + yc.chua.join("; ") + ".");
 		if (m.hong) them.push(m.hong + " ảnh bếp gửi hệ thống chưa đọc được. Chụp lại ở nút trên, hoặc gõ tay.");
 		if (m.khac) them.push(m.khac + " tờ không phải Sổ lệnh hay phiếu cân mẻ nên không đọc.");
@@ -2916,7 +2917,7 @@ window.GIAY_BEP = (function () {
 		return goi("giay_bep_zalo.cho", { ngay: NGAY }).then(function (m) {
 			if (lan !== LAN || !LOP) return;
 			nhan(m);
-			if (!DS.length && !m.du && !m.hong && !(m.la || []).length && !((m.yc || {}).thieu || []).concat((m.yc || {}).chua || []).length) el("gy-ds").innerHTML = '<div class="gy-rong">Nhóm bếp chưa có giấy mới cho ngày này. Có giấy trên tay thì bấm nút trên để chụp.</div>';
+			if (!DS.length && !m.du && !m.hong && !(m.la || []).length && !((m.yc || {}).thieu || []).concat((m.yc || {}).chua || [], (m.yc || {}).xem || []).length) el("gy-ds").innerHTML = '<div class="gy-rong">Nhóm bếp chưa có giấy mới cho ngày này. Có giấy trên tay thì bấm nút trên để chụp.</div>';
 		}).catch(function (e) { if (lan === LAN && LOP) { BAN = 0; veNut(); bao(D.loi(e), true); } });
 	}
 	function dem(ngay) {

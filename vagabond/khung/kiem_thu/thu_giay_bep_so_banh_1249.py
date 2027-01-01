@@ -8,7 +8,7 @@ hanh_vi/giay_bep_1249.js; ghi trên ERPNext thật ở kiem_that/thu_giay_bep_so
 import json
 import subprocess
 import unittest.mock as um
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, gia_lap, la, nem
@@ -87,12 +87,27 @@ def _so_yeu_cau():
 	yc = [{"ma": A, "ten": "Hoa Trà", "can": 10, "bep": "P"}, {"ma": B, "ten": "Hoa Sen", "can": 3, "bep": "P"}, {"ma": C, "ten": "Mây", "can": 5, "bep": "Q"}]
 	def t(**k):
 		return T.so_yeu_cau(yc, {A: dict({"so": 9, "hong": 0, "vi": "", "mo": 0}, **k)})
-	la("thiếu 1, không lý do; món cùng bếp chưa ghi; bếp chưa gửi tờ nào thì không kể", t(), {"thieu": ["Hoa Trà: cần 10, làm xong 9, chưa ghi lý do"], "chua": ["Hoa Sen"]})
+	la("thiếu 1, không lý do; món cùng bếp chưa ghi; bếp chưa gửi tờ nào thì không kể", t(), {"thieu": ["Hoa Trà: cần 10, làm xong 9, chưa ghi lý do"], "chua": ["Hoa Sen"], "xem": []})
 	la("làm 9 hỏng 1 vẫn thiếu bánh giao", t(hong=1)["thieu"], ["Hoa Trà: cần 10, làm xong 9, hỏng 1, vì hỏng"])
 	la("hỏng ít hơn số thiếu thì chưa đủ lý do", t(so=7, hong=1)["thieu"], ["Hoa Trà: cần 10, làm xong 7, hỏng 1, chưa ghi lý do"])
 	la("có tích lý do", t(vi="Dời ngày")["thieu"], ["Hoa Trà: cần 10, làm xong 9, vì dời ngày"])
 	la("đủ, dư, chưa đọc rõ thì không báo", [t(**k)["thieu"] for k in ({"so": 10}, {"so": 12}, {"so": 0, "mo": 1})], [[], [], []])
-	la("chưa có giấy thì im", T.so_yeu_cau(yc, {}), {"thieu": [], "chua": []})
+	la("chưa có giấy thì im", T.so_yeu_cau(yc, {}), {"thieu": [], "chua": [], "xem": []})
+	# Xuyên suốt từ giấy: lệch cỡ thì mời xem, đúng mã đúng cỡ ghi 0 thì vẫn báo thiếu. Tệp hai ngày: mỗi ngày tính riêng, cả hai thứ tự trang.
+	yc = yc[:1]
+	def tu_giay(ngay, *to):
+		kq = T.gop_giay([{"ten": "P1", "luc": NAY, "hong": 0, "banh": BANH, "to": list(to), "khoa": [K1, K2], "xong": []}], ngay, NAY)
+		return T.so_yeu_cau(yc, kq["giay_sx"]), [(x["so"], x["nhac"]) for x in kq["dong"]]
+	def to(so, can_cho, ten="Hoa Trà 12", vi=None):
+		return _lenh({"stt": None, "ma": A, "ten": ten, "so": so, "hong": 0, "thieu_vi": vi}, can_cho=can_cho)
+	la("lệch cỡ: không kết luận thiếu", tu_giay(NAY, to(4, NAY.strftime("%d/%m"), "Hoa Trà 18"))[0], {"thieu": [], "chua": [], "xem": ["Hoa Trà: cần 10, giấy ghi 4"]})
+	la("đúng mã, đúng cỡ, ghi 0: báo thiếu", tu_giay(NAY, to(0, NAY.strftime("%d/%m")))[0]["thieu"], ["Hoa Trà: cần 10, làm xong 0, chưa ghi lý do"])
+	mai = NAY + timedelta(days=1)
+	hai = [to(6, NAY.strftime("%d/%m"), vi="Dời ngày"), to(4, mai.strftime("%d/%m"))]
+	for cap in (hai, hai[::-1]):
+		la("tệp hai ngày", (tu_giay(NAY, *cap), tu_giay(mai, *cap)), (
+			({"thieu": ["Hoa Trà: cần 10, làm xong 6, vì dời ngày"], "chua": [], "xem": []}, [(6, [])]),
+			({"thieu": ["Hoa Trà: cần 10, làm xong 4, chưa ghi lý do"], "chua": [], "xem": []}, [(4, [])])))
 	dung("máy đọc biết cả cột mới lẫn cột cũ", all(x in T.HOI for x in ("★ LÀM XONG", "SỐ THÀNH PHẨM", "Cân cho mấy bánh", "Làm bao nhiêu", "thieu_vi")))
 
 

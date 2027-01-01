@@ -222,7 +222,7 @@ def _ycsx():
 		giay_bep.tep_bo_banh(ngay, json.dumps([mon])), giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1))],
 		[giay_bep.tep_bo_banh(ngay, json.dumps([mon]))["so_to"], 1])
 	rb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]))
-	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Hôm nay cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"])
+	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Phiếu này cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"])
 	dung("tờ ráp chỉ in cho 1 cái, không in lượng nhân sẵn 1,2 kg (anh Việt 27/12/2026)", "Phiếu yêu cầu: 8 cái" in rb["html"] and "1,2 kg" not in rb["html"])
 	la("số tờ khớp giấy", rb["so_to"], rb["html"].count('<div class="to">'))
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):

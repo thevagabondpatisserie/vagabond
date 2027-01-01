@@ -229,21 +229,26 @@ def ghep(v, banh, khoa, ngay, nay):
 
 
 def so_yeu_cau(yc, sx):
-	"""So giấy Sổ lệnh với Yêu cầu sản xuất: {"thieu": [câu], "chua": [tên]}. Chỉ để người xem biết, không đổi số nào để ghi.
+	"""So giấy Sổ lệnh với Yêu cầu sản xuất: {"thieu": [câu], "chua": [tên], "xem": [câu]}. Chỉ để người xem biết, không đổi số nào để ghi.
 
-	yc: [{ma, ten, can, bep}]. sx: {mã: {so, hong, vi, mo}} đã gộp. Thiếu bánh giao là số DÙNG ĐƯỢC ít hơn yêu cầu, kể cả khi cái hỏng
+	yc: [{ma, ten, can, bep}]. sx: {mã: {so, hong, vi, mo, nhac}} đã gộp. Dòng còn lời nhắc (lệch cỡ, lệch tên, hai lần gửi khác số) chưa chắc đúng
+	bánh hay đúng số, nên chỉ mời xem giấy. Thiếu bánh giao là số DÙNG ĐƯỢC ít hơn yêu cầu, kể cả khi cái hỏng
 	giải thích được. Bếp chưa gửi tờ nào thì không kể từng món chưa ghi. Số chưa đọc rõ thì không kết luận."""
 	co_giay = {y["bep"] for y in yc if y["ma"] in sx}
-	thieu, chua = [], []
+	thieu, chua, xem = [], [], []
 	for y in sorted(yc, key=lambda y: y["ten"].lower()):
 		x, can = sx.get(y["ma"]), float(y["can"] or 0)
 		if x is None:
 			if y["bep"] in co_giay:
 				chua.append(y["ten"])
-		elif not x.get("mo") and x["so"] < can:
+		elif x.get("mo") or x["so"] >= can:
+			continue
+		elif x.get("nhac"):
+			xem.append("%s: cần %g, giấy ghi %d" % (y["ten"], can, x["so"]))
+		else:
 			vi = x.get("vi") or ("Hỏng" if x["hong"] >= can - x["so"] else "")
 			thieu.append("%s: cần %g, làm xong %d%s, %s" % (y["ten"], can, x["so"], ", hỏng %d" % x["hong"] if x["hong"] else "", "vì " + vi.lower() if vi else "chưa ghi lý do"))
-	return {"thieu": thieu, "chua": chua}
+	return {"thieu": thieu, "chua": chua, "xem": xem}
 
 
 def soat_sx(x, dang, huy=0):
@@ -453,12 +458,14 @@ def gop_giay(cac, ngay, nay):
 		kq = ghep({"to": r["to"]}, r["banh"], r["khoa"], ngay, r["luc"])
 		moi = r["luc"] >= nay
 		la += kq["la"] if moi and ngay == nay else []
+		# ghep() cộng theo mã. Một tệp có Sổ lệnh của hai ngày thì chỉ đọc tờ của ngày đang xem, không thì số ngày này lẫn sang ngày kia.
+		to = [t for t in r["to"] if t.get("loai") != "so_lenh" or (doc_ngay(t.get("can_cho") or t.get("ngay"), r["luc"]) or r["luc"]) == ngay]
+		if len(to) < len(r["to"]):
+			kq = ghep({"to": to}, r["banh"], r["khoa"], ngay, r["luc"])
 		for x in kq["dong"]:
-			x = dict(x, phieu=[r["ten"]], anh=["%s/%d" % (r["ten"], n) for n in _anh_cua(r["to"], x, r["khoa"])])
+			x = dict(x, phieu=[r["ten"]], anh=["%s/%d" % (r["ten"], n) for n in _anh_cua(to, x, r["khoa"])])
 			xong = khoa_dong(x) in r["xong"]
 			if x["o"] == "sx":
-				if (x["ngay"] or r["luc"]) != ngay:
-					continue
 				cu = sx.get(x["ma"])
 				if cu:
 					x["phieu"] = cu["phieu"] + x["phieu"]
@@ -472,7 +479,7 @@ def gop_giay(cac, ngay, nay):
 				x = dict(x, xong=xong)
 				nhac_trung(btp, x)
 				btp.append(x)
-	giay_sx = {m: {k: x.get(k) for k in ("so", "hong", "vi", "mo")} for m, x in sx.items()}
+	giay_sx = {m: {k: x.get(k) for k in ("so", "hong", "vi", "mo", "nhac")} for m, x in sx.items()}
 	return {"dong": [x for x in list(sx.values()) + btp if not x.pop("xong")], "la": la[:20], "hong": hong, "khac": 0, "giay_sx": giay_sx}
 
 
