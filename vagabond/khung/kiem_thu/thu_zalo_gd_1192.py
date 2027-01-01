@@ -52,9 +52,6 @@ class Kho:
 	def get_value(self, bang, ten, cot, **k):
 		return 1 if bang == "User" else (self.dong.get(ten) or {}).get(cot)
 
-	def exists(self, bang, ten):
-		return ten if (bang, ten) in getattr(self, "phieu", ()) else None
-
 	def get_single_value(self, bang, cot, **k):
 		return self.cd.get(cot)
 

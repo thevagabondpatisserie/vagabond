@@ -14,9 +14,7 @@ KHOÁ
 5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng nhật ký đã mã hoá."""
 
 import json
-import re
 import time
-from urllib.parse import unquote, urlsplit
 
 import frappe
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
@@ -70,10 +68,10 @@ def them(nguoi=None, chu=None, hen=None):
 	if not Z._chu_con_dung(c.chu):
 		frappe.throw("Chưa có giám đốc nào nối Zalo.")
 	nguoi, gio = str(nguoi or "").strip()[:140], _gio(hen)
-	cac, loi = T.tach_doan(T.sach_duoi_link(chu) if isinstance(chu, str) else chu)
+	cac, loi = T.tach_doan(chu)
 	if loi or not nguoi or (hen and not gio):
 		frappe.throw(loi or ("Giờ gửi không đúng." if nguoi else "Thiếu người nhận."))
-	_ro_viec(chu)
+	_ro_viec(cac)
 	ma = T.ten_dong(c.chu, json.dumps([nguoi, cac, str(gio)[:16] if gio else str(now_datetime())[:10]], ensure_ascii=False))
 	# Khoá cài đặt: hai lời gọi trùng nhau không cùng thêm một bản, và trần đếm đúng.
 	frappe.db.sql("select value from tabSingles where doctype = %s for update", (Z.DT,))
@@ -94,31 +92,14 @@ def them(nguoi=None, chu=None, hen=None):
 	return {"ma": ma, "tt": tt}
 
 
-def _ro_viec(chu):
-	"""Anh Việt 31/12/2026: câu nhắn thay phải nói đúng việc phải làm, kèm link mở thẳng phiếu. Trả lại cho người soạn viết lại, kèm link cần dán."""
-	if T.noi_chung(chu):
-		frappe.throw("Câu mới báo có phiếu đang chờ. Ghi rõ việc phải làm, ví dụ đang chờ chị duyệt.")
-	lk, co, thieu = Z._lien_ket([{"chu": chu}]), T.cac_link(chu), []
-	for ma in T.ma_phieu(chu):
-		if ma in lk:
-			thieu += [] if lk[ma] in co else [lk[ma]]
-		elif not _link_tay(ma, co):
-			frappe.throw("Chưa có link mở phiếu %s, hoặc không có phiếu này. Kiểm lại mã, rồi dán link của đúng phiếu đó trên app vào cuối tin." % ma)
-	if thieu:
-		frappe.throw("Câu nhắc tới phiếu mà thiếu link. Thêm vào cuối tin: " + " ".join(thieu))
-	if T.thieu_link(chu):
-		frappe.throw("Câu nhắc tới một phiếu mà chưa có link. Ghi mã phiếu và dán link mở đúng phiếu vào cuối tin.")
-
-
-def _link_tay(ma, co):
-	"""Phiếu máy chưa dựng được link: người soạn dán link trên chính app, có đúng mã đó. Loại đã có trong bảng mà không ra link là phiếu không có thật
-	(trừ APP: tiền tố này còn dùng cho loại phiếu chi khác)."""
-	from vagabond import lien_ket_app
-
-	if ma.split("-")[0] in T.MAN_PHIEU and not ma.startswith("APP-"):
-		return False
-	may = {x.lower() for x in lien_ket_app.may_cua_site()}
-	return any((urlsplit(x).hostname or "").lower() in may and re.search(r"[/=]%s(?![\w-])" % re.escape(ma), unquote(x), re.I) for x in co)
+def _ro_viec(cac):
+	"""Nói đúng việc phải làm (anh Việt 31/12/2026), mỗi tin một hai câu, không link (01/01/2027). Sai thì trả lại cho người soạn viết lại."""
+	for x in cac:
+		if T.noi_chung(x):
+			frappe.throw("Câu mới báo có phiếu đang chờ. Ghi rõ việc phải làm, ví dụ đang chờ chị duyệt.")
+		loi = T.loi_ngan(x)
+		if loi:
+			frappe.throw("Tin gửi thay giám đốc %s. Mỗi tin chỉ một hai câu, không link; hướng dẫn thì đưa lên Bảng thông báo." % loi)
 
 
 def _nhan_vien_ten(c, nguoi):
@@ -191,10 +172,10 @@ def tra_loi(ma=None, dau=None, chu=None):
 	"""Người soạn trả lời một câu lấy từ cau_hoi. Chỉ xếp gửi: lượt chạy kế tiếp kiểm lại mọi điều kiện rồi mới gửi."""
 	c = Z._cd()
 	_kiem_soan(c)
-	cau, loi = T.kiem_gui(T.sach_duoi_link(chu) if isinstance(chu, str) else chu)
+	cau, loi = T.kiem_gui(chu)
 	if loi:
 		frappe.throw(loi)
-	_ro_viec(cau)
+	_ro_viec([cau])
 	if T.cau_nhay(cau):
 		frappe.throw("Câu này chạm tiền, lương, nhân sự hoặc việc duyệt nên để giám đốc trả lời.")
 	d = Z._khoa_dong(ma, c.chu) if isinstance(ma, str) else None
