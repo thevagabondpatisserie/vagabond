@@ -28,7 +28,7 @@ def _go(tin):
 	return K.tach_bam_san(tin)[0]
 
 
-@ca("v1375 câu có thể là nút bấm sẵn để riêng và ghi ra là chưa tính; khách thật gõ giống hệt nhau vẫn tính; một người hỏi nhiều lần là một")
+@ca("v1376 câu có thể là nút bấm sẵn để riêng và ghi ra là chưa tính; khách thật gõ giống hệt nhau vẫn tính; một người hỏi nhiều lần là một")
 def _bam_san():
 	nut, gia = "Giá bánh Giả Lập bao nhiêu?", K._mau(dict((x[0], x[4]) for x in K.CAU)["gia"])
 	tin = [("A%d" % i, nut) for i in range(6)] + [("B%d" % i, "xin giá") for i in range(6)] + [("B0", "xin giá"), ("C", "  "), ("A0", "bánh giá bao nhiêu vậy"), ("D", "giá bánh giả lập bao nhiêu")]

@@ -1206,7 +1206,7 @@ Sáng thứ Hai hệ thống đếm câu khách hỏi trong chat 7 ngày qua, ch
 - Đã lên đơn là đơn có đúng món đó, lên từ chat. Đơn web và mua ở quầy không thấy được ở đây, nên đừng đọc thành tỷ lệ khách bỏ đi.
 - Câu có thể là nút bấm sẵn của quảng cáo thì ghi riêng là chưa tính. Không đọc nhóm chat, chat riêng của nhân viên và chat khiếu nại.
 - Chưa tuần nào đủ câu hỏi thì khối này không hiện. Không tự đăng gì.
-- Bản 1375.
+- Bản 1376.
 
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời
