@@ -1799,7 +1799,7 @@ Mỗi vị trong hộp là một thẻ có hình, thay cho danh sách chữ Nguy
 **Các bước**
 1. Mở trình biên tập web, thẻ Bánh, chọn hộp.
 2. Tới mục Thẻ vị bánh có hình. Bấm nút Thêm thẻ vị, hoặc sửa thẻ đang có.
-3. Mỗi thẻ điền Tên bánh, Số bánh và gram, Vỏ và nhân, rồi tải Hình bánh.
+3. Mỗi thẻ điền Tên bánh, Số bánh và gram, Vỏ và nhân, rồi tải Hình bánh. Ô Vỏ và nhân xuống dòng thế nào thì web hiện đúng thế.
 4. Đổi thứ tự bằng hai nút mũi tên, bỏ thẻ bằng nút Bỏ thẻ.
 5. Bấm [[Lưu bánh]]. Khách thấy ngay.
 
@@ -1934,6 +1934,29 @@ Từ v709 (giám đốc chốt 02/12/2026).
 **Lưu ý**
 - Để trống: tiêu đề là tên bánh, link theo mã. Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả.
 - Đặt link mới thì link theo mã cũ tự chuyển sang link mới. Hai bánh không được trùng link; màn sẽ báo.
+
+## Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+Từ khoá: /mon, Google, hộp Tết, Eau de Mùi, thẻ vị, bộ ảnh, lịch nhận, miễn phí giao, Biên tập web
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách | Trang từng bánh /mon/<bánh> | Đặt bánh trên trang của The Vagabond |
+| Marketing | Biên tập web, thẻ Bánh, mở một bánh mùa vụ | nút Lưu bánh |
+
+Từ v1341 (giám đốc yêu cầu 01/01/2027).
+
+**Trước đây**
+- Trang Google dẫn khách tới chỉ có một ảnh, các vị là một dòng chữ, không có ngày nhận bánh.
+
+**Từ nay**
+- Trang có bộ ảnh vuốt được, mô tả, thẻ vị có hình, dị ứng, bảo quản: lấy từ thẻ Bánh, giống trang đặt bánh.
+- Lịch nhận, hạn nhận đặt và mức miễn phí giao theo số hộp lấy từ Mùa vụ.
+- Tên bánh theo ô Nhóm trên web của Mùa vụ. Bánh nhiều size thì mỗi size giữ tên riêng.
+- Tiêu đề Google, đường link và nút đặt bánh giữ nguyên.
+
+**Lưu ý**
+- Sửa ở thẻ Bánh hay Mùa vụ một lần là đổi cả hai trang, sau khoảng 10 phút.
+- Thẻ Bánh chưa có ảnh, mô tả hay thẻ vị thì trang không hiện phần đó.
 
 ## Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
 Từ khoá: SEO, GEO, Google, Bing, ChatGPT, trợ lý AI, in sẵn, in-season, Giáng sinh, Panettone, Bûche, tốc độ trang, Cài đặt Vagabond

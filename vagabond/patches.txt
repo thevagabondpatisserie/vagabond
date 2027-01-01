@@ -1111,3 +1111,4 @@ vagabond.patches.v1334_hinh_xem_truoc_cu
 vagabond.patches.dong_bo_cau_truc #v1338
 vagabond.patches.dong_bo_cau_truc #v1339
 vagabond.patches.dong_bo_cau_truc #v1340
+vagabond.patches.dong_bo_cau_truc #v1341

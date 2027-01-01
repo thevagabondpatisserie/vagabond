@@ -3,6 +3,7 @@
 
 Ca chốt: mức miễn phí giao theo số hộp ở máy chủ và trang khách ra cùng kết quả; thẻ vị thiếu hình thì giữ danh sách
 chữ; mô tả giữ dấu xuống dòng; dữ liệu Google đủ ảnh, vị, giá, tình trạng; không còn chữ cam. Dữ liệu GIẢ."""
+import datetime
 import json
 import random
 import re
@@ -78,6 +79,8 @@ def _():
 def _():
 	a = {"ten": " Bánh  Mãng\u00a0Cầu ", "luong": "2 bánh", "mo_ta": "", "anh": "/files/a.webp"}
 	la("đọc", bw.doc_vi(json.dumps([a])), [{"ten": "Bánh Mãng\u00a0Cầu", "luong": "2 bánh", "mo_ta": "", "anh": "/files/a.webp"}])
+	la("vỏ và nhân hai dòng giữ hai dòng, tên một dòng", [(x["ten"], x["mo_ta"]) for x in bw.doc_vi(json.dumps([dict(a, ten="Bánh\nThử", mo_ta=" Vỏ  xám \r\n\nNhân thử ")]))], [("Bánh Thử", "Vỏ xám\nNhân thử")])
+	la("dữ liệu Google nối hai dòng bằng dấu phẩy", gm.gop_mon([[{"ma": "A", "ten": "A", "anh": "/files/a.jpg", "gia": 1, "vi": [dict(a, mo_ta="Vỏ xám\nNhân thử")]}]])[0]["vi"][0]["chu"], "2 bánh. Vỏ xám, Nhân thử")
 	for xau in (None, "", "{", "[1]", json.dumps([a, dict(a, anh="")]), json.dumps([dict(a, ten=" ")]), json.dumps([dict(a, anh="https://vi-du.test/a.png")])):
 		la("hỏng hay thiếu: %r" % (xau or "")[:20], bw.doc_vi(xau), [])
 	nem("thiếu hình", lambda: bw.chuan_vi([a, dict(a, anh="")]))
@@ -101,6 +104,62 @@ def _():
 	d["mon"][0]["het"] = 1
 	x = gm.product_ld(gm.gop_mon([gm.mon_theo_mua(d)])[0])
 	la("hết hàng", x["offers"]["availability"], "https://schema.org/OutOfStock")
+
+
+def _mua(**them):
+	"""Kết quả hang_theo_mua giả: một hộp khai đủ nội dung như trang đặt bánh."""
+	g = {"khoa": "hop-thu", "ten": 'Hộp Thử "Mới"', "gop": 1, "loai": "panettone", "anhs": ["/files/%d.jpg" % i for i in range(1, 6)], "mo_ta": "Dòng một.\n\nDòng <hai>.",
+		"vi_hinh": bw.doc_vi(V.VI), "di_ung": "Sữa", "bao_quan": "Nơi khô ráo", "sizes": [{"ma": "HOP", "gia": 820000}]}
+	g.update(them)
+	return {"co": 1, "den_ngay": "2027-02-01", "luat": {"panettone": {"truoc": 3, "thu": [2, 4, 6]}}, "mien_phi_hop": HOP, "nhom": [g],
+		"mon": [{"ma": z["ma"], "ten": "Tên kế toán " + z["ma"], "gia": z["gia"], "anh": "/files/%s.jpg" % z["ma"], "het": 0, "ruot": "2 x Bánh"} for z in g["sizes"]]}
+
+
+def _ds(d):
+	return gm.gop_mon([[dict(m, tieu_de_gg="Tiêu đề Google", duong="hop-thu") if m["ma"] == "HOP" else m for m in gm.mon_theo_mua(d)]])
+
+
+@ca("v1341 trang /mon của hộp: tên, 5 ảnh, 6 thẻ vị, lịch nhận, miễn phí giao lấy cùng nguồn và cùng câu với trang đặt bánh")
+def _():
+	d = _mua()
+	m = _ds(d)[0]
+	la("tên theo Nhóm trên web; tiêu đề Google, đường trang, nút đặt giữ nguyên", (m["ten"], gm.tieu_de_trang(m), gm.duong_cua(m, ""), gm.duong_sach(gm.duong_dat(m))),
+		('Hộp Thử "Mới"', "Tiêu đề Google", "/mon/hop-thu", "/in-season/HOP"))
+	la("mô tả gửi Google như cũ, không lẫn mô tả có câu ưu đãi", (m["mo_ta"], "Dòng một" in gm.xml_tep([m]), "Dòng một" in gm.json_ld(m)), ("2 x Bánh", False, False))
+	bay = datetime.datetime(2027, 1, 1, 9)
+	k = isw.khoi_trang_mon(m, {}, bay)
+	dat = isw.html_mua_chi_tiet(d, {}, "hop-thu", bay)
+	la("năm ảnh, năm nút ảnh nhỏ", (k["cac_anh"], k["dai_anh"].count("<button")), (["/files/%d.jpg" % i for i in range(1, 6)], 5))
+	la("sáu thẻ vị có hình", k["khoi_vi"].count('class="vi-the"'), 6)
+	dung("thẻ vị y như trang đặt bánh", isw.html_the_vi(bw.doc_vi(V.VI), lambda kh, md, *a: md) in k["khoi_vi"] and isw.html_the_vi(bw.doc_vi(V.VI), lambda kh, md, *a: md) in dat)
+	for c in ("Lịch nhận bánh: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày.", "Hộp Thử: miễn phí giao nội thành từ 5 hộp, trong bán kính 7 km."):
+		dung("cùng câu hai trang: " + c, c in k["khoi_lich"] and c in dat)
+	dung("hạn nhận đặt", "Nhận đặt tới hết 01/02" in k["khoi_lich"])
+	la("tên trong ngoặc kép không bị cắt đôi", gm.giu_cum('Hộp Thử "Một hai"'), 'Hộp Thử "Một\u00a0hai"')
+	la("mô tả thoát HTML, giữ xuống dòng", k["mo_ta"], "Dòng một.\n\nDòng &lt;hai&gt;.")
+
+
+@ca("v1341 trang /mon của bánh khác không hứa nhầm: mã khác mã miễn phí thì không có câu miễn phí, thẻ gộp nhiều size giữ tên và ảnh riêng, bánh không có nội dung thì trang như cũ")
+def _():
+	d = _mua(sizes=[{"ma": "HOP", "gia": 820000}, {"ma": "NHO", "gia": 300000}])
+	nho = gm.tim(_ds(d), "NHO")
+	k = isw.khoi_trang_mon(nho, {})
+	la("tên riêng của size", nho["ten"], "Tên kế toán NHO")
+	la("ảnh của size đứng đầu, tối đa năm", (k["cac_anh"][0], len(k["cac_anh"])), ("/files/NHO.jpg", 5))
+	dung("không có câu miễn phí của mã khác", "miễn phí" not in k["khoi_lich"] and "Lịch nhận" in k["khoi_lich"])
+	la("tên nhóm chưa đặt: giữ tên món", _ds(_mua(gop=0))[0]["ten"], "Tên kế toán HOP")
+	tron = gm.gop_mon([[{"ma": "B", "ten": "Bánh Trơn", "mo_ta": "Chữ cũ", "anh": "/files/b.jpg", "gia": 1000}]])[0]
+	for x in (tron, {kh: v for kh, v in tron.items() if kh != "web"}):
+		k = isw.khoi_trang_mon(x, {})
+		la("trang như cũ, kể cả bộ nhớ đệm bản trước", (k["cac_anh"], k["dai_anh"], k["khoi_lich"], k["khoi_vi"], k["mo_ta"]), ([], "", "", "", "Chữ cũ"))
+
+
+@ca("v1341 Codex #1418: thẻ Bánh chỉ có một ảnh thì trang /mon vẫn dùng ảnh đó; bánh loại Khác không có lịch nhận vẫn hiện hạn nhận đặt của mùa")
+def _():
+	d = _mua(anhs=["/files/marketing.jpg"], anh="/files/marketing.jpg", loai="")
+	k = isw.khoi_trang_mon(gm.tim(_ds(d), "HOP"), {}, datetime.datetime(2027, 1, 1))
+	la("một ảnh biên tập, không dải ảnh nhỏ", (k["cac_anh"], k["dai_anh"]), (["/files/marketing.jpg"], ""))
+	dung("loại Khác: có hạn nhận đặt, không có lịch nhận", "Nhận đặt tới hết 01/02" in k["khoi_lich"] and "Lịch nhận bánh" not in k["khoi_lich"])
 
 
 # Chữ cam còn được dùng: trạng thái, lỗi, nhắc hạn và nhãn nhỏ. Không có tên bánh hay tiêu đề.
