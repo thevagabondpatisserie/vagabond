@@ -115,6 +115,14 @@ def _nut_man():
 	dung("màn lạ bị từ chối", "màn" in loi)
 
 
+@ca("v1331 bước chép thông tin mang theo chữ cần chép, không lẫn với câu của bước")
+def _chep():
+	from vagabond import mon_moi_buoc as U
+
+	b = U._b("Chép tên, giá", "", U.XEM, "Chép thông tin", k="chep", chu="Bánh mẫu")
+	la("bước", (b["chu"], b["mo"]), ("Chép tên, giá", {"k": "chep", "chu": "Bánh mẫu"}))
+
+
 @ca("v1331 màn: bước của việc mình mở sẵn, việc người khác gập lại; mỗi nút mở đúng phiếu đã điền sẵn, đóng thẻ trước khi mở; loại bước nào máy chủ trả ra app cũng có chỗ mở")
 def _man_buoc():
 	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

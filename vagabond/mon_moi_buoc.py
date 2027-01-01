@@ -15,7 +15,7 @@ from vagabond import bang_tin as B, mon_moi_thuan as T, size_mon
 XONG, THIEU, XEM = "xong", "thieu", "xem"
 
 
-def _b(chu, phu="", tt=XEM, nut="", **mo):
+def _b(chu, phu="", tt=XEM, nut="", /, **mo):
 	return {"chu": chu, "phu": phu, "tt": tt, "nut": nut, "mo": mo or None}
 
 
