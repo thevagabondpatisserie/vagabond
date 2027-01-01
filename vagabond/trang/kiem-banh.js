@@ -2311,7 +2311,7 @@ window.DEM_BANH = (function () {
 		sau += (k.con_ban == null ? "" : " · còn bán " + k.con_ban) + (k.phu ? "<br>" + h(k.phu) : "");
 		/* Lần đếm đầu của bánh mùa trước: chưa có số máy đáng tin nên không so. */
 		if (!k.lech && !k.cho) return loiLuu + '<span class="xanh">' + (k.dau ? "Đếm được " + k.dem : "Khớp") + "</span>" + ai + sau;
-		/* Lần đếm cũ lệch hẳn, lưu từ trước v1367: chưa vào số, đếm lại là xong. */
+		/* Lần đếm cũ lệch hẳn, lưu từ trước v1368: chưa vào số, đếm lại là xong. */
 		if (k.cho) return loiLuu + '<span class="vang">Đếm được ' + k.dem + ", chưa được tính. Đếm lại rồi lưu</span>" + ai + sau;
 		return loiLuu + '<span class="do">Máy ' + k.may + ", đếm " + k.dem + ", " + (k.lech > 0 ? "dư " : "thiếu ") + Math.abs(k.lech) + "</span>" + ai + sau
 			+ '<div class="db-lydo" role="group" aria-label="Lý do lệch">' + DL.ly_do.map(function (l) {

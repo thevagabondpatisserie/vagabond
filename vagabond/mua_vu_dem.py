@@ -3,7 +3,7 @@
 
 Không có màn riêng: bánh mùa nằm chung tấm Đếm bánh của tab Sales (kiem_cuoi_ngay), nên người đếm chỉ mở
 một chỗ. Số đếm ghi vào bảng chot_ton của mùa, dòng của ngày hôm sau. Lưu là có hiệu lực ngay,
-kể cả khi lệch: không ai phải duyệt (anh Việt 26/12/2026 và 01/01/2027, v1367). Lệch hẳn thì hỏi lại chính người đếm
+kể cả khi lệch: không ai phải duyệt (anh Việt 26/12/2026 và 01/01/2027, v1368). Lệch hẳn thì hỏi lại chính người đếm
 một câu. KHÔNG ghi sổ kho, không chặn bán hàng hay hoá đơn (QT-35).
 """
 
@@ -167,7 +167,7 @@ def sx_toi(doc, ngay):
 
 
 def dem_moi_nhat(doc):
-	"""{món: dòng đếm gần nhất}, gồm cả dòng cũ chưa được tính (trước v1367 số lệch phải chờ quản lý nhận)."""
+	"""{món: dòng đếm gần nhất}, gồm cả dòng cũ chưa được tính (trước v1368 số lệch phải chờ quản lý nhận)."""
 	ra = {}
 	for x in doc.get("chot_ton") or []:
 		if x.get("dem_ngay") and (x.ma_hang not in ra or str(ra[x.ma_hang].luc_chot) <= str(x.luc_chot)):
@@ -216,7 +216,7 @@ def con_phai_dem(ngay):
 
 
 def _dong_dem(doc, ma, ngay):
-	"""Lần đếm đang xem của ngày này. Dòng cũ chưa được tính (trước v1367) đứng trước để người đếm thấy mà đếm lại."""
+	"""Lần đếm đang xem của ngày này. Dòng cũ chưa được tính (trước v1368) đứng trước để người đếm thấy mà đếm lại."""
 	ds = [x for x in doc.get("chot_ton") or [] if x.ma_hang == ma and x.get("dem_ngay") and str(getdate(x.dem_ngay)) == str(ngay)]
 	return next((x for x in ds if cint(x.cho_chot)), ds[-1] if ds else None)
 
@@ -378,7 +378,7 @@ def _chan_quan_ly():
 
 
 def nhan_so_cho(doc):
-	"""Bản vá v1367: số đếm đang nằm chờ quản lý nhận của mùa này cho vào số luôn. Chỉ lần đếm gần nhất của từng món; lệch hẳn thì
+	"""Bản vá v1368: số đếm đang nằm chờ quản lý nhận của mùa này cho vào số luôn. Chỉ lần đếm gần nhất của từng món; lệch hẳn thì
 	để nguyên, món đó báo cần đếm lại (hộp Tết đếm 0 mà hệ thống còn nhiều: nhận bừa là web ngưng bán). Trả tên món đã nhận."""
 	xong, don = [], T.don_mo(json.dumps(_doc_cat(doc).get("don")))
 	for ma, x in dem_moi_nhat(doc).items():

@@ -173,7 +173,7 @@ function nap() {
   la('lý do vẫn ghi đúng điểm, đúng ngày lúc bấm', ly, [['SALES', '2026-12-29', 'hong']]);
   la('câu trả lời của tấm cũ không thay tấm mới', [a.lop().querySelector('#db-tieu').textContent, a.mon('BA1').querySelector('[data-lydo="hong"]').getAttribute('aria-pressed')], [truoc, 'false']);
 
-  /* v1270, v1367: bánh mùa đếm lần đầu là số bắt đầu, không so; số lưu cũ chưa được tính thì nói đếm lại, không có nút nhận nào. */
+  /* v1270, v1368: bánh mùa đếm lần đầu là số bắt đầu, không so; số lưu cũ chưa được tính thì nói đếm lại, không có nút nhận nào. */
   var ketMua = function (k) { return Object.assign({ dem: 0, may: 0, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '', cho: 0, con_ban: 0 }, k); };
   a = nap(); a.db.dong[0].lo[0].so = 0; a.db.dong[0].ket = ketMua({ dau: 1 }); a.db.dong[2].lo[0].so = 0; a.db.dong[2].ket = ketMua({ may: 400, lech: -400, cho: 1, con_ban: null });
   await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
@@ -182,7 +182,7 @@ function nap() {
   a.goi = []; await a.roi(a.go('BA3', 'dem_sx', '0'));
   la('đếm lại ra đúng số cũ vẫn phải gửi', a.ghi().length, 1);
 
-  /* v1367: lệch hẳn thì hỏi chính người đếm một câu, không nói số máy; đáp đúng là gửi lại kèm chac. */
+  /* v1368: lệch hẳn thì hỏi chính người đếm một câu, không nói số máy; đáp đúng là gửi lại kèm chac. */
   for (var dung of [true, false]) {
     a = nap(); a.lech = { BA1: 1 }; a.dongY = dung;
     await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];

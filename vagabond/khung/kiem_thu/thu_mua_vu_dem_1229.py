@@ -178,7 +178,7 @@ def _dem_gia(ham):
 		ham(doc, lambda n, chac=(): [h["ma"] for h in MD.luu(D, {"B": n}, chac)[1]], lambda v: ql.__setitem__(0, v), lambda: MD._dong_dem(doc, "B", D))
 
 
-@ca("v1367 lưu số đếm là vào số ngay dù lệch, không ai phải nhận; đếm lại thì thay lần trước và vẫn so với số máy gốc")
+@ca("v1368 lưu số đếm là vào số ngay dù lệch, không ai phải nhận; đếm lại thì thay lần trước và vẫn so với số máy gốc")
 def _():
 	def chay(doc, luu, vai, dang):
 		la("đếm lệch, không bị hỏi", luu(90), [])
@@ -191,7 +191,7 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1367 lệch hẳn: chưa ghi, hỏi lại người đếm; đáp đúng thì vào luôn; không hỏi khi lệch thường hay lần đếm đầu")
+@ca("v1368 lệch hẳn: chưa ghi, hỏi lại người đếm; đáp đúng thì vào luôn; không hỏi khi lệch thường hay lần đếm đầu")
 def _():
 	la("mốc", [T.lech_han(*x) for x in ((0, 425), (0, 10), (0, 9), (1, 10), (42, 425), (43, 425), (50, 5), (49, 5), (10, 0), (9, 0), (10, -30), (400, 425))],
 		[True, True, False, False, True, False, True, False, True, False, True, False])
@@ -207,7 +207,7 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1367 bản vá: số đang chờ nhận cho vào luôn, lệch hẳn thì để nguyên chờ đếm lại")
+@ca("v1368 bản vá: số đang chờ nhận cho vào luôn, lệch hẳn thì để nguyên chờ đếm lại")
 def _():
 	from vagabond import mua_vu_dem as MD
 

@@ -86,7 +86,7 @@ def _dong(doc):
 	return frappe.get_doc(M.DT, doc.name).dong[0]
 
 
-@ca("v1229 bánh mùa: Sales lưu số đếm là số cả mùa đi theo ngay dù lệch (v1367), lệch hẳn thì hỏi lại, đồng bộ lại không trừ thêm; người không vai bị chặn; không sinh bút toán")
+@ca("v1229 bánh mùa: Sales lưu số đếm là số cả mùa đi theo ngay dù lệch (v1368), lệch hẳn thì hỏi lại, đồng bộ lại không trừ thêm; người không vai bị chặn; không sinh bút toán")
 def _dem():
 	doc, ma, ngay = _mua()
 	so_cai = _so_cai()
@@ -158,7 +158,7 @@ def _dem():
 			d.chot_ton[0].cho_chot = 1
 			d.flags.vgb_dem = True
 			d.save(ignore_permissions=True)
-		from vagabond.patches import v1367_so_dem_mua as va
+		from vagabond.patches import v1368_so_dem_mua as va
 		for so, con, nhan in ((90, 60, [ma]), (0, 70, [])):
 			cho_nhan(so)
 			la("dòng cũ đang chờ: web theo số máy, app báo đếm lại", (cint(_dong(doc).con_thuc_te), "chưa được tính" in {x["ma"]: x for x in D.tinh_hinh()}[ma]["dem_cu"]), (70, True))
