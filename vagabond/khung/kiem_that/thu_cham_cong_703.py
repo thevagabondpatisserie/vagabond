@@ -458,6 +458,44 @@ def _bo_phan_706():
 	la("bỏ người rồi ngừng dùng", (kq["bo"], frappe.db.get_value("Employee", nv[0], "department"), frappe.db.get_value("Department", ma2, "disabled")), (1, None, 1))
 
 
+@ca("v1363 đăng ký ca trùng giờ trên ERPNext thật: gửi được cả hai; Nhận hết không chọn thay; Nhận một thì ca kia hết chờ mà không mất, gửi lại đăng ký không bị chặn; không nhận được cả hai; bỏ ca đã nhận thì ca kia hiện lại")
+def _dang_ky_trung_1363():
+	hs, nv, bp, _t, _d = _chuyen(uuid.uuid4().hex[:6])
+	cd = _cd_ca("203.0.113.9")
+	cd["dang_ky_truoc_ngay"] = 1
+	cd["ca"][1]["vao"] = "14:00"
+	ho = frappe._dict(frappe.db.get_value(hs_m.DT, hs[0], ["name", "nhan_vien", "ho_ten", "bo_phan", "ten_bo_phan", "loai_nv"], as_dict=True))
+	tuan = cc.dau_tuan(frappe.utils.getdate(frappe.utils.nowdate()) + datetime.timedelta(days=7))
+	n1, n2 = str(tuan + datetime.timedelta(days=1)), str(tuan + datetime.timedelta(days=2))
+	hai = [{"ngay": n1, "k": "sang-kt|d-kt"}, {"ngay": n1, "k": "toi-kt|d-kt"}]
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "toi", lambda: ho), patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())):
+		def tt():
+			ds = frappe.get_all(cc.DT_LICH, filters={"nhan_vien": nv[0]}, fields=["name", "ngay", "ca", "trang_thai"], order_by="ngay asc, ca asc")
+			nen._DA_TAO.extend((cc.DT_LICH, r.name) for r in ds if (cc.DT_LICH, r.name) not in nen._DA_TAO)
+			return {(str(r.ngay), r.ca): r for r in ds}
+
+		def man():
+			return [(r["ngay"], r["ca"], r["trang_thai"], r.get("trung_dk", [])) for r in cc.xep_lich_xem(str(tuan), "d-kt", bp)["dong"]]
+		la("gửi cả hai ca trùng giờ và một ca ngày khác", cc.dang_ky_gui(str(tuan), json.dumps(hai + [{"ngay": n2, "k": "sang-kt|d-kt"}]))["them"], 3)
+		ma = {k: r.name for k, r in tt().items()}
+		la("quản lý thấy cả hai kèm lời nhắc", man(), [(n1, "sang-kt", cc.DANG_KY, ["Tối Kiểm Thử 14:00 - 21:00"]), (n1, "toi-kt", cc.DANG_KY, ["Sáng Kiểm Thử 06:00 - 14:30"]), (n2, "sang-kt", cc.DANG_KY, [])])
+		la("Nhận hết chỉ nhận ca không trùng", cc.xep_nhan_het(str(tuan), "d-kt", bp), {"da": 1, "bo": 0, "chon": 2})
+		la("hai ca trùng còn nguyên", [tt()[(n1, c)].trang_thai for c in ("sang-kt", "toi-kt")], [cc.DANG_KY] * 2)
+		cc.xep_nhan(ma[(n1, "toi-kt")])
+		la("nhận một: ca kia hết chờ nhưng chưa xoá", (man()[0][:3], len(man()), tt()[(n1, "sang-kt")].trang_thai), ((n1, "toi-kt", cc.NHAP), 2, cc.DANG_KY))
+		la("màn nhân viên biết đã hết chờ", [(x["k"], x["het_cho"]) for x in cc.dang_ky_xem(str(tuan))["da_dk"]], [("sang-kt|d-kt", 1)])
+		try:
+			cc.xep_nhan(ma[(n1, "sang-kt")])
+			dung("nhận cả hai ca trùng giờ phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		n3 = str(tuan + datetime.timedelta(days=3))
+		r = cc.dang_ky_gui(str(tuan), json.dumps([hai[0], {"ngay": n3, "k": "toi-kt|d-kt"}]))
+		la("màn cũ gửi kèm ca hết chờ: không chặn, không mất, chỉ đếm ca còn chờ", (r, (n1, "sang-kt") in tt()), ({"them": 1, "xoa": 0, "so": 1}, True))
+		cc.xep_bo(ma[(n1, "toi-kt")])
+		la("bỏ ca đã nhận: ca kia hiện lại", man()[0], (n1, "sang-kt", cc.DANG_KY, []))
+
+
 @ca("v706 đăng ký ca trên ERPNext thật: nhân viên đăng ký hai ca tuần sau (chưa là lịch, chưa chấm được); trùng giờ bị chặn; quản lý Nhận thì thành Nháp, Gửi lịch thành Đã gửi; đăng ký không chặn quản lý xếp người khác giờ")
 def _dang_ky_706():
 	tag = uuid.uuid4().hex[:6]
