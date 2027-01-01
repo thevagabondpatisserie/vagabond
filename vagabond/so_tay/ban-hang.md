@@ -2802,6 +2802,7 @@ Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán 
 |---|---|
 | Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
 | Món ghi "chưa được tính" | Số lưu từ trước, lệch hẳn. Đếm lại rồi lưu |
+| Hộp bánh Tết | Đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho. Lưu 0 là web ngưng bán hộp |
 | Lưu rồi mới thấy đếm sai | Gõ số đúng rồi lưu lại, lần sau thay lần trước |
 | Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu là số bắt đầu. Đếm hết sạch thì thôi nhắc |
 | Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |

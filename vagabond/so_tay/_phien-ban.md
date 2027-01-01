@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1379
+- Đếm bánh mùa cuối ngày
+Mới: Đếm hộp bánh Tết ra 0 thì hệ thống nhắc đếm cả hộp chưa xếp bánh, và báo trước là web sẽ ngưng bán hộp. Vẫn lưu được. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm hộp Tết thì đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho. | Đếm bánh mùa cuối ngày
+
 ## v1378
 - Xem KPI và hoa hồng của tôi
 - Xem hoa hồng giới thiệu của nhân viên
