@@ -4037,7 +4037,7 @@ Từ khoá: tìm tin nhắn, tìm kiếm trong chat, tìm nội dung, tìm lại
 3. Bấm một kết quả: khung chat cuộn tới đúng tin đó và viền sáng lên. Tin ở xa thì hệ thống tự mở phần cũ.
 
 **Tìm cuộc chat theo mã đơn**
-1. Ở danh sách hội thoại, gõ mã đơn vào ô tìm, ví dụ VGB2612E0123, hoặc chỉ E0123.
+1. Ở danh sách hội thoại, gõ mã đơn vào ô tìm, ví dụ VGB2612E0123, hoặc chỉ E0123. Đơn đặt trên web thì gõ cả mã, ví dụ DW-2612-00123.
 2. Ra cuộc chat đã lên đơn đó. Đơn lên ngoài Madeleine thì ra cuộc chat có số điện thoại của người đặt.
 
 **Lưu ý**

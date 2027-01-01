@@ -58,7 +58,9 @@ def _khuc():
 @ca("v1345 mã đơn: nhận mã đủ, vài ký tự cuối, mã Pancake; tên khách, số điện thoại thì không coi là mã")
 def _ma():
 	la("mã", [T.ma_don_go(x) for x in ("vgb2612E0139", " #VGB2612D0001 ", "E0139", "101234")], ["VGB2612E0139", "VGB2612D0001", "E0139", "101234"])
-	la("không phải mã", [T.ma_don_go(x) for x in ("Hà", "Thu Hà", "0900000123", "+84900000123", "E01", "a%0139", "VGB 2612", None)], [""] * 8)
+	la("mã đơn web có gạch ngang", [T.ma_don_go(x) for x in ("dw-2612-00139", "#DW-2612-00139", "2612-00139", "wo-261224-00139", "261224-00139")],
+		["DW-2612-00139", "DW-2612-00139", "2612-00139", "WO-261224-00139", "261224-00139"])
+	la("không phải mã", [T.ma_don_go(x) for x in ("Hà", "Thu Hà", "0900000123", "+84900000123", "E01", "a%0139", "VGB 2612", None, "0900-000-123", "-2612", "DW--2612", "900000123", "0900-000123")], [""] * 13)
 
 
 @ca("v1345 danh sách, SQL thật: gõ mã đơn ra đúng cuộc chat; người khác vẫn không thấy chat Zalo riêng; gõ tên vẫn như cũ")

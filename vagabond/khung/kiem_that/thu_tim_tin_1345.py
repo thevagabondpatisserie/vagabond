@@ -43,3 +43,5 @@ def _so_dt():
 	ht = _ht("zalo", so, 4)
 	d = _luu(frappe.get_doc({"doctype": "Vagabond So Don", "trang_thai": 1, "ten_khach": "Khách Giả", "sdt": so, "giao_luc": "2099-01-01 10:00:00", "du_lieu": "{}"}))
 	la("theo số người đặt", list(tim_tin.ht_theo_don(d.name)), [ht])
+	web = _luu(frappe.get_doc({"doctype": "Vagabond Don Web", "trang_thai": "Da nhan", "ho_ten": "Khách Giả", "dien_thoai": so, "ngay_nhan": "2099-01-01 10:00:00", "snapshot": '{"mon": []}'}))
+	la("đơn đặt trên web: cả mã, mã viết thường, bỏ phần DW", [list(tim_tin.ht_theo_don(x)) for x in (web.name, web.name.lower(), web.name.split("-", 1)[1])], [[ht]] * 3)

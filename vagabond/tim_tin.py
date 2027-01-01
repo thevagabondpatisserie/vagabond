@@ -69,12 +69,14 @@ def khuc(noi_dung, tim):
 
 
 def ma_don_go(tim):
-	"""THUẦN: chữ gõ có thể là mã đơn (VGB2612E0123, vài số cuối E0123, mã Pancake 101234) thì trả mã viết hoa, không thì "".
-	Dãy chín số trở lên là số điện thoại, không phải mã đơn."""
+	"""THUẦN: chữ gõ có thể là mã đơn (VGB2612E0123, vài số cuối E0123, đơn web DW-2612-00123, đơn quầy WO-261224-00123, mã Pancake 101234) thì trả mã viết hoa, không thì "".
+	Dãy toàn số dài trên tám ký tự là số điện thoại, không phải mã đơn."""
 	m = str(tim or "").strip().upper().lstrip("#")
-	if not re.fullmatch(r"[A-Z0-9]{4,24}", m) or len(re.findall(r"\d", m)) < 4:
+	if not re.fullmatch(r"[A-Z0-9]+(-[A-Z0-9]+)*", m) or len(m) > 24 or len(re.findall(r"\d", m)) < 4:
 		return ""
-	return "" if m.isdigit() and len(m) > 8 else m
+	if re.fullmatch(r"[\d-]+", m) and len(m) > 8 and not re.fullmatch(r"\d{4}(\d\d)?-\d{5}", m):
+		return ""
+	return m
 
 
 # ------------------------------------------------------------- phần chạm Frappe
