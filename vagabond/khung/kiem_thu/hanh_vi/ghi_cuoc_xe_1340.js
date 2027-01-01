@@ -168,6 +168,10 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     var m = napMan(); await m.mo('BE'); m.doc = NHAM; await m.bam('[data-cxchup]'); await nghi();
     m.may.cuoc = { nhom: 'CX-9', ma: 'GIACU', ma_giam: '', giam: 0, tra: 1000, don: ['VD-2'], anh: [], link: '' };
     await m.bam('[data-cxchuyen]'); la([/đã ghi cuốc GIACU/.test(m.chu()), m.ghi().length], [true, 0]);
+    var k = napMan(); await k.mo('BE'); k.doc = NHAM; await k.bam('[data-cxchup]'); await nghi();
+    k.may.cuoc = { nhom: 'CX-9', ma: 'GIACU', ma_giam: 'CU10', giam: 9000, tra: 90000, don: ['VD-2', 'VD-3'], anh: ['/cu.jpg'], link: 'https://gia.greensm.com/cu' };
+    await k.bam('[data-cxchuyen]'); la(/đi chung vẫn ở cuốc cũ/.test(k.chu()), true); await k.luu(); var d = k.ghi()[0][1].du;
+    la([d.don, d.ma, d.ma_giam, d.giam, d.tra, d.link, d.anh.length, d.cuoc_moi], [[{ name: 'VD-2', km: 3 }], 'GIA0022', '', '', '29000', '', 1, 1], 'không lẫn cuốc cũ');
   });
   await ca('v1362 link máy không đọc được: lưu thì hỏi lại đúng tên khách một lần; link đọc được, link đã lưu từ trước, hay không có link thì KHÔNG hỏi', async function () {
     var L = 'https://gia.be.com.vn/t/9', m = napMan(); await m.mo('BE'); m.khay = L; m.link = { link: L, hang: 'BE', ma: 'GIA778899', trung: [], cuoc: null }; await m.bam('[data-cxdan]'); m.go('cxTra', '1000');

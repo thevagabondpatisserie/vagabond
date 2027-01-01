@@ -35345,7 +35345,7 @@ function vdKhoiCuoc(d, quyen) {
   return '<div class="card" data-vdcuoc="1" style="display:block;padding:12px 14px">' + h1 + ra + '</div>';
 }
 /* vdCxMang: link, ảnh vừa dán nhầm ở đơn khác, mang sang đúng đơn. Dùng một lần. vdCxVua: màn vừa nhận cuốc mang sang, phần 48 ghi bản nháp ngay. */
-var vdCx = null, vdCxVe = null, vdCxNghe = 0, vdCxMang = null, vdCxVua = 0;
+var vdCx = null, vdCxVe = null, vdCxNghe = 0, vdCxMang = null, vdCxVua = null;
 /* Trang đặt giao hàng trên web của hãng (anh Việt 01/01/2027: "chọn app nào thì nhảy ra link web đặt xe của app đó").
    GreenSM, BE chưa thấy hãng công bố trang đặt giao hàng trên web: có thì thêm một dòng ở đây. */
 var VD_WEB_HANG = { Grab: 'https://express.grab.com/', Lalamove: 'https://web.lalamove.com/' };
@@ -35424,6 +35424,7 @@ function vdCxSoi(c, name) {
 /* Màn con của scrVdView: ghi cuốc xe đặt ở app của hãng cho đơn này và các đơn đi chung. */
 async function scrVdCuoc(name, kenh) {
   var con = vgbManNay(scrVdCuoc), TD = 'Ghi cuốc xe', dl, mang = vdCxMang && vdCxMang.name === name ? vdCxMang : null;
+  vdCxVua = null;
   frame(TD, '<div class="emp"><div class="e1">⏳</div></div>');
   try { dl = await api('vagabond.cuoc_ngoai.mo', { name: name }); }
   catch (e) { if (con()) frame(TD, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Chưa đọc được đơn') + '</div></div>'); return; }
@@ -35470,13 +35471,14 @@ async function scrVdCuoc(name, kenh) {
         '<button type="button" class="btn gh" data-cxvan="1" style="min-height:44px;margin-top:8px">Đúng là xe chở đơn này</button>' : '') +
       (con1.length ? '<details data-cxdiem="' + con1.length + '" style="margin-top:8px"><summary style="min-height:44px;line-height:44px;font-size:14px;font-weight:600;cursor:pointer">Xem ' + con1.length + ' điểm giao còn lại</summary>' + con1.map(khoiDiem).join('') + '</details>' : '') + '</div>';
   }
-  /* Mang link, ảnh sang đúng đơn rồi bỏ khỏi đơn này, cả bản soạn dở: mở lại đơn này không gặp link của khách khác. */
+  /* Mang link, ảnh sang đúng đơn rồi bỏ khỏi đơn này: mở lại đơn này không gặp link của khách khác.
+     Bản soạn dở của đơn này chỉ bỏ sau khi đơn kia đã có bản soạn dở (phần 48), mất mạng giữa chừng vẫn còn để chuyển lại. */
   function chuyenDon() {
     var ket = vdCxKet(c, name), toi = ket.lac.don[0], cuoc = Object.assign({}, ket.lac.cuoc, { lac: [] });
     /* Bên kia đã đọc ra là của đơn khác đơn đích thì không mang theo. Chưa đọc được thì mang, lúc lưu hỏi lại. */
     var theo = function (k) { var x = c.so[k]; return k === ket.tu || !x || !x.soi.doc || !!x.lac && x.lac.don.indexOf(toi) >= 0; };
-    vdCxMang = { name: toi, tu: ket.tu, link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc };
-    if (SD.dk && SD.loai === 'cuoc_xe') sdDaLuu(SD.dk);
+    vdCxMang = { name: toi, tu: ket.tu, link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc, nguon: '' };
+    if (SD.dk && SD.loai === 'cuoc_xe') { sdLuuNgay(); vdCxMang.nguon = SD.dk; if (SD.roi && SD.roi.dk === SD.dk) SD.roi = null; sdThoi(); }
     vdCx = null;
     return go(function () { return scrVdCuoc(toi, c.kenh); }, true);
   }
@@ -35673,7 +35675,7 @@ async function scrVdCuoc(name, kenh) {
     busy(true);
     try {
       for (;;) {
-        var kq = await vdGoiThay('vagabond.cuoc_ngoai.luu', { name: name, du: JSON.stringify({ dau: c.dau, kenh: c.kenh, ma: c.ma, ma_giam: c.ma_giam, link: c.link, tra: c.tra, giam: c.giam, diem_lay: c.diem_lay, anh: c.anh, don: c.don, dong_y: dongY }) }, thay);
+        var kq = await vdGoiThay('vagabond.cuoc_ngoai.luu', { name: name, du: JSON.stringify({ dau: c.dau, kenh: c.kenh, ma: c.ma, ma_giam: c.ma_giam, link: c.link, tra: c.tra, giam: c.giam, diem_lay: c.diem_lay, anh: c.anh, don: c.don, cuoc_moi: c.moi, dong_y: dongY }) }, thay);
         if (!kq) { toast('Chưa ghi gì.'); return; }
         if (!kq.hoi) break;
         busy(false);
@@ -35688,8 +35690,12 @@ async function scrVdCuoc(name, kenh) {
     finally { busy(false); }
   }
   if (mang && !giu) {
-    c.link = mang.link; c.anh = mang.anh; c.sua = 1; vdCxVua = 1;
-    if (dl.cuoc && dl.cuoc.ma && dl.cuoc.ma !== mang.cuoc.ma) c.linkLa = 'Đơn này đã ghi cuốc ' + h(dl.cuoc.ma) + '. Bấm Lưu là thay bằng cuốc vừa chuyển sang.';
+    c.link = mang.link; c.anh = mang.anh; c.sua = 1; vdCxVua = { nguon: mang.nguon };
+    /* Đơn này đã có cuốc KHÁC: bắt đầu phiếu trống, không lẫn mã giảm giá, cước, đơn đi chung của cuốc cũ. Đơn đi chung vẫn ở cuốc cũ. */
+    if (dl.cuoc && !(dl.cuoc.ma && dl.cuoc.ma === mang.cuoc.ma)) {
+      Object.assign(c, { moi: 1, ma: '', ma_giam: '', tra: '', giam: '', don: [{ name: name, km: 0 }], cho: [] });
+      c.linkLa = 'Đơn này đã ghi cuốc ' + h(dl.cuoc.ma || 'chưa có mã') + '. Bấm Lưu là thay bằng cuốc vừa chuyển sang' + (dl.cuoc.don.length > 1 ? ', các đơn đi chung vẫn ở cuốc cũ.' : '.');
+    }
     if (mang.tu === 'anh') nhan1(mang.cuoc, 'anh'); else nhanCuoc(mang.cuoc);
     c.doc = 'Đã chuyển sang đúng đơn. Xem lại rồi bấm Lưu.';
     if (!c.link) c.tuLink = 0;
@@ -77416,10 +77422,13 @@ async function sdMoMan(loai, ten, goc, self, args, top) {
   var nen = c ? c.js : '';
   var cu = sdDoc(dk);
   /* Mở ra đã có sẵn dữ liệu mang từ phiếu khác sang: đó là thay đổi chưa lưu, ghi bản nháp ngay. Bản cũ của đơn này cất riêng, không hỏi. */
-  if (cfg.coSan && cfg.coSan()) {
+  var san = cfg.coSan ? cfg.coSan() : null;
+  if (san) {
     if (cu && cu.js !== nen) sdCatRieng(dk, cu);
     sdDangKy(loai, ten, dk, top, args, '', ma);
     sdLuuNgay();
+    /* Ghi được bản nháp ở đây rồi mới bỏ bản ở phiếu gửi. */
+    if (SD.daGhi && san.nguon && san.nguon !== dk) sdXoa(san.nguon);
     return kq;
   }
   if (!cu || cu.js === nen) {
@@ -77685,7 +77694,7 @@ sdKhai('don_bao_gia', 'scrDonBaoGia', {
 sdKhai('cuoc_xe', 'scrVdCuoc', {
   ten: 'Cuốc xe', khongO: 1,
   lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; delete o.doiLink; delete o.dangLay; return o; },
-  coSan: function () { var v = vdCxVua; vdCxVua = 0; return v; },
+  coSan: function () { var v = vdCxVua; vdCxVua = null; return v; },
   dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
   ma: function (a) { return a[0] || ''; },
   tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },

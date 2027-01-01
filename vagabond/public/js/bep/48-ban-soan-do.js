@@ -373,10 +373,13 @@ async function sdMoMan(loai, ten, goc, self, args, top) {
   var nen = c ? c.js : '';
   var cu = sdDoc(dk);
   /* Mở ra đã có sẵn dữ liệu mang từ phiếu khác sang: đó là thay đổi chưa lưu, ghi bản nháp ngay. Bản cũ của đơn này cất riêng, không hỏi. */
-  if (cfg.coSan && cfg.coSan()) {
+  var san = cfg.coSan ? cfg.coSan() : null;
+  if (san) {
     if (cu && cu.js !== nen) sdCatRieng(dk, cu);
     sdDangKy(loai, ten, dk, top, args, '', ma);
     sdLuuNgay();
+    /* Ghi được bản nháp ở đây rồi mới bỏ bản ở phiếu gửi. */
+    if (SD.daGhi && san.nguon && san.nguon !== dk) sdXoa(san.nguon);
     return kq;
   }
   if (!cu || cu.js === nen) {
@@ -642,7 +645,7 @@ sdKhai('don_bao_gia', 'scrDonBaoGia', {
 sdKhai('cuoc_xe', 'scrVdCuoc', {
   ten: 'Cuốc xe', khongO: 1,
   lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; delete o.doiLink; delete o.dangLay; return o; },
-  coSan: function () { var v = vdCxVua; vdCxVua = 0; return v; },
+  coSan: function () { var v = vdCxVua; vdCxVua = null; return v; },
   dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
   ma: function (a) { return a[0] || ''; },
   tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },

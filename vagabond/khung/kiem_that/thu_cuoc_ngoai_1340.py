@@ -144,6 +144,24 @@ def _hai_nguoi():
 	_la_nguoi(sales, lam)
 
 
+@ca("v1362 thật: đơn nhận một cuốc khác thì rời cuốc cũ, đơn đi chung vẫn ở cuốc cũ và gánh đủ cước; chưa đồng ý thì không ghi gì")
+def _cuoc_moi():
+	ngay, sales = str(add_days(nowdate(), NGAY_XA + 4)), _nguoi("Sales User")
+	a, b, c = [_don("H%d" % i, ngay, trang_thai="Chờ giao") for i in range(3)]
+
+	def lam():
+		_luu(a, [(a, 0), (b, 0), (c, 0)], ma="GIA1340K", tra=90000)
+		kq = _luu(b, [(b, 2)], ma="GIA1340L", tra=29000, cuoc_moi=1)
+		la("hỏi, chưa ghi", ([x["k"].split(":")[0] for x in kq["hoi"]], _phi(a, b, c)), (["chuyen"], [30000, 30000, 30000]))
+		la("đồng ý thì ghi", _luu(b, [(b, 2)], ma="GIA1340L", tra=29000, cuoc_moi=1, dong_y=[x["k"] for x in kq["hoi"]]).get("so_don"), 1)
+		la("tiền từng cuốc khớp", _phi(a, b, c), [45000, 29000, 45000])
+		la("đơn đi chung giữ cuốc cũ", [_o(x, "booking_id", "kenh", "trang_thai") for x in (a, c)], [["GIA1340K", "BE", "Đang giao"]] * 2)
+		la("hai cuốc khi sao kê về", sorted((x["ma"], x["tong"], len(x["don"])) for x in cuoc_ngoai.cuoc_cho_sao_ke(ngay, ngay)), [("GIA1340K", 90000, 2), ("GIA1340L", 29000, 1)])
+		la("cùng mã thì vẫn là một cuốc", (_luu(a, [(a, 0), (c, 0)], ma="gia-1340k", tra=80000, cuoc_moi=1).get("so_don"), _phi(a, c)), (2, [40000, 40000]))
+
+	_la_nguoi(sales, lam)
+
+
 @ca("v1360 thật: sao kê hãng về khớp đúng cuốc theo mã và báo lệch cước; cước trống khác cước 0 đồng")
 def _sao_ke():
 	ngay, sales = str(add_days(nowdate(), NGAY_XA + 2)), _nguoi("Sales User")

@@ -278,6 +278,7 @@ def doc_yeu_cau(du, chinh):
 		raise ValueError("Chưa nhận ra link chuyến xe. Vào app của hãng bấm Chia sẻ rồi dán lại, hoặc xoá trống ô này.")
 	return {"link": link, "kenh": du["kenh"], "ma": chuan_ma(du.get("ma")), "ma_giam": re.sub(r"\s+", " ", str(du.get("ma_giam") or "")).strip()[:60],
 		"tra": tien["tra"], "giam": tien["giam"], "don": don, "anh": anh[:ANH_TOI_DA], "diem_lay": str(du.get("diem_lay") or "")[:20],
+		"cuoc_moi": 1 if du.get("cuoc_moi") in (1, "1", True) else 0,
 		"dau": str(du.get("dau") or "")[:40], "dong_y": set(str(x) for x in du.get("dong_y") or []) if isinstance(du.get("dong_y"), list) else set()}
 
 
@@ -660,6 +661,9 @@ def luu(name, du=None, thay=None):
 	nay = [docs[t] for t in sorted(docs) if nhom and docs[t].get("cuoc_ngoai") == nhom] or [docs[name]]
 	if y["dau"] != dau_cuoc(nay):
 		can_hoi("doi", nay, cau_da_doi([d.as_dict() for d in nay], ten))
+	# Màn vừa nhận một cuốc KHÁC cho đơn này: đơn đi chung cuốc cũ vẫn đi cuốc cũ, không bị gỡ. Câu "chuyen" bên dưới tự hỏi.
+	if y["cuoc_moi"] and len(nay) > 1 and not (y["ma"] and khoa_ma(docs[name].booking_id) == khoa_ma(y["ma"])):
+		nhom = ""
 	if y["ma"]:
 		# Đọc có khoá theo chỉ mục: hai người cùng ghi một mã cho hai đơn khác nhau thì chỉ một người ghi được trước.
 		trung = cung_ma(y["ma"], khoa=True)

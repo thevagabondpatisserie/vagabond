@@ -83,6 +83,7 @@ def _():
 	y = cn.doc_yeu_cau({"kenh": "BE", "ma": "0123", "tra": "", "don": [{"name": "V2", "km": 2}, {"name": "V1", "km": 3}, {"name": "V2"}], "anh": ["/private/files/a.jpg", "https://la.vn/x"]}, "V1")
 	la("đơn", y["don"], [{"name": "V1", "km": 3.0}, {"name": "V2", "km": 2.0}])
 	la("chưa biết cước, ảnh", (y["tra"], y["anh"]), (None, ["/private/files/a.jpg"]))
+	la("cuốc mới", [cn.doc_yeu_cau({"kenh": "BE", "cuoc_moi": v}, "V1")["cuoc_moi"] for v in (1, None, "x")], [1, 0, 0])
 	la("0 đồng là số thật", cn.doc_yeu_cau({"kenh": "BE", "tra": 0}, "V1")["tra"], 0)
 	_nem(lambda: cn.doc_yeu_cau({"kenh": "Uber"}, "V1"), "Chọn hãng")
 	_nem(lambda: cn.doc_yeu_cau({"kenh": "BE", "tra": "-5"}, "V1"), "Cước thực trả")
