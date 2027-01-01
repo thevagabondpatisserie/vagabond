@@ -594,6 +594,7 @@ async function ztmDsGui() {
       k.than.innerHTML = html();
       try { x = await api('vagabond.zalo_tm.gui_tep', { k: cho[i].k }); } catch (e) { x = { tt: '', bao: errMsg(e) }; }
       if (x.tt === 'Đã gửi') { xong++; if (x.bao) toast(x.bao, 6000); bo_(cho[i].k); }
+      else if (x.tt === 'Bỏ') bo_(cho[i].k);
       else { kt[cho[i].k] = x.bao || 'Chưa gửi được. Thử lại.'; if (x.tt === 'Chưa rõ' || x.tt === 'Đang gửi') cho[i].gui = x.tt; }
     }
     n = dang; dang = 0; k.than.innerHTML = html();

@@ -53,7 +53,7 @@ def _():
 	frappe.db.set_value("Vagabond Ho So TT", hs.name, "trang_thai", "Da thanh toan", update_modified=False)
 	la("hồ sơ một nhà thì có tệp", Z._tep_unc(a, {h2.name: []})[h2.name], [f2.file_url])
 	d = frappe.copy_doc(hs.dong[0])
-	d.update({"parent": hs.name, "parenttype": hs.doctype, "parentfield": "dong", "hoa_don": h3.name, "idx": 2, "name": frappe.generate_hash(length=10)})
+	d.update({"parent": hs.name, "parenttype": hs.doctype, "parentfield": "dong", "hoa_don": h3.name, "idx": 2, "docstatus": 0, "name": frappe.generate_hash(length=10)})
 	d.db_insert()
 
 	tu = {"id": "pzl_g_%d1" % bay, "name": "Nhóm Bơ Giả", "is_group": True}

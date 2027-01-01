@@ -406,6 +406,79 @@ def _():
 		la("tệp đã tới thì tính là đã gửi, không gửi tệp hai lần", Z.gui_tep("G1")["tt"], T.DA_GUI)
 
 
+@ca("1338 (Codex #1416) Đã gửi tay ở tab này thì tab kia bấm gửi cũng không đi")
+def _():
+	kho, k, ma = _san()
+	with _gia(kho), um.patch.multiple(Z, _cong_viec_gui=lambda c: [_to(k)], _dung_tep=lambda x: [("don.pdf", b"%PDF", "application/pdf")]):
+		Z.gui_tep("G1", 1)
+		la("không gửi", (Z.gui_tep("G1")["tt"], kho.gui), (T.BO, []))
+
+
+@ca("1338 (Codex #1416) tin nhà cung cấp về muộn hơn tin đã đọc hai phút hay ba tiếng vẫn thành việc, đúng một lần; nhóm hơn 60 tin thì tin cũ không thành tin mới")
+def _():
+	for muon in (320, 10800):
+		kho = Kho()
+		with _gia(kho):
+			a = _ht(kho, 1, "Bơ Giả")
+			_chon(kho, a, "Bơ Giả", truoc=20000)
+			for i in range(70):
+				_nhan(kho, a, "câu %d" % i, 15000 + i)
+			_nhan(kho, a, "tiệm nhắn", 200, ra=True)
+			kho.tra = _tra()
+			Z.quet()
+			n = len(kho.ai)
+			_nhan(kho, a, "thanh toán chưa em", muon)
+			kho.ht[0]["updated_at"] = _giay(time.time())
+			kho.tra = _tra({"loai": "tien", "dong": 1, "tom_tat": "hỏi tiền"})
+			Z.quet()
+			la("một việc", ([x["loai"] for x in kho.bang[Z.DT_VIEC].values()], len(kho.ai) - n), ([T.TIEN], 1))
+			kho.ht[0]["updated_at"] = _giay(time.time() + 1)
+			Z.quet()
+			la("không đọc lại", (len(kho.bang[Z.DT_VIEC]), len(kho.ai) - n), (1, 1))
+
+
+def _lan(hd, pe, tien, ngay="2027-01-03"):
+	return {"hd": hd, "pe": pe, "ngay": ngay, "tien": tien, "so": "S" + hd, "te": "VND"}
+
+
+@ca("1338 (Codex #1416) uỷ nhiệm chi gửi theo từng tệp: hai hoá đơn chung tệp đi một lần, hoá đơn thêm lần trả thì chỉ thêm tệp mới; không chắc số tiền thì không ghi")
+def _():
+	gon = lambda ds: [(m["tep"], m["hd"], m["tien"]) for m in ds]  # noqa: E731
+	mot = T.gom_unc([_lan("H1", "P1", 10), _lan("H2", "P1", 20)], {"P1": ["U1"]}, [])
+	la("một tệp hai hoá đơn", gon(mot), [("U1", ["H1", "H2"], 30)])
+	hai = T.gom_unc([_lan("H1", "P1", 10), _lan("H2", "P1", 20), _lan("H1", "P2", 5)], {"P1": ["U1"], "P2": ["U2"]}, [])
+	la("thêm lần trả", gon(hai), [("U1", ["H1", "H2"], 30), ("U2", ["H1"], 5)])
+	la("phiếu chi hai tệp", gon(T.gom_unc([_lan("H1", "P1", 10)], {"P1": ["U1", "U2"]}, [])), [("U1", ["H1"], None), ("U2", ["H1"], None)])
+	hs = {"hd": ["H1"], "tep": ["U9"], "ngay": "2026-12-20", "tien": [10, 10]}
+	la("hồ sơ khớp số, giữ ngày của hồ sơ", [(m["tep"], m["tien"], m["ngay"]) for m in T.gom_unc([_lan("H1", "P1", 10)], {}, [hs])], [("U9", 10, "2026-12-20")])
+	la("hồ sơ lệch số", gon(T.gom_unc([_lan("H1", "P1", 7)], {}, [hs])), [("U9", ["H1"], None)])
+	la("phiếu chi đã có tệp riêng thì không tính cho hồ sơ", gon(T.gom_unc([_lan("H1", "P2", 5)], {"P2": ["U2"]}, [hs])), [("U2", ["H1"], 5)])
+	la("câu kèm", ["số tiền" in Z._cau_kem({"kieu": Z.UNC, "chu": "Uỷ nhiệm chi", "tien": x, "te": "VND"}) for x in (10, None)], [True, False])
+
+
+@ca("1338 uỷ nhiệm chi đã kèm câu trả lời thì nút gửi chứng từ không gửi lại; bị từ chối thì còn gửi được; đang chưa rõ thì không kèm")
+def _():
+	def dat():
+		kho, k, ma = _san()
+		c = Doi(kho.cd)
+		return kho, um.patch.multiple(Z, _tep_cua_hd=lambda n, h: ["/files/u1"], _dung_tep=lambda x: [("u.pdf", b"1", "application/pdf")],
+			_cong_viec_gui=lambda _c: [dict(_to(k, kieu=Z.UNC, tep=["/files/u1"], te="VND"), k=Z._khoa_gui(c, Z.UNC, "/files/u1"))])
+	kho, va = dat()
+	with _gia(kho), va:
+		la("kèm câu trả lời", (Z.gui("V1", "chào", "HD1")["tt"], len(kho.gui)), (T.DA_GUI, 3))
+		la("không còn trong danh sách", Z.ds_gui(), {"ds": []})
+	kho, va = dat()
+	with _gia(kho), va:
+		kho.loi_gui = [None, PT.LoiTuChoi("không")]
+		la("từ chối", (Z.gui("V1", "chào", "HD1")["tt"], [x["gui"] for x in Z.ds_gui()["ds"]]), (T.MOI, [""]))
+	kho, va = dat()
+	with _gia(kho), va:
+		kho.loi_gui = [None, PT.LoiMang("mất")]
+		ma_ = Z.ds_gui()["ds"][0]["k"]
+		Z.gui_tep(ma_)
+		dung("chưa rõ thì không kèm", "chưa rõ" in _thu(lambda: Z.gui("V1", "chào", "HD1")) and len(kho.gui) == 1)
+
+
 @ca("1338 máy chủ chết giữa lúc gửi: lượt quét đổi thành Chưa rõ, không tự gửi")
 def _():
 	kho, k, ma = _san(gui_tt=T.DANG_GUI, gui_luc=NAY - dt.timedelta(minutes=9))

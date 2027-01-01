@@ -235,7 +235,7 @@ def _mot_chat(c, tok, x, d):
 	h = {"id": d["ma"], "type": "INBOX", "from": {"id": d["ma"], "name": d["ten"], "is_group": bool(d.get("nhom"))}, "customers": []}
 	tu = cint(x.tu)
 	try:
-		ds, _dau = PT._tin_cua(c.trang, tok, d["ma"], max(tu, cint(x.da_toi) - 86400))
+		ds, _dau = PT._tin_cua(c.trang, tok, d["ma"], max(tu, cint(x.da_toi) - T.NHO_GIAY))
 	except PT.LoiTuChoi:
 		return _hong(x, "")
 	except PT.LoiPancakeTin:
@@ -243,8 +243,7 @@ def _mot_chat(c, tok, x, d):
 	tho = P.doc_tin(P.RIENG, c.trang, h, ds, tu)
 	tin = [{"ma": G.dau(y["ma_tin"]), "ra": 1 if y["chieu"] == "Ra" else 0, "ai": y.get("nguoi_gui") or "", "loai": y.get("loai") or "", "duong": y.get("tep") or "",
 		"chu": str(y.get("noi_dung") or "[%s]" % (y.get("loai") or "Tin"))[:G.DAI_TIN], "ms": y["luc_ms"]} for y in tho]
-	da, moc = set(d.get("da") or []), (cint(x.da_toi) - 60) * 1000
-	moi = [y for y in tin if y["ms"] >= moc and y["ma"] not in da and not G.la_may(y)]
+	moi = T.tin_moi(tin, d.get("da") or {}, cint(x.da_toi), G.la_may)
 	vao = [y for y in moi if not y["ra"]]
 	if vao:
 		nay, gio = now_datetime(), time.time()
@@ -262,8 +261,8 @@ def _mot_chat(c, tok, x, d):
 			_ghi_viec(c, x, d, v, moi, luc)
 	nay_x, nd = _chat(c, x.name)
 	if nay_x:
-		toi = max([cint(nay_x.da_toi)] + [int(y["ms"] / 1000) for y in moi])
-		cap = {"da_toi": toi, "lan_loi": 0, "thu_lai": None, "kin": _dong(dict(nd, da=((nd.get("da") or []) + [y["ma"] for y in moi])[-T.NHO_MA:]), c.chu)}
+		toi, da = T.nho_tin(nd.get("da") or {}, tin, cint(nay_x.da_toi))
+		cap = {"da_toi": toi, "lan_loi": 0, "thu_lai": None, "kin": _dong(dict(nd, da=da), c.chu)}
 		if nay_x.doi == x.doi:
 			cap["cho"] = 0
 		_luu(DT_CHAT, x.name, cap)
@@ -567,18 +566,21 @@ def _hoa_don(ncc):
 
 
 def _tep_unc(ncc, theo_hd):
-	"""{hoá đơn: [đường dẫn tệp uỷ nhiệm chi]}. Lấy từ phiếu chi của đúng nhà này, và hồ sơ thanh toán chỉ gồm hoá đơn của nhà này:
+	"""{hoá đơn: [đường dẫn tệp uỷ nhiệm chi]}."""
+	pe, hs = _nguon_unc(ncc, theo_hd)
+	return {h: list(dict.fromkeys([u for p in v for u in pe.get(p) or []] + [u for x in hs if h in x["hd"] for u in x["tep"]])) for h, v in theo_hd.items()}
+
+
+def _nguon_unc(ncc, theo_hd):
+	"""({phiếu chi: [tệp]}, [hồ sơ thanh toán có tệp]). Chỉ phiếu chi của đúng nhà này, và hồ sơ chỉ gồm hoá đơn của nhà này:
 	tờ chi chung cho nhiều nhà không được đưa cho một nhà xem."""
 	from vagabond import tep_dinh_kem, tra_tien_app
 
-	ra = {h: [] for h in theo_hd}
+	loc = lambda ds: [u for u in dict.fromkeys(ds) if str(u).startswith(("/private/files/", "/files/"))]  # noqa: E731
 	cac = sorted({p for v in theo_hd.values() for p in v})
-	pe = {p.name: tep_dinh_kem.doc_ds(p.vgb_chi_unc) for p in frappe.get_all("Payment Entry", filters={"name": ["in", cac or [""]], "docstatus": 1,
+	pe = {p.name: loc(tep_dinh_kem.doc_ds(p.vgb_chi_unc)) for p in frappe.get_all("Payment Entry", filters={"name": ["in", cac or [""]], "docstatus": 1,
 		"party_type": "Supplier", "party": ncc}, fields=["name", "vgb_chi_unc"], limit_page_length=0)}
-	for h, v in theo_hd.items():
-		for p in v:
-			ra[h] += pe.get(p) or []
-	dong = frappe.db.sql("""select d.parent hs, d.hoa_don hd from `tabVagabond Ho So TT Dong` d join `tabVagabond Ho So TT` h on h.name=d.parent
+	dong = frappe.db.sql("""select d.parent hs, d.hoa_don hd, h.ngay_thanh_toan, h.unc_luc, h.tong_tien, h.con_lai from `tabVagabond Ho So TT Dong` d join `tabVagabond Ho So TT` h on h.name=d.parent
 		where d.hoa_don in %s and h.trang_thai='Da thanh toan' and ifnull(h.unc_tep,'')!=''""", (tuple(theo_hd) or ("",),), as_dict=True)
 	hs = {r.hs for r in dong}
 	khac = {r[0] for r in frappe.db.sql("""select distinct d.parent from `tabVagabond Ho So TT Dong` d left join `tabPurchase Invoice` p on p.name=d.hoa_don
@@ -588,9 +590,9 @@ def _tep_unc(ncc, theo_hd):
 		if r.hs in khac:
 			continue
 		if r.hs not in nho:
-			nho[r.hs] = [f.file_url for f in tra_tien_app.ds_unc_tho(r.hs)]
-		ra[r.hd] += nho[r.hs]
-	return {h: [u for u in dict.fromkeys(v) if str(u).startswith(("/private/files/", "/files/"))] for h, v in ra.items()}
+			nho[r.hs] = {"hd": [], "tep": loc([f.file_url for f in tra_tien_app.ds_unc_tho(r.hs)]), "ngay": str(r.ngay_thanh_toan or "") or str(r.unc_luc or "")[:10], "tien": [flt(r.tong_tien), flt(r.con_lai)]}
+		nho[r.hs]["hd"].append(r.hd)
+	return pe, list(nho.values())
 
 
 def _doi_dvt(cac_ma):
@@ -817,6 +819,11 @@ def _doc_file(url):
 
 # ---------------------------------------------------------------- chứng từ nên gửi
 
+def _khoa_gui(c, kieu, ma):
+	"""Khoá một chứng từ đã gửi: đơn, biên bản theo mã, uỷ nhiệm chi theo từng tệp."""
+	return _bam(c.chu, GUI, kieu, ma)
+
+
 def _cong_viec_gui(c):
 	"""Chứng từ của các nhà đã nối chat mà chưa gửi qua Zalo: đơn mua vừa xác nhận, uỷ nhiệm chi, đối chiếu công nợ tháng trước.
 	Chỉ tính chứng từ trong GUI_LUI_NGAY ngày gần đây và từ ngày chọn chat, để mở lần đầu không đổ ra chứng từ cũ đã gửi tay."""
@@ -839,17 +846,12 @@ def _cong_viec_gui(c):
 		and l.against_voucher_type='Purchase Invoice' and l.voucher_type='Payment Entry' and l.delinked=0 and l.posting_date>=%s group by 1, 2, 3""", (tuple(theo), lui), as_dict=True)
 	for ncc in {r.ncc for r in tra}:
 		cua = [r for r in tra if r.ncc == ncc]
-		tep = _tep_unc(ncc, {h: [r.pe for r in cua if r.hd == h] for h in {r.hd for r in cua}})
-		to = {}
-		for h, v in tep.items():
-			if v:
-				to.setdefault(tuple(sorted(v)), []).append(h)
-		# Một tờ uỷ nhiệm chi trả nhiều hoá đơn thì gửi một lần, ghi đủ số hoá đơn.
-		for v, hds in to.items():
-			r = [y for y in cua if y.hd in hds]
-			so = sorted({str(y.so or y.hd) for y in r})
-			ra.append({"kieu": UNC, "ma": sorted(hds)[0], "khoa": "|".join(v), "tep": list(v), "ncc": ncc, "ngay": str(max(y.ngay for y in r)),
-				"chu": "Uỷ nhiệm chi hoá đơn %s" % ", ".join(so[:6]) + (" và %d tờ khác" % (len(so) - 6) if len(so) > 6 else ""), "tien": sum(flt(y.tien) for y in r), "te": r[0].te or "VND"})
+		# Một tờ uỷ nhiệm chi trả nhiều hoá đơn thì gửi một lần, ghi đủ số hoá đơn. Tờ của lần trả cũ hơn khoảng này không hiện lại.
+		for m in T.gom_unc([dict(r, tien=flt(r.tien)) for r in cua], *_nguon_unc(ncc, {h: [r.pe for r in cua if r.hd == h] for h in {r.hd for r in cua}})):
+			so = m["so"]
+			if m["ngay"] >= lui:
+				ra.append({"kieu": UNC, "ma": m["hd"][0], "khoa": m["tep"], "tep": [m["tep"]], "ncc": ncc, "ngay": m["ngay"],
+					"chu": "Uỷ nhiệm chi hoá đơn %s" % ", ".join(so[:6]) + (" và %d tờ khác" % (len(so) - 6) if len(so) > 6 else ""), "tien": m["tien"], "te": m["te"]})
 	# Đối chiếu: chỉ kỳ Thu mua hay Kế toán đã lập bản ghi trên màn Đối chiếu công nợ, không tự phát số cho nhà cung cấp.
 	for b in frappe.get_all(DT_BB, filters={"ncc": ["in", list(theo)], "den_ngay": [">=", add_days(nowdate(), -45)], "gui_luc": [">=", lui]},
 			fields=["name", "ncc", "ky", "gui_luc"], limit_page_length=0):
@@ -859,7 +861,7 @@ def _cong_viec_gui(c):
 		# Một chứng từ đi một chat: nhóm chung trước, không có nhóm thì chat riêng. Khoá theo chứng từ nên đổi chat không gửi lại.
 		ch = sorted(theo[x["ncc"]], key=lambda y: (-y["nhom"], y["ten"]))[0]
 		if x["ngay"] >= ch["tu"]:
-			kq.append(dict(x, k=_bam(c.chu, GUI, x["kieu"], x.pop("khoa", "") or x["ma"]), chat=ch["chat"], ten=ten.get(x["ncc"]) or ch["ten"], ten_chat=ch["ten"], nhom=ch["nhom"]))
+			kq.append(dict(x, k=_khoa_gui(c, x["kieu"], x.pop("khoa", "") or x["ma"]), chat=ch["chat"], ten=ten.get(x["ncc"]) or ch["ten"], ten_chat=ch["ten"], nhom=ch["nhom"]))
 	return sorted(kq, key=lambda x: (x["ten"], x["kieu"], x["ma"]))
 
 
@@ -884,8 +886,8 @@ def gui_tep(k=None, bo=0):
 	cu = _khoa_dong(DT_VIEC, k, c.chu)
 	if cu and cu.gui_tt == T.CHUA_RO and not cint(bo):
 		frappe.throw("Lần trước chưa rõ tệp đã tới chưa. Mở Zalo kiểm lại. Đã tới rồi thì bấm Đã gửi tay.")
-	if cu and cu.gui_tt in (T.DANG_GUI, T.DA_GUI):
-		return {"tt": cu.gui_tt, "bao": "Chứng từ này đã gửi hoặc đang gửi."}
+	if cu and cu.gui_tt in (T.DANG_GUI, T.DA_GUI, T.BO):
+		return {"tt": cu.gui_tt, "bao": "Chứng từ này đã đánh dấu gửi tay." if cu.gui_tt == T.BO else "Chứng từ này đã gửi hoặc đang gửi."}
 	cap = {"gui_tt": T.BO if cint(bo) else T.DANG_GUI, "gui_luc": now_datetime(), "trang_thai": T.XONG}
 	if cu:
 		_luu(DT_VIEC, k, cap)
@@ -911,7 +913,7 @@ def _cau_kem(x):
 	if x["kieu"] == DON:
 		return "Gửi bên mình đơn đặt hàng %s. Nhờ bên mình xem và xác nhận ngày giao." % x["ma"]
 	if x["kieu"] == UNC:
-		return "Gửi bên mình %s, số tiền %s. Nhờ bên mình kiểm tra lại." % (x["chu"][0].lower() + x["chu"][1:], T.tien_te(x["tien"], x["te"]))
+		return "Gửi bên mình %s%s. Nhờ bên mình kiểm tra lại." % (x["chu"][0].lower() + x["chu"][1:], ", số tiền %s" % T.tien_te(x["tien"], x["te"]) if x["tien"] is not None else "")
 	return "Gửi bên mình biên bản %s. Nhờ bên mình kiểm tra và báo lại nếu có lệch." % (x["chu"][0].lower() + x["chu"][1:])
 
 
@@ -988,15 +990,39 @@ def gui(ma=None, chu=None, hd=None):
 	_y, ch = _chat(c, x.chat)
 	if not _y or not cint(_y.bat):
 		frappe.throw("Chat này không còn nối với hệ thống. Trả lời trên Zalo.")
-	tep = None
+	tep, giu = None, []
 	if hd:
 		cac = _tep_cua_hd(ch.get("ncc"), hd)
 		if not cac:
 			frappe.throw("Hoá đơn này chưa có uỷ nhiệm chi để gửi kèm.")
 		tep = lambda: _dung_tep({"kieu": UNC, "tep": cac})  # noqa: E731
+		giu = _giu_unc(c, x.chat, cac)
 	_luu(DT_VIEC, x.name, {"gui_tt": T.DANG_GUI, "gui_luc": now_datetime()})
 	frappe.db.commit()
 	tt, bao = _gui(c, ch, cau, tep)
-	_luu(DT_VIEC, x.name, {"gui_tt": tt if tt != T.MOI else ""})
+	for k in [x.name] + giu:
+		_luu(DT_VIEC, k, {"gui_tt": tt if tt != T.MOI else ""})
 	frappe.db.commit()
 	return {"tt": tt, "bao": bao}
+
+
+def _giu_unc(c, chat, cac):
+	"""Ghi Đang gửi cho từng tệp gửi kèm câu trả lời, để nút Gửi đơn, uỷ nhiệm chi không gửi lại. Trả khoá các dòng vừa giữ.
+	Tệp đã gửi rồi thì vẫn kèm được: nhà cung cấp hay xin lại."""
+	giu = []
+	for k in sorted(_khoa_gui(c, UNC, u) for u in cac):
+		cu, cap = _khoa_dong(DT_VIEC, k, c.chu), {"gui_tt": T.DANG_GUI, "gui_luc": now_datetime(), "trang_thai": T.XONG}
+		if cu and cu.gui_tt in (T.DANG_GUI, T.CHUA_RO):
+			frappe.throw("Uỷ nhiệm chi này đang gửi hoặc chưa rõ đã tới chưa. Mở Zalo kiểm lại, hoặc bỏ tích gửi kèm.")
+		if cu and cu.gui_tt:
+			continue
+		if cu:
+			_luu(DT_VIEC, k, cap)
+		else:
+			try:
+				_them(DT_VIEC, k, dict(cap, chu=c.chu, chat=chat, loai=GUI, luc=now_datetime(), kin=""))
+			except frappe.DuplicateEntryError:
+				frappe.db.rollback()
+				frappe.throw("Uỷ nhiệm chi này đang gửi.")
+		giu.append(k)
+	return giu
