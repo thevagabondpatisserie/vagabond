@@ -70,7 +70,7 @@ def _mon_phieu(ngay):
 
 def lap_mon():
 	"""Soạn món phải ghi, bánh chỉ đếm số, món không cần ghi của từng bếp hôm nay. Phiếu tới thêm trong ngày thì soạn lại, từ 17 giờ thì thôi."""
-	from vagabond import giay_bep
+	from vagabond import can_ba_lan, giay_bep
 
 	bay, moi = now_datetime(), cac_bep()
 	nay = bay.date()
@@ -82,6 +82,9 @@ def lap_mon():
 	ghi = [{"ma": x["ma"], "ten": T.ten_gon(x["ten"].split(" (bán thành phẩm, chưa")[0]) + " (chưa có công thức)", "moi": 1, "me": 0} for x in k["khong_mon"]]
 	ghi += [{"ma": b["ma"], "ten": T.ten_gon(b["ten"]), "moi": 0, "me": flt(b["can"]) / flt(b["me"]) if flt(b["me"]) else 0} for b in k["chac"]]
 	nho = [{"ma": b["ma"], "ten": T.ten_gon(b["ten"])} for b in k["nho"]]
+	# Món đã cân đủ 3 lần thì thôi đòi giấy, chuyển sang phần không cần ghi.
+	du = can_ba_lan.da_du([x["ma"] for x in ghi])
+	nho, ghi = nho + [{"ma": x["ma"], "ten": x["ten"]} for x in ghi if x["ma"] in du], [x for x in ghi if x["ma"] not in du]
 	banh = [{"ma": x["ma"], "ten": x["ten"]} for x in giay_bep._mon_so_lenh(k["mon"]) if x["ma"] not in chua]
 	cua = {m: T.ghep_bep(b, moi) for m, b in _bep_cua_mon({x["ma"] for x in ghi + nho + banh}).items()}
 	to = cac_to(min(T.dau_tuan(nay), nay - datetime.timedelta(days=1)), nay, moi) if moi else []
@@ -246,11 +249,13 @@ def danh_dau(ma=None, viec=None, ly_do=None):
 def quet():
 	if frappe.flags.get("vagabond_kiem_that"):
 		return
+	from vagabond import can_ba_lan
+
 	khoa = ("vgb_giay_nop:%s" % frappe.local.site)[:64]
 	if not cint((frappe.db.sql("select get_lock(%s, 0)", (khoa,)) or [[0]])[0][0]):
 		return
 	try:
-		for viec in (khop_gan_day, lap_mon, nhac):
+		for viec in (khop_gan_day, lap_mon, nhac, can_ba_lan.doc_giay):
 			try:
 				viec()
 				frappe.db.commit()

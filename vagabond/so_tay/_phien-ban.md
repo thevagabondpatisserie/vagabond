@@ -11,6 +11,16 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1343
+- Bán thành phẩm chỉ cân 3 lần
+- In giấy cho bếp
+- In thành bộ theo bánh
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+Mới: Mỗi bán thành phẩm chỉ cân 3 lần, ở 3 ngày khác nhau. Phiếu ghi sẵn Lần cân 1, 2 hay 3 trên 3. | Bán thành phẩm chỉ cân 3 lần
+Mới: Món đã đủ 3 lần thì hệ thống tự thôi in phiếu cân và thôi đòi giấy. | Bán thành phẩm chỉ cân 3 lần
+Mới: Màn In giấy cho bếp có nút Tiến độ cân 3 lần, xem món nào đủ, món nào còn thiếu, số trung bình một mẻ. | Bán thành phẩm chỉ cân 3 lần
+Việc Bếp / Kho: Cân ngày nào thì ghi đủ ô ★ bằng gram. Bỏ trống ô này thì lần cân không được tính, phải cân lại. Món không còn phiếu nghĩa là đã đủ, cứ làm theo công thức. | Bán thành phẩm chỉ cân 3 lần
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

@@ -976,3 +976,10 @@
 ## Đổi cách trả của đơn đã lên (cùng lời anh Việt 31/12/2026, v1313)
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
+
+## Bán thành phẩm chỉ cân 3 lần rồi thôi in phiếu (anh Việt 01/01/2027, v1343)
+- Nguyên văn: "chỉ cần cân 3 lần thôi là lấy số trung bình để dùng được rồi" và "cái số nào của bán thành phẩm nào dùng chung mà đã xong rồi thì em đừng cho in nữa".
+- Một lần cân là một NGÀY có số ô ★ (gram dùng được), quy về một mẻ. Nhiều tờ cùng ngày là một lần, lấy tờ sau. Ô ★ trống thì không tính.
+- Đủ 3 lần: thôi in phiếu ở mọi cửa (in riêng, in theo phiếu, in bộ), thôi đòi giấy ở Bảng thông báo. Cân lại từ đầu thì in trở lại. Mousse, cheesecake vẫn in ô số cái vì Kiểm bánh cần.
+- Số trung bình KHÔNG tự ghi vào công thức, người có quyền xem rồi mới sửa.
+- Một nguồn `can_ba_lan.da_can`, luật tính ở `can_ba_lan_thuan.py`. Ca chốt `thu_can_ba_lan_1343` (khung và bench).

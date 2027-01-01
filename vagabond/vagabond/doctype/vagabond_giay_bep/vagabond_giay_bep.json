@@ -12,7 +12,8 @@
   "kq",
   "khoa",
   "anh",
-  "xong"
+  "xong",
+  "can_doc"
  ],
  "fields": [
   {
@@ -68,11 +69,18 @@
    "label": "Dòng đã ghi",
    "read_only": 1,
    "ignore_xss_filter": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "can_doc",
+   "fieldtype": "Int",
+   "label": "Đã đọc số cân (1 xong, âm là số lần hỏng)",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 17:30:00.000000",
+ "modified": "2027-01-01 11:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Giay Bep",

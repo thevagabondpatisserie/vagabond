@@ -1940,7 +1940,7 @@ Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, 
 
 **Lưu ý**
 - Danh sách tự soạn từ phiếu Yêu cầu sản xuất đã gửi. Mỗi món ghi một lần một tuần, từ thứ Hai tới thứ Bảy, mỗi bếp tối đa 15 món một ngày.
-- Món cần dưới 30% một mẻ thì không bắt ghi.
+- Món cần dưới 30% một mẻ, món đã cân đủ 3 lần: không bắt ghi.
 - Phiếu gửi từ 17 giờ là việc của ngày mai.
 - Viết tên món đúng như trên bảng, tiếng Anh hay tiếng Việt đều được. Tên giống hai món thì hệ thống không đoán, quản lý bếp đánh dấu tay.
 - Một ngày đủ giấy khi mọi món phải ghi được nộp trước 12 giờ trưa hôm sau.

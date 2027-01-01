@@ -145,20 +145,20 @@ def _danh_muc_ma_chung():
 	la("không có mã gom thì giữ nguyên", g.gom_ma_chung(ds[:2], {}, {}), ds[:2])
 
 
-@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật mỗi mẻ một tờ, số công thức đúng")
+@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật 3 lần cân, số công thức đúng")
 def _in_san():
 	h = g.html_can_me_in_san(BTP, 3)
 	la("2 món x 3 tờ", h.count('<div class="trang">'), 6)
 	la("ô Nhập kho nào mỗi tờ", h.count('<td class="n">Nhập kho nào</td>'), 6)
 	la("ô Bếp mỗi tờ", h.count('<td class="n">Bếp</td>'), 6)
-	dung("luật mỗi mẻ một tờ", "Mỗi mẻ BTP làm là một tờ" in h)
-	dung("bỏ ô Lần cân", "Lần cân" not in h)
+	la("luật 3 lần cân ở mọi tờ, hết câu mỗi mẻ một tờ", (h.count("Mỗi món chỉ cân 3 lần"), "Mỗi mẻ BTP làm là một tờ" in h), (6, False))
+	la("đầu tờ ghi đang cân lần mấy", [h.count("<b>Lần cân %d trên 3</b>" % i) for i in (1, 2, 3)], [2, 2, 2])
 	dung("số công thức", ">400 gram<" in h and ">1.584,5 gram<" in h and ">0,23 quả<" in h)
 	dung("dòng BTP ghi mã", "Almond sponge <small>(mã BTPB90002)</small>" in h)
 	dung("tên nguyên liệu gọn", ">Bột mì số 8<" in h)
 	dung("thoát tên", "&lt;Mứt&gt;" in h and "<Mứt>" not in h)
 	la("mã in to đủ", h.count('<span class="mato">BTPB90001</span>'), 3)
-	la("kẹp số tờ trên 7", g.html_can_me_in_san(BTP[:1], 9).count('<div class="trang">'), 7)
+	la("không in quá 3 tờ cân một món", g.html_can_me_in_san(BTP[:1], 9).count('<div class="trang">'), 3)
 	la("số tờ 0 thành 1", g.html_can_me_in_san(BTP[:1], 0).count('<div class="trang">'), 1)
 	la("gọi in một lần", h.count("window.print()"), 1)
 
@@ -185,14 +185,15 @@ def _me_cong_thuc_1048():
 	h = _in(me=1220.5, dvt="Gram")
 	hang = h[h.index("★ Cân phần dùng được"):]
 	hang = hang[:hang.index("</tr>")]
-	dung("số công thức nằm đúng ô ★", "Công thức: <b>1.220,5 gram</b>" in hang)
+	dung("số công thức nằm đúng ô ★", "Công thức một mẻ: <b>1.220,5 gram</b>" in hang)
+	dung("nhiều mẻ thì ghi tổng", "Làm nhiều mẻ thì ghi tổng" in hang)
 	dung("bỏ số ví dụ để không lẫn", "vd 3.450" not in hang)
 	dung("nhắc ghi số cân thật", "ghi số cân thật bên dưới" in hang)
-	la("chỉ in một lần, không thêm dòng", (h.count("Công thức: <b>"), h.count("MỘT MẺ RA ĐƯỢC")), (1, 1))
+	la("chỉ in một lần, không thêm dòng", (h.count("Công thức một mẻ: <b>"), h.count("★ Cân phần dùng được")), (1, 1))
 	for ten, them in (("không có số", {}), ("số 0", {"me": 0, "dvt": "Gram"}), ("số trống", {"me": None}), ("đếm cái", {"me": 6, "dvt": "PCS"})):
 		h = _in(**them)
-		dung(ten + ": giữ ô cũ", "Công thức: <b>" not in h and "vd 3.450" in h)
-	dung("phiếu trống không đổi", "Công thức: <b>" not in g.html_can_me_trong(1))
+		dung(ten + ": giữ ô cũ", "Công thức một mẻ: <b>" not in h and "vd 3.450" in h)
+	dung("phiếu trống không đổi", "Công thức một mẻ: <b>" not in g.html_can_me_trong(1))
 
 
 @ca("v929 bốn mẫu tĩnh có ô vàng bắt buộc và gọi in đúng một lần")
@@ -375,7 +376,7 @@ def _den_trang_975():
 	la("đủ các size bếp dùng (anh Việt 22/12: 12, 14, 16...)", g.CAC_SIZE, ("12", "14", "16", "18", "20"))
 	for ten in ("cân mẻ trống", "cân mẻ in sẵn"):
 		h = to[ten]
-		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC"), 1)
+		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được"), 1)
 		dung(ten + ": dặn chỉ sử dụng đơn vị gram, không ghi số cái", "Chỉ sử dụng đơn vị gram, không ghi số cái" in h and "<b>đơn vị gram</b> cho phần dùng được" in h)
 		dung(ten + ": đơn vị viết đủ chữ gram, không còn chữ g đứng riêng", '<td class="dv">g</td>' not in h and "(g)" not in h and '<td class="dv">gram</td>' in h)
 		dung(ten + ": dặn phần bỏ đi không có ghi 0", "Không có thì ghi 0" in h)

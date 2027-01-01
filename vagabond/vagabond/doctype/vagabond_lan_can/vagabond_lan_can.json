@@ -1,0 +1,113 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2027-01-01 11:30:00.000000",
+ "description": "Mỗi dòng một lần cân bán thành phẩm đọc từ giấy bếp hoặc ghi tay. Đủ 3 ngày thì thôi in phiếu. Xem ở màn In giấy cho bếp, Tiến độ cân 3 lần.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ma",
+  "ten",
+  "ngay",
+  "me",
+  "ra",
+  "mot_me",
+  "chua",
+  "dong",
+  "giay",
+  "nguoi",
+  "huy",
+  "khoa"
+ ],
+ "fields": [
+  {
+   "fieldname": "ma",
+   "fieldtype": "Data",
+   "label": "Mã bán thành phẩm",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày cân",
+   "read_only": 1
+  },
+  {
+   "fieldname": "me",
+   "fieldtype": "Float",
+   "label": "Làm mấy mẻ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ra",
+   "fieldtype": "Float",
+   "label": "Ô ★ (gram)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mot_me",
+   "fieldtype": "Float",
+   "label": "Một mẻ ra (gram)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chua",
+   "fieldtype": "Data",
+   "label": "Vì sao chưa tính",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Long Text",
+   "label": "Nguyên liệu cân được",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "giay",
+   "fieldtype": "Data",
+   "label": "Giấy bếp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Người ghi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "huy",
+   "fieldtype": "Check",
+   "label": "Đã bỏ, cân lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "read_only": 1,
+   "unique": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 11:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Lan Can",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
