@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Máy soạn thêm bốn loại khoản trên màn Sao kê chưa có chứng từ (anh Việt chọn 30/12/2026).
+"""Máy soạn thêm các loại khoản trên màn Sao kê chưa có chứng từ (anh Việt chọn 30/12/2026).
 
 Anh Việt: "Lên kế hoạch cho máy chạy hết mấy cái này đi", rồi chọn "Một lượt này, rồi xem lại": máy
 ghi các khoản đang tồn khớp chắc, anh xem kết quả rồi mới quyết có cho chạy hằng ngày không. Nên tệp
 này KHÔNG có lịch chạy nào: máy soạn sẵn, người có quyền ghi sổ bấm nút Duyệt sẵn có của màn (một
 khoản, hay cả loạt), máy làm trọn phần còn lại.
 
-Bốn loại, trường `cach` của dòng:
+Các loại, trường `cach` của dòng:
 - "lo":    tiền ra mang mã lô chi: chạy lo_chi.ghi_nhan_khop (đủ điều kiện cũ: giám đốc duyệt, UNC).
 - "ho_so": tiền ra mang mã đúng một hồ sơ APP đã duyệt: chạy tu_ghi_nhan_app (đủ điều kiện cũ).
 - "the":   thẻ Visa MB trừ thẳng tài khoản, ngoài Meta: Nợ tài khoản mà MỌI lần ghi sổ trước của cùng
@@ -16,6 +16,12 @@ Bốn loại, trường `cach` của dòng:
 - "thu":   tiền vào ghi số hoá đơn, đúng một hoá đơn bán còn nợ đúng số tiền đó: lập phiếu thu NHÁP.
            Không ghi sổ: luật 28/09/2026 đòi uỷ nhiệm chi khách gửi.
 
+- "phi_nh": phí ngân hàng trừ thẳng (MB, số tham chiếu CHG...): Nợ 331 chính ngân hàng đó / Có tài khoản
+           ngân hàng. Ngân hàng xuất hoá đơn riêng, chi phí vào sổ theo hoá đơn, nên không ghi chi phí ở
+           đây. Phí của lần quẹt thẻ Visa cũng vậy. Nhà cung cấp lấy từ các lần kế toán đã ghi.
+- "hd_mua": tiền ra chưa rõ nội dung, đúng số còn nợ của DUY NHẤT một hoá đơn mua: Nợ 331 hoá đơn đó / Có ngân hàng.
+- "gan":   đã có đúng một bút toán ghi tay đúng số tiền, chưa gắn sao kê: bấm Duyệt là gắn, không lập thêm.
+
 Không chắc thì không soạn, để người xem. Không sửa chứng từ cũ, không ghi vào kỳ đã khoá sổ.
 """
 
@@ -24,6 +30,10 @@ import re
 CACH_RIENG = ("lo", "ho_so")  # hai cách tự quản điểm lưu và lưu từng hồ sơ, không bọc thêm điểm lưu
 TY_LE_PHI = 0.1
 SO_NGAY_TRUNG = 45
+SO_NGAY_GAN = 10
+SO_NGAY_HD_GAN, SO_NGAY_HD = 3, 90
+TIEN_HD_NHO = 100000
+VIEC_DUYET = "Máy đã soạn sẵn. Kế toán kiểm rồi bấm Duyệt và ghi sổ."
 TK_PHAN_MEM, TK_CHO_HOA_DON, TK_LAI = "6417", "3311", "515"
 # Phần mềm trả bằng thẻ, cùng loại với Anthropic, Frappe Cloud đã ghi 6417.
 _RE_PHAN_MEM = re.compile(r"\b(OPENAI|GOOGLE|ANTHROPIC|FRAPPE|CANVA|FIGMA|ADOBE|MICROSOFT|CLOUDFLARE|GITHUB)\b", re.I)
@@ -113,6 +123,73 @@ def chung_tu_trung(ds, tien, ngay, tk_chi):
 		if abs(con - _f(tien)) < 1 or (con > _f(tien) and tk_chi in (d.get("tk_no") or ())):
 			return d["ma"]
 	return ""
+
+
+def _lech(a, b):
+	"""Số ngày từ a tới b. THUẦN."""
+	from datetime import date
+
+	x, y = [date(*map(int, str(s)[:10].split("-"))).toordinal() for s in (a, b)]
+	return y - x
+
+
+def but_toan_gan_duoc(ds, tien, ngay):
+	"""Bút toán đã ghi sổ DUY NHẤT đúng bằng khoản này, gần ngày, thì gắn được luôn; "" là không. THUẦN.
+
+	Đếm trên mọi chứng từ cùng số trong SO_NGAY_TRUNG ngày, cả bản nháp và phiếu chi: có hai tờ là không đoán."""
+	dat = [d for d in ds or [] if abs(_f(d.get("con")) - _f(tien)) < 0.5 and abs(_lech(d["ngay"], ngay)) <= SO_NGAY_TRUNG]
+	if len(dat) != 1 or not dat[0].get("gan_duoc") or abs(_lech(dat[0]["ngay"], ngay)) > SO_NGAY_GAN:
+		return ""
+	return dat[0]["ma"]
+
+
+_RE_REF_PHI = re.compile(r"^CHG\d{5}[A-Z0-9]{3,}$", re.I)
+
+
+def la_phi_ngan_hang(ref):
+	"""Số tham chiếu của khoản phí MB trừ thẳng ("CHG26001ABC2D"), tiền phí và thuế là hai dòng cùng số. THUẦN."""
+	return bool(_RE_REF_PHI.match(str(ref or "").strip()))
+
+
+def hoa_don_phi(ds, ngay, tien):
+	"""Hoá đơn của ngân hàng mà khoản phí này trả, "" khi chưa về hay có từ hai. THUẦN.
+
+	Ngân hàng xuất hoá đơn trong ngày trừ phí hoặc vài ngày sau, một hoá đơn có thể gộp nhiều khoản phí của
+	ngày. ds: [{"name", "ngay", "con_no"}]. Hoá đơn cùng ngày đứng trước."""
+	dat = [d for d in ds or [] if 0 <= _lech(ngay, d["ngay"]) <= SO_NGAY_HD_GAN and _f(d["con_no"]) >= _f(tien) - 0.5]
+	cung = [d for d in dat if not _lech(ngay, d["ngay"])]
+	dat = cung or dat
+	return dat[0]["name"] if len(dat) == 1 else ""
+
+
+CHU_TEN_CHUNG = {"cong", "ty", "tnhh", "cp", "co", "phan", "mtv", "mot", "thanh", "vien", "thuong", "mai", "dich", "vu", "san", "xuat",
+	"viet", "nam", "va", "hai", "ho", "kinh", "doanh", "cua", "hang", "chi", "nhanh", "xuat", "nhap", "khau", "dau", "tu", "phat", "trien"}
+
+
+def _lien(s):
+	from vagabond.danh_muc import chuan_ten
+
+	return chuan_ten(s).split()
+
+
+def hoa_don_mua_khop(ds, mo_ta, tien, ngay):
+	"""(hoá đơn mua khoản này trả, chắc hay không), (None, False) khi không có. THUẦN.
+
+	ds: MỌI hoá đơn mua còn nợ đúng số tiền này, không lọc ngày: có từ hai tờ cùng số là không đoán. Chắc khi
+	hoá đơn cách khoản chi tối đa SO_NGAY_HD_GAN ngày, hoặc nội dung ghi số hoá đơn hay tên nhà cung cấp. Không
+	chắc thì chỉ nhắc tên hoá đơn cho kế toán xem. Khoản nhỏ thì số tiền trùng nhau nhiều, không xét."""
+	dat = [d for d in ds or [] if abs(_f(d.get("con_no")) - _f(tien)) < 0.5]
+	if _f(tien) < TIEN_HD_NHO or len(dat) != 1:
+		return None, False
+	d = dat[0]
+	n = _lech(d["ngay"], ngay)
+	if not -SO_NGAY_HD_GAN <= n <= SO_NGAY_HD:
+		return None, False
+	chu = _lien(mo_ta)
+	so = re.sub(r"\D", "", str(d.get("so") or "")).lstrip("0")
+	ten = "".join([x for x in _lien(d.get("ten_ncc")) if x not in CHU_TEN_CHUNG][:2])
+	return d, bool(abs(n) <= SO_NGAY_HD_GAN or (len(so) >= 4 and so in {x.lstrip("0") for x in chu})
+		or (len(ten) >= 5 and ten in "".join(x for x in chu if x not in CHU_TEN_CHUNG)))
 
 
 _RE_SO_HD = re.compile(r"\b(?:VAT|HDDT|HD|HOA\s*DON|INVOICE|INV)\s*(?:SO|NO)?[\s.:#\-]*0*(\d{1,8})\b", re.I)
@@ -240,12 +317,13 @@ def _chua_gan(tk, chieu="ra"):
 		where p.payment_document = '{0}' and p.payment_entry = x.name)""" % ("withdrawal" if ra_ else "deposit")
 	huy = lambda dt: "ifnull(x.vgb_huy, 0) = 0" if frappe.db.has_column(dt, "vgb_huy") else "1 = 1"  # nháp đã huỷ mềm không tính
 	ra = []
-	for r in frappe.db.sql("""select x.name ma, x.posting_date ngay, sum(a.""" + cot + """) co, """ + da.format("Journal Entry") + """ gan
+	for r in frappe.db.sql("""select x.name ma, x.docstatus, x.posting_date ngay, sum(a.""" + cot + """) co, """ + da.format("Journal Entry") + """ gan
 		from `tabJournal Entry` x join `tabJournal Entry Account` a on a.parent = x.name
 		where x.docstatus < 2 and """ + huy("Journal Entry") + """ and x.posting_date >= %(moc)s and a.account = %(tk)s
-		and a.""" + cot + """ > 0 group by x.name, x.posting_date""", {"tk": tk, "moc": MOC_NHAC}, as_dict=True):
+		and a.""" + cot + """ > 0 group by x.name, x.docstatus, x.posting_date""", {"tk": tk, "moc": MOC_NHAC}, as_dict=True):
 		if flt(r.co) - flt(r.gan) >= 0.5:
-			ra.append({"ma": r.ma, "ngay": str(r.ngay), "con": flt(r.co) - flt(r.gan), "tk_no": set()})
+			ra.append({"ma": r.ma, "ngay": str(r.ngay), "con": flt(r.co) - flt(r.gan), "tk_no": set(),
+				"gan_duoc": 1 if r.docstatus == 1 else 0})
 	if ra:
 		theo = {d["ma"]: d for d in ra}
 		for r in frappe.get_all("Journal Entry Account", filters={"parent": ["in", list(theo)], "parenttype": "Journal Entry",
@@ -262,11 +340,113 @@ def _chua_gan(tk, chieu="ra"):
 def _nghi_trung(r, cho, tk_doi=""):
 	"""Có chứng từ ghi tay chưa gắn sao kê có thể đã là khoản này thì ghi việc cần làm, trả True. Một chỗ
 	cho mọi cách tự sinh chứng từ (thẻ, lãi, phiếu thu)."""
-	ma = chung_tu_trung(_nho(cho, ("chua_gan", r["tk"], r["chieu"]), lambda: _chua_gan(r["tk"], r["chieu"])), r["tien"], r["ngay"], tk_doi)
+	ds = _nho(cho, ("chua_gan", r["tk"], r["chieu"]), lambda: _chua_gan(r["tk"], r["chieu"]))
+	bt = but_toan_gan_duoc(ds, r["tien"], r["ngay"]) if r["chieu"] == "ra" else ""
+	if bt and _gan_duoc(r, bt):
+		r.update(cach="gan", may_soan=1, but_toan=bt, soan=[], nghi_trung=bt,
+			may_viec="Bút toán %s đã ghi sổ đúng khoản này, chỉ còn thiếu bước gắn sao kê. Máy gắn vào bút toán đó, không lập thêm." % bt)
+		r["viec"] = r["may_viec"]
+		return True
+	ma = chung_tu_trung(ds, r["tien"], r["ngay"], tk_doi)
 	if ma:
 		r["nghi_trung"] = ma
 		r["viec"] = "Chứng từ %s có thể đã ghi khoản này mà chưa gắn sao kê. Mở chứng từ đó, bấm Gắn sao kê." % ma
 	return bool(ma)
+
+
+def _gan_duoc(r, ma):
+	"""Gắn dòng này vào bút toán ma có chắc không: không dòng sao kê nào khác cùng tài khoản, cùng số tiền
+	đang chờ (hai lần chi giống nhau thì người chọn), và bút toán không do luồng khác giữ."""
+	from vagabond import but_toan_sao_ke as bsk
+	from vagabond.tien_chua_chung_tu import MOC_NHAC
+
+	khac = frappe.db.sql("""select count(*) from `tabBank Transaction` b join `tabBank Account` a on a.name = b.bank_account
+		where a.account = %s and b.docstatus = 1 and b.withdrawal > 0 and b.date >= %s and b.name != %s
+		and abs(ifnull(b.unallocated_amount, b.withdrawal) - %s) < 0.5""", (r["tk"], MOC_NHAC, r["name"], flt(r["tien"])))[0][0]
+	return not khac and not bsk._giu_bo(frappe.get_doc("Journal Entry", ma))
+
+
+def ncc_phi(tk):
+	"""{"tk", "ncc"}: tài khoản phải trả và nhà cung cấp (chính ngân hàng) của phí trừ trên tài khoản ngân hàng
+	này, theo các khoản phí MB kế toán đã ghi. Chưa có lần nào, hay ghi nhiều nơi, thì None.
+
+	MỘT nguồn cho phí ngân hàng, phí thẻ Visa ngoài Meta và phí thẻ trong bút toán Chi phí Meta."""
+	ds = frappe.db.sql("""select distinct a.account, a.party from `tabBank Transaction Payments` p
+		join `tabBank Transaction` b on b.name = p.parent and b.docstatus = 1 and b.withdrawal > 0
+		join `tabBank Account` ba on ba.name = b.bank_account and ba.account = %s
+		join `tabJournal Entry` j on j.name = p.payment_entry and j.docstatus = 1
+		join `tabJournal Entry Account` a on a.parent = j.name and a.party_type = 'Supplier' and a.debit_in_account_currency > 0
+		where p.payment_document = 'Journal Entry' and b.reference_number regexp '^CHG[0-9]{5}'""", (tk,), as_dict=True)
+	return {"tk": ds[0].account, "ncc": ds[0].party} if len(ds) == 1 and ds[0].party else None
+
+
+def _hoa_don_ncc(cty, ncc):
+	return [{"name": d.name, "ngay": str(d.bill_date or d.posting_date), "con_no": flt(d.con_no)} for d in frappe.get_all("Purchase Invoice",
+		filters={"docstatus": 1, "is_return": 0, "company": cty, "supplier": ncc, "outstanding_amount": [">", 0]},
+		fields=["name", "bill_date", "posting_date", "outstanding_amount as con_no"], limit_page_length=0)]
+
+
+def _dong_ncc(r, tk, ncc, hd):
+	from vagabond import but_toan as bt
+
+	a = frappe.db.get_value("Account", tk, ["account_number", "account_name"], as_dict=True) or {}
+	t = round(flt(r["tien"]))
+	return [{"tk": tk, "no": t, "co": 0, "ncc": ncc, "hoa_don": hd,
+			"nhan": "%s · %s" % (bt.nhan_tk(a.get("account_number"), a.get("account_name")) or tk, ncc)},
+		{"tk": r["tk"], "no": 0, "co": t, "nhan": r["nhan_ngan_hang"]}]
+
+
+def _soan_phi(r, cty, cho, cach, ten):
+	"""Phí ngân hàng trừ thẳng. Trả False khi chưa biết nhà cung cấp, để nơi gọi đi đường khác."""
+	n = _nho(cho, ("ncc_phi", r["tk"]), lambda: ncc_phi(r["tk"])) if r.get("tk") else None
+	if not n:
+		return False
+	if _nghi_trung(r, cho):
+		return True
+	hd = hoa_don_phi(_hoa_don_ncc(cty, n["ncc"]), r["ngay"], r["tien"])
+	r.update(cach=cach, may_soan=1, viec=VIEC_DUYET, soan=_dong_ncc(r, n["tk"], n["ncc"], hd),
+		may_viec="%s. %s" % (ten, "Cấn vào hoá đơn %s của ngân hàng." % hd if hd
+			else "Chờ hoá đơn của ngân hàng, chi phí vào sổ theo hoá đơn đó."))
+	return True
+
+
+def _hoa_don_mua(cty, tien, trong=None):
+	"""Hoá đơn mua còn nợ đúng số tiền này. trong: chỉ xét các tên này (ca kiểm)."""
+	loc = {"docstatus": 1, "is_return": 0, "company": cty, "outstanding_amount": ["between", [flt(tien) - 0.5, flt(tien) + 0.5]]}
+	if trong is not None:
+		loc["name"] = ["in", list(trong) or [""]]
+	return [dict(d, ngay=str(d.bill_date or d.posting_date)) for d in frappe.get_all("Purchase Invoice", filters=loc, fields=["name", "supplier as ncc",
+		"supplier_name as ten_ncc", "bill_no as so", "bill_date", "posting_date", "credit_to as tk",
+		"outstanding_amount as con_no"], limit_page_length=0)]
+
+
+def _hd_dang_giu(ten):
+	"""Hoá đơn đang nằm trong hồ sơ thanh toán hay đợt chi khác: trả ở đường đó, không ghi ở đây."""
+	from vagabond import du_chi
+
+	return bool(du_chi._dang_giu([ten])) or bool(du_chi._hd_trong_dot_khac("", [ten]))
+
+
+def _soan_khac(r, cty, cho, ref):
+	"""Tiền ra chưa rõ nội dung: bút toán có sẵn, phí ngân hàng, hoá đơn mua. Không khớp thì giữ nguyên."""
+	if not r.get("tk"):
+		return
+	if la_phi_ngan_hang(ref):
+		if not _soan_phi(r, cty, cho, "phi_nh", "Phí ngân hàng, số tham chiếu %s" % ref) and not _nghi_trung(r, cho):
+			r["viec"] = ("Phí ngân hàng trừ thẳng. Kế toán lập bút toán Nợ 331 chọn nhà cung cấp là ngân hàng, Có tài khoản "
+				"ngân hàng, rồi gắn sao kê. Lần sau máy soạn sẵn.")
+		return
+	if _nghi_trung(r, cho):
+		return
+	d, chac = hoa_don_mua_khop(_hoa_don_mua(cty, r["tien"]), r["mo_ta"], r["tien"], r["ngay"])
+	if not d or _hd_dang_giu(d["name"]):
+		return
+	ten = "%s số %s của %s" % (d["name"], d.get("so") or "(chưa có)", d.get("ten_ncc") or d["ncc"])
+	if not chac:
+		r["viec"] = "Có thể là tiền trả hoá đơn %s, đúng số còn nợ. Kế toán kiểm rồi lập bút toán." % ten
+		return
+	r.update(cach="hd_mua", may_soan=1, viec=VIEC_DUYET, hoa_don=d["name"], soan=_dong_ncc(r, d["tk"], d["ncc"], d["name"]),
+		may_viec="Đúng số còn nợ của duy nhất hoá đơn %s, ngày %s." % (ten, "/".join(reversed(d["ngay"][:10].split("-")))))
 
 
 def _tk_chi_duoc(cty, tk):
@@ -285,6 +465,8 @@ def _soan_the(r, cty, cho):
 	so = _nho(cho, ("the_mb", cty), lambda: _so_the(cty))
 	khoa = so["loai"].get(r["name"])
 	if not khoa or not r.get("tk"):
+		return
+	if khoa[1] == "phi" and _soan_phi(r, cty, cho, "the", "Phí ngân hàng của giao dịch thẻ %s" % khoa[0]):
 		return
 	tk = tk_theo_lan_truoc(so["lich"], khoa)
 	co = cac_tk_lan_truoc(so["lich"], khoa)
@@ -422,6 +604,8 @@ def bo_sung(r, cty, cho, ref=""):
 			_soan_the(r, cty, cho)
 		elif r["nhom"] == "ncc":
 			_soan_ho_so(r, cho)
+		elif r["nhom"] == "khac":
+			_soan_khac(r, cty, cho, ref)
 	elif r["nhom"] == "khac" and la_lai_tien_gui(r["mo_ta"]):
 		_soan_lai(r, cty, cho)
 	elif r["nhom"] == "khac":
@@ -467,15 +651,39 @@ def ghi_thu(g, r):
 	return {"ok": 1, "ma": kq["pe"], "nhan": cau, "loi_nhan": cau + "."}
 
 
+def ghi_gan(g, r):
+	"""Bút toán kế toán đã ghi sổ: chỉ gắn dòng sao kê, không đổi sổ cái. Mọi phép kiểm nằm ở but_toan_sao_ke.gan."""
+	import json
+
+	from vagabond import but_toan_sao_ke as bsk
+
+	bsk.gan(r["but_toan"], r["tk"], json.dumps([{"name": g.name, "phan_bo": flt(r["tien"])}]))
+	cau = "Đã gắn vào bút toán %s có sẵn, không lập thêm" % r["but_toan"]
+	return {"ok": 1, "ma": r["but_toan"], "nhan": cau, "loi_nhan": cau + "."}
+
+
+def _khoa_hoa_don(soan):
+	"""Khoá hoá đơn mua rồi đọc lại số còn nợ: hai khoản cùng trả một hoá đơn thì người sau dừng ở đây."""
+	for x in soan:
+		if x.get("hoa_don"):
+			con = frappe.db.sql("select outstanding_amount from `tabPurchase Invoice` where name = %s and docstatus = 1 for update", (x["hoa_don"],))
+			if not con or flt(con[0][0]) < flt(x["no"]) - 0.5:
+				frappe.throw("Hoá đơn %s vừa được trả ở chứng từ khác. Tải lại màn Sao kê chưa có chứng từ." % x["hoa_don"])
+
+
+LOAI_GHI = {"lai": "Lãi tiền gửi", "phi_nh": "Phí ngân hàng trừ thẳng tài khoản", "hd_mua": "Trả hoá đơn mua"}
+
+
 def ghi_the(g, r):
-	"""Bút toán hai dòng máy soạn: chi thẻ Visa trừ thẳng tài khoản, lãi tiền gửi. Gọi sau khoá dòng, trong điểm lưu của lượt."""
+	"""Bút toán hai dòng máy soạn: thẻ Visa trừ thẳng tài khoản, lãi tiền gửi, phí ngân hàng, trả hoá đơn mua. Gọi sau khoá dòng, trong điểm lưu của lượt."""
 	import json
 
 	from vagabond import but_toan_nhap as BN
 	from vagabond import but_toan_sao_ke as bsk
 
 	BN.chan_khoa_so(g.date)
-	loai = "Lãi tiền gửi" if r["cach"] == "lai" else "Chi bằng thẻ Visa trừ thẳng tài khoản"
+	_khoa_hoa_don(r["soan"])
+	loai = LOAI_GHI.get(r["cach"]) or "Chi bằng thẻ Visa trừ thẳng tài khoản"
 	cty = frappe.db.get_value("Account", r["tk"], "company")
 	cc = frappe.db.get_value("Company", cty, "cost_center")
 	je = frappe.get_doc({
@@ -483,7 +691,8 @@ def ghi_the(g, r):
 		"cheque_no": g.name, "cheque_date": g.date,
 		"user_remark": ("%s, sao kê ngày %s. %s %s" % (loai, g.date, r["may_viec"], (g.description or "").strip()))[:500],
 		"accounts": [{"account": x["tk"], "debit_in_account_currency": flt(x["no"]), "credit_in_account_currency": flt(x["co"]),
-			"cost_center": cc} for x in r["soan"]],
+			"cost_center": cc, **({"party_type": "Supplier", "party": x["ncc"]} if x.get("ncc") else {}),
+			**({"reference_type": "Purchase Invoice", "reference_name": x["hoa_don"]} if x.get("hoa_don") else {})} for x in r["soan"]],
 	})
 	je.flags.ignore_permissions = True
 	je.insert(ignore_permissions=True)

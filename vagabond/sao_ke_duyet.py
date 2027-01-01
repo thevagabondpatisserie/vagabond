@@ -265,9 +265,11 @@ def _duyet_doi_tac(giao_dich):
 	if flt(g.withdrawal) > 0:
 		_kiem_dong_ra(g)
 		r = _dong_man(g)
-		if r.get("cach") == "the":
+		if r.get("cach") in ("the", "phi_nh", "hd_mua"):
 			return may_soan_sao_ke.ghi_the(g, r)
-		if r["nhom"] in ("the", "ncc") and not r.get("may_soan"):
+		if r.get("cach") == "gan":
+			return may_soan_sao_ke.ghi_gan(g, r)
+		if (r["nhom"] in ("the", "ncc") or r.get("nghi_trung")) and not r.get("may_soan"):
 			frappe.throw(r["viec"])
 		return _duyet_tra_no_the(g)
 	_kiem_dong_vao(g)

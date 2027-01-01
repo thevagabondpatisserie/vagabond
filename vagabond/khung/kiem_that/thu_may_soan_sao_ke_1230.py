@@ -107,11 +107,16 @@ def _the_visa():
 
 		nghi = _but_toan(cp, a.account, 1000000, "Chi quảng cáo ghi tay KIEM THAT 1230")
 		r = _man(moi)
-		dung("chứng từ ghi tay chưa gắn: dừng, chỉ đúng chứng từ", r["may_soan"] == 0 and nghi.name in r["viec"])
-		_nem("duyệt khi nghi trùng", lambda: skd.duyet_doi_tac(moi.name), "")
+		# v1348: đúng một bút toán đúng số tiền thì máy mời gắn vào bút toán đó, không soạn bút toán mới.
+		la("bút toán ghi tay chưa gắn: mời gắn đúng bút toán đó", (r.get("cach"), r.get("but_toan"), r["soan"]), ("gan", nghi.name, []))
+		gop = _but_toan(cp, a.account, 1000000, "Chi quảng cáo ghi tay lần hai KIEM THAT 1230")
+		r = _man(moi)
+		dung("hai bút toán cùng số: dừng, không đoán", r["may_soan"] == 0 and "có thể đã ghi" in r["viec"])
+		_nem("duyệt khi nghi trùng", lambda: skd.duyet_doi_tac(moi.name), "có thể đã ghi khoản này")
+		gop.cancel()
 		la("nghi trùng: không ghi", _so_bt(moi), 0)
 		nghi.cancel()
-		la("huỷ chứng từ đó thì soạn lại", _man(moi)["may_soan"], 1)
+		la("huỷ chứng từ đó thì soạn lại", _man(moi).get("cach"), "the")
 
 		with um.patch.object(frappe, "get_roles", lambda *x, **k: ["Accounts User"]):
 			_nem("người chỉ có quyền lập", lambda: skd.duyet_doi_tac(moi.name), "không có quyền")

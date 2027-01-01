@@ -334,10 +334,23 @@ def tom_tat(ds, dau):
 	lech = round(d + vao - ra - c, 2) if d is not None else 0.0
 	if dau["cuoi"] is not None and cot and abs(cot["cuoi"] - dau["cuoi"]) >= 1:
 		lech = lech or round(cot["cuoi"] - dau["cuoi"], 2)
-	return {"tu": min([dau["tu"]] * bool(dau["tu"]) + [min(ngay)]), "den": max(dau["den"], max(ngay)),
+	return {"tu_ky": dau["tu"] or min(ngay), "den_ky": dau["den"] or max(ngay), "tu": min([dau["tu"]] * bool(dau["tu"]) + [min(ngay)]), "den": max(dau["den"], max(ngay)),
 		"co_ky": 1 if dau["den"] else 0, "vao": vao, "ra": ra, "dau": d, "cuoi": c,
 		"can": 1 if kiem and abs(lech) < 1 and not (cot and cot["dut"]) else 0, "kiem_duoc": 1 if kiem else 0,
 		"lech_can": lech, "dut": (cot["dut"] if cot else [])[:5]}
+
+
+def kiem_bang_so(kq, g, so):
+	"""Tệp không có cột Số dư (MB Biz) tự nó chưa chứng minh được là đủ dòng. Nhưng khi MỌI dòng tệp khớp một-một
+	với giao dịch SePay báo và hai bên không dư khoản nào, thì đó là hai nguồn độc lập cùng nói đủ dòng. THUẦN.
+
+	Dòng sổ do chính màn này nhập từ sổ phụ (mã OCBSK-) không phải nguồn độc lập, có một dòng như vậy là không tính."""
+	from vagabond.nhap_sao_ke import TIEN_TO
+
+	if kq["kiem_duoc"] or kq["cuoi"] is None or g["thieu"] or g["thua"] or g["trung_tep"]:
+		return 0
+	khop = {x[1] for x in g["cap"] + g["lech_ngay"]}
+	return 1 if khop and not any(s["name"] in khop and str(s.get("tid") or "").startswith(TIEN_TO) for s in so) else 0
 
 
 def loi_chot(kq, hom_nay):
@@ -345,7 +358,7 @@ def loi_chot(kq, hom_nay):
 	if kq["cuoi"] is None:
 		return "Tệp không có số dư đầu hay cuối kỳ. Vui lòng tải bản sổ phụ có cột Số dư."
 	if not kq["kiem_duoc"]:
-		return "Tệp chỉ có một đầu số dư nên máy chưa kiểm được. Vui lòng tải bản có cột Số dư."
+		return "Tệp chỉ có một đầu số dư nên máy chưa tự kiểm được số dư cuối kỳ. Muốn chốt số dư thì tải bản có cột Số dư."
 	if not kq["can"]:
 		return "Số dư đầu cộng vào trừ ra chưa bằng số dư cuối: tệp đang thiếu dòng. Vui lòng tải lại đủ kỳ."
 	if kq["den"] >= str(hom_nay)[:10]:
@@ -448,7 +461,12 @@ def ghep_tep(tai_khoan, bang, ds):
 	kq = tom_tat(ds, dau_tep(bang))
 	so, bo = (nhap_sao_ke._dong_so(tai_khoan, ds, kq["tu"], kq["den"], da_huy=x) for x in (False, True))
 	huy = nhap_sao_ke.bo_da_huy(ds, [nhap_sao_ke.khoa_dong(d)[:120] for d in ds], {}, bo, so) if bo else {}
-	return kq, ghep(ds, so, kq["tu"], kq["den"], huy)
+	# Khoản sổ phụ không có chỉ tính trong kỳ ghi trên đầu tệp: MB xếp vài dòng cuối tháng trước vào tệp tháng này,
+	# lấy ngày sớm nhất của tệp thì cả ngày cuối tháng trước bị báo thừa.
+	g = ghep(ds, so, kq["tu_ky"], kq["den_ky"], huy)
+	if kiem_bang_so(kq, g, so):
+		kq.update(can=1, kiem_duoc=1, theo_sepay=1)
+	return kq, g
 
 
 def doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=True):
