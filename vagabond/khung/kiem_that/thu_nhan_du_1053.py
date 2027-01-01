@@ -4,7 +4,7 @@ qua insert() và submit() của ERPNext.
 1. Giao dư quá mức: phiếu nhập chỉ lấy phần đặt, kho và sổ cái chỉ tăng phần đặt; phần dư
    là đơn mua nháp. Thu mua bấm duyệt thì phần dư vào kho đúng một lần, bấm lại hay người
    thứ hai bấm cũng không nhập thêm. Bấm trả thì không có gì vào sổ.
-2. Máy tự nối hoá đơn với hai đợt giao đã hơn 60 ngày: đúng dòng phiếu, KHÔNG ghi sổ;
+2. Máy tự nối hoá đơn với hai đợt giao trong 30 ngày (v1337): đúng dòng phiếu, KHÔNG ghi sổ;
    Kế toán ghi sổ sau đó thì tài khoản hàng về chưa có hoá đơn tất toán đúng tiền.
 3. Hai chuyến giống hệt, hoá đơn nháp khác đang giữ phiếu, lệch tiền: máy không nối.
 4. Báo lệch đúng món, mỗi hoá đơn một lần. Bản vá tích tin chạy thật execute().
@@ -172,14 +172,14 @@ def _noi_vao(hd):
 	return sorted({d.purchase_receipt or "" for d in frappe.get_doc("Purchase Invoice", hd.name).items})
 
 
-@ca("v1053 thật: hoá đơn gộp hai đợt giao đã hơn 60 ngày được máy nối đúng dòng, không ghi sổ; Kế toán ghi sổ thì sổ cái tất toán đúng")
+@ca("v1053 thật: hoá đơn gộp hai đợt giao cách 28 và 15 ngày được máy nối đúng dòng, không ghi sổ; Kế toán ghi sổ thì sổ cái tất toán đúng")
 def _tu_noi():
 	ct = cong_ty()
 	kho, _tk = _kho_rieng(ct, "1053N")
 	ncc, a, b = _ncc(), _mon(), _mon()
 	ngay = add_days(today(), -5)
-	p1 = _pn(ct, ncc, kho, [(a, 300, 1000)], add_days(ngay, -71))
-	p2 = _pn(ct, ncc, kho, [(a, 200, 1000), (b, 50, 2000)], add_days(ngay, -62))
+	p1 = _pn(ct, ncc, kho, [(a, 300, 1000)], add_days(ngay, -28))
+	p2 = _pn(ct, ncc, kho, [(a, 200, 1000), (b, 50, 2000)], add_days(ngay, -15))
 	hd = _hd(ncc, [(a, 500, 1000), (b, 50, 2000)], ngay)
 	kq = cp.tu_noi([hd.name])
 	la("nối cả hai phiếu", [(x["hd"], sorted(x["phieu"])) for x in kq], [(hd.name, sorted([p1.name, p2.name]))])
@@ -250,7 +250,7 @@ def _ban_va():
 	loc = {"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}
 	that = {r.name: r.tin_nhan for r in frappe.get_all("Vagabond Kenh Zalo", filters=loc, fields=["name", "tin_nhan"], limit_page_length=0)}
 	ten = []
-	for i, tn in enumerate(("tm_yeu_cau_mua, tm_hang_ve_chua_hoa_don", "kho_nhap_cho_kiem", "bh_dat_ban")):
+	for i, tn in enumerate(("tm_yeu_cau_mua, tm_don_mua_moi", "kho_nhap_cho_kiem", "bh_dat_ban")):
 		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
 			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 1053 số %d" % i, tin_nhan=tn, bat=0))
 		d.name = "KIEM1053-" + frappe.generate_hash(length=8)

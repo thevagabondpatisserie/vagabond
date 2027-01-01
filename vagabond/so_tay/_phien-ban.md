@@ -11,6 +11,15 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1337
+- Máy tự nối phiếu nhập với hoá đơn mua
+- Hàng về chưa có hoá đơn: xem ở đâu
+Mới: Hoá đơn mua vừa về hoặc Kho vừa ghi sổ phiếu nhập thì hệ thống nối ngay nếu khớp đủ số lượng và tiền, không chờ nhịp mỗi giờ. Kế toán vẫn là người ghi sổ. | Máy tự nối phiếu nhập với hoá đơn mua
+Mới: Gắn mã hàng một lần, các hoá đơn khác của nhà cung cấp có cùng tên hàng được điền mã theo. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Phiếu nhập cách hoá đơn quá 30 ngày chỉ được gợi ý, không tự nối. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Tắt tin Zalo phiếu nhập quá 3 ngày chưa có hoá đơn. Phiếu đủ hoá đơn mà giá rẻ hơn không còn bị đếm là thiếu. | Hàng về chưa có hoá đơn: xem ở đâu
+Việc Kế toán / Thu mua: Mở Đối chiếu mua, nhóm Chờ ghi sổ là các tờ hệ thống đã nối. Kế toán kiểm rồi ghi sổ. Tờ còn lại xem phiếu đã tích sẵn, đúng thì bấm nối. | Máy tự nối phiếu nhập với hoá đơn mua
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

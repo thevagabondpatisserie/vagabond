@@ -1233,23 +1233,21 @@ Từ v839 (Thu mua báo 16/12/2026). Thẻ ghi tên nhà cung cấp và số ho�
 - Hai người cùng bấm thì người sau thấy "Thư này đã có người xử lý trước", không ghi đè.
 - Thư đã đóng vẫn xem được ở Desk Hoá đơn trong thư, ô Ghi chú ghi ai đóng, lúc nào, vì sao.
 
-## Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
-Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng
+## Hàng về chưa có hoá đơn: xem ở đâu
+Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng, thiếu hoá đơn, báo nhầm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, Kế toán | Tin Zalo "VIỆC CẦN LÀM: … phiếu nhập từ 01/11 quá 3 ngày chưa có hoá đơn"; màn Nhập kho | Mở (trong tin) |
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | Ô tìm nhà cung cấp |
 
-Từ v688 (giám đốc chốt 23/11/2026).
+Từ v1337, tin Zalo 08:25 "phiếu nhập quá 3 ngày chưa có hoá đơn" đã tắt hẳn. Hoá đơn về thì hệ thống tự nối với phiếu nhập, tờ chưa chắc thì tích sẵn phiếu để người xem.
 
-**Trước đây:** tin 08:25 liệt kê mọi phiếu nhập quá 3 ngày chưa có hoá đơn, kể cả phiếu từ tháng 8, tháng 9, nên tin rất dài.
-**Từ nay:**
-- Tin chỉ tính phiếu nhập có ngày nhập từ 01/11/2026 trở đi. Phiếu cũ hơn không còn trong tin; phiếu vẫn giữ nguyên, không bị sửa hay xoá.
-- Bấm Mở trong tin vẫn vào màn Nhập kho như cũ; màn này không lọc theo ngày 01/11.
+**Trước khi đòi nhà cung cấp hoá đơn, kiểm đủ ba chỗ**
+1. Hoá đơn đang còn nháp: vào Đối chiếu mua, tìm tên nhà cung cấp, xem cả nhóm [[Chờ ghi sổ]].
+2. Hoá đơn đã ghi sổ mà chưa nối phiếu nhập: xem danh sách Hoá đơn mua của nhà cung cấp quanh ngày nhập.
+3. Hoá đơn rẻ hơn giá nhập: phiếu đã đủ số lượng thì là đủ hoá đơn, dù tiền chưa bằng.
 
-**Bạn cần làm**
-1. Mỗi sáng đọc tin, nhận hoá đơn của từng phiếu trong danh sách.
-2. Phiếu cũ trước 01/11 còn treo thì Kế toán tự rà trên danh sách Phiếu nhập kho (bỏ lọc ngày), máy không nhắc nữa.
+Cả ba chỗ đều không có thì mới đòi hoá đơn.
 
 ## Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
 Từ khoá: vagabond atelier, tạo app, app cá nhân, so giá nhà cung cấp, so giá ncc, báo giá, theo dõi giá, giá tới kho

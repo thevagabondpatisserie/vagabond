@@ -192,7 +192,7 @@ def _nap_gan(dong, quy_doi_co=None, la_kho=1, map_co=None, cua_nguon=True, danh_
 	hàng thì đóng (Codex #358 vòng 19)."""
 	quy_doi_co = dict(quy_doi_co or {})
 	ghi = {"luu": 0, "khai": [], "uom_moi": [], "commit": 0, "map": [], "uom_map": [], "map_moi": []}
-	doc = SimpleNamespace(name="HDM-1", docstatus=0, items=[dong], flags=SimpleNamespace(),
+	doc = SimpleNamespace(name="HDM-1", docstatus=0, supplier="NCC giả", items=[dong], flags=SimpleNamespace(),
 		save=lambda: ghi.__setitem__("luu", ghi["luu"] + 1), add_comment=lambda *a: None)
 
 	class Loi(Exception):
@@ -253,6 +253,7 @@ def _nap_gan(dong, quy_doi_co=None, la_kho=1, map_co=None, cua_nguon=True, danh_
 	env = dict(frappe=f, dvt_mua=dv, _kiem_quyen=lambda: None, _lam_duoc=lambda: True,
 		_cua_nguon_mo=lambda doc: bool(cua_nguon),
 		cint=lambda n: int(n or 0), flt=lambda n: float(n or 0), nowdate=lambda: "2026-09-22",
+		chon_phieu_nhap=SimpleNamespace(xep_tu_noi=lambda ncc: ghi.setdefault("xep", []).append(ncc)),
 		_ghi_quy_doi=ghi_quy_doi, _mst_cua_to=lambda d: "0315000500" if map_co else "")
 	# CHẠY THẬT cả mấy hàm phụ, không thay bằng bản giả: thay bằng bản giả thì
 	# sửa hỏng hàm thật ca kiểm vẫn xanh (đột biến 22/09, điều 17b).
@@ -575,6 +576,7 @@ def _dvt_phai_co_trong_danh_muc():
 	gan2, ghi2, _ = _nap_gan(d2, la_kho=1, cua_nguon=0,
 		map_co={"name": "76jk41445u", "item_code": "NVLT00141"})
 	gan2("HDM-TRA", 1, "NVLT00141", he_so=24, he_so_cho="NVLT00141", dvt_khai="Thùng")
+	la("v1337 gắn xong thì xếp lượt nối các tờ khác đúng một lần; lần bị hỏi lại thì không", (len(ghi2.get("xep", [])), ghi.get("xep")), (1, None))
 	la("ghi quy đổi vào Món", ghi2["khai"], [("NVLT00141", "Thùng", 24.0)])
 	la("ánh xạ NCC nhớ luôn đơn vị vừa chốt", ghi2["uom_map"], [("76jk41445u", "Thùng")])
 	# Nhà cung cấp này chưa có ánh xạ nào: đường LẬP MỚI cũng phải nhớ đơn vị.

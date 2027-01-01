@@ -77,6 +77,11 @@ def _tu_noi():
 	la("cách 3 ngày", cp.duoc_tu_noi(k, gan, NGAY, NGAY), True)
 	la("cách 4 ngày, hoá đơn mới", cp.duoc_tu_noi(k, xa, NGAY, "2026-12-22"), False)
 	la("cách 4 ngày, hoá đơn 3 ngày tuổi", cp.duoc_tu_noi(k, xa, NGAY, "2026-12-23"), True)
+	# v1337: đã có hoá đơn tháng 7 bị nối vào phiếu nhập tháng 12 vì cùng món, lượng, giá.
+	la("cách 30 ngày", cp.duoc_tu_noi(k, [_p("A", "2026-11-20", X=1)], NGAY, "2026-12-30"), True)
+	la("cách 31 ngày, phiếu trước", cp.duoc_tu_noi(k, [_p("A", "2026-11-19", X=1)], NGAY, "2026-12-30"), False)
+	la("cách 31 ngày, phiếu sau", cp.duoc_tu_noi(k, [_p("A", "2027-01-20", X=1)], NGAY, "2027-02-01"), False)
+	la("ghép hai phiếu mà một phiếu quá xa", cp.duoc_tu_noi(dict(k, phieu=["A", "B"]), gan + [_p("B", "2026-10-01", X=1)], NGAY, "2026-12-30"), False)
 	la("không chắc", cp.duoc_tu_noi(dict(k, chac=0), gan, NGAY, NGAY), False)
 	la("còn dư", cp.duoc_tu_noi(dict(k, kieu="du"), gan, NGAY, NGAY), False)
 	la("tiền bù trừ giữa hai món vẫn là lệch", cp.khop_tien({"X": 100000, "Y": 50000}, {"X": 50000, "Y": 100000}, 1000), False)

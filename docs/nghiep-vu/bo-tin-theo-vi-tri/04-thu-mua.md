@@ -15,7 +15,6 @@
 | Yêu cầu mua mới (gộp 09:00, 15:00) | Desk, đổi sang Duyệt yêu cầu chung | Dòng không mở đúng yêu cầu |
 | Yêu cầu chờ gom thành đơn mua | Duyệt yêu cầu chung | Như trên |
 | Đơn mua trễ hẹn chưa về đủ (08:00) | Đơn mua hàng chung | Không mở đúng đơn, không có nút gọi nhà cung cấp |
-| Hàng về quá 3 ngày chưa có hoá đơn (08:25) | Nhập kho chung | Như trên |
 | Dự chi đợt 10, 20 đã soạn | Dự chi công nợ | Tới Thu mua theo mã `tm_du_chi` (chủ đề `kho` chỉ ảnh hưởng nhóm cũ lọc theo chủ đề); chưa mở đúng đợt |
 | Hồ sơ thanh toán bị trả lại, đã chuyển tiền | Không có tin | Hở |
 | Kho nhận thiếu, sai hàng so với đơn mua | Không có tin cho Thu mua | Hở |
@@ -30,7 +29,7 @@
 | M3 | Yêu cầu mua bị bỏ, đã có đơn mua | Thu mua bấm | Người lập yêu cầu (Bếp, Kho) | Đúng yêu cầu | Không cần nút |
 | M4 | Đơn mua trễ hẹn | 08:00 | Người đặt đơn | Đúng đơn, số chưa về | Gọi nhà cung cấp, Dời ngày hẹn |
 | M5 | Kho nhận thiếu, sai hàng | Kho ghi phiếu nhập lệch đơn mua | Người đặt đơn | Đúng phiếu nhập, dòng thiếu tô đỏ | Đòi giao bù, Ghi trả hàng |
-| M6 | Hàng về chưa có hoá đơn | 08:25 | Người đặt đơn | Danh sách đúng các phiếu nhập | Nối hoá đơn, Gửi thư xin hoá đơn |
+| M6 | Hàng về chưa có hoá đơn | Bỏ (anh Việt 01/01/2027) | Không gửi | Không áp dụng | Máy tự nối hoá đơn với phiếu nhập |
 | M7 | Hồ sơ thanh toán bị trả lại, từ chối | Kế toán hoặc GĐ bấm | Người lập hồ sơ | Đúng hồ sơ, lý do đầu màn | Sửa và gửi lại |
 | M8 | Hồ sơ đã chuyển tiền (cùng tin A5) | Máy khớp sao kê | Người lập hồ sơ | Đúng hồ sơ | Bản tin khi máy đã tự gửi thư báo; Việc cần làm kèm Gửi lại thư chỉ khi thư chưa gửi hoặc lỗi |
 | M9 | Phiếu trả trước bị trả lại, đã chi | Kế toán, GĐ bấm | Người lập phiếu | Đúng phiếu | Sửa và gửi lại |
