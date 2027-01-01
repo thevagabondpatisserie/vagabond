@@ -394,7 +394,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
   var QC_NHO = 'vgbManKhachQc';
   var QC_GIU = 8000;               /* mỗi trang tám giây */
   var QC_HAN = 3 * 86400000;       /* quá ba ngày không ai phát lại thì coi là cũ, giá có thể đã đổi */
-  var qcDs = [], qcVi = -1, qcLuc = 0, qcHong = {}, qcChu = '';
+  var qcDs = [], qcVi = -1, qcLuc = 0, qcHong = {}, qcChu = '', qcDangHien = null;
 
   function homNay() {
     var d = new Date();
@@ -439,6 +439,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
       '<h2>' + qcTen(x.ten) + '</h2>' + (x.mo_ta ? '<p>' + ch(x.mo_ta) + '</p>' : '') + gia + '</div>');
   }
   function qcBay(x) {
+    qcDangHien = x;
     var to = document.createElement('div');
     to.className = 'qcTo ' + (/^[a-z_]+$/.test(x.loai || '') ? x.loai : '');
     to.innerHTML = qcHtml(x);
@@ -454,14 +455,15 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     if (!qc || qcDangTai || typeof Image === 'undefined') return;
     var ds = qcLoc();
     if (!ds.length) { qcDoiChe(); return; }
-    if (ds.length === 1 && qcVi === 0 && qc.children.length) return;
+    /* So đúng trang đang hiện, không so vị trí: trang đang hiện có thể vừa hết hạn. */
+    if (ds.length === 1 && ds[0] === qcDangHien && qc.children.length) return;
     qcVi = (qcVi + 1) % ds.length;
     var x = ds[qcVi], anh = new Image(), xong = false;
     qcDangTai = true;
     function het(tot) {
       if (xong) return;
       xong = true; qcDangTai = false;
-      if (tot && qcDs.indexOf(x) >= 0) { qcBay(x); return; }
+      if (tot && qcLoc().indexOf(x) >= 0) { qcBay(x); return; }
       if (!tot) { qcHong[x.anh] = 1; qcVi--; qcDoiChe(); }
       setTimeout(qcTiep, 50);
     }

@@ -158,5 +158,14 @@ exports.main = async function () {
   const k2 = moTrang(); await cho(); assert.strictEqual(k2.che(), 'ranh'); assert(k2.qc().includes('Hộp mẫu'));
   k2.dong(); gio += 4 * 86400000;
   const k3 = moTrang(); await cho(); assert.strictEqual(k3.che(), 'loi');
+
+  /* 12. Codex PR 1441: đang hiện đúng trang hết hạn lúc qua ngày, danh sách từ hai trang còn một. */
+  k3.dong(); ben.clear(); hen = []; anhHong = new Set();
+  const ngay = new Date(gio).toISOString().slice(0, 10);
+  const k4 = moTrang(); k4.nhan({ gt: 1, loai: 'quang_cao', luc: gio, ds: [{ loai: 'hinh', ten: 'Banner hết hôm nay', anh: '/files/mau-a.jpg', den: ngay }, { loai: 'moi', ten: 'Món còn bán', anh: '/files/mau-b.jpg' }] });
+  await toi(2000); assert(k4.qc().includes('mau-a.jpg'), 'đang hiện banner');
+  gio += 86400000; await toi(20000);
+  assert(!k4.qc().includes('mau-a.jpg'), 'banner hết hạn không được nằm lại'); assert(k4.qc().includes('Món còn bán'));
+  const giu = k4.qc(); await toi(40000); assert.strictEqual(k4.qc(), giu, 'còn một trang thì giữ yên, không nháy');
   console.log('man_khach_1367: đạt');
 };
