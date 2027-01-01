@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1375
+## v1383
 - Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 - Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
@@ -20,6 +20,15 @@ Sửa: Ghi sổ kiểm kê không được thì máy kể đủ các món đang 
 Sửa: Phiếu kiểm kê trên 100 món chỉ hiện Đã ghi sổ khi tồn đã đổi thật. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
 Sửa: Phiếu kiểm kê đang chờ duyệt không còn khoá phiếu chuyển, phiếu nhập của hàng về sau giờ chốt đếm. | Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
 Việc Kế toán / Thu mua: Phiếu kiểm kê chưa ghi được thì đọc danh sách món thiếu, lập đủ phiếu chuyển hàng về kho rồi ghi sổ lại, hoặc bấm Ghi sổ các món còn lại. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+
+## v1375
+- Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+- Madeleine: không để mất, không để sót tin khách
+Mới: Máy tự đọc lại tin trên Facebook, Instagram, Zalo OA, kể cả trả lời story và tin nhắn chờ. Tin nào chưa vào Madeleine thì tự ghi bù, đúng giờ khách nhắn. | Madeleine: không để mất, không để sót tin khách
+Mới: Đã mở đọc mà 30 phút chưa ai trả lời thì khách tự về lại Chưa trả lời, tối đa hai lần. Khách chỉ cảm ơn, nhắn ok thì không nhắc. | Madeleine: không để mất, không để sót tin khách
+Mới: Chuông khách nhắn nhắc lại 30 phút một lần, từ 7 giờ tới 22 giờ, tới khi có người trả lời. | Madeleine: không để mất, không để sót tin khách
+Sửa: Facebook, Zalo tự bật thẻ xin địa chỉ hay câu chào thì khách vẫn nằm ở Chưa trả lời, chuông vẫn nhắc. Trước đây khách biến mất khỏi danh sách chờ. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+Việc Sales / Quầy: Mở Madeleine, xem lọc Chưa trả lời và Hết giờ nhắn: có khách mấy ngày qua bị ẩn nay hiện lại. Hết giờ nhắn thì gọi điện. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 
 ## v1374
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
