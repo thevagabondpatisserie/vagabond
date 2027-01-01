@@ -83,7 +83,7 @@ def _loi_ra():
 		la("báo kẹt", cv.danh_dau("ht:dem_banh", "khong", "Tủ khoá chưa mở được")["viec"]["k"], "khong")
 		la("Ra ca được", x.cham("14:35")["loai"], "Ra ca")
 		v = _viec([x.lich])["dem_banh"]
-		sot = ht.doc_ma(v.gia_tri)
+		sot = ht.doc_ma(frappe.db.get_value(cv.DT, v.name, "gia_tri"))
 		la("còn sót hai món", (v.trang_thai, len(sot), ht.con_treo("dem_banh", sot)), (cv.KHONG, 2, sot))
 		la("quản lý đọc tên, không đọc mã", ht.ten_sot("dem_banh", sot[:1]), ["Quầy thử 1334 %s/%s: %s" % (x.nay[8:10], x.nay[5:7], frappe.db.get_value("Item", mon[0], "item_name"))])
 		K.luu_dem(q["ma"], x.nay, json.dumps([{"ma": m, "so": {"kiem_tay": 1}} for m in mon[:2]]))
