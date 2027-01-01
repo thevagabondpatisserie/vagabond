@@ -60,7 +60,7 @@ function dungMan(canh) {
   g.csrf_token = 'x';
   vm.runInNewContext(MA, g, { filename: 'kiem-banh-kk.js' });
   /* Tấm Đếm bánh nằm cùng khối cắt ra: thay sau khi nạp để biết màn mở nó với gì. */
-  g.window.DEM_BANH = { mo: function (d, n, ma) { (canh.moDem = canh.moDem || []).push([d, ma]); } };
+  g.window.DEM_BANH = { mo: function (d, n, ma) { (canh.moDem = canh.moDem || []).push([d, ma]); }, hoiChot: function (d, n, cau, lam) { lam(0); } };
   return { g: g, tai: tai, goi: goi };
 }
 

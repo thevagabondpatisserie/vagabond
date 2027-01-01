@@ -16,6 +16,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Sửa: Món quầy đếm trước 18:00 thì tối phải đếm lại; bấm Chốt ngày khi chưa đếm lại, hệ thống hỏi một lần rồi vẫn cho chốt. NVHTN không hiện số Còn từ 18:00. | Đếm bánh cuối ngày ở quầy và tủ Sales
 Việc Sales / Quầy: Đếm tủ sau 18:00, trước khi bấm Chốt ngày. Số đếm buổi sáng không thay được số cuối ngày. | Đếm bánh cuối ngày ở quầy và tủ Sales
 
+## v1334
+- Việc trên hệ thống trước khi Ra ca
+- Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: Người về sau cùng ở quầy và ở Sales phải đếm hết bánh trong tủ mới Ra ca được. Bấm việc là mở thẳng tấm Đếm bánh. | Việc trên hệ thống trước khi Ra ca
+Mới: Công tắc Đếm bánh cuối ngày ở Giao việc tự động: Khoá Ra ca, Chỉ nhắc, Tắt. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Sửa: Bấm Chốt ngày khi còn món chưa đếm thì hệ thống báo còn bao nhiêu món. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Trước khi về, đếm hết bánh ở tấm Đếm bánh rồi mới bấm Chốt ngày và Ra ca. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)

@@ -240,10 +240,20 @@ def dem_som(o, ngay, bay_gio):
 
 
 def cau_dem_lai(ten):
-	"""Câu hỏi lại lúc chốt khi có món đếm từ sớm. ten: tên các món. THUẦN."""
+	"""Câu nhắc lúc chốt khi có món đếm từ sớm, không có món nào thì trả "". ten: tên các món. THUẦN."""
+	if not ten:
+		return ""
 	con = len(ten) - 3
-	return "%d món đếm trước %d:00, chưa đếm lại: %s%s.\n\nVẫn chốt thì tồn ngày mai tính theo số đếm đó. Bấm OK để chốt, bấm Huỷ để đếm lại." % (
+	return "%d món đếm trước %d:00, chưa đếm lại: %s%s. Vẫn chốt thì tồn ngày mai tính theo số đếm đó. Bấm OK để chốt, bấm Huỷ để đếm lại." % (
 		len(ten), GIO_DEM_CUOI_NGAY, ", ".join(ten[:3]), " và %d món khác" % con if con > 0 else "")
+
+
+def nhac_dem_lai(doc):
+	"""Câu nhắc của cả phiếu. Hộp hỏi trước khi chốt (phieu_dem) và chot() cùng gọi hàm này."""
+	bay_gio = now_datetime()
+	som = [r for r in doc.dong if dem_som(r, doc.ngay, bay_gio)]
+	ten = _ten_hang([r.ma_hang for r in som]) if som else {}
+	return cau_dem_lai([ten.get(r.ma_hang) or r.ten_banh or r.ma_hang for r in som])
 
 
 def an_con(o, ngay, bay_gio, da_chot=False, gio=GIO_AN_CON):
@@ -304,11 +314,15 @@ def _kiem_diem(diem):
 	frappe.throw("Điểm bán %s không có quầy bán trực tiếp." % (ma or "(trống)"))
 
 
-def _duoc_sua():
-	vai = set(frappe.get_roles())
+def vai_sua():
+	"""Các vai ghi được bảng của quầy. MỘT nguồn cho chỗ chặn ghi và chỗ giao việc đếm."""
 	from vagabond.vai_cua_hang import VAI_QLCH
 
-	return bool(vai & (QUYEN_SUA | {VAI_QLCH}))
+	return QUYEN_SUA | {VAI_QLCH}
+
+
+def _duoc_sua():
+	return bool(set(frappe.get_roles()) & vai_sua())
 
 
 def _chan_neu_khong_duoc_sua():
@@ -740,6 +754,7 @@ def chot(diem, ngay=None, dong_y_som=0):
 	trả về `hoi_lai` kèm câu hỏi, màn hình hiện lên, người bấm đồng ý thì
 	gọi lại kèm `dong_y_som`. Xem `chot_som`.
 	Món đếm từ trước 18:00 chưa đếm lại thì cũng hỏi một lần như vậy (`dem_som`), cùng cờ đồng ý.
+	Màn Kiểm bánh đã nhắc trong hộp hỏi đầu (DEM_BANH.hoiChot) thì gửi sẵn cờ, không hỏi lần hai.
 	"""
 	_chan_neu_khong_duoc_sua()
 	ngay = getdate(ngay) if ngay else getdate()
@@ -760,11 +775,9 @@ def chot(diem, ngay=None, dong_y_som=0):
 		}
 	_tinh_lai(doc)
 	if not cint(dong_y_som):
-		bay_gio = now_datetime()
-		som = [r for r in doc.dong if dem_som(r, doc.ngay, bay_gio)]
-		if som:
-			ten = _ten_hang([r.ma_hang for r in som])
-			return {"hoi_lai": 1, "dem_lai": 1, "cau_hoi": cau_dem_lai([ten.get(r.ma_hang) or r.ten_banh or r.ma_hang for r in som])}
+		nhac = nhac_dem_lai(doc)
+		if nhac:
+			return {"hoi_lai": 1, "dem_lai": 1, "cau_hoi": nhac}
 	doc.tinh_trang = TT_CHOT
 	doc.chot_luc = now_datetime()
 	doc.chot_boi = frappe.session.user

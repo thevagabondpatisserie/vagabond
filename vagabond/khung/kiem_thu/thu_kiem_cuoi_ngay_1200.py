@@ -394,6 +394,7 @@ def _dem_som():
 	la("đếm lại đủ thì chốt thẳng", chot(luc(19, 59), dem_luc="2026-12-31 19:10:00"), ("chot", 1))
 	dung("trước 17:00 vẫn là câu hỏi chốt sớm như cũ", "chưa tới giờ đóng cửa" in json.dumps(chot(luc(16))[0], ensure_ascii=False))
 	la("nhiều món thì kể ba tên", "A, B, C và 2 món khác." in kiem_kho.cau_dem_lai(["A", "B", "C", "D", "E"]), True)
+	la("không có món nào thì không nhắc", kiem_kho.cau_dem_lai([]), "")
 	la("đúng ba món", "A, B, C." in kiem_kho.cau_dem_lai(["A", "B", "C"]), True)
 
 

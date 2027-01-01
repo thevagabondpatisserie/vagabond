@@ -1571,13 +1571,11 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 - Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.
 
 ## Việc trên hệ thống trước khi Ra ca
-Từ khoá: việc hệ thống, chốt két, đã nhận hàng, đơn đang giao, còn sót, không ra ca được, khoá ra ca
+Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, đơn đang giao, còn sót, không ra ca được, khoá ra ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên có việc | Chấm công (/cham-cong), thẻ Việc của ca trước khi Ra ca | Bấm vào dòng việc |
-
-Máy tự xem phiếu của bạn đã xử lý xong chưa.
 
 **Các bước**
 1. Trước khi về, mở [[Chấm công]], xem thẻ VIỆC CỦA CA TRƯỚC KHI RA CA.
@@ -1586,7 +1584,7 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa.
 4. Kẹt thật (máy treo, hàng chuyển chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
 
 **Phải xong mới Ra ca được**
-- Chốt két: người về sau cùng ở quầy. Còn đồng nghiệp làm tiếp thì bạn về bình thường.
+- Chốt két, đếm hết bánh ở tấm Đếm bánh: người về sau cùng ở quầy. Ở Sales chỉ đếm bánh. Còn đồng nghiệp đếm được làm tiếp thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
 
@@ -1612,7 +1610,8 @@ Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thố
 
 **Lưu ý**
 - Năm việc chỉ có Chỉ nhắc và Tắt.
-- Tắt rồi bật lại thì máy chỉ tính phiếu phát sinh từ lúc bật lại.
+- Tắt rồi bật lại thì máy chỉ tính phiếu phát sinh từ lúc bật lại. Đếm bánh tính từ ca vào làm sau lúc bật.
+- Người đứng quầy nào lấy ở Cài đặt điểm bán. Quầy chưa khai người thì máy không giữ ai đếm.
 - Các công tắc này không theo công tắc Xong việc mới được Ra ca.
 - Thông báo Ra ca trên điện thoại của quản lý có dòng "Còn sót", ghi việc nào, mấy phiếu. Mở việc đó ở màn Công việc để thấy mã phiếu và xét lý do.
 

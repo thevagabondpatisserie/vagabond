@@ -98,11 +98,12 @@ ca('việc nhắc bấm là mở thẳng màn, đúng màn của từng loại, 
     ['scrPosChonQuay', 'scrHopThu'].forEach(function (n) { g[n] = function () { goi.push(n); }; });
     g.scrNhanDcXacNhan = function (m) { goi.push('nhan ' + m); }; g.scrVdView = function (m) { goi.push('vd ' + m); };
     g.vclMo = function (x) { goi.push('vcl ' + x.loai + ' ' + (x.ma || '')); };
-    g.go = function (f) { f(); };
+    g.go = function (f) { f(); }; g.location = { href: '' };
     g.ccMoViec('ht:x');
-    return goi.join('|');
+    return goi.join('|') || g.location.href;
   }
   [[{ loai: 'chot_ket' }, 'scrPosChonQuay'], [{ loai: 'giao_hang', ma: 'V1' }, 'vd V1'], [{ loai: 'khach_cho' }, 'scrHopThu'],
+    [{ loai: 'dem_banh', ma: 'QTHU|2027-01-02' }, '/kiem-banh?diem=QTHU&dem=1&ngay=2027-01-02'],
     [{ loai: 'nhan_hang', ma: 'P1' }, 'nhan P1'], [{ loai: 'nhap_kho', ma: 'N1' }, 'vcl nhap_kho N1'],
     [{ loai: 'xuat_kho', ma: 'X1' }, 'vcl xuat_kho X1'], [{ loai: 'chuyen_kho', ma: 'M1' }, 'vcl chuyen_kho M1'],
     [{ loai: 'gom_mua' }, 'vcl gom_mua '], [{ loai: 'don_mua', ma: 'D1' }, 'vcl don_mua D1']]
