@@ -142,7 +142,7 @@ def _an_toan(v, mon, ng):
 	co = [ten["di_ung"][m] for m in dat["di_ung"].split(",") if m in ten["di_ung"]]
 	tu_phieu = bool((mon.get("phieu") or {}).get("di_ung"))
 	phu = {"di_ung": "%s%s." % ("Người đề xuất khai: " if tu_phieu else "Theo công thức: " if co else "", _ke(co) if co else "không có nhóm nào" if dat["di_ung"] else "Chưa ai khai"),
-		"bảo quản": ten["bao_quan"].get(dat["bao_quan"], "Chưa chọn") + ".", "hạn dùng": "%s từ lúc %s." % (at.gio_ra_chu(dat["han_gio"]), ten["moc"].get(dat["moc_han"], "").lower()) if dat["han_gio"] and dat["moc_han"] else "Chưa chọn."}
+		"bảo quản": ten["bao_quan"].get(dat["bao_quan"], "Chưa chọn") + ".", "hạn dùng": "%s từ lúc %s." % (at.gio_ra_chu(dat["han_gio"]) or "%d giờ" % dat["han_gio"], ten["moc"].get(dat["moc_han"], "").lower()) if dat["han_gio"] and dat["moc_han"] else "Chưa chọn."}
 	ra = [_b(chu, phu[o], XONG if du[o] else THIEU) for o, chu in (("di_ung", "Nhóm dị ứng"), ("bảo quản", "Bảo quản"), ("hạn dùng", "Hạn dùng"))]
 	if con:
 		ra.insert(0, _b("Xem lại rồi xác nhận một lần cho cả món", "Phần đã biết được chọn sẵn. Khách có dị ứng sẽ đọc phần này, chọn cho đúng với công thức thật.", THIEU, "Xác nhận", k="an_toan", ma=v.name, ten=mon["ten"], dat=dat, suy=suy, dm=dm))
