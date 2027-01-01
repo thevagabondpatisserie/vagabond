@@ -3546,7 +3546,7 @@ def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 	diem (v1300): chỉ ca ở chi nhánh đang chọn trên màn, tên tệp và dòng đầu ghi rõ chi nhánh.
 	v1305: tuan (ngày bất kỳ trong tuần) thì xuất bảng công tuần. chi: những người đang qua bộ lọc của màn, chỉ thu hẹp
 	trong phạm vi đã lọc theo quyền; loc: các bộ lọc đó, để dòng đầu tệp ghi rõ.
-	v1342: trang đầu mỗi ngày một cột theo mẫu Phòng Nhân sự, trang sau là số tổng (bang_cong_ngay)."""
+	v1343: trang đầu mỗi ngày một cột theo mẫu Phòng Nhân sự, trang sau là số tổng (bang_cong_ngay)."""
 	if not (la_ke_toan_gd() or VAI_PNS in _vai()):
 		_kiem_quan_ly("bang_cong")
 	if tuan and not ngay(tuan):

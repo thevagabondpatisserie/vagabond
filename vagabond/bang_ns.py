@@ -143,7 +143,7 @@ def _chu_ngay(v):
 def du_lieu(thang, chi_ma=None, chi_nv=None, them_nv=(), bang=None, khoang=None):
 	"""Số liệu của tháng "yyyy-mm". chi_ma, chi_nv: dòng lịch và nhân viên của ca bench.
 	them_nv: người phải có mặt dù đã nghỉ trước tháng, vì còn khoản tiền trả trong tháng (v1041, thưởng).
-	bang (v1342, bang_cong_ngay): bảng công {nhân viên: dòng} đã lọc theo quyền của người xuất; người có trong đó luôn được giữ.
+	bang (v1343, bang_cong_ngay): bảng công {nhân viên: dòng} đã lọc theo quyền của người xuất; người có trong đó luôn được giữ.
 	khoang: (đầu, cuối) khi kỳ là một tuần, có thể vắt qua hai tháng."""
 	from vagabond import bien_dong_ns as bd, cham_cong as cc, ho_so_nhan_su as hs_m, lich_su_ns as ls, yeu_cau_ns as yc
 	from vagabond.onboard import _ten_bp

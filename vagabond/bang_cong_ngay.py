@@ -1,4 +1,4 @@
-"""v1342 Nút Xuất Excel ở Bảng chấm công (chip Tuần, Tháng): mỗi nhân viên một dòng, mỗi ngày một cột.
+"""v1343 Nút Xuất Excel ở Bảng chấm công (chip Tuần, Tháng): mỗi nhân viên một dòng, mỗi ngày một cột.
 
 Kế toán 01/01/2027: "xuất bảng chấm công phải theo ngày chứ không tính chung", anh Việt đồng ý cùng ngày. Trang đầu dùng
 ĐÚNG trang chấm công của tệp tính lương (tep_luong_mau, mẫu Phòng Nhân sự), số lấy từ cùng nguồn bang_ns.du_lieu; khác ở
@@ -7,18 +7,21 @@ Trang hai giữ bảng số tổng như trước. Tệp không có lương, số
 """
 import datetime
 
-QUEN, KHONG_PHEP = "?", "KP"
+QUEN, CHO_DUYET, KHONG_PHEP = "?", "CD", "KP"
+DAU = {"quen_vao": QUEN, "quen_ra": QUEN, "phat_sinh": CHO_DUYET, "nghi_khong_phep": KHONG_PHEP}
+THU_TU = (QUEN, CHO_DUYET, KHONG_PHEP)
 
 
 def dau_ngay(dong):
-	"""THUẦN: {ngày trong tháng: dấu} của những ngày cần để ý: quên chấm (?), nghỉ không phép (KP). Quên chấm đứng trước."""
+	"""THUẦN: {ngày trong tháng: dấu} của những ngày cần để ý: quên chấm (?), lượt chấm hay Ca phát sinh chờ duyệt
+	nên giờ còn có thể bị bỏ (CD), nghỉ không phép (KP). Ngày có nhiều dấu thì lấy dấu đứng trước."""
 	ra = {}
 	for x in dong or []:
-		k = int(str(x["ngay"])[8:10])
-		if x.get("k") in ("quen_vao", "quen_ra"):
-			ra[k] = QUEN
-		elif x.get("k") == "nghi_khong_phep":
-			ra.setdefault(k, KHONG_PHEP)
+		k, moi = int(str(x["ngay"])[8:10]), DAU.get(x.get("k"))
+		if moi != QUEN and int(x.get("cho_xac_nhan") or 0):
+			moi = CHO_DUYET
+		if moi and (k not in ra or THU_TU.index(moi) < THU_TU.index(ra[k])):
+			ra[k] = moi
 	return ra
 
 

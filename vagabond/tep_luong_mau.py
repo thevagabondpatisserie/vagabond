@@ -21,7 +21,7 @@ COT_LUONG = {2: "ma", 4: "ho_ten", 5: "so_cccd", 6: "ma_so_thue", 7: "luong", 8:
 	12: "cach_luong", 20: "cong", 63: "phu_cap_so", 76: "thuong"}
 COT_CHAM = {3: "ma", 4: "ho_ten", 5: "chuc_vu", 6: "bo_phan", 8: "dia_diem", 9: "tinh_trang", 10: "loai", 42: "cong", 46: "phep_thang",
 	59: "ngay_vao", 60: "ngay_nghi", 62: "cach_luong", 63: "phep_con", 65: "gio"}
-# v1342 nút Xuất Excel: quản lý bộ phận cũng tải được nên bỏ hình thức trả lương; thêm ba cột công app tính được.
+# v1343 nút Xuất Excel: quản lý bộ phận cũng tải được nên bỏ hình thức trả lương; thêm ba cột công app tính được.
 COT_XUAT = {**{c: o for c, o in COT_CHAM.items() if o != "cach_luong"}, 43: "cong_thu_viec", 44: "cong_chinh_thuc", 45: "cong_chuan"}
 COT_PHEP = {2: "ma", 3: "ho_ten", 4: "chuc_vu", 5: "ngay_sinh", 6: "email", 7: "ngay_vao", 8: "ngay_nghi", 11: "phep_nam", 17: "phep_con"}
 COT_HO_SO = {3: "ma", 4: "tinh_trang", 5: "ho_ten", 6: "ngay_sinh", 7: "hon_nhan", 8: "gioi_tinh", 10: "so_cccd", 11: "ngay_cap",
@@ -37,10 +37,12 @@ COT_GHI_CHU = 68
 GHI_CHU = {"noi_o": "Nơi ở hiện tại", "chuc_vu": "Cấp quản lý"}
 O_NGAY = ("ngay_sinh", "ngay_cap", "ngay_vao", "ngay_nghi", "het_thu_viec", "ngay_chinh_thuc")
 COT_NGAY_1 = 11   # cột K: ngày 1 của trang chấm công
-MAU_O = {"cuoi_tuan": "F8CBAD", "nghi": "92D050", "quen": "FF9999", "khong_phep": "FFE699"}
+MAU_O = {"cuoi_tuan": "F8CBAD", "nghi": "92D050", "quen": "FF9999", "khong_phep": "FFE699", "cho_duyet": "D9C3F0"}
+MAU_DAU = {"?": "quen", "KP": "khong_phep", "CD": "cho_duyet"}   # dấu của bang_cong_ngay.dau_ngay
 CHU_GIAI = "Ô ngày là số giờ làm. AL phép năm, SL ốm, UL không lương, PL nghỉ có lương khác, ML thai sản, WL cưới, FL tang, CL nghỉ bù."
 CHU_GIAI_XUAT = (" MC khám thai, PA vợ sinh, BL sinh nhật, PH nghỉ lễ. Dấu - là ngày không có giờ làm. Ô đỏ (?) là quên chấm vào hoặc ra, cần sửa giờ "
-	"trước khi khoá kỳ. KP là có ca mà không đi làm, chưa có đơn nghỉ. Nền cam là Thứ Bảy, Chủ Nhật; nền xanh là ngày lễ, ngày nghỉ có đơn.")
+	"trước khi khoá kỳ. Ô vàng (KP) là có ca mà không đi làm, chưa có đơn nghỉ. Ô tím (CD) là lượt chấm "
+	"công chờ duyệt, số còn có thể đổi. Ngày làm nhiều ca có một ca như vậy thì ô ghi số giờ đã làm, nền vẫn đỏ, vàng, tím. Nền cam là Thứ Bảy, Chủ Nhật; nền xanh là ngày lễ, ngày nghỉ có đơn.")
 
 
 def mau():
@@ -105,7 +107,7 @@ def dong_doi(thay_doi, kin=False):
 
 
 def dung_cham(wb, du, ghi_chu):
-	"""v1342: riêng trang chấm công, cho nút Xuất Excel của Bảng chấm công. du thêm ngay_ds (các ngày của kỳ, tuần thì bảy ngày),
+	"""v1343: riêng trang chấm công, cho nút Xuất Excel của Bảng chấm công. du thêm ngay_ds (các ngày của kỳ, tuần thì bảy ngày),
 	le, dau, hom_nay (bang_cong_ngay.so_lieu). ghi_chu: kỳ, tình trạng khoá và bộ lọc, ghi ngay dưới tên bảng."""
 	return dung(wb, du, True, ghi_chu)
 
@@ -253,7 +255,7 @@ def _cham(ws, ghi, tieu, du, ghi_chu, d0, kin):
 			o.alignment = giua
 			if isinstance(v, (int, float)):
 				o.number_format = "0.00"
-			mau_o = "quen" if dau.get(d.day) == "?" else "khong_phep" if v == "KP" else "nghi" if isinstance(v, str) and v != "-" else \
+			mau_o = MAU_DAU[dau[d.day]] if d.day in dau else "nghi" if isinstance(v, str) and v != "-" else \
 				"cuoi_tuan" if d.weekday() > 4 else ""
 			if mau_o:
 				o.fill = nen[mau_o]

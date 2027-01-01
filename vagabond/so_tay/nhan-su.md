@@ -1300,12 +1300,14 @@ Từ khoá: bảng chấm công theo ngày, xuất theo ngày, mẫu Phòng Nhâ
 
 **Trước đây** tệp chỉ có số tổng; bản theo ngày phải chờ khoá kỳ mới tải được.
 
-**Từ nay** (v1342) trang đầu mỗi nhân viên một dòng, mỗi ngày một cột: số giờ làm hoặc mã nghỉ, cuối dòng là các cột tổng. Trang Tong hop giữ bảng số tổng. Tải được khi chưa khoá kỳ.
+**Từ nay** (v1343) trang đầu mỗi nhân viên một dòng, mỗi ngày một cột: số giờ làm hoặc mã nghỉ, cuối dòng là các cột tổng. Trang Tong hop giữ bảng số tổng. Tải được khi chưa khoá kỳ.
 
 **Các bước**
 1. Chọn chip Tháng, chọn tháng, bấm [[Xuất Excel]].
 2. Ô đỏ dấu ? là quên chấm vào hoặc ra: sửa giờ trước khi khoá kỳ.
 3. Ô vàng KP là có ca mà không đi làm, chưa có đơn nghỉ: nhắc nhân viên gửi đơn.
+4. Ô tím CD là lượt chấm công chờ duyệt, số còn có thể đổi: nhắc quản lý duyệt.
+5. Ngày làm nhiều ca mà một ca như vậy: ô ghi số giờ đã làm, màu nền vẫn báo.
 
 **Lưu ý**
 - PH là ngày lễ khai ở Cài đặt chấm công, chỉ ghi cho người toàn thời gian không có ca ngày đó.

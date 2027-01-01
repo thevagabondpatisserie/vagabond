@@ -35,7 +35,7 @@ def _o(wb, ten, *ngay):
 
 
 def _theo_ngay(so, th, n0, nv, ho, ma, nghi_ky, nghi_goc):
-	"""v1342 trên cơ sở dữ liệu thật: trang đầu mỗi ngày một cột, tải khi CHƯA khoá kỳ, cùng số với màn và với tệp tính lương."""
+	"""v1343 trên cơ sở dữ liệu thật: trang đầu mỗi ngày một cột, tải khi CHƯA khoá kỳ, cùng số với màn và với tệp tính lương."""
 	n1, d0 = frappe.utils.add_days(n0, 1), cc.ngay(th + "-01")
 	for x in nv:
 		frappe.db.set_value("Employee", x, {"date_of_joining": "2020-01-01", "final_confirmation_date": "2020-03-01"})
@@ -95,7 +95,7 @@ def _hai_noi():
 	def so(t):
 		return load_workbook(io.BytesIO(base64.b64decode(t["tep"])))
 
-	def mo(t):   # v1342: tệp tháng, tuần có trang số tổng đứng sau trang theo ngày
+	def mo(t):   # v1343: tệp tháng, tuần có trang số tổng đứng sau trang theo ngày
 		wb = so(t)
 		return wb["Tong hop"] if "Tong hop" in wb.sheetnames else wb.active
 
