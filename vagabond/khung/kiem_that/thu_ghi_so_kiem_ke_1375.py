@@ -59,7 +59,8 @@ def _gl(sr):
 
 @ca("v1375 thật: đếm hôm sau cho ngày trước, có phiếu xuất 23:30 đã nằm trong số đếm: vào sổ cuối ngày, không âm, Nợ Có đúng số lệch")
 def _cuoi_ngay():
-	cty, kho, ngay = cong_ty(), _kho_rieng(cty, "KK1375A")[0], NGAY()
+	cty, ngay = cong_ty(), NGAY()
+	kho = _kho_rieng(cty, "KK1375A")[0]
 	ma = _mon("NVLT-KT1375A")
 	_se(cty, kho, ma, 100, ngay, "08:00:00")
 	_se(cty, kho, ma, -60, ngay, "23:30:00")
@@ -82,7 +83,8 @@ def _cuoi_ngay():
 
 @ca("v1375 thật: âm kho thì kể đủ hai món, không sót phiếu dở; lập phiếu hàng về rồi thì ghi được; hoặc ghi món còn lại trước")
 def _am_kho():
-	cty, kho, ngay = cong_ty(), _kho_rieng(cty, "KK1375B")[0], NGAY()
+	cty, ngay = cong_ty(), NGAY()
+	kho = _kho_rieng(cty, "KK1375B")[0]
 	a, b, c = (_mon("NVLT-KT1375B%d" % i) for i in range(3))
 	sau = add_days(ngay, 1)
 	for m in (a, b, c):
@@ -118,7 +120,8 @@ def _am_kho():
 
 @ca("v1375 thật: phiếu 101 món báo Đã ghi sổ thì phiếu điều chỉnh đã nộp, tồn đổi thật")
 def _tren_100():
-	cty, kho, ngay = cong_ty(), _kho_rieng(cty, "KK1375C")[0], NGAY()
+	cty, ngay = cong_ty(), NGAY()
+	kho = _kho_rieng(cty, "KK1375C")[0]
 	dong = [(_mon("NVLT-KT1375C%03d" % i), 1) for i in range(101)]
 	doc = _kk(kho, ngay, dong)
 	kq = khong_nem("ghi sổ", lambda: kiem_ke.ghi_so(doc.name, _vao(cty, dong)))
@@ -134,7 +137,8 @@ def _tren_100():
 def _ban_va():
 	from vagabond.patches import v1375_phieu_dem_chua_vao_so as bv
 
-	cty, kho, ngay = cong_ty(), _kho_rieng(cty, "KK1375D")[0], NGAY()
+	cty, ngay = cong_ty(), NGAY()
+	kho = _kho_rieng(cty, "KK1375D")[0]
 	a, b = _mon("NVLT-KT1375D1"), _mon("NVLT-KT1375D2")
 	tot = _kk(kho, ngay, [(b, 7)])
 	kq = kiem_ke.ghi_so(tot.name, _vao(cty, [(b, 7)]))
