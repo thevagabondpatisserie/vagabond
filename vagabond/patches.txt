@@ -1153,3 +1153,4 @@ vagabond.patches.v1372_khach_bi_the_tu_dong_an
 vagabond.patches.dong_bo_cau_truc #v1375
 vagabond.patches.dong_bo_cau_truc #v1376
 vagabond.patches.dong_bo_cau_truc #v1377
+vagabond.patches.dong_bo_cau_truc #v1385

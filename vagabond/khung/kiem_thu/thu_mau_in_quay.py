@@ -18,8 +18,10 @@ chieu TUNG O mot.
 """
 
 import io
+import json
 import os
 import re
+import subprocess
 
 from vagabond import mau_in_quay
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -288,3 +290,54 @@ def _():
 	dung("có cờ im lặng", "async function posInPhieuMon(d, wSan, imLang)" in src)
 	dung("im lặng thì không toast",
 		"return imLang ? undefined : toast('Hoá đơn không có món nước nào.');" in src)
+
+
+@ca("in thử: mở thẳng /mau-in, chưa có cấu hình bán hàng, vẫn in được bản đang sửa")
+def _():
+	# 02/01/2027: nút gọi vagabond.ban_hang.cfg, tên không có ở máy chủ. Vào từ
+	# màn Tính tiền thì CFGBH đã có sẵn nên không ai thấy; mở thẳng là luôn lỗi.
+	goi = _js("08-doanh-so-sales.js").split("var CFGBH = null", 1)[1].split("function nguonBH", 1)[0]
+	in_thu = "async function muInThu(vai) {" + _js("36-mau-in.js").split("async function muInThu(vai) {", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
+	kb = "var CFGBH = null" + goi + in_thu + """
+var muBan = {hoa_don: {co_chu: 13}}, posQuay = {ma: 'DIEMGIA'}, goi = [], tin = [], thay = null;
+function muDonMau() { return {}; }
+function baoTin(s) { tin.push(s); }
+async function posInBill() { await cfgBanHang(); thay = [CFGBH.mau_in, CFGBH.mau_in_diem.DIEMGIA]; }
+async function api(ten) {
+  goi.push(ten);
+  if (ten !== 'vagabond.ban_hang.cau_hinh_ban_hang') throw new Error('khong co ham');
+  return {mau_in: 'chung cu', mau_in_diem: {DIEMGIA: 'diem cu'}};
+}
+muInThu('hoa_don').then(function () {
+  console.log(JSON.stringify({goi: goi, tin: tin, thay: thay, sau: [CFGBH && CFGBH.mau_in, CFGBH && CFGBH.mau_in_diem.DIEMGIA]}));
+});
+"""
+	r = subprocess.run(["node", "-e", kb], capture_output=True, text=True, timeout=30)
+	la("node chạy được", r.returncode, 0)
+	ra = json.loads(r.stdout)
+	la("không báo lỗi", ra["tin"], [])
+	la("hỏi máy chủ đúng một lần", ra["goi"], ["vagabond.ban_hang.cau_hinh_ban_hang"])
+	la("in bằng bản đang sửa", ra["thay"], [{"hoa_don": {"co_chu": 13}}] * 2)
+	la("in xong trả lại mẫu cũ", ra["sau"], ["chung cu", "diem cu"])
+
+
+@ca("app: mọi tên api('vagabond...') trong bep/ đều là hàm máy chủ có mở cửa")
+def _():
+	# Gọi tên không có thì màn chỉ báo câu chung chung, lỗi in thử nằm từ v326 tới v1377.
+	goc = os.path.dirname(os.path.abspath(mau_in_quay.__file__))
+	mo, thieu, dem = {}, [], 0
+	thu_muc = os.path.join(goc, "public", "js", "bep")
+	for tep in sorted(t for t in os.listdir(thu_muc) if t.endswith(".js")):
+		for ten in re.findall(r"\bapi\w*\(\s*['\"](vagabond(?:\.\w+)+)['\"]", _js(tep)):
+			dem += 1
+			mo_dun, ham = ten.rsplit(".", 1)
+			if mo_dun not in mo:
+				duong = os.path.join(goc, *mo_dun.split(".")[1:])
+				duong = duong + ".py" if os.path.exists(duong + ".py") else os.path.join(duong, "__init__.py")
+				ma = io.open(duong, encoding="utf-8").read() if os.path.exists(duong) else ""
+				mo[mo_dun] = set(re.findall(
+					r"@frappe\.whitelist\([^\n]*\)\s*\n(?:@[^\n]*\n|#[^\n]*\n)*def (\w+)", ma))
+			if ham not in mo[mo_dun]:
+				thieu.append(tep + ": " + ten)
+	dung("quét ra nhiều chỗ gọi, không phải quét rỗng", dem > 500)
+	la("không còn tên nào máy chủ không có", thieu, [])

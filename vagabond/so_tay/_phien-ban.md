@@ -11,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1385
+- Không đổi thao tác: sửa nút In thử ở Cài đặt, Mẫu in ấn báo "Chưa đọc được cấu hình bán hàng" khi mở thẳng màn.
+
 ## v1377
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu có cách xem Theo công ty: gộp theo mã số thuế trên hoá đơn, khách lẻ một dòng, vẫn thấy người đặt từng tờ. Excel có hai trang: theo công ty và từng hoá đơn. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

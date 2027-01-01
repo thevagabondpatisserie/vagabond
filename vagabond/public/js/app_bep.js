@@ -35219,7 +35219,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1377';
+var APPVER = '1385';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -69981,10 +69981,10 @@ function muDonMau() {
    lan can chu to len nua lai ghi mot ban vao so cai. Nen o day nhet tam
    ban dang sua vao CFGBH, in xong tra lai y cu. */
 async function muInThu(vai) {
-  if (!CFGBH) {
-    try { CFGBH = await api('vagabond.ban_hang.cfg', {}); }
-    catch (e) { return baoTin('Chưa đọc được cấu hình bán hàng, thử lại.'); }
-  }
+  /* Đọc qua cfgBanHang như màn Tính tiền. Trước v1385 chỗ này gọi một tên không
+     có ở máy chủ, nên mở thẳng /mau-in rồi bấm In thử là luôn báo lỗi. */
+  try { await cfgBanHang(); }
+  catch (e) { return baoTin('Chưa đọc được cấu hình bán hàng, thử lại.'); }
   var giuChung = CFGBH.mau_in, giuDiem = CFGBH.mau_in_diem;
   var ma = (typeof posQuay !== 'undefined' && posQuay && posQuay.ma) ? posQuay.ma : '';
   CFGBH.mau_in = muBan;
