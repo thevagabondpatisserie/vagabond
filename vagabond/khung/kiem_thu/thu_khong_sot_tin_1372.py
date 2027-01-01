@@ -96,7 +96,10 @@ def _chay(cac_chat, truoc=(), gio=D.GIO_GAN, trang=None, cd=CD_BAT, them=None, z
 		p = json.loads(params["data"])
 		goi.append((duong, p))
 		ds = zalo["gan"] if duong == "listrecentchat" else zalo["cuoc"][str(p["user_id"])]
-		return True, "", {"data": ds[p["offset"]:p["offset"] + p["count"]]}
+		if isinstance(ds, Exception):
+			raise ds
+		ds = ds[p["offset"]:p["offset"] + p["count"]]
+		return (False, ds[0], {}) if ds and isinstance(ds[0], str) else (True, "", {"data": ds})
 
 	kenh_thu, ma_thu = ("zalo", "OA") if zalo else ("facebook", MA)
 	with Moi(kho) as hk:
@@ -136,8 +139,30 @@ def _da_dap():
 	_, _, ds, _, _ = _chay([_chat([_m("a", 20, "Giao 5 giờ nhé", attachments=anh)])], [dau])
 	la("bù phần chữ, ảnh không lặp", sorted(x["noi_dung"] for x in ds), ["Giao 5 giờ nhé", "[Ảnh]"])
 	dau = t._tin("facebook", MA, K, "a", "Vào", D.ms(_gio(20)), "[Tin khác]", "Khác")
-	_, _, ds, _, _ = _chay([_chat([_m("a", 20, attachments={"data": [{"mime_type": "image/jpeg", "image_data": {"url": "u"}}] * 2})])], [dau])
+	_, _, ds, _, _ = _chay([_chat([_m("a", 20, attachments={"data": [{"mime_type": "image/jpeg", "image_data": {"url": "u"}}]})])], [dau])
 	la("kênh gọi tên tệp khác nhau: không bày hai lần", len(ds), 1)
+
+
+@ca("v1372 tin nhiều ảnh mới ghi được một phần: đọc lại bù đúng phần thiếu, đủ rồi thì không thêm; tệp không mở được và tin của tiệm thì thôi")
+def _mot_phan():
+	anh = lambda *u: {"data": [{"mime_type": "image/jpeg", "image_data": {"url": x}} for x in u]}
+	dau = lambda ma, loai="Ảnh", chieu="Vào": t._tin("facebook", MA, K, ma, chieu, D.ms(_gio(20)), "Mẫu này" if loai == "Chữ" else "[Ảnh]", loai, "" if loai == "Chữ" else "cũ")
+	f = lambda m, truoc: sorted(x["tep"] or x["noi_dung"] for x in _chay([_chat([m])], truoc)[2])
+	m = _m("a", 20, "Mẫu này", attachments=anh("u0", "u1"))
+	chu = dau("a", "Chữ")
+	la("thiếu ảnh đầu", f(m, [chu, dau("a#1")]), ["Mẫu này", "cũ", "u0"])
+	la("thiếu ảnh sau", f(m, [chu, dau("a#0")]), ["Mẫu này", "cũ", "u1"])
+	la("chỉ có chữ", f(m, [chu]), ["Mẫu này", "u0", "u1"])
+	la("đủ", f(m, [chu, dau("a#0"), dau("a#1")]), ["Mẫu này", "cũ", "cũ"])
+	nam = ["u%d" % i for i in range(6)]
+	la("sáu ảnh không chữ, mất ảnh đầu", f(_m("a", 20, attachments=anh(*nam)), [dau("a#%d" % i) for i in range(1, 6)]), ["cũ"] * 5 + ["u0"])
+	la("sáu ảnh đã đủ", f(_m("a", 20, attachments=anh(*nam)), [dau("a")] + [dau("a#%d" % i) for i in range(1, 6)]), ["cũ"] * 6)
+	la("link trong câu không đẻ thêm dòng", f(_m("a", 20, "Mẫu này", attachments={"data": [{"id": "1"}]}), [chu]), ["Mẫu này"])
+	la("kênh đánh số lệch, đã đủ", f(_m("a", 20, attachments=anh("u0")), [dau("a#0")]), ["cũ"])
+	la("kênh đánh số lệch, thiếu một thì bù đúng một", len(f(_m("a", 20, attachments=anh("u0", "u1")), [dau("a#0")])), 2)
+	la("chưa có phần nào thì tệp không mở được vẫn vào", f(_m("a", 20, attachments={"data": [{"id": "1"}]}), []), ["[Tin khác]"])
+	la("tin của tiệm", f(_m("a", 20, "Mẫu này", tu=MA, attachments=anh("u0")), [dau("a", "Chữ", "Ra")]), ["Mẫu này"])
+	la("nhắc tiệm trong story kèm tệp: một dòng", len(_doc("instagram", _m("a", 9, story={"mention": {"link": "s"}}, attachments=anh("u0")))), 1)
 
 
 @ca("v1372 khách hỏi lại đúng câu cũ, gửi hai ảnh liền nhau: là tin mới, không coi là trùng; hai ảnh một tin thì đủ hai ảnh")
@@ -192,6 +217,17 @@ def _zalo_doc():
 	ra, _, ds, _, goi = f([dai[0], v("cu", 60 * 30, "cũ", "U2")], {"U1": dai, "U2": []})
 	la("hơn 10 tin", (ra["zalo"], len(ds)), (1, 13))
 	la("cuộc im lâu không đọc", {p["user_id"] for d, p in goi if d == "conversation"}, {"U1"})
+	do = [D.DOC_DO % t.TEN_KENH["zalo"]]
+	hoi = [v("z%d" % i, 5 + i) for i in range(10)]
+	ra, _, ds, kho, _ = f([v("y", 4, "alo", "U0"), hoi[0], v("x", 9, "Còn bánh không", "U2")], {"U0": ValueError("hỏng"), "U1": hoi + ["hết hạn"], "U2": [v("x", 9, "Còn bánh không", "U2")]})
+	la("một cuộc hỏng, một cuộc đứt ở trang hai: giữ phần đã đọc, khách sau vẫn vào", (ra["zalo"], len(ds), kho.bao[:1]), (11, 11, do))
+	gan = [v("g%d" % i, 5, "câu", "G%d" % i) for i in range(10)]
+	ra, _, ds, kho, _ = f(gan + ["hết hạn"], {"G%d" % i: [gan[i]] for i in range(10)})
+	la("danh sách đứt ở trang hai", (len(ds), kho.bao[:1]), (10, do))
+	goi = f(gan[:6], {"G%d" % i: ValueError("hỏng") for i in range(6)})[4]
+	la("Zalo hỏng hẳn: thử ba cuộc rồi nghỉ tới lượt sau", len([1 for d, _ in goi if d == "conversation"]), 3)
+	_, _, ds, kho, _ = f(["hết hạn"], {})
+	la("hỏng ngay từ đầu thì báo cả kênh", (ds, kho.bao), ([], ["doi_chieu_tin: không đọc lại được tin từ %s" % t.TEN_KENH["zalo"]]))
 
 
 @ca("v1372 đọc hết các trang tới mốc; yêu cầu nặng thì đọc bản gọn; mục Tin nhắn chờ hỏng không chặn hộp thư chính; kênh tắt, kênh qua Pancake không đọc")
@@ -207,6 +243,13 @@ def _trang():
 	la("ba khách trong 26 giờ", (ra["facebook"], len(ht)), (3, 3))
 	la("mục phụ hỏng thì không báo động", kho.bao, [])
 	la("hộp thư chính hỏng thì báo", _chay(None, trang=lambda p, hk: {}["hong"])[3].bao, ["doi_chieu_tin: không đọc lại được tin từ %s" % t.TEN_KENH["facebook"]])
+	def dut(p, hk):
+		if p.get("after"):
+			raise hk.LoiGui("hết hạn")
+		return {"data": [_chat([_m("d", 30, "Còn bánh không")])], "paging": {"cursors": {"after": "1"}, "next": "x"}}
+
+	_, _, ds, kho, _ = _chay(None, trang=dut)
+	la("danh sách đứt ở trang hai: giữ trang đầu, có báo", (len(ds), kho.bao), (1, [D.DOC_DO % t.TEN_KENH["facebook"]]))
 	la("có thử hai mục phụ", [p["folder"] for p in goi if p.get("folder")][:1], ["pending"])
 	dung("bản gọn bỏ ô riêng", "sticker" in goi[0]["fields"] and "sticker" not in goi[1]["fields"])
 	la("lượt 10 phút không đọc mục phụ", [p for p in _chay([])[4] if p.get("folder")], [])

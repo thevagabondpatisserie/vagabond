@@ -26,6 +26,7 @@ TRUONG_THEM = {"facebook": ",shares,sticker", "instagram": ",shares,story"}
 NEN_TANG = {"facebook": "messenger", "instagram": "instagram"}
 # Mục ngoài hộp thư chính của Trang: Tin nhắn chờ (pending) và Khác (other). Instagram trả chung một danh sách.
 MUC_THEM = {"facebook": ("pending", "other")}
+DOC_DO = "doi_chieu_tin: đang đọc lại thì đứt, đã giữ phần đọc được từ %s"
 CHU_KHONG_DOC = "[Khách gửi tin Madeleine không đọc được nội dung. Mở ứng dụng của kênh để xem.]"
 
 
@@ -75,10 +76,22 @@ def luc_chat(chat):
 	return ms(chat.get("updated_time")) or max([ms(m.get("created_time")) for m in _ds(chat.get("messages"))] or [0])
 
 
-def con_thieu(co, khoa_chinh, khoa_khac, loai):
-	"""THUẦN: tin này chưa có trong sổ. Gói vừa chữ vừa ảnh mà chỉ mất phần chữ thì vẫn phải bù phần chữ; phần ảnh, tệp thì kênh gọi tên mỗi
-	nơi một kiểu nên đã có một phần của tin là thôi, không bày hai lần."""
-	return khoa_chinh not in co and (loai == "Chữ" or not co & set(khoa_khac))
+def phan_thieu(co, khoa, tin):
+	"""THUẦN: các phần của MỘT tin (chữ, từng ảnh, từng tệp) chưa có trong sổ. co: {khoá đã ghi: loại}; khoa: mọi khoá có thể đã ghi; tin: [(khoá, phần)].
+	Phần chữ thiếu thì luôn bù. Tệp thì đếm: kênh gọi tên mỗi nơi một kiểu nên đã đủ số tệp là thôi, thiếu mấy tệp bù đúng mấy tệp. Tin đã có
+	một phần thì chỉ bù tệp khách gửi mở xem được."""
+	da = [co[k] for k in set(khoa) if k in co]
+	thieu = len([1 for _, x in tin if x["loai"] != "Chữ"]) - len([1 for loai in da if loai != "Chữ"])
+	ra = []
+	for k, x in tin:
+		if k in co:
+			continue
+		if da and x["loai"] != "Chữ":
+			if thieu <= 0 or x["chieu"] != "Vào" or not x["tep"]:
+				continue
+			thieu -= 1
+		ra.append(x)
+	return ra
 
 
 def goi_webhook(nen, ma_kenh, ma_khach, m):
@@ -93,7 +106,7 @@ def goi_webhook(nen, ma_kenh, ma_khach, m):
 	st = m.get("story") if isinstance(m.get("story"), dict) else {}
 	if isinstance(st.get("reply_to"), dict):
 		msg["reply_to"] = {"story": {"url": st["reply_to"].get("link"), "id": st["reply_to"].get("id")}}
-	if isinstance(st.get("mention"), dict):
+	if isinstance(st.get("mention"), dict) and not tep:
 		tep.append({"type": "story_mention", "payload": {"url": st["mention"].get("link") or ""}})
 	if not tep and not chu:
 		tep = [{"type": "share", "payload": {"url": s.get("link") or ""}} for s in _ds(m.get("shares"))[:1]]
@@ -108,7 +121,7 @@ def goi_webhook(nen, ma_kenh, ma_khach, m):
 
 
 def cac_khoa(kenh, ma, so=3):
-	"""THUẦN: mọi khoá mà doc_meta có thể đã ghi cho một tin (tin nhiều ảnh: mã#0, mã#1...). Có một khoá là tin đã có."""
+	"""THUẦN: mọi khoá mà doc_meta có thể đã ghi cho một tin (tin nhiều ảnh: mã#0, mã#1...)."""
 	from vagabond.hop_thu_thuan import khoa_tin
 
 	return [khoa_tin(kenh, ma)] + [khoa_tin(kenh, "%s#%d" % (ma, i)) for i in range(so)]
@@ -185,10 +198,16 @@ def _chat_meta(H, kenh, tu, muc=None):
 		try:
 			j = _trang_meta(H, kenh, nen, sau, muc, gon)
 		except H.LoiGui:
-			if gon:
-				raise
-			gon = True
-			j = _trang_meta(H, kenh, nen, sau, muc, gon)
+			try:
+				if gon:
+					raise
+				gon = True
+				j = _trang_meta(H, kenh, nen, sau, muc, gon)
+			except H.LoiGui as loi:
+				if not ra:
+					raise
+				_bao(DOC_DO % H.t.TEN_KENH[kenh], "Đã đọc %d cuộc chat thì kênh báo: %s" % (len(ra), loi))
+				return ra
 		ds = _ds(j)
 		moi = [c for c in ds if luc_chat(c) >= moc]
 		ra += moi
@@ -239,15 +258,14 @@ def ghi_bu(kenh, ma_kenh, cap, ma_ds):
 	if not frappe.flags.get("vagabond_kiem_that"):
 		frappe.db.commit()
 	khoa = [k for ks, _ in cap for k in ks]
-	co, da_khop = set(), set()
+	co, da_khop = {}, set()
 	biet = {k for ma in ma_ds for k in cac_khoa(kenh, ma, 30)}
 	for i in range(0, len(khoa), 400):
-		co |= set(frappe.get_all(H.DT_TIN, filters={"ma_tin": ["in", khoa[i:i + 400]]}, pluck="ma_tin", limit_page_length=0))
+		co.update({r.ma_tin: r.loai for r in frappe.get_all(H.DT_TIN, filters={"ma_tin": ["in", khoa[i:i + 400]]}, fields=["ma_tin", "loai"], limit_page_length=0)})
 	n = 0
 	for ks, ds in cap:
-		for tin in ds:
-			if con_thieu(co, H.t.khoa_tin(kenh, tin["ma_tin"]), ks, tin["loai"]) and not _da_co(H, kenh, ma_kenh, tin, biet, da_khop) \
-					and H.nhan_tin(tin) and tin["chieu"] == "Vào":
+		for tin in phan_thieu(co, ks, [(H.t.khoa_tin(kenh, x["ma_tin"]), x) for x in ds]):
+			if not _da_co(H, kenh, ma_kenh, tin, biet, da_khop) and H.nhan_tin(tin) and tin["chieu"] == "Vào":
 				n += 1
 	return n
 
@@ -294,7 +312,8 @@ def _meta(H, kenh, gio, muc):
 			if m.get("id") and moc <= ms(m.get("created_time")) <= han:
 				goi = goi_webhook(nen, ma_kenh, khach, m)
 				if goi:
-					cap.append((cac_khoa(kenh, m["id"]), H.t.doc_meta(goi, bang_so)))
+					phan = H.t.doc_meta(goi, bang_so)
+					cap.append((cac_khoa(kenh, m["id"], max(3, len(phan))), phan))
 	cap.sort(key=lambda a: a[1][0]["luc_ms"] if a[1] else 0)
 	if do and gio == GIO_GAN:
 		# Lượt 26 giờ, 7 ngày đọc dở là thường vì các lượt 10 phút đã đi qua từng đoạn.
@@ -303,23 +322,32 @@ def _meta(H, kenh, gio, muc):
 
 
 def _zalo(H, kenh, gio):
+	from vagabond.lib import giau_khoa
 	from vagabond.zalo_oa import OA_API_DOC_TIN
 
+	loi = []
 	oa, tu = _tu_luc(H, kenh, gio)
 	if not oa:
 		return 0
 	moc, han = _ms_site(H, tu), _ms_site(H, now_datetime()) - CHO_GIAY * 1000
 
 	def doc(duong, **them):
-		ok, loi, j = H._zalo_get(duong, {"data": json.dumps(them)}, goc=OA_API_DOC_TIN)
+		ok, chu, j = H._zalo_get(duong, {"data": json.dumps(them)}, goc=OA_API_DOC_TIN)
 		if not ok:
-			raise H.LoiGui(loi or "Zalo không trả lời")
+			raise H.LoiGui(chu or "Zalo không trả lời")
 		return _ds(j)
 
 	def doc_toi_moc(duong, toi_da, **them):
 		ra = []
 		for i in range(toi_da):
-			ds = doc(duong, offset=i * 10, count=10, **them)
+			try:
+				ds = doc(duong, offset=i * 10, count=10, **them)
+			except Exception as e:
+				# Trang sau hỏng thì giữ trang trước. Một cuộc chat hỏng không được làm mất các cuộc còn lại. Danh sách hỏng ngay từ đầu thì báo cả kênh.
+				if not ra and duong == "listrecentchat":
+					raise
+				loi.append(giau_khoa(str(e))[:300])
+				return ra
 			ra += ds
 			if len(ds) < 10 or _cu_nhat(ds, lambda x: int(x.get("time") or 0)) < moc:
 				return ra
@@ -332,11 +360,17 @@ def _zalo(H, kenh, gio):
 		k = khach_zalo(x, oa)
 		if k and k not in khach and int(x.get("time") or 0) >= moc:
 			khach.append(k)
-	n = 0
+	n, lien = 0, 0
 	for k in khach:
+		truoc = len(loi)
 		ds = doc_toi_moc("conversation", TRANG_TIN, user_id=int(k) if k.isdigit() else k)
+		lien = lien + 1 if len(loi) > truoc and not ds else 0
+		if lien >= 3:
+			break  # Ba cuộc liền không đọc được là Zalo đang hỏng: dừng, lượt 10 phút sau đọc lại từ đầu.
 		tin = sorted((y for y in (tin_zalo(z, oa) for z in ds) if y and moc <= y["luc_ms"] <= han), key=lambda y: y["luc_ms"])
 		n += ghi_bu(kenh, oa, [([H.t.khoa_tin(kenh, y["ma_tin"])], [y]) for y in tin], [str(z["message_id"]) for z in ds if z.get("message_id")])
+	if loi:
+		_bao(DOC_DO % H.t.TEN_KENH[kenh], "%d chỗ đọc dở. Zalo báo: %s" % (len(loi), loi[0]))
 	return n
 
 
