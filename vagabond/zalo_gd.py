@@ -275,29 +275,50 @@ def _doc(c):
 def _doc_cuoc(c, trang, tok, h, ten):
 	"""(tin gần đây làm ngữ cảnh, các tin chưa trả lời, có thể còn tin cũ hơn). Phần thứ hai chỉ có ở chat được đọc (duoc_doc)."""
 	nay, tu = int(time.time()), cint(c.tu)
-	lui = max(tu, nay - 86400)
-	ds, _d = PT._tin_cua(trang, tok, h["id"], lui)
+	doc = duoc_doc(c, ten, P.ten_khach(h, trang))
+	nho = _mo(frappe.db.get_value(DT_TIN, ten, "kin"), c.chu) if doc else {}
+	cu, xa = nho.get("cho"), max(tu, nay - LUI_CHO)
+	# Đã nhớ phần trước thì đọc lùi tới tin cuối đã nhớ, để máy chủ nghỉ hơn một ngày không để lại khoảng hở.
+	cuoi_cu = cu[-1]["ms"] // 1000 if cu else nay
+	lui = max(xa, min(nay - 86400, cuoi_cu))
+	# Có tin mới chen vào lúc đang lật trang thì Pancake trả lặp tin: mỗi mã chỉ tính một lần.
+	lay = lambda moc: list({m.get("id"): m for m in PT._tin_cua(trang, tok, h["id"], moc)[0]}.values())  # noqa: E731
+	ds = lay(lui)
 	tin = lambda moc: P.doc_tin(P.RIENG, trang, h, ds, moc)  # noqa: E731
 
 	def gan():
 		"""Ba ngày gần nhất. Tin chờ đã cũ hơn thì lấy từ lúc bật, không thì đọc lại một cuộc cũ lại tưởng đã trả lời."""
 		ra = T.rut_tin(tin(nay - LUI_NGU_CANH))
 		return ra if T.chua_dap(ra) else T.rut_tin(tin(tu))
-	if not duoc_doc(c, ten, P.ten_khach(h, trang)):
+	if not doc:
 		return gan(), None, 0
-	nho, thieu, moi = _mo(frappe.db.get_value(DT_TIN, ten, "kin"), c.chu), 0, T.gon_tin(tin(tu))
-	cu, xa = nho.get("cho"), max(tu, nay - LUI_CHO)
+	thieu, moi = 0, T.gon_tin(tin(tu))
 	if cu is None and xa < lui and not any(x["ra"] for x in moi):
 		try:
-			ds, _d = PT._tin_cua(trang, tok, h["id"], xa)
+			ds = lay(xa)
 			moi = T.gon_tin(tin(tu))
 		except PT.LoiPancakeTin:
 			# Nhóm nhắn quá dày, lật không kịp: giữ phần đã đọc, ghi rõ là có thể còn nữa. Không để một nhóm giữ mốc đọc của mọi cuộc.
 			thieu = 1
-	cho = T.gop_cho(cu, moi, min([P.giay_utc(m.get("inserted_at")) for m in ds] or [nay]) * 1000)
-	# Đã thiếu từ lượt trước thì vẫn thiếu, tới khi giám đốc nhắn vào chat đó.
-	thieu = thieu or len(cho) > T.SO_CHO or (cint(nho.get("thieu")) and not any(x["ra"] for x in moi))
+	dau = min([P.giay_utc(m.get("inserted_at")) for m in ds] or [nay])
+	cho = T.gop_cho(cu, moi, dau * 1000)
+	# Lượt đọc dừng giữa chừng (chưa tới câu giám đốc đáp, lúc bật, đầu chat, hay tin đã nhớ) thì ghi là có thể thiếu. Đã thiếu thì vẫn thiếu tới khi
+	# giám đốc nhắn vào chat đó.
+	do_dang = tu < dau <= xa and (cu is None or dau > cuoi_cu)
+	thieu = thieu or len(cho) > T.SO_CHO or ((do_dang or cint(nho.get("thieu"))) and not any(x["ra"] for x in moi))
 	return gan(), cho[-T.SO_CHO:], 1 if thieu else 0
+
+
+def _lam_moi(c, cu, ten, cho, thieu):
+	"""Không có tin mới nhưng tên chat có thể đã đổi, hay dòng của bản cũ chưa có phần cho: cập nhật phần ĐỌC, giữ nguyên trạng thái soạn và gửi.
+	Tên là căn cứ quyền đọc nên không được để tên cũ. Người gọi đang giữ khoá dòng."""
+	nd = _mo(cu.kin, c.chu)
+	if not nd:
+		return
+	moi = {a: b for a, b in nd.items() if a not in ("cho", "thieu")}
+	moi.update({"ten": ten or nd.get("ten")}, **({} if cho is None else {"cho": cho, "thieu": thieu}))
+	if moi != nd:
+		_luu(cu.name, {"kin": _dong(moi, c.chu)})
 
 
 def _ghi_cuoc(c, trang, tok, h, ten):
@@ -320,6 +341,7 @@ def _ghi_cuoc(c, trang, tok, h, ten):
 	lai = bool(cu) and cu.tin_cuoi == dau
 	# Dòng đã khép mà tin vẫn chưa được đáp (bản cũ bỏ tin "để biết"): chỉ giữ để tổng hợp, không soạn, không gửi lại.
 	if lai and not (cho and cu.trang_thai == T.XONG and cu.muc != T.BO_QUA):
+		_lam_moi(c, cu, P.ten_khach(h, trang), cho, thieu)
 		return True
 	# Ranh giới đọc chốt NGAY khi nhận tin, giờ nào cũng vậy: chat chưa chọn, hay tin gửi trước lúc chọn chat, thì chỉ của giám đốc.
 	chon = nhan_vien(c).get(ten)

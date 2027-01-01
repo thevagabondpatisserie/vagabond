@@ -1147,3 +1147,54 @@ def _doi_moc():
 	kho.ht[0]["updated_at"] = "9"
 	_quet(kho, 1)
 	return kho.dong[k]["trang_thai"]
+
+
+@ca("v1351 Codex: đổi tên bỏ chữ VGB thì hết được đọc ngay dù không có tin mới; dòng bản cũ được bổ sung đủ tin; trạng thái soạn, gửi giữ nguyên")
+def _():
+	kho = KhoHen()
+	tin = [_tin("a%d" % i, "riêng giả %d" % i, 3000 - i) for i in range(50)]
+	k = _vgb(kho, tin)
+	_quet(kho, 0)
+	nd = Z_mo(kho, k)
+	la("dòng mới đủ", (len(nd["cho"]), nd["thieu"]), (50, 0))
+	kho.dong[k]["kin"] = Z_dong({a: b for a, b in nd.items() if a not in ("cho", "thieu")})
+	_vgb(kho, tin, doi="2")
+	_quet(kho, 1)
+	r = _chua(kho)["chua_tra_loi"]
+	la("dòng bản cũ được bổ sung, mức giữ nguyên", ([len(x["tin"]) for x in r], kho.dong[k]["trang_thai"], kho.dong[k]["muc"]), ([50], T.CHO_DUYET, T.QUYET))
+	_vgb(kho, tin, ten="Tên riêng giả", doi="3")
+	_quet(kho, 2)
+	r = _chua(kho)
+	la("đổi tên thì chỉ còn số đếm", (r["chua_tra_loi"], r["ngoai"], "riêng giả" in str(r), "cho" in Z_mo(kho, k)), ([], 1, False, False))
+
+
+@ca("v1351 Codex: dừng đọc ở mốc bảy ngày khi trước đó có thể còn tin chưa đáp thì ghi là có thể thiếu; đọc tới đầu chat thì không; máy chủ nghỉ nhiều ngày không để hở")
+def _():
+	NGAY, goi = 86400, []
+	kho = None
+
+	def tin_cua(trang, tok, ma, tu):
+		"""Lật từng trang hai tin, dừng khi trang chạm tin cũ hơn mốc, như _tin_cua thật."""
+		goi.append(1)
+		ds, ra = sorted(kho.tin[ma], key=lambda m: m["inserted_at"], reverse=True), []
+		for i in range(0, len(ds), 2):
+			ra += ds[i:i + 2]
+			if P.giay_utc(ra[-1]["inserted_at"]) < tu:
+				break
+		return ra, {}
+	with um.patch.object(PT, "_tin_cua", tin_cua):
+		for ngay, tu, mong in (((9.5, 9, 8, 3, 0.1), 20, (["8", "3", "0.1"], 1)), ((6, 5, 0.1), 20, (["6", "5", "0.1"], 0)), ((9.5, 9, 8, 3, 0.1), 7.5, (["3", "0.1"], 0))):
+			kho = KhoHen(tu=int(time.time() - tu * NGAY))
+			_vgb(kho, [_tin("n%s" % n, str(n), int(n * NGAY)) for n in ngay])
+			_quet(kho, 0)
+			r = _chua(kho)["chua_tra_loi"][0]
+			la("%s, bật %s ngày" % (ngay, tu), ([t["chu"] for t in r["tin"]][-len(mong[0]):], r["thieu"]), mong)
+		kho = KhoHen(tu=int(time.time() - 20 * NGAY))
+		k = _vgb(kho, [_tin("n5", "năm", 5 * NGAY)])
+		_quet(kho, 0)
+		_vgb(kho, [_tin("n%d" % i, "t%d" % i, i * NGAY // 2) for i in range(1, 10)] + [_tin("n5x", "năm", 5 * NGAY)], doi="2")
+		kho.dong[k]["tin_cuoi"] = "khac"
+		_quet(kho, 1)
+		r = _chua(kho)["chua_tra_loi"][0]
+		la("nghỉ bốn ngày vẫn đủ", ([t["chu"] for t in r["tin"]], r["thieu"]), (["năm"] + ["t%d" % i for i in range(9, 0, -1)], 0))
+
