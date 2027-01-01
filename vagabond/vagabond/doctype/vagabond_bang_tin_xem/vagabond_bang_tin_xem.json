@@ -1,0 +1,120 @@
+{
+ "actions": [],
+ "creation": "2027-01-01 01:00:00.000000",
+ "description": "Ai đã đọc, đã làm xong, đã hỏi lại một tin trên Bảng thông báo. App tự ghi.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "tin",
+  "nguoi",
+  "ban",
+  "xem_luc",
+  "xong_luc",
+  "hoi",
+  "hoi_luc",
+  "dap",
+  "dap_luc",
+  "nhac_luc",
+  "nhac_han",
+  "sai_ngay"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tin",
+   "fieldtype": "Data",
+   "label": "Tin",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Tài khoản",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ban",
+   "fieldtype": "Int",
+   "label": "Lần đổi đã đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xem_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xong_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc làm xong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hoi",
+   "fieldtype": "Small Text",
+   "label": "Câu hỏi lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hoi_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc hỏi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dap",
+   "fieldtype": "Small Text",
+   "label": "Câu trả lời",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dap_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc trả lời",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_luc",
+   "fieldtype": "Datetime",
+   "label": "Lần nhắc gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_han",
+   "fieldtype": "Date",
+   "label": "Đã tự nhắc cho hạn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sai_ngay",
+   "fieldtype": "Date",
+   "label": "Ngày trả lời sai",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bang Tin Xem",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "autoname": "field:khoa",
+ "naming_rule": "By fieldname",
+ "in_create": 1
+}

@@ -1,7 +1,7 @@
 """v714: Tặng quà khách VIP gọn thao tác (anh Việt 04/12/2026).
 
 Nguyên văn anh Việt:
-- "Màn tặng cần thêm những nút "Lên đơn Pancake" và nút "Huỷ tặng"".
+- "Màn tặng cần thêm những nút "Lên đơn tặng" và nút "Huỷ tặng"".
 - "những thông tin điền ở trong cho việc lên đơn tặng khách em làm lại hết nhìn cho nó giống thông tin
   bên website lúc checkout".
 - "ở màn danh sách tặng có thêm các chip "đã lên đơn", chip "đã nhận" (đồng bộ tự động từ bên màn vận
@@ -32,7 +32,7 @@ def _danh_sach():
 	k = _node()
 	d = k["ds"]
 	la("không nổ ngầm", k["no_nen"], [])
-	la("Lên đơn Pancake chỉ ở phiếu chưa có đơn và chưa huỷ, chưa nhận", d["len"], [True, False, False, False])
+	la("Lên đơn tặng chỉ ở phiếu chưa có đơn và chưa huỷ, chưa nhận", d["len"], [True, False, False, False])
 	la("Sao chép đơn tặng có ở mọi thẻ", d["sao"], [True, True, True, True])
 	la("Huỷ tặng ẩn khi khách đã nhận hoặc phiếu đã huỷ", d["huy"], [True, True, False, False])
 	la("chip từng dòng: Chờ lên đơn và Chưa có SĐT riêng; Đã lên đơn kèm mã; Đã nhận; Đã huỷ",
@@ -51,7 +51,7 @@ def _sao_chep():
 		s["chep"], [2, "2026-12-21", "9h - 11h", "LC-GIA", "Chúc mừng Giáng sinh", 1, "Nhóm Giả", "GIANGSINH-GIA"])
 	la("không chép: mã phiếu, tên, khách, hai số, địa chỉ, phường, đơn; liên hệ về Chưa liên hệ",
 		s["khong_chep"], ["", "", "", "", "", "", "", "", "Chua lien he"])
-	la("sáu mục đúng thứ tự trang đặt bánh, có ô Phường giao, có nút Lên đơn Pancake",
+	la("sáu mục đúng thứ tự trang đặt bánh, có ô Phường giao, có nút Lên đơn tặng",
 		(s["muc_dung_thu_tu"], s["co_phuong"], s["nut_len_don"]), (True, True, True))
 	la("Codex #650 P1: màn Lên đơn tặng đăng ký tự lưu bản nháp", s["ban_nhap"], ["tang_qua_len_don", True])
 	m = k["mo_lai"]
@@ -67,9 +67,9 @@ def _sao_chep():
 		(["tang_qua.luu", "tang_qua_don.len_don"], "", "TQV-GIA-MOI", "Đợt Giả", ""))
 	la("gói lưu mang đợt, người nhận mới, phường, địa chỉ, ngày giờ và món đã chép",
 		l["du_lieu"], ["GIANGSINH-GIA", "Khách Giả Năm", "84_VN129GIA", "5 Đường Giả", "2026-12-21", "9h - 11h", 1])
-	la("báo đúng câu của máy chủ", l["bao"], "Đã lên đơn 90099 trên Pancake.")
+	la("báo đúng câu của máy chủ", l["bao"], "Đã lên đơn 90099 trong sổ đơn.")
 	ld = k["len_dong"]
-	la("nút Lên đơn Pancake trên dòng mở màn Lên đơn tặng của đúng phiếu", (ld["man"], ld["goi"], ld["ten"]),
+	la("nút Lên đơn tặng trên dòng mở màn Lên đơn tặng của đúng phiếu", (ld["man"], ld["goi"], ld["ten"]),
 		("Lên đơn tặng", ["TQV-GIA-1"], "Khách Giả Một"))
 
 
@@ -96,7 +96,7 @@ def _thuan():
 		d.dia_chi_giao({"dia_chi": "12 Đường Giả, " + ten, "phuong": ph["ma"]}).count(ten.split(" ", 1)[1]), 1)
 	b = d.than_don({"ten_khach": "Khách Giả", "sdt_nhan": "0900000001", "dia_chi": "12 Đường Giả", "phuong": ph["ma"]},
 		[{"variation_id": "u", "quantity": 1}], 1, "Đợt Giả")
-	la("thân đơn Pancake mang địa chỉ có phường", b["shipping_address"]["address"].endswith(ten), True)
+	la("thân đơn mang địa chỉ có phường", b["shipping_address"]["address"].endswith(ten), True)
 	la("chỉ chọn phường, ô địa chỉ rỗng: vẫn thiếu địa chỉ",
 		any("Địa chỉ" in x for x in d.thieu_de_len_don({"phuong": ph["ma"]}, "Dang chay", "2026-12-01")), True)
 	la("Đã nhận chỉ khi vận đơn Đã giao", [d.da_nhan(x) for x in ("Đã giao", "Đang giao", "Chờ giao", "", None)],
@@ -192,7 +192,7 @@ def _cap_nhat():
 	la("khoá từng phiếu trước khi sửa, commit một lần", (nhat_ky.count("commit"), [x for x in nhat_ky if x.startswith("khoa:")]), (1, ["khoa:P1", "khoa:P2"]))
 
 
-@ca("v714: Huỷ tặng theo sổ giả: không đơn thì huỷ phiếu; có đơn thì huỷ trên Pancake TRƯỚC rồi mới đánh dấu; Pancake không huỷ thì phiếu giữ nguyên; thiếu lý do hay đã giao thì chặn")
+@ca("v714: Huỷ tặng theo sổ giả: không đơn thì huỷ phiếu; có đơn thì huỷ trong sổ đơn TRƯỚC rồi mới đánh dấu; sổ đơn không huỷ thì phiếu giữ nguyên; thiếu lý do hay đã giao thì chặn")
 def _huy_tang():
 	gia_lap()
 	from vagabond import tang_qua
@@ -206,7 +206,7 @@ def _huy_tang():
 		def huy_pk(pid, ma):
 			nk.append("pancake:" + pid)
 			if huy_loi:
-				d.frappe.throw("Chưa huỷ được đơn %s trên Pancake." % ma)
+				d.frappe.throw("Chưa huỷ được đơn %s trong sổ đơn." % ma)
 
 		cu = (d.frappe.db, d.frappe.get_doc, d._huy_don_pancake, tang_qua._kiem_quyen)
 		d.frappe.db = _Db(nk, {"Van Don": vd_tt})
@@ -229,9 +229,9 @@ def _huy_tang():
 	kq, loi, nk, p = chay({"don_pancake": "90001", "don_pancake_id": "id-1", "don_trang_thai": "Da len"}, "Đang giao")
 	la("có đơn chưa giao: khoá phiếu, huỷ Pancake, rồi mới lưu phiếu huỷ và gỡ đơn",
 		(nk[0], nk[1], nk[-1], p), ("khoa:P", "pancake:id-1", "commit", (1, "Khách đi nước ngoài", "", 1)))
-	la("câu báo nói đơn nào đã huỷ", kq["loi_nhan"], "Đã huỷ tặng và huỷ đơn 90001 trên Pancake.")
+	la("câu báo nói đơn nào đã huỷ", kq["loi_nhan"], "Đã huỷ tặng và huỷ đơn 90001 trong sổ đơn.")
 	kq, loi, nk, p = chay({"don_pancake": "90001", "don_pancake_id": "id-1", "don_trang_thai": "Da len"}, "Đang giao", huy_loi=True)
-	la("Pancake không huỷ: phiếu giữ nguyên, không lưu", (kq, p), (None, (0, None, "90001", 0)))
+	la("Sổ đơn không huỷ: phiếu giữ nguyên, không lưu", (kq, p), (None, (0, None, "90001", 0)))
 	kq, loi, nk, p = chay({"don_pancake": "90001", "don_pancake_id": "id-1", "don_trang_thai": "Da len"}, "Đã giao")
 	la("vận đơn Đã giao: chặn, không gọi Pancake", ("đã nhận" in loi, [x for x in nk if x.startswith("pancake")], p[0]), (True, [], 0))
 	kq, loi, nk, p = chay({}, ly_do=" ")

@@ -104,7 +104,7 @@ def _ai():
 	dung("câu hỏi ngày nhận thì không", not B.khang_dinh_con("Dạ Quý khách cần bánh ngày nào ạ?", ten))
 
 
-@ca("v1227 bảng tra của màn Đơn hàng: gộp cỡ, ba tình trạng, bỏ mã sỉ")
+@ca("v1227 bảng tra của màn Đơn hàng Madeleine: gộp cỡ, ba tình trạng, bỏ mã sỉ")
 def _gop():
 	tach = lambda s: (s.split("|")[0], int(s.split("|")[1]) if "|" in s else 0)  # noqa: E731
 	dong = [{"ma_hang": "H", "ten_banh": "Hết hẳn"}, {"ma_hang": "A16", "ten_banh": "Một|16", "cho_chot": 1}, {"ma_hang": "A12", "ten_banh": "Một|12"},

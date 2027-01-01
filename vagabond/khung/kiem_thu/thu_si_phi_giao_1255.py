@@ -156,7 +156,7 @@ def _kin():
 	dung("có phí thì tin không ghi số", "45" not in bs.tin_don(dict(don, phi_giao={"trang_thai": "chinh_xac", "phi": 45000}), "moi_no"))
 
 
-@ca("v1255 màn Đơn hàng: chỉ đơn chưa giao, chưa có phí mới mang cờ nhắc điền phí")
+@ca("v1255 màn Đơn hàng Madeleine: chỉ đơn chưa giao, chưa có phí mới mang cờ nhắc điền phí")
 def _co():
 	from vagabond import so_don
 

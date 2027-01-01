@@ -281,6 +281,9 @@ MAN = (
 	# phai "xuat-khac", vi "khac" la cai ten da lam iPOS hong - phieu nao
 	# khong biet xep dau thi nem vao do, va cuoi thang khong doc duoc gi.
 	("XKNB", "Xuất dùng nội bộ", None),
+	# v1343 Phân hệ R&D (thu_mon.py, 53-gia-von-tam.js). Hàng dùng thử là màn Xuất dùng nội bộ lọc sẵn Mẫu thử.
+	("MTHU", "Món đang thử", None),
+	("HTHU", "Hàng dùng thử", None),
 	# v507 quen khai o day nen may sinh bang xoa mat slug; F5 tren man roi ve phan he.
 	("XKPV", "Xuất kho phục vụ bán hàng", None),
 	("XKD", "Xuất điều chuyển", None),
@@ -344,7 +347,6 @@ MAN = (
 	("CDTB", "Thông báo", None),
 	("CDZR", "Nhận tin việc qua Zalo", None),
 	("CDZRDS", "Ai đã nhận tin Zalo", None),
-	("CDWEB", "Trang đặt bánh web", None),
 	("DSVN", "Đối soát nhà cung cấp", None),
 	("CDLOI", "Cài đặt lõi và API", None),
 	# v646: việc máy soạn sẵn cho từng bộ phận (viec_tu_dong.py, 69-tu-dong-hoa.js).
@@ -357,7 +359,7 @@ MAN = (
 	# v729: Chat tư vấn khách đa kênh (hop_thu_khach.py, 97-hop-thu.js).
 	("HTK", "Madeleine", "chat-tu-van-khach"),
 	# v745: mọi đơn theo ngày nhận và điểm bán (so_don.py, 63-don-dat-truoc.js, cuối tệp).
-	("QLDT", "Đơn hàng", "quan-ly-don-hang-dat-truoc"),
+	("QLDT", "Đơn hàng Madeleine", "quan-ly-don-hang-dat-truoc"),
 
 	# --- Man chung
 	("VCL", "Việc cần làm", None),
@@ -441,11 +443,12 @@ TIEN_TO_PHAN_HE = "phan-he"
 # v661: phân hệ đổi TÊN HIỂN THỊ thì đường dẫn đã chạy phải giữ nguyên, không thì
 # link nhân viên đã lưu và link trong tin Zalo cũ mở ra trang chủ. Khai slug cũ ở
 # đây; phân hệ không có trong bảng này thì slug sinh từ tên như trước.
-SLUG_PHAN_HE_GIU = {"KHG": "khach-hang", "BH": "ban-hang"}
+SLUG_PHAN_HE_GIU = {"KHG": "khach-hang", "BH": "ban-hang", "RD": "rd"}
 
 PHAN_HE = (
 	("DH", "Đặt hàng"),
 	("SX", "Sản xuất"),
+	("RD", "R&D"),
 	("NK", "Nhập kho"),
 	("XK", "Xuất kho"),
 	("KK", "Kiểm kê"),
@@ -539,6 +542,11 @@ def _cap_duong():
 def bang_duong():
 	"""Bảng slug -> khoá màn hình. THUẦN, không chạm Frappe."""
 	return dict(_cap_duong())
+
+
+def ten_man(khoa):
+	"""Tên màn theo khoá, rỗng khi không có màn đó. THUẦN."""
+	return {**{"PH:" + m: t for m, t in PHAN_HE}, **{"DM:" + m: t for m, t in DANH_MUC}, **{k: t for k, t, _s in MAN}}.get(khoa) or ""
 
 
 # Giu ten cu de moi cho goi tu truoc khong phai sua.

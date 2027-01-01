@@ -229,7 +229,7 @@ function DONG(name, tien, them) {
     await m.g.go(m.g.scrSaoKeCho); await tick();
     dung('có ô tìm và thẻ tổng', !!m.tai.getElementById('skcQ') && chu(m.khung).indexOf('205.995.000') >= 0 && chu(m.khung).indexOf('9.243.102') >= 0);
     bang('chip chiều', m.khung.querySelectorAll('[data-skcchieu]').map(chu), ['Tất cả · 3', 'Tiền vào · 2', 'Tiền ra · 1']);
-    bang('chip nhóm gọn', m.khung.querySelectorAll('[data-skcnhom]').map(chu), ['Mọi nhóm', 'Chuyển nội bộ · 1', 'Đơn Pancake · 1', 'Thẻ Visa · 1']);
+    bang('chip nhóm gọn', m.khung.querySelectorAll('[data-skcnhom]').map(chu), ['Mọi nhóm', 'Chuyển nội bộ · 1', 'Đơn đặt · 1', 'Thẻ Visa · 1']);
     dung('chip nhóm không quá 16 ký tự phần chữ', m.khung.querySelectorAll('[data-skcnhom]').every(function (n) { return chu(n).split(' · ')[0].length <= 16; }));
     bang('chip ngày', m.khung.querySelectorAll('[data-skcngay]').map(chu), ['Từ 01/11', '7 ngày', '30 ngày']);
     bang('mỗi dòng có chip trạng thái', m.khung.querySelectorAll('[data-skc]').map(function (n) { return chu(n).indexOf('Chưa có chứng từ') >= 0; }), [true, true, true]);

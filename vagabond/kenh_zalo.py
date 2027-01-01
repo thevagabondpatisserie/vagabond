@@ -219,11 +219,11 @@ TIN = {
 	# v647 (anh Việt 10/11/2026): chiều ngược, bill thu ngân chọn thẻ/sàn mà báo cáo đối tác không khớp.
 	"kt_ds_bill_lech": ("Hoá đơn, kế toán", "Bill thẻ, sàn không khớp báo cáo đối tác (08:30)",
 		"08:30 mỗi sáng: bill chọn thẻ, sàn mà báo cáo đối tác không có, sai mã chuẩn chi hoặc lệch tiền.", "viec", "cong_no"),
-	"bh_don_web_treo": ("Bán hàng, cửa hàng", "Đơn web treo quá 30 phút chưa vào Pancake",
-		"Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trên Pancake.", "viec", "don_web"),
+	"bh_don_web_treo": ("Bán hàng, cửa hàng", "Đơn web treo quá 30 phút chưa vào Đơn hàng Madeleine",
+		"Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trong sổ đơn.", "viec", "don_web"),
 	# v638 (anh Việt 04/11/2026): khách trả ngay trên web; không mang số tiền (luật v613).
 	"bh_don_web_da_tra": ("Bán hàng, cửa hàng", "Đơn web khách đã thanh toán online",
-		"Khách trả web xong (chuyển khoản hoặc thẻ): mã đơn, cách trả, COD trên Pancake đã giảm chưa.", "thong_bao", "don_web"),
+		"Khách trả web xong (chuyển khoản hoặc thẻ): mã đơn, cách trả, COD trong sổ đơn đã giảm chưa.", "thong_bao", "don_web"),
 	"bh_ton_web_loi": ("Bán hàng, cửa hàng", "Lỗi kiểm tồn khi khách đặt web",
 		"Phép kiểm tồn bánh lỗi lúc khách đặt; Sales kiểm lại tồn trước khi xác nhận.", "canh_bao", "don_web"),
 	"bh_ahamove_huy": ("Bán hàng, cửa hàng", "Tài xế Ahamove huỷ hoặc giao thất bại",
@@ -280,11 +280,11 @@ TIN = {
 		"Kế toán đã duyệt hoặc trả lại giá hợp đồng Sales gửi cho một quán sỉ.", "viec", "don_web"),
 	"bh_si_hd_het_han": ("Bán hàng, cửa hàng", "Giá hợp đồng sỉ sắp hết hạn",
 		"15 ngày trước khi giá hợp đồng của quán hết hạn; hết hạn thì quán trả giá bảng được gán.", "viec", "don_web"),
-	"bh_pancake_lech_tong": ("Bán hàng, cửa hàng", "Đơn web lệch tổng tiền trên Pancake",
-		"Tổng tiền trên Pancake khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.", "canh_bao", "don_web"),
+	"bh_pancake_lech_tong": ("Bán hàng, cửa hàng", "Đơn web lệch tổng tiền trong sổ đơn",
+		"Tổng tiền trong sổ đơn khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.", "canh_bao", "don_web"),
 	"bh_ahamove_phi": ("Bán hàng, cửa hàng", "Không lấy được phí giao Ahamove",
 		"Trang đặt bánh không tính được phí giao vì Ahamove không trả lời.", "canh_bao", "don_web"),
-	"bh_don_web_moi": ("Bán hàng, cửa hàng", "Đơn web mới đã vào Pancake",
+	"bh_don_web_moi": ("Bán hàng, cửa hàng", "Đơn web mới đã vào Đơn hàng Madeleine",
 		"Khách vừa đặt trên web: giờ nhận, món, tổng tiền, miễn phí giao hay không.", "thong_bao", "don_web"),
 	"bh_hoan_tien_xong": ("Bán hàng, cửa hàng", "Đã hoàn tiền cho khách",
 		"Kế toán đã chuyển xong tiền hoàn, Sales báo khách.", "thong_bao", "ban_hang"),
@@ -296,7 +296,7 @@ TIN = {
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
 	# v1100: menu đặt trước theo tháng (menu_dat_truoc.py), gửi riêng người giữ mảng, không vào nhóm.
 	"bh_menu_dat_truoc": ("Bán hàng, cửa hàng", "Menu đặt trước trên web chờ duyệt",
-		"08:40, từ ngày 20 mỗi tháng, 3 ngày một lần: menu bánh khách đặt trước của tháng sau chưa duyệt.", "viec", "ban_hang"),
+		"08:40, trước mỗi nửa tháng 7 ngày, 3 ngày một lần: menu bánh khách đặt trước của nửa tháng tới chưa duyệt.", "viec", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
 		"Nhiều nhất 2 tin mỗi ngày, từ 09:00 và từ 15:00, khi số bán được đổi: ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
 	# v838: máy của cửa hàng báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
@@ -358,8 +358,6 @@ TIN = {
 		"Đơn mua vừa ghi sổ: nhà cung cấp, ngày hẹn về, tên hàng, tổng tiền.", "thong_bao", "kho"),
 	"tm_don_mua_tre_hen": ("Thu mua", "Đơn mua trễ hẹn chưa về đủ (08:00)",
 		"08:00 mỗi sáng, đơn mua đã qua ngày hẹn mà hàng chưa về đủ.", "viec", "kho"),
-	"tm_hang_ve_chua_hoa_don": ("Thu mua", "Hàng về quá 3 ngày chưa có hoá đơn (08:25)",
-		"08:25 mỗi sáng, phiếu nhập đã ghi sổ quá 3 ngày mà chưa có hoá đơn mua.", "viec", "kho"),
 	"tm_gia_in": ("Thu mua", "Báo giá in chờ duyệt",
 		"Có báo giá của nhà in cho bao bì, ấn phẩm: gửi riêng Thu mua để duyệt giá.", "viec", "cong_no"),
 	"tm_gom_mua": ("Thu mua", "Yêu cầu mua chờ gom thành đơn mua",
@@ -444,6 +442,9 @@ TIN = {
 		"06:00 (sửa được) khi việc bảo trì máy đang bật: máy hỏng, quá hạn, còn 7 ngày tới hạn.", "viec", "kho"),
 	"kho_bao_tri": ("Kho", "Máy báo hỏng, máy của kho quá hạn vệ sinh",
 		"Ngay khi có người báo hỏng bất kỳ tủ, máy lạnh nào; hoặc máy của kho quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
+	# v1344 (anh Việt 01/01/2027, so_xe.py): chỉ người đang giữ xe nhận, không vào nhóm.
+	"kho_xe_giao": ("Kho", "Xe giao hàng tới hạn thay nhớt, kiểm tra, giấy tờ (07:40)",
+		"07:40 mỗi sáng, nhắn riêng người đang giữ xe: sắp tới hạn nhắc một lần, trễ thì mỗi tuần một lần.", "viec", "kho"),
 	# v622 (anh Việt 30/10/2026): phân hệ Tuyển dụng (tuyen_dung.py). Người tốt nộp nhiều
 	# nơi cùng lúc, nên tin quan trọng nhất là hồ sơ quá 24 giờ chưa ai gọi.
 	"ns_ung_vien_moi": ("Nhân sự", "Hồ sơ ứng tuyển mới",
@@ -687,7 +688,7 @@ TIN_MOC = {
 	# v930: hàng đã đặt chưa về (don_mua_cho.py) tới nhóm đang nhận tin cùng bộ phận.
 	# v1053: nhà cung cấp giao dư, hoá đơn lệch hàng đã nhận (nhan_du.py, lech_phieu_giao.py).
 	"tm_hang_giao_du": "tm_yeu_cau_mua",
-	"tm_lech_phieu_giao": "tm_hang_ve_chua_hoa_don",
+	"tm_lech_phieu_giao": "tm_yeu_cau_mua",
 	"kho_tra_hang_du": "kho_nhap_cho_kiem",
 	"kt_hd_mua_thay_the": "kt_tien_chua_gan",
 	"tm_bo_phan_hoi_hang": "tm_yeu_cau_mua",

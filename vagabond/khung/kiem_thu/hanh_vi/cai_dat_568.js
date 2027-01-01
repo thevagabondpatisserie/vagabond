@@ -217,9 +217,9 @@ ca('tóm tắt: ô lưu chữ thường (không phải mã) hiện nguyên chữ
 });
 
 ca('tóm tắt: nhịp Pancake báo lỗi thì dòng đó đỏ', function () {
-  la('đang chạy', tim(V.tomTat(MAU).dong, 'Nhịp kéo đơn Pancake').ghi, 'Kéo được lần cuối 04/10 09:55');
+  la('đang chạy', tim(V.tomTat(MAU).dong, 'Nhịp kéo đơn').ghi, 'Kéo được lần cuối 04/10 09:55');
   var d = Object.assign({}, MAU, { vgb_pancake_nhip: JSON.stringify({ loi: 'Timeout', ok_luc_nao: 'x' }) });
-  dung('có lỗi là đỏ', tim(V.tomTat(d).dong, 'Nhịp kéo đơn Pancake').loi === 1);
+  dung('có lỗi là đỏ', tim(V.tomTat(d).dong, 'Nhịp kéo đơn').loi === 1);
 });
 
 ca('tóm tắt: trang trống hoàn toàn vẫn vẽ đủ thẻ và dòng', function () {

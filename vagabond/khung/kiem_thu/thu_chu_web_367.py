@@ -56,7 +56,7 @@ def _cau_truc():
     else: dung('không tự thêm biến', False)
 
 
-@ca('#367 tra địa chỉ: Guest và phiên sai số không gọi Pancake, đúng số mới đọc')
+@ca('#367 tra địa chỉ: Guest và phiên sai số không đọc sổ địa chỉ, đúng số mới đọc')
 def _dia_chi():
     import vagabond
     from vagabond.lib import sdt84
@@ -67,20 +67,21 @@ def _dia_chi():
     ham = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'tra_khach')
     ham.decorator_list = []
     goi = []
-    def lay(*a, **kw):
-        goi.append(kw)
-        return types.SimpleNamespace(status_code=200, json=lambda:{'data':[{'name':'Khách giả', 'shop_customer_addresses':[{'phone_number':'0900000001','full_address':'Địa chỉ giả'}]}]})
+    def cua_so(so):
+        goi.append(so)
+        return [{'ho_ten':'Khách giả', 'dia_chi':'12 Địa chỉ giả'}]
     fp = types.SimpleNamespace(local=types.SimpleNamespace(response_headers={}), request=types.SimpleNamespace(cookies={thanh_vien.COOKIE:'fixture'}))
-    ns={'frappe':fp,'re':re,'requests':types.SimpleNamespace(get=lay),'cfg':lambda:types.SimpleNamespace(pancake_shop_id=1), 'key':lambda *a:'fixture','PANCAKE':'https://fixture.invalid','TIMEOUT':1}
+    ns={'frappe':fp,'re':re}
     exec(compile(ast.Module(body=[ham], type_ignores=[]), 'api.py', 'exec'), ns)
-    with patch.object(vagabond, 'dang_nhap', dang_nhap, create=True), patch.dict(sys.modules, {'vagabond.thanh_vien':thanh_vien}):
+    with patch.object(vagabond, 'dang_nhap', dang_nhap, create=True), patch.dict(sys.modules, {'vagabond.thanh_vien':thanh_vien}), \
+            patch.object(vagabond, 'so_dia_chi', types.SimpleNamespace(cua_so=cua_so), create=True):
         with patch.object(dang_nhap, '_phien', return_value=None):
             la('khách vãng lai không lộ địa chỉ', ns['tra_khach']('0900000001')['addresses'], [])
         with patch.object(dang_nhap, '_phien', return_value='84900000002'):
             la('phiên số khác không đọc', ns['tra_khach']('0900000001')['addresses'], [])
-        la('chưa xác thực không gọi nhà cung cấp', len(goi), 0)
+        la('chưa xác thực thì không đọc sổ địa chỉ', len(goi), 0)
         with patch.object(dang_nhap, '_phien', return_value='84900000001'):
-            la('số đã xác thực đọc được', len(ns['tra_khach']('0900000001')['addresses']), 1)
+            la('số đã xác thực đọc được, chữ che số nhà', [(x['dia_chi'], x['dia_chi_che']) for x in ns['tra_khach']('0900000001')['addresses']], [('12 Địa chỉ giả', '*** Địa chỉ giả')])
         la('không cache dữ liệu cá nhân', fp.local.response_headers['Cache-Control'], 'private, no-store')
 
 

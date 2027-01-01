@@ -63,7 +63,7 @@ NHOM = (
 )
 
 # Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
-O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id",
+O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id", "cuoc_ngoai",
 	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
 	"so_kien", "kiem_hop_luc", "roi_bep_luc", "cach_nhan")
 
@@ -140,6 +140,29 @@ def diem_theo_dia_chi(dia_chi, ds_diem):
 		return ""
 	khop = [str(d.get("ma") or "") for d in ds_diem or [] if _dau_dia_chi(d.get("dia_chi")) == dau]
 	return khop[0] if len(khop) == 1 else ""
+
+
+def diem_cua_don(d, ds_diem):
+	"""Điểm ghi trên ĐƠN hiện tại, chép sang vận đơn mỗi lượt đồng bộ: dòng cửa hàng trong ghi chú, rồi địa chỉ cửa hàng của
+	đơn tự lấy. Khác với diem_pickup là điểm Sales đã phân công. Một phép cho màn Đơn hàng và lượt đồng bộ. THUẦN."""
+	return diem_theo_ghi_chu(d.get("ghi_chu"), ds_diem) or (diem_theo_dia_chi(d.get("dia_chi"), ds_diem) if hen_tu_lay(d) else "")
+
+
+def lech_diem(d, ds_diem):
+	"""Mã điểm ghi trên đơn khi đơn tự lấy đang phân công ở điểm KHÁC, rỗng là khớp hoặc chưa phân công. THUẦN."""
+	gan, don = str(d.get("diem_pickup") or "").upper(), diem_cua_don(d, ds_diem) if hen_tu_lay(d) else ""
+	return don if gan and don and gan != don.upper() else ""
+
+
+def theo_diem_lay(cu, moi, ds_diem):
+	"""Khách đổi cửa hàng lấy bánh sau khi Sales đã phân công: điểm phân công đi theo đơn. Chỉ theo khi trước đó hai bên đang
+	khớp; Sales cố ý chọn điểm khác, hay bánh đang được chở tới điểm cũ, thì giữ nguyên và màn báo lệch. THUẦN."""
+	nay = dict(cu, **moi)
+	gan = str(nay.get("diem_pickup") or "").upper()
+	if not gan or not hen_tu_lay(cu) or not hen_tu_lay(nay) or cu.get("shipper") or cu.get("booking_id") or cu.get("trang_thai") == "Đang giao":
+		return {}
+	truoc, sau = diem_cua_don(cu, ds_diem), diem_cua_don(nay, ds_diem)
+	return {"diem_pickup": sau} if truoc and sau and truoc != sau and gan == truoc.upper() else {}
 
 
 def gio_tu_khung(khung):
@@ -498,7 +521,8 @@ def gop_van_don(rows, ds_vd):
 			if (v["dong"].get("vdo") or {}).get("cach_nhan") and bool(goc.get("tu_lay")) != bool(v["dong"].get("tu_lay")):
 				goc.update({"tu_lay": v["dong"].get("tu_lay"), "dia_chi": v["dong"].get("dia_chi") or "",
 					"diem": v["dong"].get("diem") or goc.get("diem")})
-			if not goc.get("diem") and v["dong"].get("diem"):
+			# Khách đổi cửa hàng lấy bánh: đơn web giữ cửa hàng lúc khách gửi, vận đơn theo đơn mới nhất (Loan Anh 01/01/2027).
+			if v["dong"].get("diem") and (not goc.get("diem") or (goc.get("tu_lay") and v["dong"].get("tu_lay"))):
 				goc["diem"] = v["dong"]["diem"]
 			continue
 		ra.append(v["dong"])

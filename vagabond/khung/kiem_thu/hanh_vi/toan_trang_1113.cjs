@@ -84,6 +84,17 @@ async function open(app,c,typing,mode,ui){
  // v1290 (anh Việt 31/12/2026): bỏ ô Xuất bán sỉ, vai nào có phân hệ Xuất kho thì bớt đúng một nghiệp vụ. Tập API không đổi.
  const xk=/(<div class="gn">Xuất kho<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
  before.html=before.html.replace(xk,(_,a,n,b)=>a+(+n-1)+b);
+ // v1350 (anh Việt 01/01/2027): gỡ Pancake, bỏ ô Cài đặt web (chỉ còn việc đồng bộ Pancake) ở phân hệ Cài đặt của vai từng có ô này.
+ const cw=/(<div class="gn">Cài đặt<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
+ if(['sales','quay','ketoan','giamdoc'].includes(name)) before.html=before.html.replace(cw,(_,a,n,b)=>a+(+n-1)+b);
+
+ // v1343 (anh Việt 01/01/2027): thêm phân hệ R&D ngay sau Sản xuất. Chỉ người có ô Món đang thử mới thấy; quầy, Sales,
+ // Marketing tuy có ô dùng chung (Yêu cầu mua...) vẫn không thấy. Tập API không đổi.
+ const rd={ketoan:7,giamdoc:6}[name]; // giám đốc không có vai xuất kho nên không có ô Hàng dùng thử
+ if(rd){
+  const sx=/<div class="gt" data-nhom="SX">.*?<\/div><\/div><\/div>/;assert(sx.test(before.html),name+' mẫu phải có Sản xuất');
+  before.html=before.html.replace(sx,x=>x+'<div class="gt" data-nhom="RD"><div class="gi">🧪</div><div><div class="gn">R&amp;D</div><div class="gs">'+rd+' nghiệp vụ</div></div></div>');
+ }
 
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');

@@ -1,4 +1,4 @@
-/* v644: nút Đưa lên web ở màn Danh mục sản phẩm (ngay dưới Đồng bộ Pancake).
+/* v644: nút Đưa lên web ở màn Danh mục sản phẩm (ngay dưới Kéo đơn ngay).
    Bấm qua đúng hàm của màn, máy chủ giả trả đúng hình dạng banh_web.dua_len_web. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'../../../public/js/bep/17-cai-dat.js'),'utf8');

@@ -48,7 +48,7 @@ def chu(ds):
 	tra = sum(1 for r in ds if r.get("tt") == "cho_tt")
 	if tra:
 		than += " %d đơn khách chưa trả tiền." % tra
-	return "%d đơn chưa phân công" % len(ds), than + " Bấm để mở Đơn hàng."
+	return "%d đơn chưa phân công" % len(ds), than + " Bấm để mở Đơn hàng Madeleine."
 
 
 def chu_tra(ds):

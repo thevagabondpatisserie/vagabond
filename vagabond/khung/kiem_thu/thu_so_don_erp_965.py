@@ -135,7 +135,7 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (14, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (15, [], 0))
 
 
 @ca("v975 thẻ Tạo đơn: ngày giờ đã qua thì chặn; nhắc đơn trùng, giao gấp dưới 3 giờ, thiếu bánh hôm nay; đơn ngày khác không nhắc gấp hay thiếu bánh")
@@ -229,10 +229,12 @@ def _cua():
 			return ([x["id"] for x in q.get(ds, params={"page_number": 1}).json()["data"]], [x["id"] for x in q.get(ds, params={"page_number": 2}).json()["data"]],
 				q.post(ds, json={}).json()["data"][0]["id"] if not bat else q.post(ds, json={}).json()["data"]["id"],
 				q.get(mot + E).json()["data"]["id"], q.get(mot + "VGB2701E0009").status_code, q.put(mot + E, json={}).json()["data"]["id"],
-				[g for g in m.goi if g != ("get", "orders")] + [q.get(mot + "55").json()["data"][0]["id"]])
+				[g for g in m.goi if g != ("get", "orders")] + (lambda r: [r.json()["data"][0]["id"] if r.status_code == 200 else r.status_code])(q.get(mot + "55")))
 	la("tắt, chưa có đơn", chay(False, False), "nguyên")
 	la("bật", chay(True, True), ([E, "55"], ["55"], E, E, 404, E, ["55"]))
-	la("bật, thôi đọc đơn cũ", chay(True, True, False)[:2], ([E], []))
+	chep_xong = chay(True, True, False)
+	la("bật, thôi đọc đơn cũ", chep_xong[:2], ([E], []))
+	la("chép xong: số đơn không có trong sổ là 404, không câu nào ra mạng", chep_xong[-1], [404])
 	la("tắt lại", chay(False, True), ([E, "55"], ["55"], "55", E, 404, E, [("post", "orders"), "55"]))
 
 

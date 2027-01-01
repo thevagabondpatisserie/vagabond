@@ -343,13 +343,14 @@ def _dk_tt(tt, nguoi, bay_gio_sql):
 	return ("not ifnull((%s), 0)" if tru else "(%s)") % c, [v for x in ds for v in mot[x][1]]
 
 
-def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sdt="", sales=""):
+def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sdt="", sales="", don=()):
 	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
 
 	Mọi bộ lọc chạy trong SQL để số đếm và danh sách khớp nhau trên ĐỦ dữ
 	liệu (sổ mẫu lỗi loại 2), không lọc sau khi đã cắt trang.
 	nguoi: người đang xem. Chat Zalo riêng chỉ ra khi nguoi đúng là chủ; nguoi rỗng thì loại hẳn (v1144).
 	bay_gio_sql: chuỗi 'YYYY-MM-DD HH:MM:SS' giờ của site.
+	don: mã các hội thoại của đơn đang tìm (tim_tin.ht_theo_don), chỉ có nghĩa khi đang tìm.
 	"""
 	dk, ts = ["ifnull(h.luu_tru, 0) = 0", DK_RIENG], [nguoi or ""]
 	if kenh:
@@ -389,14 +390,19 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sd
 		ts.extend(p)
 	tim = str(tim or "").strip()
 	if tim:
-		so = re.sub(r"\D", "", tim)
+		so, c = re.sub(r"\D", "", tim), []
 		if len(so) >= 4 and re.match(r"^[\d\s+.\-]+$", tim):
-			dk.append("h.sdt like %s")
+			c.append("h.sdt like %s")
 			ts.append("%" + so[-9:] + "%")
 		else:
 			for t in tim.split()[:5]:
-				dk.append("(h.ten_hien like %s or h.tin_cuoi like %s)")
+				c.append("(h.ten_hien like %s or h.tin_cuoi like %s)")
 				ts.extend(["%" + t + "%", "%" + t + "%"])
+		c = " and ".join(c)
+		if don:
+			c = "((%s) or h.name in (%s))" % (c, ", ".join(["%s"] * len(don)))
+			ts.extend(don)
+		dk.append(c)
 	return " and ".join(dk), ts
 
 
@@ -849,7 +855,7 @@ def nhat_ky(buoc, ly_do, tin_khach="", luc_tin=None, luc=None):
 
 
 CHU_BUOC = {"cho_duyet": "Chờ Sales duyệt", "tu_gui": "Đã tự gửi", "hen": "Đã gửi câu hẹn ngoài giờ",
-	"khong_soan": "Không soạn", "loi": "Lỗi", "khong_gui": "Chưa tự gửi được"}
+	"khong_soan": "Không soạn", "cho_sales": "Chờ Sales", "loi": "Lỗi", "khong_gui": "Chưa tự gửi được"}
 
 
 def chu_nhat_ky(nk, luc_khach_cuoi=None, bay_gio=None, tro_ly_bat=1, cho_giay=180, cho_tra_loi=1):
@@ -882,6 +888,26 @@ def chu_nhat_ky(nk, luc_khach_cuoi=None, bay_gio=None, tro_ly_bat=1, cho_giay=18
 	return chu + "."
 
 
+def cau_con_dung(du_thao, tra_loi_cuoi):
+	"""THUẦN (v1335): câu soạn còn đáng bày cho Sales. Đo 01/01/2027: 1.546 trong 1.714 câu chờ duyệt thuộc tin đã
+	trả lời xong mà vẫn nằm dưới khung chat, có khách chồng tới 23 câu. Câu nhắn lại khách (nhac_lai) giữ nguyên; câu
+	trả lời thì chỉ giữ câu mới nhất soạn sau lần trả lời cuối. Chỉ lọc lúc bày, không đổi trạng thái câu nào: Sales
+	đang sửa dở câu cũ vẫn gửi được. Câu mới nhất đã bị bỏ thì không lôi câu cũ hơn ra thay.
+	du_thao: [{luc, nhac_lai, trang_thai}], mới trước."""
+	moc, ra, da = _thoi_diem(tra_loi_cuoi), [], False
+	for d in du_thao or []:
+		bo = d.get("trang_thai") == "Đã bỏ"
+		if d.get("nhac_lai"):
+			ra += [] if bo else [d]
+			continue
+		luc = _thoi_diem(d.get("luc"))
+		if da or (moc is not None and luc is not None and luc <= moc):
+			continue
+		da = True
+		ra += [] if bo else [d]
+	return ra
+
+
 def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
 	"""Phần ghi lên hội thoại sau khi kênh nhận tin. THUẦN.
 
@@ -909,6 +935,19 @@ def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
 	return cap
 
 
+CAN_TRA_CHUNG = "xem lại tin khách trước khi trả lời"
+
+
+def _can_tra(v):
+	"""Điều Sales phải tra. Codex #1405: nội dung không bày được (có dãy số giống số tài khoản, sai kiểu) thì thay
+	bằng lời nhắc chung, KHÔNG thành rỗng: chữ này còn là cờ chặn tự gửi."""
+	if not v or (isinstance(v, str) and not v.strip()):
+		return ""
+	if not isinstance(v, str) or so_tai_khoan_trong(v):
+		return CAN_TRA_CHUNG
+	return " ".join(v.split())[:120]
+
+
 def doc_tra_loi_tro_ly(chu):
 	"""Đọc câu trả lời JSON của mô hình. Hỏng định dạng thì coi như cần người.
 	Trả {tra_loi, chu_de, can_nguoi, dua_tren, giai_doan}."""
@@ -928,6 +967,8 @@ def doc_tra_loi_tro_ly(chu):
 		"chu_de": str(d.get("chu_de") or "khac"),
 		"can_nguoi": 1 if (d.get("can_nguoi") or not d.get("tra_loi")) else 0,
 		"dua_tren": str(d.get("dua_tren") or "")[:300],
+		# v1335: điều Sales phải tra trước khi trả lời (skill trả lời khách); có số tài khoản thì thay lời nhắc chung.
+		"can_tra": _can_tra(d.get("can_tra")),
 		"giai_doan": gd if gd in GIAI_DOAN else "",
 		# v810 (#774): mã món trợ lý muốn gửi kèm thẻ (Gửi món); máy chủ kiểm lại từng mã.
 		"mon": chon_mon_tro_ly(d.get("mon")),
@@ -1535,9 +1576,7 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-# v965: ô ngày của mục Kết nối kênh.
-O_KET_NOI_NGAY = ("bo_pancake_tu",)
-O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "fbso_nhan", "fbso_gui", "igso_nhan", "igso_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_BAT = ("bat", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "fbso_nhan", "fbso_gui", "igso_nhan", "igso_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui")
 # v1144: các ô chủ Zalo riêng tự khai được dù không phải quản trị.
 O_RIENG = ("zcr_nhan", "zcr_gui", "zcr_chu", "pc_zcr_trang", "pc_zcr_ma")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma", "pc_zcn_ma", "pc_zcr_ma")
@@ -1579,12 +1618,6 @@ def kiem_ket_noi(d):
 				loi.append("Chủ Zalo riêng không hợp lệ.")
 			else:
 				ra[k] = (v or "").strip()
-		elif k in O_KET_NOI_NGAY:
-			chu = "" if v is None else str(v).strip()
-			if chu and not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])", chu):
-				loi.append("Ngày bắt đầu không đọc được.")
-			else:
-				ra[k] = chu or None
 		elif k in O_KET_NOI_KHOA:
 			chu = "" if v is None else str(v).strip()
 			if not chu:

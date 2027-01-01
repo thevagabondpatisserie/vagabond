@@ -882,7 +882,7 @@ async function kmSheetDenBu() {
       box.innerHTML = html; return;
     }
     html += nhan('ĐƠN GẶP SỰ CỐ') +
-      '<div style="display:flex;gap:8px"><input id="kmDbQ" data-otim="1" data-tim-enter="1" class="tin" placeholder="Mã hoá đơn hoặc mã đơn Pancake" value="' + h(q) + '" style="flex:1;min-width:0;margin:0;box-sizing:border-box">' +
+      '<div style="display:flex;gap:8px"><input id="kmDbQ" data-otim="1" data-tim-enter="1" class="tin" placeholder="Mã hoá đơn hoặc mã đơn" value="' + h(q) + '" style="flex:1;min-width:0;margin:0;box-sizing:border-box">' +
       '<button type="button" class="btn gh" id="kmDbTim" style="margin:0;flex:none;width:auto;min-height:44px;padding:0 14px">Tìm đơn</button></div>';
     if (dl && !+dl.ok && dl.ly_do) html += '<div style="font-size:13px;color:#b42318;margin-top:6px">' + h(dl.ly_do) + '</div>';
     if (dl && +dl.ok) {
@@ -1712,7 +1712,8 @@ function kmChonAnhWeb(xong, tuy) {
     busy(true);
     try {
       var fd = new FormData();
-      fd.append('file', f, f.name);
+      /* tuy.ten: ảnh nội bộ mang tên ngẫu nhiên, người ngoài không đoán được đường dẫn. */
+      fd.append('file', f, tuy.ten ? tuy.ten + '-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[f.type] || 'jpg') : f.name);
       /* Anh uu dai la tai nguyen cong khai cua trang khach. */
       fd.append('is_private', '0');
       fd.append('folder', 'Home');

@@ -33,7 +33,6 @@ DU['vagabond.dia_chi.goi_y_dia_chi'] = { message: { suggestions: [
   { mo_ta: '12A Đường Minh Hoạ, Xã Thử, Thành phố Hồ Chí Minh', place_id: 'P3' }] } };
 DU['vagabond.dia_chi.chi_tiet_dia_chi'] = { message: { dia_chi: '12 Đường Minh Hoạ, Phường Giả Định, Thành phố Hồ Chí Minh', lat: 10.77, lng: 106.69,
   phuong: 'Phường Giả Định', tinh: 'Thành phố Hồ Chí Minh' } };
-DU['vagabond.so_dia_chi.tien_do'] = { message: { dang_chay: 1, trang: 182, tong_trang: 453, khach: 1240, them: 1985 } };
 var cd = DU['vagabond.hop_thu_khach.cai_dat'].message;
 cd.ket_noi = { sua: 1, bat: 1, len_don_erp: 0, khoa: {}, nhap: {},
   kenh: [{ ma: 'facebook', ten: 'Facebook', nhan: 1, gui: 1, o_nhan: 'fb_nhan', o_gui: 'fb_gui' }] };
@@ -70,8 +69,8 @@ module.exports = [
     await t.waitForTimeout(600);
   } },
   { ten: 'cai-dat-nhap', cho: '.gwrap', du_lieu: DU, mo: async function (t) {
-    await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('[data-nhapdc]');
-    await t.evaluate(function () { document.querySelector('[data-nhapdc]').scrollIntoView({ block: 'center' }); });
+    await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('[data-kn="bat"]');
+    await t.evaluate(function () { document.querySelector('[data-kn="bat"]').scrollIntoView({ block: 'center' }); });
     await t.waitForTimeout(600);
   } },
   { ten: 'may-ba-cot-thieu', cho: '.gwrap', du_lieu: DU, chi: ['1366x768', '1440x900'], mo: async function (t) {

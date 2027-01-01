@@ -610,7 +610,7 @@ def dung_chuoi_duyet(vet, nguoi_lap, ngay_lap, chi_boi, chi_luc, da_ghi_so):
 		else:
 			v = luot.get(buoc)
 			ra.append({"ma": ma, "nhan": nhan, "xong": 1 if v else 0, "ai": (v or {}).get("owner") or "",
-				"luc": str((v or {}).get("creation") or "")[:10]})
+				"luc": str((v or {}).get("creation") or "")[:10], "luc_ky": str((v or {}).get("creation") or "")})
 	return ra
 
 
@@ -653,7 +653,7 @@ def chuoi_cua(doc):
 		tn(doc.get("vgb_chi_boi")), chi[0].creation if chi else doc.posting_date, cint(doc.docstatus) == 1)
 	for b in ra:
 		if b["ma"] in ("fin", "gd") and b["ai"]:
-			b["ai"] = tn(b["ai"])
+			b["boi"], b["ai"] = b["ai"], tn(b["ai"])
 	return ra
 
 

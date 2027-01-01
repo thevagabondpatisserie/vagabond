@@ -245,13 +245,13 @@ var KB_LOC = (function () {
 	function loiNguoiDoc(t) {
 		var x = sach(t);
 		if (/403|Forbidden/i.test(x)) {
-			return "Pancake đang từ chối lượt gọi. Thường do nhiều máy cùng mở màn "
+			return "Sổ đơn đang từ chối lượt gọi. Thường do nhiều máy cùng mở màn "
 				+ "kiểm bánh, đợi vài phút là hết. Số dưới đây là của lần đồng bộ trước.";
 		}
-		if (/401|Unauthorized/i.test(x)) return "Pancake không nhận khoá API. Báo quản trị hệ thống dán lại khoá.";
-		if (/50\d|Server Error/i.test(x)) return "Máy chủ Pancake đang trục trặc. Lát nữa thử lại.";
-		if (/Timeout|timed out|Connection/i.test(x)) return "Không nối được Pancake. Kiểm tra mạng rồi thử lại.";
-		return x.length > 160 ? "Chưa kéo được đơn từ Pancake. Lát nữa thử lại." : x;
+		if (/401|Unauthorized/i.test(x)) return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống.";
+		if (/50\d|Server Error/i.test(x)) return "Máy chủ sổ đơn đang trục trặc. Lát nữa thử lại.";
+		if (/Timeout|timed out|Connection/i.test(x)) return "Không nối được sổ đơn. Kiểm tra mạng rồi thử lại.";
+		return x.length > 160 ? "Chưa kéo được đơn từ sổ đơn. Lát nữa thử lại." : x;
 	}
 
 	function bao(t, xau) {
@@ -328,7 +328,7 @@ var KB_LOC = (function () {
 			NGHI_DEN = 0;
 		}
 		document.getElementById("kb-luc").textContent =
-			m.dong_bo_luc ? "Đồng bộ Pancake lúc " + m.dong_bo_luc.slice(11, 16) : "Chưa đồng bộ";
+			m.dong_bo_luc ? "Cập nhật đơn lúc " + m.dong_bo_luc.slice(11, 16) : "Chưa đồng bộ";
 		var chot = m.tinh_trang === "Da chot";
 		if (chot) document.getElementById("kb-chot").style.display = "none";
 		var oChot = document.getElementById("kb-dachot");
@@ -536,7 +536,7 @@ var KB_LOC = (function () {
 		if (khoa === VE_TRUOC && g.childElementCount) return;
 		VE_TRUOC = khoa;
 		if (!DL || !DL.dong.length) {
-			g.innerHTML = '<div class="kb-trong">Ngày ' + fmtVN(NGAY_CHON) + (DL && (DL.don_mua || []).length ? " chưa có dòng nào trên bảng." : " chưa có đơn nào và chưa có dòng nào.") + '<br>Bấm Đồng bộ để kéo đơn từ Pancake, hoặc Thêm mã cho bánh bếp định làm.</div>';
+			g.innerHTML = '<div class="kb-trong">Ngày ' + fmtVN(NGAY_CHON) + (DL && (DL.don_mua || []).length ? " chưa có dòng nào trên bảng." : " chưa có đơn nào và chưa có dòng nào.") + '<br>Bấm Đồng bộ để lấy đơn, hoặc Thêm mã cho bánh bếp định làm.</div>';
 			return;
 		}
 		var h = "";
@@ -902,7 +902,7 @@ var KB_LOC = (function () {
 			if (inp) { inp.focus(); inp.select(); ganInput(); }
 		});
 		document.getElementById("kb-dongbo").onclick = function () {
-			bao("Đang kéo đơn từ Pancake...");
+			bao("Đang cập nhật đơn...");
 			/* Bam tay thi BO ky nghi: nguoi dung dang dung truoc man hinh va
 			   co chu dinh, khac han vong tu dong chay ngam. */
 			NGHI_DEN = 0;
@@ -924,10 +924,12 @@ var KB_LOC = (function () {
 		var nutGiay = document.getElementById("kb-giay");
 		if (nutGiay) nutGiay.onclick = function () { window.GIAY_BEP.mo(NGAY_CHON, function () { VE_TRUOC = null; taiLai(); taiBTP(); }); };
 		document.getElementById("kb-chot").onclick = function () {
-			if (!window.confirm("Chốt sổ hôm nay? Số còn lại sẽ chuyển thành tồn đầu ngày mai và bảng hôm nay bị khoá.")) return;
-			bao("Đang chốt ngày...");
-			API("chot_ngay", { ngay: NGAY_CHON }).then(function () { taiLai(); bao("Đã chốt. Tồn đã chuyển sang ngày mai."); })
-				.catch(function (e) { bao(loiNguoiDoc(e.message), true); });
+			var ngay = NGAY_CHON;
+			window.DEM_BANH.hoiChot("SALES", ngay, "Chốt sổ hôm nay? Số còn lại sẽ chuyển thành tồn đầu ngày mai và bảng hôm nay bị khoá.", function () {
+				bao("Đang chốt ngày...");
+				API("chot_ngay", { ngay: ngay }).then(function () { taiLai(); bao("Đã chốt. Tồn đã chuyển sang ngày mai."); })
+					.catch(function (e) { bao(loiNguoiDoc(e.message), true); });
+			});
 		};
 	}
 
@@ -1203,7 +1205,7 @@ var KB_LOC = (function () {
 	   Ngày cuối và số bánh lưu ở máy chủ (dat_xa_web), sửa ngay ở đây. Tấm sửa là phần con của màn
 	   Kiểm bánh, dùng lại khung tấm Refill. */
 	var WEB_XA = null, SUA_XA = false;
-	var MENU_LINK = (/[?&]menu=(\d{4}-\d{2})(?:&|$)/.exec((window.location && window.location.search) || "") || [])[1] || "";
+	var MENU_LINK = (/[?&]menu=(\d{4}-\d{2}(?:-\d{2})?)(?:&|$)/.exec((window.location && window.location.search) || "") || [])[1] || "";
 	function ngayDu(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4); }
 	function chuXa(ma) {
 		if (!WEB_XA || !WEB_XA.mo) return "Web không nhận xa hơn.";
@@ -1220,11 +1222,11 @@ var KB_LOC = (function () {
 		el.innerHTML = '<div><b>' + (WEB_XA.mo ? "Web nhận đặt trước tới " + ngayDu(WEB_XA.cuoi) : "Web chỉ nhận đặt trước trong 3 ngày tới") + "</b><span>"
 			+ (WEB_XA.mo ? "Từ " + fmtNgan(congNgay(homNay(), 4)) + ", mỗi cỡ bánh tối đa " + WEB_XA.tran + " bánh một ngày" + ((WEB_XA.menu || []).some(function (t) { return t.duyet; }) ? ", tháng đã duyệt menu thì theo menu." : ".") : "Khách chưa đặt được cho ngày xa hơn.")
 			+ (WEB_XA.nguoi ? " " + chuSach(WEB_XA.nguoi) + " đổi " + WEB_XA.luc.slice(11, 16) + " " + fmtNgan(WEB_XA.luc) + "." : "") + "</span>"
-			+ (WEB_XA.menu || []).map(function (t) { return '<span class="kb-mn-chip ' + (t.duyet ? "xong" : "cho") + '">Menu ' + t.ten + (t.duyet ? ": đã duyệt" : ": chờ duyệt") + "</span>"; }).join("") + "</div>"
+			+ (WEB_XA.menu || []).map(function (t) { return '<span class="kb-mn-chip ' + (t.duyet ? "xong" : "cho") + '">' + t.ten.charAt(0).toUpperCase() + t.ten.slice(1).split("/")[0] + (t.duyet ? ": đã duyệt" : ": chờ duyệt") + "</span>"; }).join("") + "</div>"
 			+ (SUA_XA ? '<button type="button" id="kb-wx-sua">Đổi</button>' : "");
 		var nut = document.getElementById("kb-wx-sua");
 		if (nut) nut.onclick = moWebXa;
-		/* Link trong tin nhắc (?menu=2027-01) mở thẳng menu, một lần khi vào màn. */
+		/* Link trong tin nhắc (?menu=2027-01-16, tin cũ là 2027-01) mở thẳng menu, một lần khi vào màn. */
 		if (SUA_XA && MENU_LINK && DANG_SUA === null) { var t = MENU_LINK; MENU_LINK = ""; moMenu(t); }
 	}
 	/* Màn con của Kiểm bánh: đổi ngày cuối và số bánh web nhận mỗi ngày. */
@@ -1243,7 +1245,7 @@ var KB_LOC = (function () {
 			+ (WEB_XA.menu || []).map(function (t) {
 				return '<div class="kb-rf-dot"><div><b>Menu ' + t.ten + "</b><span>" + (t.duyet
 					? "Đã duyệt " + t.so_co + " cỡ bánh. " + chuSach(t.nguoi) + ", " + t.luc.slice(11, 16) + " " + fmtNgan(t.luc) + "."
-					: "Chờ duyệt. Máy đã soạn sẵn từ bánh bán đều.") + '</span></div><button type="button" data-menu="' + t.thang + '">' + (t.duyet ? "Sửa" : "Xem, duyệt") + "</button></div>";
+					: "Chờ duyệt. " + (t.co_menu ? "Menu nửa đầu tháng được giữ sẵn." : "Máy đã soạn sẵn từ bánh bán đều.")) + '</span></div><button type="button" data-menu="' + t.thang + '">' + (t.duyet ? "Sửa" : "Xem, duyệt") + "</button></div>";
 			}).join("") + "</div>";
 		document.body.appendChild(lop);
 		lop.addEventListener("click", function (ev) {
@@ -1253,7 +1255,7 @@ var KB_LOC = (function () {
 			if (t) moMenu(t);
 		});
 	}
-	/* Màn con của Kiểm bánh: duyệt menu đặt trước của một tháng (v1100, anh Việt chọn 27/12/2026).
+	/* Màn con của Kiểm bánh: duyệt menu đặt trước của nửa tháng (v1100, anh Việt chọn 27/12/2026; nửa tháng từ v1334).
 	   Máy soạn sẵn, người bỏ bớt và sửa số. Số đang gõ nằm trong ô, không vẽ lại khi tìm hay tích. */
 	function goiMenu(ham, than) {
 		var h = { "Content-Type": "application/json", "Accept": "application/json" };
@@ -1267,7 +1269,7 @@ var KB_LOC = (function () {
 		DANG_SUA = "menu";
 		var lop = document.createElement("div"), M = null;
 		lop.id = "kb-rf-lop"; lop.className = "kb-wx kb-mn";
-		lop.innerHTML = '<div class="kb-rf-tam"><h3>Menu đặt trước tháng ' + Number(thang.slice(5)) + "/" + thang.slice(0, 4) + '</h3><div id="kb-mn-than" class="kb-rf-giai">Đang soạn menu...</div>'
+		lop.innerHTML = '<div class="kb-rf-tam"><h3>Menu đặt trước</h3><div id="kb-mn-than" class="kb-rf-giai">Đang soạn menu...</div>'
 			+ '<div class="kb-rf-nut"><button type="button" id="kb-rf-huy">Đóng</button></div></div>';
 		document.body.appendChild(lop);
 		lop.addEventListener("click", function (ev) {
@@ -1275,7 +1277,7 @@ var KB_LOC = (function () {
 			if (id === "kb-rf-lop" || id === "kb-rf-huy") dongRefill();
 			if (id === "kb-mn-het") tichHet(true);
 			if (id === "kb-mn-bo") tichHet(false);
-			if (id === "kb-rf-luu") duyetMenu(thang, M);
+			if (id === "kb-rf-luu") duyetMenu(M);
 		});
 		lop.addEventListener("change", function (ev) {
 			var i = ev.target.getAttribute && ev.target.getAttribute("data-banh");
@@ -1295,7 +1297,7 @@ var KB_LOC = (function () {
 		var truoc = null;
 		return '<div class="kb-rf-tam"><h3>Menu đặt trước ' + M.ten + '</h3><span class="kb-mn-chip ' + (M.duyet ? "xong" : "cho") + '">' + (M.duyet ? "Đã duyệt" : "Chờ duyệt") + "</span>"
 			+ '<div class="kb-rf-giai">' + (M.duyet ? chuSach(M.nguoi) + " duyệt " + M.luc.slice(11, 16) + " " + fmtNgan(M.luc) + ". Sửa rồi bấm Duyệt menu để thay bản này."
-				: "Máy chọn sẵn các bánh bán đều trong 60 ngày qua. Bỏ chọn bánh tháng này không làm, sửa số nếu cần.") + "</div>"
+				: (M.co_menu ? "Đang dùng lại menu nửa đầu tháng." : "Máy chọn sẵn các bánh bán đều trong 60 ngày qua.") + " Bỏ chọn bánh không làm, sửa số nếu cần.") + "</div>"
 			+ '<div class="kb-rf-giai">Số trong ô là số bánh web nhận tối đa mỗi ngày của từng cỡ, 0 là không nhận cỡ đó. Không phụ thuộc BTP trong tủ hôm nay.</div>'
 			+ (M.banh.length ? '<input id="kb-mn-tim" type="search" autocomplete="off" placeholder="Tìm tên bánh" aria-label="Tìm tên bánh">'
 				+ '<div class="kb-mn-het"><button type="button" id="kb-mn-het">Chọn tất cả</button><button type="button" id="kb-mn-bo">Bỏ chọn tất cả</button></div>' : '<div class="kb-rf-giai">Bảng BTP chưa có bánh nào.</div>')
@@ -1310,7 +1312,7 @@ var KB_LOC = (function () {
 					}).join("") + "</div></div>";
 			}).join("")
 			+ '<div class="kb-mn-day"><div id="kb-rf-bao" class="kb-mn-loi"></div>'
-			+ (M.dong ? '<div class="kb-mn-loi">Web đang đóng nhận ngày xa. Đặt lại số bánh tối đa một ngày trước khi duyệt.</div>' : '<div class="kb-rf-giai">Duyệt xong web nhận tới ít nhất hết ngày ' + ngayDu(M.den) + ".</div>")
+			+ (M.dong ? '<div class="kb-mn-loi">Web đang đóng nhận ngày xa. Đặt lại số bánh tối đa một ngày trước khi duyệt.</div>' : '<div class="kb-rf-giai">Duyệt xong web nhận tới ít nhất hết ngày ' + ngayDu(M.den) + ". Hai nửa của một tháng dùng chung menu này.</div>")
 			+ '<div class="kb-rf-nut"><button type="button" id="kb-rf-huy">Đóng</button>' + (M.banh.length && !M.dong ? '<button type="button" id="kb-rf-luu">Duyệt menu</button>' : "") + "</div></div></div>";
 	}
 	function tich(i, co) {
@@ -1328,7 +1330,7 @@ var KB_LOC = (function () {
 		}
 	}
 	function boDauMenu(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim(); }
-	function duyetMenu(thang, M) {
+	function duyetMenu(M) {
 		var nut = document.getElementById("kb-rf-luu"), oBao = document.getElementById("kb-rf-bao"), so = {};
 		if (nut.disabled) return;
 		oBao.textContent = "";
@@ -1341,7 +1343,7 @@ var KB_LOC = (function () {
 		});
 		if (thieu) { oBao.textContent = thieu + " đang chọn mà mọi cỡ đều 0. Nhập số bánh hoặc bỏ chọn."; return; }
 		nut.disabled = true;
-		goiMenu("duyet", { thang: thang, so: JSON.stringify(so), lan: M.lan })
+		goiMenu("duyet", { thang: M.thang, so: JSON.stringify(so), lan: M.lan })
 			.then(function () { dongRefill(); bao("Đã duyệt menu " + M.ten + ". Trang đặt bánh đổi theo sau khoảng 1 phút."); taiBTP(); })
 			.catch(function (e) { nut.disabled = false; oBao.textContent = loiNguoiDoc(e.message); });
 	}
@@ -2171,8 +2173,10 @@ window.MON_SAN = (function () {
 				.catch(function (e) { bao(loiKK(e), true); });
 		});
 		document.getElementById("kk-chot").onclick = function () {
-			if (!confirm("Chốt sổ ngày này? Số còn lại sẽ chuyển thành tồn đầu ngày mai.")) return;
-			chotThat(0);
+			var diem = DIEM_CHON, ngay = NGAY;
+			window.DEM_BANH.hoiChot(diem, ngay, "Chốt sổ ngày này? Số còn lại sẽ chuyển thành tồn đầu ngày mai.", function () {
+				if (diem === DIEM_CHON && ngay === NGAY) chotThat(0);
+			});
 		};
 		/* Nut mo lai chi hien khi ngay do da chot. Ngay 02/09/2026 quay
 		   District 1 bam Chot ngay luc giua buoi va bang khoa cung toi nua
@@ -2188,8 +2192,9 @@ window.MON_SAN = (function () {
 	}
 
 	function moTamDem(lan) {
-		var n = document.getElementById("kb-dem");
-		if (n && n.offsetParent) return n.click();
+		/* v1334: tab quầy có nút Đếm bánh riêng, trước đây chỉ tìm nút của tab Sales nên link của quầy không mở được tấm. */
+		var n = document.getElementById(DIEM_CHON ? "kk-dem" : "kb-dem");
+		if (n && n.offsetParent && (!DIEM_CHON || NGAY)) return n.click();
 		if (lan > 0) setTimeout(function () { moTamDem(lan - 1); }, 300);
 	}
 
@@ -2205,6 +2210,9 @@ window.MON_SAN = (function () {
 			var link = /[?&]diem=(\w+)/.exec((window.location && window.location.search) || "");
 			if (link) cu = link[1];
 			if (cu && !DIEM.filter(function (d) { return d.ma === cu; }).length) cu = "";
+			/* v1334: về sau 0 giờ thì việc đếm vẫn là tủ của ngày vào ca. */
+			var lNgay = /[?&]ngay=(\d{4}-\d{2}-\d{2})(?:&|$)/.exec((window.location && window.location.search) || "");
+			if (lNgay && link) NGAY = lNgay[1];
 			chonTab(cu);
 			/* v1229: việc "đếm lại bánh mùa" mở thẳng tấm Đếm bánh, không bắt tìm nút. */
 			if (/[?&]dem=1(?:&|$)/.test((window.location && window.location.search) || "")) moTamDem(20);
@@ -2776,7 +2784,7 @@ window.DEM_BANH = (function () {
 			DL = m; NGAY = m.ngay;
 			el("db-tieu").textContent = "Đếm bánh " + m.ten + " " + ngayVN(NGAY).slice(0, 5);
 			el("db-chup").style.display = el("db-khay").style.display = m.sua ? "" : "none";
-			if (!m.sua) bao("Ngày này chỉ xem được số đã đếm.");
+			if (!m.sua) bao("Ngày này chỉ xem được số đã đếm." + (conHet().length && DIEM.toUpperCase() !== "SALES" ? " Còn " + conHet().length + " món chưa đếm: đóng tấm này, bấm Mở lại ngày rồi đếm tiếp." : ""));
 			/* Bấm ô của món nào trên bảng thì tấm chỉ hiện đúng món đó, không sổ cả danh sách ra bắt tìm lại. */
 			if (ma && mon(ma)) MOT = NEO = ma;
 			else if (ma) bao("Phiếu đếm chưa có mã " + ma + ". Tải lại bảng rồi bấm lại.", true);
@@ -2784,10 +2792,21 @@ window.DEM_BANH = (function () {
 			if (MOT) vaoO(MOT);
 		}).catch(function (e) { if (pv.con()) el("db-ds").innerHTML = '<div class="db-rong">' + h(loi(e)) + "</div>"; });
 	}
+	/* v1334: chốt khi chưa đếm xong là khoá mất đường đếm, mà người về sau cùng chưa đếm thì chưa Ra ca được. Nói trước
+	   khi bấm, không chặn. Đọc hỏng thì hỏi câu thường. */
+	function hoiChot(diem, ngay, cau, lam) {
+		var hoi = function (n) {
+			if (window.confirm(n ? "Còn " + n + " món chưa đếm. Người về sau cùng phải đếm xong mới Ra ca được, chốt rồi thì "
+				+ (diem === "SALES" ? "không đếm thêm được nữa." : "phải bấm Mở lại ngày mới đếm được.") + "\n\n" + cau : cau)) lam();
+		};
+		return goi("phieu_dem", { diem: diem, ngay: ngay }).then(function (m) {
+			return ((m && m.dong) || []).filter(function (x) { return x.co && !x.ket; }).length;
+		}).catch(function () { return 0; }).then(hoi);
+	}
 	function traLoi(diem, ngay, ma, dot, o) {
 		return goi("tra_loi_chuyen", { diem: diem, ngay: ngay, ma_hang: ma, dot: dot, o: o });
 	}
-	return { mo: mo, traLoi: traLoi, dangMo: function () { return !!LOP; }, dung: { h: h, dau: dau, doc: doc, loi: loi, nenAnh: nenAnh } };
+	return { mo: mo, hoiChot: hoiChot, traLoi: traLoi, dangMo: function () { return !!LOP; }, dung: { h: h, dau: dau, doc: doc, loi: loi, nenAnh: nenAnh } };
 })();
 
 /* ------------------------------------------------------------------

@@ -122,7 +122,7 @@ def dau_ban(dong):
 			lam_tron_dong(d.get("debit")),
 			lam_tron_dong(d.get("credit")),
 			str(d.get("khoan") or ""),
-		)
+		) + ((str(d["party"]),) if d.get("party") else ())  # chỉ thêm khi có, để dấu của nháp cũ giữ nguyên
 		for d in (dong or [])
 	)
 	return hashlib.sha1(json.dumps(gon, ensure_ascii=False).encode("utf-8")).hexdigest()
@@ -199,6 +199,7 @@ def dong_cua_je(je):
 			"debit": flt(r.debit_in_account_currency),
 			"credit": flt(r.credit_in_account_currency),
 			"khoan": r.get("vgb_khoan_242") or "",
+			"party": r.get("party") or "",
 		}
 		for r in je.get("accounts") or []
 	]
@@ -305,6 +306,8 @@ def lap_hoac_cap_nhat(loai, cty, ky, dong, dien_giai, ban_ke=None, tu_lap=None):
 		}
 		if d.get("cost_center"):
 			hang["cost_center"] = d["cost_center"]
+		if d.get("party"):
+			hang["party_type"], hang["party"] = "Supplier", d["party"]
 		if d.get("khoan"):
 			hang["vgb_khoan_242"] = d["khoan"]
 		je.append("accounts", hang)

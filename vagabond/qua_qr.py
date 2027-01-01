@@ -594,7 +594,7 @@ def _bu_don(chi=None):
 	muc = min(flt(x) for x in frappe.get_all(KM, filters={"name": ["in", ct]}, pluck="qr_don_tu", limit_page_length=0))
 	n = 0
 	for don in frappe.db.sql("""select d.name from `tab%s` d left join `tab%s` q on q.don = d.name where q.name is null and d.modified >= %%s
-			and d.phai_tra >= %%s and d.trang_thai not in (4, 5, 6, 7) and (d.da_tra >= d.phai_tra - 0.5 or d.trang_thai = 3)%s order by d.creation"""
+			and d.phai_tra >= %%s and d.trang_thai not in (4, 5, 6, 7) and d.name >= 'A' and (d.da_tra >= d.phai_tra - 0.5 or d.trang_thai = 3)%s order by d.creation"""
 			% (S.DT, DT, " and d.name in %s" if chi is not None else ""),
 			(add_days(nowdate(), -SO_NGAY_BU), muc) + ((tuple(chi) or ("",),) if chi is not None else ()), pluck=True):
 		n += 1 if _an_toan(cap, don) else 0

@@ -17,10 +17,10 @@ from vagabond.bo_loc_luu import chu_loc, khop_loc, tri_sach
 
 # ------------------------------------------------------------- thuần: tình trạng nhóm cài đặt
 
-NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "dt", "hh")
+NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "pp", "dt", "hh")
 
 
-def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None):
+def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None, pp=None):
 	"""THUẦN: nhãn (chữ, màu) của 11 nhóm (v752 thêm Công việc; viec: khối cong_viec đã gộp mặc định) trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
 	định; tho: các ô Cài đặt nhân sự đã lưu (ô chưa lưu là None); hh: nhãn nhóm hoa hồng đã tính sẵn.
 	Màu: g đã khai (kể cả đang dùng mặc định), r còn thiếu, x chưa khai."""
@@ -41,9 +41,17 @@ def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None):
 		"bp": tt["bo_phan"],
 		"quyen": ("Đã gán %d tài khoản" % quyen, "g") if quyen else ("Chưa gán ai", "x"),
 		"viec": nhan_cong_viec(viec),
+		"pp": nhan_phieu_phat(pp),
 		"dt": nhan_dao_tao(dt),
 		"hh": tuple(hh) if hh else ("Chưa khai", "x"),
 	}
+
+
+def nhan_phieu_phat(pp):
+	"""THUẦN (v1329): nhãn nhóm Phiếu phạt: số lỗi đang dùng. pp: phieu_phat_ns.lay_cd."""
+	if not pp:
+		return ("Chưa khai", "x")
+	return ("%d lỗi đang dùng" % len([x for x in pp["loi"] if x["dung"]]), "g")
 
 
 def nhan_dao_tao(dem):
@@ -58,13 +66,16 @@ def nhan_dao_tao(dem):
 
 
 def nhan_cong_viec(viec):
-	"""THUẦN: nhãn nhóm Công việc (v752): số cấu hình đang bật, công tắc chặn Ra ca."""
+	"""THUẦN: nhãn nhóm Công việc (v752): số việc tự thêm đang bật, mấy việc khoá Ra ca."""
 	if not viec:
 		return ("Chưa khai", "x")
 	bat = len([q for q in viec.get("quy_tac") or [] if q.get("hoat_dong", 1)])
 	if not bat:
 		return ("Chưa giao việc nào", "x")
-	return ("%d cấu hình, %s chặn Ra ca" % (bat, "có" if (viec.get("cai_dat") or {}).get("chan_ra") else "không"), "g")
+	from vagabond import cong_viec as cv
+	moi = [cv.che_do(q) for q in viec.get("quy_tac") or []] + [x.get("che_do") for x in (viec.get("he_thong") or {}).values()]
+	khoa = len([x for x in moi if x == cv.NAC_KHOA])
+	return ("%d việc tự thêm, %s" % (bat, "%d việc khoá Ra ca" % khoa if khoa else "không khoá Ra ca"), "g")
 
 
 # ------------------------------------------------------------- thuần: báo cáo tổng quan
@@ -265,7 +276,7 @@ def cai_dat_tong_quan():
 	"""Tình trạng 10 nhóm của ô Cài đặt nhân sự (chỉ đọc; sửa ở màn của từng nhóm)."""
 	if not cc.la_cai_dat_ns():
 		frappe.throw("Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
-	from vagabond import onboard
+	from vagabond import onboard, phieu_phat_ns
 	hh = None
 	try:
 		from vagabond import kpi
@@ -284,7 +295,7 @@ def cai_dat_tong_quan():
 		dt = dem_nhom.dem_theo("Vagabond Cau Hoi Dao Tao", "trang_thai")
 	except Exception:
 		dt = None
-	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec, dt)
+	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec, dt, phieu_phat_ns._cd())
 	return {"tinh": {k: list(v) for k, v in tinh.items()}}
 
 

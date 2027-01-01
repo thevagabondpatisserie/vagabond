@@ -98,11 +98,12 @@ ca('việc nhắc bấm là mở thẳng màn, đúng màn của từng loại, 
     ['scrPosChonQuay', 'scrHopThu'].forEach(function (n) { g[n] = function () { goi.push(n); }; });
     g.scrNhanDcXacNhan = function (m) { goi.push('nhan ' + m); }; g.scrVdView = function (m) { goi.push('vd ' + m); };
     g.vclMo = function (x) { goi.push('vcl ' + x.loai + ' ' + (x.ma || '')); };
-    g.go = function (f) { f(); };
+    g.go = function (f) { f(); }; g.location = { href: '' };
     g.ccMoViec('ht:x');
-    return goi.join('|');
+    return goi.join('|') || g.location.href;
   }
   [[{ loai: 'chot_ket' }, 'scrPosChonQuay'], [{ loai: 'giao_hang', ma: 'V1' }, 'vd V1'], [{ loai: 'khach_cho' }, 'scrHopThu'],
+    [{ loai: 'dem_banh', ma: 'QTHU|2027-01-02' }, '/kiem-banh?diem=QTHU&dem=1&ngay=2027-01-02'],
     [{ loai: 'nhan_hang', ma: 'P1' }, 'nhan P1'], [{ loai: 'nhap_kho', ma: 'N1' }, 'vcl nhap_kho N1'],
     [{ loai: 'xuat_kho', ma: 'X1' }, 'vcl xuat_kho X1'], [{ loai: 'chuyen_kho', ma: 'M1' }, 'vcl chuyen_kho M1'],
     [{ loai: 'gom_mua' }, 'vcl gom_mua '], [{ loai: 'don_mua', ma: 'D1' }, 'vcl don_mua D1']]
@@ -133,15 +134,15 @@ ca('việc khoá: hộp có Mở màn và Không làm được, không có nút 
   dung('đã báo', (hop('khong').than.match(/data-ccht=/g) || []).length === 1);
   x = hop('xong'); dung('xong', x.than === '' && x.g.ra.toast.length === 1);
 });
-ca('màn cài đặt: mỗi việc một hàng chip, việc nhắc không có chip Khoá; bấm chip chỉ gửi đúng việc đó', function () {
+ca('màn cài đặt: mỗi việc một hàng đủ ba nút; bấm chip chỉ gửi đúng việc đó', function () {
   var g = moi(), gui = [];
-  g.cvCKq = { ban: 3, cv: { cai_dat: { chan_ra: 0 }, quy_tac: [], mau: [], he_thong: { nhan_hang: { che_do: 2 }, khach_cho: { che_do: 1 } } }, chon: {},
-    viec_ht: [{ ma: 'nhan_hang', ten: 'Nhận hàng', khoa_duoc: 1, phu: 'a' }, { ma: 'khach_cho', ten: 'Khách chờ', khoa_duoc: 0, phu: 'b' }] };
+  g.cvCKq = { ban: 3, cv: { cai_dat: { chan_dem: 1 }, quy_tac: [], mau: [], he_thong: { nhan_hang: { che_do: 2 }, khach_cho: { che_do: 1 } } }, chon: {},
+    viec_ht: [{ ma: 'nhan_hang', ten: 'Nhận hàng', phu: 'a' }, { ma: 'khach_cho', ten: 'Khách chờ', phu: 'b' }] };
   g.ccGanBam = function () { }; g.cvCaiVe();
   var t = g.ra.html;
-  dung('chip khoá', t.indexOf('data-cvht="nhan_hang:2" aria-pressed="true"') >= 0 && t.indexOf('khach_cho:2') < 0);
+  dung('chip khoá', t.indexOf('data-cvht="nhan_hang:2" aria-pressed="true"') >= 0 && t.indexOf('data-cvht="khach_cho:2" aria-pressed="false"') >= 0);
   dung('tắt được cả hai', t.indexOf('data-cvht="nhan_hang:0"') >= 0 && t.indexOf('data-cvht="khach_cho:0"') >= 0);
-  dung('cao 44', (t.match(/data-cvht="[^>]*min-height:44px/g) || []).length === 5);
+  dung('cao 44', (t.match(/data-cvht="[^>]*min-height:44px/g) || []).length === 6);
   g.cvLuuKhoi = function (p) { gui.push(JSON.stringify(p)); return Promise.resolve(false); };
   g.cvCaiBam({ target: { closest: function (s) { return s === '[data-cvht]' ? { getAttribute: function () { return 'nhan_hang:0'; } } : null; } } });
   dung('gửi ' + gui, gui.join() === '{"he_thong":{"nhan_hang":0}}');

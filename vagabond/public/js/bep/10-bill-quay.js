@@ -1008,7 +1008,7 @@ async function scrPosBill(name) {
   await cfgBanHang();
   var tamTinh = !!d.vgb_tam_tinh, nhap = d.docstatus === 0;
   var maBill = d.custom_pancake_display_id || '';
-  var dsPt = ptTheoNguon(d.custom_nguon || '');
+  var dsPt = posDiemTheoQuay(d.vgb_quay) ? ptTaiQuay(d.custom_nguon || '', d.vgb_pt_thanh_toan) : ptTheoNguon(d.custom_nguon || '', d.vgb_pt_thanh_toan);
   var daKy = !!d.custom_hddt_so;
   if (posSua && posSua.name !== name) posSua = null;
   var suaMo = !!posSua;
@@ -1381,9 +1381,8 @@ async function scrPosBill(name) {
     if (pbTuPancake()) {
       o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;' +
         'padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
-        '<b>Đơn Pancake không cần mã QR của app</b><br>' +
-        'Pancake đã cấp riêng cho đơn ' + h(String(d.custom_pancake_display_id || '')) +
-        ' một số tài khoản nhận tiền. Máy đối soát theo số đơn nên tiền về là tự khớp.' +
+        '<b>Mã QR của đơn này gửi từ màn Đơn hàng Madeleine</b><br>Nội dung chuyển khoản mang mã đơn ' + h(String(d.custom_pancake_display_id || '')) +
+        ', tiền về là tự khớp. Không gửi khách mã QR khác.' +
         '</div>';
       return;
     }
@@ -1998,7 +1997,8 @@ var IN_MAU_MD = {
     logo: 1, dia_chi: 1, co_chu: 11.5, gop_mon: 0, an_mon_0d: 0,
     le_trai: 3, le_phai: 3, co_qr: 26,
     hien_tuy_chon: 1, qr_xhd: 1, khoi_diem: 1,
-    chan_trang: 'Cảm ơn quý khách!', web: 'thevagabondpatisserie.com'
+    chan_trang: 'Cảm ơn quý khách!', web: 'thevagabondpatisserie.com',
+    wifi_ten: '', wifi_mk: ''
   },
   phieu_mon: {
     tu_in_kem_bill: 1, co_chu: 14, hien_ban: 1, hien_tuy_chon: 1, hien_gio: 1

@@ -14,7 +14,7 @@ from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _bi_chan, _don, _l
 NGAY_XA = 3710
 
 
-@ca("v1097 thật: màn Đơn hàng có đủ vận đơn, đúng nhóm việc, phân công ngay trên màn; nhân viên giao hàng không đọc được")
+@ca("v1097 thật: màn Đơn hàng Madeleine có đủ vận đơn, đúng nhóm việc, phân công ngay trên màn; nhân viên giao hàng không đọc được")
 def _man_don_hang():
 	ngay = str(add_days(nowdate(), NGAY_XA))
 	giao, sales = _nguoi("Shipper"), _nguoi("Sales User")
@@ -41,4 +41,4 @@ def _man_don_hang():
 	_la_nguoi(sales, xem)
 	la("ghi đúng người giao vào đúng vận đơn", frappe.db.get_value("Van Don", cho, "shipper"), giao)
 	dung("vận đơn khác giữ nguyên", not frappe.db.get_value("Van Don", kho, "shipper"))
-	_la_nguoi(giao, lambda: _bi_chan("nhân viên giao hàng mở màn Đơn hàng", lambda: so_don.danh_sach(ngay, ngay)))
+	_la_nguoi(giao, lambda: _bi_chan("nhân viên giao hàng mở màn Đơn hàng Madeleine", lambda: so_don.danh_sach(ngay, ngay)))

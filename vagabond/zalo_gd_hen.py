@@ -7,8 +7,9 @@ nhân viên nhắn đến thôi, hoặc sau khi deploy, hoặc bàn bạc khi l�
 KHOÁ
 1. Tài khoản có vai VAI_SOAN đưa tin vào. Gửi tới khung chat chủ đã chọn làm Chat nhân viên, chữ không chạm tiền, lương, nhân sự, duyệt thì
    máy chủ tự gửi. Còn lại là bản chờ duyệt: không gửi. Từ v1310 màn Hôm nay không còn chỗ duyệt (anh Việt 31/12/2026).
-2. Vai đó chỉ đọc được câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên, chỉ các tin chưa được đáp.
-   Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
+2. Vai đó đọc được: câu nhân viên đang hỏi mà máy chưa trả lời được (cau_hoi), chỉ trong Chat nhân viên; và từ v1358 mọi tin CHƯA được đáp
+   (tong_hop, chua_tra_loi) của Chat nhân viên và của chat có chữ VGB trong tên (anh Việt 01/01/2027). Chat có chữ VGB mà chủ chưa chọn thì
+   chỉ đọc, không đường nào gửi vào. Không đọc được cuộc khác, danh sách chat, tin đã trả lời.
 3. Chỉ chủ số Zalo chọn Chat nhân viên và duyệt. Duyệt đúng chữ, đúng khung chat, đúng giờ đang thấy trên màn.
 4. Mỗi đoạn ghi Đang gửi và lưu TRƯỚC khi gọi Pancake; mất phản hồi thì dừng ở Chưa rõ, không gửi lại.
 5. Nội dung, người nhận lưu dạng mã hoá theo tên chủ; gửi xong hay bỏ thì xoá. Tin tự gửi còn một dòng nhật ký đã mã hoá."""
@@ -68,9 +69,10 @@ def them(nguoi=None, chu=None, hen=None):
 	if not Z._chu_con_dung(c.chu):
 		frappe.throw("Chưa có giám đốc nào nối Zalo.")
 	nguoi, gio = str(nguoi or "").strip()[:140], _gio(hen)
-	cac, loi = T.tach_doan(chu)
+	cac, loi = T.tach_doan(T.sach_duoi_link(chu) if isinstance(chu, str) else chu)
 	if loi or not nguoi or (hen and not gio):
 		frappe.throw(loi or ("Giờ gửi không đúng." if nguoi else "Thiếu người nhận."))
+	_ro_viec(cac)
 	ma = T.ten_dong(c.chu, json.dumps([nguoi, cac, str(gio)[:16] if gio else str(now_datetime())[:10]], ensure_ascii=False))
 	# Khoá cài đặt: hai lời gọi trùng nhau không cùng thêm một bản, và trần đếm đúng.
 	frappe.db.sql("select value from tabSingles where doctype = %s for update", (Z.DT,))
@@ -80,7 +82,7 @@ def them(nguoi=None, chu=None, hen=None):
 	if len(frappe.get_all(DT, filters={"chu": c.chu, "trang_thai": T.CHO_DUYET}, pluck="name", limit_page_length=0)) >= TRAN_CHO_DUYET:
 		frappe.throw("Đang có quá nhiều tin chờ duyệt.")
 	nay, chua = now_datetime(), T.ghep_doan(cac)
-	den = None if T.nhay_cam(chua) else _nhan_vien_ten(c, nguoi)
+	den = None if T.cau_nhay(chua) else _nhan_vien_ten(c, nguoi)
 	kin = dict({"nguoi": nguoi, "chu": chua}, **({"k": den["k"], "ten": den["ten"], "ht": den["ma"], "tu": 1} if den else {}))
 	tt = T.DA_DUYET if den else T.CHO_DUYET
 	d = frappe.get_doc({"doctype": DT, "chu": c.chu, "trang_thai": tt, "hen": T.gio_gui(max(gio or nay, nay)), "da_bao": 1 if den else 0, "kin": Z._dong(kin, c.chu)})
@@ -89,6 +91,14 @@ def them(nguoi=None, chu=None, hen=None):
 	d.insert(ignore_permissions=True, set_name=ma)
 	frappe.db.commit()
 	return {"ma": ma, "tt": tt}
+
+
+def _ro_viec(cac):
+	"""Nói đúng việc phải làm (anh Việt 31/12/2026), mỗi tin một hai câu, nhiều nhất một link ở cuối khi cần (01/01/2027). Sai thì trả lại cho người soạn viết lại."""
+	for x in cac:
+		loi = T.loi_khuon(x)
+		if loi:
+			frappe.throw("Tin gửi thay giám đốc %s. Mỗi tin chỉ một hai câu, cần mở đúng phiếu thì một link ở cuối; hướng dẫn thì đưa lên Bảng thông báo." % loi)
 
 
 def _nhan_vien_ten(c, nguoi):
@@ -129,30 +139,51 @@ def cau_hoi():
 @Z._kin
 def tong_hop(tu=None):
 	"""v1310 Số liệu cho bản tổng hợp mỗi giờ (anh Việt 31/12/2026: "cứ 1 tiếng gom lại tổng hợp cho anh 1 lần"). Lượt sau truyền tu = luc của
-	lượt này. Chỉ Chat nhân viên đã chọn; việc giám đốc quyết thì chỉ có tên, giờ, lý do, KHÔNG có nội dung; chat chưa chọn chỉ có số đếm."""
+	lượt này. v1358 (anh Việt 01/01/2027: "Quét những tin nào mà chưa rep"): chua_tra_loi liệt kê đủ, không theo mốc tu, và có nguyên văn; da_gui
+	và giam_doc như trước. Chat không được đọc (Z.duoc_doc) chỉ có số đếm ở ngoai."""
 	c = Z._cd()
 	_kiem_soan(c)
 	nay, moc = now_datetime(), _gio(tu)
 	if tu and not moc:
 		frappe.throw("Mốc giờ không đúng.")
-	ra = {"luc": str(nay)[:19], "bat": cint(c.bat), "da_gui": [], "cho": [], "giam_doc": [], "ngoai": 0, "hen": []}
+	ra = {"luc": str(nay)[:19], "bat": cint(c.bat), "da_gui": [], "cho": [], "giam_doc": [], "chua_tra_loi": [], "ngoai": 0, "hen": []}
 	if not cint(c.bat) or not Z._chu_con_dung(c.chu):
 		return ra
 	nv, moc = Z.nhan_vien(c), str(moc or add_to_date(nay, days=-1))[:19]
 	ra["da_gui"] = [{"luc": x["luc"], "ten": x.get("ten") or "", "chu": x.get("chu") or ""} for x in Z._mo(c.get("nhat_ky"), c.chu).get("ds") or [] if x.get("k") in nv and x["luc"] >= moc]
 	ra["cho"] = cau_hoi()
-	for x in frappe.get_all(Z.DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)], "khong_doc": 0},
+	gio = Z.doi_gio()
+	for x in frappe.get_all(Z.DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", T.CHUA_TRA_LOI], "khong_doc": 0},
 			fields=["name", "trang_thai", "muc", "khong_doc", "la_nhom", "luc", "kin"], order_by="luc asc", limit_page_length=0):
 		nd = Z._mo(x.kin, c.chu)
 		if not T.chua_dap(nd.get("tin")):
 			continue
-		if x.name not in nv:
+		if not Z.duoc_doc(c, x.name, nd.get("ten")):
 			ra["ngoai"] += 1
-		elif x.trang_thai == T.CHUA_RO or not (cint(nd.get("tu")) or _doc_duoc(c, x, nv)):
+			continue
+		cho = _chua_tra_loi(x, nd, nv, gio)
+		if cho:
+			ra["chua_tra_loi"].append(cho)
+		if x.name not in nv or x.trang_thai not in (T.CHO_DUYET, T.CHUA_RO):
+			continue
+		if x.trang_thai == T.CHUA_RO or not (cint(nd.get("tu")) or _doc_duoc(c, x, nv)):
 			ra["giam_doc"].append({"ten": nd.get("ten") or "", "nhom": cint(x.la_nhom), "luc": str(x.luc or "")[:16], "co": T.co_cho(x.trang_thai, x.muc, nd.get("tin"))})
 	ra["hen"] = [{"ma": x.name, "tt": x.trang_thai} for x in frappe.get_all(DT, filters={"chu": c.chu, "trang_thai": ["in", (T.CHO_DUYET, T.CHUA_RO)]},
 		fields=["name", "trang_thai"], limit_page_length=0)]
 	return ra
+
+
+def _chua_tra_loi(x, nd, nv, gio):
+	"""Một chat còn tin chưa được đáp, nguyên văn từng tin. None khi chỉ còn câu dạ vâng. Chat chọn vì tên khác (không có chữ VGB) thì chỉ tin gửi từ lúc
+	chọn. tu_dap: chat máy được phép trả lời; 0 là chỉ đọc, có thể có người ngoài."""
+	tu = 0 if T.chat_vgb(nd.get("ten")) else cint((nv.get(x.name) or {}).get("tu"))
+	cho = nd.get("cho")
+	tin = [t for t in (T.chua_dap(nd.get("tin")) if cho is None else cho) if t["ms"] >= tu and not T.la_may(t) and not T.chi_da(t["chu"])]
+	# Đã biết là thiếu thì vẫn báo chat này, để người soạn mở Pancake xem, dù phần đang giữ không còn câu nào cần trả lời.
+	if not tin and not cint(nd.get("thieu")):
+		return None
+	return {"ten": nd.get("ten") or "", "nhom": cint(x.la_nhom), "tu_dap": 1 if x.name in nv else 0, "may_sap_dap": cint(nd.get("tu")), "thieu": cint(nd.get("thieu")),
+		"tin": [{"ai": t["ai"], "luc": str(gio(t["ms"]))[:16], "chu": t["chu"], "anh": 1 if t.get("loai") == "Ảnh" else 0, "tep": t.get("loai") or ""} for t in tin]}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -161,10 +192,11 @@ def tra_loi(ma=None, dau=None, chu=None):
 	"""Người soạn trả lời một câu lấy từ cau_hoi. Chỉ xếp gửi: lượt chạy kế tiếp kiểm lại mọi điều kiện rồi mới gửi."""
 	c = Z._cd()
 	_kiem_soan(c)
-	cau, loi = T.kiem_gui(chu)
+	cau, loi = T.kiem_gui(T.sach_duoi_link(chu) if isinstance(chu, str) else chu)
 	if loi:
 		frappe.throw(loi)
-	if T.nhay_cam(cau):
+	_ro_viec([cau])
+	if T.cau_nhay(cau):
 		frappe.throw("Câu này chạm tiền, lương, nhân sự hoặc việc duyệt nên để giám đốc trả lời.")
 	d = Z._khoa_dong(ma, c.chu) if isinstance(ma, str) else None
 	nd = _doc_duoc(c, d, Z.nhan_vien(c)) if d else None
@@ -373,9 +405,11 @@ def _gui_mot(c, ma):
 		_luu(ma, {"hen": T.gio_gui(nay)})
 		frappe.db.commit()
 		return 0
-	if tu and (nd.get("k") not in Z.nhan_vien(Z._cd()) or T.nhay_cam(nd.get("chu"))):
+	# Xét mọi đoạn trước khi gửi đoạn đầu: tin xếp từ bản cũ có thể dài hay nhiều link (#1387).
+	sai = next((x for x in map(T.loi_khuon, doan) if x), "") if tu else ""
+	if tu and (sai or nd.get("k") not in Z.nhan_vien(Z._cd()) or T.cau_nhay(nd.get("chu"))):
 		# Chủ vừa bỏ chọn khung chat này: tin về chờ duyệt.
-		_luu(ma, {"trang_thai": T.CHO_DUYET, "da_bao": 0, "kin": Z._dong(dict(nd, tu=0), c.chu)})
+		_luu(ma, {"trang_thai": T.CHO_DUYET, "da_bao": 0, "kin": Z._dong(dict(nd, tu=0, loi="Chưa gửi vì tin %s." % sai if sai else ""), c.chu)})
 		frappe.db.commit()
 		return 0
 	nd, tong, chua = dict(nd, tu=0), len(doan), nd.get("chu")

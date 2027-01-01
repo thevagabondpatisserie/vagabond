@@ -126,8 +126,12 @@ def comp_otp(ma):
 def comp_uu_dai(ten, noi_dung, han):
 	"""Mẫu vgb_uu_dai: thân ba tham số; nút 0 là URL tĩnh (không gửi gì), nút 1
 	trả lời nhanh mang payload cố định để điểm nhận sự kiện gỡ đồng ý."""
-	return [comp_than([ten or "bạn", noi_dung, han]), {"type": "button", "sub_type": "quick_reply", "index": "1",
-		"parameters": [{"type": "payload", "payload": NUT_NGUNG}]}]
+	return [comp_than([ten or "bạn", noi_dung, han]), comp_nut_ngung()]
+
+
+def comp_nut_ngung():
+	"""Nút 1 trả lời nhanh "Ngừng nhận ưu đãi" của mọi mẫu mời mua. THUẦN."""
+	return {"type": "button", "sub_type": "quick_reply", "index": "1", "parameters": [{"type": "payload", "payload": NUT_NGUNG}]}
 
 
 def chu_ky_dung(than, chu_ky, bi_mat):

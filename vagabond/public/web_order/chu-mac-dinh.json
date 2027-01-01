@@ -5672,12 +5672,6 @@
     "mac_dinh": "Ghi chú cho quầy",
     "nhieu_dong": true
   },
-  "goi_ban_ghi_chu_goi": {
-    "ten": "Gọi món tại bàn: Ví dụ: mang trà ra trước, bánh để sau",
-    "nhom": "dat_banh",
-    "mac_dinh": "Ví dụ: mang trà ra trước, bánh để sau",
-    "nhieu_dong": true
-  },
   "goi_ban_ten": {
     "ten": "Gọi món tại bàn: Tên để quầy gọi (không bắt buộc)",
     "nhom": "dat_banh",
@@ -6051,9 +6045,9 @@
     "nhieu_dong": true
   },
   "o2o_chao": {
-    "ten": "Gọi món tại bàn: Hôm nay Quý khách dùng gì?",
+    "ten": "Gọi món tại bàn: Lựa bánh gì đây cho tâm trạng hôm nay?",
     "nhom": "dat_banh",
-    "mac_dinh": "Hôm nay Quý khách dùng gì?",
+    "mac_dinh": "Lựa bánh gì đây cho tâm trạng hôm nay?",
     "nhieu_dong": true
   },
   "o2o_chi_con": {
@@ -6079,6 +6073,48 @@
     "nhom": "dat_banh",
     "mac_dinh": "Đá hay nóng",
     "nhieu_dong": true
+  },
+  "o2o_gc_ly": {
+    "ten": "Gọi món tại bàn: Ghi chú pha chế",
+    "nhom": "dat_banh",
+    "mac_dinh": "Ghi chú pha chế",
+    "nhieu_dong": false
+  },
+  "o2o_gc_mang_di": {
+    "ten": "Gọi món tại bàn: Mang đi cả đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mang đi cả đơn",
+    "nhieu_dong": false
+  },
+  "o2o_gc_cung_luc": {
+    "ten": "Gọi món tại bàn: Mang ra cùng lúc",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mang ra cùng lúc",
+    "nhieu_dong": false
+  },
+  "o2o_gc_nuoc_truoc": {
+    "ten": "Gọi món tại bàn: Đồ uống ra trước",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đồ uống ra trước",
+    "nhieu_dong": false
+  },
+  "o2o_gc_goi_rieng": {
+    "ten": "Gọi món tại bàn: Gói riêng từng món",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gói riêng từng món",
+    "nhieu_dong": false
+  },
+  "o2o_gc_nuoc_loc": {
+    "ten": "Gọi món tại bàn: Xin nước lọc",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xin nước lọc",
+    "nhieu_dong": false
+  },
+  "o2o_gc_ly_da": {
+    "ten": "Gọi món tại bàn: Xin thêm ly đá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xin thêm ly đá",
+    "nhieu_dong": false
   },
   "o2o_dang_tai": {
     "ten": "Gọi món tại bàn: Đang mở thực đơn...",
@@ -6120,6 +6156,60 @@
     "ten": "Gọi món tại bàn: Tiết kiệm {tien}",
     "nhom": "dat_banh",
     "mac_dinh": "Tiết kiệm {tien}",
+    "nhieu_dong": true
+  },
+  "o2o_wifi": {
+    "ten": "Gọi món tại bàn: Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam": {
+    "ten": "Gọi món tại bàn: Chạm để chép mật khẩu wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chạm để chép mật khẩu wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam_android": {
+    "ten": "Gọi món tại bàn: Chạm để chép mật khẩu và mở Cài đặt Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chạm để chép mật khẩu và mở Cài đặt Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam_mo": {
+    "ten": "Gọi món tại bàn: Wifi không cần mật khẩu, chạm để xem cách vào",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi không cần mật khẩu, chạm để xem cách vào",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi": {
+    "ten": "Gọi món tại bàn: Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi_loi": {
+    "ten": "Gọi món tại bàn: Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi_mo": {
+    "ten": "Gọi món tại bàn: Vào Cài đặt, Wifi, chọn {ten}.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Vào Cài đặt, Wifi, chọn {ten}.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_mk": {
+    "ten": "Gọi món tại bàn: Mật khẩu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mật khẩu",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_mo_cai_dat": {
+    "ten": "Gọi món tại bàn: Mở Cài đặt Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mở Cài đặt Wifi",
     "nhieu_dong": true
   },
   "o2o_xem_mon": {

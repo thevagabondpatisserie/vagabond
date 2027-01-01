@@ -600,14 +600,14 @@ def chat_luong(hd_tuan, hd_hom_qua, diem_ban, kb_ngay_mai, ngay_mai, bay_gio, n=
 	elif not kb.get("dong_bo_luc"):
 		# Codex #353: bảng có mà chưa đồng bộ lần nào thì cột đã đặt có thể
 		# trống; không được coi là số mới.
-		ra.append({"ma": "pancake", "cau": "Bảng kiểm bánh ngày %s chưa đồng bộ đơn Pancake lần nào; số đã đặt có thể còn thiếu." % ngay_ngan(ngay_mai)})
+		ra.append({"ma": "pancake", "cau": "Bảng kiểm bánh ngày %s chưa đồng bộ đơn lần nào; số đã đặt có thể còn thiếu." % ngay_ngan(ngay_mai)})
 	else:
 		try:
 			cu = (now_datetime_thuan(bay_gio) - now_datetime_thuan(kb["dong_bo_luc"])).total_seconds() / 3600.0
 		except Exception:
 			cu = 0
 		if cu >= n["gio_dong_bo_cu"]:
-			ra.append({"ma": "pancake", "cau": "Đơn Pancake đồng bộ lần cuối lúc %s; đơn đặt mới hơn chưa được trừ." % str(kb["dong_bo_luc"])[11:16]})
+			ra.append({"ma": "pancake", "cau": "Đơn đồng bộ lần cuối lúc %s; đơn đặt mới hơn chưa được trừ." % str(kb["dong_bo_luc"])[11:16]})
 	return ra
 
 

@@ -66,6 +66,7 @@ def _giao():
 		het |= set(moi)
 		to += [_to(m, m, d, nop_luc=_luc(15, d)) for m in moi]
 	la("hết tuần đủ 60 món", len(het), 60)
+	la("bếp tự ghi món khác thì số món giao không đổi, soạn lại cũng không thêm", [len(giao([_to(m, m, t2, nop_luc=_luc(9, t2), them=1) for m in ("LA1", "LA2", "LA3")] + [_to(m, m, t2) for m in co], t2)) for co in ((), giao([], t2))], [10, 0])
 
 
 DM = T.danh_muc([{"ma": m, "ten": t} for m, t in (("BTPB00001", "BTP Vanilla Chantilly, kem tươi vani"), ("BTPB00002", "Mango Compote, mứt xoài (Cát Chu)"),
@@ -117,6 +118,13 @@ def _du():
 	la("còn hạn", dem([_to("1")], _luc(12, mai)), None)
 	la("không in", dem([], _luc(13, mai)), 0)
 	la("bỏ một tờ", dem([_to("1", nop_luc=_luc(15)), _to("2", bo_luc=_luc(15))], _luc(20)), 1)
+	a, b, x, y = _to("1"), _to("2"), _to("3", nop_luc=_luc(15), them=1), _to("4", nop_luc=_luc(13, mai), them=1)
+	d = T.dem_ngay([a, b, x], NAY, _luc(20))
+	la("giao hai món, bếp ghi một món khác: còn thiếu một, chưa đủ", (d["can"], d["con"], d["du"], len(d["thieu"])), (2, 1, None, 2))
+	d = T.dem_ngay([a, dict(b, nop_luc=_luc(16)), x], NAY, _luc(20))
+	la("thêm một món được giao: đủ, không đòi món còn lại", (d["can"], d["con"], d["du"], d["thieu"]), (2, 0, 1, []))
+	la("món khác nộp trễ thì không cứu được ngày", dem([a, y], _luc(13, mai)), 0)
+	la("không giao món nào mà bếp vẫn ghi", (dem([x], _luc(20)), dem([y], _luc(13, mai))), (1, 0))
 	la("bỏ hết thì không thành ngày đủ", dem([_to("1", bo_luc=_luc(15))], _luc(13, mai)), 0)
 
 
@@ -180,7 +188,7 @@ def _thay():
 def _kiem():
 	d = {"loai": "chung", "pham_vi": "cong_ty", "tieu_de": " Họp  chung ", "noi_dung": "", "den_ngay": NAY}
 	la("gọn chữ", B.kiem_tin(d, NAY)["tieu_de"], "Họp chung")
-	for nhan, x in (("tiêu đề", {"tieu_de": " "}), ("dài", {"tieu_de": "a" * 81}), ("nội dung", {"noi_dung": "a" * 501}), ("quá hạn", {"den_ngay": NAY - timedelta(days=1)}), ("không ngày", {"den_ngay": None}),
+	for nhan, x in (("tiêu đề", {"tieu_de": " "}), ("dài", {"tieu_de": "a" * 81}), ("nội dung", {"noi_dung": "a" * 5001}), ("quá hạn", {"den_ngay": NAY - timedelta(days=1)}), ("không ngày", {"den_ngay": None}),
 			("60 ngày", {"den_ngay": NAY + timedelta(days=61)}), ("loại", {"loai": "x"}), ("phạm vi", {"pham_vi": "x"}), ("thứ", {"loai": "nhac", "thu": "4"})):
 		nem(nhan, lambda x=x: B.kiem_tin(dict(d, **x), NAY), ValueError)
 	la("thứ lạ bị bỏ", B.kiem_tin(dict(d, loai="nhac", thu="1,9,x"), NAY)["thu"], "1")
@@ -203,14 +211,14 @@ def _man():
 	ma = s[s.index("var BTB_MAU ="):s.index("var btbS =")]
 	js = """function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')} var CC_CUA={hinh:function(){return '<path/>'}};
 %s
-function G(sua,k){return Object.assign({bep:'B',sua:sua,cau:'c',tuan:[{t:'T2',du:0,in:0},{t:'T3',du:0,in:1}],phai:[{ma:'1',ten:'<b>x</b>',nhan:''},{ma:'2',ten:'y',nhan:'N',cua_toi:0},{ma:'3',ten:'z',nhan:'T',cua_toi:1},{ma:'4',ten:'a'},{ma:'5',ten:'b'},{ma:'6',ten:'c',xong:1}],
+function G(sua,k){return Object.assign({bep:'B',sua:sua,cau:'c',can:6,con:5,tre_con:1,tuan:[{t:'T2',du:0,in:0},{t:'T3',du:0,in:1}],phai:[{ma:'1',ten:'<b>x</b>',nhan:''},{ma:'2',ten:'y',nhan:'N',cua_toi:0},{ma:'3',ten:'z',nhan:'T',cua_toi:1},{ma:'4',ten:'a'},{ma:'5',ten:'b'},{ma:'6',ten:'c',xong:1}],
  tre:[{ma:'7',ten:'q'}],banh:['<b>x','b2','b3','bánh bốn'],khong:['k1','k2']},k)}
 function T(n){var r=[];for(var i=0;i<n;i++)r.push({ma:'t'+i,nhan:'n',ten:'<i>',phu:'',mau:'trang',dinh:'#000'});return r}
 function D(s,k){return s.split(k).length-1}
-var M={het:0,giay:{}},a=btbBang({giay:[G(0)],to:T(7)},M),b=btbBang({giay:[G(1)],to:T(7)},{het:1,giay:{'p|B':1,'b|B':1}}),c=btbBang({giay:[],to:[]},M),d=btbBang({giay:[G(0,{phai:[],tre:[],banh:[],khong:[],chua:1})],to:[]},M);
+var M={het:0,giay:{}},a=btbBang({giay:[G(0)],to:T(7)},M),b=btbBang({giay:[G(1)],to:T(7)},{het:1,giay:{'p|B':1,'b|B':1}}),c=btbBang({giay:[],to:[]},M),e=btbGiayBep(G(0,{can:5,con:0,phai:[{ma:'6',ten:'c',xong:1},{ma:'8',ten:'d',xong:1}]}),{}),d=btbBang({giay:[G(0,{can:0,con:0,phai:[],tre:[],banh:[],khong:[],chua:1})],to:[]},M);
 console.log(JSON.stringify({a:[D(a,'data-btbto='),D(a,'còn 3 tờ'),D(a,'data-btblam='),D(a,'data-btbthoi='),D(a,'data-btbsua='),D(a,'Xem thêm 1 món'),D(a,'Phải ghi 6 món'),D(a,'Đã ghi 1, còn 5'),D(a,'Hôm qua còn thiếu'),D(a,'bánh bốn')],
  b:[D(b,'data-btbto='),D(b,'data-btblam='),D(b,'data-btbsua='),D(b,'✓ Đã ghi'),D(b,'Thu gọn'),D(b,'bánh bốn')], thoat:D(a+b,'<b>x')+D(a+b,'<i>'), c:[D(c,'chưa có tin nào'),D(c,'data-btbghim')], dau:[D(a,'"không tính"'),D(a,'"chưa đủ giấy"')],
- d:[D(d,'Đang soạn danh sách'),D(d,'không có món nào'),D(d,'Không cần ghi'),D(d,'Hôm qua')]}));""" % ma
+ d:[D(d,'Đang soạn danh sách'),D(d,'không có món nào'),D(d,'Không cần ghi'),D(d,'Hôm qua')], e:[D(e,'Phải ghi 5 món'),D(e,'Đủ rồi, cảm ơn cả bếp'),D(e,', còn ')]}));""" % ma
 	r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
 	dung("chạy được: %s" % r.stderr[-300:], r.returncode == 0)
-	la("đếm", json.loads(r.stdout), {"a": [4, 1, 4, 1, 0, 2, 1, 1, 1, 0], "b": [7, 4, 6, 1, 2, 1], "thoat": 0, "c": [1, 0], "dau": [1, 1], "d": [1, 0, 0, 0]})
+	la("đếm", json.loads(r.stdout), {"a": [4, 1, 4, 1, 0, 2, 1, 1, 1, 0], "b": [7, 4, 6, 1, 2, 1], "thoat": 0, "c": [1, 0], "dau": [1, 1], "d": [1, 0, 0, 0], "e": [1, 1, 0]})

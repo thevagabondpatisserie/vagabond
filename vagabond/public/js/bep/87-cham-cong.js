@@ -403,8 +403,8 @@ function otcMo(x) {
    trong 60 giây; nói rõ lượt vừa ghi là gì và lượt này chưa ghi, đợi bao lâu. viec: việc của nút lúc bấm. */
 function ccBienNhan(r, viec) {
   r = r || {};
-  /* v913: máy mới vừa gửi quản lý duyệt, lượt chấm CHƯA ghi. */
-  if (+r.cho_tb) return r.chu || 'Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại.';
+  /* v913, v1345: máy mới đã gửi duyệt mà còn vướng mạng, vị trí nên lượt chấm CHƯA ghi. */
+  if (+r.cho_tb) return r.chu || 'Đã gửi quản lý duyệt điện thoại này. Lượt chấm CHƯA ghi.';
   /* v1183: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
   var cxn = +r.mang_doi ? ' Wifi tiệm có thể vừa đổi, không cần chấm lại. Chờ quản lý xác nhận.' : +r.cho_xac_nhan ? ' Chờ quản lý xác nhận' + (r.ly_do ? ': ' + r.ly_do : '') + '.' : '';
   if (+r.lap) {
@@ -675,7 +675,7 @@ function ccTheViec(cv) {
     var o = (v.k === 'xong' || v.k === 'xong_muon') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">✓</span>'
       : (v.tt === 'Không làm được') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#fef3f2;color:#b42318;border:2px solid #fda29b;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">!</span>'
         : '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;border:2px solid ' + (v.k === 'qua_han' ? '#f04438' : '#98a2b3') + ';background:#fff"></span>';
-    var phu = +v.dem || +v.ht ? v.phu : 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
+    var phu = +v.dem || +v.ht ? v.phu : (v.k === 'chua' && !+v.chan_ra ? 'Chỉ nhắc, không giữ Ra ca · ' : '') + 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
       (v.ai_xong ? ' · ' + v.ai_xong : '') + (v.ly_do ? ' · ' + v.ly_do : '');
     var gach = (v.k === 'xong' || v.k === 'xong_muon');
     return '<div role="button" tabindex="0" data-phim="1" data-ccviec="' + h(v.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' + o +
@@ -756,9 +756,13 @@ function ccMoManHt(mo) {
   mo = mo || {};
   if ((mo.ds || []).length) return ccChonPhieuHt(mo);
   if (mo.loai === 'chot_ket') return go(scrPosChonQuay);
+  if (mo.loai === 'mon_moi') return btbMoThe(mo.ma);
+  if (mo.loai === 'dxct') return dxMo(mo.ma);
   if (mo.loai === 'khach_cho') return go(scrHopThu);
   if (mo.loai === 'dem_mua') { location.href = '/kiem-banh?diem=SALES&dem=1'; return; }
+  if (mo.loai === 'dem_banh') { var noi = String(mo.ma || '').split('|'); location.href = '/kiem-banh?diem=' + encodeURIComponent(noi[0]) + '&dem=1&ngay=' + encodeURIComponent(noi[1] || ''); return; }
   if (mo.loai === 'don_hang') return vgbGo('QLDT');
+  if (mo.loai === 'giay_bep') return vgbGo('PH:NS');  /* món phải ghi giấy nằm trên Bảng thông báo ở Nhân sự */
   if (mo.loai === 'giao_hang') return go(mo.ma ? function () { return scrVdView(mo.ma); } : scrVanDon);
   if (mo.loai === 'nhan_hang') return go(mo.ma ? function () { return scrNhanDcXacNhan(mo.ma); } : scrHangVeKho);
   return vclMo(mo);
@@ -797,7 +801,7 @@ async function ccMoDemNhap(v) {
 }
 function ccMoViecHt(v) {
   if (v.k === 'xong') return toast('Máy đã kiểm: việc này xong rồi.', 3000);
-  if (+v.chua_ve) return ccMoDemNhap(v);
+  if (+v.chua_ve && !+v.chan_ra) return ccMoDemNhap(v);
   if (!+v.chan_ra) return ccMoManHt(v.mo);
   var ds = [{ k: 'mo', ic: '📱', t: 'Mở màn làm việc này', p: 'Làm xong thì máy tự ghi Đã xong' }];
   if (v.k === 'chua') ds.push({ k: 'khong', ic: '⚠️', t: 'Không làm được', p: 'Ghi lý do rồi Ra ca. Quản lý chưa chấp nhận thì việc vẫn tính 0 điểm.', mau: '#b42318' });
@@ -812,7 +816,7 @@ function ccMoViecHt(v) {
     var c = e.target.closest('[data-ccht]');
     if (!c) return;
     k.dong();
-    if (c.getAttribute('data-ccht') === 'mo') { ccMoManHt(v.mo); return; }
+    if (c.getAttribute('data-ccht') === 'mo') { if (+v.chua_ve) ccMoDemNhap(v); else ccMoManHt(v.mo); return; }
     ccGuiViec(v, 'khong', hoiChu('Không làm được', h(v.ten) + '. Ghi lý do để quản lý xem, ví dụ: máy bán hàng treo, đã báo quản lý.', '',
       { nhieu_dong: 1, bat_buoc: 1, nut: 'Gửi', kiem: function (x) { return x.length < 3 ? 'Ghi rõ lý do (ít nhất vài chữ).' : ''; } })
       .then(function (ly) { return ly ? { ly_do: ly } : null; }));

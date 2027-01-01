@@ -245,7 +245,8 @@ def _node(tep):
 def _trang():
 	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True,
 		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "doi_so_tien": True, "tra_khong_ve_lai": True, "han_moi": True, "no_the_khi_giao": True, "khong_ve_lai": True,
-		"mo_ra_chuyen_khoan": True, "sang_the": True, "the_loi": True, "sang_onepay": True, "mo_ra_the": True, "the_atm": True, "chi_the": True, "chi_ck": True, "qua_chu_marketing": True})
+		"mo_ra_chuyen_khoan": True, "sang_the": True, "the_loi": True, "sang_onepay": True, "mo_ra_the": True, "the_atm": True, "chi_the": True, "chi_ck": True, "qua_chu_marketing": True,
+		"ban_do_doi": True, "ban_do_trang_doi": True, "het_vi_tri": True})
 
 
 @ca("v1117 hai dòng chọn cách trả trên link đơn dùng đúng kiểu mục Thanh toán của trang đặt bánh; trang không có ô nhận số thẻ")

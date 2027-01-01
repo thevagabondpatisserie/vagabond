@@ -89,7 +89,7 @@ def _khung_pdf():
  co=env['_phieu_html']('THUQR')
  env['_qr_data_uri']=lambda *a:''
  loi=env['_phieu_html']('THUQR')
- khung=lambda s:re.search(r'<td style="([^"]*width:170px[^"]*)">',s).group(1)
- la('khung như nhau',khung(loi),khung(co))
+ cot=lambda s:re.findall(r'<div>([^<:]+): <b',s)
+ la('đủ thông tin chuyển tay như lúc có mã',(cot(loi),len(cot(loi))),(cot(co),5))
  dung('chuyển tay rõ', 'Vui lòng chuyển tay' in loi and 'THUQR' in loi)
  dung('không ảnh QR rỗng', 'src=""' not in loi)

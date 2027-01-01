@@ -185,29 +185,6 @@ def _bang_nen():
 	la("có sẵn hôm nay", bd.NEN["co_the_ban_hom_nay"], "vagabond.kiem_banh." + kb._co_the_ban_hom_nay_tinh.__name__)
 
 
-@ca("v912 Pancake lỗi hay quá giờ: nhớ 'chưa có' 10 phút, lượt sau không hỏi lại")
-def _pancake_nho_loi():
-	from vagabond import kiem_banh as kb
-	kho, hoi = {}, []
-
-	class _Mang:
-		def get(self, *a, **kw):
-			hoi.append(kw.get("timeout"))
-			raise TimeoutError("pancake qua gio")
-
-	def cs(k, v, ttl):
-		kho[k] = (v, ttl)
-	c = types.SimpleNamespace(pancake_shop_id="SHOP-GIA")
-	with um.patch.object(kb, "_mang", lambda: _Mang()), um.patch.object(kb, "cache_get", lambda k: kho.get(k, (None,))[0]), \
-			um.patch.object(kb, "_ghi_nho_sp", lambda ma, v, ttl, duoc: cs("vgb:sp:" + ma, json.dumps(v), ttl)):
-		la("lần đầu: rỗng", kb._sp_pancake(c, "KHOA-GIA", "BANH001"), {"anhs": [], "mo_ta": ""})
-		la("nhớ 10 phút", kho["vgb:sp:BANH001"][1], kb.CACHE_SP_LOI_GIAY)
-		dung("hạn nhớ lỗi ngắn hơn hạn nhớ ảnh thật", kb.CACHE_SP_LOI_GIAY < kb.CACHE_SP_GIAY)
-		la("lần sau: vẫn rỗng", kb._sp_pancake(c, "KHOA-GIA", "BANH001")["anhs"], [])
-		la("chỉ hỏi Pancake một lần", len(hoi), 1)
-		la("bản nhớ đọc được", json.loads(kho["vgb:sp:BANH001"][0]), {"anhs": [], "mo_ta": ""})
-
-
 @ca("v912 bảng Chọn món Tính tiền: bấm món chỉ vẽ lại dòng đó, lần chọn đổi số dòng khác (combo, KMCB) vẽ lại cả bảng; hộp quét nút đóng một lần mỗi lượt vẽ (chạy posSheetMon, hopGan thật)")
 def _chon_mon_node():
 	"""Bẫy: mỗi lần bấm món vẽ lại cả danh sách hàng trăm món, và bộ theo dõi hộp quét cả hộp cho TỪNG dòng

@@ -878,7 +878,7 @@ def _ket_noi_kenh_man():
 	la("node chạy được", r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8") or "{}")
 	la("không lỗi khi vẽ", k.get("loi"), None)
-	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 13, "o_khoa": 2, "nut_luu": True})
+	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 9, "o_khoa": 2, "nut_luu": True})
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
 	la("Lưu kết nối: gói gửi đi chỉ có ô vừa đổi (v1082)", k.get("goi"), {"ig_nhan": 1, "meta_verify_token": "khoa-dang-go"})
@@ -887,8 +887,8 @@ def _ket_noi_kenh_man():
 	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "so_tay": "Câu hẹn đang gõ"})
 	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
 	la("Codex #680 vòng 3: rời màn lúc đang lưu rồi mở lại, màn mới không bị khoá trước và sau lời trả", k.get("mo_lai_khi_dang_luu"),
-		{"mo_truoc": 13, "mo_sau": 13, "nut": "Lưu kết nối"})
-	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 13})
+		{"mo_truoc": 9, "mo_sau": 9, "nut": "Lưu kết nối"})
+	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 9})
 	# v1025 (anh Việt 24/12): bấm Lưu cài đặt thì lưu luôn mục Kết nối kênh đang đổi (anh bật Trả lời
 	# Instagram, bấm Lưu cài đặt, công tắc không được lưu).
 	la("bấm công tắc Kết nối kênh rồi bấm Lưu cài đặt: lưu cài đặt rồi lưu kết nối, gói có ig_gui bật, màn vẽ theo máy chủ",
@@ -901,6 +901,6 @@ def _ket_noi_kenh_man():
 	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})
 	la("Codex #680 vòng 2: đang chờ lưu thì công tắc, ô khoá, nút lưu khoá lại kể cả khi màn vẽ lại; bấm công tắc không đổi; lời trả vẽ trạng thái máy chủ, mở lại công tắc",
 		k.get("dang_luu"), {"cong_tac_mo": 0, "o_khoa_khoa": True, "nut": [True, "Đang lưu..."], "sau_ve_lai_mo": 0, "ig_sau_bam": 0, "goi_luu": 1,
-			"sau": {"cong_tac_mo": 13, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
+			"sau": {"cong_tac_mo": 9, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
 	la("Codex #680: gõ khoá rồi bấm Bật trợ lý, chọn chế độ, nhóm tin, tự gửi: chữ khoá đang gõ còn", k.get("giu_khi_ve_lai"),
 		{"trolybat": "bi-mat-trolybat", "chedo": "bi-mat-chedo", "quan_trong": "bi-mat-quan_trong", "tu_dong": "bi-mat-tu_dong"})

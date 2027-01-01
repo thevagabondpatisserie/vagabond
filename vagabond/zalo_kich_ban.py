@@ -63,7 +63,7 @@ KICH_BAN = (
 	{
 		"ma": "sau_mua",
 		"ten": "Cảm ơn khi khách nhận đơn, báo điểm",
-		"giai_thich": "Gửi một lần cho mỗi đơn lúc khách nhận: bill tại quầy khi tính tiền xong, đơn giao khi Pancake chuyển Đã nhận. Mã đơn, điểm của đơn, tổng điểm, hạng. Đơn giao chỉ gửi khi số trên đơn chắc chắn là của người đặt: cùng số mà khác tên (khách chỉ cho số người được tặng) hay thiếu tên thì không gửi. Tin chăm sóc, không có ưu đãi.",
+		"giai_thich": "Gửi một lần cho mỗi đơn lúc khách nhận: bill tại quầy khi tính tiền xong, đơn giao khi đơn chuyển sang Đã nhận. Mã đơn, điểm của đơn, tổng điểm, hạng. Đơn giao chỉ gửi khi số trên đơn chắc chắn là của người đặt: cùng số mà khác tên (khách chỉ cho số người được tặng) hay thiếu tên thì không gửi. Tin chăm sóc, không có ưu đãi.",
 		"km": 0, "kieu": "", "mau": "659376", "so_ngay": 0, "nhac_lai": 0, "han": 14, "doi_chung": 0, "tran_tuan": 0,
 	},
 	# v652 (anh Việt 12/11/2026): báo hoàn điểm đơn web; tin chăm sóc, không voucher.
@@ -1030,13 +1030,15 @@ def _gui_wa_uu_dai(kh, gt):
 
 
 # v772: kịch bản tin chăm sóc (không voucher) có mẫu WhatsApp dự phòng.
-CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem")
+CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem", "them_ngay_sinh", "nhac_sinh_nhat", "dat_som_tet")
 
 
 def _gui_wa_cham_soc(kh, ma_kb, gt):
 	"""Đường phụ WhatsApp cho tin chăm sóc (kenh_khach, một nguồn). Trả (được, lỗi)."""
 	from vagabond import kenh_khach
 
+	if ma_kb in kenh_khach.MOI_MUA_WA and not kh.get("dong_y"):
+		return False, "khách chưa đồng ý nhận tin"
 	return kenh_khach.gui_du_phong(_cfg(), kh["sdt84"], ma_kb, gt)
 
 
@@ -1585,6 +1587,10 @@ def _gia_tri_nhac_sinh_nhat(row, kh):
 	return nhac_sinh_nhat.gia_tri(row, kh)
 
 
+# v1283: anh Việt chọn "chỉ bù 9 khách Tết" lúc 07:39 ngày 31/12/2026. Chỉ dòng lỗi có TRƯỚC mốc này được mời lại.
+MOC_BU_TET = "2026-12-31 07:40:00"
+
+
 def quet_dat_som_tet(hom_nay):
 	"""v928: khách đồng ý Zalo, ngoài Danh sách không quảng cáo, có mua trong số ngày
 	đã đặt (0 là mọi khách), chưa nhận lời mời trong mùa Tết này -> dòng chờ.
@@ -1606,9 +1612,11 @@ def quet_dat_som_tet(hom_nay):
 	if not con:
 		return 0
 	n_ngay = so_nguyen(c.get("so_ngay"), DAT_SOM_MUA_TRONG)
+	# v1271 (anh Việt 31/12/2026 chọn "chỉ bù 9 khách Tết"): khách không dùng Zalo bị lỗi TRƯỚC khi có đường
+	# WhatsApp, tới MOC_BU_TET, được mời lại đúng một lần. Lần sau dòng lỗi luôn có chữ WhatsApp nên lại chặn như thường.
 	# Dòng Chờ gửi quá 48 giờ (tác vụ dừng lâu, gui_hang_doi chưa kịp chuyển Bỏ qua)
 	# cũng không chặn khách, khớp với phép đếm dang_cho ở trên.
-	dk_mua, ts = "", [tu_mua, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
+	dk_mua, ts = "", [tu_mua, MOC_BU_TET, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
 	if n_ngay:
 		dk_mua = " and h.lan_cuoi >= %s"
 		ts.insert(0, hom_nay - timedelta(days=n_ngay))
@@ -1619,6 +1627,8 @@ def quet_dat_som_tet(hom_nay):
 		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')""" + dk_mua + """
 		and h.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban = 'dat_som_tet' and t.khach is not null and t.creation >= %s
+			and not (t.trang_thai = 'Lỗi' and t.loi like '%%(mã -118)%%' and t.loi not like '%%WhatsApp%%'
+				and t.creation < %s)
 			and not (t.trang_thai = %s and t.loi = %s)
 			and not (t.trang_thai = %s and t.creation < %s))
 		order by h.lan_cuoi desc, h.name limit %s""", tuple(ts))

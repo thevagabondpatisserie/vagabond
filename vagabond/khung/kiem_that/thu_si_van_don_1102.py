@@ -59,11 +59,11 @@ def _tron_vong():
 	giao, sales = _nguoi("Shipper"), _nguoi("Sales User")
 
 	def dong(n):
-		return [r for r in khong_nem("màn Đơn hàng", lambda: so_don.danh_sach(_ngay(n), _ngay(n)))["rows"] if so.name == r.get("mo") or r.get("vd") == v.name]
+		return [r for r in khong_nem("màn Đơn hàng Madeleine", lambda: so_don.danh_sach(_ngay(n), _ngay(n)))["rows"] if so.name == r.get("mo") or r.get("vd") == v.name]
 
 	def sales_lam():
 		r = dong(3)
-		la("màn Đơn hàng: một dòng, cần phân công, có vận đơn", [(x["nguon"], x["nhom"], x["vd"]) for x in r], [("si", "gan", v.name)])
+		la("màn Đơn hàng Madeleine: một dòng, cần phân công, có vận đơn", [(x["nguon"], x["nhom"], x["vd"]) for x in r], [("si", "gan", v.name)])
 		khong_nem("phân công", lambda: van_don.gan_shipper(v.name, giao))
 		la("phân công xong", [x["nhom"] for x in dong(3)], ["dang"])
 
@@ -132,7 +132,7 @@ def _hoa_don_truoc():
 	_DA_TAO.extend([("Delivery Note", kq["phieu_giao"]), ("Sales Invoice", kq["hoa_don"])])
 
 	def nhom():
-		return [r["nhom"] for r in khong_nem("màn Đơn hàng", lambda: so_don.danh_sach(_ngay(3), _ngay(3)))["rows"] if r.get("mo") == so.name]
+		return [r["nhom"] for r in khong_nem("màn Đơn hàng Madeleine", lambda: so_don.danh_sach(_ngay(3), _ngay(3)))["rows"] if r.get("mo") == so.name]
 
 	khong_nem("đồng bộ", lambda: sv.dong_bo(so.name))
 	la("có hoá đơn, bánh chưa tới: không bị dừng", (_ds(so)[0].trang_thai, nhom()), ("Chờ giao", ["gan"]))

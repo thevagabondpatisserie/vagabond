@@ -4,6 +4,7 @@ quầy đủ tiền nằm nháp 9 ngày). Ghi sổ thật: kiem_that/thu_bill_qu
 
 Bẫy: dời ngày bill mà cửa ghi sổ sẽ chê (chuyển khoản chưa thấy tiền dù đã có mã, thẻ thiếu mã, sai
 phương thức); tiền mặt của bill đổi ngày bị đòi nộp quỹ hai lần."""
+import json
 import sys
 from types import SimpleNamespace as NS
 from unittest.mock import patch
@@ -256,6 +257,7 @@ def _loi_cu():
 	import re
 	g = dict(frappe=NS(get_all=get_all), loi_gian=loi_gian, re=re, giau_khoa=lambda x: x, now_datetime=lambda: gio,
 		add_to_date=lambda t, hours: t + timedelta(hours=hours))
+	g["_cau_loi_cuoi"] = nap("_cau_loi_cuoi", g)
 	la("chỉ lỗi mới", nap("_loi_ghi_so_gan_nhat", g)(["CU", "MOI"]), {"MOI": "Kho đang khoá"})
 
 
@@ -287,7 +289,7 @@ def _qua_lau():
 	def chay(nay, ds, cu):
 		g = dict(frappe=_fr(), _quet_don_treo=lambda *a, **k: ds, LY_DO_TREO={"chua_pt": "Chưa chọn cách trả"}, nowdate=lambda: nay,
 			getdate=_ngay, _job_dang_chay=lambda n: False, _loi_ghi_so_gan_nhat=lambda ten: {}, _nhac_don_tang=lambda nhom: None,
-			_nhap_qua_lau=lambda chi: cu)
+			_nhap_qua_lau=lambda chi: cu, json=json, cache_get=lambda k: None)
 		with _zalo_gia() as goi:
 			nap("canh_bao_don_treo", g)()
 		return [(t["tieu_de"], t["dong"][-1]) for t in goi]

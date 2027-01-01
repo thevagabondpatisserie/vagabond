@@ -21,7 +21,6 @@ VAI = "Bộ phận đặt hàng"
 TAP_BAN_HANG = [
 	("ban_hang.py", "QUYEN_BAN_HANG_THAT"),
 	("van_don.py", "QUYEN_SALES"),
-	("web_dong_bo.py", "QUYEN"),
 	("doi_soat.py", "QUYEN"),
 	("khuyen_mai.py", "QUYEN_KM"),
 	("viec_can_lam.py", "VAI_SALES"),

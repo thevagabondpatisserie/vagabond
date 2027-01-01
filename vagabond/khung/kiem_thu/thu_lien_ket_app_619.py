@@ -68,7 +68,7 @@ def _bang():
 		("/app/work-order?status=In%20Process", "/san-xuat"),
 		("/app/sales-invoice/HDB-26-10-02615", "/hoa-don-ban"),
 		("/app/payment-entry/APP-26-10-001", "/thanh-toan"),
-		("/app/vagabond-don-web/DW-1", "/doanh-so"),
+		("/app/vagabond-don-web/DW-1", "/quan-ly-don-hang-dat-truoc"),
 		("/app/vagabond-dang-ky-tiec/T-1", "/don-tiec"),
 		("/app/vagabond-dat-ban/DB-1", "/thong-tin-dat-ban"),
 		("/app/vagabond-kiem-kho-diem/KKD-1", "/kiem-banh"),

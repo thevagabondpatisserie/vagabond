@@ -440,7 +440,7 @@ def _khai_doi_soat():
 		loai=LOAI, doctype=PE, chieu=dss.VAO,
 		ma_do=lambda doc: "", so_tien=lambda doc: flt(doc.get("paid_amount")),
 		dang_cho={"name": "__khong_co__"}, ten_man="phiếu thu đơn đặt trước (thiết kế riêng, bánh sỉ)",
-		truong_gd="vgb_gd_tkr", loc_chiem={"docstatus": ["<", 2]},
+		truong_gd="vgb_gd_tkr", loc_chiem={"docstatus": ["<", 2], "vgb_huy": 0},
 		quyen_doc=_chan, quyen_ghi=_chan,
 	)
 

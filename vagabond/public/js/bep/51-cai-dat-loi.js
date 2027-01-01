@@ -25,7 +25,7 @@ var CDL_IC = {
    bằng lời của người dùng, thay cho "3 mục · 18 ô". Nhóm máy chủ gửi mà chưa có
    dòng ở đây thì ghép tên các mục, không bao giờ để trống. */
 var CDL_MO = {
-  tab_ban_hang: 'Pancake, mã QR chuyển khoản, tự xuất hoá đơn',
+  tab_ban_hang: 'Mã QR chuyển khoản, tự xuất hoá đơn',
   tab_ke_toan: 'Hoá đơn điện tử, SePay, hoàn tiền, tài khoản tồn kho',
   tab_giao_hang: 'Ahamove, bản đồ Goong, GreenSM, xếp tuyến',
   tab_khach_hang: 'Quy đổi điểm, trừ điểm tại quầy, hạn điểm',

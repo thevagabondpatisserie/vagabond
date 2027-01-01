@@ -2,7 +2,7 @@
  * Điện thoại mới (chưa có trong danh sách thiết bị): màn Chấm công mở bằng câu trả lời cua_toi do
  * Python dựng từ phép thuần thật (kiem_dieu_kien, dk_luc_mo_man, chan_luc_mo_man), truyền qua biến
  * môi trường KQ_CUA_TOI. Bấm nút chấm công (ccBam thật) thì app PHẢI gọi vagabond.cham_cong.cham để máy
- * chủ ghi thiết bị chờ duyệt và gửi yêu cầu cho quản lý, rồi hiện câu "Đã gửi quản lý duyệt...".
+ * chủ ghi thiết bị chờ duyệt và gửi yêu cầu cho quản lý, rồi hiện giờ đã ghi và chờ duyệt điện thoại (v1345).
  * Trước v913 app thấy "chan" là hiện toast rồi thôi: số lời gọi cham bằng 0. Dữ liệu giả.
  *
  *   KQ_CUA_TOI='{...}' node cham_tb_moi_913_app.js     in JSON kết quả
@@ -13,7 +13,6 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const dom = require('./dom_gia.js');
 const APP = process.env.NGUON_APP || path.resolve(__dirname, '../../../public/js/app_bep.js');
 const KQ = JSON.parse(process.env.KQ_CUA_TOI || '{}');
-const CHU_GUI = 'Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại.';
 
 {
   const qsa = dom.ElementGia.prototype.querySelectorAll;
@@ -62,7 +61,7 @@ process.on('unhandledRejection', function () { });
     goi.push({ m: m, a: a });
     if (m === 'frappe.auth.get_logged_user') return traLoi(200, { message: 'nv@vagabond.invalid' });
     if (m === 'vagabond.cham_cong.cua_toi') return traLoi(200, { message: JSON.parse(JSON.stringify(KQ)) });
-    if (m === 'vagabond.cham_cong.cham') return traLoi(200, { message: { ok: 0, cho_tb: 1, chu: CHU_GUI } });
+    if (m === 'vagabond.cham_cong.cham') return traLoi(200, { message: { ok: 1, loai: 'Vào ca', luc: '05:36', cho_xac_nhan: 1, ly_do: 'điện thoại mới chờ duyệt' } });
     if (m === 'frappe.client.get_list') return traLoi(200, { message: [] });
     return traLoi(200, { message: {} });
   };
@@ -76,12 +75,12 @@ process.on('unhandledRejection', function () { });
   const kq = { co_nut: nut ? 1 : 0 };
   const b0 = (tl.getElementById('vgbBody') || {}).innerHTML || '';
   kq.man_noi_bam_de_gui = b0.indexOf('Bấm chấm công để gửi quản lý duyệt') >= 0 ? 1 : 0;
-  if (nut) { await chay('ccBam')({ target: nut }); }
+  if (nut) { chay('ccBam')({ target: nut }).catch(function () { }); }
   await nghi(); await nghi();
   const cham = goi.filter(x => x.m === 'vagabond.cham_cong.cham');
   kq.so_lan_goi_cham = cham.length;
   kq.gui_ma_may = cham.length && /^[A-Za-z0-9_-]{16,80}$/.test(cham[0].a.tb || '') ? 1 : 0;
-  kq.toast_da_gui = toastDs.some(t => t.indexOf('Đã gửi quản lý duyệt điện thoại này') === 0) ? 1 : 0;
+  kq.toast_da_ghi = toastDs.some(t => t.indexOf('Vào ca lúc 05:36.') === 0 && t.indexOf('điện thoại mới chờ duyệt') > 0) ? 1 : 0;
   kq.toast = toastDs;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); });

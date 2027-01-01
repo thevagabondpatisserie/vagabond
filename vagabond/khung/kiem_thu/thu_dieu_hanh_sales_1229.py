@@ -78,6 +78,25 @@ def _chia():
 	la("không ai cả", [x["nguoi"] for x in T.chia(v(1), [], [], {})], [""])
 
 
+@ca("v1330 quản lý Sales là người quản phòng Sales, không phải ai có vai quản lý Sales trên app")
+def _quan_ly():
+	bp = {"an": "Marketing - X", "ke": "Kế toán - X", "ban": "Sales - X", "truong": "Sales - X", "khong": ""}
+	vai = sorted(bp)
+	la("người của phòng Sales đang quản phòng này", T.quan_ly_that(vai, bp, {"ke", "truong"}), ["truong"])
+	la("chưa khai ai quản thì người có vai trong phòng", T.quan_ly_that(vai, bp, set()), ["ban", "truong"])
+	la("phòng chưa có ai thì người quản từ bộ phận khác", T.quan_ly_that(["an", "ke"], bp, {"ke"}), ["ke"])
+	la("không ai thì để trống, không giao đại", T.quan_ly_that(["an", "khong"], bp, {"la"}), [])
+	from vagabond import cham_cong as cc, ho_so_nhan_su as hs
+	cd = {"bo_phan": {"Sales - X": {"phu_trach": ["ke"]}}, "diem": [], "quyen": {"truong": {"bang_cong": 1, "bo_phan": ["Sales - X"]}}}
+	vai_that = {"Sales Manager": set(vai) | {"gd"}, "Sales User": {"ban", "truong", "nv"}}
+	with um.patch.object(S, "_theo_vai", lambda v: set().union(*[vai_that.get(x, {"gd"} if x != "Sales User" else set()) for x in v])), um.patch.object(cc, "_cd", lambda: cd), \
+			um.patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), um.patch.object(S, "_dang_ca", lambda b: ["nv", "ban", "truong"]):
+		la("Sales có vai mà không quản phòng vẫn nhận việc như thường", S.nguoi(_t("11:00")), (["nv", "ban"], ["truong"]))
+		cd = {"bo_phan": {}, "diem": [], "quyen": {"an": {"bang_cong": 1, "bo_phan": ["Sales - X"]}}}
+		bp = {"an": "Marketing - X", "ke": "Kế toán - X"}
+		la("chỉ khai ở Quyền nhân sự, người quản ở bộ phận khác, phòng Sales chưa ai có vai", S._quan_ly_sales({"gd"}), ["an"])
+
+
 @ca("v1229 nhắc một lần rồi chuyển quản lý một lần; người đã ra ca thì chuyển luôn; ngoài giờ không nhắn")
 def _buoc():
 	g = {"giao_luc": _t("09:00"), "dang_lam": False, "nhac": None, "len": None, "nguoi": ["a"]}
@@ -99,7 +118,7 @@ def _dong():
 	thieu = T.nam_dong({"don": {"tong": 0, "gan": 0, "tra": 0, "thieu": ["Web", "Sỉ"]}})[2]
 	la("nguồn đơn đọc hỏng thì nói thiếu, không ghi số 0 như số đủ", (thieu["chu"], thieu["mau"]), ("Chưa đọc đủ, thiếu đơn Web, Sỉ. Mới thấy 0 đơn, 0 chưa phân công, 0 chưa trả tiền", "x"))
 	with um.patch.object(vagabond, "so_don", _so_don(an=[{"nguon": "web", "ly_do": "chưa đọc được"}]), create=True), um.patch.object(S, "nowdate", lambda: str(NAY)):
-		la("đọc đúng nguồn thiếu từ màn Đơn hàng", S.don_hom_nay(), {"thieu": ["Web"], "tong": 1, "gan": 1, "tra": 0})
+		la("đọc đúng nguồn thiếu từ màn Đơn hàng Madeleine", S.don_hom_nay(), {"thieu": ["Web"], "tong": 1, "gan": 1, "tra": 0})
 	with um.patch.object(vagabond, "so_don", _so_don(an=[]), create=True), um.patch.object(S, "nowdate", lambda: str(NAY)):
 		la("đủ nguồn", S.don_hom_nay()["thieu"], [])
 	la("số âm không kéo tổng xuống", "còn bán 9 cái" in T.nam_dong({"mua": [_mon("A", -5), _mon("C", 9)]})[0]["chu"], True)
@@ -183,7 +202,7 @@ def _cd():
 	la("mặc định", [T.lay(x)["che_do"] for x in (None, {}, "x", {"che_do": "la"}, {"che_do": "tat"})], ["hien"] * 4 + ["tat"])
 	from vagabond import cong_viec as cv
 	cu = {"dieu_hanh_sales": {"che_do": "giao", "tu": "2026-12-01 08:00:00"}}
-	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_ra": 1}}, cu, {}, "2026-12-20")
+	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_dem": 1}}, cu, {}, "2026-12-20")
 	la("còn nguyên công tắc", (loi, kq and kq.get("dieu_hanh_sales")), ("", cu["dieu_hanh_sales"]))
 
 
@@ -252,7 +271,7 @@ def _ca_sales():
 	for ten, bp, con in (("bộ phận khác", False, False), ("còn đồng nghiệp ở lại", True, True)):
 		with um.patch.object(ht, "_la_bp", lambda b, x: bp), um.patch.object(ht, "_con_nguoi", lambda b, moi_diem=False: con):
 			la(ten, [ht.NGUON[m](b, "") for m in ht.MA_SALES], [None] * 3)
-	dung("không khoá được việc nào", not set(ht.MA_SALES) & set(ht.KHOA_DUOC))
+	dung("cài mới không khoá việc nào", not set(ht.MA_SALES) & set(ht.MAC_KHOA))
 
 
 @ca("v1229 chuyển việc và công tắc: chỉ quản lý chuyển được, chỉ Giám đốc đổi được chế độ")

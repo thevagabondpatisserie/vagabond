@@ -28,7 +28,7 @@ from frappe.rate_limiter import rate_limit
 
 from vagabond import cua_don, diem_web, don_dau_web, don_web, khuyen_mai, loi_gian, nguon_den, phuong_giao
 from vagabond.giao_hang import phi_giao
-from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, key
+from vagabond.lib import PANCAKE, TIMEOUT, cfg, key
 
 MAX_DONG = 30
 MAX_SL = 20
@@ -147,40 +147,12 @@ _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 
 def _uuid_tu_ma(c, k, ma, don=None):
-	"""Doi ma hang nguoi doc duoc (BAWC00139) thanh variation_id UUID.
+	"""Mã món ghi vào đơn: sổ đơn ERP nhận thẳng mã món (v965). don là mã đơn đang sửa, không có thì là đơn mới.
 
-	Trang dat banh dung ma in tren tem cho de doi chieu, nhung Pancake chi
-	nhan UUID. Gui ma thang vao tao don thi Pancake tra "Server internal
-	error" - da dinh that ngay 31/07, khach bam gui la hong ca don.
-	"""
-	ma = str(ma or "").strip()
-	if _UUID.match(ma.lower()):
-		return ma
-	# v965: sổ đơn ERP nhận thẳng mã món. don là mã đơn đang sửa; không có thì là đơn mới.
-	if cua_don.la_ma(don) if don else cua_don.bat():
-		return ma
-	ck = "vgb:vid:" + ma
-	hit = cache_get(ck)
-	if hit:
-		return hit
-	try:
-		r = requests.get(
-			"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": ma, "page_size": 5},
-			timeout=TIMEOUT,
-		)
-	except Exception:
-		frappe.log_error(title="Vagabond: khong tra duoc ma hang", message=frappe.get_traceback())
-		return None
-	if r.status_code != 200:
-		return None
-	for v in (r.json() or {}).get("data") or []:
-		if str(v.get("display_id") or "").strip().lower() == ma.lower():
-			vid = v.get("id")
-			if vid:
-				cache_set(ck, vid, 86400)
-				return vid
-	return None
+	v1350: danh mục Pancake không còn được hỏi nữa. Đơn lên từ hồi còn Pancake chỉ sửa món được sau khi máy chép nó về ERP."""
+	if don and not cua_don.la_ma(don):
+		frappe.throw("Đơn %s lên từ hồi còn Pancake, máy đang chép về ERP. Chờ khoảng mười phút rồi bấm lại." % don, title="Đơn đang được chép về ERP")
+	return str(ma or "").strip()
 
 
 def _lam_sach_the(tags):
@@ -224,7 +196,7 @@ def bot_the(tags):
 	if not bo:
 		return giu, ""
 	ten = [TEN_THE.get(t) or ("thẻ số %s" % t) for t in bo]
-	return giu, "Thẻ Pancake chưa gắn được, Sales gắn tay: " + ", ".join(ten) + "."
+	return giu, "Thẻ sổ đơn chưa gắn được, Sales gắn tay: " + ", ".join(ten) + "."
 
 
 def cau_mien_phi(nguong):
@@ -488,7 +460,7 @@ def _tra_diem_khi_tu_choi(kq, ten_ban_ghi):
 	if kq.get("ket_qua") != "tu_choi":
 		return
 	try:
-		diem_web.hoan_don_web(ten_ban_ghi, "Pancake từ chối đơn")
+		diem_web.hoan_don_web(ten_ban_ghi, "Sổ đơn từ chối đơn")
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
@@ -609,12 +581,13 @@ def _tong_pancake(don):
 
 
 def _bao_lech_tong_pancake(ma_don, mong_doi, thuc_te, ten_don):
+	from vagabond import bao_du_tien
 	from vagabond.kenh_zalo import bao
-	bao("canh_bao", "don_web", "Đơn web lệch tổng tiền trên Pancake", [
+	bao("canh_bao", "don_web", "Đơn web lệch tổng tiền trong sổ đơn", [
 		# v613: tin đơn hàng không hiện tiền (anh Việt 27/10/2026); số nằm trên phiếu.
-		"Tổng tiền đơn Pancake %s %s số máy chủ đã chốt. Sales mở phiếu so số, sửa trước khi gửi mã QR."
+		"Tổng tiền đơn %s %s số máy chủ đã chốt. Sales mở phiếu so số, sửa trước khi gửi mã QR."
 		% (ma_don, "khác" if thuc_te is not None else "chưa đọc được để so với")
-	], link="/app/vagabond-don-web/%s" % ten_don, khoa="don-web-lech-tong:%s" % ma_don,
+	], link=bao_du_tien.link_don_web(ma_don, "", ten_don), khoa="don-web-lech-tong:%s" % ma_don,
 		ma_tin="bh_pancake_lech_tong")
 	frappe.db.commit()
 
@@ -941,7 +914,7 @@ def tao_don(don=None):
 		h["variation_id"] = vid
 	if bo_mau_goc:
 		frappe.log_error(title="Vagabond: đơn web bỏ dòng màu bánh gốc",
-			message="Pancake chưa có món màu gốc: " + ", ".join(hang[i]["variation_id"] for i in bo_mau_goc))
+			message="Sổ đơn chưa có món màu gốc: " + ", ".join(hang[i]["variation_id"] for i in bo_mau_goc))
 		hang = [h for i, h in enumerate(hang) if i not in bo_mau_goc]
 		hang_goc = [h for i, h in enumerate(hang_goc) if i not in bo_mau_goc]
 

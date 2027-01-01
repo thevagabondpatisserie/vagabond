@@ -376,7 +376,7 @@ function tqNutDong(x) {
   if (tq.monMoi) return tqNutMonMoi(x);
   var conTang = !+x.huy && x.tt_tang !== 'Da tang';
   var len = conTang && !x.don_pancake && x.don_trang_thai !== 'Dang gui'
-    ? '<div class="tqnut"><button class="btn" data-tqlen="' + ma + '">🚚 Lên đơn Pancake</button></div>' : '';
+    ? '<div class="tqnut"><button class="btn" data-tqlen="' + ma + '">🚚 Lên đơn tặng</button></div>' : '';
   return len + '<div class="tqnut">' +
     '<button class="btn gh" data-tqsc="' + ma + '">📋 Sao chép đơn tặng</button>' +
     (conTang ? '<button class="btn gh" data-tqhuy="' + ma + '" data-ten="' + h(x.ten_khach || '') + '"' +
@@ -666,13 +666,13 @@ function tqKhoiDon(p, moi) {
   }
   if (moi) return dau + '<div class="tqwarn">Lưu phiếu trước, rồi mở lại để lên đơn tặng.</div>';
   if (p.don_pancake) {
-    return dau + '<div class="tqok">Đã lên đơn ' + h(p.don_pancake) + ' trên Pancake' +
+    return dau + '<div class="tqok">Đã lên đơn ' + h(p.don_pancake) + ' trong ERP' +
       (p.don_luc ? ' lúc ' + h(String(p.don_luc).slice(11, 16)) + ' ngày ' + h(dmy(p.don_luc).slice(0, 5)) : '') +
       (p.ten_don_boi ? ', người lên đơn: ' + h(p.ten_don_boi) : '') +
       '. Bảng kiểm bánh đếm đơn này như đơn bán. Đơn về app thì hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt.</div>';
   }
   if (p.don_trang_thai === 'Dang gui') {
-    return dau + '<div class="tqwarn">Lần gửi trước chưa rõ kết quả. Bấm nút dưới: hệ thống tìm đơn trên Pancake trước, không tạo đơn thứ hai.</div>' +
+    return dau + '<div class="tqwarn">Lần gửi trước chưa rõ kết quả. Bấm nút dưới: hệ thống tìm đơn trong sổ đơn trước, không tạo đơn thứ hai.</div>' +
       '<button class="vxb" id="tqLenDon" style="margin-top:8px">Kiểm lại và lên đơn tặng</button>';
   }
   var thieu = p.thieu_len_don || [];
@@ -691,13 +691,13 @@ async function tqLenDon(dm, p) {
      nhận đơn với dữ liệu của lần gửi đó; máy chủ tìm lại đơn, tìm không thấy thì gửi lại đúng bản đã lưu. */
   if (p.don_trang_thai === 'Dang gui') {
     var okKiem = await hoiCo('Kiểm lại đơn tặng',
-      'Hệ thống tìm đơn của phiếu này trên Pancake trước. Tìm không thấy mới gửi lại, theo đúng thông tin đã lưu lần trước.\n\n' +
+      'Hệ thống tìm đơn của phiếu này trong sổ đơn trước. Tìm không thấy mới gửi lại, theo đúng thông tin đã lưu lần trước.\n\n' +
       'Thay đổi chưa lưu trên màn này không được lưu trong lượt này.', 'Kiểm lại và lên đơn tặng');
     if (!okKiem) return;
     return tqGuiLenDon(p);
   }
   var ok = await hoiCo('Lên đơn tặng',
-    'Tạo đơn trên Pancake cho ' + (p.ten_khach || '') + '?\n\n' +
+    'Tạo đơn tặng cho ' + (p.ten_khach || '') + '?\n\n' +
     'Giao ' + (p.ngay_giao ? dmy(p.ngay_giao) : '') + ', ' + (p.khung_gio || '') +
     (p.nhan_tai_quay ? ', nhận tại quầy' : '') + '.\n\n' +
     'Phiếu được lưu lại trước khi lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn tặng');
@@ -771,7 +771,7 @@ function tqVeLenDon(dm, p) {
     (p.sao_tu ? '<div class="tqok" style="margin-top:0">Chép từ phiếu ' + h(p.sao_tu) +
       ': quà, ngày giờ và lời chúc giữ nguyên. Chọn người nhận, địa chỉ rồi lên đơn.</div>' : '') +
     (daDon ? '<div class="tqok" style="margin-top:0">Phiếu đã lên đơn ' + h(p.don_pancake) +
-      ' trên Pancake. Cần đổi thì sửa thẳng trên đơn ở Pancake.</div>' : '') +
+      ' trong ERP. Cần đổi thì mở đơn ở màn Đơn hàng Madeleine.</div>' : '') +
 
     tqMuc(1, 'QUÀ TẶNG') +
     '<div id="tqDsMon">' + (mon || '<div class="vxl" style="margin:0 0 6px">Chưa chọn món nào</div>') + '</div>' +
@@ -818,7 +818,7 @@ function tqVeLenDon(dm, p) {
     '</div>';
 
   var nut = daDon ? '<button class="btn gh" id="tqVeDs">Về danh sách</button>'
-    : '<button class="btn" id="tqLenDonNgay">🚚 Lên đơn Pancake</button>' +
+    : '<button class="btn" id="tqLenDonNgay">🚚 Lên đơn tặng</button>' +
       '<button class="btn gh" id="tqLuuNhap" style="margin-top:9px">Lưu, lên đơn sau</button>';
 
   var b = frame('Lên đơn tặng', than, { footer: nut });
@@ -847,10 +847,10 @@ function tqThieuLenDon(p) {
 async function tqLenDonMan(p) {
   var t = tqThieuLenDon(p);
   if (t.length) return toast('Chưa lên đơn được, còn thiếu: ' + t.join(', ') + '.', 5600);
-  var ok = await hoiCo('Lên đơn Pancake',
-    'Tạo đơn tặng trên Pancake cho ' + (p.ten_khach || '') + '?\n\n' +
+  var ok = await hoiCo('Lên đơn tặng',
+    'Tạo đơn tặng cho ' + (p.ten_khach || '') + '?\n\n' +
     'Giao ' + dmy(p.ngay_giao) + ', ' + (p.khung_gio || '') + (p.nhan_tai_quay ? ', nhận tại quầy' : '') + '.\n\n' +
-    'Phiếu được lưu trước rồi mới lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn Pancake');
+    'Phiếu được lưu trước rồi mới lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn tặng');
   if (!ok) return;
   if (!(await tqLuu(p, 0, 1))) return;
   return tqGuiLenDon(p);
@@ -858,7 +858,7 @@ async function tqLenDonMan(p) {
 
 async function tqLuuNhapMan(p) {
   if (!(await tqLuu(p, 0, 1))) return;
-  toast('Đã lưu phiếu. Lên đơn sau bằng nút Lên đơn Pancake trên danh sách.', 4200);
+  toast('Đã lưu phiếu. Lên đơn sau bằng nút Lên đơn tặng trên danh sách.', 4200);
   tq.cheDo = '';
   reset(scrTqDs);
 }
@@ -890,7 +890,7 @@ async function tqSaoChep(ma) {
 async function tqHuyTang(ma, ten, don) {
   var ly = await hoiChu('Huỷ tặng',
     'Huỷ phiếu tặng quà cho <b>' + h(ten || ma) + '</b>.' +
-    (don ? ' Đơn <b>' + h(don) + '</b> trên Pancake cũng được huỷ theo.' : '') +
+    (don ? ' Đơn <b>' + h(don) + '</b> cũng được huỷ theo.' : '') +
     ' Ghi lý do huỷ:', '', { nut: 'Huỷ tặng', goi_y: 'Khách đi nước ngoài, khách từ chối quà...' });
   if (ly == null) return;
   busy(1);

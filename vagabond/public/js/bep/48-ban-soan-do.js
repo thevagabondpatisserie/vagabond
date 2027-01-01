@@ -631,6 +631,15 @@ sdKhai('don_bao_gia', 'scrDonBaoGia', {
   tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
   luu: ['vagabond.bao_gia_mua.luu']
 });
+/* Cuốc xe đặt ở app của hãng (v1360): ảnh đã nằm trên máy chủ nên bản nháp giữ được cả ảnh. */
+sdKhai('cuoc_xe', 'scrVdCuoc', {
+  ten: 'Cuốc xe', khongO: 1,
+  lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; delete o.doiLink; delete o.dangLay; return o; },
+  dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },
+  luu: ['vagabond.cuoc_ngoai.luu'], chuaLuu: function (kq) { return !!(kq && (kq.hoi || kq.xung_dot)); }
+});
 sdKhai('thu_vien_bg', 'scrTvSua', {
   ten: 'Mục thư viện báo giá', lay: function () { return tvTay; },
   dat: function (v) { tvTay = v; }, ma: function (a) { return a[0] || ''; },
@@ -1059,6 +1068,11 @@ sdKhai('thu_ve_ts', 'scrTsThu', {
   ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.r ? 'Thu từ ' + (v.r.ho_ten || '') : 'Thu về Kho'; },
   luu: ['vagabond.tai_san_ban_giao.thu_ve']
 });
+sdKhai('thiet_bi_hd', 'scrTbiHd', {
+  ten: 'Sửa hướng dẫn máy', lay: function () { tbiDocHd(); return TBI.hd; }, dat: function (v) { tbiHdKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.ten ? 'Hướng dẫn ' + v.ten : 'Sửa hướng dẫn'; },
+  luu: ['vagabond.bao_tri.luu_huong_dan']
+});
 sdKhai('bao_tri_ghi', 'scrTbiGhi', {
   ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
   ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
@@ -1231,11 +1245,13 @@ scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
 scrTksSoan = sdBoc('tim_khach_si', 'scrTksSoan', scrTksSoan);
 scrGgaLap = sdBoc('giam_gia_app', 'scrGgaLap', scrGgaLap);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
+scrTbiHd = sdBoc('thiet_bi_hd', 'scrTbiHd', scrTbiHd);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
 scrDonBaoGia = sdBoc('don_bao_gia', 'scrDonBaoGia', scrDonBaoGia);
+scrVdCuoc = sdBoc('cuoc_xe', 'scrVdCuoc', scrVdCuoc);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

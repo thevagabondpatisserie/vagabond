@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "autoname": "format:AT{YY}{MM}-{####}",
+ "creation": "2027-01-01 08:30:00.000000",
+ "description": "Lô ảnh giấy thử món lấy từ nhóm Zalo của bếp, chờ máy đọc.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "luc",
+  "trang_thai",
+  "so_lan_doc",
+  "loi",
+  "anh"
+ ],
+ "fields": [
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc bếp gửi",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chờ đọc\nĐã đọc\nChưa đọc được\nĐã bỏ",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "so_lan_doc",
+   "fieldtype": "Int",
+   "label": "Số lần đọc hỏng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Vì sao chưa đọc được",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Long Text",
+   "label": "Tệp ảnh",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 08:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Anh Thu",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

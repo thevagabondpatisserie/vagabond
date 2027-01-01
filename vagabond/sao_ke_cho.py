@@ -81,7 +81,7 @@ def tien_vao(gio=0, tk=None, cong_ty=None):
 def tien_ra(gio=0, tk=None):
 	"""Khoản tiền ra khỏi tài khoản công ty còn tiền chưa gắn chứng từ, lớn trước.
 
-	Trả [{"ten","tk","ra","con","ngay","mo_ta"}]."""
+	Trả [{"ten","tk","ra","con","ngay","mo_ta","tham_chieu"}]."""
 	from vagabond.tin_tai_chinh import loc_tien_ra
 
 	tk = tk_cong_ty() if tk is None else tk
@@ -89,14 +89,14 @@ def tien_ra(gio=0, tk=None):
 		return []
 	moc = _moc_tao(gio)
 	rows = frappe.db.sql(
-		"""select name, bank_account, withdrawal, unallocated_amount, date, description
+		"""select name, bank_account, withdrawal, unallocated_amount, date, description, reference_number
 		from `tabBank Transaction` where docstatus = 1 and withdrawal > 0 and date >= %s"""
 		+ (" and creation <= %s" if moc else "")
 		+ " and ifnull(unallocated_amount, withdrawal) > 1 and bank_account in %s",
 		(tcc.MOC_NHAC,) + ((moc,) if moc else ()) + (tuple(tk),), as_dict=True)
 	gds = [{"ten": r.name, "tk": r.bank_account, "ra": r.withdrawal,
 		"con": r.unallocated_amount if r.unallocated_amount is not None else r.withdrawal,
-		"ngay": str(r.date), "mo_ta": r.description} for r in rows]
+		"ngay": str(r.date), "mo_ta": r.description, "tham_chieu": (r.reference_number or "").strip()} for r in rows]
 	return loc_tien_ra(gds, tk)
 
 
@@ -173,6 +173,20 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None, chi_doc=F
 	from vagabond import may_soan_sao_ke
 
 	return may_soan_sao_ke.bo_sung(r, cty, cho, g.get("tham_chieu") or "")
+
+
+def danh_dau_may_soan(ds, chieu):
+	"""Các khoản kèm cờ may_soan của đúng phép soạn trên màn, cho tin 08:00. Một khoản đọc lỗi thì coi như
+	chưa soạn, không làm mất cả tin."""
+	nhan, cty_tk, cho, ra = _nhan_tk(), cong_ty_cua_tk(), {}, []
+	for g in ds:
+		try:
+			co = dong_cua(g, chieu, nhan, cty_tk, cho).get("may_soan")
+		except Exception:
+			co = 0
+			frappe.log_error(frappe.get_traceback(), "sao_ke_cho: đếm khoản máy soạn sẵn")
+		ra.append(dict(g, may_soan=1 if co else 0))
+	return ra
 
 
 NHOM_THE = "Thẻ tín dụng"

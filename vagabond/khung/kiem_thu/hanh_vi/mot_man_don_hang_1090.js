@@ -68,6 +68,7 @@ function napApp(vai, rong) {
     localStorage: { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} },
     frappe: { session: { user: 'toi@vi-du.test' } }, requestAnimationFrame: function (f) { f(); },
     setTimeout: function (f) { f(); return 0; }, clearTimeout: function () {}, setInterval: function () { return 0; }, clearInterval: function () {},
+    QD_CHAM: Date.now(),
     hasRole: function (v) { return vai.indexOf(v) >= 0; },
     toast: function (t) { a.toast.push(String(t)); }, baoTin: function (t) { a.toast.push(String(t)); },
     sheet: function (t, ds, cur, chon) { a.sheet.push({ t: t, ds: ds, chon: chon }); },
@@ -127,7 +128,7 @@ if (require.main === module) (async function () {
   la('mở bảng chọn người giao, có người và điểm lấy, chưa có người chở thì không mời gỡ', a.sheet[0].ds.map(function (x) { return x.value; }).slice(0, 3), ['giao@vi-du.test', 'diem:TCV', 'app:Ahamove']);
   a.sheet[0].chon(a.sheet[0].ds[0]); await nghi();
   la('gán đúng vận đơn, đúng người, kèm ai đang giữ đơn theo màn', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A1', shipper: 'giao@vi-du.test', thay: thay({ kenh: 'Shipper nội bộ' }) }]]);
-  la('gán xong ở lại màn Đơn hàng', a.dinh(), 'scrSoDonDatTruoc');
+  la('gán xong ở lại màn Đơn hàng Madeleine', a.dinh(), 'scrSoDonDatTruoc');
 
   /* Đơn chưa vào giao hàng: hệ thống tự đồng bộ ngày đó rồi mới cho chọn người. */
   a.sheet = []; a.sauDongBo = function () { a.ds[1].vdo = { name: 'VD-A2', trang_thai: 'Chờ giao' }; };
@@ -149,7 +150,7 @@ if (require.main === module) (async function () {
   la('T7 trao bánh: hiện mã, món, lời chúc, bốn số cuối; chưa bấm thì chưa ghi', [/D1/.test(trao.textContent), /Bánh A/.test(trao.textContent), /Mừng bé Mẫu/.test(trao.textContent), trao.querySelector('[data-dcso]').textContent, a.ghi()], [true, true, true, '0123', []]);
   await a.bam(trao.querySelector('[data-dcthoi]')); la('Chưa trao thì không ghi, đóng bảng', [a.ghi(), !!bang(a)], [[], false]);
   await a.bam(a.nut('D1')); await a.bam(bang(a).querySelector('[data-dcok]')); la('đúng khách mới đóng đơn', a.ghi(), [['van_don.giao_xong', { name: 'VD-D1' }]]);
-  await a.bam(a.nut('S1')); la('đơn sỉ mở ngay ở màn Đơn hàng, đúng phiếu đặt', [a.den(), a.ghi(), a.dinh(), !!bang(a).querySelector('[data-bsithegiao]')], [[], [['banh_si.xem_don', { name: 'SO-S1' }]], 'scrSoDonDatTruoc', true]); bang(a).remove();
+  await a.bam(a.nut('S1')); la('đơn sỉ mở ngay ở màn Đơn hàng Madeleine, đúng phiếu đặt', [a.den(), a.ghi(), a.dinh(), !!bang(a).querySelector('[data-bsithegiao]')], [[], [['banh_si.xem_don', { name: 'SO-S1' }]], 'scrSoDonDatTruoc', true]); bang(a).remove();
 
   /* v1102 (anh Việt 27/12/2026): đơn sỉ đã chốt ngày thì phân công, gọi xe, in ngay ở đây như đơn lẻ. */
   var si = napApp(['Sales User']), donSi = function (ma, nhom, vdo, them) { return don(ma, nhom, vdo, Object.assign({ khoa: 'si:' + ma, nguon: 'si', nhan_nguon: 'Sỉ', man: 'BSI', diem: '', mo: 'SO-' + ma, dia_chi: vdo && !them ? '1 Đường Giả' : '' }, them || {})); };
@@ -291,7 +292,7 @@ if (require.main === module) (async function () {
 
   /* Màn Vận đơn cũ. */
   var s = napApp(['Sales User']); await s.mo('scrVanDon');
-  la('Sales mở Vận đơn cũ thì vào màn Đơn hàng', [s.dinh(), !!s.tl.querySelector('[data-sddso]')], ['scrSoDonDatTruoc', true]);
+  la('Sales mở Vận đơn cũ thì vào màn Đơn hàng Madeleine', [s.dinh(), !!s.tl.querySelector('[data-sddso]')], ['scrSoDonDatTruoc', true]);
   var gh = napApp(['Shipper']); await gh.mo('scrVanDon');
   la('nhân viên giao hàng giữ màn Vận đơn', [gh.dinh(), !!gh.tl.querySelector('[data-sddso]')], ['scrVanDon', false]);
   gh.goi = []; gh.g.go(gh.g.scrSoDonDatTruoc); await nghi();
@@ -398,6 +399,11 @@ if (require.main === module) (async function () {
   async function nhip() { c.goi = []; c.g.sdd.luc = c.g.sdd.nenLuc = 0; await c.g.sddTaiNen(); await nghi(); return c.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; }).length; }
   c.ds[0].khach = 'Khách Vừa Đổi'; la('T2 đọc lại ở phía sau, thấy số mới', [await nhip(), /Khách Vừa Đổi/.test(chuThe('A1'))], [1, true]);
   c.goi = []; await c.g.sddTaiNen(); la('T2 chưa đủ một phút thì chưa đọc lại', c.goi, []);
+  /* v1340: màn mở để đó, không ai chạm quá 5 phút thì ba phút mới đọc một lần; chạm lại là về nhịp một phút. */
+  async function cu(giay) { c.goi = []; c.g.sdd.luc = c.g.sdd.nenLuc = Date.now() - giay * 1000; await c.g.sddTaiNen(); await nghi(); return c.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; }).length; }
+  var chamCu = c.g.QD_CHAM; c.g.QD_CHAM = Date.now() - 290000; la('T2 vừa chạm dưới 5 phút: một phút đọc lại', await cu(61), 1);
+  c.g.QD_CHAM = Date.now() - 310000; la('T2 không ai chạm: một phút thì chưa đọc, quá ba phút thì đọc', [await cu(61), await cu(170), await cu(181)], [0, 0, 1]);
+  c.g.QD_CHAM = Date.now(); la('T2 chạm lại là đọc ngay lượt kế', await cu(61), 1); c.g.QD_CHAM = chamCu;
   c.g.sdd.chon = { de: 'in', ngay: '', ds: {} }; la('T2 đang chọn nhiều đơn thì để yên', await nhip(), 0); c.g.sdd.chon = null;
   var mb = c.g.sddSheet('x'); la('T2 đang mở bảng thì để yên', await nhip(), 0); mb.remove();
   var oGo = c.tl.createElement('input'); c.tl.body.appendChild(oGo); oGo.focus(); la('T2 đang gõ thì để yên', await nhip(), 0); oGo.blur(); oGo.remove();

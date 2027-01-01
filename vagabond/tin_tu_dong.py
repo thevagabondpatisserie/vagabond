@@ -446,7 +446,7 @@ def quet_giao(chi=None):
 	if chi is not None:
 		loc["name"] = ["in", list(chi)]
 	vds = frappe.get_all("Van Don", filters=loc, fields=["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup",
-		"booking_id", "tag_gio", "la_dieu_chuyen", "giao_lai"], limit_page_length=0)
+		"booking_id", "tag_gio", "ghi_chu", "ghi_chu_in", "la_dieu_chuyen", "giao_lai"], limit_page_length=0)
 	so = 0
 	for v in vds:
 		try:

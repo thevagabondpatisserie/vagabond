@@ -128,7 +128,7 @@ def _xong():
 	la("form, đơn web không xét ở đây", C._chat_da_xong({"quy_tac": "m01_web"}, BG), (False, ""))
 
 
-@ca("v1214 lượt quét tự đóng khách đã trả tiền và khách hết giờ nhắn; đơn huỷ bên Pancake không phải bị từ chối")
+@ca("v1214 lượt quét tự đóng khách đã trả tiền và khách hết giờ nhắn; đơn huỷ trong sổ đơn không phải bị từ chối")
 def _dong():
 	doi = []
 	ds = [{"name": "CH-%d" % i, "quy_tac": "m01_chat", "doi_tuong": "HT-%d" % i, "su_kien_luc": "2026-12-14 09:00:00", "trang_thai": "Mở"} for i in (1, 2, 3)]
@@ -141,12 +141,12 @@ def _dong():
 	la("đóng đúng hai việc", doi, [("CH-1", "Khách đã mua"), ("CH-2", "Hết điều kiện: quá giờ kênh chat cho nhắn lại")])
 	moc = BG - datetime.timedelta(hours=72)
 	w = {"trang_thai": "Da huy", "ly_do": "pancake_da_huy", "modified": "2026-12-14 10:00:00"}
-	la("huỷ bên Pancake không mở việc", T.web_bi_tu_choi(w, moc)[0], False)
-	la("Pancake từ chối vẫn mở việc", T.web_bi_tu_choi(dict(w, ly_do="pancake_tu_choi"), moc)[0], True)
+	la("huỷ trong sổ đơn không mở việc", T.web_bi_tu_choi(w, moc)[0], False)
+	la("Sổ đơn từ chối vẫn mở việc", T.web_bi_tu_choi(dict(w, ly_do="pancake_tu_choi"), moc)[0], True)
 	from vagabond import doi_chieu_don_web
 	dung("đúng mã nơi ghi đang dùng", doi_chieu_don_web.LY_DO_HUY in T.MA_NGUOI_HUY)
 	with um.patch.object(frappe.db, "get_value", lambda *a, **k: "pancake_da_huy"):
-		la("việc cũ đã mở cũng tự đóng", C._nguon_doi({"quy_tac": "m01_web", "doi_tuong": "DW-1"}), "đơn đã huỷ trên Pancake")
+		la("việc cũ đã mở cũng tự đóng", C._nguon_doi({"quy_tac": "m01_web", "doi_tuong": "DW-1"}), "đơn đã huỷ trong sổ đơn")
 
 
 @ca("v1214 ô số chỉ đọc bị Frappe ghi 0 là để trống: im 4 giờ mới tính, trần 2 lần")
@@ -240,14 +240,14 @@ def _phat_hanh():
 	la("giờ máy lệch về sau không ra số âm", round(Z.lui_tu_deploy(datetime.timedelta(hours=-1)) * 24, 3), 2.0)
 
 
-@ca("v1214 vận đơn cũ Pancake không trả nữa: ghi thưa kèm mã; Pancake bận lúc đọc đơn cũ thì bỏ; đơn hôm nay vẫn ghi ngay")
+@ca("v1214 vận đơn cũ sổ đơn không trả nữa: ghi thưa kèm mã; Pancake bận lúc đọc đơn cũ thì bỏ; đơn hôm nay vẫn ghi ngay")
 def _van_don():
 	nay, cu, ban = {"ma_don": "1", "loi": "x"}, {"ma_don": "2", "qua_han": True, "tam": False}, {"ma_don": "3", "qua_han": True, "tam": True}
 	la("chia", V.loi_can_ghi([nay, cu, ban, dict(ban, qua_han=False)]), ([nay, dict(ban, qua_han=False)], [cu]))
 	la("trống", V.loi_can_ghi(None), ([], []))
 	la("lỗi tạm", [V.loi_tam_pancake(m) for m in (None, 429, 500, 404, 200)], [True, True, True, False, False])
 	dung("không lộ địa chỉ gọi có khoá", "api_key" not in V.vi_sao_khong_doc(None, OSError("https://x?api_key=GIA")) + V.vi_sao_khong_doc(200, KeyError("api_key")))
-	la("mã và câu của app", (V.vi_sao_khong_doc(404, ValueError("a")), V.vi_sao_khong_doc(200, ValueError("thiếu ngày giao"))), ("Pancake trả mã 404", "thiếu ngày giao"))
+	la("mã và câu của app", (V.vi_sao_khong_doc(404, ValueError("a")), V.vi_sao_khong_doc(200, ValueError("thiếu ngày giao"))), ("Sổ đơn trả mã 404", "thiếu ngày giao"))
 
 
 @ca("v1214 dòng hoá đơn không có mã món không làm ngã bước điền đơn mua")
@@ -266,6 +266,6 @@ def _suc_khoe():
 	la("một dòng vô hại", S.gom_loi_lap([x]), {})
 	la("từ 30 dòng là bất thường", list(S.gom_loi_lap([x] * S.NGUONG_LE)), ["chu_ky_cqt"])
 	la("lẫn một lỗi lạ cùng nhóm thì vẫn báo", list(S.gom_loi_lap([x, ("chu_ky_cqt: hỏng lạ", BG)])), ["chu_ky_cqt"])
-	la("nhẹ mà có việc phải làm thì vẫn báo", list(S.gom_loi_lap([("van_don: đơn cũ không đọc được từ Pancake", BG)])), ["van_don"])
+	la("nhẹ mà có việc phải làm thì vẫn báo", list(S.gom_loi_lap([("van_don: đơn cũ không đọc được từ sổ đơn", BG)])), ["van_don"])
 	g = S.gom_loi_lap([("Zalo: chưa có nhóm nhận tin Tin giả B", BG), ("Zalo: chưa có nhóm nhận tin Tin giả A", BG)] * 2)
 	dung("nêu tên, không lặp", "nên không ai nhận được: Tin giả A, Tin giả B (4 lần)" in S.loi_lap("kenh_zalo", g["kenh_zalo"])[1])

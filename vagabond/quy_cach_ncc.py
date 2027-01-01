@@ -164,6 +164,12 @@ def tim_mon(mst, ma_ncc, ten_ncc):
     return None
 
 
+def da_bo_trong(mst, ten_ncc):
+    """Tên này có dòng ghi nhớ và mọi dòng đều để trống Món."""
+    ds = _anh_xa(mst, 'ten_ncc', (ten_ncc or '')[:140])
+    return bool(ds) and not any(str(d.item_code or '').strip() for d in ds)
+
+
 def lay(item_code, mst, ten_ncc):
     """Chỉ dùng đúng bộ MST + tên NCC; không suy từ tên gần giống."""
     # Cùng khoá MST gốc mà hoc_ma_hang và _mst_cua_to lưu cho chi nhánh.

@@ -295,7 +295,7 @@ def _dung_dong_tai_cho(doc, g):
 	# còn thấy gì để chặn. Chỉ ba cửa chốt tay mới được xoá dấu.
 	giu_dau = _dau_dang_co(doc, dong_goc)
 	dp_gia, dp_tien, dp_sl = _do_chinh_xac(doc, g)
-	moi = []
+	moi, may_tra = [], {}
 	for vi_tri, it in enumerate(dong_goc):
 		x = mc.dong_may_ghi(it, mc.dau_cua_to(g.get("tong_tien")), dp_gia, dp_tien, dp_sl)
 		# Nguồn không ghi UOM không phải là một UOM lạ. Khi dựng lại một
@@ -310,6 +310,8 @@ def _dung_dong_tai_cho(doc, g):
 			uom, he_so = cu.pop()
 		else:
 			ma, uom, he_so = mc._tra_ma_hang(x, goc_mst, doc.supplier)
+			if ma and ma != giu.get(vi_tri):
+				may_tra[vi_tri] = ma
 			if not ma and giu.get(vi_tri):
 				ma = giu[vi_tri]
 				uom, he_so = mc.don_vi_theo_ma(ma, x.get("dvt"), goc_mst, x.get("ten"))
@@ -331,10 +333,12 @@ def _dung_dong_tai_cho(doc, g):
 		}, tk))
 	doc.set("items", [])
 	tt = doc.get("cost_center")
-	for d in moi:
+	for vi_tri, d in enumerate(moi):
 		if tt:
 			d["cost_center"] = tt
-		doc.append("items", d)
+		dong = doc.append("items", d)
+		if may_tra.get(vi_tri):
+			ghi_ma_may(dong, may_tra[vi_tri])
 	doc.apply_discount_on = "Net Total"
 	doc.discount_amount = dau * so_tien if viec == "giam" else 0
 	if dau < 0:
@@ -461,6 +465,55 @@ def ghim_lai_theo_goc(doc, g):
 	return da
 
 
+def _ma_san_co(doc):
+	"""({dòng: mã}, {(tên hàng, mã)}) trên tờ TRƯỚC lần lưu này. None: cả lượt do máy điền, đừng học.
+
+	Anh Việt 01/01/2027: "ánh xạ mà lung tung có mà chết... làm vào đâu mà cứ sai hoài". Học mọi mã
+	đang nằm trên tờ thì xoá một ghi nhớ sai xong, tờ nháp cũ còn mang mã đó chỉ cần lưu lại là ghi
+	nhớ sai sống dậy; mã máy tự điền lúc dựng tờ cũng tự thành "đã có người chọn"."""
+	flags = getattr(doc, "flags", None)
+	if flags is not None and flags.get("vgb_may_dien_ma"):
+		return None
+	lay = getattr(doc, "get_doc_before_save", None)
+	if not callable(lay):
+		return {}, set()
+	truoc = lay()
+	if truoc is None:
+		return None
+	dong = {d.get("name"): str(d.get("item_code") or "").strip() for d in truoc.get("items") or [] if d.get("name")}
+	cap = {(khoa_ten(ten_ncc_cua_dong(d)), str(d.get("item_code") or "").strip()) for d in truoc.get("items") or []}
+	return dong, cap
+
+
+def ghi_ma_may(d, ma):
+	"""Đánh dấu mã này do máy đặt lên dòng trong lần lưu này, không phải người chọn. Dấu chỉ nằm trên tay."""
+	co = getattr(d, "flags", None)
+	if isinstance(co, dict):
+		co["vgb_ma_may"] = ma
+
+
+def _cap_may(doc):
+	"""{(tên hàng, mã)} do máy đặt trong lần lưu này. Xét theo cặp chứ không theo dòng: nối một dòng
+	vào hai phiếu thì dòng con là bản chép, không mang theo dấu (Codex #1415 vòng 3)."""
+	ra = set()
+	for d in doc.get("items") or []:
+		co = getattr(d, "flags", None)
+		ma = str(d.get("item_code") or "").strip()
+		if isinstance(co, dict) and ma and co.get("vgb_ma_may") == ma:
+			ra.add((khoa_ten(ten_ncc_cua_dong(d)), ma))
+	return ra
+
+
+def _vua_chon(d, ma, san_co):
+	"""Mã của dòng này là người vừa chọn? So với CHÍNH dòng đó trước khi lưu: hai dòng cùng tên mang
+	hai mã, người sửa dòng sau cho giống dòng đầu vẫn là một lần chọn (Codex #1415). Dòng mới thêm
+	hoặc vừa được dựng lại thì không còn dòng cũ để so, xét cặp tên và mã của cả tờ."""
+	dong, cap = san_co
+	if d.get("name") in dong:
+		return dong[d.get("name")] != ma
+	return (khoa_ten(ten_ncc_cua_dong(d)), ma) not in cap
+
+
 def hoc_ma_hang(doc, g):
 	"""Ghi nhớ mã hàng người gõ tay vào bảng ánh xạ. Trả số dòng đã nhớ.
 
@@ -478,6 +531,8 @@ def hoc_ma_hang(doc, g):
 
 	Chỉ học từ dòng có tên KHỚP một dòng của bản gốc, để không bao giờ học
 	nhầm từ dòng bù chênh lệch do chính máy thêm vào.
+
+	v1356: và chỉ học mã NGƯỜI VỪA CHỌN trong lần lưu này (xem `_ma_san_co`).
 	"""
 	mst = (g.get("mst_doi_tac") or "").split("-")[0]
 	if not mst:
@@ -501,9 +556,15 @@ def hoc_ma_hang(doc, g):
 	for d in doc.get("items") or []:
 		if str(d.get("item_code") or "").strip():
 			ma_theo_ten.setdefault(khoa_ten(ten_ncc_cua_dong(d)), set()).add(d.get("item_code"))
+	san_co = _ma_san_co(doc)
+	if san_co is None:
+		return 0
+	may = _cap_may(doc)
 	da = 0
 	for d in doc.get("items") or []:
 		ma = str(d.get("item_code") or "").strip()
+		if (khoa_ten(ten_ncc_cua_dong(d)), ma) in may or not _vua_chon(d, ma, san_co):
+			continue
 		ten = ten_goc.get(khoa_ten(ten_ncc_cua_dong(d)))
 		if not (ma and ten) or ma == in_tang.MA or len(ma_theo_ten.get(khoa_ten(ten_ncc_cua_dong(d)), ())) > 1:
 			continue
@@ -1137,6 +1198,7 @@ def dung_lai(name):
 	_dung_dong_tai_cho(doc, g)
 	loi_noi = _noi_lai(doc, phieu)
 	doc.flags.ignore_permissions = True
+	doc.flags.vgb_may_dien_ma = True
 	doc.save()
 	frappe.db.commit()
 
@@ -1191,6 +1253,7 @@ def dung_lai_tat_ca(gioi_han=40):
 			_dung_dong_tai_cho(doc, g)
 			_noi_lai(doc, phieu)
 			doc.flags.ignore_permissions = True
+			doc.flags.vgb_may_dien_ma = True
 			doc.save()
 			viec, _lech = huong_lech(doc.base_grand_total, g.get("tong_tien"))
 			if viec != "khop":
@@ -1266,6 +1329,7 @@ def dung_lai_lech_don_vi(gioi_han=40):
 			_dung_dong_tai_cho(doc, g)
 			_noi_lai(doc, phieu)
 			doc.flags.ignore_permissions = True
+			doc.flags.vgb_may_dien_ma = True
 			doc.save()
 			viec, _l = huong_lech(doc.base_grand_total, g.get("tong_tien"))
 			if viec != "khop":

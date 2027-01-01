@@ -1934,7 +1934,7 @@ def _gan_chung_cu(dong):
 COT_XUAT = [
 	{"k": "posting_date", "nhan": "Ngày", "kieu": "ngay"},
 	{"k": "name", "nhan": "Mã đơn", "kieu": "chu"},
-	{"k": "custom_pancake_display_id", "nhan": "Mã Pancake", "kieu": "chu"},
+	{"k": "custom_pancake_display_id", "nhan": "Mã đơn", "kieu": "chu"},
 	{"k": "customer_name", "nhan": "Khách", "kieu": "chu"},
 	{"k": "ten_diem", "nhan": "Điểm bán", "kieu": "chu"},
 	{"k": "nhan_loai", "nhan": "Loại tặng", "kieu": "chu"},

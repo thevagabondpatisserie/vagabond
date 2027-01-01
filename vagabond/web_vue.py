@@ -1,7 +1,7 @@
 """Dữ liệu trang Vue dùng nguyên cửa công khai hiện có, không đọc bản nháp."""
 import re
 from html.parser import HTMLParser
-from vagabond import noi_dung_web, trang_khach
+from vagabond import noi_dung_web, thu_khung, trang_khach
 
 
 class CayChinhSach(HTMLParser):
@@ -103,7 +103,6 @@ SEO_MO_TA = ("The Vagabond Pâtisserie, tiệm bánh ngọt Pháp tại 9 Trần
 	"Đặt bánh sinh nhật, entremet và bánh theo mùa online, nhận tại The Vagabond hoặc giao tận nơi.")
 SEO_ANH = "/assets/vagabond/web_order/og-banh.jpg"
 TEN_TIEM = "The Vagabond Pâtisserie"
-DIEN_THOAI = "+84931224334"
 
 
 def gio_mo_cua_ld(chu):
@@ -144,7 +143,7 @@ def du_lieu_cau_truc(goc, anh, them=(), nd=None):
     d = [{
         "@context": "https://schema.org", "@type": "Bakery", "name": TEN_TIEM,
         "url": goc + "/", "image": anh, "logo": goc + "/assets/vagabond/pwa/icon-512.png",
-        "telephone": DIEN_THOAI, "priceRange": "$$", "servesCuisine": "French pastry",
+        "telephone": thu_khung.hotline_quoc_te(), "priceRange": "$$", "servesCuisine": "French pastry",
         "address": {"@type": "PostalAddress", "streetAddress": "9 Trần Cao Vân",
             "addressLocality": "Phường Sài Gòn", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"},
         "hasMenu": goc + "/",

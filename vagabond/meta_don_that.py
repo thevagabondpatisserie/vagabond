@@ -108,7 +108,7 @@ TRUONG_MOI = {
 			"label": "Gửi đơn thật về Meta"},
 		{"fieldname": "meta_don_that_chat", "fieldtype": "Check", "insert_after": "sec_meta_don_that", "default": "0",
 			"label": "Gửi đơn chat đã ghi sổ về Meta",
-			"description": "Hoá đơn của đơn chat (Pancake, Chat tư vấn khách) ghi sổ xong thì báo Meta một lượt mua, "
+			"description": "Hoá đơn của đơn chat (Chat tư vấn khách) ghi sổ xong thì báo Meta một lượt mua, "
 				"chỉ kèm số điện thoại khách đã mã hoá. Đơn web đã tự báo, không báo lại."},
 		{"fieldname": "meta_don_that_quay", "fieldtype": "Check", "insert_after": "meta_don_that_chat", "default": "0",
 			"label": "Gửi đơn quầy của khách có số điện thoại về Meta",

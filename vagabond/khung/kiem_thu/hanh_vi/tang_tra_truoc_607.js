@@ -728,7 +728,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     vm.runInContext(doc('49-tru-kho-bu.js'), g);
     vm.runInContext(doc('54-ly-do-tang.js'), g);
     vm.runInContext(doc('55-so-du-tra-truoc.js'), g);
-    ['khachMotDong', 'khachTrenDon', 'posSoTien', 'posNutPt', 'posONhan', 'posCfgCk', 'posLaCk'].forEach(function (t) { vm.runInContext(layHam(t), g); });
+    ['khachMotDong', 'khachTrenDon', 'posSoTien', 'posDiemTheoQuay', 'posNutPt', 'posONhan', 'posCfgCk', 'posLaCk'].forEach(function (t) { vm.runInContext(layHam(t), g); });
     /* Chốt xong màn quay về danh sách bill; danh sách không phải phần đang kiểm. */
     g.scrPosDs = async function () {};
     return { g: g, tl: tl, mc: mc, tin: tin,

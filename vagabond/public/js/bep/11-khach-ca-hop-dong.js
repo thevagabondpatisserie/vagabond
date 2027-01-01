@@ -1176,7 +1176,7 @@ async function scrHdView(name) {
       var ht = await api('vagabond.hop_dong_pdf.xem_truoc', { name: name });
       busy(false);
       var hop = hopKhung('Hợp đồng ' + (hd.so_hop_dong || name),
-        '<div style="background:#fff;padding:4px">' + ht + '</div>',
+        '<div style="background:#fff;padding:4px;overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="width:180mm">' + ht + '</div></div>',
         '<button class="btn" id="hdXemDong" style="margin:0;flex:1">Đóng</button>');
       hop.box.querySelector('.x').onclick = hop.dong;
       hop.box.querySelector('#hdXemDong').onclick = hop.dong;
@@ -1550,7 +1550,7 @@ function hoanChonDonCu(don, t) {
     return { value: g.so, icon: '💳', label: 'Đơn ' + g.so + ' · ' + money(g.tien) + ' đ',
       phu: 'OnePay ngày ' + ngayNgan(g.ngay) + ', chưa nối hoá đơn nào' };
   });
-  ds.push({ value: '', icon: '⌨️', label: 'Gõ số đơn Pancake cũ',
+  ds.push({ value: '', icon: '⌨️', label: 'Gõ số đơn cũ',
     phu: 'Số đơn khách đã trả trước khi huỷ bớt món hoặc làm lại đơn' });
   /* v728 (Loan Anh 07/12): khách đổi size ngay trên đơn này, không có đơn cũ.
      Máy nói vì sao chưa thấy dư (bảng kê OnePay chưa về) thay vì để Sales gõ số
@@ -1560,7 +1560,7 @@ function hoanChonDonCu(don, t) {
   sheet('Chưa thấy tiền dư. Khách trả OnePay ở đơn cũ?', ds, null, async function (it) {
     if (it.value === '=') return baoTin(t.chinh_don, 'Chưa thấy tiền dư');
     var so = it.value;
-    if (!so) so = await promptSheet('Số đơn Pancake cũ khách đã trả', 'Ví dụ 97615');
+    if (!so) so = await promptSheet('Số đơn cũ khách đã trả', 'Ví dụ 97615');
     if (so) hoanMoFormDu(don, so);
   });
 }
@@ -2408,7 +2408,7 @@ function htCtVe() {
       /* Ma don Pancake la thu DUY NHAT phep doi soat tu dong dem tim trong
          noi dung chuyen khoan. De trong thi dong "SePay da nhan" chac chan
          ra 0, va nguoi doc phai biet ngay do la vi sao. */
-      htCtDong('Mã đơn Pancake', d.don.ma_pancake || '') +
+      htCtDong('Mã đơn', d.don.ma_pancake || '') +
       htCtDong('Tổng đơn', money(d.don.tong) + ' đ', 1) +
       /* Truoc 19/08/2026 dong nay chi hien cho phieu tien nop thua. Nhung
          truoc khi chuyen tien ra, phieu tra hang cung can dung mot cau hoi:
@@ -2571,9 +2571,9 @@ function htCtDonHuy(d) {
   var v = d.don_huy;
   if (!v) return '';
   var ma = v.ma_hien_thi || v.ma_don || '';
-  return '<div class="sec">Đơn Pancake đã huỷ</div>' +
+  return '<div class="sec">Đơn đã huỷ</div>' +
     '<div class="card" style="padding:2px 14px 10px">' +
-    htCtDong('Mã đơn Pancake', ma, 1) +
+    htCtDong('Mã đơn', ma, 1) +
     (v.ma_don && v.ma_hien_thi && v.ma_don !== v.ma_hien_thi
       ? htCtDong('Mã hệ thống', v.ma_don) : '') +
     htCtDong('Khách', v.ten_khach || '') +
@@ -3078,10 +3078,10 @@ async function htUncKetThuc(d) {
    khach da tu go noi dung chuyen khoan, phai doi chieu tay. */
 function htCtSepayTrong(d) {
   var vi_sao = d.don.ma_pancake
-    ? 'Đơn có mã Pancake <b>' + h(d.don.ma_pancake) + '</b> nhưng không giao dịch nào ' +
+    ? 'Đơn có mã <b>' + h(d.don.ma_pancake) + '</b> nhưng không giao dịch nào ' +
       'mang mã này trong nội dung. Thường là khách tự gõ nội dung chuyển khoản thay vì ' +
       'quét mã QR, nên máy không có gì để bám. Dùng nút đối chiếu tay ở dưới.'
-    : 'Hoá đơn này chưa có mã đơn Pancake, mà đó là thứ duy nhất phép đối soát dựa vào. ' +
+    : 'Hoá đơn này chưa có mã đơn, mà đó là thứ duy nhất phép đối soát dựa vào. ' +
       'Nên con số 0 ở đây <b>không</b> có nghĩa là khách chưa chuyển tiền.';
   return '<div style="font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;' +
     'border-radius:9px;padding:9px 11px;margin:8px 0 2px;line-height:1.6">' + vi_sao + '</div>';
@@ -3330,7 +3330,7 @@ async function scrMuaVuDs() {
   var ds = (MV.ds && MV.ds.ds) || [];
   var html = '<div style="font-size:11.5px;color:#98a2b3;padding:2px 2px 10px;line-height:1.6">' +
     'Dành cho hàng sản xuất một lô có số lượng giới hạn: bánh trung thu, bánh Tết, ' +
-    'panettone. Số lượng sản xuất do mình gõ tay, phần còn lại máy đếm từ đơn Pancake.</div>';
+    'panettone. Số lượng sản xuất do mình gõ tay, phần còn lại máy đếm từ đơn đặt.</div>';
 
   if (!ds.length) {
     html += '<div class="emp"><div class="e1">🌕</div><div>Chưa có mùa vụ nào.</div>' +
@@ -3507,9 +3507,9 @@ async function mvNapLai() {
   mvVe();
 }
 
-/* Nút Đồng bộ Pancake: xin kéo rồi nạp lại hai nhịp. Không đợi, không treo. */
+/* Nút Kéo đơn ngay: xin kéo rồi nạp lại hai nhịp. Không đợi, không treo. */
 async function mvSoatTay() {
-  toast('Đang kéo đơn Pancake về, số tự cập nhật trong ít giây.', 4000);
+  toast('Đang kéo đơn về, số tự cập nhật trong ít giây.', 4000);
   MV.cbData = null;   /* bắt bảng theo ngày xin lại số sau lượt kéo */
   await mvXin();
   setTimeout(mvNapLai, 7000);
@@ -3572,7 +3572,7 @@ function mvVe() {
         : '<button class="btn gh" id="mvThem" style="margin:0;flex:0 0 46%">➕ Thêm sản phẩm</button>';
   var b = frame('Kiểm bánh theo mùa', html, {
     footer: '<div style="display:flex;gap:8px">' + nutChinh +
-      '<button class="btn" id="mvSoat" style="margin:0;flex:1">🔄 Đồng bộ Pancake</button></div>'
+      '<button class="btn" id="mvSoat" style="margin:0;flex:1">🔄 Kéo đơn ngay</button></div>'
   });
 
   b.querySelectorAll('[data-mvx]').forEach(function (n) {
@@ -3752,7 +3752,7 @@ function mvVeSanPham(ds) {
   if (!ds.length) {
     return '<div class="emp"><div class="e1">📦</div><div>Chưa có sản phẩm nào trong mùa.</div>' +
       '<div style="font-size:12px;color:#9ca3af;margin-top:6px">Bấm Thêm sản phẩm để đặt số lượng sản xuất, ' +
-      'hoặc bấm Đồng bộ để máy tự kéo về từ đơn Pancake.</div></div>';
+      'hoặc bấm Kéo đơn ngay để máy tự kéo về từ đơn đặt.</div></div>';
   }
   var dem = { all: ds.length, lo: 0, het: 0, con: 0, hop: 0 };
   ds.forEach(function (x) { dem[mvNhomCua(x)]++; });
@@ -3887,7 +3887,7 @@ function mvVeLich(d, ds) {
   var lich = d.lich || { ngay: [], o: {} };
   if (!lich.ngay.length) {
     return '<div class="emp"><div class="e1">📅</div><div>Chưa có đơn nào trong mùa.</div>' +
-      '<div style="font-size:12px;color:#9ca3af;margin-top:6px">Bấm Đồng bộ Pancake để kéo đơn về.</div></div>';
+      '<div style="font-size:12px;color:#9ca3af;margin-top:6px">Bấm Kéo đơn ngay để kéo đơn về.</div></div>';
   }
   var ten = {};
   ds.forEach(function (x) { ten[x.ma_hang] = x.ten_banh || x.ma_hang; });
@@ -4035,7 +4035,7 @@ function mvVeCoTheBan(d) {
     return chip + '<div class="emp"><div class="e1">📦</div>' +
       '<div>Ngày này chưa có sản phẩm nào.</div>' +
       '<div style="font-size:12px;color:#9ca3af;margin-top:6px">' +
-      'Bấm Đồng bộ Pancake để kéo đơn về.</div></div>';
+      'Bấm Kéo đơn ngay để kéo đơn về.</div></div>';
   }
 
   var hop = 0, le = 0;
@@ -4406,7 +4406,7 @@ async function mvGoKhoiMua(ma) {
   var ten = String(x.ten_banh || ma).slice(0, 40);
   var donThat = (x.da_dat || 0) + (x.cho_chot || 0);
   if (donThat) {
-    return toast('"' + ten + '" đang có ' + money(donThat) + ' đơn Pancake nên không gỡ được. ' +
+    return toast('"' + ten + '" đang có ' + money(donThat) + ' đơn đặt nên không gỡ được. ' +
       'Muốn ngừng bán thì đặt Bếp làm và Nhà in về 0.', 6000);
   }
   var khac = x.don_khac || 0;
@@ -5356,7 +5356,7 @@ async function scrHdPhieu(ma) {
       var ht = await api('vagabond.thu_hop_dong.xem_truoc', { name: ma });
       busy(false);
       var hop = hopKhung('Phiếu ' + (d.ma_phieu || ma),
-        '<div style="background:#fff;padding:4px">' + ht.html + '</div>',
+        '<div id="hdPhTo" style="background:#fff;padding:4px;overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="width:180mm">' + ht.html + '</div></div>',
         '<button class="btn" id="hdPhDong" style="margin:0;flex:1">Đóng</button>');
       hop.box.querySelector('.x').onclick = hop.dong;
       hop.box.querySelector('#hdPhDong').onclick = hop.dong;

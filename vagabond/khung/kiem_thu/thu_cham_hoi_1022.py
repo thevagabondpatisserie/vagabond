@@ -224,7 +224,7 @@ DIEM = [{"ma": "D1", "ten": "Điểm Mẫu", "ip": ["203.0.113.5"], "vi_do": 10.
 DY = {"anh": 1, "vi_tri": 1, "thiet_bi": 1}
 
 
-@ca("v1022 QT-33: chỉ bộ phận bật 4G mới chấm bằng 4G được; Vào ca phải định vị ở điểm làm, Ra ca ở đâu cũng được, không có định vị thì chờ duyệt; bộ phận khác vẫn chỉ Wifi")
+@ca("v1022 QT-33: chỉ bộ phận bật 4G mới chấm bằng 4G được; Vào ca phải định vị ở điểm làm, Ra ca ở đâu cũng được kể cả không có định vị (v1345); bộ phận khác vẫn chỉ Wifi")
 def _bon_g():
 	cd = _cd(kiem="wifi", ngoai_vi_tri_cho_duyet=1, bo_phan={"GH": {"cham_4g": 1}, "BEP": {}})
 
@@ -234,17 +234,50 @@ def _bon_g():
 	la("giao hàng ra ca ở xa", xet("GH", "ra", 10.5, 106.5), (0, "4G có định vị", ""))
 	la("giao hàng vào ca: ở điểm, ở xa", [xet("GH", "vao", *x)[0] for x in ((10.0002, 106.0), (10.5, 106.5))], [0, 1])
 	la("vào ca phát sinh cũng phải ở điểm", xet("GH", "phat_sinh", 10.5, 106.5)[0], 1)
-	la("không có định vị", [xet("GH", v)[0] for v in ("ra", "vao")], [1, 1])
+	la("không có định vị: ra ca ghi ngay, vào ca, vào lại chờ duyệt", [xet("GH", v)[0] for v in ("ra", "vao", "vao_lai")], [0, 1, 1])
 	la("tắt đồng ý ghi vị trí", xet("GH", "ra", None, None, dy=dict(DY, vi_tri=0))[0], 1)
 	la("Wifi tiệm vẫn như cũ", xet("GH", "vao", ip="203.0.113.5"), (0, "Wifi công ty", "D1"))
 	la("bộ phận khác, bộ phận chưa khai", [xet(b, "ra", 10.0, 106.0)[:2] for b in ("BEP", "LA")], [(1, "Wifi công ty")] * 2)
 	dung("điện thoại lạ vẫn chặn", cc.kiem_dieu_kien(cd, DIEM, "x", 10.0, 106.0, "moi", DY, "khac")["chan"])
 	hai = dict(cd, kiem="wifi_dinh_vi")
-	la("Wifi + Định vị giữ luật cũ, câu cũ", cc.kiem_dieu_kien(hai, DIEM, "x", 10.5, 106.5, "dung", DY, "khac")["dk"][0], {"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": cc.CAU_MANG_LECH})
+	la("Wifi + Định vị: Vào ca giữ luật cũ, câu cũ", cc.kiem_dieu_kien(hai, DIEM, "x", 10.5, 106.5, "dung", DY, "vao")["dk"][0], {"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": cc.CAU_MANG_LECH})
 	dk = cc.dk_luc_mo_man(cc.kiem_dieu_kien(cd, DIEM, "x", None, None, "dung", DY, "khac")["dk"])
 	la("mở màn chưa đo thì xám, không đỏ", (dk[0]["ok"], dk[0]["cach"]), (None, ""))
 	chat = cc.kiem_dieu_kien(dict(cd, ngoai_vi_tri_cho_duyet=0), DIEM, "x", None, None, "dung", DY, "khac")["chan"]
 	la("tắt chờ duyệt: lúc bấm vẫn chặn, lúc mở màn thì chưa", (chat, cc.chan_luc_mo_man(chat, "dung")["chan"]), (cc.CAU_4G_VT, ""))
+
+
+@ca("v1345 (anh Việt 01/01/2027) Giao hàng Ra ca là xong: mọi cách kiểm, mọi mạng, có hay không định vị đều ghi ngay; Vào ca ở xa, điện thoại lạ, bộ phận khác vẫn chờ duyệt hoặc chặn")
+def _giao_ra_ngay():
+	for kiem in ("wifi", "wifi_dinh_vi", "dinh_vi"):
+		for cho in (1, 0):
+			cd = _cd(kiem=kiem, ngoai_vi_tri_cho_duyet=cho, bo_phan={"GH": {"cham_4g": 1}, "BEP": {}})
+
+			def xet(bp, viec, vt, tb="dung"):
+				k = cc.kiem_dieu_kien(cd, DIEM, "198.51.100.9", vt[0], vt[1], tb, DY, cc.kieu_4g(cd, bp, viec))
+				return k["cho_duyet"], bool(k["chan"]), [x["ok"] for x in k["dk"] if x["ok"] == 0]
+			xa, mat = (10.5, 106.5), (None, None)
+			for vt in (xa, mat):
+				la("giao hàng ra ca %s %s %s" % (kiem, cho, vt), xet("GH", "ra", vt), (0, False, []))
+				la("giao hàng vào ca %s %s %s" % (kiem, cho, vt), xet("GH", "vao", vt)[:2], (1, False) if cho else (0, True))
+				la("bộ phận khác ra ca %s %s %s" % (kiem, cho, vt), xet("BEP", "ra", vt)[:2], (1, False) if cho else (0, True))
+			la("vào lại có định vị", xet("GH", "vao_lai", xa)[:2], (0, False))
+			la("điện thoại chờ duyệt", xet("GH", "ra", xa, "cho")[0], 1)
+			dung("điện thoại bị từ chối", xet("GH", "ra", xa, "tu_choi")[1])
+
+
+@ca("v1345 Chỉ tính giờ trong ca: bộ phận bật ô này không bị hỏi, không hứa nhắc lại, ra trễ vẫn đóng được ca chính; bộ phận khác giữ tăng ca")
+def _khong_tang_ca():
+	cd = _cd(bo_phan={"GH": {"khong_tang_ca": 1}, "BEP": {}})
+	la("một nguồn", [cc.co_tang_ca(c, b) for c, b in ((cd, "GH"), (cd, "BEP"), (cd, None), (_cd(tang_ca=0), "BEP"))], [False, True, True, False])
+	nut = {"viec": "ra", "ca": _r("07:58")}
+	la("câu hỏi lúc ra trễ", [ch.cau_hoi(nut, [nut["ca"]], "2026-12-15 17:30:00", cd, b)["tc"] for b in ("GH", "BEP")], [0, 1])
+	la("thông báo hết ca", ["nhắc lại" in cc.soan_nhac_rieng(dict(_r("07:58"), bo_phan=b), 1, cd)[1] for b in ("GH", "BEP")], [False, True])
+	la("ra trễ vẫn đóng ca chính", cc.ra_muon_nhat(_r("07:58", bo_phan="GH"), cd), cc.ra_muon_nhat(_r("07:58"), _cd()))
+	la("màn không có thẻ tăng ca", tc.cho_man(D(nhan_vien="E1", bo_phan="GH"), [], cd), None)
+	cu = cc.lay_cai_dat({"bo_phan": {"GH": {"phu_trach": [], "toi_da": 1, "khong_tang_ca": 1}}})
+	luu = lambda **o: cc.kiem_cai_dat({"bo_phan": {"GH": dict({"phu_trach": [], "toi_da": 1}, **o), "MOI": {"phu_trach": [], "toi_da": 1}}}, cu)[1]["bo_phan"]
+	la("màn cũ không gửi thì giữ, mới thì tắt, tắt được", (luu()["GH"]["khong_tang_ca"], luu()["MOI"]["khong_tang_ca"], luu(khong_tang_ca=0)["GH"]["khong_tang_ca"]), (1, 0, 0))
 
 
 @ca("v1022 Cài đặt bộ phận: ô Chấm công bằng 4G lưu được, lưu màn khác không gửi ô này thì giữ nguyên, bộ phận mới mặc định tắt")
@@ -260,7 +293,7 @@ def _cai_dat():
 @ca("v1022 cổng chặn: mạng 4G của nhân viên giao hàng không bao giờ thành gợi ý Thêm mạng này; lượt chưa bấm Vào lại không được tự duyệt dù đúng Wifi")
 def _cong():
 	ds = [{"nhan_vien": "E%d" % i, "ip": "198.51.100.9", "vi_do": 10.0, "kinh_do": 106.0, "luc": _t("08:0%d" % i), "dieu_kien": '[{"k": "wifi", "chu": "%s"}]' % chu}
-		for i in range(6) for chu in (cc.CHU_4G,)]
+		for i in range(6) for chu in (cc.CHU_4G if i % 2 else cc.CHU_RA_NGOAI,)]
 	la("bỏ mạng, giữ định vị", {(x["ip"], x["vi_do"]) for x in cc.bo_mang_4g(ds)}, {("", 10.0)})
 	khac = [dict(x, dieu_kien='[{"k": "wifi", "chu": "Wifi công ty"}]') for x in ds]
 	la("lượt thường thì vẫn gợi ý, lượt 4G thì không", [len([g for g in cc.soat_diem(DIEM, cc.bo_mang_4g(x)) if g["loai"] == "mang_moi"]) for x in (khac, ds)], [1, 0])
@@ -268,3 +301,7 @@ def _cong():
 	lt = {"ip": "203.0.113.5", "vi_do": 0, "kinh_do": 0, "ly_do_xac_nhan": "không đúng Wifi công ty"}
 	dung("đơn mạng thì tự duyệt", td.xet(cd, DIEM, lt, "dung", False))
 	la("chưa bấm Vào lại thì người duyệt", td.xet(cd, DIEM, dict(lt, ly_do_xac_nhan="nghỉ giữa ca từ 12:00, " + cc.CHUA_VAO_LAI), "dung", False), "")
+	gh = dict(lt, ip="198.51.100.9", ly_do_xac_nhan="không đúng Wifi công ty, điện thoại không lấy được định vị")
+	la("v1345 đơn Ra ca cũ của giao hàng: tự duyệt; Vào ca và bộ phận khác thì không", [bool(td.xet(cd, DIEM, gh, "dung", False, x)) for x in ("ra", "vao", "")], [True, False, False])
+	la("v1345 vẫn để người duyệt: máy dùng chung, máy chưa duyệt, thiếu ảnh, không đồng ý", [td.xet(dict(cd, chup_anh=a), DIEM, dict(gh, **l), tb, c, "ra")
+		for a, l, tb, c in ((0, {}, "dung", True), (0, {}, "cho", False), (1, {}, "dung", False), (0, {"ly_do_xac_nhan": "không đồng ý ghi mạng"}, "dung", False))], [""] * 4)

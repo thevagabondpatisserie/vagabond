@@ -6,8 +6,8 @@ Anh Việt 30/12/2026: bếp không muốn đụng tay thêm; anh chọn "Lấy 
 
 KHOÁ RIÊNG TƯ (đây là Zalo cá nhân của giám đốc, xem zalo_gd.py)
 1. Chỉ đọc NHÓM chat chủ số Zalo đã tích ở Cài đặt của Tin Zalo. Chưa tích thì không đọc gì. Không nhận chat riêng một người.
-2. Chỉ lấy ảnh, không lấy chữ. Ảnh không phải giấy bếp thì không lưu, chỉ nhớ dấu băm để khỏi đọc lại.
-3. Ảnh giấy bếp lưu trong 14 ngày, chỉ người ghi được Kiểm bánh mở được, qua cửa `anh`. Tên nhóm, mã nhóm lưu dạng mã hoá.
+2. Chỉ lấy ảnh và tệp PDF (Pastry quét cả xấp giấy thành một tệp), không lấy chữ. Ảnh, trang không phải giấy bếp thì không lưu, chỉ nhớ dấu băm để khỏi đọc lại.
+3. Ảnh giấy thử món của R&D giữ cùng lần thử (thu_mon.py), người xem được công thức mở được. Ảnh giấy bếp khác lưu trong 14 ngày, chỉ người ghi được Kiểm bánh mở được, qua cửa `anh`. Tên nhóm, mã nhóm lưu dạng mã hoá.
 4. Phần này không gửi tin nào.
 
 Không ghi số nào vào bảng. Người xem bấm Ghi thì đi đúng cửa giay_bep_so_banh.ghi."""
@@ -34,6 +34,8 @@ GIU_NGAY = 14
 # Chỉ hỏi tin hai ngày gần đây, giấy cũ hơn thì số đã đếm tay.
 LUI = 2 * 86400
 BYTE_TAI = 12 * 1024 * 1024
+BYTE_TEP = 40 * 1024 * 1024
+TRANG_TEP = 60
 
 
 def nhom(c):
@@ -103,7 +105,19 @@ def quet():
 			return 0
 		return _mot_luot()
 	finally:
+		_doc_giay_thu()
 		frappe.db.sql("select release_lock(%s)", (khoa,))
+
+
+def _doc_giay_thu():
+	"""Giấy thử món của R&D đã cất thì đọc kỹ ở bước riêng (thu_mon.py). Tắt đọc nhóm rồi vẫn đọc nốt ảnh đã nhận."""
+	from vagabond import thu_mon
+
+	try:
+		thu_mon.doc_cho()
+	except Exception as e:
+		frappe.db.rollback()
+		_loi_ghi("đọc được giấy thử món", e)
 
 
 def _loi_ghi(viec, e):
@@ -131,25 +145,31 @@ def _mot_luot():
 			if n >= LO_MOI_LUOT:
 				return n
 			n += 1
-			_mot_lo(c, nho, lo)
+			while not _mot_lo(c, nho, lo) and n < LO_MOI_LUOT:
+				n += 1
 	return n
 
 
 def _nho(c):
 	d = Z._mo(frappe.db.get_single_value(Z.DT, "giay_nho", cache=False), c.chu)
-	return {"da": list(d.get("da") or []), "loi": dict(d.get("loi") or {})}
+	return {"da": list(d.get("da") or []), "loi": dict(d.get("loi") or {}), "trang": dict(d.get("trang") or {})}
 
 
 def _luu_nho(c, nho):
 	nho["da"] = nho["da"][-T.SO_NHO:]
-	nho["loi"] = {k: v for k, v in nho["loi"].items() if k not in nho["da"]}
+	for o in ("loi", "trang"):
+		nho[o] = {k: v for k, v in nho[o].items() if k.split("#")[0] not in nho["da"]}
 	frappe.db.set_single_value(Z.DT, "giay_nho", Z._dong(nho, c.chu), update_modified=False)
 
 
 def _mot_lo(c, nho, lo):
-	k = lo[0]["dau"]
+	"""Đọc một lô ảnh, hoặc tối đa 6 trang kế tiếp của một tệp PDF. Trả False khi tệp còn trang và đọc tiếp được ngay."""
+	x = lo[0]
+	tu = cint(nho["trang"].get(x["dau"])) if x.get("tep") else 0
+	k = "%s#%d" % (x["dau"], tu) if tu else x["dau"]
+	x["tong"] = 0
 	try:
-		_doc_lo(nho, lo)
+		_doc_lo(nho, lo, tu)
 	except Exception as e:
 		frappe.db.rollback()
 		_loi_ghi("đọc được ảnh", e)
@@ -157,11 +177,18 @@ def _mot_lo(c, nho, lo):
 		if nho["loi"][k] < LAN_THU:
 			_luu_nho(c, nho)
 			frappe.db.commit()
-			return
-		_them({"trang_thai": HONG, "so_anh": len(lo)}, lo)
+			return True
+		_them({"trang_thai": HONG, "so_anh": min(T.ANH_MOI_LO, x["tong"] - tu) if x["tong"] else len(lo)}, lo)
+	sau = tu + T.ANH_MOI_LO
+	if sau < x["tong"]:
+		nho["trang"][x["dau"]] = sau
+		_luu_nho(c, nho)
+		frappe.db.commit()
+		return False
 	nho["da"] += [x["dau"] for x in lo]
 	_luu_nho(c, nho)
 	frappe.db.commit()
+	return True
 
 
 def _luc(lo):
@@ -175,11 +202,49 @@ def _them(cap, lo):
 	return d
 
 
-def _doc_lo(nho, lo):
-	"""Tải ảnh, đọc số, lưu tờ nào là giấy bếp. Ảnh khác không lưu."""
+def _trang_pdf(b, tu):
+	"""(số trang, ảnh các trang từ `tu`, tối đa 6, số trang hỏng trong khúc này) của một tệp PDF. Không phải PDF thì (0, [], 0).
+
+	Một trang hỏng không được kéo theo các trang khác: bỏ trang đó, đếm lại để báo."""
+	if b"%PDF" not in b[:1024]:
+		return 0, [], 0
+	try:
+		import pymupdf as fitz
+	except ImportError:
+		import fitz
+	with fitz.open(stream=b, filetype="pdf") as tl:
+		if tl.needs_pass:
+			raise ValueError("tệp PDF có mật khẩu")
+		n, ra, hong = tl.page_count, [], 0
+		if n > TRANG_TEP:
+			raise ValueError("tệp PDF quá %d trang" % TRANG_TEP)
+		for i in range(tu, min(n, tu + T.ANH_MOI_LO)):
+			try:
+				trang = tl[i]
+				z = 2200 / max(trang.rect.width, trang.rect.height, 1)
+				ra.append(trang.get_pixmap(matrix=fitz.Matrix(z, z), alpha=False).tobytes("jpeg"))
+			except Exception:
+				hong += 1
+	return n, ra, hong
+
+
+def _anh_cua(lo, tu):
+	"""Ảnh của lô. Tệp PDF thì mỗi trang một ảnh, và ghi số trang vào lô để biết còn trang nào chưa đọc."""
+	if not lo[0].get("tep"):
+		return [_tai(x["url"]) for x in lo]
+	lo[0]["tong"], ra, lo[0]["hong"] = _trang_pdf(_tai(lo[0]["url"], BYTE_TEP), tu)
+	if not lo[0]["tong"] and lo[0]["tep"] == 2:
+		# Pancake vừa chép tệp từ Zalo về có lúc trả rỗng: để lượt sau thử lại, đừng coi là đã đọc.
+		raise ValueError("tệp PDF tải về không mở được")
+	return ra
+
+
+def _doc_lo(nho, lo, tu=0):
+	"""Tải ảnh, đọc số, lưu tờ nào là giấy bếp. Giấy thử món thì cất cho thu_mon đọc kỹ. Ảnh khác không lưu."""
+	from vagabond import thu_mon
+
 	tep, moi = [], []
-	for x in lo:
-		b = _tai(x["url"])
+	for b in _anh_cua(lo, tu):
 		h = "h:" + hashlib.sha256(b).hexdigest()[:32]
 		# Bếp chuyển tiếp cùng ảnh sang nhóm kia: đọc một lần.
 		if h in nho["da"] or h in moi:
@@ -191,18 +256,24 @@ def _doc_lo(nho, lo):
 		banh = _banh()
 		if not banh:
 			raise ValueError("chưa có bảng bánh")
-		to = T.to_giay_bep(G._goi_ai(tep, banh), len(tep))
+		v = G._goi_ai(tep, banh)
+		thu = T.anh_thu_mon(v, len(tep), thu_mon.ten_dang_thu())
+		if thu:
+			thu_mon.nhan_anh([tep[i - 1] for i in thu], _luc(lo))
+		to = T.to_giay_bep(v, len(tep))
 		if to:
 			d = _them({"trang_thai": XONG, "banh": json.dumps(banh, ensure_ascii=False), "kq": json.dumps(to, ensure_ascii=False),
 				"khoa": json.dumps([k for _b, _l, k in tep]), "xong": "[]"}, lo)
 			anh = {}
-			for i in sorted({t["anh"] for t in to if t.get("anh")}):
+			for i in T.anh_giu(to, len(tep)):
 				b, loai, _k = tep[i - 1]
 				f = frappe.get_doc({"doctype": "File", "file_name": "giay-bep-%s-%d.jpg" % (d.name, i), "content": b, "is_private": 1,
 					"attached_to_doctype": DT, "attached_to_name": d.name})
 				f.save(ignore_permissions=True)
 				anh[str(i)] = f.name
 			frappe.db.set_value(DT, d.name, {"anh": json.dumps(anh), "so_anh": len(anh)}, update_modified=False)
+	if lo[0].get("hong"):
+		_them({"trang_thai": HONG, "so_anh": lo[0]["hong"]}, lo)
 	nho["da"] += moi
 
 
@@ -227,7 +298,7 @@ def _duong_sach(url):
 	return u.geturl()
 
 
-def _tai(url):
+def _tai(url, tran=BYTE_TAI):
 	import requests
 
 	han = time.monotonic() + 30
@@ -237,7 +308,7 @@ def _tai(url):
 		ra = b""
 		for m in r.iter_content(65536):
 			ra += m
-			if len(ra) > BYTE_TAI or time.monotonic() > han:
+			if len(ra) > tran or time.monotonic() > han:
 				raise ValueError("ảnh quá nặng")
 	return ra
 

@@ -37,7 +37,7 @@ MAC_DINH = [
 		"ten": "Sales Online",
 		"ten_ngan": "Sales Online",
 		"quay": "",
-		"phu": "Đơn online Pancake và các sàn",
+		"phu": "Đơn online và các sàn",
 		"anh": "/assets/vagabond/images/quay-sales.jpg",
 		"dia_chi": "307/1 Nguyễn Văn Trỗi, Phường 1, Quận Tân Bình",
 		"mst": "",

@@ -10,7 +10,7 @@ import json
 import frappe
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
-from vagabond import link_ngan
+from vagabond import link_chuyen, link_ngan
 from vagabond import theo_doi_giao_thuan as G
 from vagabond import trang_don_thuan as T
 
@@ -173,6 +173,13 @@ def _nguoi_giao(vd):
 	return ten, bool(G.la_diem_ke_tiep(vd.name, td._dang_cho(vd.shipper)) and td._vi_tri(vd.shipper))
 
 
+def _vi_tri_xe(vd):
+	"""Vị trí tài xế của hãng, để khách xem ngay trên trang đơn."""
+	if not vd or not vd.tracking_url or vd.kenh not in G.KENH_HANG_XE or not T.dang_giao(vd):
+		return None
+	return link_chuyen.vi_tri(vd.tracking_url)
+
+
 def _noi_nhan(p):
 	if p.get("tai_quay"):
 		from vagabond import pickup
@@ -204,7 +211,7 @@ def xem(ma):
 	con_the, link_the = (0, "") if da_tra or huy else _link_the(d, p)
 	hanh = T.dung_hanh({"con_giay": T.con_giay(get_datetime(han) if han else None, now_datetime()), "tong": frappe.db.get_value(cua_don.DT, d.ma_don, "phai_tra") if cua_don.la_ma(d.ma_don) else d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
 		"tai_quay": p.get("tai_quay"), "ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": d.ma_don,
-		"con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do)
+		"con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do, _vi_tri_xe(vd))
 	# Hết phải trả, hay link đã hết hạn, thì không phát số tài khoản và mã QR ra trang nữa.
 	if con_qr and hanh["con_tra"]:
 		ra = thanh_toan.thong_tin_tra(yc)

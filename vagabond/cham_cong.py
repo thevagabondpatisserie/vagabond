@@ -492,7 +492,8 @@ def kiem_cai_dat(du, cu):
 			cu_bp = ((cu or {}).get("bo_phan") or {}).get(str(ma)) or {}
 			bp[str(ma)] = {"phu_trach": ds, "toi_da": toi_da, "tu_lo": 1 if int(v.get("tu_lo", cu_bp.get("tu_lo")) or 0) else 0, "mod_mo": 1 if int(v.get("mod_mo", cu_bp.get("mod_mo")) or 0) else 0,
 				"gio_tuan": _so(v.get("gio_tuan", cu_bp.get("gio_tuan")), GIO_TUAN, (1, 48)),
-				"cham_4g": 1 if int(v.get("cham_4g", cu_bp.get("cham_4g")) or 0) else 0}
+				"cham_4g": 1 if int(v.get("cham_4g", cu_bp.get("cham_4g")) or 0) else 0,
+				"khong_tang_ca": 1 if int(v.get("khong_tang_ca", cu_bp.get("khong_tang_ca")) or 0) else 0}
 			loi, rieng = _so_rieng(v, cu_bp, ma_ca)
 			if loi:
 				return loi, None
@@ -657,7 +658,7 @@ def lan_nhac_rieng(dong, cd, bay_gio, nghi=None):
 
 def soan_nhac_rieng(r, lan, cd):
 	"""THUẦN: tiêu đề và câu của thông báo Ra ca. Tắt Tăng ca thì không có lần nhắc sau nên không hứa."""
-	sau = "1 giờ nữa nhắc lại." if lan < NHAC_RIENG_LAN and cd.get("tang_ca") else "lúc về bấm Ra ca một lần."
+	sau = "1 giờ nữa nhắc lại." if lan < NHAC_RIENG_LAN and co_tang_ca(cd, r.get("bo_phan")) else "lúc về bấm Ra ca một lần."
 	return "Hết ca rồi, bạn về chưa?", "%s hết lúc %s. Về thì bấm Ra ca. Còn làm thì cứ làm tiếp, %s" % (r.get("ten_ca") or "Ca", r.get("gio_ra"), sau)
 
 
@@ -698,10 +699,12 @@ CAU_MANG_LECH = "Mạng đang dùng chưa có trong danh sách Wifi của điể
 CAU_CHAN_WIFI = "Chưa kết nối Wifi công ty. Kết nối rồi bấm lại."
 CAU_NOI_WIFI = "Chưa vào Wifi công ty. Nối Wifi rồi hãy bấm: bấm lúc này thì lượt chấm chờ quản lý duyệt."
 CHU_4G = "4G có định vị"
-CAU_4G_VT = "Chưa lấy được định vị. Bật định vị cho app rồi bấm lại, không có định vị thì lượt chấm chờ quản lý duyệt."
+CHU_RA_NGOAI = "Ra ca ngoài tiệm"     # v1345: bộ phận chấm bằng 4G Ra ca mà điện thoại không có định vị
+CAU_4G_VT = "Chưa lấy được định vị. Bật định vị cho app rồi bấm lại, Vào ca không có định vị thì lượt chấm chờ quản lý duyệt."
 CAU_4G_XA = "Vào ca bằng 4G thì phải đang ở điểm làm. Ở xa thì lượt chấm chờ quản lý duyệt."
-CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị."
-CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt."
+CAU_TB_MOI = "Thiết bị mới. Bấm chấm công để gửi quản lý duyệt thiết bị, giờ bấm vẫn được ghi."
+CAU_TB_CHO = "Thiết bị mới đang chờ quản lý duyệt. Cứ bấm chấm công, giờ bấm vẫn được ghi."
+LY_DO_TB = "điện thoại mới chờ duyệt"     # lượt bấm trên máy chờ duyệt: ghi giờ, duyệt máy xong thì tự tính
 
 def cach_chu(m):
 	"""THUẦN: khoảng cách cho người đọc: 180 m, 2,3 km."""
@@ -768,7 +771,14 @@ def duoc_4g(cd, bo_phan):
 
 def kieu_4g(cd, bo_phan, viec):
 	"""THUẦN: tham số di_dong của kiem_dieu_kien cho một người và việc của lượt bấm."""
-	return "" if not duoc_4g(cd, bo_phan) else "vao" if viec in ("vao", "phat_sinh") else "khac"
+	return "" if not duoc_4g(cd, bo_phan) else "vao" if viec in ("vao", "phat_sinh") else "ra" if viec == "ra" else "khac"
+
+
+def co_tang_ca(cd, bo_phan):
+	"""THUẦN v1345 (anh Việt 01/01/2027, Giao hàng: "cứ tính 8 tiếng thôi, tăng ca làm gì"): người của bộ phận này có được hỏi và gửi
+	tăng ca không. Nguồn duy nhất cho màn, câu hỏi, thông báo, cửa gửi. Không dùng cho ra_muon_nhat: người ra trễ vẫn phải
+	đóng được ca chính."""
+	return bool(cd.get("tang_ca")) and not int(((cd.get("bo_phan") or {}).get(bo_phan) or {}).get("khong_tang_ca") or 0)
 
 
 def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
@@ -776,8 +786,11 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 	mọi điểm khi Chấm ở điểm khác bật). tb_tt: dung / moi / cho / tu_choi / khong_dung.
 	Trả {"dk": [{k, ok, chu, cach}], "diem": mã điểm khớp, "cho_duyet": 1 khi lượt chấm vẫn ghi
 	nhưng phải quản lý xác nhận, "chan": câu chặn hoặc ""}.
-	di_dong (v1022, QT-33): "vao" hoặc "khac" khi bộ phận được chấm bằng 4G (nhân viên giao hàng). Vào ca thì định vị
-	phải ở điểm làm; Ra ca, nghỉ, vào lại thì ở đâu cũng được miễn điện thoại gửi được định vị."""
+	di_dong (v1022, QT-33): "vao", "ra" hoặc "khac" (vào lại) khi bộ phận được chấm bằng 4G (nhân viên giao hàng). Vào ca thì
+	định vị phải ở điểm làm. v1345 (anh Việt 01/01/2027: "nhân viên giao hàng thì ra ca là ra ca thôi chứ duyệt làm gì"): Ra ca, nghỉ
+	ở đâu, mạng nào cũng ghi ngay, kể cả không có định vị, dù cài đặt xét Wifi hay định vị. Vào lại thì cần gửi được định vị."""
+	co_vt = vi_do is not None and kinh_do is not None
+	tu_do = di_dong == "ra" or (di_dong == "khac" and co_vt)
 	dk = []
 	diem_khop, ly_do_duyet = "", []
 	gan = None
@@ -792,11 +805,11 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 		elif khop:
 			diem_khop = khop[0]["ma"]
 			dk.append({"k": "wifi", "ok": 1, "chu": "Wifi công ty", "cach": ""})
-		elif di_dong and not dung_dv and vi_do is not None and kinh_do is not None and (di_dong != "vao" or diem_quanh(diem_ds, vi_do, kinh_do)):
-			diem_khop = (diem_quanh(diem_ds, vi_do, kinh_do) or {}).get("ma") or ""
-			dk.append({"k": "wifi", "ok": 1, "chu": CHU_4G, "cach": ""})
+		elif tu_do or (di_dong and not dung_dv and co_vt and diem_quanh(diem_ds, vi_do, kinh_do)):
+			diem_khop = ((diem_quanh(diem_ds, vi_do, kinh_do) if co_vt else None) or {}).get("ma") or ""
+			dk.append({"k": "wifi", "ok": 1, "chu": CHU_4G if co_vt else CHU_RA_NGOAI, "cach": ""})
 		elif di_dong and not dung_dv:
-			dk.append({"k": "wifi", "ok": 0, "chu": CHU_4G, "cach": CAU_4G_VT if vi_do is None or kinh_do is None else CAU_4G_XA})
+			dk.append({"k": "wifi", "ok": 0, "chu": CHU_4G, "cach": CAU_4G_XA if co_vt else CAU_4G_VT})
 		elif dung_dv:
 			# v876: Wifi + Định vị đúng một là đủ. Mạng lệch (nhà mạng đổi địa chỉ, 4G) không chặn ai,
 			# nên câu không được bảo "kết nối rồi bấm lại" như thể bị chặn (Test chấm công 16/12/2026).
@@ -831,16 +844,24 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 			dk.append({"k": "thiet_bi", "ok": 1, "chu": "Thiết bị đúng", "cach": ""})
 		elif tb_tt == "cho":
 			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": CAU_TB_CHO})
+			# v1345 (01/01/2027): trước đây lượt bấm bị bỏ, duyệt máy xong thì mất giờ đến. Nay ghi giờ, chờ xác nhận.
+			ly_do_duyet.append(LY_DO_TB)
 		elif tb_tt == "tu_choi":
 			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Quản lý đã từ chối thiết bị này. Dùng điện thoại đã đăng ký."})
 		else:
 			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": CAU_TB_MOI})
+	if tu_do and not khong_dong_y_vt:
+		for x in dk:
+			if x["k"] == "vi_tri" and not x["ok"]:
+				x["ok"], x["cach"] = None, ""     # không bắt buộc: chip xám, không X đỏ
 	# Chặn hay cho chấm chờ duyệt
 	sai_mang_vt = [x for x in dk if x["k"] in ("wifi", "vi_tri") and not x["ok"]]
 	if dung_wifi and dung_dv and not khong_dong_y_vt:
 		# Wifi công ty + Định vị: một trong hai đúng là đủ (định vị là lớp dự phòng khi mạng đổi).
 		mot_dung = any(x["ok"] for x in dk if x["k"] in ("wifi", "vi_tri"))
 		sai_mang_vt = [] if mot_dung else sai_mang_vt
+	if tu_do and not khong_dong_y_vt:
+		sai_mang_vt = []
 	chan = ""
 	if sai_mang_vt and not khong_dong_y_vt:
 		if cd["ngoai_vi_tri_cho_duyet"]:
@@ -848,7 +869,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 		else:
 			chan = sai_mang_vt[0]["cach"]
 	tb = [x for x in dk if x["k"] == "thiet_bi" and not x["ok"]]
-	if tb and (dong_y or {}).get("thiet_bi") and not chan:
+	if tb and tb_tt != "cho" and (dong_y or {}).get("thiet_bi") and not chan:
 		chan = tb[0]["cach"]
 	return {"dk": dk, "diem": diem_khop, "cho_duyet": 1 if ly_do_duyet else 0, "ly_do_duyet": ", ".join(ly_do_duyet), "chan": chan}
 
@@ -856,8 +877,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 def chan_luc_mo_man(chan, tb_tt):
 	"""THUẦN. v913 (Codex #883): câu chặn gửi app lúc MỞ màn Chấm công. App thấy "chan" là không gọi máy
 	chủ khi bấm. Điện thoại mới (chưa có trong danh sách) mà lý do chặn chỉ là thiết bị thì KHÔNG chặn ở
-	app: lượt bấm phải tới máy chủ để ghi thiết bị chờ duyệt và gửi yêu cầu cho quản lý (_cham vẫn không
-	ghi lượt chấm). Trước v913 app chặn ngay, yêu cầu duyệt không bao giờ được gửi (Test chấm công 20/12).
+	app: lượt bấm phải tới máy chủ để ghi thiết bị chờ duyệt, gửi yêu cầu cho quản lý và ghi giờ (v1345). Trước v913 app chặn ngay, yêu cầu duyệt không bao giờ được gửi (Test chấm công 20/12).
 	Trả {"chan": câu hoặc "", "gui_tb": 1 khi bấm sẽ gửi duyệt thiết bị}."""
 	if tb_tt == "moi" and chan == CAU_TB_MOI:
 		return {"chan": "", "gui_tb": 1}
@@ -1880,7 +1900,7 @@ def cai_dat_xem():
 def bo_mang_4g(ds):
 	"""THUẦN v1022: lượt chấm bằng 4G của nhân viên giao hàng không được dùng để gợi ý Thêm mạng này. Địa chỉ 4G nhiều
 	người dùng chung: thêm nhầm là mở cửa cho người chấm từ xa. Định vị của lượt vẫn dùng để soát ghim."""
-	return [dict(x, ip="") if CHU_4G in (x.get("dieu_kien") or "") else x for x in ds]
+	return [dict(x, ip="") if any(c in (x.get("dieu_kien") or "") for c in (CHU_4G, CHU_RA_NGOAI)) else x for x in ds]
 
 
 def _luot_gan_day(bay_gio=None, chi_luot=None, gio=SOAT_NGAY * 24, **them):
@@ -2152,7 +2172,7 @@ def cua_toi(tb=None):
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
-		"tang_ca": tang_ca.cho_man(hs, gan, cd), "hoi": cham_hoi.cau_hoi(nut, dong, bg, cd), "thieu": cham_hoi.the_thieu(hs, tinh, cd, bg),
+		"tang_ca": tang_ca.cho_man(hs, gan, cd), "hoi": cham_hoi.cau_hoi(nut, dong, bg, cd, hs.bo_phan), "thieu": cham_hoi.the_thieu(hs, tinh, cd, bg),
 		"ban_dong_hanh": _phan_vui(hs, "ban_dong_hanh", ca, bg), "dau": _phan_vui(hs, "dau_tich_phuoc", ca, bg),
 		"nhac_hs": _nhac_ho_so(hs), "loi_khen": _phan_vui(hs, "loi_khen", ca, bg),
 	}
@@ -2313,21 +2333,21 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	if not dy.get("vi_tri"):
 		vd = kd = None
 	ip = _ip() if dy.get("vi_tri") else ""
-	dk = kiem_dieu_kien(cd, _diem_cham(cd, r, hs), ip, vd, kd, tb_tt, dy, kieu_4g(cd, hs.bo_phan, viec))
+	di_dong = kieu_4g(cd, hs.bo_phan, viec)
+	dk = kiem_dieu_kien(cd, _diem_cham(cd, r, hs), ip, vd, kd, tb_tt, dy, di_dong)
 	if dk["chan"]:
 		if vua_gui_tb:
 			# v913 (Test chấm công 20/12/2026): frappe.throw lùi CẢ giao dịch của lượt gọi, nên thiết bị
 			# chờ duyệt và yêu cầu duyệt vừa ghi ở trên mất theo. Trên site chưa từng có thiết bị nào
 			# "Chờ duyệt": quản lý không có gì để duyệt, người chấm bấm mãi vẫn "Thiết bị mới". Trả lời
-			# thường (không ném) để hai bản ghi đó được lưu; lượt chấm vẫn KHÔNG ghi.
-			# Còn lý do chặn khác (mạng, vị trí) thì nói luôn để người chấm xử trong lúc chờ duyệt.
-			chu = CAU_DA_GUI_TB if dk["chan"] == CAU_TB_CHO else CAU_DA_GUI_TB + " " + dk["chan"]
-			return {"ok": 0, "cho_tb": 1, "chu": chu}
+			# thường (không ném) để hai bản ghi đó được lưu. Từ v1345 máy chờ duyệt không tự chặn: tới đây là
+			# vướng mạng hoặc vị trí, nói rõ lượt chưa ghi và phải làm gì.
+			return {"ok": 0, "cho_tb": 1, "chu": CAU_DA_GUI_TB + " " + dk["chan"]}
 		frappe.throw(dk["chan"])
 	if cd["chup_anh"] and dy.get("anh") and not anh:
 		frappe.throw("Chụp một ảnh khuôn mặt để chấm công.")
 	cho_xn, ld_xn = dk["cho_duyet"], dk["ly_do_duyet"]
-	if viec == "ra" and r.get("nghi_tu"):
+	if viec == "ra" and r.get("nghi_tu") and di_dong != "ra":
 		# Nghỉ giữa ca mà không bấm Vào lại: giờ quay lại không có bằng chứng nên người duyệt xem. Từ chối thì ca tính
 		# tới lúc bắt đầu nghỉ (ra_du_phong).
 		cho_xn = 1
@@ -2337,21 +2357,32 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 		r = _tao_phat_sinh(hs, bg, diem, cd)
 		viec = "vao"
 	if viec == "ra" and not nghi:
-		# v752: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
+		# v752: việc của ca chưa xong (việc đang Khoá Ra ca) thì không ghi Ra ca.
 		# Đang giữ khoá người, lịch đọc SAU khoá.
 		from vagabond import cong_viec
 		cong_viec.kiem_ra_ca([x for x in (r, ca_noi_tiep_da_vao(r2)) if x])
 	xn = 1 if cho_xn else int(r.cho_xac_nhan or 0)
 	loai = {"vao": "Vào ca", "vao_lai": VAO_LAI}.get(viec) or (NGHI_GIUA if nghi else "Ra ca")
-	lich = r.name
+	lich, them_bu = r.name, ""
 	if viec == "vao":
-		vao = bg
+		vao, o_bu = bg, {}
 		if r2:
 			# Đến sớm: Ca phát sinh đóng ở giờ vào ca, người này đã có mặt nên không tính đi muộn.
 			bd, _kt = khung_ca(r.ngay, r.gio_vao, r.gio_ra)
 			vao = min(bg, bd)
 			_ghi_dong(r2.name, {"ra_luc": vao})
-		_ghi_dong(r.name, {"vao_luc": vao, "diem": r.diem or diem, "cho_xac_nhan": xn})
+		elif not int(r.get("phat_sinh") or 0) and not r.get("sua_vao"):
+			# v1349 (anh Việt 01/01/2027): app ngưng đúng giờ vào ca thì tính đúng giờ. Lượt chấm giữ giờ bấm thật.
+			from vagabond import app_ngung
+			bd, _kt = khung_ca(r.ngay, r.gio_vao, r.gio_ra)
+			lan = app_ngung.bu_gio_vao(bd, bg)
+			if lan:
+				vao = bd
+				them_bu = "%s nên giờ vào tính %s, không bị trễ." % (app_ngung.khoang(lan), gio_phut(bd))
+				cu = frappe.db.get_value(DT_LICH, r.name, ["nhat_ky_sua", "ly_do_sua", "nguoi_sua", "sua_vao", "sua_ra"], as_dict=True)
+				o_bu = {"nhat_ky_sua": them_nhat_ky(nhat_ky_goc(cu), muc_nhat_ky(bg, "", "Hệ thống tự ghi", (gio_phut(bg), ""),
+					(gio_phut(bd), ""), app_ngung.khoang(lan), "app_ngung"))}
+		_ghi_dong(r.name, dict(o_bu, vao_luc=vao, diem=r.diem or diem, cho_xac_nhan=xn))
 	elif viec == "vao_lai":
 		_ghi_dong(r.name, dict(mo_lai(r, bg), cho_xac_nhan=xn))
 	elif nghi:
@@ -2382,7 +2413,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	from vagabond import gio_thang
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"ly_do": luot.ly_do_xac_nhan or "", "noi_tiep": 1 if r2 else 0,
-		"them": cham_hoi.sau_ra(hs, cd, lich, y) if loai == "Ra ca" else "",
+		"them": cham_hoi.sau_ra(hs, cd, lich, y) if loai == "Ra ca" else them_bu,
 		"gio_thang": gio_thang.cau(gio_thang.cua_ca(r if lich == r.name else r2, cd, bg)) if loai in ("Vào ca", "Ra ca") else "",
 		"mang_doi": 1 if cho_xn and ip and dong_nghiep_cung_mang(cd["diem"], _luot_gan_day(bg, gio=NHANH_GIO, ip=ip), ip, hs.nhan_vien) else 0}
 
@@ -2391,7 +2422,7 @@ VAO_LAI, NGHI_GIUA = "Vào lại", "Nghỉ giữa ca"
 CHUA_VAO_LAI = "chưa bấm Vào lại"     # lý do chờ xác nhận không gỡ được bằng Wifi: tu_duyet_cham.xet để người duyệt
 
 
-CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại."
+CAU_DA_GUI_TB = "Đã gửi quản lý duyệt điện thoại này. Lượt chấm CHƯA ghi."
 
 
 def bien_nhan_lap(v, bg):
@@ -3545,7 +3576,8 @@ def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 	người trong phạm vi của người đó (lam_bang_cong lọc); Phòng Nhân sự vẫn xuất được như trước.
 	diem (v1300): chỉ ca ở chi nhánh đang chọn trên màn, tên tệp và dòng đầu ghi rõ chi nhánh.
 	v1305: tuan (ngày bất kỳ trong tuần) thì xuất bảng công tuần. chi: những người đang qua bộ lọc của màn, chỉ thu hẹp
-	trong phạm vi đã lọc theo quyền; loc: các bộ lọc đó, để dòng đầu tệp ghi rõ."""
+	trong phạm vi đã lọc theo quyền; loc: các bộ lọc đó, để dòng đầu tệp ghi rõ.
+	v1352: trang đầu mỗi ngày một cột theo mẫu Phòng Nhân sự, trang sau là số tổng (bang_cong_ngay)."""
 	if not (la_ke_toan_gd() or VAI_PNS in _vai()):
 		_kiem_quan_ly("bang_cong")
 	if tuan and not ngay(tuan):
@@ -3565,13 +3597,14 @@ def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 		n["ten_bo_phan"] = _ten_bp(n["bo_phan"]) if n.get("bo_phan") else ""
 	ma = {e.name: e.employee_number for e in frappe.get_all("Employee", filters={"name": ["in", [n["nhan_vien"] for n in kq["nguoi"]] or [""]]},
 		fields=["name", "employee_number"], limit_page_length=0)}
-	from frappe.utils.xlsxutils import make_xlsx
 	import base64
+	from vagabond import bang_cong_ngay
 	mot_phan = sum(n["mot_phan"] for n in kq["nguoi"])
 	ky_chu = tuple(ngay(kq[k]).strftime("%d/%m/%Y") for k in ("tu", "den")) if tuan else None
-	x = make_xlsx(bang_xuat(kq["nguoi"], ma, ghi_chu_ky(kq["thang"], kq.get("ky"), kq["ten_diem"], mot_phan, chu, ky_chu)), "Bang cong %s" % (kq["tu"] if tuan else kq["thang"]))
+	x = bang_cong_ngay.lam_tep(kq, bang_xuat(kq["nguoi"], ma), ghi_chu_ky(kq["thang"], kq.get("ky"), kq["ten_diem"], mot_phan, chu, ky_chu),
+		du_nguoi=chi is None and not kq["diem"] and quan_ly_cua(chuc="bang_cong")[0])
 	return {"ten": "bang-cong-%s%s%s.xlsx" % ("tuan-" + kq["tu"] if tuan else kq["thang"], duoi_tep_diem(kq["diem"]), "-da-loc" if chu or chi is not None else ""),
-		"tep": base64.b64encode(x.getvalue()).decode()}
+		"tep": base64.b64encode(x).decode()}
 
 
 # ---------- việc nền

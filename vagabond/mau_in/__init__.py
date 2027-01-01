@@ -44,6 +44,9 @@ MAU_IN = {
 		"Vagabond Huong Dan Che Bien"),
 	# To ke hoach san xuat A4 dan bep, them 28/08/2026. In tren chinh
 	# Production Plan cua ERPNext nen ban Desk va ban app in ra giong nhau.
+	# v1329: thân mẫu ở vagabond/don_dat_hang.py. Trước khi đè lần đầu phải chép địa chỉ kho sang cài đặt.
+	"Vagabond - Đơn đặt hàng": ("don_dat_hang.html", "Purchase Order"),
+	"Vagabond - Phiếu giao hàng nội bộ": ("phieu_giao_noi_bo.html", "Stock Entry"),
 	"Vagabond - Kế hoạch sản xuất": ("ke_hoach_san_xuat.html", "Production Plan"),
 }
 
@@ -58,6 +61,21 @@ def doc_mau(ten_tep):
 	"""Đọc một tệp mẫu in trong repo. Dùng chung cho patch và cho ca kiểm."""
 	with open(os.path.join(GOC, ten_tep), encoding="utf-8") as f:
 		return f.read()
+
+
+# Mẫu trước v1329 chỉ nằm trên site, git chưa từng giữ: cất nguyên văn (tắt) trước lần đè đầu tiên.
+CHI_TREN_SITE = {"phieu_giao_noi_bo.html": "vgb_giay_noi_bo"}
+
+
+def cat_ban_cu(ten, cu):
+	"""Cất mẫu in cũ thành một bản ghi đã tắt, để còn đường xem lại. Chạy lại không tạo thêm, không đè bản đã cất."""
+	cat = ten + " (mẫu cũ 2026)"
+	if frappe.db.exists("Print Format", cat):
+		return
+	luu = frappe.copy_doc(frappe.get_doc("Print Format", ten))
+	luu.name, luu.html, luu.disabled = cat, cu, 1
+	luu.flags.ignore_permissions = True
+	luu.insert(set_name=cat)
 
 
 def dong_bo():
@@ -79,6 +97,24 @@ def dong_bo():
 		if cu.strip() == moi.strip():
 			ra["giu_nguyen"].append(ten)
 			continue
+		if tep == "don_dat_hang.html":
+			from vagabond import don_dat_hang
+
+			try:
+				duoc = don_dat_hang.chuyen_tu_mau_cu()
+			except Exception:  # giữ mẫu cũ, không làm dừng việc đồng bộ các mẫu khác
+				frappe.log_error(frappe.get_traceback(), "don_dat_hang: đổi mẫu đơn đặt hàng")
+				duoc = False
+			if not duoc:
+				ra["giu_nguyen"].append(ten)
+				continue
+		if tep in CHI_TREN_SITE and cu.strip() and CHI_TREN_SITE[tep] not in cu:
+			try:
+				cat_ban_cu(ten, cu)
+			except Exception:  # chưa cất được thì chưa đè
+				frappe.log_error(frappe.get_traceback(), "mau_in: cất mẫu cũ " + ten)
+				ra["giu_nguyen"].append(ten)
+				continue
 		frappe.db.set_value("Print Format", ten, "html", moi, update_modified=False)
 		ra["da_sua"].append(ten)
 

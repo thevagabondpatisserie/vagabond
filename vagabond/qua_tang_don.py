@@ -515,10 +515,10 @@ def tang_tay(o, cac_ma):
 
 
 def _qua_con_thieu(o):
-	"""[(mã, số lượng, món)] quà đơn CŨ bên Pancake đang giữ mà trong đơn chưa có. MỘT nguồn cho hoá đơn và vận đơn.
-	Đơn ERP đã có sẵn dòng quà trong đơn."""
+	"""[(mã, số lượng, món)] quà đơn CŨ (mã số, lên từ hồi còn Pancake) đang giữ mà trong đơn chưa có. MỘT nguồn cho hoá đơn và
+	vận đơn. Đơn VGB đã có sẵn dòng quà trong đơn."""
 	don = str((o or {}).get("id") or "").strip()
-	if not don or (o or {}).get("so_don_erp") or S.la_ma(don):
+	if not don or S.la_ma(don):
 		return []
 	giu = _dang_giu(don)
 	if not giu:

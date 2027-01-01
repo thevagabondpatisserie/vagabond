@@ -207,17 +207,17 @@ def _quet_bao():
 		la("chạy lại không báo thêm", bao, ["90001"])
 
 
-@ca("v1082 Lưu kết nối: chỉ gửi công tắc vừa đổi, màn mở từ trước không tắt kênh người khác vừa bật; bật Bỏ Pancake kèm ngày")
+@ca("v1082 Lưu kết nối: chỉ gửi công tắc vừa đổi, màn mở từ trước không tắt kênh người khác vừa bật")
 def _ket_noi():
 	js = r"""
 const fs=require('fs'),vm=require('vm');const s=fs.readFileSync('vagabond/public/js/bep/97-hop-thu.js','utf8');
 const cat=t=>{const i=s.indexOf('\nfunction '+t+'(');return s.slice(i+1,s.indexOf('\n}\n',i)+3)};
 const c={};vm.createContext(c);vm.runInContext(cat('htkKnCongTac')+cat('htkKnThayDoi'),c);
-const kn=()=>({bat:1,bo_pancake:0,bo_pancake_tu:'2027-01-01',pancake:[{o_nguon:'fb_nguon',nguon:'Meta'}],kenh:[{o_nhan:'tt_nhan',o_gui:'tt_gui',nhan:1,gui:0},{o_nhan:'zcn_nhan',o_gui:'zcn_gui',nhan:0,gui:0}]});
+const kn=()=>({bat:1,pancake:[{o_nguon:'fb_nguon',nguon:'Meta'}],kenh:[{o_nhan:'tt_nhan',o_gui:'tt_gui',nhan:1,gui:0},{o_nhan:'zcn_nhan',o_gui:'zcn_gui',nhan:0,gui:0}]});
 const a=kn();a.goc=c.htkKnCongTac(a);const r=[c.htkKnThayDoi(a)];a.kenh[1].nhan=1;r.push(c.htkKnThayDoi(a));
-const b=kn();b.goc=c.htkKnCongTac(b);b.bo_pancake=1;b.pancake[0].nguon='Pancake';r.push(c.htkKnThayDoi(b));console.log(JSON.stringify(r));"""
+const b=kn();b.goc=c.htkKnCongTac(b);b.pancake[0].nguon='Pancake';r.push(c.htkKnThayDoi(b));console.log(JSON.stringify(r));"""
 	r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
-	la("gói gửi", json.loads(r.stdout or "null"), [{}, {"zcn_nhan": 1}, {"bo_pancake": 1, "fb_nguon": "Pancake", "bo_pancake_tu": "2027-01-01"}])
+	la("gói gửi", json.loads(r.stdout or "null"), [{}, {"zcn_nhan": 1}, {"fb_nguon": "Pancake"}])
 
 
 @ca("v1082 lên đơn Tạm thì khách KHÔNG nhận tin xác nhận và đơn ở lại Chờ chốt; lên đơn thường thì gửi tin và chuyển Đã đặt")

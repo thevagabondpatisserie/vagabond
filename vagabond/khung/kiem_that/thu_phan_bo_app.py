@@ -409,10 +409,12 @@ def _():
     hd.reload()
     h = _app(hd, 4000000)
     html = hs._to_app_html(h.name)
-    dung("gốc10 triệu", "Gốc: " + hs._tien(10000000) in html)
-    dung("đã giảm nợ3 triệu", "đã giảm nợ trước khi lập: " + hs._tien(3000000) in html)
-    dung("đợt này4 triệu", "chi đợt này: " + hs._tien(4000000) in html)
-    dung("còn nợ lúc in7 triệu", "còn nợ lúc in: " + hs._tien(7000000) in html)
+    import re
+    chu = " ".join(re.sub(r"<[^>]+>", "", html).split())
+    dung("gốc10 triệu", "Gốc: %s đ" % hs._tien(10000000) in chu)
+    dung("đã giảm nợ3 triệu", "Đã giảm nợ trước: " + hs._tien(3000000) in chu)
+    dung("đợt này4 triệu", "Chi đợt này: " + hs._tien(4000000) in chu)
+    dung("còn nợ lúc in7 triệu", "Còn nợ lúc in: " + hs._tien(7000000) in chu)
     dung("dẫn đúng PE cọc", pe.name in html)
 
 

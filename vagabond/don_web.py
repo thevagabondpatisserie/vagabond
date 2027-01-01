@@ -487,11 +487,11 @@ def soan_tin_sales(ban_ghi, url=""):
 	"""Tin cho nhóm Sales (Zalo từ v597) khi một đơn web quá 30 phút chưa ghép được."""
 	b = ban_ghi or {}
 	dong = [
-		"ĐƠN WEB CHƯA VÀO PANCAKE: %s" % (b.get("name") or ""),
+		"ĐƠN WEB CHƯA VÀO SỔ ĐƠN: %s" % (b.get("name") or ""),
 		"Khách %s, điện thoại %s." % (b.get("ho_ten") or "không tên", b.get("dien_thoai") or "không có"),
 		# v613: tin đơn hàng không hiện tiền (anh Việt 27/10/2026).
 		"Nhận %s." % (" ".join(x for x in khung_gio(b.get("ngay_nhan")) if x) or "chưa rõ"),
-		"Máy chưa tìm thấy đơn này bên Pancake sau %d phút. Sales gọi khách xác nhận, tạo đơn tay nếu cần, rồi điền mã đơn Pancake vào bản ghi." % PHUT_BAO_SALES,
+		"Máy chưa tìm thấy đơn này trong sổ đơn sau %d phút. Sales gọi khách xác nhận, tạo đơn tay nếu cần, rồi điền mã đơn vào bản ghi." % PHUT_BAO_SALES,
 	]
 	if url:
 		dong.append(url)
@@ -1015,12 +1015,22 @@ def bien_nhan_theo_token(token):
 		return None
 	ds = frappe.get_all(DOCTYPE, filters={"token_hash": bam(token)},
 		fields=["name", "trang_thai", "tien_banh", "trang_thai_phi", "snapshot", "thanh_toan",
-			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai"],
+			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai", "pancake_id"],
 		limit_page_length=1, ignore_permissions=True)
 	if not ds:
 		return None
 	b = ds[0]
 	snap = json.loads(b.get("snapshot") or "{}")
+	# v1357: khách đổi cửa hàng lấy bánh thì biên nhận ghi nơi mới; đọc hỏng thì giữ ảnh chụp, không mất biên nhận.
+	try:
+		from vagabond import don_erp
+
+		snap = don_erp.diem_lay_moi(b.get("pancake_id"), snap)
+	except Exception:
+		try:
+			frappe.log_error(frappe.get_traceback(), "Biên nhận: đọc cửa hàng lấy bánh")
+		except Exception:
+			pass
 	tt = tom_tat_bien_nhan(b, snap)
 	# v638: khối thanh toán đầy đủ (ô thu online, mã QR, khoá trang thẻ). Đọc
 	# riêng: ô mới chưa dựng (trước migrate) hay cấu hình hỏng không được làm
@@ -1262,7 +1272,7 @@ def _bao_cau_hinh_thieu(tieu_de, noi_dung):
 def _bao_thieu_webhook(r):
 	"""Báo chưa có nhóm Zalo nhận tin đơn web (giãn 6 giờ)."""
 	return _bao_cau_hinh_thieu(TIEU_DE_THIEU_WEBHOOK,
-		"Chua co nhom Zalo nao nhan chu de Don web, nen don web qua %d phut chua vao Pancake "
+		"Chua co nhom Zalo nao nhan chu de Don web, nen don web qua %d phut chua vao so don "
 		"khong bao duoc nhom Sales (vi du ban ghi %s). Vao Cai dat loi > Thong bao, gan nhom Sales "
 		"nhan chu de Don web; nhip 5 phut sau se bao cac ban ghi con treo." % (PHUT_BAO_SALES, (r or {}).get("name") or ""))
 
@@ -1301,7 +1311,7 @@ def kiem_ban_ghi(doc):
 				frappe.throw("Ô %s do máy ghi lúc khách gửi đơn, không sửa tay được. Ghi ghi chú vào ô Lý do." % doc.meta.get_label(o))
 	if not chuyen_hop_le(cu.trang_thai, doc.trang_thai, doc.pancake_display_id, may):
 		frappe.throw(
-			"Không chuyển được từ %s sang %s. Đơn chờ đối soát: điền Mã đơn Pancake rồi chọn Đã nhận; "
+			"Không chuyển được từ %s sang %s. Đơn chờ đối soát: điền Mã đơn rồi chọn Đã nhận; "
 			"đơn không làm nữa: chọn Đã huỷ." % (NHAN_TRANG_THAI.get(cu.trang_thai), NHAN_TRANG_THAI.get(doc.trang_thai)))
 
 

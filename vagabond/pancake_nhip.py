@@ -78,20 +78,20 @@ def cau_bao(t, hom_nay_giay=None):
 	# Lần cuối hỏng mới hơn lần cuối kéo được: đang hỏng.
 	if hong and hong > ok:
 		return (
-			"Đơn Pancake chưa về. %s Số dưới đây là của lần kéo được gần nhất%s."
+			"Đơn chưa về. %s Số dưới đây là của lần kéo được gần nhất%s."
 			% (
-				str(t.get("loi") or "Pancake đang từ chối lượt gọi."),
+				str(t.get("loi") or "Sổ đơn đang từ chối lượt gọi."),
 				(" lúc " + str(t.get("ok_luc_nao") or "")) if t.get("ok_luc_nao") else "",
 			)
 		)
 	# Chưa bao giờ kéo được: chưa khai khoá, hoặc mới dựng.
 	if not ok:
-		return "Chưa lần nào kéo được đơn Pancake về. Kiểm tra khoá API trong Cài đặt."
+		return "Chưa lần nào kéo được đơn về. Kiểm tra khoá API trong Cài đặt."
 	# Kéo được, nhưng đã lâu quá.
 	if bay_gio - ok > IM_QUA_LAU_GIAY:
 		gio = int((bay_gio - ok) // 3600)
 		return (
-			"Đã %d tiếng chưa kéo được đơn Pancake nào về%s. Danh sách có thể thiếu."
+			"Đã %d tiếng chưa kéo được đơn nào về%s. Danh sách có thể thiếu."
 			% (gio, (" (lần cuối lúc " + str(t.get("ok_luc_nao") or "") + ")") if t.get("ok_luc_nao") else "")
 		)
 	return ""

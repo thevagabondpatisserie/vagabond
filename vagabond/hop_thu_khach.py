@@ -862,6 +862,13 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	return {"ok": 1, "tin": d.name, "loi": ""}
 
 
+def _tra_loi_cuoi(ht):
+	"""Lúc tiệm trả lời khách gần nhất (Sales, Trang, Pancake hay trợ lý tự gửi); tin hệ thống tự báo không tính."""
+	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": "Đã gửi",
+		"nguon": ["in", ["Sales", "Trợ lý", "Trang hoặc Pancake"]]}, pluck="luc", order_by="luc desc", limit_page_length=1)
+	return r[0] if r else None
+
+
 def _tinh_du_thao(ht):
 	"""MỘT nơi tính hội thoại còn câu soạn chờ Sales không, và có phải câu nhắn lại khách (v1219)."""
 	cho = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}, pluck="nhac_lai", limit_page_length=0)
@@ -1000,6 +1007,8 @@ def _ds_dong(r, bay_gio_giay):
 	han = _giay(r.get("han_nhan"))
 	r["tt"] = t.trang_thai_dong(dict(r, han_nhan=han), bay_gio_giay)
 	r["tt_chu"], r["tt_mau"] = t.TT_DONG[r["tt"]]
+	# v1335: đã trả lời khách rồi thì nhãn "Trợ lý đã soạn" không còn đúng (câu soạn cũ không bày nữa).
+	r["co_du_thao"] = 1 if cint(r.get("co_du_thao")) and (cint(r.get("cho_tra_loi")) or cint(r.get("cho_nhac"))) else 0
 	r["con"] = t.chu_con_lai(han - bay_gio_giay) if han > bay_gio_giay else "Hết giờ nhắn"
 	r["tin_cuoi_luc"] = str(r.get("tin_cuoi_luc") or "")
 	r["han_nhan"] = str(r.get("han_nhan") or "")
@@ -1053,8 +1062,11 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	sales, xep = str(sales or "")[:2000], "doi" if xep == "doi" else ""
 	# Người đang xem: chat riêng chỉ hiện khi đúng chủ (dk_loc). Đăng nhập hộ thì ra chuỗi rỗng, không thấy chat riêng.
 	nguoi = chat_rieng.nguoi_xem()
+	from vagabond import tim_tin
+
+	don = tim_tin.ht_theo_don(tim)
 	try:
-		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 	except ValueError:
 		frappe.throw("Bộ lọc không hợp lệ.")
 	bat_dau = max(0, cint(bat_dau))
@@ -1068,9 +1080,9 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	g = _giay(bay_gio)
 	dem_tt = {}
 	for ma in t.LOC_TT:
-		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 		dem_tt[ma] = _dem_khach(w, p, gop)
-	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 	dem_kenh = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("h.kenh", w, p, gop):
 		dem_kenh[k] = cint(n)
@@ -1078,19 +1090,19 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	dem_hieu = {"vgb": dem_kenh[""], "so": 0}
 	if any(dem_kenh.get(k) for k in SO.KENH):
 		for ma, loc in SO.LOC_HIEU.items():
-			w, p = t.dk_loc(tt, loc, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
+			w, p = t.dk_loc(tt, loc, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales, don=don)
 			dem_hieu[ma] = _dem_khach(w, p, gop)
 	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
-	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, "", sdt, sales)
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, "", sdt, sales, don=don)
 	dem_loai = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("ifnull(h.loai_chat, '')", w, p, gop):
 		if k:
 			dem_loai[k] = cint(n)
 	dem_sdt = {}
 	for ma in ("", t.SDT_CO, t.SDT_KHONG):
-		w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, ma, sales)
+		w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, ma, sales, don=don)
 		dem_sdt[ma] = _dem_khach(w, p, gop)
-	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt)
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, don=don)
 	dem_sales = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("ifnull(h.sales, '')", w, p, gop):
 		dem_sales[k or t.CHUA_CO_NGUOI] = cint(n)
@@ -1176,9 +1188,11 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
-	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
-		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia", "nhac_lai"], order_by="luc desc",
-		limit_page_length=3)
+	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": ["in", ["Chờ duyệt", "Đã bỏ"]]},
+		fields=["name", "trang_thai", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia", "nhac_lai"], order_by="luc desc",
+		limit_page_length=0)
+	# v1335: câu soạn cho tin đã trả lời xong thì không bày nữa, mỗi lúc chỉ một câu mới nhất.
+	du_thao = t.cau_con_dung(du_thao, _tra_loi_cuoi(ht))
 	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ["in", cac_ht], "chieu": "Nội bộ"},
 		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
 	ten = _ten_nguoi([x.nguoi for x in tin] + [x.nguoi for x in ghi_chu] + [h.sales])
@@ -1702,7 +1716,6 @@ def _form_cai_dat(c):
 def _ket_noi(c):
 	"""Mục Kết nối kênh (v743): công tắc từng kênh và cờ đã khai khoá. Không bao giờ
 	trả chữ của khoá. Chỉ quản trị hệ thống sửa được (như quyền ghi trang Desk)."""
-	from vagabond import cua_don
 	from vagabond.lib import cfg
 
 	s = cfg()
@@ -1712,15 +1725,6 @@ def _ket_noi(c):
 		"sua": 1 if _co(VAI_KET_NOI) else 0,
 		"rieng": _khai_rieng(c) if thay else None,
 		"bat": cint(c.get("bat")),
-		"len_don_erp": cint(c.get("len_don_erp")),
-		"sua_don_pancake": cint(c.get("sua_don_pancake")),
-		# v964: mọi đơn thành đơn đặt trước ERP; Facebook, Instagram chọn nhận tin từ Meta hay Pancake.
-		"don_ve_erp": cint(c.get("don_ve_erp")),
-		# v965: bỏ Pancake, mọi đơn nằm ở sổ đơn ERP từ ngày đã chọn.
-		"bo_pancake": cint(c.get("bo_pancake")),
-		"bo_pancake_tu": str(c.get("bo_pancake_tu") or "")[:10],
-		"bo_pancake_chay": 1 if cua_don.bat() else 0,
-		"pancake_doc_cu": 1 if cua_don.con_doc_cu() else 0,
 		"pancake": [_nguon_pancake(c, k) for k in P.KENH if k != P.RIENG or thay],
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH

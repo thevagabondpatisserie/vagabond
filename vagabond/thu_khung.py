@@ -54,6 +54,7 @@ máy CI tay không. Chỉ `goc_anh()` và `_cac_quay()` hỏi hệ, và đều c
 phương án lùi.
 """
 
+import re
 from html import escape as _h
 
 from vagabond import thu_banner as _bn
@@ -78,7 +79,7 @@ CHU_CHAN = "#333333"
 PHONG = _bn.PHONG
 
 TEN_TIEM = "The Vagabond Pâtisserie"
-HOTLINE = "0931 224 334"
+HOTLINE = "0773 122 743"  # số dự phòng khi Cài đặt trống; nơi dùng gọi hotline()
 WEB = "thevagabondpatisserie.com"
 WEB_DAT_BANH = "thevagabondpatisserie.com"
 HO_TRO_APP = "Cần hỗ trợ về app hãy nhắn quản trị hệ thống, 0901 486 556 (Zalo)."
@@ -226,6 +227,29 @@ def chu_ky(ten, chuc_vu="", lien_he=""):
 	return '<p style="margin:18px 0 0;%s">Trân trọng,<br>%s</p>' % (_chu(14, MUC), "<br>".join(dong))
 
 
+def hotline():
+	"""Số hotline cho khách, MỘT nguồn: ô Số điện thoại ở thẻ Liên hệ của Biên tập web
+	(Vagabond Settings.web_dien_thoai). Ô trống hay chưa đọc được thì dùng HOTLINE.
+
+	Anh Việt 01/01/2027: bỏ số tổng đài cũ. Trước đó số nằm cứng ở chân thư, tin tuyển dụng
+	và dữ liệu cho Google, nên đổi trên web rồi mà ba chỗ này vẫn báo số đã bỏ."""
+	try:
+		from vagabond.lib import cfg_o
+		v = cfg_o("web_dien_thoai")
+	except Exception:
+		return HOTLINE
+	v = v.strip() if isinstance(v, str) else ""
+	return v if 8 <= len(re.sub(r"[^0-9]", "", v)) <= 12 else HOTLINE
+
+
+def hotline_quoc_te():
+	"""Hotline dạng +84773122743 cho dữ liệu có cấu trúc gửi Google. Số 1900, 1800 giữ nguyên."""
+	so = re.sub(r"[^0-9]", "", hotline())
+	if so.startswith("84") and len(so) >= 11:
+		return "+" + so
+	return "+84" + so[1:] if so.startswith("0") else so
+
+
 def _anh(goc, ten):
 	return (goc or "") + "/assets/vagabond/images/thu/" + ten
 
@@ -239,7 +263,7 @@ def _chan(loai, goc_anh, cac_quay):
 		dong.append("<b>%s</b>" % TEN_TIEM)
 		for q in cac_quay or []:
 			dong.append(h(q))
-		dong.append("Hotline %s &middot; %s" % (h(HOTLINE), h(WEB)))
+		dong.append("Hotline %s &middot; %s" % (h(hotline()), h(WEB)))
 		dong.append("Đặt bánh online: %s" % h(WEB_DAT_BANH))
 	elif loai == "ncc":
 		dong.append("<b>CÔNG TY TNHH PATISSERIE VAGABOND</b>")

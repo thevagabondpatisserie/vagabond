@@ -106,7 +106,7 @@ def _gop():
 	la("vận đơn chưa có món thì giữ món của đơn gốc", [m["ma"] for m in t.gop_van_don([dict(r)], [vd1])[0]["mon"]], ["M1"])
 
 
-@ca("v1160 khách đổi bánh sau khi đặt: đơn web, đơn chat trên màn Đơn hàng hiện món của vận đơn, không hiện món lúc khách gửi")
+@ca("v1160 khách đổi bánh sau khi đặt: đơn web, đơn chat trên màn Đơn hàng Madeleine hiện món của vận đơn, không hiện món lúc khách gửi")
 def _doi_banh():
 	for nguon in ("web", "chat"):
 		goc = t.dong(nguon, "91003", "2026-12-28", "Khách C", [{"ma": "M1", "ten": "Bánh cũ", "sl": 1}, {"ma": "PK", "ten": "Dĩa", "sl": 3}], pancake_id="P3")

@@ -416,21 +416,6 @@ def _khoa_cua_ma(ma):
 	return ra
 
 
-def _co_ma_pancake(ds):
-	"""Chỉ giữ món Pancake có mã (thiếu mã thì cả đơn bị từ chối lúc gửi)."""
-	from vagabond import don_hang
-	from vagabond.lib import cfg, key
-
-	try:
-		c = cfg()
-		k = key(c, "pancake_api_key")
-	except Exception:
-		return ds
-	if not k or not c.pancake_shop_id:
-		return ds
-	return [u for u in ds if don_hang._uuid_tu_ma(c, k, u["ma"])]
-
-
 def _ds(v):
 	try:
 		return [str(x)[:40] for x in (json.loads(v) if isinstance(v, str) else (v or []))][:40]
@@ -465,7 +450,7 @@ def goi_y_dat_truoc(ma=None, bo=None):
 		limit_page_length=0, ignore_permissions=True)}
 	uv = {m: u for m, u in uv.items() if m not in set(ds_bo)}
 	ds = xep_goi_y(gio, uv, _cap_duyet(), cd["ly_do_nhom"], _hom_nay(), mua_cung_dem(_snap_moi()), cd["toi_da"], nhom)
-	ra["mon"] = [{k: u.get(k) for k in ("ma", "ten", "anh", "gia", "ly_do_vn", "ly_do_en", "ghim")} for u in _co_ma_pancake(ds)]
+	ra["mon"] = [{k: u.get(k) for k in ("ma", "ten", "anh", "gia", "ly_do_vn", "ly_do_en", "ghim")} for u in ds]
 	return ra
 
 

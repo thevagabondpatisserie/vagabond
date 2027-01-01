@@ -25,10 +25,11 @@ từ các món tương tự đang bán.
 Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 """
 
+import datetime
 import json
 import re
 
-from vagabond import size_mon
+from vagabond import an_toan_mon, size_mon
 from vagabond.bo_loc_luu import dk_sql
 
 # ------------------------------------------------------------ phần thuần
@@ -57,6 +58,9 @@ VAI_DUYET = VAI_NHAN_VIEC | {"System Manager", "AP Giám đốc", "Giám đốc"
 BUOC_GIA = 5000
 TOI_DA_TEN = 140
 TOI_DA_CHU = 1000
+TOI_DA_VI = 300
+KENH = (("quay", "Tại quầy"), ("web", "Trang đặt bánh"), ("app_giao", "GrabFood, ShopeeFood"))
+O_KHACH = ("cau_vi", "di_ung", "moc_han", "bao_quan", "kenh_ban")
 
 # Mã tin Zalo (kenh_zalo.TIN). Một mã một bộ phận.
 TIN_CHO = "kt_mon_moi_cho"
@@ -115,7 +119,35 @@ def chuan_phieu(d):
 		"anh": _gon(d.get("anh"), 300),
 		"thanh_phan": "; ".join(size_mon.tach_thanh_phan(d.get("thanh_phan")))[:TOI_DA_CHU],
 	}
+	ngay = _gon(d.get("ngay_ban"), 10)
+	if ngay:
+		try:
+			sach["ngay_ban"] = datetime.date.fromisoformat(ngay)
+		except ValueError:
+			loi.append("Chọn lại ngày mở bán.")
+	else:
+		sach["ngay_ban"] = None
+	# Phần khách đọc: không bắt buộc. Đủ thì hệ thống tự đưa bánh lên web đúng ngày mở bán (mon_moi_web.py).
+	sach["cau_vi"] = _gon(d.get("cau_vi"), TOI_DA_VI)
+	sach["anh_web"] = 1 if str(d.get("anh_web") or "0") not in ("0", "false", "False") and sach["anh"] else 0
+	try:
+		sach.update(an_toan_mon.chuan_xac_nhan(d))
+	except ValueError as e:
+		loi.append(str(e))
+	sach["kenh_ban"] = chuan_kenh(d.get("kenh_ban"))
 	return sach, loi
+
+
+def chuan_kenh(s):
+	"""THUẦN: các kênh bán món này. Trống, hoặc đủ mọi kênh, là bán mọi kênh."""
+	co = {x.strip() for x in str(s or "").split(",")}
+	ra = [k for k, _t in KENH if k in co]
+	return "" if len(ra) == len(KENH) else ",".join(ra)
+
+
+def ban_o(kenh_ban, kenh):
+	"""THUẦN: món có bán ở kênh này không."""
+	return not (kenh_ban or "").strip() or kenh in kenh_ban.split(",")
 
 
 def quy_cach_gon(dong):
@@ -458,12 +490,17 @@ def _cho_man(doc, vai=None):
 		"name": doc.name, "ten_mon": doc.ten_mon, "nhom": doc.nhom, "quy_cach": doc.quy_cach or "",
 		"gia_ban": cint(doc.gia_ban), "gia_goi_y": cint(doc.gia_goi_y), "anh": doc.anh or "",
 		"cac_size": size, "gop": gop, "nhac": [] if gop else size_mon.nhac_gia([x for x in size if x["k"] is not None]),
-		"thanh_phan": doc.thanh_phan or "", "mo_ta": doc.mo_ta or "", "trang_thai": doc.trang_thai,
+		"thanh_phan": doc.thanh_phan or "", "mo_ta": doc.mo_ta or "", "ngay_ban": str(doc.get("ngay_ban") or ""), "trang_thai": doc.trang_thai,
 		"mau": MAU_TT.get(doc.trang_thai, "xam"), "ly_do_tra": doc.ly_do_tra or "", "ma_mon": doc.ma_mon or "",
 		"nguoi_de_xuat": _ten(doc.nguoi_de_xuat), "nguoi_duyet": _ten(doc.nguoi_duyet),
 		"ngay_gui": str(doc.ngay_gui or "")[:16], "ngay_duyet": str(doc.ngay_duyet or "")[:16],
 		"quyen": quyen(doc.trang_thai, la_duyet(vai), cua_toi),
+		"han_gio": cint(doc.get("han_gio")), "anh_web": cint(doc.get("anh_web")),
 	}
+	d.update({o: doc.get(o) or "" for o in O_KHACH})
+	if doc.trang_thai == TT_XONG and (la_duyet(vai) or cua_toi):
+		from vagabond import mon_moi
+		d["the_mon"] = mon_moi._the_dang_ghim(doc.ten_mon) or ""
 	if d["quyen"]["duyet"]:
 		d.update(_du_kien(doc.nhom, len(size)))
 	return d
@@ -484,11 +521,33 @@ def _du_kien(nhom, so_ma=1):
 def cai_dat():
 	_kiem_dang_nhap()
 	return {"nhom": _nhom_ban_ra(), "la_duyet": 1 if la_duyet() else 0, "trang_thai": list(TRANG_THAI),
-		"size": size_mon.khuon()}
+		"size": size_mon.khuon(), "kenh": [{"ma": a, "ten": b} for a, b in KENH], "an_toan": danh_muc_khach()}
+
+
+def danh_muc_khach():
+	"""Lựa chọn dị ứng, hạn dùng, bảo quản của an_toan_mon, bỏ phần Khác."""
+	dm = an_toan_mon.danh_muc()
+	return {"di_ung": dm["di_ung"], "moc": dm["moc"], "bao_quan": dm["bao_quan"], "gio": dm["chang"][0]["chip"]}
+
+
+def _an_toan_goi_y(giong, thanh_phan):
+	"""Dị ứng đoán theo tên thành phần; hạn dùng, bảo quản chép của món cùng nhóm giống nhất đã khai. Chỉ là gợi ý, người lập bấm mới nhận."""
+	tp = {g for x in size_mon.tach_thanh_phan(thanh_phan) for g in an_toan_mon.goi_y_di_ung_nl(x)}
+	ra = {"di_ung": [m for m in an_toan_mon.MA_DI_UNG if m in tp], "mon": None}
+	cua = {x["ma"]: m["ten"] for m in giong for x in m["sizes"]}
+	if cua and an_toan_mon._co_o(an_toan_mon.O_AN_TOAN):
+		co = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(cua)], an_toan_mon.O_AN_TOAN: ["is", "set"]}, fields=["name"] + [o for o in (an_toan_mon.O_AN_TOAN, an_toan_mon.O_GIO) if an_toan_mon._co_o(o)], limit_page_length=0)}
+		for ma, ten in cua.items():
+			tt = an_toan_mon.doc_o(co[ma].get(an_toan_mon.O_AN_TOAN)) if ma in co else {}
+			gio = an_toan_mon.gio_chinh(co[ma], tt) if tt else None
+			if gio and tt["moc"] and tt["bao_quan"] and an_toan_mon.KHAC not in (tt["moc"], tt["bao_quan"]):
+				ra["mon"] = {"ten": ten, "moc_han": tt["moc"], "bao_quan": tt["bao_quan"], "han_gio": gio}
+				break
+	return ra
 
 
 @frappe.whitelist()
-def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0):
+def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0, thanh_phan=None):
 	"""Mọi gợi ý của phiếu đang soạn, đọc từ các món đang bán: nhóm nên chọn, món tương tự
 	kèm size và giá, size nhóm này hay bán, giá từng size, size đã có mã, thành phần hay
 	dùng, và câu nhắc soát giá. het=1: trả đủ món cùng nhóm cho ô chọn món tương tự."""
@@ -523,6 +582,7 @@ def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0):
 		"size_ten": {"k": k_ten, "ngan": size_mon.ngan(k_ten)} if k_ten else None,
 		"thanh_phan": size_mon.thanh_phan_hay_dung(tp),
 		"nhac": size_mon.nhac_gia(dong),
+		"an_toan": _an_toan_goi_y(giong, thanh_phan),
 	}
 
 
@@ -616,6 +676,8 @@ def gui(du_lieu=None, name=None):
 			_kiem_nhom(p["nhom"])
 		except frappe.ValidationError as e:
 			loi.append(str(e))
+	if p.get("ngay_ban") and p["ngay_ban"] < getdate():
+		loi.append("Ngày mở bán đã qua. Chọn lại từ hôm nay trở đi.")
 	mon = _mon_ban() if not loi else []
 	if not loi:
 		co = _da_co(p["ten_mon"], mon)
@@ -694,6 +756,8 @@ def duyet(name, nhom=None, tien_to=None):
 	for ma_tin in tin_da_duyet(_bo_phan_nguoi(doc.nguoi_de_xuat)):
 		_bao_bo_phan(ma_tin, "thong_bao", "Món mới đã có mã", dong_tin_xong(p, ma_ten, _ten(doc.nguoi_de_xuat)),
 			"dxm_xong:%s:%s" % (doc.name, ma_tin), doc.name)
+	from vagabond import mon_moi
+	mon_moi.phat_an_toan(doc)
 	ra = _cho_man(doc)
 	ra["vua_tao"] = cac
 	return ra
@@ -750,6 +814,12 @@ def viec(vai, nguoi=None):
 			"%s · %s · %s" % (r.ten_mon or "", r.nhom or "", _ten(r.nguoi_de_xuat)), str(r.modified)[:10], False)
 		d["ben_cho"] = "Kế toán" if r.trang_thai == TT_CHO else ""
 		ra.append(d)
+	# Việc mở bán món mới của đúng người này (mon_moi.py), bấm là mở thẻ món.
+	from vagabond import mon_moi
+	for t, v, ten in mon_moi.viec_cua(nguoi):
+		d = vtd.dong_viec("de_xuat_mon", v.name, ten, t.tieu_de, str(v.han), v.han < getdate())
+		d["the_mon"] = t.name
+		ra.append(d)
 	return ra
 
 
@@ -758,4 +828,5 @@ def co_viec(nguoi, vai):
 	không mang vai bán hàng)."""
 	if la_nhan_viec(set(vai or ())):
 		return True
-	return bool(frappe.db.exists(DT, {"trang_thai": TT_TRA, "nguoi_de_xuat": nguoi}))
+	from vagabond import mon_moi
+	return bool(frappe.db.exists(DT, {"trang_thai": TT_TRA, "nguoi_de_xuat": nguoi})) or bool(mon_moi.viec_cua(nguoi))

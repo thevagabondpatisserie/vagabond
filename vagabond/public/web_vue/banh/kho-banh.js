@@ -2248,7 +2248,8 @@ export function taoKho(moiTruong) {
   /* v678: chep (chép vào bộ nhớ tạm) đọc lúc gọi, để bộ kiểm cấp được. */
   const goiBan = taoGoiBan({t, doc, ghi, luuTru, ngauNhien, hen, huyHen, toast, napQuay,
     timKiem: moiTruong.timKiem || (() => ''), chep: s => (moiTruong.chep ? moiTruong.chep(s) : (typeof navigator !== 'undefined'
-      && navigator.clipboard ? navigator.clipboard.writeText(s) : null))}, S);
+      && navigator.clipboard ? navigator.clipboard.writeText(s) : null)),
+    ua: moiTruong.ua, diToi: u => (moiTruong.diToi ? moiTruong.diToi(u) : (typeof window !== 'undefined' ? window.location.assign(u) : null))}, S);
 
   return {S, T, goiBan, picked, slotOk, firstOk, ngayDangChon, slotDangChon, gioHopLe, daChot, hienTomTat, nhanNgayDangChon, chotDon, veHomNay,
     ngayRail, ngayRailDatTruoc, lichNhan, ngayCuoiDatTruoc, homNayBiChan, khungRail, pick, pickSlot, nhanRefill, doiLich, mocGioNhan, ghiChuDatTruoc, ghiChuGio, fixSlot,

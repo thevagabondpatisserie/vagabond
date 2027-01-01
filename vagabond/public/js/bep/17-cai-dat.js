@@ -49,7 +49,7 @@ function cdVe() {
     (cdData.diem || []).map(function (d) {
       var on = cdGhiSo.indexOf(d.ma) >= 0;
       return cdDong('cdgs', d, on, d.ma === 'SALES'
-        ? 'Đơn online Pancake và các sàn'
+        ? 'Đơn đặt trước và các sàn'
         : 'Bill bán tại quầy');
     }).join('') + '</div>';
 
@@ -2214,9 +2214,7 @@ function dmVeXem() {
       '<div style="font-size:13.5px;color:#374151;margin-top:2px">' + h(dmVuaTao.ten) + '</div>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(dmVuaTao.nhom) + ' · ' + h(dmVuaTao.dvt) +
       (dmVuaTao.gia_ban ? ' · ' + money(dmVuaTao.gia_ban) + ' đ' : ' · chưa có giá bán') + '</div>' +
-      '<button class="btn gh" id="dmPan" style="margin-top:10px">🔄 Đồng bộ mã này sang Pancake</button>' +
-      '<div id="dmPanBao" style="font-size:13px;color:#374151;margin-top:7px;line-height:1.5"></div>' +
-      /* v644 (anh Việt duyệt 07/11/2026): ERP tạo mã, đồng bộ Pancake, rồi Đưa lên web. */
+      /* v1350: ERP là gốc của danh mục. Tạo mã xong là bán được ở mọi màn, chỉ còn bước Đưa lên web. */
       '<button class="btn gh" id="dmWeb" style="margin-top:10px">Đưa lên web</button>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.5">Tạo thẻ bánh trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật. Giá, tồn vẫn lấy từ ERP.</div>' +
       '<div id="dmWebBao" style="font-size:13px;color:#374151;margin-top:7px;line-height:1.5"></div></div>';
@@ -2257,17 +2255,10 @@ function dmVeXem() {
         }).join('') + dmLyDoHtml(k) + '</div>';
     }
   }
-  /* ---------- Tim mot ma CU de day sang Pancake ----------
-
-     Truoc ban nay, nut day chi hien cho dung cai ma vua tao trong phien do
-     (bien dmVuaTao). Tai lai trang la mat, nen khong co duong nao day mot ma
-     cu. Uyen tao ma hom truoc, hom sau muon day thi chiu.
-
-     May chu da co san danh_muc.gan_day tu lau nhung khong man nao goi. Nay
-     noi vao day, kem o tim va phan trang. */
+  /* Tìm một mã đã có để đưa lên web hay sửa thông tin mua: thẻ "Vừa mở xong" ở trên mất khi tải lại trang. */
   html += '<div class="card" style="padding:14px;margin-top:12px">' +
     '<div style="font-weight:800;font-size:14px">Tìm mã cũ</div>' +
-    '<div style="font-size:13px;color:#6b7280;margin-top:2px">Để đẩy sang Pancake, hoặc sửa thông tin mua của bao bì. Gõ mã hoặc tên món. Bỏ trống thì hiện mã mới mở gần đây.</div>' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:2px">Để đưa lên web, hoặc sửa thông tin mua của bao bì. Gõ mã hoặc tên món. Bỏ trống thì hiện mã mới mở gần đây.</div>' +
     '<input id="dmTimMa" data-otim="1" class="inp" style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit;margin-top:8px" placeholder="Ví dụ BAWC00148 hoặc Very Cherry" value="' + h(dmTimTu) + '">' +
     '<div id="dmTimKq" style="margin-top:8px"></div></div>';
 
@@ -2285,8 +2276,6 @@ function dmVeXem() {
     dmTimChay();
   }
 
-  var np = document.getElementById('dmPan');
-  if (np) np.onclick = function () { dmDayMot(dmVuaTao.ma, np, 0); };
   var nw = document.getElementById('dmWeb');
   if (nw) nw.onclick = function () { dmWebMot(dmVuaTao.ma, nw, 'dmWebBao'); };
 }
@@ -2343,9 +2332,8 @@ async function dmWebMot(ma, nut, idBao) {
   if (nut) { nut.disabled = !loi; nut.textContent = loi ? (nut.id === 'dmWeb' ? 'Đưa lên web' : 'Lên web') : 'Đã đưa lên web'; }
 }
 
-/* Tim ma de day sang Pancake. May chu chot co `day_duoc`, man nay chi ve
-   lai: ma ngung dung hay khong phai hang ban thi van hien de nguoi ta biet
-   no ton tai, nhung khong co nut day. */
+/* Máy chủ chốt cờ `ban_duoc`: mã ngừng dùng hay không phải hàng bán vẫn hiện để người ta biết nó tồn tại,
+   nhưng không có nút Lên web. */
 var dmTimLuot = 0;
 async function dmTimChay(trang) {
   var luot = ++dmTimLuot;
@@ -2373,16 +2361,14 @@ async function dmTimChay(trang) {
     /* v671 (Minh Vũ 18/11/2026, ảnh chụp combo bánh bò): lớp "sm", "ghost" không có
        trong app nên ba nút bung to, chồng lệch nhau. Nay một hàng nút cỡ 44 điểm nằm
        dưới tên món; mã chưa có giá bán thì nói ngay, không hiện nút Lên web (máy chủ
-       chặn), chỉ còn Đẩy và Kiểm lại cho Pancake. */
+       chặn). */
     var coGia = Number(x.standard_rate || 0) > 0;
     var kieuNut = 'style="width:auto;min-height:44px;padding:0 16px;margin:0;font-size:14px;border-radius:12px"';
-    var nut = x.day_duoc
-      ? '<button class="btn" data-dmday="' + h(x.name) + '" ' + kieuNut + '>Đẩy</button>' +
-        '<button class="btn gh" data-dmkiem="' + h(x.name) + '" ' + kieuNut + '>Kiểm lại</button>' +
-        (x.web || !coGia ? '' : '<button class="btn gh" data-dmweb="' + h(x.name) + '" ' + kieuNut + '>Lên web</button>')
+    var nut = x.ban_duoc
+      ? (x.web || !coGia ? '' : '<button class="btn gh" data-dmweb="' + h(x.name) + '" ' + kieuNut + '>Lên web</button>')
       : '<span style="font-size:13px;color:#98a2b3">Ngừng dùng hoặc không phải hàng bán</span>';
     if (dmCai && dmCai.tao_duoc && dmCai.bao_bi && x.item_group === dmCai.bao_bi.nhom && !Number(x.disabled)) {
-      nut = '<button class="btn gh" data-dmbb="' + h(x.name) + '" ' + kieuNut + '>Sửa thông tin mua</button>' + (x.day_duoc ? nut : '');
+      nut = '<button class="btn gh" data-dmbb="' + h(x.name) + '" ' + kieuNut + '>Sửa thông tin mua</button>' + (x.ban_duoc ? nut : '');
     }
     return '<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:' +
       (i ? '1px solid #eef0f4' : 'none') + '">' + anhMon(x.image) +
@@ -2391,7 +2377,6 @@ async function dmTimChay(trang) {
       '<div style="font-size:13px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(x.item_name || '') + '</div>' +
       '<div style="font-size:13px;margin-top:2px">' + dmChuWeb(x.web) + '</div>' +
       (coGia ? '' : '<div style="font-size:13px;color:#b45309;margin-top:2px">Chưa có giá bán: nhờ kế toán đặt giá ở hồ sơ món rồi mới đưa lên web được.</div>') +
-      '<div id="dmBao_' + h(x.name) + '" style="font-size:13px;color:#374151;margin-top:2px"></div>' +
       '<div id="dmWebBao_' + h(x.name) + '" style="font-size:13px;color:#374151;margin-top:2px"></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + nut + '</div>' +
       '</div></div>';
@@ -2406,72 +2391,12 @@ async function dmTimChay(trang) {
   var sa = document.getElementById('dmSau');
   if (sa) sa.onclick = function () { dmTimChay(dmTimTrang + 1); };
 
-  Array.prototype.forEach.call(o.querySelectorAll('[data-dmday]'), function (b) {
-    b.onclick = function () { dmDayMot(b.getAttribute('data-dmday'), b, 0); };
-  });
   Array.prototype.forEach.call(o.querySelectorAll('[data-dmbb]'), function (b) {
     b.onclick = function () { bbSua(b.getAttribute('data-dmbb')); };
-  });
-  Array.prototype.forEach.call(o.querySelectorAll('[data-dmkiem]'), function (b) {
-    b.onclick = function () { dmKiemMot(b.getAttribute('data-dmkiem'), b); };
   });
   Array.prototype.forEach.call(o.querySelectorAll('[data-dmweb]'), function (b) {
     b.onclick = function () { var ma = b.getAttribute('data-dmweb'); dmWebMot(ma, b, 'dmWebBao_' + ma); };
   });
-}
-
-function dmBaoMot(ma, chu, mau) {
-  var ds = [document.getElementById('dmBao_' + ma)];
-  if (dmVuaTao && dmVuaTao.ma === ma) ds.push(document.getElementById('dmPanBao'));
-  ds.forEach(function (e) { if (e) { e.textContent = chu; e.style.color = mau || '#374151'; } });
-}
-
-/* Mau theo trang thai may chu tra ve. Do danh cho hai truong hop CAN NGUOI
-   NGO TOI: xung dot nhieu ma trung, va chua ro ket qua. Chua ro KHONG duoc
-   to xanh, va tuyet doi khong duoc tu bam day lai. */
-function dmMauTrangThai(tt) {
-  if (tt === 'da_tao' || tt === 'da_co') return '#15803d';
-  if (tt === 'xung_dot' || tt === 'chua_ro') return '#b3261e';
-  if (tt === 'thieu_gia' || tt === 'dang_cho') return '#b45309';
-  return '#374151';
-}
-
-function dmNutSau(ma, nut, tt) {
-  if (!nut) return;
-  var day = tt === 'loi' || tt === 'chua_co' || tt === 'thieu_gia';
-  nut.disabled = tt === 'da_tao' || tt === 'da_co';
-  nut.textContent = nut.disabled ? 'Đã có' : (day ? (nut.id === 'dmPan' ? 'Đồng bộ mã này sang Pancake' : 'Đẩy') : 'Kiểm lại');
-  nut.onclick = day ? function () { dmDayMot(ma, nut, 0); } : function () { dmKiemMot(ma, nut); };
-}
-
-async function dmDayMot(ma, nut, choGia0) {
-  if (nut) { nut.disabled = true; nut.textContent = 'Đang gửi yêu cầu...'; }
-  dmBaoMot(ma, 'Đang gửi yêu cầu sang Pancake...', '#6b7280');
-  var r = null;
-  try {
-    r = await api('vagabond.danh_muc.day_sang_pancake', { item_code: ma, cho_phep_gia_0: choGia0 ? 1 : 0 });
-    if (r && r.trang_thai === 'thieu_gia' && !choGia0) {
-      var dongY = await confirmSheet('Đẩy mã với giá 0 đồng?', 'Mã ' + ma + ' sẽ được bán với giá 0 đồng trên Pancake. Anh chị xác nhận đây là giá cố ý?', 'Đồng ý giá 0', true);
-      if (dongY) r = await api('vagabond.danh_muc.day_sang_pancake', { item_code: ma, cho_phep_gia_0: 1 });
-    }
-  } catch (e) {
-    r = {trang_thai: 'chua_ro', thong_bao: 'Chưa xác minh được yêu cầu. Bấm Kiểm lại, không gửi thêm.'};
-  }
-  dmBaoMot(ma, (r && r.thong_bao) || 'Chưa xác minh được kết quả.', dmMauTrangThai(r && r.trang_thai));
-  dmNutSau(ma, nut, r && r.trang_thai);
-}
-
-async function dmKiemMot(ma, nut) {
-  if (nut) nut.disabled = true;
-  dmBaoMot(ma, 'Đang kiểm bên Pancake...', '#6b7280');
-  var r;
-  try {
-    r = await api('vagabond.danh_muc.kiem_ma_tren_pancake', { item_code: ma });
-  } catch (e) {
-    r = {trang_thai: 'chua_ro', thong_bao: 'Chưa kiểm được. Bấm Kiểm lại sau, không gửi thêm.'};
-  }
-  dmBaoMot(ma, (r && r.thong_bao) || 'Chưa xác minh được.', dmMauTrangThai(r && r.trang_thai));
-  dmNutSau(ma, nut, r && r.trang_thai);
 }
 
 async function dmTao() {
@@ -2854,7 +2779,7 @@ async function scrNhapSaoKe() {
     return;
   }
   var ds = (tk && tk.ds) || [];
-  if (!skTk && ds.length) skTk = ds[0].ma;
+  /* v1333: không chọn sẵn tài khoản nào. Tệp có số tài khoản thì máy tự nhận, không thì người dùng chọn. */
   var dang = ds.filter(function (x) { return x.ma === skTk; })[0];
 
   var html =
@@ -2931,8 +2856,8 @@ function spkSoPhu(p) {
   if (!p) return '';
   var du = p.so_thieu + p.so_thua === 0;
   var html = '<div class="card" style="padding:13px 15px">' +
-    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : 'Chưa kiểm được')),
-      p.can ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
+    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : (du ? 'Giao dịch đã đủ' : 'Chưa kiểm được'))),
+      p.can || (du && !p.kiem_duoc && p.cuoi != null) ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
     spkHang('Số dư đầu kỳ', p.dau) + spkHang('Tiền vào', p.vao, '#047857') + spkHang('Tiền ra', p.ra, '#b3261e') + spkHang('Số dư cuối kỳ', p.cuoi) +
     (p.lech_can ? spkNho('Đầu kỳ cộng vào trừ ra lệch số dư cuối ' + money(Math.abs(p.lech_can)) + ' đ. Vui lòng tải lại sổ phụ đủ kỳ.', '#b3261e') : '') +
     (p.dut || []).slice(0, 2).map(function (d) { return spkNho('Ngày ' + dmy(d.ngay) + ' số dư không nối tiếp, lệch ' + money(Math.abs(d.lech)) + ' đ: ' + h(d.noi_dung), '#b3261e'); }).join('') +
@@ -3251,101 +3176,6 @@ async function scrThongBao() {
       busy(false);
       baoTin((e && e.message) || 'Chưa gửi được.', 'Lỗi');
     }
-  };
-}
-
-/* ===== Cai dat: trang dat banh web (anh Viet 03/09/2026) =====
-
-*"Minh Vu da import hinh anh moi len tren pancake nhung ben web khong tu
-map hinh do ve. Em co the cho anh 1 nut cai dat web ben trong phan he cai
-dat va co nut nhan dong bo de ban ay tu nhan sau khi cai cac thu ben
-pancake de dong bo ve duoc khong?"*
-
-Man nay chi co MOT viec: bam "Dong bo tu Pancake". May chu keo ca danh muc
-Pancake ve mot luot, xoa bo nho dem nua tieng cua moi ma dang len web, ghi
-lai anh vao bang mua vu va bang kiem banh hom nay. Ket qua hien thang ra
-bang loi, va giu lai lam "lan cuoi" cho lan mo sau.
-
-Quan trong nhat la danh sach "Pancake KHONG co anh": do la viec con phai
-lam BEN PANCAKE, khong phai loi cua web. Truoc day khong ai biet ma nao
-thieu, chi thay web trong. */
-
-async function scrCaiDatWeb() {
-  frame('Trang đặt bánh web', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
-  var t = {};
-  try { t = await api('vagabond.web_dong_bo.tinh_hinh', {}); }
-  catch (e) {
-    frame('Trang đặt bánh web', '<div class="emp"><div class="e1">⚠️</div><div>' +
-      h((e && e.message) || 'Không đọc được.') + '</div></div>');
-    return;
-  }
-  var so = t.so_ma || {};
-
-  function hang(nhan, gt, phu) {
-    return '<div style="display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid #f2f4f7">' +
-      '<div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:#101828">' + h(nhan) + '</div>' +
-      (phu ? '<div style="font-size:12px;color:#8a90a0;margin-top:2px;line-height:1.5">' + h(phu) + '</div>' : '') +
-      '</div><div style="flex:none;font-size:15px;font-weight:700;color:#0f766e">' + h(String(gt)) + '</div></div>';
-  }
-  function ketQua(kq) {
-    if (!kq) return '<div style="font-size:12.5px;color:#8a90a0;padding:8px 0">Chưa đồng bộ lần nào.</div>';
-    var s = '<div style="font-size:12.5px;color:#475467;line-height:1.7;padding:6px 0">' +
-      '<b>' + h(kq.luc || '') + '</b> · ' + h(kq.boi || '') + '<br>' +
-      'Pancake có <b>' + h(String(kq.so_ma_pancake || 0)) + '</b> mã, web đang lên <b>' + h(String(kq.tong_len_web || 0)) + '</b> mã.<br>' +
-      'Đổi ảnh: mùa vụ <b>' + h(String(kq.doi_anh_mua_vu || 0)) + '</b>, hôm nay <b>' + h(String(kq.doi_anh_hom_nay || 0)) + '</b>. ' +
-      'Gán ảnh cho món chưa có: <b>' + h(String((kq.gan_anh_mon || []).length)) + '</b>.' +
-      '</div>';
-    var thieu = kq.thieu_anh_tren_pancake || [];
-    if (thieu.length) {
-      s += '<div style="margin-top:6px;padding:9px 11px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;font-size:12.5px;color:#92400e;line-height:1.6">' +
-        '<b>' + thieu.length + ' mã đang lên web mà Pancake chưa có ảnh.</b> Đây là việc bên Pancake, thêm ảnh xong bấm đồng bộ lại.<br>' +
-        '<span style="font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-word">' + h(thieu.join(', ')) + '</span></div>';
-    } else {
-      s += '<div style="margin-top:6px;font-size:12.5px;color:#0f766e">Mọi mã đang lên web đều có ảnh bên Pancake.</div>';
-    }
-    if ((kq.loi_gan_anh || []).length) {
-      s += '<div style="margin-top:6px;font-size:12.5px;color:#b3261e">Không tải được ảnh cho: ' + h(kq.loi_gan_anh.join(', ')) + '</div>';
-    }
-    return s;
-  }
-
-  var html =
-    '<div class="sec">Web đang lên gì</div><div class="card" style="padding:4px 15px 8px">' +
-    hang('In season', so.mua_vu || 0, 'Hàng mùa vụ đang chạy') +
-    hang('Tại quầy', so.quay || 0, 'Bánh còn trên tủ hai quầy, lấy từ bảng kiểm kho') +
-    hang('Có sẵn hôm nay', so.hom_nay || 0, 'Bảng kiểm bánh ngày của bếp') +
-    hang('Đặt bánh trước', so.dat_truoc || 0, 'Bánh ổ còn đủ decor') +
-    '</div>' +
-    (t.co_khoa ? '' :
-      '<div style="margin:10px 12px 0;padding:10px 12px;border-radius:10px;background:#fef3f2;border:1px solid #fecdca;font-size:13px;color:#b3261e">' +
-      'Chưa điền khoá Pancake trong Cài đặt, nút đồng bộ sẽ không chạy.</div>') +
-    '<div style="padding:12px 12px 4px">' +
-    '<button class="btn" id="cwDongBo" style="margin:0;width:100%"' + (t.co_khoa ? '' : ' disabled') + '>🔄 Đồng bộ ảnh và mô tả từ Pancake</button>' +
-    '<div style="font-size:12px;color:#8a90a0;margin:8px 2px 0;line-height:1.55">Bấm sau khi đổi ảnh hay mô tả bên Pancake. ' +
-    'Web đổi ngay sau khi xong, không phải chờ nửa tiếng. Món bên Next đã có ảnh thì máy không ghi đè.</div>' +
-    '</div>' +
-    '<div class="sec">Lần đồng bộ gần nhất</div><div class="card" id="cwKq" style="padding:8px 15px 12px">' + ketQua(t.lan_cuoi) + '</div>' +
-    '<div style="text-align:center;color:#a0a6b4;font-size:11.5px;padding:8px 16px 4px;line-height:1.6">' +
-    'Ảnh khách thấy trên web là ảnh bên Pancake. Bảng kiểm bánh và màn tính tiền dùng ảnh trong danh mục Next, ' +
-    'muốn đổi ảnh ở đó thì vào Danh mục sản phẩm.</div>';
-
-  frame('Trang đặt bánh web', html);
-  var nut = document.getElementById('cwDongBo');
-  if (nut) nut.onclick = async function () {
-    nut.disabled = true;
-    nut.textContent = '⏳ Đang kéo danh mục Pancake...';
-    var kq;
-    try { kq = await api('vagabond.web_dong_bo.dong_bo', {}); }
-    catch (e) {
-      nut.disabled = false;
-      nut.textContent = '🔄 Đồng bộ ảnh và mô tả từ Pancake';
-      return toast((e && e.message) || 'Chưa đồng bộ được, thử lại.', 5000);
-    }
-    nut.disabled = false;
-    nut.textContent = '🔄 Đồng bộ ảnh và mô tả từ Pancake';
-    var o = document.getElementById('cwKq');
-    if (o) o.innerHTML = ketQua(kq);
-    toast('Đã đồng bộ. Mở lại trang web là thấy ảnh mới.', 4000);
   };
 }
 

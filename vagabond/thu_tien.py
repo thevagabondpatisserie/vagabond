@@ -1408,12 +1408,14 @@ def phieu_thu_nhap(cac_si=None, chi_ma_gd=True, cong_ty=None):
 	tep = {p.name: ds_tep_unc(o_unc[p.name], url_unc_that(
 		p.name, [r for u in o_unc[p.name] for r in file_theo_url.get(u, [])])) for p in cac_pe}
 	gd = _gd_theo_so([p.reference_no for p in cac_pe])
+	from vagabond import bo_sao_ke_thu as bst
+	# Hơn 3.000 phiếu nháp mà hỏi từng phiếu thì riêng chỗ này mất gần 2 giây mỗi lần mở Công nợ (31/12/2026).
+	co_bo = bst.co_bo(ten)
 	ra = []
 	for p in cac_pe:
 		g = gd.get((p.reference_no or "").strip())
 		ok, ly_do = xac_minh_tien_ve(dict(p), g, (g or {}).get("tk", ""), (g or {}).get("cty", ""))
-		from vagabond import bo_sao_ke_thu as bst
-		bo_thu = bst.thong_tin(p.name)
+		bo_thu = bst.thong_tin(p.name) if p.name in co_bo else None
 		if bo_thu:
 			ok, ly_do, g = bool(bo_thu['ok']), bo_thu['ly_do'], bo_thu['g']
 		ra.append({

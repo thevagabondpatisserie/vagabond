@@ -131,41 +131,11 @@ def _():
 # ------------------------------------------------------ BA: mau in song ngu
 
 
-@ca("mẫu in: không còn dấu gạch chéo ngăn tiếng Việt với tiếng Anh")
+@ca("mẫu in: nhãn song ngữ của khuôn chung: tiếng Việt trước, tiếng Anh in nghiêng, hai chấm chỉ ở tiếng Việt, không gạch chéo")
 def _():
-	t = _mau_in()
-	than = t.split("</style>")[1]
-	for xau in ("/ Payment", "/ Voucher", "/ Vendor", "/ Customer", "/ Tax ID",
-	            "/ Account", "/ Bank name", "/ Description", "/ Amount",
-	            "/ Total", "/ Less advance", "/ Remaining", "/ Remarks",
-	            "/ PAYMENT VOUCHER"):
-		dung("bỏ hết %s" % xau, xau not in than)
+	from vagabond import mau_giay as mg
 
-
-@ca("mẫu in: có nhãn song ngữ dùng chung, tiếng Anh xuống dòng và in nghiêng")
-def _():
-	t = _mau_in()
-	dung("có macro dùng chung", '{%- macro sn(vi, en) -%}' in t)
-	dung("tiếng Anh nằm trong thẻ riêng", '<span class="en">{{ en }}</span>' in t)
-	css = t.split("</style>")[0]
-	dung("thẻ đó xuống dòng", ".apv .en" in css and "display:block" in css)
-	dung("và in nghiêng", "font-style:italic" in css)
-
-
-@ca("mẫu in: mọi nhãn song ngữ đều đi qua macro, không ai gõ tay nữa")
-def _():
-	t = _mau_in()
-	than = t.split("</style>")[1]
-	la("số nhãn đi qua macro", than.count("sn(") >= 28, True)
-	dung("không còn <br> ghép hai thứ tiếng ở tiêu đề bảng",
-	     "<br>Invoice date" not in than and "<br>Full name" not in than
-	     and "<br>Remark" not in than)
-
-
-@ca("mẫu in: nhãn tiếng Việt giữ dấu hai chấm, tiếng Anh thì không")
-def _():
-	# Dat dau hai cham o dong tieng Viet thoi, de dong tieng Anh doc ra la mot
-	# cum danh tu chu khong phai mot nhan thu hai.
-	t = _mau_in()
-	dung("nhãn Việt có hai chấm", 'sn("Số chứng từ:", "Voucher no.")' in t)
-	dung("nhãn Anh không có hai chấm", '"Voucher no.:"' not in t)
+	la("có hai chấm", mg.nhan("Số chứng từ", "Voucher no.", True), "Số chứng từ: <i>Voucher no.</i>")
+	la("đầu cột không hai chấm", mg.nhan("Số tiền", "Amount"), "Số tiền <i>Amount</i>")
+	dung("tiếng Anh in nghiêng", "font-style:italic" in mg.CSS.split(".vgb-g i{")[1][:90])
+	dung("mẫu chứng từ đi qua khuôn chung", "vgb_giay_chi_tien(" in _mau_in() and " / " not in _mau_in().split("vgb_giay_chi_tien(")[1])

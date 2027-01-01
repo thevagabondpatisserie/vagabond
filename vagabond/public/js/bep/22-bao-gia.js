@@ -631,7 +631,7 @@ function bgXemTruocHien(html, tieuDe) {
     '<!doctype html><html lang="vi"><meta charset="utf-8">' +
     '<style>html,body{margin:0;background:#5a5a5a}' +
     '.to{width:210mm;min-height:297mm;margin:0 auto;background:#fff;' +
-    'padding:11mm 9mm;box-sizing:border-box}</style>' +
+    'padding:15mm;box-sizing:border-box}</style>' +
     '<div class="to">' + html + '</div></html>';
 
   var kh = document.createElement('div');

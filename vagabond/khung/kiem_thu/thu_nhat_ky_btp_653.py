@@ -135,7 +135,6 @@ def _moi_cua():
 		cua.bang["KB-2026-08-16"] = BangLuu(ngay="2026-08-16", dong=[_tao_dong(ma_hang="BAWC00123", ten_banh="Kankin")])
 		with cua, BangBTP(cua.btp.dong, nguoi=nguoi) as b, _vao(
 				um.patch.object(btp, "_co_that", lambda *a: True), um.patch.object(btp, "_tra_anh_ten", lambda *a: ("Tên", "")),
-				um.patch.object(btp, "cfg", lambda: {}), um.patch.object(btp, "key", lambda *a: "k"),
 				um.patch.object(btp, "getdate", lambda *a: __import__("datetime").date(2026, 8, 15)),
 				um.patch.object(frappe, "cache", lambda: Doi(delete_value=lambda *a: None), create=True),
 				um.patch.object(frappe, "get_all", lambda *a, **k: [{"name": "KB-2026-08-15", "ngay": "2026-08-15", "tinh_trang": "Dang ban"}], create=True),

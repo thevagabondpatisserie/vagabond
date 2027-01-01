@@ -52,6 +52,9 @@ class Kho:
 	def get_value(self, bang, ten, cot, **k):
 		return 1 if bang == "User" else (self.dong.get(ten) or {}).get(cot)
 
+	def exists(self, bang, ten):
+		return ten if (bang, ten) in getattr(self, "phieu", ()) else None
+
 	def get_single_value(self, bang, cot, **k):
 		return self.cd.get(cot)
 
@@ -341,7 +344,7 @@ def T_xong():
 	return {"trang_thai": T.XONG, "kin": "", "gui_luc": None}
 
 
-@ca("v1192 chọn tin: chủ đã trả lời, tin trước lúc bật, chỉ thả cảm xúc, nhắn chính mình đều không thành việc; tin chỉ để biết thì ẩn và xoá nội dung")
+@ca("v1192 chọn tin: chủ đã trả lời, tin trước lúc bật, chỉ thả cảm xúc, nhắn chính mình đều không thành việc; tin chỉ để biết thì ẩn khỏi màn, giữ tới khi chủ đáp (v1358)")
 def _():
 	for ten_ca, tin in (("chủ trả lời sau cùng", [_tin("m1", "hỏi"), _tin("m2", "đáp", 100, ra=1)]), ("trước lúc bật", [_tin("m1", "cũ", 7200)]),
 			("thả cảm xúc", [_tin("m2", "đáp", 200, ra=1), _tin("m3", "", 100, attachments=[{"type": "reaction"}])])):
@@ -358,7 +361,10 @@ def _():
 	kho.ai = ['{"muc": "de_biet", "tom_tat": "cảm ơn"}']
 	with _gia(kho):
 		Z.quet()
-		la("để biết", (Z.cho_man()["ds"], kho.dong[ten]["kin"], kho.chuong, kho.viec.count("ai")), ([], "", [], 1))
+		la("để biết", (Z.cho_man()["ds"], kho.dong[ten]["trang_thai"], kho.chuong, kho.viec.count("ai")), ([], T.CHUA_DAP, [], 1))
+		_cuoc(kho, [_tin("m1", BI_MAT), _tin("m2", "Ok em", 10, ra=1)], doi="2")
+		Z.quet()
+		la("chủ đáp thì xoá nội dung", (kho.dong[ten]["trang_thai"], kho.dong[ten]["kin"]), (T.XONG, ""))
 	kho, ten = _san_sang()
 	with _gia(kho):
 		Z.quet()

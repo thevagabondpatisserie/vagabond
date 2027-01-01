@@ -77,6 +77,9 @@ function gan(ma, k) { Array.prototype.forEach.call(tai.body.querySelectorAll('[d
   nut('Điểm').click();
   kq.nhieu = { mo: mo(), ten: bang.ten, so: bang.muc.length, chon: bang.chon, kieu: bang.kieu, nhan: bang.muc[2].label };
   bang.cb(bang.muc[4]); kq.nhieu.bam = bam.slice();
+  /* v1327: chip khai data-lcgdu thì bảng chọn hiện tên đầy đủ, chip vẫn chữ gọn. */
+  var chipGon = o('Điểm').querySelector('[data-diem="d1"]'); chipGon.setAttribute('data-lcgdu', 'Điểm giả 1 tên đầy đủ'); nut('Điểm').click();
+  kq.ten_du = [bang.muc.filter(function (x) { return x.label === 'Điểm giả 1 tên đầy đủ'; }).length, chu(chipGon)];
   bang = null;
 
   var on2 = '<div>' + chip('data-a="1"', 'Trễ giao', true) + chip('data-a="2"', 'Có ghi chú', true) + chip('data-a="3"', 'Mới', false) + '</div>';

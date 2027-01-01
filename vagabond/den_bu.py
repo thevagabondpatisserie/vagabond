@@ -108,7 +108,7 @@ def xem_don(q=None):
 			"chua_cai": 0 if km else 1})
 	if not hd:
 		return {"ok": 0, "muc": muc, "ds_ly_do": list(LY_DO),
-			"ly_do": "Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn Pancake." if q else ""}
+			"ly_do": "Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn." if q else ""}
 	cap = _ma_da_cap(hd.name)
 	kh = zk._ho_so(hd.customer) if hd.customer else {}
 	return {
@@ -135,7 +135,7 @@ def cap_ma(q=None, muc=None, ly_do=None, ghi_chu=None):
 	zk._dam_bao()
 	hd = _hoa_don(q)
 	if not hd:
-		frappe.throw("Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn Pancake.")
+		frappe.throw("Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn.")
 	if zk._la_khach_gop(hd.customer):
 		frappe.throw("Đơn này là khách lẻ chưa có số điện thoại, không gắn được mã riêng. Gắn khách cho hoá đơn trước.")
 	# Khoá dòng hoá đơn để hai quản lý bấm cùng lúc không ra hai mã.

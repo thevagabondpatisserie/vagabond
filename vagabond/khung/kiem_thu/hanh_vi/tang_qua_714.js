@@ -1,4 +1,4 @@
-/* v714 (anh Việt 04/12/2026): màn Tặng quà khách VIP. Ba nút trên từng thẻ (Lên đơn Pancake, Sao chép đơn
+/* v714 (anh Việt 04/12/2026): màn Tặng quà khách VIP. Ba nút trên từng thẻ (Lên đơn tặng, Sao chép đơn
  * tặng, Huỷ tặng), chip trạng thái đơn trên từng dòng (Chờ lên đơn, Đã lên đơn, Đã nhận, Đã huỷ, Chưa có SĐT
  * riêng), màn Lên đơn tặng xếp theo trang đặt bánh, và chuỗi sao chép rồi lên đơn.
  *
@@ -71,7 +71,7 @@ function appMoi(khoChung) {
     if (m === 'vagabond.tang_qua.danh_muc') return Promise.resolve(DM);
     if (m === 'vagabond.tang_qua.chi_tiet') return Promise.resolve(JSON.parse(JSON.stringify(CHI_TIET[a.ma])));
     if (m === 'vagabond.tang_qua.luu') return Promise.resolve({ ma: a.ma || 'TQV-GIA-MOI', ten_khach: 'x' });
-    if (m === 'vagabond.tang_qua_don.len_don') return Promise.resolve({ ok: 1, ma_don: '90099', loi_nhan: 'Đã lên đơn 90099 trên Pancake.' });
+    if (m === 'vagabond.tang_qua_don.len_don') return Promise.resolve({ ok: 1, ma_don: '90099', loi_nhan: 'Đã lên đơn 90099 trong sổ đơn.' });
     if (m === 'vagabond.tang_qua_don.huy_tang') return Promise.resolve({ ok: 1, loi_nhan: 'Đã huỷ tặng và huỷ đơn 90002 trên Pancake.' });
     return Promise.resolve({});
   };
@@ -148,7 +148,7 @@ const NO_NEN = [];
     kq.mo_lai = { so_nhap: ds.length, loai: (ds[0] || {}).loai, man: cuoi(b2).t, ten: b2.chay('(tq.form || {}).ten_khach || ""'),
       dia_chi: b2.chay('(tq.form || {}).dia_chi || ""'), mon: b2.chay('((tq.form || {}).mon || []).length') };
   }
-  /* 3. Bấm Lên đơn Pancake khi còn thiếu người nhận: không gọi máy chủ, nói rõ thiếu gì. */
+  /* 3. Bấm Lên đơn tặng khi còn thiếu người nhận: không gọi máy chủ, nói rõ thiếu gì. */
   a.goi.length = 0;
   bamNut(a, '#tqLenDonNgay'); await nghi();
   kq.thieu = { goi: ten(a), bao: a.chay('window.TOAST').slice(-1)[0] || '' };
@@ -172,7 +172,7 @@ const NO_NEN = [];
   a = await moDs(); a.chay('window.TRA_LOI = null;'); a.goi.length = 0;
   bamNut(a, '[data-tqhuy="TQV-GIA-1"]'); await nghi();
   kq.huy_thoi = ten(a);
-  /* 7. Lên đơn Pancake ngay trên dòng một: mở màn Lên đơn tặng của đúng phiếu đó. */
+  /* 7. Lên đơn tặng ngay trên dòng một: mở màn Lên đơn tặng của đúng phiếu đó. */
   a = await moDs(); a.goi.length = 0;
   bamNut(a, '[data-tqlen="TQV-GIA-1"]'); await nghi();
   kq.len_dong = { man: cuoi(a).t, goi: a.goi.filter(x => x.m === 'vagabond.tang_qua.chi_tiet').map(x => x.a.ma), ten: a.chay('tq.form.ten_khach') };

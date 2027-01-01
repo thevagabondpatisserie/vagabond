@@ -11,6 +11,7 @@ Phần đọc hệ thống ở giay_bep.py. Ca kiểm thu_giay_bo_1095.py.
 """
 import re
 
+from vagabond.can_ba_lan_thuan import LUAT, SO_LAN, chu_lan, la_vo
 from vagabond.giay_bep_thuan import (
 	_GOI_IN, CAC_SIZE, CHUA_KHAI_BEP, _css_can_me, bung_ycsx, don_vi_in, e, kem_anh, la_dem_cai, mo_cong_thuc,
 	la_btp_can, la_thanh_pham, so_vn, sap_ycsx, ten_dong_in, ten_gon,
@@ -115,9 +116,23 @@ def soan_bo(mon, btp, bom_cai, bom_cua):
 	return sorted(bo.values(), key=lambda b: (thu_tu_bep(b["bep"]), 0 if b["chung"] else 1, b["ten"].lower()))
 
 
+def ngung_can(cac_bo, lan):
+	"""Bán thành phẩm đã đủ SO_LAN lần cân thì bỏ khỏi bộ (anh Việt 01/01/2027: "đã xong rồi thì đừng cho in nữa"). lan: {mã: số lần đã cân}.
+	Mousse, cheesecake đủ rồi còn một khối gọn ("gon") chỉ ghi số cái, vì số đó đi vào BTP sẵn của Kiểm bánh. Bộ không còn gì thì bỏ. THUẦN."""
+	ra = []
+	for b in cac_bo:
+		for x in b["rap"] + b["khoi"]:
+			x["dong"] = [dict(d, du_can=1) if lan.get(d["ma"], 0) >= SO_LAN else d for d in x["dong"]]
+		khoi = [dict(k, lan=lan.get(k["ma"], 0), gon=1 if lan.get(k["ma"], 0) >= SO_LAN else 0) for k in b["khoi"]]
+		khoi = [k for k in khoi if not k["gon"] or la_vo(k["ten"])]
+		if b["rap"] or khoi:
+			ra.append(dict(b, khoi=khoi))
+	return ra
+
+
 # ---------- Chia tờ ----------
 # Chiều cao tính bằng px màn hình (96 điểm một inch) của CSS bên dưới, khổ A4 trừ lề, chừa một ít cho phông chữ lệch.
-CAO_TO, CAO_DAU, CAO_KHOI, CAO_KET, CAO_DONG, CAO_DONG_HAI = 1045, 150, 60, 66, 23, 36
+CAO_TO, CAO_DAU, CAO_KHOI, CAO_KET, CAO_DONG, CAO_DONG_HAI, CAO_GON = 1045, 166, 60, 66, 23, 36, 76
 
 
 def _cao_dong(chu, rong):
@@ -129,6 +144,8 @@ def _cao_rap(r):
 
 
 def _cao_khoi(k):
+	if k.get("gon"):
+		return CAO_GON + (16 if len(k["cho"]) > 1 else 0)
 	return CAO_KHOI + CAO_KET + CAO_DONG + (16 if len(k["cho"]) > 1 else 0) + sum(
 		_cao_dong(ten_gon(d["ten"]) + ("x" * 22 if la_ma_btp(d["ma"]) else ""), 46) for d in k["dong"])
 
@@ -149,7 +166,7 @@ def chia_to(bo):
 		cao, i = CAO_DAU, 0
 		while i < len(cho):
 			loai, k, c = cho[i]
-			du = loai == "rap" or not any(d["ma"] in con_lai and d["ma"] != k["ma"] for d in k["dong"])
+			du = loai == "rap" or k.get("gon") or not any(d["ma"] in con_lai and d["ma"] != k["ma"] for d in k["dong"])
 			# Khối cao hơn cả tờ, hay công thức gọi vòng: vẫn phải in, đứng đầu một tờ.
 			if (du and cao + c <= CAO_TO) or (i == 0 and not to[-1]):
 				to[-1].append((loai, k))
@@ -177,6 +194,7 @@ _CSS_BO = """
 .td { display:flex; align-items:center; gap:8px; font-size:12pt; line-height:1.15; margin-bottom:3px; }
 .ch { border:2px solid #1d2324; border-radius:13px; min-width:25px; height:25px; line-height:21px; text-align:center; font-weight:800; font-size:11.5pt; flex:none; }
 .mm { font-family:"DejaVu Sans Mono",monospace; font-size:10pt; font-weight:700; }
+.ln { border:2px solid #1d2324; padding:0 6px; font-size:10.5pt; font-weight:800; white-space:nowrap; flex:none; }
 .can { margin-left:auto; font-size:10pt; font-weight:600; white-space:nowrap; }
 .cho { font-size:9pt; line-height:16px; }
 .b td { border:1px solid #1d2324; height:22px; padding:0 6px; font-size:9.6pt; line-height:1.15; }
@@ -189,13 +207,15 @@ _CSS_BO = """
 .cs td { border:1px solid #1d2324; border-top:0; height:34px; font-size:8.6pt; padding:2px 5px; vertical-align:top; }
 .dvr { float:right; color:#4a5455; font-size:8.5pt; font-weight:400; }
 """
-_PHONG = 'font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" fill="#fff"'
+# Tờ số cái in chung với phiếu rời: giữ lề giấy của phiếu rời.
+CSS_SO_CAI = _CSS_BO.replace("@page { size:A4; margin:8mm 9mm; }", "")
+_PHONG = 'font-family="Vagabond Giay Web,Be Vietnam Pro,Noto Sans,Arial,sans-serif" fill="#fff"'
 
 
 def _dai(b, i, n, ngay):
 	"""Dải đen đầu tờ bằng hình SVG vì trình duyệt bỏ màu nền khi in."""
 	ten = b["ten"].upper()
-	co = min(44, int(610 / max(1, len(ten)) / 0.66))
+	co = min(44, int(610 / max(1, len(ten)) / 0.72))
 	tren = "CÂN MỘT LẦN CHO NHIỀU BÁNH" if b["chung"] else "BỘ BÁNH" if b["rap"] else "PHẦN %s LÀM CHO BÁNH" % b["bep"].upper()
 	return ('<svg class="dai" viewBox="0 0 1000 92" role="img" aria-label="%s"><rect width="1000" height="92" fill="#000"/>'
 		'<text x="18" y="30" %s font-size="21" font-weight="600">%s</text><text x="18" y="76" %s font-size="%d" font-weight="800">%s</text>'
@@ -226,6 +246,8 @@ def _dv(d):
 
 def _lay_o(d, b, noi, to):
 	"""Chữ chỉ chỗ lấy một dòng nguyên liệu, đứng ở tờ to của bộ b. THUẦN."""
+	if d.get("du_can"):
+		return "đủ 3 lần cân, làm theo công thức"
 	if d["ma"] not in noi:
 		if la_ma_btp(d["ma"]) and la_dem_cai(d.get("dvt")):
 			return "lấy sẵn trong tủ"
@@ -264,26 +286,37 @@ def _o_ra_cai():
 		'<td>Size %s<span class="dvr">cái</span></td>' % z for z in CAC_SIZE)
 
 
+def _khoi_gon(k):
+	return ('<div class="khoi"><div class="td"><span class="ch">%s</span><b>%s</b><span class="mm">%s</span><span class="can">Đã đủ %d lần cân, chỉ ghi số cái</span></div>%s%s</div>') % (
+		k["chu"], e(ten_gon(k["ten"])), e(k["ma"]), SO_LAN, _cho(k), _o_ra_cai())
+
+
+def _cho(k):
+	return '<div class="cho">Cho: %s</div>' % e(", ".join(k["cho"])) if len(k["cho"]) > 1 else ""
+
+
 def _khoi_btp(k, b, noi):
+	if k.get("gon"):
+		return _khoi_gon(k)
 	ra = ""
 	for i, (d, ten) in enumerate(zip(k["dong"], ten_dong_in(k["dong"]))):
 		phu = "" if d.get("nhom") else _lay_o(d, b, noi, k["to"])
 		dv, note = "cái" if d.get("nhom") else e(_dv(d)), (d.get("note") or "").strip()
 		ra += '<tr><td class="stt">%d</td><td>%s%s</td><td class="cu">%s %s</td><td><span class="dvr">%s</span></td><td><small>%s</small></td></tr>' % (
 			i + 1, "&#8627; " * int(d.get("cap") or 0) + e(ten), " <small>(%s)</small>" % e(phu) if phu not in ("", "kho") else "", _luong(d["sl"]), dv, dv, e(note))
-	return ('<div class="khoi"><div class="td"><span class="ch">%s</span><b>%s</b><span class="mm">%s</span><span class="can">Hôm nay cần: %s</span></div>%s'
+	return ('<div class="khoi"><div class="td"><span class="ch">%s</span><b>%s</b><span class="mm">%s</span><span class="ln">%s</span><span class="can">Hôm nay cần: %s</span></div>%s'
 		'<table class="b"><tr><th style="width:4%%">#</th><th>Nguyên liệu</th><th style="width:16%%">Công thức 1 mẻ</th><th style="width:18%%">Cân lấy ra thật</th><th style="width:20%%">Ghi chú</th></tr>%s'
 		'<tr><td class="stt">+</td><td></td><td></td><td><span class="dvr">gram</span></td><td></td></tr></table>'
 		'<table class="kq"><tr><td style="width:20%%">Làm mấy mẻ<span class="dvr">mẻ</span></td><td style="width:26%%">Phần bỏ đi<span class="dvr">gram</span></td>'
-		'<td class="sao">★ Phần dùng được%s<span class="dvr">gram</span></td></tr></table>%s</div>') % (
-		k["chu"], e(ten_gon(k["ten"])), e(k["ma"]), _can(k),
-		'<div class="cho">Cho: %s</div>' % e(", ".join(k["cho"])) if len(k["cho"]) > 1 else "", ra,
+		'<td class="sao">★ Phần dùng được, BỎ TRỐNG LÀ PHẢI CÂN LẠI%s<span class="dvr">gram</span></td></tr></table>%s</div>') % (
+		k["chu"], e(ten_gon(k["ten"])), e(k["ma"]), chu_lan(k.get("lan")), _can(k), _cho(k), ra,
 		" <small>(công thức 1 mẻ ra %s gram)</small>" % _luong(k["me"]) if k["me"] > 0 else "", _o_ra_cai())
 
 
 _TEN_NGAY = ('<table class="tg"><tr><td style="width:30%">Ngày làm: &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td>'
 	'<td>Người cân:</td><td>Bếp trưởng kiểm:</td></tr></table>')
-_CACH = ('<div class="cach"><b>Cách điền:</b> cân lúc lấy ra, kể cả phần sẽ bỏ. Nhiều mẻ thì ghi tổng và ghi số mẻ. Bán thành phẩm còn sẵn trong tủ '
+_CACH = ('<div class="cach"><b>%s Hệ thống lấy số trung bình, món đủ rồi không in ở đây nữa.</b></div>' % LUAT +
+	'<div class="cach"><b>Cách điền:</b> cân lúc lấy ra, kể cả phần sẽ bỏ. Nhiều mẻ thì ghi tổng và ghi số mẻ. Bán thành phẩm còn sẵn trong tủ '
 	'thì gạch chéo cả mục đó. Ô ★ chỉ ghi gram, số cái ghi vào ô đúng size.%s</div>')
 
 
@@ -302,6 +335,16 @@ def html_bo(cac_bo, ngay, bep=""):
 				"".join(_khoi_rap(k, b, noi) if loai == "rap" else _khoi_btp(k, b, noi) for loai, k in khoi))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bộ giấy cân theo bánh, nhận %s</title><style>%s%s</style></head><body>%s%s</body></html>'
 		% (e(ngay), _css_can_me(), _CSS_BO, than, _GOI_IN), so)
+
+
+SO_CAI_MOI_TO = 11
+
+
+def trang_so_cai(ds):
+	"""Các tờ chỉ ghi số cái của mousse, cheesecake đã đủ lần cân, in kèm phiếu rời. ds: [{ma, ten}]. THUẦN."""
+	return ['<div class="trang"><div class="dau"><h1>PHIẾU CÂN MẺ: CHỈ GHI SỐ CÁI</h1></div>%s<div class="cach"><b>Các món này đã đủ %d lần cân, không cân gram nữa.</b> '
+		'Đóng khuôn xong thì đếm số cái ghi vào đúng size. Món không làm thì gạch chéo.</div>%s</div>' % (_TEN_NGAY, SO_LAN, "".join(
+			_khoi_gon(dict(x, chu=chu_muc(i + j), cho=[])) for j, x in enumerate(ds[i:i + SO_CAI_MOI_TO]))) for i in range(0, len(ds), SO_CAI_MOI_TO)]
 
 
 def tom_tat_bo(cac_mon, cac_bo):

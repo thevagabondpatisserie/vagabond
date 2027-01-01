@@ -396,7 +396,7 @@ def _nut_tay():
 			V.dong_bo_pancake("2026-12-16")
 			dung("phải ném", False)
 		except _LockTimeoutError as e:
-			dung("câu nói việc cần làm", "chờ khoảng 1 phút" in str(e) and "vagabond_van_don_pancake" not in str(e))
+			dung("câu nói việc cần làm", "Chờ khoảng 1 phút rồi bấm Kéo đơn lại" in str(e) and "vagabond_van_don_pancake" not in str(e))
 
 
 # ------------------------------------------------------------ lượt đọc site qua GitHub

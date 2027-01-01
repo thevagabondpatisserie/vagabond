@@ -66,7 +66,12 @@ import frappe
 #
 # Khong co gang bat het moi truong hop cua RFC. Chi can bat dung nhung cai
 # Frappe se tu choi, va bat duoc cai da gap: thieu dau cham o phan mien.
-RE_EMAIL = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,}$")
+#
+# v1350: phần trước @ theo đúng khuôn Frappe: dấu chấm không đứng đầu, đứng cuối hay đi liền nhau. Khách gõ "a.b.@c.vn"
+# lọt qua khuôn cũ rồi bị Frappe từ chối, cả đơn không vào được doanh thu.
+_CHU = r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+_KHUC = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+RE_EMAIL = re.compile(r"^" + _CHU + r"(?:\." + _CHU + r")*@(?:" + _KHUC + r"\.)+[A-Za-z]{2,}$")
 
 # Dang `Ten Nguoi Gui <dia chi@mien.com>`. Day la dang HOP LE theo RFC 5322
 # va la dang may tu dien vao cac o he thong. Boc phan trong ngoac nhon ra

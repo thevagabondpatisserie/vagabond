@@ -108,7 +108,7 @@ function napApp() {
   vm.runInContext(doc('01-khung-app.js'), g, { filename: '01-khung-app.js' });
   vm.runInContext(doc('15-khuon-danh-sach.js'), g, { filename: '15-khuon-danh-sach.js' });
   /* Phần giao hàng nằm ở 12-van-don.js, có ca riêng (mot_man_don_hang_1090.js). */
-  vm.runInContext('var VD_HANG_XE = [], VD_GOI_XE = {}; function isSales() { return true; } function vdTuLamMoi() {} function vdBatViTri() {} function vdCoTheoDoi() { return false; } function vdDauXn() { return []; } function vdCanGoi() { return false; } function vdKhoiXn() { return ""; } function vdChipXn() { return ""; } ' +
+  vm.runInContext('var VD_HANG_XE = [], VD_GOI_XE = {}; function isSales() { return true; } function vdTuLamMoi() {} function vdBatViTri() {} function vdCoTheoDoi() { return false; } function vdDauXn() { return []; } function vdCanGoi() { return false; } function vdKhoiXn() { return ""; } function vdChipXn() { return ""; } function vdNhay() { return ""; } ' +
     /var VD_GC_MAU = .*/.exec(doc('12-van-don.js'))[0] + ['vdGcHang', 'vdSoLuong', 'vdSl', 'vdGcKem', 'vdGcBanh', 'vdGcDau', 'vdGcCuoi', 'vdGcDu'].map(function (x) { return layHam(doc('12-van-don.js'), x); }).join('\n'), g);
   vm.runInContext(doc('63-don-dat-truoc.js'), g, { filename: '63-don-dat-truoc.js' });
   vm.runInContext('hasRole = function () { return true; };', g);
@@ -136,7 +136,7 @@ async function chuanBi(a) {
 }
 
 (async function () {
-  console.log('#793 hành vi: màn Đơn hàng, số còn phải làm (nạp cả màn)');
+  console.log('#793 hành vi: màn Đơn hàng Madeleine, số còn phải làm (nạp cả màn)');
   var a = napApp();
   vm.runInContext('S.user = "sales@vi-du.test";', a.g);
   await a.g.reset(a.g.scrHome);

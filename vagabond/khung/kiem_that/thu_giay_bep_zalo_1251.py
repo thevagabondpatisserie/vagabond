@@ -92,6 +92,39 @@ def _chay(b, goc, ma):
 	la("quá 14 ngày: hết tờ, hết ảnh", (frappe.db.exists(Q.DT, moi[0]), frappe.db.count("File", {"attached_to_name": moi[0]})), (None, 0))
 
 
+@ca("v1355 thật: mở tệp PDF quét nhiều trang bằng PyMuPDF: đủ trang, đúng khúc, trang giống nhau ra cùng ảnh, khoá mật khẩu hay quá nhiều trang thì báo lỗi")
+def _():
+	import pymupdf
+	from PIL import Image
+
+	def pdf(n, **k):
+		with pymupdf.open() as tl:
+			for i in range(n):
+				tl.new_page(width=595, height=842).insert_text((50, 80), "To gia %d" % min(i, 7))
+			return tl.tobytes(**k)
+	b = pdf(9)
+	n, dau, _h = Q._trang_pdf(b, 0)
+	_n, sau, _h = Q._trang_pdf(b, 6)
+	la("số trang, hai khúc", (n, len(dau), len(sau)), (9, 6, 3))
+	la("cạnh dài 2200, đọc lại được", max(Image.open(io.BytesIO(Q._nho_lai(dau[0])[0])).size), 2200)
+	la("trang 8 và 9 giống hệt, trang 7 khác", (sau[1] == sau[2], sau[0] == sau[1]), (True, False))
+	la("không phải PDF", Q._trang_pdf(b"khong phai", 0), (0, [], 0))
+	with pymupdf.open(stream=pdf(3), filetype="pdf") as tl:
+		cay = tl.xref_get_key(tl.pdf_catalog(), "Pages")[1].split()[0]
+		con = tl.xref_get_key(int(cay), "Kids")[1].strip("[]").split("R")
+		tl.xref_set_key(int(cay), "Kids", "[null %sR %sR]" % (con[1], con[2]))
+		hu = tl.tobytes()
+	n, ra, hong = Q._trang_pdf(hu, 0)
+	la("trang đầu hỏng: hai trang sau vẫn mở được", (n, len(ra), hong), (3, 2, 1))
+	for ten, x in (("mật khẩu", pdf(1, encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="chu-gia", user_pw="mo-gia")), ("quá", pdf(Q.TRANG_TEP + 1))):
+		try:
+			Q._trang_pdf(x, 0)
+			loi = ""
+		except ValueError as e:
+			loi = str(e)
+		dung("báo lỗi %s" % ten, ten in loi)
+
+
 def _xem_ghi(ma, ngay, moi, tep_ds, sales, bep, ngoai):
 	dong = lambda ai: [x for x in _la(ai, lambda: chi_btp(ma, lambda: Q.cho(str(ngay))))["dong"] if x["ma"] == ma]  # noqa: E731
 	r = dong(sales)

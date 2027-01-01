@@ -125,6 +125,17 @@ def _cach(ma, o):
 		"ds": [{"k": k, "ten": ten, "mo_ta": g} for k, ten, g in T.THANH_TOAN if k != T.TANG and (k != "the" or D.the_dung())]}
 
 
+def _lich_su_tra(r, o):
+	"""Từng khoản khách đã trả kèm ngày giờ, để đối chiếu nhanh (Loan Anh 01/01/2027). Chỉ đọc."""
+	from vagabond import onepay, the_so_don, thu_ho_quay
+
+	gd = list(o.get("bank_payments") or {})
+	vet = frappe.get_all("Comment", filters={"reference_doctype": cua_don.DT, "reference_name": r.name, "content": ["like", "Ghi khách đã trả %"]},
+		fields=["content as chu", "creation as luc"], order_by="creation asc", limit_page_length=0)
+	return t.lich_su_tra(o, noi_tien_don.gio_ve(gd), onepay.doc_nhat_ky(frappe.db.get_value(cua_don.DT, r.name, the_so_don.O_NK)),
+		thu_ho_quay.da_thu_theo_don([r.name]).get(r.name), [dict(v, luc=str(v.luc)[:16]) for v in vet])
+
+
 def _xem(ma):
 	r, o = _doc(ma)
 	giao = get_datetime(r.giao_luc) if r.giao_luc else None
@@ -134,7 +145,23 @@ def _xem(ma):
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
 		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
-		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "erp": _erp(o), "tra_lai": _tra_lai(o), "cach": _cach(r.name, o)}
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "lan_tra": _lich_su_tra(r, o), "erp": _erp(o), "tra_lai": _tra_lai(o), "cach": _cach(r.name, o)}
+
+
+def diem_lay_moi(pid, snap):
+	"""Ảnh chụp đơn với cửa hàng lấy bánh theo đơn MỚI NHẤT: khách đổi cửa hàng sau khi đặt thì biên nhận không được chỉ khách
+	tới cửa hàng cũ. Ghi địa chỉ thay tên vì tên điểm trong app là tên nội bộ. Đơn chưa vào sổ đơn ERP thì giữ nguyên."""
+	from vagabond.so_don_thuan import diem_theo_dia_chi, diem_theo_ten
+
+	if not snap.get("tu_lay") or not cua_don.la_ma(pid):
+		return snap
+	o, ds = cua_don.doc(pid), _ds_ch()
+	p = t.ra_man(o, None, ds) if o else {}
+	cu = diem_theo_ten(snap.get("diem_lay_ten"), ds) or diem_theo_dia_chi(snap.get("dia_chi"), ds)
+	moi = next((d for d in ds if d["ma"] == p.get("cua_hang")), None)
+	if not p.get("tu_lay") or not cu or not moi or moi["ma"] == cu or not moi["dia_chi"]:
+		return snap
+	return dict(snap, diem_lay_ten=moi["dia_chi"], dia_chi=moi["dia_chi"])
 
 
 @frappe.whitelist()
