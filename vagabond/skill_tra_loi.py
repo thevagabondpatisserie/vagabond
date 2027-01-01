@@ -11,6 +11,7 @@ tl_tu_lieu_moi với trí nhớ khách, không thêm công tắc. Giống từng
 
 import os
 import re
+import unicodedata
 
 from vagabond import goi_y_sales_thuan as G
 
@@ -18,12 +19,16 @@ TEP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skill_tra_loi_kh
 _NHO = {}
 
 
-def skill():
-	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình."""
+# v1384: mục D (cách nói của ngành xa xỉ). Tách được để bộ đề chấm hai bản cạnh nhau.
+MUC_D = "\nD. CÁCH NÓI ĐỂ KHÁCH THÍCH"
+
+
+def skill(bo_d=False):
+	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình. bo_d: bỏ mục D, chỉ bộ đề dùng để so hai bản."""
 	if "chu" not in _NHO:
 		with open(TEP, encoding="utf-8") as f:
 			_NHO["chu"] = f.read().strip()
-	return _NHO["chu"]
+	return _NHO["chu"].split(MUC_D)[0].strip() if bo_d else _NHO["chu"]
 
 
 def cho_goi_y():
@@ -83,6 +88,19 @@ def bo_cau_hen(chu, chu_de=""):
 	return ra, True
 
 
+# ---------------------------------------------------------------- câu thúc ép, khoe khống (mục D)
+# So chữ CÓ dấu: bỏ dấu thì "hạn" thành "hàn", "Minh" thành "mình". Câu nói không có ("không phải mẫu bán
+# chạy nhất") cũng giữ lại cho Sales xem, vì đây là cửa chặn tự gửi chứ không phải cửa xoá câu.
+RE_THUC_EP = re.compile(r"nhanh tay|kẻo (hết|lỡ)|sắp hết|sắp cháy|chỉ còn hôm nay|duy nhất hôm nay|cơ hội cuối|đặt ngay kẻo|"
+	r"bán chạy nhất|best ?seller|ai cũng (chọn|thích|mê)|khách nào cũng|ngon nhất|số (1|một) (sài gòn|việt nam|thành phố)|"
+	r"hơn (hẳn )?(tiệm|chỗ|bên) khác|\bhurry\b|selling fast|last chance|best[- ]selling", re.I)
+
+
+def thuc_ep(chu):
+	"""THUẦN: câu soạn có giục khách, khoe điều không có số liệu hay so với tiệm khác không."""
+	return bool(RE_THUC_EP.search(unicodedata.normalize("NFC", str(chu or ""))))
+
+
 DAI_TOI_DA = 220
 _RE_LINK = re.compile(r"https?://\S+")
 
@@ -97,4 +115,6 @@ def loi_dang(chu, chu_de=""):
 		loi.append("Hỏi dồn %d câu" % gon.count("?"))
 	if bo_cau_hen(chu, chu_de)[1]:
 		loi.append("Câu hẹn suông")
+	if thuc_ep(chu):
+		loi.append("Giục khách hoặc khoe khống")
 	return loi

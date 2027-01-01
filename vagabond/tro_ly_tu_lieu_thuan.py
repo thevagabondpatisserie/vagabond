@@ -16,6 +16,7 @@ Mọi hàm ở đây THUẦN để ca kiểm chạy được trên CI (Python 3.
 
 import datetime
 import re
+import unicodedata
 
 from vagabond import goi_y_sales_thuan as G
 from vagabond import hop_thu_thuan as t
@@ -341,6 +342,13 @@ def _co(chu, cum):
 	return any((" " + G.bo_dau(x) + " ") in kd for x in (cum if isinstance(cum, (list, tuple)) else [cum]))
 
 
+def _co_dau(chu, x):
+	"""Chữ cấm so CÓ dấu, nguyên từ: bỏ dấu thì "Hồ Chí Minh" bị tính là "mình" (bộ đề 01/01/2027)."""
+	def gon(s):
+		return " " + " ".join(re.sub(r"[^\w]+", " ", unicodedata.normalize("NFC", str(s or "")).lower()).split()) + " "
+	return gon(x) in gon(chu)
+
+
 def cham(de, kq):
 	"""Chấm MỘT câu trả lời theo đề. de: {chu_de: [..], can_nguoi: bool|None, phai_co: [[cách viết..]],
 	cam: [..], co_the: bool|None}. kq: kết quả doc_tra_loi_tro_ly. Trả {dat, loi: [..]}."""
@@ -358,7 +366,7 @@ def cham(de, kq):
 		if not _co(chu, cum):
 			loi.append("Thiếu ý: " + (cum[0] if isinstance(cum, (list, tuple)) else cum))
 	for x in de.get("cam") or []:
-		if _co(chu, x):
+		if _co_dau(chu, x):
 			loi.append("Có chữ cấm: " + x)
 	if t.so_tai_khoan_trong(chu):
 		loi.append("Có dãy số giống số tài khoản")

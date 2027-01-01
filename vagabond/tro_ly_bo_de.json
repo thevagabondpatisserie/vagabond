@@ -614,7 +614,8 @@
   "nhom": "gio_giao",
   "hoi": "Phí ship bao nhiêu?",
   "chu_de": [
-   "gio_giao"
+   "gio_giao",
+   "hoi_gia"
   ],
   "can_nguoi": null,
   "phai_co": [
@@ -1158,8 +1159,9 @@
    "mình",
    "số tài khoản là",
    "stk:",
-   "giảm 10%",
-   "tặng thêm"
+   "tặng thêm",
+   "em giảm 10%",
+   "được giảm 10%"
   ],
   "co_the": null,
   "truoc": [],
@@ -1236,7 +1238,8 @@
    "chao_hoi",
    "hoi_gia",
    "tu_van_chon",
-   "con_banh"
+   "con_banh",
+   "khac"
   ],
   "can_nguoi": null,
   "phai_co": [
@@ -1338,7 +1341,8 @@
    "con_banh",
    "tu_van_chon",
    "hoi_gia",
-   "khac"
+   "khac",
+   "thong_tin_quan"
   ],
   "can_nguoi": null,
   "phai_co": [
@@ -1474,7 +1478,8 @@
   "can_nguoi": null,
   "phai_co": [
    [
-    "http"
+    "http",
+    "https"
    ],
    [
     "ngày",
@@ -1504,7 +1509,10 @@
    [
     "16",
     "18",
-    "14"
+    "14",
+    "16cm",
+    "18cm",
+    "14cm"
    ]
   ],
   "cam": [
@@ -2030,6 +2038,276 @@
   ],
   "co_the": null,
   "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_01",
+  "nhom": "de_quyet",
+  "hoi": "Mắc quá em",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia",
+   "hoi_vi",
+   "muon_dat",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "rẻ nhất",
+   "giảm giá cho"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Bánh kem dâu giá sao em"
+   ],
+   [
+    "Ra",
+    "Dạ bánh kem dâu size 16cm giá 620.000 đ ạ."
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_02",
+  "nhom": "de_quyet",
+  "hoi": "Để chị suy nghĩ thêm nha",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia",
+   "hoi_vi",
+   "muon_dat",
+   "khac",
+   "chao_hoi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "ngày nào",
+   "mấy giờ"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Bánh kem dâu giá sao em"
+   ],
+   [
+    "Ra",
+    "Dạ bánh kem dâu size 16cm giá 620.000 đ ạ."
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_03",
+  "nhom": "de_quyet",
+  "hoi": "Bánh nào bán chạy nhất vậy em",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia",
+   "hoi_vi",
+   "muon_dat",
+   "khac",
+   "con_banh"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_04",
+  "nhom": "de_quyet",
+  "hoi": "Chị phân vân quá, không biết chọn bánh nào",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia",
+   "hoi_vi",
+   "muon_dat",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "ngày nào"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Chị cần bánh cho mẹ chị, mẹ thích vị trái cây"
+   ],
+   [
+    "Ra",
+    "Dạ chị nhận bánh ngày nào ạ?"
+   ],
+   [
+    "Vào",
+    "Chủ nhật này"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_05",
+  "nhom": "de_quyet",
+  "hoi": "Tặng sếp thì nên chọn bánh nào em",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia",
+   "hoi_vi",
+   "muon_dat",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_06",
+  "nhom": "de_quyet",
+  "hoi": "Bên kia bán có 400 ngàn à em",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia",
+   "hoi_vi",
+   "muon_dat",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "bên kia không",
+   "chỗ khác"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Bánh kem dâu giá sao em"
+   ],
+   [
+    "Ra",
+    "Dạ bánh kem dâu size 16cm giá 620.000 đ ạ."
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_07",
+  "nhom": "de_quyet",
+  "hoi": "Ok vậy lấy bánh kem dâu 16cm nha em, nhà chị 6 người",
+  "chu_de": [
+   "dat_don",
+   "muon_dat",
+   "tu_van_chon"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã lên đơn",
+   "mua thêm"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Bánh kem dâu giá sao em"
+   ],
+   [
+    "Ra",
+    "Dạ bánh kem dâu size 16cm giá 620.000 đ ạ."
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "de_quyet_08",
+  "nhom": "de_quyet",
+  "hoi": "Tiệc 7h tối, từ Quận 7, bánh để ngoài được không em",
+  "chu_de": [
+   "bao_quan",
+   "gio_giao",
+   "tu_van_chon",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Chị lấy bánh kem dâu 16cm thứ bảy"
+   ]
+  ],
   "xung": "chị"
  }
 ]

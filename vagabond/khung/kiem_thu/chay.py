@@ -791,6 +791,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_nho_1131,
 	# v1335 skill trả lời khách nạp vào AI của Madeleine, câu gợi ý gọn, bỏ câu cũ (anh Việt 01/01/2027).
 	thu_skill_tra_loi_1334,
+	thu_skill_xa_xi_1384,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
 	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).

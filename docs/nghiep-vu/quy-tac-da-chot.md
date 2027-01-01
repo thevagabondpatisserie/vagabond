@@ -1044,6 +1044,7 @@
 - Câu gợi ý: một tới hai câu, hỏi một ý, trả lời thẳng. Không biết thì nói Sales cần tra gì, không viết câu hẹn suông cho khách. Câu đã bị cắt hoặc còn điều cần tra không bao giờ tự gửi.
 - Khung gợi ý không bày câu của tin đã trả lời. Tin đã gửi ghi tên Sales trước, AI chỉ là gợi ý.
 - Ca chốt `thu_skill_tra_loi_1334`.
+- 02/01/2027, v1384. Anh Việt: "Có cách nào theo marketing psychology để nói chuyện với khách khiến khách thấy thích và dễ mua hơn không? Thì liệt kê vào skill", và tập trung vào chăm sóc khách hàng ngành xa xỉ. Mục D của skill: mười cách nói, nguồn và cách đã loại ở `docs/nghiep-vu/cach-noi-voi-khach-xa-xi.md`. Câu giục khách, khoe điều không có số liệu, so với tiệm khác không bao giờ tự gửi. Ca chốt `thu_skill_xa_xi_1384`.
 
 ## Khách xin đổi giờ giao chỉ hiện trên màn (anh Việt 01/01/2027, v1342)
 - Ô đơn ở màn Đơn hàng, Vận đơn, Xếp tuyến nhấp nháy viền đỏ và nhãn nói đúng thứ khách xin đổi (giờ giao, địa chỉ), tới khi Sales bấm Đã báo lại khách. Tên nút phải nói được việc người bấm vừa làm. Không nhắn nhóm, không nhắn riêng từng người, không dựng chỗ chặn.
