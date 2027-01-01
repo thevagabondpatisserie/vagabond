@@ -81,7 +81,7 @@ def cach_tra(ma_tt):
 
 def dong_phieu_dat(p, ma_phi_giao):
 	"""Các dòng và chiết khấu của phiếu đặt từ bản nháp ĐÃ làm sạch và đã gắn giá
-	máy chủ. THUẦN. Tổng lấy từ MỘT nơi tính (hop_thu_thuan.tinh_tong), phiếu đặt
+	máy chủ. THUẦN. Tổng lấy từ MỘT nơi tính (hop_thu_thuan.tong_don), phiếu đặt
 	phải ra đúng số đó (máy chủ so lại sau khi ERPNext tính).
 
 	Trả {dong: [...], giam, tong, phi}."""
@@ -89,7 +89,7 @@ def dong_phieu_dat(p, ma_phi_giao):
 
 	p = p or {}
 	ngay = str(p.get("ngay") or "")[:10]
-	tong = t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)
+	tong = t.tong_don(p)
 	dong = []
 	for x in p.get("mon") or []:
 		sl = int(x.get("sl") or 0)
@@ -347,7 +347,7 @@ def lap_phieu_dat(ma_nhap, p, khach, ten_sales, nguon_chu, cua_hang):
 def _co_phi(p):
 	from vagabond import hop_thu_thuan as t
 
-	return t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)["phi_khach"] > 0
+	return t.tong_don(p)["phi_khach"] > 0
 
 
 def _vnd(x):

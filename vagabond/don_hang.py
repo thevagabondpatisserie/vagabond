@@ -520,25 +520,33 @@ def _khach_web(sdt):
 		return {"da_dat": 0, "xac_thuc": 0}
 
 
-def _gan_giam_pancake(hang, hang_goc, gia, giam):
+def _gan_giam_pancake(hang, hang_goc, gia, giam, rieng=None):
 	"""Đưa giảm giá vào trường cấp dòng mà cửa tạo đơn Pancake thực sự nhận.
 
 	Pancake công bố `discount_each_product` trên OrderItem. Chia theo tỷ lệ
 	thành tiền; khi số giảm không chia hết số lượng thì tách dòng để tổng vẫn
 	đúng từng đồng, thay vì gửi `total_discount` chỉ là trường kết quả đọc ra.
+
+	rieng: {mã: tiền} phần của `giam` chỉ thuộc đúng món đó (combo, combo_don.theo_mon); phần còn lại mới chia cả đơn.
 	"""
+	rieng, phan_rieng = dict(rieng or {}), []
+	for goc in hang_goc:
+		ma = goc["variation_id"]
+		n = max(0, min(int(rieng.get(ma) or 0), int(float(gia.get(ma) or 0)) * int(goc["quantity"])))
+		rieng[ma] = int(rieng.get(ma) or 0) - n
+		phan_rieng.append(n)
 	tong = sum(int(float(gia.get(goc["variation_id"]) or 0)) * int(goc["quantity"])
-		for goc in hang_goc)
-	con_giam, con_tien, ra = int(giam or 0), tong, []
+		for goc in hang_goc) - sum(phan_rieng)
+	con_giam, con_tien, ra = max(0, int(giam or 0) - sum(phan_rieng)), tong, []
 	# v678: dòng giá 0 (dĩa, nĩa tặng kèm) đứng sau mọi dòng có tiền thì con_tien
 	# đã về 0: không chia cho 0, dòng 0 đ không nhận giảm (dòng có tiền cuối cùng
 	# đã nhận đủ phần còn lại vì tỷ lệ của nó là 1).
 	for i, (dong, goc) in enumerate(zip(hang, hang_goc)):
 		sl = int(dong["quantity"])
-		thanh_tien = int(float(gia.get(goc["variation_id"]) or 0)) * sl
+		thanh_tien = int(float(gia.get(goc["variation_id"]) or 0)) * sl - phan_rieng[i]
 		phan = con_giam if i == len(hang) - 1 else (round(con_giam * thanh_tien / con_tien) if con_tien > 0 else 0)
 		phan = max(0, min(phan, thanh_tien))
-		moi_don_vi, du = divmod(phan, sl)
+		moi_don_vi, du = divmod(phan + phan_rieng[i], sl)
 		for so_luong, muc in ((sl - du, moi_don_vi), (du, moi_don_vi + 1)):
 			if so_luong:
 				moi = dict(dong, quantity=so_luong, discount_each_product=muc,

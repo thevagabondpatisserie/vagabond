@@ -15,7 +15,7 @@ import json
 import frappe
 from frappe.utils import flt, get_datetime, now_datetime
 
-from vagabond import cua_don
+from vagabond import combo_don, cua_don
 from vagabond import diem_don
 from vagabond import hop_thu_don as D
 from vagabond import hop_thu_khach as hop_thu
@@ -141,7 +141,7 @@ def _p_moi(du_lieu, p_cu, khach=None):
 	for o in S.O_GIU:
 		if o in p_cu:
 			p.setdefault(o, p_cu[o])
-	return p, loi
+	return combo_don.gan(p, p_cu.get("combo")), loi
 
 
 def _don_ma_cho(d):
@@ -358,14 +358,14 @@ def _cap_nhat_pancake(d, p, don_pc):
 			frappe.throw("Món %s chưa có trong danh mục của ERP nên chưa sửa được đơn. Mở Danh mục kiểm lại mã món." % x["ten"])
 		hang_goc.append({"variation_id": x["ma"], "quantity": x["sl"]})
 		hang.append({"variation_id": vid, "quantity": x["sl"]})
-	tong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)
+	tong = t.tong_don(p)
 	ten_sales = frappe.db.get_value("User", p["sales"], "full_name") or p["sales"]
 	h = D._ht(d.hoi_thoai, ["kenh", "nguon_qc"])
 	ch = {x["ma"]: x for x in pickup.ds()}.get(p["cua_hang"]) or {}
 	body = t.than_don_pancake(p, hang, c.pancake_shop_id, d.name, ten_sales, D.nguon_chu(h),
 		don_hang._ngay_pancake(t.moc_giao(p["ngay"], p["khung_gio"])), c.get("pancake_order_source_id"), cua_hang=ch)
 	if tong["giam"]:
-		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
+		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"], combo_don.theo_mon(p))
 	body = S.than_sua_pancake(body)
 	if cua_don.la_ma(d.don_pancake):
 		body["invoice_info_list"] = D._hoa_don(p, True)

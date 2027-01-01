@@ -3994,7 +3994,7 @@ Mã hàng chỉ mở cho một cái. Tên ghi "set 10 cái", "hộp 6", "combo 4
 6. Bấm [[Lưu combo]]. Ở Tính tiền, combo nằm trong Thêm món, nhóm Combo.
 
 **Lưu ý**
-- Combo cho khách chọn vị chỉ bán ở quầy nên không cấp mã hàng.
+- Combo cho khách chọn vị bán ở quầy và thẻ Tạo đơn của Sales, không cấp mã hàng.
 - Hộp bánh theo mùa, set trà, dịch vụ, khoá học vẫn mở mã như cũ.
 - Mã theo set đã có từ trước vẫn dùng, sửa được.
 
@@ -5568,6 +5568,27 @@ Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi �
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
+
+## Lên đơn có combo ở thẻ Tạo đơn
+Từ khoá: combo, bánh ghép vị, chọn vị, set, giá trọn gói, thêm combo, bỏ combo, Madeleine, sửa đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine hoặc Đơn hàng Madeleine, thẻ Tạo đơn, mục Món | Thêm món, combo |
+
+Khách nhắn đặt combo thì lên đơn như thường. Đơn ghi từng bánh để bếp làm đúng, giá combo hệ thống tự tính.
+
+**Các bước**
+1. Ở mục Món, bấm Thêm món, combo. Combo đang bán đứng đầu danh sách.
+2. Chọn combo, chọn đủ vị khách muốn, bấm [[OK, thêm vào đơn]].
+3. Xem dòng combo dưới danh sách bánh: ghi số tiền đã giảm.
+4. Khách lấy thêm bộ nữa thì thêm combo lần nữa. Khách đổi ý thì bấm [[Bỏ combo]], bánh của combo đó ra khỏi đơn.
+
+**Lưu ý**
+- Dòng combo chữ đỏ là chưa được giảm, có ghi lý do, ví dụ thiếu một miếng. Sửa lại món hoặc bỏ combo thì mới tạo đơn được.
+- Sửa đơn cũ giữ số đã giảm lúc lên đơn, dù combo đã hết hạn.
+- Không thấy combo: combo đang tắt, hết hạn, không mở cho điểm bán SALES, hoặc cần mã duyệt của quản lý. Quản lý xem ở Khuyến mãi - combo.
+- Khách sỉ, hàng tặng và đơn khách tự đặt trên web không thêm combo.
 
 ## Đổi cách trả của đơn đã lên
 Từ khoá: đổi cách trả, lên nhầm cách trả, chọn nhầm tiền mặt, khách đổi ý chuyển khoản, thẻ qua link, không huỷ đơn

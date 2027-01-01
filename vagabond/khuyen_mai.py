@@ -953,6 +953,11 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 @frappe.whitelist()
 def ds_combo(quay=None, nguon=None, tat_ca=0):
 	_kiem_quyen()
+	return {"combo": doc_ds_combo(quay, nguon, tat_ca)}
+
+
+def doc_ds_combo(quay=None, nguon=None, tat_ca=0):
+	"""Danh sách combo, chưa kiểm quyền: bên gọi tự kiểm (màn Khuyến mãi, thẻ Tạo đơn)."""
 	loc = {} if cint(tat_ca) else {"bat": 1}
 	ds = frappe.get_all(
 		"Vagabond Combo",
@@ -1037,7 +1042,7 @@ def ds_combo(quay=None, nguon=None, tat_ca=0):
 		except Exception:
 			o["so_hom_nay"] = 0
 		ra.append(o)
-	return {"combo": ra}
+	return ra
 
 
 @frappe.whitelist()
