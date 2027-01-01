@@ -24,6 +24,10 @@ def _muc_d():
 	dung("lời dặn bỏ mục D", "CÁCH NÓI ĐỂ KHÁCH THÍCH" not in tl.luat({"tl_tu_lieu_moi": 1, "bo_muc_d": 1}, "Zalo", "x"))
 	mau = [d[3:-1] for d in du[len(cu):].split("\n") if d.startswith('- "')]
 	dung("có câu mẫu (%d)" % len(mau), len(mau) >= 6)
+	import re
+	tron = [re.sub(r"<[^>]*>", "", m).lower() for m in mau]
+	la("vị, cách giữ không ghi cứng, phải lấy từ tư liệu", [m for m in tron if re.search(r"trái cây|chocolate|dâu|cà phê|nhẹ|béo|chua|tủ mát|\d", m)], [])
+	la("không hỏi giờ, địa chỉ trước ngày nhận", [m for m in tron if re.search(r"mấy giờ|địa chỉ", m)], [])
 	la("câu mẫu đúng hình dáng skill", [(m, SK.loi_dang(m)) for m in mau if SK.loi_dang(m) or len(m) > 160 or m.count("?") > 1], [])
 
 
