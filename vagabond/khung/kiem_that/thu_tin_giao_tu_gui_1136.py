@@ -49,7 +49,8 @@ def _():
 		_ht2, v2 = _bo(2, khoa, kenh="BE", shipper=None)
 		_ht3, v3 = _bo(3, khoa, tam=1)
 		_ht4, v4 = _bo(4, khoa, trang_thai="Chờ giao", shipper=None)
-		cua_ca = [v1, v2, v3, v4]
+		_ht5, v5 = _bo(5, khoa, ghi_chu="Khách nhận 11h")  # v1353: khách hẹn 11h, chưa gửi từ 8h
+		cua_ca = [v1, v2, v3, v4, v5]
 		xep.clear()
 		with patch.object(TD, "now_datetime", lambda: luc("07:30:00")):
 			la("chưa tới giờ", (khong_nem("quét sớm", lambda: TD.quet_giao(cua_ca)), xep), (0, []))
@@ -71,3 +72,5 @@ def _():
 				"nguon": "Hệ thống", "trang_thai": "Đã gửi", "khoa_gui": "td:dg:" + v1}))
 			xep.clear()
 			la("đã có tin: lưới thôi", (TD.quet_giao([v1]), xep), (0, []))
+		with patch.object(TD, "now_datetime", lambda: luc("10:00:00")):
+			la("tới một tiếng trước giờ hẹn thì gửi", (TD.quet_giao([v5]), [k["khoa"] for k in xep]), (1, ["td:dg:" + v5]))

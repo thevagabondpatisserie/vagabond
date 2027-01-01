@@ -244,7 +244,7 @@ def quet(chi=None, bay_gio=None):
 		"trang_thai": ["in", ["Chờ giao", "Đang giao"]]})
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or ["__khong__"]]
-	ds = frappe.get_all(DT, filters=loc, fields=sorted(set(H.O_KEM) | {"name", "creation", "roi_bep_luc", "tracking_url", "booking_id", "shipper"}),
+	ds = frappe.get_all(DT, filters=loc, fields=sorted(set(H.O_KEM) | {"name", "creation", "roi_bep_luc", "tracking_url", "booking_id", "shipper", "ghi_chu", "ghi_chu_in"}),
 		order_by="ngay_giao asc, tag_gio asc, creation asc", limit_page_length=0)
 	n, het = 0, time.monotonic() + GIAY_MOT_LUOT
 	for v in ds:

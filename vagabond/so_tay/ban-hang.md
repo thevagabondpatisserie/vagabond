@@ -3448,21 +3448,21 @@ Trước đây: số không có Zalo không nhận được mã. Từ nay: máy 
 - Tin ưu đãi cũng rơi sang WhatsApp, chỉ với khách đã đồng ý nhận tin. Khách bấm Ngừng nhận ưu đãi trên WhatsApp thì máy tự gỡ đồng ý.
 
 ## Tin tự động: Zalo không gửi được thì gửi WhatsApp
-Từ khoá: tin xác nhận đơn, khách không có Zalo, WhatsApp, cảm ơn báo điểm, hoàn điểm, báo điểm, nhắc điểm, tin dự phòng
+Từ khoá: tin xác nhận đơn, khách không có Zalo, WhatsApp, cảm ơn báo điểm, hoàn điểm, báo điểm, nhắc điểm, thêm ngày sinh, nhắc sinh nhật, đặt sớm hộp Tết, tin dự phòng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Khách; Sales; Marketing | Tin của khách; Desk Vagabond Don Web; màn Tin Zalo tự động | Không có nút: máy tự gửi |
 
-**Trước đây:** khách không dùng Zalo không nhận được tin xác nhận đơn web và các tin chăm sóc.
-**Từ nay:** máy vẫn gửi Zalo trước. Zalo báo không gửi được cho riêng khách đó (không có Zalo, chặn tin) thì máy gửi tin WhatsApp cùng nội dung, khách không phải chọn:
+Máy gửi Zalo trước. Zalo báo không gửi được cho riêng khách đó (không có Zalo, chặn tin) thì máy gửi tin WhatsApp cùng nội dung:
 - Tin xác nhận đơn web, có nút Xem trạng thái đơn hàng mở đúng biên nhận.
-- Cảm ơn khi khách nhận đơn, báo điểm; Báo đã hoàn điểm; Báo điểm Club đang có; Nhắc điểm sắp hết hạn.
+- Cảm ơn khi khách nhận đơn, báo điểm; Báo đã hoàn điểm; Báo điểm Club đang có; Nhắc điểm sắp hết hạn; Mời thêm ngày sinh.
+- Nhắc sinh nhật sắp tới và Đặt sớm hộp Tết: chỉ khách đã đồng ý nhận tin. Khách bấm Ngừng nhận ưu đãi thì máy thôi gửi.
 - Tin ưu đãi có voucher giữ như cũ: chỉ gửi WhatsApp khi khách đã đồng ý nhận tin.
 
 **Lưu ý**
 - Zalo hỏng cả lượt (hết hạn mức, mất mạng, mẫu lệch) thì không gửi WhatsApp, tin chờ lượt sau.
-- Dòng đã gửi qua WhatsApp ghi "Zalo không gửi được (...), đã gửi qua WhatsApp", phí Zalo 0.
+- Dòng đã gửi ghi "đã gửi qua WhatsApp", phí Zalo 0.
 - Mẫu WhatsApp phải được Meta duyệt mới gửi được. Chưa duyệt thì dòng ghi Lỗi kèm câu của WhatsApp.
 - Mã xác thực không đổi: khách tự chọn Zalo hay WhatsApp.
 
@@ -3708,13 +3708,13 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 | Quản trị hệ thống | Desk Vagabond Settings, Vagabond Don Web | Mã mẫu ZNS đang giao hàng cho đơn web |
 
 **Khi nào khách nhận tin**
-- Đơn đặt trên web đã phân công nhân viên giao hàng hoặc hãng xe: trong khoảng 5 phút người đặt nhận tin Zalo ghi mã đơn, khung giờ và nút Theo dõi đơn hàng. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
+- Đơn đặt trên web đã phân công nhân viên giao hàng hoặc hãng xe: trong khoảng 5 phút người đặt nhận tin Zalo ghi mã đơn, khung giờ và nút Theo dõi đơn hàng. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận. Ghi chú hẹn 16h thì 15h mới gửi (trừ xe hãng).
 - Mỗi đơn một tin, khoảng 400đ một tin. Chỉ gửi số người đặt, không gửi người nhận bánh tặng.
 
 **Lưu ý**
 - Tin chỉ chạy khi ô **Mã mẫu ZNS đang giao hàng cho đơn web** trong Vagabond Settings có mã mẫu Zalo đã duyệt. Để trống là không gửi.
 - Khách báo không nhận tin: mở đơn trong Vagabond Don Web trên Desk, xem mục Tin Zalo đang giao hàng. Cần thì chép link theo dõi ở chi tiết vận đơn gửi khách.
-- Đơn khách tự lấy, đơn đã huỷ thì không gửi.
+- Đơn khách tự lấy, đơn đã huỷ thì không gửi. Khách hẹn tự lấy rồi đổi sang giao tận nơi thì có gửi.
 - Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
 - Khách không dùng Zalo hoặc chặn tin: hệ thống gửi qua WhatsApp, ô Lý do ghi rõ. Meta chưa duyệt mẫu vgb_dang_giao thì đơn ghi Lỗi, Sales chép link gửi khách.
 - Trạng thái Chua ro: đã gọi Zalo hoặc WhatsApp nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
@@ -4634,7 +4634,7 @@ Từ khoá: chat tư vấn khách, link giao hàng, tin tự gửi, không tự 
 | Sales | Đơn hàng Madeleine | [[Phân công giao hàng]] |
 
 **Khi nào khách nhận tin**
-- Phân công cho nhân viên giao hàng hoặc chọn BE, Grab, Lalamove xong: trong khoảng 5 phút khách nhận tin kèm link. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
+- Phân công cho nhân viên giao hàng hoặc chọn BE, Grab, Lalamove xong: trong khoảng 5 phút khách nhận tin kèm link. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận. Đơn nhân viên giao hàng của tiệm đi mà ghi chú có giờ hẹn trong khung, như 16h hay 15h30, thì tin chờ tới một tiếng trước giờ hẹn đó.
 - Đơn khách tự lấy đã gắn điểm lấy: tới khung giờ nhận khách nhận tin Bánh sẵn sàng. Bánh trễ thì gỡ điểm lấy trước giờ đó.
 - Tin Bánh sắp tới chỉ gửi khi nhân viên giao hàng bấm [[Đã lấy bánh, bắt đầu giao]] cho từng đơn lúc rời tiệm.
 

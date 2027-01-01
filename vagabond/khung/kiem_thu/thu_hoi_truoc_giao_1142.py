@@ -417,7 +417,7 @@ class Moi:
 			self.cho_luu = False
 
 		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, rollback=lambda: None)
-		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D(v) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
+		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D({o: v.get(o) for o in k["fields"]}) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
 			enqueue=lambda m, **k: self.viec.append((m, k["name"])), throw=td757.frappe.throw)
 
 		def chat(ma, ht, gt, khoa):
@@ -529,6 +529,11 @@ def _quet_nhieu():
 			la("lượt sau không gửi thêm", (G.quet(None, LUC_HOI), len(m.gui_zalo)), (0, 5))
 	with Moi(_vd(), kq="loi") as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: "M1"):
 		la("không rõ thì chỉ thử một lần", (G.quet(None, LUC_HOI), G.quet(None, LUC_HOI), len(m.gui_chat)), (0, 0, 1))
+	# Khung 14h - 16h, 13h10: tin đang giao đã tới lượt nên thôi hỏi; khách hẹn 16h thì tin đó chờ tới 15h, vẫn hỏi.
+	for ghi, mong in (("", 0), ("Nhận 16h", 1)):
+		with Moi(_vd(trang_thai="Đang giao", shipper="giao@thu.vn", ghi_chu=ghi)) as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), \
+				um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: ""):
+			la("13h10, ghi chú %r" % ghi, G.quet(None, LUC_HOI.replace(hour=13, minute=10)), mong)
 
 
 @ca("hỏi trước giao: khách trả lời đúng lúc máy đang gửi hỏng thì câu trả lời còn nguyên")

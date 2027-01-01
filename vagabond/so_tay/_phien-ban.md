@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1353
+- Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+- Tin tự động: Zalo không gửi được thì gửi WhatsApp
+Mới: Khách không dùng Zalo nhận tin mời thêm ngày sinh, nhắc sinh nhật, đặt sớm hộp Tết qua WhatsApp. | Tin tự động: Zalo không gửi được thì gửi WhatsApp
+Mới: Đơn web hẹn tự lấy rồi đổi sang giao tận nơi, khách cũng tự nhận link theo dõi giao hàng. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Sửa: Đơn nhân viên giao hàng của tiệm đi, ghi chú có giờ hẹn như 16h thì khách nhận tin đang giao lúc 15h, không nhận từ 13h. | Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+
 ## v1352
 - Tệp Excel bảng chấm công theo từng ngày
 Mới: Xuất Excel ở Bảng chấm công ra từng ngày: mỗi nhân viên một dòng, mỗi ngày một cột, tải được khi chưa khoá kỳ. | Tệp Excel bảng chấm công theo từng ngày

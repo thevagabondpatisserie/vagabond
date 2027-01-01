@@ -652,6 +652,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_dat_som_tet_928,
 	# v1147 tin Zalo Mời thêm ngày sinh nhận quà cho khách từ hạng Voyager, mỗi khách một tin (anh Việt 28/12/2026).
 	thu_zalo_them_ngay_sinh_1147,
+	# v1271 ba tin cuối có WhatsApp khi Zalo không gửi được (anh Việt 31/12/2026).
+	thu_wa_ba_tin_1271,
 	# v803 tin cảm ơn báo điểm chỉ gửi người đặt, không gửi số người nhận quà (anh Việt 13/12/2026).
 	thu_cam_on_nguoi_dat_803,
 	# v727 nhãn đã gỡ không chặn việc lưu ở Biên tập web (anh Việt 07/12/2026).
