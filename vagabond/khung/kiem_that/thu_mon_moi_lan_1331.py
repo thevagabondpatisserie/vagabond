@@ -162,3 +162,59 @@ def _viec():
 		la("gỡ thẻ thì thôi nhắc", M.nhac_sang([tin]), {})
 	la("lịch tự chạy trong ca thì dừng", M.nhac_sang(), {})
 	_chan("tạo việc thẳng", lambda: frappe.get_doc({"doctype": M.DT, "khoa": uuid.uuid4().hex, "tin": "x"}).insert(ignore_permissions=True))
+
+
+@ca("v1331 thật: từng việc chỉ đúng bước và phiếu phải mở; Thu mua thấy hộp cùng size đang dùng, tồn, số cần đặt; đưa vào web, soạn bài ghi đúng một lần và đúng quyền; xem bước KHÔNG tạo phiếu nào")
+def _buoc():
+	from vagabond import bai_dang as D, banh_web as W, mon_moi_buoc as U
+	from vagabond.khung.kiem_that import thu_bao_bi_1013 as BB
+
+	w, bao, gui, x = _the_gioi(), [], [], BB._the_gioi()
+	hs, _nv, bp, _ho = _nguoi("MB" + uuid.uuid4().hex[:5], 1)
+	mk, nv = _tk("mk1331", ["Marketing", "Sales Manager"]), _tk("nvbuoc1331", ["Employee"])
+	for h in hs[:1]:
+		frappe.db.set_value("Vagabond Ho So Nhan Su", h, "nguoi_dung", nv)
+	anh_em = frappe.get_doc({"doctype": "Item", "item_code": "KT1331-" + uuid.uuid4().hex[:8], "item_name": "Bánh Cùng Cỡ %s size 12cm" % w["tag"], "item_group": w["nhom"], "stock_uom": "Cái", "is_stock_item": 1, "is_sales_item": 1})
+	anh_em.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item", anh_em.name))
+	hop = BB._mon(x, "Hộp mẫu %s" % w["tag"], **{BB.bb.O_PHAN: "Hộp lớn", BB.bb.O_BANH: anh_em.name, BB.bb.O_IT: 50, "lead_time_days": 4})
+	with _ca(bp, mk, bao, gui), patch.object(M, "_phong", lambda: {k: [bp] for k in (T.BEP, T.THU_MUA, T.MARKETING, T.SALES)}), patch.object(W, "_nhac_mot", lambda bg: None):
+		_r, tin = _duyet(w, getdate() + datetime.timedelta(days=10))
+		ten = w["du_lieu"]["ten_mon"]
+		dem = lambda: [frappe.db.count(dt) for dt in ("Material Request", "Vagabond De Xuat Cong Thuc", D.DT, W.DT)]  # noqa: E731
+		truoc = dem()
+		ma = {v.viec: v.name for v in M._viec(tin)}
+		viec = lambda u: {v["ma"]: v for v in _la_ai(u, lambda: M.the(tin))["viec"]}  # noqa: E731
+		thay = viec(mk)
+		dung("việc nào còn mở cũng có bước", all(v["buoc"] for v in thay.values() if not v["xong"]))
+		la("xem bước không tạo phiếu nào", dem(), truoc)
+		la("người ngoài bộ phận không thấy bước", [v["buoc"] for v in viec(_tk("la1331", ["Employee"])).values()], [[]] * 7)
+		mo = lambda viec_, k: next((b for b in viec(mk)[ma[viec_]]["buoc"] if b["mo"] and b["mo"]["k"] == k), None)  # noqa: E731
+		ct = mo("cong_thuc", "dxct_moi")
+		la("lập công thức điền sẵn tên và size", (ct["tt"], ct["mo"]["ten"], ct["mo"]["sizes"]), ("thieu", ten, ["12"]))
+		b = next(b for b in viec(mk)[ma["hop_tem"]]["buoc"] if b["chu"] == "Hộp mẫu %s" % w["tag"])
+		la("hộp của món cùng size, hết hàng", (b["tt"], b["nut"], b["mo"]["mon"][0]["ma"], b["mo"]["mon"][0]["sl"] >= 50), ("thieu", "Yêu cầu mua", hop, True))
+		dung("nói rõ hết hàng, nhà cung cấp, hạn đặt", all(c in b["phu"] for c in ("Hết hàng", "giao mất 4 ngày", "Còn 0")) or "Nên đặt thêm" in b["phu"])
+		dung("xin bánh nếm đúng món", mo("nem", "xin_banh")["mo"]["mon"] == [_r["cac_size"][0]["ma_mon"]])
+		dung("chép cho app giao hàng có tên và giá", ten in mo("app_giao", "chep")["mo"]["chu"] and "420.000" in mo("app_giao", "chep")["mo"]["chu"])
+
+		_la_ai(nv, lambda: _chan("nhân viên không có quyền web", lambda: U.dua_web(ma["web"]), "Marketing"))
+		_la_ai(nv, lambda: _chan("nhân viên không có quyền bài đăng", lambda: U.soan_bai(ma["bai_dang"]), "Marketing"))
+		_la_ai(mk, lambda: _chan("soạn bài từ việc khác", lambda: U.soan_bai(ma["web"]), "không có bước"))
+		for _i in range(2):
+			_la_ai(mk, lambda: U.dua_web(ma["web"]))
+		khoa = W.khoa_banh(ten)
+		_don(W.DT, {"khoa": khoa})
+		the_web = frappe.db.get_value(W.DT, {"khoa": khoa}, ["trang_thai", "ma_hang"], as_dict=True)
+		la("một thẻ web, khách chưa thấy", (frappe.db.count(W.DT, {"khoa": khoa}), W.hien_duoc(dict(the_web, anh="")), W.tach_dong(the_web.ma_hang)), (1, False, [_r["cac_size"][0]["ma_mon"]]))
+		la("đưa rồi thì bước đó xong, mở đúng bánh", (viec(mk)[ma["web"]]["buoc"][0]["tt"], mo("web", "web")["mo"]["khoa"]), ("xong", khoa))
+		bai = _la_ai(mk, lambda: U.soan_bai(ma["bai_dang"]))["ma"]
+		_don(D.DT, {"name": bai})
+		la("bấm lần nữa vẫn bài đó", _la_ai(mk, lambda: U.soan_bai(ma["bai_dang"]))["ma"], bai)
+		d = frappe.get_doc(D.DT, bai)
+		la("bài nháp có tên món", (d.trang_thai, d.tieu_de, ten in d.y_chinh), (D.TT_NHAP, "Món mới: %s" % ten, True))
+		la("nháp thì chưa xong", bool(next(v for v in M._viec(tin) if v.viec == "bai_dang").xong_luc), False)
+		frappe.db.set_value(D.DT, bai, "trang_thai", D.TT_HEN)
+		la("bài đã duyệt thì hệ thống tự đánh dấu", viec(mk)[ma["bai_dang"]]["xong"], 1)
+		hoc = lambda u: [m["xong"] for m in _la_ai(u, M.can_hoc)["mon"] if m["tin"] == tin]  # noqa: E731
+		la("Pâtisserie University có bài món mới, người đề xuất thì không", (hoc(nv), hoc(w["nguoi"])), ([0], []))

@@ -64,7 +64,9 @@
   const HINH_THUC = ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'];
 
   let B = null;            // dữ liệu máy chủ (bang_moi): bản khách đang thấy
-  let the = 'uu_dai';
+  /* App mở thẳng một bánh: /bien-tap-web?banh=<khoá>. */
+  const BANH_MO = window.URLSearchParams ? new URLSearchParams(window.location.search).get('banh') || '' : '';
+  let the = BANH_MO ? 'banh' : 'uu_dai';
   let sua = null;          // {loai, muc, moi, dau, goc} khi đang mở form
   let ban = false;
   let chuSua = {};         // thẻ Trang và chữ: {khoá: chữ mới} chưa lưu
@@ -1413,7 +1415,7 @@
      thẻ không có công tắc Hiện trên web; nhãn trạng thái ghi Mùa vụ. */
   const MUA_VU = 'Mùa vụ';
   const ttBanh = x => (x.mua_vu ? MUA_VU : x.trang_thai);
-  let BB = null, bTai = false, banhChon = '', banhLoc = '', banhTim = '', bSua = null, bGoc = '', bBao = '';
+  let BB = null, bTai = false, banhChon = BANH_MO, banhLoc = '', banhTim = '', bSua = null, bGoc = '', bBao = '';
   function banhDangChon() { return BB && BB.banh.find(x => x.khoa === banhChon) || null; }
   /* v697: kem null là bánh đang theo bộ đồ kèm mặc định; mảng (kể cả rỗng) là Marketing đã chọn riêng. */
   function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', seo_tieu_de: x.seo_tieu_de || '', seo_mo_ta: x.seo_mo_ta || '', duong_link: x.duong_link || '', hien: x.trang_thai === DANG_HIEN,

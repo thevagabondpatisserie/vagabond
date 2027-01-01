@@ -12,6 +12,7 @@ import frappe
 from frappe.utils import cint, get_datetime, getdate, now_datetime
 
 from vagabond import bang_tin_thuan as T, cham_cong as cc
+from vagabond.duong_app import ten_man
 
 DT = "Vagabond Bang Tin"
 DT_XEM = "Vagabond Bang Tin Xem"
@@ -21,7 +22,7 @@ CHUNG, NHAC = "chung", "nhac"
 CONG_TY, BO_PHAN, NGUOI = "cong_ty", "bo_phan", "nguoi"
 TOI_DA_NGAY = 60
 NGAY_LE_TRUOC = 7
-O = ["name", "loai", "tieu_de", "noi_dung", "noi_dung_html", "viec", "han", "bao", "ban", "pham_vi", "bo_phan", "nguoi", "thu", "tu_ngay", "den_ngay", "ghim_boi", "ghim_ten", "creation", "mon"]
+O = ["name", "loai", "tieu_de", "noi_dung", "noi_dung_html", "viec", "han", "bao", "ban", "pham_vi", "bo_phan", "nguoi", "thu", "tu_ngay", "den_ngay", "ghim_boi", "ghim_ten", "creation", "mon", "man"]
 
 
 # ------------------------------------------------------------- thuần
@@ -60,6 +61,9 @@ def kiem_tin(d, nay):
 		raise ValueError("Tiêu đề tối đa 80 chữ, việc cần làm 140 chữ, nội dung %d chữ." % T.TOI_DA_CHU)
 	if not nd and "<img" not in co_dang:
 		co_dang = ""
+	man = str(d.get("man") or "")
+	if man and not ten_man(man):
+		raise ValueError("Chọn lại màn cần mở.")
 	han, den = d.get("han") if viec else None, d.get("den_ngay")
 	if han and (not isinstance(han, datetime.date) or (han < nay and han != d.get("han_cu"))):
 		raise ValueError("Chọn hạn làm xong từ hôm nay trở đi.")
@@ -73,7 +77,7 @@ def kiem_tin(d, nay):
 	thu = sorted({x for x in str(d.get("thu") or "").split(",") if x in set("0123456")}) if loai == NHAC else []
 	if thu and not any(str((nay + datetime.timedelta(days=i)).weekday()) in thu for i in range((den - nay).days + 1)):
 		raise ValueError("Từ hôm nay tới ngày hết hạn không có ngày nào trúng thứ đã chọn.")
-	return {"loai": loai, "pham_vi": pv, "tieu_de": tua, "noi_dung": nd, "noi_dung_html": co_dang, "viec": viec, "han": han, "tu_ngay": nay, "den_ngay": den, "thu": ",".join(thu)}
+	return {"loai": loai, "pham_vi": pv, "tieu_de": tua, "noi_dung": nd, "noi_dung_html": co_dang, "viec": viec, "han": han, "tu_ngay": nay, "den_ngay": den, "thu": ",".join(thu), "man": man}
 
 
 def le_sap_toi(nay, co_san, them, bo):
@@ -208,9 +212,9 @@ def _tin(hs, cua):
 		sua = 1 if cua_minh or (_ghim_duoc(cua) and _pv_cua(t, cua)) else 0
 		ra.append(_to("tin:" + t.name, 0 if muc_lac == T.MANH else 7 if t.viec and xong else 1 if t.pham_vi == NGUOI else 2, "Nhắc nhở" if t.loai == NHAC else "Món mới" if t.mon else "Thông báo", t.tieu_de, t.noi_dung,
 			None, "hong" if t.loai == NHAC else "bacha" if t.mon else "trang", "#3E8EDE", tin=t.name, mon=1 if t.mon else 0, anh=_anh_mon(t.mon), ai=ai, boi=t.ghim_ten, den=str(t.den_ngay),
-			go=sua, html=t.noi_dung_html or "", viec=t.viec or "", han=str(t.han or ""), luc=t.creation.strftime("%d/%m/%Y"), cua_minh=1 if cua_minh else 0,
+			go=sua, html=t.noi_dung_html or "", man=t.man or "", ten_man=ten_man(t.man), viec=t.viec or "", han=str(t.han or ""), luc=t.creation.strftime("%d/%m/%Y"), cua_minh=1 if cua_minh else 0,
 			lac=muc_lac, chip=chip[0], chip_mau=chip[1], xem=1 if xem_ else 0, xong=1 if xong else 0, hoi=(r.hoi if r else "") or "", dap=(r.dap if r else "") or "",
-			sua={"loai": t.loai, "pham_vi": t.pham_vi, "bo_phan": t.bo_phan or "", "nguoi": t.nguoi or "", "bao": cint(t.bao), "viec": t.viec or "", "han": str(t.han or ""),
+			sua={"loai": t.loai, "pham_vi": t.pham_vi, "bo_phan": t.bo_phan or "", "nguoi": t.nguoi or "", "bao": cint(t.bao), "viec": t.viec or "", "han": str(t.han or ""), "man": t.man or "",
 				"den_ngay": str(t.den_ngay), "thu": {i: 1 for i in (t.thu or "").split(",") if i}} if sua and not t.mon else None))
 	return ra
 
@@ -260,14 +264,14 @@ def khung_ghim():
 
 
 @frappe.whitelist(methods=["POST"])
-def ghim(loai=None, pham_vi=None, bo_phan=None, nguoi=None, tieu_de=None, noi_dung=None, den_ngay=None, thu=None, viec=None, han=None, bao=None, dinh_dang=0, ma=None):
+def ghim(loai=None, pham_vi=None, bo_phan=None, nguoi=None, tieu_de=None, noi_dung=None, den_ngay=None, thu=None, viec=None, han=None, bao=None, dinh_dang=0, ma=None, man=None):
 	"""Ghim tin mới, hoặc sửa tin đang trên bảng (ma). dinh_dang trống: app bản cũ còn mở gửi chữ trơn, chỉ báo điện thoại tin riêng một người như trước."""
 	k, cu = khung_ghim(), _khoa_tin(ma) if ma else None
 	if cu and cu.mon:
 		frappe.throw("Thẻ món mới lấy từ phiếu đề xuất, không sửa ở đây. Muốn dời ngày mở bán thì mở thẻ.")
 	try:
 		d = kiem_tin({"loai": loai, "pham_vi": pham_vi, "tieu_de": tieu_de, "noi_dung": noi_dung if cint(dinh_dang) else T.tu_chu_tron(noi_dung), "viec": viec,
-			"han": cc.ngay(han) if han else None, "han_cu": cu.han if cu else None, "den_ngay": cc.ngay(den_ngay) if den_ngay else None, "thu": thu}, getdate())
+			"han": cc.ngay(han) if han else None, "han_cu": cu.han if cu else None, "den_ngay": cc.ngay(den_ngay) if den_ngay else None, "thu": thu, "man": (cu.man if cu else "") if man is None else man}, getdate())
 	except ValueError as e:
 		frappe.throw(str(e))
 	if pham_vi == CONG_TY and not k["cong_ty"]:

@@ -410,7 +410,8 @@ CUA_NGO = {
 	"giay_bep_so_banh.py": ["doc", "ghi"],
 	# v1262 Bảng thông báo: đọc tờ của người xem, ghim và gỡ trong phạm vi mình; giấy bếp phải nộp; thưởng chỉ giám đốc, chỉ ra phiếu nháp.
 	"bang_tin.py": ["lay", "khung_ghim", "ghim", "xem", "tra", "theo_doi", "nhac", "dap", "viet_gon", "go"],
-	"mon_moi.py": ["bao_ca_cong_ty", "the", "hoi", "tra_loi", "lam", "nguoi_giao", "giao", "doi_ngay"],
+	"mon_moi_buoc.py": ["dua_web", "soan_bai"],
+	"mon_moi.py": ["bao_ca_cong_ty", "the", "can_hoc", "hoi", "tra_loi", "lam", "nguoi_giao", "giao", "doi_ngay"],
 	"giay_nop.py": ["danh_dau", "thuong", "luu_thuong", "soan_phieu"],
 	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
 	"kiem_kho.py": [

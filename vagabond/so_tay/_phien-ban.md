@@ -17,10 +17,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đề xuất món mới và Kế toán tạo mã
 Mới: Món mới có mã là tự lên Bảng thông báo của cả công ty, kèm hình, mã, giá, thành phần. Mỗi người trả lời ba câu hỏi nhanh để thuộc món. | Món mới: thẻ món, ba câu hỏi và việc mở bán
 Mới: Hệ thống chia việc mở bán cho Bếp, Thu mua, Marketing, Sales theo ngày mở bán, tự đánh dấu việc đã xong và nhắc riêng người phụ trách. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Mới: Mỗi việc mở bán chia sẵn từng bước, bấm nút là mở đúng phiếu với món điền sẵn. Thu mua thấy hộp, đế nào thiếu, đặt bao nhiêu, trễ nhất ngày nào. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Mới: Thông báo gắn được nút mở thẳng màn cần làm. | Soạn thông báo, giao việc và nhắc người chưa làm
 Việc Sales / Quầy: Mở thẻ Món mới trên Bảng thông báo, trả lời 3 câu hỏi. Nếm thử, mở bán trên GrabFood và ShopeeFood rồi bấm Đã xong. | Món mới: thẻ món, ba câu hỏi và việc mở bán
 Việc Bếp / Kho: Mở thẻ Món mới, trả lời 3 câu hỏi. Lập phiếu đề xuất thì chọn thêm Ngày mở bán. Nhập đủ công thức là hệ thống tự đánh dấu. | Món mới: thẻ món, ba câu hỏi và việc mở bán
 Việc Marketing: Mở thẻ Món mới, trả lời 3 câu hỏi. Có ảnh, bật bánh trên web, lên bài đăng là hệ thống tự đánh dấu. | Món mới: thẻ món, ba câu hỏi và việc mở bán
-Việc Kế toán / Thu mua: Thu mua chuẩn bị hộp, đế, tem cho món mới rồi bấm Đã xong trên thẻ. Kế toán duyệt mã như cũ, thẻ tự ghim. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Kế toán / Thu mua: Thu mua mở thẻ Món mới, bấm Lập yêu cầu mua cho hộp, đế còn thiếu, hàng về thì bấm Đã xong. Kế toán duyệt mã như cũ, thẻ tự ghim. | Món mới: thẻ món, ba câu hỏi và việc mở bán
 
 ## v1330
 - Bảng thông báo ở phân hệ Nhân sự

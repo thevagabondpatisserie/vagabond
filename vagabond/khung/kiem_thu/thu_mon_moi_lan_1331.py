@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """Món mới tự lan (anh Việt 31/12/2026): ba câu hỏi, hạn việc, nhắc ai. Dữ liệu giả."""
 
+import json
+import os
+import shutil
+import subprocess
 from datetime import date, timedelta
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
@@ -76,3 +80,65 @@ def _lac():
 	x = BT.the_mon
 	la("lắc", [x(0, ("Hạn 12/01", "vang"), False, False), x(2, ("Hạn hôm nay", "do"), False, False), x(2, ("a", "do"), False, True), x(0, ("a", "xanh"), True, False)],
 		[(1, ("Hạn 12/01", "vang")), (2, ("Hạn hôm nay", "do")), (0, ("Mai trả lời lại", "vang")), (0, ("Đã thuộc món", "xanh"))])
+
+
+@ca("v1331 chọn hộp, đế cho món mới: bao bì đã khai cho món đứng trước món cùng size đang dùng, rồi mới tới cái chỉ trùng số đo; bao bì một mùa chỉ lấy khi đã khai; KHÔNG nhận nhầm số đo")
+def _bao_bi():
+	la("số đo", [T.co_so(t, "cm:16") for t in ("Đế bánh 16cm", "Hộp 16x16x12", "Hộp 160x20", "Đế 1,6cm", "Đế 16,5cm", "Hộp 216", "Hộp bánh 20", "")], [True, True, False, False, False, False, False, False])
+	la("size không phải cm thì không đoán", [T.co_so("Hộp 16", k) for k in ("", "mini", None)], [False] * 3)
+	b = lambda ma, ten, phan, banh=(), mua=0: {"ma": ma, "ten": ten, "phan": phan, "banh": set(banh), "mua": mua}  # noqa: E731
+	hang = [b("H1", "Hộp A", "Hộp lớn", ["X16"]), b("H2", "Hộp 16x16", "Hộp lớn"), b("D1", "Đế 16cm", "Đế, khay"), b("D2", "Đế Noel 16cm", "Đế, khay", ["X16"], 1), b("T1", "Túi 16", "Túi"), b("H3", "Hộp B 20cm", "Hộp lớn", ["M20"], 1)]
+	ra = T.chon_bao_bi([{"ma": "M16", "k": "cm:16"}, {"ma": "M20", "k": "cm:20"}], hang, {"cm:16": {"X16"}, "cm:20": set()})
+	la("chọn", sorted((x["ma"], x["nguon"], x["k"]) for x in ra), [("D1", "cung_co", ["cm:16"]), ("H1", "anh_em", ["cm:16"]), ("H3", "khai", ["cm:20"])])
+	la("không có gì hợp", T.chon_bao_bi([{"ma": "M", "k": ""}], hang, {}), [])
+
+
+@ca("v1331 một mã bao bì: hết hàng hay cần đặt thêm là còn phải làm, đủ hàng là xong, thiếu số liệu thì để người xem; đặt trễ nhất tính lùi từ hạn")
+def _tinh_bb():
+	x = lambda co, ve, xin, nen, giao=0: T.tinh_bao_bi(co, ve, xin, nen, giao, D(5), NAY)  # noqa: E731
+	la("trạng thái", [x(*a)[0] for a in ((0, 0, 0, None), (0, 0, 0, 0), (5, 0, 0, 20), (5, 0, 0, 0), (5, 0, 0, None), (0, 9, 0, 0))], ["thieu", "thieu", "thieu", "xong", "xem", "xem"])
+	la("ngày đặt", [x(0, 0, 0, None, g)[1:] for g in (0, 5, 7)], [(None, 1), (NAY, 1), (D(-2), 0)])
+
+
+@ca("v1331 thông báo gắn nút mở màn: chỉ nhận màn có thật trên app, tên lấy từ danh bạ màn")
+def _nut_man():
+	from vagabond import bang_tin as B, duong_app
+
+	d = {"loai": "chung", "pham_vi": "cong_ty", "tieu_de": "Tin mẫu", "noi_dung": "", "den_ngay": D(3)}
+	la("có, không", [B.kiem_tin(dict(d, man=m), NAY)["man"] for m in ("GOMMUA", "", None)], ["GOMMUA", "", ""])
+	dung("có tên", bool(duong_app.ten_man("GOMMUA")) and all(duong_app.ten_man(k) for k in set(duong_app.DUONG.values())))
+	try:
+		B.kiem_tin(dict(d, man="javascript:x"), NAY)
+		loi = ""
+	except ValueError as e:
+		loi = str(e)
+	dung("màn lạ bị từ chối", "màn" in loi)
+
+
+@ca("v1331 màn: bước của việc mình mở sẵn, việc người khác gập lại; mỗi nút mở đúng phiếu đã điền sẵn, đóng thẻ trước khi mở; loại bước nào máy chủ trả ra app cũng có chỗ mở")
+def _man_buoc():
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	doc = lambda p: open(os.path.join(goc, p), encoding="utf-8").read()  # noqa: E731
+	s, may = doc("public/js/bep/02-trang-chu.js"), doc("mon_moi_buoc.py")
+	ma = s[s.index("var BTB_DAU ="):s.index("/* THUẦN: việc mở bán của các bộ phận.")]
+	import re
+	loai = set(re.findall(r'\bk="(\w+)"', may))
+	la("loại bước app chưa biết mở", sorted(k for k in loai if "m.k === '%s'" % k not in ma and k != "dua_web"), [])
+	if not shutil.which("node"):
+		return
+	js = """var S=[],ghi=function(n){return function(){S.push([n].concat([].slice.call(arguments)))}},window={open:ghi('open')},XKT={nb:{ghiChu:''}},BTB_NUT='',BTB_NHE='';
+function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')} function go(f){f()} function typeOf(x){return x}
+var dxMo=ghi('dxMo'),dxMoi=ghi('dxMoi'),scrMRView=ghi('mr'),moPhieuSan=ghi('phieu'),scrBaiDangSoan=ghi('bai'),scrBrfXem=ghi('brief'),brfMoi=ghi('brfMoi'),scrXkNbNew=ghi('xk'),scrPU=ghi('pu'),vgbGo=ghi('go'),rndXemAnh=ghi('anh'),busy=function(){},toast=ghi('toast'),errMsg=String,api=function(){return Promise.resolve({ma:'B1'})};
+%s
+(async function(){var hop={dong:function(){S.push('dong')}},x=[{k:'mua',mon:[{ma:'H',sl:5,dvt:'Cái'},{ma:'K',sl:0,dvt:'Cái'}],ngay:'n'},{k:'xin_banh',chup:1,mon:['M'],ngay:'n'},{k:'dxct_moi',ten:'T',sizes:['16']},{k:'bai_moi',ma:'V'},{k:'web',khoa:'bánh a'},{k:'xuat_nem',ten:'T'}];
+for(var i=0;i<x.length;i++)await btbMoBuoc(x[i],hop);
+var v={ma:'1',cua_toi:1,buoc:[{chu:'<b>',phu:'xong rồi',tt:'xong',nut:'',mo:null},{chu:'b',phu:'p',tt:'thieu',nut:'Mở',mo:{k:'pu'}}]},a=btbBuoc(v),b=btbBuoc(Object.assign({},v,{cua_toi:0}));
+console.log(JSON.stringify({S:S,nb:XKT.nb,man:[a.indexOf('<details')<0,b.indexOf('<details')>=0,a.indexOf('<b>')<0,a.indexOf('xong rồi')<0,a.split('data-mb=').length-1,btbBuoc({})]}))})();""" % ma
+	r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
+	dung("chạy được: %s" % r.stderr[-300:], r.returncode == 0)
+	kq = json.loads(r.stdout)
+	la("mở", kq["S"], ["dong", ["phieu", "Purchase", [{"item_code": "H", "qty": 5, "uom": "Cái", "trong": 0}, {"item_code": "K", "qty": 0, "uom": "Cái", "trong": 1}], {"schedule_date": "n"}],
+		"dong", ["phieu", "Manufacture", [{"item_code": "M"}], {"schedule_date": "n", "note": ""}, 1], "dong", ["dxMoi", {"ten_banh": "T", "sizes": ["16"]}], "dong", ["bai", "B1"],
+		["open", "/bien-tap-web?banh=b%C3%A1nh%20a", "_blank", "noopener"], "dong", ["xk"]])
+	la("xuất nếm", (kq["nb"]["mucDich"], kq["nb"]["ghiChu"]), ("dao_tao", "Nếm thử món mới T"))
+	la("màn", kq["man"], [True, True, True, True, 1, ""])

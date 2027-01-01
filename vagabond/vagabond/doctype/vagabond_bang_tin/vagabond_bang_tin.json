@@ -11,6 +11,7 @@
   "noi_dung_html",
   "viec",
   "han",
+  "man",
   "bao",
   "ban",
   "mon",
@@ -63,6 +64,12 @@
    "label": "Hạn làm xong",
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "man",
+   "fieldtype": "Data",
+   "label": "Màn mở từ tin",
+   "read_only": 1
   },
   {
    "fieldname": "bao",
@@ -147,7 +154,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2027-01-01 03:00:00.000000",
+ "modified": "2027-01-01 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bang Tin",

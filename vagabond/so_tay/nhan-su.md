@@ -1933,7 +1933,7 @@ Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc c
 
 **Các bước**
 1. Bấm [[Ghim tin]], ghi tiêu đề và nội dung. Bôi đen chữ rồi bấm nút trên thanh để làm đậm, nghiêng, đổi màu, tạo danh sách, gắn liên kết, thêm hình.
-2. Ghi một việc vào ô Việc cần làm, chọn hạn. Bấm [[Viết gọn giúp]] thì hệ thống đọc nội dung và điền sẵn hai ô này, bạn đọc lại.
+2. Ghi một việc vào ô Việc cần làm, chọn hạn. Bấm [[Viết gọn giúp]] thì hệ thống đọc nội dung và điền sẵn hai ô này, bạn đọc lại. Việc làm trên app thì bấm [[Chọn màn]] để gắn nút mở thẳng màn đó.
 3. Chọn ai nhận, có báo lên điện thoại không, ngày cuối còn hiện. Bấm Xem trước rồi [[Ghim lên bảng]].
 4. Mở lại thông báo, bấm [[Ai đã đọc, đã làm]] để xem ai chưa đọc, ai chưa xong, ai đang hỏi. Bấm nút Nhắc để báo điện thoại đúng những người đó.
 
@@ -1948,17 +1948,21 @@ Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thàn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Nhân sự, Bảng thông báo, tờ Món mới | [[Trả lời 3 câu hỏi]] |
+| Mọi nhân viên | Nhân sự, Bảng thông báo, tờ Món mới, hoặc Pâtisserie University | [[Trả lời 3 câu hỏi]] |
+| Bếp, Thu mua, Marketing, Sales | Thẻ món, mục Việc để mở bán | Nút ở từng bước |
 
 **Các bước**
 1. Kế toán duyệt mã xong, tờ Món mới tự lên bảng. Bấm vào để xem hình, mã, giá từng size, thành phần.
-2. Bấm [[Trả lời 3 câu hỏi]]: chọn tên và mã, chọn thành phần, chọn giá. Đúng cả ba thì tờ thôi lắc. Sai thì xem đáp án, ngày mai trả lời lại.
-3. Mục Việc để mở bán: việc nền vàng là việc của bạn. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]] để giao người khác.
-4. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
+2. Bấm [[Trả lời 3 câu hỏi]] để sang Pâtisserie University: chọn tên và mã, chọn thành phần, chọn giá. Đúng cả ba thì tờ thôi lắc. Sai thì xem đáp án, ngày mai trả lời lại.
+3. Mục Việc để mở bán: việc nền vàng là việc của bạn, chia sẵn từng bước. Dấu chấm than đỏ là còn phải làm, dấu tích xanh là xong. Bấm nút ở bước nào thì phiếu của bước đó mở ra, món đã điền sẵn; soát lại rồi gửi. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]] để giao người khác.
+4. Thu mua: mỗi hộp, đế, túi ghi nên đặt thêm bao nhiêu, đặt trễ nhất ngày nào, còn bao nhiêu, lần trước mua của ai. Bấm [[Lập yêu cầu mua]] để xin một lần các thứ đang thiếu.
+5. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
 
 **Lưu ý**
 - Công thức, ảnh món, bánh trên web, bài đăng: hệ thống tự kiểm và tự đánh dấu, không có nút Đã xong.
 - 9 giờ sáng hệ thống nhắc riêng người phụ trách, từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý bộ phận, trễ 3 ngày thêm giám đốc. Hệ thống chỉ nhắc, không chặn bán.
+- Hộp, đế gợi ý theo món cùng nhóm, cùng size đang dùng. Dòng ghi Tên ghi cùng số đo thì mở hàng xem có vừa bánh không rồi mới đặt.
+- Hệ thống không tự gửi phiếu nào. [[Soạn bài]] tạo bài nháp, [[Đưa vào web]] tạo bánh trong trình biên tập, khách chưa thấy.
 - Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
 - Người đề xuất, Kế toán bấm [[Dời ngày]] để đổi ngày mở bán, hạn các việc chưa xong đổi theo.
 - Món có thêm size: công thức, ảnh, hộp đế tem, mở bán trên app đang Đã xong sẽ mở lại để làm tiếp cho mã mới.

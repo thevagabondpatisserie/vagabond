@@ -6,6 +6,7 @@ việc đi kèm thì máy theo từng người tới khi xong. Nối vào phiế
 
 import datetime
 import random
+import re
 
 from vagabond.size_mon import tach_thanh_phan
 
@@ -19,7 +20,7 @@ VIEC = (
 	("anh", MARKETING, "Chụp ảnh món", 5, 1, "Hệ thống tự đánh dấu khi mọi mã đều có ảnh."),
 	("hop_tem", THU_MUA, "Chuẩn bị đủ hộp, đế và tem", 3, 0, "Hàng đã về kho thì bấm Đã xong."),
 	("web", MARKETING, "Viết mô tả và bật bánh trên web", 2, 1, "Hệ thống tự đánh dấu khi khách đã thấy bánh trên web và bánh có mô tả."),
-	("bai_dang", MARKETING, "Lên bài đăng giới thiệu món", 1, 1, "Hệ thống tự đánh dấu khi có bài đăng gắn món này đã duyệt."),
+	("bai_dang", MARKETING, "Lên bài đăng giới thiệu món", 1, 1, "Hệ thống tự đánh dấu khi có bài đăng nhắc tên món này đã được duyệt."),
 	("nem", SALES, "Nếm thử và tập giới thiệu món", 1, 0, "Cả ca đã nếm, nói được vị và thành phần thì bấm Đã xong."),
 	("app_giao", SALES, "Mở bán trên GrabFood và ShopeeFood", 0, 0, "Khách đã thấy món trên hai app thì bấm Đã xong."),
 )
@@ -160,3 +161,44 @@ def gop_nhac(dong):
 		if cau not in ds:
 			ds.append(cau)
 	return {u: ("%d việc mở bán món mới chưa xong" % len(ds), ". ".join(ds[:3]) + (". Còn %d việc nữa" % (len(ds) - 3) if len(ds) > 3 else "")) for u, ds in theo.items()}
+
+
+# ------------------------------------------------------------- chọn hộp, đế, túi, tem cho món
+
+PHAN_CUNG_CO = ("Hộp lớn", "Đế, khay")
+TOI_DA_MOI_PHAN = 3
+
+
+def co_so(ten, k):
+	"""THUẦN: tên bao bì có ghi đúng số đo của size này không ("Đế bánh 16cm", "Hộp 16x16x12")."""
+	loai, _, so = str(k or "").partition(":")
+	return loai == "cm" and bool(re.search(r"(?<![\d.,])%s(?![\d.,]*\d)" % re.escape(so), str(ten or "")))
+
+
+def chon_bao_bi(sizes, bao_bi, anh_em):
+	"""THUẦN: bao bì nên soạn cho từng size. sizes: [{ma, k}]. bao_bi: [{ma, ten, phan, banh, mua}] (banh: mã bánh khai dùng hay có trong công thức; mua: bao bì của một mùa).
+	anh_em: {size: {mã món cùng nhóm, cùng size}}. Trả [{ma, nguon, k: [size]}]. nguon: khai (đã gắn với món), anh_em (món cùng nhóm cùng size đang dùng), cung_co (chỉ trùng số đo trong tên, người phải xem lại)."""
+	ra = {}
+	for s in sizes:
+		cung = anh_em.get(s["k"]) or set()
+		theo = {}
+		for b in bao_bi:
+			n = len(set(b["banh"]) & cung)
+			bac = "khai" if s["ma"] in b["banh"] else None if b["mua"] else "anh_em" if n else "cung_co" if b["phan"] in PHAN_CUNG_CO and co_so(b["ten"], s["k"]) else None
+			if bac:
+				theo.setdefault(b["phan"], {}).setdefault(bac, []).append((-n, b["ten"], b["ma"]))
+		for cac in theo.values():
+			bac = next(x for x in ("khai", "anh_em", "cung_co") if x in cac)
+			ds = sorted(cac[bac])
+			for _n, _ten, ma in ds if bac == "khai" else ds[:TOI_DA_MOI_PHAN]:
+				o = ra.setdefault(ma, {"ma": ma, "nguon": bac, "k": []})
+				o["k"].append(s["k"])
+	return list(ra.values())
+
+
+def tinh_bao_bi(co, ve, xin, nen, giao, han, nay):
+	"""THUẦN: một mã bao bì đang ở đâu. co tồn mọi kho, ve đang về, xin đang chờ duyệt mua, nen số hệ thống tính nên đặt thêm (None: chưa đủ số liệu), giao số ngày nhà cung cấp cần (0: chưa biết).
+	Trả (trạng thái xong|thieu|xem, ngày đặt trễ nhất hoặc None, có kịp không)."""
+	tt = "thieu" if co + ve + xin <= 0 or (nen or 0) > 0 else "xong" if nen == 0 and co > 0 else "xem"
+	cuoi = han - datetime.timedelta(days=giao) if giao else None
+	return tt, cuoi, 1 if cuoi is None or cuoi >= nay else 0

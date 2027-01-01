@@ -173,10 +173,9 @@ def da_xong_theo_app(ma_viec, mon):
 		x = frappe.db.get_value(W.DT, {"khoa": W.khoa_banh(mon["ten"])}, ["trang_thai", "anh", "mo_ta"], as_dict=True)
 		return bool(x and W.hien_duoc(x) and (x.mo_ta or "").strip())
 	if ma_viec == "bai_dang":
-		from vagabond import bai_dang as D
+		from vagabond import bai_dang as D, mon_moi_buoc
 
-		cha = frappe.get_all("Vagabond Bai Dang Mon", filters={"mon": ["in", ma], "parenttype": "Vagabond Bai Dang"}, pluck="parent", limit_page_length=0)
-		return bool(cha and frappe.db.count("Vagabond Bai Dang", {"name": ["in", cha], "trang_thai": ["in", list(D.TT_DA_DUYET)]}))
+		return any(b.trang_thai in D.TT_DA_DUYET for b in mon_moi_buoc.bai_cua_mon(mon))
 	return False
 
 
@@ -251,7 +250,7 @@ def _duoc(v, ng, u=None):
 
 
 def _cho_man(t):
-	from vagabond import de_xuat_mon as D
+	from vagabond import de_xuat_mon as D, mon_moi_buoc
 
 	mon, nay, toi = du_lieu(t.mon), getdate(), frappe.session.user
 	ds, ng = _tu_kiem(t, _viec(t.name), mon), _Nguoi()
@@ -262,9 +261,11 @@ def _cho_man(t):
 		con = not v.xong_luc and not v.bo
 		chip = T.chip_viec(v, nay)
 		lo = ng.lo(v) if con else []
+		v.ngay_ban = t.han
 		ra.append({"ma": v.name, "ten": ten, "bo_phan": T.TEN_BP[v.bo_phan], "cach": cach, "may": may, "chip": chip[0], "chip_mau": chip[1], "xong": 1 if v.xong_luc else 0, "bo": v.bo or "",
 			"ai": ("Hệ thống tự kiểm" if v.may else B._ten_nguoi(v.xong_boi)) if v.xong_luc else B._ten_nguoi(lo[0]) if len(lo) == 1 else "Chưa ai nhận" if con else "",
-			"cua_toi": 1 if con and toi in lo else 0, "lam": 1 if lam and (con or not v.may) else 0, "nhan": 1 if lam and con and v.nguoi != toi else 0, "giao": 1 if giao and con else 0})
+			"cua_toi": 1 if con and toi in lo else 0, "lam": 1 if lam and (con or not v.may) else 0, "nhan": 1 if lam and con and v.nguoi != toi else 0, "giao": 1 if giao and con else 0,
+			"buoc": mon_moi_buoc.cua_viec(v, mon, ng) if lam and con else []})
 	r = frappe.db.get_value(B.DT_XEM, {"tin": t.name, "nguoi": toi}, "sai_ngay")
 	return {"mon": mon, "ngay_ban": str(t.han), "viec": ra, "xong": sum(1 for x in ra if x["xong"] or x["bo"]), "sai_nay": 1 if r and getdate(r) == nay else 0,
 		"doi_ngay": 1 if t.ghim_boi == toi or D.la_duyet() else 0}
@@ -286,10 +287,20 @@ def the(ma=None):
 
 
 @frappe.whitelist(methods=["POST"])
+def can_hoc():
+	"""Bài Món mới trong Pâtisserie University: các món còn trên bảng, người này đã thuộc món nào."""
+	from vagabond import cham_cong as cc
+
+	ds = [x for x in B._tin(cc.toi(), (False, False, set())) if x["mon"] and not x["cua_minh"]]
+	return {"mon": [{"tin": x["tin"], "ten": x["ten"], "anh": x["anh"], "han": x["han"], "xong": x["xong"], "chip": x["chip"], "chip_mau": x["chip_mau"]} for x in sorted(ds, key=lambda x: (x["xong"], x["han"]))]}
+
+
+@frappe.whitelist(methods=["POST"])
 def hoi(ma=None):
 	"""Ba câu hỏi nhanh, không kèm đáp án."""
 	t = _the(ma)
-	return {"cau": _cau(t, du_lieu(t.mon))}
+	mon = du_lieu(t.mon)
+	return {"ten": mon["ten"], "cau": _cau(t, mon)}
 
 
 @frappe.whitelist(methods=["POST"])

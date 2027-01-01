@@ -541,6 +541,11 @@ def bang_duong():
 	return dict(_cap_duong())
 
 
+def ten_man(khoa):
+	"""Tên màn theo khoá, rỗng khi không có màn đó. THUẦN."""
+	return {**{"PH:" + m: t for m, t in PHAN_HE}, **{"DM:" + m: t for m, t in DANH_MUC}, **{k: t for k, t, _s in MAN}}.get(khoa) or ""
+
+
 # Giu ten cu de moi cho goi tu truoc khong phai sua.
 DUONG = bang_duong()
 
