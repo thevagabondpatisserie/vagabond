@@ -205,7 +205,8 @@ def _tra_them():
 	don = S.hien("900001", T.chuan(T.gon(_don(transfer_money=100000)), [], MOC), luc, luc)
 	la("chỉ báo người soát khi thiếu giờ", [S.can_soat(don, dong(**k)) for k in ({"ngay": MOC[:10]}, {"ngay": SAU[:10]}, {"gio": TRUOC}, {})], [True, False, False, True])
 	dung("lúc chép, thiếu giờ mà số không khớp thì đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(tien=70000, ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
-	dung("số khớp hết thì không", not T.chuan(T.gon(_don(transfer_money=100000)), dong(ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
+	dung("số tiền tình cờ bằng đúng cọc cũng vẫn đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
+	dung("đủ giờ thì không", not T.chuan(T.gon(_don(transfer_money=100000)), dong(gio=TRUOC), MOC)[T.KHOA].get("chua_ro"))
 	vgb = {"transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
 	la("đơn VGB", S.ghi_ngan_hang(S.hien("VGB2701E0001", vgb, luc, luc), [{"name": "G1", "tien": 230000}])["transfer_money"], 0)
 

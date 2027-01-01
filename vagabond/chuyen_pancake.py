@@ -227,9 +227,7 @@ def _ghi_mot(m, o, gd):
 	if T.giu_nguyen(o):
 		cot = dict(T.tim_cot(luu), cu_nguyen=1)
 	else:
-		luu = T.chuan(luu, gd, _gio_vn(o.get("updated_at")) or now_datetime())
-		if luu[T.KHOA].get("chua_ro"):
-			cua_don.bao_soat_tien(m)
+		luu = _doi(m, luu, gd, o.get("updated_at"))
 		cot = dict(S.o_tim(luu), cu_nguyen=0)
 	d = frappe.get_doc(cua_don.DT, m) if r else frappe.new_doc(cua_don.DT)
 	d.update(dict(cot, giao_luc=cua_don._giao_vn(o), ma_cu=T.ma_tim(luu), nguon=str(o.get("order_sources_name") or o.get("account_name") or "Pancake")[:140],
@@ -274,7 +272,14 @@ def _sao_ke(ma):
 
 def doi_dang(ma, o):
 	"""Đơn cũ đang giữ nguyên bản Pancake mà có người sửa: đổi sang dạng của sổ đơn ERP trước khi sửa."""
-	return T.chuan(o, _sao_ke([ma]).get(ma) or [], _gio_vn((o.get(T.KHOA) or {}).get("luc")) or now_datetime())
+	return _doi(ma, o, _sao_ke([ma]).get(ma) or [], (o.get(T.KHOA) or {}).get("luc"))
+
+
+def _doi(ma, o, gd, luc):
+	ra = T.chuan(o, gd, _gio_vn(luc) or now_datetime())
+	if ra[T.KHOA].get("chua_ro"):
+		cua_don.bao_soat_tien(ma)
+	return ra
 
 
 # ---------------------------------------------------------------- ảnh

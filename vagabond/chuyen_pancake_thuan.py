@@ -125,16 +125,15 @@ def chuan(o, gd=(), moc=""):
 	o["items"] = [_dong(x, i) for i, x in enumerate(x for x in o.get("items") or [] if S.so(x.get("quantity")) > 0)]
 	ngan_hang = {g["name"]: S._tron(g["tien"]) for g in gd or [] if S._tron(g["tien"]) > 0}
 	khac = sum(max(0, S._tron(o.get(k))) for k in S.O_TIEN if k != "transfer_money")
-	khoan, sau, chua_ro = _khoan_pancake(o), 0, 0
+	khoan, sau = _khoan_pancake(o), 0
 	for g in gd or []:
 		v, moi = ngan_hang.get(g["name"]), S.sau_moc(g, moc)
 		if not v or _pancake_da_ghi(g, khoan):
 			continue
 		sau += v if moi else 0
-		chua_ro += v if moi is None else 0
+		if moi is None and moc:
+			cu["chua_ro"] = 1  # coi là khoản Pancake đã tính; chuyen_pancake báo người soát, kể cả khi số tiền tình cờ khớp
 	ck = max(0, tra - khac - (sum(ngan_hang.values()) - sau))
-	if moc and chua_ro and sum(ngan_hang.values()) - sau != tra - khac:
-		cu["chua_ro"] = 1  # coi là khoản Pancake đã tính, chuyen_pancake báo người soát
 	cu.update(ck_chot=ck, moc=str(moc or "")[:19])
 	o.update(bank_payments=ngan_hang, transfer_money=ck, tra_truoc=0,
 		payment_purchase_histories=[{"type": "mbbank", "amount": ngan_hang[g["name"]], "date": str(g.get("luc") or ""), "result_code": "00",
