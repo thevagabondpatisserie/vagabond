@@ -591,13 +591,14 @@ def _don_da_ghi_so(cac_don):
 def _bao_sales(ten, r, quay, pt, so, dt=DT):
 	"""Báo nhóm Sales: đơn của mình đã được quầy thu hộ. Ghi tin trước commit."""
 	try:
+		from vagabond import bao_du_tien
 		from vagabond.kenh_zalo import bao
 
 		bao("thong_bao", "don_web", "Đơn %s: quầy %s đã thu hộ %s" % (r.get("pancake_display_id") or ten, quay, ttt.dinh_tien(so)), [
 			"Khách trả %s tại quầy %s." % ("tiền mặt" if pt == TIEN_MAT else "quẹt thẻ (%s)" % pt, quay),
 			"Hoá đơn Sales của đơn này sẽ mang phương thức %s; tiền nằm ở két quầy, không ở Sales." % pt,
 			"Không cần ghi tay lý do lệch ca Sales cho đơn này.",
-		], khoa="don-web-thu-ho:%s" % ten, link=frappe.utils.get_url_to_form(dt, ten), ma_tin="bh_don_web_da_tra")
+		], khoa="don-web-thu-ho:%s" % ten, link=frappe.utils.get_url(bao_du_tien.link_don_web(r.get("pancake_display_id"), "", ten)), ma_tin="bh_don_web_da_tra")
 	except Exception as e:
 		from vagabond.loi_csdl import chet_giao_dich
 
