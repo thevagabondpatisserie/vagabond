@@ -970,7 +970,7 @@ async function gvtBoPhieu() {
 }
 
 /* ===================================================================
-   MÓN ĐANG THỬ, phân hệ R&D (v1334)
+   MÓN ĐANG THỬ, phân hệ R&D (v1337)
 
    Anh Việt 01/01/2027: "bếp không cần phải đụng quá nhiều vào máy, chỉ cần ghi giấy rồi chụp thôi". Bếp gửi ảnh vào nhóm Zalo
    như đang gửi; máy chủ đọc thành từng lần thử và soạn phiếu xuất kho nháp (vagabond/thu_mon.py). Các màn ở đây để XEM lại

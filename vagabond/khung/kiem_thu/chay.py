@@ -1043,7 +1043,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_ban_hang_1296,
 	thu_chong_nham_1309,
 	thu_doi_cach_tra_1310,
-	# v1334 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
+	# v1337 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
 	thu_mon_thu_1334,
 )
 

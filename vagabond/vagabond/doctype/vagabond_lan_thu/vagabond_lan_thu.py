@@ -1,4 +1,4 @@
-"""v1334 Một lần thử món của R&D: mọi thao tác ở vagabond/thu_mon.py, không sửa trên Desk."""
+"""v1337 Một lần thử món của R&D: mọi thao tác ở vagabond/thu_mon.py, không sửa trên Desk."""
 
 import frappe
 from frappe.model.document import Document

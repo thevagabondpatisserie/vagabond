@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1334: giấy thử món của R&D thành lần thử và phiếu xuất kho NHÁP, chạy THẬT trên Frappe và MariaDB.
+"""Bench v1337: giấy thử món của R&D thành lần thử và phiếu xuất kho NHÁP, chạy THẬT trên Frappe và MariaDB.
 
 Hỏi điều bản giả không trả lời được: bảng mới lưu được không, ERPNext có nhận phiếu xuất máy soạn không, quản lý kho ghi sổ thì sổ kho và
 sổ cái có đúng số trên giấy không, bếp chụp lại tờ cũ thì có ra phiếu thứ hai không, kho đã sửa số thì máy có ghi đè không, ai bị chặn.
@@ -98,7 +98,7 @@ def _sl(p):
 	return {d.item_code: flt(d.qty) for d in frappe.get_doc("Stock Entry", p).items}
 
 
-@ca("v1334 thật: giấy thử thành một lần thử và một phiếu xuất nháp; chụp lại không ra phiếu thứ hai; kho ghi sổ thì trừ đúng số, Nợ chi phí / Có kho bằng nhau")
+@ca("v1337 thật: giấy thử thành một lần thử và một phiếu xuất nháp; chụp lại không ra phiếu thứ hai; kho ghi sổ thì trừ đúng số, Nợ chi phí / Có kho bằng nhau")
 def _tron():
 	with _canh() as o:
 		a, b = o.ten_nl(o.a), o.ten_nl(o.b)
@@ -147,7 +147,7 @@ def _tron():
 		la("và không sửa dòng được", str(_la("Administrator", lambda: M.xac_dong(lan, 0, "120", ma=o.a, sl="5"))).startswith("CHẶN"), True)
 
 
-@ca("v1334 thật: kho sửa số trên nháp thì giữ số của kho; kho bỏ phiếu thì máy không tự soạn lại; bỏ tờ thì nháp bỏ theo; in tờ lần 2 có số lần 1")
+@ca("v1337 thật: kho sửa số trên nháp thì giữ số của kho; kho bỏ phiếu thì máy không tự soạn lại; bỏ tờ thì nháp bỏ theo; in tờ lần 2 có số lần 1")
 def _kho_sua():
 	with _canh() as o:
 		a, b = o.ten_nl(o.a), o.ten_nl(o.b)
@@ -180,7 +180,7 @@ def _kho_sua():
 		la("bỏ tờ: nháp bỏ theo, tờ còn để tra", (frappe.db.get_value("Stock Entry", cuoi, "vgb_huy"), frappe.db.get_value(LAN, lan.name, "trang_thai")), (1, T.DA_BO))
 
 
-@ca("v1334 thật: tờ chưa rõ món xếp tay được; máy đọc hỏng ba lần thì hiện ở Tờ chờ xem lại; hỏng phiếu thì lần thử vẫn còn")
+@ca("v1337 thật: tờ chưa rõ món xếp tay được; máy đọc hỏng ba lần thì hiện ở Tờ chờ xem lại; hỏng phiếu thì lần thử vẫn còn")
 def _cho_xem():
 	with _canh() as o:
 		a = o.ten_nl(o.a)
@@ -205,7 +205,7 @@ def _cho_xem():
 		la("lần thử vẫn còn, nói rõ chưa soạn được phiếu", [(y.trang_thai, y.phieu or "{}", "Kho giả đang khoá" in (y.loi_phieu or "")) for y in x], [(T.DA_DOC, "{}", True)])
 
 
-@ca("v1334 thật: bếp xem được mà không sửa, không thấy tiền; Sales không mở được; ảnh giấy là tệp riêng tư")
+@ca("v1337 thật: bếp xem được mà không sửa, không thấy tiền; Sales không mở được; ảnh giấy là tệp riêng tư")
 def _quyen():
 	bep, sales, ktt = _nguoi("bep1334", ["Bếp phó", "Stock User"]), _nguoi("sales1334", ["Sales User"]), _nguoi("gd1334", ["Giám đốc"])
 	with _canh() as o:

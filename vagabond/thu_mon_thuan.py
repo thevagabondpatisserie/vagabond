@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1334 Món thử của R&D ghi giấy (anh Việt chọn 01/01/2027: "bếp chỉ cần ghi giấy rồi chụp thôi"). Phần THUẦN:
+"""v1337 Món thử của R&D ghi giấy (anh Việt chọn 01/01/2027: "bếp chỉ cần ghi giấy rồi chụp thôi"). Phần THUẦN:
 lời dặn máy đọc, đọc câu trả lời, xếp giấy vào đúng món và lần thử, gộp bản chụp lại, tính phiếu xuất, dựng tờ giấy.
 
 Ba điều giữ cho số không sai:

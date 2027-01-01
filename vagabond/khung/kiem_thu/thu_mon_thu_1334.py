@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1334 Món thử của R&D đọc từ giấy. Ca khẳng định việc KHÔNG được xảy ra: lấy số in lần trước làm số cân, số chưa chắc lọt vào
+"""v1337 Món thử của R&D đọc từ giấy. Ca khẳng định việc KHÔNG được xảy ra: lấy số in lần trước làm số cân, số chưa chắc lọt vào
 phiếu xuất, chụp lại tờ cũ bị tính thành lấy hàng hai lần, máy tự đoán món, người không được xem giá nhận số tiền. Dữ liệu giả."""
 
 import ast
@@ -31,14 +31,14 @@ def _dong(k, viet, chac=True, dvt="g", **them):
 	return dict(T.dung_dong(d, [{"ten": ten, "ma": ma, "dvt_kho": kho}], lambda t: []), **them)
 
 
-@ca("v1334 đọc số: 1.500 là chưa chắc, phẩy là số lẻ, chữ lạ không thành số")
+@ca("v1337 đọc số: 1.500 là chưa chắc, phẩy là số lẻ, chữ lạ không thành số")
 def _so():
 	for v, mong in (("280", (280.0, True, "")), ("12,5 g", (12.5, True, "g")), ("1.500", (1500.0, False, "")), ("0,125", (0.125, True, "")),
 			("1/2 trái", (0.5, True, "trái")), ("28?", (None, False, "")), ("280 300", (None, False, "")), ("0", (None, False, "")), (True, (None, False, "")), (None, (None, False, ""))):
 		la(repr(v), T.doc_so_can(v), mong)
 
 
-@ca("v1334 một ảnh nhiều món: mỗi món một mục, không trộn nguyên liệu; ô Cân thật trống thì không có dòng")
+@ca("v1337 một ảnh nhiều món: mỗi món một mục, không trộn nguyên liệu; ô Cân thật trống thì không có dòng")
 def _nhieu_mon():
 	r = _doc({"anh": [1], "thu": True, "ten": "THỬ Tart Chanh Dây lần 2", "dong": [_d("Đường", "280"), _d("Gelatin", "")]},
 		{"anh": [1, 2, 9], "thu": False, "ten": "Cookie", "dong": [_d("Bơ", "100")]}, so_anh=2)
@@ -51,13 +51,13 @@ def _nhieu_mon():
 	dung("lời dặn máy đọc cấm lấy cột Lần trước", 'KHÔNG lấy số in ở cột "Lần trước"' in T.HOI and '"Cân thật"' in T.HOI)
 
 
-@ca("v1334 ngày trên giấy: sau ngày gửi hay cũ quá hai tháng là đọc nhầm, lấy ngày gửi")
+@ca("v1337 ngày trên giấy: sau ngày gửi hay cũ quá hai tháng là đọc nhầm, lấy ngày gửi")
 def _ngay():
 	for v, mong in (("04/01", date(2027, 1, 4)), ("09/01", NAY), ("01/08", NAY), ("", NAY), ("30/12", date(2026, 12, 30))):
 		la(v, _doc({"ten": "A", "ngay": v})[0]["ngay"], mong)
 
 
-@ca("v1334 xếp tờ: mã tờ là chính; mã lạ, tờ đã bỏ, tên lệch, thử hai lần một ngày, tên gần giống đều để người xem, không đoán")
+@ca("v1337 xếp tờ: mã tờ là chính; mã lạ, tờ đã bỏ, tên lệch, thử hai lần một ngày, tên gần giống đều để người xem, không đoán")
 def _xep():
 	mon = [{"name": "M1", "ten_mon": "Tart Chanh Dây"}, {"name": "M2", "ten_mon": "Flan Dừa"}]
 	to = {"mon": "M1", "ten_mon": "Tart Chanh Dây", "trang_thai": T.DA_IN}
@@ -76,7 +76,7 @@ def _xep():
 	la("không ghi chữ thử", f(m(ten="Bánh Nếp Xoài", thu=0)), ("cho", ""))
 
 
-@ca("v1334 dòng chưa chắc không vào phiếu: số mờ, dấu chấm hàng nghìn, chưa rõ mã, sai đơn vị, số quá lớn; người xác nhận rồi mới vào")
+@ca("v1337 dòng chưa chắc không vào phiếu: số mờ, dấu chấm hàng nghìn, chưa rõ mã, sai đơn vị, số quá lớn; người xác nhận rồi mới vào")
 def _chac():
 	la("rõ", (T.du_xuat(_dong("duong", "280")), _dong("duong", "280")["sl"]), (True, 280.0))
 	la("đổi kg sang gram", _dong("duong", "1,2", dvt="kg")["sl"], 1200.0)
@@ -91,7 +91,7 @@ def _chac():
 	la("không lấy từ kho thì không vào", T.du_xuat(dict(_dong("duong", "280"), khong_xuat=1, xac=1)), False)
 
 
-@ca("v1334 chụp lại tờ cũ không lấy hàng hai lần: số rõ thay số cũ, số mờ không thay số rõ, dòng đã xác nhận hay đã ghi sổ thì giữ và nêu ra")
+@ca("v1337 chụp lại tờ cũ không lấy hàng hai lần: số rõ thay số cũ, số mờ không thay số rõ, dòng đã xác nhận hay đã ghi sổ thì giữ và nêu ra")
 def _gop():
 	cu = [_dong("duong", "280", phieu="P1"), _dong("bot", "100")]
 	la("gửi y nguyên", T.gop(cu, [_dong("duong", "280"), _dong("bot", "100")]), (cu, []))
@@ -109,7 +109,7 @@ def _gop():
 	la("nguyên liệu thêm", len(T.gop(cu, [_dong("kem", "40")])[0]), 3)
 
 
-@ca("v1334 phiếu xuất: gộp cùng mã, dùng tiếp nháp đang có, phiếu kho đã bỏ thì máy không tự soạn lại, phiếu đã ghi sổ thì dòng mới sang phiếu mới")
+@ca("v1337 phiếu xuất: gộp cùng mã, dùng tiếp nháp đang có, phiếu kho đã bỏ thì máy không tự soạn lại, phiếu đã ghi sổ thì dòng mới sang phiếu mới")
 def _phieu():
 	ds = [_dong("duong", "50"), _dong("duong", "30"), _dong("bot", "1.500")]
 	r, nhap, moi = T.chia_phieu(ds, {})
@@ -122,7 +122,7 @@ def _phieu():
 	la("người bấm thì soạn lại", [x["phieu"] for x in T.chia_phieu(co[:2], {"P1": "bo"}, True)[0]], ["+", "+"])
 
 
-@ca("v1334 chỗ đổi giữa hai lần thử và kết luận của món")
+@ca("v1337 chỗ đổi giữa hai lần thử và kết luận của món")
 def _doi():
 	a = [_dong("duong", "120"), _dong("bot", "100"), _dong("kem", "40")]
 	b = [_dong("duong", "135"), _dong("bot", "100"), _dong("trung", "3", dvt="Quả")]
@@ -132,7 +132,7 @@ def _doi():
 	la("kết luận theo lần sau cùng", (kl(), kl(""), kl("Đạt", "Sửa tiếp"), kl("Sửa tiếp", "Đạt"), kl("Bỏ món")), ("chua_thu", "dang_thu", "dang_thu", "dat", "bo"))
 
 
-@ca("v1334 tờ in: số lần trước ở cột riêng, cột Cân thật để trống; số chưa chắc không in; tên món lạ không chèn được mã HTML")
+@ca("v1337 tờ in: số lần trước ở cột riêng, cột Cân thật để trống; số chưa chắc không in; tên món lạ không chèn được mã HTML")
 def _to():
 	h = T.html_to("TM2701-002", "Tart <b>", 2, T.dong_in([_dong("duong", "280"), _dong("bot", "1.500")]))
 	dung("có số lần trước và ô trống cạnh nó", "<td>Đường Cát</td><td class='s'>280 g</td><td class='cc'></td>" in h)
@@ -143,7 +143,7 @@ def _to():
 	dung("tờ trống có chỗ ghi tên món, không có cột Lần trước", "Tên món:" in t and "Lần trước</th>" not in t)
 
 
-@ca("v1334 máy đọc giấy bếp nhận ra tờ thử món và không lẫn sang số bánh")
+@ca("v1337 máy đọc giấy bếp nhận ra tờ thử món và không lẫn sang số bánh")
 def _nhan_ra():
 	v = {"to": [{"loai": "thu_mon", "anh": 2, "ten": "Tart"}, {"loai": "khac", "anh": 1}]}
 	la("đúng ảnh", GB.anh_thu_mon(v, 2, []), [2])
@@ -151,7 +151,7 @@ def _nhan_ra():
 	la("không có tờ thử", GB.anh_thu_mon({"to": [{"loai": "khac", "anh": 1, "ten": ""}]}, 2, ["Tart"]), [])
 
 
-@ca("v1334 quyền: vai đặt hàng, Sales, quầy không có ô R&D; mọi cửa của thu_mon đều kiểm quyền trước khi trả lời")
+@ca("v1337 quyền: vai đặt hàng, Sales, quầy không có ô R&D; mọi cửa của thu_mon đều kiểm quyền trước khi trả lời")
 def _quyen():
 	o = lambda *v: {"MTHU", "HTHU"} & set(D.tinh_o(list(v), {}))  # noqa: E731
 	la("bếp, kho có cả hai", (len(o("Manufacturing User")), len(o("Stock Manager")), len(o("Bếp phó", "Stock User"))), (2, 2, 2))

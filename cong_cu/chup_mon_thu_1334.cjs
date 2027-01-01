@@ -1,4 +1,4 @@
-/* v1334: mở NGUYÊN app /bep (giao diện mới) trên Chromium 390x844, máy chủ giả, dữ liệu bịa, đi đúng đường người dùng bấm:
+/* v1337: mở NGUYÊN app /bep (giao diện mới) trên Chromium 390x844, máy chủ giả, dữ liệu bịa, đi đúng đường người dùng bấm:
  * trang chủ, phân hệ R&D, Món đang thử, các lần thử, một lần thử, xác nhận dòng, Tờ chờ xem lại, Hàng dùng thử.
  * Đo: không tràn ngang, nút và dòng bấm được cao từ 44 điểm, chữ từ 13 điểm, không có chữ undefined, NaN; bấm gửi đúng tham số.
  * Chạy: node cong_cu/chup_mon_thu_1334.cjs /thu/muc/anh   Mã trả 0 đạt, 1 hỏng, 2 thiếu Playwright. */

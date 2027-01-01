@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1334
+## v1337
 - Món thử của R&D: ghi giấy rồi chụp
 - Xem các lần thử món và xuất kho hàng dùng thử
 - In giấy cho bếp

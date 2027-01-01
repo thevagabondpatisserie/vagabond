@@ -977,7 +977,7 @@
 - Đơn trong sổ đơn ERP lên từ thẻ Tạo đơn: Sales đổi cách trả ở màn Đơn hàng, không huỷ đơn. Chỉ khi khách chưa trả đồng nào, chưa giao, hoá đơn chưa ghi sổ; khách đang ở cổng thẻ thì chờ tối đa 15 phút.
 - Chỉ đổi cách Sales chọn. Tổng tiền, số phải thu, link giữ nguyên; tiền về theo cách nào cũng vào đơn. Hàng tặng đổi ở Doanh số. Một nguồn `don_erp_thuan.khoa_doi_cach`; ca chốt `thu_doi_cach_tra_1310` (khung và bench).
 
-## Món thử của R&D: bếp chỉ ghi giấy rồi chụp (anh Việt 01/01/2027, v1334)
+## Món thử của R&D: bếp chỉ ghi giấy rồi chụp (anh Việt 01/01/2027, v1337)
 - Anh Việt: "bếp không cần phải đụng quá nhiều vào máy, chỉ cần ghi giấy rồi chụp thôi", xuất kho "cũng là ghi giấy hết". Máy lấy ảnh ở nhóm Zalo bếp, lưu từng lần thử, soạn phiếu xuất NHÁP mục đích Mẫu thử. Ghi sổ vẫn là thao tác của quản lý kho.
 - Anh chọn "Làm đủ, chia hai bước": đọc giấy, lưu lần thử, soạn phiếu trước; giấy thật đọc đúng rồi mới bật gợi ý lần thử sau.
 - Máy chỉ lấy số ở cột Cân thật, không lấy số in lần trước. Số chưa chắc, mã chưa rõ thì không vào phiếu tới khi có người xác nhận. Giấy chưa rõ món hay lần nào thì để Tờ chờ xem lại, không đoán.

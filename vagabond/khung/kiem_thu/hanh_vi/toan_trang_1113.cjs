@@ -85,7 +85,7 @@ async function open(app,c,typing,mode,ui){
  const xk=/(<div class="gn">Xuất kho<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
  before.html=before.html.replace(xk,(_,a,n,b)=>a+(+n-1)+b);
 
- // v1334 (anh Việt 01/01/2027): thêm phân hệ R&D ngay sau Sản xuất. Chỉ người có ô Món đang thử mới thấy; quầy, Sales,
+ // v1337 (anh Việt 01/01/2027): thêm phân hệ R&D ngay sau Sản xuất. Chỉ người có ô Món đang thử mới thấy; quầy, Sales,
  // Marketing tuy có ô dùng chung (Yêu cầu mua...) vẫn không thấy. Tập API không đổi.
  const rd={ketoan:7,giamdoc:6}[name]; // giám đốc không có vai xuất kho nên không có ô Hàng dùng thử
  if(rd){
