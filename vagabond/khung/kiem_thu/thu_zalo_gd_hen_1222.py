@@ -1202,7 +1202,7 @@ def _():
 @ca("v1351 Codex: câu dạ vâng không chiếm chỗ của câu cần trả lời; đã ghi thiếu thì cảnh báo còn đó dù phần tin đang giữ bị lọc hết")
 def _():
 	kho = KhoHen()
-	k = _vgb(kho, [_tin("h", "Anh duyệt giúp mẫu này", 5000)] + [_tin("d%d" % i, "Dạ anh", 4000 - i) for i in range(70)])
+	k = _vgb(kho, [_tin("h", "Anh duyệt giúp mẫu này", 3000)] + [_tin("d%d" % i, "Dạ anh", 2000 - i) for i in range(70)])
 	_quet(kho, 0)
 	la("còn câu cần xử lý", [([t["chu"] for t in x["tin"]], x["thieu"]) for x in _chua(kho)["chua_tra_loi"]], [(["Anh duyệt giúp mẫu này"], 0)])
 	kho.dong[k]["kin"] = Z_dong(dict(Z_mo(kho, k), cho=[], thieu=1))
