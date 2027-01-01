@@ -245,3 +245,13 @@ def _them_size():
 	la("phiếu đã gửi chưa có size 16: thêm một phiếu", nut(), [("dxct", None), ("dxct_moi", ["16"])])
 	doi(D.TT_CHO, ["12", "16cm"])
 	la("phiếu đã gửi đủ size: chỉ chờ duyệt", nut(), [("dxct", None)])
+	# Hai người Bếp: một người giữ nháp, người kia nhận việc. Phiếu của người khác thì không mở được nên không đưa nút.
+	lap, nhan = _tk("lap1331", ["Employee", "Manufacturing User"]), _tk("nhan1331", ["Employee", "Manufacturing User"])
+	frappe.db.set_value(D.DT, p.name, "nguoi_de_xuat", lap)
+	_la_ai(nhan, lambda: _chan("phiếu của người khác không mở được", lambda: D.chi_tiet(p.name), "của người khác"))
+	la("người khác đã gửi đủ size: chỉ chờ, không nút nào", _la_ai(nhan, nut), [])
+	for tt in D.TT_SUA_DUOC:
+		doi(tt, ["12", "16"])
+		la("nháp của người khác: lập được phiếu của mình", _la_ai(nhan, nut), [("dxct_moi", ["16"])])
+		la("người lập thì mở tiếp phiếu đó", _la_ai(lap, nut), [("dxct", None)])
+	dung("nói rõ phiếu đang ở ai", any("có phiếu Đề xuất công thức đang" in b["chu"] for b in _la_ai(nhan, lambda: U._cong_thuc(None, mon, None))))
