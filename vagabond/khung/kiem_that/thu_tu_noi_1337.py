@@ -176,7 +176,8 @@ def _khong_de_ghi_nho():
 	frappe.db.set_value("Item", hang, hm.O_CHUNG, chung)
 	frappe.clear_document_cache("Item", hang)
 	mst, ten = "0312345655", "Hàng giả 1337 chung " + frappe.generate_hash(length=6)
-	_nho(mst + "-001", ten, hang)
+	# Ánh xạ chi nhánh kiểu cũ: lưu qua insert() thì hệ tự cắt đuôi, nên đặt thẳng vào cơ sở dữ liệu.
+	frappe.db.set_value("MInvoice NCC Map", _nho(mst, ten, hang).name, "supplier_mst", mst + "-001", update_modified=False)
 	g = {"mst_doi_tac": mst, "chi_tiet": [{"ten": ten, "tchat": "1", "sluong": 10, "dgia": 1000, "dvtinh": frappe.db.get_value("Item", hang, "stock_uom")}]}
 
 	def nho():
