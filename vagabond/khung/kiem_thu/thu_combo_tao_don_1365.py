@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1364: combo trên thẻ Tạo đơn (anh Việt chọn 01/01/2027 "Mở ở quầy, thêm vào Tạo đơn").
+"""v1365: combo trên thẻ Tạo đơn (anh Việt chọn 01/01/2027 "Mở ở quầy, thêm vào Tạo đơn").
 
 Chốt: đơn ghi từng bánh, tổng đúng giá combo; thiếu bánh, combo tắt, khách sỉ, hàng tặng thì không giảm; hai combo không dùng
 chung một bánh; giảm chỉ rải vào bánh của combo; sửa đơn giữ số giảm lúc lên đơn. Dữ liệu giả."""
@@ -38,7 +38,7 @@ def _tinh(ds=(BO,), mon=(A, B), loi="", giu=None):
 	return C.tinh([dict(x) for x in ds], [dict(m) for m in mon], _doc(loi), giu)
 
 
-@ca("v1364 combo trong đơn: tổng đúng giá combo, bánh thêm lẻ giữ nguyên giá, phí giao và giảm tay tính riêng")
+@ca("v1365 combo trong đơn: tổng đúng giá combo, bánh thêm lẻ giữ nguyên giá, phí giao và giảm tay tính riêng")
 def _():
 	x = _tinh()[0]
 	la("giảm", (x["giam"], x["loi"], x["ten"]), (140000, "", "Combo thử"))
@@ -48,7 +48,7 @@ def _():
 	la("không combo thì như cũ", t.tong_don(_p([]))["tong"], 1270000)
 
 
-@ca("v1364 combo KHÔNG được giảm: thiếu bánh, bánh là quà, combo tắt, khách sỉ, mua lẻ rẻ hơn; hai combo không dùng chung một bánh; thẻ báo phải sửa")
+@ca("v1365 combo KHÔNG được giảm: thiếu bánh, bánh là quà, combo tắt, khách sỉ, mua lẻ rẻ hơn; hai combo không dùng chung một bánh; thẻ báo phải sửa")
 def _():
 	def xem(**k):
 		x = _tinh(**k)[-1]
@@ -66,14 +66,14 @@ def _():
 	la("hàng tặng xuất nguyên giá", t.tong_don(_p(_tinh(), thanh_toan="hang_tang"))["giam"], 0)
 
 
-@ca("v1364 số giảm gửi từ màn hình không bao giờ được nhận; combo gửi lạ bị bỏ")
+@ca("v1365 số giảm gửi từ màn hình không bao giờ được nhận; combo gửi lạ bị bỏ")
 def _():
 	p, _loi = t.chuan_nhap({"mon": [{"ma": "A", "sl": 1}], "combo": [dict(BO, giam=999999, mon=[{"ma": "A", "sl": 1}]), {"ma": "", "so_bo": 1}, {"ma": "X", "so_bo": -1}, "lạ"]}, {"A"}, set())
 	la("chỉ giữ mã, số bộ, món chọn", p["combo"], [BO])
 	la("nháp không combo thì không có ô combo", "combo" in t.chuan_nhap({"mon": []}, set(), set())[0], False)
 
 
-@ca("v1364 sửa đơn: combo đã có giữ số giảm lúc lên dù hết hạn; thêm bộ hay đổi vị thì theo luật đang chạy; đổi giảm combo hiện trong thay đổi, phiếu ERP cũ không đổi được")
+@ca("v1365 sửa đơn: combo đã có giữ số giảm lúc lên dù hết hạn; thêm bộ hay đổi vị thì theo luật đang chạy; đổi giảm combo hiện trong thay đổi, phiếu ERP cũ không đổi được")
 def _():
 	cu = _tinh()
 	la("hết hạn vẫn giữ", _tinh(loi="chương trình đã hết hạn", giu=cu)[0]["giam"], 140000)
@@ -87,7 +87,7 @@ def _():
 	la("phiếu đặt ERP cũ", [len(S.doi_khong_duoc(p, x, "ERP")) for x in (q, p)], [1, 0])
 
 
-@ca("v1364 giảm của combo chỉ nằm ở bánh trong combo, đủ từng đồng; giảm tay vẫn chia cả đơn; ghi chú đơn nói rõ")
+@ca("v1365 giảm của combo chỉ nằm ở bánh trong combo, đủ từng đồng; giảm tay vẫn chia cả đơn; ghi chú đơn nói rõ")
 def _():
 	g = {}
 	nap("don_hang.py", "_gan_giam_pancake", g)
@@ -110,7 +110,7 @@ def _():
 	la("hàng tặng không ghi", C.dong_ghi_chu(dict(p, thanh_toan="hang_tang")), [])
 
 
-@ca("v1364 một nguồn: không chỗ nào còn tự cộng giảm giá của đơn mà quên combo")
+@ca("v1365 một nguồn: không chỗ nào còn tự cộng giảm giá của đơn mà quên combo")
 def _():
 	for f in ("hop_thu_don", "sua_don", "diem_don", "don_chat_erp"):
 		s = (GOC / "vagabond" / (f + ".py")).read_text(encoding="utf-8")
@@ -120,7 +120,7 @@ def _():
 		la(f + " gửi phần của combo", [("theo_mon" in x) for x in re.findall(r"_gan_giam_pancake\(.*", s)], [True])
 
 
-@ca("v1364 luật combo cùng nguồn với quầy: tắt, hết hạn, sai điểm bán, cần mã duyệt, quá số bộ, chọn sai vị đều không giảm")
+@ca("v1365 luật combo cùng nguồn với quầy: tắt, hết hạn, sai điểm bán, cần mã duyệt, quá số bộ, chọn sai vị đều không giảm")
 def _():
 	from vagabond import khuyen_mai as K
 
@@ -140,9 +140,9 @@ def _():
 		dung(ten, bool(doc(**k)[1]))
 
 
-@ca("v1364 thẻ Tạo đơn: chọn combo thì thêm đủ bánh, thêm lần nữa thành hai bộ, Bỏ combo trả lại đúng bánh thêm lẻ, hiện số giảm máy chủ trả")
+@ca("v1365 thẻ Tạo đơn: chọn combo thì thêm đủ bánh, thêm lần nữa thành hai bộ, Bỏ combo trả lại đúng bánh thêm lẻ, hiện số giảm máy chủ trả")
 def _():
-	js = os.path.join(os.path.dirname(__file__), "hanh_vi", "combo_tao_don_1364.js")
+	js = os.path.join(os.path.dirname(__file__), "hanh_vi", "combo_tao_don_1365.js")
 	r = subprocess.run(["node", js], capture_output=True, text=True, timeout=60)
 	la("chạy được", r.stderr, "")
 	k = json.loads(r.stdout)
@@ -156,7 +156,7 @@ def _():
 	la("bảng chọn vị: đúng nơi nhận món, có ảnh, chưa đủ vị thì chưa trả về", k["bang"], [[True, True, True, None, ["A", "D"]]] * 2)
 
 
-@ca("v1364 lượt bán combo: hoá đơn ghi sổ thì ghi một lượt; phiếu trả hàng, đã ghi rồi, đơn không combo, hàng tặng thì không")
+@ca("v1365 lượt bán combo: hoá đơn ghi sổ thì ghi một lượt; phiếu trả hàng, đã ghi rồi, đơn không combo, hàng tặng thì không")
 def _():
 	from vagabond import khuyen_mai as K
 

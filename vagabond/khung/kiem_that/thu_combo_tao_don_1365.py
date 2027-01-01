@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1364 chạy THẬT: combo cho khách chọn vị trên thẻ Tạo đơn (anh Việt chọn 01/01/2027).
+"""v1365 chạy THẬT: combo cho khách chọn vị trên thẻ Tạo đơn (anh Việt chọn 01/01/2027).
 
   1. Lên đơn có combo và món lẻ: tổng đơn đúng giá combo, món ngoài combo giữ nguyên giá, Vận đơn đúng bánh, đúng tiền thu.
   2. Combo hết hạn sau khi lên đơn: sửa đơn giữ số đã giảm; thêm bộ mới hay bớt bánh thì báo, không tự giảm.
@@ -25,7 +25,7 @@ from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _keo, _len
 
 def _combo(a, b, **k):
 	"""Combo 2 vị, mỗi vị 4 miếng, 900.000; mua lẻ 4 x 150.000 + 4 x 100.000 = 1.000.000. Gọi trong _canh (commit đã khoá)."""
-	return khuyen_mai.luu_combo(json.dumps(dict({"ten": "Combo Kiểm 1364 " + frappe.generate_hash(length=5), "bat": 1, "kieu": "Gia tron goi", "gia_combo": 900000,
+	return khuyen_mai.luu_combo(json.dumps(dict({"ten": "Combo Kiểm 1365 " + frappe.generate_hash(length=5), "bat": 1, "kieu": "Gia tron goi", "gia_combo": 900000,
 		"nhom": [{"ten": "Vị bánh", "chon_toi_thieu": 2, "chon_toi_da": 2}],
 		"dong": [{"item_code": a, "so_luong": 4, "gia_goc": 150000, "nhom": "Vị bánh"}, {"item_code": b, "so_luong": 4, "gia_goc": 100000, "nhom": "Vị bánh"}]}, **k)))["ma"]
 
@@ -43,14 +43,14 @@ def _dong(ma_don):
 	return ra
 
 
-@ca("v1364 lên đơn có combo chọn vị: ô Thêm món thấy combo, tổng đúng giá combo, món lẻ giữ giá, Vận đơn đúng bánh và tiền thu; thiếu bánh thì không lên đơn; không chứng từ kế toán")
+@ca("v1365 lên đơn có combo chọn vị: ô Thêm món thấy combo, tổng đúng giá combo, món lẻ giữ giá, Vận đơn đúng bánh và tiền thu; thiếu bánh thì không lên đơn; không chứng từ kế toán")
 def _len_don():
 	a, b, le = _banh(150000), _banh(100000), _banh(70000)
 	with _canh():
 		cb = _combo(a, b)
-		x = [c for c in D.tim_mon("Combo Kiểm 1364", 1) if c.get("combo") and c["name"] == cb]
+		x = [c for c in D.tim_mon("Combo Kiểm 1365", 1) if c.get("combo") and c["name"] == cb]
 		la("combo trong ô Thêm món, đủ vị để chọn", [(c["gia_combo"], sorted(m["item_code"] for m in c["nhom_ds"][0]["mon"])) for c in x], [(900000, sorted([a, b]))])
-		dung("màn đời cũ không nhận combo", not any(c.get("combo") for c in D.tim_mon("Combo Kiểm 1364")))
+		dung("màn đời cũ không nhận combo", not any(c.get("combo") for c in D.tim_mon("Combo Kiểm 1365")))
 		mon = [{"ma": a, "sl": 4}, {"ma": b, "sl": 4}, {"ma": le, "sl": 1}]
 		thieu = _nhap(_p(a, mon=[{"ma": a, "sl": 3}, {"ma": b, "sl": 4}], combo=_chon(cb, a, b)))
 		nem("thiếu một miếng thì không lên đơn với giá combo", lambda: D.len_don(thieu))
@@ -72,7 +72,7 @@ def _len_don():
 		la("không bút toán", frappe.db.count("GL Entry", {"remarks": ["like", "%" + d["ma"] + "%"]}), 0)
 
 
-@ca("v1364 combo hết hạn, đổi giá sau khi lên đơn: sửa địa chỉ giữ số đã giảm; thêm bộ hay bớt bánh thì báo, không lưu; bỏ combo thì về giá lẻ")
+@ca("v1365 combo hết hạn, đổi giá sau khi lên đơn: sửa địa chỉ giữ số đã giảm; thêm bộ hay bớt bánh thì báo, không lưu; bỏ combo thì về giá lẻ")
 def _sua_don():
 	a, b = _banh(150000), _banh(100000)
 	with _canh():
@@ -96,7 +96,7 @@ def _sua_don():
 		la("bỏ combo về giá lẻ, nói rõ", (x["tong_moi"], any("combo" in c.lower() for c in x["thay_doi"])), (1000000, True))
 
 
-@ca("v1364 H10.5 hoá đơn nháp của đơn có combo: đúng bánh, đúng số lượng, tổng bằng tổng đơn, đồng bộ lại không đôi, không bút toán; hoá đơn ghi sổ thì có đúng một lượt bán combo đúng tiền giảm")
+@ca("v1365 H10.5 hoá đơn nháp của đơn có combo: đúng bánh, đúng số lượng, tổng bằng tổng đơn, đồng bộ lại không đôi, không bút toán; hoá đơn ghi sổ thì có đúng một lượt bán combo đúng tiền giảm")
 def _hoa_don():
 	from vagabond import ban_hang
 

@@ -504,7 +504,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1004 mỗi loại mã một quy tắc, máy cấp số (anh Việt 24/12/2026).
 	thu_quy_tac_ma_1004,
 	thu_ma_theo_set_1361,
-	thu_combo_tao_don_1364,
+	thu_combo_tao_don_1365,
 	# v1013 thông tin mua bao bì, lời dặn, vướng lúc nhận hàng, tổng kết mùa (anh Việt 24/12/2026).
 	thu_bao_bi_1013, thu_nen_dat,
 	# v1021 xin mua chỉ hiện mã chung; hãng được mua khi đặt, khi nhận (anh Việt 24/12/2026).

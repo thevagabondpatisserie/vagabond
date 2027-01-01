@@ -1,4 +1,4 @@
-/* v1364: chạy THẬT các hàm combo của thẻ Tạo đơn trong 97-hop-thu.js.   node combo_tao_don_1364.js   in JSON */
+/* v1365: chạy THẬT các hàm combo của thẻ Tạo đơn trong 97-hop-thu.js.   node combo_tao_don_1365.js   in JSON */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var src = fs.readFileSync(path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '97-hop-thu.js'), 'utf8');

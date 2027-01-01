@@ -11,7 +11,7 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1364
+## v1365
 - Lên đơn có combo ở thẻ Tạo đơn
 - Bán theo set: mở mã một cái rồi khai combo
 Mới: Thẻ Tạo đơn, Sửa đơn thêm được combo: chọn vị theo ý khách, đơn tự ra đúng bánh và đúng giá combo. | Lên đơn có combo ở thẻ Tạo đơn

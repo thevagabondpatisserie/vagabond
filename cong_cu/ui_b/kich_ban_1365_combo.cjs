@@ -1,5 +1,5 @@
-/* v1364 combo trên thẻ Tạo đơn: ô Thêm món có combo, bảng chọn vị, thẻ sau khi thêm, combo thiếu bánh. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1364_combo.cjs --che-do bat --khung 390x844 --ra /tmp/anh1364 */
+/* v1365 combo trên thẻ Tạo đơn: ô Thêm món có combo, bảng chọn vị, thẻ sau khi thêm, combo thiếu bánh. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1365_combo.cjs --che-do bat --khung 390x844 --ra /tmp/anh1365 */
 'use strict';
 var goc = require('./kich_ban_965_don_erp.cjs').filter(function (k) { return k.ten === 'tao-don-moi'; })[0];
 var D = 'vagabond.hop_thu_don.';

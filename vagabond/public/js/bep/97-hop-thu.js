@@ -3604,7 +3604,7 @@ function htkGiaTuMay(kb, p, r) {
     if (s) s.textContent = htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '');
   });
 }
-/* v1364 combo trên thẻ Tạo đơn (anh Việt chọn 01/01/2027). Đơn ghi từng bánh, p.combo nhớ bánh nào đi theo combo; tiền giảm
+/* v1365 combo trên thẻ Tạo đơn (anh Việt chọn 01/01/2027). Đơn ghi từng bánh, p.combo nhớ bánh nào đi theo combo; tiền giảm
    do máy chủ tính (combo_don.py), thẻ chỉ hiện. THUẦN trừ htkComboTuMay. */
 function htkComboCung(a, b) {
   var k = function (c) { return c.ma + '|' + (c.chon || []).map(function (x) { return x.nhom + ':' + x.item_code; }).sort().join('|'); };
